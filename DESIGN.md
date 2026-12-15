@@ -16,7 +16,7 @@ Each phase ends playable. Mark a phase Done here when its tests pass.
 
 | Phase | What | Status |
 |---|---|---|
-| 1 | System core: player data, XP, stats, mana, ranks, status window, System messages, migration from 1.0.2 | In progress |
+| 1 | System core: player data, XP, stats, mana, ranks, status window, System messages, migration from 1.0.2 | Done (not yet installed in the instance) |
 | 2 | Dual wield, Twinblades in both hands (in sgexpansion), weapon mastery | Not started |
 | 3 | Active skills: 4-slot skill bar, mana costs, Silent Gear Arts tie-in | Not started |
 | 4 | Daily quests, job change, shade army | Not started |

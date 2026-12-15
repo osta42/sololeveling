@@ -1,0 +1,182 @@
+package com.sololeveling.client;
+
+import com.sololeveling.Net;
+import com.sololeveling.PlayerData;
+import com.sololeveling.Rank;
+import com.sololeveling.Sys;
+import java.util.ArrayDeque;
+import java.util.Deque;
+import net.minecraft.client.DeltaTracker;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+
+/** The always-on part of the System: the level label in the top-left corner and the message box that slides in at the top. */
+final class SystemHud {
+   private static final long SLIDE_IN = 350L;
+   private static final long STAY = 3800L;
+   private static final long SLIDE_OUT = 300L;
+
+   /** One System box: a heading, the message and a smaller line under it. */
+   record Message(Component heading, Component line, Component detail, SoundEvent sound, float pitch) {
+   }
+
+   private static final Deque<Message> QUEUE = new ArrayDeque<>();
+   private static Message current;
+   private static long startedAt;
+
+   private SystemHud() {
+   }
+
+   static void push(Message message) {
+      QUEUE.add(message);
+   }
+
+   /** True while a box is on screen or waiting. */
+   static boolean busy() {
+      return current != null || !QUEUE.isEmpty();
+   }
+
+   static void clear() {
+      QUEUE.clear();
+      current = null;
+   }
+
+   /** Turns the server's packet into a System box. */
+   static void onMessage(Net.SystemMessage message) {
+      Component key = SoloLevelingClient.STATUS.getTranslatedKeyMessage();
+      switch (message.kind()) {
+         case Net.SystemMessage.LEVEL_UP -> push(new Message(
+            Component.translatable("system.solo_leveling.level_up.heading"),
+            Component.translatable("system.solo_leveling.level_up", message.a()),
+            Component.translatable("system.solo_leveling.level_up.detail", message.b(), key),
+            SoundEvents.BEACON_POWER_SELECT, 1.35F));
+         case Net.SystemMessage.RANK_UP -> {
+            Rank[] ranks = Rank.values();
+            Rank rank = ranks[Math.clamp(message.a(), 0, ranks.length - 1)];
+            MutableComponent letter = Component.literal(rank.name()).withColor(rank.color & 0xFFFFFF);
+            push(new Message(
+               Component.translatable("system.solo_leveling.rank_up.heading"),
+               Component.translatable("system.solo_leveling.rank_up", letter),
+               Component.translatable("system.solo_leveling.rank_up.detail"),
+               SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, 1.0F));
+         }
+         case Net.SystemMessage.MIGRATED -> push(new Message(
+            Component.translatable("system.solo_leveling.migrated.heading"),
+            Component.translatable("system.solo_leveling.migrated", message.a()),
+            Component.translatable("system.solo_leveling.migrated.detail", message.b(), key),
+            SoundEvents.BEACON_ACTIVATE, 1.2F));
+         default -> {
+         }
+      }
+   }
+
+   static void render(GuiGraphicsExtractor g, DeltaTracker delta) {
+      Minecraft mc = Minecraft.getInstance();
+      if (mc.player == null || mc.gui.hud.isHidden()) {
+         return;
+      }
+      if (!mc.gui.hud.getDebugOverlay().showDebugScreen()) {
+         label(g, mc);
+      }
+      messages(g, mc);
+   }
+
+   /** "Lv. 12 [E]", the points waiting to be spent, and a thin XP bar under them. */
+   private static void label(GuiGraphicsExtractor g, Minecraft mc) {
+      Font font = mc.font;
+      PlayerData data = Sys.data(mc.player);
+      Rank rank = Rank.of(data.level);
+      Component level = Component.translatable("hud.solo_leveling.level", data.level);
+      Component letter = Component.literal(rank.name());
+      Component points = data.points > 0 ? Component.literal("+" + data.points) : null;
+      int x = 6;
+      int y = 6;
+      int levelW = font.width(level);
+      int badgeW = font.width(letter) + 6;
+      int w = 7 + levelW + 5 + badgeW + (points == null ? 0 : 5 + font.width(points)) + 5;
+      int h = 18;
+      g.fillGradient(x, y, x + w, y + h, 0xB00A1C36, 0xB0030A16);
+      g.outline(x, y, w, h, 0x802FA8E0);
+      g.fill(x, y, x + 2, y + h, Ui.CYAN);
+      int tx = x + 7;
+      g.text(font, level, tx, y + 4, Ui.TEXT, true);
+      tx += levelW + 5;
+      // rank badge: the letter in its colour inside a thin frame of the same colour
+      g.fill(tx, y + 2, tx + badgeW, y + 13, Ui.alpha(rank.color, 0x30));
+      g.outline(tx, y + 2, badgeW, 11, Ui.alpha(rank.color, 0xC0));
+      g.text(font, letter, tx + 3, y + 4, rank.color, false);
+      tx += badgeW + 5;
+      if (points != null) {
+         g.text(font, points, tx, y + 4, Ui.CYAN, true);
+      }
+      float fraction = data.level >= Sys.MAX_LEVEL ? 1.0F : (float)data.xp / Sys.xpForLevel(data.level);
+      int bx = x + 4;
+      int bw = w - 6;
+      g.fill(bx, y + h - 3, bx + bw, y + h - 1, 0xFF06101E);
+      int filled = Math.round(bw * Math.clamp(fraction, 0.0F, 1.0F));
+      if (filled > 0) {
+         g.fill(bx, y + h - 3, bx + filled, y + h - 1, Ui.CYAN);
+      }
+   }
+
+   private static void messages(GuiGraphicsExtractor g, Minecraft mc) {
+      long now = System.currentTimeMillis();
+      if (current != null && now - startedAt >= SLIDE_IN + STAY + SLIDE_OUT) {
+         current = null;
+      }
+      if (current == null) {
+         current = QUEUE.poll();
+         if (current == null) {
+            return;
+         }
+         startedAt = now;
+         mc.getSoundManager().play(SimpleSoundInstance.forUI(current.sound(), current.pitch(), 0.7F));
+      }
+      long t = now - startedAt;
+      Font font = mc.font;
+      Message m = current;
+      int icon = 24;
+      int textW = Math.max(font.width(m.heading()), Math.max(font.width(m.line()), font.width(m.detail())));
+      int w = Math.max(190, 8 + icon + 8 + textW + 10);
+      int h = 40;
+      int x = (g.guiWidth() - w) / 2;
+      int restY = 10;
+      int hiddenY = -h - 6;
+      float shown;
+      if (t < SLIDE_IN) {
+         float p = 1.0F - (float)t / SLIDE_IN;
+         shown = 1.0F - p * p * p;
+      } else if (t < SLIDE_IN + STAY) {
+         shown = 1.0F;
+      } else {
+         float p = (float)(t - SLIDE_IN - STAY) / SLIDE_OUT;
+         shown = 1.0F - p * p;
+      }
+      int y = hiddenY + Math.round((restY - hiddenY) * shown);
+
+      Ui.panel(g, x, y, w, h);
+      // the emblem: a framed square with an exclamation mark
+      int ix = x + 8;
+      int iy = y + 8;
+      g.fill(ix, iy, ix + icon, iy + icon, 0x304FD8FF);
+      g.outline(ix, iy, icon, icon, Ui.CYAN);
+      g.fill(ix + 11, iy + 5, ix + 13, iy + 15, Ui.BRIGHT);
+      g.fill(ix + 11, iy + 17, ix + 13, iy + 19, Ui.BRIGHT);
+      int tx = ix + icon + 8;
+      g.text(font, m.heading(), tx, y + 5, Ui.CYAN, false);
+      g.text(font, m.line(), tx, y + 16, Ui.TEXT, false);
+      g.text(font, m.detail(), tx, y + 27, Ui.DIM, false);
+      // time left, as a line along the bottom edge
+      float left = 1.0F - Math.clamp((float)(t - SLIDE_IN) / STAY, 0.0F, 1.0F);
+      int lw = Math.round((w - 2) * left);
+      if (lw > 0) {
+         g.fill(x + 1, y + h - 2, x + 1 + lw, y + h - 1, Ui.alpha(Ui.BRIGHT, 0xC0));
+      }
+   }
+}

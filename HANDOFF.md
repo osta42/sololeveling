@@ -5,13 +5,20 @@ State of Solo Leveling System 2.0, so a new session can continue without the old
 ## Status (2026-12-15)
 - Project scaffolded: build files, design, entity tags copied from 1.0.2.
 - Phase 1 server side is done and tested: player data, XP and levels, stats, mana, ranks, packets, commands, migration (`gradle runSelftestServer`: 40 checks pass). The migration from the `sl.level` scoreboard is written but not covered by the self-test.
-- Phase 1 client side (status window, System messages, HUD, lang file) is not written yet.
+- Phase 1 client side is done and tested (`gradle --offline runSelftestClient`: 53 checks pass): `client/SoloLevelingClient` (K key, HUD layer, `Net.SystemMessage` handler), `client/SystemHud` (level label and the System message box with its queue and sounds), `client/StatusScreen`, `client/Ui` (the shared System look: panel, divider, bar, colours), `client/ClientSelfTest`, and `lang/en_us.json`.
+- The client self-test saves screenshots to `run/client/screenshots/sl-*.png` (HUD and status window at GUI scale 2 and 3, a hovered stat, level 100 with a maxed stat). Look at them after any UI change.
+- `gradle jar` builds `build/libs/solo-leveling-system-26.2-neoforge-2.0.0.jar`. Phase 1 is complete; the owner has been asked whether to install it.
 - Nothing is installed in the owner's instance. The instance still runs the data-only 1.0.2 jar.
 
 ## Next steps
-1. Write the client: `client/SoloLevelingClient` (K key, HUD layer, handler for `Net.SystemMessage`), `client/StatusScreen`, `assets/solo_leveling/lang/en_us.json`. Draw the panel with fills, no vanilla buttons.
-2. Add a client self-test that opens a world, opens the window and saves a screenshot (copy the approach of `../sgexpansion` `client/ClientSelfTest`).
-3. Build, run both self-tests, then ask the owner before installing.
+1. Wait for the owner's yes, then install: back up the instance's `mods` folder, rename `solo-leveling-system-1.0.2.jar` to `.jar.disabled`, copy the new jar in.
+2. In game, check the items under "Not verified" in DESIGN.md and that the migration message shows on first login.
+3. Then follow the order in DESIGN.md: Material Reactions in `sgexpansion`, then phase 2.
+
+## Known gaps
+- The System message box sits at the top centre, where boss bars are drawn. It can overlap them during a boss fight; move it down when bars are showing.
+- Sounds are vanilla ones (beacon and toast). Custom System sounds would fit better.
+- The migration from `sl.level` is still not covered by a self-test.
 
 ## Build and test (Windows, Git Bash)
 Same toolchain as `../sgexpansion` (see its HANDOFF.md):

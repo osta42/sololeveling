@@ -1,0 +1,47 @@
+{
+  "key.category.solo_leveling.system": "Solo Leveling System",
+  "key.solo_leveling.status": "Status Window",
+
+  "gui.solo_leveling.status": "STATUS",
+  "gui.solo_leveling.name": "Name",
+  "gui.solo_leveling.rank": "Rank",
+  "gui.solo_leveling.rank.value": "%s-Rank Hunter",
+  "gui.solo_leveling.job": "Job",
+  "gui.solo_leveling.title": "Title",
+  "gui.solo_leveling.none": "None",
+  "gui.solo_leveling.level": "LEVEL",
+  "gui.solo_leveling.hp": "HP",
+  "gui.solo_leveling.mp": "MP",
+  "gui.solo_leveling.xp": "XP",
+  "gui.solo_leveling.max": "MAX",
+  "gui.solo_leveling.cost": "Cost %s",
+  "gui.solo_leveling.points": "Available Points",
+  "gui.solo_leveling.hint": "Click + to raise a stat. Shift-click raises it by 5.",
+
+  "hud.solo_leveling.level": "Lv. %s",
+
+  "stat.solo_leveling.strength": "Strength",
+  "stat.solo_leveling.strength.desc": "+0.8% melee damage, +0.5% critical damage",
+  "stat.solo_leveling.vitality": "Vitality",
+  "stat.solo_leveling.vitality.desc": "+0.5 health, +0.05 toughness, knockback resist",
+  "stat.solo_leveling.agility": "Agility",
+  "stat.solo_leveling.agility.desc": "+0.25% speed, +0.4% attack speed, +0.2 evasion",
+  "stat.solo_leveling.intelligence": "Intelligence",
+  "stat.solo_leveling.intelligence.desc": "+0.8% spell power, +0.3% spell haste, +5 mana",
+  "stat.solo_leveling.perception": "Perception",
+  "stat.solo_leveling.perception.desc": "+0.8% ranged damage, +0.15% crit, faster draw",
+
+  "system.solo_leveling.level_up.heading": "SYSTEM  -  LEVEL UP",
+  "system.solo_leveling.level_up": "You have reached level %s.",
+  "system.solo_leveling.level_up.detail": "+%s stat points. Press %s to spend them.",
+  "system.solo_leveling.rank_up.heading": "SYSTEM  -  RANK UP",
+  "system.solo_leveling.rank_up": "You are now a %s-Rank Hunter.",
+  "system.solo_leveling.rank_up.detail": "The System acknowledges your growth.",
+  "system.solo_leveling.migrated.heading": "SYSTEM  -  RECORDS RESTORED",
+  "system.solo_leveling.migrated": "Your level carried over: level %s.",
+  "system.solo_leveling.migrated.detail": "%s stat points to spend. Press %s.",
+
+  "command.solo_leveling.level": "Set %s to level %s",
+  "command.solo_leveling.xp": "Gave %s System XP to %s",
+  "command.solo_leveling.respec": "Refunded every stat point of %s"
+}
