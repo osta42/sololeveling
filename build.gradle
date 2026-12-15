@@ -10,10 +10,9 @@ neoForge {
     runs {
         // starts a server, runs com.sololeveling.SelfTest, prints the result and stops
         selftestServer {
-            server()
+            type = 'gameTestServer' // a game-test server needs no EULA file
             gameDirectory = project.file('run/server')
             systemProperty 'sololeveling.selftest', 'true'
-            programArgument '--nogui'
         }
         // opens a flat test world, screenshots the status window and quits; run with --offline
         selftestClient {

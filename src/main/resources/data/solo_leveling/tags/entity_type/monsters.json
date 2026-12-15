@@ -1,6 +1,17 @@
 {
   "replace": false,
   "values": [
+    { "id": "saintsdragons:latcher", "required": false },
+    { "id": "saintsdragons:whettled", "required": false },
+    { "id": "saintsdragons:winged", "required": false },
+    { "id": "alexscaves:vallumraptor", "required": false },
+    { "id": "alexscaves:subterranodon", "required": false },
+    { "id": "alexscaves:relicheirus", "required": false },
+    { "id": "alexscaves:grottoceratops", "required": false },
+    { "id": "alexscaves:raycat", "required": false },
+    { "id": "alexscaves:candicorn", "required": false },
+    { "id": "alexscaves:gummy_bear", "required": false },
+    { "id": "friendsandfoes:mauler", "required": false },
     "minecraft:zombie",
     "minecraft:husk",
     "minecraft:drowned",

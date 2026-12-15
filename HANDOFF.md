@@ -4,12 +4,13 @@ State of Solo Leveling System 2.0, so a new session can continue without the old
 
 ## Status (2026-12-15)
 - Project scaffolded: build files, design, entity tags copied from 1.0.2.
-- Phase 1 (System core) is in progress. No code is written yet.
+- Phase 1 server side is done and tested: player data, XP and levels, stats, mana, ranks, packets, commands, migration (`gradle runSelftestServer`: 40 checks pass). The migration from the `sl.level` scoreboard is written but not covered by the self-test.
+- Phase 1 client side (status window, System messages, HUD, lang file) is not written yet.
 - Nothing is installed in the owner's instance. The instance still runs the data-only 1.0.2 jar.
 
 ## Next steps
-1. Write phase 1 (DESIGN.md "Phase 1"): player data attachment, XP and levels, stats, mana, ranks, payloads, status window, System messages, HUD, commands, migration, self-tests.
-2. Add Saint's Dragons, Alex's Caves and other missing mobs to the elite and boss tags.
+1. Write the client: `client/SoloLevelingClient` (K key, HUD layer, handler for `Net.SystemMessage`), `client/StatusScreen`, `assets/solo_leveling/lang/en_us.json`. Draw the panel with fills, no vanilla buttons.
+2. Add a client self-test that opens a world, opens the window and saves a screenshot (copy the approach of `../sgexpansion` `client/ClientSelfTest`).
 3. Build, run both self-tests, then ask the owner before installing.
 
 ## Build and test (Windows, Git Bash)

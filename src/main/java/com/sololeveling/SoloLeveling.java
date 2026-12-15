@@ -1,0 +1,69 @@
+package com.sololeveling;
+
+import com.mojang.brigadier.arguments.IntegerArgumentType;
+import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.EntityArgument;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.attachment.AttachmentType;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.RegisterCommandsEvent;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredRegister;
+import net.neoforged.neoforge.registries.NeoForgeRegistries;
+
+@Mod(SoloLeveling.MODID)
+public class SoloLeveling {
+   public static final String MODID = "solo_leveling";
+
+   public static final DeferredRegister<AttachmentType<?>> ATTACHMENTS = DeferredRegister.create(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, MODID);
+   public static final DeferredHolder<AttachmentType<?>, AttachmentType<PlayerData>> DATA = ATTACHMENTS.register(
+      "player",
+      () -> AttachmentType.builder(PlayerData::new)
+         .serialize(PlayerData.CODEC)
+         .copyOnDeath()
+         .sync((holder, to) -> holder == to, PlayerData.STREAM_CODEC)
+         .build()
+   );
+
+   public SoloLeveling(IEventBus modBus) {
+      ATTACHMENTS.register(modBus);
+      modBus.addListener(Net::register);
+      NeoForge.EVENT_BUS.register(new Events());
+      NeoForge.EVENT_BUS.addListener(RegisterCommandsEvent.class, SoloLeveling::commands);
+      if (Boolean.getBoolean("sololeveling.selftest")) {
+         NeoForge.EVENT_BUS.register(new SelfTest());
+      }
+   }
+
+   /** /system level|xp|respec, for operators. */
+   private static void commands(RegisterCommandsEvent event) {
+      event.getDispatcher().register(
+         Commands.literal("system")
+            .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+            .then(Commands.literal("level").then(Commands.argument("target", EntityArgument.player())
+               .then(Commands.argument("level", IntegerArgumentType.integer(1, Sys.MAX_LEVEL)).executes(c -> {
+                  ServerPlayer player = EntityArgument.getPlayer(c, "target");
+                  Sys.setLevel(player, IntegerArgumentType.getInteger(c, "level"));
+                  c.getSource().sendSuccess(() -> Component.translatable("command.solo_leveling.level", player.getDisplayName(), Sys.data(player).level), true);
+                  return 1;
+               }))))
+            .then(Commands.literal("xp").then(Commands.argument("target", EntityArgument.player())
+               .then(Commands.argument("amount", IntegerArgumentType.integer(1)).executes(c -> {
+                  ServerPlayer player = EntityArgument.getPlayer(c, "target");
+                  int amount = IntegerArgumentType.getInteger(c, "amount");
+                  Sys.addXp(player, amount);
+                  c.getSource().sendSuccess(() -> Component.translatable("command.solo_leveling.xp", amount, player.getDisplayName()), true);
+                  return 1;
+               }))))
+            .then(Commands.literal("respec").then(Commands.argument("target", EntityArgument.player()).executes(c -> {
+               ServerPlayer player = EntityArgument.getPlayer(c, "target");
+               Sys.respec(player);
+               c.getSource().sendSuccess(() -> Component.translatable("command.solo_leveling.respec", player.getDisplayName()), true);
+               return 1;
+            })))
+      );
+   }
+}
