@@ -1,9 +1,12 @@
 package com.sololeveling.client;
 
+import com.sololeveling.Actions;
 import com.sololeveling.Mastery;
 import com.sololeveling.Net;
+import com.sololeveling.Passives;
 import com.sololeveling.PlayerData;
 import com.sololeveling.Rank;
+import com.sololeveling.Skills;
 import com.sololeveling.Stat;
 import com.sololeveling.Sys;
 import java.util.ArrayList;
@@ -35,7 +38,7 @@ public class StatusScreen extends Screen {
    private static final long OPEN_MS = 160L;
 
    public enum Page {
-      STATUS, MASTERY;
+      STATUS, SKILLS, MASTERY;
 
       Component label() {
          return Component.translatable("gui.solo_leveling.tab." + this.name().toLowerCase(Locale.ROOT));
@@ -137,6 +140,7 @@ public class StatusScreen extends Screen {
 
       switch (this.page) {
          case STATUS -> this.statusPage(g, player, data, x, y);
+         case SKILLS -> this.skillsPage(g, data, x, y);
          case MASTERY -> this.masteryPage(g, data, x, y);
       }
 
@@ -337,6 +341,117 @@ public class StatusScreen extends Screen {
    static String trim(double value) {
       double rounded = Math.round(value * 10.0) / 10.0;
       return rounded == Math.rint(rounded) ? Long.toString((long)rounded) : String.format(Locale.ROOT, "%.1f", rounded);
+   }
+
+   // ---------------------------------------------------------------- skills
+
+   private void action(int op, int a, int b) {
+      ClientPacketDistributor.sendToServer(new Net.Action(op, a, b));
+      this.click(1.4F);
+   }
+
+   /** A small framed button with a short label; bright while {@code lit}. */
+   private void chip(GuiGraphicsExtractor g, int x, int y, int w, Component label, boolean lit, boolean enabled, int color, Runnable action) {
+      boolean hovered = enabled && this.over(x, y, x + w, y + 11);
+      g.fill(x, y, x + w, y + 11, lit ? Ui.alpha(color, 0x70) : hovered ? Ui.alpha(color, 0x40) : 0x30102030);
+      g.outline(x, y, w, 11, !enabled ? 0xFF2A4258 : lit || hovered ? color : Ui.alpha(color, 0x90));
+      Ui.textCentered(g, this.font, label, x + w / 2 + 1, y + 2, !enabled ? 0xFF3A566E : lit || hovered ? Ui.TEXT : Ui.DIM);
+      if (enabled) {
+         this.hit(x, y, x + w, y + 11, shift -> action.run());
+      }
+   }
+
+   private void skillsPage(GuiGraphicsExtractor g, PlayerData data, int x, int y) {
+      int right = x + W - PAD;
+      int cy = y + TOP;
+      long time = this.minecraft.level.getGameTime();
+      Skills.Skill[] skills = Skills.Skill.values();
+      Component hover = null;
+      int hoverColor = Ui.FAINT;
+      int pitch = 24;
+      for (int i = 0; i < skills.length; i++) {
+         Skills.Skill skill = skills[i];
+         int ry = cy + i * pitch;
+         int level = Skills.level(data, skill);
+         boolean rowHover = this.forcedHover == i || this.over(x + PAD - 3, ry - 1, right + 3, ry + pitch - 3);
+         if (rowHover) {
+            g.fill(x + PAD - 3, ry - 2, right + 3, ry + pitch - 3, 0x204FD8FF);
+            hover = Component.translatable(skill.key() + ".desc");
+            hoverColor = skill.color;
+         }
+         // icon
+         g.fillGradient(x + PAD, ry, x + PAD + 20, ry + 20, 0xC00A1C36, 0xC0030A16);
+         g.fill(x + PAD + 1, ry + 1, x + PAD + 19, ry + 19, Ui.alpha(skill.color, level > 0 ? 0x30 : 0x10));
+         g.outline(x + PAD, ry, 20, 20, level > 0 ? skill.color : 0xFF2A4258);
+         Icons.draw(g, level > 0 ? Icons.of(skill) : Icons.LOCK, x + PAD + 4, ry + 4, level > 0 ? skill.color : 0xFF3A566E);
+         int tx = x + PAD + 26;
+         Component name = Component.translatable(skill.key());
+         Ui.text(g, this.font, name, tx, ry + 1, level > 0 ? Ui.TEXT : Ui.DIM);
+         if (level == 0) {
+            Ui.text(g, this.font, Component.translatable("gui.solo_leveling.skill.locked", skill.unlockLevel), tx, ry + 11, Ui.FAINT);
+            continue;
+         }
+         boolean maxed = level >= Skills.MAX_LEVEL;
+         Ui.text(g, this.font, Component.translatable("hud.solo_leveling.level", level), tx + this.font.width(name) + 6, ry + 1, maxed ? Ui.GOLD : Ui.CYAN);
+         Component second;
+         if (maxed) {
+            second = Component.translatable("gui.solo_leveling.skill.cost", Skills.manaCost(data, skill), trim(skill.cooldown / 20.0));
+         } else if (level >= Skills.USE_CAP) {
+            second = Component.translatable("gui.solo_leveling.skill.needs_rune");
+         } else {
+            second = Component.translatable("gui.solo_leveling.skill.uses", Skills.manaCost(data, skill), trim(skill.cooldown / 20.0), Skills.uses(data, skill),
+               Skills.usesFor(level));
+         }
+         Ui.text(g, this.font, second, tx, ry + 11, Ui.DIM);
+         // rune upgrade
+         int sx = right - (Skills.SLOTS * 12 + (Skills.SLOTS - 1) * 2);
+         if (!maxed && level >= Skills.USE_CAP) {
+            boolean can = Skills.runes(data) > 0;
+            int bx = tx + this.font.width(second) + 5;
+            g.fill(bx, ry + 10, bx + 11, ry + 21, can ? 0x50FFD866 : 0x30102030);
+            g.outline(bx, ry + 10, 11, 11, can ? Ui.GOLD : 0xFF2A4258);
+            g.fill(bx + 3, ry + 15, bx + 8, ry + 16, can ? Ui.GOLD : 0xFF3A566E);
+            g.fill(bx + 5, ry + 13, bx + 6, ry + 18, can ? Ui.GOLD : 0xFF3A566E);
+            if (can) {
+               this.hit(bx - 1, ry + 9, bx + 12, ry + 22, shift -> this.action(Actions.UPGRADE, skill.ordinal(), 0));
+            }
+         }
+         // slot chips: the lit one is where the skill sits
+         for (int s = 0; s < Skills.SLOTS; s++) {
+            boolean here = Skills.slot(data, s) == skill;
+            int slot = s;
+            this.chip(g, sx + s * 14, ry + 5, 12, Component.literal(Integer.toString(s + 1)), here, true, skill.color,
+               () -> this.action(Actions.ASSIGN, slot, here ? -1 : skill.ordinal()));
+         }
+      }
+      int py = cy + skills.length * pitch;
+      Ui.divider(g, x + PAD, right, py);
+
+      // passives, two to a row
+      Ui.text(g, this.font, Component.translatable("gui.solo_leveling.passives"), x + PAD, py + 6, Ui.CYAN);
+      Component runes = Component.translatable("gui.solo_leveling.runes", Skills.runes(data));
+      Ui.textRight(g, this.font, runes, right, py + 6, Skills.runes(data) > 0 ? Ui.GOLD : Ui.DIM);
+      Icons.draw(g, Icons.RUNE, right - this.font.width(runes) - 15, py + 4, Skills.runes(data) > 0 ? Ui.GOLD : Ui.FAINT);
+      Passives.Passive[] passives = Passives.Passive.values();
+      int cell = (W - 2 * PAD - 8) / 2;
+      for (int i = 0; i < passives.length; i++) {
+         Passives.Passive passive = passives[i];
+         int px = x + PAD + (i % 2) * (cell + 8);
+         int ry = py + 19 + (i / 2) * 20;
+         int level = Passives.level(data, passive);
+         if (this.over(px - 2, ry - 2, px + cell + 2, ry + 17)) {
+            hover = Component.translatable(passive.key() + ".desc");
+            hoverColor = Ui.TEXT;
+         }
+         Ui.text(g, this.font, Component.translatable(passive.key()), px, ry, level > 0 ? Ui.TEXT : Ui.DIM);
+         Ui.textRight(g, this.font, Component.literal(level + " / " + Passives.MAX_LEVEL), px + cell, ry, level >= Passives.MAX_LEVEL ? Ui.GOLD : level > 0 ? Ui.CYAN : Ui.FAINT);
+         int floor = level == 0 ? 0 : passive.thresholds[level - 1];
+         float fraction = level >= Passives.MAX_LEVEL ? 1.0F : (float)(Passives.progress(data, passive) - floor) / (passive.thresholds[level] - floor);
+         Ui.bar(g, px, ry + 10, cell, 4, fraction, 0xFF7FE8FF, 0xFF1890C0);
+      }
+      int fy = py + 19 + 40;
+      Ui.divider(g, x + PAD, right, fy);
+      Ui.text(g, this.font, hover != null ? hover : Component.translatable("gui.solo_leveling.skill.hint"), x + PAD, fy + 6, hoverColor);
    }
 
    // ---------------------------------------------------------------- input

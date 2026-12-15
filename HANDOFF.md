@@ -15,6 +15,14 @@ State of Solo Leveling System 2.0, so a new session can continue without the old
 - New data goes in `PlayerData.extra` (a CompoundTag behind `num`/`add`/`time`), so old saves keep loading.
 - The window has tabs (`StatusScreen.Page`); pages register click areas with `hit(...)` while drawing.
 
+## Phase 3 (done 2026-12-15, not installed)
+- `Skills`: Quickstep (5), Grasp (10), Rending Leap (15), Dread (20), Veil (25) unlock by level, sit in four slots (keys Z X C V), cost mana, have cooldowns. Use trains a skill to level 5; levels 6 to 10 each take a Skill Rune (`ModItems.SKILL_RUNE`, one from every boss a player kills; use the item to store it).
+- `Passives`: Antivenom, Fleet, Tenacity, Emberskin, three levels each, earned from damage survived and distance sprinted.
+- `Net.Action` + `Actions` carry every client request (cast, assign, upgrade, ...).
+- `client/SkillBar` (bottom-right, with the mana bar), `client/Icons` (12x12 pixel-row icons), Skills page in the window.
+- `tools/GenArt.java` draws item textures from pixel maps: `java tools/GenArt.java <preview folder>`.
+- The server self-test now runs on the third tick in a force-loaded chunk, so entity searches work. `FakePlayer` cannot be hurt; test damage rules by building the event.
+
 ## Next steps
 1. Ask the owner how the first launch went (does K open the window, did the migration message show). If it fails to load, read the instance's `logs/latest.log`.
 2. In game, check the items under "Not verified" in DESIGN.md and that the migration message shows on first login.

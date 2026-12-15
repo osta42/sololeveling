@@ -2,8 +2,10 @@ package com.sololeveling.client;
 
 import com.sololeveling.Mastery;
 import com.sololeveling.Net;
+import com.sololeveling.Passives;
 import com.sololeveling.PlayerData;
 import com.sololeveling.Rank;
+import com.sololeveling.Skills;
 import com.sololeveling.Sys;
 import java.util.ArrayDeque;
 import java.util.Deque;
@@ -81,6 +83,35 @@ final class SystemHud {
                   : Component.translatable("system.solo_leveling.mastery.detail", StatusScreen.trim(message.b() * Mastery.DAMAGE_PER_LEVEL * 100.0)),
                SoundEvents.AMETHYST_BLOCK_CHIME, 1.0F));
          }
+         case Net.SystemMessage.SKILL_NEW -> {
+            Skills.Skill skill = Skills.Skill.values()[Math.clamp(message.a(), 0, Skills.Skill.values().length - 1)];
+            push(new Message(
+               Component.translatable("system.solo_leveling.skill_new.heading"),
+               Component.translatable("system.solo_leveling.skill_new", Component.translatable(skill.key()).withColor(skill.color & 0xFFFFFF)),
+               Component.translatable(skill.key() + ".desc"),
+               SoundEvents.BEACON_ACTIVATE, 1.5F));
+         }
+         case Net.SystemMessage.SKILL_UP -> {
+            Skills.Skill skill = Skills.Skill.values()[Math.clamp(message.a(), 0, Skills.Skill.values().length - 1)];
+            push(new Message(
+               Component.translatable("system.solo_leveling.skill_up.heading"),
+               Component.translatable("system.solo_leveling.skill_up", Component.translatable(skill.key()).withColor(skill.color & 0xFFFFFF), message.b()),
+               Component.translatable(message.b() >= Skills.USE_CAP && message.b() < Skills.MAX_LEVEL ? "system.solo_leveling.skill_up.rune" : "system.solo_leveling.skill_up.detail"),
+               SoundEvents.AMETHYST_BLOCK_CHIME, 1.2F));
+         }
+         case Net.SystemMessage.PASSIVE_UP -> {
+            Passives.Passive passive = Passives.Passive.values()[Math.clamp(message.a(), 0, Passives.Passive.values().length - 1)];
+            push(new Message(
+               Component.translatable("system.solo_leveling.passive.heading"),
+               Component.translatable("system.solo_leveling.passive", Component.translatable(passive.key()), message.b()),
+               Component.translatable(passive.key() + ".desc"),
+               SoundEvents.BEACON_POWER_SELECT, 0.9F));
+         }
+         case Net.SystemMessage.RUNE -> push(new Message(
+            Component.translatable("system.solo_leveling.rune.heading"),
+            Component.translatable("system.solo_leveling.rune", message.a()),
+            Component.translatable("system.solo_leveling.rune.detail", key),
+            SoundEvents.AMETHYST_BLOCK_CHIME, 0.8F));
          case Net.SystemMessage.COMBO -> {
             combo = message.a();
             comboUntil = System.currentTimeMillis() + message.b() * 50L;
@@ -104,6 +135,7 @@ final class SystemHud {
          label(g, mc);
       }
       combo(g, mc);
+      SkillBar.render(g, mc);
       messages(g, mc);
    }
 
@@ -117,8 +149,8 @@ final class SystemHud {
       int x = g.guiWidth() / 2 + 16;
       int y = g.guiHeight() / 2 - 9;
       Component count = Component.literal("x" + combo);
-      Ui.textScaled(g, mc.font, count, x + mc.font.width(count) * 0.75F, y, 1.5F, Ui.alpha(combo >= 5 ? Ui.GOLD : Ui.BRIGHT, alpha));
-      g.text(mc.font, Component.translatable("hud.solo_leveling.combo"), x, y + 14, Ui.alpha(Ui.DIM, alpha), false);
+      Ui.textScaled(g, mc.font, count, x + mc.font.width(count) * 0.75F, y, 1.5F, Ui.alpha(combo >= 5 ? Ui.GOLD : Ui.BRIGHT, alpha), true);
+      g.text(mc.font, Component.translatable("hud.solo_leveling.combo"), x, y + 14, Ui.alpha(Ui.TEXT, alpha), true);
    }
 
    /** "Lv. 12 [E]", the points waiting to be spent, and a thin XP bar under them. */

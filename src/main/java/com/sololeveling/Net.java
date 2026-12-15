@@ -26,6 +26,19 @@ public final class Net {
       }
    }
 
+   /** Client to server: one of {@link Actions}. */
+   public record Action(int op, int a, int b) implements CustomPacketPayload {
+      public static final Type<Action> TYPE = new Type<>(Identifier.fromNamespaceAndPath(SoloLeveling.MODID, "action"));
+      public static final StreamCodec<RegistryFriendlyByteBuf, Action> STREAM_CODEC = StreamCodec.composite(
+         ByteBufCodecs.VAR_INT, Action::op, ByteBufCodecs.INT, Action::a, ByteBufCodecs.INT, Action::b, Action::new
+      );
+
+      @Override
+      public Type<Action> type() {
+         return TYPE;
+      }
+   }
+
    /** Server to client: show a System box. {@code a} and {@code b} depend on the kind. */
    public record SystemMessage(int kind, int a, int b) implements CustomPacketPayload {
       /** a = new level, b = points gained. */
@@ -38,6 +51,14 @@ public final class Net {
       public static final int MASTERY_UP = 3;
       /** Not a box: the combo counter. a = hits, b = ticks it lasts. */
       public static final int COMBO = 4;
+      /** a = skill ordinal: a skill has unlocked. */
+      public static final int SKILL_NEW = 5;
+      /** a = skill ordinal, b = new level. */
+      public static final int SKILL_UP = 6;
+      /** a = passive ordinal, b = new level. */
+      public static final int PASSIVE_UP = 7;
+      /** a = runes now held. */
+      public static final int RUNE = 8;
       public static final Type<SystemMessage> TYPE = new Type<>(Identifier.fromNamespaceAndPath(SoloLeveling.MODID, "system_message"));
       public static final StreamCodec<RegistryFriendlyByteBuf, SystemMessage> STREAM_CODEC = StreamCodec.composite(
          ByteBufCodecs.VAR_INT, SystemMessage::kind, ByteBufCodecs.VAR_INT, SystemMessage::a, ByteBufCodecs.VAR_INT, SystemMessage::b, SystemMessage::new
@@ -55,6 +76,11 @@ public final class Net {
          Stat[] stats = Stat.values();
          if (context.player() instanceof ServerPlayer player && payload.stat() >= 0 && payload.stat() < stats.length) {
             Sys.allocate(player, stats[payload.stat()], Math.clamp(payload.ranks(), 1, 5));
+         }
+      });
+      registrar.playToServer(Action.TYPE, Action.STREAM_CODEC, (payload, context) -> {
+         if (context.player() instanceof ServerPlayer player) {
+            Actions.handle(player, payload.op(), payload.a(), payload.b());
          }
       });
       registrar.playToClient(SystemMessage.TYPE, SystemMessage.STREAM_CODEC);

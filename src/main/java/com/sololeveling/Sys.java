@@ -63,6 +63,7 @@ public final class Sys {
       data.mana = maxMana(data);
       player.setHealth(player.getMaxHealth());
       int gained = data.level - before;
+      Skills.fillSlots(player, before);
       PacketDistributor.sendToPlayer(player, new Net.SystemMessage(Net.SystemMessage.LEVEL_UP, data.level, gained * POINTS_PER_LEVEL));
       Rank rank = Rank.of(data.level);
       if (rank != Rank.of(before)) {

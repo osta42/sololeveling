@@ -50,7 +50,12 @@ public class ClientSelfTest {
       "system.solo_leveling.migrated.heading", "system.solo_leveling.migrated", "system.solo_leveling.migrated.detail", "command.solo_leveling.level",
       "command.solo_leveling.xp", "command.solo_leveling.respec", "hud.solo_leveling.combo", "gui.solo_leveling.mastery.damage",
       "gui.solo_leveling.mastery.speed", "gui.solo_leveling.mastery.hint", "gui.solo_leveling.mastery.hint2", "system.solo_leveling.mastery.heading",
-      "system.solo_leveling.mastery", "system.solo_leveling.mastery.detail", "system.solo_leveling.mastery.detail.speed"};
+      "system.solo_leveling.mastery", "system.solo_leveling.mastery.detail", "system.solo_leveling.mastery.detail.speed", "key.solo_leveling.skill_1", "key.solo_leveling.skill_4",
+      "item.solo_leveling.skill_rune", "gui.solo_leveling.skill.locked", "gui.solo_leveling.skill.cost", "gui.solo_leveling.skill.uses",
+      "gui.solo_leveling.skill.needs_rune", "gui.solo_leveling.skill.hint", "gui.solo_leveling.passives", "gui.solo_leveling.runes",
+      "system.solo_leveling.skill_new.heading", "system.solo_leveling.skill_new", "system.solo_leveling.skill_up.heading", "system.solo_leveling.skill_up",
+      "system.solo_leveling.skill_up.detail", "system.solo_leveling.skill_up.rune", "system.solo_leveling.passive.heading", "system.solo_leveling.passive",
+      "system.solo_leveling.rune.heading", "system.solo_leveling.rune", "system.solo_leveling.rune.detail"};
 
    private int titleTicks;
    private boolean worldStarted;
@@ -137,6 +142,17 @@ public class ClientSelfTest {
             for (com.sololeveling.Mastery.Weapon weapon : com.sololeveling.Mastery.Weapon.values()) {
                this.check("lang has " + weapon.key(), Language.getInstance().has(weapon.key()), "");
             }
+            for (com.sololeveling.Skills.Skill skill : com.sololeveling.Skills.Skill.values()) {
+               this.check("lang has " + skill.key(), Language.getInstance().has(skill.key()) && Language.getInstance().has(skill.key() + ".desc"), "");
+               int width = mc.font.width(net.minecraft.network.chat.Component.translatable(skill.key() + ".desc"));
+               this.check(skill.key() + ".desc fits the window", width <= StatusScreen.W - 24, width);
+            }
+            for (com.sololeveling.Passives.Passive passive : com.sololeveling.Passives.Passive.values()) {
+               this.check("lang has " + passive.key(), Language.getInstance().has(passive.key()) && Language.getInstance().has(passive.key() + ".desc"), "");
+               int width = mc.font.width(net.minecraft.network.chat.Component.translatable(passive.key() + ".desc"));
+               this.check(passive.key() + ".desc fits the window", width <= StatusScreen.W - 24, width);
+            }
+            this.check("the hint fits the window", mc.font.width(net.minecraft.network.chat.Component.translatable("gui.solo_leveling.skill.hint")) <= StatusScreen.W - 24, "");
             for (Stat stat : Stat.values()) {
                this.check("lang has " + stat.key(), Language.getInstance().has(stat.key()) && Language.getInstance().has(stat.key() + ".desc"), "");
                int width = mc.font.width(net.minecraft.network.chat.Component.translatable(stat.key() + ".desc"));
@@ -228,6 +244,13 @@ public class ClientSelfTest {
                shoot(mc, "sl-page-" + pages[i].name().toLowerCase(java.util.Locale.ROOT) + "-scale3.png");
             } else if (t == 180 + 15 * (pages.length - 1)) {
                mc.gui.setScreen(null);
+               SystemHud.onMessage(new Net.SystemMessage(Net.SystemMessage.COMBO, 5, 200));
+            } else if (t == 190 + 15 * (pages.length - 1)) {
+               shoot(mc, "sl-hud-skills-scale3.png");
+               this.scale(mc, 2);
+            } else if (t == 200 + 15 * (pages.length - 1)) {
+               shoot(mc, "sl-hud-skills-scale2.png");
+            } else if (t == 205 + 15 * (pages.length - 1)) {
                this.scale(mc, this.oldScale);
                this.finish(mc);
             }
@@ -243,6 +266,18 @@ public class ClientSelfTest {
       d.num("mastery.dagger", 130);
       d.num("mastery.bow", 2600);
       d.num("mastery.dual", 10000);
+      com.sololeveling.Skills.fillSlots(player, 100);
+      d.num("skill.quickstep.lvl", 9);
+      d.num("skill.grasp.lvl", 4);
+      d.num("skill.rend.lvl", 2);
+      d.num("skill.rend.uses", 31);
+      d.num("skill.dread.uses", 6);
+      d.num("runes", 2);
+      d.num("passive.antivenom", 190);
+      d.num("passive.fleet", 41000);
+      d.num("passive.tenacity", 4);
+      d.time("cd.rend", player.level().getGameTime() + 20L * 600L);
+      d.mana = Sys.maxMana(d) * 0.6F;
       player.syncData(SoloLeveling.DATA);
    }
 

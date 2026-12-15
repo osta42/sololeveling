@@ -30,8 +30,22 @@ public final class SelfTest {
       }
    }
 
+   private boolean ran;
+
+   /** Loads the chunk the fake player stands in, so entity searches around it find things. */
    @SubscribeEvent
    public void onServerStarted(ServerStartedEvent event) {
+      ServerLevel level = event.getServer().overworld();
+      level.setChunkForced(0, 0, true);
+      level.getChunk(0, 0);
+   }
+
+   @SubscribeEvent
+   public void onTick(net.neoforged.neoforge.event.tick.ServerTickEvent.Post event) {
+      if (this.ran || event.getServer().getTickCount() < 3) {
+         return;
+      }
+      this.ran = true;
       try {
          this.run(event.getServer().overworld());
       } catch (Throwable t) {
@@ -128,6 +142,7 @@ public final class SelfTest {
       var cow = EntityTypes.COW.create(level, EntitySpawnReason.COMMAND);
       this.check("a cow pays nothing", Events.category(cow) == Events.Category.NONE);
       this.mastery(level, player, data);
+      this.skills(level, player, data);
       Sys.setLevel(player, 1);
       player.removeData(SoloLeveling.DATA);
    }
@@ -137,6 +152,112 @@ public final class SelfTest {
       cow.setPos(player.getX(), player.getY(), player.getZ());
       level.addFreshEntity(cow);
       return cow;
+   }
+
+   /** Phase 3: unlocks, slots, casting, costs, levels, runes and passives. */
+   private void skills(ServerLevel level, FakePlayer player, PlayerData data) {
+      Skills.Skill q = Skills.Skill.QUICKSTEP;
+      Sys.setLevel(player, 4);
+      Skills.fillSlots(player, 1);
+      this.check("no skill before level 5", Skills.level(data, q) == 0 && Skills.slot(data, 0) == null && !Skills.cast(player, q));
+      Sys.setLevel(player, 30);
+      Skills.fillSlots(player, 4);
+      this.check("the first four skills fill the slots", Skills.slot(data, 0) == q && Skills.slot(data, 1) == Skills.Skill.GRASP
+         && Skills.slot(data, 2) == Skills.Skill.REND && Skills.slot(data, 3) == Skills.Skill.DREAD);
+      Skills.assign(player, 0, Skills.Skill.VEIL.ordinal());
+      this.check("assigning replaces the slot", Skills.slot(data, 0) == Skills.Skill.VEIL);
+      Skills.assign(player, 0, Skills.Skill.GRASP.ordinal());
+      this.check("a skill moved from another slot swaps", Skills.slot(data, 0) == Skills.Skill.GRASP && Skills.slot(data, 1) == Skills.Skill.VEIL);
+      Skills.assign(player, 1, -1);
+      this.check("a slot can be emptied", Skills.slot(data, 1) == null);
+      Skills.assign(player, 0, q.ordinal());
+      data.mana = 10.0F;
+      this.check("no cast without the mana", !Skills.cast(player, 0));
+      data.mana = 100.0F;
+      this.check("Quickstep casts", Skills.cast(player, 0) && data.mana == 85.0F);
+      this.check("it moves the player", player.getDeltaMovement().horizontalDistance() > 1.0);
+      this.check("it is on cooldown", Skills.cooldownLeft(data, q, level.getGameTime()) == q.cooldown && !Skills.cast(player, 0));
+      var blow = new net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent(player,
+         new net.neoforged.neoforge.common.damagesource.DamageContainer(level.damageSources().generic(), 5.0F));
+      Skills.onDamage(blow);
+      this.check("nothing hurts mid-step", blow.isCanceled());
+      this.check("one use counted", Skills.uses(data, q) == 1);
+      data.num("skill.quickstep.uses", Skills.usesFor(1) - 1);
+      data.time("cd.quickstep", 0L);
+      Skills.cast(player, 0);
+      this.check("15 uses: level 2", Skills.level(data, q) == 2 && Skills.uses(data, q) == 0);
+      data.num("skill.quickstep.lvl", 4);
+      this.check("level 5 needs a rune", Skills.level(data, q) == 5 && !Skills.upgrade(player, q));
+      data.num("runes", 1);
+      this.check("a rune buys level 6", Skills.upgrade(player, q) && Skills.level(data, q) == 6 && Skills.runes(data) == 0);
+      data.time("cd.quickstep", 0L);
+      int uses = Skills.uses(data, q);
+      Skills.cast(player, 0);
+      this.check("use no longer levels past 5", Skills.level(data, q) == 6 && Skills.uses(data, q) == uses);
+
+      // Grasp pulls and hurts what the player looks at
+      var cow = target(level, player);
+      cow.setPos(player.getX(), player.getY(), player.getZ() + 6.0);
+      player.setYRot(0.0F);
+      // a little downwards: the eye is above a cow's back
+      player.setXRot(10.0F);
+      data.mana = 200.0F;
+      float cowHealth = cow.getHealth();
+      this.check("Grasp hits the creature in front (" + (cowHealth - cow.getHealth()) + ")", Skills.cast(player, Skills.Skill.GRASP) && cow.getHealth() < cowHealth);
+      this.check("and pulls it closer", cow.getDeltaMovement().z < 0.0);
+      this.check("skills do not train weapons", Mastery.xp(data, Mastery.Weapon.SWORD) == 0);
+      player.setYRot(180.0F);
+      data.time("cd.grasp", 0L);
+      float mana = data.mana;
+      this.check("Grasp with no target costs nothing", !Skills.cast(player, Skills.Skill.GRASP) && data.mana == mana);
+      player.setYRot(0.0F);
+
+      // Rending Leap lands as a shockwave
+      cow.setPos(player.getX() + 2.0, player.getY(), player.getZ());
+      cow.setHealth(cow.getMaxHealth());
+      cow.invulnerableTime = 0;
+      Skills.slam(player, 1);
+      this.check("the slam hurts what is close", cow.getHealth() < cow.getMaxHealth());
+
+      // Dread frightens, Veil hides
+      var zombie = EntityTypes.ZOMBIE.create(level, EntitySpawnReason.COMMAND);
+      zombie.setPos(player.getX() + 3.0, player.getY(), player.getZ());
+      level.addFreshEntity(zombie);
+      this.check("Dread casts", Skills.cast(player, Skills.Skill.DREAD));
+      this.check("the zombie is weakened", zombie.hasEffect(net.minecraft.world.effect.MobEffects.WEAKNESS));
+      zombie.setTarget(player);
+      this.check("a frightened mob picks no fight", zombie.getTarget() == null);
+      this.check("Veil casts", Skills.cast(player, Skills.Skill.VEIL) && Skills.veiled(player));
+      cow.setHealth(cow.getMaxHealth());
+      cow.invulnerableTime = 0;
+      cow.hurtServer(level, level.damageSources().playerAttack(player), 2.0F);
+      this.check("the strike from the Veil hits harder (" + (cow.getMaxHealth() - cow.getHealth()) + ")", Math.abs(cow.getMaxHealth() - cow.getHealth() - 2.0F * Skills.veilStrike(1)) < 1.0E-4);
+      this.check("and ends it", !Skills.veiled(player));
+      cow.discard();
+      zombie.discard();
+
+      // passives
+      Passives.Passive fleet = Passives.Passive.FLEET;
+      this.check("no passive at the start", Passives.level(data, fleet) == 0);
+      double speed = player.getAttributeValue(Attributes.MOVEMENT_SPEED);
+      Passives.advance(player, fleet, 3000);
+      this.check("3000 blocks sprinted: Fleet 1, +2% speed", Passives.level(data, fleet) == 1
+         && Math.abs(player.getAttributeValue(Attributes.MOVEMENT_SPEED) - speed * 1.02) < 1.0E-6);
+      Passives.advance(player, fleet, 1_000_000);
+      this.check("passives stop at level 3", Passives.level(data, fleet) == 3);
+      data.num("passive.emberskin", 60);
+      var burn = new net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent(player,
+         new net.neoforged.neoforge.common.damagesource.DamageContainer(level.damageSources().onFire(), 4.0F));
+      Passives.onIncoming(burn);
+      this.check("Emberskin 1 takes 15% off fire (" + burn.getAmount() + ")", Math.abs(burn.getAmount() - 3.4F) < 1.0E-4);
+
+      // the rune item
+      this.check("the Skill Rune is registered", net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(ModItems.SKILL_RUNE.get()).getPath().equals("skill_rune"));
+      player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(ModItems.SKILL_RUNE.get()));
+      ModItems.SKILL_RUNE.get().use(level, player, net.minecraft.world.InteractionHand.MAIN_HAND);
+      this.check("using a rune stores it", Skills.runes(data) == 1 && player.getMainHandItem().isEmpty());
+      data.extra = new net.minecraft.nbt.CompoundTag();
+      Passives.apply(player);
    }
 
    /** Phase 2: weapon kinds, mastery levels, the damage bonus, combos and dual wield. */

@@ -25,10 +25,20 @@ public class SoloLevelingClient {
       "key.solo_leveling.status", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, InputConstants.KEY_K, CATEGORY
    );
 
+   public static final KeyMapping[] SKILLS = {skillKey(1, InputConstants.KEY_Z), skillKey(2, InputConstants.KEY_X), skillKey(3, InputConstants.KEY_C),
+      skillKey(4, InputConstants.KEY_V)};
+
+   private static KeyMapping skillKey(int number, int key) {
+      return new KeyMapping("key.solo_leveling.skill_" + number, KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, key, CATEGORY);
+   }
+
    public SoloLevelingClient(IEventBus modBus) {
       modBus.addListener(RegisterKeyMappingsEvent.class, event -> {
          event.registerCategory(CATEGORY);
          event.register(STATUS);
+         for (KeyMapping key : SKILLS) {
+            event.register(key);
+         }
       });
       modBus.addListener(RegisterGuiLayersEvent.class,
          event -> event.registerAboveAll(Identifier.fromNamespaceAndPath(SoloLeveling.MODID, "system"), SystemHud::render));
@@ -39,6 +49,13 @@ public class SoloLevelingClient {
          while (STATUS.consumeClick()) {
             if (mc.player != null && mc.gui.screen() == null) {
                mc.gui.setScreen(new StatusScreen());
+            }
+         }
+         for (int i = 0; i < SKILLS.length; i++) {
+            while (SKILLS[i].consumeClick()) {
+               if (mc.player != null && mc.level != null && mc.gui.screen() == null) {
+                  SkillBar.press(mc, i);
+               }
             }
          }
       });

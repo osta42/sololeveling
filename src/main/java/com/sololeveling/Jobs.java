@@ -18,6 +18,11 @@ public final class Jobs {
       return jobs[Math.clamp(data.num("job"), 0, jobs.length - 1)];
    }
 
+   /** What the job does to a skill's mana cost. */
+   public static float manaCostFactor(PlayerData data) {
+      return of(data) == Job.MAGE ? 0.8F : 1.0F;
+   }
+
    /** Extra combo hits the job allows. */
    public static int comboBonus(PlayerData data) {
       return of(data) == Job.BLADE_DANCER ? 2 : 0;

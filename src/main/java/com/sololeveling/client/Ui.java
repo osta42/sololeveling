@@ -91,10 +91,14 @@ final class Ui {
 
    /** Text drawn larger than the font's size, centred on {@code centerX}. */
    static void textScaled(GuiGraphicsExtractor g, Font font, Component text, float centerX, float y, float scale, int color) {
+      textScaled(g, font, text, centerX, y, scale, color, false);
+   }
+
+   static void textScaled(GuiGraphicsExtractor g, Font font, Component text, float centerX, float y, float scale, int color, boolean shadow) {
       g.pose().pushMatrix();
       g.pose().translate(centerX - font.width(text) * scale / 2.0F, y);
       g.pose().scale(scale, scale);
-      g.text(font, text, 0, 0, color, false);
+      g.text(font, text, 0, 0, color, shadow);
       g.pose().popMatrix();
    }
 }
