@@ -23,6 +23,13 @@ State of Solo Leveling System 2.0, so a new session can continue without the old
 - `tools/GenArt.java` draws item textures from pixel maps: `java tools/GenArt.java <preview folder>`.
 - The server self-test now runs on the third tick in a force-loaded chunk, so entity searches work. `FakePlayer` cannot be hurt; test damage rules by building the event.
 
+## Phase 4 (done 2026-12-15, not installed)
+- `Quests`: one daily quest per real day (slay, sprint, endure; goals grow with level). Claiming on the Quests page pays 3 stat points, a fifth of a level in XP, a full recovery and a Reward Box (`ModItems.REWARD_BOX`, use it to open). Claims on days in a row count a streak. There is no penalty for skipping.
+- `Jobs`: at level 40 the Job page offers Blade Dancer, Berserker, Mage, Ranger, Guardian, Summoner. Picking one starts a trial (25 kills, 2 of them elites or bosses); passing it grants the job for good. `/system job <player> <0-6>` sets it outright (0 = none).
+- `Shades` (Summoner): a kill leaves a remnant for 30 s; B tries to bind it (3 attempts, chance by kind and Intelligence). Roster lives in `extra.shades`; capacity 2 + INT/12. N calls or dismisses. Called shades are real mobs with their targeting stripped: they attack only what `Shades.command` hands them (what the owner fights), never players. A fallen shade rests 5 minutes. Withers, Ender Dragons and creepers can't be bound. Shade kills pay the owner half XP.
+- Called shades are not saved: logout, death or a restart sends them home (the roster is kept).
+- Not tested in real play: how brain-driven mobs (warden, piglins) and modded bosses behave as shades.
+
 ## Next steps
 1. Ask the owner how the first launch went (does K open the window, did the migration message show). If it fails to load, read the instance's `logs/latest.log`.
 2. In game, check the items under "Not verified" in DESIGN.md and that the migration message shows on first login.

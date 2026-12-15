@@ -143,6 +143,7 @@ public final class SelfTest {
       this.check("a cow pays nothing", Events.category(cow) == Events.Category.NONE);
       this.mastery(level, player, data);
       this.skills(level, player, data);
+      this.phase4(level, player, data);
       Sys.setLevel(player, 1);
       player.removeData(SoloLeveling.DATA);
    }
@@ -152,6 +153,121 @@ public final class SelfTest {
       cow.setPos(player.getX(), player.getY(), player.getZ());
       level.addFreshEntity(cow);
       return cow;
+   }
+
+   /** Phase 4: the daily quest, jobs and the shade army. */
+   private void phase4(ServerLevel level, FakePlayer player, PlayerData data) {
+      // ---- daily quest
+      Sys.setLevel(player, 20);
+      data.num("quest.set", 0);
+      Quests.refresh(player, 1000L);
+      this.check("the quest scales with level", Quests.goal(data, Quests.Task.SLAY) == 14 && Quests.goal(data, Quests.Task.RUN) == 1000 && Quests.goal(data, Quests.Task.ENDURE) == 30);
+      Quests.advance(player, Quests.Task.SLAY, 20);
+      this.check("a task stops at its goal", Quests.done(data, Quests.Task.SLAY) && Quests.progress(data, Quests.Task.SLAY) == 14);
+      this.check("no reward before every task is done", !Quests.allDone(data) && !Quests.claim(player));
+      Quests.onRun(player, 1000);
+      Quests.advance(player, Quests.Task.ENDURE, 29);
+      Quests.onDeath(new net.neoforged.neoforge.event.entity.living.LivingDeathEvent(player, level.damageSources().generic()));
+      this.check("dying starts Endure over", Quests.progress(data, Quests.Task.ENDURE) == 0 && Quests.done(data, Quests.Task.RUN));
+      Quests.advance(player, Quests.Task.ENDURE, 30);
+      int points = data.points;
+      this.check("a finished quest can be claimed", Quests.allDone(data) && Quests.claim(player));
+      this.check("the claim pays points and a box", data.points == points + Quests.REWARD_POINTS && Quests.claimed(data)
+         && player.getInventory().countItem(ModItems.REWARD_BOX.get()) == 1);
+      this.check("only once", !Quests.claim(player) && Quests.streak(data) == 1);
+      Quests.refresh(player, 1000L);
+      this.check("the same day changes nothing", Quests.claimed(data));
+      Quests.refresh(player, 1001L);
+      this.check("the next day brings a new quest", !Quests.claimed(data) && Quests.progress(data, Quests.Task.SLAY) == 0 && Quests.streak(data) == 1);
+      for (Quests.Task task : Quests.Task.values()) {
+         Quests.advance(player, task, 5000);
+      }
+      this.check("days in a row build a streak", Quests.claim(player) && Quests.streak(data) == 2);
+      Quests.refresh(player, 1003L);
+      this.check("a missed day ends it", Quests.streak(data) == 0);
+      this.check("a Reward Box is never empty", ModItems.RewardBox.roll(player.getRandom(), 50).size() >= 2);
+
+      // ---- jobs
+      Sys.setLevel(player, 39);
+      this.check("no job before level 40", !Jobs.beginTrial(player, Jobs.Job.BERSERKER));
+      Sys.setLevel(player, 40);
+      double damageBefore = player.getAttributeValue(Attributes.ATTACK_DAMAGE);
+      this.check("the trial begins at 40", Jobs.beginTrial(player, Jobs.Job.BERSERKER) && Jobs.trial(data) == Jobs.Job.BERSERKER && Jobs.of(data) == Jobs.Job.NONE);
+      for (int i = 0; i < Jobs.TRIAL_KILLS; i++) {
+         Jobs.onKill(player, Events.Category.MONSTER);
+      }
+      this.check("kills alone don't pass it", Jobs.of(data) == Jobs.Job.NONE && Jobs.trialKills(data) == Jobs.TRIAL_KILLS);
+      Jobs.onKill(player, Events.Category.ELITE);
+      Jobs.onKill(player, Events.Category.BOSS);
+      this.check("two elites finish the trial", Jobs.of(data) == Jobs.Job.BERSERKER && Jobs.trial(data) == Jobs.Job.NONE);
+      double base = player.getAttributeBaseValue(Attributes.ATTACK_DAMAGE);
+      this.check("Berserker: +10% damage", Math.abs(player.getAttributeValue(Attributes.ATTACK_DAMAGE) - damageBefore - base * 0.10) < 1.0E-6);
+      this.check("a job is for life", !Jobs.beginTrial(player, Jobs.Job.MAGE));
+      var cow = target(level, player);
+      player.setHealth(player.getMaxHealth() / 2.0F);
+      var rage = new net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent(cow,
+         new net.neoforged.neoforge.common.damagesource.DamageContainer(level.damageSources().playerAttack(player), 10.0F));
+      Jobs.onHit(rage);
+      this.check("Berserker rage at half health (" + rage.getAmount() + ")", Math.abs(rage.getAmount() - 11.25F) < 0.01F);
+      player.setHealth(player.getMaxHealth());
+      cow.discard();
+      float manaBefore = Sys.maxMana(data);
+      Jobs.grant(player, Jobs.Job.MAGE);
+      this.check("changing job takes the old bonus away", Math.abs(player.getAttributeValue(Attributes.ATTACK_DAMAGE) - damageBefore) < 1.0E-6);
+      this.check("Mage: +25% mana, cheaper skills", Math.abs(Sys.maxMana(data) - manaBefore * 1.25F) < 0.01F && Jobs.manaCostFactor(data) == 0.8F);
+      double armor = player.getAttributeValue(Attributes.ARMOR);
+      Jobs.grant(player, Jobs.Job.GUARDIAN);
+      this.check("Guardian: +6 armour", Math.abs(player.getAttributeValue(Attributes.ARMOR) - armor - 6.0) < 1.0E-6);
+      Jobs.grant(player, Jobs.Job.BLADE_DANCER);
+      this.check("Blade Dancer: +2 combo hits", Jobs.comboBonus(data) == 2 && Shades.capacity(data) == 0);
+
+      // ---- shades
+      Jobs.grant(player, Jobs.Job.SUMMONER);
+      this.check("a Summoner holds 2 shades and more with Intelligence", Shades.capacity(data) == 2 + data.rank(Stat.INTELLIGENCE) / 12);
+      var zombie = net.minecraft.world.entity.EntityTypes.ZOMBIE.create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+      zombie.snapTo(player.getX() + 2.0, player.getY(), player.getZ(), 0.0F, 0.0F);
+      this.check("no remnant without a kill", !Shades.hasRemnant(player) && !Shades.bind(player, 0.0F));
+      Shades.onKill(player, zombie, Events.Category.MONSTER);
+      this.check("a kill leaves a remnant", Shades.hasRemnant(player));
+      this.check("a bad roll fails", !Shades.bind(player, 0.99F) && Shades.hasRemnant(player) && Shades.roster(data).isEmpty());
+      this.check("a good roll binds", Shades.bind(player, 0.0F) && !Shades.hasRemnant(player) && Shades.roster(data).size() == 1
+         && Shades.roster(data).getFirst().type().getPath().equals("zombie"));
+      var creeper = net.minecraft.world.entity.EntityTypes.CREEPER.create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+      Shades.onKill(player, creeper, Events.Category.MONSTER);
+      this.check("a creeper leaves nothing to bind", !Shades.hasRemnant(player));
+      zombie.discard();
+      creeper.discard();
+      data.mana = 50.0F;
+      this.check("the shade answers the call", Shades.call(player) == 1 && Shades.active(player) == 1 && data.mana == 40.0F && data.num("shades.out") == 1);
+      var shades = level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, player.getBoundingBox().inflate(6.0), Shades::isShade);
+      this.check("it stands by its owner", shades.size() == 1 && Shades.isShadeOf(shades.getFirst(), player) && shades.getFirst().hasCustomName());
+      if (!shades.isEmpty()) {
+         var shade = shades.getFirst();
+         var strike = new net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent(shade,
+            new net.neoforged.neoforge.common.damagesource.DamageContainer(level.damageSources().playerAttack(player), 5.0F));
+         Shades.onDamage(strike);
+         this.check("its owner can't hurt it", strike.isCanceled());
+         var bite = new net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent(player,
+            new net.neoforged.neoforge.common.damagesource.DamageContainer(level.damageSources().mobAttack(shade), 5.0F));
+         Shades.onDamage(bite);
+         this.check("it can't hurt its owner", bite.isCanceled());
+         var prey = target(level, player);
+         shade.setTarget(prey);
+         this.check("it picks no target of its own", shade.getTarget() == null);
+         prey.discard();
+         shade.kill(level);
+         // the fake player is not on the player list, so the death handler can't find it
+         Shades.fallen(player, 0);
+         this.check("a fallen shade rests", Shades.active(player) == 0 && Shades.roster(data).getFirst().restUntil() == level.getGameTime() + Shades.REST_TICKS
+            && Shades.call(player) == 0);
+      }
+      data.extra.getListOrEmpty("shades").getCompoundOrEmpty(0).putLong("rest", 0L);
+      this.check("rested, it comes again", Shades.toggle(player) == 1 && Shades.active(player) == 1);
+      this.check("and leaves when dismissed", Shades.toggle(player) == 0 && Shades.active(player) == 0
+         && level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, player.getBoundingBox().inflate(6.0), e -> Shades.isShade(e) && e.isAlive()).isEmpty());
+      Shades.release(player, 0);
+      this.check("a released shade is gone", Shades.roster(data).isEmpty());
+      Jobs.grant(player, Jobs.Job.NONE);
    }
 
    /** Phase 3: unlocks, slots, casting, costs, levels, runes and passives. */

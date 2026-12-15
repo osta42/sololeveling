@@ -33,7 +33,7 @@ public final class Sys {
    }
 
    public static float maxMana(PlayerData data) {
-      return 100.0F + 2.0F * data.level + Stat.MANA_PER_INT * data.rank(Stat.INTELLIGENCE);
+      return (100.0F + 2.0F * data.level + Stat.MANA_PER_INT * data.rank(Stat.INTELLIGENCE)) * Jobs.maxManaFactor(data);
    }
 
    /** Gives XP, levelling up as often as it takes. Returns the XP actually added. */
@@ -64,6 +64,9 @@ public final class Sys {
       player.setHealth(player.getMaxHealth());
       int gained = data.level - before;
       Skills.fillSlots(player, before);
+      if (before < Jobs.JOB_LEVEL && data.level >= Jobs.JOB_LEVEL && Jobs.of(data) == Jobs.Job.NONE) {
+         PacketDistributor.sendToPlayer(player, new Net.SystemMessage(Net.SystemMessage.JOB_OPEN, 0, 0));
+      }
       PacketDistributor.sendToPlayer(player, new Net.SystemMessage(Net.SystemMessage.LEVEL_UP, data.level, gained * POINTS_PER_LEVEL));
       Rank rank = Rank.of(data.level);
       if (rank != Rank.of(before)) {

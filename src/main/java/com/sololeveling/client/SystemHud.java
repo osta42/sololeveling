@@ -112,6 +112,70 @@ final class SystemHud {
             Component.translatable("system.solo_leveling.rune", message.a()),
             Component.translatable("system.solo_leveling.rune.detail", key),
             SoundEvents.AMETHYST_BLOCK_CHIME, 0.8F));
+         case Net.SystemMessage.QUEST_NEW -> push(new Message(
+            Component.translatable("system.solo_leveling.quest.heading"),
+            Component.translatable("system.solo_leveling.quest_new"),
+            Component.translatable("system.solo_leveling.quest_new.detail", key),
+            SoundEvents.BEACON_POWER_SELECT, 1.3F));
+         case Net.SystemMessage.QUEST_TASK -> {
+            com.sololeveling.Quests.Task task = com.sololeveling.Quests.Task.values()[Math.clamp(message.a(), 0, 2)];
+            push(new Message(
+               Component.translatable("system.solo_leveling.quest.heading"),
+               Component.translatable("system.solo_leveling.quest_task", Component.translatable(task.key() + ".name")),
+               Component.translatable("system.solo_leveling.quest_task.detail"),
+               SoundEvents.AMETHYST_BLOCK_CHIME, 1.4F));
+         }
+         case Net.SystemMessage.QUEST_DONE -> push(new Message(
+            Component.translatable("system.solo_leveling.quest.heading"),
+            Component.translatable("system.solo_leveling.quest_done"),
+            Component.translatable("system.solo_leveling.quest_done.detail", key),
+            SoundEvents.PLAYER_LEVELUP, 1.3F));
+         case Net.SystemMessage.QUEST_CLAIMED -> push(new Message(
+            Component.translatable("system.solo_leveling.quest_claimed.heading"),
+            Component.translatable("system.solo_leveling.quest_claimed", message.a(), message.b()),
+            Component.translatable("system.solo_leveling.quest_claimed.detail"),
+            SoundEvents.PLAYER_LEVELUP, 0.9F));
+         case Net.SystemMessage.JOB_OPEN -> push(new Message(
+            Component.translatable("system.solo_leveling.job.heading"),
+            Component.translatable("system.solo_leveling.job_open"),
+            Component.translatable("system.solo_leveling.job_open.detail", key),
+            SoundEvents.BEACON_ACTIVATE, 0.9F));
+         case Net.SystemMessage.JOB_TRIAL -> {
+            com.sololeveling.Jobs.Job job = com.sololeveling.Jobs.Job.values()[Math.clamp(message.a(), 0, 6)];
+            push(new Message(
+               Component.translatable("system.solo_leveling.job.heading"),
+               Component.translatable("system.solo_leveling.job_trial", Component.translatable(job.key()).withColor(job.color & 0xFFFFFF)),
+               Component.translatable("system.solo_leveling.job_trial.detail", com.sololeveling.Jobs.TRIAL_KILLS, com.sololeveling.Jobs.TRIAL_ELITES),
+               SoundEvents.BEACON_POWER_SELECT, 0.8F));
+         }
+         case Net.SystemMessage.JOB -> {
+            com.sololeveling.Jobs.Job job = com.sololeveling.Jobs.Job.values()[Math.clamp(message.a(), 0, 6)];
+            push(new Message(
+               Component.translatable("system.solo_leveling.job.heading"),
+               Component.translatable("system.solo_leveling.job", Component.translatable(job.key()).withColor(job.color & 0xFFFFFF)),
+               Component.translatable(job.key() + ".desc"),
+               SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, 1.0F));
+         }
+         case Net.SystemMessage.SHADE_REMNANT -> push(new Message(
+            Component.translatable("system.solo_leveling.shade.heading"),
+            Component.translatable("system.solo_leveling.shade_remnant", SoloLevelingClient.BIND.getTranslatedKeyMessage()),
+            Component.translatable("system.solo_leveling.shade_remnant.detail", message.a()),
+            SoundEvents.SOUL_ESCAPE.value(), 0.8F));
+         case Net.SystemMessage.SHADE_BOUND -> push(new Message(
+            Component.translatable("system.solo_leveling.shade.heading"),
+            Component.translatable("system.solo_leveling.shade_bound"),
+            Component.translatable("system.solo_leveling.shade_bound.detail", message.a(), message.b(), SoloLevelingClient.CALL.getTranslatedKeyMessage()),
+            SoundEvents.BEACON_ACTIVATE, 0.6F));
+         case Net.SystemMessage.SHADE_FAILED -> push(new Message(
+            Component.translatable("system.solo_leveling.shade.heading"),
+            Component.translatable("system.solo_leveling.shade_failed"),
+            Component.translatable(message.a() > 0 ? "system.solo_leveling.shade_failed.detail" : "system.solo_leveling.shade_failed.gone", message.a()),
+            SoundEvents.BEACON_DEACTIVATE, 0.8F));
+         case Net.SystemMessage.SHADE_FULL -> push(new Message(
+            Component.translatable("system.solo_leveling.shade.heading"),
+            Component.translatable("system.solo_leveling.shade_full", message.a(), message.b()),
+            Component.translatable("system.solo_leveling.shade_full.detail", key),
+            SoundEvents.BEACON_DEACTIVATE, 0.8F));
          case Net.SystemMessage.COMBO -> {
             combo = message.a();
             comboUntil = System.currentTimeMillis() + message.b() * 50L;

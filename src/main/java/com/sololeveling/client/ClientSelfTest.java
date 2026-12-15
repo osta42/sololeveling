@@ -147,6 +147,21 @@ public class ClientSelfTest {
                int width = mc.font.width(net.minecraft.network.chat.Component.translatable(skill.key() + ".desc"));
                this.check(skill.key() + ".desc fits the window", width <= StatusScreen.W - 24, width);
             }
+            for (com.sololeveling.Jobs.Job job : com.sololeveling.Jobs.Job.values()) {
+               this.check("lang has " + job.key(), Language.getInstance().has(job.key()), "");
+               if (job != com.sololeveling.Jobs.Job.NONE) {
+                  int width = mc.font.width(net.minecraft.network.chat.Component.translatable(job.key() + ".desc"));
+                  this.check(job.key() + ".desc fits the window", Language.getInstance().has("title.solo_leveling." + job.id()) && width <= StatusScreen.W - 32, width);
+               }
+            }
+            for (com.sololeveling.Quests.Task task : com.sololeveling.Quests.Task.values()) {
+               this.check("lang has " + task.key(), Language.getInstance().has(task.key()) && Language.getInstance().has(task.key() + ".name"), "");
+            }
+            for (String key : new String[] {"gui.solo_leveling.quest.hint", "gui.solo_leveling.job.hint", "gui.solo_leveling.job.trial.hint", "gui.solo_leveling.shades.hint",
+               "gui.solo_leveling.shades.hint2", "gui.solo_leveling.shades.locked"}) {
+               int width = mc.font.width(net.minecraft.network.chat.Component.translatable(key, "25", "2"));
+               this.check(key + " fits the window", Language.getInstance().has(key) && width <= StatusScreen.W - 24, width);
+            }
             for (com.sololeveling.Passives.Passive passive : com.sololeveling.Passives.Passive.values()) {
                this.check("lang has " + passive.key(), Language.getInstance().has(passive.key()) && Language.getInstance().has(passive.key() + ".desc"), "");
                int width = mc.font.width(net.minecraft.network.chat.Component.translatable(passive.key() + ".desc"));
@@ -243,14 +258,42 @@ public class ClientSelfTest {
             } else if (t >= 190 && (t - 190) % 15 == 0 && i < pages.length) {
                shoot(mc, "sl-page-" + pages[i].name().toLowerCase(java.util.Locale.ROOT) + "-scale3.png");
             } else if (t == 180 + 15 * (pages.length - 1)) {
-               mc.gui.setScreen(null);
-               SystemHud.onMessage(new Net.SystemMessage(Net.SystemMessage.COMBO, 5, 200));
+               // the job page before a job: the picker, then a running trial
+               server.execute(() -> {
+                  ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+                  Sys.data(player).num("job", 0);
+                  player.syncData(SoloLeveling.DATA);
+               });
+               StatusScreen screen = new StatusScreen(StatusScreen.Page.JOB);
+               screen.jobPick = com.sololeveling.Jobs.Job.BERSERKER;
+               mc.gui.setScreen(screen);
             } else if (t == 190 + 15 * (pages.length - 1)) {
+               shoot(mc, "sl-page-job-pick-scale3.png");
+               server.execute(() -> {
+                  ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+                  PlayerData d = Sys.data(player);
+                  d.num("job.trial", 1);
+                  d.num("job.pick", com.sololeveling.Jobs.Job.MAGE.ordinal());
+                  d.num("job.kills", 14);
+                  d.num("job.elites", 1);
+                  player.syncData(SoloLeveling.DATA);
+               });
+            } else if (t == 200 + 15 * (pages.length - 1)) {
+               shoot(mc, "sl-page-job-trial-scale3.png");
+            } else if (t == 205 + 15 * (pages.length - 1)) {
+               mc.gui.setScreen(null);
+               SystemHud.clear();
+               SystemHud.onMessage(new Net.SystemMessage(Net.SystemMessage.SHADE_REMNANT, 67, 0));
+            } else if (t == 230 + 15 * (pages.length - 1)) {
+               shoot(mc, "sl-hud-shade-scale3.png");
+               SystemHud.clear();
+               SystemHud.onMessage(new Net.SystemMessage(Net.SystemMessage.COMBO, 5, 200));
+            } else if (t == 240 + 15 * (pages.length - 1)) {
                shoot(mc, "sl-hud-skills-scale3.png");
                this.scale(mc, 2);
-            } else if (t == 200 + 15 * (pages.length - 1)) {
+            } else if (t == 250 + 15 * (pages.length - 1)) {
                shoot(mc, "sl-hud-skills-scale2.png");
-            } else if (t == 205 + 15 * (pages.length - 1)) {
+            } else if (t == 255 + 15 * (pages.length - 1)) {
                this.scale(mc, this.oldScale);
                this.finish(mc);
             }
@@ -277,6 +320,23 @@ public class ClientSelfTest {
       d.num("passive.fleet", 41000);
       d.num("passive.tenacity", 4);
       d.time("cd.rend", player.level().getGameTime() + 20L * 600L);
+      d.num("job", com.sololeveling.Jobs.Job.SUMMONER.ordinal());
+      d.num("quest.slay", com.sololeveling.Quests.goal(d, com.sololeveling.Quests.Task.SLAY));
+      d.num("quest.run", 512);
+      d.num("quest.endure", 7);
+      d.num("quest.streak", 4);
+      net.minecraft.nbt.ListTag shades = new net.minecraft.nbt.ListTag();
+      String[] types = {"minecraft:zombie", "minecraft:wither_skeleton", "minecraft:warden", "minecraft:ravager"};
+      for (int i = 0; i < types.length; i++) {
+         net.minecraft.nbt.CompoundTag tag = new net.minecraft.nbt.CompoundTag();
+         tag.putString("type", types[i]);
+         tag.putFloat("health", 40.0F);
+         tag.putBoolean("boss", i == 2);
+         tag.putLong("rest", i == 3 ? player.level().getGameTime() + 3000L : 0L);
+         shades.add(tag);
+      }
+      d.extra.put("shades", shades);
+      d.num("shades.out", 3);
       d.mana = Sys.maxMana(d) * 0.6F;
       player.syncData(SoloLeveling.DATA);
    }

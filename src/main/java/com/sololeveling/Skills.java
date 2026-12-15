@@ -233,7 +233,6 @@ public final class Skills {
          data.add("skill." + skill.id() + ".lvl", 1);
          PacketDistributor.sendToPlayer(player, new Net.SystemMessage(Net.SystemMessage.SKILL_UP, skill.ordinal(), level + 1));
       }
-      Quests.onSkill(player);
       player.syncData(SoloLeveling.DATA);
       return true;
    }

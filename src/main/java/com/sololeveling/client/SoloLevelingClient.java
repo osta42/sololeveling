@@ -32,10 +32,24 @@ public class SoloLevelingClient {
       return new KeyMapping("key.solo_leveling.skill_" + number, KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, key, CATEGORY);
    }
 
+   public static final KeyMapping BIND = new KeyMapping("key.solo_leveling.bind", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, InputConstants.KEY_B, CATEGORY);
+   public static final KeyMapping CALL = new KeyMapping("key.solo_leveling.call", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, InputConstants.KEY_N, CATEGORY);
+
+   /** Keys that only ask the server for something. */
+   private static void actionKey(Minecraft mc, KeyMapping key, int op) {
+      while (key.consumeClick()) {
+         if (mc.player != null && mc.gui.screen() == null) {
+            net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(new Net.Action(op, 0, 0));
+         }
+      }
+   }
+
    public SoloLevelingClient(IEventBus modBus) {
       modBus.addListener(RegisterKeyMappingsEvent.class, event -> {
          event.registerCategory(CATEGORY);
          event.register(STATUS);
+         event.register(BIND);
+         event.register(CALL);
          for (KeyMapping key : SKILLS) {
             event.register(key);
          }
@@ -51,6 +65,8 @@ public class SoloLevelingClient {
                mc.gui.setScreen(new StatusScreen());
             }
          }
+         actionKey(mc, BIND, com.sololeveling.Actions.SHADE_BIND);
+         actionKey(mc, CALL, com.sololeveling.Actions.SHADE_CALL);
          for (int i = 0; i < SKILLS.length; i++) {
             while (SKILLS[i].consumeClick()) {
                if (mc.player != null && mc.level != null && mc.gui.screen() == null) {

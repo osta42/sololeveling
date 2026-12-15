@@ -59,6 +59,28 @@ public final class Net {
       public static final int PASSIVE_UP = 7;
       /** a = runes now held. */
       public static final int RUNE = 8;
+      /** A new daily quest. */
+      public static final int QUEST_NEW = 9;
+      /** a = task ordinal: one task finished. */
+      public static final int QUEST_TASK = 10;
+      /** Every task finished; the reward waits. */
+      public static final int QUEST_DONE = 11;
+      /** a = stat points, b = XP. */
+      public static final int QUEST_CLAIMED = 12;
+      /** Level 40 reached without a job. */
+      public static final int JOB_OPEN = 13;
+      /** a = job ordinal: its trial began. */
+      public static final int JOB_TRIAL = 14;
+      /** a = job ordinal: the job is theirs. */
+      public static final int JOB = 15;
+      /** a = chance in percent: a kill left a remnant to bind. */
+      public static final int SHADE_REMNANT = 16;
+      /** a = shades held, b = capacity. */
+      public static final int SHADE_BOUND = 17;
+      /** a = attempts left. */
+      public static final int SHADE_FAILED = 18;
+      /** a = shades held, b = capacity. */
+      public static final int SHADE_FULL = 19;
       public static final Type<SystemMessage> TYPE = new Type<>(Identifier.fromNamespaceAndPath(SoloLeveling.MODID, "system_message"));
       public static final StreamCodec<RegistryFriendlyByteBuf, SystemMessage> STREAM_CODEC = StreamCodec.composite(
          ByteBufCodecs.VAR_INT, SystemMessage::kind, ByteBufCodecs.VAR_INT, SystemMessage::a, ByteBufCodecs.VAR_INT, SystemMessage::b, SystemMessage::new

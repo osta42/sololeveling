@@ -68,17 +68,29 @@ public final class Events {
    @SubscribeEvent
    public void onDeath(LivingDeathEvent event) {
       LivingEntity dead = event.getEntity();
-      if (dead instanceof Player || !(event.getSource().getEntity() instanceof ServerPlayer killer)) {
+      if (dead instanceof Player || Shades.isShade(dead) || !(dead.level() instanceof net.minecraft.server.level.ServerLevel world)) {
+         return;
+      }
+      // a shade's kill is its owner's, at half XP
+      boolean direct = event.getSource().getEntity() instanceof ServerPlayer;
+      ServerPlayer killer = event.getSource().getEntity() instanceof ServerPlayer p ? p : Shades.owner(world.getServer(), event.getSource().getEntity());
+      if (killer == null) {
          return;
       }
       Category category = category(dead);
       if (category == Category.NONE) {
          return;
       }
+      Quests.onKill(killer);
+      Jobs.onKill(killer, category);
+      Shades.onKill(killer, dead, category);
       if (category != Category.BOSS && this.farmed(killer, dead)) {
          return;
       }
       long xp = killXp(category, dead.getMaxHealth(), Sys.data(killer).level);
+      if (!direct) {
+         xp /= 2L;
+      }
       Sys.addXp(killer, xp);
       if (killer.getTeam() != null) {
          for (ServerPlayer mate : killer.level().players()) {
@@ -146,7 +158,7 @@ public final class Events {
          PlayerData data = Sys.data(player);
          float max = Sys.maxMana(data);
          if (data.mana < max) {
-            data.mana = Math.min(max, data.mana + max * 0.02F);
+            data.mana = Math.min(max, data.mana + max * 0.02F * Jobs.manaRegenFactor(data));
             player.syncData(SoloLeveling.DATA);
          }
       }

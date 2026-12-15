@@ -25,6 +25,9 @@ public final class ModItems {
    /** Dropped by every boss a player kills. Using it stores a rune to spend on a skill in the System window. */
    public static final DeferredItem<Item> SKILL_RUNE = ITEMS.registerItem("skill_rune", SkillRune::new, p -> p.rarity(Rarity.EPIC).fireResistant());
 
+   /** The daily quest's prize. Using it opens it. */
+   public static final DeferredItem<Item> REWARD_BOX = ITEMS.registerItem("reward_box", RewardBox::new, p -> p.rarity(Rarity.RARE));
+
    private ModItems() {
    }
 
@@ -39,6 +42,44 @@ public final class ModItems {
       if (event.getSource().getEntity() instanceof ServerPlayer && Events.category(event.getEntity()) == Events.Category.BOSS && !Shades.isShade(event.getEntity())) {
          var dead = event.getEntity();
          event.getDrops().add(new ItemEntity(dead.level(), dead.getX(), dead.getY() + 0.5, dead.getZ(), new ItemStack(SKILL_RUNE.get())));
+      }
+   }
+
+   public static class RewardBox extends Item {
+      public RewardBox(Properties properties) {
+         super(properties);
+      }
+
+      /** What a box holds: always something useful, sometimes a Skill Rune. Better boxes at higher levels. */
+      static java.util.List<ItemStack> roll(net.minecraft.util.RandomSource random, int level) {
+         java.util.List<ItemStack> loot = new java.util.ArrayList<>();
+         switch (random.nextInt(5)) {
+            case 0 -> loot.add(new ItemStack(net.minecraft.world.item.Items.IRON_INGOT, 8 + random.nextInt(9)));
+            case 1 -> loot.add(new ItemStack(net.minecraft.world.item.Items.GOLD_INGOT, 6 + random.nextInt(7)));
+            case 2 -> loot.add(new ItemStack(net.minecraft.world.item.Items.EMERALD, 4 + random.nextInt(5)));
+            case 3 -> loot.add(new ItemStack(net.minecraft.world.item.Items.DIAMOND, 1 + random.nextInt(3)));
+            default -> loot.add(new ItemStack(net.minecraft.world.item.Items.EXPERIENCE_BOTTLE, 6 + random.nextInt(7)));
+         }
+         loot.add(new ItemStack(net.minecraft.world.item.Items.GOLDEN_CARROT, 4 + random.nextInt(5)));
+         if (level >= 40 && random.nextFloat() < 0.15F) {
+            loot.add(new ItemStack(net.minecraft.world.item.Items.NETHERITE_SCRAP));
+         }
+         if (random.nextFloat() < 0.08F) {
+            loot.add(new ItemStack(SKILL_RUNE.get()));
+         }
+         return loot;
+      }
+
+      @Override
+      public InteractionResult use(Level level, Player player, InteractionHand hand) {
+         if (player instanceof ServerPlayer server) {
+            player.getItemInHand(hand).consume(1, player);
+            for (ItemStack stack : roll(player.getRandom(), Sys.data(server).level)) {
+               player.getInventory().placeItemBackInInventory(stack);
+            }
+            level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.6F, 1.4F);
+         }
+         return InteractionResult.SUCCESS;
       }
    }
 

@@ -36,6 +36,9 @@ public class SoloLeveling {
       NeoForge.EVENT_BUS.register(Skills.class);
       NeoForge.EVENT_BUS.register(Passives.class);
       NeoForge.EVENT_BUS.register(ModItems.class);
+      NeoForge.EVENT_BUS.register(Quests.class);
+      NeoForge.EVENT_BUS.register(Jobs.class);
+      NeoForge.EVENT_BUS.register(Shades.class);
       ModItems.ITEMS.register(modBus);
       modBus.addListener(ModItems::creativeTab);
       NeoForge.EVENT_BUS.addListener(RegisterCommandsEvent.class, SoloLeveling::commands);
@@ -62,6 +65,14 @@ public class SoloLeveling {
                   int amount = IntegerArgumentType.getInteger(c, "amount");
                   Sys.addXp(player, amount);
                   c.getSource().sendSuccess(() -> Component.translatable("command.solo_leveling.xp", amount, player.getDisplayName()), true);
+                  return 1;
+               }))))
+            .then(Commands.literal("job").then(Commands.argument("target", EntityArgument.player())
+               .then(Commands.argument("job", IntegerArgumentType.integer(0, Jobs.Job.values().length - 1)).executes(c -> {
+                  ServerPlayer player = EntityArgument.getPlayer(c, "target");
+                  Jobs.Job job = Jobs.Job.values()[IntegerArgumentType.getInteger(c, "job")];
+                  Jobs.grant(player, job);
+                  c.getSource().sendSuccess(() -> Component.translatable("command.solo_leveling.job", player.getDisplayName(), Component.translatable(job.key())), true);
                   return 1;
                }))))
             .then(Commands.literal("respec").then(Commands.argument("target", EntityArgument.player()).executes(c -> {

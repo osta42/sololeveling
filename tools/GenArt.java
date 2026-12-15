@@ -41,6 +41,26 @@ public class GenArt {
          "....occccddo....",
          ".....oooooo.....",
          "................"});
+      // a dark System crate: gold corners, a cyan seam and a bright lock
+      PALETTES.put("reward_box", palette('o', 0xFF0B1220, 'a', 0xFF3C5C84, 'b', 0xFF27405F, 'c', 0xFF1A2B45, 'd', 0xFF111C30, 'g', 0xFFFFD866, 'h', 0xFFB8862B,
+         'S', 0xFFD8FBFF, 's', 0xFF45CFF5, 't', 0xFF1E7FA8));
+      ART.put("reward_box", new String[] {
+         "................",
+         "................",
+         "..oooooooooooo..",
+         ".oggaaaaaaaaggo.",
+         ".ogabbbbbbbbbho.",
+         ".oabbbbbbbbbbco.",
+         ".oabbbbbbbbbcco.",
+         ".ossssoSSosssto.",
+         ".ottttoSsotttto.",
+         ".obbbbossobbbco.",
+         ".obbbbbooobbcco.",
+         ".obbbbbbbbbccdo.",
+         ".ogbbbbbbbccdho.",
+         ".ohhccccccddhho.",
+         "..oooooooooooo..",
+         "................"});
    }
 
    public static void main(String[] args) throws Exception {
