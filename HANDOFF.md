@@ -7,11 +7,11 @@ State of Solo Leveling System 2.0, so a new session can continue without the old
 - Phase 1 server side is done and tested: player data, XP and levels, stats, mana, ranks, packets, commands, migration (`gradle runSelftestServer`: 40 checks pass). The migration from the `sl.level` scoreboard is written but not covered by the self-test.
 - Phase 1 client side is done and tested (`gradle --offline runSelftestClient`: 53 checks pass): `client/SoloLevelingClient` (K key, HUD layer, `Net.SystemMessage` handler), `client/SystemHud` (level label and the System message box with its queue and sounds), `client/StatusScreen`, `client/Ui` (the shared System look: panel, divider, bar, colours), `client/ClientSelfTest`, and `lang/en_us.json`.
 - The client self-test saves screenshots to `run/client/screenshots/sl-*.png` (HUD and status window at GUI scale 2 and 3, a hovered stat, level 100 with a maxed stat). Look at them after any UI change.
-- `gradle jar` builds `build/libs/solo-leveling-system-26.2-neoforge-2.0.0.jar`. Phase 1 is complete; the owner has been asked whether to install it.
-- Nothing is installed in the owner's instance. The instance still runs the data-only 1.0.2 jar.
+- `gradle jar` builds `build/libs/solo-leveling-system-26.2-neoforge-2.0.0.jar`. Phase 1 is complete.
+- Installed on 2026-12-15 with the owner's yes (2.0.0, commit 3d5ff32). The instance is at `C:\Users\kitsc\OneDrive\Desktop\modrinth\profiles\New instance (1)` (not under AppData; NeoForge 26.2.0.95). `solo-leveling-system-1.0.2.jar` is renamed to `.jar.disabled` and a copy is in the instance's `backups/sololeveling-2026-12-15/`. Not yet launched there: the owner needs to start the game once to confirm it loads with the other 240-odd mods.
 
 ## Next steps
-1. Wait for the owner's yes, then install: back up the instance's `mods` folder, rename `solo-leveling-system-1.0.2.jar` to `.jar.disabled`, copy the new jar in.
+1. Ask the owner how the first launch went (does K open the window, did the migration message show). If it fails to load, read the instance's `logs/latest.log`.
 2. In game, check the items under "Not verified" in DESIGN.md and that the migration message shows on first login.
 3. Then follow the order in DESIGN.md: Material Reactions in `sgexpansion`, then phase 2.
 
