@@ -1,0 +1,264 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:zombie",
+    "minecraft:husk",
+    "minecraft:drowned",
+    "minecraft:zombie_villager",
+    "minecraft:skeleton",
+    "minecraft:stray",
+    "minecraft:bogged",
+    "minecraft:parched",
+    "minecraft:creeper",
+    "minecraft:spider",
+    "minecraft:cave_spider",
+    "minecraft:silverfish",
+    "minecraft:endermite",
+    "minecraft:enderman",
+    "minecraft:witch",
+    "minecraft:slime",
+    "minecraft:magma_cube",
+    "minecraft:phantom",
+    "minecraft:blaze",
+    "minecraft:ghast",
+    "minecraft:guardian",
+    "minecraft:shulker",
+    "minecraft:hoglin",
+    "minecraft:zoglin",
+    "minecraft:piglin",
+    "minecraft:zombified_piglin",
+    "minecraft:pillager",
+    "minecraft:vindicator",
+    "minecraft:creaking",
+    "minecraft:zombie_nautilus",
+    "minecraft:camel_husk",
+    {
+      "id": "enderzoology:concussion_creeper",
+      "required": false
+    },
+    {
+      "id": "enderzoology:enderminy",
+      "required": false
+    },
+    {
+      "id": "enderzoology:fallen_knight",
+      "required": false
+    },
+    {
+      "id": "enderzoology:fallen_mount",
+      "required": false
+    },
+    {
+      "id": "enderzoology:infested_zombie",
+      "required": false
+    },
+    {
+      "id": "enderzoology:wither_cat",
+      "required": false
+    },
+    {
+      "id": "enderzoology:wither_witch",
+      "required": false
+    },
+    {
+      "id": "enderzoology:dire_wolf",
+      "required": false
+    },
+    {
+      "id": "graveyard:acolyte",
+      "required": false
+    },
+    {
+      "id": "graveyard:corrupted_evoker",
+      "required": false
+    },
+    {
+      "id": "graveyard:corrupted_pillager",
+      "required": false
+    },
+    {
+      "id": "graveyard:corrupted_vindicator",
+      "required": false
+    },
+    {
+      "id": "graveyard:ghoul",
+      "required": false
+    },
+    {
+      "id": "graveyard:nightmare",
+      "required": false
+    },
+    {
+      "id": "graveyard:reaper",
+      "required": false
+    },
+    {
+      "id": "graveyard:revenant",
+      "required": false
+    },
+    {
+      "id": "graveyard:skeleton_creeper",
+      "required": false
+    },
+    {
+      "id": "graveyard:wraith",
+      "required": false
+    },
+    {
+      "id": "undergroundworlds:black_recluse",
+      "required": false
+    },
+    {
+      "id": "undergroundworlds:frozen_zombie",
+      "required": false
+    },
+    {
+      "id": "undergroundworlds:glow_bogged",
+      "required": false
+    },
+    {
+      "id": "undergroundworlds:icy_creeper",
+      "required": false
+    },
+    {
+      "id": "undergroundworlds:jungle_zombie",
+      "required": false
+    },
+    {
+      "id": "undergroundworlds:wrapped",
+      "required": false
+    },
+    {
+      "id": "threateningly_mobs:abyss_fang",
+      "required": false
+    },
+    {
+      "id": "threateningly_mobs:armor_desert",
+      "required": false
+    },
+    {
+      "id": "threateningly_mobs:basalt_wyvern",
+      "required": false
+    },
+    {
+      "id": "threateningly_mobs:beast_horsehoe_crab",
+      "required": false
+    },
+    {
+      "id": "threateningly_mobs:cannon_crab",
+      "required": false
+    },
+    {
+      "id": "threateningly_mobs:cave_hunter",
+      "required": false
+    },
+    {
+      "id": "threateningly_mobs:corrupted_heroicsoul",
+      "required": false
+    },
+    {
+      "id": "threateningly_mobs:dracoscorpius",
+      "required": false
+    },
+    {
+      "id": "threateningly_mobs:fire_lizard",
+      "required": false
+    },
+    {
+      "id": "threateningly_mobs:flamelarva",
+      "required": false
+    },
+    {
+      "id": "threateningly_mobs:forest_drake",
+      "required": false
+    },
+    {
+      "id": "threateningly_mobs:frostbite",
+      "required": false
+    },
+    {
+      "id": "threateningly_mobs:ferox_iceworm",
+      "required": false
+    },
+    {
+      "id": "threateningly_mobs:ferox_death_worm",
+      "required": false
+    },
+    {
+      "id": "threateningly_mobs:nibbler",
+      "required": false
+    },
+    {
+      "id": "threateningly_mobs:plague_bird",
+      "required": false
+    },
+    {
+      "id": "threateningly_mobs:re_rock_snail",
+      "required": false
+    },
+    {
+      "id": "threateningly_mobs:riptooth",
+      "required": false
+    },
+    {
+      "id": "threateningly_mobs:sandworm",
+      "required": false
+    },
+    {
+      "id": "threateningly_mobs:shadow_spider",
+      "required": false
+    },
+    {
+      "id": "threateningly_mobs:skeleton_predator",
+      "required": false
+    },
+    {
+      "id": "threateningly_mobs:steelboar",
+      "required": false
+    },
+    {
+      "id": "threateningly_mobs:ice_weaver",
+      "required": false
+    },
+    {
+      "id": "threateningly_mobs:mega_aphid",
+      "required": false
+    },
+    {
+      "id": "threateningly_mobs:moon_priest",
+      "required": false
+    },
+    {
+      "id": "threateningly_mobs:tide_specter",
+      "required": false
+    },
+    {
+      "id": "threateningly_mobs:undead_paladin",
+      "required": false
+    },
+    {
+      "id": "threateningly_mobs:ore_drill",
+      "required": false
+    },
+    {
+      "id": "threateningly_mobs:tall_mouse",
+      "required": false
+    },
+    {
+      "id": "threateningly_mobs:hydra_cub",
+      "required": false
+    },
+    {
+      "id": "bloxysstructures:void_walkers",
+      "required": false
+    },
+    {
+      "id": "bloxysstructures:quantum_guardian",
+      "required": false
+    },
+    {
+      "id": "bloxysstructures:quantum_mage",
+      "required": false
+    }
+  ]
+}

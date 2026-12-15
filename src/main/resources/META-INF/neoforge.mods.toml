@@ -1,0 +1,23 @@
+modLoader="javafml"
+loaderVersion="[1,)"
+license="All rights reserved"
+
+[[mods]]
+modId="solo_leveling"
+version="2.0.0"
+displayName="Solo Leveling System"
+description="A hunter's System: levels, ranks, five stats, mana, quests and skills. Built for the custom Silent Gear pack."
+
+[[dependencies.solo_leveling]]
+modId="neoforge"
+type="required"
+versionRange="[26.2,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.solo_leveling]]
+modId="minecraft"
+type="required"
+versionRange="[26.2,26.3)"
+ordering="NONE"
+side="BOTH"

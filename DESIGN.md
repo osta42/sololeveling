@@ -1,0 +1,100 @@
+# Solo Leveling System 2.0: design
+
+A full System and combat overhaul for the owner's pack (NeoForge 26.2, Modrinth folder `New instance (1)`). It replaces the data-only 1.0.2 mod (a 300-node Pufferfish's Skills tree) with a coded mod. Mod id stays `solo_leveling`.
+
+All jobs, skills and characters are our own originals in the "hunter with a System" style. Don't copy the series' named characters, skills or art.
+
+## Why 2.0 (problems found in 1.0.2)
+- XP came only from three mob lists. Saint's Dragons, Alex's Caves, Illager Invasion, Friends and Foes, Naturalist and Sea Life gave zero XP.
+- Bosses were capped at 600 XP, elites at 200, monsters at 100. Level 60 needed about 9,400 XP: 16 bosses or 470 zombies.
+- Level 100 took about 810,000 XP (roughly 40,000 zombies).
+- The tree was 300 identical nodes, with no level-up feedback and nothing that felt like a System.
+- Intelligence skipped the lightning and soul spell schools.
+
+## Phases
+Each phase ends playable. Mark a phase Done here when its tests pass.
+
+| Phase | What | Status |
+|---|---|---|
+| 1 | System core: player data, XP, stats, mana, ranks, status window, System messages, migration from 1.0.2 | In progress |
+| 2 | Dual wield, Twinblades in both hands (in sgexpansion), weapon mastery | Not started |
+| 3 | Active skills: 4-slot skill bar, mana costs, Silent Gear Arts tie-in | Not started |
+| 4 | Daily quests, job change, shade army | Not started |
+| 5 | Mob ranks and levels, stagger, dodge and parry | Not started |
+
+Related work in the `sgexpansion` repo (see its DESIGN.md "Pillar 10" and "Pillar 11"): Material Reactions and the weapon art overhaul. Suggested order: phase 1, Reactions, phase 2 with the weapon art, then phases 3 to 5.
+
+## Phase 1: System core
+
+### Player data
+One attachment on the player, kept through death: level (1–100), XP into the level, unspent points, ranks in each of the five stats, current mana, and a `migrated` flag. The server owns it and syncs it to the owning client.
+
+### Levels and XP
+- 5 stat points per level.
+- XP to finish level L: `100 + 20 * min(L, 50)^1.5 + 60 * max(L - 50, 0)`. About 580,000 XP to level 100, and the per-level cost stops exploding after 50.
+- **Kills.** Category by entity tag: `solo_leveling:bosses`, `solo_leveling:elites`, `solo_leveling:monsters`. Any hostile mob (`Enemy`) that is in no tag still counts as a monster, so new mods never give zero.
+  - Monster: `min(maxHealth, 100)`.
+  - Elite: `clamp(maxHealth * 1.5, 75, 400)`, and at least 2% of the XP the killer's level needs.
+  - Boss: `clamp(maxHealth * 2, 500, 5000)`, and at least 15% of the XP the killer's level needs.
+- **Anti-farming:** after 15 kills in one chunk within 5 minutes, kills there give nothing (bosses are exempt).
+- **Team sharing:** teammates within 64 blocks get half.
+- **Advancements:** each newly earned advancement with a display gives XP (task 40, goal 100, challenge 300). This covers taming, smithing and exploring without per-mod work.
+
+### Ranks
+E (level 1), D (10), C (25), B (40), A (60), S (80). Phase 1 grants them by level; the rank-up trial fight comes with phase 5.
+
+### Stats
+Five stats, 60 ranks each. Ranks 1–15 cost 1 point, 16–30 cost 2, 31–45 cost 3, 46–60 cost 4 (150 points to max one; 500 points at level 100 maxes three). Per rank:
+
+| Stat | Effect per rank |
+|---|---|
+| Strength | +0.8% melee damage, +0.5% crit damage (`critical_strike:damage`) |
+| Vitality | +0.5 max health, +0.05 armour toughness, +0.2% knockback resistance |
+| Agility | +0.25% movement speed, +0.4% attack speed, +0.2 evasion (`spell_engine:evasion_chance`) |
+| Intelligence | +0.8% arcane, fire, frost, healing, lightning and soul spell power, +0.3% spell haste, +5 max mana |
+| Perception | +0.8% ranged damage, +0.3% draw speed, +0.5 projectile velocity, +0.15% crit chance |
+
+Attributes from other mods are looked up by id and skipped when the mod is absent.
+
+### Mana
+Max mana = 100 + 2 per level + 5 per Intelligence rank. It regenerates 2% of max a second. Nothing spends it until phase 3; it shows in the status window only.
+
+### Status window
+Key K. A dark blue translucent panel with a cyan frame: name, level, rank, job, title, HP, MP, XP bar, the five stats with a + button each (shift-click spends up to 5 ranks), and unspent points. No pause.
+
+### System messages
+A blue System box slides in at the top of the screen for level-ups and rank-ups, with a sound. Messages queue.
+
+### HUD
+A small "Lv. N [rank]" label with a thin XP bar in the top-left corner.
+
+### Commands (operators)
+`/system level <player> <n>`, `/system xp <player> <n>`, `/system respec <player>`.
+
+### Migration from 1.0.2
+1.0.2 kept each player's level in the scoreboard objective `sl.level`. On first login, 2.0 reads it, sets the level and grants 5 points per level to spend in the new window. The old Pufferfish category disappears with the old jar.
+
+## Phase 2: dual wield (outline)
+- True dual wield for any two one-handed Silent Gear weapons (Better Combat already alternates hands; check each hand uses its own weapon's damage and traits).
+- Twinblades: one blade drawn in each hand in first and third person, real alternating strikes, dual-wield animations. Lives in `sgexpansion`.
+- Weapon mastery: proficiency per weapon type from use, unlocking longer combos.
+
+## Phase 3: active skills (outline)
+- Four skill slots on keybinds, mana costs and cooldowns: dash, stealth, fear aura, leap strike, force pull.
+- Skills level with use; skill runes drop from bosses.
+- Passive skills earned from behaviour (survive poison, sprint a lot).
+- Weapon skills key off the Silent Gear gear type and scale from the gear's stats and traits. The expansion's Arts appear on the same bar. Material Reactions can power up matching skills.
+
+## Phase 4: quests, jobs, shades (outline)
+- Daily quests (kill, run, survive) paying stat points, a full heal or a reward box. Optional penalty for skipping.
+- Job change quest around level 40: blade dancer, berserker, mage, ranger, guardian, summoner.
+- Shade army (summoner): raise a slain elite or boss as a permanent ally, kept in a roster, scaled by Intelligence.
+
+## Phase 5: enemies and defence (outline)
+- Mobs show a rank and level; XP depends on their level against the player's.
+- Rank-up trial fights.
+- Stagger: a posture bar on enemies. Dodge roll on stamina (Agility) and a timed parry.
+
+## Not verified
+- Evasion, projectile velocity and crit chance scales depend on how Spell Engine, Ranged Weapon API and Critical Strike define those attributes. Check the tooltips in game.
+- Whether Pufferfish's Skills removes the old category's attribute bonuses once the 1.0.2 jar is gone.

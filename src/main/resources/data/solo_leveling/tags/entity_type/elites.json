@@ -1,0 +1,72 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:wither_skeleton",
+    "minecraft:evoker",
+    "minecraft:illusioner",
+    "minecraft:ravager",
+    "minecraft:piglin_brute",
+    "minecraft:breeze",
+    "minecraft:elder_guardian",
+    {
+      "id": "mutantmonsters:mutant_zombie",
+      "required": false
+    },
+    {
+      "id": "mutantmonsters:mutant_skeleton",
+      "required": false
+    },
+    {
+      "id": "mutantmonsters:mutant_creeper",
+      "required": false
+    },
+    {
+      "id": "mutantmonsters:mutant_enderman",
+      "required": false
+    },
+    {
+      "id": "undergroundworlds:abyssal_guardian",
+      "required": false
+    },
+    {
+      "id": "threateningly_mobs:elite_zombie_warrior",
+      "required": false
+    },
+    {
+      "id": "threateningly_mobs:executioner",
+      "required": false
+    },
+    {
+      "id": "threateningly_mobs:scorch_golem",
+      "required": false
+    },
+    {
+      "id": "threateningly_mobs:dungeon_guardian",
+      "required": false
+    },
+    {
+      "id": "threateningly_mobs:devourer",
+      "required": false
+    },
+    {
+      "id": "threateningly_mobs:hypocritical_saint",
+      "required": false
+    },
+    {
+      "id": "threateningly_mobs:titan_rabbit_re",
+      "required": false
+    },
+    {
+      "id": "threateningly_mobs:flower_of_dragon",
+      "required": false
+    },
+    {
+      "id": "threateningly_mobs:ice_brood_mother",
+      "required": false
+    },
+    {
+      "id": "threateningly_mobs:solscarab_maximus",
+      "required": false
+    }
+  ]
+}

@@ -1,0 +1,106 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "#c:bosses",
+      "required": false
+    },
+    "minecraft:warden",
+    {
+      "id": "bosses_of_mass_destruction:lich",
+      "required": false
+    },
+    {
+      "id": "bosses_of_mass_destruction:obsidilith",
+      "required": false
+    },
+    {
+      "id": "bosses_of_mass_destruction:gauntlet",
+      "required": false
+    },
+    {
+      "id": "bosses_of_mass_destruction:void_blossom",
+      "required": false
+    },
+    {
+      "id": "worldbosses:sylvaron",
+      "required": false
+    },
+    {
+      "id": "worldbosses:aureon",
+      "required": false
+    },
+    {
+      "id": "worldbosses:nekhraz",
+      "required": false
+    },
+    {
+      "id": "worldbosses:varkhul",
+      "required": false
+    },
+    {
+      "id": "worldbosses:morvath",
+      "required": false
+    },
+    {
+      "id": "worldbosses:elyndra",
+      "required": false
+    },
+    {
+      "id": "worldbosses:astrael",
+      "required": false
+    },
+    {
+      "id": "stellarity:empress_of_light",
+      "required": false
+    },
+    {
+      "id": "graveyard:lich",
+      "required": false
+    },
+    {
+      "id": "bloxysstructures:bloxy",
+      "required": false
+    },
+    {
+      "id": "bloxysstructures:igris",
+      "required": false
+    },
+    {
+      "id": "bloxysstructures:inferno_hydra",
+      "required": false
+    },
+    {
+      "id": "bloxysstructures:mushroom_king",
+      "required": false
+    },
+    {
+      "id": "bloxysstructures:prince_of_darkness",
+      "required": false
+    },
+    {
+      "id": "threateningly_mobs:hydra",
+      "required": false
+    },
+    {
+      "id": "threateningly_mobs:the_inferno",
+      "required": false
+    },
+    {
+      "id": "threateningly_mobs:the_earthloong",
+      "required": false
+    },
+    {
+      "id": "threateningly_mobs:terra_dragon_re",
+      "required": false
+    },
+    {
+      "id": "threateningly_mobs:lich_re",
+      "required": false
+    },
+    {
+      "id": "threateningly_mobs:the_regalhart",
+      "required": false
+    }
+  ]
+}
