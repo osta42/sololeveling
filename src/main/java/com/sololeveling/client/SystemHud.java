@@ -1,5 +1,6 @@
 package com.sololeveling.client;
 
+import com.sololeveling.Mastery;
 import com.sololeveling.Net;
 import com.sololeveling.PlayerData;
 import com.sololeveling.Rank;
@@ -29,6 +30,8 @@ final class SystemHud {
    private static final Deque<Message> QUEUE = new ArrayDeque<>();
    private static Message current;
    private static long startedAt;
+   private static int combo;
+   private static long comboUntil;
 
    private SystemHud() {
    }
@@ -45,6 +48,7 @@ final class SystemHud {
    static void clear() {
       QUEUE.clear();
       current = null;
+      combo = 0;
    }
 
    /** Turns the server's packet into a System box. */
@@ -66,6 +70,21 @@ final class SystemHud {
                Component.translatable("system.solo_leveling.rank_up.detail"),
                SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, 1.0F));
          }
+         case Net.SystemMessage.MASTERY_UP -> {
+            Mastery.Weapon[] weapons = Mastery.Weapon.values();
+            Mastery.Weapon weapon = weapons[Math.clamp(message.a(), 0, weapons.length - 1)];
+            push(new Message(
+               Component.translatable("system.solo_leveling.mastery.heading"),
+               Component.translatable("system.solo_leveling.mastery", Component.translatable(weapon.key()), message.b()),
+               weapon == Mastery.Weapon.DUAL
+                  ? Component.translatable("system.solo_leveling.mastery.detail.speed", StatusScreen.trim(message.b() * Mastery.DUAL_SPEED_PER_LEVEL * 100.0))
+                  : Component.translatable("system.solo_leveling.mastery.detail", StatusScreen.trim(message.b() * Mastery.DAMAGE_PER_LEVEL * 100.0)),
+               SoundEvents.AMETHYST_BLOCK_CHIME, 1.0F));
+         }
+         case Net.SystemMessage.COMBO -> {
+            combo = message.a();
+            comboUntil = System.currentTimeMillis() + message.b() * 50L;
+         }
          case Net.SystemMessage.MIGRATED -> push(new Message(
             Component.translatable("system.solo_leveling.migrated.heading"),
             Component.translatable("system.solo_leveling.migrated", message.a()),
@@ -84,14 +103,29 @@ final class SystemHud {
       if (!mc.gui.hud.getDebugOverlay().showDebugScreen()) {
          label(g, mc);
       }
+      combo(g, mc);
       messages(g, mc);
+   }
+
+   /** The running combo, to the right of the crosshair; it fades as its time runs out. */
+   private static void combo(GuiGraphicsExtractor g, Minecraft mc) {
+      long left = comboUntil - System.currentTimeMillis();
+      if (combo < 2 || left <= 0L || mc.gui.screen() != null) {
+         return;
+      }
+      int alpha = (int)Math.clamp(left * 255L / 600L, 24L, 255L);
+      int x = g.guiWidth() / 2 + 16;
+      int y = g.guiHeight() / 2 - 9;
+      Component count = Component.literal("x" + combo);
+      Ui.textScaled(g, mc.font, count, x + mc.font.width(count) * 0.75F, y, 1.5F, Ui.alpha(combo >= 5 ? Ui.GOLD : Ui.BRIGHT, alpha));
+      g.text(mc.font, Component.translatable("hud.solo_leveling.combo"), x, y + 14, Ui.alpha(Ui.DIM, alpha), false);
    }
 
    /** "Lv. 12 [E]", the points waiting to be spent, and a thin XP bar under them. */
    private static void label(GuiGraphicsExtractor g, Minecraft mc) {
       Font font = mc.font;
       PlayerData data = Sys.data(mc.player);
-      Rank rank = Rank.of(data.level);
+      Rank rank = Sys.rank(data);
       Component level = Component.translatable("hud.solo_leveling.level", data.level);
       Component letter = Component.literal(rank.name());
       Component points = data.points > 0 ? Component.literal("+" + data.points) : null;

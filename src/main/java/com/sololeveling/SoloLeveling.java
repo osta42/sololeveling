@@ -32,6 +32,7 @@ public class SoloLeveling {
       ATTACHMENTS.register(modBus);
       modBus.addListener(Net::register);
       NeoForge.EVENT_BUS.register(new Events());
+      NeoForge.EVENT_BUS.register(Mastery.class);
       NeoForge.EVENT_BUS.addListener(RegisterCommandsEvent.class, SoloLeveling::commands);
       if (Boolean.getBoolean("sololeveling.selftest")) {
          NeoForge.EVENT_BUS.register(new SelfTest());

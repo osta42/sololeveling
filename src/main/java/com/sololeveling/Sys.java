@@ -27,6 +27,11 @@ public final class Sys {
       return Math.round(100.0 + 20.0 * Math.pow(Math.min(level, 50), 1.5) + 60.0 * Math.max(level - 50, 0));
    }
 
+   /** The hunter's rank. */
+   public static Rank rank(PlayerData data) {
+      return Rank.of(data.level);
+   }
+
    public static float maxMana(PlayerData data) {
       return 100.0F + 2.0F * data.level + Stat.MANA_PER_INT * data.rank(Stat.INTELLIGENCE);
    }

@@ -34,6 +34,10 @@ public final class Net {
       public static final int RANK_UP = 1;
       /** a = level carried over, b = points to spend. */
       public static final int MIGRATED = 2;
+      /** a = weapon type ordinal, b = new mastery level. */
+      public static final int MASTERY_UP = 3;
+      /** Not a box: the combo counter. a = hits, b = ticks it lasts. */
+      public static final int COMBO = 4;
       public static final Type<SystemMessage> TYPE = new Type<>(Identifier.fromNamespaceAndPath(SoloLeveling.MODID, "system_message"));
       public static final StreamCodec<RegistryFriendlyByteBuf, SystemMessage> STREAM_CODEC = StreamCodec.composite(
          ByteBufCodecs.VAR_INT, SystemMessage::kind, ByteBufCodecs.VAR_INT, SystemMessage::a, ByteBufCodecs.VAR_INT, SystemMessage::b, SystemMessage::new

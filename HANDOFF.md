@@ -10,6 +10,11 @@ State of Solo Leveling System 2.0, so a new session can continue without the old
 - `gradle jar` builds `build/libs/solo-leveling-system-26.2-neoforge-2.0.0.jar`. Phase 1 is complete.
 - Installed on 2026-12-15 with the owner's yes (2.0.0, commit 3d5ff32). The instance is at `C:\Users\kitsc\OneDrive\Desktop\modrinth\profiles\New instance (1)` (not under AppData; NeoForge 26.2.0.95). `solo-leveling-system-1.0.2.jar` is renamed to `.jar.disabled` and a copy is in the instance's `backups/sololeveling-2026-12-15/`. Not yet launched there: the owner needs to start the game once to confirm it loads with the other 240-odd mods.
 
+## Phase 2 (done 2026-12-15, not installed)
+- `Mastery`: eight weapon kinds recognised by tag, class or item id (so Silent Gear weapons count without a dependency). Damage dealt trains the kind; 10 levels, +2% damage each. Melee hits within 3 s build a combo (+3% a step, cap 3 + level/2). A weapon in each hand trains Dual Wield (+1.5% attack speed a level). Offhand swings themselves come from Better Combat in the pack.
+- New data goes in `PlayerData.extra` (a CompoundTag behind `num`/`add`/`time`), so old saves keep loading.
+- The window has tabs (`StatusScreen.Page`); pages register click areas with `hit(...)` while drawing.
+
 ## Next steps
 1. Ask the owner how the first launch went (does K open the window, did the migration message show). If it fails to load, read the instance's `logs/latest.log`.
 2. In game, check the items under "Not verified" in DESIGN.md and that the migration message shows on first login.

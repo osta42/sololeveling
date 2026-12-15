@@ -48,7 +48,9 @@ public class ClientSelfTest {
       "gui.solo_leveling.hint", "hud.solo_leveling.level", "system.solo_leveling.level_up.heading", "system.solo_leveling.level_up",
       "system.solo_leveling.level_up.detail", "system.solo_leveling.rank_up.heading", "system.solo_leveling.rank_up", "system.solo_leveling.rank_up.detail",
       "system.solo_leveling.migrated.heading", "system.solo_leveling.migrated", "system.solo_leveling.migrated.detail", "command.solo_leveling.level",
-      "command.solo_leveling.xp", "command.solo_leveling.respec"};
+      "command.solo_leveling.xp", "command.solo_leveling.respec", "hud.solo_leveling.combo", "gui.solo_leveling.mastery.damage",
+      "gui.solo_leveling.mastery.speed", "gui.solo_leveling.mastery.hint", "gui.solo_leveling.mastery.hint2", "system.solo_leveling.mastery.heading",
+      "system.solo_leveling.mastery", "system.solo_leveling.mastery.detail", "system.solo_leveling.mastery.detail.speed"};
 
    private int titleTicks;
    private boolean worldStarted;
@@ -128,6 +130,13 @@ public class ClientSelfTest {
             for (String key : KEYS) {
                this.check("lang has " + key, Language.getInstance().has(key), "");
             }
+            for (StatusScreen.Page page : StatusScreen.Page.values()) {
+               String name = page.name().toLowerCase(java.util.Locale.ROOT);
+               this.check("lang has the " + name + " page", Language.getInstance().has("gui.solo_leveling.tab." + name) && Language.getInstance().has("gui.solo_leveling.page." + name), "");
+            }
+            for (com.sololeveling.Mastery.Weapon weapon : com.sololeveling.Mastery.Weapon.values()) {
+               this.check("lang has " + weapon.key(), Language.getInstance().has(weapon.key()), "");
+            }
             for (Stat stat : Stat.values()) {
                this.check("lang has " + stat.key(), Language.getInstance().has(stat.key()) && Language.getInstance().has(stat.key() + ".desc"), "");
                int width = mc.font.width(net.minecraft.network.chat.Component.translatable(stat.key() + ".desc"));
@@ -204,18 +213,37 @@ public class ClientSelfTest {
                Sys.respec(player);
                Sys.allocate(player, Stat.INTELLIGENCE, 60);
                Sys.allocate(player, Stat.STRENGTH, 45);
+               demo(player);
                player.setHealth(player.getMaxHealth());
             });
          }
          case 170 -> shoot(mc, "sl-status-max-scale3.png");
-         case 180 -> {
-            mc.gui.setScreen(null);
-            this.scale(mc, this.oldScale);
-            this.finish(mc);
-         }
          default -> {
+            // every other page of the window, one after another
+            StatusScreen.Page[] pages = StatusScreen.Page.values();
+            int i = (t - 180) / 15 + 1;
+            if (t >= 180 && (t - 180) % 15 == 0 && i < pages.length) {
+               mc.gui.setScreen(new StatusScreen(pages[i]));
+            } else if (t >= 190 && (t - 190) % 15 == 0 && i < pages.length) {
+               shoot(mc, "sl-page-" + pages[i].name().toLowerCase(java.util.Locale.ROOT) + "-scale3.png");
+            } else if (t == 180 + 15 * (pages.length - 1)) {
+               mc.gui.setScreen(null);
+               this.scale(mc, this.oldScale);
+               this.finish(mc);
+            }
          }
       }
+   }
+
+   /** Fills the later pages with something to look at. */
+   private static void demo(ServerPlayer player) {
+      PlayerData d = Sys.data(player);
+      d.num("mastery.sword", 5200);
+      d.num("mastery.axe", 950);
+      d.num("mastery.dagger", 130);
+      d.num("mastery.bow", 2600);
+      d.num("mastery.dual", 10000);
+      player.syncData(SoloLeveling.DATA);
    }
 
    private void scale(Minecraft mc, int scale) {
