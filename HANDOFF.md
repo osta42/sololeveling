@@ -54,7 +54,8 @@ The owner asked for dual wielding "like SAO". Two-weapon attacks themselves come
 The owner found enemies die far too fast. `Mobs` now:
 - rolls each level at random between 60% and 140% of what the place calls for, with a 6% chance of a surge (1.5 times that, plus 5) (`Mobs.rollLevel`);
 - gives +12% health a level (was 2.5%) and +3% damage a level (was 1.2%). Bosses get +5% health a level (`BOSS_HEALTH_PER_LEVEL`), since other mods' bosses already have deep pools.
-- Server self-test 182 passed. Not seen in play; the numbers are a first guess at balance.
+- `/system moblevel <targets> <level>` sets any creature's level and stats, for testing (for example on a summoned Warden, which is in the `bosses` tag).
+- Server self-test 183 passed. Not seen in play; the numbers are a first guess at balance.
 
 ## Next steps
 1. Phases 1 to 5 of DESIGN.md are done and the 2.1.2 jar is in the instance. Any newer jar needs a new yes from the owner, a backup, and the old jar renamed to `.jar.disabled`.

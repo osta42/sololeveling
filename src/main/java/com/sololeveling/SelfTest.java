@@ -287,6 +287,13 @@ public final class SelfTest {
          && Math.abs(zombie.getAttributeValue(Attributes.ATTACK_DAMAGE) - damage * 2.2) < 0.01 && zombie.getHealth() == zombie.getMaxHealth());
       Mobs.setLevel(zombie, 1);
       this.check("setting the level again doesn't stack", Math.abs(zombie.getMaxHealth() - health) < 0.01);
+      var summoned = net.minecraft.world.entity.EntityTypes.ZOMBIE.create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+      summoned.snapTo(player.getX() + 3.0, player.getY(), player.getZ(), 0.0F, 0.0F);
+      level.addFreshEntity(summoned);
+      summoned.addTag("sl_test_moblevel");
+      level.getServer().getCommands().performPrefixedCommand(level.getServer().createCommandSourceStack().withSuppressedOutput(), "system moblevel @e[tag=sl_test_moblevel] 51");
+      this.check("/system moblevel sets a creature's level and health (" + summoned.getMaxHealth() + ")", Mobs.level(summoned) == 51 && Math.abs(summoned.getMaxHealth() - health * 7.0) < 0.01);
+      summoned.discard();
       this.check("a rolled level runs from 60% to 140% of its place", Mobs.rollLevel(50, 0.0F, 1.0F) == 30 && Mobs.rollLevel(50, 0.5F, 1.0F) == 50 && Mobs.rollLevel(50, 1.0F, 1.0F) == 70);
       this.check("a surge is far above it, and levels stay in range", Mobs.rollLevel(50, 0.5F, 0.0F) == 80 && Mobs.rollLevel(1, 0.0F, 1.0F) == 1
          && Mobs.rollLevel(Sys.MAX_LEVEL, 1.0F, 0.0F) == Sys.MAX_LEVEL);

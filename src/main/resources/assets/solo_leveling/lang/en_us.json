@@ -230,5 +230,6 @@
   "system.solo_leveling.trial_refused.wait": "Recover first: %s seconds.",
   "command.solo_leveling.level": "Set %s to level %s",
   "command.solo_leveling.xp": "Gave %s System XP to %s",
+  "command.solo_leveling.moblevel": "Set %s creature(s) to level %s",
   "command.solo_leveling.respec": "Refunded every stat point of %s"
 }

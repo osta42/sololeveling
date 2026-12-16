@@ -51,7 +51,7 @@ public class SoloLeveling {
       }
    }
 
-   /** /system level|xp|respec, for operators. */
+   /** /system level|xp|job|moblevel|respec, for operators. */
    private static void commands(RegisterCommandsEvent event) {
       event.getDispatcher().register(
          Commands.literal("system")
@@ -78,6 +78,20 @@ public class SoloLeveling {
                   Jobs.grant(player, job);
                   c.getSource().sendSuccess(() -> Component.translatable("command.solo_leveling.job", player.getDisplayName(), Component.translatable(job.key())), true);
                   return 1;
+               }))))
+            .then(Commands.literal("moblevel").then(Commands.argument("targets", EntityArgument.entities())
+               .then(Commands.argument("level", IntegerArgumentType.integer(1, Sys.MAX_LEVEL)).executes(c -> {
+                  int level = IntegerArgumentType.getInteger(c, "level");
+                  int changed = 0;
+                  for (net.minecraft.world.entity.Entity entity : EntityArgument.getEntities(c, "targets")) {
+                     if (entity instanceof net.minecraft.world.entity.Mob mob && !Shades.isShade(mob)) {
+                        Mobs.setLevel(mob, level);
+                        changed++;
+                     }
+                  }
+                  int count = changed;
+                  c.getSource().sendSuccess(() -> Component.translatable("command.solo_leveling.moblevel", count, level), true);
+                  return changed;
                }))))
             .then(Commands.literal("respec").then(Commands.argument("target", EntityArgument.player()).executes(c -> {
                ServerPlayer player = EntityArgument.getPlayer(c, "target");
