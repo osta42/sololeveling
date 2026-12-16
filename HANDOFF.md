@@ -50,7 +50,8 @@ The owner asked for dual wielding "like SAO". Two-weapon attacks themselves come
 - The Skills page rows are 21 px apart so six fit. Server self-test 180 passed, client 235 passed; the Skills page screenshot was reviewed.
 - Not seen: the burst in real play (animation is a plain arm swing per cut), and balance.
 
-## Health numbers on the target frame; creatures to level 999 (2026-12-16, version 2.1.4, not installed)
+## Health numbers on the target frame; creatures to level 999 (2026-12-16, version 2.1.4, installed)
+- Installed 2026-12-16 with the owner's yes: backup of 2.1.3 in the instance's `backups/mods-2026-12-16-b/`, 2.1.3 renamed to `.jar.disabled`. Not launched yet.
 - The target frame's health bar is 11 px tall and shows "current / max" on it (`CombatHud.frame`, `CombatHud.amount`); the frame is 36 px tall. Not seen in game: no client run, the owner was playing.
 - `Mobs.MAX_LEVEL = 999` (hunters still stop at 100). Natural spawns top out around 260; higher needs `/system moblevel`. Health stays +12% a level (about 121 times at 999); damage is +3% a level to 100 and +1% after (`Mobs.damageBonus`, about 13 times at 999).
 - Server self-test 184 passed.
@@ -64,8 +65,8 @@ The owner found enemies die far too fast. `Mobs` now:
 - Server self-test 183 passed. Not seen in play; the numbers are a first guess at balance.
 
 ## Next steps
-1. Phases 1 to 5 of DESIGN.md are done and the 2.1.3 jar is in the instance. Any newer jar needs a new yes from the owner, a backup, and the old jar renamed to `.jar.disabled`.
-2. Ask the owner how the 2.1.3 launch went. If it fails to load, read the instance's `logs/latest.log`.
+1. Phases 1 to 5 of DESIGN.md are done and the 2.1.4 jar is in the instance. Any newer jar needs a new yes from the owner, a backup, and the old jar renamed to `.jar.disabled`.
+2. Ask the owner how the 2.1.4 launch went. If it fails to load, read the instance's `logs/latest.log`.
 3. Play-test what only real play shows: balance of enemy levels with the other ~240 mods, shades of brain-driven or modded mobs, trial spawns in caves, Left Alt and G against other mods' key binds, Better Combat attack animations with dodge.
 4. Left for the `sgexpansion` repo: Twinblades shown in both hands, its Arts on the skill bar, weapon skills by Silent Gear type, Material Reactions.
 
