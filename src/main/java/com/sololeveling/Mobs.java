@@ -21,13 +21,21 @@ import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
 /**
- * Enemy levels (phase 5). Every hostile creature gets a level when it first enters the world: a little under the level
- * of the nearest hunter, higher far from the world spawn and in the other dimensions. The level scales its health and
- * damage and the XP it pays; its rank letter is the hunter rank of that level.
+ * Enemy levels (phase 5). Every hostile creature gets a level when it first enters the world: rolled at random around
+ * a little under the level of the nearest hunter, higher far from the world spawn and in the other dimensions. The level
+ * scales its health a lot, its damage somewhat, and the XP it pays; its rank letter is the hunter rank of that level.
  */
 public final class Mobs {
-   public static final double HEALTH_PER_LEVEL = 0.025;
-   public static final double DAMAGE_PER_LEVEL = 0.012;
+   /** Health gained per level: a level 30 monster has about 4.5 times its normal health, a level 100 one about 13 times. */
+   public static final double HEALTH_PER_LEVEL = 0.12;
+   /** Bosses already have deep health pools, so a level adds less to theirs. */
+   public static final double BOSS_HEALTH_PER_LEVEL = 0.05;
+   public static final double DAMAGE_PER_LEVEL = 0.03;
+   /** A rolled level lands between these shares of the level its place calls for. */
+   public static final float ROLL_LOW = 0.6F;
+   public static final float ROLL_HIGH = 1.4F;
+   /** The chance a creature rolls as a far stronger one than its place calls for. */
+   public static final float SURGE_CHANCE = 0.06F;
    private static final Identifier MODIFIER = Identifier.fromNamespaceAndPath(SoloLeveling.MODID, "mob_level");
 
    /** 0 = no level. Saved with the creature and sent to every client that sees it. */
@@ -59,9 +67,25 @@ public final class Mobs {
    public static void setLevel(Mob mob, int level) {
       level = Math.clamp(level, 1, Sys.MAX_LEVEL);
       mob.setData(LEVEL, level);
-      scale(mob, Attributes.MAX_HEALTH, HEALTH_PER_LEVEL * (level - 1));
+      scale(mob, Attributes.MAX_HEALTH, healthPerLevel(mob) * (level - 1));
       scale(mob, Attributes.ATTACK_DAMAGE, DAMAGE_PER_LEVEL * (level - 1));
       mob.setHealth(mob.getMaxHealth());
+   }
+
+   static double healthPerLevel(Mob mob) {
+      return Events.category(mob) == Events.Category.BOSS ? BOSS_HEALTH_PER_LEVEL : HEALTH_PER_LEVEL;
+   }
+
+   /**
+    * The random part of a level: anywhere from 60% to 140% of what the place calls for, and now and then a surge well
+    * above it. {@code roll} and {@code surge} are two random numbers from 0 to 1.
+    */
+   static int rollLevel(int base, float roll, float surge) {
+      float level = base * (ROLL_LOW + (ROLL_HIGH - ROLL_LOW) * roll);
+      if (surge < SURGE_CHANCE) {
+         level = level * 1.5F + 5.0F;
+      }
+      return Math.clamp(Math.round(level), 1, Sys.MAX_LEVEL);
    }
 
    private static void scale(Mob mob, net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute> attribute, double amount) {
@@ -93,7 +117,7 @@ public final class Mobs {
       BlockPos spawn = level.getRespawnData().globalPos().pos();
       double distance = Math.sqrt(mob.distanceToSqr(spawn.getX(), mob.getY(), spawn.getZ()));
       int base = levelFor(playerLevel, distance, level.dimension() == Level.NETHER, level.dimension() == Level.END, category);
-      setLevel(mob, base + mob.getRandom().nextInt(5) - 2);
+      setLevel(mob, rollLevel(base, mob.getRandom().nextFloat(), mob.getRandom().nextFloat()));
    }
 
    /** The level to show for anything alive: a creature's own, or a hunter's. */

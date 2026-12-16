@@ -283,10 +283,13 @@ public final class SelfTest {
       double health = zombie.getMaxHealth();
       double damage = zombie.getAttributeValue(Attributes.ATTACK_DAMAGE);
       Mobs.setLevel(zombie, 41);
-      this.check("level 41: twice the health, +48% damage", Mobs.level(zombie) == 41 && Math.abs(zombie.getMaxHealth() - health * 2.0) < 0.01
-         && Math.abs(zombie.getAttributeValue(Attributes.ATTACK_DAMAGE) - damage * 1.48) < 0.01 && zombie.getHealth() == zombie.getMaxHealth());
+      this.check("level 41: 5.8 times the health, 2.2 times the damage (" + zombie.getMaxHealth() + ")", Mobs.level(zombie) == 41 && Math.abs(zombie.getMaxHealth() - health * 5.8) < 0.01
+         && Math.abs(zombie.getAttributeValue(Attributes.ATTACK_DAMAGE) - damage * 2.2) < 0.01 && zombie.getHealth() == zombie.getMaxHealth());
       Mobs.setLevel(zombie, 1);
       this.check("setting the level again doesn't stack", Math.abs(zombie.getMaxHealth() - health) < 0.01);
+      this.check("a rolled level runs from 60% to 140% of its place", Mobs.rollLevel(50, 0.0F, 1.0F) == 30 && Mobs.rollLevel(50, 0.5F, 1.0F) == 50 && Mobs.rollLevel(50, 1.0F, 1.0F) == 70);
+      this.check("a surge is far above it, and levels stay in range", Mobs.rollLevel(50, 0.5F, 0.0F) == 80 && Mobs.rollLevel(1, 0.0F, 1.0F) == 1
+         && Mobs.rollLevel(Sys.MAX_LEVEL, 1.0F, 0.0F) == Sys.MAX_LEVEL);
       this.check("XP follows the level gap", Mobs.xpFactor(30, 20) == 1.4F && Mobs.xpFactor(10, 40) == 0.4F && Mobs.xpFactor(90, 10) == 2.0F && Mobs.xpFactor(0, 50) == 1.0F);
       level.addFreshEntity(zombie);
       this.check("a levelled creature keeps its level on joining", Mobs.level(zombie) == 1);
