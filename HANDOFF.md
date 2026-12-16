@@ -38,6 +38,9 @@ State of Solo Leveling System 2.0, so a new session can continue without the old
 - `Trials`: rank no longer comes with the level. When the level allows the next rank, a chip beside the rank on the Status page starts a trial: three waves of that rank's enemies, a champion in the last, four minutes, stay within 40 blocks, don't die. Passing gives the rank and 5 stat points. Players from before trials keep the rank their level had earned (`Trials.grandfather` at login); `/system level` sets the rank with the level.
 - Mod version is now 2.1.0, so the new jar has a different file name from the installed 2.0.0.
 
+## Punchy and Punchy Moves (2026-12-15, version 2.1.1, not installed)
+The owner's pack has Punchy 3.2b (first-person animations) and Punchy Moves 1.0.9 (third-person, shoulder camera); the mod has to work with both. This mod draws no hands or player animations, so the only clash was keys: Punchy Moves uses V and B for its cameras and Punchy uses G for the sword inspect. New defaults: skill 4 is the grave key, Bind is semicolon, Parry is mouse button 4. Left Alt (Dodge) and K (Status) still overlap other mods in the pack (Silent Gear, Spell Engine, Puffish Skills, Iris) but not Punchy. Built as 2.1.1 (server self-test 173 passed); the instance still has 2.1.0. Not checked in the game with Punchy running.
+
 ## Next steps
 1. Phases 1 to 5 of DESIGN.md are done and the 2.1.0 jar is in the instance. Any newer jar needs a new yes from the owner, a backup, and the old jar renamed to `.jar.disabled`.
 2. Ask the owner how the 2.1.0 launch went. If it fails to load, read the instance's `logs/latest.log`.

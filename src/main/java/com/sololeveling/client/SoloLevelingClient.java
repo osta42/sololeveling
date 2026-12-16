@@ -25,18 +25,19 @@ public class SoloLevelingClient {
       "key.solo_leveling.status", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, InputConstants.KEY_K, CATEGORY
    );
 
+   // Defaults stay off V, B and G: Punchy and Punchy Moves use those for the camera and the weapon inspect.
    public static final KeyMapping[] SKILLS = {skillKey(1, InputConstants.KEY_Z), skillKey(2, InputConstants.KEY_X), skillKey(3, InputConstants.KEY_C),
-      skillKey(4, InputConstants.KEY_V)};
+      skillKey(4, InputConstants.KEY_GRAVE)};
 
    private static KeyMapping skillKey(int number, int key) {
       return new KeyMapping("key.solo_leveling.skill_" + number, KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, key, CATEGORY);
    }
 
-   public static final KeyMapping BIND = new KeyMapping("key.solo_leveling.bind", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, InputConstants.KEY_B, CATEGORY);
+   public static final KeyMapping BIND = new KeyMapping("key.solo_leveling.bind", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, InputConstants.KEY_SEMICOLON, CATEGORY);
    public static final KeyMapping CALL = new KeyMapping("key.solo_leveling.call", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, InputConstants.KEY_N, CATEGORY);
 
    public static final KeyMapping DODGE = new KeyMapping("key.solo_leveling.dodge", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, InputConstants.KEY_LALT, CATEGORY);
-   public static final KeyMapping PARRY = new KeyMapping("key.solo_leveling.parry", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, InputConstants.KEY_G, CATEGORY);
+   public static final KeyMapping PARRY = new KeyMapping("key.solo_leveling.parry", KeyConflictContext.IN_GAME, InputConstants.Type.MOUSE, InputConstants.MOUSE_BUTTON_4, CATEGORY);
 
    /** Which way to dodge, in degrees clockwise from the facing: where the movement keys point, or backwards. */
    static int dodgeAngle(boolean forward, boolean back, boolean left, boolean right) {
