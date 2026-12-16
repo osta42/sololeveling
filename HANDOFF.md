@@ -50,7 +50,8 @@ The owner asked for dual wielding "like SAO". Two-weapon attacks themselves come
 - The Skills page rows are 21 px apart so six fit. Server self-test 180 passed, client 235 passed; the Skills page screenshot was reviewed.
 - Not seen: the burst in real play (animation is a plain arm swing per cut), and balance.
 
-## Tougher, random enemy levels (2026-12-15, version 2.1.3, not installed)
+## Tougher, random enemy levels (2026-12-15, version 2.1.3, installed)
+- Installed 2026-12-15 with the owner's yes: backups in the instance's `backups/mods-2026-12-15-f/`, 2.1.2 renamed to `.jar.disabled`. Not launched yet.
 The owner found enemies die far too fast. `Mobs` now:
 - rolls each level at random between 60% and 140% of what the place calls for, with a 6% chance of a surge (1.5 times that, plus 5) (`Mobs.rollLevel`);
 - gives +12% health a level (was 2.5%) and +3% damage a level (was 1.2%). Bosses get +5% health a level (`BOSS_HEALTH_PER_LEVEL`), since other mods' bosses already have deep pools.
@@ -58,8 +59,8 @@ The owner found enemies die far too fast. `Mobs` now:
 - Server self-test 183 passed. Not seen in play; the numbers are a first guess at balance.
 
 ## Next steps
-1. Phases 1 to 5 of DESIGN.md are done and the 2.1.2 jar is in the instance. Any newer jar needs a new yes from the owner, a backup, and the old jar renamed to `.jar.disabled`.
-2. Ask the owner how the 2.1.2 launch went. If it fails to load, read the instance's `logs/latest.log`.
+1. Phases 1 to 5 of DESIGN.md are done and the 2.1.3 jar is in the instance. Any newer jar needs a new yes from the owner, a backup, and the old jar renamed to `.jar.disabled`.
+2. Ask the owner how the 2.1.3 launch went. If it fails to load, read the instance's `logs/latest.log`.
 3. Play-test what only real play shows: balance of enemy levels with the other ~240 mods, shades of brain-driven or modded mobs, trial spawns in caves, Left Alt and G against other mods' key binds, Better Combat attack animations with dodge.
 4. Left for the `sgexpansion` repo: Twinblades shown in both hands, its Arts on the skill bar, weapon skills by Silent Gear type, Material Reactions.
 
