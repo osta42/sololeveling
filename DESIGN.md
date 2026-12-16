@@ -17,7 +17,7 @@ Each phase ends playable. Mark a phase Done here when its tests pass.
 | Phase | What | Status |
 |---|---|---|
 | 1 | System core: player data, XP, stats, mana, ranks, status window, System messages, migration from 1.0.2 | Done, installed 2026-12-15 |
-| 2 | Dual wield, Twinblades in both hands (in sgexpansion), weapon mastery | Done here (mastery, combos, Dual Wield); the Twinblades visuals are sgexpansion work and not started |
+| 2 | Dual wield, Twinblades in both hands (in sgexpansion), weapon mastery | Done here (mastery, combos, Dual Wield); the Twinblades visuals are done in sgexpansion 2.1.1 |
 | 3 | Active skills: 4-slot skill bar, mana costs, Silent Gear Arts tie-in | Done here (five skills, skill bar, passives, Skill Runes); showing the expansion's Arts on the bar and weapon skills by Silent Gear type are not started |
 | 4 | Daily quests, job change, shade army | Done here (daily quest with Reward Box, six jobs with a trial at level 40, Summoner shade army) |
 | 5 | Mob ranks and levels, stagger, dodge and parry | Done here (enemy levels, target frame, posture and stagger, dodge, parry, rank trials) |
