@@ -132,6 +132,8 @@ public final class SelfTest {
       zombie.setPos(player.getX(), player.getY(), player.getZ());
       level.addFreshEntity(zombie);
       this.check("zombie is a monster", Events.category(zombie) == Events.Category.MONSTER);
+      // a fixed level, so the kill never pays enough to level the hunter up mid-check
+      Mobs.setLevel(zombie, 2);
       float health = zombie.getMaxHealth();
       long due = Math.max(1L, Math.round(Events.killXp(Events.Category.MONSTER, health, data.level) * Mobs.xpFactor(Mobs.level(zombie), data.level)));
       zombie.hurtServer(level, level.damageSources().playerAttack(player), 10000.0F);
@@ -296,7 +298,9 @@ public final class SelfTest {
       summoned.discard();
       this.check("a rolled level runs from 60% to 140% of its place", Mobs.rollLevel(50, 0.0F, 1.0F) == 30 && Mobs.rollLevel(50, 0.5F, 1.0F) == 50 && Mobs.rollLevel(50, 1.0F, 1.0F) == 70);
       this.check("a surge is far above it, and levels stay in range", Mobs.rollLevel(50, 0.5F, 0.0F) == 80 && Mobs.rollLevel(1, 0.0F, 1.0F) == 1
-         && Mobs.rollLevel(Sys.MAX_LEVEL, 1.0F, 0.0F) == Sys.MAX_LEVEL);
+         && Mobs.rollLevel(900, 1.0F, 0.0F) == Mobs.MAX_LEVEL);
+      this.check("creatures go to level 999; damage climbs slower past 100", Mobs.MAX_LEVEL == 999 && Math.abs(Mobs.damageBonus(100) - 2.97) < 1.0E-6
+         && Math.abs(Mobs.damageBonus(999) - 11.96) < 1.0E-6);
       this.check("XP follows the level gap", Mobs.xpFactor(30, 20) == 1.4F && Mobs.xpFactor(10, 40) == 0.4F && Mobs.xpFactor(90, 10) == 2.0F && Mobs.xpFactor(0, 50) == 1.0F);
       level.addFreshEntity(zombie);
       this.check("a levelled creature keeps its level on joining", Mobs.level(zombie) == 1);

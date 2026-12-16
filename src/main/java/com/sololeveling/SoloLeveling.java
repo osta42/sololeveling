@@ -80,7 +80,7 @@ public class SoloLeveling {
                   return 1;
                }))))
             .then(Commands.literal("moblevel").then(Commands.argument("targets", EntityArgument.entities())
-               .then(Commands.argument("level", IntegerArgumentType.integer(1, Sys.MAX_LEVEL)).executes(c -> {
+               .then(Commands.argument("level", IntegerArgumentType.integer(1, Mobs.MAX_LEVEL)).executes(c -> {
                   int level = IntegerArgumentType.getInteger(c, "level");
                   int changed = 0;
                   for (net.minecraft.world.entity.Entity entity : EntityArgument.getEntities(c, "targets")) {

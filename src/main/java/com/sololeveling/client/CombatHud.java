@@ -18,7 +18,7 @@ final class CombatHud {
    private static final long KEEP_TARGET = 2500L;
    private static final long FLASH = 800L;
    static final int FRAME_W = 150;
-   static final int FRAME_H = 31;
+   static final int FRAME_H = 36;
 
    private static LivingEntity target;
    private static long targetSeen;
@@ -107,18 +107,30 @@ final class CombatHud {
       String name = font.plainSubstrByWidth(entity.getDisplayName().getString(), right - x - 6);
       g.text(font, name, x + 6, y + 6, staggered ? Ui.GOLD : Ui.BRIGHT, true);
       float health = Math.clamp(entity.getHealth() / Math.max(1.0F, entity.getMaxHealth()), 0.0F, 1.0F);
-      Ui.bar(g, x + 6, y + 18, FRAME_W - 12, 6, health, 0xFFFF6A6A, 0xFFA01E2C);
+      Ui.bar(g, x + 6, y + 18, FRAME_W - 12, 11, health, 0xFFFF6A6A, 0xFFA01E2C);
+      // the numbers, on the bar
+      String numbers = amount(entity.getHealth()) + " / " + amount(entity.getMaxHealth());
+      g.text(font, numbers, x + (FRAME_W - font.width(numbers)) / 2, y + 20, 0xFFFFFFFF, true);
       // posture: gold, pulsing while staggered
       int bx = x + 6;
       int bw = FRAME_W - 12;
-      g.fill(bx, y + 25, bx + bw, y + 27, 0xFF06101E);
+      g.fill(bx, y + 30, bx + bw, y + 32, 0xFF06101E);
       if (staggered) {
          int pulse = 0xA0 + (int)(Math.sin(System.currentTimeMillis() / 90.0) * 0x5F);
-         g.fill(bx, y + 25, bx + bw, y + 27, Ui.alpha(Ui.GOLD, pulse));
+         g.fill(bx, y + 30, bx + bw, y + 32, Ui.alpha(Ui.GOLD, pulse));
          Ui.textCentered(g, font, Component.translatable("hud.solo_leveling.staggered"), x + FRAME_W / 2, y + FRAME_H + 3, Ui.GOLD);
       } else if (posture > 0) {
-         g.fill(bx, y + 25, bx + Math.round(bw * Math.min(100, posture) / 100.0F), y + 27, Ui.GOLD);
+         g.fill(bx, y + 30, bx + Math.round(bw * Math.min(100, posture) / 100.0F), y + 32, Ui.GOLD);
       }
+   }
+
+   /** A health amount for the bar: whole numbers, and thousands as 12.3k once they would not fit. */
+   static String amount(float value) {
+      int whole = (int)Math.ceil(Math.max(0.0F, value));
+      if (whole < 100000) {
+         return Integer.toString(whole);
+      }
+      return whole < 1000000 ? String.format(java.util.Locale.ROOT, "%.1fk", whole / 1000.0F) : String.format(java.util.Locale.ROOT, "%.1fm", whole / 1000000.0F);
    }
 
    /** A thin bar under the crosshair, there only while stamina is short of full. */

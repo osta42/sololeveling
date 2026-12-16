@@ -50,6 +50,11 @@ The owner asked for dual wielding "like SAO". Two-weapon attacks themselves come
 - The Skills page rows are 21 px apart so six fit. Server self-test 180 passed, client 235 passed; the Skills page screenshot was reviewed.
 - Not seen: the burst in real play (animation is a plain arm swing per cut), and balance.
 
+## Health numbers on the target frame; creatures to level 999 (2026-12-16, version 2.1.4, not installed)
+- The target frame's health bar is 11 px tall and shows "current / max" on it (`CombatHud.frame`, `CombatHud.amount`); the frame is 36 px tall. Not seen in game: no client run, the owner was playing.
+- `Mobs.MAX_LEVEL = 999` (hunters still stop at 100). Natural spawns top out around 260; higher needs `/system moblevel`. Health stays +12% a level (about 121 times at 999); damage is +3% a level to 100 and +1% after (`Mobs.damageBonus`, about 13 times at 999).
+- Server self-test 184 passed.
+
 ## Tougher, random enemy levels (2026-12-15, version 2.1.3, installed)
 - Installed 2026-12-15 with the owner's yes: backups in the instance's `backups/mods-2026-12-15-f/`, 2.1.2 renamed to `.jar.disabled`. Not launched yet.
 The owner found enemies die far too fast. `Mobs` now:
