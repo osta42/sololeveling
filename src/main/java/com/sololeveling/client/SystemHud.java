@@ -51,6 +51,7 @@ final class SystemHud {
       QUEUE.clear();
       current = null;
       combo = 0;
+      CombatHud.clear();
    }
 
    /** Turns the server's packet into a System box. */
@@ -176,6 +177,31 @@ final class SystemHud {
             Component.translatable("system.solo_leveling.shade_full", message.a(), message.b()),
             Component.translatable("system.solo_leveling.shade_full.detail", key),
             SoundEvents.BEACON_DEACTIVATE, 0.8F));
+         case Net.SystemMessage.PARRY -> CombatHud.flash("hud.solo_leveling.parry", Ui.BRIGHT);
+         case Net.SystemMessage.STAGGER -> CombatHud.flash("hud.solo_leveling.stagger", Ui.GOLD);
+         case Net.SystemMessage.TRIAL_OPEN -> {
+            Rank rank = Rank.values()[Math.clamp(message.a(), 0, Rank.values().length - 1)];
+            push(new Message(
+               Component.translatable("system.solo_leveling.trial.heading"),
+               Component.translatable("system.solo_leveling.trial_open", Component.literal(rank.name()).withColor(rank.color & 0xFFFFFF)),
+               Component.translatable("system.solo_leveling.trial_open.detail", key),
+               SoundEvents.BEACON_ACTIVATE, 0.8F));
+         }
+         case Net.SystemMessage.TRIAL_WAVE -> push(new Message(
+            Component.translatable("system.solo_leveling.trial.heading"),
+            Component.translatable("system.solo_leveling.trial_wave", message.a(), com.sololeveling.Trials.WAVES),
+            Component.translatable(message.a() >= com.sololeveling.Trials.WAVES ? "system.solo_leveling.trial_wave.last" : "system.solo_leveling.trial_wave.detail"),
+            SoundEvents.BEACON_POWER_SELECT, 0.7F));
+         case Net.SystemMessage.TRIAL_FAILED -> push(new Message(
+            Component.translatable("system.solo_leveling.trial.heading"),
+            Component.translatable("system.solo_leveling.trial_failed"),
+            Component.translatable("system.solo_leveling.trial_failed.detail", message.b()),
+            SoundEvents.BEACON_DEACTIVATE, 0.7F));
+         case Net.SystemMessage.TRIAL_REFUSED -> push(new Message(
+            Component.translatable("system.solo_leveling.trial.heading"),
+            Component.translatable("system.solo_leveling.trial_refused"),
+            Component.translatable(message.a() == 0 ? "system.solo_leveling.trial_refused.peaceful" : "system.solo_leveling.trial_refused.wait", message.b()),
+            SoundEvents.BEACON_DEACTIVATE, 0.9F));
          case Net.SystemMessage.COMBO -> {
             combo = message.a();
             comboUntil = System.currentTimeMillis() + message.b() * 50L;
@@ -200,6 +226,7 @@ final class SystemHud {
       }
       combo(g, mc);
       SkillBar.render(g, mc);
+      CombatHud.render(g, mc, current != null || !QUEUE.isEmpty());
       messages(g, mc);
    }
 
@@ -276,7 +303,7 @@ final class SystemHud {
       int w = Math.max(190, 8 + icon + 8 + textW + 10);
       int h = 40;
       int x = (g.guiWidth() - w) / 2;
-      int restY = 10;
+      int restY = 10 + CombatHud.topOffset();
       int hiddenY = -h - 6;
       float shown;
       if (t < SLIDE_IN) {

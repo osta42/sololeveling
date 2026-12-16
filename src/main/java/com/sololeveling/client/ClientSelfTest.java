@@ -55,7 +55,8 @@ public class ClientSelfTest {
       "gui.solo_leveling.skill.needs_rune", "gui.solo_leveling.skill.hint", "gui.solo_leveling.passives", "gui.solo_leveling.runes",
       "system.solo_leveling.skill_new.heading", "system.solo_leveling.skill_new", "system.solo_leveling.skill_up.heading", "system.solo_leveling.skill_up",
       "system.solo_leveling.skill_up.detail", "system.solo_leveling.skill_up.rune", "system.solo_leveling.passive.heading", "system.solo_leveling.passive",
-      "system.solo_leveling.rune.heading", "system.solo_leveling.rune", "system.solo_leveling.rune.detail"};
+      "system.solo_leveling.rune.heading", "system.solo_leveling.rune", "system.solo_leveling.rune.detail",
+      "command.solo_leveling.job", "key.solo_leveling.bind", "key.solo_leveling.call", "item.solo_leveling.reward_box", "entity.solo_leveling.shade", "gui.solo_leveling.page.quests", "gui.solo_leveling.tab.quests", "gui.solo_leveling.page.job", "gui.solo_leveling.tab.job", "gui.solo_leveling.page.shades", "gui.solo_leveling.tab.shades", "gui.solo_leveling.quest.daily", "gui.solo_leveling.quest.resets", "gui.solo_leveling.quest.reward", "gui.solo_leveling.quest.reward.points", "gui.solo_leveling.quest.reward.xp", "gui.solo_leveling.quest.reward.heal", "gui.solo_leveling.quest.reward.box", "gui.solo_leveling.quest.claim", "gui.solo_leveling.quest.claimed", "gui.solo_leveling.quest.unfinished", "gui.solo_leveling.quest.streak", "gui.solo_leveling.quest.hint", "gui.solo_leveling.job.yours", "gui.solo_leveling.job.trial", "gui.solo_leveling.job.kills", "gui.solo_leveling.job.elites", "gui.solo_leveling.job.trial.hint", "gui.solo_leveling.job.permanent", "gui.solo_leveling.job.locked", "gui.solo_leveling.job.choose", "gui.solo_leveling.job.begin", "gui.solo_leveling.job.hint", "gui.solo_leveling.shades.locked", "gui.solo_leveling.shades.locked2", "gui.solo_leveling.shades.army", "gui.solo_leveling.shades.out", "gui.solo_leveling.shades.empty", "gui.solo_leveling.shades.ready", "gui.solo_leveling.shades.resting", "gui.solo_leveling.shades.call", "gui.solo_leveling.shades.dismiss", "gui.solo_leveling.shades.hint", "gui.solo_leveling.shades.hint2", "system.solo_leveling.quest.heading", "system.solo_leveling.quest_new", "system.solo_leveling.quest_new.detail", "system.solo_leveling.quest_task", "system.solo_leveling.quest_task.detail", "system.solo_leveling.quest_done", "system.solo_leveling.quest_done.detail", "system.solo_leveling.quest_claimed.heading", "system.solo_leveling.quest_claimed", "system.solo_leveling.quest_claimed.detail", "system.solo_leveling.job.heading", "system.solo_leveling.job_open", "system.solo_leveling.job_open.detail", "system.solo_leveling.job_trial", "system.solo_leveling.job_trial.detail", "system.solo_leveling.job", "system.solo_leveling.shade.heading", "system.solo_leveling.shade_remnant", "system.solo_leveling.shade_remnant.detail", "system.solo_leveling.shade_bound", "system.solo_leveling.shade_bound.detail", "system.solo_leveling.shade_failed", "system.solo_leveling.shade_failed.detail", "system.solo_leveling.shade_failed.gone", "system.solo_leveling.shade_full", "system.solo_leveling.shade_full.detail", "key.solo_leveling.dodge", "key.solo_leveling.parry", "entity.solo_leveling.champion", "hud.solo_leveling.staggered", "hud.solo_leveling.parry", "hud.solo_leveling.stagger", "hud.solo_leveling.trial", "hud.solo_leveling.trial.wave", "gui.solo_leveling.trial.begin", "gui.solo_leveling.trial.running", "system.solo_leveling.trial.heading", "system.solo_leveling.trial_open", "system.solo_leveling.trial_open.detail", "system.solo_leveling.trial_wave", "system.solo_leveling.trial_wave.detail", "system.solo_leveling.trial_wave.last", "system.solo_leveling.trial_failed", "system.solo_leveling.trial_failed.detail", "system.solo_leveling.trial_refused", "system.solo_leveling.trial_refused.peaceful", "system.solo_leveling.trial_refused.wait"};
 
    private int titleTicks;
    private boolean worldStarted;
@@ -67,6 +68,7 @@ public class ClientSelfTest {
    /** Ticks since the test proper began. */
    private int t;
    private int oldScale;
+   private int demoMob;
    private int pass;
    private int fail;
 
@@ -290,10 +292,72 @@ public class ClientSelfTest {
                SystemHud.onMessage(new Net.SystemMessage(Net.SystemMessage.COMBO, 5, 200));
             } else if (t == 240 + 15 * (pages.length - 1)) {
                shoot(mc, "sl-hud-skills-scale3.png");
-               this.scale(mc, 2);
-            } else if (t == 250 + 15 * (pages.length - 1)) {
-               shoot(mc, "sl-hud-skills-scale2.png");
+               // a fight: a staggered level 43 enemy in the frame, a parry, spent stamina, a rank trial under way
+               server.execute(() -> {
+                  ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+                  PlayerData d = Sys.data(player);
+                  server.setDifficulty(net.minecraft.world.Difficulty.NORMAL, true);
+                  var husk = net.minecraft.world.entity.EntityTypes.HUSK.create(player.level(), net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+                  husk.setNoAi(true);
+                  var look = player.getLookAngle();
+                  husk.snapTo(player.getX() + look.x * 4.0, player.getY(), player.getZ() + look.z * 4.0, player.getYRot() + 180.0F, 0.0F);
+                  com.sololeveling.Mobs.setLevel(husk, 43);
+                  player.level().addFreshEntity(husk);
+                  husk.setHealth(husk.getMaxHealth() * 0.62F);
+                  husk.setData(com.sololeveling.Mobs.POSTURE, 70);
+                  this.demoMob = husk.getId();
+                  d.level = 12;
+                  d.num("rank", 0);
+                  d.num("rank.set", 1);
+                  d.num("trial.wave", 2);
+                  d.num("trial.left", 3);
+                  d.num("trial.rank", 1);
+                  d.time("trial.end", player.level().getGameTime() + 2900L);
+                  d.num("stamina.used", 50);
+                  d.time("stamina.t", player.level().getGameTime() + 400L);
+                  player.syncData(SoloLeveling.DATA);
+               });
             } else if (t == 255 + 15 * (pages.length - 1)) {
+               if (mc.level.getEntity(this.demoMob) instanceof net.minecraft.world.entity.LivingEntity living) {
+                  CombatHud.forcedTarget = living;
+                  this.check("the enemy's level reached the client", com.sololeveling.Mobs.level(living) == 43, com.sololeveling.Mobs.level(living));
+                  this.check("and its posture", living.getData(com.sololeveling.Mobs.POSTURE) == 70, living.getData(com.sololeveling.Mobs.POSTURE));
+               } else {
+                  this.check("the demo enemy is on the client", false, this.demoMob);
+               }
+               this.check("stamina is half spent", com.sololeveling.Combat.stamina(data, mc.level.getGameTime()) == 50.0F, com.sololeveling.Combat.stamina(data, mc.level.getGameTime()));
+               this.check("the trial is offered", com.sololeveling.Trials.next(data) == Rank.D, com.sololeveling.Trials.next(data));
+               SystemHud.onMessage(new Net.SystemMessage(Net.SystemMessage.PARRY, 0, 0));
+            } else if (t == 258 + 15 * (pages.length - 1)) {
+               shoot(mc, "sl-hud-combat-scale3.png");
+            } else if (t == 262 + 15 * (pages.length - 1)) {
+               server.execute(() -> {
+                  if (server.getPlayerList().getPlayers().getFirst().level().getEntity(this.demoMob) instanceof net.minecraft.world.entity.LivingEntity living) {
+                     living.setData(com.sololeveling.Mobs.POSTURE, com.sololeveling.Combat.STAGGERED);
+                  }
+               });
+               SystemHud.onMessage(new Net.SystemMessage(Net.SystemMessage.STAGGER, 0, 0));
+               this.scale(mc, 2);
+            } else if (t == 268 + 15 * (pages.length - 1)) {
+               shoot(mc, "sl-hud-combat-scale2.png");
+            } else if (t == 272 + 15 * (pages.length - 1)) {
+               CombatHud.forcedTarget = null;
+               this.scale(mc, 3);
+               mc.gui.setScreen(new StatusScreen(StatusScreen.Page.STATUS));
+            } else if (t == 282 + 15 * (pages.length - 1)) {
+               shoot(mc, "sl-status-trial-scale3.png");
+            } else if (t == 285 + 15 * (pages.length - 1)) {
+               mc.gui.setScreen(null);
+               server.execute(() -> {
+                  ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+                  Sys.data(player).num("trial.wave", 0);
+                  Sys.data(player).num("stamina.used", 0);
+                  Sys.setLevel(player, 100);
+               });
+               this.scale(mc, 2);
+            } else if (t == 300 + 15 * (pages.length - 1)) {
+               shoot(mc, "sl-hud-skills-scale2.png");
+            } else if (t == 305 + 15 * (pages.length - 1)) {
                this.scale(mc, this.oldScale);
                this.finish(mc);
             }

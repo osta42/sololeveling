@@ -7,7 +7,7 @@ State of Solo Leveling System 2.0, so a new session can continue without the old
 - Phase 1 server side is done and tested: player data, XP and levels, stats, mana, ranks, packets, commands, migration (`gradle runSelftestServer`: 40 checks pass). The migration from the `sl.level` scoreboard is written but not covered by the self-test.
 - Phase 1 client side is done and tested (`gradle --offline runSelftestClient`: 53 checks pass): `client/SoloLevelingClient` (K key, HUD layer, `Net.SystemMessage` handler), `client/SystemHud` (level label and the System message box with its queue and sounds), `client/StatusScreen`, `client/Ui` (the shared System look: panel, divider, bar, colours), `client/ClientSelfTest`, and `lang/en_us.json`.
 - The client self-test saves screenshots to `run/client/screenshots/sl-*.png` (HUD and status window at GUI scale 2 and 3, a hovered stat, level 100 with a maxed stat). Look at them after any UI change.
-- `gradle jar` builds `build/libs/solo-leveling-system-26.2-neoforge-2.0.0.jar`. Phase 1 is complete.
+- `gradle jar` builds `build/libs/solo-leveling-system-26.2-neoforge-2.0.0.jar`. Phase 1 is complete. Since phase 5 the version is 2.1.0.
 - Installed on 2026-12-15 with the owner's yes (2.0.0, commit 3d5ff32). The instance is at `C:\Users\kitsc\OneDrive\Desktop\modrinth\profiles\New instance (1)` (not under AppData; NeoForge 26.2.0.95). `solo-leveling-system-1.0.2.jar` is renamed to `.jar.disabled` and a copy is in the instance's `backups/sololeveling-2026-12-15/`. Not yet launched there: the owner needs to start the game once to confirm it loads with the other 240-odd mods.
 
 ## Phase 2 (done 2026-12-15, not installed)
@@ -30,15 +30,26 @@ State of Solo Leveling System 2.0, so a new session can continue without the old
 - Called shades are not saved: logout, death or a restart sends them home (the roster is kept).
 - Not tested in real play: how brain-driven mobs (warden, piglins) and modded bosses behave as shades.
 
+## Phase 5 (done 2026-12-15, not installed)
+- `Mobs`: every hostile creature gets a level when it first joins the world (about 0.8 of the nearest hunter's level, more far from spawn, in the Nether and the End, and for elites and bosses). Level adds 2.5% health and 1.2% damage each and scales kill XP by the gap to the player (0.4x to 2x). Level and posture are synced entity attachments (`Mobs.LEVEL`, `Mobs.POSTURE`).
+- `client/CombatHud`: target frame at the top centre (name, level, rank letter, health, posture), stamina bar under the crosshair, PARRY and STAGGER flashes, rank trial tracker under the level label. The frame and the System box now move down below boss bars.
+- `Combat`: hits build posture (blunt 1.6x, axe 1.3x, ranged 0.5x); a full bar staggers for 3.5 s (bosses 2 s): no movement, no attacks, +50% damage taken. Dodge (Left Alt): a dash with 7 ticks nothing can hit, 25 stamina (15 at 60 Agility); stamina is computed from the last use, never ticked. Parry (G): a blow in the next 7 ticks is turned away and takes 40% of the attacker's posture.
+- `Trials`: rank no longer comes with the level. When the level allows the next rank, a chip beside the rank on the Status page starts a trial: three waves of that rank's enemies, a champion in the last, four minutes, stay within 40 blocks, don't die. Passing gives the rank and 5 stat points. Players from before trials keep the rank their level had earned (`Trials.grandfather` at login); `/system level` sets the rank with the level.
+- Mod version is now 2.1.0, so the new jar has a different file name from the installed 2.0.0.
+
 ## Next steps
-1. Ask the owner how the first launch went (does K open the window, did the migration message show). If it fails to load, read the instance's `logs/latest.log`.
-2. In game, check the items under "Not verified" in DESIGN.md and that the migration message shows on first login.
-3. Then follow the order in DESIGN.md: Material Reactions in `sgexpansion`, then phase 2.
+1. Phases 1 to 5 of DESIGN.md are done in this repo. The 2.1.0 jar (`gradle jar`) is NOT installed: ask the owner for a yes first, back up, and rename the 2.0.0 jar to `.jar.disabled`.
+2. Ask the owner how the 2.0.0 launch went. If it fails to load, read the instance's `logs/latest.log`.
+3. Play-test what only real play shows: balance of enemy levels with the other ~240 mods, shades of brain-driven or modded mobs, trial spawns in caves, Left Alt and G against other mods' key binds, Better Combat attack animations with dodge.
+4. Left for the `sgexpansion` repo: Twinblades shown in both hands, its Arts on the skill bar, weapon skills by Silent Gear type, Material Reactions.
 
 ## Known gaps
-- The System message box sits at the top centre, where boss bars are drawn. It can overlap them during a boss fight; move it down when bars are showing.
-- Sounds are vanilla ones (beacon and toast). Custom System sounds would fit better.
+- Enemy levels apply to every hostile mob, including other mods' bosses; if one becomes unbeatable, lower `Mobs.HEALTH_PER_LEVEL` or exempt its type in `Mobs.onJoin`.
+- Enemies have no nameplate level; the level shows in the target frame when you look at them.
+- A running trial or called shades end on logout or restart (by design; nothing is lost but the attempt).
+- Sounds are vanilla ones. Custom System sounds would fit better.
 - The migration from `sl.level` is still not covered by a self-test.
+- Peaceful difficulty: trials are refused; shades of monsters are removed by the game.
 
 ## Build and test (Windows, Git Bash)
 Same toolchain as `../sgexpansion` (see its HANDOFF.md):

@@ -81,6 +81,18 @@ public final class Net {
       public static final int SHADE_FAILED = 18;
       /** a = shades held, b = capacity. */
       public static final int SHADE_FULL = 19;
+      /** HUD only: a blow was parried. */
+      public static final int PARRY = 20;
+      /** HUD only: the enemy was staggered. */
+      public static final int STAGGER = 21;
+      /** a = rank ordinal: its trial can be taken. */
+      public static final int TRIAL_OPEN = 22;
+      /** a = wave, b = rank ordinal. */
+      public static final int TRIAL_WAVE = 23;
+      /** a = rank ordinal, b = seconds until another try. */
+      public static final int TRIAL_FAILED = 24;
+      /** a = 0 peaceful, 1 too soon; b = seconds left. */
+      public static final int TRIAL_REFUSED = 25;
       public static final Type<SystemMessage> TYPE = new Type<>(Identifier.fromNamespaceAndPath(SoloLeveling.MODID, "system_message"));
       public static final StreamCodec<RegistryFriendlyByteBuf, SystemMessage> STREAM_CODEC = StreamCodec.composite(
          ByteBufCodecs.VAR_INT, SystemMessage::kind, ByteBufCodecs.VAR_INT, SystemMessage::a, ByteBufCodecs.VAR_INT, SystemMessage::b, SystemMessage::new

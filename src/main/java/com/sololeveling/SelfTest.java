@@ -133,8 +133,9 @@ public final class SelfTest {
       level.addFreshEntity(zombie);
       this.check("zombie is a monster", Events.category(zombie) == Events.Category.MONSTER);
       float health = zombie.getMaxHealth();
+      long due = Math.max(1L, Math.round(Events.killXp(Events.Category.MONSTER, health, data.level) * Mobs.xpFactor(Mobs.level(zombie), data.level)));
       zombie.hurtServer(level, level.damageSources().playerAttack(player), 10000.0F);
-      this.check("killing a zombie pays its health (" + data.xp + ")", data.xp == Math.round(health));
+      this.check("killing a zombie pays its health, by its level (" + data.xp + ")", Mobs.level(zombie) > 0 && data.xp == due);
       this.check("warden is a boss", EntityTypes.WARDEN.builtInRegistryHolder().is(Events.BOSSES));
       this.check("ender dragon is a boss", EntityTypes.ENDER_DRAGON.builtInRegistryHolder().is(Events.BOSSES));
       this.check("wither is a boss", EntityTypes.WITHER.builtInRegistryHolder().is(Events.BOSSES));
@@ -144,6 +145,7 @@ public final class SelfTest {
       this.mastery(level, player, data);
       this.skills(level, player, data);
       this.phase4(level, player, data);
+      this.phase5(level, player, data);
       Sys.setLevel(player, 1);
       player.removeData(SoloLeveling.DATA);
    }
@@ -268,6 +270,147 @@ public final class SelfTest {
       Shades.release(player, 0);
       this.check("a released shade is gone", Shades.roster(data).isEmpty());
       Jobs.grant(player, Jobs.Job.NONE);
+   }
+
+   /** Phase 5: enemy levels, posture and stagger, dodge, parry, rank trials. */
+   private void phase5(ServerLevel level, FakePlayer player, PlayerData data) {
+      // ---- enemy levels
+      this.check("enemies trail the hunter near home", Mobs.levelFor(50, 0.0, false, false, Events.Category.MONSTER) == 40);
+      this.check("far lands, the End and bosses run higher", Mobs.levelFor(50, 4000.0, false, false, Events.Category.MONSTER) == 50
+         && Mobs.levelFor(50, 0.0, false, true, Events.Category.BOSS) == 63 && Mobs.levelFor(100, 0.0, true, false, Events.Category.ELITE) == 91);
+      var zombie = net.minecraft.world.entity.EntityTypes.ZOMBIE.create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+      zombie.snapTo(player.getX() + 2.0, player.getY(), player.getZ(), 0.0F, 0.0F);
+      double health = zombie.getMaxHealth();
+      double damage = zombie.getAttributeValue(Attributes.ATTACK_DAMAGE);
+      Mobs.setLevel(zombie, 41);
+      this.check("level 41: twice the health, +48% damage", Mobs.level(zombie) == 41 && Math.abs(zombie.getMaxHealth() - health * 2.0) < 0.01
+         && Math.abs(zombie.getAttributeValue(Attributes.ATTACK_DAMAGE) - damage * 1.48) < 0.01 && zombie.getHealth() == zombie.getMaxHealth());
+      Mobs.setLevel(zombie, 1);
+      this.check("setting the level again doesn't stack", Math.abs(zombie.getMaxHealth() - health) < 0.01);
+      this.check("XP follows the level gap", Mobs.xpFactor(30, 20) == 1.4F && Mobs.xpFactor(10, 40) == 0.4F && Mobs.xpFactor(90, 10) == 2.0F && Mobs.xpFactor(0, 50) == 1.0F);
+      level.addFreshEntity(zombie);
+      this.check("a levelled creature keeps its level on joining", Mobs.level(zombie) == 1);
+      var fresh = net.minecraft.world.entity.EntityTypes.ZOMBIE.create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+      fresh.snapTo(player.getX() + 3.0, player.getY(), player.getZ(), 0.0F, 0.0F);
+      level.addFreshEntity(fresh);
+      this.check("a hostile creature gets a level on joining (" + Mobs.level(fresh) + ")", Mobs.level(fresh) >= 1);
+      var cow = target(level, player);
+      this.check("a cow gets none", Mobs.level(cow) == 0);
+      fresh.discard();
+
+      // ---- posture
+      float max = Combat.maxPosture(zombie);
+      this.check("a zombie's posture is 27", Math.abs(max - 27.0F) < 0.01F);
+      Combat.addPosture(zombie, 10.0F, player);
+      this.check("hits build posture", Combat.posture(zombie) == 10.0F && !Combat.staggered(zombie) && zombie.getData(Mobs.POSTURE) == 37);
+      Combat.addPosture(zombie, 20.0F, player);
+      this.check("a full bar staggers", Combat.staggered(zombie) && zombie.getData(Mobs.POSTURE) == Combat.STAGGERED
+         && zombie.getAttributeValue(Attributes.MOVEMENT_SPEED) == 0.0);
+      var bite = new net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent(player,
+         new net.neoforged.neoforge.common.damagesource.DamageContainer(level.damageSources().mobAttack(zombie), 4.0F));
+      Combat.onIncoming(bite);
+      this.check("the staggered can't strike", bite.isCanceled());
+      var blow = new net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent(zombie,
+         new net.neoforged.neoforge.common.damagesource.DamageContainer(level.damageSources().playerAttack(player), 10.0F));
+      Combat.onIncoming(blow);
+      this.check("and take half again as much", blow.getAmount() == 15.0F);
+      Combat.endStagger(zombie);
+      this.check("the stagger ends", !Combat.staggered(zombie) && zombie.getData(Mobs.POSTURE) == 0 && zombie.getAttributeValue(Attributes.MOVEMENT_SPEED) > 0.0);
+      this.check("blunt weapons break posture fastest", Combat.weaponFactor(Mastery.Weapon.BLUNT) > Combat.weaponFactor(Mastery.Weapon.AXE)
+         && Combat.weaponFactor(Mastery.Weapon.AXE) > Combat.weaponFactor(Mastery.Weapon.SWORD) && Combat.weaponFactor(Mastery.Weapon.BOW) < 1.0F);
+      Combat.addPosture(cow, 500.0F, player);
+      this.check("a cow can be staggered too", Combat.staggered(cow));
+      Combat.endStagger(cow);
+      cow.discard();
+
+      // ---- dodge
+      long now = level.getGameTime();
+      Sys.respec(player);
+      data.num("stamina.used", 0);
+      data.time("stamina.t", 0L);
+      this.check("stamina starts full, a dodge costs 25", Combat.stamina(data, now) == 100.0F && Combat.dodgeCost(data) == 25);
+      player.setOnGround(false);
+      this.check("no dodge in the air", !Combat.dodge(player, 0));
+      player.setOnGround(true);
+      player.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+      Skills.IFRAMES.remove(player.getUUID());
+      this.check("a dodge dashes", Combat.dodge(player, 180) && player.getDeltaMovement().horizontalDistance() > 0.9 && Combat.stamina(data, now) == 75.0F);
+      var graze = new net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent(player,
+         new net.neoforged.neoforge.common.damagesource.DamageContainer(level.damageSources().mobAttack(zombie), 4.0F));
+      Skills.onDamage(graze);
+      this.check("nothing hits mid-dodge", graze.isCanceled());
+      this.check("no second dodge straight away", !Combat.dodge(player, 0));
+      this.check("stamina waits, then returns", Combat.stamina(data, now + Combat.REGEN_DELAY) == 75.0F && Combat.stamina(data, now + Combat.REGEN_DELAY + 10) == 81.0F
+         && Combat.stamina(data, now + 2000L) == 100.0F);
+      data.num("stamina.used", 90);
+      data.time("stamina.t", now - 15L);
+      this.check("no dodge without the stamina", !Combat.dodge(player, 0));
+      Sys.allocate(player, Stat.AGILITY, 60);
+      this.check("Agility makes it cheaper", Combat.dodgeCost(data) == 15);
+      Skills.IFRAMES.remove(player.getUUID());
+
+      // ---- parry
+      data.time("parry.cd", 0L);
+      data.time("parry.until", 0L);
+      var unguarded = new net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent(player,
+         new net.neoforged.neoforge.common.damagesource.DamageContainer(level.damageSources().mobAttack(zombie), 4.0F));
+      Combat.onIncoming(unguarded);
+      this.check("an unguarded blow lands", !unguarded.isCanceled());
+      this.check("the guard goes up", Combat.parry(player) && !Combat.parry(player));
+      var turned = new net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent(player,
+         new net.neoforged.neoforge.common.damagesource.DamageContainer(level.damageSources().mobAttack(zombie), 4.0F));
+      Combat.onIncoming(turned);
+      this.check("a timed parry turns the blow", turned.isCanceled());
+      this.check("and shakes the attacker", Math.abs(Combat.posture(zombie) - max * Combat.PARRY_POSTURE) < 0.01F);
+      var second = new net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent(player,
+         new net.neoforged.neoforge.common.damagesource.DamageContainer(level.damageSources().mobAttack(zombie), 4.0F));
+      Combat.onIncoming(second);
+      this.check("one parry, one blow", !second.isCanceled());
+      data.time("parry.cd", 0L);
+      Combat.parry(player);
+      var fall = new net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent(player,
+         new net.neoforged.neoforge.common.damagesource.DamageContainer(level.damageSources().fall(), 4.0F));
+      Combat.onIncoming(fall);
+      this.check("a fall can't be parried", !fall.isCanceled());
+      data.time("parry.until", 0L);
+      zombie.discard();
+
+      // ---- rank trials
+      Sys.respec(player);
+      Sys.setLevel(player, 9);
+      this.check("a set level brings its rank", Sys.rank(data) == Rank.E && Trials.next(data) == null && !Trials.begin(player));
+      data.level = 12;
+      this.check("the level no longer hands out the rank", Sys.rank(data) == Rank.E && Trials.next(data) == Rank.D);
+      level.getServer().setDifficulty(net.minecraft.world.Difficulty.NORMAL, true);
+      this.check("the trial begins", Trials.begin(player) && Trials.active(player) && data.num("trial.wave") == 1 && data.num("trial.left") == Trials.waveSize(Rank.D));
+      this.check("its enemies are of the new rank", Trials.wave(player).size() == 4 && Mobs.level(Trials.wave(player).getFirst()) == Rank.D.level
+         && Trials.isTrialMob(Trials.wave(player).getFirst()));
+      this.check("only one trial at a time", !Trials.begin(player));
+      for (int wave = 1; wave <= Trials.WAVES; wave++) {
+         this.check("wave " + wave + " is running", data.num("trial.wave") == wave && Sys.rank(data) == Rank.E);
+         if (wave == Trials.WAVES) {
+            this.check("the last wave has a champion", Trials.wave(player).getFirst().hasCustomName() && Mobs.level(Trials.wave(player).getFirst()) == Rank.D.level + 5);
+         }
+         for (var mob : Trials.wave(player)) {
+            mob.kill(level);
+         }
+         Trials.stepNow(player);
+      }
+      int pointsBefore = data.points;
+      this.check("three waves cleared: rank D", Sys.rank(data) == Rank.D && !Trials.active(player) && data.num("trial.wave") == 0);
+      data.level = 30;
+      this.check("the next trial is C", Trials.next(data) == Rank.C && Trials.begin(player));
+      var left = Trials.wave(player);
+      player.setPos(player.getX() + 100.0, player.getY(), player.getZ());
+      Trials.stepNow(player);
+      player.setPos(player.getX() - 100.0, player.getY(), player.getZ());
+      this.check("walking away fails it", !Trials.active(player) && Sys.rank(data) == Rank.D && left.stream().noneMatch(m -> m.isAlive() && !m.isRemoved()));
+      this.check("no retry straight away", !Trials.begin(player));
+      data.time("trial.retry", 0L);
+      PlayerData old = new PlayerData();
+      old.level = 45;
+      Trials.grandfather(old);
+      this.check("old hunters keep the rank their level earned", Sys.rank(old) == Rank.B && Trials.next(old) == null);
    }
 
    /** Phase 3: unlocks, slots, casting, costs, levels, runes and passives. */

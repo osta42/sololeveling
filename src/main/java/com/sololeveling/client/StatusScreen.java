@@ -221,6 +221,24 @@ public class StatusScreen extends Screen {
       Component none = Component.translatable("gui.solo_leveling.none");
       this.info(g, x, cy, "gui.solo_leveling.name", player.getName(), Ui.TEXT);
       this.info(g, x, cy + 11, "gui.solo_leveling.rank", Component.translatable("gui.solo_leveling.rank.value", rank.name()), rank.color);
+      // the trial for the next rank, once the level allows it
+      Rank nextRank = com.sololeveling.Trials.next(data);
+      if (nextRank != null) {
+         boolean running = data.num("trial.wave") > 0;
+         Component chip = Component.translatable(running ? "gui.solo_leveling.trial.running" : "gui.solo_leveling.trial.begin", nextRank.name());
+         int cx = x + PAD + 44 + this.font.width(Component.translatable("gui.solo_leveling.rank.value", rank.name())) + 6;
+         int cw = this.font.width(chip) + 8;
+         boolean hovered = !running && this.over(cx, cy + 9, cx + cw, cy + 20);
+         g.fill(cx, cy + 9, cx + cw, cy + 20, Ui.alpha(nextRank.color, running ? 0x18 : hovered ? 0x70 : 0x38));
+         g.outline(cx, cy + 9, cw, 11, Ui.alpha(nextRank.color, running ? 0x60 : 0xFF));
+         Ui.text(g, this.font, chip, cx + 4, cy + 11, running ? Ui.DIM : hovered ? Ui.BRIGHT : nextRank.color);
+         if (!running) {
+            this.hit(cx, cy + 9, cx + cw, cy + 20, shift -> {
+               this.action(Actions.RANK_TRIAL, 0, 0);
+               this.onClose();
+            });
+         }
+      }
       Jobs.Job job = Jobs.of(data);
       boolean hasJob = job != Jobs.Job.NONE;
       this.info(g, x, cy + 22, "gui.solo_leveling.job", hasJob ? Component.translatable(job.key()) : none, hasJob ? job.color : Ui.DIM);

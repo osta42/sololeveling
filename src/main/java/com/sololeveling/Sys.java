@@ -29,6 +29,10 @@ public final class Sys {
 
    /** The hunter's rank. */
    public static Rank rank(PlayerData data) {
+      // held ranks are stored once trials exist; before the first login they follow the level
+      if (data.num("rank.set") == 1) {
+         return Rank.values()[Math.clamp(data.num("rank"), 0, Rank.values().length - 1)];
+      }
       return Rank.of(data.level);
    }
 
@@ -68,9 +72,9 @@ public final class Sys {
          PacketDistributor.sendToPlayer(player, new Net.SystemMessage(Net.SystemMessage.JOB_OPEN, 0, 0));
       }
       PacketDistributor.sendToPlayer(player, new Net.SystemMessage(Net.SystemMessage.LEVEL_UP, data.level, gained * POINTS_PER_LEVEL));
-      Rank rank = Rank.of(data.level);
-      if (rank != Rank.of(before)) {
-         PacketDistributor.sendToPlayer(player, new Net.SystemMessage(Net.SystemMessage.RANK_UP, rank.ordinal(), 0));
+      Rank next = Trials.next(data);
+      if (next != null && before < next.level) {
+         PacketDistributor.sendToPlayer(player, new Net.SystemMessage(Net.SystemMessage.TRIAL_OPEN, next.ordinal(), 0));
       }
    }
 
@@ -80,6 +84,9 @@ public final class Sys {
       data.level = Math.clamp(level, 1, MAX_LEVEL);
       data.xp = 0L;
       data.points = Math.max(0, data.level * POINTS_PER_LEVEL - spent(data));
+      // set by command or migration, the rank comes with the level: no trial
+      data.num("rank", Rank.of(data.level).ordinal());
+      data.num("rank.set", 1);
       data.mana = Math.min(data.mana, maxMana(data));
       player.syncData(SoloLeveling.DATA);
    }

@@ -22,6 +22,12 @@ public final class Actions {
    /** a = roster index: let a shade go. */
    public static final int SHADE_RELEASE = 7;
 
+   /** a = direction in degrees, clockwise from the facing. */
+   public static final int DODGE = 8;
+   public static final int PARRY = 9;
+   /** Begin the trial for the next rank. */
+   public static final int RANK_TRIAL = 10;
+
    private Actions() {
    }
 
@@ -45,6 +51,9 @@ public final class Actions {
          case SHADE_BIND -> Shades.bind(player, player.getRandom().nextFloat());
          case SHADE_CALL -> Shades.toggle(player);
          case SHADE_RELEASE -> Shades.release(player, a);
+         case DODGE -> Combat.dodge(player, Math.floorMod(a, 360));
+         case PARRY -> Combat.parry(player);
+         case RANK_TRIAL -> Trials.begin(player);
          default -> {
          }
       }

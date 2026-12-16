@@ -88,6 +88,7 @@ public final class Events {
          return;
       }
       long xp = killXp(category, dead.getMaxHealth(), Sys.data(killer).level);
+      xp = Math.max(1L, Math.round(xp * Mobs.xpFactor(Mobs.level(dead), Sys.data(killer).level)));
       if (!direct) {
          xp /= 2L;
       }

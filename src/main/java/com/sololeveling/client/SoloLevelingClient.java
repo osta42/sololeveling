@@ -35,6 +35,19 @@ public class SoloLevelingClient {
    public static final KeyMapping BIND = new KeyMapping("key.solo_leveling.bind", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, InputConstants.KEY_B, CATEGORY);
    public static final KeyMapping CALL = new KeyMapping("key.solo_leveling.call", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, InputConstants.KEY_N, CATEGORY);
 
+   public static final KeyMapping DODGE = new KeyMapping("key.solo_leveling.dodge", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, InputConstants.KEY_LALT, CATEGORY);
+   public static final KeyMapping PARRY = new KeyMapping("key.solo_leveling.parry", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, InputConstants.KEY_G, CATEGORY);
+
+   /** Which way to dodge, in degrees clockwise from the facing: where the movement keys point, or backwards. */
+   static int dodgeAngle(boolean forward, boolean back, boolean left, boolean right) {
+      int f = (forward ? 1 : 0) - (back ? 1 : 0);
+      int r = (right ? 1 : 0) - (left ? 1 : 0);
+      if (f == 0 && r == 0) {
+         return 180;
+      }
+      return Math.floorMod((int)Math.round(Math.toDegrees(Math.atan2(r, f))), 360);
+   }
+
    /** Keys that only ask the server for something. */
    private static void actionKey(Minecraft mc, KeyMapping key, int op) {
       while (key.consumeClick()) {
@@ -50,6 +63,8 @@ public class SoloLevelingClient {
          event.register(STATUS);
          event.register(BIND);
          event.register(CALL);
+         event.register(DODGE);
+         event.register(PARRY);
          for (KeyMapping key : SKILLS) {
             event.register(key);
          }
@@ -67,6 +82,13 @@ public class SoloLevelingClient {
          }
          actionKey(mc, BIND, com.sololeveling.Actions.SHADE_BIND);
          actionKey(mc, CALL, com.sololeveling.Actions.SHADE_CALL);
+         actionKey(mc, PARRY, com.sololeveling.Actions.PARRY);
+         while (DODGE.consumeClick()) {
+            if (mc.player != null && mc.gui.screen() == null) {
+               int angle = dodgeAngle(mc.options.keyUp.isDown(), mc.options.keyDown.isDown(), mc.options.keyLeft.isDown(), mc.options.keyRight.isDown());
+               net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(new Net.Action(com.sololeveling.Actions.DODGE, angle, 0));
+            }
+         }
          for (int i = 0; i < SKILLS.length; i++) {
             while (SKILLS[i].consumeClick()) {
                if (mc.player != null && mc.level != null && mc.gui.screen() == null) {
@@ -76,6 +98,8 @@ public class SoloLevelingClient {
          }
       });
       // messages from one world must not play in the next
+      NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.CustomizeGuiOverlayEvent.BossEventProgress.class,
+         event -> CombatHud.onBossBar(event.getY(), event.getIncrement()));
       NeoForge.EVENT_BUS.addListener(ClientPlayerNetworkEvent.LoggingOut.class, event -> SystemHud.clear());
       if (Boolean.getBoolean("sololeveling.clienttest")) {
          NeoForge.EVENT_BUS.register(new ClientSelfTest());
