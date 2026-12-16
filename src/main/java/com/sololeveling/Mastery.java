@@ -35,6 +35,8 @@ public final class Mastery {
    public static final float DAMAGE_PER_LEVEL = 0.02F;
    public static final float DAMAGE_PER_COMBO = 0.03F;
    public static final double DUAL_SPEED_PER_LEVEL = 0.015;
+   /** Twinblades are made as a pair: attack speed for holding them, before any Dual Wield level. */
+   public static final double TWINBLADES_SPEED = 0.15;
    public static final int COMBO_TICKS = 60;
    /** The most mastery XP one hit can give, so one huge hit doesn't skip levels. */
    static final float XP_PER_HIT_CAP = 40.0F;
@@ -206,6 +208,14 @@ public final class Mastery {
       player.syncData(SoloLeveling.DATA);
    }
 
+   /** The attack speed bonus for what is in the hands now: Dual Wield levels, plus the Twinblades' own. */
+   public static double dualSpeed(Player player) {
+      if (!dualWielding(player)) {
+         return 0.0;
+      }
+      return level(Sys.data(player), Weapon.DUAL) * DUAL_SPEED_PER_LEVEL + (of(player.getMainHandItem()) == Weapon.DUAL ? TWINBLADES_SPEED : 0.0);
+   }
+
    /** Dual Wield's attack speed is on only while a weapon is in each hand. */
    @SubscribeEvent
    public static void onTick(PlayerTickEvent.Post event) {
@@ -214,12 +224,11 @@ public final class Mastery {
          if (speed == null) {
             return;
          }
-         int level = dualWielding(player) ? level(Sys.data(player), Weapon.DUAL) : 0;
+         double wanted = dualSpeed(player);
          AttributeModifier current = speed.getModifier(DUAL_SPEED);
-         double wanted = level * DUAL_SPEED_PER_LEVEL;
-         if (level == 0 && current != null) {
+         if (wanted == 0.0 && current != null) {
             speed.removeModifier(DUAL_SPEED);
-         } else if (level > 0 && (current == null || current.amount() != wanted)) {
+         } else if (wanted > 0.0 && (current == null || current.amount() != wanted)) {
             speed.addOrReplacePermanentModifier(new AttributeModifier(DUAL_SPEED, wanted, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
          }
       }

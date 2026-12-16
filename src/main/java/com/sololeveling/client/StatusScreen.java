@@ -394,7 +394,8 @@ public class StatusScreen extends Screen {
       Skills.Skill[] skills = Skills.Skill.values();
       Component hover = null;
       int hoverColor = Ui.FAINT;
-      int pitch = 24;
+      // six skills in the room five had
+      int pitch = 21;
       for (int i = 0; i < skills.length; i++) {
          Skills.Skill skill = skills[i];
          int ry = cy + i * pitch;

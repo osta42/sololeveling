@@ -54,6 +54,9 @@
   "skill.solo_leveling.dread.desc": "Nearby creatures flee from you, weakened.",
   "skill.solo_leveling.veil": "Veil",
   "skill.solo_leveling.veil.desc": "Turn unseen. Your first strike hits far harder.",
+  "skill.solo_leveling.tempest": "Twin Tempest",
+  "skill.solo_leveling.tempest.desc": "Two weapons: a burst of cuts, each hand in turn.",
+  "skill.solo_leveling.tempest.need": "Twin Tempest needs a weapon in each hand",
 
   "passive.solo_leveling.antivenom": "Antivenom",
   "passive.solo_leveling.antivenom.desc": "Poison and wither hurt 15% less per level.",

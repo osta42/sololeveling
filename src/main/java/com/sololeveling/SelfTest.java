@@ -554,6 +554,37 @@ public final class SelfTest {
       cow.invulnerableTime = 0;
       cow.hurtServer(level, level.damageSources().playerAttack(player), 4.0F);
       this.check("dual wielding trains Dual Wield at half rate", Mastery.xp(data, Mastery.Weapon.DUAL) == 2);
+      // Twin Tempest: only with a weapon in each hand; the hands take turns, each with its own weapon's damage
+int levelWas = data.level;
+      data.level = Math.max(data.level, Skills.Skill.TEMPEST.unlockLevel);
+      data.num("skill.tempest.lvl", 1);
+      data.mana = 200.0F;
+      this.check("the off hand cuts with its own weapon (" + Skills.handDamage(player, net.minecraft.world.InteractionHand.MAIN_HAND) + " / "
+         + Skills.handDamage(player, net.minecraft.world.InteractionHand.OFF_HAND) + ")",
+         Skills.handDamage(player, net.minecraft.world.InteractionHand.OFF_HAND) > Skills.handDamage(player, net.minecraft.world.InteractionHand.MAIN_HAND));
+      net.minecraft.world.phys.Vec3 ahead = net.minecraft.world.phys.Vec3.directionFromRotation(0.0F, player.getYRot());
+      cow.setPos(player.getX() + ahead.x * 2.0, player.getY(), player.getZ() + ahead.z * 2.0);
+      cow.setHealth(cow.getMaxHealth());
+      float tempestMana = data.mana;
+      this.check("Twin Tempest starts with a weapon in each hand and its first cut lands", Skills.cast(player, Skills.Skill.TEMPEST)
+         && cow.getHealth() < cow.getMaxHealth() && data.mana < tempestMana);
+      float afterFirst = cow.getHealth();
+      long[] burst = {1, 0, 3, 1};
+      this.check("the next cut lands at once, from the other hand", Skills.cut(player, burst) == 1 && cow.getHealth() < afterFirst && burst[2] == 2L && burst[3] == 2L);
+      this.check("Twin Tempest is " + Skills.tempestHits(1) + " cuts at level 1 and " + Skills.tempestHits(10) + " at level 10",
+         Skills.tempestHits(1) == 7 && Skills.tempestHits(10) == 16);
+      cow.setPos(player.getX() - ahead.x * 2.0, player.getY(), player.getZ() - ahead.z * 2.0);
+      this.check("it does not reach behind", Skills.cut(player, new long[] {1, 0, 3, 0}) == 0);
+      net.minecraft.world.item.ItemStack offWeapon = player.getOffhandItem().copy();
+      player.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND, ItemStack.EMPTY);
+      data.time("cd.tempest", 0L);
+      tempestMana = data.mana;
+      this.check("with one weapon it does not start and costs nothing", !Skills.cast(player, Skills.Skill.TEMPEST) && data.mana == tempestMana);
+      this.check("one sword has no dual wield speed", Mastery.dualSpeed(player) == 0.0);
+      data.level = levelWas;
+      player.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND, offWeapon);
+      cow.setHealth(cow.getMaxHealth());
+      cow.invulnerableTime = 0;
       data.num("mastery.dual", 100000);
       this.check("mastery stops at level 10", Mastery.level(data, Mastery.Weapon.DUAL) == 10 && Mastery.progress(data, Mastery.Weapon.DUAL) == 1.0F);
       cow.discard();

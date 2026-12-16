@@ -42,6 +42,13 @@ State of Solo Leveling System 2.0, so a new session can continue without the old
 The owner's pack has Punchy 3.2b (first-person animations) and Punchy Moves 1.0.9 (third-person, shoulder camera); the mod has to work with both. This mod draws no hands or player animations, so the only clash was keys: Punchy Moves uses V and B for its cameras and Punchy uses G for the sword inspect. New defaults: skill 4 is the grave key, Bind is semicolon, Parry is mouse button 4. Left Alt (Dodge) and K (Status) still overlap other mods in the pack (Silent Gear, Spell Engine, Puffish Skills, Iris) but not Punchy. Built as 2.1.1 (server self-test 173 passed); 2.1.1 is in the instance. Not checked in the game with Punchy running.
 - Installed 2026-12-15 with the owner's yes: backup in the instance's `backups/mods-2026-12-15-c/`, old jar renamed to `.jar.disabled`. Not launched yet.
 
+## Dual wield: Twin Tempest and the Twinblades boost (2026-12-15, version 2.1.2, not installed)
+The owner asked for dual wielding "like SAO". Two-weapon attacks themselves come from Better Combat in the pack (any two one-handed weapons alternate hands); this mod adds on top:
+- **Twin Tempest**, a sixth skill (unlocks at level 30, 30 MP, 20 s). It only starts with a melee weapon in each hand or Twinblades (`Mastery.dualWielding`); otherwise it costs nothing and says why. 6 + level cuts, one every 3 ticks, to everything within 3.5 blocks in front. The hands take turns and each cut is 35% + 1.5% a level of that hand's own weapon damage (`Skills.handDamage`). The burst stops if a weapon is put away.
+- **Twinblades:** +15% attack speed while held (`Mastery.TWINBLADES_SPEED`), on top of Dual Wield mastery.
+- The Skills page rows are 21 px apart so six fit. Server self-test 180 passed, client 235 passed; the Skills page screenshot was reviewed.
+- Not seen: the burst in real play (animation is a plain arm swing per cut), and balance.
+
 ## Next steps
 1. Phases 1 to 5 of DESIGN.md are done and the 2.1.1 jar is in the instance. Any newer jar needs a new yes from the owner, a backup, and the old jar renamed to `.jar.disabled`.
 2. Ask the owner how the 2.1.1 launch went. If it fails to load, read the instance's `logs/latest.log`.

@@ -55,7 +55,9 @@ public final class Skills {
       /** Nearby creatures lose their nerve: they flee, weakened. */
       DREAD(20, 35, 500, 0xFFFF5C7A),
       /** Unseen for a while; the first strike from hiding hits much harder. */
-      VEIL(25, 30, 600, 0xFF9FB4D8);
+      VEIL(25, 30, 600, 0xFF9FB4D8),
+      /** A weapon in each hand: a burst of cuts, the hands taking turns, each with its own weapon's damage. */
+      TEMPEST(30, 30, 400, 0xFFFFD166);
 
       public final int unlockLevel;
       public final int mana;
@@ -84,6 +86,8 @@ public final class Skills {
    private static final Map<UUID, long[]> LEAPS = new HashMap<>();
    /** Veiled players: {tick it ends, skill level}. */
    private static final Map<UUID, long[]> VEILS = new HashMap<>();
+   /** Twin Tempest bursts under way: {skill level, tick of the last cut, cuts left, cuts made}. */
+   private static final Map<UUID, long[]> BURSTS = new HashMap<>();
    /** Frightened mobs: who scared them and until when. */
    private static final Map<UUID, Fear> FEARED = new HashMap<>();
 
@@ -222,6 +226,7 @@ public final class Skills {
          case REND -> rend(player, level);
          case DREAD -> dread(player, level);
          case VEIL -> veil(player, level);
+         case TEMPEST -> tempest(player, level);
       };
       if (!done) {
          return false;
@@ -436,6 +441,87 @@ public final class Skills {
       }
    }
 
+   // ---------------------------------------------------------------- Twin Tempest
+
+   public static int tempestHits(int level) {
+      return 6 + level;
+   }
+
+   /** Each cut's share of the striking hand's attack damage. */
+   public static float tempestShare(int level) {
+      return 0.35F + 0.015F * level;
+   }
+
+   public static final double TEMPEST_REACH = 3.5;
+   /** Ticks between cuts. */
+   public static final int TEMPEST_PACE = 3;
+
+   /** Needs a weapon in each hand (or Twinblades); otherwise it does not start and costs nothing. */
+   private static boolean tempest(ServerPlayer player, int level) {
+      if (!Mastery.dualWielding(player)) {
+         player.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("skill.solo_leveling.tempest.need"));
+         return false;
+      }
+      long[] burst = {level, player.level().getGameTime(), tempestHits(level), 0};
+      BURSTS.put(player.getUUID(), burst);
+      cut(player, burst);
+      return true;
+   }
+
+   /** Attack damage with the weapon in that hand: the off hand swaps the main weapon's damage for its own. */
+   public static float handDamage(Player player, net.minecraft.world.InteractionHand hand) {
+      float main = (float)player.getAttributeValue(Attributes.ATTACK_DAMAGE);
+      net.minecraft.world.item.ItemStack off = player.getOffhandItem();
+      if (hand == net.minecraft.world.InteractionHand.MAIN_HAND || off.isEmpty()) {
+         return main;
+      }
+      return Math.max(1.0F, main - weaponDamage(player.getMainHandItem()) + weaponDamage(off));
+   }
+
+   private static float weaponDamage(net.minecraft.world.item.ItemStack stack) {
+      float[] sum = {0.0F};
+      stack.forEachModifier(net.minecraft.world.entity.EquipmentSlot.MAINHAND, (attribute, modifier) -> {
+         if (attribute.is(Attributes.ATTACK_DAMAGE) && modifier.operation() == net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_VALUE) {
+            sum[0] += (float)modifier.amount();
+         }
+      });
+      return sum[0];
+   }
+
+   /** One cut of the burst: the hands take turns, and everything in front within reach is hit. Returns how many it hit. */
+   static int cut(ServerPlayer player, long[] burst) {
+      ServerLevel world = player.level();
+      int level = (int)burst[0];
+      net.minecraft.world.InteractionHand hand = burst[3] % 2L == 0L ? net.minecraft.world.InteractionHand.MAIN_HAND : net.minecraft.world.InteractionHand.OFF_HAND;
+      burst[2]--;
+      burst[3]++;
+      float damage = handDamage(player, hand) * tempestShare(level);
+      Vec3 dir = flatLook(player);
+      int hit = 0;
+      for (LivingEntity target : world.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(TEMPEST_REACH, 1.5, TEMPEST_REACH),
+         e -> e != player && e.isAlive() && !Shades.isShadeOf(e, player) && !(e instanceof Player))) {
+         Vec3 to = target.position().subtract(player.position());
+         Vec3 flat = new Vec3(to.x, 0.0, to.z);
+         if (flat.lengthSqr() > TEMPEST_REACH * TEMPEST_REACH || flat.lengthSqr() > 0.25 && flat.normalize().dot(dir) < 0.3) {
+            continue;
+         }
+         // the cuts come faster than the usual pause between hits allows
+         target.invulnerableTime = 0;
+         hurt(player, target, damage);
+         Combat.addPosture(target, damage, player);
+         hit++;
+      }
+      player.swing(hand, true);
+      Vec3 at = player.getEyePosition().add(dir.scale(1.4)).add(0.0, -0.45, 0.0);
+      world.sendParticles(ParticleTypes.SWEEP_ATTACK, at.x, at.y, at.z, 1, 0.25, 0.2, 0.25, 0.0);
+      sound(player, SoundEvents.PLAYER_ATTACK_SWEEP, 0.8F, hand == net.minecraft.world.InteractionHand.MAIN_HAND ? 1.15F : 1.4F);
+      if (burst[2] <= 0L) {
+         world.sendParticles(ParticleTypes.CRIT, at.x, at.y, at.z, 14, 0.4, 0.3, 0.4, 0.3);
+         sound(player, SoundEvents.PLAYER_ATTACK_CRIT, 1.0F, 0.9F);
+      }
+      return hit;
+   }
+
    @SubscribeEvent
    public static void onPlayerTick(PlayerTickEvent.Post event) {
       if (!(event.getEntity() instanceof ServerPlayer player)) {
@@ -449,6 +535,16 @@ public final class Skills {
             slam(player, (int)leap[0]);
          } else if (age > 100L) {
             LEAPS.remove(player.getUUID());
+         }
+      }
+      long[] burst = BURSTS.get(player.getUUID());
+      if (burst != null) {
+         long now = player.level().getGameTime();
+         if (burst[2] <= 0L || !player.isAlive() || !Mastery.dualWielding(player)) {
+            BURSTS.remove(player.getUUID());
+         } else if (now - burst[1] >= TEMPEST_PACE) {
+            burst[1] = now;
+            cut(player, burst);
          }
       }
       long[] veil = VEILS.get(player.getUUID());
@@ -495,5 +591,6 @@ public final class Skills {
       IFRAMES.remove(id);
       LEAPS.remove(id);
       VEILS.remove(id);
+      BURSTS.remove(id);
    }
 }

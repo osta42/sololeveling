@@ -99,6 +99,20 @@ final class Icons {
       "..########..",
       "............"};
 
+   private static final String[] TEMPEST = {
+      "#..........#",
+      "##........##",
+      ".##......##.",
+      "..##....##..",
+      "...##..##...",
+      "....####....",
+      "....####....",
+      "...##..##...",
+      "#.##....##.#",
+      ".###....###.",
+      ".###....###.",
+      "#..#....#..#"};
+
    private Icons() {
    }
 
@@ -109,6 +123,7 @@ final class Icons {
          case REND -> REND;
          case DREAD -> DREAD;
          case VEIL -> VEIL;
+         case TEMPEST -> TEMPEST;
       };
    }
 
