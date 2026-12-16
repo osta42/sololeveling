@@ -9,13 +9,14 @@ State of Solo Leveling System 2.0, so a new session can continue without the old
 - The client self-test saves screenshots to `run/client/screenshots/sl-*.png` (HUD and status window at GUI scale 2 and 3, a hovered stat, level 100 with a maxed stat). Look at them after any UI change.
 - `gradle jar` builds `build/libs/solo-leveling-system-26.2-neoforge-2.0.0.jar`. Phase 1 is complete. Since phase 5 the version is 2.1.0.
 - Installed on 2026-12-15 with the owner's yes (2.0.0, commit 3d5ff32). The instance is at `C:\Users\kitsc\OneDrive\Desktop\modrinth\profiles\New instance (1)` (not under AppData; NeoForge 26.2.0.95). `solo-leveling-system-1.0.2.jar` is renamed to `.jar.disabled` and a copy is in the instance's `backups/sololeveling-2026-12-15/`. Not yet launched there: the owner needs to start the game once to confirm it loads with the other 240-odd mods.
+- Installed again on 2026-12-15 with a new yes: 2.1.0 (phases 2 to 5, commit 46b20c5). The 2.0.0 jar is renamed to `.jar.disabled`; a copy is in the instance's `backups/sololeveling-2026-12-15-b/`. Not yet launched there.
 
-## Phase 2 (done 2026-12-15, not installed)
+## Phase 2 (done 2026-12-15, installed with 2.1.0)
 - `Mastery`: eight weapon kinds recognised by tag, class or item id (so Silent Gear weapons count without a dependency). Damage dealt trains the kind; 10 levels, +2% damage each. Melee hits within 3 s build a combo (+3% a step, cap 3 + level/2). A weapon in each hand trains Dual Wield (+1.5% attack speed a level). Offhand swings themselves come from Better Combat in the pack.
 - New data goes in `PlayerData.extra` (a CompoundTag behind `num`/`add`/`time`), so old saves keep loading.
 - The window has tabs (`StatusScreen.Page`); pages register click areas with `hit(...)` while drawing.
 
-## Phase 3 (done 2026-12-15, not installed)
+## Phase 3 (done 2026-12-15, installed with 2.1.0)
 - `Skills`: Quickstep (5), Grasp (10), Rending Leap (15), Dread (20), Veil (25) unlock by level, sit in four slots (keys Z X C V), cost mana, have cooldowns. Use trains a skill to level 5; levels 6 to 10 each take a Skill Rune (`ModItems.SKILL_RUNE`, one from every boss a player kills; use the item to store it).
 - `Passives`: Antivenom, Fleet, Tenacity, Emberskin, three levels each, earned from damage survived and distance sprinted.
 - `Net.Action` + `Actions` carry every client request (cast, assign, upgrade, ...).
@@ -23,14 +24,14 @@ State of Solo Leveling System 2.0, so a new session can continue without the old
 - `tools/GenArt.java` draws item textures from pixel maps: `java tools/GenArt.java <preview folder>`.
 - The server self-test now runs on the third tick in a force-loaded chunk, so entity searches work. `FakePlayer` cannot be hurt; test damage rules by building the event.
 
-## Phase 4 (done 2026-12-15, not installed)
+## Phase 4 (done 2026-12-15, installed with 2.1.0)
 - `Quests`: one daily quest per real day (slay, sprint, endure; goals grow with level). Claiming on the Quests page pays 3 stat points, a fifth of a level in XP, a full recovery and a Reward Box (`ModItems.REWARD_BOX`, use it to open). Claims on days in a row count a streak. There is no penalty for skipping.
 - `Jobs`: at level 40 the Job page offers Blade Dancer, Berserker, Mage, Ranger, Guardian, Summoner. Picking one starts a trial (25 kills, 2 of them elites or bosses); passing it grants the job for good. `/system job <player> <0-6>` sets it outright (0 = none).
 - `Shades` (Summoner): a kill leaves a remnant for 30 s; B tries to bind it (3 attempts, chance by kind and Intelligence). Roster lives in `extra.shades`; capacity 2 + INT/12. N calls or dismisses. Called shades are real mobs with their targeting stripped: they attack only what `Shades.command` hands them (what the owner fights), never players. A fallen shade rests 5 minutes. Withers, Ender Dragons and creepers can't be bound. Shade kills pay the owner half XP.
 - Called shades are not saved: logout, death or a restart sends them home (the roster is kept).
 - Not tested in real play: how brain-driven mobs (warden, piglins) and modded bosses behave as shades.
 
-## Phase 5 (done 2026-12-15, not installed)
+## Phase 5 (done 2026-12-15, installed with 2.1.0)
 - `Mobs`: every hostile creature gets a level when it first joins the world (about 0.8 of the nearest hunter's level, more far from spawn, in the Nether and the End, and for elites and bosses). Level adds 2.5% health and 1.2% damage each and scales kill XP by the gap to the player (0.4x to 2x). Level and posture are synced entity attachments (`Mobs.LEVEL`, `Mobs.POSTURE`).
 - `client/CombatHud`: target frame at the top centre (name, level, rank letter, health, posture), stamina bar under the crosshair, PARRY and STAGGER flashes, rank trial tracker under the level label. The frame and the System box now move down below boss bars.
 - `Combat`: hits build posture (blunt 1.6x, axe 1.3x, ranged 0.5x); a full bar staggers for 3.5 s (bosses 2 s): no movement, no attacks, +50% damage taken. Dodge (Left Alt): a dash with 7 ticks nothing can hit, 25 stamina (15 at 60 Agility); stamina is computed from the last use, never ticked. Parry (G): a blow in the next 7 ticks is turned away and takes 40% of the attacker's posture.
@@ -38,8 +39,8 @@ State of Solo Leveling System 2.0, so a new session can continue without the old
 - Mod version is now 2.1.0, so the new jar has a different file name from the installed 2.0.0.
 
 ## Next steps
-1. Phases 1 to 5 of DESIGN.md are done in this repo. The 2.1.0 jar (`gradle jar`) is NOT installed: ask the owner for a yes first, back up, and rename the 2.0.0 jar to `.jar.disabled`.
-2. Ask the owner how the 2.0.0 launch went. If it fails to load, read the instance's `logs/latest.log`.
+1. Phases 1 to 5 of DESIGN.md are done and the 2.1.0 jar is in the instance. Any newer jar needs a new yes from the owner, a backup, and the old jar renamed to `.jar.disabled`.
+2. Ask the owner how the 2.1.0 launch went. If it fails to load, read the instance's `logs/latest.log`.
 3. Play-test what only real play shows: balance of enemy levels with the other ~240 mods, shades of brain-driven or modded mobs, trial spawns in caves, Left Alt and G against other mods' key binds, Better Combat attack animations with dodge.
 4. Left for the `sgexpansion` repo: Twinblades shown in both hands, its Arts on the skill bar, weapon skills by Silent Gear type, Material Reactions.
 
