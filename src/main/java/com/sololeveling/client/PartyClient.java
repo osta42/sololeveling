@@ -138,7 +138,11 @@ final class PartyClient {
       }
       Component level = online ? Component.translatable("hud.solo_leveling.level", member.level()) : Component.empty();
       int levelW = font.width(level);
-      String name = font.plainSubstrByWidth(member.name(), x + FRAME_W - 6 - levelW - 4 - nx);
+      int room = x + FRAME_W - 6 - levelW - 4 - nx;
+      String name = member.name();
+      if (font.width(name) > room) {
+         name = font.plainSubstrByWidth(name, room - font.width("..")) + "..";
+      }
       g.drawString(font, name, nx, y + 4, online ? Ui.TEXT : Ui.DIM, true);
       g.drawString(font, level, x + FRAME_W - 6 - levelW, y + 4, color, true);
       int barW = FRAME_W - 14 - (checking ? 13 : 0);

@@ -377,7 +377,7 @@ public class StatusScreen extends Screen {
    private int guideLine(GuiGraphics g, int x, int y, Component name, int color, Component text) {
       Ui.text(g, this.font, name, x + PAD, y, color);
       Ui.text(g, this.font, text, x + PAD + 72, y, Ui.DIM);
-      return y + 11;
+      return y + 10;
    }
 
    private int guideHeading(GuiGraphics g, int x, int y, String key) {

@@ -430,6 +430,8 @@ Nothing here is built. Each item gets its own short quiz before it is built (own
 - The locked designs are in docs/HOLLOW_CROWN.md (camps) and docs/RAIDS.md (found dungeons, gates), committed 2026-12-17.
 
 ## Overnight build (2026-12-17): the four shared foundations
+**Client test run with the owner's yes (2026-12-17, 216 passed, 0 failed).** Every new screen was looked at: party frames, the question box, the PARTY and RAIDS pages, the raid tracker and results boxes, and every older page at the new 312 width. Two things fixed: the guide page ran one line past the window (its rows are now 10 apart), and a long name in a party frame was cut without a mark (it now ends in ".."). Any note below that these screens are unseen no longer holds.
+
 **Owner, 2026-12-17, about docs/NEXT_QUIZZES.md: "all of those are settled, start building them and then auto resume when usage runs out".** Read as: every *(Claude)* line in the sheets is accepted, and that is the go-ahead to build the four shared foundations. The payoffs that have no *(Claude)* answer stay open and are NOT built: per-player loot chests (a download, needs its own yes), which bosses get a Silent Gear material, which boss each rank trial needs.
 
 The accepted answers:
