@@ -11,13 +11,13 @@ description="A hunter's System: levels, ranks, five stats, mana, quests and skil
 [[dependencies.solo_leveling]]
 modId="neoforge"
 type="required"
-versionRange="[26.2,)"
+versionRange="[21.1,)"
 ordering="NONE"
 side="BOTH"
 
 [[dependencies.solo_leveling]]
 modId="minecraft"
 type="required"
-versionRange="[26.2,26.3)"
+versionRange="[1.21.1,1.21.2)"
 ordering="NONE"
 side="BOTH"

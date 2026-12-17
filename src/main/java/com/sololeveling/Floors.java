@@ -14,7 +14,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
@@ -135,15 +135,15 @@ public final class Floors {
    }
 
    private static Mob spawn(Run run, Spire.State spire, EntityType<?> type, int index, int size, int mobLevel) {
-      ServerLevel level = run.player.level();
-      if (!(type.create(level, EntitySpawnReason.EVENT) instanceof Mob mob)) {
+      ServerLevel level = (net.minecraft.server.level.ServerLevel) run.player.level();
+      if (!(type.create(level) instanceof Mob mob)) {
          return null;
       }
       int r = Spire.radius(tierOf(run.floor));
       double angle = Math.PI * 2.0 * index / Math.max(1, size) + level.getRandom().nextDouble() * 0.4;
       double radius = Math.max(4.0, r - 10.0 + level.getRandom().nextDouble() * 3.0);
-      mob.snapTo(0.5 + Math.cos(angle) * radius, roomY(spire, run.floor), 0.5 + Math.sin(angle) * radius, level.getRandom().nextFloat() * 360.0F, 0.0F);
-      mob.finalizeSpawn(level, level.getCurrentDifficultyAt(mob.blockPosition()), EntitySpawnReason.EVENT, null);
+      mob.moveTo(0.5 + Math.cos(angle) * radius, roomY(spire, run.floor), 0.5 + Math.sin(angle) * radius, level.getRandom().nextFloat() * 360.0F, 0.0F);
+      mob.finalizeSpawn(level, level.getCurrentDifficultyAt(mob.blockPosition()), MobSpawnType.EVENT, null);
       mob.getPersistentData().putBoolean(TAG, true);
       mob.setPersistenceRequired();
       mob.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, MobEffectInstance.INFINITE_DURATION, 0, false, false));
@@ -157,7 +157,7 @@ public final class Floors {
    /** Puts the floor's creatures in its room, moving the hunter up if the floor is in a higher tier than they stand in. */
    private static void begin(Run run, Spire.State spire) {
       ServerPlayer player = run.player;
-      ServerLevel level = player.level();
+      ServerLevel level = (net.minecraft.server.level.ServerLevel) player.level();
       int floor = run.floor;
       int tier = tierOf(floor);
       if (!inRoom(player, spire, floor)) {
@@ -197,7 +197,7 @@ public final class Floors {
       } else {
          level.playSound(null, 0.5, roomY(spire, floor), 0.5, SoundEvents.RAID_HORN.value(), SoundSource.HOSTILE, 16.0F, 0.9F);
       }
-      player.sendOverlayMessage(Component.translatable(guardian ? "spire.solo_leveling.floor.guardian" : "spire.solo_leveling.floor", floor, FLOORS));
+      Sys.overlay(player, Component.translatable(guardian ? "spire.solo_leveling.floor.guardian" : "spire.solo_leveling.floor", floor, FLOORS));
       publish(run);
    }
 
@@ -230,7 +230,7 @@ public final class Floors {
          // a fake player has no connection to be teleported through
          player.setPos(x, y, z);
       } else {
-         player.teleportTo(level, x, y, z, java.util.Set.of(), yaw, 0.0F, true);
+         player.teleportTo(level, x, y, z, java.util.Set.of(), yaw, 0.0F);
       }
    }
 
@@ -253,8 +253,8 @@ public final class Floors {
       player.setHealth(Math.max(1.0F, player.getMaxHealth() * 0.5F));
       player.clearFire();
       player.removeAllEffects();
-      player.fallDistance = 0.0;
-      player.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 100, 4, false, false));
+      player.fallDistance = 0.0F;
+      player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 100, 4, false, false));
       toPlaza(player, spire);
       player.sendSystemMessage(Component.translatable("spire.solo_leveling." + reason, floor).withColor(0xFF5555));
       player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.TOTEM_USE, SoundSource.PLAYERS, 0.6F, 0.6F);
@@ -274,7 +274,7 @@ public final class Floors {
             player.drop(stack, false);
          }
       }
-      ServerLevel level = player.level();
+      ServerLevel level = (net.minecraft.server.level.ServerLevel) player.level();
       level.sendParticles(ParticleTypes.END_ROD, 0.5, roomY(spire, floor) + 1.5, 0.5, 50, 0.6, 1.2, 0.6, 0.08);
       if (floor >= FLOORS) {
          for (ServerPlayer other : level.getServer().getPlayerList().getPlayers()) {
@@ -386,7 +386,7 @@ public final class Floors {
          return;
       }
       if (cleared(player) >= FLOORS) {
-         player.sendOverlayMessage(Component.translatable("spire.solo_leveling.done"));
+         Sys.overlay(player, Component.translatable("spire.solo_leveling.done"));
       } else {
          start(player);
       }
@@ -412,7 +412,7 @@ public final class Floors {
    @SubscribeEvent
    public static void onJoin(EntityJoinLevelEvent event) {
       Entity entity = event.getEntity();
-      if (event.loadedFromDisk() && entity instanceof Mob && entity.getPersistentData().getBooleanOr(TAG, false)) {
+      if (event.loadedFromDisk() && entity instanceof Mob && entity.getPersistentData().getBoolean(TAG)) {
          event.setCanceled(true);
       }
    }

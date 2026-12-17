@@ -1,11 +1,11 @@
 plugins { id 'java-library'; id 'net.neoforged.moddev' version '2.0.148' }
 version = mod_version
 group = 'com.sololeveling'
-base { archivesName = 'solo-leveling-system-26.2-neoforge' }
-java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+base { archivesName = 'solo-leveling-system-1.21.1-neoforge' }
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
 neoForge {
-    version = '26.2.0.95'
+    version = '21.1.268'
     mods { solo_leveling { sourceSet sourceSets.main } }
     runs {
         // starts a server, runs com.sololeveling.SelfTest, prints the result and stops
@@ -29,4 +29,4 @@ dependencies {
             'libs/arc-neoforge-21.2.7.jar', 'libs/itemrestrictions-neoforge-21.1.0.jar', 'libs/uilib-neoforge-21.1.2.jar')
     }
 }
-tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8'; options.compilerArgs += ['-Xmaxerrs', '2000'] }

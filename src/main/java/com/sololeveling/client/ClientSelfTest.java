@@ -85,7 +85,7 @@ public class ClientSelfTest {
    @SubscribeEvent
    public void onTick(Post event) {
       Minecraft mc = Minecraft.getInstance();
-      Screen screen = mc.gui.screen();
+      Screen screen = mc.screen;
       if (screen instanceof LoadingErrorScreen) {
          screen.onClose();
          return;
@@ -112,9 +112,9 @@ public class ClientSelfTest {
          return;
       }
       this.worldTicks++;
-      if (this.t == 0 && (this.worldTicks < 100 || mc.gui.screen() instanceof LevelLoadingScreen || ++this.viewTicks < 60)) {
+      if (this.t == 0 && (this.worldTicks < 100 || mc.screen instanceof LevelLoadingScreen || ++this.viewTicks < 60)) {
          if (this.worldTicks > 2400) {
-            this.check("the loading screen closes", false, mc.gui.screen());
+            this.check("the loading screen closes", false, mc.screen);
             this.finish(mc);
          }
          return;
@@ -137,7 +137,7 @@ public class ClientSelfTest {
       PlayerData data = Sys.data(mc.player);
       switch (t) {
          case 1 -> {
-            this.check("the test world loads", true, mc.level.dimension().identifier());
+            this.check("the test world loads", true, mc.level.dimension().location());
             for (String key : KEYS) {
                this.check("lang has " + key, Language.getInstance().has(key), "");
             }
@@ -204,15 +204,15 @@ public class ClientSelfTest {
             this.check("a System message is showing", SystemHud.busy(), "");
             shoot(mc, "sl-hud-scale2.png");
          }
-         case 35 -> mc.gui.setScreen(new StatusScreen());
+         case 35 -> mc.setScreen(new StatusScreen());
          case 50 -> {
-            this.check("the status window is open", mc.gui.screen() instanceof StatusScreen, mc.gui.screen());
+            this.check("the status window is open", mc.screen instanceof StatusScreen, mc.screen);
             this.check("the status window does not pause the game", !mc.isPaused(), "");
             this.check("GUI scale 2", mc.getWindow().getGuiScale() == 2, mc.getWindow().getGuiScale());
             shoot(mc, "sl-status-scale2.png");
          }
          case 52 -> {
-            if (mc.gui.screen() instanceof StatusScreen status) {
+            if (mc.screen instanceof StatusScreen status) {
                this.check("shift-click on + is sent", status.allocate(Stat.PERCEPTION, true), "");
                status.forcedHover = Stat.AGILITY.ordinal();
             }
@@ -223,7 +223,7 @@ public class ClientSelfTest {
             shoot(mc, "sl-status-hover-scale2.png");
          }
          case 70 -> {
-            mc.gui.setScreen(null);
+            mc.setScreen(null);
             this.scale(mc, 3);
             SystemHud.clear();
             SystemHud.onMessage(new Net.SystemMessage(Net.SystemMessage.RANK_UP, Rank.C.ordinal(), 0));
@@ -239,7 +239,7 @@ public class ClientSelfTest {
          case 125 -> shoot(mc, "sl-hud-migrated-scale3.png");
          case 130 -> {
             SystemHud.clear();
-            mc.gui.setScreen(new StatusScreen());
+            mc.setScreen(new StatusScreen());
          }
          case 145 -> shoot(mc, "sl-status-scale3.png");
          case 150 -> {
@@ -260,7 +260,7 @@ public class ClientSelfTest {
             StatusScreen.Page[] pages = StatusScreen.Page.values();
             int i = (t - 180) / 15 + 1;
             if (t >= 180 && (t - 180) % 15 == 0 && i < pages.length) {
-               mc.gui.setScreen(new StatusScreen(pages[i]));
+               mc.setScreen(new StatusScreen(pages[i]));
             } else if (t >= 190 && (t - 190) % 15 == 0 && i < pages.length) {
                shoot(mc, "sl-page-" + pages[i].name().toLowerCase(java.util.Locale.ROOT) + "-scale3.png");
             } else if (t == 180 + 15 * (pages.length - 1)) {
@@ -272,7 +272,7 @@ public class ClientSelfTest {
                });
                StatusScreen screen = new StatusScreen(StatusScreen.Page.JOB);
                screen.jobPick = com.sololeveling.Jobs.Job.BERSERKER;
-               mc.gui.setScreen(screen);
+               mc.setScreen(screen);
             } else if (t == 190 + 15 * (pages.length - 1)) {
                shoot(mc, "sl-page-job-pick-scale3.png");
                server.execute(() -> {
@@ -287,7 +287,7 @@ public class ClientSelfTest {
             } else if (t == 200 + 15 * (pages.length - 1)) {
                shoot(mc, "sl-page-job-trial-scale3.png");
             } else if (t == 205 + 15 * (pages.length - 1)) {
-               mc.gui.setScreen(null);
+               mc.setScreen(null);
                SystemHud.clear();
                SystemHud.onMessage(new Net.SystemMessage(Net.SystemMessage.SHADE_REMNANT, 67, 0));
             } else if (t == 230 + 15 * (pages.length - 1)) {
@@ -301,10 +301,10 @@ public class ClientSelfTest {
                   ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
                   PlayerData d = Sys.data(player);
                   server.setDifficulty(net.minecraft.world.Difficulty.NORMAL, true);
-                  var husk = net.minecraft.world.entity.EntityTypes.HUSK.create(player.level(), net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+                  var husk = net.minecraft.world.entity.EntityType.HUSK.create(player.level());
                   husk.setNoAi(true);
                   var look = player.getLookAngle();
-                  husk.snapTo(player.getX() + look.x * 4.0, player.getY(), player.getZ() + look.z * 4.0, player.getYRot() + 180.0F, 0.0F);
+                  husk.moveTo(player.getX() + look.x * 4.0, player.getY(), player.getZ() + look.z * 4.0, player.getYRot() + 180.0F, 0.0F);
                   com.sololeveling.Mobs.setLevel(husk, 43);
                   player.level().addFreshEntity(husk);
                   husk.setHealth(husk.getMaxHealth() * 0.62F);
@@ -322,7 +322,7 @@ public class ClientSelfTest {
                   com.sololeveling.Affixes.apply(husk, com.sololeveling.Affixes.Affix.SWIFT.bit() | com.sololeveling.Affixes.Affix.VAMPIRIC.bit());
                   d.num("fed.tier", 2);
                   d.time("fed.until", player.level().getGameTime() + 6100L);
-                  var mark = com.sololeveling.Hunts.startAt(player, net.minecraft.world.entity.EntityTypes.RAVAGER, player.blockPosition().offset(-30, 0, 22), com.sololeveling.Hunts.MARKED);
+                  var mark = com.sololeveling.Hunts.startAt(player, net.minecraft.world.entity.EntityType.RAVAGER, player.blockPosition().offset(-30, 0, 22), com.sololeveling.Hunts.MARKED);
                   if (mark != null) {
                      mark.setNoAi(true);
                   }
@@ -354,11 +354,11 @@ public class ClientSelfTest {
             } else if (t == 272 + 15 * (pages.length - 1)) {
                CombatHud.forcedTarget = null;
                this.scale(mc, 3);
-               mc.gui.setScreen(new StatusScreen(StatusScreen.Page.STATUS));
+               mc.setScreen(new StatusScreen(StatusScreen.Page.STATUS));
             } else if (t == 282 + 15 * (pages.length - 1)) {
                shoot(mc, "sl-status-trial-scale3.png");
             } else if (t == 285 + 15 * (pages.length - 1)) {
-               mc.gui.setScreen(null);
+               mc.setScreen(null);
                server.execute(() -> {
                   ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
                   Sys.data(player).num("trial.wave", 0);
@@ -371,34 +371,34 @@ public class ClientSelfTest {
             } else if (t == 305 + 15 * (pages.length - 1)) {
                // the Spire, raised a little way off, seen whole, at its door and from inside
                this.scale(mc, this.oldScale);
-               if (!mc.gui.hud.isHidden()) {
-                  mc.gui.hud.toggle();
+               if (!mc.options.hideGui) {
+                  mc.options.hideGui = !mc.options.hideGui;
                }
                mc.options.renderDistance().set(16);
                server.execute(() -> {
                   ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
-                  net.minecraft.server.level.ServerLevel level = player.level();
+                  net.minecraft.server.level.ServerLevel level = (net.minecraft.server.level.ServerLevel) player.level();
                   this.spireX = player.getBlockX();
                   this.spireZ = player.getBlockZ() - 400;
                   this.spireY = com.sololeveling.Spire.surface(level, this.spireX, this.spireZ);
                   com.sololeveling.Spire.raiseNow(level, this.spireX, this.spireZ, this.spireY);
                   player.getAbilities().flying = true;
                   player.onUpdateAbilities();
-                  player.teleportTo(level, this.spireX + 0.5, this.spireY + 120.0, this.spireZ + 205.5, java.util.Set.of(), 180.0F, 0.0F, true);
+                  player.teleportTo(level, this.spireX + 0.5, this.spireY + 120.0, this.spireZ + 205.5, java.util.Set.of(), 180.0F, 0.0F);
                });
             } else if (t == 425 + 15 * (pages.length - 1)) {
                shoot(mc, "sl-spire-far.png");
             } else if (t == 430 + 15 * (pages.length - 1)) {
                server.execute(() -> {
                   ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
-                  player.teleportTo(player.level(), this.spireX + 14.5, this.spireY + 7.0, this.spireZ + 58.5, java.util.Set.of(), 166.0F, -24.0F, true);
+                  player.teleportTo(player.serverLevel(), this.spireX + 14.5, this.spireY + 7.0, this.spireZ + 58.5, java.util.Set.of(), 166.0F, -24.0F);
                });
             } else if (t == 480 + 15 * (pages.length - 1)) {
                shoot(mc, "sl-spire-door.png");
             } else if (t == 485 + 15 * (pages.length - 1)) {
                server.execute(() -> {
                   ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
-                  player.teleportTo(player.level(), this.spireX + 0.5, this.spireY + 3.0, this.spireZ + 19.5, java.util.Set.of(), 180.0F, -12.0F, true);
+                  player.teleportTo(player.serverLevel(), this.spireX + 0.5, this.spireY + 3.0, this.spireZ + 19.5, java.util.Set.of(), 180.0F, -12.0F);
                });
             } else if (t == 535 + 15 * (pages.length - 1)) {
                shoot(mc, "sl-spire-inside.png");
@@ -406,13 +406,13 @@ public class ClientSelfTest {
                server.execute(() -> {
                   ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
                   server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), "time set midnight");
-                  player.teleportTo(player.level(), this.spireX + 90.5, this.spireY + 40.0, this.spireZ + 110.5, java.util.Set.of(), 140.7F, -32.0F, true);
+                  player.teleportTo(player.serverLevel(), this.spireX + 90.5, this.spireY + 40.0, this.spireZ + 110.5, java.util.Set.of(), 140.7F, -32.0F);
                });
             } else if (t == 620 + 15 * (pages.length - 1)) {
                shoot(mc, "sl-spire-night.png");
             } else if (t == 625 + 15 * (pages.length - 1)) {
-               if (mc.gui.hud.isHidden()) {
-                  mc.gui.hud.toggle();
+               if (mc.options.hideGui) {
+                  mc.options.hideGui = !mc.options.hideGui;
                }
                this.finish(mc);
             }
@@ -467,7 +467,7 @@ public class ClientSelfTest {
 
    private void scale(Minecraft mc, int scale) {
       mc.options.guiScale().set(scale);
-      mc.resizeGui();
+      mc.resizeDisplay();
    }
 
    private void startWorld(Minecraft mc) {
@@ -479,7 +479,7 @@ public class ClientSelfTest {
             LOG.warn(P + "could not clear the old test world", e);
          }
       }
-      LevelSettings settings = new LevelSettings(WORLD, GameType.CREATIVE, new LevelSettings.DifficultySettings(Difficulty.PEACEFUL, false, false), true,
+      LevelSettings settings = new LevelSettings(WORLD, GameType.CREATIVE, false, Difficulty.PEACEFUL, true, new net.minecraft.world.level.GameRules(),
          WorldDataConfiguration.DEFAULT);
       mc.createWorldOpenFlows().createFreshLevel(WORLD, settings, new WorldOptions(20261215L, false, false),
          registries -> registries.lookupOrThrow(Registries.WORLD_PRESET).getOrThrow(WorldPresets.FLAT).value().createWorldDimensions(), new TitleScreen());
@@ -487,7 +487,7 @@ public class ClientSelfTest {
 
    /** Saves a screenshot to run/client/screenshots. */
    private static void shoot(Minecraft mc, String name) {
-      Screenshot.grab(mc.gameDirectory, name, mc.gameRenderer.mainRenderTarget(), 1, msg -> LOG.info(P + "screenshot {}", name));
+      Screenshot.grab(mc.gameDirectory, name, mc.getMainRenderTarget(), msg -> LOG.info(P + "screenshot {}", name));
    }
 
    private void finish(Minecraft mc) {

@@ -12,7 +12,7 @@ import java.util.Deque;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -216,12 +216,12 @@ final class SystemHud {
       }
    }
 
-   static void render(GuiGraphicsExtractor g, DeltaTracker delta) {
+   static void render(GuiGraphics g, DeltaTracker delta) {
       Minecraft mc = Minecraft.getInstance();
-      if (mc.player == null || mc.gui.hud.isHidden()) {
+      if (mc.player == null || mc.options.hideGui) {
          return;
       }
-      if (!mc.gui.hud.getDebugOverlay().showDebugScreen()) {
+      if (!mc.gui.getDebugOverlay().showDebugScreen()) {
          label(g, mc);
       }
       combo(g, mc);
@@ -231,9 +231,9 @@ final class SystemHud {
    }
 
    /** The running combo, to the right of the crosshair; it fades as its time runs out. */
-   private static void combo(GuiGraphicsExtractor g, Minecraft mc) {
+   private static void combo(GuiGraphics g, Minecraft mc) {
       long left = comboUntil - System.currentTimeMillis();
-      if (combo < 2 || left <= 0L || mc.gui.screen() != null) {
+      if (combo < 2 || left <= 0L || mc.screen != null) {
          return;
       }
       int alpha = (int)Math.clamp(left * 255L / 600L, 24L, 255L);
@@ -241,11 +241,11 @@ final class SystemHud {
       int y = g.guiHeight() / 2 - 9;
       Component count = Component.literal("x" + combo);
       Ui.textScaled(g, mc.font, count, x + mc.font.width(count) * 0.75F, y, 1.5F, Ui.alpha(combo >= 5 ? Ui.GOLD : Ui.BRIGHT, alpha), true);
-      g.text(mc.font, Component.translatable("hud.solo_leveling.combo"), x, y + 14, Ui.alpha(Ui.TEXT, alpha), true);
+      g.drawString(mc.font, Component.translatable("hud.solo_leveling.combo"), x, y + 14, Ui.alpha(Ui.TEXT, alpha), true);
    }
 
    /** "Lv. 12 [E]", the points waiting to be spent, and a thin XP bar under them. */
-   private static void label(GuiGraphicsExtractor g, Minecraft mc) {
+   private static void label(GuiGraphics g, Minecraft mc) {
       Font font = mc.font;
       PlayerData data = Sys.data(mc.player);
       Rank rank = Sys.rank(data);
@@ -259,18 +259,18 @@ final class SystemHud {
       int w = 7 + levelW + 5 + badgeW + (points == null ? 0 : 5 + font.width(points)) + 5;
       int h = 18;
       g.fillGradient(x, y, x + w, y + h, 0xB00A1C36, 0xB0030A16);
-      g.outline(x, y, w, h, 0x802FA8E0);
+      g.renderOutline(x, y, w, h, 0x802FA8E0);
       g.fill(x, y, x + 2, y + h, Ui.CYAN);
       int tx = x + 7;
-      g.text(font, level, tx, y + 4, Ui.TEXT, true);
+      g.drawString(font, level, tx, y + 4, Ui.TEXT, true);
       tx += levelW + 5;
       // rank badge: the letter in its colour inside a thin frame of the same colour
       g.fill(tx, y + 2, tx + badgeW, y + 13, Ui.alpha(rank.color, 0x30));
-      g.outline(tx, y + 2, badgeW, 11, Ui.alpha(rank.color, 0xC0));
-      g.text(font, letter, tx + 3, y + 4, rank.color, false);
+      g.renderOutline(tx, y + 2, badgeW, 11, Ui.alpha(rank.color, 0xC0));
+      g.drawString(font, letter, tx + 3, y + 4, rank.color, false);
       tx += badgeW + 5;
       if (points != null) {
-         g.text(font, points, tx, y + 4, Ui.CYAN, true);
+         g.drawString(font, points, tx, y + 4, Ui.CYAN, true);
       }
       float fraction = data.level >= Sys.MAX_LEVEL ? 1.0F : (float)data.xp / Sys.xpForLevel(data.level);
       int bx = x + 4;
@@ -287,11 +287,11 @@ final class SystemHud {
          long left = (data.time("fed.until") - now) / 20L;
          Component line = Component.translatable("hud.solo_leveling.fed", Math.round(com.sololeveling.Meals.bonus(fed) * 100.0F),
             left / 60L + ":" + String.format(java.util.Locale.ROOT, "%02d", left % 60L));
-         g.text(font, line, x + w + 6, y + 5, fed >= 2 ? Ui.GOLD : 0xFF9CF27A, true);
+         g.drawString(font, line, x + w + 6, y + 5, fed >= 2 ? Ui.GOLD : 0xFF9CF27A, true);
       }
    }
 
-   private static void messages(GuiGraphicsExtractor g, Minecraft mc) {
+   private static void messages(GuiGraphics g, Minecraft mc) {
       long now = System.currentTimeMillis();
       if (current != null && now - startedAt >= SLIDE_IN + STAY + SLIDE_OUT) {
          current = null;
@@ -331,13 +331,13 @@ final class SystemHud {
       int ix = x + 8;
       int iy = y + 8;
       g.fill(ix, iy, ix + icon, iy + icon, 0x304FD8FF);
-      g.outline(ix, iy, icon, icon, Ui.CYAN);
+      g.renderOutline(ix, iy, icon, icon, Ui.CYAN);
       g.fill(ix + 11, iy + 5, ix + 13, iy + 15, Ui.BRIGHT);
       g.fill(ix + 11, iy + 17, ix + 13, iy + 19, Ui.BRIGHT);
       int tx = ix + icon + 8;
-      g.text(font, m.heading(), tx, y + 5, Ui.CYAN, false);
-      g.text(font, m.line(), tx, y + 16, Ui.TEXT, false);
-      g.text(font, m.detail(), tx, y + 27, Ui.DIM, false);
+      g.drawString(font, m.heading(), tx, y + 5, Ui.CYAN, false);
+      g.drawString(font, m.line(), tx, y + 16, Ui.TEXT, false);
+      g.drawString(font, m.detail(), tx, y + 27, Ui.DIM, false);
       // time left, as a line along the bottom edge
       float left = 1.0F - Math.clamp((float)(t - SLIDE_IN) / STAY, 0.0F, 1.0F);
       int lw = Math.round((w - 2) * left);

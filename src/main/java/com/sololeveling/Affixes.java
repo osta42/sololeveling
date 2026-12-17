@@ -9,7 +9,7 @@ import java.util.Locale;
 import java.util.Set;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -78,10 +78,10 @@ public final class Affixes {
    public static final float VOLATILE_POWER = 2.5F;
    /** Each affix on a creature adds this share of the reward basis to its kill. */
    public static final float KILL_SHARE = 0.04F;
-   private static final Identifier SWIFT_ID = Identifier.fromNamespaceAndPath(SoloLeveling.MODID, "affix/swift");
+   private static final ResourceLocation SWIFT_ID = ResourceLocation.fromNamespaceAndPath(SoloLeveling.MODID, "affix/swift");
 
    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Integer>> MASK = SoloLeveling.ATTACHMENTS.register("affixes",
-      () -> AttachmentType.builder(() -> 0).serialize(Codec.INT.fieldOf("mask")).sync(ByteBufCodecs.VAR_INT).build());
+      () -> AttachmentType.builder(() -> 0).serialize(Codec.INT).sync(ByteBufCodecs.VAR_INT).build());
 
    /** Off under the self-tests, so no test meets an affix it did not ask for. */
    private static final boolean RANDOM_ROLLS = !Boolean.getBoolean("sololeveling.selftest") && !Boolean.getBoolean("sololeveling.clienttest");
@@ -184,14 +184,14 @@ public final class Affixes {
 
    @SubscribeEvent
    public static void onDamaged(LivingDamageEvent.Post event) {
-      if (!(event.getEntity() instanceof ServerPlayer player) || event.getHealthDamage() <= 0.0F || !(event.getSource().getEntity() instanceof Mob mob)) {
+      if (!(event.getEntity() instanceof ServerPlayer player) || event.getNewDamage() <= 0.0F || !(event.getSource().getEntity() instanceof Mob mob)) {
          return;
       }
       if (has(mob, Affix.VAMPIRIC) && mob.isAlive()) {
-         mob.heal(event.getHealthDamage() * VAMPIRIC_SHARE);
+         mob.heal(event.getNewDamage() * VAMPIRIC_SHARE);
       }
       if (has(mob, Affix.CHILLING)) {
-         player.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 60, 1), mob);
+         player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 1), mob);
       }
    }
 
@@ -236,7 +236,7 @@ public final class Affixes {
             it.remove();
             blast.level().explode(null, blast.at().x, blast.at().y, blast.at().z, VOLATILE_POWER, Level.ExplosionInteraction.NONE);
          } else if (left % 5L == 0L) {
-            blast.level().sendParticles(ParticleTypes.FLAME, blast.at().x, blast.at().y, blast.at().z, 10, 0.3, 0.3, 0.3, 0.03);
+            ((net.minecraft.server.level.ServerLevel) blast.level()).sendParticles(ParticleTypes.FLAME, blast.at().x, blast.at().y, blast.at().z, 10, 0.3, 0.3, 0.3, 0.03);
          }
       }
    }

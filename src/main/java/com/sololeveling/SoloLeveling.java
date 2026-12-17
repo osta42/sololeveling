@@ -22,7 +22,7 @@ public class SoloLeveling {
    public static final DeferredHolder<AttachmentType<?>, AttachmentType<PlayerData>> DATA = ATTACHMENTS.register(
       "player",
       () -> AttachmentType.builder(PlayerData::new)
-         .serialize(PlayerData.CODEC)
+         .serialize(PlayerData.CODEC.codec())
          .copyOnDeath()
          .sync((holder, to) -> holder == to, PlayerData.STREAM_CODEC)
          .build()
@@ -61,6 +61,13 @@ public class SoloLeveling {
       NeoForge.EVENT_BUS.addListener(RegisterCommandsEvent.class, SoloLeveling::commands);
       if (Boolean.getBoolean("sololeveling.selftest")) {
          NeoForge.EVENT_BUS.register(new SelfTest());
+         modBus.addListener(net.neoforged.neoforge.event.RegisterGameTestsEvent.class, event -> {
+            try {
+               event.register(SelfTest.class.getMethod("waitForSelfTest", net.minecraft.gametest.framework.GameTestHelper.class));
+            } catch (NoSuchMethodException e) {
+               throw new IllegalStateException(e);
+            }
+         });
       }
    }
 
@@ -84,7 +91,7 @@ public class SoloLeveling {
    private static void commands(RegisterCommandsEvent event) {
       event.getDispatcher().register(
          Commands.literal("system")
-            .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+            .requires(s -> s.hasPermission(2))
             .then(Commands.literal("level").then(Commands.argument("target", EntityArgument.player())
                .then(Commands.argument("level", IntegerArgumentType.integer(1, Sys.MAX_LEVEL)).executes(c -> {
                   ServerPlayer player = EntityArgument.getPlayer(c, "target");

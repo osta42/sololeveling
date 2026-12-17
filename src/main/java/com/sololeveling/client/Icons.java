@@ -1,7 +1,7 @@
 package com.sololeveling.client;
 
 import com.sololeveling.Skills;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 
 /** Small one-colour icons, 12 by 12, kept as pixel rows so they stay sharp at every GUI scale. */
 final class Icons {
@@ -128,7 +128,7 @@ final class Icons {
    }
 
    /** Draws the icon with its top-left corner at (x, y), one fill per run of pixels. */
-   static void draw(GuiGraphicsExtractor g, String[] icon, int x, int y, int color) {
+   static void draw(GuiGraphics g, String[] icon, int x, int y, int color) {
       for (int row = 0; row < icon.length; row++) {
          String line = icon[row];
          int start = -1;

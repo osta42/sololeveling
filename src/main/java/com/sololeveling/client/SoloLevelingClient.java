@@ -5,7 +5,7 @@ import com.sololeveling.Net;
 import com.sololeveling.SoloLeveling;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
@@ -13,14 +13,13 @@ import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
-import net.neoforged.neoforge.client.network.event.RegisterClientPayloadHandlersEvent;
 import net.neoforged.neoforge.client.settings.KeyConflictContext;
 import net.neoforged.neoforge.common.NeoForge;
 
 /** Client entry point: the status key (K), the HUD layer and the System message handler. */
 @Mod(value = SoloLeveling.MODID, dist = Dist.CLIENT)
 public class SoloLevelingClient {
-   public static final KeyMapping.Category CATEGORY = new KeyMapping.Category(Identifier.fromNamespaceAndPath(SoloLeveling.MODID, "system"));
+   public static final String CATEGORY = "key.category.solo_leveling.system";
    public static final KeyMapping STATUS = new KeyMapping(
       "key.solo_leveling.status", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, InputConstants.KEY_K, CATEGORY
    );
@@ -37,7 +36,7 @@ public class SoloLevelingClient {
    public static final KeyMapping CALL = new KeyMapping("key.solo_leveling.call", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, InputConstants.KEY_N, CATEGORY);
 
    public static final KeyMapping DODGE = new KeyMapping("key.solo_leveling.dodge", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, InputConstants.KEY_LALT, CATEGORY);
-   public static final KeyMapping PARRY = new KeyMapping("key.solo_leveling.parry", KeyConflictContext.IN_GAME, InputConstants.Type.MOUSE, InputConstants.MOUSE_BUTTON_4, CATEGORY);
+   public static final KeyMapping PARRY = new KeyMapping("key.solo_leveling.parry", KeyConflictContext.IN_GAME, InputConstants.Type.MOUSE, org.lwjgl.glfw.GLFW.GLFW_MOUSE_BUTTON_4, CATEGORY);
 
    /** Which way to dodge, in degrees clockwise from the facing: where the movement keys point, or backwards. */
    static int dodgeAngle(boolean forward, boolean back, boolean left, boolean right) {
@@ -61,16 +60,16 @@ public class SoloLevelingClient {
       boolean jump = mc.options.keyJump.isDown();
       boolean sneak = mc.options.keyShift.isDown();
       var player = mc.player;
-      if (player != null && mc.gui.screen() == null) {
+      if (player != null && mc.screen == null) {
          boolean free = !player.onGround() && !groundWas && !player.getAbilities().mayfly && !player.isFallFlying() && !player.isInWater() && !player.onClimbable()
-            && !player.isPassenger() && !player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST).has(net.minecraft.core.component.DataComponents.GLIDER);
+            && !player.isPassenger() && !player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST).canElytraFly(player);
          if (free && jump && !jumpWas) {
             boolean moving = mc.options.keyUp.isDown() || mc.options.keyDown.isDown() || mc.options.keyLeft.isDown() || mc.options.keyRight.isDown();
             int angle = moving ? dodgeAngle(mc.options.keyUp.isDown(), mc.options.keyDown.isDown(), mc.options.keyLeft.isDown(), mc.options.keyRight.isDown()) : 360;
-            net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(new Net.Action(com.sololeveling.Actions.AIR_STEP, angle, 0));
+            net.neoforged.neoforge.network.PacketDistributor.sendToServer(new Net.Action(com.sololeveling.Actions.AIR_STEP, angle, 0));
          }
          if (free && sneak && !sneakWas) {
-            net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(new Net.Action(com.sololeveling.Actions.PLUNGE, 0, 0));
+            net.neoforged.neoforge.network.PacketDistributor.sendToServer(new Net.Action(com.sololeveling.Actions.PLUNGE, 0, 0));
          }
          groundWas = player.onGround();
       }
@@ -81,15 +80,14 @@ public class SoloLevelingClient {
    /** Keys that only ask the server for something. */
    private static void actionKey(Minecraft mc, KeyMapping key, int op) {
       while (key.consumeClick()) {
-         if (mc.player != null && mc.gui.screen() == null) {
-            net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(new Net.Action(op, 0, 0));
+         if (mc.player != null && mc.screen == null) {
+            net.neoforged.neoforge.network.PacketDistributor.sendToServer(new Net.Action(op, 0, 0));
          }
       }
    }
 
    public SoloLevelingClient(IEventBus modBus) {
       modBus.addListener(RegisterKeyMappingsEvent.class, event -> {
-         event.registerCategory(CATEGORY);
          event.register(STATUS);
          event.register(BIND);
          event.register(CALL);
@@ -100,14 +98,13 @@ public class SoloLevelingClient {
          }
       });
       modBus.addListener(RegisterGuiLayersEvent.class,
-         event -> event.registerAboveAll(Identifier.fromNamespaceAndPath(SoloLeveling.MODID, "system"), SystemHud::render));
-      modBus.addListener(RegisterClientPayloadHandlersEvent.class,
-         event -> event.register(Net.SystemMessage.TYPE, (payload, context) -> SystemHud.onMessage(payload)));
+         event -> event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(SoloLeveling.MODID, "system"), SystemHud::render));
+      Net.client = SystemHud::onMessage;
       NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, event -> {
          Minecraft mc = Minecraft.getInstance();
          while (STATUS.consumeClick()) {
-            if (mc.player != null && mc.gui.screen() == null) {
-               mc.gui.setScreen(new StatusScreen());
+            if (mc.player != null && mc.screen == null) {
+               mc.setScreen(new StatusScreen());
             }
          }
          airMoves(mc);
@@ -115,14 +112,14 @@ public class SoloLevelingClient {
          actionKey(mc, CALL, com.sololeveling.Actions.SHADE_CALL);
          actionKey(mc, PARRY, com.sololeveling.Actions.PARRY);
          while (DODGE.consumeClick()) {
-            if (mc.player != null && mc.gui.screen() == null) {
+            if (mc.player != null && mc.screen == null) {
                int angle = dodgeAngle(mc.options.keyUp.isDown(), mc.options.keyDown.isDown(), mc.options.keyLeft.isDown(), mc.options.keyRight.isDown());
-               net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(new Net.Action(com.sololeveling.Actions.DODGE, angle, 0));
+               net.neoforged.neoforge.network.PacketDistributor.sendToServer(new Net.Action(com.sololeveling.Actions.DODGE, angle, 0));
             }
          }
          for (int i = 0; i < SKILLS.length; i++) {
             while (SKILLS[i].consumeClick()) {
-               if (mc.player != null && mc.level != null && mc.gui.screen() == null) {
+               if (mc.player != null && mc.level != null && mc.screen == null) {
                   SkillBar.press(mc, i);
                }
             }

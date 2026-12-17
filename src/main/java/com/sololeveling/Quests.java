@@ -150,8 +150,8 @@ public final class Quests {
 
    @SubscribeEvent
    public static void onDamaged(LivingDamageEvent.Post event) {
-      if (event.getEntity() instanceof ServerPlayer player && player.isAlive() && event.getHealthDamage() > 0.0F) {
-         advance(player, Task.ENDURE, Math.max(1, Math.round(event.getHealthDamage())));
+      if (event.getEntity() instanceof ServerPlayer player && player.isAlive() && event.getNewDamage() > 0.0F) {
+         advance(player, Task.ENDURE, Math.max(1, Math.round(event.getNewDamage())));
       }
    }
 

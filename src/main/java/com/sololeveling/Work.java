@@ -3,7 +3,7 @@ package com.sololeveling;
 import java.util.Locale;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
@@ -62,8 +62,8 @@ public final class Work {
    public static final double LUCK_PER_LEVEL = 0.2;
    /** Each Cooking level adds this much healing to anything eaten. */
    public static final float MEAL_HEAL_PER_LEVEL = 0.4F;
-   private static final Identifier BREAK_SPEED = Identifier.fromNamespaceAndPath(SoloLeveling.MODID, "work/break_speed");
-   private static final Identifier LUCK = Identifier.fromNamespaceAndPath(SoloLeveling.MODID, "work/luck");
+   private static final ResourceLocation BREAK_SPEED = ResourceLocation.fromNamespaceAndPath(SoloLeveling.MODID, "work/break_speed");
+   private static final ResourceLocation LUCK = ResourceLocation.fromNamespaceAndPath(SoloLeveling.MODID, "work/luck");
 
    private Work() {
    }
@@ -107,7 +107,7 @@ public final class Work {
          player.sendSystemMessage(Component.translatable("work.solo_leveling.level_up", Component.translatable(trade.key()), after,
             Component.translatable(trade.key() + ".perk")));
       } else {
-         player.sendOverlayMessage(Component.translatable("work.solo_leveling.gain", xp, Component.translatable(trade.key())));
+         Sys.overlay(player, Component.translatable("work.solo_leveling.gain", xp, Component.translatable(trade.key())));
       }
       player.syncData(SoloLeveling.DATA);
    }
@@ -120,7 +120,7 @@ public final class Work {
       set(player.getAttribute(Attributes.LUCK), LUCK, LUCK_PER_LEVEL * level(data, Trade.FISHING), AttributeModifier.Operation.ADD_VALUE);
    }
 
-   private static void set(AttributeInstance instance, Identifier id, double amount, AttributeModifier.Operation operation) {
+   private static void set(AttributeInstance instance, ResourceLocation id, double amount, AttributeModifier.Operation operation) {
       if (instance == null) {
          return;
       }
@@ -176,7 +176,7 @@ public final class Work {
    @SubscribeEvent
    public static void onSmelted(PlayerEvent.ItemSmeltedEvent event) {
       if (event.getEntity() instanceof ServerPlayer player) {
-         did(player, Trade.COOKING, Math.max(1, event.getAmountRemoved()));
+         did(player, Trade.COOKING, Math.max(1, event.getSmelting().getCount()));
       }
    }
 

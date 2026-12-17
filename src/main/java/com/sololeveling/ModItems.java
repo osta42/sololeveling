@@ -23,10 +23,10 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 public final class ModItems {
    public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(SoloLeveling.MODID);
    /** Dropped by every boss a player kills. Using it stores a rune to spend on a skill in the System window. */
-   public static final DeferredItem<Item> SKILL_RUNE = ITEMS.registerItem("skill_rune", SkillRune::new, p -> p.rarity(Rarity.EPIC).fireResistant());
+   public static final DeferredItem<Item> SKILL_RUNE = ITEMS.registerItem("skill_rune", SkillRune::new, new Item.Properties().rarity(Rarity.EPIC).fireResistant());
 
    /** The daily quest's prize. Using it opens it. */
-   public static final DeferredItem<Item> REWARD_BOX = ITEMS.registerItem("reward_box", RewardBox::new, p -> p.rarity(Rarity.RARE));
+   public static final DeferredItem<Item> REWARD_BOX = ITEMS.registerItem("reward_box", RewardBox::new, new Item.Properties().rarity(Rarity.RARE));
 
    private ModItems() {
    }
@@ -71,7 +71,8 @@ public final class ModItems {
       }
 
       @Override
-      public InteractionResult use(Level level, Player player, InteractionHand hand) {
+      public net.minecraft.world.InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+         ItemStack held = player.getItemInHand(hand);
          if (player instanceof ServerPlayer server) {
             player.getItemInHand(hand).consume(1, player);
             for (ItemStack stack : roll(player.getRandom(), Sys.data(server).level)) {
@@ -79,7 +80,7 @@ public final class ModItems {
             }
             level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.6F, 1.4F);
          }
-         return InteractionResult.SUCCESS;
+         return net.minecraft.world.InteractionResultHolder.sidedSuccess(held, level.isClientSide());
       }
    }
 
@@ -89,7 +90,8 @@ public final class ModItems {
       }
 
       @Override
-      public InteractionResult use(Level level, Player player, InteractionHand hand) {
+      public net.minecraft.world.InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+         ItemStack held = player.getItemInHand(hand);
          if (player instanceof ServerPlayer server) {
             PlayerData data = Sys.data(server);
             data.add("runes", 1);
@@ -98,7 +100,7 @@ public final class ModItems {
             level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.PLAYERS, 1.0F, 1.2F);
             PacketDistributor.sendToPlayer(server, new Net.SystemMessage(Net.SystemMessage.RUNE, Skills.runes(data), 0));
          }
-         return InteractionResult.SUCCESS;
+         return net.minecraft.world.InteractionResultHolder.sidedSuccess(held, level.isClientSide());
       }
    }
 }

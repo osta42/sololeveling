@@ -5,7 +5,7 @@ import java.util.Iterator;
 import java.util.Map;
 import java.util.UUID;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -50,7 +50,7 @@ public final class Combat {
    public static final int PARRY_WINDOW = 7;
    public static final int PARRY_COOLDOWN = 25;
    public static final float PARRY_POSTURE = 0.4F;
-   private static final Identifier STAGGER = Identifier.fromNamespaceAndPath(SoloLeveling.MODID, "staggered");
+   private static final ResourceLocation STAGGER = ResourceLocation.fromNamespaceAndPath(SoloLeveling.MODID, "staggered");
 
    private static final class Posture {
       final LivingEntity entity;
@@ -134,10 +134,10 @@ public final class Combat {
    /** A hunter's hit builds posture by the damage it did. */
    @SubscribeEvent
    public static void onDamaged(LivingDamageEvent.Post event) {
-      if (event.getSource().getEntity() instanceof ServerPlayer player && event.getEntity() != player && event.getHealthDamage() > 0.0F) {
+      if (event.getSource().getEntity() instanceof ServerPlayer player && event.getEntity() != player && event.getNewDamage() > 0.0F) {
          boolean melee = event.getSource().getDirectEntity() == player;
          float factor = melee ? weaponFactor(Mastery.of(player.getMainHandItem())) : 0.5F;
-         addPosture(event.getEntity(), event.getHealthDamage() * factor, player);
+         addPosture(event.getEntity(), event.getNewDamage() * factor, player);
          if (melee && player.isShiftKeyDown() && player.onGround()) {
             launcher(player, event.getEntity());
          }
@@ -168,20 +168,20 @@ public final class Combat {
    }
 
    private static void parried(ServerPlayer player, PlayerData data, LivingEntity attacker, long now) {
-      ServerLevel level = player.level();
+      ServerLevel level = (net.minecraft.server.level.ServerLevel) player.level();
       // a clean parry can be followed by another straight away
       data.time("parry.cd", now + 5L);
       data.time("parry.until", 0L);
       addPosture(attacker, maxPosture(attacker) * PARRY_POSTURE, player);
       Vec3 away = attacker.position().subtract(player.position());
       if (away.horizontalDistanceSqr() > 1.0E-4) {
-         attacker.knockback(0.5, -away.x, -away.z, player.damageSources().playerAttack(player), 0.0F);
+         attacker.knockback(0.5, -away.x, -away.z);
       }
       Vec3 mid = player.getEyePosition().add(player.getLookAngle().scale(0.8));
       level.sendParticles(ParticleTypes.CRIT, mid.x, mid.y - 0.2, mid.z, 14, 0.2, 0.2, 0.2, 0.4);
       level.sendParticles(ParticleTypes.ELECTRIC_SPARK, mid.x, mid.y - 0.2, mid.z, 8, 0.15, 0.15, 0.15, 0.3);
       level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ANVIL_PLACE, SoundSource.PLAYERS, 0.45F, 1.9F);
-      level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.SHIELD_BLOCK.value(), SoundSource.PLAYERS, 0.8F, 1.3F);
+      level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.SHIELD_BLOCK, SoundSource.PLAYERS, 0.8F, 1.3F);
       PacketDistributor.sendToPlayer(player, new Net.SystemMessage(Net.SystemMessage.PARRY, 0, 0));
    }
 
@@ -266,7 +266,7 @@ public final class Combat {
          Skills.launch(player, new Vec3(-Math.sin(yaw) * 0.95, 0.14, Math.cos(yaw) * 0.95));
       }
       Skills.IFRAMES.put(player.getUUID(), now + DODGE_IFRAMES);
-      player.level().sendParticles(ParticleTypes.POOF, player.getX(), player.getY() + 0.2, player.getZ(), 6, 0.2, 0.05, 0.2, 0.01);
+      ((net.minecraft.server.level.ServerLevel) player.level()).sendParticles(ParticleTypes.POOF, player.getX(), player.getY() + 0.2, player.getZ(), 6, 0.2, 0.05, 0.2, 0.01);
       player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 0.5F, 1.9F);
       player.syncData(SoloLeveling.DATA);
       return true;
@@ -328,7 +328,7 @@ public final class Combat {
       double yaw = Math.toRadians(player.getYRot() + angle);
       Skills.launch(player, new Vec3(-Math.sin(yaw) * push, 0.62, Math.cos(yaw) * push));
       player.resetFallDistance();
-      player.level().sendParticles(ParticleTypes.CLOUD, player.getX(), player.getY(), player.getZ(), 8, 0.25, 0.02, 0.25, 0.01);
+      ((net.minecraft.server.level.ServerLevel) player.level()).sendParticles(ParticleTypes.CLOUD, player.getX(), player.getY(), player.getZ(), 8, 0.25, 0.02, 0.25, 0.01);
       player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 0.4F, 1.6F);
       player.syncData(SoloLeveling.DATA);
       return true;
@@ -367,12 +367,12 @@ public final class Combat {
    /** The landing: damage and posture to everything in reach, thrown back a little. Returns how many it hit. */
    static int land(ServerPlayer player, double fallen) {
       PLUNGING.remove(player.getUUID());
-      ServerLevel level = player.level();
+      ServerLevel level = (net.minecraft.server.level.ServerLevel) player.level();
       float damage = plungeDamage(Skills.handDamage(player, InteractionHand.MAIN_HAND), fallen);
       int hit = 0;
       for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(PLUNGE_RADIUS, 1.5, PLUNGE_RADIUS),
          e -> e != player && e.isAlive() && !(e instanceof Player) && !Shades.isShade(e) && !(e instanceof net.minecraft.world.entity.decoration.ArmorStand))) {
-         if (target.hurtServer(level, level.damageSources().playerAttack(player), damage)) {
+         if (target.hurt(level.damageSources().playerAttack(player), damage)) {
             hit++;
             addPosture(target, damage * 1.5F, player);
             Vec3 away = target.position().subtract(player.position()).multiply(1.0, 0.0, 1.0);
@@ -478,7 +478,7 @@ public final class Combat {
       target.hurtMarked = true;
       target.setOnGround(false);
       JUGGLED.put(target.getUUID(), now + JUGGLE_TICKS);
-      player.level().sendParticles(ParticleTypes.SWEEP_ATTACK, target.getX(), target.getY() + target.getBbHeight() * 0.5, target.getZ(), 2, 0.2, 0.3, 0.2, 0.0);
+      ((net.minecraft.server.level.ServerLevel) player.level()).sendParticles(ParticleTypes.SWEEP_ATTACK, target.getX(), target.getY() + target.getBbHeight() * 0.5, target.getZ(), 2, 0.2, 0.3, 0.2, 0.0);
       player.level().playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, SoundSource.PLAYERS, 0.8F, 0.7F);
       player.syncData(SoloLeveling.DATA);
       return true;

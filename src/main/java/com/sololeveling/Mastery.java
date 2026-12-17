@@ -5,7 +5,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.ItemTags;
@@ -40,7 +40,7 @@ public final class Mastery {
    public static final int COMBO_TICKS = 60;
    /** The most mastery XP one hit can give, so one huge hit doesn't skip levels. */
    static final float XP_PER_HIT_CAP = 40.0F;
-   private static final Identifier DUAL_SPEED = Identifier.fromNamespaceAndPath(SoloLeveling.MODID, "mastery/dual_wield");
+   private static final ResourceLocation DUAL_SPEED = ResourceLocation.fromNamespaceAndPath(SoloLeveling.MODID, "mastery/dual_wield");
 
    public enum Weapon {
       SWORD, AXE, POLEARM, BLUNT, DAGGER, BOW, CROSSBOW, DUAL;
@@ -107,7 +107,7 @@ public final class Mastery {
          return Weapon.DUAL;
       } else if (has(path, "dagger", "knife", "sickle", "kunai", "claw")) {
          return Weapon.DAGGER;
-      } else if (stack.getItem() instanceof TridentItem || stack.is(ItemTags.SPEARS) || has(path, "spear", "trident", "halberd", "lance", "glaive", "pike", "scythe", "harpoon")) {
+      } else if (stack.getItem() instanceof TridentItem || has(path, "spear", "trident", "halberd", "lance", "glaive", "pike", "scythe", "harpoon")) {
          return Weapon.POLEARM;
       } else if (stack.getItem() instanceof MaceItem || has(path, "hammer", "mace", "club", "maul", "flail")) {
          return Weapon.BLUNT;

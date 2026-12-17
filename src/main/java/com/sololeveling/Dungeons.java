@@ -4,11 +4,11 @@ import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -20,7 +20,7 @@ import net.neoforged.neoforge.event.entity.living.FinalizeSpawnEvent;
  * level from where it stands, like everything else.
  */
 public final class Dungeons {
-   public static final TagKey<EntityType<?>> MOBS = TagKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath(SoloLeveling.MODID, "dungeon_mobs"));
+   public static final TagKey<EntityType<?>> MOBS = TagKey.create(Registries.ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath(SoloLeveling.MODID, "dungeon_mobs"));
    /** The share of spawner creatures that are swapped. */
    public static final float SWAP_CHANCE = 0.35F;
 
@@ -34,7 +34,7 @@ public final class Dungeons {
    /** One of the dungeon creatures this pack has, or null if the tag is empty. */
    public static EntityType<?> pick(ServerLevel level, RandomSource random) {
       List<EntityType<?>> types = new ArrayList<>();
-      for (Holder<EntityType<?>> holder : level.registryAccess().lookupOrThrow(Registries.ENTITY_TYPE).getTagOrEmpty(MOBS)) {
+      for (Holder<EntityType<?>> holder : level.registryAccess().registryOrThrow(Registries.ENTITY_TYPE).getTagOrEmpty(MOBS)) {
          types.add(holder.value());
       }
       return types.isEmpty() ? null : types.get(random.nextInt(types.size()));
@@ -42,8 +42,8 @@ public final class Dungeons {
 
    @SubscribeEvent
    public static void onSpawn(FinalizeSpawnEvent event) {
-      EntitySpawnReason reason = event.getSpawnType();
-      if (reason != EntitySpawnReason.SPAWNER && reason != EntitySpawnReason.TRIAL_SPAWNER || event.isSpawnCancelled()) {
+      MobSpawnType reason = event.getSpawnType();
+      if (reason != MobSpawnType.SPAWNER && reason != MobSpawnType.TRIAL_SPAWNER || event.isSpawnCancelled()) {
          return;
       }
       ServerLevel level = event.getLevel().getLevel();
@@ -52,16 +52,16 @@ public final class Dungeons {
          return;
       }
       EntityType<?> type = pick(level, level.getRandom());
-      if (type == null || type == old.getType() || !(type.create(level, EntitySpawnReason.EVENT) instanceof Mob mob)) {
+      if (type == null || type == old.getType() || !(type.create(level) instanceof Mob mob)) {
          return;
       }
-      mob.snapTo(event.getX(), event.getY(), event.getZ(), old.getYRot(), 0.0F);
+      mob.moveTo(event.getX(), event.getY(), event.getZ(), old.getYRot(), 0.0F);
       if (!level.noCollision(mob)) {
          // no room for it here: the spawner's own creature comes out after all
          mob.discard();
          return;
       }
-      mob.finalizeSpawn(level, event.getDifficulty(), EntitySpawnReason.EVENT, null);
+      mob.finalizeSpawn(level, event.getDifficulty(), MobSpawnType.EVENT, null);
       if (level.addFreshEntity(mob)) {
          event.setSpawnCancelled(true);
          if (SpawnRise.rises(mob)) {

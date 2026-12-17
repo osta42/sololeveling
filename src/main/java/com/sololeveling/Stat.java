@@ -6,15 +6,15 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation;
 /** The five stats. Each rank adds every bonus in the list; attributes of absent mods are skipped. */
 public enum Stat {
    STRENGTH(0xFFFF5555, List.of(
-      new Bonus("minecraft:attack_damage", 0.008, Operation.ADD_MULTIPLIED_BASE),
+      new Bonus("minecraft:generic.attack_damage", 0.008, Operation.ADD_MULTIPLIED_BASE),
       new Bonus("critical_strike:damage", 0.005, Operation.ADD_MULTIPLIED_BASE))),
    VITALITY(0xFF55FF55, List.of(
-      new Bonus("minecraft:max_health", 0.5, Operation.ADD_VALUE),
-      new Bonus("minecraft:armor_toughness", 0.05, Operation.ADD_VALUE),
-      new Bonus("minecraft:knockback_resistance", 0.002, Operation.ADD_VALUE))),
+      new Bonus("minecraft:generic.max_health", 0.5, Operation.ADD_VALUE),
+      new Bonus("minecraft:generic.armor_toughness", 0.05, Operation.ADD_VALUE),
+      new Bonus("minecraft:generic.knockback_resistance", 0.002, Operation.ADD_VALUE))),
    AGILITY(0xFFFFFF55, List.of(
-      new Bonus("minecraft:movement_speed", 0.0025, Operation.ADD_MULTIPLIED_BASE),
-      new Bonus("minecraft:attack_speed", 0.004, Operation.ADD_MULTIPLIED_BASE),
+      new Bonus("minecraft:generic.movement_speed", 0.0025, Operation.ADD_MULTIPLIED_BASE),
+      new Bonus("minecraft:generic.attack_speed", 0.004, Operation.ADD_MULTIPLIED_BASE),
       new Bonus("spell_engine:evasion_chance", 0.2, Operation.ADD_VALUE))),
    INTELLIGENCE(0xFF55AAFF, List.of(
       new Bonus("spell_power:arcane", 0.008, Operation.ADD_MULTIPLIED_BASE),

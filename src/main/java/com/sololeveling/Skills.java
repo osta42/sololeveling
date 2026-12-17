@@ -250,7 +250,7 @@ public final class Skills {
    static void hurt(ServerPlayer player, LivingEntity target, float amount) {
       Mastery.skillDamage = true;
       try {
-         target.hurtServer(player.level(), player.damageSources().playerAttack(player), amount);
+         target.hurt(player.damageSources().playerAttack(player), amount);
       } finally {
          Mastery.skillDamage = false;
       }
@@ -267,7 +267,7 @@ public final class Skills {
       double speed = 1.25 + 0.07 * level;
       launch(player, new Vec3(dir.x * speed, 0.18, dir.z * speed));
       IFRAMES.put(player.getUUID(), player.level().getGameTime() + 8L);
-      player.level().sendParticles(ParticleTypes.END_ROD, player.getX(), player.getY() + 1.0, player.getZ(), 14, 0.3, 0.5, 0.3, 0.02);
+      ((net.minecraft.server.level.ServerLevel) player.level()).sendParticles(ParticleTypes.END_ROD, player.getX(), player.getY() + 1.0, player.getZ(), 14, 0.3, 0.5, 0.3, 0.02);
       sound(player, SoundEvents.PLAYER_ATTACK_SWEEP, 0.8F, 1.7F);
       return true;
    }
@@ -275,7 +275,7 @@ public final class Skills {
    static void launch(ServerPlayer player, Vec3 velocity) {
       player.setDeltaMovement(velocity);
       player.hurtMarked = true;
-      player.fallDistance = 0.0;
+      player.fallDistance = 0.0F;
    }
 
    /** How far Grasp reaches, in blocks. */
@@ -302,7 +302,7 @@ public final class Skills {
          target.hurtMarked = true;
       }
       hurt(player, target, 3.0F + 0.25F * data.rank(Stat.INTELLIGENCE) + 0.5F * level);
-      ServerLevel world = player.level();
+      ServerLevel world = (net.minecraft.server.level.ServerLevel) player.level();
       for (int i = 1; i <= 8; i++) {
          Vec3 p = target.getEyePosition().lerp(eye, i / 9.0);
          world.sendParticles(ParticleTypes.WITCH, p.x, p.y, p.z, 1, 0.0, 0.0, 0.0, 0.0);
@@ -325,14 +325,14 @@ public final class Skills {
 
    /** The landing: everything close takes the blow and is thrown back. */
    static void slam(ServerPlayer player, int level) {
-      ServerLevel world = player.level();
+      ServerLevel world = (net.minecraft.server.level.ServerLevel) player.level();
       double radius = rendRadius(level);
       float damage = 4.0F + (float)player.getAttributeValue(Attributes.ATTACK_DAMAGE) * 0.6F + 0.6F * level;
       for (LivingEntity target : world.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(radius, 2.0, radius),
          e -> e != player && e.isAlive() && !Shades.isShadeOf(e, player) && !(e instanceof Player))) {
          hurt(player, target, damage);
          Vec3 away = target.position().subtract(player.position());
-         target.knockback(0.9, -away.x, -away.z, player.damageSources().playerAttack(player), damage);
+         target.knockback(0.9, -away.x, -away.z);
          Combat.addPosture(target, damage * 1.5F, player);
       }
       world.sendParticles(ParticleTypes.EXPLOSION, player.getX(), player.getY() + 0.2, player.getZ(), 6, radius * 0.4, 0.1, radius * 0.4, 0.0);
@@ -345,7 +345,7 @@ public final class Skills {
    }
 
    private static boolean dread(ServerPlayer player, int level) {
-      ServerLevel world = player.level();
+      ServerLevel world = (net.minecraft.server.level.ServerLevel) player.level();
       double radius = dreadRadius(level);
       int ticks = 100 + 10 * level;
       long until = world.getGameTime() + ticks;
@@ -373,7 +373,7 @@ public final class Skills {
    }
 
    private static boolean veil(ServerPlayer player, int level) {
-      ServerLevel world = player.level();
+      ServerLevel world = (net.minecraft.server.level.ServerLevel) player.level();
       int ticks = veilTicks(level);
       player.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, ticks, 0, false, false, true));
       VEILS.put(player.getUUID(), new long[]{world.getGameTime() + ticks, level});
@@ -413,7 +413,7 @@ public final class Skills {
          long[] veil = VEILS.get(attacker.getUUID());
          if (veil != null && now < veil[0]) {
             event.setAmount(event.getAmount() * veilStrike((int)veil[1]));
-            attacker.level().sendParticles(ParticleTypes.CRIT, event.getEntity().getX(), event.getEntity().getEyeY(), event.getEntity().getZ(), 12, 0.3, 0.3, 0.3,
+            ((net.minecraft.server.level.ServerLevel) attacker.level()).sendParticles(ParticleTypes.CRIT, event.getEntity().getX(), event.getEntity().getEyeY(), event.getEntity().getZ(), 12, 0.3, 0.3, 0.3,
                0.2);
          }
          endVeil(attacker);
@@ -459,7 +459,7 @@ public final class Skills {
    /** Needs a weapon in each hand (or Twinblades); otherwise it does not start and costs nothing. */
    private static boolean tempest(ServerPlayer player, int level) {
       if (!Mastery.dualWielding(player)) {
-         player.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("skill.solo_leveling.tempest.need"));
+         Sys.overlay(player, net.minecraft.network.chat.Component.translatable("skill.solo_leveling.tempest.need"));
          return false;
       }
       long[] burst = {level, player.level().getGameTime(), tempestHits(level), 0};
@@ -490,7 +490,7 @@ public final class Skills {
 
    /** One cut of the burst: the hands take turns, and everything in front within reach is hit. Returns how many it hit. */
    static int cut(ServerPlayer player, long[] burst) {
-      ServerLevel world = player.level();
+      ServerLevel world = (net.minecraft.server.level.ServerLevel) player.level();
       int level = (int)burst[0];
       net.minecraft.world.InteractionHand hand = burst[3] % 2L == 0L ? net.minecraft.world.InteractionHand.MAIN_HAND : net.minecraft.world.InteractionHand.OFF_HAND;
       burst[2]--;
@@ -562,7 +562,7 @@ public final class Skills {
       for (Iterator<Map.Entry<UUID, Fear>> it = FEARED.entrySet().iterator(); it.hasNext();) {
          Map.Entry<UUID, Fear> entry = it.next();
          ServerPlayer source = event.getServer().getPlayerList().getPlayer(entry.getValue().source());
-         if (source == null || !(source.level().getEntity(entry.getKey()) instanceof Mob mob) || !mob.isAlive()
+         if (source == null || !(source.serverLevel().getEntity(entry.getKey()) instanceof Mob mob) || !mob.isAlive()
             || source.level().getGameTime() >= entry.getValue().until()) {
             it.remove();
             continue;

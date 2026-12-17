@@ -17,9 +17,9 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -69,11 +69,11 @@ public final class Trials {
    /** What the rank's trial sends, from the weakest. The last entry is its champion. */
    private static List<EntityType<? extends Mob>> pool(Rank rank) {
       return switch (rank) {
-         case E, D -> List.of(EntityTypes.ZOMBIE, EntityTypes.SKELETON, EntityTypes.SPIDER, EntityTypes.HUSK);
-         case C -> List.of(EntityTypes.HUSK, EntityTypes.STRAY, EntityTypes.SPIDER, EntityTypes.VINDICATOR);
-         case B -> List.of(EntityTypes.HUSK, EntityTypes.STRAY, EntityTypes.CAVE_SPIDER, EntityTypes.VINDICATOR, EntityTypes.WITHER_SKELETON);
-         case A -> List.of(EntityTypes.STRAY, EntityTypes.VINDICATOR, EntityTypes.WITHER_SKELETON, EntityTypes.BLAZE, EntityTypes.RAVAGER);
-         case S -> List.of(EntityTypes.VINDICATOR, EntityTypes.WITHER_SKELETON, EntityTypes.BLAZE, EntityTypes.EVOKER, EntityTypes.RAVAGER);
+         case E, D -> List.of(EntityType.ZOMBIE, EntityType.SKELETON, EntityType.SPIDER, EntityType.HUSK);
+         case C -> List.of(EntityType.HUSK, EntityType.STRAY, EntityType.SPIDER, EntityType.VINDICATOR);
+         case B -> List.of(EntityType.HUSK, EntityType.STRAY, EntityType.CAVE_SPIDER, EntityType.VINDICATOR, EntityType.WITHER_SKELETON);
+         case A -> List.of(EntityType.STRAY, EntityType.VINDICATOR, EntityType.WITHER_SKELETON, EntityType.BLAZE, EntityType.RAVAGER);
+         case S -> List.of(EntityType.VINDICATOR, EntityType.WITHER_SKELETON, EntityType.BLAZE, EntityType.EVOKER, EntityType.RAVAGER);
       };
    }
 
@@ -103,7 +103,7 @@ public final class Trials {
    /** Starts the trial for the next rank. */
    public static boolean begin(ServerPlayer player) {
       PlayerData data = Sys.data(player);
-      ServerLevel level = player.level();
+      ServerLevel level = (net.minecraft.server.level.ServerLevel) player.level();
       Rank rank = next(data);
       long now = level.getGameTime();
       if (rank == null || active(player) || !player.isAlive()) {
@@ -124,7 +124,7 @@ public final class Trials {
 
    private static void nextWave(Trial trial) {
       ServerPlayer player = trial.player;
-      ServerLevel level = player.level();
+      ServerLevel level = (net.minecraft.server.level.ServerLevel) player.level();
       PlayerData data = Sys.data(player);
       trial.wave++;
       trial.mobs.clear();
@@ -135,15 +135,15 @@ public final class Trials {
          boolean champion = last && i == 0;
          // the champion is the pool's strongest; the rest come from the others, harder kinds in later waves
          int pick = champion ? pool.size() - 1 : Math.min(pool.size() - 2, level.getRandom().nextInt(Math.min(pool.size() - 1, 1 + trial.wave)));
-         Mob mob = pool.get(pick).create(level, EntitySpawnReason.MOB_SUMMONED);
+         Mob mob = pool.get(pick).create(level);
          if (mob == null) {
             continue;
          }
          double angle = Math.PI * 2.0 * i / size + level.getRandom().nextDouble() * 0.4;
          double radius = 6.0 + level.getRandom().nextDouble() * 3.0;
          Vec3 spot = ground(level, trial.origin.x + Math.cos(angle) * radius, trial.origin.y, trial.origin.z + Math.sin(angle) * radius, trial.origin);
-         mob.snapTo(spot.x, spot.y, spot.z, level.getRandom().nextFloat() * 360.0F, 0.0F);
-         mob.finalizeSpawn(level, level.getCurrentDifficultyAt(mob.blockPosition()), EntitySpawnReason.MOB_SUMMONED, null);
+         mob.moveTo(spot.x, spot.y, spot.z, level.getRandom().nextFloat() * 360.0F, 0.0F);
+         mob.finalizeSpawn(level, level.getCurrentDifficultyAt(mob.blockPosition()), MobSpawnType.MOB_SUMMONED, null);
          mob.getPersistentData().putBoolean(TAG, true);
          mob.setPersistenceRequired();
          Mobs.setLevel(mob, trial.rank.level + (champion ? 5 : 0));

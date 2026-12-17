@@ -3,21 +3,20 @@ package com.sololeveling;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.saveddata.SavedData;
-import net.minecraft.world.level.saveddata.SavedDataType;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.entity.living.MobSpawnEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.event.level.ExplosionEvent;
-import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
+import net.neoforged.neoforge.event.level.BlockEvent;
 
 /**
  * The Spire: the tower at the centre of the world. Ten tiers, each narrower than the one under it, on a paved plaza; a
@@ -58,7 +57,15 @@ public final class Spire {
       public static final int UNSET = Integer.MIN_VALUE;
       public static final Codec<State> CODEC = RecordCodecBuilder.create(
          i -> i.group(Codec.INT.fieldOf("base").forGetter(s -> s.base), Codec.INT.fieldOf("next").forGetter(s -> s.next)).apply(i, State::new));
-      public static final SavedDataType<State> TYPE = new SavedDataType<>(Identifier.fromNamespaceAndPath(SoloLeveling.MODID, "spire"), State::new, CODEC);
+      public static final SavedData.Factory<State> TYPE = new SavedData.Factory<>(State::new, (tag, registries) -> new State(tag.getInt("base"), tag.getInt("next")));
+
+      @Override
+      public net.minecraft.nbt.CompoundTag save(net.minecraft.nbt.CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+         tag.putInt("base", this.base);
+         tag.putInt("next", this.next);
+         return tag;
+      }
+
       /** The y of the ground floor, or UNSET before the Spire is raised. */
       int base;
       /** The next layer to lay, counted from the ground floor; the first is -FOUNDATION. */
@@ -90,7 +97,7 @@ public final class Spire {
    }
 
    public static State state(ServerLevel overworld) {
-      return overworld.getDataStorage().computeIfAbsent(State.TYPE);
+      return overworld.getDataStorage().computeIfAbsent(State.TYPE, "solo_leveling_spire");
    }
 
    /** The outer radius of a tier's wall: 26 at the bottom, 13 at the top. */
@@ -293,7 +300,7 @@ public final class Spire {
    /** Lays one layer of the Spire round (cx, cz). */
    static void layLayer(ServerLevel level, int cx, int cz, int base, int rel) {
       int y = base + rel;
-      if (y < level.getMinY() || y > level.getMaxY()) {
+      if (y < level.getMinBuildHeight() || y > level.getMaxBuildHeight() - 1) {
          return;
       }
       BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
@@ -387,7 +394,7 @@ public final class Spire {
    }
 
    @SubscribeEvent
-   public static void onBreak(BreakBlockEvent event) {
+   public static void onBreak(BlockEvent.BreakEvent event) {
       if (!event.getPlayer().isCreative() && event.getLevel() instanceof Level level && covers(level, event.getPos())) {
          event.setCanceled(true);
       }
@@ -414,9 +421,9 @@ public final class Spire {
       if (Math.abs(event.getX()) > PLAZA + 1 || Math.abs(event.getZ()) > PLAZA + 1) {
          return;
       }
-      EntitySpawnReason reason = event.getSpawnType();
-      if ((reason == EntitySpawnReason.NATURAL || reason == EntitySpawnReason.CHUNK_GENERATION || reason == EntitySpawnReason.REINFORCEMENT
-         || reason == EntitySpawnReason.PATROL) && event.getLevel() instanceof ServerLevel level
+      MobSpawnType reason = event.getSpawnType();
+      if ((reason == MobSpawnType.NATURAL || reason == MobSpawnType.CHUNK_GENERATION || reason == MobSpawnType.REINFORCEMENT
+         || reason == MobSpawnType.PATROL) && event.getLevel() instanceof ServerLevel level
          && covers(level, BlockPos.containing(event.getX(), event.getY(), event.getZ()))) {
          event.setResult(MobSpawnEvent.PositionCheck.Result.FAIL);
       }

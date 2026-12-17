@@ -20,9 +20,9 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -71,7 +71,7 @@ public final class Gates {
 
       Gate(ServerPlayer player, Vec3 at, Rank rank, boolean red, boolean outranks, long until) {
          this.player = player;
-         this.level = player.level();
+         this.level = player.serverLevel();
          this.at = at;
          this.rank = rank;
          this.red = red;
@@ -117,11 +117,11 @@ public final class Gates {
 
    static List<EntityType<? extends Mob>> pool(Rank rank) {
       return switch (rank) {
-         case E, D -> List.of(EntityTypes.ZOMBIE, EntityTypes.SKELETON, EntityTypes.SPIDER, EntityTypes.HUSK);
-         case C -> List.of(EntityTypes.HUSK, EntityTypes.STRAY, EntityTypes.CAVE_SPIDER, EntityTypes.PILLAGER);
-         case B -> List.of(EntityTypes.STRAY, EntityTypes.BOGGED, EntityTypes.VINDICATOR, EntityTypes.WITCH);
-         case A -> List.of(EntityTypes.VINDICATOR, EntityTypes.WITHER_SKELETON, EntityTypes.BLAZE, EntityTypes.PIGLIN_BRUTE);
-         case S -> List.of(EntityTypes.WITHER_SKELETON, EntityTypes.BLAZE, EntityTypes.PIGLIN_BRUTE, EntityTypes.EVOKER);
+         case E, D -> List.of(EntityType.ZOMBIE, EntityType.SKELETON, EntityType.SPIDER, EntityType.HUSK);
+         case C -> List.of(EntityType.HUSK, EntityType.STRAY, EntityType.CAVE_SPIDER, EntityType.PILLAGER);
+         case B -> List.of(EntityType.STRAY, EntityType.BOGGED, EntityType.VINDICATOR, EntityType.WITCH);
+         case A -> List.of(EntityType.VINDICATOR, EntityType.WITHER_SKELETON, EntityType.BLAZE, EntityType.PIGLIN_BRUTE);
+         case S -> List.of(EntityType.WITHER_SKELETON, EntityType.BLAZE, EntityType.PIGLIN_BRUTE, EntityType.EVOKER);
       };
    }
 
@@ -129,20 +129,20 @@ public final class Gates {
    static EntityType<?> lordType(ServerLevel level, Rank rank) {
       List<EntityType<?>> types = new ArrayList<>();
       var tag = rank.ordinal() >= Rank.A.ordinal() ? Hunts.CALAMITIES : Hunts.TARGETS;
-      for (Holder<EntityType<?>> holder : level.registryAccess().lookupOrThrow(Registries.ENTITY_TYPE).getTagOrEmpty(tag)) {
+      for (Holder<EntityType<?>> holder : level.registryAccess().registryOrThrow(Registries.ENTITY_TYPE).getTagOrEmpty(tag)) {
          types.add(holder.value());
       }
       if (types.isEmpty()) {
-         for (Holder<EntityType<?>> holder : level.registryAccess().lookupOrThrow(Registries.ENTITY_TYPE).getTagOrEmpty(Hunts.TARGETS)) {
+         for (Holder<EntityType<?>> holder : level.registryAccess().registryOrThrow(Registries.ENTITY_TYPE).getTagOrEmpty(Hunts.TARGETS)) {
             types.add(holder.value());
          }
       }
-      return types.isEmpty() ? EntityTypes.RAVAGER : types.get(level.getRandom().nextInt(types.size()));
+      return types.isEmpty() ? EntityType.RAVAGER : types.get(level.getRandom().nextInt(types.size()));
    }
 
    /** Opens a gate for the player somewhere near. Returns false if there was no place for one. */
    public static boolean open(ServerPlayer player, boolean forceRed) {
-      BlockPos spot = Hunts.findSpot(player.level(), player);
+      BlockPos spot = Hunts.findSpot(player.serverLevel(), player);
       if (spot == null) {
          return false;
       }
@@ -155,7 +155,7 @@ public final class Gates {
 
    public static void openAt(ServerPlayer player, Vec3 at, Rank rank, boolean red, boolean outranks) {
       close(player);
-      ServerLevel level = player.level();
+      ServerLevel level = (net.minecraft.server.level.ServerLevel) player.level();
       Gate gate = new Gate(player, at, rank, red, outranks, level.getGameTime() + WAIT);
       GATES.put(player.getUUID(), gate);
       publish(gate);
@@ -201,14 +201,14 @@ public final class Gates {
 
    private static Mob spawn(Gate gate, EntityType<?> type, int index, int size, int mobLevel) {
       ServerLevel level = gate.level;
-      if (!(type.create(level, EntitySpawnReason.EVENT) instanceof Mob mob)) {
+      if (!(type.create(level) instanceof Mob mob)) {
          return null;
       }
       double angle = Math.PI * 2.0 * index / Math.max(1, size) + level.getRandom().nextDouble() * 0.5;
       double radius = 4.0 + level.getRandom().nextDouble() * 4.0;
       Vec3 spot = ground(level, gate.at.x + Math.cos(angle) * radius, gate.at.y, gate.at.z + Math.sin(angle) * radius, gate.at);
-      mob.snapTo(spot.x, spot.y, spot.z, level.getRandom().nextFloat() * 360.0F, 0.0F);
-      mob.finalizeSpawn(level, level.getCurrentDifficultyAt(mob.blockPosition()), EntitySpawnReason.EVENT, null);
+      mob.moveTo(spot.x, spot.y, spot.z, level.getRandom().nextFloat() * 360.0F, 0.0F);
+      mob.finalizeSpawn(level, level.getCurrentDifficultyAt(mob.blockPosition()), MobSpawnType.EVENT, null);
       mob.getPersistentData().putBoolean(TAG, true);
       mob.setPersistenceRequired();
       mob.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, MobEffectInstance.INFINITE_DURATION, 0, false, false));
@@ -263,7 +263,7 @@ public final class Gates {
          }
       }
       gate.level.playSound(null, gate.at.x, gate.at.y, gate.at.z, SoundEvents.RAID_HORN.value(), SoundSource.HOSTILE, 24.0F, 0.8F + 0.1F * gate.wave);
-      gate.player.sendOverlayMessage(Component.translatable(last ? "gate.solo_leveling.wave.last" : "gate.solo_leveling.wave", gate.wave, gate.waves()));
+      Sys.overlay(gate.player, Component.translatable(last ? "gate.solo_leveling.wave.last" : "gate.solo_leveling.wave", gate.wave, gate.waves()));
       publish(gate);
    }
 
@@ -375,7 +375,7 @@ public final class Gates {
    private static void draw(Gate gate, long now) {
       ServerLevel level = gate.level;
       int color = (gate.red ? 0xFFFF3030 : gate.rank.color) & 0xFFFFFF;
-      DustParticleOptions dust = new DustParticleOptions(color, 1.4F);
+      DustParticleOptions dust = new DustParticleOptions(net.minecraft.world.phys.Vec3.fromRGB24(color).toVector3f(), 1.4F);
       double spin = now * 0.08;
       for (int i = 0; i < 14; i++) {
          double a = spin + Math.PI * 2.0 * i / 14.0;
@@ -423,7 +423,7 @@ public final class Gates {
          return;
       }
       unpublish(player);
-      ServerLevel level = player.level();
+      ServerLevel level = (net.minecraft.server.level.ServerLevel) player.level();
       PlayerData data = Sys.data(player);
       if (data.level < MIN_LEVEL || level.getDifficulty() == Difficulty.PEACEFUL || player.isSpectator() || player.isCreative() || !player.isAlive()
          || Trials.active(player)) {
@@ -449,7 +449,7 @@ public final class Gates {
    @SubscribeEvent
    public static void onJoin(EntityJoinLevelEvent event) {
       Entity entity = event.getEntity();
-      if (event.loadedFromDisk() && entity instanceof Mob && entity.getPersistentData().getBooleanOr(TAG, false)) {
+      if (event.loadedFromDisk() && entity instanceof Mob && entity.getPersistentData().getBoolean(TAG)) {
          event.setCanceled(true);
       }
    }

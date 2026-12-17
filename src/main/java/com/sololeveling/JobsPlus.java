@@ -81,8 +81,8 @@ public final class JobsPlus {
             if (key == null) {
                continue;
             }
-            int level = (Integer)getLevel.invoke(job);
-            double exp = (Double)getExperience.invoke(job);
+            int level = ((Number)getLevel.invoke(job)).intValue();
+            double exp = ((Number)getExperience.invoke(job)).doubleValue();
             double[] was = seen.put(key, new double[]{level, exp});
             if (was == null || level < (int)was[0] || level - (int)was[0] > 200) {
                continue;
@@ -90,7 +90,7 @@ public final class JobsPlus {
             int from = (int)was[0];
             double[] need = new double[level - from + 1];
             for (int i = 0; i < need.length; i++) {
-               need[i] = (Double)toLevelUp.invoke(null, from + i);
+               need[i] = ((Number)toLevelUp.invoke(null, from + i)).doubleValue();
             }
             long xp = xp(progress(from, was[1], level, exp, need), level, Sys.data(player).level);
             if (xp > 0L) {

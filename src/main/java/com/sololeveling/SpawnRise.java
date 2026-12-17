@@ -9,7 +9,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
 import net.minecraft.world.entity.monster.Enemy;
@@ -135,8 +135,8 @@ public final class SpawnRise {
 
    @SubscribeEvent(priority = EventPriority.LOWEST)
    public static void onSpawn(FinalizeSpawnEvent event) {
-      EntitySpawnReason reason = event.getSpawnType();
-      if (event.isSpawnCancelled() || reason != EntitySpawnReason.NATURAL && reason != EntitySpawnReason.SPAWNER && reason != EntitySpawnReason.REINFORCEMENT) {
+      MobSpawnType reason = event.getSpawnType();
+      if (event.isSpawnCancelled() || reason != MobSpawnType.NATURAL && reason != MobSpawnType.SPAWNER && reason != MobSpawnType.REINFORCEMENT) {
          return;
       }
       if (rises(event.getEntity())) {
@@ -155,7 +155,7 @@ public final class SpawnRise {
    @SubscribeEvent
    public static void onJoin(EntityJoinLevelEvent event) {
       if (event.loadedFromDisk() && event.getEntity() instanceof Mob mob && rising(mob)) {
-         double y = mob.getPersistentData().getDoubleOr(TAG, mob.getY());
+         double y = mob.getPersistentData().contains(TAG) ? mob.getPersistentData().getDouble(TAG) : mob.getY();
          mob.getPersistentData().remove(TAG);
          mob.setNoAi(false);
          mob.setNoGravity(false);

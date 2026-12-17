@@ -58,7 +58,7 @@ public final class Meals {
       }
       data.num("fed.tier", tier);
       data.time("fed.until", now + duration(nutrition));
-      player.sendOverlayMessage(Component.translatable(tier >= 2 ? "meal.solo_leveling.feast" : "meal.solo_leveling.meal",
+      Sys.overlay(player, Component.translatable(tier >= 2 ? "meal.solo_leveling.feast" : "meal.solo_leveling.meal",
          Math.round(bonus(tier) * 100.0F), duration(nutrition) / 1200L));
       player.syncData(SoloLeveling.DATA);
       return true;

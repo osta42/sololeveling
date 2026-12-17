@@ -19,7 +19,7 @@
     "minecraft:skeleton",
     "minecraft:stray",
     "minecraft:bogged",
-    "minecraft:parched",
+    {"id": "minecraft:parched", "required": false},
     "minecraft:creeper",
     "minecraft:spider",
     "minecraft:cave_spider",
@@ -40,9 +40,9 @@
     "minecraft:zombified_piglin",
     "minecraft:pillager",
     "minecraft:vindicator",
-    "minecraft:creaking",
-    "minecraft:zombie_nautilus",
-    "minecraft:camel_husk",
+    {"id": "minecraft:creaking", "required": false},
+    {"id": "minecraft:zombie_nautilus", "required": false},
+    {"id": "minecraft:camel_husk", "required": false},
     {
       "id": "enderzoology:concussion_creeper",
       "required": false

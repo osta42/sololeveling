@@ -16,16 +16,14 @@ import com.sololeveling.Sys;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.input.KeyEvent;
-import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
-import net.neoforged.neoforge.client.network.ClientPacketDistributor;
+import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
  * The System window (K). One framed panel with a row of tabs; every page is drawn with fills and text only.
@@ -81,16 +79,14 @@ public class StatusScreen extends Screen {
       return false;
    }
 
-   @Override
    public boolean isInGameUi() {
       return true;
    }
 
    /** The world stays visible behind the panel: only a light dim, no blur. */
    @Override
-   public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {
+   public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float a) {
       g.fill(0, 0, this.width, this.height, 0x50020812);
-      this.minecraft.gui.hud.extractDeferredSubtitles();
    }
 
    private int left() {
@@ -114,7 +110,8 @@ public class StatusScreen extends Screen {
    }
 
    @Override
-   public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {
+   public void render(GuiGraphics g, int mouseX, int mouseY, float a) {
+      this.renderBackground(g, mouseX, mouseY, a);
       LocalPlayer player = this.minecraft.player;
       if (player == null) {
          return;
@@ -159,7 +156,7 @@ public class StatusScreen extends Screen {
    }
 
    /** The row of page names; the open page is bright and underlined. */
-   private void tabs(GuiGraphicsExtractor g, int x, int y) {
+   private void tabs(GuiGraphics g, int x, int y) {
       Page[] pages = Page.values();
       int total = 0;
       for (Page p : pages) {
@@ -215,7 +212,7 @@ public class StatusScreen extends Screen {
       return data.rank(stat) < Stat.MAX_RANK && data.points >= Stat.cost(data.rank(stat));
    }
 
-   private void statusPage(GuiGraphicsExtractor g, LocalPlayer player, PlayerData data, int x, int y) {
+   private void statusPage(GuiGraphics g, LocalPlayer player, PlayerData data, int x, int y) {
       Rank rank = Sys.rank(data);
       int right = x + W - PAD;
       int cy = y + TOP;
@@ -233,7 +230,7 @@ public class StatusScreen extends Screen {
          int cw = this.font.width(chip) + 8;
          boolean hovered = !running && this.over(cx, cy + 9, cx + cw, cy + 20);
          g.fill(cx, cy + 9, cx + cw, cy + 20, Ui.alpha(nextRank.color, running ? 0x18 : hovered ? 0x70 : 0x38));
-         g.outline(cx, cy + 9, cw, 11, Ui.alpha(nextRank.color, running ? 0x60 : 0xFF));
+         g.renderOutline(cx, cy + 9, cw, 11, Ui.alpha(nextRank.color, running ? 0x60 : 0xFF));
          Ui.text(g, this.font, chip, cx + 4, cy + 11, running ? Ui.DIM : hovered ? Ui.BRIGHT : nextRank.color);
          if (!running) {
             this.hit(cx, cy + 9, cx + cw, cy + 20, shift -> {
@@ -252,7 +249,7 @@ public class StatusScreen extends Screen {
       int lx = right - lw;
       int ly = cy - 1;
       g.fillGradient(lx, ly, lx + lw, ly + 43, 0x404FD8FF, 0x104FD8FF);
-      g.outline(lx, ly, lw, 43, Ui.FRAME);
+      g.renderOutline(lx, ly, lw, 43, Ui.FRAME);
       Ui.textScaled(g, this.font, Component.literal(Integer.toString(data.level)), lx + lw / 2.0F + 0.5F, ly + 6, 2.0F, Ui.TEXT);
       Ui.textCentered(g, this.font, Component.translatable("gui.solo_leveling.level"), lx + lw / 2 + 1, ly + 29, Ui.CYAN);
 
@@ -306,23 +303,23 @@ public class StatusScreen extends Screen {
       Ui.text(g, this.font, hint, x + PAD, fy + 21, hover >= 0 ? stats[hover].color : Ui.FAINT);
    }
 
-   private void info(GuiGraphicsExtractor g, int x, int y, String label, Component value, int color) {
+   private void info(GuiGraphics g, int x, int y, String label, Component value, int color) {
       Ui.text(g, this.font, Component.translatable(label), x + PAD, y, Ui.DIM);
       Ui.text(g, this.font, value, x + PAD + 44, y, color);
    }
 
-   private void bar(GuiGraphicsExtractor g, int x, int y, String label, int labelColor, float fraction, int light, int dark, Component value) {
+   private void bar(GuiGraphics g, int x, int y, String label, int labelColor, float fraction, int light, int dark, Component value) {
       Ui.text(g, this.font, Component.translatable(label), x + PAD, y, labelColor);
       Ui.bar(g, x + PAD + 22, y, 140, 8, fraction, light, dark);
       Ui.textRight(g, this.font, value, x + W - PAD, y, Ui.TEXT);
    }
 
    /** The + button: a small framed square, bright when the next rank can be bought, lit when the mouse is on it. */
-   private void plus(GuiGraphicsExtractor g, int x, int y, boolean enabled, boolean hovered) {
+   private void plus(GuiGraphics g, int x, int y, boolean enabled, boolean hovered) {
       int frame = enabled ? (hovered ? Ui.BRIGHT : Ui.CYAN) : 0xFF2A4258;
       int sign = enabled ? (hovered ? 0xFFFFFFFF : Ui.BRIGHT) : 0xFF3A566E;
       g.fill(x, y, x + BUTTON, y + BUTTON, enabled ? (hovered ? 0x904FD8FF : 0x384FD8FF) : 0x30102030);
-      g.outline(x, y, BUTTON, BUTTON, frame);
+      g.renderOutline(x, y, BUTTON, BUTTON, frame);
       g.fill(x + 3, y + 5, x + 8, y + 6, sign);
       g.fill(x + 5, y + 3, x + 6, y + 8, sign);
    }
@@ -333,14 +330,14 @@ public class StatusScreen extends Screen {
       if (player == null || !canBuy(Sys.data(player), stat)) {
          return false;
       }
-      ClientPacketDistributor.sendToServer(new Net.Allocate(stat.ordinal(), five ? 5 : 1));
+      PacketDistributor.sendToServer(new Net.Allocate(stat.ordinal(), five ? 5 : 1));
       this.click(five ? 1.25F : 1.5F);
       return true;
    }
 
    // ---------------------------------------------------------------- mastery
 
-   private void masteryPage(GuiGraphicsExtractor g, PlayerData data, int x, int y) {
+   private void masteryPage(GuiGraphics g, PlayerData data, int x, int y) {
       int right = x + W - PAD;
       int cy = y + TOP;
       Mastery.Weapon[] weapons = Mastery.Weapon.values();
@@ -375,19 +372,19 @@ public class StatusScreen extends Screen {
    // ---------------------------------------------------------------- guide
 
    /** One line of the guide: a name in its colour and what it is. */
-   private int guideLine(GuiGraphicsExtractor g, int x, int y, Component name, int color, Component text) {
+   private int guideLine(GuiGraphics g, int x, int y, Component name, int color, Component text) {
       Ui.text(g, this.font, name, x + PAD, y, color);
       Ui.text(g, this.font, text, x + PAD + 72, y, Ui.DIM);
       return y + 11;
    }
 
-   private int guideHeading(GuiGraphicsExtractor g, int x, int y, String key) {
+   private int guideHeading(GuiGraphics g, int x, int y, String key) {
       Ui.text(g, this.font, Component.translatable(key), x + PAD, y + 2, Ui.CYAN);
       Ui.divider(g, x + PAD + this.font.width(Component.translatable(key)) + 6, x + W - PAD, y + 6);
       return y + 14;
    }
 
-   private void guidePage(GuiGraphicsExtractor g, int x, int y) {
+   private void guidePage(GuiGraphics g, int x, int y) {
       int cy = y + TOP - 4;
       cy = this.guideHeading(g, x, cy, "gui.solo_leveling.guide.moves");
       String[] moves = {"dodge", "slide", "air_step", "plunge", "parry", "launcher"};
@@ -420,7 +417,7 @@ public class StatusScreen extends Screen {
       };
    }
 
-   private void workPage(GuiGraphicsExtractor g, PlayerData data, int x, int y) {
+   private void workPage(GuiGraphics g, PlayerData data, int x, int y) {
       int right = x + W - PAD;
       int cy = y + TOP;
       Work.Trade[] trades = Work.Trade.values();
@@ -446,22 +443,22 @@ public class StatusScreen extends Screen {
    // ---------------------------------------------------------------- skills
 
    private void action(int op, int a, int b) {
-      ClientPacketDistributor.sendToServer(new Net.Action(op, a, b));
+      PacketDistributor.sendToServer(new Net.Action(op, a, b));
       this.click(1.4F);
    }
 
    /** A small framed button with a short label; bright while {@code lit}. */
-   private void chip(GuiGraphicsExtractor g, int x, int y, int w, Component label, boolean lit, boolean enabled, int color, Runnable action) {
+   private void chip(GuiGraphics g, int x, int y, int w, Component label, boolean lit, boolean enabled, int color, Runnable action) {
       boolean hovered = enabled && this.over(x, y, x + w, y + 11);
       g.fill(x, y, x + w, y + 11, lit ? Ui.alpha(color, 0x70) : hovered ? Ui.alpha(color, 0x40) : 0x30102030);
-      g.outline(x, y, w, 11, !enabled ? 0xFF2A4258 : lit || hovered ? color : Ui.alpha(color, 0x90));
+      g.renderOutline(x, y, w, 11, !enabled ? 0xFF2A4258 : lit || hovered ? color : Ui.alpha(color, 0x90));
       Ui.textCentered(g, this.font, label, x + w / 2 + 1, y + 2, !enabled ? 0xFF3A566E : lit || hovered ? Ui.TEXT : Ui.DIM);
       if (enabled) {
          this.hit(x, y, x + w, y + 11, shift -> action.run());
       }
    }
 
-   private void skillsPage(GuiGraphicsExtractor g, PlayerData data, int x, int y) {
+   private void skillsPage(GuiGraphics g, PlayerData data, int x, int y) {
       int right = x + W - PAD;
       int cy = y + TOP;
       long time = this.minecraft.level.getGameTime();
@@ -483,7 +480,7 @@ public class StatusScreen extends Screen {
          // icon
          g.fillGradient(x + PAD, ry, x + PAD + 20, ry + 20, 0xC00A1C36, 0xC0030A16);
          g.fill(x + PAD + 1, ry + 1, x + PAD + 19, ry + 19, Ui.alpha(skill.color, level > 0 ? 0x30 : 0x10));
-         g.outline(x + PAD, ry, 20, 20, level > 0 ? skill.color : 0xFF2A4258);
+         g.renderOutline(x + PAD, ry, 20, 20, level > 0 ? skill.color : 0xFF2A4258);
          Icons.draw(g, level > 0 ? Icons.of(skill) : Icons.LOCK, x + PAD + 4, ry + 4, level > 0 ? skill.color : 0xFF3A566E);
          int tx = x + PAD + 26;
          Component name = Component.translatable(skill.key());
@@ -510,7 +507,7 @@ public class StatusScreen extends Screen {
             boolean can = Skills.runes(data) > 0;
             int bx = tx + this.font.width(second) + 5;
             g.fill(bx, ry + 10, bx + 11, ry + 21, can ? 0x50FFD866 : 0x30102030);
-            g.outline(bx, ry + 10, 11, 11, can ? Ui.GOLD : 0xFF2A4258);
+            g.renderOutline(bx, ry + 10, 11, 11, can ? Ui.GOLD : 0xFF2A4258);
             g.fill(bx + 3, ry + 15, bx + 8, ry + 16, can ? Ui.GOLD : 0xFF3A566E);
             g.fill(bx + 5, ry + 13, bx + 6, ry + 18, can ? Ui.GOLD : 0xFF3A566E);
             if (can) {
@@ -558,10 +555,10 @@ public class StatusScreen extends Screen {
    // ---------------------------------------------------------------- quests
 
    /** A wide framed button. */
-   private void button(GuiGraphicsExtractor g, int x, int y, int w, Component label, boolean enabled, int color, Runnable action) {
+   private void button(GuiGraphics g, int x, int y, int w, Component label, boolean enabled, int color, Runnable action) {
       boolean hovered = enabled && this.over(x, y, x + w, y + 17);
       g.fillGradient(x, y, x + w, y + 17, enabled ? Ui.alpha(color, hovered ? 0x80 : 0x40) : 0x30102030, enabled ? Ui.alpha(color, hovered ? 0x50 : 0x18) : 0x30102030);
-      g.outline(x, y, w, 17, enabled ? (hovered ? Ui.BRIGHT : color) : 0xFF2A4258);
+      g.renderOutline(x, y, w, 17, enabled ? (hovered ? Ui.BRIGHT : color) : 0xFF2A4258);
       Ui.textCentered(g, this.font, label, x + w / 2, y + 5, enabled ? Ui.TEXT : 0xFF4E6C86);
       if (enabled) {
          this.hit(x, y, x + w, y + 17, shift -> action.run());
@@ -569,9 +566,9 @@ public class StatusScreen extends Screen {
    }
 
    /** A small square that is ticked when {@code done}. */
-   private static void tick(GuiGraphicsExtractor g, int x, int y, boolean done) {
+   private static void tick(GuiGraphics g, int x, int y, boolean done) {
       g.fill(x, y, x + 9, y + 9, done ? 0x504FD8FF : 0x30102030);
-      g.outline(x, y, 9, 9, done ? Ui.CYAN : 0xFF2A4258);
+      g.renderOutline(x, y, 9, 9, done ? Ui.CYAN : 0xFF2A4258);
       if (done) {
          g.fill(x + 2, y + 4, x + 3, y + 6, Ui.BRIGHT);
          g.fill(x + 3, y + 5, x + 4, y + 7, Ui.BRIGHT);
@@ -581,7 +578,7 @@ public class StatusScreen extends Screen {
       }
    }
 
-   private void questsPage(GuiGraphicsExtractor g, PlayerData data, int x, int y) {
+   private void questsPage(GuiGraphics g, PlayerData data, int x, int y) {
       int right = x + W - PAD;
       int cy = y + TOP;
       java.time.LocalDateTime now = java.time.LocalDateTime.now();
@@ -621,7 +618,7 @@ public class StatusScreen extends Screen {
    /** The job picked on the page before the trial begins. */
    Jobs.Job jobPick = Jobs.Job.NONE;
 
-   private void jobPage(GuiGraphicsExtractor g, PlayerData data, int x, int y) {
+   private void jobPage(GuiGraphics g, PlayerData data, int x, int y) {
       int right = x + W - PAD;
       int cy = y + TOP;
       Jobs.Job job = Jobs.of(data);
@@ -658,7 +655,7 @@ public class StatusScreen extends Screen {
             g.fill(x + PAD - 3, ry - 2, right + 3, ry + 22, Ui.alpha(option.color, picked ? 0x38 : 0x1C));
          }
          if (picked) {
-            g.outline(x + PAD - 3, ry - 2, W - 2 * PAD + 6, 24, option.color);
+            g.renderOutline(x + PAD - 3, ry - 2, W - 2 * PAD + 6, 24, option.color);
          }
          g.fill(x + PAD, ry + 1, x + PAD + 2, ry + 19, open ? option.color : Ui.alpha(option.color, 0x60));
          Ui.text(g, this.font, Component.translatable(option.key()), x + PAD + 8, ry + 1, open ? option.color : Ui.DIM);
@@ -680,7 +677,7 @@ public class StatusScreen extends Screen {
 
    // ---------------------------------------------------------------- shades
 
-   private void shadesPage(GuiGraphicsExtractor g, PlayerData data, int x, int y) {
+   private void shadesPage(GuiGraphics g, PlayerData data, int x, int y) {
       int right = x + W - PAD;
       int cy = y + TOP;
       if (Jobs.of(data) != Jobs.Job.SUMMONER) {
@@ -715,7 +712,7 @@ public class StatusScreen extends Screen {
          // release
          int bx = right - 13;
          boolean hovered = this.over(bx, ry + 2, bx + 11, ry + 13);
-         g.outline(bx, ry + 2, 11, 11, hovered ? 0xFFFF5C5C : 0xFF3A566E);
+         g.renderOutline(bx, ry + 2, 11, 11, hovered ? 0xFFFF5C5C : 0xFF3A566E);
          for (int d = 0; d < 5; d++) {
             g.fill(bx + 3 + d, ry + 5 + d, bx + 4 + d, ry + 6 + d, hovered ? 0xFFFF8C8C : Ui.DIM);
             g.fill(bx + 7 - d, ry + 5 + d, bx + 8 - d, ry + 6 + d, hovered ? 0xFFFF8C8C : Ui.DIM);
@@ -738,25 +735,25 @@ public class StatusScreen extends Screen {
    // ---------------------------------------------------------------- input
 
    @Override
-   public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-      if (event.button() == 0) {
+   public boolean mouseClicked(double mx, double my, int button) {
+      if (button == 0) {
          for (Hit hit : List.copyOf(this.hits)) {
-            if (hit.contains(event.x(), event.y())) {
-               hit.action().accept(event.hasShiftDown());
+            if (hit.contains(mx, my)) {
+               hit.action().accept(hasShiftDown());
                return true;
             }
          }
       }
-      return super.mouseClicked(event, doubleClick);
+      return super.mouseClicked(mx, my, button);
    }
 
    /** The status key closes the window it opened. */
    @Override
-   public boolean keyPressed(KeyEvent event) {
-      if (SoloLevelingClient.STATUS.matches(event)) {
+   public boolean keyPressed(int key, int scan, int mods) {
+      if (SoloLevelingClient.STATUS.matches(key, scan)) {
          this.onClose();
          return true;
       }
-      return super.keyPressed(event);
+      return super.keyPressed(key, scan, mods);
    }
 }

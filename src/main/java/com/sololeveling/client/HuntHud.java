@@ -4,7 +4,7 @@ import com.sololeveling.Hunts;
 import com.sololeveling.PlayerData;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
@@ -25,10 +25,10 @@ final class HuntHud {
    }
 
    /** Draws the box at y and returns true if a hunt is open. */
-   static boolean render(GuiGraphicsExtractor g, Minecraft mc, PlayerData data, long time, int y) {
+   static boolean render(GuiGraphics g, Minecraft mc, PlayerData data, long time, int y) {
       int tier = data.num("hunt.tier");
       long left = (data.time("hunt.until") - time) / 20L;
-      if (tier <= 0 || left < 0L || mc.gui.hud.getDebugOverlay().showDebugScreen()) {
+      if (tier <= 0 || left < 0L || mc.gui.getDebugOverlay().showDebugScreen()) {
          return false;
       }
       Font font = mc.font;
@@ -45,21 +45,21 @@ final class HuntHud {
       int w = Math.max(Math.max(font.width(title) + 12 + font.width(clock), font.width(name)), 24 + font.width(distance)) + 14;
       int x = 6;
       g.fillGradient(x, y, x + w, y + H, 0xB00A1C36, 0xB0030A16);
-      g.outline(x, y, w, H, Ui.alpha(color, 0xA0));
+      g.renderOutline(x, y, w, H, Ui.alpha(color, 0xA0));
       g.fill(x, y, x + 2, y + H, color);
-      g.text(font, title, x + 7, y + 4, color, true);
-      g.text(font, clock, x + w - 6 - font.width(clock), y + 4, left < 60L ? RED : Ui.TEXT, true);
-      g.text(font, name, x + 7, y + 15, Ui.TEXT, true);
+      g.drawString(font, title, x + 7, y + 4, color, true);
+      g.drawString(font, clock, x + w - 6 - font.width(clock), y + 4, left < 60L ? RED : Ui.TEXT, true);
+      g.drawString(font, name, x + 7, y + 15, Ui.TEXT, true);
       pointer(g, x + 13, y + 30, bearing(mc.player.getX(), mc.player.getZ(), mc.player.getYRot(), mx, mz), color);
-      g.text(font, distance, x + 24, y + 26, Ui.DIM, true);
+      g.drawString(font, distance, x + 24, y + 26, Ui.DIM, true);
       return true;
    }
 
    /** The player's gate, in the same kind of box: its rank, the clock, and either the way to it or the wave under way. */
-   static boolean renderGate(GuiGraphicsExtractor g, Minecraft mc, PlayerData data, long time, int y) {
+   static boolean renderGate(GuiGraphics g, Minecraft mc, PlayerData data, long time, int y) {
       int state = data.num("gate.state");
       long left = (data.time("gate.until") - time) / 20L;
-      if (state <= 0 || left < 0L || mc.gui.hud.getDebugOverlay().showDebugScreen()) {
+      if (state <= 0 || left < 0L || mc.gui.getDebugOverlay().showDebugScreen()) {
          return false;
       }
       Font font = mc.font;
@@ -78,23 +78,23 @@ final class HuntHud {
       int h = 27;
       int x = 6;
       g.fillGradient(x, y, x + w, y + h, 0xB00A1C36, 0xB0030A16);
-      g.outline(x, y, w, h, Ui.alpha(color, 0xA0));
+      g.renderOutline(x, y, w, h, Ui.alpha(color, 0xA0));
       g.fill(x, y, x + 2, y + h, color);
-      g.text(font, title, x + 7, y + 4, color, true);
-      g.text(font, clock, x + w - 6 - font.width(clock), y + 4, left < 60L ? RED : Ui.TEXT, true);
+      g.drawString(font, title, x + 7, y + 4, color, true);
+      g.drawString(font, clock, x + w - 6 - font.width(clock), y + 4, left < 60L ? RED : Ui.TEXT, true);
       if (waiting) {
          pointer(g, x + 13, y + 19, bearing(mc.player.getX(), mc.player.getZ(), mc.player.getYRot(), gx, gz), color);
-         g.text(font, line, x + 24, y + 15, Ui.DIM, true);
+         g.drawString(font, line, x + 24, y + 15, Ui.DIM, true);
       } else {
-         g.text(font, line, x + 7, y + 15, Ui.TEXT, true);
+         g.drawString(font, line, x + 7, y + 15, Ui.TEXT, true);
       }
       return true;
    }
 
    /** The floor of the Spire the player is on. */
-   static boolean renderSpire(GuiGraphicsExtractor g, Minecraft mc, PlayerData data, long time, int y) {
+   static boolean renderSpire(GuiGraphics g, Minecraft mc, PlayerData data, long time, int y) {
       int floor = data.num("spire.now");
-      if (floor <= 0 || mc.gui.hud.getDebugOverlay().showDebugScreen()) {
+      if (floor <= 0 || mc.gui.getDebugOverlay().showDebugScreen()) {
          return false;
       }
       Font font = mc.font;
@@ -109,17 +109,17 @@ final class HuntHud {
       int h = 27;
       int x = 6;
       g.fillGradient(x, y, x + w, y + h, 0xB00A1C36, 0xB0030A16);
-      g.outline(x, y, w, h, Ui.alpha(color, 0xA0));
+      g.renderOutline(x, y, w, h, Ui.alpha(color, 0xA0));
       g.fill(x, y, x + 2, y + h, color);
-      g.text(font, title, x + 7, y + 4, color, true);
-      g.text(font, line, x + 7, y + 15, rest ? Ui.DIM : Ui.TEXT, true);
+      g.drawString(font, title, x + 7, y + 4, color, true);
+      g.drawString(font, line, x + 7, y + 15, rest ? Ui.DIM : Ui.TEXT, true);
       return true;
    }
 
    /** A small scope centred on (cx, cy): a pip on its rim shows where the mark is, at the top when it is dead ahead. */
-   private static void pointer(GuiGraphicsExtractor g, int cx, int cy, float degrees, int color) {
+   private static void pointer(GuiGraphics g, int cx, int cy, float degrees, int color) {
       g.fill(cx - 5, cy - 5, cx + 6, cy + 6, 0xFF06101E);
-      g.outline(cx - 5, cy - 5, 11, 11, Ui.alpha(color, 0x70));
+      g.renderOutline(cx - 5, cy - 5, 11, 11, Ui.alpha(color, 0x70));
       g.fill(cx, cy, cx + 1, cy + 1, Ui.alpha(color, 0x90));
       double rad = Math.toRadians(degrees);
       int px = cx + (int)Math.round(Math.sin(rad) * 3.0);

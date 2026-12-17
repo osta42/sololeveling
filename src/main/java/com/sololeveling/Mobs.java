@@ -3,7 +3,7 @@ package com.sololeveling;
 import com.mojang.serialization.Codec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
@@ -40,11 +40,11 @@ public final class Mobs {
    public static final float ROLL_HIGH = 1.4F;
    /** The chance a creature rolls as a far stronger one than its place calls for. */
    public static final float SURGE_CHANCE = 0.06F;
-   private static final Identifier MODIFIER = Identifier.fromNamespaceAndPath(SoloLeveling.MODID, "mob_level");
+   private static final ResourceLocation MODIFIER = ResourceLocation.fromNamespaceAndPath(SoloLeveling.MODID, "mob_level");
 
    /** 0 = no level. Saved with the creature and sent to every client that sees it. */
    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Integer>> LEVEL = SoloLeveling.ATTACHMENTS.register("mob_level",
-      () -> AttachmentType.builder(() -> 0).serialize(Codec.INT.fieldOf("level")).sync(ByteBufCodecs.VAR_INT).build());
+      () -> AttachmentType.builder(() -> 0).serialize(Codec.INT).sync(ByteBufCodecs.VAR_INT).build());
    /** Posture in percent, 0 to 100; {@link Combat#STAGGERED} while staggered. Not saved. */
    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Integer>> POSTURE = SoloLeveling.ATTACHMENTS.register("posture",
       () -> AttachmentType.builder(() -> 0).sync(ByteBufCodecs.VAR_INT).build());

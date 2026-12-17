@@ -17,7 +17,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -53,7 +53,7 @@ public final class Hunts {
 
    /** 0 = not a mark. Saved with the creature and sent to clients. */
    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Integer>> MARK = SoloLeveling.ATTACHMENTS.register("hunt_mark",
-      () -> AttachmentType.builder(() -> 0).serialize(Codec.INT.fieldOf("tier")).sync(ByteBufCodecs.VAR_INT).build());
+      () -> AttachmentType.builder(() -> 0).serialize(Codec.INT).sync(ByteBufCodecs.VAR_INT).build());
 
    /** An open hunt: the mark, and the game time it slips away. Not saved: a restart ends every hunt. */
    private record Open(UUID mark, long until, int tier) {
@@ -69,7 +69,7 @@ public final class Hunts {
    }
 
    private static TagKey<EntityType<?>> tag(String name) {
-      return TagKey.create(Registries.ENTITY_TYPE, net.minecraft.resources.Identifier.fromNamespaceAndPath(SoloLeveling.MODID, name));
+      return TagKey.create(Registries.ENTITY_TYPE, net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(SoloLeveling.MODID, name));
    }
 
    public static int tier(Entity entity) {
@@ -111,10 +111,10 @@ public final class Hunts {
          int z = (int)Math.floor(player.getZ() + Math.sin(angle) * distance);
          int top = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
          // under a roof (a cave, the Nether): look for a floor near the hunter's own height instead
-         int from = top > player.getBlockY() + 12 || top <= level.getMinY() ? player.getBlockY() + 6 : top;
-         for (int y = from; y >= Math.max(level.getMinY() + 1, from - 14); y--) {
+         int from = top > player.getBlockY() + 12 || top <= level.getMinBuildHeight() ? player.getBlockY() + 6 : top;
+         for (int y = from; y >= Math.max(level.getMinBuildHeight() + 1, from - 14); y--) {
             BlockPos pos = new BlockPos(x, y, z);
-            if (level.getBlockState(pos.below()).isSolidRender() && level.getFluidState(pos.below()).isEmpty()
+            if (level.getBlockState(pos.below()).isSolidRender(level, pos.below()) && level.getFluidState(pos.below()).isEmpty()
                && level.getBlockState(pos).getCollisionShape(level, pos).isEmpty() && level.getFluidState(pos).isEmpty()
                && level.getBlockState(pos.above()).getCollisionShape(level, pos.above()).isEmpty()
                && level.getBlockState(pos.above(2)).getCollisionShape(level, pos.above(2)).isEmpty()) {
@@ -127,7 +127,7 @@ public final class Hunts {
 
    private static List<EntityType<?>> pool(ServerLevel level, TagKey<EntityType<?>> tag) {
       List<EntityType<?>> types = new ArrayList<>();
-      for (Holder<EntityType<?>> holder : level.registryAccess().lookupOrThrow(Registries.ENTITY_TYPE).getTagOrEmpty(tag)) {
+      for (Holder<EntityType<?>> holder : level.registryAccess().registryOrThrow(Registries.ENTITY_TYPE).getTagOrEmpty(tag)) {
          types.add(holder.value());
       }
       return types;
@@ -135,7 +135,7 @@ public final class Hunts {
 
    /** Opens a hunt for the player: finds a place, picks a creature and marks it. Returns the mark, or null if none could be placed. */
    public static Mob start(ServerPlayer player, int tier) {
-      ServerLevel level = player.level();
+      ServerLevel level = (net.minecraft.server.level.ServerLevel) player.level();
       BlockPos spot = findSpot(level, player);
       if (spot == null) {
          return null;
@@ -153,13 +153,13 @@ public final class Hunts {
 
    /** Marks one creature of this kind at this place for the player. */
    public static Mob startAt(ServerPlayer player, EntityType<?> type, BlockPos spot, int tier) {
-      ServerLevel level = player.level();
-      if (!(type.create(level, EntitySpawnReason.EVENT) instanceof Mob mob)) {
+      ServerLevel level = (net.minecraft.server.level.ServerLevel) player.level();
+      if (!(type.create(level) instanceof Mob mob)) {
          return null;
       }
       close(player, false);
-      mob.snapTo(spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5, player.getRandom().nextFloat() * 360.0F, 0.0F);
-      mob.finalizeSpawn(level, level.getCurrentDifficultyAt(spot), EntitySpawnReason.EVENT, null);
+      mob.moveTo(spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5, player.getRandom().nextFloat() * 360.0F, 0.0F);
+      mob.finalizeSpawn(level, level.getCurrentDifficultyAt(spot), MobSpawnType.EVENT, null);
       mob.setData(MARK, tier);
       mob.setPersistenceRequired();
       mob.setGlowingTag(true);
@@ -228,7 +228,7 @@ public final class Hunts {
       if (!(event.getEntity() instanceof ServerPlayer player) || player.tickCount % 100 != 0 || player instanceof net.neoforged.neoforge.common.util.FakePlayer) {
          return;
       }
-      ServerLevel level = player.level();
+      ServerLevel level = (net.minecraft.server.level.ServerLevel) player.level();
       long now = level.getGameTime();
       Open open = OPEN.get(player.getUUID());
       if (open != null) {

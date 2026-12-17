@@ -11,7 +11,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -20,7 +20,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -58,14 +58,14 @@ public final class Shades {
 
    /** What a kill left behind, waiting to be bound. */
    private static final class Remnant {
-      final Identifier type;
+      final ResourceLocation type;
       final float health;
       final Events.Category category;
       final Vec3 pos;
       final long expires;
       int attempts = ATTEMPTS;
 
-      Remnant(Identifier type, float health, Events.Category category, Vec3 pos, long expires) {
+      Remnant(ResourceLocation type, float health, Events.Category category, Vec3 pos, long expires) {
          this.type = type;
          this.health = health;
          this.category = category;
@@ -75,7 +75,7 @@ public final class Shades {
    }
 
    /** One roster entry as the window shows it. */
-   public record Entry(Identifier type, float health, boolean boss, long restUntil) {
+   public record Entry(ResourceLocation type, float health, boolean boss, long restUntil) {
    }
 
    private static final Map<UUID, Remnant> REMNANTS = new HashMap<>();
@@ -90,13 +90,13 @@ public final class Shades {
    // ---------------------------------------------------------------- roster
 
    public static List<Entry> roster(PlayerData data) {
-      ListTag list = data.extra.getListOrEmpty("shades");
+      ListTag list = data.extra.getList("shades", 10);
       List<Entry> entries = new ArrayList<>();
       for (int i = 0; i < list.size(); i++) {
-         CompoundTag tag = list.getCompoundOrEmpty(i);
-         Identifier type = Identifier.tryParse(tag.getStringOr("type", ""));
+         CompoundTag tag = list.getCompound(i);
+         ResourceLocation type = ResourceLocation.tryParse(tag.getString("type"));
          if (type != null) {
-            entries.add(new Entry(type, tag.getFloatOr("health", 20.0F), tag.getBooleanOr("boss", false), tag.getLongOr("rest", 0L)));
+            entries.add(new Entry(type, (tag.contains("health") ? tag.getFloat("health") : 20.0F), tag.getBoolean("boss"), tag.getLong("rest")));
          }
       }
       return entries;
@@ -169,7 +169,7 @@ public final class Shades {
 
    /** Some creatures can't be led: they level the land around them whoever they answer to. */
    public static boolean bindable(EntityType<?> type) {
-      return type != net.minecraft.world.entity.EntityTypes.WITHER && type != net.minecraft.world.entity.EntityTypes.ENDER_DRAGON && type != net.minecraft.world.entity.EntityTypes.CREEPER;
+      return type != net.minecraft.world.entity.EntityType.WITHER && type != net.minecraft.world.entity.EntityType.ENDER_DRAGON && type != net.minecraft.world.entity.EntityType.CREEPER;
    }
 
    public static boolean hasRemnant(Player player) {
@@ -185,12 +185,12 @@ public final class Shades {
       if (remnant == null || now >= remnant.expires || player.position().distanceTo(remnant.pos) > BIND_RANGE) {
          return false;
       }
-      ListTag list = data.extra.getListOrEmpty("shades");
+      ListTag list = data.extra.getList("shades", 10);
       if (list.size() >= capacity(data)) {
          PacketDistributor.sendToPlayer(player, new Net.SystemMessage(Net.SystemMessage.SHADE_FULL, list.size(), capacity(data)));
          return false;
       }
-      ServerLevel level = player.level();
+      ServerLevel level = (net.minecraft.server.level.ServerLevel) player.level();
       if (roll >= chance(data, remnant.category)) {
          remnant.attempts--;
          if (remnant.attempts <= 0) {
@@ -218,7 +218,7 @@ public final class Shades {
    /** Lets a shade go for good. */
    public static void release(ServerPlayer player, int index) {
       PlayerData data = Sys.data(player);
-      ListTag list = data.extra.getListOrEmpty("shades");
+      ListTag list = data.extra.getList("shades", 10);
       if (index < 0 || index >= list.size()) {
          return;
       }
@@ -241,19 +241,19 @@ public final class Shades {
 
    public static int call(ServerPlayer player) {
       PlayerData data = Sys.data(player);
-      ServerLevel level = player.level();
-      ListTag list = data.extra.getListOrEmpty("shades");
+      ServerLevel level = (net.minecraft.server.level.ServerLevel) player.level();
+      ListTag list = data.extra.getList("shades", 10);
       long now = level.getGameTime();
       int limit = Math.min(list.size(), capacity(data));
       int called = 0;
       for (int i = 0; i < limit; i++) {
-         CompoundTag tag = list.getCompoundOrEmpty(i);
-         if (tag.getLongOr("rest", 0L) > now || data.mana < MANA_PER_SHADE) {
+         CompoundTag tag = list.getCompound(i);
+         if (tag.getLong("rest") > now || data.mana < MANA_PER_SHADE) {
             continue;
          }
-         Identifier id = Identifier.tryParse(tag.getStringOr("type", ""));
+         ResourceLocation id = ResourceLocation.tryParse(tag.getString("type"));
          EntityType<?> type = id == null ? null : BuiltInRegistries.ENTITY_TYPE.getOptional(id).orElse(null);
-         Entity entity = type == null ? null : type.create(level, EntitySpawnReason.MOB_SUMMONED);
+         Entity entity = type == null ? null : type.create(level);
          if (!(entity instanceof Mob mob)) {
             if (entity != null) {
                entity.discard();
@@ -261,8 +261,8 @@ public final class Shades {
             continue;
          }
          double angle = Math.PI * 2.0 * i / Math.max(1, limit);
-         mob.snapTo(player.getX() + Math.cos(angle) * 2.2, player.getY(), player.getZ() + Math.sin(angle) * 2.2, player.getYRot(), 0.0F);
-         prepare(mob, player, data, tag.getFloatOr("health", 20.0F), tag.getBooleanOr("boss", false));
+         mob.moveTo(player.getX() + Math.cos(angle) * 2.2, player.getY(), player.getZ() + Math.sin(angle) * 2.2, player.getYRot(), 0.0F);
+         prepare(mob, player, data, (tag.contains("health") ? tag.getFloat("health") : 20.0F), tag.getBoolean("boss"));
          OWNERS.put(mob.getUUID(), player.getUUID());
          INDEX.put(mob.getUUID(), i);
          level.addFreshEntity(mob);
@@ -343,7 +343,7 @@ public final class Shades {
             if (player == null || player.level().getGameTime() >= remnant.expires) {
                it.remove();
             } else {
-               player.level().sendParticles(ParticleTypes.SOUL, remnant.pos.x, remnant.pos.y + 0.6, remnant.pos.z, 3, 0.25, 0.4, 0.25, 0.01);
+               ((net.minecraft.server.level.ServerLevel) player.level()).sendParticles(ParticleTypes.SOUL, remnant.pos.x, remnant.pos.y + 0.6, remnant.pos.z, 3, 0.25, 0.4, 0.25, 0.01);
             }
          }
       }
@@ -362,7 +362,7 @@ public final class Shades {
             it.remove();
             continue;
          }
-         ServerLevel level = owner.level();
+         ServerLevel level = (net.minecraft.server.level.ServerLevel) owner.level();
          level.sendParticles(ParticleTypes.SMOKE, shade.getX(), shade.getY() + shade.getBbHeight() * 0.6, shade.getZ(), 2, 0.25, 0.3, 0.25, 0.0);
          double distance = shade.distanceTo(owner);
          if (distance > 32.0) {
@@ -463,9 +463,9 @@ public final class Shades {
    /** Marks the owner's shade at {@code index} as resting. */
    static void fallen(ServerPlayer owner, int index) {
       PlayerData data = Sys.data(owner);
-      ListTag list = data.extra.getListOrEmpty("shades");
+      ListTag list = data.extra.getList("shades", 10);
       if (index >= 0 && index < list.size()) {
-         list.getCompoundOrEmpty(index).putLong("rest", owner.level().getGameTime() + REST_TICKS);
+         list.getCompound(index).putLong("rest", owner.level().getGameTime() + REST_TICKS);
          data.extra.put("shades", list);
       }
       syncOut(owner);

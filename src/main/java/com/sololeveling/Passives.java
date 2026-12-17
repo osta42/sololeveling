@@ -4,7 +4,7 @@ import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
@@ -50,7 +50,7 @@ public final class Passives {
    }
 
    public static final int MAX_LEVEL = 3;
-   private static final Identifier FLEET_SPEED = Identifier.fromNamespaceAndPath(SoloLeveling.MODID, "passive/fleet");
+   private static final ResourceLocation FLEET_SPEED = ResourceLocation.fromNamespaceAndPath(SoloLeveling.MODID, "passive/fleet");
    /** Where each player stood last tick, and the fraction of a block not yet counted. */
    private static final Map<UUID, double[]> LAST = new HashMap<>();
 
@@ -128,10 +128,10 @@ public final class Passives {
    /** What the hunter lived through counts towards the matching passive. */
    @SubscribeEvent
    public static void onDamaged(LivingDamageEvent.Post event) {
-      if (!(event.getEntity() instanceof ServerPlayer player) || !player.isAlive() || event.getHealthDamage() <= 0.0F) {
+      if (!(event.getEntity() instanceof ServerPlayer player) || !player.isAlive() || event.getNewDamage() <= 0.0F) {
          return;
       }
-      int amount = Math.max(1, Math.round(event.getHealthDamage()));
+      int amount = Math.max(1, Math.round(event.getNewDamage()));
       if (poison(player, event.getSource())) {
          advance(player, Passive.ANTIVENOM, amount);
       } else if (event.getSource().is(DamageTypeTags.IS_FIRE)) {

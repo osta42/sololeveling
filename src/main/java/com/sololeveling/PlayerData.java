@@ -77,7 +77,7 @@ public final class PlayerData {
 
    /** A whole number kept under {@code key}; 0 when never set. */
    public int num(String key) {
-      return this.extra.getIntOr(key, 0);
+      return this.extra.getInt(key);
    }
 
    public void num(String key, int value) {
@@ -91,7 +91,7 @@ public final class PlayerData {
    }
 
    public long time(String key) {
-      return this.extra.getLongOr(key, 0L);
+      return this.extra.getLong(key);
    }
 
    public void time(String key, long value) {

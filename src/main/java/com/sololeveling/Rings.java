@@ -6,14 +6,14 @@ import java.util.Map;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.animal.equine.AbstractHorse;
+import net.minecraft.world.entity.animal.horse.AbstractHorse;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -60,7 +60,7 @@ public final class Rings {
    public static final double NO_FLY_RADIUS = 1000.0;
    public static final double RIDER_SPEED = 0.30;
    public static final float RIDER_GUARD = 0.5F;
-   private static final Identifier RIDER = Identifier.fromNamespaceAndPath(SoloLeveling.MODID, "rider");
+   private static final ResourceLocation RIDER = ResourceLocation.fromNamespaceAndPath(SoloLeveling.MODID, "rider");
    /** Off under the self-tests: their world sits on the centre. */
    static final boolean ENABLED = !Boolean.getBoolean("sololeveling.selftest") && !Boolean.getBoolean("sololeveling.clienttest");
    /** Ticks each player's mount has spent off the ground inside the no-fly zone. */
@@ -118,10 +118,9 @@ public final class Rings {
             }
          }
       }
-      player.teleportTo(level, point[0] + 0.5, y + 0.2, point[1] + 0.5, java.util.Set.of(), player.getYRot(), 0.0F, true);
-      player.setRespawnPosition(new ServerPlayer.RespawnConfig(
-         net.minecraft.world.level.storage.LevelData.RespawnData.of(level.dimension(), new BlockPos(point[0], y, point[1]), 0.0F, 0.0F), true), false);
-      player.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 200, 4, false, false));
+      player.teleportTo(level, point[0] + 0.5, y + 0.2, point[1] + 0.5, java.util.Set.of(), player.getYRot(), 0.0F);
+      player.setRespawnPosition(level.dimension(), new BlockPos(point[0], y, point[1]), 0.0F, true, false);
+      player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 200, 4, false, false));
       player.sendSystemMessage(Component.translatable("ring.solo_leveling.start", (int)START_RADIUS));
    }
 
@@ -190,7 +189,7 @@ public final class Rings {
 
    private static void grounded(ServerPlayer player) {
       player.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 200, 0, false, false));
-      player.sendOverlayMessage(Component.translatable("ring.solo_leveling.no_fly").withColor(0xFF5555));
+      Sys.overlay(player, Component.translatable("ring.solo_leveling.no_fly").withColor(0xFF5555));
    }
 
    /** A horse under a hunter is harder to kill: it takes half. */

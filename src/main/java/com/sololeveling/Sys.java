@@ -1,7 +1,7 @@
 package com.sololeveling;
 
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -12,6 +12,11 @@ import net.neoforged.neoforge.network.PacketDistributor;
 
 /** The System's rules: levels, points, stats and mana. Server side unless noted. */
 public final class Sys {
+   /** A line above the hotbar. */
+   public static void overlay(Player player, net.minecraft.network.chat.Component text) {
+      player.displayClientMessage(text, true);
+   }
+
    public static final int MAX_LEVEL = 999;
    /** Up to here a level is reachable by steady play; past it every level costs {@link #STEEP_GROWTH} times the last. */
    public static final int SOFT_CAP = 100;
@@ -152,12 +157,12 @@ public final class Sys {
       for (Stat stat : Stat.values()) {
          int rank = data.rank(stat);
          for (Stat.Bonus bonus : stat.bonuses) {
-            Identifier attributeId = Identifier.parse(bonus.attribute());
-            AttributeInstance instance = BuiltInRegistries.ATTRIBUTE.get(attributeId).map(player::getAttribute).orElse(null);
+            ResourceLocation attributeId = ResourceLocation.parse(bonus.attribute());
+            AttributeInstance instance = BuiltInRegistries.ATTRIBUTE.getHolder(attributeId).map(player::getAttribute).orElse(null);
             if (instance == null) {
                continue;
             }
-            Identifier id = Identifier.fromNamespaceAndPath(SoloLeveling.MODID, "stat/" + attributeId.getNamespace() + "/" + attributeId.getPath());
+            ResourceLocation id = ResourceLocation.fromNamespaceAndPath(SoloLeveling.MODID, "stat/" + attributeId.getNamespace() + "/" + attributeId.getPath());
             if (rank > 0) {
                instance.addOrReplacePermanentModifier(new AttributeModifier(id, rank * bonus.perRank(), bonus.operation()));
             } else {

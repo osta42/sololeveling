@@ -8,7 +8,7 @@ import com.sololeveling.Sys;
 import com.sololeveling.Trials;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.decoration.ArmorStand;
@@ -56,7 +56,7 @@ final class CombatHud {
       flashAt = System.currentTimeMillis();
    }
 
-   static void render(GuiGraphicsExtractor g, Minecraft mc, boolean messageShown) {
+   static void render(GuiGraphics g, Minecraft mc, boolean messageShown) {
       bossBottom = bossBottomNext;
       bossBottomNext = 0;
       PlayerData data = Sys.data(mc.player);
@@ -70,7 +70,7 @@ final class CombatHud {
          boxY += 31;
       }
       HuntHud.renderSpire(g, mc, data, time, boxY);
-      if (mc.gui.screen() != null) {
+      if (mc.screen != null) {
          return;
       }
       stamina(g, mc, data, time);
@@ -92,12 +92,12 @@ final class CombatHud {
    }
 
    /** Name, level and rank, health, and posture under it. */
-   private static void frame(GuiGraphicsExtractor g, Minecraft mc, LivingEntity entity, int x, int y) {
+   private static void frame(GuiGraphics g, Minecraft mc, LivingEntity entity, int x, int y) {
       Font font = mc.font;
       int posture = entity.hasData(Mobs.POSTURE) ? entity.getData(Mobs.POSTURE) : 0;
       boolean staggered = posture >= Combat.STAGGERED;
       g.fillGradient(x, y, x + FRAME_W, y + FRAME_H, 0xC00A1C36, 0xC0030A16);
-      g.outline(x, y, FRAME_W, FRAME_H, staggered ? Ui.GOLD : 0x902FA8E0);
+      g.renderOutline(x, y, FRAME_W, FRAME_H, staggered ? Ui.GOLD : 0x902FA8E0);
       int level = Mobs.shownLevel(entity);
       int right = x + FRAME_W - 6;
       if (level > 0) {
@@ -105,20 +105,20 @@ final class CombatHud {
          Component letter = Component.literal(rank.name());
          int badgeW = font.width(letter) + 6;
          g.fill(right - badgeW, y + 4, right, y + 15, Ui.alpha(rank.color, 0x30));
-         g.outline(right - badgeW, y + 4, badgeW, 11, Ui.alpha(rank.color, 0xC0));
-         g.text(font, letter, right - badgeW + 3, y + 6, rank.color, false);
+         g.renderOutline(right - badgeW, y + 4, badgeW, 11, Ui.alpha(rank.color, 0xC0));
+         g.drawString(font, letter, right - badgeW + 3, y + 6, rank.color, false);
          Component lv = Component.translatable("hud.solo_leveling.level", level);
          right -= badgeW + 4 + font.width(lv);
-         g.text(font, lv, right, y + 6, Ui.TEXT, true);
+         g.drawString(font, lv, right, y + 6, Ui.TEXT, true);
          right -= 6;
       }
       String name = font.plainSubstrByWidth(entity.getDisplayName().getString(), right - x - 6);
-      g.text(font, name, x + 6, y + 6, staggered ? Ui.GOLD : Ui.BRIGHT, true);
+      g.drawString(font, name, x + 6, y + 6, staggered ? Ui.GOLD : Ui.BRIGHT, true);
       float health = Math.clamp(entity.getHealth() / Math.max(1.0F, entity.getMaxHealth()), 0.0F, 1.0F);
       Ui.bar(g, x + 6, y + 18, FRAME_W - 12, 11, health, 0xFFFF6A6A, 0xFFA01E2C);
       // the numbers, on the bar
       String numbers = amount(entity.getHealth()) + " / " + amount(entity.getMaxHealth());
-      g.text(font, numbers, x + (FRAME_W - font.width(numbers)) / 2, y + 20, 0xFFFFFFFF, true);
+      g.drawString(font, numbers, x + (FRAME_W - font.width(numbers)) / 2, y + 20, 0xFFFFFFFF, true);
       // affixes, under the frame, each in its own colour
       java.util.List<com.sololeveling.Affixes.Affix> affixes = com.sololeveling.Affixes.of(entity);
       if (!affixes.isEmpty()) {
@@ -129,7 +129,7 @@ final class CombatHud {
          int ax = x + (FRAME_W - total) / 2;
          for (com.sololeveling.Affixes.Affix affix : affixes) {
             Component label = Component.translatable(affix.key());
-            g.text(font, label, ax, y + FRAME_H + 3, affix.color, true);
+            g.drawString(font, label, ax, y + FRAME_H + 3, affix.color, true);
             ax += font.width(label) + 8;
          }
       }
@@ -156,7 +156,7 @@ final class CombatHud {
    }
 
    /** A thin bar under the crosshair, there only while stamina is short of full. */
-   private static void stamina(GuiGraphicsExtractor g, Minecraft mc, PlayerData data, long time) {
+   private static void stamina(GuiGraphics g, Minecraft mc, PlayerData data, long time) {
       float stamina = Combat.stamina(data, time);
       if (stamina >= Combat.STAMINA_MAX) {
          return;
@@ -169,7 +169,7 @@ final class CombatHud {
       g.fill(x, y, x + Math.round(w * stamina / Combat.STAMINA_MAX), y + 3, low ? 0xFFE0703C : 0xFF9CF27A);
    }
 
-   private static void flashText(GuiGraphicsExtractor g, Minecraft mc) {
+   private static void flashText(GuiGraphics g, Minecraft mc) {
       long t = System.currentTimeMillis() - flashAt;
       if (flash == null || t > FLASH) {
          return;
@@ -181,9 +181,9 @@ final class CombatHud {
    }
 
    /** The running rank trial, under the level label. */
-   private static boolean trial(GuiGraphicsExtractor g, Minecraft mc, PlayerData data, long time) {
+   private static boolean trial(GuiGraphics g, Minecraft mc, PlayerData data, long time) {
       int wave = data.num("trial.wave");
-      if (wave <= 0 || mc.gui.hud.getDebugOverlay().showDebugScreen()) {
+      if (wave <= 0 || mc.gui.getDebugOverlay().showDebugScreen()) {
          return false;
       }
       Font font = mc.font;
@@ -196,11 +196,11 @@ final class CombatHud {
       int x = 6;
       int y = 28;
       g.fillGradient(x, y, x + w, y + 27, 0xB00A1C36, 0xB0030A16);
-      g.outline(x, y, w, 27, Ui.alpha(rank.color, 0xA0));
+      g.renderOutline(x, y, w, 27, Ui.alpha(rank.color, 0xA0));
       g.fill(x, y, x + 2, y + 27, rank.color);
-      g.text(font, title, x + 7, y + 4, rank.color, true);
-      g.text(font, clock, x + w - 6 - font.width(clock), y + 4, left < 30L ? 0xFFFF6A6A : Ui.TEXT, true);
-      g.text(font, line, x + 7, y + 15, Ui.TEXT, true);
+      g.drawString(font, title, x + 7, y + 4, rank.color, true);
+      g.drawString(font, clock, x + w - 6 - font.width(clock), y + 4, left < 30L ? 0xFFFF6A6A : Ui.TEXT, true);
+      g.drawString(font, line, x + 7, y + 15, Ui.TEXT, true);
       return true;
    }
 }

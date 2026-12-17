@@ -5,7 +5,7 @@ import java.util.Map;
 import java.util.UUID;
 import net.minecraft.advancements.AdvancementType;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.EntityType;
@@ -34,7 +34,7 @@ public final class Events {
    private final Map<UUID, Map<Long, long[]>> farming = new HashMap<>();
 
    private static TagKey<EntityType<?>> tag(String name) {
-      return TagKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath(SoloLeveling.MODID, name));
+      return TagKey.create(Registries.ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath(SoloLeveling.MODID, name));
    }
 
    public enum Category {
@@ -94,7 +94,7 @@ public final class Events {
       }
       Sys.addXp(killer, xp);
       if (killer.getTeam() != null) {
-         for (ServerPlayer mate : killer.level().players()) {
+         for (ServerPlayer mate : killer.serverLevel().players()) {
             if (mate != killer && mate.getTeam() == killer.getTeam() && mate.distanceTo(killer) <= SHARE_DISTANCE) {
                Sys.addXp(mate, xp / 2L);
             }
@@ -105,7 +105,7 @@ public final class Events {
    /** Counts the kill and says whether this chunk has stopped paying for this player. */
    private boolean farmed(ServerPlayer killer, LivingEntity dead) {
       long now = killer.level().getGameTime();
-      long chunk = ChunkPos.pack(dead.blockPosition());
+      long chunk = ChunkPos.asLong(dead.blockPosition());
       long[] entry = this.farming.computeIfAbsent(killer.getUUID(), id -> new HashMap<>()).computeIfAbsent(chunk, c -> new long[]{0L, now});
       if (now - entry[1] > FARM_WINDOW_TICKS) {
          entry[0] = 0L;

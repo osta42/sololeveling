@@ -3,10 +3,10 @@ package com.sololeveling;
 import com.mojang.logging.LogUtils;
 import net.minecraft.advancements.AdvancementType;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.monster.zombie.Zombie;
+import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -53,6 +53,20 @@ public final class SelfTest {
          LOG.error("[sololeveling selftest] crashed", t);
       }
       LOG.info("[sololeveling selftest] {}: {} passed, {} failed", this.failed == 0 ? "PASSED" : "FAILED", this.passed, this.failed);
+      finished = true;
+   }
+
+   private static volatile boolean finished;
+
+   /** A 1.21.1 game-test server refuses to start without a test, and stops when its tests end: this one ends when the self-test has. */
+   @net.minecraft.gametest.framework.GameTest(templateNamespace = SoloLeveling.MODID, template = "selftest", timeoutTicks = 1200)
+   @net.neoforged.neoforge.gametest.PrefixGameTestTemplate(false)
+   public static void waitForSelfTest(net.minecraft.gametest.framework.GameTestHelper helper) {
+      helper.succeedWhen(() -> {
+         if (!finished) {
+            throw new net.minecraft.gametest.framework.GameTestAssertException("the self-test has not finished");
+         }
+      });
    }
 
    private void run(ServerLevel level) {
@@ -133,7 +147,7 @@ public final class SelfTest {
       this.check("data survives a save", loaded.level == data.level && loaded.points == data.points && loaded.xp == data.xp);
 
       // a real kill, and the tags
-      Zombie zombie = EntityTypes.ZOMBIE.create(level, EntitySpawnReason.COMMAND);
+      Zombie zombie = EntityType.ZOMBIE.create(level);
       zombie.setPos(player.getX(), player.getY(), player.getZ());
       level.addFreshEntity(zombie);
       this.check("zombie is a monster", Events.category(zombie) == Events.Category.MONSTER);
@@ -141,13 +155,13 @@ public final class SelfTest {
       Mobs.setLevel(zombie, 2);
       float health = zombie.getMaxHealth();
       long due = Math.max(1L, Math.round(Events.killXp(Events.Category.MONSTER, health, data.level) * Mobs.xpFactor(Mobs.level(zombie), data.level)));
-      zombie.hurtServer(level, level.damageSources().playerAttack(player), 10000.0F);
+      zombie.hurt(level.damageSources().playerAttack(player), 10000.0F);
       this.check("killing a zombie pays its health, by its level (" + data.xp + ")", Mobs.level(zombie) > 0 && data.xp == due);
-      this.check("warden is a boss", EntityTypes.WARDEN.builtInRegistryHolder().is(Events.BOSSES));
-      this.check("ender dragon is a boss", EntityTypes.ENDER_DRAGON.builtInRegistryHolder().is(Events.BOSSES));
-      this.check("wither is a boss", EntityTypes.WITHER.builtInRegistryHolder().is(Events.BOSSES));
-      this.check("evoker is an elite", EntityTypes.EVOKER.builtInRegistryHolder().is(Events.ELITES));
-      var cow = EntityTypes.COW.create(level, EntitySpawnReason.COMMAND);
+      this.check("warden is a boss", EntityType.WARDEN.builtInRegistryHolder().is(Events.BOSSES));
+      this.check("ender dragon is a boss", EntityType.ENDER_DRAGON.builtInRegistryHolder().is(Events.BOSSES));
+      this.check("wither is a boss", EntityType.WITHER.builtInRegistryHolder().is(Events.BOSSES));
+      this.check("evoker is an elite", EntityType.EVOKER.builtInRegistryHolder().is(Events.ELITES));
+      var cow = EntityType.COW.create(level);
       this.check("a cow pays nothing", Events.category(cow) == Events.Category.NONE);
       this.mastery(level, player, data);
       this.work(level, player, data);
@@ -169,8 +183,8 @@ public final class SelfTest {
       player.removeData(SoloLeveling.DATA);
    }
 
-   private static net.minecraft.world.entity.animal.cow.Cow target(ServerLevel level, FakePlayer player) {
-      var cow = EntityTypes.COW.create(level, EntitySpawnReason.COMMAND);
+   private static net.minecraft.world.entity.animal.Cow target(ServerLevel level, FakePlayer player) {
+      var cow = EntityType.COW.create(level);
       cow.setPos(player.getX(), player.getY(), player.getZ());
       level.addFreshEntity(cow);
       return cow;
@@ -245,15 +259,15 @@ public final class SelfTest {
       // ---- shades
       Jobs.grant(player, Jobs.Job.SUMMONER);
       this.check("a Summoner holds 2 shades and more with Intelligence", Shades.capacity(data) == 2 + data.rank(Stat.INTELLIGENCE) / 12);
-      var zombie = net.minecraft.world.entity.EntityTypes.ZOMBIE.create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
-      zombie.snapTo(player.getX() + 2.0, player.getY(), player.getZ(), 0.0F, 0.0F);
+      var zombie = net.minecraft.world.entity.EntityType.ZOMBIE.create(level);
+      zombie.moveTo(player.getX() + 2.0, player.getY(), player.getZ(), 0.0F, 0.0F);
       this.check("no remnant without a kill", !Shades.hasRemnant(player) && !Shades.bind(player, 0.0F));
       Shades.onKill(player, zombie, Events.Category.MONSTER);
       this.check("a kill leaves a remnant", Shades.hasRemnant(player));
       this.check("a bad roll fails", !Shades.bind(player, 0.99F) && Shades.hasRemnant(player) && Shades.roster(data).isEmpty());
       this.check("a good roll binds", Shades.bind(player, 0.0F) && !Shades.hasRemnant(player) && Shades.roster(data).size() == 1
          && Shades.roster(data).getFirst().type().getPath().equals("zombie"));
-      var creeper = net.minecraft.world.entity.EntityTypes.CREEPER.create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+      var creeper = net.minecraft.world.entity.EntityType.CREEPER.create(level);
       Shades.onKill(player, creeper, Events.Category.MONSTER);
       this.check("a creeper leaves nothing to bind", !Shades.hasRemnant(player));
       zombie.discard();
@@ -276,13 +290,13 @@ public final class SelfTest {
          shade.setTarget(prey);
          this.check("it picks no target of its own", shade.getTarget() == null);
          prey.discard();
-         shade.kill(level);
+         shade.kill();
          // the fake player is not on the player list, so the death handler can't find it
          Shades.fallen(player, 0);
          this.check("a fallen shade rests", Shades.active(player) == 0 && Shades.roster(data).getFirst().restUntil() == level.getGameTime() + Shades.REST_TICKS
             && Shades.call(player) == 0);
       }
-      data.extra.getListOrEmpty("shades").getCompoundOrEmpty(0).putLong("rest", 0L);
+      data.extra.getList("shades", 10).getCompound(0).putLong("rest", 0L);
       this.check("rested, it comes again", Shades.toggle(player) == 1 && Shades.active(player) == 1);
       this.check("and leaves when dismissed", Shades.toggle(player) == 0 && Shades.active(player) == 0
          && level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, player.getBoundingBox().inflate(6.0), e -> Shades.isShade(e) && e.isAlive()).isEmpty());
@@ -299,8 +313,8 @@ public final class SelfTest {
       this.check("the land nearer the centre, the End and bosses run higher", Mobs.levelFor(5, 15000.0, false, false, Events.Category.MONSTER) == 50
          && Mobs.levelFor(50, 0.0, false, true, Events.Category.BOSS) == 73 && Mobs.levelFor(100, 30000.0, true, false, Events.Category.ELITE) == 111
          && Mobs.levelFor(1, 0.0, false, false, Events.Category.MONSTER) == 100);
-      var zombie = net.minecraft.world.entity.EntityTypes.ZOMBIE.create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
-      zombie.snapTo(player.getX() + 2.0, player.getY(), player.getZ(), 0.0F, 0.0F);
+      var zombie = net.minecraft.world.entity.EntityType.ZOMBIE.create(level);
+      zombie.moveTo(player.getX() + 2.0, player.getY(), player.getZ(), 0.0F, 0.0F);
       double health = zombie.getMaxHealth();
       double damage = zombie.getAttributeValue(Attributes.ATTACK_DAMAGE);
       Mobs.setLevel(zombie, 41);
@@ -308,8 +322,8 @@ public final class SelfTest {
          && Math.abs(zombie.getAttributeValue(Attributes.ATTACK_DAMAGE) - damage * 2.2) < 0.01 && zombie.getHealth() == zombie.getMaxHealth());
       Mobs.setLevel(zombie, 1);
       this.check("setting the level again doesn't stack", Math.abs(zombie.getMaxHealth() - health) < 0.01);
-      var summoned = net.minecraft.world.entity.EntityTypes.ZOMBIE.create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
-      summoned.snapTo(player.getX() + 3.0, player.getY(), player.getZ(), 0.0F, 0.0F);
+      var summoned = net.minecraft.world.entity.EntityType.ZOMBIE.create(level);
+      summoned.moveTo(player.getX() + 3.0, player.getY(), player.getZ(), 0.0F, 0.0F);
       level.addFreshEntity(summoned);
       summoned.addTag("sl_test_moblevel");
       level.getServer().getCommands().performPrefixedCommand(level.getServer().createCommandSourceStack().withSuppressedOutput(), "system moblevel @e[tag=sl_test_moblevel] 51");
@@ -323,8 +337,8 @@ public final class SelfTest {
       this.check("XP follows the level gap", Mobs.xpFactor(30, 20) == 1.4F && Mobs.xpFactor(10, 40) == 0.4F && Mobs.xpFactor(90, 10) == 2.0F && Mobs.xpFactor(0, 50) == 1.0F);
       level.addFreshEntity(zombie);
       this.check("a levelled creature keeps its level on joining", Mobs.level(zombie) == 1);
-      var fresh = net.minecraft.world.entity.EntityTypes.ZOMBIE.create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
-      fresh.snapTo(player.getX() + 3.0, player.getY(), player.getZ(), 0.0F, 0.0F);
+      var fresh = net.minecraft.world.entity.EntityType.ZOMBIE.create(level);
+      fresh.moveTo(player.getX() + 3.0, player.getY(), player.getZ(), 0.0F, 0.0F);
       level.addFreshEntity(fresh);
       this.check("a hostile creature gets a level on joining (" + Mobs.level(fresh) + ")", Mobs.level(fresh) >= 1);
       var cow = target(level, player);
@@ -399,8 +413,8 @@ public final class SelfTest {
       Combat.onPlayerTick(new net.neoforged.neoforge.event.tick.PlayerTickEvent.Post(player));
       this.check("a plunge hits harder the further it fell", Combat.plungeDamage(10.0F, 0.0) == 6.0F && Math.abs(Combat.plungeDamage(10.0F, 6.0) - 12.0F) < 1.0E-4F
          && Combat.plungeDamage(10.0F, 50.0) == 20.0F);
-      var dummy = EntityTypes.HUSK.create(level, EntitySpawnReason.COMMAND);
-      dummy.snapTo(player.getX() + 2.0, player.getY(), player.getZ(), 0.0F, 0.0F);
+      var dummy = EntityType.HUSK.create(level);
+      dummy.moveTo(player.getX() + 2.0, player.getY(), player.getZ(), 0.0F, 0.0F);
       level.addFreshEntity(dummy);
       Mobs.setLevel(dummy, 60);
       float dummyHealth = dummy.getHealth();
@@ -420,8 +434,8 @@ public final class SelfTest {
          && player.getDeltaMovement().horizontalDistance() > 1.25);
       player.setSprinting(false);
       this.check("without the sprint it is a dodge", !Combat.slides(player, 0));
-      var thrown = EntityTypes.HUSK.create(level, EntitySpawnReason.COMMAND);
-      thrown.snapTo(player.getX(), player.getY(), player.getZ() + 2.0, 0.0F, 0.0F);
+      var thrown = EntityType.HUSK.create(level);
+      thrown.moveTo(player.getX(), player.getY(), player.getZ() + 2.0, 0.0F, 0.0F);
       level.addFreshEntity(thrown);
       Mobs.setLevel(thrown, 60);
       float postureWas = Combat.posture(thrown);
@@ -490,7 +504,7 @@ public final class SelfTest {
             this.check("the last wave has a champion", Trials.wave(player).getFirst().hasCustomName() && Mobs.level(Trials.wave(player).getFirst()) == Rank.D.level + 5);
          }
          for (var mob : Trials.wave(player)) {
-            mob.kill(level);
+            mob.kill();
          }
          Trials.stepNow(player);
       }
@@ -577,7 +591,7 @@ public final class SelfTest {
       this.check("the slam hurts what is close", cow.getHealth() < cow.getMaxHealth());
 
       // Dread frightens, Veil hides
-      var zombie = EntityTypes.ZOMBIE.create(level, EntitySpawnReason.COMMAND);
+      var zombie = EntityType.ZOMBIE.create(level);
       zombie.setPos(player.getX() + 3.0, player.getY(), player.getZ());
       level.addFreshEntity(zombie);
       this.check("Dread casts", Skills.cast(player, Skills.Skill.DREAD));
@@ -587,7 +601,7 @@ public final class SelfTest {
       this.check("Veil casts", Skills.cast(player, Skills.Skill.VEIL) && Skills.veiled(player));
       cow.setHealth(cow.getMaxHealth());
       cow.invulnerableTime = 0;
-      cow.hurtServer(level, level.damageSources().playerAttack(player), 2.0F);
+      cow.hurt(level.damageSources().playerAttack(player), 2.0F);
       this.check("the strike from the Veil hits harder (" + (cow.getMaxHealth() - cow.getHealth()) + ")", Math.abs(cow.getMaxHealth() - cow.getHealth() - 2.0F * Skills.veilStrike(1)) < 1.0E-4);
       this.check("and ends it", !Skills.veiled(player));
       cow.discard();
@@ -633,8 +647,8 @@ public final class SelfTest {
       }
       try {
          Class<?> instanceClass = Class.forName("com.daqem.jobsplus.integration.arc.holder.holders.job.JobInstance");
-         Object instance = instanceClass.getMethod("of", net.minecraft.resources.Identifier.class)
-            .invoke(null, net.minecraft.resources.Identifier.fromNamespaceAndPath("jobsplus", "miner"));
+         Object instance = instanceClass.getMethod("of", net.minecraft.resources.ResourceLocation.class)
+            .invoke(null, net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("jobsplus", "miner"));
          this.check("Jobs+ knows the miner job", instance != null);
          Class<?> jobsPlayer = Class.forName("com.daqem.jobsplus.player.JobsPlayer");
          Object job = jobsPlayer.getMethod("jobsplus$addNewJob", instanceClass).invoke(player, instance);
@@ -672,17 +686,17 @@ public final class SelfTest {
       int levelWas = data.level;
       Sys.setLevel(player, 50);
       int count = data.num("hunt.count");
-      net.minecraft.world.entity.Mob mark = Hunts.startAt(player, EntityTypes.RAVAGER, player.blockPosition().offset(3, 0, 0), Hunts.MARKED);
+      net.minecraft.world.entity.Mob mark = Hunts.startAt(player, EntityType.RAVAGER, player.blockPosition().offset(3, 0, 0), Hunts.MARKED);
       this.check("a hunt marks a creature: glowing, named, level " + (mark == null ? -1 : Mobs.level(mark)), mark != null && Hunts.tier(mark) == Hunts.MARKED
          && Mobs.level(mark) == 61 && mark.isCurrentlyGlowing() && Integer.bitCount(Affixes.mask(mark)) == 1 && mark.hasCustomName() && Hunts.open(player) && data.num("hunt.count") == count + 1);
       if (mark != null) {
          Affixes.apply(mark, 0);
          long before = data.xp;
-         mark.hurtServer(level, level.damageSources().playerAttack(player), 1.0E9F);
+         mark.hurt(level.damageSources().playerAttack(player), 1.0E9F);
          this.check("killing the mark pays the hunt and closes it", !mark.isAlive() && !Hunts.open(player)
             && (data.level > 50 || data.xp - before >= Hunts.reward(50, Hunts.MARKED)) && data.num("hunt.kills") >= 1);
       }
-      net.minecraft.world.entity.Mob second = Hunts.startAt(player, EntityTypes.VINDICATOR, player.blockPosition().offset(3, 0, 0), Hunts.CALAMITY);
+      net.minecraft.world.entity.Mob second = Hunts.startAt(player, EntityType.VINDICATOR, player.blockPosition().offset(3, 0, 0), Hunts.CALAMITY);
       this.check("a calamity is marked at its own level", second != null && Hunts.tier(second) == Hunts.CALAMITY && Mobs.level(second) == 73);
       Hunts.close(player, true);
       this.check("a mark that slips away is gone and the hunt is closed", second != null && second.isRemoved() && !Hunts.open(player));
@@ -695,8 +709,8 @@ public final class SelfTest {
          && Affixes.count(Events.Category.ELITE, 0.9F) == 0 && Affixes.count(Events.Category.BOSS, 0.4F) == 1 && Affixes.count(Events.Category.NONE, 0.0F) == 0);
       this.check("a pick of two is two different affixes", Integer.bitCount(Affixes.pick(2, player.getRandom())) == 2
          && Integer.bitCount(Affixes.pick(99, player.getRandom())) == Affixes.Affix.values().length && Affixes.pick(0, player.getRandom()) == 0);
-      var husk = EntityTypes.HUSK.create(level, EntitySpawnReason.COMMAND);
-      husk.snapTo(player.getX() + 2.0, player.getY(), player.getZ(), 0.0F, 0.0F);
+      var husk = EntityType.HUSK.create(level);
+      husk.moveTo(player.getX() + 2.0, player.getY(), player.getZ(), 0.0F, 0.0F);
       level.addFreshEntity(husk);
       this.check("the self-test world rolls no affixes of its own", Affixes.mask(husk) == 0);
       double speed = husk.getAttributeValue(Attributes.MOVEMENT_SPEED);
@@ -705,7 +719,7 @@ public final class SelfTest {
          && Affixes.of(husk).size() == 2 && Affixes.has(husk, Affixes.Affix.ARMORED) && !Affixes.has(husk, Affixes.Affix.VOLATILE));
       husk.setHealth(husk.getMaxHealth());
       float full = husk.getHealth();
-      husk.hurtServer(level, level.damageSources().generic(), 4.0F);
+      husk.hurt(level.damageSources().generic(), 4.0F);
       this.check("Armored takes a quarter less (" + (full - husk.getHealth()) + ")", Math.abs(full - husk.getHealth() - 3.0F) < 0.01F);
       Affixes.apply(husk, 0);
       this.check("taking affixes away takes Swift's speed away", Math.abs(husk.getAttributeValue(Attributes.MOVEMENT_SPEED) - speed) < 1.0E-6 && Affixes.mask(husk) == 0);
@@ -791,8 +805,8 @@ public final class SelfTest {
          && Math.abs(Math.hypot(Rings.startPoint(1.0)[0], Rings.startPoint(1.0)[1]) - 30000.0) < 2.0);
       this.check("no flying within 1,000 blocks of the Spire, in the overworld", Rings.noFly(level, 600.0, 700.0) && !Rings.noFly(level, 800.0, 700.0)
          && Rings.distance(level, 300.0, 400.0) == 500.0);
-      var horse = EntityTypes.HORSE.create(level, EntitySpawnReason.COMMAND);
-      horse.snapTo(player.getX() + 2.0, player.getY(), player.getZ() + 2.0, 0.0F, 0.0F);
+      var horse = EntityType.HORSE.create(level);
+      horse.moveTo(player.getX() + 2.0, player.getY(), player.getZ() + 2.0, 0.0F, 0.0F);
       level.addFreshEntity(horse);
       var hit = new net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent(horse,
          new net.neoforged.neoforge.common.damagesource.DamageContainer(level.damageSources().generic(), 10.0F));
@@ -895,8 +909,8 @@ public final class SelfTest {
    }
 
    private void spawnRise(ServerLevel level, FakePlayer player, PlayerData data) {
-      var husk = EntityTypes.HUSK.create(level, EntitySpawnReason.COMMAND);
-      husk.snapTo(player.getX() + 3.0, player.getY(), player.getZ() - 3.0, 0.0F, 0.0F);
+      var husk = EntityType.HUSK.create(level);
+      husk.moveTo(player.getX() + 3.0, player.getY(), player.getZ() - 3.0, 0.0F, 0.0F);
       level.addFreshEntity(husk);
       net.minecraft.core.BlockPos under = net.minecraft.core.BlockPos.containing(husk.getX(), husk.getY() - 0.2, husk.getZ());
       net.minecraft.world.level.block.state.BlockState underWas = level.getBlockState(under);
@@ -962,7 +976,7 @@ public final class SelfTest {
       this.check("mastery level 1 at 100 XP, 10 at 10000", Mastery.xpFor(1) == 100 && Mastery.xpFor(10) == 10000);
       player.setItemInHand(hand, new ItemStack(Items.IRON_SWORD));
       var cow = target(level, player);
-      cow.hurtServer(level, level.damageSources().playerAttack(player), 2.0F);
+      cow.hurt(level.damageSources().playerAttack(player), 2.0F);
       this.check("a hit trains the weapon (" + Mastery.xp(data, Mastery.Weapon.SWORD) + ")", Mastery.xp(data, Mastery.Weapon.SWORD) == 2);
       this.check("an untrained first hit does plain damage", Math.abs(cow.getHealth() - (cow.getMaxHealth() - 2.0F)) < 1.0E-4);
       this.check("the combo starts at 1", Mastery.combo(player) == 1);
@@ -970,12 +984,12 @@ public final class SelfTest {
       this.check("400 XP is level 2", Mastery.level(data, Mastery.Weapon.SWORD) == 2 && Mastery.comboCap(data, Mastery.Weapon.SWORD) == 4);
       cow.invulnerableTime = 0;
       float before = cow.getHealth();
-      cow.hurtServer(level, level.damageSources().playerAttack(player), 2.0F);
+      cow.hurt(level.damageSources().playerAttack(player), 2.0F);
       this.check("level 2 and a 2-hit combo: x1.04 x1.03 (" + (before - cow.getHealth()) + ")", Math.abs(before - cow.getHealth() - 2.0F * 1.04F * 1.03F) < 1.0E-4);
       for (int i = 0; i < 6; i++) {
          cow.setHealth(cow.getMaxHealth());
          cow.invulnerableTime = 0;
-         cow.hurtServer(level, level.damageSources().playerAttack(player), 1.0F);
+         cow.hurt(level.damageSources().playerAttack(player), 1.0F);
       }
       this.check("the combo stops at its cap", Mastery.combo(player) == 4);
       this.check("one sword is not dual wielding", !Mastery.dualWielding(player));
@@ -983,7 +997,7 @@ public final class SelfTest {
       this.check("sword and axe is dual wielding", Mastery.dualWielding(player));
       cow.setHealth(cow.getMaxHealth());
       cow.invulnerableTime = 0;
-      cow.hurtServer(level, level.damageSources().playerAttack(player), 4.0F);
+      cow.hurt(level.damageSources().playerAttack(player), 4.0F);
       this.check("dual wielding trains Dual Wield at half rate", Mastery.xp(data, Mastery.Weapon.DUAL) == 2);
       // Twin Tempest: only with a weapon in each hand; the hands take turns, each with its own weapon's damage
 int levelWas = data.level;

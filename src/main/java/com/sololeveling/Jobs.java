@@ -3,7 +3,7 @@ package com.sololeveling;
 import java.util.List;
 import java.util.Locale;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
@@ -27,11 +27,11 @@ public final class Jobs {
       NONE(0xFF7FA6C4, List.of()),
       /** Fast hands: longer combos. */
       BLADE_DANCER(0xFF7FE8FF, List.of(
-         new Stat.Bonus("minecraft:attack_speed", 0.10, Operation.ADD_MULTIPLIED_BASE),
-         new Stat.Bonus("minecraft:movement_speed", 0.05, Operation.ADD_MULTIPLIED_BASE))),
+         new Stat.Bonus("minecraft:generic.attack_speed", 0.10, Operation.ADD_MULTIPLIED_BASE),
+         new Stat.Bonus("minecraft:generic.movement_speed", 0.05, Operation.ADD_MULTIPLIED_BASE))),
       /** Hits harder the closer to death. */
       BERSERKER(0xFFFF5C5C, List.of(
-         new Stat.Bonus("minecraft:attack_damage", 0.10, Operation.ADD_MULTIPLIED_BASE))),
+         new Stat.Bonus("minecraft:generic.attack_damage", 0.10, Operation.ADD_MULTIPLIED_BASE))),
       /** More mana, faster, and cheaper skills. */
       MAGE(0xFFB48CFF, List.of(
          new Stat.Bonus("spell_power:arcane", 0.10, Operation.ADD_MULTIPLIED_BASE),
@@ -42,12 +42,12 @@ public final class Jobs {
          new Stat.Bonus("spell_power:soul", 0.10, Operation.ADD_MULTIPLIED_BASE))),
       /** Arrows and bolts hit harder; light on the feet. */
       RANGER(0xFF8CE06A, List.of(
-         new Stat.Bonus("minecraft:movement_speed", 0.10, Operation.ADD_MULTIPLIED_BASE))),
+         new Stat.Bonus("minecraft:generic.movement_speed", 0.10, Operation.ADD_MULTIPLIED_BASE))),
       /** Armour and health. */
       GUARDIAN(0xFFFFD866, List.of(
-         new Stat.Bonus("minecraft:armor", 6.0, Operation.ADD_VALUE),
-         new Stat.Bonus("minecraft:max_health", 8.0, Operation.ADD_VALUE),
-         new Stat.Bonus("minecraft:knockback_resistance", 0.2, Operation.ADD_VALUE))),
+         new Stat.Bonus("minecraft:generic.armor", 6.0, Operation.ADD_VALUE),
+         new Stat.Bonus("minecraft:generic.max_health", 8.0, Operation.ADD_VALUE),
+         new Stat.Bonus("minecraft:generic.knockback_resistance", 0.2, Operation.ADD_VALUE))),
       /** Binds the shades of the slain. */
       SUMMONER(0xFF9A7BFF, List.of());
 
@@ -160,8 +160,8 @@ public final class Jobs {
       }
    }
 
-   private static Identifier modifierId(Identifier attribute) {
-      return Identifier.fromNamespaceAndPath(SoloLeveling.MODID, "job/" + attribute.getNamespace() + "/" + attribute.getPath());
+   private static ResourceLocation modifierId(ResourceLocation attribute) {
+      return ResourceLocation.fromNamespaceAndPath(SoloLeveling.MODID, "job/" + attribute.getNamespace() + "/" + attribute.getPath());
    }
 
    /** Rewrites the job's attribute bonuses. Safe to call any time. */
@@ -169,16 +169,16 @@ public final class Jobs {
       Job current = of(Sys.data(player));
       for (Job job : Job.values()) {
          for (Stat.Bonus bonus : job.bonuses) {
-            Identifier attributeId = Identifier.parse(bonus.attribute());
-            AttributeInstance instance = BuiltInRegistries.ATTRIBUTE.get(attributeId).map(player::getAttribute).orElse(null);
+            ResourceLocation attributeId = ResourceLocation.parse(bonus.attribute());
+            AttributeInstance instance = BuiltInRegistries.ATTRIBUTE.getHolder(attributeId).map(player::getAttribute).orElse(null);
             if (instance != null && job != current) {
                instance.removeModifier(modifierId(attributeId));
             }
          }
       }
       for (Stat.Bonus bonus : current.bonuses) {
-         Identifier attributeId = Identifier.parse(bonus.attribute());
-         AttributeInstance instance = BuiltInRegistries.ATTRIBUTE.get(attributeId).map(player::getAttribute).orElse(null);
+         ResourceLocation attributeId = ResourceLocation.parse(bonus.attribute());
+         AttributeInstance instance = BuiltInRegistries.ATTRIBUTE.getHolder(attributeId).map(player::getAttribute).orElse(null);
          if (instance != null) {
             instance.addOrReplacePermanentModifier(new AttributeModifier(modifierId(attributeId), bonus.perRank(), bonus.operation()));
          }

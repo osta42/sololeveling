@@ -2,7 +2,7 @@ package com.sololeveling;
 
 import java.lang.reflect.Method;
 import java.util.stream.Stream;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.fml.ModList;
 
@@ -15,7 +15,7 @@ public final class PuffishLink {
    public static final String MODID = "puffish_skills";
    /** One skill point for every this many System levels. */
    public static final int LEVELS_PER_POINT = 5;
-   private static final Identifier SOURCE = Identifier.fromNamespaceAndPath(SoloLeveling.MODID, "system");
+   private static final ResourceLocation SOURCE = ResourceLocation.fromNamespaceAndPath(SoloLeveling.MODID, "system");
    private static boolean broken;
 
    private PuffishLink() {
@@ -36,7 +36,7 @@ public final class PuffishLink {
       }
       try {
          Method categories = Class.forName("net.puffish.skillsmod.api.SkillsAPI").getMethod("streamCategories");
-         Method set = Class.forName("net.puffish.skillsmod.api.Category").getMethod("setPointsSilently", ServerPlayer.class, Identifier.class, int.class);
+         Method set = Class.forName("net.puffish.skillsmod.api.Category").getMethod("setPointsSilently", ServerPlayer.class, ResourceLocation.class, int.class);
          int points = points(Sys.data(player).level);
          int reached = 0;
          for (Object category : ((Stream<?>)categories.invoke(null)).toList()) {
