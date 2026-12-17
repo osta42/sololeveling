@@ -70,7 +70,7 @@ public final class Camps {
    /** The safe radius round a held camp (locked 2026-12-17). */
    public static final int RADIUS = 48;
    /** The kind of {@link Net.Prompt} that asks a hunter to clear a camp. */
-   public static final int PROMPT_CAMP = 3;
+   public static final int PROMPT_CAMP = 4; // prompt kinds share one number space with Party.PROMPT_READY (1), PROMPT_SUMMON (2), PROMPT_FLOOR (3)
    /** PLACEHOLDERS the owner has not chosen. How long the question stays up. */
    public static final int PROMPT_TICKS = 20 * 30;
    /** Seconds with nobody in the radius before a fight resets. */
