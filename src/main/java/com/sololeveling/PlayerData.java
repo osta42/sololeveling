@@ -17,7 +17,7 @@ public final class PlayerData {
    public float mana = 100.0F;
    /** True once the 1.0.2 scoreboard level has been looked at. */
    public boolean migrated;
-   /** Everything added after phase 1 (mastery, skills, quests, job, shades), by key. Old saves load with it empty. */
+   /** Everything added after phase 1 (mastery, skills, quests, job, and so on), by key. Old saves load with it empty. */
    public net.minecraft.nbt.CompoundTag extra = new net.minecraft.nbt.CompoundTag();
 
    public static final MapCodec<PlayerData> CODEC = RecordCodecBuilder.mapCodec(

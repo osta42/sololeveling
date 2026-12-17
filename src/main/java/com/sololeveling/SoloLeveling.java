@@ -38,7 +38,6 @@ public class SoloLeveling {
       NeoForge.EVENT_BUS.register(ModItems.class);
       NeoForge.EVENT_BUS.register(Quests.class);
       NeoForge.EVENT_BUS.register(Jobs.class);
-      NeoForge.EVENT_BUS.register(Shades.class);
       NeoForge.EVENT_BUS.register(Mobs.class);
       NeoForge.EVENT_BUS.register(Combat.class);
       NeoForge.EVENT_BUS.register(Trials.class);
@@ -121,7 +120,7 @@ public class SoloLeveling {
                   int level = IntegerArgumentType.getInteger(c, "level");
                   int changed = 0;
                   for (net.minecraft.world.entity.Entity entity : EntityArgument.getEntities(c, "targets")) {
-                     if (entity instanceof net.minecraft.world.entity.Mob mob && !Shades.isShade(mob)) {
+                     if (entity instanceof net.minecraft.world.entity.Mob mob) {
                         Mobs.setLevel(mob, level);
                         changed++;
                      }

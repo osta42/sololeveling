@@ -162,7 +162,7 @@ public final class Affixes {
    /** After Mobs has given a new creature its level: its roll for affixes. A creature loaded back in keeps what it had. */
    @SubscribeEvent(priority = EventPriority.LOW)
    public static void onJoin(EntityJoinLevelEvent event) {
-      if (!(event.getLevel() instanceof ServerLevel) || !(event.getEntity() instanceof Mob mob) || event.isCanceled() || Shades.isShade(mob)) {
+      if (!(event.getLevel() instanceof ServerLevel) || !(event.getEntity() instanceof Mob mob) || event.isCanceled()) {
          return;
       }
       int stored = mob.getData(MASK);
@@ -206,7 +206,7 @@ public final class Affixes {
          level.playSound(null, mob.blockPosition(), SoundEvents.TNT_PRIMED, SoundSource.HOSTILE, 1.0F, 1.2F);
       }
       Entity killer = event.getSource().getEntity();
-      ServerPlayer hunter = killer instanceof ServerPlayer p ? p : level.getServer() == null ? null : Shades.owner(level.getServer(), killer);
+      ServerPlayer hunter = killer instanceof ServerPlayer p ? p : null;
       if (hunter != null) {
          Sys.addXp(hunter, killBonus(Sys.data(hunter).level, Integer.bitCount(mask(mob))));
          hunter.syncData(SoloLeveling.DATA);

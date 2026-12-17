@@ -73,14 +73,7 @@ public final class Net {
       public static final int JOB_TRIAL = 14;
       /** a = job ordinal: the job is theirs. */
       public static final int JOB = 15;
-      /** a = chance in percent: a kill left a remnant to bind. */
-      public static final int SHADE_REMNANT = 16;
-      /** a = shades held, b = capacity. */
-      public static final int SHADE_BOUND = 17;
-      /** a = attempts left. */
-      public static final int SHADE_FAILED = 18;
-      /** a = shades held, b = capacity. */
-      public static final int SHADE_FULL = 19;
+      // 16 to 19 were the shade boxes (cut 2026-12-17).
       /** HUD only: a blow was parried. */
       public static final int PARRY = 20;
       /** HUD only: the enemy was staggered. */

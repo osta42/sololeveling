@@ -15,7 +15,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
- * Jobs (phase 4). At level 40 the hunter picks one of six jobs and takes its trial: 25 kills, two of them elites or
+ * Jobs (phase 4). At level 40 the hunter picks one of five jobs and takes its trial: 25 kills, two of them elites or
  * bosses. The job then stays for good (operators can change it with /system job).
  */
 public final class Jobs {
@@ -47,9 +47,7 @@ public final class Jobs {
       GUARDIAN(0xFFFFD866, List.of(
          new Stat.Bonus("minecraft:generic.armor", 6.0, Operation.ADD_VALUE),
          new Stat.Bonus("minecraft:generic.max_health", 8.0, Operation.ADD_VALUE),
-         new Stat.Bonus("minecraft:generic.knockback_resistance", 0.2, Operation.ADD_VALUE))),
-      /** Binds the shades of the slain. */
-      SUMMONER(0xFF9A7BFF, List.of());
+         new Stat.Bonus("minecraft:generic.knockback_resistance", 0.2, Operation.ADD_VALUE)));
 
       public final int color;
       public final List<Stat.Bonus> bonuses;
@@ -73,7 +71,8 @@ public final class Jobs {
 
    private static Job at(int ordinal) {
       Job[] jobs = Job.values();
-      return jobs[Math.clamp(ordinal, 0, jobs.length - 1)];
+      // a number past the list is the Summoner job, cut on 2026-12-17
+      return ordinal < 0 || ordinal >= jobs.length ? Job.NONE : jobs[ordinal];
    }
 
    public static Job of(PlayerData data) {
@@ -106,13 +105,41 @@ public final class Jobs {
    public static float maxManaFactor(PlayerData data) {
       return switch (of(data)) {
          case MAGE -> 1.25F;
-         case SUMMONER -> 1.1F;
          default -> 1.0F;
       };
    }
 
    public static float manaRegenFactor(PlayerData data) {
       return of(data) == Job.MAGE ? 1.5F : 1.0F;
+   }
+
+   /**
+    * The Summoner job and its shades were cut on 2026-12-17. A hunter who held it, or was in its trial, is without a job
+    * again and chooses anew; the roster is dropped. Returns true if anything was changed.
+    */
+   public static boolean retireSummoner(ServerPlayer player) {
+      PlayerData data = Sys.data(player);
+      int jobs = Job.values().length;
+      boolean held = data.num("job") >= jobs;
+      boolean trying = data.num("job.pick") >= jobs;
+      if (!held && !trying && !data.extra.contains("shades") && !data.extra.contains("shades.out")) {
+         return false;
+      }
+      if (held) {
+         data.num("job", 0);
+      }
+      if (trying) {
+         data.num("job.pick", 0);
+         data.num("job.trial", 0);
+      }
+      data.extra.remove("shades");
+      data.extra.remove("shades.out");
+      data.mana = Math.min(data.mana, Sys.maxMana(data));
+      player.syncData(SoloLeveling.DATA);
+      if ((held || trying) && data.level >= JOB_LEVEL) {
+         PacketDistributor.sendToPlayer(player, new Net.SystemMessage(Net.SystemMessage.JOB_OPEN, 0, 0));
+      }
+      return true;
    }
 
    /** Starts the trial for a job. Only at level 40 or above, and only while the hunter has no job. */
@@ -206,6 +233,7 @@ public final class Jobs {
    @SubscribeEvent
    public static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
       if (event.getEntity() instanceof ServerPlayer player) {
+         retireSummoner(player);
          apply(player);
       }
    }

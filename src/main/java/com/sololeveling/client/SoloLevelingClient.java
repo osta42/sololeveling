@@ -114,8 +114,6 @@ public class SoloLevelingClient {
             }
          }
          airMoves(mc);
-         actionKey(mc, BIND, com.sololeveling.Actions.SHADE_BIND);
-         actionKey(mc, CALL, com.sololeveling.Actions.SHADE_CALL);
          actionKey(mc, PARRY, com.sololeveling.Actions.PARRY);
          while (DODGE.consumeClick()) {
             if (mc.player != null && mc.screen == null) {

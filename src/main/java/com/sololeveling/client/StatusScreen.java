@@ -9,7 +9,6 @@ import com.sololeveling.Work;
 import com.sololeveling.PlayerData;
 import com.sololeveling.Quests;
 import com.sololeveling.Rank;
-import com.sololeveling.Shades;
 import com.sololeveling.Skills;
 import com.sololeveling.Stat;
 import com.sololeveling.Sys;
@@ -40,7 +39,7 @@ public class StatusScreen extends Screen {
    private static final long OPEN_MS = 160L;
 
    public enum Page {
-      STATUS, SKILLS, QUESTS, JOB, SHADES, MASTERY, WORK, GUIDE;
+      STATUS, SKILLS, QUESTS, JOB, MASTERY, WORK, GUIDE;
 
       Component label() {
          return Component.translatable("gui.solo_leveling.tab." + this.name().toLowerCase(Locale.ROOT));
@@ -144,7 +143,6 @@ public class StatusScreen extends Screen {
          case SKILLS -> this.skillsPage(g, data, x, y);
          case QUESTS -> this.questsPage(g, data, x, y);
          case JOB -> this.jobPage(g, data, x, y);
-         case SHADES -> this.shadesPage(g, data, x, y);
          case MASTERY -> this.masteryPage(g, data, x, y);
          case WORK -> this.workPage(g, data, x, y);
          case GUIDE -> this.guidePage(g, x, y);
@@ -673,63 +671,6 @@ public class StatusScreen extends Screen {
          : ready ? Component.translatable("gui.solo_leveling.job.begin", Component.translatable(this.jobPick.key()).getString().toUpperCase(Locale.ROOT)) : Component.translatable("gui.solo_leveling.job.choose");
       this.button(g, x + PAD, by, W - 2 * PAD, label, ready, ready ? this.jobPick.color : Ui.CYAN, () -> this.action(Actions.JOB_TRIAL, this.jobPick.ordinal(), 0));
       Ui.textCentered(g, this.font, Component.translatable("gui.solo_leveling.job.hint", Jobs.TRIAL_KILLS, Jobs.TRIAL_ELITES), x + W / 2, by + 24, Ui.FAINT);
-   }
-
-   // ---------------------------------------------------------------- shades
-
-   private void shadesPage(GuiGraphics g, PlayerData data, int x, int y) {
-      int right = x + W - PAD;
-      int cy = y + TOP;
-      if (Jobs.of(data) != Jobs.Job.SUMMONER) {
-         Ui.textCentered(g, this.font, Component.translatable("gui.solo_leveling.shades.locked"), x + W / 2, cy + 70, Ui.DIM);
-         Ui.textCentered(g, this.font, Component.translatable("gui.solo_leveling.shades.locked2", Jobs.JOB_LEVEL), x + W / 2, cy + 83, Ui.FAINT);
-         return;
-      }
-      java.util.List<Shades.Entry> roster = Shades.roster(data);
-      int capacity = Shades.capacity(data);
-      int out = data.num("shades.out");
-      long time = this.minecraft.level.getGameTime();
-      Ui.text(g, this.font, Component.translatable("gui.solo_leveling.shades.army", roster.size(), capacity), x + PAD, cy, Ui.CYAN);
-      Ui.textRight(g, this.font, Component.translatable("gui.solo_leveling.shades.out", out), right, cy, out > 0 ? Jobs.Job.SUMMONER.color : Ui.DIM);
-      for (int i = 0; i < 7; i++) {
-         int ry = cy + 15 + i * 17;
-         g.fill(x + PAD, ry, right, ry + 15, i < capacity ? 0x28102848 : 0x14102030);
-         if (i >= roster.size()) {
-            if (i < capacity) {
-               Ui.text(g, this.font, Component.translatable("gui.solo_leveling.shades.empty"), x + PAD + 6, ry + 4, Ui.FAINT);
-            }
-            continue;
-         }
-         Shades.Entry entry = roster.get(i);
-         g.fill(x + PAD, ry, x + PAD + 2, ry + 15, Jobs.Job.SUMMONER.color);
-         Component name = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getOptional(entry.type()).map(net.minecraft.world.entity.EntityType::getDescription)
-            .orElse(Component.literal(entry.type().toString()));
-         Ui.text(g, this.font, name, x + PAD + 6, ry + 4, entry.boss() ? Ui.GOLD : Ui.TEXT);
-         long rest = entry.restUntil() - time;
-         Component state = rest > 0L ? Component.translatable("gui.solo_leveling.shades.resting", rest / 1200L, String.format(java.util.Locale.ROOT, "%02d", rest / 20L % 60L))
-            : Component.translatable("gui.solo_leveling.shades.ready");
-         Ui.textRight(g, this.font, state, right - 18, ry + 4, rest > 0L ? Ui.DIM : Ui.CYAN);
-         // release
-         int bx = right - 13;
-         boolean hovered = this.over(bx, ry + 2, bx + 11, ry + 13);
-         g.renderOutline(bx, ry + 2, 11, 11, hovered ? 0xFFFF5C5C : 0xFF3A566E);
-         for (int d = 0; d < 5; d++) {
-            g.fill(bx + 3 + d, ry + 5 + d, bx + 4 + d, ry + 6 + d, hovered ? 0xFFFF8C8C : Ui.DIM);
-            g.fill(bx + 7 - d, ry + 5 + d, bx + 8 - d, ry + 6 + d, hovered ? 0xFFFF8C8C : Ui.DIM);
-         }
-         int index = i;
-         this.hit(bx, ry + 2, bx + 11, ry + 13, shift -> {
-            // letting a shade go can't be undone, so it takes a shift-click
-            if (shift) {
-               this.action(Actions.SHADE_RELEASE, index, 0);
-            }
-         });
-      }
-      int by = cy + 15 + 7 * 17 + 4;
-      this.button(g, x + PAD, by, W - 2 * PAD, Component.translatable(out > 0 ? "gui.solo_leveling.shades.dismiss" : "gui.solo_leveling.shades.call"),
-         !roster.isEmpty(), Jobs.Job.SUMMONER.color, () -> this.action(Actions.SHADE_CALL, 0, 0));
-      Ui.text(g, this.font, Component.translatable("gui.solo_leveling.shades.hint", SoloLevelingClient.BIND.getTranslatedKeyMessage()), x + PAD, by + 24, Ui.FAINT);
-      Ui.text(g, this.font, Component.translatable("gui.solo_leveling.shades.hint2", SoloLevelingClient.CALL.getTranslatedKeyMessage()), x + PAD, by + 35, Ui.FAINT);
    }
 
    // ---------------------------------------------------------------- input

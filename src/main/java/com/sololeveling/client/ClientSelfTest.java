@@ -56,7 +56,7 @@ public class ClientSelfTest {
       "system.solo_leveling.skill_new.heading", "system.solo_leveling.skill_new", "system.solo_leveling.skill_up.heading", "system.solo_leveling.skill_up",
       "system.solo_leveling.skill_up.detail", "system.solo_leveling.skill_up.rune", "system.solo_leveling.passive.heading", "system.solo_leveling.passive",
       "system.solo_leveling.rune.heading", "system.solo_leveling.rune", "system.solo_leveling.rune.detail",
-      "command.solo_leveling.job", "key.solo_leveling.bind", "key.solo_leveling.call", "item.solo_leveling.reward_box", "entity.solo_leveling.shade", "gui.solo_leveling.page.quests", "gui.solo_leveling.tab.quests", "gui.solo_leveling.page.job", "gui.solo_leveling.tab.job", "gui.solo_leveling.page.shades", "gui.solo_leveling.tab.shades", "gui.solo_leveling.quest.daily", "gui.solo_leveling.quest.resets", "gui.solo_leveling.quest.reward", "gui.solo_leveling.quest.reward.points", "gui.solo_leveling.quest.reward.xp", "gui.solo_leveling.quest.reward.heal", "gui.solo_leveling.quest.reward.box", "gui.solo_leveling.quest.claim", "gui.solo_leveling.quest.claimed", "gui.solo_leveling.quest.unfinished", "gui.solo_leveling.quest.streak", "gui.solo_leveling.quest.hint", "gui.solo_leveling.job.yours", "gui.solo_leveling.job.trial", "gui.solo_leveling.job.kills", "gui.solo_leveling.job.elites", "gui.solo_leveling.job.trial.hint", "gui.solo_leveling.job.permanent", "gui.solo_leveling.job.locked", "gui.solo_leveling.job.choose", "gui.solo_leveling.job.begin", "gui.solo_leveling.job.hint", "gui.solo_leveling.shades.locked", "gui.solo_leveling.shades.locked2", "gui.solo_leveling.shades.army", "gui.solo_leveling.shades.out", "gui.solo_leveling.shades.empty", "gui.solo_leveling.shades.ready", "gui.solo_leveling.shades.resting", "gui.solo_leveling.shades.call", "gui.solo_leveling.shades.dismiss", "gui.solo_leveling.shades.hint", "gui.solo_leveling.shades.hint2", "system.solo_leveling.quest.heading", "system.solo_leveling.quest_new", "system.solo_leveling.quest_new.detail", "system.solo_leveling.quest_task", "system.solo_leveling.quest_task.detail", "system.solo_leveling.quest_done", "system.solo_leveling.quest_done.detail", "system.solo_leveling.quest_claimed.heading", "system.solo_leveling.quest_claimed", "system.solo_leveling.quest_claimed.detail", "system.solo_leveling.job.heading", "system.solo_leveling.job_open", "system.solo_leveling.job_open.detail", "system.solo_leveling.job_trial", "system.solo_leveling.job_trial.detail", "system.solo_leveling.job", "system.solo_leveling.shade.heading", "system.solo_leveling.shade_remnant", "system.solo_leveling.shade_remnant.detail", "system.solo_leveling.shade_bound", "system.solo_leveling.shade_bound.detail", "system.solo_leveling.shade_failed", "system.solo_leveling.shade_failed.detail", "system.solo_leveling.shade_failed.gone", "system.solo_leveling.shade_full", "system.solo_leveling.shade_full.detail", "key.solo_leveling.dodge", "key.solo_leveling.parry", "entity.solo_leveling.champion", "hud.solo_leveling.staggered", "hud.solo_leveling.parry", "hud.solo_leveling.stagger", "hud.solo_leveling.trial", "hud.solo_leveling.trial.wave", "gui.solo_leveling.trial.begin", "gui.solo_leveling.trial.running", "system.solo_leveling.trial.heading", "system.solo_leveling.trial_open", "system.solo_leveling.trial_open.detail", "system.solo_leveling.trial_wave", "system.solo_leveling.trial_wave.detail", "system.solo_leveling.trial_wave.last", "system.solo_leveling.trial_failed", "system.solo_leveling.trial_failed.detail", "system.solo_leveling.trial_refused", "system.solo_leveling.trial_refused.peaceful", "system.solo_leveling.trial_refused.wait"};
+      "command.solo_leveling.job", "item.solo_leveling.reward_box", "gui.solo_leveling.page.quests", "gui.solo_leveling.tab.quests", "gui.solo_leveling.page.job", "gui.solo_leveling.tab.job", "gui.solo_leveling.quest.daily", "gui.solo_leveling.quest.resets", "gui.solo_leveling.quest.reward", "gui.solo_leveling.quest.reward.points", "gui.solo_leveling.quest.reward.xp", "gui.solo_leveling.quest.reward.heal", "gui.solo_leveling.quest.reward.box", "gui.solo_leveling.quest.claim", "gui.solo_leveling.quest.claimed", "gui.solo_leveling.quest.unfinished", "gui.solo_leveling.quest.streak", "gui.solo_leveling.quest.hint", "gui.solo_leveling.job.yours", "gui.solo_leveling.job.trial", "gui.solo_leveling.job.kills", "gui.solo_leveling.job.elites", "gui.solo_leveling.job.trial.hint", "gui.solo_leveling.job.permanent", "gui.solo_leveling.job.locked", "gui.solo_leveling.job.choose", "gui.solo_leveling.job.begin", "gui.solo_leveling.job.hint", "gui.solo_leveling.shades.locked", "gui.solo_leveling.shades.locked2", "gui.solo_leveling.shades.army", "gui.solo_leveling.shades.out", "gui.solo_leveling.shades.empty", "gui.solo_leveling.shades.ready", "gui.solo_leveling.shades.resting", "gui.solo_leveling.shades.call", "gui.solo_leveling.shades.dismiss", "gui.solo_leveling.shades.hint", "gui.solo_leveling.shades.hint2", "system.solo_leveling.quest.heading", "system.solo_leveling.quest_new", "system.solo_leveling.quest_new.detail", "system.solo_leveling.quest_task", "system.solo_leveling.quest_task.detail", "system.solo_leveling.quest_done", "system.solo_leveling.quest_done.detail", "system.solo_leveling.quest_claimed.heading", "system.solo_leveling.quest_claimed", "system.solo_leveling.quest_claimed.detail", "system.solo_leveling.job.heading", "system.solo_leveling.job_open", "system.solo_leveling.job_open.detail", "system.solo_leveling.job_trial", "system.solo_leveling.job_trial.detail", "system.solo_leveling.job", "system.solo_leveling.shade.heading", "system.solo_leveling.shade_remnant", "system.solo_leveling.shade_remnant.detail", "system.solo_leveling.shade_bound", "system.solo_leveling.shade_bound.detail", "system.solo_leveling.shade_failed", "system.solo_leveling.shade_failed.detail", "system.solo_leveling.shade_failed.gone", "system.solo_leveling.shade_full", "system.solo_leveling.shade_full.detail", "key.solo_leveling.dodge", "key.solo_leveling.parry", "entity.solo_leveling.champion", "hud.solo_leveling.staggered", "hud.solo_leveling.parry", "hud.solo_leveling.stagger", "hud.solo_leveling.trial", "hud.solo_leveling.trial.wave", "gui.solo_leveling.trial.begin", "gui.solo_leveling.trial.running", "system.solo_leveling.trial.heading", "system.solo_leveling.trial_open", "system.solo_leveling.trial_open.detail", "system.solo_leveling.trial_wave", "system.solo_leveling.trial_wave.detail", "system.solo_leveling.trial_wave.last", "system.solo_leveling.trial_failed", "system.solo_leveling.trial_failed.detail", "system.solo_leveling.trial_refused", "system.solo_leveling.trial_refused.peaceful", "system.solo_leveling.trial_refused.wait"};
 
    private int titleTicks;
    private boolean worldStarted;
@@ -163,8 +163,7 @@ public class ClientSelfTest {
             for (com.sololeveling.Quests.Task task : com.sololeveling.Quests.Task.values()) {
                this.check("lang has " + task.key(), Language.getInstance().has(task.key()) && Language.getInstance().has(task.key() + ".name"), "");
             }
-            for (String key : new String[] {"gui.solo_leveling.quest.hint", "gui.solo_leveling.job.hint", "gui.solo_leveling.job.trial.hint", "gui.solo_leveling.shades.hint",
-               "gui.solo_leveling.shades.hint2", "gui.solo_leveling.shades.locked"}) {
+            for (String key : new String[] {"gui.solo_leveling.quest.hint", "gui.solo_leveling.job.hint", "gui.solo_leveling.job.trial.hint"}) {
                int width = mc.font.width(net.minecraft.network.chat.Component.translatable(key, "25", "2"));
                this.check(key + " fits the window", Language.getInstance().has(key) && width <= StatusScreen.W - 24, width);
             }
@@ -288,10 +287,6 @@ public class ClientSelfTest {
                shoot(mc, "sl-page-job-trial-scale3.png");
             } else if (t == 205 + 15 * (pages.length - 1)) {
                mc.setScreen(null);
-               SystemHud.clear();
-               SystemHud.onMessage(new Net.SystemMessage(Net.SystemMessage.SHADE_REMNANT, 67, 0));
-            } else if (t == 230 + 15 * (pages.length - 1)) {
-               shoot(mc, "sl-hud-shade-scale3.png");
                SystemHud.clear();
                SystemHud.onMessage(new Net.SystemMessage(Net.SystemMessage.COMBO, 5, 200));
             } else if (t == 240 + 15 * (pages.length - 1)) {
@@ -444,23 +439,11 @@ public class ClientSelfTest {
       d.num("passive.fleet", 41000);
       d.num("passive.tenacity", 4);
       d.time("cd.rend", player.level().getGameTime() + 20L * 600L);
-      d.num("job", com.sololeveling.Jobs.Job.SUMMONER.ordinal());
+      d.num("job", com.sololeveling.Jobs.Job.MAGE.ordinal());
       d.num("quest.slay", com.sololeveling.Quests.goal(d, com.sololeveling.Quests.Task.SLAY));
       d.num("quest.run", 512);
       d.num("quest.endure", 7);
       d.num("quest.streak", 4);
-      net.minecraft.nbt.ListTag shades = new net.minecraft.nbt.ListTag();
-      String[] types = {"minecraft:zombie", "minecraft:wither_skeleton", "minecraft:warden", "minecraft:ravager"};
-      for (int i = 0; i < types.length; i++) {
-         net.minecraft.nbt.CompoundTag tag = new net.minecraft.nbt.CompoundTag();
-         tag.putString("type", types[i]);
-         tag.putFloat("health", 40.0F);
-         tag.putBoolean("boss", i == 2);
-         tag.putLong("rest", i == 3 ? player.level().getGameTime() + 3000L : 0L);
-         shades.add(tag);
-      }
-      d.extra.put("shades", shades);
-      d.num("shades.out", 3);
       d.mana = Sys.maxMana(d) * 0.6F;
       player.syncData(SoloLeveling.DATA);
    }

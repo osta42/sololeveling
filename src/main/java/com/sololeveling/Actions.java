@@ -15,12 +15,7 @@ public final class Actions {
    public static final int QUEST_CLAIM = 3;
    /** a = job ordinal: begin its trial. */
    public static final int JOB_TRIAL = 4;
-   /** Try to bind the remnant of the last kill. */
-   public static final int SHADE_BIND = 5;
-   /** Call the shades, or send them away. */
-   public static final int SHADE_CALL = 6;
-   /** a = roster index: let a shade go. */
-   public static final int SHADE_RELEASE = 7;
+   // 5, 6 and 7 were the shade actions (cut 2026-12-17); the numbers stay unused.
 
    /** a = direction in degrees, clockwise from the facing. */
    public static final int DODGE = 8;
@@ -53,9 +48,6 @@ public final class Actions {
                Jobs.beginTrial(player, jobs[a]);
             }
          }
-         case SHADE_BIND -> Shades.bind(player, player.getRandom().nextFloat());
-         case SHADE_CALL -> Shades.toggle(player);
-         case SHADE_RELEASE -> Shades.release(player, a);
          case DODGE -> Combat.dodge(player, Math.floorMod(a, 360));
          case PARRY -> Combat.parry(player);
          case RANK_TRIAL -> Trials.begin(player);
