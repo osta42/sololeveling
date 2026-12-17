@@ -81,18 +81,15 @@ public final class Events {
       Quests.onKill(killer);
       Jobs.onKill(killer, category);
       if (category != Category.BOSS && this.farmed(killer, dead)) {
+         RaidRegistry.onKill(killer, dead, 0L);
          return;
       }
       long xp = killXp(category, dead.getMaxHealth(), Sys.data(killer).level);
       xp = Math.max(1L, Math.round(xp * Mobs.xpFactor(Mobs.level(dead), Sys.data(killer).level)));
-      Sys.addXp(killer, xp);
-      if (killer.getTeam() != null) {
-         for (ServerPlayer mate : killer.serverLevel().players()) {
-            if (mate != killer && mate.getTeam() == killer.getTeam() && mate.distanceTo(killer) <= SHARE_DISTANCE) {
-               Sys.addXp(mate, xp / 2L);
-            }
-         }
-      }
+      // even inside a party, by damage dealt between parties; alone, the killer has it all
+      Map<UUID, Long> shares = Party.shareKill(killer, dead, xp);
+      Bosses.onKill(killer, dead, shares.keySet());
+      RaidRegistry.onKill(killer, dead, xp);
    }
 
    /** Counts the kill and says whether this chunk has stopped paying for this player. */

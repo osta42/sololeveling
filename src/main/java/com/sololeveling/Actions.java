@@ -28,6 +28,21 @@ public final class Actions {
    /** a = floor of the Spire to go to, chosen in the menu at the dais. */
    public static final int SPIRE_ENTER = 13;
 
+   /** Ask for the party and the parties near enough to join (the Party page is open). */
+   public static final int PARTY_LOOK = 14;
+   public static final int PARTY_CREATE = 15;
+   /** a = the party's id. */
+   public static final int PARTY_JOIN = 16;
+   public static final int PARTY_LEAVE = 17;
+   /** a = the member's place in the list. Leader only. */
+   public static final int PARTY_KICK = 18;
+   /** Start a ready check. */
+   public static final int PARTY_READY = 19;
+   /** a = the prompt's id, b = 1 for yes, 0 for no. */
+   public static final int PROMPT_ANSWER = 20;
+   /** The Enter button of a raid's entrance panel. */
+   public static final int RAID_ENTER = 21;
+
    private Actions() {
    }
 
@@ -54,8 +69,34 @@ public final class Actions {
          case AIR_STEP -> Combat.airStep(player, a);
          case PLUNGE -> Combat.plunge(player);
          case SPIRE_ENTER -> Floors.enter(player, a);
+         case PARTY_LOOK -> Party.send(player);
+         case PARTY_CREATE -> party(player, Party.create(player));
+         case PARTY_JOIN -> party(player, Party.join(player, Party.byId(a)));
+         case PARTY_LEAVE -> party(player, Party.leave(player));
+         case PARTY_KICK -> {
+            Party.Group group = Party.of(player);
+            party(player, group == null || a < 0 || a >= group.members.size() ? Party.Result.NOT_MEMBER : Party.kick(player, group.members.get(a)));
+         }
+         case PARTY_READY -> {
+            if (Party.of(player) == null) {
+               party(player, Party.Result.NO_PARTY);
+            } else {
+               Party.readyCheck(player, Party.GENERAL, 0, 0, () -> {
+               });
+            }
+         }
+         case PROMPT_ANSWER -> Party.answer(player, a, b != 0);
+         case RAID_ENTER -> Raids.request(player);
          default -> {
          }
       }
+   }
+
+   /** Says why a party request was refused, and sends the page what is true now. */
+   private static void party(ServerPlayer player, Party.Result result) {
+      if (result != Party.Result.OK) {
+         player.sendSystemMessage(net.minecraft.network.chat.Component.translatable(result.key()));
+      }
+      Party.send(player);
    }
 }

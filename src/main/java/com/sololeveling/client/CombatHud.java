@@ -69,7 +69,16 @@ final class CombatHud {
       if (HuntHud.renderGate(g, mc, data, time, boxY)) {
          boxY += 31;
       }
-      HuntHud.renderSpire(g, mc, data, time, boxY);
+      if (HuntHud.renderSpire(g, mc, data, time, boxY)) {
+         boxY += 31;
+      }
+      int raid = RaidHud.render(g, mc, data, time, boxY);
+      if (raid > 0) {
+         boxY += raid + 4;
+      }
+      PartyClient.frames(g, mc, boxY);
+      RaidHud.renderResult(g, mc, data, time);
+      PartyClient.renderPrompt(g, mc);
       if (mc.screen != null) {
          return;
       }

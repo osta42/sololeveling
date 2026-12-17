@@ -438,7 +438,53 @@ Nothing here is built. Each item gets its own short quiz before it is built (own
 - **Payoffs, each to be quizzed before building:** boss ladder page with first-kill announcements; per-player loot chests (needs a Lootr-style mod, a download that needs a yes); one Silent Gear material per boss; rank trials that require a named boss.
 - The locked designs are in docs/HOLLOW_CROWN.md (camps) and docs/RAIDS.md (found dungeons, gates), committed 2026-12-17.
 
+## Installed 2026-12-17 with the owner's yes
+Solo Leveling **2.10.0** (commit after c3e616a: version bump and the board key moved to H) is in `Hunter-Pack-1.21.1\mods`. The 2.9.3 jar is renamed to `.jar.disabled`; a copy is in the instance's `backups/mods-2026-12-17-a/`. The game was closed. Not launched yet. Hollow Crown is still not installed.
+
+## Rank trials need a boss raid (2026-12-17)
+**Owner, 2026-12-17: "Add it"**, to "ranks C to S also need a cleared boss raid of that rank or higher". Built: clearing a raid with its boss dead records the raid's rank in the hunter's data (`raid.boss.best`, rank + 1); `Trials.needsBossRaid` closes the trials for C, B, A and S until that is at least the trial's rank; D needs nothing. On the Stats page the trial chip then reads "BOSS RAID: C" and pressing it has the System say what is missing. Server self-test 340 passed, 0 failed; client test 217 passed, 0 failed, chip looked at.
+
+**Eased the same day (owner: "Ease rank C"):** for rank C any cleared boss raid counts, whatever its rank; B, A and S still need one of their own rank or higher. The chip for C reads "BOSS RAID FIRST" (that wording was not looked at in a client run; server self-test 341 passed, 0 failed).
+
+**For the owner to know:** of the 28 boss raids, 18 are size grade 5 (never below rank A) and 6 are grade 4 (never below B); only 4 can be rank C or lower. So a level 25 hunter will usually have to clear a B or A rank boss raid to become rank C. The "You may attempt the Rank C trial" message still appears at level 25 even while the trial is closed. Hunters who already hold a rank keep it.
+
+## Hunter Board and boss ladder (2026-12-17)
+**Owner's quiz answers, 2026-12-17:** the System window's tab row was too crowded, so it is now **two windows**; the boss ladder lists **all bosses in families.json**; camps **wait for the Hollow Crown** (none built); a rank trial is to need **any boss raid of that rank** (NOT built: the owner asked how levels and ranks work first, so confirm before building it).
+
+- **Two windows, one class (`client/StatusScreen`):** `Page.board()` marks PARTY, RAIDS and BOSSES as the Hunter Board, opened with its own key (`BOARD`, default H; J is Jobs+ in the pack, `StatusScreen.board()`); K keeps STATS, SKILLS, QUEST, JOB, ARMS, WORK and GUIDE. Each window shows only its own tabs and remembers its last page; a window's key closes it, the other key switches to the other window. The HUD's raid entrance hint names the board key.
+- **Boss ladder (`Bosses.java`, `client/BossLadder`, `Net.BossList`):** the server sends every installed boss from families.json with its base health on join and on data reload. The BOSSES page groups them by mod, weakest first, shows every name from the start, ticks a beaten boss and counts its kills; the list scrolls. A kill counts for the killer and for everyone paid a share of it (`Events.onDeath`). Kills live in the hunter's data under `bosses`.
+- **Checks:** server self-test 335 passed, 2 failed (the two flaky Grasp checks; 2 new boss checks pass); client test 217 passed, 0 failed, `sl-page-bosses-scale3.png` and the seven-tab System window looked at. The ladder was seen with stand-in monsters only: real mod names, about 80 rows and the mod headings are unseen. No boss has been killed in play.
+
+## Raid registry, first slice (2026-12-17)
+**Owner's quiz answers, 2026-12-17:** build the raid registry next; a raid begins by **prompt on arrival** (walking into the structure shows the entrance box, the hunter opens the RAIDS tab and presses Enter, nothing is added to the world); the monsters are **the structure's own, scaled** to the raid's rank and counted; the stray branch `claude/overnight-party-51a4e3` was **deleted** on the owner's word.
+
+What exists (`RaidRegistry.java`, `data/solo_leveling/raids.json`, `tools/RaidList.java`):
+- **The list:** `raids.json` is generated from `docs/structure-catalogue.tsv` and `families.json` by `java tools/RaidList.java` (run from the repo root; do not edit the json by hand). 298 raids, 117 with a family (60% or more of the spawner mobs in one family), 28 with a boss ("(mini)" bosses do not count). The 43 raids the catalogue marks unclear are in the list until the owner decides them.
+- **Finding:** once a second per hunter, the structures at their feet are looked up; standing inside a listed structure's bounding box shows its entrance panel, walking out takes it down. Where raids overlap the larger grade wins.
+- **Level and rank:** a raid's level is the land's level (Rings) but never below its grade's floor (1, 10, 25, 40, 60), plus 8 in the Nether and 15 in the End; rank is the hunter rank of that level. Fixed when the raid is first found and saved.
+- **Monsters:** every hostile mob inside the bounds is set once to the raid's level (90% to 110%, elites +3, bosses +8) and counted each second for the tracker. Past 50 alive nothing new joins. No ordinary monster's hit takes more than 60% of a hunter's health inside a raid; bosses are not capped.
+- **Clearing:** a boss raid is cleared when a boss-tagged mob dies in it. A raid without a boss is cleared at a kill quota by grade (8, 15, 25, 40, 60), or sooner when nothing is left alive and a quarter of the quota (3 at least) is done. Every hunter inside gets the results box and the log entry; summoned hunters are sent back.
+- **Party:** Enter runs the ready check; members at the same entrance go in, members elsewhere get the summon prompt. A member arriving later walks in without a second check.
+- **Leaving and returning:** 60 seconds more than 24 blocks outside ends the hunter's run as not cleared; the raid keeps its kills and its dead boss. After a logout or crash, a hunter still standing in the raid is picked up again.
+- **Refresh:** a cleared raid offers nothing for two real days, then can be raided again.
+- **Saved** in `solo_leveling_raids` (world data): level, kills, boss dead, cleared time. Raids nobody touched are not kept.
+
+**Claude's placeholders, not chosen by the owner:** the grade floors, the kill quotas and the early-clear rule, the 60 second / 24 block leaving rule, the 60% family share.
+
+**Not built (do not assume):**
+- The third death does not move gear to the entrance, though the RAIDS page says it does. Corpses, the one-day corpse rule and the boss healing after a day are not built.
+- A refresh only reopens the raid. Monsters, the boss, spawners and chests are not restored, so a boss raid whose mod does not bring its boss back cannot be cleared a second time.
+- Spawners are not paused or stopped. Banding by distance (the Hollow Crown structure hook) is not built, so grade 5 raids still generate anywhere.
+- A cleared raid shows nothing at all; there is no "cleared, back in N hours" line.
+- The vanilla monster room is a feature, not a structure, so it cannot be a raid this way (left out of the list).
+- Bosses that are summoned (altars) only count once they exist and carry the bosses tag or are listed in families.json; no per-mod boss table yet.
+- Map markers, per-player chests, the logout penalty.
+
+**Checks:** `compileJava` clean; `runSelftestServer` 335 passed, 0 failed (23 new checks, one of them puts a real mineshaft start in the world and finds a hunter in it). **Never played:** no raid has been entered in a generated world with the pack's mods, so bounds of large jigsaw structures, mod bosses and performance with many hunters are untested.
+
 ## Overnight build (2026-12-17): the four shared foundations
+**Client test run with the owner's yes (2026-12-17, 216 passed, 0 failed).** Every new screen was looked at: party frames, the question box, the PARTY and RAIDS pages, the raid tracker and results boxes, and every older page at the new 312 width. Two things fixed: the guide page ran one line past the window (its rows are now 10 apart), and a long name in a party frame was cut without a mark (it now ends in ".."). Any note below that these screens are unseen no longer holds.
+
 **Owner, 2026-12-17, about docs/NEXT_QUIZZES.md: "all of those are settled, start building them and then auto resume when usage runs out".** Read as: every *(Claude)* line in the sheets is accepted, and that is the go-ahead to build the four shared foundations. The payoffs that have no *(Claude)* answer stay open and are NOT built: per-player loot chests (a download, needs its own yes), which bosses get a Silent Gear material, which boss each rank trial needs.
 
 The accepted answers:
@@ -448,12 +494,23 @@ The accepted answers:
 - **Raid screens:** a new tab in the System window; the tracker is a box on the HUD like the hunt box; results are a short summary box.
 - **Boss ladder (payoff, not started):** locked bosses shown by name. **Rank trials by boss:** ranks C to S; which boss per rank is open.
 
-Order of work and state (update this list as each lands):
-1. Shades and the Summoner job cut (directed 2026-12-17, never started by its own session; done here first because the window's tab row is full and the party and raid pages need the room): **in progress**
-2. Party system: not started
-3. Monster families (`data/solo_leveling/families.json`, review sheet docs/FAMILIES.md): draft being made by a background agent
-4. Structure catalogue (docs/STRUCTURES.md, docs/structure-catalogue.tsv, tools/Catalogue.java): being made by a background agent
-5. Raid screens: not started
+Order of work and state:
+1. Shades and the Summoner job cut: **done, 72f1f26.** The Bind and Call keys and the dead shade lines in the client self-test went with the party screens.
+2. Party system: **built, server and client; not seen in a game.**
+   - Server (a91a8b0): `Party.java`, `Net.Prompt`, `Net.PartyState`, Actions 14 to 20, `/party create|join|leave|kick|ready`, 28 checks in `SelfTest.party`. Scoreboard-team XP sharing is gone; the party split replaced it. The split is a plain even split: no party bonus.
+   - Client: `client/PartyClient.java` holds the state. Frames for the other members sit in the left HUD stack under the hunt, gate, Spire and raid boxes (name, level, rank colour, health, leader mark, a tick during a ready check, "Away / Fallen / In another world"). The System's question (ready check, summon) is a box at the right edge with a countdown, answered by two new keys, default Y and N (`key.solo_leveling.accept` / `.decline`, rebindable). The PARTY page of the System window: form a party, parties within 24 blocks with JOIN, the four member places, REMOVE for the leader, READY CHECK, LEAVE. The page asks the server once a second (`PARTY_LOOK`) while it is open.
+   - Nothing calls `Party.summon`, `engage`, `release` or `sendBack` yet: camps, gates and the raid registry will. `Raids.request` is the first caller of `readyCheck`.
+   - `/party` may clash with another mod's command of the same name; not checked against the pack.
+3. Monster families: **draft plus loader; the owner has not reviewed the draft.** `data/solo_leveling/families.json` (2ccf6e3; review sheet docs/FAMILIES.md, with the agent's caveats: some families guessed from names, hostility of some Alex's mobs from memory). `Families.java` reads it on every datapack reload: `of(type)`, `boss(type)`, `pool(family)` (installed mobs only, never a boss), `pick(family, random)`. The self-test checks that no id is listed twice and that every `minecraft:` id in the file exists. Nothing uses the pools yet (camps, gates and Spire floors will).
+4. Structure catalogue: **done, research only.** `tools/Catalogue.java` (run: `java -Xmx3g tools/Catalogue.java "<mods folder>" docs`, about a minute, reads the jars and changes nothing), `docs/structure-catalogue.tsv` (one line per structure), `docs/STRUCTURES.md`. 1036 structures: 299 raids (grades 1 to 5: 29, 38, 84, 113, 35), 371 sites, 366 scenery. **55 are flagged unclear and wait for the owner, one by one** (STRUCTURES.md, "For the owner to decide"). 73 raids are in the Nether or the End, where distance bands mean nothing (an open question in RAIDS.md). Thresholds and the "30% fill" rule are the agent's guesses and are written down there. It also found: `Structory_26.2_v1.3.7.jar` is a 26.2 build sitting in the 1.21.1 pack; strongholds are defined by three mods; an invalid pool JSON in Dungeons and Taverns. Deadly Deadly Dungeon's spawner pieces turned out to be pool pieces, so there was nothing to exclude.
+5. Raid screens: **built on a record that nothing fills yet; not seen in a game.** `Raids.java` keeps one hunter's raid in `PlayerData.extra` (`raid.*`): `offer` (at an entrance), `withdraw`, `request` (the Enter button: ready check in a party, then everyone at that entrance goes in), `enter`, `progress(monsters, boss %)`, `kill`, `death` (true on the third), `finish(cleared)` (writes the log, newest 12, and shows the results box for 15 s). `client/RaidHud.java`: the tracker box in the left HUD stack and the results box at the right edge. The RAIDS page: entrance panel (name, rank, family, size, boss, a warning above the hunter's rank, Enter), the live tracker when inside, and the dungeon log. A raid's name is `raid.solo_leveling.<namespace>.<path>` if the language file has it, else the structure id made readable. **There is no raid registry**, so in play nothing ever calls these: operators can drive the screens with `/system raid <hunter> entrance <structure> <rank 0-5> <grade 1-5> <family 0-8> <boss>`, then `enter`, `progress <monsters> <boss %>`, `clear`, `leave`.
+6. The System window is 312 wide now (was 272) for the nine tabs: STATS SKILLS QUEST JOB ARMS WORK PARTY RAIDS GUIDE. Every older page stretches with it and has not been looked at since.
+
+**Checks (2026-12-17, about 07:25):** `compileJava` clean. `runSelftestServer`: 310 passed, 2 failed, three runs in a row; the two are the Grasp checks this file already lists as flaky (item 7 under the Spire notes). All 21 new checks for families and raids pass. **No client run:** only one display was connected and the owner's browser was on it, so no game window was opened. Party frames, the prompt box, both new pages, the raid boxes, the wider window and the five-job page are all unseen. `ClientSelfTest` already sets up a sample party, prompt, raid and log and photographs them (`sl-page-party-scale3.png`, `sl-page-raids-scale3.png`, `sl-hud-skills-scale3.png`): run `runSelftestClient` and look before calling any of this final.
+
+**The other overnight sessions (docs/OVERNIGHT.md)** all stopped at the usage limit. "Overnight 1" pushed its own, uncompiled `Party.java` to `claude/overnight-party-51a4e3` (one commit, 27a29f5). It has invites, which this one does not (the owner's accepted answer was open join). Do not merge that branch as it is: it would conflict with the tested `Party.java` here. This session pushed straight to `mc-1.21.1`, as CLAUDE.md says; OVERNIGHT.md's "branch only" rule was written for its four sessions.
+
+**Still open, not built (no accepted answer):** per-player loot chests (a download), which bosses get a Silent Gear material, which boss each rank trial needs. Next real step for raids is the registry in RAIDS.md ("What has to exist"), which the owner has not been quizzed on.
 
 ## Locked by the owner's quizzes (2026-12-17): the open items
 - **Summoner cut:** holders of Summoner must choose a new job; no compensation. The ARMY tab, the Bind and Call keys and `Shades.java` are still to be removed in code.

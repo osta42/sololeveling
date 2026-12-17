@@ -4,7 +4,9 @@ import com.sololeveling.Actions;
 import com.sololeveling.Jobs;
 import com.sololeveling.Mastery;
 import com.sololeveling.Net;
+import com.sololeveling.Party;
 import com.sololeveling.Passives;
+import com.sololeveling.Raids;
 import com.sololeveling.Work;
 import com.sololeveling.PlayerData;
 import com.sololeveling.Quests;
@@ -29,7 +31,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
  * Pages register their clickable areas while they draw, so a button is one call.
  */
 public class StatusScreen extends Screen {
-   static final int W = 272;
+   static final int W = 312;
    static final int H = 254;
    static final int PAD = 12;
    /** Where a page's content starts, below the title and the tabs. */
@@ -39,7 +41,12 @@ public class StatusScreen extends Screen {
    private static final long OPEN_MS = 160L;
 
    public enum Page {
-      STATUS, SKILLS, QUESTS, JOB, MASTERY, WORK, GUIDE;
+      STATUS, SKILLS, QUESTS, JOB, MASTERY, WORK, PARTY, RAIDS, BOSSES, GUIDE;
+
+      /** Party, raids and bosses are the hunter board, a window of its own on its own key; the rest is the System window. */
+      boolean board() {
+         return this == PARTY || this == RAIDS || this == BOSSES;
+      }
 
       Component label() {
          return Component.translatable("gui.solo_leveling.tab." + this.name().toLowerCase(Locale.ROOT));
@@ -55,17 +62,25 @@ public class StatusScreen extends Screen {
 
    /** The page the window was last on; it reopens there. */
    private static Page lastPage = Page.STATUS;
+   private static Page lastBoard = Page.PARTY;
 
    private final long openedAt = System.currentTimeMillis();
    private final List<Hit> hits = new ArrayList<>();
    Page page;
    /** The self-test points at a row without a mouse; -1 in normal play. */
    int forcedHover = -1;
+   int bossScroll;
+   private int bossMax;
    private int mouseX;
    private int mouseY;
 
    public StatusScreen() {
       this(lastPage);
+   }
+
+   /** The hunter board, on the page it was last on. */
+   public static StatusScreen board() {
+      return new StatusScreen(lastBoard);
    }
 
    public StatusScreen(Page page) {
@@ -145,6 +160,9 @@ public class StatusScreen extends Screen {
          case JOB -> this.jobPage(g, data, x, y);
          case MASTERY -> this.masteryPage(g, data, x, y);
          case WORK -> this.workPage(g, data, x, y);
+         case PARTY -> this.partyPage(g, player, x, y);
+         case RAIDS -> this.raidsPage(g, player, data, x, y);
+         case BOSSES -> this.bossesPage(g, data, x, y);
          case GUIDE -> this.guidePage(g, x, y);
       }
 
@@ -155,7 +173,7 @@ public class StatusScreen extends Screen {
 
    /** The row of page names; the open page is bright and underlined. */
    private void tabs(GuiGraphics g, int x, int y) {
-      Page[] pages = Page.values();
+      Page[] pages = java.util.Arrays.stream(Page.values()).filter(p -> p.board() == this.page.board()).toArray(Page[]::new);
       int total = 0;
       for (Page p : pages) {
          total += this.font.width(p.label());
@@ -174,7 +192,11 @@ public class StatusScreen extends Screen {
          } else {
             this.hit(tx - 3, y - 3, tx + w + 3, y + 11, shift -> {
                this.page = p;
-               lastPage = p;
+               if (p.board()) {
+                  lastBoard = p;
+               } else {
+                  lastPage = p;
+               }
                this.click(1.2F);
             });
          }
@@ -223,13 +245,15 @@ public class StatusScreen extends Screen {
       Rank nextRank = com.sololeveling.Trials.next(data);
       if (nextRank != null) {
          boolean running = data.num("trial.wave") > 0;
-         Component chip = Component.translatable(running ? "gui.solo_leveling.trial.running" : "gui.solo_leveling.trial.begin", nextRank.name());
+         // without the boss raid the chip says what is missing; pressing it has the System explain
+         boolean locked = !running && com.sololeveling.Trials.needsBossRaid(data, nextRank);
+         Component chip = Component.translatable(running ? "gui.solo_leveling.trial.running" : locked ? (nextRank == Rank.C ? "gui.solo_leveling.trial.locked.any" : "gui.solo_leveling.trial.locked") : "gui.solo_leveling.trial.begin", nextRank.name());
          int cx = x + PAD + 44 + this.font.width(Component.translatable("gui.solo_leveling.rank.value", rank.name())) + 6;
          int cw = this.font.width(chip) + 8;
          boolean hovered = !running && this.over(cx, cy + 9, cx + cw, cy + 20);
-         g.fill(cx, cy + 9, cx + cw, cy + 20, Ui.alpha(nextRank.color, running ? 0x18 : hovered ? 0x70 : 0x38));
-         g.renderOutline(cx, cy + 9, cw, 11, Ui.alpha(nextRank.color, running ? 0x60 : 0xFF));
-         Ui.text(g, this.font, chip, cx + 4, cy + 11, running ? Ui.DIM : hovered ? Ui.BRIGHT : nextRank.color);
+         g.fill(cx, cy + 9, cx + cw, cy + 20, Ui.alpha(nextRank.color, running || locked && !hovered ? 0x18 : hovered ? 0x70 : 0x38));
+         g.renderOutline(cx, cy + 9, cw, 11, Ui.alpha(nextRank.color, running || locked ? 0x60 : 0xFF));
+         Ui.text(g, this.font, chip, cx + 4, cy + 11, running ? Ui.DIM : hovered ? Ui.BRIGHT : locked ? Ui.DIM : nextRank.color);
          if (!running) {
             this.hit(cx, cy + 9, cx + cw, cy + 20, shift -> {
                this.action(Actions.RANK_TRIAL, 0, 0);
@@ -373,7 +397,7 @@ public class StatusScreen extends Screen {
    private int guideLine(GuiGraphics g, int x, int y, Component name, int color, Component text) {
       Ui.text(g, this.font, name, x + PAD, y, color);
       Ui.text(g, this.font, text, x + PAD + 72, y, Ui.DIM);
-      return y + 11;
+      return y + 10;
    }
 
    private int guideHeading(GuiGraphics g, int x, int y, String key) {
@@ -665,12 +689,303 @@ public class StatusScreen extends Screen {
             });
          }
       }
-      int by = cy + 6 * 26 + 4;
+      int by = cy + (jobs.length - 1) * 26 + 4;
       boolean ready = open && this.jobPick != Jobs.Job.NONE;
       Component label = !open ? Component.translatable("gui.solo_leveling.job.locked", Jobs.JOB_LEVEL)
          : ready ? Component.translatable("gui.solo_leveling.job.begin", Component.translatable(this.jobPick.key()).getString().toUpperCase(Locale.ROOT)) : Component.translatable("gui.solo_leveling.job.choose");
       this.button(g, x + PAD, by, W - 2 * PAD, label, ready, ready ? this.jobPick.color : Ui.CYAN, () -> this.action(Actions.JOB_TRIAL, this.jobPick.ordinal(), 0));
       Ui.textCentered(g, this.font, Component.translatable("gui.solo_leveling.job.hint", Jobs.TRIAL_KILLS, Jobs.TRIAL_ELITES), x + W / 2, by + 24, Ui.FAINT);
+   }
+
+   // ---------------------------------------------------------------- party
+
+   private int lookTicks;
+
+   /** While the Party or Raids page is open the server is asked once a second how the party stands and who is near. */
+   @Override
+   public void tick() {
+      super.tick();
+      if (this.page != Page.PARTY && this.page != Page.RAIDS) {
+         this.lookTicks = 0;
+      } else if (this.lookTicks++ % 20 == 0) {
+         PacketDistributor.sendToServer(new Net.Action(Actions.PARTY_LOOK, 0, 0));
+      }
+   }
+
+   private void partyPage(GuiGraphics g, LocalPlayer player, int x, int y) {
+      int right = x + W - PAD;
+      int cy = y + TOP;
+      Net.PartyState state = PartyClient.state;
+      if (state.id() == 0) {
+         Ui.textCentered(g, this.font, Component.translatable("gui.solo_leveling.party.alone"), x + W / 2, cy + 3, Ui.DIM);
+         this.button(g, x + PAD, cy + 17, W - 2 * PAD, Component.translatable("gui.solo_leveling.party.create"), true, Ui.CYAN,
+            () -> this.action(Actions.PARTY_CREATE, 0, 0));
+         int ly = this.guideHeading(g, x, cy + 46, "gui.solo_leveling.party.near");
+         List<Net.PartyState.Near> near = PartyClient.near;
+         if (near.isEmpty()) {
+            Ui.text(g, this.font, Component.translatable("gui.solo_leveling.party.near.none", (int)Party.JOIN_RANGE), x + PAD, ly + 3, Ui.FAINT);
+         }
+         for (int i = 0; i < Math.min(near.size(), 6); i++) {
+            Net.PartyState.Near n = near.get(i);
+            int ry = ly + i * 18;
+            if (this.over(x + PAD - 3, ry - 1, right + 3, ry + 15)) {
+               g.fill(x + PAD - 3, ry - 1, right + 3, ry + 15, 0x204FD8FF);
+            }
+            g.fill(x + PAD, ry + 1, x + PAD + 2, ry + 13, n.open() != 0 ? Ui.CYAN : Ui.FAINT);
+            Ui.text(g, this.font, Component.translatable("gui.solo_leveling.party.of", n.leader()), x + PAD + 7, ry + 3, n.open() != 0 ? Ui.TEXT : Ui.DIM);
+            Ui.textRight(g, this.font, Component.translatable("gui.solo_leveling.party.size", n.size(), Party.MAX_SIZE), right - 116, ry + 3, Ui.TEXT);
+            Ui.textRight(g, this.font, Component.translatable("hud.solo_leveling.hunt.distance", n.blocks()), right - 58, ry + 3, Ui.DIM);
+            this.chip(g, right - 48, ry + 1, 48, Component.translatable(n.open() != 0 ? "gui.solo_leveling.party.join" : "gui.solo_leveling.party.closed"), false,
+               n.open() != 0, Ui.CYAN, () -> this.action(Actions.PARTY_JOIN, n.id(), 0));
+         }
+         Ui.text(g, this.font, Component.translatable("gui.solo_leveling.party.hint", (int)Party.JOIN_RANGE), x + PAD, y + H - 31, Ui.FAINT);
+         Ui.text(g, this.font, Component.translatable("gui.solo_leveling.party.hint2", Party.MAX_SIZE), x + PAD, y + H - 20, Ui.FAINT);
+         return;
+      }
+      boolean checking = (state.flags() & Net.PartyState.CHECKING) != 0;
+      boolean engaged = (state.flags() & Net.PartyState.ENGAGED) != 0;
+      java.util.UUID self = player.getUUID();
+      List<Net.PartyState.Member> members = state.members();
+      boolean lead = false;
+      for (Net.PartyState.Member m : members) {
+         lead |= m.id().equals(self) && m.is(Net.PartyState.LEADER);
+      }
+      int pitch = 33;
+      int x0 = x + PAD - 3;
+      int x1 = right + 3;
+      for (int i = 0; i < Party.MAX_SIZE; i++) {
+         int ry = cy + i * pitch;
+         if (i >= members.size()) {
+            g.renderOutline(x0, ry, x1 - x0, 29, 0xFF1F3348);
+            Ui.textCentered(g, this.font, Component.translatable("gui.solo_leveling.party.slot"), x + W / 2, ry + 11, Ui.FAINT);
+            continue;
+         }
+         Net.PartyState.Member m = members.get(i);
+         boolean me = m.id().equals(self);
+         boolean online = m.is(Net.PartyState.ONLINE);
+         Rank rank = PartyClient.rank(m.rank());
+         int color = online ? rank.color : Ui.FAINT;
+         g.fill(x0, ry, x1, ry + 29, me ? 0x284FD8FF : 0x30102840);
+         g.renderOutline(x0, ry, x1 - x0, 29, Ui.alpha(color, me ? 0xD0 : 0x80));
+         g.fill(x0, ry, x0 + 2, ry + 29, color);
+         int nx = x + PAD + 6;
+         if (m.is(Net.PartyState.LEADER)) {
+            PartyClient.leaderMark(g, nx, ry + 4);
+            nx += 9;
+         }
+         Ui.text(g, this.font, Component.literal(m.name()), nx, ry + 4, online ? Ui.TEXT : Ui.DIM);
+         nx += this.font.width(m.name()) + 5;
+         if (me) {
+            Ui.text(g, this.font, Component.translatable("gui.solo_leveling.party.you"), nx, ry + 4, Ui.DIM);
+         }
+         if (online) {
+            Ui.textRight(g, this.font, Component.translatable("gui.solo_leveling.party.level", m.level(), rank.name()), right, ry + 4, color);
+         }
+         int bx = x + PAD + 6;
+         Component away = PartyClient.away(m);
+         if (away != null) {
+            Ui.text(g, this.font, away, bx, ry + 17, m.is(Net.PartyState.DOWN) ? PartyClient.RED : Ui.FAINT);
+         } else {
+            Ui.bar(g, bx, ry + 17, 120, 7, m.health(), 0xFFFF6B6B, 0xFFA02030);
+            if (!me) {
+               double dx = m.x() + 0.5 - player.getX();
+               double dz = m.z() + 0.5 - player.getZ();
+               Ui.text(g, this.font, Component.translatable("hud.solo_leveling.hunt.distance", (int)Math.round(Math.sqrt(dx * dx + dz * dz))), bx + 127, ry + 17, Ui.DIM);
+            }
+         }
+         if (checking) {
+            int answer = m.ready();
+            PartyClient.mark(g, right - 9, ry + 16, answer);
+            Ui.textRight(g, this.font, Component.translatable("gui.solo_leveling.party.answer." + Math.clamp(answer, 1, 3)), right - 14, ry + 17,
+               answer == Party.YES ? PartyClient.GREEN : answer == Party.NO ? PartyClient.RED : Ui.DIM);
+         } else if (lead && !me) {
+            int index = i;
+            this.chip(g, right - 52, ry + 15, 52, Component.translatable("gui.solo_leveling.party.remove"), false, true, PartyClient.RED,
+               () -> this.action(Actions.PARTY_KICK, index, 0));
+         }
+      }
+      int by = cy + Party.MAX_SIZE * pitch + 1;
+      Ui.divider(g, x + PAD, right, by);
+      int half = (W - 2 * PAD - 6) / 2;
+      this.button(g, x + PAD, by + 7, half, Component.translatable(checking ? "gui.solo_leveling.party.checking" : "gui.solo_leveling.party.ready"),
+         !checking && members.size() > 1, Ui.CYAN, () -> this.action(Actions.PARTY_READY, 0, 0));
+      this.button(g, x + PAD + half + 6, by + 7, half, Component.translatable("gui.solo_leveling.party.leave"), true, PartyClient.RED,
+         () -> this.action(Actions.PARTY_LEAVE, 0, 0));
+      Ui.text(g, this.font, Component.translatable("gui.solo_leveling.party.share", (int)Party.SHARE_RANGE), x + PAD, by + 32, Ui.FAINT);
+      Ui.text(g, this.font, Component.translatable(engaged ? "gui.solo_leveling.party.fighting" : "gui.solo_leveling.party.hint", (int)Party.JOIN_RANGE), x + PAD, by + 43,
+         engaged ? Ui.GOLD : Ui.FAINT);
+   }
+
+   // ---------------------------------------------------------------- raids
+
+   private void row(GuiGraphics g, int x, int y, String label, Component value, int color) {
+      Ui.text(g, this.font, Component.translatable(label), x + PAD, y, Ui.DIM);
+      Ui.text(g, this.font, value, x + PAD + 62, y, color);
+   }
+
+   /** The raid the hunter stands before or is inside: its name and rank, what is known of it, and the way in. Returns where the page goes on. */
+   private int raidPanel(GuiGraphics g, LocalPlayer player, PlayerData data, int x, int cy, int state) {
+      int right = x + W - PAD;
+      Raids.Info info = Raids.info(data);
+      Rank rank = PartyClient.rank(info.rank());
+      boolean inside = state == Raids.INSIDE;
+
+      // the rank, large, in its own box
+      int lw = 58;
+      int lx = right - lw;
+      g.fillGradient(lx, cy - 1, lx + lw, cy + 42, Ui.alpha(rank.color, 0x48), Ui.alpha(rank.color, 0x10));
+      g.renderOutline(lx, cy - 1, lw, 43, rank.color);
+      Ui.textScaled(g, this.font, Component.literal(rank.name()), lx + lw / 2.0F + 0.5F, cy + 5, 2.0F, rank.color);
+      Ui.textCentered(g, this.font, Component.translatable("gui.solo_leveling.raids.rank"), lx + lw / 2 + 1, cy + 28, Ui.TEXT);
+
+      int room = W - 2 * PAD - lw - 10;
+      float mid = x + PAD + room / 2.0F;
+      Ui.textCentered(g, this.font, Component.translatable(inside ? "gui.solo_leveling.raids.inside" : "gui.solo_leveling.raids.entrance"), (int)mid, cy, Ui.DIM);
+      String name = this.font.plainSubstrByWidth(Raids.title(info.id()).getString(), (int)(room / 1.5F));
+      Ui.textScaled(g, this.font, Component.literal(name), mid, cy + 12, 1.5F, Ui.BRIGHT);
+      com.sololeveling.Families.Family family = com.sololeveling.Families.Family.at(info.family());
+      Ui.textCentered(g, this.font, Component.translatable(family == null ? "gui.solo_leveling.raids.family.mixed" : family.key()), (int)mid, cy + 30,
+         family == null ? Ui.DIM : family.color);
+      Ui.divider(g, x + PAD, right, cy + 48);
+
+      int ry = cy + 55;
+      if (!inside) {
+         this.row(g, x, ry, "gui.solo_leveling.raids.grade", Component.empty(), Ui.TEXT);
+         for (int i = 0; i < Raids.MAX_GRADE; i++) {
+            boolean lit = i < info.grade();
+            g.fill(x + PAD + 62 + i * 8, ry + 1, x + PAD + 68 + i * 8, ry + 7, lit ? rank.color : 0x60102030);
+            g.renderOutline(x + PAD + 62 + i * 8, ry + 1, 6, 6, lit ? Ui.alpha(rank.color, 0xFF) : 0xFF3A566E);
+         }
+         Ui.text(g, this.font, Component.translatable("gui.solo_leveling.raids.grade." + Math.clamp(info.grade(), 1, Raids.MAX_GRADE)), x + PAD + 108, ry, Ui.TEXT);
+         this.row(g, x, ry + 12, "gui.solo_leveling.raids.boss", Component.translatable(info.boss() ? "gui.solo_leveling.raids.boss.yes" : "gui.solo_leveling.raids.boss.no"),
+            info.boss() ? Ui.GOLD : Ui.DIM);
+         int size = PartyClient.state.members().size();
+         this.row(g, x, ry + 24, "gui.solo_leveling.raids.party",
+            size > 1 ? Component.translatable("gui.solo_leveling.raids.party.many", size) : Component.translatable("gui.solo_leveling.raids.party.alone"), Ui.TEXT);
+         boolean above = info.rank() > Sys.rank(data).ordinal();
+         Ui.text(g, this.font, above ? Component.translatable("gui.solo_leveling.raids.above", rank.name()) : Component.translatable("gui.solo_leveling.raids.rule", Raids.MAX_DEATHS),
+            x + PAD, ry + 39, above ? PartyClient.RED : Ui.FAINT);
+         this.button(g, x + PAD, ry + 52, W - 2 * PAD, Component.translatable(size > 1 ? "gui.solo_leveling.raids.enter.party" : "gui.solo_leveling.raids.enter"), true,
+            rank.color, () -> this.action(Actions.RAID_ENTER, 0, 0));
+         return ry + 78;
+      }
+      long time = player.level().getGameTime();
+      this.row(g, x, ry, "hud.solo_leveling.raid.time", Component.literal(Raids.clock(time - data.time("raid.since"))), Ui.TEXT);
+      this.row(g, x, ry + 12, "gui.solo_leveling.raids.monsters", Component.translatable("gui.solo_leveling.raids.alive", data.num("raid.mobs")), Ui.TEXT);
+      this.row(g, x, ry + 24, "hud.solo_leveling.raid.kills", Component.literal(Integer.toString(data.num("raid.kills"))), Ui.TEXT);
+      this.row(g, x, ry + 36, "hud.solo_leveling.raid.deaths", Component.empty(), Ui.TEXT);
+      RaidHud.deaths(g, x + PAD + 62, ry + 37, data.num("raid.deaths"));
+      Ui.text(g, this.font, Component.translatable("gui.solo_leveling.raids.rule.short"), x + PAD + 62 + 26, ry + 36, Ui.FAINT);
+      int boss = data.num("raid.boss");
+      if (boss == Raids.BOSS_ALIVE) {
+         this.row(g, x, ry + 48, "gui.solo_leveling.raids.boss", Component.empty(), Ui.TEXT);
+         int hp = data.num("raid.boss.hp");
+         Ui.bar(g, x + PAD + 62, ry + 48, 140, 8, hp / 100.0F, 0xFFFF6B6B, 0xFFA02030);
+         Ui.textRight(g, this.font, Component.literal(hp + "%"), right, ry + 48, Ui.TEXT);
+      } else {
+         this.row(g, x, ry + 48, "gui.solo_leveling.raids.boss",
+            Component.translatable(boss == Raids.BOSS_DEAD ? "hud.solo_leveling.raid.boss.dead" : "gui.solo_leveling.raids.boss.no"), boss == Raids.BOSS_DEAD ? Ui.GOLD : Ui.DIM);
+      }
+      return ry + 66;
+   }
+
+   private void raidsPage(GuiGraphics g, LocalPlayer player, PlayerData data, int x, int y) {
+      int right = x + W - PAD;
+      int cy = y + TOP;
+      int state = Raids.state(data);
+      int ly = state == Raids.NONE ? cy - 2 : this.raidPanel(g, player, data, x, cy, state);
+      List<Raids.Entry> log = Raids.log(data);
+      ly = this.guideHeading(g, x, ly, "gui.solo_leveling.raids.log");
+      if (log.isEmpty()) {
+         Ui.text(g, this.font, Component.translatable("gui.solo_leveling.raids.log.none"), x + PAD, ly + 3, Ui.FAINT);
+         Ui.text(g, this.font, Component.translatable("gui.solo_leveling.raids.log.none2"), x + PAD, ly + 14, Ui.FAINT);
+      }
+      for (int i = 0; i < log.size() && ly + i * 13 + 11 <= y + H - 22; i++) {
+         Raids.Entry entry = log.get(i);
+         int ry = ly + 2 + i * 13;
+         Rank rank = PartyClient.rank(entry.rank());
+         PartyClient.mark(g, x + PAD, ry, entry.cleared() ? Party.YES : Party.NO);
+         Ui.text(g, this.font, Component.literal(rank.name()), x + PAD + 14, ry + 1, rank.color);
+         Ui.text(g, this.font, Component.literal(this.font.plainSubstrByWidth(Raids.title(entry.id()).getString(), 132)), x + PAD + 26, ry + 1, entry.cleared() ? Ui.TEXT : Ui.DIM);
+         Ui.textRight(g, this.font, Component.translatable("gui.solo_leveling.raids.kills", entry.kills()), right - 46, ry + 1, Ui.DIM);
+         Ui.textRight(g, this.font, Component.literal(Raids.clock(entry.ticks())), right, ry + 1, Ui.TEXT);
+      }
+      Ui.text(g, this.font, Component.translatable("gui.solo_leveling.raids.total", data.num("raid.cleared")), x + PAD, y + H - 20, Ui.FAINT);
+   }
+
+   // ---------------------------------------------------------------- bosses
+
+   private static final int BOSS_ROW = 13;
+
+   /** The boss ladder: every boss by name, grouped by mod, ticked once beaten. The list scrolls. */
+   private void bossesPage(GuiGraphics g, PlayerData data, int x, int y) {
+      int right = x + W - PAD;
+      int cy = y + TOP;
+      List<BossLadder.Row> rows = BossLadder.rows();
+      net.minecraft.nbt.CompoundTag beaten = data.extra.getCompound("bosses");
+      int done = 0;
+      for (BossLadder.Row row : rows) {
+         done += !row.heading() && beaten.getInt(row.id()) > 0 ? 1 : 0;
+      }
+      int total = BossLadder.count();
+      Component tally = Component.translatable("gui.solo_leveling.bosses.beaten", done, total);
+      Ui.text(g, this.font, tally, x + PAD, cy, Ui.TEXT);
+      int barX = x + PAD + this.font.width(tally) + 10;
+      Ui.bar(g, barX, cy + 2, right - barX, 5, total == 0 ? 0.0F : done / (float)total, 0xFFFFD866, 0xFFB8860B);
+      int listTop = cy + 14;
+      int listBottom = y + H - 24;
+      Ui.text(g, this.font, Component.translatable("gui.solo_leveling.bosses.hint"), x + PAD, y + H - 20, Ui.FAINT);
+      if (rows.isEmpty()) {
+         Ui.text(g, this.font, Component.translatable("gui.solo_leveling.bosses.none"), x + PAD, listTop + 4, Ui.FAINT);
+         return;
+      }
+      int view = listBottom - listTop;
+      int content = rows.size() * BOSS_ROW;
+      this.bossMax = Math.max(0, content - view);
+      this.bossScroll = Math.clamp(this.bossScroll, 0, this.bossMax);
+      int listRight = this.bossMax > 0 ? right - 8 : right;
+      g.enableScissor(x + PAD - 2, listTop, right + 2, listBottom);
+      for (int i = 0; i < rows.size(); i++) {
+         int ry = listTop + i * BOSS_ROW - this.bossScroll;
+         if (ry + BOSS_ROW < listTop || ry > listBottom) {
+            continue;
+         }
+         BossLadder.Row row = rows.get(i);
+         if (row.heading()) {
+            Ui.text(g, this.font, row.name(), x + PAD, ry + 3, Ui.CYAN);
+            Ui.divider(g, x + PAD + this.font.width(row.name()) + 6, listRight, ry + 7);
+            continue;
+         }
+         int kills = beaten.getInt(row.id());
+         if (kills > 0) {
+            PartyClient.mark(g, x + PAD, ry + 1, Party.YES);
+         } else {
+            g.renderOutline(x + PAD, ry + 1, 9, 9, Ui.alpha(Ui.FAINT, 0xA0));
+         }
+         Ui.text(g, this.font, Component.literal(this.font.plainSubstrByWidth(row.name().getString(), 150)), x + PAD + 14, ry + 2, kills > 0 ? Ui.TEXT : Ui.DIM);
+         if (row.health() > 0) {
+            Ui.textRight(g, this.font, Component.translatable("gui.solo_leveling.bosses.hp", row.health()), listRight - 30, ry + 2, Ui.FAINT);
+         }
+         if (kills > 0) {
+            Ui.textRight(g, this.font, Component.translatable("gui.solo_leveling.bosses.kills", kills), listRight, ry + 2, Ui.GOLD);
+         }
+      }
+      g.disableScissor();
+      if (this.bossMax > 0) {
+         int thumb = Math.max(12, view * view / content);
+         int ty = listTop + (view - thumb) * this.bossScroll / this.bossMax;
+         g.fill(right - 2, listTop, right, listBottom, 0x30FFFFFF);
+         g.fill(right - 2, ty, right, ty + thumb, Ui.CYAN);
+      }
+   }
+
+   @Override
+   public boolean mouseScrolled(double mx, double my, double dx, double dy) {
+      if (this.page == Page.BOSSES && dy != 0.0) {
+         this.bossScroll = Math.clamp(this.bossScroll - (int)Math.round(dy * BOSS_ROW * 3), 0, this.bossMax);
+         return true;
+      }
+      return super.mouseScrolled(mx, my, dx, dy);
    }
 
    // ---------------------------------------------------------------- input
@@ -691,8 +1006,14 @@ public class StatusScreen extends Screen {
    /** The status key closes the window it opened. */
    @Override
    public boolean keyPressed(int key, int scan, int mods) {
-      if (SoloLevelingClient.STATUS.matches(key, scan)) {
-         this.onClose();
+      // a window's own key closes it; the other window's key switches to that one
+      boolean status = SoloLevelingClient.STATUS.matches(key, scan);
+      if (status || SoloLevelingClient.BOARD.matches(key, scan)) {
+         if (status == this.page.board()) {
+            this.minecraft.setScreen(status ? new StatusScreen() : board());
+         } else {
+            this.onClose();
+         }
          return true;
       }
       return super.keyPressed(key, scan, mods);

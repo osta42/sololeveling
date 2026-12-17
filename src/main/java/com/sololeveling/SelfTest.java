@@ -173,6 +173,11 @@ public final class SelfTest {
       this.rings(level, player, data);
       this.spire(level, player, data);
       this.floors(level, player, data);
+      this.party(level, player, data);
+      this.families();
+      this.raids(level, player, data);
+      this.registry(level, player, data);
+      this.bosses(level, player, data);
       this.spawnRise(level, player, data);
       this.check("about a third of spawner creatures are swapped for the pack's dungeon creatures", Dungeons.swaps(0.1F) && !Dungeons.swaps(0.5F)
          && Dungeons.pick(level, level.getRandom()) != null);
@@ -470,6 +475,12 @@ public final class SelfTest {
       int pointsBefore = data.points;
       this.check("three waves cleared: rank D", Sys.rank(data) == Rank.D && !Trials.active(player) && data.num("trial.wave") == 0);
       data.level = 30;
+      this.check("rank C is closed until some boss raid is cleared", Trials.needsBossRaid(data, Rank.C) && !Trials.needsBossRaid(data, Rank.D) && !Trials.begin(player)
+         && !Trials.active(player));
+      data.num("raid.boss.best", Rank.E.ordinal() + 1);
+      this.check("any boss raid opens C, but B asks for one of its own rank", !Trials.needsBossRaid(data, Rank.C) && Trials.needsBossRaid(data, Rank.B));
+      data.num("raid.boss.best", Rank.B.ordinal() + 1);
+      this.check("a cleared B-rank boss raid opens C and B, not A", !Trials.needsBossRaid(data, Rank.C) && !Trials.needsBossRaid(data, Rank.B) && Trials.needsBossRaid(data, Rank.A));
       this.check("the next trial is C", Trials.next(data) == Rank.C && Trials.begin(player));
       var left = Trials.wave(player);
       player.setPos(player.getX() + 100.0, player.getY(), player.getZ());
@@ -1034,5 +1045,362 @@ int levelWas = data.level;
       old.putBoolean("migrated", true);
       this.check("a phase 1 save still loads", PlayerData.CODEC.codec().parse(net.minecraft.nbt.NbtOps.INSTANCE, old).result().map(d -> d.level == 7).orElse(false));
       data.extra = new net.minecraft.nbt.CompoundTag();
+   }
+
+   private static FakePlayer hunter(ServerLevel level, String name, FakePlayer beside, java.util.Map<java.util.UUID, net.minecraft.server.level.ServerPlayer> all) {
+      FakePlayer hunter = FakePlayerFactory.get(level, new com.mojang.authlib.GameProfile(java.util.UUID.nameUUIDFromBytes(("sl-test-" + name).getBytes()), name));
+      hunter.setData(SoloLeveling.DATA, new PlayerData());
+      hunter.setPos(beside.getX() + 2.0, beside.getY(), beside.getZ());
+      hunter.setHealth(hunter.getMaxHealth());
+      all.put(hunter.getUUID(), hunter);
+      return hunter;
+   }
+
+   /** The raid registry: the list, levels, walking in, the raid's monsters, clearing, the refresh, saving. */
+   private void registry(ServerLevel level, FakePlayer player, PlayerData data) {
+      RaidRegistry.reset();
+      var lookupWas = Party.lookup;
+      Party.lookup = id -> id.equals(player.getUUID()) ? player : null;
+      this.check("the raid list is read (" + RaidRegistry.listed() + ")", RaidRegistry.listed() > 100);
+      RaidRegistry.Def arena = RaidRegistry.def(net.minecraft.resources.ResourceLocation.parse("cataclysm:burning_arena"));
+      this.check("a boss seat is grade 5 with a boss", arena != null && arena.grade() == 5 && arena.boss());
+      boolean sound = true;
+      for (RaidRegistry.Def def : RaidRegistry.all().values()) {
+         sound &= def.grade() >= 1 && def.grade() <= Raids.MAX_GRADE && def.family() >= 0 && def.family() <= Families.Family.values().length;
+      }
+      this.check("every raid has a grade and a known family", sound);
+      this.check("a raid's level comes from the land, its grade and its dimension", RaidRegistry.raidLevel(0, 1, false, false) == 1
+         && RaidRegistry.raidLevel(0, 5, false, false) == 60 && RaidRegistry.raidLevel(90, 1, false, false) == 90 && RaidRegistry.raidLevel(0, 3, true, false) == 33
+         && RaidRegistry.raidLevel(0, 3, false, true) == 40);
+      this.check("a boss seat is never below rank A", Rank.of(RaidRegistry.raidLevel(0, 5, false, false)) == Rank.A && Rank.of(RaidRegistry.raidLevel(0, 1, false, false)) == Rank.E);
+      this.check("a raid's monsters stay near its level", RaidRegistry.mobLevel(60, Events.Category.MONSTER, 0.0F) == 54
+         && RaidRegistry.mobLevel(60, Events.Category.MONSTER, 1.0F) == 66 && Math.abs(RaidRegistry.mobLevel(60, Events.Category.BOSS, 0.5F) - 68) <= 1);
+      this.check("no ordinary hit takes more than 60% of a hunter's health", RaidRegistry.cap(50.0F, 20.0F) == 12.0F && RaidRegistry.cap(5.0F, 20.0F) == 5.0F);
+
+      int px = player.blockPosition().getX();
+      int py = player.blockPosition().getY();
+      int pz = player.blockPosition().getZ();
+      var box = new net.minecraft.world.level.levelgen.structure.BoundingBox(px - 8, py - 2, pz - 8, px + 8, py + 6, pz + 8);
+      var chunk = new net.minecraft.world.level.ChunkPos(player.blockPosition());
+      var cryptId = net.minecraft.resources.ResourceLocation.parse("solo_leveling:test_crypt");
+      RaidRegistry.Def cryptDef = new RaidRegistry.Def(2, 1, false);
+      RaidRegistry.Instance crypt = RaidRegistry.open(level, cryptId, cryptDef, box, chunk);
+      this.check("a raid found for the first time takes its level and is remembered (" + crypt.level() + ")", crypt.level() == 10 && RaidRegistry.remembered() == 1
+         && RaidRegistry.open(level, cryptId, cryptDef, box, chunk) == crypt && Raids.state(data) == Raids.NONE);
+      this.check("walking in shows the entrance panel", RaidRegistry.arrive(player, crypt) && Raids.state(data) == Raids.ENTRANCE
+         && Raids.info(data).equals(new Raids.Info("solo_leveling:test_crypt", Rank.D.ordinal(), 2, 1, false)) && RaidRegistry.of(player) == crypt);
+      java.util.List<Zombie> zombies = new java.util.ArrayList<>();
+      for (int i = 0; i < 3; i++) {
+         Zombie zombie = EntityType.ZOMBIE.create(level);
+         zombie.moveTo(px + 2.5 + i, py, pz + 2.5, 0.0F, 0.0F);
+         level.addFreshEntity(zombie);
+         zombies.add(zombie);
+      }
+      var outsider = EntityType.HUSK.create(level);
+      outsider.moveTo(px + 40.5, py, pz + 0.5, 0.0F, 0.0F);
+      level.addFreshEntity(outsider);
+      this.check("a hunter alone walks in", Raids.request(player) && Raids.state(data) == Raids.INSIDE);
+      boolean levelled = true;
+      for (Zombie zombie : zombies) {
+         levelled &= Mobs.level(zombie) >= 9 && Mobs.level(zombie) <= 11;
+      }
+      this.check("its monsters take the raid's level and are counted (" + data.num("raid.mobs") + ")", levelled && data.num("raid.mobs") == 3
+         && !outsider.getPersistentData().contains("solo_leveling.raid"));
+      for (int i = 0; i < 2; i++) {
+         RaidRegistry.onKill(player, zombies.get(i), 40L);
+         zombies.get(i).discard();
+      }
+      RaidRegistry.onKill(player, outsider, 40L);
+      RaidRegistry.scan(level, crypt);
+      this.check("kills inside count for the hunter and the raid, and two do not clear it", data.num("raid.kills") == 2 && crypt.kills() == 2
+         && data.extra.getLong("raid.xp") == 80L && Raids.state(data) == Raids.INSIDE && data.num("raid.mobs") == 1);
+      crypt.mobs = RaidRegistry.MAX_MOBS;
+      this.check("past 50 monsters nothing more spawns", RaidRegistry.full(crypt));
+      RaidRegistry.onKill(player, zombies.get(2), 40L);
+      zombies.get(2).discard();
+      RaidRegistry.scan(level, crypt);
+      this.check("with nothing left alive a small raid is cleared", Raids.state(data) == Raids.NONE && Raids.log(data).getFirst().cleared()
+         && Raids.log(data).getFirst().id().equals("solo_leveling:test_crypt") && Raids.log(data).getFirst().kills() == 3 && crypt.cleared() && RaidRegistry.of(player) == null);
+      this.check("a cleared raid offers nothing", !RaidRegistry.arrive(player, RaidRegistry.open(level, cryptId, cryptDef, box, chunk)) && Raids.state(data) == Raids.NONE);
+      long real = System.currentTimeMillis();
+      RaidRegistry.clock = () -> real + RaidRegistry.REFRESH_MS + 1L;
+      RaidRegistry.Instance again = RaidRegistry.open(level, cryptId, cryptDef, box, chunk);
+      this.check("after two real days it can be raided again", RaidRegistry.arrive(player, again) && again.kills() == 0 && !again.cleared() && Raids.state(data) == Raids.ENTRANCE);
+      RaidRegistry.clock = System::currentTimeMillis;
+      RaidRegistry.leave(player);
+      this.check("walking away takes the panel down", Raids.state(data) == Raids.NONE && RaidRegistry.of(player) == null);
+
+      var seatId = net.minecraft.resources.ResourceLocation.parse("solo_leveling:test_seat");
+      RaidRegistry.Def seatDef = new RaidRegistry.Def(5, 0, true);
+      RaidRegistry.Instance seat = RaidRegistry.open(level, seatId, seatDef, box, chunk);
+      RaidRegistry.arrive(player, seat);
+      Raids.request(player);
+      seat.saved.kills = 500;
+      RaidRegistry.scan(level, seat);
+      this.check("kills alone never clear a raid that has a boss", Raids.state(data) == Raids.INSIDE && Raids.info(data).rank() == Rank.A.ordinal()
+         && data.num("raid.boss") == Raids.BOSS_ALIVE);
+      seat.saved.bossDead = true;
+      RaidRegistry.scan(level, seat);
+      this.check("the boss's death clears it", Raids.state(data) == Raids.NONE && Raids.log(data).getFirst().cleared() && Raids.log(data).getFirst().boss() == Raids.BOSS_DEAD
+         && seat.cleared());
+      this.check("and counts as a boss raid of its rank for the rank trials", Raids.bossRaidCleared(data, Rank.A) && !Raids.bossRaidCleared(data, Rank.S));
+      net.minecraft.nbt.CompoundTag saved = RaidRegistry.write(new net.minecraft.nbt.CompoundTag());
+      RaidRegistry.read(saved);
+      RaidRegistry.Instance reread = RaidRegistry.open(level, seatId, seatDef, box, chunk);
+      this.check("raids are saved with the world", reread != seat && reread.cleared() && reread.kills() == 500 && reread.level() == 60);
+      // the real lookup: a mineshaft's start is put in the world, and a hunter stands in it
+      var structures = level.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.STRUCTURE);
+      var mineshaft = structures.get(net.minecraft.resources.ResourceLocation.parse("minecraft:mineshaft"));
+      var shaftChunk = new net.minecraft.world.level.ChunkPos(chunk.x + 12, chunk.z);
+      var generator = level.getChunkSource().getGenerator();
+      var shaft = mineshaft.generate(level.registryAccess(), generator, generator.getBiomeSource(), level.getChunkSource().randomState(), level.getStructureManager(),
+         level.getSeed(), shaftChunk, 0, level, biome -> true);
+      this.check("the test mineshaft generates", shaft.isValid());
+      if (shaft.isValid()) {
+         net.minecraft.core.BlockPos middle = shaft.getBoundingBox().getCenter();
+         level.getChunk(shaftChunk.x, shaftChunk.z).setStartForStructure(mineshaft, shaft);
+         level.getChunk(middle.getX() >> 4, middle.getZ() >> 4).addReferenceForStructure(mineshaft, shaftChunk.toLong());
+         FakePlayer scout = hunter(level, "Scout", player, new java.util.HashMap<>());
+         scout.setPos(middle.getX() + 0.5, middle.getY(), middle.getZ() + 0.5);
+         RaidRegistry.Instance found = RaidRegistry.find(scout);
+         this.check("a hunter standing in a listed structure is at a raid", found != null && found.id.toString().equals("minecraft:mineshaft") && found.def.grade() == 2
+            && found.level() == 10 && RaidRegistry.arrive(scout, found) && Raids.state(Sys.data(scout)) == Raids.ENTRANCE);
+         scout.setPos(middle.getX() + 0.5, middle.getY(), middle.getZ() + 1000.5);
+         RaidRegistry.look(scout);
+         this.check("and no longer once they have walked off", RaidRegistry.find(scout) == null && Raids.state(Sys.data(scout)) == Raids.NONE && RaidRegistry.of(scout) == null);
+      }
+      outsider.discard();
+      RaidRegistry.reset();
+      Party.lookup = lookupWas;
+   }
+
+   /** The boss ladder: what it lists, and what counts as beating a boss. */
+   private void bosses(ServerLevel level, FakePlayer player, PlayerData data) {
+      java.util.List<Bosses.Entry> list = Bosses.list();
+      boolean sorted = true;
+      boolean dragon = false;
+      for (int i = 0; i < list.size(); i++) {
+         sorted &= i == 0 || list.get(i - 1).health() <= list.get(i).health();
+         dragon |= list.get(i).id().equals("minecraft:ender_dragon") && list.get(i).health() == 200;
+      }
+      this.check("the ladder lists the installed bosses, weakest first (" + list.size() + ")", list.size() >= 4 && sorted && dragon);
+      data.extra.remove("bosses");
+      var warden = EntityType.WARDEN.create(level);
+      var zombie = EntityType.ZOMBIE.create(level);
+      Bosses.onKill(player, warden, java.util.List.of());
+      Bosses.onKill(player, warden, java.util.List.of(player.getUUID()));
+      Bosses.onKill(player, zombie, java.util.List.of());
+      this.check("a beaten boss is counted each time, an ordinary monster never", Bosses.kills(data, "minecraft:warden") == 2 && Bosses.beaten(data) == 1
+         && Bosses.kills(data, "minecraft:zombie") == 0);
+      data.extra.remove("bosses");
+   }
+
+   /** Parties: open joining, the size limit, the XP split, ready checks, summons, leaving mid-fight, saving. */
+   private void party(ServerLevel level, FakePlayer player, PlayerData data) {
+      Party.reset();
+      java.util.Map<java.util.UUID, net.minecraft.server.level.ServerPlayer> all = new java.util.HashMap<>();
+      var lookupWas = Party.lookup;
+      Party.lookup = all::get;
+      var moverWas = Party.mover;
+      Party.mover = (hunter, world, x, y, z) -> hunter.setPos(x, y, z);
+      FakePlayer a = hunter(level, "Ash", player, all);
+      FakePlayer b = hunter(level, "Bryn", player, all);
+      FakePlayer c = hunter(level, "Cole", player, all);
+      FakePlayer d = hunter(level, "Dara", player, all);
+      FakePlayer e = hunter(level, "Eli", player, all);
+
+      // ---- making and joining
+      this.check("a hunter makes a party and leads it", Party.create(a) == Party.Result.OK && Party.of(a) != null && Party.of(a).leader.equals(a.getUUID()));
+      this.check("not a second one", Party.create(a) == Party.Result.IN_PARTY);
+      Party.Group group = Party.of(a);
+      b.setPos(a.getX() + 200.0, a.getY(), a.getZ());
+      this.check("too far away to join", Party.join(b, group) == Party.Result.TOO_FAR && Party.of(b) == null);
+      b.setPos(a.getX() + 2.0, a.getY(), a.getZ());
+      this.check("anyone nearby may join", Party.join(b, group) == Party.Result.OK && Party.sameParty(a, b));
+      this.check("four at most", Party.join(c, group) == Party.Result.OK && Party.join(d, group) == Party.Result.OK && group.size() == Party.MAX_SIZE
+         && Party.join(e, group) == Party.Result.FULL);
+      this.check("the page hears of a full party nearby", Party.state(e, true).near().size() == 1 && Party.state(e, true).near().getFirst().open() == 0
+         && Party.state(a, false).members().size() == 4 && Party.state(a, false).members().getFirst().is(Net.PartyState.LEADER));
+
+      // ---- XP: even inside a party, by damage between parties
+      for (FakePlayer hunter : new FakePlayer[] {a, b, c, d, e}) {
+         Sys.data(hunter).level = 50;
+         Sys.data(hunter).xp = 0L;
+      }
+      Zombie prey = EntityType.ZOMBIE.create(level);
+      prey.setPos(a.getX(), a.getY(), a.getZ());
+      Party.credit(prey, a, 20.0F);
+      Party.shareKill(a, prey, 400L);
+      this.check("a party's kill is split evenly (" + Sys.data(a).xp + ")", Sys.data(a).xp == 100L && Sys.data(b).xp == 100L && Sys.data(c).xp == 100L && Sys.data(d).xp == 100L);
+      Party.credit(prey, a, 20.0F);
+      Party.credit(prey, b, 10.0F);
+      Party.credit(prey, e, 10.0F);
+      Party.shareKill(b, prey, 400L);
+      this.check("between parties it follows the damage dealt (" + Sys.data(e).xp + ", " + Sys.data(a).xp + ")", Sys.data(e).xp == 100L && Sys.data(a).xp == 175L && Sys.data(d).xp == 175L);
+      d.setPos(a.getX() + 300.0, a.getY(), a.getZ());
+      Party.credit(prey, a, 5.0F);
+      Party.shareKill(a, prey, 300L);
+      this.check("a member far from the kill has no share", Sys.data(a).xp == 275L && Sys.data(d).xp == 175L);
+      d.setPos(a.getX() + 2.0, a.getY(), a.getZ());
+      Party.shareKill(e, prey, 60L);
+      this.check("a lone hunter's kill is all theirs", Sys.data(e).xp == 160L && Sys.data(a).xp == 275L);
+
+      // ---- ready check
+      boolean[] went = {false};
+      this.check("a lone hunter needs no check", Party.readyCheck(e, Party.GENERAL, 0, 0, () -> went[0] = true) && went[0]);
+      went[0] = false;
+      this.check("a party is asked first", Party.readyCheck(a, Party.RAID, 0, 0, () -> went[0] = true) && !went[0] && Party.readyState(group, b.getUUID()) == Party.WAITING
+         && Party.readyState(group, a.getUUID()) == Party.YES && Party.promptOf(b.getUUID()) != 0);
+      this.check("one check at a time", !Party.readyCheck(b, Party.RAID, 0, 0, () -> went[0] = true));
+      this.check("nobody answers for another", !Party.answer(c, Party.promptOf(b.getUUID()), true));
+      Party.answer(b, Party.promptOf(b.getUUID()), true);
+      Party.answer(c, Party.promptOf(c.getUUID()), true);
+      this.check("not until everyone is ready", !went[0] && Party.readyState(group, b.getUUID()) == Party.YES);
+      Party.answer(d, Party.promptOf(d.getUUID()), true);
+      this.check("everyone ready: it starts", went[0] && Party.readyState(group, b.getUUID()) == 0);
+      went[0] = false;
+      Party.readyCheck(a, Party.CAMP, 0, 0, () -> went[0] = true);
+      Party.answer(b, Party.promptOf(b.getUUID()), false);
+      this.check("one no ends the check", !went[0] && Party.readyState(group, c.getUUID()) == 0 && Party.promptOf(c.getUUID()) == 0);
+      Party.readyCheck(a, Party.FLOOR, 7, 0, () -> went[0] = true);
+      Party.answer(b, Party.promptOf(b.getUUID()), true);
+      for (int i = 0; i <= Party.READY_TICKS; i++) {
+         Party.onTick(null);
+      }
+      this.check("no answer in time counts as no", !went[0] && Party.readyState(group, c.getUUID()) == 0 && Party.promptOf(c.getUUID()) == 0);
+
+      // ---- summon
+      Party.crown = true;
+      a.setPos(100.0, a.getY(), 100.0);
+      b.setPos(120.0, a.getY(), 100.0);
+      c.setPos(4000.0, a.getY(), 100.0);
+      d.setPos(140.0, a.getY(), 100.0);
+      this.check("a summon asks the others, but not across the Hollow Crown's edge", Party.summon(a, Party.RAID, 0, 0) == 2 && Party.promptOf(c.getUUID()) == 0);
+      Party.answer(b, Party.promptOf(b.getUUID()), true);
+      Party.answer(d, Party.promptOf(d.getUUID()), false);
+      this.check("yes brings the hunter, no leaves them", Math.abs(b.getX() - 100.0) < 0.01 && Math.abs(d.getX() - 140.0) < 0.01 && Sys.data(b).num("summon.set") == 1);
+      this.check("afterwards they are sent back", Party.sendBack(b) && Math.abs(b.getX() - 120.0) < 0.01 && !Party.sendBack(b) && !Party.sendBack(d));
+      Party.crown = false;
+      for (FakePlayer hunter : new FakePlayer[] {a, b, c, d, e}) {
+         hunter.setPos(player.getX() + 2.0, player.getY(), player.getZ());
+      }
+
+      // ---- leaving, kicking, leading
+      this.check("only the leader removes a member", Party.kick(b, c.getUUID()) == Party.Result.NOT_LEADER && Party.kick(a, c.getUUID()) == Party.Result.OK && Party.of(c) == null
+         && group.size() == 3);
+      Party.engage(group);
+      this.check("nobody joins in the middle of a fight", Party.join(c, group) == Party.Result.FIGHTING && Party.kick(a, d.getUUID()) == Party.Result.FIGHTING);
+      double leftAt = d.getX();
+      this.check("leaving mid-fight: a spectator, where they stood", Party.leave(d) == Party.Result.OK && Party.of(d) == null && d.isSpectator() && Party.spectating(d)
+         && d.getX() == leftAt && Party.create(d) == Party.Result.FIGHTING);
+      Party.release(group);
+      this.check("when the fight ends they are on their feet again", Party.restore(d) && !d.isSpectator() && !Party.spectating(d) && !Party.restore(d));
+      this.check("the lead passes on when the leader leaves", Party.leave(a) == Party.Result.OK && group.leader.equals(b.getUUID()) && group.size() == 1 && !a.isSpectator());
+
+      // ---- saved with the world
+      Party.join(c, group);
+      var saved = new Party.Store().save(new net.minecraft.nbt.CompoundTag(), level.registryAccess());
+      Party.read(saved);
+      Party.Group loaded = Party.of(b);
+      this.check("parties survive a restart", loaded != null && loaded != group && loaded.leader.equals(b.getUUID()) && loaded.size() == 2 && Party.of(c) == loaded
+         && loaded.names.get(c.getUUID()).equals("Cole") && Party.of(a) == null);
+      Party.leave(b);
+      Party.leave(c);
+      this.check("an empty party is gone", Party.byId(loaded.id) == null && Party.state(e, true).near().isEmpty());
+
+      Party.reset();
+      Party.lookup = lookupWas;
+      Party.mover = moverWas;
+   }
+
+   /** Monster families: the file is sound, and what it says about the game's own mobs is right. */
+   private void families() {
+      this.check("the families file sorts mobs into all eight families", Families.listed() > 100 && Families.bossesListed() > 0);
+      this.check("no mob is listed twice: " + Families.doubles(), Families.doubles().isEmpty());
+      java.util.List<String> unknown = new java.util.ArrayList<>();
+      for (net.minecraft.resources.ResourceLocation id : Families.ids()) {
+         if (id.getNamespace().equals("minecraft") && !net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.containsKey(id)) {
+            unknown.add(id.toString());
+         }
+      }
+      this.check("every vanilla mob it names exists: " + unknown, unknown.isEmpty());
+      boolean pools = true;
+      for (Families.Family family : Families.Family.values()) {
+         for (net.minecraft.world.entity.EntityType<?> type : Families.pool(family)) {
+            pools &= Families.of(type) == family && !Families.boss(type);
+         }
+      }
+      this.check("a pool holds only its own family, and no boss", pools);
+      this.check("zombies and skeletons are undead, blazes are flame", Families.of(net.minecraft.world.entity.EntityType.ZOMBIE) == Families.Family.UNDEAD
+         && Families.of(net.minecraft.world.entity.EntityType.SKELETON) == Families.Family.UNDEAD && Families.of(net.minecraft.world.entity.EntityType.BLAZE) == Families.Family.FLAME);
+      this.check("the undead pool has vanilla mobs to pick from", Families.pool(Families.Family.UNDEAD).contains(net.minecraft.world.entity.EntityType.ZOMBIE)
+         && Families.pick(Families.Family.UNDEAD, net.minecraft.util.RandomSource.create(1L)) != null);
+      this.check("the wither and the dragon are bosses and come out of no pool", Families.boss(net.minecraft.world.entity.EntityType.WITHER)
+         && Families.boss(net.minecraft.world.entity.EntityType.ENDER_DRAGON));
+      this.check("a mob the file does not sort has no family", Families.of(net.minecraft.world.entity.EntityType.COW) == null && Families.of(net.minecraft.world.entity.EntityType.ARMOR_STAND) == null);
+      this.check("family numbers: 1 to 8, and 0 is none", Families.Family.at(0) == null && Families.Family.at(1) == Families.Family.UNDEAD && Families.Family.at(8) == Families.Family.VOID
+         && Families.Family.at(9) == null);
+   }
+
+   /** The raid record behind the raid screens: entrance, tracker, deaths, results and the log. */
+   private void raids(ServerLevel level, FakePlayer player, PlayerData data) {
+      Raids.Info info = new Raids.Info("cataclysm:burning_arena", Rank.A.ordinal(), 5, 6, true);
+      this.check("nothing is tracked before a raid", Raids.state(data) == Raids.NONE && !Raids.enter(player) && Raids.finish(player, true) == null && !Raids.death(player));
+      this.check("standing at an entrance shows its panel", Raids.offer(player, info) && Raids.state(data) == Raids.ENTRANCE && Raids.info(data).equals(info));
+      this.check("a raid is named from its structure", Raids.title("cataclysm:burning_arena").getString().equals("Burning Arena")
+         && Raids.title("betterdungeons:small/skeleton_dungeon").getString().equals("Skeleton Dungeon"));
+      Raids.withdraw(player);
+      this.check("walking away clears it", Raids.state(data) == Raids.NONE && !data.extra.contains("raid.id"));
+      Raids.offer(player, info);
+      this.check("a hunter alone walks straight in", Raids.request(player) && Raids.state(data) == Raids.INSIDE && !Raids.offer(player, info));
+      Raids.progress(player, 14, 100);
+      Raids.kill(player, 120L);
+      Raids.kill(player, 80L);
+      this.check("the tracker counts monsters, kills and XP", data.num("raid.mobs") == 14 && data.num("raid.kills") == 2 && data.extra.getLong("raid.xp") == 200L
+         && data.num("raid.boss") == Raids.BOSS_ALIVE);
+      this.check("the third death moves the gear, and the count starts again", !Raids.death(player) && !Raids.death(player) && Raids.death(player) && data.num("raid.deaths") == 0
+         && !Raids.death(player) && data.num("raid.deaths") == 1);
+      Raids.progress(player, 3, 0);
+      this.check("the boss falls", data.num("raid.boss") == Raids.BOSS_DEAD && data.num("raid.boss.hp") == 0);
+      Raids.Entry entry = Raids.finish(player, true);
+      this.check("a clear is summed up", entry != null && entry.cleared() && entry.kills() == 2 && entry.deaths() == 4 && entry.xp() == 200L && entry.boss() == Raids.BOSS_DEAD
+         && entry.rank() == Rank.A.ordinal());
+      this.check("and written to the log, with the results box up", Raids.state(data) == Raids.NONE && Raids.log(data).size() == 1 && Raids.log(data).getFirst().equals(entry)
+         && data.time("raid.result.until") > level.getGameTime() && data.num("raid.cleared") == 1 && !data.extra.contains("raid.deaths.all"));
+      for (int i = 0; i < Raids.LOG_SIZE + 3; i++) {
+         Raids.offer(player, new Raids.Info("minecraft:dungeon_" + i, 0, 1, 0, false));
+         Raids.enter(player);
+         Raids.finish(player, false);
+      }
+      java.util.List<Raids.Entry> log = Raids.log(data);
+      this.check("the log keeps the newest raids only", log.size() == Raids.LOG_SIZE && log.getFirst().id().equals("minecraft:dungeon_" + (Raids.LOG_SIZE + 2)) && !log.getFirst().cleared()
+         && log.getFirst().boss() == Raids.BOSS_NONE && data.num("raid.cleared") == 1);
+      this.check("the clock reads m:ss, then h:mm:ss", Raids.clock(20L * 75L).equals("1:15") && Raids.clock(20L * 3725L).equals("1:02:05"));
+
+      // a party goes in after its ready check
+      Party.reset();
+      java.util.Map<java.util.UUID, net.minecraft.server.level.ServerPlayer> all = new java.util.HashMap<>();
+      var lookupWas = Party.lookup;
+      Party.lookup = all::get;
+      FakePlayer a = hunter(level, "Ash", player, all);
+      FakePlayer b = hunter(level, "Bryn", player, all);
+      FakePlayer c = hunter(level, "Cole", player, all);
+      Party.create(a);
+      Party.join(b, Party.of(a));
+      Party.join(c, Party.of(a));
+      Raids.offer(a, info);
+      Raids.offer(b, info);
+      this.check("in a party the Enter button starts a ready check", Raids.request(a) && Raids.state(Sys.data(a)) == Raids.ENTRANCE && Party.promptOf(b.getUUID()) != 0);
+      Party.answer(b, Party.promptOf(b.getUUID()), true);
+      Party.answer(c, Party.promptOf(c.getUUID()), true);
+      this.check("everyone at the entrance goes in together; a member elsewhere does not", Raids.state(Sys.data(a)) == Raids.INSIDE && Raids.state(Sys.data(b)) == Raids.INSIDE
+         && Raids.state(Sys.data(c)) == Raids.NONE);
+      Party.reset();
+      Party.lookup = lookupWas;
+      for (String key : new java.util.ArrayList<>(data.extra.getAllKeys())) {
+         if (key.startsWith("raid.")) {
+            data.extra.remove(key);
+         }
+      }
    }
 }

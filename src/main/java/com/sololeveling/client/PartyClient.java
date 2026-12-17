@@ -1,0 +1,235 @@
+package com.sololeveling.client;
+
+import com.sololeveling.Actions;
+import com.sololeveling.Net;
+import com.sololeveling.Party;
+import com.sololeveling.Rank;
+import java.util.List;
+import java.util.UUID;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvents;
+import net.neoforged.neoforge.network.PacketDistributor;
+
+/**
+ * The party as this client knows it: the other members' frames on the left of the HUD, and the System's yes or no
+ * question (a ready check, a summon) with the two keys that answer it.
+ */
+final class PartyClient {
+   static final int FRAME_W = 104;
+   static final int FRAME_H = 24;
+   static final int PROMPT_W = 196;
+   static final int PROMPT_H = 56;
+   static final int GREEN = 0xFF6BE59A;
+   static final int RED = 0xFFFF6B6B;
+   private static final Net.PartyState NONE = new Net.PartyState(0, List.of(), List.of(), 0);
+
+   static Net.PartyState state = NONE;
+   /** Parties near enough to join, as of the last time the Party page asked. */
+   static List<Net.PartyState.Near> near = List.of();
+   static Net.Prompt prompt;
+   private static long promptAt;
+   private static long promptUntil;
+
+   private PartyClient() {
+   }
+
+   /** The client self-test shows a made-up party: nothing the server says replaces it while this is set. */
+   static boolean hold;
+
+   static void onState(Net.PartyState next) {
+      if (hold) {
+         return;
+      }
+      state = next;
+      if (next.id() != 0) {
+         near = List.of();
+      } else if ((next.flags() & Net.PartyState.WITH_NEAR) != 0) {
+         near = next.near();
+      }
+   }
+
+   static void onPrompt(Net.Prompt next) {
+      if (next.kind() == Party.PROMPT_CLOSE) {
+         if (prompt != null && prompt.id() == next.id()) {
+            prompt = null;
+         }
+         return;
+      }
+      prompt = next;
+      promptAt = System.currentTimeMillis();
+      promptUntil = promptAt + next.ticks() * 50L;
+      Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_CHIME, 1.3F));
+   }
+
+   static void clear() {
+      state = NONE;
+      near = List.of();
+      prompt = null;
+   }
+
+   /** The question on screen, or null once it has run out. */
+   static Net.Prompt asked() {
+      if (prompt != null && System.currentTimeMillis() > promptUntil) {
+         prompt = null;
+      }
+      return prompt;
+   }
+
+   /** Answers the question on screen. Returns false when there is none. */
+   static boolean answer(boolean yes) {
+      Net.Prompt open = asked();
+      if (open == null) {
+         return false;
+      }
+      PacketDistributor.sendToServer(new Net.Action(Actions.PROMPT_ANSWER, open.id(), yes ? 1 : 0));
+      Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, yes ? 1.5F : 0.9F));
+      prompt = null;
+      return true;
+   }
+
+   static Rank rank(int ordinal) {
+      return Rank.values()[Math.clamp(ordinal, 0, Rank.values().length - 1)];
+   }
+
+   /** What a member is doing when there is no health to show, or null when the bar is right. */
+   static Component away(Net.PartyState.Member member) {
+      if (!member.is(Net.PartyState.ONLINE)) {
+         return Component.translatable("gui.solo_leveling.party.away");
+      }
+      if (member.is(Net.PartyState.DOWN)) {
+         return Component.translatable("gui.solo_leveling.party.fallen");
+      }
+      return member.is(Net.PartyState.SAME_WORLD) ? null : Component.translatable("gui.solo_leveling.party.elsewhere");
+   }
+
+   // ---------------------------------------------------------------- HUD
+
+   /** Draws a frame for every other member from y down, and returns where the next box may start. */
+   static int frames(GuiGraphics g, Minecraft mc, int y) {
+      if (state.id() == 0 || mc.player == null || mc.gui.getDebugOverlay().showDebugScreen()) {
+         return y;
+      }
+      UUID self = mc.player.getUUID();
+      boolean checking = (state.flags() & Net.PartyState.CHECKING) != 0;
+      for (Net.PartyState.Member member : state.members()) {
+         if (member.id().equals(self)) {
+            continue;
+         }
+         frame(g, mc.font, member, 6, y, checking);
+         y += FRAME_H + 3;
+      }
+      return y;
+   }
+
+   private static void frame(GuiGraphics g, Font font, Net.PartyState.Member member, int x, int y, boolean checking) {
+      boolean online = member.is(Net.PartyState.ONLINE);
+      int color = online ? rank(member.rank()).color : Ui.FAINT;
+      g.fillGradient(x, y, x + FRAME_W, y + FRAME_H, 0xB00A1C36, 0xB0030A16);
+      g.renderOutline(x, y, FRAME_W, FRAME_H, Ui.alpha(color, 0xA0));
+      g.fill(x, y, x + 2, y + FRAME_H, color);
+      int nx = x + 7;
+      if (member.is(Net.PartyState.LEADER)) {
+         leaderMark(g, nx, y + 4);
+         nx += 8;
+      }
+      Component level = online ? Component.translatable("hud.solo_leveling.level", member.level()) : Component.empty();
+      int levelW = font.width(level);
+      int room = x + FRAME_W - 6 - levelW - 4 - nx;
+      String name = member.name();
+      if (font.width(name) > room) {
+         name = font.plainSubstrByWidth(name, room - font.width("..")) + "..";
+      }
+      g.drawString(font, name, nx, y + 4, online ? Ui.TEXT : Ui.DIM, true);
+      g.drawString(font, level, x + FRAME_W - 6 - levelW, y + 4, color, true);
+      int barW = FRAME_W - 14 - (checking ? 13 : 0);
+      Component away = away(member);
+      if (away != null) {
+         g.drawString(font, away, x + 7, y + 14, member.is(Net.PartyState.DOWN) ? RED : Ui.FAINT, true);
+      } else {
+         Ui.bar(g, x + 7, y + 15, barW, 5, member.health(), 0xFFFF6B6B, 0xFFA02030);
+      }
+      if (checking) {
+         mark(g, x + FRAME_W - 15, y + 13, member.ready());
+      }
+   }
+
+   /** A small gold diamond: the party's leader. */
+   static void leaderMark(GuiGraphics g, int x, int y) {
+      g.fill(x + 2, y, x + 3, y + 7, Ui.GOLD);
+      g.fill(x + 1, y + 1, x + 4, y + 6, Ui.GOLD);
+      g.fill(x, y + 2, x + 5, y + 5, Ui.GOLD);
+      g.fill(x + 2, y + 2, x + 3, y + 5, 0xFFFFF4C0);
+   }
+
+   /** A member's answer in a ready check, in a 9 by 9 square: waiting, yes or no. */
+   static void mark(GuiGraphics g, int x, int y, int answer) {
+      int color = answer == Party.YES ? GREEN : answer == Party.NO ? RED : Ui.DIM;
+      g.fill(x, y, x + 9, y + 9, Ui.alpha(color, 0x30));
+      g.renderOutline(x, y, 9, 9, Ui.alpha(color, 0xD0));
+      if (answer == Party.YES) {
+         g.fill(x + 2, y + 4, x + 3, y + 6, color);
+         g.fill(x + 3, y + 5, x + 4, y + 7, color);
+         g.fill(x + 4, y + 4, x + 5, y + 6, color);
+         g.fill(x + 5, y + 3, x + 6, y + 5, color);
+         g.fill(x + 6, y + 2, x + 7, y + 4, color);
+      } else if (answer == Party.NO) {
+         for (int i = 2; i <= 6; i++) {
+            g.fill(x + i, y + i, x + i + 1, y + i + 1, color);
+            g.fill(x + 8 - i, y + i, x + 9 - i, y + i + 1, color);
+         }
+      } else {
+         long beat = System.currentTimeMillis() / 300L % 3L;
+         for (int i = 0; i < 3; i++) {
+            g.fill(x + 2 + i * 2, y + 4, x + 3 + i * 2, y + 5, i == beat ? Ui.TEXT : Ui.DIM);
+         }
+      }
+   }
+
+   /** The System's question, at the right edge of the screen: who asks, what for, the time left and the two keys. */
+   static void renderPrompt(GuiGraphics g, Minecraft mc) {
+      Net.Prompt open = asked();
+      if (open == null) {
+         return;
+      }
+      Font font = mc.font;
+      long now = System.currentTimeMillis();
+      boolean summon = open.kind() == Party.PROMPT_SUMMON;
+      int color = summon ? Ui.GOLD : Ui.CYAN;
+      // slides in from the edge
+      float in = Math.clamp((now - promptAt) / 180.0F, 0.0F, 1.0F);
+      in = 1.0F - (1.0F - in) * (1.0F - in);
+      int purpose = Math.clamp(open.purpose(), 0, 4);
+      Component question = Component.translatable((summon ? "prompt.solo_leveling.summon." : "prompt.solo_leveling.ready.") + purpose, open.who());
+      // wide enough for the longest hunter name
+      int w = Math.max(PROMPT_W, font.width(question) + 18);
+      int x = g.guiWidth() - Math.round((w + 8) * in);
+      int y = g.guiHeight() / 2 - PROMPT_H - 16;
+      Ui.panel(g, x, y, w, PROMPT_H);
+      g.fill(x, y, x + 2, y + PROMPT_H, color);
+      long seconds = Math.max(0L, (promptUntil - now + 999L) / 1000L);
+      Ui.text(g, font, Component.translatable(summon ? "prompt.solo_leveling.summon" : "prompt.solo_leveling.ready"), x + 9, y + 6, color);
+      Ui.textRight(g, font, Component.translatable("prompt.solo_leveling.seconds", seconds), x + w - 8, y + 6, seconds <= 5L ? RED : Ui.DIM);
+      Ui.text(g, font, question, x + 9, y + 19, Ui.TEXT);
+      float left = Math.clamp((promptUntil - now) / (float)Math.max(1L, promptUntil - promptAt), 0.0F, 1.0F);
+      g.fill(x + 9, y + 31, x + w - 8, y + 32, 0xFF12304A);
+      g.fill(x + 9, y + 31, x + 9 + Math.round((w - 17) * left), y + 32, color);
+      int kx = keycap(g, font, x + 9, y + 38, SoloLevelingClient.ACCEPT.getTranslatedKeyMessage(),
+         Component.translatable(summon ? "prompt.solo_leveling.go" : "prompt.solo_leveling.yes"), GREEN);
+      keycap(g, font, kx + 12, y + 38, SoloLevelingClient.DECLINE.getTranslatedKeyMessage(),
+         Component.translatable(summon ? "prompt.solo_leveling.stay" : "prompt.solo_leveling.no"), RED);
+   }
+
+   /** A key's name in a small framed cap with what it does after it. Returns where the next one may start. */
+   private static int keycap(GuiGraphics g, Font font, int x, int y, Component key, Component label, int color) {
+      int w = Math.max(11, font.width(key) + 6);
+      g.fill(x, y, x + w, y + 11, Ui.alpha(color, 0x38));
+      g.renderOutline(x, y, w, 11, color);
+      Ui.textCentered(g, font, key, x + w / 2 + 1, y + 2, Ui.TEXT);
+      Ui.text(g, font, label, x + w + 4, y + 2, Ui.TEXT);
+      return x + w + 4 + font.width(label);
+   }
+}
