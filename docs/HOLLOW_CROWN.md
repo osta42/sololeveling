@@ -83,19 +83,23 @@ Camp and Spire rules were worked out with the owner on 2026-12-16 and 17 and rep
 - A camp is a structure held by **one elite and its garrison**, with no spawners. The elite is any suitable monster from the pack's pool (the owner's example: an elite mutant zombie); the garrison is drawn from monsters of the same theme.
 - Themes are **monster families** kept in a data file across all the pack's mob mods (undead, beasts, constructs, drakes, frost, flame, forest and so on), so a new mob mod is added by listing its monsters. *(Claude)* The region weights the roll: Frost camps lean to frost families, Ember to flame.
 - A camp's elite and family are rolled once and stay until it is cleared, so a party can scout it and come back prepared. *(Claude)*
-- Garrisons grow inward: about 8 at the edge, 20 or more at the palace gates. *(Claude)* Difficulty is fixed per camp, not scaled to the party; tuned in the harmony stage.
+- Garrisons grow inward: about 8 at the edge, 20 or more at the palace gates (locked 2026-12-17). Difficulty is fixed per camp, not scaled to the party; tuned in the harmony stage.
 
 **Clearing a camp**
-- **A safe radius** surrounds each held camp. On entering it the System prompts the hunter, in the style of a raid: a camp-clear quest showing the camp, the land's level, the elite's family, the party with a ready check, and what clearing unlocks (travel and a spawn point).
+- **A safe radius of 48 blocks** surrounds each held camp (locked 2026-12-17). On entering it the System prompts the hunter, in the style of a raid: a camp-clear quest showing the camp, the land's level, the elite's family, the party with a ready check, and what clearing unlocks (travel and a spawn point).
 - **Declining is free;** the prompt returns on the next approach. **Walking in without accepting** finds an empty structure: no monsters, and its loot locked.
-- **Accepting** makes the garrison appear and starts the tracker. *(Claude)* The elite joins when half the garrison is dead; monsters still alive after a while glow, and one stuck in a wall is pulled back.
+- **Accepting** makes the garrison appear and starts the tracker. **The elite fights from the start**, beside its garrison (locked 2026-12-17). *(Claude)* Monsters still alive after a while glow, and one stuck in a wall is pulled back.
 - **Everything killed:** the camp's fire and gate light and the camp is secured.
 - **Fleeing** (everyone leaves the radius) resets the fight with the same elite and family. Loot and XP already earned are kept.
 - **XP** is split evenly inside a party; between parties it follows contribution. Another party may join a clear in progress.
 - **A secured camp is safe forever and open to everyone.** Friends who join late inherit the whole network. *(Claude)* Monsters do not spawn or path inside one, and valley patrols turn away at its edge.
 - Each camp is therefore fought once per world: 28 fights in all.
 
-Not tuned yet: the size of the safe radius, garrison sizes, the families and which elites belong to each (waits for the final mod list), and what a secured camp offers beyond travel and spawning (rest, a shared chest, repair).
+**What a secured camp offers (locked 2026-12-17): travel and spawning, nothing more.** Players may set up their own things there (crafting tables, chests and the like): placing blocks, and breaking the ones they placed, is allowed in a secured camp; the camp's own structure stays protected.
+
+**Edge camps (locked 2026-12-17):** once a hunter's fog has lifted, any edge camp can be chosen on the camp map even while held, arriving at its safe radius facing the clear. Inner camps only once secured (or as the next held camp on the hunter's route, as above).
+
+**Camps are locked by the owner (2026-12-17).** Still open, by design: the families and which elites belong to each (waits for the final mod list).
 
 ## Death
 - Keep inventory is off. The Corpse mod holds the hunter's items where they died.
@@ -117,7 +121,7 @@ Not tuned yet: the size of the safe radius, garrison sizes, the families and whi
 | Greywaste | Build and dig freely |
 | Mountains | Place blocks freely; dig only the top few blocks. The core cannot be broken, so no tunnelling through. |
 | Valley | Build freely; dig up to 20 blocks down, then a bedrock roof |
-| The Spire, palace and camps | Protected: nothing can be broken or placed |
+| The Spire, palace and camps | Protected: nothing can be broken or placed. Exception: in a secured camp players may place their own blocks (crafting tables, chests) and break those again |
 
 Building shelters and fighting positions along the way is wanted. Roads and trails are not protected.
 
@@ -151,7 +155,7 @@ Building shelters and fighting positions along the way is wanted. Roads and trai
 - A hunter who dies spectates until the floor ends. When nobody is left alive the floor resets and everyone is returned alive with everything they carried. No ban, no tally, nothing lost: the Spire is where hunters are meant to keep trying.
 - Logging out inside returns the hunter to the hall; a crash followed by a quick return puts them back in. If the last living hunter disconnects, the floor resets.
 - Blocks may be broken and placed inside a floor (it is wiped anyway); its edge cannot be broken.
-- Shades come in; mounts and pets wait in the hall. No timers, keys or entry costs, and no leaderboards.
+- Mounts and pets wait in the hall. (Shades were cut on 2026-12-17.) No timers, keys or entry costs, and no leaderboards.
 - The pack must be clearable solo.
 
 **To check when it is built**
