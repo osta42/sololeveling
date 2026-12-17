@@ -398,6 +398,11 @@ public class ClientSelfTest {
                shoot(mc, "sl-hud-skills-scale2.png");
             } else if (t == 301 + 15 * (pages.length - 1)) {
                // the Skills page at level 100 with a job and a boss skill: the top of the list, then scrolled to the end
+               server.execute(() -> {
+                  ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+                  Sys.data(player).num("job", com.sololeveling.Jobs.Job.MAGE.ordinal());
+                  player.syncData(SoloLeveling.DATA);
+               });
                mc.setScreen(new StatusScreen(StatusScreen.Page.SKILLS));
             } else if (t == 302 + 15 * (pages.length - 1)) {
                shoot(mc, "sl-page-skills-top-scale2.png");

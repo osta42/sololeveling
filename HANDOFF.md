@@ -125,7 +125,7 @@ Built for the rough draft's "Skills: add all three kinds". **Every skill with ev
 
 **Tested**
 - `gradle --offline runSelftestServer`: 400 passed, 0 failed (54 new checks, one or two per skill, plus unlocks by source, the job grant, scrolls and drops). The new checks run in their own force-loaded patch of open air at chunk 40,40: the Spire tests leave gold blocks at the origin, which is very likely why the two old Grasp checks are flaky (they aim from the origin). Also: `getLookAngle()` follows the head yaw (`yHeadRot`) in 1.21.1, so a test that turns a FakePlayer must turn its head too.
-- `gradle --offline runSelftestClient`: see below.
+- `gradle --offline runSelftestClient`: 258 passed, 0 failed. Screenshots seen: `sl-page-skills-scale3.png` (top of the list), `sl-page-skills-end-scale2.png` (scrolled to the end: Mage group, Boss skills with three sealed and Cinderfall learned; rows fade at the cut edges), `sl-hud-skills-scale3.png` (the bar is unchanged). `sl-page-skills-top-scale2.png` is shot while the panel is still unfolding. A fresh `run/client` needs `onboardAccessibility:false` in `options.txt`, or the first-launch accessibility screen stops the test before the title screen.
 
 **Not done, never played**
 - No skill has been cast by a person in the game: feel, particles, sounds, balance and how they sit with Better Combat and the other mods are unseen.

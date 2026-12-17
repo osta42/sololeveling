@@ -630,6 +630,13 @@ public class StatusScreen extends Screen {
                () -> this.action(Actions.ASSIGN, slot, here ? -1 : skill.ordinal()));
          }
       }
+      // rows running past the edges fade into the panel, so the cut is soft
+      if (this.skillScroll > 0) {
+         g.fillGradient(x + PAD - 3, listTop, edge + 3, listTop + 8, 0xF007142A, 0x0007142A);
+      }
+      if (this.skillScroll < this.skillMax) {
+         g.fillGradient(x + PAD - 3, listBottom - 10, edge + 3, listBottom, 0x0007142A, 0xF007142A);
+      }
       g.disableScissor();
       if (this.skillMax > 0) {
          int thumb = Math.max(12, SKILL_VIEW * SKILL_VIEW / content);
