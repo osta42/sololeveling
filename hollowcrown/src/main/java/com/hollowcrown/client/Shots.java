@@ -46,12 +46,34 @@ public final class Shots {
       return new View(name, r * Math.cos(a), up, r * Math.sin(a), true, yaw, pitch);
    }
 
+   /** A view from x, up, z (up is blocks above the ground there) towards the point tx, ty, tz. */
+   private static View look(String name, double x, double up, double z, double tx, double ty, double tz) {
+      double eye = com.hollowcrown.Terrain.height((int) x, (int) z) + up, dx = tx - x, dz = tz - z;
+      float yaw = (float) Math.toDegrees(Math.atan2(-dx, dz));
+      float pitch = (float) -Math.toDegrees(Math.atan2(ty - eye, Math.sqrt(dx * dx + dz * dz)));
+      return new View(name, x, up, z, true, yaw, pitch);
+   }
+
    // yaw: 0 looks south (+z), 90 west, 180 north, -90 east
    // pitch: below 0 looks UP, above 0 looks down
    private static final View[] ALL_VIEWS = {
          new View("valley-from-south", 0, 300, 700, false, 180, 30),
          new View("valley-forest", -430, 4, 40, true, -90, -4),
          new View("palace-west-gate", -352, 12, 6, true, -90, 4),
+         // the palace sample: the west gate and the walls north of it are the PALE look, the east gate the GREY one
+         look("palace-pale-gate-front", -352, 10, 0, -300, 116, 0),
+         look("palace-pale-gate-side", -345, 16, 52, -302, 116, 0),
+         look("palace-pale-gate-close", -322, 4, 9, -304, 114, 0),
+         look("palace-pale-wall", -338, 14, -40, -270, 112, -140),
+         look("palace-pale-corner-tower", -262, 22, -262, -209, 122, -209),
+         look("palace-pale-from-above", -390, 75, -70, -296, 112, -10),
+         look("palace-pale-inside", -248, 8, 22, -296, 114, 0),
+         look("palace-grey-gate-front", 352, 10, 0, 300, 116, 0),
+         look("palace-grey-gate-side", 345, 16, -52, 302, 116, 0),
+         look("palace-grey-gate-close", 322, 4, -9, 304, 114, 0),
+         look("palace-grey-wall", 338, 14, 40, 270, 112, 140),
+         look("palace-grey-corner-tower", 262, 22, 262, 209, 122, 209),
+         look("palace-grey-from-above", 390, 75, 70, 296, 112, 10),
          new View("great-lake", 520, 60, 40, true, 180, 22),
          new View("river", -330, 30, 560, true, 150, 25),
          new View("greywaste-camp", -2228, 9, 10, true, -90, 6),
