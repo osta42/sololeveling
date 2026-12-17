@@ -1,0 +1,13 @@
+{
+  "_comment": "Bosses that are summoned (altars) or appear later, so that they count as their raid's boss. Raid structure id: the creatures whose death clears it. Hand-written; a datapack can replace it. Cataclysm and Threateningly Mobs entries were read from the mods' code; the others are matched by the altar's name and are Claude's draft for the owner to correct.",
+  "summoned": {
+    "cataclysm:burning_arena": ["cataclysm:ignis"],
+    "cataclysm:ruined_citadel": ["cataclysm:ender_guardian"],
+    "cataclysm:sunken_city": ["cataclysm:the_leviathan"],
+    "threateningly_mobs:saintpalace": ["threateningly_mobs:hypocritical_saint"],
+    "bosses_of_mass_destruction:lich_tower": ["bosses_of_mass_destruction:lich"],
+    "graveyard:lich_prison": ["graveyard:lich"],
+    "bloxysstructures:mothership": ["bloxysstructures:bloxy"],
+    "mowziesmobs:umvuthana_grove": ["mowziesmobs:umvuthi"]
+  }
+}

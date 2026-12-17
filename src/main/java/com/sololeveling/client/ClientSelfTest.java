@@ -309,11 +309,19 @@ public class ClientSelfTest {
                });
             } else if (t == 200 + 15 * (pages.length - 1)) {
                shoot(mc, "sl-page-job-trial-scale3.png");
+               // a cleared raid's entrance: when it comes back, in place of the way in
+               server.execute(() -> {
+                  ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+                  com.sololeveling.Raids.offer(player, new com.sololeveling.Raids.Info("cataclysm:burning_arena", com.sololeveling.Rank.S.ordinal(), 5, 6, true), 31);
+               });
+               mc.setScreen(new StatusScreen(StatusScreen.Page.RAIDS));
             } else if (t == 205 + 15 * (pages.length - 1)) {
+               shoot(mc, "sl-page-raids-cleared-scale3.png");
                mc.setScreen(null);
                PartyClient.onPrompt(new Net.Prompt(7, com.sololeveling.Party.PROMPT_SUMMON, com.sololeveling.Party.RAID, 0, 0, 1200, "Ashgrove"));
                server.execute(() -> {
                   ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+                  com.sololeveling.Raids.offer(player, new com.sololeveling.Raids.Info("cataclysm:burning_arena", com.sololeveling.Rank.S.ordinal(), 5, 6, true));
                   com.sololeveling.Raids.enter(player);
                   com.sololeveling.Raids.progress(player, 23, 64);
                   com.sololeveling.Raids.death(player);

@@ -23,6 +23,11 @@ import org.apache.logging.log4j.Logger;
 public final class HollowCrown {
    public static final String MODID = "hollow_crown";
    public static final Logger LOG = LogManager.getLogger("HollowCrown");
+   /**
+    * Distance banding of raids, set by Solo Leveling when it is installed (by reflection: neither mod needs the other to
+    * compile). Given a structure's id and the chunk it would start in, true refuses it. Null: nothing is banded.
+    */
+   public static volatile java.util.function.BiPredicate<net.minecraft.resources.ResourceLocation, net.minecraft.world.level.ChunkPos> structureBand;
 
    /** The overworld's generator. A generator does not know which dimension it serves, so it is noted at start. */
    private static volatile ChunkGenerator overworld;

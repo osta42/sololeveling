@@ -862,6 +862,17 @@ public class StatusScreen extends Screen {
          int size = PartyClient.state.members().size();
          this.row(g, x, ry + 24, "gui.solo_leveling.raids.party",
             size > 1 ? Component.translatable("gui.solo_leveling.raids.party.many", size) : Component.translatable("gui.solo_leveling.raids.party.alone"), Ui.TEXT);
+         int back = Raids.backIn(data);
+         if (back > 0) {
+            // a cleared raid: no way in until it comes back
+            Ui.text(g, this.font, Component.translatable("gui.solo_leveling.raids.cleared.rule"), x + PAD, ry + 39, Ui.FAINT);
+            int bx = x + PAD;
+            int bw = W - 2 * PAD;
+            g.fillGradient(bx, ry + 52, bx + bw, ry + 69, Ui.alpha(Ui.GOLD, 0x30), Ui.alpha(Ui.GOLD, 0x0C));
+            g.renderOutline(bx, ry + 52, bw, 17, Ui.alpha(Ui.GOLD, 0xA0));
+            Ui.textCentered(g, this.font, Component.translatable("gui.solo_leveling.raids.cleared.back", back), bx + bw / 2, ry + 57, Ui.GOLD);
+            return ry + 78;
+         }
          boolean above = info.rank() > Sys.rank(data).ordinal();
          Ui.text(g, this.font, above ? Component.translatable("gui.solo_leveling.raids.above", rank.name()) : Component.translatable("gui.solo_leveling.raids.rule", Raids.MAX_DEATHS),
             x + PAD, ry + 39, above ? PartyClient.RED : Ui.FAINT);

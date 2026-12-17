@@ -32,14 +32,16 @@ final class RaidHud {
       int x = 6;
       if (state == Raids.ENTRANCE) {
          Component title = Component.translatable("hud.solo_leveling.raid.entrance", rank.name());
-         Component line = Component.translatable("hud.solo_leveling.raid.open", SoloLevelingClient.BOARD.getTranslatedKeyMessage());
+         int back = Raids.backIn(data);
+         Component line = back > 0 ? Component.translatable("hud.solo_leveling.raid.back", back)
+            : Component.translatable("hud.solo_leveling.raid.open", SoloLevelingClient.BOARD.getTranslatedKeyMessage());
          int w = Math.max(Math.max(font.width(title), font.width(name)), font.width(line)) + 14;
          g.fillGradient(x, y, x + w, y + H, 0xB00A1C36, 0xB0030A16);
          g.renderOutline(x, y, w, H, Ui.alpha(color, 0xA0));
          g.fill(x, y, x + 2, y + H, color);
          g.drawString(font, title, x + 7, y + 4, color, true);
          g.drawString(font, name, x + 7, y + 15, Ui.TEXT, true);
-         g.drawString(font, line, x + 7, y + 26, Ui.DIM, true);
+         g.drawString(font, line, x + 7, y + 26, back > 0 ? Ui.GOLD : Ui.DIM, true);
          return H;
       }
       Component title = Component.translatable("hud.solo_leveling.raid", rank.name());
