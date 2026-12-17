@@ -148,5 +148,14 @@ A separate mod is to fix the centre of every world, whatever the seed; Solo Leve
 - Empty and abandoned: no people. Tower in white imperial marble and gold. Only the Tower and landmarks are protected; the rest can be built on.
 - The Tower is seen only when close (or with Distant Horizons). It must be tall enough for 100 floors, and the centre mountains must stand well above the normal world's; normal terrain keeps its usual height limits so the rest of the world costs no more.
 - Claude builds placeholder landmarks first; the owner replaces them later. First version: shaped terrain, wasteland, rivers and lakes.
-- Open: "way in" was answered "anywhere" but four passes were described; everything on the second form (see HANDOFF.md).
+- Second form, answered 2026-12-16. Zones by distance from 0,0: wasteland 3,000 to 1,500; mountain ring 1,500 to 800; valley 800 to 0, with the palace wall and Tower at its heart. No-fly starts at the wasteland edge (3,000; `Rings` has 1,000 today).
+- Wasteland: grey ash and dead trees, flat; small ruins with loot, gate rifts, a wandering boss, dust storms, road signs and waymarkers.
+- Mountains: four regions, four different themes (details later). The four passes are the intended way ("you should" use them) but nothing forbids crossing elsewhere; it is only a worse experience. So: no unclimbable walls and no barrier rule.
+- Valley: golden autumn; very high level monsters everywhere and named elite patrols on the paths.
+- Palace gates open at a minimum hunter level (level not chosen; Claude's suggestion is 100, the land level at the Tower's foot). Palace details later.
+- Teleport menu in the Tower's ground-floor hall listing all 100 floors (Claude's suggestion, not confirmed: cleared floors plus the next one).
+- Distant Horizons optional: work with it, do not require it.
+- Heights (owner: "your settings are great"): normal world unchanged, ceiling y 320; ring peaks about y 450 to 500; valley floor about y 70; Tower about 600 tall, top about y 670; build height raised to about y 704, terrain height left alone.
+- Owner's order of work: terrain formation first with placeholder structures; mob details, region themes and the palace are discussed after that exists.
+- First version (proposed, awaiting the owner's go-ahead): the new mod jar; seed-independent terrain for all three zones with the blend into the seed's world; four untheme'd passes; rivers and lakes in the valley; ash and autumn surfaces; placeholders for the palace wall with four gate gaps and pass signposts; today's Spire stays as the tower placeholder; other mods' structures kept out of the region; a two-seed test and a chunk-time measurement at the raised build height.
 - Decided 2026-12-16: the Tower is a shell about 600 blocks tall (build height to about y 700, to keep the world-height cost low), and the 100 floors are arenas in their own space, reached by a floor teleporter inside the Tower. Floors can therefore be any size and shape.
