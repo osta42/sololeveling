@@ -49,6 +49,7 @@ public class SoloLeveling {
       NeoForge.EVENT_BUS.register(Meals.class);
       NeoForge.EVENT_BUS.register(Gates.class);
       NeoForge.EVENT_BUS.register(Rings.class);
+      NeoForge.EVENT_BUS.register(Spire.class);
       Mobs.init();
       Hunts.init();
       Affixes.init();
@@ -122,6 +123,11 @@ public class SoloLeveling {
                .then(Commands.literal("calamity").executes(c -> hunt(c, Hunts.CALAMITY)))))
             .then(Commands.literal("gate").then(Commands.argument("target", EntityArgument.player()).executes(c -> gate(c, false))
                .then(Commands.literal("red").executes(c -> gate(c, true)))))
+            .then(Commands.literal("spire").executes(c -> {
+               boolean raised = Spire.raise(c.getSource().getServer().overworld());
+               c.getSource().sendSuccess(() -> Component.translatable(raised ? "command.solo_leveling.spire" : "command.solo_leveling.spire.stands"), true);
+               return raised ? 1 : 0;
+            }))
             .then(Commands.literal("respec").then(Commands.argument("target", EntityArgument.player()).executes(c -> {
                ServerPlayer player = EntityArgument.getPlayer(c, "target");
                Sys.respec(player);

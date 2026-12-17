@@ -18,7 +18,6 @@ import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.levelgen.Heightmap;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
@@ -104,14 +103,14 @@ public final class Rings {
       ServerLevel level = player.level().getServer().overworld();
       int[] point = startPoint(player.getRandom().nextDouble() * Math.PI * 2.0);
       level.getChunk(point[0] >> 4, point[1] >> 4);
-      int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, point[0], point[1]);
+      int y = Spire.surface(level, point[0], point[1]);
       if (!level.getFluidState(new BlockPos(point[0], y - 1, point[1])).isEmpty()) {
          // open water: look outwards along the same line for land, a chunk at a time
          for (int step = 1; step <= 40; step++) {
             int x = point[0] + (int)Math.signum(point[0]) * step * 16;
             int z = point[1] + (int)Math.signum(point[1]) * step * 16;
             level.getChunk(x >> 4, z >> 4);
-            int top = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+            int top = Spire.surface(level, x, z);
             if (level.getFluidState(new BlockPos(x, top - 1, z)).isEmpty()) {
                point = new int[]{x, z};
                y = top;

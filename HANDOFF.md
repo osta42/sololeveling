@@ -50,6 +50,14 @@ The owner asked for dual wielding "like SAO". Two-weapon attacks themselves come
 - The Skills page rows are 21 px apart so six fit. Server self-test 180 passed, client 235 passed; the Skills page screenshot was reviewed.
 - Not seen: the burst in real play (animation is a plain arm swing per cut), and balance.
 
+## The Spire tower (2026-12-16, version 2.8.0, installed)
+- `Spire.part(dx, rel, dz)` is the whole design as one pure function (what stands where); `block` maps parts to blocks, light and accent change every four tiers (sea lantern, pearlescent froglight, shroomlight). `layLayer` lays one y layer; the tick handler lays 2 a tick while a hunter is within 120 blocks, and resumes after a restart (`State.next`).
+- Ground floor y = middle of nine surface samples, clamped 63 to 79 so the 240-block tower fits under y 320. Land within 34 blocks is cut away up to 40 blocks above the ground floor; if 0,0 is a high mountain the tower stands in a carved bowl. Not seen on real terrain.
+- Tiers are sealed rooms (no stairs): the floors system (S4) will move hunters between them. Rooms are 18 high with eight pillars; top room is 23 blocks across inside.
+- `Spire.surface` asks the chunk for the height: `level.getHeight` answers with the bottom of the world for an unloaded chunk, which would have put new hunters underground in `Rings.placeOnRing`. Fixed there too.
+- Client test now ends with four Spire screenshots (`sl-spire-far/door/inside/night.png`), all looked at. Server self-test 255 passed, client 237 passed.
+- Owner's rule from today: test windows only on monitor 1 (primary); the browser is on monitor 2.
+
 ## The Spire begins: rings (2026-12-16, version 2.7.0, installed)
 See "The Spire" at the end of DESIGN.md for the brief, the form answers and the step table (S1 and S2 done).
 - `Rings`: everything is measured from 0,0. `ENABLED` is false under both self-tests (their world sits on the centre), so in tests `Mobs.onJoin` passes distance -1 (no land level).

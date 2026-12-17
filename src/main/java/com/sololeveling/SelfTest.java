@@ -157,6 +157,7 @@ public final class SelfTest {
       this.meals(level, player, data);
       this.gates(level, player, data);
       this.rings(level, player, data);
+      this.spire(level, player, data);
       this.skills(level, player, data);
       this.phase4(level, player, data);
       this.phase5(level, player, data);
@@ -794,6 +795,37 @@ public final class SelfTest {
       Rings.onIncoming(hit);
       this.check("a riderless horse takes the full blow", hit.getAmount() == 10.0F);
       horse.discard();
+   }
+
+   private void spire(ServerLevel level, FakePlayer player, PlayerData data) {
+      this.check("the Spire tapers from 26 blocks at the foot to 13 at the top", Spire.radius(0) == 26 && Spire.radius(4) == 20 && Spire.radius(9) == 13 && Spire.floorOf(3) == 60);
+      this.check("walls, open rooms and nothing beyond the plaza", Spire.part(26, 3, 0) == Spire.Part.WALL || Spire.part(26, 3, 0) == Spire.Part.WALL_ALT);
+      this.check("a room is open and its floor is paved", Spire.part(10, 3, 2) == Spire.Part.AIR && Spire.part(0, 0, 0) == Spire.Part.DAIS
+         && Spire.part(10, 0, 2) != Spire.Part.AIR && Spire.part(40, 3, 0) == Spire.Part.NONE && Spire.part(0, 300, 0) == Spire.Part.NONE);
+      this.check("the gate is in the south face of the first tier only, seven wide with steps up to it", Spire.part(0, 2, 26) == Spire.Part.AIR
+         && Spire.part(3, 7, 25) == Spire.Part.AIR && Spire.part(4, 3, 26) == Spire.Part.PILLAR && Spire.part(0, 2, -26) != Spire.Part.AIR
+         && Spire.part(0, 22, 25) != Spire.Part.AIR && Spire.part(2, 0, 31) == Spire.Part.STEP && Spire.part(2, 0, 29) == Spire.Part.PORCH);
+      this.check("windows glow on the eight faces", Spire.part(26, 8, 0) == Spire.Part.WINDOW && Spire.part(0, 28, -25) == Spire.Part.WINDOW
+         && Spire.part(26, 3, 0) != Spire.Part.WINDOW && Spire.part(26, 8, 1) == Spire.Part.FRAME);
+      this.check("a needle tops the crown", Spire.part(0, Spire.BODY + Spire.CROWN - 1, 0) == Spire.Part.BEACON && Spire.part(0, Spire.BODY + 5, 0) != Spire.Part.NONE
+         && Spire.part(0, Spire.BODY, 5) == Spire.Part.ROOF);
+      int cx = 480;
+      int cz = 480;
+      int base = Spire.baseFor(level, cx, cz);
+      long began = System.nanoTime();
+      Spire.raiseNow(level, cx, cz, base);
+      long ms = (System.nanoTime() - began) / 1000000L;
+      net.minecraft.core.BlockPos.MutableBlockPos pos = new net.minecraft.core.BlockPos.MutableBlockPos();
+      this.check("the Spire is raised whole in the world (" + ms + " ms, ground floor y " + base + ")", base >= Spire.MIN_BASE && base <= Spire.MAX_BASE
+         && level.getBlockState(pos.set(cx, base, cz)).is(net.minecraft.world.level.block.Blocks.CHISELED_DEEPSLATE)
+         && level.getBlockState(pos.set(cx + 10, base + 3, cz + 2)).isAir()
+         && level.getBlockState(pos.set(cx + 26, base + 8, cz)).is(net.minecraft.world.level.block.Blocks.SEA_LANTERN)
+         && level.getBlockState(pos.set(cx, base + Spire.BODY + Spire.CROWN - 1, cz)).is(net.minecraft.world.level.block.Blocks.PEARLESCENT_FROGLIGHT)
+         && level.getBlockState(pos.set(cx, base + 2, cz + 26)).isAir());
+      this.check("the Spire and its plaza cannot be touched; the land beside them can", Spire.covers(70, 5, 100, 5) && Spire.covers(70, 28, 60, 0)
+         && !Spire.covers(70, 40, 100, 0) && !Spire.covers(70, 0, 400, 0) && !Spire.covers(Spire.State.UNSET, 0, 70, 0));
+      Spire.State state = Spire.state(level.getServer().overworld());
+      this.check("the centre of the test world has no Spire unless one is asked for", !state.raised() && !state.complete());
    }
 
    private void work(ServerLevel level, FakePlayer player, PlayerData data) {

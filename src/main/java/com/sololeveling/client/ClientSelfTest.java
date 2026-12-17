@@ -128,6 +128,10 @@ public class ClientSelfTest {
       }
    }
 
+   private int spireX;
+   private int spireY;
+   private int spireZ;
+
    private void step(Minecraft mc, int t) {
       MinecraftServer server = mc.getSingleplayerServer();
       PlayerData data = Sys.data(mc.player);
@@ -365,7 +369,51 @@ public class ClientSelfTest {
             } else if (t == 300 + 15 * (pages.length - 1)) {
                shoot(mc, "sl-hud-skills-scale2.png");
             } else if (t == 305 + 15 * (pages.length - 1)) {
+               // the Spire, raised a little way off, seen whole, at its door and from inside
                this.scale(mc, this.oldScale);
+               if (!mc.gui.hud.isHidden()) {
+                  mc.gui.hud.toggle();
+               }
+               mc.options.renderDistance().set(16);
+               server.execute(() -> {
+                  ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+                  net.minecraft.server.level.ServerLevel level = player.level();
+                  this.spireX = player.getBlockX();
+                  this.spireZ = player.getBlockZ() - 400;
+                  this.spireY = com.sololeveling.Spire.surface(level, this.spireX, this.spireZ);
+                  com.sololeveling.Spire.raiseNow(level, this.spireX, this.spireZ, this.spireY);
+                  player.getAbilities().flying = true;
+                  player.onUpdateAbilities();
+                  player.teleportTo(level, this.spireX + 0.5, this.spireY + 120.0, this.spireZ + 205.5, java.util.Set.of(), 180.0F, 0.0F, true);
+               });
+            } else if (t == 425 + 15 * (pages.length - 1)) {
+               shoot(mc, "sl-spire-far.png");
+            } else if (t == 430 + 15 * (pages.length - 1)) {
+               server.execute(() -> {
+                  ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+                  player.teleportTo(player.level(), this.spireX + 14.5, this.spireY + 7.0, this.spireZ + 58.5, java.util.Set.of(), 166.0F, -24.0F, true);
+               });
+            } else if (t == 480 + 15 * (pages.length - 1)) {
+               shoot(mc, "sl-spire-door.png");
+            } else if (t == 485 + 15 * (pages.length - 1)) {
+               server.execute(() -> {
+                  ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+                  player.teleportTo(player.level(), this.spireX + 0.5, this.spireY + 3.0, this.spireZ + 19.5, java.util.Set.of(), 180.0F, -12.0F, true);
+               });
+            } else if (t == 535 + 15 * (pages.length - 1)) {
+               shoot(mc, "sl-spire-inside.png");
+            } else if (t == 540 + 15 * (pages.length - 1)) {
+               server.execute(() -> {
+                  ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+                  server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), "time set midnight");
+                  player.teleportTo(player.level(), this.spireX + 90.5, this.spireY + 40.0, this.spireZ + 110.5, java.util.Set.of(), 140.7F, -32.0F, true);
+               });
+            } else if (t == 620 + 15 * (pages.length - 1)) {
+               shoot(mc, "sl-spire-night.png");
+            } else if (t == 625 + 15 * (pages.length - 1)) {
+               if (mc.gui.hud.isHidden()) {
+                  mc.gui.hud.toggle();
+               }
                this.finish(mc);
             }
          }
