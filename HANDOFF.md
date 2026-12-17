@@ -50,6 +50,12 @@ The owner asked for dual wielding "like SAO". Two-weapon attacks themselves come
 - The Skills page rows are 21 px apart so six fit. Server self-test 180 passed, client 235 passed; the Skills page screenshot was reviewed.
 - Not seen: the burst in real play (animation is a plain arm swing per cut), and balance.
 
+## More dungeons, and modded mobs in them (2026-12-16, version 2.9.2, installed)
+Owner asked for more dungeon mods ("download the best fit ones") and "huge dungeons where modded and vanilla mobs can spawn".
+- Added to the instance from Modrinth (sha512 checked; nothing replaced, so no backup was needed; copies in the scratchpad `dl/dungeons-2026-12-16`): `DungeonCrawl-NeoForge-26.2-2.3.17.jar` (GPL-3.0; the huge underground dungeons), `dungeons-and-taverns-stronghold-overhaul-v2.4.0.jar` (ARR), `lios_seafaring_dungeons-0.0.8.jar` (ARR), `MoogsEndStructures-universal-1.21-2.2.1.jar` (LGPL-3.0), `ExplorersCompass-26.2-3.3.0-neoforge.jar` (CC-BY-NC-SA-4.0), `sparsestructures-neoforge-26.2-3.1.4.jar` (MIT; default settings). The Graveyard was already installed. Lost Relics was dropped: it needs four libraries the pack lacks.
+- `Dungeons`: 35% of creatures from any spawner or trial spawner are swapped for one from the tag `solo_leveling:dungeon_mobs` (vanilla plus optional Graveyard, Illager Invasion, Ender Zoology and Threateningly Mobs ids). The modded ids were read from loot table names and are optional entries; wrong ones are silently ignored.
+- Server self-test 265 passed. None of the new mods has been launched.
+
 ## The Spire is part of world creation (2026-12-16, version 2.9.1, installed)
 Owner: the world generates with its mods, the tower is guaranteed at the centre, and the rings are only known coordinate boundaries. So `Spire.raise` now builds the whole tower at once on `ServerStartedEvent` (generating the chunks at 0,0 if needed) instead of waiting for a hunter within 120 blocks. It also happens the first time an existing world is opened with this version. `/system spire` does the same by hand. The ring map and quest guide (S6) are shelved unless the owner asks. Server self-test 264 passed; the start-up build itself only runs in a real world and is unplayed.
 

@@ -51,6 +51,7 @@ public class SoloLeveling {
       NeoForge.EVENT_BUS.register(Rings.class);
       NeoForge.EVENT_BUS.register(Spire.class);
       NeoForge.EVENT_BUS.register(Floors.class);
+      NeoForge.EVENT_BUS.register(Dungeons.class);
       Mobs.init();
       Hunts.init();
       Affixes.init();

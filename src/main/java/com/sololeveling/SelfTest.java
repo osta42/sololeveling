@@ -159,6 +159,8 @@ public final class SelfTest {
       this.rings(level, player, data);
       this.spire(level, player, data);
       this.floors(level, player, data);
+      this.check("about a third of spawner creatures are swapped for the pack's dungeon creatures", Dungeons.swaps(0.1F) && !Dungeons.swaps(0.5F)
+         && Dungeons.pick(level, level.getRandom()) != null);
       this.skills(level, player, data);
       this.phase4(level, player, data);
       this.phase5(level, player, data);
