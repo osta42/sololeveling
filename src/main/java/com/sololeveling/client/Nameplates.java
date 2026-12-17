@@ -4,25 +4,22 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.sololeveling.Mobs;
 import com.sololeveling.Rank;
-import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.Mth;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityAttachment;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
+import net.neoforged.neoforge.client.event.RenderNameTagEvent;
 import org.joml.Matrix4f;
 
 /**
  * Enemy level nameplates: a small System plate above every levelled creature, "Lv. 43" and its rank letter in the
- * rank's colour (the same colours as the target frame). Drawn after the entities, for any renderer, so modded and
- * animated mobs get one too. It hides behind walls, for invisible creatures, with the GUI hidden and past
+ * rank's colour (the same colours as the target frame). Drawn from {@code RenderNameTagEvent}, which every entity renderer
+ * fires (GeckoLib's too), so modded mobs get one. It hides behind walls, for invisible creatures, with the GUI hidden and past
  * {@link #RANGE} blocks, and sits above the vanilla name tag when one is shown.
  */
 final class Nameplates {
@@ -35,51 +32,31 @@ final class Nameplates {
    private Nameplates() {
    }
 
-   static void render(RenderLevelStageEvent event) {
-      if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_ENTITIES) {
-         return;
-      }
+   static void render(RenderNameTagEvent event) {
       Minecraft mc = Minecraft.getInstance();
-      if (mc.level == null || mc.player == null || mc.options.hideGui) {
+      if (!(event.getEntity() instanceof Mob mob) || mc.player == null || mc.options.hideGui || mob == mc.getCameraEntity()) {
          return;
       }
-      Camera camera = event.getCamera();
-      Vec3 eye = camera.getPosition();
-      float partial = event.getPartialTick().getGameTimeDeltaPartialTick(false);
-      MultiBufferSource.BufferSource buffers = mc.renderBuffers().bufferSource();
-      PoseStack pose = new PoseStack();
-      boolean drew = false;
-      for (Entity entity : mc.level.entitiesForRendering()) {
-         if (!(entity instanceof Mob mob) || entity == camera.getEntity()) {
-            continue;
-         }
-         int level = Mobs.level(mob);
-         float alpha = alpha(level, mob.isAlive() && !mob.isDeadOrDying(), mob.isInvisibleTo(mc.player), Math.sqrt(mob.distanceToSqr(eye)));
-         if (alpha <= 0.0F || !event.getFrustum().isVisible(mob.getBoundingBoxForCulling())) {
-            continue;
-         }
-         Vec3 tag = mob.getAttachments().getNullable(EntityAttachment.NAME_TAG, 0, mob.getViewYRot(partial));
-         if (tag == null) {
-            continue;
-         }
-         double x = Mth.lerp(partial, mob.xOld, mob.getX()) - eye.x;
-         double y = Mth.lerp(partial, mob.yOld, mob.getY()) - eye.y;
-         double z = Mth.lerp(partial, mob.zOld, mob.getZ()) - eye.z;
-         // above the vanilla name when the game draws one
-         boolean named = mob.hasCustomName() && (mob.isCustomNameVisible() || mob == mc.crosshairPickEntity);
-         pose.pushPose();
-         pose.translate(x + tag.x, y + tag.y + 0.5 + (named ? 0.3 : 0.0), z + tag.z);
-         pose.mulPose(mc.getEntityRenderDispatcher().cameraOrientation());
-         float scale = BASE_SCALE * scale(Math.sqrt(mob.distanceToSqr(eye)));
-         pose.scale(scale, -scale, scale);
-         plate(pose.last().pose(), buffers, mc.font, level, alpha);
-         pose.popPose();
-         drew = true;
+      int level = Mobs.level(mob);
+      double distance = Math.sqrt(mc.getEntityRenderDispatcher().distanceToSqr(mob));
+      float alpha = alpha(level, mob.isAlive() && !mob.isDeadOrDying(), mob.isInvisibleTo(mc.player), distance);
+      if (alpha <= 0.0F) {
+         return;
       }
-      if (drew) {
-         buffers.endBatch(RenderType.textBackground());
-         buffers.endBatch();
+      Vec3 tag = mob.getAttachments().getNullable(EntityAttachment.NAME_TAG, 0, mob.getViewYRot(event.getPartialTick()));
+      if (tag == null) {
+         return;
       }
+      // above the vanilla name when the game draws one
+      boolean named = event.canRender().isTrue() || event.canRender().isDefault() && mob.shouldShowName();
+      PoseStack pose = event.getPoseStack();
+      pose.pushPose();
+      pose.translate(tag.x, tag.y + 0.5 + (named ? 0.3 : 0.0), tag.z);
+      pose.mulPose(mc.getEntityRenderDispatcher().cameraOrientation());
+      float scale = BASE_SCALE * scale(distance);
+      pose.scale(scale, -scale, scale);
+      plate(pose.last().pose(), event.getMultiBufferSource(), mc.font, level, alpha);
+      pose.popPose();
    }
 
    /** How opaque the plate is: 0 when it is not drawn at all. */
@@ -92,7 +69,7 @@ final class Nameplates {
 
    /** A little larger further off, so it stays readable at fighting distance without crowding up close. */
    static float scale(double distance) {
-      return 1.0F + 0.5F * (float)Math.clamp((distance - 6.0) / 18.0, 0.0, 1.0);
+      return 1.0F + (float)Math.clamp((distance - 6.0) / 18.0, 0.0, 1.0);
    }
 
    /** The plate, centred on the origin, its bottom edge at y = 0 (y runs down). */
@@ -108,20 +85,41 @@ final class Nameplates {
       float y0 = -h;
       VertexConsumer quads = buffers.getBuffer(RenderType.textBackground());
       int a = Math.round(alpha * 255.0F);
-      // outer glow, frame, body (back to front)
-      quad(quads, m, x0 - 1, y0 - 1, x0 + w + 1, y0 + h + 1, 0.04F, Ui.alpha(Ui.CYAN, a * 0x30 / 255));
-      quad(quads, m, x0, y0, x0 + w, y0 + h, 0.03F, Ui.alpha(Ui.FRAME, a * 0xC0 / 255));
-      quad(quads, m, x0 + 1, y0 + 1, x0 + w - 1, y0 + h - 1, 0.02F, Ui.alpha(0x081830, a * 0xE0 / 255));
-      // the sheen under the top edge and the rank stripe on the left
-      quad(quads, m, x0 + 1, y0 + 1, x0 + w - 1, y0 + 3, 0.015F, Ui.alpha(Ui.CYAN, a * 0x40 / 255));
-      quad(quads, m, x0 + 1, y0 + 1, x0 + 3, y0 + h - 1, 0.01F, Ui.alpha(rank.color, a));
-      // the rank badge
-      float bx = x0 + w - 2 - badgeW;
-      quad(quads, m, bx, y0 + 1, bx + badgeW, y0 + h - 1, 0.01F, Ui.alpha(rank.color, a * 0x48 / 255));
-      quad(quads, m, bx, y0 + 1, bx + 1, y0 + h - 1, 0.005F, Ui.alpha(rank.color, a * 0xD0 / 255));
+      // Pieces that never overlap, each a solid colour: the game sorts translucent quads by distance, so stacked layers
+      // would come out in the wrong order. Only the fade with range makes them see-through.
+      float x1 = x0 + w;
+      float y1 = y0 + h;
+      float bx = x1 - 1 - badgeW;
+      int body = 0x081830;
+      int frame = Ui.FRAME & 0xFFFFFF;
+      // the glow just outside the frame, then the frame
+      strips(quads, m, x0 - 1, y0 - 1, x1 + 1, y1 + 1, Ui.alpha(Ui.CYAN, a * 0x38 / 255));
+      strips(quads, m, x0, y0, x1, y1, Ui.alpha(frame, a));
+      // the rank stripe, the sheen row, the body, the badge divider and the badge
+      quad(quads, m, x0 + 1, y0 + 1, x0 + 3, y1 - 1, -0.01F, Ui.alpha(rank.color, a));
+      quad(quads, m, x0 + 3, y0 + 1, bx, y0 + 2, -0.01F, Ui.alpha(mix(body, Ui.CYAN, 0.35F), a));
+      quad(quads, m, x0 + 3, y0 + 2, bx, y1 - 1, -0.01F, Ui.alpha(body, a));
+      quad(quads, m, bx, y0 + 1, bx + 1, y1 - 1, -0.01F, Ui.alpha(mix(body, rank.color, 0.8F), a));
+      quad(quads, m, bx + 1, y0 + 1, x1 - 1, y1 - 1, -0.01F, Ui.alpha(mix(body, rank.color, 0.28F), a));
       int ta = Math.max(8, a);
       font.drawInBatch(lv, x0 + 6, y0 + 2, Ui.alpha(Ui.TEXT, ta), false, m, buffers, Font.DisplayMode.NORMAL, 0, LIGHT);
-      font.drawInBatch(letter, bx + 3, y0 + 2, Ui.alpha(rank.color, ta), false, m, buffers, Font.DisplayMode.NORMAL, 0, LIGHT);
+      font.drawInBatch(letter, bx + 3, y0 + 2, Ui.alpha(mix(rank.color, 0xFFFFFF, 0.25F), ta), false, m, buffers, Font.DisplayMode.NORMAL, 0, LIGHT);
+   }
+
+   /** A one-unit frame along the inside of the rectangle, as four pieces. */
+   private static void strips(VertexConsumer v, Matrix4f m, float x0, float y0, float x1, float y1, int argb) {
+      quad(v, m, x0, y0, x1, y0 + 1, -0.01F, argb);
+      quad(v, m, x0, y1 - 1, x1, y1, -0.01F, argb);
+      quad(v, m, x0, y0 + 1, x0 + 1, y1 - 1, -0.01F, argb);
+      quad(v, m, x1 - 1, y0 + 1, x1, y1 - 1, -0.01F, argb);
+   }
+
+   /** {@code a} moved {@code t} of the way to {@code b}, as an RGB colour. */
+   static int mix(int a, int b, float t) {
+      int r = Math.round(((a >> 16) & 0xFF) * (1 - t) + ((b >> 16) & 0xFF) * t);
+      int g = Math.round(((a >> 8) & 0xFF) * (1 - t) + ((b >> 8) & 0xFF) * t);
+      int bl = Math.round((a & 0xFF) * (1 - t) + (b & 0xFF) * t);
+      return r << 16 | g << 8 | bl;
    }
 
    private static void quad(VertexConsumer v, Matrix4f m, float x0, float y0, float x1, float y1, float z, int argb) {

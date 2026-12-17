@@ -35,7 +35,7 @@ final class Vitals {
    /** Fill colours, light then dark. */
    static final int[] RED = {0xFFFF6A6A, 0xFF9E1B2A};
    static final int[] POISON = {0xFFA8E05A, 0xFF3E7A1E};
-   static final int[] WITHER = {0xFF6E6A72, 0xFF1A161E};
+   static final int[] WITHER = {0xFFA49CAC, 0xFF2A2430};
    static final int[] FROZEN = {0xFFCFF2FF, 0xFF5E9CC4};
    static final int[] ARMOR = {0xFFCFE6FA, 0xFF4F7396};
    static final int[] FOOD = {0xFFFFC870, 0xFFB0601C};
@@ -112,14 +112,8 @@ final class Vitals {
       int border = now - hitAt < 250L ? 0xFFFFFFFF : low ? pulse(0xFFFF4A4A, now, 160.0) : 0xFF2FA8E0;
       Component numbers = Component.literal(CombatHud.amount(health) + "/" + CombatHud.amount(max));
       Component extra = absorb > 0.0F ? Component.literal(" +" + CombatHud.amount(absorb)).withColor(ABSORB & 0xFFFFFF) : null;
-      bar(g, mc.font, x, y, health / max, trail / max, fill, border, player.hasEffect(MobEffects.REGENERATION), Component.translatable("hud.solo_leveling.bar.health"),
-         numbers, extra, now);
-      // absorption: a gold strip along the top edge, as far as it reaches
-      if (absorb > 0.0F) {
-         int aw = Math.max(1, Math.round((W - 2) * Math.min(1.0F, absorb / max)));
-         g.fill(x + 1, y + 1, x + 1 + aw, y + 3, ABSORB);
-         g.fill(x + 1, y + 3, x + 1 + aw, y + 4, Ui.alpha(ABSORB, 0x60));
-      }
+      bar(g, mc.font, x, y, health / max, trail / max, absorb / max, fill, border, player.hasEffect(MobEffects.REGENERATION),
+         Component.translatable("hud.solo_leveling.bar.health"), numbers, extra, now);
    }
 
    private static void armor(GuiGraphics g, DeltaTracker delta) {
@@ -132,7 +126,7 @@ final class Vitals {
       int y = g.guiHeight() - mc.gui.leftHeight;
       mc.gui.leftHeight += 10;
       int armor = player.getArmorValue();
-      bar(g, mc.font, x, y, armor / 20.0F, 0.0F, ARMOR, 0xFF2FA8E0, false, Component.translatable("hud.solo_leveling.bar.armor"), Component.literal(Integer.toString(armor)),
+      bar(g, mc.font, x, y, armor / 20.0F, 0.0F, 0.0F, ARMOR, 0xFF2FA8E0, false, Component.translatable("hud.solo_leveling.bar.armor"), Component.literal(Integer.toString(armor)),
          null, System.currentTimeMillis());
    }
 
@@ -150,13 +144,13 @@ final class Vitals {
       boolean hungry = player.hasEffect(MobEffects.HUNGER);
       boolean low = food.getFoodLevel() <= 6;
       int border = low ? pulse(0xFFFFA040, now, 220.0) : 0xFF2FA8E0;
-      bar(g, mc.font, x, y, food.getFoodLevel() / 20.0F, 0.0F, hungry ? HUNGER : FOOD, border, false, Component.translatable("hud.solo_leveling.bar.food"),
+      int fx = bar(g, mc.font, x, y, food.getFoodLevel() / 20.0F, 0.0F, 0.0F, hungry ? HUNGER : FOOD, border, false, Component.translatable("hud.solo_leveling.bar.food"),
          Component.literal(food.getFoodLevel() + "/20"), null, now);
       // saturation: a thin bright line along the bottom of the fill
       float saturation = Math.min(food.getSaturationLevel(), food.getFoodLevel());
       if (saturation > 0.0F) {
-         int sw = Math.max(1, Math.round((W - 2) * Math.min(1.0F, saturation / 20.0F)));
-         g.fill(x + 1, y + H - 2, x + 1 + sw, y + H - 1, 0xFFFFF2C0);
+         int sw = Math.max(1, Math.round((x + W - 1 - fx) * Math.min(1.0F, saturation / 20.0F)));
+         g.fill(fx, y + H - 2, fx + sw, y + H - 1, 0xFFFFF2C0);
       }
    }
 
@@ -173,7 +167,7 @@ final class Vitals {
       int y = g.guiHeight() - mc.gui.rightHeight;
       mc.gui.rightHeight += 10;
       float max = Math.max(1.0F, mount.getMaxHealth());
-      bar(g, mc.font, x, y, mount.getHealth() / max, 0.0F, MOUNT, 0xFF2FA8E0, false, Component.translatable("hud.solo_leveling.bar.mount"),
+      bar(g, mc.font, x, y, mount.getHealth() / max, 0.0F, 0.0F, MOUNT, 0xFF2FA8E0, false, Component.translatable("hud.solo_leveling.bar.mount"),
          Component.literal(CombatHud.amount(mount.getHealth()) + "/" + CombatHud.amount(max)), null, System.currentTimeMillis());
    }
 
@@ -184,27 +178,32 @@ final class Vitals {
    }
 
    /**
-    * One System bar: a dark frame, the fill from light to dark with a bright top line, a gleam that sweeps across now and
-    * then, the label on the left and the numbers on the right.
+    * One System bar: a dark frame; on the left a dark chip with the label in the bar's colour; then the fill from light to
+    * dark with a bright top line and a gleam that sweeps across now and then; the numbers on the fill's right. A trail
+    * (white, after a hit) and an extra amount (gold, absorption) run on past the fill. Returns the fill's left edge.
     */
-   static void bar(GuiGraphics g, Font font, int x, int y, float fraction, float trail, int[] fill, int border, boolean fast, Component label, Component numbers,
-      Component extra, long now) {
+   static int bar(GuiGraphics g, Font font, int x, int y, float fraction, float trail, float extraFraction, int[] fill, int border, boolean fast, Component label,
+      Component numbers, Component extra, long now) {
       fraction = Mth.clamp(fraction, 0.0F, 1.0F);
-      int inner = W - 2;
+      int chip = font.width(label) + 5;
+      int fx = x + chip + 1;
+      int inner = x + W - 1 - fx;
       int filled = Math.round(inner * fraction);
       if (fraction > 0.0F && filled == 0) {
          filled = 1;
       }
-      // the soft glow round it and the dark body
-      g.fill(x - 1, y - 1, x + W + 1, y + H + 1, 0x30030A16);
+      // a soft shadow round it, the body, the chip
+      g.fill(x - 1, y - 1, x + W + 1, y + H + 1, 0x40030A16);
       g.fillGradient(x, y, x + W, y + H, 0xF00A1C36, 0xF0030A16);
+      g.fill(x + 1, y + 1, x + chip, y + H - 1, 0xFF061226);
+      g.fill(x + chip, y + 1, x + chip + 1, y + H - 1, Ui.alpha(border, 0x90));
       int trailW = Math.round(inner * Mth.clamp(trail, 0.0F, 1.0F));
       if (trailW > filled) {
-         g.fill(x + 1 + filled, y + 1, x + 1 + trailW, y + H - 1, 0xC0FFFFFF);
+         g.fill(fx + filled, y + 1, fx + trailW, y + H - 1, 0xB0FFFFFF);
       }
       if (filled > 0) {
-         g.fillGradient(x + 1, y + 1, x + 1 + filled, y + H - 1, fill[0], fill[1]);
-         g.fill(x + 1, y + 1, x + 1 + filled, y + 2, 0x70FFFFFF);
+         g.fillGradient(fx, y + 1, fx + filled, y + H - 1, fill[0], fill[1]);
+         g.fill(fx, y + 1, fx + filled, y + 2, 0x70FFFFFF);
          // the gleam: a bright band crossing the fill every few seconds (faster while healing)
          long period = fast ? 1100L : 3600L;
          float t = (now % period) / (float)period;
@@ -214,26 +213,23 @@ final class Vitals {
             int px = gx + i;
             if (px >= 0 && px < filled) {
                int a = 0x60 - Math.abs(i - band / 2) * 0x60 / (band / 2 + 1);
-               g.fill(x + 1 + px, y + 1, x + 2 + px, y + H - 1, Ui.alpha(0xFFFFFF, a));
+               g.fill(fx + px, y + 1, fx + px + 1, y + H - 1, Ui.alpha(0xFFFFFF, a));
             }
          }
-         // the leading edge
-         if (filled < inner) {
-            g.fill(x + filled, y + 1, x + 1 + filled, y + H - 1, Ui.alpha(fill[0], 0xFF));
-         }
+      }
+      int extraW = Math.min(inner - filled, Math.round(inner * Mth.clamp(extraFraction, 0.0F, 1.0F)));
+      if (extraW > 0) {
+         g.fillGradient(fx + filled, y + 1, fx + filled + extraW, y + H - 1, 0xFFC8961E, 0xFF6A4C0E);
+         g.fill(fx + filled, y + 1, fx + filled + extraW, y + 2, 0x80FFFFFF);
       }
       g.renderOutline(x, y, W, H, border);
-      // tick marks every tenth, faint, as a nod to the hearts they replace
-      for (int i = 1; i < 10; i++) {
-         int tx = x + 1 + inner * i / 10;
-         g.fill(tx, y + H - 3, tx + 1, y + H - 1, 0x40000000);
-      }
-      g.drawString(font, label, x + 3, y + 1, Ui.BRIGHT, true);
+      g.drawString(font, label, x + 3, y + 1, fill[0], false);
       int right = x + W - 3;
       if (extra != null) {
          right -= font.width(extra);
          g.drawString(font, extra, right, y + 1, ABSORB, true);
       }
       g.drawString(font, numbers, right - font.width(numbers), y + 1, 0xFFFFFFFF, true);
+      return fx;
    }
 }

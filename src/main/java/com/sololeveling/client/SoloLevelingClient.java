@@ -103,7 +103,7 @@ public class SoloLevelingClient {
       modBus.addListener(RegisterGuiLayersEvent.class,
          event -> event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(SoloLeveling.MODID, "system"), SystemHud::render));
       modBus.addListener(RegisterGuiLayersEvent.class, Vitals::register);
-      NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.RenderLevelStageEvent.class, Nameplates::render);
+      NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.RenderNameTagEvent.class, Nameplates::render);
       Net.client = SystemHud::onMessage;
       Net.clientPrompt = PartyClient::onPrompt;
       Net.clientParty = PartyClient::onState;

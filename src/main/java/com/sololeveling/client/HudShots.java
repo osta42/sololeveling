@@ -73,9 +73,9 @@ final class HudShots {
          player.syncData(SoloLeveling.DATA);
          MOBS.clear();
          // three enemies at three distances and ranks; the far one carries a visible name, so its plate sits above it
-         spawn(level, EntityType.ZOMBIE, x + 1.5, y, z - 3.5, 6, null);
-         spawn(level, EntityType.SKELETON, x - 2.5, y, z - 8.5, 43, null);
-         spawn(level, EntityType.HUSK, x + 4.5, y, z - 15.5, 85, "Ashen Warden");
+         spawn(level, EntityType.HUSK, x + 2.0, y, z - 5.0, 6, null);
+         spawn(level, EntityType.SPIDER, x - 2.5, y, z - 8.5, 43, null);
+         spawn(level, EntityType.CREEPER, x + 9.5, y, z - 15.5, 85, "Ashen Warden");
       });
    }
 
