@@ -50,6 +50,13 @@ The owner asked for dual wielding "like SAO". Two-weapon attacks themselves come
 - The Skills page rows are 21 px apart so six fit. Server self-test 180 passed, client 235 passed; the Skills page screenshot was reviewed.
 - Not seen: the burst in real play (animation is a plain arm swing per cut), and balance.
 
+## Hunters to level 999, with a natural limit (2026-12-16, version 2.1.5, not installed)
+The owner asked for a higher hunter cap where "godly" levels are extremely hard.
+- `Sys.MAX_LEVEL = 999`. To level 100 the XP curve is unchanged; past it every level costs 3% more than the last (`Sys.SOFT_CAP`, `Sys.STEEP_GROWTH`): level 200 costs about 195k XP, level 300 about 3.7 million, and the top is out of reach in practice.
+- Rewards that pay a share of the level's need (elite and boss kills, the daily quest) use `Sys.rewardBasis`, which stops growing at 100; otherwise they would keep pace and there would be no limit.
+- Not adjusted: 5 stat points a level continue past 100 (stats still cap at rank 60), mana keeps +2 a level, and enemies still spawn around 80% of the hunter's level.
+- Server self-test 186 passed. Not seen in play.
+
 ## Health numbers on the target frame; creatures to level 999 (2026-12-16, version 2.1.4, installed)
 - Installed 2026-12-16 with the owner's yes: backup of 2.1.3 in the instance's `backups/mods-2026-12-16-b/`, 2.1.3 renamed to `.jar.disabled`. Not launched yet.
 - The target frame's health bar is 11 px tall and shows "current / max" on it (`CombatHud.frame`, `CombatHud.amount`); the frame is 36 px tall. Not seen in game: no client run, the owner was playing.

@@ -56,7 +56,7 @@ public final class Events {
 
    /** XP for a kill, before anti-farming. Elites and bosses also pay a share of what the killer's level needs. */
    public static long killXp(Category category, float maxHealth, int killerLevel) {
-      long needed = Sys.xpForLevel(killerLevel);
+      long needed = Sys.rewardBasis(killerLevel);
       return switch (category) {
          case BOSS -> Math.max(Math.round(Math.clamp(maxHealth * 2.0, 500.0, 5000.0)), Math.round(needed * 0.15));
          case ELITE -> Math.max(Math.round(Math.clamp(maxHealth * 1.5, 75.0, 400.0)), Math.round(needed * 0.02));

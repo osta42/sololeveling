@@ -12,7 +12,10 @@ import net.neoforged.neoforge.network.PacketDistributor;
 
 /** The System's rules: levels, points, stats and mana. Server side unless noted. */
 public final class Sys {
-   public static final int MAX_LEVEL = 100;
+   public static final int MAX_LEVEL = 999;
+   /** Up to here a level is reachable by steady play; past it every level costs {@link #STEEP_GROWTH} times the last. */
+   public static final int SOFT_CAP = 100;
+   public static final double STEEP_GROWTH = 1.03;
    public static final int POINTS_PER_LEVEL = 5;
 
    private Sys() {
@@ -22,9 +25,23 @@ public final class Sys {
       return player.getData(SoloLeveling.DATA);
    }
 
-   /** XP needed to finish {@code level}. Grows as level^1.5 up to 50, then by a flat 60 a level. */
+   /**
+    * XP needed to finish {@code level}. Grows as level^1.5 up to 50, then by a flat 60 a level to 100. Past 100 each level
+    * costs 3% more than the one before, which is the natural limit: level 200 costs 19 times level 100, level 300 about
+    * 370 times, and the last levels more than anyone will ever earn.
+    */
    public static long xpForLevel(int level) {
-      return Math.round(100.0 + 20.0 * Math.pow(Math.min(level, 50), 1.5) + 60.0 * Math.max(level - 50, 0));
+      int steady = Math.min(level, SOFT_CAP);
+      double base = 100.0 + 20.0 * Math.pow(Math.min(steady, 50), 1.5) + 60.0 * Math.max(steady - 50, 0);
+      return Math.round(base * Math.pow(STEEP_GROWTH, Math.max(0, level - SOFT_CAP)));
+   }
+
+   /**
+    * The level's XP need as rewards measure it (a boss's share, the daily quest). It stops growing at the soft cap, or
+    * those rewards would keep pace with the steep levels and there would be no limit.
+    */
+   public static long rewardBasis(int level) {
+      return xpForLevel(Math.min(level, SOFT_CAP));
    }
 
    /** The hunter's rank. */

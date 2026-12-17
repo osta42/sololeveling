@@ -61,7 +61,7 @@ public final class SelfTest {
       this.check("level 50 needs 7171 XP", Sys.xpForLevel(50) == 7171L);
       this.check("level 99 needs 10111 XP", Sys.xpForLevel(99) == 7171L + 60L * 49L);
       long total = 0L;
-      for (int l = 1; l < Sys.MAX_LEVEL; l++) {
+      for (int l = 1; l < Sys.SOFT_CAP; l++) {
          total += Sys.xpForLevel(l);
       }
       this.check("level 100 takes 500k-650k XP in all (" + total + ")", total > 500_000L && total < 650_000L);
@@ -95,9 +95,14 @@ public final class SelfTest {
       this.check("119 XP: still level 1", data.level == 1 && data.xp == 119L);
       Sys.addXp(player, 1L);
       this.check("120 XP: level 2, 10 points", data.level == 2 && data.xp == 0L && data.points == 10);
-      Sys.addXp(player, 10_000_000L);
-      this.check("level caps at 100 with 500 points", data.level == 100 && data.xp == 0L && data.points == 500);
-      this.check("XP at the cap is ignored", Sys.addXp(player, 50L) == 0L);
+      Sys.addXp(player, total - 120L);
+      this.check("the steady climb ends at level 100 with 500 points", data.level == 100 && data.xp == 0L && data.points == 500);
+      this.check("hunters can pass 100, to 999", Sys.MAX_LEVEL == 999 && Sys.addXp(player, 50L) == 50L && data.level == 100 && data.xp == 50L);
+      data.xp = 0L;
+      this.check("past 100 every level costs 3% more (" + Sys.xpForLevel(200) + ", " + Sys.xpForLevel(300) + ")", Sys.xpForLevel(100) == 10171L
+         && Sys.xpForLevel(101) == Math.round(10171.0 * 1.03) && Sys.xpForLevel(200) > 190_000L && Sys.xpForLevel(300) > 3_500_000L && Sys.xpForLevel(998) > 0L);
+      this.check("boss and quest rewards stop growing at 100", Sys.rewardBasis(500) == Sys.xpForLevel(100)
+         && Events.killXp(Events.Category.BOSS, 300.0F, 500) == Events.killXp(Events.Category.BOSS, 300.0F, 100));
 
       // stats
       double baseHealth = player.getAttributeValue(Attributes.MAX_HEALTH);

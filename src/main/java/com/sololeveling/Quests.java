@@ -81,7 +81,7 @@ public final class Quests {
 
    /** XP the claim pays: a fifth of what the hunter's level needs. */
    public static long rewardXp(PlayerData data) {
-      return Math.max(50L, Sys.xpForLevel(data.level) / 5L);
+      return Math.max(50L, Sys.rewardBasis(data.level) / 5L);
    }
 
    /** Sets today's tasks if the stored ones are from another day. */
