@@ -47,6 +47,12 @@ public final class Terrain {
 
    /** The ground before the camps are levelled into it. */
    public static double natural(int x, int z) {
+      double g = slope(x, z);
+      return z > 700 && (double) x * x + (double) z * z < 1000.0 * 1000.0 ? falls(x, z, g) : g;
+   }
+
+   /** The ground before Verdant's falls are cut into it. */
+   private static double slope(int x, int z) {
       double r = Math.sqrt((double) x * x + (double) z * z);
       double g = base(x, z, r) + mountain(x, z);
       if (r < WET) {
@@ -61,15 +67,56 @@ public final class Terrain {
       } else if (r > RANGE_IN && r < RANGE_OUT && x > 0) {
          g = crater(x, z, g);
       }
-      return z > 700 && r < 1000 ? falls(x, z, g) : g;
+      return g;
    }
 
-   // ---- Verdant's falls: a chain of pools down the mountain to the head of the main river ----
+   // ---- Verdant's falls: a staircase of pools cut into the mountainside, down to the head of the main river ----
 
    /** The chain runs straight up the slope from the river's head, wandering a little. */
    private static final double FALLS_UX = 220 / Math.hypot(220, 800), FALLS_UZ = 800 / Math.hypot(220, 800);
-   /** Pools from the spring down: blocks from 0,0 along the chain, water surface y, radius. The last is the plunge pool. */
-   private static final double[][] POOLS = {{966, 321, 5}, {952, 309, 4.5}, {936, 284, 5}, {916, 250, 5}, {896, 225, 5}, {878, 203, 5.5}, {860, 189, 5.5}, {838, WATER_Y, 9}};
+   /** Rock left standing between one pool and the next: the face its water drops over. */
+   private static final double STEP = 2;
+
+   /**
+    * Pools from the spring down: blocks from 0,0 along the chain, water surface y, radius. The last is the plunge
+    * pool. Each pool's level is read off the slope round it (the lowest ground on its rim), so a pool is a notch in
+    * the mountainside with a cliff behind it, never a basin held up on built rock. Made on first use, when the rest
+    * of this class is ready; a pure function of the land, so the same in every world.
+    */
+   private static final class Chain {
+      static final double[][] POOLS = build();
+
+      private static double[][] build() {
+         double[] radii = {5, 4.5, 5.5};
+         java.util.ArrayList<double[]> up = new java.util.ArrayList<>();
+         up.add(new double[] {838, WATER_Y, 9});
+         for (int n = 0;; n++) {
+            double[] below = up.get(up.size() - 1);
+            double radius = radii[n % radii.length], at = below[0] + below[2] + STEP + radius;
+            if (at > 966) {
+               break;
+            }
+            up.add(new double[] {at, 0, radius});
+         }
+         double[][] pools = new double[up.size()][];
+         for (int i = 0; i < pools.length; i++) {
+            pools[i] = up.get(pools.length - 1 - i);
+         }
+         for (int i = 0; i + 1 < pools.length; i++) {
+            double low = Double.MAX_VALUE;
+            for (int k = 0; k < 72; k++) {
+               double a = k * Math.PI / 12, out = pools[i][2] + 0.5 + k / 24, along = pools[i][0] + out * Math.cos(a), across = out * Math.sin(a); // three rings across the bank
+               double side = across + 3 * Math.sin(along / 11.0);
+               low = Math.min(low, slope((int) Math.round(along * FALLS_UX - side * FALLS_UZ), (int) Math.round(along * FALLS_UZ + side * FALLS_UX)));
+            }
+            pools[i][1] = Math.floor(low) - 1;
+            if (i > 0) {
+               pools[i][1] = Math.min(pools[i][1], pools[i - 1][1] - 6); // always a real drop from the pool above
+            }
+         }
+         return pools;
+      }
+   }
 
    private static double fallsAlong(int x, int z) {
       return x * FALLS_UX + z * FALLS_UZ;
@@ -79,17 +126,17 @@ public final class Terrain {
       return -x * FALLS_UZ + z * FALLS_UX - 3 * Math.sin(along / 11.0);
    }
 
-   /** Where pool i's water runs out along its lip: from this far along the chain ... */
-   private static double lipFrom(int i) {
-      return POOLS[i][0] - POOLS[i][2] + 1;
+   /** Pool i's water leaves through a notch in the rock step below it: from one block inside the pool ... */
+   private static double lipFrom(double[][] pools, int i) {
+      return pools[i][0] - pools[i][2] + 1;
    }
 
-   /** ... to here, two blocks inside the next pool, where it drops. */
-   private static double lipTo(int i) {
-      return POOLS[i + 1][0] + POOLS[i + 1][2] - 2;
+   /** ... to the edge of the next pool, where it drops. */
+   private static double lipTo(double[][] pools, int i) {
+      return pools[i + 1][0] + pools[i + 1][2];
    }
 
-   /** The ground with the pools dug, their rims raised and the rock lips built that carry each pool's water to its drop. */
+   /** The ground with the pools cut, a low bank round each and the notch that lets each pool's water out to its drop. */
    private static double falls(int x, int z, double g) {
       double along = fallsAlong(x, z);
       if (along < 820 || along > 980) {
@@ -99,19 +146,21 @@ public final class Terrain {
       if (across > 18) {
          return g;
       }
-      for (int i = 0; i < POOLS.length; i++) {
-         double d = Math.hypot(along - POOLS[i][0], across), radius = POOLS[i][2], level = POOLS[i][1];
-         boolean plunge = i == POOLS.length - 1;
+      double[][] pools = Chain.POOLS;
+      for (int i = 0; i < pools.length; i++) {
+         double d = Math.hypot(along - pools[i][0], across), radius = pools[i][2], level = pools[i][1];
+         boolean plunge = i == pools.length - 1;
          if (d < radius) {
             g = Math.min(g, level - 1.5 - Math.min(plunge ? 5 : 2.5, (radius - d) * 0.8));
          } else if (d < radius + 3 && !plunge) {
             g = Math.max(g, level + 1);
          }
       }
-      for (int i = 0; i + 1 < POOLS.length; i++) {
-         if (along <= lipFrom(i) && along >= lipTo(i)) {
-            double level = POOLS[i][1];
-            g = across <= 1.5 ? level - 1 : across <= 3.5 ? Math.max(g, level + 1) : Math.max(g, level + 1 - (across - 3.5) * 3);
+      if (across <= 1.5) {
+         for (int i = 0; i + 1 < pools.length; i++) {
+            if (along <= lipFrom(pools, i) && along >= lipTo(pools, i)) {
+               g = pools[i][1] - 1;
+            }
          }
       }
       return g;
@@ -126,12 +175,15 @@ public final class Terrain {
       if (across > 12) {
          return NO_WATER;
       }
-      for (int i = 0; i + 1 < POOLS.length; i++) {
-         if (along <= lipFrom(i) && along >= lipTo(i)) {
-            return across <= 1.5 ? (int) POOLS[i][1] : NO_WATER;
+      double[][] pools = Chain.POOLS;
+      if (across <= 1.5) {
+         for (int i = 0; i + 1 < pools.length; i++) {
+            if (along <= lipFrom(pools, i) && along >= lipTo(pools, i)) {
+               return (int) pools[i][1];
+            }
          }
       }
-      for (double[] pool : POOLS) {
+      for (double[] pool : pools) {
          if (Math.hypot(along - pool[0], across) < pool[2]) {
             return (int) pool[1];
          }
@@ -145,12 +197,22 @@ public final class Terrain {
       if (along < 820 || along > 980 || Math.abs(fallsAcross(x, z, along)) > 1.5) {
          return NO_WATER;
       }
-      for (int i = 0; i + 1 < POOLS.length; i++) {
-         if (along < lipTo(i) && along >= lipTo(i) - 2.3) {
-            return (int) POOLS[i][1];
+      double[][] pools = Chain.POOLS;
+      for (int i = 0; i + 1 < pools.length; i++) {
+         if (along < lipTo(pools, i) && along >= lipTo(pools, i) - 2.3) {
+            return (int) pools[i][1];
          }
       }
       return NO_WATER;
+   }
+
+   /** The pools from the spring down, for checks: blocks along the chain, water surface y, radius. */
+   public static double[][] pools() {
+      double[][] copy = new double[Chain.POOLS.length][];
+      for (int i = 0; i < copy.length; i++) {
+         copy[i] = Chain.POOLS[i].clone();
+      }
+      return copy;
    }
 
    // ---- themes: which mountain region a column belongs to ----
