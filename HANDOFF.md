@@ -440,11 +440,13 @@ The accepted answers:
 - **Boss ladder (payoff, not started):** locked bosses shown by name. **Rank trials by boss:** ranks C to S; which boss per rank is open.
 
 Order of work and state (update this list as each lands):
-1. Shades and the Summoner job cut (directed 2026-12-17, never started by its own session; done here first because the window's tab row is full and the party and raid pages need the room): **in progress**
-2. Party system: not started
-3. Monster families (`data/solo_leveling/families.json`, review sheet docs/FAMILIES.md): draft being made by a background agent
+1. Shades and the Summoner job cut (directed 2026-12-17, never started by its own session; done here first because the window's tab row is full and the party and raid pages need the room): **done, 72f1f26**
+2. Party system: **server side done and pushed (a91a8b0; `Party.java`, `Net.Prompt`, `Net.PartyState`, Actions 14 to 20, `/party`, 28 checks in `SelfTest.party`; runSelftestServer 289 passed). NOT done: everything on the client (HUD frames for members, the yes/no prompt box with accept and decline keys, a PARTY page in `StatusScreen`, the lang lines for `party.solo_leveling.*` and `Party.Result` keys, so chat lines show raw keys today). The window`s tab row has room for PARTY now that SHADE is gone; a RAIDS tab needs `StatusScreen.W` widened (about 304). Nothing calls `readyCheck`, `summon`, `engage` yet. Scoreboard-team XP sharing was replaced by the party split.**
+3. Monster families (`data/solo_leveling/families.json`, review sheet docs/FAMILIES.md): **draft pushed (2ccf6e3, 411 mobs, 22 mods); the owner has not reviewed it; no code reads the file yet (a `Families` loader is next)**
 4. Structure catalogue (docs/STRUCTURES.md, docs/structure-catalogue.tsv, tools/Catalogue.java): being made by a background agent
 5. Raid screens: not started
+
+**Stopped here at a usage limit (about 03:40).** A second set of overnight sessions (docs/OVERNIGHT.md, started by another session) overlaps: its "Overnight 1" is briefed to build the party system and families too, on branch `claude/overnight-party-51a4e3`. It and its parent were told what is already on `mc-1.21.1`. Check its branch before the morning merge: keep one `Party.java`. No client test was run tonight (only "Overnight 2" may open a game window), so nothing visual here has been seen.
 
 ## Locked by the owner's quizzes (2026-12-17): the open items
 - **Summoner cut:** holders of Summoner must choose a new job; no compensation. The ARMY tab, the Bind and Call keys and `Shades.java` are still to be removed in code.
