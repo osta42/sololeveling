@@ -100,6 +100,12 @@ public class SoloLevelingClient {
       modBus.addListener(RegisterGuiLayersEvent.class,
          event -> event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(SoloLeveling.MODID, "system"), SystemHud::render));
       Net.client = SystemHud::onMessage;
+      Net.clientMenu = cleared -> {
+         Minecraft mc = Minecraft.getInstance();
+         if (mc.player != null && (mc.screen == null || mc.screen instanceof SpireScreen)) {
+            mc.setScreen(new SpireScreen(cleared));
+         }
+      };
       NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, event -> {
          Minecraft mc = Minecraft.getInstance();
          while (STATUS.consumeClick()) {
@@ -129,6 +135,9 @@ public class SoloLevelingClient {
       NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.CustomizeGuiOverlayEvent.BossEventProgress.class,
          event -> CombatHud.onBossBar(event.getY(), event.getIncrement()));
       NeoForge.EVENT_BUS.addListener(ClientPlayerNetworkEvent.LoggingOut.class, event -> SystemHud.clear());
+      if (Boolean.getBoolean("sololeveling.spireshots")) {
+         NeoForge.EVENT_BUS.register(new SpireShots());
+      }
       if (Boolean.getBoolean("sololeveling.clienttest")) {
          NeoForge.EVENT_BUS.register(new ClientSelfTest());
       }

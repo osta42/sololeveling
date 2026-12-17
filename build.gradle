@@ -3,22 +3,39 @@ version = mod_version
 group = 'com.sololeveling'
 base { archivesName = 'solo-leveling-system-1.21.1-neoforge' }
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+evaluationDependsOn(':hollowcrown') // the Spire's screenshot run loads Hollow Crown beside this mod
 
 neoForge {
     version = '21.1.268'
-    mods { solo_leveling { sourceSet sourceSets.main } }
+    mods {
+        solo_leveling { sourceSet sourceSets.main }
+        hollow_crown { sourceSet project(':hollowcrown').sourceSets.main } // only loaded by spireClient
+    }
     runs {
         // starts a server, runs com.sololeveling.SelfTest, prints the result and stops
         selftestServer {
             type = 'gameTestServer' // a game-test server needs no EULA file
             gameDirectory = project.file('run/server')
             systemProperty 'sololeveling.selftest', 'true'
+            loadedMods = [mods.solo_leveling]
         }
         // opens a flat test world, screenshots the status window and quits; run with --offline
         selftestClient {
             client()
             gameDirectory = project.file('run/client')
             systemProperty 'sololeveling.clienttest', 'true'
+            loadedMods = [mods.solo_leveling]
+        }
+        // Both mods in a NORMAL world: flies round the Spire in the Hollow Crown valley, opens the floor menu, saves
+        // run/spire/screenshots/spire-*.png and quits. The window opens on the primary display.
+        //   gradle --offline runSpireClient            (-Ponly=menu: just those views; -Pwait=300: ticks at each view)
+        spireClient {
+            client()
+            gameDirectory = project.file('run/spire')
+            systemProperty 'sololeveling.spireshots', 'true'
+            systemProperty 'sololeveling.spireshots.only', (project.findProperty('only') ?: '').toString()
+            systemProperty 'sololeveling.spireshots.wait', (project.findProperty('wait') ?: '300').toString()
+            jvmArgument '-Xmx6G'
         }
     }
 }
@@ -30,3 +47,4 @@ dependencies {
     }
 }
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8'; options.compilerArgs += ['-Xmaxerrs', '2000'] }
+tasks.matching { it.name == 'runSpireClient' }.configureEach { dependsOn ':hollowcrown:classes' }
