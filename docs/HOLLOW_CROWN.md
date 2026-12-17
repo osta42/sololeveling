@@ -1,6 +1,6 @@
 # Hollow Crown: design of the centre region
 
-Status on 2026-12-16: the owner has read this document and the map and confirmed them ("everything looks correct"), including the seven readings below. The terrain proof is done (identical under two seeds, build limit y 736 at no measurable generation cost); the terrain itself is a crude skeleton, see HANDOFF.md. The owner approved the design and said a new session should start the build; see "NEXT STEP" in HANDOFF.md. Names are placeholders; the story is parked.
+Status on 2026-12-16: the owner has read this document and the map and confirmed them ("everything looks correct"), including the seven readings below. The terrain proof is done (identical under two seeds, build limit y 736 at no measurable generation cost); the terrain itself is a crude skeleton, see HANDOFF.md. The owner approved the design and said a new session should start the build; see "NEXT STEP" in HANDOFF.md. Names are placeholders; the story is parked. **2026-12-17: the camp, death and Spire sections were rewritten after a design discussion with the owner (40 floors, four bosses, shared progress, camp clearing, the respawn screen).**
 
 ![Concept map and height profile](hollow-crown-map.svg)
 
@@ -18,7 +18,7 @@ The world's other terrain is untouched. Tectonic and Terralith make the world; H
 | The range | 1,500 to 800 | An irregular horseshoe of mountains, not a ring: Frost, Ember, Verdant, and the Royal Pass opening in the west. |
 | Valley | 800 to 300 | Golden autumn forest, rivers, several separate lakes, abandoned camps and settlements. Beautiful and deadly. |
 | Palace | 300 to the Spire | Empty, abandoned palace grounds behind a wall with four gates. |
-| The Spire | centre | White marble and gold tower, about 600 blocks tall and 140 across at the base. |
+| The Spire | centre | White marble and gold tower, about 600 blocks tall and 140 across at the base: a hollow shell with a hall; its 40 floors are elsewhere. |
 
 Nobody lives anywhere in the region.
 
@@ -66,22 +66,43 @@ Each entrance has a built-in route that ends at one of the palace's four gates.
 - A plain version must work without shaders; tuned versions for a couple of supported shaders come later. Distant Horizons is supported as a bonus, never required, and must not show the region through the fog.
 
 ## Camps and travel
+Camp and Spire rules were worked out with the owner on 2026-12-16 and 17 and replace the earlier, thinner version. Like the raid design (docs/RAIDS.md) they are open to improvement; numbers are placeholders. *(Claude)* marks a suggestion of Claude's the owner accepted in general ("go with your recommendations") without discussing it.
+
+**Travel**
 - **Outside the fog wall** all transport works as normal.
 - **Nothing teleports a hunter into the region from outside**, except to an edge camp.
 - **Edge camps:** eight, just inside the fog wall, one at each entrance and one between each pair. They are held by monsters like every other camp.
 - **Inner camps:** about twenty, at fixed places along the four routes: in the Greywaste, at the foot of the mountains, part-way through, at the valley's mouth, and at each palace gate.
-- **Securing a camp:** clear the monsters holding it. For now camps are only marked locations; the owner has ideas for clearing them.
-- **A secured camp is open to everyone.** Friends who join late can catch up.
-- **Travel between camps:** to any secured camp. Edge camps can also be travelled to before they are secured, arriving into the fight.
+- **Each camp has a gate** that lights when the camp is secured. Stepping through shows the camp map: every secured camp can be chosen, and so can the next held camp on the hunter's route, marked hostile (arriving at its safe radius, facing the fight).
 - **A ridden horse travels with its rider** between camps.
 - **Teleporting out of the region** works only from a camp.
 - **Off inside the region:** beds setting a respawn point, Nether portals, and players' own Waystones.
 - **No flying** from the fog wall inward (today the limit is 1,000 blocks).
 
+**Who holds a camp**
+- A camp is a structure held by **one elite and its garrison**, with no spawners. The elite is any suitable monster from the pack's pool (the owner's example: an elite mutant zombie); the garrison is drawn from monsters of the same theme.
+- Themes are **monster families** kept in a data file across all the pack's mob mods (undead, beasts, constructs, drakes, frost, flame, forest and so on), so a new mob mod is added by listing its monsters. *(Claude)* The region weights the roll: Frost camps lean to frost families, Ember to flame.
+- A camp's elite and family are rolled once and stay until it is cleared, so a party can scout it and come back prepared. *(Claude)*
+- Garrisons grow inward: about 8 at the edge, 20 or more at the palace gates. *(Claude)* Difficulty is fixed per camp, not scaled to the party; tuned in the harmony stage.
+
+**Clearing a camp**
+- **A safe radius** surrounds each held camp. On entering it the System prompts the hunter, in the style of a raid: a camp-clear quest showing the camp, the land's level, the elite's family, the party with a ready check, and what clearing unlocks (travel and a spawn point).
+- **Declining is free;** the prompt returns on the next approach. **Walking in without accepting** finds an empty structure: no monsters, and its loot locked.
+- **Accepting** makes the garrison appear and starts the tracker. *(Claude)* The elite joins when half the garrison is dead; monsters still alive after a while glow, and one stuck in a wall is pulled back.
+- **Everything killed:** the camp's fire and gate light and the camp is secured.
+- **Fleeing** (everyone leaves the radius) resets the fight with the same elite and family. Loot and XP already earned are kept.
+- **XP** is split evenly inside a party; between parties it follows contribution. Another party may join a clear in progress.
+- **A secured camp is safe forever and open to everyone.** Friends who join late inherit the whole network. *(Claude)* Monsters do not spawn or path inside one, and valley patrols turn away at its edge.
+- Each camp is therefore fought once per world: 28 fights in all.
+
+Not tuned yet: the size of the safe radius, garrison sizes, the families and which elites belong to each (waits for the final mod list), and what a secured camp offers beyond travel and spawning (rest, a shared chest, repair).
+
 ## Death
 - Keep inventory is off. The Corpse mod holds the hunter's items where they died.
-- Dying inside the region returns the hunter to an edge camp. From there they travel to the secured camp nearest their corpse.
-- Dying on a Spire floor is not a real death: the hunter is put out alive with everything they carry and the floor resets (as today).
+- **Respawn screen** (a custom screen in the System's style): the nearest secured camp, offered first; any other secured camp; or the hunter's own spawn point (their last bed). Beds do not set a spawn inside the region, so that point is always outside the fog: a hunter going in for the first time sleeps just outside the wall, and wakes there if they die before securing a camp.
+- **At a camp being cleared:** the corpse stays where the hunter fell; after a hunter's second death in the same attempt their corpses are moved to the edge of the safe radius.
+- Gear is never lost for good: the rules for found dungeons and gates are in docs/RAIDS.md.
+- Dying on a Spire floor is not a real death (see "The Spire").
 
 ## Levels
 - Land level rises smoothly: 1 at 30,000 blocks, 85 at the fog wall, 100 at the Spire's foot.
@@ -101,12 +122,42 @@ Each entrance has a built-in route that ends at one of the palace's four gates.
 Building shelters and fighting positions along the way is wanted. Roads and trails are not protected.
 
 ## The Spire
-- A shell about 600 blocks tall. Its ground floor is a hall with a teleport menu.
-- The menu lists all 100 floors; a hunter may go to any floor they have cleared, plus the next one.
-- The 100 floors are arenas in their own space, so each can be any size and look.
-- Floors 101 to 200 in monster level, a guardian every tenth floor, the Sovereign on floor 100 (as today).
-- With friends, the player chooses per run whether to fight together or alone. The pack must be clearable solo; a party is more fun but not much easier.
-- Clearing floor 100 is the ending.
+**The tower**
+- A hollow shell about 600 blocks tall with one room: the ground-floor hall. Nothing else inside is loaded or walkable, for performance. A sealed stairwell and an open shaft above the hall are for show.
+- The outside lights up with progress, so the valley can see how far the world has climbed.
+- Concept of the hall: white marble and gold, dark and empty, with the System's crystal over a round dais as the only light. The teleport menu opens at the dais.
+
+**Floors**
+- **40 floors** (not 100), in their own pocket space, reached only by teleport. Fewer floors so each can be a place someone chose, not a slog.
+- **Bosses on floors 10, 20, 30 and 40:** the Ender Guardian, Maledictus and Ignis (all from Cataclysm), then the Sovereign, who is the pack's own final boss and a separate build later. Each borrowed boss is fought in its own mod's arena structure, placed in the pocket space. *(Claude)* Their structures are switched off in the normal world, so the Spire is the only place they are met; the System supplies or triggers whatever wakes each boss.
+- **An elite floor** at floor 5 of each ten: an elite and its garrison, as at a camp.
+- **Monster levels 101 to 200** across the 40 floors, about two and a half levels a floor.
+- **An ordinary floor** is a place held by boosted monsters of one family, sometimes with a twist (darkness, no natural healing and the like). Its place is an existing structure (vanilla, or from the pack's mods, chosen by size from the structure catalogue of docs/RAIDS.md) or a schematic, small and familiar low down and grand near the top. No loot chests: a floor's loot comes from its monsters.
+- **How a floor exists:** it is placed when someone enters and wiped when it has been empty for a few minutes. One instance per floor; only floors in use exist.
+
+**How floors look: parked.** The owner wants designed, boxed-in environments (a fixed-size box with its own scenery and natural-looking edges) and will decide how far to go after the Hollow Crown's environments show what this way of building costs in time and credits. Options kept open: (a) about eight handmade boxed landscapes with a structure dropped into each, giving 36 floors; (b) the same plus four to six fully handmade signature floors; (c) all 40 fully designed. Until then a structure on a plain slab with a fog wall is a valid floor. Any build follows the research-first rule under "Building in parallel".
+
+**The menu**
+- The tower drawn as 40 cells: cleared, next, locked, with the four boss floors marked. Selecting a floor shows its place, the family holding it, its twist and whether the hunter's own first-clear reward is still waiting, with a party ready check before anyone is teleported.
+- After a clear the System offers the next floor or the hall, once everyone agrees. Both are teleports.
+
+**Progress and rewards**
+- **Progress is shared by the whole world:** a floor cleared by anyone is cleared for everyone, and anyone may enter any cleared floor plus the next one. A solo clear counts.
+- **Rewards are personal:** a hunter's own first clear of a floor or boss pays in full, whenever it happens; replays pay less. What the rewards are waits for the final mod list.
+- Clearing floor 40 is the ending. It plays for those present; the floor can be replayed so everyone can face the Sovereign.
+
+**Rules on a floor**
+- Other players may join a floor in progress. XP is split evenly inside a party and by contribution between parties.
+- A hunter who dies spectates until the floor ends. When nobody is left alive the floor resets and everyone is returned alive with everything they carried. No ban, no tally, nothing lost: the Spire is where hunters are meant to keep trying.
+- Logging out inside returns the hunter to the hall; a crash followed by a quick return puts them back in. If the last living hunter disconnects, the floor resets.
+- Blocks may be broken and placed inside a floor (it is wiped anyway); its edge cannot be broken.
+- Shades come in; mounts and pets wait in the hall. No timers, keys or entry costs, and no leaderboards.
+- The pack must be clearable solo.
+
+**To check when it is built**
+- Whether each boss's arena structure can be placed alone in a pocket space (they are large, built from many pieces, and at least one normally generates in another dimension). The fallback is a purpose-built arena.
+- Boss behaviour and fight length at levels 125 to 200. No scaled hit may kill outright (docs/RAIDS.md).
+- Today's Spire in the Solo Leveling mod (100 fights in ten physical tiers) is the placeholder this replaces.
 
 ## Underground (future, after everything above ground is finished)
 - Entrances in the Greywaste near the camps, explained by a quest that points to a book found in a camp.
@@ -154,7 +205,7 @@ The owner reviews screenshots and an overview first; only then is it installed i
 These were filled in by Claude where the owner's answers left a gap or pulled two ways; the owner has confirmed them.
 
 1. **Edge camps:** eight of them. Any edge camp can be travelled to once the fog has lifted, even uncleared; inner camps only once secured. (The owner wrote "teleport to ones you have already cleared" and also chose "travel to all four right away, arriving into the fight".)
-2. **Respawn:** "always an edge camp" is read as the secured edge camp nearest to where the hunter died, or the nearest edge camp if none is secured.
+2. **Respawn (superseded on 2026-12-17 by the respawn screen under "Death"):** "always an edge camp" was read as the secured edge camp nearest to where the hunter died, or the nearest edge camp if none is secured.
 3. **Valley floor at y 100** and build limit y 736, to make room for the cavern.
 4. **Mountain digging:** "the top few blocks" is read as 6.
 5. **Fog wall thickness:** about 40 blocks; thickness costs no performance.
@@ -163,9 +214,10 @@ These were filled in by Claude where the owner's answers left a gap or pulled tw
 
 ## Not decided
 - Story and all names (parked).
-- How camps are held and cleared in detail (the owner has ideas).
+- What the Spire's floors look like (parked; see "The Spire").
+- Spire and camp rewards (wait for the final mod list).
 - The three regions' environmental challenges.
-- How much harder floors and camps get with a party.
+- Party difficulty: fixed per camp and floor for now; tuned in the harmony stage.
 - Which shaders are supported.
 - How the quest lines are built.
 
