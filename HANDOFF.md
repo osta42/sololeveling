@@ -128,6 +128,29 @@ The mod is the Gradle subproject `hollowcrown/` (mod id `hollow_crown`, NeoForge
 
 **Next:** show the owner the pictures and take their changes. When they approve, give them the reminder below.
 
+## Hollow Crown: the palace (2026-12-17, branch `claude/hollowcrown-palace-912e5b`, not merged)
+Built by the palace session in `hollowcrown/src/main/java/com/hollowcrown/Palace.java` (new). `Marks.place` now starts with `Palace.place(chunk)`; the placeholder ring wall and its constants are gone from `Marks.java`, camps and signposts there are untouched. `client/Shots.java` got the `palace-*` views, a `look(...)` helper, and no longer pauses, turns or holds the mouse when the owner clicks into the test window.
+
+**Owner's decisions (2026-12-17):** look "Pale, slate roofs" (chosen from two samples); "build the hill as palace terraces"; and, after seeing the terraces while the other sessions had been told "hill goes", "wait i like this idea keep it". So there is NO terrain hill (the environment session took its one out of `Terrain.java`); the Spire stands on the palace's stone terraces.
+
+**References the design was worked from** (technique and style, nothing copied): WesterosCraft's building guides (gradients ordered by shade, weathering only where water runs: under parapets, at footings; depth only where it has structural logic: buttresses, corbels, reveals) and its Highgarden (ring walls rising in tiers towards the centre); Conquest Reforged's gradient guide; Minecraft Middle-earth's Minas Tirith (white city in tiers, darker at the foundations). Real buildings: Carcassonne (drum towers with conical slate roofs), Caernarfon and the Theodosian walls (string courses), Krak des Chevaliers (sloping footings), the Potala Palace (white retaining walls that lean back, rows of small dark windows under the cornice), the Forbidden City (gate, avenue, arch, stair on one axis), Persepolis (rings of standing and fallen columns), Sainte-Chapelle and Westminster Hall (buttressed halls with lancets).
+
+**What is built, from outside in** (palace ground y 100, flat; all numbers are blocks from 0,0):
+- Curtain wall 293 to 300, walk 20 up: sloping footing, buttress piers, arrow loops, parapet on corbels, blind arcade inside. 20 drum towers every 15 degrees (larger at the diagonals, gold band; some roofs broken or gone). Four gatehouses on the axes: twin drums, 11-wide arch in two orders, half-raised portcullis, gold crown in a sunk panel.
+- Outer ward: four avenues with soul-lantern pillars; four gardens at (±171, ±171) with a fountain (only the south-east one holds water), evergreen hedges, ferns; eight ruined service buildings; hand-built garden trees (`Palace.tree`).
+- Ring of columns at 185 (stretches standing under a flat roof, stretches fallen to stumps) with an arch on each avenue.
+- The terraced hill: tiers at +12 (126 to 162, garden ring), +36 (62 to 126, the four great halls at (±72, ±64)) and +70 (the summit, flat to 62, top block y 170). Retaining walls lean back one block in five, with piers, dark window rows and parapets; a 15-wide stair flight on each axis through each wall (feet at 168, 136, 88; the top flight arrives 54 out). `Palace.EDGE`, `LEVEL`, `FOOT`, `SPIRE` hold these.
+- Halls: buttressed, lancet windows, two rows of columns, chequered floor, slate roof with gold finials, porch. North-east keeps its roof and has the empty throne; south-west is whole; south-east has holes in its roof; north-west has lost most of it.
+- The Spire (other session) claims everything within 53 of 0,0 and reads the world's heightmap, so it stands on the y 170 summit. The palace paves the summit; the Spire overwrites its own plaza.
+
+**Checks:** two-seed proof run on 2026-12-17 with Tectonic, Terralith and Lithostitched: seeds 1 and 2 give the same checksum at all seven sites inside the region, the palace site included ("IDENTICAL inside the region"). Compiles; seen in game by the screenshot run (`gradle --offline :hollowcrown:runShotsClient -Ponly=palace -Pwait=400`). Four views were repositioned afterwards and are not shot yet (`-Ponly=palace-re`: hall front, ring of columns, two overviews). Pictures (`docs/shots/hollow-crown/hc-palace-*.png`, layout plan `docs/hollow-crown-palace-plan.svg`).
+
+**Not done / known weak points:**
+- No way up onto the curtain wall walk or into the towers (solid); gate rooms are solid. Gates stand open: closing them until level 100 is a later, gameplay step.
+- The palace is not protected against breaking or placing yet (building rules are a later step).
+- Hall interiors are dark by day (no lights inside); retaining walls have no rooms behind their windows.
+- Not seen together with the Spire or with the environment branch's new trees; not run in the pack.
+
 ## Hollow Crown: the original brief for the foundation (kept for the reminder)
 The owner approved the design and said a new session should read it and start. **Read docs/HOLLOW_CROWN.md first (the whole design) and look at docs/hollow-crown-map.svg.** DESIGN.md "The centre region" is only the history of how it was decided.
 
