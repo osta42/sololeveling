@@ -247,7 +247,7 @@ public class StatusScreen extends Screen {
          boolean running = data.num("trial.wave") > 0;
          // without the boss raid the chip says what is missing; pressing it has the System explain
          boolean locked = !running && com.sololeveling.Trials.needsBossRaid(data, nextRank);
-         Component chip = Component.translatable(running ? "gui.solo_leveling.trial.running" : locked ? "gui.solo_leveling.trial.locked" : "gui.solo_leveling.trial.begin", nextRank.name());
+         Component chip = Component.translatable(running ? "gui.solo_leveling.trial.running" : locked ? (nextRank == Rank.C ? "gui.solo_leveling.trial.locked.any" : "gui.solo_leveling.trial.locked") : "gui.solo_leveling.trial.begin", nextRank.name());
          int cx = x + PAD + 44 + this.font.width(Component.translatable("gui.solo_leveling.rank.value", rank.name())) + 6;
          int cw = this.font.width(chip) + 8;
          boolean hovered = !running && this.over(cx, cy + 9, cx + cw, cy + 20);

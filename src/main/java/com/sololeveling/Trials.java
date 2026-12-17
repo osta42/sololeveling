@@ -92,9 +92,9 @@ public final class Trials {
       return data.level >= next.level ? next : null;
    }
 
-   /** From rank C up a trial is open only to a hunter who has cleared a boss raid of that rank or higher. */
+   /** From rank B up a trial is open only to a hunter who has cleared a boss raid of that rank or higher. For rank C any boss raid will do: few of them are ranked that low. */
    public static boolean needsBossRaid(PlayerData data, Rank rank) {
-      return rank.ordinal() >= Rank.C.ordinal() && !Raids.bossRaidCleared(data, rank);
+      return rank.ordinal() >= Rank.C.ordinal() && !Raids.bossRaidCleared(data, rank == Rank.C ? Rank.E : rank);
    }
 
    public static boolean active(ServerPlayer player) {
@@ -120,7 +120,7 @@ public final class Trials {
          return false;
       }
       if (needsBossRaid(data, rank)) {
-         PacketDistributor.sendToPlayer(player, new Net.SystemMessage(Net.SystemMessage.TRIAL_REFUSED, 2, rank.ordinal()));
+         PacketDistributor.sendToPlayer(player, new Net.SystemMessage(Net.SystemMessage.TRIAL_REFUSED, rank == Rank.C ? 3 : 2, rank.ordinal()));
          return false;
       }
       Trial trial = new Trial(player, rank, now + TIME_LIMIT);

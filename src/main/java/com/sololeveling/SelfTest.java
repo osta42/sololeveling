@@ -475,8 +475,10 @@ public final class SelfTest {
       int pointsBefore = data.points;
       this.check("three waves cleared: rank D", Sys.rank(data) == Rank.D && !Trials.active(player) && data.num("trial.wave") == 0);
       data.level = 30;
-      this.check("rank C is closed without a boss raid of rank C or higher", Trials.needsBossRaid(data, Rank.C) && !Trials.needsBossRaid(data, Rank.D) && !Trials.begin(player)
+      this.check("rank C is closed until some boss raid is cleared", Trials.needsBossRaid(data, Rank.C) && !Trials.needsBossRaid(data, Rank.D) && !Trials.begin(player)
          && !Trials.active(player));
+      data.num("raid.boss.best", Rank.E.ordinal() + 1);
+      this.check("any boss raid opens C, but B asks for one of its own rank", !Trials.needsBossRaid(data, Rank.C) && Trials.needsBossRaid(data, Rank.B));
       data.num("raid.boss.best", Rank.B.ordinal() + 1);
       this.check("a cleared B-rank boss raid opens C and B, not A", !Trials.needsBossRaid(data, Rank.C) && !Trials.needsBossRaid(data, Rank.B) && Trials.needsBossRaid(data, Rank.A));
       this.check("the next trial is C", Trials.next(data) == Rank.C && Trials.begin(player));

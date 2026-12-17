@@ -432,6 +432,8 @@ Nothing here is built. Each item gets its own short quiz before it is built (own
 ## Rank trials need a boss raid (2026-12-17)
 **Owner, 2026-12-17: "Add it"**, to "ranks C to S also need a cleared boss raid of that rank or higher". Built: clearing a raid with its boss dead records the raid's rank in the hunter's data (`raid.boss.best`, rank + 1); `Trials.needsBossRaid` closes the trials for C, B, A and S until that is at least the trial's rank; D needs nothing. On the Stats page the trial chip then reads "BOSS RAID: C" and pressing it has the System say what is missing. Server self-test 340 passed, 0 failed; client test 217 passed, 0 failed, chip looked at.
 
+**Eased the same day (owner: "Ease rank C"):** for rank C any cleared boss raid counts, whatever its rank; B, A and S still need one of their own rank or higher. The chip for C reads "BOSS RAID FIRST" (that wording was not looked at in a client run; server self-test 341 passed, 0 failed).
+
 **For the owner to know:** of the 28 boss raids, 18 are size grade 5 (never below rank A) and 6 are grade 4 (never below B); only 4 can be rank C or lower. So a level 25 hunter will usually have to clear a B or A rank boss raid to become rank C. The "You may attempt the Rank C trial" message still appears at level 25 even while the trial is closed. Hunters who already hold a rank keep it.
 
 ## Hunter Board and boss ladder (2026-12-17)
