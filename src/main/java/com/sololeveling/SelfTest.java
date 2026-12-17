@@ -155,6 +155,7 @@ public final class SelfTest {
       this.hunts(level, player, data);
       this.affixes(level, player, data);
       this.meals(level, player, data);
+      this.gates(level, player, data);
       this.skills(level, player, data);
       this.phase4(level, player, data);
       this.phase5(level, player, data);
@@ -726,6 +727,50 @@ public final class SelfTest {
       data.time("fed.until", 0L);
       this.check("a skill point every five System levels", PuffishLink.points(4) == 0 && PuffishLink.points(5) == 1 && PuffishLink.points(100) == 20
          && PuffishLink.sync(player) == 0);
+   }
+
+   private void gates(ServerLevel level, FakePlayer player, PlayerData data) {
+      this.check("a gate is the hunter's rank, or now and then the one above; S has none above", Gates.rankFor(30, 0.5F) == Rank.C && Gates.rankFor(30, 0.1F) == Rank.B
+         && Gates.rankFor(90, 0.0F) == Rank.S);
+      this.check("gate creatures keep pace with the hunter and the lord is above them", Gates.mobLevel(30, Rank.C, 1, false) == 31
+         && Gates.mobLevel(30, Rank.B, 4, true) == 50 && Gates.waveSize(Rank.E, 1) == 3 && Gates.waveSize(Rank.S, 4) == 7);
+      this.check("a gate pays 80% of a level, more if it outranked the hunter, double if red", Gates.reward(50, false, false) == Math.round(Sys.rewardBasis(50) * 0.8)
+         && Gates.reward(50, true, false) == Math.round(Sys.rewardBasis(50) * 1.2) && Gates.reward(50, true, true) == Math.round(Sys.rewardBasis(50) * 2.4));
+      int levelWas = data.level;
+      Sys.setLevel(player, 30);
+      net.minecraft.world.phys.Vec3 at = player.position().add(6.0, 0.0, 0.0);
+      Gates.openAt(player, at, Rank.C, false, false);
+      this.check("a gate opens and waits", Gates.state(player) == Gates.WAITING && data.num("gate.state") == Gates.WAITING && Gates.wave(player).isEmpty());
+      Gates.stepNow(player);
+      this.check("it does nothing until the hunter steps in", Gates.state(player) == Gates.WAITING);
+      net.minecraft.world.phys.Vec3 home = player.position();
+      player.setPos(at.x, at.y, at.z);
+      Gates.stepNow(player);
+      this.check("stepping in starts wave 1 (" + Gates.wave(player).size() + " out)", Gates.state(player) == Gates.ACTIVE && data.num("gate.wave") == 1
+         && Gates.wave(player).size() == Gates.waveSize(Rank.C, 1) && Mobs.level(Gates.wave(player).get(0)) == 31);
+      int cleared = data.num("gate.cleared");
+      long xpWas = data.xp;
+      int lvWas = data.level;
+      boolean lordSeen = false;
+      for (int wave = 1; wave <= Gates.WAVES && Gates.state(player) == Gates.ACTIVE; wave++) {
+         for (net.minecraft.world.entity.Mob mob : Gates.wave(player)) {
+            lordSeen |= mob.hasCustomName() && Integer.bitCount(Affixes.mask(mob)) == 2;
+            Affixes.apply(mob, 0);
+            mob.discard();
+         }
+         Gates.stepNow(player);
+      }
+      this.check("the last wave brings a Gate Lord with two affixes", lordSeen);
+      this.check("clearing every wave closes the gate and pays", Gates.state(player) == 0 && data.num("gate.state") == 0 && data.num("gate.cleared") == cleared + 1
+         && (data.level > lvWas || data.xp > xpWas));
+      Gates.openAt(player, at, Rank.C, true, true);
+      Gates.stepNow(player);
+      this.check("a red gate has six waves", data.num("gate.waves") == Gates.RED_WAVES && data.num("gate.red") == 1 && Gates.state(player) == Gates.ACTIVE);
+      player.setPos(home.x + 200.0, home.y, home.z);
+      Gates.stepNow(player);
+      this.check("leaving a gate fails it and takes its creatures away", Gates.state(player) == 0);
+      player.setPos(home.x, home.y, home.z);
+      Sys.setLevel(player, levelWas);
    }
 
    private void work(ServerLevel level, FakePlayer player, PlayerData data) {

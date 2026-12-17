@@ -62,7 +62,11 @@ final class CombatHud {
       PlayerData data = Sys.data(mc.player);
       long time = mc.level.getGameTime();
       boolean trial = trial(g, mc, data, time);
-      HuntHud.render(g, mc, data, time, trial ? 59 : 28);
+      int boxY = trial ? 59 : 28;
+      if (HuntHud.render(g, mc, data, time, boxY)) {
+         boxY += HuntHud.H + 4;
+      }
+      HuntHud.renderGate(g, mc, data, time, boxY);
       if (mc.gui.screen() != null) {
          return;
       }

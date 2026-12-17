@@ -55,6 +55,42 @@ final class HuntHud {
       return true;
    }
 
+   /** The player's gate, in the same kind of box: its rank, the clock, and either the way to it or the wave under way. */
+   static boolean renderGate(GuiGraphicsExtractor g, Minecraft mc, PlayerData data, long time, int y) {
+      int state = data.num("gate.state");
+      long left = (data.time("gate.until") - time) / 20L;
+      if (state <= 0 || left < 0L || mc.gui.hud.getDebugOverlay().showDebugScreen()) {
+         return false;
+      }
+      Font font = mc.font;
+      com.sololeveling.Rank rank = com.sololeveling.Rank.values()[Math.clamp(data.num("gate.rank"), 0, com.sololeveling.Rank.values().length - 1)];
+      boolean red = data.num("gate.red") != 0;
+      int color = red ? RED : rank.color;
+      Component title = Component.translatable(red ? "hud.solo_leveling.gate.red" : "hud.solo_leveling.gate", rank.name());
+      Component clock = Component.literal(left / 60L + ":" + String.format(java.util.Locale.ROOT, "%02d", left % 60L));
+      double gx = data.num("gate.x") + 0.5;
+      double gz = data.num("gate.z") + 0.5;
+      int blocks = (int)Math.round(Math.sqrt((gx - mc.player.getX()) * (gx - mc.player.getX()) + (gz - mc.player.getZ()) * (gz - mc.player.getZ())));
+      boolean waiting = state == com.sololeveling.Gates.WAITING;
+      Component line = waiting ? Component.translatable("hud.solo_leveling.hunt.distance", blocks)
+         : Component.translatable("hud.solo_leveling.gate.wave", data.num("gate.wave"), data.num("gate.waves"), data.num("gate.left"));
+      int w = Math.max(font.width(title) + 12 + font.width(clock), (waiting ? 24 : 7) + font.width(line)) + 14;
+      int h = 27;
+      int x = 6;
+      g.fillGradient(x, y, x + w, y + h, 0xB00A1C36, 0xB0030A16);
+      g.outline(x, y, w, h, Ui.alpha(color, 0xA0));
+      g.fill(x, y, x + 2, y + h, color);
+      g.text(font, title, x + 7, y + 4, color, true);
+      g.text(font, clock, x + w - 6 - font.width(clock), y + 4, left < 60L ? RED : Ui.TEXT, true);
+      if (waiting) {
+         pointer(g, x + 13, y + 19, bearing(mc.player.getX(), mc.player.getZ(), mc.player.getYRot(), gx, gz), color);
+         g.text(font, line, x + 24, y + 15, Ui.DIM, true);
+      } else {
+         g.text(font, line, x + 7, y + 15, Ui.TEXT, true);
+      }
+      return true;
+   }
+
    /** A small scope centred on (cx, cy): a pip on its rim shows where the mark is, at the top when it is dead ahead. */
    private static void pointer(GuiGraphicsExtractor g, int cx, int cy, float degrees, int color) {
       g.fill(cx - 5, cy - 5, cx + 6, cy + 6, 0xFF06101E);

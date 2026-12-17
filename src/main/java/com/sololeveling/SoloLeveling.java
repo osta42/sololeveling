@@ -47,6 +47,7 @@ public class SoloLeveling {
       NeoForge.EVENT_BUS.register(Hunts.class);
       NeoForge.EVENT_BUS.register(Affixes.class);
       NeoForge.EVENT_BUS.register(Meals.class);
+      NeoForge.EVENT_BUS.register(Gates.class);
       Mobs.init();
       Hunts.init();
       Affixes.init();
@@ -56,6 +57,14 @@ public class SoloLeveling {
       if (Boolean.getBoolean("sololeveling.selftest")) {
          NeoForge.EVENT_BUS.register(new SelfTest());
       }
+   }
+
+   private static int gate(com.mojang.brigadier.context.CommandContext<net.minecraft.commands.CommandSourceStack> c, boolean red)
+      throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+      ServerPlayer player = EntityArgument.getPlayer(c, "target");
+      boolean opened = Gates.open(player, red);
+      c.getSource().sendSuccess(() -> Component.translatable(opened ? "command.solo_leveling.gate" : "command.solo_leveling.gate.none", player.getDisplayName()), true);
+      return opened ? 1 : 0;
    }
 
    private static int hunt(com.mojang.brigadier.context.CommandContext<net.minecraft.commands.CommandSourceStack> c, int tier)
@@ -110,6 +119,8 @@ public class SoloLeveling {
                }))))
             .then(Commands.literal("hunt").then(Commands.argument("target", EntityArgument.player()).executes(c -> hunt(c, Hunts.MARKED))
                .then(Commands.literal("calamity").executes(c -> hunt(c, Hunts.CALAMITY)))))
+            .then(Commands.literal("gate").then(Commands.argument("target", EntityArgument.player()).executes(c -> gate(c, false))
+               .then(Commands.literal("red").executes(c -> gate(c, true)))))
             .then(Commands.literal("respec").then(Commands.argument("target", EntityArgument.player()).executes(c -> {
                ServerPlayer player = EntityArgument.getPlayer(c, "target");
                Sys.respec(player);

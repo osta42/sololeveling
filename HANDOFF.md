@@ -50,6 +50,11 @@ The owner asked for dual wielding "like SAO". Two-weapon attacks themselves come
 - The Skills page rows are 21 px apart so six fit. Server self-test 180 passed, client 235 passed; the Skills page screenshot was reviewed.
 - Not seen: the burst in real play (animation is a plain arm swing per cut), and balance.
 
+## Gates (2026-12-16, version 2.6.0, installed)
+`Gates`: per-player rift (not saved; a restart or logout closes it). `open` places it with `Hunts.findSpot`; rank is the hunter's or, 15% of the time, one above; 6% are red. Walking within 2.5 blocks enters: waves of `waveSize` creatures from a per-rank vanilla pool at `mobLevel`, the last with a Gate Lord (from the hunt tags, double health, 2 affixes, 3 if red). 6 minutes to clear, 48-block leash. Reward `Gates.reward` (80% of the basis, x1.5 if it outranked the hunter, x2 red) plus 1 or 2 Skill Runes for those. Not entered in 8 minutes with the hunter within 64 blocks: a dungeon break (one loose wave). The rift is drawn with dust and reverse-portal particles every 4 ticks. HUD box `HuntHud.renderGate` under the hunt box. `/system gate <player> [red]`.
+- Server self-test 241 passed. No client run for this: the gate box reuses the hunt box layout, but neither it nor the rift has been looked at.
+- The owner then said to assume things work and keep building with as little of their attention as possible; fix after they play.
+
 ## Slide, launcher, Guide page (2026-12-16, version 2.5.0, installed)
 - `Combat.slides/bowl`: a dodge forwards while sprinting goes at 1.3 instead of 0.95 and takes 30% of max posture off each creature within 4 blocks ahead.
 - `Combat.launcher`: a melee hit while sneaking on the ground throws a non-boss creature up (20 stamina, 5 s cooldown `launch.cd`); `onJuggle` gives the hunter +25% on it until it lands or 2.5 s pass.

@@ -402,7 +402,7 @@ public class StatusScreen extends Screen {
          cy = this.guideLine(g, x, cy, Component.translatable(affix.key()), affix.color, Component.translatable(affix.key() + ".desc"));
       }
       cy = this.guideHeading(g, x, cy, "gui.solo_leveling.guide.world");
-      for (String topic : new String[]{"hunts", "meals", "jobs"}) {
+      for (String topic : new String[]{"hunts", "gates", "meals", "jobs"}) {
          cy = this.guideLine(g, x, cy, Component.translatable("gui.solo_leveling.guide." + topic), Ui.TEXT,
             Component.translatable("gui.solo_leveling.guide." + topic + ".desc"));
       }
