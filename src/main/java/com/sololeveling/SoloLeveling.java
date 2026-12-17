@@ -42,6 +42,8 @@ public class SoloLeveling {
       NeoForge.EVENT_BUS.register(Combat.class);
       NeoForge.EVENT_BUS.register(Trials.class);
       NeoForge.EVENT_BUS.register(Work.class);
+      NeoForge.EVENT_BUS.register(Ores.class);
+      NeoForge.EVENT_BUS.register(Home.class);
       NeoForge.EVENT_BUS.register(JobsPlus.class);
       NeoForge.EVENT_BUS.register(Hunts.class);
       NeoForge.EVENT_BUS.register(Affixes.class);
@@ -59,6 +61,7 @@ public class SoloLeveling {
       NeoForge.EVENT_BUS.register(Camps.class);
       NeoForge.EVENT_BUS.register(Wards.class);
       Mobs.init();
+      Ores.init();
       Hunts.init();
       Affixes.init();
       ModItems.ITEMS.register(modBus);

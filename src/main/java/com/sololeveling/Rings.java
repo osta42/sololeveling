@@ -25,18 +25,22 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 /**
  * The shape of the world: the Spire stands at 0, 0 and everything is measured from it. Hunters begin on the outer ring,
- * 30,000 blocks out, where the land is gentle; every block towards the centre the creatures are stronger. The last
+ * 30,000 blocks out. The land is level 1 there and everywhere past 15,000 blocks; from 15,000 inwards every block makes
+ * the creatures stronger: level 85 at the fog wall (3,000), 100 at the Spire. The last
  * thousand blocks are a no-fly zone: the approach to the Spire is made on foot or on horseback.
  */
 public final class Rings {
    public enum Ring {
-      /** From the centre outwards. Each is 5,000 blocks deep except the Spire's own grounds. */
+      /**
+       * From the centre outwards. Inside the fog wall (3,000) the Spire's grounds and the Crownlands; from the fog out to
+       * 15,000 four rings of 3,000 blocks; past 15,000 the Greenmarch, all of it level 1.
+       */
       SPIRE_GROUNDS(1000, 0xFFFF5555),
-      CROWNLANDS(5000, 0xFFFFAA00),
-      DREADMERE(10000, 0xFFAA55FF),
-      STORMBELT(15000, 0xFF55AAFF),
-      HOLLOW_REACH(20000, 0xFF55FFAA),
-      ASHFIELDS(25000, 0xFFD0C080),
+      CROWNLANDS(3000, 0xFFFFAA00),
+      DREADMERE(6000, 0xFFAA55FF),
+      STORMBELT(9000, 0xFF55AAFF),
+      HOLLOW_REACH(12000, 0xFF55FFAA),
+      ASHFIELDS(15000, 0xFFD0C080),
       GREENMARCH(Integer.MAX_VALUE, 0xFF55FF55);
 
       /** The ring ends this far from the centre. */
@@ -53,8 +57,13 @@ public final class Rings {
       }
    }
 
-   /** Where hunters begin, and where creatures are level 1. */
+   /** Where hunters begin. The land there is level 1, like everything past {@link #LEVEL_ONE_RADIUS}. */
    public static final double START_RADIUS = 30000.0;
+   /** The land is level 1 from here outwards (owner, 2026-12-17: "around 15k blocks is level 1"). */
+   public static final double LEVEL_ONE_RADIUS = 15000.0;
+   /** The Hollow Crown's fog wall, and the land's level there. */
+   public static final double FOG_RADIUS = 3000.0;
+   public static final int FOG_LEVEL = 85;
    /** The level of the land at the Spire's foot. The Spire's floors go on from here. */
    public static final int CENTRE_LEVEL = 100;
    public static final double NO_FLY_RADIUS = 1000.0;
@@ -75,9 +84,20 @@ public final class Rings {
       return Math.sqrt(x * x + z * z) * scale;
    }
 
-   /** The level of the land this far from the centre: 1 on the outer ring, 100 at the Spire. */
+   /**
+    * The level of the land this far from the centre: 1 at 15,000 blocks and everywhere beyond, rising evenly to 85 at the
+    * fog wall (3,000 blocks), then on to 100 at the Spire.
+    */
    public static int zoneLevel(double distance) {
-      return Math.clamp((int)Math.round(CENTRE_LEVEL * (1.0 - distance / START_RADIUS)), 1, CENTRE_LEVEL);
+      double level;
+      if (distance >= LEVEL_ONE_RADIUS) {
+         level = 1.0;
+      } else if (distance >= FOG_RADIUS) {
+         level = FOG_LEVEL - (FOG_LEVEL - 1.0) * (distance - FOG_RADIUS) / (LEVEL_ONE_RADIUS - FOG_RADIUS);
+      } else {
+         level = CENTRE_LEVEL - (CENTRE_LEVEL - FOG_LEVEL) * Math.max(0.0, distance) / FOG_RADIUS;
+      }
+      return Math.clamp((int)Math.round(level), 1, CENTRE_LEVEL);
    }
 
    public static Ring ringAt(double distance) {
@@ -153,9 +173,7 @@ public final class Rings {
             boolean first = data.num("ring.at") == 0;
             data.num("ring.at", ring.ordinal() + 1);
             if (!first) {
-               int inner = ring.ordinal() == 0 ? 0 : Ring.values()[ring.ordinal() - 1].outer;
-               player.sendSystemMessage(Component.translatable("ring.solo_leveling.entered", Component.translatable(ring.key()),
-                  zoneLevel(Math.min(ring.outer, START_RADIUS)), zoneLevel(inner)).withColor(ring.color & 0xFFFFFF));
+               player.sendSystemMessage(entered(ring).withColor(ring.color & 0xFFFFFF));
             }
             player.syncData(SoloLeveling.DATA);
          }
@@ -185,6 +203,15 @@ public final class Rings {
       } else {
          AIRBORNE.remove(player.getUUID());
       }
+   }
+
+   /** The line shown on entering a ring: its name and the land's levels from its outer edge to its inner edge. */
+   static net.minecraft.network.chat.MutableComponent entered(Ring ring) {
+      int inner = ring.ordinal() == 0 ? 0 : Ring.values()[ring.ordinal() - 1].outer;
+      int low = zoneLevel(Math.min(ring.outer, START_RADIUS));
+      int high = zoneLevel(inner);
+      return low == high ? Component.translatable("ring.solo_leveling.entered_flat", Component.translatable(ring.key()), low)
+         : Component.translatable("ring.solo_leveling.entered", Component.translatable(ring.key()), low, high);
    }
 
    private static void grounded(ServerPlayer player) {

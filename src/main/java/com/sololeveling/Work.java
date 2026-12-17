@@ -36,7 +36,11 @@ public final class Work {
       /** Catches reeled in. Perk: luck. */
       FISHING(6),
       /** Things smelted or cooked. Perk: food heals a little on top. */
-      COOKING(1);
+      COOKING(1),
+      /** Gear crafted, repaired or upgraded (anvil, smithing table, Silent Gear parts). Perk: levels back at the anvil. */
+      SMITHING(2),
+      /** Animals tamed or bred. Perk: the hunter's own animals take less damage. */
+      TAMING(3);
 
       /** Trade points, and base System XP, for one unit of the task. */
       public final int value;
@@ -62,6 +66,25 @@ public final class Work {
    public static final double LUCK_PER_LEVEL = 0.2;
    /** Each Cooking level adds this much healing to anything eaten. */
    public static final float MEAL_HEAL_PER_LEVEL = 0.4F;
+   /** Smithing: every this many levels, one experience level back on each anvil job (never below a cost of 1). */
+   public static final int ANVIL_LEVELS_PER_REFUND = 2;
+   /** Taming: each level takes this share off the damage the hunter's own animals take. */
+   public static final float PET_GUARD_PER_LEVEL = 0.03F;
+   /** Units of Smithing for a piece of gear: one per this much durability, from 1 to {@link #GEAR_UNITS_MAX}. */
+   public static final int DURABILITY_PER_UNIT = 250;
+   public static final int GEAR_UNITS_MAX = 8;
+   /** Units of Taming for taming an animal, and for breeding two. */
+   public static final int TAME_UNITS = 3;
+   public static final int BREED_UNITS = 1;
+   /**
+    * The cap on side paths (DESIGN.md S7). Work and trading together pay at most this share of the current level's XP
+    * need per Minecraft day, and nothing at all from {@link #SIDE_LEVEL_CAP} on: the Spire's floors (101 to 200) are
+    * climbed by fighting. Trade points keep coming either way, so trades still level.
+    */
+   public static final double SIDE_DAILY_SHARE = 0.5;
+   public static final int SIDE_LEVEL_CAP = 100;
+   public static final long DAY = 24000L;
+   private static final java.util.Map<java.util.UUID, ItemStack[]> SMITHING_SEEN = new java.util.HashMap<>();
    private static final ResourceLocation BREAK_SPEED = ResourceLocation.fromNamespaceAndPath(SoloLeveling.MODID, "work/break_speed");
    private static final ResourceLocation LUCK = ResourceLocation.fromNamespaceAndPath(SoloLeveling.MODID, "work/luck");
 
@@ -99,17 +122,177 @@ public final class Work {
       if (before < MAX_LEVEL) {
          data.add("work." + trade.id(), trade.value * units);
       }
-      long xp = xp(trade, units, data.level);
-      Sys.addXp(player, xp);
+      long xp = sideXp(player, xp(trade, units, data.level));
       int after = level(data, trade);
       if (after > before) {
          apply(player);
          player.sendSystemMessage(Component.translatable("work.solo_leveling.level_up", Component.translatable(trade.key()), after,
             Component.translatable(trade.key() + ".perk")));
       } else {
-         Sys.overlay(player, Component.translatable("work.solo_leveling.gain", xp, Component.translatable(trade.key())));
+         Sys.overlay(player, xp > 0L ? Component.translatable("work.solo_leveling.gain", xp, Component.translatable(trade.key()))
+            : Component.translatable("work.solo_leveling.capped", Component.translatable(trade.key())));
       }
       player.syncData(SoloLeveling.DATA);
+   }
+
+   /** The most side-path XP a hunter of this level earns in one day. */
+   public static long sideAllowance(int hunterLevel) {
+      return hunterLevel >= SIDE_LEVEL_CAP ? 0L : Math.round(Sys.xpForLevel(hunterLevel) * SIDE_DAILY_SHARE);
+   }
+
+   /** Side-path XP already earned today ({@code now} is the game time). */
+   public static long sideUsed(PlayerData data, long now) {
+      return data.num("side.day") == (int)(now / DAY) + 1 ? data.time("side.xp") : 0L;
+   }
+
+   /** Pays side-path XP up to what is left of today's allowance. Returns what was paid. */
+   public static long sideXp(ServerPlayer player, long amount) {
+      PlayerData data = Sys.data(player);
+      long now = player.level().getGameTime();
+      long used = sideUsed(data, now);
+      long paid = Math.max(0L, Math.min(amount, sideAllowance(data.level) - used));
+      data.num("side.day", (int)(now / DAY) + 1);
+      data.time("side.xp", used + paid);
+      if (paid > 0L) {
+         Sys.addXp(player, paid);
+      }
+      return paid;
+   }
+
+   /** System XP for a trade with a villager: the villager's own XP for the trade, plus one, grown like work XP. */
+   public static long tradeXp(int villagerXp, int hunterLevel) {
+      return Math.round((1 + Math.max(0, villagerXp)) * (1.0 + Math.min(hunterLevel, Sys.SOFT_CAP) * 0.1));
+   }
+
+   /** Units of Smithing a piece of gear is worth: by its durability, or 1 for a Silent Gear part; 0 for anything else. */
+   public static int gearUnits(ItemStack stack) {
+      if (stack.isEmpty()) {
+         return 0;
+      }
+      if (stack.isDamageableItem()) {
+         return Math.clamp(1 + stack.getMaxDamage() / DURABILITY_PER_UNIT, 1, GEAR_UNITS_MAX);
+      }
+      ResourceLocation id = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem());
+      return isSilentGearPart(id) ? 1 : 0;
+   }
+
+   /** A Silent Gear part, known by name so this mod needs no Silent Gear to build or run. */
+   static boolean isSilentGearPart(ResourceLocation id) {
+      if (!id.getNamespace().equals("silentgear")) {
+         return false;
+      }
+      String path = id.getPath();
+      for (String part : new String[]{"blade", "head", "rod", "binding", "grip", "tip", "coating", "fletching", "main", "part", "kit"}) {
+         if (path.contains(part)) {
+            return true;
+         }
+      }
+      return false;
+   }
+
+   /** Levels Smithing gives back on an anvil job that cost {@code cost}. */
+   public static int anvilRefund(int smithingLevel, int cost) {
+      return Math.max(0, Math.min(cost - 1, smithingLevel / ANVIL_LEVELS_PER_REFUND));
+   }
+
+   @SubscribeEvent
+   public static void onCrafted(PlayerEvent.ItemCraftedEvent event) {
+      if (event.getEntity() instanceof ServerPlayer player) {
+         did(player, Trade.SMITHING, gearUnits(event.getCrafting()));
+      }
+   }
+
+   /** Repairing, combining or enchanting gear at an anvil is Smithing; Smithing gives levels back. */
+   @SubscribeEvent
+   public static void onAnvil(net.neoforged.neoforge.event.entity.player.AnvilRepairEvent event) {
+      if (!(event.getEntity() instanceof ServerPlayer player)) {
+         return;
+      }
+      if (!player.getAbilities().instabuild && player.containerMenu instanceof net.minecraft.world.inventory.AnvilMenu anvil) {
+         // the cost is taken just before this event
+         int refund = anvilRefund(level(Sys.data(player), Trade.SMITHING), anvil.getCost());
+         if (refund > 0) {
+            player.giveExperienceLevels(refund);
+         }
+      }
+      did(player, Trade.SMITHING, Math.max(1, gearUnits(event.getOutput())));
+   }
+
+   /**
+    * The smithing table fires no event of its own: an upgrade is seen as the template, the base and the addition all
+    * going down in the same tick while a result was waiting.
+    */
+   @SubscribeEvent
+   public static void onSmithingTick(net.neoforged.neoforge.event.tick.PlayerTickEvent.Post event) {
+      if (!(event.getEntity() instanceof ServerPlayer player)) {
+         return;
+      }
+      if (!(player.containerMenu instanceof net.minecraft.world.inventory.SmithingMenu menu)) {
+         SMITHING_SEEN.remove(player.getUUID());
+         return;
+      }
+      ItemStack[] now = new ItemStack[4];
+      for (int i = 0; i < 4; i++) {
+         now[i] = menu.getSlot(i).getItem().copy();
+      }
+      ItemStack[] seen = SMITHING_SEEN.put(player.getUUID(), now);
+      if (seen != null && smithed(seen, now)) {
+         did(player, Trade.SMITHING, Math.max(1, gearUnits(seen[3])));
+      }
+   }
+
+   /** True when the table's three inputs all went down at once while a result was there to take. */
+   static boolean smithed(ItemStack[] before, ItemStack[] after) {
+      if (before[3].isEmpty()) {
+         return false;
+      }
+      for (int i = 0; i < 3; i++) {
+         if (before[i].isEmpty() || after[i].getCount() >= before[i].getCount() && ItemStack.isSameItemSameComponents(after[i], before[i])) {
+            return false;
+         }
+      }
+      return true;
+   }
+
+   @SubscribeEvent(priority = EventPriority.LOW)
+   public static void onTamed(net.neoforged.neoforge.event.entity.living.AnimalTameEvent event) {
+      if (!event.isCanceled() && event.getTamer() instanceof ServerPlayer player) {
+         did(player, Trade.TAMING, TAME_UNITS);
+      }
+   }
+
+   @SubscribeEvent(priority = EventPriority.LOW)
+   public static void onBred(net.neoforged.neoforge.event.entity.living.BabyEntitySpawnEvent event) {
+      if (!event.isCanceled() && event.getChild() != null && event.getCausedByPlayer() instanceof ServerPlayer player) {
+         did(player, Trade.TAMING, BREED_UNITS);
+      }
+   }
+
+   /** Damage to one of the hunter's animals after Taming's guard. */
+   public static float petGuard(int tamingLevel, float amount) {
+      return amount * (1.0F - PET_GUARD_PER_LEVEL * Math.clamp(tamingLevel, 0, MAX_LEVEL));
+   }
+
+   /** Taming's perk: the hunter's own animals (pets and horses) take less damage. */
+   @SubscribeEvent
+   public static void onPetHurt(net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent event) {
+      if (event.getEntity() instanceof net.minecraft.world.entity.OwnableEntity pet && pet.getOwner() instanceof ServerPlayer owner) {
+         int level = level(Sys.data(owner), Trade.TAMING);
+         if (level > 0) {
+            event.setAmount(petGuard(level, event.getAmount()));
+         }
+      }
+   }
+
+   /** Trading with a villager pays System XP (side-path capped); it is no trade of its own. */
+   @SubscribeEvent
+   public static void onTrade(net.neoforged.neoforge.event.entity.player.TradeWithVillagerEvent event) {
+      if (event.getEntity() instanceof ServerPlayer player && !player.isSpectator()) {
+         long paid = sideXp(player, tradeXp(event.getMerchantOffer().getXp(), Sys.data(player).level));
+         Sys.overlay(player, paid > 0L ? Component.translatable("work.solo_leveling.gain", paid, Component.translatable("work.solo_leveling.trading"))
+            : Component.translatable("work.solo_leveling.capped", Component.translatable("work.solo_leveling.trading")));
+         player.syncData(SoloLeveling.DATA);
+      }
    }
 
    /** The perks that are attributes: block breaking speed from Mining and Logging, luck from Fishing. */
@@ -154,7 +337,8 @@ public final class Work {
          return;
       }
       Trade trade = tradeOf(event.getState(), event.getDrops().stream().map(ItemEntity::getItem).toList());
-      if (trade == null) {
+      if (trade == null || trade == Trade.MINING && Ores.placed(event.getLevel(), event.getPos())) {
+         // an ore someone placed is no work
          return;
       }
       if (trade == Trade.FARMING && player.getRandom().nextFloat() < SECOND_HARVEST_PER_LEVEL * level(Sys.data(player), Trade.FARMING)) {
@@ -203,5 +387,10 @@ public final class Work {
       if (event.getEntity() instanceof ServerPlayer player) {
          apply(player);
       }
+   }
+
+   @SubscribeEvent
+   public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
+      SMITHING_SEEN.remove(event.getEntity().getUUID());
    }
 }
