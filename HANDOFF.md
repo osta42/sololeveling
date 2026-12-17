@@ -50,6 +50,9 @@ The owner asked for dual wielding "like SAO". Two-weapon attacks themselves come
 - The Skills page rows are 21 px apart so six fit. Server self-test 180 passed, client 235 passed; the Skills page screenshot was reviewed.
 - Not seen: the burst in real play (animation is a plain arm swing per cut), and balance.
 
+## Modded monsters rise from the ground (2026-12-16, version 2.9.3, installed)
+Owner asked for Spawn Animations to work with the other mods. Its licence forbids changing it without the author's say, so `SpawnRise` is our own effect: a walking `Enemy` from any namespace but `minecraft`, spawned naturally, by a spawner, as a reinforcement or by the `Dungeons` swap, starts a body-length under solid ground and rises over 20 ticks with the ground's dust and break sound; no AI, no gravity, silent and invulnerable until it is out. A creature saved mid-rise is put back on its feet on load (`sl_rising`). Vanilla monsters are left to Spawn Animations. Server self-test 268 passed; the effect has not been seen.
+
 ## More to fight in the open world (2026-12-16, no mod version change)
 Owner approved "the animations one and then the best ones you thought of". Added to the instance from Modrinth (sha512 checked; copies in the scratchpad `dl/mobs-2026-12-16`): `alexsmobs-2.3.0-neoforge+26.2.jar` (Alex's Mobs Continued, GPL-3.0; its library codxlib 1.6.1 was already installed) and `spawnanimations-v1.11.7+bump-mc1.17-26.4.9-mod.jar` (Spawn Animations, the author's custom licence, modpack use allowed with credit; MidnightLib is optional and not installed). The owner then said to add Grimoire of Gaia too: `GrimoireOfGaia4-26.2-8.0.0-alpha.1.jar` (all rights reserved; the only 26.2 file and marked alpha, so the first suspect if the pack crashes or mobs misbehave). Neither mod has been launched.
 

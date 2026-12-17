@@ -159,6 +159,7 @@ public final class SelfTest {
       this.rings(level, player, data);
       this.spire(level, player, data);
       this.floors(level, player, data);
+      this.spawnRise(level, player, data);
       this.check("about a third of spawner creatures are swapped for the pack's dungeon creatures", Dungeons.swaps(0.1F) && !Dungeons.swaps(0.5F)
          && Dungeons.pick(level, level.getRandom()) != null);
       this.skills(level, player, data);
@@ -891,6 +892,32 @@ public final class SelfTest {
       spire.next = -Spire.FOUNDATION;
       Sys.setLevel(player, levelWas);
       player.setPos(home.x, home.y, home.z);
+   }
+
+   private void spawnRise(ServerLevel level, FakePlayer player, PlayerData data) {
+      var husk = EntityTypes.HUSK.create(level, EntitySpawnReason.COMMAND);
+      husk.snapTo(player.getX() + 3.0, player.getY(), player.getZ() - 3.0, 0.0F, 0.0F);
+      level.addFreshEntity(husk);
+      net.minecraft.core.BlockPos under = net.minecraft.core.BlockPos.containing(husk.getX(), husk.getY() - 0.2, husk.getZ());
+      net.minecraft.world.level.block.state.BlockState underWas = level.getBlockState(under);
+      level.setBlockAndUpdate(under, net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+      double y = husk.getY();
+      this.check("only other mods' walking monsters rise from the ground; a rise starts a body-length down", !SpawnRise.rises(husk)
+         && SpawnRise.sunk(2.0F, 0) == 2.0 && SpawnRise.sunk(2.0F, 10) == 1.0 && SpawnRise.sunk(2.0F, 20) == 0.0);
+      boolean began = SpawnRise.begin(husk);
+      this.check("a rising creature starts under the ground, still and unhurtable", began && husk.getY() < y - 1.5 && husk.isNoAi() && husk.isInvulnerable()
+         && SpawnRise.rising(husk));
+      for (int i = 0; i < SpawnRise.TICKS / 2; i++) {
+         SpawnRise.tick();
+      }
+      double half = husk.getY();
+      for (int i = 0; i < SpawnRise.TICKS; i++) {
+         SpawnRise.tick();
+      }
+      this.check("it climbs out in a second and is itself again", half > y - 1.5 && half < y && Math.abs(husk.getY() - y) < 0.01 && !husk.isNoAi() && !husk.isInvulnerable()
+         && !husk.isNoGravity() && !SpawnRise.rising(husk));
+      husk.discard();
+      level.setBlockAndUpdate(under, underWas);
    }
 
    private void work(ServerLevel level, FakePlayer player, PlayerData data) {

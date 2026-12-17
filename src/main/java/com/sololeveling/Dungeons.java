@@ -64,6 +64,9 @@ public final class Dungeons {
       mob.finalizeSpawn(level, event.getDifficulty(), EntitySpawnReason.EVENT, null);
       if (level.addFreshEntity(mob)) {
          event.setSpawnCancelled(true);
+         if (SpawnRise.rises(mob)) {
+            SpawnRise.begin(mob);
+         }
       }
    }
 }
