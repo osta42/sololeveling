@@ -83,7 +83,9 @@ State at the end of this session:
 3. The 26.2 instance `New instance (1)` stays as it is, as a fallback. Solo Leveling 2.9.3 is installed there. It was never launched after 2026-12-16's changes.
 4. Owner's advice asked and given: use Fable for the backport, a fresh session to keep cost down, batch requests.
 
-## Hollow Crown: foundation built, waiting for the owner's review (2026-12-16)
+## Hollow Crown: foundation built and APPROVED by the owner (2026-12-16)
+**The owner approved the foundation on 2026-12-16 ("Approve it") and was given the parallel-sessions reminder the same day, so that reminder is no longer owed.** The land's look is placeholder by their choice. The later sections can now be built, one per session, under the rules in docs/HOLLOW_CROWN.md "Building in parallel". Still not installed in the pack: that needs its own yes.
+
 The mod is the Gradle subproject `hollowcrown/` (mod id `hollow_crown`, NeoForge 21.1.268, JDK 21), jar `hollowcrown/build/libs/hollow-crown-1.21.1-neoforge-0.1.0.jar` (`gradle --offline :hollowcrown:jar`). **Not installed; installing needs the owner's yes after they have looked at the screenshots.** A second session ("Modpack design feedback") had started the same work in this checkout and was stopped at the owner's word; this session took over its files.
 
 **Terrain proof: both points pass.** `gradle --offline :hollowcrown:runProofServer -Pseed=N` (add `-PnoHeight` to leave the build limit at y 320) starts a headless server with a normal world and Tectonic 3.0.28, Terralith 2.6.2 and Lithostitched from `hollowcrown/run/proof/mods` (copied from the pack, not committed), generates 8 by 8 chunks at eleven sites and writes `run/proof/proof-<seed>-tall.txt`.
@@ -115,7 +117,7 @@ The mod is the Gradle subproject `hollowcrown/` (mod id `hollow_crown`, NeoForge
 - Not measured: frame rate with DH, DH together with the pack's Sodium, Iris and C2ME, or with shaders.
 - Owner, 2026-12-16: do NOT add DH to the pack yet ("Not yet").
 
-**Owner, 2026-12-16, after the reshoot:** "its fine to leave the wastes as that but its not the vision. lets just set placeholders for now". So the look of the land (Greywaste, forest, mountains, colours) stays as it is, as placeholder: do NOT keep polishing it. The real look comes later, by the owner's sculpting workflow and the themed steps. Whether this counts as approving the foundation (which triggers the parallel-sessions reminder below) was asked and is not yet answered.
+**Owner, 2026-12-16, after the reshoot:** "its fine to leave the wastes as that but its not the vision. lets just set placeholders for now". So the look of the land (Greywaste, forest, mountains, colours) stays as it is, as placeholder: do NOT keep polishing it. The real look comes later, by the owner's sculpting workflow and the themed steps. They approved the foundation afterwards (see the top of this section).
 
 **Not done or not checked:**
 - The owner has not reviewed anything yet. The shapes are a first pass for them to change.
