@@ -712,14 +712,64 @@ public class StatusScreen extends Screen {
       }
    }
 
+   /** The Party page shows the hunters who can be invited instead of the party. */
+   boolean inviting;
+
+   /** Every hunter in the game with no party, nearest first, each with an Invite chip. An invite reaches them wherever they are. */
+   private void invitePage(GuiGraphics g, int x, int y) {
+      int right = x + W - PAD;
+      int ly = this.guideHeading(g, x, y + TOP, "gui.solo_leveling.party.invite");
+      List<Net.PartyState.Free> free = PartyClient.free;
+      if (free.isEmpty()) {
+         Ui.text(g, this.font, Component.translatable("gui.solo_leveling.party.invite.none"), x + PAD, ly + 3, Ui.FAINT);
+      }
+      for (int i = 0; i < Math.min(free.size(), 8); i++) {
+         Net.PartyState.Free f = free.get(i);
+         int ry = ly + i * 18;
+         boolean open = f.how() == Net.PartyState.Free.OPEN;
+         Rank rank = PartyClient.rank(f.rank());
+         if (this.over(x + PAD - 3, ry - 1, right + 3, ry + 15)) {
+            g.fill(x + PAD - 3, ry - 1, right + 3, ry + 15, 0x204FD8FF);
+         }
+         g.fill(x + PAD, ry + 1, x + PAD + 2, ry + 13, rank.color);
+         String name = f.name();
+         if (this.font.width(name) > 92) {
+            name = this.font.plainSubstrByWidth(name, 92 - this.font.width("..")) + "..";
+         }
+         Ui.text(g, this.font, Component.literal(name), x + PAD + 7, ry + 3, Ui.TEXT);
+         Ui.text(g, this.font, Component.translatable("gui.solo_leveling.party.level", f.level(), rank.name()), x + PAD + 106, ry + 3, rank.color);
+         Ui.textRight(g, this.font, f.blocks() < 0 ? Component.translatable("gui.solo_leveling.party.invite.far")
+            : Component.translatable("hud.solo_leveling.hunt.distance", f.blocks()), right - 58, ry + 3, Ui.DIM);
+         this.chip(g, right - 52, ry + 1, 52, Component.translatable("gui.solo_leveling.party.invite." + Math.clamp(f.how(), 0, 2)), f.how() == Net.PartyState.Free.INVITED,
+            open, PartyClient.GREEN, () -> this.action(Actions.PARTY_INVITE, f.entity(), 0));
+      }
+      Ui.text(g, this.font, Component.translatable("gui.solo_leveling.party.invite.hint"), x + PAD, y + H - 53, Ui.FAINT);
+      this.button(g, x + PAD, y + H - 39, W - 2 * PAD, Component.translatable("gui.solo_leveling.party.back"), true, Ui.CYAN, () -> {
+         this.inviting = false;
+         this.click(1.0F);
+      });
+   }
+
    private void partyPage(GuiGraphics g, LocalPlayer player, int x, int y) {
       int right = x + W - PAD;
       int cy = y + TOP;
       Net.PartyState state = PartyClient.state;
+      if (state.members().size() >= Party.MAX_SIZE || (state.flags() & Net.PartyState.ENGAGED) != 0) {
+         this.inviting = false;
+      }
+      if (this.inviting) {
+         this.invitePage(g, x, y);
+         return;
+      }
       if (state.id() == 0) {
          Ui.textCentered(g, this.font, Component.translatable("gui.solo_leveling.party.alone"), x + W / 2, cy + 3, Ui.DIM);
-         this.button(g, x + PAD, cy + 17, W - 2 * PAD, Component.translatable("gui.solo_leveling.party.create"), true, Ui.CYAN,
+         int halfW = (W - 2 * PAD - 6) / 2;
+         this.button(g, x + PAD, cy + 17, halfW, Component.translatable("gui.solo_leveling.party.create"), true, Ui.CYAN,
             () -> this.action(Actions.PARTY_CREATE, 0, 0));
+         this.button(g, x + PAD + halfW + 6, cy + 17, halfW, Component.translatable("gui.solo_leveling.party.invite"), true, PartyClient.GREEN, () -> {
+            this.inviting = true;
+            this.click(1.2F);
+         });
          int ly = this.guideHeading(g, x, cy + 46, "gui.solo_leveling.party.near");
          List<Net.PartyState.Near> near = PartyClient.near;
          if (near.isEmpty()) {
@@ -758,6 +808,13 @@ public class StatusScreen extends Screen {
          if (i >= members.size()) {
             g.renderOutline(x0, ry, x1 - x0, 29, 0xFF1F3348);
             Ui.textCentered(g, this.font, Component.translatable("gui.solo_leveling.party.slot"), x + W / 2, ry + 11, Ui.FAINT);
+            if (i == members.size()) {
+               // any member may invite; not in the middle of a fight
+               this.chip(g, right - 52, ry + 9, 52, Component.translatable("gui.solo_leveling.party.invite.0"), false, !engaged, PartyClient.GREEN, () -> {
+                  this.inviting = true;
+                  this.click(1.2F);
+               });
+            }
             continue;
          }
          Net.PartyState.Member m = members.get(i);
@@ -800,8 +857,10 @@ public class StatusScreen extends Screen {
                answer == Party.YES ? PartyClient.GREEN : answer == Party.NO ? PartyClient.RED : Ui.DIM);
          } else if (lead && !me) {
             int index = i;
-            this.chip(g, right - 52, ry + 15, 52, Component.translatable("gui.solo_leveling.party.remove"), false, true, PartyClient.RED,
+            this.chip(g, right - 52, ry + 15, 52, Component.translatable("gui.solo_leveling.party.remove"), false, !engaged, PartyClient.RED,
                () -> this.action(Actions.PARTY_KICK, index, 0));
+            this.chip(g, right - 52 - 4 - 40, ry + 15, 40, Component.translatable("gui.solo_leveling.party.lead"), false, online, Ui.GOLD,
+               () -> this.action(Actions.PARTY_LEAD, index, 0));
          }
       }
       int by = cy + Party.MAX_SIZE * pitch + 1;

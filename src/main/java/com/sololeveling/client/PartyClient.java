@@ -16,7 +16,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
  * The party as this client knows it: the other members' frames on the left of the HUD, and the System's yes or no
- * question (a ready check, a summon) with the two keys that answer it.
+ * question (a ready check, a summon, an invite) with the two keys that answer it.
  */
 final class PartyClient {
    static final int FRAME_W = 104;
@@ -30,6 +30,8 @@ final class PartyClient {
    static Net.PartyState state = NONE;
    /** Parties near enough to join, as of the last time the Party page asked. */
    static List<Net.PartyState.Near> near = List.of();
+   /** Hunters with no party, whom the Party page offers to invite, as of the last time it asked. */
+   static List<Net.PartyState.Free> free = List.of();
    static Net.Prompt prompt;
    private static long promptAt;
    private static long promptUntil;
@@ -45,6 +47,9 @@ final class PartyClient {
          return;
       }
       state = next;
+      if ((next.flags() & Net.PartyState.WITH_NEAR) != 0) {
+         free = next.free();
+      }
       if (next.id() != 0) {
          near = List.of();
       } else if ((next.flags() & Net.PartyState.WITH_NEAR) != 0) {
@@ -68,6 +73,7 @@ final class PartyClient {
    static void clear() {
       state = NONE;
       near = List.of();
+      free = List.of();
       prompt = null;
    }
 
@@ -198,12 +204,14 @@ final class PartyClient {
       Font font = mc.font;
       long now = System.currentTimeMillis();
       boolean summon = open.kind() == Party.PROMPT_SUMMON;
-      int color = summon ? Ui.GOLD : Ui.CYAN;
+      boolean invite = open.kind() == Party.PROMPT_INVITE;
+      int color = summon ? Ui.GOLD : invite ? GREEN : Ui.CYAN;
       // slides in from the edge
       float in = Math.clamp((now - promptAt) / 180.0F, 0.0F, 1.0F);
       in = 1.0F - (1.0F - in) * (1.0F - in);
       int purpose = Math.clamp(open.purpose(), 0, 4);
-      Component question = Component.translatable((summon ? "prompt.solo_leveling.summon." : "prompt.solo_leveling.ready.") + purpose, open.who());
+      Component question = invite ? Component.translatable("prompt.solo_leveling.invite.q", open.who(), open.a(), open.b())
+         : Component.translatable((summon ? "prompt.solo_leveling.summon." : "prompt.solo_leveling.ready.") + purpose, open.who());
       // wide enough for the longest hunter name
       int w = Math.max(PROMPT_W, font.width(question) + 18);
       int x = g.guiWidth() - Math.round((w + 8) * in);
@@ -211,16 +219,16 @@ final class PartyClient {
       Ui.panel(g, x, y, w, PROMPT_H);
       g.fill(x, y, x + 2, y + PROMPT_H, color);
       long seconds = Math.max(0L, (promptUntil - now + 999L) / 1000L);
-      Ui.text(g, font, Component.translatable(summon ? "prompt.solo_leveling.summon" : "prompt.solo_leveling.ready"), x + 9, y + 6, color);
+      Ui.text(g, font, Component.translatable(summon ? "prompt.solo_leveling.summon" : invite ? "prompt.solo_leveling.invite" : "prompt.solo_leveling.ready"), x + 9, y + 6, color);
       Ui.textRight(g, font, Component.translatable("prompt.solo_leveling.seconds", seconds), x + w - 8, y + 6, seconds <= 5L ? RED : Ui.DIM);
       Ui.text(g, font, question, x + 9, y + 19, Ui.TEXT);
       float left = Math.clamp((promptUntil - now) / (float)Math.max(1L, promptUntil - promptAt), 0.0F, 1.0F);
       g.fill(x + 9, y + 31, x + w - 8, y + 32, 0xFF12304A);
       g.fill(x + 9, y + 31, x + 9 + Math.round((w - 17) * left), y + 32, color);
       int kx = keycap(g, font, x + 9, y + 38, SoloLevelingClient.ACCEPT.getTranslatedKeyMessage(),
-         Component.translatable(summon ? "prompt.solo_leveling.go" : "prompt.solo_leveling.yes"), GREEN);
+         Component.translatable(summon ? "prompt.solo_leveling.go" : invite ? "prompt.solo_leveling.join" : "prompt.solo_leveling.yes"), GREEN);
       keycap(g, font, kx + 12, y + 38, SoloLevelingClient.DECLINE.getTranslatedKeyMessage(),
-         Component.translatable(summon ? "prompt.solo_leveling.stay" : "prompt.solo_leveling.no"), RED);
+         Component.translatable(summon ? "prompt.solo_leveling.stay" : invite ? "prompt.solo_leveling.decline" : "prompt.solo_leveling.no"), RED);
    }
 
    /** A key's name in a small framed cap with what it does after it. Returns where the next one may start. */

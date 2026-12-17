@@ -76,6 +76,7 @@ final class CombatHud {
       if (raid > 0) {
          boxY += raid + 4;
       }
+      PartyMarkers.render(g, mc);
       PartyClient.frames(g, mc, boxY);
       RaidHud.renderResult(g, mc, data, time);
       PartyClient.renderPrompt(g, mc);

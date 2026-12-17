@@ -252,11 +252,21 @@ public class ClientSelfTest {
             // a party of four in the middle of a ready check; the server is not asked while the test looks at it
             java.util.List<Net.PartyState.Member> members = new java.util.ArrayList<>();
             members.add(new Net.PartyState.Member(mc.player.getUUID(), mc.player.getGameProfile().getName(), 100, 5, 1.0F, 1 | 2 | 4 | 2 << 4, 0, 0));
-            members.add(new Net.PartyState.Member(java.util.UUID.randomUUID(), "Ashgrove", 74, 4, 0.62F, 2 | 4 | 2 << 4, 14, -9));
-            members.add(new Net.PartyState.Member(java.util.UUID.randomUUID(), "Brynhild_02", 41, 3, 0.0F, 2 | 4 | 8 | 1 << 4, 30, 2));
+            // two of them stand ahead of the camera, so the HUD pictures show their markers; one of those has fallen
+            net.minecraft.world.phys.Vec3 at = mc.player.position();
+            net.minecraft.world.phys.Vec3 ahead = mc.player.getLookAngle().multiply(1.0, 0.0, 1.0).normalize();
+            net.minecraft.world.phys.Vec3 side = new net.minecraft.world.phys.Vec3(-ahead.z, 0.0, ahead.x);
+            net.minecraft.world.phys.Vec3 ash = at.add(ahead.scale(22.0)).add(side.scale(-7.0));
+            net.minecraft.world.phys.Vec3 bryn = at.add(ahead.scale(40.0)).add(side.scale(11.0));
+            members.add(new Net.PartyState.Member(java.util.UUID.randomUUID(), "Ashgrove", 74, 4, 0.62F, 2 | 4 | 2 << 4, (int)Math.floor(ash.x), (int)Math.floor(ash.z), (int)at.y));
+            members.add(new Net.PartyState.Member(java.util.UUID.randomUUID(), "Brynhild_02", 41, 3, 0.0F, 2 | 4 | 8 | 1 << 4, (int)Math.floor(bryn.x), (int)Math.floor(bryn.z), (int)at.y));
             members.add(new Net.PartyState.Member(java.util.UUID.randomUUID(), "Cole", 0, 0, 0.0F, 0, 0, 0));
             PartyClient.onState(new Net.PartyState(1, members, java.util.List.of(), Net.PartyState.CHECKING));
             PartyClient.hold = true;
+            // hunters with no party, for the invite list: near, far, in another world, already asked, busy, a long name
+            PartyClient.free = java.util.List.of(new Net.PartyState.Free(1, "Dara", 58, 3, 12, 0), new Net.PartyState.Free(2, "Eli", 23, 1, 340, 1),
+               new Net.PartyState.Free(3, "Fenwick_the_Unbroken_01", 91, 5, 2210, 0), new Net.PartyState.Free(4, "Garnet", 7, 0, -1, 0),
+               new Net.PartyState.Free(5, "Hale", 66, 4, -1, 2));
             // a sample ladder long enough to scroll: ordinary monsters stand in for the pack's bosses
             String[] standIns = {"zombie", "husk", "skeleton", "stray", "spider", "cave_spider", "creeper", "witch", "blaze", "ghast", "piglin_brute", "hoglin",
                "ravager", "evoker", "vindicator", "guardian", "elder_guardian", "shulker", "enderman", "wither_skeleton", "warden", "wither", "ender_dragon"};
@@ -278,6 +288,18 @@ public class ClientSelfTest {
             });
          }
          case 170 -> shoot(mc, "sl-status-max-scale3.png");
+         case 172 -> {
+            // the invite list of the Party page: a full party has none, so the test's party is three hunters for this picture
+            this.fullParty = PartyClient.state;
+            PartyClient.state = new Net.PartyState(this.fullParty.id(), this.fullParty.members().subList(0, 3), java.util.List.of(), 0);
+            StatusScreen screen = new StatusScreen(StatusScreen.Page.PARTY);
+            screen.inviting = true;
+            mc.setScreen(screen);
+         }
+         case 178 -> {
+            shoot(mc, "sl-page-party-invite-scale3.png");
+            PartyClient.state = this.fullParty;
+         }
          default -> {
             // every other page of the window, one after another
             StatusScreen.Page[] pages = StatusScreen.Page.values();
@@ -311,7 +333,7 @@ public class ClientSelfTest {
                shoot(mc, "sl-page-job-trial-scale3.png");
             } else if (t == 205 + 15 * (pages.length - 1)) {
                mc.setScreen(null);
-               PartyClient.onPrompt(new Net.Prompt(7, com.sololeveling.Party.PROMPT_SUMMON, com.sololeveling.Party.RAID, 0, 0, 1200, "Ashgrove"));
+               PartyClient.onPrompt(new Net.Prompt(7, com.sololeveling.Party.PROMPT_INVITE, com.sololeveling.Party.GENERAL, 3, 4, 1200, "Ashgrove"));
                server.execute(() -> {
                   ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
                   com.sololeveling.Raids.enter(player);
@@ -520,6 +542,9 @@ public class ClientSelfTest {
    }
 
    /** Saves a screenshot to run/client/screenshots. */
+   /** The test's party of four, set aside while the invite list is pictured. */
+   private Net.PartyState fullParty;
+
    private static void shoot(Minecraft mc, String name) {
       Screenshot.grab(mc.gameDirectory, name, mc.getMainRenderTarget(), msg -> LOG.info(P + "screenshot {}", name));
    }

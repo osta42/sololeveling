@@ -146,6 +146,7 @@ public class SoloLevelingClient {
             }
          }
       });
+      NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.RenderLevelStageEvent.class, PartyMarkers::onStage);
       // messages from one world must not play in the next
       NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.CustomizeGuiOverlayEvent.BossEventProgress.class,
          event -> CombatHud.onBossBar(event.getY(), event.getIncrement()));

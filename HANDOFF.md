@@ -503,6 +503,12 @@ Order of work and state:
 
 **Still open, not built (no accepted answer):** per-player loot chests (a download), which bosses get a Silent Gear material, which boss each rank trial needs. Next real step for raids is the registry in RAIDS.md ("What has to exist"), which the owner has not been quizzed on.
 
+## Party, second quiz (owner, 2026-12-17): built on branch `claude/overnight-party-51a4e3`, NOT merged
+The owner's answers: invites as a System prompt box plus an Invite list on the Hunter Board; **invites reach any hunter in the game** (open join keeps its 24 blocks); member markers; pass the lead; an absent member keeps their seat for 30 minutes (unchanged). **System hunts stay per player** (the owner turned down shared hunt marks). Party chat was not picked and is not built.
+- **Built, server (`runSelftestServer`: 354 passed):** `Party.invite` asks the hunter with `PROMPT_INVITE` (60 s; `/party accept` also works; a newer invite replaces an open one); `Party.promote` and `/party lead <hunter>`; a party with a member inside a raid is engaged (`RaidRegistry.inside`, checked once a second in `Party.onTick`), so leaving mid-raid makes a spectator, as the owner's rule says; `Net.PartyState` carries the hunters who can be invited (`Free`) and each member's height; actions 22 (invite) and 23 (lead).
+- **Built, client (compiles; NOT seen on screen):** the invite prompt (green, "PARTY INVITE"); the Party page's Invite list (from the alone view and from the first open place) and a LEAD chip beside REMOVE; `client/PartyMarkers.java`, a diamond with name and distance over each member, drawn on the HUD through walls (hidden under 6 blocks, red for a fallen member). The markers are HUD marks, not an outline on the member's body.
+- **Not done:** `runSelftestClient` was not run (two game windows of other sessions were open). It now pictures the invite list (`sl-page-party-invite-scale3.png`), the markers and the invite prompt (in the HUD pictures): run it and look before trusting the looks. No test with two real players. Spire floors ask for no ready check because a floor is still one hunter's own run; camps are not built.
+
 ## Locked by the owner's quizzes (2026-12-17): the open items
 - **Summoner cut:** holders of Summoner must choose a new job; no compensation. The ARMY tab, the Bind and Call keys and `Shades.java` are still to be removed in code.
 - **Spire floor 40 at launch:** an Ignis rematch in its Cataclysm arena until the Sovereign is built.
