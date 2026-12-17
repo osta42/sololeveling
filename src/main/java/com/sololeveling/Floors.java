@@ -2,11 +2,19 @@ package com.sololeveling;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -14,116 +22,323 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.ChestBlockEntity;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.saveddata.SavedData;
+import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.neoforged.neoforge.event.level.BlockEvent;
+import net.neoforged.neoforge.event.level.ExplosionEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
- * The Spire's hundred floors. Ten are fought in each tier of the tower; every tenth is a guardian, and the hundredth is
- * the Sovereign. A hunter starts from the floor after the last one they cleared by standing on the dais in the first
- * tier. Nobody dies in the Spire: a hunter who falls is thrown out onto the plaza alive, with everything they carry,
- * and the floor they fell on is theirs to fight again from the start.
+ * The Spire's forty floors. The tower is a shell with one hall; the floors are in a pocket space ({@link Pocket}) and
+ * are reached only from the menu at the hall's dais. Floors 10, 20, 30 and 40 are held by a boss in its own arena,
+ * the fifth floor of each ten by an elite and its garrison, the rest by monsters of one family. Thirty-six floors
+ * share eight landscapes; the four boss floors each have an arena.
+ *
+ * <p>Progress belongs to the world: a floor cleared by anyone is cleared for everyone, and anyone may enter a cleared
+ * floor or the one after the last. Rewards belong to the hunter: their own first clear of a floor pays in full, a
+ * replay a share of it. Nobody dies on a floor: a hunter who falls watches until it ends, and when nobody is left
+ * standing everyone is returned to the hall alive, with everything they carry, and the floor is theirs to fight again.
  */
 public final class Floors {
-   public static final int FLOORS = 100;
-   /** Ticks between one floor and the next. */
-   public static final long REST = 160L;
+   private static final org.slf4j.Logger LOG = com.mojang.logging.LogUtils.getLogger();
+   public static final int FLOORS = 40;
+   /** The handmade landscapes the floors without a boss share. */
+   public static final int LANDSCAPES = 8;
+   /** Ticks a cleared floor stays open before its hunters are returned to the hall; a boss floor's chests get longer. */
+   public static final int REST = 20 * 45;
+   public static final int REST_BOSS = 20 * 120;
+   /** Ticks a floor's place stands empty before it is wiped. */
+   public static final long WIPE_AFTER = 20L * 180L;
+   /** The share of a floor's reward a hunter gets for clearing it again. */
+   public static final double REPLAY = 0.25;
    private static final String TAG = "sl_spire";
+   private static final String LEVELLED = "sl_spire_level";
+   private static final String OWNER = "sl_spire_owner";
    private static final int FIGHT = 1;
-   private static final int RESTING = 2;
+   private static final int CLEARED = 2;
 
-   private static final class Run {
-      final ServerPlayer player;
-      final List<Mob> mobs = new ArrayList<>();
-      int floor;
-      int state = FIGHT;
-      long until;
-
-      Run(ServerPlayer player, int floor) {
-         this.player = player;
-         this.floor = floor;
+   /**
+    * A boss floor: the boss, the structure it is fought in and the block that wakes it there, all another mod's, by
+    * id. Any of them may be missing from the game; the floor then falls back to a stand-in or a placeholder.
+    */
+   public record Boss(int floor, ResourceLocation entity, ResourceLocation arena, ResourceLocation altar) {
+      /** The boss itself, if its mod is installed. */
+      public EntityType<?> type() {
+         return BuiltInRegistries.ENTITY_TYPE.getOptional(this.entity).orElse(null);
       }
    }
 
-   private static final Map<UUID, Run> RUNS = new HashMap<>();
+   private static ResourceLocation cataclysm(String path) {
+      return ResourceLocation.fromNamespaceAndPath("cataclysm", path);
+   }
+
+   /** Floor 40 is an Ignis rematch until the Sovereign is built. */
+   private static final Boss[] BOSSES = {
+      new Boss(10, cataclysm("ender_guardian"), cataclysm("ruined_citadel"), cataclysm("altar_of_void")),
+      new Boss(20, cataclysm("maledictus"), cataclysm("frosted_prison"), null),
+      new Boss(30, cataclysm("ignis"), cataclysm("burning_arena"), cataclysm("altar_of_fire")),
+      new Boss(40, cataclysm("ignis"), cataclysm("burning_arena"), cataclysm("altar_of_fire"))
+   };
+
+   /** One floor being fought, or just cleared and not yet left. */
+   private static final class Instance {
+      final int floor;
+      final Pocket.Slot slot;
+      /** Hunters on their feet, in the order they came. */
+      final Map<UUID, ServerPlayer> hunters = new LinkedHashMap<>();
+      /** Hunters who fell and are watching. */
+      final Map<UUID, ServerPlayer> fallen = new LinkedHashMap<>();
+      final List<Mob> mobs = new ArrayList<>();
+      int state = FIGHT;
+      long until;
+
+      Instance(int floor, Pocket.Slot slot) {
+         this.floor = floor;
+         this.slot = slot;
+      }
+
+      List<ServerPlayer> everyone() {
+         List<ServerPlayer> all = new ArrayList<>(this.hunters.values());
+         all.addAll(this.fallen.values());
+         return all;
+      }
+   }
+
+   private static final Map<Integer, Instance> INSTANCES = new HashMap<>();
+   /** Which floor each hunter is on. */
+   private static final Map<UUID, Integer> IN = new HashMap<>();
+   /** Floors whose place is built. */
+   private static final Map<Integer, Pocket.Slot> BUILT = new HashMap<>();
+   /** Built floors with nobody on them, and the game time they emptied. */
+   private static final Map<Integer, Long> EMPTY = new HashMap<>();
+   private static boolean warned;
 
    private Floors() {
    }
 
-   /** The tier of the tower a floor (1 to 100) is fought in. */
-   public static int tierOf(int floor) {
-      return Math.clamp((floor - 1) / 10, 0, Spire.TIERS - 1);
+   // ---------------------------------------------------------------- the forty floors
+
+   /** The ten a floor belongs to, 0 to 3. */
+   public static int stage(int floor) {
+      return Math.clamp((floor - 1) / 10, 0, (FLOORS - 1) / 10);
    }
 
+   /** A boss floor: 10, 20, 30 and 40. */
    public static boolean guardian(int floor) {
       return floor % 10 == 0;
    }
 
-   /** Floor 1 is level 101; the Sovereign on floor 100 is level 200. */
+   /** An elite floor: the fifth of each ten. */
+   public static boolean elite(int floor) {
+      return floor % 10 == 5;
+   }
+
+   /** The boss floor's entry, or null for any other floor. */
+   public static Boss boss(int floor) {
+      for (Boss boss : BOSSES) {
+         if (boss.floor == floor) {
+            return boss;
+         }
+      }
+      return null;
+   }
+
+   /**
+    * The landscape a floor is fought in, 1 to 8, or 0 for a boss floor (its arena). Each ten has two: the first for
+    * its floors 1 to 5, the second for 6 to 9.
+    */
+   public static int landscape(int floor) {
+      return guardian(floor) ? 0 : 1 + stage(floor) * 2 + ((floor - 1) % 10 >= 5 ? 1 : 0);
+   }
+
+   /** The family that holds a floor's landscape, or null for a boss floor. */
+   public static Families.Family family(int floor) {
+      int landscape = landscape(floor);
+      return landscape == 0 ? null : Families.Family.at(landscape);
+   }
+
+   /** Floor 1 is level 101 and floor 40 level 200, about two and a half levels a floor. */
    public static int mobLevel(int floor) {
-      return Rings.CENTRE_LEVEL + floor;
+      return Rings.CENTRE_LEVEL + 1 + Math.round((Math.clamp(floor, 1, FLOORS) - 1) * 99.0F / (FLOORS - 1));
    }
 
-   /** How many creatures hold an ordinary floor (a guardian floor has its guardian and two of these fewer). */
+   /** How many creatures hold an ordinary floor; an elite floor has its elite besides. */
    public static int count(int floor) {
-      return 3 + tierOf(floor) / 2 + (floor - 1) % 10 / 3;
+      return 3 + stage(floor) + (floor - 1) % 10 / 3;
    }
 
-   /** XP for a floor: a quarter of a level, a whole one for a guardian, five for the Sovereign. */
+   /** Everything the System puts on a floor: the boss alone, the elite and its garrison, or the floor's creatures. */
+   public static int enemies(int floor) {
+      return guardian(floor) ? 1 : elite(floor) ? count(floor) + 1 : count(floor);
+   }
+
+   /** XP for a hunter's first clear of a floor: a quarter of a level, half for an elite, a whole one for a boss, five for the last. */
    public static long reward(int hunterLevel, int floor) {
-      double share = floor >= FLOORS ? 5.0 : guardian(floor) ? 1.0 : 0.25;
+      double share = floor >= FLOORS ? 5.0 : guardian(floor) ? 1.0 : elite(floor) ? 0.5 : 0.25;
       return Math.round(Sys.rewardBasis(hunterLevel) * share);
    }
 
-   /** Skill Runes for a floor: one per guardian, one more from the sixth, ten for the Sovereign. */
-   public static int runes(int floor) {
-      return floor >= FLOORS ? 10 : guardian(floor) ? floor >= 60 ? 2 : 1 : 0;
+   /** XP for a clear: in full the first time, {@link #REPLAY} of it after. */
+   public static long reward(int hunterLevel, int floor, boolean first) {
+      return first ? reward(hunterLevel, floor) : Math.round(reward(hunterLevel, floor) * REPLAY);
    }
 
+   /** Skill Runes in a boss's chest on a hunter's first clear: one, two on floor 30, three on floor 40. */
+   public static int runes(int floor) {
+      return !guardian(floor) ? 0 : floor >= FLOORS ? 3 : floor >= 30 ? 2 : 1;
+   }
+
+   /** The boss's name for a screen: its own if its mod is installed, else the name the System knows it by. */
+   public static Component bossName(int floor) {
+      Boss boss = boss(floor);
+      EntityType<?> type = boss == null ? null : boss.type();
+      return type != null ? type.getDescription() : Component.translatable("spire.solo_leveling.boss." + floor);
+   }
+
+   // ---------------------------------------------------------------- progress (the world's) and rewards (the hunter's)
+
+   /** What the world has climbed, and which floors' places stand built (so a restart can wipe them). */
+   static final class Progress extends SavedData {
+      static final SavedData.Factory<Progress> TYPE = new SavedData.Factory<>(Progress::new, (tag, registries) -> {
+         Progress progress = new Progress();
+         progress.cleared = Math.clamp(tag.getInt("cleared"), 0, FLOORS);
+         CompoundTag built = tag.getCompound("built");
+         for (String key : built.getAllKeys()) {
+            int[] box = built.getIntArray(key);
+            if (box.length == 6) {
+               progress.built.put(Integer.parseInt(key), box);
+            }
+         }
+         return progress;
+      });
+
+      int cleared;
+      final Map<Integer, int[]> built = new HashMap<>();
+
+      @Override
+      public CompoundTag save(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+         tag.putInt("cleared", this.cleared);
+         CompoundTag built = new CompoundTag();
+         this.built.forEach((floor, box) -> built.putIntArray(Integer.toString(floor), box));
+         tag.put("built", built);
+         return tag;
+      }
+   }
+
+   static Progress progress(MinecraftServer server) {
+      return server.overworld().getDataStorage().computeIfAbsent(Progress.TYPE, "solo_leveling_floors");
+   }
+
+   /** The highest floor anyone in this world has cleared. */
+   public static int cleared(MinecraftServer server) {
+      return progress(server).cleared;
+   }
+
+   /** The world's progress: it is the same for every hunter. */
    public static int cleared(ServerPlayer player) {
-      return Sys.data(player).num("spire.floor");
+      return cleared(player.getServer());
+   }
+
+   /** Sets the world's progress (operators and tests). */
+   public static void setCleared(MinecraftServer server, int floors) {
+      Progress progress = progress(server);
+      progress.cleared = Math.clamp(floors, 0, FLOORS);
+      progress.setDirty();
+   }
+
+   /** True once this hunter has had their own first clear of the floor. Works on either side. */
+   public static boolean claimed(PlayerData data, int floor) {
+      return floor >= 1 && floor <= FLOORS && (data.time("spire.mine") & 1L << floor - 1) != 0L;
+   }
+
+   private static void claim(PlayerData data, int floor) {
+      data.time("spire.mine", data.time("spire.mine") | 1L << floor - 1);
    }
 
    /** The floor the player is on right now, or 0. */
    public static int floor(ServerPlayer player) {
-      Run run = RUNS.get(player.getUUID());
-      return run == null ? 0 : run.floor;
+      return IN.getOrDefault(player.getUUID(), 0);
    }
 
-   private static double roomY(Spire.State spire, int floor) {
-      return spire.base() + spire.form().floorOf(tierOf(floor)) + 1.0;
+   // ---------------------------------------------------------------- the hall
+
+   private static double hallY(Spire.State spire) {
+      return spire.base() + spire.form().floorOf(0) + 1.0;
    }
 
-   private static boolean inRoom(ServerPlayer player, Spire.State spire, int floor) {
-      double y = roomY(spire, floor);
-      int r = spire.form().radius(tierOf(floor)) - 1;
-      return player.level().dimension() == Level.OVERWORLD && player.getY() >= y - 1.5 && player.getY() < y + spire.form().tierHeight() - 1.0
-         && player.getX() * player.getX() + player.getZ() * player.getZ() <= r * r;
-   }
-
-   private static boolean onDais(ServerPlayer player, Spire.State spire, int floor) {
-      return Math.abs(player.getY() - roomY(spire, floor)) < 1.5 && player.getX() * player.getX() + player.getZ() * player.getZ() <= 2.5 * 2.5
+   private static boolean onDais(ServerPlayer player, Spire.State spire) {
+      return Math.abs(player.getY() - hallY(spire)) < 1.5 && player.getX() * player.getX() + player.getZ() * player.getZ() <= 2.5 * 2.5
          && player.level().dimension() == Level.OVERWORLD;
    }
 
-   private static void publish(Run run) {
-      PlayerData data = Sys.data(run.player);
-      data.num("spire.now", run.floor);
-      data.num("spire.left", run.mobs.size());
-      data.num("spire.rest", run.state == RESTING ? 1 : 0);
-      data.time("spire.until", run.until);
-      run.player.syncData(SoloLeveling.DATA);
+   /** In the hall, near enough the dais to be taken along by a party. */
+   private static boolean inHall(ServerPlayer player, Spire.State spire) {
+      return player.level().dimension() == Level.OVERWORLD && Math.abs(player.getY() - hallY(spire)) <= 2.5
+         && player.getX() * player.getX() + player.getZ() * player.getZ() <= 12.0 * 12.0;
+   }
+
+   private static void move(ServerPlayer player, ServerLevel level, double x, double y, double z, float yaw) {
+      if (player instanceof net.neoforged.neoforge.common.util.FakePlayer) {
+         // a fake player has no connection to be teleported through
+         player.setPos(x, y, z);
+      } else {
+         player.teleportTo(level, x, y, z, java.util.Set.of(), yaw, 0.0F);
+      }
+      player.fallDistance = 0.0F;
+   }
+
+   /** Back to the hall, beside the dais and facing it. The menu waits a moment before it opens again. */
+   private static void toHall(ServerPlayer player) {
+      ServerLevel overworld = player.getServer().overworld();
+      Spire.State spire = Spire.state(overworld);
+      if (spire.complete()) {
+         move(player, overworld, 0.5, hallY(spire), 6.5, 180.0F);
+      } else {
+         BlockPos spawn = overworld.getSharedSpawnPos();
+         move(player, overworld, spawn.getX() + 0.5, spawn.getY(), spawn.getZ() + 0.5, player.getYRot());
+      }
+      Sys.data(player).time("spire.rest", overworld.getGameTime() + 100L);
+   }
+
+   // ---------------------------------------------------------------- what the HUD is told
+
+   private static void publish(Instance instance) {
+      for (ServerPlayer player : instance.everyone()) {
+         PlayerData data = Sys.data(player);
+         data.num("spire.now", instance.floor);
+         data.num("spire.left", instance.mobs.size());
+         data.num("spire.rest", instance.state == CLEARED ? 1 : 0);
+         data.time("spire.until", instance.until);
+         player.syncData(SoloLeveling.DATA);
+      }
    }
 
    private static void unpublish(ServerPlayer player) {
@@ -134,88 +349,159 @@ public final class Floors {
       }
    }
 
-   private static Mob spawn(Run run, Spire.State spire, EntityType<?> type, int index, int size, int mobLevel) {
-      ServerLevel level = (net.minecraft.server.level.ServerLevel) run.player.level();
-      if (!(type.create(level) instanceof Mob mob)) {
+   // ---------------------------------------------------------------- filling a floor
+
+   private static Mob spawn(Instance instance, ServerLevel level, EntityType<?> type, BlockPos at, int mobLevel) {
+      if (type == null || !(type.create(level) instanceof Mob mob)) {
          return null;
       }
-      int r = spire.form().radius(tierOf(run.floor));
-      double angle = Math.PI * 2.0 * index / Math.max(1, size) + level.getRandom().nextDouble() * 0.4;
-      double radius = Math.max(4.0, r - 10.0 + level.getRandom().nextDouble() * 3.0);
-      mob.moveTo(0.5 + Math.cos(angle) * radius, roomY(spire, run.floor), 0.5 + Math.sin(angle) * radius, level.getRandom().nextFloat() * 360.0F, 0.0F);
+      mob.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, level.getRandom().nextFloat() * 360.0F, 0.0F);
       mob.finalizeSpawn(level, level.getCurrentDifficultyAt(mob.blockPosition()), MobSpawnType.EVENT, null);
       mob.getPersistentData().putBoolean(TAG, true);
       mob.setPersistenceRequired();
-      mob.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, MobEffectInstance.INFINITE_DURATION, 0, false, false));
       level.addFreshEntity(mob);
       Mobs.setLevel(mob, mobLevel);
-      mob.setTarget(run.player.isCreative() || run.player.isSpectator() ? null : run.player);
       level.sendParticles(ParticleTypes.REVERSE_PORTAL, mob.getX(), mob.getY() + 1.0, mob.getZ(), 30, 0.3, 0.8, 0.3, 0.05);
+      instance.mobs.add(mob);
       return mob;
    }
 
-   /** Puts the floor's creatures in its room, moving the hunter up if the floor is in a higher tier than they stand in. */
-   private static void begin(Run run, Spire.State spire) {
-      ServerPlayer player = run.player;
-      ServerLevel level = (net.minecraft.server.level.ServerLevel) player.level();
-      int floor = run.floor;
-      int tier = tierOf(floor);
-      if (!inRoom(player, spire, floor)) {
-         move(player, level, 0.5, roomY(spire, floor), 0.5, player.getYRot());
-         level.playSound(null, 0.5, roomY(spire, floor), 0.5, SoundEvents.PLAYER_TELEPORT, SoundSource.PLAYERS, 1.0F, 0.7F);
+   /** A creature of the floor's family, or of the old gate pools while the family has none in this game. */
+   private static EntityType<?> pick(ServerLevel level, int floor) {
+      Families.Family family = family(floor);
+      EntityType<?> type = family == null ? null : Families.pick(family, level.getRandom());
+      if (type == null) {
+         List<EntityType<? extends Mob>> pool = Gates.pool(Rank.values()[Math.min(Rank.values().length - 1, stage(floor) + 2)]);
+         type = pool.get(level.getRandom().nextInt(pool.size()));
       }
-      run.state = FIGHT;
-      run.mobs.clear();
-      Rank rank = Rank.values()[Math.min(Rank.values().length - 1, tier / 2 + 1)];
-      List<EntityType<? extends Mob>> pool = Gates.pool(rank);
-      boolean guardian = guardian(floor);
-      int size = Math.max(guardian ? 2 : 3, count(floor) - (guardian ? 2 : 0));
-      for (int i = 0; i < size; i++) {
-         Mob mob = spawn(run, spire, pool.get(level.getRandom().nextInt(pool.size())), i, size, mobLevel(floor));
-         if (mob != null) {
-            run.mobs.add(mob);
-         }
+      return type;
+   }
+
+   private static void crown(Mob mob, double health, int affixes, Component name, int color) {
+      AttributeInstance max = mob.getAttribute(Attributes.MAX_HEALTH);
+      if (max != null && health != 1.0) {
+         max.setBaseValue(max.getBaseValue() * health);
+         mob.setHealth(mob.getMaxHealth());
       }
-      if (guardian) {
-         boolean sovereign = floor >= FLOORS;
-         EntityType<?> type = Gates.lordType(level, tier >= 5 ? Rank.S : Rank.C);
-         Mob boss = spawn(run, spire, type, 0, 1, mobLevel(floor));
-         if (boss != null) {
-            AttributeInstance health = boss.getAttribute(Attributes.MAX_HEALTH);
-            if (health != null) {
-               health.setBaseValue(health.getBaseValue() * (sovereign ? 5.0 : 2.0 + tier * 0.2));
-               boss.setHealth(boss.getMaxHealth());
+      Affixes.apply(mob, Affixes.pick(affixes, mob.getRandom()));
+      mob.setCustomName(name.copy().withColor(color));
+      mob.setCustomNameVisible(true);
+      mob.setGlowingTag(true);
+   }
+
+   /** Puts the floor's creatures on it. */
+   private static void begin(Instance instance, ServerLevel level) {
+      int floor = instance.floor;
+      Pocket.Slot slot = instance.slot;
+      int mobLevel = mobLevel(floor);
+      instance.state = FIGHT;
+      instance.mobs.clear();
+      BlockPos centre = slot.centre();
+      Boss boss = boss(floor);
+      if (boss != null) {
+         EntityType<?> type = boss.type();
+         Mob lord = null;
+         if (type != null) {
+            // the arena may have brought its boss with it
+            for (Entity entity : level.getEntities((Entity)null, AABB.of(slot.box()), entity -> entity.getType() == type && entity.isAlive())) {
+               if (entity instanceof Mob mob) {
+                  lord = mob;
+                  mob.getPersistentData().putBoolean(TAG, true);
+                  Mobs.setLevel(mob, mobLevel);
+                  instance.mobs.add(mob);
+                  break;
+               }
             }
-            Affixes.apply(boss, Affixes.pick(sovereign ? 4 : tier >= 5 ? 3 : 2, level.getRandom()));
-            boss.setCustomName((sovereign ? Component.translatable("spire.solo_leveling.sovereign")
-               : Component.translatable("spire.solo_leveling.guardian", floor, type.getDescription())).withColor(sovereign ? 0xFF4040 : 0xAA55FF));
-            boss.setCustomNameVisible(true);
-            boss.setGlowingTag(true);
-            run.mobs.add(boss);
+            if (lord == null) {
+               lord = spawn(instance, level, type, centre, mobLevel);
+            }
          }
-         level.playSound(null, 0.5, roomY(spire, floor), 0.5, SoundEvents.WITHER_SPAWN, SoundSource.HOSTILE, 0.7F, sovereign ? 0.5F : 0.9F);
+         if (lord == null) {
+            // the boss's mod is not in this game: a guardian from the hunt lists stands in
+            EntityType<?> standIn = Gates.lordType(level, Rank.S);
+            lord = spawn(instance, level, standIn, centre, mobLevel);
+            if (lord != null) {
+               crown(lord, 2.0 + stage(floor) * 0.5, 2 + stage(floor) / 2, Component.translatable("spire.solo_leveling.guardian", floor, standIn.getDescription()),
+                  floor >= FLOORS ? 0xFF4040 : 0xAA55FF);
+            }
+         }
+         level.playSound(null, centre, SoundEvents.WITHER_SPAWN, SoundSource.HOSTILE, 0.7F, floor >= FLOORS ? 0.5F : 0.9F);
       } else {
-         level.playSound(null, 0.5, roomY(spire, floor), 0.5, SoundEvents.RAID_HORN.value(), SoundSource.HOSTILE, 16.0F, 0.9F);
+         int size = count(floor);
+         for (int i = 0; i < size; i++) {
+            spawn(instance, level, pick(level, floor), Pocket.spawnPoint(level, slot, i, size, 10.0), mobLevel);
+         }
+         if (elite(floor)) {
+            EntityType<?> type = pick(level, floor);
+            Mob elite = spawn(instance, level, type, Pocket.spawnPoint(level, slot, 0, 1, 4.0), mobLevel);
+            if (elite != null) {
+               crown(elite, 2.0, 2, Component.translatable("spire.solo_leveling.elite", floor, type.getDescription()), 0xFFAA33);
+            }
+         }
+         level.playSound(null, centre, SoundEvents.RAID_HORN.value(), SoundSource.HOSTILE, 16.0F, 0.9F);
       }
-      Sys.overlay(player, Component.translatable(guardian ? "spire.solo_leveling.floor.guardian" : "spire.solo_leveling.floor", floor, FLOORS));
-      publish(run);
+      publish(instance);
    }
 
-   /** Starts the player on the floor after the last one they cleared. False if they have none left or are already on one. */
+   // ---------------------------------------------------------------- going in
+
+   private static String titleKey(int floor) {
+      return guardian(floor) ? "spire.solo_leveling.floor.guardian" : elite(floor) ? "spire.solo_leveling.floor.elite" : "spire.solo_leveling.floor";
+   }
+
+   /** Starts the player on the floor after the last one the world has cleared. */
    public static boolean start(ServerPlayer player) {
-      return start(player, cleared(player) + 1);
+      return start(player, Math.min(cleared(player) + 1, FLOORS));
    }
 
-   /** Starts the player on a floor: any they have cleared, or the one after. False if it is not theirs to enter or they are already on one. */
-   public static boolean start(ServerPlayer player, int next) {
-      Spire.State spire = Spire.state(player.level().getServer().overworld());
-      if (!spire.complete() || next < 1 || next > FLOORS || next > cleared(player) + 1 || RUNS.containsKey(player.getUUID()) || player.level().dimension() != Level.OVERWORLD) {
+   /**
+    * Takes the player to a floor: any the world has cleared, or the one after. They join the fight if one is going on
+    * there. False if the floor is not open, they are already on one, or the world has no tower or no pocket space.
+    */
+   public static boolean start(ServerPlayer player, int floor) {
+      MinecraftServer server = player.getServer();
+      Spire.State spire = Spire.state(server.overworld());
+      if (!spire.complete() || floor < 1 || floor > FLOORS || floor > cleared(server) + 1 || IN.containsKey(player.getUUID())) {
          return false;
       }
-      Run run = new Run(player, next);
-      RUNS.put(player.getUUID(), run);
-      player.sendSystemMessage(Component.translatable("spire.solo_leveling.enter", next).withColor(0xAA55FF));
-      begin(run, spire);
+      ServerLevel pocket = Pocket.level(server);
+      if (pocket == null) {
+         if (!warned) {
+            warned = true;
+            LOG.error("[solo_leveling] This world has no {} dimension: the Spire's floors cannot be entered", Pocket.DIMENSION.location());
+         }
+         player.sendSystemMessage(Component.translatable("spire.solo_leveling.closed").withColor(0xFF5555));
+         return false;
+      }
+      Instance instance = INSTANCES.get(floor);
+      boolean fresh = instance == null;
+      if (fresh) {
+         Pocket.finish(floor);
+         Pocket.Slot slot = BUILT.get(floor);
+         if (slot == null) {
+            slot = Pocket.build(pocket, floor);
+            BUILT.put(floor, slot);
+            BoundingBox box = slot.box();
+            Progress progress = progress(server);
+            progress.built.put(floor, new int[] {box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ()});
+            progress.setDirty();
+         }
+         EMPTY.remove(floor);
+         instance = new Instance(floor, slot);
+         INSTANCES.put(floor, instance);
+      }
+      instance.hunters.put(player.getUUID(), player);
+      IN.put(player.getUUID(), floor);
+      BlockPos entry = instance.slot.entry();
+      move(player, pocket, entry.getX() + 0.5, entry.getY(), entry.getZ() + 0.5, 180.0F);
+      pocket.playSound(null, entry, SoundEvents.PLAYER_TELEPORT, SoundSource.PLAYERS, 1.0F, 0.7F);
+      player.sendSystemMessage(Component.translatable("spire.solo_leveling.enter", floor).withColor(0xAA55FF));
+      Sys.overlay(player, Component.translatable(titleKey(floor), floor, FLOORS));
+      if (fresh) {
+         begin(instance, pocket);
+      } else {
+         publish(instance);
+      }
       return true;
    }
 
@@ -224,179 +510,412 @@ public final class Floors {
 
    /** Shows the player the floor menu. */
    public static void showMenu(ServerPlayer player) {
-      net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(player, new Net.SpireMenu(cleared(player)));
+      player.syncData(SoloLeveling.DATA);
+      PacketDistributor.sendToPlayer(player, new Net.SpireMenu(cleared(player)));
    }
 
-   /** The menu's answer: the hunter at the dais asks for a floor. Everything is checked again here. */
+   /**
+    * The menu's answer: the hunter at the dais asks for a floor. Everything is checked again here. A party is asked
+    * whether it is ready first; its members in the hall then go together.
+    */
    public static void enter(ServerPlayer player, int floor) {
-      Spire.State spire = Spire.state(player.level().getServer().overworld());
+      MinecraftServer server = player.getServer();
+      Spire.State spire = Spire.state(server.overworld());
       if (!spire.complete() || player.isSpectator() || !player.isAlive() || player.level().dimension() != Level.OVERWORLD
-         || Math.abs(player.getY() - roomY(spire, 1)) > 2.5 || player.getX() * player.getX() + player.getZ() * player.getZ() > 8.0 * 8.0
-         || player.level().getGameTime() < Sys.data(player).time("spire.rest")) {
+         || Math.abs(player.getY() - hallY(spire)) > 2.5 || player.getX() * player.getX() + player.getZ() * player.getZ() > 8.0 * 8.0
+         || player.level().getGameTime() < Sys.data(player).time("spire.rest") || floor < 1 || floor > FLOORS || floor > cleared(server) + 1
+         || IN.containsKey(player.getUUID())) {
          return;
       }
-      start(player, floor);
+      Party.Group group = Party.of(player);
+      if (group == null || Party.online(group).size() <= 1) {
+         start(player, floor);
+         return;
+      }
+      Party.readyCheck(player, Party.FLOOR, floor, 0, () -> {
+         Spire.State now = Spire.state(server.overworld());
+         for (ServerPlayer member : Party.online(group)) {
+            if (member == player || now.complete() && inHall(member, now) && member.isAlive() && !member.isSpectator()) {
+               start(member, floor);
+            }
+         }
+      });
    }
 
-   private static void end(ServerPlayer player) {
-      Run run = RUNS.remove(player.getUUID());
-      if (run != null) {
-         for (Mob mob : run.mobs) {
-            mob.discard();
+   // ---------------------------------------------------------------- coming out
+
+   /** Takes a hunter off their floor without moving them. The floor closes when its last hunter has gone. */
+   private static void leave(ServerPlayer player) {
+      Integer floor = IN.remove(player.getUUID());
+      if (floor == null) {
+         return;
+      }
+      restore(player);
+      unpublish(player);
+      Instance instance = INSTANCES.get(floor);
+      if (instance == null) {
+         return;
+      }
+      instance.hunters.remove(player.getUUID());
+      instance.fallen.remove(player.getUUID());
+      if (instance.hunters.isEmpty()) {
+         if (instance.fallen.isEmpty()) {
+            close(instance, player.getServer());
+         } else if (instance.state == FIGHT) {
+            // the last hunter standing has gone: the floor is lost for those who were watching
+            fail(instance, player.getServer());
          }
       }
-      unpublish(player);
    }
 
-   private static void move(ServerPlayer player, ServerLevel level, double x, double y, double z, float yaw) {
-      if (player instanceof net.neoforged.neoforge.common.util.FakePlayer) {
-         // a fake player has no connection to be teleported through
-         player.setPos(x, y, z);
-      } else {
-         player.teleportTo(level, x, y, z, java.util.Set.of(), yaw, 0.0F);
+   /** Ends a floor nobody is on: its creatures go, and its place waits to be wiped. */
+   private static void close(Instance instance, MinecraftServer server) {
+      INSTANCES.remove(instance.floor);
+      for (Mob mob : instance.mobs) {
+         mob.discard();
+      }
+      instance.mobs.clear();
+      EMPTY.put(instance.floor, server.overworld().getGameTime());
+   }
+
+   /** A hunter who fell watches as a spectator; this gives them their own game mode back. */
+   private static void restore(ServerPlayer player) {
+      PlayerData data = Sys.data(player);
+      int mode = data.num("spire.mode");
+      if (mode != 0) {
+         data.num("spire.mode", 0);
+         player.setGameMode(GameType.byId(mode - 1));
       }
    }
 
-   /** Out onto the plaza in front of the gate. */
-   private static void toPlaza(ServerPlayer player, Spire.State spire) {
-      ServerLevel overworld = player.level().getServer().overworld();
-      move(player, overworld, 0.5, spire.base() - spire.form().podium() + 0.1, spire.form().stairFoot() + 3.5, 180.0F);
-      Sys.data(player).time("spire.rest", overworld.getGameTime() + 100L);
-   }
-
-   /** Throws the player out of the Spire alive. Their floor is lost; the floors under it stay cleared. */
-   public static void eject(ServerPlayer player, String reason) {
-      Run run = RUNS.get(player.getUUID());
-      if (run == null) {
-         return;
-      }
-      int floor = run.floor;
-      Spire.State spire = Spire.state(player.level().getServer().overworld());
-      end(player);
+   private static void revive(ServerPlayer player) {
       player.setHealth(Math.max(1.0F, player.getMaxHealth() * 0.5F));
       player.clearFire();
       player.removeAllEffects();
       player.fallDistance = 0.0F;
       player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 100, 4, false, false));
-      toPlaza(player, spire);
-      player.sendSystemMessage(Component.translatable("spire.solo_leveling." + reason, floor).withColor(0xFF5555));
-      player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.TOTEM_USE, SoundSource.PLAYERS, 0.6F, 0.6F);
    }
 
-   private static void clear(Run run, Spire.State spire) {
-      ServerPlayer player = run.player;
-      PlayerData data = Sys.data(player);
-      int floor = run.floor;
-      data.num("spire.floor", Math.max(data.num("spire.floor"), floor));
-      long xp = reward(data.level, floor);
-      Sys.addXp(player, xp);
-      int runes = runes(floor);
+   /** Returns the player to the hall. Their floor goes on without them, or closes if they were the last on it. */
+   public static void eject(ServerPlayer player, String reason) {
+      int floor = floor(player);
+      if (floor == 0) {
+         return;
+      }
+      leave(player);
+      toHall(player);
+      player.sendSystemMessage(Component.translatable("spire.solo_leveling." + reason, floor, cleared(player), FLOORS).withColor(reason.equals("hall") ? 0x9FD8FF : 0xFF5555));
+   }
+
+   /** Nobody is left standing: everyone is returned to the hall alive and the floor is to be fought again. */
+   private static void fail(Instance instance, MinecraftServer server) {
+      List<ServerPlayer> all = instance.everyone();
+      instance.hunters.clear();
+      instance.fallen.clear();
+      close(instance, server);
+      for (ServerPlayer player : all) {
+         IN.remove(player.getUUID());
+         restore(player);
+         unpublish(player);
+         revive(player);
+         toHall(player);
+         player.sendSystemMessage(Component.translatable("spire.solo_leveling.fell", instance.floor).withColor(0xFF5555));
+         player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.TOTEM_USE, SoundSource.PLAYERS, 0.6F, 0.6F);
+      }
+   }
+
+   // ---------------------------------------------------------------- clearing
+
+   private static ResourceKey<LootTable> table(String path) {
+      return ResourceKey.create(Registries.LOOT_TABLE, ResourceLocation.fromNamespaceAndPath(SoloLeveling.MODID, path));
+   }
+
+   private static final int[][] CHEST_SPOTS = {{2, 0}, {-2, 0}, {0, 2}, {0, -2}, {3, 3}, {-3, 3}, {3, -3}, {-3, -3}};
+
+   /**
+    * A boss's chest for one hunter: theirs alone to open. On their first clear of the boss it holds the floor's Skill
+    * Runes and the boss's loot table; on a replay only the replay table.
+    */
+   private static BlockPos chest(Instance instance, ServerLevel level, ServerPlayer player, int index, boolean first) {
+      BlockPos centre = instance.slot.centre();
+      int[] spot = CHEST_SPOTS[index % CHEST_SPOTS.length];
+      int x = centre.getX() + spot[0];
+      int z = centre.getZ() + spot[1];
+      int y = Pocket.stand(level, x, z, centre.getY() + 4, centre.getY() - 4, false);
+      BlockPos pos = y == Integer.MIN_VALUE ? centre.offset(spot[0], 0, spot[1]) : new BlockPos(x, y, z);
+      level.setBlock(pos, Blocks.CHEST.defaultBlockState(), Block.UPDATE_CLIENTS);
+      if (!(level.getBlockEntity(pos) instanceof ChestBlockEntity chest)) {
+         return null;
+      }
+      chest.getPersistentData().putUUID(OWNER, player.getUUID());
+      LootParams params = new LootParams.Builder(level).withParameter(LootContextParams.ORIGIN, Vec3.atCenterOf(pos)).withParameter(LootContextParams.THIS_ENTITY, player)
+         .withLuck(player.getLuck()).create(LootContextParamSets.CHEST);
+      level.getServer().reloadableRegistries().getLootTable(table(first ? "spire/boss_" + instance.floor : "spire/boss_replay")).fill(chest, params, level.getRandom().nextLong());
+      int runes = first ? runes(instance.floor) : 0;
       if (runes > 0) {
          ItemStack stack = new ItemStack(ModItems.SKILL_RUNE.get(), runes);
-         if (!player.getInventory().add(stack)) {
-            player.drop(stack, false);
+         for (int slot = 13; slot < chest.getContainerSize() + 13; slot++) {
+            if (chest.getItem(slot % chest.getContainerSize()).isEmpty()) {
+               chest.setItem(slot % chest.getContainerSize(), stack);
+               break;
+            }
          }
       }
-      ServerLevel level = (net.minecraft.server.level.ServerLevel) player.level();
-      level.sendParticles(ParticleTypes.END_ROD, 0.5, roomY(spire, floor) + 1.5, 0.5, 50, 0.6, 1.2, 0.6, 0.08);
-      if (floor >= FLOORS) {
-         for (ServerPlayer other : level.getServer().getPlayerList().getPlayers()) {
-            other.sendSystemMessage(Component.translatable("spire.solo_leveling.conquered", player.getDisplayName()).withColor(0xFFD700));
-         }
-         level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 1.0F, 0.6F);
-         end(player);
-         toPlaza(player, spire);
-         return;
-      }
-      player.sendSystemMessage(Component.translatable(runes > 0 ? "spire.solo_leveling.cleared.runes" : "spire.solo_leveling.cleared", floor, xp, runes)
-         .withColor(guardian(floor) ? 0xAA55FF : 0x9FD8FF));
-      level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.7F, 1.3F);
-      run.state = RESTING;
-      run.until = level.getGameTime() + REST;
-      publish(run);
+      chest.setChanged();
+      level.sendParticles(ParticleTypes.END_ROD, pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5, 20, 0.3, 0.5, 0.3, 0.03);
+      return pos;
    }
 
-   /** Moves one run along. */
-   private static void step(Run run) {
-      ServerPlayer player = run.player;
-      Spire.State spire = Spire.state(player.level().getServer().overworld());
-      if (player.hasDisconnected() || !spire.complete()) {
-         end(player);
+   /** True if the chest here is a boss's chest that belongs to another hunter. */
+   static boolean lockedFor(Level level, BlockPos pos, Player player) {
+      BlockEntity entity = level.getBlockEntity(pos);
+      return entity != null && entity.getPersistentData().hasUUID(OWNER) && !entity.getPersistentData().getUUID(OWNER).equals(player.getUUID());
+   }
+
+   private static void clear(Instance instance, ServerLevel level) {
+      int floor = instance.floor;
+      MinecraftServer server = level.getServer();
+      Progress progress = progress(server);
+      boolean worldFirst = floor > progress.cleared;
+      if (worldFirst) {
+         progress.cleared = floor;
+         progress.setDirty();
+      }
+      instance.state = CLEARED;
+      int rest = guardian(floor) ? REST_BOSS : REST;
+      instance.until = level.getGameTime() + rest + 20L;
+      // those who fell stand up again where they are
+      for (ServerPlayer player : List.copyOf(instance.fallen.values())) {
+         instance.fallen.remove(player.getUUID());
+         instance.hunters.put(player.getUUID(), player);
+         restore(player);
+         revive(player);
+         BlockPos entry = instance.slot.entry();
+         move(player, level, entry.getX() + 0.5, entry.getY(), entry.getZ() + 0.5, player.getYRot());
+      }
+      int index = 0;
+      for (ServerPlayer player : List.copyOf(instance.hunters.values())) {
+         PlayerData data = Sys.data(player);
+         boolean first = !claimed(data, floor);
+         long xp = reward(data.level, floor, first);
+         claim(data, floor);
+         Sys.addXp(player, xp);
+         boolean chest = guardian(floor) && chest(instance, level, player, index++, first) != null;
+         player.sendSystemMessage(Component.translatable(chest ? "spire.solo_leveling.cleared.chest" : first ? "spire.solo_leveling.cleared" : "spire.solo_leveling.cleared.again",
+            floor, xp).withColor(guardian(floor) ? 0xAA55FF : 0x9FD8FF));
+         level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.7F, 1.3F);
+         if (floor >= FLOORS) {
+            if (first) {
+               data.num("spire.done", 1);
+               // the ending: a plain message in the System's box
+               PacketDistributor.sendToPlayer(player, new Net.SystemMessage(Net.SystemMessage.SPIRE_DONE, FLOORS, 0));
+            }
+         } else {
+            int next = floor + 1;
+            Party.prompt(player, Party.PROMPT_FLOOR, Party.FLOOR, next, 0, rest, Integer.toString(next), (asked, yes) -> answer(asked, floor, yes));
+         }
+      }
+      BlockPos centre = instance.slot.centre();
+      level.sendParticles(ParticleTypes.END_ROD, centre.getX() + 0.5, centre.getY() + 1.5, centre.getZ() + 0.5, 50, 0.6, 1.2, 0.6, 0.08);
+      if (floor >= FLOORS && worldFirst) {
+         Component names = net.minecraft.network.chat.ComponentUtils.formatList(instance.hunters.values(), ServerPlayer::getDisplayName);
+         for (ServerPlayer other : server.getPlayerList().getPlayers()) {
+            other.sendSystemMessage(Component.translatable("spire.solo_leveling.conquered", names).withColor(0xFFD700));
+         }
+         level.playSound(null, centre, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 1.0F, 0.6F);
+      }
+      publish(instance);
+   }
+
+   /** The hunter's answer after a clear: on to the next floor, or back to the hall. No answer in time is the hall. */
+   private static void answer(ServerPlayer player, int floor, boolean yes) {
+      Instance instance = INSTANCES.get(floor);
+      if (instance == null || instance.state != CLEARED || floor(player) != floor) {
          return;
       }
-      if (!player.isAlive()) {
-         return;
+      leave(player);
+      if (!yes || !start(player, floor + 1)) {
+         toHall(player);
+         player.sendSystemMessage(Component.translatable("spire.solo_leveling.hall", floor, cleared(player), FLOORS).withColor(0x9FD8FF));
       }
-      if (!inRoom(player, spire, run.floor)) {
-         eject(player, "left");
-         return;
-      }
-      if (run.state == RESTING) {
-         if (player.isShiftKeyDown() && onDais(player, spire, run.floor)) {
-            end(player);
-            toPlaza(player, spire);
-            player.sendSystemMessage(Component.translatable("spire.solo_leveling.rest", cleared(player)));
-         } else if (player.level().getGameTime() >= run.until) {
-            run.floor++;
-            begin(run, spire);
+   }
+
+   // ---------------------------------------------------------------- the clock
+
+   /** Moves one floor along. */
+   private static void step(Instance instance, MinecraftServer server) {
+      ServerLevel level = Pocket.level(server);
+      if (level == null || !Spire.state(server.overworld()).complete()) {
+         for (ServerPlayer player : instance.everyone()) {
+            leave(player);
          }
          return;
       }
-      run.mobs.removeIf(mob -> !mob.isAlive());
-      for (Mob mob : run.mobs) {
-         if (mob.getTarget() == null && !player.isCreative()) {
-            mob.setTarget(player);
+      BoundingBox box = instance.slot.box();
+      BlockPos entry = instance.slot.entry();
+      for (ServerPlayer player : instance.everyone()) {
+         if (player.hasDisconnected() || player.isRemoved() || !Pocket.is(player.level())) {
+            // gone from the game or from the pocket space: off the floor, wherever they are now
+            leave(player);
+            continue;
+         }
+         boolean watching = instance.fallen.containsKey(player.getUUID());
+         double slack = watching ? 24.0 : 3.0;
+         if (player.getX() < box.minX() - slack || player.getX() > box.maxX() + 1 + slack || player.getZ() < box.minZ() - slack || player.getZ() > box.maxZ() + 1 + slack
+            || player.getY() < box.minY() - (watching ? 24.0 : 6.0) || player.getY() > box.maxY() + 1 + 24.0) {
+            // nobody walks, falls or drifts off a floor
+            move(player, level, entry.getX() + 0.5, entry.getY(), entry.getZ() + 0.5, player.getYRot());
          }
       }
-      PlayerData data = Sys.data(player);
-      if (data.num("spire.left") != run.mobs.size()) {
-         data.num("spire.left", run.mobs.size());
-         player.syncData(SoloLeveling.DATA);
+      if (INSTANCES.get(instance.floor) != instance) {
+         return;
       }
-      if (run.mobs.isEmpty()) {
-         clear(run, spire);
+      if (instance.state == CLEARED) {
+         if (level.getGameTime() >= instance.until) {
+            for (ServerPlayer player : instance.everyone()) {
+               eject(player, "hall");
+            }
+         }
+         return;
+      }
+      if (instance.slot.kind() == Pocket.Kind.STRUCTURE) {
+         // what the arena brought with it fights at the floor's level too
+         for (Entity entity : level.getEntities((Entity)null, AABB.of(box), entity -> entity instanceof Mob && entity instanceof Enemy)) {
+            if (!entity.getPersistentData().getBoolean(LEVELLED) && !entity.getPersistentData().getBoolean(TAG)) {
+               entity.getPersistentData().putBoolean(LEVELLED, true);
+               Mobs.setLevel((Mob)entity, mobLevel(instance.floor));
+            }
+         }
+      }
+      instance.mobs.removeIf(mob -> !mob.isAlive());
+      for (Mob mob : instance.mobs) {
+         if (mob.getTarget() == null || !mob.getTarget().isAlive() || mob.getTarget().isSpectator()) {
+            ServerPlayer nearest = null;
+            for (ServerPlayer player : instance.hunters.values()) {
+               if (!player.isCreative() && !player.isSpectator() && (nearest == null || player.distanceToSqr(mob) < nearest.distanceToSqr(mob))) {
+                  nearest = player;
+               }
+            }
+            if (nearest != null) {
+               mob.setTarget(nearest);
+            }
+         }
+      }
+      for (ServerPlayer player : instance.everyone()) {
+         PlayerData data = Sys.data(player);
+         if (data.num("spire.left") != instance.mobs.size() || data.num("spire.now") != instance.floor) {
+            publish(instance);
+            break;
+         }
+      }
+      if (instance.mobs.isEmpty()) {
+         clear(instance, level);
       }
    }
 
    /** Runs the player's floor one step right now (tests). */
    static void stepNow(ServerPlayer player) {
-      Run run = RUNS.get(player.getUUID());
-      if (run != null) {
-         step(run);
+      Instance instance = INSTANCES.get(floor(player));
+      if (instance != null) {
+         step(instance, player.getServer());
       }
    }
 
-   /** Ends the rest between floors now (tests). */
+   /** Ends the wait after a clear now (tests). */
    static void skipRest(ServerPlayer player) {
-      Run run = RUNS.get(player.getUUID());
-      if (run != null && run.state == RESTING) {
-         run.until = 0L;
+      Instance instance = INSTANCES.get(floor(player));
+      if (instance != null && instance.state == CLEARED) {
+         instance.until = 0L;
       }
    }
 
    /** The creatures on the player's floor right now (tests). */
    static List<Mob> mobs(ServerPlayer player) {
-      Run run = RUNS.get(player.getUUID());
-      return run == null ? List.of() : List.copyOf(run.mobs);
+      Instance instance = INSTANCES.get(floor(player));
+      return instance == null ? List.of() : List.copyOf(instance.mobs);
    }
+
+   /** The place built for a floor, or null (tests). */
+   static Pocket.Slot slot(int floor) {
+      return BUILT.get(floor);
+   }
+
+   /** Wipes every empty floor's place: after {@link #WIPE_AFTER}, or right now. */
+   static void wipeEmpty(MinecraftServer server, boolean now) {
+      ServerLevel level = Pocket.level(server);
+      if (level == null) {
+         return;
+      }
+      long time = server.overworld().getGameTime();
+      for (Map.Entry<Integer, Long> entry : List.copyOf(EMPTY.entrySet())) {
+         int floor = entry.getKey();
+         if (!now && time - entry.getValue() < WIPE_AFTER) {
+            continue;
+         }
+         EMPTY.remove(floor);
+         Pocket.Slot slot = BUILT.remove(floor);
+         if (slot != null) {
+            Pocket.wipe(level, floor, slot.box(), () -> forget(server, floor));
+            if (now) {
+               Pocket.finish(floor);
+            }
+         }
+      }
+   }
+
+   private static void forget(MinecraftServer server, int floor) {
+      Progress progress = progress(server);
+      if (progress.built.remove(floor) != null) {
+         progress.setDirty();
+      }
+   }
+
+   // ---------------------------------------------------------------- events
 
    @SubscribeEvent
    public static void onServerTick(ServerTickEvent.Post event) {
-      if (RUNS.isEmpty() || event.getServer().getTickCount() % 10 != 0) {
-         return;
+      MinecraftServer server = event.getServer();
+      Pocket.tick();
+      if (server.getTickCount() % 10 == 0) {
+         for (Instance instance : List.copyOf(INSTANCES.values())) {
+            if (INSTANCES.get(instance.floor) == instance) {
+               step(instance, server);
+            }
+         }
       }
-      for (Run run : List.copyOf(RUNS.values())) {
-         step(run);
+      if (server.getTickCount() % 100 == 0 && !EMPTY.isEmpty()) {
+         wipeEmpty(server, false);
       }
    }
 
-   /** Standing on the dais of the first tier starts the climb. */
+   /** Floors left standing by the last run of the server are wiped: nothing of a floor outlasts a restart. */
+   @SubscribeEvent
+   public static void onServerStarted(net.neoforged.neoforge.event.server.ServerStartedEvent event) {
+      MinecraftServer server = event.getServer();
+      INSTANCES.clear();
+      IN.clear();
+      BUILT.clear();
+      EMPTY.clear();
+      AT_MENU.clear();
+      Pocket.reset();
+      ServerLevel level = Pocket.level(server);
+      if (level == null) {
+         return;
+      }
+      for (Map.Entry<Integer, int[]> entry : Map.copyOf(progress(server).built).entrySet()) {
+         int[] box = entry.getValue();
+         int floor = entry.getKey();
+         Pocket.wipe(level, floor, new BoundingBox(box[0], box[1], box[2], box[3], box[4], box[5]), () -> forget(server, floor));
+      }
+   }
+
+   /** Standing on the dais in the hall opens the floor menu. */
    @SubscribeEvent
    public static void onPlayerTick(PlayerTickEvent.Post event) {
       if (!(event.getEntity() instanceof ServerPlayer player) || player.tickCount % 10 != 5 || player instanceof net.neoforged.neoforge.common.util.FakePlayer) {
          return;
       }
-      if (RUNS.containsKey(player.getUUID())) {
+      if (IN.containsKey(player.getUUID())) {
          return;
       }
       unpublish(player);
@@ -407,8 +926,8 @@ public final class Floors {
          || player.level().dimension() != Level.OVERWORLD) {
          return;
       }
-      Spire.State spire = Spire.state(player.level().getServer().overworld());
-      if (!spire.complete() || !onDais(player, spire, 1) || player.level().getGameTime() < Sys.data(player).time("spire.rest")) {
+      Spire.State spire = Spire.state(player.getServer().overworld());
+      if (!spire.complete() || !onDais(player, spire) || player.level().getGameTime() < Sys.data(player).time("spire.rest")) {
          return;
       }
       // the dais shows the menu once each time a hunter steps onto it
@@ -417,20 +936,58 @@ public final class Floors {
       }
    }
 
-   /** Nobody dies in the Spire: the blow that would kill throws the hunter out instead. */
+   /**
+    * Nobody dies on a floor: a hunter who falls watches until it ends, and when nobody is left standing everyone is
+    * returned to the hall.
+    */
    @SubscribeEvent(priority = EventPriority.HIGHEST)
    public static void onDeath(LivingDeathEvent event) {
-      if (event.getEntity() instanceof ServerPlayer player && RUNS.containsKey(player.getUUID())) {
-         event.setCanceled(true);
-         eject(player, "fell");
+      if (!(event.getEntity() instanceof ServerPlayer player)) {
+         return;
+      }
+      Instance instance = INSTANCES.get(floor(player));
+      if (instance == null) {
+         return;
+      }
+      event.setCanceled(true);
+      revive(player);
+      if (instance.hunters.remove(player.getUUID()) == null) {
+         return;
+      }
+      instance.fallen.put(player.getUUID(), player);
+      if (instance.hunters.isEmpty() && instance.state == FIGHT) {
+         fail(instance, player.getServer());
+         return;
+      }
+      if (instance.state == FIGHT) {
+         Sys.data(player).num("spire.mode", player.gameMode.getGameModeForPlayer().getId() + 1);
+         player.setGameMode(GameType.SPECTATOR);
+         player.sendSystemMessage(Component.translatable("spire.solo_leveling.down", instance.floor).withColor(0xFF5555));
+      } else {
+         // the fight was already won: nothing to watch
+         instance.fallen.remove(player.getUUID());
+         instance.hunters.put(player.getUUID(), player);
       }
    }
 
    @SubscribeEvent
    public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
       if (event.getEntity() instanceof ServerPlayer player) {
-         end(player);
+         leave(player);
          AT_MENU.remove(player.getUUID());
+      }
+   }
+
+   /** A hunter who left the game on a floor wakes in the hall. */
+   @SubscribeEvent
+   public static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
+      if (!(event.getEntity() instanceof ServerPlayer player) || player instanceof net.neoforged.neoforge.common.util.FakePlayer) {
+         return;
+      }
+      restore(player);
+      unpublish(player);
+      if (player.level().dimension() == Pocket.DIMENSION && !player.isCreative() && !IN.containsKey(player.getUUID())) {
+         toHall(player);
       }
    }
 
@@ -441,5 +998,52 @@ public final class Floors {
       if (event.loadedFromDisk() && entity instanceof Mob && entity.getPersistentData().getBoolean(TAG)) {
          event.setCanceled(true);
       }
+   }
+
+   /** True for a block a hunter may not break or place in the pocket space: a floor's edge, or anything off a floor. */
+   static boolean guarded(Level level, BlockPos pos) {
+      if (!(level instanceof ServerLevel server) || server.dimension() != Pocket.DIMENSION) {
+         return false;
+      }
+      Pocket.Slot slot = BUILT.get(Pocket.floorAt(server, pos.getX()));
+      return slot == null || slot.edge(pos);
+   }
+
+   @SubscribeEvent
+   public static void onBreak(BlockEvent.BreakEvent event) {
+      if (event.getPlayer().isCreative() || !(event.getLevel() instanceof Level level)) {
+         return;
+      }
+      if (guarded(level, event.getPos()) || lockedFor(level, event.getPos(), event.getPlayer())) {
+         event.setCanceled(true);
+      }
+   }
+
+   @SubscribeEvent
+   public static void onPlace(BlockEvent.EntityPlaceEvent event) {
+      if (event.getEntity() instanceof Player player && player.isCreative()) {
+         return;
+      }
+      if (event.getLevel() instanceof Level level && guarded(level, event.getPos())) {
+         event.setCanceled(true);
+      }
+   }
+
+   @SubscribeEvent
+   public static void onExplosion(ExplosionEvent.Detonate event) {
+      Level level = event.getLevel();
+      if (level.dimension() == Pocket.DIMENSION) {
+         event.getAffectedBlocks().removeIf(pos -> guarded(level, pos) || level.getBlockEntity(pos) != null && level.getBlockEntity(pos).getPersistentData().hasUUID(OWNER));
+      }
+   }
+
+   /** A boss's chest opens only for the hunter it was left for. */
+   @SubscribeEvent
+   public static void onOpen(PlayerInteractEvent.RightClickBlock event) {
+      if (event.getLevel().isClientSide() || event.getEntity().isCreative() || !lockedFor(event.getLevel(), event.getPos(), event.getEntity())) {
+         return;
+      }
+      event.setCanceled(true);
+      Sys.overlay(event.getEntity(), Component.translatable("spire.solo_leveling.chest.other").withColor(0xFF5555));
    }
 }

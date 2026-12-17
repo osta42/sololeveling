@@ -57,8 +57,11 @@ public final class SpireShots {
       new View("night", -170, 120, 170, -135, 0, 18000, 0),
       new View("dusk", 170, 120, 170, 135, 0, 12600, 0),
       new View("menu-new", 0, 2, 12, 180, 0, 5000, 1),
-      new View("menu-mid", 0, 2, 12, 180, 0, 5000, 38),
-      new View("menu-done", 0, 2, 12, 180, 0, 5000, 101)};
+      new View("menu-mid", 0, 2, 12, 180, 0, 5000, 15),
+      new View("menu-boss", 0, 2, 12, 180, 0, 5000, 20),
+      new View("menu-done", 0, 2, 12, 180, 0, 5000, 41),
+      // a negative menu enters that floor in the pocket space
+      new View("floor-placeholder", 0, 2, 12, 180, 0, 5000, -3)};
    private static final View[] VIEWS = java.util.Arrays.stream(ALL).filter(view -> java.util.Arrays.stream(ONLY.split(",")).anyMatch(view.name::startsWith)).toArray(View[]::new);
 
    private boolean worldStarted, done;
@@ -118,6 +121,8 @@ public final class SpireShots {
             player.teleportTo(level, view.x + 0.5, base + view.y, view.z + 0.5, Set.of(), view.yaw, view.pitch);
             if (view.menu > 0) {
                SpireShotsHook.menu(player, view.menu - 1);
+            } else if (view.menu < 0) {
+               SpireShotsHook.floor(player, -view.menu);
             }
             LOG.info(P + "view {} (ground floor y {})", view.name, base);
          });
