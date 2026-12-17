@@ -838,12 +838,28 @@ public final class SelfTest {
    }
 
    private void floors(ServerLevel level, FakePlayer player, PlayerData data) {
-      this.check("ten floors to a tier, a guardian every tenth, levels 101 to 200", Floors.tierOf(1) == 0 && Floors.tierOf(10) == 0 && Floors.tierOf(11) == 1
-         && Floors.tierOf(100) == 9 && Floors.guardian(30) && !Floors.guardian(31) && Floors.mobLevel(1) == 101 && Floors.mobLevel(100) == 200);
-      this.check("floors pay a quarter level, guardians a whole one with runes, the Sovereign five", Floors.reward(120, 3) == Math.round(Sys.rewardBasis(120) * 0.25)
-         && Floors.reward(120, 20) == Sys.rewardBasis(120) && Floors.reward(120, 100) == Sys.rewardBasis(120) * 5L && Floors.runes(3) == 0
-         && Floors.runes(20) == 1 && Floors.runes(70) == 2 && Floors.runes(100) == 10 && Floors.count(1) == 3 && Floors.count(99) == 9);
-      ServerLevel overworld = level.getServer().overworld();
+      net.minecraft.server.MinecraftServer server = level.getServer();
+      java.util.Set<Integer> landscapes = new java.util.HashSet<>();
+      int[] uses = new int[Floors.LANDSCAPES + 1];
+      for (int f = 1; f <= Floors.FLOORS; f++) {
+         landscapes.add(Floors.landscape(f));
+         uses[Floors.landscape(f)]++;
+      }
+      this.check("forty floors: bosses on 10, 20, 30 and 40, an elite on the fifth of each ten, levels 101 to 200", Floors.FLOORS == 40 && Floors.guardian(10)
+         && Floors.guardian(40) && !Floors.guardian(15) && Floors.elite(15) && !Floors.elite(10) && Floors.mobLevel(1) == 101 && Floors.mobLevel(40) == 200
+         && Floors.mobLevel(21) > Floors.mobLevel(20) && Floors.enemies(10) == 1 && Floors.enemies(5) == Floors.count(5) + 1);
+      this.check("thirty-six floors share eight landscapes; the four boss floors have arenas", landscapes.size() == 9 && uses[0] == 4 && java.util.Arrays.stream(uses, 1, 9).allMatch(n -> n >= 4)
+         && Floors.landscape(10) == 0 && Floors.family(1) != null && Floors.family(10) == null);
+      this.check("the bosses: Ender Guardian, Maledictus, Ignis, and Ignis again on floor 40", Floors.boss(10).entity().toString().equals("cataclysm:ender_guardian")
+         && Floors.boss(20).entity().toString().equals("cataclysm:maledictus") && Floors.boss(30).entity().toString().equals("cataclysm:ignis")
+         && Floors.boss(40).entity().toString().equals("cataclysm:ignis") && Floors.boss(11) == null);
+      this.check("Cataclysm is optional: without it its bosses are simply missing", net.neoforged.fml.ModList.get().isLoaded("cataclysm") || Floors.boss(10).type() == null);
+      this.check("a first clear pays a quarter level, an elite half, a boss a whole one, the last five; a replay a quarter of that",
+         Floors.reward(120, 3) == Math.round(Sys.rewardBasis(120) * 0.25) && Floors.reward(120, 5) == Math.round(Sys.rewardBasis(120) * 0.5)
+         && Floors.reward(120, 20) == Sys.rewardBasis(120) && Floors.reward(120, 40) == Sys.rewardBasis(120) * 5L
+         && Floors.reward(120, 20, false) == Math.round(Sys.rewardBasis(120) * Floors.REPLAY) && Floors.runes(3) == 0 && Floors.runes(10) == 1
+         && Floors.runes(30) == 2 && Floors.runes(40) == 3);
+      ServerLevel overworld = server.overworld();
       Spire.State spire = Spire.state(overworld);
       net.minecraft.world.phys.Vec3 home = player.position();
       int levelWas = data.level;
@@ -851,56 +867,85 @@ public final class SelfTest {
       Spire.raiseNow(overworld, SpireDesign.LESSER, 0, 0, spire.base);
       spire.finish();
       Sys.setLevel(player, 120);
-      data.num("spire.floor", 0);
-      player.setPos(0.5, spire.base + 1.0, 0.5);
-      this.check("the menu cannot send a hunter past the floor after their last clear", !Floors.start(player, 3) && !Floors.start(player, 0) && Floors.floor(player) == 0);
-      this.check("the climb starts on floor 1 with three creatures of level 101", Floors.start(player) && Floors.floor(player) == 1 && Floors.mobs(player).size() == 3
-         && Mobs.level(Floors.mobs(player).get(0)) == 101 && data.num("spire.now") == 1);
+      Floors.setCleared(server, 0);
+      data.time("spire.mine", 0L);
+      data.time("spire.rest", 0L);
+      double hall = spire.base + 1.0;
+      player.setPos(0.5, hall, 0.5);
+      this.check("the menu cannot send a hunter past the floor after the world's last clear", !Floors.start(player, 3) && !Floors.start(player, 0) && Floors.floor(player) == 0);
+      this.check("floor 1 is built in the pocket space as a placeholder box and holds three creatures of level 101", Floors.start(player) && Floors.floor(player) == 1
+         && Floors.mobs(player).size() == 3 && Mobs.level(Floors.mobs(player).get(0)) == 101 && data.num("spire.now") == 1
+         && Floors.slot(1) != null && Floors.slot(1).kind() == Pocket.Kind.BOX && Floors.slot(1).box().isInside(player.blockPosition()));
       for (net.minecraft.world.entity.Mob mob : Floors.mobs(player)) {
          mob.discard();
       }
       Floors.stepNow(player);
-      this.check("clearing a floor is remembered and a rest follows", Floors.cleared(player) == 1 && data.num("spire.rest") == 1 && Floors.floor(player) == 1);
-      Floors.skipRest(player);
-      Floors.stepNow(player);
-      this.check("then the next floor begins", Floors.floor(player) == 2 && !Floors.mobs(player).isEmpty() && data.num("spire.rest") == 0);
+      int asked = Party.promptOf(player.getUUID());
+      this.check("a clear counts for the world and for the hunter's own first clear, and the System offers the next floor", Floors.cleared(server) == 1
+         && Floors.claimed(data, 1) && !Floors.claimed(data, 2) && data.num("spire.rest") == 1 && asked != 0);
+      Party.answer(player, asked, true);
+      this.check("saying yes takes the hunter on to floor 2", Floors.floor(player) == 2 && !Floors.mobs(player).isEmpty() && data.num("spire.rest") == 0);
+      net.minecraft.world.level.levelgen.structure.BoundingBox first = Floors.slot(1).box();
       player.setHealth(1.0F);
       var death = new net.neoforged.neoforge.event.entity.living.LivingDeathEvent(player, level.damageSources().generic());
       Floors.onDeath(death);
-      this.check("a hunter who falls is thrown out alive and keeps the floors under them (z " + (int)player.getZ() + ")", death.isCanceled() && Floors.floor(player) == 0
-         && Floors.cleared(player) == 1 && player.getHealth() > 1.0F && data.num("spire.now") == 0 && player.getZ() > spire.form().radius(0));
-      data.num("spire.floor", 9);
+      this.check("a hunter who falls alone is returned to the hall alive; the world keeps its floors", death.isCanceled() && Floors.floor(player) == 0
+         && Floors.cleared(server) == 1 && player.getHealth() > 1.0F && data.num("spire.now") == 0 && Math.abs(player.getY() - hall) < 0.5
+         && player.getX() * player.getX() + player.getZ() * player.getZ() < 100.0);
+      Floors.wipeEmpty(server, true);
+      net.minecraft.core.BlockPos middle = first.getCenter();
+      this.check("an empty floor's place is wiped", Floors.slot(1) == null && Floors.slot(2) == null
+         && level.getBlockState(new net.minecraft.core.BlockPos(middle.getX(), Pocket.Y, middle.getZ())).isAir());
+      Floors.setCleared(server, 9);
       data.time("spire.rest", 0L);
-      player.setPos(0.5, spire.base + 1.0, 0.5);
+      player.setPos(0.5, hall, 0.5);
       Floors.start(player);
       boolean guardian = false;
       for (net.minecraft.world.entity.Mob mob : Floors.mobs(player)) {
-         guardian |= mob.hasCustomName() && Integer.bitCount(Affixes.mask(mob)) == 2;
+         guardian |= mob.hasCustomName() && Integer.bitCount(Affixes.mask(mob)) >= 2;
          Affixes.apply(mob, 0);
          mob.discard();
       }
-      int runes = player.getInventory().countItem(ModItems.SKILL_RUNE.get());
       Floors.stepNow(player);
-      this.check("floor 10 is held by a guardian with two affixes and pays a rune", guardian && Floors.cleared(player) == 10
-         && player.getInventory().countItem(ModItems.SKILL_RUNE.get()) == runes + 1);
+      Pocket.Slot boss = Floors.slot(10);
+      this.check("floor 10 without Cataclysm: a stand-in guardian in a placeholder arena", guardian && boss != null && boss.kind() == Pocket.Kind.BOX && Floors.cleared(server) == 10);
+      net.minecraft.world.level.block.entity.ChestBlockEntity chest = null;
+      for (net.minecraft.core.BlockPos pos : net.minecraft.core.BlockPos.betweenClosed(boss.centre().offset(-4, -2, -4), boss.centre().offset(4, 2, 4))) {
+         if (level.getBlockEntity(pos) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity found) {
+            chest = found;
+            break;
+         }
+      }
+      FakePlayer other = FakePlayerFactory.get(level, new com.mojang.authlib.GameProfile(java.util.UUID.fromString("5f0e0c1a-1d2b-4c3d-8e4f-0a1b2c3d4e5f"), "sl_other"));
+      other.setData(SoloLeveling.DATA, new PlayerData());
+      boolean runes = false;
+      boolean box = false;
+      if (chest != null) {
+         for (int i = 0; i < chest.getContainerSize(); i++) {
+            runes |= chest.getItem(i).is(ModItems.SKILL_RUNE.get()) && chest.getItem(i).getCount() == 1;
+            box |= chest.getItem(i).is(ModItems.REWARD_BOX.get());
+         }
+      }
+      this.check("after the boss a chest is left for the hunter alone, with a Skill Rune and a Reward Box", chest != null && runes && box
+         && !Floors.lockedFor(level, chest.getBlockPos(), player) && Floors.lockedFor(level, chest.getBlockPos(), other));
+      this.check("progress is the world's, rewards the hunter's: another hunter sees floor 10 cleared but has not claimed it", Floors.cleared(other) == 10
+         && !Floors.claimed(Sys.data(other), 10) && Floors.claimed(data, 10));
       Floors.skipRest(player);
       Floors.stepNow(player);
-      this.check("floor 11 is in the second tier and the hunter is carried up to it (y " + (int)(player.getY() - spire.base) + ")", Floors.floor(player) == 11
-         && Math.abs(player.getY() - (spire.base + spire.form().tierHeight() + 1.0)) < 0.5);
-      player.setPos(60.5, player.getY(), 0.5);
-      Floors.stepNow(player);
-      this.check("leaving the room ends the climb", Floors.floor(player) == 0 && Floors.cleared(player) == 10);
+      this.check("when the wait after a boss is over the hunter is back in the hall", Floors.floor(player) == 0 && Math.abs(player.getY() - hall) < 0.5);
       data.time("spire.rest", 0L);
-      player.setPos(0.5, spire.base + 1.0, 0.5);
-      Floors.enter(player, 4);
-      boolean again = Floors.floor(player) == 4;
-      Floors.eject(player, "left");
+      player.setPos(0.5, hall, 0.5);
       Floors.enter(player, 12);
-      this.check("from the dais the menu takes a hunter back to a cleared floor, and not to a locked one", again && Floors.floor(player) == 0 && Floors.cleared(player) == 10);
+      boolean locked = Floors.floor(player) == 0;
+      Floors.enter(player, 4);
+      this.check("from the dais the menu takes a hunter back to a cleared floor, and not to a locked one", locked && Floors.floor(player) == 4);
+      Floors.eject(player, "hall");
+      Floors.wipeEmpty(server, true);
       player.getInventory().clearContent();
       player.removeAllEffects();
       player.setHealth(player.getMaxHealth());
-      data.num("spire.floor", 0);
+      data.time("spire.mine", 0L);
+      Floors.setCleared(server, 0);
       spire.clear();
       Sys.setLevel(player, levelWas);
       player.setPos(home.x, home.y, home.z);

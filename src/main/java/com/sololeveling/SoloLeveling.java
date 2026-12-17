@@ -149,8 +149,7 @@ public class SoloLeveling {
                .then(Commands.argument("cleared", com.mojang.brigadier.arguments.IntegerArgumentType.integer(0, Floors.FLOORS)).executes(c -> {
                   ServerPlayer player = EntityArgument.getPlayer(c, "target");
                   int cleared = com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(c, "cleared");
-                  Sys.data(player).num("spire.floor", cleared);
-                  player.syncData(DATA);
+                  Floors.setCleared(c.getSource().getServer(), cleared);
                   c.getSource().sendSuccess(() -> Component.translatable("command.solo_leveling.spire.floor", player.getDisplayName(), cleared), true);
                   return 1;
                })))).executes(c -> {

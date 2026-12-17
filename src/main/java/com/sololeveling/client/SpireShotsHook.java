@@ -10,8 +10,14 @@ final class SpireShotsHook {
    /** Shows the player the floor menu as a hunter who has cleared this many floors would see it. */
    static void menu(ServerPlayer player, int cleared) {
       com.sololeveling.Sys.setLevel(player, 120);
-      com.sololeveling.Sys.data(player).num("spire.floor", cleared);
-      player.syncData(com.sololeveling.SoloLeveling.DATA);
+      com.sololeveling.Floors.setCleared(player.getServer(), cleared);
       com.sololeveling.Floors.showMenu(player);
+   }
+
+   /** Takes the player onto a floor in the pocket space, as if the world had climbed to it. */
+   static void floor(ServerPlayer player, int floor) {
+      com.sololeveling.Floors.setCleared(player.getServer(), floor - 1);
+      boolean went = com.sololeveling.Floors.start(player, floor);
+      com.mojang.logging.LogUtils.getLogger().info("[spire shots] floor {}: entered {}, now in {} at {}", floor, went, player.level().dimension().location(), player.blockPosition());
    }
 }

@@ -68,6 +68,8 @@ public final class Party {
    public static final int PROMPT_CLOSE = 0;
    public static final int PROMPT_READY = 1;
    public static final int PROMPT_SUMMON = 2;
+   /** After a Spire floor is cleared: on to the next floor (a = its number), or back to the hall. */
+   public static final int PROMPT_FLOOR = 3;
 
    /** A member's answer in a ready check. */
    public static final int WAITING = 1;

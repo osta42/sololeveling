@@ -16,9 +16,9 @@ import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
  * The Spire's floor menu, shown at the dais in the hall. Left: the tower drawn in stages of ten floors, filled as far
- * as the hunter has climbed. Middle: the ten floors of the chosen stage, laid out bottom to top with the guardian's
+ * as the world has climbed. Middle: the ten floors of the chosen stage, laid out bottom to top with the boss's
  * floor across the top. Right: what waits on the chosen floor, and the button that takes the hunter there.
- * A hunter may go to any floor they have cleared, and the next one. Drawn with fills and text only, in the System's
+ * A hunter may go to any floor the world has cleared, and the next one. Drawn with fills and text only, in the System's
  * look, with gold for what is won.
  */
 public class SpireScreen extends Screen {
@@ -28,6 +28,7 @@ public class SpireScreen extends Screen {
    private static final long OPEN_MS = 180L;
    private static final int VIOLET = 0xFFB98CFF;
    private static final int RED = 0xFFFF6B6B;
+   private static final int ELITE = 0xFFFFAA33;
    private static final String[] ROMAN = {"I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"};
    private static final String[] CHECK = {"....#", "...##", "#.##.", "###..", ".#..."};
    private static final String[] LOCK = {".###.", "#...#", "#...#", "#####", "##.##", "#####"};
@@ -42,7 +43,7 @@ public class SpireScreen extends Screen {
 
    private final long openedAt = System.currentTimeMillis();
    private final List<Hit> hits = new ArrayList<>();
-   /** Floors cleared, as the server said when it opened the menu. */
+   /** Floors the world has cleared, as the server said when it opened the menu. */
    private final int cleared;
    private final int stages = (Floors.FLOORS + 9) / 10;
    int selected;
@@ -266,11 +267,14 @@ public class SpireScreen extends Screen {
       Component number = Component.literal(Integer.toString(floor));
       if (guardian) {
          Ui.textScaled(g, this.font, number, x + 20, y + (h - 12) / 2.0F, 1.5F, ink);
-         Component name = Component.translatable(sovereign ? "gui.solo_leveling.spire.sovereign" : "gui.solo_leveling.spire.guardian");
-         Ui.text(g, this.font, name, x + 36, y + (h - 8) / 2, reach ? accent : Ui.alpha(accent, 0x90));
+         Ui.text(g, this.font, Component.translatable("gui.solo_leveling.spire.guardian"), x + 36, y + (h - 8) / 2, reach ? accent : Ui.alpha(accent, 0x90));
          pixels(g, GEM, x + w - 22, y + (h - 5) / 2, reach ? accent : Ui.alpha(accent, 0x70));
       } else {
          Ui.textScaled(g, this.font, number, x + w / 2.0F, y + (h - 12) / 2.0F, 1.5F, ink);
+         if (Floors.elite(floor)) {
+            // an elite's floor: a gem in the corner
+            pixels(g, GEM, x + 3, y + h - 8, reach ? ELITE : Ui.alpha(ELITE, 0x70));
+         }
       }
       if (won) {
          pixels(g, CHECK, x + w - 8, y + 3, Ui.GOLD);
@@ -317,19 +321,24 @@ public class SpireScreen extends Screen {
       Ui.text(g, this.font, chip, x + w - chipW + 4, y + 16, chipColor);
       int ry = y + 36;
       if (guardian) {
-         Component name = Component.translatable(sovereign ? "gui.solo_leveling.spire.sovereign.line" : "gui.solo_leveling.spire.guardian.line");
          pixels(g, GEM, x, ry + 1, accent);
-         Ui.text(g, this.font, name, x + 8, ry, accent);
+         Ui.text(g, this.font, Component.translatable("gui.solo_leveling.spire.boss.line", Floors.bossName(floor)), x + 8, ry, accent);
+         ry += 12;
+      } else if (Floors.elite(floor)) {
+         pixels(g, GEM, x, ry + 1, ELITE);
+         Ui.text(g, this.font, Component.translatable("gui.solo_leveling.spire.elite.line"), x + 8, ry, ELITE);
          ry += 12;
       }
       Ui.divider(g, x, x + w, ry);
       ry += 5;
       int hunter = Sys.data(player).level;
+      // the reward is the hunter's own: in full for their first clear, less for a replay
+      boolean first = !Floors.claimed(Sys.data(player), floor);
       this.row(g, x, ry, w, "gui.solo_leveling.spire.level", Component.literal("Lv. " + Floors.mobLevel(floor)), Ui.TEXT);
-      int enemies = guardian ? Math.max(2, Floors.count(floor) - 2) + 1 : Math.max(3, Floors.count(floor));
-      this.row(g, x, ry + 12, w, "gui.solo_leveling.spire.enemies", Component.literal(Integer.toString(enemies)), Ui.TEXT);
-      this.row(g, x, ry + 24, w, "gui.solo_leveling.spire.reward", Component.literal("+" + String.format("%,d", Floors.reward(hunter, floor)) + " XP"), Ui.GOLD);
-      int runes = Floors.runes(floor);
+      this.row(g, x, ry + 12, w, "gui.solo_leveling.spire.enemies", Component.literal(Integer.toString(Floors.enemies(floor))), Ui.TEXT);
+      this.row(g, x, ry + 24, w, first ? "gui.solo_leveling.spire.reward" : "gui.solo_leveling.spire.reward.again",
+         Component.literal("+" + String.format("%,d", Floors.reward(hunter, floor, first)) + " XP"), first ? Ui.GOLD : Ui.DIM);
+      int runes = first ? Floors.runes(floor) : 0;
       if (runes > 0) {
          this.row(g, x, ry + 36, w, "gui.solo_leveling.spire.runes", Component.literal("+" + runes), VIOLET);
       }
