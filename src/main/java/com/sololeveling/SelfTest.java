@@ -30,6 +30,8 @@ public final class SelfTest {
       }
    }
 
+   /** Chunk x and z of the open air where {@link #moreSkills} runs. */
+   private static final int MORE_SKILLS_CHUNK = 40;
    private boolean ran;
 
    /** Loads the chunk the fake player stands in, so entity searches around it find things. */
@@ -38,6 +40,13 @@ public final class SelfTest {
       ServerLevel level = event.getServer().overworld();
       level.setChunkForced(0, 0, true);
       level.getChunk(0, 0);
+      // and the patch of open air the new skills are tried in
+      for (int i = -1; i <= 1; i++) {
+         for (int k = -1; k <= 1; k++) {
+            level.setChunkForced(MORE_SKILLS_CHUNK + i, MORE_SKILLS_CHUNK + k, true);
+            level.getChunk(MORE_SKILLS_CHUNK + i, MORE_SKILLS_CHUNK + k);
+         }
+      }
    }
 
    @SubscribeEvent
@@ -182,6 +191,7 @@ public final class SelfTest {
       this.check("about a third of spawner creatures are swapped for the pack's dungeon creatures", Dungeons.swaps(0.1F) && !Dungeons.swaps(0.5F)
          && Dungeons.pick(level, level.getRandom()) != null);
       this.skills(level, player, data);
+      this.moreSkills(level, player, data);
       this.phase4(level, player, data);
       this.phase5(level, player, data);
       Sys.setLevel(player, 1);
@@ -609,6 +619,342 @@ public final class SelfTest {
       this.check("using a rune stores it", Skills.runes(data) == 1 && player.getMainHandItem().isEmpty());
       data.extra = new net.minecraft.nbt.CompoundTag();
       Passives.apply(player);
+   }
+
+   /** The skills added for the rough draft (docs/SKILLS.md): unlocks by source, each skill's rule, and the boss scrolls. */
+   private void moreSkills(ServerLevel level, FakePlayer player, PlayerData data) {
+      net.minecraft.world.phys.Vec3 home = player.position();
+      // in open air away from the origin (earlier tests build the Spire there), in chunks kept loaded for the test
+      final int cx = MORE_SKILLS_CHUNK;
+      final int cz = MORE_SKILLS_CHUNK;
+      final double sx = cx * 16 + 8.5;
+      final double sz = cz * 16 + 8.5;
+      double y = level.getMaxBuildHeight() - 40.0;
+      player.moveTo(sx, y, sz, 0.0F, 0.0F);
+      MoreSkills.reset();
+      data.extra = new net.minecraft.nbt.CompoundTag();
+      Skills.Skill[] all = Skills.Skill.values();
+      java.util.function.Consumer<Skills.Skill> ready = s -> {
+         data.time("cd." + s.id(), 0L);
+         data.mana = 10000.0F;
+      };
+      java.util.function.BiFunction<Double, Double, net.minecraft.world.entity.animal.Cow> cowAt = (dx, dz) -> {
+         var c = target(level, player);
+         c.setPos(player.getX() + dx, player.getY(), player.getZ() + dz);
+         return c;
+      };
+      java.util.function.BiFunction<Double, Double, Zombie> zombieAt = (dx, dz) -> {
+         Zombie z = EntityType.ZOMBIE.create(level);
+         z.setPos(player.getX() + dx, player.getY(), player.getZ() + dz);
+         level.addFreshEntity(z);
+         return z;
+      };
+      java.util.List<net.minecraft.world.entity.Entity> spawned = new java.util.ArrayList<>();
+      java.util.function.Supplier<net.minecraft.world.phys.Vec3> reset = () -> {
+         // each check starts with nothing left over from the one before
+         spawned.forEach(net.minecraft.world.entity.Entity::discard);
+         spawned.clear();
+         player.moveTo(sx, y, sz, 0.0F, 0.0F);
+         // the look follows the head, not the body
+         player.setYHeadRot(0.0F);
+         player.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+         return player.position();
+      };
+
+      // ---- what opens what
+      long general = java.util.Arrays.stream(all).filter(s -> s.source == Skills.Source.GENERAL && s.unlockLevel > 30).count();
+      this.check("six general skills past 30, all between levels 40 and 100", general == 6
+         && java.util.Arrays.stream(all).filter(s -> s.source == Skills.Source.GENERAL && s.unlockLevel > 30).allMatch(s -> s.unlockLevel >= 40 && s.unlockLevel <= 100));
+      boolean jobsHaveSkills = true;
+      for (Jobs.Job job : Jobs.Job.values()) {
+         long count = java.util.Arrays.stream(all).filter(s -> s.source == Skills.Source.JOB && s.job == job).count();
+         jobsHaveSkills &= job == Jobs.Job.NONE ? count == 0 : count >= 2 && count <= 3;
+      }
+      this.check("every job has two or three skills of its own", jobsHaveSkills);
+      this.check("four boss skills", java.util.Arrays.stream(all).filter(s -> s.source == Skills.Source.BOSS).count() == 4);
+      Sys.setLevel(player, 39);
+      this.check("level 39: no Riftstep", !Skills.unlocked(data, Skills.Skill.RIFTSTEP) && !Skills.cast(player, Skills.Skill.RIFTSTEP));
+      Sys.setLevel(player, 40);
+      this.check("level 40: Riftstep, not yet Sundering Line", Skills.unlocked(data, Skills.Skill.RIFTSTEP) && !Skills.unlocked(data, Skills.Skill.SUNDER));
+      Sys.setLevel(player, 100);
+      this.check("level 100: every general skill", java.util.Arrays.stream(all).filter(s -> s.source == Skills.Source.GENERAL).allMatch(s -> Skills.unlocked(data, s)));
+      this.check("no job: no job skills, at any level", !Skills.unlocked(data, Skills.Skill.RIBBON_CUT) && !Skills.cast(player, Skills.Skill.RIBBON_CUT));
+      this.check("boss skills stay sealed until their scroll is read", !Skills.unlocked(data, Skills.Skill.BREAKING_ROAR) && Skills.level(data, Skills.Skill.CINDERFALL) == 0);
+      for (Skills.Skill s : all) {
+         if (s.source == Skills.Source.GENERAL) {
+            data.num("auto." + s.id(), 1);
+         }
+      }
+      Jobs.grant(player, Jobs.Job.BLADE_DANCER);
+      this.check("passing the trial opens that job's skills and only those", Skills.unlocked(data, Skills.Skill.RIBBON_CUT) && Skills.unlocked(data, Skills.Skill.MIRRORSTEP)
+         && !Skills.unlocked(data, Skills.Skill.BLOOD_OATH) && !Skills.unlocked(data, Skills.Skill.AEGIS));
+      this.check("the job's skills go into free slots", Skills.slot(data, 0) == Skills.Skill.RIBBON_CUT && Skills.slot(data, 1) == Skills.Skill.MIRRORSTEP);
+      Jobs.grant(player, Jobs.Job.NONE);
+      this.check("without the job its skills close and leave their slots", !Skills.unlocked(data, Skills.Skill.RIBBON_CUT) && Skills.slot(data, 0) == null);
+
+      // ---- general skills
+      net.minecraft.world.phys.Vec3 start = reset.get();
+      ready.accept(Skills.Skill.RIFTSTEP);
+      this.check("Riftstep blinks to the point in sight (" + (player.getZ() - start.z) + ")", Skills.cast(player, Skills.Skill.RIFTSTEP) && player.getZ() - start.z > 8.0
+         && Math.abs(player.getX() - start.x) < 0.01);
+      start = reset.get();
+      net.minecraft.core.BlockPos wall = net.minecraft.core.BlockPos.containing(start.x, start.y, start.z + 4.0);
+      level.setBlockAndUpdate(wall, net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+      level.setBlockAndUpdate(wall.above(), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+      ready.accept(Skills.Skill.RIFTSTEP);
+      boolean blinked = Skills.cast(player, Skills.Skill.RIFTSTEP);
+      this.check("Riftstep never passes a wall (" + (player.getZ() - start.z) + ")", blinked && player.getZ() - start.z > 1.0 && player.getZ() + 0.3 < wall.getZ());
+      level.setBlockAndUpdate(wall, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+      level.setBlockAndUpdate(wall.above(), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+
+      reset.get();
+      var inLine = cowAt.apply(0.0, 5.0);
+      var aside = cowAt.apply(4.0, 2.0);
+      spawned.add(inLine);
+      spawned.add(aside);
+      this.check("Sundering Line strikes what is on its line and nothing beside it", MoreSkills.sunder(player, 1, false) == 1 && inLine.getHealth() < inLine.getMaxHealth()
+         && aside.getHealth() == aside.getMaxHealth());
+
+      player.setHealth(10.0F);
+      player.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.POISON, 200, 0));
+      ready.accept(Skills.Skill.SECOND_WIND);
+      this.check("Second Wind heals " + Math.round(MoreSkills.windHeal(1) * 100) + "% and lifts poison (" + player.getHealth() + ")", Skills.cast(player, Skills.Skill.SECOND_WIND)
+         && player.getHealth() >= 10.0F + player.getMaxHealth() * MoreSkills.windHeal(1) - 0.01F && !player.hasEffect(net.minecraft.world.effect.MobEffects.POISON));
+      player.removeAllEffects();
+      player.setHealth(player.getMaxHealth());
+
+      reset.get();
+      var drawn = cowAt.apply(4.0, 0.0);
+      spawned.add(drawn);
+      var well = new MoreSkills.Well(player, player.position(), level.getGameTime() + 10L, 1);
+      MoreSkills.pull(well);
+      this.check("Gravewell drags creatures toward it", drawn.getDeltaMovement().x < 0.0);
+      this.check("and hurts what is in it when it bursts", MoreSkills.burst(well) >= 1 && drawn.getHealth() < drawn.getMaxHealth());
+      ready.accept(Skills.Skill.GRAVEWELL);
+      boolean opened = Skills.cast(player, Skills.Skill.GRAVEWELL) && MoreSkills.WELLS.size() == 1;
+      MoreSkills.advance(level.getGameTime() + MoreSkills.WELL_TICKS);
+      this.check("a cast well opens, then closes after " + MoreSkills.WELL_TICKS + " ticks", opened && MoreSkills.WELLS.isEmpty());
+
+      reset.get();
+      player.setXRot(10.0F);
+      var prey = cowAt.apply(0.0, 6.0);
+      spawned.add(prey);
+      ready.accept(Skills.Skill.SEVERANCE);
+      this.check("Severance marks the creature in sight", Skills.cast(player, Skills.Skill.SEVERANCE) && MoreSkills.severed(prey));
+      prey.hurt(level.damageSources().playerAttack(player), 3.0F);
+      float beforeClose = prey.getHealth();
+      MoreSkills.advance(level.getGameTime() + MoreSkills.SEVER_TICKS);
+      this.check("when the mark closes the damage under it cuts again (" + (beforeClose - prey.getHealth()) + ")", !MoreSkills.severed(prey)
+         && beforeClose - prey.getHealth() > 2.0F);
+      player.setXRot(0.0F);
+
+      ready.accept(Skills.Skill.ZENITH);
+      this.check("Zenith casts", Skills.cast(player, Skills.Skill.ZENITH) && MoreSkills.zenith(player));
+      ready.accept(Skills.Skill.QUICKSTEP);
+      Skills.cast(player, Skills.Skill.QUICKSTEP);
+      this.check("under Zenith cooldowns run at half", Skills.cooldownLeft(data, Skills.Skill.QUICKSTEP, level.getGameTime()) == Skills.Skill.QUICKSTEP.cooldown / 2);
+      var hit = new net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent(player,
+         new net.neoforged.neoforge.common.damagesource.DamageContainer(level.damageSources().generic(), 10.0F));
+      MoreSkills.onIncoming(hit);
+      this.check("and blows taken are lighter (" + hit.getAmount() + ")", Math.abs(hit.getAmount() - 10.0F * MoreSkills.ZENITH_TAKEN) < 1.0E-4);
+      MoreSkills.reset();
+      Skills.IFRAMES.remove(player.getUUID());
+
+      // ---- Blade Dancer
+      Jobs.grant(player, Jobs.Job.BLADE_DANCER);
+      start = reset.get();
+      var cut = cowAt.apply(0.0, 4.0);
+      var behind = cowAt.apply(0.0, -3.0);
+      spawned.add(cut);
+      spawned.add(behind);
+      this.check("Ribbon Cut: through the cow ahead, not the one behind, and out the far side", MoreSkills.ribbonCut(player, 1, false) == 1
+         && cut.getHealth() < cut.getMaxHealth() && behind.getHealth() == behind.getMaxHealth() && player.getZ() - start.z > 5.0);
+      reset.get();
+      ready.accept(Skills.Skill.MIRRORSTEP);
+      Zombie striker = zombieAt.apply(0.0, 2.0);
+      striker.setYRot(180.0F);
+      spawned.add(striker);
+      this.check("Mirrorstep takes its stance", Skills.cast(player, Skills.Skill.MIRRORSTEP) && MoreSkills.mirror(player));
+      var swing = new net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent(player,
+         new net.neoforged.neoforge.common.damagesource.DamageContainer(level.damageSources().mobAttack(striker), 5.0F));
+      MoreSkills.onIncoming(swing);
+      this.check("the next blow is slipped and answered from behind", swing.isCanceled() && !MoreSkills.mirror(player) && striker.getHealth() < striker.getMaxHealth()
+         && player.getZ() > striker.getZ());
+      Skills.IFRAMES.remove(player.getUUID());
+
+      // ---- Berserker
+      Jobs.grant(player, Jobs.Job.BERSERKER);
+      reset.get();
+      player.setHealth(20.0F);
+      ready.accept(Skills.Skill.BLOOD_OATH);
+      this.check("Blood Oath costs a fifth of health", Skills.cast(player, Skills.Skill.BLOOD_OATH) && Math.abs(player.getHealth() - 16.0F) < 1.0E-4 && MoreSkills.oath(player));
+      var victim = cowAt.apply(0.0, 2.0);
+      spawned.add(victim);
+      var blow = new net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent(victim,
+         new net.neoforged.neoforge.common.damagesource.DamageContainer(level.damageSources().playerAttack(player), 10.0F));
+      MoreSkills.onIncoming(blow);
+      this.check("under the oath blows land harder (" + blow.getAmount() + ")", Math.abs(blow.getAmount() - 10.0F * (1.0F + MoreSkills.oathBonus(1))) < 1.0E-4);
+      victim.hurt(level.damageSources().playerAttack(player), 4.0F);
+      this.check("and heal the hunter (" + player.getHealth() + ")", player.getHealth() > 16.0F);
+      player.setHealth(3.0F);
+      ready.accept(Skills.Skill.BLOOD_OATH);
+      this.check("too weak to pay: no oath, nothing taken", !Skills.cast(player, Skills.Skill.BLOOD_OATH) && player.getHealth() == 3.0F);
+      MoreSkills.reset();
+      this.check("Ruinous Blow is heavier the closer to death", MoreSkills.ruinDamage(10.0F, 1, 0.5F) > MoreSkills.ruinDamage(10.0F, 1, 0.0F)
+         && Math.abs(MoreSkills.ruinDamage(10.0F, 1, 0.5F) - 24.0F) < 1.0E-4);
+      player.setHealth(player.getMaxHealth());
+      reset.get();
+      var anvil = cowAt.apply(0.0, 2.5);
+      spawned.add(anvil);
+      ready.accept(Skills.Skill.RUIN);
+      this.check("Ruinous Blow lands and shakes the creature's footing", Skills.cast(player, Skills.Skill.RUIN) && anvil.getHealth() < anvil.getMaxHealth()
+         && (Combat.posture(anvil) > 0.0F || Combat.staggered(anvil)));
+
+      // ---- Mage
+      Jobs.grant(player, Jobs.Job.MAGE);
+      reset.get();
+      var near = cowAt.apply(0.0, 5.0);
+      var far = cowAt.apply(0.0, 9.0);
+      spawned.add(near);
+      spawned.add(far);
+      this.check("Arcane Lance goes through every creature on its line", MoreSkills.lance(player, 1, false) == 2);
+      Zombie chilled = zombieAt.apply(3.0, 0.0);
+      spawned.add(chilled);
+      ready.accept(Skills.Skill.RIMEBIND);
+      var slow = net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN;
+      this.check("Rimebind locks the creatures around in frost", Skills.cast(player, Skills.Skill.RIMEBIND) && chilled.hasEffect(slow)
+         && chilled.getEffect(slow).getAmplifier() >= 5 && chilled.getTicksFrozen() > 0);
+
+      // ---- Ranger
+      Jobs.grant(player, Jobs.Job.RANGER);
+      reset.get();
+      var arrows = MoreSkills.fanfire(player, 1, false);
+      this.check("Fanfire looses " + MoreSkills.fanArrows(1) + " arrows, " + MoreSkills.fanArrows(10) + " at level 10, the hunter's own and not to be picked up",
+         arrows.size() == 5 && MoreSkills.fanArrows(10) == 8 && arrows.stream().allMatch(a -> a.getOwner() == player && a.isAlive()
+            && a.pickup == net.minecraft.world.entity.projectile.AbstractArrow.Pickup.CREATIVE_ONLY));
+      arrows.forEach(net.minecraft.world.entity.Entity::discard);
+      player.setXRot(10.0F);
+      var quarry = cowAt.apply(0.0, 6.0);
+      spawned.add(quarry);
+      ready.accept(Skills.Skill.QUARRY_MARK);
+      this.check("Quarry Mark marks the creature in sight", Skills.cast(player, Skills.Skill.QUARRY_MARK) && MoreSkills.marked(quarry)
+         && quarry.hasEffect(net.minecraft.world.effect.MobEffects.GLOWING));
+      player.setXRot(0.0F);
+      var shot = new net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent(quarry,
+         new net.neoforged.neoforge.common.damagesource.DamageContainer(level.damageSources().playerAttack(player), 10.0F));
+      MoreSkills.onIncoming(shot);
+      Zombie wolfish = zombieAt.apply(2.0, 6.0);
+      spawned.add(wolfish);
+      var bite = new net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent(quarry,
+         new net.neoforged.neoforge.common.damagesource.DamageContainer(level.damageSources().mobAttack(wolfish), 10.0F));
+      MoreSkills.onIncoming(bite);
+      this.check("marked prey takes more from hunters, not from creatures (" + shot.getAmount() + ", " + bite.getAmount() + ")",
+         Math.abs(shot.getAmount() - 10.0F * (1.0F + MoreSkills.markBonus(1))) < 1.0E-4 && bite.getAmount() == 10.0F);
+
+      // ---- Guardian
+      Jobs.grant(player, Jobs.Job.GUARDIAN);
+      reset.get();
+      Zombie taunted = zombieAt.apply(5.0, 0.0);
+      spawned.add(taunted);
+      ready.accept(Skills.Skill.BULWARK);
+      this.check("Bulwark Cry turns creatures on the hunter", Skills.cast(player, Skills.Skill.BULWARK) && taunted.getTarget() == player);
+      var maul = new net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent(player,
+         new net.neoforged.neoforge.common.damagesource.DamageContainer(level.damageSources().mobAttack(taunted), 10.0F));
+      MoreSkills.onIncoming(maul);
+      var shove = new net.neoforged.neoforge.event.entity.living.LivingKnockBackEvent(player, 0.5F, 1.0, 0.0);
+      MoreSkills.onKnockback(shove);
+      this.check("and takes less from them, unmoved (" + maul.getAmount() + ")", Math.abs(maul.getAmount() - 10.0F * MoreSkills.BULWARK_TAKEN) < 1.0E-4 && shove.isCanceled());
+      MoreSkills.reset();
+      this.check("Aegis shields the hunter alone when there is no party", MoreSkills.aegis(player, 9, false) == 1
+         && player.getEffect(net.minecraft.world.effect.MobEffects.ABSORPTION).getAmplifier() == MoreSkills.aegisAmplifier(9));
+      player.removeAllEffects();
+      Jobs.grant(player, Jobs.Job.NONE);
+
+      // ---- boss skills and their scrolls
+      this.check("a raid boss's scroll is the roar or the echo", MoreSkills.scrollPool(true, false).equals(java.util.List.of(Skills.Skill.BREAKING_ROAR, Skills.Skill.ECHO_EDGE)));
+      this.check("a Spire guardian's is the ember or the falling star", MoreSkills.scrollPool(false, true).equals(java.util.List.of(Skills.Skill.UNDYING_EMBER, Skills.Skill.CINDERFALL)));
+      this.check("other creatures drop no scroll", MoreSkills.scrollFor(false, false, data, level.getRandom()) == null);
+      data.num("learned.breaking_roar", 1);
+      boolean unknownFirst = true;
+      for (int i = 0; i < 20; i++) {
+         unknownFirst &= MoreSkills.scrollFor(true, false, data, level.getRandom()) == Skills.Skill.ECHO_EDGE;
+      }
+      this.check("a boss drops a scroll the hunter does not know yet", unknownFirst);
+      data.num("learned.breaking_roar", 0);
+      var crowned = cowAt.apply(0.0, 0.0);
+      spawned.add(crowned);
+      boolean plain = !MoreSkills.spireBoss(crowned) && !MoreSkills.raidBoss(crowned);
+      crowned.getPersistentData().putBoolean("sl_spire", true);
+      boolean taggedOnly = !MoreSkills.spireBoss(crowned);
+      crowned.setCustomName(net.minecraft.network.chat.Component.literal("Guardian"));
+      this.check("only a Spire guardian (tagged and named) counts as one", plain && taggedOnly && MoreSkills.spireBoss(crowned));
+      this.check("the Skill Scroll is registered", net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(ModItems.SKILL_SCROLL.get()).getPath().equals("skill_scroll"));
+      ItemStack scroll = ModItems.SkillScroll.of(Skills.Skill.CINDERFALL);
+      this.check("a scroll knows its skill; a blank one has none", ModItems.SkillScroll.skill(scroll) == Skills.Skill.CINDERFALL
+         && ModItems.SkillScroll.skill(new ItemStack(ModItems.SKILL_SCROLL.get())) == null);
+      player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, scroll);
+      ModItems.SKILL_SCROLL.get().use(level, player, net.minecraft.world.InteractionHand.MAIN_HAND);
+      this.check("reading it teaches the skill and uses it up", Skills.unlocked(data, Skills.Skill.CINDERFALL) && player.getMainHandItem().isEmpty());
+      player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, ModItems.SkillScroll.of(Skills.Skill.CINDERFALL));
+      ModItems.SKILL_SCROLL.get().use(level, player, net.minecraft.world.InteractionHand.MAIN_HAND);
+      this.check("a skill already known keeps the scroll", player.getMainHandItem().getCount() == 1);
+      player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+      this.check("only boss skills can be learned from a scroll", !Skills.learn(player, Skills.Skill.QUICKSTEP) && !Skills.learn(player, Skills.Skill.CINDERFALL));
+
+      reset.get();
+      var star = cowAt.apply(1.0, 1.0);
+      spawned.add(star);
+      this.check("Cinderfall burns and hurts what is under it", MoreSkills.land(new MoreSkills.Star(player, player.position(), 0L, 1)) >= 1
+         && star.getHealth() < star.getMaxHealth() && star.getRemainingFireTicks() > 0);
+      player.setXRot(10.0F);
+      var mark = cowAt.apply(0.0, 6.0);
+      spawned.add(mark);
+      ready.accept(Skills.Skill.CINDERFALL);
+      this.check("a cast star falls after " + MoreSkills.CINDER_DELAY + " ticks", Skills.cast(player, Skills.Skill.CINDERFALL) && MoreSkills.STARS.size() == 1);
+      MoreSkills.advance(level.getGameTime() + MoreSkills.CINDER_DELAY);
+      this.check("and lands on its mark", MoreSkills.STARS.isEmpty() && mark.getHealth() < mark.getMaxHealth());
+      player.setXRot(0.0F);
+
+      Skills.learn(player, Skills.Skill.BREAKING_ROAR);
+      reset.get();
+      Zombie front = zombieAt.apply(0.0, 4.0);
+      Zombie back = zombieAt.apply(0.0, -4.0);
+      spawned.add(front);
+      spawned.add(back);
+      this.check("Breaking Roar staggers what is in front and nothing behind", MoreSkills.roar(player, 1, false) == 1 && Combat.staggered(front) && !Combat.staggered(back));
+
+      Skills.learn(player, Skills.Skill.ECHO_EDGE);
+      ready.accept(Skills.Skill.ECHO_EDGE);
+      this.check("Echo Edge casts", Skills.cast(player, Skills.Skill.ECHO_EDGE) && MoreSkills.echoing(player));
+      var echoed = cowAt.apply(0.0, 1.0);
+      spawned.add(echoed);
+      echoed.hurt(level.damageSources().playerAttack(player), 4.0F);
+      float afterBlow = echoed.getHealth();
+      boolean queued = MoreSkills.ECHOES.size() == 1;
+      MoreSkills.advance(level.getGameTime() + MoreSkills.ECHO_DELAY);
+      this.check("each blow is struck again a moment later (" + (afterBlow - echoed.getHealth()) + ")", queued && echoed.getHealth() < afterBlow && MoreSkills.ECHOES.isEmpty());
+
+      Skills.learn(player, Skills.Skill.UNDYING_EMBER);
+      ready.accept(Skills.Skill.UNDYING_EMBER);
+      this.check("Undying Ember casts", Skills.cast(player, Skills.Skill.UNDYING_EMBER) && MoreSkills.ember(player));
+      var death = new net.neoforged.neoforge.event.entity.living.LivingDeathEvent(player, level.damageSources().generic());
+      MoreSkills.onDeath(death);
+      this.check("the blow that would kill leaves the hunter at " + Math.round(MoreSkills.emberHealth(1) * 100) + "%", death.isCanceled()
+         && Math.abs(player.getHealth() - player.getMaxHealth() * MoreSkills.emberHealth(1)) < 1.0E-3 && !MoreSkills.ember(player));
+      var second = new net.neoforged.neoforge.event.entity.living.LivingDeathEvent(player, level.damageSources().generic());
+      MoreSkills.onDeath(second);
+      this.check("once only", !second.isCanceled());
+
+      // tidy up
+      spawned.forEach(net.minecraft.world.entity.Entity::discard);
+      MoreSkills.reset();
+      Skills.IFRAMES.remove(player.getUUID());
+      player.removeAllEffects();
+      player.setHealth(player.getMaxHealth());
+      player.moveTo(home.x, home.y, home.z, 0.0F, 0.0F);
+      data.extra = new net.minecraft.nbt.CompoundTag();
+      Jobs.apply(player);
+      Sys.setLevel(player, 1);
    }
 
    /** Phase 2: weapon kinds, mastery levels, the damage bonus, combos and dual wield. */

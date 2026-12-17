@@ -480,39 +480,124 @@ public class StatusScreen extends Screen {
       }
    }
 
+   /** One line of the skills list: a group heading, a skill, or a note under a heading. */
+   private record SkillRow(Skills.Skill skill, Component text, int color, int height) {
+   }
+
+   private static final int SKILL_ROW = 21;
+   private static final int SKILL_HEADING = 14;
+   private static final int SKILL_NOTE = 13;
+   /** The list shows six skill rows at a time and scrolls. */
+   static final int SKILL_VIEW = 6 * SKILL_ROW;
+   int skillScroll;
+   private int skillMax;
+
+   /** The list in order: general skills, the hunter's job skills (or a note), then the boss skills. */
+   private static List<SkillRow> skillRows(PlayerData data) {
+      List<SkillRow> rows = new ArrayList<>();
+      rows.add(new SkillRow(null, Component.translatable("gui.solo_leveling.skills.general"), Ui.CYAN, SKILL_HEADING));
+      for (Skills.Skill skill : Skills.Skill.values()) {
+         if (skill.source == Skills.Source.GENERAL) {
+            rows.add(new SkillRow(skill, null, 0, SKILL_ROW));
+         }
+      }
+      Jobs.Job job = Jobs.of(data);
+      if (job == Jobs.Job.NONE) {
+         rows.add(new SkillRow(null, Component.translatable("gui.solo_leveling.skills.job"), Ui.CYAN, SKILL_HEADING));
+         rows.add(new SkillRow(null, Component.translatable("gui.solo_leveling.skills.job.none", Jobs.JOB_LEVEL), Ui.FAINT, SKILL_NOTE));
+      } else {
+         rows.add(new SkillRow(null, Component.translatable("gui.solo_leveling.skills.job.of", Component.translatable(job.key()).getString().toUpperCase(Locale.ROOT)),
+            job.color, SKILL_HEADING));
+         for (Skills.Skill skill : Skills.Skill.values()) {
+            if (skill.source == Skills.Source.JOB && skill.job == job) {
+               rows.add(new SkillRow(skill, null, 0, SKILL_ROW));
+            }
+         }
+      }
+      rows.add(new SkillRow(null, Component.translatable("gui.solo_leveling.skills.boss"), Ui.GOLD, SKILL_HEADING));
+      for (Skills.Skill skill : Skills.Skill.values()) {
+         if (skill.source == Skills.Source.BOSS) {
+            rows.add(new SkillRow(skill, null, 0, SKILL_ROW));
+         }
+      }
+      return rows;
+   }
+
+   /** What a locked skill's second line says. */
+   private static Component lockedLine(Skills.Skill skill) {
+      return switch (skill.source) {
+         case GENERAL -> Component.translatable("gui.solo_leveling.skill.locked", skill.unlockLevel);
+         case JOB -> Component.translatable("gui.solo_leveling.skill.locked.job");
+         case BOSS -> Component.translatable(com.sololeveling.MoreSkills.scrollPool(true, false).contains(skill) ? "gui.solo_leveling.skill.sealed.raid"
+            : "gui.solo_leveling.skill.sealed.spire");
+      };
+   }
+
    private void skillsPage(GuiGraphics g, PlayerData data, int x, int y) {
       int right = x + W - PAD;
       int cy = y + TOP;
-      long time = this.minecraft.level.getGameTime();
-      Skills.Skill[] skills = Skills.Skill.values();
       Component hover = null;
       int hoverColor = Ui.FAINT;
-      // six skills in the room five had
-      int pitch = 21;
-      for (int i = 0; i < skills.length; i++) {
-         Skills.Skill skill = skills[i];
-         int ry = cy + i * pitch;
+      List<SkillRow> rows = skillRows(data);
+      int content = 0;
+      for (SkillRow row : rows) {
+         content += row.height();
+      }
+      int listTop = cy - 2;
+      int listBottom = listTop + SKILL_VIEW;
+      this.skillMax = Math.max(0, content - SKILL_VIEW);
+      this.skillScroll = Math.clamp(this.skillScroll, 0, this.skillMax);
+      int edge = this.skillMax > 0 ? right - 7 : right;
+      boolean mouseInList = this.mouseY >= listTop && this.mouseY < listBottom;
+      g.enableScissor(x + PAD - 3, listTop, right + 3, listBottom);
+      int rowY = listTop - this.skillScroll;
+      int index = -1;
+      for (SkillRow row : rows) {
+         int top = rowY;
+         rowY += row.height();
+         if (row.skill() != null) {
+            index++;
+         }
+         if (rowY < listTop || top > listBottom) {
+            continue;
+         }
+         if (row.skill() == null) {
+            if (row.height() == SKILL_HEADING) {
+               int tx = x + PAD;
+               if (row.color() == Ui.GOLD) {
+                  Icons.draw(g, Icons.SCROLL, tx, top + 1, Ui.GOLD);
+                  tx += 16;
+               }
+               Ui.text(g, this.font, row.text(), tx, top + 3, row.color());
+               Ui.divider(g, tx + this.font.width(row.text()) + 6, edge, top + 7);
+            } else {
+               Ui.text(g, this.font, row.text(), x + PAD + 4, top + 1, row.color());
+            }
+            continue;
+         }
+         Skills.Skill skill = row.skill();
+         int sy = top + 1;
          int level = Skills.level(data, skill);
-         boolean rowHover = this.forcedHover == i || this.over(x + PAD - 3, ry - 1, right + 3, ry + pitch - 3);
+         boolean rowHover = this.forcedHover == index || mouseInList && this.over(x + PAD - 3, sy - 1, edge + 3, sy + SKILL_ROW - 3);
          if (rowHover) {
-            g.fill(x + PAD - 3, ry - 2, right + 3, ry + pitch - 3, 0x204FD8FF);
+            g.fill(x + PAD - 3, sy - 2, edge + 3, sy + SKILL_ROW - 3, 0x204FD8FF);
             hover = Component.translatable(skill.key() + ".desc");
             hoverColor = skill.color;
          }
          // icon
-         g.fillGradient(x + PAD, ry, x + PAD + 20, ry + 20, 0xC00A1C36, 0xC0030A16);
-         g.fill(x + PAD + 1, ry + 1, x + PAD + 19, ry + 19, Ui.alpha(skill.color, level > 0 ? 0x30 : 0x10));
-         g.renderOutline(x + PAD, ry, 20, 20, level > 0 ? skill.color : 0xFF2A4258);
-         Icons.draw(g, level > 0 ? Icons.of(skill) : Icons.LOCK, x + PAD + 4, ry + 4, level > 0 ? skill.color : 0xFF3A566E);
+         g.fillGradient(x + PAD, sy, x + PAD + 20, sy + 20, 0xC00A1C36, 0xC0030A16);
+         g.fill(x + PAD + 1, sy + 1, x + PAD + 19, sy + 19, Ui.alpha(skill.color, level > 0 ? 0x30 : 0x10));
+         g.renderOutline(x + PAD, sy, 20, 20, level > 0 ? skill.color : 0xFF2A4258);
+         Icons.draw(g, level > 0 ? Icons.of(skill) : Icons.LOCK, x + PAD + 4, sy + 4, level > 0 ? skill.color : 0xFF3A566E);
          int tx = x + PAD + 26;
          Component name = Component.translatable(skill.key());
-         Ui.text(g, this.font, name, tx, ry + 1, level > 0 ? Ui.TEXT : Ui.DIM);
+         Ui.text(g, this.font, name, tx, sy + 1, level > 0 ? Ui.TEXT : Ui.DIM);
          if (level == 0) {
-            Ui.text(g, this.font, Component.translatable("gui.solo_leveling.skill.locked", skill.unlockLevel), tx, ry + 11, Ui.FAINT);
+            Ui.text(g, this.font, lockedLine(skill), tx, sy + 11, Ui.FAINT);
             continue;
          }
          boolean maxed = level >= Skills.MAX_LEVEL;
-         Ui.text(g, this.font, Component.translatable("hud.solo_leveling.level", level), tx + this.font.width(name) + 6, ry + 1, maxed ? Ui.GOLD : Ui.CYAN);
+         Ui.text(g, this.font, Component.translatable("hud.solo_leveling.level", level), tx + this.font.width(name) + 6, sy + 1, maxed ? Ui.GOLD : Ui.CYAN);
          Component second;
          if (maxed) {
             second = Component.translatable("gui.solo_leveling.skill.cost", Skills.manaCost(data, skill), trim(skill.cooldown / 20.0));
@@ -522,29 +607,37 @@ public class StatusScreen extends Screen {
             second = Component.translatable("gui.solo_leveling.skill.uses", Skills.manaCost(data, skill), trim(skill.cooldown / 20.0), Skills.uses(data, skill),
                Skills.usesFor(level));
          }
-         Ui.text(g, this.font, second, tx, ry + 11, Ui.DIM);
+         Ui.text(g, this.font, second, tx, sy + 11, Ui.DIM);
          // rune upgrade
-         int sx = right - (Skills.SLOTS * 12 + (Skills.SLOTS - 1) * 2);
+         int sx = edge - (Skills.SLOTS * 12 + (Skills.SLOTS - 1) * 2);
          if (!maxed && level >= Skills.USE_CAP) {
             boolean can = Skills.runes(data) > 0;
             int bx = tx + this.font.width(second) + 5;
-            g.fill(bx, ry + 10, bx + 11, ry + 21, can ? 0x50FFD866 : 0x30102030);
-            g.renderOutline(bx, ry + 10, 11, 11, can ? Ui.GOLD : 0xFF2A4258);
-            g.fill(bx + 3, ry + 15, bx + 8, ry + 16, can ? Ui.GOLD : 0xFF3A566E);
-            g.fill(bx + 5, ry + 13, bx + 6, ry + 18, can ? Ui.GOLD : 0xFF3A566E);
-            if (can) {
-               this.hit(bx - 1, ry + 9, bx + 12, ry + 22, shift -> this.action(Actions.UPGRADE, skill.ordinal(), 0));
+            g.fill(bx, sy + 10, bx + 11, sy + 21, can ? 0x50FFD866 : 0x30102030);
+            g.renderOutline(bx, sy + 10, 11, 11, can ? Ui.GOLD : 0xFF2A4258);
+            g.fill(bx + 3, sy + 15, bx + 8, sy + 16, can ? Ui.GOLD : 0xFF3A566E);
+            g.fill(bx + 5, sy + 13, bx + 6, sy + 18, can ? Ui.GOLD : 0xFF3A566E);
+            if (can && sy + 9 >= listTop && sy + 22 <= listBottom) {
+               this.hit(bx - 1, sy + 9, bx + 12, sy + 22, shift -> this.action(Actions.UPGRADE, skill.ordinal(), 0));
             }
          }
-         // slot chips: the lit one is where the skill sits
+         // slot chips: the lit one is where the skill sits; only the ones wholly in view can be pressed
+         boolean pressable = sy + 5 >= listTop && sy + 16 <= listBottom;
          for (int s = 0; s < Skills.SLOTS; s++) {
             boolean here = Skills.slot(data, s) == skill;
             int slot = s;
-            this.chip(g, sx + s * 14, ry + 5, 12, Component.literal(Integer.toString(s + 1)), here, true, skill.color,
+            this.chip(g, sx + s * 14, sy + 5, 12, Component.literal(Integer.toString(s + 1)), here, pressable, skill.color,
                () -> this.action(Actions.ASSIGN, slot, here ? -1 : skill.ordinal()));
          }
       }
-      int py = cy + skills.length * pitch;
+      g.disableScissor();
+      if (this.skillMax > 0) {
+         int thumb = Math.max(12, SKILL_VIEW * SKILL_VIEW / content);
+         int ty = listTop + (SKILL_VIEW - thumb) * this.skillScroll / this.skillMax;
+         g.fill(right - 2, listTop, right, listBottom, 0x30FFFFFF);
+         g.fill(right - 2, ty, right, ty + thumb, Ui.CYAN);
+      }
+      int py = listBottom + 2;
       Ui.divider(g, x + PAD, right, py);
 
       // passives, two to a row
@@ -983,6 +1076,10 @@ public class StatusScreen extends Screen {
    public boolean mouseScrolled(double mx, double my, double dx, double dy) {
       if (this.page == Page.BOSSES && dy != 0.0) {
          this.bossScroll = Math.clamp(this.bossScroll - (int)Math.round(dy * BOSS_ROW * 3), 0, this.bossMax);
+         return true;
+      }
+      if (this.page == Page.SKILLS && dy != 0.0) {
+         this.skillScroll = Math.clamp(this.skillScroll - (int)Math.round(dy * SKILL_ROW), 0, this.skillMax);
          return true;
       }
       return super.mouseScrolled(mx, my, dx, dy);

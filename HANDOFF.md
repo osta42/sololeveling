@@ -111,6 +111,28 @@ What goes into the rough draft:
 
 Rules every queued session was given: read CLAUDE.md and this section first; build only what is listed here; where something is not decided, take the smallest default and list it in the report; commit your own files by name; push your own branch, never `mc-1.21.1`; no installs; server self-test before reporting; a game window only on the primary display and only when no other Minecraft window is open.
 
+## New skills: job, high-level and boss skills (2026-12-17, branch `claude/new-skills-6e9047`, not merged, not installed)
+Built for the rough draft's "Skills: add all three kinds". **Every skill with every number is in docs/SKILLS.md for the owner to review**; all numbers are first guesses.
+
+**What is built**
+- `Skills.Skill` has 26 skills now, each with a `Source`: GENERAL (by level), JOB (open while the hunter holds that job, so after the trial) or BOSS (open once learned from a scroll; `learned.<id>` in the player data). The six old skills keep their places in the list (slots and messages store the list position), the twenty new ones come after.
+- Six general skills from 40 to 100: Riftstep 40, Sundering Line 50, Second Wind 60, Gravewell 70, Severance 85, Zenith 100.
+- Two per job: Ribbon Cut and Mirrorstep (Blade Dancer), Blood Oath and Ruinous Blow (Berserker), Arcane Lance and Rimebind (Mage), Fanfire and Quarry Mark (Ranger), Bulwark Cry and Aegis (Guardian). `Jobs.grant` now calls `Skills.fillSlots(player, level, true)`: the job's skills get the System's "new skill" box and free slots; a job taken away empties their slots.
+- Four boss skills: Breaking Roar and Echo Edge from raid bosses, Undying Ember and Cinderfall from Spire guardians. `ModItems.SKILL_SCROLL` (one item; the skill is in its custom data; texture from `tools/GenArt.java`). `MoreSkills.onDrops` drops it: 35% from a raid boss (a BOSS-tagged creature inside a tracked raid whose def has a boss seat, via `RaidRegistry.at`), 25% from a Spire guardian (tagged `sl_spire` and named). Always a scroll the killer does not know yet while one is left. No edits to `Floors.java` or `RaidRegistry.java`.
+- `MoreSkills.java` holds what the new skills do, their numbers (small public functions at the top), and their event rules (Mirrorstep, Blood Oath, Quarry Mark, Bulwark Cry, Zenith, Echo Edge, Severance, Undying Ember). Running effects are not saved: a restart ends them.
+- Skills page: three groups (General, the hunter's own job or a line on how to get one, Boss skills with a scroll icon), six rows in view, mouse wheel scrolls, a scrollbar like the boss ladder's. Locked boss skills say which kind of boss drops their scroll.
+- `client/Icons`: twenty new 12x12 icons and a scroll icon.
+
+**Tested**
+- `gradle --offline runSelftestServer`: 400 passed, 0 failed (54 new checks, one or two per skill, plus unlocks by source, the job grant, scrolls and drops). The new checks run in their own force-loaded patch of open air at chunk 40,40: the Spire tests leave gold blocks at the origin, which is very likely why the two old Grasp checks are flaky (they aim from the origin). Also: `getLookAngle()` follows the head yaw (`yHeadRot`) in 1.21.1, so a test that turns a FakePlayer must turn its head too.
+- `gradle --offline runSelftestClient`: see below.
+
+**Not done, never played**
+- No skill has been cast by a person in the game: feel, particles, sounds, balance and how they sit with Better Combat and the other mods are unseen.
+- The bar still has four slots for 26 skills; the docs list that as a question for the owner.
+- Mistward is still not on the Skills page.
+- Arrows from Fanfire, absorption from Aegis and the knockback rule of Bulwark Cry use vanilla effects; other mods that change those may change the numbers.
+
 ## Hollow Crown: the new Spire (tower and floor menu built 2026-12-17; branch `claude/hollowcrown-spire-c97527`, PR osta42/sololeveling#1)
 Section owner: the Spire session. Stays in `src/` (Solo Leveling); touches nothing under `hollowcrown/src`.
 
