@@ -3,12 +3,8 @@ package com.sololeveling;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -22,12 +18,11 @@ import net.neoforged.neoforge.event.entity.living.MobSpawnEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.event.level.ExplosionEvent;
 import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
-import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 /**
  * The Spire: the tower at the centre of the world. Ten tiers, each narrower than the one under it, on a paved plaza; a
  * door in the south face, slit windows that glow a different colour the higher they are, and a crown of horns round a
- * needle. It is raised by code, a layer at a time, the first time a hunter comes within sight of 0, 0, and nothing in
+ * needle. It is raised by code when a world is first opened, so it always stands at 0, 0, and nothing in
  * it can be broken, built on or blown up. What happens inside is the floors' business (see DESIGN.md, step S4).
  */
 public final class Spire {
@@ -42,9 +37,6 @@ public final class Spire {
    public static final int PLAZA = 34;
    public static final int MIN_BASE = 63;
    public static final int MAX_BASE = 79;
-   /** A hunter this close to the centre raises the Spire. */
-   public static final double RAISE_RADIUS = 120.0;
-   private static final int LAYERS_PER_TICK = 2;
    private static final double[] COS = new double[16];
    private static final double[] SIN = new double[16];
 
@@ -351,19 +343,26 @@ public final class Spire {
       return Math.clamp(heights[4], MIN_BASE, MAX_BASE);
    }
 
-   /** Starts raising the Spire at the centre of the world. False if it already stands or is going up. */
+   /**
+    * Raises the Spire at the centre of the world, whole, right now: the land there is generated if it has not been yet.
+    * False if it already stands.
+    */
    public static boolean raise(ServerLevel overworld) {
       State state = state(overworld);
-      if (state.raised()) {
+      if (state.complete()) {
          return false;
       }
-      state.base = baseFor(overworld, 0, 0);
-      state.next = -FOUNDATION;
-      state.setDirty();
-      for (ServerPlayer player : overworld.getServer().getPlayerList().getPlayers()) {
-         player.sendSystemMessage(Component.translatable("spire.solo_leveling.risen").withColor(0xAA55FF));
+      long began = System.nanoTime();
+      if (!state.raised()) {
+         state.base = baseFor(overworld, 0, 0);
+         state.next = -FOUNDATION;
       }
-      overworld.playSound(null, 0.5, state.base, 0.5, SoundEvents.END_PORTAL_SPAWN, SoundSource.AMBIENT, 8.0F, 0.5F);
+      while (!state.complete()) {
+         layLayer(overworld, 0, 0, state.base, state.next++);
+      }
+      state.setDirty();
+      com.mojang.logging.LogUtils.getLogger().info("[solo_leveling] The Spire stands at 0, 0 with its ground floor at y {} (raised in {} ms)", state.base,
+         (System.nanoTime() - began) / 1000000L);
       return true;
    }
 
@@ -379,35 +378,11 @@ public final class Spire {
       return covers(state(server).base, pos.getX(), pos.getY(), pos.getZ());
    }
 
+   /** The Spire is part of the world from the start: it is raised when a world is first opened, before anyone is in it. */
    @SubscribeEvent
-   public static void onServerTick(ServerTickEvent.Post event) {
-      ServerLevel overworld = event.getServer().overworld();
-      State state = state(overworld);
-      if (state.complete()) {
-         return;
-      }
-      if (event.getServer().getTickCount() % 20 != 0 && !state.raised()) {
-         return;
-      }
-      boolean near = false;
-      for (ServerPlayer player : overworld.players()) {
-         near |= player.getX() * player.getX() + player.getZ() * player.getZ() < RAISE_RADIUS * RAISE_RADIUS;
-      }
-      if (!near) {
-         return;
-      }
-      if (!state.raised()) {
-         if (Rings.ENABLED) {
-            raise(overworld);
-         }
-         return;
-      }
-      for (int i = 0; i < LAYERS_PER_TICK && !state.complete(); i++) {
-         layLayer(overworld, 0, 0, state.base, state.next++);
-      }
-      state.setDirty();
-      if (state.complete()) {
-         overworld.playSound(null, 0.5, state.base + 4.0, 0.5, SoundEvents.BEACON_ACTIVATE, SoundSource.AMBIENT, 8.0F, 0.5F);
+   public static void onServerStarted(net.neoforged.neoforge.event.server.ServerStartedEvent event) {
+      if (Rings.ENABLED) {
+         raise(event.getServer().overworld());
       }
    }
 

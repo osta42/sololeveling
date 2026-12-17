@@ -50,6 +50,9 @@ The owner asked for dual wielding "like SAO". Two-weapon attacks themselves come
 - The Skills page rows are 21 px apart so six fit. Server self-test 180 passed, client 235 passed; the Skills page screenshot was reviewed.
 - Not seen: the burst in real play (animation is a plain arm swing per cut), and balance.
 
+## The Spire is part of world creation (2026-12-16, version 2.9.1, installed)
+Owner: the world generates with its mods, the tower is guaranteed at the centre, and the rings are only known coordinate boundaries. So `Spire.raise` now builds the whole tower at once on `ServerStartedEvent` (generating the chunks at 0,0 if needed) instead of waiting for a hunter within 120 blocks. It also happens the first time an existing world is opened with this version. `/system spire` does the same by hand. The ring map and quest guide (S6) are shelved unless the owner asks. Server self-test 264 passed; the start-up build itself only runs in a real world and is unplayed.
+
 ## The Spire's floors, barebones (2026-12-16, version 2.9.0, installed)
 The owner asked for a barebones version that generates and works first, details later. So: plain waves from `Gates.pool`, guardians from the hunt tags, no unique bosses, loot, mechanics or art yet.
 - `Floors`: `spire.floor` in player data is the highest floor cleared. Standing on the dais at the centre of tier 1 starts floor `cleared + 1`; the hunter is teleported to the right tier. After a clear, 8 s rest, then the next floor; sneak on the dais during the rest to leave. `LivingDeathEvent` (HIGHEST) is cancelled during a run: half health, effects cleared, out onto the plaza. Leaving the room does the same.
