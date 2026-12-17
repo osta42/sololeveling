@@ -442,6 +442,8 @@ public class ClientSelfTest {
                if (mc.options.hideGui) {
                   mc.options.hideGui = !mc.options.hideGui;
                }
+               HudShots.setUp(mc, server, (what, ok) -> this.check(what, ok, ""));
+            } else if (t > 625 + 15 * (pages.length - 1) && HudShots.step(mc, server, t - 625 - 15 * (pages.length - 1), (what, ok) -> this.check(what, ok, ""))) {
                this.finish(mc);
             }
          }

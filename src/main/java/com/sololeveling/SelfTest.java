@@ -179,6 +179,7 @@ public final class SelfTest {
       this.registry(level, player, data);
       this.bosses(level, player, data);
       this.spawnRise(level, player, data);
+      Realms.selfTest(player, this::check);
       this.check("about a third of spawner creatures are swapped for the pack's dungeon creatures", Dungeons.swaps(0.1F) && !Dungeons.swaps(0.5F)
          && Dungeons.pick(level, level.getRandom()) != null);
       this.skills(level, player, data);

@@ -96,6 +96,8 @@ public final class Net {
       public static final int FOG_PEARL = 63;
       /** The skill is earned and the fog lifts. */
       public static final int MISTWARD = 64;
+      /** A realm is sealed to this hunter. a = 0 Nether, 1 End; b = the level needed. */
+      public static final int REALM_SEALED = 65;
       public static final Type<SystemMessage> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(SoloLeveling.MODID, "system_message"));
       public static final StreamCodec<RegistryFriendlyByteBuf, SystemMessage> STREAM_CODEC = StreamCodec.composite(
          ByteBufCodecs.VAR_INT, SystemMessage::kind, ByteBufCodecs.VAR_INT, SystemMessage::a, ByteBufCodecs.VAR_INT, SystemMessage::b, SystemMessage::new
