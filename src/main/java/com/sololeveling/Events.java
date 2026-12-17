@@ -87,7 +87,8 @@ public final class Events {
       long xp = killXp(category, dead.getMaxHealth(), Sys.data(killer).level);
       xp = Math.max(1L, Math.round(xp * Mobs.xpFactor(Mobs.level(dead), Sys.data(killer).level)));
       // even inside a party, by damage dealt between parties; alone, the killer has it all
-      Party.shareKill(killer, dead, xp);
+      Map<UUID, Long> shares = Party.shareKill(killer, dead, xp);
+      Bosses.onKill(killer, dead, shares.keySet());
       RaidRegistry.onKill(killer, dead, xp);
    }
 

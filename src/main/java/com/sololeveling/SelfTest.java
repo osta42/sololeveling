@@ -177,6 +177,7 @@ public final class SelfTest {
       this.families();
       this.raids(level, player, data);
       this.registry(level, player, data);
+      this.bosses(level, player, data);
       this.spawnRise(level, player, data);
       this.check("about a third of spawner creatures are swapped for the pack's dungeon creatures", Dungeons.swaps(0.1F) && !Dungeons.swaps(0.5F)
          && Dungeons.pick(level, level.getRandom()) != null);
@@ -1164,6 +1165,27 @@ int levelWas = data.level;
       outsider.discard();
       RaidRegistry.reset();
       Party.lookup = lookupWas;
+   }
+
+   /** The boss ladder: what it lists, and what counts as beating a boss. */
+   private void bosses(ServerLevel level, FakePlayer player, PlayerData data) {
+      java.util.List<Bosses.Entry> list = Bosses.list();
+      boolean sorted = true;
+      boolean dragon = false;
+      for (int i = 0; i < list.size(); i++) {
+         sorted &= i == 0 || list.get(i - 1).health() <= list.get(i).health();
+         dragon |= list.get(i).id().equals("minecraft:ender_dragon") && list.get(i).health() == 200;
+      }
+      this.check("the ladder lists the installed bosses, weakest first (" + list.size() + ")", list.size() >= 4 && sorted && dragon);
+      data.extra.remove("bosses");
+      var warden = EntityType.WARDEN.create(level);
+      var zombie = EntityType.ZOMBIE.create(level);
+      Bosses.onKill(player, warden, java.util.List.of());
+      Bosses.onKill(player, warden, java.util.List.of(player.getUUID()));
+      Bosses.onKill(player, zombie, java.util.List.of());
+      this.check("a beaten boss is counted each time, an ordinary monster never", Bosses.kills(data, "minecraft:warden") == 2 && Bosses.beaten(data) == 1
+         && Bosses.kills(data, "minecraft:zombie") == 0);
+      data.extra.remove("bosses");
    }
 
    /** Parties: open joining, the size limit, the XP split, ready checks, summons, leaving mid-fight, saving. */

@@ -185,6 +185,11 @@ public class ClientSelfTest {
             // level 24 with some stats, then enough XP for level 25: a level-up and the rank-up to C
             server.execute(() -> {
                ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+               net.minecraft.nbt.CompoundTag beatenBosses = new net.minecraft.nbt.CompoundTag();
+               beatenBosses.putInt("minecraft:zombie", 3);
+               beatenBosses.putInt("minecraft:blaze", 1);
+               beatenBosses.putInt("minecraft:warden", 1);
+               com.sololeveling.Sys.data(player).extra.put("bosses", beatenBosses);
                Sys.setLevel(player, 24);
                Sys.allocate(player, Stat.STRENGTH, 12);
                Sys.allocate(player, Stat.VITALITY, 8);
@@ -252,6 +257,15 @@ public class ClientSelfTest {
             members.add(new Net.PartyState.Member(java.util.UUID.randomUUID(), "Cole", 0, 0, 0.0F, 0, 0, 0));
             PartyClient.onState(new Net.PartyState(1, members, java.util.List.of(), Net.PartyState.CHECKING));
             PartyClient.hold = true;
+            // a sample ladder long enough to scroll: ordinary monsters stand in for the pack's bosses
+            String[] standIns = {"zombie", "husk", "skeleton", "stray", "spider", "cave_spider", "creeper", "witch", "blaze", "ghast", "piglin_brute", "hoglin",
+               "ravager", "evoker", "vindicator", "guardian", "elder_guardian", "shulker", "enderman", "wither_skeleton", "warden", "wither", "ender_dragon"};
+            java.util.List<com.sololeveling.Bosses.Entry> ladder = new java.util.ArrayList<>();
+            for (int i = 0; i < standIns.length; i++) {
+               ladder.add(new com.sololeveling.Bosses.Entry("minecraft:" + standIns[i], 20 + i * 45));
+            }
+            ladder.add(new com.sololeveling.Bosses.Entry("solo_leveling:sample_boss", 1200));
+            BossLadder.onList(new Net.BossList(ladder));
             // the far end of the numbers: level 100, a maxed stat, long values
             server.execute(() -> {
                ServerPlayer player = server.getPlayerList().getPlayers().getFirst();

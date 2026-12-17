@@ -41,7 +41,12 @@ public class StatusScreen extends Screen {
    private static final long OPEN_MS = 160L;
 
    public enum Page {
-      STATUS, SKILLS, QUESTS, JOB, MASTERY, WORK, PARTY, RAIDS, GUIDE;
+      STATUS, SKILLS, QUESTS, JOB, MASTERY, WORK, PARTY, RAIDS, BOSSES, GUIDE;
+
+      /** Party, raids and bosses are the hunter board, a window of its own on its own key; the rest is the System window. */
+      boolean board() {
+         return this == PARTY || this == RAIDS || this == BOSSES;
+      }
 
       Component label() {
          return Component.translatable("gui.solo_leveling.tab." + this.name().toLowerCase(Locale.ROOT));
@@ -57,17 +62,25 @@ public class StatusScreen extends Screen {
 
    /** The page the window was last on; it reopens there. */
    private static Page lastPage = Page.STATUS;
+   private static Page lastBoard = Page.PARTY;
 
    private final long openedAt = System.currentTimeMillis();
    private final List<Hit> hits = new ArrayList<>();
    Page page;
    /** The self-test points at a row without a mouse; -1 in normal play. */
    int forcedHover = -1;
+   int bossScroll;
+   private int bossMax;
    private int mouseX;
    private int mouseY;
 
    public StatusScreen() {
       this(lastPage);
+   }
+
+   /** The hunter board, on the page it was last on. */
+   public static StatusScreen board() {
+      return new StatusScreen(lastBoard);
    }
 
    public StatusScreen(Page page) {
@@ -149,6 +162,7 @@ public class StatusScreen extends Screen {
          case WORK -> this.workPage(g, data, x, y);
          case PARTY -> this.partyPage(g, player, x, y);
          case RAIDS -> this.raidsPage(g, player, data, x, y);
+         case BOSSES -> this.bossesPage(g, data, x, y);
          case GUIDE -> this.guidePage(g, x, y);
       }
 
@@ -159,7 +173,7 @@ public class StatusScreen extends Screen {
 
    /** The row of page names; the open page is bright and underlined. */
    private void tabs(GuiGraphics g, int x, int y) {
-      Page[] pages = Page.values();
+      Page[] pages = java.util.Arrays.stream(Page.values()).filter(p -> p.board() == this.page.board()).toArray(Page[]::new);
       int total = 0;
       for (Page p : pages) {
          total += this.font.width(p.label());
@@ -178,7 +192,11 @@ public class StatusScreen extends Screen {
          } else {
             this.hit(tx - 3, y - 3, tx + w + 3, y + 11, shift -> {
                this.page = p;
-               lastPage = p;
+               if (p.board()) {
+                  lastBoard = p;
+               } else {
+                  lastPage = p;
+               }
                this.click(1.2F);
             });
          }
@@ -893,6 +911,81 @@ public class StatusScreen extends Screen {
       Ui.text(g, this.font, Component.translatable("gui.solo_leveling.raids.total", data.num("raid.cleared")), x + PAD, y + H - 20, Ui.FAINT);
    }
 
+   // ---------------------------------------------------------------- bosses
+
+   private static final int BOSS_ROW = 13;
+
+   /** The boss ladder: every boss by name, grouped by mod, ticked once beaten. The list scrolls. */
+   private void bossesPage(GuiGraphics g, PlayerData data, int x, int y) {
+      int right = x + W - PAD;
+      int cy = y + TOP;
+      List<BossLadder.Row> rows = BossLadder.rows();
+      net.minecraft.nbt.CompoundTag beaten = data.extra.getCompound("bosses");
+      int done = 0;
+      for (BossLadder.Row row : rows) {
+         done += !row.heading() && beaten.getInt(row.id()) > 0 ? 1 : 0;
+      }
+      int total = BossLadder.count();
+      Component tally = Component.translatable("gui.solo_leveling.bosses.beaten", done, total);
+      Ui.text(g, this.font, tally, x + PAD, cy, Ui.TEXT);
+      int barX = x + PAD + this.font.width(tally) + 10;
+      Ui.bar(g, barX, cy + 2, right - barX, 5, total == 0 ? 0.0F : done / (float)total, 0xFFFFD866, 0xFFB8860B);
+      int listTop = cy + 14;
+      int listBottom = y + H - 24;
+      Ui.text(g, this.font, Component.translatable("gui.solo_leveling.bosses.hint"), x + PAD, y + H - 20, Ui.FAINT);
+      if (rows.isEmpty()) {
+         Ui.text(g, this.font, Component.translatable("gui.solo_leveling.bosses.none"), x + PAD, listTop + 4, Ui.FAINT);
+         return;
+      }
+      int view = listBottom - listTop;
+      int content = rows.size() * BOSS_ROW;
+      this.bossMax = Math.max(0, content - view);
+      this.bossScroll = Math.clamp(this.bossScroll, 0, this.bossMax);
+      int listRight = this.bossMax > 0 ? right - 8 : right;
+      g.enableScissor(x + PAD - 2, listTop, right + 2, listBottom);
+      for (int i = 0; i < rows.size(); i++) {
+         int ry = listTop + i * BOSS_ROW - this.bossScroll;
+         if (ry + BOSS_ROW < listTop || ry > listBottom) {
+            continue;
+         }
+         BossLadder.Row row = rows.get(i);
+         if (row.heading()) {
+            Ui.text(g, this.font, row.name(), x + PAD, ry + 3, Ui.CYAN);
+            Ui.divider(g, x + PAD + this.font.width(row.name()) + 6, listRight, ry + 7);
+            continue;
+         }
+         int kills = beaten.getInt(row.id());
+         if (kills > 0) {
+            PartyClient.mark(g, x + PAD, ry + 1, Party.YES);
+         } else {
+            g.renderOutline(x + PAD, ry + 1, 9, 9, Ui.alpha(Ui.FAINT, 0xA0));
+         }
+         Ui.text(g, this.font, Component.literal(this.font.plainSubstrByWidth(row.name().getString(), 150)), x + PAD + 14, ry + 2, kills > 0 ? Ui.TEXT : Ui.DIM);
+         if (row.health() > 0) {
+            Ui.textRight(g, this.font, Component.translatable("gui.solo_leveling.bosses.hp", row.health()), listRight - 30, ry + 2, Ui.FAINT);
+         }
+         if (kills > 0) {
+            Ui.textRight(g, this.font, Component.translatable("gui.solo_leveling.bosses.kills", kills), listRight, ry + 2, Ui.GOLD);
+         }
+      }
+      g.disableScissor();
+      if (this.bossMax > 0) {
+         int thumb = Math.max(12, view * view / content);
+         int ty = listTop + (view - thumb) * this.bossScroll / this.bossMax;
+         g.fill(right - 2, listTop, right, listBottom, 0x30FFFFFF);
+         g.fill(right - 2, ty, right, ty + thumb, Ui.CYAN);
+      }
+   }
+
+   @Override
+   public boolean mouseScrolled(double mx, double my, double dx, double dy) {
+      if (this.page == Page.BOSSES && dy != 0.0) {
+         this.bossScroll = Math.clamp(this.bossScroll - (int)Math.round(dy * BOSS_ROW * 3), 0, this.bossMax);
+         return true;
+      }
+      return super.mouseScrolled(mx, my, dx, dy);
+   }
+
    // ---------------------------------------------------------------- input
 
    @Override
@@ -911,8 +1004,14 @@ public class StatusScreen extends Screen {
    /** The status key closes the window it opened. */
    @Override
    public boolean keyPressed(int key, int scan, int mods) {
-      if (SoloLevelingClient.STATUS.matches(key, scan)) {
-         this.onClose();
+      // a window's own key closes it; the other window's key switches to that one
+      boolean status = SoloLevelingClient.STATUS.matches(key, scan);
+      if (status || SoloLevelingClient.BOARD.matches(key, scan)) {
+         if (status == this.page.board()) {
+            this.minecraft.setScreen(status ? new StatusScreen() : board());
+         } else {
+            this.onClose();
+         }
          return true;
       }
       return super.keyPressed(key, scan, mods);

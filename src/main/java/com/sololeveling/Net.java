@@ -212,6 +212,33 @@ public final class Net {
       }
    }
 
+   /** Server to client: the boss ladder, every installed boss with its base health, weakest first. */
+   public record BossList(java.util.List<Bosses.Entry> entries) implements CustomPacketPayload {
+      public static final Type<BossList> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(SoloLeveling.MODID, "bosses"));
+      public static final StreamCodec<RegistryFriendlyByteBuf, BossList> STREAM_CODEC = StreamCodec.of((buf, p) -> {
+         buf.writeVarInt(p.entries.size());
+         for (Bosses.Entry entry : p.entries) {
+            buf.writeUtf(entry.id(), 128);
+            buf.writeVarInt(entry.health());
+         }
+      }, buf -> {
+         int size = Math.min(buf.readVarInt(), 1024);
+         java.util.List<Bosses.Entry> entries = new java.util.ArrayList<>(size);
+         for (int i = 0; i < size; i++) {
+            entries.add(new Bosses.Entry(buf.readUtf(128), buf.readVarInt()));
+         }
+         return new BossList(entries);
+      });
+
+      @Override
+      public Type<BossList> type() {
+         return TYPE;
+      }
+   }
+
+   public static java.util.function.Consumer<BossList> clientBosses = list -> {
+   };
+
    /** Set by the client entry point. */
    public static java.util.function.Consumer<Prompt> clientPrompt = prompt -> {
    };
@@ -243,5 +270,6 @@ public final class Net {
       registrar.playToClient(SpireMenu.TYPE, SpireMenu.STREAM_CODEC, (payload, context) -> clientMenu.accept(payload.cleared()));
       registrar.playToClient(Prompt.TYPE, Prompt.STREAM_CODEC, (payload, context) -> clientPrompt.accept(payload));
       registrar.playToClient(PartyState.TYPE, PartyState.STREAM_CODEC, (payload, context) -> clientParty.accept(payload));
+      registrar.playToClient(BossList.TYPE, BossList.STREAM_CODEC, (payload, context) -> clientBosses.accept(payload));
    }
 }

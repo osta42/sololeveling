@@ -33,6 +33,7 @@ public class SoloLevelingClient {
    }
 
    // The two answers to a System question (a ready check, a party summon).
+   public static final KeyMapping BOARD = new KeyMapping("key.solo_leveling.board", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, InputConstants.KEY_J, CATEGORY);
    public static final KeyMapping ACCEPT = new KeyMapping("key.solo_leveling.accept", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, InputConstants.KEY_Y, CATEGORY);
    public static final KeyMapping DECLINE = new KeyMapping("key.solo_leveling.decline", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, InputConstants.KEY_N, CATEGORY);
 
@@ -90,6 +91,7 @@ public class SoloLevelingClient {
    public SoloLevelingClient(IEventBus modBus) {
       modBus.addListener(RegisterKeyMappingsEvent.class, event -> {
          event.register(STATUS);
+         event.register(BOARD);
          event.register(ACCEPT);
          event.register(DECLINE);
          event.register(DODGE);
@@ -103,6 +105,7 @@ public class SoloLevelingClient {
       Net.client = SystemHud::onMessage;
       Net.clientPrompt = PartyClient::onPrompt;
       Net.clientParty = PartyClient::onState;
+      Net.clientBosses = BossLadder::onList;
       Net.clientMenu = cleared -> {
          Minecraft mc = Minecraft.getInstance();
          if (mc.player != null && (mc.screen == null || mc.screen instanceof SpireScreen)) {
@@ -114,6 +117,11 @@ public class SoloLevelingClient {
          while (STATUS.consumeClick()) {
             if (mc.player != null && mc.screen == null) {
                mc.setScreen(new StatusScreen());
+            }
+         }
+         while (BOARD.consumeClick()) {
+            if (mc.player != null && mc.screen == null) {
+               mc.setScreen(StatusScreen.board());
             }
          }
          airMoves(mc);

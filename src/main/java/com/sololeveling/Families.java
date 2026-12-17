@@ -76,6 +76,11 @@ public final class Families {
       return of(entity.getType());
    }
 
+   /** Every boss the file lists, installed or not. */
+   public static Set<ResourceLocation> bossIds() {
+      return bosses;
+   }
+
    public static boolean boss(EntityType<?> type) {
       return bosses.contains(BuiltInRegistries.ENTITY_TYPE.getKey(type));
    }

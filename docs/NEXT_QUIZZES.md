@@ -28,6 +28,7 @@ One look for all raid screens: entrance panel, live tracker, results, dungeon lo
 - **Q3 Results:** a short summary box (*Claude*) / a full page per raid.
 
 ## 5. Payoffs (each its own sheet when reached)
+- **Built 2026-12-17:** the boss ladder (all listed bosses, names shown). **Answered, not built:** a rank trial needs any boss raid of that rank.
 - **Boss ladder:** a page listing every boss until beaten. Q: show locked bosses by name (*Claude*) or as "???".
 - **Per-player loot chests:** needs a mod like Lootr (a download, your yes). Q: yes, add it / no, keep shared chests.
 - **Boss materials:** one Silent Gear material per boss. Q: which bosses get one first (pick from the boss ladder once it exists).
