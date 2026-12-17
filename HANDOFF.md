@@ -122,7 +122,7 @@ Built from the owner's form ("Non-combat: add all three" and the land level). **
 - **Base (`Home`):** the first full night in a bed makes it the base; each later full night there (once a Minecraft day) leaves the hunter Rested: +10% System XP for 10 minutes (on top of meals). Within 24 blocks of the base bed, not hurt for 10 s, the hunter heals 1 health every 5 s.
 - **Side-path cap (S7):** Work and trading together pay at most half the current level's XP need per Minecraft day (24,000 ticks of game time), and no System XP from level 100 on; trade points keep coming. The WORK page shows "Side XP today: used / allowance".
 - **WORK page:** seven rows at 22 pixels (was five at 26).
-- Self-test: server 357 passed, 0 failed.
+- Self-test: server 357 passed, 0 failed; client 217 passed, 0 failed (the worktree needed `run/client/options.txt` copied from the main checkout, or the game waits on the first-launch accessibility screen). WORK page screenshot looked at: seven rows and the side-XP line fit. The perk labels for Smithing and Taming were reworded after that screenshot (same length).
 - Not done, noticed: logs placed and broken again still pay Logging (old behaviour, not in this job's brief).
 
 ## Hollow Crown: the new Spire (tower and floor menu built 2026-12-17; branch `claude/hollowcrown-spire-c97527`, PR osta42/sololeveling#1)
