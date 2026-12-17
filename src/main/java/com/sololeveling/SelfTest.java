@@ -154,6 +154,7 @@ public final class SelfTest {
       this.jobsPlus(level, player, data);
       this.hunts(level, player, data);
       this.affixes(level, player, data);
+      this.meals(level, player, data);
       this.skills(level, player, data);
       this.phase4(level, player, data);
       this.phase5(level, player, data);
@@ -667,6 +668,29 @@ public final class SelfTest {
       this.check("an affixed kill pays 4% of a level per affix", Affixes.killBonus(50, 2) == Math.round(Sys.rewardBasis(50) * (double)Affixes.KILL_SHARE * 2)
          && Affixes.killBonus(50, 0) == 0L);
       husk.discard();
+   }
+
+   private void meals(ServerLevel level, FakePlayer player, PlayerData data) {
+      this.check("a snack is nothing, 6 hunger is a meal, 10 a feast", Meals.tier(4) == 0 && Meals.tier(6) == 1 && Meals.tier(9) == 1 && Meals.tier(10) == 2
+         && Meals.duration(8) == 4800L && Meals.duration(40) == Meals.LONGEST);
+      data.num("fed.tier", 0);
+      data.time("fed.until", 0L);
+      long now = level.getGameTime();
+      this.check("an unfed hunter earns plain XP", Meals.fed(data, now) == 0 && Meals.boosted(data, now, 1000L) == 1000L && !Meals.eat(player, 2));
+      this.check("a meal is +10% for its time", Meals.eat(player, 8) && Meals.fed(data, now) == 1 && Meals.boosted(data, now, 1000L) == 1100L
+         && Meals.fed(data, now + 4800L) == 0);
+      this.check("a feast replaces a meal, a meal does not replace a feast", Meals.eat(player, 14) && Meals.boosted(data, now, 1000L) == 1200L && !Meals.eat(player, 8)
+         && Meals.fed(data, now) == 2);
+      int levelWas = data.level;
+      Sys.setLevel(player, 50);
+      data.xp = 0L;
+      Sys.addXp(player, 100L);
+      this.check("Well Fed raises what the System pays (" + data.xp + ")", data.xp == 120L);
+      Sys.setLevel(player, levelWas);
+      data.num("fed.tier", 0);
+      data.time("fed.until", 0L);
+      this.check("a skill point every five System levels", PuffishLink.points(4) == 0 && PuffishLink.points(5) == 1 && PuffishLink.points(100) == 20
+         && PuffishLink.sync(player) == 0);
    }
 
    private void work(ServerLevel level, FakePlayer player, PlayerData data) {

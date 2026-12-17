@@ -63,6 +63,7 @@ public final class Sys {
       if (amount <= 0L || data.level >= MAX_LEVEL) {
          return 0L;
       }
+      amount = Meals.boosted(data, player.level().getGameTime(), amount);
       data.xp += amount;
       int before = data.level;
       while (data.level < MAX_LEVEL && data.xp >= xpForLevel(data.level)) {
@@ -85,6 +86,7 @@ public final class Sys {
       player.setHealth(player.getMaxHealth());
       int gained = data.level - before;
       Skills.fillSlots(player, before);
+      PuffishLink.sync(player);
       if (before < Jobs.JOB_LEVEL && data.level >= Jobs.JOB_LEVEL && Jobs.of(data) == Jobs.Job.NONE) {
          PacketDistributor.sendToPlayer(player, new Net.SystemMessage(Net.SystemMessage.JOB_OPEN, 0, 0));
       }

@@ -134,6 +134,7 @@ public final class Events {
       if (event.getEntity() instanceof ServerPlayer player) {
          Sys.migrate(player);
          Sys.applyAttributes(player);
+         PuffishLink.sync(player);
          player.syncData(SoloLeveling.DATA);
       }
    }

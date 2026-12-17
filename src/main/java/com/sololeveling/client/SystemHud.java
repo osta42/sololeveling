@@ -280,6 +280,15 @@ final class SystemHud {
       if (filled > 0) {
          g.fill(bx, y + h - 3, bx + filled, y + h - 1, Ui.CYAN);
       }
+      // Well Fed: the XP bonus and how long it has left, beside the label
+      long now = mc.level.getGameTime();
+      int fed = com.sololeveling.Meals.fed(data, now);
+      if (fed > 0) {
+         long left = (data.time("fed.until") - now) / 20L;
+         Component line = Component.translatable("hud.solo_leveling.fed", Math.round(com.sololeveling.Meals.bonus(fed) * 100.0F),
+            left / 60L + ":" + String.format(java.util.Locale.ROOT, "%02d", left % 60L));
+         g.text(font, line, x + w + 6, y + 5, fed >= 2 ? Ui.GOLD : 0xFF9CF27A, true);
+      }
    }
 
    private static void messages(GuiGraphicsExtractor g, Minecraft mc) {

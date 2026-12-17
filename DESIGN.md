@@ -111,10 +111,10 @@ Quiz answers: hunter power climb; difficulty 5 of 10; steady progression; items 
 | O3 | Enemies keep pace: spawn at the hunter's level (was 80%), rolled 80% to 140% | done in 2.2.0; retune after play |
 | O4 | A Work page in the System window (seventh tab; tabs QUESTS and SHADES shortened to QUEST and ARMY to fit) | done in 2.2.1 |
 | O5 | Jobs+ feeds the System: progress in any Jobs+ job pays System XP (`JobsPlus`, read by reflection once a second; no mixin, no compile dependency) | done in 2.2.2 |
-| O6 | Puffish Skills points from System level-ups; Intelligence adds spell power (Spell Engine) | planned |
-| O7 | Bosses as the grind: `Hunts` marks a strong creature near the hunter every 20 minutes; every fourth is a calamity (Mutant Monsters). The pack's big bosses (World Bosses, BOMD) are not hunt targets yet: untested when summoned outside their arenas | first version in 2.3.0; not seen in play |
-| O8 | Combat movement: more ways to move in a fight (air dash, slide, launch and aerial follow-ups, a charged heavy) | planned |
-| O9 | Elite modifiers so strong enemies differ, not only in numbers | planned |
-| O10 | Meals give short System buffs | planned |
+| O6 | Puffish Skills: one skill point in every tree per 5 System levels (`PuffishLink`, reflection, set not added). Intelligence already raised spell power (`Stat.INTELLIGENCE`) | done in 2.4.0; Puffish part never run against the real mod |
+| O7 | Hunts: marked targets every 20 minutes, calamities every fourth, tracker on the HUD. The pack's big bosses (World Bosses, BOMD) are not hunt targets yet | done in 2.3.0 and 2.4.0; not seen in play |
+| O8 | Combat movement: air step (jump again in the air) and plunge (sneak in the air, landing blast). Still open: slide, launcher, charged heavy | first two done in 2.4.0 |
+| O9 | Affixes: Swift, Armored, Vampiric, Regenerating, Volatile, Chilling; rolled by 8% of monsters, 45% of elites, 50% of bosses, every mark | done in 2.4.0 |
+| O10 | Meals: food worth 6+ hunger gives +10% System XP, 10+ gives +20%, 30 s per hunger point, 10 min at most | done in 2.4.0 |
 | O11 | Performance: profile with Spark during play before cutting anything | needs the owner playing |
 | O12 | World generation: Biomes O' Plenty removed, Terralith 2.6.4 added, sky islands off, Tectonic made a little bolder (2026-12-16). Not seen in game yet; tune after the owner looks at a fresh world | done, unverified |
