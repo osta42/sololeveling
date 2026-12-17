@@ -50,6 +50,9 @@ The owner asked for dual wielding "like SAO". Two-weapon attacks themselves come
 - The Skills page rows are 21 px apart so six fit. Server self-test 180 passed, client 235 passed; the Skills page screenshot was reviewed.
 - Not seen: the burst in real play (animation is a plain arm swing per cut), and balance.
 
+## Caves (2026-12-16, pack only)
+Owner liked Subsurface and asked to tune the existing cave generation. Added `subsurface-1.0.5.jar` (Apache-2.0, sha512 checked, no dependencies). Config changes, originals in `backups/config-2026-12-16-b`: `tectonic.json` `cheese_additive` 0.27 -> 0.2 (bigger caverns) and `noodle_enabled` true -> false (no thin claustrophobic tunnels; the combat needs room); `alexscaves-general.toml` `cave_biome_mean_separation` 900 -> 650 (themed caves more often on a 30,000-block journey). These only affect newly generated chunks. Not seen in game: the owner has not launched since.
+
 ## Modded monsters rise from the ground (2026-12-16, version 2.9.3, installed)
 Owner asked for Spawn Animations to work with the other mods. Its licence forbids changing it without the author's say, so `SpawnRise` is our own effect: a walking `Enemy` from any namespace but `minecraft`, spawned naturally, by a spawner, as a reinforcement or by the `Dungeons` swap, starts a body-length under solid ground and rises over 20 ticks with the ground's dust and break sound; no AI, no gravity, silent and invulnerable until it is out. A creature saved mid-rise is put back on its feet on load (`sl_rising`). Vanilla monsters are left to Spawn Animations. Server self-test 268 passed; the effect has not been seen.
 
