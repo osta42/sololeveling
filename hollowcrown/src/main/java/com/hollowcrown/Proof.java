@@ -4,10 +4,12 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestAssertException;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
@@ -50,6 +52,8 @@ public final class Proof {
          new Site("frost", 0, -1150, true),
          new Site("ember", 1150, 0, true),
          new Site("verdant", 0, 1150, true),
+         new Site("falls-low", 192, 784, true), // Verdant's falls: the plunge pool and the lower steps
+         new Site("falls-high", 192, 912, true), // the upper steps and the spring
          new Site("royal-pass", -1150, 0, true),
          new Site("valley", 500, 200, true),
          new Site("palace", 150, 150, true));
@@ -127,7 +131,39 @@ public final class Proof {
          }
          line(out, String.format("%s%s %d %016x %d %.1f", site.name, site.ours ? "*" : "", chunks.size(), hash, highest, ms));
       }
+      this.falls(level, out);
       line(out, "sites marked * are inside the region and must match between seeds");
+   }
+
+   /** Verdant's falls as the game really made them: every pool column wet at its level, every drop a column of falling water. */
+   private void falls(ServerLevel level, List<String> out) {
+      int pool = 0, poolWet = 0, drop = 0, dropWet = 0, tallest = 0;
+      BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
+      for (int x = 192; x < 192 + SIDE * 16; x++) {
+         for (int z = 800; z < 912 + SIDE * 16; z++) { // from z 800: north of it the water is the valley's river
+            int water = Terrain.water(x, z), top = Terrain.fallTop(x, z);
+            if (water == Terrain.NO_WATER) {
+               continue;
+            }
+            pool++;
+            if (level.getFluidState(at.set(x, water, z)).is(FluidTags.WATER) && !level.getBlockState(at.set(x, Terrain.height(x, z), z)).isAir()) {
+               poolWet++;
+            }
+            if (top == Terrain.NO_WATER) {
+               continue;
+            }
+            drop++;
+            tallest = Math.max(tallest, top - water);
+            boolean whole = level.getFluidState(at.set(x, top, z)).isSource();
+            for (int y = water + 1; y < top && whole; y++) {
+               whole = level.getFluidState(at.set(x, y, z)).is(FluidTags.WATER);
+            }
+            if (whole) {
+               dropWet++;
+            }
+         }
+      }
+      line(out, String.format("falls: %d of %d water columns wet, %d of %d drop columns whole, tallest drop %d", poolWet, pool, dropWet, drop, tallest));
    }
 
    private static void line(List<String> out, String text) {

@@ -220,6 +220,15 @@ The land inside the fog wall has its real look now, replacing the placeholder on
 
 **Not done:** Verdant's stepped waterfalls and any water in the mountains; steam vents; the routes are only a worn strip, not built roads; nothing above is tuned by play; frame rate in the forests is not measured; the look at night, in rain and with shaders is unseen.
 
+**Overnight session 3, Verdant falls (2026-12-17, branch `claude/overnight-falls-50403c`, not merged):** this replaces "Verdant's stepped waterfalls" in the line above.
+- The half-built falls stood on rock: the pools' levels were fixed numbers and long lips carried each pool's water level to the next, so the channel ran on a wall up to 90 blocks above the slope. Reworked in `Terrain.java`: ten pools in a staircase plus the plunge pool at the river's head (x about 222 to 255, z about 808 to 927). Each pool's level is read off the lowest ground on its own bank (`Terrain.Chain`), a two-block rock step stands between pools, and a three-wide notch lets the water out to its drop. Levels from the spring down: 306, 290, 281, 252, 226, 220, 200, 194, 186, 157, then the river at 97. Drops of 6 to 29 blocks, the last one 60.
+- `Fill.state` returns air for `Mat.AIR`. Before, the steam vents in `Land.ember` crashed chunk generation on Ember (no block state for id 0), so the proof could not finish.
+- `Proof` has two new sites over the falls (`falls-low`, `falls-high`) and a `falls:` line that counts, in the generated world, the water columns that are wet and the drop columns that are whole.
+- Proof, seeds 1 and 2 (`runProofServer`): all nine region sites match. `falls: 1142 of 1142 water columns wet, 66 of 66 drop columns whole, tallest drop 60` on both. Chunk times 7 to 19 ms inside the region on seed 1.
+- Gradle is not on PATH on this machine and the repo has no wrapper script: use `~/.gradle/wrapper/dists/gradle-9.2.1-bin/*/gradle-9.2.1/bin/gradle --offline`.
+- Pictures (offline, from the terrain function, not the game): `docs/shots/hollow-crown/falls-map.png`, `falls-from-valley.png`, `falls-from-side.png`. In the two views `tools/RenderView.java` paints the cliff under a pool in the pool's blue, so judge the shape from the map.
+- **Not verified:** the look in the game (no client run), and what the water does once the game updates it: the notches and drops are placed as still and falling water and have not been watched flowing. No moss, spray or plants round the pools yet.
+
 ## Hollow Crown: the fog wall and its skill (2026-12-17, branch `claude/hollowcrown-fog-wall-53f1cb`, merged into `mc-1.21.1` on 2026-12-17)
 Built in its own session and worktree; merged, not installed. References and the look are in docs/HOLLOW_CROWN_FOG.md; pictures in `docs/shots/hollow-crown/hc-fog-*.png`.
 
