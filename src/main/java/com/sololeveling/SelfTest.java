@@ -152,6 +152,7 @@ public final class SelfTest {
       this.mastery(level, player, data);
       this.work(level, player, data);
       this.jobsPlus(level, player, data);
+      this.hunts(level, player, data);
       this.skills(level, player, data);
       this.phase4(level, player, data);
       this.phase5(level, player, data);
@@ -581,6 +582,34 @@ public final class SelfTest {
       } catch (ReflectiveOperationException | RuntimeException e) {
          this.check("Jobs+ link against the real mod: " + e + (e.getCause() != null ? " / " + e.getCause() : ""), false);
       }
+   }
+
+   private void hunts(ServerLevel level, FakePlayer player, PlayerData data) {
+      this.check("a mark is well above the hunter, a calamity further", Hunts.levelFor(50, Hunts.MARKED) == 61 && Hunts.levelFor(50, Hunts.CALAMITY) == 73
+         && Hunts.levelFor(999, Hunts.CALAMITY) == Mobs.MAX_LEVEL);
+      this.check("a hunt pays a share of a level, a calamity more, flat past 100", Hunts.reward(50, Hunts.MARKED) > 0L
+         && Hunts.reward(50, Hunts.CALAMITY) > 2L * Hunts.reward(50, Hunts.MARKED) && Hunts.reward(500, Hunts.MARKED) == Hunts.reward(100, Hunts.MARKED));
+      this.check("every fourth hunt is a calamity, from level 20", Hunts.calamityDue(3, 20) && Hunts.calamityDue(7, 50) && !Hunts.calamityDue(3, 19)
+         && !Hunts.calamityDue(2, 50) && !Hunts.calamityDue(0, 50));
+      this.check("compass points", Hunts.compass(0, 0, 0, -10) == 0 && Hunts.compass(0, 0, 10, 0) == 2 && Hunts.compass(0, 0, 0, 10) == 4
+         && Hunts.compass(0, 0, -10, 0) == 6 && Hunts.compass(0, 0, 10, -10) == 1);
+      int levelWas = data.level;
+      Sys.setLevel(player, 50);
+      int count = data.num("hunt.count");
+      net.minecraft.world.entity.Mob mark = Hunts.startAt(player, EntityTypes.RAVAGER, player.blockPosition().offset(3, 0, 0), Hunts.MARKED);
+      this.check("a hunt marks a creature: glowing, named, level " + (mark == null ? -1 : Mobs.level(mark)), mark != null && Hunts.tier(mark) == Hunts.MARKED
+         && Mobs.level(mark) == 61 && mark.isCurrentlyGlowing() && mark.hasCustomName() && Hunts.open(player) && data.num("hunt.count") == count + 1);
+      if (mark != null) {
+         long before = data.xp;
+         mark.hurtServer(level, level.damageSources().playerAttack(player), 1.0E9F);
+         this.check("killing the mark pays the hunt and closes it", !mark.isAlive() && !Hunts.open(player)
+            && (data.level > 50 || data.xp - before >= Hunts.reward(50, Hunts.MARKED)) && data.num("hunt.kills") >= 1);
+      }
+      net.minecraft.world.entity.Mob second = Hunts.startAt(player, EntityTypes.VINDICATOR, player.blockPosition().offset(3, 0, 0), Hunts.CALAMITY);
+      this.check("a calamity is marked at its own level", second != null && Hunts.tier(second) == Hunts.CALAMITY && Mobs.level(second) == 73);
+      Hunts.close(player, true);
+      this.check("a mark that slips away is gone and the hunt is closed", second != null && second.isRemoved() && !Hunts.open(player));
+      Sys.setLevel(player, levelWas);
    }
 
    private void work(ServerLevel level, FakePlayer player, PlayerData data) {

@@ -50,6 +50,11 @@ The owner asked for dual wielding "like SAO". Two-weapon attacks themselves come
 - The Skills page rows are 21 px apart so six fit. Server self-test 180 passed, client 235 passed; the Skills page screenshot was reviewed.
 - Not seen: the burst in real play (animation is a plain arm swing per cut), and balance.
 
+## Hunts (2026-12-16, version 2.3.0, installed)
+`Hunts`: from hunter level 5, outside Peaceful and Creative, the System opens a hunt 5 minutes into a session and then every 20 minutes (`hunt.next` in player data, game time). It picks a creature from the tag `solo_leveling:hunt_targets` (vanilla illagers, ravager, wither skeleton, piglin brute, witch; Illager Invasion and Ender Zoology entries, optional), places it 24 to 40 blocks away (`findSpot`: surface, or a floor near the hunter under a roof), sets its level to hunter x1.15 + 3, makes it glow and names it "Marked ...". Every fourth hunt from level 20 is a calamity from `solo_leveling:hunt_calamities` (the four hostile Mutant Monsters), level x1.3 + 8. The kill pays 30% (calamity 75%) of the reward basis on top of normal kill XP. A mark slips away after 10 minutes, on logout, and after a restart (open hunts are not saved). `/system hunt <player> [calamity]` opens one now.
+- Tested headless: maths, marking, the kill payout, slipping away (205 passed). NOT tested: `findSpot` in real terrain, the timer, and every modded target. First thing to check in play: `/system hunt ` and `/system hunt  calamity`.
+- There is no HUD for an open hunt yet (only chat lines, the glow and the name). A timer and direction marker on screen is the natural next piece.
+
 ## Jobs+ link (2026-12-16, version 2.2.2, installed)
 `JobsPlus.poll` runs once a second per player when the `jobsplus` mod is loaded. It reads each job's level and experience by reflection and pays System XP for the gain: a whole job level is worth 2% of the hunter's reward basis plus 0.2% per job level, to 10% (`JobsPlus.xp`). The first look at a job pays nothing; if reflection ever fails the link turns itself off and logs one warning. Test against the real mod: copy `jobsplus`, `knot`, `yamlconfig`, `arc`, `itemrestrictions` and `uilib` jars from the pack into `libs/` (ignored by git) and run `runSelftestServer -PwithJobs` (202 passed); without it 197 passed. Not seen in play.
 

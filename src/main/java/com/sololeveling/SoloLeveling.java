@@ -44,7 +44,9 @@ public class SoloLeveling {
       NeoForge.EVENT_BUS.register(Trials.class);
       NeoForge.EVENT_BUS.register(Work.class);
       NeoForge.EVENT_BUS.register(JobsPlus.class);
+      NeoForge.EVENT_BUS.register(Hunts.class);
       Mobs.init();
+      Hunts.init();
       ModItems.ITEMS.register(modBus);
       modBus.addListener(ModItems::creativeTab);
       NeoForge.EVENT_BUS.addListener(RegisterCommandsEvent.class, SoloLeveling::commands);
@@ -53,7 +55,15 @@ public class SoloLeveling {
       }
    }
 
-   /** /system level|xp|job|moblevel|respec, for operators. */
+   private static int hunt(com.mojang.brigadier.context.CommandContext<net.minecraft.commands.CommandSourceStack> c, int tier)
+      throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+      ServerPlayer player = EntityArgument.getPlayer(c, "target");
+      boolean opened = Hunts.start(player, tier) != null;
+      c.getSource().sendSuccess(() -> Component.translatable(opened ? "command.solo_leveling.hunt" : "command.solo_leveling.hunt.none", player.getDisplayName()), true);
+      return opened ? 1 : 0;
+   }
+
+   /** /system level|xp|job|moblevel|hunt|respec, for operators. */
    private static void commands(RegisterCommandsEvent event) {
       event.getDispatcher().register(
          Commands.literal("system")
@@ -95,6 +105,8 @@ public class SoloLeveling {
                   c.getSource().sendSuccess(() -> Component.translatable("command.solo_leveling.moblevel", count, level), true);
                   return changed;
                }))))
+            .then(Commands.literal("hunt").then(Commands.argument("target", EntityArgument.player()).executes(c -> hunt(c, Hunts.MARKED))
+               .then(Commands.literal("calamity").executes(c -> hunt(c, Hunts.CALAMITY)))))
             .then(Commands.literal("respec").then(Commands.argument("target", EntityArgument.player()).executes(c -> {
                ServerPlayer player = EntityArgument.getPlayer(c, "target");
                Sys.respec(player);
