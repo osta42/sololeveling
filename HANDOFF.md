@@ -429,6 +429,9 @@ Nothing here is built. Each item gets its own short quiz before it is built (own
 - **Payoffs, each to be quizzed before building:** boss ladder page with first-kill announcements; per-player loot chests (needs a Lootr-style mod, a download that needs a yes); one Silent Gear material per boss; rank trials that require a named boss.
 - The locked designs are in docs/HOLLOW_CROWN.md (camps) and docs/RAIDS.md (found dungeons, gates), committed 2026-12-17.
 
+## Installed 2026-12-17 with the owner's yes
+Solo Leveling **2.10.0** (commit after c3e616a: version bump and the board key moved to H) is in `Hunter-Pack-1.21.1\mods`. The 2.9.3 jar is renamed to `.jar.disabled`; a copy is in the instance's `backups/mods-2026-12-17-a/`. The game was closed. Not launched yet. Hollow Crown is still not installed.
+
 ## Rank trials need a boss raid (2026-12-17)
 **Owner, 2026-12-17: "Add it"**, to "ranks C to S also need a cleared boss raid of that rank or higher". Built: clearing a raid with its boss dead records the raid's rank in the hunter's data (`raid.boss.best`, rank + 1); `Trials.needsBossRaid` closes the trials for C, B, A and S until that is at least the trial's rank; D needs nothing. On the Stats page the trial chip then reads "BOSS RAID: C" and pressing it has the System say what is missing. Server self-test 340 passed, 0 failed; client test 217 passed, 0 failed, chip looked at.
 
@@ -439,7 +442,7 @@ Nothing here is built. Each item gets its own short quiz before it is built (own
 ## Hunter Board and boss ladder (2026-12-17)
 **Owner's quiz answers, 2026-12-17:** the System window's tab row was too crowded, so it is now **two windows**; the boss ladder lists **all bosses in families.json**; camps **wait for the Hollow Crown** (none built); a rank trial is to need **any boss raid of that rank** (NOT built: the owner asked how levels and ranks work first, so confirm before building it).
 
-- **Two windows, one class (`client/StatusScreen`):** `Page.board()` marks PARTY, RAIDS and BOSSES as the Hunter Board, opened with its own key (`BOARD`, default J, `StatusScreen.board()`); K keeps STATS, SKILLS, QUEST, JOB, ARMS, WORK and GUIDE. Each window shows only its own tabs and remembers its last page; a window's key closes it, the other key switches to the other window. The HUD's raid entrance hint names the board key.
+- **Two windows, one class (`client/StatusScreen`):** `Page.board()` marks PARTY, RAIDS and BOSSES as the Hunter Board, opened with its own key (`BOARD`, default H; J is Jobs+ in the pack, `StatusScreen.board()`); K keeps STATS, SKILLS, QUEST, JOB, ARMS, WORK and GUIDE. Each window shows only its own tabs and remembers its last page; a window's key closes it, the other key switches to the other window. The HUD's raid entrance hint names the board key.
 - **Boss ladder (`Bosses.java`, `client/BossLadder`, `Net.BossList`):** the server sends every installed boss from families.json with its base health on join and on data reload. The BOSSES page groups them by mod, weakest first, shows every name from the start, ticks a beaten boss and counts its kills; the list scrolls. A kill counts for the killer and for everyone paid a share of it (`Events.onDeath`). Kills live in the hunter's data under `bosses`.
 - **Checks:** server self-test 335 passed, 2 failed (the two flaky Grasp checks; 2 new boss checks pass); client test 217 passed, 0 failed, `sl-page-bosses-scale3.png` and the seven-tab System window looked at. The ladder was seen with stand-in monsters only: real mod names, about 80 rows and the mod headings are unseen. No boss has been killed in play.
 

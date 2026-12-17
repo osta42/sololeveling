@@ -33,7 +33,7 @@ public class SoloLevelingClient {
    }
 
    // The two answers to a System question (a ready check, a party summon).
-   public static final KeyMapping BOARD = new KeyMapping("key.solo_leveling.board", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, InputConstants.KEY_J, CATEGORY);
+   public static final KeyMapping BOARD = new KeyMapping("key.solo_leveling.board", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, InputConstants.KEY_H, CATEGORY);
    public static final KeyMapping ACCEPT = new KeyMapping("key.solo_leveling.accept", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, InputConstants.KEY_Y, CATEGORY);
    public static final KeyMapping DECLINE = new KeyMapping("key.solo_leveling.decline", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, InputConstants.KEY_N, CATEGORY);
 
