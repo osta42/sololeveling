@@ -173,6 +173,7 @@ public final class SelfTest {
       this.rings(level, player, data);
       this.spire(level, player, data);
       this.floors(level, player, data);
+      this.party(level, player, data);
       this.spawnRise(level, player, data);
       this.check("about a third of spawner creatures are swapped for the pack's dungeon creatures", Dungeons.swaps(0.1F) && !Dungeons.swaps(0.5F)
          && Dungeons.pick(level, level.getRandom()) != null);
@@ -1034,5 +1035,132 @@ int levelWas = data.level;
       old.putBoolean("migrated", true);
       this.check("a phase 1 save still loads", PlayerData.CODEC.codec().parse(net.minecraft.nbt.NbtOps.INSTANCE, old).result().map(d -> d.level == 7).orElse(false));
       data.extra = new net.minecraft.nbt.CompoundTag();
+   }
+
+   private static FakePlayer hunter(ServerLevel level, String name, FakePlayer beside, java.util.Map<java.util.UUID, net.minecraft.server.level.ServerPlayer> all) {
+      FakePlayer hunter = FakePlayerFactory.get(level, new com.mojang.authlib.GameProfile(java.util.UUID.nameUUIDFromBytes(("sl-test-" + name).getBytes()), name));
+      hunter.setData(SoloLeveling.DATA, new PlayerData());
+      hunter.setPos(beside.getX() + 2.0, beside.getY(), beside.getZ());
+      hunter.setHealth(hunter.getMaxHealth());
+      all.put(hunter.getUUID(), hunter);
+      return hunter;
+   }
+
+   /** Parties: open joining, the size limit, the XP split, ready checks, summons, leaving mid-fight, saving. */
+   private void party(ServerLevel level, FakePlayer player, PlayerData data) {
+      Party.reset();
+      java.util.Map<java.util.UUID, net.minecraft.server.level.ServerPlayer> all = new java.util.HashMap<>();
+      var lookupWas = Party.lookup;
+      Party.lookup = all::get;
+      var moverWas = Party.mover;
+      Party.mover = (hunter, world, x, y, z) -> hunter.setPos(x, y, z);
+      FakePlayer a = hunter(level, "Ash", player, all);
+      FakePlayer b = hunter(level, "Bryn", player, all);
+      FakePlayer c = hunter(level, "Cole", player, all);
+      FakePlayer d = hunter(level, "Dara", player, all);
+      FakePlayer e = hunter(level, "Eli", player, all);
+
+      // ---- making and joining
+      this.check("a hunter makes a party and leads it", Party.create(a) == Party.Result.OK && Party.of(a) != null && Party.of(a).leader.equals(a.getUUID()));
+      this.check("not a second one", Party.create(a) == Party.Result.IN_PARTY);
+      Party.Group group = Party.of(a);
+      b.setPos(a.getX() + 200.0, a.getY(), a.getZ());
+      this.check("too far away to join", Party.join(b, group) == Party.Result.TOO_FAR && Party.of(b) == null);
+      b.setPos(a.getX() + 2.0, a.getY(), a.getZ());
+      this.check("anyone nearby may join", Party.join(b, group) == Party.Result.OK && Party.sameParty(a, b));
+      this.check("four at most", Party.join(c, group) == Party.Result.OK && Party.join(d, group) == Party.Result.OK && group.size() == Party.MAX_SIZE
+         && Party.join(e, group) == Party.Result.FULL);
+      this.check("the page hears of a full party nearby", Party.state(e, true).near().size() == 1 && Party.state(e, true).near().getFirst().open() == 0
+         && Party.state(a, false).members().size() == 4 && Party.state(a, false).members().getFirst().is(Net.PartyState.LEADER));
+
+      // ---- XP: even inside a party, by damage between parties
+      for (FakePlayer hunter : new FakePlayer[] {a, b, c, d, e}) {
+         Sys.data(hunter).level = 50;
+         Sys.data(hunter).xp = 0L;
+      }
+      Zombie prey = EntityType.ZOMBIE.create(level);
+      prey.setPos(a.getX(), a.getY(), a.getZ());
+      Party.credit(prey, a, 20.0F);
+      Party.shareKill(a, prey, 400L);
+      this.check("a party's kill is split evenly (" + Sys.data(a).xp + ")", Sys.data(a).xp == 100L && Sys.data(b).xp == 100L && Sys.data(c).xp == 100L && Sys.data(d).xp == 100L);
+      Party.credit(prey, a, 20.0F);
+      Party.credit(prey, b, 10.0F);
+      Party.credit(prey, e, 10.0F);
+      Party.shareKill(b, prey, 400L);
+      this.check("between parties it follows the damage dealt (" + Sys.data(e).xp + ", " + Sys.data(a).xp + ")", Sys.data(e).xp == 100L && Sys.data(a).xp == 175L && Sys.data(d).xp == 175L);
+      d.setPos(a.getX() + 300.0, a.getY(), a.getZ());
+      Party.credit(prey, a, 5.0F);
+      Party.shareKill(a, prey, 300L);
+      this.check("a member far from the kill has no share", Sys.data(a).xp == 275L && Sys.data(d).xp == 175L);
+      d.setPos(a.getX() + 2.0, a.getY(), a.getZ());
+      Party.shareKill(e, prey, 60L);
+      this.check("a lone hunter's kill is all theirs", Sys.data(e).xp == 160L && Sys.data(a).xp == 275L);
+
+      // ---- ready check
+      boolean[] went = {false};
+      this.check("a lone hunter needs no check", Party.readyCheck(e, Party.GENERAL, 0, 0, () -> went[0] = true) && went[0]);
+      went[0] = false;
+      this.check("a party is asked first", Party.readyCheck(a, Party.RAID, 0, 0, () -> went[0] = true) && !went[0] && Party.readyState(group, b.getUUID()) == Party.WAITING
+         && Party.readyState(group, a.getUUID()) == Party.YES && Party.promptOf(b.getUUID()) != 0);
+      this.check("one check at a time", !Party.readyCheck(b, Party.RAID, 0, 0, () -> went[0] = true));
+      this.check("nobody answers for another", !Party.answer(c, Party.promptOf(b.getUUID()), true));
+      Party.answer(b, Party.promptOf(b.getUUID()), true);
+      Party.answer(c, Party.promptOf(c.getUUID()), true);
+      this.check("not until everyone is ready", !went[0] && Party.readyState(group, b.getUUID()) == Party.YES);
+      Party.answer(d, Party.promptOf(d.getUUID()), true);
+      this.check("everyone ready: it starts", went[0] && Party.readyState(group, b.getUUID()) == 0);
+      went[0] = false;
+      Party.readyCheck(a, Party.CAMP, 0, 0, () -> went[0] = true);
+      Party.answer(b, Party.promptOf(b.getUUID()), false);
+      this.check("one no ends the check", !went[0] && Party.readyState(group, c.getUUID()) == 0 && Party.promptOf(c.getUUID()) == 0);
+      Party.readyCheck(a, Party.FLOOR, 7, 0, () -> went[0] = true);
+      Party.answer(b, Party.promptOf(b.getUUID()), true);
+      for (int i = 0; i <= Party.READY_TICKS; i++) {
+         Party.onTick(null);
+      }
+      this.check("no answer in time counts as no", !went[0] && Party.readyState(group, c.getUUID()) == 0 && Party.promptOf(c.getUUID()) == 0);
+
+      // ---- summon
+      Party.crown = true;
+      a.setPos(100.0, a.getY(), 100.0);
+      b.setPos(120.0, a.getY(), 100.0);
+      c.setPos(4000.0, a.getY(), 100.0);
+      d.setPos(140.0, a.getY(), 100.0);
+      this.check("a summon asks the others, but not across the Hollow Crown's edge", Party.summon(a, Party.RAID, 0, 0) == 2 && Party.promptOf(c.getUUID()) == 0);
+      Party.answer(b, Party.promptOf(b.getUUID()), true);
+      Party.answer(d, Party.promptOf(d.getUUID()), false);
+      this.check("yes brings the hunter, no leaves them", Math.abs(b.getX() - 100.0) < 0.01 && Math.abs(d.getX() - 140.0) < 0.01 && Sys.data(b).num("summon.set") == 1);
+      this.check("afterwards they are sent back", Party.sendBack(b) && Math.abs(b.getX() - 120.0) < 0.01 && !Party.sendBack(b) && !Party.sendBack(d));
+      Party.crown = false;
+      for (FakePlayer hunter : new FakePlayer[] {a, b, c, d, e}) {
+         hunter.setPos(player.getX() + 2.0, player.getY(), player.getZ());
+      }
+
+      // ---- leaving, kicking, leading
+      this.check("only the leader removes a member", Party.kick(b, c.getUUID()) == Party.Result.NOT_LEADER && Party.kick(a, c.getUUID()) == Party.Result.OK && Party.of(c) == null
+         && group.size() == 3);
+      Party.engage(group);
+      this.check("nobody joins in the middle of a fight", Party.join(c, group) == Party.Result.FIGHTING && Party.kick(a, d.getUUID()) == Party.Result.FIGHTING);
+      double leftAt = d.getX();
+      this.check("leaving mid-fight: a spectator, where they stood", Party.leave(d) == Party.Result.OK && Party.of(d) == null && d.isSpectator() && Party.spectating(d)
+         && d.getX() == leftAt && Party.create(d) == Party.Result.FIGHTING);
+      Party.release(group);
+      this.check("when the fight ends they are on their feet again", Party.restore(d) && !d.isSpectator() && !Party.spectating(d) && !Party.restore(d));
+      this.check("the lead passes on when the leader leaves", Party.leave(a) == Party.Result.OK && group.leader.equals(b.getUUID()) && group.size() == 1 && !a.isSpectator());
+
+      // ---- saved with the world
+      Party.join(c, group);
+      var saved = new Party.Store().save(new net.minecraft.nbt.CompoundTag(), level.registryAccess());
+      Party.read(saved);
+      Party.Group loaded = Party.of(b);
+      this.check("parties survive a restart", loaded != null && loaded != group && loaded.leader.equals(b.getUUID()) && loaded.size() == 2 && Party.of(c) == loaded
+         && loaded.names.get(c.getUUID()).equals("Cole") && Party.of(a) == null);
+      Party.leave(b);
+      Party.leave(c);
+      this.check("an empty party is gone", Party.byId(loaded.id) == null && Party.state(e, true).near().isEmpty());
+
+      Party.reset();
+      Party.lookup = lookupWas;
+      Party.mover = moverWas;
    }
 }

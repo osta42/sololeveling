@@ -53,12 +53,14 @@ public class SoloLeveling {
       NeoForge.EVENT_BUS.register(Dungeons.class);
       NeoForge.EVENT_BUS.register(SpawnRise.class);
       NeoForge.EVENT_BUS.register(Mistward.class);
+      NeoForge.EVENT_BUS.register(Party.class);
       Mobs.init();
       Hunts.init();
       Affixes.init();
       ModItems.ITEMS.register(modBus);
       modBus.addListener(ModItems::creativeTab);
       NeoForge.EVENT_BUS.addListener(RegisterCommandsEvent.class, SoloLeveling::commands);
+      NeoForge.EVENT_BUS.addListener(RegisterCommandsEvent.class, Party::commands);
       if (Boolean.getBoolean("sololeveling.selftest")) {
          NeoForge.EVENT_BUS.register(new SelfTest());
          modBus.addListener(net.neoforged.neoforge.event.RegisterGameTestsEvent.class, event -> {

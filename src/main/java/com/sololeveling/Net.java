@@ -118,6 +118,106 @@ public final class Net {
       }
    }
 
+   /**
+    * Server to client: a yes or no question from the System (a ready check, a summon), or with kind
+    * {@link Party#PROMPT_CLOSE} the end of one. The answer comes back as {@link Actions#PROMPT_ANSWER}.
+    */
+   public record Prompt(int id, int kind, int purpose, int a, int b, int ticks, String who) implements CustomPacketPayload {
+      public static final Type<Prompt> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(SoloLeveling.MODID, "prompt"));
+      public static final StreamCodec<RegistryFriendlyByteBuf, Prompt> STREAM_CODEC = StreamCodec.of((buf, p) -> {
+         buf.writeVarInt(p.id);
+         buf.writeVarInt(p.kind);
+         buf.writeVarInt(p.purpose);
+         buf.writeInt(p.a);
+         buf.writeInt(p.b);
+         buf.writeVarInt(p.ticks);
+         buf.writeUtf(p.who, 64);
+      }, buf -> new Prompt(buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readInt(), buf.readInt(), buf.readVarInt(), buf.readUtf(64)));
+
+      @Override
+      public Type<Prompt> type() {
+         return TYPE;
+      }
+   }
+
+   /** Server to client: the hunter's party as it stands, and (when asked for) the parties near enough to join. */
+   public record PartyState(int id, java.util.List<Member> members, java.util.List<Near> near, int flags) implements CustomPacketPayload {
+      /** Member flags. */
+      public static final int LEADER = 1;
+      public static final int ONLINE = 2;
+      public static final int SAME_WORLD = 4;
+      public static final int DOWN = 8;
+      /** The member's answer in a ready check sits above the other flags: 0 none, then {@link Party#WAITING}, YES, NO. */
+      public static final int READY_SHIFT = 4;
+      /** Party flags. */
+      public static final int ENGAGED = 1;
+      public static final int CHECKING = 2;
+      /** The list of near parties in this packet is current (it is only sent when the page asks). */
+      public static final int WITH_NEAR = 4;
+
+      public record Member(java.util.UUID id, String name, int level, int rank, float health, int flags, int x, int z) {
+         public boolean is(int flag) {
+            return (this.flags & flag) != 0;
+         }
+
+         public int ready() {
+            return this.flags >> READY_SHIFT & 3;
+         }
+      }
+
+      /** A party within joining range: its leader's name, its size, how far, and whether it can be joined now. */
+      public record Near(int id, String leader, int size, int blocks, int open) {
+      }
+
+      public static final Type<PartyState> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(SoloLeveling.MODID, "party"));
+      public static final StreamCodec<RegistryFriendlyByteBuf, PartyState> STREAM_CODEC = StreamCodec.of((buf, p) -> {
+         buf.writeVarInt(p.id);
+         buf.writeVarInt(p.flags);
+         buf.writeVarInt(p.members.size());
+         for (Member m : p.members) {
+            buf.writeUUID(m.id);
+            buf.writeUtf(m.name, 64);
+            buf.writeVarInt(m.level);
+            buf.writeVarInt(m.rank);
+            buf.writeFloat(m.health);
+            buf.writeVarInt(m.flags);
+            buf.writeInt(m.x);
+            buf.writeInt(m.z);
+         }
+         buf.writeVarInt(p.near.size());
+         for (Near n : p.near) {
+            buf.writeVarInt(n.id);
+            buf.writeUtf(n.leader, 64);
+            buf.writeVarInt(n.size);
+            buf.writeVarInt(n.blocks);
+            buf.writeVarInt(n.open);
+         }
+      }, buf -> {
+         int id = buf.readVarInt();
+         int flags = buf.readVarInt();
+         java.util.List<Member> members = new java.util.ArrayList<>();
+         for (int i = buf.readVarInt(); i > 0; i--) {
+            members.add(new Member(buf.readUUID(), buf.readUtf(64), buf.readVarInt(), buf.readVarInt(), buf.readFloat(), buf.readVarInt(), buf.readInt(), buf.readInt()));
+         }
+         java.util.List<Near> near = new java.util.ArrayList<>();
+         for (int i = buf.readVarInt(); i > 0; i--) {
+            near.add(new Near(buf.readVarInt(), buf.readUtf(64), buf.readVarInt(), buf.readVarInt(), buf.readVarInt()));
+         }
+         return new PartyState(id, members, near, flags);
+      });
+
+      @Override
+      public Type<PartyState> type() {
+         return TYPE;
+      }
+   }
+
+   /** Set by the client entry point. */
+   public static java.util.function.Consumer<Prompt> clientPrompt = prompt -> {
+   };
+   public static java.util.function.Consumer<PartyState> clientParty = state -> {
+   };
+
    /** Set by the client entry point: opens the floor menu. */
    public static java.util.function.IntConsumer clientMenu = cleared -> {
    };
@@ -141,5 +241,7 @@ public final class Net {
       });
       registrar.playToClient(SystemMessage.TYPE, SystemMessage.STREAM_CODEC, (payload, context) -> client.accept(payload));
       registrar.playToClient(SpireMenu.TYPE, SpireMenu.STREAM_CODEC, (payload, context) -> clientMenu.accept(payload.cleared()));
+      registrar.playToClient(Prompt.TYPE, Prompt.STREAM_CODEC, (payload, context) -> clientPrompt.accept(payload));
+      registrar.playToClient(PartyState.TYPE, PartyState.STREAM_CODEC, (payload, context) -> clientParty.accept(payload));
    }
 }
