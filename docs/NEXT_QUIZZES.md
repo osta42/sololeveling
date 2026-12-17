@@ -1,6 +1,6 @@
 # Quiz sheets for the next features (prepared 2026-12-17, nothing built)
 
-Each sheet is a quiz for the owner. Answer in chat; the answers are written into the design doc and only then built. Lines marked *(Claude)* are suggestions.
+**Answered 2026-12-17: the owner accepted every *(Claude)* line ("all of those are settled, start building them"). The questions without a *(Claude)* line (loot chests, boss materials, the boss per rank trial) are still open.** Each sheet is a quiz for the owner. Lines marked *(Claude)* were the suggestions.
 
 ## 1. Party system
 What a party is:

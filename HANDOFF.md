@@ -427,3 +427,20 @@ Nothing here is built. Each item gets its own short quiz before it is built (own
 - **Shared foundations first**, picked by the owner: party system (make or join, ready checks, summon prompts, XP split); monster families (one data file sorting every pack mob, used by camps, gates and Spire floors); structure catalogue (the raid / site / scenery grading of every dungeon mod, research only); raid screens (entrance panel, tracker, results, dungeon log).
 - **Payoffs, each to be quizzed before building:** boss ladder page with first-kill announcements; per-player loot chests (needs a Lootr-style mod, a download that needs a yes); one Silent Gear material per boss; rank trials that require a named boss.
 - The locked designs are in docs/HOLLOW_CROWN.md (camps) and docs/RAIDS.md (found dungeons, gates), committed 2026-12-17.
+
+## Overnight build (2026-12-17): the four shared foundations
+**Owner, 2026-12-17, about docs/NEXT_QUIZZES.md: "all of those are settled, start building them and then auto resume when usage runs out".** Read as: every *(Claude)* line in the sheets is accepted, and that is the go-ahead to build the four shared foundations. The payoffs that have no *(Claude)* answer stay open and are NOT built: per-player loot chests (a download, needs its own yes), which bosses get a Silent Gear material, which boss each rank trial needs.
+
+The accepted answers:
+- **Party:** 4 hunters at most; open to anyone nearby; a ready check is required before any shared raid, camp or floor starts; XP even inside a party and by contribution between parties; a hunter who leaves mid-fight stays where they are as a spectator.
+- **Monster families:** undead, beasts, constructs, drakes, frost, flame, forest, void; Claude drafts the file from the pack's mobs and the owner corrects it; unsorted mobs are left out of camps and gates.
+- **Structure catalogue:** unclear structures are decided by the owner one by one; Deadly Deadly Dungeon's spawner pieces are not counted.
+- **Raid screens:** a new tab in the System window; the tracker is a box on the HUD like the hunt box; results are a short summary box.
+- **Boss ladder (payoff, not started):** locked bosses shown by name. **Rank trials by boss:** ranks C to S; which boss per rank is open.
+
+Order of work and state (update this list as each lands):
+1. Shades and the Summoner job cut (directed 2026-12-17, never started by its own session; done here first because the window's tab row is full and the party and raid pages need the room): **in progress**
+2. Party system: not started
+3. Monster families (`data/solo_leveling/families.json`, review sheet docs/FAMILIES.md): draft being made by a background agent
+4. Structure catalogue (docs/STRUCTURES.md, docs/structure-catalogue.tsv, tools/Catalogue.java): being made by a background agent
+5. Raid screens: not started
