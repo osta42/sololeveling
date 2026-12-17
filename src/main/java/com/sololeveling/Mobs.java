@@ -60,11 +60,16 @@ public final class Mobs {
       return entity.hasData(LEVEL) ? entity.getData(LEVEL) : 0;
    }
 
-   /** The level a creature spawning here gets, before the random spread. */
-   static int levelFor(int nearestPlayerLevel, double distanceFromSpawn, boolean nether, boolean end, Events.Category category) {
-      int zone = end ? 15 : nether ? 8 : (int)Math.min(15.0, distanceFromSpawn / 400.0);
+   /**
+    * The level a creature spawning here gets, before the random spread. The land has a level of its own, set by how far
+    * it is from the centre (see Rings); the nearest hunter's level can raise it but never lower it. A negative distance
+    * means the land has no level (the End, or the rings switched off).
+    */
+   static int levelFor(int nearestPlayerLevel, double distanceFromCentre, boolean nether, boolean end, Events.Category category) {
+      int land = end || distanceFromCentre < 0.0 ? 0 : Rings.zoneLevel(distanceFromCentre);
+      int zone = end ? 15 : nether ? 8 : 0;
       int bonus = category == Events.Category.BOSS ? 8 : category == Events.Category.ELITE ? 3 : 0;
-      return Math.clamp(nearestPlayerLevel + zone + bonus, 1, MAX_LEVEL);
+      return Math.clamp(Math.max(nearestPlayerLevel, land) + zone + bonus, 1, MAX_LEVEL);
    }
 
    /** Gives the creature its level and the health and damage that go with it. */
@@ -123,8 +128,7 @@ public final class Mobs {
       }
       Player near = level.getNearestPlayer(mob, 128.0);
       int playerLevel = near instanceof ServerPlayer player ? Sys.data(player).level : 1;
-      BlockPos spawn = level.getRespawnData().globalPos().pos();
-      double distance = Math.sqrt(mob.distanceToSqr(spawn.getX(), mob.getY(), spawn.getZ()));
+      double distance = Rings.ENABLED ? Rings.distance(level, mob.getX(), mob.getZ()) : -1.0;
       int base = levelFor(playerLevel, distance, level.dimension() == Level.NETHER, level.dimension() == Level.END, category);
       setLevel(mob, rollLevel(base, mob.getRandom().nextFloat(), mob.getRandom().nextFloat()));
    }

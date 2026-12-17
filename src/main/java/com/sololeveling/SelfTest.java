@@ -156,6 +156,7 @@ public final class SelfTest {
       this.affixes(level, player, data);
       this.meals(level, player, data);
       this.gates(level, player, data);
+      this.rings(level, player, data);
       this.skills(level, player, data);
       this.phase4(level, player, data);
       this.phase5(level, player, data);
@@ -288,9 +289,11 @@ public final class SelfTest {
    /** Phase 5: enemy levels, posture and stagger, dodge, parry, rank trials. */
    private void phase5(ServerLevel level, FakePlayer player, PlayerData data) {
       // ---- enemy levels
-      this.check("enemies match the hunter near home", Mobs.levelFor(50, 0.0, false, false, Events.Category.MONSTER) == 50);
-      this.check("far lands, the End and bosses run higher", Mobs.levelFor(50, 4000.0, false, false, Events.Category.MONSTER) == 60
-         && Mobs.levelFor(50, 0.0, false, true, Events.Category.BOSS) == 73 && Mobs.levelFor(100, 0.0, true, false, Events.Category.ELITE) == 111);
+      this.check("enemies match the hunter on the outer ring", Mobs.levelFor(50, 30000.0, false, false, Events.Category.MONSTER) == 50
+         && Mobs.levelFor(50, -1.0, false, false, Events.Category.MONSTER) == 50);
+      this.check("the land nearer the centre, the End and bosses run higher", Mobs.levelFor(5, 15000.0, false, false, Events.Category.MONSTER) == 50
+         && Mobs.levelFor(50, 0.0, false, true, Events.Category.BOSS) == 73 && Mobs.levelFor(100, 30000.0, true, false, Events.Category.ELITE) == 111
+         && Mobs.levelFor(1, 0.0, false, false, Events.Category.MONSTER) == 100);
       var zombie = net.minecraft.world.entity.EntityTypes.ZOMBIE.create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
       zombie.snapTo(player.getX() + 2.0, player.getY(), player.getZ(), 0.0F, 0.0F);
       double health = zombie.getMaxHealth();
@@ -771,6 +774,26 @@ public final class SelfTest {
       this.check("leaving a gate fails it and takes its creatures away", Gates.state(player) == 0);
       player.setPos(home.x, home.y, home.z);
       Sys.setLevel(player, levelWas);
+   }
+
+   private void rings(ServerLevel level, FakePlayer player, PlayerData data) {
+      this.check("the land is level 1 on the outer ring and 100 at the Spire", Rings.zoneLevel(30000.0) == 1 && Rings.zoneLevel(40000.0) == 1 && Rings.zoneLevel(15000.0) == 50
+         && Rings.zoneLevel(0.0) == 100 && Rings.zoneLevel(3000.0) == 90);
+      this.check("seven rings from the Spire outwards", Rings.ringAt(500.0) == Rings.Ring.SPIRE_GROUNDS && Rings.ringAt(1000.0) == Rings.Ring.CROWNLANDS
+         && Rings.ringAt(12000.0) == Rings.Ring.STORMBELT && Rings.ringAt(29000.0) == Rings.Ring.GREENMARCH && Rings.ringAt(90000.0) == Rings.Ring.GREENMARCH);
+      int[] start = Rings.startPoint(Math.PI / 2.0);
+      this.check("hunters start 30,000 blocks out", start[0] == 0 && start[1] == 30000
+         && Math.abs(Math.hypot(Rings.startPoint(1.0)[0], Rings.startPoint(1.0)[1]) - 30000.0) < 2.0);
+      this.check("no flying within 1,000 blocks of the Spire, in the overworld", Rings.noFly(level, 600.0, 700.0) && !Rings.noFly(level, 800.0, 700.0)
+         && Rings.distance(level, 300.0, 400.0) == 500.0);
+      var horse = EntityTypes.HORSE.create(level, EntitySpawnReason.COMMAND);
+      horse.snapTo(player.getX() + 2.0, player.getY(), player.getZ() + 2.0, 0.0F, 0.0F);
+      level.addFreshEntity(horse);
+      var hit = new net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent(horse,
+         new net.neoforged.neoforge.common.damagesource.DamageContainer(level.damageSources().generic(), 10.0F));
+      Rings.onIncoming(hit);
+      this.check("a riderless horse takes the full blow", hit.getAmount() == 10.0F);
+      horse.discard();
    }
 
    private void work(ServerLevel level, FakePlayer player, PlayerData data) {

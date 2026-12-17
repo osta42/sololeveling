@@ -50,6 +50,14 @@ The owner asked for dual wielding "like SAO". Two-weapon attacks themselves come
 - The Skills page rows are 21 px apart so six fit. Server self-test 180 passed, client 235 passed; the Skills page screenshot was reviewed.
 - Not seen: the burst in real play (animation is a plain arm swing per cut), and balance.
 
+## The Spire begins: rings (2026-12-16, version 2.7.0, installed)
+See "The Spire" at the end of DESIGN.md for the brief, the form answers and the step table (S1 and S2 done).
+- `Rings`: everything is measured from 0,0. `ENABLED` is false under both self-tests (their world sits on the centre), so in tests `Mobs.onJoin` passes distance -1 (no land level).
+- First login in a world (`ring.placed` unset, under 10 s played, level 1): teleported to a random point at radius 30,000 on the overworld surface (looks outwards for land if it is water) and given a forced respawn point there. An existing save is left alone.
+- No-fly inside radius 1,000 (overworld, not Creative): gliding stops; a non-horse mount off the ground for 2 s drops its rider with Slow Falling.
+- Horses: +30% speed while a hunter rides (transient modifier `rider`), half damage.
+- Server self-test 246 passed. Nothing here can be tested headless beyond the maths: the teleport, the no-fly check and the horse bonus are unplayed.
+
 ## Gates (2026-12-16, version 2.6.0, installed)
 `Gates`: per-player rift (not saved; a restart or logout closes it). `open` places it with `Hunts.findSpot`; rank is the hunter's or, 15% of the time, one above; 6% are red. Walking within 2.5 blocks enters: waves of `waveSize` creatures from a per-rank vanilla pool at `mobLevel`, the last with a Gate Lord (from the hunt tags, double health, 2 affixes, 3 if red). 6 minutes to clear, 48-block leash. Reward `Gates.reward` (80% of the basis, x1.5 if it outranked the hunter, x2 red) plus 1 or 2 Skill Runes for those. Not entered in 8 minutes with the hunter within 64 blocks: a dungeon break (one loose wave). The rift is drawn with dust and reverse-portal particles every 4 ticks. HUD box `HuntHud.renderGate` under the hunt box. `/system gate <player> [red]`.
 - Server self-test 241 passed. No client run for this: the gate box reuses the hunt box layout, but neither it nor the rift has been looked at.
