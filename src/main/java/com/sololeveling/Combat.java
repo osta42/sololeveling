@@ -277,4 +277,137 @@ public final class Combat {
       player.syncData(SoloLeveling.DATA);
       return true;
    }
+
+   // ---------------------------------------------------------------- air step, plunge
+
+   public static final int AIR_STEP_COST = 15;
+   public static final int PLUNGE_COST = 20;
+   /** The drop a plunge needs under the hunter, in blocks. */
+   public static final double PLUNGE_HEIGHT = 3.0;
+   public static final double PLUNGE_RADIUS = 3.5;
+   /** Hunters who have used their air step and not landed since. */
+   private static final java.util.Set<UUID> AIR_STEPPED = new java.util.HashSet<>();
+   /** Plunging hunters: the height they began at, and the tick it began. */
+   private static final Map<UUID, double[]> PLUNGING = new HashMap<>();
+
+   private static boolean spend(ServerPlayer player, PlayerData data, int cost) {
+      long now = player.level().getGameTime();
+      float stamina = stamina(data, now);
+      if (stamina < cost) {
+         return false;
+      }
+      data.num("stamina.used", Math.round(STAMINA_MAX - (stamina - cost)));
+      data.time("stamina.t", now);
+      return true;
+   }
+
+   private static boolean airborne(ServerPlayer player) {
+      return !player.onGround() && !player.isPassenger() && !player.getAbilities().flying && !player.isFallFlying() && !player.isInWater() && !player.onClimbable();
+   }
+
+   /**
+    * A second jump in mid-air, once per leap. {@code angle} is the way to go, in degrees clockwise from the facing;
+    * anything outside 0 to 359 is straight up.
+    */
+   public static boolean airStep(ServerPlayer player, int angle) {
+      PlayerData data = Sys.data(player);
+      if (!airborne(player) || AIR_STEPPED.contains(player.getUUID()) || PLUNGING.containsKey(player.getUUID()) || !spend(player, data, AIR_STEP_COST)) {
+         return false;
+      }
+      AIR_STEPPED.add(player.getUUID());
+      double push = angle >= 0 && angle < 360 ? 0.5 : 0.0;
+      double yaw = Math.toRadians(player.getYRot() + angle);
+      Skills.launch(player, new Vec3(-Math.sin(yaw) * push, 0.62, Math.cos(yaw) * push));
+      player.resetFallDistance();
+      player.level().sendParticles(ParticleTypes.CLOUD, player.getX(), player.getY(), player.getZ(), 8, 0.25, 0.02, 0.25, 0.01);
+      player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 0.4F, 1.6F);
+      player.syncData(SoloLeveling.DATA);
+      return true;
+   }
+
+   /** How far the nearest floor is under the hunter, up to 24 blocks. */
+   static double heightAbove(ServerPlayer player) {
+      Vec3 from = player.position();
+      var hit = player.level().clip(new net.minecraft.world.level.ClipContext(from, from.add(0.0, -24.0, 0.0),
+         net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.ANY, player));
+      return hit.getType() == net.minecraft.world.phys.HitResult.Type.MISS ? 24.0 : from.y - hit.getLocation().y;
+   }
+
+   /** Drops straight down, hard. The landing hits everything around it and costs no fall damage. */
+   public static boolean plunge(ServerPlayer player) {
+      PlayerData data = Sys.data(player);
+      if (!airborne(player) || PLUNGING.containsKey(player.getUUID()) || heightAbove(player) < PLUNGE_HEIGHT || !spend(player, data, PLUNGE_COST)) {
+         return false;
+      }
+      PLUNGING.put(player.getUUID(), new double[]{player.getY(), player.level().getGameTime()});
+      Skills.launch(player, new Vec3(0.0, -1.8, 0.0));
+      player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.TRIDENT_RIPTIDE_1.value(), SoundSource.PLAYERS, 0.5F, 0.8F);
+      player.syncData(SoloLeveling.DATA);
+      return true;
+   }
+
+   public static boolean plunging(Player player) {
+      return PLUNGING.containsKey(player.getUUID());
+   }
+
+   /** What a landing does to each creature in reach: 60% of a hit, plus 10% per block fallen, to twice a hit. */
+   public static float plungeDamage(float hit, double fallen) {
+      return hit * (float)Math.clamp(0.6 + 0.1 * fallen, 0.6, 2.0);
+   }
+
+   /** The landing: damage and posture to everything in reach, thrown back a little. Returns how many it hit. */
+   static int land(ServerPlayer player, double fallen) {
+      PLUNGING.remove(player.getUUID());
+      ServerLevel level = player.level();
+      float damage = plungeDamage(Skills.handDamage(player, InteractionHand.MAIN_HAND), fallen);
+      int hit = 0;
+      for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(PLUNGE_RADIUS, 1.5, PLUNGE_RADIUS),
+         e -> e != player && e.isAlive() && !(e instanceof Player) && !Shades.isShade(e) && !(e instanceof net.minecraft.world.entity.decoration.ArmorStand))) {
+         if (target.hurtServer(level, level.damageSources().playerAttack(player), damage)) {
+            hit++;
+            addPosture(target, damage * 1.5F, player);
+            Vec3 away = target.position().subtract(player.position()).multiply(1.0, 0.0, 1.0);
+            away = away.lengthSqr() < 1.0E-4 ? Vec3.ZERO : away.normalize().scale(0.5);
+            target.push(away.x, 0.35, away.z);
+         }
+      }
+      level.sendParticles(ParticleTypes.EXPLOSION, player.getX(), player.getY() + 0.2, player.getZ(), 3, 0.8, 0.1, 0.8, 0.0);
+      level.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, player.getX(), player.getY() + 0.1, player.getZ(), 18, 1.4, 0.05, 1.4, 0.02);
+      level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.MACE_SMASH_GROUND_HEAVY, SoundSource.PLAYERS, 0.8F, 0.9F);
+      return hit;
+   }
+
+   /** Landings: the air step comes back, and a plunge lands. */
+   @SubscribeEvent
+   public static void onPlayerTick(net.neoforged.neoforge.event.tick.PlayerTickEvent.Post event) {
+      if (!(event.getEntity() instanceof ServerPlayer player) || AIR_STEPPED.isEmpty() && PLUNGING.isEmpty()) {
+         return;
+      }
+      double[] plunge = PLUNGING.get(player.getUUID());
+      if (plunge != null) {
+         player.resetFallDistance();
+         if (player.onGround() || player.isInWater()) {
+            land(player, Math.max(0.0, plunge[0] - player.getY()));
+         } else if (player.level().getGameTime() - (long)plunge[1] > 100L) {
+            PLUNGING.remove(player.getUUID());
+         }
+      }
+      if (player.onGround() || player.isInWater() || player.onClimbable()) {
+         AIR_STEPPED.remove(player.getUUID());
+      }
+   }
+
+   /** A plunge costs no fall damage. */
+   @SubscribeEvent
+   public static void onFall(net.neoforged.neoforge.event.entity.living.LivingFallEvent event) {
+      if (event.getEntity() instanceof ServerPlayer player && PLUNGING.containsKey(player.getUUID())) {
+         event.setCanceled(true);
+      }
+   }
+
+   @SubscribeEvent
+   public static void onLogout(net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent event) {
+      AIR_STEPPED.remove(event.getEntity().getUUID());
+      PLUNGING.remove(event.getEntity().getUUID());
+   }
 }

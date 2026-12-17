@@ -49,6 +49,35 @@ public class SoloLevelingClient {
       return Math.floorMod((int)Math.round(Math.toDegrees(Math.atan2(r, f))), 360);
    }
 
+   private static boolean jumpWas;
+   private static boolean sneakWas;
+   private static boolean groundWas = true;
+
+   /**
+    * Jump pressed again in mid-air is an air step; sneak pressed in mid-air is a plunge. The server checks both again.
+    * The jump that leaves the ground is not an air step, and neither is anything a flier or a glider presses.
+    */
+   private static void airMoves(Minecraft mc) {
+      boolean jump = mc.options.keyJump.isDown();
+      boolean sneak = mc.options.keyShift.isDown();
+      var player = mc.player;
+      if (player != null && mc.gui.screen() == null) {
+         boolean free = !player.onGround() && !groundWas && !player.getAbilities().mayfly && !player.isFallFlying() && !player.isInWater() && !player.onClimbable()
+            && !player.isPassenger() && !player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST).has(net.minecraft.core.component.DataComponents.GLIDER);
+         if (free && jump && !jumpWas) {
+            boolean moving = mc.options.keyUp.isDown() || mc.options.keyDown.isDown() || mc.options.keyLeft.isDown() || mc.options.keyRight.isDown();
+            int angle = moving ? dodgeAngle(mc.options.keyUp.isDown(), mc.options.keyDown.isDown(), mc.options.keyLeft.isDown(), mc.options.keyRight.isDown()) : 360;
+            net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(new Net.Action(com.sololeveling.Actions.AIR_STEP, angle, 0));
+         }
+         if (free && sneak && !sneakWas) {
+            net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(new Net.Action(com.sololeveling.Actions.PLUNGE, 0, 0));
+         }
+         groundWas = player.onGround();
+      }
+      jumpWas = jump;
+      sneakWas = sneak;
+   }
+
    /** Keys that only ask the server for something. */
    private static void actionKey(Minecraft mc, KeyMapping key, int op) {
       while (key.consumeClick()) {
@@ -81,6 +110,7 @@ public class SoloLevelingClient {
                mc.gui.setScreen(new StatusScreen());
             }
          }
+         airMoves(mc);
          actionKey(mc, BIND, com.sololeveling.Actions.SHADE_BIND);
          actionKey(mc, CALL, com.sololeveling.Actions.SHADE_CALL);
          actionKey(mc, PARRY, com.sololeveling.Actions.PARRY);

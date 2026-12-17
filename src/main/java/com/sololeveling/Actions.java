@@ -27,6 +27,9 @@ public final class Actions {
    public static final int PARRY = 9;
    /** Begin the trial for the next rank. */
    public static final int RANK_TRIAL = 10;
+   /** a = direction in degrees clockwise from the facing, or 360 for straight up. */
+   public static final int AIR_STEP = 11;
+   public static final int PLUNGE = 12;
 
    private Actions() {
    }
@@ -54,6 +57,8 @@ public final class Actions {
          case DODGE -> Combat.dodge(player, Math.floorMod(a, 360));
          case PARRY -> Combat.parry(player);
          case RANK_TRIAL -> Trials.begin(player);
+         case AIR_STEP -> Combat.airStep(player, a);
+         case PLUNGE -> Combat.plunge(player);
          default -> {
          }
       }

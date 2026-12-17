@@ -370,6 +370,36 @@ public final class SelfTest {
       this.check("no dodge without the stamina", !Combat.dodge(player, 0));
       Sys.allocate(player, Stat.AGILITY, 60);
       this.check("Agility makes it cheaper", Combat.dodgeCost(data) == 15);
+      // ---- air step, plunge
+      data.num("stamina.used", 0);
+      data.time("stamina.t", 0L);
+      player.setOnGround(true);
+      this.check("no air step from the ground", !Combat.airStep(player, 0));
+      player.setOnGround(false);
+      player.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+      this.check("an air step lifts and pushes, for 15 stamina", Combat.airStep(player, 0) && player.getDeltaMovement().y > 0.6
+         && player.getDeltaMovement().horizontalDistance() > 0.45 && Combat.stamina(data, level.getGameTime()) == 85.0F);
+      this.check("one air step a leap", !Combat.airStep(player, 0));
+      player.setOnGround(true);
+      Combat.onPlayerTick(new net.neoforged.neoforge.event.tick.PlayerTickEvent.Post(player));
+      player.setOnGround(false);
+      player.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+      this.check("landing gives it back; with no direction it goes straight up", Combat.airStep(player, 360) && player.getDeltaMovement().horizontalDistance() < 1.0E-6);
+      player.setOnGround(true);
+      Combat.onPlayerTick(new net.neoforged.neoforge.event.tick.PlayerTickEvent.Post(player));
+      this.check("a plunge hits harder the further it fell", Combat.plungeDamage(10.0F, 0.0) == 6.0F && Math.abs(Combat.plungeDamage(10.0F, 6.0) - 12.0F) < 1.0E-4F
+         && Combat.plungeDamage(10.0F, 50.0) == 20.0F);
+      var dummy = EntityTypes.HUSK.create(level, EntitySpawnReason.COMMAND);
+      dummy.snapTo(player.getX() + 2.0, player.getY(), player.getZ(), 0.0F, 0.0F);
+      level.addFreshEntity(dummy);
+      Mobs.setLevel(dummy, 60);
+      float dummyHealth = dummy.getHealth();
+      zombie.setInvulnerable(true);
+      int struck = Combat.land(player, 8.0);
+      zombie.setInvulnerable(false);
+      this.check("the landing hits what stands around it (" + struck + ", " + (dummyHealth - dummy.getHealth()) + ")", struck >= 1 && dummy.getHealth() < dummyHealth
+         && !Combat.plunging(player));
+      dummy.discard();
       Skills.IFRAMES.remove(player.getUUID());
 
       // ---- parry
