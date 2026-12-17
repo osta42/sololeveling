@@ -83,20 +83,48 @@ State at the end of this session:
 3. The 26.2 instance `New instance (1)` stays as it is, as a fallback. Solo Leveling 2.9.3 is installed there. It was never launched after 2026-12-16's changes.
 4. Owner's advice asked and given: use Fable for the backport, a fresh session to keep cost down, batch requests.
 
-## NEXT STEP: build the Hollow Crown foundation (design approved 2026-12-16, nothing built)
+## Hollow Crown: foundation built, waiting for the owner's review (2026-12-16)
+The mod is the Gradle subproject `hollowcrown/` (mod id `hollow_crown`, NeoForge 21.1.268, JDK 21), jar `hollowcrown/build/libs/hollow-crown-1.21.1-neoforge-0.1.0.jar` (`gradle --offline :hollowcrown:jar`). **Not installed; installing needs the owner's yes after they have looked at the screenshots.** A second session ("Modpack design feedback") had started the same work in this checkout and was stopped at the owner's word; this session took over its files.
+
+**Terrain proof: both points pass.** `gradle --offline :hollowcrown:runProofServer -Pseed=N` (add `-PnoHeight` to leave the build limit at y 320) starts a headless server with a normal world and Tectonic 3.0.28, Terralith 2.6.2 and Lithostitched from `hollowcrown/run/proof/mods` (copied from the pack, not committed), generates 8 by 8 chunks at eleven sites and writes `run/proof/proof-<seed>-tall.txt`.
+- (a) Seeds 1 and 2 give the same checksum of every block and biome at all seven sites inside the region, and different ones at the four outside.
+- (b) Build limit y -64 to 736 with the terrain generator still at y -64 to 320, on top of Tectonic. Whole-chunk time outside the region, tall against y 320: 163 against 159 ms, 112 against 112, 103 against 99 (first chunks of a cold server, features and light included), so the extra empty layers cost 0 to 4%. Region chunks take 6 to 14 ms because the seed's terrain is never made there.
+- Height-image route: the whole region as a 16-bit image at one pixel a block (6144 by 6144) is 3.8 MB (`java -cp hollowcrown/build/classes/java/main hollowcrown/tools/ExportHeight.java out.png`), so jar size is no obstacle. WorldPainter's scripting notes say it takes 16-bit height maps and a settable upper build limit; that it handles y 736 over this area is NOT tested, because the program is a download the owner has to approve. The mod does not read a height image yet.
+
+**What is built** (all in `hollowcrown/src/main/java/com/hollowcrown`):
+- `Terrain`: the ground as a pure function of x and z with its own noise. Greywaste y 72 to 100, the horseshoe range (Frost to y 501, Ember 449 flat-topped with ravines, Verdant 393 terraced, west shoulders 460), the Royal Pass in three S-bends, Frost switchbacks, Ember ravine trail, Verdant valley trail (`routeAngle`), valley rim hills, four lakes and two rivers at y 97 (`LAKES`, `RIVERS`).
+- `Camps`: the 28 camp positions (8 edge at 2,900 blocks, 5 on each route) and 16 signposts; the ground is levelled at each camp.
+- `Fill`: writes chunks straight into sections. Ash (light grey and grey concrete powder, gravel, tuff), autumn turf (grass, podzol, coarse dirt), banded bare rock, bedrock roof at y 79 under the valley, no caves. `Fill.blend` bends the seed's terrain to ours over 256 blocks outside the fog wall and lifts sea floor to land.
+- `Marks`: placeholders. Palace wall at 295 to 300 blocks with four gate gaps and gate towers, a lit stone pad on each camp, lantern signposts.
+- Biomes `hollow_crown:greywaste`, `range`, `valley` (data files) carry the grass and sky colours.
+- Mixins: `NoiseGeneratorMixin` (terrain, biomes, no surface rules, no carvers inside), `ChunkGeneratorMixin` (no structures within 3,416 blocks, no features inside), `GameTestServerMixin` (proof run only).
+- `Spire.baseFor` in Solo Leveling now lets the tower's ground floor sit as high as the build limit allows (79 under y 320 as before), so today's tower stands on the y 100 palace ground instead of in a pit. Compiled; not run together with Hollow Crown.
+- Pictures: `docs/hollow-crown-terrain.png` is the real height function from above (`tools/RenderMap.java`); in-game views are in `docs/shots/hollow-crown/` (`gradle --offline :hollowcrown:runShotsClient`, window on the primary display, about seven minutes).
+
+**Seen in the first screenshot run (2026-12-16, seed 1, no terrain mods, render distance 24):** the region generates and loads in a real client; the three biomes are ours; wall, gate towers, camp pads and signposts stand where planned. Faults seen: the valley turf reads mustard-olive rather than gold; the land is bare and plain without trees; where the fog wall will stand, the seed's grass meets our ash along chunk edges in steps (chunks that straddle the wall keep the seed's surface); the mountains only show from close by at this render distance. Four camera positions were bad (`royal-pass-inside` and `ember-ravine` inside rock, `frost-from-north` above the clouds, `great-lake` facing away) and want new coordinates in `client/Shots.java`.
+
+**Not done or not checked:**
+- The owner has not reviewed anything yet. The shapes are a first pass for them to change.
+- Trees (autumn forest, dead trees) are not placed: nothing grows inside the region because features are switched off there.
+- Stepped waterfalls and water in the mountains; the rivers start at the valley's rim.
+- The tower and Hollow Crown have never run in one game; nor has the full pack with this jar. Distant Horizons and shaders unchecked.
+- The proof compares 448 chunks, not all 110,000 of the region.
+- Building and digging rules, the fog wall, camps that work: later steps, as the design says.
+
+**Next:** show the owner the pictures and take their changes. When they approve, give them the reminder below.
+
+## Hollow Crown: the original brief for the foundation (kept for the reminder)
 The owner approved the design and said a new session should read it and start. **Read docs/HOLLOW_CROWN.md first (the whole design) and look at docs/hollow-crown-map.svg.** DESIGN.md "The centre region" is only the history of how it was decided.
 
 What the go-ahead covers: the foundation, as listed under "Build order" in docs/HOLLOW_CROWN.md. It does NOT cover installing anything into the instance: the owner reviews screenshots and an overview first, and every install still needs an explicit yes. An earlier session started building before the design was settled and was stopped, so build what the document says and nothing beyond it.
 
-**Terrain proof: DONE 2026-12-16 (step 1 below), headless, never seen in game.** The mod is the Gradle subproject `hollowcrown/` (mod id `hollow_crown`, 0.1.0, `gradle --offline :hollowcrown:jar`). Not installed anywhere.
+**Notes from the first proof run (the terrain has been reshaped since; see the section above).** The mod is the Gradle subproject `hollowcrown/` (mod id `hollow_crown`, 0.1.0, `gradle --offline :hollowcrown:jar`). Not installed anywhere.
 - Run: `gradle --offline :hollowcrown:runProofServer -Pseed=N` (add `-PnoHeight` for the normal build limit). A test-only mixin makes the headless game-test server create a normal world with that seed; `Proof` generates 8 by 8 whole chunks at 11 sites and writes checksums of every block and biome to `hollowcrown/run/proof/proof-<seed>-<tall|vanilla>.txt`. The run deletes `run/proof/world` first: a kept world hands back the last run's chunks (this made the first comparison void). Tectonic 3.0.28, Terralith 2.6.2 and Lithostitched, with the pack's `tectonic.json` and `terralith.json`, are copied into `hollowcrown/run/proof/mods` and `config` (not committed).
 - (a) Seeds 1 and 2: all seven sites inside the region (Greywaste, Frost, Ember, Verdant, Royal Pass, valley, palace) have identical checksums; the three far sites and the blend band differ, as they should.
 - (b) Build limit y -64 to 736 with the terrain generator still at y -64 to 320. Tectonic leaves height alone while its `max_y`/`min_y` are the vanilla 320/-64 (`SetHeightLimitsModifier` returns early), so our `data/minecraft/dimension_type/overworld.json` (height 800) simply applies. If the owner ever raises Tectonic's `max_y`, Tectonic will overwrite ours.
 - Cost of the raised limit when generating normal terrain: none measurable (far sites 163, 112 ms a chunk tall against 159, 112 ms at the normal limit; the figure includes the ring of part-made chunks round each site). Chunks inside the region take 5 to 15 ms by the same measure, because the seed's terrain is never computed there.
 - NOT measured or checked: frame rate and lighting on a client with mountains to y 500; Distant Horizons above y 320; C2ME, ModernFix and the other performance mods (not in the test); what the blend band looks like; anything in game.
 - How it works: `NoiseGeneratorMixin` replaces `fillFromNoise`, `doCreateBiomes`, `buildSurface` and `applyCarvers` for chunks wholly inside 3,000 blocks (`Fill.inside`, blocks written straight into sections) and bends the seed's terrain towards ours for 256 blocks outside (`Fill.blend`); `ChunkGeneratorMixin` refuses structures within 3,416 blocks and features inside. `Terrain.height` is a pure function with its own noise. The overworld's generator is noted at `ServerAboutToStartEvent`.
-- **The terrain is a crude skeleton**: right heights (Frost 500, Ember 449, Verdant 394, west shoulders 460), a horseshoe open to the west, straight slots for the three trails, no rivers or lakes, placeholder blocks (tuff, stone, grass) and vanilla placeholder biomes (plains, stony peaks, forest). Picture: `docs/hollow-crown-terrain.png`, drawn from the real function by `java -cp hollowcrown/build/classes/java/main hollowcrown/tools/RenderMap.java docs/hollow-crown-terrain.png`.
-- Next: step 2, the real terrain (the four shapes, the winding pass, trails, rivers and lakes), then surfaces and placeholders, then screenshots for the owner.
 
 Owner, 2026-12-16, on the order after the region: all of the region's terrain and structures first (centre, tower, caverns), then into the pack; then mod harmony, mid game and quests. They expect custom "glue" mods for harmony and more mods added at that stage, with performance watched throughout. Tell them whenever a new custom mod is started.
 

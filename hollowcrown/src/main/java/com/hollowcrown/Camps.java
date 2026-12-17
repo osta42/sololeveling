@@ -1,0 +1,69 @@
+package com.hollowcrown;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Where the 28 camps and the Greywaste's signposts stand (docs/HOLLOW_CROWN.md, "Camps and travel"). Places only:
+ * for now a camp is a marked, levelled spot. Pure data, the same in every world.
+ */
+public final class Camps {
+   /** `route` is Terrain.PASS .. VERDANT_TRAIL, or -1 for the edge camps between two entrances. */
+   public record Camp(String name, int x, int z, int y, boolean edge, int route) {
+   }
+
+   public record Sign(int x, int z, int route) {
+   }
+
+   public static final List<Camp> ALL;
+   public static final List<Sign> SIGNS;
+   /** Flat to this far from a camp's centre, then the land returns over the rest of REACH. */
+   private static final double FLAT = 12, REACH = 28;
+
+   private static final String[] ROUTES = {"pass", "frost", "ember", "verdant"};
+   /** Inner camps on each route: in the Greywaste, at the mountains' foot, part-way, at the valley's mouth, at the gate. */
+   private static final int[] INNER = {2200, 1570, 1150, 780, 322};
+   private static final String[] INNER_NAMES = {"waste", "foot", "mid", "mouth", "gate"};
+   private static final int EDGE = 2900;
+   private static final int[] SIGN_AT = {2750, 2450, 1900, 1720};
+
+   static {
+      List<Camp> camps = new ArrayList<>();
+      List<Sign> signs = new ArrayList<>();
+      for (int route = 0; route < 4; route++) {
+         add(camps, ROUTES[route] + "-edge", EDGE, Terrain.routeAngle(route, EDGE), true, route);
+         // between this entrance and the next one round
+         add(camps, ROUTES[route] + "-" + ROUTES[(route + 1) % 4] + "-edge", EDGE, Terrain.routeAngle(route, EDGE) + Math.PI / 4, true, -1);
+         for (int i = 0; i < INNER.length; i++) {
+            add(camps, ROUTES[route] + "-" + INNER_NAMES[i], INNER[i], Terrain.routeAngle(route, INNER[i]), false, route);
+         }
+         for (int r : SIGN_AT) {
+            double a = Terrain.routeAngle(route, r);
+            signs.add(new Sign((int) Math.round(r * Math.cos(a)), (int) Math.round(r * Math.sin(a)), route));
+         }
+      }
+      ALL = List.copyOf(camps);
+      SIGNS = List.copyOf(signs);
+   }
+
+   private Camps() {
+   }
+
+   private static void add(List<Camp> camps, String name, int r, double a, boolean edge, int route) {
+      int x = (int) Math.round(r * Math.cos(a)), z = (int) Math.round(r * Math.sin(a));
+      camps.add(new Camp(name, x, z, (int) Math.round(Terrain.natural(x, z)), edge, route));
+   }
+
+   /** The ground with the camps levelled into it. */
+   static double level(double ground, int x, int z) {
+      for (int i = 0; i < ALL.size(); i++) {
+         Camp camp = ALL.get(i);
+         int dx = x - camp.x, dz = z - camp.z;
+         if (dx > -REACH && dx < REACH && dz > -REACH && dz < REACH) {
+            double t = Terrain.smooth(FLAT, REACH, Math.sqrt(dx * dx + dz * dz));
+            return camp.y + (ground - camp.y) * t;
+         }
+      }
+      return ground;
+   }
+}

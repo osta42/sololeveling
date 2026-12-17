@@ -38,8 +38,19 @@ public class RenderMap {
       if (r > 3000) {
          return 0x2B3A2E; // the seed's own world, not ours
       }
+      for (var camp : com.hollowcrown.Camps.ALL) {
+         if (Math.abs(x - camp.x()) < 14 && Math.abs(z - camp.z()) < 14) {
+            return camp.edge() ? 0x35D0E0 : 0xE03030; // camps: edge blue, inner red
+         }
+      }
+      if (Terrain.water(x, z) != Terrain.NO_WATER) {
+         return 0x3F76C4;
+      }
+      if (r >= 295 && r < 300 && Math.min(Math.abs(x), Math.abs(z)) >= 7) {
+         return 0x4A4A4A; // palace wall
+      }
       if (Terrain.mountain(x, z) <= 6) {
-         return r < 300 ? 0xD8CFA8 : r < 800 ? 0xC98A2B : 0x8C8C88; // palace, autumn valley, grey ash
+         return r < 300 ? 0xD8CFA8 : r < 1150 ? 0xC98A2B : 0x8C8C88; // palace, autumn valley, grey ash
       }
       int[] stops = {100, 0x77736B, 220, 0x8A8378, 340, 0xA39C92, 430, 0xC9C5BE, 500, 0xFFFFFF};
       for (int i = 2; i < stops.length; i += 2) {

@@ -8,12 +8,21 @@ import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.levelgen.Heightmap;
 
-/** Writes the region's blocks into a chunk. Placeholder blocks for the rough skeleton; real surfaces come later. */
+/** Writes the region's blocks into a chunk: rock, the ash and autumn ground, water, then the placeholders. */
 public final class Fill {
    private static final BlockState BEDROCK = Blocks.BEDROCK.defaultBlockState(), DEEPSLATE = Blocks.DEEPSLATE.defaultBlockState();
    private static final BlockState STONE = Blocks.STONE.defaultBlockState(), TUFF = Blocks.TUFF.defaultBlockState();
+   private static final BlockState ANDESITE = Blocks.ANDESITE.defaultBlockState(), GRAVEL = Blocks.GRAVEL.defaultBlockState();
    private static final BlockState DIRT = Blocks.DIRT.defaultBlockState(), GRASS = Blocks.GRASS_BLOCK.defaultBlockState();
+   private static final BlockState PODZOL = Blocks.PODZOL.defaultBlockState(), COARSE = Blocks.COARSE_DIRT.defaultBlockState();
+   private static final BlockState SAND = Blocks.SAND.defaultBlockState(), CLAY = Blocks.CLAY.defaultBlockState();
+   private static final BlockState ASH = Blocks.LIGHT_GRAY_CONCRETE_POWDER.defaultBlockState(), CINDER = Blocks.GRAY_CONCRETE_POWDER.defaultBlockState();
    private static final BlockState AIR = Blocks.AIR.defaultBlockState(), WATER = Blocks.WATER.defaultBlockState();
+
+   /** Mountain rock starts where the land stands this far above the plain. */
+   public static final double ROCK = 6;
+   /** Inside this distance low ground is the valley's; outside it, the Greywaste's. */
+   public static final int VALLEY_GROUND = 1150;
 
    private Fill() {
    }
@@ -27,24 +36,63 @@ public final class Fill {
          for (int lz = 0; lz < 16; lz++) {
             int x = x0 + lx, z = z0 + lz;
             int top = Math.min(Terrain.height(x, z), maxY);
-            double mountain = Terrain.mountain(x, z);
-            boolean valley = (long) x * x + (long) z * z < (long) Region.RANGE_INNER * Region.RANGE_INNER;
+            long d2 = (long) x * x + (long) z * z;
+            boolean rock = Terrain.mountain(x, z) > ROCK;
+            boolean valley = d2 < (long) VALLEY_GROUND * VALLEY_GROUND;
+            boolean roofed = d2 < (long) Region.RANGE_INNER * Region.RANGE_INNER;
+            int water = valley ? Terrain.water(x, z) : Terrain.NO_WATER;
+            int strata = rock ? (int) Math.round(7 * Terrain.noise(x / 46.0, z / 46.0, 81)) : 0;
             for (int y = minY; y <= top; y++) {
                BlockState state;
-               if (y == minY || valley && y == Terrain.CAVERN_ROOF_Y) {
+               int depth = top - y;
+               if (y == minY || roofed && y == Terrain.CAVERN_ROOF_Y) {
                   state = BEDROCK;
-               } else if (mountain > 6) {
+               } else if (rock) {
+                  state = rock(y, strata);
+               } else if (depth >= 4) {
                   state = y < 0 ? DEEPSLATE : STONE;
-               } else if (y > top - 4) {
-                  state = valley ? y == top ? GRASS : DIRT : TUFF;
+               } else if (water != Terrain.NO_WATER) {
+                  state = bed(x, z, depth);
+               } else if (valley) {
+                  state = depth == 0 ? turf(x, z) : DIRT;
                } else {
-                  state = y < 0 ? DEEPSLATE : STONE;
+                  state = depth == 0 ? ash(x, z) : TUFF;
                }
                sections[(y - minY) >> 4].setBlockState(lx, y & 15, lz, state, false);
             }
+            for (int y = top + 1; y <= water; y++) {
+               sections[(y - minY) >> 4].setBlockState(lx, y & 15, lz, WATER, false);
+            }
          }
       }
+      Marks.place(chunk);
       Heightmap.primeHeightmaps(chunk, EnumSet.of(Heightmap.Types.OCEAN_FLOOR_WG, Heightmap.Types.WORLD_SURFACE_WG));
+   }
+
+   /** Bare mountain rock, in bands that tilt and wander so cliffs show layers. */
+   private static BlockState rock(int y, int strata) {
+      if (y < 0) {
+         return DEEPSLATE;
+      }
+      int band = Math.floorMod(y + strata, 29);
+      return band < 3 ? ANDESITE : band == 14 || band == 15 ? TUFF : STONE;
+   }
+
+   /** The valley's golden turf (the colour comes from the biome), broken by leaf litter and bare earth. */
+   private static BlockState turf(int x, int z) {
+      double n = Terrain.fbm(x / 11.0, z / 11.0, 82, 2);
+      return n > 0.42 ? PODZOL : n < -0.5 ? COARSE : GRASS;
+   }
+
+   /** The Greywaste's ash: pale drifts, darker cinders, gravel and bare tuff showing through. */
+   private static BlockState ash(int x, int z) {
+      double n = Terrain.fbm(x / 17.0, z / 17.0, 83, 2);
+      return n > 0.4 ? GRAVEL : n > 0.27 ? CINDER : n < -0.42 ? TUFF : ASH;
+   }
+
+   private static BlockState bed(int x, int z, int depth) {
+      double n = Terrain.noise(x / 9.0, z / 9.0, 84);
+      return depth > 1 ? CLAY : n > 0.3 ? SAND : n < -0.45 ? CLAY : GRAVEL;
    }
 
    /**
@@ -67,7 +115,7 @@ public final class Fill {
             int ours = Terrain.height(x, z);
             int top = (int) Math.round(seed + (ours - seed) * t);
             for (int y = seed + 1; y <= top; y++) {
-               chunk.setBlockState(pos.set(x, y, z), Blocks.STONE.defaultBlockState(), false);
+               chunk.setBlockState(pos.set(x, y, z), STONE, false);
             }
             int clearTo = Math.max(seed, chunk.getHeight(Heightmap.Types.WORLD_SURFACE_WG, lx, lz));
             for (int y = Math.max(top + 1, minY + 1); y <= clearTo; y++) {

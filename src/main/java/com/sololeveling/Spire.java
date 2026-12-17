@@ -347,7 +347,8 @@ public final class Spire {
          heights[k + 1] = surface(level, cx + (int)Math.round(20.0 * COS[k * 2]), cz + (int)Math.round(20.0 * SIN[k * 2]));
       }
       java.util.Arrays.sort(heights);
-      return Math.clamp(heights[4], MIN_BASE, MAX_BASE);
+      // 79 under the normal y 320 limit; a taller world (Hollow Crown raises it) lets the tower stand on higher ground
+      return Math.clamp(heights[4], MIN_BASE, Math.max(MAX_BASE, level.getMaxBuildHeight() - 1 - BODY - CROWN));
    }
 
    /**

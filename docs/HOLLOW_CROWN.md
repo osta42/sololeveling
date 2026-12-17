@@ -36,7 +36,7 @@ Nobody lives anywhere in the region.
 | Spire top | about y 700 |
 | Build limit | y 736 |
 
-Only the build limit is raised. The terrain generator of the normal world keeps its usual range, so the rest of the world costs no more to generate. The cost of the extra empty layers has not been measured yet.
+Only the build limit is raised. The terrain generator of the normal world keeps its usual range. Measured on 2026-12-16 with Tectonic and Terralith: a normal chunk takes 0 to 4% longer with the limit at y 736 than at y 320.
 
 The valley floor sits at y 100, not y 70, to leave room underneath for the cavern (see "Underground").
 
@@ -167,7 +167,7 @@ These were filled in by Claude where the owner's answers left a gap or pulled tw
 - How the quest lines are built.
 
 ## Technical approach and risks
-- Read from the 1.21.1 sources, not yet run: the chunk generator can be taken over near 0,0 for terrain, biomes and structure placement, after the terrain mods have done their work.
-- Tectonic also sets the world's height limits; whether Hollow Crown's build limit can sit on top of Tectonic's is unchecked.
+- Run on 2026-12-16: the chunk generator is taken over near 0,0 for terrain, biomes and structure placement, after the terrain mods have done their work; two seeds give identical chunks at seven test sites.
+- Checked 2026-12-16: Hollow Crown's build limit (y 736) holds with Tectonic 3.0.28 loaded, and Tectonic's terrain still stops at y 320.
 - The mountains are far taller than normal terrain, so chunks in the range will be heavier to store and draw. To be measured.
 - Distant Horizons has not been checked with terrain above y 320.

@@ -21,6 +21,16 @@ neoForge {
             systemProperty 'hollowcrown.seed', (project.findProperty('seed') ?: '1').toString()
             jvmArgument '-Xmx6G'
         }
+        // Screenshot run: a client opens a normal world, flies to fixed views of the region, saves
+        // run/shots/screenshots/hc-*.png and quits. The window opens on the primary display.
+        //   gradle --offline :hollowcrown:runShotsClient
+        shotsClient {
+            client()
+            gameDirectory = project.file('run/shots')
+            systemProperty 'hollowcrown.shots', 'true'
+            systemProperty 'hollowcrown.seed', (project.findProperty('seed') ?: '1').toString()
+            jvmArgument '-Xmx6G'
+        }
     }
 }
 // -PnoHeight leaves the overworld's build limit alone, to measure what raising it costs

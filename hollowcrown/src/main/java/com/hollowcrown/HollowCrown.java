@@ -31,6 +31,9 @@ public final class HollowCrown {
    public HollowCrown(IEventBus modBus) {
       NeoForge.EVENT_BUS.addListener(HollowCrown::onAboutToStart);
       NeoForge.EVENT_BUS.addListener((ServerStoppedEvent event) -> overworld = null);
+      if (Boolean.getBoolean("hollowcrown.shots") && net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) {
+         NeoForge.EVENT_BUS.register(new com.hollowcrown.client.Shots());
+      }
       if (Boolean.getBoolean("hollowcrown.proof")) {
          NeoForge.EVENT_BUS.register(new Proof());
          modBus.addListener(net.neoforged.neoforge.event.RegisterGameTestsEvent.class, event -> event.register(Proof.class));
@@ -39,14 +42,20 @@ public final class HollowCrown {
 
    private static void onAboutToStart(ServerAboutToStartEvent event) {
       var registries = event.getServer().registryAccess();
-      // placeholder biomes until the region has its own (ash and autumn ground are a later step)
+      // the region's own biomes carry its colours (grey ash, golden turf); features and structures are ours, not theirs
       Registry<Biome> biomes = registries.registryOrThrow(Registries.BIOME);
-      greywaste = biomes.getHolderOrThrow(Biomes.PLAINS);
-      range = biomes.getHolderOrThrow(Biomes.STONY_PEAKS);
-      valley = biomes.getHolderOrThrow(Biomes.FOREST);
+      greywaste = own(biomes, "greywaste", Biomes.PLAINS);
+      range = own(biomes, "range", Biomes.STONY_PEAKS);
+      valley = own(biomes, "valley", Biomes.FOREST);
       LevelStem stem = registries.registryOrThrow(Registries.LEVEL_STEM).get(LevelStem.OVERWORLD);
       overworld = stem == null ? null : stem.generator();
-      LOG.info("Hollow Crown holds the centre of the overworld ({})", overworld == null ? "no overworld found" : overworld.getClass().getSimpleName());
+      LOG.info("Hollow Crown holds the centre of the overworld ({}); biomes {}, {}, {}", overworld == null ? "no overworld found" : overworld.getClass().getSimpleName(),
+            greywaste.getRegisteredName(), range.getRegisteredName(), valley.getRegisteredName());
+   }
+
+   private static Holder<Biome> own(Registry<Biome> biomes, String name, net.minecraft.resources.ResourceKey<Biome> fallback) {
+      var key = net.minecraft.resources.ResourceKey.create(Registries.BIOME, net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(MODID, name));
+      return biomes.getHolder(key).map(holder -> (Holder<Biome>) holder).orElseGet(() -> biomes.getHolderOrThrow(fallback));
    }
 
    public static boolean owns(Object generator) {
@@ -55,10 +64,9 @@ public final class HollowCrown {
 
    /** The biome at a block position inside the region. */
    public static Holder<Biome> biome(int x, int z) {
-      long d = (long) x * x + (long) z * z;
-      if (d < (long) Region.RANGE_INNER * Region.RANGE_INNER) {
-         return valley;
+      if (Terrain.mountain(x, z) > Fill.ROCK) {
+         return range;
       }
-      return Terrain.mountain(x, z) > 6 ? range : greywaste;
+      return (long) x * x + (long) z * z < (long) Fill.VALLEY_GROUND * Fill.VALLEY_GROUND ? valley : greywaste;
    }
 }
