@@ -78,6 +78,9 @@ public final class Fill {
    }
 
    static BlockState state(int mat) {
+      if (Mat.id(mat) == Mat.AIR) {
+         return Blocks.AIR.defaultBlockState(); // a steam vent's hole: STATES has no entry for id 0
+      }
       BlockState[] states = STATES[Mat.id(mat)];
       int v = Mat.variant(mat);
       return states[v < states.length ? v : 0];
