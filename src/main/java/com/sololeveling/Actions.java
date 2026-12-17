@@ -42,6 +42,10 @@ public final class Actions {
    public static final int PROMPT_ANSWER = 20;
    /** The Enter button of a raid's entrance panel. */
    public static final int RAID_ENTER = 21;
+   /** a = the camp to travel to, chosen on the camp map. (40 and up: kept clear of numbers other branches may take.) */
+   public static final int CAMP_TRAVEL = 40;
+   /** a = the camp to rise at, chosen on the respawn screen, or -1 for the hunter's own spawn point. */
+   public static final int CAMP_RESPAWN = 41;
 
    private Actions() {
    }
@@ -87,6 +91,8 @@ public final class Actions {
          }
          case PROMPT_ANSWER -> Party.answer(player, a, b != 0);
          case RAID_ENTER -> Raids.request(player);
+         case CAMP_TRAVEL -> Camps.travel(player, a);
+         case CAMP_RESPAWN -> Camps.choose(player, a);
          default -> {
          }
       }

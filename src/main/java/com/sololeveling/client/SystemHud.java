@@ -209,6 +209,11 @@ final class SystemHud {
             Component.translatable("system.solo_leveling.mistward", Component.translatable("skill.solo_leveling.mistward").withColor(0x9FE8FF)),
             Component.translatable("system.solo_leveling.mistward.detail"),
             SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, 1.0F));
+         case Net.SystemMessage.CAMP_SECURED -> push(new Message(
+            Component.translatable("system.solo_leveling.camp.heading"),
+            Component.translatable("system.solo_leveling.camp"),
+            Component.translatable("system.solo_leveling.camp.detail"),
+            SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, 1.0F));
          case Net.SystemMessage.COMBO -> {
             combo = message.a();
             comboUntil = System.currentTimeMillis() + message.b() * 50L;

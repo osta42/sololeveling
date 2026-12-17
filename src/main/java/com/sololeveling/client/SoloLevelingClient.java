@@ -106,6 +106,8 @@ public class SoloLevelingClient {
       Net.clientPrompt = PartyClient::onPrompt;
       Net.clientParty = PartyClient::onState;
       Net.clientBosses = BossLadder::onList;
+      Net.clientCampMap = CampHud::onMap;
+      NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.ScreenEvent.Opening.class, CampHud::onOpening);
       Net.clientMenu = cleared -> {
          Minecraft mc = Minecraft.getInstance();
          if (mc.player != null && (mc.screen == null || mc.screen instanceof SpireScreen)) {
@@ -152,6 +154,7 @@ public class SoloLevelingClient {
       NeoForge.EVENT_BUS.addListener(ClientPlayerNetworkEvent.LoggingOut.class, event -> {
          SystemHud.clear();
          PartyClient.clear();
+         CampHud.clear();
       });
       if (Boolean.getBoolean("sololeveling.spireshots")) {
          NeoForge.EVENT_BUS.register(new SpireShots());

@@ -439,13 +439,76 @@ public class ClientSelfTest {
             } else if (t == 620 + 15 * (pages.length - 1)) {
                shoot(mc, "sl-spire-night.png");
             } else if (t == 625 + 15 * (pages.length - 1)) {
+               // the camp map, the respawn screen, the camp-clear question and the tracker, on a made-up network
                if (mc.options.hideGui) {
                   mc.options.hideGui = !mc.options.hideGui;
                }
+               this.scale(mc, 3);
+               mc.setScreen(new CampScreen(sampleCamps(com.sololeveling.Camps.MAP_TRAVEL)));
+            } else if (t == 640 + 15 * (pages.length - 1)) {
+               shoot(mc, "sl-camp-map-scale3.png");
+            } else if (t == 645 + 15 * (pages.length - 1)) {
+               CampRespawnScreen.preview = true;
+               mc.setScreen(new CampRespawnScreen(net.minecraft.network.chat.Component.literal("Ash was slain by Elite Wither Skeleton"), sampleCamps(com.sololeveling.Camps.MAP_RESPAWN)));
+            } else if (t == 660 + 15 * (pages.length - 1)) {
+               shoot(mc, "sl-camp-respawn-scale3.png");
+            } else if (t == 665 + 15 * (pages.length - 1)) {
+               CampRespawnScreen.preview = false;
+               mc.setScreen(null);
+               PartyClient.onPrompt(new Net.Prompt(9001, com.sololeveling.Camps.PROMPT_CAMP, com.sololeveling.Party.CAMP, 13,
+                  com.sololeveling.Camps.pack(com.sololeveling.Families.Family.UNDEAD, 97, 18), 20 * 30, "pass-mouth"));
+               server.execute(() -> {
+                  ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+                  PlayerData d = Sys.data(player);
+                  d.num("camp.hud", 14);
+                  d.num("camp.left", 11);
+                  d.num("camp.total", 19);
+                  d.num("camp.elite", 1);
+                  d.num("camp.time", 74);
+                  d.extra.putString("camp.name", "pass-mouth");
+                  player.syncData(com.sololeveling.SoloLeveling.DATA);
+               });
+            } else if (t == 680 + 15 * (pages.length - 1)) {
+               shoot(mc, "sl-hud-camp-scale3.png");
+            } else if (t == 685 + 15 * (pages.length - 1)) {
+               server.execute(() -> {
+                  ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+                  Sys.data(player).num("camp.hud", 0);
+                  player.syncData(com.sololeveling.SoloLeveling.DATA);
+               });
+               PartyClient.prompt = null;
                this.finish(mc);
             }
          }
       }
+   }
+
+   /**
+    * A network like the Hollow Crown's 28 camps (four routes of an edge camp and five inner camps, four edge camps
+    * between), some secured, for looking at the camp screens without that mod. Royal Pass mouth is where the hunter is.
+    */
+   static Net.CampMap sampleCamps(int mode) {
+      String[] routes = {"pass", "frost", "ember", "verdant"};
+      double[] angles = {Math.PI, -Math.PI / 2, 0.0, Math.PI / 2};
+      int[] radii = {2900, 2200, 1570, 1150, 780, 322};
+      String[] parts = {"edge", "waste", "foot", "mid", "mouth", "gate"};
+      java.util.List<Net.CampMap.Entry> entries = new java.util.ArrayList<>();
+      int here = mode == com.sololeveling.Camps.MAP_TRAVEL ? 4 : -1;
+      for (int r = 0; r < 4; r++) {
+         for (int i = 0; i < parts.length; i++) {
+            int index = entries.size();
+            double a = angles[r] + 0.18 * Math.sin(i * 1.7 + r);
+            boolean secured = r == 0 && i <= 4 || r == 3 && i <= 1 || r == 1 && i == 0;
+            boolean next = r == 0 && i == 5;
+            int flags = (secured ? com.sololeveling.Camps.F_SECURED : 0) | (i == 0 ? com.sololeveling.Camps.F_EDGE : 0) | (index == here ? com.sololeveling.Camps.F_HERE : 0)
+               | (secured && index != here ? com.sololeveling.Camps.F_CHOOSE : 0) | (next && mode == com.sololeveling.Camps.MAP_TRAVEL ? com.sololeveling.Camps.F_CHOOSE | com.sololeveling.Camps.F_HOSTILE : 0);
+            entries.add(new Net.CampMap.Entry(index, routes[r] + "-" + parts[i], (int)Math.round(Math.cos(a) * radii[i]), (int)Math.round(Math.sin(a) * radii[i]), flags));
+         }
+         double a = angles[r] + Math.PI / 4;
+         entries.add(new Net.CampMap.Entry(entries.size(), routes[r] + "-" + routes[(r + 1) % 4] + "-edge", (int)Math.round(Math.cos(a) * 2900), (int)Math.round(Math.sin(a) * 2900),
+            com.sololeveling.Camps.F_EDGE));
+      }
+      return new Net.CampMap(mode, here, -900, 40, entries);
    }
 
    /** Fills the later pages with something to look at. */

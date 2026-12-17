@@ -195,6 +195,10 @@ final class PartyClient {
       if (open == null) {
          return;
       }
+      if (open.kind() == com.sololeveling.Camps.PROMPT_CAMP) {
+         CampHud.quest(g, mc, open, promptAt, promptUntil);
+         return;
+      }
       Font font = mc.font;
       long now = System.currentTimeMillis();
       boolean summon = open.kind() == Party.PROMPT_SUMMON;
@@ -224,7 +228,7 @@ final class PartyClient {
    }
 
    /** A key's name in a small framed cap with what it does after it. Returns where the next one may start. */
-   private static int keycap(GuiGraphics g, Font font, int x, int y, Component key, Component label, int color) {
+   static int keycap(GuiGraphics g, Font font, int x, int y, Component key, Component label, int color) {
       int w = Math.max(11, font.width(key) + 6);
       g.fill(x, y, x + w, y + 11, Ui.alpha(color, 0x38));
       g.renderOutline(x, y, w, 11, color);

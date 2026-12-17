@@ -56,6 +56,8 @@ public class SoloLeveling {
       NeoForge.EVENT_BUS.register(Party.class);
       NeoForge.EVENT_BUS.register(RaidRegistry.class);
       NeoForge.EVENT_BUS.register(Bosses.class);
+      NeoForge.EVENT_BUS.register(Camps.class);
+      NeoForge.EVENT_BUS.register(Wards.class);
       Mobs.init();
       Hunts.init();
       Affixes.init();
@@ -63,6 +65,7 @@ public class SoloLeveling {
       modBus.addListener(ModItems::creativeTab);
       NeoForge.EVENT_BUS.addListener(RegisterCommandsEvent.class, SoloLeveling::commands);
       NeoForge.EVENT_BUS.addListener(RegisterCommandsEvent.class, Party::commands);
+      NeoForge.EVENT_BUS.addListener(RegisterCommandsEvent.class, Camps::commands);
       NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.event.AddReloadListenerEvent.class, Families::onReload);
       NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.event.AddReloadListenerEvent.class, RaidRegistry::onReload);
       if (Boolean.getBoolean("sololeveling.selftest")) {
