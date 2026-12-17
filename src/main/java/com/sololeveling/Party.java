@@ -471,6 +471,11 @@ public final class Party {
     * Crown this way. Returns how many were asked.
     */
    public static int summon(ServerPlayer opener, int purpose, int a, int b) {
+      return summon(opener, purpose, a, b, member -> false);
+   }
+
+   /** As above, leaving out the members {@code skip} names (those who are already there). */
+   public static int summon(ServerPlayer opener, int purpose, int a, int b, java.util.function.Predicate<ServerPlayer> skip) {
       Group group = of(opener);
       if (group == null) {
          return 0;
@@ -481,7 +486,7 @@ public final class Party {
       double z = opener.getZ();
       int asked = 0;
       for (ServerPlayer member : online(group)) {
-         if (member == opener || spectating(member)) {
+         if (member == opener || spectating(member) || skip.test(member)) {
             continue;
          }
          if (inCrown(level, x, z) != inCrown(member.level(), member.getX(), member.getZ())) {

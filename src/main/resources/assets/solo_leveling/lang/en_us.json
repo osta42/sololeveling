@@ -78,6 +78,7 @@
   "family.solo_leveling.flame": "Flame",
   "family.solo_leveling.forest": "Forest",
   "family.solo_leveling.void": "Void",
+  "raid.solo_leveling.left": "You left the raid. Its progress stays.",
   "hud.solo_leveling.raid": "RAID  %s-RANK",
   "hud.solo_leveling.raid.entrance": "DUNGEON  %s-RANK",
   "hud.solo_leveling.raid.open": "System window [%s]: Raids",

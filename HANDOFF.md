@@ -429,6 +429,33 @@ Nothing here is built. Each item gets its own short quiz before it is built (own
 - **Payoffs, each to be quizzed before building:** boss ladder page with first-kill announcements; per-player loot chests (needs a Lootr-style mod, a download that needs a yes); one Silent Gear material per boss; rank trials that require a named boss.
 - The locked designs are in docs/HOLLOW_CROWN.md (camps) and docs/RAIDS.md (found dungeons, gates), committed 2026-12-17.
 
+## Raid registry, first slice (2026-12-17)
+**Owner's quiz answers, 2026-12-17:** build the raid registry next; a raid begins by **prompt on arrival** (walking into the structure shows the entrance box, the hunter opens the RAIDS tab and presses Enter, nothing is added to the world); the monsters are **the structure's own, scaled** to the raid's rank and counted; the stray branch `claude/overnight-party-51a4e3` was **deleted** on the owner's word.
+
+What exists (`RaidRegistry.java`, `data/solo_leveling/raids.json`, `tools/RaidList.java`):
+- **The list:** `raids.json` is generated from `docs/structure-catalogue.tsv` and `families.json` by `java tools/RaidList.java` (run from the repo root; do not edit the json by hand). 298 raids, 117 with a family (60% or more of the spawner mobs in one family), 28 with a boss ("(mini)" bosses do not count). The 43 raids the catalogue marks unclear are in the list until the owner decides them.
+- **Finding:** once a second per hunter, the structures at their feet are looked up; standing inside a listed structure's bounding box shows its entrance panel, walking out takes it down. Where raids overlap the larger grade wins.
+- **Level and rank:** a raid's level is the land's level (Rings) but never below its grade's floor (1, 10, 25, 40, 60), plus 8 in the Nether and 15 in the End; rank is the hunter rank of that level. Fixed when the raid is first found and saved.
+- **Monsters:** every hostile mob inside the bounds is set once to the raid's level (90% to 110%, elites +3, bosses +8) and counted each second for the tracker. Past 50 alive nothing new joins. No ordinary monster's hit takes more than 60% of a hunter's health inside a raid; bosses are not capped.
+- **Clearing:** a boss raid is cleared when a boss-tagged mob dies in it. A raid without a boss is cleared at a kill quota by grade (8, 15, 25, 40, 60), or sooner when nothing is left alive and a quarter of the quota (3 at least) is done. Every hunter inside gets the results box and the log entry; summoned hunters are sent back.
+- **Party:** Enter runs the ready check; members at the same entrance go in, members elsewhere get the summon prompt. A member arriving later walks in without a second check.
+- **Leaving and returning:** 60 seconds more than 24 blocks outside ends the hunter's run as not cleared; the raid keeps its kills and its dead boss. After a logout or crash, a hunter still standing in the raid is picked up again.
+- **Refresh:** a cleared raid offers nothing for two real days, then can be raided again.
+- **Saved** in `solo_leveling_raids` (world data): level, kills, boss dead, cleared time. Raids nobody touched are not kept.
+
+**Claude's placeholders, not chosen by the owner:** the grade floors, the kill quotas and the early-clear rule, the 60 second / 24 block leaving rule, the 60% family share.
+
+**Not built (do not assume):**
+- The third death does not move gear to the entrance, though the RAIDS page says it does. Corpses, the one-day corpse rule and the boss healing after a day are not built.
+- A refresh only reopens the raid. Monsters, the boss, spawners and chests are not restored, so a boss raid whose mod does not bring its boss back cannot be cleared a second time.
+- Spawners are not paused or stopped. Banding by distance (the Hollow Crown structure hook) is not built, so grade 5 raids still generate anywhere.
+- A cleared raid shows nothing at all; there is no "cleared, back in N hours" line.
+- The vanilla monster room is a feature, not a structure, so it cannot be a raid this way (left out of the list).
+- Bosses that are summoned (altars) only count once they exist and carry the bosses tag or are listed in families.json; no per-mod boss table yet.
+- Map markers, per-player chests, the logout penalty.
+
+**Checks:** `compileJava` clean; `runSelftestServer` 335 passed, 0 failed (23 new checks, one of them puts a real mineshaft start in the world and finds a hunter in it). **Never played:** no raid has been entered in a generated world with the pack's mods, so bounds of large jigsaw structures, mod bosses and performance with many hunters are untested.
+
 ## Overnight build (2026-12-17): the four shared foundations
 **Client test run with the owner's yes (2026-12-17, 216 passed, 0 failed).** Every new screen was looked at: party frames, the question box, the PARTY and RAIDS pages, the raid tracker and results boxes, and every older page at the new 312 width. Two things fixed: the guide page ran one line past the window (its rows are now 10 apart), and a long name in a party frame was cut without a mark (it now ends in ".."). Any note below that these screens are unseen no longer holds.
 

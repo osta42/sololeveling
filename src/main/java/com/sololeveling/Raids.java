@@ -14,9 +14,9 @@ import net.minecraft.server.level.ServerPlayer;
 /**
  * What the System shows a hunter about a raid: the entrance panel, the live tracker, the short results box and the
  * dungeon log. This class only keeps that record in the hunter's data, where the client reads it; it does not find
- * dungeons, count their monsters or know their boss. The raid registry (docs/RAIDS.md, "What has to exist") calls
- * {@link #offer}, {@link #enter}, {@link #progress}, {@link #kill}, {@link #death} and {@link #finish} when it exists.
- * Until then only the operators' command {@code /system raid} and the self-test do.
+ * dungeons, count their monsters or know their boss: {@link RaidRegistry} does, and calls {@link #offer},
+ * {@link #progress}, {@link #kill}, {@link #death} and {@link #finish}. The operators' command {@code /system raid}
+ * can still drive the screens by hand.
  */
 public final class Raids {
    public static final int NONE = 0;
@@ -117,7 +117,7 @@ public final class Raids {
 
    private static void clear(PlayerData data) {
       for (String key : new String[]{"raid.state", "raid.id", "raid.rank", "raid.grade", "raid.family", "raid.boss", "raid.boss.hp", "raid.mobs", "raid.kills",
-         "raid.deaths", "raid.since", "raid.xp"}) {
+         "raid.deaths", "raid.since", "raid.xp", "raid.registry"}) {
          data.extra.remove(key);
       }
    }
@@ -163,6 +163,7 @@ public final class Raids {
       data.time("raid.since", player.level().getGameTime());
       data.extra.remove("raid.result.until");
       sync(player);
+      RaidRegistry.entered(player);
       return true;
    }
 
@@ -176,7 +177,7 @@ public final class Raids {
          return false;
       }
       Party.Group group = Party.of(player);
-      if (group == null || Party.online(group).size() <= 1) {
+      if (group == null || Party.online(group).size() <= 1 || RaidRegistry.partyInside(player, group)) {
          return enter(player);
       }
       String id = data.extra.getString("raid.id");
@@ -187,6 +188,8 @@ public final class Raids {
                enter(member);
             }
          }
+         // the members who are somewhere else are asked whether to come
+         Party.summon(player, Party.RAID, 0, 0, member -> state(Sys.data(member)) == INSIDE);
       });
    }
 

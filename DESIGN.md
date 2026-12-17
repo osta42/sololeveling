@@ -121,7 +121,8 @@ Quiz answers: hunter power climb; difficulty 5 of 10; steady progression; items 
 | O13 | Gates: a rift near the hunter every 30 minutes from level 10; step in for 4 waves and a Gate Lord (6 if red), ranked E to S; unentered gates break | done in 2.6.0; HUD box and rift particles not seen |
 | O15 | Shades and the Summoner job cut (owner, 2026-12-17): five jobs remain; holders of Summoner choose again | done 2026-12-17 (72f1f26) |
 | O16 | Raids from docs/RAIDS.md: found dungeons first, then gates (owner, 2026-12-17) | in progress, own session |
-| O17 | Shared foundations for raids, camps and gates (owner, 2026-12-17): party system, monster families, structure catalogue, raid screens | built 2026-12-17, none seen in a game; families draft and 55 unclear structures wait for the owner (HANDOFF, "Overnight build") |
+| O17 | Shared foundations for raids, camps and gates (owner, 2026-12-17): party system, monster families, structure catalogue, raid screens | built 2026-12-17, screens seen and fixed in the client test; families draft and 55 unclear structures wait for the owner (HANDOFF, "Overnight build") |
+| O18 | Raid registry, first slice (owner's quiz, 2026-12-17): prompt on arrival, the structure's own monsters scaled to the raid's rank | built 2026-12-17: list of 298 raids, finding, level and rank, scaling and counting, clear rules, refresh, saving. Self-test only, never played. Corpses, restoring a refreshed raid, spawner control and banding are not built (HANDOFF, "Raid registry, first slice") |
 | O14 | The Spire: see "The Spire" below. On `mc-1.21.1` the tower is the new white and gold one (280 blocks) with a floor menu at the dais; see HANDOFF.md, "Hollow Crown: the new Spire" | in progress |
 
 ## The Spire (owner's vision, form answered 2026-12-16)
