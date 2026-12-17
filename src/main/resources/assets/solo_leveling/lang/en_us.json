@@ -384,5 +384,19 @@
   "command.solo_leveling.level": "Set %s to level %s",
   "command.solo_leveling.xp": "Gave %s System XP to %s",
   "command.solo_leveling.moblevel": "Set %s creature(s) to level %s",
-  "command.solo_leveling.respec": "Refunded every stat point of %s"
+  "command.solo_leveling.respec": "Refunded every stat point of %s",
+  "skill.solo_leveling.mistward": "Mistward",
+  "skill.solo_leveling.mistward.desc": "The fog round the Crown does not touch you.",
+  "system.solo_leveling.fog.heading": "SYSTEM  -  WARNING",
+  "system.solo_leveling.fog_quest": "Quest: reach level %s.",
+  "system.solo_leveling.fog_quest.detail": "The fog ahead turns back the unready. You are level %s.",
+  "system.solo_leveling.fog_warn": "The fog ahead will turn you back.",
+  "system.solo_leveling.fog_warn.detail": "Required: level %s. You are level %s.",
+  "system.solo_leveling.fog_thrown": "The fog has thrown you back.",
+  "system.solo_leveling.fog_thrown.detail": "Stay in it and it will kill you.",
+  "system.solo_leveling.fog_pearl": "Nothing carries you through the fog.",
+  "system.solo_leveling.fog_pearl.detail": "The pearl is spent.",
+  "system.solo_leveling.mistward.heading": "SYSTEM  -  QUEST COMPLETE",
+  "system.solo_leveling.mistward": "Skill acquired: %s.",
+  "system.solo_leveling.mistward.detail": "The fog lifts for you. It will not turn you back again."
 }

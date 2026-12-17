@@ -33,6 +33,19 @@ neoForge {
             systemProperty 'hollowcrown.seed', (project.findProperty('seed') ?: '1').toString()
             jvmArgument '-Xmx6G'
         }
+        // The fog wall's test run: views of the wall from outside, inside and within, the push-back and the lifting.
+        // Pictures run/shots/screenshots/hc-fog-*.png, "[fog test]" lines in the log.
+        //   gradle --offline :hollowcrown:runFogShotsClient   (-Ponly=with: just those steps; -Pkeep: reuse the world)
+        fogShotsClient {
+            client()
+            gameDirectory = project.file('run/shots')
+            systemProperty 'hollowcrown.fogshots', 'true'
+            systemProperty 'hollowcrown.shots.only', (project.findProperty('only') ?: '').toString()
+            systemProperty 'hollowcrown.shots.keep', project.hasProperty('keep').toString()
+            systemProperty 'hollowcrown.shots.distance', (project.findProperty('distance') ?: '12').toString()
+            systemProperty 'hollowcrown.seed', (project.findProperty('seed') ?: '1').toString()
+            jvmArgument '-Xmx6G'
+        }
     }
 }
 // -PnoHeight leaves the overworld's build limit alone, to measure what raising it costs

@@ -208,6 +208,30 @@ The land inside the fog wall has its real look now, replacing the placeholder on
 
 **Not done:** Verdant's stepped waterfalls and any water in the mountains; steam vents; the routes are only a worn strip, not built roads; nothing above is tuned by play; frame rate in the forests is not measured; the look at night, in rain and with shaders is unseen.
 
+## Hollow Crown: the fog wall and its skill (2026-12-17, branch `claude/hollowcrown-fog-wall-53f1cb`, merged into `mc-1.21.1` on 2026-12-17)
+Built in its own session and worktree; merged, not installed. References and the look are in docs/HOLLOW_CROWN_FOG.md; pictures in `docs/shots/hollow-crown/hc-fog-*.png`.
+
+**What is built**
+- `hollowcrown/.../FogWall.java` (rules, server side). The fog is the ring 2,980 to 3,020 blocks from 0,0 at every height, overworld only. A hunter it has not lifted for: warned 28 blocks out; thrown outwards while in it; set back at the outer face (off any mount, glide stopped) when more than 6 blocks deep; hurt 15% of maximum health a second after 2 seconds inside (damage type `hollow_crown:fog`, ignores armour). Ender pearls and chorus fruit that would land in the fog or carry a hunter in are refused. A hunter who dies in the fog has their dropped items, and a Corpse-mod corpse, moved to the outer face. Creative and spectator players pass. Whether the fog has lifted is the per-player flag `hollow_crown:fog_lifted` (saved, kept through death, sent to that player's game). `/hollowcrown fog lift|restore <players>` for operators. The wall always throws outwards, so a hunter inside the region without the skill can walk out but not back in.
+- `hollowcrown/.../client/FogRender.java` with `assets/hollow_crown/shaders/core/fog_wall.*` (the drawing; a small shader of the mod's own, not a shader pack). Five nested sheets with one drifting cloud picture at different sizes and speeds, dark foot, lobed top, edges that wear away; two low sheets of ground mist; within the fog the game's own fog is pulled in to about 11 blocks and the sky is covered; when lifted the wall rises and thins over 9 seconds and stays gone for that player. **Owner's decision, 2026-12-17: the wall shows only within the player's render distance, whatever that is set to** (it dissolves from three quarters of it to the edge). A version drawn to the horizon was tried and removed: from far it was a drum floating in the sky.
+- `hollowcrown/.../client/FogShots.java`: the test run `gradle --offline :hollowcrown:runFogShotsClient` (`-Ponly=<name start>`, `-Pkeep` reuses the world, `-Pdistance=N` render distance). Pictures in `hollowcrown/run/shots/screenshots/hc-fog-*.png`; what happened to the player is in the log as "[fog test]" lines. With the Solo Leveling jar in `hollowcrown/run/shots/mods` (not committed) it also runs the `sys-*` steps.
+- Solo Leveling: `Mistward.java` (placeholder name). The fog's first warning sets the quest "reach level 85"; at level 85 the skill is given free and the fog lifts for that hunter. It reaches Hollow Crown by reflection (`FogWall.lift`, `FogWall.lifted`, and puts the System's voice in `FogWall.voice`), so neither mod needs the other to compile or load. New System messages, kinds 60 to 64 in `Net.SystemMessage` with their boxes in `SystemHud` and text in `en_us.json`; three checks in `SelfTest`. Edits outside new files: one line in `SoloLeveling.java`, seven in `HollowCrown.java`, a run in `hollowcrown/build.gradle`.
+
+**Tested**
+- `gradle --offline runSelftestServer`: 271 passed, 0 failed (268 before, plus the three Mistward checks).
+- In the game, Hollow Crown alone and with Solo Leveling 2.9.3 beside it (seed 1, render distance 12): the wall from outside, at the foot, stepping in, within, from inside the region, from above, at dusk and night; a survival player set 14 blocks into the fog ended at the outer face (r 3,023), one set 3 blocks from the middle was put back outside (r 3,024), neither lost health; after `/hollowcrown fog lift` the wall rose and thinned and a survival player stood in the middle untouched; with Solo Leveling loaded the warning came as a System box.
+- **Not yet seen in the game: level 85 giving the skill and lifting the fog.** The test step used a wrong command (`@a` where `/system level` takes one player); fixed to `@p`, rerun queued behind other sessions' test windows. Frame rate is logged by that rerun (`fps=` in the "[fog test]" lines) and is not measured yet. The last tweak (solid to three quarters of render distance, was 0.62) has compiled but not been looked at.
+
+
+**Not done, not checked**
+- Up close the wall is a fairly plain grey, and the ground mist barely shows. At a low render distance (12 chunks) only the nearest stretch is in range, so from 115 blocks it reads as one large puff; the owner knows and chose render distance only.
+- Mistward is not listed on the Status screen's Skills page (the passives grid has no room for a fifth).
+- The corpse move was never run: no Corpse mod in the test game.
+- Distant Horizons (land must not show through the fog), shader packs, Fabulous graphics: not looked at.
+- The no-fly zone is still 1,000 blocks (`Rings.NO_FLY_RADIUS`); the design says from the fog wall inward. Left alone: it belongs to camps and travel.
+- "The final quest line opens" when the skill is earned: nothing to open yet.
+- Merge note: the Spire session also edits `src/`; this branch touches `Net.java`, `SystemHud.java`, `SoloLeveling.java`, `SelfTest.java` and `en_us.json` by a few lines each.
+
 ## Hollow Crown: the original brief for the foundation (kept for the reminder)
 The owner approved the design and said a new session should read it and start. **Read docs/HOLLOW_CROWN.md first (the whole design) and look at docs/hollow-crown-map.svg.** DESIGN.md "The centre region" is only the history of how it was decided.
 
