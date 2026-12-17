@@ -132,8 +132,19 @@ public final class Marks {
       return (h ^ h >>> 13) & 0x7FFFFFFF;
    }
 
+   /** Sets a block if it lies in this chunk and nothing is there yet. */
+   static void putInAir(ChunkAccess chunk, int x, int y, int z, BlockState state) {
+      if (x >> 4 != chunk.getPos().x || z >> 4 != chunk.getPos().z || y < chunk.getMinBuildHeight() || y >= chunk.getMaxBuildHeight()) {
+         return;
+      }
+      LevelChunkSection section = chunk.getSections()[(y - chunk.getMinBuildHeight()) >> 4];
+      if (section.getBlockState(x & 15, y & 15, z & 15).isAir()) {
+         section.setBlockState(x & 15, y & 15, z & 15, state, false);
+      }
+   }
+
    /** Sets a block if it lies in this chunk. */
-   private static void put(ChunkAccess chunk, int x, int y, int z, BlockState state) {
+   static void put(ChunkAccess chunk, int x, int y, int z, BlockState state) {
       if (x >> 4 != chunk.getPos().x || z >> 4 != chunk.getPos().z || y < chunk.getMinBuildHeight() || y >= chunk.getMaxBuildHeight()) {
          return;
       }

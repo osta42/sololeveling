@@ -54,6 +54,21 @@ public final class Camps {
       camps.add(new Camp(name, x, z, (int) Math.round(Terrain.natural(x, z)), edge, route));
    }
 
+   /** True within `reach` blocks of a camp or a signpost. */
+   static boolean near(int x, int z, int reach) {
+      for (Camp camp : ALL) {
+         if (Math.abs(x - camp.x) <= reach && Math.abs(z - camp.z) <= reach) {
+            return true;
+         }
+      }
+      for (Sign sign : SIGNS) {
+         if (Math.abs(x - sign.x) <= 4 && Math.abs(z - sign.z) <= 4) {
+            return true;
+         }
+      }
+      return false;
+   }
+
    /** The ground with the camps levelled into it. */
    static double level(double ground, int x, int z) {
       for (int i = 0; i < ALL.size(); i++) {

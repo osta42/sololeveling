@@ -23,6 +23,8 @@ public final class Fill {
    public static final double ROCK = 6;
    /** Inside this distance low ground is the valley's; outside it, the Greywaste's. */
    public static final int VALLEY_GROUND = 1150;
+   /** Beyond the fog wall the ash thins out over this many blocks. */
+   public static final int EDGE_FADE = 70;
 
    private Fill() {
    }
@@ -65,6 +67,7 @@ public final class Fill {
             }
          }
       }
+      Flora.place(chunk);
       Marks.place(chunk);
       Heightmap.primeHeightmaps(chunk, EnumSet.of(Heightmap.Types.OCEAN_FLOOR_WG, Heightmap.Types.WORLD_SURFACE_WG));
    }
@@ -93,6 +96,34 @@ public final class Fill {
    private static BlockState bed(int x, int z, int depth) {
       double n = Terrain.noise(x / 9.0, z / 9.0, 84);
       return depth > 1 ? CLAY : n > 0.3 ? SAND : n < -0.45 ? CLAY : GRAVEL;
+   }
+
+   /**
+    * Chunks that straddle the fog wall get the seed's surface (grass, sand, snow) from the game after `blend`.
+    * This lays our ash over it inside the wall, thinning out over EDGE_FADE blocks beyond, so the Greywaste
+    * does not end in chunk-shaped steps.
+    */
+   public static void ashEdge(ChunkAccess chunk) {
+      int x0 = chunk.getPos().getMinBlockX(), z0 = chunk.getPos().getMinBlockZ();
+      BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+      for (int lx = 0; lx < 16; lx++) {
+         for (int lz = 0; lz < 16; lz++) {
+            int x = x0 + lx, z = z0 + lz;
+            double r = Math.sqrt((double) x * x + (double) z * z);
+            double keep = 1 - Terrain.smooth(Region.FOG_WALL - 6, Region.FOG_WALL + EDGE_FADE, r + 14 * Terrain.noise(x / 31.0, z / 31.0, 85));
+            if (keep <= 0 || keep < 1 && (Terrain.noise(x / 2.3, z / 2.3, 86) + 1) / 2 > keep) {
+               continue;
+            }
+            int top = chunk.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, lx, lz);
+            if (top <= chunk.getMinBuildHeight() || !chunk.getBlockState(pos.set(x, top + 1, z)).getFluidState().isEmpty()) {
+               continue; // under the seed's water
+            }
+            chunk.setBlockState(pos.set(x, top, z), ash(x, z), false);
+            for (int y = top - 1; y >= top - 3; y--) {
+               chunk.setBlockState(pos.set(x, y, z), TUFF, false);
+            }
+         }
+      }
    }
 
    /**

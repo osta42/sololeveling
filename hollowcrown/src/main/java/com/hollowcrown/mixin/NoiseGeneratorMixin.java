@@ -67,6 +67,15 @@ public abstract class NoiseGeneratorMixin {
       }
    }
 
+   /** After the seed's surface is laid on the chunks that straddle the fog wall, our ash goes over it. */
+   @Inject(method = "buildSurface(Lnet/minecraft/server/level/WorldGenRegion;Lnet/minecraft/world/level/StructureManager;Lnet/minecraft/world/level/levelgen/RandomState;Lnet/minecraft/world/level/chunk/ChunkAccess;)V",
+         at = @At("RETURN"))
+   private void hollowcrown$ashEdge(WorldGenRegion region, StructureManager structures, RandomState random, ChunkAccess chunk, CallbackInfo ci) {
+      if (HollowCrown.owns(this) && Region.kind(chunk.getPos()) == Region.BAND) {
+         Fill.ashEdge(chunk);
+      }
+   }
+
    /** Solid rock underground until the cavern is built: no caves or ravines. */
    @Inject(method = "applyCarvers", at = @At("HEAD"), cancellable = true)
    private void hollowcrown$carvers(WorldGenRegion region, long seed, RandomState random, BiomeManager biomes, StructureManager structures,

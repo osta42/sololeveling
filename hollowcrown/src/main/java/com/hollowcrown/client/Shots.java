@@ -31,26 +31,39 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 public final class Shots {
    private static final String WORLD = "hollowcrown-shots";
    /** Ticks at each view before its picture: time for the chunks to be made and drawn. */
-   private static final int WAIT = 500;
+   private static final int WAIT = 560;
 
-   private record View(String name, double x, double y, double z, float yaw, float pitch) {
+   /** `y` is blocks above the ground at x, z when `above` is set, otherwise the y itself. */
+   private record View(String name, double x, double y, double z, boolean above, float yaw, float pitch) {
+      double eyeY() {
+         return this.above ? com.hollowcrown.Terrain.height((int) this.x, (int) this.z) + this.y : this.y;
+      }
+   }
+
+   /** A view from a point on one of the four routes, `r` blocks from the centre. */
+   private static View onRoute(String name, int route, double r, double up, float yaw, float pitch) {
+      double a = com.hollowcrown.Terrain.routeAngle(route, r);
+      return new View(name, r * Math.cos(a), up, r * Math.sin(a), true, yaw, pitch);
    }
 
    // yaw: 0 looks south (+z), 90 west, 180 north, -90 east
    private static final View[] VIEWS = {
-         new View("valley-from-south", 0, 330, 760, 180, 28),
-         new View("palace-west-gate", -352, 112, 6, -90, 4),
-         new View("great-lake", 520, 135, 20, 180, 22),
-         new View("royal-pass-from-west", -1640, 190, 0, -90, 2),
-         new View("royal-pass-inside", -1150, 122, -40, -90, -8),
-         new View("frost-from-north", 0, 250, -1680, 0, -10),
-         new View("frost-switchbacks", 60, 330, -1330, 30, 20),
-         new View("ember-from-east", 1700, 250, 0, 90, -6),
-         new View("ember-ravine", 1150, 140, 30, 90, -10),
-         new View("verdant-from-south", 0, 250, 1700, 180, -8),
-         new View("greywaste-camp", -2228, 96, 10, -90, 2),
-         new View("greywaste-signpost", -2462, 92, 5, -90, 0),
-         new View("edge-blend", 3190, 170, 0, 90, 18)};
+         new View("valley-from-south", 0, 300, 700, false, 180, 30),
+         new View("valley-forest", -430, 4, 40, true, -90, -4),
+         new View("palace-west-gate", -352, 12, 6, true, -90, 4),
+         new View("great-lake", 520, 60, 40, true, 180, 22),
+         new View("river", -330, 30, 560, true, 150, 25),
+         new View("royal-pass-from-west", -1640, 90, 0, true, -90, 2),
+         onRoute("royal-pass-inside", com.hollowcrown.Terrain.PASS, 1250, 14, -90, -6),
+         new View("frost-from-north", 0, 70, -1760, true, 0, -18),
+         onRoute("frost-switchbacks", com.hollowcrown.Terrain.FROST_TRAIL, 1000, 40, 180, 12),
+         new View("ember-from-east", 1760, 80, 0, true, 90, -14),
+         onRoute("ember-ravine", com.hollowcrown.Terrain.EMBER_TRAIL, 1250, 8, 90, -12),
+         new View("verdant-from-south", 0, 80, 1760, true, 180, -12),
+         onRoute("verdant-trail", com.hollowcrown.Terrain.VERDANT_TRAIL, 1250, 30, 180, 0),
+         new View("greywaste-camp", -2228, 9, 10, true, -90, 6),
+         new View("greywaste-signpost", -2462, 6, 5, true, -90, 0),
+         new View("edge-ash-meets-seed", 2940, 60, 0, true, -90, 30)};
 
    private boolean worldStarted, done;
    private int titleTicks, waitTicks, worldTicks, t;
@@ -93,7 +106,7 @@ public final class Shots {
       View view = VIEWS[i];
       if (phase == 0) {
          mc.options.hideGui = true;
-         mc.options.renderDistance().set(24);
+         mc.options.renderDistance().set(32);
          server.execute(() -> {
             ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
             ServerLevel level = server.overworld();
@@ -102,7 +115,7 @@ public final class Shots {
             server.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, server);
             player.getAbilities().flying = true;
             player.onUpdateAbilities();
-            player.teleportTo(level, view.x, view.y, view.z, Set.of(), view.yaw, view.pitch);
+            player.teleportTo(level, view.x, view.eyeY(), view.z, Set.of(), view.yaw, view.pitch);
          });
       } else if (phase == WAIT - 5) {
          String name = "hc-" + view.name + ".png";
