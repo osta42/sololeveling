@@ -19,7 +19,7 @@ Each phase ends playable. Mark a phase Done here when its tests pass.
 | 1 | System core: player data, XP, stats, mana, ranks, status window, System messages, migration from 1.0.2 | Done, installed 2026-12-15 |
 | 2 | Dual wield, Twinblades in both hands (in sgexpansion), weapon mastery | Done here (mastery, combos, Dual Wield); the Twinblades visuals are done in sgexpansion 2.1.1 |
 | 3 | Active skills: 4-slot skill bar, mana costs, Silent Gear Arts tie-in | Done here (five skills, skill bar, passives, Skill Runes); showing the expansion's Arts on the bar and weapon skills by Silent Gear type are not started |
-| 4 | Daily quests, job change, shade army | Done here (daily quest with Reward Box, six jobs with a trial at level 40, Summoner shade army) |
+| 4 | Daily quests, job change, shade army | Done here (daily quest with Reward Box, six jobs with a trial at level 40, Summoner shade army). 2026-12-17: the owner cut shades and Summoner (see O15) |
 | 5 | Mob ranks and levels, stagger, dodge and parry | Done here (enemy levels, target frame, posture and stagger, dodge, parry, rank trials) |
 
 Related work in the `sgexpansion` repo (see its DESIGN.md "Pillar 10" and "Pillar 11"): Material Reactions and the weapon art overhaul. Suggested order: phase 1, Reactions, phase 2 with the weapon art, then phases 3 to 5.
@@ -119,6 +119,8 @@ Quiz answers: hunter power climb; difficulty 5 of 10; steady progression; items 
 | O11 | Performance: profile with Spark during play before cutting anything | needs the owner playing |
 | O12 | World generation: Biomes O' Plenty removed, Terralith 2.6.4 added, sky islands off, Tectonic made a little bolder (2026-12-16). Not seen in game yet; tune after the owner looks at a fresh world | done, unverified |
 | O13 | Gates: a rift near the hunter every 30 minutes from level 10; step in for 4 waves and a Gate Lord (6 if red), ranked E to S; unentered gates break | done in 2.6.0; HUD box and rift particles not seen |
+| O15 | Shades and the Summoner job cut (owner, 2026-12-17): five jobs remain; holders of Summoner choose again | in progress, own session |
+| O16 | Raids from docs/RAIDS.md: found dungeons first, then gates (owner, 2026-12-17) | in progress, own session |
 | O14 | The Spire: see "The Spire" below. On `mc-1.21.1` the tower is the new white and gold one (280 blocks) with a floor menu at the dais; see HANDOFF.md, "Hollow Crown: the new Spire" | in progress |
 
 ## The Spire (owner's vision, form answered 2026-12-16)

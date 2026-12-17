@@ -124,6 +124,12 @@ Section owner: the Spire session. Stays in `src/` (Solo Leveling); touches nothi
 ## RULE FROM THE OWNER (2026-12-17): nothing is built until they direct it
 "i still want to have creative freedom over the modpack so we cant build anything until ive directed the features that need adjustment ... in the quiz fashion". Only a few features are final. After the Hollow Crown's world generation is finished, no session starts a feature, Hollow Crown section or pack change on its own reading of the plan, even where these notes call something "next". Quiz the owner first (AskUserQuestion: the feature, what exists, 2 to 4 directions) and build only what the answers direct. This replaces the 2026-12-16 "build the whole list without check-ins" instruction.
 
+## Owner's direction, 2026-12-17 (quiz answers): what is being built now
+- **Hollow Crown is paused and counts as done for now.** Everything is merged. Polish comes later, one environment at a time, each directed by the owner.
+- **Shades are cut, and the Summoner job with them.** Five jobs remain (Blade Dancer, Berserker, Mage, Ranger, Guardian). The ARMY tab, the Bind and Call keys and `Shades.java` go; hunters who already hold Summoner get to choose a new job. Own session.
+- **Raids are the next development area**, built from docs/RAIDS.md: found dungeons first, then gates. Start with a short quiz on the placeholder numbers and the *(Claude)* lines. Own session.
+- **Built in parallel sessions**, each in its own worktree and branch, merged one at a time, files committed by name.
+
 ## Hollow Crown: all four sections merged, untested together (2026-12-17)
 At the owner's word ("merge them all into one but dont test it"), `mc-1.21.1` now holds the palace, the Spire tower and menu, the environment and the fog wall. Both mods compile (`compileJava :hollowcrown:compileJava`). **Nothing has been run together**: no proof run, no self-test, no screenshots, by the owner's choice. The environment branch's last commit (Verdant waterfalls, half built) was committed from its idle worktree at the merge and never checked. Each section's own notes are below; their "not merged" lines are corrected. The Spire session checked the tower on the palace terraces on its own before these merges; with the environment and fog wall added nothing has been run. When testing is wanted: a two-seed proof run, the Spire menu on screen (its NEXT STEPS 1) and the fog wall's level 85 rerun. Not installed in the pack.
 
