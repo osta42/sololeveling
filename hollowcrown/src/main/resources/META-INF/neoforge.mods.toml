@@ -1,0 +1,26 @@
+modLoader="javafml"
+loaderVersion="[1,)"
+license="All rights reserved"
+
+[[mods]]
+modId="hollow_crown"
+version="0.1.0"
+displayName="Hollow Crown"
+description="The fixed centre of every world: the same land within 3,000 blocks of 0,0 whatever the seed."
+
+[[mixins]]
+config="hollow_crown.mixins.json"
+
+[[dependencies.hollow_crown]]
+modId="neoforge"
+type="required"
+versionRange="[21.1,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.hollow_crown]]
+modId="minecraft"
+type="required"
+versionRange="[1.21.1,1.21.2)"
+ordering="NONE"
+side="BOTH"

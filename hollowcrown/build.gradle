@@ -1,0 +1,30 @@
+plugins { id 'java-library'; id 'net.neoforged.moddev' }
+version = '0.1.0'
+group = 'com.hollowcrown'
+base { archivesName = 'hollow-crown-1.21.1-neoforge' }
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+neoForge {
+    version = '21.1.268'
+    mods { hollow_crown { sourceSet sourceSets.main } }
+    runs {
+        // Headless proof: a server with a NORMAL world (not the flat test world) that generates chunks in and
+        // round the region, then writes block checksums and timings to run/proof/proof-<seed>-<height>.txt.
+        //   gradle :hollowcrown:runProofServer -Pseed=1
+        //   gradle :hollowcrown:runProofServer -Pseed=2            (same checksums inside the region)
+        //   gradle :hollowcrown:runProofServer -Pseed=1 -PnoHeight (build limit left at y 320, to compare speed)
+        // Terrain mods to test with go in hollowcrown/run/proof/mods (copied from the pack, not committed).
+        proofServer {
+            type = 'gameTestServer' // needs no EULA file
+            gameDirectory = project.file('run/proof')
+            systemProperty 'hollowcrown.proof', 'true'
+            systemProperty 'hollowcrown.seed', (project.findProperty('seed') ?: '1').toString()
+            jvmArgument '-Xmx6G'
+        }
+    }
+}
+// -PnoHeight leaves the overworld's build limit alone, to measure what raising it costs
+processResources { if (project.hasProperty('noHeight')) { exclude '**/dimension_type/overworld.json' } }
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+// every proof run starts from a new world: a kept world would hand back the last run's chunks
+tasks.matching { it.name == 'runProofServer' }.configureEach { doFirst { project.delete('run/proof/world') } }
