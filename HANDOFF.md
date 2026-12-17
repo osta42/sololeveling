@@ -567,3 +567,10 @@ Order of work and state:
 - **Presentation: System look for our parts only.**
 - **Still to quiz:** skills, non-combat, dungeons, world beyond spawn, quest guide.
 - **Themed bars (asked mid-session, locked 2026-12-17): full System skin** for the health, hunger and armour bars: dark frame, coloured fill with a gleam, a label; vanilla positions stay. Not built yet.
+
+## Camps (build-camps session, 2026-12-17)
+- Built: `hollowcrown/src/main/java/com/hollowcrown/CampRules.java`, pure rules for the 28 camps from docs/HOLLOW_CROWN.md "Camps and travel": the 48-block safe radius (`inSafeRadius`), garrison 8 at the edge growing to 20 at the gate (`garrison`), the roll fixed per camp and world (`roll`: family leaning three in four to the route's family, garrison, elite seed), the secured ledger (`Ledger`), respawn choices (nearest secured camp, other secured camps, the caller adds the bed) and the camp map (`travelOptions`: secured camps, the route's outermost held inner camp, every edge camp once the fog has lifted).
+- Checks: `hollowcrown/tools/CampRulesCheck.java`, standalone (no gradle): 26 passed, 0 failed. Run it: `javac -d <scratch> hollowcrown/src/main/java/com/hollowcrown/CampRules.java hollowcrown/tools/CampRulesCheck.java` then `java -cp <scratch> com.hollowcrown.CampRulesCheck`.
+- `gradle --offline :hollowcrown:compileJava` passes. Terrain code is untouched; runProofServer was not rerun (the worktree has no proof mods).
+- **Not built (open):** the clearing prompt through `Party.readyCheck`; garrison and elite spawning through `Families.pick`; secured state saved to the world; the gate lighting; placement and breaking rules in secured camps; the travel map screen; the respawn screen; horse travel; and the runSelftestServer checks. These need the Solo Leveling Party and Families classes, which hollowcrown does not compile against. Choose the wiring first (reflection like `Mistward`, or the camp state in `src/`).
+- My choices, to confirm with the owner: the pass route's family is undead; the lean is three in four; the elite is picked from the rolled family's pool.
