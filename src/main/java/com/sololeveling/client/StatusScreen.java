@@ -5,6 +5,7 @@ import com.sololeveling.Jobs;
 import com.sololeveling.Mastery;
 import com.sololeveling.Net;
 import com.sololeveling.Passives;
+import com.sololeveling.Work;
 import com.sololeveling.PlayerData;
 import com.sololeveling.Quests;
 import com.sololeveling.Rank;
@@ -41,7 +42,7 @@ public class StatusScreen extends Screen {
    private static final long OPEN_MS = 160L;
 
    public enum Page {
-      STATUS, SKILLS, QUESTS, JOB, SHADES, MASTERY;
+      STATUS, SKILLS, QUESTS, JOB, SHADES, MASTERY, WORK;
 
       Component label() {
          return Component.translatable("gui.solo_leveling.tab." + this.name().toLowerCase(Locale.ROOT));
@@ -148,6 +149,7 @@ public class StatusScreen extends Screen {
          case JOB -> this.jobPage(g, data, x, y);
          case SHADES -> this.shadesPage(g, data, x, y);
          case MASTERY -> this.masteryPage(g, data, x, y);
+         case WORK -> this.workPage(g, data, x, y);
       }
 
       if (unfolding) {
@@ -367,6 +369,41 @@ public class StatusScreen extends Screen {
    static String trim(double value) {
       double rounded = Math.round(value * 10.0) / 10.0;
       return rounded == Math.rint(rounded) ? Long.toString((long)rounded) : String.format(Locale.ROOT, "%.1f", rounded);
+   }
+
+   // ---------------------------------------------------------------- work
+
+   /** What a trade's level gives, as the number that goes into its perk line. */
+   private static String perk(Work.Trade trade, int level) {
+      return switch (trade) {
+         case MINING, LOGGING -> trim(level * Work.BREAK_SPEED_PER_LEVEL * 100.0);
+         case FARMING -> trim(level * Work.SECOND_HARVEST_PER_LEVEL * 100.0);
+         case FISHING -> trim(level * Work.LUCK_PER_LEVEL);
+         case COOKING -> trim(level * Work.MEAL_HEAL_PER_LEVEL / 2.0);
+      };
+   }
+
+   private void workPage(GuiGraphicsExtractor g, PlayerData data, int x, int y) {
+      int right = x + W - PAD;
+      int cy = y + TOP;
+      Work.Trade[] trades = Work.Trade.values();
+      int pitch = 26;
+      for (int i = 0; i < trades.length; i++) {
+         Work.Trade trade = trades[i];
+         int ry = cy + i * pitch;
+         int level = Work.level(data, trade);
+         boolean maxed = level >= Work.MAX_LEVEL;
+         Ui.text(g, this.font, Component.translatable(trade.key()), x + PAD, ry, level > 0 ? Ui.TEXT : Ui.DIM);
+         Ui.textRight(g, this.font, Component.translatable("hud.solo_leveling.level", level), right, ry, maxed ? Ui.GOLD : level > 0 ? Ui.CYAN : Ui.DIM);
+         Ui.textRight(g, this.font, Component.translatable("gui.solo_leveling.work." + trade.id(), perk(trade, level)), right - 44, ry, level > 0 ? Ui.DIM : Ui.FAINT);
+         int floor = Work.pointsFor(level);
+         float fraction = maxed ? 1.0F : (float)(Work.points(data, trade) - floor) / (Work.pointsFor(level + 1) - floor);
+         Ui.bar(g, x + PAD, ry + 11, W - 2 * PAD, 5, fraction, maxed ? Ui.GOLD : 0xFF7FE8FF, maxed ? 0xFFB08820 : 0xFF1890C0);
+      }
+      int fy = cy + trades.length * pitch;
+      Ui.divider(g, x + PAD, right, fy + 1);
+      Ui.text(g, this.font, Component.translatable("gui.solo_leveling.work.hint"), x + PAD, fy + 8, Ui.FAINT);
+      Ui.text(g, this.font, Component.translatable("gui.solo_leveling.work.hint2"), x + PAD, fy + 19, Ui.FAINT);
    }
 
    // ---------------------------------------------------------------- skills

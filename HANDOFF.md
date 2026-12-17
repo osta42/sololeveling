@@ -50,6 +50,9 @@ The owner asked for dual wielding "like SAO". Two-weapon attacks themselves come
 - The Skills page rows are 21 px apart so six fit. Server self-test 180 passed, client 235 passed; the Skills page screenshot was reviewed.
 - Not seen: the burst in real play (animation is a plain arm swing per cut), and balance.
 
+## Work page (2026-12-16, version 2.2.1, installed)
+`StatusScreen.Page.WORK`: one row per trade with level, perk and progress bar. Screenshot `run/client/screenshots/sl-page-work-scale3.png` reviewed. Server self-test 194, client self-test 236, 0 failed.
+
 ## Pack overhaul begins: Work, and enemies at the hunter's level (2026-12-16, version 2.2.0, installed)
 See "Pack overhaul" at the end of DESIGN.md for the owner's brief and the step table. The owner said the instance may be adjusted freely for it (back up, rename to `.jar.disabled`, game closed); downloads still need a yes.
 - Instance: `assortedfloatingislands`, `lost-sky-islands`, `MoogsSoaringStructures` and `hostile-mobs-improve-over-time` disabled (backups in `backups/mods-2026-12-16-c/`).

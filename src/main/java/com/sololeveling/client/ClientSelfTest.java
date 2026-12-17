@@ -367,6 +367,11 @@ public class ClientSelfTest {
 
    /** Fills the later pages with something to look at. */
    private static void demo(ServerPlayer player) {
+      PlayerData work = Sys.data(player);
+      work.num("work.mining", 1500);
+      work.num("work.logging", 300);
+      work.num("work.farming", 6000);
+      work.num("work.fishing", 90);
       PlayerData d = Sys.data(player);
       d.num("mastery.sword", 5200);
       d.num("mastery.axe", 950);
