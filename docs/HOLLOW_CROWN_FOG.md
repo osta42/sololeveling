@@ -24,11 +24,7 @@ Looked for and found nothing useful: Betweenlands, Misty World, Aether, Alex's C
 ## The look in one paragraph
 From far away: a pale grey bank with a level top, taller than anything near it, darker at its foot. Closer: rounded lobes that slowly churn, in several layers that slide past each other as the hunter moves. At the foot: mist creeping over the ash. Stepping in: the world closes to a few blocks of grey, with sheets of thicker fog drifting past. When the skill is earned: the wall rises off the ground and thins away, for that hunter only.
 
-## State on 2026-12-17 (session stopped early: usage limit)
-Written and compiling, NOT yet seen in the game by anyone:
-- `hollowcrown/.../FogWall.java`: the rules. Ring 2,980 to 3,020. Warning 28 blocks out, thrown outwards in the fog, set back outside when deeper than 6 blocks or mounted, 15% of max health a second after 2 seconds inside, ender pearls and chorus fruit refused, drops and Corpse-mod corpses moved to the outer edge (corpse part untested: no Corpse mod in the test run). Per-player flag `hollow_crown:fog_lifted`. `/hollowcrown fog lift|restore <players>`. Creative and spectator pass.
-- `hollowcrown/.../client/FogRender.java` and `assets/hollow_crown/shaders/core/fog_wall.*`: the drawing (five sheets, ground mist, thick fog within, lifting animation).
-- `hollowcrown/.../client/FogShots.java`: test run `gradle --offline :hollowcrown:runFogShotsClient`, pictures `hollowcrown/run/shots/screenshots/hc-fog-*.png`, log lines "[fog test]".
-- Solo Leveling: `Mistward.java` (skill free at level 85, quest set at the fog's first warning, linked to Hollow Crown by reflection), five System messages (kinds 60 to 64), three self-test checks. Not shown on the Status screen's Skills page (no room for a fifth passive).
+## Decisions by the owner
+- 2026-12-17: the wall shows only within the player's render distance, whatever that is set to. A wall drawn to the horizon was tried and rejected (pictures showed a drum floating in the sky).
 
-Next: look at the pictures from the first run and tune the look; run Solo Leveling's self-tests; run both mods in one game (put the Solo Leveling jar in `hollowcrown/run/shots/mods`); send the owner pictures; write the section in HANDOFF.md. Not handled: Distant Horizons showing land through the fog, shader packs, the no-fly zone still at 1,000 blocks (Rings.java).
+What is built, tested and still open: HANDOFF.md, "Hollow Crown: the fog wall and its skill".

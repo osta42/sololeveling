@@ -71,7 +71,7 @@ public final class FogShots {
          new Step(null, 3130, 0, 4, 90, -14, DAY, 30, "hollowcrown fog restore @a"),
          new Step("sys-quest", 3042, 0, 0, 90, -4, DAY, 70, "gamemode survival @a"),
          new Step("sys-thrown", 3014, 0, 0, 90, -4, DAY, 50, null),
-         new Step("sys-skill", 3120, 0, 0, 90, -10, DAY, 75, "system level @a 85"),
+         new Step("sys-skill", 3120, 0, 0, 90, -10, DAY, 75, "system level @p 85"),
          new Step("sys-lifted", 3120, 0, 0, 90, -10, DAY, 200, null),
          new Step(null, 3130, 0, 4, 90, -14, DAY, 20, "gamemode creative @a")};
    private static final Step[] STEPS = java.util.Arrays.stream(ALL_STEPS)
@@ -148,7 +148,7 @@ public final class FogShots {
       } else if (phase == now.ticks - 5) {
          server.execute(() -> {
             ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
-            HollowCrown.LOG.info("[fog test] step {} set at r={}: now r={} health={}/{} lifted={} mode={}", now.name, now.r,
+            HollowCrown.LOG.info("[fog test] step {} fps={} set at r={}: now r={} health={}/{} lifted={} mode={}", now.name, mc.getFps(), now.r,
                   String.format("%.1f", Math.sqrt(player.getX() * player.getX() + player.getZ() * player.getZ())), player.getHealth(), player.getMaxHealth(),
                   FogWall.lifted(player), player.gameMode.getGameModeForPlayer());
          });

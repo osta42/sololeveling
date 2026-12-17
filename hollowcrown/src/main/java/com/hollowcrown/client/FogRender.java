@@ -226,7 +226,7 @@ public final class FogRender {
       double camR = Math.sqrt(cam.x * cam.x + cam.z * cam.z);
       double land = mc.options.getEffectiveRenderDistance() * 16.0;
       gone = land;
-      thins = land * 0.62;
+      thins = land * 0.75;
       if (camR > FogWall.OUTER + gone || camR < FogWall.INNER - gone) {
          return;
       }
