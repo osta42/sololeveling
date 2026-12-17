@@ -110,7 +110,7 @@ Quiz answers: hunter power climb; difficulty 5 of 10; steady progression; items 
 | O2 | Work: mining, logging, farming, fishing and cooking pay System XP and level trades with perks (`Work`) | done in 2.2.0, no screen yet |
 | O3 | Enemies keep pace: spawn at the hunter's level (was 80%), rolled 80% to 140% | done in 2.2.0; retune after play |
 | O4 | A Work page in the System window (seventh tab; tabs QUESTS and SHADES shortened to QUEST and ARMY to fit) | done in 2.2.1 |
-| O5 | Jobs+ feeds the System: job XP and job level-ups pay System XP (Jobs+ has no events; needs an optional mixin on `com.daqem.jobsplus.event.triggers.JobEvents`) | planned |
+| O5 | Jobs+ feeds the System: progress in any Jobs+ job pays System XP (`JobsPlus`, read by reflection once a second; no mixin, no compile dependency) | done in 2.2.2 |
 | O6 | Puffish Skills points from System level-ups; Intelligence adds spell power (Spell Engine) | planned |
 | O7 | Bosses as the grind: the pack's bosses and elites appear in the world on the System's schedule, ranked to the hunter | planned |
 | O8 | Combat movement: more ways to move in a fight (air dash, slide, launch and aerial follow-ups, a charged heavy) | planned |

@@ -22,4 +22,11 @@ neoForge {
         }
     }
 }
+dependencies {
+    // -PwithJobs runs with Jobs+ and its libraries (copied into libs/ from the pack, not committed), so the link is tested against the real mod
+    if (project.hasProperty('withJobs')) {
+        runtimeOnly files('libs/jobsplus-neoforge-21.2.5.jar', 'libs/knot-neoforge-core-21.2.10.jar', 'libs/yamlconfig-neoforge-21.1.0.jar',
+            'libs/arc-neoforge-21.2.7.jar', 'libs/itemrestrictions-neoforge-21.1.0.jar', 'libs/uilib-neoforge-21.1.2.jar')
+    }
+}
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }

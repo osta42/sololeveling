@@ -50,6 +50,9 @@ The owner asked for dual wielding "like SAO". Two-weapon attacks themselves come
 - The Skills page rows are 21 px apart so six fit. Server self-test 180 passed, client 235 passed; the Skills page screenshot was reviewed.
 - Not seen: the burst in real play (animation is a plain arm swing per cut), and balance.
 
+## Jobs+ link (2026-12-16, version 2.2.2, installed)
+`JobsPlus.poll` runs once a second per player when the `jobsplus` mod is loaded. It reads each job's level and experience by reflection and pays System XP for the gain: a whole job level is worth 2% of the hunter's reward basis plus 0.2% per job level, to 10% (`JobsPlus.xp`). The first look at a job pays nothing; if reflection ever fails the link turns itself off and logs one warning. Test against the real mod: copy `jobsplus`, `knot`, `yamlconfig`, `arc`, `itemrestrictions` and `uilib` jars from the pack into `libs/` (ignored by git) and run `runSelftestServer -PwithJobs` (202 passed); without it 197 passed. Not seen in play.
+
 ## Work page (2026-12-16, version 2.2.1, installed)
 `StatusScreen.Page.WORK`: one row per trade with level, perk and progress bar. Screenshot `run/client/screenshots/sl-page-work-scale3.png` reviewed. Server self-test 194, client self-test 236, 0 failed.
 

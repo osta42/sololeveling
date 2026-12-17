@@ -151,6 +151,7 @@ public final class SelfTest {
       this.check("a cow pays nothing", Events.category(cow) == Events.Category.NONE);
       this.mastery(level, player, data);
       this.work(level, player, data);
+      this.jobsPlus(level, player, data);
       this.skills(level, player, data);
       this.phase4(level, player, data);
       this.phase5(level, player, data);
@@ -540,6 +541,48 @@ public final class SelfTest {
    }
 
    /** Phase 2: weapon kinds, mastery levels, the damage bonus, combos and dual wield. */
+   private void jobsPlus(ServerLevel level, FakePlayer player, PlayerData data) {
+      this.check("half a job level is 0.5 progress; a level and a half across a level-up is 1.5",
+         Math.abs(JobsPlus.progress(3, 10.0, 3, 60.0, new double[]{100.0}) - 0.5) < 1.0E-9
+            && Math.abs(JobsPlus.progress(3, 50.0, 5, 0.0, new double[]{100.0, 200.0, 300.0}) - 1.5) < 1.0E-9
+            && JobsPlus.progress(5, 0.0, 3, 0.0, new double[]{100.0}) == 0.0);
+      long basis = Sys.rewardBasis(50);
+      this.check("a job level pays 2% of a hunter level plus 0.2% per job level, to 10%", JobsPlus.xp(1.0, 0, 50) == Math.round(basis * 0.02)
+         && JobsPlus.xp(1.0, 10, 50) == Math.round(basis * 0.04) && JobsPlus.xp(1.0, 90, 50) == Math.round(basis * 0.10)
+         && JobsPlus.xp(1.0, 10, 500) == JobsPlus.xp(1.0, 10, 100));
+      if (!JobsPlus.loaded()) {
+         this.check("without Jobs+ the link does nothing", JobsPlus.poll(player) == 0L);
+         return;
+      }
+      try {
+         Class<?> instanceClass = Class.forName("com.daqem.jobsplus.integration.arc.holder.holders.job.JobInstance");
+         Object instance = instanceClass.getMethod("of", net.minecraft.resources.Identifier.class)
+            .invoke(null, net.minecraft.resources.Identifier.fromNamespaceAndPath("jobsplus", "miner"));
+         this.check("Jobs+ knows the miner job", instance != null);
+         Class<?> jobsPlayer = Class.forName("com.daqem.jobsplus.player.JobsPlayer");
+         Object job = jobsPlayer.getMethod("jobsplus$addNewJob", instanceClass).invoke(player, instance);
+         Class<?> jobClass = job.getClass();
+         int jobLevel = (Integer)jobClass.getMethod("getLevel").invoke(job);
+         double need = (Double)jobClass.getMethod("getExperienceToLevelUp", int.class).invoke(null, jobLevel);
+         this.check("the first look at a job pays nothing", JobsPlus.poll(player) == 0L);
+         data.level = 50;
+         data.xp = 0L;
+         jobClass.getMethod("addExperienceWithoutEvent", double.class).invoke(job, need / 2.0);
+         long paid = JobsPlus.poll(player);
+         int now = (Integer)jobClass.getMethod("getLevel").invoke(job);
+         this.check("half a Jobs+ level pays its System XP (" + paid + ", job level " + jobLevel + " needs " + need + ")",
+            now == jobLevel && paid == JobsPlus.xp(0.5, jobLevel, 50) && paid > 0L && data.xp == paid);
+         this.check("nothing gained, nothing paid", JobsPlus.poll(player) == 0L);
+         jobClass.getMethod("setLevel", int.class).invoke(job, jobLevel + 2);
+         long more = JobsPlus.poll(player);
+         this.check("Jobs+ levels gained pay too (" + more + ")", more > paid);
+         jobsPlayer.getMethod("jobsplus$removeJob", instanceClass).invoke(player, instance);
+         this.check("the link is still on after the test", JobsPlus.loaded());
+      } catch (ReflectiveOperationException | RuntimeException e) {
+         this.check("Jobs+ link against the real mod: " + e + (e.getCause() != null ? " / " + e.getCause() : ""), false);
+      }
+   }
+
    private void work(ServerLevel level, FakePlayer player, PlayerData data) {
       var ore = net.minecraft.world.level.block.Blocks.IRON_ORE.defaultBlockState();
       this.check("an ore mined is Mining; the same ore picked up whole is not",

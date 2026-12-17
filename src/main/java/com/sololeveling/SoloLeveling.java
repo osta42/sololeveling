@@ -43,6 +43,7 @@ public class SoloLeveling {
       NeoForge.EVENT_BUS.register(Combat.class);
       NeoForge.EVENT_BUS.register(Trials.class);
       NeoForge.EVENT_BUS.register(Work.class);
+      NeoForge.EVENT_BUS.register(JobsPlus.class);
       Mobs.init();
       ModItems.ITEMS.register(modBus);
       modBus.addListener(ModItems::creativeTab);
