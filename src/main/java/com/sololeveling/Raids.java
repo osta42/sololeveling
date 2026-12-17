@@ -122,18 +122,37 @@ public final class Raids {
 
    private static void clear(PlayerData data) {
       for (String key : new String[]{"raid.state", "raid.id", "raid.rank", "raid.grade", "raid.family", "raid.boss", "raid.boss.hp", "raid.mobs", "raid.kills",
-         "raid.deaths", "raid.since", "raid.xp", "raid.registry"}) {
+         "raid.deaths", "raid.since", "raid.xp", "raid.registry", "raid.back", "raid.key", "raid.snap", "raid.logout"}) {
          data.extra.remove(key);
       }
    }
 
+   /** Hours until a cleared raid comes back; 0 when it can be entered. */
+   public static int backIn(PlayerData data) {
+      return data.num("raid.back");
+   }
+
    /** The hunter stands at this raid's entrance. Does nothing while they are inside one. */
    public static boolean offer(ServerPlayer player, Info info) {
+      return offer(player, info, 0);
+   }
+
+   /**
+    * The hunter stands at this raid's entrance; backHours above 0 means it is cleared and comes back in that many
+    * hours, and the panel says so instead of offering the way in. Does nothing while they are inside a raid.
+    */
+   public static boolean offer(ServerPlayer player, Info info, int backHours) {
       PlayerData data = Sys.data(player);
       if (state(data) == INSIDE) {
          return false;
       }
+      if (state(data) == ENTRANCE && data.extra.getString("raid.id").equals(info.id()) && info(data).equals(info) && backIn(data) == Math.max(0, backHours)) {
+         return true;
+      }
       clear(data);
+      if (backHours > 0) {
+         data.num("raid.back", backHours);
+      }
       data.num("raid.state", ENTRANCE);
       data.extra.putString("raid.id", info.id());
       data.num("raid.rank", Math.clamp(info.rank(), 0, Rank.values().length - 1));
@@ -157,10 +176,11 @@ public final class Raids {
    /** From the entrance into the raid: the tracker starts. */
    public static boolean enter(ServerPlayer player) {
       PlayerData data = Sys.data(player);
-      if (state(data) != ENTRANCE) {
+      if (state(data) != ENTRANCE || backIn(data) > 0) {
          return false;
       }
       data.num("raid.state", INSIDE);
+      snapshot(data);
       data.num("raid.mobs", 0);
       data.num("raid.kills", 0);
       data.num("raid.deaths", 0);
@@ -178,7 +198,7 @@ public final class Raids {
     */
    public static boolean request(ServerPlayer player) {
       PlayerData data = Sys.data(player);
-      if (state(data) != ENTRANCE) {
+      if (state(data) != ENTRANCE || backIn(data) > 0) {
          return false;
       }
       Party.Group group = Party.of(player);
@@ -240,6 +260,60 @@ public final class Raids {
       }
       sync(player);
       return third;
+   }
+
+   /** Progress the logout penalty can take back: weapon mastery, skill levels and uses, runes. */
+   static boolean progressKey(String key) {
+      return key.startsWith("mastery.") || key.startsWith("skill.") || key.equals("runes");
+   }
+
+   /** What the hunter had on the way in: level, XP and skill progress. */
+   static void snapshot(PlayerData data) {
+      CompoundTag snap = new CompoundTag();
+      snap.putInt("level", data.level);
+      snap.putLong("xp", data.xp);
+      CompoundTag keys = new CompoundTag();
+      for (String key : data.extra.getAllKeys()) {
+         if (progressKey(key)) {
+            keys.putInt(key, data.extra.getInt(key));
+         }
+      }
+      snap.put("keys", keys);
+      data.extra.put("raid.snap", snap);
+   }
+
+   /**
+    * The logout penalty: the XP and skill progress gained in the raid are taken back (the loot picked up is kept), and
+    * the run ends unfinished. Points that came with lost levels are taken back as far as they are unspent.
+    */
+   public static void forfeit(ServerPlayer player) {
+      PlayerData data = Sys.data(player);
+      if (state(data) != INSIDE) {
+         return;
+      }
+      CompoundTag snap = data.extra.getCompound("raid.snap");
+      if (snap.contains("level")) {
+         int level = snap.getInt("level");
+         long xp = snap.getLong("xp");
+         if (data.level > level || data.level == level && data.xp > xp) {
+            data.points = Math.max(0, data.points - Math.max(0, data.level - level) * Sys.POINTS_PER_LEVEL);
+            data.level = level;
+            data.xp = xp;
+         }
+         CompoundTag keys = snap.getCompound("keys");
+         for (String key : new ArrayList<>(data.extra.getAllKeys())) {
+            if (progressKey(key) && !keys.contains(key)) {
+               data.extra.remove(key);
+            }
+         }
+         for (String key : keys.getAllKeys()) {
+            data.extra.putInt(key, keys.getInt(key));
+         }
+         data.mana = Math.min(data.mana, Sys.maxMana(data));
+         Sys.applyAttributes(player);
+      }
+      data.extra.putLong("raid.xp", 0L);
+      finish(player, false);
    }
 
    /** The raid is over for this hunter: cleared, or left unfinished. Writes the log and shows the results box. */

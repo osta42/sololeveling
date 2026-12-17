@@ -2,6 +2,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -40,12 +41,31 @@ public final class RaidList {
             continue;
          }
          int grade = Integer.parseInt(cell[3].trim());
-         // a "(mini)" in the boss column is a strong monster, not a boss the raid ends with
-         boolean boss = !cell[14].isBlank() && !cell[14].contains("(mini)");
+         // the boss column lists creatures, blocks and markers ("x3" is a count). A creature marked "(mini ...)" is a strong
+         // monster, not a boss the raid ends with. A block (an altar) or a marker means the boss appears later:
+         // raid_bosses.json names who comes, and without it any creature tagged as a boss counts.
+         List<String> bosses = new ArrayList<>();
+         boolean altar = false;
+         for (String item : cell[14].split(",(?![^()]*\\))")) {
+            String one = item.trim();
+            if (one.isEmpty() || one.contains("(mini")) {
+               continue;
+            }
+            if (one.startsWith("block ") || one.startsWith("marker ")) {
+               altar = true;
+               continue;
+            }
+            one = one.replaceAll("\\s*\\(.*\\)$", "").replaceAll("\\s+x\\d+$", "").trim();
+            if (one.matches("[a-z0-9_.-]+:[a-z0-9_./-]+") && !bosses.contains("\"" + one + "\"")) {
+               bosses.add("\"" + one + "\"");
+            }
+         }
+         boolean boss = altar || !bosses.isEmpty();
          String family = family(cell[12], families);
          withFamily += family.isEmpty() ? 0 : 1;
          withBoss += boss ? 1 : 0;
-         raids.put(cell[0], "{\"grade\": " + grade + (family.isEmpty() ? "" : ", \"family\": \"" + family + "\"") + (boss ? ", \"boss\": true" : "") + "}");
+         raids.put(cell[0], "{\"grade\": " + grade + (family.isEmpty() ? "" : ", \"family\": \"" + family + "\"") + (boss ? ", \"boss\": true" : "")
+            + (bosses.isEmpty() ? "" : ", \"bosses\": [" + String.join(", ", bosses) + "]") + "}");
       }
       StringBuilder out = new StringBuilder("{\n  \"raids\": {\n");
       int i = 0;

@@ -75,9 +75,30 @@ public final class RaidRegistry {
    /** No hit from a raid's ordinary monsters takes more than this share of a hunter's health. Bosses are not held to it. */
    public static final float MAX_HIT_SHARE = 0.6F;
    private static final String TAG = "solo_leveling.raid";
+   /** Items a hunter dropped dying in a raid carry their owner's id under this key. */
+   static final String CORPSE_TAG = "solo_leveling.corpse";
+   /** The Corpse mod's corpse, found by name so that no compile dependency is needed. */
+   static final ResourceLocation CORPSE = ResourceLocation.fromNamespaceAndPath("corpse", "corpse");
+   /** If nobody tries a raid again within a real day, every corpse goes to the entrance and the boss heals. */
+   static final long DAY_MS = 24L * 60L * 60L * 1000L;
+   /** A hunter back within this long after leaving the game inside a raid has crashed, not logged out: nothing is lost. */
+   static final long GRACE_MS = 5L * 60L * 1000L;
+   /** The table of bosses that are summoned (altars): structure to the creatures whose death clears it. */
+   public static final ResourceLocation BOSS_FILE = ResourceLocation.fromNamespaceAndPath(SoloLeveling.MODID, "raid_bosses.json");
+   /**
+    * Distance banding: the lowest land level (Rings) at which a raid of each size grade may generate in the overworld.
+    * Claude's placeholders, not chosen by the owner.
+    */
+   static final int[] BAND_LEVEL = {1, 1, 10, 25, 40};
 
-   /** A structure that is a raid. family: 1 to 8 as in {@link Families.Family#at}, 0 for mixed. */
-   public record Def(int grade, int family, boolean boss) {
+   /**
+    * A structure that is a raid. family: 1 to 8 as in {@link Families.Family#at}, 0 for mixed. bosses: the creatures whose
+    * death clears it (from the catalogue and the table of summoned bosses); empty means any creature tagged as a boss.
+    */
+   public record Def(int grade, int family, boolean boss, Set<ResourceLocation> bosses) {
+      public Def(int grade, int family, boolean boss) {
+         this(grade, family, boss, Set.of());
+      }
    }
 
    /** One raid in the world, while a hunter is at it. */
@@ -91,14 +112,18 @@ public final class RaidRegistry {
       final Saved saved;
       final Set<UUID> inside = new HashSet<>();
       final Map<UUID, Long> outsideSince = new HashMap<>();
+      final ChunkPos start;
       int mobs;
       int bossPercent = 100;
+      /** Real time of the last one-day sweep, so that it runs at most once a minute. */
+      long swept;
 
-      Instance(String key, ResourceLocation id, Def def, net.minecraft.resources.ResourceKey<Level> dimension, BoundingBox box, Saved saved) {
+      Instance(String key, ResourceLocation id, Def def, net.minecraft.resources.ResourceKey<Level> dimension, BoundingBox box, ChunkPos start, Saved saved) {
          this.key = key;
          this.id = id;
          this.def = def;
          this.dimension = dimension;
+         this.start = start;
          this.box = box;
          this.reach = box.inflatedBy(MARGIN);
          this.saved = saved;
@@ -123,6 +148,28 @@ public final class RaidRegistry {
       boolean holds(Entity entity) {
          return entity.level().dimension() == this.dimension && this.reach.isInside(entity.blockPosition());
       }
+
+      /** Whether this creature's death clears the raid. */
+      public boolean isBoss(Entity entity) {
+         if (!this.def.boss() || !(entity instanceof LivingEntity living)) {
+            return false;
+         }
+         return this.def.bosses().isEmpty() ? Events.category(living) == Events.Category.BOSS
+            : this.def.bosses().contains(net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()));
+      }
+
+      /** Real time at which a cleared raid comes back: two days after it was cleared or after the last hunter stood in it, whichever is later. */
+      public long backAt() {
+         return Math.max(this.saved.clearedAt, this.saved.seenAt) + REFRESH_MS;
+      }
+
+      public BlockPos entrance() {
+         return this.saved.entrance;
+      }
+
+      public int deaths(UUID hunter) {
+         return this.saved.deaths.getOrDefault(hunter, 0);
+      }
    }
 
    /** What is kept of a raid between visits. */
@@ -131,6 +178,18 @@ public final class RaidRegistry {
       int kills;
       boolean bossDead;
       long clearedAt;
+      /** Real time a hunter last stood in the raid after it was cleared. */
+      long seenAt;
+      /** Real time a hunter last went in or was inside: the one-day rule counts from it. 0 when nobody has tried. */
+      long lastTry;
+      /** Where hunters went in; corpses are brought here. Null until someone has entered. */
+      BlockPos entrance;
+      /** The structure's bounds, so that cleared raids can be found by place (their spawners are paused). */
+      BoundingBox box;
+      /** The dimension, for the same. */
+      String dimension = "";
+      /** Deaths per hunter since their corpses were last moved out. */
+      final Map<UUID, Integer> deaths = new HashMap<>();
    }
 
    private static Map<ResourceLocation, Def> defs = Map.of();
@@ -173,7 +232,39 @@ public final class RaidRegistry {
                family = f.ordinal() + 1;
             }
          }
-         next.put(id, new Def(Math.clamp(GsonHelper.getAsInt(raid, "grade", 1), 1, Raids.MAX_GRADE), family, GsonHelper.getAsBoolean(raid, "boss", false)));
+         Set<ResourceLocation> bosses = ids(GsonHelper.getAsJsonArray(raid, "bosses", new com.google.gson.JsonArray()));
+         next.put(id, new Def(Math.clamp(GsonHelper.getAsInt(raid, "grade", 1), 1, Raids.MAX_GRADE), family, GsonHelper.getAsBoolean(raid, "boss", false) || !bosses.isEmpty(),
+            bosses));
+      }
+      defs = next;
+   }
+
+   private static Set<ResourceLocation> ids(com.google.gson.JsonArray array) {
+      Set<ResourceLocation> ids = new HashSet<>();
+      for (JsonElement element : array) {
+         ResourceLocation id = element.isJsonPrimitive() ? ResourceLocation.tryParse(element.getAsString()) : null;
+         if (id != null) {
+            ids.add(id);
+         }
+      }
+      return Set.copyOf(ids);
+   }
+
+   /**
+    * The table of summoned bosses (raid_bosses.json): a raid whose boss comes from an altar is a boss raid, and the
+    * summoned creature is one whose death clears it. Structures not in the raid list are ignored.
+    */
+   static void loadBosses(JsonObject file) {
+      Map<ResourceLocation, Def> next = new HashMap<>(defs);
+      for (Map.Entry<String, JsonElement> entry : GsonHelper.getAsJsonObject(file, "summoned", new JsonObject()).entrySet()) {
+         ResourceLocation id = ResourceLocation.tryParse(entry.getKey());
+         Def def = id == null ? null : next.get(id);
+         if (def == null || !entry.getValue().isJsonArray()) {
+            continue;
+         }
+         Set<ResourceLocation> bosses = new HashSet<>(def.bosses());
+         bosses.addAll(ids(entry.getValue().getAsJsonArray()));
+         next.put(id, new Def(def.grade(), def.family(), true, Set.copyOf(bosses)));
       }
       defs = next;
    }
@@ -182,17 +273,24 @@ public final class RaidRegistry {
       event.addListener(new SimplePreparableReloadListener<JsonObject>() {
          @Override
          protected JsonObject prepare(ResourceManager manager, ProfilerFiller profiler) {
+            JsonObject both = new JsonObject();
             try (Reader reader = manager.openAsReader(FILE)) {
-               return GsonHelper.parse(reader);
+               both.add("raids", GsonHelper.parse(reader));
             } catch (Exception e) {
                LOG.error("Could not read {}: no structure is a raid", FILE, e);
-               return new JsonObject();
             }
+            try (Reader reader = manager.openAsReader(BOSS_FILE)) {
+               both.add("bosses", GsonHelper.parse(reader));
+            } catch (Exception e) {
+               LOG.warn("Could not read {}: no summoned bosses", BOSS_FILE, e);
+            }
+            return both;
          }
 
          @Override
          protected void apply(JsonObject file, ResourceManager manager, ProfilerFiller profiler) {
-            load(file);
+            load(GsonHelper.getAsJsonObject(file, "raids", new JsonObject()));
+            loadBosses(GsonHelper.getAsJsonObject(file, "bosses", new JsonObject()));
             LOG.info("Raid registry: {} structures are raids", listed());
          }
       });
@@ -207,6 +305,39 @@ public final class RaidRegistry {
    public static int raidLevel(int land, int grade, boolean nether, boolean end) {
       int floor = GRADE_FLOOR[Math.clamp(grade, 1, Raids.MAX_GRADE) - 1];
       return Math.clamp(Math.max(land, floor) + (end ? 15 : nether ? 8 : 0), 1, Mobs.MAX_LEVEL);
+   }
+
+   // ---------------------------------------------------------------- distance banding
+
+   /** Whether a raid of this size grade may stand on land of this level. */
+   public static boolean bandAllows(int grade, int landLevel) {
+      return landLevel >= BAND_LEVEL[Math.clamp(grade, 1, Raids.MAX_GRADE) - 1];
+   }
+
+   /**
+    * Hollow Crown's structure hook asks this before a structure starts in an overworld chunk: true refuses it. Only
+    * listed raids are banded; strongholds never are, so that the End stays findable. The land's level is read through
+    * {@link Rings}, so a change to how levels fall with distance moves the bands with it.
+    */
+   public static boolean refuse(ResourceLocation structure, ChunkPos chunk) {
+      Def def = defs.get(structure);
+      if (def == null || !Rings.ENABLED || structure.getPath().contains("stronghold")) {
+         return false;
+      }
+      double x = chunk.getMiddleBlockX();
+      double z = chunk.getMiddleBlockZ();
+      return !bandAllows(def.grade(), Rings.zoneLevel(Math.sqrt(x * x + z * z)));
+   }
+
+   /** Hands {@link #refuse} to Hollow Crown, if it is installed. Neither mod needs the other to compile. */
+   static void hookBanding() {
+      try {
+         Class.forName("com.hollowcrown.HollowCrown").getField("structureBand")
+            .set(null, (java.util.function.BiPredicate<ResourceLocation, ChunkPos>)RaidRegistry::refuse);
+         LOG.info("Raid registry: distance banding hooked into Hollow Crown");
+      } catch (ReflectiveOperationException | LinkageError e) {
+         LOG.info("Raid registry: Hollow Crown is not installed, so raids are not banded by distance");
+      }
    }
 
    public static int quota(int grade) {
@@ -238,7 +369,11 @@ public final class RaidRegistry {
          SAVED.put(key, saved);
          dirty();
       }
-      instance = new Instance(key, id, def, level.dimension(), box, saved);
+      if (saved.box == null) {
+         saved.box = box;
+         saved.dimension = level.dimension().location().toString();
+      }
+      instance = new Instance(key, id, def, level.dimension(), box, start, saved);
       ACTIVE.put(key, instance);
       return instance;
    }
@@ -292,34 +427,65 @@ public final class RaidRegistry {
 
    // ---------------------------------------------------------------- a hunter at a raid
 
-   private static void refresh(Instance instance) {
-      if (instance.cleared() && clock.getAsLong() - instance.saved.clearedAt >= REFRESH_MS) {
-         instance.saved.clearedAt = 0L;
-         instance.saved.kills = 0;
-         instance.saved.bossDead = false;
-         dirty();
-      }
-   }
-
-   /** The hunter has walked into the raid's structure: its entrance panel comes up. False while the raid is cleared. */
-   static boolean arrive(ServerPlayer player, Instance instance) {
-      refresh(instance);
-      if (instance.cleared()) {
+   /**
+    * A cleared raid whose two days are up comes back: the structure is placed again over itself (its monsters, boss or
+    * altar, spawners and chests return), and its record starts afresh. Returns true when it did.
+    */
+   static boolean refresh(ServerLevel level, Instance instance) {
+      if (!instance.cleared() || clock.getAsLong() < instance.backAt()) {
          return false;
       }
-      PlayerData data = Sys.data(player);
-      if (Raids.state(data) == Raids.ENTRANCE && BY_PLAYER.get(player.getUUID()) == instance) {
-         return true;
-      }
-      if (!Raids.offer(player, new Raids.Info(instance.id.toString(), Rank.of(instance.level()).ordinal(), instance.def.grade(), instance.def.family(), instance.def.boss()))) {
-         return false;
-      }
-      data.num("raid.registry", 1);
-      BY_PLAYER.put(player.getUUID(), instance);
+      rebuild(level, instance);
+      Saved saved = instance.saved;
+      saved.clearedAt = 0L;
+      saved.seenAt = 0L;
+      saved.kills = 0;
+      saved.bossDead = false;
+      saved.lastTry = 0L;
+      saved.deaths.clear();
+      instance.bossPercent = 100;
+      dirty();
       return true;
    }
 
-   /** Called by {@link Raids#enter}: the hunter is now in the raid they stood at. */
+   /** Whole hours, at least one, until a cleared raid comes back. */
+   static int hoursLeft(Instance instance, long now) {
+      return (int)Math.max(1L, (instance.backAt() - now + 3_599_999L) / 3_600_000L);
+   }
+
+   static Raids.Info info(Instance instance) {
+      return new Raids.Info(instance.id.toString(), Rank.of(instance.level()).ordinal(), instance.def.grade(), instance.def.family(), instance.def.boss());
+   }
+
+   /**
+    * The hunter has walked into the raid's structure: its entrance panel comes up. A cleared raid shows when it comes
+    * back instead of the way in. False only while the hunter is inside another raid.
+    */
+   static boolean arrive(ServerPlayer player, Instance instance) {
+      ServerLevel level = player.serverLevel();
+      refresh(level, instance);
+      long now = clock.getAsLong();
+      int back = 0;
+      if (instance.cleared()) {
+         instance.saved.seenAt = now;
+         dirty();
+         back = hoursLeft(instance, now);
+      } else {
+         overdue(level, instance, now);
+      }
+      boolean first = BY_PLAYER.get(player.getUUID()) != instance || Raids.state(Sys.data(player)) != Raids.ENTRANCE;
+      if (!Raids.offer(player, info(instance), back)) {
+         return false;
+      }
+      Sys.data(player).num("raid.registry", 1);
+      BY_PLAYER.put(player.getUUID(), instance);
+      if (first && back > 0) {
+         Sys.overlay(player, net.minecraft.network.chat.Component.translatable("raid.solo_leveling.cleared.back", back).withColor(0xFFD27A));
+      }
+      return true;
+   }
+
+   /** Called by {@link Raids#enter}: the hunter is now in the raid they stood at. The first to go in marks the entrance. */
    static void entered(ServerPlayer player) {
       Instance instance = BY_PLAYER.get(player.getUUID());
       if (instance == null) {
@@ -327,7 +493,222 @@ public final class RaidRegistry {
       }
       instance.inside.add(player.getUUID());
       instance.outsideSince.remove(player.getUUID());
+      if (instance.saved.entrance == null) {
+         instance.saved.entrance = player.blockPosition();
+      }
+      instance.saved.lastTry = clock.getAsLong();
+      dirty();
+      PlayerData data = Sys.data(player);
+      data.extra.putString("raid.key", instance.key);
+      data.num("raid.deaths", instance.deaths(player.getUUID()));
       scan(player.serverLevel(), instance);
+   }
+
+   // ---------------------------------------------------------------- corpses, the one-day rule, the refresh
+
+   private static AABB area(BoundingBox b) {
+      return new AABB(b.minX(), b.minY(), b.minZ(), b.maxX() + 1.0, b.maxY() + 1.0, b.maxZ() + 1.0);
+   }
+
+   private static ServerLevel levelOf(MinecraftServer server, Saved saved) {
+      ResourceLocation dimension = ResourceLocation.tryParse(saved.dimension);
+      return server == null || dimension == null ? null : server.getLevel(net.minecraft.resources.ResourceKey.create(Registries.DIMENSION, dimension));
+   }
+
+   private static java.lang.reflect.Method corpseOwner;
+
+   /** Whose corpse this is, read from the Corpse mod by reflection; null when it cannot be read. */
+   static UUID corpseOwner(Entity corpse) {
+      try {
+         if (corpseOwner == null || !corpseOwner.getDeclaringClass().isInstance(corpse)) {
+            corpseOwner = corpse.getClass().getMethod("getCorpseUUID");
+         }
+         return corpseOwner.invoke(corpse) instanceof java.util.Optional<?> owner && owner.orElse(null) instanceof UUID id ? id : null;
+      } catch (ReflectiveOperationException | RuntimeException e) {
+         return null;
+      }
+   }
+
+   /** A corpse or a dropped item that belongs to this hunter (any hunter when owner is null). */
+   static boolean belongs(Entity entity, UUID owner) {
+      if (entity instanceof net.minecraft.world.entity.item.ItemEntity item) {
+         CompoundTag tag = item.getPersistentData();
+         return tag.hasUUID(CORPSE_TAG) && (owner == null || owner.equals(tag.getUUID(CORPSE_TAG)));
+      }
+      if (!CORPSE.equals(net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()))) {
+         return false;
+      }
+      return owner == null || owner.equals(corpseOwner(entity));
+   }
+
+   /** What a hunter drops dying in a raid stays until it is picked up, and only its owner can pick it up. */
+   static void mark(net.minecraft.world.entity.item.ItemEntity item, UUID owner) {
+      item.setUnlimitedLifetime();
+      item.setTarget(owner);
+      item.getPersistentData().putUUID(CORPSE_TAG, owner);
+   }
+
+   /** Moves this hunter's corpses and dropped gear (everyone's when owner is null) in a raid to its entrance. Returns how many. */
+   static int gather(ServerLevel level, Saved saved, UUID owner) {
+      if (level == null || saved.entrance == null || saved.box == null) {
+         return 0;
+      }
+      BlockPos to = saved.entrance;
+      int moved = 0;
+      for (Entity entity : level.getEntities((Entity)null, area(saved.box.inflatedBy(MARGIN)), e -> e.isAlive() && belongs(e, owner))) {
+         entity.teleportTo(to.getX() + 0.5, to.getY() + 0.1, to.getZ() + 0.5);
+         entity.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+         moved++;
+      }
+      return moved;
+   }
+
+   /**
+    * Nobody has tried the raid for a real day: every corpse goes to the entrance, the death counts start again and the
+    * boss heals fully. Runs when a hunter stands at the raid, at most once a minute, because only then is its land loaded.
+    */
+   static boolean overdue(ServerLevel level, Instance instance, long now) {
+      Saved saved = instance.saved;
+      if (saved.lastTry == 0L || now - saved.lastTry < DAY_MS || !instance.inside.isEmpty() || now - instance.swept < 60_000L) {
+         return false;
+      }
+      instance.swept = now;
+      gather(level, saved, null);
+      saved.deaths.clear();
+      for (Mob mob : level.getEntitiesOfClass(Mob.class, area(instance.box), m -> m.isAlive() && instance.isBoss(m))) {
+         mob.setHealth(mob.getMaxHealth());
+      }
+      instance.bossPercent = 100;
+      dirty();
+      return true;
+   }
+
+   /** Hunters whose third death has just happened: their corpses are moved next tick, once the Corpse mod has made them. */
+   private static final Map<UUID, String> CARRY = new HashMap<>();
+
+   /** A hunter died inside a raid. True on the third death, which sends their corpses and gear to the entrance. */
+   static boolean died(ServerPlayer player, Instance instance) {
+      Raids.death(player);
+      UUID id = player.getUUID();
+      int count = instance.saved.deaths.merge(id, 1, Integer::sum);
+      boolean third = count >= Raids.MAX_DEATHS;
+      if (third) {
+         instance.saved.deaths.put(id, 0);
+         CARRY.put(id, instance.key);
+      }
+      Sys.data(player).num("raid.deaths", third ? 0 : count);
+      player.syncData(SoloLeveling.DATA);
+      dirty();
+      return third;
+   }
+
+   static void carry(MinecraftServer running) {
+      for (Map.Entry<UUID, String> entry : Map.copyOf(CARRY).entrySet()) {
+         Saved saved = SAVED.get(entry.getValue());
+         int moved = saved == null ? 0 : gather(levelOf(running, saved), saved, entry.getKey());
+         ServerPlayer player = running == null ? null : running.getPlayerList().getPlayer(entry.getKey());
+         if (player != null && moved > 0) {
+            player.sendSystemMessage(net.minecraft.network.chat.Component.translatable("raid.solo_leveling.carried").withColor(0xFFD27A));
+         }
+      }
+      CARRY.clear();
+   }
+
+   /**
+    * Places the raid's structure again over itself, chunk by chunk, as world generation did: blocks, spawners, altars,
+    * chests (with fresh loot tables; Lootr turns them into its own chests the way it does after generation) and the
+    * creatures its pieces hold. The raid's leftover monsters go first, and looted vanilla chests are taken away, so that
+    * pieces which only place a chest where there is none put a full one back. Returns the chunks rebuilt.
+    */
+   static int rebuild(ServerLevel level, Instance instance) {
+      BoundingBox b = instance.box;
+      for (Mob mob : level.getEntitiesOfClass(Mob.class, area(b), m -> instance.key.equals(m.getPersistentData().getString(TAG)))) {
+         mob.discard();
+      }
+      Structure structure = level.registryAccess().registryOrThrow(Registries.STRUCTURE).get(instance.id);
+      StructureStart start = structure == null ? null : level.getChunk(instance.start.x, instance.start.z).getStartForStructure(structure);
+      if (start == null || !start.isValid()) {
+         return 0;
+      }
+      List<BlockPos> looted = new ArrayList<>();
+      for (int cx = b.minX() >> 4; cx <= b.maxX() >> 4; cx++) {
+         for (int cz = b.minZ() >> 4; cz <= b.maxZ() >> 4; cz++) {
+            for (net.minecraft.world.level.block.entity.BlockEntity entity : level.getChunk(cx, cz).getBlockEntities().values()) {
+               if (b.isInside(entity.getBlockPos()) && entity instanceof net.minecraft.world.level.block.entity.ChestBlockEntity chest
+                  && entity.getBlockState().is(net.minecraft.world.level.block.Blocks.CHEST) && chest.getLootTable() == null && chest.isEmpty()) {
+                  looted.add(entity.getBlockPos());
+               }
+            }
+         }
+      }
+      for (BlockPos pos : looted) {
+         level.setBlock(pos, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
+      }
+      var generator = level.getChunkSource().getGenerator();
+      var random = net.minecraft.util.RandomSource.create(level.getSeed() ^ clock.getAsLong() ^ instance.key.hashCode());
+      int chunks = 0;
+      for (int cx = b.minX() >> 4; cx <= b.maxX() >> 4; cx++) {
+         for (int cz = b.minZ() >> 4; cz <= b.maxZ() >> 4; cz++) {
+            ChunkPos pos = new ChunkPos(cx, cz);
+            BoundingBox column = new BoundingBox(pos.getMinBlockX(), level.getMinBuildHeight(), pos.getMinBlockZ(), pos.getMaxBlockX(), level.getMaxBuildHeight() - 1,
+               pos.getMaxBlockZ());
+            try {
+               level.getChunk(cx, cz);
+               start.placeInChunk(level, level.structureManager(), generator, random, column, pos);
+               chunks++;
+            } catch (RuntimeException e) {
+               LOG.warn("Raid refresh: {} could not be placed again in chunk {}", instance.id, pos, e);
+            }
+         }
+      }
+      // a hunter caught in the new walls is set at the entrance
+      for (ServerPlayer player : level.players()) {
+         if (instance.reach.isInside(player.blockPosition()) && !level.noCollision(player) && instance.saved.entrance != null) {
+            BlockPos to = instance.saved.entrance;
+            player.teleportTo(to.getX() + 0.5, to.getY() + 0.1, to.getZ() + 0.5);
+         }
+      }
+      LOG.info("Raid refresh: {} placed again ({} chunks, {} looted chests replaced)", instance.id, chunks, looted.size());
+      return chunks;
+   }
+
+   /** Whether a spawner here stands in a cleared raid: it waits for the refresh. */
+   static boolean paused(Level level, BlockPos pos) {
+      String dimension = level.dimension().location().toString();
+      for (Saved saved : SAVED.values()) {
+         if (saved.clearedAt != 0L && saved.box != null && saved.dimension.equals(dimension) && saved.box.inflatedBy(4).isInside(pos)) {
+            return true;
+         }
+      }
+      return false;
+   }
+
+   // ---------------------------------------------------------------- leaving the game inside a raid
+
+   /**
+    * Back in the game after leaving it inside a raid. Back within five minutes is a crash: nothing is lost and the raid
+    * picks the hunter up again. Later is a logout: the hunter is set at the entrance with the loot they picked up but
+    * without the XP and skill progress the raid gave them, and the run ends unfinished. True when the penalty was paid.
+    */
+   static boolean returned(ServerPlayer player) {
+      PlayerData data = Sys.data(player);
+      if (Raids.state(data) != Raids.INSIDE || !data.extra.contains("raid.logout")) {
+         return false;
+      }
+      long away = clock.getAsLong() - data.extra.getLong("raid.logout");
+      data.extra.remove("raid.logout");
+      if (away < GRACE_MS) {
+         return false;
+      }
+      Saved saved = SAVED.get(data.extra.getString("raid.key"));
+      Raids.forfeit(player);
+      ServerLevel level = saved == null ? null : levelOf(player.getServer(), saved);
+      if (level != null && saved.entrance != null) {
+         player.teleportTo(level, saved.entrance.getX() + 0.5, saved.entrance.getY() + 0.1, saved.entrance.getZ() + 0.5, java.util.Set.of(), player.getYRot(),
+            player.getXRot());
+      }
+      player.sendSystemMessage(net.minecraft.network.chat.Component.translatable("raid.solo_leveling.logout").withColor(0xFF6B6B));
+      return true;
    }
 
    /** Whether another member of the hunter's party is already in the raid the hunter stands at: then nobody is asked again. */
@@ -419,16 +800,20 @@ public final class RaidRegistry {
          if (category == Events.Category.NONE) {
             continue;
          }
+         boolean boss = instance.isBoss(mob);
          if (!instance.key.equals(mob.getPersistentData().getString(TAG))) {
             mob.getPersistentData().putString(TAG, instance.key);
-            Mobs.setLevel(mob, mobLevel(instance.level(), category, mob.getRandom().nextFloat()));
+            Mobs.setLevel(mob, mobLevel(instance.level(), boss ? Events.Category.BOSS : category, mob.getRandom().nextFloat()));
          }
          alive++;
-         if (category == Events.Category.BOSS) {
+         if (boss || !instance.def.boss() && category == Events.Category.BOSS) {
             bossHealth = Math.max(bossHealth, mob.getHealth() / Math.max(1.0F, mob.getMaxHealth()));
          }
       }
       instance.mobs = alive;
+      if (!instance.inside.isEmpty()) {
+         instance.saved.lastTry = clock.getAsLong();
+      }
       if (instance.saved.bossDead) {
          instance.bossPercent = 0;
       } else if (bossHealth >= 0.0F) {
@@ -514,6 +899,9 @@ public final class RaidRegistry {
    @SubscribeEvent
    public static void onServerTick(ServerTickEvent.Post event) {
       MinecraftServer running = event.getServer();
+      if (!CARRY.isEmpty()) {
+         carry(running);
+      }
       if (running.getTickCount() % 20 != 13 || ACTIVE.isEmpty()) {
          return;
       }
@@ -535,7 +923,8 @@ public final class RaidRegistry {
          return;
       }
       Instance instance = at(mob);
-      if (instance != null) {
+      // a summoned boss is never turned away by the monster limit
+      if (instance != null && !instance.isBoss(mob)) {
          if (full(instance)) {
             event.setCanceled(true);
          } else {
@@ -551,17 +940,17 @@ public final class RaidRegistry {
          return;
       }
       if (dead instanceof ServerPlayer player) {
-         if (BY_PLAYER.containsKey(player.getUUID())) {
-            // the third death is to move the hunter's gear to the entrance: that part is not built yet
-            Raids.death(player);
+         Instance instance = BY_PLAYER.get(player.getUUID());
+         if (instance != null && instance.inside.contains(player.getUUID())) {
+            died(player, instance);
          }
          return;
       }
-      if (ACTIVE.isEmpty() || Events.category(dead) != Events.Category.BOSS) {
+      if (ACTIVE.isEmpty()) {
          return;
       }
       Instance instance = at(dead);
-      if (instance != null && instance.def.boss()) {
+      if (instance != null && instance.isBoss(dead)) {
          instance.saved.bossDead = true;
          dirty();
          if (dead.level() instanceof ServerLevel level) {
@@ -576,14 +965,52 @@ public final class RaidRegistry {
          return;
       }
       Instance instance = BY_PLAYER.get(player.getUUID());
-      if (instance != null && instance.inside.contains(player.getUUID()) && Events.category(attacker) != Events.Category.BOSS) {
+      if (instance != null && instance.inside.contains(player.getUUID()) && Events.category(attacker) != Events.Category.BOSS && !instance.isBoss(attacker)) {
          event.setNewDamage(cap(event.getNewDamage(), player.getMaxHealth()));
+      }
+   }
+
+   /** Gear a hunter drops dying in a raid waits for them. Runs last, so that the Corpse mod, when installed, takes the drops first. */
+   @SubscribeEvent(priority = net.neoforged.bus.api.EventPriority.LOWEST)
+   public static void onDrops(net.neoforged.neoforge.event.entity.living.LivingDropsEvent event) {
+      if (!(event.getEntity() instanceof ServerPlayer player)) {
+         return;
+      }
+      Instance instance = BY_PLAYER.get(player.getUUID());
+      if (instance != null && instance.inside.contains(player.getUUID())) {
+         for (net.minecraft.world.entity.item.ItemEntity item : event.getDrops()) {
+            mark(item, player.getUUID());
+         }
+      }
+   }
+
+   /** Spawners in a cleared raid wait for its refresh. */
+   @SubscribeEvent
+   public static void onSpawnCheck(net.neoforged.neoforge.event.entity.living.MobSpawnEvent.PositionCheck event) {
+      var type = event.getSpawnType();
+      if (SAVED.isEmpty() || event.getSpawner() == null && type != net.minecraft.world.entity.MobSpawnType.SPAWNER
+         && type != net.minecraft.world.entity.MobSpawnType.TRIAL_SPAWNER) {
+         return;
+      }
+      if (paused(event.getLevel().getLevel(), BlockPos.containing(event.getX(), event.getY(), event.getZ()))) {
+         event.setResult(net.neoforged.neoforge.event.entity.living.MobSpawnEvent.PositionCheck.Result.FAIL);
+      }
+   }
+
+   @SubscribeEvent
+   public static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
+      if (event.getEntity() instanceof ServerPlayer player && !(player instanceof net.neoforged.neoforge.common.util.FakePlayer)) {
+         returned(player);
       }
    }
 
    @SubscribeEvent
    public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
-      // the hunter's own record stays as it is: coming back inside the raid picks it up again
+      // the hunter's own record stays as it is: back within five minutes, standing in the raid picks it up again (a crash);
+      // later, the logout penalty is paid on the way back in (see returned)
+      if (Raids.state(Sys.data(event.getEntity())) == Raids.INSIDE) {
+         Sys.data(event.getEntity()).extra.putLong("raid.logout", clock.getAsLong());
+      }
       Instance instance = BY_PLAYER.remove(event.getEntity().getUUID());
       if (instance != null) {
          instance.inside.remove(event.getEntity().getUUID());
@@ -619,6 +1046,25 @@ public final class RaidRegistry {
          raid.putInt("kills", entry.getValue().kills);
          raid.putBoolean("bossDead", entry.getValue().bossDead);
          raid.putLong("clearedAt", entry.getValue().clearedAt);
+         Saved saved = entry.getValue();
+         raid.putLong("seenAt", saved.seenAt);
+         raid.putLong("lastTry", saved.lastTry);
+         if (saved.entrance != null) {
+            raid.putLong("entrance", saved.entrance.asLong());
+         }
+         if (saved.box != null) {
+            BoundingBox b = saved.box;
+            raid.putIntArray("box", new int[]{b.minX(), b.minY(), b.minZ(), b.maxX(), b.maxY(), b.maxZ()});
+            raid.putString("dimension", saved.dimension);
+         }
+         ListTag deaths = new ListTag();
+         for (Map.Entry<UUID, Integer> death : saved.deaths.entrySet()) {
+            CompoundTag one = new CompoundTag();
+            one.putUUID("hunter", death.getKey());
+            one.putInt("count", death.getValue());
+            deaths.add(one);
+         }
+         raid.put("deaths", deaths);
          list.add(raid);
       }
       tag.put("raids", list);
@@ -635,6 +1081,21 @@ public final class RaidRegistry {
          saved.kills = raid.getInt("kills");
          saved.bossDead = raid.getBoolean("bossDead");
          saved.clearedAt = raid.getLong("clearedAt");
+         saved.seenAt = raid.getLong("seenAt");
+         saved.lastTry = raid.getLong("lastTry");
+         saved.entrance = raid.contains("entrance") ? BlockPos.of(raid.getLong("entrance")) : null;
+         int[] b = raid.getIntArray("box");
+         if (b.length == 6) {
+            saved.box = new BoundingBox(b[0], b[1], b[2], b[3], b[4], b[5]);
+            saved.dimension = raid.getString("dimension");
+         }
+         ListTag deaths = raid.getList("deaths", 10);
+         for (int d = 0; d < deaths.size(); d++) {
+            CompoundTag one = deaths.getCompound(d);
+            if (one.hasUUID("hunter")) {
+               saved.deaths.put(one.getUUID("hunter"), one.getInt("count"));
+            }
+         }
          SAVED.put(raid.getString("key"), saved);
       }
    }
@@ -650,6 +1111,7 @@ public final class RaidRegistry {
       SAVED.clear();
       ACTIVE.clear();
       BY_PLAYER.clear();
+      CARRY.clear();
    }
 
    /** How many raids the world remembers. */
@@ -664,17 +1126,29 @@ public final class RaidRegistry {
       server.overworld().getDataStorage().computeIfAbsent(Store.TYPE, "solo_leveling_raids");
    }
 
+   /** Before the world's first chunks generate, so that the spawn area is banded too. */
+   @SubscribeEvent
+   public static void onAboutToStart(net.neoforged.neoforge.event.server.ServerAboutToStartEvent event) {
+      hookBanding();
+   }
+
    @SubscribeEvent
    public static void onStopped(ServerStoppedEvent event) {
       reset();
       server = null;
    }
 
-   /** Drops raids nobody has cleared or touched, so the file does not grow with every structure a hunter walks through. */
+   /**
+    * Drops raids nobody has cleared or touched, so the file does not grow with every structure a hunter walks through.
+    * A raid someone went into in the last three days is kept: its entrance is where corpses and logged-out hunters go.
+    */
    static void prune() {
+      long now = clock.getAsLong();
       for (Iterator<Map.Entry<String, Saved>> it = SAVED.entrySet().iterator(); it.hasNext();) {
          Map.Entry<String, Saved> entry = it.next();
-         if (entry.getValue().kills == 0 && entry.getValue().clearedAt == 0L && !entry.getValue().bossDead && !ACTIVE.containsKey(entry.getKey())) {
+         Saved saved = entry.getValue();
+         boolean tried = saved.lastTry != 0L && now - saved.lastTry < 3L * DAY_MS;
+         if (saved.kills == 0 && saved.clearedAt == 0L && !saved.bossDead && !tried && saved.deaths.isEmpty() && !ACTIVE.containsKey(entry.getKey())) {
             it.remove();
          }
       }

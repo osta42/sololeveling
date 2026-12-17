@@ -1166,14 +1166,108 @@ int levelWas = data.level;
       RaidRegistry.scan(level, crypt);
       this.check("with nothing left alive a small raid is cleared", Raids.state(data) == Raids.NONE && Raids.log(data).getFirst().cleared()
          && Raids.log(data).getFirst().id().equals("solo_leveling:test_crypt") && Raids.log(data).getFirst().kills() == 3 && crypt.cleared() && RaidRegistry.of(player) == null);
-      this.check("a cleared raid offers nothing", !RaidRegistry.arrive(player, RaidRegistry.open(level, cryptId, cryptDef, box, chunk)) && Raids.state(data) == Raids.NONE);
+      RaidRegistry.Instance shut = RaidRegistry.open(level, cryptId, cryptDef, box, chunk);
+      this.check("a cleared raid says when it comes back, and cannot be entered", RaidRegistry.arrive(player, shut) && Raids.state(data) == Raids.ENTRANCE
+         && Raids.backIn(data) == 48 && !Raids.request(player) && Raids.state(data) == Raids.ENTRANCE);
+      this.check("the hours count down", RaidRegistry.hoursLeft(shut, shut.backAt() - 90L * 60_000L) == 2 && RaidRegistry.hoursLeft(shut, shut.backAt() - 1000L) == 1);
+      this.check("spawners in a cleared raid are paused, and only there", RaidRegistry.paused(level, player.blockPosition())
+         && !RaidRegistry.paused(level, player.blockPosition().offset(100, 0, 0)));
       long real = System.currentTimeMillis();
       RaidRegistry.clock = () -> real + RaidRegistry.REFRESH_MS + 1L;
       RaidRegistry.Instance again = RaidRegistry.open(level, cryptId, cryptDef, box, chunk);
-      this.check("after two real days it can be raided again", RaidRegistry.arrive(player, again) && again.kills() == 0 && !again.cleared() && Raids.state(data) == Raids.ENTRANCE);
+      this.check("after two real days it can be raided again", RaidRegistry.arrive(player, again) && again.kills() == 0 && !again.cleared() && Raids.state(data) == Raids.ENTRANCE
+         && Raids.backIn(data) == 0);
+      this.check("and its spawners run again", !RaidRegistry.paused(level, player.blockPosition()));
       RaidRegistry.clock = System::currentTimeMillis;
       RaidRegistry.leave(player);
       this.check("walking away takes the panel down", Raids.state(data) == Raids.NONE && RaidRegistry.of(player) == null);
+
+      // dying in a raid: the third death carries the hunter's corpse and gear to the entrance
+      RaidRegistry.arrive(player, again);
+      Raids.request(player);
+      net.minecraft.core.BlockPos door = again.entrance();
+      var mine = new net.minecraft.world.entity.item.ItemEntity(level, px + 6.5, py + 1, pz + 6.5, new ItemStack(Items.IRON_SWORD));
+      var theirs = new net.minecraft.world.entity.item.ItemEntity(level, px - 5.5, py + 1, pz + 6.5, new ItemStack(Items.IRON_AXE));
+      mine.setNoGravity(true);
+      theirs.setNoGravity(true);
+      level.addFreshEntity(mine);
+      level.addFreshEntity(theirs);
+      java.util.UUID stranger = java.util.UUID.randomUUID();
+      RaidRegistry.mark(mine, player.getUUID());
+      RaidRegistry.mark(theirs, stranger);
+      net.minecraft.world.phys.Vec3 doorAt = net.minecraft.world.phys.Vec3.atBottomCenterOf(door == null ? player.blockPosition() : door);
+      this.check("the entrance is where the first hunter went in", door != null && door.equals(player.blockPosition()));
+      this.check("gear dropped in a raid is its owner's alone", RaidRegistry.belongs(mine, player.getUUID()) && !RaidRegistry.belongs(theirs, player.getUUID())
+         && RaidRegistry.belongs(theirs, null) && !RaidRegistry.belongs(outsider, null));
+      boolean firstDeath = RaidRegistry.died(player, again);
+      boolean secondDeath = RaidRegistry.died(player, again);
+      this.check("two deaths leave the corpse where it fell", !firstDeath && !secondDeath && again.deaths(player.getUUID()) == 2 && data.num("raid.deaths") == 2
+         && mine.position().distanceTo(doorAt) > 3.0);
+      boolean thirdDeath = RaidRegistry.died(player, again);
+      RaidRegistry.carry(level.getServer());
+      this.check("the third death carries the hunter's corpse and gear to the entrance", thirdDeath && again.deaths(player.getUUID()) == 0 && data.num("raid.deaths") == 0
+         && mine.position().distanceTo(doorAt) < 1.0 && theirs.position().distanceTo(doorAt) > 3.0);
+      RaidRegistry.leave(player);
+
+      // the table of summoned bosses
+      var burning = RaidRegistry.def(net.minecraft.resources.ResourceLocation.parse("cataclysm:burning_arena"));
+      this.check("the summoned-boss table is read: Ignis is the Burning Arena's boss", burning != null && burning.boss()
+         && burning.bosses().contains(net.minecraft.resources.ResourceLocation.parse("cataclysm:ignis")));
+      var factory = RaidRegistry.def(net.minecraft.resources.ResourceLocation.parse("cataclysm:ancient_factory"));
+      this.check("a raid ends with its named boss, not its lesser ones", factory != null && factory.boss()
+         && factory.bosses().contains(net.minecraft.resources.ResourceLocation.parse("cataclysm:the_harbinger"))
+         && !factory.bosses().contains(net.minecraft.resources.ResourceLocation.parse("cataclysm:the_prowler")));
+      var altarId = net.minecraft.resources.ResourceLocation.parse("solo_leveling:test_altar");
+      RaidRegistry.Def altarDef = new RaidRegistry.Def(5, 0, true, java.util.Set.of(net.minecraft.resources.ResourceLocation.parse("minecraft:husk")));
+      RaidRegistry.Instance altar = RaidRegistry.open(level, altarId, altarDef, box, chunk);
+      var summoned = EntityType.HUSK.create(level);
+      summoned.moveTo(px - 3.5, py, pz - 3.5, 0.0F, 0.0F);
+      level.addFreshEntity(summoned);
+      this.check("a summoned boss counts as its raid's boss; other monsters do not", altar.isBoss(summoned) && !altar.isBoss(zombies.get(0)) && !again.isBoss(summoned));
+
+      // nobody back within a day: every corpse goes to the entrance and the boss heals
+      theirs.teleportTo(px - 5.5, py + 1, pz + 6.5);
+      summoned.setHealth(summoned.getMaxHealth() / 2.0F);
+      altar.saved.entrance = door;
+      long now = System.currentTimeMillis();
+      altar.saved.lastTry = now - RaidRegistry.DAY_MS - 1L;
+      boolean early = RaidRegistry.overdue(level, altar, altar.saved.lastTry + 60_000L);
+      boolean late = RaidRegistry.overdue(level, altar, now);
+      this.check("a day with nobody back: every corpse goes to the entrance and the boss heals", !early && late && summoned.getHealth() == summoned.getMaxHealth()
+         && theirs.position().distanceTo(doorAt) < 1.0);
+      summoned.discard();
+      mine.discard();
+      theirs.discard();
+
+      // leaving the game inside a raid
+      RaidRegistry.arrive(player, again);
+      Raids.request(player);
+      int levelWas = data.level;
+      long xpWas = data.xp;
+      int pointsWas = data.points;
+      int masteryWas = data.num("mastery.sword");
+      data.level += 2;
+      data.points += 2 * Sys.POINTS_PER_LEVEL;
+      data.add("mastery.sword", 50);
+      data.num("skill.selftest.lvl", 3);
+      data.extra.putLong("raid.logout", System.currentTimeMillis() - 60_000L);
+      this.check("back within five minutes is a crash: nothing is lost", !RaidRegistry.returned(player) && Raids.state(data) == Raids.INSIDE && data.level == levelWas + 2);
+      data.extra.putLong("raid.logout", System.currentTimeMillis() - RaidRegistry.GRACE_MS - 1000L);
+      this.check("back later is a logout: the raid's XP and skill progress are taken back and the run ends", RaidRegistry.returned(player) && data.level == levelWas
+         && data.xp == xpWas && data.points == pointsWas && data.num("mastery.sword") == masteryWas && !data.extra.contains("skill.selftest.lvl")
+         && Raids.state(data) == Raids.NONE && !Raids.log(data).getFirst().cleared() && Raids.log(data).getFirst().xp() == 0L);
+      if (masteryWas == 0) {
+         data.extra.remove("mastery.sword");
+      }
+      RaidRegistry.leave(player);
+
+      // distance banding
+      this.check("raids are banded by grade: a boss seat only on strong land, a small one anywhere", !RaidRegistry.bandAllows(5, 39) && RaidRegistry.bandAllows(5, 40)
+         && RaidRegistry.bandAllows(1, 1) && RaidRegistry.bandAllows(2, 1) && !RaidRegistry.bandAllows(3, 9));
+      this.check("bands follow the land's level from Rings: a boss seat near the centre, never far out", RaidRegistry.bandAllows(5, Rings.zoneLevel(2000.0))
+         && !RaidRegistry.bandAllows(5, Rings.zoneLevel(20000.0)) && RaidRegistry.bandAllows(1, Rings.zoneLevel(40000.0)));
+      this.check("no banding in a world without rings, and strongholds are never banded", !RaidRegistry.refuse(net.minecraft.resources.ResourceLocation.parse("cataclysm:burning_arena"),
+         new net.minecraft.world.level.ChunkPos(2000, 0)) && !RaidRegistry.refuse(net.minecraft.resources.ResourceLocation.parse("minecraft:stronghold"), new net.minecraft.world.level.ChunkPos(2000, 0)));
 
       var seatId = net.minecraft.resources.ResourceLocation.parse("solo_leveling:test_seat");
       RaidRegistry.Def seatDef = new RaidRegistry.Def(5, 0, true);
@@ -1193,6 +1287,9 @@ int levelWas = data.level;
       RaidRegistry.read(saved);
       RaidRegistry.Instance reread = RaidRegistry.open(level, seatId, seatDef, box, chunk);
       this.check("raids are saved with the world", reread != seat && reread.cleared() && reread.kills() == 500 && reread.level() == 60);
+      RaidRegistry.Instance altarBack = RaidRegistry.open(level, altarId, altarDef, box, chunk);
+      this.check("with their entrance, bounds and day clock", altarBack != altar && door.equals(altarBack.entrance()) && altarBack.saved.lastTry == altar.saved.lastTry
+         && RaidRegistry.paused(level, player.blockPosition()));
       // the real lookup: a mineshaft's start is put in the world, and a hunter stands in it
       var structures = level.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.STRUCTURE);
       var mineshaft = structures.get(net.minecraft.resources.ResourceLocation.parse("minecraft:mineshaft"));
@@ -1213,6 +1310,30 @@ int levelWas = data.level;
          scout.setPos(middle.getX() + 0.5, middle.getY(), middle.getZ() + 1000.5);
          RaidRegistry.look(scout);
          this.check("and no longer once they have walked off", RaidRegistry.find(scout) == null && Raids.state(Sys.data(scout)) == Raids.NONE && RaidRegistry.of(scout) == null);
+      }
+      // the refresh places a structure again: an outpost's start is put in the world (its blocks are not), then refreshed
+      var outpostId = net.minecraft.resources.ResourceLocation.parse("minecraft:pillager_outpost");
+      var outpost = structures.get(outpostId);
+      var postChunk = new net.minecraft.world.level.ChunkPos(chunk.x - 12, chunk.z);
+      var post = outpost.generate(level.registryAccess(), generator, generator.getBiomeSource(), level.getChunkSource().randomState(), level.getStructureManager(),
+         level.getSeed(), postChunk, 0, level, biome -> true);
+      this.check("the test outpost generates", post.isValid());
+      if (post.isValid()) {
+         level.getChunk(postChunk.x, postChunk.z).setStartForStructure(outpost, post);
+         var sb = post.getBoundingBox();
+         RaidRegistry.Instance camp = RaidRegistry.open(level, outpostId, new RaidRegistry.Def(2, 0, false), sb, postChunk);
+         net.minecraft.core.BlockPos looted = new net.minecraft.core.BlockPos(sb.minX(), sb.maxY(), sb.minZ());
+         level.getChunk(looted);
+         level.setBlock(looted, net.minecraft.world.level.block.Blocks.CHEST.defaultBlockState(), 2);
+         boolean chestPlaced = level.getBlockState(looted).is(net.minecraft.world.level.block.Blocks.CHEST);
+         int before = timber(level, sb);
+         camp.saved.clearedAt = 1L;
+         camp.saved.seenAt = 1L;
+         boolean refreshed = RaidRegistry.refresh(level, camp);
+         int after = timber(level, sb);
+         this.check("the refresh places the structure again (timber " + before + " -> " + after + ")", refreshed && after > before && !camp.cleared());
+         this.check("a looted chest is cleared so that the structure can put a full one back", chestPlaced
+            && !level.getBlockState(looted).is(net.minecraft.world.level.block.Blocks.CHEST));
       }
       outsider.discard();
       RaidRegistry.reset();
@@ -1385,6 +1506,19 @@ int levelWas = data.level;
       this.check("a mob the file does not sort has no family", Families.of(net.minecraft.world.entity.EntityType.COW) == null && Families.of(net.minecraft.world.entity.EntityType.ARMOR_STAND) == null);
       this.check("family numbers: 1 to 8, and 0 is none", Families.Family.at(0) == null && Families.Family.at(1) == Families.Family.UNDEAD && Families.Family.at(8) == Families.Family.VOID
          && Families.Family.at(9) == null);
+   }
+
+   /** Planks, fences and rails in a box: what a mineshaft is built of. */
+   private static int timber(ServerLevel level, net.minecraft.world.level.levelgen.structure.BoundingBox box) {
+      int count = 0;
+      for (net.minecraft.core.BlockPos pos : net.minecraft.core.BlockPos.betweenClosed(box.minX(), Math.max(box.minY(), level.getMinBuildHeight()), box.minZ(), box.maxX(),
+         Math.min(box.maxY(), level.getMaxBuildHeight() - 1), box.maxZ())) {
+         var state = level.getBlockState(pos);
+         if (state.is(net.minecraft.tags.BlockTags.PLANKS) || state.is(net.minecraft.tags.BlockTags.FENCES) || state.is(net.minecraft.world.level.block.Blocks.RAIL)) {
+            count++;
+         }
+      }
+      return count;
    }
 
    /** The raid record behind the raid screens: entrance, tracker, deaths, results and the log. */

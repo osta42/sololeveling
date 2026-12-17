@@ -27,6 +27,12 @@ public abstract class ChunkGeneratorMixin {
          CallbackInfoReturnable<Boolean> cir) {
       if (HollowCrown.owns(this) && Region.noStructures(pos)) {
          cir.setReturnValue(false);
+         return;
+      }
+      // raids only where the land is strong enough for their grade (Solo Leveling's distance banding)
+      var band = HollowCrown.structureBand;
+      if (band != null && HollowCrown.owns(this) && entry.structure().unwrapKey().map(key -> band.test(key.location(), pos)).orElse(false)) {
+         cir.setReturnValue(false);
       }
    }
 

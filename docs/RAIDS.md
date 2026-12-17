@@ -86,7 +86,7 @@ The owner's point: Cataclysm's boss arenas must not be at spawn, and "dinky" dun
 **Attrition (locked 2026-12-17):** the boss keeps its damage while the party keeps coming back, but if nobody re-attempts within a real day it heals fully.
 
 ### What has to exist for this to work
-**2026-12-17: a first slice of points 1, 3, 4 and 6 is built (`RaidRegistry`); see HANDOFF, "Raid registry, first slice", for what it does and what it leaves out.**
+**2026-12-17: a first slice of points 1, 3, 4 and 6 is built (`RaidRegistry`); see HANDOFF, "Raid registry, first slice", for what it does and what it leaves out. The same day its gaps were closed (corpses, the one-day rule, the refresh, paused spawners, banding, the cleared line, summoned bosses, the logout penalty); see HANDOFF, "Raids: gaps closed". Map markers are still open.**
 
 1. A registry of every raid (place, bounds, rank, state), saved with the world. A raid's state lives here, not in its monsters, because the land unloads when nobody is near: boss alive or not and its health, stopped spawners, deaths per hunter, corpses.
 2. The boundary of each dungeon, including chained pieces and dungeons under ordinary buildings. The hardest part.
