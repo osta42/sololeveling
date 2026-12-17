@@ -32,8 +32,9 @@ public class SoloLevelingClient {
       return new KeyMapping("key.solo_leveling.skill_" + number, KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, key, CATEGORY);
    }
 
-   public static final KeyMapping BIND = new KeyMapping("key.solo_leveling.bind", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, InputConstants.KEY_SEMICOLON, CATEGORY);
-   public static final KeyMapping CALL = new KeyMapping("key.solo_leveling.call", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, InputConstants.KEY_N, CATEGORY);
+   // The two answers to a System question (a ready check, a party summon).
+   public static final KeyMapping ACCEPT = new KeyMapping("key.solo_leveling.accept", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, InputConstants.KEY_Y, CATEGORY);
+   public static final KeyMapping DECLINE = new KeyMapping("key.solo_leveling.decline", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, InputConstants.KEY_N, CATEGORY);
 
    public static final KeyMapping DODGE = new KeyMapping("key.solo_leveling.dodge", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, InputConstants.KEY_LALT, CATEGORY);
    public static final KeyMapping PARRY = new KeyMapping("key.solo_leveling.parry", KeyConflictContext.IN_GAME, InputConstants.Type.MOUSE, org.lwjgl.glfw.GLFW.GLFW_MOUSE_BUTTON_4, CATEGORY);
@@ -89,8 +90,8 @@ public class SoloLevelingClient {
    public SoloLevelingClient(IEventBus modBus) {
       modBus.addListener(RegisterKeyMappingsEvent.class, event -> {
          event.register(STATUS);
-         event.register(BIND);
-         event.register(CALL);
+         event.register(ACCEPT);
+         event.register(DECLINE);
          event.register(DODGE);
          event.register(PARRY);
          for (KeyMapping key : SKILLS) {
@@ -100,6 +101,8 @@ public class SoloLevelingClient {
       modBus.addListener(RegisterGuiLayersEvent.class,
          event -> event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(SoloLeveling.MODID, "system"), SystemHud::render));
       Net.client = SystemHud::onMessage;
+      Net.clientPrompt = PartyClient::onPrompt;
+      Net.clientParty = PartyClient::onState;
       Net.clientMenu = cleared -> {
          Minecraft mc = Minecraft.getInstance();
          if (mc.player != null && (mc.screen == null || mc.screen instanceof SpireScreen)) {
@@ -114,6 +117,12 @@ public class SoloLevelingClient {
             }
          }
          airMoves(mc);
+         while (ACCEPT.consumeClick()) {
+            PartyClient.answer(true);
+         }
+         while (DECLINE.consumeClick()) {
+            PartyClient.answer(false);
+         }
          actionKey(mc, PARRY, com.sololeveling.Actions.PARRY);
          while (DODGE.consumeClick()) {
             if (mc.player != null && mc.screen == null) {
@@ -132,7 +141,10 @@ public class SoloLevelingClient {
       // messages from one world must not play in the next
       NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.CustomizeGuiOverlayEvent.BossEventProgress.class,
          event -> CombatHud.onBossBar(event.getY(), event.getIncrement()));
-      NeoForge.EVENT_BUS.addListener(ClientPlayerNetworkEvent.LoggingOut.class, event -> SystemHud.clear());
+      NeoForge.EVENT_BUS.addListener(ClientPlayerNetworkEvent.LoggingOut.class, event -> {
+         SystemHud.clear();
+         PartyClient.clear();
+      });
       if (Boolean.getBoolean("sololeveling.spireshots")) {
          NeoForge.EVENT_BUS.register(new SpireShots());
       }

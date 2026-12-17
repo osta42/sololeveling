@@ -174,6 +174,8 @@ public final class SelfTest {
       this.spire(level, player, data);
       this.floors(level, player, data);
       this.party(level, player, data);
+      this.families();
+      this.raids(level, player, data);
       this.spawnRise(level, player, data);
       this.check("about a third of spawner creatures are swapped for the pack's dungeon creatures", Dungeons.swaps(0.1F) && !Dungeons.swaps(0.5F)
          && Dungeons.pick(level, level.getRandom()) != null);
@@ -1162,5 +1164,96 @@ int levelWas = data.level;
       Party.reset();
       Party.lookup = lookupWas;
       Party.mover = moverWas;
+   }
+
+   /** Monster families: the file is sound, and what it says about the game's own mobs is right. */
+   private void families() {
+      this.check("the families file sorts mobs into all eight families", Families.listed() > 100 && Families.bossesListed() > 0);
+      this.check("no mob is listed twice: " + Families.doubles(), Families.doubles().isEmpty());
+      java.util.List<String> unknown = new java.util.ArrayList<>();
+      for (net.minecraft.resources.ResourceLocation id : Families.ids()) {
+         if (id.getNamespace().equals("minecraft") && !net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.containsKey(id)) {
+            unknown.add(id.toString());
+         }
+      }
+      this.check("every vanilla mob it names exists: " + unknown, unknown.isEmpty());
+      boolean pools = true;
+      for (Families.Family family : Families.Family.values()) {
+         for (net.minecraft.world.entity.EntityType<?> type : Families.pool(family)) {
+            pools &= Families.of(type) == family && !Families.boss(type);
+         }
+      }
+      this.check("a pool holds only its own family, and no boss", pools);
+      this.check("zombies and skeletons are undead, blazes are flame", Families.of(net.minecraft.world.entity.EntityType.ZOMBIE) == Families.Family.UNDEAD
+         && Families.of(net.minecraft.world.entity.EntityType.SKELETON) == Families.Family.UNDEAD && Families.of(net.minecraft.world.entity.EntityType.BLAZE) == Families.Family.FLAME);
+      this.check("the undead pool has vanilla mobs to pick from", Families.pool(Families.Family.UNDEAD).contains(net.minecraft.world.entity.EntityType.ZOMBIE)
+         && Families.pick(Families.Family.UNDEAD, net.minecraft.util.RandomSource.create(1L)) != null);
+      this.check("the wither and the dragon are bosses and come out of no pool", Families.boss(net.minecraft.world.entity.EntityType.WITHER)
+         && Families.boss(net.minecraft.world.entity.EntityType.ENDER_DRAGON));
+      this.check("a mob the file does not sort has no family", Families.of(net.minecraft.world.entity.EntityType.COW) == null && Families.of(net.minecraft.world.entity.EntityType.ARMOR_STAND) == null);
+      this.check("family numbers: 1 to 8, and 0 is none", Families.Family.at(0) == null && Families.Family.at(1) == Families.Family.UNDEAD && Families.Family.at(8) == Families.Family.VOID
+         && Families.Family.at(9) == null);
+   }
+
+   /** The raid record behind the raid screens: entrance, tracker, deaths, results and the log. */
+   private void raids(ServerLevel level, FakePlayer player, PlayerData data) {
+      Raids.Info info = new Raids.Info("cataclysm:burning_arena", Rank.A.ordinal(), 5, 6, true);
+      this.check("nothing is tracked before a raid", Raids.state(data) == Raids.NONE && !Raids.enter(player) && Raids.finish(player, true) == null && !Raids.death(player));
+      this.check("standing at an entrance shows its panel", Raids.offer(player, info) && Raids.state(data) == Raids.ENTRANCE && Raids.info(data).equals(info));
+      this.check("a raid is named from its structure", Raids.title("cataclysm:burning_arena").getString().equals("Burning Arena")
+         && Raids.title("betterdungeons:small/skeleton_dungeon").getString().equals("Skeleton Dungeon"));
+      Raids.withdraw(player);
+      this.check("walking away clears it", Raids.state(data) == Raids.NONE && !data.extra.contains("raid.id"));
+      Raids.offer(player, info);
+      this.check("a hunter alone walks straight in", Raids.request(player) && Raids.state(data) == Raids.INSIDE && !Raids.offer(player, info));
+      Raids.progress(player, 14, 100);
+      Raids.kill(player, 120L);
+      Raids.kill(player, 80L);
+      this.check("the tracker counts monsters, kills and XP", data.num("raid.mobs") == 14 && data.num("raid.kills") == 2 && data.extra.getLong("raid.xp") == 200L
+         && data.num("raid.boss") == Raids.BOSS_ALIVE);
+      this.check("the third death moves the gear, and the count starts again", !Raids.death(player) && !Raids.death(player) && Raids.death(player) && data.num("raid.deaths") == 0
+         && !Raids.death(player) && data.num("raid.deaths") == 1);
+      Raids.progress(player, 3, 0);
+      this.check("the boss falls", data.num("raid.boss") == Raids.BOSS_DEAD && data.num("raid.boss.hp") == 0);
+      Raids.Entry entry = Raids.finish(player, true);
+      this.check("a clear is summed up", entry != null && entry.cleared() && entry.kills() == 2 && entry.deaths() == 4 && entry.xp() == 200L && entry.boss() == Raids.BOSS_DEAD
+         && entry.rank() == Rank.A.ordinal());
+      this.check("and written to the log, with the results box up", Raids.state(data) == Raids.NONE && Raids.log(data).size() == 1 && Raids.log(data).getFirst().equals(entry)
+         && data.time("raid.result.until") > level.getGameTime() && data.num("raid.cleared") == 1 && !data.extra.contains("raid.deaths.all"));
+      for (int i = 0; i < Raids.LOG_SIZE + 3; i++) {
+         Raids.offer(player, new Raids.Info("minecraft:dungeon_" + i, 0, 1, 0, false));
+         Raids.enter(player);
+         Raids.finish(player, false);
+      }
+      java.util.List<Raids.Entry> log = Raids.log(data);
+      this.check("the log keeps the newest raids only", log.size() == Raids.LOG_SIZE && log.getFirst().id().equals("minecraft:dungeon_" + (Raids.LOG_SIZE + 2)) && !log.getFirst().cleared()
+         && log.getFirst().boss() == Raids.BOSS_NONE && data.num("raid.cleared") == 1);
+      this.check("the clock reads m:ss, then h:mm:ss", Raids.clock(20L * 75L).equals("1:15") && Raids.clock(20L * 3725L).equals("1:02:05"));
+
+      // a party goes in after its ready check
+      Party.reset();
+      java.util.Map<java.util.UUID, net.minecraft.server.level.ServerPlayer> all = new java.util.HashMap<>();
+      var lookupWas = Party.lookup;
+      Party.lookup = all::get;
+      FakePlayer a = hunter(level, "Ash", player, all);
+      FakePlayer b = hunter(level, "Bryn", player, all);
+      FakePlayer c = hunter(level, "Cole", player, all);
+      Party.create(a);
+      Party.join(b, Party.of(a));
+      Party.join(c, Party.of(a));
+      Raids.offer(a, info);
+      Raids.offer(b, info);
+      this.check("in a party the Enter button starts a ready check", Raids.request(a) && Raids.state(Sys.data(a)) == Raids.ENTRANCE && Party.promptOf(b.getUUID()) != 0);
+      Party.answer(b, Party.promptOf(b.getUUID()), true);
+      Party.answer(c, Party.promptOf(c.getUUID()), true);
+      this.check("everyone at the entrance goes in together; a member elsewhere does not", Raids.state(Sys.data(a)) == Raids.INSIDE && Raids.state(Sys.data(b)) == Raids.INSIDE
+         && Raids.state(Sys.data(c)) == Raids.NONE);
+      Party.reset();
+      Party.lookup = lookupWas;
+      for (String key : new java.util.ArrayList<>(data.extra.getAllKeys())) {
+         if (key.startsWith("raid.")) {
+            data.extra.remove(key);
+         }
+      }
    }
 }

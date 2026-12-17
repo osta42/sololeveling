@@ -61,6 +61,7 @@ public class SoloLeveling {
       modBus.addListener(ModItems::creativeTab);
       NeoForge.EVENT_BUS.addListener(RegisterCommandsEvent.class, SoloLeveling::commands);
       NeoForge.EVENT_BUS.addListener(RegisterCommandsEvent.class, Party::commands);
+      NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.event.AddReloadListenerEvent.class, Families::onReload);
       if (Boolean.getBoolean("sololeveling.selftest")) {
          NeoForge.EVENT_BUS.register(new SelfTest());
          modBus.addListener(net.neoforged.neoforge.event.RegisterGameTestsEvent.class, event -> {
@@ -87,6 +88,12 @@ public class SoloLeveling {
       boolean opened = Hunts.start(player, tier) != null;
       c.getSource().sendSuccess(() -> Component.translatable(opened ? "command.solo_leveling.hunt" : "command.solo_leveling.hunt.none", player.getDisplayName()), true);
       return opened ? 1 : 0;
+   }
+
+   /** /system raid: drives the raid screens by hand until the raid registry exists. */
+   private static int raid(com.mojang.brigadier.context.CommandContext<net.minecraft.commands.CommandSourceStack> c, boolean done) {
+      c.getSource().sendSuccess(() -> Component.translatable(done ? "command.solo_leveling.raid" : "command.solo_leveling.raid.none"), true);
+      return done ? 1 : 0;
    }
 
    /** /system level|xp|job|moblevel|hunt|respec, for operators. */
@@ -148,6 +155,27 @@ public class SoloLeveling {
                c.getSource().sendSuccess(() -> Component.translatable(raised ? "command.solo_leveling.spire" : "command.solo_leveling.spire.stands"), true);
                return raised ? 1 : 0;
             }))
+            .then(Commands.literal("raid").then(Commands.argument("target", EntityArgument.player())
+               .then(Commands.literal("entrance").then(Commands.argument("structure", net.minecraft.commands.arguments.ResourceLocationArgument.id())
+                  .then(Commands.argument("rank", IntegerArgumentType.integer(0, Rank.values().length - 1))
+                     .then(Commands.argument("grade", IntegerArgumentType.integer(1, Raids.MAX_GRADE))
+                        .then(Commands.argument("family", IntegerArgumentType.integer(0, Families.Family.values().length))
+                           .then(Commands.argument("boss", com.mojang.brigadier.arguments.BoolArgumentType.bool()).executes(c -> raid(c, Raids.offer(EntityArgument.getPlayer(c, "target"),
+                              new Raids.Info(net.minecraft.commands.arguments.ResourceLocationArgument.getId(c, "structure").toString(), IntegerArgumentType.getInteger(c, "rank"),
+                                 IntegerArgumentType.getInteger(c, "grade"), IntegerArgumentType.getInteger(c, "family"), com.mojang.brigadier.arguments.BoolArgumentType.getBool(c, "boss")))))))))))
+               .then(Commands.literal("enter").executes(c -> raid(c, Raids.enter(EntityArgument.getPlayer(c, "target")))))
+               .then(Commands.literal("progress").then(Commands.argument("monsters", IntegerArgumentType.integer(0))
+                  .then(Commands.argument("boss", IntegerArgumentType.integer(0, 100)).executes(c -> {
+                     Raids.progress(EntityArgument.getPlayer(c, "target"), IntegerArgumentType.getInteger(c, "monsters"), IntegerArgumentType.getInteger(c, "boss"));
+                     return raid(c, true);
+                  }))))
+               .then(Commands.literal("clear").executes(c -> raid(c, Raids.finish(EntityArgument.getPlayer(c, "target"), true) != null)))
+               .then(Commands.literal("leave").executes(c -> {
+                  ServerPlayer player = EntityArgument.getPlayer(c, "target");
+                  boolean inside = Raids.finish(player, false) != null;
+                  Raids.withdraw(player);
+                  return raid(c, inside);
+               }))))
             .then(Commands.literal("respec").then(Commands.argument("target", EntityArgument.player()).executes(c -> {
                ServerPlayer player = EntityArgument.getPlayer(c, "target");
                Sys.respec(player);

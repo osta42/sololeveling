@@ -40,6 +40,8 @@ public final class Actions {
    public static final int PARTY_READY = 19;
    /** a = the prompt's id, b = 1 for yes, 0 for no. */
    public static final int PROMPT_ANSWER = 20;
+   /** The Enter button of a raid's entrance panel. */
+   public static final int RAID_ENTER = 21;
 
    private Actions() {
    }
@@ -84,6 +86,7 @@ public final class Actions {
             }
          }
          case PROMPT_ANSWER -> Party.answer(player, a, b != 0);
+         case RAID_ENTER -> Raids.request(player);
          default -> {
          }
       }

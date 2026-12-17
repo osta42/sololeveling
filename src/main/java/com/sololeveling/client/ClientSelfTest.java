@@ -56,7 +56,7 @@ public class ClientSelfTest {
       "system.solo_leveling.skill_new.heading", "system.solo_leveling.skill_new", "system.solo_leveling.skill_up.heading", "system.solo_leveling.skill_up",
       "system.solo_leveling.skill_up.detail", "system.solo_leveling.skill_up.rune", "system.solo_leveling.passive.heading", "system.solo_leveling.passive",
       "system.solo_leveling.rune.heading", "system.solo_leveling.rune", "system.solo_leveling.rune.detail",
-      "command.solo_leveling.job", "item.solo_leveling.reward_box", "gui.solo_leveling.page.quests", "gui.solo_leveling.tab.quests", "gui.solo_leveling.page.job", "gui.solo_leveling.tab.job", "gui.solo_leveling.quest.daily", "gui.solo_leveling.quest.resets", "gui.solo_leveling.quest.reward", "gui.solo_leveling.quest.reward.points", "gui.solo_leveling.quest.reward.xp", "gui.solo_leveling.quest.reward.heal", "gui.solo_leveling.quest.reward.box", "gui.solo_leveling.quest.claim", "gui.solo_leveling.quest.claimed", "gui.solo_leveling.quest.unfinished", "gui.solo_leveling.quest.streak", "gui.solo_leveling.quest.hint", "gui.solo_leveling.job.yours", "gui.solo_leveling.job.trial", "gui.solo_leveling.job.kills", "gui.solo_leveling.job.elites", "gui.solo_leveling.job.trial.hint", "gui.solo_leveling.job.permanent", "gui.solo_leveling.job.locked", "gui.solo_leveling.job.choose", "gui.solo_leveling.job.begin", "gui.solo_leveling.job.hint", "gui.solo_leveling.shades.locked", "gui.solo_leveling.shades.locked2", "gui.solo_leveling.shades.army", "gui.solo_leveling.shades.out", "gui.solo_leveling.shades.empty", "gui.solo_leveling.shades.ready", "gui.solo_leveling.shades.resting", "gui.solo_leveling.shades.call", "gui.solo_leveling.shades.dismiss", "gui.solo_leveling.shades.hint", "gui.solo_leveling.shades.hint2", "system.solo_leveling.quest.heading", "system.solo_leveling.quest_new", "system.solo_leveling.quest_new.detail", "system.solo_leveling.quest_task", "system.solo_leveling.quest_task.detail", "system.solo_leveling.quest_done", "system.solo_leveling.quest_done.detail", "system.solo_leveling.quest_claimed.heading", "system.solo_leveling.quest_claimed", "system.solo_leveling.quest_claimed.detail", "system.solo_leveling.job.heading", "system.solo_leveling.job_open", "system.solo_leveling.job_open.detail", "system.solo_leveling.job_trial", "system.solo_leveling.job_trial.detail", "system.solo_leveling.job", "system.solo_leveling.shade.heading", "system.solo_leveling.shade_remnant", "system.solo_leveling.shade_remnant.detail", "system.solo_leveling.shade_bound", "system.solo_leveling.shade_bound.detail", "system.solo_leveling.shade_failed", "system.solo_leveling.shade_failed.detail", "system.solo_leveling.shade_failed.gone", "system.solo_leveling.shade_full", "system.solo_leveling.shade_full.detail", "key.solo_leveling.dodge", "key.solo_leveling.parry", "entity.solo_leveling.champion", "hud.solo_leveling.staggered", "hud.solo_leveling.parry", "hud.solo_leveling.stagger", "hud.solo_leveling.trial", "hud.solo_leveling.trial.wave", "gui.solo_leveling.trial.begin", "gui.solo_leveling.trial.running", "system.solo_leveling.trial.heading", "system.solo_leveling.trial_open", "system.solo_leveling.trial_open.detail", "system.solo_leveling.trial_wave", "system.solo_leveling.trial_wave.detail", "system.solo_leveling.trial_wave.last", "system.solo_leveling.trial_failed", "system.solo_leveling.trial_failed.detail", "system.solo_leveling.trial_refused", "system.solo_leveling.trial_refused.peaceful", "system.solo_leveling.trial_refused.wait"};
+      "command.solo_leveling.job", "item.solo_leveling.reward_box", "gui.solo_leveling.page.quests", "gui.solo_leveling.tab.quests", "gui.solo_leveling.page.job", "gui.solo_leveling.tab.job", "gui.solo_leveling.quest.daily", "gui.solo_leveling.quest.resets", "gui.solo_leveling.quest.reward", "gui.solo_leveling.quest.reward.points", "gui.solo_leveling.quest.reward.xp", "gui.solo_leveling.quest.reward.heal", "gui.solo_leveling.quest.reward.box", "gui.solo_leveling.quest.claim", "gui.solo_leveling.quest.claimed", "gui.solo_leveling.quest.unfinished", "gui.solo_leveling.quest.streak", "gui.solo_leveling.quest.hint", "gui.solo_leveling.job.yours", "gui.solo_leveling.job.trial", "gui.solo_leveling.job.kills", "gui.solo_leveling.job.elites", "gui.solo_leveling.job.trial.hint", "gui.solo_leveling.job.permanent", "gui.solo_leveling.job.locked", "gui.solo_leveling.job.choose", "gui.solo_leveling.job.begin", "gui.solo_leveling.job.hint", "system.solo_leveling.quest.heading", "system.solo_leveling.quest_new", "system.solo_leveling.quest_new.detail", "system.solo_leveling.quest_task", "system.solo_leveling.quest_task.detail", "system.solo_leveling.quest_done", "system.solo_leveling.quest_done.detail", "system.solo_leveling.quest_claimed.heading", "system.solo_leveling.quest_claimed", "system.solo_leveling.quest_claimed.detail", "system.solo_leveling.job.heading", "system.solo_leveling.job_open", "system.solo_leveling.job_open.detail", "system.solo_leveling.job_trial", "system.solo_leveling.job_trial.detail", "system.solo_leveling.job", "key.solo_leveling.dodge", "key.solo_leveling.parry", "entity.solo_leveling.champion", "hud.solo_leveling.staggered", "hud.solo_leveling.parry", "hud.solo_leveling.stagger", "hud.solo_leveling.trial", "hud.solo_leveling.trial.wave", "gui.solo_leveling.trial.begin", "gui.solo_leveling.trial.running", "system.solo_leveling.trial.heading", "system.solo_leveling.trial_open", "system.solo_leveling.trial_open.detail", "system.solo_leveling.trial_wave", "system.solo_leveling.trial_wave.detail", "system.solo_leveling.trial_wave.last", "system.solo_leveling.trial_failed", "system.solo_leveling.trial_failed.detail", "system.solo_leveling.trial_refused", "system.solo_leveling.trial_refused.peaceful", "system.solo_leveling.trial_refused.wait"};
 
    private int titleTicks;
    private boolean worldStarted;
@@ -163,7 +163,9 @@ public class ClientSelfTest {
             for (com.sololeveling.Quests.Task task : com.sololeveling.Quests.Task.values()) {
                this.check("lang has " + task.key(), Language.getInstance().has(task.key()) && Language.getInstance().has(task.key() + ".name"), "");
             }
-            for (String key : new String[] {"gui.solo_leveling.quest.hint", "gui.solo_leveling.job.hint", "gui.solo_leveling.job.trial.hint"}) {
+            for (String key : new String[] {"gui.solo_leveling.quest.hint", "gui.solo_leveling.job.hint", "gui.solo_leveling.job.trial.hint", "gui.solo_leveling.party.hint",
+               "gui.solo_leveling.party.hint2", "gui.solo_leveling.party.share", "gui.solo_leveling.party.fighting", "gui.solo_leveling.party.near.none", "gui.solo_leveling.raids.above",
+               "gui.solo_leveling.raids.rule", "gui.solo_leveling.raids.log.none2", "gui.solo_leveling.raids.total"}) {
                int width = mc.font.width(net.minecraft.network.chat.Component.translatable(key, "25", "2"));
                this.check(key + " fits the window", Language.getInstance().has(key) && width <= StatusScreen.W - 24, width);
             }
@@ -242,6 +244,14 @@ public class ClientSelfTest {
          }
          case 145 -> shoot(mc, "sl-status-scale3.png");
          case 150 -> {
+            // a party of four in the middle of a ready check; the server is not asked while the test looks at it
+            java.util.List<Net.PartyState.Member> members = new java.util.ArrayList<>();
+            members.add(new Net.PartyState.Member(mc.player.getUUID(), mc.player.getGameProfile().getName(), 100, 5, 1.0F, 1 | 2 | 4 | 2 << 4, 0, 0));
+            members.add(new Net.PartyState.Member(java.util.UUID.randomUUID(), "Ashgrove", 74, 4, 0.62F, 2 | 4 | 2 << 4, 14, -9));
+            members.add(new Net.PartyState.Member(java.util.UUID.randomUUID(), "Brynhild_02", 41, 3, 0.0F, 2 | 4 | 8 | 1 << 4, 30, 2));
+            members.add(new Net.PartyState.Member(java.util.UUID.randomUUID(), "Cole", 0, 0, 0.0F, 0, 0, 0));
+            PartyClient.onState(new Net.PartyState(1, members, java.util.List.of(), Net.PartyState.CHECKING));
+            PartyClient.hold = true;
             // the far end of the numbers: level 100, a maxed stat, long values
             server.execute(() -> {
                ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
@@ -287,6 +297,15 @@ public class ClientSelfTest {
                shoot(mc, "sl-page-job-trial-scale3.png");
             } else if (t == 205 + 15 * (pages.length - 1)) {
                mc.setScreen(null);
+               PartyClient.onPrompt(new Net.Prompt(7, com.sololeveling.Party.PROMPT_SUMMON, com.sololeveling.Party.RAID, 0, 0, 1200, "Ashgrove"));
+               server.execute(() -> {
+                  ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+                  com.sololeveling.Raids.enter(player);
+                  com.sololeveling.Raids.progress(player, 23, 64);
+                  com.sololeveling.Raids.death(player);
+                  Sys.data(player).time("raid.result.until", player.level().getGameTime() + 280L);
+                  player.syncData(SoloLeveling.DATA);
+               });
                SystemHud.clear();
                SystemHud.onMessage(new Net.SystemMessage(Net.SystemMessage.COMBO, 5, 200));
             } else if (t == 240 + 15 * (pages.length - 1)) {
@@ -418,6 +437,24 @@ public class ClientSelfTest {
    /** Fills the later pages with something to look at. */
    private static void demo(ServerPlayer player) {
       PlayerData work = Sys.data(player);
+      // a dungeon log, and the hunter at an entrance above their rank
+      String[] raided = {"betterdungeons:skeleton_dungeon", "dungeons_arise:shiraz_palace", "legendary_monsters:collapsed_kingdom", "minecraft:trial_chambers"};
+      for (int i = 0; i < raided.length; i++) {
+         com.sololeveling.Raids.offer(player, new com.sololeveling.Raids.Info(raided[i], i + 1, i + 1, i, i == 2));
+         com.sololeveling.Raids.enter(player);
+         work.time("raid.since", player.level().getGameTime() - 20L * (431 + i * 977));
+         for (int k = 0; k < 12 + i * 23; k++) {
+            com.sololeveling.Raids.kill(player, 140L + i * 60L);
+         }
+         if (i == 1) {
+            com.sololeveling.Raids.death(player);
+         }
+         com.sololeveling.Raids.progress(player, 0, 0);
+         com.sololeveling.Raids.finish(player, i != 1);
+      }
+      work.extra.remove("raid.result.until");
+      com.sololeveling.Raids.offer(player, new com.sololeveling.Raids.Info("cataclysm:burning_arena", com.sololeveling.Rank.S.ordinal(), 5, 6, true));
+      player.syncData(SoloLeveling.DATA);
       work.num("work.mining", 1500);
       work.num("work.logging", 300);
       work.num("work.farming", 6000);
