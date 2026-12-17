@@ -284,3 +284,6 @@ Same toolchain as `../sgexpansion` (see its HANDOFF.md):
 - Never install into the Modrinth instance (`profiles/New instance (1)`) without an explicit yes. Back up first; disable old jars by renaming them to `.jar.disabled`.
 - Visual quality matters most to the owner. No cheap textures or UI.
 - Skills, jobs and characters are originals, not copies of the series.
+
+## Raid and gate design drafted (2026-12-16, nothing built)
+docs/RAIDS.md holds the design agreed with the owner in a discussion-only session: found dungeons (grading and filtering the pack's structures, distance bands, three tries, corpses returned to the entrance, two-day refresh) and gates (sealed, spectators, rewind on a wipe, tier ban, rolled variety). The owner wants it treated as open to improvement. Do not build it before the Hollow Crown is finished. The catalogue of structures (reading the mod jars and grading them) is research that changes nothing and can be done at any time.
