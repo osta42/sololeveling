@@ -50,6 +50,14 @@ The owner asked for dual wielding "like SAO". Two-weapon attacks themselves come
 - The Skills page rows are 21 px apart so six fit. Server self-test 180 passed, client 235 passed; the Skills page screenshot was reviewed.
 - Not seen: the burst in real play (animation is a plain arm swing per cut), and balance.
 
+## The Spire's floors, barebones (2026-12-16, version 2.9.0, installed)
+The owner asked for a barebones version that generates and works first, details later. So: plain waves from `Gates.pool`, guardians from the hunt tags, no unique bosses, loot, mechanics or art yet.
+- `Floors`: `spire.floor` in player data is the highest floor cleared. Standing on the dais at the centre of tier 1 starts floor `cleared + 1`; the hunter is teleported to the right tier. After a clear, 8 s rest, then the next floor; sneak on the dais during the rest to leave. `LivingDeathEvent` (HIGHEST) is cancelled during a run: half health, effects cleared, out onto the plaza. Leaving the room does the same.
+- Rewards: 25% of the reward basis a floor, 100% and 1 or 2 Skill Runes for a guardian, 500% and 10 runes for floor 100, plus a server-wide line. No credits screen yet (S8).
+- HUD box `HuntHud.renderSpire`; `/system spire floor <player> <cleared>` sets progress.
+- Server self-test 264 passed. HUD box not seen; nothing played.
+- To flesh out later: unique guardians and the Sovereign, floor mechanics, loot (S5), the ring map and quest guide (S6), side paths (S7), credits (S8).
+
 ## The Spire tower (2026-12-16, version 2.8.0, installed)
 - `Spire.part(dx, rel, dz)` is the whole design as one pure function (what stands where); `block` maps parts to blocks, light and accent change every four tiers (sea lantern, pearlescent froglight, shroomlight). `layLayer` lays one y layer; the tick handler lays 2 a tick while a hunter is within 120 blocks, and resumes after a restart (`State.next`).
 - Ground floor y = middle of nine surface samples, clamped 63 to 79 so the 240-block tower fits under y 320. Land within 34 blocks is cut away up to 40 blocks above the ground floor; if 0,0 is a high mountain the tower stands in a carved bowl. Not seen on real terrain.

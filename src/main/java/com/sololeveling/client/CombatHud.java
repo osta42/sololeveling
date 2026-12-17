@@ -66,7 +66,10 @@ final class CombatHud {
       if (HuntHud.render(g, mc, data, time, boxY)) {
          boxY += HuntHud.H + 4;
       }
-      HuntHud.renderGate(g, mc, data, time, boxY);
+      if (HuntHud.renderGate(g, mc, data, time, boxY)) {
+         boxY += 31;
+      }
+      HuntHud.renderSpire(g, mc, data, time, boxY);
       if (mc.gui.screen() != null) {
          return;
       }

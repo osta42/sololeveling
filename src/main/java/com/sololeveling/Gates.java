@@ -115,7 +115,7 @@ public final class Gates {
       return gate == null ? 0 : gate.state;
    }
 
-   private static List<EntityType<? extends Mob>> pool(Rank rank) {
+   static List<EntityType<? extends Mob>> pool(Rank rank) {
       return switch (rank) {
          case E, D -> List.of(EntityTypes.ZOMBIE, EntityTypes.SKELETON, EntityTypes.SPIDER, EntityTypes.HUSK);
          case C -> List.of(EntityTypes.HUSK, EntityTypes.STRAY, EntityTypes.CAVE_SPIDER, EntityTypes.PILLAGER);
@@ -126,7 +126,7 @@ public final class Gates {
    }
 
    /** The kind of creature that leads the gate: a hunt target, or from rank A a calamity when the pack has any. */
-   private static EntityType<?> lordType(ServerLevel level, Rank rank) {
+   static EntityType<?> lordType(ServerLevel level, Rank rank) {
       List<EntityType<?>> types = new ArrayList<>();
       var tag = rank.ordinal() >= Rank.A.ordinal() ? Hunts.CALAMITIES : Hunts.TARGETS;
       for (Holder<EntityType<?>> holder : level.registryAccess().lookupOrThrow(Registries.ENTITY_TYPE).getTagOrEmpty(tag)) {

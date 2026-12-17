@@ -50,6 +50,7 @@ public class SoloLeveling {
       NeoForge.EVENT_BUS.register(Gates.class);
       NeoForge.EVENT_BUS.register(Rings.class);
       NeoForge.EVENT_BUS.register(Spire.class);
+      NeoForge.EVENT_BUS.register(Floors.class);
       Mobs.init();
       Hunts.init();
       Affixes.init();
@@ -123,7 +124,15 @@ public class SoloLeveling {
                .then(Commands.literal("calamity").executes(c -> hunt(c, Hunts.CALAMITY)))))
             .then(Commands.literal("gate").then(Commands.argument("target", EntityArgument.player()).executes(c -> gate(c, false))
                .then(Commands.literal("red").executes(c -> gate(c, true)))))
-            .then(Commands.literal("spire").executes(c -> {
+            .then(Commands.literal("spire").then(Commands.literal("floor").then(Commands.argument("target", EntityArgument.player())
+               .then(Commands.argument("cleared", com.mojang.brigadier.arguments.IntegerArgumentType.integer(0, Floors.FLOORS)).executes(c -> {
+                  ServerPlayer player = EntityArgument.getPlayer(c, "target");
+                  int cleared = com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(c, "cleared");
+                  Sys.data(player).num("spire.floor", cleared);
+                  player.syncData(DATA);
+                  c.getSource().sendSuccess(() -> Component.translatable("command.solo_leveling.spire.floor", player.getDisplayName(), cleared), true);
+                  return 1;
+               })))).executes(c -> {
                boolean raised = Spire.raise(c.getSource().getServer().overworld());
                c.getSource().sendSuccess(() -> Component.translatable(raised ? "command.solo_leveling.spire" : "command.solo_leveling.spire.stands"), true);
                return raised ? 1 : 0;

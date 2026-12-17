@@ -158,6 +158,7 @@ public final class SelfTest {
       this.gates(level, player, data);
       this.rings(level, player, data);
       this.spire(level, player, data);
+      this.floors(level, player, data);
       this.skills(level, player, data);
       this.phase4(level, player, data);
       this.phase5(level, player, data);
@@ -826,6 +827,68 @@ public final class SelfTest {
          && !Spire.covers(70, 40, 100, 0) && !Spire.covers(70, 0, 400, 0) && !Spire.covers(Spire.State.UNSET, 0, 70, 0));
       Spire.State state = Spire.state(level.getServer().overworld());
       this.check("the centre of the test world has no Spire unless one is asked for", !state.raised() && !state.complete());
+   }
+
+   private void floors(ServerLevel level, FakePlayer player, PlayerData data) {
+      this.check("ten floors to a tier, a guardian every tenth, levels 101 to 200", Floors.tierOf(1) == 0 && Floors.tierOf(10) == 0 && Floors.tierOf(11) == 1
+         && Floors.tierOf(100) == 9 && Floors.guardian(30) && !Floors.guardian(31) && Floors.mobLevel(1) == 101 && Floors.mobLevel(100) == 200);
+      this.check("floors pay a quarter level, guardians a whole one with runes, the Sovereign five", Floors.reward(120, 3) == Math.round(Sys.rewardBasis(120) * 0.25)
+         && Floors.reward(120, 20) == Sys.rewardBasis(120) && Floors.reward(120, 100) == Sys.rewardBasis(120) * 5L && Floors.runes(3) == 0
+         && Floors.runes(20) == 1 && Floors.runes(70) == 2 && Floors.runes(100) == 10 && Floors.count(1) == 3 && Floors.count(99) == 9);
+      ServerLevel overworld = level.getServer().overworld();
+      Spire.State spire = Spire.state(overworld);
+      net.minecraft.world.phys.Vec3 home = player.position();
+      int levelWas = data.level;
+      spire.base = Spire.baseFor(overworld, 0, 0);
+      Spire.raiseNow(overworld, 0, 0, spire.base);
+      spire.next = Spire.BODY + Spire.CROWN;
+      Sys.setLevel(player, 120);
+      data.num("spire.floor", 0);
+      player.setPos(0.5, spire.base + 1.0, 0.5);
+      this.check("the climb starts on floor 1 with three creatures of level 101", Floors.start(player) && Floors.floor(player) == 1 && Floors.mobs(player).size() == 3
+         && Mobs.level(Floors.mobs(player).get(0)) == 101 && data.num("spire.now") == 1);
+      for (net.minecraft.world.entity.Mob mob : Floors.mobs(player)) {
+         mob.discard();
+      }
+      Floors.stepNow(player);
+      this.check("clearing a floor is remembered and a rest follows", Floors.cleared(player) == 1 && data.num("spire.rest") == 1 && Floors.floor(player) == 1);
+      Floors.skipRest(player);
+      Floors.stepNow(player);
+      this.check("then the next floor begins", Floors.floor(player) == 2 && !Floors.mobs(player).isEmpty() && data.num("spire.rest") == 0);
+      player.setHealth(1.0F);
+      var death = new net.neoforged.neoforge.event.entity.living.LivingDeathEvent(player, level.damageSources().generic());
+      Floors.onDeath(death);
+      this.check("a hunter who falls is thrown out alive and keeps the floors under them (z " + (int)player.getZ() + ")", death.isCanceled() && Floors.floor(player) == 0
+         && Floors.cleared(player) == 1 && player.getHealth() > 1.0F && data.num("spire.now") == 0 && player.getZ() > Spire.radius(0));
+      data.num("spire.floor", 9);
+      data.time("spire.rest", 0L);
+      player.setPos(0.5, spire.base + 1.0, 0.5);
+      Floors.start(player);
+      boolean guardian = false;
+      for (net.minecraft.world.entity.Mob mob : Floors.mobs(player)) {
+         guardian |= mob.hasCustomName() && Integer.bitCount(Affixes.mask(mob)) == 2;
+         Affixes.apply(mob, 0);
+         mob.discard();
+      }
+      int runes = player.getInventory().countItem(ModItems.SKILL_RUNE.get());
+      Floors.stepNow(player);
+      this.check("floor 10 is held by a guardian with two affixes and pays a rune", guardian && Floors.cleared(player) == 10
+         && player.getInventory().countItem(ModItems.SKILL_RUNE.get()) == runes + 1);
+      Floors.skipRest(player);
+      Floors.stepNow(player);
+      this.check("floor 11 is in the second tier and the hunter is carried up to it (y " + (int)(player.getY() - spire.base) + ")", Floors.floor(player) == 11
+         && Math.abs(player.getY() - (spire.base + Spire.TIER_HEIGHT + 1.0)) < 0.5);
+      player.setPos(60.5, player.getY(), 0.5);
+      Floors.stepNow(player);
+      this.check("leaving the room ends the climb", Floors.floor(player) == 0 && Floors.cleared(player) == 10);
+      player.getInventory().clearContent();
+      player.removeAllEffects();
+      player.setHealth(player.getMaxHealth());
+      data.num("spire.floor", 0);
+      spire.base = Spire.State.UNSET;
+      spire.next = -Spire.FOUNDATION;
+      Sys.setLevel(player, levelWas);
+      player.setPos(home.x, home.y, home.z);
    }
 
    private void work(ServerLevel level, FakePlayer player, PlayerData data) {

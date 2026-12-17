@@ -91,6 +91,31 @@ final class HuntHud {
       return true;
    }
 
+   /** The floor of the Spire the player is on. */
+   static boolean renderSpire(GuiGraphicsExtractor g, Minecraft mc, PlayerData data, long time, int y) {
+      int floor = data.num("spire.now");
+      if (floor <= 0 || mc.gui.hud.getDebugOverlay().showDebugScreen()) {
+         return false;
+      }
+      Font font = mc.font;
+      boolean guardian = com.sololeveling.Floors.guardian(floor);
+      int color = floor >= com.sololeveling.Floors.FLOORS ? RED : guardian ? 0xFFAA55FF : 0xFF9FD8FF;
+      Component title = Component.translatable("hud.solo_leveling.spire", floor, com.sololeveling.Floors.FLOORS);
+      boolean rest = data.num("spire.rest") != 0;
+      long left = Math.max(0L, (data.time("spire.until") - time + 19L) / 20L);
+      Component line = rest ? Component.translatable("hud.solo_leveling.spire.rest", left)
+         : Component.translatable(guardian ? "hud.solo_leveling.spire.guardian" : "hud.solo_leveling.spire.left", data.num("spire.left"));
+      int w = Math.max(font.width(title), font.width(line)) + 14;
+      int h = 27;
+      int x = 6;
+      g.fillGradient(x, y, x + w, y + h, 0xB00A1C36, 0xB0030A16);
+      g.outline(x, y, w, h, Ui.alpha(color, 0xA0));
+      g.fill(x, y, x + 2, y + h, color);
+      g.text(font, title, x + 7, y + 4, color, true);
+      g.text(font, line, x + 7, y + 15, rest ? Ui.DIM : Ui.TEXT, true);
+      return true;
+   }
+
    /** A small scope centred on (cx, cy): a pip on its rim shows where the mark is, at the top when it is dead ahead. */
    private static void pointer(GuiGraphicsExtractor g, int cx, int cy, float degrees, int color) {
       g.fill(cx - 5, cy - 5, cx + 6, cy + 6, 0xFF06101E);
