@@ -1,0 +1,1037 @@
+id	mod	class	grade	unclear	reason	dimension	type	pieces	est_footprint	est_height	spawners	spawner_mobs	loot_containers	boss	village_signs	spacing	separation	score
+alexscaves:abyssal_ruins	Alex's Caves Continued	scenery				overworld	code-built	4	~24x24 (all 4 pieces)	~17	0		0		beds 3, workstations 4	5	3	15.2
+alexscaves:acid_pit	Alex's Caves Continued	scenery			terrain shaper of a cave biome, not a building	overworld	code-built	0			0		0			6	3	0.0
+alexscaves:cake_cave	Alex's Caves Continued	scenery			terrain shaper of a cave biome, not a building	overworld	code-built	0			0		0			6	5	0.0
+alexscaves:dino_bowl	Alex's Caves Continued	scenery			terrain shaper of a cave biome, not a building	overworld	code-built	0			0		0			4	2	0.0
+alexscaves:donut_arch	Alex's Caves Continued	scenery			terrain shaper of a cave biome, not a building	overworld	code-built	0			0		0			11	7	0.0
+alexscaves:ferrocave	Alex's Caves Continued	scenery			terrain shaper of a cave biome, not a building	overworld	code-built	0			0		0			6	3	0.0
+alexscaves:forlorn_bridge	Alex's Caves Continued	scenery			terrain shaper of a cave biome, not a building	overworld	code-built	0			0		0			8	7	0.0
+alexscaves:forlorn_canyon	Alex's Caves Continued	scenery			terrain shaper of a cave biome, not a building	overworld	code-built	0			0		0			6	4	0.0
+alexscaves:gingerbread_town	Alex's Caves Continued	scenery				overworld	code-built	11	~20x20 (all 11 pieces)	~20	0		0			13	11	18.2
+alexscaves:licowitch_tower	Alex's Caves Continued	scenery				overworld	single template (code)	1	28x23	31	0		0		workstations 2	21	16	13.2
+alexscaves:ocean_trench	Alex's Caves Continued	scenery			terrain shaper of a cave biome, not a building	overworld	code-built	0			0		0			2	1	0.0
+alexscaves:soda_bottle	Alex's Caves Continued	scenery				overworld	code-built	2	~20x20 (all 2 pieces)	~26	0		0			8	3	13.0
+alexscaves:underground_cabin	Alex's Caves Continued	scenery				overworld	code-built	7	~25x25 (all 7 pieces)	~12	0		0		beds 6, workstations 7	10	2	6.9
+alexscaves:volcano	Alex's Caves Continued	scenery			terrain shaper of a cave biome, not a building	overworld	code-built	0			0		0			14	8	0.0
+ati_structures:ancient_temple	ATi Structures Vanilla	raid	4			overworld	jigsaw	3	~114x114	~48	0		12			70	69	64.2
+ati_structures:ancient_vessel	ATi Structures Vanilla	raid	5	yes	boss in a small structure	overworld	single template	1	43x19	35	0		11	minecraft:warden	villagers 1, beds 1, workstations 5	111	99	45.5
+ati_structures:arachnid_dwelling	ATi Structures Vanilla	raid	4			overworld	jigsaw	3	~114x114	~48	8	minecraft:cave_spider, minecraft:spider	15		workstations 4	70	69	84.4
+ati_structures:ati_stoneworks	ATi Structures Vanilla	raid	4			overworld	jigsaw	14	~102x102	~48	0		43		workstations 32	70	69	68.0
+ati_structures:castillo	ATi Structures Vanilla	raid	4			overworld	jigsaw	2	~98x98	~24	0		9		workstations 4	70	69	63.0
+ati_structures:catalonian_castle	ATi Structures Vanilla	raid	3			overworld	jigsaw	3	~111x111	~48	0		23		beds 14, workstations 9	70	69	54.2
+ati_structures:dark_keep	ATi Structures Vanilla	raid	3			overworld	jigsaw	2	~69x69	~35	0		7		workstations 8	55	3	51.7
+ati_structures:dark_tower	ATi Structures Vanilla	raid	3			overworld	jigsaw	2	~70x70	~24	0		10		beds 5, workstations 5	55	3	45.0
+ati_structures:deepslate_keep	ATi Structures Vanilla	scenery				overworld	jigsaw	2	~70x70	~24	0		6		villagers 5, workstations 4	33	1	9.0
+ati_structures:desert_outpost	ATi Structures Vanilla	raid	4			overworld	jigsaw	3	~114x114	~48	0		18		beds 10, workstations 1	70	69	64.2
+ati_structures:dojo	ATi Structures Vanilla	raid	3			overworld	jigsaw	3	~107x107	~48	0		11		beds 8, workstations 27	55	3	54.1
+ati_structures:fortified_temple	ATi Structures Vanilla	scenery				overworld	jigsaw	3	~114x114	~48	0		55		bell, beds 10, workstations 488	70	69	34.2
+ati_structures:gnome_hut	ATi Structures Vanilla	raid	2			overworld	jigsaw	2	24x23	41	0		8		beds 2, workstations 26	111	99	36.0
+ati_structures:granite_fort	ATi Structures Vanilla	scenery				overworld	jigsaw	3	~114x114	~48	1	(unset)	36		villagers 3, beds 4, workstations 12	70	69	37.2
+ati_structures:haunted_ruin	ATi Structures Vanilla	site				overworld	jigsaw	3	15x15	11	0		1			33	1	11.6
+ati_structures:herobrine_stronghold	ATi Structures Vanilla	scenery				overworld	jigsaw	3	~114x114	~48	0		20		villagers 2, workstations 29	70	69	34.2
+ati_structures:ice_tribe	ATi Structures Vanilla	scenery				overworld	single template	1	42x34	20	0		9		villagers 11, bell, beds 4, workstations 17	33	1	-1.6
+ati_structures:illager_homestead	ATi Structures Vanilla	site				overworld	jigsaw	2	~68x68	~24	0		5		bell, beds 2, workstations 1	33	1	28.0
+ati_structures:illager_tower	ATi Structures Vanilla	scenery				overworld	jigsaw	2	~69x69	~25	0		10		villagers 2, workstations 4	55	3	24.8
+ati_structures:jungle_grotto	ATi Structures Vanilla	raid	4			overworld	jigsaw	3	~114x114	~48	6	minecraft:phantom	51		workstations 32	70	69	82.2
+ati_structures:jungle_settlement	ATi Structures Vanilla	raid	2	yes	most piece files missing	overworld	single template	1	48x48	17	0		32		beds 4, workstations 8	70	69	32.1
+ati_structures:lighthouse	ATi Structures Vanilla	scenery				overworld	single template	1	45x48	40	0		12		villagers 2, beds 1, workstations 5	55	3	4.6
+ati_structures:manor	ATi Structures Vanilla	raid	3			overworld	jigsaw	3	~114x114	~48	0		20		beds 11, workstations 76	70	69	54.4
+ati_structures:marble_chateau	ATi Structures Vanilla	raid	3			overworld	jigsaw	3	~114x114	~48	0		57		beds 28, workstations 43	70	69	54.2
+ati_structures:monastery_tower	ATi Structures Vanilla	raid	3			overworld	jigsaw	2	~69x69	~45	0		8		workstations 93	55	3	54.5
+ati_structures:mosque	ATi Structures Vanilla	scenery				overworld	single template	1	17x26	26	0		3		villagers 4, bell, beds 2	55	3	-14.0
+ati_structures:mud_tower	ATi Structures Vanilla	raid	2			overworld	jigsaw	2	~68x68	~25	0		3		beds 1, workstations 4	33	1	39.1
+ati_structures:nomadic_camp	ATi Structures Vanilla	raid	3			overworld	jigsaw	4	~107x107	~48	0		5		workstations 2	33	1	54.1
+ati_structures:old_fort	ATi Structures Vanilla	scenery				overworld	jigsaw	3	~114x114	~48	0		26		bell, beds 7, workstations 382	70	69	34.2
+ati_structures:old_home	ATi Structures Vanilla	site				overworld	jigsaw	2	~70x70	~24	0		3		villagers 1, beds 2, workstations 2	33	1	27.4
+ati_structures:old_residence	ATi Structures Vanilla	raid	4			overworld	jigsaw	3	~105x105	~48	2	minecraft:spider	16		bell, beds 2, workstations 22	70	69	60.0
+ati_structures:overgrown_outpost	ATi Structures Vanilla	raid	4			overworld	jigsaw	3	~107x107	~48	0		17		beds 1, workstations 24	55	3	64.1
+ati_structures:pufferfish_cave	ATi Structures Vanilla	site				overworld	single template	1	17x13	15	0		6			15	10	17.6
+ati_structures:quarry	ATi Structures Vanilla	raid	3			overworld	jigsaw	12	~76x76	~26	0		24		workstations 21	70	69	59.1
+ati_structures:rotten_log	ATi Structures Vanilla	site				overworld	single template	1	15x25	9	0		0			33	1	10.0
+ati_structures:rotting_temple	ATi Structures Vanilla	scenery				overworld	jigsaw	2	~69x69	~24	2	minecraft:zombie	5		villagers 2, workstations 6	33	1	22.3
+ati_structures:rotting_temple_underground	ATi Structures Vanilla	scenery				overworld	single template	1	20x20	20	2	minecraft:zombie	5		villagers 2, workstations 6	15	10	1.0
+ati_structures:ruined_castle	ATi Structures Vanilla	scenery				overworld	jigsaw	3	~114x114	~48	0		18		villagers 7, bell, beds 2, workstations 1	70	69	34.2
+ati_structures:sculk_deposit	ATi Structures Vanilla	site				overworld	single template	1	15x15	11	0		1			15	10	13.6
+ati_structures:silverfish_nest	ATi Structures Vanilla	raid	1			overworld	single template	1	15x15	10	1	minecraft:silverfish	2			15	10	17.0
+ati_structures:sinking_temple	ATi Structures Vanilla	scenery				overworld	single template	1	48x48	48	0		25		villagers 5, beds 15, workstations 41	70	69	16.0
+ati_structures:small_keep	ATi Structures Vanilla	raid	3			overworld	jigsaw	2	~69x69	~38	0		7		workstations 29	55	3	52.0
+ati_structures:spider_nest	ATi Structures Vanilla	raid	2			overworld	single template	1	45x45	32	0		8		workstations 5	35	20	40.3
+ati_structures:steam_house	ATi Structures Vanilla	raid	4			overworld	jigsaw	3	~114x114	~48	1	minecraft:guardian	61	minecraft:elder_guardian (mini)	beds 24, workstations 66	70	69	69.2
+ati_structures:storage_house	ATi Structures Vanilla	site				overworld	jigsaw	2	~68x68	~24	0		3		beds 1	33	1	36.9
+ati_structures:storage_shack	ATi Structures Vanilla	site				overworld	jigsaw	2	~68x68	~24	0		2		beds 1, workstations 2	33	1	35.5
+ati_structures:stray_ruins	ATi Structures Vanilla	site				overworld	single template	1	15x15	10	0		2			33	1	15.0
+ati_structures:tavern	ATi Structures Vanilla	scenery				overworld	jigsaw	3	~114x114	~48	0		27		villagers 5, bell, beds 2, workstations 102	70	69	34.2
+ati_structures:underground_monument	ATi Structures Vanilla	raid	2			overworld	single template	1	45x45	11	0		5			35	20	33.1
+ati_structures:underwater_dungeon	ATi Structures Vanilla	raid	1			overworld	single template	1	15x15	10	1	minecraft:drowned	6		beds 1, workstations 4	15	10	28.0
+ati_structures:villager_inn	ATi Structures Vanilla	scenery				overworld	jigsaw	3	~112x112	~48	0		21		villager pool, beds 8, workstations 59	70	69	34.2
+ati_structures:warden_monument	ATi Structures Vanilla	raid	5			overworld	single template	1	48x48	48	0		35	minecraft:warden	beds 4	111	99	62.0
+ati_structures:wither_cavern	ATi Structures Vanilla	raid	2			overworld	single template	1	45x45	45	0		5		workstations 4	35	20	35.4
+ati_structures:wither_keep	ATi Structures Vanilla	raid	3			overworld	jigsaw	2	~70x70	~47	0		10		beds 6, workstations 6	55	3	47.9
+ati_structures:woodland_keep	ATi Structures Vanilla	raid	4			overworld	jigsaw	3	~133x133	~48	0		29		workstations 44	70	69	65.5
+bloxysstructures:ancient_city_adventure_realm	BloxysStructures	site				overworld	jigsaw	122	~150x150	~31	0		125		bell, workstations 1.2	48	32	45.9
+bloxysstructures:battletower	BloxysStructures	raid	1			overworld	jigsaw	45	~29x29	~6	2.3	minecraft:zombie, bloxysstructures:void_walkers, minecraft:bogged, minecraft:breeze, minecraft:piglin, minecraft:pillager, +4 more	0			8	7	21.0
+bloxysstructures:illager_castle_big	BloxysStructures	scenery				overworld	jigsaw	34	95x97	209	1	minecraft:pillager, minecraft:vindicator, minecraft:evoker, minecraft:ravager, minecraft:witch, minecraft:blaze, +5 more	5	block bloxysstructures:altar_inferno_hydra x1, block bloxysstructures:altar_mushroom_king x1, block bloxysstructures:altar_prince_of_darkness x1	bell, beds 3.7, workstations 1.1	8	7	37.5
+bloxysstructures:illager_village	BloxysStructures	scenery			a village made of vanilla pieces, not parsed	overworld	jigsaw	0	~0x0		0		0			42	40	0.0
+bloxysstructures:mothership	BloxysStructures	raid	3	yes	boss only hinted by a block or marker	overworld	jigsaw	15	137x96	75	0.1	minecraft:pillager	1.2	block bloxysstructures:altar_bloxy x1		6	2	51.2
+bloxysstructures:ruined_adventure_realm_portal	BloxysStructures	site				overworld	single template	1	6x6	9	0		1			128	100	7.1
+bloxysstructures:underground_structure	BloxysStructures	site				overworld	jigsaw	6	33x33	65	1.5	minecraft:zombie, minecraft:breeze, minecraft:pillager, minecraft:skeleton, minecraft:vindicator, bloxysstructures:void_walkers, +7 more	1.9			4	2	26.7
+born_in_chaos_v1:clown_caravan_plains	Born in Chaos 	site				overworld	single template	1	31x32	11	0		2		bell, workstations 3	120	8	6.2
+born_in_chaos_v1:clown_caravan_savanna	Born in Chaos 	site				overworld	single template	1	31x32	11	0		2		bell, workstations 3	90	10	6.2
+born_in_chaos_v1:clown_caravan_taiga	Born in Chaos 	site				overworld	single template	1	31x32	11	0		2		bell, workstations 3	80	8	6.2
+born_in_chaos_v1:dark_tower_forest	Born in Chaos 	raid	4			overworld	single template	1	21x21	48	8	minecraft:spider, born_in_chaos_v1:baby_skeleton, born_in_chaos_v1:decrepit_skeleton, minecraft:cave_spider, minecraft:stray, minecraft:vex, +1 more	9	born_in_chaos_v1:supreme_bonescaller_not_despawn (mini)		75	14	69.8
+born_in_chaos_v1:dark_tower_plain	Born in Chaos 	raid	4			overworld	single template	1	21x21	48	8	minecraft:spider, born_in_chaos_v1:baby_skeleton, born_in_chaos_v1:decrepit_skeleton, minecraft:cave_spider, minecraft:stray, minecraft:vex, +1 more	9	born_in_chaos_v1:supreme_bonescaller_not_despawn (mini)		85	14	69.8
+born_in_chaos_v1:dark_tower_taiga	Born in Chaos 	raid	4			overworld	single template	1	21x21	48	8	minecraft:spider, born_in_chaos_v1:baby_skeleton, born_in_chaos_v1:decrepit_skeleton, minecraft:cave_spider, minecraft:stray, minecraft:vex, +1 more	9	born_in_chaos_v1:supreme_bonescaller_not_despawn (mini)		75	10	69.8
+born_in_chaos_v1:farm	Born in Chaos 	site				overworld	single template	1	18x13	10	0		1		villagers 1, beds 1, workstations 1	65	6	0.6
+born_in_chaos_v1:firewell	Born in Chaos 	site				overworld	single template	1	10x10	8	0		1			65	9	11.0
+born_in_chaos_v1:grave_2003wise	Born in Chaos 	scenery				overworld	single template	1	8x9	4	0		0			95	10	5.6
+born_in_chaos_v1:grave_2_dling	Born in Chaos 	scenery				overworld	single template	1	8x9	5	0		0			96	9	5.7
+born_in_chaos_v1:grave_d_4rk_devil_x	Born in Chaos 	scenery				overworld	single template	1	10x11	11	0		0			60	6	7.0
+born_in_chaos_v1:grave_darktitan	Born in Chaos 	scenery				overworld	single template	1	7x9	9	0		0			105	15	6.1
+born_in_chaos_v1:grave_derivas	Born in Chaos 	scenery				overworld	single template	1	9x10	6	0		0			90	10	6.1
+born_in_chaos_v1:grave_euthymia	Born in Chaos 	scenery				overworld	single template	1	9x13	13	0		0			100	10	7.3
+born_in_chaos_v1:grave_feral	Born in Chaos 	scenery				overworld	single template	1	12x10	8	0		0			95	9	6.7
+born_in_chaos_v1:grave_fubuki_banzai	Born in Chaos 	scenery				overworld	single template	1	11x9	12	0		0			84	10	7.0
+born_in_chaos_v1:grave_memesus	Born in Chaos 	scenery				overworld	single template	1	9x9	8	0		0			101	11	6.3
+born_in_chaos_v1:grave_mike_and_rory	Born in Chaos 	scenery				overworld	single template	1	10x9	11	0		0			85	6	6.7
+born_in_chaos_v1:grave_nino_4416	Born in Chaos 	scenery				overworld	single template	1	9x9	8	0		0			96	9	6.3
+born_in_chaos_v1:grave_orion	Born in Chaos 	scenery				overworld	single template	1	9x9	13	0		0			100	12	6.9
+born_in_chaos_v1:grave_petasi	Born in Chaos 	scenery				overworld	single template	1	7x8	5	0		0			90	10	5.5
+born_in_chaos_v1:grave_plug	Born in Chaos 	scenery				overworld	single template	1	13x9	15	0		0			100	10	7.6
+born_in_chaos_v1:grave_rotborne	Born in Chaos 	scenery				overworld	single template	1	18x12	8	0		0			97	7	7.7
+born_in_chaos_v1:grave_somfunambulist	Born in Chaos 	scenery				overworld	single template	1	7x7	4	0		0			100	12	5.3
+born_in_chaos_v1:grave_tem_187	Born in Chaos 	scenery				overworld	single template	1	9x9	11	0		0			115	6	6.6
+born_in_chaos_v1:grave_the_gentleman_frog	Born in Chaos 	scenery				overworld	single template	1	10x9	13	0		0			65	6	7.0
+born_in_chaos_v1:gravecarrionexe	Born in Chaos 	scenery				overworld	single template	1	10x9	7	0		0			100	9	6.2
+born_in_chaos_v1:infernal_pumpkin	Born in Chaos 	scenery				overworld	single template	1	5x5	3	0		0			36	6	4.6
+born_in_chaos_v1:mound_of_hounds	Born in Chaos 	site				overworld	single template	1	5x5	4	1	born_in_chaos_v1:dread_hound	0			50	3	10.8
+born_in_chaos_v1:observation_tower_forest	Born in Chaos 	raid	2			overworld	single template	1	13x13	48	3	born_in_chaos_v1:restless_spirit, minecraft:spider	5	born_in_chaos_v1:door_knight_not_despawn (mini)	bell, workstations 2	65	12	34.8
+born_in_chaos_v1:observation_tower_plains	Born in Chaos 	raid	2			overworld	single template	1	13x13	48	3	born_in_chaos_v1:restless_spirit, minecraft:spider	5	born_in_chaos_v1:door_knight_not_despawn (mini)	bell, workstations 2	200	12	34.8
+bosses_of_mass_destruction:gauntlet_arena	Bosses of Mass Destruction	raid	5	yes	boss in a small structure; wakes from a block	nether	single template	1	47x47	26	0		0			32	16	18.0
+bosses_of_mass_destruction:lich_tower	Bosses of Mass Destruction	raid	5	yes	boss in a small structure; summoned at an altar	overworld	jigsaw	2	~42x42	~48	2	minecraft:skeleton	5	block bosses_of_mass_destruction:chiseled_stone_altar x4		100	50	46.9
+bosses_of_mass_destruction:obsidilith_arena	Bosses of Mass Destruction	raid	5	yes	boss in a small structure; summoned at an altar	end	single template	1	33x33	47	0		0			64	32	17.1
+bosses_of_mass_destruction:void_blossom	Bosses of Mass Destruction	raid	5	yes	boss in a small structure; cave built by code, graded from knowledge	overworld	code-built	0			0		0			64	24	0.0
+ddd:major_dungeon_desert	deadly deadly dungeon	raid	4			overworld	jigsaw	516	~119x119	~47	71	minecraft:skeleton, minecraft:husk, minecraft:zombie, minecraft:stray, minecraft:spider, minecraft:cave_spider, +4 more	82		beds 14, workstations 7			67.9
+ddd:major_dungeon_frozen	deadly deadly dungeon	raid	4			overworld	jigsaw	678	~119x119	~47	61	minecraft:zombie, minecraft:skeleton, minecraft:stray, minecraft:spider, minecraft:husk, minecraft:cave_spider, +4 more	73		beds 12, workstations 6.1			67.9
+ddd:major_dungeon_plains	deadly deadly dungeon	raid	4			overworld	jigsaw	491	~119x119	~47	44	minecraft:zombie, minecraft:skeleton, minecraft:stray, minecraft:spider, minecraft:husk, minecraft:cave_spider, +3 more	45		beds 8, workstations 4			67.9
+ddd:minor_dungeon_desert	deadly deadly dungeon	raid	4			overworld	jigsaw	517	~119x119	~47	81	minecraft:skeleton, minecraft:husk, minecraft:zombie, minecraft:stray, minecraft:spider, minecraft:cave_spider, +4 more	83		beds 18, workstations 9.5	50	40	67.9
+ddd:minor_dungeon_frozen	deadly deadly dungeon	raid	4			overworld	jigsaw	510	~119x119	~47	81	minecraft:zombie, minecraft:stray, minecraft:skeleton, minecraft:spider, minecraft:husk, minecraft:cave_spider, +4 more	83		beds 18, workstations 9.4	50	40	67.9
+ddd:minor_dungeon_plains	deadly deadly dungeon	raid	4			overworld	jigsaw	492	~119x119	~47	49	minecraft:zombie, minecraft:skeleton, minecraft:stray, minecraft:spider, minecraft:husk, minecraft:cave_spider, +3 more	44		beds 10, workstations 5.1	50	40	67.9
+ddd:monolithic_tower	deadly deadly dungeon	raid	4			overworld	jigsaw	52	~46x46	~48	79	minecraft:zombie, minecraft:skeleton, minecraft:cave_spider, minecraft:spider, minecraft:stray, minecraft:wither_skeleton	26			43	32	64.6
+ddd:spider_lair	deadly deadly dungeon	raid	4			overworld	jigsaw	154	~118x118	~47	66	minecraft:spider, minecraft:cave_spider	13			50	40	77.9
+deeper_dark:amethyst_mines_decoration	deeper dark	scenery				overworld	jigsaw	1	1x1	1	0		0			1	0	3.4
+deeper_dark:amethyst_mineshaft	deeper dark	site				overworld	jigsaw	46	~165x165	~15	0		268		workstations 9	24	15	53.9
+deeper_dark:ancient_fortress	deeper dark	site				overworld	jigsaw	24	~183x183	~70	0		601			24	15	60.0
+deeper_dark:ancient_village	deeper dark	site				overworld	jigsaw	12	~77x77	~19	0		16			24	15	48.7
+deeper_dark:sculk_trap	deeper dark	site				overworld	single template	1	7x7	2	0		1			1	0	6.5
+deeper_dark:valid_spawn	deeper dark	scenery				overworld	single template	1	1x1	1	0		0			1	0	3.4
+dungeoncrawl:dungeon	Dungeon Crawl	raid	4	yes	built by code: many floors, spawners and loot, no boss; graded from knowledge	overworld	code-built	0			0		0			32	12	0.0
+dungeons_plus:cold_dungeon	dungeons	raid	1			overworld	jigsaw	3	23x15	11	1	minecraft:skeleton	8			8	3	24.0
+dungeons_plus:deepwater_dungeon	dungeons	raid	1			overworld	jigsaw	3	13x13	12	1	minecraft:drowned	6			8	3	19.8
+dungeons_plus:dungeon_ruins	dungeons	scenery				overworld	jigsaw	10	11x12	6	0		0			18	10	6.6
+dungeons_plus:dusty_tomb	dungeons	raid	1			overworld	jigsaw	3	13x11	11	1	minecraft:husk	4			8	3	16.4
+dungeons_plus:frozen_dungeon	dungeons	raid	1			overworld	jigsaw	3	23x15	14	1	minecraft:stray	8			8	3	24.4
+dungeons_plus:infested_dungeon	dungeons	site				overworld	jigsaw	3	12x13	11	0		4.7			8	3	14.5
+dungeons_plus:lush_dungeon	dungeons	raid	1			overworld	jigsaw	3	13x13	10	1	minecraft:cave_spider	5			8	3	18.0
+dungeons_plus:mouldy_dungeon	dungeons	raid	1			overworld	jigsaw	3	13x13	13	1	minecraft:zombie	6			8	3	19.9
+dungeons_plus:muddy_dungeon	dungeons	raid	1			overworld	jigsaw	3	17x15	11	1	minecraft:bogged	5			8	3	18.9
+dungeons_plus:scorched_tomb	dungeons	raid	1			overworld	jigsaw	3	13x11	11	1	minecraft:zombie	2			8	3	13.4
+dungeons_plus:webbed_dungeon	dungeons	raid	1			overworld	jigsaw	3	15x11	11	1	minecraft:spider	6			8	3	19.6
+nova_structures:badlands_miner_outpost	dungeons and taverns	raid	3			overworld	jigsaw	39	~112x112	~26	0		174		beds 6.9, workstations 23	60	12	55.3
+nova_structures:bunker	dungeons and taverns	site				overworld	jigsaw	88	~113x113	~14	0		317		beds 41, workstations 14	50	10	43.8
+nova_structures:conduit_ruin	dungeons and taverns	site				overworld	jigsaw	45	~113x113	~16	0		211		workstations 41	140	90	54.0
+nova_structures:creeping_crypt	dungeons and taverns	raid	4			overworld	jigsaw	49	~146x146	~45	2.9	minecraft:creeper, minecraft:skeleton, minecraft:spider, minecraft:zombie	94			100	10	70.4
+nova_structures:deepslate_camp	dungeons and taverns	site				overworld	jigsaw	1	9x9	5	0		6		beds 1	15	7	14.9
+nova_structures:desert_ruins	dungeons and taverns	raid	4			overworld	jigsaw	39	~135x135	~32	0		140			80	12	66.0
+nova_structures:end_castle	dungeons and taverns	raid	4			end	jigsaw	370	~153x153	~48	11	minecraft:phantom, minecraft:shulker, minecraft:endermite	186		workstations 4.2	rings d32	count 219	88.0
+nova_structures:end_lighthouse	dungeons and taverns	raid	3			end	jigsaw	10	~52x52	~30	3	minecraft:shulker	11			40	22	58.9
+nova_structures:end_ship	dungeons and taverns	raid	2			end	jigsaw	122	~48x48	~32	0.2	minecraft:phantom, minecraft:shulker, minecraft:endermite	9.4			40	10	40.4
+nova_structures:firewatch_tower_birch	dungeons and taverns	site				overworld	single template	1	9x9	19	0		1		beds 1	50	15	9.1
+nova_structures:firewatch_tower_cherry	dungeons and taverns	site				overworld	single template	1	9x9	21	0		1		beds 1	50	15	9.4
+nova_structures:firewatch_tower_dark_oak	dungeons and taverns	site				overworld	single template	1	9x9	19	0		1		beds 1	50	15	9.1
+nova_structures:firewatch_tower_forest	dungeons and taverns	site				overworld	single template	1	9x9	19	0		1		beds 1	50	15	9.1
+nova_structures:firewatch_tower_jungle	dungeons and taverns	site				overworld	single template	1	9x9	19	0		1		beds 1	50	15	9.1
+nova_structures:firewatch_tower_mangrove	dungeons and taverns	site				overworld	single template	1	9x9	31	0		1		beds 1	50	15	10.6
+nova_structures:firewatch_tower_savanna	dungeons and taverns	site				overworld	single template	1	9x9	19	0		1		beds 1	50	15	9.1
+nova_structures:firewatch_tower_swamp	dungeons and taverns	site				overworld	single template	1	9x9	19	0		1		beds 1	50	15	9.1
+nova_structures:firewatch_tower_taiga	dungeons and taverns	site				overworld	single template	1	9x9	19	0		1		beds 1	50	15	9.1
+nova_structures:hamlet	dungeons and taverns	raid	3			nether	jigsaw	20	~60x60	~20	1	minecraft:magma_cube	107			85	40	57.4
+nova_structures:illager_camp	dungeons and taverns	site				overworld	jigsaw	8	~12x12	~8	0		3.3		villagers 0.6	50	32	9.4
+nova_structures:illager_hideout	dungeons and taverns	scenery				overworld	jigsaw	76	~122x122	~27	0		384		villagers 7.8, beds 80, workstations 7.9	200	12	35.4
+nova_structures:illager_manor	dungeons and taverns	raid	4			overworld	jigsaw	189	~148x148	~37	0.1	minecraft:spider	32		beds 1.8, workstations 1.8	80	20	61.8
+nova_structures:jungle_ruins	dungeons and taverns	raid	3			overworld	jigsaw	39	~135x135	~32	0		555		bell, workstations 64	80	12	56.0
+nova_structures:lone_citadel	dungeons and taverns	raid	4			overworld	jigsaw	294	~162x162	~45	7.8	minecraft:breeze, minecraft:stray	79		beds 3.8, workstations 3.8	100	16	87.6
+nova_structures:mangrove_witch_hut	dungeons and taverns	site				overworld	jigsaw	9	~13x13	~11	0		1		beds 1	32	8	12.9
+nova_structures:nether_keep	dungeons and taverns	raid	4			nether	jigsaw	133	~153x153	~24	18	minecraft:blaze, minecraft:magma_cube, minecraft:skeleton, minecraft:wither_skeleton	245			85	40	85.0
+nova_structures:nether_port	dungeons and taverns	raid	4			nether	jigsaw	11	~136x136	~32	1	minecraft:blaze	566			85	40	69.0
+nova_structures:nether_skeleton_tower_crimson	dungeons and taverns	raid	3			nether	jigsaw	22	~89x89	~31	0		10			40	20	57.4
+nova_structures:nether_skeleton_tower_soul	dungeons and taverns	raid	3			nether	jigsaw	22	~89x89	~31	0		9.9			40	20	57.3
+nova_structures:nether_skeleton_tower_warped	dungeons and taverns	raid	3			nether	jigsaw	22	~89x89	~31	0		11			40	20	57.4
+nova_structures:nether_skeleton_tower_waste	dungeons and taverns	raid	4			nether	jigsaw	22	~89x89	~31	0		12			40	20	60.6
+nova_structures:piglin_camp	dungeons and taverns	site				nether	jigsaw	20	~12x12	~8	0		1			20	10	17.0
+nova_structures:piglin_donjon	dungeons and taverns	site				nether	jigsaw	168	~149x149	~48	0	minecraft:hoglin, minecraft:magma_cube, minecraft:skeleton, minecraft:wither_skeleton, minecraft:zoglin	185		workstations 5	85	40	58.7
+nova_structures:piglin_outstation	dungeons and taverns	raid	4			nether	jigsaw	55	~124x124	~28	3.8	minecraft:magma_cube	211		workstations 1.3	85	40	75.4
+nova_structures:remnant_bee_keeper	dungeons and taverns	scenery				overworld	single template	1	13x13	7	0		0		beds 1	120	30	7.1
+nova_structures:remnant_big_remnant	dungeons and taverns	site				overworld	single template	1	25x27	10	0		12			120	30	25.7
+nova_structures:remnant_big_remnant_2	dungeons and taverns	site				overworld	single template	1	31x31	5	0		9			120	30	24.9
+nova_structures:remnant_big_remnant_3	dungeons and taverns	site				overworld	jigsaw	2	~30x30	~20	0		4			120	30	20.8
+nova_structures:remnant_birch_graveyard	dungeons and taverns	site				overworld	single template	1	35x37	21	0		44		bell, beds 1	120	30	19.6
+nova_structures:remnant_bridge_remnant	dungeons and taverns	scenery				overworld	jigsaw	2	~86x86	~28	0		0			120	30	37.0
+nova_structures:remnant_bunny_base	dungeons and taverns	site				overworld	single template	1	14x21	14	0		9			120	30	22.5
+nova_structures:remnant_classic_village	dungeons and taverns	site				overworld	jigsaw	23	~30x30	~14	0		0.6			120	30	22.1
+nova_structures:remnant_desert_remnant	dungeons and taverns	site				overworld	jigsaw	2	~21x21	~13	0		10			120	30	26.6
+nova_structures:remnant_forest_smith	dungeons and taverns	site				overworld	single template	1	14x16	8	0		6		beds 2, workstations 4	120	30	16.7
+nova_structures:remnant_frog_ranch	dungeons and taverns	site				overworld	single template	1	22x16	16	0		8			120	30	21.7
+nova_structures:remnant_graveyard	dungeons and taverns	site				overworld	single template	1	27x37	10	0		34			120	30	27.2
+nova_structures:remnant_medium_remnant	dungeons and taverns	site				overworld	single template	1	13x13	7	0		3			120	30	11.6
+nova_structures:remnant_medium_remnant_2	dungeons and taverns	site				overworld	single template	1	9x16	4	0		3			120	30	11.0
+nova_structures:remnant_miner_hut	dungeons and taverns	site				overworld	jigsaw	2	~18x18	~10	0		5			120	30	18.0
+nova_structures:remnant_mud_brick_constructor	dungeons and taverns	scenery				overworld	single template	1	24x17	20	0		0		beds 2	120	30	10.5
+nova_structures:remnant_ominous_shop	dungeons and taverns	scenery				overworld	jigsaw	27	~8x8	~10	0		0		villagers 0.9, beds 1	120	30	1.1
+nova_structures:remnant_ruin_farmer	dungeons and taverns	site				overworld	single template	1	19x17	13	0		4		beds 6, workstations 3	120	30	5.1
+nova_structures:remnant_ruin_smith	dungeons and taverns	site				overworld	single template	1	13x14	15	0		9		beds 4, workstations 2	120	30	11.7
+nova_structures:remnant_sawmill	dungeons and taverns	site				overworld	single template	1	19x15	12	0		10		beds 1	120	30	23.7
+nova_structures:remnant_school_remnant	dungeons and taverns	site				overworld	single template	1	21x25	17	0		16			120	30	25.9
+nova_structures:remnant_taiga_castle	dungeons and taverns	site				overworld	single template	1	26x27	20	0		24		beds 7	120	30	27.1
+nova_structures:remnant_woodland_hud	dungeons and taverns	scenery				overworld	single template	1	13x9	10	0		0		beds 1, workstations 1	120	30	7.0
+nova_structures:remnant_zombie_horse_ranch	dungeons and taverns	site				overworld	single template	1	17x15	8	0		1		beds 1, workstations 1	120	30	10.5
+nova_structures:ruin_town	dungeons and taverns	site				overworld	jigsaw	100	~48x48	~22	0		20			72	30	41.8
+nova_structures:shrine_combat_tier_1	dungeons and taverns	site				overworld	jigsaw	17	~16x16	~36	0		1.3			50	26	17.4
+nova_structures:shrine_combat_tier_2	dungeons and taverns	site				overworld	jigsaw	19	~18x18	~36	0		1			50	26	17.4
+nova_structures:shrine_combat_tier_3	dungeons and taverns	site				overworld	jigsaw	21	~20x20	~36	0		0.8			50	26	17.9
+nova_structures:shrine_combat_tier_4	dungeons and taverns	site				overworld	jigsaw	23	~22x22	~36	0		0.7			50	26	18.1
+nova_structures:shrine_combat_tier_5	dungeons and taverns	site				overworld	jigsaw	25	~24x24	~36	0		0.6			50	26	18.7
+nova_structures:shrine_tower	dungeons and taverns	scenery				overworld	jigsaw	4	~12x12	~12	0		0			600	312	10.4
+nova_structures:skeleton_camp_crimson	dungeons and taverns	site				nether	jigsaw	32	~12x12	~8	0		2.1			20	10	18.5
+nova_structures:skeleton_camp_soul	dungeons and taverns	site				nether	jigsaw	32	~12x12	~8	0		2.1			20	10	18.5
+nova_structures:skeleton_camp_warped	dungeons and taverns	site				nether	jigsaw	32	~12x12	~8	0		2.1			20	10	18.5
+nova_structures:skeleton_camp_waste	dungeons and taverns	site				nether	jigsaw	32	~12x12	~8	0		2.1			20	10	18.5
+nova_structures:stray_fort	dungeons and taverns	raid	4			overworld	jigsaw	73	~123x123	~25	0		268		beds 12	100	16	65.1
+nova_structures:tavern_acacia	dungeons and taverns	scenery				overworld	jigsaw	256	~22x22	~15	0		11		villagers 2, bell, beds 5, workstations 2.2	40	15	1.1
+nova_structures:tavern_birch	dungeons and taverns	scenery				overworld	jigsaw	256	~22x22	~13	0		7.7		villagers 2, bell, beds 4, workstations 2.2	40	15	-2.6
+nova_structures:tavern_cherry	dungeons and taverns	scenery				overworld	jigsaw	256	~22x22	~19	0		9.7		villagers 2, bell, beds 5, workstations 2.2	40	15	1.2
+nova_structures:tavern_dark_oak	dungeons and taverns	scenery				overworld	jigsaw	256	~22x22	~14	0		7.7		villagers 1.1, bell, beds 4, workstations 2.2	40	15	-0.3
+nova_structures:tavern_desert	dungeons and taverns	scenery				overworld	jigsaw	256	~22x22	~13	0		13		villagers 2, bell, beds 5, workstations 2.2	40	15	0.9
+nova_structures:tavern_jungle	dungeons and taverns	scenery				overworld	jigsaw	256	~22x22	~13	0		6.7		villagers 2, bell, beds 5, workstations 2.2	40	15	-4.1
+nova_structures:tavern_mangrove	dungeons and taverns	scenery				overworld	jigsaw	257	~24x24	~14	0		6.7		villagers 2, bell, beds 4, workstations 2.2	40	15	0.1
+nova_structures:tavern_oak	dungeons and taverns	scenery				overworld	jigsaw	256	~22x22	~13	0		8.7		villagers 2, bell, beds 5, workstations 2.2	40	15	-0.9
+nova_structures:tavern_snowy	dungeons and taverns	scenery				overworld	jigsaw	256	~22x22	~13	0		11		villagers 2, bell, beds 5, workstations 2.2	40	15	0.9
+nova_structures:tavern_spruce	dungeons and taverns	scenery				overworld	jigsaw	256	~22x22	~14	0		6.7		villagers 2, bell, beds 5, workstations 2.2	40	15	-4.0
+nova_structures:tavern_swamp	dungeons and taverns	scenery				overworld	jigsaw	256	~22x22	~13	0		7.7		villagers 2, bell, beds 5, workstations 2.2	40	15	-2.6
+nova_structures:toxic_lair	dungeons and taverns	raid	4			overworld	jigsaw	195	~143x143	~48	8.1	minecraft:cave_spider, minecraft:bogged, minecraft:spider, minecraft:zombie	179		beds 0.7, workstations 5.2	80	20	88.0
+nova_structures:trident_trial_monument	dungeons and taverns	raid	4			overworld	jigsaw	340	~113x113	~33	2.8	minecraft:drowned, minecraft:guardian, minecraft:elder_guardian	0.3	minecraft:elder_guardian (mini), minecraft:elder_guardian (mini, spawner)		200	190	62.5
+nova_structures:undead_crypt	dungeons and taverns	raid	4			overworld	jigsaw	31	~120x120	~23	23	minecraft:skeleton, minecraft:spider, minecraft:zombie	708			100	20	84.9
+nova_structures:underground_house	dungeons and taverns	site				overworld	jigsaw	10	12x12	9	0		12		beds 1	20	10	22.1
+nova_structures:village_birch	dungeons and taverns	scenery				overworld	jigsaw	44	~101x101	~13	0		14		villagers 4.7, villager pool, bell, beds 7.6, workstations 9.8	34	8	23.6
+nova_structures:village_jungle	dungeons and taverns	scenery				overworld	jigsaw	46	~94x94	~14	0		15		villagers 5.6, villager pool, bell, beds 17, workstations 8.1	34	8	22.2
+nova_structures:village_swamp	dungeons and taverns	scenery				overworld	jigsaw	44	~94x94	~17	0		9.4		villager pool, bell, beds 9.7, workstations 5.3	34	8	25.5
+nova_structures:well_birch	dungeons and taverns	scenery				overworld	jigsaw	7	~3x3	~12	0		0			40	15	7.0
+nova_structures:well_dark_oak	dungeons and taverns	scenery				overworld	jigsaw	7	~3x3	~12	0		0			40	15	7.0
+nova_structures:well_jungle	dungeons and taverns	scenery				overworld	jigsaw	7	~3x3	~12	0		0			40	15	7.0
+nova_structures:well_oak	dungeons and taverns	scenery				overworld	jigsaw	7	~3x3	~12	0		0			40	15	7.0
+nova_structures:well_savana	dungeons and taverns	scenery				overworld	jigsaw	7	~3x3	~12	0		0			40	15	7.0
+nova_structures:well_spruce	dungeons and taverns	scenery				overworld	jigsaw	7	~3x3	~12	0		0			40	15	7.0
+nova_structures:wild_ruin	dungeons and taverns	site				overworld	jigsaw	23	10x9	11	0		1.9			27	18	9.5
+nova_structures:witch_villa	dungeons and taverns	scenery				overworld	jigsaw	60	~108x108	~32	0		291		villagers 4.3, bell, beds 8.7, workstations 4.6	80	20	36.0
+minecraft:village_taiga	dungeons and taverns (replaces vanilla)	scenery			vanilla pieces, not parsed	overworld	jigsaw	0	~150x150	~20	0		~5		villagers, bell, beds, workstations	70	30	
+minecraft:ancient_city	dungeons and taverns ancient city overhaul (replaces vanilla)	raid	4	yes	the Warden is summoned by noise, not a set boss fight	overworld	jigsaw	122	~150x150	~31	0		125		bell, workstations 1.2	24	8	45.9
+minecraft:stronghold	dungeons and taverns stronghold overhaul (replaces vanilla)	raid	3		a proper dungeon; progression needs it findable	overworld	jigsaw	446	~133x133	~45	0.4	minecraft:cave_spider, minecraft:silverfish	26		beds 6.1, workstations 1.7	rings d32	count 219	67.3
+minecraft:swamp_hut	dungeons and taverns swamp hut overhaul (replaces vanilla)	site			loot or light danger, not a dungeon	overworld	jigsaw	9	~13x13	~12	0		1		beds 1	32	8	13.0
+epic:epic_temple	Epic Jungle Temples	raid	4	yes	village signs but 8 spawners	overworld	jigsaw	38	~61x61	~48	8	minecraft:zombie, minecraft:silverfish	56		bell, beds 9.2, workstations 12	141	87	43.9
+epic:epic_temple_large	Epic Jungle Temples	raid	4	yes	village signs but 23 spawners	overworld	jigsaw	38	~114x114	~47	23	minecraft:zombie	140		villagers 0.9, bell, beds 11, workstations 91	141	87	57.9
+epic:epic_temple_ruin	Epic Jungle Temples	raid	2			overworld	jigsaw	50	~41x41	~45	0.4	minecraft:zombie	5.7		beds 1.1, workstations 3.6	32	8	36.7
+epic:ice_obelisk	epic structures dungeons	scenery				overworld	jigsaw	5	8x8	36	0		0			61	60	9.5
+epic:large_dungeon	epic structures dungeons	raid	4			overworld	jigsaw	21	~114x114	~48	46	minecraft:zombie_villager, minecraft:zombie, minecraft:guardian, minecraft:llama_spit, minecraft:silverfish, minecraft:witch	94		beds 9, workstations 20	61	60	71.0
+epic:large_ice_dungeon	epic structures dungeons	raid	4	yes	village signs but 38 spawners	overworld	jigsaw	30	~114x114	~48	38	minecraft:stray, minecraft:skeleton, minecraft:wither_skeleton, minecraft:silverfish, (unset), minecraft:phantom, +1 more	67		villagers 11, beds 5.4, workstations 11	61	60	56.2
+epic:large_sand_dungeon	epic structures dungeons	raid	4	yes	village signs but 39 spawners	overworld	jigsaw	27	~114x114	~48	39	minecraft:spider, minecraft:cave_spider, minecraft:husk, minecraft:guardian, minecraft:drowned, minecraft:pufferfish	146		villagers 7.5, beds 10, workstations 9.7	61	60	56.9
+epic:medium_ice_dungeon	epic structures dungeons	raid	4			overworld	jigsaw	43	~112x112	~48	36	minecraft:stray, minecraft:skeleton, (unset), minecraft:silverfish, minecraft:wither_skeleton, minecraft:phantom, +1 more	60		villagers 0.9, workstations 0.9	45	31	78.0
+epic:medium_plains_dungeon	epic structures dungeons	raid	4	yes	village signs but 33 spawners	overworld	jigsaw	15	~114x114	~25	33	minecraft:zombie, minecraft:zombie_villager, minecraft:guardian, minecraft:silverfish	67		villagers 4.4	45	31	55.1
+epic:medium_sand_dungeon	epic structures dungeons	raid	4			overworld	jigsaw	10	~114x114	~32	35	minecraft:spider, minecraft:cave_spider	103		workstations 5.8	45	31	86.0
+epic:plains_obelisk	epic structures dungeons	scenery				overworld	jigsaw	5	9x9	33	0		0			61	60	9.4
+epic:sand_obelisk	epic structures dungeons	scenery				overworld	jigsaw	5	9x9	34	0		0			61	60	9.5
+epic:small_ice_dungeon	epic structures dungeons	raid	4			overworld	single template	1	48x48	48	14	minecraft:stray, minecraft:skeleton, minecraft:wither_skeleton	36			31	4	66.0
+epic:small_plains_dungeon	epic structures dungeons	raid	3			overworld	single template	1	48x48	44	20	minecraft:zombie_villager, minecraft:drowned, minecraft:silverfish, minecraft:zombie	50		bell, beds 2, workstations 11	31	4	55.5
+epic:small_sand_dungeon	epic structures dungeons	raid	3			overworld	single template	1	47x47	47	16	minecraft:spider, minecraft:cave_spider, minecraft:husk	36		bell, workstations 16	31	4	55.6
+epic:large_igloo	epic structures igloo	scenery		yes	village signs but a strong monster	overworld	jigsaw	32	~114x114	~48	2.7	minecraft:rabbit, minecraft:stray, minecraft:zombie, minecraft:witch, minecraft:zombie_villager, minecraft:cave_spider, +3 more	24	minecraft:elder_guardian (mini)	villagers 0.9, bell, beds 3.3, workstations 5.4	60	30	51.8
+epic:small_igloo	epic structures igloo	site				overworld	jigsaw	10	16x28	22	0		1.9			35	30	13.9
+epic:witch_hut	Epic Witch Huts	raid	4	yes	village signs but 14 spawners	overworld	jigsaw	16	~114x114	~48	14	minecraft:witch, minecraft:cave_spider, minecraft:spider, minecraft:vindicator	57		bell, beds 6.7, workstations 26	32	8	58.0
+explorify:badlands_pyramid	Explorify	site				overworld	single template	1	25x25	23	0		4			32	12	18.1
+explorify:black_spiral	Explorify	raid	4			nether	jigsaw	15	~134x134	~48	34	minecraft:blaze, minecraft:hoglin	79			40	18	78.0
+explorify:campsite	Explorify	site				overworld	jigsaw	13	~25x25	~6	0		11		beds 11	32	16	32.2
+explorify:dark_forest_settlement	Explorify	scenery				overworld	jigsaw	20	~60x60	~13	0		28		villager pool, bell, beds 26, workstations 11	32	16	13.6
+explorify:desert_shrine	Explorify	site				overworld	single template	1	11x11	14	0		2		workstations 1	24	8	10.5
+explorify:end_shipwreck	Explorify	site				end	jigsaw	3	~18x18	~13	0		2			24	6	13.9
+explorify:farmstead	Explorify	scenery				overworld	jigsaw	14	~23x23	~14	0		2		villager pool, beds 2.5, workstations 1.6	38	28	-11.5
+explorify:guide_post_cold	Explorify	scenery				overworld	single template	1	11x11	25	0		0			32	10	8.9
+explorify:guide_post_warm	Explorify	scenery				overworld	single template	1	11x11	25	0		0			32	10	8.9
+explorify:mangrove_hut	Explorify	site				overworld	jigsaw	3	~16x16	~32	0		0		workstations 1	28	12	14.8
+explorify:mausoleum	Explorify	raid	1			overworld	jigsaw	2	11x11	12	1	minecraft:zombie	2			48	16	13.3
+explorify:ruins	Explorify	site				overworld	jigsaw	18	~79x79	~9	0.5	minecraft:zombie	12			48	24	49.3
+explorify:supply_cache/birch	Explorify	site				overworld	single template	1	3x4	4	0		2			32	20	7.4
+explorify:supply_cache/dark	Explorify	site				overworld	single template	1	3x4	4	0		2			32	20	7.4
+explorify:supply_cache/desert	Explorify	site				overworld	single template	1	3x4	4	0		2			32	20	7.4
+explorify:supply_cache/forest	Explorify	site				overworld	single template	1	3x4	4	0		2			32	20	7.4
+explorify:supply_cache/jungle	Explorify	site				overworld	single template	1	3x4	4	0		2			32	20	7.4
+explorify:supply_cache/mangrove	Explorify	site				overworld	single template	1	3x4	4	0		2			32	20	7.4
+explorify:supply_cache/taiga	Explorify	site				overworld	single template	1	3x4	4	0		2			32	20	7.4
+explorify:tavern	Explorify	scenery				overworld	jigsaw	33	~19x19	~18	0		4.9		villager pool, bell, beds 1.8, workstations 1.2	36	18	-5.6
+explorify:watchtower/plains	Explorify	site				overworld	single template	1	9x9	25	0		1		beds 1	48	24	9.9
+explorify:watchtower/savanna	Explorify	site				overworld	single template	1	9x9	25	0		1		beds 1	48	24	9.9
+explorify:watchtower/taiga	Explorify	site				overworld	single template	1	9x9	25	0		1		beds 1	48	24	9.9
+friendsandfoes:citadel	Friends&Foes	raid	5			nether	jigsaw	29	~38x38	~33	0		40	friendsandfoes:wildfire	workstations 8	16	8	74.7
+friendsandfoes:iceologer_cabin	Friends&Foes	raid	2			overworld	jigsaw	6	~24x24	~8	0		4	friendsandfoes:iceologer (mini)	beds 1, workstations 1	40	10	33.4
+friendsandfoes:illusioner_shack	Friends&Foes	scenery		yes	village signs but a strong monster	overworld	jigsaw	9	~29x29	~11	0		8	friendsandfoes:illusioner (mini)	villagers 0.5, villager pool, beds 2	40	10	12.9
+friendsandfoes:illusioner_training_grounds	Friends&Foes	site				overworld	jigsaw	3	~13x13	~4	0		0	friendsandfoes:illusioner (mini)		40	10	23.8
+illagerinvasion:firecaller_hut	Illager Invasion	scenery				overworld	jigsaw	9	~21x21	~9	0		0		beds 1	42	28	15.7
+illagerinvasion:illager_fort	Illager Invasion	raid	2			overworld	jigsaw	4	~28x28	~30	0		4			42	28	38.6
+illagerinvasion:illusioner_tower	Illager Invasion	scenery				overworld	jigsaw	11	~15x15	~37	0		3		villagers 0.7, villager pool	42	28	1.3
+illagerinvasion:labyrinth	Illager Invasion	raid	3			overworld	jigsaw	30	~55x55	~62	0		5.2			48	26	51.4
+illagerinvasion:sorcerer_hut	Illager Invasion	site				overworld	jigsaw	3	~9x9	~11	0		1			18	14	13.2
+ivp:small_village_desert	Improved Village Placement	scenery			a village made of vanilla pieces, not parsed	overworld	jigsaw	0	~0x0		0		0					0.0
+ivp:small_village_plains	Improved Village Placement	scenery			a village made of vanilla pieces, not parsed	overworld	jigsaw	0	~0x0		0		0					0.0
+ivp:small_village_savanna	Improved Village Placement	scenery			a village made of vanilla pieces, not parsed	overworld	jigsaw	0	~0x0		0		0					0.0
+ivp:small_village_snowy	Improved Village Placement	scenery			a village made of vanilla pieces, not parsed	overworld	jigsaw	0	~0x0		0		0					0.0
+ivp:small_village_taiga	Improved Village Placement	scenery			a village made of vanilla pieces, not parsed	overworld	jigsaw	0	~0x0		0		0					0.0
+incendium:abandoned_tower	Incendium	raid	3			nether	jigsaw	14	~64x64	~44	0		19			20	12	52.4
+incendium:forbidden_castle	Incendium	site				nether	jigsaw	180	~96x96	~78	0.1	(unset)	3.9		workstations 1.9	30	16	52.7
+incendium:infernal_altar	Incendium	scenery				nether	single template	1	55x55	38	0		0		workstations 1	20	12	21.5
+incendium:nether_reactor	Incendium	raid	3			nether	jigsaw	6	~91x91	~48	0		16			30	16	59.4
+incendium:piglin_village	Incendium	raid	3	yes	named a village but hostile	nether	jigsaw	42	~95x95	~40	0		94		bell, workstations 19	20	12	55.7
+incendium:pipeline	Incendium	raid	4			nether	jigsaw	20	~96x96	~17	3.3	(unset)	51		workstations 3.3	20	12	73.0
+incendium:quartz_kitchen	Incendium	raid	2			nether	single template	1	32x64	36	0		10		workstations 2	20	12	41.8
+incendium:ruined_lab	Incendium	raid	3			nether	single template	1	51x52	34	0		16		workstations 3	20	12	45.1
+incendium:sanctum	Incendium	raid	4			nether	jigsaw	10	~156x156	~62	4	minecraft:vex	101		bell, workstations 20	30	16	71.8
+infinity_cave:amethyst_altar	Infinity Cave	scenery				overworld	single template	1	20x20	11	0		0			20	7	9.4
+infinity_cave:amethyst_geode	Infinity Cave	site				overworld	single template	1	16x16	30	0		2			18	9	13.8
+infinity_cave:deep_dark_temple	Infinity Cave	site				overworld	single template	1	43x43	24	0		8			32	12	28.8
+infinity_cave:dinosaur	Infinity Cave	site				overworld	single template	1	45x42	18	0		1			20	7	17.6
+infinity_cave:frozen_robot	Infinity Cave	site				overworld	single template	1	48x48	29	0		3			20	7	23.1
+infinity_cave:knuckle_trap	Infinity Cave	site				overworld	single template	1	24x21	20	0		1			18	6	12.6
+infinity_cave:limestone_houses	Infinity Cave	site				overworld	single template	1	23x22	14	0		4		workstations 6	19	7	16.4
+infinity_cave:sulfide_huts	Infinity Cave	site				overworld	single template	1	48x47	30	0		5			20	7	26.1
+idas:abandoned_lighthouse	Integrated Dungeons and Structures	site				overworld	single template	1	9x8	13	0		2		bell	26	20	-0.3
+idas:abandoned_vineyard	Integrated Dungeons and Structures	scenery				overworld	jigsaw	2	~32x32	~13	0		0		workstations 1	21	12	14.5
+idas:abandonedhouse	Integrated Dungeons and Structures	site				overworld	jigsaw	2	21x17	21	3	minecraft:zombie_villager, minecraft:cave_spider, minecraft:zombie	4.6		workstations 1.8	21	12	26.2
+idas:ancient_mines	Integrated Dungeons and Structures	raid	4			overworld	jigsaw	19	~73x73	~48	5	alexsmobs:centipede_head, quark:forgotten, alexsmobs:leafcutter_ant, minecraft:cave_spider, minecraft:creeper, minecraft:spider, +1 more	6.2	quark:forgotten (mini), quark:forgotten (mini, spawner)		45	20	78.8
+idas:ancient_portal/ancient_portal	Integrated Dungeons and Structures	raid	2			overworld	jigsaw	2	~46x46	~35	2	quark:wraith	6			60	40	35.6
+idas:ancient_portal/nether_ancient_portal	Integrated Dungeons and Structures	raid	3			nether	jigsaw	2	~46x46	~35	6	alexsmobs:soul_vulture, quark:wraith	8			35	20	50.6
+idas:ancient_statue/ancient_statue_desert	Integrated Dungeons and Structures	site				overworld	single template	1	15x26	23	0		2			26	20	20.8
+idas:ancient_statue/ancient_statue_jungle	Integrated Dungeons and Structures	site				overworld	single template	1	10x9	14	0		3			26	20	11.6
+idas:ancient_statue/ancient_statue_plains	Integrated Dungeons and Structures	site				overworld	single template	1	15x14	18	0		2			26	20	11.9
+idas:animal_den/forest_den	Integrated Dungeons and Structures	scenery				overworld	single template	1	13x15	8	0		0			26	20	7.5
+idas:animal_den/foxhound_den	Integrated Dungeons and Structures	site				nether	single template	1	13x15	8	0		0			30	25	12.5
+idas:animal_den/polar_bear_den	Integrated Dungeons and Structures	scenery				overworld	single template	1	13x15	8	0		0			26	20	7.5
+idas:apothecary_abode	Integrated Dungeons and Structures	raid	3			overworld	jigsaw	2	~49x49	~39	3	minecraft:pillager	7		beds 2, workstations 15	21	12	47.4
+idas:bazaar	Integrated Dungeons and Structures	scenery				overworld	jigsaw	9	~99x99	~31	0		26		villagers 11	45	20	23.0
+idas:bearclaw_inn	Integrated Dungeons and Structures	scenery				overworld	jigsaw	3	~35x35	~20	0		9		villagers 5, beds 5, workstations 5	21	12	-0.2
+idas:beekeepers_house	Integrated Dungeons and Structures	scenery				overworld	jigsaw	2	~55x55	~26	0		8		villagers 7, beds 3, workstations 12	21	12	3.6
+idas:botanist	Integrated Dungeons and Structures	scenery				overworld	single template	1	47x36	26	0		7		villagers 2, bell, beds 3, workstations 9	21	12	-2.0
+idas:brickhouse	Integrated Dungeons and Structures	site				overworld	jigsaw	3	~25x25	~23	0.5	minecraft:spider	1		workstations 1	21	12	18.2
+idas:castle	Integrated Dungeons and Structures	scenery				overworld	jigsaw	10	~106x106	~66	0		18		villagers 16, villager pool, bell, beds 24, workstations 131	21	12	32.9
+idas:collectors_museum	Integrated Dungeons and Structures	raid	4	yes	village signs but 14 spawners	overworld	jigsaw	2	~257x257	~78	14	(unset)	53		bell, beds 5, workstations 58	45	20	51.9
+idas:cottage	Integrated Dungeons and Structures	site				overworld	jigsaw	2	9x7	9	0		0.5		beds 1	26	20	6.9
+idas:desert_camp/desert_camp	Integrated Dungeons and Structures	scenery				overworld	single template	1	11x12	4	0		0			26	20	6.4
+idas:desert_camp/desert_camp_bygwindswept	Integrated Dungeons and Structures	scenery			has no biomes, does not generate	none (no biomes)	single template	1	11x12	4	0		0			26	20	6.4
+idas:desert_camp/desert_camp_orange	Integrated Dungeons and Structures	scenery			has no biomes, does not generate	none (no biomes)	single template	1	11x12	4	0		0			26	20	6.4
+idas:desert_camp/desert_camp_red	Integrated Dungeons and Structures	scenery				overworld	single template	1	11x12	4	0		0			26	20	6.4
+idas:desert_market/desert_market	Integrated Dungeons and Structures	site				overworld	single template	1	17x17	16	0		5			26	20	16.8
+idas:desert_market/desert_market_orange	Integrated Dungeons and Structures	site			has no biomes, does not generate	none (no biomes)	single template	1	17x17	16	0		5			26	20	16.8
+idas:desert_market/desert_market_red	Integrated Dungeons and Structures	site				overworld	single template	1	17x17	16	0		5			26	20	16.8
+idas:desert_pyramid	Integrated Dungeons and Structures	scenery				overworld	jigsaw	31	~107x107	~29	1.6	minecraft:husk, (unset), minecraft:cave_spider, minecraft:skeleton	10		villager pool, beds 1, workstations 3.2	45	20	30.0
+idas:desert_ruins	Integrated Dungeons and Structures	scenery				overworld	jigsaw	2	~20x20	~12	0		0			21	12	11.4
+idas:dig_site/dig_site	Integrated Dungeons and Structures	scenery				overworld	jigsaw	4	~51x51	~12	0		14		villagers 8, beds 6	21	12	5.7
+idas:dig_site/dig_site_desert	Integrated Dungeons and Structures	scenery				overworld	jigsaw	2	~60x60	~33	0		14		villagers 17, workstations 7	21	12	8.9
+idas:enchantingtower	Integrated Dungeons and Structures	site				overworld	jigsaw	3	11x11	26	0		3		villagers 1, beds 1	21	12	3.5
+idas:farmhouse	Integrated Dungeons and Structures	scenery				overworld	jigsaw	3	~48x48	~47	0.4	minecraft:zombie_villager	18		villagers 7.2, bell, beds 3.2, workstations 11	21	12	7.7
+idas:fishermans_lodge	Integrated Dungeons and Structures	site				overworld	single template	1	25x27	41	0		6		beds 1, workstations 3	21	12	23.6
+idas:frozen_crypt	Integrated Dungeons and Structures	raid	2			overworld	jigsaw	2	~36x36	~15	5	(unset), minecraft:stray	4			26	20	37.5
+idas:haunted_manor	Integrated Dungeons and Structures	raid	4			overworld	jigsaw	4	~61x61	~48	5	minecraft:skeleton, minecraft:cave_spider, minecraft:zombie	24			21	12	64.9
+idas:hermits_hollow	Integrated Dungeons and Structures	site				overworld	single template	1	40x37	20	0		9		beds 1, workstations 19	21	12	28.6
+idas:hunters_cabin	Integrated Dungeons and Structures	raid	3			overworld	single template	1	26x31	19	4	minecraft:pillager, minecraft:vindicator	10		beds 2, workstations 8	21	12	47.5
+idas:labyrinth	Integrated Dungeons and Structures	raid	4			overworld	jigsaw	5	~72x72	~27	7.5	minecraft:husk, minecraft:stray, alexsmobs:anaconda, minecraft:blaze, minecraft:cave_spider, minecraft:spider, +2 more	11	quark:forgotten (mini), quark:forgotten (mini, spawner)	workstations 7	45	20	84.2
+idas:lumber_camp/lumber_camp_acacia	Integrated Dungeons and Structures	scenery				overworld	single template	1	14x12	4	0		0			26	20	6.7
+idas:lumber_camp/lumber_camp_birch	Integrated Dungeons and Structures	scenery				overworld	single template	1	14x12	4	0		0			26	20	6.7
+idas:lumber_camp/lumber_camp_bopmahogany	Integrated Dungeons and Structures	scenery				overworld	single template	1	14x12	4	0		0			26	20	6.7
+idas:lumber_camp/lumber_camp_bopredwood	Integrated Dungeons and Structures	scenery				overworld	single template	1	14x12	4	0		0			26	20	6.7
+idas:lumber_camp/lumber_camp_bygmahogany	Integrated Dungeons and Structures	scenery				overworld	single template	1	14x12	4	0		0			26	20	6.7
+idas:lumber_camp/lumber_camp_bygredwood	Integrated Dungeons and Structures	scenery				overworld	single template	1	13x12	4	0		0			26	20	6.6
+idas:lumber_camp/lumber_camp_dark_oak	Integrated Dungeons and Structures	scenery				overworld	single template	1	14x12	4	0		0			26	20	6.7
+idas:lumber_camp/lumber_camp_jungle	Integrated Dungeons and Structures	scenery				overworld	single template	1	14x12	4	0		0			26	20	6.7
+idas:lumber_camp/lumber_camp_oak	Integrated Dungeons and Structures	scenery				overworld	single template	1	14x12	4	0		0			26	20	6.7
+idas:lumber_camp/lumber_camp_spruce	Integrated Dungeons and Structures	scenery				overworld	single template	1	14x12	4	0		0			26	20	6.7
+idas:mason_house	Integrated Dungeons and Structures	site				overworld	single template	1	43x31	22	0		6		villagers 1, beds 4, workstations 2	21	12	14.9
+idas:necromancers_spire	Integrated Dungeons and Structures	raid	4			nether	jigsaw	4	~45x45	~46	4	alexsmobs:soul_vulture, minecraft:skeleton	16			35	20	60.4
+idas:nether_pump_camp	Integrated Dungeons and Structures	scenery				nether	single template	1	12x12	3	0		0			30	25	6.4
+idas:nexus	Integrated Dungeons and Structures	raid	1			overworld	jigsaw	6	58x57	24	1	minecraft:pig	0			60	40	23.4
+idas:pillager_camp	Integrated Dungeons and Structures	site				overworld	single template	1	17x14	5	2	minecraft:pillager	2		villagers 1	26	20	11.5
+idas:pillager_fortress	Integrated Dungeons and Structures	raid	4	yes	village signs but 14 spawners	overworld	jigsaw	8	~76x76	~48	14	minecraft:pillager	24		villagers 16, beds 26, workstations 960	45	20	48.6
+idas:pumpkin_cafe	Integrated Dungeons and Structures	scenery				overworld	single template	1	51x45	53	0		22		villagers 9, beds 16, workstations 29	21	12	7.6
+idas:redhorn_guild	Integrated Dungeons and Structures	scenery				overworld	single template	1	28x30	48	0		6		villagers 3, beds 2, workstations 3	21	12	-4.8
+idas:ruined_church	Integrated Dungeons and Structures	site				overworld	single template	1	38x29	29	0		1		bell, workstations 1	21	12	6.4
+idas:ruined_fort	Integrated Dungeons and Structures	site				overworld	single template	1	13x26	23	0		2		workstations 1	21	12	13.5
+idas:ruined_well	Integrated Dungeons and Structures	site				overworld	jigsaw	2	~29x29	~15	0		0			21	12	14.8
+idas:ruins_of_the_deep	Integrated Dungeons and Structures	raid	5			overworld	jigsaw	4	~75x75	~42	8.3	minecraft:pig, minecraft:drowned	27	alexscaves:hullbreaker	villagers 1, beds 9, workstations 8.5	45	20	89.8
+idas:snifferhenge	Integrated Dungeons and Structures	scenery				overworld	jigsaw	2	~36x36	~14	0		0			26	20	15.5
+idas:sunken_ship/sunken_ship	Integrated Dungeons and Structures	raid	2			overworld	jigsaw	2	17x45	28	2	alexsmobs:frilled_shark, minecraft:drowned	8.7		beds 1, workstations 19	35	29	32.4
+idas:sunken_ship/sunken_ship_coral	Integrated Dungeons and Structures	raid	2	yes	score on the raid/site line	overworld	single template	1	17x45	28	1	alexsmobs:frilled_shark	9		beds 1, workstations 20	35	29	31.9
+idas:sunken_ship/sunken_ship_ruins	Integrated Dungeons and Structures	site				overworld	jigsaw	2	12x12	6	0		2		workstations 3	26	20	9.8
+idas:the_log	Integrated Dungeons and Structures	site				overworld	single template	1	23x15	14	0		2		beds 1	21	12	12.4
+idas:tinkers_citadel	Integrated Dungeons and Structures	raid	4			overworld	jigsaw	4	~79x79	~63	10	(unset), minecraft:skeleton, minecraft:zombie, quark:forgotten	35	quark:forgotten (mini, spawner)	beds 22, workstations 16	45	20	81.7
+idas:tinkers_workshop	Integrated Dungeons and Structures	raid	3			overworld	jigsaw	8	~57x57	~44	1.4	minecraft:cave_spider, alexsmobs:rocky_roller, quark:forgotten, alexsmobs:centipede_head	12	quark:forgotten (mini), quark:forgotten (mini, spawner)	villagers 1, beds 1, workstations 3	45	20	52.2
+idas:train_ruins	Integrated Dungeons and Structures	site				overworld	single template	1	27x50	15	0		12		beds 1	26	20	32.1
+idas:tree_of_wisdom	Integrated Dungeons and Structures	site				overworld	jigsaw	6	~159x159	~121	0		1			45	20	42.9
+idas:treetop_tavern	Integrated Dungeons and Structures	scenery				overworld	jigsaw	4	~45x45	~37	0		19		villagers 4.5, beds 7.8	21	12	8.5
+idas:tudor_pub	Integrated Dungeons and Structures	scenery				overworld	jigsaw	2	~37x37	~21	0		24		villagers 4, beds 12, workstations 50	21	12	1.6
+idas:underground_camp/underground_camp	Integrated Dungeons and Structures	scenery				overworld	jigsaw	2	6x6	3	0		0			25	15	4.9
+idas:underground_camp/underground_camp_deep	Integrated Dungeons and Structures	scenery				overworld	jigsaw	2	6x6	3	0		0			25	15	4.9
+idas:wacky_wares	Integrated Dungeons and Structures	scenery				overworld	single template	1	37x37	29	0		21		villagers 7, beds 2, workstations 10	21	12	0.9
+idas:washing_camp	Integrated Dungeons and Structures	scenery				overworld	single template	1	12x11	4	0		0			26	20	6.4
+idas:windswept_shrine	Integrated Dungeons and Structures	site				overworld	jigsaw	6	~71x71	~24	0		1		beds 1	45	20	32.0
+idas:winter_wagon	Integrated Dungeons and Structures	scenery				overworld	single template	1	37x26	20	0		5		villagers 3, beds 3, workstations 9	21	12	-9.2
+idas:witches_treestump	Integrated Dungeons and Structures	site				overworld	single template	1	29x25	20	0		2			21	12	15.2
+idas:wizard_tower	Integrated Dungeons and Structures	raid	2			overworld	jigsaw	6	~35x35	~42	1.3	quark:wraith	4.3		workstations 5	21	12	30.2
+cataclysm:abandoned_spire	L_Ender's Cataclysm 1.21.1	raid	4			overworld	jigsaw	7	~48x48	~48	0		6	cataclysm:aptrgangr (mini)		30	20	61.0
+cataclysm:abandoned_temple	L_Ender's Cataclysm 1.21.1	raid	3			overworld	jigsaw	7	~48x48	~23	0		6	cataclysm:aptrgangr (mini)		30	20	56.7
+cataclysm:abandoned_village	L_Ender's Cataclysm 1.21.1	raid	3	yes	named a village but hostile	overworld	jigsaw	6	~48x48	~20	0		24		beds 4, workstations 1	30	20	51.5
+cataclysm:acropolis	L_Ender's Cataclysm 1.21.1	raid	5		known boss arena of the mod; the boss is spawned by code or an altar	overworld	jigsaw	39	~187x187	~48	0		17	cataclysm:cindaria (mini), cataclysm:clawdian (mini), cataclysm:hippocamtus (mini), cataclysm:scylla		80	50	93.0
+cataclysm:amethyst_nest	L_Ender's Cataclysm 1.21.1	site		yes	score on the raid/site line	overworld	jigsaw	2	~24x24	~18	0		2	cataclysm:amethyst_crab (mini)		32	8	29.0
+cataclysm:ancient_factory	L_Ender's Cataclysm 1.21.1	raid	5		known boss arena of the mod; the boss is spawned by code or an altar	overworld	jigsaw	9	~77x77	~32	0		0	cataclysm:the_harbinger, cataclysm:the_prowler (mini)	bell, workstations 89	112	70	60.3
+cataclysm:burning_arena	L_Ender's Cataclysm 1.21.1	raid	5		known boss arena of the mod; the boss is spawned by code or an altar	nether	code-built	8	~120x120 (all 8 pieces)	~48	0		0	block cataclysm:altar_of_fire x1		80	50	52.5
+cataclysm:cursed_pyramid	L_Ender's Cataclysm 1.21.1	raid	5		known boss arena of the mod; the boss is spawned by code or an altar	overworld	code-built	11	~132x132 (all 11 pieces)	~48	0		26		bell, workstations 11	80	50	46.8
+cataclysm:desert_occupied_village	L_Ender's Cataclysm 1.21.1	scenery		yes	village signs but a strong monster	overworld	jigsaw	5	~48x48	~48	0		26	cataclysm:wadjet (mini)	villager pool, bell, beds 16, workstations 14	30	20	37.1
+cataclysm:desert_site	L_Ender's Cataclysm 1.21.1	raid	4			overworld	jigsaw	3	~48x48	~48	0		8	cataclysm:wadjet (mini)	workstations 8	30	20	64.0
+cataclysm:desert_temple	L_Ender's Cataclysm 1.21.1	scenery		yes	village signs but a strong monster	overworld	jigsaw	3	~48x48	~48	0		5	cataclysm:kobolediator (mini)	villager pool, bell	30	20	29.5
+cataclysm:frosted_prison	L_Ender's Cataclysm 1.21.1	raid	5		known boss arena of the mod; the boss is spawned by code or an altar	overworld	jigsaw	30	~167x167	~48	0		14	cataclysm:aptrgangr (mini)	bell, workstations 8.1	80	50	70.0
+cataclysm:ruined_citadel	L_Ender's Cataclysm 1.21.1	raid	5		known boss arena of the mod; the boss is spawned by code or an altar	end	code-built	18	~155x155 (all 18 pieces)	~45	0		13	block cataclysm:altar_of_void x1		50	25	69.6
+cataclysm:soul_black_smith	L_Ender's Cataclysm 1.21.1	raid	5		known boss arena of the mod; the boss is spawned by code or an altar	nether	jigsaw	10	~76x76	~42	0		0	cataclysm:netherite_ministrosity (mini), cataclysm:netherite_monstrosity	workstations 75	60	50	59.5
+cataclysm:sunken_city	L_Ender's Cataclysm 1.21.1	raid	5		known boss arena of the mod; the boss is spawned by code or an altar	overworld	code-built	32	~229x229 (all 32 pieces)	~48	0		18	block cataclysm:altar_of_abyss x1, block cataclysm:altar_of_amethyst x1	workstations 12	100	70	70.0
+legendary_monsters:ancient_stronghold	legendary_monsters	raid	5			overworld	single template	1	75x75	24	3	legendary_monsters:spiky_bug	20	legendary_monsters:ancient_guardian		65	35	83.8
+legendary_monsters:ancient_tower_remains	legendary_monsters	raid	5			end	single template	1	39x39	27	3	legendary_monsters:chorusling	2	legendary_monsters:endersent		65	35	54.1
+legendary_monsters:cloudy_temple	legendary_monsters	raid	5			overworld	jigsaw	7	~70x70	~39	0		14	legendary_monsters:cloud_golem, legendary_monsters:hovering_hurricane (mini)	workstations 14	100	70	81.5
+legendary_monsters:collapsed_kingdom	legendary_monsters	raid	5			overworld	jigsaw	31	~50x50	~81	0		8.3	legendary_monsters:beheaded_knight (mini), legendary_monsters:fractured_apostle (mini), legendary_monsters:posessed_paladin		110	80	74.9
+legendary_monsters:frostbitten_temple	legendary_monsters	raid	5	yes	boss in a small structure	overworld	single template	1	45x45	39	0		3	legendary_monsters:frostbitten_golem		38	28	49.6
+legendary_monsters:lava_eater_spawn	legendary_monsters	site		yes	boss in the open, no dungeon around it	nether	single template	1	19x19	9	0		2	legendary_monsters:lava_eater		30	20	37.9
+legendary_monsters:mossy_temple	legendary_monsters	raid	5	yes	boss in a small structure	overworld	single template	1	47x47	22	0		0	legendary_monsters:overgrown_colossus		35	24	43.5
+legendary_monsters:ruined_pyramid	legendary_monsters	raid	5	yes	boss in a small structure	overworld	single template	1	37x37	18	4	legendary_monsters:bomber, minecraft:husk	4	legendary_monsters:dune_sentinel	bell	40	30	48.5
+legendary_monsters:shulker_tower	legendary_monsters	raid	5			end	single template	1	33x33	43	0		10	legendary_monsters:shulker_mimic		65	35	65.6
+legendary_monsters:skeletosaurus_nest	legendary_monsters	raid	5	yes	boss in a small structure	nether	single template	1	29x29	12	0		3	legendary_monsters:skeletosaurus		35	23	42.3
+legendary_monsters:soul_fortress_remains	legendary_monsters	raid	5			nether	single template	1	37x37	11	2	minecraft:wither_skeleton	4	legendary_monsters:withered_abomination		35	26	51.6
+legendary_monsters:space_station	legendary_monsters	raid	5			end	jigsaw	10	~186x186	~136	0		46	legendary_monsters:annihilation_pursuer		110	75	92.7
+legendary_monsters:warped_fungussus_nest	legendary_monsters	site		yes	boss in the open, no dungeon around it	nether	single template	1	15x15	18	0		1	legendary_monsters:warped_fungussus		7	5	36.5
+seafaring:mossy_ocean_dungeon	Lio's Seafaring Dungeons	raid	4			overworld	jigsaw	84	~92x92	~17	51	minecraft:guardian, minecraft:pufferfish, minecraft:elder_guardian, minecraft:drowned	68	minecraft:elder_guardian (mini, spawner)		38	10	84.4
+seafaring:mossy_ocean_dungeon2	Lio's Seafaring Dungeons	raid	4			overworld	jigsaw	84	~131x131	~17	101	minecraft:guardian, minecraft:pufferfish, minecraft:elder_guardian, minecraft:drowned	143	minecraft:elder_guardian (mini, spawner)		38	10	86.8
+seafaring:sandstone_ocean_dungeon	Lio's Seafaring Dungeons	raid	4			overworld	jigsaw	84	~92x92	~17	51	minecraft:guardian, minecraft:pufferfish, minecraft:elder_guardian, minecraft:drowned	68	minecraft:elder_guardian (mini, spawner)		38	10	84.0
+seafaring:sandstone_ocean_dungeon2	Lio's Seafaring Dungeons	raid	4			overworld	jigsaw	84	~131x131	~17	101	minecraft:guardian, minecraft:pufferfish, minecraft:elder_guardian, minecraft:drowned	143	minecraft:elder_guardian (mini, spawner)		38	10	86.1
+seafaring:undergrounddungeon	Lio's Seafaring Dungeons	raid	4			overworld	jigsaw	36	~128x128	~17	35	minecraft:ravager, minecraft:witch, minecraft:silverfish, minecraft:skeleton, minecraft:zombie, minecraft:cave_spider, +7 more	127			38	10	74.1
+going_underground:lush_hut	Lushier	scenery				overworld	single template	1	7x9	7	0		0			20	12	5.9
+going_underground:sacrificial_altar	Lushier	site				overworld	jigsaw	2	15x15	6	1	minecraft:zombie, minecraft:slime	1			20	12	12.0
+going_underground:shipwreck	Lushier	site				overworld	single template	1	9x28	10	0		3			20	12	12.7
+going_underground:tent	Lushier	site				overworld	jigsaw	3	5x5	5	0		2			12	11	7.9
+minecraft:bastion_remnant	Minecraft (vanilla, not parsed)	raid	4		vanilla, not parsed; large and layered	nether	jigsaw	0	~90x90	~70	0-1	minecraft:magma_cube	~15	minecraft:piglin_brute (mini)		27	4	
+minecraft:buried_treasure	Minecraft (vanilla, not parsed)	site			vanilla, not parsed; loot or light danger, not a dungeon	overworld	single template	1	1x1	1	0		1			1	0	
+minecraft:desert_pyramid	Minecraft (vanilla, not parsed)	site			vanilla, not parsed; loot or light danger, not a dungeon	overworld	code-built	1	21x21	~25	0		4			32	8	
+minecraft:fortress	Minecraft (vanilla, not parsed)	raid	3		vanilla, not parsed; a proper dungeon	nether	code-built	0	~150x150	~30	1-2	minecraft:blaze	~3			27	4	
+minecraft:igloo	Minecraft (vanilla, not parsed)	site			vanilla, not parsed; loot or light danger, not a dungeon	overworld	code-built	3	7x8	~25	0		1			32	8	
+minecraft:jungle_pyramid	Minecraft (vanilla, not parsed)	site			vanilla, not parsed; loot or light danger, not a dungeon	overworld	code-built	1	12x15	10	0		2			32	8	
+minecraft:mansion	Minecraft (vanilla, not parsed)	raid	4		vanilla, not parsed; large and layered	overworld	code-built	0	~70x70	~30	0-1	minecraft:spider	~10	minecraft:evoker (mini)	beds	80	20	
+minecraft:mineshaft	Minecraft (vanilla, not parsed)	raid	2		vanilla, not parsed; spawners and loot, sprawling	overworld	code-built	0	~200x200	~30	several	minecraft:cave_spider	several			1	0	
+minecraft:mineshaft_mesa	Minecraft (vanilla, not parsed)	raid	2		vanilla, not parsed; spawners and loot, sprawling	overworld	code-built	0	~200x200	~30	several	minecraft:cave_spider	several			1	0	
+minecraft:monster_room (feature)	Minecraft (vanilla, not parsed)	raid	1		vanilla, not parsed; the vanilla dungeon; a feature, so the structure hook cannot band it	overworld	feature, not a structure	1	7x7	6	1	minecraft:zombie, minecraft:skeleton, minecraft:spider	1-2					
+minecraft:monument	Minecraft (vanilla, not parsed)	raid	4		vanilla, not parsed; three elder guardians	overworld	code-built	0	58x58	23	0		0	minecraft:elder_guardian x3		32	5	
+minecraft:nether_fossil	Minecraft (vanilla, not parsed)	scenery			vanilla, not parsed	nether	single template	1	~8x8	~6	0		0			2	1	
+minecraft:ocean_ruin_cold	Minecraft (vanilla, not parsed)	site			vanilla, not parsed; loot or light danger, not a dungeon	overworld	jigsaw	0	~16x16	~8	0		1			20	8	
+minecraft:ocean_ruin_warm	Minecraft (vanilla, not parsed)	site			vanilla, not parsed; loot or light danger, not a dungeon	overworld	jigsaw	0	~16x16	~8	0		1			20	8	
+minecraft:pillager_outpost	Minecraft (vanilla, not parsed)	site			vanilla, not parsed; loot or light danger, not a dungeon	overworld	jigsaw	0	~40x40	~24	0		1			32	8	
+minecraft:ruined_portal	Minecraft (vanilla, not parsed)	site			vanilla, not parsed; loot or light danger, not a dungeon	overworld	single template	1	~10x10	~10	0		1			40	15	
+minecraft:ruined_portal_desert	Minecraft (vanilla, not parsed)	site			vanilla, not parsed; loot or light danger, not a dungeon	overworld	single template	1	~10x10	~10	0		1			40	15	
+minecraft:ruined_portal_jungle	Minecraft (vanilla, not parsed)	site			vanilla, not parsed; loot or light danger, not a dungeon	overworld	single template	1	~10x10	~10	0		1			40	15	
+minecraft:ruined_portal_mountain	Minecraft (vanilla, not parsed)	site			vanilla, not parsed; loot or light danger, not a dungeon	overworld	single template	1	~10x10	~10	0		1			40	15	
+minecraft:ruined_portal_nether	Minecraft (vanilla, not parsed)	site			vanilla, not parsed; loot or light danger, not a dungeon	nether	single template	1	~10x10	~10	0		1			40	15	
+minecraft:ruined_portal_ocean	Minecraft (vanilla, not parsed)	site			vanilla, not parsed; loot or light danger, not a dungeon	overworld	single template	1	~10x10	~10	0		1			40	15	
+minecraft:ruined_portal_swamp	Minecraft (vanilla, not parsed)	site			vanilla, not parsed; loot or light danger, not a dungeon	overworld	single template	1	~10x10	~10	0		1			40	15	
+minecraft:shipwreck	Minecraft (vanilla, not parsed)	site			vanilla, not parsed; loot or light danger, not a dungeon	overworld	single template	1	~9x28	~12	0		1-3			24	4	
+minecraft:shipwreck_beached	Minecraft (vanilla, not parsed)	site			vanilla, not parsed; loot or light danger, not a dungeon	overworld	single template	1	~9x28	~12	0		1-3			24	4	
+minecraft:trail_ruins	Minecraft (vanilla, not parsed)	site			vanilla, not parsed; loot or light danger, not a dungeon	overworld	jigsaw	0	~50x50	~15	0		many (archaeology)			34	8	
+minecraft:trial_chambers	Minecraft (vanilla, not parsed)	raid	3		vanilla, not parsed; a proper dungeon	overworld	jigsaw	0	~130x130	~40	~15 (trial)	minecraft:zombie, minecraft:skeleton, minecraft:breeze, minecraft:spider, +more	~20 (vaults, pots)			34	12	
+minecraft:village_desert	Minecraft (vanilla, not parsed)	scenery			vanilla, not parsed	overworld	jigsaw	0	~150x150	~20	0		~5		villagers, bell, beds, workstations	34	8	
+minecraft:village_plains	Minecraft (vanilla, not parsed)	scenery			vanilla, not parsed	overworld	jigsaw	0	~150x150	~20	0		~5		villagers, bell, beds, workstations	34	8	
+minecraft:village_savanna	Minecraft (vanilla, not parsed)	scenery			vanilla, not parsed	overworld	jigsaw	0	~150x150	~20	0		~5		villagers, bell, beds, workstations	34	8	
+minecraft:village_snowy	Minecraft (vanilla, not parsed)	scenery			vanilla, not parsed	overworld	jigsaw	0	~150x150	~20	0		~5		villagers, bell, beds, workstations	34	8	
+mes:astral_hideaway	MoogsEndStructures universal	site				end	single template	1	7x10	10	0		1		beds 1	40	18	7.8
+mes:astral_meteorite	MoogsEndStructures universal	site				end	single template	1	24x13	10	0		1			27	12	10.2
+mes:bloody_mary	MoogsEndStructures universal	site				end	single template	1	47x34	26	0		27			100	64	31.2
+mes:ender_spire	MoogsEndStructures universal	site				end	single template	1	7x7	18	0		1			46	38	8.5
+mes:enderbloom_grove	MoogsEndStructures universal	scenery				end	single template	1	9x10	15	0		0			36	12	7.2
+mes:enderkeep_courtyard	MoogsEndStructures universal	site				end	single template	1	43x36	21	0		20		bell	44	25	27.5
+mes:enderpin_spikes	MoogsEndStructures universal	scenery				end	jigsaw	2	5x5	10	0		0			31	8	5.5
+mes:enderskog	MoogsEndStructures universal	site				end	single template	1	14x13	10	0		1			52	22	9.1
+mes:enderwatch_tower	MoogsEndStructures universal	site		yes	score on the raid/site line	end	single template	1	17x17	44	0		4			42	12	28.8
+mes:endscraps	MoogsEndStructures universal	site				end	jigsaw	4	10x10	7	0		1.3			37	7	8.3
+mes:manuscript_shrine	MoogsEndStructures universal	site				end	single template	1	15x14	10	0		1		workstations 1	41	27	9.4
+mes:mega_ship	MoogsEndStructures universal	raid	2			end	jigsaw	9	~73x73	~48	0		0			77	15	39.7
+mes:mega_ship_basic	MoogsEndStructures universal	raid	4			end	jigsaw	9	~74x74	~48	0		32			80	60	61.4
+mes:mega_ship_crashed	MoogsEndStructures universal	raid	3			end	jigsaw	4	~72x72	~48	3	minecraft:enderman	6			75	46	48.4
+mes:mega_ship_crashed_2	MoogsEndStructures universal	raid	3			end	jigsaw	4	~72x72	~48	3	minecraft:enderman	8			72	48	51.4
+mes:mega_ship_crashed_deepslate	MoogsEndStructures universal	raid	3			end	jigsaw	4	~74x74	~48	3	minecraft:enderman, (unset)	6			79	52	48.7
+mes:mega_ship_deepslate	MoogsEndStructures universal	raid	3			end	jigsaw	6	~68x68	~48	0		83			88	65	56.4
+mes:mega_ship_deepslate_2	MoogsEndStructures universal	raid	4			end	jigsaw	13	~88x88	~48	0		25			82	46	65.0
+mes:mega_ship_deepslate_3	MoogsEndStructures universal	raid	4			end	jigsaw	10	~87x87	~48	0		36			84	52	64.8
+mes:monolith	MoogsEndStructures universal	site				end	jigsaw	3	11x11	36	0		1			36	21	11.8
+mes:mystical_archway	MoogsEndStructures universal	site				end	single template	1	28x41	48	0		5			44	32	25.0
+mes:mythic_garden	MoogsEndStructures universal	site				end	single template	1	19x19	13	0		4		workstations 4	38	27	15.4
+mes:phantom_citadel	MoogsEndStructures universal	raid	2			end	single template	1	35x34	34	4	minecraft:enderman, minecraft:phantom	3		workstations 1	31	14	32.4
+mes:placid_prairie	MoogsEndStructures universal	site				end	single template	1	11x11	14	0		1			32	22	9.0
+mes:royalty_mega_ship	MoogsEndStructures universal	site				end	single template	1	48x48	32	0		14			112	72	34.0
+mes:royalty_mega_ship_3	MoogsEndStructures universal	site				end	single template	1	48x48	38	0		12			116	76	34.8
+mes:royalty_mega_ship_crashed	MoogsEndStructures universal	site				end	jigsaw	5	~77x77	~43	0		8			96	60	44.0
+mes:ruined_pillar	MoogsEndStructures universal	scenery				end	jigsaw	3	3x7	4	0		0			12	7	4.6
+mes:starlight_voyager	MoogsEndStructures universal	site				end	single template	1	16x32	24	0		2			32	17	22.7
+mns:bridge_1	MoogsNetherStructures universal	scenery				nether	single template	1	5x9	5	0		0			26	13	5.3
+mns:bridge_2	MoogsNetherStructures universal	scenery				nether	single template	1	17x5	4	0		0			26	13	5.8
+mns:bridge_3	MoogsNetherStructures universal	scenery				nether	single template	1	5x9	5	0		0			26	13	5.3
+mns:bridge_4	MoogsNetherStructures universal	scenery				nether	single template	1	5x13	5	0		0			26	13	5.6
+mns:bridge_5	MoogsNetherStructures universal	scenery				nether	single template	1	9x13	5	0		0			26	13	6.3
+mns:bridge_6	MoogsNetherStructures universal	scenery				nether	single template	1	5x5	5	0		0			26	13	4.9
+mns:circle_blackstone	MoogsNetherStructures universal	site				nether	single template	1	15x18	6	1	(unset)	3			22	15	15.4
+mns:circle_nether_brick	MoogsNetherStructures universal	site				nether	single template	1	17x17	10	2	(unset)	0			23	11	14.5
+mns:copper_tower	MoogsNetherStructures universal	site				nether	single template	1	13x18	17	0		4			72	37	14.9
+mns:crimson_forge	MoogsNetherStructures universal	site				nether	single template	1	19x16	12	0		3		workstations 4	24	19	13.4
+mns:crimson_lava_well	MoogsNetherStructures universal	scenery				nether	single template	1	7x7	11	0		0			24	19	6.1
+mns:crimson_library	MoogsNetherStructures universal	site				nether	single template	1	22x10	10	1	(unset)	3			40	30	15.5
+mns:crimson_manor	MoogsNetherStructures universal	site				nether	single template	1	28x33	32	0		18			60	40	29.6
+mns:dragon_arena	MoogsNetherStructures universal	raid	4			nether	jigsaw	24	~137x137	~41	12	(unset), (trial, unset)	9.7			150	100	86.6
+mns:giant_ribcage	MoogsNetherStructures universal	scenery				nether	single template	1	31x13	15	0		0			45	35	9.9
+mns:giant_skull	MoogsNetherStructures universal	site				nether	single template	1	35x47	32	1	(unset)	2			54	46	23.1
+mns:grave_yard	MoogsNetherStructures universal	site				nether	single template	1	18x10	8	1	(unset)	3			36	22	14.9
+mns:hanging_spire	MoogsNetherStructures universal	raid	3			nether	jigsaw	4	~30x30	~48	7	minecraft:blaze, minecraft:wither_skeleton	14		workstations 6	12	6	57.6
+mns:large_arena	MoogsNetherStructures universal	raid	4			nether	jigsaw	10	~74x74	~47	24	(unset), (trial, unset)	32		workstations 4.4	150	100	81.4
+mns:large_blackstone_pillars	MoogsNetherStructures universal	scenery				nether	single template	1	13x13	11	0		0			27	18	7.6
+mns:large_blackstone_walls	MoogsNetherStructures universal	scenery				nether	single template	1	20x5	10	0		0			29	11	6.8
+mns:large_house_1	MoogsNetherStructures universal	site				nether	single template	1	47x21	45	0		12			42	38	31.5
+mns:large_nether_brick	MoogsNetherStructures universal	scenery				nether	single template	1	22x10	9	0		0			32	16	7.8
+mns:lava_pool	MoogsNetherStructures universal	scenery				nether	jigsaw	2	~32x32	~5	0		0			41	26	13.3
+mns:leafy_rubble	MoogsNetherStructures universal	scenery				nether	single template	1	8x9	6	0		0			22	15	5.9
+mns:medium_blackstone	MoogsNetherStructures universal	scenery				nether	single template	1	10x8	6	0		0			23	18	6.0
+mns:medium_crimson_fungus	MoogsNetherStructures universal	scenery				nether	single template	1	11x11	20	0		0			24	19	8.3
+mns:medium_crimson_fungus_2	MoogsNetherStructures universal	scenery				nether	single template	1	12x10	17	0		0			24	19	7.9
+mns:medium_crimson_well	MoogsNetherStructures universal	site				nether	jigsaw	2	~13x13	~10	0		1		workstations 1	22	12	10.7
+mns:medium_house	MoogsNetherStructures universal	site				nether	single template	1	19x11	14	4	(unset)	2		beds 3	43	34	23.4
+mns:medium_house_2	MoogsNetherStructures universal	site				nether	single template	1	19x11	14	2	(unset)	3		beds 3	44	36	18.9
+mns:medium_warped_fungus	MoogsNetherStructures universal	scenery				nether	single template	1	9x9	22	0		0			28	13	8.0
+mns:medium_warped_fungus_2	MoogsNetherStructures universal	scenery				nether	single template	1	13x8	14	0		0			28	13	7.3
+mns:medium_warped_well	MoogsNetherStructures universal	site				nether	jigsaw	2	~13x13	~10	0		1		workstations 1	24	14	10.7
+mns:mega_fortress	MoogsNetherStructures universal	raid	4			nether	jigsaw	196	~164x164	~48	18	(unset)	281		beds 48, workstations 38	116	76	78.0
+mns:nether_tower	MoogsNetherStructures universal	site				nether	single template	1	23x23	46	0		17		workstations 4	115	56	29.5
+mns:nether_wart_farm	MoogsNetherStructures universal	site				nether	single template	1	18x15	20	0		3			85	25	14.1
+mns:ruined_portal	MoogsNetherStructures universal	scenery				nether	single template	1	13x18	13	0		0			30	28	8.4
+mns:sandy_skull	MoogsNetherStructures universal	site				nether	jigsaw	2	~26x26	~11	0		2			40	36	17.0
+mns:shrine	MoogsNetherStructures universal	scenery				nether	single template	1	5x9	5	0		0			24	17	5.3
+mns:small_arena	MoogsNetherStructures universal	raid	4			nether	jigsaw	8	~62x62	~18	8	(unset)	28		workstations 1	150	100	70.9
+mns:small_nether_brick	MoogsNetherStructures universal	scenery				nether	single template	1	10x11	8	0		0			24	20	6.6
+mns:smoking_shrine	MoogsNetherStructures universal	scenery				nether	single template	1	13x13	9	0		0			24	17	7.4
+mns:soul_fire	MoogsNetherStructures universal	scenery				nether	single template	1	10x9	15	0		0			25	16	7.2
+mns:sword	MoogsNetherStructures universal	scenery				nether	single template	1	15x32	27	0		0			45	42	11.9
+mns:train	MoogsNetherStructures universal	scenery				nether	jigsaw	2	~45x45	~8	0		0			65	50	18.2
+mns:very_small_blackstone	MoogsNetherStructures universal	scenery				nether	single template	1	3x2	5	0		0			23	12	4.2
+mns:very_small_blackstone_2	MoogsNetherStructures universal	scenery				nether	single template	1	2x4	5	0		0			23	12	4.3
+mns:very_small_blackstone_3	MoogsNetherStructures universal	scenery				nether	single template	1	2x3	5	0		0			23	12	4.2
+mns:very_small_blackstone_4	MoogsNetherStructures universal	scenery				nether	single template	1	2x1	4	0		0			23	12	3.9
+mns:very_small_nether_brick	MoogsNetherStructures universal	scenery				nether	single template	1	3x3	4	0		0			22	12	4.3
+mns:very_small_nether_brick_2	MoogsNetherStructures universal	scenery				nether	single template	1	2x2	4	0		0			22	12	4.0
+mns:very_small_nether_brick_3	MoogsNetherStructures universal	scenery				nether	single template	1	2x2	4	0		0			22	12	4.0
+mns:warped_citadel	MoogsNetherStructures universal	site				nether	single template	1	27x27	48	0		12			110	60	30.8
+mns:warped_dome	MoogsNetherStructures universal	scenery				nether	single template	1	22x26	15	0		0			42	38	10.9
+mns:warped_house	MoogsNetherStructures universal	site				nether	jigsaw	6	18x15	27	0		5.3		workstations 1.5	42	38	18.5
+mns:warped_pool	MoogsNetherStructures universal	site				nether	jigsaw	2	~21x21	~12	0		1			33	21	13.1
+mns:warped_tower	MoogsNetherStructures universal	site				nether	jigsaw	6	~28x28	~28	0		28		bell	54	40	22.7
+mvs:acacia_log_pile	MoogsVoyagerStructures universal	scenery				overworld	single template	1	7x5	4	0		0			26	16	5.0
+mvs:acacia_tree	MoogsVoyagerStructures universal	scenery				overworld	jigsaw	2	19x13	15	0		0			18	13	8.8
+mvs:acacia_well	MoogsVoyagerStructures universal	scenery				overworld	single template	1	5x5	7	0		0		workstations 1	24	18	5.1
+mvs:azelea_house	MoogsVoyagerStructures universal	scenery				overworld	jigsaw	2	~20x20	~20	0		17		villagers 2, villager pool, beds 3, workstations 2	35	31	-1.6
+mvs:barn	MoogsVoyagerStructures universal	scenery				overworld	jigsaw	2	~18x18	~10	0		8		villagers 1, villager pool, beds 2, workstations 2	31	26	-7.9
+mvs:beach_bar	MoogsVoyagerStructures universal	site				overworld	jigsaw	2	~14x14	~6	0		8		villagers 1	48	20	10.8
+mvs:bee_dome	MoogsVoyagerStructures universal	scenery				overworld	jigsaw	2	~8x8	~7	0		0			34	12	9.9
+mvs:bench	MoogsVoyagerStructures universal	site				overworld	jigsaw	5	5x4	4	0		0.6			18	14	5.5
+mvs:big_oak_tree	MoogsVoyagerStructures universal	site				overworld	single template	1	26x22	22	0		1			39	26	13.2
+mvs:birch_log_pile	MoogsVoyagerStructures universal	scenery				overworld	single template	1	7x5	4	0		0			26	16	5.0
+mvs:birch_tree	MoogsVoyagerStructures universal	scenery				overworld	jigsaw	2	13x14	20	0		0			18	13	8.9
+mvs:birch_well	MoogsVoyagerStructures universal	scenery				overworld	single template	1	5x5	7	0		0		workstations 1	24	18	5.1
+mvs:blue_stall	MoogsVoyagerStructures universal	site				overworld	single template	1	11x8	10	0		4			32	16	12.6
+mvs:boulder	MoogsVoyagerStructures universal	scenery				overworld	single template	1	5x6	5	0		0			35	12	5.0
+mvs:campsite	MoogsVoyagerStructures universal	site				overworld	single template	1	19x13	8	0		18		beds 2, workstations 1	37	30	22.9
+mvs:cart	MoogsVoyagerStructures universal	site				overworld	jigsaw	2	~3x3	~4	0		1		villagers 1	34	26	-2.5
+mvs:cartographer_tower	MoogsVoyagerStructures universal	scenery				overworld	jigsaw	3	~30x30	~48	0		6		villagers 1, villager pool, beds 1, workstations 2	83	46	-1.4
+mvs:castle_ruins	MoogsVoyagerStructures universal	site				overworld	single template	1	21x18	22	0		16			45	30	25.6
+mvs:cathedral	MoogsVoyagerStructures universal	raid	3			overworld	jigsaw	30	~63x63	~32	8.3	(unset)	96		bell, workstations 17	105	98	56.7
+mvs:cherry_tree	MoogsVoyagerStructures universal	scenery				overworld	jigsaw	2	16x13	16	0		0			18	13	8.6
+mvs:crimson_enchanting_table	MoogsVoyagerStructures universal	scenery				nether	single template	1	13x14	3	0		0			77	58	6.7
+mvs:crystal	MoogsVoyagerStructures universal	site				overworld	jigsaw	2	~20x20	~29	0		1			112	62	15.0
+mvs:dark_oak_log_pile	MoogsVoyagerStructures universal	scenery				overworld	single template	1	7x5	4	0		0			26	16	5.0
+mvs:dark_oak_tree	MoogsVoyagerStructures universal	scenery				overworld	jigsaw	2	26x26	25	0		0			18	13	12.6
+mvs:dark_oak_well	MoogsVoyagerStructures universal	scenery				overworld	single template	1	5x5	7	0		0		workstations 1	24	18	5.1
+mvs:dead_tree_acacia	MoogsVoyagerStructures universal	scenery				overworld	jigsaw	2	2x3	8	0		0			28	24	4.6
+mvs:dead_tree_birch	MoogsVoyagerStructures universal	scenery				overworld	jigsaw	2	6x4	9	0		0			28	24	5.3
+mvs:dead_tree_cherry	MoogsVoyagerStructures universal	scenery				overworld	jigsaw	2	7x6	9	0		0			28	24	5.7
+mvs:dead_tree_dark_oak	MoogsVoyagerStructures universal	scenery				overworld	jigsaw	2	6x7	9	0		0			28	24	5.7
+mvs:dead_tree_jungle	MoogsVoyagerStructures universal	scenery				overworld	jigsaw	2	8x9	18	0		0			28	24	7.4
+mvs:dead_tree_mangrove	MoogsVoyagerStructures universal	scenery				overworld	jigsaw	2	6x6	9	0		0			28	24	5.6
+mvs:dead_tree_oak	MoogsVoyagerStructures universal	scenery				overworld	jigsaw	2	4x3	9	0		0			28	24	5.0
+mvs:dead_tree_spruce	MoogsVoyagerStructures universal	scenery				overworld	jigsaw	2	4x4	8	0		0			28	24	5.0
+mvs:deepslate_house	MoogsVoyagerStructures universal	scenery				overworld	jigsaw	2	~22x22	~15	0		26		villagers 2, villager pool, beds 2, workstations 4	42	34	-1.7
+mvs:desert_house	MoogsVoyagerStructures universal	site				overworld	single template	1	10x12	8	0		4		beds 1, workstations 1	48	22	12.7
+mvs:desert_pump	MoogsVoyagerStructures universal	scenery				overworld	single template	1	5x3	8	0		0		workstations 1	32	8	5.0
+mvs:desert_well	MoogsVoyagerStructures universal	scenery				overworld	single template	1	5x5	7	0		0		workstations 1	24	18	5.1
+mvs:diorite_and_deepslate_house	MoogsVoyagerStructures universal	site				overworld	single template	1	19x16	22	0		13			44	34	25.1
+mvs:diorite_tower	MoogsVoyagerStructures universal	scenery				overworld	jigsaw	2	~19x19	~24	0		26		villagers 1, villager pool, beds 1, workstations 2	50	38	-2.5
+mvs:duck	MoogsVoyagerStructures universal	scenery				overworld	single template	1	9x8	7	0		0			94	46	6.0
+mvs:fire_camp	MoogsVoyagerStructures universal	scenery				overworld	single template	1	7x8	2	0		0			32	17	5.1
+mvs:floating_islands	MoogsVoyagerStructures universal	site				overworld	single template	1	26x30	19	0		3			76	38	16.9
+mvs:flower_hole	MoogsVoyagerStructures universal	scenery				overworld	jigsaw	2	~27x27	~8	0		12		villagers 2, villager pool, workstations 1	46	28	-1.5
+mvs:fox_hut	MoogsVoyagerStructures universal	scenery				overworld	jigsaw	2	~5x5	~8	0		0			48	8	6.9
+mvs:gallows	MoogsVoyagerStructures universal	site				overworld	single template	1	8x11	9	0		4			36	28	12.5
+mvs:haystack	MoogsVoyagerStructures universal	site				overworld	jigsaw	2	6x6	5	0		2			16	7	8.1
+mvs:horse_campsite	MoogsVoyagerStructures universal	scenery				overworld	single template	1	9x6	3	0		0			19	17	5.2
+mvs:horse_pen	MoogsVoyagerStructures universal	site				overworld	jigsaw	3	~7x7	~6	0		1			38	26	8.8
+mvs:house	MoogsVoyagerStructures universal	scenery				overworld	jigsaw	2	~20x20	~17	0		24		villagers 1, villager pool, beds 1, workstations 3	38	31	-3.1
+mvs:jungle_log_pile	MoogsVoyagerStructures universal	scenery				overworld	single template	1	7x5	4	0		0			26	16	5.0
+mvs:jungle_palm_tree	MoogsVoyagerStructures universal	scenery				overworld	single template	1	16x16	26	0		0			18	13	10.3
+mvs:jungle_tower	MoogsVoyagerStructures universal	raid	3			overworld	jigsaw	3	~78x78	~47	4	(unset)	4			48	24	49.3
+mvs:jungle_tree	MoogsVoyagerStructures universal	scenery				overworld	single template	1	18x17	17	0		0			18	13	9.5
+mvs:jungle_well	MoogsVoyagerStructures universal	scenery				overworld	single template	1	5x5	7	0		0		workstations 1	24	18	5.1
+mvs:lamp_chest	MoogsVoyagerStructures universal	scenery				overworld	single template	1	10x13	6	0		0			45	14	6.6
+mvs:large_cart_1	MoogsVoyagerStructures universal	site				overworld	jigsaw	2	~11x11	~8	0		5		villagers 1, workstations 4	56	20	5.8
+mvs:large_cart_2	MoogsVoyagerStructures universal	site				overworld	jigsaw	2	~9x9	~8	0		4		villagers 1, workstations 4	56	20	3.8
+mvs:large_floating_island	MoogsVoyagerStructures universal	scenery				overworld	jigsaw	2	~26x26	~28	0		5		villagers 1, villager pool, beds 2, workstations 1	65	49	-8.1
+mvs:large_mushroom	MoogsVoyagerStructures universal	scenery				overworld	single template	1	13x13	12	0		0			98	36	7.8
+mvs:large_warped_tower	MoogsVoyagerStructures universal	site				overworld	single template	1	24x30	44	0		45			51	28	30.2
+mvs:lecturn_garden	MoogsVoyagerStructures universal	scenery				overworld	single template	1	10x12	3	0		0		workstations 1	36	16	6.1
+mvs:lil_house	MoogsVoyagerStructures universal	scenery				overworld	jigsaw	2	~11x11	~16	0		1		villagers 1, villager pool	34	20	-19.2
+mvs:log_ruin	MoogsVoyagerStructures universal	site				overworld	single template	1	30x30	13	0		3		beds 1	55	30	16.6
+mvs:medium_bamboo_cart	MoogsVoyagerStructures universal	scenery				overworld	jigsaw	2	~6x6	~4	0		0		villagers 1	12	8	-3.5
+mvs:medium_igloo_1	MoogsVoyagerStructures universal	scenery				overworld	jigsaw	2	~14x14	~7	0		3		villagers 1, villager pool	27	21	-17.1
+mvs:medium_igloo_2	MoogsVoyagerStructures universal	scenery				overworld	jigsaw	3	~21x21	~9	0		6		villagers 1, villager pool, beds 2	31	26	-8.7
+mvs:medium_oak_lantern	MoogsVoyagerStructures universal	scenery				overworld	single template	1	3x1	6	0		0			28	24	4.2
+mvs:mine_with_campsite	MoogsVoyagerStructures universal	scenery				overworld	jigsaw	3	~53x53	~15	1	(unset)	23		villagers 2, villager pool, beds 2	48	31	10.0
+mvs:mud_brick_house_1	MoogsVoyagerStructures universal	scenery				overworld	jigsaw	4	~24x24	~24	0		45		villagers 1, villager pool, beds 2, workstations 8	46	32	-0.6
+mvs:mushroom_pond	MoogsVoyagerStructures universal	site				overworld	jigsaw	2	~18x18	~8	0		1			48	12	11.8
+mvs:mushroom_statue	MoogsVoyagerStructures universal	scenery				overworld	single template	1	4x5	10	0		0			92	16	5.4
+mvs:mushroom_well	MoogsVoyagerStructures universal	scenery				overworld	single template	1	5x5	7	0		0		workstations 1	84	18	5.1
+mvs:nether_devil	MoogsVoyagerStructures universal	scenery				nether	single template	1	4x5	14	0		0			64	16	5.9
+mvs:nether_well	MoogsVoyagerStructures universal	scenery				nether	single template	1	5x5	7	0		0		workstations 1	48	30	5.1
+mvs:oak_log_pile	MoogsVoyagerStructures universal	scenery				overworld	single template	1	7x5	4	0		0			26	16	5.0
+mvs:oak_tree	MoogsVoyagerStructures universal	scenery				overworld	jigsaw	2	12x14	18	0		0			18	13	8.5
+mvs:oak_well	MoogsVoyagerStructures universal	scenery				overworld	single template	1	5x5	7	0		0		workstations 1	24	18	5.1
+mvs:ocean_tower	MoogsVoyagerStructures universal	raid	3			overworld	single template	1	32x30	44	14	(unset)	16			35	20	51.2
+mvs:orange_stall	MoogsVoyagerStructures universal	site				overworld	single template	1	9x10	9	0		3			32	16	11.0
+mvs:out_house	MoogsVoyagerStructures universal	site				overworld	jigsaw	2	~9x9	~7	0		1			48	30	9.4
+mvs:paths	MoogsVoyagerStructures universal	scenery				overworld	jigsaw	2	10x28	4	0		0			35	12	7.7
+mvs:pile	MoogsVoyagerStructures universal	site				overworld	jigsaw	3	7x6	5	0		1.7			13	7	7.7
+mvs:pink_stall	MoogsVoyagerStructures universal	site				overworld	single template	1	7x7	9	0		2			32	16	8.9
+mvs:prismarine_house_1	MoogsVoyagerStructures universal	scenery				overworld	jigsaw	5	~23x23	~22	2	(unset)	36		villagers 1, villager pool, beds 2	44	32	5.0
+mvs:prismarine_house_2	MoogsVoyagerStructures universal	site				overworld	jigsaw	4	~27x27	~21	1	(unset)	23		bell, beds 2, workstations 13	44	32	22.3
+mvs:railway	MoogsVoyagerStructures universal	site				overworld	jigsaw	11	~18x18	~5	0		2			46	27	15.8
+mvs:rare_well	MoogsVoyagerStructures universal	site				overworld	jigsaw	2	~12x12	~9	0		1			68	38	10.4
+mvs:red_stall	MoogsVoyagerStructures universal	site				overworld	single template	1	7x7	9	0		2			32	16	8.9
+mvs:red_tower	MoogsVoyagerStructures universal	raid	3			overworld	jigsaw	3	~58x58	~48	0		53			76	14	57.2
+mvs:rocky_well	MoogsVoyagerStructures universal	scenery				overworld	single template	1	5x5	7	0		0		workstations 1	24	18	5.1
+mvs:ruined_beacon	MoogsVoyagerStructures universal	scenery				overworld	single template	1	19x20	9	0		0			75	60	9.0
+mvs:shed	MoogsVoyagerStructures universal	site				overworld	single template	1	10x8	6	0		5			38	23	13.5
+mvs:small_acacia_lantern	MoogsVoyagerStructures universal	scenery				overworld	single template	1	2x1	5	0		0			24	12	4.0
+mvs:small_bamboo_lantern	MoogsVoyagerStructures universal	scenery				overworld	single template	1	2x1	5	0		0			24	12	4.0
+mvs:small_birch_lantern	MoogsVoyagerStructures universal	scenery				overworld	single template	1	2x1	5	0		0			24	12	4.0
+mvs:small_campfire_lantern	MoogsVoyagerStructures universal	scenery				overworld	single template	1	3x3	7	0		0		workstations 1	24	12	4.6
+mvs:small_cherry_lantern	MoogsVoyagerStructures universal	scenery				overworld	single template	1	2x1	5	0		0			24	12	4.0
+mvs:small_copper_well	MoogsVoyagerStructures universal	scenery				overworld	single template	1	7x7	5	0		0			24	18	5.4
+mvs:small_dark_oak_lantern	MoogsVoyagerStructures universal	scenery				overworld	single template	1	2x1	5	0		0			24	12	4.0
+mvs:small_igloo	MoogsVoyagerStructures universal	site				overworld	jigsaw	2	~12x12	~5	1	(unset)	2		beds 1	31	26	14.3
+mvs:small_jungle_lantern	MoogsVoyagerStructures universal	scenery				overworld	single template	1	2x1	5	0		0			24	12	4.0
+mvs:small_mangrove_lantern	MoogsVoyagerStructures universal	scenery				overworld	single template	1	2x1	5	0		0			24	12	4.0
+mvs:small_oak_lantern	MoogsVoyagerStructures universal	scenery				overworld	single template	1	2x1	5	0		0			24	12	4.0
+mvs:small_oak_pond	MoogsVoyagerStructures universal	site				overworld	jigsaw	2	~20x20	~8	0		2			35	12	13.7
+mvs:small_pillager_tower	MoogsVoyagerStructures universal	raid	1			overworld	single template	1	13x13	27	2	(unset)	6		bell	34	28	14.6
+mvs:small_ruin	MoogsVoyagerStructures universal	site				overworld	single template	1	17x14	14	0		1			38	26	10.1
+mvs:small_ship	MoogsVoyagerStructures universal	scenery				overworld	jigsaw	2	~15x15	~10	0		2		villagers 1, villager pool	34	28	-18.1
+mvs:small_spruce_lantern	MoogsVoyagerStructures universal	scenery				overworld	single template	1	2x1	5	0		0			24	12	4.0
+mvs:small_swamp_house	MoogsVoyagerStructures universal	site				overworld	single template	1	10x9	11	0		1		beds 1, workstations 1	78	20	8.2
+mvs:small_tower_well	MoogsVoyagerStructures universal	scenery				overworld	single template	1	3x6	7	0		0		workstations 1	23	15	4.9
+mvs:small_well	MoogsVoyagerStructures universal	scenery				overworld	single template	1	8x6	5	0		0			24	18	5.4
+mvs:snowy_dog_hut	MoogsVoyagerStructures universal	scenery				overworld	jigsaw	2	~6x6	~4	0		0			28	24	6.6
+mvs:snowy_fossil	MoogsVoyagerStructures universal	scenery				overworld	single template	1	11x12	12	0		0			26	13	7.4
+mvs:snowy_well	MoogsVoyagerStructures universal	scenery				overworld	single template	1	5x5	7	0		0		workstations 1	24	18	5.1
+mvs:spruce_log_pile	MoogsVoyagerStructures universal	scenery				overworld	single template	1	7x5	4	0		0			26	16	5.0
+mvs:spruce_tree	MoogsVoyagerStructures universal	scenery				overworld	jigsaw	2	9x10	21	0		0			18	13	8.0
+mvs:spruce_well	MoogsVoyagerStructures universal	scenery				overworld	single template	1	5x5	7	0		0		workstations 1	24	18	5.1
+mvs:statue_ruins	MoogsVoyagerStructures universal	scenery				overworld	single template	1	9x9	7	0		0			38	30	6.1
+mvs:stone_fountain	MoogsVoyagerStructures universal	scenery				overworld	single template	1	7x8	4	0		0			36	12	5.4
+mvs:stone_pillars	MoogsVoyagerStructures universal	site				overworld	single template	1	15x16	10	0		1		workstations 1	42	36	9.6
+mvs:stone_rock	MoogsVoyagerStructures universal	scenery				overworld	jigsaw	6	5x5	4	0		0			18	13	4.8
+mvs:sunzi_gate	MoogsVoyagerStructures universal	site				overworld	single template	1	11x17	17	0		5		workstations 1	54	20	16.0
+mvs:tall_house	MoogsVoyagerStructures universal	scenery				overworld	jigsaw	2	~26x26	~21	0		22		villagers 2, villager pool, workstations 2	42	34	-0.8
+mvs:tree_monument	MoogsVoyagerStructures universal	scenery				overworld	single template	1	37x37	11	0		0			76	65	13.6
+mvs:villager_statue	MoogsVoyagerStructures universal	scenery				overworld	single template	1	6x5	12	0		0		villager pool	56	40	-24.1
+mvs:warped_house	MoogsVoyagerStructures universal	site				overworld	single template	1	19x17	12	0		23		bell, beds 2, workstations 1	43	22	14.0
+mvs:well	MoogsVoyagerStructures universal	site				overworld	jigsaw	3	~6x6	~6	0		0.5			24	18	7.7
+mvs:wheat_grain_bin	MoogsVoyagerStructures universal	site				overworld	single template	1	7x7	13	0		2			26	14	9.4
+mvs:windmill	MoogsVoyagerStructures universal	scenery				overworld	single template	1	5x6	9	0		0		workstations 1	26	14	5.5
+mvs:wooden_wheat_farm	MoogsVoyagerStructures universal	scenery				overworld	jigsaw	2	~17x17	~5	0		4		villagers 2, villager pool, workstations 2	26	14	-13.1
+mowziesmobs:frostmaw_spawn	Mowzie's Mobs	site		yes	boss in the open, no dungeon around it	overworld	single template (code)	1	6x7	5	0		0	mowziesmobs:frostmaw		25	8	31.2
+mowziesmobs:monastery	Mowzie's Mobs	raid	5			overworld	code-built	111	~79x79 (all 111 pieces)	~40	2	mowziesmobs:bluff	13	mowziesmobs:sculptor		25	8	84.8
+mowziesmobs:umvuthana_grove	Mowzie's Mobs	raid	2	yes	boss only hinted by a block or marker	overworld	code-built	14	~32x32 (all 14 pieces)	~17	0		0	marker umvuthi		25	8	33.9
+mowziesmobs:wrought_chamber	Mowzie's Mobs	site		yes	boss in the open, no dungeon around it	overworld	single template (code)	1	19x19	7	0		0	mowziesmobs:ferrous_wroughtnaut		15	5	34.6
+nullscape:dragon_skeleton	Nullscape	scenery				end	jigsaw	8	55x44	47	0		0			22	12	21.2
+nullscape:rift	Nullscape	scenery				end	jigsaw	2	17x17	2	0		0			20	12	7.5
+repurposed_structures:ancient_city_end	Repurposed Structures	site				end	jigsaw	57	~110x110	~31	0.1	minecraft:endermite	5.2			88	46	49.1
+repurposed_structures:ancient_city_nether	Repurposed Structures	raid	3			nether	jigsaw	57	~110x110	~32	0.1	minecraft:magma_cube	5			400	250	53.8
+repurposed_structures:ancient_city_ocean	Repurposed Structures	raid	3			overworld	jigsaw	59	~110x110	~31	0		5.5		workstations 1.3	170	100	59.1
+repurposed_structures:bastion_underground	Repurposed Structures	site				overworld	jigsaw	162	~108x108	~48	0.6	minecraft:skeleton	12			135	75	59.8
+repurposed_structures:city_nether	Repurposed Structures	raid	2	yes	score on the raid/site line	nether	jigsaw	42	~30x30	~21	0		2			100	50	30.3
+repurposed_structures:city_overworld	Repurposed Structures	scenery				overworld	jigsaw	45	~34x34	~21	0		7.5		villagers 4.1, villager pool, bell, beds 5.1, workstations 5.4	140	80	4.0
+repurposed_structures:fortress_jungle	Repurposed Structures	raid	3			overworld	jigsaw	17	~95x95	~17	3	minecraft:silverfish	8.1			50	25	58.9
+repurposed_structures:igloo_grassy	Repurposed Structures	scenery				overworld	jigsaw	6	~9x9	~26	0		0.3		beds 1	36	18	10.4
+repurposed_structures:igloo_mangrove	Repurposed Structures	scenery				overworld	jigsaw	6	~9x9	~26	0		0.3		beds 1, workstations 1	36	18	10.5
+repurposed_structures:igloo_mushroom	Repurposed Structures	scenery				overworld	jigsaw	6	~9x9	~26	0		0.3		beds 1	36	18	10.2
+repurposed_structures:igloo_stone	Repurposed Structures	scenery				overworld	jigsaw	6	~9x9	~26	0		0.3		beds 1, workstations 1	36	18	10.4
+repurposed_structures:mansion_birch	Repurposed Structures	raid	3			overworld	code-built	74	~82x82 (all 74 pieces)	~22	1	minecraft:spider	79			225	110	53.1
+repurposed_structures:mansion_desert	Repurposed Structures	raid	3			overworld	code-built	74	~82x82 (all 74 pieces)	~22	1	minecraft:spider	79			225	110	53.1
+repurposed_structures:mansion_jungle	Repurposed Structures	raid	3			overworld	code-built	74	~82x82 (all 74 pieces)	~22	1	minecraft:spider	79			225	110	53.1
+repurposed_structures:mansion_mangrove	Repurposed Structures	raid	3			overworld	code-built	74	~82x82 (all 74 pieces)	~22	1	minecraft:spider	79			120	50	53.1
+repurposed_structures:mansion_oak	Repurposed Structures	raid	3			overworld	code-built	74	~82x82 (all 74 pieces)	~22	1	minecraft:spider	79			225	110	53.1
+repurposed_structures:mansion_savanna	Repurposed Structures	raid	3			overworld	code-built	74	~82x82 (all 74 pieces)	~22	1	minecraft:spider	79			225	110	53.1
+repurposed_structures:mansion_snowy	Repurposed Structures	raid	3			overworld	code-built	74	~82x82 (all 74 pieces)	~22	1	minecraft:spider	78			225	110	53.1
+repurposed_structures:mansion_taiga	Repurposed Structures	raid	3			overworld	code-built	74	~82x82 (all 74 pieces)	~22	1	minecraft:spider	79			225	110	53.1
+repurposed_structures:mineshaft_basalt	Repurposed Structures	raid	3			nether	jigsaw	14	~94x94	~10	12	minecraft:cave_spider	0			1	0	56.7
+repurposed_structures:mineshaft_birch	Repurposed Structures	raid	3			overworld	jigsaw	14	~94x94	~10	12	minecraft:cave_spider	0			1	0	56.7
+repurposed_structures:mineshaft_crimson	Repurposed Structures	raid	3			nether	jigsaw	14	~94x94	~10	12	minecraft:cave_spider	0			1	0	56.7
+repurposed_structures:mineshaft_dark_forest	Repurposed Structures	raid	3			overworld	jigsaw	14	~94x94	~10	12	minecraft:cave_spider	0			1	0	56.7
+repurposed_structures:mineshaft_desert	Repurposed Structures	raid	3			overworld	jigsaw	14	~94x94	~10	12	minecraft:cave_spider	0			1	0	56.7
+repurposed_structures:mineshaft_end	Repurposed Structures	raid	3			end	jigsaw	15	~94x94	~10	22	minecraft:cave_spider	0			1	0	56.7
+repurposed_structures:mineshaft_icy	Repurposed Structures	raid	3			overworld	jigsaw	15	~94x94	~10	12	minecraft:cave_spider	0			1	0	56.7
+repurposed_structures:mineshaft_jungle	Repurposed Structures	raid	3			overworld	jigsaw	14	~94x94	~10	12	minecraft:cave_spider	0			1	0	56.7
+repurposed_structures:mineshaft_nether	Repurposed Structures	raid	3			nether	jigsaw	14	~94x94	~10	12	minecraft:cave_spider	0			1	0	56.7
+repurposed_structures:mineshaft_ocean	Repurposed Structures	raid	3			overworld	jigsaw	14	~94x94	~10	12	minecraft:cave_spider	0			1	0	56.7
+repurposed_structures:mineshaft_savanna	Repurposed Structures	raid	3			overworld	jigsaw	14	~94x94	~10	12	minecraft:cave_spider	0			1	0	56.7
+repurposed_structures:mineshaft_soul	Repurposed Structures	raid	3			nether	jigsaw	14	~94x94	~10	12	minecraft:cave_spider	0			1	0	56.7
+repurposed_structures:mineshaft_stone	Repurposed Structures	raid	3			overworld	jigsaw	14	~94x94	~10	12	minecraft:cave_spider	0			1	0	56.7
+repurposed_structures:mineshaft_swamp	Repurposed Structures	raid	3			overworld	jigsaw	14	~94x94	~10	12	minecraft:cave_spider	0			1	0	56.7
+repurposed_structures:mineshaft_taiga	Repurposed Structures	raid	3			overworld	jigsaw	14	~94x94	~10	12	minecraft:cave_spider	0			1	0	56.7
+repurposed_structures:mineshaft_warped	Repurposed Structures	raid	3			nether	jigsaw	14	~94x94	~10	12	minecraft:cave_spider	0			1	0	56.7
+repurposed_structures:monument_desert	Repurposed Structures	raid	3			overworld	code-built	23	~68x68 (all 23 pieces)	~22	0		8			91	41	53.8
+repurposed_structures:monument_icy	Repurposed Structures	raid	3			overworld	code-built	23	~68x68 (all 23 pieces)	~22	0		8			91	41	53.8
+repurposed_structures:monument_jungle	Repurposed Structures	raid	3			overworld	code-built	23	~68x68 (all 23 pieces)	~22	0		8			91	41	53.8
+repurposed_structures:monument_nether	Repurposed Structures	raid	3			nether	code-built	23	~68x68 (all 23 pieces)	~22	0		8			320	140	53.8
+repurposed_structures:outpost_badlands	Repurposed Structures	site			an outpost or camp: a site by the owner's definition	overworld	jigsaw	11	~50x50	~30	0		2			49	24	40.5
+repurposed_structures:outpost_basalt	Repurposed Structures	site			an outpost or camp: a site by the owner's definition	nether	jigsaw	12	~51x51	~30	0		4		workstations 3.2	65	25	44.6
+repurposed_structures:outpost_birch	Repurposed Structures	site			an outpost or camp: a site by the owner's definition	overworld	jigsaw	11	~50x50	~30	0		2			49	24	40.5
+repurposed_structures:outpost_crimson	Repurposed Structures	site			an outpost or camp: a site by the owner's definition	nether	jigsaw	12	~51x51	~30	0		4		workstations 3.2	65	25	44.6
+repurposed_structures:outpost_desert	Repurposed Structures	site			an outpost or camp: a site by the owner's definition	overworld	jigsaw	11	~50x50	~30	0		2			49	24	40.5
+repurposed_structures:outpost_end	Repurposed Structures	raid	3			end	jigsaw	12	~64x64	~30	0		4			61	30	47.8
+repurposed_structures:outpost_giant_tree_taiga	Repurposed Structures	site			an outpost or camp: a site by the owner's definition	overworld	jigsaw	11	~50x50	~30	0		2			49	24	40.5
+repurposed_structures:outpost_icy	Repurposed Structures	site			an outpost or camp: a site by the owner's definition	overworld	jigsaw	11	~50x50	~30	0		2			49	24	40.5
+repurposed_structures:outpost_jungle	Repurposed Structures	site			an outpost or camp: a site by the owner's definition	overworld	jigsaw	11	~50x50	~30	0		2			49	24	40.5
+repurposed_structures:outpost_mangrove	Repurposed Structures	site			an outpost or camp: a site by the owner's definition	overworld	jigsaw	12	~50x50	~30	0		2			49	24	40.8
+repurposed_structures:outpost_nether_brick	Repurposed Structures	site			an outpost or camp: a site by the owner's definition	nether	jigsaw	12	~51x51	~30	0		4		workstations 3.2	65	25	44.6
+repurposed_structures:outpost_oak	Repurposed Structures	site			an outpost or camp: a site by the owner's definition	overworld	jigsaw	11	~50x50	~30	0		2			49	24	40.5
+repurposed_structures:outpost_ocean	Repurposed Structures	site				overworld	jigsaw	11	~50x50	~25	0		2			67	32	33.4
+repurposed_structures:outpost_savanna	Repurposed Structures	site			an outpost or camp: a site by the owner's definition	overworld	jigsaw	11	~50x50	~30	0		2			49	24	40.5
+repurposed_structures:outpost_snowy	Repurposed Structures	site			an outpost or camp: a site by the owner's definition	overworld	jigsaw	11	~50x50	~30	0		2			49	24	40.5
+repurposed_structures:outpost_soul	Repurposed Structures	site			an outpost or camp: a site by the owner's definition	nether	jigsaw	12	~51x51	~30	0		4		workstations 3.2	65	25	44.6
+repurposed_structures:outpost_taiga	Repurposed Structures	site			an outpost or camp: a site by the owner's definition	overworld	jigsaw	11	~50x50	~30	0		2			49	24	40.5
+repurposed_structures:outpost_warped	Repurposed Structures	site			an outpost or camp: a site by the owner's definition	nether	jigsaw	12	~51x51	~30	0		4		workstations 3.2	65	25	44.6
+repurposed_structures:pyramid_badlands	Repurposed Structures	raid	1			overworld	jigsaw	2	~22x22	~15	2	minecraft:husk	4			52	29	24.2
+repurposed_structures:pyramid_dark_forest	Repurposed Structures	site				overworld	jigsaw	2	~23x23	~15	0		10			52	29	27.3
+repurposed_structures:pyramid_end	Repurposed Structures	raid	2			end	jigsaw	2	~24x24	~15	4	minecraft:endermite	5			68	34	38.1
+repurposed_structures:pyramid_flower_forest	Repurposed Structures	raid	2			overworld	jigsaw	2	~30x30	~15	0		4			52	29	30.1
+repurposed_structures:pyramid_giant_tree_taiga	Repurposed Structures	site				overworld	jigsaw	2	~22x22	~15	0		4			52	29	18.2
+repurposed_structures:pyramid_icy	Repurposed Structures	site				overworld	jigsaw	2	~24x24	~15	0		4			52	29	18.6
+repurposed_structures:pyramid_jungle	Repurposed Structures	site				overworld	jigsaw	3	~46x46	~16	0		4			52	29	31.5
+repurposed_structures:pyramid_mushroom	Repurposed Structures	site				overworld	jigsaw	2	~23x23	~15	0		4			35	15	18.3
+repurposed_structures:pyramid_nether	Repurposed Structures	raid	1			nether	single template	1	21x21	13	2	minecraft:zombified_piglin	1			45	23	17.4
+repurposed_structures:pyramid_ocean	Repurposed Structures	site				overworld	jigsaw	2	~24x24	~15	0		4			52	29	22.6
+repurposed_structures:pyramid_snowy	Repurposed Structures	raid	1			overworld	jigsaw	2	~22x22	~15	2	minecraft:stray	4			52	29	24.2
+repurposed_structures:ruined_portal_end	Repurposed Structures	site				end	jigsaw	2	14x17	23	0		1			57	23	11.2
+repurposed_structures:ruins_land_cold	Repurposed Structures	site				overworld	jigsaw	13	~32x32	~16	0		4.1			68	30	25.4
+repurposed_structures:ruins_land_hot	Repurposed Structures	site				overworld	jigsaw	13	~25x25	~11	0		4			68	30	22.6
+repurposed_structures:ruins_land_icy	Repurposed Structures	site				overworld	jigsaw	13	~32x32	~16	0		4.1			68	30	25.4
+repurposed_structures:ruins_land_warm	Repurposed Structures	site				overworld	jigsaw	13	~32x32	~16	0		4.1			68	30	25.4
+repurposed_structures:ruins_nether	Repurposed Structures	site				nether	jigsaw	5	~52x52	~16	0		9.6			36	3	39.6
+repurposed_structures:shipwreck_crimson	Repurposed Structures	site				nether	jigsaw	1	27x38	24	0		4			21	11	24.0
+repurposed_structures:shipwreck_end	Repurposed Structures	site				end	jigsaw	18	9x28	9	0		2.1			24	12	11.3
+repurposed_structures:shipwreck_nether_bricks	Repurposed Structures	site				nether	jigsaw	1	13x29	24	0		2			21	11	19.9
+repurposed_structures:shipwreck_warped	Repurposed Structures	site				nether	jigsaw	1	27x38	24	0		4			21	11	24.0
+repurposed_structures:stronghold_end	Repurposed Structures	raid	4			end	jigsaw	23	~90x90	~35	16	minecraft:endermite	51			100	55	84.0
+repurposed_structures:stronghold_nether	Repurposed Structures	raid	4			nether	jigsaw	22	~90x90	~11	16	minecraft:blaze	44			135	60	71.6
+repurposed_structures:temple_nether_basalt	Repurposed Structures	raid	1			nether	single template	1	12x15	15	1	minecraft:magma_cube	5			33	16	18.7
+repurposed_structures:temple_nether_crimson	Repurposed Structures	raid	1			nether	single template	1	12x15	14	1	minecraft:zoglin	7			33	16	21.6
+repurposed_structures:temple_nether_soul	Repurposed Structures	raid	1			nether	single template	1	12x15	14	1	minecraft:skeleton	7			33	16	21.6
+repurposed_structures:temple_nether_warped	Repurposed Structures	raid	1			nether	single template	1	12x15	14	1	minecraft:strider	11			33	16	26.1
+repurposed_structures:temple_nether_wasteland	Repurposed Structures	raid	1			nether	single template	1	12x15	14	1	minecraft:zombified_piglin	6			33	16	20.1
+repurposed_structures:temple_ocean	Repurposed Structures	site				overworld	single template	1	12x15	14	0		3			51	29	12.6
+repurposed_structures:temple_taiga	Repurposed Structures	site				overworld	single template	1	12x15	14	0		4			51	29	14.1
+repurposed_structures:village_badlands	Repurposed Structures	scenery				overworld	jigsaw	175	~93x93	~32	0		10		villagers 5.2, villager pool, bell, beds 9.7, workstations 20	50	25	24.2
+repurposed_structures:village_bamboo	Repurposed Structures	scenery				overworld	jigsaw	97	~95x95	~32	0		8.4		villagers 5.3, villager pool, bell, beds 11, workstations 12	50	25	22.5
+repurposed_structures:village_birch	Repurposed Structures	scenery				overworld	jigsaw	106	~94x94	~32	0		9.2		villagers 5.8, villager pool, bell, beds 16, workstations 14	50	25	23.3
+repurposed_structures:village_cherry	Repurposed Structures	scenery				overworld	jigsaw	94	~100x100	~32	0		17		villagers 10, villager pool, bell, beds 26, workstations 20	50	25	25.9
+repurposed_structures:village_crimson	Repurposed Structures	raid	3	yes	named a village but hostile	nether	jigsaw	113	~94x94	~14	0		7.7		bell, workstations 16	53	27	48.7
+repurposed_structures:village_dark_forest	Repurposed Structures	scenery				overworld	jigsaw	106	~94x94	~32	0		8.9		villagers 5.2, villager pool, bell, beds 15, workstations 12	50	25	22.9
+repurposed_structures:village_giant_taiga	Repurposed Structures	scenery				overworld	jigsaw	93	~94x94	~32	0		7		villagers 6.4, villager pool, bell, beds 21, workstations 13	50	25	20.0
+repurposed_structures:village_jungle	Repurposed Structures	scenery				overworld	jigsaw	97	~95x95	~32	0		8.7		villagers 5.3, villager pool, bell, beds 11, workstations 12	50	25	22.9
+repurposed_structures:village_mountains	Repurposed Structures	scenery				overworld	jigsaw	94	~100x100	~32	0		18		villagers 10, villager pool, bell, beds 26, workstations 20	50	25	25.9
+repurposed_structures:village_mushroom	Repurposed Structures	scenery				overworld	jigsaw	126	~94x94	~32	0		8.9		villagers 5.9, villager pool, bell, beds 17, workstations 14	35	15	22.8
+repurposed_structures:village_oak	Repurposed Structures	scenery				overworld	jigsaw	106	~94x94	~32	0		9.2		villagers 5.8, villager pool, bell, beds 16, workstations 14	50	25	23.2
+repurposed_structures:village_ocean	Repurposed Structures	raid	4	yes	named a village but hostile	overworld	jigsaw	67	~94x94	~13	0		12		workstations 14	50	25	62.0
+repurposed_structures:village_swamp	Repurposed Structures	scenery				overworld	jigsaw	92	~94x94	~32	0		15		villagers 8.8, villager pool, bell, beds 25, workstations 15	50	25	24.5
+repurposed_structures:village_warped	Repurposed Structures	raid	3	yes	named a village but hostile	nether	jigsaw	113	~94x94	~14	0		7.7		bell, workstations 16	53	27	48.8
+repurposed_structures:witch_hut_birch	Repurposed Structures	site				overworld	single template	1	7x9	8	0		0			53	26	7.0
+repurposed_structures:witch_hut_dark_forest	Repurposed Structures	site				overworld	single template	1	7x9	8	0		0			53	26	7.0
+repurposed_structures:witch_hut_giant_tree_taiga	Repurposed Structures	site				overworld	single template	1	7x9	8	0		0			53	26	7.0
+repurposed_structures:witch_hut_mangrove	Repurposed Structures	site				overworld	single template	1	7x9	8	0		0			53	26	7.0
+repurposed_structures:witch_hut_oak	Repurposed Structures	site				overworld	single template	1	7x9	8	0		0			53	26	7.0
+repurposed_structures:witch_hut_taiga	Repurposed Structures	site				overworld	single template	1	7x9	8	0		0			53	26	7.0
+sgexpansion:abyssal_vault	Silent Gear Expansion	raid	5	yes	no piece data (built by code); the mod tags one boss per place	overworld	code-built	0			0		0			28	10	0.0
+sgexpansion:drowned_reliquary	Silent Gear Expansion	raid	5	yes	no piece data (built by code); the mod tags one boss per place	overworld	code-built	0			0		0			32	12	0.0
+sgexpansion:infernal_forge	Silent Gear Expansion	raid	5	yes	no piece data (built by code); the mod tags one boss per place	nether	code-built	0			0		0			26	10	0.0
+sgexpansion:storm_spire	Silent Gear Expansion	raid	5	yes	no piece data (built by code); the mod tags one boss per place	overworld	code-built	0			0		0			36	14	0.0
+species:libra	Species	scenery				overworld	single template (code)	1	13x5	10	0		0			64	16	6.3
+species:paleontology_dig_site	Species	scenery				overworld	code-built	13	~42x42 (all 13 pieces)	~14	0		0		beds 1	10	5	23.8
+species:spectralibur_chamber	Species	scenery				overworld	single template (code)	1	29x29	29	0		0			80	15	13.9
+species:wraptor_coop	Species	scenery				nether	code-built	7	~16x16 (all 7 pieces)	~5	0		0			32	8	13.6
+stellarity:campsite	Stellarity	site				end	jigsaw	2	20x17	10	0		6.4		workstations 1.6	20	15	18.5
+stellarity:chapel_of_light	Stellarity	site				end	jigsaw	22	~111x111	~13	0		26			21	20	53.6
+stellarity:desert_ruin	Stellarity	scenery				end	jigsaw	7	8x9	7	0		0			20	15	6.0
+stellarity:fishing_hut	Stellarity	site				end	jigsaw	6	~17x17	~28	0		3.5			20	15	19.0
+stellarity:fossil	Stellarity	scenery				overworld	code-built	2	~32x32 (all 2 pieces)	~5	0		0			2	1	13.3
+stellarity:obsidian_spike	Stellarity	scenery				end	jigsaw	5	5x5	30	0		0			12	10	8.0
+stellarity:old_stronghold	Stellarity	raid	3	yes	the vanilla stronghold builder reused; graded from knowledge	overworld	code-built	0			0		0					0.0
+stellarity:return_gateway	Stellarity	scenery				end+overworld	single template	1	5x5	13	0		0			35	25	5.9
+stellarity:shipwreck/dunes	Stellarity	site				end	jigsaw	8	39x11	25	0		3		workstations 0.9	27	20	15.8
+stellarity:shipwreck/normal	Stellarity	site				end	jigsaw	8	39x11	25	0		3		workstations 0.9	27	20	15.8
+stellarity:village	Stellarity	scenery				end	jigsaw	71	~118x118	~41	0		19		villagers 8.7, villager pool, bell, beds 10, workstations 7.6	25	24	27.1
+minecraft:end_city	Stellarity (replaces vanilla)	raid	3		a proper dungeon	end	code-built	20	~55x55 (all 20 pieces)	~32	0		0			25	24	29.8
+structory:abandoned_camp	Structory	site				overworld	jigsaw	5	~13x13	~8	0		1.8		workstations 0.8	44	14	10.1
+structory:abandoned_chapel	Structory	site				overworld	jigsaw	6	~36x36	~18	0		24		bell, workstations 2	44	14	25.1
+structory:boat	Structory	scenery				overworld	jigsaw	5	~21x21	~7	0		4		villager pool	44	14	-15.3
+structory:dense_forest_ruin	Structory	site				overworld	jigsaw	3	19x15	18	0.3	minecraft:spider	2.7			42	16	14.5
+structory:firetower	Structory	scenery				overworld	jigsaw	4	~16x16	~26	0		1		villager pool, beds 1, workstations 1	44	14	-16.2
+structory:graveyard	Structory	site				overworld	jigsaw	2	23x24	6	0		9.5			44	14	23.9
+structory:jungle_ruin	Structory	site				overworld	jigsaw	3	17x25	11	0.3	minecraft:zombie	0.5			30	10	11.2
+structory:northern_ruin	Structory	scenery				overworld	jigsaw	18	~42x42	~11	0		0			30	16	23.8
+structory:old_manor	Structory	scenery				overworld	jigsaw	15	~51x51	~25	1	minecraft:spider	41		bell, beds 3, workstations 8	42	16	25.8
+structory:outcast_villager_desert	Structory	scenery				overworld	jigsaw	7	~16x16	~19	0		5.3		villager pool	44	14	-10.9
+structory:outcast_villager_grassy	Structory	scenery				overworld	jigsaw	11	~40x40	~18	0		8.2		villagers 0.7, villager pool, beds 1.2, workstations 1.7	44	14	-0.8
+structory:ruin_grassy	Structory	scenery				overworld	jigsaw	17	~30x30	~15	0		5.6		villager pool	44	14	-6.4
+structory:swamp_ruin	Structory	site				overworld	jigsaw	37	~67x67	~29	0		6.9			23	10	42.8
+structory:taiga_ruin_surface	Structory	site				overworld	jigsaw	8	12x14	13	0		0.5			30	16	8.6
+structory:taiga_ruin_underground	Structory	raid	2			overworld	jigsaw	25	~21x21	~17	0		6.9		beds 0.9	30	16	33.6
+structory_towers:ancient_temple	Structory: Towers	site				overworld	jigsaw	3	~11x11	~29	0		5		workstations 1	40	10	19.9
+structory_towers:end/end_tower	Structory: Towers	site				end	jigsaw	4	~11x11	~35	0		1			82	10	14.7
+structory_towers:engineer_tower	Structory: Towers	site				overworld	jigsaw	3	~11x11	~29	0		8		beds 1	40	10	24.4
+structory_towers:farmer_outpost	Structory: Towers	site				overworld	jigsaw	3	~11x11	~28	0		9		beds 1	40	10	25.8
+structory_towers:foraging_outpost	Structory: Towers	site				overworld	jigsaw	3	~11x11	~29	0		8		workstations 2	40	10	24.4
+structory_towers:great_toadstool	Structory: Towers	site				overworld	jigsaw	3	~17x17	~17	0		1			40	10	13.9
+structory_towers:lighthouse	Structory: Towers	site				overworld	jigsaw	3	~11x11	~36	0		6		beds 1	40	10	22.3
+structory_towers:mirage_outpost	Structory: Towers	site				overworld	jigsaw	3	~11x11	~44	0		9		beds 1	55	16	27.8
+structory_towers:nether/fortress_tower	Structory: Towers	site				nether	jigsaw	3	~11x11	~29	0		1			33	10	13.9
+structory_towers:nether/strange_outpost	Structory: Towers	site				nether	jigsaw	3	~11x11	~40	0		13		beds 1, workstations 1	33	10	28.8
+structory_towers:nether/warped_outpost	Structory: Towers	site				nether	jigsaw	4	~13x13	~54	0		9		workstations 1	33	10	29.7
+structory_towers:nomad_outpost	Structory: Towers	site				overworld	jigsaw	3	~11x11	~29	0		9		beds 1, workstations 4	40	10	25.9
+structory_towers:ocean_pillar	Structory: Towers	site				overworld	jigsaw	3	~11x11	~26	0		6			40	10	21.0
+structory_towers:overgrown_mangrove	Structory: Towers	site				overworld	jigsaw	3	~11x11	~30	0		7			40	10	23.0
+structory_towers:pillager_lookout	Structory: Towers	site				overworld	jigsaw	3	~11x11	~26	0		5		beds 1, workstations 2	55	16	19.5
+structory_towers:quarter_outpost	Structory: Towers	site				overworld	jigsaw	3	~11x11	~40	0		7			40	10	24.3
+structory_towers:sacred_relic_temple	Structory: Towers	site				overworld	jigsaw	3	~11x11	~33	0		11		beds 1	55	16	27.9
+structory_towers:small_firetower	Structory: Towers	site				overworld	jigsaw	3	~11x11	~29	0		7		beds 1	40	10	22.9
+structory_towers:taiga_outpost	Structory: Towers	site				overworld	jigsaw	4	~11x11	~33	0		9		beds 1	40	10	26.4
+structory_towers:warped_greatsword	Structory: Towers	site				overworld	jigsaw	3	~11x11	~28	0		1			80	42	13.8
+structory_towers:wizard_tower	Structory: Towers	site				overworld	jigsaw	3	~17x17	~29	0		6		beds 1, workstations 2	40	10	22.1
+subsurface:cave_blocker	subsurface	scenery			no template pieces, only placed features	overworld	jigsaw	0	~0x0		0		0			15	10	0.0
+subsurface:coral_caves	subsurface	scenery				overworld	jigsaw	1	1x1	4	0		0			1	0	3.8
+subsurface:foliage_caves	subsurface	scenery				overworld	jigsaw	1	1x1	11	0		0			1	0	4.6
+subsurface:fungal_caves	subsurface	scenery				overworld	jigsaw	1	1x1	8	0		0			1	0	4.3
+subsurface:icicle_caves	subsurface	scenery				overworld	jigsaw	1	1x1	5	0		0			1	0	3.9
+subsurface:mesa_caves	subsurface	scenery				overworld	jigsaw	1	1x1	7	0		0			1	0	4.1
+subsurface:quartz_canyons	subsurface	scenery				nether	jigsaw	1	1x1	4	0		0			1	0	3.8
+subsurface:sand_caves	subsurface	scenery				overworld	jigsaw	1	1x1	4	0		0			1	0	3.8
+subsurface:soul_canyons	subsurface	scenery				nether	jigsaw	1	1x1	7	0		0			1	0	4.1
+subsurface:swamp_caves	subsurface	scenery				overworld	jigsaw	1	1x1	6	0		0			1	0	4.0
+subsurface:underground_forest	subsurface	scenery				overworld	jigsaw	1	1x1	7	0		0			1	0	4.1
+subsurface:underground_taiga	subsurface	scenery				overworld	jigsaw	1	1x1	9	0		0			1	0	4.4
+supplementaries:galleon	Supplementaries	site				overworld	jigsaw	17	~47x47	~37	0		7.4		beds 1.1, workstations 1.7	31	19	32.3
+supplementaries:road_sign	Supplementaries	scenery				overworld	jigsaw	1	7x7	7	0		0			19	10	5.6
+terralith:desert_outpost	Terralith	site				overworld	single template	1	25x27	16	0		7		beds 1, workstations 1	27	15	22.0
+terralith:fortified_desert_village	Terralith	scenery				overworld	jigsaw	35	~105x105	~30	0.2	minecraft:zombie	62		villager pool, bell, beds 33, workstations 20	46	18	26.4
+terralith:fortified_village	Terralith	scenery				overworld	jigsaw	34	~105x105	~40	0		63		villager pool, bell, beds 30, workstations 35	46	18	27.0
+terralith:glacial_hut	Terralith	scenery				overworld	jigsaw	3	10x15	21	0		4.3		villager pool, beds 1, workstations 1.7	27	15	-14.8
+terralith:igloo	Terralith	site				overworld	single template	1	7x8	5	0		1		beds 1	27	15	7.0
+terralith:mage_complex	Terralith	raid	2			overworld	jigsaw	11	~29x29	~58	0		5		workstations 1.2	28	16	42.8
+terralith:mage_tower	Terralith	raid	2			overworld	jigsaw	5	~24x24	~58	0		4		workstations 1	28	16	35.8
+terralith:mage_tower_autumn	Terralith	raid	2			overworld	jigsaw	5	~24x24	~58	0		4		workstations 1	28	16	35.8
+terralith:mage_tower_spring	Terralith	raid	2			overworld	jigsaw	5	~24x24	~58	0		4		workstations 1	28	16	35.8
+terralith:mage_tower_summer	Terralith	raid	2			overworld	jigsaw	5	~24x24	~58	0		4		workstations 1	28	16	35.8
+terralith:mage_tower_winter	Terralith	raid	2			overworld	jigsaw	5	~24x24	~58	0		4		workstations 1	28	16	35.8
+terralith:rubble_desert	Terralith	scenery				overworld	jigsaw	3	5x5	10	0		0.3			26	20	5.9
+terralith:rubble_forest	Terralith	scenery				overworld	jigsaw	3	5x5	10	0		0.3			26	20	5.9
+terralith:rubble_jungle	Terralith	scenery				overworld	jigsaw	3	5x5	10	0		0.3			26	20	5.9
+terralith:rubble_mesa	Terralith	scenery				overworld	jigsaw	3	5x5	10	0		0.3			26	20	5.9
+terralith:rubble_mountain	Terralith	scenery				overworld	jigsaw	3	5x5	10	0		0.3			26	20	5.9
+terralith:rubble_taiga	Terralith	scenery				overworld	jigsaw	3	5x5	10	0		0.3			26	20	5.9
+terralith:spire	Terralith	raid	4			overworld	jigsaw	6	~127x127	~51	4.3	minecraft:cave_spider, minecraft:skeleton, minecraft:zombie, minecraft:drowned, minecraft:silverfish, minecraft:stray	11			36	28	66.3
+terralith:underground/frosted_dungeon	Terralith	raid	1			overworld	single template	1	25x25	20	1	minecraft:stray	6			9	6	23.8
+terralith:underground/giant_bee_hive	Terralith	site				overworld	jigsaw	2	17x17	14	0		1			11	3	10.5
+terralith:underground/mining_outpost	Terralith	site				overworld	jigsaw	2	12x9	6	0		3			11	3	10.8
+terralith:underground/oak_cabin	Terralith	site				overworld	jigsaw	2	12x8	7	0		1			11	3	7.8
+terralith:underground/old_refinery	Terralith	site				overworld	single template	1	23x11	16	0		8		beds 1	11	3	21.0
+terralith:underground/sunken_tower	Terralith	site				overworld	single template	1	14x15	17	0		2			11	3	11.7
+terralith:underground/witch_hut	Terralith	site			has no biomes, does not generate	none (no biomes)	single template	1	14x11	17	0		2					11.2
+terralith:underground_cabin	Terralith	site				overworld	jigsaw	2	12x8	7	0		1					7.8
+terralith:valley_lodge	Terralith	scenery				overworld	single template	1	29x19	19	0		12		villager pool, beds 2, workstations 3	27	15	-3.8
+terralith:witch_hut	Terralith	site				overworld	single template	1	14x11	17	0		2			27	15	11.2
+graveyard:altar	The Graveyard	site				overworld	single template	1	16x16	10	0		1			30	24	9.8
+graveyard:crypt	The Graveyard	raid	4			overworld	jigsaw	33	~102x102	~24	19	graveyard:corrupted_pillager, graveyard:corrupted_vindicator, graveyard:acolyte, graveyard:skeleton_creeper	230		workstations 181	24	22	75.0
+graveyard:dead_tree	The Graveyard	site				overworld	single template	1	27x25	28	0		2			28	16	17.0
+graveyard:giant_mushroom	The Graveyard	site				overworld	jigsaw	4	~55x55	~35	0		2			34	26	27.1
+graveyard:haunted_house	The Graveyard	raid	2	yes	village signs but 4 spawners	overworld	jigsaw	2	~34x34	~29	4	graveyard:acolyte, minecraft:zombie	34		villagers 2, beds 2, workstations 17	20	18	13.8
+graveyard:large_graveyard	The Graveyard	raid	4			overworld	jigsaw	47	~81x81	~26	11	minecraft:zombie, minecraft:skeleton, graveyard:acolyte, minecraft:spider, minecraft:wither_skeleton, minecraft:zombie_villager, +2 more	124		villagers 0.5, workstations 1.3	25	20	60.5
+graveyard:lich_prison	The Graveyard	raid	2	yes	boss only hinted by a block or marker	overworld	single template	1	48x48	48	0		0	block graveyard:altar x1, block graveyard:altar_center x3, block graveyard:altar_corner x10, block graveyard:altar_corner x22, block graveyard:altar_corner x...	workstations 1	120	100	33.0
+graveyard:medium_graveyard	The Graveyard	site				overworld	jigsaw	2	41x33	25	0.5	minecraft:wither_skeleton	33			18	16	31.8
+graveyard:memorial_tree	The Graveyard	site				overworld	single template	1	17x16	22	0		1			14	12	11.4
+graveyard:mushroom_grave	The Graveyard	site				overworld	jigsaw	3	9x10	12	0		1			24	18	8.4
+graveyard:overrun_desert_village	The Graveyard	scenery				overworld	jigsaw	3	48x48	39	0		35		villagers 1.8, villager pool, beds 12, workstations 3.2	40	12	4.9
+graveyard:overrun_plains_village	The Graveyard	scenery				overworld	jigsaw	4	48x48	48	0		19		villager pool, bell, beds 3.5, workstations 9	40	12	6.0
+graveyard:overrun_savanna_village	The Graveyard	scenery				overworld	jigsaw	4	48x48	48	0		18		villagers 1.3, villager pool, bell, beds 2.9, workstations 2.9	40	12	6.8
+graveyard:overrun_snowy_village	The Graveyard	scenery				overworld	jigsaw	3	48x48	48	2	minecraft:stray, minecraft:skeleton	34		villager pool, bell, beds 4.3, workstations 20	40	12	12.0
+graveyard:overrun_taiga_village	The Graveyard	scenery				overworld	jigsaw	2	29x36	40	0		14		villager pool, bell, beds 1, workstations 12	40	12	1.1
+graveyard:ruins	The Graveyard	site				overworld	jigsaw	3	28x30	36	0		4.7		beds 0.7, workstations 1.7	16	12	21.7
+graveyard:small_desert_grave	The Graveyard	site				overworld	jigsaw	14	5x4	4	0		1			20	16	6.1
+graveyard:small_desert_graveyard	The Graveyard	raid	2	yes	score on the raid/site line	overworld	single template	1	27x20	17	2	minecraft:husk	14			32	28	31.9
+graveyard:small_grave	The Graveyard	site				overworld	jigsaw	19	6x9	4	0		1			12	8	6.8
+graveyard:small_graveyard	The Graveyard	site				overworld	jigsaw	8	19x17	19	1.1	minecraft:zombie, minecraft:skeleton	5.8			20	18	21.9
+graveyard:small_mountain_grave	The Graveyard	site				overworld	jigsaw	11	5x4	4	0		1.8			12	8	7.3
+graveyard:small_savanna_grave	The Graveyard	site				overworld	jigsaw	8	4x4	3	0		1.4			12	8	6.4
+threateningly_mobs:castylosaurus_nest	Threateningly Mobs	site				overworld	single template	1	9x9	5	0		0	threateningly_mobs:castylosaurus (mini)		8	5	18.9
+threateningly_mobs:distortion_dungeon	Threateningly Mobs	raid	1			overworld	single template	1	11x11	6	4	threateningly_mobs:devourer, threateningly_mobs:elite_zombie_warrior	2			8	4	21.5
+threateningly_mobs:dracoscorpius_nest	Threateningly Mobs	raid	1			overworld	single template	1	12x12	5	4	threateningly_mobs:dracoscorpius	4			36	24	24.6
+threateningly_mobs:flamepalace	Threateningly Mobs	raid	5			overworld	jigsaw	16	~40x40	~35	5.5	threateningly_mobs:fire_lizard, minecraft:husk, minecraft:magma_cube, minecraft:blaze, minecraft:zombified_piglin, threateningly_mobs:flower_of_dragon, +1 more	4.5	threateningly_mobs:armor_desert (mini), threateningly_mobs:scorch_golem (mini), threateningly_mobs:solscarab_maximus (mini), threateningly_mobs:terra_dragon_re		24	20	71.2
+threateningly_mobs:forestdrake_nest	Threateningly Mobs	site				overworld	single template	1	11x11	4	1	threateningly_mobs:forest_drake	1			24	16	10.8
+threateningly_mobs:forestpalace	Threateningly Mobs	raid	5			overworld	jigsaw	16	~39x39	~30	6.4	threateningly_mobs:dungeon_guardian, threateningly_mobs:shadow_spider, threateningly_mobs:forest_drake, threateningly_mobs:mega_aphid, minecraft:spider, minecraft:zombie, +4 more	6.1	threateningly_mobs:re_rock_snail (mini), threateningly_mobs:the_earthloong, threateningly_mobs:the_regalhart		27	22	75.6
+threateningly_mobs:icepalace	Threateningly Mobs	raid	5			overworld	jigsaw	16	~40x40	~35	5.8	threateningly_mobs:ice_weaver, minecraft:stray, threateningly_mobs:snow_servent, threateningly_mobs:cannon_crab, threateningly_mobs:hydra_cub, threateningly_mobs:beast_horsehoe_crab, +1 more	3.7	threateningly_mobs:ferox_iceworm (mini), threateningly_mobs:hydra, threateningly_mobs:ice_brood_mother (mini), threateningly_mobs:the_inferno		26	18	71.0
+threateningly_mobs:saintpalace	Threateningly Mobs	raid	2	yes	boss only hinted by a block or marker	overworld	jigsaw	3	~66x66	~24	0		0	block threateningly_mobs:saint_summon_altar x1		24	16	40.4
+threateningly_mobs:sea_cucumber_nest	Threateningly Mobs	site				overworld	single template	1	7x7	3	0		0	threateningly_mobs:giant_seacucumber (mini)		20	12	21.1
+threateningly_mobs:titan_summon_altar	Threateningly Mobs	site		yes	boss only hinted by a block or marker	overworld	single template	1	11x11	5	0		0	block threateningly_mobs:summon_stele x1		36	18	18.4
+threateningly_mobs:underwater_altar	Threateningly Mobs	site		yes	boss only hinted by a block or marker	overworld	single template	1	11x11	5	0		0	block threateningly_mobs:summon_stele x1		36	18	18.4
+threateningly_mobs:worm_nest	Threateningly Mobs	raid	2			overworld	jigsaw	5	~40x40	~21	6.1	threateningly_mobs:sandworm	2.1			32	20	44.7
+threateningly_mobs:zombiewarrior_outpost	Threateningly Mobs	site				overworld	single template	1	21x21	18	3	minecraft:skeleton, threateningly_mobs:elite_zombie_warrior	3		beds 4	40	28	24.0
+towns_and_towers:exclusives/pillager_outpost_classic	Towns and Towers	site				overworld	jigsaw	4	~23x23	~13	0		5		bell, workstations 4	48	12	19.9
+towns_and_towers:exclusives/pillager_outpost_iberian	Towns and Towers	site			an outpost or camp: a site by the owner's definition	overworld	jigsaw	4	~29x29	~21	0		10		bell, workstations 7	48	12	32.7
+towns_and_towers:exclusives/pillager_outpost_mediterranean	Towns and Towers	site			an outpost or camp: a site by the owner's definition	overworld	jigsaw	6	~30x30	~15	0		25		bell, workstations 2	48	12	36.3
+towns_and_towers:exclusives/pillager_outpost_nilotic	Towns and Towers	site			has no biomes, does not generate	none (no biomes)	jigsaw	4	~26x26	~31	0		5		bell, workstations 6	48	12	25.6
+towns_and_towers:exclusives/pillager_outpost_oriental	Towns and Towers	site			an outpost or camp: a site by the owner's definition	overworld	jigsaw	4	~27x27	~44	0		5		workstations 5	48	12	39.2
+towns_and_towers:exclusives/pillager_outpost_rustic	Towns and Towers	site			an outpost or camp: a site by the owner's definition	overworld	jigsaw	4	~36x36	~21	0		22		bell, workstations 8	48	12	38.1
+towns_and_towers:exclusives/pillager_outpost_swedish	Towns and Towers	site				overworld	jigsaw	4	~24x24	~37	0		5		bell, workstations 4	48	12	23.4
+towns_and_towers:exclusives/pillager_outpost_tudor	Towns and Towers	site				overworld	jigsaw	4	~15x15	~39	0		5		bell, workstations 3	48	12	27.3
+towns_and_towers:exclusives/village_classic	Towns and Towers	scenery				overworld	jigsaw	20	~130x130	~12	0		1.9		villager pool	51	12	11.4
+towns_and_towers:exclusives/village_iberian	Towns and Towers	scenery				overworld	jigsaw	47	~136x136	~16	0		43		villager pool, bell, beds 70, workstations 4.8	51	12	24.0
+towns_and_towers:exclusives/village_mediterranean	Towns and Towers	scenery				overworld	jigsaw	39	~71x71	~17	0		45		villager pool, bell, beds 49, workstations 15	51	12	16.9
+towns_and_towers:exclusives/village_nilotic	Towns and Towers	scenery			has no biomes, does not generate	none (no biomes)	jigsaw	10	~85x85	~7	0		4.9		villager pool, beds 7.4, workstations 5.7	51	12	11.6
+towns_and_towers:exclusives/village_piglin	Towns and Towers	raid	3	yes	named a village but hostile; has no biomes, does not generate	none (no biomes)	jigsaw	28	~83x83	~18	0		44		workstations 24	51	12	56.0
+towns_and_towers:exclusives/village_rustic	Towns and Towers	scenery				overworld	jigsaw	38	~136x136	~14	0		30		villager pool, bell, beds 78, workstations 2.7	51	12	23.8
+towns_and_towers:exclusives/village_swedish	Towns and Towers	scenery				overworld	jigsaw	33	~132x132	~18	0		55		villager pool, bell, beds 53, workstations 34	51	12	24.3
+towns_and_towers:exclusives/village_tudor	Towns and Towers	scenery				overworld	jigsaw	27	~134x134	~13	0		58		villager pool, bell, beds 31, workstations 39	51	12	23.6
+towns_and_towers:exclusives/village_wandering_trader_camp	Towns and Towers	scenery				overworld	jigsaw	16	~14x14	~8	0		2		villagers 3.3, villager pool	51	12	-13.4
+towns_and_towers:mimic_desert	Towns and Towers	site				overworld	jigsaw	3	~25x25	~35	0.5	minecraft:husk	5.5			32	16	25.7
+towns_and_towers:pillager_outpost_badlands	Towns and Towers	site				overworld	jigsaw	4	~26x26	~23	0		5		bell, workstations 3	48	12	21.0
+towns_and_towers:pillager_outpost_beach	Towns and Towers	site				overworld	jigsaw	4	~28x28	~12	0		13		bell, workstations 3	48	12	29.5
+towns_and_towers:pillager_outpost_birch_forest	Towns and Towers	site				overworld	jigsaw	4	~21x21	~31	0		5		bell, workstations 3	48	12	28.1
+towns_and_towers:pillager_outpost_desert	Towns and Towers	site				overworld	jigsaw	4	~35x35	~18	0		5		bell, workstations 4	48	12	29.9
+towns_and_towers:pillager_outpost_flower_forest	Towns and Towers	site				overworld	jigsaw	4	~13x13	~34	0		5		bell, workstations 3	48	12	24.5
+towns_and_towers:pillager_outpost_forest	Towns and Towers	site				overworld	jigsaw	4	~25x25	~38	0		5		bell, workstations 3	48	12	28.7
+towns_and_towers:pillager_outpost_grove	Towns and Towers	site				overworld	jigsaw	4	~29x29	~17	0		5		bell, workstations 5	48	12	23.9
+towns_and_towers:pillager_outpost_jungle	Towns and Towers	site			an outpost or camp: a site by the owner's definition	overworld	jigsaw	5	~31x31	~30	0		5		villagers 1, bell, beds 1, workstations 4	48	12	31.1
+towns_and_towers:pillager_outpost_meadow	Towns and Towers	site				overworld	jigsaw	4	~13x13	~37	0		5		bell, workstations 2	48	12	24.8
+towns_and_towers:pillager_outpost_mushroom_fields	Towns and Towers	site				overworld	jigsaw	4	~20x20	~48	0		5		bell, workstations 5	48	12	29.9
+towns_and_towers:pillager_outpost_ocean	Towns and Towers	scenery				overworld	jigsaw	5	~76x76	~65	0		21		villager pool, bell, workstations 7	48	12	26.4
+towns_and_towers:pillager_outpost_old_growth_taiga	Towns and Towers	site			an outpost or camp: a site by the owner's definition	overworld	jigsaw	4	~35x35	~17	0		5		bell, workstations 6	48	12	30.1
+towns_and_towers:pillager_outpost_savanna	Towns and Towers	site				overworld	jigsaw	4	~13x13	~34	0		5		bell, workstations 4	48	12	25.8
+towns_and_towers:pillager_outpost_savanna_plateau	Towns and Towers	site				overworld	jigsaw	25	~25x25	~21	0		5.6		bell, workstations 4	48	12	22.2
+towns_and_towers:pillager_outpost_snowy_beach	Towns and Towers	site				overworld	jigsaw	4	~28x28	~12	0		13		bell, workstations 3	48	12	29.5
+towns_and_towers:pillager_outpost_snowy_plains	Towns and Towers	site				overworld	jigsaw	5	~23x23	~38	0		5		villagers 1, bell, beds 1, workstations 4	48	12	27.8
+towns_and_towers:pillager_outpost_snowy_slopes	Towns and Towers	site				overworld	jigsaw	4	~29x29	~40	0		5		bell, workstations 3	48	12	26.1
+towns_and_towers:pillager_outpost_snowy_taiga	Towns and Towers	site				overworld	jigsaw	4	~13x13	~35	0		5		bell, workstations 5	48	12	23.2
+towns_and_towers:pillager_outpost_sparse_jungle	Towns and Towers	site				overworld	jigsaw	7	~21x21	~9	0		5		bell, workstations 4	48	12	18.7
+towns_and_towers:pillager_outpost_sunflower_plains	Towns and Towers	site				overworld	jigsaw	4	~27x27	~35	0		5		bell, workstations 2	48	12	25.2
+towns_and_towers:pillager_outpost_swamp	Towns and Towers	site				overworld	jigsaw	4	~19x19	~34	0		5		bell, workstations 3	48	12	23.1
+towns_and_towers:pillager_outpost_taiga	Towns and Towers	site				overworld	jigsaw	4	~19x19	~34	0		5		bell, workstations 3	48	12	23.1
+towns_and_towers:pillager_outpost_wooded_badlands	Towns and Towers	site				overworld	jigsaw	7	~23x23	~9	0		5		bell, workstations 4	48	12	19.2
+towns_and_towers:village_badlands	Towns and Towers	scenery				overworld	jigsaw	43	~143x143	~16	0		169		villager pool, bell, beds 374, workstations 75	51	12	24.0
+towns_and_towers:village_beach	Towns and Towers	scenery				overworld	jigsaw	5	~30x30	~35	0		40		villager pool, bell, beds 3, workstations 5	51	12	4.7
+towns_and_towers:village_birch_forest	Towns and Towers	scenery				overworld	jigsaw	43	~146x146	~30	0		94		villager pool, bell, beds 77, workstations 65	51	12	25.8
+towns_and_towers:village_flower_forest	Towns and Towers	scenery				overworld	jigsaw	55	~137x137	~14	0		43		villager pool, bell, beds 33, workstations 28	51	12	23.8
+towns_and_towers:village_forest	Towns and Towers	site				overworld	jigsaw	52	~133x133	~12	0		37		workstations 4.6	51	12	53.5
+towns_and_towers:village_grove	Towns and Towers	scenery				overworld	jigsaw	2	~25x25	~15	0		16		villager pool, bell, beds 13, workstations 10	51	12	-2.6
+towns_and_towers:village_jungle	Towns and Towers	scenery				overworld	jigsaw	50	~135x135	~22	0		56		villagers 23, villager pool, bell, beds 13, workstations 43	51	12	24.8
+towns_and_towers:village_meadow	Towns and Towers	scenery				overworld	jigsaw	36	~133x133	~14	0		86		villager pool, bell, beds 98, workstations 38	51	12	23.8
+towns_and_towers:village_mushroom_fields	Towns and Towers	scenery				overworld	jigsaw	27	~78x78	~17	0		11		villager pool, bell, beds 23, workstations 5.8	51	12	18.6
+towns_and_towers:village_ocean	Towns and Towers	scenery				overworld	jigsaw	8	~81x81	~38	0		21		villager pool, bell, beds 7.3, workstations 2.3	51	12	16.8
+towns_and_towers:village_old_growth_taiga	Towns and Towers	scenery				overworld	jigsaw	30	~131x131	~9	0		101		villager pool, bell, beds 69, workstations 79	51	12	23.1
+towns_and_towers:village_savanna_plateau	Towns and Towers	scenery				overworld	jigsaw	22	~24x24	~28	0		2.9		villager pool, bell, beds 4	51	12	-5.3
+towns_and_towers:village_snowy_slopes	Towns and Towers	scenery				overworld	jigsaw	3	~21x21	~12	0		14		villager pool, bell, beds 4	51	12	-1.3
+towns_and_towers:village_snowy_taiga	Towns and Towers	scenery				overworld	jigsaw	43	~136x136	~11	0		58		villager pool, bell, beds 41, workstations 36	51	12	23.4
+towns_and_towers:village_sparse_jungle	Towns and Towers	scenery				overworld	jigsaw	32	~138x138	~10	0		103		villagers 53, villager pool, bell, beds 127, workstations 64	51	12	23.3
+towns_and_towers:village_sunflower_plains	Towns and Towers	scenery				overworld	jigsaw	9	~36x36	~26	0		9		villager pool, bell, beds 3, workstations 6.5	51	12	5.3
+towns_and_towers:village_swamp	Towns and Towers	scenery				overworld	jigsaw	40	~109x109	~15	0		36		villagers 30, villager pool, bell, beds 33, workstations 28	51	12	23.9
+towns_and_towers:village_wooded_badlands	Towns and Towers	scenery				overworld	jigsaw	14	~16x16	~10	0		7.7		villager pool, bell, beds 8, workstations 3.3	51	12	-5.5
+towns_and_towers:wreckage_ocean	Towns and Towers	site				overworld	single template	1	14x14	3	0		3			32	16	11.4
+underground_villages:underground_village	Underground Villages Mod	scenery				overworld	jigsaw	125	~94x94	~12	0		4.8		villagers 5.4, villager pool, bell, beds 12, workstations 15	32	7	14.2
+undergroundworlds:archives	Underground Worlds	raid	4			overworld	jigsaw	9	~105x105	~24	0		82		workstations 989	128	96	65.0
+undergroundworlds:chillager_outpost	Underground Worlds	site				overworld	single template	1	11x11	33	0		4	friendsandfoes:iceologer (mini)	workstations 3	32	8	28.9
+undergroundworlds:desert_pyramid	Underground Worlds	site				overworld	jigsaw	5	~62x62	~14	0		38			24	8	39.2
+undergroundworlds:ice_dungeon	Underground Worlds	site				overworld	jigsaw	12	~42x42	~16	0		3.6			24	8	29.9
+undergroundworlds:jungle_temple	Underground Worlds	site				overworld	jigsaw	3	32x32	32	0		22			24	8	30.0
+undergroundworlds:jungle_treehouse	Underground Worlds	site				overworld	jigsaw	2	15x15	28	0		1		villagers 1, workstations 1	16	4	1.8
+undergroundworlds:spider_caves_house	Underground Worlds	site				overworld	jigsaw	2	11x9	9	0		1.5			6	2	8.9
+undergroundworlds:swamp_house	Underground Worlds	scenery				overworld	jigsaw	2	~10x10	~8	0		0		villagers 1, villager pool	16	4	-21.9
+undergroundworlds:tundra_house	Underground Worlds	site				overworld	single template	1	9x11	15	0		3		beds 1	12	4	11.9
+villagesandpillages:village_witch	Villages&Pillages	scenery				overworld	jigsaw	26	~69x69	~14	0		57		villagers 16, beds 19, workstations 13	24	16	25.9
+dungeons_arise:abandoned_temple	When Dungeons Arise	raid	3			overworld	jigsaw	11	~142x142	~48	0		4			45	40	59.0
+dungeons_arise:aviary	When Dungeons Arise	raid	4			end	jigsaw	32	~151x151	~32	6.1	minecraft:skeleton, minecraft:creeper, minecraft:phantom	19		beds 0.7	50	45	74.3
+dungeons_arise:bandit_towers	When Dungeons Arise	raid	4			overworld	jigsaw	26	~127x127	~18	42	minecraft:skeleton, minecraft:firework_rocket, minecraft:pillager	121		beds 40	50	45	74.3
+dungeons_arise:bandit_village	When Dungeons Arise	raid	4	yes	named a village but hostile	overworld	jigsaw	31	~127x127	~30	40	minecraft:hoglin, minecraft:firework_rocket	256		beds 73	50	45	85.8
+dungeons_arise:bathhouse	When Dungeons Arise	raid	4			overworld	jigsaw	20	~85x85	~27	20	minecraft:frog, minecraft:husk, minecraft:skeleton	56		beds 27, workstations 59	45	40	61.7
+dungeons_arise:ceryneian_hind	When Dungeons Arise	site				overworld	jigsaw	3	~151x151	~48	0		3			50	45	45.8
+dungeons_arise:coliseum	When Dungeons Arise	raid	4			overworld	jigsaw	6	~142x142	~32	28	minecraft:phantom	0			50	45	71.0
+dungeons_arise:fishing_hut	When Dungeons Arise	site				overworld	jigsaw	2	~21x21	~14	3	minecraft:zombie	3			45	40	27.0
+dungeons_arise:foundry	When Dungeons Arise	raid	4			overworld	jigsaw	45	~133x133	~48	8.2	minecraft:magma_cube, minecraft:wither_skeleton, minecraft:blaze, minecraft:hoglin, minecraft:phantom, minecraft:piglin_brute	16			50	45	78.0
+dungeons_arise:giant_mushroom	When Dungeons Arise	raid	4			overworld	jigsaw	14	~142x142	~38	12	minecraft:skeleton	8.8					74.9
+dungeons_arise:greenwood_pub	When Dungeons Arise	raid	4	yes	village signs but 77 spawners	overworld	jigsaw	35	~129x129	~48	77	minecraft:skeleton, minecraft:zombie	697		villagers 34, bell, beds 5, workstations 29	50	45	58.0
+dungeons_arise:heavenly_challenger	When Dungeons Arise	raid	4			end+overworld	jigsaw	14	~151x151	~48	107	minecraft:wither_skeleton, minecraft:phantom, minecraft:hoglin	35		workstations 5.8	50	45	88.0
+dungeons_arise:heavenly_conqueror	When Dungeons Arise	raid	4			end+overworld	jigsaw	8	~142x142	~48	58	minecraft:wither_skeleton, minecraft:hoglin, minecraft:phantom	79			50	45	78.0
+dungeons_arise:heavenly_rider	When Dungeons Arise	raid	4			end+overworld	jigsaw	11	~142x142	~32	33	minecraft:hoglin, minecraft:husk, minecraft:phantom	32			50	45	76.0
+dungeons_arise:illager_campsite	When Dungeons Arise	raid	4			overworld	jigsaw	21	~133x133	~10	0		45		beds 18	50	45	63.3
+dungeons_arise:illager_corsair	When Dungeons Arise	raid	4			overworld	jigsaw	5	~69x69	~48	30	minecraft:vindicator	36			50	45	80.3
+dungeons_arise:illager_fort	When Dungeons Arise	raid	4			overworld	jigsaw	21	~142x142	~43	6.7	minecraft:cave_spider	159			50	45	87.4
+dungeons_arise:illager_galley	When Dungeons Arise	raid	4			overworld	jigsaw	4	~70x70	~48	44	minecraft:vindicator	27			50	45	80.6
+dungeons_arise:illager_windmill	When Dungeons Arise	raid	4			overworld	jigsaw	10	~151x151	~32	0		15			50	45	66.0
+dungeons_arise:infested_temple	When Dungeons Arise	raid	4			overworld	jigsaw	24	~169x169	~181	13	minecraft:cave_spider, minecraft:skeleton, minecraft:spider, minecraft:wither_skeleton	29		workstations 140	50	45	80.0
+dungeons_arise:jungle_tree_house	When Dungeons Arise	raid	4			overworld	jigsaw	4	~84x84	~48	0		32			45	40	64.0
+dungeons_arise:keep_kayra	When Dungeons Arise	raid	4			overworld	jigsaw	10	~214x214	~250	122	minecraft:skeleton, minecraft:slime, minecraft:wither_skeleton	145		workstations 17	50	45	80.0
+dungeons_arise:kisegi_sanctuary	When Dungeons Arise	raid	4			overworld	jigsaw	23	~182x182	~215	33	minecraft:skeleton, minecraft:wither_skeleton, minecraft:spider, minecraft:cave_spider	110		bell, workstations 3019	50	45	70.0
+dungeons_arise:lighthouse	When Dungeons Arise	site				overworld	jigsaw	2	~88x88	~37	0		3.5		beds 4.5	45	40	41.3
+dungeons_arise:mechanical_nest	When Dungeons Arise	raid	4			overworld	jigsaw	160	~143x143	~48	8.6	minecraft:potion, minecraft:skeleton, minecraft:ravager, minecraft:wither_skeleton, minecraft:zombie	40		beds 2.5, workstations 28	50	45	79.2
+dungeons_arise:merchant_campsite	When Dungeons Arise	scenery				overworld	jigsaw	11	~133x133	~6	0		50		villagers 86, villager pool, bell, beds 114	50	45	22.8
+dungeons_arise:mining_complex	When Dungeons Arise	raid	4			overworld	jigsaw	59	~145x145	~197	51	minecraft:skeleton, minecraft:pillager	159		beds 1.6, workstations 209	50	45	80.0
+dungeons_arise:mining_system	When Dungeons Arise	raid	4		has no biomes, does not generate	none (no biomes)	jigsaw	8	~131x131	~32	15	minecraft:skeleton	64					76.0
+dungeons_arise:monastery	When Dungeons Arise	scenery				overworld	jigsaw	20	~141x141	~25	0		26		villagers 15, villager pool, bell, beds 25, workstations 8.9	50	45	25.1
+dungeons_arise:mushroom_house	When Dungeons Arise	raid	4			overworld	jigsaw	13	~77x77	~31	19	minecraft:piglin_brute, minecraft:piglin	18		bell, beds 0.8, workstations 1.1	50	45	60.1
+dungeons_arise:mushroom_mines	When Dungeons Arise	raid	4			overworld	jigsaw	11	~142x142	~32	0		103		workstations 3.9	50	45	66.0
+dungeons_arise:mushroom_village	When Dungeons Arise	raid	4	yes	village signs but 31 spawners	overworld	jigsaw	9	~150x150	~45	31	minecraft:piglin_brute	50		bell, beds 38, workstations 22	50	45	47.6
+dungeons_arise:plague_asylum	When Dungeons Arise	raid	4			overworld	jigsaw	33	~123x123	~18	26	minecraft:skeleton, minecraft:evoker_fangs, minecraft:husk, minecraft:witch, minecraft:wither_skeleton	69		beds 13	50	45	74.3
+dungeons_arise:scorched_mines	When Dungeons Arise	raid	4			overworld	jigsaw	21	~131x131	~26	24	minecraft:husk, minecraft:skeleton, minecraft:wither_skeleton	22			50	45	75.3
+dungeons_arise:shiraz_palace	When Dungeons Arise	raid	4			overworld	jigsaw	41	~151x151	~32	17	minecraft:husk, minecraft:skeleton, minecraft:wither_skeleton, minecraft:cave_spider, minecraft:cow, minecraft:pillager	47		beds 3.3, workstations 127	50	45	76.0
+dungeons_arise:small_blimp	When Dungeons Arise	raid	4			overworld	jigsaw	6	~126x126	~48	58	minecraft:skeleton	41		workstations 8.2	50	45	78.0
+dungeons_arise:thornborn_towers	When Dungeons Arise	raid	4			overworld	jigsaw	33	~123x123	~45	7.4	minecraft:skeleton, minecraft:phantom, minecraft:witch	50		beds 2.4	50	45	77.6
+dungeons_arise:typhon	When Dungeons Arise	site				overworld	jigsaw	3	~140x140	~48	0		6			50	45	49.8
+dungeons_arise:undead_pirate_ship	When Dungeons Arise	raid	4			overworld	jigsaw	7	~83x83	~48	205	minecraft:skeleton, minecraft:dolphin	93		beds 33	50	45	83.7
+dungeons_arise:wishing_well	When Dungeons Arise	scenery				overworld	jigsaw	6	~21x21	~25	0		0			45	40	17.8
+betterdungeons:skeleton_dungeon	YUNG's Better Dungeons	raid	4			overworld	jigsaw	58	~105x105	~13	42	minecraft:pig	107		workstations 34	46	23	73.6
+betterdungeons:small_dungeon	YUNG's Better Dungeons	raid	1			overworld	jigsaw	16	~11x11	~7	1	minecraft:pig	9.3			10	6	28.3
+betterdungeons:small_nether_dungeon	YUNG's Better Dungeons	raid	1			nether	jigsaw	83	~13x13	~13	1	minecraft:pig	2.4			16	10	20.8
+betterdungeons:spider_dungeon	YUNG's Better Dungeons	raid	3	yes	built by code: a spider nest with spawners; graded from knowledge	overworld	code-built	0			0		0			44	22	0.0
+betterdungeons:zombie_dungeon	YUNG's Better Dungeons	raid	3			overworld	jigsaw	69	~145x145	~15	1.3	minecraft:pig, minecraft:zombie	16			48	24	57.7
