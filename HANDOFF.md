@@ -109,6 +109,12 @@ What goes into the rough draft:
 - **Saint's Dragons: port to 1.21.1 now, as it is**, no redesign; the riding quiz comes later. Built, not installed.
 - **Create and Integrated Dungeons: remove now** (the owner's yes): back up, rename to `.jar.disabled`, together with libraries only they need.
 
+Pack changes made 2026-12-17 (game closed):
+- **Create and Integrated Dungeons:** another session had already removed `create-1.21.1-6.0.10.jar`, `idas-1.14.0+1.21.1-neoforge.jar` and `integrated_api-neoforge-1.21.1-1.10.1.jar` from `mods` at 14:04, with a full copy of the folder in `backups/mods-2026-12-17-create-removal/`; it had recorded nothing. The lead session put the three back as `.jar.disabled` copies so the pack follows the disable-don't-delete rule. Supplementaries, Moonlight and Every Compat stay (BetterDeco needs Moonlight and Every Compat; Supplementaries is content the owner did not ask to remove). The raid list still holds IDAS structures; they are simply never found.
+- **Lootr added:** `lootr-neoforge-1.21.1-1.11.38.127.jar` from Modrinth (release, no dependencies, All Rights Reserved licence, sha512 checked; copy in the session scratchpad `dl-lootr`). Nothing was replaced, so no backup. 220 jars. Not launched.
+
+Jobs started as sessions: Spire floors, raid gaps, camps and protection, HUD and dimension gates, new skills, non-combat and land level. **Not started:** the Silent Gear leftovers with the Spire boss materials (repo `sgexpansion`) and the Saint's Dragons port (repo `saintsdragons-neoforge`): a session in another folder cannot be started while the owner is on Remote Control, so they start from the desktop app. The quest guide line waits until raids and camps are merged.
+
 Rules every queued session was given: read CLAUDE.md and this section first; build only what is listed here; where something is not decided, take the smallest default and list it in the report; commit your own files by name; push your own branch, never `mc-1.21.1`; no installs; server self-test before reporting; a game window only on the primary display and only when no other Minecraft window is open.
 
 ## Hollow Crown: the new Spire (tower and floor menu built 2026-12-17; branch `claude/hollowcrown-spire-c97527`, PR osta42/sololeveling#1)
