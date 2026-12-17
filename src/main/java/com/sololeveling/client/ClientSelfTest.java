@@ -315,13 +315,13 @@ public class ClientSelfTest {
                   d.time("trial.end", player.level().getGameTime() + 2900L);
                   d.num("stamina.used", 50);
                   d.time("stamina.t", player.level().getGameTime() + 400L);
-                  d.num("hunt.tier", com.sololeveling.Hunts.MARKED);
-                  d.num("hunt.level", 61);
-                  d.num("hunt.type", net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getId(net.minecraft.world.entity.EntityTypes.RAVAGER));
-                  d.num("hunt.mark", -1);
-                  d.num("hunt.x", player.getBlockX() + 30);
-                  d.num("hunt.z", player.getBlockZ() + 22);
-                  d.time("hunt.until", player.level().getGameTime() + 9100L);
+                  com.sololeveling.Affixes.apply(husk, com.sololeveling.Affixes.Affix.SWIFT.bit() | com.sololeveling.Affixes.Affix.VAMPIRIC.bit());
+                  d.num("fed.tier", 2);
+                  d.time("fed.until", player.level().getGameTime() + 6100L);
+                  var mark = com.sololeveling.Hunts.startAt(player, net.minecraft.world.entity.EntityTypes.RAVAGER, player.blockPosition().offset(-30, 0, 22), com.sololeveling.Hunts.MARKED);
+                  if (mark != null) {
+                     mark.setNoAi(true);
+                  }
                   player.syncData(SoloLeveling.DATA);
                });
             } else if (t == 255 + 15 * (pages.length - 1)) {

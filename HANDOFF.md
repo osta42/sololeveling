@@ -50,6 +50,9 @@ The owner asked for dual wielding "like SAO". Two-weapon attacks themselves come
 - The Skills page rows are 21 px apart so six fit. Server self-test 180 passed, client 235 passed; the Skills page screenshot was reviewed.
 - Not seen: the burst in real play (animation is a plain arm swing per cut), and balance.
 
+## HUD check of the batch (2026-12-16, version 2.4.1, installed)
+Client self-test run with the owner's yes (236 passed). `sl-hud-combat-scale3.png` now shows a real hunt (tracker under the trial box), two affixes under the target frame and the Well Fed timer; all reviewed. The tracker's rotating arrow looked ragged and was replaced by a small square scope with a pip on its rim. The note below that the batch's HUD is unseen no longer holds.
+
 ## Overhaul batch (2026-12-16, version 2.4.0, installed)
 The owner said to build the whole list without check-ins. Server self-test 224 passed (229 with `-PwithJobs`). NO client run was made for this batch (owner at the PC), so every new piece of HUD below is unseen: run `runSelftestClient` and look at `sl-hud-skills-scale3.png` and the fight shot before trusting it.
 - Hunt tracker (`client/HuntHud`): box under the level label (under the trial box when one runs) with HUNT or CALAMITY, clock, target and level, a rotating pointer and the distance. Server keeps `hunt.tier/level/type/mark/x/z/until` in player data; x and z refresh every 5 s.

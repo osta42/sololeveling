@@ -42,7 +42,7 @@ final class HuntHud {
       Component name = Component.translatable("hud.solo_leveling.hunt.target",
          BuiltInRegistries.ENTITY_TYPE.byId(data.num("hunt.type")).getDescription(), data.num("hunt.level"));
       Component distance = Component.translatable("hud.solo_leveling.hunt.distance", blocks);
-      int w = Math.max(Math.max(font.width(title) + 12 + font.width(clock), font.width(name)), 20 + font.width(distance)) + 14;
+      int w = Math.max(Math.max(font.width(title) + 12 + font.width(clock), font.width(name)), 24 + font.width(distance)) + 14;
       int x = 6;
       g.fillGradient(x, y, x + w, y + H, 0xB00A1C36, 0xB0030A16);
       g.outline(x, y, w, H, Ui.alpha(color, 0xA0));
@@ -50,27 +50,19 @@ final class HuntHud {
       g.text(font, title, x + 7, y + 4, color, true);
       g.text(font, clock, x + w - 6 - font.width(clock), y + 4, left < 60L ? RED : Ui.TEXT, true);
       g.text(font, name, x + 7, y + 15, Ui.TEXT, true);
-      pointer(g, x + 12, y + 30, bearing(mc.player.getX(), mc.player.getZ(), mc.player.getYRot(), mx, mz), color);
-      g.text(font, distance, x + 22, y + 26, Ui.DIM, true);
+      pointer(g, x + 13, y + 30, bearing(mc.player.getX(), mc.player.getZ(), mc.player.getYRot(), mx, mz), color);
+      g.text(font, distance, x + 24, y + 26, Ui.DIM, true);
       return true;
    }
 
-   /** A small arrowhead centred on (cx, cy), pointing up when the mark is dead ahead. */
-   private static void pointer(GuiGraphicsExtractor g, float cx, float cy, float degrees, int color) {
-      g.pose().pushMatrix();
-      g.pose().translate(cx, cy);
-      g.pose().rotate((float)Math.toRadians(degrees));
-      // a filled arrowhead, one row at a time, with a notch cut from its base
-      for (int row = 0; row < 8; row++) {
-         int half = (row + 1) / 2;
-         int notch = row >= 6 ? row - 5 : 0;
-         if (notch > 0) {
-            g.fill(-half, row - 4, -notch + 1, row - 3, color);
-            g.fill(notch, row - 4, half + 1, row - 3, color);
-         } else {
-            g.fill(-half, row - 4, half + 1, row - 3, color);
-         }
-      }
-      g.pose().popMatrix();
+   /** A small scope centred on (cx, cy): a pip on its rim shows where the mark is, at the top when it is dead ahead. */
+   private static void pointer(GuiGraphicsExtractor g, int cx, int cy, float degrees, int color) {
+      g.fill(cx - 5, cy - 5, cx + 6, cy + 6, 0xFF06101E);
+      g.outline(cx - 5, cy - 5, 11, 11, Ui.alpha(color, 0x70));
+      g.fill(cx, cy, cx + 1, cy + 1, Ui.alpha(color, 0x90));
+      double rad = Math.toRadians(degrees);
+      int px = cx + (int)Math.round(Math.sin(rad) * 3.0);
+      int py = cy - (int)Math.round(Math.cos(rad) * 3.0);
+      g.fill(px - 1, py - 1, px + 2, py + 2, color);
    }
 }
