@@ -177,6 +177,14 @@ public final class Hunts {
       Mobs.setLevel(mob, mobLevel);
       mob.setTarget(player.isCreative() || player.isSpectator() ? null : player);
       data.add("hunt.count", 1);
+      data.num("hunt.tier", tier);
+      data.num("hunt.level", mobLevel);
+      data.num("hunt.type", net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getId(type));
+      data.num("hunt.mark", mob.getId());
+      data.num("hunt.x", mob.getBlockX());
+      data.num("hunt.z", mob.getBlockZ());
+      data.time("hunt.until", level.getGameTime() + DURATION);
+      player.syncData(SoloLeveling.DATA);
       int blocks = (int)Math.round(Math.sqrt(mob.distanceToSqr(player)));
       player.sendSystemMessage(Component.translatable(tier == CALAMITY ? "hunt.solo_leveling.open.calamity" : "hunt.solo_leveling.open", name, mobLevel, blocks,
          Component.translatable("hunt.solo_leveling.compass." + compass(player.getX(), player.getZ(), mob.getX(), mob.getZ())), DURATION / 1200L));
@@ -184,9 +192,19 @@ public final class Hunts {
       return mob;
    }
 
+   /** Takes the hunt off the hunter's screen. */
+   private static void clear(ServerPlayer player) {
+      PlayerData data = Sys.data(player);
+      if (data.num("hunt.tier") != 0) {
+         data.num("hunt.tier", 0);
+         player.syncData(SoloLeveling.DATA);
+      }
+   }
+
    /** Ends the player's hunt; with escaped, the mark slips away and the hunter is told. */
    public static void close(ServerPlayer player, boolean escaped) {
       Open open = OPEN.remove(player.getUUID());
+      clear(player);
       if (open == null) {
          return;
       }
@@ -215,9 +233,16 @@ public final class Hunts {
       if (open != null) {
          if (now >= open.until()) {
             close(player, true);
+         } else if (level.getEntity(open.mark()) instanceof Mob mark) {
+            // where the mark is now, for the tracker when it is out of sight
+            PlayerData at = Sys.data(player);
+            at.num("hunt.x", mark.getBlockX());
+            at.num("hunt.z", mark.getBlockZ());
+            player.syncData(SoloLeveling.DATA);
          }
          return;
       }
+      clear(player);
       PlayerData data = Sys.data(player);
       if (data.level < MIN_LEVEL || level.getDifficulty() == Difficulty.PEACEFUL || player.isSpectator() || player.isCreative() || !player.isAlive()) {
          return;
@@ -254,6 +279,7 @@ public final class Hunts {
       if (hunter == null) {
          return;
       }
+      clear(hunter);
       if (by != hunter) {
          hunter.sendSystemMessage(Component.translatable("hunt.solo_leveling.lost"));
          return;

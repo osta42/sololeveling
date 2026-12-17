@@ -61,7 +61,8 @@ final class CombatHud {
       bossBottomNext = 0;
       PlayerData data = Sys.data(mc.player);
       long time = mc.level.getGameTime();
-      trial(g, mc, data, time);
+      boolean trial = trial(g, mc, data, time);
+      HuntHud.render(g, mc, data, time, trial ? 59 : 28);
       if (mc.gui.screen() != null) {
          return;
       }
@@ -159,10 +160,10 @@ final class CombatHud {
    }
 
    /** The running rank trial, under the level label. */
-   private static void trial(GuiGraphicsExtractor g, Minecraft mc, PlayerData data, long time) {
+   private static boolean trial(GuiGraphicsExtractor g, Minecraft mc, PlayerData data, long time) {
       int wave = data.num("trial.wave");
       if (wave <= 0 || mc.gui.hud.getDebugOverlay().showDebugScreen()) {
-         return;
+         return false;
       }
       Font font = mc.font;
       Rank rank = Rank.values()[Math.clamp(data.num("trial.rank"), 0, Rank.values().length - 1)];
@@ -179,5 +180,6 @@ final class CombatHud {
       g.text(font, title, x + 7, y + 4, rank.color, true);
       g.text(font, clock, x + w - 6 - font.width(clock), y + 4, left < 30L ? 0xFFFF6A6A : Ui.TEXT, true);
       g.text(font, line, x + 7, y + 15, Ui.TEXT, true);
+      return true;
    }
 }
