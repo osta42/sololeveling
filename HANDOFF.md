@@ -83,8 +83,27 @@ State at the end of this session:
 3. The 26.2 instance `New instance (1)` stays as it is, as a fallback. Solo Leveling 2.9.3 is installed there. It was never launched after 2026-12-16's changes.
 4. Owner's advice asked and given: use Fable for the backport, a fresh session to keep cost down, batch requests.
 
-## The centre region and its own mod: design in progress (2026-12-16, nothing built)
-The owner wants the tower and the land round it in a separate mod that fixes the centre of every world, whatever the seed. The consolidated design is docs/HOLLOW_CROWN.md with the map docs/hollow-crown-map.svg (the mod is to be called Hollow Crown); DESIGN.md "The centre region" is the history behind it. Both forms are answered and the design is written there. Do not start building until the owner says go (they stopped an early start); the proposed first version is the last bullet of that section.
+## NEXT STEP: build the Hollow Crown foundation (design approved 2026-12-16, nothing built)
+The owner approved the design and said a new session should read it and start. **Read docs/HOLLOW_CROWN.md first (the whole design) and look at docs/hollow-crown-map.svg.** DESIGN.md "The centre region" is only the history of how it was decided.
+
+What the go-ahead covers: the foundation, as listed under "Build order" in docs/HOLLOW_CROWN.md. It does NOT cover installing anything into the instance: the owner reviews screenshots and an overview first, and every install still needs an explicit yes. An earlier session started building before the design was settled and was stopped, so build what the document says and nothing beyond it.
+
+Order of work:
+1. **Terrain proof, before anything else.** A new mod, mod id `hollow_crown`, as a Gradle subproject of this repo with its own jar (the repo has no subprojects and no mixins yet; NeoForge 21.1.268, JDK 21, same toolchain as the main mod). Prove two things and report the numbers: (a) the centre generates identically under two different seeds; (b) the build limit can be raised to y 736 while the terrain generator still stops at y 320, and what that costs per chunk. If either fails, stop and tell the owner what has to change in the design.
+2. Then the foundation itself, in the order the document gives.
+3. Update this file and docs/HOLLOW_CROWN.md after each finished step, commit and push.
+
+Technical notes for step 1 (read from `build/moddev/artifacts/neoforge-21.1.268-sources.jar`, none of it run):
+- Mixin points in the chunk generator: `NoiseBasedChunkGenerator.fillFromNoise` returns a future (reshape the chunk after it completes); `doCreateBiomes` calls `ChunkAccess.fillBiomesFromNoise` with a `BiomeResolver` that can be wrapped; `ChunkGenerator.tryGenerateStructure` (private) is where another mod's structure can be refused. These run after Tectonic and Terralith, so they do not depend on which terrain mods are installed.
+- The generator does not know which dimension it serves. The overworld's generator instance can be taken from the `LEVEL_STEM` registry at `ServerAboutToStartEvent`.
+- The game-test server's world is flat, so the existing self-test never runs the noise generator. A seed test has to build a `NoiseBasedChunkGenerator` and a `RandomState` by hand, or use another kind of run. A dedicated server needs an EULA file, which is the owner's to accept.
+- Build limit and terrain height are separate settings (dimension type against noise settings; the Nether is 256 tall with 128 of terrain). Tectonic 3.0.28 sets both for the overworld (default -64 to 320; its "increased height" preset is 640), so check that ours can sit on top of it. Tectonic and Terralith are not in this repo's dev runtime; their jars are in the instance's `mods` folder.
+- Writing blocks straight into chunk sections and then calling `Heightmap.primeHeightmaps` is much cheaper than `setBlockState` per block.
+- The map is redrawn with `java tools/GenMap.java docs/hollow-crown-map.svg`. It is a planning picture; the mod's terrain is not generated from it.
+
+Waiting on the owner: they are launching the `Hunter-Pack-1.21.1` instance for the first time (213 mods, never started) and will report whether it loads, whether a world generates, how the terrain looks and how it runs. Ask for that report if it has not come. Crash reports land in the instance's `crash-reports` folder.
+
+## The centre region: background notes (2026-12-16)
 - Technical findings (read from the 1.21.1 sources, not run): `NoiseBasedChunkGenerator.fillFromNoise` (terrain), `doCreateBiomes` (biomes) and `ChunkGenerator.tryGenerateStructure` (structures) are the places a mixin can take over chunks near 0,0 after Tectonic and Terralith have run. The repo has no mixins yet. The game-test server world is flat, so a seed test must build a `NoiseBasedChunkGenerator` by hand.
 - World height: build height (dimension type) and terrain height (noise settings) are separate, so the build height can be raised for the tower and the centre mountains while normal terrain keeps generating to y 320. Tectonic 3.0.28 sets both itself (default -64 to 320, "increased height" 640); whether our value can win over Tectonic's is unchecked. Measure chunk time before fixing a tower height.
 - Pack: the `Hunter-Pack-1.21.1` instance had an EMPTY `config` folder (the mrpack overrides did not arrive). With the owner's yes, `tectonic.json`, `terralith.json` and `alexscaves-general.toml` were copied from the 26.2 instance (same mod versions or same keys: Tectonic 3.0.28, Alex's Caves 1.1.3, Terralith 2.6.2 reads the same module keys). The other 217 config files of the old instance were not copied. The owner wants the normal terrain bolder still (taller peaks, deeper valleys); tune after they see a world.

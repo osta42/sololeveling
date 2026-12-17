@@ -1,6 +1,6 @@
 # Hollow Crown: design of the centre region
 
-Status on 2026-12-16: the owner has read this document and the map and confirmed them ("everything looks correct"), including the seven readings below. Nothing is built, and the owner has not yet said to start building. Names are placeholders; the story is parked.
+Status on 2026-12-16: the owner has read this document and the map and confirmed them ("everything looks correct"), including the seven readings below. Nothing is built. The owner approved the design and said a new session should start the build; see "NEXT STEP" in HANDOFF.md. Names are placeholders; the story is parked.
 
 ![Concept map and height profile](hollow-crown-map.svg)
 
