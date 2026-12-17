@@ -374,24 +374,24 @@ public class ClientSelfTest {
                if (!mc.options.hideGui) {
                   mc.options.hideGui = !mc.options.hideGui;
                }
-               mc.options.renderDistance().set(16);
+               mc.options.renderDistance().set(24);
                server.execute(() -> {
                   ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
                   net.minecraft.server.level.ServerLevel level = (net.minecraft.server.level.ServerLevel) player.level();
                   this.spireX = player.getBlockX();
                   this.spireZ = player.getBlockZ() - 400;
-                  this.spireY = com.sololeveling.Spire.surface(level, this.spireX, this.spireZ);
-                  com.sololeveling.Spire.raiseNow(level, this.spireX, this.spireZ, this.spireY);
+                  this.spireY = com.sololeveling.Spire.surface(level, this.spireX, this.spireZ) + com.sololeveling.SpireDesign.GRAND.podium();
+                  com.sololeveling.Spire.raiseNow(level, com.sololeveling.SpireDesign.GRAND, this.spireX, this.spireZ, this.spireY);
                   player.getAbilities().flying = true;
                   player.onUpdateAbilities();
-                  player.teleportTo(level, this.spireX + 0.5, this.spireY + 120.0, this.spireZ + 205.5, java.util.Set.of(), 180.0F, 0.0F);
+                  player.teleportTo(level, this.spireX + 0.5, this.spireY + 140.0, this.spireZ + 330.5, java.util.Set.of(), 180.0F, 0.0F);
                });
             } else if (t == 425 + 15 * (pages.length - 1)) {
                shoot(mc, "sl-spire-far.png");
             } else if (t == 430 + 15 * (pages.length - 1)) {
                server.execute(() -> {
                   ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
-                  player.teleportTo(player.serverLevel(), this.spireX + 14.5, this.spireY + 7.0, this.spireZ + 58.5, java.util.Set.of(), 166.0F, -24.0F);
+                  player.teleportTo(player.serverLevel(), this.spireX + 16.5, this.spireY + 6.0, this.spireZ + 78.5, java.util.Set.of(), 166.0F, -24.0F);
                });
             } else if (t == 480 + 15 * (pages.length - 1)) {
                shoot(mc, "sl-spire-door.png");
@@ -406,7 +406,7 @@ public class ClientSelfTest {
                server.execute(() -> {
                   ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
                   server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), "time set midnight");
-                  player.teleportTo(player.serverLevel(), this.spireX + 90.5, this.spireY + 40.0, this.spireZ + 110.5, java.util.Set.of(), 140.7F, -32.0F);
+                  player.teleportTo(player.serverLevel(), this.spireX + 110.5, this.spireY + 60.0, this.spireZ + 140.5, java.util.Set.of(), 140.7F, -32.0F);
                });
             } else if (t == 620 + 15 * (pages.length - 1)) {
                shoot(mc, "sl-spire-night.png");

@@ -119,7 +119,7 @@ Quiz answers: hunter power climb; difficulty 5 of 10; steady progression; items 
 | O11 | Performance: profile with Spark during play before cutting anything | needs the owner playing |
 | O12 | World generation: Biomes O' Plenty removed, Terralith 2.6.4 added, sky islands off, Tectonic made a little bolder (2026-12-16). Not seen in game yet; tune after the owner looks at a fresh world | done, unverified |
 | O13 | Gates: a rift near the hunter every 30 minutes from level 10; step in for 4 waves and a Gate Lord (6 if red), ranked E to S; unentered gates break | done in 2.6.0; HUD box and rift particles not seen |
-| O14 | The Spire: see "The Spire" below | in progress |
+| O14 | The Spire: see "The Spire" below. On `mc-1.21.1` the tower is the new white and gold one (280 blocks) with a floor menu at the dais; see HANDOFF.md, "Hollow Crown: the new Spire" | in progress |
 
 ## The Spire (owner's vision, form answered 2026-12-16)
 The owner's words: "a massive dungeon in the center of the world at zero zero that contains all kinda of insane bosses loot and stuff with amplified stats but its extremely hard to clear due to the level of the mobs, and then make it so that we spawn 30k blocks out from that point so as we get stronger we get closer and closer to the thing to eventually clear it ... similar to sword art online but in a modpack but also have other side element so fighting isnt the only choice". Also: "create a quest guide for progression", "create a no fly zone 1000 blocks to the ring so only foot and horse. i want horses to be useful", and they think keep inventory will be needed.
