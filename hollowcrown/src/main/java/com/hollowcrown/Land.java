@@ -1,0 +1,525 @@
+package com.hollowcrown;
+
+/**
+ * What the region's ground is made of, column by column: the surface every region shows (snow and ice on Frost,
+ * basalt and lava on Ember, turf and moss on Verdant, golden forest floor in the valley, ash in the Greywaste) and
+ * the small plants on it. No game classes: Fill turns the materials into blocks, the tools draw them.
+ *
+ * The rules follow the builders' gradients in the research notes: the surface is chosen by slope (level ground,
+ * scree, cliff), cliffs show layers, blocks change in veins and patches of some size, never as single-block speckle.
+ */
+public final class Land {
+   public interface Sink {
+      /** A solid column from the bottom of the world up to `top`. */
+      void fill(int x, int z, int top, int interior);
+
+      /** One of the ground's own blocks. */
+      void set(int x, int y, int z, int mat);
+
+      /** A block of a tree, rock or log: wood and stone push plants aside, leaves only fill air. */
+      void add(int x, int y, int z, int mat);
+   }
+
+   /** Mountain rock starts where the land stands about this far above the plain. */
+   public static final double ROCK = 6;
+   /** Inside this distance low ground is the valley's; outside it, the Greywaste's. */
+   public static final int VALLEY_GROUND = 1150;
+
+   public static final int B_GREYWASTE = 0, B_RANGE = 1, B_VALLEY = 2, B_AMBER = 3, B_CRIMSON = 4, B_FROST = 5, B_EMBER = 6, B_VERDANT = 7;
+   /** The region's biomes, by the numbers above. They carry the colours of grass, leaves, sky and fog. */
+   public static final String[] BIOMES = {"greywaste", "range", "valley", "valley_amber", "valley_crimson", "frost", "ember", "verdant"};
+
+   private Land() {
+   }
+
+   /** The chunk's ground and one or two blocks round it. */
+   public static final class Ground {
+      final int x0, z0;
+      final int[] y = new int[20 * 20];
+      final double[] exact = new double[20 * 20];
+
+      Ground(int x0, int z0) {
+         this.x0 = x0;
+         this.z0 = z0;
+         for (int i = 0; i < 20; i++) {
+            for (int j = 0; j < 20; j++) {
+               double e = Terrain.exact(x0 + i - 2, z0 + j - 2);
+               this.exact[i * 20 + j] = e;
+               this.y[i * 20 + j] = (int) Math.round(e);
+            }
+         }
+      }
+
+      boolean inChunk(int x, int z) {
+         return x >= this.x0 && x < this.x0 + 16 && z >= this.z0 && z < this.z0 + 16;
+      }
+
+      int at(int x, int z) {
+         int i = x - this.x0 + 2, j = z - this.z0 + 2;
+         return i >= 0 && i < 20 && j >= 0 && j < 20 ? this.y[i * 20 + j] : Terrain.height(x, z);
+      }
+   }
+
+   public static void build(int x0, int z0, Sink sink) {
+      Ground ground = new Ground(x0, z0);
+      for (int lx = 0; lx < 16; lx++) {
+         for (int lz = 0; lz < 16; lz++) {
+            column(sink, ground, x0 + lx, z0 + lz);
+         }
+      }
+      Flora.place(ground, sink);
+   }
+
+   /** True where the mountains' own ground shows: the edge is ragged, so foothills do not end on a line. */
+   public static boolean rocky(int x, int z, double rise) {
+      return rise > ROCK + 4 * Terrain.noise(x / 11.0, z / 11.0, 141);
+   }
+
+   /** The valley's autumn colour here: below -0.12 gold (aspen groves), above 0.14 crimson (maples), amber between. */
+   public static double autumn(int x, int z) {
+      return Terrain.fbm(x / 60.0, z / 60.0, 301, 2);
+   }
+
+   public static int biome(int x, int z) {
+      if (rocky(x, z, Terrain.mountain(x, z))) {
+         return switch (Terrain.theme(x, z)) {
+            case Terrain.T_FROST -> B_FROST;
+            case Terrain.T_EMBER -> B_EMBER;
+            case Terrain.T_VERDANT -> B_VERDANT;
+            default -> B_RANGE;
+         };
+      }
+      if ((long) x * x + (long) z * z >= (long) VALLEY_GROUND * VALLEY_GROUND) {
+         return B_GREYWASTE;
+      }
+      double a = autumn(x, z);
+      return a < -0.12 ? B_VALLEY : a > 0.14 ? B_CRIMSON : B_AMBER;
+   }
+
+   /** Where Frost's snow begins. Lowest in the heart of the region; towards its borders only the peaks are white. */
+   public static double snowLine(int x, int z) {
+      double deep = Terrain.smooth(0.42, 0.8, Terrain.strength(x, z, Terrain.T_FROST));
+      return 128 + 250 * (1 - deep) + 16 * Terrain.noise(x / 70.0, z / 70.0, 201);
+   }
+
+   // ---- one column ----
+
+   private static double unit(int x, int z, int salt) {
+      return (Terrain.hash(x, z, salt) & 0xFFFF) / 65536.0;
+   }
+
+   private static void column(Sink s, Ground g, int x, int z) {
+      int at = (x - g.x0 + 2) * 20 + z - g.z0 + 2;
+      int top = g.y[at];
+      int lowest = Math.min(Math.min(g.y[at - 20], g.y[at + 20]), Math.min(g.y[at - 1], g.y[at + 1]));
+      int highest = Math.max(Math.max(g.y[at - 20], g.y[at + 20]), Math.max(g.y[at - 1], g.y[at + 1]));
+      int drop = top - lowest, rise = highest - top;
+      double r = Math.sqrt((double) x * x + (double) z * z);
+      double m = Terrain.mountain(x, z);
+      boolean valley = r < VALLEY_GROUND;
+      int water = valley ? Terrain.water(x, z) : Terrain.NO_WATER;
+      int lava = Terrain.lava(x, z);
+      if (lava != Terrain.NO_WATER) {
+         s.fill(x, z, top, Mat.SMOOTH_BASALT);
+         s.set(x, top, z, Mat.MAGMA);
+         s.set(x, top - 1, z, unit(x, z, 160) < 0.5 ? Mat.MAGMA : Mat.BLACKSTONE);
+         for (int y = top + 1; y <= lava; y++) {
+            s.set(x, y, z, Mat.LAVA);
+         }
+         return;
+      }
+      if (water != Terrain.NO_WATER) {
+         s.fill(x, z, top, Mat.STONE);
+         double n = Terrain.noise(x / 9.0, z / 9.0, 84);
+         s.set(x, top, z, n > 0.3 ? Mat.SAND : n < -0.45 ? Mat.CLAY : n < -0.2 ? Mat.MUD : Mat.GRAVEL);
+         s.set(x, top - 1, z, Mat.CLAY);
+         s.set(x, top - 2, z, Mat.CLAY);
+         for (int y = top + 1; y <= water; y++) {
+            s.set(x, y, z, Mat.WATER);
+         }
+         int fall = Terrain.fallTop(x, z);
+         if (fall != Terrain.NO_WATER) {
+            // the water of the pool above, dropping into this one
+            for (int y = water + 1; y < fall; y++) {
+               s.set(x, y, z, Mat.of(Mat.WATER, 8));
+            }
+            s.set(x, fall, z, Mat.WATER);
+            return;
+         }
+         if (water - top <= 2 && unit(x, z, 161) < 0.035 && Terrain.noise(x / 21.0, z / 21.0, 162) > 0.1) {
+            s.set(x, water + 1, z, Mat.LILY_PAD);
+         }
+         return;
+      }
+      if (rocky(x, z, m)) {
+         switch (Terrain.theme(x, z)) {
+            case Terrain.T_FROST -> frost(s, g, at, x, z, top, drop, rise);
+            case Terrain.T_EMBER -> ember(s, g, at, x, z, top, drop, rise);
+            case Terrain.T_VERDANT -> verdant(s, x, z, top, drop, rise);
+            default -> west(s, x, z, top, drop, rise);
+         }
+      } else if (valley) {
+         valley(s, x, z, top, r);
+      } else {
+         waste(s, x, z, top, r);
+      }
+   }
+
+   /** How far down a column's side shows: to the lowest neighbour, and a little more. */
+   private static int shown(int drop) {
+      return Math.min(drop + 1, 48);
+   }
+
+   private static int strata(int x, int z) {
+      return (int) Math.round(7 * Terrain.noise(x / 46.0, z / 46.0, 81));
+   }
+
+   // ---- Frost ----
+
+   private static void frost(Sink s, Ground g, int at, int x, int z, int top, int drop, int rise) {
+      s.fill(x, z, top, Mat.STONE);
+      double line = snowLine(x, z);
+      int strata = strata(x, z);
+      boolean snowy = top > line;
+      // frozen falls: streaks of ice down the big faces
+      double streak = Terrain.noise(x / 5.0, z / 5.0, 211) + 0.25 * Terrain.noise(x / 37.0, z / 37.0, 212);
+      boolean ice = drop >= 6 && streak > 0.74 && snowy;
+      for (int d = 0; d <= shown(drop); d++) {
+         s.set(x, top - d, z, ice ? (streak > 0.9 ? Mat.BLUE_ICE : Mat.PACKED_ICE) : frostRock(x, top - d, z, strata));
+      }
+      // the glacier in its basin: ice with crevasses, drifted over with snow
+      double basin = Math.hypot(x - Terrain.GLACIER_X, z - Terrain.GLACIER_Z);
+      if (basin < 175 && Math.abs(top - Terrain.GLACIER_Y) < 14 && drop <= 2) {
+         double flow = Math.sin((x * 0.55 + z * 0.83) / 7.0 + 3.2 * Terrain.noise(x / 44.0, z / 44.0, 213));
+         double drift = Terrain.fbm(x / 19.0, z / 19.0, 214, 2);
+         boolean crevasse = Math.abs(flow) < 0.11 && Terrain.noise(x / 60.0, z / 60.0, 215) > -0.3;
+         for (int d = 0; d < 4; d++) {
+            s.set(x, top - d, z, crevasse || d > 1 ? Mat.BLUE_ICE : Mat.PACKED_ICE);
+         }
+         if (!crevasse && drift > 0.12) {
+            s.set(x, top, z, Mat.SNOW);
+            snowLayers(s, g, at, x, z, top, rise);
+         }
+         return;
+      }
+      if (snowy) {
+         boolean lies = drop <= 1 || drop <= 3 && Terrain.noise(x / 6.0, z / 6.0, 216) > -0.1 || top > 440 && drop <= 4;
+         if (lies) {
+            s.set(x, top, z, Mat.SNOW);
+            if (drop <= 1) {
+               s.set(x, top - 1, z, Mat.SNOW);
+               snowLayers(s, g, at, x, z, top, rise);
+            }
+         } else if (drop <= 5 && unit(x, z, 217) < 0.5) {
+            s.set(x, top + 1, z, Mat.of(Mat.SNOW_LAYERS, 1 + (int) (unit(x, z, 218) * 3))); // a dusting on the ledges
+         }
+         return;
+      }
+      // under the snow line: frost-shattered ground, thin cold turf, the first drifts
+      if (drop <= 2) {
+         double n = Terrain.fbm(x / 12.0, z / 12.0, 219, 2);
+         double patch = Terrain.noise(x / 15.0, z / 15.0, 220) + (top - line) / 45.0;
+         if (patch > 0.15) {
+            s.set(x, top, z, Mat.SNOW);
+            if (drop <= 1) {
+               snowLayers(s, g, at, x, z, top, rise);
+            }
+         } else if (drop <= 1) {
+            s.set(x, top, z, n > 0.3 ? Mat.GRAVEL : n < -0.35 ? Mat.COARSE : n < 0.05 ? Mat.GRASS : Mat.STONE);
+            if (n < 0.05 && n >= -0.35) {
+               s.set(x, top - 1, z, Mat.DIRT);
+               double u = unit(x, z, 151);
+               if (u < 0.12) {
+                  s.set(x, top + 1, z, u < 0.08 ? Mat.SHORT_GRASS : Mat.FERN);
+               }
+            }
+         } else {
+            s.set(x, top, z, n > 0 ? Mat.GRAVEL : Mat.COBBLE);
+         }
+      }
+   }
+
+   /** Snow lying in part-blocks, as deep as the ground's true height asks, so white slopes run smooth. */
+   private static void snowLayers(Sink s, Ground g, int at, int x, int z, int top, int rise) {
+      int layers = (int) Math.round((g.exact[at] - top + 0.5) * 8);
+      if (rise >= 1) {
+         layers = Math.max(layers, 3); // drifted against the step above
+      }
+      layers += (int) Math.round(1.5 * Terrain.noise(x / 4.0, z / 4.0, 221));
+      if (layers >= 1) {
+         s.set(x, top + 1, z, Mat.of(Mat.SNOW_LAYERS, Math.min(7, layers)));
+      }
+   }
+
+   private static int frostRock(int x, int y, int z, int strata) {
+      int band = Math.floorMod(y + strata, 23);
+      if (band < 2) {
+         return Mat.TUFF; // dark seams
+      }
+      if (band == 11 || band == 12) {
+         return Mat.ANDESITE;
+      }
+      double w = Terrain.noise(x / 13.0, z / 13.0 + y / 9.0, 87);
+      if (y > 330) {
+         // rime and old ice in patches high up
+         double rime = Terrain.noise(x / 9.0 + y / 6.0, z / 9.0, 222) + (y - 420) / 160.0;
+         if (rime > 0.55) {
+            return rime > 0.8 ? Mat.SNOW : Mat.CALCITE;
+         }
+      }
+      return w > 0.55 ? Mat.COBBLE : w < -0.6 ? Mat.ANDESITE : Mat.STONE;
+   }
+
+   // ---- Ember ----
+
+   private static void ember(Sink s, Ground g, int at, int x, int z, int top, int drop, int rise) {
+      s.fill(x, z, top, Mat.SMOOTH_BASALT);
+      int strata = strata(x, z);
+      double heat = Terrain.fbm(x / 130.0, z / 130.0, 225, 2);
+      // columnar basalt in great patches of the cliffs, layered beds elsewhere
+      boolean columnar = Terrain.noise(x / 55.0, z / 55.0, 226) > -0.15;
+      double seam = Terrain.noise(x / 3.5, z / 3.5, 223);
+      for (int d = 0; d <= shown(drop); d++) {
+         int y = top - d, mat;
+         if (drop >= 3 && d >= 1 && seam > 0.8 && heat > 0.05 && Terrain.noise(x / 30.0, z / 30.0 + y / 14.0, 224) > 0) {
+            mat = Mat.MAGMA; // glowing seams, ringed by dark rock
+         } else if (columnar && drop >= 3) {
+            int h = Terrain.hash(x, z, 227) & 15;
+            mat = h == 0 ? Mat.BLACKSTONE : h < 3 ? Mat.SMOOTH_BASALT : Mat.BASALT;
+         } else {
+            int band = Math.floorMod(y + strata, 19);
+            mat = band < 2 ? Mat.BLACKSTONE : band == 9 ? Mat.TUFF : band == 13 && Terrain.noise(x / 80.0, z / 80.0, 228) > 0.1 ? Mat.BROWN_TERRACOTTA
+                  : Terrain.noise(x / 13.0, z / 13.0 + y / 9.0, 87) > 0.5 ? Mat.COBBLED_DEEPSLATE : Mat.SMOOTH_BASALT;
+         }
+         s.set(x, y, z, mat);
+      }
+      if (drop > 2) {
+         return;
+      }
+      // beside a lava lake the rim glows
+      int ix = x - g.x0 + 2, iz = z - g.z0 + 2;
+      if (heat > -0.6 && (Terrain.lava(x + 1, z) != Terrain.NO_WATER || Terrain.lava(x - 1, z) != Terrain.NO_WATER || Terrain.lava(x, z + 1) != Terrain.NO_WATER
+            || Terrain.lava(x, z - 1) != Terrain.NO_WATER) && ix >= 0 && iz >= 0) {
+         s.set(x, top, z, unit(x, z, 229) < 0.7 ? Mat.MAGMA : Mat.BLACKSTONE);
+         return;
+      }
+      // steam vents: a smoking hole in the crust here and there
+      if (drop == 0 && rise == 0 && heat > -0.1 && unit(x, z, 232) < 0.0016) {
+         s.set(x, top, z, Mat.AIR);
+         s.set(x, top - 1, z, Mat.VENT);
+         s.set(x, top - 2, z, Mat.MAGMA);
+         return;
+      }
+      double n = Terrain.fbm(x / 13.0, z / 13.0, 230, 2);
+      // cooled crust: plates of basalt with heat still showing in the cracks between them
+      double crack = Math.abs(Terrain.noise(x / 15.0, z / 15.0, 231));
+      int mat;
+      if (drop <= 1 && crack < 0.04 && heat > 0.12) {
+         mat = Mat.MAGMA;
+      } else if (drop == 2) {
+         mat = n > 0.2 ? Mat.GRAVEL : n < -0.3 ? Mat.TUFF : Mat.COBBLED_DEEPSLATE;
+      } else {
+         mat = n > 0.38 ? Mat.BLACKSTONE : n < -0.42 ? Mat.SOOT : n > 0.12 && n < 0.2 ? Mat.COBBLED_DEEPSLATE : n < -0.3 ? Mat.TUFF : Mat.SMOOTH_BASALT;
+      }
+      s.set(x, top, z, mat);
+      if (mat == Mat.SOOT) {
+         s.set(x, top - 1, z, Mat.BLACKSTONE);
+         if (unit(x, z, 151) < 0.03) {
+            s.set(x, top, z, Mat.COARSE);
+            s.set(x, top + 1, z, Mat.DEAD_BUSH);
+         }
+      }
+   }
+
+   // ---- Verdant ----
+
+   private static void verdant(Sink s, int x, int z, int top, int drop, int rise) {
+      s.fill(x, z, top, Mat.STONE);
+      int strata = strata(x, z);
+      // how green: full in the heart of the region, thinning to bare rock at its borders
+      double lush = Terrain.smooth(0.42, 0.7, Terrain.strength(x, z, Terrain.T_VERDANT) + 0.08 * Terrain.noise(x / 40.0, z / 40.0, 241));
+      for (int d = 0; d <= shown(drop); d++) {
+         int y = top - d, band = Math.floorMod(y + strata, 21);
+         double moss = Terrain.noise(x / 7.0 + y / 5.0, z / 7.0, 242) + 0.3 * Terrain.noise(x / 31.0, z / 31.0, 243) + lush - 0.9;
+         int mat = band < 2 ? Mat.ANDESITE : band == 12 ? Mat.TUFF : Terrain.noise(x / 13.0, z / 13.0 + y / 9.0, 87) > 0.55 ? Mat.COBBLE : Mat.STONE;
+         s.set(x, y, z, moss > 0.45 ? Mat.MOSS : moss > 0.05 ? Mat.MOSSY_COBBLE : mat);
+      }
+      boolean green = unit(x, z, 244) < lush * 1.3;
+      if (drop <= 4 && green) {
+         // turf and moss lap over the cliff tops
+         double n = Terrain.fbm(x / 10.0, z / 10.0, 245, 2);
+         int mat = n > 0.38 ? Mat.MOSS : n < -0.5 ? Mat.PODZOL : n < -0.42 ? Mat.ROOTED : Mat.GRASS;
+         s.set(x, top, z, mat);
+         if (drop <= 2) {
+            s.set(x, top - 1, z, Mat.DIRT);
+            s.set(x, top - 2, z, Mat.DIRT);
+            double u = unit(x, z, 151), flowers = Terrain.noise(x / 17.0, z / 17.0, 246);
+            int plant = u < 0.22 ? Mat.SHORT_GRASS : u < 0.34 ? Mat.FERN : u < 0.40 ? -Mat.LARGE_FERN : u < 0.46 ? -Mat.TALL_GRASS
+                  : u < 0.475 && mat == Mat.MOSS ? Mat.AZALEA : u < 0.48 && mat == Mat.MOSS ? Mat.FLOWERING_AZALEA_BUSH
+                  : u < 0.51 && flowers > 0.45 ? Mat.BLUE_ORCHID : u < 0.53 && flowers < -0.5 ? Mat.ALLIUM : u < 0.56 && mat == Mat.MOSS ? Mat.MOSS_CARPET : 0;
+            plant(s, x, top + 1, z, plant);
+         }
+      } else if (drop <= 2) {
+         double n = Terrain.noise(x / 6.0, z / 6.0, 88);
+         s.set(x, top, z, n > 0.4 ? Mat.GRAVEL : n < -0.4 ? Mat.MOSSY_COBBLE : Mat.STONE);
+      }
+   }
+
+   private static void plant(Sink s, int x, int y, int z, int plant) {
+      if (plant < 0) {
+         s.set(x, y, z, -plant);
+         s.set(x, y + 1, z, -plant + 1); // the tall plants' top halves are the next material along
+      } else if (plant > 0) {
+         s.set(x, y, z, plant);
+      }
+   }
+
+   // ---- the west shoulders ----
+
+   private static void west(Sink s, int x, int z, int top, int drop, int rise) {
+      s.fill(x, z, top, Mat.STONE);
+      int strata = strata(x, z);
+      for (int d = 0; d <= shown(drop); d++) {
+         int y = top - d, band = Math.floorMod(y + strata, 29);
+         double w = Terrain.noise(x / 13.0, z / 13.0 + y / 9.0, 87);
+         s.set(x, y, z, band < 3 ? Mat.ANDESITE : band == 14 || band == 15 ? Mat.TUFF : w > 0.55 ? Mat.COBBLE : w < -0.62 ? Mat.ANDESITE : Mat.STONE);
+      }
+      if (drop > 2) {
+         return;
+      }
+      double n = Terrain.noise(x / 6.0, z / 6.0, 88);
+      double turf = Terrain.fbm(x / 16.0, z / 16.0, 251, 2) + (230 - top) / 110.0;
+      if (top > 405 + 20 * Terrain.noise(x / 50.0, z / 50.0, 252) && drop <= 1) {
+         s.set(x, top, z, Mat.SNOW);
+         s.set(x, top + 1, z, Mat.of(Mat.SNOW_LAYERS, 1 + (int) (unit(x, z, 218) * 3)));
+      } else if (turf > 0.25 && drop <= 1) {
+         s.set(x, top, z, turf > 0.4 || n > 0 ? Mat.GRASS : Mat.COARSE);
+         s.set(x, top - 1, z, Mat.DIRT);
+         double u = unit(x, z, 151);
+         plant(s, x, top + 1, z, u < 0.16 ? Mat.SHORT_GRASS : u < 0.2 ? Mat.FERN : u < 0.22 ? -Mat.TALL_GRASS : 0);
+      } else if (rise >= 2) {
+         s.set(x, top, z, n > -0.2 ? Mat.GRAVEL : Mat.COBBLE);
+      } else {
+         s.set(x, top, z, n > 0.45 ? Mat.GRAVEL : n < -0.45 ? Mat.COBBLE : n > 0.1 ? Mat.TUFF : Mat.STONE);
+      }
+   }
+
+   // ---- the valley ----
+
+   private static void valley(Sink s, int x, int z, int top, double r) {
+      s.fill(x, z, top, Mat.STONE);
+      s.set(x, top - 1, z, Mat.DIRT);
+      s.set(x, top - 2, z, Mat.DIRT);
+      s.set(x, top - 3, z, Mat.DIRT);
+      if (r < Region.PALACE + 2) {
+         s.set(x, top, z, Mat.GRASS); // the palace grounds belong to the palace
+         return;
+      }
+      double u = unit(x, z, 151);
+      if (Camps.near(x, z, 7)) {
+         s.set(x, top, z, u < 0.3 ? Mat.COARSE : Mat.GRASS);
+         return;
+      }
+      // the four routes show as worn trails
+      if (Terrain.trail(x, z) < 2.0 + 1.3 * Terrain.noise(x / 7.0, z / 7.0, 152)) {
+         s.set(x, top, z, u < 0.45 ? Mat.PATH : u < 0.75 ? Mat.COARSE : u < 0.9 ? Mat.GRAVEL : Mat.GRASS);
+         return;
+      }
+      if (r < Region.RANGE_INNER + 80) {
+         double shore = Terrain.shore(x, z);
+         if (shore < 2.6 + 1.5 * Terrain.noise(x / 8.0, z / 8.0, 163)) {
+            double n = Terrain.noise(x / 9.0, z / 9.0, 84);
+            s.set(x, top, z, n > 0.3 ? Mat.SAND : n < -0.4 ? Mat.MUD : n < -0.1 ? Mat.COARSE : Mat.GRAVEL);
+            return;
+         }
+      }
+      // where a mountain region meets the valley its mark creeps out onto the turf
+      double edge = Terrain.smooth(640, 830, r);
+      if (edge > 0) {
+         int theme = Terrain.theme(x, z);
+         double creep = Terrain.noise(x / 13.0, z / 13.0, 154) + 0.4 * Terrain.noise(x / 4.0, z / 4.0, 164);
+         if (creep < edge * 1.7 - 0.95) {
+            if (theme == Terrain.T_FROST) {
+               s.set(x, top, z, Mat.GRASS);
+               s.set(x, top + 1, z, Mat.of(Mat.SNOW_LAYERS, 1 + (int) (u * 2.5)));
+               return;
+            }
+            if (theme == Terrain.T_EMBER) {
+               s.set(x, top, z, u < 0.4 ? Mat.COARSE : u < 0.6 ? Mat.SOOT : u < 0.8 ? Mat.GRAVEL : Mat.TUFF);
+               if (u < 0.04) {
+                  s.set(x, top, z, Mat.COARSE);
+                  s.set(x, top + 1, z, Mat.DEAD_BUSH);
+               }
+               return;
+            }
+         }
+      }
+      double woods = Flora.woods(x, z);
+      double n = Terrain.fbm(x / 9.0, z / 9.0, 82, 2);
+      if (woods > 0.02) {
+         // forest floor: leaf litter and bare earth in patches under the trees
+         int mat = n > 0.28 ? Mat.PODZOL : n < -0.46 ? Mat.COARSE : n > 0.04 && n < 0.1 ? Mat.ROOTED : Mat.GRASS;
+         s.set(x, top, z, mat);
+         int plant = u < 0.11 ? Mat.FERN : u < 0.2 ? Mat.SHORT_GRASS : u < 0.225 ? -Mat.LARGE_FERN : u < 0.237 && mat == Mat.PODZOL ? Mat.BROWN_MUSHROOM
+               : u < 0.241 && mat == Mat.PODZOL ? Mat.RED_MUSHROOM : u < 0.247 ? Mat.SWEET_BERRY : u < 0.2476 ? Mat.PUMPKIN : 0;
+         plant(s, x, top + 1, z, mat == Mat.COARSE && plant != 0 ? (u < 0.02 ? Mat.DEAD_BUSH : 0) : plant);
+      } else {
+         // meadow: long golden grass, flowers in drifts
+         s.set(x, top, z, n < -0.56 ? Mat.COARSE : Mat.GRASS);
+         if (n >= -0.56) {
+            double flowers = Terrain.noise(x / 15.0, z / 15.0, 153);
+            int plant = u < 0.3 ? Mat.SHORT_GRASS : u < 0.42 ? -Mat.TALL_GRASS : u < 0.45 ? Mat.FERN
+                  : u < 0.5 && flowers > 0.5 ? Mat.OXEYE : u < 0.5 && flowers < -0.55 ? Mat.DANDELION : u < 0.47 && Math.abs(flowers) < 0.05 ? Mat.POPPY : 0;
+            plant(s, x, top + 1, z, plant);
+         }
+      }
+   }
+
+   // ---- the Greywaste ----
+
+   /** The ash itself: pale drifts, darker cinders, gravel and bare tuff showing through. */
+   public static int ash(int x, int z) {
+      double n = Terrain.fbm(x / 17.0, z / 17.0, 83, 2);
+      // the ground has dried and split: dark cracks in a net
+      double crack = Math.abs(Terrain.noise(x / 21.0, z / 21.0, 155));
+      if (crack < 0.03 && Terrain.fbm(x / 95.0, z / 95.0, 156, 2) > 0.05) {
+         return Mat.CINDER;
+      }
+      return n > 0.42 ? Mat.GRAVEL : n > 0.3 ? Mat.CINDER : n < -0.5 ? Mat.DEAD_CORAL : n < -0.4 ? Mat.TUFF : Mat.ASH;
+   }
+
+   private static void waste(Sink s, int x, int z, int top, double r) {
+      s.fill(x, z, top, Mat.STONE);
+      s.set(x, top - 1, z, Mat.TUFF);
+      s.set(x, top - 2, z, Mat.TUFF);
+      s.set(x, top - 3, z, Mat.TUFF);
+      double u = unit(x, z, 151);
+      if (Terrain.trail(x, z) < 1.8 + 1.2 * Terrain.noise(x / 7.0, z / 7.0, 152) && !Camps.near(x, z, 6)) {
+         s.set(x, top, z, u < 0.5 ? Mat.GRAVEL : u < 0.8 ? Mat.COARSE : Mat.CINDER);
+         return;
+      }
+      int mat = ash(x, z);
+      // at the mountains' feet each region stains the ash
+      double foot = 1 - Terrain.smooth(Region.RANGE_OUTER + 40, Region.RANGE_OUTER + 420, r);
+      if (foot > 0) {
+         int theme = Terrain.theme(x, z);
+         double creep = Terrain.noise(x / 14.0, z / 14.0, 154) + 0.4 * Terrain.noise(x / 4.0, z / 4.0, 164);
+         if (creep < foot * 1.6 - 0.8) {
+            if (theme == Terrain.T_EMBER) {
+               mat = u < 0.45 ? Mat.CINDER : u < 0.7 ? Mat.SOOT : u < 0.88 ? Mat.SMOOTH_BASALT : Mat.BLACKSTONE;
+            } else if (theme == Terrain.T_FROST) {
+               s.set(x, top, z, mat);
+               s.set(x, top + 1, z, Mat.of(Mat.SNOW_LAYERS, 1 + (int) (u * 2.5)));
+               return;
+            } else if (theme == Terrain.T_VERDANT) {
+               mat = u < 0.55 ? Mat.COARSE : u < 0.8 ? Mat.GRASS : Mat.MOSS;
+            }
+         }
+      }
+      s.set(x, top, z, mat);
+      if (u < 0.004 && (mat == Mat.ASH || mat == Mat.CINDER)) {
+         s.set(x, top, z, Mat.COARSE);
+         s.set(x, top + 1, z, Mat.DEAD_BUSH);
+      }
+   }
+}
