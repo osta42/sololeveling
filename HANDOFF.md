@@ -83,6 +83,21 @@ State at the end of this session:
 3. The 26.2 instance `New instance (1)` stays as it is, as a fallback. Solo Leveling 2.9.3 is installed there. It was never launched after 2026-12-16's changes.
 4. Owner's advice asked and given: use Fable for the backport, a fresh session to keep cost down, batch requests.
 
+## Hollow Crown: the new Spire and its teleport menu (IN PROGRESS, 2026-12-17, branch `claude/hollowcrown-spire-c97527`)
+Section owner: the Spire session. Stays in `src/` (Solo Leveling); touches nothing under `hollowcrown/src`.
+
+**Done so far:**
+- **Checked: today's tower and Hollow Crown run in one game.** `gradle --offline runSpireClient` (new run in the root `build.gradle`; loads both mods, makes a NORMAL world, `client/SpireShots` flies fixed views and saves `run/spire/screenshots/spire-*.png`; `-Ponly=<prefix>`, `-Pwait=<ticks>`). The old dark tower rose with its ground floor at y 101 on the palace ground in 702 ms, no errors. The self-test runs now load only Solo Leveling (`loadedMods`).
+- **New design written, NOT yet wired into the game:** `SpireDesign.java` is the whole new tower as one pure function (`part(form, dx, rel, dz)`), with no game classes, in two sizes: `GRAND` (620 blocks hall floor to tip, 140 across the buttress feet, plaza radius 78, for the y 736 build limit) and `LESSER` (240 blocks, for a world with the normal limit). White marble in three stages of ten tiers, eight buttress fins with gold spines and pinnacles (flying buttresses at the foot), blue lancet windows in gold arches, a gatehouse and stair in the south face, and an open gold crown closed round a light under a needle. `Spire.java` still raises the OLD tower.
+- **Preview without the game:** `javac -d build/design src/main/java/com/sololeveling/SpireDesign.java` then `java -cp build/design tools/RenderSpire.java out.png [grand|lesser] [turn] [tilt] [pixels per block] [from] [to] [cut]`. Pictures of the current design: `docs/shots/spire/design-whole.png`, `design-foot.png`, `design-crown.png` (rough stand-in colours, not game screenshots).
+
+**Not done:**
+- `Spire.java` must switch to `SpireDesign` (block palette, saved `form`, `covers`, `baseFor` with the podium), and `Floors`, `SelfTest`, `ClientSelfTest` must take radii and tier heights from the form.
+- The teleport menu (`SpireScreen`, a packet to open it from the dais, `Actions.SPIRE_ENTER` checked on the server: any cleared floor plus the next). `client/SpireShotsHook.menu` is an empty stub for the menu pictures.
+- In-game pictures of the new tower and menu; the far views in `SpireShots` need a longer wait and their pitch fixed (below 0 looks UP; the first run showed only sky).
+- The owner has NOT yet been shown the references. Sources gathered: Freiburg, Cologne and Ulm openwork spires (pinnacle at every buttress foot, an open top instead of a solid cap); Burj Khalifa's buttressed core and setbacks (stages that step in, never a plain taper); Sagrada Familia's towers (curved taper, bright tips); the Taj Mahal (white with gold only as line and finial); Art Deco setback towers (foot, shaft, crown); WesterosCraft's gradient guide (an ordered palette, worn stone at the foot to clean at the top: polished diorite, calcite, quartz bricks, quartz); for the menu, Slay the Spire's climb map and Hades' door previews (show the climb as a picture and what waits before committing), and the mod's own System window for the house style.
+- The palace session has not been told the Spire's footprint (everything within 79 blocks of 0,0, y from the plaza up).
+
 ## Hollow Crown: foundation built and APPROVED by the owner (2026-12-16)
 **The owner approved the foundation on 2026-12-16 ("Approve it") and was given the parallel-sessions reminder the same day, so that reminder is no longer owed.** The land's look is placeholder by their choice. The later sections can now be built, one per session, under the rules in docs/HOLLOW_CROWN.md "Building in parallel". Still not installed in the pack: that needs its own yes.
 

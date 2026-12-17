@@ -129,6 +129,9 @@ public class SoloLevelingClient {
       NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.CustomizeGuiOverlayEvent.BossEventProgress.class,
          event -> CombatHud.onBossBar(event.getY(), event.getIncrement()));
       NeoForge.EVENT_BUS.addListener(ClientPlayerNetworkEvent.LoggingOut.class, event -> SystemHud.clear());
+      if (Boolean.getBoolean("sololeveling.spireshots")) {
+         NeoForge.EVENT_BUS.register(new SpireShots());
+      }
       if (Boolean.getBoolean("sololeveling.clienttest")) {
          NeoForge.EVENT_BUS.register(new ClientSelfTest());
       }
