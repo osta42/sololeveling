@@ -93,6 +93,16 @@ public final class Net {
       public static final int TRIAL_FAILED = 24;
       /** a = 0 peaceful, 1 too soon; b = seconds left. */
       public static final int TRIAL_REFUSED = 25;
+      /** The fog wall (Mistward). a = level needed, b = the hunter's level: the quest is set. */
+      public static final int FOG_QUEST = 60;
+      /** a = level needed, b = the hunter's level: the fog ahead will turn them back. */
+      public static final int FOG_WARN = 61;
+      /** The fog threw the hunter out. */
+      public static final int FOG_THROWN = 62;
+      /** An ender pearl did not carry the hunter through the fog. */
+      public static final int FOG_PEARL = 63;
+      /** The skill is earned and the fog lifts. */
+      public static final int MISTWARD = 64;
       public static final Type<SystemMessage> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(SoloLeveling.MODID, "system_message"));
       public static final StreamCodec<RegistryFriendlyByteBuf, SystemMessage> STREAM_CODEC = StreamCodec.composite(
          ByteBufCodecs.VAR_INT, SystemMessage::kind, ByteBufCodecs.VAR_INT, SystemMessage::a, ByteBufCodecs.VAR_INT, SystemMessage::b, SystemMessage::new

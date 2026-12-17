@@ -1,0 +1,10 @@
+{
+  "fog.hollow_crown.warn": "The fog ahead turns back all who are not ready.",
+  "fog.hollow_crown.throw": "The fog throws you back.",
+  "fog.hollow_crown.pearl": "Nothing carries you through the fog.",
+  "fog.hollow_crown.lift": "The fog lifts for you.",
+  "death.attack.hollow_crown.fog": "%1$s was lost in the fog",
+  "death.attack.hollow_crown.fog.player": "%1$s was lost in the fog fleeing %2$s",
+  "command.hollow_crown.fog.lift": "The fog lifted for %s player(s)",
+  "command.hollow_crown.fog.restore": "The fog returned for %s player(s)"
+}

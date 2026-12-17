@@ -616,6 +616,16 @@ public final class SelfTest {
          && Math.abs(player.getAttributeValue(Attributes.MOVEMENT_SPEED) - speed * 1.02) < 1.0E-6);
       Passives.advance(player, fleet, 1_000_000);
       this.check("passives stop at level 3", Passives.level(data, fleet) == 3);
+      // Mistward, the fog wall's skill: free at level 85, never before
+      int levelNow = data.level;
+      data.level = Mistward.LEVEL - 1;
+      this.check("level 84: no Mistward", !Mistward.check(player) && !Mistward.earned(data));
+      this.check("the fog's first warning sets the quest, once", !Mistward.questGiven(data) && Mistward.speak(player, "warn") && Mistward.questGiven(data));
+      data.level = Mistward.LEVEL;
+      this.check("level 85: Mistward is given, once", Mistward.check(player) && Mistward.earned(data) && !Mistward.check(player));
+      data.level = levelNow;
+      data.num("mistward", 0);
+      data.num("mistward.quest", 0);
       data.num("passive.emberskin", 60);
       var burn = new net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent(player,
          new net.neoforged.neoforge.common.damagesource.DamageContainer(level.damageSources().onFire(), 4.0F));

@@ -202,6 +202,31 @@ final class SystemHud {
             Component.translatable("system.solo_leveling.trial_refused"),
             Component.translatable(message.a() == 0 ? "system.solo_leveling.trial_refused.peaceful" : "system.solo_leveling.trial_refused.wait", message.b()),
             SoundEvents.BEACON_DEACTIVATE, 0.9F));
+         case Net.SystemMessage.FOG_QUEST -> push(new Message(
+            Component.translatable("system.solo_leveling.quest.heading"),
+            Component.translatable("system.solo_leveling.fog_quest", message.a()),
+            Component.translatable("system.solo_leveling.fog_quest.detail", message.b()),
+            SoundEvents.BEACON_POWER_SELECT, 0.7F));
+         case Net.SystemMessage.FOG_WARN -> push(new Message(
+            Component.translatable("system.solo_leveling.fog.heading"),
+            Component.translatable("system.solo_leveling.fog_warn"),
+            Component.translatable("system.solo_leveling.fog_warn.detail", message.a(), message.b()),
+            SoundEvents.BEACON_DEACTIVATE, 0.7F));
+         case Net.SystemMessage.FOG_THROWN -> push(new Message(
+            Component.translatable("system.solo_leveling.fog.heading"),
+            Component.translatable("system.solo_leveling.fog_thrown"),
+            Component.translatable("system.solo_leveling.fog_thrown.detail"),
+            SoundEvents.BEACON_DEACTIVATE, 0.6F));
+         case Net.SystemMessage.FOG_PEARL -> push(new Message(
+            Component.translatable("system.solo_leveling.fog.heading"),
+            Component.translatable("system.solo_leveling.fog_pearl"),
+            Component.translatable("system.solo_leveling.fog_pearl.detail"),
+            SoundEvents.BEACON_DEACTIVATE, 0.8F));
+         case Net.SystemMessage.MISTWARD -> push(new Message(
+            Component.translatable("system.solo_leveling.mistward.heading"),
+            Component.translatable("system.solo_leveling.mistward", Component.translatable("skill.solo_leveling.mistward").withColor(0x9FE8FF)),
+            Component.translatable("system.solo_leveling.mistward.detail"),
+            SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, 1.0F));
          case Net.SystemMessage.COMBO -> {
             combo = message.a();
             comboUntil = System.currentTimeMillis() + message.b() * 50L;

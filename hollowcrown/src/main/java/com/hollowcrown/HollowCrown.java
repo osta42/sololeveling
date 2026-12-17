@@ -31,6 +31,13 @@ public final class HollowCrown {
    public HollowCrown(IEventBus modBus) {
       NeoForge.EVENT_BUS.addListener(HollowCrown::onAboutToStart);
       NeoForge.EVENT_BUS.addListener((ServerStoppedEvent event) -> overworld = null);
+      FogWall.init(modBus);
+      if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) {
+         com.hollowcrown.client.FogRender.init(modBus);
+         if (Boolean.getBoolean("hollowcrown.fogshots")) {
+            NeoForge.EVENT_BUS.register(new com.hollowcrown.client.FogShots());
+         }
+      }
       if (Boolean.getBoolean("hollowcrown.shots") && net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) {
          NeoForge.EVENT_BUS.register(new com.hollowcrown.client.Shots());
       }
