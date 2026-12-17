@@ -150,6 +150,7 @@ public final class SelfTest {
       var cow = EntityTypes.COW.create(level, EntitySpawnReason.COMMAND);
       this.check("a cow pays nothing", Events.category(cow) == Events.Category.NONE);
       this.mastery(level, player, data);
+      this.work(level, player, data);
       this.skills(level, player, data);
       this.phase4(level, player, data);
       this.phase5(level, player, data);
@@ -282,9 +283,9 @@ public final class SelfTest {
    /** Phase 5: enemy levels, posture and stagger, dodge, parry, rank trials. */
    private void phase5(ServerLevel level, FakePlayer player, PlayerData data) {
       // ---- enemy levels
-      this.check("enemies trail the hunter near home", Mobs.levelFor(50, 0.0, false, false, Events.Category.MONSTER) == 40);
-      this.check("far lands, the End and bosses run higher", Mobs.levelFor(50, 4000.0, false, false, Events.Category.MONSTER) == 50
-         && Mobs.levelFor(50, 0.0, false, true, Events.Category.BOSS) == 63 && Mobs.levelFor(100, 0.0, true, false, Events.Category.ELITE) == 91);
+      this.check("enemies match the hunter near home", Mobs.levelFor(50, 0.0, false, false, Events.Category.MONSTER) == 50);
+      this.check("far lands, the End and bosses run higher", Mobs.levelFor(50, 4000.0, false, false, Events.Category.MONSTER) == 60
+         && Mobs.levelFor(50, 0.0, false, true, Events.Category.BOSS) == 73 && Mobs.levelFor(100, 0.0, true, false, Events.Category.ELITE) == 111);
       var zombie = net.minecraft.world.entity.EntityTypes.ZOMBIE.create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
       zombie.snapTo(player.getX() + 2.0, player.getY(), player.getZ(), 0.0F, 0.0F);
       double health = zombie.getMaxHealth();
@@ -301,8 +302,8 @@ public final class SelfTest {
       level.getServer().getCommands().performPrefixedCommand(level.getServer().createCommandSourceStack().withSuppressedOutput(), "system moblevel @e[tag=sl_test_moblevel] 51");
       this.check("/system moblevel sets a creature's level and health (" + summoned.getMaxHealth() + ")", Mobs.level(summoned) == 51 && Math.abs(summoned.getMaxHealth() - health * 7.0) < 0.01);
       summoned.discard();
-      this.check("a rolled level runs from 60% to 140% of its place", Mobs.rollLevel(50, 0.0F, 1.0F) == 30 && Mobs.rollLevel(50, 0.5F, 1.0F) == 50 && Mobs.rollLevel(50, 1.0F, 1.0F) == 70);
-      this.check("a surge is far above it, and levels stay in range", Mobs.rollLevel(50, 0.5F, 0.0F) == 80 && Mobs.rollLevel(1, 0.0F, 1.0F) == 1
+      this.check("a rolled level runs from 80% to 140% of its place", Mobs.rollLevel(50, 0.0F, 1.0F) == 40 && Mobs.rollLevel(50, 0.5F, 1.0F) == 55 && Mobs.rollLevel(50, 1.0F, 1.0F) == 70);
+      this.check("a surge is far above it, and levels stay in range", Mobs.rollLevel(50, 0.5F, 0.0F) == 88 && Mobs.rollLevel(1, 0.0F, 1.0F) == 1
          && Mobs.rollLevel(900, 1.0F, 0.0F) == Mobs.MAX_LEVEL);
       this.check("creatures go to level 999; damage climbs slower past 100", Mobs.MAX_LEVEL == 999 && Math.abs(Mobs.damageBonus(100) - 2.97) < 1.0E-6
          && Math.abs(Mobs.damageBonus(999) - 11.96) < 1.0E-6);
@@ -539,6 +540,37 @@ public final class SelfTest {
    }
 
    /** Phase 2: weapon kinds, mastery levels, the damage bonus, combos and dual wield. */
+   private void work(ServerLevel level, FakePlayer player, PlayerData data) {
+      var ore = net.minecraft.world.level.block.Blocks.IRON_ORE.defaultBlockState();
+      this.check("an ore mined is Mining; the same ore picked up whole is not",
+         Work.tradeOf(ore, java.util.List.of(new ItemStack(Items.RAW_IRON))) == Work.Trade.MINING
+            && Work.tradeOf(ore, java.util.List.of(new ItemStack(Items.IRON_ORE))) == null);
+      var wheat = net.minecraft.world.level.block.Blocks.WHEAT.defaultBlockState();
+      var ripe = wheat.setValue(net.minecraft.world.level.block.CropBlock.AGE, 7);
+      this.check("a log is Logging, ripe wheat is Farming, young wheat and stone are nothing",
+         Work.tradeOf(net.minecraft.world.level.block.Blocks.OAK_LOG.defaultBlockState(), java.util.List.of()) == Work.Trade.LOGGING
+            && Work.tradeOf(ripe, java.util.List.of()) == Work.Trade.FARMING && Work.tradeOf(wheat, java.util.List.of()) == null
+            && Work.tradeOf(net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), java.util.List.of()) == null);
+      this.check("work pays more System XP to a higher hunter, up to level 100", Work.xp(Work.Trade.MINING, 1, 1) == 4L && Work.xp(Work.Trade.MINING, 1, 50) == 24L
+         && Work.xp(Work.Trade.FISHING, 2, 100) == 132L && Work.xp(Work.Trade.MINING, 1, 500) == Work.xp(Work.Trade.MINING, 1, 100));
+      data.num("work.mining", 0);
+      int levelWas = data.level;
+      long xpWas = data.xp;
+      Work.did(player, Work.Trade.MINING, 14);
+      this.check("14 ores: 56 points, still Mining 0", Work.points(data, Work.Trade.MINING) == 56 && Work.level(data, Work.Trade.MINING) == 0);
+      Work.did(player, Work.Trade.MINING, 1);
+      this.check("15 ores: Mining 1, and the work paid System XP", Work.level(data, Work.Trade.MINING) == 1 && (data.level > levelWas || data.xp > xpWas));
+      var speed = player.getAttribute(Attributes.BLOCK_BREAK_SPEED);
+      this.check("Mining 1 breaks blocks 2% faster (" + speed.getValue() + ")", Math.abs(speed.getValue() - speed.getBaseValue() * 1.02) < 1.0E-6);
+      this.check("trade levels: 60 points for 1, 6000 for 10, and no further", Work.pointsFor(1) == 60 && Work.pointsFor(10) == 6000);
+      data.num("work.fishing", 6000 * 4);
+      Work.apply(player);
+      this.check("Fishing stops at 10: +2 luck", Work.level(data, Work.Trade.FISHING) == 10 && Math.abs(player.getAttributeValue(Attributes.LUCK) - 2.0) < 1.0E-6);
+      data.num("work.mining", 0);
+      data.num("work.fishing", 0);
+      Work.apply(player);
+   }
+
    private void mastery(ServerLevel level, FakePlayer player, PlayerData data) {
       var hand = net.minecraft.world.InteractionHand.MAIN_HAND;
       this.check("iron sword is a sword", Mastery.of(new ItemStack(Items.IRON_SWORD)) == Mastery.Weapon.SWORD);

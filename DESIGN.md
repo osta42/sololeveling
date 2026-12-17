@@ -98,3 +98,23 @@ A small "Lv. N [rank]" label with a thin XP bar in the top-left corner.
 ## Not verified
 - Evasion, projectile velocity and crit chance scales depend on how Spell Engine, Ranged Weapon API and Critical Strike define those attributes. Check the tooltips in game.
 - Whether Pufferfish's Skills removes the old category's attribute bonuses once the 1.0.2 jar is gone.
+
+## Pack overhaul (owner's brief, 2026-12-16)
+The owner answered a quiz and then said: adjust anything in the instance to make the best experience, "with solo levelling skill grind as the key". Their words on the rest: "i like getting exp for doing menial tasks in the world and getting perks because of it", "i also want the mobs to almost never feel like a cakewalk until i have insane gear", "make the combat more diverse with movement and stuff", and "you can also design your own custom mods based off other mods to create the fantasy grind experience" (original content only, as always).
+
+Quiz answers: hunter power climb; difficulty 5 of 10; steady progression; items stay in a corpse on death; wants boss fights, dungeons, exploring, gear crafting, level grinding, dragons, farming and cooking; the System leads and other levelling mods feed it; no tech mods; more spells and classes; solo now, friends later; remove mods that clash. Floating islands were "a miss"; wants fantasy world generation with bosses that spawn so they can grind; smoother performance.
+
+| Step | What | Status |
+|---|---|---|
+| O1 | Clean-up: sky-island mods and the second mob scaler disabled | done 2026-12-16 |
+| O2 | Work: mining, logging, farming, fishing and cooking pay System XP and level trades with perks (`Work`) | done in 2.2.0, no screen yet |
+| O3 | Enemies keep pace: spawn at the hunter's level (was 80%), rolled 80% to 140% | done in 2.2.0; retune after play |
+| O4 | A Work page in the System window (needs a client run to check the look) | next |
+| O5 | Jobs+ feeds the System: job XP and job level-ups pay System XP (Jobs+ has no events; needs an optional mixin on `com.daqem.jobsplus.event.triggers.JobEvents`) | planned |
+| O6 | Puffish Skills points from System level-ups; Intelligence adds spell power (Spell Engine) | planned |
+| O7 | Bosses as the grind: the pack's bosses and elites appear in the world on the System's schedule, ranked to the hunter | planned |
+| O8 | Combat movement: more ways to move in a fight (air dash, slide, launch and aerial follow-ups, a charged heavy) | planned |
+| O9 | Elite modifiers so strong enemies differ, not only in numbers | planned |
+| O10 | Meals give short System buffs | planned |
+| O11 | Performance: profile with Spark during play before cutting anything | needs the owner playing |
+| O12 | World generation: the owner asked which fantasy mod is best; adding one is a download and needs their yes | waiting on owner |

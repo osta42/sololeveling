@@ -50,6 +50,13 @@ The owner asked for dual wielding "like SAO". Two-weapon attacks themselves come
 - The Skills page rows are 21 px apart so six fit. Server self-test 180 passed, client 235 passed; the Skills page screenshot was reviewed.
 - Not seen: the burst in real play (animation is a plain arm swing per cut), and balance.
 
+## Pack overhaul begins: Work, and enemies at the hunter's level (2026-12-16, version 2.2.0, installed)
+See "Pack overhaul" at the end of DESIGN.md for the owner's brief and the step table. The owner said the instance may be adjusted freely for it (back up, rename to `.jar.disabled`, game closed); downloads still need a yes.
+- Instance: `assortedfloatingislands`, `lost-sky-islands`, `MoogsSoaringStructures` and `hostile-mobs-improve-over-time` disabled (backups in `backups/mods-2026-12-16-c/`).
+- `Work`: five trades (Mining, Logging, Farming, Fishing, Cooking). A unit of work gives trade points and System XP (`Work.xp`, grows 10% a hunter level to 100). Trade level = sqrt(points / 60), to 10. Perks: +2% block breaking speed a level (Mining, Logging), 4% a level chance of a second harvest, +0.2 luck a level, +0.4 healing a level from food. Feedback is an action-bar line and a chat line on level-up; there is no screen for it yet.
+- `Mobs`: a creature's base level is the hunter's level (was 80%), rolled 80% to 140% (was 60% to 140%).
+- Server self-test 194 passed. Nothing here has been seen in play.
+
 ## Hunters to level 999, with a natural limit (2026-12-16, version 2.1.5, not installed)
 The owner asked for a higher hunter cap where "godly" levels are extremely hard.
 - `Sys.MAX_LEVEL = 999`. To level 100 the XP curve is unchanged; past it every level costs 3% more than the last (`Sys.SOFT_CAP`, `Sys.STEEP_GROWTH`): level 200 costs about 195k XP, level 300 about 3.7 million, and the top is out of reach in practice.

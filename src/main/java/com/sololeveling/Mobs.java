@@ -22,7 +22,7 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 
 /**
  * Enemy levels (phase 5). Every hostile creature gets a level when it first enters the world: rolled at random around
- * a little under the level of the nearest hunter, higher far from the world spawn and in the other dimensions. The level
+ * the level of the nearest hunter, higher far from the world spawn and in the other dimensions. The level
  * scales its health a lot, its damage somewhat, and the XP it pays; its rank letter is the hunter rank of that level.
  */
 public final class Mobs {
@@ -36,7 +36,7 @@ public final class Mobs {
    /** Creatures can far outlevel hunters, who stop at {@link Sys#MAX_LEVEL}. */
    public static final int MAX_LEVEL = 999;
    /** A rolled level lands between these shares of the level its place calls for. */
-   public static final float ROLL_LOW = 0.6F;
+   public static final float ROLL_LOW = 0.8F;
    public static final float ROLL_HIGH = 1.4F;
    /** The chance a creature rolls as a far stronger one than its place calls for. */
    public static final float SURGE_CHANCE = 0.06F;
@@ -64,7 +64,7 @@ public final class Mobs {
    static int levelFor(int nearestPlayerLevel, double distanceFromSpawn, boolean nether, boolean end, Events.Category category) {
       int zone = end ? 15 : nether ? 8 : (int)Math.min(15.0, distanceFromSpawn / 400.0);
       int bonus = category == Events.Category.BOSS ? 8 : category == Events.Category.ELITE ? 3 : 0;
-      return Math.clamp(Math.round(nearestPlayerLevel * 0.8F) + zone + bonus, 1, MAX_LEVEL);
+      return Math.clamp(nearestPlayerLevel + zone + bonus, 1, MAX_LEVEL);
    }
 
    /** Gives the creature its level and the health and damage that go with it. */
@@ -86,7 +86,7 @@ public final class Mobs {
    }
 
    /**
-    * The random part of a level: anywhere from 60% to 140% of what the place calls for, and now and then a surge well
+    * The random part of a level: anywhere from 80% to 140% of what the place calls for, and now and then a surge well
     * above it. {@code roll} and {@code surge} are two random numbers from 0 to 1.
     */
    static int rollLevel(int base, float roll, float surge) {
