@@ -138,3 +138,6 @@ Decisions made from that (mine, change if the owner objects): land level is 1 at
 | S6 | Ring map page in the System window and the quest guide on it (soft gating: rewards for doing a ring's quests, penalties for skipping) | planned |
 | S7 | Side paths: ores by ring, trading, base bonuses, taming; their XP capped so the Spire still needs a fighter | planned |
 | S8 | The ending: credits after floor 100 | planned |
+
+## Move to NeoForge 1.21.1 (owner's decision, 2026-12-16)
+The whole pack moves to NeoForge 1.21.1 so the big dungeon, boss and mob mods can be used as official releases. See the top of the dated notes in HANDOFF.md ("THE PACK IS MOVING TO NEOFORGE 1.21.1"). Order: new instance, then backport Solo Leveling, then Silent Gear Expansion, then Arcane Glow. After that the Spire plan (S5 loot onward) continues on 1.21.1, and the new mods' bosses and dungeons are to be tied into the rings and the Spire (not designed yet).

@@ -1,8 +1,9 @@
 # Solo Leveling System: instructions for every session
 
-You are lead developer on this mod (NeoForge 26.2). The owner wants an immersive "hunter with a System" experience and a full combat overhaul.
+You are lead developer on this mod (NeoForge 26.2 on `main`; being backported to NeoForge 1.21.1). The owner wants an immersive "hunter with a System" experience and a full combat overhaul.
 
 ## Start here
+**2026-12-16: the pack is moving to NeoForge 1.21.1. Read the section "THE PACK IS MOVING TO NEOFORGE 1.21.1" in HANDOFF.md before anything else.**
 1. Read HANDOFF.md for status, next steps and build commands.
 2. Read DESIGN.md for the plan. The "Phases" table is the roadmap.
 3. Continue from the first unfinished step. Don't ask the owner to re-explain anything.

@@ -50,6 +50,24 @@ The owner asked for dual wielding "like SAO". Two-weapon attacks themselves come
 - The Skills page rows are 21 px apart so six fit. Server self-test 180 passed, client 235 passed; the Skills page screenshot was reviewed.
 - Not seen: the burst in real play (animation is a plain arm swing per cut), and balance.
 
+## THE PACK IS MOVING TO NEOFORGE 1.21.1 (decided by the owner, 2026-12-16) — START HERE
+Why: the owner wants Cataclysm, When Dungeons Arise, Mowzie's Mobs, Born in Chaos, Legendary Monsters, Species, Rotten Creatures, Integrated Dungeons and Structures and YUNG's Better Dungeons. None exists for 26.2; all are official releases on NeoForge 1.21.1. Porting them forward was dropped (licences, size, and private jars could not be shared with friends). Oh The Biomes We've Gone is NOT wanted.
+
+Owner's order of work, in their words: "build a new instance with the 193 and then start back porting solo levelling then the silent gear expansion as those two together are the key drivers of the whole experience then do arcane glow because i love that mod".
+
+State at the end of this session:
+1. **New instance: prepared, not imported.** `C:\Users\kitsc\custom mods\Hunter-Pack-1.21.1.mrpack` (213 mods, NeoForge 21.1.268, about 825 MB to download, with the 26.2 instance's `config` folder and `options.txt` as overrides). The owner imports it in the Modrinth app (create instance from file); the app downloads everything. It was built by `build-mrpack.ps1` in the session scratchpad from Modrinth lookups by file hash; nothing was downloaded by me. Not launched.
+   - Lost in the move (no NeoForge 1.21.1 version): Inventory Management (owner doesn't like it anyway), Zoomify, Lawrence's Ambient Fireflies, Shogi, Unlimited Enchants.
+   - Not on Modrinth, still to find by hand for 1.21.1: Saint's Dragons (owner wants dragon riding; `C:\Users\kitsc\custom mods\saintsdragons-src` and `saintsdragons-neoforge` exist locally), World Bosses, EpheroLib, Croptopia (the search matched an add-on, removed).
+   - Listed "required" libraries with no 1.21.1 NeoForge file, likely mislabelled Fabric ones: for LambDynamicLights, Punchy Moves and Spawn Animations. Check those three first if the instance fails to start.
+   - Ten picks are beta or alpha builds (C2ME, Grimoire of Gaia, Puffish Skills, Serene Seasons, Incendium, Infinity Cave and others).
+   - The copied configs were written by the 26.2 versions; a mod may reset or reject its file.
+2. **Backports: not started.** Estimates given to the owner: Solo Leveling 5 to 9 hours (40 files, about 10,000 lines), Silent Gear Expansion 6 to 12 hours (110 files, about 20,000 lines, 2,100 resources; the 1.21.1 Silent Gear is 4.2.6 against 4.3.0 on 26.2), Arcane Glow under 1 hour (6 classes; no source folder found, only `arcane-glow-26.2-neoforge-1.0.0.jar` in the 26.2 instance).
+   - Do the backport on a branch (`mc-1.21.1`) so `main` stays the 26.2 version. Needs JDK 21 and the NeoForge 1.21.1 toolchain (downloads: the owner has said yes to the move).
+   - Nothing in Solo Leveling depends on a 26.2-only game feature; the differences are API names and signatures (GUI drawing, entity type constants, persistent data getters, saved data, teleport, identifiers).
+3. The 26.2 instance `New instance (1)` stays as it is, as a fallback. Solo Leveling 2.9.3 is installed there. It was never launched after 2026-12-16's changes.
+4. Owner's advice asked and given: use Fable for the backport, a fresh session to keep cost down, batch requests.
+
 ## Caves (2026-12-16, pack only)
 Owner liked Subsurface and asked to tune the existing cave generation. Added `subsurface-1.0.5.jar` (Apache-2.0, sha512 checked, no dependencies). Config changes, originals in `backups/config-2026-12-16-b`: `tectonic.json` `cheese_additive` 0.27 -> 0.2 (bigger caverns) and `noodle_enabled` true -> false (no thin claustrophobic tunnels; the combat needs room); `alexscaves-general.toml` `cave_biome_mean_separation` 900 -> 650 (themed caves more often on a 30,000-block journey). These only affect newly generated chunks. Not seen in game: the owner has not launched since.
 
