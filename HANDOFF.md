@@ -89,6 +89,28 @@ State at the end of this session:
 - **Still a rule:** each remaining feature gets its own AskUserQuestion quiz before it is built (the owner's rule from 2026-12-17). Nothing is built on a reading of the plan alone.
 - **Balance and config tuning need the owner playing the pack** (spark profile, enemy levels, rewards), so that step waits for their play notes.
 
+## ROUGH PLAYABLE DRAFT: the owner's form, 2026-12-17 (answers locked; jobs queued in parallel sessions)
+The owner answered a four-round quiz before leaving and asked for every job to be queued. Each job runs in its own session, worktree and branch cut from `mc-1.21.1`, pushes its own branch, and is merged into `mc-1.21.1` one at a time after its tests pass. **Nothing is installed into the pack until the owner says yes** ("Merge, don't install").
+
+What goes into the rough draft:
+- **Spire floors:** the 40-floor redesign (session started first; see "Locked by the owner's quizzes").
+- **Decided earlier, build now ("all of them"):** enemy level nameplates; the System skin for the health, hunger and armour bars; Nether at level 30 and End at level 60; the Silent Gear leftovers (Arts on the skill bar, weapon skills by Silent Gear type) in the `sgexpansion` repo.
+- **Raids: close every gap ("lets close them all"):** gear and corpse back at the entrance on the third death, the one-day corpse rule and the boss healing after a day; monsters, boss, spawners and chests restored on refresh; spawners paused in a cleared raid; distance banding; the "cleared, back in N hours" line; a table for bosses that are summoned; map markers; the logout penalty. The vanilla monster room stays out (it is a feature, not a structure).
+- **Per-player loot chests: yes, add Lootr** (the download is approved).
+- **Camps: build as designed** in docs/HOLLOW_CROWN.md (garrison with one elite, securing by System prompt, camp-to-camp travel, the respawn screen); placeholder looks.
+- **Region rules: protection only.** The tower, palace and camps cannot be broken or built on. NOT in the draft: unbreakable mountain rock and valley floor, beds, Nether portals and ender pearls switched off, the wider no-fly zone, palace gates closed until level 100.
+- **Gates:** the old timed rifts stay. Sealed gates (RAIDS.md) come after the owner has played found dungeons.
+- **Quests: a short guide line.** A handful of System quests pointing inward (leave the outer ring, clear a raid, reach level 85, pass the fog, secure a camp, enter the Spire). No story text. Built after raids and camps are merged, because it hooks into both.
+- **Drafts used as they are:** `families.json` and all 298 raids, the 43 unclear ones included. The owner corrects after playing.
+- **Skills: add all three kinds.** Two or three original skills for each of the five jobs (after the job trial); new general skills between levels 40 and 100; a few skills that only raid or Spire bosses drop. The session lists every skill it invents for the owner to review.
+- **Non-combat: add all three.** Smithing and Taming trades; better ore and material yields nearer the centre; trading pays System XP and resting at one's own base gives a small bonus.
+- **Silent Gear material per boss: the Spire's bosses only** (Ender Guardian, Maledictus, Ignis; floor 40 is an Ignis rematch). In `sgexpansion`.
+- **Land level (owner's words):** "the closer to 0,0 you are the harder the difficulty, so id say around 15k blocks is level 1 and then anythign outside 15k blocks is also level 1". So land level is 1 at 15,000 blocks and everywhere beyond, rising inward to 85 at the fog wall (3,000) and 100 at the tower. Claude's reading, not asked: hunters still start on the 30,000 ring (that was locked earlier the same day).
+- **Saint's Dragons: port to 1.21.1 now, as it is**, no redesign; the riding quiz comes later. Built, not installed.
+- **Create and Integrated Dungeons: remove now** (the owner's yes): back up, rename to `.jar.disabled`, together with libraries only they need.
+
+Rules every queued session was given: read CLAUDE.md and this section first; build only what is listed here; where something is not decided, take the smallest default and list it in the report; commit your own files by name; push your own branch, never `mc-1.21.1`; no installs; server self-test before reporting; a game window only on the primary display and only when no other Minecraft window is open.
+
 ## Hollow Crown: the new Spire (tower and floor menu built 2026-12-17; branch `claude/hollowcrown-spire-c97527`, PR osta42/sololeveling#1)
 Section owner: the Spire session. Stays in `src/` (Solo Leveling); touches nothing under `hollowcrown/src`.
 
