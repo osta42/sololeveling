@@ -3,7 +3,7 @@
 You are lead developer on this mod (NeoForge 26.2 on `main`; being backported to NeoForge 1.21.1). The owner wants an immersive "hunter with a System" experience and a full combat overhaul.
 
 ## Start here
-**2026-12-16: the pack is moving to NeoForge 1.21.1. Read the section "THE PACK IS MOVING TO NEOFORGE 1.21.1" in HANDOFF.md before anything else.**
+**The NeoForge 1.21.1 version lives on branch `mc-1.21.1`: check it out and read its HANDOFF.md; `main` is the old 26.2 version.** **2026-12-16: the pack is moving to NeoForge 1.21.1. Read the section "THE PACK IS MOVING TO NEOFORGE 1.21.1" in HANDOFF.md before anything else.**
 1. Read HANDOFF.md for status, next steps and build commands.
 2. Read DESIGN.md for the plan. The "Phases" table is the roadmap.
 3. Continue from the first unfinished step. Don't ask the owner to re-explain anything.
