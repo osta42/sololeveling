@@ -75,7 +75,7 @@ public final class Party {
    public static final int NO = 3;
 
    public enum Result {
-      OK, IN_PARTY, NO_PARTY, FULL, TOO_FAR, FIGHTING, NOT_LEADER, NOT_MEMBER, BUSY;
+      OK, IN_PARTY, NO_PARTY, FULL, TOO_FAR, FIGHTING, NOT_LEADER, NOT_MEMBER, BUSY, NO_INVITE;
 
       public String key() {
          return "party.solo_leveling.result." + this.name().toLowerCase(java.util.Locale.ROOT);
@@ -125,6 +125,8 @@ public final class Party {
 
    private static final Map<Integer, Group> GROUPS = new LinkedHashMap<>();
    private static final Map<UUID, Group> OF = new HashMap<>();
+   /** Invited hunter to the party that invited them. One open invite each; a newer invite replaces it. Not saved. */
+   private static final Map<UUID, Group> INVITES = new HashMap<>();
    private static final Map<Integer, Pending> PROMPTS = new LinkedHashMap<>();
    /** Damage dealt to each living creature, by hunter: entity id to hunter to damage. Not saved. */
    private static final Map<Integer, Map<UUID, Float>> DAMAGE = new HashMap<>();
@@ -217,6 +219,62 @@ public final class Party {
       }
       if (distanceTo(player, group) > JOIN_RANGE) {
          return Result.TOO_FAR;
+      }
+      add(group, player);
+      tell(group, Component.translatable("party.solo_leveling.joined", player.getDisplayName(), group.size(), MAX_SIZE));
+      changed(group);
+      return Result.OK;
+   }
+
+   /**
+    * Invites a hunter nearby to the inviter's party. Any member may invite; a hunter with no party gets a new one
+    * first. The invite lasts until the hunter accepts, joins another party, or the server stops.
+    */
+   public static Result invite(ServerPlayer inviter, ServerPlayer target) {
+      if (inviter.getUUID().equals(target.getUUID())) {
+         return Result.IN_PARTY;
+      }
+      if (spectating(inviter) || spectating(target)) {
+         return Result.FIGHTING;
+      }
+      if (of(target) != null) {
+         return Result.IN_PARTY;
+      }
+      Group group = of(inviter);
+      if (group == null) {
+         if (create(inviter) != Result.OK) {
+            return Result.FIGHTING;
+         }
+         group = of(inviter);
+      }
+      if (group.engaged > 0) {
+         return Result.FIGHTING;
+      }
+      if (group.size() >= MAX_SIZE) {
+         return Result.FULL;
+      }
+      if (target.level() != inviter.level() || inviter.distanceTo(target) > JOIN_RANGE) {
+         return Result.TOO_FAR;
+      }
+      INVITES.put(target.getUUID(), group);
+      tell(target, Component.translatable("party.solo_leveling.invited", inviter.getDisplayName()));
+      return Result.OK;
+   }
+
+   /** Takes the open invite and joins that party. Unlike {@link #join} there is no distance check: the invite was the check. */
+   public static Result accept(ServerPlayer player) {
+      Group group = INVITES.remove(player.getUUID());
+      if (group == null || !GROUPS.containsKey(group.id)) {
+         return Result.NO_INVITE;
+      }
+      if (of(player) != null) {
+         return Result.IN_PARTY;
+      }
+      if (spectating(player) || group.engaged > 0) {
+         return Result.FIGHTING;
+      }
+      if (group.size() >= MAX_SIZE) {
+         return Result.FULL;
       }
       add(group, player);
       tell(group, Component.translatable("party.solo_leveling.joined", player.getDisplayName(), group.size(), MAX_SIZE));
@@ -736,6 +794,11 @@ public final class Party {
             ServerPlayer player = c.getSource().getPlayerOrException();
             return said(player, join(player, of(net.minecraft.commands.arguments.EntityArgument.getPlayer(c, "hunter"))));
          })))
+         .then(net.minecraft.commands.Commands.literal("invite").then(net.minecraft.commands.Commands.argument("hunter", net.minecraft.commands.arguments.EntityArgument.player()).executes(c -> {
+            ServerPlayer player = c.getSource().getPlayerOrException();
+            return said(player, invite(player, net.minecraft.commands.arguments.EntityArgument.getPlayer(c, "hunter")));
+         })))
+         .then(net.minecraft.commands.Commands.literal("accept").executes(c -> said(c.getSource().getPlayerOrException(), accept(c.getSource().getPlayerOrException()))))
          .then(net.minecraft.commands.Commands.literal("leave").executes(c -> said(c.getSource().getPlayerOrException(), leave(c.getSource().getPlayerOrException()))))
          .then(net.minecraft.commands.Commands.literal("kick").then(net.minecraft.commands.Commands.argument("hunter", net.minecraft.commands.arguments.EntityArgument.player()).executes(c -> {
             ServerPlayer player = c.getSource().getPlayerOrException();
@@ -923,6 +986,7 @@ public final class Party {
    static void reset() {
       GROUPS.clear();
       OF.clear();
+      INVITES.clear();
       PROMPTS.clear();
       DAMAGE.clear();
       nextGroup = 1;
