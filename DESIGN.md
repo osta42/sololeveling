@@ -141,3 +141,11 @@ Decisions made from that (mine, change if the owner objects): land level is 1 at
 
 ## Move to NeoForge 1.21.1 (owner's decision, 2026-12-16)
 The whole pack moves to NeoForge 1.21.1 so the big dungeon, boss and mob mods can be used as official releases. See the top of the dated notes in HANDOFF.md ("THE PACK IS MOVING TO NEOFORGE 1.21.1"). Order: new instance (imported 2026-12-16), then backport Solo Leveling (done 2026-12-16 on branch `mc-1.21.1`, not installed), then Silent Gear Expansion, then Arcane Glow. After that the Spire plan (S5 loot onward) continues on 1.21.1, and the new mods' bosses and dungeons are to be tied into the rings and the Spire (not designed yet).
+
+## The centre region (owner's answers, 2026-12-16; design not final, nothing built)
+A separate mod is to fix the centre of every world, whatever the seed; Solo Leveling keeps the floors, levels and rings. Today's Spire is the placeholder.
+- Layout, from outside in, about 3,000 blocks edge to tower: a flat, barren wasteland of one fixed look that blends smoothly into the seed's terrain (easy, some encounters); a mountain ring in four regions with four passes, signs and marked paths; a lush valley filling the inside of the ring (forests, lakes, rivers, abandoned camps and small settlements, beautiful but deadly); paths leading to a palace wall with four gates; the palace grounds and the Tower.
+- Empty and abandoned: no people. Tower in white imperial marble and gold. Only the Tower and landmarks are protected; the rest can be built on.
+- The Tower is seen only when close (or with Distant Horizons). It must be tall enough for 100 floors, and the centre mountains must stand well above the normal world's; normal terrain keeps its usual height limits so the rest of the world costs no more.
+- Claude builds placeholder landmarks first; the owner replaces them later. First version: shaped terrain, wasteland, rivers and lakes.
+- Open: "way in" was answered "anywhere" but four passes were described; everything on the second form (see HANDOFF.md).
