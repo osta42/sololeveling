@@ -454,3 +454,20 @@ Order of work and state (update this list as each lands):
 - **Camp respawn screen:** as designed in docs/HOLLOW_CROWN.md "Death" (nearest secured camp, other secured camps, the hunter's own bed outside the fog).
 - **Verdant waterfalls:** finish them, then check in a run.
 - **Fog level-85 test:** run now (the owner is away and allowed both monitors).
+
+## Pack quiz answers (2026-12-17)
+- **Fog level-85 test: passed** (`runFogShotsClient`, 6 min, both mods). At level 85 the skill is given and the fog lifts (`lifted=true`); a hunter inside the fog is thrown out with no health lost; a player at the edge is not hurt. Pictures in `hollowcrown/run/shots/screenshots/hc-fog-*.png`, not yet looked at by the owner or Claude.
+- **Spawn stays at 30,000 blocks.**
+- **Nether and End: level-gated access** (suggested Nether at level 30, End at 60; numbers to set in play).
+- **Mounts: keep as is** (horses, 30% ride bonus, half damage).
+- **Create and Integrated Dungeons: remove both.** Needs a yes before the instance changes.
+- **Enchanting: keep vanilla.**
+- **Combat: Solo Leveling leads.** Where systems overlap, Solo Leveling's rules win and the others are disabled around it as needed.
+- **Daily quests: keep as is.**
+- **Nameplates: show each enemy's level above its head.**
+- **World Bosses: no.** **Croptopia:** search CurseForge for a 1.21.1 version (search only; a download needs a yes).
+- **Silent Gear leftovers: build them** (Twinblades visuals, weapon skills by Silent Gear type, Arts on the skill bar), in that order.
+- **Saint's Dragons: port it** (its own build step, with a quiz on how dragon riding works first).
+- **Performance: profile in play, then tune** (Spark).
+- **Presentation: System look for our parts only.**
+- **Still to quiz:** skills, non-combat, dungeons, world beyond spawn, quest guide.
