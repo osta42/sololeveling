@@ -101,7 +101,7 @@ Technical notes for step 1 (read from `build/moddev/artifacts/neoforge-21.1.268-
 - Writing blocks straight into chunk sections and then calling `Heightmap.primeHeightmaps` is much cheaper than `setBlockState` per block.
 - The map is redrawn with `java tools/GenMap.java docs/hollow-crown-map.svg`. It is a planning picture; the mod's terrain is not generated from it.
 
-Pack status (owner, 2026-12-16): the `Hunter-Pack-1.21.1` instance launches and a world is created, so the 213 mods load together. The owner says "lots of tweaks will need to be made" but has not listed them yet: ask what they saw (terrain, performance, anything broken) before tuning. Most configs are still at defaults because the instance's config folder arrived empty.
+Pack status (owner, 2026-12-16): the `Hunter-Pack-1.21.1` instance launches and a world is created, so the 213 mods load together. The owner only checked that a world loads; the pack is unconfigured and they are NOT tuning terrain or configs now. Their plan: wait until the centre is finished and their exams are over, then run the pack with and without Hollow Crown and judge it against their vision. Do not ask them for terrain feedback before then. Most configs are still at defaults because the instance's config folder arrived empty.
 
 ## The centre region: background notes (2026-12-16)
 - Technical findings (read from the 1.21.1 sources, not run): `NoiseBasedChunkGenerator.fillFromNoise` (terrain), `doCreateBiomes` (biomes) and `ChunkGenerator.tryGenerateStructure` (structures) are the places a mixin can take over chunks near 0,0 after Tectonic and Terralith have run. The repo has no mixins yet. The game-test server world is flat, so a seed test must build a `NoiseBasedChunkGenerator` by hand.
