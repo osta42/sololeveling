@@ -404,6 +404,23 @@ public class ClientSelfTest {
                this.scale(mc, 2);
             } else if (t == 300 + 15 * (pages.length - 1)) {
                shoot(mc, "sl-hud-skills-scale2.png");
+            } else if (t == 301 + 15 * (pages.length - 1)) {
+               // the Skills page at level 100 with a job and a boss skill: the top of the list, then scrolled to the end
+               server.execute(() -> {
+                  ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+                  Sys.data(player).num("job", com.sololeveling.Jobs.Job.MAGE.ordinal());
+                  player.syncData(SoloLeveling.DATA);
+               });
+               mc.setScreen(new StatusScreen(StatusScreen.Page.SKILLS));
+            } else if (t == 302 + 15 * (pages.length - 1)) {
+               shoot(mc, "sl-page-skills-top-scale2.png");
+               if (mc.screen instanceof StatusScreen screen) {
+                  screen.skillScroll = 10000;
+               }
+            } else if (t == 304 + 15 * (pages.length - 1)) {
+               shoot(mc, "sl-page-skills-end-scale2.png");
+               this.check("the Skills page scrolls", mc.screen instanceof StatusScreen screen && screen.skillScroll > 0, mc.screen instanceof StatusScreen screen ? screen.skillScroll : -1);
+               mc.setScreen(null);
             } else if (t == 305 + 15 * (pages.length - 1)) {
                // the Spire, raised a little way off, seen whole, at its door and from inside
                this.scale(mc, this.oldScale);
@@ -559,6 +576,9 @@ public class ClientSelfTest {
       d.num("skill.rend.uses", 31);
       d.num("skill.dread.uses", 6);
       d.num("runes", 2);
+      d.num("learned.cinderfall", 1);
+      d.num("skill.arcane_lance.lvl", 2);
+      d.num("skill.zenith.uses", 9);
       d.num("passive.antivenom", 190);
       d.num("passive.fleet", 41000);
       d.num("passive.tenacity", 4);

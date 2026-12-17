@@ -28,12 +28,27 @@ public final class ModItems {
    /** The daily quest's prize. Using it opens it. */
    public static final DeferredItem<Item> REWARD_BOX = ITEMS.registerItem("reward_box", RewardBox::new, new Item.Properties().rarity(Rarity.RARE));
 
+   /** Dropped now and then by a raid boss or a Spire guardian. Using it teaches the boss skill written in it (docs/SKILLS.md). */
+   public static final DeferredItem<Item> SKILL_SCROLL = ITEMS.registerItem("skill_scroll", SkillScroll::new,
+      new Item.Properties().rarity(Rarity.EPIC).fireResistant().stacksTo(1));
+
    private ModItems() {
    }
 
    static void creativeTab(BuildCreativeModeTabContentsEvent event) {
       if (event.getTabKey() == CreativeModeTabs.INGREDIENTS) {
-         ITEMS.getEntries().forEach(item -> event.accept(item.get()));
+         ITEMS.getEntries().forEach(item -> {
+            if (item.get() == SKILL_SCROLL.get()) {
+               // one scroll for each boss skill; a blank one teaches nothing
+               for (Skills.Skill skill : Skills.Skill.values()) {
+                  if (skill.source == Skills.Source.BOSS) {
+                     event.accept(SkillScroll.of(skill));
+                  }
+               }
+            } else {
+               event.accept(item.get());
+            }
+         });
       }
    }
 
@@ -99,6 +114,72 @@ public final class ModItems {
             server.syncData(SoloLeveling.DATA);
             level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.PLAYERS, 1.0F, 1.2F);
             PacketDistributor.sendToPlayer(server, new Net.SystemMessage(Net.SystemMessage.RUNE, Skills.runes(data), 0));
+         }
+         return net.minecraft.world.InteractionResultHolder.sidedSuccess(held, level.isClientSide());
+      }
+   }
+
+   /** A boss skill written down. The skill is kept in the stack's custom data as {@code skill: <id>}. */
+   public static class SkillScroll extends Item {
+      public SkillScroll(Properties properties) {
+         super(properties);
+      }
+
+      public static ItemStack of(Skills.Skill skill) {
+         ItemStack stack = new ItemStack(SKILL_SCROLL.get());
+         net.minecraft.nbt.CompoundTag tag = new net.minecraft.nbt.CompoundTag();
+         tag.putString("skill", skill.id());
+         stack.set(net.minecraft.core.component.DataComponents.CUSTOM_DATA, net.minecraft.world.item.component.CustomData.of(tag));
+         return stack;
+      }
+
+      /** The boss skill in the scroll, or null for a blank one. */
+      public static Skills.Skill skill(ItemStack stack) {
+         net.minecraft.world.item.component.CustomData data = stack.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA);
+         if (data == null) {
+            return null;
+         }
+         String id = data.copyTag().getString("skill");
+         for (Skills.Skill skill : Skills.Skill.values()) {
+            if (skill.source == Skills.Source.BOSS && skill.id().equals(id)) {
+               return skill;
+            }
+         }
+         return null;
+      }
+
+      @Override
+      public net.minecraft.network.chat.Component getName(ItemStack stack) {
+         Skills.Skill skill = skill(stack);
+         return skill == null ? super.getName(stack)
+            : net.minecraft.network.chat.Component.translatable("item.solo_leveling.skill_scroll.of", net.minecraft.network.chat.Component.translatable(skill.key()));
+      }
+
+      @Override
+      public void appendHoverText(ItemStack stack, Item.TooltipContext context, java.util.List<net.minecraft.network.chat.Component> lines, net.minecraft.world.item.TooltipFlag flag) {
+         Skills.Skill skill = skill(stack);
+         if (skill != null) {
+            lines.add(net.minecraft.network.chat.Component.translatable(skill.key() + ".desc").withColor(skill.color & 0xFFFFFF));
+            lines.add(net.minecraft.network.chat.Component.translatable("item.solo_leveling.skill_scroll.use").withStyle(net.minecraft.ChatFormatting.GRAY));
+         }
+      }
+
+      @Override
+      public net.minecraft.world.InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+         ItemStack held = player.getItemInHand(hand);
+         Skills.Skill skill = skill(held);
+         if (skill == null) {
+            return net.minecraft.world.InteractionResultHolder.pass(held);
+         }
+         if (player instanceof ServerPlayer server) {
+            if (Skills.learn(server, skill)) {
+               held.consume(1, player);
+               level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.PLAYERS, 1.0F, 0.8F);
+               level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BOOK_PAGE_TURN, SoundSource.PLAYERS, 1.0F, 0.9F);
+            } else {
+               Sys.overlay(server, net.minecraft.network.chat.Component.translatable("item.solo_leveling.skill_scroll.known", net.minecraft.network.chat.Component.translatable(skill.key())));
+               return net.minecraft.world.InteractionResultHolder.fail(held);
+            }
          }
          return net.minecraft.world.InteractionResultHolder.sidedSuccess(held, level.isClientSide());
       }

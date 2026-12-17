@@ -61,6 +61,26 @@ public class GenArt {
          ".ohhccccccddhho.",
          "..oooooooooooo..",
          "................"});
+      // a boss's Skill Scroll: gold rollers, a dark sheet and an ember sigil
+      PALETTES.put("skill_scroll", palette('o', 0xFF0B1220, 'g', 0xFFFFD866, 'h', 0xFFB8862B, 'a', 0xFF6F8FB4, 'b', 0xFF2C3E5A, 'c', 0xFF1B2740,
+         'S', 0xFFFFE9B0, 's', 0xFFFF9A3A));
+      ART.put("skill_scroll", new String[] {
+         "................",
+         ".oooooooooooooo.",
+         "ohggggggggggggho",
+         "ohhhhhhhhhhhhhho",
+         ".oaaaaaaaaaaaao.",
+         ".oabbbbSSbbbbco.",
+         ".oabbbsSSsbbbco.",
+         ".oabbsSbbSsbbco.",
+         ".oabsSbbbbSsbco.",
+         ".oabbsSbbSsbbco.",
+         ".oabbbsSSsbbbco.",
+         ".oabbbbSSbbbbco.",
+         ".occcccccccccco.",
+         "ohggggggggggggho",
+         "ohhhhhhhhhhhhhho",
+         ".oooooooooooooo."});
    }
 
    public static void main(String[] args) throws Exception {

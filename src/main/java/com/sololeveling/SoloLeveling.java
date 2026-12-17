@@ -36,6 +36,7 @@ public class SoloLeveling {
       NeoForge.EVENT_BUS.register(new Events());
       NeoForge.EVENT_BUS.register(Mastery.class);
       NeoForge.EVENT_BUS.register(Skills.class);
+      NeoForge.EVENT_BUS.register(MoreSkills.class);
       NeoForge.EVENT_BUS.register(Passives.class);
       NeoForge.EVENT_BUS.register(ModItems.class);
       NeoForge.EVENT_BUS.register(Quests.class);

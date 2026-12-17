@@ -45,6 +45,11 @@ public final class Skills {
    /** The level a skill can reach from use alone. */
    public static final int USE_CAP = 5;
 
+   /** Where a skill comes from: the hunter's level, their job, or a Skill Scroll a boss dropped. */
+   public enum Source {
+      GENERAL, JOB, BOSS
+   }
+
    public enum Skill {
       /** A burst of speed along the look direction; nothing can hurt the hunter for a moment. */
       QUICKSTEP(5, 15, 80, 0xFF7FE8FF),
@@ -57,14 +62,77 @@ public final class Skills {
       /** Unseen for a while; the first strike from hiding hits much harder. */
       VEIL(25, 30, 600, 0xFF9FB4D8),
       /** A weapon in each hand: a burst of cuts, the hands taking turns, each with its own weapon's damage. */
-      TEMPEST(30, 30, 400, 0xFFFFD166);
+      TEMPEST(30, 30, 400, 0xFFFFD166),
+
+      // ---- general skills past level 30 (added 2026-12-17; numbers are first guesses, see docs/SKILLS.md)
+      /** A blink to the point in sight, through nothing solid. */
+      RIFTSTEP(40, 25, 160, 0xFF8FB8FF),
+      /** A crack runs along the ground ahead and bursts under everything on its line. */
+      SUNDER(50, 35, 240, 0xFFE0A05A),
+      /** Heals a share of health at once and throws off harmful effects. */
+      SECOND_WIND(60, 40, 900, 0xFF7CF0A0),
+      /** A well at the point in sight drags creatures in, then bursts. */
+      GRAVEWELL(70, 50, 600, 0xFFA07CFF),
+      /** Marks a creature; when the mark closes it takes again a share of what it took meanwhile. */
+      SEVERANCE(85, 45, 500, 0xFFFF6FA8),
+      /** A while of peak form: harder blows, lighter wounds, skills ready twice as fast. */
+      ZENITH(100, 80, 2400, 0xFFFFF0A0),
+
+      // ---- job skills, once the job's trial is passed
+      /** Blade Dancer: a dash that cuts everything it passes through. */
+      RIBBON_CUT(Jobs.Job.BLADE_DANCER, 25, 140, 0xFF7FE8FF),
+      /** Blade Dancer: a stance; the next blow is slipped and answered from behind. */
+      MIRRORSTEP(Jobs.Job.BLADE_DANCER, 20, 240, 0xFFB8F4FF),
+      /** Berserker: pay health for a while of harder blows that heal. */
+      BLOOD_OATH(Jobs.Job.BERSERKER, 0, 600, 0xFFFF4A4A),
+      /** Berserker: one crushing blow, heavier the closer to death. */
+      RUIN(Jobs.Job.BERSERKER, 30, 300, 0xFFFF8C5A),
+      /** Mage: a lance of force through every creature on a line (Intelligence). */
+      ARCANE_LANCE(Jobs.Job.MAGE, 35, 160, 0xFFB48CFF),
+      /** Mage: frost locks the creatures around the hunter in place (Intelligence). */
+      RIMEBIND(Jobs.Job.MAGE, 40, 400, 0xFF9FE6FF),
+      /** Ranger: a fan of arrows. */
+      FANFIRE(Jobs.Job.RANGER, 25, 160, 0xFF8CE06A),
+      /** Ranger: marks prey; it glows and takes more from every hunter. */
+      QUARRY_MARK(Jobs.Job.RANGER, 20, 300, 0xFFC8F07A),
+      /** Guardian: a war cry; creatures turn on the hunter, who takes less from them. */
+      BULWARK(Jobs.Job.GUARDIAN, 30, 500, 0xFFFFD866),
+      /** Guardian: a shield of absorption on the hunter and the party close by. */
+      AEGIS(Jobs.Job.GUARDIAN, 40, 600, 0xFFFFF0B0),
+
+      // ---- boss skills, learned only from a Skill Scroll
+      /** Raid bosses: a roar that breaks the posture of everything in front. */
+      BREAKING_ROAR(Source.BOSS, 45, 600, 0xFFFFA040),
+      /** Raid bosses: for a while every blow is struck again by an echo. */
+      ECHO_EDGE(Source.BOSS, 50, 900, 0xFF9FD8FF),
+      /** Spire guardians: a ward against the next blow that would kill. */
+      UNDYING_EMBER(Source.BOSS, 60, 3600, 0xFFFF7A3A),
+      /** Spire guardians: a burning star falls on the point in sight. */
+      CINDERFALL(Source.BOSS, 55, 500, 0xFFFF5A2A);
 
       public final int unlockLevel;
       public final int mana;
       public final int cooldown;
       public final int color;
+      public final Source source;
+      /** The job a job skill belongs to; NONE for the others. */
+      public final Jobs.Job job;
 
       Skill(int unlockLevel, int mana, int cooldown, int color) {
+         this(Source.GENERAL, Jobs.Job.NONE, unlockLevel, mana, cooldown, color);
+      }
+
+      Skill(Jobs.Job job, int mana, int cooldown, int color) {
+         this(Source.JOB, job, Jobs.JOB_LEVEL, mana, cooldown, color);
+      }
+
+      Skill(Source source, int mana, int cooldown, int color) {
+         this(source, Jobs.Job.NONE, 0, mana, cooldown, color);
+      }
+
+      Skill(Source source, Jobs.Job job, int unlockLevel, int mana, int cooldown, int color) {
+         this.source = source;
+         this.job = job;
          this.unlockLevel = unlockLevel;
          this.mana = mana;
          this.cooldown = cooldown;
@@ -106,8 +174,30 @@ public final class Skills {
       return stored >= 0 && stored < skills.length ? skills[stored] : null;
    }
 
+   /** General skills by level; job skills while the hunter holds that job (the trial passed); boss skills once learned from a scroll. */
    public static boolean unlocked(PlayerData data, Skill skill) {
-      return data.level >= skill.unlockLevel;
+      return switch (skill.source) {
+         case GENERAL -> data.level >= skill.unlockLevel;
+         case JOB -> Jobs.of(data) == skill.job;
+         case BOSS -> learned(data, skill);
+      };
+   }
+
+   /** Whether a boss skill's scroll has been read. */
+   public static boolean learned(PlayerData data, Skill skill) {
+      return data.num("learned." + skill.id()) == 1;
+   }
+
+   /** Learns a boss skill from its scroll. False if it is not a boss skill or is already known. */
+   public static boolean learn(ServerPlayer player, Skill skill) {
+      PlayerData data = Sys.data(player);
+      if (skill.source != Source.BOSS || learned(data, skill)) {
+         return false;
+      }
+      data.num("learned." + skill.id(), 1);
+      fillSlots(player, data.level, true);
+      player.syncData(SoloLeveling.DATA);
+      return true;
    }
 
    /** 0 while locked, otherwise 1 to 10. */
@@ -133,18 +223,39 @@ public final class Skills {
       return Math.max(0L, data.time("cd." + skill.id()) - gameTime);
    }
 
+   /** The cooldown a cast starts: shorter while Zenith holds (Zenith itself excepted). */
+   public static long cooldownFor(Player player, Skill skill) {
+      return skill != Skill.ZENITH && MoreSkills.zenith(player) ? Math.round(skill.cooldown * MoreSkills.ZENITH_COOLDOWN) : skill.cooldown;
+   }
+
    public static int manaCost(PlayerData data, Skill skill) {
       return Math.round(skill.mana * Jobs.manaCostFactor(data));
    }
 
    /** Puts every unlocked skill that has no slot into a free one. Called when levels are gained and at login. */
    public static void fillSlots(ServerPlayer player, int levelBefore) {
+      fillSlots(player, levelBefore, levelBefore < Sys.MAX_LEVEL);
+   }
+
+   /**
+    * As above; {@code announce} says whether job and boss skills met for the first time get the System's message (false
+    * at login, so a hunter who already had them is not greeted again). A slot holding a skill no longer known (a job
+    * taken away by an operator, a level set lower) is emptied.
+    */
+   public static void fillSlots(ServerPlayer player, int levelBefore, boolean announce) {
       PlayerData data = Sys.data(player);
+      for (int i = 0; i < SLOTS; i++) {
+         Skill held = slot(data, i);
+         if (held != null && !unlocked(data, held)) {
+            data.num("slot." + i, 0);
+         }
+      }
       for (Skill skill : Skill.values()) {
          if (!unlocked(data, skill)) {
             continue;
          }
-         if (skill.unlockLevel > levelBefore) {
+         boolean fresh = data.num("auto." + skill.id()) == 0;
+         if (skill.source == Source.GENERAL ? skill.unlockLevel > levelBefore : fresh && announce) {
             PacketDistributor.sendToPlayer(player, new Net.SystemMessage(Net.SystemMessage.SKILL_NEW, skill.ordinal(), 0));
          }
          boolean slotted = false;
@@ -227,12 +338,13 @@ public final class Skills {
          case DREAD -> dread(player, level);
          case VEIL -> veil(player, level);
          case TEMPEST -> tempest(player, level);
+         default -> MoreSkills.cast(player, data, skill, level);
       };
       if (!done) {
          return false;
       }
       data.mana -= cost;
-      data.time("cd." + skill.id(), now + skill.cooldown);
+      data.time("cd." + skill.id(), now + cooldownFor(player, skill));
       if (level < USE_CAP && data.add("skill." + skill.id() + ".uses", 1) >= usesFor(level)) {
          data.num("skill." + skill.id() + ".uses", 0);
          data.add("skill." + skill.id() + ".lvl", 1);
@@ -242,7 +354,7 @@ public final class Skills {
       return true;
    }
 
-   private static void sound(ServerPlayer player, SoundEvent sound, float volume, float pitch) {
+   static void sound(ServerPlayer player, SoundEvent sound, float volume, float pitch) {
       player.level().playSound(null, player.getX(), player.getY(), player.getZ(), sound, SoundSource.PLAYERS, volume, pitch);
    }
 
@@ -256,7 +368,7 @@ public final class Skills {
       }
    }
 
-   private static Vec3 flatLook(Player player) {
+   static Vec3 flatLook(Player player) {
       Vec3 look = player.getLookAngle();
       Vec3 flat = new Vec3(look.x, 0.0, look.z);
       return flat.lengthSqr() < 1.0E-4 ? Vec3.directionFromRotation(0.0F, player.getYRot()) : flat.normalize();

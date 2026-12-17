@@ -185,6 +185,9 @@ public final class Jobs {
       if (job != Job.NONE) {
          PacketDistributor.sendToPlayer(player, new Net.SystemMessage(Net.SystemMessage.JOB, job.ordinal(), 0));
       }
+      // the job's own skills open with it (and another job's close)
+      Skills.fillSlots(player, data.level, true);
+      player.syncData(SoloLeveling.DATA);
    }
 
    private static ResourceLocation modifierId(ResourceLocation attribute) {
