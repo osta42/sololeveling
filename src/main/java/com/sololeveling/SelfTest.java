@@ -738,6 +738,10 @@ public final class SelfTest {
          && Gates.mobLevel(30, Rank.B, 4, true) == 50 && Gates.waveSize(Rank.E, 1) == 3 && Gates.waveSize(Rank.S, 4) == 7);
       this.check("a gate pays 80% of a level, more if it outranked the hunter, double if red", Gates.reward(50, false, false) == Math.round(Sys.rewardBasis(50) * 0.8)
          && Gates.reward(50, true, false) == Math.round(Sys.rewardBasis(50) * 1.2) && Gates.reward(50, true, true) == Math.round(Sys.rewardBasis(50) * 2.4));
+      this.check("E never has a twist and every environment comes up from D", gateRolls());
+      this.check("a tier ban lifts after two clears of the tier below; a wipe at rank E bans nobody", gateBans());
+      this.check("ender pearls, chorus fruit and backpacks are refused inside; stone is not", Gates.blockedInside(new ItemStack(Items.ENDER_PEARL))
+         && Gates.blockedInside(new ItemStack(Items.CHORUS_FRUIT)) && !Gates.blockedInside(new ItemStack(Items.STONE)));
       int levelWas = data.level;
       Sys.setLevel(player, 30);
       net.minecraft.world.phys.Vec3 at = player.position().add(6.0, 0.0, 0.0);
@@ -763,16 +767,61 @@ public final class SelfTest {
          Gates.stepNow(player);
       }
       this.check("the last wave brings a Gate Lord with two affixes", lordSeen);
-      this.check("clearing every wave closes the gate and pays", Gates.state(player) == 0 && data.num("gate.state") == 0 && data.num("gate.cleared") == cleared + 1
+      this.check("clearing every wave pays and opens the exit prompt", Gates.state(player) == Gates.EXITING && data.num("gate.cleared") == cleared + 1
          && (data.level > lvWas || data.xp > xpWas));
+      Gates.agreeNow(player);
+      Gates.stepNow(player);
+      this.check("everyone agreeing to the exit sends them home and closes the gate", Gates.state(player) == 0 && data.num("gate.state") == 0
+         && data.num("gate.in") == 0);
+      player.setPos(at.x, at.y, at.z);
+      player.getInventory().clearContent();
+      player.getInventory().add(new ItemStack(Items.DIRT, 3));
       Gates.openAt(player, at, Rank.C, true, true);
       Gates.stepNow(player);
       this.check("a red gate has six waves", data.num("gate.waves") == Gates.RED_WAVES && data.num("gate.red") == 1 && Gates.state(player) == Gates.ACTIVE);
-      player.setPos(home.x + 200.0, home.y, home.z);
+      player.getInventory().clearContent();
+      Gates.fallNow(player);
       Gates.stepNow(player);
-      this.check("leaving a gate fails it and takes its creatures away", Gates.state(player) == 0);
+      this.check("a wipe rewinds the gear and closes the gate", Gates.state(player) == 0 && data.num("gate.in") == 0
+         && player.getInventory().countItem(Items.DIRT) == 3);
+      this.check("a wipe bans the hunter from the gate's tier and adds one to the tally", GateRecord.banned(data, Rank.C) && GateRecord.fails(data) == 1);
+      data.num("gate.ban", 0);
+      data.num("gate.ban.n", 0);
+      data.num("gate.fails", 0);
+      player.getInventory().clearContent();
       player.setPos(home.x, home.y, home.z);
       Sys.setLevel(player, levelWas);
+   }
+
+   /** Rolls 400 gates each for E and D: E is always a purge with no twist; D shows twists and all four environments. */
+   private boolean gateRolls() {
+      net.minecraft.util.RandomSource random = net.minecraft.util.RandomSource.create(7L);
+      java.util.Set<GateRoll.Environment> seen = java.util.EnumSet.noneOf(GateRoll.Environment.class);
+      boolean eClean = true;
+      boolean twisted = false;
+      for (int i = 0; i < 400; i++) {
+         GateRoll.Roll e = GateRoll.roll(Rank.E, random);
+         eClean &= e.twist() == GateRoll.Twist.NONE && e.clear() == GateRoll.Clear.PURGE;
+         GateRoll.Roll d = GateRoll.roll(Rank.D, random);
+         twisted |= d.twist() != GateRoll.Twist.NONE;
+         seen.add(d.environment());
+      }
+      return eClean && twisted && seen.size() == GateRoll.Environment.values().length;
+   }
+
+   /** The ban: from the gate's tier, lifted by two clears of the tier below (not by clears above); rank E bans nobody. */
+   private boolean gateBans() {
+      PlayerData probe = new PlayerData();
+      GateRecord.ban(probe, Rank.C);
+      boolean banned = GateRecord.banned(probe, Rank.C) && !GateRecord.banned(probe, Rank.D);
+      GateRecord.cleared(probe, Rank.B);
+      GateRecord.cleared(probe, Rank.D);
+      boolean oneClear = GateRecord.banned(probe, Rank.C);
+      GateRecord.cleared(probe, Rank.D);
+      boolean lifted = GateRecord.banned(probe) == null;
+      PlayerData rankE = new PlayerData();
+      GateRecord.ban(rankE, Rank.E);
+      return banned && oneClear && lifted && GateRecord.banned(rankE) == null;
    }
 
    private void rings(ServerLevel level, FakePlayer player, PlayerData data) {
