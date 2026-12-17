@@ -139,7 +139,9 @@ Building shelters and fighting positions along the way is wanted. Roads and trai
 - **An ordinary floor** is a place held by boosted monsters of one family, sometimes with a twist (darkness, no natural healing and the like). Its place is an existing structure (vanilla, or from the pack's mods, chosen by size from the structure catalogue of docs/RAIDS.md) or a schematic, small and familiar low down and grand near the top. No loot chests: a floor's loot comes from its monsters.
 - **How a floor exists:** it is placed when someone enters and wiped when it has been empty for a few minutes. One instance per floor; only floors in use exist.
 
-**How floors look: parked.** The owner wants designed, boxed-in environments (a fixed-size box with its own scenery and natural-looking edges) and will decide how far to go after the Hollow Crown's environments show what this way of building costs in time and credits. Options kept open: (a) about eight handmade boxed landscapes with a structure dropped into each, giving 36 floors; (b) the same plus four to six fully handmade signature floors; (c) all 40 fully designed. Until then a structure on a plain slab with a fog wall is a valid floor. Any build follows the research-first rule under "Building in parallel".
+**How floors look: locked 2026-12-17, option (a).** About eight handmade boxed landscapes, each with a structure dropped in, plus the four boss floors (10, 20, 30, 40), each in its own Cataclysm arena. That is 36 landscape floors plus 4 arena floors = 40. Each boxed landscape is designed in the research-first way. Options (b) and (c) are not chosen; the owner may revisit them later.
+
+**Former parked text, kept for history:** The owner wants designed, boxed-in environments (a fixed-size box with its own scenery and natural-looking edges) and will decide how far to go after the Hollow Crown's environments show what this way of building costs in time and credits. Options kept open: (a) about eight handmade boxed landscapes with a structure dropped into each, giving 36 floors; (b) the same plus four to six fully handmade signature floors; (c) all 40 fully designed. Until then a structure on a plain slab with a fog wall is a valid floor. Any build follows the research-first rule under "Building in parallel".
 
 **The menu**
 - The tower drawn as 40 cells: cleared, next, locked, with the four boss floors marked. Selecting a floor shows its place, the family holding it, its twist and whether the hunter's own first-clear reward is still waiting, with a party ready check before anyone is teleported.
@@ -147,8 +149,8 @@ Building shelters and fighting positions along the way is wanted. Roads and trai
 
 **Progress and rewards**
 - **Progress is shared by the whole world:** a floor cleared by anyone is cleared for everyone, and anyone may enter any cleared floor plus the next one. A solo clear counts.
-- **Rewards are personal:** a hunter's own first clear of a floor or boss pays in full, whenever it happens; replays pay less. What the rewards are waits for the final mod list.
-- Clearing floor 40 is the ending. It plays for those present; the floor can be replayed so everyone can face the Sovereign.
+- **Loot (locked 2026-12-17): mob drops on every floor, plus a loot chest after each boss on floors 10, 20, 30 and 40.** Rewards are personal: a hunter's own first clear of a floor or boss pays in full, whenever it happens; replays pay less. What the rewards are waits for the final mod list.
+- Clearing floor 40 is the ending (locked 2026-12-17: no credits screen; a plain message in the System window after floor 40). At launch floor 40 is an Ignis rematch in its Cataclysm arena until the Sovereign is built. The floor can be replayed.
 
 **Rules on a floor**
 - Other players may join a floor in progress. XP is split evenly inside a party and by contribution between parties.

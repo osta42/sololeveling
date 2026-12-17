@@ -444,3 +444,13 @@ Order of work and state (update this list as each lands):
 3. Monster families (`data/solo_leveling/families.json`, review sheet docs/FAMILIES.md): draft being made by a background agent
 4. Structure catalogue (docs/STRUCTURES.md, docs/structure-catalogue.tsv, tools/Catalogue.java): being made by a background agent
 5. Raid screens: not started
+
+## Locked by the owner's quizzes (2026-12-17): the open items
+- **Summoner cut:** holders of Summoner must choose a new job; no compensation. The ARMY tab, the Bind and Call keys and `Shades.java` are still to be removed in code.
+- **Spire floor 40 at launch:** an Ignis rematch in its Cataclysm arena until the Sovereign is built.
+- **Spire floor look:** option (a). Eight handmade boxed landscapes (36 floors) plus the four Cataclysm boss arenas on floors 10, 20, 30 and 40 = 40 floors.
+- **Spire loot:** mob drops on every floor, plus a loot chest after each boss.
+- **Spire ring map and quest guide: dropped.** **Credits screen: dropped.** Clearing floor 40 gives a plain message in the System window.
+- **Camp respawn screen:** as designed in docs/HOLLOW_CROWN.md "Death" (nearest secured camp, other secured camps, the hunter's own bed outside the fog).
+- **Verdant waterfalls:** finish them, then check in a run.
+- **Fog level-85 test:** run now (the owner is away and allowed both monitors).
