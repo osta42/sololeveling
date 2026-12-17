@@ -203,9 +203,13 @@ public final class Floors {
 
    /** Starts the player on the floor after the last one they cleared. False if they have none left or are already on one. */
    public static boolean start(ServerPlayer player) {
+      return start(player, cleared(player) + 1);
+   }
+
+   /** Starts the player on a floor: any they have cleared, or the one after. False if it is not theirs to enter or they are already on one. */
+   public static boolean start(ServerPlayer player, int next) {
       Spire.State spire = Spire.state(player.level().getServer().overworld());
-      int next = cleared(player) + 1;
-      if (!spire.complete() || next > FLOORS || RUNS.containsKey(player.getUUID()) || player.level().dimension() != Level.OVERWORLD) {
+      if (!spire.complete() || next < 1 || next > FLOORS || next > cleared(player) + 1 || RUNS.containsKey(player.getUUID()) || player.level().dimension() != Level.OVERWORLD) {
          return false;
       }
       Run run = new Run(player, next);
@@ -213,6 +217,25 @@ public final class Floors {
       player.sendSystemMessage(Component.translatable("spire.solo_leveling.enter", next).withColor(0xAA55FF));
       begin(run, spire);
       return true;
+   }
+
+   /** Hunters who have been shown the menu and have not stepped off the dais since. */
+   private static final java.util.Set<UUID> AT_MENU = new java.util.HashSet<>();
+
+   /** Shows the player the floor menu. */
+   public static void showMenu(ServerPlayer player) {
+      net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(player, new Net.SpireMenu(cleared(player)));
+   }
+
+   /** The menu's answer: the hunter at the dais asks for a floor. Everything is checked again here. */
+   public static void enter(ServerPlayer player, int floor) {
+      Spire.State spire = Spire.state(player.level().getServer().overworld());
+      if (!spire.complete() || player.isSpectator() || !player.isAlive() || player.level().dimension() != Level.OVERWORLD
+         || Math.abs(player.getY() - roomY(spire, 1)) > 2.5 || player.getX() * player.getX() + player.getZ() * player.getZ() > 8.0 * 8.0
+         || player.level().getGameTime() < Sys.data(player).time("spire.rest")) {
+         return;
+      }
+      start(player, floor);
    }
 
    private static void end(ServerPlayer player) {
@@ -377,6 +400,9 @@ public final class Floors {
          return;
       }
       unpublish(player);
+      if (Math.abs(player.getX()) > 3.0 || Math.abs(player.getZ()) > 3.0) {
+         AT_MENU.remove(player.getUUID());
+      }
       if (Math.abs(player.getX()) > 3.0 || Math.abs(player.getZ()) > 3.0 || player.isSpectator() || player.isCreative() || !player.isAlive() || player.isShiftKeyDown()
          || player.level().dimension() != Level.OVERWORLD) {
          return;
@@ -385,10 +411,9 @@ public final class Floors {
       if (!spire.complete() || !onDais(player, spire, 1) || player.level().getGameTime() < Sys.data(player).time("spire.rest")) {
          return;
       }
-      if (cleared(player) >= FLOORS) {
-         Sys.overlay(player, Component.translatable("spire.solo_leveling.done"));
-      } else {
-         start(player);
+      // the dais shows the menu once each time a hunter steps onto it
+      if (AT_MENU.add(player.getUUID())) {
+         showMenu(player);
       }
    }
 
@@ -405,6 +430,7 @@ public final class Floors {
    public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
       if (event.getEntity() instanceof ServerPlayer player) {
          end(player);
+         AT_MENU.remove(player.getUUID());
       }
    }
 

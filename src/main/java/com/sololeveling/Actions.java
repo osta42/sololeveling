@@ -30,6 +30,8 @@ public final class Actions {
    /** a = direction in degrees clockwise from the facing, or 360 for straight up. */
    public static final int AIR_STEP = 11;
    public static final int PLUNGE = 12;
+   /** a = floor of the Spire to go to, chosen in the menu at the dais. */
+   public static final int SPIRE_ENTER = 13;
 
    private Actions() {
    }
@@ -59,6 +61,7 @@ public final class Actions {
          case RANK_TRIAL -> Trials.begin(player);
          case AIR_STEP -> Combat.airStep(player, a);
          case PLUNGE -> Combat.plunge(player);
+         case SPIRE_ENTER -> Floors.enter(player, a);
          default -> {
          }
       }

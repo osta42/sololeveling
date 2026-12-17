@@ -873,6 +873,7 @@ public final class SelfTest {
       Sys.setLevel(player, 120);
       data.num("spire.floor", 0);
       player.setPos(0.5, spire.base + 1.0, 0.5);
+      this.check("the menu cannot send a hunter past the floor after their last clear", !Floors.start(player, 3) && !Floors.start(player, 0) && Floors.floor(player) == 0);
       this.check("the climb starts on floor 1 with three creatures of level 101", Floors.start(player) && Floors.floor(player) == 1 && Floors.mobs(player).size() == 3
          && Mobs.level(Floors.mobs(player).get(0)) == 101 && data.num("spire.now") == 1);
       for (net.minecraft.world.entity.Mob mob : Floors.mobs(player)) {
@@ -909,6 +910,13 @@ public final class SelfTest {
       player.setPos(60.5, player.getY(), 0.5);
       Floors.stepNow(player);
       this.check("leaving the room ends the climb", Floors.floor(player) == 0 && Floors.cleared(player) == 10);
+      data.time("spire.rest", 0L);
+      player.setPos(0.5, spire.base + 1.0, 0.5);
+      Floors.enter(player, 4);
+      boolean again = Floors.floor(player) == 4;
+      Floors.eject(player, "left");
+      Floors.enter(player, 12);
+      this.check("from the dais the menu takes a hunter back to a cleared floor, and not to a locked one", again && Floors.floor(player) == 0 && Floors.cleared(player) == 10);
       player.getInventory().clearContent();
       player.removeAllEffects();
       player.setHealth(player.getMaxHealth());

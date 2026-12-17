@@ -100,6 +100,12 @@ public class SoloLevelingClient {
       modBus.addListener(RegisterGuiLayersEvent.class,
          event -> event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(SoloLeveling.MODID, "system"), SystemHud::render));
       Net.client = SystemHud::onMessage;
+      Net.clientMenu = cleared -> {
+         Minecraft mc = Minecraft.getInstance();
+         if (mc.player != null && (mc.screen == null || mc.screen instanceof SpireScreen)) {
+            mc.setScreen(new SpireScreen(cleared));
+         }
+      };
       NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, event -> {
          Minecraft mc = Minecraft.getInstance();
          while (STATUS.consumeClick()) {
