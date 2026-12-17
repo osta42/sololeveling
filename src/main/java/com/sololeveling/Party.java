@@ -37,7 +37,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
  * Parties (owner's answers, 2026-12-17). At most four hunters. A party is open: anyone standing near one of its
- * members may join. A ready check comes before anything shared starts (raid, camp, floor). Kill XP is split evenly
+ * members may join, and a member may invite a hunter standing near them ({@link #invite}, {@link #accept}). A ready check comes before anything shared starts (raid, camp, floor). Kill XP is split evenly
  * inside a party and by damage dealt between parties. A hunter who leaves in the middle of a shared fight stays where
  * they are as a spectator until that fight is over.
  *
@@ -52,6 +52,8 @@ public final class Party {
    public static final double SHARE_RANGE = 64.0;
    public static final int READY_TICKS = 20 * 30;
    public static final int SUMMON_TICKS = 20 * 60;
+   /** How long an invite stays open. */
+   public static final int INVITE_TICKS = 20 * 60;
    /** A member gone this long is dropped from the party (a crash or a short break is not). */
    static final long ABSENT_MS = 30L * 60L * 1000L;
    /** The outer face of the Hollow Crown's fog wall: no summon crosses it, in or out. */
@@ -75,7 +77,7 @@ public final class Party {
    public static final int NO = 3;
 
    public enum Result {
-      OK, IN_PARTY, NO_PARTY, FULL, TOO_FAR, FIGHTING, NOT_LEADER, NOT_MEMBER, BUSY, NO_INVITE;
+      OK, IN_PARTY, NO_PARTY, FULL, TOO_FAR, FIGHTING, NOT_LEADER, NOT_MEMBER, BUSY, NO_INVITE, YOURSELF, THEIR_PARTY;
 
       public String key() {
          return "party.solo_leveling.result." + this.name().toLowerCase(java.util.Locale.ROOT);
@@ -125,8 +127,12 @@ public final class Party {
 
    private static final Map<Integer, Group> GROUPS = new LinkedHashMap<>();
    private static final Map<UUID, Group> OF = new HashMap<>();
-   /** Invited hunter to the party that invited them. One open invite each; a newer invite replaces it. Not saved. */
-   private static final Map<UUID, Group> INVITES = new HashMap<>();
+   /** An invite to a party, open until the given tick. */
+   private record Invite(Group group, long until) {
+   }
+
+   /** Invited hunter to their open invite. One each; a newer invite replaces it. Not saved. */
+   private static final Map<UUID, Invite> INVITES = new HashMap<>();
    private static final Map<Integer, Pending> PROMPTS = new LinkedHashMap<>();
    /** Damage dealt to each living creature, by hunter: entity id to hunter to damage. Not saved. */
    private static final Map<Integer, Map<UUID, Float>> DAMAGE = new HashMap<>();
@@ -227,46 +233,43 @@ public final class Party {
    }
 
    /**
-    * Invites a hunter nearby to the inviter's party. Any member may invite; a hunter with no party gets a new one
-    * first. The invite lasts until the hunter accepts, joins another party, or the server stops.
+    * Invites a hunter standing within {@link #JOIN_RANGE} to the inviter's party. Any member may invite; a hunter
+    * with no party gets one when the invite goes out. The invite is open for {@link #INVITE_TICKS}.
     */
    public static Result invite(ServerPlayer inviter, ServerPlayer target) {
       if (inviter.getUUID().equals(target.getUUID())) {
-         return Result.IN_PARTY;
-      }
-      if (spectating(inviter) || spectating(target)) {
-         return Result.FIGHTING;
+         return Result.YOURSELF;
       }
       if (of(target) != null) {
-         return Result.IN_PARTY;
+         return Result.THEIR_PARTY;
       }
       Group group = of(inviter);
-      if (group == null) {
-         if (create(inviter) != Result.OK) {
-            return Result.FIGHTING;
-         }
-         group = of(inviter);
-      }
-      if (group.engaged > 0) {
+      if (spectating(inviter) || spectating(target) || group != null && group.engaged > 0) {
          return Result.FIGHTING;
       }
-      if (group.size() >= MAX_SIZE) {
+      if (group != null && group.size() >= MAX_SIZE) {
          return Result.FULL;
       }
       if (target.level() != inviter.level() || inviter.distanceTo(target) > JOIN_RANGE) {
          return Result.TOO_FAR;
       }
-      INVITES.put(target.getUUID(), group);
+      if (group == null) {
+         create(inviter);
+         group = of(inviter);
+      }
+      INVITES.put(target.getUUID(), new Invite(group, ticks + INVITE_TICKS));
+      tell(inviter, Component.translatable("party.solo_leveling.invite.sent", target.getDisplayName()));
       tell(target, Component.translatable("party.solo_leveling.invited", inviter.getDisplayName()));
       return Result.OK;
    }
 
-   /** Takes the open invite and joins that party. Unlike {@link #join} there is no distance check: the invite was the check. */
+   /** Takes the open invite and joins that party, from wherever the hunter stands: the invite was the distance check. */
    public static Result accept(ServerPlayer player) {
-      Group group = INVITES.remove(player.getUUID());
-      if (group == null || !GROUPS.containsKey(group.id)) {
+      Invite invite = INVITES.remove(player.getUUID());
+      if (invite == null || ticks >= invite.until() || GROUPS.get(invite.group().id) != invite.group()) {
          return Result.NO_INVITE;
       }
+      Group group = invite.group();
       if (of(player) != null) {
          return Result.IN_PARTY;
       }
@@ -786,7 +789,7 @@ public final class Party {
 
    // ---------------------------------------------------------------- commands
 
-   /** /party create | join <hunter> | leave | kick <hunter> | ready, for every hunter. The Party page does the same. */
+   /** /party create | join <hunter> | invite <hunter> | accept | leave | kick <hunter> | ready, for every hunter. The Party page does the same. */
    static void commands(net.neoforged.neoforge.event.RegisterCommandsEvent event) {
       event.getDispatcher().register(net.minecraft.commands.Commands.literal("party")
          .then(net.minecraft.commands.Commands.literal("create").executes(c -> said(c.getSource().getPlayerOrException(), create(c.getSource().getPlayerOrException()))))
@@ -844,6 +847,9 @@ public final class Party {
             }
          }
       }
+      if (ticks % 20L == 0L && !INVITES.isEmpty()) {
+         INVITES.values().removeIf(invite -> ticks >= invite.until());
+      }
       if (ticks % 20L == 0L && !GROUPS.isEmpty()) {
          long now = System.currentTimeMillis();
          for (Group group : List.copyOf(GROUPS.values())) {
@@ -889,6 +895,7 @@ public final class Party {
    @SubscribeEvent
    public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
       UUID id = event.getEntity().getUUID();
+      INVITES.remove(id);
       for (Iterator<Pending> it = PROMPTS.values().iterator(); it.hasNext();) {
          Pending pending = it.next();
          if (pending.target().equals(id)) {

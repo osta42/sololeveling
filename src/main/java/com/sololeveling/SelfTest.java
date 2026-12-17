@@ -1308,6 +1308,35 @@ int levelWas = data.level;
       Party.leave(c);
       this.check("an empty party is gone", Party.byId(loaded.id) == null && Party.state(e, true).near().isEmpty());
 
+      // ---- invites (everyone is alone again here)
+      e.setPos(a.getX() + 200.0, a.getY(), a.getZ());
+      this.check("an invite needs the hunter nearby, and a refused one forms no party", Party.invite(a, e) == Party.Result.TOO_FAR && Party.of(a) == null
+         && Party.invite(a, a) == Party.Result.YOURSELF && Party.accept(e) == Party.Result.NO_INVITE);
+      e.setPos(a.getX() + 2.0, a.getY(), a.getZ());
+      this.check("an invite forms the inviter's party; the invited hunter is not in it yet", Party.invite(a, e) == Party.Result.OK && Party.of(a) != null
+         && Party.of(a).leader.equals(a.getUUID()) && Party.of(e) == null);
+      e.setPos(a.getX() + 200.0, a.getY(), a.getZ());
+      this.check("accepting joins from anywhere, once", Party.accept(e) == Party.Result.OK && Party.sameParty(a, e) && Party.accept(e) == Party.Result.NO_INVITE);
+      this.check("a hunter in a party is not invited, and any member may invite", Party.invite(b, e) == Party.Result.THEIR_PARTY && Party.of(b) == null
+         && Party.invite(e, b) == Party.Result.TOO_FAR && Party.invite(a, b) == Party.Result.OK);
+      for (int i = 0; i <= Party.INVITE_TICKS; i++) {
+         Party.onTick(null);
+      }
+      this.check("an invite runs out", Party.accept(b) == Party.Result.NO_INVITE && Party.of(b) == null);
+      Party.Group invited = Party.of(a);
+      this.check("a full party neither invites nor takes a late accept", Party.invite(a, b) == Party.Result.OK && Party.join(c, invited) == Party.Result.OK
+         && Party.join(d, invited) == Party.Result.OK && Party.accept(b) == Party.Result.FULL && Party.invite(a, b) == Party.Result.FULL);
+      Party.leave(d);
+      Party.invite(a, b);
+      Party.engage(invited);
+      this.check("no invite is sent or taken mid-fight", Party.accept(b) == Party.Result.FIGHTING && Party.invite(a, b) == Party.Result.FIGHTING);
+      Party.release(invited);
+      Party.invite(a, b);
+      Party.leave(a);
+      Party.leave(c);
+      Party.leave(e);
+      this.check("an invite to a party that is gone is worth nothing", Party.byId(invited.id) == null && Party.accept(b) == Party.Result.NO_INVITE && Party.of(b) == null);
+
       Party.reset();
       Party.lookup = lookupWas;
       Party.mover = moverWas;
