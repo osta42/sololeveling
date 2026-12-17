@@ -29,6 +29,7 @@ neoForge {
             gameDirectory = project.file('run/shots')
             systemProperty 'hollowcrown.shots', 'true'
             systemProperty 'hollowcrown.shots.only', (project.findProperty('only') ?: '').toString() // -Ponly=mtn: just those views
+            systemProperty 'hollowcrown.shots.wait', (project.findProperty('wait') ?: '700').toString() // ticks at each view
             systemProperty 'hollowcrown.seed', (project.findProperty('seed') ?: '1').toString()
             jvmArgument '-Xmx6G'
         }

@@ -31,7 +31,7 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 public final class Shots {
    private static final String WORLD = "hollowcrown-shots";
    /** Ticks at each view before its picture: time for the chunks to be made and drawn. */
-   private static final int WAIT = 700;
+   private static final int WAIT = Integer.getInteger("hollowcrown.shots.wait", 700);
 
    /** `y` is blocks above the ground at x, z when `above` is set, otherwise the y itself. */
    private record View(String name, double x, double y, double z, boolean above, float yaw, float pitch) {
@@ -69,7 +69,16 @@ public final class Shots {
          onRoute("mtn-verdant-trail", com.hollowcrown.Terrain.VERDANT_TRAIL, 1250, 30, 180, 0),
          new View("mtn-west-from-waste", -1700, 30, 0, true, -90, -12),
          new View("mtn-west-from-valley", -520, 40, 0, true, 90, -14),
-         onRoute("mtn-royal-pass-inside", com.hollowcrown.Terrain.PASS, 1250, 14, -90, -6)};
+         onRoute("mtn-royal-pass-inside", com.hollowcrown.Terrain.PASS, 1250, 14, -90, -6),
+         // far views, for a run with Distant Horizons in run/shots/mods (-Ponly=far -Pwait=1600): the range from the
+         // palace gates and from above the palace, and from out in the Greywaste
+         new View("far-crown-from-above", 0, 420, 0, false, 180, 12),
+         new View("far-north-gate", 0, 30, -330, true, 180, -8),
+         new View("far-east-gate", 330, 30, 0, true, -90, -8),
+         new View("far-south-gate", 0, 30, 330, true, 0, -8),
+         new View("far-west-gate", -330, 30, 0, true, 90, -8),
+         new View("far-crown-again", 0, 420, 0, false, 180, 12),
+         new View("far-from-west-waste", -2300, 40, 0, true, -90, -5)};
    /** -Dhollowcrown.shots.only=mtn keeps the views whose names start with that. */
    private static final View[] VIEWS = java.util.Arrays.stream(ALL_VIEWS)
          .filter(view -> view.name.startsWith(System.getProperty("hollowcrown.shots.only", ""))).toArray(View[]::new);
@@ -81,7 +90,8 @@ public final class Shots {
    public void onTick(ClientTickEvent.Post event) {
       Minecraft mc = Minecraft.getInstance();
       if (!this.worldStarted) {
-         if (mc.screen instanceof TitleScreen && ++this.titleTicks == 40) {
+         // counts once loading is over, whatever screen another mod may have put in front of the title
+         if (mc.getOverlay() == null && mc.level == null && ++this.titleTicks == 100) {
             this.worldStarted = true;
             mc.options.pauseOnLostFocus = false;
             mc.getWindow().setWindowed(1600, 900);
@@ -115,7 +125,7 @@ public final class Shots {
       View view = VIEWS[i];
       if (phase == 0) {
          mc.options.hideGui = true;
-         mc.options.renderDistance().set(32);
+         mc.options.renderDistance().set(view.name.startsWith("far") ? 12 : 32);
          server.execute(() -> {
             ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
             ServerLevel level = server.overworld();

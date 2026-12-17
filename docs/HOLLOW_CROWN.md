@@ -170,4 +170,4 @@ These were filled in by Claude where the owner's answers left a gap or pulled tw
 - Run on 2026-12-16: the chunk generator is taken over near 0,0 for terrain, biomes and structure placement, after the terrain mods have done their work; two seeds give identical chunks at seven test sites.
 - Checked 2026-12-16: Hollow Crown's build limit (y 736) holds with Tectonic 3.0.28 loaded, and Tectonic's terrain still stops at y 320.
 - The mountains are far taller than normal terrain, so chunks in the range will be heavier to store and draw. To be measured.
-- Distant Horizons has not been checked with terrain above y 320.
+- Distant Horizons 3.4.1 checked on 2026-12-16: it draws the range to y 500 and shows the whole crown from the palace, but only with its `generatorPlan` set to `CHUNKS_ONLY`; its default first pass shows the seed's land inside the region. Details in HANDOFF.md.

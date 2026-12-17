@@ -34,6 +34,11 @@ public final class Region {
       return nearX * nearX + nearZ * nearZ < edge * edge ? BAND : OUTSIDE;
    }
 
+   /** True for a column inside the fog wall. */
+   public static boolean inside(int x, int z) {
+      return (long) x * x + (long) z * z < (long) FOG_WALL * FOG_WALL;
+   }
+
    public static boolean noStructures(ChunkPos pos) {
       long x = pos.getMiddleBlockX(), z = pos.getMiddleBlockZ();
       return x * x + z * z < (long) NO_STRUCTURES * NO_STRUCTURES;
