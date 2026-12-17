@@ -150,6 +150,26 @@ The owner reviews screenshots and an overview first; only then is it installed i
 - **Owner, 2026-12-17, the most important rule for anything built (trees, rocks, palace, camps, arenas, the Spire, the fog wall): work from the best designs that can be found.** Before designing a build, research how the best Minecraft builders do that kind of thing (custom tree techniques, organic terrain, castle and palace architecture, block palettes, depth and detailing) and look at real-world references too. Show the owner the references and what is being taken from each before building in full. Learn technique and style from them; do not copy one specific build block for block. Using someone's actual files (schematics, tree packs) is a download: it needs the owner's approval and a licence that allows it.
 - To keep files apart: the environment session owns `Terrain.java`, `Fill.java`, `Flora.java` and the biome files; the palace session moves the palace out of `Marks.java` into its own file; camps wait until the palace is merged; floor arenas wait until the Spire is merged. Other sessions add new files instead of editing these.
 
+## The environment's references (environment session, 2026-12-17)
+What the land's look is built from. Technique and style only; no build is copied and no files are used.
+
+| Reference | What is taken from it |
+|---|---|
+| Bedporsche, "How to make custom trees?" (Planet Minecraft blog) | Skeleton first; a leaf cluster on every branch end, never one ball; clusters shrink towards the top; snow of mixed depth on conifers; two leaf kinds |
+| lasagnaes, "How To: Build a Tree" | The trunk divides into limbs instead of thinning away; a wide base needs roots, more of them away from the lean; conifers show none |
+| Petra Dolovski (DiamondLobby), custom tree guide | Leaning trunks, one counter-branch, domed clusters with more leaf above the branch than below, willows |
+| Game.Guide, large and small trees | About four main limbs of different lengths; wood showing through the crown |
+| LimeeFox (lodgepole spruce), DeliSpaceRanger (cypress) | Bark-on-all-sides wood blocks; tiers of boughs; pruning boxy corners |
+| DreamWanderer and mg4015, forest tutorials | Big trees first and far apart, smaller kinds in the gaps, then undergrowth, logs and bushes |
+| McMeddon, map update history | Every kind as an age series with rare giants; forests broken by open pockets; snow chosen apart from rock |
+| Conquest Reforged and WesterosCraft gradient guides | Blocks change in ordered steps and patches of some size, never random speckle or flat bands |
+| SkyblockSquad (Marvin), stone overhang tutorial | Moss and turf lapping over cliff tops; darker stone in the cracks |
+| Polystruct, WorldPainter terrain notes | Rock on steep slopes, soil on level ones; forest floor of podzol, coarse dirt and grass in blobs |
+| iTechGuides and G-Portal volcano guides | Magma in broken seams ringed by dark stone; lava in several small places, not one sheet |
+| Real places: columnar basalt (Giant's Causeway), scree slopes, Zhangjiajie, Mount St Helens' blast zone, alpine glaciers, New England and aspen autumns | Upright basalt columns; stones at the foot of slopes; green on every ledge; standing and fallen dead trunks in ash; blue crevassed ice; colour in drifts by kind of tree |
+
+Showcase maps looked at for style: McMeddon's Oxardar (alpine), Cekrastor (volcanic) and Racarion (stone pillars), lentebriesje's tree repository, Murokmakto's boreal tree pack. Links and the licence shortlist of tree and rock packs are in the sessions' shared notes file `environment-research.md`.
+
 ## Claude's readings, confirmed by the owner on 2026-12-16
 These were filled in by Claude where the owner's answers left a gap or pulled two ways; the owner has confirmed them.
 

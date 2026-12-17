@@ -137,6 +137,15 @@ public final class Land {
          for (int y = top + 1; y <= water; y++) {
             s.set(x, y, z, Mat.WATER);
          }
+         int fall = Terrain.fallTop(x, z);
+         if (fall != Terrain.NO_WATER) {
+            // the water of the pool above, dropping into this one
+            for (int y = water + 1; y < fall; y++) {
+               s.set(x, y, z, Mat.of(Mat.WATER, 8));
+            }
+            s.set(x, fall, z, Mat.WATER);
+            return;
+         }
          if (water - top <= 2 && unit(x, z, 161) < 0.035 && Terrain.noise(x / 21.0, z / 21.0, 162) > 0.1) {
             s.set(x, water + 1, z, Mat.LILY_PAD);
          }
@@ -292,6 +301,13 @@ public final class Land {
       if (heat > -0.6 && (Terrain.lava(x + 1, z) != Terrain.NO_WATER || Terrain.lava(x - 1, z) != Terrain.NO_WATER || Terrain.lava(x, z + 1) != Terrain.NO_WATER
             || Terrain.lava(x, z - 1) != Terrain.NO_WATER) && ix >= 0 && iz >= 0) {
          s.set(x, top, z, unit(x, z, 229) < 0.7 ? Mat.MAGMA : Mat.BLACKSTONE);
+         return;
+      }
+      // steam vents: a smoking hole in the crust here and there
+      if (drop == 0 && rise == 0 && heat > -0.1 && unit(x, z, 232) < 0.0016) {
+         s.set(x, top, z, Mat.AIR);
+         s.set(x, top - 1, z, Mat.VENT);
+         s.set(x, top - 2, z, Mat.MAGMA);
          return;
       }
       double n = Terrain.fbm(x / 13.0, z / 13.0, 230, 2);

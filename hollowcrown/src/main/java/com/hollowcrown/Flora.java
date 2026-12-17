@@ -113,6 +113,9 @@ public final class Flora {
             if (spot.valley && spot.r < Region.RANGE_INNER + 80 && Terrain.shore(x, z) < 2 + clear) {
                continue;
             }
+            if (spot.valley && Terrain.water(x, z) != Terrain.NO_WATER) {
+               continue;
+            }
             if (spot.theme == Terrain.T_EMBER && (Terrain.lava(x, z) != Terrain.NO_WATER || Terrain.lava(x + 5, z) != Terrain.NO_WATER || Terrain.lava(x - 5, z) != Terrain.NO_WATER
                   || Terrain.lava(x, z + 5) != Terrain.NO_WATER || Terrain.lava(x, z - 5) != Terrain.NO_WATER)) {
                continue;

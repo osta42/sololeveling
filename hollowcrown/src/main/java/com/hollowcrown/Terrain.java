@@ -39,7 +39,10 @@ public final class Terrain {
 
    /** The y of the water's surface over this column, or NO_WATER. */
    public static int water(int x, int z) {
-      return (double) x * x + (double) z * z < WET * WET && shore(x, z) <= 0 ? WATER_Y : NO_WATER;
+      if ((double) x * x + (double) z * z < WET * WET && shore(x, z) <= 0) {
+         return WATER_Y;
+      }
+      return z > 700 ? fallsWater(x, z) : NO_WATER;
    }
 
    /** The ground before the camps are levelled into it. */
@@ -58,7 +61,96 @@ public final class Terrain {
       } else if (r > RANGE_IN && r < RANGE_OUT && x > 0) {
          g = crater(x, z, g);
       }
+      return z > 700 && r < 1000 ? falls(x, z, g) : g;
+   }
+
+   // ---- Verdant's falls: a chain of pools down the mountain to the head of the main river ----
+
+   /** The chain runs straight up the slope from the river's head, wandering a little. */
+   private static final double FALLS_UX = 220 / Math.hypot(220, 800), FALLS_UZ = 800 / Math.hypot(220, 800);
+   /** Pools from the spring down: blocks from 0,0 along the chain, water surface y, radius. The last is the plunge pool. */
+   private static final double[][] POOLS = {{966, 321, 5}, {952, 309, 4.5}, {936, 284, 5}, {916, 250, 5}, {896, 225, 5}, {878, 203, 5.5}, {860, 189, 5.5}, {838, WATER_Y, 9}};
+
+   private static double fallsAlong(int x, int z) {
+      return x * FALLS_UX + z * FALLS_UZ;
+   }
+
+   private static double fallsAcross(int x, int z, double along) {
+      return -x * FALLS_UZ + z * FALLS_UX - 3 * Math.sin(along / 11.0);
+   }
+
+   /** Where pool i's water runs out along its lip: from this far along the chain ... */
+   private static double lipFrom(int i) {
+      return POOLS[i][0] - POOLS[i][2] + 1;
+   }
+
+   /** ... to here, two blocks inside the next pool, where it drops. */
+   private static double lipTo(int i) {
+      return POOLS[i + 1][0] + POOLS[i + 1][2] - 2;
+   }
+
+   /** The ground with the pools dug, their rims raised and the rock lips built that carry each pool's water to its drop. */
+   private static double falls(int x, int z, double g) {
+      double along = fallsAlong(x, z);
+      if (along < 820 || along > 980) {
+         return g;
+      }
+      double across = Math.abs(fallsAcross(x, z, along));
+      if (across > 18) {
+         return g;
+      }
+      for (int i = 0; i < POOLS.length; i++) {
+         double d = Math.hypot(along - POOLS[i][0], across), radius = POOLS[i][2], level = POOLS[i][1];
+         boolean plunge = i == POOLS.length - 1;
+         if (d < radius) {
+            g = Math.min(g, level - 1.5 - Math.min(plunge ? 5 : 2.5, (radius - d) * 0.8));
+         } else if (d < radius + 3 && !plunge) {
+            g = Math.max(g, level + 1);
+         }
+      }
+      for (int i = 0; i + 1 < POOLS.length; i++) {
+         if (along <= lipFrom(i) && along >= lipTo(i)) {
+            double level = POOLS[i][1];
+            g = across <= 1.5 ? level - 1 : across <= 3.5 ? Math.max(g, level + 1) : Math.max(g, level + 1 - (across - 3.5) * 3);
+         }
+      }
       return g;
+   }
+
+   private static int fallsWater(int x, int z) {
+      double along = fallsAlong(x, z);
+      if (along < 820 || along > 980) {
+         return NO_WATER;
+      }
+      double across = Math.abs(fallsAcross(x, z, along));
+      if (across > 12) {
+         return NO_WATER;
+      }
+      for (int i = 0; i + 1 < POOLS.length; i++) {
+         if (along <= lipFrom(i) && along >= lipTo(i)) {
+            return across <= 1.5 ? (int) POOLS[i][1] : NO_WATER;
+         }
+      }
+      for (double[] pool : POOLS) {
+         if (Math.hypot(along - pool[0], across) < pool[2]) {
+            return (int) pool[1];
+         }
+      }
+      return NO_WATER;
+   }
+
+   /** Over a column where a pool's water drops into the next: the y the falling water starts at. Otherwise NO_WATER. */
+   public static int fallTop(int x, int z) {
+      double along = fallsAlong(x, z);
+      if (along < 820 || along > 980 || Math.abs(fallsAcross(x, z, along)) > 1.5) {
+         return NO_WATER;
+      }
+      for (int i = 0; i + 1 < POOLS.length; i++) {
+         if (along < lipTo(i) && along >= lipTo(i) - 2.3) {
+            return (int) POOLS[i][1];
+         }
+      }
+      return NO_WATER;
    }
 
    // ---- themes: which mountain region a column belongs to ----

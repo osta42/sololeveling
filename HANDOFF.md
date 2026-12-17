@@ -128,6 +128,23 @@ The mod is the Gradle subproject `hollowcrown/` (mod id `hollow_crown`, NeoForge
 
 **Next:** show the owner the pictures and take their changes. When they approve, give them the reminder below.
 
+## Hollow Crown: the environment (branch `claude/hollowcrown-environment-5d2165`, 2026-12-17)
+The land inside the fog wall has its real look now, replacing the placeholder one. Not merged into `mc-1.21.1`, not installed.
+
+**How it is built.** The design code knows no game classes, so the tools can draw it without starting the game:
+- `Mat`: every block the land uses, as a number (with its game name and a rough colour).
+- `Trees`: a library of about 190 original shapes in age series (young, grown, old, rare giant), made once at start and set down turned and mirrored like a builder's tree pack: autumn oaks, maples, aspens; firs, spruces, snags, tree-line scrub; golden larches; rainforest trees with vines and buttress roots, willows, bamboo; bleached and charred dead trees; fallen logs, stumps; boulders, crags, ice shards, basalt columns. The rules it follows (limbs that divide, leaf clusters on branch ends, two leaf kinds, tiers with gaps and uneven snow) and their sources are in the shared notes file `environment-research.md`; the same list is in docs/HOLLOW_CROWN.md.
+- `Land`: the ground by slope (level, scree, cliff) for each region, the small plants, and which biome a column is. `Flora`: where the shapes stand (giants first and far apart, grown trees, young ones, then bushes and stones; woods broken by meadow; nothing on camps, trails, water or lava, and the four roads to the palace gates kept clear).
+- `Fill` only turns materials into blocks now. `Terrain` gained `theme` (which region), `exact`, `trail`, and Ember's lava craters (`lava`), each inside its own rim so the lava cannot run out.
+- Eight biomes carry the colours: `greywaste` (floating ash), `range` (west shoulders), `valley`, `valley_amber`, `valley_crimson` (one golden turf, three leaf colours in drifts), `frost` (snow, drifting flakes), `ember` (dim red sky, sparks), `verdant`. `HollowCrown.biome` now asks `Land.biome` (a small edit outside this session's files).
+- Regions: Frost has snow lying in part-blocks so slopes run smooth, rock on the steep faces, streaks of ice, a glacier of packed and blue ice with crevasses, spruce forest below a tree line. Ember has columnar basalt cliffs, layered beds with rust bands and glowing seams, cracked crust on the tablelands, lava lakes, charred trees. Verdant has turf and moss over the terraces, mossy cliffs, rainforest. The west shoulders keep grey rock with turf and golden larches low down and snow on the tops. The valley has forest floor and meadow, worn trails along the four routes, sand and mud banks; each mountain region stains the valley and the ash at its foot. The Greywaste has cracked ash, dead trees in stands, boulders and crags.
+
+**Checks.** `runProofServer` seeds 1 and 2: all seven sites inside the region identical (run with the final code). Chunks inside the region take 7 to 40 ms in that run (6 to 14 before). Tools: `tools/RenderTrees.java` (design sheet of every shape, `docs/hollow-crown-trees-draft.png`) and `tools/RenderScene.java` (a piece of the land as built, from above); both need the pure classes compiled with a stub for `ChunkPos`, because `Region` imports it.
+
+**Decisions on the way.** A hill of land for the Spire was built and removed again the same day at the owner's word ("just remve the hill and have a smaller tower"); the palace keeps its own stone terraces on the flat y 100 ground. No tree or rock pack is used: none found is clearly licensed for a jar (shortlist in `environment-research.md`); Dannypan's boulder pack (CC BY 4.0) is the one that could be added with the owner's yes.
+
+**Not done:** Verdant's stepped waterfalls and any water in the mountains; steam vents; the routes are only a worn strip, not built roads; nothing above is tuned by play; frame rate in the forests is not measured; the look at night, in rain and with shaders is unseen.
+
 ## Hollow Crown: the original brief for the foundation (kept for the reminder)
 The owner approved the design and said a new session should read it and start. **Read docs/HOLLOW_CROWN.md first (the whole design) and look at docs/hollow-crown-map.svg.** DESIGN.md "The centre region" is only the history of how it was decided.
 

@@ -58,6 +58,8 @@ public final class Mat {
    public static final int OXEYE = def("oxeye_daisy", PLANT, 0xD6E8E8), DANDELION = def("dandelion", PLANT, 0xFED639), POPPY = def("poppy", PLANT, 0xED302C);
    public static final int CORNFLOWER = def("cornflower", PLANT, 0x466AEB), BIG_DRIPLEAF = def("big_dripleaf", PLANT, 0x6F8A2C), BAMBOO = def("bamboo", PLAIN, 0x5D8A14);
    public static final int COBWEB = def("cobweb", PLANT, 0xE4E9EA), ICE = def("ice", PLAIN, 0x91B7FD), POWDER_SNOW = def("powder_snow", PLAIN, 0xF8FDFD);
+   /** A lit campfire with a tall column of smoke, sunk in the ground. */
+   public static final int VENT = def("campfire", PLAIN, 0xE0862A);
    public static final int COARSE_GRAVEL = def("dead_fire_coral_block", PLAIN, 0x837B77), STONE_BUTTON = def("stone_button", PLANT, 0x7D7D7D);
    // stand-ins inside a shape: Flora swaps them for the region's own rock and cover
    public static final int ROCK_A = def(null, PLAIN, 0x808080), ROCK_B = def(null, PLAIN, 0x707070), ROCK_C = def(null, PLAIN, 0x909090), COVER = def(null, CARPET, 0xC0C0C0);

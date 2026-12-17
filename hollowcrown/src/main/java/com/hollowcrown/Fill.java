@@ -103,6 +103,11 @@ public final class Fill {
          @Override
          public void set(int x, int y, int z, int mat) {
             if (y > minY && y <= maxY && !(y == Terrain.CAVERN_ROOF_Y && (long) x * x + (long) z * z < (long) Region.RANGE_INNER * Region.RANGE_INNER)) {
+               if (mat == Mat.VENT) {
+                  // through the chunk, so the fire gets the block entity that makes its smoke
+                  chunk.setBlockState(new net.minecraft.core.BlockPos(x, y, z), state(mat), false);
+                  return;
+               }
                sections[(y - minY) >> 4].setBlockState(x & 15, y & 15, z & 15, state(mat), false);
             }
          }
