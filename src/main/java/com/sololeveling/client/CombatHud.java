@@ -112,6 +112,20 @@ final class CombatHud {
       // the numbers, on the bar
       String numbers = amount(entity.getHealth()) + " / " + amount(entity.getMaxHealth());
       g.text(font, numbers, x + (FRAME_W - font.width(numbers)) / 2, y + 20, 0xFFFFFFFF, true);
+      // affixes, under the frame, each in its own colour
+      java.util.List<com.sololeveling.Affixes.Affix> affixes = com.sololeveling.Affixes.of(entity);
+      if (!affixes.isEmpty()) {
+         int total = -8;
+         for (com.sololeveling.Affixes.Affix affix : affixes) {
+            total += font.width(Component.translatable(affix.key())) + 8;
+         }
+         int ax = x + (FRAME_W - total) / 2;
+         for (com.sololeveling.Affixes.Affix affix : affixes) {
+            Component label = Component.translatable(affix.key());
+            g.text(font, label, ax, y + FRAME_H + 3, affix.color, true);
+            ax += font.width(label) + 8;
+         }
+      }
       // posture: gold, pulsing while staggered
       int bx = x + 6;
       int bw = FRAME_W - 12;
@@ -119,7 +133,7 @@ final class CombatHud {
       if (staggered) {
          int pulse = 0xA0 + (int)(Math.sin(System.currentTimeMillis() / 90.0) * 0x5F);
          g.fill(bx, y + 30, bx + bw, y + 32, Ui.alpha(Ui.GOLD, pulse));
-         Ui.textCentered(g, font, Component.translatable("hud.solo_leveling.staggered"), x + FRAME_W / 2, y + FRAME_H + 3, Ui.GOLD);
+         Ui.textCentered(g, font, Component.translatable("hud.solo_leveling.staggered"), x + FRAME_W / 2, y + FRAME_H + 3 + (affixes.isEmpty() ? 0 : 11), Ui.GOLD);
       } else if (posture > 0) {
          g.fill(bx, y + 30, bx + Math.round(bw * Math.min(100, posture) / 100.0F), y + 32, Ui.GOLD);
       }

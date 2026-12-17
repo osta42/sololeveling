@@ -58,6 +58,12 @@
   "skill.solo_leveling.tempest.desc": "Two weapons: a burst of cuts, each hand in turn.",
   "skill.solo_leveling.tempest.need": "Twin Tempest needs a weapon in each hand",
 
+  "affix.solo_leveling.swift": "Swift",
+  "affix.solo_leveling.armored": "Armored",
+  "affix.solo_leveling.vampiric": "Vampiric",
+  "affix.solo_leveling.regenerating": "Regenerating",
+  "affix.solo_leveling.volatile": "Volatile",
+  "affix.solo_leveling.chilling": "Chilling",
   "hunt.solo_leveling.marked.name": "Marked %s",
   "hunt.solo_leveling.calamity.name": "Calamity %s",
   "hunt.solo_leveling.open": "[System] HUNT OPENED. %s, Lv. %s, %s blocks %s. It slips away in %s minutes.",

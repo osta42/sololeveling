@@ -175,6 +175,7 @@ public final class Hunts {
          return null;
       }
       Mobs.setLevel(mob, mobLevel);
+      Affixes.apply(mob, Affixes.pick(tier == CALAMITY ? 2 : 1, player.getRandom()));
       mob.setTarget(player.isCreative() || player.isSpectator() ? null : player);
       data.add("hunt.count", 1);
       data.num("hunt.tier", tier);

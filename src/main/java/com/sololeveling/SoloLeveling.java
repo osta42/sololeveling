@@ -45,8 +45,10 @@ public class SoloLeveling {
       NeoForge.EVENT_BUS.register(Work.class);
       NeoForge.EVENT_BUS.register(JobsPlus.class);
       NeoForge.EVENT_BUS.register(Hunts.class);
+      NeoForge.EVENT_BUS.register(Affixes.class);
       Mobs.init();
       Hunts.init();
+      Affixes.init();
       ModItems.ITEMS.register(modBus);
       modBus.addListener(ModItems::creativeTab);
       NeoForge.EVENT_BUS.addListener(RegisterCommandsEvent.class, SoloLeveling::commands);

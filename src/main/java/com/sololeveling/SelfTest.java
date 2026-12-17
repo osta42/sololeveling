@@ -153,6 +153,7 @@ public final class SelfTest {
       this.work(level, player, data);
       this.jobsPlus(level, player, data);
       this.hunts(level, player, data);
+      this.affixes(level, player, data);
       this.skills(level, player, data);
       this.phase4(level, player, data);
       this.phase5(level, player, data);
@@ -598,8 +599,9 @@ public final class SelfTest {
       int count = data.num("hunt.count");
       net.minecraft.world.entity.Mob mark = Hunts.startAt(player, EntityTypes.RAVAGER, player.blockPosition().offset(3, 0, 0), Hunts.MARKED);
       this.check("a hunt marks a creature: glowing, named, level " + (mark == null ? -1 : Mobs.level(mark)), mark != null && Hunts.tier(mark) == Hunts.MARKED
-         && Mobs.level(mark) == 61 && mark.isCurrentlyGlowing() && mark.hasCustomName() && Hunts.open(player) && data.num("hunt.count") == count + 1);
+         && Mobs.level(mark) == 61 && mark.isCurrentlyGlowing() && Integer.bitCount(Affixes.mask(mark)) == 1 && mark.hasCustomName() && Hunts.open(player) && data.num("hunt.count") == count + 1);
       if (mark != null) {
+         Affixes.apply(mark, 0);
          long before = data.xp;
          mark.hurtServer(level, level.damageSources().playerAttack(player), 1.0E9F);
          this.check("killing the mark pays the hunt and closes it", !mark.isAlive() && !Hunts.open(player)
@@ -610,6 +612,31 @@ public final class SelfTest {
       Hunts.close(player, true);
       this.check("a mark that slips away is gone and the hunt is closed", second != null && second.isRemoved() && !Hunts.open(player));
       Sys.setLevel(player, levelWas);
+   }
+
+   private void affixes(ServerLevel level, FakePlayer player, PlayerData data) {
+      this.check("few monsters, many elites and half the bosses roll an affix", Affixes.count(Events.Category.MONSTER, 0.05F) == 1
+         && Affixes.count(Events.Category.MONSTER, 0.5F) == 0 && Affixes.count(Events.Category.ELITE, 0.1F) == 2 && Affixes.count(Events.Category.ELITE, 0.3F) == 1
+         && Affixes.count(Events.Category.ELITE, 0.9F) == 0 && Affixes.count(Events.Category.BOSS, 0.4F) == 1 && Affixes.count(Events.Category.NONE, 0.0F) == 0);
+      this.check("a pick of two is two different affixes", Integer.bitCount(Affixes.pick(2, player.getRandom())) == 2
+         && Integer.bitCount(Affixes.pick(99, player.getRandom())) == Affixes.Affix.values().length && Affixes.pick(0, player.getRandom()) == 0);
+      var husk = EntityTypes.HUSK.create(level, EntitySpawnReason.COMMAND);
+      husk.snapTo(player.getX() + 2.0, player.getY(), player.getZ(), 0.0F, 0.0F);
+      level.addFreshEntity(husk);
+      this.check("the self-test world rolls no affixes of its own", Affixes.mask(husk) == 0);
+      double speed = husk.getAttributeValue(Attributes.MOVEMENT_SPEED);
+      Affixes.apply(husk, Affixes.Affix.SWIFT.bit() | Affixes.Affix.ARMORED.bit());
+      this.check("Swift is a quarter faster", Math.abs(husk.getAttributeValue(Attributes.MOVEMENT_SPEED) - speed * 1.25) < 1.0E-6
+         && Affixes.of(husk).size() == 2 && Affixes.has(husk, Affixes.Affix.ARMORED) && !Affixes.has(husk, Affixes.Affix.VOLATILE));
+      husk.setHealth(husk.getMaxHealth());
+      float full = husk.getHealth();
+      husk.hurtServer(level, level.damageSources().generic(), 4.0F);
+      this.check("Armored takes a quarter less (" + (full - husk.getHealth()) + ")", Math.abs(full - husk.getHealth() - 3.0F) < 0.01F);
+      Affixes.apply(husk, 0);
+      this.check("taking affixes away takes Swift's speed away", Math.abs(husk.getAttributeValue(Attributes.MOVEMENT_SPEED) - speed) < 1.0E-6 && Affixes.mask(husk) == 0);
+      this.check("an affixed kill pays 4% of a level per affix", Affixes.killBonus(50, 2) == Math.round(Sys.rewardBasis(50) * (double)Affixes.KILL_SHARE * 2)
+         && Affixes.killBonus(50, 0) == 0L);
+      husk.discard();
    }
 
    private void work(ServerLevel level, FakePlayer player, PlayerData data) {
