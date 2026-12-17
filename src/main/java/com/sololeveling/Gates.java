@@ -746,6 +746,13 @@ public final class Gates {
       }
       gate.mobs.clear();
       GATES.remove(gate);
+      // Puffish points were held back while inside: set them now that the hunters are out
+      for (Hunter hunter : gate.hunters.values()) {
+         ServerPlayer player = online(gate.level, hunter.id);
+         if (player != null) {
+            PuffishLink.sync(player);
+         }
+      }
    }
 
    /** Moves one gate along. True when it is over. */

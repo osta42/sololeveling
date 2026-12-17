@@ -31,7 +31,8 @@ public final class PuffishLink {
 
    /** Sets the System's share of skill points in every tree. Returns how many trees it reached. */
    public static int sync(ServerPlayer player) {
-      if (!loaded() || player instanceof net.neoforged.neoforge.common.util.FakePlayer) {
+      // inside a gate the points are left as they are; Gates syncs again when the hunter comes out
+      if (!loaded() || player instanceof net.neoforged.neoforge.common.util.FakePlayer || Gates.inside(player)) {
          return 0;
       }
       try {

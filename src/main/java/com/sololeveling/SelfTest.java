@@ -779,12 +779,14 @@ public final class SelfTest {
       Gates.openAt(player, at, Rank.C, true, true);
       Gates.stepNow(player);
       this.check("a red gate has six waves", data.num("gate.waves") == Gates.RED_WAVES && data.num("gate.red") == 1 && Gates.state(player) == Gates.ACTIVE);
+      this.check("the pause signal is up inside a gate and down outside (Jobs+ and Puffish read it)", Gates.inside(player) && PuffishLink.sync(player) == 0);
       player.getInventory().clearContent();
       Gates.fallNow(player);
       Gates.stepNow(player);
       this.check("a wipe rewinds the gear and closes the gate", Gates.state(player) == 0 && data.num("gate.in") == 0
          && player.getInventory().countItem(Items.DIRT) == 3);
       this.check("a wipe bans the hunter from the gate's tier and adds one to the tally", GateRecord.banned(data, Rank.C) && GateRecord.fails(data) == 1);
+      this.check("the pause signal is down once the hunter is out", !Gates.inside(player));
       data.num("gate.ban", 0);
       data.num("gate.ban.n", 0);
       data.num("gate.fails", 0);
