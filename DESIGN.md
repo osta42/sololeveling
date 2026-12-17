@@ -149,3 +149,4 @@ A separate mod is to fix the centre of every world, whatever the seed; Solo Leve
 - The Tower is seen only when close (or with Distant Horizons). It must be tall enough for 100 floors, and the centre mountains must stand well above the normal world's; normal terrain keeps its usual height limits so the rest of the world costs no more.
 - Claude builds placeholder landmarks first; the owner replaces them later. First version: shaped terrain, wasteland, rivers and lakes.
 - Open: "way in" was answered "anywhere" but four passes were described; everything on the second form (see HANDOFF.md).
+- Decided 2026-12-16: the Tower is a shell about 600 blocks tall (build height to about y 700, to keep the world-height cost low), and the 100 floors are arenas in their own space, reached by a floor teleporter inside the Tower. Floors can therefore be any size and shape.
