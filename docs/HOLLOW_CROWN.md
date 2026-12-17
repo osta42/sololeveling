@@ -1,6 +1,6 @@
 # Hollow Crown: design of the centre region
 
-Status on 2026-12-16: design agreed in conversation, nothing built. The owner asked for this document and the map before any building starts. Names are placeholders; the story is parked.
+Status on 2026-12-16: the owner has read this document and the map and confirmed them ("everything looks correct"), including the seven readings below. Nothing is built, and the owner has not yet said to start building. Names are placeholders; the story is parked.
 
 ![Concept map and height profile](hollow-crown-map.svg)
 
@@ -134,8 +134,8 @@ The owner reviews screenshots and an overview first; only then is it installed i
 
 **Later, each its own step:** the new Spire and teleport menu; floor arenas in their own space; the palace; the fog wall and its skill; working camps and camp travel; building and digging rules; the level curve change; region themes (snow, volcanic, forest); valley monsters and patrols; Greywaste ruins, rifts, wandering boss and dust storms; shader support; the underground; quest lines; story and names.
 
-## Claude's readings to confirm
-These were filled in by Claude where the owner's answers left a gap or pulled two ways.
+## Claude's readings, confirmed by the owner on 2026-12-16
+These were filled in by Claude where the owner's answers left a gap or pulled two ways; the owner has confirmed them.
 
 1. **Edge camps:** eight of them. Any edge camp can be travelled to once the fog has lifted, even uncleared; inner camps only once secured. (The owner wrote "teleport to ones you have already cleared" and also chose "travel to all four right away, arriving into the fight".)
 2. **Respawn:** "always an edge camp" is read as the secured edge camp nearest to where the hunter died, or the nearest edge camp if none is secured.
