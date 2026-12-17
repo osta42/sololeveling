@@ -485,6 +485,8 @@ public class ClientSelfTest {
                   player.syncData(com.sololeveling.SoloLeveling.DATA);
                });
                PartyClient.prompt = null;
+               HudShots.setUp(mc, server, (what, ok) -> this.check(what, ok, ""));
+            } else if (t > 685 + 15 * (pages.length - 1) && HudShots.step(mc, server, t - 685 - 15 * (pages.length - 1), (what, ok) -> this.check(what, ok, ""))) {
                this.finish(mc);
             }
          }

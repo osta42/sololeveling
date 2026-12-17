@@ -100,6 +100,8 @@ public final class Net {
       public static final int SPIRE_DONE = 65;
       /** A camp of the Hollow Crown is secured. a = the camp's index. */
       public static final int CAMP_SECURED = 70;
+      /** A realm is sealed to this hunter. a = 0 Nether, 1 End; b = the level needed. */
+      public static final int REALM_SEALED = 66;
       public static final Type<SystemMessage> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(SoloLeveling.MODID, "system_message"));
       public static final StreamCodec<RegistryFriendlyByteBuf, SystemMessage> STREAM_CODEC = StreamCodec.composite(
          ByteBufCodecs.VAR_INT, SystemMessage::kind, ByteBufCodecs.VAR_INT, SystemMessage::a, ByteBufCodecs.VAR_INT, SystemMessage::b, SystemMessage::new

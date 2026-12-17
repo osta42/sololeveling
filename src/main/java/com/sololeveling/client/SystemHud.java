@@ -219,6 +219,14 @@ final class SystemHud {
             Component.translatable("system.solo_leveling.camp"),
             Component.translatable("system.solo_leveling.camp.detail"),
             SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, 1.0F));
+         case Net.SystemMessage.REALM_SEALED -> {
+            String realm = message.a() == 1 ? "end" : "nether";
+            push(new Message(
+               Component.translatable("system.solo_leveling.realm.heading"),
+               Component.translatable("system.solo_leveling.realm." + realm),
+               Component.translatable("system.solo_leveling.realm.detail", message.b(), Sys.data(Minecraft.getInstance().player).level),
+               SoundEvents.BEACON_DEACTIVATE, 0.6F));
+         }
          case Net.SystemMessage.COMBO -> {
             combo = message.a();
             comboUntil = System.currentTimeMillis() + message.b() * 50L;
