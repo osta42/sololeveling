@@ -42,6 +42,10 @@ public final class Actions {
    public static final int PROMPT_ANSWER = 20;
    /** The Enter button of a raid's entrance panel. */
    public static final int RAID_ENTER = 21;
+   /** a = the entity id of the hunter to invite, as the party page was told it. */
+   public static final int PARTY_INVITE = 22;
+   /** a = the member's place in the list: they lead from now on. Leader only. */
+   public static final int PARTY_LEAD = 23;
 
    private Actions() {
    }
@@ -76,6 +80,14 @@ public final class Actions {
          case PARTY_KICK -> {
             Party.Group group = Party.of(player);
             party(player, group == null || a < 0 || a >= group.members.size() ? Party.Result.NOT_MEMBER : Party.kick(player, group.members.get(a)));
+         }
+         case PARTY_INVITE -> {
+            ServerPlayer target = Party.hunter(a);
+            party(player, target == null ? Party.Result.AWAY : Party.invite(player, target));
+         }
+         case PARTY_LEAD -> {
+            Party.Group group = Party.of(player);
+            party(player, group == null || a < 0 || a >= group.members.size() ? Party.Result.NOT_MEMBER : Party.promote(player, group.members.get(a)));
          }
          case PARTY_READY -> {
             if (Party.of(player) == null) {

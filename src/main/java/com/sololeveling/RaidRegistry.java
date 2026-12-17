@@ -330,6 +330,12 @@ public final class RaidRegistry {
       scan(player.serverLevel(), instance);
    }
 
+   /** Whether this hunter is inside a raid now. A party with a member inside is in a shared fight. */
+   static boolean inside(UUID id) {
+      Instance instance = BY_PLAYER.get(id);
+      return instance != null && instance.inside.contains(id);
+   }
+
    /** Whether another member of the hunter's party is already in the raid the hunter stands at: then nobody is asked again. */
    static boolean partyInside(ServerPlayer player, Party.Group group) {
       Instance instance = BY_PLAYER.get(player.getUUID());

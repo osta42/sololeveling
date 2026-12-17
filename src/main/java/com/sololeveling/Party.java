@@ -37,7 +37,8 @@ import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
  * Parties (owner's answers, 2026-12-17). At most four hunters. A party is open: anyone standing near one of its
- * members may join, and a member may invite a hunter standing near them ({@link #invite}, {@link #accept}). A ready check comes before anything shared starts (raid, camp, floor). Kill XP is split evenly
+ * members may join, and a member may invite any hunter in the game, wherever they are: the invited hunter is asked on
+ * their screen ({@link #invite}, {@link #accept}). The leader may hand the lead on ({@link #promote}). A ready check comes before anything shared starts (raid, camp, floor). Kill XP is split evenly
  * inside a party and by damage dealt between parties. A hunter who leaves in the middle of a shared fight stays where
  * they are as a spectator until that fight is over.
  *
@@ -70,6 +71,7 @@ public final class Party {
    public static final int PROMPT_CLOSE = 0;
    public static final int PROMPT_READY = 1;
    public static final int PROMPT_SUMMON = 2;
+   public static final int PROMPT_INVITE = 3;
 
    /** A member's answer in a ready check. */
    public static final int WAITING = 1;
@@ -77,7 +79,7 @@ public final class Party {
    public static final int NO = 3;
 
    public enum Result {
-      OK, IN_PARTY, NO_PARTY, FULL, TOO_FAR, FIGHTING, NOT_LEADER, NOT_MEMBER, BUSY, NO_INVITE, YOURSELF, THEIR_PARTY;
+      OK, IN_PARTY, NO_PARTY, FULL, TOO_FAR, FIGHTING, NOT_LEADER, NOT_MEMBER, BUSY, NO_INVITE, YOURSELF, THEIR_PARTY, ASKED, AWAY;
 
       public String key() {
          return "party.solo_leveling.result." + this.name().toLowerCase(java.util.Locale.ROOT);
@@ -94,6 +96,8 @@ public final class Party {
       final Map<UUID, Long> lastSeen = new HashMap<>();
       /** Above zero while the party is in a shared fight. Not saved: a restart ends every fight. */
       public int engaged;
+      /** Whether a member is inside a raid: that is a shared fight, kept in step once a second. */
+      boolean raiding;
       Check check;
 
       Group(int id) {
@@ -127,8 +131,8 @@ public final class Party {
 
    private static final Map<Integer, Group> GROUPS = new LinkedHashMap<>();
    private static final Map<UUID, Group> OF = new HashMap<>();
-   /** An invite to a party, open until the given tick. */
-   private record Invite(Group group, long until) {
+   /** An invite to a party, open until the given tick, and the prompt that asks the hunter. */
+   private record Invite(Group group, long until, int prompt) {
    }
 
    /** Invited hunter to their open invite. One each; a newer invite replaces it. Not saved. */
@@ -143,6 +147,10 @@ public final class Party {
 
    /** How a hunter is found by id. The self-test replaces it: fake players are not on the server's list. */
    static Function<UUID, ServerPlayer> lookup = id -> server == null ? null : server.getPlayerList().getPlayer(id);
+   /** Whether a hunter is inside a raid. The self-test replaces it. */
+   static java.util.function.Predicate<UUID> inRaid = RaidRegistry::inside;
+   /** Every hunter in the game. The self-test replaces it, for the same reason. */
+   static java.util.function.Supplier<java.util.Collection<ServerPlayer>> hunters = () -> server == null ? List.<ServerPlayer>of() : server.getPlayerList().getPlayers();
    /** How a hunter is moved. The self-test replaces it: a fake player.s connection ignores teleports. */
    interface Mover {
       void move(ServerPlayer player, ServerLevel level, double x, double y, double z);
@@ -233,8 +241,9 @@ public final class Party {
    }
 
    /**
-    * Invites a hunter standing within {@link #JOIN_RANGE} to the inviter's party. Any member may invite; a hunter
-    * with no party gets one when the invite goes out. The invite is open for {@link #INVITE_TICKS}.
+    * Invites a hunter to the inviter's party, wherever they are. Any member may invite; a hunter with no party gets one
+    * when the invite goes out. The invited hunter is asked on their screen and has {@link #INVITE_TICKS} to answer;
+    * {@code /party accept} answers yes as well. A newer invite replaces an open one.
     */
    public static Result invite(ServerPlayer inviter, ServerPlayer target) {
       if (inviter.getUUID().equals(target.getUUID())) {
@@ -250,25 +259,51 @@ public final class Party {
       if (group != null && group.size() >= MAX_SIZE) {
          return Result.FULL;
       }
-      if (target.level() != inviter.level() || inviter.distanceTo(target) > JOIN_RANGE) {
-         return Result.TOO_FAR;
+      Invite old = INVITES.get(target.getUUID());
+      int asked = promptOf(target.getUUID());
+      if (asked != 0 && (old == null || old.prompt() != asked)) {
+         // a ready check or a summon is on their screen: one question at a time
+         return Result.ASKED;
       }
       if (group == null) {
          create(inviter);
          group = of(inviter);
       }
-      INVITES.put(target.getUUID(), new Invite(group, ticks + INVITE_TICKS));
+      if (old != null) {
+         cancel(old.prompt());
+      }
+      UUID from = inviter.getUUID();
+      UUID to = target.getUUID();
+      String name = target.getGameProfile().getName();
+      int id = prompt(target, PROMPT_INVITE, GENERAL, group.size(), MAX_SIZE, INVITE_TICKS, inviter.getGameProfile().getName(), (hunter, yes) -> invited(from, to, name, hunter, yes));
+      INVITES.put(to, new Invite(group, ticks + INVITE_TICKS, id));
       tell(inviter, Component.translatable("party.solo_leveling.invite.sent", target.getDisplayName()));
-      tell(target, Component.translatable("party.solo_leveling.invited", inviter.getDisplayName()));
       return Result.OK;
    }
 
-   /** Takes the open invite and joins that party, from wherever the hunter stands: the invite was the distance check. */
+   /** The invited hunter's answer; no answer in time counts as no. */
+   private static void invited(UUID from, UUID to, String name, ServerPlayer hunter, boolean yes) {
+      if (yes && hunter != null) {
+         Result result = accept(hunter);
+         if (result != Result.OK) {
+            tell(hunter, Component.translatable(result.key()));
+         }
+         return;
+      }
+      INVITES.remove(to);
+      ServerPlayer inviter = lookup.apply(from);
+      if (inviter != null) {
+         tell(inviter, Component.translatable("party.solo_leveling.invite.no", name));
+      }
+   }
+
+   /** Takes the open invite and joins that party, from wherever the hunter stands. */
    public static Result accept(ServerPlayer player) {
       Invite invite = INVITES.remove(player.getUUID());
       if (invite == null || ticks >= invite.until() || GROUPS.get(invite.group().id) != invite.group()) {
          return Result.NO_INVITE;
       }
+      cancel(invite.prompt());
       Group group = invite.group();
       if (of(player) != null) {
          return Result.IN_PARTY;
@@ -344,6 +379,41 @@ public final class Party {
          send(gone);
       }
       return Result.OK;
+   }
+
+   /** The leader hands the lead to another member who is in the game. Not while a ready check runs. */
+   public static Result promote(ServerPlayer leader, UUID member) {
+      Group group = of(leader);
+      if (group == null) {
+         return Result.NO_PARTY;
+      }
+      if (!leader.getUUID().equals(group.leader)) {
+         return Result.NOT_LEADER;
+      }
+      if (!group.members.contains(member) || member.equals(group.leader)) {
+         return Result.NOT_MEMBER;
+      }
+      ServerPlayer next = lookup.apply(member);
+      if (next == null || next.hasDisconnected()) {
+         return Result.AWAY;
+      }
+      if (group.check != null) {
+         return Result.BUSY;
+      }
+      group.leader = member;
+      tell(group, Component.translatable("party.solo_leveling.leader", group.names.getOrDefault(member, "?")));
+      changed(group);
+      return Result.OK;
+   }
+
+   /** The hunter with this entity id, among everyone in the game, or null. The party page names hunters this way. */
+   static ServerPlayer hunter(int entityId) {
+      for (ServerPlayer player : hunters.get()) {
+         if (player.getId() == entityId) {
+            return player;
+         }
+      }
+      return null;
    }
 
    private static void remove(Group group, UUID member) {
@@ -769,7 +839,7 @@ public final class Party {
                | readyState(group, id) << Net.PartyState.READY_SHIFT;
             PlayerData data = here ? Sys.data(member) : null;
             members.add(new Net.PartyState.Member(id, group.names.getOrDefault(id, "?"), here ? data.level : 0, here ? Sys.rank(data).ordinal() : 0,
-               here ? Math.clamp(member.getHealth() / member.getMaxHealth(), 0.0F, 1.0F) : 0.0F, flags, here ? member.getBlockX() : 0, here ? member.getBlockZ() : 0));
+               here ? Math.clamp(member.getHealth() / member.getMaxHealth(), 0.0F, 1.0F) : 0.0F, flags, here ? member.getBlockX() : 0, here ? member.getBlockZ() : 0, here ? member.getBlockY() : 0));
          }
       }
       List<Net.PartyState.Near> near = new ArrayList<>();
@@ -782,14 +852,33 @@ public final class Party {
             }
          }
       }
+      // the hunters with no party: the page offers to invite them
+      List<Net.PartyState.Free> free = new ArrayList<>();
+      if (withNear && (group == null || group.size() < MAX_SIZE)) {
+         for (ServerPlayer other : hunters.get()) {
+            if (other == viewer || other.hasDisconnected() || of(other) != null) {
+               continue;
+            }
+            Invite invite = INVITES.get(other.getUUID());
+            int how = invite != null && invite.group() == group && ticks < invite.until() ? Net.PartyState.Free.INVITED
+               : spectating(other) || promptOf(other.getUUID()) != 0 ? Net.PartyState.Free.BUSY : Net.PartyState.Free.OPEN;
+            PlayerData data = Sys.data(other);
+            free.add(new Net.PartyState.Free(other.getId(), other.getGameProfile().getName(), data.level, Sys.rank(data).ordinal(),
+               other.level() == viewer.level() ? (int)Math.round(other.distanceTo(viewer)) : -1, how));
+         }
+         free.sort(java.util.Comparator.comparingInt(f -> f.blocks() < 0 ? Integer.MAX_VALUE : f.blocks()));
+         if (free.size() > Net.PartyState.MAX_FREE) {
+            free = new ArrayList<>(free.subList(0, Net.PartyState.MAX_FREE));
+         }
+      }
       int flags = (group != null && group.engaged > 0 ? Net.PartyState.ENGAGED : 0) | (group != null && group.check != null ? Net.PartyState.CHECKING : 0)
          | (withNear ? Net.PartyState.WITH_NEAR : 0);
-      return new Net.PartyState(group == null ? 0 : group.id, members, near, flags);
+      return new Net.PartyState(group == null ? 0 : group.id, members, near, free, flags);
    }
 
    // ---------------------------------------------------------------- commands
 
-   /** /party create | join <hunter> | invite <hunter> | accept | leave | kick <hunter> | ready, for every hunter. The Party page does the same. */
+   /** /party create | join <hunter> | invite <hunter> | accept | leave | kick <hunter> | lead <hunter> | ready, for every hunter. The Party page does the same. */
    static void commands(net.neoforged.neoforge.event.RegisterCommandsEvent event) {
       event.getDispatcher().register(net.minecraft.commands.Commands.literal("party")
          .then(net.minecraft.commands.Commands.literal("create").executes(c -> said(c.getSource().getPlayerOrException(), create(c.getSource().getPlayerOrException()))))
@@ -803,6 +892,10 @@ public final class Party {
          })))
          .then(net.minecraft.commands.Commands.literal("accept").executes(c -> said(c.getSource().getPlayerOrException(), accept(c.getSource().getPlayerOrException()))))
          .then(net.minecraft.commands.Commands.literal("leave").executes(c -> said(c.getSource().getPlayerOrException(), leave(c.getSource().getPlayerOrException()))))
+         .then(net.minecraft.commands.Commands.literal("lead").then(net.minecraft.commands.Commands.argument("hunter", net.minecraft.commands.arguments.EntityArgument.player()).executes(c -> {
+            ServerPlayer player = c.getSource().getPlayerOrException();
+            return said(player, promote(player, net.minecraft.commands.arguments.EntityArgument.getPlayer(c, "hunter").getUUID()));
+         })))
          .then(net.minecraft.commands.Commands.literal("kick").then(net.minecraft.commands.Commands.argument("hunter", net.minecraft.commands.arguments.EntityArgument.player()).executes(c -> {
             ServerPlayer player = c.getSource().getPlayerOrException();
             return said(player, kick(player, net.minecraft.commands.arguments.EntityArgument.getPlayer(c, "hunter").getUUID()));
@@ -856,6 +949,19 @@ public final class Party {
             List<ServerPlayer> here = online(group);
             for (ServerPlayer member : here) {
                group.lastSeen.put(member.getUUID(), now);
+            }
+            boolean raiding = false;
+            for (ServerPlayer member : here) {
+               raiding |= inRaid.test(member.getUUID());
+            }
+            if (raiding != group.raiding) {
+               // a member in a raid is a shared fight: nobody joins, and a hunter who leaves watches until it is over
+               group.raiding = raiding;
+               if (raiding) {
+                  engage(group);
+               } else {
+                  release(group);
+               }
             }
             if (group.engaged == 0) {
                for (UUID id : List.copyOf(group.members)) {

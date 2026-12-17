@@ -141,7 +141,14 @@ public final class Net {
    }
 
    /** Server to client: the hunter's party as it stands, and (when asked for) the parties near enough to join. */
-   public record PartyState(int id, java.util.List<Member> members, java.util.List<Near> near, int flags) implements CustomPacketPayload {
+   public record PartyState(int id, java.util.List<Member> members, java.util.List<Near> near, java.util.List<Free> free, int flags) implements CustomPacketPayload {
+      /** The most hunters without a party that one packet lists. */
+      public static final int MAX_FREE = 12;
+
+      public PartyState(int id, java.util.List<Member> members, java.util.List<Near> near, int flags) {
+         this(id, members, near, java.util.List.of(), flags);
+      }
+
       /** Member flags. */
       public static final int LEADER = 1;
       public static final int ONLINE = 2;
@@ -155,7 +162,11 @@ public final class Net {
       /** The list of near parties in this packet is current (it is only sent when the page asks). */
       public static final int WITH_NEAR = 4;
 
-      public record Member(java.util.UUID id, String name, int level, int rank, float health, int flags, int x, int z) {
+      public record Member(java.util.UUID id, String name, int level, int rank, float health, int flags, int x, int z, int y) {
+         public Member(java.util.UUID id, String name, int level, int rank, float health, int flags, int x, int z) {
+            this(id, name, level, rank, health, flags, x, z, 0);
+         }
+
          public boolean is(int flag) {
             return (this.flags & flag) != 0;
          }
@@ -167,6 +178,18 @@ public final class Net {
 
       /** A party within joining range: its leader's name, its size, how far, and whether it can be joined now. */
       public record Near(int id, String leader, int size, int blocks, int open) {
+      }
+
+      /**
+       * A hunter with no party, whom the page offers to invite: their entity id (how the invite names them), how far
+       * (-1 in another world), and whether they can be asked now.
+       */
+      public record Free(int entity, String name, int level, int rank, int blocks, int how) {
+         public static final int OPEN = 0;
+         /** This party's invite is on their screen. */
+         public static final int INVITED = 1;
+         /** Watching a fight, or answering another question. */
+         public static final int BUSY = 2;
       }
 
       public static final Type<PartyState> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(SoloLeveling.MODID, "party"));
@@ -183,6 +206,7 @@ public final class Net {
             buf.writeVarInt(m.flags);
             buf.writeInt(m.x);
             buf.writeInt(m.z);
+            buf.writeInt(m.y);
          }
          buf.writeVarInt(p.near.size());
          for (Near n : p.near) {
@@ -192,18 +216,31 @@ public final class Net {
             buf.writeVarInt(n.blocks);
             buf.writeVarInt(n.open);
          }
+         buf.writeVarInt(p.free.size());
+         for (Free f : p.free) {
+            buf.writeVarInt(f.entity);
+            buf.writeUtf(f.name, 64);
+            buf.writeVarInt(f.level);
+            buf.writeVarInt(f.rank);
+            buf.writeInt(f.blocks);
+            buf.writeVarInt(f.how);
+         }
       }, buf -> {
          int id = buf.readVarInt();
          int flags = buf.readVarInt();
          java.util.List<Member> members = new java.util.ArrayList<>();
          for (int i = buf.readVarInt(); i > 0; i--) {
-            members.add(new Member(buf.readUUID(), buf.readUtf(64), buf.readVarInt(), buf.readVarInt(), buf.readFloat(), buf.readVarInt(), buf.readInt(), buf.readInt()));
+            members.add(new Member(buf.readUUID(), buf.readUtf(64), buf.readVarInt(), buf.readVarInt(), buf.readFloat(), buf.readVarInt(), buf.readInt(), buf.readInt(), buf.readInt()));
          }
          java.util.List<Near> near = new java.util.ArrayList<>();
          for (int i = buf.readVarInt(); i > 0; i--) {
             near.add(new Near(buf.readVarInt(), buf.readUtf(64), buf.readVarInt(), buf.readVarInt(), buf.readVarInt()));
          }
-         return new PartyState(id, members, near, flags);
+         java.util.List<Free> free = new java.util.ArrayList<>();
+         for (int i = Math.min(buf.readVarInt(), MAX_FREE); i > 0; i--) {
+            free.add(new Free(buf.readVarInt(), buf.readUtf(64), buf.readVarInt(), buf.readVarInt(), buf.readInt(), buf.readVarInt()));
+         }
+         return new PartyState(id, members, near, free, flags);
       });
 
       @Override

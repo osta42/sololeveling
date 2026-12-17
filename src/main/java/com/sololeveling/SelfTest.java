@@ -1309,33 +1309,66 @@ int levelWas = data.level;
       this.check("an empty party is gone", Party.byId(loaded.id) == null && Party.state(e, true).near().isEmpty());
 
       // ---- invites (everyone is alone again here)
+      var huntersWas = Party.hunters;
+      Party.hunters = all::values;
       e.setPos(a.getX() + 200.0, a.getY(), a.getZ());
-      this.check("an invite needs the hunter nearby, and a refused one forms no party", Party.invite(a, e) == Party.Result.TOO_FAR && Party.of(a) == null
-         && Party.invite(a, a) == Party.Result.YOURSELF && Party.accept(e) == Party.Result.NO_INVITE);
-      e.setPos(a.getX() + 2.0, a.getY(), a.getZ());
-      this.check("an invite forms the inviter's party; the invited hunter is not in it yet", Party.invite(a, e) == Party.Result.OK && Party.of(a) != null
-         && Party.of(a).leader.equals(a.getUUID()) && Party.of(e) == null);
-      e.setPos(a.getX() + 200.0, a.getY(), a.getZ());
-      this.check("accepting joins from anywhere, once", Party.accept(e) == Party.Result.OK && Party.sameParty(a, e) && Party.accept(e) == Party.Result.NO_INVITE);
+      this.check("an invite reaches a hunter anywhere, and forms the inviter's party", Party.invite(a, a) == Party.Result.YOURSELF && Party.of(a) == null
+         && Party.invite(a, e) == Party.Result.OK && Party.of(a) != null && Party.of(a).leader.equals(a.getUUID()) && Party.of(e) == null && Party.promptOf(e.getUUID()) != 0);
+      int listed = 0;
+      for (Net.PartyState.Free free : Party.state(a, true).free()) {
+         listed += free.name().equals("Eli") && free.how() == Net.PartyState.Free.INVITED && free.blocks() == 200 && Party.hunter(free.entity()) == e ? 1 : 0;
+         listed += free.name().equals("Bryn") && free.how() == Net.PartyState.Free.OPEN ? 10 : 0;
+         listed += free.name().equals("Ash") ? 100 : 0;
+      }
+      this.check("the page lists the hunters who can be invited (" + listed + ")", listed == 11 && Party.state(a, false).free().isEmpty());
+      this.check("yes on the prompt joins, once", Party.answer(e, Party.promptOf(e.getUUID()), true) && Party.sameParty(a, e) && Party.accept(e) == Party.Result.NO_INVITE
+         && Party.promptOf(e.getUUID()) == 0);
       this.check("a hunter in a party is not invited, and any member may invite", Party.invite(b, e) == Party.Result.THEIR_PARTY && Party.of(b) == null
-         && Party.invite(e, b) == Party.Result.TOO_FAR && Party.invite(a, b) == Party.Result.OK);
+         && Party.invite(e, b) == Party.Result.OK);
+      Party.answer(b, Party.promptOf(b.getUUID()), false);
+      this.check("no on the prompt: not joined, and the invite is gone", Party.of(b) == null && Party.accept(b) == Party.Result.NO_INVITE);
+      Party.invite(a, b);
       for (int i = 0; i <= Party.INVITE_TICKS; i++) {
          Party.onTick(null);
       }
-      this.check("an invite runs out", Party.accept(b) == Party.Result.NO_INVITE && Party.of(b) == null);
+      this.check("an invite runs out", Party.promptOf(b.getUUID()) == 0 && Party.accept(b) == Party.Result.NO_INVITE && Party.of(b) == null);
       Party.Group invited = Party.of(a);
-      this.check("a full party neither invites nor takes a late accept", Party.invite(a, b) == Party.Result.OK && Party.join(c, invited) == Party.Result.OK
-         && Party.join(d, invited) == Party.Result.OK && Party.accept(b) == Party.Result.FULL && Party.invite(a, b) == Party.Result.FULL);
+      this.check("accepting by command works too, and takes the question off the screen", Party.invite(a, b) == Party.Result.OK && Party.accept(b) == Party.Result.OK
+         && Party.promptOf(b.getUUID()) == 0 && Party.sameParty(a, b));
+      Party.invite(a, c);
+      Party.join(d, invited);
+      Party.answer(c, Party.promptOf(c.getUUID()), true);
+      this.check("a full party neither invites nor takes a late yes", invited.size() == Party.MAX_SIZE && Party.of(c) == null && Party.invite(a, c) == Party.Result.FULL);
       Party.leave(d);
-      Party.invite(a, b);
+
+      // ---- passing the lead
+      this.check("the leader hands the lead on; nobody else can", Party.promote(b, e.getUUID()) == Party.Result.NOT_LEADER && Party.promote(a, a.getUUID()) == Party.Result.NOT_MEMBER
+         && Party.promote(a, c.getUUID()) == Party.Result.NOT_MEMBER && Party.promote(a, b.getUUID()) == Party.Result.OK && invited.leader.equals(b.getUUID())
+         && Party.promote(a, e.getUUID()) == Party.Result.NOT_LEADER && Party.state(a, false).members().get(2).is(Net.PartyState.LEADER));
+
+      // ---- a raid is a shared fight
+      var inRaidWas = Party.inRaid;
+      Party.inRaid = id -> id.equals(e.getUUID());
+      for (int i = 0; i < 20; i++) {
+         Party.onTick(null);
+      }
+      this.check("a member inside a raid puts the party in a fight", invited.engaged == 1 && Party.join(d, invited) == Party.Result.FIGHTING
+         && Party.invite(a, c) == Party.Result.FIGHTING);
+      Party.inRaid = id -> false;
+      for (int i = 0; i < 20; i++) {
+         Party.onTick(null);
+      }
+      this.check("the fight is over when the last member is out of the raid", invited.engaged == 0 && Party.invite(a, c) == Party.Result.OK);
+      Party.inRaid = inRaidWas;
       Party.engage(invited);
-      this.check("no invite is sent or taken mid-fight", Party.accept(b) == Party.Result.FIGHTING && Party.invite(a, b) == Party.Result.FIGHTING);
+      this.check("no invite is taken mid-fight", Party.accept(c) == Party.Result.FIGHTING && Party.of(c) == null);
       Party.release(invited);
-      Party.invite(a, b);
+      Party.invite(a, c);
       Party.leave(a);
-      Party.leave(c);
+      Party.leave(b);
       Party.leave(e);
-      this.check("an invite to a party that is gone is worth nothing", Party.byId(invited.id) == null && Party.accept(b) == Party.Result.NO_INVITE && Party.of(b) == null);
+      this.check("an invite to a party that is gone is worth nothing", Party.byId(invited.id) == null && Party.accept(c) == Party.Result.NO_INVITE && Party.of(c) == null);
+      Party.hunters = huntersWas;
 
       Party.reset();
       Party.lookup = lookupWas;
