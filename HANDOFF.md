@@ -50,6 +50,9 @@ The owner asked for dual wielding "like SAO". Two-weapon attacks themselves come
 - The Skills page rows are 21 px apart so six fit. Server self-test 180 passed, client 235 passed; the Skills page screenshot was reviewed.
 - Not seen: the burst in real play (animation is a plain arm swing per cut), and balance.
 
+## More to fight in the open world (2026-12-16, no mod version change)
+Owner approved "the animations one and then the best ones you thought of". Added to the instance from Modrinth (sha512 checked; copies in the scratchpad `dl/mobs-2026-12-16`): `alexsmobs-2.3.0-neoforge+26.2.jar` (Alex's Mobs Continued, GPL-3.0; its library codxlib 1.6.1 was already installed) and `spawnanimations-v1.11.7+bump-mc1.17-26.4.9-mod.jar` (Spawn Animations, the author's custom licence, modpack use allowed with credit; MidnightLib is optional and not installed). Grimoire of Gaia was not added: the owner has not looked at its art style. Neither mod has been launched.
+
 ## More dungeons, and modded mobs in them (2026-12-16, version 2.9.2, installed)
 Owner asked for more dungeon mods ("download the best fit ones") and "huge dungeons where modded and vanilla mobs can spawn".
 - Added to the instance from Modrinth (sha512 checked; nothing replaced, so no backup was needed; copies in the scratchpad `dl/dungeons-2026-12-16`): `DungeonCrawl-NeoForge-26.2-2.3.17.jar` (GPL-3.0; the huge underground dungeons), `dungeons-and-taverns-stronghold-overhaul-v2.4.0.jar` (ARR), `lios_seafaring_dungeons-0.0.8.jar` (ARR), `MoogsEndStructures-universal-1.21-2.2.1.jar` (LGPL-3.0), `ExplorersCompass-26.2-3.3.0-neoforge.jar` (CC-BY-NC-SA-4.0), `sparsestructures-neoforge-26.2-3.1.4.jar` (MIT; default settings). The Graveyard was already installed. Lost Relics was dropped: it needs four libraries the pack lacks.
