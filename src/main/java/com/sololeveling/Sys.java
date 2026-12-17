@@ -69,6 +69,7 @@ public final class Sys {
          return 0L;
       }
       amount = Meals.boosted(data, player.level().getGameTime(), amount);
+      amount = Home.boosted(data, player.level().getGameTime(), amount);
       data.xp += amount;
       int before = data.level;
       while (data.level < MAX_LEVEL && data.xp >= xpForLevel(data.level)) {

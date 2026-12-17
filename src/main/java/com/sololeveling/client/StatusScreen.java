@@ -436,6 +436,8 @@ public class StatusScreen extends Screen {
          case FARMING -> trim(level * Work.SECOND_HARVEST_PER_LEVEL * 100.0);
          case FISHING -> trim(level * Work.LUCK_PER_LEVEL);
          case COOKING -> trim(level * Work.MEAL_HEAL_PER_LEVEL / 2.0);
+         case SMITHING -> Integer.toString(level / Work.ANVIL_LEVELS_PER_REFUND);
+         case TAMING -> trim(level * Work.PET_GUARD_PER_LEVEL * 100.0);
       };
    }
 
@@ -443,7 +445,8 @@ public class StatusScreen extends Screen {
       int right = x + W - PAD;
       int cy = y + TOP;
       Work.Trade[] trades = Work.Trade.values();
-      int pitch = 26;
+      // seven trades: 22 a row keeps the two lines below inside the window
+      int pitch = 22;
       for (int i = 0; i < trades.length; i++) {
          Work.Trade trade = trades[i];
          int ry = cy + i * pitch;
@@ -459,7 +462,10 @@ public class StatusScreen extends Screen {
       int fy = cy + trades.length * pitch;
       Ui.divider(g, x + PAD, right, fy + 1);
       Ui.text(g, this.font, Component.translatable("gui.solo_leveling.work.hint"), x + PAD, fy + 8, Ui.FAINT);
-      Ui.text(g, this.font, Component.translatable("gui.solo_leveling.work.hint2"), x + PAD, fy + 19, Ui.FAINT);
+      long allowance = Work.sideAllowance(data.level);
+      Component today = allowance <= 0L ? Component.translatable("gui.solo_leveling.work.past_cap", Work.SIDE_LEVEL_CAP)
+         : Component.translatable("gui.solo_leveling.work.today", Math.min(allowance, Work.sideUsed(data, this.minecraft.level.getGameTime())), allowance);
+      Ui.text(g, this.font, today, x + PAD, fy + 19, Ui.DIM);
    }
 
    // ---------------------------------------------------------------- skills

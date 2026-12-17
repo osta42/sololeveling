@@ -274,7 +274,7 @@ public final class SelfTest {
       // ---- enemy levels
       this.check("enemies match the hunter on the outer ring", Mobs.levelFor(50, 30000.0, false, false, Events.Category.MONSTER) == 50
          && Mobs.levelFor(50, -1.0, false, false, Events.Category.MONSTER) == 50);
-      this.check("the land nearer the centre, the End and bosses run higher", Mobs.levelFor(5, 15000.0, false, false, Events.Category.MONSTER) == 50
+      this.check("the land nearer the centre, the End and bosses run higher", Mobs.levelFor(5, 9000.0, false, false, Events.Category.MONSTER) == 43
          && Mobs.levelFor(50, 0.0, false, true, Events.Category.BOSS) == 73 && Mobs.levelFor(100, 30000.0, true, false, Events.Category.ELITE) == 111
          && Mobs.levelFor(1, 0.0, false, false, Events.Category.MONSTER) == 100);
       var zombie = net.minecraft.world.entity.EntityType.ZOMBIE.create(level);
@@ -776,10 +776,19 @@ public final class SelfTest {
    }
 
    private void rings(ServerLevel level, FakePlayer player, PlayerData data) {
-      this.check("the land is level 1 on the outer ring and 100 at the Spire", Rings.zoneLevel(30000.0) == 1 && Rings.zoneLevel(40000.0) == 1 && Rings.zoneLevel(15000.0) == 50
-         && Rings.zoneLevel(0.0) == 100 && Rings.zoneLevel(3000.0) == 90);
+      this.check("the land is level 1 from 15,000 out, 85 at the fog wall, 100 at the Spire", Rings.zoneLevel(30000.0) == 1 && Rings.zoneLevel(40000.0) == 1
+         && Rings.zoneLevel(15000.0) == 1 && Rings.zoneLevel(14900.0) == 2 && Rings.zoneLevel(9000.0) == 43 && Rings.zoneLevel(3000.0) == 85
+         && Rings.zoneLevel(1500.0) == 93 && Rings.zoneLevel(0.0) == 100);
       this.check("seven rings from the Spire outwards", Rings.ringAt(500.0) == Rings.Ring.SPIRE_GROUNDS && Rings.ringAt(1000.0) == Rings.Ring.CROWNLANDS
-         && Rings.ringAt(12000.0) == Rings.Ring.STORMBELT && Rings.ringAt(29000.0) == Rings.Ring.GREENMARCH && Rings.ringAt(90000.0) == Rings.Ring.GREENMARCH);
+         && Rings.ringAt(3000.0) == Rings.Ring.DREADMERE && Rings.ringAt(8000.0) == Rings.Ring.STORMBELT && Rings.ringAt(14999.0) == Rings.Ring.ASHFIELDS
+         && Rings.ringAt(15000.0) == Rings.Ring.GREENMARCH && Rings.ringAt(90000.0) == Rings.Ring.GREENMARCH);
+      this.check("entering the Ashfields names levels 1 to 22; the Greenmarch just level 1",
+         Rings.entered(Rings.Ring.ASHFIELDS).getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents a && a.getKey().equals("ring.solo_leveling.entered")
+            && a.getArgs()[1].equals(1) && a.getArgs()[2].equals(22)
+            && Rings.entered(Rings.Ring.GREENMARCH).getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents b
+            && b.getKey().equals("ring.solo_leveling.entered_flat"));
+      this.check("a raid 9,000 blocks out is level 43 or more", RaidRegistry.raidLevel(Rings.zoneLevel(9000.0), 1, false, false) >= 43
+         && RaidRegistry.raidLevel(Rings.zoneLevel(20000.0), 1, false, false) >= 1);
       int[] start = Rings.startPoint(Math.PI / 2.0);
       this.check("hunters start 30,000 blocks out", start[0] == 0 && start[1] == 30000
          && Math.abs(Math.hypot(Rings.startPoint(1.0)[0], Rings.startPoint(1.0)[1]) - 30000.0) < 2.0);
@@ -961,6 +970,74 @@ public final class SelfTest {
       data.num("work.mining", 0);
       data.num("work.fishing", 0);
       Work.apply(player);
+      this.sidePaths(level, player, data);
+   }
+
+   private void sidePaths(ServerLevel level, FakePlayer player, PlayerData data) {
+      this.check("gear is Smithing by durability: wooden sword 1, iron sword 2, diamond sword 7, netherite 8; bread nothing",
+         Work.gearUnits(new ItemStack(Items.WOODEN_SWORD)) == 1 && Work.gearUnits(new ItemStack(Items.IRON_SWORD)) == 2
+            && Work.gearUnits(new ItemStack(Items.DIAMOND_SWORD)) == 7 && Work.gearUnits(new ItemStack(Items.NETHERITE_SWORD)) == 8
+            && Work.gearUnits(new ItemStack(Items.BREAD)) == 0);
+      this.check("Silent Gear parts are known by name", Work.isSilentGearPart(net.minecraft.resources.ResourceLocation.parse("silentgear:sword_blade"))
+         && Work.isSilentGearPart(net.minecraft.resources.ResourceLocation.parse("silentgear:binding")) && !Work.isSilentGearPart(net.minecraft.resources.ResourceLocation.parse("silentgear:crimson_iron_ingot"))
+         && !Work.isSilentGearPart(net.minecraft.resources.ResourceLocation.parse("minecraft:sword_blade")));
+      this.check("Smithing gives a level back every second level, never below a cost of 1",
+         Work.anvilRefund(0, 10) == 0 && Work.anvilRefund(5, 10) == 2 && Work.anvilRefund(10, 3) == 2 && Work.anvilRefund(10, 1) == 0);
+      ItemStack[] before = {new ItemStack(Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE), new ItemStack(Items.DIAMOND_SWORD), new ItemStack(Items.NETHERITE_INGOT),
+         new ItemStack(Items.NETHERITE_SWORD)};
+      ItemStack[] taken = {ItemStack.EMPTY, ItemStack.EMPTY, ItemStack.EMPTY, ItemStack.EMPTY};
+      ItemStack[] handOnly = {before[0].copy(), ItemStack.EMPTY, before[2].copy(), ItemStack.EMPTY};
+      this.check("a smithing-table upgrade is seen; taking one input back out is not", Work.smithed(before, taken) && !Work.smithed(before, handOnly));
+      int levelWas = data.level;
+      Sys.setLevel(player, 10);
+      data.num("side.day", 0);
+      data.num("work.smithing", 0);
+      data.num("work.taming", 0);
+      Work.did(player, Work.Trade.SMITHING, 2);
+      Work.did(player, Work.Trade.TAMING, Work.TAME_UNITS);
+      long now = level.getGameTime();
+      this.check("Smithing and Taming earn points and side XP", Work.points(data, Work.Trade.SMITHING) == 4 && Work.points(data, Work.Trade.TAMING) == 9
+         && Work.sideUsed(data, now) == Work.xp(Work.Trade.SMITHING, 2, 10) + Work.xp(Work.Trade.TAMING, Work.TAME_UNITS, 10));
+      long allowance = Work.sideAllowance(10);
+      Work.did(player, Work.Trade.MINING, 5000);
+      this.check("side work stops paying System XP at half a level a day, but trade points still count (" + allowance + ")",
+         allowance == Math.round(Sys.xpForLevel(10) * 0.5) && Work.sideUsed(data, now) == allowance && Work.sideXp(player, 50L) == 0L
+            && Work.points(data, Work.Trade.MINING) >= 6000);
+      data.num("side.day", 0);
+      this.check("from level 100 only fighting pays", Work.sideAllowance(100) == 0L && Work.sideAllowance(99) > 0L);
+      this.check("trading pays the villager's XP plus one, grown with the hunter", Work.tradeXp(0, 1) == 1L && Work.tradeXp(10, 10) == 22L
+         && Work.tradeXp(30, 500) == Work.tradeXp(30, 100));
+      this.check("Taming 10: the hunter's own animals take 30% less", Math.abs(Work.petGuard(10, 10.0F) - 7.0F) < 1.0E-4 && Work.petGuard(0, 10.0F) == 10.0F);
+      // ores by ring
+      this.check("ore bonus: none on level-1 land, half at 50, one extra of each at 100", Ores.bonus(1) == 0.0 && Math.abs(Ores.bonus(50) - 49.0 / 99.0) < 1.0E-9
+         && Ores.bonus(100) == 1.0 && Ores.bonus(140) == 1.0);
+      this.check("extra drops: whole part plus a chance", Ores.extra(1, 1.0, 0.9F) == 1 && Ores.extra(3, 0.5, 0.4F) == 2 && Ores.extra(3, 0.5, 0.6F) == 1
+         && Ores.extra(1, 0.0, 0.0F) == 0);
+      net.minecraft.core.BlockPos spot = player.blockPosition().offset(3, 0, 3);
+      Ores.mark(level, spot, true);
+      boolean marked = Ores.placed(level, spot);
+      Ores.mark(level, spot, false);
+      this.check("a placed ore is remembered by its chunk, then forgotten", marked && !Ores.placed(level, spot));
+      // the base
+      net.minecraft.core.BlockPos bed = player.blockPosition().offset(-3, 0, -3);
+      data.num("home.set", 0);
+      data.num("rested.day", 0);
+      data.time("rested.until", 0L);
+      int first = Home.slept(player, bed);
+      int second = Home.slept(player, bed);
+      int third = Home.slept(player, bed);
+      now = level.getGameTime();
+      this.check("first night makes a base, the next one rests, once a day", first == 1 && second == 2 && third == 0 && Home.rested(data, now)
+         && Home.boosted(data, now, 100L) == 110L);
+      this.check("another bed becomes the new base, without rest", Home.slept(player, bed.offset(40, 0, 0)) == 1);
+      data.time("rested.until", 0L);
+      data.num("home.set", 0);
+      data.num("side.day", 0);
+      data.num("work.mining", 0);
+      data.num("work.smithing", 0);
+      data.num("work.taming", 0);
+      Work.apply(player);
+      Sys.setLevel(player, levelWas);
    }
 
    private void mastery(ServerLevel level, FakePlayer player, PlayerData data) {

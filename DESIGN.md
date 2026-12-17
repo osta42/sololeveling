@@ -109,7 +109,7 @@ Quiz answers: hunter power climb; difficulty 5 of 10; steady progression; items 
 | O1 | Clean-up: sky-island mods and the second mob scaler disabled | done 2026-12-16 |
 | O2 | Work: mining, logging, farming, fishing and cooking pay System XP and level trades with perks (`Work`) | done in 2.2.0, no screen yet |
 | O3 | Enemies keep pace: spawn at the hunter's level (was 80%), rolled 80% to 140% | done in 2.2.0; retune after play |
-| O4 | A Work page in the System window (seventh tab; tabs QUESTS and SHADES shortened to QUEST and ARMY to fit) | done in 2.2.1 |
+| O4 | A Work page in the System window (seventh tab; tabs QUESTS and SHADES shortened to QUEST and ARMY to fit). 2026-12-17: seven trades (Smithing, Taming added), rows 22 high, and a "Side XP today" line | done in 2.2.1; seven rows 2026-12-17 |
 | O5 | Jobs+ feeds the System: progress in any Jobs+ job pays System XP (`JobsPlus`, read by reflection once a second; no mixin, no compile dependency) | done in 2.2.2 |
 | O6 | Puffish Skills: one skill point in every tree per 5 System levels (`PuffishLink`, reflection, set not added). Intelligence already raised spell power (`Stat.INTELLIGENCE`) | done in 2.4.0; Puffish part never run against the real mod |
 | O7 | Hunts: marked targets every 20 minutes, calamities every fourth, tracker on the HUD. The pack's big bosses (World Bosses, BOMD) are not hunt targets yet | done in 2.3.0 and 2.4.0; not seen in play |
@@ -135,13 +135,13 @@ Decisions made from that (mine, change if the owner objects): land level is 1 at
 
 | Step | What | Status |
 |---|---|---|
-| S1 | Rings: `Rings.zoneLevel` (1 at 30,000, 100 at the centre), seven named rings, a System line on entering one; `Mobs.levelFor` takes max(land, hunter) | done in 2.7.0 |
+| S1 | Rings: `Rings.zoneLevel`, seven named rings, a System line on entering one; `Mobs.levelFor` takes max(land, hunter). **Land level changed 2026-12-17 (owner's form):** 1 at 15,000 blocks and everywhere beyond, rising evenly to 85 at the fog wall (3,000), then to 100 at the tower. Hunters still start at 30,000. Rings re-fitted: Spire Grounds 0-1,000 (100-95), Crownlands 1,000-3,000 (95-85), Dreadmere 3,000-6,000 (85-64), Stormbelt 6,000-9,000 (64-43), Hollow Reach 9,000-12,000 (43-22), Ashfields 12,000-15,000 (22-1), Greenmarch past 15,000 (1) | done in 2.7.0; re-fitted 2026-12-17 (branch `claude/noncombat-land-1d4793`) |
 | S2 | New hunters are placed at a random point on the outer ring and respawn there; no flying within 1,000 blocks of 0,0 (elytra stopped, flying mounts dismounted after 2 s in the air); a ridden horse is 30% faster and takes half damage | done in 2.7.0; not played |
 | S3 | The Spire itself: `Spire` raises a tower at 0,0 by code when the world is first opened (2.9.1; or `/system spire`). 10 tiers of 20 blocks, radius 26 down to 13, a 40-block crown; paved plaza radius 34; gate in the south face. Protected from breaking, placing, explosions and natural spawns. Position kept in saved data `solo_leveling:spire` | done in 2.8.0; seen in the test window on a flat world only |
 | S4 | Floors: `Floors`, 100 fights (levels 101 to 200), ten per tier, a guardian every tenth, the Sovereign on 100. Stand on the first tier's dais to start from the floor after your last clear. Death or leaving the room throws you out alive with your items; the floor resets. Barebones on purpose (owner: "we just need a barebones thing that generates and then we can flesh out all the details") | done in 2.9.0, barebones; not played |
 | S5 | Loot: unique weapons and armour, Silent Gear materials and blueprints, new skills and jobs as floor rewards | planned |
 | S6 | Ring map page in the System window and the quest guide on it (soft gating: rewards for doing a ring's quests, penalties for skipping) | planned |
-| S7 | Side paths: ores by ring, trading, base bonuses, taming; their XP capped so the Spire still needs a fighter | planned |
+| S7 | Side paths: ores by ring, trading, base bonuses, taming; their XP capped so the Spire still needs a fighter | built 2026-12-17 (branch `claude/noncombat-land-1d4793`): Smithing and Taming trades (`Work`), ore yields by land level (`Ores`), villager trading XP (`Work.onTrade`), the base bed and Rested (`Home`), the side-path cap (half a level's XP a Minecraft day, nothing from level 100). All numbers first guesses; see HANDOFF, "Non-combat and the land level". Self-test only, never played |
 | S8 | The ending: credits after floor 100 | planned |
 
 ## Move to NeoForge 1.21.1 (owner's decision, 2026-12-16)
