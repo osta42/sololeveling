@@ -567,3 +567,9 @@ Order of work and state:
 - **Presentation: System look for our parts only.**
 - **Still to quiz:** skills, non-combat, dungeons, world beyond spawn, quest guide.
 - **Themed bars (asked mid-session, locked 2026-12-17): full System skin** for the health, hunger and armour bars: dark frame, coloured fill with a gleam, a label; vanilla positions stay. Not built yet.
+
+## Nether and End level gates (overnight, branch build-nether-end-gates)
+- The Nether opens at hunter level 30, the End at 60 (owner's quiz answer, level-gated access). Code: `src/main/java/com/sololeveling/Dimensions.java`. Hooks: `EntityTravelToDimensionEvent` cancels the trip for a player below the level and sends a System line (`dimension.solo_leveling.nether_locked` / `end_locked`, lang keys in `en_us.json`); a 20-tick backstop sends a player already inside a gated dimension below its level to the overworld spawn.
+- Creative players and operators (permission 2+) are never gated. Overworld travel is never gated.
+- Self-test: `runSelftestServer` 351 passed, 0 failed (14 new checks in `SelfTest.dimensions`).
+- **Not verified:** the backstop teleport (not run in a test), the operator bypass (`hasPermissions(2)`, not set in the self-test), the message as seen in a real portal, and portal timing in game. No client run.

@@ -504,5 +504,7 @@
   "system.solo_leveling.fog_pearl.detail": "The pearl is spent.",
   "system.solo_leveling.mistward.heading": "SYSTEM  -  QUEST COMPLETE",
   "system.solo_leveling.mistward": "Skill acquired: %s.",
-  "system.solo_leveling.mistward.detail": "The fog lifts for you. It will not turn you back again."
+  "system.solo_leveling.mistward.detail": "The fog lifts for you. It will not turn you back again.",
+  "dimension.solo_leveling.nether_locked": "[System] The Nether is sealed to you until you reach hunter level %s.",
+  "dimension.solo_leveling.end_locked": "[System] The End is sealed to you until you reach hunter level %s."
 }

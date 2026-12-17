@@ -3,6 +3,9 @@ package com.sololeveling;
 import com.mojang.logging.LogUtils;
 import net.minecraft.advancements.AdvancementType;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.Level;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.EntityTravelToDimensionEvent;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -184,6 +187,7 @@ public final class SelfTest {
       this.skills(level, player, data);
       this.phase4(level, player, data);
       this.phase5(level, player, data);
+      this.dimensions(level, player, data);
       Sys.setLevel(player, 1);
       player.removeData(SoloLeveling.DATA);
    }
@@ -1045,6 +1049,46 @@ int levelWas = data.level;
       old.putBoolean("migrated", true);
       this.check("a phase 1 save still loads", PlayerData.CODEC.codec().parse(net.minecraft.nbt.NbtOps.INSTANCE, old).result().map(d -> d.level == 7).orElse(false));
       data.extra = new net.minecraft.nbt.CompoundTag();
+   }
+
+   /** Level gates on the Nether (30) and the End (60): the rule, the portal event, and creative players. */
+   private void dimensions(ServerLevel level, FakePlayer player, PlayerData data) {
+      this.check("the Nether needs level 30, the End 60, the overworld nothing", Dimensions.required(Level.NETHER) == 30
+         && Dimensions.required(Level.END) == 60 && Dimensions.required(Level.OVERWORLD) == 0);
+      this.check("a gate holds a hunter below its level; exempt players pass", Dimensions.gated(false, 29, 30) && !Dimensions.gated(false, 30, 30)
+         && !Dimensions.gated(true, 1, 60));
+
+      Sys.setLevel(player, 29);
+      this.check("at 29: the Nether and the End are locked, the overworld is not", Dimensions.locked(player, Level.NETHER)
+         && Dimensions.locked(player, Level.END) && !Dimensions.locked(player, Level.OVERWORLD));
+      EntityTravelToDimensionEvent low = new EntityTravelToDimensionEvent(player, Level.NETHER);
+      NeoForge.EVENT_BUS.post(low);
+      this.check("at 29 the trip into the Nether is cancelled", low.isCanceled());
+      EntityTravelToDimensionEvent back = new EntityTravelToDimensionEvent(player, Level.OVERWORLD);
+      NeoForge.EVENT_BUS.post(back);
+      this.check("the trip back to the overworld is never cancelled", !back.isCanceled());
+
+      Sys.setLevel(player, 30);
+      EntityTravelToDimensionEvent nether = new EntityTravelToDimensionEvent(player, Level.NETHER);
+      NeoForge.EVENT_BUS.post(nether);
+      this.check("at 30 the Nether opens, the End stays shut", !nether.isCanceled() && Dimensions.locked(player, Level.END));
+      EntityTravelToDimensionEvent end = new EntityTravelToDimensionEvent(player, Level.END);
+      NeoForge.EVENT_BUS.post(end);
+      this.check("at 30 the trip into the End is cancelled", end.isCanceled());
+
+      Sys.setLevel(player, 60);
+      EntityTravelToDimensionEvent endOpen = new EntityTravelToDimensionEvent(player, Level.END);
+      NeoForge.EVENT_BUS.post(endOpen);
+      this.check("at 60 the End opens", !endOpen.isCanceled() && !Dimensions.locked(player, Level.END));
+
+      Sys.setLevel(player, 1);
+      net.minecraft.world.level.GameType before = player.gameMode.getGameModeForPlayer();
+      player.gameMode.changeGameModeForPlayer(net.minecraft.world.level.GameType.CREATIVE);
+      this.check("a creative player is never gated", Dimensions.exempt(player) && !Dimensions.locked(player, Level.END));
+      EntityTravelToDimensionEvent creative = new EntityTravelToDimensionEvent(player, Level.NETHER);
+      NeoForge.EVENT_BUS.post(creative);
+      this.check("and the trip is not cancelled for a creative player", !creative.isCanceled());
+      player.gameMode.changeGameModeForPlayer(before);
    }
 
    private static FakePlayer hunter(ServerLevel level, String name, FakePlayer beside, java.util.Map<java.util.UUID, net.minecraft.server.level.ServerPlayer> all) {
