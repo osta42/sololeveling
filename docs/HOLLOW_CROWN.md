@@ -83,19 +83,23 @@ Camp and Spire rules were worked out with the owner on 2026-12-16 and 17 and rep
 - A camp is a structure held by **one elite and its garrison**, with no spawners. The elite is any suitable monster from the pack's pool (the owner's example: an elite mutant zombie); the garrison is drawn from monsters of the same theme.
 - Themes are **monster families** kept in a data file across all the pack's mob mods (undead, beasts, constructs, drakes, frost, flame, forest and so on), so a new mob mod is added by listing its monsters. *(Claude)* The region weights the roll: Frost camps lean to frost families, Ember to flame.
 - A camp's elite and family are rolled once and stay until it is cleared, so a party can scout it and come back prepared. *(Claude)*
-- Garrisons grow inward: about 8 at the edge, 20 or more at the palace gates. *(Claude)* Difficulty is fixed per camp, not scaled to the party; tuned in the harmony stage.
+- Garrisons grow inward: about 8 at the edge, 20 or more at the palace gates (locked 2026-12-17). Difficulty is fixed per camp, not scaled to the party; tuned in the harmony stage.
 
 **Clearing a camp**
-- **A safe radius** surrounds each held camp. On entering it the System prompts the hunter, in the style of a raid: a camp-clear quest showing the camp, the land's level, the elite's family, the party with a ready check, and what clearing unlocks (travel and a spawn point).
+- **A safe radius of 48 blocks** surrounds each held camp (locked 2026-12-17). On entering it the System prompts the hunter, in the style of a raid: a camp-clear quest showing the camp, the land's level, the elite's family, the party with a ready check, and what clearing unlocks (travel and a spawn point).
 - **Declining is free;** the prompt returns on the next approach. **Walking in without accepting** finds an empty structure: no monsters, and its loot locked.
-- **Accepting** makes the garrison appear and starts the tracker. *(Claude)* The elite joins when half the garrison is dead; monsters still alive after a while glow, and one stuck in a wall is pulled back.
+- **Accepting** makes the garrison appear and starts the tracker. **The elite fights from the start**, beside its garrison (locked 2026-12-17). *(Claude)* Monsters still alive after a while glow, and one stuck in a wall is pulled back.
 - **Everything killed:** the camp's fire and gate light and the camp is secured.
 - **Fleeing** (everyone leaves the radius) resets the fight with the same elite and family. Loot and XP already earned are kept.
 - **XP** is split evenly inside a party; between parties it follows contribution. Another party may join a clear in progress.
 - **A secured camp is safe forever and open to everyone.** Friends who join late inherit the whole network. *(Claude)* Monsters do not spawn or path inside one, and valley patrols turn away at its edge.
 - Each camp is therefore fought once per world: 28 fights in all.
 
-Not tuned yet: the size of the safe radius, garrison sizes, the families and which elites belong to each (waits for the final mod list), and what a secured camp offers beyond travel and spawning (rest, a shared chest, repair).
+**What a secured camp offers (locked 2026-12-17): travel and spawning, nothing more.** Players may set up their own things there (crafting tables, chests and the like): placing blocks, and breaking the ones they placed, is allowed in a secured camp; the camp's own structure stays protected.
+
+**Edge camps (locked 2026-12-17):** once a hunter's fog has lifted, any edge camp can be chosen on the camp map even while held, arriving at its safe radius facing the clear. Inner camps only once secured (or as the next held camp on the hunter's route, as above).
+
+**Camps are locked by the owner (2026-12-17).** Still open, by design: the families and which elites belong to each (waits for the final mod list).
 
 ## Death
 - Keep inventory is off. The Corpse mod holds the hunter's items where they died.
@@ -117,7 +121,7 @@ Not tuned yet: the size of the safe radius, garrison sizes, the families and whi
 | Greywaste | Build and dig freely |
 | Mountains | Place blocks freely; dig only the top few blocks. The core cannot be broken, so no tunnelling through. |
 | Valley | Build freely; dig up to 20 blocks down, then a bedrock roof |
-| The Spire, palace and camps | Protected: nothing can be broken or placed |
+| The Spire, palace and camps | Protected: nothing can be broken or placed. Exception: in a secured camp players may place their own blocks (crafting tables, chests) and break those again |
 
 Building shelters and fighting positions along the way is wanted. Roads and trails are not protected.
 
@@ -135,7 +139,9 @@ Building shelters and fighting positions along the way is wanted. Roads and trai
 - **An ordinary floor** is a place held by boosted monsters of one family, sometimes with a twist (darkness, no natural healing and the like). Its place is an existing structure (vanilla, or from the pack's mods, chosen by size from the structure catalogue of docs/RAIDS.md) or a schematic, small and familiar low down and grand near the top. No loot chests: a floor's loot comes from its monsters.
 - **How a floor exists:** it is placed when someone enters and wiped when it has been empty for a few minutes. One instance per floor; only floors in use exist.
 
-**How floors look: parked.** The owner wants designed, boxed-in environments (a fixed-size box with its own scenery and natural-looking edges) and will decide how far to go after the Hollow Crown's environments show what this way of building costs in time and credits. Options kept open: (a) about eight handmade boxed landscapes with a structure dropped into each, giving 36 floors; (b) the same plus four to six fully handmade signature floors; (c) all 40 fully designed. Until then a structure on a plain slab with a fog wall is a valid floor. Any build follows the research-first rule under "Building in parallel".
+**How floors look: locked 2026-12-17, option (a).** About eight handmade boxed landscapes, each with a structure dropped in, plus the four boss floors (10, 20, 30, 40), each in its own Cataclysm arena. That is 36 landscape floors plus 4 arena floors = 40. Each boxed landscape is designed in the research-first way. Options (b) and (c) are not chosen; the owner may revisit them later.
+
+**Former parked text, kept for history:** The owner wants designed, boxed-in environments (a fixed-size box with its own scenery and natural-looking edges) and will decide how far to go after the Hollow Crown's environments show what this way of building costs in time and credits. Options kept open: (a) about eight handmade boxed landscapes with a structure dropped into each, giving 36 floors; (b) the same plus four to six fully handmade signature floors; (c) all 40 fully designed. Until then a structure on a plain slab with a fog wall is a valid floor. Any build follows the research-first rule under "Building in parallel".
 
 **The menu**
 - The tower drawn as 40 cells: cleared, next, locked, with the four boss floors marked. Selecting a floor shows its place, the family holding it, its twist and whether the hunter's own first-clear reward is still waiting, with a party ready check before anyone is teleported.
@@ -143,15 +149,15 @@ Building shelters and fighting positions along the way is wanted. Roads and trai
 
 **Progress and rewards**
 - **Progress is shared by the whole world:** a floor cleared by anyone is cleared for everyone, and anyone may enter any cleared floor plus the next one. A solo clear counts.
-- **Rewards are personal:** a hunter's own first clear of a floor or boss pays in full, whenever it happens; replays pay less. What the rewards are waits for the final mod list.
-- Clearing floor 40 is the ending. It plays for those present; the floor can be replayed so everyone can face the Sovereign.
+- **Loot (locked 2026-12-17): mob drops on every floor, plus a loot chest after each boss on floors 10, 20, 30 and 40.** Rewards are personal: a hunter's own first clear of a floor or boss pays in full, whenever it happens; replays pay less. What the rewards are waits for the final mod list.
+- Clearing floor 40 is the ending (locked 2026-12-17: no credits screen; a plain message in the System window after floor 40). At launch floor 40 is an Ignis rematch in its Cataclysm arena until the Sovereign is built. The floor can be replayed.
 
 **Rules on a floor**
 - Other players may join a floor in progress. XP is split evenly inside a party and by contribution between parties.
 - A hunter who dies spectates until the floor ends. When nobody is left alive the floor resets and everyone is returned alive with everything they carried. No ban, no tally, nothing lost: the Spire is where hunters are meant to keep trying.
 - Logging out inside returns the hunter to the hall; a crash followed by a quick return puts them back in. If the last living hunter disconnects, the floor resets.
 - Blocks may be broken and placed inside a floor (it is wiped anyway); its edge cannot be broken.
-- Shades come in; mounts and pets wait in the hall. No timers, keys or entry costs, and no leaderboards.
+- Mounts and pets wait in the hall. (Shades were cut on 2026-12-17.) No timers, keys or entry costs, and no leaderboards.
 - The pack must be clearable solo.
 
 **To check when it is built**
@@ -200,6 +206,26 @@ The owner reviews screenshots and an overview first; only then is it installed i
 - **Owner, 2026-12-17: the environment must be as good as it can be made.** Use custom-built trees (several hand-designed shapes and sizes per region, not the game's stock trees or one repeated shape), and the same care for rocks, fallen logs, undergrowth and other ground detail. This applies to every session that shapes or dresses the land.
 - **Owner, 2026-12-17, the most important rule for anything built (trees, rocks, palace, camps, arenas, the Spire, the fog wall): work from the best designs that can be found.** Before designing a build, research how the best Minecraft builders do that kind of thing (custom tree techniques, organic terrain, castle and palace architecture, block palettes, depth and detailing) and look at real-world references too. Show the owner the references and what is being taken from each before building in full. Learn technique and style from them; do not copy one specific build block for block. Using someone's actual files (schematics, tree packs) is a download: it needs the owner's approval and a licence that allows it.
 - To keep files apart: the environment session owns `Terrain.java`, `Fill.java`, `Flora.java` and the biome files; the palace session moves the palace out of `Marks.java` into its own file; camps wait until the palace is merged; floor arenas wait until the Spire is merged. Other sessions add new files instead of editing these.
+
+## The environment's references (environment session, 2026-12-17)
+What the land's look is built from. Technique and style only; no build is copied and no files are used.
+
+| Reference | What is taken from it |
+|---|---|
+| Bedporsche, "How to make custom trees?" (Planet Minecraft blog) | Skeleton first; a leaf cluster on every branch end, never one ball; clusters shrink towards the top; snow of mixed depth on conifers; two leaf kinds |
+| lasagnaes, "How To: Build a Tree" | The trunk divides into limbs instead of thinning away; a wide base needs roots, more of them away from the lean; conifers show none |
+| Petra Dolovski (DiamondLobby), custom tree guide | Leaning trunks, one counter-branch, domed clusters with more leaf above the branch than below, willows |
+| Game.Guide, large and small trees | About four main limbs of different lengths; wood showing through the crown |
+| LimeeFox (lodgepole spruce), DeliSpaceRanger (cypress) | Bark-on-all-sides wood blocks; tiers of boughs; pruning boxy corners |
+| DreamWanderer and mg4015, forest tutorials | Big trees first and far apart, smaller kinds in the gaps, then undergrowth, logs and bushes |
+| McMeddon, map update history | Every kind as an age series with rare giants; forests broken by open pockets; snow chosen apart from rock |
+| Conquest Reforged and WesterosCraft gradient guides | Blocks change in ordered steps and patches of some size, never random speckle or flat bands |
+| SkyblockSquad (Marvin), stone overhang tutorial | Moss and turf lapping over cliff tops; darker stone in the cracks |
+| Polystruct, WorldPainter terrain notes | Rock on steep slopes, soil on level ones; forest floor of podzol, coarse dirt and grass in blobs |
+| iTechGuides and G-Portal volcano guides | Magma in broken seams ringed by dark stone; lava in several small places, not one sheet |
+| Real places: columnar basalt (Giant's Causeway), scree slopes, Zhangjiajie, Mount St Helens' blast zone, alpine glaciers, New England and aspen autumns | Upright basalt columns; stones at the foot of slopes; green on every ledge; standing and fallen dead trunks in ash; blue crevassed ice; colour in drifts by kind of tree |
+
+Showcase maps looked at for style: McMeddon's Oxardar (alpine), Cekrastor (volcanic) and Racarion (stone pillars), lentebriesje's tree repository, Murokmakto's boreal tree pack. Links and the licence shortlist of tree and rock packs are in the sessions' shared notes file `environment-research.md`.
 
 ## Claude's readings, confirmed by the owner on 2026-12-16
 These were filled in by Claude where the owner's answers left a gap or pulled two ways; the owner has confirmed them.

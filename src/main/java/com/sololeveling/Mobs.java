@@ -119,7 +119,7 @@ public final class Mobs {
 
    @SubscribeEvent
    public static void onJoin(EntityJoinLevelEvent event) {
-      if (!(event.getLevel() instanceof ServerLevel level) || !(event.getEntity() instanceof Mob mob) || level(mob) > 0 || Shades.isShade(mob)) {
+      if (!(event.getLevel() instanceof ServerLevel level) || !(event.getEntity() instanceof Mob mob) || level(mob) > 0) {
          return;
       }
       Events.Category category = Events.category(mob);

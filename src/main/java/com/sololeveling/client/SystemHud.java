@@ -157,26 +157,6 @@ final class SystemHud {
                Component.translatable(job.key() + ".desc"),
                SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, 1.0F));
          }
-         case Net.SystemMessage.SHADE_REMNANT -> push(new Message(
-            Component.translatable("system.solo_leveling.shade.heading"),
-            Component.translatable("system.solo_leveling.shade_remnant", SoloLevelingClient.BIND.getTranslatedKeyMessage()),
-            Component.translatable("system.solo_leveling.shade_remnant.detail", message.a()),
-            SoundEvents.SOUL_ESCAPE.value(), 0.8F));
-         case Net.SystemMessage.SHADE_BOUND -> push(new Message(
-            Component.translatable("system.solo_leveling.shade.heading"),
-            Component.translatable("system.solo_leveling.shade_bound"),
-            Component.translatable("system.solo_leveling.shade_bound.detail", message.a(), message.b(), SoloLevelingClient.CALL.getTranslatedKeyMessage()),
-            SoundEvents.BEACON_ACTIVATE, 0.6F));
-         case Net.SystemMessage.SHADE_FAILED -> push(new Message(
-            Component.translatable("system.solo_leveling.shade.heading"),
-            Component.translatable("system.solo_leveling.shade_failed"),
-            Component.translatable(message.a() > 0 ? "system.solo_leveling.shade_failed.detail" : "system.solo_leveling.shade_failed.gone", message.a()),
-            SoundEvents.BEACON_DEACTIVATE, 0.8F));
-         case Net.SystemMessage.SHADE_FULL -> push(new Message(
-            Component.translatable("system.solo_leveling.shade.heading"),
-            Component.translatable("system.solo_leveling.shade_full", message.a(), message.b()),
-            Component.translatable("system.solo_leveling.shade_full.detail", key),
-            SoundEvents.BEACON_DEACTIVATE, 0.8F));
          case Net.SystemMessage.PARRY -> CombatHud.flash("hud.solo_leveling.parry", Ui.BRIGHT);
          case Net.SystemMessage.STAGGER -> CombatHud.flash("hud.solo_leveling.stagger", Ui.GOLD);
          case Net.SystemMessage.TRIAL_OPEN -> {

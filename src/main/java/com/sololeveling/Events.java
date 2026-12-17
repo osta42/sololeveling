@@ -68,13 +68,10 @@ public final class Events {
    @SubscribeEvent
    public void onDeath(LivingDeathEvent event) {
       LivingEntity dead = event.getEntity();
-      if (dead instanceof Player || Shades.isShade(dead) || !(dead.level() instanceof net.minecraft.server.level.ServerLevel world)) {
+      if (dead instanceof Player || !(dead.level() instanceof net.minecraft.server.level.ServerLevel world)) {
          return;
       }
-      // a shade's kill is its owner's, at half XP
-      boolean direct = event.getSource().getEntity() instanceof ServerPlayer;
-      ServerPlayer killer = event.getSource().getEntity() instanceof ServerPlayer p ? p : Shades.owner(world.getServer(), event.getSource().getEntity());
-      if (killer == null) {
+      if (!(event.getSource().getEntity() instanceof ServerPlayer killer)) {
          return;
       }
       Category category = category(dead);
@@ -83,15 +80,11 @@ public final class Events {
       }
       Quests.onKill(killer);
       Jobs.onKill(killer, category);
-      Shades.onKill(killer, dead, category);
       if (category != Category.BOSS && this.farmed(killer, dead)) {
          return;
       }
       long xp = killXp(category, dead.getMaxHealth(), Sys.data(killer).level);
       xp = Math.max(1L, Math.round(xp * Mobs.xpFactor(Mobs.level(dead), Sys.data(killer).level)));
-      if (!direct) {
-         xp /= 2L;
-      }
       Sys.addXp(killer, xp);
       if (killer.getTeam() != null) {
          for (ServerPlayer mate : killer.serverLevel().players()) {

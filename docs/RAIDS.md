@@ -2,6 +2,8 @@
 
 Status on 2026-12-16: **a draft, agreed in conversation with the owner, nothing built. It is open to improvement:** every rule here is a starting point to be changed by play, by the final mod list and by better ideas. Numbers are placeholders. Lines marked *(Claude)* are Claude's suggestions that the owner did not object to but did not explicitly confirm.
 
+**Locked by the owner on 2026-12-17** after a short quiz; the answers are written into the rules below and marked "locked 2026-12-17". What stays open on purpose: gate spoils and gate rarity (wait for the final mod list and play), bosses in the Nether and the End, and whether a joining outsider may open the per-player chests.
+
 When it is built: after the Hollow Crown's terrain and structures are finished, in the "harmony" stage. Found dungeons first (the rooms and bosses already exist in the pack's mods), gates later.
 
 ## The idea in one paragraph
@@ -19,8 +21,8 @@ Hunters raid ranked dungeons, E to S. There are two kinds. **Found dungeons** ar
 ## Shared by both
 - Ranks E to S. Rank and the raid's details are always shown before entering. No raid lies about its rank.
 - Anyone may enter anything; the entrance panel warns when a raid is above the hunter's rank. No licence or key. *(Claude)*
-- **Party summon:** when a party member opens a raid, the others get a System prompt and may teleport to it; opting out is always allowed. Hunters already there walk in. Nothing teleports a hunter into or out of the Hollow Crown this way. *(Claude: the Hollow Crown limit; and for found dungeons, whether hunters return to where they were afterwards is not decided)*
-- **No one-shots:** monsters and bosses are scaled by the Solo Leveling System, and a scaled hit must never kill a hunter outright. *(Claude: a cap of about 60% of maximum health for one hit, telegraphed boss attacks excepted)*
+- **Party summon:** when a party member opens a raid, the others get a System prompt and may teleport to it; opting out is always allowed. Hunters already there walk in. Nothing teleports a hunter into or out of the Hollow Crown this way. *(Claude: the Hollow Crown limit)* After a found dungeon is cleared, hunters who were summoned in are sent back to where they stood when they accepted (locked 2026-12-17).
+- **No one-shots:** monsters and bosses are scaled by the Solo Leveling System, and a scaled hit must never kill a hunter outright: no single hit takes more than 60% of maximum health, except boss attacks with a clear wind-up, which can kill (locked 2026-12-17).
 - **A crash must not hurt the player.** *(Claude: reconnecting within about five minutes puts the hunter back with nothing lost)*
 - One look for every screen: pages of the System window (entrance panel, tracker, results, dungeon log).
 - Xaero's minimap and world map are the map. Personal waypoints are Xaero's own. Raids, gates and camps are to be marked on it; what Xaero's lets another mod add on 1.21.1 is unchecked, and its licence does not allow changing it. Waypoint teleporting must stay off for players.
@@ -60,7 +62,7 @@ The owner's point: Cataclysm's boss arenas must not be at spawn, and "dinky" dun
 
 **Spawners and monsters**
 - Spawners can be mined. They pause while nobody is inside. They stop for good when the boss dies; the leftover monsters are cleaned up by hand.
-- *(Claude)* A cap on monsters alive at once in a raid (40 to 60), for frame rate and fairness. Blocks in an uncleared raid protected against tunnelling to the boss, spawners excepted. Neither is confirmed.
+- At most 50 monsters alive at once in a raid, for frame rate and fairness. Digging is free: blocks in a raid are not protected, so tunnelling to the boss is allowed (both locked 2026-12-17).
 
 **Dying and returning**
 - A corpse stays where the hunter fell. Another party can never loot it.
@@ -79,9 +81,9 @@ The owner's point: Cataclysm's boss arenas must not be at spawn, and "dinky" dun
 - There is no clear reward: the payoff is what the monsters and the boss drop, and the chests.
 - Chests give every player their own loot. The pack has no mod for that yet (no Lootr); adding one needs the owner's yes.
 - The dungeon mods' loot tables are to be trimmed so players are not buried in junk; keep each mod's signature items.
-- A cleared dungeon refreshes two real days later: monsters, boss, spawners, chests.
+- A cleared dungeon refreshes two real days after the last hunter leaves it: monsters, boss, spawners, chests (locked 2026-12-17).
 
-**Known weak spot:** the boss keeps its damage between attempts and returning is free, so any dungeon can be worn down by attrition. To be tuned in the harmony stage.
+**Attrition (locked 2026-12-17):** the boss keeps its damage while the party keeps coming back, but if nobody re-attempts within a real day it heals fully.
 
 ### What has to exist for this to work
 1. A registry of every raid (place, bounds, rank, state), saved with the world. A raid's state lives here, not in its monsters, because the land unloads when nobody is near: boss alive or not and its health, stopped spawners, deaths per hunter, corpses.
@@ -95,13 +97,13 @@ The owner's point: Cataclysm's boss arenas must not be at spawn, and "dinky" dun
 A first slice to judge the idea: one small bossless dungeon (YUNG's), one large build (When Dungeons Arise), one boss seat (Cataclysm or a Threateningly Mobs palace).
 
 ## Gates
-Today's Gates (a timed rift near the hunter every 30 minutes, 2.6.0) are to be reworked into this.
+Today's Gates (a timed rift near the hunter every 30 minutes, 2.6.0) are replaced by this: the timed rift is removed once found gates exist (locked 2026-12-17).
 
 **Finding and entering**
 - Gates generate with the world, the way structures do, rarer the higher the rank. Exact rarity is set in play. Scarcity is what makes losing a gate hurt.
 - The finder opens it; the party gets the prompt and a ready countdown; those who accept are teleported in; those who opt out miss this gate.
 - The gate seals until the boss is dead or everyone has fallen.
-- *(Claude)* One party per gate; solo allowed; no entry cost. Blocked inside: ender chests, linked backpacks, teleport items, breaking and placing blocks (a rewind must not be a way to duplicate loot). Jobs+ and Puffish Skills gains paused inside. Shades come in; mounts and pets wait outside.
+- One party per gate; solo allowed; no entry cost. Blocked inside: ender chests, linked backpacks, teleport items, breaking and placing blocks (a rewind must not be a way to duplicate loot). Jobs+ and Puffish Skills gains paused inside. Mounts and pets wait outside. (Locked 2026-12-17; shades were cut the same day.)
 
 **Inside**
 - A hunter who dies becomes a spectator until the raid ends.
@@ -116,7 +118,7 @@ Today's Gates (a timed rift near the hunter every 30 minutes, 2.6.0) are to be r
 **On a wipe**
 - Everyone returns to where they accepted, with inventory, XP and skills exactly as they were at entry.
 - The gate is lost, and its top-tier spoils with it, until another is found.
-- Every participant is banned from that tier of gate until they have cleared two gates of the tier below. Hunters who opted out are not banned.
+- Every participant is banned from that tier of gate until they have cleared two gates of the tier below. Hunters who opted out are not banned. (Locked 2026-12-17.)
 - A permanent tally of failures on the hunter's record.
 
 **Variety** (agreed as "good enough"; to be worked out when gates are built)
@@ -129,9 +131,9 @@ Each gate rolls its content when it generates, and the entrance panel shows it:
 | Twist, from rank D | Darkness, no natural healing, monsters burst on death, double elites, a time limit |
 | Gate Lord | One or more per environment; higher ranks add phases, not only health |
 
-Rank limits the roll (E is always a purge with no twist); pairs that make no sense are excluded; purge stays the most common. Environments and Lords are the expensive handmade part, so start with two environments. The owner wants this original: no names, places or lore taken from any series.
+Rank limits the roll (E is always a purge with no twist); pairs that make no sense are excluded; purge stays the most common. Environments and Lords are the expensive handmade part. **The first set is four (locked 2026-12-17): Barrow, Forge deep, Frozen reach and Hive** (names are placeholders); sunken hall and wild court come later. The owner wants this original: no names, places or lore taken from any series.
 
-**Not decided:** the spoils (waiting for the final mod list), rarity by rank, which environments come first.
+**Not decided:** the spoils (waiting for the final mod list), rarity by rank.
 
 ## Bosses and the pack's mods
 Agreed in principle:
@@ -153,11 +155,8 @@ Read from the jars (names only, not played):
 - **Deadly Deadly Dungeon** (a datapack mod): major and minor dungeons in desert, frozen and plains forms, a monolithic tower, a spider lair, four loot levels.
 
 ## Open questions
-- Gate spoils; rarity by rank; the first two gate environments.
-- Grade bands, the damage cap, the live-monster cap: all numbers.
+- Gate spoils; rarity by rank.
+- Grade bands (distances).
 - Bosses in the Nether and the End.
-- Attrition against a boss that keeps its damage.
-- Whether hunters summoned to a found dungeon return to where they were afterwards.
 - Whether a joining outsider may open the per-player chests.
-- Whether the two-day refresh counts from the clear or from when the last hunter leaves.
-- Block protection in uncleared raids.
+- Settled on 2026-12-17: damage cap, live-monster cap, block protection, attrition, the refresh clock, returning after a summon, the first gate environments, the tier ban, what is blocked in a gate, the old timed rift.

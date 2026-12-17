@@ -289,7 +289,7 @@ public final class Skills {
       Vec3 end = eye.add(player.getLookAngle().scale(range));
       AABB box = player.getBoundingBox().expandTowards(player.getLookAngle().scale(range)).inflate(1.5);
       EntityHitResult hit = ProjectileUtil.getEntityHitResult(player, eye, end, box, e -> e instanceof LivingEntity l && l.isAlive() && !e.isSpectator()
-         && !Shades.isShadeOf(e, player), range * range);
+, range * range);
       if (hit == null || !(hit.getEntity() instanceof LivingEntity target) || !player.hasLineOfSight(target)) {
          return false;
       }
@@ -329,7 +329,7 @@ public final class Skills {
       double radius = rendRadius(level);
       float damage = 4.0F + (float)player.getAttributeValue(Attributes.ATTACK_DAMAGE) * 0.6F + 0.6F * level;
       for (LivingEntity target : world.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(radius, 2.0, radius),
-         e -> e != player && e.isAlive() && !Shades.isShadeOf(e, player) && !(e instanceof Player))) {
+         e -> e != player && e.isAlive() && !(e instanceof Player))) {
          hurt(player, target, damage);
          Vec3 away = target.position().subtract(player.position());
          target.knockback(0.9, -away.x, -away.z);
@@ -349,7 +349,7 @@ public final class Skills {
       double radius = dreadRadius(level);
       int ticks = 100 + 10 * level;
       long until = world.getGameTime() + ticks;
-      List<Mob> mobs = world.getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(radius), m -> m.isAlive() && !Shades.isShadeOf(m, player));
+      List<Mob> mobs = world.getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(radius), m -> m.isAlive());
       for (Mob mob : mobs) {
          boolean boss = Events.category(mob) == Events.Category.BOSS;
          mob.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, boss ? 60 : ticks, 0), player);
@@ -499,7 +499,7 @@ public final class Skills {
       Vec3 dir = flatLook(player);
       int hit = 0;
       for (LivingEntity target : world.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(TEMPEST_REACH, 1.5, TEMPEST_REACH),
-         e -> e != player && e.isAlive() && !Shades.isShadeOf(e, player) && !(e instanceof Player))) {
+         e -> e != player && e.isAlive() && !(e instanceof Player))) {
          Vec3 to = target.position().subtract(player.position());
          Vec3 flat = new Vec3(to.x, 0.0, to.z);
          if (flat.lengthSqr() > TEMPEST_REACH * TEMPEST_REACH || flat.lengthSqr() > 0.25 && flat.normalize().dot(dir) < 0.3) {

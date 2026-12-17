@@ -190,7 +190,7 @@ public final class SelfTest {
       return cow;
    }
 
-   /** Phase 4: the daily quest, jobs and the shade army. */
+   /** Phase 4: the daily quest and jobs. */
    private void phase4(ServerLevel level, FakePlayer player, PlayerData data) {
       // ---- daily quest
       Sys.setLevel(player, 20);
@@ -254,54 +254,13 @@ public final class SelfTest {
       Jobs.grant(player, Jobs.Job.GUARDIAN);
       this.check("Guardian: +6 armour", Math.abs(player.getAttributeValue(Attributes.ARMOR) - armor - 6.0) < 1.0E-6);
       Jobs.grant(player, Jobs.Job.BLADE_DANCER);
-      this.check("Blade Dancer: +2 combo hits", Jobs.comboBonus(data) == 2 && Shades.capacity(data) == 0);
+      this.check("Blade Dancer: +2 combo hits", Jobs.comboBonus(data) == 2);
 
-      // ---- shades
-      Jobs.grant(player, Jobs.Job.SUMMONER);
-      this.check("a Summoner holds 2 shades and more with Intelligence", Shades.capacity(data) == 2 + data.rank(Stat.INTELLIGENCE) / 12);
-      var zombie = net.minecraft.world.entity.EntityType.ZOMBIE.create(level);
-      zombie.moveTo(player.getX() + 2.0, player.getY(), player.getZ(), 0.0F, 0.0F);
-      this.check("no remnant without a kill", !Shades.hasRemnant(player) && !Shades.bind(player, 0.0F));
-      Shades.onKill(player, zombie, Events.Category.MONSTER);
-      this.check("a kill leaves a remnant", Shades.hasRemnant(player));
-      this.check("a bad roll fails", !Shades.bind(player, 0.99F) && Shades.hasRemnant(player) && Shades.roster(data).isEmpty());
-      this.check("a good roll binds", Shades.bind(player, 0.0F) && !Shades.hasRemnant(player) && Shades.roster(data).size() == 1
-         && Shades.roster(data).getFirst().type().getPath().equals("zombie"));
-      var creeper = net.minecraft.world.entity.EntityType.CREEPER.create(level);
-      Shades.onKill(player, creeper, Events.Category.MONSTER);
-      this.check("a creeper leaves nothing to bind", !Shades.hasRemnant(player));
-      zombie.discard();
-      creeper.discard();
-      data.mana = 50.0F;
-      this.check("the shade answers the call", Shades.call(player) == 1 && Shades.active(player) == 1 && data.mana == 40.0F && data.num("shades.out") == 1);
-      var shades = level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, player.getBoundingBox().inflate(6.0), Shades::isShade);
-      this.check("it stands by its owner", shades.size() == 1 && Shades.isShadeOf(shades.getFirst(), player) && shades.getFirst().hasCustomName());
-      if (!shades.isEmpty()) {
-         var shade = shades.getFirst();
-         var strike = new net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent(shade,
-            new net.neoforged.neoforge.common.damagesource.DamageContainer(level.damageSources().playerAttack(player), 5.0F));
-         Shades.onDamage(strike);
-         this.check("its owner can't hurt it", strike.isCanceled());
-         var bite = new net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent(player,
-            new net.neoforged.neoforge.common.damagesource.DamageContainer(level.damageSources().mobAttack(shade), 5.0F));
-         Shades.onDamage(bite);
-         this.check("it can't hurt its owner", bite.isCanceled());
-         var prey = target(level, player);
-         shade.setTarget(prey);
-         this.check("it picks no target of its own", shade.getTarget() == null);
-         prey.discard();
-         shade.kill();
-         // the fake player is not on the player list, so the death handler can't find it
-         Shades.fallen(player, 0);
-         this.check("a fallen shade rests", Shades.active(player) == 0 && Shades.roster(data).getFirst().restUntil() == level.getGameTime() + Shades.REST_TICKS
-            && Shades.call(player) == 0);
-      }
-      data.extra.getList("shades", 10).getCompound(0).putLong("rest", 0L);
-      this.check("rested, it comes again", Shades.toggle(player) == 1 && Shades.active(player) == 1);
-      this.check("and leaves when dismissed", Shades.toggle(player) == 0 && Shades.active(player) == 0
-         && level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, player.getBoundingBox().inflate(6.0), e -> Shades.isShade(e) && e.isAlive()).isEmpty());
-      Shades.release(player, 0);
-      this.check("a released shade is gone", Shades.roster(data).isEmpty());
+      // ---- the Summoner job is gone: its holders choose again
+      data.num("job", 6);
+      data.extra.put("shades", new net.minecraft.nbt.ListTag());
+      this.check("a Summoner from an old save has no job", Jobs.of(data) == Jobs.Job.NONE);
+      this.check("and is set free to choose again", Jobs.retireSummoner(player) && data.num("job") == 0 && !data.extra.contains("shades") && !Jobs.retireSummoner(player));
       Jobs.grant(player, Jobs.Job.NONE);
    }
 

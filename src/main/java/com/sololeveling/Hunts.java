@@ -275,7 +275,7 @@ public final class Hunts {
       }
       OPEN.remove(owner);
       Entity killer = event.getSource().getEntity();
-      ServerPlayer by = killer instanceof ServerPlayer p ? p : Shades.owner(level.getServer(), killer);
+      ServerPlayer by = killer instanceof ServerPlayer p ? p : null;
       ServerPlayer hunter = by != null && by.getUUID().equals(owner) ? by : level.getServer().getPlayerList().getPlayer(owner);
       if (hunter == null) {
          return;

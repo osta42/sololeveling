@@ -101,7 +101,7 @@ public final class Combat {
    }
 
    public static void addPosture(LivingEntity target, float amount, ServerPlayer source) {
-      if (amount <= 0.0F || !(target instanceof Mob) || !target.isAlive() || Shades.isShade(target) || !(target.level() instanceof ServerLevel level)) {
+      if (amount <= 0.0F || !(target instanceof Mob) || !target.isAlive() || !(target.level() instanceof ServerLevel level)) {
          return;
       }
       long now = level.getGameTime();
@@ -371,7 +371,7 @@ public final class Combat {
       float damage = plungeDamage(Skills.handDamage(player, InteractionHand.MAIN_HAND), fallen);
       int hit = 0;
       for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(PLUNGE_RADIUS, 1.5, PLUNGE_RADIUS),
-         e -> e != player && e.isAlive() && !(e instanceof Player) && !Shades.isShade(e) && !(e instanceof net.minecraft.world.entity.decoration.ArmorStand))) {
+         e -> e != player && e.isAlive() && !(e instanceof Player) && !(e instanceof net.minecraft.world.entity.decoration.ArmorStand))) {
          if (target.hurt(level.damageSources().playerAttack(player), damage)) {
             hit++;
             addPosture(target, damage * 1.5F, player);
@@ -444,7 +444,7 @@ public final class Combat {
       int hit = 0;
       for (LivingEntity target : player.level().getEntitiesOfClass(LivingEntity.class,
          new net.minecraft.world.phys.AABB(middle, middle).inflate(2.4, 1.2, 2.4),
-         e -> e instanceof Mob && e.isAlive() && !Shades.isShade(e))) {
+         e -> e instanceof Mob && e.isAlive())) {
          Vec3 to = target.position().subtract(player.position());
          double along = to.x * ahead.x + to.z * ahead.z;
          double across = to.x * ahead.z - to.z * ahead.x;
@@ -467,7 +467,7 @@ public final class Combat {
       PlayerData data = Sys.data(player);
       long now = player.level().getGameTime();
       long ready = data.time("launch.cd");
-      if (!(target instanceof Mob) || !target.isAlive() || Events.category(target) == Events.Category.BOSS || Shades.isShade(target)
+      if (!(target instanceof Mob) || !target.isAlive() || Events.category(target) == Events.Category.BOSS
          || now < ready && ready - now <= LAUNCH_COOLDOWN || !spend(player, data, LAUNCH_COST)) {
          return false;
       }
