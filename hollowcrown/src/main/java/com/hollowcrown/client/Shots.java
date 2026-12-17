@@ -31,7 +31,7 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 public final class Shots {
    private static final String WORLD = "hollowcrown-shots";
    /** Ticks at each view before its picture: time for the chunks to be made and drawn. */
-   private static final int WAIT = 560;
+   private static final int WAIT = 700;
 
    /** `y` is blocks above the ground at x, z when `above` is set, otherwise the y itself. */
    private record View(String name, double x, double y, double z, boolean above, float yaw, float pitch) {
@@ -47,23 +47,32 @@ public final class Shots {
    }
 
    // yaw: 0 looks south (+z), 90 west, 180 north, -90 east
-   private static final View[] VIEWS = {
+   // pitch: below 0 looks UP, above 0 looks down
+   private static final View[] ALL_VIEWS = {
          new View("valley-from-south", 0, 300, 700, false, 180, 30),
          new View("valley-forest", -430, 4, 40, true, -90, -4),
          new View("palace-west-gate", -352, 12, 6, true, -90, 4),
          new View("great-lake", 520, 60, 40, true, 180, 22),
          new View("river", -330, 30, 560, true, 150, 25),
-         new View("royal-pass-from-west", -1640, 90, 0, true, -90, 2),
-         onRoute("royal-pass-inside", com.hollowcrown.Terrain.PASS, 1250, 14, -90, -6),
-         new View("frost-from-north", 0, 70, -1760, true, 0, -18),
-         onRoute("frost-switchbacks", com.hollowcrown.Terrain.FROST_TRAIL, 1000, 40, 180, 12),
-         new View("ember-from-east", 1760, 80, 0, true, 90, -14),
-         onRoute("ember-ravine", com.hollowcrown.Terrain.EMBER_TRAIL, 1250, 8, 90, -12),
-         new View("verdant-from-south", 0, 80, 1760, true, 180, -12),
-         onRoute("verdant-trail", com.hollowcrown.Terrain.VERDANT_TRAIL, 1250, 30, 180, 0),
          new View("greywaste-camp", -2228, 9, 10, true, -90, 6),
          new View("greywaste-signpost", -2462, 6, 5, true, -90, 0),
-         new View("edge-ash-meets-seed", 2940, 60, 0, true, -90, 30)};
+         new View("edge-ash-meets-seed", 2940, 60, 0, true, -90, 30),
+         new View("mtn-frost-from-waste", 0, 30, -1680, true, 0, -14),
+         new View("mtn-frost-from-valley", 0, 40, -520, true, 180, -16),
+         new View("mtn-frost-glacier", -445, 45, -880, true, 180, 14),
+         onRoute("mtn-frost-switchbacks", com.hollowcrown.Terrain.FROST_TRAIL, 1010, 30, 180, 4),
+         new View("mtn-ember-from-waste", 1680, 30, 0, true, 90, -14),
+         new View("mtn-ember-from-valley", 520, 40, 60, true, -90, -14),
+         onRoute("mtn-ember-ravine", com.hollowcrown.Terrain.EMBER_TRAIL, 1250, 8, 90, -12),
+         new View("mtn-verdant-from-waste", 0, 30, 1680, true, 180, -12),
+         new View("mtn-verdant-from-valley", 0, 40, 520, true, 0, -12),
+         onRoute("mtn-verdant-trail", com.hollowcrown.Terrain.VERDANT_TRAIL, 1250, 30, 180, 0),
+         new View("mtn-west-from-waste", -1700, 30, 0, true, -90, -12),
+         new View("mtn-west-from-valley", -520, 40, 0, true, 90, -14),
+         onRoute("mtn-royal-pass-inside", com.hollowcrown.Terrain.PASS, 1250, 14, -90, -6)};
+   /** -Dhollowcrown.shots.only=mtn keeps the views whose names start with that. */
+   private static final View[] VIEWS = java.util.Arrays.stream(ALL_VIEWS)
+         .filter(view -> view.name.startsWith(System.getProperty("hollowcrown.shots.only", ""))).toArray(View[]::new);
 
    private boolean worldStarted, done;
    private int titleTicks, waitTicks, worldTicks, t;

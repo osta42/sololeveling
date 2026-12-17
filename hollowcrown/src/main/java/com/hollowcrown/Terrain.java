@@ -21,6 +21,8 @@ public final class Terrain {
    public static final int PASS = 0, FROST_TRAIL = 1, EMBER_TRAIL = 2, VERDANT_TRAIL = 3;
    private static final double FROST = -Math.PI / 2, EMBER = 0, VERDANT = Math.PI / 2, WEST = Math.PI;
    private static final double RANGE_IN = Region.RANGE_INNER, RANGE_OUT = Region.RANGE_OUTER;
+   /** Frost's glacier: a basin high on the range, north-north-west. */
+   public static final int GLACIER_X = -445, GLACIER_Z = -995, GLACIER_Y = 335;
 
    private Terrain() {
    }
@@ -90,26 +92,40 @@ public final class Terrain {
       if (p <= 0 || p >= 1) {
          return 0;
       }
-      // steep towards the valley, long towards the Greywaste
-      double profile = smooth(0, 0.3, p) * (1 - smooth(0.5, 1, p));
+      // steep towards the valley; towards the Greywaste the fall is uneven, so spurs and foothills run out into the ash
+      double spur = p + 0.11 * fbm(x / 150.0, z / 150.0, 15, 2) * smooth(0.35, 0.8, p);
+      double profile = smooth(0, 0.3, p) * (1 - smooth(0.5, 1, clamp(spur)));
       double a = Math.atan2(z, x);
       double wF = weight(a, FROST), wE = weight(a, EMBER), wV = weight(a, VERDANT), wW = weight(a, WEST);
+      // a bent copy of the map, so ridges and ravines curve instead of running straight
+      double bx = x + 38 * noise(x / 90.0, z / 90.0, 13), bz = z + 38 * noise(x / 90.0, z / 90.0, 14);
 
-      // Frost: the tallest and sharpest, knife ridges and horns
-      double ridge = 1 - Math.abs(fbm(x / 170.0, z / 170.0, 21, 3));
-      double frost = (500 - VALLEY_Y) * (0.5 + 0.5 * ridge * ridge) * profile;
-      // Ember: flat-topped plateaus split by deep, narrow ravines
+      // Frost: the tallest and sharpest. Knife ridges, horns where ridges meet, a glacier's basin high up
+      double ridge = 1 - Math.abs(fbm(bx / 170.0, bz / 170.0, 21, 3));
+      double arete = 1 - Math.abs(fbm(bx / 64.0, bz / 64.0, 22, 2));
+      double frost = (500 - VALLEY_Y) * profile * (0.42 + 0.43 * ridge * ridge + 0.15 * arete * ridge);
+      double basin = Math.hypot(x - GLACIER_X, z - GLACIER_Z);
+      if (basin < 170) {
+         frost += (Math.min(frost, GLACIER_Y - VALLEY_Y) - frost) * (1 - smooth(80, 170, basin));
+      }
+      // Ember: the heaviest. Flat-topped tablelands in great steps, split by deep, narrow, winding ravines
       double table = Math.min(1, profile * 1.9);
-      double slot = Math.abs(noise(x / 240.0, z / 240.0, 31));
-      double ember = (440 - VALLEY_Y) * table * (0.9 + 0.1 * fbm(x / 400.0, z / 400.0, 32, 2)) * (0.22 + 0.78 * smooth(0.03, 0.09, slot));
-      // Verdant: the lowest, rounded ridges in rows, stepped into terraces
+      double sx = x + 70 * noise(x / 200.0, z / 200.0, 33), sz = z + 70 * noise(x / 200.0, z / 200.0, 34);
+      double slot = Math.abs(noise(sx / 240.0, sz / 240.0, 31));
+      double ember = terrace((440 - VALLEY_Y) * table * (0.9 + 0.1 * fbm(x / 400.0, z / 400.0, 32, 2)), 85, 0.72);
+      ember *= 0.22 + 0.78 * smooth(0.03, 0.09, slot);
+      // Verdant: the lowest and most layered. Rounded ridges in rows, stepped into terraces
       double rows = 0.5 + 0.5 * Math.cos(rw / 52.0 + 2.5 * noise(x / 300.0, z / 300.0, 41));
       double verdant = (380 - VALLEY_Y) * (0.72 + 0.28 * rows) * Math.pow(profile, 0.8);
       verdant = terrace(verdant, 26, 0.55);
-      // the west: two great shoulders
-      double west = (480 - VALLEY_Y) * (0.82 + 0.18 * fbm(x / 260.0, z / 260.0, 51, 3)) * profile;
+      // the west: two enormous shoulders, buttressed and cragged, not domes
+      double buttress = 1 - Math.abs(fbm(bx / 120.0, bz / 120.0, 52, 2));
+      double west = (480 - VALLEY_Y) * profile * (0.6 + 0.18 * fbm(x / 260.0, z / 260.0, 51, 3) + 0.22 * buttress * buttress);
+      west += 0.45 * (terrace(west, 46, 0.3) - west);
 
       double h = wF * frost + wE * ember + wV * verdant + wW * west;
+      // broken rock everywhere, least on Ember's flat tops
+      h += Math.min(1, h / 50) * (1 - 0.65 * wE) * 7 * fbm(x / 26.0, z / 26.0, 17, 2);
       double hump = Math.pow(Math.sin(Math.PI * clamp((r - RANGE_IN) / (RANGE_OUT - RANGE_IN))), 0.6);
 
       // the Royal Pass: a floor 120 wide between the shoulders, rising gently to the middle of the range

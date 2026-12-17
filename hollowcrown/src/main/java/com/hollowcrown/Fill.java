@@ -13,6 +13,7 @@ public final class Fill {
    private static final BlockState BEDROCK = Blocks.BEDROCK.defaultBlockState(), DEEPSLATE = Blocks.DEEPSLATE.defaultBlockState();
    private static final BlockState STONE = Blocks.STONE.defaultBlockState(), TUFF = Blocks.TUFF.defaultBlockState();
    private static final BlockState ANDESITE = Blocks.ANDESITE.defaultBlockState(), GRAVEL = Blocks.GRAVEL.defaultBlockState();
+   private static final BlockState COBBLE = Blocks.COBBLESTONE.defaultBlockState();
    private static final BlockState DIRT = Blocks.DIRT.defaultBlockState(), GRASS = Blocks.GRASS_BLOCK.defaultBlockState();
    private static final BlockState PODZOL = Blocks.PODZOL.defaultBlockState(), COARSE = Blocks.COARSE_DIRT.defaultBlockState();
    private static final BlockState SAND = Blocks.SAND.defaultBlockState(), CLAY = Blocks.CLAY.defaultBlockState();
@@ -34,10 +35,20 @@ public final class Fill {
       int minY = chunk.getMinBuildHeight(), maxY = chunk.getMaxBuildHeight() - 1;
       int x0 = chunk.getPos().getMinBlockX(), z0 = chunk.getPos().getMinBlockZ();
       LevelChunkSection[] sections = chunk.getSections();
+      // the ground of this chunk and one block round it, so each column knows how steep it stands
+      int[] ground = new int[18 * 18];
+      for (int i = 0; i < 18; i++) {
+         for (int j = 0; j < 18; j++) {
+            ground[i * 18 + j] = Terrain.height(x0 + i - 1, z0 + j - 1);
+         }
+      }
       for (int lx = 0; lx < 16; lx++) {
          for (int lz = 0; lz < 16; lz++) {
             int x = x0 + lx, z = z0 + lz;
-            int top = Math.min(Terrain.height(x, z), maxY);
+            int at = (lx + 1) * 18 + lz + 1;
+            int top = Math.min(ground[at], maxY);
+            int drop = Math.max(Math.max(ground[at] - ground[at - 18], ground[at] - ground[at + 18]), Math.max(ground[at] - ground[at - 1], ground[at] - ground[at + 1]));
+            int rise = Math.max(Math.max(ground[at - 18], ground[at + 18]), Math.max(ground[at - 1], ground[at + 1])) - ground[at];
             long d2 = (long) x * x + (long) z * z;
             boolean rock = Terrain.mountain(x, z) > ROCK;
             boolean valley = d2 < (long) VALLEY_GROUND * VALLEY_GROUND;
@@ -50,7 +61,7 @@ public final class Fill {
                if (y == minY || roofed && y == Terrain.CAVERN_ROOF_Y) {
                   state = BEDROCK;
                } else if (rock) {
-                  state = rock(y, strata);
+                  state = depth == 0 && drop <= 1 && rise <= 2 ? ledge(x, z, rise) : rock(x, y, z, strata);
                } else if (depth >= 4) {
                   state = y < 0 ? DEEPSLATE : STONE;
                } else if (water != Terrain.NO_WATER) {
@@ -72,13 +83,29 @@ public final class Fill {
       Heightmap.primeHeightmaps(chunk, EnumSet.of(Heightmap.Types.OCEAN_FLOOR_WG, Heightmap.Types.WORLD_SURFACE_WG));
    }
 
-   /** Bare mountain rock, in bands that tilt and wander so cliffs show layers. */
-   private static BlockState rock(int y, int strata) {
+   /** Bare mountain rock, in bands that tilt and wander so cliffs show layers, with seams and weathered patches. */
+   private static BlockState rock(int x, int y, int z, int strata) {
       if (y < 0) {
          return DEEPSLATE;
       }
       int band = Math.floorMod(y + strata, 29);
-      return band < 3 ? ANDESITE : band == 14 || band == 15 ? TUFF : STONE;
+      if (band < 3) {
+         return ANDESITE;
+      }
+      if (band == 14 || band == 15) {
+         return TUFF;
+      }
+      double weathered = Terrain.noise(x / 13.0, z / 13.0 + y / 9.0, 87);
+      return weathered > 0.55 ? COBBLE : weathered < -0.62 ? ANDESITE : STONE;
+   }
+
+   /** Level places on the rock catch scree: loose gravel under a cliff, broken stone on open ledges. */
+   private static BlockState ledge(int x, int z, int rise) {
+      double n = Terrain.noise(x / 6.0, z / 6.0, 88);
+      if (rise >= 2) {
+         return n > -0.2 ? GRAVEL : COBBLE;
+      }
+      return n > 0.45 ? GRAVEL : n < -0.45 ? COBBLE : n > 0.1 ? TUFF : STONE;
    }
 
    /** The valley's golden turf (the colour comes from the biome), broken by leaf litter and bare earth. */
