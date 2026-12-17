@@ -45,8 +45,7 @@ import org.lwjgl.opengl.GL30;
  * <ul>
  * <li>From outside and inside: five nested sheets round the ring, each the same drifting cloud picture at its own
  * size and speed, with a dark foot, rounded lobes along the top and edges that wear away instead of fading.</li>
- * <li>From far away the sheets are drawn nearer along the line of sight (same place on screen), so the wall stands
- * on the horizon beyond the distance the game normally draws.</li>
+ * <li>It shows only as far as the land is drawn, and dissolves towards that limit.</li>
  * <li>At the foot: two low sheets of mist creeping over the ground.</li>
  * <li>Within: the game's own fog is pulled in to a few blocks and the sky is covered; the sheets ahead and behind
  * still show as thicker drifts.</li>
@@ -61,8 +60,11 @@ public final class FogRender {
    private static final float[] COS = new float[SEGMENTS], SIN = new float[SEGMENTS];
    /** The y the wall's heights are measured from: a little under the Greywaste's edge. */
    private static final float BASE = Terrain.EDGE_Y - 12;
-   /** Blocks from the camera beyond which the wall is not drawn: from outside, and from inside the ring. */
-   private static final double SEEN_OUTSIDE = 5200.0, SEEN_INSIDE = 1700.0;
+   /**
+    * The wall shows only as far as the land does (the owner's choice, 2026-12-17; a wall drawn to the horizon read as a
+    * drum floating in the sky). This frame: where it has dissolved completely, and where that begins.
+    */
+   private static double gone = 192.0, thins = 120.0;
    /** Within this distance the sheets are drawn in full detail and the ground mist is drawn at all. */
    private static final double DETAIL = 800.0, MIST = 420.0;
    private static final int LIFT_TICKS = 180;
@@ -212,7 +214,7 @@ public final class FogRender {
    private static void onStage(RenderLevelStageEvent event) {
       Minecraft mc = Minecraft.getInstance();
       boolean sky = event.getStage() == RenderLevelStageEvent.Stage.AFTER_SKY;
-      if (!sky && event.getStage() != RenderLevelStageEvent.Stage.AFTER_WEATHER || shader == null || mc.level == null || !overworld()) {
+      if (!sky && event.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES || shader == null || mc.level == null || !overworld()) {
          return;
       }
       float partial = event.getPartialTick().getGameTimeDeltaPartialTick(false);
@@ -222,7 +224,10 @@ public final class FogRender {
       }
       Vec3 cam = event.getCamera().getPosition();
       double camR = Math.sqrt(cam.x * cam.x + cam.z * cam.z);
-      if (camR > Region.FOG_WALL + SEEN_OUTSIDE || camR < Region.FOG_WALL - SEEN_INSIDE) {
+      double land = mc.options.getEffectiveRenderDistance() * 16.0;
+      gone = land;
+      thins = land * 0.62;
+      if (camR > FogWall.OUTER + gone || camR < FogWall.INNER - gone) {
          return;
       }
       Matrix4fStack stack = RenderSystem.getModelViewStack();
@@ -277,7 +282,7 @@ public final class FogRender {
          makeTexture();
       }
       // how far round the ring to draw, either way from the point nearest the camera
-      double ring = Region.FOG_WALL, seen = f.camR > FogWall.OUTER ? SEEN_OUTSIDE : SEEN_INSIDE;
+      double ring = Region.FOG_WALL, seen = gone + 40;
       double span;
       if (f.camR < 1.0) {
          return;
@@ -298,6 +303,7 @@ public final class FogRender {
       RenderSystem.setShaderTexture(0, NOISE);
       shader.safeGetUniform("FogTime").set(f.time);
       shader.safeGetUniform("Glow").set(glow);
+      shader.safeGetUniform("Cut").set(0.004F);
 
       boolean inside = f.camR < Region.FOG_WALL;
       // the mist on the far side of the wall first, the sheets from the farthest to the nearest, then the mist on this side
@@ -311,6 +317,29 @@ public final class FogRender {
          sheet(f, shell, centre, reach);
       }
       mist(f, centre, inside);
+      hideFarClouds(f, order, centre, reach);
+   }
+
+   /**
+    * The game draws its clouds after this, and far clouds are painted the colour of the sky: in front of the wall they
+    * would show as holes in it. So the wall is drawn once more, unseen, into the depth picture, pulled nearer than any
+    * cloud that has faded; clouds near the camera still pass in front of the wall as they should.
+    */
+   private static void hideFarClouds(Frame f, Shell[] order, int centre, int reach) {
+      float near = Minecraft.getInstance().options.getEffectiveRenderDistance() * 16 * 0.55F;
+      Frame pulled = new Frame(f.level, f.camX, f.camY, f.camZ, f.camR, f.time, Math.min(f.reach, near), f.haze, f.bright, f.nightR, f.nightG, f.rise, f.strength, f.tick);
+      RenderSystem.colorMask(false, false, false, false);
+      RenderSystem.depthMask(true);
+      shader.safeGetUniform("Cut").set(0.5F);
+      if (f.camY > BASE + f.rise + 150) {
+         lid(pulled, centre, reach);
+      }
+      for (Shell shell : order) {
+         sheet(pulled, shell, centre, reach);
+      }
+      shader.safeGetUniform("Cut").set(0.004F);
+      RenderSystem.depthMask(false);
+      RenderSystem.colorMask(true, true, true, true);
    }
 
    /** One column of a sheet: its points from the ground to the top, placed and coloured. */
@@ -336,11 +365,16 @@ public final class FogRender {
       c.y[row] = (float) (dy * scale);
       c.z[row] = (float) (dz * scale);
       // far away the wall takes on the colour of the air in front of it
-      float haze = (1.0F - (float) Math.exp(-d / 2400.0)) * 0.86F;
+      float haze = smooth(gone * 0.3, gone, d) * 0.8F;
       c.r[row] = Mth.lerp(haze, colour[0] * f.bright * f.nightR, f.haze[0]);
       c.g[row] = Mth.lerp(haze, colour[1] * f.bright * f.nightG, f.haze[1]);
       c.b[row] = Mth.lerp(haze, colour[2] * f.bright, f.haze[2]);
-      c.edge[row] = edge * (1.0F - smooth(SEEN_OUTSIDE - 1200, SEEN_OUTSIDE, d));
+      // seen from within, the sheets are only slightly thicker drifts in the same grey as the air
+      float merged = within * 0.9F;
+      c.r[row] = Mth.lerp(merged, c.r[row], BODY[0] * f.bright * f.nightR);
+      c.g[row] = Mth.lerp(merged, c.g[row], BODY[1] * f.bright * f.nightG);
+      c.b[row] = Mth.lerp(merged, c.b[row], BODY[2] * f.bright);
+      c.edge[row] = edge * (1.0F - smooth(thins, gone, Math.sqrt(dx * dx + dz * dz)));
    }
 
    private static void column(Frame f, Shell shell, int index, Column c, int repeats) {
@@ -349,9 +383,11 @@ public final class FogRender {
       float h = shell.height * (0.78F + 0.22F * lobes(index, shell, f.time)), base = BASE + f.rise;
       c.distance = Math.sqrt(dx * dx + dz * dz);
       c.u = (float) index / SEGMENTS * repeats;
-      float[] ys = {base - 30, base + 6, base + 52, base + 0.62F * h, base + 0.85F * h, base + h};
+      float[] ys = {BASE - 420, base + 6, base + 52, base + 0.62F * h, base + 0.85F * h, base + h};
       for (int row = 0; row < ROWS; row++) {
-         place(f, c, row, dx, ys[row] - f.camY, dz, ROW_COLOUR[row], ROW_EDGE[row] * shell.solid);
+         // as the wall lifts, its foot wears away from below
+         float worn = row < 2 ? f.strength * f.strength * f.strength : row == 2 ? f.strength * (float) Math.sqrt(f.strength) : 1.0F;
+         place(f, c, row, dx, ys[row] - f.camY, dz, ROW_COLOUR[row], ROW_EDGE[row] * shell.solid * worn);
          c.v[row] = -ys[row] / shell.tile;
       }
    }
@@ -517,6 +553,10 @@ public final class FogRender {
       GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_WRAP_S, GL11.GL_REPEAT);
       GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_WRAP_T, GL11.GL_REPEAT);
       GL30.glGenerateMipmap(GL11.GL_TEXTURE_2D);
+      // the sheets are mostly seen at a slant: without this the far parts smear into streaks
+      if (org.lwjgl.opengl.GL.getCapabilities().GL_EXT_texture_filter_anisotropic) {
+         GL11.glTexParameterf(GL11.GL_TEXTURE_2D, 0x84FE, 8.0F);
+      }
       texture.setFilter(true, true);
    }
 

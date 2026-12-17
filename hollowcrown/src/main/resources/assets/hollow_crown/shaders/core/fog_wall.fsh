@@ -10,6 +10,7 @@ uniform float FogTime;
 uniform vec2 Drift;
 uniform float Opacity;
 uniform float Glow;
+uniform float Cut;
 
 in vec2 uv;
 in vec4 vColor;
@@ -24,7 +25,7 @@ void main() {
     float d = clamp(big * 0.68 + fine * 0.32, 0.0, 1.0);
     float soft = 0.24;
     float a = smoothstep(0.0, soft, d + vColor.a * (1.0 + soft) - 1.0) * Opacity;
-    if (a < 0.004) {
+    if (a < Cut) {
         discard;
     }
     vec3 c = vColor.rgb * (0.80 + 0.32 * d);

@@ -45,8 +45,8 @@ public final class FogShots {
 
    // yaw: 0 looks south (+z), 90 west (towards the centre from here), -90 east (outwards); pitch below 0 looks UP
    private static final Step[] ALL_STEPS = {
-         new Step("far", 4300, 0, 30, 90, -2, DAY, 500, null),
-         new Step("outside", 3420, 0, 18, 90, -8, DAY, 500, null),
+         new Step("edge-of-sight", 3200, 0, 6, 90, -6, DAY, 500, null),
+         new Step("outside", 3135, 0, 4, 90, -14, DAY, 500, null),
          new Step("outside-along", 3110, -60, 10, 50, -10, DAY, 400, null),
          new Step("foot", 3052, 0, 2, 90, -12, DAY, 400, null),
          new Step("entering", 3026, 0, 2, 90, 0, DAY, 200, null),
@@ -54,21 +54,29 @@ public final class FogShots {
          new Step("within-looking-up", 3004, 0, 2, 40, -35, DAY, 120, null),
          new Step("inside-foot", 2950, 0, 2, -90, -12, DAY, 400, null),
          new Step("inside", 2700, 0, 14, -90, -6, DAY, 500, null),
-         new Step("from-above", 3260, 0, 330, 90, 38, DAY, 500, null),
-         new Step("dusk", 3300, 0, 12, 90, -8, DUSK, 400, null),
-         new Step("night", 3300, 0, 12, 90, -8, NIGHT, 200, null),
+         new Step("from-above", 3130, 0, 300, 90, 40, DAY, 500, null),
+         new Step("dusk", 3130, 0, 4, 90, -14, DUSK, 400, null),
+         new Step("night", 3130, 0, 4, 90, -14, NIGHT, 200, null),
          // the rules: a survival player set down in the fog, then one walking speed deep; the log says where they ended
          new Step("thrown-back", 3014, 0, 0, 90, 0, DAY, 60, "gamemode survival @a"),
          new Step(null, 3003, 0, 0, 90, 0, DAY, 60, null),
-         new Step(null, 3300, 0, 12, 90, -8, DAY, 200, "gamemode creative @a"),
+         new Step(null, 3130, 0, 4, 90, -14, DAY, 200, "gamemode creative @a"),
          // the lifting, as the hunter who earns the skill sees it
-         new Step("lifting-1", 3300, 0, 12, 90, -8, DAY, 55, "hollowcrown fog lift @a"),
-         new Step("lifting-2", 3300, 0, 12, 90, -8, DAY, 50, null),
-         new Step("lifted", 3300, 0, 12, 90, -8, DAY, 120, null),
+         new Step("lifting-1", 3130, 0, 4, 90, -14, DAY, 55, "hollowcrown fog lift @a"),
+         new Step("lifting-2", 3130, 0, 4, 90, -14, DAY, 50, null),
+         new Step("lifted", 3130, 0, 4, 90, -14, DAY, 120, null),
          new Step("lifted-walked-through", 3000, 0, 2, 90, 0, DAY, 200, "gamemode survival @a"),
-         new Step(null, 3300, 0, 12, 90, -8, DAY, 20, "gamemode creative @a")};
+         new Step(null, 3130, 0, 4, 90, -14, DAY, 20, "gamemode creative @a"),
+         // with Solo Leveling in run/shots/mods: the System sets the quest at the warning, and level 85 gives the skill
+         new Step(null, 3130, 0, 4, 90, -14, DAY, 30, "hollowcrown fog restore @a"),
+         new Step("sys-quest", 3042, 0, 0, 90, -4, DAY, 70, "gamemode survival @a"),
+         new Step("sys-thrown", 3014, 0, 0, 90, -4, DAY, 50, null),
+         new Step("sys-skill", 3120, 0, 0, 90, -10, DAY, 75, "system level @a 85"),
+         new Step("sys-lifted", 3120, 0, 0, 90, -10, DAY, 200, null),
+         new Step(null, 3130, 0, 4, 90, -14, DAY, 20, "gamemode creative @a")};
    private static final Step[] STEPS = java.util.Arrays.stream(ALL_STEPS)
-         .filter(step -> step.name == null || step.name.startsWith(System.getProperty("hollowcrown.shots.only", ""))).toArray(Step[]::new);
+         .filter(step -> step.name == null || step.name.startsWith(System.getProperty("hollowcrown.shots.only", "")))
+         .filter(step -> net.neoforged.fml.ModList.get().isLoaded("solo_leveling") || !(step.name != null && step.name.startsWith("sys") || step.command != null && step.command.startsWith("system"))).toArray(Step[]::new);
 
    private boolean worldStarted, done;
    private int titleTicks, waitTicks, worldTicks, step, t;
@@ -96,6 +104,11 @@ public final class FogShots {
          }
          return;
       }
+      if (mc.screen instanceof net.minecraft.client.gui.screens.PauseScreen) {
+         // another window took the focus: the pause menu would stop the world and sit in every picture
+         mc.setScreen(null);
+      }
+      mc.options.pauseOnLostFocus = false;
       if (++this.worldTicks < 60) {
          return;
       }
@@ -109,7 +122,13 @@ public final class FogShots {
       Step now = STEPS[this.step];
       int phase = this.t++;
       if (phase == 0) {
-         mc.options.hideGui = now.name == null || !now.name.startsWith("thrown");
+         long handle = mc.getWindow().getWindow();
+         if (mc.getWindow().getWidth() < 1500) {
+            // the window was minimised or never took its size: pictures would come out 1 pixel wide
+            org.lwjgl.glfw.GLFW.glfwRestoreWindow(handle);
+            mc.getWindow().setWindowed(1600, 900);
+         }
+         mc.options.hideGui = now.name == null || !now.name.startsWith("thrown") && !now.name.startsWith("sys");
          mc.options.renderDistance().set(Integer.getInteger("hollowcrown.shots.distance", 12));
          server.execute(() -> {
             ServerPlayer player = server.getPlayerList().getPlayers().getFirst();

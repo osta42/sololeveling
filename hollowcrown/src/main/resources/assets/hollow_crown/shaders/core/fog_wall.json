@@ -9,6 +9,7 @@
     { "name": "FogTime", "type": "float", "count": 1, "values": [0] },
     { "name": "Drift", "type": "float", "count": 2, "values": [0, 0] },
     { "name": "Opacity", "type": "float", "count": 1, "values": [1] },
-    { "name": "Glow", "type": "float", "count": 1, "values": [0] }
+    { "name": "Glow", "type": "float", "count": 1, "values": [0] },
+    { "name": "Cut", "type": "float", "count": 1, "values": [0.004] }
   ]
 }
