@@ -141,6 +141,12 @@ The owner reviews screenshots and an overview first; only then is it installed i
 
 **Later, each its own step:** the new Spire and teleport menu; floor arenas in their own space; the palace; the fog wall and its skill; working camps and camp travel; building and digging rules; the level curve change; region themes (snow, volcanic, forest); valley monsters and patrols; Greywaste ruins, rifts, wandering boss and dust storms; shader support; the underground; quest lines; story and names.
 
+## Building in parallel (owner's plan, 2026-12-16)
+- **Until the foundation is finished and the owner has approved its screenshots, one session builds.** Everything rests on the terrain proof, so a second builder would be working on a core that may still change.
+- Safe beside the builder at any time, because it touches no mod code: research (WorldPainter limits, in-game build tools for NeoForge 1.21.1, shader licences), design (the Spire's look, the palace, the region themes, story and names), and pack work (porting mods, restoring configs).
+- **After the foundation is approved, the owner wants several sessions finishing the mod at once.** Sections separate enough for that: the Spire and its teleport menu, the floor arenas, the fog wall and its skill, camps and camp travel, the palace, each mountain region's theme, valley and Greywaste content.
+- Rules for parallel sessions: each in its own worktree and branch; one section per session, named in the owner's first message; no two sessions edit the same files; each updates only its own part of the notes; merged one at a time; commit files by name, never everything at once; only one game test window at a time (monitor 1).
+
 ## Claude's readings, confirmed by the owner on 2026-12-16
 These were filled in by Claude where the owner's answers left a gap or pulled two ways; the owner has confirmed them.
 
