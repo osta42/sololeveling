@@ -78,7 +78,24 @@ public final class Shots {
          new View("far-south-gate", 0, 30, 330, true, 0, -8),
          new View("far-west-gate", -330, 30, 0, true, 90, -8),
          new View("far-crown-again", 0, 420, 0, false, 180, 12),
-         new View("far-from-west-waste", -2300, 40, 0, true, -90, -5)};
+         new View("far-from-west-waste", -2300, 40, 0, true, -90, -5),
+         // the environment (-Ponly=env): each region close up and from a little above
+         new View("env-valley-forest", -480, 5, 120, true, -90, 2),
+         new View("env-valley-above", -480, 42, 210, true, 180, 24),
+         new View("env-valley-lake", 420, 22, -40, true, -145, 14),
+         new View("env-valley-frost-edge", 0, 18, -690, true, 180, 0),
+         new View("env-valley-ember-edge", 690, 18, 60, true, -90, 0),
+         new View("env-frost-foot", 60, 12, -1570, true, 0, -12),
+         new View("env-frost-slope", 60, 28, -1340, true, 0, -4),
+         new View("env-frost-glacier", -445, 34, -900, true, 180, 16),
+         new View("env-ember-from-waste", 1700, 30, 100, true, 90, -10),
+         new View("env-ember-crater", 1000, 34, 262, true, -90, 22),
+         onRoute("env-ember-ravine", com.hollowcrown.Terrain.EMBER_TRAIL, 1200, 6, 90, -14),
+         new View("env-verdant-terraces", 60, 36, 1450, true, 180, -4),
+         new View("env-verdant-forest", 60, 7, 1335, true, 150, -6),
+         new View("env-west-larches", -1570, 22, 260, true, -90, -8),
+         new View("env-waste", 1900, 7, 500, true, -60, 2),
+         new View("env-waste-above", 1900, 40, 430, true, 0, 26)};
    /** -Dhollowcrown.shots.only=mtn keeps the views whose names start with that. */
    private static final View[] VIEWS = java.util.Arrays.stream(ALL_VIEWS)
          .filter(view -> view.name.startsWith(System.getProperty("hollowcrown.shots.only", ""))).toArray(View[]::new);

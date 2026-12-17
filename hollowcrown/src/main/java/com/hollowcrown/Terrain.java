@@ -32,13 +32,18 @@ public final class Terrain {
       return (int) Math.round(Camps.level(natural(x, z), x, z));
    }
 
+   /** The ground's height before rounding, camps levelled in: lets snow lie in part-blocks so slopes run smooth. */
+   public static double exact(int x, int z) {
+      return Camps.level(natural(x, z), x, z);
+   }
+
    /** The y of the water's surface over this column, or NO_WATER. */
    public static int water(int x, int z) {
       return (double) x * x + (double) z * z < WET * WET && shore(x, z) <= 0 ? WATER_Y : NO_WATER;
    }
 
    /** The ground before the camps are levelled into it. */
-   static double natural(int x, int z) {
+   public static double natural(int x, int z) {
       double r = Math.sqrt((double) x * x + (double) z * z);
       double g = base(x, z, r) + mountain(x, z);
       if (r < WET) {
@@ -50,8 +55,115 @@ public final class Terrain {
             g = Math.max(g, WATER_Y + 1 + Math.min(2, d * 0.25) - 6 * smooth(20, 40, d));
             g = Math.min(g, WATER_Y + 1 + d * 1.6 + 0.02 * d * d * d);
          }
+      } else if (r > RANGE_IN && r < RANGE_OUT && x > 0) {
+         g = crater(x, z, g);
       }
       return g;
+   }
+
+   // ---- themes: which mountain region a column belongs to ----
+
+   public static final int T_FROST = 0, T_EMBER = 1, T_VERDANT = 2, T_WEST = 3;
+   private static final double[] TOWARDS = {FROST, EMBER, VERDANT, WEST};
+
+   /** The region a column belongs to. The borders between regions wander instead of running straight. */
+   public static int theme(int x, int z) {
+      double a = Math.atan2(z, x) + 0.1 * noise(x / 130.0, z / 130.0, 111) + 0.04 * noise(x / 37.0, z / 37.0, 112);
+      int best = 0;
+      double most = -1;
+      for (int i = 0; i < 4; i++) {
+         double w = weight(a, TOWARDS[i]);
+         if (w > most) {
+            most = w;
+            best = i;
+         }
+      }
+      return best;
+   }
+
+   /** How deep inside a region a column lies: 1 on its axis, 0.5 on the border with the next region, 0 a quarter turn away. */
+   public static double strength(int x, int z, int theme) {
+      return weight(Math.atan2(z, x), TOWARDS[theme]);
+   }
+
+   /** Blocks sideways to the nearest of the four routes' centre lines. */
+   public static double trail(int x, int z) {
+      double r = Math.sqrt((double) x * x + (double) z * z), a = Math.atan2(z, x), d = Double.MAX_VALUE;
+      for (int route = 0; route < 4; route++) {
+         d = Math.min(d, across(route, r, a));
+      }
+      return d;
+   }
+
+   // ---- Ember's lava: crater lakes on the tablelands, each inside its own rim so the lava cannot run out ----
+
+   private static final int CRATER_CELL = 190;
+   private static final java.util.concurrent.ConcurrentHashMap<Long, double[]> CRATERS = new java.util.concurrent.ConcurrentHashMap<>();
+   private static final double[] NO_CRATER = new double[0];
+
+   /** The crater of the cell this column lies in: x, z, radius, lava surface y. Empty if the cell has none. */
+   private static double[] craterAt(int x, int z) {
+      int cx = Math.floorDiv(x, CRATER_CELL), cz = Math.floorDiv(z, CRATER_CELL);
+      return CRATERS.computeIfAbsent((long) cx << 32 | cz & 0xFFFFFFFFL, key -> {
+         int h = hash(cx, cz, 131);
+         int px = cx * CRATER_CELL + 45 + (h & 0xFF) % 100, pz = cz * CRATER_CELL + 45 + (h >> 8 & 0xFF) % 100;
+         double pr = Math.sqrt((double) px * px + (double) pz * pz), pa = Math.atan2(pz, px);
+         double rise = mountain(px, pz);
+         if ((h >> 16 & 3) == 0 || weight(pa, EMBER) < 0.62 || rise < 110 || across(EMBER_TRAIL, pr, pa) < 130) {
+            return NO_CRATER;
+         }
+         // only where the tableland is level enough to hold a lake
+         double lo = rise, hi = rise;
+         for (int i = 0; i < 8; i++) {
+            double m = mountain(px + (int) Math.round(26 * Math.cos(i * Math.PI / 4)), pz + (int) Math.round(26 * Math.sin(i * Math.PI / 4)));
+            lo = Math.min(lo, m);
+            hi = Math.max(hi, m);
+         }
+         if (hi - lo > 14) {
+            return NO_CRATER;
+         }
+         double radius = 11 + (h >> 18 & 15);
+         return new double[] {px, pz, radius, Math.floor(base(px, pz, pr) + lo) - 2};
+      });
+   }
+
+   private static double crater(int x, int z, double g) {
+      double[] c = craterAt(x, z);
+      if (c.length == 0) {
+         return g;
+      }
+      double d = Math.hypot(x - c[0], z - c[1]) + 2.5 * noise(x / 9.0, z / 9.0, 132);
+      if (d < c[2]) {
+         return Math.min(g, c[3] - 1.5 - 5 * (1 - d / c[2])); // the lake's bed
+      }
+      if (d < c[2] + 9) {
+         // the rim: always above the lava, highest just outside it, then a cone's slope down to the land
+         double rim = d < c[2] + 2.5 ? c[3] + 1.5 + (d - c[2]) : c[3] + 4 - (d - c[2] - 2.5) * 1.3;
+         return Math.max(g, rim);
+      }
+      return g;
+   }
+
+   /** The y of the lava's surface over this column, or NO_WATER. */
+   public static int lava(int x, int z) {
+      if (x <= 0) {
+         return NO_WATER;
+      }
+      double r2 = (double) x * x + (double) z * z;
+      if (r2 < RANGE_IN * RANGE_IN || r2 > RANGE_OUT * RANGE_OUT) {
+         return NO_WATER;
+      }
+      double[] c = craterAt(x, z);
+      return c.length > 0 && Math.hypot(x - c[0], z - c[1]) + 2.5 * noise(x / 9.0, z / 9.0, 132) < c[2] ? (int) c[3] : NO_WATER;
+   }
+
+   static int hash(int x, int z, int salt) {
+      int h = x * 0x27D4EB2D ^ z * 0x165667B1 ^ salt * 0x9E3779B1;
+      h ^= h >>> 15;
+      h *= 0x85EBCA6B;
+      h ^= h >>> 13;
+      h *= 0xC2B2AE35;
+      return (h ^ h >>> 16) & 0x7FFFFFFF;
    }
 
    // ---- the way each route winds through the range ----
@@ -180,7 +292,7 @@ public final class Terrain {
          {6, -220, -800, -200, -560, 150, -430, 520, -180}}; // Frost's meltwater, the tarn, the great lake
 
    /** Blocks to the nearest water's edge: negative in the water. Only meaningful in the valley. */
-   static double shore(int x, int z) {
+   public static double shore(int x, int z) {
       double wx = x + 13 * noise(x / 55.0, z / 55.0, 71) + 22 * noise(x / 170.0, z / 170.0, 73);
       double wz = z + 13 * noise(x / 55.0, z / 55.0, 72) + 22 * noise(x / 170.0, z / 170.0, 74);
       double d = Double.MAX_VALUE;

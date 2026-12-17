@@ -26,7 +26,7 @@ public final class HollowCrown {
 
    /** The overworld's generator. A generator does not know which dimension it serves, so it is noted at start. */
    private static volatile ChunkGenerator overworld;
-   private static volatile Holder<Biome> greywaste, range, valley;
+   private static volatile Holder<Biome>[] biomes;
 
    public HollowCrown(IEventBus modBus) {
       NeoForge.EVENT_BUS.addListener(HollowCrown::onAboutToStart);
@@ -44,13 +44,16 @@ public final class HollowCrown {
       var registries = event.getServer().registryAccess();
       // the region's own biomes carry its colours (grey ash, golden turf); features and structures are ours, not theirs
       Registry<Biome> biomes = registries.registryOrThrow(Registries.BIOME);
-      greywaste = own(biomes, "greywaste", Biomes.PLAINS);
-      range = own(biomes, "range", Biomes.STONY_PEAKS);
-      valley = own(biomes, "valley", Biomes.FOREST);
+      @SuppressWarnings("unchecked")
+      Holder<Biome>[] own = new Holder[Land.BIOMES.length];
+      for (int i = 0; i < own.length; i++) {
+         own[i] = own(biomes, Land.BIOMES[i], i == Land.B_GREYWASTE ? Biomes.PLAINS : i == Land.B_RANGE || i == Land.B_EMBER ? Biomes.STONY_PEAKS : i == Land.B_FROST ? Biomes.FROZEN_PEAKS : Biomes.FOREST);
+      }
+      HollowCrown.biomes = own;
       LevelStem stem = registries.registryOrThrow(Registries.LEVEL_STEM).get(LevelStem.OVERWORLD);
       overworld = stem == null ? null : stem.generator();
-      LOG.info("Hollow Crown holds the centre of the overworld ({}); biomes {}, {}, {}", overworld == null ? "no overworld found" : overworld.getClass().getSimpleName(),
-            greywaste.getRegisteredName(), range.getRegisteredName(), valley.getRegisteredName());
+      LOG.info("Hollow Crown holds the centre of the overworld ({}); {} biomes, first {}", overworld == null ? "no overworld found" : overworld.getClass().getSimpleName(),
+            own.length, own[0].getRegisteredName());
    }
 
    private static Holder<Biome> own(Registry<Biome> biomes, String name, net.minecraft.resources.ResourceKey<Biome> fallback) {
@@ -64,9 +67,6 @@ public final class HollowCrown {
 
    /** The biome at a block position inside the region. */
    public static Holder<Biome> biome(int x, int z) {
-      if (Terrain.mountain(x, z) > Fill.ROCK) {
-         return range;
-      }
-      return (long) x * x + (long) z * z < (long) Fill.VALLEY_GROUND * Fill.VALLEY_GROUND ? valley : greywaste;
+      return biomes[Land.biome(x, z)];
    }
 }
