@@ -51,7 +51,7 @@ The owner asked for dual wielding "like SAO". Two-weapon attacks themselves come
 - Not seen: the burst in real play (animation is a plain arm swing per cut), and balance.
 
 ## More to fight in the open world (2026-12-16, no mod version change)
-Owner approved "the animations one and then the best ones you thought of". Added to the instance from Modrinth (sha512 checked; copies in the scratchpad `dl/mobs-2026-12-16`): `alexsmobs-2.3.0-neoforge+26.2.jar` (Alex's Mobs Continued, GPL-3.0; its library codxlib 1.6.1 was already installed) and `spawnanimations-v1.11.7+bump-mc1.17-26.4.9-mod.jar` (Spawn Animations, the author's custom licence, modpack use allowed with credit; MidnightLib is optional and not installed). Grimoire of Gaia was not added: the owner has not looked at its art style. Neither mod has been launched.
+Owner approved "the animations one and then the best ones you thought of". Added to the instance from Modrinth (sha512 checked; copies in the scratchpad `dl/mobs-2026-12-16`): `alexsmobs-2.3.0-neoforge+26.2.jar` (Alex's Mobs Continued, GPL-3.0; its library codxlib 1.6.1 was already installed) and `spawnanimations-v1.11.7+bump-mc1.17-26.4.9-mod.jar` (Spawn Animations, the author's custom licence, modpack use allowed with credit; MidnightLib is optional and not installed). The owner then said to add Grimoire of Gaia too: `GrimoireOfGaia4-26.2-8.0.0-alpha.1.jar` (all rights reserved; the only 26.2 file and marked alpha, so the first suspect if the pack crashes or mobs misbehave). Neither mod has been launched.
 
 ## More dungeons, and modded mobs in them (2026-12-16, version 2.9.2, installed)
 Owner asked for more dungeon mods ("download the best fit ones") and "huge dungeons where modded and vanilla mobs can spawn".
