@@ -472,3 +472,4 @@ Order of work and state (update this list as each lands):
 - **Performance: profile in play, then tune** (Spark).
 - **Presentation: System look for our parts only.**
 - **Still to quiz:** skills, non-combat, dungeons, world beyond spawn, quest guide.
+- **Themed bars (asked mid-session, locked 2026-12-17): full System skin** for the health, hunger and armour bars: dark frame, coloured fill with a gleam, a label; vanilla positions stay. Not built yet.
