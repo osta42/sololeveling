@@ -214,6 +214,11 @@ final class SystemHud {
             Component.translatable("system.solo_leveling.spire_done"),
             Component.translatable("system.solo_leveling.spire_done.detail", message.a()),
             SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, 0.8F));
+         case Net.SystemMessage.CAMP_SECURED -> push(new Message(
+            Component.translatable("system.solo_leveling.camp.heading"),
+            Component.translatable("system.solo_leveling.camp"),
+            Component.translatable("system.solo_leveling.camp.detail"),
+            SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, 1.0F));
          case Net.SystemMessage.COMBO -> {
             combo = message.a();
             comboUntil = System.currentTimeMillis() + message.b() * 50L;

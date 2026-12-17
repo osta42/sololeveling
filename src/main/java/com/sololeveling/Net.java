@@ -98,6 +98,8 @@ public final class Net {
       public static final int MISTWARD = 64;
       /** The Spire is cleared. a = its floors. */
       public static final int SPIRE_DONE = 65;
+      /** A camp of the Hollow Crown is secured. a = the camp's index. */
+      public static final int CAMP_SECURED = 70;
       public static final Type<SystemMessage> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(SoloLeveling.MODID, "system_message"));
       public static final StreamCodec<RegistryFriendlyByteBuf, SystemMessage> STREAM_CODEC = StreamCodec.composite(
          ByteBufCodecs.VAR_INT, SystemMessage::kind, ByteBufCodecs.VAR_INT, SystemMessage::a, ByteBufCodecs.VAR_INT, SystemMessage::b, SystemMessage::new
@@ -214,6 +216,54 @@ public final class Net {
       }
    }
 
+   /**
+    * Server to client: the camp map, opened at a secured camp's post ({@link Camps#MAP_TRAVEL}, here = that camp) or on
+    * death ({@link Camps#MAP_RESPAWN}, here = -1; x and z are where the hunter fell). Every camp is listed, with
+    * {@link Camps}'s F_ flags saying which may be chosen.
+    */
+   public record CampMap(int mode, int here, int x, int z, java.util.List<Entry> entries) implements CustomPacketPayload {
+      public record Entry(int index, String name, int x, int z, int flags) {
+         public boolean is(int flag) {
+            return (this.flags & flag) != 0;
+         }
+      }
+
+      public static final Type<CampMap> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(SoloLeveling.MODID, "camp_map"));
+      public static final StreamCodec<RegistryFriendlyByteBuf, CampMap> STREAM_CODEC = StreamCodec.of((buf, p) -> {
+         buf.writeVarInt(p.mode);
+         buf.writeVarInt(p.here);
+         buf.writeInt(p.x);
+         buf.writeInt(p.z);
+         buf.writeVarInt(p.entries.size());
+         for (Entry e : p.entries) {
+            buf.writeVarInt(e.index);
+            buf.writeUtf(e.name, 64);
+            buf.writeInt(e.x);
+            buf.writeInt(e.z);
+            buf.writeVarInt(e.flags);
+         }
+      }, buf -> {
+         int mode = buf.readVarInt();
+         int here = buf.readVarInt();
+         int x = buf.readInt();
+         int z = buf.readInt();
+         int size = Math.min(buf.readVarInt(), 256);
+         java.util.List<Entry> entries = new java.util.ArrayList<>(size);
+         for (int i = 0; i < size; i++) {
+            entries.add(new Entry(buf.readVarInt(), buf.readUtf(64), buf.readInt(), buf.readInt(), buf.readVarInt()));
+         }
+         return new CampMap(mode, here, x, z, entries);
+      });
+
+      @Override
+      public Type<CampMap> type() {
+         return TYPE;
+      }
+   }
+
+   public static java.util.function.Consumer<CampMap> clientCampMap = map -> {
+   };
+
    /** Server to client: the boss ladder, every installed boss with its base health, weakest first. */
    public record BossList(java.util.List<Bosses.Entry> entries) implements CustomPacketPayload {
       public static final Type<BossList> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(SoloLeveling.MODID, "bosses"));
@@ -272,6 +322,7 @@ public final class Net {
       registrar.playToClient(SpireMenu.TYPE, SpireMenu.STREAM_CODEC, (payload, context) -> clientMenu.accept(payload.cleared()));
       registrar.playToClient(Prompt.TYPE, Prompt.STREAM_CODEC, (payload, context) -> clientPrompt.accept(payload));
       registrar.playToClient(PartyState.TYPE, PartyState.STREAM_CODEC, (payload, context) -> clientParty.accept(payload));
+      registrar.playToClient(CampMap.TYPE, CampMap.STREAM_CODEC, (payload, context) -> clientCampMap.accept(payload));
       registrar.playToClient(BossList.TYPE, BossList.STREAM_CODEC, (payload, context) -> clientBosses.accept(payload));
    }
 }

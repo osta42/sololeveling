@@ -101,6 +101,8 @@ Camp and Spire rules were worked out with the owner on 2026-12-16 and 17 and rep
 
 **Camps are locked by the owner (2026-12-17).** Still open, by design: the families and which elites belong to each (waits for the final mod list).
 
+**Built for the rough draft (2026-12-17, branch `claude/camps-protection-2833bd`):** the question, the garrison and elite, fleeing, securing, travel from a camp's post, the respawn screen and protection, in Solo Leveling's `Camps.java`, `Wards.java` and `client/Camp*.java`. Camps keep their placeholder look: the post is the gate, and a campfire lit beside it marks a secured camp. Every number not given above is a placeholder listed in HANDOFF.md ("Rough draft: camps, the respawn screen and protection").
+
 ## Death
 - Keep inventory is off. The Corpse mod holds the hunter's items where they died.
 - **Respawn screen** (a custom screen in the System's style): the nearest secured camp, offered first; any other secured camp; or the hunter's own spawn point (their last bed). Beds do not set a spawn inside the region, so that point is always outside the fog: a hunter going in for the first time sleeps just outside the wall, and wakes there if they die before securing a camp.
@@ -124,6 +126,8 @@ Camp and Spire rules were worked out with the owner on 2026-12-16 and 17 and rep
 | The Spire, palace and camps | Protected: nothing can be broken or placed. Exception: in a secured camp players may place their own blocks (crafting tables, chests) and break those again |
 
 Building shelters and fighting positions along the way is wanted. Roads and trails are not protected.
+
+**Rough draft (owner, 2026-12-17): protection only.** Built: the Spire (its own rule in `Spire.java`), the palace to its outworks (322 blocks from 0,0) and each camp (12 blocks round its post) cannot be broken or built on, and explosions leave them whole. The mountain and valley rows above are NOT built for the draft: mountains, valley, beds, Nether portals, ender pearls, the no-fly zone and the palace gates are as they were.
 
 ## The Spire
 **The tower**

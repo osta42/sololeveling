@@ -175,6 +175,7 @@ public final class SelfTest {
       this.floors(level, player, data);
       this.party(level, player, data);
       this.families();
+      this.camps(level, player);
       this.raids(level, player, data);
       this.registry(level, player, data);
       this.bosses(level, player, data);
@@ -1477,6 +1478,232 @@ int levelWas = data.level;
       Party.reset();
       Party.lookup = lookupWas;
       Party.mover = moverWas;
+   }
+
+   /**
+    * The Hollow Crown's camps, on made-up sites (Hollow Crown is not loaded here): the question on approach, the
+    * garrison, fleeing, clearing, the secured camp, travel rules, respawn choices, protection, saving.
+    */
+   private void camps(ServerLevel level, FakePlayer player) {
+      Party.reset();
+      Camps.reset();
+      var sitesWas = Camps.sites;
+      var playersWas = Camps.players;
+      var moverWas = Camps.mover;
+      int reachWas = Wards.palaceReach;
+      double px = player.getX(), py = player.getY(), pz = player.getZ();
+      java.util.List<net.minecraft.server.level.ServerPlayer> here = new java.util.ArrayList<>();
+      here.add(player);
+      Camps.players = l -> here;
+      Camps.mover = (hunter, world, x, y, z, yaw) -> hunter.setPos(x, y, z);
+      Wards.palaceReach = 0;
+      for (int cx = -1; cx <= 1; cx++) {
+         for (int cz = -1; cz <= 1; cz++) {
+            level.setChunkForced(cx, cz, true);
+         }
+      }
+      int gy = Spire.surface(level, 8, 8) - 1;
+      // the camp fought over stands in the middle; the others are along one route, outermost first, and one between entrances
+      Camps.Site gate = new Camps.Site(0, "test-gate", 8, gy, 8, false, 0);
+      Camps.Site edge = new Camps.Site(1, "test-edge", 900, Spire.surface(level, 900, 8) - 1, 8, true, 0);
+      Camps.Site waste = new Camps.Site(2, "test-waste", 600, Spire.surface(level, 600, 8) - 1, 8, false, 0);
+      Camps.Site mouth = new Camps.Site(3, "test-mouth", 300, Spire.surface(level, 300, 8) - 1, 8, false, 0);
+      Camps.Site between = new Camps.Site(4, "test-frost-edge", 8, Spire.surface(level, 8, 900) - 1, 900, true, -1);
+      Camps.sites = java.util.List.of(gate, edge, waste, mouth, between);
+      Camps.Store store = Camps.store(level);
+      store.camps.clear();
+      store.placed.clear();
+      try {
+         this.check("garrisons grow inward: 8 at the edge, 20 at a gate", Camps.garrison("pass-edge") == 8 && Camps.garrison("pass-mid") == 15
+            && Camps.garrison("frost-gate") == 20 && Camps.garrison("ember-frost-edge") == 8);
+         net.minecraft.util.RandomSource random = level.getRandom();
+         this.check("Frost camps lean to the frost family", Camps.themed(1) == Families.Family.FROST && Camps.themed(2) == Families.Family.FLAME && Camps.themed(-1) == null
+            && (Families.pool(Families.Family.FROST).isEmpty() || Camps.pickFamily(1, 0.0F, random) == Families.Family.FROST) && Camps.pickFamily(1, 0.99F, random) != null);
+         java.util.List<EntityType<?>> undead = new java.util.ArrayList<>(Families.pool(Families.Family.UNDEAD));
+         undead.sort(java.util.Comparator.comparingDouble(Camps::baseHealth).reversed());
+         EntityType<?> eliteType = Camps.pickElite(Families.Family.UNDEAD, random);
+         this.check("the elite is one of the strongest of its family (" + EntityType.getKey(eliteType) + ")",
+            undead.isEmpty() || undead.indexOf(eliteType) >= 0 && undead.indexOf(eliteType) < Math.max(1, undead.size() / 3));
+         int packed = Camps.pack(Families.Family.FROST, 97, 20);
+         this.check("the question carries family, land level and garrison", Camps.packedFamily(packed) == Families.Family.FROST.ordinal() + 1
+            && Camps.packedLand(packed) == 97 && Camps.packedGarrison(packed) == 20);
+
+         // ---- the question on approach
+         player.setPos(8.5, gy + 1, 30.5);
+         Camps.tick(level);
+         int asked = Party.promptOf(player.getUUID());
+         Families.Family family = Camps.family(level, gate);
+         EntityType<?> elite = Camps.eliteType(level, gate);
+         this.check("coming within 48 blocks of a held camp, the System asks (" + (family == null ? "none" : family.id()) + ", " + EntityType.getKey(elite) + ")",
+            asked != 0 && store.camp(0).contains("f") && Camps.FIGHTS.isEmpty());
+         Party.answer(player, asked, false);
+         Camps.tick(level);
+         this.check("declining is free, and is not asked again while there", Party.promptOf(player.getUUID()) == 0 && Camps.FIGHTS.isEmpty());
+         player.setPos(8.5, gy + 1, 200.5);
+         Camps.tick(level);
+         player.setPos(8.5, gy + 1, 30.5);
+         Camps.tick(level);
+         asked = Party.promptOf(player.getUUID());
+         this.check("the question returns on the next approach", asked != 0);
+
+         // ---- the fight
+         Party.answer(player, asked, true);
+         Camps.Fight fight = Camps.FIGHTS.get(0);
+         this.check("yes raises the elite with its garrison of 20", fight != null && fight.total == 21 && fight.elite != null);
+         boolean sameFamily = true;
+         net.minecraft.world.entity.Entity eliteMob = fight == null ? null : level.getEntity(fight.elite);
+         if (fight != null) {
+            for (java.util.UUID id : fight.mobs) {
+               net.minecraft.world.entity.Entity mob = level.getEntity(id);
+               if (mob != null && !id.equals(fight.elite) && family != null && Families.of(mob) != family) {
+                  sameFamily = false;
+               }
+            }
+         }
+         this.check("the garrison is drawn from the camp's one family", sameFamily);
+         this.check("the elite is named, stronger, above the land's level", eliteMob instanceof net.minecraft.world.entity.Mob m && m.hasCustomName()
+            && Mobs.level(m) == Camps.landLevel(gate) + Camps.ELITE_LEVELS && m.getType() == elite);
+         Camps.tick(level);
+         this.check("the tracker shows the garrison left", Sys.data(player).num("camp.hud") == 1 && Sys.data(player).num("camp.left") == 21);
+         // a garrison monster with no fight to belong to is turned away
+         Zombie stray = EntityType.ZOMBIE.create(level);
+         stray.setPos(8.5, gy + 1, 8.5);
+         stray.getPersistentData().putInt(Camps.TAG, 4);
+         this.check("a garrison monster from a fight that is over does not come back", !level.addFreshEntity(stray));
+
+         // ---- fleeing
+         player.setPos(8.5, gy + 1, 200.5);
+         for (int i = 0; i <= Camps.FLEE_SECONDS; i++) {
+            Camps.tick(level);
+         }
+         boolean gone = true;
+         if (fight != null) {
+            for (java.util.UUID id : fight.mobs) {
+               net.minecraft.world.entity.Entity mob = level.getEntity(id);
+               gone &= mob == null || mob.isRemoved();
+            }
+         }
+         this.check("everyone leaving resets the fight, with the same elite and family", Camps.FIGHTS.isEmpty() && gone && !Camps.secured(level, gate)
+            && Camps.family(level, gate) == family && Camps.eliteType(level, gate) == elite && Sys.data(player).num("camp.hud") == 0);
+
+         // ---- clearing
+         player.setPos(8.5, gy + 1, 30.5);
+         Camps.tick(level);
+         Party.answer(player, Party.promptOf(player.getUUID()), true);
+         fight = Camps.FIGHTS.get(0);
+         if (fight != null) {
+            for (java.util.UUID id : fight.mobs) {
+               net.minecraft.world.entity.Entity mob = level.getEntity(id);
+               if (mob instanceof net.minecraft.world.entity.LivingEntity living) {
+                  living.kill();
+               }
+            }
+         }
+         Camps.tick(level);
+         this.check("everything killed: the camp is secured and its fire lit", Camps.FIGHTS.isEmpty() && Camps.secured(level, gate)
+            && level.getBlockState(new net.minecraft.core.BlockPos(10, gy + 1, 8)).is(net.minecraft.world.level.block.Blocks.CAMPFIRE) && Sys.data(player).num("camp.hud") == 0);
+         player.setPos(8.5, gy + 1, 200.5);
+         Camps.tick(level);
+         player.setPos(8.5, gy + 1, 30.5);
+         Camps.tick(level);
+         this.check("a secured camp asks nothing again", Party.promptOf(player.getUUID()) == 0 && Camps.FIGHTS.isEmpty());
+         Zombie walker = EntityType.ZOMBIE.create(level);
+         walker.setPos(8.5, gy + 1, 12.5);
+         level.addFreshEntity(walker);
+         Camps.turnAway(level, gate);
+         this.check("monsters are put out of a secured camp", gate.distanceTo(walker.getX(), walker.getZ()) > Camps.RADIUS);
+         walker.discard();
+
+         // ---- protection
+         net.minecraft.core.BlockPos post = new net.minecraft.core.BlockPos(8, gy + 2, 8);
+         net.minecraft.core.BlockPos table = new net.minecraft.core.BlockPos(13, gy + 1, 8);
+         this.check("a held camp cannot be broken or built on", !Wards.mayBreak(level, new net.minecraft.core.BlockPos(300, mouth.y(), 8), player)
+            && !Wards.mayPlace(level, new net.minecraft.core.BlockPos(301, mouth.y() + 1, 8), player));
+         this.check("a secured camp's own blocks stay", !Wards.mayBreak(level, post, player) && !Wards.mayPlace(level, table, null));
+         boolean mayPlace = Wards.mayPlace(level, table, player);
+         Wards.remember(level, table);
+         boolean mayBreakOwn = Wards.mayBreak(level, table, player);
+         Wards.forget(level, table);
+         this.check("in a secured camp a player may place their own blocks and break them again", mayPlace && mayBreakOwn && !Wards.mayBreak(level, table, player));
+         this.check("outside the camps nothing is stopped", Wards.mayBreak(level, new net.minecraft.core.BlockPos(100, gy, 100), player)
+            && Wards.mayPlace(level, new net.minecraft.core.BlockPos(100, gy + 1, 100), null));
+         java.util.List<net.minecraft.core.BlockPos> blast = new java.util.ArrayList<>(java.util.List.of(post, new net.minecraft.core.BlockPos(100, gy, 100)));
+         blast.removeIf(pos -> Wards.guarded(level, pos));
+         this.check("an explosion leaves a camp whole", blast.size() == 1 && blast.getFirst().getX() == 100);
+         Wards.palaceReach = 322;
+         this.check("the palace cannot be broken or built on, to its outworks", !Wards.mayBreak(level, new net.minecraft.core.BlockPos(150, gy, 60), player)
+            && !Wards.mayPlace(level, new net.minecraft.core.BlockPos(0, gy + 1, 321), player) && Wards.mayBreak(level, new net.minecraft.core.BlockPos(0, gy, 340), player));
+         Wards.palaceReach = 0;
+
+         // ---- travel
+         Camps.setSecured(level, edge, true);
+         this.check("from a camp: the next held camp in along the route, arriving into the fight", (Camps.flags(store, edge, waste, false) & (Camps.F_CHOOSE | Camps.F_HOSTILE))
+            == (Camps.F_CHOOSE | Camps.F_HOSTILE) && (Camps.flags(store, edge, mouth, false) & Camps.F_CHOOSE) == 0);
+         this.check("a held edge camp only once the fog has lifted", (Camps.flags(store, edge, between, false) & Camps.F_CHOOSE) == 0
+            && (Camps.flags(store, edge, between, true) & Camps.F_HOSTILE) != 0);
+         Camps.setSecured(level, waste, true);
+         this.check("every secured camp, and the next held one beyond", (Camps.flags(store, edge, waste, false) & (Camps.F_CHOOSE | Camps.F_HOSTILE)) == Camps.F_CHOOSE
+            && (Camps.flags(store, edge, mouth, false) & Camps.F_HOSTILE) != 0 && (Camps.flags(store, edge, gate, false) & Camps.F_CHOOSE) != 0);
+         player.setPos(900.5, edge.y() + 1, 10.5);
+         // (a fake player cannot ride, so the mount that travels along is not checked here)
+         this.check("travel between secured camps", Camps.travel(player, waste.index()) && Math.abs(player.getX() - 602.5) < 0.01);
+         boolean atWaste = Camps.at(player) == waste;
+         boolean onward = Camps.travel(player, mouth.index());
+         this.check("and on to the next held camp, at its safe radius", atWaste && onward
+            && Math.abs(mouth.distanceTo(player.getX(), player.getZ()) - Camps.RADIUS - 4) < 1.0);
+         this.check("no travel from a camp that is not secured", !Camps.travel(player, gate.index()));
+         player.setPos(8.5, gy + 1, 9.5);
+         this.check("an inner camp that is held and not next is closed", !Camps.travel(player, mouth.index()) && Camps.travel(player, edge.index()));
+
+         // ---- death
+         java.util.List<Camps.Site> options = Camps.respawnOptions(store, true, false, 620.0, 8.0);
+         this.check("rising: the nearest secured camp first, then the others", options.size() == 3 && options.getFirst() == waste && !options.contains(mouth));
+         this.check("from outside the region only edge camps, once the fog has lifted", Camps.respawnOptions(store, false, false, 620.0, 8.0).isEmpty()
+            && Camps.respawnOptions(store, false, true, 620.0, 8.0).equals(java.util.List.of(edge)));
+         player.setPos(620.5, waste.y() + 1, 8.5);
+         this.check("a hunter outside the fog with no skill is offered no camp", Camps.offer(player).isEmpty());
+         Party.crown = true;
+         this.check("inside the region the camps are offered", Camps.offer(player).size() == 3 && Sys.data(player).extra.getIntArray("camp.offered").length == 3);
+         Party.crown = false;
+         float health = player.getHealth();
+         this.check("the living choose nothing", !Camps.choose(player, waste.index()));
+         player.setHealth(0.0F);
+         boolean chose = Camps.choose(player, waste.index());
+         boolean refused = !Camps.choose(player, mouth.index());
+         player.setHealth(health);
+         this.check("a fallen hunter may choose only what was offered", chose && refused && Sys.data(player).num("camp.respawn") == waste.index() + 1);
+         player.setPos(0.5, gy + 1, 0.5);
+         this.check("and rises there", Camps.afterRespawn(player) && Math.abs(player.getX() - 602.5) < 0.01 && Sys.data(player).num("camp.respawn") == 0);
+
+         // ---- saved with the world
+         Wards.remember(level, table);
+         Camps.Store loaded = Camps.Store.load(store.save(new net.minecraft.nbt.CompoundTag(), level.registryAccess()));
+         this.check("secured camps, rolls and players' blocks survive a restart", Camps.secured(loaded, gate) && Camps.secured(loaded, waste) && !Camps.secured(loaded, mouth)
+            && loaded.camp(gate.index()).getInt("f") == store.camp(gate.index()).getInt("f") && loaded.placed.get(gate.index()).contains(table.asLong()));
+      } finally {
+         for (Camps.Fight left : java.util.List.copyOf(Camps.FIGHTS.values())) {
+            Camps.end(level, left, true);
+         }
+         Camps.reset();
+         Party.reset();
+         store.camps.clear();
+         store.placed.clear();
+         store.setDirty();
+         Camps.sites = sitesWas;
+         Camps.players = playersWas;
+         Camps.mover = moverWas;
+         Wards.palaceReach = reachWas;
+         Sys.data(player).extra.remove("camp.respawn");
+         Sys.data(player).extra.remove("camp.offered");
+         player.setPos(px, py, pz);
+         for (int cx = -1; cx <= 1; cx++) {
+            for (int cz = -1; cz <= 1; cz++) {
+               if (cx != 0 || cz != 0) {
+                  level.setChunkForced(cx, cz, false);
+               }
+            }
+         }
+      }
    }
 
    /** Monster families: the file is sound, and what it says about the game's own mobs is right. */

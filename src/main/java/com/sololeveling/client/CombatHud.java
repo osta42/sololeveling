@@ -76,6 +76,10 @@ final class CombatHud {
       if (raid > 0) {
          boxY += raid + 4;
       }
+      int camp = CampHud.render(g, mc, data, boxY);
+      if (camp > 0) {
+         boxY += camp + 4;
+      }
       PartyClient.frames(g, mc, boxY);
       RaidHud.renderResult(g, mc, data, time);
       PartyClient.renderPrompt(g, mc);
