@@ -47,17 +47,17 @@ public final class SpireShots {
 
    // yaw: 0 looks south (+z), 90 west, 180 north, -90 east. pitch: below 0 looks UP.
    private static final View[] ALL = {
-      new View("far-south", 0, 250, 520, 180, -4, 5000, 0),
-      new View("far-southwest", -330, 170, 330, -135, -14, 5000, 0),
-      new View("valley-west-gate", -330, 30, 0, -90, -24, 5000, 0),
-      new View("above", 150, 520, 150, 135, 40, 5000, 0),
-      new View("foot", 40, 6, 120, 160, -38, 5000, 0),
-      new View("gate", 9, 5, 104, 174, -12, 5000, 0),
-      new View("crown", 70, 500, 70, 135, -12, 5000, 0),
-      new View("hall", 0, 4, 34, 180, -14, 5000, 0),
-      new View("hall-up", 6, 2, 6, 180, -80, 5000, 0),
-      new View("night", -260, 120, 300, -139, -26, 18000, 0),
-      new View("dusk", 300, 60, 260, 131, -30, 12600, 0),
+      new View("far-south", 0, 120, 330, 180, 0, 5000, 0),
+      new View("far-southwest", -230, 90, 230, -135, -6, 5000, 0),
+      new View("valley-west-gate", -330, 30, 0, -90, -16, 5000, 0),
+      new View("above", 110, 330, 110, 135, 50, 5000, 0),
+      new View("foot", 30, 4, 84, 160, -30, 5000, 0),
+      new View("gate", 7, 1, 62, 174, -14, 5000, 0),
+      new View("crown", 50, 235, 50, 135, -8, 5000, 0),
+      new View("hall", 0, 3, 24, 180, -8, 5000, 0),
+      new View("hall-up", 5, 2, 5, 180, -75, 5000, 0),
+      new View("night", -170, 60, 190, -138, -18, 18000, 0),
+      new View("dusk", 200, 30, 170, 130, -24, 12600, 0),
       new View("menu-new", 0, 2, 12, 180, 0, 5000, 1),
       new View("menu-mid", 0, 2, 12, 180, 0, 5000, 38),
       new View("menu-done", 0, 2, 12, 180, 0, 5000, 101)};

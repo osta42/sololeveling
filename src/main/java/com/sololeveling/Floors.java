@@ -102,13 +102,13 @@ public final class Floors {
    }
 
    private static double roomY(Spire.State spire, int floor) {
-      return spire.base() + Spire.floorOf(tierOf(floor)) + 1.0;
+      return spire.base() + spire.form().floorOf(tierOf(floor)) + 1.0;
    }
 
    private static boolean inRoom(ServerPlayer player, Spire.State spire, int floor) {
       double y = roomY(spire, floor);
-      int r = Spire.radius(tierOf(floor)) - 1;
-      return player.level().dimension() == Level.OVERWORLD && player.getY() >= y - 1.5 && player.getY() < y + Spire.TIER_HEIGHT - 1.0
+      int r = spire.form().radius(tierOf(floor)) - 1;
+      return player.level().dimension() == Level.OVERWORLD && player.getY() >= y - 1.5 && player.getY() < y + spire.form().tierHeight() - 1.0
          && player.getX() * player.getX() + player.getZ() * player.getZ() <= r * r;
    }
 
@@ -139,7 +139,7 @@ public final class Floors {
       if (!(type.create(level) instanceof Mob mob)) {
          return null;
       }
-      int r = Spire.radius(tierOf(run.floor));
+      int r = spire.form().radius(tierOf(run.floor));
       double angle = Math.PI * 2.0 * index / Math.max(1, size) + level.getRandom().nextDouble() * 0.4;
       double radius = Math.max(4.0, r - 10.0 + level.getRandom().nextDouble() * 3.0);
       mob.moveTo(0.5 + Math.cos(angle) * radius, roomY(spire, run.floor), 0.5 + Math.sin(angle) * radius, level.getRandom().nextFloat() * 360.0F, 0.0F);
@@ -237,7 +237,7 @@ public final class Floors {
    /** Out onto the plaza in front of the gate. */
    private static void toPlaza(ServerPlayer player, Spire.State spire) {
       ServerLevel overworld = player.level().getServer().overworld();
-      move(player, overworld, 0.5, spire.base() + 0.1, Spire.radius(0) + 7.5, 180.0F);
+      move(player, overworld, 0.5, spire.base() - spire.form().podium() + 0.1, spire.form().stairFoot() + 3.5, 180.0F);
       Sys.data(player).time("spire.rest", overworld.getGameTime() + 100L);
    }
 

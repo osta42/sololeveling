@@ -7,7 +7,7 @@ package com.sololeveling;
  * The look: a white marble tower in three stages of ten tiers, each stage set back from the one under it; eight
  * buttress fins with gold spines and pinnacles; tall lancet windows of blue glass in gold arches on the eight faces; a
  * gatehouse and stair in the south face; and on top an open crown of eight gold ribs closed round a light, under a
- * needle. Two sizes: GRAND where the world is tall enough (Hollow Crown raises the build limit), LESSER otherwise.
+ * needle. Two sizes: GRAND where the world is tall enough (Hollow Crown raises the build limit; the tower stands on a hill there), LESSER otherwise.
  */
 public final class SpireDesign {
    public static final int TIERS = 10;
@@ -67,8 +67,8 @@ public final class SpireDesign {
       }
    }
 
-   /** 620 blocks from hall floor to tip, 140 across the buttresses' feet. */
-   public static final Form GRAND = new Form(1, 50, 120, new int[] {44, 42, 40, 32, 30, 28, 26, 18, 17, 16}, 70, 78, 4, 7, 6, 30);
+   /** 280 blocks from hall floor to tip, 92 across the buttresses' feet: the tower on the hill in the palace grounds. */
+   public static final Form GRAND = new Form(1, 22, 60, new int[] {30, 29, 28, 23, 22, 21, 20, 15, 14, 13}, 46, 52, 3, 5, 4, 16);
    /** 240 blocks: fits under the normal build limit. */
    public static final Form LESSER = new Form(0, 20, 40, new int[] {26, 25, 24, 21, 20, 19, 18, 15, 14, 13}, 31, 34, 0, 0, 3, 9);
 
