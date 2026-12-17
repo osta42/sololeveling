@@ -92,6 +92,11 @@ public final class Trials {
       return data.level >= next.level ? next : null;
    }
 
+   /** From rank C up a trial is open only to a hunter who has cleared a boss raid of that rank or higher. */
+   public static boolean needsBossRaid(PlayerData data, Rank rank) {
+      return rank.ordinal() >= Rank.C.ordinal() && !Raids.bossRaidCleared(data, rank);
+   }
+
    public static boolean active(ServerPlayer player) {
       return ACTIVE.containsKey(player.getUUID());
    }
@@ -112,6 +117,10 @@ public final class Trials {
       if (level.getDifficulty() == Difficulty.PEACEFUL || now < data.time("trial.retry") && data.time("trial.retry") - now <= RETRY_TICKS) {
          PacketDistributor.sendToPlayer(player, new Net.SystemMessage(Net.SystemMessage.TRIAL_REFUSED, level.getDifficulty() == Difficulty.PEACEFUL ? 0 : 1,
             (int)Math.max(0L, (data.time("trial.retry") - now) / 20L)));
+         return false;
+      }
+      if (needsBossRaid(data, rank)) {
+         PacketDistributor.sendToPlayer(player, new Net.SystemMessage(Net.SystemMessage.TRIAL_REFUSED, 2, rank.ordinal()));
          return false;
       }
       Trial trial = new Trial(player, rank, now + TIME_LIMIT);

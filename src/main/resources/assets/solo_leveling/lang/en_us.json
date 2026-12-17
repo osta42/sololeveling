@@ -472,6 +472,8 @@
   "hud.solo_leveling.trial.wave": "Wave %s / %s  -  %s left",
   "gui.solo_leveling.trial.begin": "RANK %s TRIAL",
   "gui.solo_leveling.trial.running": "IN TRIAL",
+  "gui.solo_leveling.trial.locked": "BOSS RAID: %s",
+  "system.solo_leveling.trial_refused.boss": "Clear a boss raid of rank %s or higher first.",
   "system.solo_leveling.trial.heading": "RANK TRIAL",
   "system.solo_leveling.trial_open": "You may attempt the Rank %s trial.",
   "system.solo_leveling.trial_open.detail": "Press [%s] and begin it beside your rank.",

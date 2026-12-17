@@ -245,13 +245,15 @@ public class StatusScreen extends Screen {
       Rank nextRank = com.sololeveling.Trials.next(data);
       if (nextRank != null) {
          boolean running = data.num("trial.wave") > 0;
-         Component chip = Component.translatable(running ? "gui.solo_leveling.trial.running" : "gui.solo_leveling.trial.begin", nextRank.name());
+         // without the boss raid the chip says what is missing; pressing it has the System explain
+         boolean locked = !running && com.sololeveling.Trials.needsBossRaid(data, nextRank);
+         Component chip = Component.translatable(running ? "gui.solo_leveling.trial.running" : locked ? "gui.solo_leveling.trial.locked" : "gui.solo_leveling.trial.begin", nextRank.name());
          int cx = x + PAD + 44 + this.font.width(Component.translatable("gui.solo_leveling.rank.value", rank.name())) + 6;
          int cw = this.font.width(chip) + 8;
          boolean hovered = !running && this.over(cx, cy + 9, cx + cw, cy + 20);
-         g.fill(cx, cy + 9, cx + cw, cy + 20, Ui.alpha(nextRank.color, running ? 0x18 : hovered ? 0x70 : 0x38));
-         g.renderOutline(cx, cy + 9, cw, 11, Ui.alpha(nextRank.color, running ? 0x60 : 0xFF));
-         Ui.text(g, this.font, chip, cx + 4, cy + 11, running ? Ui.DIM : hovered ? Ui.BRIGHT : nextRank.color);
+         g.fill(cx, cy + 9, cx + cw, cy + 20, Ui.alpha(nextRank.color, running || locked && !hovered ? 0x18 : hovered ? 0x70 : 0x38));
+         g.renderOutline(cx, cy + 9, cw, 11, Ui.alpha(nextRank.color, running || locked ? 0x60 : 0xFF));
+         Ui.text(g, this.font, chip, cx + 4, cy + 11, running ? Ui.DIM : hovered ? Ui.BRIGHT : locked ? Ui.DIM : nextRank.color);
          if (!running) {
             this.hit(cx, cy + 9, cx + cw, cy + 20, shift -> {
                this.action(Actions.RANK_TRIAL, 0, 0);

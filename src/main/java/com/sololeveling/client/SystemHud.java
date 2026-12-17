@@ -180,7 +180,8 @@ final class SystemHud {
          case Net.SystemMessage.TRIAL_REFUSED -> push(new Message(
             Component.translatable("system.solo_leveling.trial.heading"),
             Component.translatable("system.solo_leveling.trial_refused"),
-            Component.translatable(message.a() == 0 ? "system.solo_leveling.trial_refused.peaceful" : "system.solo_leveling.trial_refused.wait", message.b()),
+            message.a() == 2 ? Component.translatable("system.solo_leveling.trial_refused.boss", com.sololeveling.Rank.values()[Math.clamp(message.b(), 0, com.sololeveling.Rank.values().length - 1)].name())
+               : Component.translatable(message.a() == 0 ? "system.solo_leveling.trial_refused.peaceful" : "system.solo_leveling.trial_refused.wait", message.b()),
             SoundEvents.BEACON_DEACTIVATE, 0.9F));
          case Net.SystemMessage.FOG_QUEST -> push(new Message(
             Component.translatable("system.solo_leveling.quest.heading"),
