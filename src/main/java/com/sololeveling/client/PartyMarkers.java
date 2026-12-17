@@ -102,6 +102,8 @@ final class PartyMarkers {
       for (Mark mark : MARKS) {
          draw(g, font, Math.round(mark.sx() * g.guiWidth()), Math.round(mark.sy() * g.guiHeight()), mark);
       }
+      // text is drawn late unless told otherwise: without this a marker's name shows through the boxes drawn after it
+      g.flush();
    }
 
    static void draw(GuiGraphics g, Font font, int x, int y, Mark mark) {

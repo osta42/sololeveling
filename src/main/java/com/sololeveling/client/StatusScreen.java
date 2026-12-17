@@ -733,11 +733,11 @@ public class StatusScreen extends Screen {
          }
          g.fill(x + PAD, ry + 1, x + PAD + 2, ry + 13, rank.color);
          String name = f.name();
-         if (this.font.width(name) > 92) {
-            name = this.font.plainSubstrByWidth(name, 92 - this.font.width("..")) + "..";
+         if (this.font.width(name) > 84) {
+            name = this.font.plainSubstrByWidth(name, 84 - this.font.width("..")) + "..";
          }
          Ui.text(g, this.font, Component.literal(name), x + PAD + 7, ry + 3, Ui.TEXT);
-         Ui.text(g, this.font, Component.translatable("gui.solo_leveling.party.level", f.level(), rank.name()), x + PAD + 106, ry + 3, rank.color);
+         Ui.text(g, this.font, Component.translatable("gui.solo_leveling.party.level.short", f.level(), rank.name()), x + PAD + 98, ry + 3, rank.color);
          Ui.textRight(g, this.font, f.blocks() < 0 ? Component.translatable("gui.solo_leveling.party.invite.far")
             : Component.translatable("hud.solo_leveling.hunt.distance", f.blocks()), right - 58, ry + 3, Ui.DIM);
          this.chip(g, right - 52, ry + 1, 52, Component.translatable("gui.solo_leveling.party.invite." + Math.clamp(f.how(), 0, 2)), f.how() == Net.PartyState.Free.INVITED,
