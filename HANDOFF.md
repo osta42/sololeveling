@@ -83,6 +83,12 @@ State at the end of this session:
 3. The 26.2 instance `New instance (1)` stays as it is, as a fallback. Solo Leveling 2.9.3 is installed there. It was never launched after 2026-12-16's changes.
 4. Owner's advice asked and given: use Fable for the backport, a fresh session to keep cost down, batch requests.
 
+## Owner's direction, 2026-12-17 (later): tower signed off, order of work
+- **Spire tower signed off.** The owner says it "looks perfect" and "I like it": the 280-block tower stays as built (the open question on a smaller tower is closed). The tower's pictures and the ground on the palace terraces are final.
+- **Order of work now:** finish the custom mods and core gameplay first (the remaining features in the O-list of DESIGN.md), then tune configs and balance. Polish of the Hollow Crown environments comes after that, one environment at a time, each directed by the owner.
+- **Still a rule:** each remaining feature gets its own AskUserQuestion quiz before it is built (the owner's rule from 2026-12-17). Nothing is built on a reading of the plan alone.
+- **Balance and config tuning need the owner playing the pack** (spark profile, enemy levels, rewards), so that step waits for their play notes.
+
 ## Hollow Crown: the new Spire (tower and floor menu built 2026-12-17; branch `claude/hollowcrown-spire-c97527`, PR osta42/sololeveling#1)
 Section owner: the Spire session. Stays in `src/` (Solo Leveling); touches nothing under `hollowcrown/src`.
 
