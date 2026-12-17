@@ -826,32 +826,43 @@ public final class SelfTest {
    }
 
    private void spire(ServerLevel level, FakePlayer player, PlayerData data) {
-      this.check("the Spire tapers from 26 blocks at the foot to 13 at the top", Spire.radius(0) == 26 && Spire.radius(4) == 20 && Spire.radius(9) == 13 && Spire.floorOf(3) == 60);
-      this.check("walls, open rooms and nothing beyond the plaza", Spire.part(26, 3, 0) == Spire.Part.WALL || Spire.part(26, 3, 0) == Spire.Part.WALL_ALT);
-      this.check("a room is open and its floor is paved", Spire.part(10, 3, 2) == Spire.Part.AIR && Spire.part(0, 0, 0) == Spire.Part.DAIS
-         && Spire.part(10, 0, 2) != Spire.Part.AIR && Spire.part(40, 3, 0) == Spire.Part.NONE && Spire.part(0, 300, 0) == Spire.Part.NONE);
-      this.check("the gate is in the south face of the first tier only, seven wide with steps up to it", Spire.part(0, 2, 26) == Spire.Part.AIR
-         && Spire.part(3, 7, 25) == Spire.Part.AIR && Spire.part(4, 3, 26) == Spire.Part.PILLAR && Spire.part(0, 2, -26) != Spire.Part.AIR
-         && Spire.part(0, 22, 25) != Spire.Part.AIR && Spire.part(2, 0, 31) == Spire.Part.STEP && Spire.part(2, 0, 29) == Spire.Part.PORCH);
-      this.check("windows glow on the eight faces", Spire.part(26, 8, 0) == Spire.Part.WINDOW && Spire.part(0, 28, -25) == Spire.Part.WINDOW
-         && Spire.part(26, 3, 0) != Spire.Part.WINDOW && Spire.part(26, 8, 1) == Spire.Part.FRAME);
-      this.check("a needle tops the crown", Spire.part(0, Spire.BODY + Spire.CROWN - 1, 0) == Spire.Part.BEACON && Spire.part(0, Spire.BODY + 5, 0) != Spire.Part.NONE
-         && Spire.part(0, Spire.BODY, 5) == Spire.Part.ROOF);
+      SpireDesign.Form f = SpireDesign.LESSER;
+      SpireDesign.Form g = SpireDesign.GRAND;
+      this.check("the lesser Spire tapers from 26 blocks at the foot to 13 at the top, 240 tall; the grand one is 280", f.radius(0) == 26 && f.radius(9) == 13
+         && f.floorOf(3) == 60 && f.height() == 240 && g.height() == 280 && g.radius(0) > f.radius(0));
+      this.check("walls, open rooms and nothing beyond the plaza", SpireDesign.part(f, 24, 3, 10) == SpireDesign.Part.WALL
+         && SpireDesign.part(g, 28, 3, 11) == SpireDesign.Part.WALL);
+      this.check("a room is open and its floor is paved", SpireDesign.part(f, 10, 3, 2) == SpireDesign.Part.AIR && SpireDesign.part(f, 0, 0, 0) == SpireDesign.Part.DAIS_CORE
+         && SpireDesign.part(f, 10, 0, 2) != SpireDesign.Part.AIR && SpireDesign.part(f, 40, 3, 0) == SpireDesign.Part.NONE
+         && SpireDesign.part(f, 0, 300, 0) == SpireDesign.Part.NONE && SpireDesign.part(g, 12, 4, 3) == SpireDesign.Part.AIR);
+      this.check("the gate is in the south face of the first tier only, with steps up to it", SpireDesign.part(f, 0, 2, 26) == SpireDesign.Part.AIR
+         && SpireDesign.part(f, 0, 2, -26) != SpireDesign.Part.AIR && SpireDesign.part(f, 0, 22, 25) != SpireDesign.Part.AIR
+         && SpireDesign.part(f, 2, 0, 29) == SpireDesign.Part.STEP && SpireDesign.part(f, 2, 0, 27) == SpireDesign.Part.FLOOR_A
+         && SpireDesign.part(g, 0, 3, 30) == SpireDesign.Part.AIR && SpireDesign.part(g, 0, 3, 33) == SpireDesign.Part.AIR
+         && SpireDesign.part(g, 2, -3, g.stairFoot()) == SpireDesign.Part.STEP);
+      this.check("blue windows on the eight faces, lit from behind", SpireDesign.part(f, 26, 8, 0) == SpireDesign.Part.GLASS
+         && SpireDesign.part(f, 25, 8, 0) == SpireDesign.Part.GLOW && SpireDesign.part(f, 0, 28, -25) == SpireDesign.Part.GLASS
+         && SpireDesign.part(f, 26, 8, 3) == SpireDesign.Part.FRAME);
+      this.check("a needle tops the crown", SpireDesign.part(f, 0, f.height() - 1, 0) == SpireDesign.Part.ROD && SpireDesign.part(f, 0, f.body(), 5) == SpireDesign.Part.ROOF
+         && SpireDesign.part(g, 0, g.height() - 1, 0) == SpireDesign.Part.ROD && SpireDesign.part(g, 0, g.height(), 0) == SpireDesign.Part.NONE);
       int cx = 480;
       int cz = 480;
-      int base = Spire.baseFor(level, cx, cz);
+      int base = Spire.baseFor(level, f, Spire.groundAt(level, cx, cz));
       long began = System.nanoTime();
-      Spire.raiseNow(level, cx, cz, base);
+      Spire.raiseNow(level, f, cx, cz, base);
       long ms = (System.nanoTime() - began) / 1000000L;
       net.minecraft.core.BlockPos.MutableBlockPos pos = new net.minecraft.core.BlockPos.MutableBlockPos();
-      this.check("the Spire is raised whole in the world (" + ms + " ms, ground floor y " + base + ")", base >= Spire.MIN_BASE && base <= Spire.MAX_BASE
-         && level.getBlockState(pos.set(cx, base, cz)).is(net.minecraft.world.level.block.Blocks.CHISELED_DEEPSLATE)
+      this.check("the Spire is raised whole in the world (" + ms + " ms, hall floor y " + base + ")", base >= Spire.MIN_BASE && base <= Spire.MAX_BASE
+         && level.getBlockState(pos.set(cx, base, cz)).is(net.minecraft.world.level.block.Blocks.SEA_LANTERN)
          && level.getBlockState(pos.set(cx + 10, base + 3, cz + 2)).isAir()
-         && level.getBlockState(pos.set(cx + 26, base + 8, cz)).is(net.minecraft.world.level.block.Blocks.SEA_LANTERN)
-         && level.getBlockState(pos.set(cx, base + Spire.BODY + Spire.CROWN - 1, cz)).is(net.minecraft.world.level.block.Blocks.PEARLESCENT_FROGLIGHT)
+         && level.getBlockState(pos.set(cx + 26, base + 8, cz)).is(net.minecraft.world.level.block.Blocks.BLUE_STAINED_GLASS)
+         && level.getBlockState(pos.set(cx, base + f.height() - 1, cz)).is(net.minecraft.world.level.block.Blocks.END_ROD)
          && level.getBlockState(pos.set(cx, base + 2, cz + 26)).isAir());
-      this.check("the Spire and its plaza cannot be touched; the land beside them can", Spire.covers(70, 5, 100, 5) && Spire.covers(70, 28, 60, 0)
-         && !Spire.covers(70, 40, 100, 0) && !Spire.covers(70, 0, 400, 0) && !Spire.covers(Spire.State.UNSET, 0, 70, 0));
+      this.check("the Spire and its plaza cannot be touched; the land beside them can", Spire.covers(f, 70, 5, 100, 5) && Spire.covers(f, 70, 28, 60, 0)
+         && !Spire.covers(f, 70, 40, 100, 0) && !Spire.covers(f, 70, 0, 400, 0) && !Spire.covers(f, Spire.State.UNSET, 0, 70, 0)
+         && Spire.covers(g, 170, 50, 170, 0) && !Spire.covers(g, 170, 54, 170, 0));
+      this.check("a world with the normal build limit gets the lesser Spire", Spire.formFor(level, 300) == f
+         && (Spire.formFor(level, 20) == g) == (20 + g.podium() + g.height() <= level.getMaxBuildHeight()));
       Spire.State state = Spire.state(level.getServer().overworld());
       this.check("the centre of the test world has no Spire unless one is asked for", !state.raised() && !state.complete());
    }
@@ -866,12 +877,13 @@ public final class SelfTest {
       Spire.State spire = Spire.state(overworld);
       net.minecraft.world.phys.Vec3 home = player.position();
       int levelWas = data.level;
-      spire.base = Spire.baseFor(overworld, 0, 0);
-      Spire.raiseNow(overworld, 0, 0, spire.base);
-      spire.next = Spire.BODY + Spire.CROWN;
+      spire.begin(SpireDesign.LESSER, Spire.baseFor(overworld, SpireDesign.LESSER, Spire.groundAt(overworld, 0, 0)));
+      Spire.raiseNow(overworld, SpireDesign.LESSER, 0, 0, spire.base);
+      spire.finish();
       Sys.setLevel(player, 120);
       data.num("spire.floor", 0);
       player.setPos(0.5, spire.base + 1.0, 0.5);
+      this.check("the menu cannot send a hunter past the floor after their last clear", !Floors.start(player, 3) && !Floors.start(player, 0) && Floors.floor(player) == 0);
       this.check("the climb starts on floor 1 with three creatures of level 101", Floors.start(player) && Floors.floor(player) == 1 && Floors.mobs(player).size() == 3
          && Mobs.level(Floors.mobs(player).get(0)) == 101 && data.num("spire.now") == 1);
       for (net.minecraft.world.entity.Mob mob : Floors.mobs(player)) {
@@ -886,7 +898,7 @@ public final class SelfTest {
       var death = new net.neoforged.neoforge.event.entity.living.LivingDeathEvent(player, level.damageSources().generic());
       Floors.onDeath(death);
       this.check("a hunter who falls is thrown out alive and keeps the floors under them (z " + (int)player.getZ() + ")", death.isCanceled() && Floors.floor(player) == 0
-         && Floors.cleared(player) == 1 && player.getHealth() > 1.0F && data.num("spire.now") == 0 && player.getZ() > Spire.radius(0));
+         && Floors.cleared(player) == 1 && player.getHealth() > 1.0F && data.num("spire.now") == 0 && player.getZ() > spire.form().radius(0));
       data.num("spire.floor", 9);
       data.time("spire.rest", 0L);
       player.setPos(0.5, spire.base + 1.0, 0.5);
@@ -904,16 +916,22 @@ public final class SelfTest {
       Floors.skipRest(player);
       Floors.stepNow(player);
       this.check("floor 11 is in the second tier and the hunter is carried up to it (y " + (int)(player.getY() - spire.base) + ")", Floors.floor(player) == 11
-         && Math.abs(player.getY() - (spire.base + Spire.TIER_HEIGHT + 1.0)) < 0.5);
+         && Math.abs(player.getY() - (spire.base + spire.form().tierHeight() + 1.0)) < 0.5);
       player.setPos(60.5, player.getY(), 0.5);
       Floors.stepNow(player);
       this.check("leaving the room ends the climb", Floors.floor(player) == 0 && Floors.cleared(player) == 10);
+      data.time("spire.rest", 0L);
+      player.setPos(0.5, spire.base + 1.0, 0.5);
+      Floors.enter(player, 4);
+      boolean again = Floors.floor(player) == 4;
+      Floors.eject(player, "left");
+      Floors.enter(player, 12);
+      this.check("from the dais the menu takes a hunter back to a cleared floor, and not to a locked one", again && Floors.floor(player) == 0 && Floors.cleared(player) == 10);
       player.getInventory().clearContent();
       player.removeAllEffects();
       player.setHealth(player.getMaxHealth());
       data.num("spire.floor", 0);
-      spire.base = Spire.State.UNSET;
-      spire.next = -Spire.FOUNDATION;
+      spire.clear();
       Sys.setLevel(player, levelWas);
       player.setPos(home.x, home.y, home.z);
    }

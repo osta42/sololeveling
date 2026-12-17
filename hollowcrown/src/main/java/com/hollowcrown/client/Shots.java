@@ -46,12 +46,45 @@ public final class Shots {
       return new View(name, r * Math.cos(a), up, r * Math.sin(a), true, yaw, pitch);
    }
 
+   /** A view from x, up, z (up is blocks above the ground there) towards the point tx, ty, tz. */
+   private static View look(String name, double x, double up, double z, double tx, double ty, double tz) {
+      double eye = com.hollowcrown.Terrain.height((int) x, (int) z) + up, dx = tx - x, dz = tz - z;
+      float yaw = (float) Math.toDegrees(Math.atan2(-dx, dz));
+      float pitch = (float) -Math.toDegrees(Math.atan2(ty - eye, Math.sqrt(dx * dx + dz * dz)));
+      return new View(name, x, up, z, true, yaw, pitch);
+   }
+
    // yaw: 0 looks south (+z), 90 west, 180 north, -90 east
    // pitch: below 0 looks UP, above 0 looks down
    private static final View[] ALL_VIEWS = {
          new View("valley-from-south", 0, 300, 700, false, 180, 30),
          new View("valley-forest", -430, 4, 40, true, -90, -4),
          new View("palace-west-gate", -352, 12, 6, true, -90, 4),
+         // the palace
+         look("palace-gate-front", -336, 12, 0, -300, 120, 0),
+         look("palace-gate-side", -345, 16, 52, -302, 118, 0),
+         look("palace-gate-close", -324, 4, 10, -304, 116, 0),
+         look("palace-wall", -338, 14, -40, -270, 112, -140),
+         look("palace-corner-tower", -262, 22, -262, -209, 122, -209),
+         look("palace-from-above", -390, 75, -70, -296, 112, -10),
+         look("palace-inside-wall", -248, 8, 30, -296, 112, -10),
+         look("palace-avenue", -272, 6, 0, -185, 110, 0),
+         look("palace-inner-arch", -222, 5, 9, -185, 111, 0),
+         look("palace-re-colonnade", -212, 7, -58, -176, 105, -52),
+         look("palace-hill-from-arch", -172, 8, 0, -60, 150, 0),
+         look("palace-hill-stair", -160, 20, 34, -90, 140, 0),
+         look("palace-hill-walls", -196, 30, 70, -70, 140, 30),
+         look("palace-tier-garden", -100, 17, -104, -60, 114, -131),
+         look("palace-re-hall-front", 22, 47, -78, 50, 148, -64),
+         look("palace-hall-inside", 54, 39, -64, 93, 143, -64),
+         look("palace-hall-side", 80, 50, -22, 72, 146, -64),
+         look("palace-hall-ruined", -112, 60, -108, -72, 140, -64),
+         look("palace-summit-view", -56, 76, 6, -300, 112, 0),
+         look("palace-garden-water", 136, 16, 136, 171, 101, 171),
+         look("palace-garden-dry", -132, 12, -160, -171, 102, -171),
+         look("palace-ruin", 212, 12, -72, 245, 103, -95),
+         look("palace-re-overview", -255, 88, 255, -20, 118, 20),
+         look("palace-re-overview-south", 0, 86, 345, 0, 125, 0),
          new View("great-lake", 520, 60, 40, true, 180, 22),
          new View("river", -330, 30, 560, true, 150, 25),
          new View("greywaste-camp", -2228, 9, 10, true, -90, 6),
@@ -123,6 +156,18 @@ public final class Shots {
          return;
       }
       View view = VIEWS[i];
+      // the owner may be at the computer: a click or a key must not pause the run, turn the camera or hold the cursor
+      if (mc.screen != null) {
+         mc.setScreen(null);
+      }
+      mc.mouseHandler.releaseMouse();
+      if (phase > 0) {
+         mc.player.setYRot(view.yaw);
+         mc.player.setXRot(view.pitch);
+         mc.player.yRotO = view.yaw;
+         mc.player.xRotO = view.pitch;
+         mc.player.setDeltaMovement(0, 0, 0);
+      }
       if (phase == 0) {
          mc.options.hideGui = true;
          mc.options.renderDistance().set(view.name.startsWith("far") ? 12 : 32);

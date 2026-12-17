@@ -114,6 +114,21 @@ public final class Net {
       }
    }
 
+   /** Server to client: open the Spire's floor menu. cleared = the floors the hunter has cleared. */
+   public record SpireMenu(int cleared) implements CustomPacketPayload {
+      public static final Type<SpireMenu> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(SoloLeveling.MODID, "spire_menu"));
+      public static final StreamCodec<RegistryFriendlyByteBuf, SpireMenu> STREAM_CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, SpireMenu::cleared, SpireMenu::new);
+
+      @Override
+      public Type<SpireMenu> type() {
+         return TYPE;
+      }
+   }
+
+   /** Set by the client entry point: opens the floor menu. */
+   public static java.util.function.IntConsumer clientMenu = cleared -> {
+   };
+
    /** Set by the client entry point; a dedicated server never receives the packet. */
    public static java.util.function.Consumer<SystemMessage> client = message -> {
    };
@@ -132,5 +147,6 @@ public final class Net {
          }
       });
       registrar.playToClient(SystemMessage.TYPE, SystemMessage.STREAM_CODEC, (payload, context) -> client.accept(payload));
+      registrar.playToClient(SpireMenu.TYPE, SpireMenu.STREAM_CODEC, (payload, context) -> clientMenu.accept(payload.cleared()));
    }
 }
