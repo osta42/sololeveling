@@ -42,7 +42,7 @@ public class StatusScreen extends Screen {
    private static final long OPEN_MS = 160L;
 
    public enum Page {
-      STATUS, SKILLS, QUESTS, JOB, SHADES, MASTERY, WORK;
+      STATUS, SKILLS, QUESTS, JOB, SHADES, MASTERY, WORK, GUIDE;
 
       Component label() {
          return Component.translatable("gui.solo_leveling.tab." + this.name().toLowerCase(Locale.ROOT));
@@ -150,6 +150,7 @@ public class StatusScreen extends Screen {
          case SHADES -> this.shadesPage(g, data, x, y);
          case MASTERY -> this.masteryPage(g, data, x, y);
          case WORK -> this.workPage(g, data, x, y);
+         case GUIDE -> this.guidePage(g, x, y);
       }
 
       if (unfolding) {
@@ -369,6 +370,42 @@ public class StatusScreen extends Screen {
    static String trim(double value) {
       double rounded = Math.round(value * 10.0) / 10.0;
       return rounded == Math.rint(rounded) ? Long.toString((long)rounded) : String.format(Locale.ROOT, "%.1f", rounded);
+   }
+
+   // ---------------------------------------------------------------- guide
+
+   /** One line of the guide: a name in its colour and what it is. */
+   private int guideLine(GuiGraphicsExtractor g, int x, int y, Component name, int color, Component text) {
+      Ui.text(g, this.font, name, x + PAD, y, color);
+      Ui.text(g, this.font, text, x + PAD + 72, y, Ui.DIM);
+      return y + 11;
+   }
+
+   private int guideHeading(GuiGraphicsExtractor g, int x, int y, String key) {
+      Ui.text(g, this.font, Component.translatable(key), x + PAD, y + 2, Ui.CYAN);
+      Ui.divider(g, x + PAD + this.font.width(Component.translatable(key)) + 6, x + W - PAD, y + 6);
+      return y + 14;
+   }
+
+   private void guidePage(GuiGraphicsExtractor g, int x, int y) {
+      int cy = y + TOP - 4;
+      cy = this.guideHeading(g, x, cy, "gui.solo_leveling.guide.moves");
+      String[] moves = {"dodge", "slide", "air_step", "plunge", "parry", "launcher"};
+      for (String move : moves) {
+         Component key = move.equals("dodge") ? SoloLevelingClient.DODGE.getTranslatedKeyMessage()
+            : move.equals("parry") ? SoloLevelingClient.PARRY.getTranslatedKeyMessage() : Component.empty();
+         cy = this.guideLine(g, x, cy, Component.translatable("gui.solo_leveling.guide." + move), Ui.TEXT,
+            Component.translatable("gui.solo_leveling.guide." + move + ".desc", key));
+      }
+      cy = this.guideHeading(g, x, cy, "gui.solo_leveling.guide.affixes");
+      for (com.sololeveling.Affixes.Affix affix : com.sololeveling.Affixes.Affix.values()) {
+         cy = this.guideLine(g, x, cy, Component.translatable(affix.key()), affix.color, Component.translatable(affix.key() + ".desc"));
+      }
+      cy = this.guideHeading(g, x, cy, "gui.solo_leveling.guide.world");
+      for (String topic : new String[]{"hunts", "meals", "jobs"}) {
+         cy = this.guideLine(g, x, cy, Component.translatable("gui.solo_leveling.guide." + topic), Ui.TEXT,
+            Component.translatable("gui.solo_leveling.guide." + topic + ".desc"));
+      }
    }
 
    // ---------------------------------------------------------------- work

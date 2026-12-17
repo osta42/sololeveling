@@ -401,6 +401,41 @@ public final class SelfTest {
       this.check("the landing hits what stands around it (" + struck + ", " + (dummyHealth - dummy.getHealth()) + ")", struck >= 1 && dummy.getHealth() < dummyHealth
          && !Combat.plunging(player));
       dummy.discard();
+      // ---- slide, launcher
+      data.num("stamina.used", 0);
+      data.time("stamina.t", 0L);
+      player.setOnGround(true);
+      player.setSprinting(true);
+      player.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+      this.check("a sprinting dodge forwards is a slide, and faster", Combat.slides(player, 0) && !Combat.slides(player, 180) && Combat.dodge(player, 0)
+         && player.getDeltaMovement().horizontalDistance() > 1.25);
+      player.setSprinting(false);
+      this.check("without the sprint it is a dodge", !Combat.slides(player, 0));
+      var thrown = EntityTypes.HUSK.create(level, EntitySpawnReason.COMMAND);
+      thrown.snapTo(player.getX(), player.getY(), player.getZ() + 2.0, 0.0F, 0.0F);
+      level.addFreshEntity(thrown);
+      Mobs.setLevel(thrown, 60);
+      float postureWas = Combat.posture(thrown);
+      player.setYRot(0.0F);
+      this.check("a slide bowls into what stands ahead", Combat.bowl(player, 0.0) >= 1 && Combat.posture(thrown) > postureWas);
+      Combat.endStagger(thrown);
+      data.num("stamina.used", 0);
+      data.time("stamina.t", 0L);
+      data.time("launch.cd", 0L);
+      this.check("a launcher throws the creature up, for 20 stamina", Combat.launcher(player, thrown) && thrown.getDeltaMovement().y > 0.8 && Combat.juggled(thrown)
+         && Combat.stamina(data, level.getGameTime()) == 80.0F);
+      this.check("and not again at once", !Combat.launcher(player, thrown));
+      var airHit = new net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent(thrown,
+         new net.neoforged.neoforge.common.damagesource.DamageContainer(level.damageSources().playerAttack(player), 10.0F));
+      Combat.onJuggle(airHit);
+      this.check("a thrown creature takes a quarter more in the air", airHit.getAmount() == 12.5F);
+      thrown.setOnGround(true);
+      var groundHit = new net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent(thrown,
+         new net.neoforged.neoforge.common.damagesource.DamageContainer(level.damageSources().playerAttack(player), 10.0F));
+      Combat.onJuggle(groundHit);
+      this.check("and the usual once it lands", groundHit.getAmount() == 10.0F);
+      thrown.discard();
+      data.time("launch.cd", 0L);
       Skills.IFRAMES.remove(player.getUUID());
 
       // ---- parry

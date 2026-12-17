@@ -138,6 +138,9 @@ public final class Combat {
          boolean melee = event.getSource().getDirectEntity() == player;
          float factor = melee ? weaponFactor(Mastery.of(player.getMainHandItem())) : 0.5F;
          addPosture(event.getEntity(), event.getHealthDamage() * factor, player);
+         if (melee && player.isShiftKeyDown() && player.onGround()) {
+            launcher(player, event.getEntity());
+         }
       }
    }
 
@@ -255,7 +258,13 @@ public final class Combat {
       data.num("stamina.used", Math.round(STAMINA_MAX - (stamina - cost)));
       data.time("stamina.t", now);
       double yaw = Math.toRadians(player.getYRot() + angle);
-      Skills.launch(player, new Vec3(-Math.sin(yaw) * 0.95, 0.14, Math.cos(yaw) * 0.95));
+      if (slides(player, angle)) {
+         // a sprinting dodge forwards is a slide: faster, lower, and it bowls into what is in the way
+         Skills.launch(player, new Vec3(-Math.sin(yaw) * SLIDE_SPEED, 0.08, Math.cos(yaw) * SLIDE_SPEED));
+         bowl(player, yaw);
+      } else {
+         Skills.launch(player, new Vec3(-Math.sin(yaw) * 0.95, 0.14, Math.cos(yaw) * 0.95));
+      }
       Skills.IFRAMES.put(player.getUUID(), now + DODGE_IFRAMES);
       player.level().sendParticles(ParticleTypes.POOF, player.getX(), player.getY() + 0.2, player.getZ(), 6, 0.2, 0.05, 0.2, 0.01);
       player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 0.5F, 1.9F);
@@ -409,5 +418,91 @@ public final class Combat {
    public static void onLogout(net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent event) {
       AIR_STEPPED.remove(event.getEntity().getUUID());
       PLUNGING.remove(event.getEntity().getUUID());
+   }
+
+   // ---------------------------------------------------------------- slide, launcher
+
+   public static final double SLIDE_SPEED = 1.3;
+   /** The share of its posture a creature in the way of a slide loses. */
+   public static final float SLIDE_POSTURE = 0.3F;
+   public static final int LAUNCH_COST = 20;
+   public static final long LAUNCH_COOLDOWN = 100L;
+   public static final long JUGGLE_TICKS = 50L;
+   public static final float JUGGLE_FACTOR = 1.25F;
+   /** Creatures a launcher threw, and the tick the bonus on them ends. */
+   private static final Map<UUID, Long> JUGGLED = new HashMap<>();
+
+   /** Whether a dodge at this angle by this hunter is a slide: sprinting, and going forwards. */
+   public static boolean slides(ServerPlayer player, int angle) {
+      return player.isSprinting() && (angle <= 20 || angle >= 340);
+   }
+
+   /** A slide bowls into what is in its way: posture off each creature within four blocks ahead, and a shove aside. */
+   static int bowl(ServerPlayer player, double yaw) {
+      Vec3 ahead = new Vec3(-Math.sin(yaw), 0.0, Math.cos(yaw));
+      Vec3 middle = player.position().add(ahead.scale(2.2));
+      int hit = 0;
+      for (LivingEntity target : player.level().getEntitiesOfClass(LivingEntity.class,
+         new net.minecraft.world.phys.AABB(middle, middle).inflate(2.4, 1.2, 2.4),
+         e -> e instanceof Mob && e.isAlive() && !Shades.isShade(e))) {
+         Vec3 to = target.position().subtract(player.position());
+         double along = to.x * ahead.x + to.z * ahead.z;
+         double across = to.x * ahead.z - to.z * ahead.x;
+         if (along < -0.5 || along > 4.5 || Math.abs(across) > 1.4) {
+            continue;
+         }
+         addPosture(target, maxPosture(target) * SLIDE_POSTURE, player);
+         double side = across >= 0.0 ? 1.0 : -1.0;
+         target.push(ahead.z * side * 0.45, 0.2, -ahead.x * side * 0.45);
+         hit++;
+      }
+      return hit;
+   }
+
+   /**
+    * A launcher: a melee hit landed while sneaking on the ground throws the creature into the air. Bosses are too heavy.
+    * Returns true if it went up.
+    */
+   public static boolean launcher(ServerPlayer player, LivingEntity target) {
+      PlayerData data = Sys.data(player);
+      long now = player.level().getGameTime();
+      long ready = data.time("launch.cd");
+      if (!(target instanceof Mob) || !target.isAlive() || Events.category(target) == Events.Category.BOSS || Shades.isShade(target)
+         || now < ready && ready - now <= LAUNCH_COOLDOWN || !spend(player, data, LAUNCH_COST)) {
+         return false;
+      }
+      data.time("launch.cd", now + LAUNCH_COOLDOWN);
+      Vec3 away = target.position().subtract(player.position()).multiply(1.0, 0.0, 1.0);
+      away = away.lengthSqr() < 1.0E-4 ? Vec3.ZERO : away.normalize().scale(0.15);
+      target.setDeltaMovement(away.x, 0.85, away.z);
+      target.hurtMarked = true;
+      target.setOnGround(false);
+      JUGGLED.put(target.getUUID(), now + JUGGLE_TICKS);
+      player.level().sendParticles(ParticleTypes.SWEEP_ATTACK, target.getX(), target.getY() + target.getBbHeight() * 0.5, target.getZ(), 2, 0.2, 0.3, 0.2, 0.0);
+      player.level().playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, SoundSource.PLAYERS, 0.8F, 0.7F);
+      player.syncData(SoloLeveling.DATA);
+      return true;
+   }
+
+   public static boolean juggled(LivingEntity target) {
+      Long until = JUGGLED.get(target.getUUID());
+      return until != null && target.level().getGameTime() < until && !target.onGround();
+   }
+
+   /** A creature a launcher threw takes a quarter more from the hunter while it is still in the air. */
+   @SubscribeEvent
+   public static void onJuggle(LivingIncomingDamageEvent event) {
+      if (JUGGLED.isEmpty() || !(event.getSource().getEntity() instanceof ServerPlayer)) {
+         return;
+      }
+      LivingEntity target = event.getEntity();
+      if (juggled(target)) {
+         event.setAmount(event.getAmount() * JUGGLE_FACTOR);
+      } else if (JUGGLED.containsKey(target.getUUID()) && target.level().getGameTime() >= JUGGLED.get(target.getUUID())) {
+         JUGGLED.remove(target.getUUID());
+      }
+      if (JUGGLED.size() > 64) {
+         JUGGLED.clear();
+      }
    }
 }

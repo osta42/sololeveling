@@ -50,6 +50,13 @@ The owner asked for dual wielding "like SAO". Two-weapon attacks themselves come
 - The Skills page rows are 21 px apart so six fit. Server self-test 180 passed, client 235 passed; the Skills page screenshot was reviewed.
 - Not seen: the burst in real play (animation is a plain arm swing per cut), and balance.
 
+## Slide, launcher, Guide page (2026-12-16, version 2.5.0, installed)
+- `Combat.slides/bowl`: a dodge forwards while sprinting goes at 1.3 instead of 0.95 and takes 30% of max posture off each creature within 4 blocks ahead.
+- `Combat.launcher`: a melee hit while sneaking on the ground throws a non-boss creature up (20 stamina, 5 s cooldown `launch.cd`); `onJuggle` gives the hunter +25% on it until it lands or 2.5 s pass.
+- `StatusScreen.Page.GUIDE`: eighth tab listing moves (with the bound keys), affixes and the world systems. Tabs now read STATS SKILLS QUEST JOB SHADE ARMS WORK GUIDE; there is no room for a ninth. Screenshot `sl-page-guide-scale3.png` reviewed before the last two renames (same total width).
+- Server self-test 231, client 237.
+- Owner note: they turned one monitor off and asked for test windows there. Windows then lists a single display, so a window cannot be sent to it; ask them to leave it on if that matters.
+
 ## HUD check of the batch (2026-12-16, version 2.4.1, installed)
 Client self-test run with the owner's yes (236 passed). `sl-hud-combat-scale3.png` now shows a real hunt (tracker under the trial box), two affixes under the target frame and the Well Fed timer; all reviewed. The tracker's rotating arrow looked ragged and was replaced by a small square scope with a pip on its rim. The note below that the batch's HUD is unseen no longer holds.
 

@@ -113,7 +113,7 @@ Quiz answers: hunter power climb; difficulty 5 of 10; steady progression; items 
 | O5 | Jobs+ feeds the System: progress in any Jobs+ job pays System XP (`JobsPlus`, read by reflection once a second; no mixin, no compile dependency) | done in 2.2.2 |
 | O6 | Puffish Skills: one skill point in every tree per 5 System levels (`PuffishLink`, reflection, set not added). Intelligence already raised spell power (`Stat.INTELLIGENCE`) | done in 2.4.0; Puffish part never run against the real mod |
 | O7 | Hunts: marked targets every 20 minutes, calamities every fourth, tracker on the HUD. The pack's big bosses (World Bosses, BOMD) are not hunt targets yet | done in 2.3.0 and 2.4.0; not seen in play |
-| O8 | Combat movement: air step (jump again in the air) and plunge (sneak in the air, landing blast). Still open: slide, launcher, charged heavy | first two done in 2.4.0 |
+| O8 | Combat movement: air step, plunge, slide (sprinting dodge forwards), launcher (hit while sneaking; thrown creatures take +25% in the air). A charged heavy was left out: Better Combat owns the attack input | done in 2.4.0 and 2.5.0; not played |
 | O9 | Affixes: Swift, Armored, Vampiric, Regenerating, Volatile, Chilling; rolled by 8% of monsters, 45% of elites, 50% of bosses, every mark | done in 2.4.0 |
 | O10 | Meals: food worth 6+ hunger gives +10% System XP, 10+ gives +20%, 30 s per hunger point, 10 min at most | done in 2.4.0 |
 | O11 | Performance: profile with Spark during play before cutting anything | needs the owner playing |
