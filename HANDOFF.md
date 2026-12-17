@@ -53,6 +53,7 @@ The owner asked for dual wielding "like SAO". Two-weapon attacks themselves come
 ## Pack overhaul begins: Work, and enemies at the hunter's level (2026-12-16, version 2.2.0, installed)
 See "Pack overhaul" at the end of DESIGN.md for the owner's brief and the step table. The owner said the instance may be adjusted freely for it (back up, rename to `.jar.disabled`, game closed); downloads still need a yes.
 - Instance: `assortedfloatingislands`, `lost-sky-islands`, `MoogsSoaringStructures` and `hostile-mobs-improve-over-time` disabled (backups in `backups/mods-2026-12-16-c/`).
+- Instance, later the same day: Biomes O' Plenty, Moog's Bountiful Structures (it requires BOP) and TerraBlender disabled at the owner's request (backups in `backups/mods-2026-12-16-d/`). The owner said the old "New World" save was a test; it will show holes where BOP blocks were, so they should start a fresh world.
 - `Work`: five trades (Mining, Logging, Farming, Fishing, Cooking). A unit of work gives trade points and System XP (`Work.xp`, grows 10% a hunter level to 100). Trade level = sqrt(points / 60), to 10. Perks: +2% block breaking speed a level (Mining, Logging), 4% a level chance of a second harvest, +0.2 luck a level, +0.4 healing a level from food. Feedback is an action-bar line and a chat line on level-up; there is no screen for it yet.
 - `Mobs`: a creature's base level is the hunter's level (was 80%), rolled 80% to 140% (was 60% to 140%).
 - Server self-test 194 passed. Nothing here has been seen in play.

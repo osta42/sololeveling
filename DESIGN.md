@@ -117,4 +117,4 @@ Quiz answers: hunter power climb; difficulty 5 of 10; steady progression; items 
 | O9 | Elite modifiers so strong enemies differ, not only in numbers | planned |
 | O10 | Meals give short System buffs | planned |
 | O11 | Performance: profile with Spark during play before cutting anything | needs the owner playing |
-| O12 | World generation: the owner asked which fantasy mod is best; adding one is a download and needs their yes | waiting on owner |
+| O12 | World generation: Biomes O' Plenty removed 2026-12-16 (owner's call; old world was a test). Tectonic stays. Terralith suggested; it is a download and needs the owner's yes | waiting on owner |
