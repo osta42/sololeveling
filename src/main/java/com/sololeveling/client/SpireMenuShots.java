@@ -20,7 +20,7 @@ import net.minecraft.util.FormattedCharSequence;
 final class SpireMenuShots {
    private static final String[] KEYS = {"gui.solo_leveling.spire.first", "gui.solo_leveling.spire.first.waiting", "gui.solo_leveling.spire.first.taken",
       "gui.solo_leveling.spire.family", "gui.solo_leveling.spire.twist", "gui.solo_leveling.spire.key.guardian", "gui.solo_leveling.spire.key.elite",
-      "gui.solo_leveling.spire.key.cleared", "gui.solo_leveling.spire.key.waiting", "gui.solo_leveling.spire.mine", "gui.solo_leveling.spire.party",
+      "gui.solo_leveling.spire.key.waiting", "gui.solo_leveling.spire.mine", "gui.solo_leveling.spire.party",
       "gui.solo_leveling.spire.party.going", "gui.solo_leveling.spire.party.checking", "gui.solo_leveling.spire.party.hall",
       "gui.solo_leveling.spire.party.away", "gui.solo_leveling.spire.party.offline", "gui.solo_leveling.spire.party.solo",
       "gui.solo_leveling.spire.party.solo.hint", "gui.solo_leveling.spire.enter.party", "gui.solo_leveling.spire.asking",

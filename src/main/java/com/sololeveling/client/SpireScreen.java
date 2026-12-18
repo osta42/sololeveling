@@ -309,10 +309,13 @@ public class SpireScreen extends Screen {
       int lx = x + LABEL;
       lx = this.key(g, lx, y, CROWN, 1, VIOLET, "gui.solo_leveling.spire.key.guardian");
       lx = this.key(g, lx, y, GEM, 0, ELITE, "gui.solo_leveling.spire.key.elite");
-      lx = this.key(g, lx, y, CHECK, 0, Ui.GOLD, "gui.solo_leveling.spire.key.cleared");
-      g.fill(lx + 2, y + 3, lx + 3, y + 4, Ui.GOLD);
-      Ui.text(g, this.font, Component.translatable("gui.solo_leveling.spire.key.waiting"), lx + 6, y, Ui.DIM);
       Component mine = Component.translatable("gui.solo_leveling.spire.mine", this.firstClears(), Floors.FLOORS);
+      Component waiting = Component.translatable("gui.solo_leveling.spire.key.waiting");
+      // the gold point's key, only where it does not run into the count at the right
+      if (lx + 6 + this.font.width(waiting) + 8 <= x + w - this.font.width(mine)) {
+         g.fill(lx + 2, y + 3, lx + 3, y + 4, Ui.GOLD);
+         Ui.text(g, this.font, waiting, lx + 6, y, Ui.DIM);
+      }
       Ui.textRight(g, this.font, mine, x + w, y, Ui.DIM);
    }
 
