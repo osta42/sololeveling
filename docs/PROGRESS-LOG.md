@@ -2,6 +2,9 @@
 
 Newest entry first. One entry per clean-up or milestone: what was true on GitHub at that moment. The running state is in HANDOFF.md; this file is the history.
 
+## 2026-12-18: the camp look, first camp built
+The owner chose the camps' look by quiz (docs/CAMP_DESIGN.md: overrun expedition camp with family touches, old stone waygate, size grows inward, region dressing on the land) and asked for one camp first. `verdant-mouth` is built on branch `camp-look` (not merged): proof seeds 1 and 2 identical at all ten region sites, self-test 488 passed, pictures `docs/shots/hollow-crown/hc-camp-*.png`. The other 27 wait for the owner's verdict on this one.
+
 ## 2026-12-18: the owner's "finish the draft" form
 The owner answered a three-round quiz on every open point (answers in HANDOFF section 5) and asked to build it all and install it. Build sessions: Spire landscapes and twists; Spire floor menu and boss loot; skill bar and Skills page; quest guide line and raid chat waypoints; Spire boss materials in `sgexpansion`; the Saint's Dragons port. The lead session merges each one at a time, then installs with a backup.
 

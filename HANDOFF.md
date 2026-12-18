@@ -55,6 +55,7 @@ As last recorded (2026-12-17); not re-checked on disk:
 | Spire tower (280 blocks, white and gold, on the palace terraces) | Signed off by the owner ("looks perfect") |
 | Spire: 40 floors in a pocket dimension, menu, shared progress, personal rewards | Merged, tested, menu seen, **not installed**. Every floor is a placeholder box |
 | Camps (28), camp travel map, camp respawn screen, region protection | Merged, tested, seen, **not installed** |
+| Camp look (`docs/CAMP_DESIGN.md`, locked by quiz): one camp built, `verdant-mouth` | On branch `camp-look`, **not merged**; proof and self-test pass, pictures taken. Waiting for the owner's look before the other 27 |
 | Land level (1 at 15,000 blocks and beyond, 85 at the fog, 100 at the tower), Smithing, Taming, ores by ring, trading XP, base and Rested | Merged, tested, **not installed** |
 | Enemy level nameplates, System skin for HP/food/armour/mount bars | Merged, tested, seen, **not installed** |
 | Nether locked below level 30, End below 60 | Merged, tested, **not installed** |
