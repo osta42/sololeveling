@@ -192,7 +192,8 @@ final class PartyClient {
    /** The System's question, at the right edge of the screen: who asks, what for, the time left and the two keys. */
    static void renderPrompt(GuiGraphics g, Minecraft mc) {
       Net.Prompt open = asked();
-      if (open == null) {
+      // the camp screens sit where the box is and let the HUD show through: the question waits until they close
+      if (open == null || mc.screen instanceof CampScreen || mc.screen instanceof CampRespawnScreen) {
          return;
       }
       if (open.kind() == com.sololeveling.Camps.PROMPT_CAMP) {
