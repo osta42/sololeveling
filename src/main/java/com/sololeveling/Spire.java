@@ -235,6 +235,12 @@ public final class Spire {
          int ground = groundAt(overworld, 0, 0);
          SpireDesign.Form form = formFor(overworld, ground);
          state.begin(form, baseFor(overworld, form, ground));
+         if (state.base < ground) {
+            // seen in the pack on 2026-12-17: another mod's overworld height won over Hollow Crown's 800, the grand tower
+            // did not fit, and the lesser one went in at y 79, under the palace hill's summit
+            com.mojang.logging.LogUtils.getLogger().error("[solo_leveling] The Spire's hall floor (y {}) is under the ground at 0, 0 (y {}): the world is only {} high. "
+               + "Another mod's overworld height is overriding Hollow Crown's.", state.base, ground, overworld.getHeight());
+         }
       } else if (state.design < DESIGN) {
          // an older tower stands here: the new one is raised over it, on the same ground
          SpireDesign.Form form = formFor(overworld, state.base);

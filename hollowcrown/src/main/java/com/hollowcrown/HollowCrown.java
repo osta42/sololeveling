@@ -37,6 +37,16 @@ public final class HollowCrown {
       NeoForge.EVENT_BUS.addListener(HollowCrown::onAboutToStart);
       NeoForge.EVENT_BUS.addListener((ServerStoppedEvent event) -> overworld = null);
       FogWall.init(modBus);
+      // The Spire needs the overworld 800 high. Other mods ship their own overworld height (Snowy Biomes: Enhanced 384 with
+      // Tectonic, Infinity Cave 448), and a mod's own data loses to any mod sorted after it. So the height also rides in an
+      // always-on pack placed on top of every mod's data.
+      modBus.addListener((net.neoforged.neoforge.event.AddPackFindersEvent event) -> {
+         if (event.getPackType() == net.minecraft.server.packs.PackType.SERVER_DATA) {
+            event.addPackFinders(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(MODID, "resourcepacks/height"), net.minecraft.server.packs.PackType.SERVER_DATA,
+                  net.minecraft.network.chat.Component.literal("Hollow Crown: world height"), net.minecraft.server.packs.repository.PackSource.BUILT_IN, true,
+                  net.minecraft.server.packs.repository.Pack.Position.TOP);
+         }
+      });
       if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) {
          com.hollowcrown.client.FogRender.init(modBus);
          if (Boolean.getBoolean("hollowcrown.fogshots")) {
@@ -66,6 +76,13 @@ public final class HollowCrown {
       overworld = stem == null ? null : stem.generator();
       LOG.info("Hollow Crown holds the centre of the overworld ({}); {} biomes, first {}", overworld == null ? "no overworld found" : overworld.getClass().getSimpleName(),
             own.length, own[0].getRegisteredName());
+      var type = stem == null ? null : stem.type().value();
+      if (type == null || type.height() < 800) {
+         LOG.error("The overworld is {} blocks high (min y {}), not 800: another mod's height won and the Spire will not fit on the palace hill",
+               type == null ? "?" : type.height(), type == null ? "?" : type.minY());
+      } else {
+         LOG.info("The overworld is {} blocks high (min y {})", type.height(), type.minY());
+      }
    }
 
    private static Holder<Biome> own(Registry<Biome> biomes, String name, net.minecraft.resources.ResourceKey<Biome> fallback) {

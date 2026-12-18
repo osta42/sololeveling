@@ -18,6 +18,28 @@ versionRange="[21.1,)"
 ordering="NONE"
 side="BOTH"
 
+# Loaded after the mods that also set the overworld's height, so Hollow Crown's height pack lands above theirs.
+[[dependencies.hollow_crown]]
+modId="mr_better_snowybiome"
+type="optional"
+versionRange="*"
+ordering="AFTER"
+side="BOTH"
+
+[[dependencies.hollow_crown]]
+modId="infinity_cave"
+type="optional"
+versionRange="*"
+ordering="AFTER"
+side="BOTH"
+
+[[dependencies.hollow_crown]]
+modId="tectonic"
+type="optional"
+versionRange="*"
+ordering="AFTER"
+side="BOTH"
+
 [[dependencies.hollow_crown]]
 modId="minecraft"
 type="required"
