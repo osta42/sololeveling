@@ -28,7 +28,7 @@
 
 ## 3. What is in the pack right now
 As last recorded (2026-12-17); not re-checked on disk:
-- **Solo Leveling 2.10.1 and Hollow Crown 0.1.0**, installed 2026-12-17 20:02 by another session on the owner's "merge and get this playable" (backup `backups/mods-before-sl-2.10.1-20261217-2002`). The lead checked: the jars hold the same files as `mc-1.21.1` at 9914070 (only line endings differ), so every merge up to the rough draft is installed. 2.10.1 is not a commit; the next build is **2.11.0 / Hollow Crown 0.2.0** (already bumped in the repo).
+- **Solo Leveling 2.10.1 and Hollow Crown 0.1.0**, installed 2026-12-17 20:02 by a session that recorded nothing (not the lead, not noncombat-land; the owner had said "merge and get this playable" in the new-skills session) (backup `backups/mods-before-sl-2.10.1-20261217-2002`). The lead checked: the jars hold the same files as `mc-1.21.1` at 9914070 (only line endings differ), so every merge up to the rough draft is installed. 2.10.1 is not a commit; the next build is **2.11.0 / Hollow Crown 0.2.0** (already bumped in the repo).
 - **Silent Gear Expansion 2.2.0** (weapon Arts for Silent Gear's own weapon types).
 - **Arcane Glow 1.0.0.**
 - **Cataclysm:** ruined citadel, frosted prison and burning arena switched off in `config/cristellib/cataclysm/structure_toggle_config.json5` (owner's choice: Spire bosses only in the Spire; backup `backups/config-cataclysm-toggle-20261217`). Untested: whether the Spire can still place those arenas with the toggle off. If a boss floor shows the placeholder arena, that is why.
