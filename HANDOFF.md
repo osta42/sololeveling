@@ -27,9 +27,9 @@
 | Design | `DESIGN.md` (core systems, phases 1 to 5), `docs/HOLLOW_CROWN.md` (region, camps, Spire, death), `docs/RAIDS.md` (found dungeons, gates), `docs/SKILLS.md` (all 26 skills and their numbers), `docs/FAMILIES.md`, `docs/STRUCTURES.md` |
 
 ## 3. What is in the pack right now
-As last recorded (2026-12-17); not re-checked on disk:
-- **Solo Leveling 2.10.1 and Hollow Crown 0.1.0**, installed 2026-12-17 20:02 by the raid-gaps session at the owner's request (its jar's mods.toml still says 2.10.0: the version in both `neoforge.mods.toml` files is hard-coded, so bump it there too, not only `mod_version`) (backup `backups/mods-before-sl-2.10.1-20261217-2002`). The lead checked: the jars hold the same files as `mc-1.21.1` at 9914070 (only line endings differ), so every merge up to the rough draft is installed. 2.10.1 is not a commit; the next build is **2.11.0 / Hollow Crown 0.2.0** (already bumped in the repo).
-- **Silent Gear Expansion 2.2.0** (weapon Arts for Silent Gear's own weapon types).
+Checked on disk 2026-12-17 21:15:
+- **Solo Leveling 2.11.0, Hollow Crown 0.2.0, Silent Gear Expansion 2.3.0**, installed by the lead on the owner's yes, built from `mc-1.21.1` at 9577fba and `sgexpansion` 6eed948 (backup `backups/mods-before-sl-2.11.0-*`; 2.10.1, 0.1.0 and 2.2.0 renamed to `.jar.disabled`). Holds everything in the table below marked installed, the tower fix included. **Not launched yet; client self-test of the merged code not run yet** (a sealed-gates test window was open). The version is hard-coded in each `neoforge.mods.toml` as well as `mod_version`: bump both.
+- The Spire in a world made before the tower fix stays under the palace hill: use a new world.
 - **Arcane Glow 1.0.0.**
 - **Cataclysm:** ruined citadel, frosted prison and burning arena switched off in `config/cristellib/cataclysm/structure_toggle_config.json5` (owner's choice: Spire bosses only in the Spire; backup `backups/config-cataclysm-toggle-20261217`). Untested: whether the Spire can still place those arenas with the toggle off. If a boss floor shows the placeholder arena, that is why.
 - Pack changes: Lootr added; Create, Integrated Dungeons and Integrated API disabled (`.jar.disabled`); ModernFix added; Structory Towers swapped for its 1.21.x build; Every Compat, Supplementaries and Moonlight added (BetterDeco needs them); `simulationDistance` 8.
@@ -51,19 +51,19 @@ As last recorded (2026-12-17); not re-checked on disk:
 | Monster families (`families.json`) | Draft; **owner has not reviewed it** |
 | Hunter Board (H): PARTY, RAIDS, BOSSES pages; boss ladder | Done, installed. Seen with stand-in mobs only |
 | Raid registry: 298 raids from the structure catalogue, entrance prompt, levels, clearing | Done, installed |
-| Raid gaps: third-death corpse return, one-day rule, real refresh, paused spawners, distance banding, "cleared, back in N h", summoned-boss table, logout penalty | Merged, tested, **not installed** |
+| Raid gaps: third-death corpse return, one-day rule, real refresh, paused spawners, distance banding, "cleared, back in N h", summoned-boss table, logout penalty | Merged, tested, installed (2.11.0) |
 | Spire tower (280 blocks, white and gold, on the palace terraces) | Signed off by the owner ("looks perfect") |
-| Spire: 40 floors in a pocket dimension, menu, shared progress, personal rewards | Merged, tested, menu seen, **not installed**. Every floor is a placeholder box |
-| Camps (28), camp travel map, camp respawn screen, region protection | Merged, tested, seen, **not installed** |
-| Land level (1 at 15,000 blocks and beyond, 85 at the fog, 100 at the tower), Smithing, Taming, ores by ring, trading XP, base and Rested | Merged, tested, **not installed** |
-| Enemy level nameplates, System skin for HP/food/armour/mount bars | Merged, tested, seen, **not installed** |
-| Nether locked below level 30, End below 60 | Merged, tested, **not installed** |
-| 20 new skills (6 general from 40 to 100, 2 per job, 4 boss skills from Skill Scrolls) | Merged, tested, seen, **not installed**. Numbers are first guesses |
-| Hollow Crown: terrain, palace, environment, Verdant falls, fog wall and Mistward | Merged. Foundation and palace approved by the owner. **Never run all together since the merges; not installed** |
+| Spire: 40 floors in a pocket dimension, menu, shared progress, personal rewards | Installed (2.11.0). New one-page menu with detail panel; boss chests filled (pack items, scrolls, the boss's Silent Gear material). Floors are placeholder boxes until the landscapes merge |
+| Camps (28), camp travel map, camp respawn screen, region protection | Merged, tested, seen, installed (2.11.0) |
+| Land level (1 at 15,000 blocks and beyond, 85 at the fog, 100 at the tower), Smithing, Taming, ores by ring, trading XP, base and Rested | Merged, tested, installed (2.11.0) |
+| Enemy level nameplates, System skin for HP/food/armour/mount bars | Merged, tested, seen, installed (2.11.0) |
+| Nether locked below level 30, End below 60 | Merged, tested, installed (2.11.0) |
+| 20 new skills (6 general from 40 to 100, 2 per job, 4 boss skills from Skill Scrolls) | Merged, tested, seen, installed (2.11.0). Numbers are first guesses |
+| Hollow Crown: terrain, palace, environment, Verdant falls, fog wall and Mistward | Installed (0.2.0). Foundation and palace approved by the owner. The overworld is 800 high through an always-on top pack (the tower fix) |
 | Sealed gates (RAIDS.md) | Being built beside the timed rifts (owner, 2026-12-18), from `build-gates` |
-| Quest guide line (System quests pointing inward) | Not built. It was waiting on raids and camps being merged; they now are |
-| Silent Gear: material per Spire boss | Built in `sgexpansion` 2.3.0 (branch `claude/spire-boss-materials-128ab4`), not merged; boss chests not wired yet |
-| Weapon Art slot on the skill bar (Silent Gear Expansion's Art for the weapon in hand) | Built on branch `claude/art-slot-skill-bar` (on top of `claude/skill-bar-page-f346f9`) with `sgexpansion` 2.3.0, **not merged, not seen in a client** |
+| Quest guide line (six System quests pointing inward) and raid chat waypoints for Xaero's | Installed (2.11.0). Rewards first guesses |
+| Silent Gear: material per Spire boss (Voidwarden Plate, Maledict Soulsteel, Hellforge Shell, Ascendant Ember; Spirebane trait) | Installed (sgexpansion 2.3.0), in the Spire boss chests |
+| Two skill sets of 4 (swap: mouse button 5), scrolling Skills page with Mistward, Weapon Art slot | Installed (2.11.0). Art slot not seen in a client yet |
 | Saint's Dragons port to 1.21.1 | Decided (port it as it is), not started |
 
 ## 5. Waiting on the owner
