@@ -72,15 +72,22 @@ As last recorded (2026-12-17); not re-checked on disk:
 **To review (drafts used as they are until then):**
 - `families.json`; the 43 unclear raids and 55 unclear structures (`docs/STRUCTURES.md`); every skill and number in `docs/SKILLS.md`; placeholder numbers for camps, raids, land level and side-path XP (old notes list each one).
 
-**Open questions sessions left:**
-- Raid map markers: Xaero's has no API without a compile dependency and its licence forbids changes. The only route is a clickable chat waypoint per raid. Do it or skip it?
-- The skill bar has 4 slots for 26 skills.
-- A third skill per job? Skill Scroll drop chances (35% raid boss, 25% Spire guardian)?
-- Mistward is not on the Skills page.
-- Spire art: 8 landscape builds, the Sovereign (floor 40, an Ignis rematch until then), real boss chest loot.
-- Turn off Cataclysm's arenas in the normal world (a pack config change).
+**Decided 2026-12-18 (owner's "finish the draft" form; being built, then installed):**
+- Spire landscapes: **code-built** by a builder, 8 family landscapes saved as `spire/landscape_1..8.nbt` (undead crypt, beast jungle, construct forge, drake roost, frost cave, flame hall, overgrown forest ruin, void rift).
+- Spire twists: **one per family**, shown in the floor menu.
+- Spire floor menu: **one page, 4 rows of 10 big cells**, elite and boss marked, a detail panel (family, twist, own first-clear reward, party ready state).
+- Sovereign: **Ignis rematch for the draft.**
+- Boss chests: **a mix by tier** (curated pack items, runes, Skill Scrolls, the boss's Silent Gear material).
+- Cataclysm arenas **off in the normal world** (pack config, done at install).
+- Skill bar: **two bars of 4**, one key swaps.
+- Raid markers: **clickable chat waypoint** for Xaero's.
+- Skills page: **scrolling list** grouped Job / General / Boss (Mistward included); move the RANK C TRIAL chip.
+- Job skills: **keep 2**, no third. Guessed numbers: **keep, tune in balance.**
+- **Install yes** once built and tested: Solo Leveling + Hollow Crown, Silent Gear Expansion, Saint's Dragons port (dragons ported as they are; the riding quiz still comes later).
+
+**Still open:**
 - Croptopia: search CurseForge for a 1.21.1 build (search only; a download needs a yes).
-- Saint's Dragons: a quiz on dragon riding before the port.
+- Saint's Dragons: a quiz on dragon riding (after the port).
 
 ## 6. Known problems
 - **Flaky test:** the two Grasp checks in the server self-test fail in about 2 of 5 runs. Likely leftover Spire blocks at the origin.

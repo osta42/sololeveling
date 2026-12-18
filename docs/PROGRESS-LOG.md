@@ -2,6 +2,9 @@
 
 Newest entry first. One entry per clean-up or milestone: what was true on GitHub at that moment. The running state is in HANDOFF.md; this file is the history.
 
+## 2026-12-18: the owner's "finish the draft" form
+The owner answered a three-round quiz on every open point (answers in HANDOFF section 5) and asked to build it all and install it. Build sessions: Spire landscapes and twists; Spire floor menu and boss loot; skill bar and Skills page; quest guide line and raid chat waypoints; Spire boss materials in `sgexpansion`; the Saint's Dragons port. The lead session merges each one at a time, then installs with a backup.
+
 ## 2026-12-18: audit and reset of the notes
 
 **Why:** too many sessions in parallel; HANDOFF.md had grown to 690 lines of per-session sections, several of them contradicting each other ("not merged" on merged work, a 26.2 build section on the 1.21.1 branch, a branch called deleted that still exists). The old file is kept as `docs/archive/HANDOFF-2026-12-17.md`; HANDOFF.md was rewritten from the repository as it stands.
