@@ -37,6 +37,16 @@ neoForge {
             systemProperty 'sololeveling.spireshots.wait', (project.findProperty('wait') ?: '300').toString()
             jvmArgument '-Xmx6G'
         }
+        // A normal world: a gate stone, its entrance panel, each sealed gate's environment and Lord, and a real gate's
+        // tracker; saves run/gates/screenshots/gate-*.png and quits. The window opens on the primary display.
+        //   gradle --offline runGateShotsClient
+        gateShotsClient {
+            client()
+            gameDirectory = project.file('run/gates')
+            systemProperty 'sololeveling.gateshots', 'true'
+            loadedMods = [mods.solo_leveling]
+            jvmArgument '-Xmx4G'
+        }
     }
 }
 dependencies {

@@ -365,7 +365,7 @@ public final class Party {
    }
 
    /** Takes a prompt back without an answer, and off the hunter's screen. */
-   private static void cancel(int id) {
+   static void cancel(int id) {
       Pending pending = PROMPTS.remove(id);
       if (pending != null) {
          ServerPlayer target = lookup.apply(pending.target());

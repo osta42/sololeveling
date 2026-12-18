@@ -179,6 +179,7 @@ public final class SelfTest {
       this.affixes(level, player, data);
       this.meals(level, player, data);
       this.gates(level, player, data);
+      this.sealedGates(level, player, data);
       this.rings(level, player, data);
       this.spire(level, player, data);
       this.floors(level, player, data);
@@ -1121,6 +1122,255 @@ public final class SelfTest {
       this.check("leaving a gate fails it and takes its creatures away", Gates.state(player) == 0);
       player.setPos(home.x, home.y, home.z);
       Sys.setLevel(player, levelWas);
+   }
+
+   /** Sealed gates: the roll, sites by land, the record, the chest, the four built environments, and a run of each clear. */
+   private void sealedGates(ServerLevel level, FakePlayer player, PlayerData data) {
+      net.minecraft.util.RandomSource random = net.minecraft.util.RandomSource.create(42L);
+      boolean ePurge = true;
+      boolean dNoHold = true;
+      boolean holdNoClock = true;
+      boolean twistRank = true;
+      boolean packs = true;
+      int[] clears = new int[3];
+      java.util.Set<GateRoll.Environment> envs = new java.util.HashSet<>();
+      for (int i = 0; i < 3000; i++) {
+         Rank rank = Rank.values()[i % Rank.values().length];
+         GateRoll.Roll roll = GateRoll.roll(rank, random);
+         envs.add(roll.environment());
+         if (rank == Rank.E) {
+            ePurge &= roll.clear() == GateRoll.Clear.PURGE && roll.twist() == GateRoll.Twist.NONE && !roll.red();
+         }
+         if (rank == Rank.D) {
+            dNoHold &= roll.clear() != GateRoll.Clear.HOLD;
+         }
+         if (rank.ordinal() >= Rank.C.ordinal()) {
+            clears[roll.clear().ordinal()]++;
+         }
+         holdNoClock &= !(roll.clear() == GateRoll.Clear.HOLD && roll.twist() == GateRoll.Twist.TIME_LIMIT);
+         twistRank &= roll.twist().from <= rank.ordinal();
+         packs &= GateRoll.Roll.unpack(roll.pack()).equals(roll);
+      }
+      this.check("a rank E gate is always a purge with no twist", ePurge);
+      this.check("rank D gates purge or hunt; a hold never has the time limit; twists only from their rank", dNoHold && holdNoClock && twistRank);
+      this.check("from C all three clears roll, purge the most (" + java.util.Arrays.toString(clears) + ")", clears[0] > clears[1] && clears[0] > clears[2]
+         && clears[1] > 0 && clears[2] > 0 && envs.size() == 4);
+      this.check("a gate's roll survives packing", packs);
+      this.check("A and S always have a twist, E never", GateRoll.TWIST_CHANCE[Rank.A.ordinal()] == 1.0F && GateRoll.TWIST_CHANCE[Rank.E.ordinal()] == 0.0F);
+      // sites by land
+      this.check("a gate's rank is the land's: E far out, S near the fog", SealedGates.rankAt(20_000) == Rank.E && SealedGates.rankAt(Rings.FOG_RADIUS + 300) == Rank.S
+         && SealedGates.rankAt(9000) == Rank.of(Rings.zoneLevel(9000)));
+      int outer = 0;
+      int inner = 0;
+      int fog = 0;
+      for (int cx = 0; cx < 120; cx++) {
+         for (int cz = 0; cz < 120; cz++) {
+            outer += SealedGates.holdsGate(99L, 1300 + cx, cz) ? 1 : 0;
+            inner += SealedGates.holdsGate(99L, 200 + cx, 120 + cz) ? 1 : 0;
+            fog += SealedGates.holdsGate(99L, cx - 60, cz - 60) ? 1 : 0;
+         }
+      }
+      this.check("gates are rarer the higher the rank, and none inside the fog (outer " + outer + ", inner " + inner + ")", outer > inner && inner > 0 && fog == 0);
+      // the record
+      PlayerData record = new PlayerData();
+      GateRecord.ban(record, Rank.E);
+      boolean eFree = GateRecord.banned(record) == null;
+      GateRecord.ban(record, Rank.C);
+      GateRecord.tally(record);
+      boolean barred = GateRecord.banned(record, Rank.C) && !GateRecord.banned(record, Rank.D);
+      GateRecord.cleared(record, Rank.E);
+      GateRecord.cleared(record, Rank.D);
+      boolean still = GateRecord.banned(record, Rank.C);
+      GateRecord.cleared(record, Rank.D);
+      this.check("a wipe bars the tier until two below it are cleared; E bars nothing; the tally stays", eFree && barred && still && GateRecord.banned(record) == null
+         && GateRecord.fails(record) == 1 && GateRecord.clears(record) == 3);
+      // the chest
+      net.minecraft.world.SimpleContainer chest = GateSpoils.roll(Rank.A, false, random);
+      int runes = 0;
+      int boxes = 0;
+      int other = 0;
+      for (int i = 0; i < chest.getContainerSize(); i++) {
+         net.minecraft.world.item.ItemStack stack = chest.getItem(i);
+         if (stack.is(ModItems.SKILL_RUNE.get())) {
+            runes += stack.getCount();
+         } else if (stack.is(ModItems.REWARD_BOX.get())) {
+            boxes++;
+         } else if (!stack.isEmpty() && !stack.is(ModItems.SKILL_SCROLL.get())) {
+            other++;
+         }
+      }
+      this.check("the Lord's chest: runes by rank, a Reward Box and treasure from the tier (" + runes + ", " + other + ")", runes == GateSpoils.RUNES[Rank.A.ordinal()]
+         && boxes == 1 && other >= 3 && GateSpoils.tier(Rank.S, true) == 6 && GateSpoils.tier(Rank.E, false) == 0);
+      this.check("teleport items, linked storage and buckets are stopped inside", SealedGates.blockedInside(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.ENDER_PEARL))
+         && SealedGates.blockedInside(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.WATER_BUCKET))
+         && !SealedGates.blockedInside(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_SWORD)));
+      // the four environments, built whole
+      for (GateRoll.Environment env : GateRoll.Environment.values()) {
+         GateSpace.Layout layout = SealedGates.preview(level.getServer(), env, GateRoll.Clear.PURGE, Rank.C, 9000 + env.ordinal());
+         boolean standing = layout != null && level.getBlockState(layout.entry.below()).blocksMotion() && level.getBlockState(layout.entry).isAir()
+            && level.getBlockState(layout.entry.above()).isAir();
+         boolean rooms = layout != null && layout.rooms.size() == GateSpace.rooms(Rank.C) && layout.hall != null && !layout.seal.isEmpty()
+            && layout.rooms.stream().allMatch(r -> !r.spawns().isEmpty());
+         boolean spawnsOk = layout != null && layout.rooms.stream().flatMap(r -> r.spawns().stream()).allMatch(p -> level.getBlockState(p.below()).blocksMotion());
+         int lights = 0;
+         int solid = 0;
+         if (layout != null) {
+            for (net.minecraft.core.BlockPos p : net.minecraft.core.BlockPos.betweenClosed(layout.hall.centre().offset(-14, -1, -14), layout.hall.centre().offset(14, 14, 14))) {
+               net.minecraft.world.level.block.state.BlockState state = level.getBlockState(p);
+               lights += state.getLightEmission(level, p) > 0 ? 1 : 0;
+               solid += state.isAir() ? 0 : 1;
+            }
+         }
+         this.check(env.key + ": the gate is built with rooms, a hall, a seal and lights (" + lights + " lights)", standing && rooms && spawnsOk && lights >= 6 && solid > 500);
+         if (layout != null) {
+            GateSpace.wipeNow(level, layout.box);
+         }
+      }
+      // a run: a C purge in the Barrow, from the ring to the chest and home
+      net.minecraft.world.phys.Vec3 home = player.position();
+      int levelWas = data.level;
+      Sys.setLevel(player, 30);
+      var moverWas = Party.mover;
+      Party.mover = (hunter, world, x, y, z) -> hunter.setPos(x, y, z);
+      data.num("summon.set", 0);
+      net.minecraft.core.BlockPos at = player.blockPosition().offset(10, 0, 0);
+      SealedGates.Site site = SealedGates.placeAt(level, at, Rank.C, new GateRoll.Roll(GateRoll.Environment.BARROW, GateRoll.Clear.PURGE, GateRoll.Twist.NONE, false));
+      this.check("a gate stone stands open with crying obsidian at its foot", site.state == SealedGates.OPEN && level.getBlockState(at.below()).is(net.minecraft.world.level.block.Blocks.CRYING_OBSIDIAN));
+      SealedGates.ask(player, site);
+      int asked = Party.promptOf(player.getUUID());
+      this.check("stepping into the ring shows the entrance panel", asked != 0);
+      Party.answer(player, asked, true);
+      this.check("yes opens the gate: it is built in its own space", SealedGates.runState(player) == SealedGates.OPENING && site.busy);
+      SealedGates.stepNow(player, 1);
+      GateSpace.Layout layout = SealedGates.layoutOf(player);
+      this.check("a solo hunter is taken in and the gate seals", SealedGates.runState(player) == SealedGates.ACTIVE && layout != null && layout.inside(player.blockPosition())
+         && data.num("sgate.in") == 1 && data.extra.contains("sgate.snap") && data.num("sgate.state") == SealedGates.ACTIVE && SealedGates.inside(player));
+      this.check("inside a gate Puffish points are held", PuffishLink.sync(player) == 0);
+      SealedGates.Site other2 = site;
+      SealedGates.ask(player, other2);
+      this.check("one party per gate: nobody is asked into a gate in use", Party.promptOf(player.getUUID()) == 0 || !SealedGates.open(player, other2));
+      boolean woke = true;
+      boolean levels = true;
+      boolean elitesOk = true;
+      for (GateSpace.Room room : layout.rooms) {
+         player.setPos(room.centre().getX() + 0.5, room.centre().getY(), room.centre().getZ() + 0.5);
+         SealedGates.stepNow(player, 10);
+         java.util.List<net.minecraft.world.entity.Mob> mobs = SealedGates.mobsOf(player);
+         woke &= mobs.size() == SealedGates.roomSize(Rank.C, GateRoll.Clear.PURGE) + SealedGates.elites(Rank.C, GateRoll.Twist.NONE);
+         levels &= mobs.stream().allMatch(m -> Mobs.level(m) >= Math.max(site.land, Rank.C.level));
+         elitesOk &= mobs.stream().filter(net.minecraft.world.entity.Mob::hasCustomName).count() == SealedGates.elites(Rank.C, GateRoll.Twist.NONE);
+         this.check("the seal holds until every room is clear", !SealedGates.sealOpen(player));
+         for (net.minecraft.world.entity.Mob mob : mobs) {
+            mob.discard();
+         }
+         SealedGates.stepNow(player, 10);
+      }
+      this.check("each room wakes as a hunter reaches it, at the gate's level, with its elite", woke && levels && elitesOk);
+      this.check("every room clear: the seal on the hall breaks", SealedGates.sealOpen(player) && level.getBlockState(layout.seal.getFirst()).isAir());
+      net.minecraft.core.BlockPos hall = layout.hall.centre();
+      player.setPos(hall.getX() + 0.5, hall.getY(), hall.getZ() + 0.5);
+      SealedGates.stepNow(player, 10);
+      net.minecraft.world.entity.Mob lord = SealedGates.lordOf(player);
+      this.check("entering the hall raises the Mound King, a Lord of two phases", lord != null && lord.getType() == net.minecraft.world.entity.EntityType.WITHER_SKELETON
+         && lord.hasCustomName() && lord.getCustomName().getString().contains("Mound King") && data.num("sgate.phases") == 2
+         && Mobs.level(lord) == Math.max(site.land, Rank.C.level) + SealedGates.LORD_LEVELS && lord.getMaxHealth() > 200.0F);
+      if (lord != null) {
+         lord.setHealth(lord.getMaxHealth() * 0.4F);
+         SealedGates.stepNow(player, 1);
+         this.check("at half health the Lord turns to phase II and cannot be hurt for a moment", SealedGates.lordPhase(player) == 2 && lord.isInvulnerable());
+         SealedGates.stepNow(player, GateLords.TURN_TICKS + 1);
+         this.check("then it can be hurt again", !lord.isInvulnerable());
+         lord.discard();
+      }
+      long xpWas = data.xp;
+      int lvWas = data.level;
+      int clearsWas = GateRecord.clears(data);
+      SealedGates.stepNow(player, 10);
+      net.minecraft.world.SimpleContainer mine = SealedGates.chestOf(player);
+      this.check("the Lord dead: the gate is cleared, pays, sets down the chest and goes dark", SealedGates.runState(player) == SealedGates.EXITING
+         && (data.level > lvWas || data.xp > xpWas) && GateRecord.clears(data) == clearsWas + 1 && mine != null && !mine.isEmpty()
+         && level.getBlockState(layout.chest).is(net.minecraft.world.level.block.Blocks.CHEST) && site.state == SealedGates.CLEARED
+         && level.getBlockState(at.below()).is(net.minecraft.world.level.block.Blocks.OBSIDIAN));
+      SealedGates.agreeNow(player);
+      SealedGates.stepNow(player, 10);
+      this.check("everyone agrees: all go home and the gate is over", SealedGates.runState(player) == 0 && data.num("sgate.in") == 0 && !SealedGates.inside(player)
+         && player.position().distanceTo(home) < 4.0 && data.num("sgate.state") == 0);
+      GateSpace.wipeNow(level, layout.box);
+      // a hunt that wipes: the Lord is loose from the start; a fall rewinds, bars the tier and adds to the tally
+      player.setPos(home.x, home.y, home.z);
+      net.minecraft.core.BlockPos at2 = player.blockPosition().offset(-12, 0, 0);
+      SealedGates.Site hunt = SealedGates.placeAt(level, at2, Rank.D, new GateRoll.Roll(GateRoll.Environment.HIVE, GateRoll.Clear.HUNT, GateRoll.Twist.DARKNESS, false));
+      player.getInventory().clearContent();
+      player.getInventory().add(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND, 7));
+      int failsWas = GateRecord.fails(data);
+      int levelIn = data.level;
+      this.check("a gate already cleared cannot be opened again", !SealedGates.open(player, site));
+      this.check("the hunt gate opens", SealedGates.open(player, hunt));
+      SealedGates.stepNow(player, 1);
+      GateSpace.Layout huntLayout = SealedGates.layoutOf(player);
+      net.minecraft.world.entity.Mob queen = SealedGates.lordOf(player);
+      this.check("in a hunt the Brood Queen is loose from the start", SealedGates.runState(player) == SealedGates.ACTIVE && queen != null
+         && queen.getType() == net.minecraft.world.entity.EntityType.SPIDER && data.num("sgate.lord") == 1);
+      player.getInventory().clearContent();
+      Sys.addXp(player, 5000);
+      SealedGates.fallNow(player);
+      SealedGates.stepNow(player, 10);
+      this.check("every hunter fallen: the gate is lost and the hunter rewound with what they had", SealedGates.runState(player) == 0 && hunt.state == SealedGates.LOST
+         && player.getInventory().countItem(net.minecraft.world.item.Items.DIAMOND) == 7 && data.level == levelIn && !SealedGates.inside(player));
+      this.check("the wipe bars rank D and adds to the tally", GateRecord.banned(data, Rank.D) && GateRecord.fails(data) == failsWas + 1);
+      SealedGates.Site shut = SealedGates.placeAt(level, at2.offset(0, 0, 20), Rank.D, new GateRoll.Roll(GateRoll.Environment.FROZEN_REACH, GateRoll.Clear.PURGE, GateRoll.Twist.NONE, false));
+      SealedGates.ask(player, shut);
+      this.check("a barred hunter is not asked in", Party.promptOf(player.getUUID()) == 0 && !SealedGates.open(player, shut));
+      data.num("sgate.ban", 0);
+      if (huntLayout != null) {
+         GateSpace.wipeNow(level, huntLayout.box);
+      }
+      // a hold: the anchor in the first room, waves from the far rooms, drained by monsters at it, then the Lord
+      player.setPos(home.x, home.y, home.z);
+      SealedGates.Site holdSite = SealedGates.placeAt(level, player.blockPosition().offset(0, 0, 14), Rank.B,
+         new GateRoll.Roll(GateRoll.Environment.FORGE_DEEP, GateRoll.Clear.HOLD, GateRoll.Twist.NONE, false));
+      SealedGates.open(player, holdSite);
+      SealedGates.stepNow(player, 1);
+      GateSpace.Layout holdLayout = SealedGates.layoutOf(player);
+      this.check("a hold has its anchor standing in the first room", holdLayout != null && holdLayout.anchor != null
+         && level.getBlockState(holdLayout.anchor.above()).is(net.minecraft.world.level.block.Blocks.LODESTONE) && SealedGates.anchorOf(player) == SealedGates.ANCHOR_MAX);
+      if (holdLayout != null) {
+         player.setPos(holdLayout.anchor.getX() + 2.5, holdLayout.anchor.getY(), holdLayout.anchor.getZ() + 0.5);
+      }
+      SealedGates.stepNow(player, 200);
+      java.util.List<net.minecraft.world.entity.Mob> wave = SealedGates.mobsOf(player);
+      this.check("the first wave comes (" + wave.size() + ")", !wave.isEmpty() && data.num("sgate.wave") == 1);
+      if (!wave.isEmpty() && holdLayout != null) {
+         wave.getFirst().teleportTo(holdLayout.anchor.getX() + 1.5, holdLayout.anchor.getY(), holdLayout.anchor.getZ() + 0.5);
+         SealedGates.stepNow(player, 10);
+      }
+      this.check("a monster at the anchor drains it", SealedGates.anchorOf(player) < SealedGates.ANCHOR_MAX);
+      boolean lordCame = false;
+      for (int i = 0; i < 40 && !lordCame; i++) {
+         for (net.minecraft.world.entity.Mob mob : SealedGates.mobsOf(player)) {
+            mob.discard();
+         }
+         SealedGates.stepNow(player, 130);
+         lordCame = SealedGates.lordOf(player) != null;
+      }
+      this.check("after the last wave the forge's Lord comes for the anchor", lordCame && SealedGates.lordOf(player).getType() == net.minecraft.world.entity.EntityType.PIGLIN_BRUTE);
+      SealedGates.dropAll();
+      if (holdLayout != null) {
+         GateSpace.wipeNow(level, holdLayout.box);
+      }
+      Party.sendBack(player);
+      data.extra.remove("sgate.snap");
+      data.num("sgate.in", 0);
+      data.num("sgate.state", 0);
+      player.setPos(home.x, home.y, home.z);
+      Sys.setLevel(player, levelWas);
+      // the gates' level-ups slotted skills; the skill phase expects a hunter who never had any
+      for (String key : new java.util.ArrayList<>(data.extra.getAllKeys())) {
+         if (key.startsWith("auto.") || key.startsWith("slot.")) {
+            data.extra.remove(key);
+         }
+      }
+      Party.mover = moverWas;
    }
 
    private void rings(ServerLevel level, FakePlayer player, PlayerData data) {
