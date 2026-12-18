@@ -1,0 +1,25 @@
+{
+  "_comment": "What arsenal gives at Spire boss tier 3 (floor 30). Loaded only with that mod.",
+  "neoforge:conditions": [ { "type": "neoforge:mod_loaded", "modid": "arsenal" } ],
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        { "type": "minecraft:item", "name": "arsenal:unique_claymore_1", "weight": 1 },
+        { "type": "minecraft:item", "name": "arsenal:unique_dagger_1", "weight": 1 },
+        { "type": "minecraft:item", "name": "arsenal:unique_double_axe_1", "weight": 1 },
+        { "type": "minecraft:item", "name": "arsenal:unique_glaive_1", "weight": 1 },
+        { "type": "minecraft:item", "name": "arsenal:unique_hammer_1", "weight": 1 },
+        { "type": "minecraft:item", "name": "arsenal:unique_heavy_crossbow_1", "weight": 1 },
+        { "type": "minecraft:item", "name": "arsenal:unique_longbow_1", "weight": 1 },
+        { "type": "minecraft:item", "name": "arsenal:unique_mace_1", "weight": 1 },
+        { "type": "minecraft:item", "name": "arsenal:unique_shield_1", "weight": 1 },
+        { "type": "minecraft:item", "name": "arsenal:unique_sickle_1", "weight": 1 },
+        { "type": "minecraft:item", "name": "arsenal:unique_spear_1", "weight": 1 },
+        { "type": "minecraft:item", "name": "arsenal:unique_staff_damage_1", "weight": 1 },
+        { "type": "minecraft:item", "name": "arsenal:unique_staff_heal_1", "weight": 1 }
+      ]
+    }
+  ]
+}

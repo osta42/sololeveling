@@ -1194,6 +1194,48 @@ public final class SelfTest {
       this.check("the centre of the test world has no Spire unless one is asked for", !state.raised() && !state.complete());
    }
 
+   /**
+    * The boss chests' loot tables: every floor's first-clear and replay table loads and always holds Reward Boxes on a
+    * first clear; a pack mod's table is simply absent when the mod is (none of them are in the test), so the chest still
+    * fills; and the Silent Gear Expansion spot is absent without that mod.
+    */
+   private void spireLoot(ServerLevel level, FakePlayer player) {
+      var tables = level.getServer().reloadableRegistries();
+      java.util.function.Function<String, net.minecraft.world.level.storage.loot.LootTable> get = path -> tables.getLootTable(
+         net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.LOOT_TABLE, net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(SoloLeveling.MODID, path)));
+      var empty = net.minecraft.world.level.storage.loot.LootTable.EMPTY;
+      boolean load = true;
+      boolean boxes = true;
+      int[] least = {1, 2, 2, 3};
+      for (int t = 0; t < 4; t++) {
+         int floor = 10 * (t + 1);
+         var first = get.apply("spire/boss_" + floor);
+         load &= first != empty && get.apply("spire/boss_" + floor + "_replay") != empty;
+         for (int roll = 0; roll < 16 && first != empty; roll++) {
+            var params = new net.minecraft.world.level.storage.loot.LootParams.Builder(level)
+               .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.ORIGIN, player.position())
+               .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.THIS_ENTITY, player)
+               .create(net.minecraft.world.level.storage.loot.parameters.LootContextParamSets.CHEST);
+            int count = 0;
+            for (net.minecraft.world.item.ItemStack stack : first.getRandomItems(params)) {
+               count += stack.is(ModItems.REWARD_BOX.get()) ? stack.getCount() : 0;
+            }
+            boxes &= count >= least[t];
+         }
+      }
+      this.check("every Spire boss has a first-clear and a replay chest table", load);
+      this.check("a first-clear boss chest always holds its floor's Reward Boxes (1, 2, 2, 3 at least)", boxes);
+      boolean absent = true;
+      for (String mod : new String[] {"silentgear", "jewelry", "relics_rpgs", "cataclysm", "bosses_of_mass_destruction", "arsenal"}) {
+         if (!net.neoforged.fml.ModList.get().isLoaded(mod)) {
+            absent &= get.apply("spire/pack/" + mod + "_t4") == empty;
+         }
+      }
+      this.check("a pack mod that is not installed has no chest table (its picks give nothing, the chest still fills)", absent);
+      this.check("the Silent Gear Expansion material spot is held for each boss", net.neoforged.fml.ModList.get().isLoaded("sgexpansion")
+         || get.apply("spire/sgexpansion/boss_10") == empty);
+   }
+
    private void floors(ServerLevel level, FakePlayer player, PlayerData data) {
       net.minecraft.server.MinecraftServer server = level.getServer();
       java.util.Set<Integer> landscapes = new java.util.HashSet<>();
@@ -1287,6 +1329,18 @@ public final class SelfTest {
          && !Floors.lockedFor(level, chest.getBlockPos(), player) && Floors.lockedFor(level, chest.getBlockPos(), other));
       this.check("progress is the world's, rewards the hunter's: another hunter sees floor 10 cleared but has not claimed it", Floors.cleared(other) == 10
          && !Floors.claimed(Sys.data(other), 10) && Floors.claimed(data, 10));
+      Net.SpireMenu mine = Floors.menu(player);
+      Net.SpireMenu theirs = Floors.menu(other);
+      this.check("the floor menu is told the world's climb and each hunter's own first clears", mine.cleared() == 10 && theirs.cleared() == 10
+         && mine.taken(10) && mine.taken(1) && !mine.taken(11) && !theirs.taken(10) && mine.mates().isEmpty());
+      boolean blank = false;
+      if (chest != null) {
+         for (int i = 0; i < chest.getContainerSize(); i++) {
+            blank |= chest.getItem(i).is(ModItems.SKILL_SCROLL.get()) && ModItems.SkillScroll.skill(chest.getItem(i)) == null;
+         }
+      }
+      this.check("a Skill Scroll in a boss chest is written with a guardian's skill, never blank", chest != null && !blank);
+      this.spireLoot(level, player);
       Floors.skipRest(player);
       Floors.stepNow(player);
       this.check("when the wait after a boss is over the hunter is back in the hall", Floors.floor(player) == 0 && Math.abs(player.getY() - hall) < 0.5);

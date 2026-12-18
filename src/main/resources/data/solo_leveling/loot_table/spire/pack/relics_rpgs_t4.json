@@ -1,0 +1,29 @@
+{
+  "_comment": "What relics_rpgs gives at Spire boss tier 4 (floor 40). Loaded only with that mod.",
+  "neoforge:conditions": [ { "type": "neoforge:mod_loaded", "modid": "relics_rpgs" } ],
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        { "type": "minecraft:item", "name": "relics_rpgs:superior_use_area_attack_damage", "weight": 3 },
+        { "type": "minecraft:item", "name": "relics_rpgs:superior_use_area_defense_health", "weight": 3 },
+        { "type": "minecraft:item", "name": "relics_rpgs:superior_use_zone_healing_taken", "weight": 3 },
+        { "type": "minecraft:item", "name": "relics_rpgs:superior_use_zone_spell_power", "weight": 3 },
+        { "type": "minecraft:item", "name": "relics_rpgs:greater_healing_taken", "weight": 1 },
+        { "type": "minecraft:item", "name": "relics_rpgs:greater_perk_defense_block", "weight": 1 },
+        { "type": "minecraft:item", "name": "relics_rpgs:greater_perk_evasion_attack", "weight": 1 },
+        { "type": "minecraft:item", "name": "relics_rpgs:greater_perk_heal_cleanse", "weight": 1 },
+        { "type": "minecraft:item", "name": "relics_rpgs:greater_perk_heal_danger", "weight": 1 },
+        { "type": "minecraft:item", "name": "relics_rpgs:greater_perk_melee_stun", "weight": 1 },
+        { "type": "minecraft:item", "name": "relics_rpgs:greater_perk_ranged_levitate", "weight": 1 },
+        { "type": "minecraft:item", "name": "relics_rpgs:greater_perk_roll_damage", "weight": 1 },
+        { "type": "minecraft:item", "name": "relics_rpgs:greater_perk_shield_reset", "weight": 1 },
+        { "type": "minecraft:item", "name": "relics_rpgs:greater_perk_spell_stun", "weight": 1 },
+        { "type": "minecraft:item", "name": "relics_rpgs:greater_proc_defense_danger", "weight": 1 },
+        { "type": "minecraft:item", "name": "relics_rpgs:greater_proc_physical_trance", "weight": 1 },
+        { "type": "minecraft:item", "name": "relics_rpgs:greater_proc_spell_trance", "weight": 1 }
+      ]
+    }
+  ]
+}

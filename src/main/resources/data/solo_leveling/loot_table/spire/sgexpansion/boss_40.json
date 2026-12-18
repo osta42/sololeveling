@@ -1,0 +1,6 @@
+{
+  "_comment": "SILENT GEAR EXPANSION MATERIAL FOR THE FLOOR 40 BOSS GOES HERE (tools/SpireLoot.java, SGE[3]). Empty until the item exists.",
+  "neoforge:conditions": [ { "type": "neoforge:mod_loaded", "modid": "sgexpansion" } ],
+  "type": "minecraft:chest",
+  "pools": []
+}

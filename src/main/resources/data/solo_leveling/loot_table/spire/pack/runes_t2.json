@@ -1,0 +1,18 @@
+{
+  "_comment": "What runes gives at Spire boss tier 2 (floor 20). Loaded only with that mod.",
+  "neoforge:conditions": [ { "type": "neoforge:mod_loaded", "modid": "runes" } ],
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        { "type": "minecraft:item", "name": "runes:arcane_stone", "weight": 1, "functions": [ { "function": "minecraft:set_count", "count": { "type": "minecraft:uniform", "min": 16, "max": 32 } } ] },
+        { "type": "minecraft:item", "name": "runes:fire_stone", "weight": 1, "functions": [ { "function": "minecraft:set_count", "count": { "type": "minecraft:uniform", "min": 16, "max": 32 } } ] },
+        { "type": "minecraft:item", "name": "runes:frost_stone", "weight": 1, "functions": [ { "function": "minecraft:set_count", "count": { "type": "minecraft:uniform", "min": 16, "max": 32 } } ] },
+        { "type": "minecraft:item", "name": "runes:healing_stone", "weight": 1, "functions": [ { "function": "minecraft:set_count", "count": { "type": "minecraft:uniform", "min": 16, "max": 32 } } ] },
+        { "type": "minecraft:item", "name": "runes:lightning_stone", "weight": 1, "functions": [ { "function": "minecraft:set_count", "count": { "type": "minecraft:uniform", "min": 16, "max": 32 } } ] },
+        { "type": "minecraft:item", "name": "runes:soul_stone", "weight": 1, "functions": [ { "function": "minecraft:set_count", "count": { "type": "minecraft:uniform", "min": 16, "max": 32 } } ] }
+      ]
+    }
+  ]
+}
