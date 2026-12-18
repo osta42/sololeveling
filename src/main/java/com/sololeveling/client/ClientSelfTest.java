@@ -614,7 +614,10 @@ public class ClientSelfTest {
                });
                PartyClient.prompt = null;
                HudShots.setUp(mc, server, (what, ok) -> this.check(what, ok, ""));
-            } else if (this.menuFrom == 0 && t > 745 + 15 * (pages.length - 1) && HudShots.step(mc, server, t - 745 - 15 * (pages.length - 1), (what, ok) -> this.check(what, ok, ""))) {
+            } else if (this.guideAt == 0 && t > 745 + 15 * (pages.length - 1) && HudShots.step(mc, server, t - 745 - 15 * (pages.length - 1), (what, ok) -> this.check(what, ok, ""))) {
+               // then the guide line's boxes and the raid mark lines
+               this.guideAt = t;
+            } else if (this.guideAt > 0 && this.menuFrom == 0 && this.guideShots(mc, t - this.guideAt)) {
                // then the Spire floor menu, on made-up menus
                this.menuFrom = t;
             } else if (this.menuFrom > 0 && SpireMenuShots.step(mc, t - this.menuFrom, (what, ok) -> this.check(what, ok, ""))) {
@@ -672,6 +675,14 @@ public class ClientSelfTest {
       }
       work.extra.remove("raid.result.until");
       com.sololeveling.Raids.offer(player, new com.sololeveling.Raids.Info("cataclysm:burning_arena", com.sololeveling.Rank.S.ordinal(), 5, 6, true));
+      // the raid's place, as the registry keeps it for the entrance panel's map button
+      work.num("raid.mark.x", -1184);
+      work.num("raid.mark.y", 71);
+      work.num("raid.mark.z", 2210);
+      work.extra.putString("raid.mark.dim", "minecraft:overworld");
+      // the guide line on its third step, the fog's level
+      work.num("guide.given", 1);
+      work.num("guide.step", com.sololeveling.Guide.Step.LEVEL.ordinal());
       player.syncData(SoloLeveling.DATA);
       work.num("work.mining", 1500);
       work.num("work.logging", 300);
@@ -704,6 +715,69 @@ public class ClientSelfTest {
       d.num("quest.streak", 4);
       d.mana = Sys.maxMana(d) * 0.6F;
       player.syncData(SoloLeveling.DATA);
+   }
+
+   /** The tick the guide line's and raid markers' shots began, after the HUD shots; 0 before. */
+   private int guideAt;
+
+   /**
+    * The guide line's System boxes and the raid marker chat lines: one with Xaero's map click and one without, in an
+    * open chat. True when done.
+    */
+   private boolean guideShots(Minecraft mc, int t) {
+      switch (t) {
+         case 1 -> {
+            mc.setScreen(null);
+            this.scale(mc, 3);
+            SystemHud.clear();
+            SystemHud.onMessage(new Net.SystemMessage(Net.SystemMessage.GUIDE_DONE, com.sololeveling.Guide.Step.RAID.ordinal(), 4120));
+            SystemHud.onMessage(new Net.SystemMessage(Net.SystemMessage.GUIDE_NEW, com.sololeveling.Guide.Step.LEVEL.ordinal(), 0));
+         }
+         case 30 -> shoot(mc, "sl-hud-guide-done-scale3.png");
+         case 31 -> {
+            String expected = "/xaero_waypoint_add:Burning Arena:S:-1184:71:2210:6:false:0:Internal-overworld-waypoints";
+            String made = RaidMarks.xaeroCommand("Burning Arena", com.sololeveling.Rank.S, "minecraft:overworld", -1184, 71, 2210);
+            this.check("the map click is Xaero's own add-waypoint text", made.equals(expected), made);
+            this.check("a ':' in a name and a modded dimension are written Xaero's way",
+               RaidMarks.xaeroCommand("A:B", com.sololeveling.Rank.E, "twilightforest:twilight_forest", 1, 2, 3)
+                  .equals("/xaero_waypoint_add:A^col^B:E:1:2:3:7:false:0:Internal-dim%twilightforest$twilight_forest-waypoints")
+               && RaidMarks.xaeroDimension("minecraft:the_nether").equals("the_nether"), "");
+            var plain = RaidMarks.line("cataclysm:burning_arena", "minecraft:overworld", -1184, 71, 2210, com.sololeveling.Rank.S.ordinal(), false);
+            var marked = RaidMarks.line("cataclysm:burning_arena", "minecraft:overworld", -1184, 71, 2210, com.sololeveling.Rank.S.ordinal(), true);
+            this.check("without Xaero the line has the coordinates and no click that would become a command", plain.getString().contains("-1184, 71, 2210")
+               && !plain.getString().contains("MARK ON MAP") && marked.getString().contains("MARK ON MAP"), plain.getString());
+            mc.gui.getChat().clearMessages(false);
+            mc.gui.getChat().addMessage(plain);
+            mc.gui.getChat().addMessage(marked);
+            RaidMarks.post("betterdungeons:skeleton_dungeon", "minecraft:the_nether", 312, 48, -95, com.sololeveling.Rank.D.ordinal());
+            mc.setScreen(new net.minecraft.client.gui.screens.ChatScreen(""));
+         }
+         case 45 -> shoot(mc, "sl-chat-raid-mark-scale3.png");
+         case 46 -> {
+            mc.setScreen(null);
+            MinecraftServer server = mc.getSingleplayerServer();
+            server.execute(() -> {
+               ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+               PlayerData d = Sys.data(player);
+               com.sololeveling.Raids.finish(player, false);
+               com.sololeveling.Raids.offer(player, new com.sololeveling.Raids.Info("dungeons_arise:shiraz_palace", com.sololeveling.Rank.B.ordinal(), 4, 3, true));
+               d.num("raid.mark.x", -1184);
+               d.num("raid.mark.y", 71);
+               d.num("raid.mark.z", 2210);
+               d.extra.putString("raid.mark.dim", "minecraft:overworld");
+               player.syncData(SoloLeveling.DATA);
+            });
+         }
+         case 50 -> mc.setScreen(new StatusScreen(StatusScreen.Page.RAIDS));
+         case 65 -> shoot(mc, "sl-page-raids-mark-scale3.png");
+         case 70 -> {
+            mc.setScreen(null);
+            return true;
+         }
+         default -> {
+         }
+      }
+      return false;
    }
 
    private void scale(Minecraft mc, int scale) {

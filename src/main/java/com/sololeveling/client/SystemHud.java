@@ -184,11 +184,26 @@ final class SystemHud {
                : message.a() == 2 ? Component.translatable("system.solo_leveling.trial_refused.boss", com.sololeveling.Rank.values()[Math.clamp(message.b(), 0, com.sololeveling.Rank.values().length - 1)].name())
                : Component.translatable(message.a() == 0 ? "system.solo_leveling.trial_refused.peaceful" : "system.solo_leveling.trial_refused.wait", message.b()),
             SoundEvents.BEACON_DEACTIVATE, 0.9F));
-         case Net.SystemMessage.FOG_QUEST -> push(new Message(
-            Component.translatable("system.solo_leveling.quest.heading"),
-            Component.translatable("system.solo_leveling.fog_quest", message.a()),
-            Component.translatable("system.solo_leveling.fog_quest.detail", message.b()),
-            SoundEvents.BEACON_POWER_SELECT, 0.7F));
+         case Net.SystemMessage.GUIDE_NEW -> {
+            com.sololeveling.Guide.Step step = com.sololeveling.Guide.Step.at(message.a());
+            if (step != null) {
+               push(new Message(
+                  Component.translatable("system.solo_leveling.guide.heading"),
+                  Component.translatable("system.solo_leveling.guide_new", Component.translatable(step.key()).withColor(0xFFD27A)),
+                  Component.translatable(step.key() + ".hint"),
+                  SoundEvents.BEACON_POWER_SELECT, 0.8F));
+            }
+         }
+         case Net.SystemMessage.GUIDE_DONE -> {
+            com.sololeveling.Guide.Step step = com.sololeveling.Guide.Step.at(message.a());
+            if (step != null) {
+               push(new Message(
+                  Component.translatable("system.solo_leveling.guide_done.heading"),
+                  Component.translatable("system.solo_leveling.guide_done", Component.translatable(step.key()).withColor(0xFFD27A)),
+                  Component.translatable("system.solo_leveling.guide_done.detail", message.b()),
+                  SoundEvents.PLAYER_LEVELUP, 1.4F));
+            }
+         }
          case Net.SystemMessage.FOG_WARN -> push(new Message(
             Component.translatable("system.solo_leveling.fog.heading"),
             Component.translatable("system.solo_leveling.fog_warn"),

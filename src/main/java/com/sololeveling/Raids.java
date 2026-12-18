@@ -122,7 +122,7 @@ public final class Raids {
 
    private static void clear(PlayerData data) {
       for (String key : new String[]{"raid.state", "raid.id", "raid.rank", "raid.grade", "raid.family", "raid.boss", "raid.boss.hp", "raid.mobs", "raid.kills",
-         "raid.deaths", "raid.since", "raid.xp", "raid.registry", "raid.back", "raid.key", "raid.snap", "raid.logout"}) {
+         "raid.deaths", "raid.since", "raid.xp", "raid.registry", "raid.back", "raid.key", "raid.snap", "raid.logout", "raid.mark.x", "raid.mark.y", "raid.mark.z", "raid.mark.dim"}) {
          data.extra.remove(key);
       }
    }
