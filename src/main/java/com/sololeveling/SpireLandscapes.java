@@ -732,7 +732,7 @@ public final class SpireLandscapes {
       // a faint light everywhere, so the vault reads in the dark
       for (int x = 6; x <= 58; x += 9) {
          for (int z = 6; z <= 58; z += 9) {
-            c.soft(x, floor + 3, z, light(6));
+            c.soft(x, floor + 3, z, light(11));
          }
       }
       c.entry(MID, ENTRY_Z);
@@ -1205,17 +1205,18 @@ public final class SpireLandscapes {
             int g = c.ground[x][z];
             for (int y = 1; y <= g; y++) {
                double band = (y + c.noise(x, z, 9, 2) * 3) / 2.0;
-               BlockState rock = switch (Math.floorMod((int)band, 6)) {
+               BlockState rock = switch (Math.floorMod((int)band, 7)) {
                   case 0 -> s(Blocks.STONE);
                   case 1 -> s(Blocks.ANDESITE);
                   case 2 -> s(Blocks.TUFF);
                   case 3 -> s(Blocks.STONE);
-                  case 4 -> s(Blocks.CALCITE);
+                  case 4 -> s(Blocks.GRANITE);
+                  case 5 -> s(Blocks.CALCITE);
                   default -> s(Blocks.ANDESITE);
                };
                c.set(x, y, z, rock);
             }
-            double n = c.fbm(x, z, 6, 3);
+            double n = c.fbm(x, z, 13, 3);
             BlockState top = n < 0.3 ? s(Blocks.GRAVEL) : n < 0.5 ? s(Blocks.COARSE_DIRT) : n < 0.75 ? s(Blocks.STONE) : s(Blocks.GRASS_BLOCK);
             if (c.fbm(x, z, 4, 4) > 0.74) {
                top = c.chance(0.6) ? s(Blocks.BLACKSTONE) : s(Blocks.BASALT);
@@ -1223,12 +1224,12 @@ public final class SpireLandscapes {
             c.set(x, g, z, top);
          }
       }
-      c.cliffs(7, all(Blocks.STONE, Blocks.ANDESITE, Blocks.TUFF, Blocks.CALCITE, Blocks.STONE, Blocks.DEEPSLATE, Blocks.ANDESITE), 50);
+      c.cliffs(7, all(Blocks.STONE, Blocks.GRANITE, Blocks.ANDESITE, Blocks.TUFF, Blocks.CALCITE, Blocks.STONE, Blocks.DRIPSTONE_BLOCK, Blocks.GRANITE), 50);
       // needles of rock
       int[][] needles = {{31, 30, 20}, {8, 30, 22}, {56, 28, 21}, {30, 8, 23}};
       for (int[] n : needles) {
          int g = c.ground[n[0]][n[1]];
-         c.cone(n[0], g, n[1], 3.2, n[2] - g + 2, 1, all(Blocks.STONE, Blocks.ANDESITE, Blocks.TUFF, Blocks.STONE), s(Blocks.CALCITE));
+         c.cone(n[0], g, n[1], 2.8, TOP - 1 - g, 1, all(Blocks.STONE, Blocks.GRANITE, Blocks.ANDESITE, Blocks.TUFF, Blocks.DRIPSTONE_BLOCK), s(Blocks.CALCITE));
          c.keep(n[0], n[1], 4);
       }
       // a wind-cut arch from the central needle to the first mesa
@@ -1257,7 +1258,7 @@ public final class SpireLandscapes {
                }
             }
          }
-         c.set(nx, g + 1, nz, lit(Blocks.CAMPFIRE));
+         c.set(nx, g + 1, nz, axis(Blocks.BONE_BLOCK, Direction.Axis.Y));
          c.keep(nx, nz, 4);
       }
       // the bones of a great drake on the open ground
@@ -1289,7 +1290,7 @@ public final class SpireLandscapes {
             int sz = z + c.r(5) - 2;
             c.set(sx, c.ground[sx][sz], sz, c.chance(0.5) ? s(Blocks.BLACKSTONE) : c.chance(0.5) ? s(Blocks.COAL_BLOCK) : s(Blocks.SMOOTH_BASALT));
          }
-         c.set(x, c.ground[x][z] + 1, z, lit(Blocks.CAMPFIRE).setValue(BlockStateProperties.SIGNAL_FIRE, false));
+
       }
       // boulders, dry grass, dead bushes
       for (int i = 0; i < 16; i++) {
@@ -1366,7 +1367,12 @@ public final class SpireLandscapes {
       int[][] roof = new int[SIZE][SIZE];
       for (int x = 0; x <= MAX; x++) {
          for (int z = 0; z <= MAX; z++) {
-            roof[x][z] = 15 + (int)Math.round(c.fbm(x, z, 12, 4) * 7.0);
+            roof[x][z] = 17 + (int)Math.round(c.fbm(x, z, 12, 4) * 6.0);
+            if (c.fbm(x, z, 9, 12) > 0.64) {
+               // a crack in the roof lets the daylight in
+               roof[x][z] = TOP;
+               continue;
+            }
             for (int y = roof[x][z]; y <= TOP; y++) {
                double band = c.noise(x + y * 3, z, 5, 5);
                c.set(x, y, z, band < 0.4 ? s(Blocks.PACKED_ICE) : band < 0.6 ? s(Blocks.STONE) : band < 0.8 ? s(Blocks.SNOW_BLOCK) : s(Blocks.BLUE_ICE));
@@ -1399,17 +1405,17 @@ public final class SpireLandscapes {
          }
       }
       // icicles from the roof
-      for (int i = 0; i < 70; i++) {
+      for (int i = 0; i < 40; i++) {
          int x = 4 + c.r(57);
          int z = 4 + c.r(57);
          int y = roof[x][z] - 1;
-         if (c.air(x, y, z)) {
+         if (y < TOP - 2 && c.air(x, y, z)) {
             int len = 2 + c.r(Math.max(1, Math.min(7, y - c.ground[x][z] - 4)));
-            c.cone(x, y, z, 1.0 + c.d() * 1.4, len, -1, all(Blocks.PACKED_ICE, Blocks.ICE, Blocks.PACKED_ICE), s(Blocks.ICE));
+            c.cone(x, y, z, 0.6 + c.d() * 0.9, len, -1, all(Blocks.PACKED_ICE, Blocks.ICE, Blocks.PACKED_ICE), s(Blocks.ICE));
          }
       }
       // ice spires from the floor
-      for (int i = 0; i < 18; i++) {
+      for (int i = 0; i < 10; i++) {
          int x = 6 + c.r(53);
          int z = 6 + c.r(53);
          if (!c.free(x, z, 2)) {
@@ -1417,7 +1423,7 @@ public final class SpireLandscapes {
          }
          int g = c.ground[x][z];
          int height = 4 + c.r(Math.max(1, roof[x][z] - g - 4));
-         c.cone(x, g + 1, z, 1.4 + c.d() * 1.4, height, 1, all(Blocks.PACKED_ICE, Blocks.BLUE_ICE, Blocks.PACKED_ICE), s(Blocks.ICE));
+         c.cone(x, g + 1, z, 1.0 + c.d() * 0.9, height, 1, all(Blocks.PACKED_ICE, Blocks.BLUE_ICE, Blocks.PACKED_ICE), s(Blocks.ICE));
          c.keep(x, z, 2);
       }
       // crystal clusters lit from within
@@ -1463,14 +1469,14 @@ public final class SpireLandscapes {
       // light everywhere the lamps miss
       for (int x = 6; x <= 58; x += 8) {
          for (int z = 6; z <= 58; z += 8) {
-            c.soft(x, c.ground[x][z] + 4, z, light(9));
+            c.soft(x, c.ground[x][z] + 4, z, light(12));
          }
       }
       c.entry(MID, ENTRY_Z);
       for (int[] p : new int[][] {{MID, 12}, {16, 20}, {46, 18}, {30, 24}, {14, 36}, {50, 34}, {26, 42}, {40, 42}, {22, 12}, {MID, 34}}) {
          c.spawn(p[0], p[1]);
       }
-      c.seal(s(Blocks.PACKED_ICE));
+      c.seal(s(Blocks.BARRIER));
    }
 
    // ================================================================ 6: the flame hall
@@ -1512,13 +1518,13 @@ public final class SpireLandscapes {
             int dx = Math.abs(x - MID);
             int ceil = 18 + (int)Math.round(4 * Math.sqrt(Math.max(0, 1 - (dx / 30.0) * (dx / 30.0))));
             double hole = c.fbm(x, z, 9, 2) + (1 - Math.min(1, Math.sqrt((x - MID) * (x - MID) + (z - 30) * (z - 30)) / 24.0)) * 0.45;
-            if (hole > 0.78) {
+            if (hole > 0.66) {
                continue;
             }
             for (int y = ceil; y <= TOP; y++) {
                c.set(x, y, z, y == ceil ? (Math.floorMod(z - 6, 8) == 0 ? s(Blocks.RED_NETHER_BRICKS) : s(Blocks.NETHER_BRICKS)) : s(Blocks.BLACKSTONE));
             }
-            if (hole > 0.7) {
+            if (hole > 0.6) {
                // ragged edges: a few blocks hang lower
                c.set(x, ceil - 1, z, s(Blocks.CRACKED_NETHER_BRICKS));
             }
@@ -1660,7 +1666,7 @@ public final class SpireLandscapes {
       for (int[] p : new int[][] {{MID, 18}, {26, 24}, {38, 24}, {MID, 32}, {24, 40}, {40, 40}, {14, 20}, {50, 20}, {14, 44}, {50, 44}, {MID, 44}}) {
          c.spawn(p[0], p[1]);
       }
-      c.seal(s(Blocks.BLACKSTONE));
+      c.seal(s(Blocks.BARRIER));
    }
 
    // ================================================================ 7: the overgrown forest ruin
@@ -1930,7 +1936,7 @@ public final class SpireLandscapes {
          }
       }
       c.keep(MID, ENTRY_Z, 6);
-      c.cliffs(6, all(Blocks.OBSIDIAN, Blocks.END_STONE, Blocks.BLACKSTONE, Blocks.END_STONE, Blocks.CRYING_OBSIDIAN, Blocks.END_STONE), 80);
+      c.cliffs(6, all(Blocks.OBSIDIAN, Blocks.BLACKSTONE, Blocks.OBSIDIAN, Blocks.CRYING_OBSIDIAN, Blocks.BLACKSTONE, Blocks.OBSIDIAN, Blocks.END_STONE), 80);
       // bridges over the rift
       for (int bx : new int[] {14, MID, 50}) {
          int z0 = riftZ[bx] - riftW[bx] - 3;
