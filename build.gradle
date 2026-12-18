@@ -19,6 +19,14 @@ neoForge {
             systemProperty 'sololeveling.selftest', 'true'
             loadedMods = [mods.solo_leveling]
         }
+        // dev tool: builds the Spire's eight landscapes (SpireLandscapes) and saves them into src/main/resources as templates
+        landscapesServer {
+            type = 'gameTestServer'
+            gameDirectory = project.file('run/landscapes')
+            systemProperty 'sololeveling.selftest', 'true'
+            systemProperty 'sololeveling.landscapes', project.file('src/main/resources/data/solo_leveling/structure/spire').absolutePath
+            loadedMods = [mods.solo_leveling]
+        }
         // opens a flat test world, screenshots the status window and quits; run with --offline
         selftestClient {
             client()

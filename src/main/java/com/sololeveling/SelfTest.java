@@ -79,6 +79,18 @@ public final class SelfTest {
    }
 
    private void run(ServerLevel level) {
+      String landscapes = System.getProperty("sololeveling.landscapes", "");
+      if (!landscapes.isEmpty()) {
+         // the landscape builder's run (runLandscapesServer): build and save the Spire's landscapes, nothing else
+         try {
+            SpireLandscapes.saveAll(level, java.nio.file.Path.of(landscapes));
+            this.check("the eight landscapes were saved", true);
+         } catch (java.io.IOException e) {
+            LOG.error("[sololeveling selftest] could not save the landscapes", e);
+            this.check("the eight landscapes were saved", false);
+         }
+         return;
+      }
       // the curve
       this.check("level 1 needs 120 XP", Sys.xpForLevel(1) == 120L);
       this.check("level 50 needs 7171 XP", Sys.xpForLevel(50) == 7171L);
@@ -1194,8 +1206,142 @@ public final class SelfTest {
       this.check("the centre of the test world has no Spire unless one is asked for", !state.raised() && !state.complete());
    }
 
+   /** The eight landscape templates, read as the game reads them. */
+   private void landscapes(ServerLevel level) {
+      java.util.Set<net.minecraft.world.level.block.Block> precious = java.util.Set.of(net.minecraft.world.level.block.Blocks.IRON_BLOCK,
+         net.minecraft.world.level.block.Blocks.GOLD_BLOCK, net.minecraft.world.level.block.Blocks.DIAMOND_BLOCK, net.minecraft.world.level.block.Blocks.EMERALD_BLOCK,
+         net.minecraft.world.level.block.Blocks.NETHERITE_BLOCK, net.minecraft.world.level.block.Blocks.RAW_IRON_BLOCK, net.minecraft.world.level.block.Blocks.RAW_GOLD_BLOCK,
+         net.minecraft.world.level.block.Blocks.ANVIL, net.minecraft.world.level.block.Blocks.GILDED_BLACKSTONE, net.minecraft.world.level.block.Blocks.ANCIENT_DEBRIS,
+         net.minecraft.world.level.block.Blocks.BUDDING_AMETHYST, net.minecraft.world.level.block.Blocks.SPAWNER);
+      for (int n = 1; n <= Floors.LANDSCAPES; n++) {
+         var found = level.getStructureManager().get(Pocket.landscapeFile(n));
+         boolean loads = found.isPresent();
+         int entries = 0;
+         int spawns = 0;
+         boolean inside = true;
+         boolean clean = true;
+         if (loads) {
+            var template = found.get();
+            var settings = new net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings();
+            net.minecraft.core.Vec3i size = template.getSize();
+            loads = size.getX() == SpireLandscapes.SIZE && size.getZ() == SpireLandscapes.SIZE && size.getY() == SpireLandscapes.HEIGHT;
+            for (var info : template.filterBlocks(net.minecraft.core.BlockPos.ZERO, settings, net.minecraft.world.level.block.Blocks.STRUCTURE_BLOCK)) {
+               String name = info.nbt() == null ? "" : info.nbt().getString("metadata");
+               entries += name.equals("entry") ? 1 : 0;
+               spawns += name.equals("spawn") ? 1 : 0;
+               inside &= info.pos().getX() > 2 && info.pos().getZ() > 2 && info.pos().getX() < SpireLandscapes.SIZE - 3 && info.pos().getZ() < SpireLandscapes.SIZE - 3
+                  && info.pos().getY() > 0 && info.pos().getY() < SpireLandscapes.HEIGHT - 2;
+            }
+            for (var block : precious) {
+               clean &= template.filterBlocks(net.minecraft.core.BlockPos.ZERO, settings, block).isEmpty();
+            }
+         }
+         this.check("landscape " + n + " loads, 65 x 26 x 65, with one entry and at least eight spawn points inside its walls (" + entries + ", " + spawns + ")",
+            loads && entries == 1 && spawns >= 8 && inside);
+         this.check("landscape " + n + " holds nothing worth mining out", clean);
+      }
+   }
+
+   /** The hunter is on floor 1 (the undead crypt): its twist, and the others tried on the same floor. */
+   private void twistsOnFloor(ServerLevel level, FakePlayer player) {
+      Pocket.Slot slot = Floors.slot(1);
+      boolean standing = slot != null && !slot.spawns().isEmpty();
+      if (standing) {
+         for (net.minecraft.core.BlockPos at : java.util.stream.Stream.concat(java.util.stream.Stream.of(slot.entry()), slot.spawns().stream()).toList()) {
+            var pocket = Pocket.level(level.getServer());
+            standing &= pocket.getBlockState(at.below()).blocksMotion() && pocket.getBlockState(at).getCollisionShape(pocket, at).isEmpty()
+               && pocket.getBlockState(at.above()).getCollisionShape(pocket, at.above()).isEmpty() && pocket.getFluidState(at).isEmpty();
+         }
+      }
+      this.check("on a built landscape the entry and every spawn point are open ground to stand on", standing);
+      boolean shut = slot != null;
+      if (shut) {
+         var pocket = Pocket.level(level.getServer());
+         var box = slot.box();
+         for (net.minecraft.core.BlockPos at : net.minecraft.core.BlockPos.betweenClosed(box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ())) {
+            if (slot.edge(at) && at.getX() >= box.minX() && at.getX() <= box.maxX() && pocket.getBlockState(at).getCollisionShape(pocket, at).isEmpty()) {
+               shut = false;
+               break;
+            }
+         }
+      }
+      this.check("a built landscape is shut in on every side, the roof and the floor", shut);
+      this.check("floor 1 is fought under Grave Hush", SpireTwists.on(player) == SpireTwists.Twist.GRAVE_HUSH);
+      player.setHealth(10.0F);
+      player.heal(4.0F);
+      this.check("Grave Hush halves healing (" + player.getHealth() + ")", Math.abs(player.getHealth() - 12.0F) < 0.01F);
+      player.setHealth(player.getMaxHealth());
+      SpireTwists.apply(player, SpireTwists.Twist.BITTER_COLD);
+      this.check("Bitter Cold slows the hunter", player.hasEffect(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN));
+      SpireTwists.apply(player, SpireTwists.Twist.WEIGHTLESS);
+      this.check("Weightless: slow falling and a higher jump", player.hasEffect(net.minecraft.world.effect.MobEffects.SLOW_FALLING)
+         && player.hasEffect(net.minecraft.world.effect.MobEffects.JUMP));
+      boolean all = !Floors.mobs(player).isEmpty();
+      var mobs = Floors.mobs(player);
+      for (net.minecraft.world.entity.Mob mob : mobs) {
+         mob.setHealth(mob.getMaxHealth() * 0.5F);
+      }
+      float[] hurt = new float[mobs.size()];
+      for (int i = 0; i < mobs.size(); i++) {
+         hurt[i] = mobs.get(i).getHealth();
+      }
+      SpireTwists.applyMobs(mobs, SpireTwists.Twist.HUNTING_GROUND);
+      SpireTwists.applyMobs(mobs, SpireTwists.Twist.IRON_HIDE);
+      SpireTwists.applyMobs(mobs, SpireTwists.Twist.HOARD_FURY);
+      SpireTwists.applyMobs(mobs, SpireTwists.Twist.VERDANT_MENDING);
+      for (int i = 0; i < mobs.size(); i++) {
+         var mob = mobs.get(i);
+         all &= mob.hasEffect(net.minecraft.world.effect.MobEffects.MOVEMENT_SPEED) && mob.hasEffect(net.minecraft.world.effect.MobEffects.DAMAGE_RESISTANCE)
+            && mob.hasEffect(net.minecraft.world.effect.MobEffects.DAMAGE_BOOST) && mob.getHealth() > hurt[i];
+      }
+      this.check("the monster twists land on the floor's monsters: speed, resistance, strength, mending", all);
+      SpireTwists.reset();
+      SpireTwists.Burn burn = SpireTwists.kindle(player);
+      boolean warned = SpireTwists.burns().size() == 1 && burn.at() == player.serverLevel().getGameTime() + SpireTwists.BURN_WARNING
+         && burn.pos().distSqr(player.blockPosition()) <= 25;
+      SpireTwists.burnStep();
+      boolean early = SpireTwists.burns().size() == 1;
+      SpireTwists.reset();
+      SpireTwists.Burn now = new SpireTwists.Burn(player.serverLevel(), player.blockPosition(), player.serverLevel().getGameTime());
+      SpireTwists.burns.add(now);
+      boolean here = SpireTwists.caught(now, player);
+      SpireTwists.Burn away = new SpireTwists.Burn(player.serverLevel(), player.blockPosition().east(3), player.serverLevel().getGameTime());
+      SpireTwists.burnStep();
+      this.check("Burning Ground glows near the hunter first, then bursts on whoever still stands in it, not a step away", warned && early && here
+         && !SpireTwists.caught(away, player) && SpireTwists.burns().isEmpty());
+      player.clearFire();
+      player.removeAllEffects();
+      player.setHealth(player.getMaxHealth());
+   }
+
+   private void twists() {
+      java.util.Set<SpireTwists.Twist> seen = java.util.EnumSet.noneOf(SpireTwists.Twist.class);
+      boolean floors = true;
+      for (int f = 1; f <= Floors.FLOORS; f++) {
+         SpireTwists.Twist twist = SpireTwists.forFloor(f);
+         floors &= Floors.guardian(f) ? twist == null : twist != null && twist.family == Floors.family(f);
+      }
+      for (Families.Family family : Families.Family.values()) {
+         seen.add(SpireTwists.of(family));
+      }
+      this.check("one twist per family, on every floor but the boss floors", floors && seen.size() == 8 && !seen.contains(null));
+      boolean named = false;
+      try (var in = SelfTest.class.getResourceAsStream("/assets/solo_leveling/lang/en_us.json")) {
+         var lang = com.google.gson.JsonParser.parseReader(new java.io.InputStreamReader(in, java.nio.charset.StandardCharsets.UTF_8)).getAsJsonObject();
+         named = true;
+         for (SpireTwists.Twist twist : SpireTwists.Twist.values()) {
+            named &= lang.has(twist.nameKey()) && lang.has(twist.descKey()) && lang.get(twist.descKey()).getAsString().length() <= 60;
+         }
+      } catch (Exception e) {
+         LOG.error("[sololeveling selftest] could not read the lang file", e);
+      }
+      this.check("every twist has a name and a short line in the lang file", named);
+   }
+
    private void floors(ServerLevel level, FakePlayer player, PlayerData data) {
       net.minecraft.server.MinecraftServer server = level.getServer();
+      this.landscapes(level);
+      this.twists();
       java.util.Set<Integer> landscapes = new java.util.HashSet<>();
       int[] uses = new int[Floors.LANDSCAPES + 1];
       for (int f = 1; f <= Floors.FLOORS; f++) {
@@ -1230,9 +1376,10 @@ public final class SelfTest {
       double hall = spire.base + 1.0;
       player.setPos(0.5, hall, 0.5);
       this.check("the menu cannot send a hunter past the floor after the world's last clear", !Floors.start(player, 3) && !Floors.start(player, 0) && Floors.floor(player) == 0);
-      this.check("floor 1 is built in the pocket space as a placeholder box and holds three creatures of level 101", Floors.start(player) && Floors.floor(player) == 1
+      this.check("floor 1 is built in the pocket space from its landscape and holds three creatures of level 101", Floors.start(player) && Floors.floor(player) == 1
          && Floors.mobs(player).size() == 3 && Mobs.level(Floors.mobs(player).get(0)) == 101 && data.num("spire.now") == 1
-         && Floors.slot(1) != null && Floors.slot(1).kind() == Pocket.Kind.BOX && Floors.slot(1).box().isInside(player.blockPosition()));
+         && Floors.slot(1) != null && Floors.slot(1).kind() == Pocket.Kind.TEMPLATE && Floors.slot(1).box().isInside(player.blockPosition()));
+      this.twistsOnFloor(level, player);
       for (net.minecraft.world.entity.Mob mob : Floors.mobs(player)) {
          mob.discard();
       }
