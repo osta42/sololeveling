@@ -708,7 +708,7 @@ public class StatusScreen extends Screen {
 
    private void questsPage(GuiGraphics g, PlayerData data, int x, int y) {
       int right = x + W - PAD;
-      int cy = y + TOP;
+      int cy = this.guideBlock(g, data, x, y + TOP);
       java.time.LocalDateTime now = java.time.LocalDateTime.now();
       long minutes = java.time.Duration.between(now, now.toLocalDate().plusDays(1).atStartOfDay()).toMinutes();
       Ui.text(g, this.font, Component.translatable("gui.solo_leveling.quest.daily"), x + PAD, cy, Ui.CYAN);
@@ -716,29 +716,80 @@ public class StatusScreen extends Screen {
       Quests.Task[] tasks = Quests.Task.values();
       for (int i = 0; i < tasks.length; i++) {
          Quests.Task task = tasks[i];
-         int ry = cy + 17 + i * 28;
+         int ry = cy + 14 + i * 21;
          boolean done = Quests.done(data, task);
          tick(g, x + PAD, ry, done);
          Ui.text(g, this.font, Component.translatable(task.key(), Quests.goal(data, task)), x + PAD + 14, ry + 1, done ? Ui.DIM : Ui.TEXT);
          Ui.textRight(g, this.font, Component.literal(Quests.progress(data, task) + " / " + Quests.goal(data, task)), right, ry + 1, done ? Ui.CYAN : Ui.TEXT);
-         Ui.bar(g, x + PAD, ry + 13, W - 2 * PAD, 5, (float)Quests.progress(data, task) / Quests.goal(data, task), 0xFF7FE8FF, 0xFF1890C0);
+         Ui.bar(g, x + PAD + 14, ry + 12, W - 2 * PAD - 14, 4, (float)Quests.progress(data, task) / Quests.goal(data, task), 0xFF7FE8FF, 0xFF1890C0);
       }
-      int ry = cy + 17 + tasks.length * 28;
+      int ry = cy + 14 + tasks.length * 21;
       Ui.divider(g, x + PAD, right, ry);
-      Ui.text(g, this.font, Component.translatable("gui.solo_leveling.quest.reward"), x + PAD, ry + 7, Ui.CYAN);
-      int half = (W - 2 * PAD) / 2;
-      Ui.text(g, this.font, Component.translatable("gui.solo_leveling.quest.reward.points", Quests.REWARD_POINTS), x + PAD, ry + 20, Ui.TEXT);
-      Ui.text(g, this.font, Component.translatable("gui.solo_leveling.quest.reward.xp", Quests.rewardXp(data)), x + PAD + half, ry + 20, Ui.TEXT);
-      Ui.text(g, this.font, Component.translatable("gui.solo_leveling.quest.reward.heal"), x + PAD, ry + 31, Ui.TEXT);
-      Ui.text(g, this.font, Component.translatable("gui.solo_leveling.quest.reward.box"), x + PAD + half, ry + 31, Ui.TEXT);
+      Component reward = Component.translatable("gui.solo_leveling.quest.reward");
+      Ui.text(g, this.font, reward, x + PAD, ry + 6, Ui.CYAN);
+      Ui.text(g, this.font, Component.translatable("gui.solo_leveling.quest.reward.all", Quests.REWARD_POINTS, Quests.rewardXp(data)), x + PAD + this.font.width(reward) + 8, ry + 6,
+         Ui.TEXT);
       boolean claimed = Quests.claimed(data);
       boolean ready = Quests.allDone(data) && !claimed;
-      this.button(g, x + PAD, ry + 47, W - 2 * PAD,
+      this.button(g, x + PAD, ry + 19, W - 2 * PAD,
          Component.translatable(claimed ? "gui.solo_leveling.quest.claimed" : ready ? "gui.solo_leveling.quest.claim" : "gui.solo_leveling.quest.unfinished"), ready, Ui.CYAN,
          () -> this.action(Actions.QUEST_CLAIM, 0, 0));
-      Ui.divider(g, x + PAD, right, ry + 71);
-      Ui.text(g, this.font, Component.translatable("gui.solo_leveling.quest.streak", Quests.streak(data)), x + PAD, ry + 78, Quests.streak(data) > 0 ? Ui.GOLD : Ui.FAINT);
-      Ui.text(g, this.font, Component.translatable("gui.solo_leveling.quest.hint"), x + PAD, ry + 89, Ui.FAINT);
+      Ui.text(g, this.font, Component.translatable("gui.solo_leveling.quest.streak", Quests.streak(data)), x + PAD, ry + 42, Quests.streak(data) > 0 ? Ui.GOLD : Ui.FAINT);
+      Ui.textRight(g, this.font, Component.translatable("gui.solo_leveling.quest.hint"), right, ry + 42, Ui.FAINT);
+   }
+
+   /**
+    * The guide line's open step at the top of the quest page: its name, what to do, how far along, and what it pays.
+    * Returns where the daily quest starts.
+    */
+   private int guideBlock(GuiGraphics g, PlayerData data, int x, int cy) {
+      int right = x + W - PAD;
+      int total = com.sololeveling.Guide.Step.values().length;
+      com.sololeveling.Guide.Step step = com.sololeveling.Guide.step(data);
+      boolean given = data.num("guide.given") == 1;
+      Ui.text(g, this.font, Component.translatable("gui.solo_leveling.guide"), x + PAD, cy, Ui.GOLD);
+      int doneCount = step == null ? total : step.ordinal();
+      // one pip per step: done ones filled, the open one outlined bright
+      for (int i = 0; i < total; i++) {
+         int px = right - (total - i) * 9 + 2;
+         boolean done = given && i < doneCount;
+         boolean open = given && step != null && i == step.ordinal();
+         g.fill(px, cy + 1, px + 6, cy + 7, done ? Ui.GOLD : 0x60102030);
+         g.renderOutline(px, cy + 1, 6, 6, done ? Ui.GOLD : open ? Ui.BRIGHT : 0xFF3A566E);
+      }
+      int bx = x + PAD;
+      int by = cy + 12;
+      int bw = W - 2 * PAD;
+      int bh = 44;
+      g.fillGradient(bx, by, bx + bw, by + bh, Ui.alpha(Ui.GOLD, 0x24), Ui.alpha(Ui.GOLD, 0x08));
+      g.renderOutline(bx, by, bw, bh, Ui.alpha(Ui.GOLD, 0x90));
+      g.fill(bx, by, bx + 2, by + bh, Ui.GOLD);
+      if (!given || step == null) {
+         Ui.text(g, this.font, Component.translatable(given ? "gui.solo_leveling.guide.done" : "gui.solo_leveling.guide.waiting"), bx + 9, by + 8, Ui.BRIGHT);
+         Ui.text(g, this.font, Component.translatable(given ? "gui.solo_leveling.guide.done.detail" : "gui.solo_leveling.guide.waiting.detail"), bx + 9, by + 21, Ui.DIM);
+         return by + bh + 9;
+      }
+      net.minecraft.client.player.LocalPlayer player = this.minecraft.player;
+      boolean overworld = player.level().dimension() == net.minecraft.world.level.Level.OVERWORLD;
+      double distance = com.sololeveling.Rings.distance(player.level(), player.getX(), player.getZ());
+      Ui.text(g, this.font, Component.translatable(step.key()), bx + 9, by + 6, Ui.BRIGHT);
+      Ui.textRight(g, this.font, Component.translatable("gui.solo_leveling.guide.step", step.ordinal() + 1, total), right - 6, by + 6, Ui.DIM);
+      Component detail = switch (step) {
+         case INWARD -> overworld ? Component.translatable("gui.solo_leveling.guide.inward", com.sololeveling.Rings.zoneLevel(distance))
+            : Component.translatable("gui.solo_leveling.guide.overworld");
+         case RAID -> Component.translatable("gui.solo_leveling.guide.raid", data.num("raid.cleared"));
+         case LEVEL -> Component.translatable("gui.solo_leveling.guide.level", data.level, com.sololeveling.Mistward.LEVEL);
+         case FOG -> overworld ? Component.translatable("gui.solo_leveling.guide.fog", (int)Math.max(0.0, distance - com.sololeveling.Guide.PAST_FOG))
+            : Component.translatable("gui.solo_leveling.guide.overworld");
+         case CAMP -> Component.translatable("gui.solo_leveling.guide.camp");
+         case SPIRE -> Component.translatable("gui.solo_leveling.guide.spire");
+      };
+      Ui.text(g, this.font, detail, bx + 9, by + 18, Ui.TEXT);
+      Ui.text(g, this.font, Component.translatable("gui.solo_leveling.guide.reward", com.sololeveling.Guide.rewardXp(data.level)), bx + 9, by + 30, Ui.FAINT);
+      float progress = com.sololeveling.Guide.progress(data, step, overworld ? distance : Double.MAX_VALUE);
+      int barW = 96;
+      Ui.bar(g, right - 6 - barW, by + 31, barW, 5, progress, 0xFFFFE08A, 0xFFB8860B);
+      return by + bh + 9;
    }
 
    // ---------------------------------------------------------------- job
@@ -929,6 +980,28 @@ public class StatusScreen extends Screen {
       Ui.text(g, this.font, value, x + PAD + 62, y, color);
    }
 
+   /**
+    * The entrance panel's map button: puts the raid's System line in chat again, with Xaero's waypoint click when that
+    * mod is there (only the coordinates otherwise). Shown once the server has said where the raid is.
+    */
+   private void markButton(GuiGraphics g, PlayerData data, Raids.Info info, int right, int top) {
+      String dimension = data.extra.getString("raid.mark.dim");
+      if (dimension.isEmpty()) {
+         return;
+      }
+      Component label = Component.translatable(RaidMarks.xaero() ? "gui.solo_leveling.raids.mark" : "gui.solo_leveling.raids.mark.chat");
+      int w = this.font.width(label) + 12;
+      int x0 = right - w;
+      boolean hovered = this.over(x0, top, right, top + 14);
+      g.fillGradient(x0, top, right, top + 14, Ui.alpha(Ui.GOLD, hovered ? 0x70 : 0x30), Ui.alpha(Ui.GOLD, hovered ? 0x40 : 0x0C));
+      g.renderOutline(x0, top, w, 14, hovered ? Ui.BRIGHT : Ui.alpha(Ui.GOLD, 0xC0));
+      Ui.textCentered(g, this.font, label, x0 + w / 2, top + 3, Ui.GOLD);
+      this.hit(x0, top, right, top + 14, shift -> {
+         RaidMarks.post(info.id(), dimension, data.num("raid.mark.x"), data.num("raid.mark.y"), data.num("raid.mark.z"), info.rank());
+         this.click(1.1F);
+      });
+   }
+
    /** The raid the hunter stands before or is inside: its name and rank, what is known of it, and the way in. Returns where the page goes on. */
    private int raidPanel(GuiGraphics g, LocalPlayer player, PlayerData data, int x, int cy, int state) {
       int right = x + W - PAD;
@@ -968,6 +1041,7 @@ public class StatusScreen extends Screen {
          int size = PartyClient.state.members().size();
          this.row(g, x, ry + 24, "gui.solo_leveling.raids.party",
             size > 1 ? Component.translatable("gui.solo_leveling.raids.party.many", size) : Component.translatable("gui.solo_leveling.raids.party.alone"), Ui.TEXT);
+         this.markButton(g, data, info, right, ry + 9);
          int back = Raids.backIn(data);
          if (back > 0) {
             // a cleared raid: no way in until it comes back

@@ -479,9 +479,47 @@ public final class RaidRegistry {
       }
       Sys.data(player).num("raid.registry", 1);
       BY_PLAYER.put(player.getUUID(), instance);
+      if (first) {
+         mark(player, instance);
+      }
       if (first && back > 0) {
          Sys.overlay(player, net.minecraft.network.chat.Component.translatable("raid.solo_leveling.cleared.back", back).withColor(0xFFD27A));
       }
+      return true;
+   }
+
+   /** How many raids a hunter's data remembers having put in chat (owner's form, 2026-12-18: a chat waypoint per raid). */
+   static final int MARKS_KEPT = 64;
+
+   /**
+    * Where the raid is for the map: its entrance once someone has gone in, else where this hunter came upon it. Kept in
+    * the hunter's data for the entrance panel's map button, and put in chat (with Xaero's waypoint click, on the client)
+    * the first time this hunter finds this raid. Returns true when the chat line was sent now.
+    */
+   static boolean mark(ServerPlayer player, Instance instance) {
+      BlockPos at = instance.saved.entrance != null ? instance.saved.entrance : player.blockPosition();
+      PlayerData data = Sys.data(player);
+      String dimension = instance.dimension.location().toString();
+      data.num("raid.mark.x", at.getX());
+      data.num("raid.mark.y", at.getY());
+      data.num("raid.mark.z", at.getZ());
+      data.extra.putString("raid.mark.dim", dimension);
+      int hash = instance.key.hashCode();
+      int[] seen = data.extra.getIntArray("raid.marked");
+      for (int known : seen) {
+         if (known == hash) {
+            player.syncData(SoloLeveling.DATA);
+            return false;
+         }
+      }
+      int keep = Math.min(seen.length, MARKS_KEPT - 1);
+      int[] now = new int[keep + 1];
+      now[0] = hash;
+      System.arraycopy(seen, 0, now, 1, keep);
+      data.extra.putIntArray("raid.marked", now);
+      player.syncData(SoloLeveling.DATA);
+      net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(player,
+         new Net.Mark(instance.id.toString(), dimension, at.getX(), at.getY(), at.getZ(), Rank.of(instance.level()).ordinal()));
       return true;
    }
 

@@ -102,6 +102,10 @@ public final class Net {
       public static final int CAMP_SECURED = 70;
       /** A realm is sealed to this hunter. a = 0 Nether, 1 End; b = the level needed. */
       public static final int REALM_SEALED = 66;
+      /** A step of the guide line opens. a = the step (Guide.Step). */
+      public static final int GUIDE_NEW = 90;
+      /** A step of the guide line is done and paid. a = the step, b = the XP paid. */
+      public static final int GUIDE_DONE = 91;
       public static final Type<SystemMessage> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(SoloLeveling.MODID, "system_message"));
       public static final StreamCodec<RegistryFriendlyByteBuf, SystemMessage> STREAM_CODEC = StreamCodec.composite(
          ByteBufCodecs.VAR_INT, SystemMessage::kind, ByteBufCodecs.VAR_INT, SystemMessage::a, ByteBufCodecs.VAR_INT, SystemMessage::b, SystemMessage::new
@@ -303,6 +307,31 @@ public final class Net {
    public static java.util.function.IntConsumer clientMenu = cleared -> {
    };
 
+   /**
+    * Server to client: a place worth marking (a raid's entrance). The client writes it into chat as a System line with
+    * its coordinates, and with a click that adds it to Xaero's Minimap when that mod is there. rank: Rank ordinal.
+    */
+   public record Mark(String id, String dimension, int x, int y, int z, int rank) implements CustomPacketPayload {
+      public static final Type<Mark> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(SoloLeveling.MODID, "mark"));
+      public static final StreamCodec<RegistryFriendlyByteBuf, Mark> STREAM_CODEC = StreamCodec.of((buf, m) -> {
+         buf.writeUtf(m.id, 256);
+         buf.writeUtf(m.dimension, 256);
+         buf.writeInt(m.x);
+         buf.writeInt(m.y);
+         buf.writeInt(m.z);
+         buf.writeVarInt(m.rank);
+      }, buf -> new Mark(buf.readUtf(256), buf.readUtf(256), buf.readInt(), buf.readInt(), buf.readInt(), buf.readVarInt()));
+
+      @Override
+      public Type<Mark> type() {
+         return TYPE;
+      }
+   }
+
+   /** Set by the client entry point: writes a {@link Mark} into chat. */
+   public static java.util.function.Consumer<Mark> clientMark = mark -> {
+   };
+
    /** Set by the client entry point; a dedicated server never receives the packet. */
    public static java.util.function.Consumer<SystemMessage> client = message -> {
    };
@@ -326,5 +355,6 @@ public final class Net {
       registrar.playToClient(PartyState.TYPE, PartyState.STREAM_CODEC, (payload, context) -> clientParty.accept(payload));
       registrar.playToClient(CampMap.TYPE, CampMap.STREAM_CODEC, (payload, context) -> clientCampMap.accept(payload));
       registrar.playToClient(BossList.TYPE, BossList.STREAM_CODEC, (payload, context) -> clientBosses.accept(payload));
+      registrar.playToClient(Mark.TYPE, Mark.STREAM_CODEC, (payload, context) -> clientMark.accept(payload));
    }
 }

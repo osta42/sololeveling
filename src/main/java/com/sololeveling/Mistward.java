@@ -12,15 +12,16 @@ import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
  * Mistward: the free skill that makes a hunter immune to the fog wall round the centre region (the Hollow Crown
- * mod; design in docs/HOLLOW_CROWN.md, "The fog wall"). The first time the fog warns a hunter off, the System sets
- * the quest "reach level 85"; reaching it gives the skill and the fog lifts for that hunter alone.
+ * mod; design in docs/HOLLOW_CROWN.md, "The fog wall"). Reaching level 85 gives the skill and the fog lifts for that
+ * hunter alone. The quest that names that level is the guide line's third step ({@link Guide.Step#LEVEL}); the fog's
+ * warning points at it instead of setting a quest of its own (owner's form, 2026-12-18: one line, not two).
  * Hollow Crown owns the wall and is reached by reflection, so nothing here needs it to compile or load: without it
  * the skill is still earned and simply has no fog to lift. The name is a placeholder like every other.
  */
 public final class Mistward {
    public static final String MODID = "hollow_crown";
    public static final int LEVEL = 85;
-   private static final String EARNED = "mistward", QUEST = "mistward.quest";
+   private static final String EARNED = "mistward";
    private static boolean linked, broken;
    private static Method lift, lifted;
 
@@ -31,9 +32,9 @@ public final class Mistward {
       return data.num(EARNED) == 1;
    }
 
-   /** True once the System has told this hunter to reach level 85. */
+   /** True once the System has told this hunter to reach level 85: the guide line has come to that step. */
    public static boolean questGiven(PlayerData data) {
-      return data.num(QUEST) == 1;
+      return Guide.reached(data, Guide.Step.LEVEL);
    }
 
    /** Gives the skill if the hunter has the level for it. Returns true when it was given now. */
@@ -43,7 +44,6 @@ public final class Mistward {
          return false;
       }
       data.num(EARNED, 1);
-      data.num(QUEST, 1);
       player.syncData(SoloLeveling.DATA);
       PacketDistributor.sendToPlayer(player, new Net.SystemMessage(Net.SystemMessage.MISTWARD, LEVEL, 0));
       return true;
@@ -102,13 +102,8 @@ public final class Mistward {
       PlayerData data = Sys.data(player);
       switch (kind) {
          case "warn" -> {
-            if (!questGiven(data)) {
-               data.num(QUEST, 1);
-               player.syncData(SoloLeveling.DATA);
-               PacketDistributor.sendToPlayer(player, new Net.SystemMessage(Net.SystemMessage.FOG_QUEST, LEVEL, data.level));
-            } else {
-               PacketDistributor.sendToPlayer(player, new Net.SystemMessage(Net.SystemMessage.FOG_WARN, LEVEL, data.level));
-            }
+            // the level is the guide line's to ask for; the fog only says what it needs
+            PacketDistributor.sendToPlayer(player, new Net.SystemMessage(Net.SystemMessage.FOG_WARN, LEVEL, data.level));
          }
          case "throw" -> PacketDistributor.sendToPlayer(player, new Net.SystemMessage(Net.SystemMessage.FOG_THROWN, LEVEL, data.level));
          case "pearl" -> PacketDistributor.sendToPlayer(player, new Net.SystemMessage(Net.SystemMessage.FOG_PEARL, 0, 0));

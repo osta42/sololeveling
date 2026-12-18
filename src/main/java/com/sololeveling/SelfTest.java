@@ -187,6 +187,7 @@ public final class SelfTest {
       this.camps(level, player);
       this.raids(level, player, data);
       this.registry(level, player, data);
+      this.guide(level, player, data);
       this.bosses(level, player, data);
       this.spawnRise(level, player, data);
       Realms.selfTest(player, this::check);
@@ -602,12 +603,13 @@ public final class SelfTest {
       int levelNow = data.level;
       data.level = Mistward.LEVEL - 1;
       this.check("level 84: no Mistward", !Mistward.check(player) && !Mistward.earned(data));
-      this.check("the fog's first warning sets the quest, once", !Mistward.questGiven(data) && Mistward.speak(player, "warn") && Mistward.questGiven(data));
+      Guide.reset(data);
+      this.check("the fog's warning sets no quest of its own: the guide line holds it", !Mistward.questGiven(data) && Mistward.speak(player, "warn")
+         && !Mistward.questGiven(data));
       data.level = Mistward.LEVEL;
       this.check("level 85: Mistward is given, once", Mistward.check(player) && Mistward.earned(data) && !Mistward.check(player));
       data.level = levelNow;
       data.num("mistward", 0);
-      data.num("mistward.quest", 0);
       data.num("passive.emberskin", 60);
       var burn = new net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent(player,
          new net.neoforged.neoforge.common.damagesource.DamageContainer(level.damageSources().onFire(), 4.0F));
@@ -1557,8 +1559,22 @@ int levelWas = data.level;
       RaidRegistry.Instance crypt = RaidRegistry.open(level, cryptId, cryptDef, box, chunk);
       this.check("a raid found for the first time takes its level and is remembered (" + crypt.level() + ")", crypt.level() == 10 && RaidRegistry.remembered() == 1
          && RaidRegistry.open(level, cryptId, cryptDef, box, chunk) == crypt && Raids.state(data) == Raids.NONE);
+      data.extra.remove("raid.marked");
       this.check("walking in shows the entrance panel", RaidRegistry.arrive(player, crypt) && Raids.state(data) == Raids.ENTRANCE
          && Raids.info(data).equals(new Raids.Info("solo_leveling:test_crypt", Rank.D.ordinal(), 2, 1, false)) && RaidRegistry.of(player) == crypt);
+      this.check("a raid found is marked: its place kept for the map button, remembered for chat", data.num("raid.mark.x") == px && data.num("raid.mark.z") == pz
+         && data.extra.getString("raid.mark.dim").equals("minecraft:overworld") && data.extra.getIntArray("raid.marked").length == 1
+         && data.extra.getIntArray("raid.marked")[0] == crypt.key.hashCode());
+      this.check("the chat line goes out once per raid, the map place every time", !RaidRegistry.mark(player, crypt) && data.extra.getIntArray("raid.marked").length == 1
+         && data.num("raid.mark.x") == px);
+      int[] many = new int[RaidRegistry.MARKS_KEPT];
+      java.util.Arrays.fill(many, 7);
+      data.extra.putIntArray("raid.marked", many);
+      this.check("a hunter's data keeps the last " + RaidRegistry.MARKS_KEPT + " raids put in chat", RaidRegistry.mark(player, crypt)
+         && data.extra.getIntArray("raid.marked").length == RaidRegistry.MARKS_KEPT && data.extra.getIntArray("raid.marked")[0] == crypt.key.hashCode());
+      Raids.withdraw(player);
+      this.check("walking away forgets the map place", data.extra.getString("raid.mark.dim").isEmpty() && Raids.state(data) == Raids.NONE
+         && RaidRegistry.arrive(player, crypt) && data.num("raid.mark.x") == px);
       java.util.List<Zombie> zombies = new java.util.ArrayList<>();
       for (int i = 0; i < 3; i++) {
          Zombie zombie = EntityType.ZOMBIE.create(level);
@@ -1763,6 +1779,77 @@ int levelWas = data.level;
       outsider.discard();
       RaidRegistry.reset();
       Party.lookup = lookupWas;
+   }
+
+   /** The guide line: six System quests in order, one open at a time, each paid once; the fog's quest folded in. */
+   private void guide(ServerLevel level, FakePlayer player, PlayerData data) {
+      int levelWas = data.level;
+      long xpWas = data.xp;
+      int pointsWas = data.points;
+      // the XP paid levels the hunter up, which fills skill slots and the like: everything is put back afterwards
+      net.minecraft.nbt.CompoundTag extraWas = data.extra.copy();
+      float manaWas = data.mana;
+      double x0 = player.getX();
+      double y0 = player.getY();
+      double z0 = player.getZ();
+      var inSpireWas = Guide.inSpire;
+      boolean[] spire = {false};
+      Guide.inSpire = p -> spire[0];
+      net.minecraft.world.item.Item box = ModItems.REWARD_BOX.get();
+      int boxesWas = player.getInventory().countItem(box);
+      try {
+         Guide.reset(data);
+         data.num("raid.cleared", 0);
+         data.level = 10;
+         player.setPos(Rings.START_RADIUS + 0.5, y0, 0.5);
+         this.check("the line opens on its first step, and pays nothing for it", Guide.check(player) == null && Guide.step(data) == Guide.Step.INWARD
+            && data.num("guide.given") == 1 && player.getInventory().countItem(box) == boxesWas && !Mistward.questGiven(data));
+         this.check("on the outer ring the first step waits", Guide.check(player) == null && Guide.step(data) == Guide.Step.INWARD
+            && Guide.progress(data, Guide.Step.INWARD, Rings.START_RADIUS) == 0.0F);
+         player.setPos(14000.5, y0, 0.5);
+         this.check("where the land's level rises the first step is done, with a Reward Box, and the next opens", Guide.check(player) == Guide.Step.INWARD
+            && Guide.step(data) == Guide.Step.RAID && player.getInventory().countItem(box) == boxesWas + 1);
+         this.check("a step pays a quarter of a level's XP (" + Guide.rewardXp(40) + ")", Guide.rewardXp(40) == Math.max(50L, Sys.rewardBasis(40) / 4));
+         data.level = Mistward.LEVEL;
+         this.check("one step at a time: level 85 waits while no raid is cleared", Guide.check(player) == null && Guide.step(data) == Guide.Step.RAID
+            && !Mistward.questGiven(data));
+         data.num("raid.cleared", 1);
+         this.check("a cleared raid finishes the second step and opens the fog's level", Guide.check(player) == Guide.Step.RAID && Guide.step(data) == Guide.Step.LEVEL
+            && Mistward.questGiven(data));
+         this.check("a step already met when it opens is done on the next check", Guide.check(player) == Guide.Step.LEVEL && Guide.step(data) == Guide.Step.FOG);
+         player.setPos(Rings.FOG_RADIUS + 5.5, y0, 0.5);
+         this.check("in the fog wall itself the fog step waits", Guide.check(player) == null && Guide.step(data) == Guide.Step.FOG);
+         player.setPos(Guide.PAST_FOG - 5.5, y0, 0.5);
+         this.check("through the wall the fog step is done", Guide.check(player) == Guide.Step.FOG && Guide.step(data) == Guide.Step.CAMP);
+         this.check("no camp secured, no camp step", Guide.check(player) == null && Guide.step(data) == Guide.Step.CAMP);
+         Guide.campSecured(player);
+         this.check("a camp secured with the hunter in the fight counts", data.num("guide.camps") == 1 && Guide.check(player) == Guide.Step.CAMP
+            && Guide.step(data) == Guide.Step.SPIRE);
+         this.check("outside the Spire the last step waits", Guide.check(player) == null && Guide.step(data) == Guide.Step.SPIRE);
+         spire[0] = true;
+         this.check("inside the Spire the line is done: six boxes in all, and nothing more", Guide.check(player) == Guide.Step.SPIRE && Guide.step(data) == null
+            && data.num("guide.step") == Guide.DONE && Guide.check(player) == null && player.getInventory().countItem(box) == boxesWas + 6);
+         Guide.reset(data);
+         data.level = 120;
+         data.num("raid.cleared", 3);
+         data.num("guide.camps", 2);
+         player.setPos(100.5, y0, 0.5);
+         Guide.check(player);
+         int steps = 0;
+         while (Guide.check(player) != null && steps < 10) {
+            steps++;
+         }
+         this.check("a hunter who is already further along is walked through the line one step a check (" + steps + ")", steps == 6 && Guide.step(data) == null);
+      } finally {
+         Guide.inSpire = inSpireWas;
+         player.setPos(x0, y0, z0);
+         player.getInventory().clearOrCountMatchingItems(s -> s.is(box), player.getInventory().countItem(box) - boxesWas, player.inventoryMenu.getCraftSlots());
+         data.extra = extraWas;
+         data.mana = manaWas;
+         data.level = levelWas;
+         data.xp = xpWas;
+         data.points = pointsWas;
+      }
    }
 
    /** The boss ladder: what it lists, and what counts as beating a boss. */

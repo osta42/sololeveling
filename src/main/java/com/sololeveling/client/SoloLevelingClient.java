@@ -109,6 +109,7 @@ public class SoloLevelingClient {
       Net.clientParty = PartyClient::onState;
       Net.clientBosses = BossLadder::onList;
       Net.clientCampMap = CampHud::onMap;
+      Net.clientMark = RaidMarks::onMark;
       NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.ScreenEvent.Opening.class, CampHud::onOpening);
       Net.clientMenu = cleared -> {
          Minecraft mc = Minecraft.getInstance();

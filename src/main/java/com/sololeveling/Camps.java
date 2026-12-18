@@ -558,6 +558,7 @@ public final class Camps {
       for (ServerPlayer player : fighting) {
          hud(player, null);
          PacketDistributor.sendToPlayer(player, new Net.SystemMessage(Net.SystemMessage.CAMP_SECURED, site.index, 0));
+         Guide.campSecured(player);
       }
       Party.Group group = Party.byId(fight.group);
       if (fight.group != 0 && group != null) {
