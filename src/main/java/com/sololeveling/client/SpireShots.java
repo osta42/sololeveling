@@ -61,7 +61,15 @@ public final class SpireShots {
       new View("menu-boss", 0, 2, 12, 180, 0, 5000, 20),
       new View("menu-done", 0, 2, 12, 180, 0, 5000, 41),
       // a negative menu enters that floor in the pocket space
-      new View("floor-placeholder", 0, 2, 12, 180, 0, 5000, -3)};
+      new View("floor-placeholder", 0, 2, 12, 180, 0, 5000, -3),
+      // the eight landscapes (-Ponly=land, or land-3 for one): at the entry, above it, and from the north
+      land(1, 1), land(1, 1001), land(1, 2001), land(2, 6), land(2, 1006), land(2, 2006), land(3, 11), land(3, 1011), land(3, 2011),
+      land(4, 16), land(4, 1016), land(4, 2016), land(5, 21), land(5, 1021), land(5, 2021), land(6, 26), land(6, 1026), land(6, 2026),
+      land(7, 31), land(7, 1031), land(7, 2031), land(8, 36), land(8, 1036), land(8, 2036)};
+
+   private static View land(int landscape, int floor) {
+      return new View("land-" + landscape + "-" + (floor / 1000 == 0 ? "a" : floor / 1000 == 1 ? "b" : "c"), 0, 2, 12, 180, 0, 5000, -floor);
+   }
    private static final View[] VIEWS = java.util.Arrays.stream(ALL).filter(view -> java.util.Arrays.stream(ONLY.split(",")).anyMatch(view.name::startsWith)).toArray(View[]::new);
 
    private boolean worldStarted, done;

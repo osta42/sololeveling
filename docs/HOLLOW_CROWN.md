@@ -164,6 +164,25 @@ Building shelters and fighting positions along the way is wanted. Roads and trai
 - Mounts and pets wait in the hall. (Shades were cut on 2026-12-17.) No timers, keys or entry costs, and no leaderboards.
 - The pack must be clearable solo.
 
+**The eight landscapes and their twists (built 2026-12-17, branch `claude/spire-landscapes-d36799`)**
+Code-built, as the owner chose on 2026-12-18. `SpireLandscapes.java` draws each landscape on a 65 x 26 x 65 canvas, builds it in a test world and saves it as `data/solo_leveling/structure/spire/landscape_<n>.nbt` (run `gradle --offline runLandscapesServer`; it writes straight into `src/main/resources`). Fixed seeds, so a rerun gives the same templates; change the code and rerun to change a landscape. The outer faces are rock or barriers (the floor's unbreakable edge), the bottom layer is bedrock or rock, and the roof is barriers over the open-sky ones. Hunters arrive at the `entry` marker (x 32, z 53, looking north); each has 10 to 13 `spawn` markers on open ground. Vanilla blocks only, and nothing worth mining out (no ore blocks, anvils, gilded blackstone), since a floor is rebuilt on every climb.
+
+| n | Family | Landscape | Twist (lang name / line) |
+|---|---|---|---|
+| 1 | Undead | Vaulted crypt: nave of columns with ribbed arches, aisles of tombs (some broken open), burial niches, soul-lantern chandeliers, two soul-fire ossuary pits, an altar dais in the north | **Grave Hush**: hunters heal half as much |
+| 2 | Beasts | Sunken jungle: mossy hills, a stream with mud banks, a giant ribcage arching over it, six great 2x2 jungle trees with buttress roots and vines, bamboo, undergrowth, vine-hung cliffs | **Hunting Ground**: monsters get Speed I |
+| 3 | Constructs | Forge hall: lava crucible under copper grates at the centre with a funnel hood, glowing lava channels under grates, copper gears on the walls, catwalk at y 10 with stairs, presses on chains, copper lamps | **Iron Hide**: monsters get Resistance I (a fifth less damage) |
+| 4 | Drakes | Rock highland: canyon walls banded in granite, tuff, calcite and dripstone; four terraced mesas with log nests (hay and bones), four needles of stone, a wind-cut arch, a drake skeleton, scorched ground | **Hoard Fury**: monsters get Strength I |
+| 5 | Frost | Ice cave: frozen lake (ice over water), ragged ice-and-stone roof with icicles and cracks that let the daylight in, ice spires, crystal clusters lit from within, lamps glowing through the ice, a frozen dead tree | **Bitter Cold**: hunters get Slowness I, with snowflakes |
+| 6 | Flame | Burnt hall: basalt colonnade with shroomlight caps, lava moats in the side galleries (bridges every 14 blocks), brazier throne, lava falls behind iron bars, roof broken open over the middle, crying-obsidian obelisks | **Burning Ground**: every 6 s a patch near each hunter glows for 1.5 s, then bursts (4 damage and 3 s of fire within 1.8 blocks) |
+| 7 | Forest | Forest ruin: stone-brick temple platform with a sunken lily pool, a ring of ten broken columns (two joined by an arch hung with glow berries and a spore blossom), fallen walls, great dark oaks, oaks and flowering azaleas | **Verdant Mending**: monsters heal 1% of their health a second |
+| 8 | Void | Void rift: end-stone banks either side of a rift about 10 deep (end rods and amethyst at the bottom), three purpur bridges, obsidian spikes, floating isles with chorus, purpur ruins, floating glass shards | **Weightless**: hunters get Slow Falling and Jump Boost II (so the rift is a fall, not a death) |
+
+- `SpireTwists.java`: `SpireTwists.of(family)`, `forFloor(floor)` (null on boss floors), `on(player)`. Lang keys `spire.solo_leveling.twist.<family>` and `.desc` (one line, at most 60 characters). Hunter effects are refreshed every second while on the floor and run out 2.5 s after leaving. Monster twists are applied once a second per floor. Spectating (fallen) hunters are left alone; creative hunters are never burned.
+- Defaults chosen by the builder session, all first guesses for the balance pass: the twist numbers above, Burning Ground's timing, the 1% mending.
+- Screenshots looked at (2026-12-17): all 24 views; the crypt was lit up, the roost recoloured and its smoke removed, the frost cave thinned and opened to the sky, the rift walls darkened and the flame hall roof opened after the first pass. The crypt stays dim on purpose.
+- Screenshots: `gradle --offline runSpireClient -Ponly=land` (or `land-3` for one) saves `spire-land-<n>-a/b/c.png`: at the entry, above it, and from the north looking back.
+
 **To check when it is built**
 - Whether each boss's arena structure can be placed alone in a pocket space (they are large, built from many pieces, and at least one normally generates in another dimension). The fallback is a purpose-built arena.
 - Boss behaviour and fight length at levels 125 to 200. No scaled hit may kill outright (docs/RAIDS.md).
