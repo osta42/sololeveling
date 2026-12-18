@@ -28,12 +28,13 @@
 
 ## 3. What is in the pack right now
 As last recorded (2026-12-17); not re-checked on disk:
-- **Solo Leveling 2.10.0** (commit 9f71ce2). **Everything merged after that is NOT installed**, and it still says 2.10.0: bump `mod_version` before building the next jar.
+- **Solo Leveling 2.10.1 and Hollow Crown 0.1.0**, installed 2026-12-17 20:02 by another session on the owner's "merge and get this playable" (backup `backups/mods-before-sl-2.10.1-20261217-2002`). The lead checked: the jars hold the same files as `mc-1.21.1` at 9914070 (only line endings differ), so every merge up to the rough draft is installed. 2.10.1 is not a commit; the next build is **2.11.0 / Hollow Crown 0.2.0** (already bumped in the repo).
 - **Silent Gear Expansion 2.2.0** (weapon Arts for Silent Gear's own weapon types).
 - **Arcane Glow 1.0.0.**
-- **Hollow Crown: not installed.**
+- **Cataclysm:** ruined citadel, frosted prison and burning arena switched off in `config/cristellib/cataclysm/structure_toggle_config.json5` (owner's choice: Spire bosses only in the Spire; backup `backups/config-cataclysm-toggle-20261217`). Untested: whether the Spire can still place those arenas with the toggle off. If a boss floor shows the placeholder arena, that is why.
 - Pack changes: Lootr added; Create, Integrated Dungeons and Integrated API disabled (`.jar.disabled`); ModernFix added; Structory Towers swapped for its 1.21.x build; Every Compat, Supplementaries and Moonlight added (BetterDeco needs them); `simulationDistance` 8.
 - The pack reaches the title screen (2026-12-16). **No world has been played with the 1.21.1 pack yet.**
+- Only the lead session installs into the pack from now on, so two sessions never write to `mods` at once.
 
 ## 4. Feature status
 "Tested" means the self-tests pass. "Seen" means someone looked at a screenshot. **Nothing below has been played by a person.**
