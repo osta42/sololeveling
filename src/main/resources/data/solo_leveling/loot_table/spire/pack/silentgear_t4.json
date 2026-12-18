@@ -1,0 +1,16 @@
+{
+  "_comment": "What silentgear gives at Spire boss tier 4 (floor 40). Loaded only with that mod.",
+  "neoforge:conditions": [ { "type": "neoforge:mod_loaded", "modid": "silentgear" } ],
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        { "type": "minecraft:item", "name": "silentgear:tyrian_steel_ingot", "weight": 3, "functions": [ { "function": "minecraft:set_count", "count": { "type": "minecraft:uniform", "min": 2, "max": 4 } } ] },
+        { "type": "minecraft:item", "name": "silentgear:nether_star_fragment", "weight": 2, "functions": [ { "function": "minecraft:set_count", "count": { "type": "minecraft:uniform", "min": 2, "max": 4 } } ] },
+        { "type": "minecraft:item", "name": "silentgear:crimson_steel_ingot", "weight": 1, "functions": [ { "function": "minecraft:set_count", "count": { "type": "minecraft:uniform", "min": 4, "max": 6 } } ] },
+        { "type": "minecraft:item", "name": "silentgear:azure_electrum_ingot", "weight": 1, "functions": [ { "function": "minecraft:set_count", "count": { "type": "minecraft:uniform", "min": 4, "max": 6 } } ] }
+      ]
+    }
+  ]
+}

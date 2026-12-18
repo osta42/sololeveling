@@ -110,10 +110,10 @@ public class SoloLevelingClient {
       Net.clientBosses = BossLadder::onList;
       Net.clientCampMap = CampHud::onMap;
       NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.ScreenEvent.Opening.class, CampHud::onOpening);
-      Net.clientMenu = cleared -> {
+      Net.clientMenu = menu -> {
          Minecraft mc = Minecraft.getInstance();
          if (mc.player != null && (mc.screen == null || mc.screen instanceof SpireScreen)) {
-            mc.setScreen(new SpireScreen(cleared));
+            mc.setScreen(new SpireScreen(menu));
          }
       };
       NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, event -> {

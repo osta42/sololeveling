@@ -1,0 +1,15 @@
+{
+  "_comment": "What cataclysm gives at Spire boss tier 1 (floor 10). Loaded only with that mod.",
+  "neoforge:conditions": [ { "type": "neoforge:mod_loaded", "modid": "cataclysm" } ],
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        { "type": "minecraft:item", "name": "cataclysm:black_steel_ingot", "weight": 3, "functions": [ { "function": "minecraft:set_count", "count": { "type": "minecraft:uniform", "min": 2, "max": 4 } } ] },
+        { "type": "minecraft:item", "name": "cataclysm:ancient_metal_ingot", "weight": 2, "functions": [ { "function": "minecraft:set_count", "count": { "type": "minecraft:uniform", "min": 1, "max": 2 } } ] },
+        { "type": "minecraft:item", "name": "cataclysm:amethyst_crab_shell", "weight": 1 }
+      ]
+    }
+  ]
+}

@@ -113,10 +113,39 @@ public final class Net {
       }
    }
 
-   /** Server to client: open the Spire's floor menu. cleared = the floors the hunter has cleared. */
-   public record SpireMenu(int cleared) implements CustomPacketPayload {
+   /**
+    * Server to client: open the Spire's floor menu. cleared = the floors the world has cleared; mine = the floors whose
+    * first-clear reward this hunter has had (bit n-1 for floor n); mates = the hunter's party in joining order, empty
+    * when alone.
+    */
+   public record SpireMenu(int cleared, long mine, java.util.List<Mate> mates) implements CustomPacketPayload {
+      public static final int LEADER = 1;
+      public static final int ONLINE = 2;
+      /** In the hall, near enough the dais to go along. */
+      public static final int HALL = 4;
+      /** The hunter the menu is for. */
+      public static final int SELF = 8;
+
+      public record Mate(java.util.UUID id, String name, int flags) {
+         public static final StreamCodec<RegistryFriendlyByteBuf, Mate> STREAM_CODEC = StreamCodec.composite(
+            net.minecraft.core.UUIDUtil.STREAM_CODEC, Mate::id, ByteBufCodecs.STRING_UTF8, Mate::name, ByteBufCodecs.VAR_INT, Mate::flags, Mate::new
+         );
+
+         public boolean is(int flag) {
+            return (this.flags & flag) != 0;
+         }
+      }
+
       public static final Type<SpireMenu> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(SoloLeveling.MODID, "spire_menu"));
-      public static final StreamCodec<RegistryFriendlyByteBuf, SpireMenu> STREAM_CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, SpireMenu::cleared, SpireMenu::new);
+      public static final StreamCodec<RegistryFriendlyByteBuf, SpireMenu> STREAM_CODEC = StreamCodec.composite(
+         ByteBufCodecs.VAR_INT, SpireMenu::cleared, ByteBufCodecs.VAR_LONG, SpireMenu::mine,
+         Mate.STREAM_CODEC.apply(ByteBufCodecs.list(Party.MAX_SIZE)), SpireMenu::mates, SpireMenu::new
+      );
+
+      /** Whether this hunter has had their own first-clear reward for a floor. */
+      public boolean taken(int floor) {
+         return floor >= 1 && floor <= 64 && (this.mine & 1L << floor - 1) != 0L;
+      }
 
       @Override
       public Type<SpireMenu> type() {
@@ -300,7 +329,7 @@ public final class Net {
    };
 
    /** Set by the client entry point: opens the floor menu. */
-   public static java.util.function.IntConsumer clientMenu = cleared -> {
+   public static java.util.function.Consumer<SpireMenu> clientMenu = menu -> {
    };
 
    /** Set by the client entry point; a dedicated server never receives the packet. */
@@ -321,7 +350,7 @@ public final class Net {
          }
       });
       registrar.playToClient(SystemMessage.TYPE, SystemMessage.STREAM_CODEC, (payload, context) -> client.accept(payload));
-      registrar.playToClient(SpireMenu.TYPE, SpireMenu.STREAM_CODEC, (payload, context) -> clientMenu.accept(payload.cleared()));
+      registrar.playToClient(SpireMenu.TYPE, SpireMenu.STREAM_CODEC, (payload, context) -> clientMenu.accept(payload));
       registrar.playToClient(Prompt.TYPE, Prompt.STREAM_CODEC, (payload, context) -> clientPrompt.accept(payload));
       registrar.playToClient(PartyState.TYPE, PartyState.STREAM_CODEC, (payload, context) -> clientParty.accept(payload));
       registrar.playToClient(CampMap.TYPE, CampMap.STREAM_CODEC, (payload, context) -> clientCampMap.accept(payload));

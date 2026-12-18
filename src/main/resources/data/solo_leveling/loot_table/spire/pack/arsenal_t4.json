@@ -1,0 +1,39 @@
+{
+  "_comment": "What arsenal gives at Spire boss tier 4 (floor 40). Loaded only with that mod.",
+  "neoforge:conditions": [ { "type": "neoforge:mod_loaded", "modid": "arsenal" } ],
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        { "type": "minecraft:item", "name": "arsenal:unique_claymore_2", "weight": 1 },
+        { "type": "minecraft:item", "name": "arsenal:unique_dagger_2", "weight": 1 },
+        { "type": "minecraft:item", "name": "arsenal:unique_double_axe_2", "weight": 1 },
+        { "type": "minecraft:item", "name": "arsenal:unique_glaive_2", "weight": 1 },
+        { "type": "minecraft:item", "name": "arsenal:unique_hammer_2", "weight": 1 },
+        { "type": "minecraft:item", "name": "arsenal:unique_heavy_crossbow_2", "weight": 1 },
+        { "type": "minecraft:item", "name": "arsenal:unique_longbow_2", "weight": 1 },
+        { "type": "minecraft:item", "name": "arsenal:unique_mace_2", "weight": 1 },
+        { "type": "minecraft:item", "name": "arsenal:unique_shield_2", "weight": 1 },
+        { "type": "minecraft:item", "name": "arsenal:unique_sickle_2", "weight": 1 },
+        { "type": "minecraft:item", "name": "arsenal:unique_spear_2", "weight": 1 },
+        { "type": "minecraft:item", "name": "arsenal:unique_staff_damage_2", "weight": 1 },
+        { "type": "minecraft:item", "name": "arsenal:unique_staff_heal_2", "weight": 1 },
+        { "type": "minecraft:item", "name": "arsenal:unique_claymore_sw", "weight": 1 },
+        { "type": "minecraft:item", "name": "arsenal:unique_dagger_sw", "weight": 1 },
+        { "type": "minecraft:item", "name": "arsenal:unique_double_axe_sw", "weight": 1 },
+        { "type": "minecraft:item", "name": "arsenal:unique_glaive_sw", "weight": 1 },
+        { "type": "minecraft:item", "name": "arsenal:unique_hammer_sw", "weight": 1 },
+        { "type": "minecraft:item", "name": "arsenal:unique_heavy_crossbow_sw", "weight": 1 },
+        { "type": "minecraft:item", "name": "arsenal:unique_longbow_sw", "weight": 1 },
+        { "type": "minecraft:item", "name": "arsenal:unique_mace_sw", "weight": 1 },
+        { "type": "minecraft:item", "name": "arsenal:unique_shield_sw", "weight": 1 },
+        { "type": "minecraft:item", "name": "arsenal:unique_sickle_sw", "weight": 1 },
+        { "type": "minecraft:item", "name": "arsenal:unique_spear_sw", "weight": 1 },
+        { "type": "minecraft:item", "name": "arsenal:unique_staff_damage_sw", "weight": 1 },
+        { "type": "minecraft:item", "name": "arsenal:unique_staff_heal_sw", "weight": 1 },
+        { "type": "minecraft:item", "name": "arsenal:unique_longsword_sw", "weight": 1 }
+      ]
+    }
+  ]
+}

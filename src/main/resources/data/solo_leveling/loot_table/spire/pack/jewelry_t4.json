@@ -1,0 +1,36 @@
+{
+  "_comment": "What jewelry gives at Spire boss tier 4 (floor 40). Loaded only with that mod.",
+  "neoforge:conditions": [ { "type": "neoforge:mod_loaded", "modid": "jewelry" } ],
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        { "type": "minecraft:item", "name": "jewelry:unique_attack_ring", "weight": 1 },
+        { "type": "minecraft:item", "name": "jewelry:unique_dex_ring", "weight": 1 },
+        { "type": "minecraft:item", "name": "jewelry:unique_archer_ring", "weight": 1 },
+        { "type": "minecraft:item", "name": "jewelry:unique_tank_ring", "weight": 1 },
+        { "type": "minecraft:item", "name": "jewelry:unique_arcane_ring", "weight": 1 },
+        { "type": "minecraft:item", "name": "jewelry:unique_fire_ring", "weight": 1 },
+        { "type": "minecraft:item", "name": "jewelry:unique_frost_ring", "weight": 1 },
+        { "type": "minecraft:item", "name": "jewelry:unique_healing_ring", "weight": 1 },
+        { "type": "minecraft:item", "name": "jewelry:unique_lightning_ring", "weight": 1 },
+        { "type": "minecraft:item", "name": "jewelry:unique_soul_ring", "weight": 1 },
+        { "type": "minecraft:item", "name": "jewelry:unique_spell_ring", "weight": 1 },
+        { "type": "minecraft:item", "name": "jewelry:unique_crit_ring", "weight": 1 },
+        { "type": "minecraft:item", "name": "jewelry:unique_attack_necklace", "weight": 1 },
+        { "type": "minecraft:item", "name": "jewelry:unique_dex_necklace", "weight": 1 },
+        { "type": "minecraft:item", "name": "jewelry:unique_archer_necklace", "weight": 1 },
+        { "type": "minecraft:item", "name": "jewelry:unique_tank_necklace", "weight": 1 },
+        { "type": "minecraft:item", "name": "jewelry:unique_arcane_necklace", "weight": 1 },
+        { "type": "minecraft:item", "name": "jewelry:unique_fire_necklace", "weight": 1 },
+        { "type": "minecraft:item", "name": "jewelry:unique_frost_necklace", "weight": 1 },
+        { "type": "minecraft:item", "name": "jewelry:unique_healing_necklace", "weight": 1 },
+        { "type": "minecraft:item", "name": "jewelry:unique_lightning_necklace", "weight": 1 },
+        { "type": "minecraft:item", "name": "jewelry:unique_soul_necklace", "weight": 1 },
+        { "type": "minecraft:item", "name": "jewelry:unique_spell_necklace", "weight": 1 },
+        { "type": "minecraft:item", "name": "jewelry:unique_crit_necklace", "weight": 1 }
+      ]
+    }
+  ]
+}

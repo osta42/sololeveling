@@ -1,0 +1,24 @@
+{
+  "_comment": "What jewelry gives at Spire boss tier 2 (floor 20). Loaded only with that mod.",
+  "neoforge:conditions": [ { "type": "neoforge:mod_loaded", "modid": "jewelry" } ],
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        { "type": "minecraft:item", "name": "jewelry:ruby_ring", "weight": 1 },
+        { "type": "minecraft:item", "name": "jewelry:topaz_ring", "weight": 1 },
+        { "type": "minecraft:item", "name": "jewelry:citrine_ring", "weight": 1 },
+        { "type": "minecraft:item", "name": "jewelry:jade_ring", "weight": 1 },
+        { "type": "minecraft:item", "name": "jewelry:sapphire_ring", "weight": 1 },
+        { "type": "minecraft:item", "name": "jewelry:tanzanite_ring", "weight": 1 },
+        { "type": "minecraft:item", "name": "jewelry:ruby_necklace", "weight": 1 },
+        { "type": "minecraft:item", "name": "jewelry:topaz_necklace", "weight": 1 },
+        { "type": "minecraft:item", "name": "jewelry:citrine_necklace", "weight": 1 },
+        { "type": "minecraft:item", "name": "jewelry:jade_necklace", "weight": 1 },
+        { "type": "minecraft:item", "name": "jewelry:sapphire_necklace", "weight": 1 },
+        { "type": "minecraft:item", "name": "jewelry:tanzanite_necklace", "weight": 1 }
+      ]
+    }
+  ]
+}

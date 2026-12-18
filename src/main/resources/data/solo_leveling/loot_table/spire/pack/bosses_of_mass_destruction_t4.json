@@ -1,0 +1,18 @@
+{
+  "_comment": "What bosses_of_mass_destruction gives at Spire boss tier 4 (floor 40). Loaded only with that mod.",
+  "neoforge:conditions": [ { "type": "neoforge:mod_loaded", "modid": "bosses_of_mass_destruction" } ],
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        { "type": "minecraft:item", "name": "bosses_of_mass_destruction:obsidian_heart", "weight": 2 },
+        { "type": "minecraft:item", "name": "bosses_of_mass_destruction:void_thorn", "weight": 2 },
+        { "type": "minecraft:item", "name": "bosses_of_mass_destruction:blazing_eye", "weight": 2 },
+        { "type": "minecraft:item", "name": "bosses_of_mass_destruction:soul_star", "weight": 2 },
+        { "type": "minecraft:item", "name": "bosses_of_mass_destruction:ancient_anima", "weight": 1, "functions": [ { "function": "minecraft:set_count", "count": { "type": "minecraft:uniform", "min": 2, "max": 3 } } ] },
+        { "type": "minecraft:item", "name": "bosses_of_mass_destruction:charged_ender_pearl", "weight": 1 }
+      ]
+    }
+  ]
+}

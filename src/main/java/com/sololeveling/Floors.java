@@ -511,7 +511,27 @@ public final class Floors {
    /** Shows the player the floor menu. */
    public static void showMenu(ServerPlayer player) {
       player.syncData(SoloLeveling.DATA);
-      PacketDistributor.sendToPlayer(player, new Net.SpireMenu(cleared(player)));
+      PacketDistributor.sendToPlayer(player, menu(player));
+   }
+
+   /**
+    * What the floor menu shows that only the server knows: the world's climb, which first-clear rewards this hunter has
+    * had, and their party with who stands in the hall (those go along after the ready check).
+    */
+   public static Net.SpireMenu menu(ServerPlayer player) {
+      Spire.State spire = Spire.state(player.getServer().overworld());
+      List<Net.SpireMenu.Mate> mates = new ArrayList<>();
+      Party.Group group = Party.of(player);
+      if (group != null) {
+         for (UUID id : group.members) {
+            ServerPlayer member = id.equals(player.getUUID()) ? player : Party.lookup.apply(id);
+            boolean here = member != null && !member.hasDisconnected();
+            int flags = (id.equals(group.leader) ? Net.SpireMenu.LEADER : 0) | (here ? Net.SpireMenu.ONLINE : 0)
+               | (here && spire.complete() && inHall(member, spire) ? Net.SpireMenu.HALL : 0) | (id.equals(player.getUUID()) ? Net.SpireMenu.SELF : 0);
+            mates.add(new Net.SpireMenu.Mate(id, group.names.getOrDefault(id, "?"), flags));
+         }
+      }
+      return new Net.SpireMenu(cleared(player), Sys.data(player).time("spire.mine"), mates);
    }
 
    /**
@@ -650,7 +670,15 @@ public final class Floors {
       chest.getPersistentData().putUUID(OWNER, player.getUUID());
       LootParams params = new LootParams.Builder(level).withParameter(LootContextParams.ORIGIN, Vec3.atCenterOf(pos)).withParameter(LootContextParams.THIS_ENTITY, player)
          .withLuck(player.getLuck()).create(LootContextParamSets.CHEST);
-      level.getServer().reloadableRegistries().getLootTable(table(first ? "spire/boss_" + instance.floor : "spire/boss_replay")).fill(chest, params, level.getRandom().nextLong());
+      level.getServer().reloadableRegistries().getLootTable(table("spire/boss_" + instance.floor + (first ? "" : "_replay"))).fill(chest, params, level.getRandom().nextLong());
+      // a blank Skill Scroll from the table is written with a Spire guardian's skill this hunter does not know yet
+      for (int slot = 0; slot < chest.getContainerSize(); slot++) {
+         ItemStack stack = chest.getItem(slot);
+         if (stack.is(ModItems.SKILL_SCROLL.get()) && ModItems.SkillScroll.skill(stack) == null) {
+            Skills.Skill skill = MoreSkills.scrollFor(false, true, Sys.data(player), level.getRandom());
+            chest.setItem(slot, skill == null ? ItemStack.EMPTY : ModItems.SkillScroll.of(skill));
+         }
+      }
       int runes = first ? runes(instance.floor) : 0;
       if (runes > 0) {
          ItemStack stack = new ItemStack(ModItems.SKILL_RUNE.get(), runes);

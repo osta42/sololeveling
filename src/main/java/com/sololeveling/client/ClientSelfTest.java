@@ -71,6 +71,8 @@ public class ClientSelfTest {
    private int demoMob;
    private int pass;
    private int fail;
+   /** The tick the Spire menu views began, or 0 before them. */
+   private int menuFrom;
 
    private void check(String what, boolean ok, Object detail) {
       if (ok) {
@@ -503,7 +505,10 @@ public class ClientSelfTest {
                });
                PartyClient.prompt = null;
                HudShots.setUp(mc, server, (what, ok) -> this.check(what, ok, ""));
-            } else if (t > 685 + 15 * (pages.length - 1) && HudShots.step(mc, server, t - 685 - 15 * (pages.length - 1), (what, ok) -> this.check(what, ok, ""))) {
+            } else if (this.menuFrom == 0 && t > 685 + 15 * (pages.length - 1) && HudShots.step(mc, server, t - 685 - 15 * (pages.length - 1), (what, ok) -> this.check(what, ok, ""))) {
+               // then the Spire floor menu, on made-up menus
+               this.menuFrom = t;
+            } else if (this.menuFrom > 0 && SpireMenuShots.step(mc, t - this.menuFrom, (what, ok) -> this.check(what, ok, ""))) {
                this.finish(mc);
             }
          }
