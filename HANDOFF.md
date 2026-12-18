@@ -60,18 +60,16 @@ As last recorded (2026-12-17); not re-checked on disk:
 | Nether locked below level 30, End below 60 | Merged, tested, **not installed** |
 | 20 new skills (6 general from 40 to 100, 2 per job, 4 boss skills from Skill Scrolls) | Merged, tested, seen, **not installed**. Numbers are first guesses |
 | Hollow Crown: terrain, palace, environment, Verdant falls, fog wall and Mistward | Merged. Foundation and palace approved by the owner. **Never run all together since the merges; not installed** |
-| Sealed gates (RAIDS.md) | **Not built** by decision (after found dungeons are played). A version exists on `build-gates`, see 6 |
+| Sealed gates (RAIDS.md) | Being built beside the timed rifts (owner, 2026-12-18), from `build-gates` |
 | Quest guide line (System quests pointing inward) | Not built. It was waiting on raids and camps being merged; they now are |
 | Silent Gear: material per Spire boss | Decided (Spire bosses only), not built |
 | Saint's Dragons port to 1.21.1 | Decided (port it as it is), not started |
 
 ## 5. Waiting on the owner
-**Housekeeping:**
-1. **Stray branches** (details in `docs/PROGRESS-LOG.md`): keep or delete `build-gates` (sealed gates, built against the "timed rifts stay" decision) and `claude/overnight-party-51a4e3` (party invites). The other six unmerged branches and all 14 merged `claude/*` branches are safe to delete.
-2. **Install the merged build?** A version bump, the owner's yes, a backup, then a first real play session. Most open questions below are best answered after that.
-
-**To review (drafts used as they are until then):**
-- `families.json`; the 43 unclear raids and 55 unclear structures (`docs/STRUCTURES.md`); every skill and number in `docs/SKILLS.md`; placeholder numbers for camps, raids, land level and side-path XP (old notes list each one).
+**Locked as final by the owner (finalize quiz, 2026-12-18, raid-gaps session; tune only from play notes):** every built number and rule for found-dungeon raids, camps (the campfire stays as the camp light), the Spire, land level and trades (side-XP cap half a level a day), nameplates and vitals; `families.json` and the 43 unclear raids and 55 unclear structures as drafted; Saint's Dragons riding as the mod has it, no System rules. Skill numbers stay first guesses until play.
+- **Sealed gates: build now, beside the timed rifts** (rifts stay). Start from `build-gates` without its removal of the rifts. All four in full as RAIDS.md describes (Barrow, Forge deep, Frozen reach, Hive), each a code-built environment with its own Lord, rank-limited rolls and twists. Being built.
+- Branches: keep `build-gates`; delete `claude/overnight-party-51a4e3` (party invites). The other six unmerged branches and all merged `claude/*` branches are safe to delete.
+- Croptopia: NeoForge 1.21.1 build 4.2.1 on CurseForge (needs EpheroLib). Not downloaded; needs the owner's yes.
 
 **Decided 2026-12-18 (owner's "finish the draft" form; being built, then installed):**
 - Spire landscapes: **code-built** by a builder, 8 family landscapes saved as `spire/landscape_1..8.nbt` (undead crypt, beast jungle, construct forge, drake roost, frost cave, flame hall, overgrown forest ruin, void rift).
@@ -86,9 +84,6 @@ As last recorded (2026-12-17); not re-checked on disk:
 - Job skills: **keep 2**, no third. Guessed numbers: **keep, tune in balance.**
 - **Install yes** once built and tested: Solo Leveling + Hollow Crown, Silent Gear Expansion, Saint's Dragons port (dragons ported as they are; the riding quiz still comes later).
 
-**Still open:**
-- Croptopia: search CurseForge for a 1.21.1 build (search only; a download needs a yes).
-- Saint's Dragons: a quiz on dragon riding (after the port).
 
 ## 6. Known problems
 - **Flaky test:** the two Grasp checks in the server self-test fail in about 2 of 5 runs. Likely leftover Spire blocks at the origin.
