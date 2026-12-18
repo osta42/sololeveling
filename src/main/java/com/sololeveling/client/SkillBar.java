@@ -23,6 +23,8 @@ final class SkillBar {
    private static final int GAP = 3;
    /** The set tag to the left of the slots. */
    private static final int TAG = 13;
+   /** Space between the Weapon Art slot ({@link ArtSlot}) and the set tag. */
+   private static final int ART_GAP = 6;
    private static final long SWAP_MS = 220L;
    private static final long[] DENIED = new long[Skills.SLOTS];
    private static long swappedAt;
@@ -63,13 +65,17 @@ final class SkillBar {
 
    static void render(GuiGraphics g, Minecraft mc) {
       PlayerData data = Sys.data(mc.player);
-      if (!Skills.unlocked(data, Skills.Skill.values()[0])) {
-         return;
-      }
-      Font font = mc.font;
       int w = width();
       int x0 = g.guiWidth() - 8 - w;
       int y0 = g.guiHeight() - 8 - 10 - SLOT;
+      if (!Skills.unlocked(data, Skills.Skill.values()[0])) {
+         // no skills yet: the weapon's Art alone, where the bar will start
+         ArtSlot.render(g, mc, g.guiWidth() - 8 - SLOT, y0);
+         return;
+      }
+      // the weapon's Art left of the set tag, a little apart from the skills
+      ArtSlot.render(g, mc, x0 - TAG - GAP - ART_GAP - SLOT, y0);
+      Font font = mc.font;
       int set = Skills.activeSet(data);
       long now = System.currentTimeMillis();
       if (set != shownSet) {

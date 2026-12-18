@@ -61,7 +61,8 @@ As last recorded (2026-12-17); not re-checked on disk:
 | Hollow Crown: terrain, palace, environment, Verdant falls, fog wall and Mistward | Merged. Foundation and palace approved by the owner. **Never run all together since the merges; not installed** |
 | Sealed gates (RAIDS.md) | **Not built** by decision (after found dungeons are played). A version exists on `build-gates`, see 6 |
 | Quest guide line (System quests pointing inward) | Not built. It was waiting on raids and camps being merged; they now are |
-| Silent Gear: material per Spire boss | Decided (Spire bosses only), not built |
+| Silent Gear: material per Spire boss | Built in `sgexpansion` 2.3.0 (branch `claude/spire-boss-materials-128ab4`), not merged; boss chests not wired yet |
+| Weapon Art slot on the skill bar (Silent Gear Expansion's Art for the weapon in hand) | Built on branch `claude/art-slot-skill-bar` (on top of `claude/skill-bar-page-f346f9`) with `sgexpansion` 2.3.0, **not merged, not seen in a client** |
 | Saint's Dragons port to 1.21.1 | Decided (port it as it is), not started |
 
 ## 5. Waiting on the owner

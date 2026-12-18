@@ -22,6 +22,7 @@ import net.minecraft.locale.Language;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LevelSettings;
 import net.minecraft.world.level.WorldDataConfiguration;
@@ -71,6 +72,28 @@ public class ClientSelfTest {
    private int demoMob;
    /** Rank, rank.set and raid.boss.best before the rank C trial shots. */
    private int[] savedRank = new int[3];
+   /** The main hand before the Art slot shots, put back after. */
+   private volatile ItemStack savedHand = ItemStack.EMPTY;
+
+   /**
+    * An iron Silent Gear sword, crafted through Silent Gear's own blueprint recipe so it has real parts; a bare sword item
+    * if the recipe isn't there. Only used when Silent Gear Expansion is loaded (and so Silent Gear).
+    */
+   private static ItemStack artSword(net.minecraft.server.level.ServerLevel level) {
+      net.minecraft.world.item.Item blueprint = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(
+         net.minecraft.resources.ResourceLocation.parse("silentgear:sword_blueprint"));
+      java.util.List<ItemStack> grid = new java.util.ArrayList<>(java.util.List.of(new ItemStack(blueprint),
+         new ItemStack(net.minecraft.world.item.Items.IRON_INGOT), new ItemStack(net.minecraft.world.item.Items.IRON_INGOT),
+         new ItemStack(net.minecraft.world.item.Items.STICK)));
+      while (grid.size() < 9) {
+         grid.add(ItemStack.EMPTY);
+      }
+      net.minecraft.world.item.crafting.CraftingInput input = net.minecraft.world.item.crafting.CraftingInput.of(3, 3, grid);
+      return level.getServer().getRecipeManager().getRecipeFor(net.minecraft.world.item.crafting.RecipeType.CRAFTING, input, level)
+         .map(r -> r.value().assemble(input, level.registryAccess()))
+         .filter(s -> !s.isEmpty())
+         .orElseGet(() -> new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.parse("silentgear:sword"))));
+   }
    private int pass;
    private int fail;
 
@@ -446,13 +469,30 @@ public class ClientSelfTest {
                shoot(mc, "sl-page-skills-top-scale3.png");
                mc.setScreen(null);
                SkillBar.swap(mc);
+               if (ArtSlot.available()) {
+                  // Silent Gear Expansion is in this run: a Silent Gear sword in hand puts its Art on the bar for the set 2 shots
+                  server.execute(() -> {
+                     ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+                     this.savedHand = player.getMainHandItem().copy();
+                     player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, artSword(player.serverLevel()));
+                  });
+               }
             } else if (t == 320 + 15 * (pages.length - 1)) {
                this.check("the set key swaps the bar to set 2", com.sololeveling.Skills.activeSet(data) == 1, com.sololeveling.Skills.activeSet(data));
+               if (ArtSlot.available()) {
+                  ArtSlot.View art = ArtSlot.view(mc.player);
+                  this.check("a Silent Gear sword puts Crosscut on the skill bar", art != null && art.nameKey().equals("art.sgexpansion.crosscut"),
+                     art == null ? "no Art" : art.nameKey());
+               }
                shoot(mc, "sl-hud-skillset2-scale3.png");
                this.scale(mc, 2);
             } else if (t == 326 + 15 * (pages.length - 1)) {
                shoot(mc, "sl-hud-skillset2-scale2.png");
                SkillBar.swap(mc);
+               if (ArtSlot.available()) {
+                  ItemStack hand = this.savedHand;
+                  server.execute(() -> server.getPlayerList().getPlayers().getFirst().setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, hand));
+               }
                // the Status page offering the rank C trial, the chip clear of the level box
                server.execute(() -> {
                   ServerPlayer player = server.getPlayerList().getPlayers().getFirst();

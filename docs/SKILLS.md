@@ -11,6 +11,14 @@ How every skill works (unchanged system):
   I / II tag left of the slots, the live set lit. Slots are set on the Skills page with two rows of 1-4 chips (set I over
   set II). Saves from the one-bar days keep their four slots as set 1 (they were "slot.0" to "slot.3", which set 1 still is).
   The live set is kept as "skillset" in the player data.
+- **Weapon Art slot** (with Silent Gear Expansion 2.3.0 or later): when the weapon in hand has a Weapon Art (an
+  expansion weapon, or a Silent Gear sword, katana, machete, dagger, knife, spear, mace or axe; or Parry with gauntlets
+  and an empty hand), one more slot shows left of the I / II tag: the weapon as its icon, framed in its element's colour
+  with cut corners, the Art's cooldown sweeping down with the seconds left, and the Art key's name under it. The Art's
+  name rises above the slot for two seconds whenever the Art in hand changes, and the frame flashes when it comes ready.
+  The Art still fires from the expansion's own Art key (default R); the slot only shows it. Before the first skill
+  unlocks, the Art slot shows alone where the bar will be. Read by reflection from `com.sgexpansion.api.SkillBarArt`
+  (`client/ArtSlot.java`); without the expansion nothing changes.
 - Mana and a cooldown per cast. Mages pay 20% less mana.
 - Casting trains a skill to level 5 (15 casts per level); levels 6 to 10 each take a Skill Rune.
 - "L" below is the skill's level, 1 to 10. "ATK" is the hunter's attack damage, "INT" their Intelligence rank.
