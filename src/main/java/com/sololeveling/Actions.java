@@ -4,9 +4,9 @@ import net.minecraft.server.level.ServerPlayer;
 
 /** What the client can ask for through {@link Net.Action}. Every request is checked again here. */
 public final class Actions {
-   /** a = slot. */
+   /** a = slot, 0 to 7 (set 2 is 4 to 7). */
    public static final int CAST = 0;
-   /** a = slot, b = skill ordinal, or -1 to empty the slot. */
+   /** a = slot (0 to 7), b = skill ordinal, or -1 to empty the slot. */
    public static final int ASSIGN = 1;
    /** a = skill ordinal: spend a Skill Rune on it. */
    public static final int UPGRADE = 2;
@@ -46,6 +46,8 @@ public final class Actions {
    public static final int CAMP_TRAVEL = 40;
    /** a = the camp to rise at, chosen on the respawn screen, or -1 for the hunter's own spawn point. */
    public static final int CAMP_RESPAWN = 41;
+   /** Swap the skill keys to the other set of four. (60: kept clear of numbers other branches may take.) */
+   public static final int SKILL_SET = 60;
 
    private Actions() {
    }
@@ -54,6 +56,7 @@ public final class Actions {
       switch (op) {
          case CAST -> Skills.cast(player, a);
          case ASSIGN -> Skills.assign(player, a, b);
+         case SKILL_SET -> Skills.swapSet(player);
          case UPGRADE -> {
             Skills.Skill[] skills = Skills.Skill.values();
             if (a >= 0 && a < skills.length) {

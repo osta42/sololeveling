@@ -6,15 +6,20 @@ changed after play. Tell the next session which rows to change and how; the numb
 mana, cooldown) and in the small functions at the top of `MoreSkills.java` (everything else).
 
 How every skill works (unchanged system):
-- Four slots, keys Z X C V (and the grave key for the fourth), set on the Skills page with the 1-4 chips.
+- Two bars (sets) of four slots, 8 in all (owner, 2026-12-18). The keys Z X C and the grave key cast from the live set; the
+  **Swap Skill Set** key (default: mouse button 5, the side button next to Parry's) swaps sets. The HUD shows a small
+  I / II tag left of the slots, the live set lit. Slots are set on the Skills page with two rows of 1-4 chips (set I over
+  set II). Saves from the one-bar days keep their four slots as set 1 (they were "slot.0" to "slot.3", which set 1 still is).
+  The live set is kept as "skillset" in the player data.
 - Mana and a cooldown per cast. Mages pay 20% less mana.
 - Casting trains a skill to level 5 (15 casts per level); levels 6 to 10 each take a Skill Rune.
 - "L" below is the skill's level, 1 to 10. "ATK" is the hunter's attack damage, "INT" their Intelligence rank.
 - A cast that finds nothing to act on (no creature in sight, no room to land) costs nothing and starts no cooldown.
 
-The Skills page now has three groups and scrolls (six rows show at a time): **General**, **Job** (only the hunter's own
-job's skills; before a job a line says how to get them) and **Boss skills** (sealed until learned, with where the scroll
-comes from).
+The Skills page is one scrolling list (six rows show at a time; mouse wheel, or drag the slim bar on the right) in three
+groups, as the owner chose on 2026-12-18: **Job** (every job's skills, the hunter's own job first and marked YOUR JOB;
+locked ones say which trial opens them), **General** (by level, with **Mistward** at 85: always on, no slot, marked
+PASSIVE) and **Boss skills** (sealed until learned, with where the scroll comes from).
 
 ## The six skills that already existed (levels 5 to 30)
 
@@ -68,7 +73,5 @@ it can be given to someone else.
 | Cinderfall | Spire guardians | scroll | 55 | 25 s | A burning star falls 1.5 s later on the creature in sight or where you look (up to 24 blocks): 8 + 0.5 x ATK + 1.2 x L to everything within 4 + 0.15 x L blocks, set alight for 5 s. Breaks no blocks. |
 
 ## Questions for the owner (not decided)
-- **Four slots for 26 skills.** The bar still has four slots. Should it grow (for example a fifth slot at level 50 and a sixth at 100), or stay at four so choosing matters?
 - **Job skills at level 40 exactly.** They open with the job's trial, which opens at 40. Should a job get a third skill later (for example at level 70)?
 - **Boss scroll chances** (35% raid boss, 25% Spire guardian) and whether a known scroll should drop at all.
-- **Mistward** (the fog wall's skill, given at level 85) is still not listed on the Skills page.

@@ -13,18 +13,29 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.neoforged.neoforge.network.PacketDistributor;
 
-/** The four skill slots in the bottom-right corner, with the mana bar over them. Hidden until the first skill unlocks. */
+/**
+ * The skill bar in the bottom-right corner, with the mana bar over it. There are two sets of four slots; the four
+ * skill keys cast from the active one, and the set key swaps them. A narrow tag on the left says which set is live.
+ * Hidden until the first skill unlocks.
+ */
 final class SkillBar {
    static final int SLOT = 22;
    private static final int GAP = 3;
+   /** The set tag to the left of the slots. */
+   private static final int TAG = 15;
+   private static final long SWAP_MS = 220L;
    private static final long[] DENIED = new long[Skills.SLOTS];
+   private static long swappedAt;
+   /** The set last drawn, so a swap made by the server (a respawn, a sync) flashes too. */
+   private static int shownSet = -1;
 
    private SkillBar() {
    }
 
-   /** A skill key went down: cast if it can be cast, otherwise flash the slot. */
-   static void press(Minecraft mc, int slot) {
+   /** A skill key (0 to 3) went down: cast from the active set if it can be cast, otherwise flash the slot. */
+   static void press(Minecraft mc, int key) {
       PlayerData data = Sys.data(mc.player);
+      int slot = Skills.barSlot(data, key);
       Skills.Skill skill = Skills.slot(data, slot);
       if (skill == null) {
          return;
@@ -37,8 +48,17 @@ final class SkillBar {
       PacketDistributor.sendToServer(new Net.Action(Actions.CAST, slot, 0));
    }
 
+   /** The set key went down: ask the server for the other set. */
+   static void swap(Minecraft mc) {
+      if (!Skills.unlocked(Sys.data(mc.player), Skills.Skill.values()[0])) {
+         return;
+      }
+      PacketDistributor.sendToServer(new Net.Action(Actions.SKILL_SET, 0, 0));
+      mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK.value(), 1.6F, 0.35F));
+   }
+
    static int width() {
-      return Skills.SLOTS * SLOT + (Skills.SLOTS - 1) * GAP;
+      return Skills.BAR * SLOT + (Skills.BAR - 1) * GAP;
    }
 
    static void render(GuiGraphics g, Minecraft mc) {
@@ -50,14 +70,27 @@ final class SkillBar {
       int w = width();
       int x0 = g.guiWidth() - 8 - w;
       int y0 = g.guiHeight() - 8 - 10 - SLOT;
-      float maxMana = Sys.maxMana(data);
-      Ui.bar(g, x0, y0 - 8, w, 5, data.mana / maxMana, 0xFF6BA8FF, 0xFF2040B0);
-      long time = mc.level.getGameTime();
+      int set = Skills.activeSet(data);
       long now = System.currentTimeMillis();
-      for (int i = 0; i < Skills.SLOTS; i++) {
+      if (set != shownSet) {
+         swappedAt = shownSet < 0 ? 0L : now;
+         shownSet = set;
+      }
+      float swap = 1.0F - Math.clamp((now - swappedAt) / (float)SWAP_MS, 0.0F, 1.0F);
+      float maxMana = Sys.maxMana(data);
+      Ui.bar(g, x0 - TAG - GAP, y0 - 8, w + TAG + GAP, 5, data.mana / maxMana, 0xFF6BA8FF, 0xFF2040B0);
+      tag(g, font, x0 - TAG - GAP, y0, set, swap);
+      long time = mc.level.getGameTime();
+      for (int i = 0; i < Skills.BAR; i++) {
          int x = x0 + i * (SLOT + GAP);
-         Skills.Skill skill = Skills.slot(data, i);
-         slot(g, font, x, y0, skill, data, time, now - DENIED[i] < 250L);
+         int slot = set * Skills.BAR + i;
+         Skills.Skill skill = Skills.slot(data, slot);
+         // the new set rises into place as it comes in
+         int lift = Math.round(swap * swap * 4.0F);
+         slot(g, font, x, y0 + lift, skill, data, time, now - DENIED[slot] < 250L);
+         if (swap > 0.0F) {
+            g.fill(x + 1, y0 + lift + 1, x + SLOT - 1, y0 + lift + SLOT - 1, Ui.alpha(Ui.BRIGHT, Math.round(0x70 * swap)));
+         }
          Component key = SoloLevelingClient.SKILLS[i].getTranslatedKeyMessage();
          String label = key.getString().toUpperCase(java.util.Locale.ROOT);
          if (font.width(label) > SLOT + 2) {
@@ -65,6 +98,39 @@ final class SkillBar {
          }
          g.drawString(font, label, x + (SLOT - font.width(label)) / 2 + 1, y0 + SLOT + 2, skill == null ? Ui.FAINT : Ui.DIM, true);
       }
+   }
+
+   /** The set tag: I over II, the live one lit, with the set key's name under it. */
+   private static void tag(GuiGraphics g, Font font, int x, int y, int set, float swap) {
+      int half = (SLOT - 1) / 2;
+      for (int s = 0; s < Skills.SETS; s++) {
+         int ty = y + s * (half + 1);
+         boolean live = s == set;
+         g.fillGradient(x, ty, x + TAG, ty + half, live ? 0xC0123A5C : 0xC00A1C36, live ? 0xC00A2440 : 0xC0030A16);
+         if (live) {
+            g.fill(x + 1, ty + 1, x + TAG - 1, ty + half - 1, Ui.alpha(Ui.CYAN, 0x28 + Math.round(0x50 * swap)));
+         }
+         g.renderOutline(x, ty, TAG, half, live ? Ui.CYAN : 0x602FA8E0);
+         String numeral = s == 0 ? "I" : "II";
+         g.drawString(font, numeral, x + (TAG - font.width(numeral)) / 2 + 1, ty + 1, live ? Ui.BRIGHT : Ui.FAINT, false);
+      }
+      // a notch pointing from the live half at the slots
+      int ny = y + set * (half + 1) + half / 2;
+      g.fill(x + TAG, ny - 1, x + TAG + 1, ny + 2, Ui.CYAN);
+      g.fill(x + TAG + 1, ny, x + TAG + 2, ny + 1, Ui.CYAN);
+      String key = SoloLevelingClient.SKILL_SET.getTranslatedKeyMessage().getString().toUpperCase(java.util.Locale.ROOT);
+      key = shortKey(key);
+      g.drawString(font, key, x + (TAG - font.width(key)) / 2 + 1, y + SLOT + 2, Ui.FAINT, true);
+   }
+
+   /** Key names that do not fit under the tag, cut down: "BUTTON 5" (a mouse button) is "M5". */
+   static String shortKey(String key) {
+      for (String mouse : new String[] {"MOUSE BUTTON ", "BUTTON "}) {
+         if (key.startsWith(mouse)) {
+            return "M" + key.substring(mouse.length());
+         }
+      }
+      return key.length() > 2 ? key.substring(0, 2) : key;
    }
 
    /** One slot: frame in the skill's colour, its icon, and the cooldown sweeping down over it. */

@@ -69,6 +69,8 @@ public class ClientSelfTest {
    private int t;
    private int oldScale;
    private int demoMob;
+   /** Rank, rank.set and raid.boss.best before the rank C trial shots. */
+   private int[] savedRank = new int[3];
    private int pass;
    private int fail;
    /** The tick the Spire menu views began, or 0 before them. */
@@ -411,6 +413,9 @@ public class ClientSelfTest {
                server.execute(() -> {
                   ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
                   Sys.data(player).num("job", com.sololeveling.Jobs.Job.MAGE.ordinal());
+                  // two skills in view of the middle shot get a slot each, one per set, so lit chips show
+                  com.sololeveling.Skills.assign(player, 1, com.sololeveling.Skills.Skill.SECOND_WIND.ordinal());
+                  com.sololeveling.Skills.assign(player, 6, com.sololeveling.Skills.Skill.GRAVEWELL.ordinal());
                   player.syncData(SoloLeveling.DATA);
                });
                mc.setScreen(new StatusScreen(StatusScreen.Page.SKILLS));
@@ -422,8 +427,72 @@ public class ClientSelfTest {
             } else if (t == 304 + 15 * (pages.length - 1)) {
                shoot(mc, "sl-page-skills-end-scale2.png");
                this.check("the Skills page scrolls", mc.screen instanceof StatusScreen screen && screen.skillScroll > 0, mc.screen instanceof StatusScreen screen ? screen.skillScroll : -1);
+               this.scale(mc, 3);
+               // the middle of the list at scale 3, with Mistward (earned at 85) in view
+               if (mc.screen instanceof StatusScreen screen) {
+                  int offset = 0;
+                  for (StatusScreen.SkillRow row : StatusScreen.skillRows(data)) {
+                     if (row.kind() == StatusScreen.RowKind.MISTWARD) {
+                        break;
+                     }
+                     offset += row.height();
+                  }
+                  screen.skillScroll = offset - 3 * 21;
+               }
+            } else if (t == 308 + 15 * (pages.length - 1)) {
+               shoot(mc, "sl-page-skills-mid-scale3.png");
+               this.check("Mistward is earned at level 100", com.sololeveling.Mistward.earned(data), "");
+               this.check("every skill is on the Skills page", StatusScreen.skillRows(data).stream().filter(r -> r.kind() == StatusScreen.RowKind.SKILL).count()
+                  == com.sololeveling.Skills.Skill.values().length, "");
+               if (mc.screen instanceof StatusScreen screen) {
+                  screen.skillScroll = 0;
+               }
+            } else if (t == 312 + 15 * (pages.length - 1)) {
+               shoot(mc, "sl-page-skills-top-scale3.png");
                mc.setScreen(null);
-            } else if (t == 305 + 15 * (pages.length - 1)) {
+               SkillBar.swap(mc);
+            } else if (t == 320 + 15 * (pages.length - 1)) {
+               this.check("the set key swaps the bar to set 2", com.sololeveling.Skills.activeSet(data) == 1, com.sololeveling.Skills.activeSet(data));
+               shoot(mc, "sl-hud-skillset2-scale3.png");
+               this.scale(mc, 2);
+            } else if (t == 326 + 15 * (pages.length - 1)) {
+               shoot(mc, "sl-hud-skillset2-scale2.png");
+               SkillBar.swap(mc);
+               // the Status page offering the rank C trial, the chip clear of the level box
+               server.execute(() -> {
+                  ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+                  PlayerData d = Sys.data(player);
+                  this.savedRank = new int[] {d.num("rank"), d.num("rank.set"), d.num("raid.boss.best")};
+                  d.num("rank", Rank.D.ordinal());
+                  d.num("rank.set", 1);
+                  d.num("raid.boss.best", 1);
+                  player.syncData(SoloLeveling.DATA);
+               });
+               mc.setScreen(new StatusScreen(StatusScreen.Page.STATUS));
+            } else if (t == 334 + 15 * (pages.length - 1)) {
+               this.check("the set key swaps back to set 1", com.sololeveling.Skills.activeSet(data) == 0, com.sololeveling.Skills.activeSet(data));
+               this.check("the rank C trial is offered", com.sololeveling.Trials.next(data) == Rank.C && !com.sololeveling.Trials.needsBossRaid(data, Rank.C), "");
+               shoot(mc, "sl-status-trial-c-scale2.png");
+               this.scale(mc, 3);
+            } else if (t == 340 + 15 * (pages.length - 1)) {
+               shoot(mc, "sl-status-trial-c-scale3.png");
+               server.execute(() -> {
+                  ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+                  Sys.data(player).num("raid.boss.best", 0);
+                  player.syncData(SoloLeveling.DATA);
+               });
+            } else if (t == 346 + 15 * (pages.length - 1)) {
+               shoot(mc, "sl-status-trial-locked-scale3.png");
+               mc.setScreen(null);
+               server.execute(() -> {
+                  ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+                  PlayerData d = Sys.data(player);
+                  d.num("rank", this.savedRank[0]);
+                  d.num("rank.set", this.savedRank[1]);
+                  d.num("raid.boss.best", this.savedRank[2]);
+                  player.syncData(SoloLeveling.DATA);
+               });
+            } else if (t == 365 + 15 * (pages.length - 1)) {
                // the Spire, raised a little way off, seen whole, at its door and from inside
                this.scale(mc, this.oldScale);
                if (!mc.options.hideGui) {
@@ -441,45 +510,45 @@ public class ClientSelfTest {
                   player.onUpdateAbilities();
                   player.teleportTo(level, this.spireX + 0.5, this.spireY + 140.0, this.spireZ + 330.5, java.util.Set.of(), 180.0F, 0.0F);
                });
-            } else if (t == 425 + 15 * (pages.length - 1)) {
+            } else if (t == 485 + 15 * (pages.length - 1)) {
                shoot(mc, "sl-spire-far.png");
-            } else if (t == 430 + 15 * (pages.length - 1)) {
+            } else if (t == 490 + 15 * (pages.length - 1)) {
                server.execute(() -> {
                   ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
                   player.teleportTo(player.serverLevel(), this.spireX + 16.5, this.spireY + 6.0, this.spireZ + 78.5, java.util.Set.of(), 166.0F, -24.0F);
                });
-            } else if (t == 480 + 15 * (pages.length - 1)) {
+            } else if (t == 540 + 15 * (pages.length - 1)) {
                shoot(mc, "sl-spire-door.png");
-            } else if (t == 485 + 15 * (pages.length - 1)) {
+            } else if (t == 545 + 15 * (pages.length - 1)) {
                server.execute(() -> {
                   ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
                   player.teleportTo(player.serverLevel(), this.spireX + 0.5, this.spireY + 3.0, this.spireZ + 19.5, java.util.Set.of(), 180.0F, -12.0F);
                });
-            } else if (t == 535 + 15 * (pages.length - 1)) {
+            } else if (t == 595 + 15 * (pages.length - 1)) {
                shoot(mc, "sl-spire-inside.png");
-            } else if (t == 540 + 15 * (pages.length - 1)) {
+            } else if (t == 600 + 15 * (pages.length - 1)) {
                server.execute(() -> {
                   ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
                   server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), "time set midnight");
                   player.teleportTo(player.serverLevel(), this.spireX + 110.5, this.spireY + 60.0, this.spireZ + 140.5, java.util.Set.of(), 140.7F, -32.0F);
                });
-            } else if (t == 620 + 15 * (pages.length - 1)) {
+            } else if (t == 680 + 15 * (pages.length - 1)) {
                shoot(mc, "sl-spire-night.png");
-            } else if (t == 625 + 15 * (pages.length - 1)) {
+            } else if (t == 685 + 15 * (pages.length - 1)) {
                // the camp map, the respawn screen, the camp-clear question and the tracker, on a made-up network
                if (mc.options.hideGui) {
                   mc.options.hideGui = !mc.options.hideGui;
                }
                this.scale(mc, 3);
                mc.setScreen(new CampScreen(sampleCamps(com.sololeveling.Camps.MAP_TRAVEL)));
-            } else if (t == 640 + 15 * (pages.length - 1)) {
+            } else if (t == 700 + 15 * (pages.length - 1)) {
                shoot(mc, "sl-camp-map-scale3.png");
-            } else if (t == 645 + 15 * (pages.length - 1)) {
+            } else if (t == 705 + 15 * (pages.length - 1)) {
                CampRespawnScreen.preview = true;
                mc.setScreen(new CampRespawnScreen(net.minecraft.network.chat.Component.literal("Ash was slain by Elite Wither Skeleton"), sampleCamps(com.sololeveling.Camps.MAP_RESPAWN)));
-            } else if (t == 660 + 15 * (pages.length - 1)) {
+            } else if (t == 720 + 15 * (pages.length - 1)) {
                shoot(mc, "sl-camp-respawn-scale3.png");
-            } else if (t == 665 + 15 * (pages.length - 1)) {
+            } else if (t == 725 + 15 * (pages.length - 1)) {
                CampRespawnScreen.preview = false;
                mc.setScreen(null);
                PartyClient.onPrompt(new Net.Prompt(9001, com.sololeveling.Camps.PROMPT_CAMP, com.sololeveling.Party.CAMP, 13,
@@ -495,9 +564,9 @@ public class ClientSelfTest {
                   d.extra.putString("camp.name", "pass-mouth");
                   player.syncData(com.sololeveling.SoloLeveling.DATA);
                });
-            } else if (t == 680 + 15 * (pages.length - 1)) {
+            } else if (t == 740 + 15 * (pages.length - 1)) {
                shoot(mc, "sl-hud-camp-scale3.png");
-            } else if (t == 685 + 15 * (pages.length - 1)) {
+            } else if (t == 745 + 15 * (pages.length - 1)) {
                server.execute(() -> {
                   ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
                   Sys.data(player).num("camp.hud", 0);
@@ -505,7 +574,7 @@ public class ClientSelfTest {
                });
                PartyClient.prompt = null;
                HudShots.setUp(mc, server, (what, ok) -> this.check(what, ok, ""));
-            } else if (this.menuFrom == 0 && t > 685 + 15 * (pages.length - 1) && HudShots.step(mc, server, t - 685 - 15 * (pages.length - 1), (what, ok) -> this.check(what, ok, ""))) {
+            } else if (this.menuFrom == 0 && t > 745 + 15 * (pages.length - 1) && HudShots.step(mc, server, t - 745 - 15 * (pages.length - 1), (what, ok) -> this.check(what, ok, ""))) {
                // then the Spire floor menu, on made-up menus
                this.menuFrom = t;
             } else if (this.menuFrom > 0 && SpireMenuShots.step(mc, t - this.menuFrom, (what, ok) -> this.check(what, ok, ""))) {

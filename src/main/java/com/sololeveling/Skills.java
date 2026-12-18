@@ -40,7 +40,15 @@ import net.neoforged.neoforge.network.PacketDistributor;
  * Casting a skill trains it up to level 5; levels 6 to 10 each take a Skill Rune, which bosses drop.
  */
 public final class Skills {
-   public static final int SLOTS = 4;
+   /** Slots on one bar: the four skill keys. */
+   public static final int BAR = 4;
+   /** Bars the hunter can swap between with one key (the owner's choice of 2026-12-18). */
+   public static final int SETS = 2;
+   /**
+    * Every slot: set 1 is slots 0 to 3, set 2 is slots 4 to 7. Saved as "slot.N" like before, so a loadout saved when
+    * there was one bar of four is set 1 as it stands, with nothing to convert.
+    */
+   public static final int SLOTS = BAR * SETS;
    public static final int MAX_LEVEL = 10;
    /** The level a skill can reach from use alone. */
    public static final int USE_CAP = 5;
@@ -172,6 +180,23 @@ public final class Skills {
       int stored = data.num("slot." + slot) - 1;
       Skill[] skills = Skill.values();
       return stored >= 0 && stored < skills.length ? skills[stored] : null;
+   }
+
+   /** The set the skill keys cast from: 0 (set 1) or 1 (set 2). */
+   public static int activeSet(PlayerData data) {
+      return Math.clamp(data.num("skillset"), 0, SETS - 1);
+   }
+
+   /** The slot (0 to 7) a skill key (0 to 3) casts from, in the active set. */
+   public static int barSlot(PlayerData data, int key) {
+      return activeSet(data) * BAR + key;
+   }
+
+   /** Swaps the active set: the four skill keys now cast from the other bar. */
+   public static void swapSet(ServerPlayer player) {
+      PlayerData data = Sys.data(player);
+      data.num("skillset", (activeSet(data) + 1) % SETS);
+      player.syncData(SoloLeveling.DATA);
    }
 
    /** General skills by level; job skills while the hunter holds that job (the trial passed); boss skills once learned from a scroll. */
@@ -313,7 +338,7 @@ public final class Skills {
 
    // ---------------------------------------------------------------- casting
 
-   /** Casts the skill in a slot if it is ready and the mana is there. */
+   /** Casts the skill in a slot (0 to 7, either set) if it is ready and the mana is there. */
    public static boolean cast(ServerPlayer player, int slot) {
       PlayerData data = Sys.data(player);
       Skill skill = slot >= 0 && slot < SLOTS ? slot(data, slot) : null;
