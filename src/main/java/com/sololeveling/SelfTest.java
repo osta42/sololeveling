@@ -548,6 +548,36 @@ public final class SelfTest {
       Skills.cast(player, 0);
       this.check("use no longer levels past 5", Skills.level(data, q) == 6 && Skills.uses(data, q) == uses);
 
+      // two bars of four: a loadout saved with one bar is set 1, the set key swaps, set 2 casts from slots 4 to 7
+      int[] saved = new int[Skills.SLOTS];
+      for (int i = 0; i < Skills.SLOTS; i++) {
+         saved[i] = data.num("slot." + i);
+      }
+      data.extra.remove("skillset");
+      for (int i = 0; i < Skills.SLOTS; i++) {
+         data.num("slot." + i, i < Skills.BAR ? Skills.Skill.values()[i].ordinal() + 1 : 0);
+      }
+      this.check("an old four-slot loadout is set 1, as it was", Skills.activeSet(data) == 0 && Skills.slot(data, Skills.barSlot(data, 2)) == Skills.Skill.REND
+         && Skills.slot(data, 4) == null);
+      Skills.assign(player, 6, q.ordinal());
+      this.check("a skill can sit in set 2", Skills.slot(data, 6) == q);
+      Skills.assign(player, 7, q.ordinal());
+      this.check("and moves within set 2 like in set 1", Skills.slot(data, 7) == q && Skills.slot(data, 6) == null);
+      Skills.assign(player, Skills.SLOTS, Skills.Skill.TEMPEST.ordinal());
+      this.check("there is no ninth slot", Skills.slot(data, Skills.SLOTS) == null);
+      Actions.handle(player, Actions.SKILL_SET, 0, 0);
+      this.check("the set key swaps to set 2", Skills.activeSet(data) == 1 && Skills.barSlot(data, 3) == 7);
+      data.mana = 100.0F;
+      data.time("cd.quickstep", 0L);
+      this.check("the fourth key now casts set 2's fourth slot", Skills.cast(player, Skills.barSlot(data, 3)) && Skills.cooldownLeft(data, q, level.getGameTime()) > 0L);
+      Skills.swapSet(player);
+      this.check("and back to set 1", Skills.activeSet(data) == 0 && Skills.barSlot(data, 3) == 3);
+      for (int i = 0; i < Skills.SLOTS; i++) {
+         data.num("slot." + i, saved[i]);
+      }
+      data.time("cd.quickstep", 0L);
+      player.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+
       // Grasp pulls and hurts what the player looks at
       var cow = target(level, player);
       cow.setPos(player.getX(), player.getY(), player.getZ() + 6.0);

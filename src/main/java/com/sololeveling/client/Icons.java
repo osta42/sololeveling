@@ -396,6 +396,20 @@ final class Icons {
       "............",
       "#.##.##.##.#",
       "############"};
+   /** Mistward: the fog parting round a clear middle. */
+   static final String[] MISTWARD = {
+      "............",
+      "##..###..##.",
+      "..##...##..#",
+      "............",
+      "###......###",
+      "...#....#...",
+      "............",
+      "###......###",
+      "...#....#...",
+      "............",
+      "##..###..##.",
+      "..##...##..#"};
    /** A rolled scroll, for the Skills page's boss section. */
    static final String[] SCROLL = {
       "............",

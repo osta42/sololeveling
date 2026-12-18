@@ -28,6 +28,12 @@ public class SoloLevelingClient {
    public static final KeyMapping[] SKILLS = {skillKey(1, InputConstants.KEY_Z), skillKey(2, InputConstants.KEY_X), skillKey(3, InputConstants.KEY_C),
       skillKey(4, InputConstants.KEY_GRAVE)};
 
+   /** Swaps the four skill keys to the other set of four. Default: the mouse side button next to Parry's. The letters near
+    * the left hand are all taken in the pack, and Caps Lock would leave chat typing in capitals after a swap. */
+   public static final KeyMapping SKILL_SET = new KeyMapping(
+      "key.solo_leveling.skill_set", KeyConflictContext.IN_GAME, InputConstants.Type.MOUSE, org.lwjgl.glfw.GLFW.GLFW_MOUSE_BUTTON_5, CATEGORY
+   );
+
    private static KeyMapping skillKey(int number, int key) {
       return new KeyMapping("key.solo_leveling.skill_" + number, KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, key, CATEGORY);
    }
@@ -99,6 +105,7 @@ public class SoloLevelingClient {
          for (KeyMapping key : SKILLS) {
             event.register(key);
          }
+         event.register(SKILL_SET);
       });
       modBus.addListener(RegisterGuiLayersEvent.class,
          event -> event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(SoloLeveling.MODID, "system"), SystemHud::render));
@@ -140,6 +147,11 @@ public class SoloLevelingClient {
             if (mc.player != null && mc.screen == null) {
                int angle = dodgeAngle(mc.options.keyUp.isDown(), mc.options.keyDown.isDown(), mc.options.keyLeft.isDown(), mc.options.keyRight.isDown());
                net.neoforged.neoforge.network.PacketDistributor.sendToServer(new Net.Action(com.sololeveling.Actions.DODGE, angle, 0));
+            }
+         }
+         while (SKILL_SET.consumeClick()) {
+            if (mc.player != null && mc.level != null && mc.screen == null) {
+               SkillBar.swap(mc);
             }
          }
          for (int i = 0; i < SKILLS.length; i++) {

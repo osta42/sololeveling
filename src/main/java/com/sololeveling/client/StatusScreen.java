@@ -38,6 +38,8 @@ public class StatusScreen extends Screen {
    static final int TOP = 46;
    private static final int ROW = 15;
    private static final int BUTTON = 11;
+   /** The width of the big level box on the Status page. */
+   private static final int LEVEL_BOX = 58;
    private static final long OPEN_MS = 160L;
 
    public enum Page {
@@ -248,14 +250,23 @@ public class StatusScreen extends Screen {
          // without the boss raid the chip says what is missing; pressing it has the System explain
          boolean locked = !running && com.sololeveling.Trials.needsBossRaid(data, nextRank);
          Component chip = Component.translatable(running ? "gui.solo_leveling.trial.running" : locked ? (nextRank == Rank.C ? "gui.solo_leveling.trial.locked.any" : "gui.solo_leveling.trial.locked") : "gui.solo_leveling.trial.begin", nextRank.name());
-         int cx = x + PAD + 44 + this.font.width(Component.translatable("gui.solo_leveling.rank.value", rank.name())) + 6;
+         // after the rank, but never nearer the level box than 10 pixels; a chip too long for that goes up beside
+         // the name instead (the owner saw "RANK C TRIAL" touching the box)
+         int rankEnd = x + PAD + 44 + this.font.width(Component.translatable("gui.solo_leveling.rank.value", rank.name()));
          int cw = this.font.width(chip) + 8;
-         boolean hovered = !running && this.over(cx, cy + 9, cx + cw, cy + 20);
-         g.fill(cx, cy + 9, cx + cw, cy + 20, Ui.alpha(nextRank.color, running || locked && !hovered ? 0x18 : hovered ? 0x70 : 0x38));
-         g.renderOutline(cx, cy + 9, cw, 11, Ui.alpha(nextRank.color, running || locked ? 0x60 : 0xFF));
-         Ui.text(g, this.font, chip, cx + 4, cy + 11, running ? Ui.DIM : hovered ? Ui.BRIGHT : locked ? Ui.DIM : nextRank.color);
+         int limit = right - LEVEL_BOX - 10;
+         int cx = Math.min(rankEnd + 8, limit - cw);
+         int chipY = cy + 9;
+         if (cx < rankEnd + 5) {
+            cx = limit - cw;
+            chipY = cy - 2;
+         }
+         boolean hovered = !running && this.over(cx, chipY, cx + cw, chipY + 11);
+         g.fill(cx, chipY, cx + cw, chipY + 11, Ui.alpha(nextRank.color, running || locked && !hovered ? 0x18 : hovered ? 0x70 : 0x38));
+         g.renderOutline(cx, chipY, cw, 11, Ui.alpha(nextRank.color, running || locked ? 0x60 : 0xFF));
+         Ui.text(g, this.font, chip, cx + 4, chipY + 2, running ? Ui.DIM : hovered ? Ui.BRIGHT : locked ? Ui.DIM : nextRank.color);
          if (!running) {
-            this.hit(cx, cy + 9, cx + cw, cy + 20, shift -> {
+            this.hit(cx, chipY, cx + cw, chipY + 11, shift -> {
                this.action(Actions.RANK_TRIAL, 0, 0);
                this.onClose();
             });
@@ -267,7 +278,7 @@ public class StatusScreen extends Screen {
       this.info(g, x, cy + 33, "gui.solo_leveling.title", hasJob ? Component.translatable("title.solo_leveling." + job.id()) : none, hasJob ? Ui.TEXT : Ui.DIM);
 
       // level, large, in its own box
-      int lw = 58;
+      int lw = LEVEL_BOX;
       int lx = right - lw;
       int ly = cy - 1;
       g.fillGradient(lx, ly, lx + lw, ly + 43, 0x404FD8FF, 0x104FD8FF);
@@ -486,8 +497,24 @@ public class StatusScreen extends Screen {
       }
    }
 
-   /** One line of the skills list: a group heading, a skill, or a note under a heading. */
-   private record SkillRow(Skills.Skill skill, Component text, int color, int height) {
+   /** What one line of the skills list is. */
+   enum RowKind {
+      /** A group: JOB SKILLS, GENERAL, BOSS SKILLS. */
+      HEADING,
+      /** A small line under a heading. */
+      NOTE,
+      /** A job's name inside the job group. */
+      JOB,
+      SKILL,
+      /** Mistward: a passive skill with no slot (the Hollow Crown fog wall). */
+      MISTWARD
+   }
+
+   /** One line of the skills list. {@code job} is set on JOB lines. */
+   record SkillRow(RowKind kind, Skills.Skill skill, Jobs.Job job, Component text, int color, int height) {
+      static SkillRow skill(Skills.Skill skill) {
+         return new SkillRow(RowKind.SKILL, skill, null, null, 0, SKILL_ROW);
+      }
    }
 
    private static final int SKILL_ROW = 21;
@@ -497,43 +524,94 @@ public class StatusScreen extends Screen {
    static final int SKILL_VIEW = 6 * SKILL_ROW;
    int skillScroll;
    private int skillMax;
+   /** The scrollbar's grab area {x0, y0, x1, y1, thumb height}, or null when the list fits. */
+   private int[] skillTrack;
+   /** While the thumb is dragged: how far below the thumb's top it was taken; otherwise -1. */
+   private int skillDrag = -1;
 
-   /** The list in order: general skills, the hunter's job skills (or a note), then the boss skills. */
-   private static List<SkillRow> skillRows(PlayerData data) {
+   private static final int MISTWARD_COLOR = 0xFF9FE8FF;
+   /** The small slot chips on a skill row: two rows of four, one per set. */
+   private static final int SLOT_CHIP = 11;
+   private static final int SLOT_CHIP_H = 9;
+
+   /** A skill's square: dark glass, its colour behind, a frame, and the icon (or a lock). */
+   private void skillIcon(GuiGraphics g, int x, int y, String[] icon, int color, boolean open) {
+      g.fillGradient(x, y, x + 20, y + 20, 0xC00A1C36, 0xC0030A16);
+      g.fill(x + 1, y + 1, x + 19, y + 19, Ui.alpha(color, open ? 0x30 : 0x10));
+      g.renderOutline(x, y, 20, 20, open ? color : 0xFF2A4258);
+      Icons.draw(g, icon, x + 4, y + 4, open ? color : 0xFF3A566E);
+   }
+
+   /** One slot chip: 11 by 9, a number, lit where the skill sits. */
+   private void slotChip(GuiGraphics g, int x, int y, String label, boolean lit, boolean enabled, int color, Runnable action) {
+      boolean hovered = enabled && this.over(x, y, x + SLOT_CHIP, y + SLOT_CHIP_H);
+      g.fill(x, y, x + SLOT_CHIP, y + SLOT_CHIP_H, lit ? Ui.alpha(color, 0x70) : hovered ? Ui.alpha(color, 0x40) : 0x30102030);
+      g.renderOutline(x, y, SLOT_CHIP, SLOT_CHIP_H, lit || hovered ? color : Ui.alpha(color, 0x70));
+      g.drawString(this.font, label, x + (SLOT_CHIP - this.font.width(label)) / 2 + 1, y + 1, lit || hovered ? Ui.TEXT : Ui.DIM, false);
+      if (enabled) {
+         this.hit(x, y, x + SLOT_CHIP, y + SLOT_CHIP_H, shift -> action.run());
+      }
+   }
+
+   /**
+    * The list in order (the owner's choice of 2026-12-18): job skills, every job's, the hunter's own first; general
+    * skills by level with Mistward among them at its level; then the boss skills.
+    */
+   static List<SkillRow> skillRows(PlayerData data) {
       List<SkillRow> rows = new ArrayList<>();
-      rows.add(new SkillRow(null, Component.translatable("gui.solo_leveling.skills.general"), Ui.CYAN, SKILL_HEADING));
-      for (Skills.Skill skill : Skills.Skill.values()) {
-         if (skill.source == Skills.Source.GENERAL) {
-            rows.add(new SkillRow(skill, null, 0, SKILL_ROW));
+      Jobs.Job own = Jobs.of(data);
+      rows.add(new SkillRow(RowKind.HEADING, null, null, Component.translatable("gui.solo_leveling.skills.job"), Ui.CYAN, SKILL_HEADING));
+      if (own == Jobs.Job.NONE) {
+         rows.add(new SkillRow(RowKind.NOTE, null, null, Component.translatable("gui.solo_leveling.skills.job.none", Jobs.JOB_LEVEL), Ui.FAINT, SKILL_NOTE));
+      }
+      List<Jobs.Job> jobs = new ArrayList<>();
+      if (own != Jobs.Job.NONE) {
+         jobs.add(own);
+      }
+      for (Jobs.Job job : Jobs.Job.values()) {
+         if (job != Jobs.Job.NONE && job != own) {
+            jobs.add(job);
          }
       }
-      Jobs.Job job = Jobs.of(data);
-      if (job == Jobs.Job.NONE) {
-         rows.add(new SkillRow(null, Component.translatable("gui.solo_leveling.skills.job"), Ui.CYAN, SKILL_HEADING));
-         rows.add(new SkillRow(null, Component.translatable("gui.solo_leveling.skills.job.none", Jobs.JOB_LEVEL), Ui.FAINT, SKILL_NOTE));
-      } else {
-         rows.add(new SkillRow(null, Component.translatable("gui.solo_leveling.skills.job.of", Component.translatable(job.key()).getString().toUpperCase(Locale.ROOT)),
-            job.color, SKILL_HEADING));
+      for (Jobs.Job job : jobs) {
+         rows.add(new SkillRow(RowKind.JOB, null, job, Component.translatable(job.key()).copy(), job.color, SKILL_NOTE));
          for (Skills.Skill skill : Skills.Skill.values()) {
             if (skill.source == Skills.Source.JOB && skill.job == job) {
-               rows.add(new SkillRow(skill, null, 0, SKILL_ROW));
+               rows.add(SkillRow.skill(skill));
             }
          }
       }
-      rows.add(new SkillRow(null, Component.translatable("gui.solo_leveling.skills.boss"), Ui.GOLD, SKILL_HEADING));
+      rows.add(new SkillRow(RowKind.HEADING, null, null, Component.translatable("gui.solo_leveling.skills.general"), Ui.CYAN, SKILL_HEADING));
+      boolean mistward = false;
+      for (Skills.Skill skill : Skills.Skill.values()) {
+         if (skill.source != Skills.Source.GENERAL) {
+            continue;
+         }
+         if (!mistward && skill.unlockLevel > com.sololeveling.Mistward.LEVEL) {
+            rows.add(new SkillRow(RowKind.MISTWARD, null, null, null, 0, SKILL_ROW));
+            mistward = true;
+         }
+         rows.add(SkillRow.skill(skill));
+      }
+      if (!mistward) {
+         rows.add(new SkillRow(RowKind.MISTWARD, null, null, null, 0, SKILL_ROW));
+      }
+      rows.add(new SkillRow(RowKind.HEADING, null, null, Component.translatable("gui.solo_leveling.skills.boss"), Ui.GOLD, SKILL_HEADING));
       for (Skills.Skill skill : Skills.Skill.values()) {
          if (skill.source == Skills.Source.BOSS) {
-            rows.add(new SkillRow(skill, null, 0, SKILL_ROW));
+            rows.add(SkillRow.skill(skill));
          }
       }
       return rows;
    }
 
-   /** What a locked skill's second line says. */
-   private static Component lockedLine(Skills.Skill skill) {
+   /** What a locked skill's second line says: how to unlock it. */
+   private static Component lockedLine(PlayerData data, Skills.Skill skill) {
       return switch (skill.source) {
          case GENERAL -> Component.translatable("gui.solo_leveling.skill.locked", skill.unlockLevel);
-         case JOB -> Component.translatable("gui.solo_leveling.skill.locked.job");
+         case JOB -> Jobs.of(data) == Jobs.Job.NONE
+            ? Component.translatable("gui.solo_leveling.skill.locked.job.trial", Component.translatable(skill.job.key()), Jobs.JOB_LEVEL)
+            : Component.translatable("gui.solo_leveling.skill.locked.job.other", Component.translatable(skill.job.key()));
          case BOSS -> Component.translatable(com.sololeveling.MoreSkills.scrollPool(true, false).contains(skill) ? "gui.solo_leveling.skill.sealed.raid"
             : "gui.solo_leveling.skill.sealed.spire");
       };
@@ -561,14 +639,14 @@ public class StatusScreen extends Screen {
       for (SkillRow row : rows) {
          int top = rowY;
          rowY += row.height();
-         if (row.skill() != null) {
+         if (row.kind() == RowKind.SKILL || row.kind() == RowKind.MISTWARD) {
             index++;
          }
          if (rowY < listTop || top > listBottom) {
             continue;
          }
-         if (row.skill() == null) {
-            if (row.height() == SKILL_HEADING) {
+         switch (row.kind()) {
+            case HEADING -> {
                int tx = x + PAD;
                if (row.color() == Ui.GOLD) {
                   Icons.draw(g, Icons.SCROLL, tx, top + 1, Ui.GOLD);
@@ -576,10 +654,52 @@ public class StatusScreen extends Screen {
                }
                Ui.text(g, this.font, row.text(), tx, top + 3, row.color());
                Ui.divider(g, tx + this.font.width(row.text()) + 6, edge, top + 7);
-            } else {
-               Ui.text(g, this.font, row.text(), x + PAD + 4, top + 1, row.color());
+               continue;
             }
-            continue;
+            case NOTE -> {
+               Ui.text(g, this.font, row.text(), x + PAD + 4, top + 1, row.color());
+               continue;
+            }
+            case JOB -> {
+               // a small diamond in the job's colour, its name, and "your job" against the hunter's own
+               boolean mine = Jobs.of(data) == row.job();
+               int jx = x + PAD + 4;
+               int my = top + 4;
+               g.fill(jx + 2, my, jx + 3, my + 5, row.color());
+               g.fill(jx + 1, my + 1, jx + 4, my + 4, row.color());
+               g.fill(jx, my + 2, jx + 5, my + 3, row.color());
+               Component name = Component.literal(row.text().getString().toUpperCase(Locale.ROOT));
+               Ui.text(g, this.font, name, jx + 9, top + 2, mine ? row.color() : Ui.alpha(row.color(), 0x90));
+               if (mine) {
+                  Ui.text(g, this.font, Component.translatable("gui.solo_leveling.skills.job.yours"), jx + 9 + this.font.width(name) + 6, top + 2, Ui.DIM);
+               }
+               continue;
+            }
+            case MISTWARD -> {
+               int sy = top + 1;
+               boolean earned = com.sololeveling.Mistward.earned(data);
+               boolean rowHover = this.forcedHover == index || mouseInList && this.over(x + PAD - 3, sy - 1, edge + 3, sy + SKILL_ROW - 3);
+               if (rowHover) {
+                  g.fill(x + PAD - 3, sy - 2, edge + 3, sy + SKILL_ROW - 3, 0x204FD8FF);
+                  hover = Component.translatable("skill.solo_leveling.mistward.desc");
+                  hoverColor = MISTWARD_COLOR;
+               }
+               this.skillIcon(g, x + PAD, sy, earned ? Icons.MISTWARD : Icons.LOCK, MISTWARD_COLOR, earned);
+               int tx = x + PAD + 26;
+               Ui.text(g, this.font, Component.translatable("skill.solo_leveling.mistward"), tx, sy + 1, earned ? Ui.TEXT : Ui.DIM);
+               Ui.text(g, this.font, earned ? Component.translatable("gui.solo_leveling.skill.mistward")
+                  : Component.translatable("gui.solo_leveling.skill.locked", com.sololeveling.Mistward.LEVEL), tx, sy + 11, earned ? Ui.DIM : Ui.FAINT);
+               // in place of slot chips: it is always on
+               Component passive = Component.translatable("gui.solo_leveling.skill.passive");
+               int pw = this.font.width(passive) + 8;
+               int px = edge - pw;
+               g.fill(px, sy + 5, px + pw, sy + 16, Ui.alpha(MISTWARD_COLOR, earned ? 0x30 : 0x10));
+               g.renderOutline(px, sy + 5, pw, 11, earned ? Ui.alpha(MISTWARD_COLOR, 0xC0) : 0xFF2A4258);
+               Ui.textCentered(g, this.font, passive, px + pw / 2 + 1, sy + 7, earned ? MISTWARD_COLOR : 0xFF3A566E);
+               continue;
+            }
+            case SKILL -> {
+            }
          }
          Skills.Skill skill = row.skill();
          int sy = top + 1;
@@ -590,16 +710,12 @@ public class StatusScreen extends Screen {
             hover = Component.translatable(skill.key() + ".desc");
             hoverColor = skill.color;
          }
-         // icon
-         g.fillGradient(x + PAD, sy, x + PAD + 20, sy + 20, 0xC00A1C36, 0xC0030A16);
-         g.fill(x + PAD + 1, sy + 1, x + PAD + 19, sy + 19, Ui.alpha(skill.color, level > 0 ? 0x30 : 0x10));
-         g.renderOutline(x + PAD, sy, 20, 20, level > 0 ? skill.color : 0xFF2A4258);
-         Icons.draw(g, level > 0 ? Icons.of(skill) : Icons.LOCK, x + PAD + 4, sy + 4, level > 0 ? skill.color : 0xFF3A566E);
+         this.skillIcon(g, x + PAD, sy, level > 0 ? Icons.of(skill) : Icons.LOCK, skill.color, level > 0);
          int tx = x + PAD + 26;
          Component name = Component.translatable(skill.key());
          Ui.text(g, this.font, name, tx, sy + 1, level > 0 ? Ui.TEXT : Ui.DIM);
          if (level == 0) {
-            Ui.text(g, this.font, lockedLine(skill), tx, sy + 11, Ui.FAINT);
+            Ui.text(g, this.font, lockedLine(data, skill), tx, sy + 11, Ui.FAINT);
             continue;
          }
          boolean maxed = level >= Skills.MAX_LEVEL;
@@ -615,7 +731,6 @@ public class StatusScreen extends Screen {
          }
          Ui.text(g, this.font, second, tx, sy + 11, Ui.DIM);
          // rune upgrade
-         int sx = edge - (Skills.SLOTS * 12 + (Skills.SLOTS - 1) * 2);
          if (!maxed && level >= Skills.USE_CAP) {
             boolean can = Skills.runes(data) > 0;
             int bx = tx + this.font.width(second) + 5;
@@ -627,13 +742,20 @@ public class StatusScreen extends Screen {
                this.hit(bx - 1, sy + 9, bx + 12, sy + 22, shift -> this.action(Actions.UPGRADE, skill.ordinal(), 0));
             }
          }
-         // slot chips: the lit one is where the skill sits; only the ones wholly in view can be pressed
-         boolean pressable = sy + 5 >= listTop && sy + 16 <= listBottom;
-         for (int s = 0; s < Skills.SLOTS; s++) {
-            boolean here = Skills.slot(data, s) == skill;
-            int slot = s;
-            this.chip(g, sx + s * 14, sy + 5, 12, Component.literal(Integer.toString(s + 1)), here, pressable, skill.color,
-               () -> this.action(Actions.ASSIGN, slot, here ? -1 : skill.ordinal()));
+         // slot chips, set I over set II: the lit one is where the skill sits; only chips wholly in view can be pressed
+         int sx = edge - Skills.BAR * (SLOT_CHIP + 1) + 1;
+         int live = Skills.activeSet(data);
+         for (int set = 0; set < Skills.SETS; set++) {
+            int cy0 = sy + set * (SLOT_CHIP_H + 1);
+            boolean pressable = cy0 >= listTop && cy0 + SLOT_CHIP_H <= listBottom;
+            String numeral = set == 0 ? "I" : "II";
+            Ui.textRight(g, this.font, Component.literal(numeral), sx - 4, cy0 + 1, set == live ? Ui.CYAN : Ui.FAINT);
+            for (int s = 0; s < Skills.BAR; s++) {
+               int slot = set * Skills.BAR + s;
+               boolean here = Skills.slot(data, slot) == skill;
+               this.slotChip(g, sx + s * (SLOT_CHIP + 1), cy0, Integer.toString(s + 1), here, pressable, skill.color,
+                  () -> this.action(Actions.ASSIGN, slot, here ? -1 : skill.ordinal()));
+            }
          }
       }
       // rows running past the edges fade into the panel, so the cut is soft
@@ -645,10 +767,15 @@ public class StatusScreen extends Screen {
       }
       g.disableScissor();
       if (this.skillMax > 0) {
+         // a slim bar: a faint track, the thumb in cyan, a touch wider and brighter under the mouse or while dragged
          int thumb = Math.max(12, SKILL_VIEW * SKILL_VIEW / content);
          int ty = listTop + (SKILL_VIEW - thumb) * this.skillScroll / this.skillMax;
-         g.fill(right - 2, listTop, right, listBottom, 0x30FFFFFF);
-         g.fill(right - 2, ty, right, ty + thumb, Ui.CYAN);
+         boolean grab = this.skillDrag >= 0 || this.over(right - 5, listTop, right + 3, listBottom);
+         g.fill(right - 1, listTop, right, listBottom, 0x28FFFFFF);
+         g.fill(right - (grab ? 3 : 2), ty, right, ty + thumb, grab ? Ui.BRIGHT : Ui.CYAN);
+         this.skillTrack = new int[] {right - 5, listTop, right + 3, listBottom, thumb};
+      } else {
+         this.skillTrack = null;
       }
       int py = listBottom + 2;
       Ui.divider(g, x + PAD, right, py);
@@ -677,7 +804,7 @@ public class StatusScreen extends Screen {
       }
       int fy = py + 19 + 40;
       Ui.divider(g, x + PAD, right, fy);
-      Ui.text(g, this.font, hover != null ? hover : Component.translatable("gui.solo_leveling.skill.hint"), x + PAD, fy + 6, hoverColor);
+      Ui.text(g, this.font, hover != null ? hover : Component.translatable("gui.solo_leveling.skill.hint", SoloLevelingClient.SKILL_SET.getTranslatedKeyMessage()), x + PAD, fy + 6, hoverColor);
    }
 
    // ---------------------------------------------------------------- quests
@@ -1113,6 +1240,14 @@ public class StatusScreen extends Screen {
 
    @Override
    public boolean mouseClicked(double mx, double my, int button) {
+      int[] track = this.skillTrack;
+      if (button == 0 && this.page == Page.SKILLS && track != null && mx >= track[0] && mx < track[2] && my >= track[1] && my < track[3]) {
+         // on the thumb: hold it where it was taken; on the track: the thumb's middle jumps there
+         int thumbTop = track[1] + (track[3] - track[1] - track[4]) * this.skillScroll / Math.max(1, this.skillMax);
+         this.skillDrag = my >= thumbTop && my < thumbTop + track[4] ? (int)my - thumbTop : track[4] / 2;
+         this.dragSkills(my);
+         return true;
+      }
       if (button == 0) {
          for (Hit hit : List.copyOf(this.hits)) {
             if (hit.contains(mx, my)) {
@@ -1122,6 +1257,35 @@ public class StatusScreen extends Screen {
          }
       }
       return super.mouseClicked(mx, my, button);
+   }
+
+   private void dragSkills(double my) {
+      int[] track = this.skillTrack;
+      if (track == null) {
+         return;
+      }
+      int room = track[3] - track[1] - track[4];
+      if (room > 0) {
+         this.skillScroll = Math.clamp(Math.round((float)((my - this.skillDrag - track[1]) * this.skillMax / room)), 0, this.skillMax);
+      }
+   }
+
+   @Override
+   public boolean mouseDragged(double mx, double my, int button, double dx, double dy) {
+      if (this.skillDrag >= 0) {
+         this.dragSkills(my);
+         return true;
+      }
+      return super.mouseDragged(mx, my, button, dx, dy);
+   }
+
+   @Override
+   public boolean mouseReleased(double mx, double my, int button) {
+      if (this.skillDrag >= 0 && button == 0) {
+         this.skillDrag = -1;
+         return true;
+      }
+      return super.mouseReleased(mx, my, button);
    }
 
    /** The status key closes the window it opened. */
