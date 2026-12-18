@@ -69,7 +69,7 @@ As last recorded (2026-12-17); not re-checked on disk:
 **Locked as final by the owner (finalize quiz, 2026-12-18, raid-gaps session; tune only from play notes):** every built number and rule for found-dungeon raids, camps (the campfire stays as the camp light), the Spire, land level and trades (side-XP cap half a level a day), nameplates and vitals; `families.json` and the 43 unclear raids and 55 unclear structures as drafted; Saint's Dragons riding as the mod has it, no System rules. Skill numbers stay first guesses until play.
 - **Sealed gates: build now, beside the timed rifts** (rifts stay). Start from `build-gates` without its removal of the rifts. All four in full as RAIDS.md describes (Barrow, Forge deep, Frozen reach, Hive), each a code-built environment with its own Lord, rank-limited rolls and twists. Being built.
 - Branches: keep `build-gates`; delete `claude/overnight-party-51a4e3` (party invites). The other six unmerged branches and all merged `claude/*` branches are safe to delete.
-- Croptopia: NeoForge 1.21.1 build 4.2.1 on CurseForge (needs EpheroLib). Not downloaded; needs the owner's yes.
+- Croptopia: **added** on the owner's yes (raid-gaps session, 2026-12-17 20:14): `croptopia-neoforge-1.21.1-4.2.4.jar` (CurseForge file 7958876) and `EpheroLib-1.21.1-NEO-FORGE-1.2.0.jar` (Modrinth, sha512 checked). Not launched yet.
 
 **Decided 2026-12-18 (owner's "finish the draft" form; being built, then installed):**
 - Spire landscapes: **code-built** by a builder, 8 family landscapes saved as `spire/landscape_1..8.nbt` (undead crypt, beast jungle, construct forge, drake roost, frost cave, flame hall, overgrown forest ruin, void rift).
