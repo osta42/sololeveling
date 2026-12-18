@@ -48,5 +48,12 @@ Claude's recommendation: **A with B's family touches**. The camp is human-built 
 - Build as code like the palace (a pure function of the block's place), so every world gets the same camp and no files are needed.
 - The waygate's light and the fire are set by `src/.../Camps.java` when a camp is secured (today a campfire at `site + (2, 1, 0)`); the new build must leave fixed places for both.
 
-## Quiz answers
-Not asked yet.
+## Quiz answers (owner, 2026-12-17): locked
+1. **Look: A with family touches.** The hunters' old expedition camp, overrun. Earth bank, log palisade, canvas tents, the elite's command tent, the waygate at the back. The garrison adds banners, trophies and fire in its family's colour; these fall when the camp is secured.
+2. **Waygate: an old stone arch,** older than the camp, dark while held. On securing, its keystone and runes light in the System's cyan and a soft glow fills the opening.
+3. **Size grows inward** with the garrison: edge camps small (2 tents, fire, waygate, low fence); waste and foot with a palisade; mid and mouth with bank, palisade, 5 tents and a watchtower; the four palace-gate camps built against the palace wall in pale stone and timber with two towers.
+4. **Region dressing and the land:** each camp in its region's blocks (as listed above), and set on a rise or against water where the land allows. This changes the terrain round the camps, so the two-seed proof must be rerun.
+
+Next: build it (not started). Build order suggested: one middle camp first, shown to the owner in pictures before the other sizes and regions.
+
+Note: `hollowcrown/.../CampRules.java` on branch `build-camps` predates the camp gameplay merged into `mc-1.21.1` (`src/.../Camps.java`) and duplicates it; it need not be merged.
