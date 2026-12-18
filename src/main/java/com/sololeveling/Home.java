@@ -11,7 +11,8 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 /**
  * The hunter's base: the bed they keep coming back to. The first full night in a bed makes it the base; every full
  * night there after that leaves the hunter Rested (more System XP for a while), and near the base, out of a fight,
- * they heal a little on their own. A bed carried along and slept in once is not a base yet.
+ * they heal a little on their own. Once there is a base, another bed takes over only after {@link #MOVE_NIGHTS} full
+ * nights in it, so a bed carried along is not a base.
  */
 public final class Home {
    /** Extra System XP while Rested, and how long it lasts (ticks: 10 minutes). */
@@ -23,6 +24,8 @@ public final class Home {
    public static final float HOME_HEAL = 1.0F;
    public static final int HEAL_EVERY = 100;
    public static final int CALM_TICKS = 200;
+   /** Full nights in another bed before it takes over as the base (the very first base takes one). */
+   public static final int MOVE_NIGHTS = 3;
 
    private Home() {
    }
@@ -43,13 +46,27 @@ public final class Home {
 
    /**
     * A night slept through in this bed. Returns 2 if the hunter is now Rested, 1 if the bed has just become the base,
-    * 0 if nothing happened (already rested today).
+    * 3 if the night counts towards moving the base here, 0 if nothing happened (already rested today).
     */
    static int slept(ServerPlayer player, BlockPos bed) {
       PlayerData data = Sys.data(player);
       long now = player.level().getGameTime();
       String dimension = player.level().dimension().location().toString();
       if (!isBase(data, dimension, bed)) {
+         if (data.num("home.set") == 1) {
+            // moving the base takes several nights in the new bed, so a bed carried along is no base
+            boolean same = data.extra.getString("home.cand.dim").equals(dimension) && data.time("home.cand.pos") == bed.asLong();
+            int nights = same ? data.num("home.cand.n") + 1 : 1;
+            if (nights < MOVE_NIGHTS) {
+               data.extra.putString("home.cand.dim", dimension);
+               data.time("home.cand.pos", bed.asLong());
+               data.num("home.cand.n", nights);
+               player.sendSystemMessage(Component.translatable("home.solo_leveling.moving", nights, MOVE_NIGHTS).withColor(0x7FE8FF));
+               player.syncData(SoloLeveling.DATA);
+               return 3;
+            }
+         }
+         data.num("home.cand.n", 0);
          data.num("home.set", 1);
          data.extra.putString("home.dim", dimension);
          data.time("home.pos", bed.asLong());

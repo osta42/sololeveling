@@ -380,6 +380,7 @@
   "work.solo_leveling.trading": "Trading",
   "work.solo_leveling.capped": "%s: no more System XP from side work today",
   "home.solo_leveling.new_base": "[System] This bed is now your base. Sleep the night here again to wake Rested.",
+  "home.solo_leveling.moving": "[System] Night %s of %s in this bed. It becomes your base after the last.",
   "home.solo_leveling.rested": "[System] Rested at your base: +%s%% System XP for %s minutes.",
   "work.solo_leveling.gain": "+%s XP  -  %s",
   "work.solo_leveling.level_up": "[System] %s reached level %s. %s",

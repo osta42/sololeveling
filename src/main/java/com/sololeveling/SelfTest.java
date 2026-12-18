@@ -1422,7 +1422,18 @@ public final class SelfTest {
       now = level.getGameTime();
       this.check("first night makes a base, the next one rests, once a day", first == 1 && second == 2 && third == 0 && Home.rested(data, now)
          && Home.boosted(data, now, 100L) == 110L);
-      this.check("another bed becomes the new base, without rest", Home.slept(player, bed.offset(40, 0, 0)) == 1);
+      net.minecraft.core.BlockPos away = bed.offset(40, 0, 0);
+      int awayOne = Home.slept(player, away);
+      int other = Home.slept(player, bed.offset(80, 0, 0));
+      int awayTwo = Home.slept(player, away);
+      int awayThree = Home.slept(player, away);
+      int awayFour = Home.slept(player, away);
+      this.check("a carried bed is no base: another bed takes over after 3 nights in it (a third bed restarts the count)", awayOne == 3
+         && other == 3 && awayTwo == 3 && awayThree == 3 && awayFour == 1 && Home.isBase(data, level.dimension().location().toString(), away));
+      this.check("Ores and logs placed are tracked, stone is not", Ores.tracked(net.minecraft.world.level.block.Blocks.IRON_ORE.defaultBlockState())
+         && Ores.tracked(net.minecraft.world.level.block.Blocks.OAK_LOG.defaultBlockState())
+         && !Ores.tracked(net.minecraft.world.level.block.Blocks.STONE.defaultBlockState()));
+      data.num("home.cand.n", 0);
       data.time("rested.until", 0L);
       data.num("home.set", 0);
       data.num("side.day", 0);

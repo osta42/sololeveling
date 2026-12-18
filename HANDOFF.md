@@ -94,7 +94,6 @@ As last recorded (2026-12-17); not re-checked on disk:
 - **Flaky test:** the two Grasp checks in the server self-test fail in about 2 of 5 runs. Likely leftover Spire blocks at the origin.
 - A System box at the top centre can cover the meal bonus label.
 - The "RANK C TRIAL" chip touches the level box on the Status page.
-- Logs placed and broken again still pay Logging XP.
 - The fog wall pictures (`hollowcrown/run/shots/screenshots/hc-fog-*.png`) have not been looked at.
 - `docs/HOLLOW_CROWN.md` says the tower is about 600 blocks; it is 280.
 - Never seen in a game: Cataclysm bosses on Spire floors, the Corpse mod hand-off, Lootr on refreshed raids, banding in a real world, any new skill being cast.

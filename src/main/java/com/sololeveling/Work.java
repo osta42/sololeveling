@@ -337,8 +337,8 @@ public final class Work {
          return;
       }
       Trade trade = tradeOf(event.getState(), event.getDrops().stream().map(ItemEntity::getItem).toList());
-      if (trade == null || trade == Trade.MINING && Ores.placed(event.getLevel(), event.getPos())) {
-         // an ore someone placed is no work
+      if (trade == null || (trade == Trade.MINING || trade == Trade.LOGGING) && Ores.placed(event.getLevel(), event.getPos())) {
+         // an ore or log someone placed is no work
          return;
       }
       if (trade == Trade.FARMING && player.getRandom().nextFloat() < SECOND_HARVEST_PER_LEVEL * level(Sys.data(player), Trade.FARMING)) {

@@ -9,12 +9,14 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.piston.PistonStructureResolver;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -84,10 +86,15 @@ public final class Ores {
       }
    }
 
-   /** Remembers an ore block that was placed rather than found. */
+   /** Blocks remembered when placed: ores (no bonus, no Mining) and logs (no Logging) pay only when found. */
+   public static boolean tracked(BlockState state) {
+      return state.is(Tags.Blocks.ORES) || state.is(BlockTags.LOGS);
+   }
+
+   /** Remembers an ore or log that was placed rather than found. */
    @SubscribeEvent(priority = EventPriority.LOWEST)
    public static void onPlace(BlockEvent.EntityPlaceEvent event) {
-      if (!event.isCanceled() && !event.getLevel().isClientSide() && event.getPlacedBlock().is(Tags.Blocks.ORES)) {
+      if (!event.isCanceled() && !event.getLevel().isClientSide() && tracked(event.getPlacedBlock())) {
          mark(event.getLevel(), event.getPos(), true);
       }
    }
@@ -123,10 +130,10 @@ public final class Ores {
       }
    }
 
-   /** After Work has looked at it, a broken placed ore is forgotten. */
+   /** After Work has looked at it, a broken placed ore or log is forgotten. */
    @SubscribeEvent(priority = EventPriority.LOWEST)
    public static void onDropsDone(BlockDropsEvent event) {
-      if (event.getState().is(Tags.Blocks.ORES)) {
+      if (tracked(event.getState())) {
          mark(event.getLevel(), event.getPos(), false);
       }
    }
