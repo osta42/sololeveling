@@ -28,7 +28,7 @@
 
 ## 3. What is in the pack right now
 Checked on disk 2026-12-17 21:15:
-- **Solo Leveling 2.11.0, Hollow Crown 0.2.0, Silent Gear Expansion 2.3.0**, installed by the lead on the owner's yes, built from `mc-1.21.1` at 9577fba and `sgexpansion` 6eed948 (backup `backups/mods-before-sl-2.11.0-*`; 2.10.1, 0.1.0 and 2.2.0 renamed to `.jar.disabled`). Holds everything in the table below marked installed, the tower fix included. **Not launched yet; client self-test of the merged code not run yet** (a sealed-gates test window was open). The version is hard-coded in each `neoforge.mods.toml` as well as `mod_version`: bump both.
+- **Solo Leveling 2.11.1** (adds the Spire landscapes and twists, from `mc-1.21.1` at 56fc14f; backup `backups/mods-before-sl-2.11.1-*`). Before it: **Solo Leveling 2.11.0, Hollow Crown 0.2.0, Silent Gear Expansion 2.3.0**, installed by the lead on the owner's yes, built from `mc-1.21.1` at 9577fba and `sgexpansion` 6eed948 (backup `backups/mods-before-sl-2.11.0-*`; 2.10.1, 0.1.0 and 2.2.0 renamed to `.jar.disabled`). Holds everything in the table below marked installed, the tower fix included. **Not launched yet; client self-test of the merged code not run yet** (a sealed-gates test window was open). The version is hard-coded in each `neoforge.mods.toml` as well as `mod_version`: bump both.
 - The Spire in a world made before the tower fix stays under the palace hill: use a new world.
 - **Arcane Glow 1.0.0.**
 - **Cataclysm:** ruined citadel, frosted prison and burning arena switched off in `config/cristellib/cataclysm/structure_toggle_config.json5` (owner's choice: Spire bosses only in the Spire; backup `backups/config-cataclysm-toggle-20261217`). Untested: whether the Spire can still place those arenas with the toggle off. If a boss floor shows the placeholder arena, that is why.
@@ -53,7 +53,7 @@ Checked on disk 2026-12-17 21:15:
 | Raid registry: 298 raids from the structure catalogue, entrance prompt, levels, clearing | Done, installed |
 | Raid gaps: third-death corpse return, one-day rule, real refresh, paused spawners, distance banding, "cleared, back in N h", summoned-boss table, logout penalty | Merged, tested, installed (2.11.0) |
 | Spire tower (280 blocks, white and gold, on the palace terraces) | Signed off by the owner ("looks perfect") |
-| Spire: 40 floors in a pocket dimension, menu, shared progress, personal rewards | Installed (2.11.0). New one-page menu with detail panel; boss chests filled (pack items, scrolls, the boss's Silent Gear material). Floors are placeholder boxes until the landscapes merge |
+| Spire: 40 floors in a pocket dimension, menu, shared progress, personal rewards | Installed (2.11.0). New one-page menu with detail panel; boss chests filled (pack items, scrolls, the boss's Silent Gear material). Eight code-built landscapes and one twist per family (2.11.1) |
 | Camps (28), camp travel map, camp respawn screen, region protection | Merged, tested, seen, installed (2.11.0) |
 | Land level (1 at 15,000 blocks and beyond, 85 at the fog, 100 at the tower), Smithing, Taming, ores by ring, trading XP, base and Rested | Merged, tested, installed (2.11.0) |
 | Enemy level nameplates, System skin for HP/food/armour/mount bars | Merged, tested, seen, installed (2.11.0) |
