@@ -411,6 +411,9 @@ public class ClientSelfTest {
                server.execute(() -> {
                   ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
                   Sys.data(player).num("job", com.sololeveling.Jobs.Job.MAGE.ordinal());
+                  // two skills in view of the middle shot get a slot each, one per set, so lit chips show
+                  com.sololeveling.Skills.assign(player, 1, com.sololeveling.Skills.Skill.SECOND_WIND.ordinal());
+                  com.sololeveling.Skills.assign(player, 6, com.sololeveling.Skills.Skill.GRAVEWELL.ordinal());
                   player.syncData(SoloLeveling.DATA);
                });
                mc.setScreen(new StatusScreen(StatusScreen.Page.SKILLS));

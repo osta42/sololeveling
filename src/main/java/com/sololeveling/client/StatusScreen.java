@@ -691,7 +691,7 @@ public class StatusScreen extends Screen {
                   : Component.translatable("gui.solo_leveling.skill.locked", com.sololeveling.Mistward.LEVEL), tx, sy + 11, earned ? Ui.DIM : Ui.FAINT);
                // in place of slot chips: it is always on
                Component passive = Component.translatable("gui.solo_leveling.skill.passive");
-               int pw = this.font.width(passive) + 8;
+               int pw = this.font.width(passive) + 12;
                int px = edge - pw;
                g.fill(px, sy + 5, px + pw, sy + 16, Ui.alpha(MISTWARD_COLOR, earned ? 0x30 : 0x10));
                g.renderOutline(px, sy + 5, pw, 11, earned ? Ui.alpha(MISTWARD_COLOR, 0xC0) : 0xFF2A4258);

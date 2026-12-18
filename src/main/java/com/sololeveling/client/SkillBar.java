@@ -22,7 +22,7 @@ final class SkillBar {
    static final int SLOT = 22;
    private static final int GAP = 3;
    /** The set tag to the left of the slots. */
-   private static final int TAG = 13;
+   private static final int TAG = 15;
    private static final long SWAP_MS = 220L;
    private static final long[] DENIED = new long[Skills.SLOTS];
    private static long swappedAt;
@@ -112,7 +112,7 @@ final class SkillBar {
          }
          g.renderOutline(x, ty, TAG, half, live ? Ui.CYAN : 0x602FA8E0);
          String numeral = s == 0 ? "I" : "II";
-         g.drawString(font, numeral, x + (TAG - font.width(numeral)) / 2 + 1, ty + 2, live ? Ui.BRIGHT : Ui.FAINT, live);
+         g.drawString(font, numeral, x + (TAG - font.width(numeral)) / 2 + 1, ty + 1, live ? Ui.BRIGHT : Ui.FAINT, false);
       }
       // a notch pointing from the live half at the slots
       int ny = y + set * (half + 1) + half / 2;
@@ -123,10 +123,12 @@ final class SkillBar {
       g.drawString(font, key, x + (TAG - font.width(key)) / 2 + 1, y + SLOT + 2, Ui.FAINT, true);
    }
 
-   /** Key names that do not fit under the tag, cut down: "MOUSE BUTTON 5" is "M5". */
+   /** Key names that do not fit under the tag, cut down: "BUTTON 5" (a mouse button) is "M5". */
    static String shortKey(String key) {
-      if (key.startsWith("MOUSE BUTTON ")) {
-         return "M" + key.substring("MOUSE BUTTON ".length());
+      for (String mouse : new String[] {"MOUSE BUTTON ", "BUTTON "}) {
+         if (key.startsWith(mouse)) {
+            return "M" + key.substring(mouse.length());
+         }
       }
       return key.length() > 2 ? key.substring(0, 2) : key;
    }

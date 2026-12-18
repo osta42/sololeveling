@@ -162,7 +162,7 @@
   "gui.solo_leveling.skill.needs_rune": "Needs a Skill Rune",
   "gui.solo_leveling.skill.hint": "Pick a skill's slot in set I or II. %s swaps sets.",
   "gui.solo_leveling.skill.passive": "PASSIVE",
-  "gui.solo_leveling.skill.mistward": "Always on: the fog wall lets you through",
+  "gui.solo_leveling.skill.mistward": "Always on: the fog lets you pass",
   "gui.solo_leveling.skill.locked.job.trial": "Pass the %s trial (level %s)",
   "gui.solo_leveling.skill.locked.job.other": "Another job's skill (%s)",
   "gui.solo_leveling.skills.job.yours": "YOUR JOB",
