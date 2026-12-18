@@ -2,6 +2,9 @@
 
 Newest entry first. One entry per clean-up or milestone: what was true on GitHub at that moment. The running state is in HANDOFF.md; this file is the history.
 
+## 2026-12-18: Weapon Art slot on the skill bar
+The last Silent Gear leftover, "Arts on the skill bar": the held weapon's Art from Silent Gear Expansion shows as a slot left of the skill sets (`client/ArtSlot.java`, details in docs/SKILLS.md). Branch `claude/art-slot-skill-bar`, stacked on `claude/skill-bar-page-f346f9`; needs `sgexpansion` 2.3.0 (branch `claude/spire-boss-materials-128ab4`, which adds `com.sgexpansion.api.SkillBarArt`). Not merged, not seen in a client: other sessions had game windows open.
+
 ## 2026-12-18: the owner's "finish the draft" form
 The owner answered a three-round quiz on every open point (answers in HANDOFF section 5) and asked to build it all and install it. Build sessions: Spire landscapes and twists; Spire floor menu and boss loot; skill bar and Skills page; quest guide line and raid chat waypoints; Spire boss materials in `sgexpansion`; the Saint's Dragons port. The lead session merges each one at a time, then installs with a backup.
 
