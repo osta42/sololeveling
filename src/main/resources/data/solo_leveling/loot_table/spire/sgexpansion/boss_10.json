@@ -2,5 +2,12 @@
   "_comment": "SILENT GEAR EXPANSION MATERIAL FOR THE FLOOR 10 BOSS GOES HERE (tools/SpireLoot.java, SGE[0]). Empty until the item exists.",
   "neoforge:conditions": [ { "type": "neoforge:mod_loaded", "modid": "sgexpansion" } ],
   "type": "minecraft:chest",
-  "pools": []
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        { "type": "minecraft:item", "name": "sgexpansion:voidwarden_plate", "weight": 1, "functions": [ { "function": "minecraft:set_count", "count": { "type": "minecraft:uniform", "min": 2, "max": 3 } } ] }
+      ]
+    }
+  ]
 }

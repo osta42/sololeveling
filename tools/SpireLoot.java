@@ -44,7 +44,8 @@ public final class SpireLoot {
     * The boss's Silent Gear Expansion material, one per floor (index 0 = floor 10), as "sgexpansion:item_id" with a count;
     * null while the item does not exist yet. The lead adds these at the merge.
     */
-   static final Item[] SGE = {null, null, null, null};
+   static final Item[] SGE = {i("sgexpansion:voidwarden_plate", 2, 3, 1), i("sgexpansion:maledict_soulsteel", 2, 3, 1),
+         i("sgexpansion:hellforge_shell", 2, 3, 1), i("sgexpansion:ascendant_ember", 2, 4, 1)};
 
    static List<Item> each(String prefix, String suffix, String[] names, int min, int max, int weight) {
       List<Item> list = new ArrayList<>();
