@@ -1,0 +1,44 @@
+# Progress log
+
+Newest entry first. One entry per clean-up or milestone: what was true on GitHub at that moment. The running state is in HANDOFF.md; this file is the history.
+
+## 2026-12-18: audit and reset of the notes
+
+**Why:** too many sessions in parallel; HANDOFF.md had grown to 690 lines of per-session sections, several of them contradicting each other ("not merged" on merged work, a 26.2 build section on the 1.21.1 branch, a branch called deleted that still exists). The old file is kept as `docs/archive/HANDOFF-2026-12-17.md`; HANDOFF.md was rewritten from the repository as it stands.
+
+**How this was checked:** a fresh clone of `osta42/sololeveling`, every remote branch compared against `mc-1.21.1` (`git merge-base --is-ancestor`, `git cherry`, and a look for each unmerged branch's files and features in `mc-1.21.1`). Nothing was built or run in this audit. The local checkouts and the Modrinth instance were not looked at (the audit ran on a machine without them), so install state below is as the old notes recorded it.
+
+### `mc-1.21.1` at 9ffde60 (2026-12-17 23:43)
+- 163 commits. `mod_version` 2.10.0. Two mods in one Gradle build: Solo Leveling (`src/`) and Hollow Crown (`hollowcrown/`).
+- Last recorded tests (after the rough-draft merges): server self-test 488 passed, 0 failed; client self-test 274 passed, 0 failed.
+- Merged on 2026-12-17: Hollow Crown palace, Spire tower and menu, environment, fog wall, Verdant falls; Shades/Summoner cut; party, families, structure catalogue, raid screens; Hunter Board and boss ladder; raid registry and its gaps; rank trials needing a boss raid; 40-floor Spire; camps, travel, respawn screen, protection; Smithing, Taming, ores by ring, trading, base, land level; nameplates, System vitals bars, Nether/End level gates; 20 new skills and Skill Scrolls.
+
+### Branches found
+| Branch | State | What it holds | Verdict |
+|---|---|---|---|
+| `mc-1.21.1` | live | everything above | the branch to work on |
+| `main` | 1 commit not in `mc-1.21.1` | old 26.2 mod; its last commit only points CLAUDE.md at `mc-1.21.1` | keep as is |
+| 14 `claude/*` branches | merged | the sessions' own branches | safe to delete |
+| `build-gates` | **2 commits, unmerged** | "Gates: sealed party raids replace the timed rift" (`GateRecord`, `GateRoll`, 837 lines in `Gates.java`), and Jobs+/Puffish gains paused inside a gate | **Real work nowhere else.** Never written up in HANDOFF. Goes against the owner's decision that the timed rifts stay until found dungeons have been played. Hold; owner decides |
+| `claude/overnight-party-51a4e3` | 5 commits, unmerged | party invites (`/party invite`, `/party accept`), passing the lead, `PartyMarkers` | Not in `mc-1.21.1` (it has open join only, as the owner chose). Old notes say the owner had it deleted, yet it is still on GitHub. Delete, unless invites are wanted |
+| `build-camps` | 1 commit, unmerged | `hollowcrown/CampRules.java` + a check tool | Superseded by the merged `Camps.java` |
+| `build-found-dungeons` | 1 commit, unmerged | `RaidBands.java`, `structure_classes.tsv` | Superseded by the merged raid gaps (banding is in `RaidRegistry`) |
+| `build-nether-end-gates` | 1 commit, unmerged | `Dimensions.java` | Superseded by the merged `Realms.java` |
+| `build-spire-floors` | 1 commit, unmerged | a different `Floors.java` rewrite, `boss_chest.json` | Superseded by the merged 40-floor Spire |
+| `claude/dungeons-camps-spire-3c34fa` | 3 commits, unmerged | one session's take on found dungeons + camps + Spire floors together (37 files) | Superseded by the three separate merged branches |
+| `claude/overnight-bars-756c16` | 3 commits, unmerged | `client/Bars.java` + an older `Nameplates.java` | Superseded by the merged `Vitals.java` and `Nameplates.java` |
+
+The five `build-*` branches (12:38 to 13:36 on 2026-12-17) are a second, parallel set of attempts at the same rough-draft jobs, made before the `claude/*` versions were merged. No note mentions them.
+
+### Other repositories
+- `osta42/sgexpansion`: `mc-1.21.1` at 98cd319: Silent Gear weapon Arts for Silent Gear's own weapon types (2.2.0), merged and recorded as installed on 2026-12-17. Branch `ov-weapon-skills` is the merged work branch. The Spire-boss Silent Gear materials are not visible there.
+- `osta42/saintsdragons-neoforge`: last push 2026-12-11, only `master`. The 1.21.1 port the owner asked for has not started.
+
+### Contradictions fixed by the rewrite
+- The "Build and test" section described the 26.2 toolchain (JDK 25, 26.2 sources); `mc-1.21.1` uses JDK 21 and NeoForge 21.1.268.
+- "Next steps" asked about the 2.1.4 launch; the pack is on 1.21.1 with 2.10.0.
+- Seven sections still said "not merged" for merged work.
+- The Spire notes said the menu had never been seen; the floors session photographed it (`spire-menu-new/mid/boss/done.png`).
+- The tower-height question was open in one place and closed ("looks perfect") in another. It is closed.
+- `docs/HOLLOW_CROWN.md` still says the tower is about 600 blocks; it is 280. Not edited here (the design doc's text).
+- The installed jar is 2.10.0 from commit 9f71ce2; everything merged after it carries the same version number. Bump the version before the next install.
