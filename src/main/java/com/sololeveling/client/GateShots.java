@@ -54,6 +54,8 @@ public final class GateShots {
    private final List<View> views = new ArrayList<>();
    private boolean worldStarted, done;
    private int titleTicks, waitTicks, worldTicks, index, tick;
+   /** Set on the server thread once a view's set-up has run; the count to the picture starts only then. */
+   private final java.util.concurrent.atomic.AtomicBoolean ready = new java.util.concurrent.atomic.AtomicBoolean();
    private SealedGates.Site stone;
 
    public GateShots() {
@@ -77,7 +79,7 @@ public final class GateShots {
          }));
          this.views.add(new View(key + "-hall", false, WAIT, server -> {
             BlockPos c = layout[0].hall.centre();
-            look(server, c.getX() - layout[0].hall.radius() + 3.5, c.getY() + 3.0, c.getZ() + 0.5, -90.0F, 8.0F);
+            look(server, c.getX() - layout[0].hall.radius() + 3.5, c.getY() + 6.0, c.getZ() + 2.5, -90.0F, 20.0F);
          }));
       }
       // a real C gate, entered alone: the opening count, then the tracker inside
@@ -88,6 +90,7 @@ public final class GateShots {
          player.teleportTo(level, this.stone.x + 0.5, this.stone.y + 1, this.stone.z + 12.5, Set.of(), 180.0F, 5.0F);
          player.setGameMode(GameType.SURVIVAL);
          BlockPos at = new BlockPos(this.stone.x + 40, 0, this.stone.z);
+         level.getChunk(at.getX() >> 4, at.getZ() >> 4);
          at = at.atY(level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, at.getX(), at.getZ()));
          real[0] = SealedGates.placeAt(level, at, Rank.C,
             new GateRoll.Roll(GateRoll.Environment.FROZEN_REACH, GateRoll.Clear.PURGE, GateRoll.Twist.TIME_LIMIT, false));
@@ -115,6 +118,7 @@ public final class GateShots {
       level.setWeatherParameters(100000, 0, false, false);
       server.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, server);
       BlockPos at = player.blockPosition().offset(24, 0, 0);
+      level.getChunk(at.getX() >> 4, at.getZ() >> 4);
       at = at.atY(level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, at.getX(), at.getZ()));
       this.stone = SealedGates.placeAt(level, at, Rank.B,
          new GateRoll.Roll(GateRoll.Environment.BARROW, GateRoll.Clear.PURGE, GateRoll.Twist.DOUBLE_ELITES, true));
@@ -158,7 +162,15 @@ public final class GateShots {
          return;
       }
       View view = this.views.get(this.index);
+      if (this.tick < 0) {
+         // waiting for the server to finish this view's set-up: world generation can hold it for seconds
+         if (this.ready.get()) {
+            this.tick = 1;
+         }
+         return;
+      }
       if (this.tick == 0) {
+         this.ready.set(false);
          mc.setScreen(null);
          mc.options.hideGui = !view.gui;
          mc.options.renderDistance().set(12);
@@ -171,7 +183,10 @@ public final class GateShots {
             } catch (RuntimeException e) {
                LOG.error(P + "view " + view.name + " failed", e);
             }
+            this.ready.set(true);
          });
+         this.tick = -1;
+         return;
       } else if (this.tick == view.ticks - 5) {
          String name = "gate-" + view.name + ".png";
          Screenshot.grab(mc.gameDirectory, name, mc.getMainRenderTarget(), msg -> LOG.info(P + "screenshot {}", name));

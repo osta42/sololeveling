@@ -48,3 +48,6 @@ The five `build-*` branches (12:38 to 13:36 on 2026-12-17) are a second, paralle
 - The tower-height question was open in one place and closed ("looks perfect") in another. It is closed.
 - `docs/HOLLOW_CROWN.md` still says the tower is about 600 blocks; it is 280. Not edited here (the design doc's text).
 - The installed jar is 2.10.0 from commit 9f71ce2; everything merged after it carries the same version number. Bump the version before the next install.
+
+## 2026-12-18: sealed gates merged (2.12.0)
+Merged `claude/sealed-gates-f48349`. Its first picture run showed void for the stone, prompt and Barrow: world generation held the server ~20 s and the shot script kept counting, so pictures were taken before anything was built. GateShots now waits for each set-up; `placeAt` reloads the chunk if the ground read came back as the world bottom. Every build session was archived on the owner's word; the lead now does all work.

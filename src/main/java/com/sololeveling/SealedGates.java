@@ -285,6 +285,11 @@ public final class SealedGates {
 
    /** Puts a gate here now, built and open (the command and the tests). */
    public static Site placeAt(ServerLevel level, BlockPos at, Rank rank, GateRoll.Roll roll) {
+      if (at.getY() <= level.getMinBuildHeight() + 1) {
+         // the height was read from a chunk not loaded yet: load it and read the ground again
+         level.getChunk(at.getX() >> 4, at.getZ() >> 4);
+         at = at.atY(level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, at.getX(), at.getZ()));
+      }
       Store store = store(level.getServer());
       // the land's level, kept inside the rank asked for
       int top = rank.ordinal() + 1 < Rank.values().length ? Rank.values()[rank.ordinal() + 1].level - 1 : Mobs.MAX_LEVEL;
