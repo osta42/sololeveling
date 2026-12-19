@@ -1432,8 +1432,10 @@ public final class SelfTest {
       this.check("a raid 9,000 blocks out is level 43 or more", RaidRegistry.raidLevel(Rings.zoneLevel(9000.0), 1, false, false) >= 43
          && RaidRegistry.raidLevel(Rings.zoneLevel(20000.0), 1, false, false) >= 1);
       int[] start = Rings.startPoint(Math.PI / 2.0);
-      this.check("hunters start 30,000 blocks out", start[0] == 0 && start[1] == 30000
-         && Math.abs(Math.hypot(Rings.startPoint(1.0)[0], Rings.startPoint(1.0)[1]) - 30000.0) < 2.0);
+      int[] landed = Rings.landInBand(level, level.getRandom());
+      this.check("hunters and the world spawn start 15,000 to 15,200 blocks out", start[0] == 0 && start[1] == 15000
+         && Math.abs(Math.hypot(Rings.startPoint(1.0)[0], Rings.startPoint(1.0)[1]) - 15000.0) < 2.0
+         && Rings.inStartBand(landed[0], landed[2]) && !Rings.inStartBand(14990.0, 0.0) && !Rings.inStartBand(15210.0, 0.0));
       this.check("no flying within 1,000 blocks of the Spire, in the overworld", Rings.noFly(level, 600.0, 700.0) && !Rings.noFly(level, 800.0, 700.0)
          && Rings.distance(level, 300.0, 400.0) == 500.0);
       var horse = EntityType.HORSE.create(level);

@@ -2,6 +2,9 @@
 
 Newest entry first. One entry per clean-up or milestone: what was true on GitHub at that moment. The running state is in HANDOFF.md; this file is the history.
 
+## 2026-12-19: first play, start band
+The owner played the 2.11.1 pack for the first time (world `New World (2)`). The outer-ring start never ran: the player logged in at the world spawn on the Spire (y 328) with the "placed" flag set and no home saved; the cause could not be read from the log. Owner's direction: hunters always start outside 15,000 blocks, give or take 200. Now `Rings` keeps the world spawn in a 15,000–15,200 band (moved at server start if outside it) and moves each new hunter to dry land in that band on the first tick after login, logging it. Server self-test 586 passed, 0 failed. Not installed. The keybinds in the pack's `options.txt` were remapped on the owner's request (backup `options-before-keyfix-20261218.txt`). The Spire's missing top and the dirt ring are open (HANDOFF section 6).
+
 ## 2026-12-18: Weapon Art slot on the skill bar
 The last Silent Gear leftover, "Arts on the skill bar": the held weapon's Art from Silent Gear Expansion shows as a slot left of the skill sets (`client/ArtSlot.java`, details in docs/SKILLS.md). Branch `claude/art-slot-skill-bar`, stacked on `claude/skill-bar-page-f346f9`; needs `sgexpansion` 2.3.0 (branch `claude/spire-boss-materials-128ab4`, which adds `com.sgexpansion.api.SkillBarArt`). Not merged, not seen in a client: other sessions had game windows open.
 
