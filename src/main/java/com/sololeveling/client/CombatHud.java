@@ -72,6 +72,10 @@ final class CombatHud {
       if (HuntHud.renderSpire(g, mc, data, time, boxY)) {
          boxY += 31;
       }
+      int sealed = GateHud.render(g, mc, data, time, boxY);
+      if (sealed > 0) {
+         boxY += sealed + 4;
+      }
       int raid = RaidHud.render(g, mc, data, time, boxY);
       if (raid > 0) {
          boxY += raid + 4;

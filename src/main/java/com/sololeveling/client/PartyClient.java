@@ -200,6 +200,10 @@ final class PartyClient {
          CampHud.quest(g, mc, open, promptAt, promptUntil);
          return;
       }
+      if (open.kind() == com.sololeveling.SealedGates.PROMPT_GATE) {
+         GateHud.prompt(g, mc, open, promptAt, promptUntil);
+         return;
+      }
       Font font = mc.font;
       long now = System.currentTimeMillis();
       boolean summon = open.kind() == Party.PROMPT_SUMMON;

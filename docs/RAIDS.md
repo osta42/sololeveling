@@ -137,6 +137,46 @@ Rank limits the roll (E is always a purge with no twist); pairs that make no sen
 
 **Not decided:** the spoils (waiting for the final mod list), rarity by rank.
 
+### Sealed gates as built (branch `claude/sealed-gates-f48349`, 2026-12-18)
+The owner decided on 2026-12-18 to build the sealed gates now **beside** the timed rift (`Gates.java` is untouched and keeps its `gate.` keys; sealed gates use `sgate.`). Quiz answers the same day, all the recommended choice:
+- **Gate sites by land level:** a gate stone is placed in newly generated overworld chunks; its rank is the hunter rank of the land's level (`Rank.of(Rings.zoneLevel(distance))`), higher ranks rarer; none in the fog or within 200 blocks of it. Found like raids: a System message with the coordinates when a hunter comes within 40 blocks (plus a warning when it is above their rank).
+- **Clears: purge, hunt, hold** (descent and hoard later).
+- **Spoils: the Lord's chest by rank:** XP split between the hunters, plus one chest container per hunter.
+- **Lord bodies: dressed vanilla, scripted:** a vanilla body made larger (scale attribute), armoured and named, with scripted attacks per phase. No new models.
+
+**Files.** `SealedGates` (sites, entry, the fight, rewards, events, command, test hooks), `GateRoll` (the roll), `GateRecord` (ban, tally, clears), `GateSpace` (the code-built environments in their own dimension), `GateLords` (the four Lords), `GateSpoils` (the chest), `client/GateHud` (entrance and exit panels, tracker), `client/GateShots` (screenshot run). The gates live in their own dimension `solo_leveling:gates` (void, no sky light, night fixed), one gate per 1024-block slot along x, so Spire floor rules never apply.
+
+**The stone.** A ring of blackstone and crying obsidian standing upright (radius 3.4) on a rubble disc, with obelisks and amethyst shards, rift particles in the ring. Stepping into the ring shows the entrance panel (rank, environment, red tag, clear, twist, Lord and phases, monster level, party). It darkens to plain obsidian once the gate is cleared or lost. `/system sealedgate <player> <rank> [env clear twist]` sets one down six blocks ahead (operators).
+
+**The roll** (`GateRoll`). E: always purge, no twist. D: purge or hunt. C and up: purge, hunt or hold (purge weighted 3, the others 1). A twist comes from D with chances E 0, D 1/3, C 1/2, B 2/3, A and S always; darkness and double elites from D, no natural healing and the time limit from C, bursting on death from B. A hold never gets the time limit. Red gate: 5% from D, one phase more for its Lord, 50% more XP, spoils one tier richer.
+
+**Inside.** Rooms by rank: 2 (E, D), 3 (C, B), 4 (A, S), joined by curved tunnels, then the Lord's hall. Monsters per room `3 + rank`, (hunt: about half), at the land's level; one elite per room from C (named, +3 levels, 2.5x health), double elites doubles it. Monster level is the land's level clamped to the gate's rank band.
+- **Purge:** each room wakes as a hunter reaches it; the seal across the hall breaks when every room is clear; the Lord rises when a hunter enters the hall.
+- **Hunt:** the Lord is loose from the start; after 35 seconds far from it, it ambushes the nearest hunter; on a phase turn it withdraws to the farthest room.
+- **Hold:** a rift anchor (lodestone on crying obsidian) in the first room with 100 points; monsters within 3 blocks drain it (2 each, 3 an elite, 5 the Lord, every half second); waves `3 + (rank+1)/2` (+1 red) come from the far rooms; then the Lord comes for it. Anchor at 0 loses the gate.
+- **Time limit:** 15 minutes (D, C), 17 (B), 19 (A), 21 (S). Darkness: dimmer lights in the build and the Darkness effect.
+- **Blocked inside:** breaking and placing blocks, ender chests, ender pearls, chorus fruit, buckets, and items whose id names a backpack, teleport, waystone, recall or warp. Jobs+ XP and Puffish points are held while inside (Puffish is synced on the way out). Explosions break no blocks. Damage to hunters is capped as in raids (scripted Lord strikes skip the cap: they are telegraphed).
+
+**The Lords** (`GateLords`; all original). Health x5 at one phase, +2 per extra phase; Lord level = monster level + 6. Phases: E, D 1; C, B 2; A, S 3; red +1 (max 3). Each phase turn: 2 seconds untouchable, a roar and a knockback ring, a System line on screen.
+| Environment | Lord | Body | Attacks (one more each phase) |
+|---|---|---|---|
+| Barrow | Oskarn, the Mound King | wither skeleton x1.45, gold helmet, chainmail, netherite sword | grave call (raises skeletons, wither skeletons later), soul toll (a ringing blast round it that withers), chains (drags hunters in and slows them) |
+| Forge deep | Brazhal, Tyrant of the Deep Forge | piglin brute x1.75, netherite helm and chest, golden axe | slag (three fireballs), forge fall (molten strikes where each hunter stood), bellows (a fiery blast that throws hunters back, and two blazes) |
+| Frozen reach | Ysveld, the Rime Warden | stray x1.7, packed ice helm, diamond chest, bow | volley (five slowing arrows), whiteout (freezing), rime spires (ice from the floor) |
+| Hive | Quessith, the Brood Queen | spider x2.3 | brood (cave spiders), venom (poison cloud), snare (cobweb and pounce) |
+
+**The environments** (`GateSpace`, vanilla blocks placed by code over several ticks; shaped blocks fixed after). Barrow: vaulted crypts of deepslate and tuff with burial niches, candles and skulls, hanging roots, braziers, coffins, a throne. Forge deep: octagonal halls of blackstone and basalt with coffered ceilings, lava behind iron bars, anvils and blast furnaces, chains and lanterns, lavafalls caged in the Lord's forge. Frozen reach: noisy caverns of packed and blue ice, snow and calcite, icicles, froglights, ice spires, a frozen dais. Hive: clustered spherical chambers of mud, moss and honeycomb, webs, cave vines, egg clutches, mushroom stalks, a brood mound. The seal is iron bars, blue ice or honeycomb by environment.
+
+**On a clear.** Monsters crumble; XP `2 levels' worth at the gate's level` (x1.5 red) is split; fallen hunters are revived; a chest stands in the hall and each hunter opens their own 27-slot contents (`GateSpoils`): runes E 1, D 1, C 2, B 2, A 3, S 4 (+1 red); a Skill Scroll of a boss skill with chance C 15%, B 25%, A 40%, S 60% (+15% red); always a Reward Box; and 2 to 5 picks from one of seven tier tables (vanilla, Silent Gear, Cataclysm, Runes, Bosses of Mass Destruction ids, each checked against the registry). Nobody leaves until all agree to the exit question (it comes back after a no; a 5-minute timer covers an idle hunter); then all return to where they accepted.
+
+**On a wipe.** Everyone returns with inventory, XP, level, stats and System data exactly as at entry (party, summon and gate records kept); the gate is lost; each participant is barred from that rank until they clear two gates of the rank below (E bars nothing); the tally of failures grows. A crash or logout mid-gate restores at the next login.
+
+**Prompt and HUD.** The entrance and exit questions are prompt kind 6 (Party uses 1 to 3, Camps 4): `a` is the site id (0 for the exit question). The tracker above the raid box shows the clock, environment and clear, rooms done or Lord phase or wave and anchor, the twist and the fallen.
+
+**Defaults chosen by Claude** (owner may change): 1 gate stone in 500 (E land) to 1800 (S land) new chunks, at least 160 blocks apart; stones built when a hunter comes within 96 blocks; the numbers above for rooms, monsters, elites, Lord health, time limits, anchor, waves, ambush, XP and spoils; red 5%.
+
+**Not built yet:** descent and hoard clears; sunken hall and wild court; map waypoints for found gates (with the quest guide's raid waypoints); pets and mounts are not held outside (a rider is unmounted on entry).
+
 ## Bosses and the pack's mods
 Agreed in principle:
 - **Territory:** each mod's dungeons and bosses belong to a stretch of the journey, so walking inward keeps showing new things. Rough idea: small dungeons and undead elites far out; large builds and mid bosses in the middle; boss seats near the fog; inside the Hollow Crown, ours only.

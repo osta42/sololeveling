@@ -73,6 +73,8 @@ public final class JobsPlus {
          return 0L;
       }
       long paid = 0L;
+      // inside a sealed gate the gains are still noted, so they are not paid out later, but nothing is paid
+      boolean paused = SealedGates.inside(player);
       try {
          bind(player);
          Map<Object, double[]> seen = SEEN.computeIfAbsent(player.getUUID(), id -> new HashMap<>());
@@ -93,7 +95,7 @@ public final class JobsPlus {
                need[i] = ((Number)toLevelUp.invoke(null, from + i)).doubleValue();
             }
             long xp = xp(progress(from, was[1], level, exp, need), level, Sys.data(player).level);
-            if (xp > 0L) {
+            if (xp > 0L && !paused) {
                Sys.addXp(player, xp);
                paid += xp;
             }

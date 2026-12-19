@@ -52,6 +52,7 @@ public class SoloLeveling {
       NeoForge.EVENT_BUS.register(Affixes.class);
       NeoForge.EVENT_BUS.register(Meals.class);
       NeoForge.EVENT_BUS.register(Gates.class);
+      NeoForge.EVENT_BUS.register(SealedGates.class);
       NeoForge.EVENT_BUS.register(Rings.class);
       NeoForge.EVENT_BUS.register(Spire.class);
       NeoForge.EVENT_BUS.register(Floors.class);
@@ -74,6 +75,7 @@ public class SoloLeveling {
       NeoForge.EVENT_BUS.addListener(RegisterCommandsEvent.class, SoloLeveling::commands);
       NeoForge.EVENT_BUS.addListener(RegisterCommandsEvent.class, Party::commands);
       NeoForge.EVENT_BUS.addListener(RegisterCommandsEvent.class, Camps::commands);
+      NeoForge.EVENT_BUS.addListener(RegisterCommandsEvent.class, SealedGates::commands);
       NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.event.AddReloadListenerEvent.class, Families::onReload);
       NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.event.AddReloadListenerEvent.class, RaidRegistry::onReload);
       if (Boolean.getBoolean("sololeveling.selftest")) {
