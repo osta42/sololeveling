@@ -55,7 +55,7 @@ Checked on disk 2026-12-17 21:15:
 | Spire tower (280 blocks, white and gold, on the palace terraces) | Signed off by the owner ("looks perfect") |
 | Spire: 40 floors in a pocket dimension, menu, shared progress, personal rewards | Installed (2.11.0). New one-page menu with detail panel; boss chests filled (pack items, scrolls, the boss's Silent Gear material). Eight code-built landscapes and one twist per family (2.11.1) |
 | Camps (28), camp travel map, camp respawn screen, region protection | Merged, tested, seen, installed (2.11.0) |
-| Land level (1 at 15,000 blocks and beyond, 85 at the fog, 100 at the tower), Smithing, Taming, ores by ring, trading XP, base and Rested | Merged, tested, installed (2.11.0) |
+| Land level (1 at 15,000 blocks and beyond, 85 at the fog, 100 at the tower), Smithing, Taming, ores by ring, trading XP, base and Rested | Merged, tested, installed (2.11.0). **Start band (2026-12-19, owner): new hunters and the world spawn 15,000–15,200 blocks out**, on `mc-1.21.1`, not installed yet (pack 2.11.1 spawns at the Spire: the old 30,000 move never ran in the owner's first world) |
 | Enemy level nameplates, System skin for HP/food/armour/mount bars | Merged, tested, seen, installed (2.11.0) |
 | Nether locked below level 30, End below 60 | Merged, tested, installed (2.11.0) |
 | 20 new skills (6 general from 40 to 100, 2 per job, 4 boss skills from Skill Scrolls) | Merged, tested, seen, installed (2.11.0). Numbers are first guesses |
@@ -87,6 +87,7 @@ Checked on disk 2026-12-17 21:15:
 
 
 ## 6. Known problems
+- **First play (2026-12-18, `New World (2)`):** the Spire's top is not drawn and a dirt ring seems to float round its base. The save holds the whole tower (end rod at y 453, read from the region files) and no floating dirt was found in the columns read, so it looks client-side (Iris shaders, Sodium, culling mods). Waiting on the owner's screenshots. Also seen: purple particles and floating on spawn, likely from logging in on the tower at y 328.
 - **Flaky test:** the two Grasp checks in the server self-test fail in about 2 of 5 runs. Likely leftover Spire blocks at the origin.
 - A System box at the top centre can cover the meal bonus label.
 - The "RANK C TRIAL" chip touches the level box on the Status page.
