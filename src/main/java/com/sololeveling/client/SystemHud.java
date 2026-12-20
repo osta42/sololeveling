@@ -162,8 +162,15 @@ final class SystemHud {
                Component.translatable(job.key() + ".desc"),
                SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, 1.0F));
          }
-         case Net.SystemMessage.PARRY -> CombatHud.flash("hud.solo_leveling.parry", Ui.BRIGHT);
-         case Net.SystemMessage.STAGGER -> CombatHud.flash("hud.solo_leveling.stagger", Ui.GOLD);
+         case Net.SystemMessage.PARRY -> {
+            CombatHud.flash("hud.solo_leveling.parry", Ui.BRIGHT);
+            CombatFx.shake(0.6F);
+         }
+         case Net.SystemMessage.SHAKE -> CombatFx.shake(message.a() / 10.0F);
+         case Net.SystemMessage.STAGGER -> {
+            CombatHud.flash("hud.solo_leveling.stagger", Ui.GOLD);
+            CombatFx.shake(1.0F);
+         }
          case Net.SystemMessage.TRIAL_OPEN -> {
             Rank rank = Rank.values()[Math.clamp(message.a(), 0, Rank.values().length - 1)];
             push(new Message(

@@ -453,7 +453,7 @@ public final class MoreSkills {
             continue;
          }
          target.invulnerableTime = 0;
-         Skills.hurt(player, target, damage);
+         Skills.hurt(player, target, damage, Skill.SUNDER);
          if (!boss(target)) {
             target.push(0.0, 0.45, 0.0);
             target.hurtMarked = true;
@@ -537,7 +537,7 @@ public final class MoreSkills {
       for (LivingEntity target : foes(well.owner, new AABB(well.at, well.at).inflate(radius))) {
          if (target.position().distanceTo(well.at) <= radius) {
             target.invulnerableTime = 0;
-            Skills.hurt(well.owner, target, damage);
+            Skills.hurt(well.owner, target, damage, Skill.GRAVEWELL);
             hit++;
          }
       }
@@ -568,7 +568,7 @@ public final class MoreSkills {
       }
       float damage = 2.0F + sever.taken * severShare(sever.level);
       sever.target.invulnerableTime = 0;
-      Skills.hurt(sever.owner, sever.target, damage);
+      Skills.hurt(sever.owner, sever.target, damage, Skill.SEVERANCE);
       ServerLevel world = world(sever.owner);
       Fx.slash(world, sever.target.getX(), sever.target.getY() + sever.target.getBbHeight() * 0.5, sever.target.getZ(), 3, 0.35, Skill.SEVERANCE.color);
       Fx.ring(world, sever.target.getX(), sever.target.getY() + sever.target.getBbHeight() * 0.5, sever.target.getZ(), Skill.SEVERANCE.color);
@@ -607,7 +607,7 @@ public final class MoreSkills {
       for (LivingEntity target : foes(player, new AABB(a, end).inflate(1.5, 1.5, 1.5))) {
          if (toSegment(middle(target), a.add(0.0, 0.9, 0.0), end.add(0.0, 0.9, 0.0)) <= 1.3 + target.getBbWidth() * 0.5) {
             target.invulnerableTime = 0;
-            Skills.hurt(player, target, damage);
+            Skills.hurt(player, target, damage, Skill.RIBBON_CUT);
             Combat.addPosture(target, damage, player);
             hit++;
          }
@@ -654,7 +654,7 @@ public final class MoreSkills {
       Skills.IFRAMES.put(player.getUUID(), player.level().getGameTime() + 6L);
       float damage = Skills.handDamage(player, InteractionHand.MAIN_HAND) * mirrorShare(level);
       attacker.invulnerableTime = 0;
-      Skills.hurt(player, attacker, damage);
+      Skills.hurt(player, attacker, damage, Skill.MIRRORSTEP);
       Combat.addPosture(attacker, damage * 1.5F, player);
       Fx.slash(world, attacker.getX(), attacker.getEyeY() - 0.3, attacker.getZ(), 1, 0.1, Skill.MIRRORSTEP.color);
       Fx.shards(world, attacker.getX(), attacker.getEyeY(), attacker.getZ(), 14, 0.3, 0.25, Skill.MIRRORSTEP.color);
@@ -699,7 +699,7 @@ public final class MoreSkills {
       float missing = 1.0F - player.getHealth() / player.getMaxHealth();
       float damage = ruinDamage(attack(player), level, missing);
       target.invulnerableTime = 0;
-      Skills.hurt(player, target, damage);
+      Skills.hurt(player, target, damage, Skill.RUIN);
       Combat.addPosture(target, Combat.maxPosture(target) * 0.6F, player);
       Vec3 away = target.position().subtract(player.position());
       target.knockback(1.2, -away.x, -away.z);
@@ -724,7 +724,7 @@ public final class MoreSkills {
       for (LivingEntity target : foes(player, new AABB(eye, end).inflate(1.5))) {
          if (toSegment(middle(target), eye, end) <= 0.8 + target.getBbWidth() * 0.5 && player.hasLineOfSight(target)) {
             target.invulnerableTime = 0;
-            Skills.hurt(player, target, damage);
+            Skills.hurt(player, target, damage, Skill.ARCANE_LANCE);
             hit++;
          }
       }
@@ -763,7 +763,7 @@ public final class MoreSkills {
          target.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, hold, 1), player);
          target.setTicksFrozen(Math.max(target.getTicksFrozen(), target.getTicksRequiredToFreeze() + 2 * hold));
          target.invulnerableTime = 0;
-         Skills.hurt(player, target, damage);
+         Skills.hurt(player, target, damage, Skill.RIMEBIND);
          world.sendParticles(ParticleTypes.SNOWFLAKE, target.getX(), target.getY() + target.getBbHeight() * 0.5, target.getZ(), 12, 0.3, 0.4, 0.3, 0.02);
          Fx.shards(world, target.getX(), target.getY() + target.getBbHeight() * 0.5, target.getZ(), 10, 0.3, 0.1, Skill.RIMEBIND.color);
       }
@@ -884,7 +884,7 @@ public final class MoreSkills {
             continue;
          }
          target.invulnerableTime = 0;
-         Skills.hurt(player, target, 3.0F + level);
+         Skills.hurt(player, target, 3.0F + level, Skill.BREAKING_ROAR);
          Combat.addPosture(target, Combat.maxPosture(target) * (boss(target) ? 0.5F : 1.0F) + 1.0F, player);
          target.knockback(0.6, -to.x, -to.z);
          hit++;
@@ -918,7 +918,7 @@ public final class MoreSkills {
          return;
       }
       echo.target.invulnerableTime = 0;
-      Skills.hurt(echo.owner, echo.target, echo.amount);
+      Skills.hurt(echo.owner, echo.target, echo.amount, Skill.ECHO_EDGE);
       ServerLevel world = world(echo.owner);
       Fx.slash(world, echo.target.getX(), echo.target.getY() + echo.target.getBbHeight() * 0.5, echo.target.getZ(), 1, 0.1, Skill.ECHO_EDGE.color);
       world.playSound(null, echo.target.getX(), echo.target.getY(), echo.target.getZ(), SoundEvents.AMETHYST_BLOCK_HIT, SoundSource.PLAYERS, 1.0F, 1.5F);
@@ -969,7 +969,7 @@ public final class MoreSkills {
             continue;
          }
          target.invulnerableTime = 0;
-         Skills.hurt(star.owner, target, damage);
+         Skills.hurt(star.owner, target, damage, Skill.CINDERFALL);
          target.igniteForSeconds(5.0F);
          target.knockback(0.8, -to.x, -to.z);
          hit++;

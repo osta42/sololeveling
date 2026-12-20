@@ -45,7 +45,7 @@ public final class Fx {
       });
    }
 
-   static ColorParticleOption of(DeferredHolder<ParticleType<?>, ParticleType<ColorParticleOption>> type, int rgb) {
+   public static ColorParticleOption of(DeferredHolder<ParticleType<?>, ParticleType<ColorParticleOption>> type, int rgb) {
       return ColorParticleOption.create(type.get(), 0xFF000000 | rgb);
    }
 

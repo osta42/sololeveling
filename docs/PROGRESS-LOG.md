@@ -102,3 +102,6 @@ Step (d), the last of the System theme. A scan of every mod's GUI art found what
 
 ## 2026-12-20: Skill cast visuals (Solo Leveling 2.24.0)
 Look and feel item 1 (owner's list: all seven approved, hardest first). Seven System particle kinds drawn by `tools/GenParticles.java` as white distance-field art the game tints per skill; a rune circle under every cast; all 26 skills moved off vanilla particles except where vanilla fits. Client test casts Zenith, Sundering Line, Gravewell and Dread at night and checks the atlas.
+
+## 2026-12-20: Combat feedback (Solo Leveling 2.25.0)
+Look and feel item 2. A new `Hit` packet carries each landed hit to the hunter (and nearby party) for System damage numbers drawn in the world with an outline. Parry and stagger got bursts from the 2.24.0 particles, a gold glyph halo, an edge glow, a shattering posture bar and a small camera shake.

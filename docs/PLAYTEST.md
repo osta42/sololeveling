@@ -41,6 +41,7 @@ Everything that has to be checked by a person in the real pack. The self-tests c
 - [ ] HUD (2.22.0): hotbar, selection frame, offhand box, XP bar, horse jump bar and effect boxes in System navy and cyan; items read clearly in the hotbar; XP number cyan
 - [ ] Mod screens (2.23.0): skill trees (class, weapon) show the System void background, cyan frames and lines, real icons; advancements screen frames and tabs in System colours; Quark crate, feeding trough, Supplementaries pulley, IPN sort buttons, Curios buttons, Sophisticated Storage barrel screens look right and nothing in them turned blue by mistake
 - [ ] Skill casts (2.24.0): every cast leaves a rune circle in the skill's colour (grand for Zenith, Severance, Gravewell and boss skills); each skill's shards, glyphs, rings and slashes look good in daylight and at night, not too busy in a party fight; Particles: Minimal still shows the circles
+- [ ] Combat feedback (2.25.0): damage numbers readable, not too busy in a crowd; crit gold, skill colours, big cyan on staggered; parry ring and edge glow; stagger halo and shattering posture bar; camera shake feels small (and is gone at Screen Effect Scale 0); party members' numbers dimmer
 - [ ] Boss bars in System style (2.13.2): each boss mod's bar shows level, rank and posture, and its old bar is gone
 - [ ] Each boss mod's bosses (Cataclysm, Legendary Monsters, Mowzie's, BOMD): does a stagger break their attacks or make them easy? Tune in `data/solo_leveling/boss_combat.json` and set `tested: true`
 
