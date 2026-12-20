@@ -284,6 +284,23 @@ final class SystemHud {
       g.drawString(mc.font, Component.translatable("hud.solo_leveling.combo"), x, y + 14, Ui.alpha(Ui.TEXT, alpha), true);
    }
 
+   /** Rows of effect icons Minecraft draws in the top right: one for good effects, one for bad, each only when shown. */
+   static int effectRows(Minecraft mc) {
+      boolean good = false;
+      boolean bad = false;
+      for (var effect : mc.player.getActiveEffects()) {
+         if (!effect.showIcon()) {
+            continue;
+         }
+         if (effect.getEffect().value().isBeneficial()) {
+            good = true;
+         } else {
+            bad = true;
+         }
+      }
+      return (good ? 1 : 0) + (bad ? 1 : 0);
+   }
+
    /** "Lv. 12 [E]", the points waiting to be spent, and a thin XP bar under them. */
    private static void label(GuiGraphics g, Minecraft mc) {
       Font font = mc.font;
@@ -292,12 +309,13 @@ final class SystemHud {
       Component level = Component.translatable("hud.solo_leveling.level", data.level);
       Component letter = Component.literal(rank.name());
       Component points = data.points > 0 ? Component.literal("+" + data.points) : null;
-      int x = 6;
-      int y = 6;
       int levelW = font.width(level);
       int badgeW = font.width(letter) + 6;
       int w = 7 + levelW + 5 + badgeW + (points == null ? 0 : 5 + font.width(points)) + 5;
       int h = 18;
+      // top right (owner, 2026-12-19: the top left is Xaero's minimap), below the effect icons while there are any
+      int x = g.guiWidth() - 6 - w;
+      int y = 6 + effectRows(mc) * 26;
       g.fillGradient(x, y, x + w, y + h, 0xB00A1C36, 0xB0030A16);
       g.renderOutline(x, y, w, h, 0x802FA8E0);
       g.fill(x, y, x + 2, y + h, Ui.CYAN);
@@ -327,7 +345,7 @@ final class SystemHud {
          long left = (data.time("fed.until") - now) / 20L;
          Component line = Component.translatable("hud.solo_leveling.fed", Math.round(com.sololeveling.Meals.bonus(fed) * 100.0F),
             left / 60L + ":" + String.format(java.util.Locale.ROOT, "%02d", left % 60L));
-         g.drawString(font, line, x + w + 6, y + 5, fed >= 2 ? Ui.GOLD : 0xFF9CF27A, true);
+         g.drawString(font, line, x - 6 - font.width(line), y + 5, fed >= 2 ? Ui.GOLD : 0xFF9CF27A, true);
       }
    }
 

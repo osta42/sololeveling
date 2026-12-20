@@ -29,6 +29,14 @@ public class SoloLeveling {
    );
 
    public SoloLeveling(IEventBus modBus, net.neoforged.fml.ModContainer container) {
+      // names the pack shows on screen, over other mods' own language files (owner, 2026-12-19: distinct boss names)
+      modBus.addListener((net.neoforged.neoforge.event.AddPackFindersEvent event) -> {
+         if (event.getPackType() == net.minecraft.server.packs.PackType.CLIENT_RESOURCES) {
+            event.addPackFinders(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(MODID, "resourcepacks/names"), net.minecraft.server.packs.PackType.CLIENT_RESOURCES,
+                  net.minecraft.network.chat.Component.literal("Solo Leveling: pack names"), net.minecraft.server.packs.repository.PackSource.BUILT_IN, true,
+                  net.minecraft.server.packs.repository.Pack.Position.TOP);
+         }
+      });
       container.registerConfig(net.neoforged.fml.config.ModConfig.Type.SERVER, Realms.SPEC);
       NeoForge.EVENT_BUS.register(Realms.class);
       ATTACHMENTS.register(modBus);
