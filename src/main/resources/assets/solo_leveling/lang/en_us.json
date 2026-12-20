@@ -804,5 +804,22 @@
   "hud.solo_leveling.sgate.anchor": "Anchor",
   "hud.solo_leveling.sgate.left": "%s left",
   "hud.solo_leveling.sgate.fallen": "Fallen %s / %s",
-  "hud.solo_leveling.sgate.cleared": "Cleared: open the chest, then leave"
+  "hud.solo_leveling.sgate.cleared": "Cleared: open the chest, then leave",
+  "title.solo_leveling.system": "[SYSTEM]",
+  "title.solo_leveling.welcome": "Welcome back, Hunter %s.",
+  "title.solo_leveling.accessibility": "Accessibility",
+  "loading.solo_leveling.preparing": "Synchronising with the System...",
+  "loading.solo_leveling.tip": "TIP",
+  "loading.solo_leveling.tip.0": "Left Alt dodges. Sprint into it to slide through a pack.",
+  "loading.solo_leveling.tip.1": "Mouse 4 raises your guard. Parry just before a blow lands.",
+  "loading.solo_leveling.tip.2": "Fill a monster's gold posture bar to stagger it.",
+  "loading.solo_leveling.tip.3": "Blunt weapons break posture fastest; bows barely dent it.",
+  "loading.solo_leveling.tip.4": "The land grows stronger the closer you walk to the Spire.",
+  "loading.solo_leveling.tip.5": "Press K for your status. Spend stat points as you level.",
+  "loading.solo_leveling.tip.6": "Press H for the Hunter Board: raids, party and bosses.",
+  "loading.solo_leveling.tip.7": "Mouse 5 swaps between your two skill sets.",
+  "loading.solo_leveling.tip.8": "A cleared raid refreshes after a day. Its chests are yours alone.",
+  "loading.solo_leveling.tip.9": "Camps are safe ground. Rest there and travel between them.",
+  "loading.solo_leveling.tip.10": "Some monsters are far stronger than the land around them. Check their level.",
+  "loading.solo_leveling.tip.11": "Intelligence multiplies every school of spell power you wear."
 }

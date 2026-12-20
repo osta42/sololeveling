@@ -119,7 +119,23 @@ public class ClientSelfTest {
          return;
       }
       if (!this.worldStarted) {
-         if (screen instanceof TitleScreen && ++this.titleTicks == 40) {
+         boolean title = screen instanceof TitleScreen || screen instanceof SystemTitleScreen;
+         // the System's title and loading screens: shots of both, the loading one from a resource reload
+         if (title && mc.getOverlay() == null && this.titleTicks == 0) {
+            mc.getWindow().setWindowed(1600, 900);
+            this.scale(mc, 2);
+         } else if (title && mc.getOverlay() == null && this.titleTicks == 10) {
+            this.check("the title screen is the System's", screen instanceof SystemTitleScreen, screen.getClass().getSimpleName());
+            shoot(mc, "sl-title-scale2.png");
+         } else if (title && this.titleTicks == 14) {
+            mc.reloadResourcePacks();
+         } else if (title && this.titleTicks == 17) {
+            this.check("a resource reload shows the System's loading screen", mc.getOverlay() instanceof SystemLoadingOverlay,
+               mc.getOverlay() == null ? "none" : mc.getOverlay().getClass().getSimpleName());
+            shoot(mc, "sl-loading-scale2.png");
+         }
+         // the world starts once the reload is over
+         if (title && (mc.getOverlay() == null || this.titleTicks >= 14) && ++this.titleTicks >= 40 && mc.getOverlay() == null) {
             LOG.info(P + "reached the title screen; creating a world");
             this.worldStarted = true;
             mc.options.pauseOnLostFocus = false;

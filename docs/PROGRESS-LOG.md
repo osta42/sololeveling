@@ -69,3 +69,6 @@ From the owner's answers. `BetterCombatLink` reads Better Combat by reflection: 
 
 ## 2026-12-19: System boss bars (Solo Leveling 2.13.2)
 Polish item 2. `client/BossBars.java` takes the boss bar event at HIGHEST priority and cancels it, so the vanilla bar and the boss mods' own bars (Cataclysm, Legendary Monsters, Mowzie's register plain listeners; BOMD patches `drawBar`, which then never runs; Threateningly Mobs subscribes normally) are not drawn. Each bar finds its creature by name. Seen in the client test shots (`sl-hud-combat-scale3.png`). Server 593/0, client 307/0.
+
+## 2026-12-20: System title and loading screens (Solo Leveling 2.14.0)
+Polish item 3, from the owner's quiz. `client/SystemTitleScreen.java` replaces the vanilla title screen on `ScreenEvent.Opening`; `client/SystemLoadingOverlay.java` swaps itself in for `LoadingOverlay` and `NeoForgeLoadingOverlay` on each frame (fields read by reflection; if that fails the original stays). Shots: `sl-title-scale2.png`, `sl-loading-scale2.png`. Server 593/0, client 309/0.
