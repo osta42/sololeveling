@@ -846,6 +846,22 @@ public class ClientSelfTest {
          case 123 -> {
             SystemHud.clear();
             mc.getToasts().clear();
+            // tooltips: the pack's frame definitions for Legendary Tooltips, and four tooltips, one per rarity
+            String defs = mc.getResourceManager().getResource(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("legendarytooltips", "frame_definitions.json"))
+               .map(r -> {
+                  try (var reader = r.openAsReader()) {
+                     return reader.lines().reduce("", String::concat);
+                  } catch (java.io.IOException e) {
+                     return "";
+                  }
+               }).orElse("");
+            this.check("the pack gives Legendary Tooltips the System's frames", defs.contains("solo_leveling:textures/gui/tooltip_frames.png")
+               && mc.getResourceManager().getResource(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("solo_leveling", "textures/gui/tooltip_frames.png")).isPresent(), "");
+            mc.setScreen(new TooltipShots());
+         }
+         case 140 -> shoot(mc, "sl-tooltips-scale3.png");
+         case 141 -> {
+            mc.setScreen(null);
             return true;
          }
          default -> {
@@ -894,6 +910,28 @@ public class ClientSelfTest {
          g.drawString(component.getMinecraft().font, "Loot found", 30, 7, 0x404040, false);
          g.drawString(component.getMinecraft().font, "A chest of your own", 30, 18, 0x202020, false);
          return time < 8000L ? Visibility.SHOW : Visibility.HIDE;
+      }
+   }
+
+   /** Four tooltips side by side, one for each rarity, as the item screens show them. */
+   static final class TooltipShots extends net.minecraft.client.gui.screens.Screen {
+      TooltipShots() {
+         super(net.minecraft.network.chat.Component.literal("tooltips"));
+      }
+
+      @Override
+      public void render(net.minecraft.client.gui.GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+         super.render(g, mouseX, mouseY, partialTick);
+         net.minecraft.world.item.ItemStack[] stacks = {
+            new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_SWORD),
+            new net.minecraft.world.item.ItemStack(com.sololeveling.ModItems.MANA_VIAL_MINOR.get()),
+            new net.minecraft.world.item.ItemStack(com.sololeveling.ModItems.REWARD_BOX.get()),
+            new net.minecraft.world.item.ItemStack(com.sololeveling.ModItems.SKILL_RUNE.get())};
+         int i = 0;
+         for (net.minecraft.world.item.ItemStack stack : stacks) {
+            g.renderTooltip(this.font, stack, i % 2 == 0 ? 0 : this.width / 2, i < 2 ? 30 : 110);
+            i++;
+         }
       }
    }
 }
