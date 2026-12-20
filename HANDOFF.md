@@ -106,7 +106,7 @@ Checked on disk 2026-12-19 21:25:
 - The "RANK C TRIAL" chip touches the level box on the Status page.
 - The fog wall pictures (`hollowcrown/run/shots/screenshots/hc-fog-*.png`) have not been looked at.
 - `docs/HOLLOW_CROWN.md` says the tower is about 600 blocks; it is 280.
-- Never seen in a game: Cataclysm bosses on Spire floors, the Corpse mod hand-off, Lootr on refreshed raids, banding in a real world, any new skill being cast.
+- Never seen in a game: Cataclysm bosses on Spire floors, the Corpse mod hand-off, Lootr on refreshed raids, banding in a real world, any new skill being cast. **All in-game checks are listed in `docs/PLAYTEST.md`.**
 - Distance banding may leave `/locate` and explorer maps pointing at structures that no longer generate.
 
 ## 7. Next steps (each needs the owner's direction first)

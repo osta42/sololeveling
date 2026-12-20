@@ -1,0 +1,60 @@
+# Play-test list
+
+Everything that has to be checked by a person in the real pack. The self-tests cover the code; this covers what only play can show. Tick a line when it has been played, and write anything off under "Notes" with the date. Admin commands are under `/system` (tab-complete shows them).
+
+## Confirmed in play
+- [x] Fresh world generates without floating land or stacked grass (2026-12-19, New World (8), after Infinity Cave was removed)
+- [x] Spire draws whole, no dirt ring (2026-12-19)
+- [x] New hunters and the world spawn start 15,000 to 15,200 blocks out (2026-12-19)
+- [x] Owner: "all the core functions work" (2026-12-19)
+
+## Spawn and world
+- [ ] No levitation or hovering on first spawn (seen twice before 2026-12-19, cause unknown). If it happens: `/data get entity @s active_effects` while it lasts
+- [ ] Server keeps up at spawn (it ran 10 to 20 s behind before). If it stutters: `/spark profiler`
+- [ ] Hollow Crown fog wall and Mistward at the fog edge
+- [ ] Distance banding: structures appear by ring; `/locate` and explorer maps don't point at ones that no longer generate
+- [ ] Nether locked below level 30, End below 60
+
+## System core
+- [ ] Levelling, stat points, the status window (K), System messages
+- [ ] Mana, the two skill sets (Z X C `, swap with mouse 5), every skill cast at least once (none of the 20 new ones has been seen cast)
+- [ ] Weapon Art slot left of the skill bar with a Silent Gear Expansion weapon (never seen in a client)
+- [ ] Daily quests, the quest guide line (six quests pointing inward)
+- [ ] Rank trial chip on the Status page (it touches the level box)
+- [ ] Meal bonus label isn't hidden under a System box
+
+## Combat
+- [ ] Dodge (Left Alt), slide (sprint + dodge), air step, plunge, parry (mouse 4), launcher (sneak + hit)
+- [ ] Level nameplates and the target frame on monsters
+- [ ] Better Combat: combos feel right next to our dodge and parry; the last hit of a combo fills posture faster (2.13.0)
+- [ ] A modded weapon with an odd name still shows a mastery (Better Combat category, 2.13.0)
+- [ ] Spell power rises with Intelligence (about +0.8% per rank of what gear gives, 2.13.0)
+- [ ] Fight feel: same-level monsters fair and quick, surges and bosses dangerous
+- [ ] Each boss mod's bosses (Cataclysm, Legendary Monsters, Mowzie's, BOMD): does a stagger break their attacks or make them easy? Tune in `data/solo_leveling/boss_combat.json` and set `tested: true`
+
+## Jobs and work
+- [ ] The five jobs, the job trial at 40
+- [ ] Work page, Jobs+ and Puffish links, hunts, Smithing, Taming, trading XP, Rested
+- [ ] Camps (28), the camp travel map, camp respawn screen, region protection
+
+## Raids and gates
+- [ ] Hunter Board (H): RAIDS, PARTY, BOSSES pages with real mobs (seen only with stand-ins)
+- [ ] Raid found, clickable Xaero's waypoint, entrance prompt (Y / N), level fits the land
+- [ ] Clearing a raid, "cleared, back in N h", the one-day rule, the real refresh, paused spawners
+- [ ] Lootr chests on a refreshed raid (never seen)
+- [ ] Corpse hand-off on the third death (never seen)
+- [ ] Logout mid-raid penalty
+- [ ] Summoned bosses (altars) clear their raid
+- [ ] Sealed gates: Barrow, Forge deep, Frozen reach, Hive, each Lord
+- [ ] Timed rifts still open beside the sealed gates
+- [ ] Party: join, ready check, summon, XP split, 4 max
+
+## Spire
+- [ ] Floor menu, detail panel, party ready state
+- [ ] A floor of each of the eight landscapes and its twist
+- [ ] Cataclysm bosses on Spire floors (never seen)
+- [ ] Boss chests: pack items, scrolls, the boss's Silent Gear material
+- [ ] Shared progress and personal first-clear rewards
+
+## Notes
+(date, what happened, where)
