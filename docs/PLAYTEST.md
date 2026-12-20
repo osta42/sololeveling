@@ -31,6 +31,7 @@ Everything that has to be checked by a person in the real pack. The self-tests c
 - [ ] Spell power rises with Intelligence (about +0.8% per rank of what gear gives, 2.13.0)
 - [ ] Fight feel: same-level monsters fair and quick, surges and bosses dangerous
 - [ ] Title screen and loading screen (2.14.0): every menu row works; the startup load finishes into the title screen
+- [ ] System loot in chests (2.15.0): open a few structure chests; some hold a Reward Box, sometimes a Mana Vial or Skill Rune. Drink a vial with low mana; at full mana it refuses
 - [ ] Boss bars in System style (2.13.2): each boss mod's bar shows level, rank and posture, and its old bar is gone
 - [ ] Each boss mod's bosses (Cataclysm, Legendary Monsters, Mowzie's, BOMD): does a stagger break their attacks or make them easy? Tune in `data/solo_leveling/boss_combat.json` and set `tested: true`
 

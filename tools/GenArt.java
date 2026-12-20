@@ -81,6 +81,34 @@ public class GenArt {
          "ohggggggggggggho",
          "ohhhhhhhhhhhhhho",
          ".oooooooooooooo."});
+      // Mana Vials, found in chests: one flask, three strengths. Cyan with a silver stopper; deep blue; violet with a gold
+      // stopper and a spark in it
+      String[] vial = {
+         "................",
+         "......oooo......",
+         ".....oggggo.....",
+         ".....ohhhho.....",
+         "......okko......",
+         "......okko......",
+         ".....okwkko.....",
+         "....okwllLko....",
+         "...okwlLLLmko...",
+         "...okllSLLmko...",
+         "...okLLLLmmko...",
+         "...okLLLmmmko...",
+         "....okmmmmko....",
+         ".....okkkko.....",
+         "......oooo......",
+         "................"};
+      PALETTES.put("mana_vial_minor", palette('o', 0xFF0B1220, 'k', 0xFF4E6A8C, 'w', 0xFFE8FAFF, 'g', 0xFFC9D6E3, 'h', 0xFF7D8DA0,
+         'l', 0xFFBDF4FF, 'L', 0xFF6FD8F5, 'm', 0xFF2F9CC8, 'S', 0xFFBDF4FF));
+      ART.put("mana_vial_minor", vial);
+      PALETTES.put("mana_vial_greater", palette('o', 0xFF0B1220, 'k', 0xFF4E6A8C, 'w', 0xFFE8FAFF, 'g', 0xFFC9D6E3, 'h', 0xFF7D8DA0,
+         'l', 0xFF7FE0FF, 'L', 0xFF2F86E0, 'm', 0xFF1A4FA8, 'S', 0xFF7FE0FF));
+      ART.put("mana_vial_greater", vial);
+      PALETTES.put("mana_vial_supreme", palette('o', 0xFF0B1220, 'k', 0xFF4E6A8C, 'w', 0xFFE8FAFF, 'g', 0xFFFFD866, 'h', 0xFFB8862B,
+         'l', 0xFFC8B8FF, 'L', 0xFF6E5AE8, 'm', 0xFF3A2A9C, 'S', 0xFFFFFFFF));
+      ART.put("mana_vial_supreme", vial);
    }
 
    public static void main(String[] args) throws Exception {

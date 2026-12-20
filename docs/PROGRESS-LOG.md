@@ -72,3 +72,6 @@ Polish item 2. `client/BossBars.java` takes the boss bar event at HIGHEST priori
 
 ## 2026-12-20: System title and loading screens (Solo Leveling 2.14.0)
 Polish item 3, from the owner's quiz. `client/SystemTitleScreen.java` replaces the vanilla title screen on `ScreenEvent.Opening`; `client/SystemLoadingOverlay.java` swaps itself in for `LoadingOverlay` and `NeoForgeLoadingOverlay` on each frame (fields read by reflection; if that fails the original stays). Shots: `sl-title-scale2.png`, `sl-loading-scale2.png`. Server 593/0, client 309/0.
+
+## 2026-12-20: System loot in chests (Solo Leveling 2.15.0)
+Polish item 4, from the owner's quiz (all four kinds of loot, every structure chest, odds rising with the land). `SystemLoot.java` is a global loot modifier; three new Mana Vial items with art drawn in `tools/GenArt.java`. Server 603/0, client 312/0 (one earlier client run had 4 failures when a pause screen opened over the status window step; the rerun was clean).

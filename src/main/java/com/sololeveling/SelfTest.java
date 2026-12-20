@@ -203,6 +203,7 @@ public final class SelfTest {
       this.guide(level, player, data);
       this.bosses(level, player, data);
       this.spawnRise(level, player, data);
+      this.systemLoot(level, player, data);
       Realms.selfTest(player, this::check);
       this.check("about a third of spawner creatures are swapped for the pack's dungeon creatures", Dungeons.swaps(0.1F) && !Dungeons.swaps(0.5F)
          && Dungeons.pick(level, level.getRandom()) != null);
@@ -2855,5 +2856,79 @@ int levelWas = data.level;
             data.extra.remove(key);
          }
       }
+   }
+
+   /** System loot in structure chests (owner, 2026-12-20): which tables count, the odds, what a find holds, the vials. */
+   private void systemLoot(ServerLevel level, FakePlayer player, PlayerData data) {
+      this.check("vanilla and modded chest tables count; mob, block and gameplay tables don't",
+         SystemLoot.isChest(net.minecraft.resources.ResourceLocation.withDefaultNamespace("chests/simple_dungeon"))
+            && SystemLoot.isChest(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("betterdungeons", "spider_dungeon/chests/egg_room"))
+            && !SystemLoot.isChest(net.minecraft.resources.ResourceLocation.withDefaultNamespace("entities/zombie"))
+            && !SystemLoot.isChest(net.minecraft.resources.ResourceLocation.withDefaultNamespace("blocks/chest"))
+            && !SystemLoot.isChest(net.minecraft.resources.ResourceLocation.withDefaultNamespace("gameplay/fishing")));
+      this.check("1 chest in 5 at the coast, 1 in 2 at the Spire",
+         Math.abs(SystemLoot.chance(1) - 0.20F) < 1e-4 && Math.abs(SystemLoot.chance(85) - 0.50F) < 1e-4 && SystemLoot.chance(200) == SystemLoot.chance(85));
+      net.minecraft.util.RandomSource random = net.minecraft.util.RandomSource.create(7L);
+      boolean box = true;
+      int runes = 0;
+      int scrollsCoast = 0;
+      int scrollsDeep = 0;
+      java.util.Set<net.minecraft.world.item.Item> coastVials = new java.util.HashSet<>();
+      java.util.Set<net.minecraft.world.item.Item> deepVials = new java.util.HashSet<>();
+      for (int i = 0; i < 2000; i++) {
+         java.util.List<net.minecraft.world.item.ItemStack> coast = SystemLoot.roll(random, 1, player);
+         java.util.List<net.minecraft.world.item.ItemStack> deep = SystemLoot.roll(random, 90, player);
+         box &= coast.getFirst().is(ModItems.REWARD_BOX.get()) && deep.getFirst().is(ModItems.REWARD_BOX.get());
+         for (net.minecraft.world.item.ItemStack s : coast) {
+            runes += s.is(ModItems.SKILL_RUNE.get()) ? 1 : 0;
+            scrollsCoast += s.is(ModItems.SKILL_SCROLL.get()) ? 1 : 0;
+            if (s.getItem() instanceof ModItems.ManaVial) {
+               coastVials.add(s.getItem());
+            }
+         }
+         for (net.minecraft.world.item.ItemStack s : deep) {
+            scrollsDeep += s.is(ModItems.SKILL_SCROLL.get()) && ModItems.SkillScroll.skill(s) != null ? 1 : 0;
+            if (s.getItem() instanceof ModItems.ManaVial) {
+               deepVials.add(s.getItem());
+            }
+         }
+      }
+      this.check("every find holds a Reward Box", box);
+      this.check("Skill Runes are rare at the coast (" + runes + " in 2000)", runes > 40 && runes < 130);
+      this.check("Skill Scrolls only near the Spire, very rare (" + scrollsDeep + " in 2000)", scrollsCoast == 0 && scrollsDeep > 25 && scrollsDeep < 100);
+      this.check("minor vials at the coast; greater and supreme near the Spire",
+         coastVials.equals(java.util.Set.of(ModItems.MANA_VIAL_MINOR.get()))
+            && deepVials.equals(java.util.Set.of(ModItems.MANA_VIAL_GREATER.get(), ModItems.MANA_VIAL_SUPREME.get())));
+      // the real path: a vanilla dungeon chest's table, rolled through the loot modifiers
+      var table = level.getServer().reloadableRegistries().getLootTable(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.LOOT_TABLE,
+         net.minecraft.resources.ResourceLocation.withDefaultNamespace("chests/simple_dungeon")));
+      net.minecraft.core.BlockPos at = player.blockPosition();
+      int land = Ores.landLevel(level, at);
+      int finds = 0;
+      int rolls = 600;
+      for (int i = 0; i < rolls; i++) {
+         var params = new net.minecraft.world.level.storage.loot.LootParams.Builder(level)
+            .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.ORIGIN, net.minecraft.world.phys.Vec3.atCenterOf(at))
+            .withOptionalParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.THIS_ENTITY, player)
+            .create(net.minecraft.world.level.storage.loot.parameters.LootContextParamSets.CHEST);
+         if (table.getRandomItems(params).stream().anyMatch(s -> s.is(ModItems.REWARD_BOX.get()))) {
+            finds++;
+         }
+      }
+      float share = finds / (float)rolls;
+      this.check("a dungeon chest's real roll holds System loot at the land's odds (" + finds + " of " + rolls + ", land " + land + ")",
+         Math.abs(share - SystemLoot.chance(land)) < 0.07F);
+      // a vial: drunk, it gives mana back; at full mana it can't be drunk
+      float max = Sys.maxMana(data);
+      data.mana = 0.0F;
+      net.minecraft.world.item.ItemStack vial = new net.minecraft.world.item.ItemStack(ModItems.MANA_VIAL_MINOR.get(), 2);
+      vial.finishUsingItem(level, player);
+      this.check("a Minor Mana Vial gives back 30% of mana and is used up", Math.abs(data.mana - max * 0.30F) < 0.01F && vial.getCount() == 1);
+      new net.minecraft.world.item.ItemStack(ModItems.MANA_VIAL_SUPREME.get()).finishUsingItem(level, player);
+      this.check("a Supreme Mana Vial fills it, never past full", Math.abs(data.mana - max) < 0.01F);
+      player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(ModItems.MANA_VIAL_GREATER.get()));
+      this.check("a vial can't be drunk at full mana",
+         !player.getMainHandItem().use(level, player, net.minecraft.world.InteractionHand.MAIN_HAND).getResult().consumesAction());
+      player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.ItemStack.EMPTY);
    }
 }
