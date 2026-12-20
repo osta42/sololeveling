@@ -356,6 +356,7 @@ public final class Skills {
       if (level == 0 || cooldownLeft(data, skill, now) > 0L || data.mana < cost) {
          return false;
       }
+      Vec3 castFrom = player.position();
       boolean done = switch (skill) {
          case QUICKSTEP -> quickstep(player, level);
          case GRASP -> grasp(player, data, level);
@@ -368,6 +369,8 @@ public final class Skills {
       if (!done) {
          return false;
       }
+      // the cast mark: a rune circle where the hunter stood when the skill fired
+      Fx.mark(player, skill, castFrom);
       data.mana -= cost;
       data.time("cd." + skill.id(), now + cooldownFor(player, skill));
       if (level < USE_CAP && data.add("skill." + skill.id() + ".uses", 1) >= usesFor(level)) {
@@ -404,7 +407,8 @@ public final class Skills {
       double speed = 1.25 + 0.07 * level;
       launch(player, new Vec3(dir.x * speed, 0.18, dir.z * speed));
       IFRAMES.put(player.getUUID(), player.level().getGameTime() + 8L);
-      ((net.minecraft.server.level.ServerLevel) player.level()).sendParticles(ParticleTypes.END_ROD, player.getX(), player.getY() + 1.0, player.getZ(), 14, 0.3, 0.5, 0.3, 0.02);
+      Fx.shards((net.minecraft.server.level.ServerLevel) player.level(), player.getX(), player.getY() + 1.0, player.getZ(), 16, 0.3, 0.08, Skill.QUICKSTEP.color);
+      Fx.motes((net.minecraft.server.level.ServerLevel) player.level(), player.getX(), player.getY() + 0.8, player.getZ(), 10, 0.35, 0.01, Skill.QUICKSTEP.color);
       sound(player, SoundEvents.PLAYER_ATTACK_SWEEP, 0.8F, 1.7F);
       return true;
    }
@@ -442,7 +446,7 @@ public final class Skills {
       ServerLevel world = (net.minecraft.server.level.ServerLevel) player.level();
       for (int i = 1; i <= 8; i++) {
          Vec3 p = target.getEyePosition().lerp(eye, i / 9.0);
-         world.sendParticles(ParticleTypes.WITCH, p.x, p.y, p.z, 1, 0.0, 0.0, 0.0, 0.0);
+         Fx.motes(world, p.x, p.y, p.z, 1, 0.0, 0.0, Skill.GRASP.color);
       }
       sound(player, SoundEvents.FISHING_BOBBER_RETRIEVE, 1.0F, 0.6F);
       return true;
@@ -472,7 +476,8 @@ public final class Skills {
          target.knockback(0.9, -away.x, -away.z);
          Combat.addPosture(target, damage * 1.5F, player);
       }
-      world.sendParticles(ParticleTypes.EXPLOSION, player.getX(), player.getY() + 0.2, player.getZ(), 6, radius * 0.4, 0.1, radius * 0.4, 0.0);
+      Fx.ring(world, player.getX(), player.getY() + 0.4, player.getZ(), Skill.REND.color);
+      Fx.shards(world, player.getX(), player.getY() + 0.3, player.getZ(), 26, radius * 0.35, 0.3, Skill.REND.color);
       world.sendParticles(ParticleTypes.CLOUD, player.getX(), player.getY() + 0.1, player.getZ(), 30, radius * 0.5, 0.1, radius * 0.5, 0.05);
       sound(player, SoundEvents.MACE_SMASH_GROUND_HEAVY, 1.0F, 0.9F);
    }
@@ -493,10 +498,12 @@ public final class Skills {
          if (!boss) {
             FEARED.put(mob.getUUID(), new Fear(player.getUUID(), until));
             mob.setTarget(null);
-            world.sendParticles(ParticleTypes.SCULK_SOUL, mob.getX(), mob.getEyeY() + 0.3, mob.getZ(), 4, 0.2, 0.2, 0.2, 0.01);
+            Fx.glyphs(world, mob.getX(), mob.getEyeY() + 0.4, mob.getZ(), 3, 0.25, 0.01, Skill.DREAD.color);
          }
       }
-      world.sendParticles(ParticleTypes.SOUL, player.getX(), player.getY() + 1.0, player.getZ(), 40, radius * 0.35, 0.6, radius * 0.35, 0.03);
+      world.sendParticles(ParticleTypes.SOUL, player.getX(), player.getY() + 1.0, player.getZ(), 14, radius * 0.35, 0.6, radius * 0.35, 0.03);
+      Fx.ring(world, player.getX(), player.getY() + 1.0, player.getZ(), Skill.DREAD.color);
+      Fx.motes(world, player.getX(), player.getY() + 1.0, player.getZ(), 30, radius * 0.3, 0.04, Skill.DREAD.color);
       sound(player, SoundEvents.WARDEN_ROAR, 0.6F, 1.5F);
       return true;
    }
@@ -518,6 +525,7 @@ public final class Skills {
          mob.setTarget(null);
       }
       world.sendParticles(ParticleTypes.LARGE_SMOKE, player.getX(), player.getY() + 1.0, player.getZ(), 25, 0.3, 0.6, 0.3, 0.02);
+      Fx.motes(world, player.getX(), player.getY() + 1.0, player.getZ(), 18, 0.4, 0.02, Skill.VEIL.color);
       sound(player, SoundEvents.ILLUSIONER_MIRROR_MOVE, 1.0F, 0.8F);
       return true;
    }
@@ -550,8 +558,9 @@ public final class Skills {
          long[] veil = VEILS.get(attacker.getUUID());
          if (veil != null && now < veil[0]) {
             event.setAmount(event.getAmount() * veilStrike((int)veil[1]));
-            ((net.minecraft.server.level.ServerLevel) attacker.level()).sendParticles(ParticleTypes.CRIT, event.getEntity().getX(), event.getEntity().getEyeY(), event.getEntity().getZ(), 12, 0.3, 0.3, 0.3,
-               0.2);
+            ServerLevel veilWorld = (net.minecraft.server.level.ServerLevel) attacker.level();
+            Fx.slash(veilWorld, event.getEntity().getX(), event.getEntity().getEyeY() - 0.3, event.getEntity().getZ(), 1, 0.1, Skill.VEIL.color);
+            Fx.shards(veilWorld, event.getEntity().getX(), event.getEntity().getEyeY(), event.getEntity().getZ(), 12, 0.3, 0.2, Skill.VEIL.color);
          }
          endVeil(attacker);
       }
@@ -650,10 +659,11 @@ public final class Skills {
       }
       player.swing(hand, true);
       Vec3 at = player.getEyePosition().add(dir.scale(1.4)).add(0.0, -0.45, 0.0);
-      world.sendParticles(ParticleTypes.SWEEP_ATTACK, at.x, at.y, at.z, 1, 0.25, 0.2, 0.25, 0.0);
+      Fx.slash(world, at.x, at.y, at.z, 1, 0.2, Skill.TEMPEST.color);
       sound(player, SoundEvents.PLAYER_ATTACK_SWEEP, 0.8F, hand == net.minecraft.world.InteractionHand.MAIN_HAND ? 1.15F : 1.4F);
       if (burst[2] <= 0L) {
-         world.sendParticles(ParticleTypes.CRIT, at.x, at.y, at.z, 14, 0.4, 0.3, 0.4, 0.3);
+         Fx.shards(world, at.x, at.y, at.z, 16, 0.4, 0.3, Skill.TEMPEST.color);
+         Fx.ring(world, at.x, at.y, at.z, Skill.TEMPEST.color);
          sound(player, SoundEvents.PLAYER_ATTACK_CRIT, 1.0F, 0.9F);
       }
       return hit;

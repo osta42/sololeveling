@@ -4,6 +4,7 @@ import com.mojang.logging.LogUtils;
 import com.sololeveling.Net;
 import com.sololeveling.PlayerData;
 import com.sololeveling.Rank;
+import com.sololeveling.Skills;
 import com.sololeveling.SoloLeveling;
 import com.sololeveling.Stat;
 import com.sololeveling.Sys;
@@ -19,6 +20,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.locale.Language;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Difficulty;
@@ -97,6 +99,8 @@ public class ClientSelfTest {
          .orElseGet(() -> new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.parse("silentgear:sword"))));
    }
    private int pass;
+   // skills cast in the look-and-feel shots (counted on the server thread)
+   private volatile int casts;
    private int fail;
    /** The tick the Spire menu views began, or 0 before them. */
    private int menuFrom;
@@ -976,7 +980,80 @@ public class ClientSelfTest {
             }
          }
          case 501 -> {
+            // skill casts in the System's own particles (look and feel 1): night, seen from behind the hunter
             mc.setScreen(null);
+            mc.options.hideGui = true;
+            mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
+            MinecraftServer server = mc.getSingleplayerServer();
+            server.execute(() -> {
+               ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+               net.minecraft.server.level.ServerLevel level = player.serverLevel();
+               level.setDayTime(18000L);
+               level.setWeatherParameters(6000, 0, false, false);
+               int x = player.getBlockX() + 48, z = player.getBlockZ();
+               int y = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+               player.getAbilities().flying = false;
+               player.onUpdateAbilities();
+               player.teleportTo(level, x + 0.5, y, z + 0.5, java.util.Set.of(), 0.0F, 20.0F);
+               com.sololeveling.PlayerData data = com.sololeveling.Sys.data(player);
+               data.level = 100;
+               player.syncData(com.sololeveling.SoloLeveling.DATA);
+            });
+         }
+         case 530, 570, 610, 650 -> {
+            Skills.Skill skill = switch (t) {
+               case 530 -> Skills.Skill.ZENITH;
+               case 570 -> Skills.Skill.SUNDER;
+               case 610 -> Skills.Skill.GRAVEWELL;
+               default -> Skills.Skill.DREAD;
+            };
+            MinecraftServer server = mc.getSingleplayerServer();
+            server.execute(() -> {
+               ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+               com.sololeveling.Sys.data(player).mana = 100000.0F;
+               if (Skills.cast(player, skill)) {
+                  this.casts++;
+               }
+            });
+         }
+         case 536 -> shoot(mc, "sl-fx-zenith.png");
+         case 578 -> shoot(mc, "sl-fx-sunder.png");
+         case 628 -> shoot(mc, "sl-fx-gravewell.png");
+         case 655 -> shoot(mc, "sl-fx-dread.png");
+         case 690 -> {
+            // every particle kind in a row in front of the hunter, in a few skill colours
+            MinecraftServer server = mc.getSingleplayerServer();
+            server.execute(() -> {
+               ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+               net.minecraft.server.level.ServerLevel level = player.serverLevel();
+               double x = player.getX(), y = player.getY() + 1.4, z = player.getZ() + 6.0;
+               com.sololeveling.Fx.shards(level, x - 3.0, y, z, 20, 0.3, 0.05, Skills.Skill.QUICKSTEP.color);
+               com.sololeveling.Fx.glyphs(level, x - 1.5, y, z, 10, 0.4, 0.0, Skills.Skill.SECOND_WIND.color);
+               com.sololeveling.Fx.motes(level, x, y, z, 20, 0.4, 0.0, Skills.Skill.GRASP.color);
+               com.sololeveling.Fx.ring(level, x + 1.5, y, z, Skills.Skill.RUIN.color);
+               com.sololeveling.Fx.slash(level, x + 3.0, y, z, 2, 0.2, Skills.Skill.SEVERANCE.color);
+               com.sololeveling.Fx.mark(player, Skills.Skill.BULWARK, new net.minecraft.world.phys.Vec3(x, player.getY(), z - 2.5));
+            });
+         }
+         case 696 -> {
+            shoot(mc, "sl-fx-kinds.png");
+            this.check("four skills cast with their marks", this.casts == 4, this.casts);
+            net.minecraft.client.renderer.texture.TextureAtlas atlas = (net.minecraft.client.renderer.texture.TextureAtlas) mc.getTextureManager()
+               .getTexture(net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_PARTICLES);
+            int found = 0;
+            for (String name : new String[]{"shard", "glyph_0", "glyph_5", "mote", "ring", "slash", "rune_circle", "grand_rune_circle"}) {
+               ResourceLocation id = ResourceLocation.fromNamespaceAndPath(com.sololeveling.SoloLeveling.MODID, name);
+               if (atlas.getSprite(id).contents().name().equals(id)) {
+                  found++;
+               }
+            }
+            this.check("the System particles are in the particle atlas", found == 8, found);
+         }
+         case 697 -> {
+            mc.options.hideGui = false;
+            mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+            MinecraftServer server = mc.getSingleplayerServer();
+            server.execute(() -> server.getPlayerList().getPlayers().getFirst().serverLevel().setDayTime(6000L));
             return true;
          }
          default -> {

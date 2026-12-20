@@ -99,3 +99,6 @@ Step (c) of the System theme: hotbar, selection, offhand, XP and jump bars, effe
 
 ## 2026-12-20: Mod screens in the System theme (Solo Leveling 2.23.0)
 Step (d), the last of the System theme. A scan of every mod's GUI art found what step (b) missed; the owner picked grey panels, skill trees, small buttons and advancements, and kept themed art and books. Named flat and tinted recolours, hand-drawn advancement frames and tabs (shared with Puffish), a System void skill tree background and System line colours. A preview of the light-grey panels was misleading at first (Java writes grey-only PNGs back as grey); the game always loads RGBA. Client 321/0 with Puffish.
+
+## 2026-12-20: Skill cast visuals (Solo Leveling 2.24.0)
+Look and feel item 1 (owner's list: all seven approved, hardest first). Seven System particle kinds drawn by `tools/GenParticles.java` as white distance-field art the game tints per skill; a rune circle under every cast; all 26 skills moved off vanilla particles except where vanilla fits. Client test casts Zenith, Sundering Line, Gravewell and Dread at night and checks the atlas.

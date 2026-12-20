@@ -424,10 +424,12 @@ public final class MoreSkills {
             Vec3 feet = at.add(0.0, up, 0.0);
             if (fits(player, feet)) {
                ServerLevel world = world(player);
-               world.sendParticles(ParticleTypes.REVERSE_PORTAL, from.x, from.y + 1.0, from.z, 30, 0.3, 0.6, 0.3, 0.05);
+               Fx.motes(world, from.x, from.y + 1.0, from.z, 24, 0.35, 0.03, Skill.RIFTSTEP.color);
+               Fx.glyphs(world, from.x, from.y + 0.6, from.z, 5, 0.4, 0.01, Skill.RIFTSTEP.color);
                place(player, feet, player.getYRot());
                Skills.IFRAMES.put(player.getUUID(), player.level().getGameTime() + 6L);
-               world.sendParticles(ParticleTypes.PORTAL, feet.x, feet.y + 1.0, feet.z, 40, 0.3, 0.6, 0.3, 0.3);
+               Fx.ring(world, feet.x, feet.y + 1.0, feet.z, Skill.RIFTSTEP.color);
+               Fx.shards(world, feet.x, feet.y + 1.0, feet.z, 22, 0.35, 0.2, Skill.RIFTSTEP.color);
                world.playSound(null, from.x, from.y, from.z, SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 0.7F, 1.5F);
                Skills.sound(player, SoundEvents.AMETHYST_BLOCK_CHIME, 1.0F, 1.6F);
                return true;
@@ -464,9 +466,9 @@ public final class MoreSkills {
             Vec3 p = a.add(dir.scale(d));
             BlockPos below = BlockPos.containing(p.x, p.y - 0.5, p.z);
             world.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, world.getBlockState(below)), p.x, p.y + 0.1, p.z, 10, 0.3, 0.1, 0.3, 0.15);
-            world.sendParticles(ParticleTypes.CRIT, p.x, p.y + 0.3, p.z, 2, 0.2, 0.1, 0.2, 0.1);
+            Fx.shards(world, p.x, p.y + 0.3, p.z, 3, 0.2, 0.12, Skill.SUNDER.color);
          }
-         world.sendParticles(ParticleTypes.EXPLOSION, b.x, b.y + 0.2, b.z, 1, 0.0, 0.0, 0.0, 0.0);
+         Fx.ring(world, b.x, b.y + 0.5, b.z, Skill.SUNDER.color);
          Skills.sound(player, SoundEvents.MACE_SMASH_GROUND, 1.0F, 0.7F);
       }
       return hit;
@@ -486,8 +488,9 @@ public final class MoreSkills {
       }
       player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 100, 0, false, false, true));
       player.clearFire();
-      world(player).sendParticles(ParticleTypes.HAPPY_VILLAGER, player.getX(), player.getY() + 1.0, player.getZ(), 20, 0.4, 0.6, 0.4, 0.05);
-      world(player).sendParticles(ParticleTypes.CLOUD, player.getX(), player.getY() + 0.2, player.getZ(), 16, 0.5, 0.1, 0.5, 0.04);
+      Fx.motes(world(player), player.getX(), player.getY() + 1.0, player.getZ(), 28, 0.45, 0.04, Skill.SECOND_WIND.color);
+      Fx.ring(world(player), player.getX(), player.getY() + 1.0, player.getZ(), Skill.SECOND_WIND.color);
+      Fx.glyphs(world(player), player.getX(), player.getY() + 0.3, player.getZ(), 8, 0.6, 0.02, Skill.SECOND_WIND.color);
       Skills.sound(player, SoundEvents.BREEZE_WIND_CHARGE_BURST.value(), 0.8F, 1.3F);
       return true;
    }
@@ -521,7 +524,7 @@ public final class MoreSkills {
       }
       if (world.getGameTime() % 2 == 0) {
          world.sendParticles(ParticleTypes.REVERSE_PORTAL, well.at.x, well.at.y, well.at.z, 12, radius * 0.35, 0.3, radius * 0.35, 0.02);
-         world.sendParticles(ParticleTypes.SQUID_INK, well.at.x, well.at.y, well.at.z, 2, 0.15, 0.15, 0.15, 0.0);
+         Fx.motes(world, well.at.x, well.at.y, well.at.z, 3, 0.2, 0.0, Skill.GRAVEWELL.color);
       }
    }
 
@@ -538,8 +541,9 @@ public final class MoreSkills {
             hit++;
          }
       }
-      world.sendParticles(ParticleTypes.EXPLOSION_EMITTER, well.at.x, well.at.y, well.at.z, 1, 0.0, 0.0, 0.0, 0.0);
-      world.sendParticles(ParticleTypes.WITCH, well.at.x, well.at.y, well.at.z, 40, radius * 0.3, 0.5, radius * 0.3, 0.1);
+      Fx.ring(world, well.at.x, well.at.y, well.at.z, Skill.GRAVEWELL.color);
+      Fx.shards(world, well.at.x, well.at.y, well.at.z, 40, radius * 0.3, 0.35, Skill.GRAVEWELL.color);
+      Fx.glyphs(world, well.at.x, well.at.y, well.at.z, 14, radius * 0.3, 0.04, Skill.GRAVEWELL.color);
       world.playSound(null, well.at.x, well.at.y, well.at.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 0.8F, 1.4F);
       return hit;
    }
@@ -550,7 +554,8 @@ public final class MoreSkills {
          return false;
       }
       SEVERED.put(target.getUUID(), new Sever(player, target, player.level().getGameTime() + SEVER_TICKS, level));
-      world(player).sendParticles(ParticleTypes.ENCHANTED_HIT, target.getX(), target.getY() + target.getBbHeight() * 0.6, target.getZ(), 20, 0.3, 0.4, 0.3, 0.2);
+      Fx.glyphs(world(player), target.getX(), target.getY() + target.getBbHeight() * 0.6, target.getZ(), 10, 0.35, 0.02, Skill.SEVERANCE.color);
+      Fx.shards(world(player), target.getX(), target.getY() + target.getBbHeight() * 0.6, target.getZ(), 14, 0.3, 0.2, Skill.SEVERANCE.color);
       Skills.sound(player, SoundEvents.TRIDENT_RETURN, 1.0F, 1.6F);
       return true;
    }
@@ -565,14 +570,17 @@ public final class MoreSkills {
       sever.target.invulnerableTime = 0;
       Skills.hurt(sever.owner, sever.target, damage);
       ServerLevel world = world(sever.owner);
-      world.sendParticles(ParticleTypes.SWEEP_ATTACK, sever.target.getX(), sever.target.getY() + sever.target.getBbHeight() * 0.5, sever.target.getZ(), 3, 0.3, 0.3, 0.3, 0.0);
+      Fx.slash(world, sever.target.getX(), sever.target.getY() + sever.target.getBbHeight() * 0.5, sever.target.getZ(), 3, 0.35, Skill.SEVERANCE.color);
+      Fx.ring(world, sever.target.getX(), sever.target.getY() + sever.target.getBbHeight() * 0.5, sever.target.getZ(), Skill.SEVERANCE.color);
       world.playSound(null, sever.target.getX(), sever.target.getY(), sever.target.getZ(), SoundEvents.PLAYER_ATTACK_CRIT, SoundSource.PLAYERS, 1.0F, 0.6F);
       return damage;
    }
 
    private static boolean zenithCast(ServerPlayer player, int level) {
       start(ZENITH, player, zenithTicks(level), level);
-      world(player).sendParticles(ParticleTypes.END_ROD, player.getX(), player.getY() + 1.0, player.getZ(), 50, 0.5, 1.0, 0.5, 0.15);
+      Fx.shards(world(player), player.getX(), player.getY() + 1.0, player.getZ(), 40, 0.5, 0.3, Skill.ZENITH.color);
+      Fx.motes(world(player), player.getX(), player.getY() + 1.0, player.getZ(), 30, 0.7, 0.06, Skill.ZENITH.color);
+      Fx.ring(world(player), player.getX(), player.getY() + 1.0, player.getZ(), Skill.ZENITH.color);
       Skills.sound(player, SoundEvents.BEACON_POWER_SELECT, 1.0F, 1.2F);
       return true;
    }
@@ -608,8 +616,8 @@ public final class MoreSkills {
       if (effects) {
          for (double d = 0.0; d <= a.distanceTo(end); d += 0.8) {
             Vec3 p = a.add(dir.scale(d));
-            world.sendParticles(ParticleTypes.SWEEP_ATTACK, p.x, p.y + 1.0, p.z, 1, 0.1, 0.1, 0.1, 0.0);
-            world.sendParticles(ParticleTypes.END_ROD, p.x, p.y + 1.0, p.z, 2, 0.15, 0.3, 0.15, 0.01);
+            Fx.slash(world, p.x, p.y + 1.0, p.z, 1, 0.1, Skill.RIBBON_CUT.color);
+            Fx.motes(world, p.x, p.y + 1.0, p.z, 2, 0.15, 0.01, Skill.RIBBON_CUT.color);
          }
       }
       place(player, end, player.getYRot());
@@ -627,7 +635,7 @@ public final class MoreSkills {
 
    private static boolean mirrorstep(ServerPlayer player, int level) {
       start(MIRROR, player, mirrorTicks(level), level);
-      world(player).sendParticles(ParticleTypes.END_ROD, player.getX(), player.getY() + 1.0, player.getZ(), 24, 0.6, 0.8, 0.6, 0.01);
+      Fx.shards(world(player), player.getX(), player.getY() + 1.0, player.getZ(), 24, 0.5, 0.05, Skill.MIRRORSTEP.color);
       Skills.sound(player, SoundEvents.ILLUSIONER_PREPARE_MIRROR, 1.0F, 1.4F);
       return true;
    }
@@ -638,7 +646,7 @@ public final class MoreSkills {
       Vec3 back = Vec3.directionFromRotation(0.0F, attacker.getYRot()).scale(-(attacker.getBbWidth() * 0.5 + 1.0));
       Vec3 behind = attacker.position().add(back);
       ServerLevel world = world(player);
-      world.sendParticles(ParticleTypes.END_ROD, player.getX(), player.getY() + 1.0, player.getZ(), 12, 0.3, 0.6, 0.3, 0.02);
+      Fx.motes(world, player.getX(), player.getY() + 1.0, player.getZ(), 14, 0.3, 0.02, Skill.MIRRORSTEP.color);
       if (fits(player, behind)) {
          Vec3 to = attacker.position().subtract(behind);
          place(player, behind, (float)(Math.toDegrees(Math.atan2(-to.x, to.z))));
@@ -648,7 +656,8 @@ public final class MoreSkills {
       attacker.invulnerableTime = 0;
       Skills.hurt(player, attacker, damage);
       Combat.addPosture(attacker, damage * 1.5F, player);
-      world.sendParticles(ParticleTypes.CRIT, attacker.getX(), attacker.getEyeY(), attacker.getZ(), 16, 0.3, 0.3, 0.3, 0.3);
+      Fx.slash(world, attacker.getX(), attacker.getEyeY() - 0.3, attacker.getZ(), 1, 0.1, Skill.MIRRORSTEP.color);
+      Fx.shards(world, attacker.getX(), attacker.getEyeY(), attacker.getZ(), 14, 0.3, 0.25, Skill.MIRRORSTEP.color);
       Skills.sound(player, SoundEvents.PLAYER_ATTACK_CRIT, 1.0F, 1.3F);
    }
 
@@ -663,7 +672,8 @@ public final class MoreSkills {
       player.setHealth(health - health * OATH_PRICE);
       start(OATH, player, oathTicks(level), level);
       world(player).sendParticles(ParticleTypes.DAMAGE_INDICATOR, player.getX(), player.getY() + 1.0, player.getZ(), 12, 0.4, 0.5, 0.4, 0.1);
-      world(player).sendParticles(ParticleTypes.CRIMSON_SPORE, player.getX(), player.getY() + 1.0, player.getZ(), 30, 0.5, 0.8, 0.5, 0.02);
+      Fx.motes(world(player), player.getX(), player.getY() + 1.0, player.getZ(), 30, 0.5, 0.03, Skill.BLOOD_OATH.color);
+      Fx.ring(world(player), player.getX(), player.getY() + 1.0, player.getZ(), Skill.BLOOD_OATH.color);
       Skills.sound(player, SoundEvents.RAVAGER_ROAR, 0.6F, 1.4F);
       return true;
    }
@@ -694,7 +704,8 @@ public final class MoreSkills {
       Vec3 away = target.position().subtract(player.position());
       target.knockback(1.2, -away.x, -away.z);
       ServerLevel world = world(player);
-      world.sendParticles(ParticleTypes.EXPLOSION, target.getX(), target.getY() + 0.5, target.getZ(), 2, 0.2, 0.2, 0.2, 0.0);
+      Fx.ring(world, target.getX(), target.getY() + 0.6, target.getZ(), Skill.RUIN.color);
+      Fx.shards(world, target.getX(), target.getY() + 0.5, target.getZ(), 24, 0.4, 0.3, Skill.RUIN.color);
       world.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, world.getBlockState(target.blockPosition().below())), target.getX(), target.getY() + 0.1,
          target.getZ(), 30, 0.6, 0.1, 0.6, 0.2);
       Skills.sound(player, SoundEvents.MACE_SMASH_GROUND_HEAVY, 1.0F, 0.7F);
@@ -722,9 +733,9 @@ public final class MoreSkills {
          double length = eye.distanceTo(end);
          for (double d = 1.0; d <= length; d += 0.5) {
             Vec3 p = eye.add(look.scale(d)).add(0.0, -0.2, 0.0);
-            world.sendParticles(ParticleTypes.END_ROD, p.x, p.y, p.z, 1, 0.02, 0.02, 0.02, 0.0);
+            Fx.shards(world, p.x, p.y, p.z, 1, 0.02, 0.0, Skill.ARCANE_LANCE.color);
             if (d % 2.0 < 0.5) {
-               world.sendParticles(ParticleTypes.WITCH, p.x, p.y, p.z, 2, 0.1, 0.1, 0.1, 0.0);
+               Fx.motes(world, p.x, p.y, p.z, 2, 0.1, 0.0, Skill.ARCANE_LANCE.color);
             }
          }
          Skills.sound(player, SoundEvents.ILLUSIONER_CAST_SPELL, 1.0F, 1.6F);
@@ -754,8 +765,10 @@ public final class MoreSkills {
          target.invulnerableTime = 0;
          Skills.hurt(player, target, damage);
          world.sendParticles(ParticleTypes.SNOWFLAKE, target.getX(), target.getY() + target.getBbHeight() * 0.5, target.getZ(), 12, 0.3, 0.4, 0.3, 0.02);
+         Fx.shards(world, target.getX(), target.getY() + target.getBbHeight() * 0.5, target.getZ(), 10, 0.3, 0.1, Skill.RIMEBIND.color);
       }
       world.sendParticles(ParticleTypes.SNOWFLAKE, player.getX(), player.getY() + 0.3, player.getZ(), 80, radius * 0.4, 0.2, radius * 0.4, 0.05);
+      Fx.ring(world, player.getX(), player.getY() + 0.6, player.getZ(), Skill.RIMEBIND.color);
       Skills.sound(player, SoundEvents.PLAYER_HURT_FREEZE, 1.0F, 0.6F);
       Skills.sound(player, SoundEvents.GLASS_BREAK, 0.7F, 1.6F);
       return true;
@@ -796,7 +809,8 @@ public final class MoreSkills {
       }
       start(QUARRY, target, markTicks(level), level);
       target.addEffect(new MobEffectInstance(MobEffects.GLOWING, markTicks(level), 0, false, false), player);
-      world(player).sendParticles(ParticleTypes.HAPPY_VILLAGER, target.getX(), target.getEyeY() + 0.5, target.getZ(), 10, 0.2, 0.2, 0.2, 0.0);
+      Fx.glyphs(world(player), target.getX(), target.getEyeY() + 0.6, target.getZ(), 6, 0.25, 0.0, Skill.QUARRY_MARK.color);
+      Fx.ring(world(player), target.getX(), target.getEyeY() + 0.2, target.getZ(), Skill.QUARRY_MARK.color);
       Skills.sound(player, SoundEvents.CROSSBOW_LOADING_END.value(), 1.0F, 1.5F);
       return true;
    }
@@ -811,8 +825,8 @@ public final class MoreSkills {
          }
       }
       ServerLevel world = world(player);
-      world.sendParticles(ParticleTypes.ANGRY_VILLAGER, player.getX(), player.getY() + 2.2, player.getZ(), 5, 0.4, 0.2, 0.4, 0.0);
-      world.sendParticles(ParticleTypes.WAX_ON, player.getX(), player.getY() + 1.0, player.getZ(), 30, 0.6, 0.8, 0.6, 0.1);
+      Fx.ring(world, player.getX(), player.getY() + 1.0, player.getZ(), Skill.BULWARK.color);
+      Fx.shards(world, player.getX(), player.getY() + 1.0, player.getZ(), 30, 0.6, 0.12, Skill.BULWARK.color);
       Skills.sound(player, SoundEvents.RAVAGER_ROAR, 0.9F, 0.8F);
       Skills.sound(player, SoundEvents.ARMOR_EQUIP_NETHERITE.value(), 1.0F, 0.8F);
       return true;
@@ -834,7 +848,8 @@ public final class MoreSkills {
       for (ServerPlayer member : shielded) {
          member.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, aegisTicks(level), aegisAmplifier(level), false, false, true), player);
          if (effects) {
-            world(player).sendParticles(ParticleTypes.WAX_OFF, member.getX(), member.getY() + 1.0, member.getZ(), 20, 0.4, 0.6, 0.4, 0.05);
+            Fx.motes(world(player), member.getX(), member.getY() + 1.0, member.getZ(), 20, 0.4, 0.04, Skill.AEGIS.color);
+            Fx.ring(world(player), member.getX(), member.getY() + 1.0, member.getZ(), Skill.AEGIS.color);
          }
       }
       for (LivingEntity target : foes(player, player.getBoundingBox().inflate(4.0, 2.0, 4.0))) {
@@ -878,7 +893,7 @@ public final class MoreSkills {
          ServerLevel world = world(player);
          for (double d = 1.5; d <= range; d += 1.5) {
             Vec3 p = player.position().add(dir.scale(d));
-            world.sendParticles(ParticleTypes.SONIC_BOOM, p.x, p.y + 1.2, p.z, 1, 0.0, 0.0, 0.0, 0.0);
+            Fx.ring(world, p.x, p.y + 1.2, p.z, Skill.BREAKING_ROAR.color);
          }
          Skills.sound(player, SoundEvents.ENDER_DRAGON_GROWL, 0.7F, 1.3F);
       }
@@ -892,7 +907,7 @@ public final class MoreSkills {
 
    private static boolean echoCast(ServerPlayer player, int level) {
       start(ECHO, player, echoTicks(level), level);
-      world(player).sendParticles(ParticleTypes.NOTE, player.getX(), player.getY() + 2.0, player.getZ(), 6, 0.5, 0.2, 0.5, 1.0);
+      Fx.glyphs(world(player), player.getX(), player.getY() + 1.4, player.getZ(), 8, 0.5, 0.03, Skill.ECHO_EDGE.color);
       Skills.sound(player, SoundEvents.AMETHYST_CLUSTER_BREAK, 1.0F, 0.7F);
       return true;
    }
@@ -905,13 +920,14 @@ public final class MoreSkills {
       echo.target.invulnerableTime = 0;
       Skills.hurt(echo.owner, echo.target, echo.amount);
       ServerLevel world = world(echo.owner);
-      world.sendParticles(ParticleTypes.SWEEP_ATTACK, echo.target.getX(), echo.target.getY() + echo.target.getBbHeight() * 0.5, echo.target.getZ(), 1, 0.0, 0.0, 0.0, 0.0);
+      Fx.slash(world, echo.target.getX(), echo.target.getY() + echo.target.getBbHeight() * 0.5, echo.target.getZ(), 1, 0.1, Skill.ECHO_EDGE.color);
       world.playSound(null, echo.target.getX(), echo.target.getY(), echo.target.getZ(), SoundEvents.AMETHYST_BLOCK_HIT, SoundSource.PLAYERS, 1.0F, 1.5F);
    }
 
    private static boolean emberCast(ServerPlayer player, int level) {
       start(EMBER, player, emberTicks(level), level);
-      world(player).sendParticles(ParticleTypes.FLAME, player.getX(), player.getY() + 1.0, player.getZ(), 30, 0.4, 0.7, 0.4, 0.02);
+      world(player).sendParticles(ParticleTypes.FLAME, player.getX(), player.getY() + 1.0, player.getZ(), 18, 0.4, 0.7, 0.4, 0.02);
+      Fx.motes(world(player), player.getX(), player.getY() + 1.0, player.getZ(), 18, 0.45, 0.04, Skill.UNDYING_EMBER.color);
       Skills.sound(player, SoundEvents.FIRECHARGE_USE, 1.0F, 0.8F);
       return true;
    }
@@ -959,6 +975,8 @@ public final class MoreSkills {
          hit++;
       }
       world.sendParticles(ParticleTypes.EXPLOSION_EMITTER, star.at.x, star.at.y + 0.5, star.at.z, 1, 0.0, 0.0, 0.0, 0.0);
+      Fx.ring(world, star.at.x, star.at.y + 0.8, star.at.z, Skill.CINDERFALL.color);
+      Fx.shards(world, star.at.x, star.at.y + 0.5, star.at.z, 30, radius * 0.3, 0.4, Skill.CINDERFALL.color);
       world.sendParticles(ParticleTypes.FLAME, star.at.x, star.at.y + 0.5, star.at.z, 80, radius * 0.4, 0.4, radius * 0.4, 0.15);
       world.sendParticles(ParticleTypes.LARGE_SMOKE, star.at.x, star.at.y + 0.5, star.at.z, 30, radius * 0.3, 0.6, radius * 0.3, 0.05);
       world.playSound(null, star.at.x, star.at.y, star.at.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 1.2F, 0.7F);
@@ -1088,6 +1106,8 @@ public final class MoreSkills {
          player.clearFire();
          world(player).sendParticles(ParticleTypes.FLAME, player.getX(), player.getY() + 1.0, player.getZ(), 60, 0.4, 0.9, 0.4, 0.12);
          world(player).sendParticles(ParticleTypes.LAVA, player.getX(), player.getY() + 1.0, player.getZ(), 12, 0.4, 0.6, 0.4, 0.0);
+         Fx.ring(world(player), player.getX(), player.getY() + 1.0, player.getZ(), Skill.UNDYING_EMBER.color);
+         Fx.glyphs(world(player), player.getX(), player.getY() + 0.5, player.getZ(), 10, 0.6, 0.03, Skill.UNDYING_EMBER.color);
          Skills.sound(player, SoundEvents.BLAZE_DEATH, 0.8F, 1.4F);
          Sys.overlay(player, Component.translatable("skill.solo_leveling.undying_ember.saved"));
       }
