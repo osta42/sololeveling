@@ -84,3 +84,6 @@ Polish item 6, from the owner's quiz (join items kept). `ToastAddEvent` turns ad
 
 ## 2026-12-20: Tooltips in the System's look (Solo Leveling 2.18.0)
 Polish item 7, from the owner's quiz. Legendary Tooltips restyled through its `frame_definitions.json` (read from resource packs) and a new frame image; no code. The first colours (cyan uncommon, violet rare, gold epic) clashed with Minecraft's name colours, so the frames follow them instead. Client 317/0 with Legendary Tooltips loaded; the test client has the pack's own config, so the data frames are known to win over it.
+
+## 2026-12-20: JEI in the System's skin (Solo Leveling 2.19.0)
+Polish item 8, the last pack-wide fit item. Owner kept every item listed; JEI's 24 window sprites redrawn by `tools/GenJeiSkin.java` into the always-on client pack. Tested with JEI loaded (`-PwithJei`, which also needs mezz_config): 318/0, recipe windows for iron ingots and an iron pickaxe checked by eye; without JEI 317/0.

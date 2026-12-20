@@ -861,6 +861,17 @@ public class ClientSelfTest {
          }
          case 140 -> shoot(mc, "sl-tooltips-scale3.png");
          case 141 -> {
+            // JEI in the System's skin (only with -PwithJei): two recipe windows, with its list beside them
+            mc.setScreen(null);
+            if (!net.neoforged.fml.ModList.get().isLoaded("jei")) {
+               return true;
+            }
+         }
+         case 142 -> this.check("JEI opens a recipe window for iron ingots", jeiRecipes(mc, net.minecraft.world.item.Items.IRON_INGOT), "");
+         case 185 -> shoot(mc, "sl-jei-recipes-scale3.png");
+         case 186 -> jeiRecipes(mc, net.minecraft.world.item.Items.IRON_PICKAXE);
+         case 210 -> shoot(mc, "sl-jei-crafting-scale3.png");
+         case 211 -> {
             mc.setScreen(null);
             return true;
          }
@@ -932,6 +943,27 @@ public class ClientSelfTest {
             g.renderTooltip(this.font, stack, i % 2 == 0 ? 0 : this.width / 2, i < 2 ? 30 : 110);
             i++;
          }
+      }
+   }
+
+   /** Opens JEI's recipe window for how to make {@code item}, through JEI's own runtime (read by reflection). */
+   static boolean jeiRecipes(Minecraft mc, net.minecraft.world.item.Item item) {
+      try {
+         Object runtime = Class.forName("mezz.jei.common.Internal").getMethod("getJeiRuntime").invoke(null);
+         Class<?> runtimeType = Class.forName("mezz.jei.api.runtime.IJeiRuntime");
+         Object helpers = runtimeType.getMethod("getJeiHelpers").invoke(runtime);
+         Object factory = Class.forName("mezz.jei.api.helpers.IJeiHelpers").getMethod("getFocusFactory").invoke(helpers);
+         Class<?> role = Class.forName("mezz.jei.api.recipe.RecipeIngredientRole");
+         Class<?> ingredientType = Class.forName("mezz.jei.api.ingredients.IIngredientType");
+         Object itemStack = Class.forName("mezz.jei.api.constants.VanillaTypes").getField("ITEM_STACK").get(null);
+         Object focus = Class.forName("mezz.jei.api.recipe.IFocusFactory").getMethod("createFocus", role, ingredientType, Object.class)
+            .invoke(factory, role.getField("OUTPUT").get(null), itemStack, new net.minecraft.world.item.ItemStack(item));
+         Object gui = runtimeType.getMethod("getRecipesGui").invoke(runtime);
+         Class.forName("mezz.jei.api.runtime.IRecipesGui").getMethod("show", java.util.List.class).invoke(gui, java.util.List.of(focus));
+         return mc.screen != null && mc.screen.getClass().getName().contains("jei");
+      } catch (ReflectiveOperationException | RuntimeException e) {
+         LOG.error(P + "could not open JEI's recipe window", e);
+         return false;
       }
    }
 }
