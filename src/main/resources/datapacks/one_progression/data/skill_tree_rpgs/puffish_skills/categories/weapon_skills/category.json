@@ -1,0 +1,38 @@
+{
+	"title": "Weapon Skills",
+	"icon": {
+		"type": "texture",
+		"data": {
+			"texture": "skill_tree_rpgs:textures/gui/weapon_skills.png"
+		}
+	},
+	"unlocked_by_default": true,
+	"spent_points_limit": 6,
+	"exclusive_root": false,
+	"background": {
+		"texture": "skill_tree_rpgs:textures/gui/background_6_b.png",
+		"width": 768,
+		"height": 463,
+		"position": "fill"
+	},
+	"colors": {
+		"connections": {
+			"locked": {
+				"fill": "#0a1424",
+				"stroke": "#1a3350"
+			},
+			"available": {
+				"fill": "#1f5e8a",
+				"stroke": "#2f6e9e"
+			},
+			"unlocked": {
+				"fill": "#4fd8ff",
+				"stroke": "#c8f4ff"
+			},
+			"excluded": {
+				"fill": "#8a1f2e",
+				"stroke": "#b3304a"
+			}
+		}
+	}
+}

@@ -96,3 +96,6 @@ Step (b) of the System theme: vanilla's panel greys recoloured as GUI textures a
 
 ## 2026-12-20: HUD in the System's look (Solo Leveling 2.22.0)
 Step (c) of the System theme: hotbar, selection, offhand, XP and jump bars, effect boxes redrawn; XP number cyan. Vanilla heart, hunger and armour icons kept as the owner chose. Client 321/0 with JEI.
+
+## 2026-12-20: Mod screens in the System theme (Solo Leveling 2.23.0)
+Step (d), the last of the System theme. A scan of every mod's GUI art found what step (b) missed; the owner picked grey panels, skill trees, small buttons and advancements, and kept themed art and books. Named flat and tinted recolours, hand-drawn advancement frames and tabs (shared with Puffish), a System void skill tree background and System line colours. A preview of the light-grey panels was misleading at first (Java writes grey-only PNGs back as grey); the game always loads RGBA. Client 321/0 with Puffish.

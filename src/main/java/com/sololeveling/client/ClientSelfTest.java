@@ -952,6 +952,31 @@ public class ClientSelfTest {
          case 451 -> {
             MinecraftServer server = mc.getSingleplayerServer();
             server.execute(() -> server.getPlayerList().getPlayers().getFirst().setGameMode(net.minecraft.world.level.GameType.CREATIVE));
+            // the advancements screen, then (with -PwithPuffish) a skill tree: System frames, tabs and background
+            mc.setScreen(new net.minecraft.client.gui.screens.advancements.AdvancementsScreen(mc.player.connection.getAdvancements()));
+         }
+         case 475 -> {
+            shoot(mc, "sl-ui-advancements-scale3.png");
+            mc.setScreen(null);
+            if (net.neoforged.fml.ModList.get().isLoaded("puffish_skills")) {
+               try {
+                  Class<?> mod = Class.forName("net.puffish.skillsmod.client.SkillsClientMod");
+                  Object instance = mod.getMethod("getInstance").invoke(null);
+                  mod.getMethod("openScreen", java.util.Optional.class)
+                     .invoke(instance, java.util.Optional.of(net.minecraft.resources.ResourceLocation.parse("skill_tree_rpgs:class_skills")));
+               } catch (ReflectiveOperationException e) {
+                  LOG.error(P + "could not open the skill tree", e);
+               }
+            }
+         }
+         case 500 -> {
+            if (net.neoforged.fml.ModList.get().isLoaded("puffish_skills")) {
+               shoot(mc, "sl-ui-skills-scale3.png");
+               this.check("the skill tree screen opens", mc.screen != null && mc.screen.getClass().getName().contains("puffish"), String.valueOf(mc.screen));
+            }
+         }
+         case 501 -> {
+            mc.setScreen(null);
             return true;
          }
          default -> {
