@@ -1,0 +1,44 @@
+{
+  "definitions": [
+    {
+      "image": "solo_leveling:textures/gui/tooltip_frames.png",
+      "index": 0,
+      "startColor": -7362360,
+      "endColor": -11638132,
+      "bgStartColor": -267906010,
+      "bgEndColor": -268236785,
+      "priority": 1000,
+      "selectors": ["!common"]
+    },
+    {
+      "image": "solo_leveling:textures/gui/tooltip_frames.png",
+      "index": 1,
+      "startColor": -10138,
+      "endColor": -4684245,
+      "bgStartColor": -267906010,
+      "bgEndColor": -268236785,
+      "priority": 1000,
+      "selectors": ["!uncommon"]
+    },
+    {
+      "image": "solo_leveling:textures/gui/tooltip_frames.png",
+      "index": 2,
+      "startColor": -11544321,
+      "endColor": -13662544,
+      "bgStartColor": -267906010,
+      "bgEndColor": -268236785,
+      "priority": 1000,
+      "selectors": ["!rare"]
+    },
+    {
+      "image": "solo_leveling:textures/gui/tooltip_frames.png",
+      "index": 3,
+      "startColor": -3703553,
+      "endColor": -8765512,
+      "bgStartColor": -267906010,
+      "bgEndColor": -268236785,
+      "priority": 1000,
+      "selectors": ["!epic"]
+    }
+  ]
+}

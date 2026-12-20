@@ -81,3 +81,6 @@ Polish item 5, from the owner's quiz. Skill Tree's kill experience is hidden by 
 
 ## 2026-12-20: Pop-ups in the System's look (Solo Leveling 2.17.0)
 Polish item 6, from the owner's quiz (join items kept). `ToastAddEvent` turns advancements into System boxes and drops recipe and tutorial pop-ups; the mod's first mixin draws every other pop-up on a System panel through a `GuiGraphics` that leaves out background blits and lights dark text. Wide notices draw their background in slices, so that overload is covered too; the panel is solid because pop-ups sit over the level box. Server 606/0, client 316/0, shot `sl-toasts-scale3.png`.
+
+## 2026-12-20: Tooltips in the System's look (Solo Leveling 2.18.0)
+Polish item 7, from the owner's quiz. Legendary Tooltips restyled through its `frame_definitions.json` (read from resource packs) and a new frame image; no code. The first colours (cyan uncommon, violet rare, gold epic) clashed with Minecraft's name colours, so the frames follow them instead. Client 317/0 with Legendary Tooltips loaded; the test client has the pack's own config, so the data frames are known to win over it.

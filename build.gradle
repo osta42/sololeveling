@@ -70,6 +70,12 @@ dependencies {
         runtimeOnly files('libs/puffish_skills-0.19.2-1.21-neoforge.jar')
     }
 }
+// -PwithTooltips runs with Legendary Tooltips, Iceberg and Prism (copied into libs/ from the pack, not committed), to see the System's frames
+dependencies {
+    if (project.hasProperty('withTooltips')) {
+        runtimeOnly files('libs/LegendaryTooltips-1.21.1-neoforge-1.5.5.jar', 'libs/Iceberg-1.21.1-neoforge-1.3.3.jar', 'libs/Prism-1.21.1-neoforge-1.0.11.jar')
+    }
+}
 // the self-test's stand-in trees stay out of the jar
 tasks.named('jar') { exclude 'datapacks/selftest_trees/**' }
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8'; options.compilerArgs += ['-Xmaxerrs', '2000'] }
