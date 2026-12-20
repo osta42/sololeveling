@@ -863,15 +863,47 @@ public class ClientSelfTest {
          case 141 -> {
             // JEI in the System's skin (only with -PwithJei): two recipe windows, with its list beside them
             mc.setScreen(null);
-            if (!net.neoforged.fml.ModList.get().isLoaded("jei")) {
-               return true;
+         }
+         case 142 -> {
+            if (jei()) {
+               this.check("JEI opens a recipe window for iron ingots", jeiRecipes(mc, net.minecraft.world.item.Items.IRON_INGOT), "");
             }
          }
-         case 142 -> this.check("JEI opens a recipe window for iron ingots", jeiRecipes(mc, net.minecraft.world.item.Items.IRON_INGOT), "");
-         case 185 -> shoot(mc, "sl-jei-recipes-scale3.png");
-         case 186 -> jeiRecipes(mc, net.minecraft.world.item.Items.IRON_PICKAXE);
-         case 210 -> shoot(mc, "sl-jei-crafting-scale3.png");
-         case 211 -> {
+         case 185 -> {
+            if (jei()) {
+               shoot(mc, "sl-jei-recipes-scale3.png");
+               jeiRecipes(mc, net.minecraft.world.item.Items.IRON_PICKAXE);
+            }
+         }
+         case 210 -> {
+            if (jei()) {
+               shoot(mc, "sl-jei-crafting-scale3.png");
+            }
+            // Minecraft's own menus in the System's look: buttons, sliders, lists, text boxes, tabs
+            mc.setScreen(new net.minecraft.client.gui.screens.PauseScreen(true));
+         }
+         case 230 -> {
+            shoot(mc, "sl-ui-pause-scale3.png");
+            mc.setScreen(new net.minecraft.client.gui.screens.options.OptionsScreen(mc.screen, mc.options));
+         }
+         case 250 -> {
+            shoot(mc, "sl-ui-options-scale3.png");
+            mc.setScreen(new net.minecraft.client.gui.screens.options.VideoSettingsScreen(mc.screen, mc, mc.options));
+         }
+         case 270 -> {
+            shoot(mc, "sl-ui-video-scale3.png");
+            mc.setScreen(new net.minecraft.client.gui.screens.worldselection.SelectWorldScreen(null));
+         }
+         case 300 -> {
+            shoot(mc, "sl-ui-worlds-scale3.png");
+            net.minecraft.client.gui.screens.worldselection.CreateWorldScreen.openFresh(mc, null);
+         }
+         case 340 -> {
+            shoot(mc, "sl-ui-create-scale3.png");
+            this.check("the create-world screen opens", mc.screen instanceof net.minecraft.client.gui.screens.worldselection.CreateWorldScreen,
+               String.valueOf(mc.screen));
+         }
+         case 341 -> {
             mc.setScreen(null);
             return true;
          }
@@ -944,6 +976,10 @@ public class ClientSelfTest {
             i++;
          }
       }
+   }
+
+   private static boolean jei() {
+      return net.neoforged.fml.ModList.get().isLoaded("jei");
    }
 
    /** Opens JEI's recipe window for how to make {@code item}, through JEI's own runtime (read by reflection). */
