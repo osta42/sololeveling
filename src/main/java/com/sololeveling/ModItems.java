@@ -32,6 +32,14 @@ public final class ModItems {
    public static final DeferredItem<Item> SKILL_SCROLL = ITEMS.registerItem("skill_scroll", SkillScroll::new,
       new Item.Properties().rarity(Rarity.EPIC).fireResistant().stacksTo(1));
 
+   /** Found in structure chests ({@link SystemLoot}). Drinking one restores part of the hunter's mana. */
+   public static final DeferredItem<Item> MANA_VIAL_MINOR = ITEMS.registerItem("mana_vial_minor", p -> new ManaVial(p, 0.30F),
+      new Item.Properties().rarity(Rarity.UNCOMMON).stacksTo(16));
+   public static final DeferredItem<Item> MANA_VIAL_GREATER = ITEMS.registerItem("mana_vial_greater", p -> new ManaVial(p, 0.60F),
+      new Item.Properties().rarity(Rarity.RARE).stacksTo(16));
+   public static final DeferredItem<Item> MANA_VIAL_SUPREME = ITEMS.registerItem("mana_vial_supreme", p -> new ManaVial(p, 1.00F),
+      new Item.Properties().rarity(Rarity.EPIC).stacksTo(16));
+
    private ModItems() {
    }
 
@@ -182,6 +190,56 @@ public final class ModItems {
             }
          }
          return net.minecraft.world.InteractionResultHolder.sidedSuccess(held, level.isClientSide());
+      }
+   }
+
+   /** A Mana Vial: drunk like a potion, it gives back {@code share} of the hunter's greatest mana. Not drunk at full mana. */
+   public static class ManaVial extends Item {
+      final float share;
+
+      public ManaVial(Properties properties, float share) {
+         super(properties);
+         this.share = share;
+      }
+
+      @Override
+      public net.minecraft.world.InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+         PlayerData data = Sys.data(player);
+         if (data.mana >= Sys.maxMana(data) - 0.5F) {
+            if (player instanceof ServerPlayer server) {
+               Sys.overlay(server, net.minecraft.network.chat.Component.translatable("item.solo_leveling.mana_vial.full"));
+            }
+            return net.minecraft.world.InteractionResultHolder.fail(player.getItemInHand(hand));
+         }
+         return net.minecraft.world.item.ItemUtils.startUsingInstantly(level, player, hand);
+      }
+
+      @Override
+      public ItemStack finishUsingItem(ItemStack stack, Level level, net.minecraft.world.entity.LivingEntity entity) {
+         if (entity instanceof ServerPlayer server) {
+            PlayerData data = Sys.data(server);
+            float max = Sys.maxMana(data);
+            data.mana = Math.min(max, data.mana + max * this.share);
+            server.syncData(SoloLeveling.DATA);
+            level.playSound(null, server.getX(), server.getY(), server.getZ(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1.0F, 1.3F);
+            stack.consume(1, server);
+         }
+         return stack;
+      }
+
+      @Override
+      public net.minecraft.world.item.UseAnim getUseAnimation(ItemStack stack) {
+         return net.minecraft.world.item.UseAnim.DRINK;
+      }
+
+      @Override
+      public int getUseDuration(ItemStack stack, net.minecraft.world.entity.LivingEntity entity) {
+         return 24;
+      }
+
+      @Override
+      public void appendHoverText(ItemStack stack, Item.TooltipContext context, java.util.List<net.minecraft.network.chat.Component> lines, net.minecraft.world.item.TooltipFlag flag) {
+         lines.add(net.minecraft.network.chat.Component.translatable("item.solo_leveling.mana_vial.desc", Math.round(this.share * 100.0F)).withColor(0x6FD8F5));
       }
    }
 }

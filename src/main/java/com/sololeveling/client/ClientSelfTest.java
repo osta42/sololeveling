@@ -184,6 +184,12 @@ public class ClientSelfTest {
             this.check("the test world loads", true, mc.level.dimension().location());
             this.check("the names pack renames Threateningly Mobs' lich", "Ashen Lich".equals(Language.getInstance().getOrDefault("entity.threateningly_mobs.lich_re")),
                Language.getInstance().getOrDefault("entity.threateningly_mobs.lich_re"));
+            for (var vial : java.util.List.of(com.sololeveling.ModItems.MANA_VIAL_MINOR, com.sololeveling.ModItems.MANA_VIAL_GREATER, com.sololeveling.ModItems.MANA_VIAL_SUPREME)) {
+               var model = mc.getItemRenderer().getModel(new net.minecraft.world.item.ItemStack(vial.get()), mc.level, null, 0);
+               this.check("the " + vial.getId().getPath() + " has its own model and texture",
+                  model != mc.getModelManager().getMissingModel() && !model.getParticleIcon().contents().name().getPath().contains("missing"),
+                  model.getParticleIcon().contents().name());
+            }
             for (String key : KEYS) {
                this.check("lang has " + key, Language.getInstance().has(key), "");
             }

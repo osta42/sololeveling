@@ -821,5 +821,10 @@
   "loading.solo_leveling.tip.8": "A cleared raid refreshes after a day. Its chests are yours alone.",
   "loading.solo_leveling.tip.9": "Camps are safe ground. Rest there and travel between them.",
   "loading.solo_leveling.tip.10": "Some monsters are far stronger than the land around them. Check their level.",
-  "loading.solo_leveling.tip.11": "Intelligence multiplies every school of spell power you wear."
+  "loading.solo_leveling.tip.11": "Intelligence multiplies every school of spell power you wear.",
+  "item.solo_leveling.mana_vial_minor": "Minor Mana Vial",
+  "item.solo_leveling.mana_vial_greater": "Greater Mana Vial",
+  "item.solo_leveling.mana_vial_supreme": "Supreme Mana Vial",
+  "item.solo_leveling.mana_vial.desc": "Restores %s%% of your mana",
+  "item.solo_leveling.mana_vial.full": "Your mana is already full"
 }
