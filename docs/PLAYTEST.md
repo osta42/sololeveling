@@ -33,6 +33,7 @@ Everything that has to be checked by a person in the real pack. The self-tests c
 - [ ] Title screen and loading screen (2.14.0): every menu row works; the startup load finishes into the title screen
 - [ ] System loot in chests (2.15.0): open a few structure chests; some hold a Reward Box, sometimes a Mana Vial or Skill Rune. Drink a vial with low mana; at full mana it refuses
 - [ ] One progression (2.16.0): killing no longer fills the skill trees; levels 7 and 15 bring a SKILL POINT box; the trees show points from the System only
+- [ ] Pop-ups (2.17.0): an advancement shows as a System box; no recipe or tutorial pop-ups; other mods' pop-ups (Lootr, Jobs+) are readable in the System frame
 - [ ] Boss bars in System style (2.13.2): each boss mod's bar shows level, rank and posture, and its old bar is gone
 - [ ] Each boss mod's bosses (Cataclysm, Legendary Monsters, Mowzie's, BOMD): does a stagger break their attacks or make them easy? Tune in `data/solo_leveling/boss_combat.json` and set `tested: true`
 

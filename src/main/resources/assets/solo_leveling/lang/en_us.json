@@ -832,5 +832,8 @@
   "system.solo_leveling.tree_point.tree.0": "Class Skills",
   "system.solo_leveling.tree_point.tree.1": "Weapon Skills",
   "system.solo_leveling.tree_point.tree.2": "a skill tree",
-  "system.solo_leveling.tree_point.detail": "%s to spend in the skill tree"
+  "system.solo_leveling.tree_point.detail": "%s to spend in the skill tree",
+  "system.solo_leveling.advancement.heading.task": "SYSTEM  -  ACHIEVEMENT",
+  "system.solo_leveling.advancement.heading.goal": "SYSTEM  -  GOAL REACHED",
+  "system.solo_leveling.advancement.heading.challenge": "SYSTEM  -  CHALLENGE COMPLETE"
 }
