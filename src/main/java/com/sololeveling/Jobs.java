@@ -178,6 +178,7 @@ public final class Jobs {
       player.syncData(SoloLeveling.DATA);
       if (job != Job.NONE) {
          PacketDistributor.sendToPlayer(player, new Net.SystemMessage(Net.SystemMessage.JOB, job.ordinal(), 0));
+         Fx.ascend(player, job.color & 0xFFFFFF, Fx.Rise.JOB);
       }
       // the job's own skills open with it (and another job's close)
       Skills.fillSlots(player, data.level, true);

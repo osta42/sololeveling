@@ -193,6 +193,25 @@ public class GenParticles {
       return paint(size, s, 2.2 * k, 0.28);
    }
 
+   /** A column of light: a bright core, a soft glow either side, thin bands drifting up, fading out at the top. */
+   static BufferedImage pillar() {
+      BufferedImage img = new BufferedImage(32, 128, BufferedImage.TYPE_INT_ARGB);
+      for (int y = 0; y < 128; y++) {
+         double up = 1.0 - (y + 0.5) / 128.0;
+         double fade = Math.pow(1.0 - up, 0.8) * Math.min(1.0, (128 - y) / 6.0);
+         double band = 0.85 + 0.15 * Math.sin(up * 40.0);
+         for (int x = 0; x < 32; x++) {
+            double d = Math.abs(x + 0.5 - 16) / 16.0;
+            double core = Math.exp(-d * d * 60.0);
+            double glow = Math.exp(-d * d * 6.0) * 0.55;
+            double edge = Math.min(1.0, (16 - Math.abs(x + 0.5 - 16)) / 2.0);
+            double a = Math.min(1.0, (core + glow) * band) * fade * edge;
+            img.setRGB(x, y, ((int)Math.round(Math.max(0, a) * 255) << 24) | 0xFFFFFF);
+         }
+      }
+      return img;
+   }
+
    static BufferedImage glyphImage(int which) {
       List<Stroke> s = new ArrayList<>();
       glyph(s, which, 8, 8, 5.2, 0, 1.3);
@@ -223,6 +242,7 @@ public class GenParticles {
       write("slash", slash());
       write("rune_circle", rune(false));
       write("grand_rune_circle", rune(true));
+      write("pillar", pillar());
       String[] glyphs = new String[GLYPHS.length];
       for (int i = 0; i < GLYPHS.length; i++) {
          glyphs[i] = "glyph_" + i;
@@ -234,6 +254,8 @@ public class GenParticles {
       particle("slash", "slash");
       particle("rune_circle", "rune_circle");
       particle("grand_rune_circle", "grand_rune_circle");
+      particle("pillar", "pillar");
+      particle("grand_pillar", "pillar");
       particle("glyph", glyphs);
       System.out.println("particles drawn");
    }

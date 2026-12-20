@@ -26,7 +26,11 @@ final class SystemHud {
    private static final long SLIDE_OUT = 300L;
 
    /** One System box: a heading, the message and a smaller line under it. */
-   record Message(Component heading, Component line, Component detail, SoundEvent sound, float pitch) {
+   /** {@code countFrom} and {@code countTo}: a level-up box counts its level up between them (0, 0 for none). */
+   record Message(Component heading, Component line, Component detail, SoundEvent sound, float pitch, int countFrom, int countTo) {
+      Message(Component heading, Component line, Component detail, SoundEvent sound, float pitch) {
+         this(heading, line, detail, sound, pitch, 0, 0);
+      }
    }
 
    private static final Deque<Message> QUEUE = new ArrayDeque<>();
@@ -62,11 +66,12 @@ final class SystemHud {
             Component.translatable("system.solo_leveling.level_up.heading"),
             Component.translatable("system.solo_leveling.level_up", message.a()),
             Component.translatable("system.solo_leveling.level_up.detail", message.b(), key),
-            SoundEvents.BEACON_POWER_SELECT, 1.35F));
+            SoundEvents.BEACON_POWER_SELECT, 1.35F, message.a() - message.b() / com.sololeveling.Sys.POINTS_PER_LEVEL, message.a()));
          case Net.SystemMessage.RANK_UP -> {
             Rank[] ranks = Rank.values();
             Rank rank = ranks[Math.clamp(message.a(), 0, ranks.length - 1)];
             MutableComponent letter = Component.literal(rank.name()).withColor(rank.color & 0xFFFFFF);
+            Ceremony.start(Component.translatable("hud.solo_leveling.ceremony.rank"), Component.literal(rank.name()), rank.color, 4.0F);
             push(new Message(
                Component.translatable("system.solo_leveling.rank_up.heading"),
                Component.translatable("system.solo_leveling.rank_up", letter),
@@ -156,6 +161,7 @@ final class SystemHud {
          }
          case Net.SystemMessage.JOB -> {
             com.sololeveling.Jobs.Job job = com.sololeveling.Jobs.Job.values()[Math.clamp(message.a(), 0, 6)];
+            Ceremony.start(Component.translatable("hud.solo_leveling.ceremony.job"), Component.translatable(job.key()), job.color, 2.5F);
             push(new Message(
                Component.translatable("system.solo_leveling.job.heading"),
                Component.translatable("system.solo_leveling.job", Component.translatable(job.key()).withColor(job.color & 0xFFFFFF)),
@@ -279,6 +285,7 @@ final class SystemHud {
       combo(g, mc);
       SkillBar.render(g, mc);
       CombatHud.render(g, mc, current != null || !QUEUE.isEmpty());
+      Ceremony.render(g, mc);
       messages(g, mc);
    }
 
@@ -406,7 +413,13 @@ final class SystemHud {
       g.fill(ix + 11, iy + 17, ix + 13, iy + 19, Ui.BRIGHT);
       int tx = ix + icon + 8;
       g.drawString(font, m.heading(), tx, y + 5, Ui.CYAN, false);
-      g.drawString(font, m.line(), tx, y + 16, Ui.TEXT, false);
+      Component line = m.line();
+      if (m.countTo() > 0 && m.countTo() - m.countFrom() > 1) {
+         // several levels at once: the number counts up from the old level to the new
+         float p = Math.clamp((t - SLIDE_IN) / 700.0F, 0.0F, 1.0F);
+         line = Component.translatable("system.solo_leveling.level_up", m.countFrom() + Math.round((m.countTo() - m.countFrom()) * (1.0F - (1.0F - p) * (1.0F - p))));
+      }
+      g.drawString(font, line, tx, y + 16, Ui.TEXT, false);
       g.drawString(font, m.detail(), tx, y + 27, Ui.DIM, false);
       // time left, as a line along the bottom edge
       float left = 1.0F - Math.clamp((float)(t - SLIDE_IN) / STAY, 0.0F, 1.0F);

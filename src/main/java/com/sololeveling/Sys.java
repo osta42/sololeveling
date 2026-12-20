@@ -91,12 +91,14 @@ public final class Sys {
       data.mana = maxMana(data);
       player.setHealth(player.getMaxHealth());
       int gained = data.level - before;
+      // the level-up box first, then what the new levels opened (skills, the job)
+      PacketDistributor.sendToPlayer(player, new Net.SystemMessage(Net.SystemMessage.LEVEL_UP, data.level, gained * POINTS_PER_LEVEL));
+      Fx.ascend(player, 0x4FD8FF, Fx.Rise.LEVEL);
       Skills.fillSlots(player, before);
       PuffishLink.sync(player);
       if (before < Jobs.JOB_LEVEL && data.level >= Jobs.JOB_LEVEL && Jobs.of(data) == Jobs.Job.NONE) {
          PacketDistributor.sendToPlayer(player, new Net.SystemMessage(Net.SystemMessage.JOB_OPEN, 0, 0));
       }
-      PacketDistributor.sendToPlayer(player, new Net.SystemMessage(Net.SystemMessage.LEVEL_UP, data.level, gained * POINTS_PER_LEVEL));
       Rank next = Trials.next(data);
       if (next != null && before < next.level) {
          PacketDistributor.sendToPlayer(player, new Net.SystemMessage(Net.SystemMessage.TRIAL_OPEN, next.ordinal(), 0));
