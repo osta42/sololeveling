@@ -119,6 +119,10 @@ public class SoloLevelingClient {
       Net.clientCampMap = CampHud::onMap;
       Net.clientMark = RaidMarks::onMark;
       Net.clientHit = CombatFx::onHit;
+      NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.ScreenEvent.Init.Post.class, WindowFx::onInit);
+      NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.ScreenEvent.Closing.class, WindowFx::onClosing);
+      NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST, false, net.neoforged.neoforge.client.event.ScreenEvent.Render.Pre.class, WindowFx::onRenderPre);
+      NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.HIGHEST, false, net.neoforged.neoforge.client.event.ScreenEvent.Render.Post.class, WindowFx::onRenderPost);
       NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.RenderLevelStageEvent.class, CombatFx::render);
       NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.ViewportEvent.ComputeCameraAngles.class, CombatFx::onCamera);
       NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, event -> CombatFx.tick(Minecraft.getInstance()));
