@@ -108,3 +108,6 @@ Look and feel item 2. A new `Hit` packet carries each landed hit to the hunter (
 
 ## 2026-12-20: Level and rank-up moment (Solo Leveling 2.26.0)
 Look and feel item 3. A pillar-of-light particle and a server-side ascension (circle, pillar, climbing shards and glyphs, ring pulses) for level, job and rank; an on-screen ceremony for rank and job; the level-up box counts several levels up.
+
+## 2026-12-20: System feel bundle (Solo Leveling 2.27.0)
+Look and feel items 4 to 7 in one install at the owner's ask: layered System sound cues, typed System boxes, unfolding windows, and the Well Fed label moved out of the box's way. The look and feel list is done.

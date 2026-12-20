@@ -1136,6 +1136,27 @@ public class ClientSelfTest {
          }
          case 870 -> shoot(mc, "sl-fx-rankup.png");
          case 880 -> {
+            // look and feel 4 to 7: a System box typing itself out (the Well Fed label steps aside), then a window
+            // opening and closing
+            mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+            SystemHud.clear();
+            SystemHud.push(new SystemHud.Message(net.minecraft.network.chat.Component.literal("SYSTEM  -  A TEST OF THE TYPED BOX"),
+               net.minecraft.network.chat.Component.literal("The System's words type themselves out, letter by letter."),
+               net.minecraft.network.chat.Component.literal("A soft tick every few letters; the box holds longer."), net.minecraft.sounds.SoundEvents.BEACON_POWER_SELECT,
+               0.9F));
+         }
+         case 888 -> {
+            shoot(mc, "sl-ui-typing.png");
+            this.check("a System box is typing", SystemHud.busy(), "");
+         }
+         case 900 -> mc.setScreen(new StatusScreen());
+         case 902 -> shoot(mc, "sl-ui-window-open.png");
+         case 920 -> {
+            this.check("the Status window opens with the System's unfold", mc.screen instanceof StatusScreen, String.valueOf(mc.screen));
+            mc.setScreen(null);
+         }
+         case 922 -> shoot(mc, "sl-ui-window-close.png");
+         case 940 -> {
             MinecraftServer server = mc.getSingleplayerServer();
             server.execute(() -> com.sololeveling.Jobs.grant(server.getPlayerList().getPlayers().getFirst(), com.sololeveling.Jobs.Job.NONE));
             mc.options.hideGui = false;

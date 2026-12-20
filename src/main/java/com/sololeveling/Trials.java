@@ -270,7 +270,8 @@ public final class Trials {
       player.setHealth(player.getMaxHealth());
       data.mana = Sys.maxMana(data);
       player.syncData(SoloLeveling.DATA);
-      player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 1.0F, 1.0F);
+      // others nearby hear the rank won; the hunter hears the System's own cue on their screen
+      player.level().playSound(player, player.getX(), player.getY(), player.getZ(), SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 1.0F, 1.4F);
       PacketDistributor.sendToPlayer(player, new Net.SystemMessage(Net.SystemMessage.RANK_UP, trial.rank.ordinal(), REWARD_POINTS));
       Fx.ascend(player, trial.rank.color & 0xFFFFFF, Fx.Rise.RANK);
    }

@@ -23,6 +23,13 @@ import net.minecraft.sounds.SoundEvents;
 final class SystemHud {
    private static final long SLIDE_IN = 350L;
    private static final long STAY = 3800L;
+   /** Typing: letters a second, and how long after the box starts sliding in the first letter shows. */
+   private static final long TYPE_RATE = 60L;
+   private static final long TYPE_START = 150L;
+   // letters typed when the last tick sounded; where last frame's box ended (for the Well Fed label)
+   private static int ticked;
+   private static int boxRight;
+   private static int boxBottom;
    private static final long SLIDE_OUT = 300L;
 
    /** One System box: a heading, the message and a smaller line under it. */
@@ -72,11 +79,12 @@ final class SystemHud {
             Rank rank = ranks[Math.clamp(message.a(), 0, ranks.length - 1)];
             MutableComponent letter = Component.literal(rank.name()).withColor(rank.color & 0xFFFFFF);
             Ceremony.start(Component.translatable("hud.solo_leveling.ceremony.rank"), Component.literal(rank.name()), rank.color, 4.0F);
+            SystemSounds.play(SystemSounds.Cue.RANK_UP);
             push(new Message(
                Component.translatable("system.solo_leveling.rank_up.heading"),
                Component.translatable("system.solo_leveling.rank_up", letter),
                Component.translatable("system.solo_leveling.rank_up.detail"),
-               SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, 1.0F));
+               null, 1.0F));
          }
          case Net.SystemMessage.MASTERY_UP -> {
             Mastery.Weapon[] weapons = Mastery.Weapon.values();
@@ -162,11 +170,12 @@ final class SystemHud {
          case Net.SystemMessage.JOB -> {
             com.sololeveling.Jobs.Job job = com.sololeveling.Jobs.Job.values()[Math.clamp(message.a(), 0, 6)];
             Ceremony.start(Component.translatable("hud.solo_leveling.ceremony.job"), Component.translatable(job.key()), job.color, 2.5F);
+            SystemSounds.play(SystemSounds.Cue.JOB);
             push(new Message(
                Component.translatable("system.solo_leveling.job.heading"),
                Component.translatable("system.solo_leveling.job", Component.translatable(job.key()).withColor(job.color & 0xFFFFFF)),
                Component.translatable(job.key() + ".desc"),
-               SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, 1.0F));
+               null, 1.0F));
          }
          case Net.SystemMessage.PARRY -> {
             CombatHud.flash("hud.solo_leveling.parry", Ui.BRIGHT);
@@ -286,6 +295,7 @@ final class SystemHud {
       SkillBar.render(g, mc);
       CombatHud.render(g, mc, current != null || !QUEUE.isEmpty());
       Ceremony.render(g, mc);
+      WindowFx.renderFold(g);
       messages(g, mc);
    }
 
@@ -364,22 +374,52 @@ final class SystemHud {
          long left = (data.time("fed.until") - now) / 20L;
          Component line = Component.translatable("hud.solo_leveling.fed", Math.round(com.sololeveling.Meals.bonus(fed) * 100.0F),
             left / 60L + ":" + String.format(java.util.Locale.ROOT, "%02d", left % 60L));
-         g.drawString(font, line, x - 6 - font.width(line), y + 5, fed >= 2 ? Ui.GOLD : 0xFF9CF27A, true);
+         int lineX = x - 6 - font.width(line);
+         int lineY = y + 5;
+         // a System box reaching across it: the label steps down under the level box instead
+         if (boxRight > lineX - 4 && boxBottom > y) {
+            lineX = x + w - font.width(line);
+            lineY = y + h + 3;
+         }
+         g.drawString(font, line, lineX, lineY, fed >= 2 ? Ui.GOLD : 0xFF9CF27A, true);
       }
+   }
+
+   /** How long a box holds once in: the usual time, plus the time its text takes to type. */
+   private static long stay(Message m) {
+      return STAY + (length(m.heading()) + length(m.line()) + length(m.detail())) * 1000L / TYPE_RATE;
+   }
+
+   private static int length(Component text) {
+      return text.getString().length();
+   }
+
+   /** The first {@code count} letters of a line, its colours kept. */
+   private static net.minecraft.util.FormattedCharSequence typed(Component text, int count) {
+      net.minecraft.util.FormattedCharSequence all = text.getVisualOrderText();
+      if (count <= 0) {
+         return net.minecraft.util.FormattedCharSequence.EMPTY;
+      }
+      return sink -> {
+         int[] seen = {0};
+         return all.accept((index, style, codePoint) -> seen[0]++ < count && sink.accept(index, style, codePoint));
+      };
    }
 
    private static void messages(GuiGraphics g, Minecraft mc) {
       long now = System.currentTimeMillis();
-      if (current != null && now - startedAt >= SLIDE_IN + STAY + SLIDE_OUT) {
+      if (current != null && now - startedAt >= SLIDE_IN + stay(current) + SLIDE_OUT) {
          current = null;
       }
       if (current == null) {
          current = QUEUE.poll();
          if (current == null) {
+            boxRight = 0;
             return;
          }
          startedAt = now;
-         mc.getSoundManager().play(SimpleSoundInstance.forUI(current.sound(), current.pitch(), 0.7F));
+         SystemSounds.play(current.countTo() > 0 ? SystemSounds.Cue.LEVEL_UP : SystemSounds.forSound(current.sound(), current.pitch()));
+         ticked = 0;
       }
       long t = now - startedAt;
       Font font = mc.font;
@@ -395,10 +435,10 @@ final class SystemHud {
       if (t < SLIDE_IN) {
          float p = 1.0F - (float)t / SLIDE_IN;
          shown = 1.0F - p * p * p;
-      } else if (t < SLIDE_IN + STAY) {
+      } else if (t < SLIDE_IN + stay(m)) {
          shown = 1.0F;
       } else {
-         float p = (float)(t - SLIDE_IN - STAY) / SLIDE_OUT;
+         float p = (float)(t - SLIDE_IN - stay(m)) / SLIDE_OUT;
          shown = 1.0F - p * p;
       }
       int y = hiddenY + Math.round((restY - hiddenY) * shown);
@@ -412,17 +452,26 @@ final class SystemHud {
       g.fill(ix + 11, iy + 5, ix + 13, iy + 15, Ui.BRIGHT);
       g.fill(ix + 11, iy + 17, ix + 13, iy + 19, Ui.BRIGHT);
       int tx = ix + icon + 8;
-      g.drawString(font, m.heading(), tx, y + 5, Ui.CYAN, false);
+      // the text types itself out, a soft tick every few letters
+      int typed = (int)Math.max(0L, (t - TYPE_START) * TYPE_RATE / 1000L);
+      int headLen = length(m.heading());
+      g.drawString(font, typed(m.heading(), typed), tx, y + 5, Ui.CYAN, false);
+      if (typed / 3 > ticked && typed < length(m.heading()) + length(m.line()) + length(m.detail())) {
+         ticked = typed / 3;
+         SystemSounds.play(SystemSounds.Cue.TICK);
+      }
       Component line = m.line();
       if (m.countTo() > 0 && m.countTo() - m.countFrom() > 1) {
          // several levels at once: the number counts up from the old level to the new
          float p = Math.clamp((t - SLIDE_IN) / 700.0F, 0.0F, 1.0F);
          line = Component.translatable("system.solo_leveling.level_up", m.countFrom() + Math.round((m.countTo() - m.countFrom()) * (1.0F - (1.0F - p) * (1.0F - p))));
       }
-      g.drawString(font, line, tx, y + 16, Ui.TEXT, false);
-      g.drawString(font, m.detail(), tx, y + 27, Ui.DIM, false);
+      g.drawString(font, typed(line, typed - headLen), tx, y + 16, Ui.TEXT, false);
+      g.drawString(font, typed(m.detail(), typed - headLen - length(m.line())), tx, y + 27, Ui.DIM, false);
+      boxRight = x + w;
+      boxBottom = y + h;
       // time left, as a line along the bottom edge
-      float left = 1.0F - Math.clamp((float)(t - SLIDE_IN) / STAY, 0.0F, 1.0F);
+      float left = 1.0F - Math.clamp((float)(t - SLIDE_IN) / stay(m), 0.0F, 1.0F);
       int lw = Math.round((w - 2) * left);
       if (lw > 0) {
          g.fill(x + 1, y + h - 2, x + 1 + lw, y + h - 1, Ui.alpha(Ui.BRIGHT, 0xC0));
