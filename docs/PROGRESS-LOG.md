@@ -111,3 +111,6 @@ Look and feel item 3. A pillar-of-light particle and a server-side ascension (ci
 
 ## 2026-12-20: System feel bundle (Solo Leveling 2.27.0)
 Look and feel items 4 to 7 in one install at the owner's ask: layered System sound cues, typed System boxes, unfolding windows, and the Well Fed label moved out of the box's way. The look and feel list is done.
+
+## 2026-12-20: Balance pass (Solo Leveling 2.28.0)
+New measuring run `runBalanceServer` (BalanceSim) fights level-scaled monsters and casts every skill. It showed fights growing from 4 hits at level 10 to 42 at 300 because monster health grows and hunter damage stops. Owner chose: hunter level adds damage, bosses grow like monsters, rewards keep growing past 100, level gaps bite; skill fixes left to the builder. After: 4 hits at every level. Reports in docs/balance/.

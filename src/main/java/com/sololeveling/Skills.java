@@ -444,7 +444,8 @@ public final class Skills {
          target.setDeltaMovement(v.x, Math.max(0.25, v.y + 0.3), v.z);
          target.hurtMarked = true;
       }
-      hurt(player, target, 3.0F + 0.25F * data.rank(Stat.INTELLIGENCE) + 0.5F * level, Skill.GRASP);
+      // a quarter up in the balance pass (2026-12-20): the lowest damage per mana of the damage skills
+      hurt(player, target, 4.0F + 0.3F * data.rank(Stat.INTELLIGENCE) + 0.65F * level, Skill.GRASP);
       ServerLevel world = (net.minecraft.server.level.ServerLevel) player.level();
       for (int i = 1; i <= 8; i++) {
          Vec3 p = target.getEyePosition().lerp(eye, i / 9.0);

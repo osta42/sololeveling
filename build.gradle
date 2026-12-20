@@ -19,6 +19,14 @@ neoForge {
             systemProperty 'sololeveling.selftest', 'true'
             loadedMods = [mods.solo_leveling]
         }
+        // the balance pass's measuring run (BalanceSim): fights and skill casts at levels 10 to 300, report in docs/balance/measured.md
+        balanceServer {
+            type = 'gameTestServer'
+            gameDirectory = project.file('run/balance')
+            systemProperty 'sololeveling.selftest', 'true'
+            systemProperty 'sololeveling.balance', project.file('docs/balance/measured.md').absolutePath
+            loadedMods = [mods.solo_leveling]
+        }
         // dev tool: builds the Spire's eight landscapes (SpireLandscapes) and saves them into src/main/resources as templates
         landscapesServer {
             type = 'gameTestServer'

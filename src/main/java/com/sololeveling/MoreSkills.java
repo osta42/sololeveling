@@ -141,7 +141,8 @@ public final class MoreSkills {
    public static final double LANCE_RANGE = 20.0;
 
    public static float lanceDamage(int intelligence, int level) {
-      return 5.0F + 0.6F * intelligence + level;
+      // trimmed a tenth in the balance pass (2026-12-20): it led every damage skill on damage per mana
+      return 4.5F + 0.54F * intelligence + 0.9F * level;
    }
 
    public static double rimeRadius(int level) {
@@ -156,8 +157,9 @@ public final class MoreSkills {
       return 5 + (level - 1) / 3;
    }
 
-   public static float fanDamage(int level) {
-      return 2.0F + 0.25F * level;
+   /** Each arrow: grows with Perception, as Arcane Lance grows with Intelligence (balance pass, 2026-12-20). */
+   public static float fanDamage(int level, int perception) {
+      return 2.0F + 0.25F * level + 0.08F * perception;
    }
 
    public static int markTicks(int level) {
@@ -785,7 +787,7 @@ public final class MoreSkills {
          float offset = -spread / 2.0F + spread * i / (count - 1);
          Arrow arrow = new Arrow(player.level(), player, new ItemStack(Items.ARROW), null);
          arrow.pickup = AbstractArrow.Pickup.CREATIVE_ONLY;
-         arrow.setBaseDamage(fanDamage(level));
+         arrow.setBaseDamage(fanDamage(level, Sys.data(player).rank(Stat.PERCEPTION)));
          arrow.shootFromRotation(player, player.getXRot(), player.getYRot() + offset, 0.0F, 2.8F, 1.0F);
          player.level().addFreshEntity(arrow);
          arrows.add(arrow);
@@ -884,7 +886,8 @@ public final class MoreSkills {
             continue;
          }
          target.invulnerableTime = 0;
-         Skills.hurt(player, target, 3.0F + level, Skill.BREAKING_ROAR);
+         // half again in the balance pass (2026-12-20): a boss skill hit softer than the general Sundering Line
+         Skills.hurt(player, target, 4.5F + 1.5F * level, Skill.BREAKING_ROAR);
          Combat.addPosture(target, Combat.maxPosture(target) * (boss(target) ? 0.5F : 1.0F) + 1.0F, player);
          target.knockback(0.6, -to.x, -to.z);
          hit++;

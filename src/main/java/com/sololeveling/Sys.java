@@ -42,11 +42,12 @@ public final class Sys {
    }
 
    /**
-    * The level's XP need as rewards measure it (a boss's share, the daily quest). It stops growing at the soft cap, or
-    * those rewards would keep pace with the steep levels and there would be no limit.
+    * The level's XP need as rewards measure it (a boss's share, the daily quest, a gate, a Spire floor). It grows with the
+    * level past the soft cap too (owner's balance quiz, 2026-12-20: "rewards keep growing"), so quests and bosses stay
+    * worth about the same share of a level at any level; only monster kills, capped at 100 XP, fall behind.
     */
    public static long rewardBasis(int level) {
-      return xpForLevel(Math.min(level, SOFT_CAP));
+      return xpForLevel(level);
    }
 
    /** The hunter's rank. */

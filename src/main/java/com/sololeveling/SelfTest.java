@@ -62,13 +62,16 @@ public final class SelfTest {
          LOG.error("[sololeveling selftest] crashed", t);
       }
       LOG.info("[sololeveling selftest] {}: {} passed, {} failed", this.failed == 0 ? "PASSED" : "FAILED", this.passed, this.failed);
-      finished = true;
+      if (!this.balanceRunning) {
+         finished = true;
+      }
    }
 
    private static volatile boolean finished;
+   private boolean balanceRunning;
 
    /** A 1.21.1 game-test server refuses to start without a test, and stops when its tests end: this one ends when the self-test has. */
-   @net.minecraft.gametest.framework.GameTest(templateNamespace = SoloLeveling.MODID, template = "selftest", timeoutTicks = 1200)
+   @net.minecraft.gametest.framework.GameTest(templateNamespace = SoloLeveling.MODID, template = "selftest", timeoutTicks = 100000)
    @net.neoforged.neoforge.gametest.PrefixGameTestTemplate(false)
    public static void waitForSelfTest(net.minecraft.gametest.framework.GameTestHelper helper) {
       helper.succeedWhen(() -> {
@@ -79,6 +82,13 @@ public final class SelfTest {
    }
 
    private void run(ServerLevel level) {
+      String balance = System.getProperty("sololeveling.balance", "");
+      if (!balance.isEmpty()) {
+         // the balance pass's measuring run (runBalanceServer): fights over many ticks, then writes its report
+         this.balanceRunning = true;
+         new BalanceSim(level, java.nio.file.Path.of(balance), () -> finished = true).start();
+         return;
+      }
       String landscapes = System.getProperty("sololeveling.landscapes", "");
       if (!landscapes.isEmpty()) {
          // the landscape builder's run (runLandscapesServer): build and save the Spire's landscapes, nothing else
@@ -136,8 +146,13 @@ public final class SelfTest {
       data.xp = 0L;
       this.check("past 100 every level costs 3% more (" + Sys.xpForLevel(200) + ", " + Sys.xpForLevel(300) + ")", Sys.xpForLevel(100) == 10171L
          && Sys.xpForLevel(101) == Math.round(10171.0 * 1.03) && Sys.xpForLevel(200) > 190_000L && Sys.xpForLevel(300) > 3_500_000L && Sys.xpForLevel(998) > 0L);
-      this.check("boss and quest rewards stop growing at 100", Sys.rewardBasis(500) == Sys.xpForLevel(100)
-         && Events.killXp(Events.Category.BOSS, 300.0F, 500) == Events.killXp(Events.Category.BOSS, 300.0F, 100));
+      // the balance pass (2026-12-20): a hunter's level adds to their damage; creatures above them hit harder
+      this.check("a hunter's level adds 3.2% damage a level past 10", Mobs.hunterDamage(10) == 1.0 && Math.abs(Mobs.hunterDamage(100) - 3.88) < 1.0E-9);
+      this.check("a creature hits 5% harder per level above the hunter, at most double, never softer",
+         Math.abs(Mobs.gapDamage(60, 50) - 1.5) < 1.0E-9 && Mobs.gapDamage(200, 50) == 2.0 && Mobs.gapDamage(40, 50) == 1.0 && Mobs.gapDamage(0, 50) == 1.0);
+      this.check("bosses grow as fast as other monsters", Mobs.BOSS_HEALTH_PER_LEVEL == Mobs.HEALTH_PER_LEVEL);
+      this.check("boss and quest rewards keep growing past 100", Sys.rewardBasis(200) == Sys.xpForLevel(200)
+         && Events.killXp(Events.Category.BOSS, 300.0F, 200) > Events.killXp(Events.Category.BOSS, 300.0F, 100));
 
       // stats
       double baseHealth = player.getAttributeValue(Attributes.MAX_HEALTH);
@@ -567,12 +582,15 @@ public final class SelfTest {
    /** Phase 3: unlocks, slots, casting, costs, levels, runes and passives. */
    private void skills(ServerLevel level, FakePlayer player, PlayerData data) {
       Skills.Skill q = Skills.Skill.QUICKSTEP;
+      // a clean slate: rewards now grow with the level, so earlier checks may have levelled this hunter and filled slots
+      data.extra = new net.minecraft.nbt.CompoundTag();
       Sys.setLevel(player, 4);
       Skills.fillSlots(player, 1);
       this.check("no skill before level 5", Skills.level(data, q) == 0 && Skills.slot(data, 0) == null && !Skills.cast(player, q));
       Sys.setLevel(player, 30);
       Skills.fillSlots(player, 4);
-      this.check("the first four skills fill the slots", Skills.slot(data, 0) == q && Skills.slot(data, 1) == Skills.Skill.GRASP
+      this.check("the first four skills fill the slots (" + Skills.slot(data, 0) + " " + Skills.slot(data, 1) + " " + Skills.slot(data, 2) + " " + Skills.slot(data, 3) + ")",
+         Skills.slot(data, 0) == q && Skills.slot(data, 1) == Skills.Skill.GRASP
          && Skills.slot(data, 2) == Skills.Skill.REND && Skills.slot(data, 3) == Skills.Skill.DREAD);
       Skills.assign(player, 0, Skills.Skill.VEIL.ordinal());
       this.check("assigning replaces the slot", Skills.slot(data, 0) == Skills.Skill.VEIL);
@@ -670,8 +688,12 @@ public final class SelfTest {
       this.check("Veil casts", Skills.cast(player, Skills.Skill.VEIL) && Skills.veiled(player));
       cow.setHealth(cow.getMaxHealth());
       cow.invulnerableTime = 0;
+      // the hits before may have broken its posture now that a hunter's level adds to them: a stagger adds half again
+      Combat.endStagger(cow);
       cow.hurt(level.damageSources().playerAttack(player), 2.0F);
-      this.check("the strike from the Veil hits harder (" + (cow.getMaxHealth() - cow.getHealth()) + ")", Math.abs(cow.getMaxHealth() - cow.getHealth() - 2.0F * Skills.veilStrike(1)) < 1.0E-4);
+      // the hunter's level raises it too
+      this.check("the strike from the Veil hits harder (" + (cow.getMaxHealth() - cow.getHealth()) + " at level " + Sys.data(player).level + ")",
+         Math.abs(cow.getMaxHealth() - cow.getHealth() - 2.0F * Skills.veilStrike(1) * Mobs.hunterDamage(Sys.data(player).level)) < 1.0E-3);
       this.check("and ends it", !Skills.veiled(player));
       cow.discard();
       zombie.discard();
@@ -731,11 +753,16 @@ public final class SelfTest {
       java.util.function.BiFunction<Double, Double, net.minecraft.world.entity.animal.Cow> cowAt = (dx, dz) -> {
          var c = target(level, player);
          c.setPos(player.getX() + dx, player.getY(), player.getZ() + dz);
+         // deep health: a level-100 hunter's blow (the level adds to it) must not kill what a check watches
+         c.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(400.0);
+         c.setHealth(400.0F);
          return c;
       };
       java.util.function.BiFunction<Double, Double, Zombie> zombieAt = (dx, dz) -> {
          Zombie z = EntityType.ZOMBIE.create(level);
          z.setPos(player.getX() + dx, player.getY(), player.getZ() + dz);
+         z.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(400.0);
+         z.setHealth(400.0F);
          level.addFreshEntity(z);
          return z;
       };
@@ -1056,7 +1083,7 @@ public final class SelfTest {
       long basis = Sys.rewardBasis(50);
       this.check("a job level pays 2% of a hunter level plus 0.2% per job level, to 10%", JobsPlus.xp(1.0, 0, 50) == Math.round(basis * 0.02)
          && JobsPlus.xp(1.0, 10, 50) == Math.round(basis * 0.04) && JobsPlus.xp(1.0, 90, 50) == Math.round(basis * 0.10)
-         && JobsPlus.xp(1.0, 10, 500) == JobsPlus.xp(1.0, 10, 100));
+         && JobsPlus.xp(1.0, 10, 200) == Math.round(Sys.rewardBasis(200) * 0.04));
       if (!JobsPlus.loaded()) {
          this.check("without Jobs+ the link does nothing", JobsPlus.poll(player) == 0L);
          return;
@@ -1093,8 +1120,8 @@ public final class SelfTest {
    private void hunts(ServerLevel level, FakePlayer player, PlayerData data) {
       this.check("a mark is well above the hunter, a calamity further", Hunts.levelFor(50, Hunts.MARKED) == 61 && Hunts.levelFor(50, Hunts.CALAMITY) == 73
          && Hunts.levelFor(999, Hunts.CALAMITY) == Mobs.MAX_LEVEL);
-      this.check("a hunt pays a share of a level, a calamity more, flat past 100", Hunts.reward(50, Hunts.MARKED) > 0L
-         && Hunts.reward(50, Hunts.CALAMITY) > 2L * Hunts.reward(50, Hunts.MARKED) && Hunts.reward(500, Hunts.MARKED) == Hunts.reward(100, Hunts.MARKED));
+      this.check("a hunt pays a share of a level, a calamity more, growing past 100", Hunts.reward(50, Hunts.MARKED) > 0L
+         && Hunts.reward(50, Hunts.CALAMITY) > 2L * Hunts.reward(50, Hunts.MARKED) && Hunts.reward(200, Hunts.MARKED) > Hunts.reward(100, Hunts.MARKED));
       this.check("every fourth hunt is a calamity, from level 20", Hunts.calamityDue(3, 20) && Hunts.calamityDue(7, 50) && !Hunts.calamityDue(3, 19)
          && !Hunts.calamityDue(2, 50) && !Hunts.calamityDue(0, 50));
       this.check("compass points", Hunts.compass(0, 0, 0, -10) == 0 && Hunts.compass(0, 0, 10, 0) == 2 && Hunts.compass(0, 0, 0, 10) == 4
