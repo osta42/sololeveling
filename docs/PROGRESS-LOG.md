@@ -114,3 +114,6 @@ Look and feel items 4 to 7 in one install at the owner's ask: layered System sou
 
 ## 2026-12-20: Balance pass (Solo Leveling 2.28.0)
 New measuring run `runBalanceServer` (BalanceSim) fights level-scaled monsters and casts every skill. It showed fights growing from 4 hits at level 10 to 42 at 300 because monster health grows and hunter damage stops. Owner chose: hunter level adds damage, bosses grow like monsters, rewards keep growing past 100, level gaps bite; skill fixes left to the builder. After: 4 hits at every level. Reports in docs/balance/.
+
+## 2026-12-20: Bugs and loose ends (Solo Leveling 2.29.0, Hollow Crown 0.3.1)
+Owner approved all seven. Stats checked and found working (the old note was wrong). SpawnWatch logs the unexplained levitation on spawn. 13 Legendary Monsters creatures are elites. /locate and maps skip refused structures. Flaky Grasp and ride checks fixed. Docs corrected, fog pictures noted. 24 stale branches deleted; build-camps and camp-look kept because they hold the owner's locked camp look, never merged.

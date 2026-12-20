@@ -18,7 +18,7 @@ The world's other terrain is untouched. Tectonic and Terralith make the world; H
 | The range | 1,500 to 800 | An irregular horseshoe of mountains, not a ring: Frost, Ember, Verdant, and the Royal Pass opening in the west. |
 | Valley | 800 to 300 | Golden autumn forest, rivers, several separate lakes, abandoned camps and settlements. Beautiful and deadly. |
 | Palace | 300 to the Spire | Empty, abandoned palace grounds behind a wall with four gates. |
-| The Spire | centre | White marble and gold tower, about 600 blocks tall and 140 across at the base: a hollow shell with a hall; its 40 floors are elsewhere. |
+| The Spire | centre | White marble and gold tower, about 280 blocks from the hall floor to the tip (10 tiers of 22 and a 60-block crown) and about 104 across at the plaza: a hollow shell with a hall; its 40 floors are elsewhere. |
 
 Nobody lives anywhere in the region.
 
@@ -64,6 +64,7 @@ Each entrance has a built-in route that ends at one of the palace's four gates.
 - A corpse left in the fog is moved to its edge.
 - Ender pearls do not carry a hunter through it.
 - A plain version must work without shaders; tuned versions for a couple of supported shaders come later. Distant Horizons is supported as a bonus, never required, and must not show the region through the fog.
+- **The fog pictures, looked at 2026-12-20** (`hollowcrown/run/shots/screenshots/hc-fog-*.png`, taken 2026-12-17; the fog code has not changed since): from outside the wall reads well, a soft white dome of cloud over green land, dark navy at night, and it thins cleanly while lifting. Inside it the ash plain fades to grey at a short distance, as meant. Two things look weak: from high above (`hc-fog-from-above.png`) the fog covers only a patch near the camera, so the region shows as a flat square slab with straight, sheer edges; and inside the fog lifted (`hc-fog-inside.png`) the Greywaste is a very flat pale plain of dead trees and rock piles. Neither changed in this pass; both are for the owner's Hollow Crown polish.
 
 ## Camps and travel
 Camp and Spire rules were worked out with the owner on 2026-12-16 and 17 and replace the earlier, thinner version. Like the raid design (docs/RAIDS.md) they are open to improvement; numbers are placeholders. *(Claude)* marks a suggestion of Claude's the owner accepted in general ("go with your recommendations") without discussing it.
@@ -131,7 +132,7 @@ Building shelters and fighting positions along the way is wanted. Roads and trai
 
 ## The Spire
 **The tower**
-- A hollow shell about 600 blocks tall with one room: the ground-floor hall. Nothing else inside is loaded or walkable, for performance. A sealed stairwell and an open shaft above the hall are for show.
+- A hollow shell about 280 blocks tall with one room: the ground-floor hall. Nothing else inside is loaded or walkable, for performance. A sealed stairwell and an open shaft above the hall are for show.
 - The outside lights up with progress, so the valley can see how far the world has climbed.
 - Concept of the hall: white marble and gold, dark and empty, with the System's crystal over a round dais as the only light. The teleport menu opens at the dais.
 

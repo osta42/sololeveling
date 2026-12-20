@@ -132,6 +132,11 @@ public final class Proof {
          line(out, String.format("%s%s %d %016x %d %.1f", site.name, site.ours ? "*" : "", chunks.size(), hash, highest, ms));
       }
       this.falls(level, out);
+      // /locate and explorer maps must point where a structure can really stand: never inside the region
+      BlockPos village = level.findNearestMapStructure(net.minecraft.tags.StructureTags.VILLAGE, BlockPos.ZERO, 100, false);
+      line(out, village == null ? "locate village from the centre: none found within 100 chunks"
+         : String.format("locate village from the centre: %d %d, outside the region: %s", village.getX(), village.getZ(),
+            !Region.noStructures(new net.minecraft.world.level.ChunkPos(village))));
       line(out, "sites marked * are inside the region and must match between seeds");
    }
 
