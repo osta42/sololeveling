@@ -1,0 +1,6 @@
+{
+  "title": "control_tree",
+  "icon": { "type": "item", "data": { "item": "minecraft:book" } },
+  "background": { "texture": "minecraft:textures/block/stone.png", "width": 16, "height": 16, "position": "tile" },
+  "unlocked_by_default": true
+}

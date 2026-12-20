@@ -64,5 +64,13 @@ dependencies {
             'libs/arc-neoforge-21.2.7.jar', 'libs/itemrestrictions-neoforge-21.1.0.jar', 'libs/uilib-neoforge-21.1.2.jar')
     }
 }
+// -PwithPuffish runs with Puffish Skills (copied into libs/ from the pack, not committed); the self-test's stand-in trees then test the link for real
+dependencies {
+    if (project.hasProperty('withPuffish')) {
+        runtimeOnly files('libs/puffish_skills-0.19.2-1.21-neoforge.jar')
+    }
+}
+// the self-test's stand-in trees stay out of the jar
+tasks.named('jar') { exclude 'datapacks/selftest_trees/**' }
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8'; options.compilerArgs += ['-Xmaxerrs', '2000'] }
 tasks.matching { it.name == 'runSpireClient' }.configureEach { dependsOn ':hollowcrown:classes' }

@@ -74,6 +74,8 @@ public final class Net {
       /** a = job ordinal: the job is theirs. */
       public static final int JOB = 15;
       // 16 to 19 were the shade boxes (cut 2026-12-17).
+      /** a = tree kind (PuffishLink.CLASS, WEAPON or OTHER), b = points left to spend: a System level brought a skill tree point. */
+      public static final int TREE_POINT = 30;
       /** HUD only: a blow was parried. */
       public static final int PARRY = 20;
       /** HUD only: the enemy was staggered. */

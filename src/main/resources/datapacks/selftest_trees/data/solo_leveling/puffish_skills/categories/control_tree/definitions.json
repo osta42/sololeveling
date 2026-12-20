@@ -1,0 +1,7 @@
+{
+  "test_skill": {
+    "title": "Test skill",
+    "icon": { "type": "item", "data": { "item": "minecraft:stone" } },
+    "rewards": []
+  }
+}
