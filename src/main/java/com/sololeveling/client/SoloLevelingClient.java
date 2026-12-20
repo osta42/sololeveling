@@ -167,6 +167,10 @@ public class SoloLevelingClient {
       // every boss bar in the System's look, claimed before the boss mods draw their own
       NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.HIGHEST, net.neoforged.neoforge.client.event.CustomizeGuiOverlayEvent.BossEventProgress.class,
          BossBars::onBar);
+      // the title and loading screens in the System's look
+      NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.ScreenEvent.Opening.class, SystemTitleScreen::onOpening);
+      NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.RenderFrameEvent.Pre.class,
+         event -> SystemLoadingOverlay.swap(net.minecraft.client.Minecraft.getInstance()));
       NeoForge.EVENT_BUS.addListener(ClientPlayerNetworkEvent.LoggingOut.class, event -> {
          SystemHud.clear();
          PartyClient.clear();
