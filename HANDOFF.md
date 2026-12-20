@@ -33,7 +33,7 @@ Checked on disk 2026-12-19 00:08:
 - The Spire in a world made before the tower fix stays under the palace hill: use a new world.
 - **Arcane Glow 1.0.0.**
 - **Cataclysm:** ruined citadel, frosted prison and burning arena switched off in `config/cristellib/cataclysm/structure_toggle_config.json5` (owner's choice: Spire bosses only in the Spire; backup `backups/config-cataclysm-toggle-20261217`). Untested: whether the Spire can still place those arenas with the toggle off. If a boss floor shows the placeholder arena, that is why.
-- Pack changes: Lootr added; Create, Integrated Dungeons and Integrated API disabled (`.jar.disabled`); ModernFix added; Structory Towers swapped for its 1.21.x build; Every Compat, Supplementaries and Moonlight added (BetterDeco needs them); `simulationDistance` 8.
+- Pack changes: **Streams Reflowing disabled** (2026-12-19, owner's yes, `.jar.disabled`; config backup `backups/before-streams-off-20261219-2107`) as the suspect for floating trees and dirt; Lootr added; Create, Integrated Dungeons and Integrated API disabled (`.jar.disabled`); ModernFix added; Structory Towers swapped for its 1.21.x build; Every Compat, Supplementaries and Moonlight added (BetterDeco needs them); `simulationDistance` 8.
 - The pack reaches the title screen (2026-12-16). **No world has been played with the 1.21.1 pack yet.**
 - Only the lead session installs into the pack from now on, so two sessions never write to `mods` at once.
 
@@ -88,6 +88,7 @@ Checked on disk 2026-12-19 00:08:
 
 
 ## 6. Known problems
+- **Floating trees and dirt (2026-12-19, screenshot at -12640, 8171):** leaf clumps float in the sky with no trunks and loose dirt lies on the slopes, likely the same fault as the Spire's dirt ring. Streams Reflowing (reshapes finished chunks for rivers) disabled to test in a fresh world; C2ME and Tectonic next if it persists.
 - **First play (2026-12-18, `New World (2)`):** the Spire's top is not drawn and a dirt ring seems to float round its base. The save holds the whole tower (end rod at y 453, read from the region files) and no floating dirt was found in the columns read, so it looks client-side (Iris shaders, Sodium, culling mods). Waiting on the owner's screenshots. Also seen: purple particles and floating on spawn, likely from logging in on the tower at y 328.
 - **Flaky test:** the two Grasp checks in the server self-test fail in about 2 of 5 runs. Likely leftover Spire blocks at the origin.
 - A System box at the top centre can cover the meal bonus label.
