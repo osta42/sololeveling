@@ -34,7 +34,7 @@ Checked on disk 2026-12-19 21:25:
 - The Spire in a world made before the tower fix stays under the palace hill: use a new world.
 - **Arcane Glow 1.0.0.**
 - **Cataclysm:** ruined citadel, frosted prison and burning arena switched off in `config/cristellib/cataclysm/structure_toggle_config.json5` (owner's choice: Spire bosses only in the Spire; backup `backups/config-cataclysm-toggle-20261217`). Untested: whether the Spire can still place those arenas with the toggle off. If a boss floor shows the placeholder arena, that is why.
-- Pack changes: **Infinity Cave removed** (2026-12-19, owner: "just remove it"; `.jar.disabled`). Streams Reflowing was disabled and **re-enabled** on 2026-12-19 (it was not the cause of the floating land); Lootr added; Create, Integrated Dungeons and Integrated API disabled (`.jar.disabled`); ModernFix added; Structory Towers swapped for its 1.21.x build; Every Compat, Supplementaries and Moonlight added (BetterDeco needs them); `simulationDistance` 8.
+- Pack changes: **Nullscape and c2me disabled, Jade blocks only, Punchy Better Combat compat on, Solo Leveling 2.13.1** (2026-12-19 23:08, backup `backups/before-clash-fixes-20261219-2308`). **Infinity Cave removed** (2026-12-19, owner: "just remove it"; `.jar.disabled`). Streams Reflowing was disabled and **re-enabled** on 2026-12-19 (it was not the cause of the floating land); Lootr added; Create, Integrated Dungeons and Integrated API disabled (`.jar.disabled`); ModernFix added; Structory Towers swapped for its 1.21.x build; Every Compat, Supplementaries and Moonlight added (BetterDeco needs them); `simulationDistance` 8.
 - The pack reaches the title screen (2026-12-16). **No world has been played with the 1.21.1 pack yet.**
 - Only the lead session installs into the pack from now on, so two sessions never write to `mods` at once.
 
@@ -96,7 +96,7 @@ Checked on disk 2026-12-19 21:25:
 - Next checklist sections, one quiz each: Nether/End, enchanting, skills, dungeons, non-combat, mounts, world, performance, presentation.
 
 **Polish pass (owner's quiz, 2026-12-19):** four kinds, done **hardest first**: (1) pack-wide fit, (2) look and feel, (3) balance and numbers, (4) bugs and loose ends. Way of working: **a short list, the owner approves or strikes, then build** in small installs. All 8 pack-wide fit items approved, in the order they will be built (hardest first):
-1. **Clash audit:** duplicates and clashes across the 222 mods (same mob or structure twice, overlapping HUDs, configs fighting ours); a list of what to turn off, for the owner's yes.
+1. **Clash audit: done 2026-12-19** (`docs/CLASH-AUDIT.md`): Nullscape and c2me disabled, Jade blocks only, Punchy's Better Combat compat on, level box top right, "Ashen Lich" (Solo Leveling 2.13.1, installed).
 2. **Boss bars in System style** for Cataclysm, Legendary Monsters, Mowzie's and BOMD bosses, with level and rank.
 3. **Title screen, loading screen, window title** in System style, in our own code (no download).
 4. **System loot in dungeons:** Skill Scrolls, runes, mana items by land level, through loot modifiers.

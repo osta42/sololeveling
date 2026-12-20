@@ -19,3 +19,14 @@
 - Overworld terrain: settled by the Hollow Crown overlay (Tectonic + Terralith); Infinity Cave removed.
 - Better Snowy Biome: its terrain is overridden, but its 73 snowy-biome changes still apply. Keep.
 - Structory is for 1.21 (pack formats 48 to 107), despite "26.2" in the file name.
+
+## Owner's answers and what was done (2026-12-19 23:08)
+Backup: `backups/before-clash-fixes-20261219-2308` (the changed jars, `config/jade`, `config/punchy`).
+- 1 End: **Nullscape disabled** (`.jar.disabled`). Stellarity owns the End. Not yet seen in a fresh End.
+- 2 Level box: **moved to the top right** (owner's choice), below the effect icons while there are any (2.13.1). Minecraft's own tutorial and advancement pop-ups can still cover it while shown; polish item 6 handles pop-ups.
+- 3 Jade: **creatures hidden** (`config/jade/jade.json` `displayEntities: false`); blocks still show.
+- 4 Punchy Moves: **Punchy's own `bettercombatCompat` turned on** (it was off), and its two sword-inspect keys (J, G) **unbound**: they sat on the Jobs+ and Curios keys. Still to play-test.
+- 5 c2me: **disabled for a test.** Keep it out if the spawn lag goes away.
+- 6 Liches: only Threateningly Mobs' was a plain "Lich" (Graveyard's is "Corrupted Champion", BOMD's "Night Lich"). **Renamed "Ashen Lich"** through an always-on client pack, `resourcepacks/names` in Solo Leveling (2.13.1).
+- 7 Waystones and 8 both witch huts: **kept** (not ticked).
+- Not ticked but worth knowing: the HUD's left column (trial, hunt, raid, party boxes) also starts at the top left, where Xaero's minimap is.
