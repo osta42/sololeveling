@@ -16,14 +16,11 @@ public enum Stat {
       new Bonus("minecraft:generic.movement_speed", 0.0025, Operation.ADD_MULTIPLIED_BASE),
       new Bonus("minecraft:generic.attack_speed", 0.004, Operation.ADD_MULTIPLIED_BASE),
       new Bonus("spell_engine:evasion_chance", 0.2, Operation.ADD_VALUE))),
-   INTELLIGENCE(0xFF55AAFF, List.of(
-      new Bonus("spell_power:arcane", 0.008, Operation.ADD_MULTIPLIED_BASE),
-      new Bonus("spell_power:fire", 0.008, Operation.ADD_MULTIPLIED_BASE),
-      new Bonus("spell_power:frost", 0.008, Operation.ADD_MULTIPLIED_BASE),
-      new Bonus("spell_power:healing", 0.008, Operation.ADD_MULTIPLIED_BASE),
-      new Bonus("spell_power:lightning", 0.008, Operation.ADD_MULTIPLIED_BASE),
-      new Bonus("spell_power:soul", 0.008, Operation.ADD_MULTIPLIED_BASE),
-      new Bonus("spell_power:haste", 0.003, Operation.ADD_MULTIPLIED_BASE))),
+   // Intelligence multiplies the spell power a hunter already has from gear and enchantments, in every school, so it
+   // counts at every stage (owner, 2026-12-19: tie the spell mods to System stats). Spell Power's base is only 1.0, so a
+   // share of the base, as before, came to half a point at rank 60.
+   INTELLIGENCE(0xFF55AAFF, schools(0.008, List.of(
+      new Bonus("spell_power:haste", 0.003, Operation.ADD_MULTIPLIED_BASE)))),
    PERCEPTION(0xFFFFAA55, List.of(
       new Bonus("ranged_weapon:damage", 0.008, Operation.ADD_MULTIPLIED_BASE),
       new Bonus("ranged_weapon:haste", 0.003, Operation.ADD_MULTIPLIED_BASE),
@@ -52,5 +49,21 @@ public enum Stat {
    }
 
    public record Bonus(String attribute, double perRank, Operation operation) {
+   }
+
+   /** Spell Power's schools (1.6.0). Absent ones are skipped like any other attribute. */
+   private static final class Schools {
+      static final String[] ALL = {"arcane", "fire", "frost", "healing", "lightning", "soul",
+         "air", "blood", "earth", "holy", "nature", "shadow", "unholy", "water"};
+   }
+
+   /** A bonus to every spell school, multiplying the total, followed by {@code others}. */
+   static List<Bonus> schools(double perRank, List<Bonus> others) {
+      List<Bonus> list = new java.util.ArrayList<>();
+      for (String school : Schools.ALL) {
+         list.add(new Bonus("spell_power:" + school, perRank, Operation.ADD_MULTIPLIED_TOTAL));
+      }
+      list.addAll(others);
+      return List.copyOf(list);
    }
 }

@@ -116,7 +116,8 @@ public final class Mastery {
       } else if (!path.contains("pickaxe") && (stack.is(ItemTags.AXES) || path.endsWith("axe"))) {
          return Weapon.AXE;
       }
-      return null;
+      // a weapon with an odd name: Better Combat's category, when it gives one
+      return BetterCombatLink.weapon(stack);
    }
 
    private static boolean has(String path, String... words) {

@@ -360,6 +360,48 @@ public final class SelfTest {
       Combat.endStagger(cow);
       cow.discard();
 
+      // ---- combat harmony (owner, 2026-12-19): boss tuning file, Better Combat categories, spell power
+      try (var reader = level.getServer().getResourceManager().openAsReader(BossCombat.FILE)) {
+         BossCombat.load(net.minecraft.util.GsonHelper.parse(reader));
+      } catch (Exception e) {
+         BossCombat.load(new com.google.gson.JsonObject());
+      }
+      var ignis = BossCombat.line(net.minecraft.resources.ResourceLocation.parse("cataclysm:ignis"));
+      this.check("the boss tuning sheet lists 19 bosses at the built numbers (" + BossCombat.listed() + ")", BossCombat.listed() == 19
+         && ignis != null && ignis.posture() == 1.5F && ignis.staggerTicks() == Combat.BOSS_STAGGER_TICKS && ignis.staggerable());
+      var warden = net.minecraft.world.entity.EntityType.WARDEN.create(level);
+      this.check("a boss with no line keeps the built posture and stagger (" + Combat.maxPosture(warden) + ")",
+         Math.abs(Combat.maxPosture(warden) - 472.5F) < 0.01F && Combat.staggerTicks(warden) == Combat.BOSS_STAGGER_TICKS
+         && Combat.staggerTicks(zombie) == Combat.STAGGER_TICKS);
+      var tuned = new com.google.gson.JsonObject();
+      var bosses = new com.google.gson.JsonObject();
+      var line = new com.google.gson.JsonObject();
+      line.addProperty("posture", 2.0F);
+      line.addProperty("stagger_seconds", 1.0F);
+      bosses.add("minecraft:zombie", line);
+      tuned.add("bosses", bosses);
+      BossCombat.load(tuned);
+      this.check("a line sets a creature's posture and stagger", Math.abs(Combat.maxPosture(zombie) - 54.0F) < 0.01F && Combat.staggerTicks(zombie) == 20);
+      line.addProperty("staggerable", false);
+      BossCombat.load(tuned);
+      Combat.addPosture(zombie, 500.0F, player);
+      this.check("a creature marked not staggerable takes no posture", !Combat.staggered(zombie) && Combat.posture(zombie) == 0.0F);
+      try (var reader = level.getServer().getResourceManager().openAsReader(BossCombat.FILE)) {
+         BossCombat.load(net.minecraft.util.GsonHelper.parse(reader));
+      } catch (Exception e) {
+         BossCombat.load(new com.google.gson.JsonObject());
+      }
+      this.check("Better Combat categories name weapons", BetterCombatLink.weaponOf("claymore") == Mastery.Weapon.SWORD
+         && BetterCombatLink.weaponOf("heavy_axe") == Mastery.Weapon.AXE && BetterCombatLink.weaponOf("glaive") == Mastery.Weapon.POLEARM
+         && BetterCombatLink.weaponOf("mace") == Mastery.Weapon.BLUNT && BetterCombatLink.weaponOf("twin_blade") == Mastery.Weapon.DUAL
+         && BetterCombatLink.weaponOf("sickle") == Mastery.Weapon.DAGGER && BetterCombatLink.weaponOf("staff") == null
+         && BetterCombatLink.weaponOf(null) == null);
+      this.check("without Better Combat no hit is a finisher", !BetterCombatLink.finisher(player));
+      long schools = Stat.INTELLIGENCE.bonuses.stream().filter(b -> b.attribute().startsWith("spell_power:") && !b.attribute().endsWith("haste")
+         && b.operation() == net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL).count();
+      long mage = Jobs.Job.MAGE.bonuses.stream().filter(b -> b.operation() == net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL).count();
+      this.check("Intelligence and the Mage multiply all 14 spell schools (" + schools + ", " + mage + ")", schools == 14 && mage == 14);
+
       // ---- dodge
       long now = level.getGameTime();
       Sys.respec(player);
