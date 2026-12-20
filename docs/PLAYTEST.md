@@ -39,6 +39,7 @@ Everything that has to be checked by a person in the real pack. The self-tests c
 - [ ] Menus (2.20.0): pause, options, world list, create world, server list and mod config screens use System buttons, sliders and text boxes; text reads well on them; the menu background is dark navy with a faint grid
 - [ ] Containers (2.21.0): inventory, chests, furnace, creative tabs, backpacks, cooking pot and other modded containers are navy with blue slots; titles read light; hovered slot glows cyan; no icon or item art inside a container came out blue by mistake
 - [ ] HUD (2.22.0): hotbar, selection frame, offhand box, XP bar, horse jump bar and effect boxes in System navy and cyan; items read clearly in the hotbar; XP number cyan
+- [ ] Mod screens (2.23.0): skill trees (class, weapon) show the System void background, cyan frames and lines, real icons; advancements screen frames and tabs in System colours; Quark crate, feeding trough, Supplementaries pulley, IPN sort buttons, Curios buttons, Sophisticated Storage barrel screens look right and nothing in them turned blue by mistake
 - [ ] Boss bars in System style (2.13.2): each boss mod's bar shows level, rank and posture, and its old bar is gone
 - [ ] Each boss mod's bosses (Cataclysm, Legendary Monsters, Mowzie's, BOMD): does a stagger break their attacks or make them easy? Tune in `data/solo_leveling/boss_combat.json` and set `tested: true`
 

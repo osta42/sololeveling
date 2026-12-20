@@ -24,7 +24,7 @@ public class TextureImageMixin {
    private static void solo_leveling$recolour(ResourceManager manager, ResourceLocation id, CallbackInfoReturnable<?> cir) {
       if (SystemRecolour.wantsTexture(id) && cir.getReturnValue() != null) {
          // null when the texture failed to load; Minecraft reports that itself
-         SystemRecolour.recolour(((TextureImageMixin) (Object) cir.getReturnValue()).image);
+         SystemRecolour.recolour(id, ((TextureImageMixin) (Object) cir.getReturnValue()).image);
       }
    }
 }

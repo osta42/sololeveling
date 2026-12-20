@@ -38,7 +38,7 @@ public class SoloLeveling {
          }
          // one progression (owner, 2026-12-20): Skill Tree's trees earn no experience of their own; points come from System levels
          if (event.getPackType() == net.minecraft.server.packs.PackType.SERVER_DATA) {
-            if (Boolean.getBoolean("sololeveling.selftest")) {
+            if (Boolean.getBoolean("sololeveling.selftest") || Boolean.getBoolean("sololeveling.clienttest")) {
                // stand-ins for Skill Tree's two trees and one other tree, so the self-test can check the link against Puffish itself;
                // added first so they sit below the filter, as Skill Tree's own files do
                event.addPackFinders(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(MODID, "datapacks/selftest_trees"), net.minecraft.server.packs.PackType.SERVER_DATA,

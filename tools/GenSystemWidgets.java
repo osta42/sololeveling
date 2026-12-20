@@ -73,6 +73,135 @@ public class GenSystemWidgets {
       write(hud, "jump_bar_cooldown", barFill(0xFF3A4C64, 0xFF2A3A50, 0xFF1C2838));
       write(hud, "effect_background", effectBox(EDGE));
       write(hud, "effect_background_ambient", effectBox(CYAN));
+      // the advancements screen and Puffish's skill trees, which draw their skills with the same frames
+      File adv = new File(GUI, "sprites/advancements");
+      adv.mkdirs();
+      for (String type : new String[] {"task", "goal", "challenge"}) {
+         write(adv, type + "_frame_obtained", frame(type, true));
+         write(adv, type + "_frame_unobtained", frame(type, false));
+      }
+      write(adv, "box_obtained", box(0xFF16406A, CYAN, 0x30));
+      write(adv, "box_unobtained", box(0xFF0D1A2E, EDGE, 0x18));
+      write(adv, "title_box", box(0xF00A1628, EDGE, 0));
+      for (String side : new String[] {"above", "below", "left", "right"}) {
+         String[] places = side.equals("above") || side.equals("below") ? new String[] {"left", "middle", "right"} : new String[] {"top", "middle", "bottom"};
+         for (String place : places) {
+            write(adv, "tab_" + side + "_" + place, advTab(side, false));
+            write(adv, "tab_" + side + "_" + place + "_selected", advTab(side, true));
+         }
+      }
+      // the skill trees' background (Skill Tree RPGs' class and weapon trees point at this texture)
+      File trees = new File("src/main/resources/resourcepacks/names/assets/skill_tree_rpgs/textures/gui");
+      trees.mkdirs();
+      write(trees, "background_6_b", voidBackground(768, 463));
+   }
+
+   /** Inside a skill or advancement frame's shape, {@code inset} pixels in from its edge. */
+   static boolean inFrame(String type, int x, int y, int inset) {
+      return switch (type) {
+         case "task" -> x >= 1 + inset && x <= 24 - inset && y >= 1 + inset && y <= 24 - inset;
+         case "goal" -> x >= 1 + inset && x <= 24 - inset && y >= 1 + inset && y <= 24 - inset
+            && Math.min(x - 1 - inset, 24 - inset - x) + Math.min(y - 1 - inset, 24 - inset - y) >= 5 - inset;
+         default -> {
+            boolean body = x >= 3 + inset && x <= 22 - inset && y >= 3 + inset && y <= 22 - inset;
+            // challenge: four points reaching out of the corners
+            int cx = Math.min(x, 25 - x);
+            int cy = Math.min(y, 25 - y);
+            boolean point = inset <= 1 && cx < 5 && cy < 5 && Math.abs(cx - cy) <= 1 - inset;
+            yield body || point;
+         }
+      };
+   }
+
+   /** 26 x 26: navy inside, a two-pixel edge, lit when obtained (cyan; gold for challenges), quiet when not. */
+   static BufferedImage frame(String type, boolean obtained) {
+      int edge = !obtained ? 0xFF2F4A66 : type.equals("challenge") ? 0xFFFFD866 : CYAN;
+      int lit = !obtained ? 0xFF4A6C88 : type.equals("challenge") ? 0xFFFFF4C8 : BRIGHT;
+      int fill = obtained ? 0xFF0F2440 : 0xFF081220;
+      BufferedImage img = new BufferedImage(26, 26, BufferedImage.TYPE_INT_ARGB);
+      for (int y = 0; y < 26; y++) {
+         for (int x = 0; x < 26; x++) {
+            if (inFrame(type, x, y, 3)) {
+               img.setRGB(x, y, fill);
+            } else if (inFrame(type, x, y, 1)) {
+               // the top-left of the edge catches the light
+               img.setRGB(x, y, x + y < 14 ? lit : edge);
+            } else if (inFrame(type, x, y, 0)) {
+               img.setRGB(x, y, OUTLINE);
+            }
+         }
+      }
+      return img;
+   }
+
+   /** 200 x 26, drawn on rows 3 to 22 like vanilla's: a title bar behind an advancement's or skill's name. */
+   static BufferedImage box(int fill, int edge, int shine) {
+      BufferedImage img = new BufferedImage(200, 26, BufferedImage.TYPE_INT_ARGB);
+      fill(img, 0, 3, 200, 23, OUTLINE);
+      fill(img, 1, 4, 199, 22, edge);
+      fill(img, 2, 5, 198, 21, fill);
+      if (shine > 0) {
+         fill(img, 2, 5, 198, 6, blend(fill | 0xFF000000, 0xFFFFFFFF, shine));
+      }
+      return img;
+   }
+
+   /** A tab on the window's {@code side}; the chosen one reaches into the window and opens into its navy panel. */
+   static BufferedImage advTab(String side, boolean selected) {
+      boolean flat = side.equals("above") || side.equals("below");
+      int w = flat ? 28 : 32;
+      int h = flat ? 32 : 28;
+      BufferedImage img = new BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB);
+      int panel = 0xFF0D1A2E;
+      if (!selected) {
+         int[] r = switch (side) {
+            case "above" -> new int[] {0, 4, 28, 29};
+            case "below" -> new int[] {0, 3, 28, 28};
+            case "left" -> new int[] {4, 0, 29, 28};
+            default -> new int[] {3, 0, 28, 28};
+         };
+         fill(img, r[0], r[1], r[2], r[3], OUTLINE);
+         fill(img, r[0] + 1, r[1] + 1, r[2] - 1, r[3] - 1, QUIET);
+         fill(img, r[0] + 2, r[1] + 2, r[2] - 2, r[3] - 2, 0xFF07101E);
+         return img;
+      }
+      fill(img, 0, 0, w, h, OUTLINE);
+      fill(img, 1, 1, w - 1, h - 1, CYAN);
+      fill(img, 3, 3, w - 3, h - 3, panel);
+      // open on the window's side: the panel runs out to the edge there
+      switch (side) {
+         case "above" -> fill(img, 3, h - 4, w - 3, h, panel);
+         case "below" -> fill(img, 3, 0, w - 3, 4, panel);
+         case "left" -> fill(img, w - 4, 3, w, h - 3, panel);
+         default -> fill(img, 0, 3, 4, h - 3, panel);
+      }
+      return img;
+   }
+
+   /** The System's void: deep navy fading darker downwards, a glow in the middle, a faint grid and scattered motes. */
+   static BufferedImage voidBackground(int w, int h) {
+      BufferedImage img = new BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB);
+      java.util.Random rnd = new java.util.Random(20261220L);
+      for (int y = 0; y < h; y++) {
+         for (int x = 0; x < w; x++) {
+            int top = blend(0xFF0A1C36, 0xFF030A16, y * 255 / h);
+            double dx = (x - w / 2.0) / (w / 2.0);
+            double dy = (y - h * 0.45) / (h / 2.0);
+            int glow = (int) Math.max(0, 70 * (1 - Math.sqrt(dx * dx + dy * dy)));
+            int c = blend(top, 0xFF1F5E8A, glow);
+            if (x % 32 == 0 || y % 32 == 0) {
+               c = blend(c, CYAN, 0x14);
+            }
+            img.setRGB(x, y, c);
+         }
+      }
+      for (int i = 0; i < 140; i++) {
+         int x = rnd.nextInt(w);
+         int y = rnd.nextInt(h);
+         int a = 0x30 + rnd.nextInt(0x70);
+         img.setRGB(x, y, blend(img.getRGB(x, y), rnd.nextInt(4) == 0 ? BRIGHT : CYAN, a));
+      }
+      return img;
    }
 
    /** 182 x 22: nine slots on a 20-pixel pitch, each a see-through well (16 x 16 at 3 + 20i) in a quiet blue edge. */
