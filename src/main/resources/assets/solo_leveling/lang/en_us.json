@@ -826,5 +826,11 @@
   "item.solo_leveling.mana_vial_greater": "Greater Mana Vial",
   "item.solo_leveling.mana_vial_supreme": "Supreme Mana Vial",
   "item.solo_leveling.mana_vial.desc": "Restores %s%% of your mana",
-  "item.solo_leveling.mana_vial.full": "Your mana is already full"
+  "item.solo_leveling.mana_vial.full": "Your mana is already full",
+  "system.solo_leveling.tree_point.heading": "SYSTEM  -  SKILL POINT",
+  "system.solo_leveling.tree_point": "Skill point gained: %s",
+  "system.solo_leveling.tree_point.tree.0": "Class Skills",
+  "system.solo_leveling.tree_point.tree.1": "Weapon Skills",
+  "system.solo_leveling.tree_point.tree.2": "a skill tree",
+  "system.solo_leveling.tree_point.detail": "%s to spend in the skill tree"
 }

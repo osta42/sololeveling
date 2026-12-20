@@ -75,3 +75,6 @@ Polish item 3, from the owner's quiz. `client/SystemTitleScreen.java` replaces t
 
 ## 2026-12-20: System loot in chests (Solo Leveling 2.15.0)
 Polish item 4, from the owner's quiz (all four kinds of loot, every structure chest, odds rising with the land). `SystemLoot.java` is a global loot modifier; three new Mana Vial items with art drawn in `tools/GenArt.java`. Server 603/0, client 312/0 (one earlier client run had 4 failures when a pause screen opened over the status window step; the rerun was clean).
+
+## 2026-12-20: One progression (Solo Leveling 2.16.0)
+Polish item 5, from the owner's quiz. Skill Tree's kill experience is hidden by a filter in the built-in `one_progression` data pack; `PuffishLink` sets each tree's points from the System level (Class every 7, Weapon every 15) and sends a SKILL POINT box. Tested against Puffish Skills itself with `-PwithPuffish` and stand-in trees: 609/0; without Puffish 606/0; client 312/0 (one ride-check flake on an earlier run). First test run showed the stand-in trees must sit below the filter pack, as Skill Tree's files do in `mod_data`.

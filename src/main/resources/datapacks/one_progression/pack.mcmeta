@@ -1,0 +1,14 @@
+{
+  "pack": {
+    "pack_format": 48,
+    "description": "Solo Leveling: one progression (Skill Tree points come only from System levels)"
+  },
+  "filter": {
+    "block": [
+      {
+        "namespace": "skill_tree_rpgs",
+        "path": "puffish_skills/categories/.*/experience\\.json"
+      }
+    ]
+  }
+}

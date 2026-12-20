@@ -36,6 +36,19 @@ public class SoloLeveling {
                   net.minecraft.network.chat.Component.literal("Solo Leveling: pack names"), net.minecraft.server.packs.repository.PackSource.BUILT_IN, true,
                   net.minecraft.server.packs.repository.Pack.Position.TOP);
          }
+         // one progression (owner, 2026-12-20): Skill Tree's trees earn no experience of their own; points come from System levels
+         if (event.getPackType() == net.minecraft.server.packs.PackType.SERVER_DATA) {
+            if (Boolean.getBoolean("sololeveling.selftest")) {
+               // stand-ins for Skill Tree's two trees and one other tree, so the self-test can check the link against Puffish itself;
+               // added first so they sit below the filter, as Skill Tree's own files do
+               event.addPackFinders(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(MODID, "datapacks/selftest_trees"), net.minecraft.server.packs.PackType.SERVER_DATA,
+                     net.minecraft.network.chat.Component.literal("Solo Leveling: self-test trees"), net.minecraft.server.packs.repository.PackSource.BUILT_IN, true,
+                     net.minecraft.server.packs.repository.Pack.Position.TOP);
+            }
+            event.addPackFinders(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(MODID, "datapacks/one_progression"), net.minecraft.server.packs.PackType.SERVER_DATA,
+                  net.minecraft.network.chat.Component.literal("Solo Leveling: one progression"), net.minecraft.server.packs.repository.PackSource.BUILT_IN, true,
+                  net.minecraft.server.packs.repository.Pack.Position.TOP);
+         }
       });
       container.registerConfig(net.neoforged.fml.config.ModConfig.Type.SERVER, Realms.SPEC);
       NeoForge.EVENT_BUS.register(Realms.class);

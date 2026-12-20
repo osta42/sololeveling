@@ -808,7 +808,14 @@ public class ClientSelfTest {
          case 50 -> mc.setScreen(new StatusScreen(StatusScreen.Page.RAIDS));
          case 65 -> shoot(mc, "sl-page-raids-mark-scale3.png");
          case 70 -> {
+            // one progression: the box a System level shows when it brings a skill tree point
             mc.setScreen(null);
+            SystemHud.clear();
+            SystemHud.onMessage(new Net.SystemMessage(Net.SystemMessage.TREE_POINT, com.sololeveling.PuffishLink.CLASS, 3));
+         }
+         case 95 -> shoot(mc, "sl-hud-tree-point-scale3.png");
+         case 96 -> {
+            SystemHud.clear();
             return true;
          }
          default -> {

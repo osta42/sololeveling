@@ -1163,8 +1163,41 @@ public final class SelfTest {
       Sys.setLevel(player, levelWas);
       data.num("fed.tier", 0);
       data.time("fed.until", 0L);
-      this.check("a skill point every five System levels", PuffishLink.points(4) == 0 && PuffishLink.points(5) == 1 && PuffishLink.points(100) == 20
-         && PuffishLink.sync(player) == 0);
+      this.puffish(player, data);
+   }
+
+   /** One progression (owner, 2026-12-20): skill tree points only from System levels, filling both trees by about level 90. */
+   private void puffish(FakePlayer player, PlayerData data) {
+      this.check("Class Skills: a point every 7 levels, 13 (its limit) by level 91", PuffishLink.points(PuffishLink.CLASS, 6) == 0
+         && PuffishLink.points(PuffishLink.CLASS, 7) == 1 && PuffishLink.points(PuffishLink.CLASS, 91) == 13);
+      this.check("Weapon Skills: a point every 15 levels, 6 (its limit) by level 90", PuffishLink.points(PuffishLink.WEAPON, 14) == 0
+         && PuffishLink.points(PuffishLink.WEAPON, 15) == 1 && PuffishLink.points(PuffishLink.WEAPON, 90) == 6);
+      this.check("trees are told apart by name", PuffishLink.kind(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("skill_tree_rpgs", "class_skills")) == PuffishLink.CLASS
+         && PuffishLink.kind(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("skill_tree_rpgs", "weapon_skills")) == PuffishLink.WEAPON
+         && PuffishLink.kind(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("other", "tree")) == PuffishLink.OTHER);
+      this.check("a fake player never syncs", PuffishLink.sync(player) == 0);
+      if (!PuffishLink.loaded()) {
+         LOG.info("[sololeveling selftest] Puffish Skills is not in this run (-PwithPuffish adds it); its live checks are skipped");
+         return;
+      }
+      net.minecraft.resources.ResourceLocation classTree = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("skill_tree_rpgs", "class_skills");
+      net.minecraft.resources.ResourceLocation weaponTree = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("skill_tree_rpgs", "weapon_skills");
+      net.minecraft.resources.ResourceLocation control = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(SoloLeveling.MODID, "control_tree");
+      this.check("Skill Tree's trees have no experience of their own; other trees keep theirs (" + PuffishLink.hasExperience(classTree) + " " + PuffishLink.hasExperience(weaponTree) + " " + PuffishLink.hasExperience(control) + ")",
+         Boolean.FALSE.equals(PuffishLink.hasExperience(classTree)) && Boolean.FALSE.equals(PuffishLink.hasExperience(weaponTree))
+            && Boolean.TRUE.equals(PuffishLink.hasExperience(control)));
+      int levelWas = data.level;
+      Sys.setLevel(player, 30);
+      java.util.List<PuffishLink.Change> changes = PuffishLink.apply(player, false);
+      java.util.Map<net.minecraft.resources.ResourceLocation, PuffishLink.Change> by = new java.util.HashMap<>();
+      changes.forEach(c -> by.put(c.category(), c));
+      this.check("at level 30 the System sets 4 Class, 2 Weapon and 4 other points (" + changes + ")", changes.size() == 3
+         && by.get(classTree).after() == 4 && by.get(classTree).left() == 4 && by.get(weaponTree).after() == 2 && by.get(control).after() == 4);
+      Sys.setLevel(player, 31);
+      java.util.List<PuffishLink.Change> again = PuffishLink.apply(player, false);
+      this.check("setting again hands nothing out twice", again.stream().allMatch(c -> c.before() == c.after()) && again.size() == 3);
+      Sys.setLevel(player, levelWas);
+      PuffishLink.apply(player, false);
    }
 
    private void gates(ServerLevel level, FakePlayer player, PlayerData data) {

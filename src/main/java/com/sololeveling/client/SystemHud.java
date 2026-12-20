@@ -108,6 +108,11 @@ final class SystemHud {
                Component.translatable(passive.key() + ".desc"),
                SoundEvents.BEACON_POWER_SELECT, 0.9F));
          }
+         case Net.SystemMessage.TREE_POINT -> push(new Message(
+            Component.translatable("system.solo_leveling.tree_point.heading"),
+            Component.translatable("system.solo_leveling.tree_point", Component.translatable("system.solo_leveling.tree_point.tree." + Math.clamp(message.a(), 0, 2))),
+            Component.translatable("system.solo_leveling.tree_point.detail", message.b()),
+            SoundEvents.AMETHYST_BLOCK_CHIME, 1.0F));
          case Net.SystemMessage.RUNE -> push(new Message(
             Component.translatable("system.solo_leveling.rune.heading"),
             Component.translatable("system.solo_leveling.rune", message.a()),
