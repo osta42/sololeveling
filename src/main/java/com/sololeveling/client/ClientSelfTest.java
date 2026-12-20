@@ -60,6 +60,7 @@ public class ClientSelfTest {
       "command.solo_leveling.job", "item.solo_leveling.reward_box", "gui.solo_leveling.page.quests", "gui.solo_leveling.tab.quests", "gui.solo_leveling.page.job", "gui.solo_leveling.tab.job", "gui.solo_leveling.quest.daily", "gui.solo_leveling.quest.resets", "gui.solo_leveling.quest.reward", "gui.solo_leveling.quest.reward.points", "gui.solo_leveling.quest.reward.xp", "gui.solo_leveling.quest.reward.heal", "gui.solo_leveling.quest.reward.box", "gui.solo_leveling.quest.claim", "gui.solo_leveling.quest.claimed", "gui.solo_leveling.quest.unfinished", "gui.solo_leveling.quest.streak", "gui.solo_leveling.quest.hint", "gui.solo_leveling.job.yours", "gui.solo_leveling.job.trial", "gui.solo_leveling.job.kills", "gui.solo_leveling.job.elites", "gui.solo_leveling.job.trial.hint", "gui.solo_leveling.job.permanent", "gui.solo_leveling.job.locked", "gui.solo_leveling.job.choose", "gui.solo_leveling.job.begin", "gui.solo_leveling.job.hint", "system.solo_leveling.quest.heading", "system.solo_leveling.quest_new", "system.solo_leveling.quest_new.detail", "system.solo_leveling.quest_task", "system.solo_leveling.quest_task.detail", "system.solo_leveling.quest_done", "system.solo_leveling.quest_done.detail", "system.solo_leveling.quest_claimed.heading", "system.solo_leveling.quest_claimed", "system.solo_leveling.quest_claimed.detail", "system.solo_leveling.job.heading", "system.solo_leveling.job_open", "system.solo_leveling.job_open.detail", "system.solo_leveling.job_trial", "system.solo_leveling.job_trial.detail", "system.solo_leveling.job", "key.solo_leveling.dodge", "key.solo_leveling.parry", "entity.solo_leveling.champion", "hud.solo_leveling.staggered", "hud.solo_leveling.parry", "hud.solo_leveling.stagger", "hud.solo_leveling.trial", "hud.solo_leveling.trial.wave", "gui.solo_leveling.trial.begin", "gui.solo_leveling.trial.running", "system.solo_leveling.trial.heading", "system.solo_leveling.trial_open", "system.solo_leveling.trial_open.detail", "system.solo_leveling.trial_wave", "system.solo_leveling.trial_wave.detail", "system.solo_leveling.trial_wave.last", "system.solo_leveling.trial_failed", "system.solo_leveling.trial_failed.detail", "system.solo_leveling.trial_refused", "system.solo_leveling.trial_refused.peaceful", "system.solo_leveling.trial_refused.wait"};
 
    private int titleTicks;
+   private int framedBefore;
    private boolean worldStarted;
    private boolean done;
    private int waitTicks;
@@ -815,7 +816,36 @@ public class ClientSelfTest {
          }
          case 95 -> shoot(mc, "sl-hud-tree-point-scale3.png");
          case 96 -> {
+            // pop-ups: an advancement becomes a System box; a tutorial hint is dropped; a game notice and a mod's pop-up keep
+            // their content in a System frame
             SystemHud.clear();
+            mc.getToasts().clear();
+            var toasts = mc.getToasts();
+            var holder = net.minecraft.advancements.Advancement.Builder.advancement()
+               .display(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND_SWORD), net.minecraft.network.chat.Component.literal("Monster Hunter"),
+                  net.minecraft.network.chat.Component.literal("Kill any hostile monster"), null, net.minecraft.advancements.AdvancementType.GOAL, true, false, false)
+               .addCriterion("never", net.minecraft.advancements.CriteriaTriggers.IMPOSSIBLE.createCriterion(new net.minecraft.advancements.critereon.ImpossibleTrigger.TriggerInstance()))
+               .build(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("solo_leveling", "test/monster_hunter"));
+            toasts.addToast(new net.minecraft.client.gui.components.toasts.AdvancementToast(holder));
+            toasts.addToast(new net.minecraft.client.gui.components.toasts.TutorialToast(net.minecraft.client.gui.components.toasts.TutorialToast.Icons.MOVEMENT_KEYS,
+               net.minecraft.network.chat.Component.literal("Move"), net.minecraft.network.chat.Component.literal("Use W, A, S and D"), false));
+            net.minecraft.client.gui.components.toasts.SystemToast.addOrUpdate(toasts, net.minecraft.client.gui.components.toasts.SystemToast.SystemToastId.PERIODIC_NOTIFICATION,
+               net.minecraft.network.chat.Component.literal("World backed up"), net.minecraft.network.chat.Component.literal("Saved to backups/New World"));
+            toasts.addToast(new ModToast());
+            this.check("an advancement pop-up becomes a System box", toasts.getToast(net.minecraft.client.gui.components.toasts.AdvancementToast.class, net.minecraft.client.gui.components.toasts.Toast.NO_TOKEN) == null
+               && SystemHud.busy(), "");
+            this.check("a tutorial pop-up is not shown", toasts.getToast(net.minecraft.client.gui.components.toasts.TutorialToast.class, net.minecraft.client.gui.components.toasts.Toast.NO_TOKEN) == null, "");
+            this.check("a game notice is still queued as itself, so it can be updated", toasts.getToast(net.minecraft.client.gui.components.toasts.SystemToast.class,
+               net.minecraft.client.gui.components.toasts.SystemToast.SystemToastId.PERIODIC_NOTIFICATION) != null, "");
+            this.framedBefore = SystemToasts.framed;
+         }
+         case 122 -> {
+            this.check("pop-ups are drawn in the System frame", SystemToasts.framed > this.framedBefore, SystemToasts.framed - this.framedBefore);
+            shoot(mc, "sl-toasts-scale3.png");
+         }
+         case 123 -> {
+            SystemHud.clear();
+            mc.getToasts().clear();
             return true;
          }
          default -> {
@@ -853,5 +883,17 @@ public class ClientSelfTest {
       this.done = true;
       LOG.info(P + "SUMMARY {} passed, {} failed", this.pass, this.fail);
       mc.stop();
+   }
+
+   /** A stand-in for another mod's pop-up: its own full-size background, an item and dark text, as many mods draw them. */
+   static final class ModToast implements net.minecraft.client.gui.components.toasts.Toast {
+      @Override
+      public Visibility render(net.minecraft.client.gui.GuiGraphics g, net.minecraft.client.gui.components.toasts.ToastComponent component, long time) {
+         g.blit(net.minecraft.resources.ResourceLocation.withDefaultNamespace("textures/gui/demo_background.png"), 0, 0, 0, 0, this.width(), this.height());
+         g.renderItem(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.CHEST), 8, 8);
+         g.drawString(component.getMinecraft().font, "Loot found", 30, 7, 0x404040, false);
+         g.drawString(component.getMinecraft().font, "A chest of your own", 30, 18, 0x202020, false);
+         return time < 8000L ? Visibility.SHOW : Visibility.HIDE;
+      }
    }
 }

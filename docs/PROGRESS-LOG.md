@@ -78,3 +78,6 @@ Polish item 4, from the owner's quiz (all four kinds of loot, every structure ch
 
 ## 2026-12-20: One progression (Solo Leveling 2.16.0)
 Polish item 5, from the owner's quiz. Skill Tree's kill experience is hidden by a filter in the built-in `one_progression` data pack; `PuffishLink` sets each tree's points from the System level (Class every 7, Weapon every 15) and sends a SKILL POINT box. Tested against Puffish Skills itself with `-PwithPuffish` and stand-in trees: 609/0; without Puffish 606/0; client 312/0 (one ride-check flake on an earlier run). First test run showed the stand-in trees must sit below the filter pack, as Skill Tree's files do in `mod_data`.
+
+## 2026-12-20: Pop-ups in the System's look (Solo Leveling 2.17.0)
+Polish item 6, from the owner's quiz (join items kept). `ToastAddEvent` turns advancements into System boxes and drops recipe and tutorial pop-ups; the mod's first mixin draws every other pop-up on a System panel through a `GuiGraphics` that leaves out background blits and lights dark text. Wide notices draw their background in slices, so that overload is covered too; the panel is solid because pop-ups sit over the level box. Server 606/0, client 316/0, shot `sl-toasts-scale3.png`.
