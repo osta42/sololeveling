@@ -169,6 +169,10 @@ public class SoloLevelingClient {
          BossBars::onBar);
       // pop-ups in the System's look: advancements as System boxes, recipe and tutorial pop-ups hidden
       NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.ToastAddEvent.class, SystemToasts::onAdd);
+      // container titles print light while a container screen draws (SystemRecolour)
+      NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.ScreenEvent.Render.Pre.class,
+         e -> SystemRecolour.inContainer = e.getScreen() instanceof net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?>);
+      NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.ScreenEvent.Render.Post.class, e -> SystemRecolour.inContainer = false);
       // the title and loading screens in the System's look
       NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.ScreenEvent.Opening.class, SystemTitleScreen::onOpening);
       NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.RenderFrameEvent.Pre.class,
