@@ -272,6 +272,7 @@ public final class Trials {
       player.syncData(SoloLeveling.DATA);
       player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 1.0F, 1.0F);
       PacketDistributor.sendToPlayer(player, new Net.SystemMessage(Net.SystemMessage.RANK_UP, trial.rank.ordinal(), REWARD_POINTS));
+      Fx.ascend(player, trial.rank.color & 0xFFFFFF, Fx.Rise.RANK);
    }
 
    private static void fail(Trial trial) {

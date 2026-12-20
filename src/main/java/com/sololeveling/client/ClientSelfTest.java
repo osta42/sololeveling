@@ -102,6 +102,7 @@ public class ClientSelfTest {
    // skills cast in the look-and-feel shots (counted on the server thread)
    private volatile int casts;
    private volatile net.minecraft.world.entity.monster.Zombie dummy;
+   private volatile int levelAfter;
    private int fail;
    /** The tick the Spire menu views began, or 0 before them. */
    private int menuFrom;
@@ -1098,8 +1099,45 @@ public class ClientSelfTest {
             this.check("the dummy staggers", com.sololeveling.Combat.staggered(this.dummy), this.dummy.getData(com.sololeveling.Mobs.POSTURE));
          }
          case 745 -> {
+            // the level-up moment (look and feel 3): five levels at once, from 41 to 46
             MinecraftServer server = mc.getSingleplayerServer();
-            server.execute(() -> this.dummy.discard());
+            server.execute(() -> {
+               this.dummy.discard();
+               ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+               PlayerData data = Sys.data(player);
+               data.level = 41;
+               data.xp = 0L;
+               long xp = 0L;
+               for (int level = 41; level < 46; level++) {
+                  xp += Sys.xpForLevel(level);
+               }
+               Sys.addXp(player, xp);
+               this.levelAfter = data.level;
+            });
+         }
+         case 757 -> {
+            shoot(mc, "sl-fx-levelup.png");
+            this.check("five levels at once reach 46", this.levelAfter == 46, this.levelAfter);
+         }
+         case 800 -> {
+            // a job taken: the job's ceremony
+            MinecraftServer server = mc.getSingleplayerServer();
+            server.execute(() -> com.sololeveling.Jobs.grant(server.getPlayerList().getPlayers().getFirst(), com.sololeveling.Jobs.Job.BERSERKER));
+         }
+         case 808 -> {
+            shoot(mc, "sl-fx-job.png");
+            this.check("the job ceremony plays", Ceremony.active(), "");
+         }
+         case 860 -> {
+            // a rank won: the rank's ceremony, on screen and in the world
+            SystemHud.onMessage(new Net.SystemMessage(Net.SystemMessage.RANK_UP, Rank.B.ordinal(), 3));
+            MinecraftServer server = mc.getSingleplayerServer();
+            server.execute(() -> com.sololeveling.Fx.ascend(server.getPlayerList().getPlayers().getFirst(), Rank.B.color & 0xFFFFFF, com.sololeveling.Fx.Rise.RANK));
+         }
+         case 870 -> shoot(mc, "sl-fx-rankup.png");
+         case 880 -> {
+            MinecraftServer server = mc.getSingleplayerServer();
+            server.execute(() -> com.sololeveling.Jobs.grant(server.getPlayerList().getPlayers().getFirst(), com.sololeveling.Jobs.Job.NONE));
             mc.options.hideGui = false;
             mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
             server.execute(() -> server.getPlayerList().getPlayers().getFirst().serverLevel().setDayTime(6000L));
