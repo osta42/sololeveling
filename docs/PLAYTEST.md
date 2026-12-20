@@ -35,6 +35,7 @@ Everything that has to be checked by a person in the real pack. The self-tests c
 - [ ] One progression (2.16.0): killing no longer fills the skill trees; levels 7 and 15 bring a SKILL POINT box; the trees show points from the System only
 - [ ] Pop-ups (2.17.0): an advancement shows as a System box; no recipe or tutorial pop-ups; other mods' pop-ups (Lootr, Jobs+) are readable in the System frame
 - [ ] Tooltips (2.18.0): every item's tooltip is a dark System panel; the frame colour matches the name (gold for uncommon, cyan for rare, violet for epic)
+- [ ] JEI (2.19.0): the recipe window, tabs, buttons, slots and search bar are in the System's dark blue and cyan; modded recipe types (Silent Gear, Farmer's Delight) still read well on it
 - [ ] Boss bars in System style (2.13.2): each boss mod's bar shows level, rank and posture, and its old bar is gone
 - [ ] Each boss mod's bosses (Cataclysm, Legendary Monsters, Mowzie's, BOMD): does a stagger break their attacks or make them easy? Tune in `data/solo_leveling/boss_combat.json` and set `tested: true`
 
