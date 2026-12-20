@@ -103,7 +103,8 @@ final class CombatHud {
       if (target != null && (now - targetSeen > KEEP_TARGET || !target.isAlive() || target.isRemoved())) {
          target = null;
       }
-      if (target != null) {
+      // a boss with its own bar on screen already shows its level, health and posture there
+      if (target != null && !BossBars.hasBar(target)) {
          frame(g, mc, target, (g.guiWidth() - FRAME_W) / 2, 8 + topOffset() + (messageShown ? 46 : 0));
       }
    }

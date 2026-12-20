@@ -164,12 +164,14 @@ public class SoloLevelingClient {
          }
       });
       // messages from one world must not play in the next
-      NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.CustomizeGuiOverlayEvent.BossEventProgress.class,
-         event -> CombatHud.onBossBar(event.getY(), event.getIncrement()));
+      // every boss bar in the System's look, claimed before the boss mods draw their own
+      NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.HIGHEST, net.neoforged.neoforge.client.event.CustomizeGuiOverlayEvent.BossEventProgress.class,
+         BossBars::onBar);
       NeoForge.EVENT_BUS.addListener(ClientPlayerNetworkEvent.LoggingOut.class, event -> {
          SystemHud.clear();
          PartyClient.clear();
          CampHud.clear();
+         BossBars.clear();
       });
       if (Boolean.getBoolean("sololeveling.spireshots")) {
          NeoForge.EVENT_BUS.register(new SpireShots());
