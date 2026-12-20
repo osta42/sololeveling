@@ -17,6 +17,9 @@ import net.minecraft.world.entity.decoration.ArmorStand;
 final class CombatHud {
    private static final long KEEP_TARGET = 2500L;
    private static final long FLASH = 800L;
+   /** The screen-edge glow on a parry or stagger, in ms, and the posture bar's break. */
+   private static final long EDGE = 380L;
+   private static final long BREAK = 700L;
    static final int FRAME_W = 150;
    static final int FRAME_H = 36;
 
@@ -25,6 +28,10 @@ final class CombatHud {
    private static Component flash;
    private static int flashColor;
    private static long flashAt;
+   // the posture bar breaking: which creature the frame showed, its posture then, and when the bar broke
+   private static int lastFrameId = -1;
+   private static int lastFramePosture;
+   private static long breakAt;
    /** Where the boss bars end this frame, and the value being gathered for the next. */
    private static int bossBottom;
    private static int bossBottomNext;
@@ -114,6 +121,14 @@ final class CombatHud {
       Font font = mc.font;
       int posture = entity.hasData(Mobs.POSTURE) ? entity.getData(Mobs.POSTURE) : 0;
       boolean staggered = posture >= Combat.STAGGERED;
+      if (entity.getId() == lastFrameId && lastFramePosture < Combat.STAGGERED && staggered) {
+         breakAt = System.currentTimeMillis();
+      }
+      if (entity.getId() != lastFrameId) {
+         breakAt = 0L;
+      }
+      lastFrameId = entity.getId();
+      lastFramePosture = posture;
       g.fillGradient(x, y, x + FRAME_W, y + FRAME_H, 0xC00A1C36, 0xC0030A16);
       g.renderOutline(x, y, FRAME_W, FRAME_H, staggered ? Ui.GOLD : 0x902FA8E0);
       int level = Mobs.shownLevel(entity);
@@ -162,6 +177,52 @@ final class CombatHud {
       } else if (posture > 0) {
          g.fill(bx, y + 30, bx + Math.round(bw * Math.min(100, posture) / 100.0F), y + 32, Ui.GOLD);
       }
+      shatter(g, bx, y + 30, bw);
+   }
+
+   /** The full posture bar flashes white, then breaks into shards that tumble down and fade. */
+   private static void shatter(GuiGraphics g, int x, int y, int w) {
+      long t = System.currentTimeMillis() - breakAt;
+      if (breakAt == 0L || t >= BREAK) {
+         return;
+      }
+      if (t < 110L) {
+         g.fill(x - 1, y - 1, x + w + 1, y + 3, Ui.alpha(0xFFFFFF, (int)(255 - t * 2)));
+      }
+      int pieces = 14;
+      float pw = w / (float)pieces;
+      int alpha = (int)(255 * (1.0F - t / (float)BREAK));
+      for (int i = 0; i < pieces; i++) {
+         float spread = (i - (pieces - 1) / 2.0F) / pieces;
+         float lift = 0.05F + ((i * 37) % 11) / 11.0F * 0.06F;
+         float dx = spread * 0.09F * t;
+         float dy = -lift * t + 0.00045F * t * t;
+         float turn = (i % 2 == 0 ? 1 : -1) * t * (0.006F + (i % 3) * 0.003F);
+         g.pose().pushPose();
+         g.pose().translate(x + pw * (i + 0.5F) + dx, y + 1 + dy, 0.0F);
+         g.pose().mulPose(com.mojang.math.Axis.ZP.rotation(turn));
+         int colour = t < 160L ? 0xFFFFFF : Ui.GOLD & 0xFFFFFF;
+         g.fill(Math.round(-pw / 2), -1, Math.round(pw / 2) - 1, 1, Ui.alpha(colour, alpha));
+         g.pose().popPose();
+      }
+   }
+
+   /** A soft glow along the screen's edges, strongest at the very edge. */
+   private static void edgeGlow(GuiGraphics g, int colour, float strength) {
+      int w = g.guiWidth(), h = g.guiHeight();
+      int band = 26;
+      for (int i = 0; i < band; i += 2) {
+         float f = 1.0F - i / (float)band;
+         int a = (int)(150 * strength * f * f);
+         if (a <= 0) {
+            continue;
+         }
+         int c = Ui.alpha(colour & 0xFFFFFF, a);
+         g.fill(0, i, w, i + 2, c);
+         g.fill(0, h - i - 2, w, h - i, c);
+         g.fill(i, 0, i + 2, h, c);
+         g.fill(w - i - 2, 0, w - i, h, c);
+      }
    }
 
    /** A health amount for the bar: whole numbers, and thousands as 12.3k once they would not fit. */
@@ -191,6 +252,9 @@ final class CombatHud {
       long t = System.currentTimeMillis() - flashAt;
       if (flash == null || t > FLASH) {
          return;
+      }
+      if (t < EDGE) {
+         edgeGlow(g, flashColor, 1.0F - t / (float)EDGE);
       }
       int alpha = (int)Math.clamp(255L - Math.max(0L, t - 400L) * 255L / (FLASH - 400L), 24L, 255L);
       // it lifts a little as it fades

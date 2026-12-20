@@ -101,6 +101,7 @@ public class ClientSelfTest {
    private int pass;
    // skills cast in the look-and-feel shots (counted on the server thread)
    private volatile int casts;
+   private volatile net.minecraft.world.entity.monster.Zombie dummy;
    private int fail;
    /** The tick the Spire menu views began, or 0 before them. */
    private int menuFrom;
@@ -1050,9 +1051,57 @@ public class ClientSelfTest {
             this.check("the System particles are in the particle atlas", found == 8, found);
          }
          case 697 -> {
+            // combat feedback (look and feel 2): a dummy in front of the hunter takes a skill, a crit, a hit, a stagger
+            mc.options.hideGui = false;
+            MinecraftServer server = mc.getSingleplayerServer();
+            server.execute(() -> {
+               ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+               net.minecraft.world.entity.monster.Zombie dummy = net.minecraft.world.entity.EntityType.ZOMBIE.create(player.serverLevel());
+               dummy.moveTo(player.getX() + 1.4, player.getY(), player.getZ() + 3.4, 160.0F, 0.0F);
+               dummy.setNoAi(true);
+               dummy.setPersistenceRequired();
+               dummy.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(400.0);
+               dummy.setHealth(400.0F);
+               player.serverLevel().addFreshEntity(dummy);
+               this.dummy = dummy;
+            });
+         }
+         case 720 -> {
+            MinecraftServer server = mc.getSingleplayerServer();
+            server.execute(() -> {
+               ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+               com.sololeveling.Sys.data(player).mana = 100000.0F;
+               com.sololeveling.Sys.data(player).time("cd." + Skills.Skill.SUNDER.id(), 0L);
+               this.check("Sundering Line casts on the dummy", Skills.cast(player, Skills.Skill.SUNDER), "");
+            });
+         }
+         case 722, 727, 730 -> {
+            MinecraftServer server = mc.getSingleplayerServer();
+            server.execute(() -> {
+               ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+               if (t == 722) {
+                  // a falling, fully charged swing: a crit
+                  player.fallDistance = 1.5F;
+                  player.setOnGround(false);
+               }
+               this.dummy.invulnerableTime = 0;
+               player.attack(this.dummy);
+            });
+         }
+         case 728 -> {
+            MinecraftServer server = mc.getSingleplayerServer();
+            server.execute(() -> com.sololeveling.Combat.addPosture(this.dummy, 100000.0F, server.getPlayerList().getPlayers().getFirst()));
+         }
+         case 733 -> {
+            shoot(mc, "sl-fx-combat.png");
+            this.check("damage numbers show for the hits", CombatFx.shown >= 4, CombatFx.shown);
+            this.check("the dummy staggers", com.sololeveling.Combat.staggered(this.dummy), this.dummy.getData(com.sololeveling.Mobs.POSTURE));
+         }
+         case 745 -> {
+            MinecraftServer server = mc.getSingleplayerServer();
+            server.execute(() -> this.dummy.discard());
             mc.options.hideGui = false;
             mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
-            MinecraftServer server = mc.getSingleplayerServer();
             server.execute(() -> server.getPlayerList().getPlayers().getFirst().serverLevel().setDayTime(6000L));
             return true;
          }

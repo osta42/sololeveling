@@ -387,12 +387,14 @@ public final class Skills {
    }
 
    /** Skill damage: credited to the player, but it neither trains a weapon nor builds a combo. */
-   static void hurt(ServerPlayer player, LivingEntity target, float amount) {
+   static void hurt(ServerPlayer player, LivingEntity target, float amount, Skill skill) {
       Mastery.skillDamage = true;
+      Feedback.skillColour = skill.color & 0xFFFFFF;
       try {
          target.hurt(player.damageSources().playerAttack(player), amount);
       } finally {
          Mastery.skillDamage = false;
+         Feedback.skillColour = 0;
       }
    }
 
@@ -442,7 +444,7 @@ public final class Skills {
          target.setDeltaMovement(v.x, Math.max(0.25, v.y + 0.3), v.z);
          target.hurtMarked = true;
       }
-      hurt(player, target, 3.0F + 0.25F * data.rank(Stat.INTELLIGENCE) + 0.5F * level);
+      hurt(player, target, 3.0F + 0.25F * data.rank(Stat.INTELLIGENCE) + 0.5F * level, Skill.GRASP);
       ServerLevel world = (net.minecraft.server.level.ServerLevel) player.level();
       for (int i = 1; i <= 8; i++) {
          Vec3 p = target.getEyePosition().lerp(eye, i / 9.0);
@@ -471,7 +473,7 @@ public final class Skills {
       float damage = 4.0F + (float)player.getAttributeValue(Attributes.ATTACK_DAMAGE) * 0.6F + 0.6F * level;
       for (LivingEntity target : world.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(radius, 2.0, radius),
          e -> e != player && e.isAlive() && !(e instanceof Player))) {
-         hurt(player, target, damage);
+         hurt(player, target, damage, Skill.REND);
          Vec3 away = target.position().subtract(player.position());
          target.knockback(0.9, -away.x, -away.z);
          Combat.addPosture(target, damage * 1.5F, player);
@@ -653,7 +655,7 @@ public final class Skills {
          }
          // the cuts come faster than the usual pause between hits allows
          target.invulnerableTime = 0;
-         hurt(player, target, damage);
+         hurt(player, target, damage, Skill.TEMPEST);
          Combat.addPosture(target, damage, player);
          hit++;
       }

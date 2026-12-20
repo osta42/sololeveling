@@ -65,6 +65,7 @@ public class SoloLeveling {
       NeoForge.EVENT_BUS.register(Jobs.class);
       NeoForge.EVENT_BUS.register(Mobs.class);
       NeoForge.EVENT_BUS.register(Combat.class);
+      NeoForge.EVENT_BUS.register(Feedback.class);
       NeoForge.EVENT_BUS.register(Trials.class);
       NeoForge.EVENT_BUS.register(Work.class);
       NeoForge.EVENT_BUS.register(Ores.class);

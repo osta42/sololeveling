@@ -50,6 +50,9 @@ public final class Combat {
    public static final int PARRY_WINDOW = 7;
    public static final int PARRY_COOLDOWN = 25;
    public static final float PARRY_POSTURE = 0.4F;
+   /** The colours of a parry and a stagger, in the world and on screen. */
+   public static final int PARRY_CYAN = 0x4FD8FF;
+   public static final int STAGGER_GOLD = 0xFFD866;
    private static final ResourceLocation STAGGER = ResourceLocation.fromNamespaceAndPath(SoloLeveling.MODID, "staggered");
 
    private static final class Posture {
@@ -136,7 +139,11 @@ public final class Combat {
          }
          ((Mob)target).getNavigation().stop();
          target.setData(Mobs.POSTURE, STAGGERED);
-         level.sendParticles(ParticleTypes.ENCHANTED_HIT, target.getX(), target.getY() + target.getBbHeight() * 0.7, target.getZ(), 24, 0.35, 0.35, 0.35, 0.3);
+         // the break: a gold burst over the enemy
+         double breakY = target.getY() + target.getBbHeight() * 0.7;
+         Fx.ring(level, target.getX(), breakY, target.getZ(), STAGGER_GOLD);
+         Fx.shards(level, target.getX(), breakY, target.getZ(), 28, 0.35, 0.35, STAGGER_GOLD);
+         Fx.glyphs(level, target.getX(), breakY, target.getZ(), 8, 0.4, 0.03, STAGGER_GOLD);
          level.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.SHIELD_BREAK, SoundSource.PLAYERS, 0.9F, 0.8F);
          if (source != null) {
             PacketDistributor.sendToPlayer(source, new Net.SystemMessage(Net.SystemMessage.STAGGER, 0, 0));
@@ -196,7 +203,9 @@ public final class Combat {
          attacker.knockback(0.5, -away.x, -away.z);
       }
       Vec3 mid = player.getEyePosition().add(player.getLookAngle().scale(0.8));
-      level.sendParticles(ParticleTypes.CRIT, mid.x, mid.y - 0.2, mid.z, 14, 0.2, 0.2, 0.2, 0.4);
+      // where the blades meet: a cyan ring and shards
+      Fx.ring(level, mid.x, mid.y - 0.2, mid.z, PARRY_CYAN);
+      Fx.shards(level, mid.x, mid.y - 0.2, mid.z, 18, 0.2, 0.35, PARRY_CYAN);
       level.sendParticles(ParticleTypes.ELECTRIC_SPARK, mid.x, mid.y - 0.2, mid.z, 8, 0.15, 0.15, 0.15, 0.3);
       level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ANVIL_PLACE, SoundSource.PLAYERS, 0.45F, 1.9F);
       level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.SHIELD_BLOCK, SoundSource.PLAYERS, 0.8F, 1.3F);

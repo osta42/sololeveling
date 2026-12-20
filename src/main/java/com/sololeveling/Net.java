@@ -80,6 +80,8 @@ public final class Net {
       public static final int PARRY = 20;
       /** HUD only: the enemy was staggered. */
       public static final int STAGGER = 21;
+      /** HUD only: a small camera shake; a = strength in tenths. */
+      public static final int SHAKE = 26;
       /** a = rank ordinal: its trial can be taken. */
       public static final int TRIAL_OPEN = 22;
       /** a = wave, b = rank ordinal. */
@@ -359,6 +361,35 @@ public final class Net {
       }
    }
 
+   /**
+    * A hit a hunter (or their party) landed, for the damage numbers: the target's entity id, the damage, the kind
+    * ({@link #NORMAL}, {@link #CRIT}, {@link #SKILL}, {@link #STAGGERED}, plus {@link #PARTY} when it was a party
+    * member's), and the skill's colour for skill hits.
+    */
+   public record Hit(int entity, float amount, int kind, int color) implements CustomPacketPayload {
+      public static final int NORMAL = 0;
+      public static final int CRIT = 1;
+      public static final int SKILL = 2;
+      public static final int STAGGERED = 3;
+      public static final int PARTY = 8;
+      public static final Type<Hit> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(SoloLeveling.MODID, "hit"));
+      public static final StreamCodec<RegistryFriendlyByteBuf, Hit> STREAM_CODEC = StreamCodec.of((buf, h) -> {
+         buf.writeVarInt(h.entity);
+         buf.writeFloat(h.amount);
+         buf.writeByte(h.kind);
+         buf.writeInt(h.color);
+      }, buf -> new Hit(buf.readVarInt(), buf.readFloat(), buf.readByte(), buf.readInt()));
+
+      @Override
+      public Type<Hit> type() {
+         return TYPE;
+      }
+   }
+
+   /** Set by the client entry point: shows a {@link Hit}'s damage number. */
+   public static java.util.function.Consumer<Hit> clientHit = hit -> {
+   };
+
    /** Set by the client entry point: writes a {@link Mark} into chat. */
    public static java.util.function.Consumer<Mark> clientMark = mark -> {
    };
@@ -387,5 +418,6 @@ public final class Net {
       registrar.playToClient(CampMap.TYPE, CampMap.STREAM_CODEC, (payload, context) -> clientCampMap.accept(payload));
       registrar.playToClient(BossList.TYPE, BossList.STREAM_CODEC, (payload, context) -> clientBosses.accept(payload));
       registrar.playToClient(Mark.TYPE, Mark.STREAM_CODEC, (payload, context) -> clientMark.accept(payload));
+      registrar.playToClient(Hit.TYPE, Hit.STREAM_CODEC, (payload, context) -> clientHit.accept(payload));
    }
 }
