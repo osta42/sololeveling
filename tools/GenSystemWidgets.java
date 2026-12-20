@@ -59,6 +59,93 @@ public class GenSystemWidgets {
       write(GUI, "inworld_header_separator", separator(true));
       write(GUI, "footer_separator", separator(false));
       write(GUI, "inworld_footer_separator", separator(false));
+      // the HUD: hotbar, its selection, offhand box, XP and jump bars, effect boxes (hearts, hunger, armour and air stay vanilla)
+      File hud = new File(GUI, "sprites/hud");
+      hud.mkdirs();
+      write(hud, "hotbar", hotbar());
+      write(hud, "hotbar_selection", selection());
+      write(hud, "hotbar_offhand_left", offhand(0));
+      write(hud, "hotbar_offhand_right", offhand(7));
+      write(hud, "experience_bar_background", barBack());
+      write(hud, "jump_bar_background", barBack());
+      write(hud, "experience_bar_progress", barFill(0xFF9FECFF, CYAN, 0xFF2F9FCC));
+      write(hud, "jump_bar_progress", barFill(0xFFFFF0B0, 0xFFFFD866, 0xFFC89A30));
+      write(hud, "jump_bar_cooldown", barFill(0xFF3A4C64, 0xFF2A3A50, 0xFF1C2838));
+      write(hud, "effect_background", effectBox(EDGE));
+      write(hud, "effect_background_ambient", effectBox(CYAN));
+   }
+
+   /** 182 x 22: nine slots on a 20-pixel pitch, each a see-through well (16 x 16 at 3 + 20i) in a quiet blue edge. */
+   static BufferedImage hotbar() {
+      BufferedImage img = new BufferedImage(182, 22, BufferedImage.TYPE_INT_ARGB);
+      fill(img, 0, 0, 182, 22, OUTLINE);
+      fill(img, 1, 1, 181, 21, 0xF00A1628);
+      fill(img, 1, 1, 181, 2, EDGE);
+      for (int i = 0; i < 9; i++) {
+         well(img, 2 + 20 * i, 2);
+      }
+      return img;
+   }
+
+   /** One slot of the hotbar: an 18 x 18 quiet edge around a see-through 16 x 16 well. */
+   static void well(BufferedImage img, int x, int y) {
+      fill(img, x, y, x + 18, y + 18, QUIET);
+      fill(img, x + 1, y + 1, x + 17, y + 17, 0x9A050C18);
+   }
+
+   /** 24 x 23 around the chosen slot: a cyan frame two pixels wide, lit corners, open in the middle. */
+   static BufferedImage selection() {
+      BufferedImage img = new BufferedImage(24, 23, BufferedImage.TYPE_INT_ARGB);
+      fill(img, 0, 0, 24, 23, OUTLINE);
+      fill(img, 1, 1, 23, 22, CYAN);
+      fill(img, 3, 3, 21, 20, 0x804FD8FF);
+      fill(img, 4, 4, 20, 19, 0);
+      for (int[] c : new int[][] {{1, 1}, {22, 1}, {1, 21}, {22, 21}}) {
+         img.setRGB(c[0], c[1], BRIGHT);
+      }
+      return img;
+   }
+
+   /** 29 x 24 with the offhand box (22 x 22) at {@code x}, one row down. */
+   static BufferedImage offhand(int x) {
+      BufferedImage img = new BufferedImage(29, 24, BufferedImage.TYPE_INT_ARGB);
+      fill(img, x, 1, x + 22, 23, OUTLINE);
+      fill(img, x + 1, 2, x + 21, 22, 0xF00A1628);
+      fill(img, x + 1, 2, x + 21, 3, EDGE);
+      well(img, x + 2, 3);
+      return img;
+   }
+
+   /** 182 x 5: the empty bar, with a faint notch every 20 pixels. */
+   static BufferedImage barBack() {
+      BufferedImage img = new BufferedImage(182, 5, BufferedImage.TYPE_INT_ARGB);
+      fill(img, 0, 0, 182, 5, OUTLINE);
+      fill(img, 1, 1, 181, 4, 0xE0060E1C);
+      for (int x = 20; x < 181; x += 20) {
+         fill(img, x, 1, x + 1, 4, 0xFF1A3350);
+      }
+      return img;
+   }
+
+   /** 182 x 5: the filled bar, lit on top; drawn cut to the fill, so it has no end cap. */
+   static BufferedImage barFill(int light, int mid, int dark) {
+      BufferedImage img = new BufferedImage(182, 5, BufferedImage.TYPE_INT_ARGB);
+      fill(img, 0, 0, 182, 5, OUTLINE);
+      fill(img, 1, 1, 181, 2, light);
+      fill(img, 1, 2, 181, 3, mid);
+      fill(img, 1, 3, 181, 4, dark);
+      return img;
+   }
+
+   /** 24 x 24 behind an effect icon in the top-right corner; beacon effects take a cyan edge. */
+   static BufferedImage effectBox(int edge) {
+      BufferedImage img = new BufferedImage(24, 24, BufferedImage.TYPE_INT_ARGB);
+      fill(img, 0, 0, 24, 24, OUTLINE);
+      fill(img, 1, 1, 23, 23, edge);
+      fill(img, 2, 2, 22, 22, 0xE80A1628);
+      img.setRGB(1, 1, BRIGHT);
+      img.setRGB(22, 22, BRIGHT);
+      return img;
    }
 
    /** Outline, a coloured edge, a shine under the top edge and a shade over the bottom one (border 3). */

@@ -38,6 +38,7 @@ Everything that has to be checked by a person in the real pack. The self-tests c
 - [ ] JEI (2.19.0): the recipe window, tabs, buttons, slots and search bar are in the System's dark blue and cyan; modded recipe types (Silent Gear, Farmer's Delight) still read well on it
 - [ ] Menus (2.20.0): pause, options, world list, create world, server list and mod config screens use System buttons, sliders and text boxes; text reads well on them; the menu background is dark navy with a faint grid
 - [ ] Containers (2.21.0): inventory, chests, furnace, creative tabs, backpacks, cooking pot and other modded containers are navy with blue slots; titles read light; hovered slot glows cyan; no icon or item art inside a container came out blue by mistake
+- [ ] HUD (2.22.0): hotbar, selection frame, offhand box, XP bar, horse jump bar and effect boxes in System navy and cyan; items read clearly in the hotbar; XP number cyan
 - [ ] Boss bars in System style (2.13.2): each boss mod's bar shows level, rank and posture, and its old bar is gone
 - [ ] Each boss mod's bosses (Cataclysm, Legendary Monsters, Mowzie's, BOMD): does a stagger break their attacks or make them easy? Tune in `data/solo_leveling/boss_combat.json` and set `tested: true`
 
