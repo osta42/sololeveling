@@ -70,6 +70,7 @@ public class ClientSelfTest {
    private int t;
    private int oldScale;
    private int demoMob;
+   private final java.util.List<net.minecraft.server.level.ServerBossEvent> demoBars = new java.util.ArrayList<>();
    /** Rank, rank.set and raid.boss.best before the rank C trial shots. */
    private int[] savedRank = new int[3];
    /** The main hand before the Art slot shots, put back after. */
@@ -375,6 +376,14 @@ public class ClientSelfTest {
                   husk.setHealth(husk.getMaxHealth() * 0.62F);
                   husk.setData(com.sololeveling.Mobs.POSTURE, 70);
                   this.demoMob = husk.getId();
+                  // two boss bars: the husk's, found by name, and one with no creature behind it
+                  this.demoBars.add(new net.minecraft.server.level.ServerBossEvent(husk.getDisplayName(), net.minecraft.world.BossEvent.BossBarColor.RED,
+                     net.minecraft.world.BossEvent.BossBarOverlay.PROGRESS));
+                  this.demoBars.add(new net.minecraft.server.level.ServerBossEvent(net.minecraft.network.chat.Component.literal("The Hollow Tide"),
+                     net.minecraft.world.BossEvent.BossBarColor.PURPLE, net.minecraft.world.BossEvent.BossBarOverlay.NOTCHED_10));
+                  this.demoBars.get(0).setProgress(0.62F);
+                  this.demoBars.get(1).setProgress(0.35F);
+                  this.demoBars.forEach(bar -> bar.addPlayer(player));
                   d.level = 12;
                   d.num("rank", 0);
                   d.num("rank.set", 1);
@@ -396,6 +405,8 @@ public class ClientSelfTest {
             } else if (t == 255 + 15 * (pages.length - 1)) {
                if (mc.level.getEntity(this.demoMob) instanceof net.minecraft.world.entity.LivingEntity living) {
                   CombatHud.forcedTarget = living;
+                  this.check("a boss bar finds its creature by name", BossBars.byName(mc, living.getDisplayName().getString()) == living
+                     && BossBars.byName(mc, "Nobody By This Name") == null, living.getDisplayName().getString());
                   this.check("the enemy's level reached the client", com.sololeveling.Mobs.level(living) == 43, com.sololeveling.Mobs.level(living));
                   this.check("and its posture", living.getData(com.sololeveling.Mobs.POSTURE) == 70, living.getData(com.sololeveling.Mobs.POSTURE));
                } else {
@@ -407,6 +418,8 @@ public class ClientSelfTest {
             } else if (t == 258 + 15 * (pages.length - 1)) {
                shoot(mc, "sl-hud-combat-scale3.png");
             } else if (t == 262 + 15 * (pages.length - 1)) {
+               // the bars were for the first shot; this one shows the target frame, staggered
+               server.execute(() -> this.demoBars.forEach(net.minecraft.server.level.ServerBossEvent::removeAllPlayers));
                server.execute(() -> {
                   if (server.getPlayerList().getPlayers().getFirst().level().getEntity(this.demoMob) instanceof net.minecraft.world.entity.LivingEntity living) {
                      living.setData(com.sololeveling.Mobs.POSTURE, com.sololeveling.Combat.STAGGERED);

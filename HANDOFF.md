@@ -97,7 +97,7 @@ Checked on disk 2026-12-19 21:25:
 
 **Polish pass (owner's quiz, 2026-12-19):** four kinds, done **hardest first**: (1) pack-wide fit, (2) look and feel, (3) balance and numbers, (4) bugs and loose ends. Way of working: **a short list, the owner approves or strikes, then build** in small installs. All 8 pack-wide fit items approved, in the order they will be built (hardest first):
 1. **Clash audit: done 2026-12-19** (`docs/CLASH-AUDIT.md`): Nullscape and c2me disabled, Jade blocks only, Punchy's Better Combat compat on, level box top right, "Ashen Lich" (Solo Leveling 2.13.1, installed).
-2. **Boss bars in System style** for Cataclysm, Legendary Monsters, Mowzie's and BOMD bosses, with level and rank.
+2. **Boss bars in System style: built 2026-12-19 (2.13.2)**: every boss bar (all boss mods and vanilla) is claimed first and drawn as a System panel: name, level and rank badge, health with numbers, gold posture strip (pulses while staggered). The creature is found by the bar's name (nearest boss, else nearest creature, 160 blocks); with none found the bar shows a percentage. The target frame hides for a creature that has a bar. Threateningly Mobs' Saint boss draws one extra bar of its own outside the boss bar event; not covered.
 3. **Title screen, loading screen, window title** in System style, in our own code (no download).
 4. **System loot in dungeons:** Skill Scrolls, runes, mana items by land level, through loot modifiers.
 5. **One progression:** Puffish Skills and Skill Tree points come only from System levels.
