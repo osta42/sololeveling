@@ -165,6 +165,8 @@ public class ClientSelfTest {
       switch (t) {
          case 1 -> {
             this.check("the test world loads", true, mc.level.dimension().location());
+            this.check("the names pack renames Threateningly Mobs' lich", "Ashen Lich".equals(Language.getInstance().getOrDefault("entity.threateningly_mobs.lich_re")),
+               Language.getInstance().getOrDefault("entity.threateningly_mobs.lich_re"));
             for (String key : KEYS) {
                this.check("lang has " + key, Language.getInstance().has(key), "");
             }
