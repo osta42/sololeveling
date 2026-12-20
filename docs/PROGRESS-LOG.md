@@ -93,3 +93,6 @@ Owner asked for every UI in the System theme; quiz: all four parts (menus, conta
 
 ## 2026-12-20: Containers in System colours (Solo Leveling 2.21.0)
 Step (b) of the System theme: vanilla's panel greys recoloured as GUI textures and container sprites load, titles lit, slot hover cyan. A palette scan of the pack's mods decided the approach (most modded containers copy vanilla's exact greys). Client 320/0 with JEI.
+
+## 2026-12-20: HUD in the System's look (Solo Leveling 2.22.0)
+Step (c) of the System theme: hotbar, selection, offhand, XP and jump bars, effect boxes redrawn; XP number cyan. Vanilla heart, hunger and armour icons kept as the owner chose. Client 321/0 with JEI.

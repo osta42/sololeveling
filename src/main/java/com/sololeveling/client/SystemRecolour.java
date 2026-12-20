@@ -99,6 +99,10 @@ public final class SystemRecolour {
 
    public static int labelColour(int argb) {
       int rgb = argb & 0xFFFFFF;
+      if (rgb == 0x80FF20) {
+         // the XP level number (and the enchanting table's and anvil's costs, drawn in the same green) print System cyan
+         return argb & 0xFF000000 | 0x4FD8FF;
+      }
       if (inContainer && (rgb == 0x404040 || rgb == 0x3F3F3F || rgb == 0x373737)) {
          return argb & 0xFF000000 | 0xB8D2EA;
       }

@@ -925,9 +925,33 @@ public class ClientSelfTest {
             mc.setScreen(new net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen(mc.player,
                mc.player.connection.enabledFeatures(), true));
          }
-         case 425 -> shoot(mc, "sl-ui-creative-scale3.png");
-         case 426 -> {
+         case 425 -> {
+            shoot(mc, "sl-ui-creative-scale3.png");
+            // the HUD in the System's look: survival, so hearts, hunger, armour and the XP bar show; a few items, an offhand
             mc.setScreen(null);
+            MinecraftServer server = mc.getSingleplayerServer();
+            server.execute(() -> {
+               ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+               player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+               player.getInventory().setItem(0, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_SWORD));
+               player.getInventory().setItem(1, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BREAD, 12));
+               player.getInventory().setItem(2, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.TORCH, 40));
+               player.getInventory().selected = 1;
+               player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.OFFHAND, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.SHIELD));
+               player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_CHESTPLATE));
+               player.giveExperienceLevels(-player.experienceLevel);
+               player.giveExperiencePoints(60);
+               player.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SPEED, 2400));
+               player.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.REGENERATION, 2400, 0, true, true));
+            });
+         }
+         case 450 -> {
+            shoot(mc, "sl-ui-hud-scale3.png");
+            this.check("the HUD shows in survival", mc.gameMode != null && mc.gameMode.canHurtPlayer(), mc.gameMode == null ? "none" : mc.gameMode.getPlayerMode());
+         }
+         case 451 -> {
+            MinecraftServer server = mc.getSingleplayerServer();
+            server.execute(() -> server.getPlayerList().getPlayers().getFirst().setGameMode(net.minecraft.world.level.GameType.CREATIVE));
             return true;
          }
          default -> {
