@@ -28,8 +28,11 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 public final class Mobs {
    /** Health gained per level: a level 30 monster has about 4.5 times its normal health, a level 100 one about 13 times. */
    public static final double HEALTH_PER_LEVEL = 0.12;
-   /** Bosses already have deep health pools, so a level adds less to theirs. */
-   public static final double BOSS_HEALTH_PER_LEVEL = 0.05;
+   /**
+    * Bosses grow at the same rate as other monsters (owner's balance quiz, 2026-12-20; was 5%), so a same-level boss
+    * keeps its fight length at every level now that a hunter's damage grows with their level.
+    */
+   public static final double BOSS_HEALTH_PER_LEVEL = 0.12;
    public static final double DAMAGE_PER_LEVEL = 0.03;
    /** Past level 100 a level adds this much damage instead, so the highest levels are not one-hit kills. */
    public static final double DAMAGE_PER_LEVEL_HIGH = 0.01;
@@ -40,6 +43,15 @@ public final class Mobs {
    public static final float ROLL_HIGH = 1.4F;
    /** The chance a creature rolls as a far stronger one than its place calls for. */
    public static final float SURGE_CHANCE = 0.06F;
+   /**
+    * A hunter's damage against creatures grows this much for each level past {@link #HUNTER_DAMAGE_FROM}, so a same-level
+    * monster takes 3 to 5 good hits at every level (owner's balance quiz, 2026-12-20; measured by BalanceSim).
+    */
+   public static final double HUNTER_DAMAGE_PER_LEVEL = 0.032;
+   public static final int HUNTER_DAMAGE_FROM = 10;
+   /** A creature above the hunter's level hits this much harder for each level above, up to {@link #GAP_DAMAGE_MAX} times. */
+   public static final double GAP_DAMAGE_PER_LEVEL = 0.05;
+   public static final double GAP_DAMAGE_MAX = 2.0;
    private static final ResourceLocation MODIFIER = ResourceLocation.fromNamespaceAndPath(SoloLeveling.MODID, "mob_level");
 
    /** 0 = no level. Saved with the creature and sent to every client that sees it. */
@@ -109,6 +121,31 @@ public final class Mobs {
          if (amount > 0.0) {
             instance.addPermanentModifier(new AttributeModifier(MODIFIER, amount, Operation.ADD_MULTIPLIED_TOTAL));
          }
+      }
+   }
+
+   /** What a hunter of this level multiplies their damage against creatures by. */
+   public static double hunterDamage(int hunterLevel) {
+      return 1.0 + HUNTER_DAMAGE_PER_LEVEL * Math.max(0, hunterLevel - HUNTER_DAMAGE_FROM);
+   }
+
+   /** What a creature of this level multiplies its blows against a hunter of that level by. */
+   public static double gapDamage(int mobLevel, int hunterLevel) {
+      return mobLevel <= 0 ? 1.0 : Math.min(GAP_DAMAGE_MAX, 1.0 + GAP_DAMAGE_PER_LEVEL * Math.max(0, mobLevel - hunterLevel));
+   }
+
+   /**
+    * Levels in a fight: a hunter's blows, bows and skills grow with their level against any creature, and a creature
+    * above the hunter's level hits harder. Players against players are left alone.
+    */
+   @SubscribeEvent
+   public static void onLevelledDamage(net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent event) {
+      LivingEntity victim = event.getEntity();
+      Entity source = event.getSource().getEntity();
+      if (source instanceof ServerPlayer hunter && !(victim instanceof Player)) {
+         event.setAmount((float)(event.getAmount() * hunterDamage(Sys.data(hunter).level)));
+      } else if (victim instanceof ServerPlayer hunter && source instanceof Mob mob) {
+         event.setAmount((float)(event.getAmount() * gapDamage(level(mob), Sys.data(hunter).level)));
       }
    }
 

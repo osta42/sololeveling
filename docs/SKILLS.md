@@ -6,6 +6,7 @@ changed after play. Tell the next session which rows to change and how; the numb
 mana, cooldown) and in the small functions at the top of `MoreSkills.java` (everything else).
 
 How every skill works (unchanged system):
+- **Your level adds to every skill (balance pass, 2026-12-20):** against creatures, all of a hunter's damage (blows, arrows, skills) is multiplied by 1 + 0.032 x (level - 10) past level 10 (x3.88 at 100). The formulas below are before that.
 - Two bars (sets) of four slots, 8 in all (owner, 2026-12-18). The keys Z X C and the grave key cast from the live set; the
   **Swap Skill Set** key (default: mouse button 5, the side button next to Parry's) swaps sets. The HUD shows a small
   I / II tag left of the slots, the live set lit. Slots are set on the Skills page with two rows of 1-4 chips (set I over
@@ -34,7 +35,7 @@ PASSIVE) and **Boss skills** (sealed until learned, with where the scroll comes 
 | Skill | Source | Unlock | Mana | Cooldown | Effect |
 |---|---|---|---|---|---|
 | Quickstep | General | 5 | 15 | 4 s | Dash forward; nothing can hurt you for 8 ticks. |
-| Grasp | General | 10 | 20 | 8 s | Pull the creature in sight to you; 3 + 0.25 x INT + 0.5 x L damage. Bosses are not moved. |
+| Grasp | General | 10 | 20 | 8 s | Pull the creature in sight to you; 4 + 0.3 x INT + 0.65 x L damage (raised a quarter in the 2026-12-20 balance pass). Bosses are not moved. |
 | Rending Leap | General | 15 | 25 | 10 s | Leap; on landing 4 + 0.6 x ATK + 0.6 x L to everything within 3.5 + 0.15 x L blocks. |
 | Dread | General | 20 | 35 | 25 s | Creatures within 8 + 0.4 x L blocks flee, weakened, for 5 s + 0.5 s x L. |
 | Veil | General | 25 | 30 | 30 s | Unseen for 8 s + 1 s x L; the first strike out of it does x(1.5 + 0.1 x L). |
@@ -59,9 +60,9 @@ PASSIVE) and **Boss skills** (sealed until learned, with where the scroll comes 
 | Mirrorstep | Blade Dancer | job | 20 | 12 s | A stance for 2 s + 0.1 s x L: the next melee blow at you misses, you appear behind the attacker and strike for (120% + 10% x L) of your main hand, heavy on posture. |
 | Blood Oath | Berserker | job | 0 (costs 20% of current health) | 30 s | For 10 s + 0.5 s x L your own blows do 25% + 1% x L more and 15% of what they deal heals you. Refused at 4 health or less. |
 | Ruinous Blow | Berserker | job | 30 | 15 s | One blow at the creature in front: ATK x (1.5 + 0.1 x L) x (1 + share of your health missing), and 60% of its posture. |
-| Arcane Lance | Mage | job | 35 | 8 s | A lance of force 20 blocks ahead (stopped by blocks) through every creature on the line: 5 + 0.6 x INT + L each. |
+| Arcane Lance | Mage | job | 35 | 8 s | A lance of force 20 blocks ahead (stopped by blocks) through every creature on the line: 4.5 + 0.54 x INT + 0.9 x L each (trimmed a tenth in the 2026-12-20 balance pass). |
 | Rimebind | Mage | job | 40 | 20 s | Creatures within 5 + 0.2 x L blocks are frozen in place (Slowness VII, Weakness II, frost) for 3 s + 0.25 s x L (bosses: half as long, Slowness III); 2 + 0.2 x INT damage. |
-| Fanfire | Ranger | job | 25 | 8 s | A 40-degree fan of 5 arrows (6 at L4, 7 at L7, 8 at L10), 2 + 0.25 x L base damage each. Real arrows, so the Ranger's +15% applies. They cannot be picked up. |
+| Fanfire | Ranger | job | 25 | 8 s | A 40-degree fan of 5 arrows (6 at L4, 7 at L7, 8 at L10), 2 + 0.25 x L + 0.08 x Perception base damage each (Perception added in the 2026-12-20 balance pass). Real arrows, so the Ranger's +15% applies. They cannot be picked up. |
 | Quarry Mark | Ranger | job | 20 | 15 s | Mark the creature in sight (up to 32 blocks) for 15 s + 1 s x L: it glows, and takes 20% + 1% x L more from every hunter, the party included. |
 | Bulwark Cry | Guardian | job | 30 | 25 s | Hostile creatures within 12 blocks turn on you. For 5 s + 0.25 s x L you take 40% less from creatures and cannot be knocked back. |
 | Aegis | Guardian | job | 40 | 30 s | You and every party member within 12 blocks get Absorption for 10 s + 0.5 s x L (4 health; 8 at L3, 12 at L6, 16 at L9); creatures within 4 blocks are pushed off. |
@@ -75,7 +76,7 @@ it can be given to someone else.
 
 | Skill | Source | Unlock | Mana | Cooldown | Effect |
 |---|---|---|---|---|---|
-| Breaking Roar | Raid bosses | scroll | 45 | 30 s | Everything in a 60-degree cone up to 8 + 0.3 x L blocks ahead: its posture breaks at once (bosses: half their bar), 3 + L damage, pushed back. |
+| Breaking Roar | Raid bosses | scroll | 45 | 30 s | Everything in a 60-degree cone up to 8 + 0.3 x L blocks ahead: its posture breaks at once (bosses: half their bar), 4.5 + 1.5 x L damage (half again in the 2026-12-20 balance pass), pushed back. |
 | Echo Edge | Raid bosses | scroll | 50 | 45 s | For 10 s + 0.5 s x L, every melee blow you land is struck again half a second later for 40% + 3% x L of it. |
 | Undying Ember | Spire guardians | scroll | 60 | 180 s | A ward for 30 s + 1.5 s x L: the next blow that would kill you leaves you at 20% + 1% x L of maximum health with 3 s unhurtable. /kill and the void still kill. |
 | Cinderfall | Spire guardians | scroll | 55 | 25 s | A burning star falls 1.5 s later on the creature in sight or where you look (up to 24 blocks): 8 + 0.5 x ATK + 1.2 x L to everything within 4 + 0.15 x L blocks, set alight for 5 s. Breaks no blocks. |
