@@ -90,3 +90,6 @@ Polish item 8, the last pack-wide fit item. Owner kept every item listed; JEI's 
 
 ## 2026-12-20: System menus and buttons (Solo Leveling 2.20.0)
 Owner asked for every UI in the System theme; quiz: all four parts (menus, containers, HUD, mod screens), hand-drawn widgets plus load-time recolour for containers, vanilla HUD icons kept, menus first. Step (a): 27 widget sprites, menu backgrounds and header lines drawn by `tools/GenSystemWidgets.java`. First grid was too strong (graph paper over the world); faded to a hint. Client 319/0 with JEI, 318/0 without.
+
+## 2026-12-20: Containers in System colours (Solo Leveling 2.21.0)
+Step (b) of the System theme: vanilla's panel greys recoloured as GUI textures and container sprites load, titles lit, slot hover cyan. A palette scan of the pack's mods decided the approach (most modded containers copy vanilla's exact greys). Client 320/0 with JEI.

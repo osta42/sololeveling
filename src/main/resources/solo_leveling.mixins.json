@@ -4,6 +4,10 @@
   "package": "com.sololeveling.mixin",
   "compatibilityLevel": "JAVA_21",
   "client": [
+    "GuiGraphicsMixin",
+    "SlotHighlightMixin",
+    "SpriteContentsMixin",
+    "TextureImageMixin",
     "ToastInstanceMixin"
   ],
   "injectors": {

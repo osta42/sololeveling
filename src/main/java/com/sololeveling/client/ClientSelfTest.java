@@ -904,6 +904,29 @@ public class ClientSelfTest {
                String.valueOf(mc.screen));
          }
          case 341 -> {
+            // containers in the System's colours: the inventory, a chest, a furnace, the creative inventory
+            mc.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player));
+         }
+         case 360 -> {
+            shoot(mc, "sl-ui-inventory-scale3.png");
+            this.check("the inventory's panel takes the System's colours", SystemRecolour.recoloured > 0, SystemRecolour.recoloured);
+            net.minecraft.world.entity.player.Inventory inv = mc.player.getInventory();
+            mc.setScreen(new net.minecraft.client.gui.screens.inventory.ContainerScreen(
+               net.minecraft.world.inventory.ChestMenu.threeRows(0, inv), inv, net.minecraft.network.chat.Component.translatable("container.chest")));
+         }
+         case 380 -> {
+            shoot(mc, "sl-ui-chest-scale3.png");
+            net.minecraft.world.entity.player.Inventory inv = mc.player.getInventory();
+            mc.setScreen(new net.minecraft.client.gui.screens.inventory.FurnaceScreen(
+               new net.minecraft.world.inventory.FurnaceMenu(0, inv), inv, net.minecraft.network.chat.Component.translatable("container.furnace")));
+         }
+         case 400 -> {
+            shoot(mc, "sl-ui-furnace-scale3.png");
+            mc.setScreen(new net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen(mc.player,
+               mc.player.connection.enabledFeatures(), true));
+         }
+         case 425 -> shoot(mc, "sl-ui-creative-scale3.png");
+         case 426 -> {
             mc.setScreen(null);
             return true;
          }
