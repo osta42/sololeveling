@@ -57,3 +57,6 @@ The five `build-*` branches (12:38 to 13:36 on 2026-12-17) are a second, paralle
 
 ## 2026-12-18: sealed gates merged (2.12.0)
 Merged `claude/sealed-gates-f48349`. Its first picture run showed void for the stone, prompt and Barrow: world generation held the server ~20 s and the shot script kept counting, so pictures were taken before anything was built. GateShots now waits for each set-up; `placeAt` reloads the chunk if the ground read came back as the world bottom. Every build session was archived on the owner's word; the lead now does all work.
+
+## 2026-12-19: world gen settled, pack checklist begun
+Infinity Cave removed: fresh worlds no longer stack grass surfaces in caves, and the Spire draws whole. The owner says world gen and the core functions work. Client self-test 305/0 (run on the owner's second monitor). The owner's 10-section pack checklist started with "Combat harmony": answers are in HANDOFF section 5.
