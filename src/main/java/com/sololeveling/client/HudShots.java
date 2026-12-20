@@ -32,6 +32,7 @@ final class HudShots {
       "system.solo_leveling.realm.detail", "command.solo_leveling.realm.show", "command.solo_leveling.realm.nether", "command.solo_leveling.realm.end",
       "hud.solo_leveling.bar.health", "hud.solo_leveling.bar.armor", "hud.solo_leveling.bar.food", "hud.solo_leveling.bar.mount"};
    private static final List<Integer> MOBS = new ArrayList<>();
+   private static boolean rideChecked;
 
    private HudShots() {
    }
@@ -49,6 +50,7 @@ final class HudShots {
       check.accept("no plate for the invisible, the dying or the unlevelled", Nameplates.alpha(43, true, true, 5.0) == 0.0F
          && Nameplates.alpha(43, false, false, 5.0) == 0.0F && Nameplates.alpha(0, true, false, 5.0) == 0.0F);
       CombatHud.clear();
+      rideChecked = false;
       PartyClient.clear();
       SystemHud.clear();
       mc.options.guiScale().set(2);
@@ -128,9 +130,13 @@ final class HudShots {
             player.removeEffect(MobEffects.ABSORPTION);
             player.addEffect(new MobEffectInstance(MobEffects.POISON, 2400, 0));
          });
-         case 125 -> {
-            check.accept("the hunter rides", mc.player.getVehicle() != null);
-            shoot(mc, "sl-vitals-mount-scale3.png");
+         case 125, 126, 127, 128, 129 -> {
+            // the ride can reach the client a few ticks late (this check failed twice when made once at 125): wait for it
+            if (!rideChecked && (mc.player.getVehicle() != null || t == 129)) {
+               rideChecked = true;
+               check.accept("the hunter rides", mc.player.getVehicle() != null);
+               shoot(mc, "sl-vitals-mount-scale3.png");
+            }
          }
          case 130 -> {
             mc.options.guiScale().set(2);

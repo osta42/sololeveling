@@ -146,6 +146,8 @@ public final class SelfTest {
       data.xp = 0L;
       this.check("past 100 every level costs 3% more (" + Sys.xpForLevel(200) + ", " + Sys.xpForLevel(300) + ")", Sys.xpForLevel(100) == 10171L
          && Sys.xpForLevel(101) == Math.round(10171.0 * 1.03) && Sys.xpForLevel(200) > 190_000L && Sys.xpForLevel(300) > 3_500_000L && Sys.xpForLevel(998) > 0L);
+      // loose ends (2026-12-20): the spawn watch names the mod code behind an effect; levitation on a hunter is logged
+      this.check("the spawn watch names who called (" + SpawnWatch.caller() + ")", SpawnWatch.caller().contains("com.sololeveling.SelfTest"));
       // the balance pass (2026-12-20): a hunter's level adds to their damage; creatures above them hit harder
       this.check("a hunter's level adds 3.2% damage a level past 10", Mobs.hunterDamage(10) == 1.0 && Math.abs(Mobs.hunterDamage(100) - 3.88) < 1.0E-9);
       this.check("a creature hits 5% harder per level above the hunter, at most double, never softer",
@@ -653,7 +655,10 @@ public final class SelfTest {
       data.time("cd.quickstep", 0L);
       player.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
 
-      // Grasp pulls and hurts what the player looks at
+      // Grasp pulls and hurts what the player looks at. In the open air the other skill checks use: at the origin the
+      // Spire's blocks could stand between (these two checks failed in about 2 runs of 5)
+      net.minecraft.world.phys.Vec3 graspHome = player.position();
+      player.moveTo(MORE_SKILLS_CHUNK * 16 + 8.5, level.getMaxBuildHeight() - 40.0, MORE_SKILLS_CHUNK * 16 + 8.5, 0.0F, 0.0F);
       var cow = target(level, player);
       cow.setPos(player.getX(), player.getY(), player.getZ() + 6.0);
       player.setYRot(0.0F);
@@ -669,6 +674,7 @@ public final class SelfTest {
       float mana = data.mana;
       this.check("Grasp with no target costs nothing", !Skills.cast(player, Skills.Skill.GRASP) && data.mana == mana);
       player.setYRot(0.0F);
+      player.moveTo(graspHome.x, graspHome.y, graspHome.z, 0.0F, 0.0F);
 
       // Rending Leap lands as a shockwave
       cow.setPos(player.getX() + 2.0, player.getY(), player.getZ());
