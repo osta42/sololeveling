@@ -46,7 +46,7 @@ Checked on disk 2026-12-19 21:25:
 | Core System: levels to 999, stats, mana, ranks, status window, System messages | Done, installed |
 | Weapon mastery, combos, dual wield, Twin Tempest | Done, installed |
 | Enemy levels, target frame, posture/stagger, dodge, parry | Done, installed |
-| Combat harmony (2.13.0): Better Combat categories and combo finishers (1.5x posture), per-boss tuning sheet `data/solo_leveling/boss_combat.json` (19 bosses, built numbers, untested), Intelligence and Mage multiply all 14 spell schools | Built, server test 593/0, not installed |
+| Combat harmony (2.13.0): Better Combat categories and combo finishers (1.5x posture), per-boss tuning sheet `data/solo_leveling/boss_combat.json` (19 bosses, built numbers, untested), Intelligence and Mage multiply all 14 spell schools | Merged, tests 593/0 and client 305/0, not installed |
 | Rank trials (C needs any cleared boss raid; B, A, S one of their rank) | Done, installed |
 | Daily quests, five jobs with a trial at 40 (Summoner and shades cut) | Done, installed |
 | Work page, Jobs+ and Puffish links, hunts, timed gates, rings | Done, installed |
