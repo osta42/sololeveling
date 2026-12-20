@@ -95,6 +95,16 @@ Checked on disk 2026-12-19 21:25:
 - **Fight feel: middle ground.** Same-level fights fair and quick when played well; the danger is higher-level monsters (surges) and bosses. Tune the level numbers toward this in balance.
 - Next checklist sections, one quiz each: Nether/End, enchanting, skills, dungeons, non-combat, mounts, world, performance, presentation.
 
+**Polish pass (owner's quiz, 2026-12-19):** four kinds, done **hardest first**: (1) pack-wide fit, (2) look and feel, (3) balance and numbers, (4) bugs and loose ends. Way of working: **a short list, the owner approves or strikes, then build** in small installs. All 8 pack-wide fit items approved, in the order they will be built (hardest first):
+1. **Clash audit:** duplicates and clashes across the 222 mods (same mob or structure twice, overlapping HUDs, configs fighting ours); a list of what to turn off, for the owner's yes.
+2. **Boss bars in System style** for Cataclysm, Legendary Monsters, Mowzie's and BOMD bosses, with level and rank.
+3. **Title screen, loading screen, window title** in System style, in our own code (no download).
+4. **System loot in dungeons:** Skill Scrolls, runes, mana items by land level, through loot modifiers.
+5. **One progression:** Puffish Skills and Skill Tree points come only from System levels.
+6. **Toasts become System messages;** other mods' join rewards removed.
+7. **Tooltips match System:** Legendary Tooltips frames and rarity colours in the System palette.
+8. **Clean JEI:** hide test and internal items; System items in one group.
+
 ## 6. Known problems
 - **Floating land, trees and dirt (2026-12-19, -12640, 8171):** the land itself hovered: thin slabs with grass over air and a 75-block hollow under the surface. Cause: Terralith, Better Snowy Biome, Infinity Cave and Tectonic each replace the overworld noise settings and the `minecraft:overworld/noise_router/*` density functions, and the mix won. **Owner chose Tectonic + Terralith (2026-12-19).** Hollow Crown 0.3.0 ships Tectonic's merged set (base, jungle pillars, terratonic; MIT, see `NOTICE.txt`) in an overlay of its top pack, `resourcepacks/height/terrain_tectonic_terralith`, active only when Tectonic and Terralith are loaded. Infinity Cave's surface-breaking caves and Better Snowy Biome's own surface rules are overridden. Re-copy the files if Tectonic is updated. **Not enough on its own:** a fresh world (New World (7), 1411, -15071) still had stacked grass surfaces at y 53, 39 and 13 with trees in caves. Infinity Cave then removed: **fixed.** New World (8) has 1 stacked column in 25 sampled (a normal cave), against 7 in 25 before. The start move also worked there (world spawn 2744, -14900; hunter placed at -11360, -9867).
 - **Levitation on spawn (unresolved):** purple particles, floating, no landing. Stellarity's void-totem save matches the look but only fires in the End with a totem in hand. Mods whose code uses Levitation: BOMD, Graveyard, Legendary Monsters, Alex's Caves, Cataclysm, Threateningly Mobs, Born in Chaos, Grimoire of Gaia, Ender Zoology, Silent Gear, Relics, Mowzie's, Alex's Mobs. The server also ran 10–20 s behind at spawn, which by itself leaves a player hanging.
