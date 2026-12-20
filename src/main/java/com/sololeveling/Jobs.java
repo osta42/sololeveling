@@ -33,13 +33,7 @@ public final class Jobs {
       BERSERKER(0xFFFF5C5C, List.of(
          new Stat.Bonus("minecraft:generic.attack_damage", 0.10, Operation.ADD_MULTIPLIED_BASE))),
       /** More mana, faster, and cheaper skills. */
-      MAGE(0xFFB48CFF, List.of(
-         new Stat.Bonus("spell_power:arcane", 0.10, Operation.ADD_MULTIPLIED_BASE),
-         new Stat.Bonus("spell_power:fire", 0.10, Operation.ADD_MULTIPLIED_BASE),
-         new Stat.Bonus("spell_power:frost", 0.10, Operation.ADD_MULTIPLIED_BASE),
-         new Stat.Bonus("spell_power:healing", 0.10, Operation.ADD_MULTIPLIED_BASE),
-         new Stat.Bonus("spell_power:lightning", 0.10, Operation.ADD_MULTIPLIED_BASE),
-         new Stat.Bonus("spell_power:soul", 0.10, Operation.ADD_MULTIPLIED_BASE))),
+      MAGE(0xFFB48CFF, Stat.schools(0.10, List.of())),
       /** Arrows and bolts hit harder; light on the feet. */
       RANGER(0xFF8CE06A, List.of(
          new Stat.Bonus("minecraft:generic.movement_speed", 0.10, Operation.ADD_MULTIPLIED_BASE))),

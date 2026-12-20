@@ -60,3 +60,6 @@ Merged `claude/sealed-gates-f48349`. Its first picture run showed void for the s
 
 ## 2026-12-19: world gen settled, pack checklist begun
 Infinity Cave removed: fresh worlds no longer stack grass surfaces in caves, and the Spire draws whole. The owner says world gen and the core functions work. Client self-test 305/0 (run on the owner's second monitor). The owner's 10-section pack checklist started with "Combat harmony": answers are in HANDOFF section 5.
+
+## 2026-12-19: combat harmony built (Solo Leveling 2.13.0)
+From the owner's answers. `BetterCombatLink` reads Better Combat by reflection: its weapon category names weapons the System can't name by id, and the last hit of a combo (2+ hits) is 1.5x on posture. `BossCombat` loads `data/solo_leveling/boss_combat.json`: per-boss posture, stagger length and staggerable, with 19 lines for the Cataclysm, Legendary Monsters, Mowzie's and BOMD bosses at the built numbers (1.5x, 2 s), marked untested. Intelligence and the Mage job now multiply the total of all 14 Spell Power schools (ADD_MULTIPLIED_TOTAL): Spell Power's base is 1.0, so the old share-of-base bonus came to half a point at rank 60. Fight feel stays as built (middle ground), tuned from play. Server self-test 593/0.

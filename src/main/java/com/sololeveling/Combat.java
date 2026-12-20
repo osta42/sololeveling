@@ -73,8 +73,18 @@ public final class Combat {
    /** How much posture a creature has before it staggers. */
    public static float maxPosture(LivingEntity entity) {
       float max = Math.clamp(15.0F + entity.getMaxHealth() * 0.6F, 20.0F, 400.0F);
-      return Events.category(entity) == Events.Category.BOSS ? max * 1.5F : max;
+      BossCombat.Tuning tuning = BossCombat.of(entity);
+      return tuning == null ? max : max * tuning.posture();
    }
+
+   /** How long a stagger holds this creature, in ticks. */
+   static int staggerTicks(LivingEntity entity) {
+      BossCombat.Tuning tuning = BossCombat.of(entity);
+      return tuning == null ? STAGGER_TICKS : tuning.staggerTicks();
+   }
+
+   /** The last hit of a Better Combat combo is this much harder on posture. */
+   public static final float FINISHER_POSTURE = 1.5F;
 
    public static boolean staggered(LivingEntity entity) {
       Posture posture = POSTURE.get(entity.getUUID());
@@ -109,12 +119,17 @@ public final class Combat {
       if (posture.staggerUntil > now) {
          return;
       }
+      BossCombat.Tuning tuning = BossCombat.of(target);
+      if (tuning != null && !tuning.staggerable()) {
+         POSTURE.remove(target.getUUID());
+         return;
+      }
       posture.value += amount;
       posture.lastHit = now;
       float max = maxPosture(target);
       if (posture.value >= max) {
          posture.value = max;
-         posture.staggerUntil = now + (Events.category(target) == Events.Category.BOSS ? BOSS_STAGGER_TICKS : STAGGER_TICKS);
+         posture.staggerUntil = now + staggerTicks(target);
          AttributeInstance speed = target.getAttribute(Attributes.MOVEMENT_SPEED);
          if (speed != null) {
             speed.addOrUpdateTransientModifier(new AttributeModifier(STAGGER, -1.0, Operation.ADD_MULTIPLIED_TOTAL));
@@ -137,6 +152,9 @@ public final class Combat {
       if (event.getSource().getEntity() instanceof ServerPlayer player && event.getEntity() != player && event.getNewDamage() > 0.0F) {
          boolean melee = event.getSource().getDirectEntity() == player;
          float factor = melee ? weaponFactor(Mastery.of(player.getMainHandItem())) : 0.5F;
+         if (melee && BetterCombatLink.finisher(player)) {
+            factor *= FINISHER_POSTURE;
+         }
          addPosture(event.getEntity(), event.getNewDamage() * factor, player);
          if (melee && player.isShiftKeyDown() && player.onGround()) {
             launcher(player, event.getEntity());

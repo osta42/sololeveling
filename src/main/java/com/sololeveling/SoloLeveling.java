@@ -78,6 +78,7 @@ public class SoloLeveling {
       NeoForge.EVENT_BUS.addListener(RegisterCommandsEvent.class, SealedGates::commands);
       NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.event.AddReloadListenerEvent.class, Families::onReload);
       NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.event.AddReloadListenerEvent.class, RaidRegistry::onReload);
+      NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.event.AddReloadListenerEvent.class, BossCombat::onReload);
       if (Boolean.getBoolean("sololeveling.selftest")) {
          NeoForge.EVENT_BUS.register(new SelfTest());
          modBus.addListener(net.neoforged.neoforge.event.RegisterGameTestsEvent.class, event -> {

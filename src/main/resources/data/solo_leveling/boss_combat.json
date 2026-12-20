@@ -1,0 +1,25 @@
+{
+  "_comment": "Posture and staggers per boss (owner, 2026-12-19: keep levels and posture as built, then play-test each boss mod and tune). posture = times the pool its health gives; stagger_seconds = how long a full posture bar holds it; staggerable false = posture never builds. A boss with no line uses default. Every line below starts at the built numbers and is untested: change one after seeing that boss fought. A datapack can replace this file.",
+  "default": { "posture": 1.5, "stagger_seconds": 2.0, "staggerable": true },
+  "bosses": {
+    "cataclysm:ignis": { "posture": 1.5, "stagger_seconds": 2.0, "staggerable": true, "tested": false },
+    "cataclysm:netherite_monstrosity": { "posture": 1.5, "stagger_seconds": 2.0, "staggerable": true, "tested": false },
+    "cataclysm:ender_guardian": { "posture": 1.5, "stagger_seconds": 2.0, "staggerable": true, "tested": false },
+    "cataclysm:the_harbinger": { "posture": 1.5, "stagger_seconds": 2.0, "staggerable": true, "tested": false },
+    "cataclysm:the_leviathan": { "posture": 1.5, "stagger_seconds": 2.0, "staggerable": true, "tested": false },
+    "cataclysm:ancient_remnant": { "posture": 1.5, "stagger_seconds": 2.0, "staggerable": true, "tested": false },
+    "cataclysm:maledictus": { "posture": 1.5, "stagger_seconds": 2.0, "staggerable": true, "tested": false },
+    "cataclysm:scylla": { "posture": 1.5, "stagger_seconds": 2.0, "staggerable": true, "tested": false },
+    "legendary_monsters:the_obliterator": { "posture": 1.5, "stagger_seconds": 2.0, "staggerable": true, "tested": false },
+    "legendary_monsters:cloud_golem": { "posture": 1.5, "stagger_seconds": 2.0, "staggerable": true, "tested": false },
+    "legendary_monsters:posessed_paladin": { "posture": 1.5, "stagger_seconds": 2.0, "staggerable": true, "tested": false },
+    "mowziesmobs:frostmaw": { "posture": 1.5, "stagger_seconds": 2.0, "staggerable": true, "tested": false },
+    "mowziesmobs:ferrous_wroughtnaut": { "posture": 1.5, "stagger_seconds": 2.0, "staggerable": true, "tested": false },
+    "mowziesmobs:umvuthi": { "posture": 1.5, "stagger_seconds": 2.0, "staggerable": true, "tested": false },
+    "mowziesmobs:sculptor": { "posture": 1.5, "stagger_seconds": 2.0, "staggerable": true, "tested": false },
+    "bosses_of_mass_destruction:lich": { "posture": 1.5, "stagger_seconds": 2.0, "staggerable": true, "tested": false },
+    "bosses_of_mass_destruction:obsidilith": { "posture": 1.5, "stagger_seconds": 2.0, "staggerable": true, "tested": false },
+    "bosses_of_mass_destruction:gauntlet": { "posture": 1.5, "stagger_seconds": 2.0, "staggerable": true, "tested": false },
+    "bosses_of_mass_destruction:void_blossom": { "posture": 1.5, "stagger_seconds": 2.0, "staggerable": true, "tested": false }
+  }
+}

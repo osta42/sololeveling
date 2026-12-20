@@ -46,6 +46,7 @@ Checked on disk 2026-12-19 21:25:
 | Core System: levels to 999, stats, mana, ranks, status window, System messages | Done, installed |
 | Weapon mastery, combos, dual wield, Twin Tempest | Done, installed |
 | Enemy levels, target frame, posture/stagger, dodge, parry | Done, installed |
+| Combat harmony (2.13.0): Better Combat categories and combo finishers (1.5x posture), per-boss tuning sheet `data/solo_leveling/boss_combat.json` (19 bosses, built numbers, untested), Intelligence and Mage multiply all 14 spell schools | Built, server test 593/0, not installed |
 | Rank trials (C needs any cleared boss raid; B, A, S one of their rank) | Done, installed |
 | Daily quests, five jobs with a trial at 40 (Summoner and shades cut) | Done, installed |
 | Work page, Jobs+ and Puffish links, hunts, timed gates, rings | Done, installed |
@@ -87,7 +88,7 @@ Checked on disk 2026-12-19 21:25:
 - Job skills: **keep 2**, no third. Guessed numbers: **keep, tune in balance.**
 - **Install yes** once built and tested: Solo Leveling + Hollow Crown, Silent Gear Expansion, Saint's Dragons port (dragons ported as they are; the riding quiz still comes later).
 
-**Pack checklist, section "Combat harmony" (owner's quiz, 2026-12-19; decided, not built):**
+**Pack checklist, section "Combat harmony" (owner's quiz, 2026-12-19; built in 2.13.0 except the play-testing):**
 - **Better Combat: keep it and make it mesh** with ours. It does swings and combos; we do posture, dodge, parry, slide and plunge. Test them together and fix clashes (combo hits building posture, attack keys vs parry and dodge).
 - **Boss-mod bosses** (Cataclysm, Legendary Monsters, Mowzie's, BOMD): **keep levels and posture as built**, then play-test each mod's bosses and tune where a stagger breaks a scripted attack or trivialises the fight.
 - **Spell Engine, Spell Power, Skill Tree, Armory: keep, tie to System stats** (e.g. Intelligence raises spell power), so the System stays the one progression.
@@ -98,6 +99,8 @@ Checked on disk 2026-12-19 21:25:
 - **Floating land, trees and dirt (2026-12-19, -12640, 8171):** the land itself hovered: thin slabs with grass over air and a 75-block hollow under the surface. Cause: Terralith, Better Snowy Biome, Infinity Cave and Tectonic each replace the overworld noise settings and the `minecraft:overworld/noise_router/*` density functions, and the mix won. **Owner chose Tectonic + Terralith (2026-12-19).** Hollow Crown 0.3.0 ships Tectonic's merged set (base, jungle pillars, terratonic; MIT, see `NOTICE.txt`) in an overlay of its top pack, `resourcepacks/height/terrain_tectonic_terralith`, active only when Tectonic and Terralith are loaded. Infinity Cave's surface-breaking caves and Better Snowy Biome's own surface rules are overridden. Re-copy the files if Tectonic is updated. **Not enough on its own:** a fresh world (New World (7), 1411, -15071) still had stacked grass surfaces at y 53, 39 and 13 with trees in caves. Infinity Cave then removed: **fixed.** New World (8) has 1 stacked column in 25 sampled (a normal cave), against 7 in 25 before. The start move also worked there (world spawn 2744, -14900; hunter placed at -11360, -9867).
 - **Levitation on spawn (unresolved):** purple particles, floating, no landing. Stellarity's void-totem save matches the look but only fires in the End with a totem in hand. Mods whose code uses Levitation: BOMD, Graveyard, Legendary Monsters, Alex's Caves, Cataclysm, Threateningly Mobs, Born in Chaos, Grimoire of Gaia, Ender Zoology, Silent Gear, Relics, Mowzie's, Alex's Mobs. The server also ran 10–20 s behind at spawn, which by itself leaves a player hanging.
 - **First play (2026-12-18, `New World (2)`), resolved 2026-12-19:** the Spire's top was not drawn and a dirt ring seemed to float round its base. **Owner: the Spire loads properly in New World (8)** (Infinity Cave removed, Tectonic + Terralith terrain). The save holds the whole tower (end rod at y 453, read from the region files) and no floating dirt was found in the columns read, so the cause was the stacked terrain, not the tower. Also seen: purple particles and floating on spawn, likely from logging in on the tower at y 328.
+- **Stat bonuses that barely count (found 2026-12-19, not changed, owner to decide):** Strength adds 0.8% of the *base* attack damage per rank, and a player's base is 1.0, so rank 60 gives +0.48 damage. Perception's ranged damage and Agility's attack speed work the same way. Intelligence had the same problem and now multiplies the total (2.13.0).
+- **Legendary Monsters tags only 3 of its bosses** as bosses (Obliterator, Cloud Golem, Possessed Paladin); its other big monsters count as ordinary monsters for posture, XP and the boss ladder.
 - **Flaky test:** the two Grasp checks in the server self-test fail in about 2 of 5 runs. Likely leftover Spire blocks at the origin.
 - A System box at the top centre can cover the meal bonus label.
 - The "RANK C TRIAL" chip touches the level box on the Status page.
