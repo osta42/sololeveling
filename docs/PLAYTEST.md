@@ -30,6 +30,7 @@ Everything that has to be checked by a person in the real pack. The self-tests c
 - [ ] A modded weapon with an odd name still shows a mastery (Better Combat category, 2.13.0)
 - [ ] Spell power rises with Intelligence (about +0.8% per rank of what gear gives, 2.13.0)
 - [ ] Fight feel: same-level monsters fair and quick, surges and bosses dangerous
+- [ ] Boss bars in System style (2.13.2): each boss mod's bar shows level, rank and posture, and its old bar is gone
 - [ ] Each boss mod's bosses (Cataclysm, Legendary Monsters, Mowzie's, BOMD): does a stagger break their attacks or make them easy? Tune in `data/solo_leveling/boss_combat.json` and set `tested: true`
 
 ## Jobs and work
