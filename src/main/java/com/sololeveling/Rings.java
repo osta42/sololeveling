@@ -194,12 +194,9 @@ public final class Rings {
       PlayerData data = Sys.data(player);
       if (data.num("ring.placed") == 0) {
          data.num("ring.placed", 1);
-         // only a hunter new to this world is moved; one who has already levelled here stays where they are
-         if (data.level <= 1) {
-            TO_PLACE.add(player.getUUID());
-         } else {
-            LOG.info("[solo_leveling] {} is level {} already: not moved to the outer ring", player.getGameProfile().getName(), data.level);
-         }
+         // the flag is kept per world, so only a hunter new to this world gets here. No level test: advancements granted
+         // on joining pay XP before this runs (seen 2026-12-19: level 3 on first login, and the move was skipped)
+         TO_PLACE.add(player.getUUID());
          player.syncData(SoloLeveling.DATA);
       }
    }

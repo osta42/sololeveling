@@ -1,0 +1,5 @@
+The worldgen files in this folder are copied unchanged from Tectonic 3.0.28 by Apollo (MIT licence),
+merged in Tectonic's own order: its base data, the jungle pillars overlay, then its Terralith overlay
+("terratonic"). Hollow Crown ships them in its top pack so that Tectonic + Terralith terrain wins over
+the other mods in the pack that also replace the overworld's noise settings (Infinity Cave, Better
+Snowy Biome). Owner's choice, 2026-12-19. Update them from the Tectonic jar if Tectonic is updated.

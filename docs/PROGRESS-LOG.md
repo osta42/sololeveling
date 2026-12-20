@@ -2,6 +2,9 @@
 
 Newest entry first. One entry per clean-up or milestone: what was true on GitHub at that moment. The running state is in HANDOFF.md; this file is the history.
 
+## 2026-12-19: terrain patch, Hollow Crown 0.3.0
+Floating land in the owner's worlds traced to four mods replacing the overworld's terrain recipe (noise settings and the vanilla noise-router density functions): Terralith, Better Snowy Biome, Infinity Cave and Tectonic. Streams Reflowing was disabled to test, ruled out, and re-enabled. The owner chose Tectonic + Terralith; Hollow Crown 0.3.0 ships Tectonic's merged set in a conditional overlay of its always-on top pack. Solo Leveling 2.12.2 drops the level test on the start move (join advancements made new hunters level 3). The raid-refresh self-test check fails on a reused test world: move `run/server/world` aside before running. Installed 21:25 with a backup.
+
 ## 2026-12-19: first play, start band
 The owner played the 2.11.1 pack for the first time (world `New World (2)`). The outer-ring start never ran: the player logged in at the world spawn on the Spire (y 328) with the "placed" flag set and no home saved; the cause could not be read from the log. Owner's direction: hunters always start outside 15,000 blocks, give or take 200. Now `Rings` keeps the world spawn in a 15,000–15,200 band (moved at server start if outside it) and moves each new hunter to dry land in that band on the first tick after login, logging it. Server self-test 586 passed, 0 failed. Not installed. The keybinds in the pack's `options.txt` were remapped on the owner's request (backup `options-before-keyfix-20261218.txt`). The Spire's missing top and the dirt ring are open (HANDOFF section 6).
 

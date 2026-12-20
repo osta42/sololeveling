@@ -1,6 +1,18 @@
 {
   "pack": {
-    "description": "Hollow Crown: the overworld 800 blocks high, for the Spire",
+    "description": "Hollow Crown: the overworld 800 blocks high, for the Spire; with Tectonic and Terralith, their blended terrain on top of every other mod's",
     "pack_format": 48
+  },
+  "neoforge:overlays": {
+    "entries": [
+      {
+        "directory": "terrain_tectonic_terralith",
+        "formats": [48, 999],
+        "neoforge:conditions": [
+          { "type": "neoforge:mod_loaded", "modid": "tectonic" },
+          { "type": "neoforge:mod_loaded", "modid": "terralith" }
+        ]
+      }
+    ]
   }
 }
