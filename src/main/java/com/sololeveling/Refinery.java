@@ -122,6 +122,7 @@ public final class Refinery extends Block {
       Fx.shards(server, cx, cy + 0.2, cz, 14, 0.25, 0.4, 0x8FEFFF);
       server.sendParticles(ParticleTypes.END_ROD, cx, cy + 0.3, cz, 10, 0.15, 0.3, 0.15, 0.02);
       level.playSound(null, pos, SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.BLOCKS, 1.0F, 1.3F);
+      Sys.data(sp).add("refinery.used", 1);
       GearGrades.give(sp, refined);
       return ItemInteractionResult.SUCCESS;
    }

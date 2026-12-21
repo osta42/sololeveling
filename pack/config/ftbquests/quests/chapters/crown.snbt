@@ -1,0 +1,123 @@
+{
+	default_hide_dependency_lines: false
+	default_quest_shape: ""
+	filename: "crown"
+	group: "796016E72337CC72"
+	icon: { count: 1, id: "minecraft:compass" }
+	id: "E205519A969E43F9"
+	order_index: 3
+	quest_links: [ ]
+	quests: [
+		{
+			description: ["The world has levels too. Hunters start on the outer ring; the land gets stronger, and richer, toward the centre.", "Your land level shows on screen." ]
+			icon: { count: 1, id: "minecraft:map" }
+			id: "F5C4CC6D1187AEAE"
+			subtitle: "Reach land level 10"
+			tasks: [
+				{ id: "7F0F0DC3BD33D71B", type: "advancement", advancement: "solo_leveling:milestone/land_10", criterion: "" }
+			]
+			title: "Leaving the Outskirts"
+			x: 0.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["F5C4CC6D1187AEAE" ]
+			description: ["Better ores grow in the inner rings. So do worse monsters." ]
+			icon: { count: 1, id: "minecraft:iron_ore" }
+			id: "6F3796B16A03CD4C"
+			subtitle: "Reach land level 30"
+			tasks: [
+				{ id: "2868A3861A94438C", type: "advancement", advancement: "solo_leveling:milestone/land_30", criterion: "" }
+			]
+			title: "Deeper In"
+			x: 1.75d
+			y: 0.0d
+		}
+		{
+			dependencies: ["6F3796B16A03CD4C" ]
+			description: ["The Nether opens to hunters of level 30 and above." ]
+			icon: { count: 1, id: "minecraft:netherrack" }
+			id: "BA756D0F693F0A62"
+			subtitle: "Enter the Nether"
+			tasks: [
+				{ id: "2033923D43E7171A", type: "dimension", dimension: "minecraft:the_nether" }
+			]
+			title: "The Nether"
+			x: 3.5d
+			y: 0.0d
+		}
+		{
+			dependencies: ["BA756D0F693F0A62" ]
+			description: ["Camps dot the road inward. Clear one with the other hunters there to secure it; secured camps can be travelled to." ]
+			icon: { count: 1, id: "minecraft:campfire" }
+			id: "1257F9BC7B3B607F"
+			subtitle: "Help secure a camp"
+			tasks: [
+				{ id: "C1D1CD612D93741D", type: "advancement", advancement: "solo_leveling:milestone/camp_secured", criterion: "" }
+			]
+			title: "Secure a Camp"
+			x: 5.25d
+			y: 0.0d
+		}
+		{
+			dependencies: ["1257F9BC7B3B607F" ]
+			description: ["Past level 60 the land is wild and old. Travel with good gear." ]
+			icon: { count: 1, id: "minecraft:diamond_ore" }
+			id: "7398FA7A390AFEBA"
+			subtitle: "Reach land level 60"
+			tasks: [
+				{ id: "AD28872C6C57132B", type: "advancement", advancement: "solo_leveling:milestone/land_60", criterion: "" }
+			]
+			title: "The Inner Rings"
+			x: 7.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["7398FA7A390AFEBA" ]
+			description: ["A wall of fog surrounds the Hollow Crown. At level 85 the System teaches you Mistward, which lets you through." ]
+			icon: { count: 1, id: "minecraft:white_stained_glass" }
+			id: "E2BF6FA62FEE0E40"
+			subtitle: "Reach level 85"
+			tasks: [
+				{ id: "1EC3B600A5A78BE6", type: "advancement", advancement: "solo_leveling:milestone/level_85", criterion: "" }
+				{ id: "67481576248C86F7", type: "advancement", advancement: "solo_leveling:milestone/mistward", criterion: "" }
+			]
+			title: "Ready for the Fog"
+			x: 7.0d
+			y: 1.75d
+		}
+		{
+			dependencies: ["E2BF6FA62FEE0E40" ]
+			description: ["Use Mistward and walk through the fog. On the other side is the Hollow Crown." ]
+			icon: { count: 1, id: "minecraft:gray_stained_glass" }
+			id: "5C3916CC3954163A"
+			subtitle: "Pass the fog wall"
+			tasks: [
+				{ id: "213ED50963B191E7", type: "advancement", advancement: "solo_leveling:milestone/fog_passed", criterion: "" }
+			]
+			title: "Through the Fog"
+			x: 5.25d
+			y: 1.75d
+		}
+		{
+			dependencies: ["5C3916CC3954163A" ]
+			description: ["At the centre stands the palace and its tower: the Spire. The land here is level 100." ]
+			icon: { count: 1, id: "minecraft:gold_block" }
+			id: "85C5DF2244A60035"
+			rewards: [
+				{ id: "4420FC743818AD37", type: "item", item: { count: 1, id: "solo_leveling:skill_rune" } }
+				{ id: "84C8B507DB9BDE8D", type: "item", item: { count: 2, id: "solo_leveling:mana_vial_supreme" } }
+				{ id: "C2D18B4E74D397FB", type: "command", command: "/system xp @p 15000", elevate_perms: true, silent: true, title: "+15000 hunter XP" }
+			]
+			subtitle: "Reach the heart of the world"
+			tasks: [
+				{ id: "A550106FCBA2E6A4", type: "advancement", advancement: "solo_leveling:milestone/land_100", criterion: "" }
+			]
+			title: "The Hollow Crown"
+			x: 3.5d
+			y: 1.75d
+		}
+	]
+	subtitle: ["Travel inward, through the fog, to the Hollow Crown."]
+	title: "The Road to the Crown"
+}

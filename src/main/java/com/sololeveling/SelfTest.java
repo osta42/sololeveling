@@ -207,6 +207,7 @@ public final class SelfTest {
       this.hunts(level, player, data);
       this.affixes(level, player, data);
       this.gearGrades(level, player, data);
+      this.milestones(level, player, data);
       this.meals(level, player, data);
       this.gates(level, player, data);
       this.sealedGates(level, player, data);
@@ -1176,6 +1177,21 @@ public final class SelfTest {
       this.check("an affixed kill pays 4% of a level per affix", Affixes.killBonus(50, 2) == Math.round(Sys.rewardBasis(50) * (double)Affixes.KILL_SHARE * 2)
          && Affixes.killBonus(50, 0) == 0L);
       husk.discard();
+   }
+
+   /** The quest book's milestones (docs/QUESTS.md): every one has its advancement, and they read the hunter's progress. */
+   private void milestones(ServerLevel level, FakePlayer player, PlayerData data) {
+      long missing = Milestones.ALL.stream().filter(m -> level.getServer().getAdvancements().get(Milestones.id(m)) == null).count();
+      this.check("every milestone has its advancement (" + Milestones.ALL.size() + ")", missing == 0 && Milestones.ALL.size() == 37);
+      int was = data.level;
+      data.level = 7;
+      java.util.function.Function<String, Boolean> at = id -> Milestones.ALL.stream().filter(m -> m.id().equals(id)).findFirst().orElseThrow().reached().test(player);
+      this.check("at level 7 the level 5 milestone is reached and level 10 is not", at.apply("level_5") && !at.apply("level_10"));
+      data.level = was;
+      int got = data.num("grade.got");
+      data.num("grade.got", 1);
+      this.check("a graded material counts for the book", at.apply("graded_material"));
+      data.num("grade.got", got);
    }
 
    /** Graded Silent Gear's System bonuses (docs/GEAR.md), set directly since the dev run has no Silent Gear. */

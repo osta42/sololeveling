@@ -276,6 +276,7 @@ public final class GearGrades {
 
    /** Puts a graded material in the hunter's bag (or at their feet) and tells them in a System box. */
    public static void give(ServerPlayer player, ItemStack stack) {
+      Sys.data(player).add("grade.got", 1);
       String letter = letter(stack);
       int grade = letter == null ? 0 : Rank.valueOf(letter).ordinal();
       int itemId = BuiltInRegistries.ITEM.getId(stack.getItem());

@@ -1,0 +1,123 @@
+{
+	default_hide_dependency_lines: false
+	default_quest_shape: ""
+	filename: "gates"
+	group: "796016E72337CC72"
+	icon: { count: 1, id: "minecraft:end_portal_frame" }
+	id: "7E477125B541E37F"
+	order_index: 2
+	quest_links: [ ]
+	quests: [
+		{
+			description: ["The System sometimes marks a hunt: a group of monsters to take down. Follow the marker and clear them." ]
+			icon: { count: 1, id: "minecraft:bow" }
+			id: "4316F04996C63425"
+			subtitle: "Finish a hunt"
+			tasks: [
+				{ id: "FB6531E6EC047AC7", type: "advancement", advancement: "solo_leveling:milestone/hunt_done", criterion: "" }
+			]
+			title: "The Hunt"
+			x: 0.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["4316F04996C63425" ]
+			description: ["Up to four hunters can form a party and share XP. Open the Hunter Board to find one. Optional." ]
+			icon: { count: 1, id: "minecraft:shield" }
+			id: "122450836F42BC30"
+			optional: true
+			subtitle: "Make or join a party"
+			tasks: [
+				{ id: "A49AAA6783F21364", type: "advancement", advancement: "solo_leveling:milestone/party_joined", criterion: "" }
+			]
+			title: "Strength in Numbers"
+			x: 1.75d
+			y: 0.0d
+		}
+		{
+			dependencies: ["4316F04996C63425" ]
+			description: ["Rifts open around the world. Step through, survive the waves and beat the gate before time runs out." ]
+			icon: { count: 1, id: "minecraft:ender_eye" }
+			id: "C11DFF2D605BADC9"
+			subtitle: "Clear a timed gate"
+			tasks: [
+				{ id: "A20E87C83E5D0F51", type: "advancement", advancement: "solo_leveling:milestone/gate_cleared", criterion: "" }
+			]
+			title: "Timed Gates"
+			x: 3.5d
+			y: 0.0d
+		}
+		{
+			dependencies: ["C11DFF2D605BADC9" ]
+			description: ["Many dungeons and structures in the world are raids: clear the guards, find the boss, and claim the chest.", "The Hunter Board's RAIDS page lists the ones you know about." ]
+			icon: { count: 1, id: "minecraft:wither_skeleton_skull" }
+			id: "CD9F9EA91D099966"
+			subtitle: "Clear a boss raid"
+			tasks: [
+				{ id: "3C06E27E1AE55448", type: "advancement", advancement: "solo_leveling:milestone/raid_cleared", criterion: "" }
+			]
+			title: "Boss Raids"
+			x: 5.25d
+			y: 0.0d
+		}
+		{
+			dependencies: ["CD9F9EA91D099966" ]
+			description: ["Rank trials ask for proof: C needs a cleared boss raid. Then take the trial from the Status window." ]
+			icon: { count: 1, id: "minecraft:diamond" }
+			id: "2BE5D07BC3B8EDA7"
+			subtitle: "Reach C rank"
+			tasks: [
+				{ id: "BBDB520BF33F5E98", type: "advancement", advancement: "solo_leveling:milestone/rank_c", criterion: "" }
+			]
+			title: "C-Rank Trial"
+			x: 7.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["2BE5D07BC3B8EDA7" ]
+			description: ["At level 40 the System offers a job trial. A job shapes your skills and stats for the rest of the game." ]
+			icon: { count: 1, id: "minecraft:book" }
+			id: "6FBD0A321C749B07"
+			subtitle: "Choose a job"
+			tasks: [
+				{ id: "09A72A7CB4A27B31", type: "advancement", advancement: "solo_leveling:milestone/job_chosen", criterion: "" }
+			]
+			title: "A Job"
+			x: 7.0d
+			y: 1.75d
+		}
+		{
+			dependencies: ["6FBD0A321C749B07" ]
+			description: ["Sealed gates are deep dungeons with a Lord at the bottom: the Barrow, the Forge Deep, the Frozen Reach and the Hive." ]
+			icon: { count: 1, id: "minecraft:crying_obsidian" }
+			id: "DBBF229723C16E97"
+			subtitle: "Clear a sealed gate"
+			tasks: [
+				{ id: "8E97E67AFAB4B0A4", type: "advancement", advancement: "solo_leveling:milestone/sealed_gate_cleared", criterion: "" }
+			]
+			title: "Sealed Gates"
+			x: 5.25d
+			y: 1.75d
+		}
+		{
+			dependencies: ["DBBF229723C16E97" ]
+			description: ["B rank needs a B-rank boss cleared. You are one of the strong ones now." ]
+			icon: { count: 1, id: "minecraft:netherite_scrap" }
+			id: "EB3E17E9EE7C347C"
+			rewards: [
+				{ id: "8C728EBB855C17E8", type: "item", item: { count: 1, id: "solo_leveling:skill_rune" } }
+				{ id: "CD1A474D2153F4D7", type: "item", item: { count: 2, id: "solo_leveling:reward_box" } }
+				{ id: "0B231D9549DB7950", type: "command", command: "/system xp @p 5000", elevate_perms: true, silent: true, title: "+5000 hunter XP" }
+			]
+			subtitle: "Reach B rank"
+			tasks: [
+				{ id: "40DCA915500FED8F", type: "advancement", advancement: "solo_leveling:milestone/rank_b", criterion: "" }
+			]
+			title: "B-Rank Hunter"
+			x: 3.5d
+			y: 1.75d
+		}
+	]
+	subtitle: ["Hunts, gates, raids and the rank trials."]
+	title: "Gates and Raids"
+}
