@@ -130,7 +130,41 @@ public final class Shots {
          new View("env-verdant-forest", 140, 9, 1290, true, 20, -8),
          new View("env-west-larches", -1570, 22, 260, true, -90, -8),
          new View("env-waste", 1900, 7, 500, true, -60, 2),
-         new View("env-waste-above", 1900, 40, 430, true, 0, 26)};
+         new View("env-waste-above", 1900, 40, 430, true, 0, 26),
+         // the first built camp (-Ponly=camp): as generated, then held by an undead garrison, then secured
+         camp("camp-1-approach", 7, 14, 46, 0, 4, 0),
+         camp("camp-1-above", 34, 40, 38, 0, 0, -2),
+         camp("camp-1-gate", 3, 3, 25, 0, 5, 12),
+         camp("camp-1-inside", -4, 3, 12, 0, 4, 0),
+         camp("camp-1-waygate", 3, 2, 8, 0, 4, 0),
+         camp("camp-1-tents", 4, 3, 2, -9, 2, 3),
+         camp("camp-1-command-tent", 2, 3, -2, 0, 3, -10),
+         camp("camp-1-breach", -20, 6, -22, -11, 3, -11),
+         camp("camp-2-dressed-approach", 7, 14, 46, 0, 4, 0),
+         camp("camp-2-dressed-gate", 3, 3, 25, 0, 5, 12),
+         camp("camp-2-dressed-inside", -4, 3, 12, 0, 4, 0),
+         camp("camp-3-secured-waygate", 3, 2, 8, 0, 4, 0),
+         camp("camp-3-secured-inside", -4, 3, 12, 0, 4, 0),
+         camp("camp-3-secured-dusk", 7, 14, 46, 0, 4, 0),
+         camp("camp-3-secured-waygate-dusk", 3, 2, 8, 0, 4, 0)};
+
+   /** The camp the camp views are of. */
+   private static final int CAMP = indexOf("verdant-mouth");
+
+   private static int indexOf(String name) {
+      for (int i = 0; i < com.hollowcrown.Camps.ALL.size(); i++) {
+         if (com.hollowcrown.Camps.ALL.get(i).name().equals(name)) {
+            return i;
+         }
+      }
+      return -1;
+   }
+
+   /** A view of the built camp from (u, up, v) towards (tu, ty, tv), in blocks from its centre; v points out along its route (south for Verdant). */
+   private static View camp(String name, double u, double up, double v, double tu, double ty, double tv) {
+      com.hollowcrown.Camps.Camp c = com.hollowcrown.Camps.ALL.get(indexOf("verdant-mouth"));
+      return look(name, c.x() + u, up, c.z() + v, c.x() + tu, c.y() + ty, c.z() + tv);
+   }
    /** -Dhollowcrown.shots.only=mtn keeps the views whose names start with that. */
    private static final View[] VIEWS = java.util.Arrays.stream(ALL_VIEWS)
          .filter(view -> view.name.startsWith(System.getProperty("hollowcrown.shots.only", ""))).toArray(View[]::new);
@@ -193,7 +227,12 @@ public final class Shots {
          server.execute(() -> {
             ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
             ServerLevel level = server.overworld();
-            level.setDayTime(5000);
+            level.setDayTime(view.name.contains("dusk") ? 12900 : 5000);
+            if (view.name.contains("dressed")) {
+               com.hollowcrown.CampBuild.dress(level, CAMP, "undead");
+            } else if (view.name.contains("secured")) {
+               com.hollowcrown.CampBuild.secure(level, CAMP);
+            }
             level.setWeatherParameters(100000, 0, false, false);
             server.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, server);
             player.getAbilities().flying = true;

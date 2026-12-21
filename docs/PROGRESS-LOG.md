@@ -11,6 +11,9 @@ The owner played the 2.11.1 pack for the first time (world `New World (2)`). The
 ## 2026-12-18: Weapon Art slot on the skill bar
 The last Silent Gear leftover, "Arts on the skill bar": the held weapon's Art from Silent Gear Expansion shows as a slot left of the skill sets (`client/ArtSlot.java`, details in docs/SKILLS.md). Branch `claude/art-slot-skill-bar`, stacked on `claude/skill-bar-page-f346f9`; needs `sgexpansion` 2.3.0 (branch `claude/spire-boss-materials-128ab4`, which adds `com.sgexpansion.api.SkillBarArt`). Not merged, not seen in a client: other sessions had game windows open.
 
+## 2026-12-18: the camp look, first camp built
+The owner chose the camps' look by quiz (docs/CAMP_DESIGN.md: overrun expedition camp with family touches, old stone waygate, size grows inward, region dressing on the land) and asked for one camp first. `verdant-mouth` is built on branch `camp-look` (not merged): proof seeds 1 and 2 identical at all ten region sites, self-test 488 passed, pictures `docs/shots/hollow-crown/hc-camp-*.png`. The other 27 wait for the owner's verdict on this one.
+
 ## 2026-12-18: the owner's "finish the draft" form
 The owner answered a three-round quiz on every open point (answers in HANDOFF section 5) and asked to build it all and install it. Build sessions: Spire landscapes and twists; Spire floor menu and boss loot; skill bar and Skills page; quest guide line and raid chat waypoints; Spire boss materials in `sgexpansion`; the Saint's Dragons port. The lead session merges each one at a time, then installs with a backup.
 
@@ -117,3 +120,6 @@ New measuring run `runBalanceServer` (BalanceSim) fights level-scaled monsters a
 
 ## 2026-12-20: Bugs and loose ends (Solo Leveling 2.29.0, Hollow Crown 0.3.1)
 Owner approved all seven. Stats checked and found working (the old note was wrong). SpawnWatch logs the unexplained levitation on spawn. 13 Legendary Monsters creatures are elites. /locate and maps skip refused structures. Flaky Grasp and ride checks fixed. Docs corrected, fog pictures noted. 24 stale branches deleted; build-camps and camp-look kept because they hold the owner's locked camp look, never merged.
+
+## 2026-12-20: camp look merged and reworked (Solo Leveling 2.30.0, Hollow Crown 0.4.0)
+The camp look on `camp-look` (never merged since 12-18) was shown to the owner, who asked for its weak spots fixed. Verdant Mouth now stands on a 5-block rise with a wet ditch, a grassed two-step bank, a palisade in runs of three woods with proud posts, timber gate towers with jutting platforms, roofs and a walkway, framed tents and a striped pavilion with an awning. Proof seeds 1 and 2 identical, server test 610/0. The other 27 camps keep the placeholder. Test clients now run muted (both build scripts).

@@ -404,6 +404,8 @@ public final class Camps {
    /** A hunter has come within the radius of a held camp: the System asks whether to clear it. */
    static void ask(ServerLevel level, ServerPlayer player, Site site) {
       roll(level, site);
+      // a built camp shows whose it is: the family's banners, trophies and fire
+      look(BUILD_DRESS, level, site.index, family(level, site) == null ? "" : family(level, site).id());
       Party.prompt(player, PROMPT_CAMP, Party.CAMP, site.index, pack(family(level, site), landLevel(site), garrison(site.name)), PROMPT_TICKS, site.name,
          (who, yes) -> {
             if (yes && who != null) {
@@ -468,6 +470,47 @@ public final class Camps {
       return true;
    }
 
+   /** Hollow Crown's CampBuild, read by reflection like the camps: index 0 dress(level, camp, family), 1 secure(level, camp). */
+   private static final int BUILD_DRESS = 0, BUILD_SECURE = 1;
+   private static java.lang.reflect.Method[] build;
+
+   /** Calls the camp's look in Hollow Crown. False when Hollow Crown is absent or the camp has no build yet. */
+   static boolean look(int which, Object... args) {
+      if (build == null) {
+         build = new java.lang.reflect.Method[2];
+         if (ModList.get() != null && ModList.get().isLoaded("hollow_crown")) {
+            try {
+               Class<?> k = Class.forName("com.hollowcrown.CampBuild");
+               build[BUILD_DRESS] = k.getMethod("dress", ServerLevel.class, int.class, String.class);
+               build[BUILD_SECURE] = k.getMethod("secure", ServerLevel.class, int.class);
+            } catch (ReflectiveOperationException | RuntimeException e) {
+               LOG.warn("Hollow Crown's camp builds could not be read, so camps keep their plain look: {}", e.toString());
+            }
+         }
+      }
+      java.lang.reflect.Method method = build[which];
+      if (method == null) {
+         return false;
+      }
+      try {
+         return (boolean)method.invoke(null, args);
+      } catch (ReflectiveOperationException | RuntimeException e) {
+         LOG.warn("Hollow Crown's camp look failed: {}", e.toString());
+         return false;
+      }
+   }
+
+   /** Where the i-th monster is put: its spot, or a nearby one on open ground if a tent, the waygate or a wall stands there. */
+   static double[] stand(ServerLevel level, Site site, int i) {
+      for (int k = 0; ; k++) {
+         double[] at = spot(site, i + k * 7);
+         int y = Spire.surface(level, (int)Math.floor(at[0]), (int)Math.floor(at[1]));
+         if (y <= site.y + 2 || k == 7) {
+            return new double[] {at[0], y, at[1]};
+         }
+      }
+   }
+
    /** Where the i-th monster stands: the elite near the post, the garrison in rings round it. */
    static double[] spot(Site site, int i) {
       double angle = i * 2.39996;
@@ -483,9 +526,8 @@ public final class Camps {
          }
          return null;
       }
-      double[] at = spot(site, i);
-      int y = Spire.surface(level, (int)Math.floor(at[0]), (int)Math.floor(at[1]));
-      mob.moveTo(at[0], y, at[1], level.getRandom().nextFloat() * 360.0F, 0.0F);
+      double[] at = stand(level, site, i);
+      mob.moveTo(at[0], at[1], at[2], level.getRandom().nextFloat() * 360.0F, 0.0F);
       mob.finalizeSpawn(level, level.getCurrentDifficultyAt(mob.blockPosition()), MobSpawnType.EVENT, null);
       mob.setPersistenceRequired();
       mob.getPersistentData().putInt(TAG, site.index + 1);
@@ -531,8 +573,8 @@ public final class Camps {
             }
             // one that strays out of the radius or sticks in a wall is brought back
             if (site.distanceTo(mob.getX(), mob.getZ()) > RADIUS || mob.isInWall()) {
-               double[] at = spot(site, level.getRandom().nextInt(12) + 1);
-               mob.teleportTo(at[0], Spire.surface(level, (int)Math.floor(at[0]), (int)Math.floor(at[1])), at[1]);
+               double[] at = stand(level, site, level.getRandom().nextInt(12) + 1);
+               mob.teleportTo(at[0], at[1], at[2]);
             }
          }
       }
@@ -550,10 +592,12 @@ public final class Camps {
       FIGHTS.remove(fight.site.index);
       Site site = fight.site;
       setSecured(level, site, true);
-      // the camp's fire lights beside its post
-      BlockPos fire = new BlockPos(site.x + 2, site.y + 1, site.z);
-      if (level.getBlockState(fire).isAir()) {
-         level.setBlock(fire, Blocks.CAMPFIRE.defaultBlockState(), 3);
+      // a built camp lights its waygate and its own fire; a placeholder camp lights a fire beside its post
+      if (!look(BUILD_SECURE, level, site.index)) {
+         BlockPos fire = new BlockPos(site.x + 2, site.y + 1, site.z);
+         if (level.getBlockState(fire).isAir()) {
+            level.setBlock(fire, Blocks.CAMPFIRE.defaultBlockState(), 3);
+         }
       }
       for (ServerPlayer player : fighting) {
          hud(player, null);
