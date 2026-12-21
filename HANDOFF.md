@@ -27,6 +27,7 @@
 | Design | `DESIGN.md` (core systems, phases 1 to 5), `docs/HOLLOW_CROWN.md` (region, camps, Spire, death), `docs/RAIDS.md` (found dungeons, gates), `docs/SKILLS.md` (all 26 skills and their numbers), `docs/FAMILIES.md`, `docs/STRUCTURES.md`, `docs/GEAR.md` (Silent Gear tied to the System) |
 
 ## 3. What is in the pack right now
+- **Solo Leveling 2.33.1, Regions Unexplored 0.6.3 and the 135-quest book installed 2026-12-21 03:11** on the owner's overnight yes (backup `backups/mods-before-sl-2.33.1-ru-quests-20261221-0311`; 2.33.0 renamed `.jar.disabled`). 2.33.1: side books (Smithy, Kitchen, Wide World, Dragonkind), raid-family and camp milestones, the Deeper Dark sealed below 60, the Spire tier-4 jewelry table fixed. Oh The Biomes We've Gone was left out: it crashes world generation with Terralith (`docs/CHECKLIST.md` A1). **Start a new world**: new biomes only appear in fresh land.
 Checked on disk 2026-12-19 21:25:
 - **Solo Leveling 2.33.0 and the quest book installed 2026-12-21 01:49** on the owner's yes (milestones, book on first join; `pack/config/ftbquests/quests` copied to the instance's `config/ftbquests/quests`; backup `backups/mods-before-sl-2.33.0-quests-20261221-0149`; 2.32.0 renamed to `.jar.disabled`). FTB Quests has not loaded the book in a game yet.
 - **Silent Gear Expansion 2.5.1 installed 2026-12-21 01:29** on the owner's yes (grade titles, anvil/crucible/basin redraw; backup `backups/mods-before-sgx-2.5.1-20261221-0129`; 2.5.0 renamed to `.jar.disabled`).

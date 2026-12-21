@@ -49,7 +49,7 @@ public final class QuestShots {
          new View("9-smithing", "sm_equilibrium", false), new View("10-cooking", "co_feast", false), new View("11-exploring", "ex_raids_all", false),
          new View("12-dragonkind", "dk_all", false)));
       if (Boolean.getBoolean("sololeveling.packshots")) {
-         v.removeIf(view -> !view.name().equals("11-exploring") && !Boolean.getBoolean("sololeveling.packshots.book")); // the book was seen
+         v.removeIf(view -> !Boolean.getBoolean("sololeveling.packshots.book")); // the book was seen
          // the whole pack: graded materials' tooltips (Legendary Tooltips frames) and a placed System Refinery
          v.add(new View("grade-s", "#0", false));
          v.add(new View("grade-a", "#1", false));
@@ -199,13 +199,8 @@ public final class QuestShots {
             });
          } else {
             mc.options.hideGui = false;
-            mc.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player));
+            mc.setScreen(new TooltipView(5 + Integer.parseInt(view.quest().substring(1))));
          }
-      } else if (this.tick == 20 && mc.screen instanceof net.minecraft.client.gui.screens.inventory.InventoryScreen inv) {
-         int slot = 5 + Integer.parseInt(view.quest().substring(1));
-         double scale = mc.getWindow().getGuiScale();
-         double x = (inv.getGuiLeft() + 8 + 18 * slot + 8) * scale, y = (inv.getGuiTop() + 142 + 8) * scale;
-         org.lwjgl.glfw.GLFW.glfwSetCursorPos(mc.getWindow().getWindow(), x, y);
       } else if (this.tick == 60) {
          String name = "pack-" + view.name() + ".png";
          Screenshot.grab(mc.gameDirectory, name, mc.getMainRenderTarget(), msg -> LOG.info(P + "screenshot {}", name));
@@ -215,6 +210,29 @@ public final class QuestShots {
          this.index++;
          mc.setScreen(null);
          mc.options.hideGui = false;
+      }
+   }
+
+   /** Draws one inventory item's tooltip, as hovering would (Legendary Tooltips adds its frame on the way). */
+   private static final class TooltipView extends net.minecraft.client.gui.screens.Screen {
+      private final int slot;
+
+      TooltipView(int slot) {
+         super(net.minecraft.network.chat.Component.empty());
+         this.slot = slot;
+      }
+
+      @Override
+      public void render(net.minecraft.client.gui.GuiGraphics graphics, int mouseX, int mouseY, float partial) {
+         super.render(graphics, mouseX, mouseY, partial);
+         var stack = Minecraft.getInstance().player.getInventory().getItem(this.slot);
+         graphics.renderItem(stack, this.width / 2 - 120, this.height / 2 - 40);
+         graphics.renderTooltip(this.font, stack, this.width / 2 - 100, this.height / 2 - 30);
+      }
+
+      @Override
+      public boolean isPauseScreen() {
+         return false;
       }
    }
 
