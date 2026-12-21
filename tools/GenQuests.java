@@ -469,27 +469,34 @@ public class GenQuests {
       String[][] lands = {{"terralith:moonlight_grove", "Moonlight Grove", "minecraft:glow_berries"},
          {"terralith:volcanic_peaks", "Volcanic Peaks", "minecraft:basalt"}, {"terralith:yellowstone", "Yellowstone", "minecraft:yellow_terracotta"},
          {"terralith:mirage_isles", "Mirage Isles", "minecraft:prismarine_crystals"}, {"terralith:sakura_valley", "Sakura Valley", "minecraft:cherry_sapling"},
-         {"terralith:amethyst_canyon", "Amethyst Canyon", "minecraft:amethyst_cluster"}};
+         {"terralith:amethyst_canyon", "Amethyst Canyon", "minecraft:amethyst_cluster"},
+         // Regions Unexplored (installed 2026-12-21, checklist A2)
+         {"regions_unexplored:redwoods", "The Redwoods", "regions_unexplored:redwood_sapling"},
+         {"regions_unexplored:prismachasm", "Prismachasm", "regions_unexplored:prismoss"},
+         {"regions_unexplored:bioshroom_caves", "Bioshroom Caves", "regions_unexplored:blue_bioshroom"},
+         {"regions_unexplored:wisteria_grove", "Wisteria Grove", "regions_unexplored:lavender_wisteria_sapling"},
+         {"regions_unexplored:glistering_meadow", "Glistering Meadow", "regions_unexplored:glistering_bloom"},
+         {"regions_unexplored:alpha_grove", "Alpha Grove", "regions_unexplored:alpha_grass_block"}};
       for (int i = 0; i < lands.length; i++) {
          Quest l = new Quest("ex_land_" + lands[i][0].replace(':', '_'), lands[i][1], "Find " + lands[i][1],
             "One of the rare lands of this world.")
-            .task(new Task("biome", map("biome", q(lands[i][0])))).icon(lands[i][2]).optional().at(i * 1.75, 8.75);
+            .task(new Task("biome", map("biome", q(lands[i][0])))).icon(lands[i][2]).optional().at((i % 6) * 1.75, 8.75 + (i / 6) * 1.75);
          l.after.clear();
          c.add(l).after.clear();
       }
       Quest nether = c.add(new Quest("ex_nether", "The Nether", "Enter the Nether", "Fortresses, bastions and Infernite ore wait below.")
-         .task(dimension("minecraft:the_nether")).icon("minecraft:netherrack").at(0, 11.375));
+         .task(dimension("minecraft:the_nether")).icon("minecraft:netherrack").at(0, 13.125));
       nether.after.clear();
       c.add(new Quest("ex_fortress", "A Nether Fortress", "Find a Nether fortress")
-         .task(adv("minecraft:nether/find_fortress")).icon("minecraft:nether_bricks").at(1.75, 11.375));
+         .task(adv("minecraft:nether/find_fortress")).icon("minecraft:nether_bricks").at(1.75, 13.125));
       c.add(new Quest("ex_bastion", "A Bastion", "Find a bastion remnant")
-         .task(adv("minecraft:nether/find_bastion")).icon("minecraft:gilded_blackstone").at(3.5, 11.375));
+         .task(adv("minecraft:nether/find_bastion")).icon("minecraft:gilded_blackstone").at(3.5, 13.125));
       c.add(new Quest("ex_end", "The End", "Enter the End", "Find a stronghold, fill the portal and step through.")
-         .task(dimension("minecraft:the_end")).icon("minecraft:end_stone").at(5.25, 11.375)).after.add("ex_nether");
+         .task(dimension("minecraft:the_end")).icon("minecraft:end_stone").at(5.25, 13.125)).after.add("ex_nether");
       c.add(new Quest("ex_city", "An End City", "Find an End city")
-         .task(adv("minecraft:end/find_end_city")).icon("minecraft:purpur_block").at(7.0, 11.375));
+         .task(adv("minecraft:end/find_end_city")).icon("minecraft:purpur_block").at(7.0, 13.125));
       c.add(new Quest("ex_wings", "Wings", "Find an elytra")
-         .task(adv("minecraft:end/elytra")).icon("minecraft:elytra").at(8.75, 11.375)
+         .task(adv("minecraft:end/elytra")).icon("minecraft:elytra").at(8.75, 13.125)
          .reward(give("solo_leveling:reward_box", 1)).reward(hunterXp(5000)));
       side.add(c);
 

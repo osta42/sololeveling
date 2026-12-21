@@ -264,6 +264,84 @@
 			y: 8.75d
 		}
 		{
+			description: ["One of the rare lands of this world." ]
+			icon: { count: 1, id: "regions_unexplored:redwood_sapling" }
+			id: "36A6676E1171198F"
+			optional: true
+			subtitle: "Find The Redwoods"
+			tasks: [
+				{ id: "799A6A9C0C8E1A0D", type: "biome", biome: "regions_unexplored:redwoods" }
+			]
+			title: "The Redwoods"
+			x: 0.0d
+			y: 10.5d
+		}
+		{
+			description: ["One of the rare lands of this world." ]
+			icon: { count: 1, id: "regions_unexplored:prismoss" }
+			id: "31CBC553130E8E7D"
+			optional: true
+			subtitle: "Find Prismachasm"
+			tasks: [
+				{ id: "7775BE6026983979", type: "biome", biome: "regions_unexplored:prismachasm" }
+			]
+			title: "Prismachasm"
+			x: 1.75d
+			y: 10.5d
+		}
+		{
+			description: ["One of the rare lands of this world." ]
+			icon: { count: 1, id: "regions_unexplored:blue_bioshroom" }
+			id: "0B57D45BF6373A2C"
+			optional: true
+			subtitle: "Find Bioshroom Caves"
+			tasks: [
+				{ id: "6D09FF8EC1A58B6A", type: "biome", biome: "regions_unexplored:bioshroom_caves" }
+			]
+			title: "Bioshroom Caves"
+			x: 3.5d
+			y: 10.5d
+		}
+		{
+			description: ["One of the rare lands of this world." ]
+			icon: { count: 1, id: "regions_unexplored:lavender_wisteria_sapling" }
+			id: "559A7090082C2CE3"
+			optional: true
+			subtitle: "Find Wisteria Grove"
+			tasks: [
+				{ id: "58C459A2118D3524", type: "biome", biome: "regions_unexplored:wisteria_grove" }
+			]
+			title: "Wisteria Grove"
+			x: 5.25d
+			y: 10.5d
+		}
+		{
+			description: ["One of the rare lands of this world." ]
+			icon: { count: 1, id: "regions_unexplored:glistering_bloom" }
+			id: "021E5C354CBF8EEE"
+			optional: true
+			subtitle: "Find Glistering Meadow"
+			tasks: [
+				{ id: "30F411D0C498B149", type: "biome", biome: "regions_unexplored:glistering_meadow" }
+			]
+			title: "Glistering Meadow"
+			x: 7.0d
+			y: 10.5d
+		}
+		{
+			description: ["One of the rare lands of this world." ]
+			icon: { count: 1, id: "regions_unexplored:alpha_grass_block" }
+			id: "6857CE9164342F14"
+			optional: true
+			subtitle: "Find Alpha Grove"
+			tasks: [
+				{ id: "77507906963B580F", type: "biome", biome: "regions_unexplored:alpha_grove" }
+			]
+			title: "Alpha Grove"
+			x: 8.75d
+			y: 10.5d
+		}
+		{
 			description: ["Fortresses, bastions and Infernite ore wait below." ]
 			icon: { count: 1, id: "minecraft:netherrack" }
 			id: "12D61745265F8867"
@@ -273,7 +351,7 @@
 			]
 			title: "The Nether"
 			x: 0.0d
-			y: 11.375d
+			y: 13.125d
 		}
 		{
 			dependencies: ["12D61745265F8867" ]
@@ -286,7 +364,7 @@
 			]
 			title: "A Nether Fortress"
 			x: 1.75d
-			y: 11.375d
+			y: 13.125d
 		}
 		{
 			dependencies: ["17C6BD20665779CC" ]
@@ -299,7 +377,7 @@
 			]
 			title: "A Bastion"
 			x: 3.5d
-			y: 11.375d
+			y: 13.125d
 		}
 		{
 			dependencies: ["2E4FC2D2E9E67DDC", "12D61745265F8867" ]
@@ -312,7 +390,7 @@
 			]
 			title: "The End"
 			x: 5.25d
-			y: 11.375d
+			y: 13.125d
 		}
 		{
 			dependencies: ["372E1B2243905CED" ]
@@ -325,7 +403,7 @@
 			]
 			title: "An End City"
 			x: 7.0d
-			y: 11.375d
+			y: 13.125d
 		}
 		{
 			dependencies: ["7F6E409C722EC999" ]
@@ -342,7 +420,7 @@
 			]
 			title: "Wings"
 			x: 8.75d
-			y: 11.375d
+			y: 13.125d
 		}
 	]
 	subtitle: ["Camps, raids, far lands and other worlds."]
