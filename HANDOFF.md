@@ -67,7 +67,7 @@ Checked on disk 2026-12-19 21:25:
 | Quest guide line (six System quests pointing inward) and raid chat waypoints for Xaero's | Installed (2.11.0). Rewards first guesses |
 | Silent Gear: material per Spire boss (Voidwarden Plate, Maledict Soulsteel, Hellforge Shell, Ascendant Ember; Spirebane trait) | Installed (sgexpansion 2.3.0), in the Spire boss chests |
 | Two skill sets of 4 (swap: mouse button 5), scrolling Skills page with Mistward, Weapon Art slot | Installed (2.11.0). Art slot not seen in a client yet |
-| Camp look (`docs/CAMP_DESIGN.md`, locked by quiz): **all 28 camps built** | Verdant Mouth merged 2026-12-20 with the owner's weak-spot fixes (owner: "looks good for now"). The other 27 built the same day on branch `all-camps` (owner's quiz: all at once; edge camps a small overrun outpost; same plan with varied details; use the land): four sizes growing inward, seven region styles, palace-gate camps in pale stone against the palace wall. Frost-mid and Ember-mid moved along their routes to where the gorges open out. Pictures in `docs/shots/hollow-crown/hc-camps-*.jpg`. Solo Leveling 2.30.0 + Hollow Crown 0.5.0, **not installed** |
+| Camp look (`docs/CAMP_DESIGN.md`, locked by quiz): **all 28 camps built** | Verdant Mouth merged 2026-12-20 with the owner's weak-spot fixes (owner: "looks good for now"). The other 27 built the same day on branch `all-camps` (owner's quiz: all at once; edge camps a small overrun outpost; same plan with varied details; use the land): four sizes growing inward, seven region styles, palace-gate camps in pale stone against the palace wall. Frost-mid and Ember-mid moved along their routes to where the gorges open out. Pictures in `docs/shots/hollow-crown/hc-camps-*.jpg`. Solo Leveling 2.30.0 + Hollow Crown 0.5.0, **installed 2026-12-20** (backup `backups/mods-before-sl-2.30.0-20261220-1909`) |
 | Saint's Dragons port to 1.21.1 | Decided (port it as it is), not started |
 
 ## 5. Waiting on the owner
@@ -131,7 +131,7 @@ Checked on disk 2026-12-19 21:25:
 - Never seen in a game: Cataclysm bosses on Spire floors, the Corpse mod hand-off, Lootr on refreshed raids, banding in a real world, any new skill being cast. **All in-game checks are listed in `docs/PLAYTEST.md`.**
 
 ## 7. Next steps (each needs the owner's direction first)
-1. Install Solo Leveling 2.30.0 + Hollow Crown 0.5.0 (all 28 camps) when the owner says yes; new worlds only show the new camps where their chunks are not made yet.
+1. Play-test the camps in game (installed 2026-12-20; they appear only in chunks not yet generated, so a new world shows all 28).
 2. Bump the version, build both jars, get a yes, install with a backup, and have the owner play. Collect play notes plus a spark profile.
 3. From the play notes: balance and config tuning, the review items in section 5, then sealed gates.
 4. Quest guide line (quiz first).
