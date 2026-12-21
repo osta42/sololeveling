@@ -292,11 +292,29 @@ final class SystemHud {
       }
    }
 
+   /** When the HUD last drew, for holding a System box while a window covers it. */
+   private static long lastFrame;
+
    static void render(GuiGraphics g, DeltaTracker delta) {
       Minecraft mc = Minecraft.getInstance();
       if (mc.player == null || mc.options.hideGui) {
          return;
       }
+      // A window or container covers the HUD (chat does not): trackers, party frames, the level box, the skill bar and
+      // System boxes drew underneath and showed through the panels at GUI scale 3 (QC 2026-12-21). They wait instead;
+      // a box that was showing keeps its remaining time.
+      long frame = System.currentTimeMillis();
+      boolean covered = mc.screen != null && !(mc.screen instanceof net.minecraft.client.gui.screens.ChatScreen);
+      if (covered) {
+         if (current != null && lastFrame > 0L) {
+            startedAt += frame - lastFrame;
+         }
+         lastFrame = frame;
+         Ceremony.render(g, mc);
+         WindowFx.renderFold(g);
+         return;
+      }
+      lastFrame = frame;
       if (!mc.gui.getDebugOverlay().showDebugScreen()) {
          label(g, mc);
       }
@@ -336,7 +354,8 @@ final class SystemHud {
             bad = true;
          }
       }
-      return (good ? 1 : 0) + (bad ? 1 : 0);
+      // Minecraft always draws harmful effects on the second row, even with no good effect above them
+      return bad ? 2 : good ? 1 : 0;
    }
 
    /** "Lv. 12 [E]", the points waiting to be spent, and a thin XP bar under them. */
@@ -385,8 +404,9 @@ final class SystemHud {
             left / 60L + ":" + String.format(java.util.Locale.ROOT, "%02d", left % 60L));
          int lineX = x - 6 - font.width(line);
          int lineY = y + 5;
-         // a System box reaching across it: the label steps down under the level box instead
-         if (boxRight > lineX - 4 && boxBottom > y) {
+         // a System box or a boss bar reaching across it: the label steps down under the level box instead
+         boolean bossAcross = CombatHud.topOffset() > 0 && g.guiWidth() / 2 + 112 > lineX - 4;
+         if (boxRight > lineX - 4 && boxBottom > y || bossAcross) {
             lineX = x + w - font.width(line);
             lineY = y + h + 3;
          }

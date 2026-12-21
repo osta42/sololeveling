@@ -85,7 +85,7 @@ public final class RaidMarks {
          .append(Component.translatable("mark.solo_leveling.raid", Component.literal(rank.name()).withColor(rank.color & 0xFFFFFF),
             Component.literal(name).withColor(0xFFFFFF), coords).withColor(0xA8C8DC));
       if (!"minecraft:overworld".equals(dimension)) {
-         line.append(Component.literal(" ")).append(Component.literal("(" + xaeroDimension(dimension).replace("dim%", "").replace('$', ':') + ")").withStyle(ChatFormatting.DARK_GRAY));
+         line.append(Component.literal(" ")).append(Component.literal("(" + dimensionName(dimension) + ")").withStyle(ChatFormatting.DARK_GRAY));
       }
       if (withXaero) {
          line.append(Component.literal("  ")).append(Component.translatable("mark.solo_leveling.add").withStyle(Style.EMPTY.withColor(0xFFD27A).withBold(true)
@@ -106,5 +106,17 @@ public final class RaidMarks {
       if (mc.gui != null) {
          mc.gui.getChat().addMessage(line(id, dimension.isEmpty() ? "minecraft:overworld" : dimension.toLowerCase(Locale.ROOT), x, y, z, rank, xaero()));
       }
+   }
+
+   /** "minecraft:the_nether" as "The Nether": a readable name for chat, since dimensions have no translation of their own. */
+   static String dimensionName(String dimension) {
+      String path = dimension.substring(dimension.indexOf(':') + 1);
+      StringBuilder out = new StringBuilder();
+      for (String word : path.split("[_/]")) {
+         if (!word.isEmpty()) {
+            out.append(out.isEmpty() ? "" : " ").append(Character.toUpperCase(word.charAt(0))).append(word.substring(1));
+         }
+      }
+      return out.toString();
    }
 }

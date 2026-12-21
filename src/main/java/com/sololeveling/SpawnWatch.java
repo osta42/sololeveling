@@ -66,6 +66,11 @@ public final class SpawnWatch {
       LOG.info("[spawn-watch] {} was given {} x{} for {} ticks (from {}) at {}; chunk loaded: {}; given by: {}", player.getGameProfile().getName(),
          BuiltInRegistries.MOB_EFFECT.getKey(effect.getEffect().value()), effect.getAmplifier() + 1, effect.getDuration(),
          event.getEffectSource() == null ? "no creature" : event.getEffectSource().getType().toShortString(), where(player), loaded(player), caller());
+      if (levitation) {
+         // the short trace hid the giver twice (2026-12-21: it named Quark's login hook, which gives no effect); a mixin's
+         // handler sits inside a Minecraft class and carries its mod id in the method name, so log the whole stack once
+         LOG.info("[spawn-watch] full stack for the levitation above: {}", fullStack());
+      }
    }
 
    @SubscribeEvent
@@ -129,5 +134,22 @@ public final class SpawnWatch {
          }
       }
       return found == 0 ? "Minecraft itself (a potion, beacon or command)" : out.toString();
+   }
+
+   /** Every frame between the effect and the tick loop, Minecraft's own included, without this class and the event bus. */
+   static String fullStack() {
+      StringBuilder out = new StringBuilder();
+      int found = 0;
+      for (StackTraceElement frame : new Throwable().getStackTrace()) {
+         String c = frame.getClassName();
+         if (c.startsWith("com.sololeveling.SpawnWatch") || c.startsWith("net.neoforged.bus.") || c.startsWith("java.lang.invoke.") || c.contains("$$Lambda")) {
+            continue;
+         }
+         out.append(found == 0 ? "" : " < ").append(c).append('.').append(frame.getMethodName()).append(':').append(frame.getLineNumber());
+         if (++found >= 40) {
+            break;
+         }
+      }
+      return out.toString();
    }
 }

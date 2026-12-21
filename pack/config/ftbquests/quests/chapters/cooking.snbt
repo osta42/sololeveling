@@ -9,10 +9,10 @@
 	quest_links: [ ]
 	quests: [
 		{
-			description: ["Knives cut crops, meat and fish into ingredients, and get more from every animal." ]
+			description: ["Knives cut crops, meat and fish into ingredients, and get more from every animal. This quest asks for a Flint Knife." ]
 			icon: { count: 1, id: "farmersdelight:iron_knife" }
 			id: "5992CB4EE8095288"
-			subtitle: "Make a knife"
+			subtitle: "Make a Flint Knife"
 			tasks: [
 				{ id: "14262EF84DE8E10F", type: "item", item: { count: 1, id: "farmersdelight:flint_knife" }, count: 1L, match_components: "none" }
 			]
@@ -48,10 +48,10 @@
 		}
 		{
 			dependencies: ["3DEB9C4BFADD30E9" ]
-			description: ["Soups and stews give Comfort: you stop feeling the cold and shrug off slowness while you rest." ]
+			description: ["Soups and stews give Comfort: you keep healing slowly, however hungry you are. This quest asks for Beef Stew." ]
 			icon: { count: 1, id: "farmersdelight:beef_stew" }
 			id: "1944887F900B2223"
-			subtitle: "Cook a soup or stew"
+			subtitle: "Cook Beef Stew"
 			tasks: [
 				{ id: "38535C2AC078BAC4", type: "item", item: { count: 1, id: "farmersdelight:beef_stew" }, count: 1L, match_components: "none" }
 			]
@@ -61,10 +61,10 @@
 		}
 		{
 			dependencies: ["1944887F900B2223" ]
-			description: ["Hearty meals give Nourishment: your hunger stops draining while you heal. Eat one before a gate." ]
+			description: ["Hearty meals give Nourishment: your hunger bar does not drain, except while it is healing you. Eat one before a gate. This quest asks for Steak and Potatoes." ]
 			icon: { count: 1, id: "farmersdelight:steak_and_potatoes" }
 			id: "40219A0FE4C8047F"
-			subtitle: "Cook a hearty meal"
+			subtitle: "Cook Steak and Potatoes"
 			tasks: [
 				{ id: "1666C08EE413FBB4", type: "item", item: { count: 1, id: "farmersdelight:steak_and_potatoes" }, count: 1L, match_components: "none" }
 			]
@@ -74,10 +74,10 @@
 		}
 		{
 			dependencies: ["40219A0FE4C8047F" ]
-			description: ["Croptopia's crops grow wild all over the world. Its frying pan and cooking pot open a hundred more dishes." ]
+			description: ["Croptopia's crops grow wild all over the world. Its frying pan and cooking pot open a hundred more dishes. This quest asks for the Frying Pan." ]
 			icon: { count: 1, id: "croptopia:frying_pan" }
 			id: "5091D775A1EBAECE"
-			subtitle: "Cook with Croptopia"
+			subtitle: "Make a Croptopia Frying Pan"
 			tasks: [
 				{ id: "05D6AD7392AAE886", type: "item", item: { count: 1, id: "croptopia:frying_pan" }, count: 1L, match_components: "none" }
 			]
@@ -101,14 +101,14 @@
 		}
 		{
 			dependencies: ["40219A0FE4C8047F" ]
-			description: ["Feasts are placed on a table and served out a bowl at a time. Enough for a whole raid party." ]
+			description: ["Feasts are placed on a table and served out a bowl at a time. Enough for a whole raid party. This quest asks for a Roast Chicken." ]
 			icon: { count: 1, id: "farmersdelight:roast_chicken_block" }
 			id: "0AABF8E9FA1A1E59"
 			rewards: [
 				{ id: "1CBFB336AEEFC802", type: "item", item: { count: 1, id: "solo_leveling:reward_box" } }
 				{ id: "5C17FAA313229A4E", type: "command", command: "/system xp @p 3000", elevate_perms: true, silent: true, title: "+3000 hunter XP", icon: { count: 1, id: "minecraft:experience_bottle" } }
 			]
-			subtitle: "Make a feast"
+			subtitle: "Make a Roast Chicken feast"
 			tasks: [
 				{ id: "359AAACE30ED7FF6", type: "item", item: { count: 1, id: "farmersdelight:roast_chicken_block" }, count: 1L, match_components: "none" }
 			]

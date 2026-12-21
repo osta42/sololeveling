@@ -156,8 +156,16 @@ public final class Rings {
    /** Sends a new hunter to their own point on the outer ring and makes it their home. */
    static void placeOnRing(ServerPlayer player) {
       ServerLevel level = player.level().getServer().overworld();
-      int[] at = landInBand(level, player.getRandom());
-      player.teleportTo(level, at[0] + 0.5, at[1] + 0.2, at[2] + 0.5, java.util.Set.of(), player.getYRot(), 0.0F);
+      int[] at;
+      if (player.level() == level && player.getServer().isSingleplayerOwner(player.getGameProfile()) && inStartBand(player.getX(), player.getZ())) {
+         // The owner of a single-player world joins at the world spawn, which onStarted already put in the band: they
+         // stay there. Moving them again loaded a second start area 38 s after joining and cost a 24 s server stall
+         // (owner's first play, 2026-12-21). Other hunters still get a point of their own.
+         at = new int[]{player.getBlockX(), player.getBlockY(), player.getBlockZ()};
+      } else {
+         at = landInBand(level, player.getRandom());
+         player.teleportTo(level, at[0] + 0.5, at[1] + 0.2, at[2] + 0.5, java.util.Set.of(), player.getYRot(), 0.0F);
+      }
       player.setRespawnPosition(level.dimension(), new BlockPos(at[0], at[1], at[2]), 0.0F, true, false);
       player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 200, 4, false, false));
       player.sendSystemMessage(Component.translatable("ring.solo_leveling.start", (int)Math.round(Math.hypot(at[0], at[2]))));

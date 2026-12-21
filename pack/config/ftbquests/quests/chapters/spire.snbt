@@ -35,7 +35,7 @@
 		}
 		{
 			dependencies: ["38377B6A11B94A14" ]
-			description: ["A rank needs an A-rank boss cleared." ]
+			description: ["A rank needs an A-rank boss raid cleared, then its rank trial." ]
 			icon: { count: 1, id: "minecraft:gold_ingot" }
 			id: "6C55CA15EDFAFF34"
 			subtitle: "Reach A rank"

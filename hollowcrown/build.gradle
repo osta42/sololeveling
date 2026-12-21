@@ -46,6 +46,11 @@ neoForge {
             systemProperty 'hollowcrown.shots.wait', (project.findProperty('wait') ?: '700').toString()
             systemProperty 'hollowcrown.seed', (project.findProperty('seed') ?: '1').toString()
             jvmArgument '-Xmx8G'
+            // -Pjfr=<file>: a Java Flight Recorder profile of the whole run (client and integrated server), read with
+            // `jfr print --events jdk.ExecutionSample <file>`. No upload, unlike spark's viewer links.
+            if (project.hasProperty('jfr')) {
+                jvmArgument "-XX:StartFlightRecording=filename=${project.findProperty('jfr')},settings=profile,dumponexit=true"
+            }
         }
         // The fog wall's test run: views of the wall from outside, inside and within, the push-back and the lifting.
         // Pictures run/shots/screenshots/hc-fog-*.png, "[fog test]" lines in the log.

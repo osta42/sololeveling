@@ -12,7 +12,7 @@
 			description: ["Find one in its lands, or take one from a nest." ]
 			icon: { count: 1, id: "saintsdragons:ignivorus_egg" }
 			id: "55A2DE43261AEA69"
-			subtitle: "Get a Ignivorus egg"
+			subtitle: "Get an Ignivorus egg"
 			tasks: [
 				{ id: "4050AA65BC983661", type: "advancement", advancement: "saintsdragons:acquire_ignivorus_egg", criterion: "", icon: { count: 1, id: "saintsdragons:ignivorus_egg" } }
 			]
@@ -29,7 +29,7 @@
 			tasks: [
 				{ id: "729383A318A86770", type: "advancement", advancement: "saintsdragons:hatch_ignivorus", criterion: "", icon: { count: 1, id: "saintsdragons:ignivorus_egg" } }
 			]
-			title: "Hatch a Ignivorus"
+			title: "Hatch an Ignivorus"
 			x: 0.0d
 			y: 1.75d
 		}
@@ -42,7 +42,7 @@
 			tasks: [
 				{ id: "48AFA1DF46EA13C3", type: "advancement", advancement: "saintsdragons:tame_ignivorus", criterion: "", icon: { count: 1, id: "saintsdragons:ignivorus_binder" } }
 			]
-			title: "Tame a Ignivorus"
+			title: "Tame an Ignivorus"
 			x: 0.0d
 			y: 3.5d
 		}
@@ -126,7 +126,7 @@
 			description: ["Find one in its lands, or take one from a nest." ]
 			icon: { count: 1, id: "saintsdragons:atroxiia_egg" }
 			id: "056B5BB59444B523"
-			subtitle: "Get a Atroxiia egg"
+			subtitle: "Get an Atroxiia egg"
 			tasks: [
 				{ id: "31297141647CD22B", type: "advancement", advancement: "saintsdragons:acquire_atroxiia_egg", criterion: "", icon: { count: 1, id: "saintsdragons:atroxiia_egg" } }
 			]
@@ -143,7 +143,7 @@
 			tasks: [
 				{ id: "3B8431413D31601B", type: "advancement", advancement: "saintsdragons:hatch_atroxiia", criterion: "", icon: { count: 1, id: "saintsdragons:atroxiia_egg" } }
 			]
-			title: "Hatch a Atroxiia"
+			title: "Hatch an Atroxiia"
 			x: 5.25d
 			y: 1.75d
 		}
@@ -156,7 +156,7 @@
 			tasks: [
 				{ id: "4A52E01E56B44D52", type: "advancement", advancement: "saintsdragons:tame_atroxiia", criterion: "", icon: { count: 1, id: "saintsdragons:atroxiia_binder" } }
 			]
-			title: "Tame a Atroxiia"
+			title: "Tame an Atroxiia"
 			x: 5.25d
 			y: 3.5d
 		}
@@ -288,7 +288,7 @@
 		}
 		{
 			dependencies: ["35A175B7DD8DA8A2", "3855387F2C93376D", "3741825A951F7F73", "082BEC693EA551F1", "1A4CA0ACDC6DEC86", "50C7121655313A7C", "725A37C37C4809DF", "541A09E6F90B79AB" ]
-			description: ["Eight kinds of dragon, all of them yours." ]
+			description: ["Eight kinds of dragon, all of them yours.", "Tick this once all eight are tamed." ]
 			icon: { count: 1, id: "saintsdragons:dragon_binder_icon" }
 			id: "719250B750A9B2B2"
 			rewards: [
@@ -318,7 +318,7 @@
 		}
 		{
 			dependencies: ["53BE768169CA488C" ]
-			description: []
+			description: ["Dragonheart Alloy is made in the Draconic Crucible from Dragonheart Chunks and Worldroot Ingots." ]
 			icon: { count: 1, id: "saintsdragons:dragonheart_alloy" }
 			id: "242E2B2C05B040AA"
 			subtitle: "Make Dragonheart alloy"
@@ -331,7 +331,7 @@
 		}
 		{
 			dependencies: ["242E2B2C05B040AA" ]
-			description: []
+			description: ["Worldroot ore lies down in the deepslate. Smelt Raw Worldroot in the Draconic Crucible to make a Worldroot Ingot." ]
 			icon: { count: 1, id: "saintsdragons:worldroot_ingot" }
 			id: "62CF68E4344B610E"
 			subtitle: "Make a Worldroot ingot"
@@ -344,10 +344,10 @@
 		}
 		{
 			dependencies: ["62CF68E4344B610E" ]
-			description: []
+			description: ["Collect all four pieces of Blood Tempest armour: helmet, chestplate, leggings and boots. Having them is enough; you do not need to wear them." ]
 			icon: { count: 1, id: "saintsdragons:blood_tempest_chestplate" }
 			id: "6B97B4EA623E9DB4"
-			subtitle: "Wear the full Blood Tempest set"
+			subtitle: "Collect the full Blood Tempest set"
 			tasks: [
 				{ id: "553D76D287EE03EA", type: "advancement", advancement: "saintsdragons:blood_tempest_armor_set", criterion: "", icon: { count: 1, id: "saintsdragons:blood_tempest_chestplate" } }
 			]
@@ -357,14 +357,14 @@
 		}
 		{
 			dependencies: ["6B97B4EA623E9DB4" ]
-			description: ["The finest dragon-made armour there is." ]
+			description: ["The finest dragon-made armour there is. Having all four pieces is enough." ]
 			icon: { count: 1, id: "saintsdragons:dragonlord_chestplate" }
 			id: "41373073B75112FD"
 			rewards: [
 				{ id: "683C7C6956E942C8", type: "item", item: { count: 2, id: "solo_leveling:mana_vial_supreme" } }
 				{ id: "24F5E18AEBB85AB4", type: "command", command: "/system xp @p 10000", elevate_perms: true, silent: true, title: "+10000 hunter XP", icon: { count: 1, id: "minecraft:experience_bottle" } }
 			]
-			subtitle: "Wear the full Dragonlord set"
+			subtitle: "Collect the full Dragonlord set"
 			tasks: [
 				{ id: "34CAF86F4A085DCE", type: "advancement", advancement: "saintsdragons:dragonlord_armor_set", criterion: "", icon: { count: 1, id: "saintsdragons:dragonlord_chestplate" } }
 			]

@@ -98,7 +98,7 @@ final class Ceremony {
          }
       }
       float textY = midY - mc.font.lineHeight * scale / 2.0F;
-      Ui.textScaled(g, mc.font, big, cx, textY, scale, Ui.alpha(colour, stampA), true);
+      Ui.textScaled(g, mc.font, big, cx, textY, scale, Ui.alpha(colour, stampA), false); // no shadow: scaled up it showed as dark blocks on the letter
       if (t > STAMP) {
          float headY = word ? midY - mc.font.lineHeight * bigScale / 2.0F - 28.0F : cy - 12.0F * bigScale - 6.0F;
          Ui.textScaled(g, mc.font, heading, cx, headY, 1.5F, Ui.alpha(0xC8F4FF, a), true);

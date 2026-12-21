@@ -145,7 +145,10 @@ public final class Guide {
 
    /** Called by {@link Camps} for every hunter who fought when a camp was secured. */
    static void campSecured(ServerPlayer player) {
-      Sys.data(player).add("guide.camps", 1);
+      PlayerData data = Sys.data(player);
+      // the lifetime count the quest book reads: a guide reset clears guide.camps, this one stays
+      data.num("camps.secured", Math.max(data.num("camps.secured"), data.num("guide.camps")) + 1);
+      data.add("guide.camps", 1);
       if (enabled) {
          check(player);
       }

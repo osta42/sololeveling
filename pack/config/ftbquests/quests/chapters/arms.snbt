@@ -74,7 +74,7 @@
 		}
 		{
 			dependencies: ["69A865F850DC7183" ]
-			description: ["The Refinery raises a plain material one grade at a time, up to B. It is made from deepslate tiles,", "amethyst shards, a diamond and polished deepslate." ]
+			description: ["The Refinery raises a plain material one grade at a time, up to B. It is made from deepslate tiles, amethyst shards, a diamond and polished deepslate." ]
 			icon: { count: 1, id: "solo_leveling:refinery" }
 			id: "74CF4917667A6F2D"
 			subtitle: "Build a System Refinery"

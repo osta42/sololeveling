@@ -49,20 +49,20 @@
 		}
 		{
 			dependencies: ["411DFF2D605BADC9" ]
-			description: ["Many dungeons and structures in the world are raids: clear the guards, find the boss, and claim the chest.", "The Hunter Board's RAIDS page lists the ones you know about." ]
+			description: ["Many dungeons and structures in the world are raids: clear the guards, defeat the boss if one waits inside, and claim the chest.", "The Hunter Board's RAIDS page lists the ones you know about." ]
 			icon: { count: 1, id: "minecraft:wither_skeleton_skull" }
 			id: "4D9F9EA91D099966"
-			subtitle: "Clear a boss raid"
+			subtitle: "Clear a raid"
 			tasks: [
 				{ id: "3C06E27E1AE55448", type: "advancement", advancement: "solo_leveling:milestone/raid_cleared", criterion: "", icon: { count: 1, id: "minecraft:wither_skeleton_skull" } }
 			]
-			title: "Boss Raids"
+			title: "Raids"
 			x: 5.25d
 			y: 0.0d
 		}
 		{
 			dependencies: ["4D9F9EA91D099966" ]
-			description: ["Rank trials ask for proof: C needs a cleared boss raid. Then take the trial from the Status window." ]
+			description: ["Rank trials ask for proof: C needs a boss raid cleared, a raid with a boss inside. Then take the trial from the Status window." ]
 			icon: { count: 1, id: "minecraft:diamond" }
 			id: "2BE5D07BC3B8EDA7"
 			subtitle: "Reach C rank"
@@ -101,7 +101,7 @@
 		}
 		{
 			dependencies: ["5BBF229723C16E97" ]
-			description: ["B rank needs a B-rank boss cleared. You are one of the strong ones now." ]
+			description: ["B rank needs a B-rank boss raid cleared, then its rank trial. You are one of the strong ones now." ]
 			icon: { count: 1, id: "minecraft:netherite_scrap" }
 			id: "6B3E17E9EE7C347C"
 			rewards: [

@@ -9,7 +9,7 @@
 	quest_links: [ ]
 	quests: [
 		{
-			description: ["A storm given a body." ]
+			description: ["A storm given a body. To call it, lay a Stormcaller Sigil alone on a Conductive Anvil and let lightning strike in a thunderstorm." ]
 			icon: { count: 1, id: "minecraft:lightning_rod" }
 			id: "0C62903F2E205FE0"
 			subtitle: "Defeat the Tempest Herald"
@@ -22,7 +22,7 @@
 		}
 		{
 			dependencies: ["0C62903F2E205FE0" ]
-			description: ["The smith of the deep forge." ]
+			description: ["The smith of the deep forge. To call him, lay a Forgefire Sigil alone on an Infernal Kiln over lava." ]
 			icon: { count: 1, id: "minecraft:anvil" }
 			id: "6933D20CF54294B5"
 			subtitle: "Defeat Forgemaster Ignis"
@@ -35,7 +35,7 @@
 		}
 		{
 			dependencies: ["6933D20CF54294B5" ]
-			description: ["It waits in the deep water." ]
+			description: ["It waits in the deep water. To call it, lay a Tidecaller Sigil alone in a Tidal Basin under water." ]
 			icon: { count: 1, id: "minecraft:heart_of_the_sea" }
 			id: "3822B12AFB13E1D5"
 			subtitle: "Defeat the Leviathan"
@@ -48,7 +48,7 @@
 		}
 		{
 			dependencies: ["3822B12AFB13E1D5" ]
-			description: ["A king of the abyss, still on his throne." ]
+			description: ["A king of the abyss, still on his throne. To call him, lay a Hollow Sigil alone on an Abyssal Crucible and make a shrieker shriek." ]
 			icon: { count: 1, id: "minecraft:wither_skeleton_skull" }
 			id: "33B175297AD824E1"
 			subtitle: "Defeat the Hollow Sovereign"
@@ -61,7 +61,7 @@
 		}
 		{
 			dependencies: ["33B175297AD824E1" ]
-			description: ["Storm, void, fire and tide, balanced in one." ]
+			description: ["Storm, void, fire and tide, balanced in one. To call it, use an Equilibrium Sigil on open ground under the sky." ]
 			icon: { count: 1, id: "minecraft:end_crystal" }
 			id: "0298D0794F75B46A"
 			subtitle: "Defeat the Equilibrium"
@@ -100,7 +100,7 @@
 		}
 		{
 			dependencies: ["0298D0794F75B46A" ]
-			description: ["S rank needs an S-rank boss cleared. Few ever get here." ]
+			description: ["S rank needs an S-rank boss raid cleared, then its rank trial. Few ever get here." ]
 			icon: { count: 1, id: "minecraft:nether_star" }
 			id: "07CADA9DD3D0F399"
 			subtitle: "Reach S rank"

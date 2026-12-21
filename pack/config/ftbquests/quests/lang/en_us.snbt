@@ -1,0 +1,475 @@
+{
+	chapter.07BBC4AF04F7C5B7.chapter_subtitle: ["You woke up with a System. Learn what it does."]
+	chapter.07BBC4AF04F7C5B7.title: "Awakening"
+	chapter.22AC0C213E9A8931.chapter_subtitle: ["Camps, raids, far lands and other worlds."]
+	chapter.22AC0C213E9A8931.title: "The Wide World"
+	chapter.2A601DAABA650048.chapter_subtitle: ["The great bosses, S rank and level 100."]
+	chapter.2A601DAABA650048.title: "Endgame"
+	chapter.3999003614632616.chapter_subtitle: ["Every Silent Gear station and what it is for."]
+	chapter.3999003614632616.title: "The Smithy"
+	chapter.4EA25359E45DFA73.chapter_subtitle: ["Find, hatch, tame and ride the dragons of this world."]
+	chapter.4EA25359E45DFA73.title: "Dragons"
+	chapter.520D0A2AECF0C3C1.chapter_subtitle: ["Forty floors, four guardians."]
+	chapter.520D0A2AECF0C3C1.title: "The Spire"
+	chapter.5BD96C2E8B25605F.chapter_subtitle: ["Every dragon of this world, egg to rider."]
+	chapter.5BD96C2E8B25605F.title: "Dragonkind"
+	chapter.6205519A969E43F9.chapter_subtitle: ["Travel inward, through the fog, to the Hollow Crown."]
+	chapter.6205519A969E43F9.title: "The Road to the Crown"
+	chapter.65361DEE86337904.chapter_subtitle: ["Silent Gear, graded materials and the System Refinery."]
+	chapter.65361DEE86337904.title: "Arms of a Hunter"
+	chapter.7D4EF43B6E8FB4C9.chapter_subtitle: ["Good food keeps a hunter on their feet."]
+	chapter.7D4EF43B6E8FB4C9.title: "Hunter's Kitchen"
+	chapter.7E477125B541E37F.chapter_subtitle: ["Hunts, gates, raids and the rank trials."]
+	chapter.7E477125B541E37F.title: "Gates and Raids"
+	chapter_group.2E46FFD50059AC12.title: "Side Books"
+	chapter_group.796016E72337CC72.title: "The Hunter's Path"
+	file.0000000000000001.title: "Hunter's Handbook"
+	quest.0022B13C35F8631E.quest_desc: ["Every monster you defeat gives hunter XP. Stronger monsters, the ones with a higher level over their heads, give more."]
+	quest.0022B13C35F8631E.quest_subtitle: "Reach level 5"
+	quest.0022B13C35F8631E.title: "First Steps"
+	quest.00ACE1FF5BA8CC7E.quest_desc: ["Keep the egg the way its kind likes until it hatches."]
+	quest.00ACE1FF5BA8CC7E.quest_subtitle: "Hatch it"
+	quest.00ACE1FF5BA8CC7E.title: "Hatch a Varasuchus"
+	quest.021E5C354CBF8EEE.quest_desc: ["One of the rare lands of this world."]
+	quest.021E5C354CBF8EEE.quest_subtitle: "Find Glistering Meadow"
+	quest.021E5C354CBF8EEE.title: "Glistering Meadow"
+	quest.0298D0794F75B46A.quest_desc: ["Storm, void, fire and tide, balanced in one. To call it, use an Equilibrium Sigil on open ground under the sky."]
+	quest.0298D0794F75B46A.quest_subtitle: "Defeat the Equilibrium"
+	quest.0298D0794F75B46A.title: "The Equilibrium"
+	quest.056B5BB59444B523.quest_desc: ["Find one in its lands, or take one from a nest."]
+	quest.056B5BB59444B523.quest_subtitle: "Get an Atroxiia egg"
+	quest.056B5BB59444B523.title: "Atroxiia Egg"
+	quest.05C5DF2244A60035.quest_desc: ["At the centre stands the palace and its tower: the Spire. The land here is level 100."]
+	quest.05C5DF2244A60035.quest_subtitle: "Reach the heart of the world"
+	quest.05C5DF2244A60035.title: "The Hollow Crown"
+	quest.07CADA9DD3D0F399.quest_desc: ["S rank needs an S-rank boss raid cleared, then its rank trial. Few ever get here."]
+	quest.07CADA9DD3D0F399.quest_subtitle: "Reach S rank"
+	quest.07CADA9DD3D0F399.title: "S-Rank Hunter"
+	quest.07E8A8FB7A21E401.quest_desc: ["Its Stormite comes from mountain peaks. Work it in a thunderstorm: the lightning does the forging."]
+	quest.07E8A8FB7A21E401.quest_subtitle: "Forge with a bolt of lightning"
+	quest.07E8A8FB7A21E401.title: "Conductive Anvil"
+	quest.082BEC693EA551F1.quest_desc: ["Grown dragons can be tamed. The Codex says how."]
+	quest.082BEC693EA551F1.quest_subtitle: "Tame it"
+	quest.082BEC693EA551F1.title: "Tame an Atroxiia"
+	quest.0A7E0D18ACB827BA.quest_desc: [
+		"You have woken up with the System: a window only you can see that tracks your level, stats and skills."
+		"Press K to open it. You can rebind the key in Controls, under Solo Leveling System."
+		"The QUEST tab of the Status window shows the System's own next step, and the GUIDE tab explains your moves."
+		"This book follows the hunter's path from here to the heart of the world. Tick this quest to begin."
+	]
+	quest.0A7E0D18ACB827BA.quest_subtitle: "Welcome to the pack"
+	quest.0A7E0D18ACB827BA.title: "A New Hunter"
+	quest.0AABF8E9FA1A1E59.quest_desc: ["Feasts are placed on a table and served out a bowl at a time. Enough for a whole raid party. This quest asks for a Roast Chicken."]
+	quest.0AABF8E9FA1A1E59.quest_subtitle: "Make a Roast Chicken feast"
+	quest.0AABF8E9FA1A1E59.title: "A Feast"
+	quest.0AD9EFB72ADB955A.quest_desc: ["A party's worth of food in one dish."]
+	quest.0AD9EFB72ADB955A.quest_subtitle: "Make a supreme pizza"
+	quest.0AD9EFB72ADB955A.title: "Supreme Pizza"
+	quest.0B57D45BF6373A2C.quest_desc: ["One of the rare lands of this world."]
+	quest.0B57D45BF6373A2C.quest_subtitle: "Find Bioshroom Caves"
+	quest.0B57D45BF6373A2C.title: "Bioshroom Caves"
+	quest.0C62903F2E205FE0.quest_desc: ["A storm given a body. To call it, lay a Stormcaller Sigil alone on a Conductive Anvil and let lightning strike in a thunderstorm."]
+	quest.0C62903F2E205FE0.quest_subtitle: "Defeat the Tempest Herald"
+	quest.0C62903F2E205FE0.title: "The Tempest Herald"
+	quest.0F98C7D7A765139B.quest_desc: ["The air is thin up here, and the guardians are old."]
+	quest.0F98C7D7A765139B.quest_subtitle: "Clear floor 30"
+	quest.0F98C7D7A765139B.title: "The Third Guardian"
+	quest.10F4A3BD91D967CF.quest_desc: ["The finest dragon-made armour in the world. Having all four pieces is enough; you do not need to wear them."]
+	quest.10F4A3BD91D967CF.quest_subtitle: "Collect the full Dragonlord set"
+	quest.10F4A3BD91D967CF.title: "Dragonlord"
+	quest.111937FA551D431B.quest_desc: ["One of the rare lands of this world."]
+	quest.111937FA551D431B.quest_subtitle: "Find Sakura Valley"
+	quest.111937FA551D431B.title: "Sakura Valley"
+	quest.122450836F42BC30.quest_desc: ["Up to four hunters can form a party and share XP. Open the Hunter Board to find one. Optional."]
+	quest.122450836F42BC30.quest_subtitle: "Make or join a party"
+	quest.122450836F42BC30.title: "Strength in Numbers"
+	quest.1257F9BC7B3B607F.quest_desc: ["Camps dot the road inward. Clear one with the other hunters there to secure it; secured camps can be travelled to."]
+	quest.1257F9BC7B3B607F.quest_subtitle: "Help secure a camp"
+	quest.1257F9BC7B3B607F.title: "Secure a Camp"
+	quest.12D61745265F8867.quest_desc: ["Fortresses, bastions and Infernite ore wait below."]
+	quest.12D61745265F8867.quest_subtitle: "Enter the Nether"
+	quest.12D61745265F8867.title: "The Nether"
+	quest.1431720CCF396E36.quest_desc: [
+		"Weapons and armour in this pack are built with Silent Gear: you make the parts from materials, then put them together."
+		"Start with a blueprint. Look up the Sword Blueprint in JEI."
+	]
+	quest.1431720CCF396E36.quest_subtitle: "Make a sword blueprint"
+	quest.1431720CCF396E36.title: "Blueprints"
+	quest.14DE0BCB7B284382.quest_desc: ["Any one tamed dragon opens the next quest; the rest are there for collectors."]
+	quest.14DE0BCB7B284382.quest_subtitle: "Tame a Varasuchus"
+	quest.14DE0BCB7B284382.title: "Tame a Varasuchus"
+	quest.161C049524CA73DF.quest_desc: ["Find one in its lands, or take one from a nest."]
+	quest.161C049524CA73DF.quest_subtitle: "Get a Cindervane egg"
+	quest.161C049524CA73DF.title: "Cindervane Egg"
+	quest.16A17CC85CAF2701.quest_desc: ["Keep hunting. A rank does not come with the level alone: each one also needs its rank trial. The world gets tougher toward the centre."]
+	quest.16A17CC85CAF2701.quest_subtitle: "Reach level 10"
+	quest.16A17CC85CAF2701.title: "Getting Stronger"
+	quest.17482DC854E69003.quest_desc: ["Every raided structure is held by one family of monsters. Clear one held by undead."]
+	quest.17482DC854E69003.quest_subtitle: "Clear a raid of undead"
+	quest.17482DC854E69003.title: "The Restless Dead"
+	quest.17C6BD20665779CC.quest_desc: ["Find a Nether fortress and step inside."]
+	quest.17C6BD20665779CC.quest_subtitle: "Find a Nether fortress"
+	quest.17C6BD20665779CC.title: "A Nether Fortress"
+	quest.17C7372FFD2D92F0.quest_desc: ["One of the rare lands of this world."]
+	quest.17C7372FFD2D92F0.quest_subtitle: "Find Moonlight Grove"
+	quest.17C7372FFD2D92F0.title: "Moonlight Grove"
+	quest.18E94180BF5E44E5.quest_desc: ["Infernite is a Nether ore. Set the kiln over lava and let it burn for ten seconds."]
+	quest.18E94180BF5E44E5.quest_subtitle: "Quench over lava"
+	quest.18E94180BF5E44E5.title: "Infernal Kiln"
+	quest.1944887F900B2223.quest_desc: ["Soups and stews give Comfort: you keep healing slowly, however hungry you are. This quest asks for Beef Stew."]
+	quest.1944887F900B2223.quest_subtitle: "Cook Beef Stew"
+	quest.1944887F900B2223.title: "Something Warm"
+	quest.1A4CA0ACDC6DEC86.quest_desc: ["Grown dragons can be tamed. The Codex says how."]
+	quest.1A4CA0ACDC6DEC86.quest_subtitle: "Tame it"
+	quest.1A4CA0ACDC6DEC86.title: "Tame a Stegonaut"
+	quest.20902B836B696CE3.quest_desc: ["Scales are the start of everything dragon-made: binders, brushes and armour."]
+	quest.20902B836B696CE3.quest_subtitle: "Get a dragon scale"
+	quest.20902B836B696CE3.title: "Dragon Scale"
+	quest.2111589503F294E5.quest_desc: ["A sword is a blade and a rod. The material you use decides its stats; better materials make better gear."]
+	quest.2111589503F294E5.quest_subtitle: "Build a Silent Gear sword"
+	quest.2111589503F294E5.title: "Your Own Blade"
+	quest.2137A0F2E22D13DB.quest_desc: ["Each level gives stat points. Strength hits harder, Vitality gives health, Agility speed and dodging, Intelligence mana and spell power, Perception crits and finding things."]
+	quest.2137A0F2E22D13DB.quest_subtitle: "Put stat points into the Status window"
+	quest.2137A0F2E22D13DB.title: "Spend Your Points"
+	quest.242E2B2C05B040AA.quest_desc: ["Dragonheart Alloy is made in the Draconic Crucible from Dragonheart Chunks and Worldroot Ingots."]
+	quest.242E2B2C05B040AA.quest_subtitle: "Make Dragonheart alloy"
+	quest.242E2B2C05B040AA.title: "Dragonheart Alloy"
+	quest.25BA1412F692C5E1.quest_desc: ["Every raided structure is held by one family of monsters. Clear one held by drakes."]
+	quest.25BA1412F692C5E1.quest_subtitle: "Clear a raid of drakes"
+	quest.25BA1412F692C5E1.title: "Scale and Fang"
+	quest.2778F54A14530BE8.quest_desc: ["Breaks finished gear back into parts and materials. Broken or outgrown gear is never wasted."]
+	quest.2778F54A14530BE8.quest_subtitle: "Salvage some gear"
+	quest.2778F54A14530BE8.title: "Salvager"
+	quest.278589846AB0A0F3.quest_desc: ["Every camp in the land, held."]
+	quest.278589846AB0A0F3.quest_subtitle: "Secure all 28 camps"
+	quest.278589846AB0A0F3.title: "Every Fire Lit"
+	quest.2BE5D07BC3B8EDA7.quest_desc: ["Rank trials ask for proof: C needs a boss raid cleared, a raid with a boss inside. Then take the trial from the Status window."]
+	quest.2BE5D07BC3B8EDA7.quest_subtitle: "Reach C rank"
+	quest.2BE5D07BC3B8EDA7.title: "C-Rank Trial"
+	quest.2D83A11F451EC618.quest_desc: ["One of the rare lands of this world."]
+	quest.2D83A11F451EC618.quest_subtitle: "Find Mirage Isles"
+	quest.2D83A11F451EC618.title: "Mirage Isles"
+	quest.2DC354AD74EF299C.quest_desc: ["One of the rare lands of this world."]
+	quest.2DC354AD74EF299C.quest_subtitle: "Find Yellowstone"
+	quest.2DC354AD74EF299C.title: "Yellowstone"
+	quest.2E4FC2D2E9E67DDC.quest_desc: ["Find a bastion remnant in the Nether and step inside."]
+	quest.2E4FC2D2E9E67DDC.quest_subtitle: "Find a bastion remnant"
+	quest.2E4FC2D2E9E67DDC.title: "A Bastion"
+	quest.31CBC553130E8E7D.quest_desc: ["One of the rare lands of this world."]
+	quest.31CBC553130E8E7D.quest_subtitle: "Find Prismachasm"
+	quest.31CBC553130E8E7D.title: "Prismachasm"
+	quest.33B175297AD824E1.quest_desc: ["A king of the abyss, still on his throne. To call him, lay a Hollow Sigil alone on an Abyssal Crucible and make a shrieker shriek."]
+	quest.33B175297AD824E1.quest_subtitle: "Defeat the Hollow Sovereign"
+	quest.33B175297AD824E1.title: "The Hollow Sovereign"
+	quest.33B2F7A8BCDB84D3.quest_desc: ["Ranks go from E to S. D is the first step up: at level 10, take the Rank D trial from the Status window. Good work, hunter."]
+	quest.33B2F7A8BCDB84D3.quest_subtitle: "Reach D rank"
+	quest.33B2F7A8BCDB84D3.title: "D-Rank Hunter"
+	quest.35A175B7DD8DA8A2.quest_desc: ["Grown dragons can be tamed. The Codex says how."]
+	quest.35A175B7DD8DA8A2.quest_subtitle: "Tame it"
+	quest.35A175B7DD8DA8A2.title: "Tame an Ignivorus"
+	quest.36A6676E1171198F.quest_desc: ["One of the rare lands of this world."]
+	quest.36A6676E1171198F.quest_subtitle: "Find The Redwoods"
+	quest.36A6676E1171198F.title: "The Redwoods"
+	quest.372E1B2243905CED.quest_desc: ["Find a stronghold, fill the portal and step through."]
+	quest.372E1B2243905CED.quest_subtitle: "Enter the End"
+	quest.372E1B2243905CED.title: "The End"
+	quest.3741825A951F7F73.quest_desc: ["Grown dragons can be tamed. The Codex says how."]
+	quest.3741825A951F7F73.quest_subtitle: "Tame it"
+	quest.3741825A951F7F73.title: "Tame a Raevyx"
+	quest.3822B12AFB13E1D5.quest_desc: ["It waits in the deep water. To call it, lay a Tidecaller Sigil alone in a Tidal Basin under water."]
+	quest.3822B12AFB13E1D5.quest_subtitle: "Defeat the Leviathan"
+	quest.3822B12AFB13E1D5.title: "The Leviathan"
+	quest.38377B6A11B94A14.quest_desc: ["Every tenth floor has a guardian. Each one drops graded materials and its own Silent Gear material."]
+	quest.38377B6A11B94A14.quest_subtitle: "Clear floor 10"
+	quest.38377B6A11B94A14.title: "The First Guardian"
+	quest.383D6D8B1EEF7EB1.quest_desc: ["Any one tamed dragon opens the next quest; the rest are there for collectors."]
+	quest.383D6D8B1EEF7EB1.quest_subtitle: "Tame a Stegonaut"
+	quest.383D6D8B1EEF7EB1.title: "Tame a Stegonaut"
+	quest.3855387F2C93376D.quest_desc: ["Grown dragons can be tamed. The Codex says how."]
+	quest.3855387F2C93376D.quest_subtitle: "Tame it"
+	quest.3855387F2C93376D.title: "Tame a Cindervane"
+	quest.386EA9EF8325C868.quest_desc: ["The expansion's grinder: salvage by the hopperful. Feed it from above, collect underneath."]
+	quest.386EA9EF8325C868.quest_subtitle: "Build a Salvage Grinder"
+	quest.386EA9EF8325C868.title: "Salvage Grinder"
+	quest.390158C769B18701.quest_desc: ["Ten camps along the roads, all held."]
+	quest.390158C769B18701.quest_subtitle: "Secure 10 camps"
+	quest.390158C769B18701.title: "Warden of the Roads"
+	quest.39F9FCE7DB868DC2.quest_desc: ["The last guardian waits at the top."]
+	quest.39F9FCE7DB868DC2.quest_subtitle: "Clear floor 40"
+	quest.39F9FCE7DB868DC2.title: "The Top of the Spire"
+	quest.3A1C1B7606A8AE20.quest_desc: ["Find an elytra. One hangs in the ship beside some End cities."]
+	quest.3A1C1B7606A8AE20.quest_subtitle: "Find an elytra"
+	quest.3A1C1B7606A8AE20.title: "Wings"
+	quest.3A756D0F693F0A62.quest_desc: ["The Nether opens to hunters of level 30 and above."]
+	quest.3A756D0F693F0A62.quest_subtitle: "Enter the Nether"
+	quest.3A756D0F693F0A62.title: "The Nether"
+	quest.3AA752F2C7E0D200.quest_desc: ["Find one in its lands, or take one from a nest."]
+	quest.3AA752F2C7E0D200.quest_subtitle: "Get a Varasuchus egg"
+	quest.3AA752F2C7E0D200.title: "Varasuchus Egg"
+	quest.3C2080D01D41788C.quest_desc: ["Any one tamed dragon opens the next quest; the rest are there for collectors."]
+	quest.3C2080D01D41788C.quest_subtitle: "Tame a Raevyx"
+	quest.3C2080D01D41788C.title: "Tame a Raevyx"
+	quest.3D4457A709792CB4.quest_desc: ["Each secured camp makes the next stretch of road safer."]
+	quest.3D4457A709792CB4.quest_subtitle: "Secure 3 camps"
+	quest.3D4457A709792CB4.title: "Holding the Road"
+	quest.3DB771C91E959686.quest_desc: ["The Codex tells you about every dragon: where it lives, what it eats, how to tame it."]
+	quest.3DB771C91E959686.quest_subtitle: "Craft the Draconic Codex"
+	quest.3DB771C91E959686.title: "The Draconic Codex"
+	quest.3DEB9C4BFADD30E9.quest_desc: ["Set it over a fire or a stove. Almost every hearty meal starts here."]
+	quest.3DEB9C4BFADD30E9.quest_subtitle: "Make a cooking pot"
+	quest.3DEB9C4BFADD30E9.title: "The Cooking Pot"
+	quest.3FCE1513F6DAE9D6.quest_desc: ["Find one in its lands, or take one from a nest."]
+	quest.3FCE1513F6DAE9D6.quest_subtitle: "Get a Raevyx egg"
+	quest.3FCE1513F6DAE9D6.title: "Raevyx Egg"
+	quest.40219A0FE4C8047F.quest_desc: ["Hearty meals give Nourishment: your hunger bar does not drain, except while it is healing you. Eat one before a gate. This quest asks for Steak and Potatoes."]
+	quest.40219A0FE4C8047F.quest_subtitle: "Cook Steak and Potatoes"
+	quest.40219A0FE4C8047F.title: "A Hunter's Meal"
+	quest.411DFF2D605BADC9.quest_desc: ["Rifts open around the world. Step through, survive the waves and beat the gate before time runs out."]
+	quest.411DFF2D605BADC9.quest_subtitle: "Clear a timed gate"
+	quest.411DFF2D605BADC9.title: "Timed Gates"
+	quest.41373073B75112FD.quest_desc: ["The finest dragon-made armour there is. Having all four pieces is enough."]
+	quest.41373073B75112FD.quest_subtitle: "Collect the full Dragonlord set"
+	quest.41373073B75112FD.title: "Dragonlord"
+	quest.42172E34B71FDDA6.quest_desc: ["Every raided structure is held by one family of monsters. Clear one held by void."]
+	quest.42172E34B71FDDA6.quest_subtitle: "Clear a raid of void"
+	quest.42172E34B71FDDA6.title: "Things from Elsewhere"
+	quest.42A39654080D9E83.quest_desc: ["Any one tamed dragon opens the next quest; the rest are there for collectors."]
+	quest.42A39654080D9E83.quest_subtitle: "Tame a Nulljaw"
+	quest.42A39654080D9E83.title: "Tame a Nulljaw"
+	quest.4316F04996C63425.quest_desc: ["The System sometimes marks a hunt: a group of monsters to take down. Follow the marker and clear them."]
+	quest.4316F04996C63425.quest_subtitle: "Finish a hunt"
+	quest.4316F04996C63425.title: "The Hunt"
+	quest.4590D7C39D282908.quest_desc: ["Skills unlock as you level. The first, Quickstep, unlocks at level 5. Open the SKILLS tab and put it on your skill bar."]
+	quest.4590D7C39D282908.quest_subtitle: "Unlock your first skill"
+	quest.4590D7C39D282908.title: "A Skill of Your Own"
+	quest.4B98BF35CC1C809E.quest_desc: ["Camps sit along the roads to the Crown. Clear one and it becomes yours: a fire, a bed and a place to rest."]
+	quest.4B98BF35CC1C809E.quest_subtitle: "Secure a camp"
+	quest.4B98BF35CC1C809E.title: "A Camp Taken"
+	quest.4D044949B5963E8B.quest_desc: ["One of the rare lands of this world."]
+	quest.4D044949B5963E8B.quest_subtitle: "Find Amethyst Canyon"
+	quest.4D044949B5963E8B.title: "Amethyst Canyon"
+	quest.4D9F9EA91D099966.quest_desc: [
+		"Many dungeons and structures in the world are raids: clear the guards, defeat the boss if one waits inside, and claim the chest."
+		"The Hunter Board's RAIDS page lists the ones you know about."
+	]
+	quest.4D9F9EA91D099966.quest_subtitle: "Clear a raid"
+	quest.4D9F9EA91D099966.title: "Raids"
+	quest.4EE39F00D6EF323F.quest_desc: ["Place it, put food on it and cut with your knife."]
+	quest.4EE39F00D6EF323F.quest_subtitle: "Make a cutting board"
+	quest.4EE39F00D6EF323F.title: "Cutting Board"
+	quest.4F114CC5968AD1E3.quest_desc: ["Keep the egg the way its kind likes until it hatches."]
+	quest.4F114CC5968AD1E3.quest_subtitle: "Hatch it"
+	quest.4F114CC5968AD1E3.title: "Hatch a Volitans"
+	quest.5091D775A1EBAECE.quest_desc: ["Croptopia's crops grow wild all over the world. Its frying pan and cooking pot open a hundred more dishes. This quest asks for the Frying Pan."]
+	quest.5091D775A1EBAECE.quest_subtitle: "Make a Croptopia Frying Pan"
+	quest.5091D775A1EBAECE.title: "Further Afield"
+	quest.50C7121655313A7C.quest_desc: ["Grown dragons can be tamed. The Codex says how."]
+	quest.50C7121655313A7C.quest_subtitle: "Tame it"
+	quest.50C7121655313A7C.title: "Tame a Varasuchus"
+	quest.51778C435B57E024.quest_desc: ["Any one tamed dragon opens the next quest; the rest are there for collectors."]
+	quest.51778C435B57E024.quest_subtitle: "Tame a Volitans"
+	quest.51778C435B57E024.title: "Tame a Volitans"
+	quest.53BE768169CA488C.quest_desc: ["Dragon-made metal starts here: Dragonheart alloy and Worldroot."]
+	quest.53BE768169CA488C.quest_subtitle: "Make a Draconic Crucible"
+	quest.53BE768169CA488C.title: "Draconic Crucible"
+	quest.53C4852D512A0F17.quest_desc: ["Every raided structure is held by one family of monsters. Clear one held by constructs."]
+	quest.53C4852D512A0F17.quest_subtitle: "Clear a raid of constructs"
+	quest.53C4852D512A0F17.title: "Broken Machines"
+	quest.541A09E6F90B79AB.quest_desc: ["The Nulljaw lays no egg you can carry. Tame one where it lives."]
+	quest.541A09E6F90B79AB.quest_subtitle: "Tame a Nulljaw"
+	quest.541A09E6F90B79AB.title: "Tame a Nulljaw"
+	quest.54D1E581F443E923.quest_desc: ["Charges gear and materials with starlight at night. Charged gear gains its traits' full strength."]
+	quest.54D1E581F443E923.quest_subtitle: "Build a Starlight Charger"
+	quest.54D1E581F443E923.title: "Starlight Charger"
+	quest.559A7090082C2CE3.quest_desc: ["One of the rare lands of this world."]
+	quest.559A7090082C2CE3.quest_subtitle: "Find Wisteria Grove"
+	quest.559A7090082C2CE3.title: "Wisteria Grove"
+	quest.55A2DE43261AEA69.quest_desc: ["Find one in its lands, or take one from a nest."]
+	quest.55A2DE43261AEA69.quest_subtitle: "Get an Ignivorus egg"
+	quest.55A2DE43261AEA69.title: "Ignivorus Egg"
+	quest.5644F4D2607DD781.quest_desc: ["The System sets a small daily quest. Finishing it every day keeps a streak going and pays out."]
+	quest.5644F4D2607DD781.quest_subtitle: "Finish a daily quest"
+	quest.5644F4D2607DD781.title: "The Daily Quest"
+	quest.568B8EFE1E63A055.quest_desc: ["Any one tamed dragon opens the next quest; the rest are there for collectors."]
+	quest.568B8EFE1E63A055.quest_subtitle: "Tame an Ignivorus"
+	quest.568B8EFE1E63A055.title: "Tame an Ignivorus"
+	quest.58DF3C67253A594E.quest_desc: ["The End opens to hunters of level 60 and above."]
+	quest.58DF3C67253A594E.quest_subtitle: "Enter the End"
+	quest.58DF3C67253A594E.title: "The End"
+	quest.594C38E8CBC60538.quest_desc: ["Dragons live out in the world, each kind in its own lands. You will know one when you see it."]
+	quest.594C38E8CBC60538.quest_subtitle: "Encounter a dragon"
+	quest.594C38E8CBC60538.title: "Here Be Dragons"
+	quest.5976DEDF65219E62.quest_desc: ["Prismatic coral grows on deep ocean reefs. Sink the basin and leave it under water for fifteen seconds."]
+	quest.5976DEDF65219E62.quest_subtitle: "Work it under water"
+	quest.5976DEDF65219E62.title: "Tidal Basin"
+	quest.5992CB4EE8095288.quest_desc: ["Knives cut crops, meat and fish into ingredients, and get more from every animal. This quest asks for a Flint Knife."]
+	quest.5992CB4EE8095288.quest_subtitle: "Make a Flint Knife"
+	quest.5992CB4EE8095288.title: "A Kitchen Knife"
+	quest.5AF5AC3F8F549813.quest_desc: [
+		"Undead, beasts, constructs, drakes, frost, flame, forest and void: you have faced them all."
+		"Tick this once you have cleared a raid of every family."
+	]
+	quest.5AF5AC3F8F549813.quest_subtitle: "Clear a raid of every family"
+	quest.5AF5AC3F8F549813.title: "Seasoned Raider"
+	quest.5BBF229723C16E97.quest_desc: ["Sealed gates are deep dungeons with a Lord at the bottom: the Barrow, the Forge Deep, the Frozen Reach and the Hive."]
+	quest.5BBF229723C16E97.quest_subtitle: "Clear a sealed gate"
+	quest.5BBF229723C16E97.title: "Sealed Gates"
+	quest.5C073870C55449FF.quest_desc: ["Storm, abyss, flame and tide fused into one. The finest metal the smithy can make."]
+	quest.5C073870C55449FF.quest_subtitle: "Make Equilibrium Alloy"
+	quest.5C073870C55449FF.title: "Perfect Balance"
+	quest.5C3916CC3954163A.quest_desc: ["Use Mistward and walk through the fog. On the other side is the Hollow Crown."]
+	quest.5C3916CC3954163A.quest_subtitle: "Pass the fog wall"
+	quest.5C3916CC3954163A.title: "Through the Fog"
+	quest.5CEC7AA48808B9DC.quest_desc: ["Any one tamed dragon opens the next quest; the rest are there for collectors."]
+	quest.5CEC7AA48808B9DC.quest_subtitle: "Tame a Cindervane"
+	quest.5CEC7AA48808B9DC.title: "Tame a Cindervane"
+	quest.5CF166ABBEB32474.quest_desc: ["Keep the egg the way its kind likes until it hatches."]
+	quest.5CF166ABBEB32474.quest_subtitle: "Hatch it"
+	quest.5CF166ABBEB32474.title: "Hatch a Stegonaut"
+	quest.5F75C520CD3C34BC.quest_desc: ["Tools work the same way. A good pickaxe opens up the better ores further inland."]
+	quest.5F75C520CD3C34BC.quest_subtitle: "Build a Silent Gear pickaxe"
+	quest.5F75C520CD3C34BC.title: "Tools of the Trade"
+	quest.5F9181993619BC22.quest_desc: ["Every raided structure is held by one family of monsters. Clear one held by frost."]
+	quest.5F9181993619BC22.quest_subtitle: "Clear a raid of frost"
+	quest.5F9181993619BC22.title: "Out of the Cold"
+	quest.61356AC8C442AABB.quest_desc: ["Hold a material and use the Refinery. Each step costs levels and a Mana Vial; the higher steps can fail."]
+	quest.61356AC8C442AABB.quest_subtitle: "Refine a material"
+	quest.61356AC8C442AABB.title: "Refining"
+	quest.6298B07A01977E2D.quest_desc: ["Halfway up."]
+	quest.6298B07A01977E2D.quest_subtitle: "Clear floor 20"
+	quest.6298B07A01977E2D.title: "The Second Guardian"
+	quest.62BF6FA62FEE0E40.quest_desc: ["A wall of fog surrounds the Hollow Crown. At level 85 the System teaches you Mistward, which lets you through."]
+	quest.62BF6FA62FEE0E40.quest_subtitle: "Reach level 85"
+	quest.62BF6FA62FEE0E40.title: "Ready for the Fog"
+	quest.62CF68E4344B610E.quest_desc: ["Worldroot ore lies down in the deepslate. Smelt Raw Worldroot in the Draconic Crucible to make a Worldroot Ingot."]
+	quest.62CF68E4344B610E.quest_subtitle: "Make a Worldroot ingot"
+	quest.62CF68E4344B610E.title: "Worldroot"
+	quest.64EED8B53C91465E.quest_desc: ["Every raided structure is held by one family of monsters. Clear one held by forest."]
+	quest.64EED8B53C91465E.quest_subtitle: "Clear a raid of forest"
+	quest.64EED8B53C91465E.title: "The Old Woods"
+	quest.66362A233E5C6E0E.quest_desc: ["Every raided structure is held by one family of monsters. Clear one held by beasts."]
+	quest.66362A233E5C6E0E.quest_subtitle: "Clear a raid of beasts"
+	quest.66362A233E5C6E0E.title: "The Wild Hunt"
+	quest.66A5931D66AA675E.quest_desc: ["The end of the hunter's path, and the start of whatever comes next. The System goes on to level 999."]
+	quest.66A5931D66AA675E.quest_subtitle: "Reach level 100"
+	quest.66A5931D66AA675E.title: "Level 100"
+	quest.6857CE9164342F14.quest_desc: ["One of the rare lands of this world."]
+	quest.6857CE9164342F14.quest_subtitle: "Find Alpha Grove"
+	quest.6857CE9164342F14.title: "Alpha Grove"
+	quest.6933D20CF54294B5.quest_desc: ["The smith of the deep forge. To call him, lay a Forgefire Sigil alone on an Infernal Kiln over lava."]
+	quest.6933D20CF54294B5.quest_subtitle: "Defeat Forgemaster Ignis"
+	quest.6933D20CF54294B5.title: "Forgemaster Ignis"
+	quest.69A865F850DC7183.quest_desc: [
+		"Bosses, and sometimes chests, give graded materials: an ingot or gem with a grade from E to S."
+		"Gear made from graded materials is stronger and can carry System bonuses like Strength or crit chance."
+	]
+	quest.69A865F850DC7183.quest_subtitle: "Get a graded material"
+	quest.69A865F850DC7183.title: "Graded Materials"
+	quest.6B3E17E9EE7C347C.quest_desc: ["B rank needs a B-rank boss raid cleared, then its rank trial. You are one of the strong ones now."]
+	quest.6B3E17E9EE7C347C.quest_subtitle: "Reach B rank"
+	quest.6B3E17E9EE7C347C.title: "B-Rank Hunter"
+	quest.6B97B4EA623E9DB4.quest_desc: ["Collect all four pieces of Blood Tempest armour: helmet, chestplate, leggings and boots. Having them is enough; you do not need to wear them."]
+	quest.6B97B4EA623E9DB4.quest_subtitle: "Collect the full Blood Tempest set"
+	quest.6B97B4EA623E9DB4.title: "Blood Tempest"
+	quest.6C55CA15EDFAFF34.quest_desc: ["A rank needs an A-rank boss raid cleared, then its rank trial."]
+	quest.6C55CA15EDFAFF34.quest_subtitle: "Reach A rank"
+	quest.6C55CA15EDFAFF34.title: "A-Rank Hunter"
+	quest.6CDBD5AF44F7DF9A.quest_desc: ["Keep the egg the way its kind likes until it hatches."]
+	quest.6CDBD5AF44F7DF9A.quest_subtitle: "Hatch it"
+	quest.6CDBD5AF44F7DF9A.title: "Hatch an Ignivorus"
+	quest.6E190BBAC19529C2.quest_desc: ["The oldest dragon of all."]
+	quest.6E190BBAC19529C2.quest_subtitle: "Defeat the Ender Dragon"
+	quest.6E190BBAC19529C2.title: "The Ender Dragon"
+	quest.6E393C59EB2025C9.quest_desc: ["Keep the egg the way its kind likes until it hatches."]
+	quest.6E393C59EB2025C9.quest_subtitle: "Hatch it"
+	quest.6E393C59EB2025C9.title: "Hatch a Cindervane"
+	quest.6F14C23747C0D748.quest_desc: ["Abyssium hides in the deep dark. The crucible only works when a shrieker cries nearby."]
+	quest.6F14C23747C0D748.quest_subtitle: "Alloy with a shriek"
+	quest.6F14C23747C0D748.title: "Abyssal Crucible"
+	quest.6F3796B16A03CD4C.quest_desc: ["Better ores grow in the inner rings. So do worse monsters."]
+	quest.6F3796B16A03CD4C.quest_subtitle: "Reach land level 30"
+	quest.6F3796B16A03CD4C.title: "Deeper In"
+	quest.6FBD0A321C749B07.quest_desc: ["At level 40 the System offers a job trial. A job shapes your skills and stats for the rest of the game."]
+	quest.6FBD0A321C749B07.quest_subtitle: "Choose a job"
+	quest.6FBD0A321C749B07.title: "A Job"
+	quest.719250B750A9B2B2.quest_desc: [
+		"Eight kinds of dragon, all of them yours."
+		"Tick this once all eight are tamed."
+	]
+	quest.719250B750A9B2B2.quest_subtitle: "Tame every kind of dragon"
+	quest.719250B750A9B2B2.title: "Master of Dragons"
+	quest.725A37C37C4809DF.quest_desc: ["Grown dragons can be tamed. The Codex says how."]
+	quest.725A37C37C4809DF.quest_subtitle: "Tame it"
+	quest.725A37C37C4809DF.title: "Tame a Volitans"
+	quest.7398FA7A390AFEBA.quest_desc: ["Past level 60 the land is wild and old. Travel with good gear."]
+	quest.7398FA7A390AFEBA.quest_subtitle: "Reach land level 60"
+	quest.7398FA7A390AFEBA.title: "The Inner Rings"
+	quest.7450553313BBA6DE.quest_desc: ["Armour is made from plates of any metal. Mix materials to balance protection and weight."]
+	quest.7450553313BBA6DE.quest_subtitle: "Build a Silent Gear chestplate"
+	quest.7450553313BBA6DE.title: "Plate and Mail"
+	quest.74CF4917667A6F2D.quest_desc: ["The Refinery raises a plain material one grade at a time, up to B. It is made from deepslate tiles, amethyst shards, a diamond and polished deepslate."]
+	quest.74CF4917667A6F2D.quest_subtitle: "Build a System Refinery"
+	quest.74CF4917667A6F2D.title: "The System Refinery"
+	quest.74DEFED67BA27C82.quest_desc: ["Any one tamed dragon opens the next quest; the rest are there for collectors."]
+	quest.74DEFED67BA27C82.quest_subtitle: "Tame an Atroxiia"
+	quest.74DEFED67BA27C82.title: "Tame an Atroxiia"
+	quest.75C4CC6D1187AEAE.quest_desc: [
+		"The world has levels too. Hunters start on the outer ring; the land gets stronger, and richer, toward the centre."
+		"Your land level shows on screen."
+	]
+	quest.75C4CC6D1187AEAE.quest_subtitle: "Reach land level 10"
+	quest.75C4CC6D1187AEAE.title: "Leaving the Outskirts"
+	quest.76DB825CD9909737.quest_desc: [
+		"Feed it a material and a catalyst. Each grade, up to MAX, adds to every stat the material gives the gear."
+		"This is Silent Gear's own grading. The System's E to S grades come from bosses and dungeons instead."
+	]
+	quest.76DB825CD9909737.quest_subtitle: "Grade a material"
+	quest.76DB825CD9909737.title: "Material Grader"
+	quest.794986619532F7B3.quest_desc: ["Every raided structure is held by one family of monsters. Clear one held by flame."]
+	quest.794986619532F7B3.quest_subtitle: "Clear a raid of flame"
+	quest.794986619532F7B3.title: "Into the Fire"
+	quest.79AF34F8FA3AC3C8.quest_desc: ["Find one in its lands, or take one from a nest."]
+	quest.79AF34F8FA3AC3C8.quest_subtitle: "Get a Stegonaut egg"
+	quest.79AF34F8FA3AC3C8.title: "Stegonaut Egg"
+	quest.79CBCCB9AEF3E923.quest_desc: ["One of the rare lands of this world."]
+	quest.79CBCCB9AEF3E923.quest_subtitle: "Find Volcanic Peaks"
+	quest.79CBCCB9AEF3E923.title: "Volcanic Peaks"
+	quest.7A62D020F516FFFF.quest_desc: ["Melts metals together into alloys: Crimson Steel, Azure Electrum, Tyrian Steel and the rest."]
+	quest.7A62D020F516FFFF.quest_subtitle: "Build an Alloy Forge"
+	quest.7A62D020F516FFFF.title: "Alloy Forge"
+	quest.7ACACC39F84B8492.quest_desc: ["Find one in its lands, or take one from a nest."]
+	quest.7ACACC39F84B8492.quest_subtitle: "Get a Volitans egg"
+	quest.7ACACC39F84B8492.title: "Volitans Egg"
+	quest.7CB8E16E3B6B775E.quest_desc: [
+		"You have a dragon of your own. Feed it, look after it, and take to the sky."
+		"Tick this once you have tamed a dragon."
+	]
+	quest.7CB8E16E3B6B775E.quest_subtitle: "Tame any dragon"
+	quest.7CB8E16E3B6B775E.title: "Dragon Rider"
+	quest.7E067842EF3AC220.quest_desc: ["Keep the egg the way its kind likes until it hatches."]
+	quest.7E067842EF3AC220.quest_subtitle: "Hatch it"
+	quest.7E067842EF3AC220.title: "Hatch a Raevyx"
+	quest.7E8A8525FE9A69AB.quest_desc: ["Keep the egg the way its kind likes until it hatches."]
+	quest.7E8A8525FE9A69AB.quest_subtitle: "Hatch it"
+	quest.7E8A8525FE9A69AB.title: "Hatch an Atroxiia"
+	quest.7F6E409C722EC999.quest_desc: ["Find an End city on the outer islands of the End and step inside."]
+	quest.7F6E409C722EC999.quest_subtitle: "Find an End city"
+	quest.7F6E409C722EC999.title: "An End City"
+	quest.7FA1996E7DEA34EE.quest_desc: ["The tower on the palace terraces holds forty floors. Every hunter on the server climbs it together."]
+	quest.7FA1996E7DEA34EE.quest_subtitle: "Enter the Spire"
+	quest.7FA1996E7DEA34EE.title: "The Spire"
+	reward.00F4ADDF3CB910E5.title: "+8000 hunter XP"
+	reward.0234FF9B8BA2C185.title: "+40000 hunter XP"
+	reward.04899B4063864260.title: "+25000 hunter XP"
+	reward.0B231D9549DB7950.title: "+5000 hunter XP"
+	reward.1A88B8FFD0B659C9.title: "+100000 hunter XP"
+	reward.24F5E18AEBB85AB4.title: "+10000 hunter XP"
+	reward.2D84D37574FF1519.title: "+500 hunter XP"
+	reward.42D18B4E74D397FB.title: "+15000 hunter XP"
+	reward.4B9134B5094F4FA1.title: "+5000 hunter XP"
+	reward.51ADF6F034051707.title: "+20000 hunter XP"
+	reward.599899DB351AA9BE.title: "+2000 hunter XP"
+	reward.5C17FAA313229A4E.title: "+3000 hunter XP"
+	reward.6A00DB38ED8D262D.title: "+10000 hunter XP"
+	reward.7FBB2EDF3A1D7B07.title: "+15000 hunter XP"
+}
