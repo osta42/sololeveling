@@ -79,7 +79,7 @@ final class GateHud {
       row(g, font, x, w, row, "prompt.solo_leveling.gate.clear", clear(roll.clear()), Ui.TEXT);
       row(g, font, x, w, row + 10, "prompt.solo_leveling.gate.twist", twist(roll.twist()), roll.twist() == GateRoll.Twist.NONE ? Ui.DIM : Ui.GOLD);
       row(g, font, x, w, row + 20, "prompt.solo_leveling.gate.lord", lord.title(), lord.color);
-      row(g, font, x, w, row + 30, "prompt.solo_leveling.gate.phases", Component.translatable("prompt.solo_leveling.gate.phases", GateLords.phases(rank, roll.red())),
+      row(g, font, x, w, row + 30, "prompt.solo_leveling.gate.phases.label", Component.translatable("prompt.solo_leveling.gate.phases", GateLords.phases(rank, roll.red())),
          Ui.TEXT);
       Component level = Component.translatable("hud.solo_leveling.level", Math.max(land, rank.level));
       row(g, font, x, w, row + 40, "prompt.solo_leveling.gate.level", level, Ui.TEXT);

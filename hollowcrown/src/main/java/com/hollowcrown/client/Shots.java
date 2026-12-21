@@ -327,7 +327,8 @@ public final class Shots {
                this.fpsMin = Math.min(this.fpsMin, fps);
             } else if (phase == WAIT - 5) {
                if (FPS && this.fpsCount > 0) {
-                  HollowCrown.LOG.info("[hollowcrown shots] fps {} avg {} min {}", view.name, this.fpsSum / this.fpsCount, this.fpsMin);
+                  HollowCrown.LOG.info("[hollowcrown shots] fps {} avg {} min {} server-mspt {}", view.name, this.fpsSum / this.fpsCount, this.fpsMin,
+                     mc.getSingleplayerServer() == null ? "-" : String.format(java.util.Locale.ROOT, "%.1f", mc.getSingleplayerServer().getCurrentSmoothedTickTime()));
                   this.fpsSum = 0;
                   this.fpsCount = 0;
                   this.fpsMin = Integer.MAX_VALUE;

@@ -35,7 +35,9 @@ public final class Milestones {
       new Milestone("stats_spent", p -> Sys.spent(d(p)) > 0),
       new Milestone("skill_learned", p -> {
          for (Skills.Skill skill : Skills.Skill.values()) {
-            if (Skills.learned(d(p), skill)) {
+            // any skill the hunter can use: general skills unlock by level and never set "learned" (boss scrolls only), so
+            // the Awakening chapter stopped here until a raid boss dropped a scroll (QC 2026-12-21)
+            if (Skills.unlocked(d(p), skill)) {
                return true;
             }
          }
@@ -62,7 +64,8 @@ public final class Milestones {
       raid(Families.Family.FROST), raid(Families.Family.FLAME), raid(Families.Family.FOREST), raid(Families.Family.VOID));
 
    static Milestone camps(int n) {
-      return new Milestone("camps_" + n, p -> d(p).num("camps.secured") >= n);
+      // guide.camps is the count Camps keeps for every hunter who fought (Guide.campSecured); "camps.secured" was never written
+      return new Milestone("camps_" + n, p -> d(p).num("guide.camps") >= n);
    }
 
    static Milestone raid(Families.Family f) {

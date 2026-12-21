@@ -1210,11 +1210,17 @@ public final class SelfTest {
       this.check("a graded material counts for the book", at.apply("graded_material"));
       data.num("grade.got", got);
       data.num("raid.cleared.frost", 1);
-      data.num("camps.secured", 3);
+      int campsWas = data.num("guide.camps");
+      data.num("guide.camps", 3);
       this.check("a cleared frost raid and three camps count for the side books, other families do not",
          at.apply("raid_frost") && !at.apply("raid_flame") && at.apply("camps_3") && !at.apply("camps_10"));
       data.extra.remove("raid.cleared.frost");
-      data.extra.remove("camps.secured");
+      data.num("guide.camps", campsWas);
+      data.level = 4;
+      this.check("no skill is usable at level 4, the first one at level 5 counts as learned for the book", !at.apply("skill_learned"));
+      data.level = 5;
+      this.check("a general skill unlocked by level counts as a skill learned", at.apply("skill_learned"));
+      data.level = was;
    }
 
    /** Graded Silent Gear's System bonuses (docs/GEAR.md), set directly since the dev run has no Silent Gear. */

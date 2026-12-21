@@ -253,9 +253,9 @@ public class ClientSelfTest {
                com.sololeveling.Sys.data(player).extra.put("bosses", beatenBosses);
                Sys.setLevel(player, 24);
                Sys.allocate(player, Stat.STRENGTH, 12);
-               Sys.allocate(player, Stat.VITALITY, 8);
+               Sys.allocate(player, Stat.VITALITY, 4);
                Sys.allocate(player, Stat.AGILITY, 17);
-               Sys.allocate(player, Stat.INTELLIGENCE, 5);
+               Sys.allocate(player, Stat.INTELLIGENCE, 2);
                Sys.addXp(player, Sys.xpForLevel(24) + 900L);
                PlayerData d = Sys.data(player);
                d.mana = Sys.maxMana(d) * 0.35F;
@@ -267,7 +267,8 @@ public class ClientSelfTest {
             this.check("the client got level 25", data.level == 25, data.level);
             this.check("the client got the XP", data.xp == 900L, data.xp);
             this.check("the client got the stat ranks", data.rank(Stat.AGILITY) == 17 && data.rank(Stat.STRENGTH) == 12, data.rank(Stat.AGILITY));
-            this.check("the client got the points", data.points == 25 * 5 - 44, data.points);
+            // 2.34.0 costs (Stat.cost: 3 a rank to 15, then 4): STR 12 = 36, VIT 4 = 12, AGI 17 = 53, INT 2 = 6, so 107 of 125
+            this.check("the client got the points", data.points == 25 * 5 - 107, data.points);
             this.check("a System message is showing", SystemHud.busy(), "");
             shoot(mc, "sl-hud-scale2.png");
          }
@@ -286,7 +287,7 @@ public class ClientSelfTest {
          }
          case 65 -> {
             this.check("shift-click bought 5 ranks", data.rank(Stat.PERCEPTION) == 5, data.rank(Stat.PERCEPTION));
-            this.check("the points went down by 5", data.points == 25 * 5 - 44 - 5, data.points);
+            this.check("the points went down by 15 (5 ranks at 3 each)", data.points == 25 * 5 - 107 - 15, data.points);
             shoot(mc, "sl-status-hover-scale2.png");
          }
          case 70 -> {
