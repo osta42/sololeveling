@@ -14,7 +14,7 @@
 			id: "7FA1996E7DEA34EE"
 			subtitle: "Enter the Spire"
 			tasks: [
-				{ id: "A84E7296CCA47C06", type: "advancement", advancement: "solo_leveling:milestone/spire_entered", criterion: "" }
+				{ id: "284E7296CCA47C06", type: "advancement", advancement: "solo_leveling:milestone/spire_entered", criterion: "", icon: { count: 1, id: "minecraft:quartz_pillar" } }
 			]
 			title: "The Spire"
 			x: 0.0d
@@ -27,7 +27,7 @@
 			id: "38377B6A11B94A14"
 			subtitle: "Clear floor 10"
 			tasks: [
-				{ id: "90F67436B3B6A6BA", type: "advancement", advancement: "solo_leveling:milestone/spire_10", criterion: "" }
+				{ id: "10F67436B3B6A6BA", type: "advancement", advancement: "solo_leveling:milestone/spire_10", criterion: "", icon: { count: 1, id: "minecraft:iron_block" } }
 			]
 			title: "The First Guardian"
 			x: 1.75d
@@ -37,54 +37,54 @@
 			dependencies: ["38377B6A11B94A14" ]
 			description: ["A rank needs an A-rank boss cleared." ]
 			icon: { count: 1, id: "minecraft:gold_ingot" }
-			id: "EC55CA15EDFAFF34"
+			id: "6C55CA15EDFAFF34"
 			subtitle: "Reach A rank"
 			tasks: [
-				{ id: "BB92283FC9D0D60F", type: "advancement", advancement: "solo_leveling:milestone/rank_a", criterion: "" }
+				{ id: "3B92283FC9D0D60F", type: "advancement", advancement: "solo_leveling:milestone/rank_a", criterion: "", icon: { count: 1, id: "minecraft:gold_ingot" } }
 			]
 			title: "A-Rank Hunter"
 			x: 3.5d
 			y: 0.0d
 		}
 		{
-			dependencies: ["EC55CA15EDFAFF34" ]
+			dependencies: ["6C55CA15EDFAFF34" ]
 			description: ["Halfway up." ]
 			icon: { count: 1, id: "minecraft:gold_block" }
-			id: "E298B07A01977E2D"
+			id: "6298B07A01977E2D"
 			subtitle: "Clear floor 20"
 			tasks: [
-				{ id: "C583BE46649D46E3", type: "advancement", advancement: "solo_leveling:milestone/spire_20", criterion: "" }
+				{ id: "4583BE46649D46E3", type: "advancement", advancement: "solo_leveling:milestone/spire_20", criterion: "", icon: { count: 1, id: "minecraft:gold_block" } }
 			]
 			title: "The Second Guardian"
 			x: 5.25d
 			y: 0.0d
 		}
 		{
-			dependencies: ["E298B07A01977E2D" ]
+			dependencies: ["6298B07A01977E2D" ]
 			description: ["The air is thin up here, and the guardians are old." ]
 			icon: { count: 1, id: "minecraft:diamond_block" }
-			id: "8F98C7D7A765139B"
+			id: "0F98C7D7A765139B"
 			subtitle: "Clear floor 30"
 			tasks: [
-				{ id: "5E4FF22B42A67671", type: "advancement", advancement: "solo_leveling:milestone/spire_30", criterion: "" }
+				{ id: "5E4FF22B42A67671", type: "advancement", advancement: "solo_leveling:milestone/spire_30", criterion: "", icon: { count: 1, id: "minecraft:diamond_block" } }
 			]
 			title: "The Third Guardian"
 			x: 7.0d
 			y: 0.0d
 		}
 		{
-			dependencies: ["8F98C7D7A765139B" ]
+			dependencies: ["0F98C7D7A765139B" ]
 			description: ["The last guardian waits at the top." ]
 			icon: { count: 1, id: "minecraft:netherite_block" }
 			id: "39F9FCE7DB868DC2"
 			rewards: [
 				{ id: "038470C0CC48026C", type: "item", item: { count: 2, id: "solo_leveling:skill_rune" } }
-				{ id: "C2DCB82D2E6DE048", type: "item", item: { count: 3, id: "solo_leveling:reward_box" } }
-				{ id: "8234FF9B8BA2C185", type: "command", command: "/system xp @p 40000", elevate_perms: true, silent: true, title: "+40000 hunter XP" }
+				{ id: "42DCB82D2E6DE048", type: "item", item: { count: 3, id: "solo_leveling:reward_box" } }
+				{ id: "0234FF9B8BA2C185", type: "command", command: "/system xp @p 40000", elevate_perms: true, silent: true, title: "+40000 hunter XP", icon: { count: 1, id: "minecraft:experience_bottle" } }
 			]
 			subtitle: "Clear floor 40"
 			tasks: [
-				{ id: "0A94F61CCB96646F", type: "advancement", advancement: "solo_leveling:milestone/spire_40", criterion: "" }
+				{ id: "0A94F61CCB96646F", type: "advancement", advancement: "solo_leveling:milestone/spire_40", criterion: "", icon: { count: 1, id: "minecraft:netherite_block" } }
 			]
 			title: "The Top of the Spire"
 			x: 7.0d

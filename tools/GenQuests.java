@@ -57,7 +57,7 @@ public class GenQuests {
 
    static Reward hunterXp(int amount) {
       return new Reward("command", map("command", q("/system xp @p " + amount), "elevate_perms", "true", "silent", "true",
-         "title", q("+" + amount + " hunter XP")));
+         "title", q("+" + amount + " hunter XP"), "icon", "{ count: 1, id: \"minecraft:experience_bottle\" }"));
    }
 
    // ---------------------------------------------------------------- quests and chapters
@@ -127,6 +127,9 @@ public class GenQuests {
 
       /** Adds a quest chained to the one before it (unless it names its own), placed on a winding road. */
       Quest add(Quest quest) {
+         if (quest.icon == null) {
+            quest.icon = "minecraft:book";   // never the fallback wheat
+         }
          if (quest.after.isEmpty() && !this.quests.isEmpty()) {
             quest.after.add(this.quests.get(this.quests.size() - 1).key);
          }
@@ -166,7 +169,7 @@ public class GenQuests {
          .task(milestone("skill_learned")).icon("minecraft:blaze_powder"));
       c.add(new Quest("aw_level10", "Getting Stronger", "Reach level 10",
          "Keep hunting. Your rank follows your level, and the world gets tougher the further you travel from spawn.")
-         .task(milestone("level_10")));
+         .task(milestone("level_10")).icon("minecraft:golden_sword"));
       c.add(new Quest("aw_rank_d", "D-Rank Hunter", "Reach D rank",
          "Ranks go from E to S. D is the first step up. Good work, hunter.")
          .task(milestone("rank_d")).icon("minecraft:emerald")
@@ -368,6 +371,7 @@ public class GenQuests {
       h ^= h >>> 29;
       h *= 0xBF58476D1CE4E5B9L;
       h ^= h >>> 32;
+      h &= Long.MAX_VALUE;   // positive: FTB Quests reads ids as signed numbers
       if (h == 0) {
          h = 1;
       }
@@ -435,6 +439,9 @@ public class GenQuests {
          for (Task t : quest.tasks) {
             b.append("\t\t\t\t{ id: ").append(q(id("task/" + quest.key + "/" + i++))).append(", type: ").append(q(t.type()));
             t.fields().forEach((k, v) -> b.append(", ").append(k).append(": ").append(v));
+            if (t.type().equals("advancement") && quest.icon != null) {
+               b.append(", icon: ").append(stack(quest.icon));
+            }
             b.append(" }\n");
          }
          b.append("\t\t\t]\n");

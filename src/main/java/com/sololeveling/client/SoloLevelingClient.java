@@ -197,6 +197,9 @@ public class SoloLevelingClient {
       if (Boolean.getBoolean("sololeveling.spireshots")) {
          NeoForge.EVENT_BUS.register(new SpireShots());
       }
+      if (Boolean.getBoolean("sololeveling.questshots")) {
+         NeoForge.EVENT_BUS.register(new QuestShots());
+      }
       if (Boolean.getBoolean("sololeveling.gateshots")) {
          NeoForge.EVENT_BUS.register(new GateShots());
       }

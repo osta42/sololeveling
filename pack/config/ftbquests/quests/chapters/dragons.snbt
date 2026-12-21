@@ -4,40 +4,40 @@
 	filename: "dragons"
 	group: "796016E72337CC72"
 	icon: { count: 1, id: "saintsdragons:ignivorus_egg" }
-	id: "CEA25359E45DFA73"
+	id: "4EA25359E45DFA73"
 	order_index: 5
 	quest_links: [ ]
 	quests: [
 		{
 			description: ["Dragons live out in the world, each kind in its own lands. You will know one when you see it." ]
 			icon: { count: 1, id: "saintsdragons:dragon_encounter_icon" }
-			id: "D94C38E8CBC60538"
+			id: "594C38E8CBC60538"
 			subtitle: "Encounter a dragon"
 			tasks: [
-				{ id: "6F37E7502A4C4E02", type: "advancement", advancement: "saintsdragons:encounter_dragon", criterion: "" }
+				{ id: "6F37E7502A4C4E02", type: "advancement", advancement: "saintsdragons:encounter_dragon", criterion: "", icon: { count: 1, id: "saintsdragons:dragon_encounter_icon" } }
 			]
 			title: "Here Be Dragons"
 			x: 0.0d
 			y: 0.0d
 		}
 		{
-			dependencies: ["D94C38E8CBC60538" ]
+			dependencies: ["594C38E8CBC60538" ]
 			description: ["Scales are the start of everything dragon-made: binders, brushes and armour." ]
 			icon: { count: 1, id: "saintsdragons:dragon_scale_icon" }
-			id: "A0902B836B696CE3"
+			id: "20902B836B696CE3"
 			subtitle: "Get a dragon scale"
 			tasks: [
-				{ id: "5976AD2CA5BF23C2", type: "advancement", advancement: "saintsdragons:acquire_dragon_scale", criterion: "" }
+				{ id: "5976AD2CA5BF23C2", type: "advancement", advancement: "saintsdragons:acquire_dragon_scale", criterion: "", icon: { count: 1, id: "saintsdragons:dragon_scale_icon" } }
 			]
 			title: "Dragon Scale"
 			x: 1.75d
 			y: 0.0d
 		}
 		{
-			dependencies: ["A0902B836B696CE3" ]
+			dependencies: ["20902B836B696CE3" ]
 			description: ["The Codex tells you about every dragon: where it lives, what it eats, how to tame it." ]
 			icon: { count: 1, id: "saintsdragons:draconic_codex" }
-			id: "BDB771C91E959686"
+			id: "3DB771C91E959686"
 			subtitle: "Craft the Draconic Codex"
 			tasks: [
 				{ id: "2F03325DC5D1D3C2", type: "item", item: { count: 1, id: "saintsdragons:draconic_codex" }, count: 1L, match_components: "none" }
@@ -47,122 +47,122 @@
 			y: 0.0d
 		}
 		{
-			dependencies: ["BDB771C91E959686" ]
+			dependencies: ["3DB771C91E959686" ]
 			description: ["Any one tamed dragon finishes the next quest; the rest are there for collectors." ]
 			icon: { count: 1, id: "saintsdragons:ignivorus_egg" }
 			id: "568B8EFE1E63A055"
 			optional: true
 			subtitle: "Tame a Ignivorus"
 			tasks: [
-				{ id: "D4D4148DE2FD9EDB", type: "advancement", advancement: "saintsdragons:tame_ignivorus", criterion: "" }
+				{ id: "54D4148DE2FD9EDB", type: "advancement", advancement: "saintsdragons:tame_ignivorus", criterion: "", icon: { count: 1, id: "saintsdragons:ignivorus_egg" } }
 			]
 			title: "Tame a Ignivorus"
 			x: 0.875d
 			y: 3.5d
 		}
 		{
-			dependencies: ["BDB771C91E959686" ]
+			dependencies: ["3DB771C91E959686" ]
 			description: ["Any one tamed dragon finishes the next quest; the rest are there for collectors." ]
 			icon: { count: 1, id: "saintsdragons:cindervane_egg" }
-			id: "DCEC7AA48808B9DC"
+			id: "5CEC7AA48808B9DC"
 			optional: true
 			subtitle: "Tame a Cindervane"
 			tasks: [
-				{ id: "D6CA90DE1E7F91D1", type: "advancement", advancement: "saintsdragons:tame_cindervane", criterion: "" }
+				{ id: "56CA90DE1E7F91D1", type: "advancement", advancement: "saintsdragons:tame_cindervane", criterion: "", icon: { count: 1, id: "saintsdragons:cindervane_egg" } }
 			]
 			title: "Tame a Cindervane"
 			x: 2.625d
 			y: 3.5d
 		}
 		{
-			dependencies: ["BDB771C91E959686" ]
+			dependencies: ["3DB771C91E959686" ]
 			description: ["Any one tamed dragon finishes the next quest; the rest are there for collectors." ]
 			icon: { count: 1, id: "saintsdragons:raevyx_egg" }
 			id: "3C2080D01D41788C"
 			optional: true
 			subtitle: "Tame a Raevyx"
 			tasks: [
-				{ id: "3E4FB5C1C6589265", type: "advancement", advancement: "saintsdragons:tame_raevyx", criterion: "" }
+				{ id: "3E4FB5C1C6589265", type: "advancement", advancement: "saintsdragons:tame_raevyx", criterion: "", icon: { count: 1, id: "saintsdragons:raevyx_egg" } }
 			]
 			title: "Tame a Raevyx"
 			x: 4.375d
 			y: 3.5d
 		}
 		{
-			dependencies: ["BDB771C91E959686" ]
+			dependencies: ["3DB771C91E959686" ]
 			description: ["Any one tamed dragon finishes the next quest; the rest are there for collectors." ]
 			icon: { count: 1, id: "saintsdragons:atroxiia_egg" }
 			id: "74DEFED67BA27C82"
 			optional: true
 			subtitle: "Tame a Atroxiia"
 			tasks: [
-				{ id: "1556D1C0FF3A542F", type: "advancement", advancement: "saintsdragons:tame_atroxiia", criterion: "" }
+				{ id: "1556D1C0FF3A542F", type: "advancement", advancement: "saintsdragons:tame_atroxiia", criterion: "", icon: { count: 1, id: "saintsdragons:atroxiia_egg" } }
 			]
 			title: "Tame a Atroxiia"
 			x: 6.125d
 			y: 3.5d
 		}
 		{
-			dependencies: ["BDB771C91E959686" ]
+			dependencies: ["3DB771C91E959686" ]
 			description: ["Any one tamed dragon finishes the next quest; the rest are there for collectors." ]
 			icon: { count: 1, id: "saintsdragons:stegonaut_binder" }
-			id: "B83D6D8B1EEF7EB1"
+			id: "383D6D8B1EEF7EB1"
 			optional: true
 			subtitle: "Tame a Stegonaut"
 			tasks: [
-				{ id: "65F22CE79376CC43", type: "advancement", advancement: "saintsdragons:tame_stegonaut", criterion: "" }
+				{ id: "65F22CE79376CC43", type: "advancement", advancement: "saintsdragons:tame_stegonaut", criterion: "", icon: { count: 1, id: "saintsdragons:stegonaut_binder" } }
 			]
 			title: "Tame a Stegonaut"
 			x: 0.875d
 			y: 5.0d
 		}
 		{
-			dependencies: ["BDB771C91E959686" ]
+			dependencies: ["3DB771C91E959686" ]
 			description: ["Any one tamed dragon finishes the next quest; the rest are there for collectors." ]
 			icon: { count: 1, id: "saintsdragons:varasuchus_binder" }
 			id: "14DE0BCB7B284382"
 			optional: true
 			subtitle: "Tame a Varasuchus"
 			tasks: [
-				{ id: "4EF22EFC853DAABC", type: "advancement", advancement: "saintsdragons:tame_varasuchus", criterion: "" }
+				{ id: "4EF22EFC853DAABC", type: "advancement", advancement: "saintsdragons:tame_varasuchus", criterion: "", icon: { count: 1, id: "saintsdragons:varasuchus_binder" } }
 			]
 			title: "Tame a Varasuchus"
 			x: 2.625d
 			y: 5.0d
 		}
 		{
-			dependencies: ["BDB771C91E959686" ]
+			dependencies: ["3DB771C91E959686" ]
 			description: ["Any one tamed dragon finishes the next quest; the rest are there for collectors." ]
 			icon: { count: 1, id: "saintsdragons:volitans_binder" }
 			id: "51778C435B57E024"
 			optional: true
 			subtitle: "Tame a Volitans"
 			tasks: [
-				{ id: "663F82C9A31F6624", type: "advancement", advancement: "saintsdragons:tame_volitans", criterion: "" }
+				{ id: "663F82C9A31F6624", type: "advancement", advancement: "saintsdragons:tame_volitans", criterion: "", icon: { count: 1, id: "saintsdragons:volitans_binder" } }
 			]
 			title: "Tame a Volitans"
 			x: 4.375d
 			y: 5.0d
 		}
 		{
-			dependencies: ["BDB771C91E959686" ]
+			dependencies: ["3DB771C91E959686" ]
 			description: ["Any one tamed dragon finishes the next quest; the rest are there for collectors." ]
 			icon: { count: 1, id: "saintsdragons:nulljaw_binder" }
-			id: "C2A39654080D9E83"
+			id: "42A39654080D9E83"
 			optional: true
 			subtitle: "Tame a Nulljaw"
 			tasks: [
-				{ id: "EDA901ABBA927C66", type: "advancement", advancement: "saintsdragons:tame_nulljaw", criterion: "" }
+				{ id: "6DA901ABBA927C66", type: "advancement", advancement: "saintsdragons:tame_nulljaw", criterion: "", icon: { count: 1, id: "saintsdragons:nulljaw_binder" } }
 			]
 			title: "Tame a Nulljaw"
 			x: 6.125d
 			y: 5.0d
 		}
 		{
-			dependencies: ["568B8EFE1E63A055", "DCEC7AA48808B9DC", "3C2080D01D41788C", "74DEFED67BA27C82", "B83D6D8B1EEF7EB1", "14DE0BCB7B284382", "51778C435B57E024", "C2A39654080D9E83" ]
+			dependencies: ["568B8EFE1E63A055", "5CEC7AA48808B9DC", "3C2080D01D41788C", "74DEFED67BA27C82", "383D6D8B1EEF7EB1", "14DE0BCB7B284382", "51778C435B57E024", "42A39654080D9E83" ]
 			description: ["You have a dragon of your own. Feed it, look after it, and take to the sky." ]
 			icon: { count: 1, id: "saintsdragons:dragon_binder_icon" }
-			id: "FCB8E16E3B6B775E"
+			id: "7CB8E16E3B6B775E"
 			min_required_dependencies: 1
 			subtitle: "Tame any dragon"
 			tasks: [
@@ -173,18 +173,18 @@
 			y: 7.0d
 		}
 		{
-			dependencies: ["FCB8E16E3B6B775E" ]
+			dependencies: ["7CB8E16E3B6B775E" ]
 			description: ["The finest dragon-made armour in the world." ]
 			icon: { count: 1, id: "saintsdragons:dragonlord_chestplate" }
 			id: "10F4A3BD91D967CF"
 			rewards: [
-				{ id: "D2FD6816F9227E93", type: "item", item: { count: 2, id: "solo_leveling:reward_box" } }
+				{ id: "52FD6816F9227E93", type: "item", item: { count: 2, id: "solo_leveling:reward_box" } }
 				{ id: "13A520A91D5F1065", type: "item", item: { count: 2, id: "solo_leveling:mana_vial_supreme" } }
-				{ id: "51ADF6F034051707", type: "command", command: "/system xp @p 20000", elevate_perms: true, silent: true, title: "+20000 hunter XP" }
+				{ id: "51ADF6F034051707", type: "command", command: "/system xp @p 20000", elevate_perms: true, silent: true, title: "+20000 hunter XP", icon: { count: 1, id: "minecraft:experience_bottle" } }
 			]
 			subtitle: "Wear the full Dragonlord set"
 			tasks: [
-				{ id: "A597E619DEDC2B0D", type: "advancement", advancement: "saintsdragons:dragonlord_armor_set", criterion: "" }
+				{ id: "2597E619DEDC2B0D", type: "advancement", advancement: "saintsdragons:dragonlord_armor_set", criterion: "", icon: { count: 1, id: "saintsdragons:dragonlord_chestplate" } }
 			]
 			title: "Dragonlord"
 			x: 5.25d
