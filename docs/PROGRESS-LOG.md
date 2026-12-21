@@ -132,3 +132,6 @@ Owner's quiz picked Fresh Animations, Sound Physics Remastered, Presence Footste
 
 ## 2026-12-21: Jacaranda enchantment visuals
 The owner's TikTok enchant-outline mod was Jacaranda (Outline N' Stuff tried first, not it). Tested with new enchanted-gear shot views, installed on the owner's yes. Resource packs and a font picked in a quiz; downloaded, not yet tested.
+
+## 2026-12-21 (overnight): resource packs, the rolling Greywaste, Fable QC prompt
+Owner's overnight run ("100 percent the pack" while asleep; install tested work, recommended picks, no downloads). Lead: resource packs tested (client self-test with Modern Font, whole-pack pictures) and installed; Hollow Crown 0.5.1 (Greywaste swells, ridges and dark hollows; the "square slab" from above was only the test world's chunk edge); `docs/FABLE-QC-PROMPT.md`. The Silent Gear session did Silent Gear, the quest book and its `docs/CHECKLIST.md` audit on `claude/gear-grades`.
