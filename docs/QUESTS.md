@@ -25,3 +25,9 @@ FTB Quests 2101.1.42, FTB Library 2101.1.41 and FTB Teams 2101.1.12 for NeoForge
 - Text is inline in the chapter files; FTB Quests moves it to its lang files on first load. **Not yet loaded by FTB Quests in a game.**
 - Self-test 627/0 (two clean runs; the raid-refresh and camp-secure checks failed on some runs before and are timing-flaky).
 - **Seen in a client (2026-12-21, `gradle --offline -PwithQuests runQuestShotsClient`, `QuestShots.java`):** FTB Quests loads all 7 chapters and 58 quests; milestones tick themselves (level 5 at level 12). Fixes from the shots: ids kept positive (FTB reads them as signed), every quest has an icon (the default was wheat), milestone tasks show their quest's icon, the hunter XP reward shows an XP bottle instead of a command block. Shots in `docs/shots/quests/`. The fixed book was copied into the pack on the owner's "get to it" (backup `backups/ftbquests-before-fix-*`).
+
+## Quiz, round 3: side books (2026-12-21)
+- **Smithing: every station**, one quest each with what it does: Material Grader, Salvager, Alloy Forge, Starlight Charger, and the expansion's Infernal Kiln, Salvage Grinder, Conductive Anvil, Abyssal Crucible, Tidal Basin.
+- **Cooking: hunter meals**, a short path from simple food to feast-tier meals (Solo Leveling's meal tiers and buffs).
+- **Exploring: camps, biomes, structure raids by family, the Nether and the End.** The owner asked about adding Oh The Biomes We've Gone and Regions Unexplored; the biomes part waits on that answer.
+- **Dragons: every dragon**: hatch and tame all eight kinds, with their eggs, binders and armour sets.
