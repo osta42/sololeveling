@@ -67,7 +67,7 @@ Checked on disk 2026-12-19 21:25:
 | Quest guide line (six System quests pointing inward) and raid chat waypoints for Xaero's | Installed (2.11.0). Rewards first guesses |
 | Silent Gear: material per Spire boss (Voidwarden Plate, Maledict Soulsteel, Hellforge Shell, Ascendant Ember; Spirebane trait) | Installed (sgexpansion 2.3.0), in the Spire boss chests |
 | Two skill sets of 4 (swap: mouse button 5), scrolling Skills page with Mistward, Weapon Art slot | Installed (2.11.0). Art slot not seen in a client yet |
-| Camp look (`docs/CAMP_DESIGN.md`, locked by quiz): one camp built, `verdant-mouth` | Merged from `camp-look` on 2026-12-20, weak spots being reworked on branch `camp-fixes` (owner, after seeing the pictures). Other 27 camps wait for the owner's look |
+| Camp look (`docs/CAMP_DESIGN.md`, locked by quiz): one camp built, `verdant-mouth` | Merged 2026-12-20 with the owner's weak-spot fixes (on a rise, wet ditch, grassed bank, palisade in runs, timber gate towers with roofs and walkway, framed tents, striped pavilion); owner: "looks good for now". Built as Solo Leveling 2.30.0 + Hollow Crown 0.4.0, **not installed**. **The other 27 camps still have the placeholder pad**; building them (sizes grow inward, region dressing) waits for the owner's direction |
 | Saint's Dragons port to 1.21.1 | Decided (port it as it is), not started |
 
 ## 5. Waiting on the owner
@@ -131,7 +131,7 @@ Checked on disk 2026-12-19 21:25:
 - Never seen in a game: Cataclysm bosses on Spire floors, the Corpse mod hand-off, Lootr on refreshed raids, banding in a real world, any new skill being cast. **All in-game checks are listed in `docs/PLAYTEST.md`.**
 
 ## 7. Next steps (each needs the owner's direction first)
-1. The camp look on `build-camps` / `camp-look` (section 5, Branches): merge it, or redo it, as the owner says.
+1. The other 27 camps: build them to the Verdant Mouth design (sizes grow inward, each region's blocks), as the owner directs.
 2. Bump the version, build both jars, get a yes, install with a backup, and have the owner play. Collect play notes plus a spark profile.
 3. From the play notes: balance and config tuning, the review items in section 5, then sealed gates.
 4. Quest guide line (quiz first).

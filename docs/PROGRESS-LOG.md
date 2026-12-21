@@ -120,3 +120,6 @@ New measuring run `runBalanceServer` (BalanceSim) fights level-scaled monsters a
 
 ## 2026-12-20: Bugs and loose ends (Solo Leveling 2.29.0, Hollow Crown 0.3.1)
 Owner approved all seven. Stats checked and found working (the old note was wrong). SpawnWatch logs the unexplained levitation on spawn. 13 Legendary Monsters creatures are elites. /locate and maps skip refused structures. Flaky Grasp and ride checks fixed. Docs corrected, fog pictures noted. 24 stale branches deleted; build-camps and camp-look kept because they hold the owner's locked camp look, never merged.
+
+## 2026-12-20: camp look merged and reworked (Solo Leveling 2.30.0, Hollow Crown 0.4.0)
+The camp look on `camp-look` (never merged since 12-18) was shown to the owner, who asked for its weak spots fixed. Verdant Mouth now stands on a 5-block rise with a wet ditch, a grassed two-step bank, a palisade in runs of three woods with proud posts, timber gate towers with jutting platforms, roofs and a walkway, framed tents and a striped pavilion with an awning. Proof seeds 1 and 2 identical, server test 610/0. The other 27 camps keep the placeholder. Test clients now run muted (both build scripts).
