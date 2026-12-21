@@ -456,8 +456,7 @@ public class GenQuests {
          Quest r = new Quest("ex_raid_" + f, families[i][1], "Clear a raid of " + f,
             "Every raided structure is held by one family of monsters. Clear one held by " + f + ".")
             .task(milestone("raid_" + f)).icon(families[i][2]).at((i % 4) * 1.75, 3.5 + (i / 4) * 1.75);
-         r.after.add("ex_camp");
-         c.add(r);
+         c.add(r).after.clear(); // any time: no lines from the camps
          raidKeys.add(r.key);
       }
       Quest allRaids = new Quest("ex_raids_all", "Seasoned Raider", "Clear a raid of every family",

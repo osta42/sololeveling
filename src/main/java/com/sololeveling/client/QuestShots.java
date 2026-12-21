@@ -49,6 +49,7 @@ public final class QuestShots {
          new View("9-smithing", "sm_equilibrium", false), new View("10-cooking", "co_feast", false), new View("11-exploring", "ex_raids_all", false),
          new View("12-dragonkind", "dk_all", false)));
       if (Boolean.getBoolean("sololeveling.packshots")) {
+         v.removeIf(view -> !view.name().equals("11-exploring") && !Boolean.getBoolean("sololeveling.packshots.book")); // the book was seen
          // the whole pack: graded materials' tooltips (Legendary Tooltips frames) and a placed System Refinery
          v.add(new View("grade-s", "#0", false));
          v.add(new View("grade-a", "#1", false));
@@ -175,11 +176,12 @@ public final class QuestShots {
             this.stocked = true;
             server.execute(() -> {
                var player = server.getPlayerList().getPlayers().getFirst();
+               player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL); // the survival inventory, not the creative tabs
                for (int i = 0; i < GRADED.length; i++) {
                   var item = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.parse(GRADED[i][0]));
                   var stack = com.sololeveling.GearGrades.roll(new net.minecraft.world.item.ItemStack(item, 4), com.sololeveling.Rank.valueOf(GRADED[i][1]),
                      player.getRandom());
-                  player.getInventory().setItem(i, stack);
+                  player.getInventory().setItem(5 + i, stack); // the join books sit in the first slots
                   LOG.info(P + "slot {}: {} graded {}", i, GRADED[i][0], com.sololeveling.GearGrades.gradeOf(stack));
                }
             });
@@ -200,7 +202,7 @@ public final class QuestShots {
             mc.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player));
          }
       } else if (this.tick == 20 && mc.screen instanceof net.minecraft.client.gui.screens.inventory.InventoryScreen inv) {
-         int slot = Integer.parseInt(view.quest().substring(1));
+         int slot = 5 + Integer.parseInt(view.quest().substring(1));
          double scale = mc.getWindow().getGuiScale();
          double x = (inv.getGuiLeft() + 8 + 18 * slot + 8) * scale, y = (inv.getGuiTop() + 142 + 8) * scale;
          org.lwjgl.glfw.GLFW.glfwSetCursorPos(mc.getWindow().getWindow(), x, y);

@@ -65,7 +65,6 @@
 			y: 0.0d
 		}
 		{
-			dependencies: ["4B98BF35CC1C809E" ]
 			description: ["Every raided structure is held by one family of monsters. Clear one held by undead." ]
 			icon: { count: 1, id: "minecraft:skeleton_skull" }
 			id: "17482DC854E69003"
@@ -78,7 +77,6 @@
 			y: 3.5d
 		}
 		{
-			dependencies: ["4B98BF35CC1C809E" ]
 			description: ["Every raided structure is held by one family of monsters. Clear one held by beasts." ]
 			icon: { count: 1, id: "minecraft:bone" }
 			id: "66362A233E5C6E0E"
@@ -91,7 +89,6 @@
 			y: 3.5d
 		}
 		{
-			dependencies: ["4B98BF35CC1C809E" ]
 			description: ["Every raided structure is held by one family of monsters. Clear one held by constructs." ]
 			icon: { count: 1, id: "minecraft:iron_block" }
 			id: "53C4852D512A0F17"
@@ -104,7 +101,6 @@
 			y: 3.5d
 		}
 		{
-			dependencies: ["4B98BF35CC1C809E" ]
 			description: ["Every raided structure is held by one family of monsters. Clear one held by drakes." ]
 			icon: { count: 1, id: "minecraft:dragon_breath" }
 			id: "25BA1412F692C5E1"
@@ -117,7 +113,6 @@
 			y: 3.5d
 		}
 		{
-			dependencies: ["4B98BF35CC1C809E" ]
 			description: ["Every raided structure is held by one family of monsters. Clear one held by frost." ]
 			icon: { count: 1, id: "minecraft:blue_ice" }
 			id: "5F9181993619BC22"
@@ -130,7 +125,6 @@
 			y: 5.25d
 		}
 		{
-			dependencies: ["4B98BF35CC1C809E" ]
 			description: ["Every raided structure is held by one family of monsters. Clear one held by flame." ]
 			icon: { count: 1, id: "minecraft:magma_block" }
 			id: "794986619532F7B3"
@@ -143,7 +137,6 @@
 			y: 5.25d
 		}
 		{
-			dependencies: ["4B98BF35CC1C809E" ]
 			description: ["Every raided structure is held by one family of monsters. Clear one held by forest." ]
 			icon: { count: 1, id: "minecraft:moss_block" }
 			id: "64EED8B53C91465E"
@@ -156,7 +149,6 @@
 			y: 5.25d
 		}
 		{
-			dependencies: ["4B98BF35CC1C809E" ]
 			description: ["Every raided structure is held by one family of monsters. Clear one held by void." ]
 			icon: { count: 1, id: "minecraft:ender_eye" }
 			id: "42172E34B71FDDA6"
