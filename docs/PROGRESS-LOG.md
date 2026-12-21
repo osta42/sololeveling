@@ -2,6 +2,9 @@
 
 Newest entry first. One entry per clean-up or milestone: what was true on GitHub at that moment. The running state is in HANDOFF.md; this file is the history.
 
+## 2026-12-21: Silent Gear quiz, dragons done
+Saint's Dragons 0.9.88 confirmed working in game by the owner. Silent Gear Expansion polish quizzed: our own graded-materials loot system instead of Apotheosis, no rank gate, merge duplicate metals, texture redraw to be fixed before merging. Details in `docs/GEAR.md`.
+
 ## 2026-12-19: terrain patch, Hollow Crown 0.3.0
 Floating land in the owner's worlds traced to four mods replacing the overworld's terrain recipe (noise settings and the vanilla noise-router density functions): Terralith, Better Snowy Biome, Infinity Cave and Tectonic. Streams Reflowing was disabled to test, ruled out, and re-enabled. The owner chose Tectonic + Terralith; Hollow Crown 0.3.0 ships Tectonic's merged set in a conditional overlay of its always-on top pack. Solo Leveling 2.12.2 drops the level test on the start move (join advancements made new hunters level 3). The raid-refresh self-test check fails on a reused test world: move `run/server/world` aside before running. Installed 21:25 with a backup.
 
