@@ -233,9 +233,9 @@ public final class Shots {
             }
             return views.toArray(View[]::new);
    }
-   /** -Dhollowcrown.shots.only=mtn keeps the views whose names start with that. */
+   /** -Dhollowcrown.shots.only=mtn keeps the views whose names start with that; a comma separates several prefixes. */
       private static final View[] VIEWS = java.util.stream.Stream.concat(java.util.Arrays.stream(ALL_VIEWS), java.util.Arrays.stream(campViews()))
-         .filter(view -> view.name.startsWith(System.getProperty("hollowcrown.shots.only", ""))).toArray(View[]::new);
+         .filter(view -> java.util.Arrays.stream(System.getProperty("hollowcrown.shots.only", "").split(",", -1)).anyMatch(view.name::startsWith)).toArray(View[]::new);
 
    private boolean worldStarted, done;
    private int titleTicks, waitTicks, worldTicks, t;
