@@ -20,7 +20,7 @@ import net.minecraft.network.chat.Component;
  */
 final class GateHud {
    static final int PANEL_W = 236;
-   static final int PANEL_H = 140;
+   static final int PANEL_H = 164; // 24 taller (QC 2026-12-21): the clear rule sat on top of the Party row and ran off the panel
    static final int EXIT_H = 66;
 
    private GateHud() {
@@ -57,7 +57,7 @@ final class GateHud {
       int w = Math.max(PANEL_W, font.width(lord.title()) + 120);
       int h = PANEL_H;
       int x = g.guiWidth() - Math.round((w + 8) * in);
-      int y = g.guiHeight() / 2 - h / 2 - 20;
+      int y = g.guiHeight() / 2 - h / 2 - 8; // the top edge stays where it was before the panel grew, clear of a System box
       Ui.panel(g, x, y, w, h);
       g.fill(x, y, x + 2, y + h, color);
       long seconds = Math.max(0L, (until - now + 999L) / 1000L);
@@ -90,13 +90,17 @@ final class GateHud {
       if (above) {
          Ui.textRight(g, font, Component.translatable("prompt.solo_leveling.gate.above"), x + w - 8, by + 15, PartyClient.RED);
       }
-      Ui.text(g, font, Component.translatable("sgate.solo_leveling.clear." + roll.clear().name().toLowerCase(Locale.ROOT) + ".desc"), x + 9, y + 117 - 10, Ui.DIM);
+      // the clear rule under the rows, wrapped to the panel (two lines at most)
+      var rule = font.split(Component.translatable("sgate.solo_leveling.clear." + roll.clear().name().toLowerCase(Locale.ROOT) + ".desc"), w - 17);
+      for (int i = 0; i < Math.min(2, rule.size()); i++) {
+         g.drawString(font, rule.get(i), x + 9, y + 119 + i * 10, Ui.DIM, false);
+      }
       float left = Math.clamp((until - now) / (float)Math.max(1L, until - at), 0.0F, 1.0F);
-      g.fill(x + 9, y + 118, x + w - 8, y + 119, 0xFF12304A);
-      g.fill(x + 9, y + 118, x + 9 + Math.round((w - 17) * left), y + 119, color);
-      int kx = PartyClient.keycap(g, font, x + 9, y + 124, SoloLevelingClient.ACCEPT.getTranslatedKeyMessage(), Component.translatable("prompt.solo_leveling.gate.accept"),
+      g.fill(x + 9, y + 142, x + w - 8, y + 143, 0xFF12304A);
+      g.fill(x + 9, y + 142, x + 9 + Math.round((w - 17) * left), y + 143, color);
+      int kx = PartyClient.keycap(g, font, x + 9, y + 148, SoloLevelingClient.ACCEPT.getTranslatedKeyMessage(), Component.translatable("prompt.solo_leveling.gate.accept"),
          PartyClient.GREEN);
-      PartyClient.keycap(g, font, kx + 12, y + 124, SoloLevelingClient.DECLINE.getTranslatedKeyMessage(), Component.translatable("prompt.solo_leveling.gate.decline"),
+      PartyClient.keycap(g, font, kx + 12, y + 148, SoloLevelingClient.DECLINE.getTranslatedKeyMessage(), Component.translatable("prompt.solo_leveling.gate.decline"),
          PartyClient.RED);
    }
 

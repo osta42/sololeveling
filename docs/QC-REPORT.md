@@ -109,7 +109,7 @@ cycles, no duplicate ids, no overlapping icons. The faults are in what the quest
 | G14 | inconsistent | shader packs | The owner's Iris config has Complementary Unbound switched on; Bliss was tried in the session (244 warnings: it targets a newer Minecraft). No frame rate has ever been measured with a shader on. | Measure in J. |
 
 
-### G, continued: what three whole-pack test runs found (2026-12-21, 14:50 to 15:14)
+### G, continued: what four whole-pack test runs found (2026-12-21, 14:50 to 15:26)
 Each run: the copy of the pack in `hollowcrown/run/pack` with the owner's current mods, config, options and shader
 (Complementary Unbound), a fresh world, three views in the Hollow Crown, a thread sampler on the server thread.
 | Run | Change | Server ms a tick at the three views | "Can't keep up" lines | fps avg (min) |
@@ -117,12 +117,13 @@ Each run: the copy of the pack in `hollowcrown/run/pack` with the owner's curren
 | 1 | 2.34.1, pack as the owner has it | 120, 92, 81 | 6, up to 22 s | 30 (14), 42 (16), 24 (11) |
 | 2 | + Quark told to skip Stellarity's five event recipes | 86, 60, 73 | 8, up to 21 s | 31 (16), 57 (28), 47 (22) |
 | 3 | + the Deeper Dark and Immersive Sound overrides, tag fix | **30, 27, 44** | 2, both in the first 25 s, up to 9 s | 41 (17), 38 (20), 79 (9) |
+| 4 | + the Spawn Animations override (2.34.2, each override in its own data pack) | **22, 27, 15** | 2, both while joining, up to 17 s | 28 (17), 60 (26), 67 (18) |
 
 A tick should take 50 ms or less. The fps figures are taken while new terrain is still generating, so they are a floor,
 not the steady figure; the proper fps baseline is in section J.
 | # | Severity | Where | What | State |
 |---|---|---|---|---|
-| G1 | broken | server lag: cause found | About half the server thread's time went into **writing out the whole player** several times a tick. Three datapack mods test or read the player with NBT commands in their every-tick functions: Deeper Dark's `main` (nine `nbt={SelectedItem:...}` selectors), Immersive Sound's `ims/main` (`data get entity @s Pos[1]` for every player) and Spawn Animations' `run_activation_batch` (`data ... from entity @s Pos`). Each of those serialises the full player, and in this pack the player carries every recipe (Quark's Automatic Recipe Unlock), so each write is large. | **Fixed** in our always-on data pack (`datapacks/one_progression`): the three functions are overridden with copies that give the same result from predicates or a marker, without writing the player out. Server time a tick fell from 81 to 120 ms to 27 to 44 ms (runs 1 and 3; the Spawn Animations override is measured in run 4). If one of those three mods is updated, its override has to be redone from the new file: each override file says so at its top. |
+| G1 | broken | server lag: cause found | About half the server thread's time went into **writing out the whole player** several times a tick. Three datapack mods test or read the player with NBT commands in their every-tick functions: Deeper Dark's `main` (nine `nbt={SelectedItem:...}` selectors), Immersive Sound's `ims/main` (`data get entity @s Pos[1]` for every player) and Spawn Animations' `run_activation_batch` (`data ... from entity @s Pos`). Each of those serialises the full player, and in this pack the player carries every recipe (Quark's Automatic Recipe Unlock), so each write is large. | **Fixed** in our always-on data pack (`datapacks/one_progression`): the three functions are overridden with copies that give the same result from predicates or a marker, without writing the player out. Server time a tick fell from 81 to 120 ms to 15 to 27 ms (runs 1 and 4), and the sampler no longer sees a single player write-out. Each override is its own data pack, added only beside the exact mod version it was made from; with another version the log says it was left out, so an update is safe but brings the lag back until the override is redone. Details in `docs/PERFORMANCE.md`. |
 | G2 | broken | `Rings.placeOnRing` | Double placement. | **Seen fixed** in runs 2 and 3: one placement, at the world spawn, no second move. |
 | G3 | broken | Levitation x24 on every join: giver found | The full stack shows it: Quark's Automatic Recipe Unlock gives the player every recipe at login, including Stellarity's five dummy "event" recipes (`stellarity:events/spellbooks/use_*`). Stellarity uses "recipe unlocked" advancements on those as triggers, so each login cast all five spellbooks on the player: Updraft (the Levitation), Light, Jinx, Conveyance, Return. | **Fixed in the test copy** by listing the five recipes in Quark's `Ignored Recipes` (`config/quark-common.toml`); no Levitation in runs 2 and 3. **Needs the same one-line config change in the owner's pack** (an install: waits for a yes). |
 | G6 | broken | `minecraft:aquatic`, `minecraft:not_scary_for_pufferfish` | Species' unregistered `species:tide_monk`. A missing tag entry cannot be removed by a later pack (NeoForge still reports it), so both tags are replaced in our data pack: vanilla's list plus every pack mod's entries (Cataclysm, Alex's Caves, Alex's Mobs, Born in Chaos, Naturalist, Threateningly Mobs, SeaLife, Species' deepfish) as optional entries. | **Fixed**: run 3 logs no tag error at all (run 1 had five). A mod added later that puts mobs in these tags has to be added to the two files. |
@@ -147,9 +148,58 @@ skills' costs, cooldowns and formulas agree between `docs/SKILLS.md` and the cod
 | H10 | nit | loading tips 0, 1, 5, 6, 7 | Key names are written into the text ("Left Alt", "Mouse 4"); wrong after a rebind. | Open. |
 | H11 | (owner) | originality | No names or lines from the manhwa's cast. Four distinctive terms from it are in the text: "DUNGEON BREAK", "RED GATE", "JOB CHANGE", and the mod's own display name "Solo Leveling System". | Owner's call (quiz). |
 
-### C, E, I, J
-(to come)
+### B, continued
+| # | Severity | Where | What | State |
+|---|---|---|---|---|
+| B6 | ok | `:hollowcrown:runProofServer -Pseed=1` and `-Pseed=2` | All 16 sites inside the region (palace, pass, camps) have the same block hash in both seeds. | Checked 2026-12-21 15:33. |
+| B7 | ok | whole-pack pictures with the owner's shader | Valley forest, the Ember gate camp and the Verdant mouth camp read well under Complementary Unbound. The gate camp's path patches are scattered specks (B5 stands). | Looked at. |
+| B8 | open | the 28 camps, the stale `docs/shots/hollow-crown` pictures | Only three camps were looked at fresh in this pass. The pre-foliage pictures (`hc-far-*`, `hc-mtn-*`, `hc-valley-*`, lake, river, falls) and `hc-camps-pass-mouth` (taken from inside leaves) still need retaking. | Not done. |
+
+### C. Spire and raids
+| # | Severity | Where | What | State |
+|---|---|---|---|---|
+| C1 | broken | `client/GateHud` sealed-gate prompt | The clear rule ("Clear every room; the seal on the Lord's hall breaks.") was drawn on top of the Party row and ran off the panel's right edge; the Phases row read "3 phase(s)". | **Fixed** (2.34.2): panel 24 px taller, the rule wrapped under the rows, "Phases 3". **Seen** in `gate-prompt.png` from `runGateShotsClient`. |
+| C2 | ok | the four sealed-gate environments | Barrow, Forge deep, Frozen reach and Hive each read as their own place in fresh pictures (entry, hall, room); the tracker shows rank, environment, clear rule, rooms and time. | Looked at. |
+| C3 | open | Spire floors, found-dungeon raids in the whole pack | Not played through in this pass: Cataclysm bosses on Spire floors, Lootr on refreshed raids and the gear hand-off on death are still unseen in a game (as HANDOFF section 6 says). | Not done. |
+
+### D, continued
+| # | Severity | Where | What | State |
+|---|---|---|---|---|
+| D3 | ok | `runBalanceServer` | Reran on 2.34.2: `docs/balance/measured.md` is unchanged apart from run-to-run noise in one row. | Checked. |
+| D4 | open | graded Silent Gear in the balance run | The balance run still fights with plain gear: grade bonuses (E to S) are not in the measurements. | Not done. |
+
+### E. Our other mods
+| # | Severity | Where | What | State |
+|---|---|---|---|---|
+| E1 | broken | Silent Gear Expansion grade tooltip frames | The six grade frames never showed: their selectors looked for "[S] " in the tooltip body, but Legendary Tooltips skips the first line, where that text is. | **Fixed** in 82b2958 (selectors match the "Grade S" and "System tier S" lines). **Not yet seen** in a whole-pack client: needs a tooltip picture with SGX loaded. |
+| E2 | open | Silent Gear Expansion, Saint's Dragons, Arcane Glow, the Weapon Art slot | Not gone over in this pass beyond the log audit (no errors from them in the owner's session). | Not done. |
+
+### I. Docs
+`HANDOFF.md` updated in place (what is built and not installed, the owner's open questions, the Levitation and lag
+causes). `docs/PROGRESS-LOG.md` has the entry. `docs/QUESTS.md` corrected (31 Wide World quests, the camp counter).
+`docs/PERFORMANCE.md` started.
+
+### J. Performance
+See `docs/PERFORMANCE.md`. Done: the server tick time (the lag), with its cause and fix. Not done: steady-state fps,
+the shader's cost, one-at-a-time costs of client mods, a target, the "Saving worlds" wait on a large world.
 
 ## Waiting on the owner
-- F3, F5, F6, H6, H11, B3: design questions, to be asked in a quiz with pictures where they help.
-- G4: what ended the 12:40 session. G13: master volume 0 and the switched-off resource packs.
+1. **Install** (nothing was installed): Solo Leveling 2.34.2, the one Quark config line that stops the Levitation, and
+   the corrected quest book. Steps are in the summary at the end of the session and in HANDOFF section 3.
+2. **F3**: no raid has the drakes or forest family, so "Scale and Fang", "The Old Woods" and "Seasoned Raider" cannot
+   be done. Options: sort existing raids into those families, change the two quests to families that exist, or drop them.
+3. **F5, F6**: "A Feast" pays 3,000 XP and a Reward Box on day one; the Dragonlord set pays in two chapters (30,000 XP).
+4. **H11**: four terms from the manhwa are in the text: DUNGEON BREAK, RED GATE, JOB CHANGE, and the display name
+   "Solo Leveling System".
+5. **H6**: camps and raids carry raw names ("Pass Frost Edge Camp", "Ati Stoneworks").
+6. **B3**: the Greywaste reads as a contour map of one-block terraces.
+7. **A15**: what goes in the empty lower third of the Job, Job pick and Work pages.
+8. **G13**: master volume is 0 and Fresh Animations, its two add-ons, Better Leaves and Low Shield are off in `options.txt`. Meant?
+9. **G15**: the Modrinth folder is inside OneDrive. Move it out, or exclude it from sync?
+10. **G4**: what ended the 12:40 session (the log stops without a shutdown).
+11. Dragonkind: Dragonheart Alloy comes before Worldroot in the book, though its recipe needs Worldroot ingots.
+
+## Not done in this pass
+B8 (all 28 camps and the stale pictures), C3 (Spire and raids played in the whole pack), D4 (graded gear in the
+balance run), E2 (SGX, Saint's Dragons, Arcane Glow), the rest of J, GUI scale 4 and 2560x1440, and the open
+rows above (A13, A14, A16, A17, F10, F11, G7, G8, G10, G12, H7 to H10).
