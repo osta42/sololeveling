@@ -135,3 +135,6 @@ Owner's quiz round 2: boss drops give graded materials only, the rank is the cei
 
 ## 2026-12-21: FTB Quests installed, book quizzed
 FTB Quests, Library and Teams installed on the owner's yes (from FTB's Maven, checksums checked). Quiz round 1: the hunter's path plus side books, plain guide look, System rewards on some quests. Answers in `docs/QUESTS.md`.
+
+## 2026-12-21 night: the checklist run
+The owner removed the quiz rule ("no quizzes needed") and asked for a checklist worked overnight, with installs allowed. `docs/CHECKLIST.md` holds every item and choice. Installed at 03:11: Solo Leveling 2.33.1 (side books' milestones, the Deeper Dark sealed below 60, the Spire tier-4 jewelry table fixed), Regions Unexplored, the 135-quest book. Oh The Biomes We've Gone left out: it crashes world generation with Terralith. The flaky "refresh places the structure again" test was the kept test world, fixed. Seen in the whole pack for the first time: grade tooltip frames, the Sovereign-Grade title, the Refinery.

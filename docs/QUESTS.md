@@ -31,3 +31,12 @@ FTB Quests 2101.1.42, FTB Library 2101.1.41 and FTB Teams 2101.1.12 for NeoForge
 - **Cooking: hunter meals**, a short path from simple food to feast-tier meals (Solo Leveling's meal tiers and buffs).
 - **Exploring: camps, biomes, structure raids by family, the Nether and the End.** The owner asked about adding Oh The Biomes We've Gone and Regions Unexplored; the biomes part waits on that answer.
 - **Dragons: every dragon**: hatch and tame all eight kinds, with their eggs, binders and armour sets.
+
+## Built: side books (2026-12-21, Solo Leveling 2.33.1)
+A second chapter group, "Side Books", under the main road. 135 quests in all (main road 58).
+- **The Smithy** (10): Material Grader, Salvager, Alloy Forge, Starlight Charger, Salvage Grinder, then the four elemental stations side by side (Conductive Anvil, Abyssal Crucible, Infernal Kiln, Tidal Basin; each finished by the expansion's own station advancement), ending at Equilibrium Alloy.
+- **Hunter's Kitchen** (8): knife, cutting board, cooking pot, a stew (Comfort), a hearty meal (Nourishment), Croptopia's frying pan, an optional supreme pizza, a feast. The quiz option said "Solo Leveling's meal tiers"; there are none, so the path uses Farmer's Delight's own buffs instead.
+- **The Wide World** (25): camps 1, 3, 10 and 28; a raid of each of the eight monster families (open from the start) leading to "Seasoned Raider"; twelve optional rare lands (six Terralith, six Regions Unexplored); the Nether, a fortress, a bastion, the End, an End city, an elytra.
+- **Dragonkind** (28): for seven kinds egg, hatch, tame; the Nulljaw tamed in the wild; "Master of Dragons" for all eight; then the Draconic Crucible, Dragonheart alloy, Worldroot, Blood Tempest and Dragonlord sets.
+- New milestones in Solo Leveling for them: `camps_3/10/28` (counter `camps.secured`, kept through a guide reset) and `raid_<family>` for the eight families (counter `raid.cleared.<family>`, written when a raid is cleared).
+- Every item, advancement and biome id in the book was checked against the pack's jars before install.

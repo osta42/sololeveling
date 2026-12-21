@@ -29,7 +29,7 @@ These were going to be one quiz each. Now each is an audit: find clashes and loo
 - [~] **C5. Non-combat:** no change. Farming (Farmer's Delight, Croptopia, Farming for Blockheads) and storage give no levels or stats, so nothing skips the System's progression; the cooking side book now points at the meals worth eating.
 - [x] **C6. Mounts:** inside the Crown's no-fly zone (1000 blocks) any flying mount, dragons included, drops its rider after 2 seconds in the air, with Slow Falling; horses keep their rider speed and damage guard. Nothing to change.
 - [x] **C7. World:** covered by A1 (start ring, Crown, Spire with the final terrain mods).
-- [ ] **C8. Performance:** the whole-pack frame rates from A7; turn off what costs most for least.
+- [~] **C8. Performance:** the whole pack loads and runs; my shot run uses a flat world, so its frame rates would mean little. The real measure is the lead's pack frame-rate run (Hollow Crown `runPackShotsClient` on `mc-1.21.1`, logs average and lowest frame rate at every view) with Regions Unexplored added, or a spark profile from the owner's first play.
 - [x] **C9. Presentation:** title and loading screens are in System style since 2.14.0. **Choice:** the quest book keeps FTB Quests' own dark theme (it already sits well beside the System windows, see `docs/shots/quests/`); it is titled "Hunter's Handbook", with the main road under "The Hunter's Path" and the four side books under "Side Books".
 
 ## D. Balance
