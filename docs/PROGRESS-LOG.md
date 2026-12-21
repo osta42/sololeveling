@@ -129,3 +129,6 @@ Owner's quiz: build the other 27 at once, edge camps as small overrun outposts, 
 
 ## 2026-12-21: cozy ambience and animation mods
 Owner's quiz picked Fresh Animations, Sound Physics Remastered, Presence Footsteps, Subtle Effects and Visuality (Eating Animation and Visuality have no NeoForge 1.21.1 build; Subtle Effects and Entity Texture Features were already in the pack). New whole-pack test run `runPackShotsClient` measured frame rates at seven camp views before and after: no cost beyond run-to-run spread. Installed on the owner's yes.
+
+## 2026-12-21: Jacaranda enchantment visuals
+The owner's TikTok enchant-outline mod was Jacaranda (Outline N' Stuff tried first, not it). Tested with new enchanted-gear shot views, installed on the owner's yes. Resource packs and a font picked in a quiz; downloaded, not yet tested.
