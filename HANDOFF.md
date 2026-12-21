@@ -7,12 +7,12 @@
 ---
 
 ## 1. Rules (owner's, all still in force)
-1. **Nothing gets built until the owner directs it.** Before any feature, Hollow Crown section or pack change, quiz the owner with AskUserQuestion: name the feature, say what exists, give 2 to 4 concrete directions. Build only what the answers say. A "next" in these notes is not permission to build.
+1. **Work the checklist (`docs/CHECKLIST.md`) without quizzes** (owner, 2026-12-21: "no quizzes needed"). Write every design choice down so the owner can change it.
 2. **No installs into the Modrinth instance without an explicit yes.** Back up first. Disable old jars by renaming them to `.jar.disabled`, never by deleting.
 3. **Downloads and accepting terms need the owner's yes.**
 4. Visual quality matters most: no cheap textures or UI. Original skills, jobs and characters only.
 5. **One session per branch, merged one at a time.** Commit files by name (no `git add -A`). Only the lead session merges into `mc-1.21.1`. Whoever merges updates this file in the same commit.
-6. Game windows: primary display only, and only when no other Minecraft window is open.
+6. Test windows: **second monitor only**, muted, and never touch the owner's own running game (owner, 2026-12-21).
 
 ## 2. Where things are
 | What | Where |

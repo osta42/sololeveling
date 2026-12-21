@@ -56,7 +56,18 @@ public final class Milestones {
       new Milestone("spire_entered", p -> Guide.inSpire.test(p) || d(p).num("guide.step") >= Guide.DONE),
       spire(10), spire(20), spire(30), spire(40),
       new Milestone("graded_material", p -> d(p).num("grade.got") > 0),
-      new Milestone("refined", p -> d(p).num("refinery.used") > 0));
+      new Milestone("refined", p -> d(p).num("refinery.used") > 0),
+      camps(3), camps(10), camps(28),
+      raid(Families.Family.UNDEAD), raid(Families.Family.BEASTS), raid(Families.Family.CONSTRUCTS), raid(Families.Family.DRAKES),
+      raid(Families.Family.FROST), raid(Families.Family.FLAME), raid(Families.Family.FOREST), raid(Families.Family.VOID));
+
+   static Milestone camps(int n) {
+      return new Milestone("camps_" + n, p -> d(p).num("camps.secured") >= n);
+   }
+
+   static Milestone raid(Families.Family f) {
+      return new Milestone("raid_" + f.id(), p -> d(p).num("raid.cleared." + f.id()) > 0);
+   }
 
    static Milestone level(int n) {
       return new Milestone("level_" + n, p -> d(p).level >= n);

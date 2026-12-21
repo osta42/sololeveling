@@ -116,6 +116,7 @@ public class GenQuests {
 
    static final class Chapter {
       final String file, title, subtitle, icon;
+      boolean side;
       final List<Quest> quests = new ArrayList<>();
 
       Chapter(String file, String title, String subtitle, String icon) {
@@ -123,6 +124,12 @@ public class GenQuests {
          this.title = title;
          this.subtitle = subtitle;
          this.icon = icon;
+      }
+
+      /** A side book: its own group, after the main road. */
+      Chapter side() {
+         this.side = true;
+         return this;
       }
 
       /** Adds a quest chained to the one before it (unless it names its own), placed on a winding road. */
@@ -345,7 +352,186 @@ public class GenQuests {
       top.reward(give("solo_leveling:skill_rune", 3)).reward(give("solo_leveling:reward_box", 3)).reward(hunterXp(100000));
       c.add(top);
       book.add(c);
+      book.addAll(sideBooks());
       return book;
+   }
+
+   // ---------------------------------------------------------------- side books (docs/QUESTS.md, quiz round 3)
+
+   static List<Chapter> sideBooks() {
+      List<Chapter> side = new ArrayList<>();
+
+      // every Silent Gear station, then the expansion's four elemental stations and the grinder
+      Chapter c = new Chapter("smithing", "The Smithy", "Every Silent Gear station and what it is for.", "silentgear:gear_smithing_table").side();
+      c.add(new Quest("sm_grader", "Material Grader", "Grade a material",
+         "Feed it a material and a catalyst. Each grade, up to MAX, adds to every stat the material gives the gear.",
+         "This is Silent Gear's own grading. The System's E to S grades come from bosses and dungeons instead.")
+         .task(adv("silentgear:material_grader")).icon("silentgear:material_grader"));
+      c.add(new Quest("sm_salvager", "Salvager", "Salvage some gear",
+         "Breaks finished gear back into parts and materials. Broken or outgrown gear is never wasted.")
+         .task(adv("silentgear:salvager")).icon("silentgear:salvager"));
+      c.add(new Quest("sm_forge", "Alloy Forge", "Build an Alloy Forge",
+         "Melts metals together into alloys: Crimson Steel, Azure Electrum, Tyrian Steel and the rest.")
+         .task(item("silentgear:alloy_forge", 1)).icon("silentgear:alloy_forge"));
+      c.add(new Quest("sm_charger", "Starlight Charger", "Build a Starlight Charger",
+         "Charges gear and materials with starlight at night. Charged gear gains its traits' full strength.")
+         .task(item("silentgear:starlight_charger", 1)).icon("silentgear:starlight_charger"));
+      c.add(new Quest("sm_grinder", "Salvage Grinder", "Build a Salvage Grinder",
+         "The expansion's grinder: salvage by the hopperful. Feed it from above, collect underneath.")
+         .task(item("sgexpansion:salvage_grinder", 1)).icon("sgexpansion:salvage_grinder"));
+      Quest storm = c.add(new Quest("sm_anvil", "Conductive Anvil", "Forge with a bolt of lightning",
+         "Its Stormite comes from mountain peaks. Work it in a thunderstorm: the lightning does the forging.")
+         .task(adv("sgexpansion:storm_station")).icon("sgexpansion:conductive_anvil").at(0, 3.5));
+      storm.after.clear();
+      storm.after.add("sm_grinder");
+      Quest abyss = c.add(new Quest("sm_crucible", "Abyssal Crucible", "Alloy with a shriek",
+         "Abyssium hides in the deep dark. The crucible only works when a shrieker cries nearby.")
+         .task(adv("sgexpansion:abyss_station")).icon("sgexpansion:abyssal_crucible").at(1.75, 3.5));
+      abyss.after.clear();
+      abyss.after.add("sm_grinder");
+      Quest inferno = c.add(new Quest("sm_kiln", "Infernal Kiln", "Quench over lava",
+         "Infernite is a Nether ore. Set the kiln over lava and let it burn for ten seconds.")
+         .task(adv("sgexpansion:inferno_station")).icon("sgexpansion:infernal_kiln").at(3.5, 3.5));
+      inferno.after.clear();
+      inferno.after.add("sm_grinder");
+      Quest tide = c.add(new Quest("sm_basin", "Tidal Basin", "Work it under water",
+         "Prismatic coral grows on deep ocean reefs. Sink the basin and leave it under water for fifteen seconds.")
+         .task(adv("sgexpansion:tide_station")).icon("sgexpansion:tidal_basin").at(5.25, 3.5));
+      tide.after.clear();
+      tide.after.add("sm_grinder");
+      Quest balance = c.add(new Quest("sm_equilibrium", "Perfect Balance", "Make Equilibrium Alloy",
+         "Storm, abyss, flame and tide fused into one. The finest metal the smithy can make.")
+         .after("sm_anvil", "sm_crucible", "sm_kiln", "sm_basin").task(adv("sgexpansion:equilibrium_alloy"))
+         .icon("sgexpansion:equilibrium_alloy_block").at(2.625, 5.25)
+         .reward(give("solo_leveling:mana_vial_supreme", 2)).reward(give("solo_leveling:reward_box", 2)).reward(hunterXp(10000)));
+      side.add(c);
+
+      // hunter meals: Farmer's Delight and Croptopia, plain food to feasts
+      c = new Chapter("cooking", "Hunter's Kitchen", "Good food keeps a hunter on their feet.", "farmersdelight:cooking_pot").side();
+      c.add(new Quest("co_knife", "A Kitchen Knife", "Make a knife",
+         "Knives cut crops, meat and fish into ingredients, and get more from every animal.")
+         .task(item("farmersdelight:flint_knife", 1)).icon("farmersdelight:iron_knife"));
+      c.add(new Quest("co_board", "Cutting Board", "Make a cutting board",
+         "Place it, put food on it and cut with your knife.")
+         .task(item("farmersdelight:cutting_board", 1)).icon("farmersdelight:cutting_board"));
+      c.add(new Quest("co_pot", "The Cooking Pot", "Make a cooking pot",
+         "Set it over a fire or a stove. Almost every hearty meal starts here.")
+         .task(item("farmersdelight:cooking_pot", 1)).icon("farmersdelight:cooking_pot"));
+      c.add(new Quest("co_soup", "Something Warm", "Cook a soup or stew",
+         "Soups and stews give Comfort: you stop feeling the cold and shrug off slowness while you rest.")
+         .task(item("farmersdelight:beef_stew", 1)).icon("farmersdelight:beef_stew"));
+      c.add(new Quest("co_meal", "A Hunter's Meal", "Cook a hearty meal",
+         "Hearty meals give Nourishment: your hunger stops draining while you heal. Eat one before a gate.")
+         .task(item("farmersdelight:steak_and_potatoes", 1)).icon("farmersdelight:steak_and_potatoes"));
+      c.add(new Quest("co_croptopia", "Further Afield", "Cook with Croptopia",
+         "Croptopia's crops grow wild all over the world. Its frying pan and cooking pot open a hundred more dishes.")
+         .task(item("croptopia:frying_pan", 1)).icon("croptopia:frying_pan"));
+      c.add(new Quest("co_pizza", "Supreme Pizza", "Make a supreme pizza", "A party's worth of food in one dish.")
+         .task(item("croptopia:supreme_pizza", 1)).icon("croptopia:supreme_pizza").optional());
+      c.add(new Quest("co_feast", "A Feast", "Make a feast",
+         "Feasts are placed on a table and served out a bowl at a time. Enough for a whole raid party.")
+         .task(item("farmersdelight:roast_chicken_block", 1)).icon("farmersdelight:roast_chicken_block")
+         .after("co_meal").reward(give("solo_leveling:reward_box", 1)).reward(hunterXp(3000)));
+      side.add(c);
+
+      // the world: camps, raids by family, notable lands, the Nether and the End
+      c = new Chapter("exploring", "The Wide World", "Camps, raids, far lands and other worlds.", "minecraft:filled_map").side();
+      c.add(new Quest("ex_camp", "A Camp Taken", "Secure a camp",
+         "Camps sit along the roads to the Crown. Clear one and it becomes yours: a fire, a bed and a place to rest.")
+         .task(milestone("camp_secured")).icon("minecraft:campfire"));
+      c.add(new Quest("ex_camps3", "Holding the Road", "Secure 3 camps", "Each secured camp makes the next stretch of road safer.")
+         .task(milestone("camps_3")).icon("minecraft:soul_campfire"));
+      c.add(new Quest("ex_camps10", "Warden of the Roads", "Secure 10 camps", "Ten camps along the roads, all held.")
+         .task(milestone("camps_10")).icon("minecraft:lantern"));
+      c.add(new Quest("ex_camps28", "Every Fire Lit", "Secure all 28 camps", "Every camp in the land, held.")
+         .task(milestone("camps_28")).icon("minecraft:soul_lantern").optional()
+         .reward(give("solo_leveling:skill_rune", 1)).reward(hunterXp(15000)));
+      String[][] families = {{"undead", "The Restless Dead", "minecraft:skeleton_skull"}, {"beasts", "The Wild Hunt", "minecraft:bone"},
+         {"constructs", "Broken Machines", "minecraft:iron_block"}, {"drakes", "Scale and Fang", "minecraft:dragon_breath"},
+         {"frost", "Out of the Cold", "minecraft:blue_ice"}, {"flame", "Into the Fire", "minecraft:magma_block"},
+         {"forest", "The Old Woods", "minecraft:moss_block"}, {"void", "Things from Elsewhere", "minecraft:ender_eye"}};
+      List<String> raidKeys = new ArrayList<>();
+      for (int i = 0; i < families.length; i++) {
+         String f = families[i][0];
+         Quest r = new Quest("ex_raid_" + f, families[i][1], "Clear a raid of " + f,
+            "Every raided structure is held by one family of monsters. Clear one held by " + f + ".")
+            .task(milestone("raid_" + f)).icon(families[i][2]).at((i % 4) * 1.75, 3.5 + (i / 4) * 1.75);
+         r.after.add("ex_camp");
+         c.add(r);
+         raidKeys.add(r.key);
+      }
+      Quest allRaids = new Quest("ex_raids_all", "Seasoned Raider", "Clear a raid of every family",
+         "Undead, beasts, constructs, drakes, frost, flame, forest and void: you have faced them all.")
+         .task(check()).icon("minecraft:netherite_sword").at(7.0, 4.375)
+         .reward(give("solo_leveling:reward_box", 2)).reward(hunterXp(8000));
+      allRaids.after.addAll(raidKeys);
+      c.add(allRaids);
+      String[][] lands = {{"terralith:moonlight_grove", "Moonlight Grove", "minecraft:glow_berries"},
+         {"terralith:volcanic_peaks", "Volcanic Peaks", "minecraft:basalt"}, {"terralith:yellowstone", "Yellowstone", "minecraft:yellow_terracotta"},
+         {"terralith:mirage_isles", "Mirage Isles", "minecraft:prismarine_crystals"}, {"terralith:sakura_valley", "Sakura Valley", "minecraft:cherry_sapling"},
+         {"terralith:amethyst_canyon", "Amethyst Canyon", "minecraft:amethyst_cluster"}};
+      for (int i = 0; i < lands.length; i++) {
+         Quest l = new Quest("ex_land_" + lands[i][0].replace(':', '_'), lands[i][1], "Find " + lands[i][1],
+            "One of the rare lands of this world.")
+            .task(new Task("biome", map("biome", q(lands[i][0])))).icon(lands[i][2]).optional().at(i * 1.75, 8.75);
+         l.after.clear();
+         c.add(l).after.clear();
+      }
+      Quest nether = c.add(new Quest("ex_nether", "The Nether", "Enter the Nether", "Fortresses, bastions and Infernite ore wait below.")
+         .task(dimension("minecraft:the_nether")).icon("minecraft:netherrack").at(0, 11.375));
+      nether.after.clear();
+      c.add(new Quest("ex_fortress", "A Nether Fortress", "Find a Nether fortress")
+         .task(adv("minecraft:nether/find_fortress")).icon("minecraft:nether_bricks").at(1.75, 11.375));
+      c.add(new Quest("ex_bastion", "A Bastion", "Find a bastion remnant")
+         .task(adv("minecraft:nether/find_bastion")).icon("minecraft:gilded_blackstone").at(3.5, 11.375));
+      c.add(new Quest("ex_end", "The End", "Enter the End", "Find a stronghold, fill the portal and step through.")
+         .task(dimension("minecraft:the_end")).icon("minecraft:end_stone").at(5.25, 11.375)).after.add("ex_nether");
+      c.add(new Quest("ex_city", "An End City", "Find an End city")
+         .task(adv("minecraft:end/find_end_city")).icon("minecraft:purpur_block").at(7.0, 11.375));
+      c.add(new Quest("ex_wings", "Wings", "Find an elytra")
+         .task(adv("minecraft:end/elytra")).icon("minecraft:elytra").at(8.75, 11.375)
+         .reward(give("solo_leveling:reward_box", 1)).reward(hunterXp(5000)));
+      side.add(c);
+
+      // every dragon: egg, hatch, tame; then the sets
+      c = new Chapter("dragonkind", "Dragonkind", "Every dragon of this world, egg to rider.", "saintsdragons:draconic_codex").side();
+      String[][] eggs = {{"ignivorus", "Ignivorus"}, {"cindervane", "Cindervane"}, {"raevyx", "Raevyx"}, {"atroxiia", "Atroxiia"},
+         {"stegonaut", "Stegonaut"}, {"varasuchus", "Varasuchus"}, {"volitans", "Volitans"}};
+      for (int i = 0; i < eggs.length; i++) {
+         String k = eggs[i][0];
+         Quest egg = new Quest("dk_egg_" + k, eggs[i][1] + " Egg", "Get a " + eggs[i][1] + " egg", "Find one in its lands, or take one from a nest.")
+            .task(adv("saintsdragons:acquire_" + k + "_egg")).icon("saintsdragons:" + k + "_egg").at(i * 1.75, 0);
+         c.add(egg).after.clear();
+         c.add(new Quest("dk_hatch_" + k, "Hatch a " + eggs[i][1], "Hatch it", "Keep the egg the way its kind likes until it hatches.")
+            .after("dk_egg_" + k).task(adv("saintsdragons:hatch_" + k)).icon("saintsdragons:" + k + "_egg").at(i * 1.75, 1.75));
+         c.add(new Quest("dk_tame_" + k, "Tame a " + eggs[i][1], "Tame it", "Grown dragons can be tamed. The Codex says how.")
+            .after("dk_hatch_" + k).task(adv("saintsdragons:tame_" + k)).icon("saintsdragons:" + k + "_binder").at(i * 1.75, 3.5));
+      }
+      Quest nulljaw = c.add(new Quest("dk_tame_nulljaw", "Tame a Nulljaw", "Tame a Nulljaw", "The Nulljaw lays no egg you can carry. Tame one where it lives.")
+         .task(adv("saintsdragons:tame_nulljaw")).icon("saintsdragons:nulljaw_binder").at(eggs.length * 1.75, 3.5));
+      nulljaw.after.clear();
+      Quest all = new Quest("dk_all", "Master of Dragons", "Tame every kind of dragon", "Eight kinds of dragon, all of them yours.")
+         .task(check()).icon("saintsdragons:dragon_binder_icon").at(6.125, 5.25)
+         .reward(give("solo_leveling:skill_rune", 1)).reward(give("solo_leveling:reward_box", 2)).reward(hunterXp(25000));
+      for (String[] e : eggs) {
+         all.after.add("dk_tame_" + e[0]);
+      }
+      all.after.add("dk_tame_nulljaw");
+      c.add(all);
+      Quest crucible = c.add(new Quest("dk_crucible", "Draconic Crucible", "Make a Draconic Crucible", "Dragon-made metal starts here: Dragonheart alloy and Worldroot.")
+         .task(item("saintsdragons:draconic_crucible", 1)).icon("saintsdragons:draconic_crucible").at(0, 7.0));
+      crucible.after.clear();
+      c.add(new Quest("dk_dragonheart", "Dragonheart Alloy", "Make Dragonheart alloy")
+         .task(item("saintsdragons:dragonheart_alloy", 1)).icon("saintsdragons:dragonheart_alloy").at(1.75, 7.0));
+      c.add(new Quest("dk_worldroot", "Worldroot", "Make a Worldroot ingot")
+         .task(item("saintsdragons:worldroot_ingot", 1)).icon("saintsdragons:worldroot_ingot").at(3.5, 7.0));
+      c.add(new Quest("dk_tempest", "Blood Tempest", "Wear the full Blood Tempest set")
+         .task(adv("saintsdragons:blood_tempest_armor_set")).icon("saintsdragons:blood_tempest_chestplate").at(5.25, 7.0));
+      c.add(new Quest("dk_lord", "Dragonlord", "Wear the full Dragonlord set", "The finest dragon-made armour there is.")
+         .task(adv("saintsdragons:dragonlord_armor_set")).icon("saintsdragons:dragonlord_chestplate").at(7.0, 7.0)
+         .reward(give("solo_leveling:mana_vial_supreme", 2)).reward(hunterXp(10000)));
+      side.add(c);
+      return side;
    }
 
    // ---------------------------------------------------------------- SNBT
@@ -464,9 +650,9 @@ public class GenQuests {
             Files.delete(p);
          }
       }
-      String group = id("group/hunters_path");
-      Files.writeString(OUT.resolve("chapter_groups.snbt"),
-         "{\n\tchapter_groups: [\n\t\t{ id: " + q(group) + ", title: \"The Hunter's Path\" }\n\t]\n}\n", StandardCharsets.UTF_8);
+      String group = id("group/hunters_path"), sideGroup = id("group/side_books");
+      Files.writeString(OUT.resolve("chapter_groups.snbt"), "{\n\tchapter_groups: [\n\t\t{ id: " + q(group) + ", title: \"The Hunter's Path\" }\n\t\t{ id: "
+         + q(sideGroup) + ", title: \"Side Books\" }\n\t]\n}\n", StandardCharsets.UTF_8);
       Files.writeString(OUT.resolve("data.snbt"), """
          {
          	default_autoclaim_rewards: "disabled"
@@ -485,7 +671,7 @@ public class GenQuests {
       int quests = 0;
       for (int i = 0; i < book.size(); i++) {
          Chapter c = book.get(i);
-         Files.writeString(chapters.resolve(c.file + ".snbt"), chapter(c, group, i).replace(", ]", " ]"), StandardCharsets.UTF_8);
+         Files.writeString(chapters.resolve(c.file + ".snbt"), chapter(c, c.side ? sideGroup : group, i).replace(", ]", " ]"), StandardCharsets.UTF_8);
          quests += c.quests.size();
       }
       System.out.println("wrote " + book.size() + " chapters, " + quests + " quests to " + OUT);

@@ -1,0 +1,350 @@
+{
+	default_hide_dependency_lines: false
+	default_quest_shape: ""
+	filename: "exploring"
+	group: "2E46FFD50059AC12"
+	icon: { count: 1, id: "minecraft:filled_map" }
+	id: "22AC0C213E9A8931"
+	order_index: 9
+	quest_links: [ ]
+	quests: [
+		{
+			description: ["Camps sit along the roads to the Crown. Clear one and it becomes yours: a fire, a bed and a place to rest." ]
+			icon: { count: 1, id: "minecraft:campfire" }
+			id: "4B98BF35CC1C809E"
+			subtitle: "Secure a camp"
+			tasks: [
+				{ id: "27AC5167D0F00298", type: "advancement", advancement: "solo_leveling:milestone/camp_secured", criterion: "", icon: { count: 1, id: "minecraft:campfire" } }
+			]
+			title: "A Camp Taken"
+			x: 0.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["4B98BF35CC1C809E" ]
+			description: ["Each secured camp makes the next stretch of road safer." ]
+			icon: { count: 1, id: "minecraft:soul_campfire" }
+			id: "3D4457A709792CB4"
+			subtitle: "Secure 3 camps"
+			tasks: [
+				{ id: "0E794C924F1D275B", type: "advancement", advancement: "solo_leveling:milestone/camps_3", criterion: "", icon: { count: 1, id: "minecraft:soul_campfire" } }
+			]
+			title: "Holding the Road"
+			x: 1.75d
+			y: 0.0d
+		}
+		{
+			dependencies: ["3D4457A709792CB4" ]
+			description: ["Ten camps along the roads, all held." ]
+			icon: { count: 1, id: "minecraft:lantern" }
+			id: "390158C769B18701"
+			subtitle: "Secure 10 camps"
+			tasks: [
+				{ id: "0D00E65104BB9243", type: "advancement", advancement: "solo_leveling:milestone/camps_10", criterion: "", icon: { count: 1, id: "minecraft:lantern" } }
+			]
+			title: "Warden of the Roads"
+			x: 3.5d
+			y: 0.0d
+		}
+		{
+			dependencies: ["390158C769B18701" ]
+			description: ["Every camp in the land, held." ]
+			icon: { count: 1, id: "minecraft:soul_lantern" }
+			id: "278589846AB0A0F3"
+			optional: true
+			rewards: [
+				{ id: "3F13764C5D984DDD", type: "item", item: { count: 1, id: "solo_leveling:skill_rune" } }
+				{ id: "7FBB2EDF3A1D7B07", type: "command", command: "/system xp @p 15000", elevate_perms: true, silent: true, title: "+15000 hunter XP", icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
+			subtitle: "Secure all 28 camps"
+			tasks: [
+				{ id: "1D8754182CA2A1EB", type: "advancement", advancement: "solo_leveling:milestone/camps_28", criterion: "", icon: { count: 1, id: "minecraft:soul_lantern" } }
+			]
+			title: "Every Fire Lit"
+			x: 5.25d
+			y: 0.0d
+		}
+		{
+			dependencies: ["4B98BF35CC1C809E" ]
+			description: ["Every raided structure is held by one family of monsters. Clear one held by undead." ]
+			icon: { count: 1, id: "minecraft:skeleton_skull" }
+			id: "17482DC854E69003"
+			subtitle: "Clear a raid of undead"
+			tasks: [
+				{ id: "7243D8E67C7C43B2", type: "advancement", advancement: "solo_leveling:milestone/raid_undead", criterion: "", icon: { count: 1, id: "minecraft:skeleton_skull" } }
+			]
+			title: "The Restless Dead"
+			x: 0.0d
+			y: 3.5d
+		}
+		{
+			dependencies: ["4B98BF35CC1C809E" ]
+			description: ["Every raided structure is held by one family of monsters. Clear one held by beasts." ]
+			icon: { count: 1, id: "minecraft:bone" }
+			id: "66362A233E5C6E0E"
+			subtitle: "Clear a raid of beasts"
+			tasks: [
+				{ id: "733A8D5896B1DBB0", type: "advancement", advancement: "solo_leveling:milestone/raid_beasts", criterion: "", icon: { count: 1, id: "minecraft:bone" } }
+			]
+			title: "The Wild Hunt"
+			x: 1.75d
+			y: 3.5d
+		}
+		{
+			dependencies: ["4B98BF35CC1C809E" ]
+			description: ["Every raided structure is held by one family of monsters. Clear one held by constructs." ]
+			icon: { count: 1, id: "minecraft:iron_block" }
+			id: "53C4852D512A0F17"
+			subtitle: "Clear a raid of constructs"
+			tasks: [
+				{ id: "6EF3118D294B0C28", type: "advancement", advancement: "solo_leveling:milestone/raid_constructs", criterion: "", icon: { count: 1, id: "minecraft:iron_block" } }
+			]
+			title: "Broken Machines"
+			x: 3.5d
+			y: 3.5d
+		}
+		{
+			dependencies: ["4B98BF35CC1C809E" ]
+			description: ["Every raided structure is held by one family of monsters. Clear one held by drakes." ]
+			icon: { count: 1, id: "minecraft:dragon_breath" }
+			id: "25BA1412F692C5E1"
+			subtitle: "Clear a raid of drakes"
+			tasks: [
+				{ id: "0E5A2E49824D18DB", type: "advancement", advancement: "solo_leveling:milestone/raid_drakes", criterion: "", icon: { count: 1, id: "minecraft:dragon_breath" } }
+			]
+			title: "Scale and Fang"
+			x: 5.25d
+			y: 3.5d
+		}
+		{
+			dependencies: ["4B98BF35CC1C809E" ]
+			description: ["Every raided structure is held by one family of monsters. Clear one held by frost." ]
+			icon: { count: 1, id: "minecraft:blue_ice" }
+			id: "5F9181993619BC22"
+			subtitle: "Clear a raid of frost"
+			tasks: [
+				{ id: "7C0334AAD6990C8B", type: "advancement", advancement: "solo_leveling:milestone/raid_frost", criterion: "", icon: { count: 1, id: "minecraft:blue_ice" } }
+			]
+			title: "Out of the Cold"
+			x: 0.0d
+			y: 5.25d
+		}
+		{
+			dependencies: ["4B98BF35CC1C809E" ]
+			description: ["Every raided structure is held by one family of monsters. Clear one held by flame." ]
+			icon: { count: 1, id: "minecraft:magma_block" }
+			id: "794986619532F7B3"
+			subtitle: "Clear a raid of flame"
+			tasks: [
+				{ id: "796238D9B28BD761", type: "advancement", advancement: "solo_leveling:milestone/raid_flame", criterion: "", icon: { count: 1, id: "minecraft:magma_block" } }
+			]
+			title: "Into the Fire"
+			x: 1.75d
+			y: 5.25d
+		}
+		{
+			dependencies: ["4B98BF35CC1C809E" ]
+			description: ["Every raided structure is held by one family of monsters. Clear one held by forest." ]
+			icon: { count: 1, id: "minecraft:moss_block" }
+			id: "64EED8B53C91465E"
+			subtitle: "Clear a raid of forest"
+			tasks: [
+				{ id: "2DC5D9FF99F3A992", type: "advancement", advancement: "solo_leveling:milestone/raid_forest", criterion: "", icon: { count: 1, id: "minecraft:moss_block" } }
+			]
+			title: "The Old Woods"
+			x: 3.5d
+			y: 5.25d
+		}
+		{
+			dependencies: ["4B98BF35CC1C809E" ]
+			description: ["Every raided structure is held by one family of monsters. Clear one held by void." ]
+			icon: { count: 1, id: "minecraft:ender_eye" }
+			id: "42172E34B71FDDA6"
+			subtitle: "Clear a raid of void"
+			tasks: [
+				{ id: "4F640B9AE79FB92C", type: "advancement", advancement: "solo_leveling:milestone/raid_void", criterion: "", icon: { count: 1, id: "minecraft:ender_eye" } }
+			]
+			title: "Things from Elsewhere"
+			x: 5.25d
+			y: 5.25d
+		}
+		{
+			dependencies: ["17482DC854E69003", "66362A233E5C6E0E", "53C4852D512A0F17", "25BA1412F692C5E1", "5F9181993619BC22", "794986619532F7B3", "64EED8B53C91465E", "42172E34B71FDDA6" ]
+			description: ["Undead, beasts, constructs, drakes, frost, flame, forest and void: you have faced them all." ]
+			icon: { count: 1, id: "minecraft:netherite_sword" }
+			id: "5AF5AC3F8F549813"
+			rewards: [
+				{ id: "3EFD8427AC01EA42", type: "item", item: { count: 2, id: "solo_leveling:reward_box" } }
+				{ id: "00F4ADDF3CB910E5", type: "command", command: "/system xp @p 8000", elevate_perms: true, silent: true, title: "+8000 hunter XP", icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
+			subtitle: "Clear a raid of every family"
+			tasks: [
+				{ id: "1E8E8F52D252F132", type: "checkmark" }
+			]
+			title: "Seasoned Raider"
+			x: 7.0d
+			y: 4.375d
+		}
+		{
+			description: ["One of the rare lands of this world." ]
+			icon: { count: 1, id: "minecraft:glow_berries" }
+			id: "17C7372FFD2D92F0"
+			optional: true
+			subtitle: "Find Moonlight Grove"
+			tasks: [
+				{ id: "7A7B48F641A34E2A", type: "biome", biome: "terralith:moonlight_grove" }
+			]
+			title: "Moonlight Grove"
+			x: 0.0d
+			y: 8.75d
+		}
+		{
+			description: ["One of the rare lands of this world." ]
+			icon: { count: 1, id: "minecraft:basalt" }
+			id: "79CBCCB9AEF3E923"
+			optional: true
+			subtitle: "Find Volcanic Peaks"
+			tasks: [
+				{ id: "22000A6C215B703A", type: "biome", biome: "terralith:volcanic_peaks" }
+			]
+			title: "Volcanic Peaks"
+			x: 1.75d
+			y: 8.75d
+		}
+		{
+			description: ["One of the rare lands of this world." ]
+			icon: { count: 1, id: "minecraft:yellow_terracotta" }
+			id: "2DC354AD74EF299C"
+			optional: true
+			subtitle: "Find Yellowstone"
+			tasks: [
+				{ id: "2825DBFE87683DC7", type: "biome", biome: "terralith:yellowstone" }
+			]
+			title: "Yellowstone"
+			x: 3.5d
+			y: 8.75d
+		}
+		{
+			description: ["One of the rare lands of this world." ]
+			icon: { count: 1, id: "minecraft:prismarine_crystals" }
+			id: "2D83A11F451EC618"
+			optional: true
+			subtitle: "Find Mirage Isles"
+			tasks: [
+				{ id: "2D884BA2344BD424", type: "biome", biome: "terralith:mirage_isles" }
+			]
+			title: "Mirage Isles"
+			x: 5.25d
+			y: 8.75d
+		}
+		{
+			description: ["One of the rare lands of this world." ]
+			icon: { count: 1, id: "minecraft:cherry_sapling" }
+			id: "111937FA551D431B"
+			optional: true
+			subtitle: "Find Sakura Valley"
+			tasks: [
+				{ id: "399CA54978A7AA56", type: "biome", biome: "terralith:sakura_valley" }
+			]
+			title: "Sakura Valley"
+			x: 7.0d
+			y: 8.75d
+		}
+		{
+			description: ["One of the rare lands of this world." ]
+			icon: { count: 1, id: "minecraft:amethyst_cluster" }
+			id: "4D044949B5963E8B"
+			optional: true
+			subtitle: "Find Amethyst Canyon"
+			tasks: [
+				{ id: "2F29D312FA51FE22", type: "biome", biome: "terralith:amethyst_canyon" }
+			]
+			title: "Amethyst Canyon"
+			x: 8.75d
+			y: 8.75d
+		}
+		{
+			description: ["Fortresses, bastions and Infernite ore wait below." ]
+			icon: { count: 1, id: "minecraft:netherrack" }
+			id: "12D61745265F8867"
+			subtitle: "Enter the Nether"
+			tasks: [
+				{ id: "5210AF6154573803", type: "dimension", dimension: "minecraft:the_nether" }
+			]
+			title: "The Nether"
+			x: 0.0d
+			y: 11.375d
+		}
+		{
+			dependencies: ["12D61745265F8867" ]
+			description: []
+			icon: { count: 1, id: "minecraft:nether_bricks" }
+			id: "17C6BD20665779CC"
+			subtitle: "Find a Nether fortress"
+			tasks: [
+				{ id: "4447A3D714807F37", type: "advancement", advancement: "minecraft:nether/find_fortress", criterion: "", icon: { count: 1, id: "minecraft:nether_bricks" } }
+			]
+			title: "A Nether Fortress"
+			x: 1.75d
+			y: 11.375d
+		}
+		{
+			dependencies: ["17C6BD20665779CC" ]
+			description: []
+			icon: { count: 1, id: "minecraft:gilded_blackstone" }
+			id: "2E4FC2D2E9E67DDC"
+			subtitle: "Find a bastion remnant"
+			tasks: [
+				{ id: "144182C232947EEE", type: "advancement", advancement: "minecraft:nether/find_bastion", criterion: "", icon: { count: 1, id: "minecraft:gilded_blackstone" } }
+			]
+			title: "A Bastion"
+			x: 3.5d
+			y: 11.375d
+		}
+		{
+			dependencies: ["2E4FC2D2E9E67DDC", "12D61745265F8867" ]
+			description: ["Find a stronghold, fill the portal and step through." ]
+			icon: { count: 1, id: "minecraft:end_stone" }
+			id: "372E1B2243905CED"
+			subtitle: "Enter the End"
+			tasks: [
+				{ id: "2AF171D08474B5EE", type: "dimension", dimension: "minecraft:the_end" }
+			]
+			title: "The End"
+			x: 5.25d
+			y: 11.375d
+		}
+		{
+			dependencies: ["372E1B2243905CED" ]
+			description: []
+			icon: { count: 1, id: "minecraft:purpur_block" }
+			id: "7F6E409C722EC999"
+			subtitle: "Find an End city"
+			tasks: [
+				{ id: "51F2A7AF6B88691A", type: "advancement", advancement: "minecraft:end/find_end_city", criterion: "", icon: { count: 1, id: "minecraft:purpur_block" } }
+			]
+			title: "An End City"
+			x: 7.0d
+			y: 11.375d
+		}
+		{
+			dependencies: ["7F6E409C722EC999" ]
+			description: []
+			icon: { count: 1, id: "minecraft:elytra" }
+			id: "3A1C1B7606A8AE20"
+			rewards: [
+				{ id: "0AE97C22552A1CEF", type: "item", item: { count: 1, id: "solo_leveling:reward_box" } }
+				{ id: "4B9134B5094F4FA1", type: "command", command: "/system xp @p 5000", elevate_perms: true, silent: true, title: "+5000 hunter XP", icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
+			subtitle: "Find an elytra"
+			tasks: [
+				{ id: "5F93B81F36697B16", type: "advancement", advancement: "minecraft:end/elytra", criterion: "", icon: { count: 1, id: "minecraft:elytra" } }
+			]
+			title: "Wings"
+			x: 8.75d
+			y: 11.375d
+		}
+	]
+	subtitle: ["Camps, raids, far lands and other worlds."]
+	title: "The Wide World"
+}

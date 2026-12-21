@@ -1,0 +1,122 @@
+{
+	default_hide_dependency_lines: false
+	default_quest_shape: ""
+	filename: "cooking"
+	group: "2E46FFD50059AC12"
+	icon: { count: 1, id: "farmersdelight:cooking_pot" }
+	id: "7D4EF43B6E8FB4C9"
+	order_index: 8
+	quest_links: [ ]
+	quests: [
+		{
+			description: ["Knives cut crops, meat and fish into ingredients, and get more from every animal." ]
+			icon: { count: 1, id: "farmersdelight:iron_knife" }
+			id: "5992CB4EE8095288"
+			subtitle: "Make a knife"
+			tasks: [
+				{ id: "14262EF84DE8E10F", type: "item", item: { count: 1, id: "farmersdelight:flint_knife" }, count: 1L, match_components: "none" }
+			]
+			title: "A Kitchen Knife"
+			x: 0.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["5992CB4EE8095288" ]
+			description: ["Place it, put food on it and cut with your knife." ]
+			icon: { count: 1, id: "farmersdelight:cutting_board" }
+			id: "4EE39F00D6EF323F"
+			subtitle: "Make a cutting board"
+			tasks: [
+				{ id: "5BFBAFA693D4C87F", type: "item", item: { count: 1, id: "farmersdelight:cutting_board" }, count: 1L, match_components: "none" }
+			]
+			title: "Cutting Board"
+			x: 1.75d
+			y: 0.0d
+		}
+		{
+			dependencies: ["4EE39F00D6EF323F" ]
+			description: ["Set it over a fire or a stove. Almost every hearty meal starts here." ]
+			icon: { count: 1, id: "farmersdelight:cooking_pot" }
+			id: "3DEB9C4BFADD30E9"
+			subtitle: "Make a cooking pot"
+			tasks: [
+				{ id: "011B1DA53CD1C2A0", type: "item", item: { count: 1, id: "farmersdelight:cooking_pot" }, count: 1L, match_components: "none" }
+			]
+			title: "The Cooking Pot"
+			x: 3.5d
+			y: 0.0d
+		}
+		{
+			dependencies: ["3DEB9C4BFADD30E9" ]
+			description: ["Soups and stews give Comfort: you stop feeling the cold and shrug off slowness while you rest." ]
+			icon: { count: 1, id: "farmersdelight:beef_stew" }
+			id: "1944887F900B2223"
+			subtitle: "Cook a soup or stew"
+			tasks: [
+				{ id: "38535C2AC078BAC4", type: "item", item: { count: 1, id: "farmersdelight:beef_stew" }, count: 1L, match_components: "none" }
+			]
+			title: "Something Warm"
+			x: 5.25d
+			y: 0.0d
+		}
+		{
+			dependencies: ["1944887F900B2223" ]
+			description: ["Hearty meals give Nourishment: your hunger stops draining while you heal. Eat one before a gate." ]
+			icon: { count: 1, id: "farmersdelight:steak_and_potatoes" }
+			id: "40219A0FE4C8047F"
+			subtitle: "Cook a hearty meal"
+			tasks: [
+				{ id: "1666C08EE413FBB4", type: "item", item: { count: 1, id: "farmersdelight:steak_and_potatoes" }, count: 1L, match_components: "none" }
+			]
+			title: "A Hunter's Meal"
+			x: 7.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["40219A0FE4C8047F" ]
+			description: ["Croptopia's crops grow wild all over the world. Its frying pan and cooking pot open a hundred more dishes." ]
+			icon: { count: 1, id: "croptopia:frying_pan" }
+			id: "5091D775A1EBAECE"
+			subtitle: "Cook with Croptopia"
+			tasks: [
+				{ id: "05D6AD7392AAE886", type: "item", item: { count: 1, id: "croptopia:frying_pan" }, count: 1L, match_components: "none" }
+			]
+			title: "Further Afield"
+			x: 7.0d
+			y: 1.75d
+		}
+		{
+			dependencies: ["5091D775A1EBAECE" ]
+			description: ["A party's worth of food in one dish." ]
+			icon: { count: 1, id: "croptopia:supreme_pizza" }
+			id: "0AD9EFB72ADB955A"
+			optional: true
+			subtitle: "Make a supreme pizza"
+			tasks: [
+				{ id: "1A11FDCAF0E9F59E", type: "item", item: { count: 1, id: "croptopia:supreme_pizza" }, count: 1L, match_components: "none" }
+			]
+			title: "Supreme Pizza"
+			x: 5.25d
+			y: 1.75d
+		}
+		{
+			dependencies: ["40219A0FE4C8047F" ]
+			description: ["Feasts are placed on a table and served out a bowl at a time. Enough for a whole raid party." ]
+			icon: { count: 1, id: "farmersdelight:roast_chicken_block" }
+			id: "0AABF8E9FA1A1E59"
+			rewards: [
+				{ id: "1CBFB336AEEFC802", type: "item", item: { count: 1, id: "solo_leveling:reward_box" } }
+				{ id: "5C17FAA313229A4E", type: "command", command: "/system xp @p 3000", elevate_perms: true, silent: true, title: "+3000 hunter XP", icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
+			subtitle: "Make a feast"
+			tasks: [
+				{ id: "359AAACE30ED7FF6", type: "item", item: { count: 1, id: "farmersdelight:roast_chicken_block" }, count: 1L, match_components: "none" }
+			]
+			title: "A Feast"
+			x: 3.5d
+			y: 1.75d
+		}
+	]
+	subtitle: ["Good food keeps a hunter on their feet."]
+	title: "Hunter's Kitchen"
+}

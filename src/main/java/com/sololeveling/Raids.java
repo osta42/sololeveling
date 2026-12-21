@@ -330,6 +330,7 @@ public final class Raids {
          // the highest rank of boss raid this hunter has cleared, kept as rank + 1 so that 0 means none: rank trials ask for it
          data.num("raid.boss.best", Math.max(data.num("raid.boss.best"), entry.rank() + 1));
       }
+      Families.Family family = Families.Family.at(data.num("raid.family"));
       ListTag log = data.extra.getList("raid.log", Tag.TAG_COMPOUND).copy();
       log.add(0, entry.save());
       while (log.size() > LOG_SIZE) {
@@ -341,6 +342,9 @@ public final class Raids {
       data.time("raid.result.until", now + RESULT_TICKS);
       if (cleared) {
          data.add("raid.cleared", 1);
+         if (family != null) {
+            data.add("raid.cleared." + family.id(), 1); // the quest book's raids by family
+         }
       }
       sync(player);
       return entry;

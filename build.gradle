@@ -58,6 +58,14 @@ neoForge {
         //   gradle --offline runGateShotsClient
         // the quest book (docs/QUESTS.md): a flat world, the book opened at each chapter, run/quests/screenshots/quest-*.png
         //   gradle --offline -PwithQuests runQuestShotsClient
+        // New world-generation mods: a fresh world, the Crown from above and the start ring, with floating-ground and biome counts
+        //   gradle --offline -PwithTerrain=all runTerrainShotsClient   (-PwithTerrain=base: Terralith + Tectonic alone; =ru: with Regions Unexplored only)
+        terrainShotsClient {
+            client()
+            gameDirectory = project.file('run/terrain')
+            systemProperty 'sololeveling.terrainshots', 'true'
+            jvmArgument '-Xmx6G'
+        }
         questShotsClient {
             client()
             gameDirectory = project.file('run/quests')
@@ -100,6 +108,21 @@ dependencies {
             'ftb-teams-neoforge-2101.1.12.jar', 'geckolib-neoforge-1.21.1-4.9.6.jar', 'saintsdragons-1.21.1-neoforge-0.9.88-neoforge.1.jar',
             'silent-gear-1.21.1-neoforge-4.2.6.jar', 'silent-gear-expansion-1.21.1-neoforge-2.5.1.jar', 'silent-lib-1.21.1-neoforge-10.6.0.jar',
             'curios-neoforge-9.6.1+1.21.1.jar'].collect { 'libs/' + it })
+    }
+}
+// -PwithTerrain=base or =all: the pack's terrain mods, and for all also Oh The Biomes We've Gone and Regions Unexplored (copied into
+// libs/, not committed), for runTerrainShotsClient
+dependencies {
+    if (project.hasProperty('withTerrain')) {
+        def jars = ['Terralith_1.21.1_v2.6.2_Neoforge.jar', 'tectonic-3.0.28-neoforge-21.1.jar', 'lithostitched-1.8.1-neoforge-21.1.jar']
+        if (project.property('withTerrain') == 'ru') {
+            jars += ['regions-unexplored-0.6.3-neoforge-21.1.jar']
+        }
+        if (project.property('withTerrain') == 'all') {
+            jars += ['TerraBlender-neoforge-1.21.1-4.1.0.8.jar', 'Oh-The-Biomes-Weve-Gone-NeoForge-2.6.4.jar', 'Oh-The-Trees-Youll-Grow-neoforge-1.21.1-5.3.6.jar',
+                'Corgilib-NeoForge-1.21.1-5.0.0.10.jar', 'geckolib-neoforge-1.21.1-4.9.6.jar', 'regions-unexplored-0.6.3-neoforge-21.1.jar']
+        }
+        runtimeOnly files(jars.collect { 'libs/' + it })
     }
 }
 // -PwithJei runs with JEI (copied into libs/ from the pack, not committed), to see the System's skin on its windows

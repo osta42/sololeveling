@@ -1182,7 +1182,7 @@ public final class SelfTest {
    /** The quest book's milestones (docs/QUESTS.md): every one has its advancement, and they read the hunter's progress. */
    private void milestones(ServerLevel level, FakePlayer player, PlayerData data) {
       long missing = Milestones.ALL.stream().filter(m -> level.getServer().getAdvancements().get(Milestones.id(m)) == null).count();
-      this.check("every milestone has its advancement (" + Milestones.ALL.size() + ")", missing == 0 && Milestones.ALL.size() == 37);
+      this.check("every milestone has its advancement (" + Milestones.ALL.size() + ")", missing == 0 && Milestones.ALL.size() == 48);
       int was = data.level;
       data.level = 7;
       java.util.function.Function<String, Boolean> at = id -> Milestones.ALL.stream().filter(m -> m.id().equals(id)).findFirst().orElseThrow().reached().test(player);
@@ -1192,6 +1192,12 @@ public final class SelfTest {
       data.num("grade.got", 1);
       this.check("a graded material counts for the book", at.apply("graded_material"));
       data.num("grade.got", got);
+      data.num("raid.cleared.frost", 1);
+      data.num("camps.secured", 3);
+      this.check("a cleared frost raid and three camps count for the side books, other families do not",
+         at.apply("raid_frost") && !at.apply("raid_flame") && at.apply("camps_3") && !at.apply("camps_10"));
+      data.extra.remove("raid.cleared.frost");
+      data.extra.remove("camps.secured");
    }
 
    /** Graded Silent Gear's System bonuses (docs/GEAR.md), set directly since the dev run has no Silent Gear. */
