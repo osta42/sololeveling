@@ -53,7 +53,11 @@ public final class Milestones {
       new Milestone("sealed_gate_cleared", p -> d(p).num("sgate.cleared") > 0),
       land(10), land(30), land(60), land(85), land(100),
       new Milestone("mistward", p -> d(p).num("mistward") > 0),
-      new Milestone("fog_passed", p -> d(p).num("guide.step") > Guide.Step.FOG.ordinal()),
+      // also by standing inside the wall: the guide only reaches its fog step after a raid and level 85, and the book's
+      // "Through the Fog" should tick for a hunter who simply walks in (not under the self-tests, whose world sits on the centre)
+      new Milestone("fog_passed", p -> d(p).num("guide.step") > Guide.Step.FOG.ordinal()
+         || Guide.enabled && !p.isSpectator() && p.level().dimension() == net.minecraft.world.level.Level.OVERWORLD
+            && Rings.distance(p.serverLevel(), p.getX(), p.getZ()) <= Guide.PAST_FOG),
       new Milestone("camp_secured", p -> d(p).num("guide.camps") > 0 || d(p).num("guide.step") > Guide.Step.CAMP.ordinal()),
       new Milestone("spire_entered", p -> Guide.inSpire.test(p) || d(p).num("guide.step") >= Guide.DONE),
       spire(10), spire(20), spire(30), spire(40),
@@ -64,8 +68,8 @@ public final class Milestones {
       raid(Families.Family.FROST), raid(Families.Family.FLAME), raid(Families.Family.FOREST), raid(Families.Family.VOID));
 
    static Milestone camps(int n) {
-      // guide.camps is the count Camps keeps for every hunter who fought (Guide.campSecured); "camps.secured" was never written
-      return new Milestone("camps_" + n, p -> d(p).num("guide.camps") >= n);
+      // camps.secured is the lifetime count (Guide.campSecured, since 2.34.2); guide.camps covers camps secured before that
+      return new Milestone("camps_" + n, p -> Math.max(d(p).num("camps.secured"), d(p).num("guide.camps")) >= n);
    }
 
    static Milestone raid(Families.Family f) {

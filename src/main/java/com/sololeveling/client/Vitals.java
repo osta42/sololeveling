@@ -62,6 +62,15 @@ final class Vitals {
             e.setCanceled(true);
          }
       });
+      // a third row of bars (DEF, a mount) reaches the bottom chat line at GUI scale 3: chat steps up clear of the stack
+      NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.CustomizeGuiOverlayEvent.Chat.class, e -> {
+         Minecraft mc = Minecraft.getInstance();
+         int stack = Math.max(mc.gui.leftHeight, mc.gui.rightHeight);
+         int top = mc.getWindow().getGuiScaledHeight() - stack - 4;
+         if (stack > 49 && shown(mc) != null && e.getPosY() > top) {
+            e.setPosY(top);
+         }
+      });
    }
 
    private static ResourceLocation id(String name) {
@@ -111,7 +120,7 @@ final class Vitals {
       boolean low = health <= max * 0.25F;
       int border = now - hitAt < 250L ? 0xFFFFFFFF : low ? pulse(0xFFFF4A4A, now, 160.0) : 0xFF2FA8E0;
       Component numbers = Component.literal(CombatHud.amount(health) + "/" + CombatHud.amount(max));
-      Component extra = absorb > 0.0F ? Component.literal(" +" + CombatHud.amount(absorb)).withColor(ABSORB & 0xFFFFFF) : null;
+      Component extra = absorb > 0.0F ? Component.literal(" +" + CombatHud.amount(absorb)).withColor(0xFFFFFF) : null; // white: gold on the gold absorption strip could not be read
       bar(g, mc.font, x, y, health / max, trail / max, absorb / max, fill, border, player.hasEffect(MobEffects.REGENERATION),
          Component.translatable("hud.solo_leveling.bar.health"), numbers, extra, now);
    }

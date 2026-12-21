@@ -205,7 +205,9 @@ final class CampMapView {
             }
          }
       }
-      Ui.text(g, font, Component.literal("N"), mx + MAP / 2 - 2, my + 3, Ui.FAINT);
+      // north mark on a small dark plate, so the outer ring and a camp marker no longer strike through it
+      g.fill(mx + MAP / 2 - 5, my + 1, mx + MAP / 2 + 6, my + 12, 0xE0081420);
+      Ui.text(g, font, Component.literal("N"), mx + MAP / 2 - 2, my + 3, Ui.DIM);
       // the key
       int ky = my + MAP + 5;
       int kx = mx;

@@ -67,7 +67,7 @@ public final class CombatFx {
          case Net.Hit.STAGGERED -> 1.6F;
          default -> 1.0F;
       };
-      Vec3 at = new Vec3(entity.getX() + (RANDOM.nextDouble() - 0.5) * entity.getBbWidth(), entity.getY() + entity.getBbHeight() * 0.8 + RANDOM.nextDouble() * 0.3,
+      Vec3 at = new Vec3(entity.getX() + (RANDOM.nextDouble() - 0.5) * entity.getBbWidth(), entity.getY() + entity.getBbHeight() * 0.5 + RANDOM.nextDouble() * 0.25, // chest height: from the head up they ran into the nameplate
          entity.getZ() + (RANDOM.nextDouble() - 0.5) * entity.getBbWidth());
       // a number that lands while others from the same creature are still fresh stacks above them
       long now = System.currentTimeMillis();
@@ -81,7 +81,7 @@ public final class CombatFx {
       if (NUMBERS.size() >= MAX_NUMBERS) {
          NUMBERS.removeFirst();
       }
-      NUMBERS.add(new Number(hit.entity(), at, (RANDOM.nextDouble() - 0.5) * 0.9, now, format(hit.amount()), colour, party ? size * 0.8F : size,
+      NUMBERS.add(new Number(hit.entity(), at, (NUMBERS.size() % 2 == 0 ? 1.0 : -1.0) * (0.35 + RANDOM.nextDouble() * 0.45), now, format(hit.amount()), colour, party ? size * 0.8F : size,
          party ? 0.6F : 1.0F, kind == Net.Hit.NORMAL ? 900L : 1150L));
       shown++;
    }
@@ -125,7 +125,11 @@ public final class CombatFx {
          // drawn a little toward the camera, so the creature's own body doesn't hide its number
          Vec3 toward = cam.subtract(n.at);
          Vec3 near = toward.lengthSqr() > 1.0 ? toward.normalize().scale(0.6) : Vec3.ZERO;
-         pose.translate(n.at.x - cam.x + near.x + n.drift * rise, n.at.y - cam.y + near.y + rise * 0.7, n.at.z - cam.z + near.z);
+         // fans out to the side as the camera sees it (the drift used to run along the world x axis, so from the east or
+         // west every number rose in one column over the nameplate) and rises less far
+         org.joml.Vector3f left = camera.getLeftVector();
+         double side = n.drift * (0.5 + rise);
+         pose.translate(n.at.x - cam.x + near.x + left.x() * side, n.at.y - cam.y + near.y + rise * 0.45, n.at.z - cam.z + near.z + left.z() * side);
          pose.mulPose(camera.rotation());
          float scale = 0.04F * n.size * pop;
          pose.scale(scale, -scale, scale);

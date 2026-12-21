@@ -9,7 +9,7 @@
 	quest_links: [ ]
 	quests: [
 		{
-			description: ["You have woken up with the System: a window only you can see that tracks your level, stats and skills.", "Press the Status key (default: the key shown in Controls under Solo Leveling) to open it.", "This book follows the hunter's path from here to the heart of the world. Tick this quest to begin." ]
+			description: ["You have woken up with the System: a window only you can see that tracks your level, stats and skills.", "Press K to open it. You can rebind the key in Controls, under Solo Leveling System.", "The QUEST tab of the Status window shows the System's own next step, and the GUIDE tab explains your moves.", "This book follows the hunter's path from here to the heart of the world. Tick this quest to begin." ]
 			icon: { count: 1, id: "solo_leveling:reward_box" }
 			id: "0A7E0D18ACB827BA"
 			subtitle: "Welcome to the pack"
@@ -35,7 +35,7 @@
 		}
 		{
 			dependencies: ["0022B13C35F8631E" ]
-			description: ["Each level gives stat points. Strength hits harder, Vitality gives health, Agility speed and dodging,", "Intelligence mana and spell power, Perception crits and finding things. You can respec later." ]
+			description: ["Each level gives stat points. Strength hits harder, Vitality gives health, Agility speed and dodging, Intelligence mana and spell power, Perception crits and finding things." ]
 			icon: { count: 1, id: "minecraft:experience_bottle" }
 			id: "2137A0F2E22D13DB"
 			subtitle: "Put stat points into the Status window"
@@ -61,10 +61,10 @@
 		}
 		{
 			dependencies: ["5644F4D2607DD781" ]
-			description: ["Skills unlock as you level. Open the Skills page, learn one, and put it on your skill bar." ]
+			description: ["Skills unlock as you level. The first, Quickstep, unlocks at level 5. Open the SKILLS tab and put it on your skill bar." ]
 			icon: { count: 1, id: "minecraft:blaze_powder" }
 			id: "4590D7C39D282908"
-			subtitle: "Learn a skill"
+			subtitle: "Unlock your first skill"
 			tasks: [
 				{ id: "427577B47AFF61A0", type: "advancement", advancement: "solo_leveling:milestone/skill_learned", criterion: "", icon: { count: 1, id: "minecraft:blaze_powder" } }
 			]
@@ -74,7 +74,7 @@
 		}
 		{
 			dependencies: ["4590D7C39D282908" ]
-			description: ["Keep hunting. Your rank follows your level, and the world gets tougher the further you travel from spawn." ]
+			description: ["Keep hunting. A rank does not come with the level alone: each one also needs its rank trial. The world gets tougher toward the centre." ]
 			icon: { count: 1, id: "minecraft:golden_sword" }
 			id: "16A17CC85CAF2701"
 			subtitle: "Reach level 10"
@@ -87,7 +87,7 @@
 		}
 		{
 			dependencies: ["16A17CC85CAF2701" ]
-			description: ["Ranks go from E to S. D is the first step up. Good work, hunter." ]
+			description: ["Ranks go from E to S. D is the first step up: at level 10, take the Rank D trial from the Status window. Good work, hunter." ]
 			icon: { count: 1, id: "minecraft:emerald" }
 			id: "33B2F7A8BCDB84D3"
 			rewards: [

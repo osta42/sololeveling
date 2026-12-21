@@ -22,7 +22,7 @@ change is in but its picture or test is still owed. Work is on branch `fable-qc`
 | Check | Result |
 |---|---|
 | `runSelftestServer` on `mc-1.21.1` at 3a958fd (2.34.0) | 633 passed, 0 failed |
-| `runSelftestClient -PwithTooltips -PwithJei -PwithPuffish` | (running) |
+| `runSelftestClient -PwithTooltips -PwithJei -PwithPuffish` | 329 passed, **3 failed**: the stat-point checks still expected the costs from before 2.34.0. Test brought in line: 332 passed, 0 failed |
 | PC | RTX 3060, i5-11400F (6 cores, 12 threads), 32 GB, 1920x1080 |
 
 ## Findings
@@ -41,8 +41,115 @@ change is in but its picture or test is still owed. Work is on branch `fable-qc`
 | B4 | ugly | Range seen from the Greywaste (`hc-camps-ember-edge`, `-ember-waste`, `-frost-waste`) | From the waste the range's outer face is a sheer flat-topped wall with vertical streaks. May be partly the render distance cutting the peaks. | Check in fresh pictures at a longer view distance before judging. |
 | B5 | nit | Palace-gate camps (`hc-camps-*-gate`) | Path patches around the gate camps are scattered specks that don't form a road. | Look closer in a fresh picture. |
 
-### C to J
+
+### A, continued: the 83 pictures from `runSelftestClient`, each looked at
+Scale 2 is clean almost everywhere; nearly every fault is at GUI scale 3, where panels, trackers, cards, toasts and chat
+compete for 533 GUI pixels of width. Finished as they are: title screen, Status at scale 2, job trial page, mastery,
+boss ladder and guide layouts, quest offer card, camp tracker, Spire menu at scale 2, pause/options/world list, chest
+panel, JEI skin, item tooltips, all skill and level-up effects, Spire exterior.
+| # | Severity | Where | What | State |
+|---|---|---|---|---|
+| A2 | broken | `SystemHud.render`, `CombatHud.render` | **The HUD drew under every open window**: trackers, party frames, result cards, the level box, skill bar and System boxes showed through the Status, Raids, Camp and Spire panels at scale 3 and collided with JEI's page header in containers (about 25 of the 83 pictures). | **Fixed** (2.34.2): while a window other than chat is open the HUD layers wait; a System box that was showing keeps its remaining time. **Seen** in the fresh pictures (Status, Raids, Spire menu, chest): only fading chat lines still show behind a panel. |
+| A3 | broken | `SystemHud.effectRows` | A harmful effect alone put the level box on top of its icon (Minecraft always draws harmful effects on the second row). | **Fixed, seen** (`sl-vitals-effects-scale2`, `sl-vitals-mount-scale3`). |
+| A4 | broken | `Vitals` | The bottom chat line was drawn over the DEF bar at scale 3 when a third row of bars shows. | **Fixed, seen** (`sl-vitals-scale3`). The raised chat line now shares its row with Minecraft's "Press Left Shift to Dismount" line while mounted, as it already did at scale 2: open nit. |
+| A5 | broken | `CombatFx` | Damage numbers piled on each other and on the nameplate: the sideways drift ran along the world's x axis, so seen from east or west every number rose in one column. | **Improved, not finished**: numbers now start at chest height and fan left and right as the camera sees it, clear of the nameplate; in `sl-fx-combat` (a burst of four hits on a small, distant mob) they still touch each other and the STAGGER flash. Open: space bursts by time. |
+| A6 | broken | `RaidMarks` chat line | Raw "(the_nether)" in the raid-found line. | **Fixed, seen**. |
+| A7 | broken | `SystemHud.label` | The "+20% XP" label ran into a boss bar's right end at scale 3. | **Fixed**: steps down under the level box, as it already did for System boxes. **Seen** (`sl-hud-combat-scale3`). |
+| A8 | ugly | `Ceremony` | The big rank letter looked damaged: its drop shadow, scaled up, showed as dark blocks. | **Fixed**: drawn without the shadow. **Seen** (`sl-fx-rankup`). |
+| A9 | ugly | `CampMapView` | The map's "N" was struck through by the outer ring and a camp marker. | **Fixed**: on a small dark plate. **Seen**. |
+| A10 | ugly | `Vitals` | Gold "+8" absorption figure on the gold absorption strip. | **Fixed, seen**. |
+| A11 | inconsistent | `StatusScreen` MP row | Could read "630 / 424" for a moment after a job change. | **Fixed**: shown value never exceeds the maximum. |
+| A12 | inconsistent | chat prefix | "[SYSTEM]" in two keys, "[System]" in 71. | **Fixed**. |
+| A13 | ugly | toasts | A long System box (over about 330 GUI px of text) spreads across the left trackers at scale 3. | Open: needs wrapping to two lines. |
+| A14 | ugly | recoloured vanilla screens | Leftovers: stone background and a stray pixel in the advancements and skill-tree windows, grey JEI arrows, green recipe-book button, dark empty flame and arrow in the furnace, white-on-black widget tooltips, yellow vanilla toast titles; vanilla toasts cover the level box. | Open: texture work. |
+| A15 | ugly | Job, Job pick, Work pages; Spire detail column on cleared floors | The lower third of the panel is empty. | Owner's call what goes there. |
+| A16 | nit | Status pages | Row cards 10 px wider than rules and buttons (Party, Job pick); REWARD row 5 px over; "MAX" off the cost column; passive bars read oddly beside "2 / 3"; tab names differ from page titles (QUEST/QUESTS, ARMS/WEAPON MASTERY, STATS/STATUS); list rows cut mid-glyph when scrolled; skill-bar key labels dim on grass; 3-digit cooldowns fill the slot. | Open. |
+| A17 | nit | test pictures | `sl-page-skills-top-scale2` is taken mid-unfold; `sl-ui-inventory-scale3` shows the creative inventory, so the survival inventory has no picture; skill-tree tab icons show missing textures only because the test runs without the skill-tree mod's art. | Open: test changes. |
+
+### D. Combat, skills and feel
+| # | Severity | Where | What | State |
+|---|---|---|---|---|
+| D1 | inconsistent | `client/StatusScreen.java:723` | Blood Oath's row reads "0 MP" though it costs 20% of current health. | **Fixed** (2.34.2): the row reads "20% of your health". |
+| D2 | inconsistent | lang 612 `job.solo_leveling.mage.desc` | Leaves out the Mage's +10% spell power (`Jobs.java:36`). | **Fixed** (2.34.2). |
+
+### F. The quest book
+Audit of all 135 quests against the pack's jars and our code: every item, entity, biome and advancement id exists; no
+cycles, no duplicate ids, no overlapping icons. The faults are in what the quests wait for.
+| # | Severity | Where | What | State |
+|---|---|---|---|---|
+| F1 | broken | `Milestones.java` `skill_learned`; quest "A Skill of Your Own" | Waited for a boss Skill Scroll (`Skills.learned`), so the first chapter stopped at its fifth quest until a raid boss dropped one, locking "Getting Stronger" and "D-Rank Hunter". | **Fixed** in 82b2958: any usable skill counts (Quickstep at level 5). Test added. |
+| F2 | broken | `Milestones.java` `camps_3/10/28`; "Holding the Road", "Warden of the Roads", "Every Fire Lit" | Read `camps.secured`, which nothing writes. | **Fixed**: 82b2958 read `guide.camps`; 2.34.2 adds the lifetime count `camps.secured` the design named, so a guide reset no longer takes the camps back. |
+| F3 | broken | `raids.json`; "Scale and Fang" (drakes), "The Old Woods" (forest), and so "Seasoned Raider" | No raid in the pack has the drakes or forest family (beasts 46, undead 42, flame 10, void 8, frost 3, constructs 1). | **Owner's call**: how to make them reachable (quiz). |
+| F4 | broken | installed book | FTB Quests 2101 keeps all text in `lang/en_us.snbt` and migrates inline titles on first load, but it has no migration for reward titles and wipes the book title (read from its `BaseQuestFile`). So the installed book has no title and its 14 XP rewards have none: 15 keys missing. | **Fixed in the repo**: `pack/config/ftbquests/quests/lang/en_us.snbt` now ships in FTB's own format with all 305 keys (book title, 14 reward titles, the corrected text). Not yet seen in a client. **The installed book needs the repo's quest folder copied over it** (an install: waits for a yes). |
+| F5 | balance | `cooking.snbt:108` "A Feast" | 3,000 XP and a Reward Box for a day-one meal: six times the first chapter's reward, about nine levels for a new hunter. | Owner's call (quiz). |
+| F6 | balance | Dragonlord armour set | Pays in both Dragons and Dragonkind (30,000 XP in all). | Owner's call (quiz). |
+| F7 | inconsistent | quest text | Wrong facts: "learn one" (skills unlock by level), "You can respec later" (operator command only), "rank follows your level" (ranks need a trial), "tougher the further from spawn" (it is toward the centre), "boss raid" for any raid, Comfort and Nourishment described wrongly, general cooking titles on one exact item, "Wear the full set" (having it is enough), endgame bosses give no hint they are summoned with sigils. | **Fixed** in the nine chapter files (text only; ids, tasks, rewards and links untouched, checked by diff). Comfort and Nourishment now say what Farmer's Delight 1.3.4 does; the five sigil bosses say how they are called; "Boss Raids" is "Raids"; the rank quests name the trial. One thing left: in Dragonkind, Dragonheart Alloy sits before Worldroot though its recipe needs Worldroot ingots (a link change, the owner's call). |
+| F8 | nit | quest text | "a Ignivorus", "a Atroxiia" (10 places); two descriptions broken mid-sentence; seven empty descriptions; three checkmark quests that don't say to tick them; "Press the Status key (default: the key shown in Controls...)" should say K. | **Fixed**: a/an in 10 places, the two broken sentences, seven empty descriptions written, the three checkmark quests say to tick them, the Status key is K. |
+| F9 | inconsistent | book and the six System quests | The book never mentions the System's own guide line and repeats all six steps; "Through the Fog" only ticks once the guide line passes its own fog step, which needs a raid cleared first. | **Fixed** (2.34.2): `fog_passed` also ticks for a hunter standing inside the wall; "A New Hunter" points at the QUEST tab for the System's own next step and the GUIDE tab for moves. |
+| F10 | inconsistent | kill quests, Spire quests on a server | Kill credit goes to the last hitter's FTB team only; Spire progress is world-wide, so late joiners get the Spire chapter free. Single player is not affected. | Note for multiplayer. |
+| F11 | balance | `Sys.addXp` | Quest XP is multiplied by the meal and home XP boosts. | Open: decide whether quest XP should be flat. |
+
+### G. The pack as a whole (the owner's play log, 2026-12-21 12:19 to 12:40)
+82 errors, 2,975 warnings. Session ran Solo Leveling 2.33.1.
+| # | Severity | Where | What | State |
+|---|---|---|---|---|
+| G1 | broken | server thread | **The server ran behind the whole session**: 36 "Can't keep up" lines, worst 24 s (481 ticks) at 12:23:28, 15 of them over 7.5 s, about 10 ticks a second in steady play (spawn-watch: 1,917 ms a tick at join, 101 ms later). Same in the 00:06 session. | Profiling in the test copy (section J). |
+| G2 | broken | `Rings.placeOnRing` | The hunter was placed twice: joined at the world spawn in the start band, then moved 17,600 blocks 38 s later, loading a second start area; the move lines up with the 24 s stall. | **Fixed** in 82b2958 for the owner of a single-player world. To be seen in the whole-pack run. |
+| G3 | broken | every join | Levitation x24 for 1 s, 4.5 s after joining, in both sessions. SpawnWatch named Quark's login hook, which gives no effect: its trace skips Minecraft's own classes, where a mixin's handler would sit. | SpawnWatch now logs the whole stack (82b2958). Cause to be read from the whole-pack run. |
+| G4 | broken | exit | The session ended with exit code 1 and no "Stopping server": the game was killed or died while paused (the pause save had finished). No crash report. | Ask the owner what happened. |
+| G5 | ok | `spire/pack/jewelry_t4` | The log shows four missing `jewelry:unique_*` ids killing the floor-40 jewelry pool. The source and the installed 2.34.0 jar no longer name them. | Already fixed in 2.34.0; checked in the jar. |
+| G6 | broken | Species mod data | `species:tide_monk` is named in the `minecraft:aquatic` entity tag but not registered, so the whole tag fails to load: Impaling's bonus hits nothing, and three other tags fall with it. | Open: a small data fix in our pack (the tag entry marked optional). |
+| G7 | broken | Underground Worlds | `undergroundworlds:spider_cave` is an unreferenced biome key: Just Enough Resources' JEI plugin fails to start, and Ender Zoology and Mutant Monsters lose their generated data. | Open: look for a config or data fix. |
+| G8 | ugly | Born in Chaos (about 42 block models), Legendary Monsters cloud projectiles, Species pedestal | Models point at files that don't exist: these show as the purple and black missing model. | Open: list which blocks, then fix by resource override where cheap. |
+| G9 | broken | `solo_leveling-server.toml` | NeoForge reports it "is not correct. Correcting" at each start: some key is reset to its default every launch. | Open: find the key. |
+| G10 | nit | Quark | Stoneling and Toretoise are counted in the monster cap of every biome, the Crown's eight included. | Open: Quark config. |
+| G11 | nit | recipes | `grimoireofgaia:gaiapedia` needs Patchouli (not in the pack); `farmersdelight:integration/silentgear/cutting/netherwood` is malformed. | Note. |
+| G12 | inconsistent | Stellarity | Turns off ImmediatelyFast's HUD batching and font atlas resizing (a frame-rate cost on the HUD); one dead void-fishing table. | Measure in J. |
+| G13 | inconsistent | owner's `options.txt` | Master volume is 0 (it was 1.0 on 12-18, 0 in both backups of 12-21), though sound mods were installed that night. Fresh Animations, its add-ons, Better Leaves and Low Shield are no longer in the active pack list. | Ask the owner whether both are intended. |
+| G14 | inconsistent | shader packs | The owner's Iris config has Complementary Unbound switched on; Bliss was tried in the session (244 warnings: it targets a newer Minecraft). No frame rate has ever been measured with a shader on. | Measure in J. |
+
+
+### G, continued: what three whole-pack test runs found (2026-12-21, 14:50 to 15:14)
+Each run: the copy of the pack in `hollowcrown/run/pack` with the owner's current mods, config, options and shader
+(Complementary Unbound), a fresh world, three views in the Hollow Crown, a thread sampler on the server thread.
+| Run | Change | Server ms a tick at the three views | "Can't keep up" lines | fps avg (min) |
+|---|---|---|---|---|
+| 1 | 2.34.1, pack as the owner has it | 120, 92, 81 | 6, up to 22 s | 30 (14), 42 (16), 24 (11) |
+| 2 | + Quark told to skip Stellarity's five event recipes | 86, 60, 73 | 8, up to 21 s | 31 (16), 57 (28), 47 (22) |
+| 3 | + the Deeper Dark and Immersive Sound overrides, tag fix | **30, 27, 44** | 2, both in the first 25 s, up to 9 s | 41 (17), 38 (20), 79 (9) |
+
+A tick should take 50 ms or less. The fps figures are taken while new terrain is still generating, so they are a floor,
+not the steady figure; the proper fps baseline is in section J.
+| # | Severity | Where | What | State |
+|---|---|---|---|---|
+| G1 | broken | server lag: cause found | About half the server thread's time went into **writing out the whole player** several times a tick. Three datapack mods test or read the player with NBT commands in their every-tick functions: Deeper Dark's `main` (nine `nbt={SelectedItem:...}` selectors), Immersive Sound's `ims/main` (`data get entity @s Pos[1]` for every player) and Spawn Animations' `run_activation_batch` (`data ... from entity @s Pos`). Each of those serialises the full player, and in this pack the player carries every recipe (Quark's Automatic Recipe Unlock), so each write is large. | **Fixed** in our always-on data pack (`datapacks/one_progression`): the three functions are overridden with copies that give the same result from predicates or a marker, without writing the player out. Server time a tick fell from 81 to 120 ms to 27 to 44 ms (runs 1 and 3; the Spawn Animations override is measured in run 4). If one of those three mods is updated, its override has to be redone from the new file: each override file says so at its top. |
+| G2 | broken | `Rings.placeOnRing` | Double placement. | **Seen fixed** in runs 2 and 3: one placement, at the world spawn, no second move. |
+| G3 | broken | Levitation x24 on every join: giver found | The full stack shows it: Quark's Automatic Recipe Unlock gives the player every recipe at login, including Stellarity's five dummy "event" recipes (`stellarity:events/spellbooks/use_*`). Stellarity uses "recipe unlocked" advancements on those as triggers, so each login cast all five spellbooks on the player: Updraft (the Levitation), Light, Jinx, Conveyance, Return. | **Fixed in the test copy** by listing the five recipes in Quark's `Ignored Recipes` (`config/quark-common.toml`); no Levitation in runs 2 and 3. **Needs the same one-line config change in the owner's pack** (an install: waits for a yes). |
+| G6 | broken | `minecraft:aquatic`, `minecraft:not_scary_for_pufferfish` | Species' unregistered `species:tide_monk`. A missing tag entry cannot be removed by a later pack (NeoForge still reports it), so both tags are replaced in our data pack: vanilla's list plus every pack mod's entries (Cataclysm, Alex's Caves, Alex's Mobs, Born in Chaos, Naturalist, Threateningly Mobs, SeaLife, Species' deepfish) as optional entries. | **Fixed**: run 3 logs no tag error at all (run 1 had five). A mod added later that puts mobs in these tags has to be added to the two files. |
+| G9 | ok | `solo_leveling-server.toml` | The "Correcting" line was the one-time addition of `deeperDarkLevel` when 2.33 first ran; the file is complete and runs 2 and 3 do not log it. | No fault. |
+| G15 | broken | "Saving worlds" on exit | One second in all three test runs (small fresh world, on a plain disk folder). The owner's whole Modrinth profile, saves included (1.2 GB in 11 worlds, the largest 507 MB), sits inside **OneDrive** (`OneDrive\Desktop\modrinth`). OneDrive uploads and locks region files as the game writes them, a well-known cause of long "Saving worlds" waits and of stutter while playing. | Owner's call: move the Modrinth folder out of OneDrive, or exclude it from sync. Not something to change without a yes. |
+| G16 | nit | Spawn Animations | 16 functions for Pehkui fail to load (Pehkui is not in the pack). Harmless. | Note. |
+
+### H. Words
+Audit of both mods' lang files and every literal that reaches the player: no missing keys, no placeholders, all 26
+skills' costs, cooldowns and formulas agree between `docs/SKILLS.md` and the code.
+| # | Severity | Where | What | State |
+|---|---|---|---|---|
+| H1 | broken | `client/GateHud.java:82` | The sealed-gate prompt's "phases" row used its value text as its label (`%s phase(s)` shown raw). | **Fixed** in 82b2958 (new label key "Phases"). To be seen in `runGateShotsClient`. |
+| H2 | inconsistent | lang `loading.solo_leveling.tip.8` | Said a raid refreshes after a day; the code and the Raids page say two. | **Fixed** in 82b2958. |
+| H3 | inconsistent | lang `system.solo_leveling.rank_up` | "You are now a A-Rank Hunter." | **Fixed**: "Rank attained: %s-Rank Hunter." |
+| H4 | inconsistent | lang 280, 290, 339, 575, 685, 130 | "Raid failed" on a gate; "rift" for a gate; "[SYSTEM]" where 70 lines say "[System]"; "the tower" for the Spire; "the Crown" where every other line says "the centre"; "Death 3 moves your gear". | **Fixed** in 82b2958. |
+| H5 | inconsistent | `META-INF/neoforge.mods.toml` | Said 2.33.1 while the jar was 2.34.0: the Mods screen showed the wrong version. | **Fixed** (2.34.1 in both). |
+| H6 | inconsistent | `Camps.java:684`, `Raids.java:80` | Camps and raids have no names of their own: "Pass Frost Edge Camp", "Ati Stoneworks", "Saintpalace". | Owner's call: names are creative (quiz). |
+| H7 | inconsistent | lang 801 `prompt.solo_leveling.gate.warning` | The wipe rule ("A wipe rewinds you and bars this rank") is written but never drawn in the prompt. | Open: draw it, wrapped. |
+| H8 | inconsistent | box headings | Six headings lack the "SYSTEM  -  X" form the other twenty use (DAILY QUEST, REWARD, JOB CHANGE, RANK TRIAL, RESTRICTED AREA, SYSTEM). | Open. |
+| H9 | inconsistent | names and units | Rank written three ways ("C-Rank", "RANK C", "rank C"); raid/dungeon, posture/stagger/footing, HP/health/hearts, creature/monster/foe used for the same things; time units mixed; British and American spelling mixed. | Open: one pass with a small glossary. |
+| H10 | nit | loading tips 0, 1, 5, 6, 7 | Key names are written into the text ("Left Alt", "Mouse 4"); wrong after a rebind. | Open. |
+| H11 | (owner) | originality | No names or lines from the manhwa's cast. Four distinctive terms from it are in the text: "DUNGEON BREAK", "RED GATE", "JOB CHANGE", and the mod's own display name "Solo Leveling System". | Owner's call (quiz). |
+
+### C, E, I, J
 (to come)
 
 ## Waiting on the owner
-(none yet)
+- F3, F5, F6, H6, H11, B3: design questions, to be asked in a quiz with pictures where they help.
+- G4: what ended the 12:40 session. G13: master volume 0 and the switched-off resource packs.

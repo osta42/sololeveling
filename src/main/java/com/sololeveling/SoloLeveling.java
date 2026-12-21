@@ -48,6 +48,11 @@ public class SoloLeveling {
             event.addPackFinders(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(MODID, "datapacks/one_progression"), net.minecraft.server.packs.PackType.SERVER_DATA,
                   net.minecraft.network.chat.Component.literal("Solo Leveling: one progression"), net.minecraft.server.packs.repository.PackSource.BUILT_IN, true,
                   net.minecraft.server.packs.repository.Pack.Position.TOP);
+            // speed-ups for three data pack mods whose every-tick functions wrote the whole player out (QC 2026-12-21): each
+            // override is a changed copy of one function of one exact version, so it is only added beside that version
+            speedPack(event, "mr_deeper_dark", "3.1.0", "speed_deeper_dark");
+            speedPack(event, "mr_immersive_sound", "0.2", "speed_immersive_sound");
+            speedPack(event, "spawnanimations", "1.11.7+bump+mod", "speed_spawn_animations");
          }
       });
       container.registerConfig(net.neoforged.fml.config.ModConfig.Type.SERVER, Realms.SPEC);
@@ -228,5 +233,20 @@ public class SoloLeveling {
                return 1;
             })))
       );
+   }
+
+   /** Adds one of the speed-up data packs when the mod it rewrites is present in the exact version it was made from. */
+   private static void speedPack(net.neoforged.neoforge.event.AddPackFindersEvent event, String mod, String version, String pack) {
+      String found = net.neoforged.fml.ModList.get().getModContainerById(mod).map(c -> c.getModInfo().getVersion().toString()).orElse(null);
+      if (found == null) {
+         return;
+      }
+      if (!found.equals(version)) {
+         org.slf4j.LoggerFactory.getLogger(SoloLeveling.class).warn("[solo_leveling] {} is version {}, not {}: its speed-up data pack ({}) is left out until it is redone for that version", mod, found, version, pack);
+         return;
+      }
+      event.addPackFinders(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(MODID, "datapacks/" + pack), net.minecraft.server.packs.PackType.SERVER_DATA,
+            net.minecraft.network.chat.Component.literal("Solo Leveling: " + pack.replace('_', ' ')), net.minecraft.server.packs.repository.PackSource.BUILT_IN, true,
+            net.minecraft.server.packs.repository.Pack.Position.TOP);
    }
 }

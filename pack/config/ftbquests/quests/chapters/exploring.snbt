@@ -162,7 +162,7 @@
 		}
 		{
 			dependencies: ["17482DC854E69003", "66362A233E5C6E0E", "53C4852D512A0F17", "25BA1412F692C5E1", "5F9181993619BC22", "794986619532F7B3", "64EED8B53C91465E", "42172E34B71FDDA6" ]
-			description: ["Undead, beasts, constructs, drakes, frost, flame, forest and void: you have faced them all." ]
+			description: ["Undead, beasts, constructs, drakes, frost, flame, forest and void: you have faced them all.", "Tick this once you have cleared a raid of every family." ]
 			icon: { count: 1, id: "minecraft:netherite_sword" }
 			id: "5AF5AC3F8F549813"
 			rewards: [
@@ -347,7 +347,7 @@
 		}
 		{
 			dependencies: ["12D61745265F8867" ]
-			description: []
+			description: ["Find a Nether fortress and step inside." ]
 			icon: { count: 1, id: "minecraft:nether_bricks" }
 			id: "17C6BD20665779CC"
 			subtitle: "Find a Nether fortress"
@@ -360,7 +360,7 @@
 		}
 		{
 			dependencies: ["17C6BD20665779CC" ]
-			description: []
+			description: ["Find a bastion remnant in the Nether and step inside." ]
 			icon: { count: 1, id: "minecraft:gilded_blackstone" }
 			id: "2E4FC2D2E9E67DDC"
 			subtitle: "Find a bastion remnant"
@@ -386,7 +386,7 @@
 		}
 		{
 			dependencies: ["372E1B2243905CED" ]
-			description: []
+			description: ["Find an End city on the outer islands of the End and step inside." ]
 			icon: { count: 1, id: "minecraft:purpur_block" }
 			id: "7F6E409C722EC999"
 			subtitle: "Find an End city"
@@ -399,7 +399,7 @@
 		}
 		{
 			dependencies: ["7F6E409C722EC999" ]
-			description: []
+			description: ["Find an elytra. One hangs in the ship beside some End cities." ]
 			icon: { count: 1, id: "minecraft:elytra" }
 			id: "3A1C1B7606A8AE20"
 			rewards: [

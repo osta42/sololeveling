@@ -295,8 +295,8 @@ public class StatusScreen extends Screen {
       long need = Sys.xpForLevel(data.level);
       this.bar(g, x, cy + 55, "gui.solo_leveling.hp", 0xFFFF6B6B, player.getHealth() / maxHealth, 0xFFFF6B6B, 0xFFA02030,
          Component.literal(Mth.ceil(player.getHealth()) + " / " + Mth.ceil(maxHealth)));
-      this.bar(g, x, cy + 67, "gui.solo_leveling.mp", 0xFF6BA8FF, data.mana / maxMana, 0xFF6BA8FF, 0xFF2040B0,
-         Component.literal((int)data.mana + " / " + (int)maxMana));
+      this.bar(g, x, cy + 67, "gui.solo_leveling.mp", 0xFF6BA8FF, Math.min(1.0F, data.mana / maxMana), 0xFF6BA8FF, 0xFF2040B0,
+         Component.literal((int)Math.min(data.mana, maxMana) + " / " + (int)maxMana)); // never shows more than the maximum (a job change lowers it before the next sync)
       this.bar(g, x, cy + 79, "gui.solo_leveling.xp", Ui.CYAN, maxed ? 1.0F : (float)data.xp / need, 0xFF7FE8FF, 0xFF1890C0,
          maxed ? Component.translatable("gui.solo_leveling.max") : Component.literal(data.xp + " / " + need));
 
@@ -722,11 +722,11 @@ public class StatusScreen extends Screen {
          Ui.text(g, this.font, Component.translatable("hud.solo_leveling.level", level), tx + this.font.width(name) + 6, sy + 1, maxed ? Ui.GOLD : Ui.CYAN);
          Component second;
          if (maxed) {
-            second = Component.translatable("gui.solo_leveling.skill.cost", Skills.manaCost(data, skill), trim(skill.cooldown / 20.0));
+            second = Component.translatable(healthPaid(skill) ? "gui.solo_leveling.skill.cost.health" : "gui.solo_leveling.skill.cost", Skills.manaCost(data, skill), trim(skill.cooldown / 20.0));
          } else if (level >= Skills.USE_CAP) {
             second = Component.translatable("gui.solo_leveling.skill.needs_rune");
          } else {
-            second = Component.translatable("gui.solo_leveling.skill.uses", Skills.manaCost(data, skill), trim(skill.cooldown / 20.0), Skills.uses(data, skill),
+            second = Component.translatable(healthPaid(skill) ? "gui.solo_leveling.skill.uses.health" : "gui.solo_leveling.skill.uses", Skills.manaCost(data, skill), trim(skill.cooldown / 20.0), Skills.uses(data, skill),
                Skills.usesFor(level));
          }
          Ui.text(g, this.font, second, tx, sy + 11, Ui.DIM);
@@ -1376,5 +1376,10 @@ public class StatusScreen extends Screen {
          return true;
       }
       return super.keyPressed(key, scan, mods);
+   }
+
+   /** Blood Oath is paid in health, not mana: its row says so instead of "0 MP". */
+   private static boolean healthPaid(Skills.Skill skill) {
+      return skill == Skills.Skill.BLOOD_OATH;
    }
 }

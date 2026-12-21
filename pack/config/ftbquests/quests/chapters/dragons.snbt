@@ -48,21 +48,21 @@
 		}
 		{
 			dependencies: ["3DB771C91E959686" ]
-			description: ["Any one tamed dragon finishes the next quest; the rest are there for collectors." ]
+			description: ["Any one tamed dragon opens the next quest; the rest are there for collectors." ]
 			icon: { count: 1, id: "saintsdragons:ignivorus_egg" }
 			id: "568B8EFE1E63A055"
 			optional: true
-			subtitle: "Tame a Ignivorus"
+			subtitle: "Tame an Ignivorus"
 			tasks: [
 				{ id: "54D4148DE2FD9EDB", type: "advancement", advancement: "saintsdragons:tame_ignivorus", criterion: "", icon: { count: 1, id: "saintsdragons:ignivorus_egg" } }
 			]
-			title: "Tame a Ignivorus"
+			title: "Tame an Ignivorus"
 			x: 0.875d
 			y: 3.5d
 		}
 		{
 			dependencies: ["3DB771C91E959686" ]
-			description: ["Any one tamed dragon finishes the next quest; the rest are there for collectors." ]
+			description: ["Any one tamed dragon opens the next quest; the rest are there for collectors." ]
 			icon: { count: 1, id: "saintsdragons:cindervane_egg" }
 			id: "5CEC7AA48808B9DC"
 			optional: true
@@ -76,7 +76,7 @@
 		}
 		{
 			dependencies: ["3DB771C91E959686" ]
-			description: ["Any one tamed dragon finishes the next quest; the rest are there for collectors." ]
+			description: ["Any one tamed dragon opens the next quest; the rest are there for collectors." ]
 			icon: { count: 1, id: "saintsdragons:raevyx_egg" }
 			id: "3C2080D01D41788C"
 			optional: true
@@ -90,21 +90,21 @@
 		}
 		{
 			dependencies: ["3DB771C91E959686" ]
-			description: ["Any one tamed dragon finishes the next quest; the rest are there for collectors." ]
+			description: ["Any one tamed dragon opens the next quest; the rest are there for collectors." ]
 			icon: { count: 1, id: "saintsdragons:atroxiia_egg" }
 			id: "74DEFED67BA27C82"
 			optional: true
-			subtitle: "Tame a Atroxiia"
+			subtitle: "Tame an Atroxiia"
 			tasks: [
 				{ id: "1556D1C0FF3A542F", type: "advancement", advancement: "saintsdragons:tame_atroxiia", criterion: "", icon: { count: 1, id: "saintsdragons:atroxiia_egg" } }
 			]
-			title: "Tame a Atroxiia"
+			title: "Tame an Atroxiia"
 			x: 6.125d
 			y: 3.5d
 		}
 		{
 			dependencies: ["3DB771C91E959686" ]
-			description: ["Any one tamed dragon finishes the next quest; the rest are there for collectors." ]
+			description: ["Any one tamed dragon opens the next quest; the rest are there for collectors." ]
 			icon: { count: 1, id: "saintsdragons:stegonaut_binder" }
 			id: "383D6D8B1EEF7EB1"
 			optional: true
@@ -118,7 +118,7 @@
 		}
 		{
 			dependencies: ["3DB771C91E959686" ]
-			description: ["Any one tamed dragon finishes the next quest; the rest are there for collectors." ]
+			description: ["Any one tamed dragon opens the next quest; the rest are there for collectors." ]
 			icon: { count: 1, id: "saintsdragons:varasuchus_binder" }
 			id: "14DE0BCB7B284382"
 			optional: true
@@ -132,7 +132,7 @@
 		}
 		{
 			dependencies: ["3DB771C91E959686" ]
-			description: ["Any one tamed dragon finishes the next quest; the rest are there for collectors." ]
+			description: ["Any one tamed dragon opens the next quest; the rest are there for collectors." ]
 			icon: { count: 1, id: "saintsdragons:volitans_binder" }
 			id: "51778C435B57E024"
 			optional: true
@@ -146,7 +146,7 @@
 		}
 		{
 			dependencies: ["3DB771C91E959686" ]
-			description: ["Any one tamed dragon finishes the next quest; the rest are there for collectors." ]
+			description: ["Any one tamed dragon opens the next quest; the rest are there for collectors." ]
 			icon: { count: 1, id: "saintsdragons:nulljaw_binder" }
 			id: "42A39654080D9E83"
 			optional: true
@@ -160,7 +160,7 @@
 		}
 		{
 			dependencies: ["568B8EFE1E63A055", "5CEC7AA48808B9DC", "3C2080D01D41788C", "74DEFED67BA27C82", "383D6D8B1EEF7EB1", "14DE0BCB7B284382", "51778C435B57E024", "42A39654080D9E83" ]
-			description: ["You have a dragon of your own. Feed it, look after it, and take to the sky." ]
+			description: ["You have a dragon of your own. Feed it, look after it, and take to the sky.", "Tick this once you have tamed a dragon." ]
 			icon: { count: 1, id: "saintsdragons:dragon_binder_icon" }
 			id: "7CB8E16E3B6B775E"
 			min_required_dependencies: 1
@@ -174,7 +174,7 @@
 		}
 		{
 			dependencies: ["7CB8E16E3B6B775E" ]
-			description: ["The finest dragon-made armour in the world." ]
+			description: ["The finest dragon-made armour in the world. Having all four pieces is enough; you do not need to wear them." ]
 			icon: { count: 1, id: "saintsdragons:dragonlord_chestplate" }
 			id: "10F4A3BD91D967CF"
 			rewards: [
@@ -182,7 +182,7 @@
 				{ id: "13A520A91D5F1065", type: "item", item: { count: 2, id: "solo_leveling:mana_vial_supreme" } }
 				{ id: "51ADF6F034051707", type: "command", command: "/system xp @p 20000", elevate_perms: true, silent: true, title: "+20000 hunter XP", icon: { count: 1, id: "minecraft:experience_bottle" } }
 			]
-			subtitle: "Wear the full Dragonlord set"
+			subtitle: "Collect the full Dragonlord set"
 			tasks: [
 				{ id: "2597E619DEDC2B0D", type: "advancement", advancement: "saintsdragons:dragonlord_armor_set", criterion: "", icon: { count: 1, id: "saintsdragons:dragonlord_chestplate" } }
 			]
