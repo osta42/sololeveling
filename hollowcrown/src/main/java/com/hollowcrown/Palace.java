@@ -83,6 +83,28 @@ public final class Palace {
    }
 
    private static final Tower[] TOWERS = new Tower[28];
+
+   /**
+    * True where the palace's own walls stand: the curtain wall and its battered foot, the gatehouses and every
+    * tower. The palace-gate camps are built against the wall and leave these columns alone.
+    */
+   public static boolean claims(int x, int z) {
+      double r = Math.sqrt((double) x * x + (double) z * z);
+      if (r < R + 6) {
+         return true;
+      }
+      int g = Math.abs(x) >= Math.abs(z) ? (x > 0 ? 0 : 2) : (z > 0 ? 1 : 3);
+      int u = x * AX[g] + z * AZ[g], v = -x * AZ[g] + z * AX[g];
+      if (Math.abs(v) <= GATE_HALF && u >= GATE_BACK - 1 && u <= GATE_FRONT + 1) {
+         return true;
+      }
+      for (Tower tower : TOWERS) {
+         if (tower != null && Math.hypot(x - tower.x, z - tower.z) <= tower.radius + 1) {
+            return true;
+         }
+      }
+      return false;
+   }
    // gate g stands on the axis (AX[g], AZ[g]): east, south, west, north
    private static final int[] AX = {1, 0, -1, 0}, AZ = {0, 1, 0, -1};
    private static final Direction[] OUT = {Direction.EAST, Direction.SOUTH, Direction.WEST, Direction.NORTH};

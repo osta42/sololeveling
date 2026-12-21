@@ -40,6 +40,15 @@ public final class Proof {
    }
 
    private record Site(String name, int x, int z, boolean ours) {
+      }
+
+      private static Site campSite(String name) {
+         for (Camps.Camp camp : Camps.ALL) {
+            if (camp.name().equals(name)) {
+               return new Site("camp-" + name, camp.x(), camp.z(), true);
+            }
+         }
+         throw new IllegalArgumentException(name);
    }
 
    private static final int SIDE = 8; // each site is 8 by 8 chunks
@@ -57,6 +66,7 @@ public final class Proof {
          new Site("royal-pass", -1150, 0, true),
          new Site("valley", 500, 200, true),
          new Site("camp-verdant-mouth", 0, 780, true), // the first built camp (CampBuild)
+                  campSite("frost-edge"), campSite("ember-waste"), campSite("frost-mid"), campSite("ember-mid"), campSite("pass-gate"), // one of each size, the steep ones
          new Site("palace", 150, 150, true));
 
    @SubscribeEvent

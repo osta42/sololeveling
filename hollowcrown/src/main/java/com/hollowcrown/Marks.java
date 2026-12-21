@@ -10,18 +10,12 @@ import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.LevelChunkSection;
 
 /**
- * PLACEHOLDERS that mark where things will stand: a marker on each camp, signposts in the Greywaste. Plain on
- * purpose; each is replaced when its own step is built. The palace has its own file (Palace), placed from here.
+ * What is written into a chunk after the land: the palace (Palace), the 28 camps (CampBuild) and the Greywaste's
+ * signposts. The signposts are still plain placeholders.
  */
 public final class Marks {
-   private static final BlockState BRICKS = Blocks.STONE_BRICKS.defaultBlockState(), CRACKED = Blocks.CRACKED_STONE_BRICKS.defaultBlockState();
-   private static final BlockState CHISELED = Blocks.CHISELED_STONE_BRICKS.defaultBlockState();
-   private static final BlockState WALL_POST = Blocks.COBBLESTONE_WALL.defaultBlockState(), FENCE = Blocks.SPRUCE_FENCE.defaultBlockState();
-   private static final BlockState LANTERN = Blocks.LANTERN.defaultBlockState();
-   private static final BlockState SOUL_LANTERN = Blocks.SOUL_LANTERN.defaultBlockState();
+   private static final BlockState FENCE = Blocks.SPRUCE_FENCE.defaultBlockState();
    private static final BlockState HANGING = Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true);
-
-   private static final int PAD = 5;
 
    private Marks() {
    }
@@ -30,12 +24,8 @@ public final class Marks {
       int x0 = chunk.getPos().getMinBlockX(), z0 = chunk.getPos().getMinBlockZ();
       Palace.place(chunk);
       for (Camps.Camp camp : Camps.ALL) {
-         if (Camps.built(camp)) {
-            if (touches(camp.x(), camp.z(), Camps.BUILT_REACH, x0, z0)) {
-               CampBuild.place(chunk, camp);
-            }
-         } else if (touches(camp.x(), camp.z(), PAD, x0, z0)) {
-            camp(chunk, camp);
+         if (touches(camp.x(), camp.z(), camp.size().reach, x0, z0)) {
+            CampBuild.place(chunk, camp);
          }
       }
       for (Camps.Sign sign : Camps.SIGNS) {
@@ -49,30 +39,6 @@ public final class Marks {
       return x + reach >= x0 && x - reach <= x0 + 15 && z + reach >= z0 && z - reach <= z0 + 15;
    }
 
-   /** A levelled stone pad with a lit post: soul light at an edge camp, with four corner posts. */
-   private static void camp(ChunkAccess chunk, Camps.Camp camp) {
-      int y = camp.y();
-      for (int dx = -PAD; dx <= PAD; dx++) {
-         for (int dz = -PAD; dz <= PAD; dz++) {
-            if (dx * dx + dz * dz <= PAD * PAD + 2) {
-               put(chunk, camp.x() + dx, y, camp.z() + dz, hash(camp.x() + dx, y, camp.z() + dz) % 5 == 0 ? CRACKED : BRICKS);
-            }
-         }
-      }
-      put(chunk, camp.x(), y + 1, camp.z(), CHISELED);
-      for (int h = 2; h <= 4; h++) {
-         put(chunk, camp.x(), y + h, camp.z(), WALL_POST);
-      }
-      put(chunk, camp.x(), y + 5, camp.z(), camp.edge() ? SOUL_LANTERN : LANTERN);
-      if (camp.edge()) {
-         for (int i = 0; i < 4; i++) {
-            int px = camp.x() + (i < 2 ? -3 : 3), pz = camp.z() + (i % 2 == 0 ? -3 : 3);
-            put(chunk, px, y + 1, pz, FENCE);
-            put(chunk, px, y + 2, pz, FENCE);
-            put(chunk, px, y + 3, pz, SOUL_LANTERN);
-         }
-      }
-   }
 
    /** A post with an arm pointing inwards and a lantern hanging from it. */
    private static void sign(ChunkAccess chunk, Camps.Sign sign) {
@@ -94,13 +60,6 @@ public final class Marks {
          case WEST -> CrossCollisionBlock.WEST;
          default -> CrossCollisionBlock.EAST;
       };
-   }
-
-   private static int hash(int x, int y, int z) {
-      int h = x * 0x27D4EB2D ^ y * 0x9E3779B1 ^ z * 0x165667B1;
-      h ^= h >>> 15;
-      h *= 0x85EBCA6B;
-      return (h ^ h >>> 13) & 0x7FFFFFFF;
    }
 
    /** Sets a block if it lies in this chunk and nothing is there yet. */

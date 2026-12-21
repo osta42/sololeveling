@@ -5,6 +5,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -13,84 +14,362 @@ import net.minecraft.world.level.block.BannerBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CampfireBlock;
+import net.minecraft.world.level.block.CandleBlock;
 import net.minecraft.world.level.block.LightBlock;
+import net.minecraft.world.level.block.Mirror;
+import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.SkullBlock;
 import net.minecraft.world.level.block.SlabBlock;
+import net.minecraft.world.level.block.SnowLayerBlock;
 import net.minecraft.world.level.block.StairBlock;
-import net.minecraft.world.level.block.WallBannerBlock;
-import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.TrapDoorBlock;
-import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraft.world.level.block.state.properties.StairsShape;
+import net.minecraft.world.level.block.WallBannerBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.level.block.state.properties.SlabType;
+import net.minecraft.world.level.block.state.properties.StairsShape;
 import net.minecraft.world.level.chunk.ChunkAccess;
 
 /**
- * The built camps (docs/CAMP_DESIGN.md, locked 2026-12-17): the hunters' old expedition camp, overrun. An earth bank
- * and a palisade of logs inside a shallow ditch, one entrance between two towers facing out along the route, canvas
- * tents round a sunken hearth, the elite's red command tent at the back, and in the middle the waygate: an arch of
- * old tuff, older than the camp.
+ * The 28 camps (docs/CAMP_DESIGN.md, look locked 2026-12-17, all camps 2026-12-20): the hunters' old expedition
+ * camps, overrun. Four sizes grow inward with the garrison (Camps.Size): a ring of stakes at the edge, a palisade in
+ * the Greywaste and at the mountains' foot, bank, ditch, palisade and gate towers part-way and at the valleys' mouths,
+ * and pale stone against the palace wall at its four gates. Each is built in its region's blocks (Style). Every camp
+ * keeps the same plan for its size, but its details shift from camp to camp: the plan may be mirrored, the breach
+ * and the torn and long tents move. In the middle of each stands the waygate, an arch of old tuff, older than the camp.
  *
- * <p>Generation lays the camp as it stands abandoned: hearth cold, waygate dark, no banners. Two calls change it
- * in a running world (Solo Leveling makes them by reflection): {@link #dress} hangs the garrison's banners and
- * trophies in its family's colour and lights its fire; {@link #secure} takes them down, lights the waygate (keystone,
- * cyan braziers, a glow in the opening) and the camp's own fire. Banners and skulls are only ever placed at run time,
- * because they need block entities.
- *
- * <p>Built so far: one middle camp, {@code verdant-mouth}, as the first to be shown to the owner. The others keep
- * their placeholder until it is approved. Everything is a pure function of the camp, the same in every world.
+ * <p>Generation lays a camp as it stands abandoned: hearth cold, waygate dark, no banners. Two calls change it in a
+ * running world (Solo Leveling makes them by reflection): {@link #dress} hangs the garrison's banners and trophies
+ * in its family's colour and lights its fire; {@link #secure} takes them down, lights the waygate (keystone, cyan
+ * braziers, a glow in the opening) and the camp's own fire. Banners and skulls are only ever placed at run time,
+ * because they need block entities. Everything is a pure function of the camp, the same in every world.
  */
 public final class CampBuild {
 
-
-   /** How far the build reaches from the centre, ditch included; the land is flat to here. */
-   static final int REACH = Camps.BUILT_REACH;
-
-   // the camp's blocks
    private static final BlockState AIR = Blocks.AIR.defaultBlockState();
-   private static final BlockState GRASS = Blocks.GRASS_BLOCK.defaultBlockState(), DIRT = Blocks.DIRT.defaultBlockState();
-   private static final BlockState COARSE = Blocks.COARSE_DIRT.defaultBlockState(), PODZOL = Blocks.PODZOL.defaultBlockState();
-   private static final BlockState PATH = Blocks.DIRT_PATH.defaultBlockState(), ROOTED = Blocks.ROOTED_DIRT.defaultBlockState();
-   private static final BlockState MUD = Blocks.MUD.defaultBlockState(), MOSS_CARPET = Blocks.MOSS_CARPET.defaultBlockState();
-   private static final BlockState FERN = Blocks.FERN.defaultBlockState();
-      private static final BlockState SHORT_GRASS = Blocks.SHORT_GRASS.defaultBlockState(), LILY = Blocks.LILY_PAD.defaultBlockState();
-      private static final BlockState WATER = Blocks.WATER.defaultBlockState();
-      private static final BlockState DARK_STAIRS = Blocks.DARK_OAK_STAIRS.defaultBlockState();
-   private static final BlockState LOG = Blocks.SPRUCE_LOG.defaultBlockState(), STRIPPED = Blocks.STRIPPED_SPRUCE_LOG.defaultBlockState();
-   private static final BlockState DARK_LOG = Blocks.DARK_OAK_LOG.defaultBlockState(), STRIPPED_DARK = Blocks.STRIPPED_DARK_OAK_LOG.defaultBlockState();
-   private static final BlockState FENCE = Blocks.SPRUCE_FENCE.defaultBlockState(), PLANKS = Blocks.SPRUCE_PLANKS.defaultBlockState();
-   private static final BlockState SLAB = Blocks.SPRUCE_SLAB.defaultBlockState(), STAIRS = Blocks.SPRUCE_STAIRS.defaultBlockState();
-   private static final BlockState TRAPDOOR = Blocks.SPRUCE_TRAPDOOR.defaultBlockState();
    private static final BlockState BARREL = Blocks.BARREL.defaultBlockState(), HAY = Blocks.HAY_BLOCK.defaultBlockState();
    private static final BlockState COBWEB = Blocks.COBWEB.defaultBlockState(), LANTERN = Blocks.LANTERN.defaultBlockState();
-   private static final BlockState LECTERN = Blocks.LECTERN.defaultBlockState();
-   private static final BlockState COBBLE = Blocks.COBBLESTONE.defaultBlockState(), MOSSY_COBBLE = Blocks.MOSSY_COBBLESTONE.defaultBlockState();
-   private static final BlockState STONE = Blocks.STONE.defaultBlockState(), COBBLE_SLAB = Blocks.COBBLESTONE_SLAB.defaultBlockState();
-   // canvas: smooth sandstone reads as aged canvas, with true slopes; the pavilion in smooth red sandstone
-   private static final BlockState CLOTH = Blocks.SMOOTH_SANDSTONE.defaultBlockState(), CLOTH_WORN = Blocks.SANDSTONE.defaultBlockState();
-   private static final BlockState CLOTH_STAIRS = Blocks.SMOOTH_SANDSTONE_STAIRS.defaultBlockState(), CLOTH_WORN_STAIRS = Blocks.SANDSTONE_STAIRS.defaultBlockState();
-   private static final BlockState CLOTH_SLAB = Blocks.SMOOTH_SANDSTONE_SLAB.defaultBlockState(), CLOTH_WORN_SLAB = Blocks.SANDSTONE_SLAB.defaultBlockState();
-   private static final BlockState PAVILION = Blocks.SMOOTH_RED_SANDSTONE.defaultBlockState(), PAVILION_STAIRS = Blocks.SMOOTH_RED_SANDSTONE_STAIRS.defaultBlockState();
-   private static final BlockState PAVILION_SLAB = Blocks.SMOOTH_RED_SANDSTONE_SLAB.defaultBlockState();
-   // the second stripe of the pavilion's cloth: textured red sandstone beside the smooth
-   private static final BlockState RED_STAIRS = Blocks.RED_SANDSTONE_STAIRS.defaultBlockState(), RED_SLAB = Blocks.RED_SANDSTONE_SLAB.defaultBlockState();
-
-   /** Alternating stripes along u, as a pavilion's sewn panels. */
-   private static BlockState stripe(int u, BlockState a, BlockState b) {
-      return Math.floorMod(u, 2) == 0 ? a : b;
-   }
-   private static final BlockState RED_C = Blocks.RED_CARPET.defaultBlockState();
+   private static final BlockState LECTERN = Blocks.LECTERN.defaultBlockState(), STONE = Blocks.STONE.defaultBlockState();
    private static final BlockState BROWN_C = Blocks.BROWN_CARPET.defaultBlockState();
-   // the waygate: old tuff
+   // the waygate: old tuff, the same everywhere
    private static final BlockState TUFF_BRICKS = Blocks.TUFF_BRICKS.defaultBlockState(), RUNE = Blocks.CHISELED_TUFF_BRICKS.defaultBlockState();
    private static final BlockState POLISHED_TUFF = Blocks.POLISHED_TUFF.defaultBlockState(), CHISELED_TUFF = Blocks.CHISELED_TUFF.defaultBlockState();
    private static final BlockState TUFF_STAIRS = Blocks.TUFF_BRICK_STAIRS.defaultBlockState(), TUFF_SLAB = Blocks.TUFF_BRICK_SLAB.defaultBlockState();
    private static final BlockState MOSSY_TUFF = Blocks.MOSSY_STONE_BRICKS.defaultBlockState();
    private static final BlockState COLD_BRAZIER = Blocks.SOUL_CAMPFIRE.defaultBlockState().setValue(CampfireBlock.LIT, false);
    private static final BlockState COLD_HEARTH = Blocks.CAMPFIRE.defaultBlockState().setValue(CampfireBlock.LIT, false);
+
+   // ---------------------------------------------------------------- the regions' blocks
+
+   /** A camp's blocks: the ground, the wood, the canvas and the elite's pavilion, in its region's materials. */
+   static final class Style implements Cloneable {
+      BlockState top, trodA, trodB, patch, path, pathAlt, under;
+      /** Plants (or snow) on the open ground, and on the bank's outer steps; null for none. */
+      BlockState floraA, floraB, tuftA, tuftB;
+      BlockState bankTop, bed, bog;
+      /** The ditch's water (or ice); null for a dry ditch. */
+      BlockState ditch, ditchFlora;
+      BlockState log, logAlt, logOld, fence, planks, slab, stairs, roofUpper, beam, trapdoor;
+      BlockState cloth, clothWorn, clothStairs, clothWornStairs, clothSlab, clothWornSlab;
+      BlockState pav, pavStairs, pavSlab, pavAltStairs, pavAltSlab, crest, carpet;
+      BlockState hearthA, hearthB, hearthSlab;
+      /** The palace-gate camps' pale stone wall. */
+      BlockState wallA, wallB, wallCap;
+
+      Style with(Consumer<Style> change) {
+         try {
+            Style copy = (Style) this.clone();
+            change.accept(copy);
+            return copy;
+         } catch (CloneNotSupportedException e) {
+            throw new IllegalStateException(e);
+         }
+      }
+   }
+
+   private static BlockState b(Block block) {
+      return block.defaultBlockState();
+   }
+
+   /** The valleys' mouths, in autumn: spruce, aged canvas, a red pavilion, a wet ditch. Verdant Mouth was the first. */
+   static final Style VALLEY = new Style();
+
+   static {
+      Style s = VALLEY;
+      s.top = b(Blocks.GRASS_BLOCK);
+      s.trodA = b(Blocks.COARSE_DIRT);
+      s.trodB = b(Blocks.ROOTED_DIRT);
+      s.patch = b(Blocks.PODZOL);
+      s.path = b(Blocks.DIRT_PATH);
+      s.pathAlt = b(Blocks.DIRT_PATH);
+      s.under = b(Blocks.DIRT);
+      s.floraA = b(Blocks.MOSS_CARPET);
+      s.floraB = b(Blocks.FERN);
+      s.tuftA = b(Blocks.SHORT_GRASS);
+      s.tuftB = b(Blocks.FERN);
+      s.bankTop = b(Blocks.GRASS_BLOCK);
+      s.bed = b(Blocks.MUD);
+      s.bog = b(Blocks.MUD);
+      s.ditch = b(Blocks.WATER);
+      s.ditchFlora = b(Blocks.LILY_PAD);
+      s.log = b(Blocks.SPRUCE_LOG);
+      s.logAlt = b(Blocks.STRIPPED_SPRUCE_LOG);
+      s.logOld = b(Blocks.DARK_OAK_LOG);
+      s.fence = b(Blocks.SPRUCE_FENCE);
+      s.planks = b(Blocks.SPRUCE_PLANKS);
+      s.slab = b(Blocks.SPRUCE_SLAB);
+      s.stairs = b(Blocks.SPRUCE_STAIRS);
+      s.roofUpper = b(Blocks.DARK_OAK_STAIRS);
+      s.beam = b(Blocks.STRIPPED_DARK_OAK_LOG);
+      s.trapdoor = b(Blocks.SPRUCE_TRAPDOOR);
+      s.cloth = b(Blocks.SMOOTH_SANDSTONE);
+      s.clothWorn = b(Blocks.SANDSTONE);
+      s.clothStairs = b(Blocks.SMOOTH_SANDSTONE_STAIRS);
+      s.clothWornStairs = b(Blocks.SANDSTONE_STAIRS);
+      s.clothSlab = b(Blocks.SMOOTH_SANDSTONE_SLAB);
+      s.clothWornSlab = b(Blocks.SANDSTONE_SLAB);
+      s.pav = b(Blocks.SMOOTH_RED_SANDSTONE);
+      s.pavStairs = b(Blocks.SMOOTH_RED_SANDSTONE_STAIRS);
+      s.pavSlab = b(Blocks.SMOOTH_RED_SANDSTONE_SLAB);
+      s.pavAltStairs = b(Blocks.RED_SANDSTONE_STAIRS);
+      s.pavAltSlab = b(Blocks.RED_SANDSTONE_SLAB);
+      s.crest = b(Blocks.CHISELED_RED_SANDSTONE);
+      s.carpet = b(Blocks.RED_CARPET);
+      s.hearthA = b(Blocks.COBBLESTONE);
+      s.hearthB = b(Blocks.MOSSY_COBBLESTONE);
+      s.hearthSlab = b(Blocks.COBBLESTONE_SLAB);
+      s.wallA = b(Blocks.STONE_BRICKS);
+      s.wallB = b(Blocks.CRACKED_STONE_BRICKS);
+      s.wallCap = b(Blocks.STONE_BRICK_SLAB);
+   }
+
+   /** The Greywaste: charred dark wood on ash, grey canvas, a slate-dark pavilion. */
+   static final Style GREY = VALLEY.with(s -> {
+      s.top = b(Blocks.LIGHT_GRAY_CONCRETE_POWDER);
+      s.trodA = b(Blocks.GRAVEL);
+      s.trodB = b(Blocks.COARSE_DIRT);
+      s.patch = b(Blocks.GRAY_CONCRETE_POWDER);
+      s.path = b(Blocks.GRAVEL);
+      s.pathAlt = b(Blocks.COARSE_DIRT);
+      s.under = b(Blocks.TUFF);
+      s.floraA = null;
+      s.floraB = b(Blocks.DEAD_BUSH);
+      s.tuftA = b(Blocks.DEAD_BUSH);
+      s.tuftB = null;
+      s.bankTop = b(Blocks.COARSE_DIRT);
+      s.ditch = null;
+      s.ditchFlora = null;
+      s.bed = b(Blocks.GRAVEL);
+      s.bog = b(Blocks.COARSE_DIRT);
+      s.log = b(Blocks.DARK_OAK_LOG);
+      s.logAlt = b(Blocks.SPRUCE_LOG);
+      s.logOld = b(Blocks.STRIPPED_DARK_OAK_LOG);
+      s.fence = b(Blocks.DARK_OAK_FENCE);
+      s.planks = b(Blocks.DARK_OAK_PLANKS);
+      s.slab = b(Blocks.DARK_OAK_SLAB);
+      s.stairs = b(Blocks.DARK_OAK_STAIRS);
+      s.roofUpper = b(Blocks.DEEPSLATE_TILE_STAIRS);
+      s.trapdoor = b(Blocks.DARK_OAK_TRAPDOOR);
+      s.cloth = b(Blocks.POLISHED_ANDESITE);
+      s.clothWorn = b(Blocks.ANDESITE);
+      s.clothStairs = b(Blocks.POLISHED_ANDESITE_STAIRS);
+      s.clothWornStairs = b(Blocks.ANDESITE_STAIRS);
+      s.clothSlab = b(Blocks.POLISHED_ANDESITE_SLAB);
+      s.clothWornSlab = b(Blocks.ANDESITE_SLAB);
+      s.pav = b(Blocks.DEEPSLATE_TILES);
+      s.pavStairs = b(Blocks.DEEPSLATE_TILE_STAIRS);
+      s.pavSlab = b(Blocks.DEEPSLATE_TILE_SLAB);
+      s.pavAltStairs = b(Blocks.POLISHED_DEEPSLATE_STAIRS);
+      s.pavAltSlab = b(Blocks.POLISHED_DEEPSLATE_SLAB);
+      s.crest = b(Blocks.CHISELED_DEEPSLATE);
+      s.carpet = b(Blocks.GRAY_CARPET);
+      s.hearthA = b(Blocks.COBBLED_DEEPSLATE);
+      s.hearthB = b(Blocks.BLACKSTONE);
+      s.hearthSlab = b(Blocks.COBBLED_DEEPSLATE_SLAB);
+   });
+
+   /** The Greywaste at Frost's foot: snow over the ash. */
+   static final Style GREY_FROST = GREY.with(s -> {
+      s.top = b(Blocks.SNOW_BLOCK);
+      s.patch = b(Blocks.LIGHT_GRAY_CONCRETE_POWDER);
+      s.floraA = b(Blocks.SNOW);
+      s.floraB = null;
+      s.tuftA = b(Blocks.SNOW);
+   });
+
+   /** The Greywaste at Ember's foot: cinder and soot. */
+   static final Style GREY_EMBER = GREY.with(s -> {
+      s.top = b(Blocks.GRAY_CONCRETE_POWDER);
+      s.trodA = b(Blocks.BLACK_CONCRETE_POWDER);
+      s.patch = b(Blocks.SMOOTH_BASALT);
+   });
+
+   /** The Greywaste at Verdant's foot: grass and moss creeping over the ash. */
+   static final Style GREY_VERDANT = GREY.with(s -> {
+      s.top = b(Blocks.GRASS_BLOCK);
+      s.trodB = b(Blocks.GRAVEL);
+      s.trodA = b(Blocks.COARSE_DIRT);
+      s.patch = b(Blocks.MOSS_BLOCK);
+      s.under = b(Blocks.DIRT);
+      s.floraA = b(Blocks.SHORT_GRASS);
+      s.floraB = b(Blocks.FERN);
+      s.tuftA = b(Blocks.SHORT_GRASS);
+   });
+
+   /** The grey Range on the Pass: stony turf, otherwise the valley's camp. */
+   static final Style RANGE = VALLEY.with(s -> {
+      s.trodA = b(Blocks.GRAVEL);
+      s.trodB = b(Blocks.COARSE_DIRT);
+      s.patch = b(Blocks.ANDESITE);
+      s.path = b(Blocks.GRAVEL);
+      s.pathAlt = b(Blocks.COARSE_DIRT);
+      s.floraA = b(Blocks.SHORT_GRASS);
+   });
+
+   /** Frost: snow, spruce, tents of hide, a timber pavilion hung with furs, a frozen ditch. */
+   static final Style FROST = VALLEY.with(s -> {
+      s.top = b(Blocks.SNOW_BLOCK);
+      s.trodA = b(Blocks.GRAVEL);
+      s.trodB = b(Blocks.COARSE_DIRT);
+      s.patch = b(Blocks.STONE);
+      s.path = b(Blocks.GRAVEL);
+      s.pathAlt = b(Blocks.COARSE_DIRT);
+      s.under = b(Blocks.STONE);
+      s.floraA = b(Blocks.SNOW);
+      s.floraB = null;
+      s.tuftA = b(Blocks.SNOW);
+      s.tuftB = null;
+      s.bankTop = b(Blocks.SNOW_BLOCK);
+      s.ditch = b(Blocks.ICE);
+      s.ditchFlora = null;
+      s.bed = b(Blocks.GRAVEL);
+      s.bog = b(Blocks.PACKED_ICE);
+      s.cloth = b(Blocks.MUD_BRICKS);
+      s.clothWorn = b(Blocks.SMOOTH_SANDSTONE);
+      s.clothStairs = b(Blocks.MUD_BRICK_STAIRS);
+      s.clothWornStairs = b(Blocks.SMOOTH_SANDSTONE_STAIRS);
+      s.clothSlab = b(Blocks.MUD_BRICK_SLAB);
+      s.clothWornSlab = b(Blocks.SMOOTH_SANDSTONE_SLAB);
+      s.pav = b(Blocks.SPRUCE_PLANKS);
+      s.pavStairs = b(Blocks.SPRUCE_STAIRS);
+      s.pavSlab = b(Blocks.SPRUCE_SLAB);
+      s.pavAltStairs = b(Blocks.DARK_OAK_STAIRS);
+      s.pavAltSlab = b(Blocks.DARK_OAK_SLAB);
+      s.crest = b(Blocks.BONE_BLOCK);
+      s.carpet = b(Blocks.WHITE_CARPET);
+      s.hearthB = b(Blocks.STONE);
+   });
+
+   /** Ember: blackstone and basalt, red canvas, a black pavilion, a dry ditch glowing with magma. */
+   static final Style EMBER = VALLEY.with(s -> {
+      s.top = b(Blocks.SMOOTH_BASALT);
+      s.trodA = b(Blocks.GRAY_CONCRETE_POWDER);
+      s.trodB = b(Blocks.BLACK_CONCRETE_POWDER);
+      s.patch = b(Blocks.BLACKSTONE);
+      s.path = b(Blocks.COARSE_DIRT);
+      s.pathAlt = b(Blocks.GRAVEL);
+      s.under = b(Blocks.SMOOTH_BASALT);
+      s.floraA = null;
+      s.floraB = b(Blocks.DEAD_BUSH);
+      s.tuftA = null;
+      s.tuftB = null;
+      s.bankTop = b(Blocks.SMOOTH_BASALT);
+      s.ditch = null;
+      s.ditchFlora = null;
+      s.bed = b(Blocks.BLACKSTONE);
+      s.bog = b(Blocks.MAGMA_BLOCK);
+      s.log = b(Blocks.DARK_OAK_LOG);
+      s.logAlt = b(Blocks.POLISHED_BASALT);
+      s.logOld = b(Blocks.STRIPPED_DARK_OAK_LOG);
+      s.fence = b(Blocks.DARK_OAK_FENCE);
+      s.planks = b(Blocks.DARK_OAK_PLANKS);
+      s.slab = b(Blocks.DARK_OAK_SLAB);
+      s.stairs = b(Blocks.DARK_OAK_STAIRS);
+      s.roofUpper = b(Blocks.POLISHED_BLACKSTONE_BRICK_STAIRS);
+      s.trapdoor = b(Blocks.DARK_OAK_TRAPDOOR);
+      s.cloth = b(Blocks.SMOOTH_RED_SANDSTONE);
+      s.clothWorn = b(Blocks.RED_SANDSTONE);
+      s.clothStairs = b(Blocks.SMOOTH_RED_SANDSTONE_STAIRS);
+      s.clothWornStairs = b(Blocks.RED_SANDSTONE_STAIRS);
+      s.clothSlab = b(Blocks.SMOOTH_RED_SANDSTONE_SLAB);
+      s.clothWornSlab = b(Blocks.RED_SANDSTONE_SLAB);
+      s.pav = b(Blocks.POLISHED_BLACKSTONE_BRICKS);
+      s.pavStairs = b(Blocks.POLISHED_BLACKSTONE_BRICK_STAIRS);
+      s.pavSlab = b(Blocks.POLISHED_BLACKSTONE_BRICK_SLAB);
+      s.pavAltStairs = b(Blocks.POLISHED_BLACKSTONE_STAIRS);
+      s.pavAltSlab = b(Blocks.POLISHED_BLACKSTONE_SLAB);
+      s.crest = b(Blocks.CHISELED_POLISHED_BLACKSTONE);
+      s.carpet = b(Blocks.BLACK_CARPET);
+      s.hearthA = b(Blocks.BLACKSTONE);
+      s.hearthB = b(Blocks.POLISHED_BLACKSTONE);
+      s.hearthSlab = b(Blocks.BLACKSTONE_SLAB);
+   });
+
+   /** Verdant's lush mountainside: oak, moss and ferns, otherwise the valley's camp. */
+   static final Style VERDANT = VALLEY.with(s -> {
+      s.patch = b(Blocks.MOSS_BLOCK);
+      s.log = b(Blocks.OAK_LOG);
+      s.logAlt = b(Blocks.STRIPPED_OAK_LOG);
+      s.fence = b(Blocks.OAK_FENCE);
+      s.planks = b(Blocks.OAK_PLANKS);
+      s.slab = b(Blocks.OAK_SLAB);
+      s.stairs = b(Blocks.OAK_STAIRS);
+      s.trapdoor = b(Blocks.OAK_TRAPDOOR);
+   });
+
+   /** Against the palace wall: pale stone and dark timber, slate roofs, a slate pavilion with a gilded crest. */
+   static final Style PALACE = VALLEY.with(s -> {
+      s.trodA = b(Blocks.GRAVEL);
+      s.trodB = b(Blocks.COARSE_DIRT);
+      s.path = b(Blocks.STONE_BRICKS);
+      s.pathAlt = b(Blocks.CRACKED_STONE_BRICKS);
+      s.floraA = b(Blocks.SHORT_GRASS);
+      s.log = b(Blocks.DARK_OAK_LOG);
+      s.logAlt = b(Blocks.STRIPPED_DARK_OAK_LOG);
+      s.logOld = b(Blocks.SPRUCE_LOG);
+      s.fence = b(Blocks.DARK_OAK_FENCE);
+      s.planks = b(Blocks.DARK_OAK_PLANKS);
+      s.slab = b(Blocks.DARK_OAK_SLAB);
+      s.stairs = b(Blocks.DARK_OAK_STAIRS);
+      s.roofUpper = b(Blocks.DEEPSLATE_TILE_STAIRS);
+      s.trapdoor = b(Blocks.DARK_OAK_TRAPDOOR);
+      s.pav = b(Blocks.DEEPSLATE_TILES);
+      s.pavStairs = b(Blocks.DEEPSLATE_TILE_STAIRS);
+      s.pavSlab = b(Blocks.DEEPSLATE_TILE_SLAB);
+      s.pavAltStairs = b(Blocks.POLISHED_DEEPSLATE_STAIRS);
+      s.pavAltSlab = b(Blocks.POLISHED_DEEPSLATE_SLAB);
+      s.crest = b(Blocks.GOLD_BLOCK);
+      s.hearthA = b(Blocks.STONE_BRICKS);
+      s.hearthB = b(Blocks.CRACKED_STONE_BRICKS);
+      s.hearthSlab = b(Blocks.STONE_BRICK_SLAB);
+      s.wallA = b(Blocks.POLISHED_DIORITE);
+      s.wallB = b(Blocks.DIORITE);
+      s.wallCap = b(Blocks.POLISHED_DIORITE_SLAB);
+   });
+
+   /** The style for a camp: by its size and the land it stands on. */
+   static Style style(Camps.Camp camp) {
+      if (camp.size() == Camps.Size.GATE) {
+         return PALACE;
+      }
+      return switch (Land.biome(camp.x(), camp.z())) {
+         case Land.B_GREYWASTE -> camp.name().endsWith("-foot") ? switch (Terrain.theme(camp.x(), camp.z())) {
+            case Terrain.T_FROST -> GREY_FROST;
+            case Terrain.T_EMBER -> GREY_EMBER;
+            case Terrain.T_VERDANT -> GREY_VERDANT;
+            default -> GREY;
+         } : GREY;
+         case Land.B_RANGE -> RANGE;
+         case Land.B_FROST -> FROST;
+         case Land.B_EMBER -> EMBER;
+         case Land.B_VERDANT -> VERDANT;
+         default -> VALLEY;
+      };
+   }
+
+   // ---------------------------------------------------------------- plans
 
    /** Placed blocks and the places the run-time changes use, in world coordinates. */
    record Plan(Rotation rotation, Map<Long, BlockState> blocks, BlockPos keystone, List<BlockPos> braziers, BlockPos hearth,
@@ -120,6 +399,27 @@ public final class CampBuild {
             Marks.put(chunk, x, BlockPos.getY(key), z, entry.getValue());
          }
       }
+   }
+
+   /** The way a camp faces, out along its route: {dx, dz} of one step towards its entrance. */
+   public static int[] front(int index) {
+      Camps.Camp camp = Camps.ALL.get(index);
+      Direction d = facing(camp).rotate(Direction.SOUTH);
+      return new int[] {d.getStepX(), d.getStepZ()};
+   }
+
+   /** The camp's entrance faces back down its route (where hunters come from), or straight out for the edge camps between routes. */
+   private static Rotation facing(Camps.Camp camp) {
+      double dx = camp.x(), dz = camp.z();
+      if (camp.route() >= 0) {
+         double r = Math.sqrt(dx * dx + dz * dz) + 30, a = Terrain.routeAngle(camp.route(), r);
+         dx = r * Math.cos(a) - camp.x();
+         dz = r * Math.sin(a) - camp.z();
+      }
+      if (Math.abs(dz) >= Math.abs(dx)) {
+         return dz >= 0 ? Rotation.NONE : Rotation.CLOCKWISE_180;
+      }
+      return dx >= 0 ? Rotation.COUNTERCLOCKWISE_90 : Rotation.CLOCKWISE_90;
    }
 
    // ---------------------------------------------------------------- run time (called by Solo Leveling by reflection)
@@ -224,15 +524,33 @@ public final class CampBuild {
       };
    }
 
+   /** A stable number from a camp's name, for its details. */
+   private static int seedOf(String name) {
+      int h = name.hashCode() * 0x9E3779B1;
+      h ^= h >>> 15;
+      h *= 0x85EBCA6B;
+      return (h ^ h >>> 13) & 0x7FFFFFFF;
+   }
+
    // ---------------------------------------------------------------- the build
 
    /**
     * Draws the camp in its own frame: u to the right, v towards the entrance (the camp's front, out along the route),
-    * dy above the camp's ground. Turned to face the route as it is written.
+    * dy above the camp's ground. Mirrored across v for some camps, then turned to face the route, as it is written.
     */
    private static final class Builder {
       private final Camps.Camp camp;
+      private final Camps.Size size;
+      private final Style s;
       private final Rotation rotation;
+      private final boolean mirror;
+      /** The breach: the middle of the broken stretch, in degrees of atan2(v, u) (the back half is negative). */
+      private final double breachAt;
+      /** Which tent is torn, and which is the long one. */
+      private final int torn, longTent;
+      private final int reach;
+      /** The inside of the camp's wall or ring: trampled ground and tents stay within it. */
+      private final double inner;
       private final Map<Long, BlockState> blocks = new HashMap<>();
       private final List<BlockPos> braziers = new ArrayList<>(), glow = new ArrayList<>();
       private final List<BlockPos> wallBanners = new ArrayList<>(), poleBanners = new ArrayList<>(), stakes = new ArrayList<>();
@@ -240,27 +558,77 @@ public final class CampBuild {
 
       Builder(Camps.Camp camp) {
          this.camp = camp;
-         // the front faces away from the centre, along whichever axis the camp lies further out on
-         if (Math.abs(camp.z()) >= Math.abs(camp.x())) {
-            this.rotation = camp.z() >= 0 ? Rotation.NONE : Rotation.CLOCKWISE_180;
+         this.size = camp.size();
+         this.s = style(camp);
+         this.rotation = facing(camp);
+         this.reach = this.size.reach;
+         this.inner = switch (this.size) {
+            case SMALL -> 9.0;
+            case MEDIUM -> 12.0;
+            default -> 14.5;
+         };
+         int seed = seedOf(camp.name());
+         if (camp.name().equals("verdant-mouth")) {
+            // the first camp, as the owner approved it
+            this.mirror = false;
+            this.breachAt = -139;
+            this.torn = 3;
+            this.longTent = 2;
          } else {
-            this.rotation = camp.x() >= 0 ? Rotation.COUNTERCLOCKWISE_90 : Rotation.CLOCKWISE_90;
+            this.mirror = (seed & 1) == 1;
+            this.breachAt = -160 + (seed >>> 1) % 120; // somewhere in the back half
+            this.torn = (seed >>> 8) % 4;
+            this.longTent = (seed >>> 12) % 4;
          }
       }
 
       Plan build() {
          this.ground();
-         this.bank();
-         this.palisade();
-         this.towers();
-         this.waygate();
-         this.hearth();
-         this.tent(-9, 3, true, true, 5, 5, false, 1);
-         this.tent(9, 3, true, false, 5, 5, false, 2);
-         this.tent(-8, -6, true, true, 7, 5, false, 3);
-         this.tent(8, -6, true, false, 5, 5, true, 4);
-         this.commandTent();
-         this.props();
+         switch (this.size) {
+            case SMALL -> {
+               this.stakeRing();
+               this.waygate();
+               this.hearth(5);
+               this.tent(-6, 3, false, true, 5, 5, this.torn % 2 == 0, 1);
+               this.tent(6, 3, false, true, 5, 5, false, 2);
+               this.smallProps();
+            }
+            case MEDIUM -> {
+               this.palisade(12.5, 13.5);
+               this.plainGate();
+               this.waygate();
+               this.hearth(6);
+               this.tent(-8, 2, true, true, 5, 5, this.torn == 0, 1);
+               this.tent(8, 2, true, false, 5, 5, this.torn == 1, 2);
+               this.tent(-7, -6, true, true, 5, 5, this.torn >= 2, 3);
+               this.commandTent(0, -8, 3, 3, false);
+               this.mediumProps();
+            }
+            case LARGE, GATE -> {
+               boolean gate = this.size == Camps.Size.GATE;
+               if (gate) {
+                  this.stoneWall();
+               } else {
+                  this.bank();
+                  this.palisade(15.0, 16.0);
+               }
+               this.towers(gate);
+               this.waygate();
+               this.hearth(6);
+               int[][] tents = {{-9, 3}, {9, 3}, {-8, -6}, {8, -6}};
+                              // at the palace the road runs from the back opening to the palace gate: the right-hand back tent gives
+                              // way to the elite's tent, set to one side of it
+                              for (int i = 0; i < (gate ? 3 : 4); i++) {
+                  this.tent(tents[i][0], tents[i][1], true, tents[i][0] < 0, i == this.longTent ? 7 : 5, 5, i == this.torn, i + 1);
+               }
+                              if (gate) {
+                                 this.commandTent(8, -7, 3, 3, false);
+                              } else {
+                                 this.commandTent(0, -10, 4, 3, true);
+                              }
+               this.props();
+            }
+         }
          return new Plan(this.rotation, Map.copyOf(this.blocks), this.keystone, List.copyOf(this.braziers), this.hearth, List.copyOf(this.glow),
                List.copyOf(this.wallBanners), List.copyOf(this.poleBanners), List.copyOf(this.stakes));
       }
@@ -268,6 +636,9 @@ public final class CampBuild {
       // -- frame
 
       private BlockPos at(int u, int dy, int v) {
+         if (this.mirror) {
+            u = -u;
+         }
          int x, z;
          switch (this.rotation) {
             case CLOCKWISE_90 -> { x = -v; z = u; }
@@ -279,7 +650,15 @@ public final class CampBuild {
       }
 
       private void set(int u, int dy, int v, BlockState state) {
-         this.blocks.put(this.at(u, dy, v).asLong(), state.rotate(this.rotation));
+         if (state == null) {
+            return;
+         }
+         BlockPos pos = this.at(u, dy, v);
+         // the palace-gate camps leave the palace's own walls, gatehouse and towers alone
+         if (this.size == Camps.Size.GATE && Palace.claims(pos.getX(), pos.getZ())) {
+            return;
+         }
+         this.blocks.put(pos.asLong(), (this.mirror ? state.mirror(Mirror.FRONT_BACK) : state).rotate(this.rotation));
       }
 
       private BlockState get(int u, int dy, int v) {
@@ -309,63 +688,90 @@ public final class CampBuild {
          return Math.sqrt(u * u + v * v);
       }
 
-      private static boolean entrance(int u, int v) {
-         return v > 0 && Math.abs(u) <= 2;
+      private boolean entrance(int u, int v) {
+         return v > 0 && Math.abs(u) <= (this.size == Camps.Size.SMALL ? 1 : 2);
       }
 
-      // -- ground: trampled where feet go, clean grass where they do not
+      private static BlockState axis(BlockState log, Direction.Axis axis) {
+         return log.hasProperty(RotatedPillarBlock.AXIS) ? log.setValue(RotatedPillarBlock.AXIS, axis) : log;
+      }
+
+      /** True for ground a plant can stand on. Snow can lie on anything. */
+      private static boolean holds(BlockState plant, BlockState ground) {
+         if (plant.getBlock() instanceof SnowLayerBlock) {
+            return !ground.is(Blocks.ICE) && !ground.is(Blocks.PACKED_ICE);
+         }
+         return ground.is(Blocks.GRASS_BLOCK) || ground.is(Blocks.DIRT) || ground.is(Blocks.COARSE_DIRT) || ground.is(Blocks.PODZOL)
+               || ground.is(Blocks.ROOTED_DIRT) || ground.is(Blocks.MOSS_BLOCK) || ground.is(Blocks.MUD);
+      }
+
+      /** A plant (or snow) on top of (u, dy, v) if it can stand there. */
+      private void plant(int u, int dy, int v, BlockState plant) {
+         BlockState ground = this.get(u, dy, v);
+         if (plant != null && ground != null && holds(plant, ground) && this.free(u, dy + 1, v)) {
+            this.set(u, dy + 1, v, plant);
+         }
+      }
+
+      // -- ground: trampled where feet go, clean where they do not
 
       private void ground() {
-         for (int u = -REACH; u <= REACH; u++) {
-            for (int v = -REACH; v <= REACH; v++) {
+         int r = this.reach;
+         for (int u = -r; u <= r; u++) {
+            for (int v = -r; v <= r; v++) {
                double d = dist(u, v);
-               if (d > REACH + 0.5) {
+               if (d > r + 0.5) {
                   continue;
                }
                for (int dy = 1; dy <= 14; dy++) {
                   this.set(u, dy, v, AIR);
                }
-               this.set(u, -1, v, DIRT);
+               this.set(u, -1, v, this.s.under);
                double worn = this.patch(u, v, 4.5, 301);
                BlockState top;
-               if (Math.abs(u) <= 1 && v >= 2 && d <= 19.5 || Math.abs(u) == 2 && v >= 3 && d <= 19.5 && worn < 0.2) {
-                  top = PATH; // the avenue from the entrance to the waygate
-               } else if (d <= 14.5 && (worn < -0.25 || dist(u, v - 6) < 4.0)) {
-                  top = (this.hash(u, 0, v) & 3) == 0 ? ROOTED : COARSE;
-               } else if (d <= 14.5 && worn > 0.45) {
-                  top = PODZOL;
+               boolean gateRoad = this.size == Camps.Size.GATE && Math.abs(u) <= 1 && v <= -2;
+               if (Math.abs(u) <= 1 && v >= 2 && d <= r - 0.5 || Math.abs(u) == 2 && v >= 3 && d <= r - 0.5 && worn < 0.2 || gateRoad) {
+                  top = (this.hash(u, 3, v) % 4 == 0) ? this.s.pathAlt : this.s.path; // the avenue from the entrance to the waygate
+               } else if (d <= this.inner && (worn < -0.25 || dist(u, v - 6) < 4.0)) {
+                  top = (this.hash(u, 0, v) & 3) == 0 ? this.s.trodB : this.s.trodA;
+               } else if (d <= this.inner && worn > 0.45) {
+                  top = this.s.patch;
                } else {
-                  top = GRASS;
+                  top = this.s.top;
                }
                this.set(u, 0, v, top);
-               // Verdant: moss and ferns where nobody walks, under the palisade and between the tents
-               if (top == GRASS && d > 11.5 && d <= 14.5 && (this.hash(u, 1, v) % 7) == 0) {
-                  this.set(u, 1, v, (this.hash(u, 2, v) & 1) == 0 ? MOSS_CARPET : FERN);
+               // plants where nobody walks: under the wall and between the tents, and all round outside
+                              boolean walled = this.size == Camps.Size.LARGE || this.size == Camps.Size.GATE;
+                              if (d > this.inner - 3 && (!walled || d <= this.inner) && (this.hash(u, 1, v) % 7) == 0) {
+                  this.plant(u, 0, v, (this.hash(u, 2, v) & 1) == 0 ? this.s.floraA : this.s.floraB);
                }
             }
          }
       }
 
-      // -- the earth bank: two blocks high under the palisade, a grassy berm below it, then a wet ditch with a
-      //    causeway at the entrance. No bare dirt faces: every step is one block, and grass and ferns cover the berm.
+      // -- the earth bank (large camps): two blocks high under the palisade, a berm below it, then the ditch with a
+      //    causeway at the entrance. No bare dirt faces: every step is one block, and the berm is grown over.
 
-      /** True in the stretch where the palisade has been broken down (back left). */
-      private static boolean breach(int u, int v) {
+      /** True in the stretch where the wall has been broken down. */
+      private boolean breach(int u, int v) {
          double angle = Math.toDegrees(Math.atan2(v, u));
-         return angle > -150 && angle < -128;
+         return Math.abs(angle - this.breachAt) < 11;
       }
 
-      /** The height of the ground made by the bank and ditch at (u, v): 2 on the bank, 1 on the berm, -1 in the ditch. */
-      private static int bankTop(int u, int v) {
+      /** The height of the ground the bank and ditch make at (u, v): 2 on the bank, 1 on the step and berm, -1 in the ditch. */
+      private int bankTop(int u, int v) {
+         if (this.size != Camps.Size.LARGE) {
+            return 0;
+         }
          double d = dist(u, v);
-         if (entrance(u, v) || d <= 13.5) {
+         if (this.entrance(u, v) || d <= 13.5) {
             return 0;
          }
          if (d <= 14.5) {
-            return 1; // a grassy step inside, so the bank shows no two-block dirt face to the camp
+            return 1; // a step inside, so the bank shows no two-block face to the camp
          }
          if (d <= 16.5) {
-            return breach(u, v) ? 1 : 2;
+            return this.breach(u, v) ? 1 : 2;
          }
          if (d <= 17.5) {
             return 1;
@@ -374,116 +780,247 @@ public final class CampBuild {
       }
 
       private void bank() {
-         for (int u = -REACH; u <= REACH; u++) {
-            for (int v = -REACH; v <= REACH; v++) {
+         for (int u = -this.reach; u <= this.reach; u++) {
+            for (int v = -this.reach; v <= this.reach; v++) {
                double d = dist(u, v);
-               if (entrance(u, v) || d <= 13.5 || d > 20.0) {
+               if (this.entrance(u, v) || d <= 13.5 || d > 20.0) {
                   continue;
                }
-               int top = bankTop(u, v);
+               int top = this.bankTop(u, v);
                if (top > 0) {
                   for (int dy = 0; dy < top; dy++) {
-                     this.set(u, dy, v, DIRT);
+                     this.set(u, dy, v, this.s.under);
                   }
                   boolean worn = this.patch(u, v, 3, 302) > 0.35;
-                  this.set(u, top, v, d <= 15.0 && worn ? COARSE : GRASS);
-                  // the berm and the bank's outer edge grown over: grass and ferns hide the step
+                  this.set(u, top, v, d <= 15.0 && worn ? this.s.trodA : this.s.bankTop);
                   if (d > 16.0 && (this.hash(u, 7, v) % 3) != 0) {
-                     this.set(u, top + 1, v, (this.hash(u, 8, v) % 3) == 0 ? FERN : SHORT_GRASS);
+                     this.plant(u, top, v, (this.hash(u, 8, v) % 3) == 0 ? this.s.tuftB : this.s.tuftA);
                   }
                } else {
-                  // the ditch: standing water and bog, mud under it
-                  this.set(u, 0, v, AIR);
+                  // the ditch: standing water (or ice) and bog, or dry where the land is dry
+                                    this.set(u, 0, v, AIR);
+                                    this.set(u, 1, v, AIR);
                   boolean bog = this.patch(u, v, 3.5, 303) > 0.25;
-                  this.set(u, -1, v, bog ? MUD : WATER);
-                  this.set(u, -2, v, MUD);
-                  if (!bog && this.hash(u, 9, v) % 11 == 0) {
-                     this.set(u, 0, v, LILY);
+                  this.set(u, -1, v, bog || this.s.ditch == null ? (bog ? this.s.bog : this.s.bed) : this.s.ditch);
+                  this.set(u, -2, v, this.s.bed);
+                  if (!bog && this.s.ditch != null && this.s.ditchFlora != null && this.hash(u, 9, v) % 11 == 0) {
+                     this.set(u, 0, v, this.s.ditchFlora);
                   } else if (bog && this.hash(u, 9, v) % 4 == 0) {
-                     this.set(u, 0, v, FERN);
+                     this.plant(u, -1, v, this.s.floraB);
                   }
                }
             }
          }
       }
 
-      // -- the palisade on the bank: logs in runs of one kind (fresh, stripped, dark old wood), uneven tops cut to a
-      //    point or a slant, taller posts standing proud of the wall on its outer face, and one stretch broken down
+      // -- the palisade: logs in runs of one kind (fresh, stripped, old wood), uneven tops cut to a point or a slant,
+      //    taller posts standing proud of the wall on its outer face, and one stretch broken down
 
-      private void palisade() {
-         for (int u = -REACH; u <= REACH; u++) {
-            for (int v = -REACH; v <= REACH; v++) {
+      private void palisade(double from, double to) {
+         boolean large = this.size == Camps.Size.LARGE;
+         for (int u = -this.reach; u <= this.reach; u++) {
+            for (int v = -this.reach; v <= this.reach; v++) {
                double d = dist(u, v);
-               if (d <= 15.0 || d > 16.0 || entrance(u, v) || Math.abs(Math.abs(u) - 4) <= 1 && v >= 13) {
+               if (d <= from || d > to || this.entrance(u, v) || large && Math.abs(Math.abs(u) - 4) <= 1 && v >= 13
+                     || !large && Math.abs(u) == 3 && v > 0) {
                   continue;
                }
                int h = this.hash(u, 0, v);
-               int base = bankTop(u, v) + 1;
-               if (breach(u, v)) {
-                  // broken: stumps, and the rest lying outward over the bank
+               int base = this.bankTop(u, v) + 1;
+               if (this.breach(u, v)) {
+                  // broken: stumps, and the rest lying outward
                   if (h % 3 == 0) {
-                     this.set(u, base, v, STRIPPED);
+                     this.set(u, base, v, this.s.logAlt);
                   }
                   continue;
                }
                // runs of one wood, about four logs long, so the wall reads as built in stages and mended
                double run = this.patch(u, v, 5.0, 304);
-               BlockState log = run > 0.35 ? DARK_LOG : run < -0.3 ? STRIPPED : LOG;
-               int height = 3 + (h % 3 == 0 ? 1 : 0) + (h % 7 == 0 ? 1 : 0) - (h % 13 == 0 ? 1 : 0);
+               BlockState log = run > 0.35 ? this.s.logOld : run < -0.3 ? this.s.logAlt : this.s.log;
+               int height = (large ? 3 : 2) + (h % 3 == 0 ? 1 : 0) + (h % 7 == 0 ? 1 : 0) - (h % 13 == 0 ? 1 : 0);
                for (int dy = base; dy < base + height; dy++) {
                   this.set(u, dy, v, log);
                }
-               // the top: most cut to a point, some slanted outward, a few left blunt
                int cap = h % 5;
                if (cap <= 2) {
-                  this.set(u, base + height, v, FENCE);
+                  this.set(u, base + height, v, this.s.fence);
                } else if (cap == 3) {
-                  this.set(u, base + height, v, STAIRS.setValue(StairBlock.FACING, facingTowards(-u, -v)));
+                  this.set(u, base + height, v, this.s.stairs.setValue(StairBlock.FACING, facingTowards(-u, -v)));
                }
             }
          }
          // posts standing proud of the wall on its outer face, every 20 degrees: a rhythm and some depth
+         double out = to + 0.6;
          for (int i = 10; i < 360; i += 20) {
             double a = Math.toRadians(i);
-            int u = (int) Math.round(Math.cos(a) * 16.6), v = (int) Math.round(Math.sin(a) * 16.6);
-            if (entrance(u, v) || breach(u, v) || Math.abs(Math.abs(u) - 4) <= 2 && v >= 12) {
+            int u = (int) Math.round(Math.cos(a) * out), v = (int) Math.round(Math.sin(a) * out);
+            if (this.entrance(u, v) || this.breach(u, v) || Math.abs(Math.abs(u) - 4) <= 2 && v >= to - 4) {
                continue;
             }
-            int base = bankTop(u, v) + 1;
-            for (int dy = base; dy <= 6; dy++) {
-               this.set(u, dy, v, DARK_LOG);
+            int base = this.bankTop(u, v) + 1, top = large ? 6 : 4;
+            for (int dy = base; dy <= top; dy++) {
+               this.set(u, dy, v, this.s.logOld);
             }
-            // a tall point, above the wall's line
-            this.set(u, 7, v, FENCE);
-            this.set(u, 8, v, FENCE);
+            this.set(u, top + 1, v, this.s.fence);
+            this.set(u, top + 2, v, this.s.fence);
          }
-         // the fallen logs at the breach, lying out across the bank, the berm and the ditch
-         this.fallen(-11, -11, -13, -15, 4);
-         this.fallen(-9, -12, -10, -16, 5);
-         // a brace on the inside every few logs, leaning on the bank
+         // the fallen logs at the breach, lying outward across whatever is below the wall
+         this.fallen(this.turn(-11, -11), this.turn(-13, -15), large ? 4 : 3);
+         this.fallen(this.turn(-9, -12), this.turn(-10, -16), large ? 5 : 3);
+         // a brace on the inside every few logs
+         double brace = from - 0.8;
          for (int i = 0; i < 360; i += 20) {
             double a = Math.toRadians(i);
-            int u = (int) Math.round(Math.cos(a) * 14.2), v = (int) Math.round(Math.sin(a) * 14.2);
-                        int b = bankTop(u, v) + 1;
-                        if (!entrance(u, v) && v < 12 && !breach(u, v) && this.free(u, b, v)) {
-                              this.set(u, b, v, STAIRS.setValue(StairBlock.FACING, facingTowards(-u, -v).getOpposite()));
-                              this.set(u, b + 1, v, FENCE);
+            int u = (int) Math.round(Math.cos(a) * brace), v = (int) Math.round(Math.sin(a) * brace);
+            int b = this.bankTop(u, v) + 1;
+            if (!this.entrance(u, v) && v < brace - 2 && !this.breach(u, v) && this.free(u, b, v)) {
+               this.set(u, b, v, this.s.stairs.setValue(StairBlock.FACING, facingTowards(-u, -v).getOpposite()));
+               this.set(u, b + 1, v, this.s.fence);
             }
          }
       }
 
-      private void fallen(int u0, int v0, int u1, int v1, int dy) {
-         int steps = Math.max(Math.abs(u1 - u0), Math.abs(v1 - v0));
+      /**
+       * A point drawn for Verdant Mouth's breach (at -139 degrees), turned to this camp's breach and scaled to its wall.
+       */
+      private int[] turn(int u, int v) {
+         double a = Math.toRadians(this.breachAt + 139), scale = this.size == Camps.Size.MEDIUM ? 13.0 / 15.5 : 1.0;
+         double ru = (u * Math.cos(a) - v * Math.sin(a)) * scale, rv = (u * Math.sin(a) + v * Math.cos(a)) * scale;
+         return new int[] {(int) Math.round(ru), (int) Math.round(rv)};
+      }
+
+      private void fallen(int[] from, int[] to, int dy) {
+         int u0 = from[0], v0 = from[1], u1 = to[0], v1 = to[1];
+         int steps = Math.max(1, Math.max(Math.abs(u1 - u0), Math.abs(v1 - v0)));
          boolean alongU = Math.abs(u1 - u0) >= Math.abs(v1 - v0);
-         BlockState log = STRIPPED.setValue(RotatedPillarBlock.AXIS, alongU ? Direction.Axis.X : Direction.Axis.Z);
+         BlockState log = axis(this.s.logAlt, alongU ? Direction.Axis.X : Direction.Axis.Z);
          for (int i = 0; i <= steps; i++) {
             int u = u0 + (u1 - u0) * i / steps, v = v0 + (v1 - v0) * i / steps;
-            int ground = bankTop(u, v) + 1;
+            if (dist(u, v) > this.reach) {
+               continue;
+            }
+            int ground = this.bankTop(u, v) + 1;
             this.set(u, Math.max(ground, dy - i), v, log);
          }
       }
 
-      // -- two gate towers and the lintel between them, where the garrison's banners hang
+      // -- the edge camps' ring of sharpened stakes, low, with gaps, one stretch knocked flat
+
+      private void stakeRing() {
+         for (int u = -this.reach; u <= this.reach; u++) {
+            for (int v = -this.reach; v <= this.reach; v++) {
+               double d = dist(u, v);
+               if (d <= 9.5 || d > 10.5 || this.entrance(u, v)) {
+                  continue;
+               }
+               int h = this.hash(u, 0, v);
+               if (this.breach(u, v)) {
+                  if (h % 4 == 0) {
+                     this.set(u, 1, v, axis(this.s.logAlt, Math.abs(u) > Math.abs(v) ? Direction.Axis.Z : Direction.Axis.X));
+                  }
+                  continue;
+               }
+               if (h % 4 == 0) {
+                  continue; // a gap
+               }
+               double run = this.patch(u, v, 4.0, 305);
+               BlockState log = run > 0.3 ? this.s.logOld : this.s.log;
+               int height = 1 + (h % 3 == 0 ? 1 : 0);
+               for (int dy = 1; dy <= height; dy++) {
+                  this.set(u, dy, v, log);
+               }
+               this.set(u, height + 1, v, this.s.fence);
+            }
+         }
+         // two tall posts flank the way in, with the garrison's banners on top
+         for (int side = -1; side <= 1; side += 2) {
+            for (int dy = 1; dy <= 3; dy++) {
+               this.set(2 * side, dy, 10, this.s.logOld);
+            }
+            this.poleBanners.add(this.at(2 * side, 4, 10));
+            // and stakes for trophies a little way out
+            this.set(3 * side, 1, 12, this.s.fence);
+            this.set(3 * side, 2, 12, this.s.fence);
+            this.stakes.add(this.at(3 * side, 3, 12));
+         }
+      }
+
+      // -- the middle camps' gate: two tall posts and a lintel in the palisade, the banners hanging from it
+
+      private void plainGate() {
+         for (int side = -1; side <= 1; side += 2) {
+            for (int dy = 1; dy <= 6; dy++) {
+               this.set(3 * side, dy, 13, this.s.logOld);
+            }
+            this.set(3 * side, 7, 13, this.s.fence);
+            this.set(3 * side, 8, 13, this.s.fence);
+            // stakes for trophies outside
+            this.set(3 * side, 1, 15, this.s.fence);
+            this.set(3 * side, 2, 15, this.s.fence);
+            this.stakes.add(this.at(3 * side, 3, 15));
+         }
+         for (int u = -2; u <= 2; u++) {
+            this.set(u, 6, 13, axis(this.s.beam, Direction.Axis.X));
+         }
+         for (int u = -1; u <= 1; u += 2) {
+            this.wallBanners.add(this.at(u, 5, 14));
+         }
+         // the gate's one leaf, fallen inward across the path
+         for (int v = 10; v <= 11; v++) {
+            for (int u = 0; u <= 1; u++) {
+               this.set(u, 1, v, this.s.trapdoor);
+            }
+         }
+      }
+
+      // -- the palace-gate camps' wall: pale stone, four high, merlons along the top, timber posts proud of it,
+      //    one stretch fallen in a spill of rubble, and an opening at the back onto the palace's own road
+
+      private void stoneWall() {
+         for (int u = -this.reach; u <= this.reach; u++) {
+            for (int v = -this.reach; v <= this.reach; v++) {
+               double d = dist(u, v);
+               if (d <= 15.0 || d > 16.0 || this.entrance(u, v) || Math.abs(Math.abs(u) - 4) <= 1 && v >= 13 || v < 0 && Math.abs(u) <= 3) {
+                  continue;
+               }
+               int h = this.hash(u, 0, v);
+               boolean pale = this.patch(u, v, 4.0, 306) > -0.2;
+               if (this.breach(u, v)) {
+                  // fallen: a course or two left, the rest lying as rubble in front
+                  if (h % 2 == 0) {
+                     this.set(u, 1, v, this.s.wallB);
+                  }
+                  continue;
+               }
+               for (int dy = 1; dy <= 4; dy++) {
+                  this.set(u, dy, v, (dy == 1 || !pale) ? this.s.wallB : this.s.wallA);
+               }
+               this.set(u, 5, v, h % 2 == 0 ? this.s.wallA : this.s.wallCap);
+            }
+         }
+         // rubble spilt outward from the fallen stretch
+         for (int k = 0; k < 9; k++) {
+            double a = Math.toRadians(this.breachAt + (k - 4) * 2.4);
+            double r = 16.5 + (k * 7 % 3);
+            int u = (int) Math.round(Math.cos(a) * r), v = (int) Math.round(Math.sin(a) * r);
+            this.set(u, 1, v, k % 3 == 0 ? this.s.wallB : this.s.wallCap);
+         }
+         // timber posts proud of the stone every 20 degrees, as if a hoarding once ran along the top
+         for (int i = 10; i < 360; i += 20) {
+            double a = Math.toRadians(i);
+            int u = (int) Math.round(Math.cos(a) * 16.6), v = (int) Math.round(Math.sin(a) * 16.6);
+            if (this.entrance(u, v) || this.breach(u, v) || Math.abs(Math.abs(u) - 4) <= 2 && v >= 12 || v < 0 && Math.abs(u) <= 4) {
+               continue;
+            }
+            for (int dy = 1; dy <= 6; dy++) {
+               this.set(u, dy, v, this.s.log);
+            }
+            this.set(u, 7, v, this.s.fence);
+         }
+      }
+
+      // -- two gate towers: a closed base (timber, or pale stone at the palace), a platform jutting a block all round
+      //    on corbels, a railing, a steep roof with wide eaves and a pole; a walkway between them over the entrance
 
       /** The stair for a pyramid roof's ring cell at (du, dv) round its centre: high side inward, corners as outer corners. */
       private static BlockState roofStair(BlockState stairs, int du, int dv) {
@@ -494,93 +1031,82 @@ public final class CampBuild {
          return stairs.setValue(StairBlock.FACING, Math.abs(du) > Math.abs(dv) ? facingTowards(-du, 0) : facingTowards(0, -dv));
       }
 
-      /**
-       * Two timber gate towers on the bank: a closed base of dark posts and stripped-log walls, a fighting platform at
-       * {@code P} jutting out one block all round on corbels, a railing, and a steep pyramid roof with wide eaves and a
-       * flag pole. A walkway on a dark beam joins the two platforms over the entrance; the banners hang from the beam.
-       */
-      private void towers() {
+      private void towers(boolean stone) {
          final int P = 6;
          for (int side = -1; side <= 1; side += 2) {
             int cu = 4 * side, cv = 15;
-            // the base: dark corner posts, walls of upright stripped logs, the floor of the platform on top
             for (int du = -1; du <= 1; du++) {
                for (int dv = -1; dv <= 1; dv++) {
                   int u = cu + du, v = cv + dv;
                   boolean corner = du != 0 && dv != 0;
                   for (int dy = 0; dy <= 2; dy++) {
-                     this.set(u, dy, v, dy == 0 ? COARSE : DIRT);
+                     this.set(u, dy, v, dy == 0 ? this.s.trodA : this.s.under);
                   }
                   for (int dy = 1; dy < P; dy++) {
-                                          this.set(u, dy, v, corner ? DARK_LOG : du == 0 && dv == 0 ? AIR : dy == P - 2 ? STRIPPED_DARK.setValue(RotatedPillarBlock.AXIS, du == 0 ? Direction.Axis.X : Direction.Axis.Z) : STRIPPED);
+                     BlockState wall;
+                     if (du == 0 && dv == 0) {
+                        wall = AIR;
+                     } else if (stone) {
+                        wall = corner ? this.s.wallB : dy == P - 2 ? axis(this.s.beam, du == 0 ? Direction.Axis.X : Direction.Axis.Z) : this.s.wallA;
+                     } else {
+                        wall = corner ? this.s.logOld : dy == P - 2 ? axis(this.s.beam, du == 0 ? Direction.Axis.X : Direction.Axis.Z) : this.s.logAlt;
+                     }
+                     this.set(u, dy, v, wall);
                   }
                }
             }
-            // a timber footing down to the ditch in front of the tower and along the gateway, so the cut through the
-            // bank shows wood, not dirt
-            for (int du = -1; du <= 1; du++) {
-               for (int dy = -1; dy <= 2; dy++) {
-                  this.set(cu + du, dy, 17, du == 0 ? STRIPPED : DARK_LOG);
+            if (!stone) {
+               // a timber footing down to the ditch in front of the tower and along the gateway
+               for (int du = -1; du <= 1; du++) {
+                  for (int dy = -1; dy <= 2; dy++) {
+                     this.set(cu + du, dy, 17, du == 0 ? this.s.logAlt : this.s.logOld);
+                  }
+               }
+               for (int dy = -1; dy <= 1; dy++) {
+                  this.set(3 * side, dy, 18, this.s.beam);
                }
             }
-            for (int dy = -1; dy <= 1; dy++) {
-               this.set(3 * side, dy, 18, STRIPPED_DARK);
-            }
-            // corbels under the jutting platform: upside-down stairs, three to a side
             for (int du = -2; du <= 2; du++) {
                for (int dv = -2; dv <= 2; dv++) {
                   int ring = Math.max(Math.abs(du), Math.abs(dv));
-                  if (ring == 2) {
-                     boolean corner = Math.abs(du) == 2 && Math.abs(dv) == 2;
-                     if (!corner) {
-                        this.set(cu + du, P - 1, cv + dv, roofStair(STAIRS, du, dv).setValue(StairBlock.HALF, Half.TOP));
-                     }
+                  boolean corner = Math.abs(du) == 2 && Math.abs(dv) == 2;
+                  if (ring == 2 && !corner) {
+                     this.set(cu + du, P - 1, cv + dv, roofStair(this.s.stairs, du, dv).setValue(StairBlock.HALF, Half.TOP));
                   }
                   if (ring <= 2) {
-                     this.set(cu + du, P, cv + dv, PLANKS);
+                     this.set(cu + du, P, cv + dv, this.s.planks);
                   }
-                  // the railing round the platform, posts at the corners carrying the roof
                   if (ring == 2) {
-                     boolean corner = Math.abs(du) == 2 && Math.abs(dv) == 2;
-                                          // open where the walkway over the gate comes in
-                                          this.set(cu + du, P + 1, cv + dv, Math.abs(cu + du) <= 2 && dv == 0 ? AIR : FENCE);
-                     if (corner) {
-                        this.set(cu + du, P + 2, cv + dv, FENCE);
-                     } else {
-                        this.set(cu + du, P + 2, cv + dv, AIR);
-                     }
+                     this.set(cu + du, P + 1, cv + dv, Math.abs(cu + du) <= 2 && dv == 0 ? AIR : this.s.fence);
+                     this.set(cu + du, P + 2, cv + dv, corner ? this.s.fence : AIR);
                   }
                }
             }
-            // the roof: eaves a block wider than the platform, rising in three rings to a capped peak and a pole
             for (int du = -3; du <= 3; du++) {
                for (int dv = -3; dv <= 3; dv++) {
                   int ring = Math.max(Math.abs(du), Math.abs(dv));
                   if (ring >= 1) {
-                     this.set(cu + du, P + 3 + (3 - ring), cv + dv, roofStair(ring == 3 ? STAIRS : DARK_STAIRS, du, dv));
+                     this.set(cu + du, P + 3 + (3 - ring), cv + dv, roofStair(ring == 3 ? this.s.stairs : this.s.roofUpper, du, dv));
                   }
                }
             }
-            this.set(cu, P + 6, cv, PLANKS);
-            this.set(cu, P + 7, cv, FENCE);
-            this.set(cu, P + 8, cv, FENCE);
-            // lanterns hung under the jutting front corners
-            for (int s = -1; s <= 1; s += 2) {
-               this.set(cu + 2 * s, P - 1, cv + 2, LANTERN.setValue(net.minecraft.world.level.block.LanternBlock.HANGING, true));
+            this.set(cu, P + 6, cv, this.s.planks);
+            this.set(cu, P + 7, cv, this.s.fence);
+            this.set(cu, P + 8, cv, this.s.fence);
+            for (int k = -1; k <= 1; k += 2) {
+               this.set(cu + 2 * k, P - 1, cv + 2, LANTERN.setValue(net.minecraft.world.level.block.LanternBlock.HANGING, true));
             }
-            // the ladder up the inner face, through a hatch in the platform
             for (int dy = 1; dy < P; dy++) {
                this.set(cu, dy, cv - 2, Blocks.LADDER.defaultBlockState().setValue(net.minecraft.world.level.block.LadderBlock.FACING, Direction.NORTH));
             }
-            this.set(cu, P, cv - 2, TRAPDOOR.setValue(TrapDoorBlock.OPEN, true).setValue(TrapDoorBlock.FACING, Direction.NORTH).setValue(TrapDoorBlock.HALF, Half.TOP));
+            this.set(cu, P, cv - 2, this.s.trapdoor.setValue(TrapDoorBlock.OPEN, true).setValue(TrapDoorBlock.FACING, Direction.NORTH).setValue(TrapDoorBlock.HALF, Half.TOP));
          }
-         // the walkway over the entrance: a dark beam, planks on it, a railing each side
          for (int u = -2; u <= 2; u++) {
-            this.set(u, P - 1, 15, STRIPPED_DARK.setValue(RotatedPillarBlock.AXIS, Direction.Axis.X));
-            this.set(u, P, 15, PLANKS);
+            this.set(u, P - 1, 15, axis(this.s.beam, Direction.Axis.X));
+            this.set(u, P, 15, this.s.planks);
             for (int dv = -1; dv <= 1; dv += 2) {
-               this.set(u, P, 15 + dv, SLAB.setValue(SlabBlock.TYPE, SlabType.TOP));
-               this.set(u, P + 1, 15 + dv, FENCE);
+               this.set(u, P, 15 + dv, this.s.slab.setValue(SlabBlock.TYPE, SlabType.TOP));
+               this.set(u, P + 1, 15 + dv, this.s.fence);
             }
          }
          for (int u = -1; u <= 1; u += 2) {
@@ -589,17 +1115,19 @@ public final class CampBuild {
          // the gate itself is gone: one leaf lies on the causeway where it fell
          for (int u = -2; u <= -1; u++) {
             for (int v = 17; v <= 19; v++) {
-               this.set(u, 1, v, TRAPDOOR);
+               this.set(u, 1, v, this.s.trapdoor);
             }
          }
-         // stakes rising from the ditch beside the causeway, for the garrison's trophies
+         // stakes for the garrison's trophies beside the causeway (rising out of the ditch where there is one)
          for (int side = -1; side <= 1; side += 2) {
             int u = 3 * side, v = 19;
-            this.set(u, -2, v, MUD);
-            this.set(u, -1, v, FENCE.setValue(BlockStateProperties.WATERLOGGED, true));
-            for (int dy = 0; dy <= 2; dy++) {
-               this.set(u, dy, v, FENCE);
+            if (!stone) {
+               this.set(u, -2, v, this.s.bed);
+               this.set(u, -1, v, this.s.ditch != null && this.s.ditch.is(Blocks.WATER) ? this.s.fence.setValue(BlockStateProperties.WATERLOGGED, true) : this.s.fence);
+               this.set(u, 0, v, this.s.fence);
             }
+            this.set(u, 1, v, this.s.fence);
+            this.set(u, 2, v, this.s.fence);
             this.stakes.add(this.at(u, 3, v));
          }
       }
@@ -622,13 +1150,10 @@ public final class CampBuild {
             for (int dy = 2; dy <= 5; dy++) {
                this.set(u, dy, 0, dy == 3 ? RUNE : TUFF_BRICKS);
             }
-            // feet of the pillars
             this.set(u, 1, -1, TUFF_STAIRS.setValue(StairBlock.FACING, Direction.SOUTH));
             this.set(u, 1, 1, TUFF_STAIRS.setValue(StairBlock.FACING, Direction.NORTH));
             this.set(u + side, 1, 0, TUFF_STAIRS.setValue(StairBlock.FACING, facingTowards(-side, 0)));
-            // the opening's upper corners rounded off
             this.set(side, 5, 0, TUFF_STAIRS.setValue(StairBlock.FACING, facingTowards(side, 0)).setValue(StairBlock.HALF, Half.TOP));
-            // the lintel's flared ends, and a cold brazier on each
             this.set(3 * side, 6, 0, TUFF_STAIRS.setValue(StairBlock.FACING, facingTowards(-side, 0)).setValue(StairBlock.HALF, Half.TOP));
             this.set(2 * side, 7, 0, COLD_BRAZIER);
             this.braziers.add(this.at(2 * side, 7, 0));
@@ -646,8 +1171,7 @@ public final class CampBuild {
 
       // -- a sunken hearth in front of the waygate, logs to sit on either side
 
-      private void hearth() {
-         int hv = 6;
+      private void hearth(int hv) {
          for (int du = -1; du <= 1; du++) {
             for (int dv = -1; dv <= 1; dv++) {
                if (du == 0 && dv == 0) {
@@ -655,9 +1179,9 @@ public final class CampBuild {
                   this.set(0, -1, hv, STONE);
                } else {
                   int h = this.hash(du, 0, hv + dv);
-                  this.set(du, 0, hv + dv, h % 3 == 0 ? MOSSY_COBBLE : COBBLE);
+                  this.set(du, 0, hv + dv, h % 3 == 0 ? this.s.hearthB : this.s.hearthA);
                   if (du == 0 || dv == 0) {
-                     this.set(du, 1, hv + dv, COBBLE_SLAB);
+                     this.set(du, 1, hv + dv, this.s.hearthSlab);
                   }
                }
             }
@@ -665,12 +1189,12 @@ public final class CampBuild {
          this.hearth = this.at(0, 0, hv);
          for (int side = -1; side <= 1; side += 2) {
             for (int v = hv - 1; v <= hv + 1; v++) {
-               this.set(3 * side, 1, v, STRIPPED.setValue(RotatedPillarBlock.AXIS, Direction.Axis.Z));
+               this.set(3 * side, 1, v, axis(this.s.logAlt, Direction.Axis.Z));
             }
          }
       }
 
-      // -- a canvas tent: a true slope of stairs (aged canvas), a slab ridge, poles at both ends
+      // -- a canvas tent: a true slope of stairs, a ridge that sags between its poles, the ends framed in timber
 
       /** The stair facing that puts a roof stair's high side towards the ridge, for a strip w off the ridge line. */
       private static Direction inward(boolean along, int w) {
@@ -692,45 +1216,39 @@ public final class CampBuild {
             for (int w = -w2; w <= w2; w++) {
                int u = along ? cu + l : cu + w, v = along ? cv + w : cv + l;
                int aw = Math.abs(w);
-               int roof = w2 - aw + 1; // dy of the canvas over this strip
-               // weathered patches of whole blocks, not speckle; the hem along the ground always dirty
+               int roof = w2 - aw + 1;
                boolean worn = aw == w2 || this.patch(u, v, 2.5, 310 + seed) > 0.3;
-               // the gable ends framed in dark timber, so each tent reads as canvas on a frame
                boolean frame = l == -half || l == half;
-               this.set(u, 0, v, COARSE);
+               this.set(u, 0, v, this.s.trodA);
                if (aw > 0) {
-                  this.set(u, roof, v, (frame ? STAIRS : worn ? CLOTH_WORN_STAIRS : CLOTH_STAIRS).setValue(StairBlock.FACING, inward(along, w)));
+                  this.set(u, roof, v, (frame ? this.s.stairs : worn ? this.s.clothWornStairs : this.s.clothStairs).setValue(StairBlock.FACING, inward(along, w)));
                } else {
-                  this.set(u, roof - 1, v, frame ? STRIPPED.setValue(RotatedPillarBlock.AXIS, along ? Direction.Axis.X : Direction.Axis.Z) : worn ? CLOTH_WORN : CLOTH);
-                  // the ridge sags between the poles: no ridge cap mid-way
+                  this.set(u, roof - 1, v, frame ? axis(this.s.logAlt, along ? Direction.Axis.X : Direction.Axis.Z) : worn ? this.s.clothWorn : this.s.cloth);
                   boolean sag = len >= 5 && Math.abs(l) < half - 1;
-                  this.set(u, roof, v, sag ? AIR : frame ? SLAB : worn ? CLOTH_WORN_SLAB : CLOTH_SLAB);
+                  this.set(u, roof, v, sag ? AIR : frame ? this.s.slab : worn ? this.s.clothWornSlab : this.s.clothSlab);
                }
                if (back) {
                   for (int dy = 1; dy < (aw == 0 ? roof - 1 : roof); dy++) {
-                     this.set(u, dy, v, worn ? CLOTH_WORN : CLOTH);
+                     this.set(u, dy, v, worn ? this.s.clothWorn : this.s.cloth);
                   }
                }
                if (torn && (l == 0 || l == 1) && w == -1) {
                   this.set(u, roof, v, AIR);
                }
                if (torn && l == 0 && w == -2) {
-                  // the torn canvas hangs down the side
-                  this.set(u, roof, v, CLOTH_WORN_SLAB);
+                  this.set(u, roof, v, this.s.clothWornSlab);
                }
                if (front && w == 0) {
                   for (int dy = 1; dy < roof - 1; dy++) {
-                     this.set(u, dy, v, FENCE);
+                     this.set(u, dy, v, this.s.fence);
                   }
                }
                if ((front || back) && w == 0) {
-                  // the pole runs up through the ridge, so it stands on something
-                  this.set(u, roof, v, FENCE);
-                  this.set(u, roof + 1, v, FENCE);
+                  this.set(u, roof, v, this.s.fence);
+                  this.set(u, roof + 1, v, this.s.fence);
                }
             }
          }
-         // a bedroll and a barrel inside, cobwebs in one
          int bu = along ? cu : cu - 1, bv = along ? cv - 1 : cv;
          this.set(bu, 1, bv, BROWN_C);
          int ru = along ? cu + (openHigh ? -1 : 1) : cu + 1, rv = along ? cv + 1 : cv + (openHigh ? -1 : 1);
@@ -739,126 +1257,143 @@ public final class CampBuild {
             int wu = along ? cu + (openHigh ? -1 : 1) : cu - 1, wv = along ? cv - 1 : cv + (openHigh ? -1 : 1);
             this.set(wu, 1, wv, COBWEB);
          }
-         // stakes at the four corners, a step out
          for (int a = -1; a <= 1; a += 2) {
-            for (int b = -1; b <= 1; b += 2) {
-               int u = along ? cu + a * half : cu + a * (w2 + 1), v = along ? cv + b * (w2 + 1) : cv + b * half;
-               if (this.free(u, 1, v)) {
-                  this.set(u, 1, v, FENCE);
+            for (int c = -1; c <= 1; c += 2) {
+               int u = along ? cu + a * half : cu + a * (w2 + 1), v = along ? cv + c * (w2 + 1) : cv + c * half;
+               if (this.free(u, 1, v) && dist(u, v) < this.inner) {
+                  this.set(u, 1, v, this.s.fence);
                }
             }
          }
       }
 
-      // -- the elite's command tent at the back: a red pavilion over canvas walls, its banner poles in front
+      // -- the elite's command tent at the back: a pavilion over canvas walls, its banner poles in front
 
-      private void commandTent() {
-         int cv = -10, half = 4, w2 = 3;
+      private void commandTent(int cu, int cv, int half, int w2, boolean awning) {
          for (int u = -half; u <= half; u++) {
             boolean end = Math.abs(u) == half;
             for (int w = -w2; w <= w2; w++) {
                int v = cv + w, aw = Math.abs(w);
-               this.set(u, 0, v, aw <= 2 && !end ? PODZOL : COARSE);
+               this.set(cu + u, 0, v, aw <= 2 && !end ? this.s.patch : this.s.trodA);
                Direction in = w > 0 ? Direction.NORTH : Direction.SOUTH;
                if (aw == w2) {
-                  // canvas walls two high, a doorway in the middle of the front, the red eave over them; dark posts at
-                  // the corners and every two blocks, and a valance of red and white stripes along the top
+                  // canvas walls two high, a doorway in the middle of the front, the eave over them; dark posts at the
+                  // corners and two along each side, and a valance of stripes along the top
                   boolean door = w > 0 && Math.abs(u) <= 1;
-                                    boolean post = !door && Math.abs(u) == 2;
+                  boolean post = !door && Math.abs(u) == 2;
                   for (int dy = 1; dy <= 2; dy++) {
-                     BlockState wall = dy == 2 ? (Math.floorMod(u, 2) == 0 ? PAVILION : CLOTH) : CLOTH;
-                                          this.set(u, dy, v, door ? AIR : post ? STRIPPED_DARK : wall);
+                     BlockState wall = dy == 2 ? (Math.floorMod(u, 2) == 0 ? this.s.pav : this.s.cloth) : this.s.cloth;
+                     this.set(cu + u, dy, v, door ? AIR : post ? this.s.beam : wall);
                   }
                   if (end) {
                      for (int dy = 1; dy <= 3; dy++) {
-                        this.set(u, dy, v, DARK_LOG);
+                        this.set(cu + u, dy, v, this.s.logOld);
                      }
-                     this.set(u, 4, v, FENCE);
+                     this.set(cu + u, 4, v, this.s.fence);
                      continue;
                   }
-                  this.set(u, 3, v, stripe(u, PAVILION_STAIRS, RED_STAIRS).setValue(StairBlock.FACING, in));
+                  this.set(cu + u, 3, v, stripe(u, this.s.pavStairs, this.s.pavAltStairs).setValue(StairBlock.FACING, in));
                } else if (aw > 0) {
-                  int roof = w2 - aw + 3; // 4, 5
-                  this.set(u, roof, v, stripe(u, PAVILION_STAIRS, RED_STAIRS).setValue(StairBlock.FACING, in));
+                  int roof = w2 - aw + 3;
+                  this.set(cu + u, roof, v, stripe(u, this.s.pavStairs, this.s.pavAltStairs).setValue(StairBlock.FACING, in));
                   if (end) {
                      for (int dy = 1; dy < roof; dy++) {
-                        this.set(u, dy, v, CLOTH);
+                        this.set(cu + u, dy, v, this.s.cloth);
                      }
                   }
                } else {
-                  this.set(u, 5, v, PAVILION);
-                  this.set(u, 6, v, stripe(u, PAVILION_SLAB, RED_SLAB));
+                  this.set(cu + u, 5, v, this.s.pav);
+                  this.set(cu + u, 6, v, stripe(u, this.s.pavSlab, this.s.pavAltSlab));
                   if (end) {
                      for (int dy = 1; dy < 5; dy++) {
-                        this.set(u, dy, v, dy == 3 ? Blocks.CHISELED_RED_SANDSTONE.defaultBlockState() : CLOTH);
+                        this.set(cu + u, dy, v, dy == 3 ? this.s.crest : this.s.cloth);
                      }
-                     this.set(u, 6, v, FENCE);
-                     this.set(u, 7, v, FENCE);
+                     this.set(cu + u, 6, v, this.s.fence);
+                     this.set(cu + u, 7, v, this.s.fence);
                   }
                }
             }
          }
-         // inside: a red floor, the map table, barrels
-         for (int u = -2; u <= 2; u++) {
+         for (int u = -(half - 2); u <= half - 2; u++) {
             for (int w = -1; w <= 1; w++) {
-               this.set(u, 1, cv + w, RED_C);
+               this.set(cu + u, 1, cv + w, this.s.carpet);
             }
          }
-         this.set(0, 1, cv - 1, LECTERN.setValue(net.minecraft.world.level.block.LecternBlock.FACING, Direction.SOUTH));
-         this.set(-3, 1, cv - 2, BARREL);
-         this.set(3, 1, cv - 2, BARREL);
-         this.set(3, 2, cv - 2, BARREL.setValue(net.minecraft.world.level.block.BarrelBlock.FACING, Direction.UP));
-         // burnt-down candles on the barrels and the map table's corner
-         this.set(-3, 2, cv - 2, Blocks.WHITE_CANDLE.defaultBlockState().setValue(net.minecraft.world.level.block.CandleBlock.CANDLES, 3));
-         this.set(3, 3, cv - 2, Blocks.WHITE_CANDLE.defaultBlockState().setValue(net.minecraft.world.level.block.CandleBlock.CANDLES, 2));
-         // an awning over the door on two poles: red cloth with a white hem
-         for (int u = -2; u <= 2; u++) {
-            for (int w = w2 + 1; w <= w2 + 2; w++) {
-               boolean hem = w == w2 + 2;
-               this.set(u, 3, cv + w, (hem ? RED_SLAB : PAVILION_SLAB).setValue(SlabBlock.TYPE, SlabType.TOP));
+         this.set(cu, 1, cv - 1, LECTERN.setValue(net.minecraft.world.level.block.LecternBlock.FACING, Direction.SOUTH));
+         this.set(cu - (half - 1), 1, cv - 2, BARREL);
+         this.set(cu + half - 1, 1, cv - 2, BARREL);
+         this.set(cu + half - 1, 2, cv - 2, BARREL.setValue(net.minecraft.world.level.block.BarrelBlock.FACING, Direction.UP));
+         this.set(cu - (half - 1), 2, cv - 2, Blocks.WHITE_CANDLE.defaultBlockState().setValue(CandleBlock.CANDLES, 3));
+         this.set(cu + half - 1, 3, cv - 2, Blocks.WHITE_CANDLE.defaultBlockState().setValue(CandleBlock.CANDLES, 2));
+         if (awning) {
+            for (int u = -2; u <= 2; u++) {
+               for (int w = w2 + 1; w <= w2 + 2; w++) {
+                  boolean hem = w == w2 + 2;
+                  this.set(cu + u, 3, cv + w, (hem ? this.s.pavAltSlab : this.s.pavSlab).setValue(SlabBlock.TYPE, SlabType.TOP));
+               }
             }
-         }
-         for (int side = -1; side <= 1; side += 2) {
-            for (int dy = 1; dy <= 2; dy++) {
-               this.set(2 * side, dy, cv + w2 + 2, FENCE);
+            for (int side = -1; side <= 1; side += 2) {
+               for (int dy = 1; dy <= 2; dy++) {
+                  this.set(cu + 2 * side, dy, cv + w2 + 2, this.s.fence);
+               }
             }
          }
          // the banner poles before the door
          for (int side = -1; side <= 1; side += 2) {
-            int u = 3 * side, v = cv + w2 + 2;
+            int u = 3 * side, v = cv + w2 + (awning ? 2 : 1);
             for (int dy = 1; dy <= 3; dy++) {
-               this.set(u, dy, v, FENCE);
+               this.set(cu + u, dy, v, this.s.fence);
             }
-            this.poleBanners.add(this.at(u, 4, v));
+            this.poleBanners.add(this.at(cu + u, 4, v));
          }
+      }
+
+      /** Alternating stripes along u, as a pavilion's sewn panels. */
+      private static BlockState stripe(int u, BlockState a, BlockState b) {
+         return Math.floorMod(u, 2) == 0 ? a : b;
       }
 
       // -- what an expedition leaves: supplies by the entrance, a cart's load, a weapon rack
 
-      private void props() {
-         // crates and barrels in a stack left of the avenue
-         int[][] crates = {{-5, 11, 1}, {-6, 11, 2}, {-6, 12, 1}, {-5, 12, 0}, {-7, 10, 1}};
+      private void crates(int[][] crates) {
          for (int[] c : crates) {
             for (int dy = 1; dy <= c[2]; dy++) {
-               this.set(c[0], dy, c[1], (this.hash(c[0], dy, c[1]) & 1) == 0 ? BARREL : PLANKS);
+               this.set(c[0], dy, c[1], (this.hash(c[0], dy, c[1]) & 1) == 0 ? BARREL : this.s.planks);
             }
-            this.set(c[0], c[2] + 1, c[1], c[2] > 0 ? TRAPDOOR : AIR);
+            this.set(c[0], c[2] + 1, c[1], c[2] > 0 ? this.s.trapdoor : AIR);
          }
-         // hay for the horses, right of the avenue, and a toppled crate
+      }
+
+      private void props() {
+         this.crates(new int[][] {{-5, 11, 1}, {-6, 11, 2}, {-6, 12, 1}, {-5, 12, 0}, {-7, 10, 1}});
          this.set(5, 1, 11, HAY);
          this.set(6, 1, 11, HAY);
          this.set(6, 2, 11, HAY);
          this.set(6, 1, 12, HAY.setValue(RotatedPillarBlock.AXIS, Direction.Axis.X));
-         this.set(4, 1, 9, TRAPDOOR);
-         // a hitching rail
+         this.set(4, 1, 9, this.s.trapdoor);
          for (int v = 7; v <= 10; v++) {
-            this.set(7, 1, v, FENCE);
+            this.set(7, 1, v, this.s.fence);
          }
-         // a weapon rack beside the command tent: fence posts and a stripped log across
          for (int u = -8; u <= -6; u++) {
-            this.set(u, 1, -11, u == -7 ? AIR : FENCE);
-            this.set(u, 2, -11, STRIPPED.setValue(RotatedPillarBlock.AXIS, Direction.Axis.X));
+            this.set(u, 1, -11, u == -7 ? AIR : this.s.fence);
+            this.set(u, 2, -11, axis(this.s.logAlt, Direction.Axis.X));
          }
+      }
+
+      private void mediumProps() {
+         this.crates(new int[][] {{-4, 9, 1}, {-5, 9, 2}, {-5, 10, 1}, {-4, 10, 0}});
+         this.set(4, 1, 9, HAY);
+         this.set(5, 1, 9, HAY);
+         this.set(5, 2, 9, HAY);
+         for (int u = 8; u <= 10; u++) {
+            this.set(u, 1, -5, u == 9 ? AIR : this.s.fence);
+            this.set(u, 2, -5, axis(this.s.logAlt, Direction.Axis.X));
+         }
+      }
+
+      private void smallProps() {
+         this.crates(new int[][] {{-5, -5, 1}, {-6, -4, 2}, {-6, -5, 1}, {5, -5, 1}});
+         this.set(4, 1, -6, HAY);
       }
 
       /** The horizontal direction pointing along (du, dv) in the camp's own frame. */

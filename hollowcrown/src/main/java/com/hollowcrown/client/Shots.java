@@ -164,9 +164,28 @@ public final class Shots {
    private static View camp(String name, double u, double up, double v, double tu, double ty, double tv) {
       com.hollowcrown.Camps.Camp c = com.hollowcrown.Camps.ALL.get(indexOf("verdant-mouth"));
       return look(name, c.x() + u, up, c.z() + v, c.x() + tu, c.y() + ty, c.z() + tv);
+         }
+
+         /** One view of every camp ("camps-<name>"): from out in front and a little to one side, looking in over the wall. */
+         private static View[] campViews() {
+            java.util.List<View> views = new java.util.ArrayList<>();
+            for (int i = 0; i < com.hollowcrown.Camps.ALL.size(); i++) {
+               com.hollowcrown.Camps.Camp c = com.hollowcrown.Camps.ALL.get(i);
+               int[] f = com.hollowcrown.CampBuild.front(i);
+                        // in a gorge the land in front may stand high: come closer until the camera is over open ground
+                        double out = c.size().reach + 22, side = c.size().reach * 0.6;
+                        while (out > c.size().reach + 4 && com.hollowcrown.Terrain.height((int) (c.x() + f[0] * out - f[1] * side),
+                              (int) (c.z() + f[1] * out + f[0] * side)) > c.y() + 12) {
+                           out -= 2;
+                           side *= 0.9;
+                        }
+               double x = c.x() + f[0] * out - f[1] * side, z = c.z() + f[1] * out + f[0] * side;
+               views.add(look("camps-" + c.name(), x, 15 + c.size().reach * 0.4, z, c.x(), c.y() + 2, c.z()));
+            }
+            return views.toArray(View[]::new);
    }
    /** -Dhollowcrown.shots.only=mtn keeps the views whose names start with that. */
-   private static final View[] VIEWS = java.util.Arrays.stream(ALL_VIEWS)
+      private static final View[] VIEWS = java.util.stream.Stream.concat(java.util.Arrays.stream(ALL_VIEWS), java.util.Arrays.stream(campViews()))
          .filter(view -> view.name.startsWith(System.getProperty("hollowcrown.shots.only", ""))).toArray(View[]::new);
 
    private boolean worldStarted, done;
