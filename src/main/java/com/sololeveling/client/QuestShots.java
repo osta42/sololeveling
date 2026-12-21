@@ -49,7 +49,7 @@ public final class QuestShots {
          new View("9-smithing", "sm_equilibrium", false), new View("10-cooking", "co_feast", false), new View("11-exploring", "ex_raids_all", false),
          new View("12-dragonkind", "dk_all", false)));
       if (Boolean.getBoolean("sololeveling.packshots")) {
-         v.removeIf(view -> !Boolean.getBoolean("sololeveling.packshots.book")); // the book was seen
+         v.removeIf(view -> !view.name().startsWith("grade-") && !Boolean.getBoolean("sololeveling.packshots.book")); // the book was seen
          // the whole pack: graded materials' tooltips (Legendary Tooltips frames) and a placed System Refinery
          v.add(new View("grade-s", "#0", false));
          v.add(new View("grade-a", "#1", false));

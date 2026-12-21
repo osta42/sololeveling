@@ -41,6 +41,8 @@ import org.slf4j.Logger;
  * run/client/screenshots. Along the way it checks the data sync, the + button and the lang file. Then it quits.
  */
 public class ClientSelfTest {
+   /** Where step 924 put the System Refinery (set on the server thread, read two steps later). */
+   private volatile net.minecraft.core.BlockPos refineryAt;
    private static final Logger LOG = LogUtils.getLogger();
    private static final String P = "[solo_leveling clienttest] ";
    private static final String WORLD = "sl-clienttest";
@@ -1162,6 +1164,7 @@ public class ClientSelfTest {
             server.execute(() -> {
                var sp = server.getPlayerList().getPlayers().getFirst();
                var at = sp.blockPosition().south(3);
+               this.refineryAt = at; // the hunter is moved below: check this spot, not one near them
                sp.serverLevel().setBlock(at, com.sololeveling.Refinery.BLOCK.get().defaultBlockState(), 3);
                sp.serverLevel().setBlock(at.east(2), net.minecraft.world.level.block.Blocks.DEEPSLATE_TILES.defaultBlockState(), 3);
                sp.serverLevel().setDayTime(13000L);
@@ -1170,8 +1173,8 @@ public class ClientSelfTest {
             mc.options.hideGui = true;
          }
          case 934 -> {
-            this.check("the Refinery stands in the world", mc.level.getBlockState(mc.player.blockPosition().south(3)).is(com.sololeveling.Refinery.BLOCK.get())
-               || mc.level.getBlockState(mc.player.blockPosition().south(2)).is(com.sololeveling.Refinery.BLOCK.get()), String.valueOf(mc.player.blockPosition()));
+            net.minecraft.core.BlockPos at = this.refineryAt;
+            this.check("the Refinery stands in the world", at != null && mc.level.getBlockState(at).is(com.sololeveling.Refinery.BLOCK.get()), String.valueOf(at));
             shoot(mc, "sl-refinery.png");
          }
          case 940 -> {

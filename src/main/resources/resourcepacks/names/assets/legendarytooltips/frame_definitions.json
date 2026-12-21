@@ -48,8 +48,8 @@
       "endColor": -10853780,
       "bgStartColor": -267906010,
       "bgEndColor": -268236785,
-      "priority": 1001,
-      "selectors": ["^Grade E", "^System tier E"]
+      "priority": 999,
+      "selectors": ["^[E] "]
     },
     {
       "image": "solo_leveling:textures/gui/tooltip_frames.png",
@@ -58,8 +58,8 @@
       "endColor": -13727150,
       "bgStartColor": -267906010,
       "bgEndColor": -268236785,
-      "priority": 1001,
-      "selectors": ["^Grade D", "^System tier D"]
+      "priority": 999,
+      "selectors": ["^[D] "]
     },
     {
       "image": "solo_leveling:textures/gui/tooltip_frames.png",
@@ -68,8 +68,8 @@
       "endColor": -13662544,
       "bgStartColor": -267906010,
       "bgEndColor": -268236785,
-      "priority": 1001,
-      "selectors": ["^Grade C", "^System tier C"]
+      "priority": 999,
+      "selectors": ["^[C] "]
     },
     {
       "image": "solo_leveling:textures/gui/tooltip_frames.png",
@@ -78,8 +78,8 @@
       "endColor": -13742160,
       "bgStartColor": -267906010,
       "bgEndColor": -268236785,
-      "priority": 1001,
-      "selectors": ["^Grade B", "^System tier B"]
+      "priority": 999,
+      "selectors": ["^[B] "]
     },
     {
       "image": "solo_leveling:textures/gui/tooltip_frames.png",
@@ -88,8 +88,8 @@
       "endColor": -8765512,
       "bgStartColor": -267906010,
       "bgEndColor": -268236785,
-      "priority": 1001,
-      "selectors": ["^Grade A", "^System tier A"]
+      "priority": 999,
+      "selectors": ["^[A] "]
     },
     {
       "image": "solo_leveling:textures/gui/tooltip_frames.png",
@@ -98,8 +98,8 @@
       "endColor": -5211630,
       "bgStartColor": -267906010,
       "bgEndColor": -268236785,
-      "priority": 1001,
-      "selectors": ["^Grade S", "^System tier S"]
+      "priority": 999,
+      "selectors": ["^[S] "]
     }
   ]
 }
