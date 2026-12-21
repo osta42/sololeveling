@@ -63,3 +63,10 @@ The owner picked graded materials to build first. Numbers below were left to the
 - **Metal and gem storage blocks: the ore-rich raw look** (vanilla amethyst block, raw iron block): chunky natural masses, each metal its own crystal or nugget shape.
 - **Stations: the crafter / blast furnace look**: working machines with visible parts (vents, gears, grates) on solid modern stone and metal.
 - **Rapier, battleaxe, armour icons: vanilla-sword clarity**, silhouette first: a long thin rapier blade with a swept guard, a big double-bit battleaxe head on a long haft, at vanilla sword and axe detail; armour icons shaded like vanilla iron armour in our colours and trims.
+
+## Built: the texture redo (2026-12-21, sgexpansion branch `art-fixes`, from `art-vanilla-overhaul`)
+- Metal and gem storage blocks on vanilla's raw iron, raw gold, raw copper and amethyst blocks, each metal its own construction, with its own accents (storm glints, embers, void specks, stars; Equilibrium flecked with the four branch colours). The two raw blocks sit lower and duller on their ramps.
+- Infernal Kiln on vanilla's blast furnace (blackstone and iron, the lit mouth burning in two frames); Salvage Grinder on vanilla's crafter (dark steel and muted brass), with toothed rollers in the front opening and the crafter grid as a feed grate. Anvil, crucible and basin keep their vanilla-shaped models.
+- Rapier: a two-pixel needle blade, a solid cross guard, a swept knuckle bow from guard to pommel. Battleaxe: two crescent bits flaring from a narrow socket either side of a long haft, honed edges brightest, a short top spike. The endgame rapiers and battleaxes (Skyforged, Emberheart, Null, Leviathan, Equilibrium) follow the new shapes.
+- Armour icons on vanilla's iron icons in each set's colours, keeping the sets' wings, horns, spikes, fins and trims.
+- Sheets: `docs/shots/sgexpansion/7-redo-metal-blocks.png` to `11-redo-armour-all.png`. The branch merges cleanly with `graded-materials` (checked with git merge-tree). Not seen in a client yet.
