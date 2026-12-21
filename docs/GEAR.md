@@ -70,3 +70,9 @@ The owner picked graded materials to build first. Numbers below were left to the
 - Rapier: a two-pixel needle blade, a solid cross guard, a swept knuckle bow from guard to pommel. Battleaxe: two crescent bits flaring from a narrow socket either side of a long haft, honed edges brightest, a short top spike. The endgame rapiers and battleaxes (Skyforged, Emberheart, Null, Leviathan, Equilibrium) follow the new shapes.
 - Armour icons on vanilla's iron icons in each set's colours, keeping the sets' wings, horns, spikes, fins and trims.
 - Sheets: `docs/shots/sgexpansion/7-redo-metal-blocks.png` to `11-redo-armour-all.png`. The branch merges cleanly with `graded-materials` (checked with git merge-tree). Not seen in a client yet.
+
+## Quiz, round 3 (2026-12-21)
+- **Drop names: a grade title prefix** on S and A materials; lower grades keep the plain name. "Monarch" was the quiz's example, but the pack uses original names only, so S is **Sovereign-Grade** and A **Vanguard-Grade**.
+- **Finished gear from bosses: materials only.** Bosses drop graded materials; all gear is smithed.
+- **Conductive Anvil, Abyssal Crucible, Tidal Basin: redraw all three** in the crafter / blast furnace feel, keeping their shapes.
+- **Built (sgexpansion 2.5.1, branch `grades-art`, self-test 948/0 on the second run; the first run had one flaky Crosscut check):** S materials read "[S] Sovereign-Grade Iron Ingot", A ones "[A] Vanguard-Grade ...", in the grade's colour (tooltip name only). Anvil wound with copper coils and a charged cell, copper rails on its face; crucible in blast-furnace banding with a sculk-lit vent grille; basin walls in sea-stone banding, floor a copper grate over dark water with the sea-glass ring (`docs/shots/sgexpansion/12-redo-anvil-crucible-basin.png`). Note: "Sovereign" also appears in the boss name Hollow Sovereign.
