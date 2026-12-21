@@ -132,3 +132,6 @@ Owner's quiz: build the other 27 at once, edge camps as small overrun outposts, 
 
 ## 2026-12-21: Silent Gear finish, step 2 and the texture redo
 Owner's quiz round 2: boss drops give graded materials only, the rank is the ceiling, materials fit the rank, a new System Refinery (levels + Mana Vial per step, failing more at higher steps, capped at B), a System box for every boss drop, grade-coloured tooltip frames, chest finds like System loot. Built as Solo Leveling 2.32.0 (`claude/gear-grades`, self-test 624/0). Texture quiz: raw-ore metal blocks, crafter/blast furnace stations, vanilla-sword clarity for rapier, battleaxe and armour icons; built on sgexpansion `art-fixes`.
+
+## 2026-12-21: FTB Quests installed, book quizzed
+FTB Quests, Library and Teams installed on the owner's yes (from FTB's Maven, checksums checked). Quiz round 1: the hunter's path plus side books, plain guide look, System rewards on some quests. Answers in `docs/QUESTS.md`.
