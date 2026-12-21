@@ -46,7 +46,16 @@ public final class Camps {
       SIGNS = List.copyOf(signs);
    }
 
+   /** Camps with their real build (CampBuild); the rest keep the placeholder pad until it is approved. */
+   static final java.util.Set<String> BUILT = java.util.Set.of("verdant-mouth");
+   /** How far a built camp reaches from its centre, ditch included; the land is flat to here. */
+   static final int BUILT_REACH = 20;
+
    private Camps() {
+   }
+
+   static boolean built(Camp camp) {
+      return BUILT.contains(camp.name());
    }
 
    private static void add(List<Camp> camps, String name, int r, double a, boolean edge, int route) {
@@ -57,7 +66,9 @@ public final class Camps {
    /** True within `reach` blocks of a camp or a signpost. */
    static boolean near(int x, int z, int reach) {
       for (Camp camp : ALL) {
-         if (Math.abs(x - camp.x) <= reach && Math.abs(z - camp.z) <= reach) {
+         // a built camp covers more ground than the placeholder pad the reaches were chosen for
+         int r = reach + (built(camp) ? BUILT_REACH - 5 : 0);
+         if (Math.abs(x - camp.x) <= r && Math.abs(z - camp.z) <= r) {
             return true;
          }
       }
@@ -74,8 +85,10 @@ public final class Camps {
       for (int i = 0; i < ALL.size(); i++) {
          Camp camp = ALL.get(i);
          int dx = x - camp.x, dz = z - camp.z;
-         if (dx > -REACH && dx < REACH && dz > -REACH && dz < REACH) {
-            double t = Terrain.smooth(FLAT, REACH, Math.sqrt(dx * dx + dz * dz));
+         boolean built = built(camp);
+         double flat = built ? BUILT_REACH + 0.5 : FLAT, reach = built ? BUILT_REACH + 18 : REACH;
+         if (dx > -reach && dx < reach && dz > -reach && dz < reach) {
+            double t = Terrain.smooth(flat, reach, Math.sqrt(dx * dx + dz * dz));
             return camp.y + (ground - camp.y) * t;
          }
       }

@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 1060" font-family="Segoe UI, Arial, sans-serif">
+  <rect width="1500" height="1060" fill="#1b1d22"/>
+  <text x="40" y="52" fill="#e9e4d8" font-size="30" font-weight="600">Hollow Crown camps: three directions (top-down, 1 square = 1 block)</text>
+  <text x="40" y="82" fill="#a9a499" font-size="16">Plans of a middle camp (garrison 14), about 28 blocks across. The 48-block safe radius lies well outside each drawing. Draft for the owner's quiz, 2026-12-17.</text>
+
+  <defs>
+    <pattern id="grid" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M10 0H0V10" fill="none" stroke="#2b2e35" stroke-width="1"/></pattern>
+    <radialGradient id="glow"><stop offset="0" stop-color="#7fe9ff" stop-opacity=".9"/><stop offset="1" stop-color="#7fe9ff" stop-opacity="0"/></radialGradient>
+    <radialGradient id="fire"><stop offset="0" stop-color="#ffcf5a"/><stop offset="1" stop-color="#ff7a2a" stop-opacity="0"/></radialGradient>
+  </defs>
+
+  <!-- ============ A ============ -->
+  <g transform="translate(40,110)">
+    <rect width="450" height="450" fill="url(#grid)" stroke="#3a3e47"/>
+    <!-- earth bank + palisade ring, r ~ 13 blocks -->
+    <circle cx="225" cy="225" r="138" fill="none" stroke="#6b5a45" stroke-width="16" opacity=".55"/>
+    <circle cx="225" cy="225" r="130" fill="none" stroke="#8a6b47" stroke-width="7" stroke-dasharray="9 3"/>
+    <!-- entrance gap facing the route (south) with two towers -->
+    <rect x="200" y="345" width="50" height="22" fill="#1b1d22"/>
+    <rect x="182" y="346" width="18" height="18" fill="#7c5c3b" stroke="#c9a46b"/>
+    <rect x="250" y="346" width="18" height="18" fill="#7c5c3b" stroke="#c9a46b"/>
+    <!-- tents: canvas, sagging ridge -->
+    <g fill="#cdbf9f" stroke="#6f6550">
+      <rect x="110" y="150" width="50" height="34" rx="3"/><line x1="110" y1="167" x2="160" y2="167" stroke-dasharray="3 2"/>
+      <rect x="290" y="150" width="50" height="34" rx="3"/><line x1="290" y1="167" x2="340" y2="167" stroke-dasharray="3 2"/>
+      <rect x="100" y="250" width="44" height="30" rx="3"/>
+      <rect x="306" y="250" width="44" height="30" rx="3"/>
+    </g>
+    <!-- command tent (the elite's) -->
+    <rect x="185" y="95" width="80" height="50" rx="4" fill="#9a3b2f" stroke="#e0b070"/>
+    <text x="225" y="125" fill="#f1dcc0" font-size="11" text-anchor="middle">elite's tent</text>
+    <!-- central fire -->
+    <circle cx="225" cy="235" r="26" fill="url(#fire)"/><circle cx="225" cy="235" r="7" fill="#ffb347"/>
+    <!-- waygate: arch at the back, inside -->
+    <rect x="205" y="168" width="40" height="10" fill="#9aa3ad"/>
+    <circle cx="225" cy="173" r="22" fill="url(#glow)" opacity=".6"/>
+    <!-- carts, racks, crates -->
+    <g fill="#7c5c3b"><rect x="150" y="305" width="22" height="12"/><rect x="280" y="305" width="22" height="12"/><rect x="330" y="205" width="10" height="26"/><rect x="110" y="205" width="10" height="26"/></g>
+    <text x="225" y="232" fill="#1b1d22" font-size="9" text-anchor="middle"></text>
+  </g>
+  <text x="40" y="590" fill="#e9e4d8" font-size="20" font-weight="600">A. The overrun expedition camp</text>
+  <text x="40" y="614" fill="#c9c3b6" font-size="14">An old hunters' camp taken by monsters. Earth bank and a</text>
+  <text x="40" y="632" fill="#c9c3b6" font-size="14">palisade of sharpened logs, one entrance with two towers</text>
+  <text x="40" y="650" fill="#c9c3b6" font-size="14">facing the route, canvas tents round a central fire, the</text>
+  <text x="40" y="668" fill="#c9c3b6" font-size="14">elite in the command tent, the stone waygate at the back.</text>
+  <text x="40" y="692" fill="#8fd18f" font-size="13">Fits "abandoned camps"; reads as human at a glance.</text>
+
+  <!-- ============ B ============ -->
+  <g transform="translate(525,110)">
+    <rect width="450" height="450" fill="url(#grid)" stroke="#3a3e47"/>
+    <!-- irregular ring of stakes and bone -->
+    <path d="M100 150 L130 105 L190 88 L260 92 L320 112 L352 160 L360 230 L340 300 L300 342 L250 352 M200 352 L150 340 L112 300 L92 230 Z" fill="none" stroke="#b9aa8a" stroke-width="5" stroke-dasharray="2 5"/>
+    <!-- totems -->
+    <g fill="#d9cfb5"><circle cx="130" cy="105" r="7"/><circle cx="320" cy="112" r="7"/><circle cx="340" cy="300" r="7"/><circle cx="112" cy="300" r="7"/></g>
+    <!-- hide tents, round -->
+    <g fill="#7a5a44" stroke="#3b2a1e"><circle cx="150" cy="180" r="22"/><circle cx="300" cy="180" r="22"/><circle cx="160" cy="280" r="18"/><circle cx="290" cy="280" r="18"/></g>
+    <!-- elite's mound/throne -->
+    <circle cx="225" cy="140" r="30" fill="#4b3d33" stroke="#c96a4a"/>
+    <text x="225" y="144" fill="#f1dcc0" font-size="11" text-anchor="middle">elite's mound</text>
+    <!-- bonfire pit -->
+    <circle cx="225" cy="240" r="34" fill="url(#fire)"/><circle cx="225" cy="240" r="10" fill="#ff8a3c"/>
+    <!-- waygate: half-buried old arch they built round -->
+    <rect x="205" y="318" width="40" height="10" fill="#9aa3ad"/>
+    <circle cx="225" cy="323" r="22" fill="url(#glow)" opacity=".6"/>
+    <!-- family banner colour strip -->
+    <g><rect x="20" y="20" width="14" height="14" fill="#8fdfff"/><rect x="38" y="20" width="14" height="14" fill="#ff8a3c"/><rect x="56" y="20" width="14" height="14" fill="#6ccb6a"/><rect x="74" y="20" width="14" height="14" fill="#b9c4a0"/><text x="96" y="32" fill="#a9a499" font-size="11">dressed per family</text></g>
+  </g>
+  <text x="525" y="590" fill="#e9e4d8" font-size="20" font-weight="600">B. The monsters' own warcamp</text>
+  <text x="525" y="614" fill="#c9c3b6" font-size="14">Built by the garrison round an old waygate. A ragged ring of</text>
+  <text x="525" y="632" fill="#c9c3b6" font-size="14">stakes, bone and totems, round hide tents, a great fire pit,</text>
+  <text x="525" y="650" fill="#c9c3b6" font-size="14">the elite on a raised mound. Dressed by family: frost ice</text>
+  <text x="525" y="668" fill="#c9c3b6" font-size="14">and hide, flame blackstone and magma, undead bone and soul fire.</text>
+  <text x="525" y="692" fill="#e8b46a" font-size="13">Most variety; 8 family dressings to design and build.</text>
+
+  <!-- ============ C ============ -->
+  <g transform="translate(1010,110)">
+    <rect width="450" height="450" fill="url(#grid)" stroke="#3a3e47"/>
+    <!-- ring of standing stones -->
+    <g fill="#9aa3ad" stroke="#d8e0ea">
+      <rect x="219" y="85" width="12" height="18"/><rect x="319" y="125" width="12" height="18"/><rect x="355" y="219" width="18" height="12"/><rect x="319" y="307" width="12" height="18"/>
+      <rect x="219" y="347" width="12" height="18"/><rect x="119" y="307" width="12" height="18"/><rect x="77" y="219" width="18" height="12"/><rect x="119" y="125" width="12" height="18"/>
+    </g>
+    <circle cx="225" cy="225" r="140" fill="none" stroke="#7fe9ff" stroke-opacity=".25" stroke-width="2"/>
+    <!-- paved inner court -->
+    <circle cx="225" cy="225" r="80" fill="#2f333b" stroke="#596070"/>
+    <!-- waygate in the middle -->
+    <circle cx="225" cy="225" r="46" fill="url(#glow)" opacity=".8"/>
+    <rect x="195" y="219" width="60" height="12" fill="#c9d2dc"/>
+    <text x="225" y="260" fill="#cfeff8" font-size="11" text-anchor="middle">waygate</text>
+    <!-- a few lean-tos outside the court -->
+    <g fill="#cdbf9f" stroke="#6f6550"><rect x="150" y="140" width="30" height="18"/><rect x="270" y="140" width="30" height="18"/><rect x="150" y="292" width="30" height="18"/></g>
+  </g>
+  <text x="1010" y="590" fill="#e9e4d8" font-size="20" font-weight="600">C. The System's waystone ring</text>
+  <text x="1010" y="614" fill="#c9c3b6" font-size="14">A ring of eight standing stones round a paved court with the</text>
+  <text x="1010" y="632" fill="#c9c3b6" font-size="14">waygate at its heart; a few lean-tos and the monsters' clutter</text>
+  <text x="1010" y="650" fill="#c9c3b6" font-size="14">outside. When secured the stones light in turn, cyan like</text>
+  <text x="1010" y="668" fill="#c9c3b6" font-size="14">the System's windows. Clean and magical; least "camp".</text>
+  <text x="1010" y="692" fill="#e8b46a" font-size="13">Strong silhouette; reads as a shrine more than a camp.</text>
+
+  <!-- ============ size ladder ============ -->
+  <text x="40" y="750" fill="#e9e4d8" font-size="20" font-weight="600">Size grows inward with the garrison (any direction)</text>
+  <g transform="translate(40,770)" font-size="13" fill="#c9c3b6">
+    <g><circle cx="70" cy="110" r="38" fill="none" stroke="#8a6b47" stroke-width="4"/><text x="70" y="196" text-anchor="middle">edge (8): 2 tents, fire,</text><text x="70" y="214" text-anchor="middle">waygate, low fence</text></g>
+    <g transform="translate(250,0)"><circle cx="70" cy="110" r="52" fill="none" stroke="#8a6b47" stroke-width="5"/><text x="70" y="196" text-anchor="middle">waste / foot (8 to 11):</text><text x="70" y="214" text-anchor="middle">palisade, 3 tents</text></g>
+    <g transform="translate(500,0)"><circle cx="70" cy="110" r="64" fill="none" stroke="#8a6b47" stroke-width="6"/><text x="70" y="196" text-anchor="middle">mid / mouth (14 to 17):</text><text x="70" y="214" text-anchor="middle">bank, palisade, 5 tents, tower</text></g>
+    <g transform="translate(760,0)"><circle cx="80" cy="100" r="80" fill="none" stroke="#9aa3ad" stroke-width="8"/><text x="80" y="206" text-anchor="middle">palace gate (20): built against</text><text x="80" y="224" text-anchor="middle">the palace wall, stone and timber, 2 towers</text></g>
+    <g transform="translate(1100,10)">
+      <text x="0" y="20" fill="#e9e4d8" font-size="15">Regional dressing (same plan, other blocks)</text>
+      <text x="0" y="48">Greywaste: charred spruce, ash, torn grey canvas</text>
+      <text x="0" y="70">Frost: snowed tents, spruce, packed ice, hides</text>
+      <text x="0" y="92">Ember: blackstone, basalt, red canvas, soot</text>
+      <text x="0" y="114">Verdant: oak and moss, autumn leaf litter</text>
+      <text x="0" y="136">Palace gates: pale palace stone, slate, gold trim</text>
+    </g>
+  </g>
+</svg>

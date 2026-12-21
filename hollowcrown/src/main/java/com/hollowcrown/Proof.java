@@ -56,6 +56,7 @@ public final class Proof {
          new Site("falls-high", 192, 912, true), // the upper steps and the spring
          new Site("royal-pass", -1150, 0, true),
          new Site("valley", 500, 200, true),
+         new Site("camp-verdant-mouth", 0, 780, true), // the first built camp (CampBuild)
          new Site("palace", 150, 150, true));
 
    @SubscribeEvent

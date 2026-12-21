@@ -30,7 +30,11 @@ public final class Marks {
       int x0 = chunk.getPos().getMinBlockX(), z0 = chunk.getPos().getMinBlockZ();
       Palace.place(chunk);
       for (Camps.Camp camp : Camps.ALL) {
-         if (touches(camp.x(), camp.z(), PAD, x0, z0)) {
+         if (Camps.built(camp)) {
+            if (touches(camp.x(), camp.z(), Camps.BUILT_REACH, x0, z0)) {
+               CampBuild.place(chunk, camp);
+            }
+         } else if (touches(camp.x(), camp.z(), PAD, x0, z0)) {
             camp(chunk, camp);
          }
       }

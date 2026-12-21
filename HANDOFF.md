@@ -67,6 +67,7 @@ Checked on disk 2026-12-19 21:25:
 | Quest guide line (six System quests pointing inward) and raid chat waypoints for Xaero's | Installed (2.11.0). Rewards first guesses |
 | Silent Gear: material per Spire boss (Voidwarden Plate, Maledict Soulsteel, Hellforge Shell, Ascendant Ember; Spirebane trait) | Installed (sgexpansion 2.3.0), in the Spire boss chests |
 | Two skill sets of 4 (swap: mouse button 5), scrolling Skills page with Mistward, Weapon Art slot | Installed (2.11.0). Art slot not seen in a client yet |
+| Camp look (`docs/CAMP_DESIGN.md`, locked by quiz): one camp built, `verdant-mouth` | Merged from `camp-look` on 2026-12-20, weak spots being reworked on branch `camp-fixes` (owner, after seeing the pictures). Other 27 camps wait for the owner's look |
 | Saint's Dragons port to 1.21.1 | Decided (port it as it is), not started |
 
 ## 5. Waiting on the owner
