@@ -499,6 +499,13 @@ public final class Land {
          return;
       }
       int mat = ash(x, z);
+      // the swells read from afar: cinders gather in the hollows, the crests are bleached pale
+      double swell = Terrain.wasteSwell(x, z) * Terrain.wasteFade(r) + 0.25 * Terrain.noise(x / 9.0, z / 9.0, 409);
+      if (swell < -0.42 && mat == Mat.ASH) {
+         mat = u < 0.6 ? Mat.CINDER : Mat.SOOT;
+      } else if (swell > 0.5 && (mat == Mat.CINDER || mat == Mat.GRAVEL)) {
+         mat = Mat.ASH;
+      }
       // at the mountains' feet each region stains the ash
       double foot = 1 - Terrain.smooth(Region.RANGE_OUTER + 40, Region.RANGE_OUTER + 420, r);
       if (foot > 0) {

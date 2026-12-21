@@ -1,5 +1,5 @@
 plugins { id 'java-library'; id 'net.neoforged.moddev' }
-version = '0.5.0'
+version = '0.5.1'
 group = 'com.hollowcrown'
 base { archivesName = 'hollow-crown-1.21.1-neoforge' }
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
@@ -32,6 +32,20 @@ neoForge {
             systemProperty 'hollowcrown.shots.wait', (project.findProperty('wait') ?: '700').toString() // ticks at each view
             systemProperty 'hollowcrown.seed', (project.findProperty('seed') ?: '1').toString()
             jvmArgument '-Xmx6G'
+        }
+        // The whole pack: the shots run in run/pack, whose mods, config and options are copied from the owner's
+        // Modrinth profile (not committed; Hollow Crown itself comes from source, so leave its jar out). Logs
+        // "[hollowcrown shots] fps <view> avg .. min .." at every view, to compare frame rates before and after a
+        // change to the pack.   gradle --offline :hollowcrown:runPackShotsClient -Ponly=camps-pass
+        packShotsClient {
+            client()
+            gameDirectory = project.file('run/pack')
+            systemProperty 'hollowcrown.shots', 'true'
+            systemProperty 'hollowcrown.shots.fps', 'true'
+            systemProperty 'hollowcrown.shots.only', (project.findProperty('only') ?: '').toString()
+            systemProperty 'hollowcrown.shots.wait', (project.findProperty('wait') ?: '700').toString()
+            systemProperty 'hollowcrown.seed', (project.findProperty('seed') ?: '1').toString()
+            jvmArgument '-Xmx8G'
         }
         // The fog wall's test run: views of the wall from outside, inside and within, the push-back and the lifting.
         // Pictures run/shots/screenshots/hc-fog-*.png, "[fog test]" lines in the log.

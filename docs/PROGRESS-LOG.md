@@ -138,3 +138,11 @@ FTB Quests, Library and Teams installed on the owner's yes (from FTB's Maven, ch
 
 ## 2026-12-21 night: the checklist run
 The owner removed the quiz rule ("no quizzes needed") and asked for a checklist worked overnight, with installs allowed. `docs/CHECKLIST.md` holds every item and choice. Installed at 03:11: Solo Leveling 2.33.1 (side books' milestones, the Deeper Dark sealed below 60, the Spire tier-4 jewelry table fixed), Regions Unexplored, the 135-quest book. Oh The Biomes We've Gone left out: it crashes world generation with Terralith. The flaky "refresh places the structure again" test was the kept test world, fixed. Seen in the whole pack for the first time: grade tooltip frames, the Sovereign-Grade title, the Refinery.
+## 2026-12-21: cozy ambience and animation mods
+Owner's quiz picked Fresh Animations, Sound Physics Remastered, Presence Footsteps, Subtle Effects and Visuality (Eating Animation and Visuality have no NeoForge 1.21.1 build; Subtle Effects and Entity Texture Features were already in the pack). New whole-pack test run `runPackShotsClient` measured frame rates at seven camp views before and after: no cost beyond run-to-run spread. Installed on the owner's yes.
+
+## 2026-12-21: Jacaranda enchantment visuals
+The owner's TikTok enchant-outline mod was Jacaranda (Outline N' Stuff tried first, not it). Tested with new enchanted-gear shot views, installed on the owner's yes. Resource packs and a font picked in a quiz; downloaded, not yet tested.
+
+## 2026-12-21 (overnight): resource packs, the rolling Greywaste, Fable QC prompt
+Owner's overnight run ("100 percent the pack" while asleep; install tested work, recommended picks, no downloads). Lead: resource packs tested (client self-test with Modern Font, whole-pack pictures) and installed; Hollow Crown 0.5.1 (Greywaste swells, ridges and dark hollows; the "square slab" from above was only the test world's chunk edge); `docs/FABLE-QC-PROMPT.md`. The Silent Gear session did Silent Gear, the quest book and its `docs/CHECKLIST.md` audit on `claude/gear-grades`.

@@ -32,6 +32,10 @@ public final class Shots {
    private static final String WORLD = "hollowcrown-shots";
    /** Ticks at each view before its picture: time for the chunks to be made and drawn. */
    private static final int WAIT = Integer.getInteger("hollowcrown.shots.wait", 700);
+      /** -Dhollowcrown.shots.fps=true: log the frame rate over the second half of each view (the pack run). */
+      private static final boolean FPS = Boolean.getBoolean("hollowcrown.shots.fps");
+      private long fpsSum;
+      private int fpsCount, fpsMin = Integer.MAX_VALUE;
 
    /** `y` is blocks above the ground at x, z when `above` is set, otherwise the y itself. */
    private record View(String name, double x, double y, double z, boolean above, float yaw, float pitch) {
@@ -146,10 +150,55 @@ public final class Shots {
          camp("camp-3-secured-waygate", 3, 2, 8, 0, 4, 0),
          camp("camp-3-secured-inside", -4, 3, 12, 0, 4, 0),
          camp("camp-3-secured-dusk", 7, 14, 46, 0, 4, 0),
-         camp("camp-3-secured-waygate-dusk", 3, 2, 8, 0, 4, 0)};
+         camp("camp-3-secured-waygate-dusk", 3, 2, 8, 0, 4, 0),
+         // enchanted gear for item effect mods: a sword in hand, drops and an armour stand on the camp's avenue
+         camp("enchant-settle", 2, 2, 15, 0, 1.2, 10), // a fresh pack world teleports the hunter on first join
+         camp("enchant-day", 2, 2, 15, 0, 1.2, 10),
+         camp("enchant-dusk", 2, 2, 15, 0, 1.2, 10)};
 
    /** The camp the camp views are of. */
    private static final int CAMP = indexOf("verdant-mouth");
+
+      private static boolean enchantPlaced;
+
+      private static net.minecraft.world.item.ItemStack enchanted(ServerLevel level, net.minecraft.world.item.Item item,
+            net.minecraft.resources.ResourceKey<net.minecraft.world.item.enchantment.Enchantment> key, int lvl) {
+         var stack = new net.minecraft.world.item.ItemStack(item);
+         stack.enchant(level.registryAccess().registryOrThrow(Registries.ENCHANTMENT).getHolderOrThrow(key), lvl);
+         return stack;
+      }
+
+      /** An enchanted sword in hand; once, enchanted drops and an armour stand in enchanted armour on Verdant Mouth's avenue. */
+      private static void enchantScene(ServerLevel level, ServerPlayer player) {
+         player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND,
+               enchanted(level, net.minecraft.world.item.Items.NETHERITE_SWORD, net.minecraft.world.item.enchantment.Enchantments.SHARPNESS, 5));
+         if (enchantPlaced) {
+            return;
+         }
+         enchantPlaced = true;
+         com.hollowcrown.Camps.Camp c = com.hollowcrown.Camps.ALL.get(CAMP);
+         double y = c.y() + 1.05;
+         net.minecraft.world.item.ItemStack[] drops = {
+               enchanted(level, net.minecraft.world.item.Items.DIAMOND_PICKAXE, net.minecraft.world.item.enchantment.Enchantments.EFFICIENCY, 5),
+               enchanted(level, net.minecraft.world.item.Items.BOW, net.minecraft.world.item.enchantment.Enchantments.POWER, 4),
+               enchanted(level, net.minecraft.world.item.Items.TRIDENT, net.minecraft.world.item.enchantment.Enchantments.LOYALTY, 3),
+               enchanted(level, net.minecraft.world.item.Items.GOLDEN_APPLE, net.minecraft.world.item.enchantment.Enchantments.MENDING, 1)};
+         for (int i = 0; i < drops.length; i++) {
+            var item = new net.minecraft.world.entity.item.ItemEntity(level, c.x() + 0.5 + (i - 1.5) * 1.1, y, c.z() + 11.5, drops[i], 0, 0, 0);
+            item.setNeverPickUp();
+            item.setUnlimitedLifetime();
+            level.addFreshEntity(item);
+         }
+         var stand = new net.minecraft.world.entity.decoration.ArmorStand(level, c.x() - 1.5, c.y() + 1, c.z() + 9.5);
+         stand.setYRot(20);
+         stand.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD,
+               enchanted(level, net.minecraft.world.item.Items.NETHERITE_HELMET, net.minecraft.world.item.enchantment.Enchantments.PROTECTION, 4));
+         stand.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST,
+               enchanted(level, net.minecraft.world.item.Items.NETHERITE_CHESTPLATE, net.minecraft.world.item.enchantment.Enchantments.PROTECTION, 4));
+         stand.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND,
+               enchanted(level, net.minecraft.world.item.Items.DIAMOND_AXE, net.minecraft.world.item.enchantment.Enchantments.SHARPNESS, 3));
+         level.addFreshEntity(stand);
+      }
 
    private static int indexOf(String name) {
       for (int i = 0; i < com.hollowcrown.Camps.ALL.size(); i++) {
@@ -184,9 +233,9 @@ public final class Shots {
             }
             return views.toArray(View[]::new);
    }
-   /** -Dhollowcrown.shots.only=mtn keeps the views whose names start with that. */
+   /** -Dhollowcrown.shots.only=mtn keeps the views whose names start with that; a comma separates several prefixes. */
       private static final View[] VIEWS = java.util.stream.Stream.concat(java.util.Arrays.stream(ALL_VIEWS), java.util.Arrays.stream(campViews()))
-         .filter(view -> view.name.startsWith(System.getProperty("hollowcrown.shots.only", ""))).toArray(View[]::new);
+         .filter(view -> java.util.Arrays.stream(System.getProperty("hollowcrown.shots.only", "").split(",", -1)).anyMatch(view.name::startsWith)).toArray(View[]::new);
 
    private boolean worldStarted, done;
    private int titleTicks, waitTicks, worldTicks, t;
@@ -241,7 +290,7 @@ public final class Shots {
          mc.player.setDeltaMovement(0, 0, 0);
       }
       if (phase == 0) {
-         mc.options.hideGui = true;
+         mc.options.hideGui = !view.name.startsWith("enchant"); // the enchant views show the hand
          mc.options.renderDistance().set(view.name.startsWith("far") ? 12 : 32);
          server.execute(() -> {
             ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
@@ -257,8 +306,32 @@ public final class Shots {
             player.getAbilities().flying = true;
             player.onUpdateAbilities();
             player.teleportTo(level, view.x, view.eyeY(), view.z, Set.of(), view.yaw, view.pitch);
+            if (view.name.startsWith("enchant")) {
+               enchantScene(level, player);
+            }
          });
-      } else if (phase == WAIT - 5) {
+      } else if (view.name.startsWith("enchant") && phase % 5 == 0 && phase < WAIT - 6) {
+         // a fresh pack world: Solo Leveling's first-join welcome moves the hunter to the world spawn; bring them back
+         server.execute(() -> {
+            ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+            if (player.distanceToSqr(view.x, view.eyeY(), view.z) > 4) {
+               HollowCrown.LOG.info("[hollowcrown shots] {} moved back to the view at phase {}", view.name, phase);
+               player.teleportTo(server.overworld(), view.x, view.eyeY(), view.z, Set.of(), view.yaw, view.pitch);
+               enchantScene(server.overworld(), player);
+            }
+         });
+      } else if (FPS && phase >= WAIT / 2 && phase < WAIT - 5) {
+               int fps = mc.getFps();
+               this.fpsSum += fps;
+               this.fpsCount++;
+               this.fpsMin = Math.min(this.fpsMin, fps);
+            } else if (phase == WAIT - 5) {
+               if (FPS && this.fpsCount > 0) {
+                  HollowCrown.LOG.info("[hollowcrown shots] fps {} avg {} min {}", view.name, this.fpsSum / this.fpsCount, this.fpsMin);
+                  this.fpsSum = 0;
+                  this.fpsCount = 0;
+                  this.fpsMin = Integer.MAX_VALUE;
+               }
          String name = "hc-" + view.name + ".png";
          Screenshot.grab(mc.gameDirectory, name, mc.getMainRenderTarget(), msg -> HollowCrown.LOG.info("[hollowcrown shots] {}", name));
       }
