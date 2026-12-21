@@ -74,7 +74,7 @@ All commands from the repo root in Git Bash, with
 - `jstack <pid>` for any hang. Other sessions may run test clients at the same time: frame rates are only comparable
   when no other game shares the GPU.
 
-## 4. What to check (all of it)
+## 4. What to check (all of it, A to J)
 Work area by area. For each: read its design doc, look at the code and every picture, take new pictures where there
 are none, play the flow in a test client where you can, then fix. Keep a running list as in section 5.
 
@@ -129,6 +129,33 @@ voice for the System, no typos, no developer notes, no placeholder numbers, unit
 
 **I. The docs.** `HANDOFF.md` and the design docs must match what is built when you finish.
 
+**J. Performance push (the owner asked for this on 2026-12-21: get the pack as smooth as it can go).** Treat this as
+its own job, not a line in G. Work in this order and keep every number in `docs/PERFORMANCE.md` (create it):
+1. **Baseline.** Find the owner's PC (`Get-CimInstance Win32_VideoController, Win32_Processor`, RAM) and the
+   profile's memory setting (Modrinth profile, `-Xmx`). Run `runPackShotsClient` over the busy views (camps mid,
+   mouth and gate, the valley, enchanted gear at day and dusk, the Spire if a view exists; add views if not) with
+   **no other test game running** (`Get-CimInstance Win32_Process` for other `devlaunch` games first). Check each
+   picture shows its place (sky pixel at 800,300) before trusting its number. Run each case at least twice.
+2. **Profile.** spark is in the pack: `/spark profiler start --timeout 120` in a busy place for the client and the
+   integrated server; `/spark health` for memory and GC. Name the top costs by mod.
+3. **One-at-a-time costs.** Measure each heavy add-on switched off, one per run: Jacaranda (and its light setting),
+   Better Leaves, Fresh Animations and its add-ons, Entity Model Features/Entity Texture Features, Sound Physics
+   Remastered, Subtle Effects, Presence Footsteps, Iris (no shader), Xaero's map, and our own fog, particles and
+   camp effects. A table: case, avg fps, 1% low, memory.
+4. **Tune, don't remove.** Config levers first: Sodium and Sodium Extra (render and simulation distance, chunk
+   builder threads, animations), EntityCulling, More Culling, ModernFix, ImmediatelyFast, Dynamic FPS (already in the
+   real pack), Jacaranda's quality, Better Leaves' variant, Subtle Effects' density, our own particle counts. The pack
+   has Lithium, FerriteCore, ModernFix, BadOptimizations, Ksyxis, ScalableLux; C2ME is disabled on purpose (`docs/CLASH-AUDIT.md` row 5;
+   leave it off unless the owner says otherwise). Do not change `options.txt` resource pack order.
+5. **Server side.** Tick time (`/spark tps`, `/spark profiler` on the server thread) while a camp fight, a raid and a
+   gate run; chunk generation speed in Hollow Crown (`Chunky` pre-gen timing); the "Saving worlds" hang.
+6. **Target.** Suggest one to the owner by quiz before tuning hard (a sensible start: 1% lows at or above 60 fps in the
+   busiest camp at render distance 12 on their PC, and no server tick over 50 ms in a fight).
+7. **Rules.** Anything that changes how the game looks or sounds (removing or dimming a visual or sound mod, lowering
+   render distance, effect density the owner would notice) is a quiz with before/after pictures and fps numbers, never
+   done silently. Pure speed-ups with no visible change (culling, threads, memory flags, our own code) can be done
+   directly. A new performance mod is a download: ask first. Install only on the owner's yes, with a backup.
+
 ## 5. How to work and report
 - Start with a short plan: the areas in the order you will take them, worst risk first.
 - Keep `docs/QC-REPORT.md` as you go: one line per finding with area, severity (**crash**, **broken**, **ugly**,
@@ -146,7 +173,7 @@ voice for the System, no typos, no developer notes, no placeholder numbers, unit
 - Weapon Art slot never seen in a client. Croptopia never launched before 2026-12-21. Monster families draft never
   reviewed by the owner.
 - Jacaranda (enchant visuals) with its default look ran the enchanted-gear scene at 14 to 50 fps against 60 to 600 elsewhere; Better Leaves never measured cleanly (other test games shared the
-  GPU). Jacaranda's glow `quality` 3 to 1 and `light.enabled` false in `config/jacaranda/jacaranda.json` are the first
+  GPU). With glow `quality` 3 to 1 and `light.enabled` false in `config/jacaranda/jacaranda.json` the same scene ran 155 to 175 fps (Jacaranda removed: 164 to 209), so those two settings are the first
   levers.
 - The "Saving worlds" hang on quit was seen twice in long whole-pack tests; thread dump and suspects (ScalableLux, Streams Reflowing) in `docs/diagnostics/hang-saving-worlds-2026-12-21.md` and HANDOFF section 6. Find the cause before the first playthrough if you can.
 - Levitation on spawn (HANDOFF section 6) unresolved; `SpawnWatch` logs it.
