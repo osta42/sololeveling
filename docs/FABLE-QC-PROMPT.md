@@ -22,7 +22,7 @@ designs, UIs, everything, and apply any changes to fully polish the pack."
 1. `CLAUDE.md`: the owner's standing rules. They still apply.
 2. `HANDOFF.md`: what is built, installed, known broken, and how to build and test. Short on purpose; trust it over
    older docs, and check it against the code when they disagree.
-3. `docs/PROGRESS-LOG.md`, last week only: how things got here.
+3. `docs/PROGRESS-LOG.md`, last week only, and `docs/MORNING-2026-12-21.md` (the overnight run): how things got here.
 4. `docs/CHECKLIST.md` (if merged; else on branch `claude/gear-grades`): the last night's audit, with every choice made
    without the owner. Each is open to your review.
 5. The design docs for each area as you reach it: `DESIGN.md`, `docs/HOLLOW_CROWN.md`, `docs/HOLLOW_CROWN_FOG.md`,
@@ -145,10 +145,10 @@ voice for the System, no typos, no developer notes, no placeholder numbers, unit
 - Nothing has been played by a person. `docs/PLAYTEST.md` lists the in-game checks never done.
 - Weapon Art slot never seen in a client. Croptopia never launched before 2026-12-21. Monster families draft never
   reviewed by the owner.
-- Frame-rate cost of Jacaranda (enchant visuals) and Better Leaves never measured cleanly (other test games shared the
+- Jacaranda (enchant visuals) with its default look ran the enchanted-gear scene at 14 to 50 fps against 60 to 600 elsewhere; Better Leaves never measured cleanly (other test games shared the
   GPU). Jacaranda's glow `quality` 3 to 1 and `light.enabled` false in `config/jacaranda/jacaranda.json` are the first
   levers.
-- The "Saving worlds" hang on quit was seen once in a whole-pack test.
+- The "Saving worlds" hang on quit was seen twice in long whole-pack tests; thread dump and suspects (ScalableLux, Streams Reflowing) in `docs/diagnostics/hang-saving-worlds-2026-12-21.md` and HANDOFF section 6. Find the cause before the first playthrough if you can.
 - Levitation on spawn (HANDOFF section 6) unresolved; `SpawnWatch` logs it.
 - Choices made overnight on 2026-12-21 without a quiz (owner's one-night "use the recommended picks") are marked in
   `docs/CHECKLIST.md`, `docs/GEAR.md`, `docs/QUESTS.md` and `docs/HOLLOW_CROWN.md`. Review each; the owner may strike any.
