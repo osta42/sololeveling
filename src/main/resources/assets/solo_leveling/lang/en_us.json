@@ -673,6 +673,7 @@
   "system.solo_leveling.realm.heading": "RESTRICTED AREA",
   "system.solo_leveling.realm.nether": "The Nether is sealed to you.",
   "system.solo_leveling.realm.end": "The End is sealed to you.",
+  "system.solo_leveling.realm.deeper_dark": "The Deeper Dark is sealed to you.",
   "system.solo_leveling.realm.detail": "Needs level %s. You are level %s.",
   "hud.solo_leveling.bar.health": "HP",
   "hud.solo_leveling.bar.armor": "DEF",

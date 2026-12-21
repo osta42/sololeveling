@@ -27,18 +27,25 @@ import net.neoforged.neoforge.network.PacketDistributor;
 public final class Realms {
    public static final int NETHER_DEFAULT = 30;
    public static final int END_DEFAULT = 60;
+   /** Deeper Dark's dimension under the Ancient Cities: Warden country, sealed like the End (checklist C1, 2026-12-21). */
+   public static final int DEEP_DEFAULT = 60;
+   public static final ResourceKey<Level> DEEP = ResourceKey.create(net.minecraft.core.registries.Registries.DIMENSION,
+      net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("deeper_dark", "deeper_dark"));
    /** A refused hunter standing in the portal hears it again at most this often. */
    private static final long TELL_EVERY_MS = 5000L;
 
    public static final ModConfigSpec SPEC;
    private static final ModConfigSpec.IntValue NETHER;
    private static final ModConfigSpec.IntValue END;
+   private static final ModConfigSpec.IntValue DEEP_LEVEL;
 
    static {
       ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
       builder.comment("Hunter level needed to enter a dimension (0 = open to everyone). Creative and spectator players always pass.").push("realms");
       NETHER = builder.defineInRange("netherLevel", NETHER_DEFAULT, 0, Sys.MAX_LEVEL);
       END = builder.defineInRange("endLevel", END_DEFAULT, 0, Sys.MAX_LEVEL);
+      DEEP_LEVEL = builder.comment("The Deeper Dark (deeper_dark:deeper_dark), when that mod is in the pack")
+         .defineInRange("deeperDarkLevel", DEEP_DEFAULT, 0, Sys.MAX_LEVEL);
       builder.pop();
       SPEC = builder.build();
    }
@@ -60,14 +67,18 @@ public final class Realms {
       return read(END, END_DEFAULT);
    }
 
+   public static int deepLevel() {
+      return read(DEEP_LEVEL, DEEP_DEFAULT);
+   }
+
    /** 0 for the Nether, 1 for the End, -1 for anything else. */
    static int realm(ResourceKey<Level> dimension) {
-      return dimension == Level.NETHER ? 0 : dimension == Level.END ? 1 : -1;
+      return dimension == Level.NETHER ? 0 : dimension == Level.END ? 1 : dimension.equals(DEEP) ? 2 : -1;
    }
 
    /** The level a realm asks for; 0 if it asks for none. */
    public static int needed(int realm) {
-      return realm == 0 ? netherLevel() : realm == 1 ? endLevel() : 0;
+      return realm == 0 ? netherLevel() : realm == 1 ? endLevel() : realm == 2 ? deepLevel() : 0;
    }
 
    /** The level this hunter still lacks to enter {@code to}: 0 if they may go. */
@@ -176,6 +187,7 @@ public final class Realms {
       boolean travel = net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new EntityTravelToDimensionEvent(player, Level.END)).isCanceled()
          && !net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new EntityTravelToDimensionEvent(player, Level.NETHER)).isCanceled();
       check.accept("realms: any other way into the End is refused too", travel);
+      check.accept("realms: the Deeper Dark is sealed below 60 like the End", refusal(player, DEEP) == 60);
       TOLD.clear();
       check.accept("realms: the System box is sent once, not every tick", tell(player, 1, 60) && !tell(player, 1, 60));
       check.accept("realms: operators can move the levels", setLevel(0, 45) && netherLevel() == 45 && refusal(player, Level.NETHER) == 45

@@ -101,8 +101,15 @@ public final class TerrainShots {
       for (int i = -2; i <= 2; i++) {
          for (int j = -2; j <= 2; j++) {
             int x = x0 + i * 8, z = z0 + j * 8;
-            int top = level.getHeight(Heightmap.Types.OCEAN_FLOOR, x, z) - 1;
+            int top = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) - 1;
             BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos(x, top, z);
+            BlockState surface = level.getBlockState(pos);
+            while (top > level.getMinBuildHeight() && (surface.is(BlockTags.LOGS) || surface.is(BlockTags.LEAVES))) {
+               surface = level.getBlockState(pos.setY(--top)); // trunks are not ground
+            }
+            if (!surface.getFluidState().isEmpty()) {
+               continue; // water: nothing to float
+            }
             boolean gap = false, grassBelow = false;
             int airRun = 0;
             for (int y = top - 1; y > top - 90 && y > level.getMinBuildHeight(); y--) {
@@ -125,7 +132,7 @@ public final class TerrainShots {
       }
       this.floating += floating;
       this.stacked += stacked;
-      this.columns += 25;
+      this.columns += 25; // water columns count as solid
       String biome = level.getBiome(new BlockPos(x0, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x0, z0), z0)).unwrapKey()
          .map(k -> k.location().toString()).orElse("?");
       LOG.info(P + "{} at {}, {}: biome {}, {} of 25 columns thin over air, {} with buried grass", name, x0, z0, biome, floating, stacked);
@@ -197,6 +204,7 @@ public final class TerrainShots {
          this.ready.set(false);
          mc.setScreen(null);
          mc.options.hideGui = true;
+         mc.options.cloudStatus().set(net.minecraft.client.CloudStatus.OFF);
          mc.options.renderDistance().set(16);
          server.execute(() -> {
             try {

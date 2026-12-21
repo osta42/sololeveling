@@ -54,7 +54,7 @@ Checked on disk 2026-12-19 21:25:
 | Rank trials (C needs any cleared boss raid; B, A, S one of their rank) | Done, installed |
 | Daily quests, five jobs with a trial at 40 (Summoner and shades cut) | Done, installed |
 | Work page, Jobs+ and Puffish links (Puffish: one progression, 2.16.0), hunts, timed gates, rings | Done, installed |
-| Party (open join, 4 max, ready check, summon, XP split) | Done, installed. Invites exist only on the stray branch (see 6) |
+| Party (open join, 4 max, ready check, summon, XP split) | Done, installed. Invites were dropped: the owner had their branch deleted (2026-12-17); open join stays |
 | Monster families (`families.json`) | Draft; **owner has not reviewed it** |
 | Hunter Board (H): PARTY, RAIDS, BOSSES pages; boss ladder | Done, installed. Seen with stand-in mobs only |
 | Raid registry: 298 raids from the structure catalogue, entrance prompt, levels, clearing | Done, installed |

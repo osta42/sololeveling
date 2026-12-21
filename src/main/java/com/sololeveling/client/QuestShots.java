@@ -39,10 +39,25 @@ public final class QuestShots {
    private record View(String name, String quest, boolean open) {
    }
 
-   private static final List<View> VIEWS = List.of(
+   private static final List<View> VIEWS = views();
+
+   private static List<View> views() {
+      List<View> v = new java.util.ArrayList<>(List.of(
       new View("1-awakening", "aw_rank_d", false), new View("2-arms", "ar_refined", false), new View("3-gates", "ga_rank_b", false),
       new View("4-crown", "cr_heart", false), new View("5-spire", "sp_40", false), new View("6-dragons", "dr_rider", false),
-      new View("7-endgame", "en_100", false), new View("8-quest-open", "aw_level10", true));
+      new View("7-endgame", "en_100", false), new View("8-quest-open", "aw_level10", true),
+         new View("9-smithing", "sm_equilibrium", false), new View("10-cooking", "co_feast", false), new View("11-exploring", "ex_raids_all", false),
+         new View("12-dragonkind", "dk_all", false)));
+      if (Boolean.getBoolean("sololeveling.packshots")) {
+         // the whole pack: graded materials' tooltips (Legendary Tooltips frames) and a placed System Refinery
+         v.add(new View("grade-s", "#0", false));
+         v.add(new View("grade-a", "#1", false));
+         v.add(new View("grade-c", "#2", false));
+         v.add(new View("grade-e", "#3", false));
+         v.add(new View("refinery", "#refinery", false));
+      }
+      return v;
+   }
 
    private boolean worldStarted, done, levelled;
    private int titleTicks, waitTicks, worldTicks, index, tick;
@@ -121,6 +136,10 @@ public final class QuestShots {
          return;
       }
       View view = VIEWS.get(this.index);
+      if (view.quest().startsWith("#")) {
+         this.special(mc, server, view);
+         return;
+      }
       if (this.tick == 0) {
          mc.options.guiScale().set(3);
          mc.resizeDisplay();
@@ -138,6 +157,62 @@ public final class QuestShots {
          this.tick = 0;
          this.index++;
          mc.setScreen(null);
+      }
+   }
+
+   /** Graded materials put in the hotbar: S, A, C and E, from the boss-drop lists of their rank. */
+   private static final String[][] GRADED = {{"sgexpansion:equilibrium_alloy_ingot", "S"}, {"sgexpansion:starmetal_ingot", "A"},
+      {"silentgear:azure_silver_ingot", "C"}, {"minecraft:iron_ingot", "E"}};
+   private boolean stocked;
+
+   /** "#n": the inventory open with the mouse on hotbar slot n; "#refinery": a Refinery placed in front of the hunter. */
+   private void special(Minecraft mc, MinecraftServer server, View view) {
+      if (this.tick == 0) {
+         mc.setScreen(null);
+         mc.options.guiScale().set(3);
+         mc.resizeDisplay();
+         if (!this.stocked) {
+            this.stocked = true;
+            server.execute(() -> {
+               var player = server.getPlayerList().getPlayers().getFirst();
+               for (int i = 0; i < GRADED.length; i++) {
+                  var item = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.parse(GRADED[i][0]));
+                  var stack = com.sololeveling.GearGrades.roll(new net.minecraft.world.item.ItemStack(item, 4), com.sololeveling.Rank.valueOf(GRADED[i][1]),
+                     player.getRandom());
+                  player.getInventory().setItem(i, stack);
+                  LOG.info(P + "slot {}: {} graded {}", i, GRADED[i][0], com.sololeveling.GearGrades.gradeOf(stack));
+               }
+            });
+         }
+         if (view.quest().equals("#refinery")) {
+            mc.options.hideGui = true;
+            server.execute(() -> {
+               var player = server.getPlayerList().getPlayers().getFirst();
+               var level = server.overworld();
+               net.minecraft.core.BlockPos at = player.blockPosition().offset(0, 0, 3);
+               level.setBlock(at, com.sololeveling.Refinery.BLOCK.get().defaultBlockState(), 3);
+               level.setBlock(at.offset(2, 0, 1), net.minecraft.world.level.block.Blocks.LANTERN.defaultBlockState(), 3);
+               level.setDayTime(18000);
+               player.teleportTo(level, at.getX() + 0.5 - 1.6, at.getY() + 1.3, at.getZ() + 0.5 - 2.4, java.util.Set.of(), -34.0F, 22.0F);
+            });
+         } else {
+            mc.options.hideGui = false;
+            mc.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player));
+         }
+      } else if (this.tick == 20 && mc.screen instanceof net.minecraft.client.gui.screens.inventory.InventoryScreen inv) {
+         int slot = Integer.parseInt(view.quest().substring(1));
+         double scale = mc.getWindow().getGuiScale();
+         double x = (inv.getGuiLeft() + 8 + 18 * slot + 8) * scale, y = (inv.getGuiTop() + 142 + 8) * scale;
+         org.lwjgl.glfw.GLFW.glfwSetCursorPos(mc.getWindow().getWindow(), x, y);
+      } else if (this.tick == 60) {
+         String name = "pack-" + view.name() + ".png";
+         Screenshot.grab(mc.gameDirectory, name, mc.getMainRenderTarget(), msg -> LOG.info(P + "screenshot {}", name));
+      }
+      if (++this.tick >= 70) {
+         this.tick = 0;
+         this.index++;
+         mc.setScreen(null);
+         mc.options.hideGui = false;
       }
    }
 

@@ -2445,6 +2445,14 @@ int levelWas = data.level;
          level.getChunk(looted);
          level.setBlock(looted, net.minecraft.world.level.block.Blocks.CHEST.defaultBlockState(), 2);
          boolean chestPlaced = level.getBlockState(looted).is(net.minecraft.world.level.block.Blocks.CHEST);
+         // the test world is kept between runs: clear the last run's outpost first, or the count could not go up
+         for (net.minecraft.core.BlockPos pos : net.minecraft.core.BlockPos.betweenClosed(sb.minX(), Math.max(sb.minY(), level.getMinBuildHeight()), sb.minZ(),
+            sb.maxX(), Math.min(sb.maxY(), level.getMaxBuildHeight() - 1), sb.maxZ())) {
+            var state = level.getBlockState(pos);
+            if (state.is(net.minecraft.tags.BlockTags.PLANKS) || state.is(net.minecraft.tags.BlockTags.FENCES) || state.is(net.minecraft.world.level.block.Blocks.RAIL)) {
+               level.setBlock(pos, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
+            }
+         }
          int before = timber(level, sb);
          camp.saved.clearedAt = 1L;
          camp.saved.seenAt = 1L;
