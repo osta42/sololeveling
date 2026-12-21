@@ -121,7 +121,7 @@ finish. Check how it sits beside Solo Leveling's own six System quests.
 warning that comes from a real fault (missing textures, broken recipes, failed mixins, missing loot tables, invalid
 tags). Recipe conflicts in JEI. Two mods doing the same job. Resource pack order (`options.txt` `resourcePacks`, last
 is on top) and what each pack overrides. Frame rate at busy places (camps, the valley, the Spire, Better Leaves forests,
-Jacaranda's enchanted-gear effects at night) and memory. The one-off "Saving worlds" hang (HANDOFF section 6). Configs
+enchanted gear at night) and memory. The one-off "Saving worlds" hang (HANDOFF section 6). Configs
 that still hold defaults where the design says otherwise.
 
 **H. Words.** Every player-facing line (lang files, System messages, quest text, tooltips, book text): one consistent
@@ -138,13 +138,13 @@ its own job, not a line in G. Work in this order and keep every number in `docs/
    picture shows its place (sky pixel at 800,300) before trusting its number. Run each case at least twice.
 2. **Profile.** spark is in the pack: `/spark profiler start --timeout 120` in a busy place for the client and the
    integrated server; `/spark health` for memory and GC. Name the top costs by mod.
-3. **One-at-a-time costs.** Measure each heavy add-on switched off, one per run: Jacaranda (and its light setting),
+3. **One-at-a-time costs.** Measure each heavy add-on switched off, one per run:
    Better Leaves, Fresh Animations and its add-ons, Entity Model Features/Entity Texture Features, Sound Physics
    Remastered, Subtle Effects, Presence Footsteps, Iris (no shader), Xaero's map, and our own fog, particles and
    camp effects. A table: case, avg fps, 1% low, memory.
 4. **Tune, don't remove.** Config levers first: Sodium and Sodium Extra (render and simulation distance, chunk
    builder threads, animations), EntityCulling, More Culling, ModernFix, ImmediatelyFast, Dynamic FPS (already in the
-   real pack), Jacaranda's quality, Better Leaves' variant, Subtle Effects' density, our own particle counts. The pack
+   real pack), Better Leaves' variant, Subtle Effects' density, our own particle counts. The pack
    has Lithium, FerriteCore, ModernFix, BadOptimizations, Ksyxis, ScalableLux; C2ME is disabled on purpose (`docs/CLASH-AUDIT.md` row 5;
    leave it off unless the owner says otherwise). Do not change `options.txt` resource pack order.
 5. **Server side.** Tick time (`/spark tps`, `/spark profiler` on the server thread) while a camp fight, a raid and a
@@ -172,9 +172,7 @@ its own job, not a line in G. Work in this order and keep every number in `docs/
 - Nothing has been played by a person. `docs/PLAYTEST.md` lists the in-game checks never done.
 - Weapon Art slot never seen in a client. Croptopia never launched before 2026-12-21. Monster families draft never
   reviewed by the owner.
-- Jacaranda (enchant visuals) with its default look ran the enchanted-gear scene at 14 to 50 fps against 60 to 600 elsewhere; Better Leaves never measured cleanly (other test games shared the
-  GPU). With glow `quality` 3 to 1 and `light.enabled` false in `config/jacaranda/jacaranda.json` the same scene ran 155 to 175 fps (Jacaranda removed: 164 to 209), so those two settings are the first
-  levers.
+- Jacaranda (enchant visuals) and Spatial GUI were removed on 2026-12-21 at the owner's word (Jacaranda cost 14 to 50 fps on enchanted gear). Do not suggest them again. Better Leaves never measured cleanly (other test games shared the GPU).
 - The "Saving worlds" hang on quit was seen twice in long whole-pack tests; thread dump and suspects (ScalableLux, Streams Reflowing) in `docs/diagnostics/hang-saving-worlds-2026-12-21.md` and HANDOFF section 6. Find the cause before the first playthrough if you can.
 - Levitation on spawn (HANDOFF section 6) unresolved; `SpawnWatch` logs it.
 - Choices made overnight on 2026-12-21 without a quiz (owner's one-night "use the recommended picks") are marked in
