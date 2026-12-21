@@ -15,7 +15,7 @@ Marks: `[x]` done, `[~]` partly done or left with a note, `[ ]` open.
 
 ## B. Loose ends in HANDOFF
 - [x] **B1. Party invites:** not merged. The owner had the invites branch deleted on 2026-12-17 (commit 5f4f0cb), so open join stays as built.
-- [ ] **B2. Weapon Art slot** never seen in a client: screenshot it.
+- [~] **B2. Weapon Art slot:** not seen yet. It needs a crafted Silent Gear weapon whose type has an Art (a sword: Crosscut); building one from code for a picture is not reliable. **First play:** craft any Silent Gear sword and look left of the skill bar.
 - [ ] **B3. Sealed gates:** confirm the installed jar has them and a fresh gate opens and finishes.
 - [ ] **B4. Client test flakes** (HANDOFF section 6): make "the hunter rides" and the pause screen reliable.
 - [x] **B5. Croptopia:** loads in the whole pack; its items are in the cooking book (frying pan, supreme pizza), all ids checked.

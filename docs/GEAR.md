@@ -76,3 +76,6 @@ The owner picked graded materials to build first. Numbers below were left to the
 - **Finished gear from bosses: materials only.** Bosses drop graded materials; all gear is smithed.
 - **Conductive Anvil, Abyssal Crucible, Tidal Basin: redraw all three** in the crafter / blast furnace feel, keeping their shapes.
 - **Built (sgexpansion 2.5.1, branch `grades-art`, self-test 948/0 on the second run; the first run had one flaky Crosscut check):** S materials read "[S] Sovereign-Grade Iron Ingot", A ones "[A] Vanguard-Grade ...", in the grade's colour (tooltip name only). Anvil wound with copper coils and a charged cell, copper rails on its face; crucible in blast-furnace banding with a sculk-lit vent grille; basin walls in sea-stone banding, floor a copper grate over dark water with the sea-glass ring (`docs/shots/sgexpansion/12-redo-anvil-crucible-basin.png`). Note: "Sovereign" also appears in the boss name Hollow Sovereign.
+
+## Seen in the whole pack (2026-12-21)
+Graded materials' tooltips in the owner's full pack: the grade frame (purple for S, blue-grey for C), "[S] Sovereign-Grade" before the name, the System bonus lines and the main-stat line (`docs/shots/quests/pack-grade-s.png`, `pack-grade-c.png`). The System Refinery placed at night: deepslate body, cyan glyphs, a lit pool on top (`pack-refinery.png`).
