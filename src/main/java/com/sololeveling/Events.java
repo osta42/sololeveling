@@ -107,8 +107,19 @@ public final class Events {
    @SubscribeEvent
    public void onAdvancement(AdvancementEvent.AdvancementEarnEvent event) {
       if (event.getEntity() instanceof ServerPlayer player) {
-         event.getAdvancement().value().display().ifPresent(display -> Sys.addXp(player, advancementXp(display.getType())));
+         if (paysXp(event.getAdvancement().value())) {
+            Sys.addXp(player, advancementXp(event.getAdvancement().value().display().get().getType()));
+         }
       }
+   }
+
+   /**
+    * Whether an advancement is worth hunter XP: it has a display the player sees (a toast or a chat line) and is not a
+    * tab's root. Most mods grant their root the moment a hunter joins, which put a new hunter at level 5 within a minute
+    * (owner, 2026-12-21).
+    */
+   public static boolean paysXp(net.minecraft.advancements.Advancement advancement) {
+      return advancement.parent().isPresent() && advancement.display().filter(d -> d.shouldShowToast() || d.shouldAnnounceChat()).isPresent();
    }
 
    public static long advancementXp(AdvancementType type) {
@@ -123,6 +134,7 @@ public final class Events {
    public void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
       if (event.getEntity() instanceof ServerPlayer player) {
          Sys.migrate(player);
+         Sys.repriceStats(player);
          Sys.applyAttributes(player);
          PuffishLink.sync(player);
          player.syncData(SoloLeveling.DATA);

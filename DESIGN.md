@@ -38,13 +38,13 @@ One attachment on the player, kept through death: level (1–100), XP into the l
   - Boss: `clamp(maxHealth * 2, 500, 5000)`, and at least 15% of the XP the killer's level needs.
 - **Anti-farming:** after 15 kills in one chunk within 5 minutes, kills there give nothing (bosses are exempt).
 - **Team sharing:** teammates within 64 blocks get half.
-- **Advancements:** each newly earned advancement with a display gives XP (task 40, goal 100, challenge 300). This covers taming, smithing and exploring without per-mod work.
+- **Advancements:** each newly earned advancement the player sees (a toast or a chat line) gives XP (task 40, goal 100, challenge 300). This covers taming, smithing and exploring without per-mod work. A tab's root pays nothing (2.34.0, 2026-12-21): about 14 mods grant theirs on join, which put a new hunter at level 5 within a minute.
 
 ### Ranks
 E (level 1), D (10), C (25), B (40), A (60), S (80). Phase 1 grants them by level; the rank-up trial fight comes with phase 5.
 
 ### Stats
-Five stats, 60 ranks each. Ranks 1–15 cost 1 point, 16–30 cost 2, 31–45 cost 3, 46–60 cost 4 (150 points to max one; 500 points at level 100 maxes three). Per rank:
+Five stats, 60 ranks each. Ranks 1–15 cost 3 points, 16–30 cost 4, 31–45 cost 5, 46–60 cost 6 (270 points to max one; 500 points at level 100 nearly max one stat and fill another). **Changed in 2.34.0 (2026-12-21)** from 1/2/3/4 (150 to max) after the owner filled half a stat by level 9; now level 9 fills a quarter. Ranks bought at the old prices are refunded once on login, with a System line. Per rank:
 
 | Stat | Effect per rank |
 |---|---|

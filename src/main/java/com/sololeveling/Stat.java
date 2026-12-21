@@ -43,9 +43,13 @@ public enum Stat {
       return "stat.solo_leveling." + this.name().toLowerCase(java.util.Locale.ROOT);
    }
 
-   /** Points the next rank costs when the stat is at {@code rank}: 1, 2, 3 then 4 for each block of 15 ranks. */
+      /**
+       * Points the next rank costs when the stat is at {@code rank}: 3, 4, 5 then 6 for each block of 15 ranks, 270 to max
+       * one stat. Was 1 to 4 (150) until 2.34.0: the owner found half a stat filled by level 9 (2026-12-21). Now level 9
+       * fills a quarter, and a level 100 hunter with half the points in one stat still nears its top (rank 57).
+       */
    public static int cost(int rank) {
-      return rank / 15 + 1;
+            return rank / 15 + 3;
    }
 
    public record Bonus(String attribute, double perRank, Operation operation) {

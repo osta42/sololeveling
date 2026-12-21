@@ -336,6 +336,7 @@
   "spire.solo_leveling.twist.forest.desc": "Monsters slowly heal.",
   "spire.solo_leveling.twist.void": "Weightless",
   "spire.solo_leveling.twist.void.desc": "Hunters jump higher and fall slowly.",
+  "system.solo_leveling.stats_repriced": "[SYSTEM] Stat ranks have been repriced. Every point you spent is returned: %s points are free to spend again.",
   "system.solo_leveling.spire_done.heading": "SYSTEM",
   "system.solo_leveling.spire_done": "The Spire is cleared.",
   "system.solo_leveling.spire_done.detail": "All %s floors have fallen.",

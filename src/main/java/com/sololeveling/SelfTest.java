@@ -119,7 +119,8 @@ public final class SelfTest {
       for (int r = 0; r < Stat.MAX_RANK; r++) {
          max += Stat.cost(r);
       }
-      this.check("maxing a stat costs 150", max == 150);
+      this.check("maxing a stat costs 270 (3, 4, 5, 6 a rank)", max == 270 && Stat.cost(0) == 3 && Stat.cost(59) == 6);
+      this.check("level 9 fills a quarter of a stat, not half", BalanceSim.ranksFor(9 * Sys.POINTS_PER_LEVEL) == 15);
 
       // kill XP
       this.check("zombie pays 20", Events.killXp(Events.Category.MONSTER, 20.0F, 1) == 20L);
@@ -159,12 +160,12 @@ public final class SelfTest {
       // stats
       double baseHealth = player.getAttributeValue(Attributes.MAX_HEALTH);
       double baseDamage = player.getAttributeValue(Attributes.ATTACK_DAMAGE);
-      this.check("buys 5 Vitality", Sys.allocate(player, Stat.VITALITY, 5) == 5 && data.points == 495);
+      this.check("buys 5 Vitality for 15", Sys.allocate(player, Stat.VITALITY, 5) == 5 && data.points == 485);
       this.check("5 Vitality = +2.5 health", Math.abs(player.getAttributeValue(Attributes.MAX_HEALTH) - baseHealth - 2.5) < 1.0E-6);
       for (int i = 0; i < 12; i++) {
          Sys.allocate(player, Stat.STRENGTH, 5);
       }
-      this.check("Strength maxes at 60 for 150 points", data.rank(Stat.STRENGTH) == 60 && data.points == 345);
+      this.check("Strength maxes at 60 for 270 points", data.rank(Stat.STRENGTH) == 60 && data.points == 215);
       this.check("60 Strength = +48% damage", Math.abs(player.getAttributeValue(Attributes.ATTACK_DAMAGE) - baseDamage * 1.48) < 1.0E-6);
       this.check("a maxed stat takes no more", Sys.allocate(player, Stat.STRENGTH, 1) == 0);
       Sys.allocate(player, Stat.INTELLIGENCE, 5);
@@ -176,7 +177,22 @@ public final class SelfTest {
          && Math.abs(player.getAttributeValue(Attributes.ATTACK_DAMAGE) - baseDamage) < 1.0E-6);
       Sys.setLevel(player, 1);
       this.check("set level 1: 5 points", data.level == 1 && data.points == 5);
-      this.check("can't overspend", Sys.allocate(player, Stat.AGILITY, 5) == 5 && Sys.allocate(player, Stat.AGILITY, 1) == 0);
+      this.check("can't overspend: 5 points buy one rank", Sys.allocate(player, Stat.AGILITY, 5) == 1 && Sys.allocate(player, Stat.AGILITY, 1) == 0);
+      Sys.respec(player);
+      // the 2.34.0 repricing: ranks bought at the old prices come back once, as points; a fresh hunter is only marked
+      Sys.setLevel(player, 9);
+      data.num("stats.prices", 0);
+      data.stats[Stat.STRENGTH.ordinal()] = 30;
+      this.check("old ranks are refunded once at the new prices", Sys.repriceStats(player) && data.rank(Stat.STRENGTH) == 0 && data.points == 45
+         && !Sys.repriceStats(player));
+      data.num("stats.prices", 0);
+      this.check("a hunter with nothing bought is only marked", !Sys.repriceStats(player) && data.num("stats.prices") == Sys.STAT_PRICES);
+      // no hunter XP for a tab's root, which mods grant on join (a new hunter was level 5 in a minute, 2026-12-21)
+      var advancements = level.getServer().getAdvancements();
+      this.check("a tab's root pays no XP, an advancement under it does",
+         !Events.paysXp(advancements.get(net.minecraft.resources.ResourceLocation.parse("minecraft:story/root")).value())
+         && Events.paysXp(advancements.get(net.minecraft.resources.ResourceLocation.parse("minecraft:story/mine_stone")).value()));
+      Sys.setLevel(player, 1);
       Sys.respec(player);
 
       // saving
@@ -444,6 +460,7 @@ public final class SelfTest {
       data.num("stamina.used", 90);
       data.time("stamina.t", now - 15L);
       this.check("no dodge without the stamina", !Combat.dodge(player, 0));
+      data.points = Math.max(data.points, 270);
       Sys.allocate(player, Stat.AGILITY, 60);
       this.check("Agility makes it cheaper", Combat.dodgeCost(data) == 15);
       // ---- air step, plunge

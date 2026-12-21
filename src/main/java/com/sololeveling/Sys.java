@@ -146,6 +146,29 @@ public final class Sys {
       return bought;
    }
 
+   /** Which stat prices a hunter's ranks were bought at: 2 is 3-4-5-6 a rank (2.34.0), anything less the old 1-2-3-4. */
+   public static final int STAT_PRICES = 2;
+
+   /**
+    * Once per hunter after the 2.34.0 repricing: ranks bought at the old prices are refunded in full, so every hunter
+    * spends at the new ones. A hunter with nothing bought is only marked. Returns whether points were refunded.
+    */
+   public static boolean repriceStats(ServerPlayer player) {
+      PlayerData data = data(player);
+      if (data.num("stats.prices") >= STAT_PRICES) {
+         return false;
+      }
+      data.num("stats.prices", STAT_PRICES);
+      if (java.util.Arrays.stream(data.stats).allMatch(rank -> rank == 0)) {
+         player.syncData(SoloLeveling.DATA);
+         return false;
+      }
+      respec(player);
+      player.sendSystemMessage(net.minecraft.network.chat.Component.translatable("system.solo_leveling.stats_repriced", data.points)
+         .withStyle(net.minecraft.ChatFormatting.AQUA));
+      return true;
+   }
+
    /** Refunds every stat rank. */
    public static void respec(ServerPlayer player) {
       PlayerData data = data(player);
