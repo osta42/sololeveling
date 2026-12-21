@@ -206,6 +206,7 @@ public final class SelfTest {
       this.jobsPlus(level, player, data);
       this.hunts(level, player, data);
       this.affixes(level, player, data);
+      this.gearGrades(level, player, data);
       this.meals(level, player, data);
       this.gates(level, player, data);
       this.sealedGates(level, player, data);
@@ -1175,6 +1176,24 @@ public final class SelfTest {
       this.check("an affixed kill pays 4% of a level per affix", Affixes.killBonus(50, 2) == Math.round(Sys.rewardBasis(50) * (double)Affixes.KILL_SHARE * 2)
          && Affixes.killBonus(50, 0) == 0L);
       husk.discard();
+   }
+
+   /** Graded Silent Gear's System bonuses (docs/GEAR.md), set directly since the dev run has no Silent Gear. */
+   private void gearGrades(ServerLevel level, FakePlayer player, PlayerData data) {
+      this.check("without Silent Gear Expansion a sword has no grade bonuses", GearGrades.of(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_SWORD)).isEmpty());
+      var damage = player.getAttribute(Attributes.ATTACK_DAMAGE);
+      net.minecraft.resources.ResourceLocation modId = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(SoloLeveling.MODID, "gear_grade/minecraft/generic.attack_damage");
+      GearGrades.setForTest(player, java.util.Map.of("strength", 10.0, "posture_damage", 20.0, "mana_regen", 10.0, "bane:undead", 25.0));
+      var mod = damage.getModifier(modId);
+      this.check("+10 Strength from gear adds ten ranks of Strength's damage", mod != null && Math.abs(mod.amount() - 10 * 0.008) < 1.0E-9);
+      this.check("posture +20% and mana +10%", Math.abs(GearGrades.postureFactor(player) - 1.2F) < 1.0E-5 && Math.abs(GearGrades.manaFactor(player) - 1.1F) < 1.0E-5);
+      var zombie = EntityType.ZOMBIE.create(level);
+      var cow = EntityType.COW.create(level);
+      boolean undead = Families.of(zombie) == Families.Family.UNDEAD;
+      this.check("Bane of the undead: +25% to a zombie, nothing to a cow", (!undead || Math.abs(GearGrades.baneFactor(player, zombie) - 1.25F) < 1.0E-5)
+         && GearGrades.baneFactor(player, cow) == 1.0F);
+      GearGrades.setForTest(player, java.util.Map.of());
+      this.check("taking the gear off takes the Strength away", damage.getModifier(modId) == null && GearGrades.postureFactor(player) == 1.0F);
    }
 
    private void meals(ServerLevel level, FakePlayer player, PlayerData data) {

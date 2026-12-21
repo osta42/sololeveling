@@ -150,7 +150,7 @@ public final class Events {
          PlayerData data = Sys.data(player);
          float max = Sys.maxMana(data);
          if (data.mana < max) {
-            data.mana = Math.min(max, data.mana + max * 0.02F * Jobs.manaRegenFactor(data));
+            data.mana = Math.min(max, data.mana + max * 0.02F * Jobs.manaRegenFactor(data) * GearGrades.manaFactor(player));
             player.syncData(SoloLeveling.DATA);
          }
       }
