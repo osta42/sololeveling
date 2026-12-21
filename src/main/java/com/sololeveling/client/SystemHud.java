@@ -144,6 +144,15 @@ final class SystemHud {
                Component.translatable("system.solo_leveling.quest_task.detail"),
                SoundEvents.AMETHYST_BLOCK_CHIME, 1.4F));
          }
+         case Net.SystemMessage.GRADED_DROP -> {
+            Rank grade = Rank.values()[Math.clamp(message.a(), 0, Rank.values().length - 1)];
+            net.minecraft.world.item.Item item = net.minecraft.core.registries.BuiltInRegistries.ITEM.byId(message.b());
+            push(new Message(
+               Component.translatable("system.solo_leveling.graded.heading", grade.name()),
+               Component.translatable("system.solo_leveling.graded", Component.literal(grade.name()).withColor(grade.color & 0xFFFFFF), item.getDescription()),
+               Component.translatable("system.solo_leveling.graded.detail"),
+               SoundEvents.PLAYER_LEVELUP, 1.2F));
+         }
          case Net.SystemMessage.QUEST_DONE -> push(new Message(
             Component.translatable("system.solo_leveling.quest.heading"),
             Component.translatable("system.solo_leveling.quest_done"),

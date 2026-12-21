@@ -7,7 +7,7 @@ import javax.imageio.ImageIO;
  * java tools/GenTooltipFrames.java
  * Legendary's frame image is 128x128 with 16 frames of 64x16, frame i at u = (i / 8) * 64, v = (i % 8) * 16. In a frame,
  * the four 8x8 corners sit at the cell corners with the tooltip's border corner at pixel (3, 3) (mirrored for the others);
- * the 48x8 middles hold the top and bottom ornaments. Frames 0 to 3: common, uncommon, rare, epic.
+ * the 48x8 middles hold the top and bottom ornaments. Frames 0 to 3: common, uncommon, rare, epic; 4 to 9: material grades E to S.
  */
 public class GenTooltipFrames {
    /** base, bright, dim for each rarity, matching the colour of the item's name: white, yellow, aqua, light purple */
@@ -15,7 +15,14 @@ public class GenTooltipFrames {
       {0xFF8FA8C8, 0xFFDCE8F5, 0xFF4E6A8C},
       {0xFFFFD866, 0xFFFFF4C8, 0xFFB8862B},
       {0xFF4FD8FF, 0xFFD8FBFF, 0xFF2F86B0},
-      {0xFFC77CFF, 0xFFF0D8FF, 0xFF7A3FB8}};
+      {0xFFC77CFF, 0xFFF0D8FF, 0xFF7A3FB8},
+      // frames 4 to 9: graded Silent Gear, by grade E, D, C, B, A, S (docs/GEAR.md), above the rarity frames
+      {0xFF9AA3AE, 0xFFE2E6EB, 0xFF5A626C},
+      {0xFF5FD98A, 0xFFD6FFE4, 0xFF2E8A52},
+      {0xFF4FD8FF, 0xFFD8FBFF, 0xFF2F86B0},
+      {0xFF5C8CFF, 0xFFD8E4FF, 0xFF2E4FB0},
+      {0xFFC77CFF, 0xFFF0D8FF, 0xFF7A3FB8},
+      {0xFFFFC23D, 0xFFFFF1C2, 0xFFB07A12}};
 
    public static void main(String[] args) throws Exception {
       BufferedImage image = new BufferedImage(128, 128, BufferedImage.TYPE_INT_ARGB);

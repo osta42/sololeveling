@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "TAT",
+    "TDT",
+    "PPP"
+  ],
+  "key": {
+    "T": { "item": "minecraft:deepslate_tiles" },
+    "A": { "item": "minecraft:amethyst_shard" },
+    "D": { "item": "minecraft:diamond" },
+    "P": { "item": "minecraft:polished_deepslate" }
+  },
+  "result": { "id": "solo_leveling:refinery", "count": 1 }
+}

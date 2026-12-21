@@ -1194,6 +1194,40 @@ public final class SelfTest {
          && GearGrades.baneFactor(player, cow) == 1.0F);
       GearGrades.setForTest(player, java.util.Map.of());
       this.check("taking the gear off takes the Strength away", damage.getModifier(modId) == null && GearGrades.postureFactor(player) == 1.0F);
+      net.minecraft.util.RandomSource seeded = net.minecraft.util.RandomSource.create(7L);
+      int[] got = new int[Rank.values().length];
+      for (int n = 0; n < 10000; n++) {
+         got[GearGrades.gradeFor(Rank.S, seeded).ordinal()]++;
+      }
+      this.check("an S boss never drops above S, S about 20%, A about 44%, B about 36% (" + java.util.Arrays.toString(got) + ")",
+         got[0] + got[1] + got[2] == 0 && Math.abs(got[5] - 2000) < 250 && Math.abs(got[4] - 4400) < 300 && Math.abs(got[3] - 3600) < 300);
+      boolean ceiling = true;
+      for (Rank rank : Rank.values()) {
+         for (int n = 0; n < 200; n++) {
+            ceiling &= GearGrades.gradeFor(rank, seeded).ordinal() <= rank.ordinal();
+         }
+      }
+      this.check("a boss's rank is the ceiling at every rank, and an E boss drops E", ceiling && GearGrades.gradeFor(Rank.E, seeded) == Rank.E);
+      this.check("E to C bosses drop one, B and A two, S three", GearGrades.countFor(Rank.E) == 1 && GearGrades.countFor(Rank.C) == 1
+         && GearGrades.countFor(Rank.B) == 2 && GearGrades.countFor(Rank.A) == 2 && GearGrades.countFor(Rank.S) == 3);
+      this.check("Spire guardians count as B, A, S, S", GearGrades.spireRank(10) == Rank.B && GearGrades.spireRank(20) == Rank.A
+         && GearGrades.spireRank(30) == Rank.S && GearGrades.spireRank(40) == Rank.S);
+      this.check("chest grades top out at E, then D from land level 30, C from 60", GearGrades.chestCeiling(1) == Rank.E
+         && GearGrades.chestCeiling(30) == Rank.D && GearGrades.chestCeiling(85) == Rank.C);
+      this.check("the Refinery takes plain and E to D, D to C, C to B, and stops at B", Refinery.next(null).to() == Rank.D
+         && Refinery.next(Rank.E).to() == Rank.D && Refinery.next(Rank.D).to() == Rank.C && Refinery.next(Rank.C).to() == Rank.B
+         && Refinery.next(Rank.B) == null && Refinery.next(Rank.S) == null);
+      this.check("each step costs more: 5, 10, 20 levels, minor to supreme vials, failing 0%, 20%, 35%",
+         Refinery.STEPS[0].levels() == 5 && Refinery.STEPS[1].levels() == 10 && Refinery.STEPS[2].levels() == 20
+         && Refinery.STEPS[0].vial().get() == ModItems.MANA_VIAL_MINOR.get() && Refinery.STEPS[2].vial().get() == ModItems.MANA_VIAL_SUPREME.get()
+         && Refinery.STEPS[0].fail() == 0.0F && Refinery.STEPS[2].fail() > Refinery.STEPS[1].fail());
+      var refineryAt = player.blockPosition().offset(3, 0, 3);
+      level.setBlock(refineryAt, Refinery.BLOCK.get().defaultBlockState(), 3);
+      this.check("the Refinery places, glows and has its recipe", level.getBlockState(refineryAt).is(Refinery.BLOCK.get())
+         && level.getBlockState(refineryAt).getLightEmission(level, refineryAt) == 7
+         && level.getServer().getRecipeManager().byKey(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(SoloLeveling.MODID, "refinery")).isPresent());
+      level.setBlock(refineryAt, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
+      this.check("without Silent Gear a boss drops no graded material", GearGrades.graded(Rank.S, Rank.S, seeded).isEmpty());
    }
 
    private void meals(ServerLevel level, FakePlayer player, PlayerData data) {

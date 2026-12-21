@@ -40,5 +40,66 @@
       "priority": 1000,
       "selectors": ["!epic"]
     }
+,
+    {
+      "image": "solo_leveling:textures/gui/tooltip_frames.png",
+      "index": 4,
+      "startColor": -6642770,
+      "endColor": -10853780,
+      "bgStartColor": -267906010,
+      "bgEndColor": -268236785,
+      "priority": 1001,
+      "selectors": ["^Grade E", "^System tier E"]
+    },
+    {
+      "image": "solo_leveling:textures/gui/tooltip_frames.png",
+      "index": 5,
+      "startColor": -10495606,
+      "endColor": -13727150,
+      "bgStartColor": -267906010,
+      "bgEndColor": -268236785,
+      "priority": 1001,
+      "selectors": ["^Grade D", "^System tier D"]
+    },
+    {
+      "image": "solo_leveling:textures/gui/tooltip_frames.png",
+      "index": 6,
+      "startColor": -11544321,
+      "endColor": -13662544,
+      "bgStartColor": -267906010,
+      "bgEndColor": -268236785,
+      "priority": 1001,
+      "selectors": ["^Grade C", "^System tier C"]
+    },
+    {
+      "image": "solo_leveling:textures/gui/tooltip_frames.png",
+      "index": 7,
+      "startColor": -10711809,
+      "endColor": -13742160,
+      "bgStartColor": -267906010,
+      "bgEndColor": -268236785,
+      "priority": 1001,
+      "selectors": ["^Grade B", "^System tier B"]
+    },
+    {
+      "image": "solo_leveling:textures/gui/tooltip_frames.png",
+      "index": 8,
+      "startColor": -3703553,
+      "endColor": -8765512,
+      "bgStartColor": -267906010,
+      "bgEndColor": -268236785,
+      "priority": 1001,
+      "selectors": ["^Grade A", "^System tier A"]
+    },
+    {
+      "image": "solo_leveling:textures/gui/tooltip_frames.png",
+      "index": 9,
+      "startColor": -15811,
+      "endColor": -5211630,
+      "bgStartColor": -267906010,
+      "bgEndColor": -268236785,
+      "priority": 1001,
+      "selectors": ["^Grade S", "^System tier S"]
+    }
   ]
 }

@@ -96,6 +96,7 @@ public class SoloLeveling {
       Ores.init();
       Hunts.init();
       Affixes.init();
+      Refinery.BLOCKS.register(modBus);
       ModItems.ITEMS.register(modBus);
       SystemLoot.init(modBus);
       modBus.addListener(ModItems::creativeTab);

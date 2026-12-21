@@ -326,6 +326,7 @@ public final class Raids {
       Entry entry = new Entry(data.extra.getString("raid.id"), data.num("raid.rank"), cleared, data.num("raid.kills"), data.num("raid.deaths.all"),
          now - data.time("raid.since"), data.extra.getLong("raid.xp"), data.num("raid.boss"));
       if (cleared && entry.boss() == BOSS_DEAD) {
+         GearGrades.bossDrop(player, Rank.values()[Math.clamp(entry.rank(), 0, Rank.values().length - 1)]);
          // the highest rank of boss raid this hunter has cleared, kept as rank + 1 so that 0 means none: rank trials ask for it
          data.num("raid.boss.best", Math.max(data.num("raid.boss.best"), entry.rank() + 1));
       }
