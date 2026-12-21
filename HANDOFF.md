@@ -68,7 +68,7 @@ Checked on disk 2026-12-19 21:25:
 | Silent Gear: material per Spire boss (Voidwarden Plate, Maledict Soulsteel, Hellforge Shell, Ascendant Ember; Spirebane trait) | Installed (sgexpansion 2.3.0), in the Spire boss chests |
 | Two skill sets of 4 (swap: mouse button 5), scrolling Skills page with Mistward, Weapon Art slot | Installed (2.11.0). Art slot not seen in a client yet |
 | Camp look (`docs/CAMP_DESIGN.md`, locked by quiz): **all 28 camps built** | Verdant Mouth merged 2026-12-20 with the owner's weak-spot fixes (owner: "looks good for now"). The other 27 built the same day on branch `all-camps` (owner's quiz: all at once; edge camps a small overrun outpost; same plan with varied details; use the land): four sizes growing inward, seven region styles, palace-gate camps in pale stone against the palace wall. Frost-mid and Ember-mid moved along their routes to where the gorges open out. Pictures in `docs/shots/hollow-crown/hc-camps-*.jpg`. Solo Leveling 2.30.0 + Hollow Crown 0.5.0, **installed 2026-12-20** (backup `backups/mods-before-sl-2.30.0-20261220-1909`) |
-| Saint's Dragons port to 1.21.1 | Decided (port it as it is), not started |
+| Saint's Dragons port to 1.21.1 | Decided (port it as it is); owner 2026-12-20: port again from the 1.20.1 source, first of the three polish jobs. Not started |
 
 ## 5. Waiting on the owner
 **Locked as final by the owner (finalize quiz, 2026-12-18, raid-gaps session; tune only from play notes):** every built number and rule for found-dungeon raids, camps (the campfire stays as the camp light), the Spire, land level and trades (side-XP cap half a level a day), nameplates and vitals; `families.json` and the 43 unclear raids and 55 unclear structures as drafted; Saint's Dragons riding as the mod has it, no System rules. Skill numbers stay first guesses until play.
@@ -131,12 +131,14 @@ Checked on disk 2026-12-19 21:25:
 - Never seen in a game: Cataclysm bosses on Spire floors, the Corpse mod hand-off, Lootr on refreshed raids, banding in a real world, any new skill being cast. **All in-game checks are listed in `docs/PLAYTEST.md`.**
 
 ## 7. Next steps (each needs the owner's direction first)
-1. Play-test the camps in game (installed 2026-12-20; they appear only in chunks not yet generated, so a new world shows all 28).
-2. Bump the version, build both jars, get a yes, install with a backup, and have the owner play. Collect play notes plus a spark profile.
-3. From the play notes: balance and config tuning, the review items in section 5, then sealed gates.
-4. Quest guide line (quiz first).
-5. Other repos: Spire boss materials in `sgexpansion`; the Saint's Dragons port.
-6. Hollow Crown polish, one environment at a time, directed by the owner.
+**Owner, 2026-12-20: "the game feels fine"; the core is done, now the polish and the other mods. Quiz answers, in this order:**
+1. **Saint's Dragons on 1.21.1:** port it again from the 1.20.1 source (`../saintsdragons-src`, Forge/Architectury) to NeoForge 1.21.1, using the 26.2 port in `../saintsdragons-neoforge` only as notes. GeckoLib 4.9.6 for 1.21.1 comes from the pack's own mods folder (no download). JEI and Jade compat in (both in the pack); Epic Fight and EMI stay parked (not in the pack). Dragons ported as they are; the riding quiz comes later.
+2. **Silent Gear Expansion, all four:** (a) finish what waits: merge and install the Art slot on the skill bar (`claude/art-slot-skill-bar` here, the 2.3.0 view in sgexpansion) and show the owner the redrawn textures (`art-vanilla-overhaul`); (b) gear tied to the System: Silent Gear materials and gear drop from raids, camps and found dungeons by rank, named and rated by the System; (c) stats that agree with hunter level and Solo Leveling's damage; (d) crafting fits the pack (no duplicate ores, clear recipe paths, JEI). Quiz the details of (b) to (d) before building.
+3. **FTB Quests, a full chapter book** walking the whole pack (hunter start, gear, dungeons, the Crown, dragons). FTB Quests is not in the pack yet: its download needs the owner's yes. Quiz the chapters first.
+4. Play notes (owner: "the game feels fine" on 2026-12-20): collect them as they come, with a spark profile for any stutter.
+5. From the play notes: balance and config tuning, the review items in section 5, then sealed gates.
+6. Solo Leveling's own System quest line (six quests now) stays; how it links to the FTB book is part of the quests quiz.
+7. Hollow Crown polish, one environment at a time, directed by the owner.
 
 ## 8. Build and test (Windows, Git Bash)
 - JDK 21 is the default `java` (`C:\Program Files\Eclipse Adoptium\jdk-21.0.13.9-hotspot`). Gradle 9.2.1: `~/.gradle/wrapper/dists/gradle-9.2.1-bin/*/gradle-9.2.1/bin/gradle`. Python is not installed.
