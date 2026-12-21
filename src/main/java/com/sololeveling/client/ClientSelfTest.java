@@ -1156,6 +1156,24 @@ public class ClientSelfTest {
             mc.setScreen(null);
          }
          case 922 -> shoot(mc, "sl-ui-window-close.png");
+         case 924 -> {
+            // the System Refinery (docs/GEAR.md): placed three blocks south, seen from a little above
+            MinecraftServer server = mc.getSingleplayerServer();
+            server.execute(() -> {
+               var sp = server.getPlayerList().getPlayers().getFirst();
+               var at = sp.blockPosition().south(3);
+               sp.serverLevel().setBlock(at, com.sololeveling.Refinery.BLOCK.get().defaultBlockState(), 3);
+               sp.serverLevel().setBlock(at.east(2), net.minecraft.world.level.block.Blocks.DEEPSLATE_TILES.defaultBlockState(), 3);
+               sp.serverLevel().setDayTime(13000L);
+               sp.teleportTo(sp.serverLevel(), sp.getX() - 0.6, sp.getY(), sp.getZ() + 0.4, -18.0F, 28.0F);
+            });
+            mc.options.hideGui = true;
+         }
+         case 934 -> {
+            this.check("the Refinery stands in the world", mc.level.getBlockState(mc.player.blockPosition().south(3)).is(com.sololeveling.Refinery.BLOCK.get())
+               || mc.level.getBlockState(mc.player.blockPosition().south(2)).is(com.sololeveling.Refinery.BLOCK.get()), String.valueOf(mc.player.blockPosition()));
+            shoot(mc, "sl-refinery.png");
+         }
          case 940 -> {
             MinecraftServer server = mc.getSingleplayerServer();
             server.execute(() -> com.sololeveling.Jobs.grant(server.getPlayerList().getPlayers().getFirst(), com.sololeveling.Jobs.Job.NONE));

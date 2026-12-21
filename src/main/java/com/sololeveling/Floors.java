@@ -729,6 +729,9 @@ public final class Floors {
          claim(data, floor);
          Sys.addXp(player, xp);
          boolean chest = guardian(floor) && chest(instance, level, player, index++, first) != null;
+         if (guardian(floor)) {
+            GearGrades.bossDrop(player, GearGrades.spireRank(floor));
+         }
          player.sendSystemMessage(Component.translatable(chest ? "spire.solo_leveling.cleared.chest" : first ? "spire.solo_leveling.cleared" : "spire.solo_leveling.cleared.again",
             floor, xp).withColor(guardian(floor) ? 0xAA55FF : 0x9FD8FF));
          level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.7F, 1.3F);

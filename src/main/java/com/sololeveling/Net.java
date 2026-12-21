@@ -110,6 +110,8 @@ public final class Net {
       public static final int GUIDE_NEW = 90;
       /** A step of the guide line is done and paid. a = the step, b = the XP paid. */
       public static final int GUIDE_DONE = 91;
+      /** A graded Silent Gear material was won. a = grade (Rank ordinal), b = the item's registry id. */
+      public static final int GRADED_DROP = 92;
       public static final Type<SystemMessage> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(SoloLeveling.MODID, "system_message"));
       public static final StreamCodec<RegistryFriendlyByteBuf, SystemMessage> STREAM_CODEC = StreamCodec.composite(
          ByteBufCodecs.VAR_INT, SystemMessage::kind, ByteBufCodecs.VAR_INT, SystemMessage::a, ByteBufCodecs.VAR_INT, SystemMessage::b, SystemMessage::new

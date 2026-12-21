@@ -162,6 +162,7 @@ public final class Combat {
          if (melee && BetterCombatLink.finisher(player)) {
             factor *= FINISHER_POSTURE;
          }
+         factor *= GearGrades.postureFactor(player);
          addPosture(event.getEntity(), event.getNewDamage() * factor, player);
          if (melee && player.isShiftKeyDown() && player.onGround()) {
             launcher(player, event.getEntity());

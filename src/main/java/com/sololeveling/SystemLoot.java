@@ -81,6 +81,10 @@ public class SystemLoot extends LootModifier {
       if (random.nextFloat() < 0.04F + 0.08F * depth(landLevel)) {
          loot.add(new ItemStack(ModItems.SKILL_RUNE.get()));
       }
+      ItemStack graded = GearGrades.chestFind(random, landLevel);
+      if (!graded.isEmpty()) {
+         loot.add(graded);
+      }
       if (landLevel >= SCROLL_LEVEL && random.nextFloat() < 0.03F) {
          Skills.Skill skill = scroll(random, player);
          if (skill != null) {

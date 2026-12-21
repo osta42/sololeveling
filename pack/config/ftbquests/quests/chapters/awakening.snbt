@@ -1,0 +1,109 @@
+{
+	default_hide_dependency_lines: false
+	default_quest_shape: ""
+	filename: "awakening"
+	group: "796016E72337CC72"
+	icon: { count: 1, id: "solo_leveling:reward_box" }
+	id: "07BBC4AF04F7C5B7"
+	order_index: 0
+	quest_links: [ ]
+	quests: [
+		{
+			description: ["You have woken up with the System: a window only you can see that tracks your level, stats and skills.", "Press the Status key (default: the key shown in Controls under Solo Leveling) to open it.", "This book follows the hunter's path from here to the heart of the world. Tick this quest to begin." ]
+			icon: { count: 1, id: "solo_leveling:reward_box" }
+			id: "0A7E0D18ACB827BA"
+			subtitle: "Welcome to the pack"
+			tasks: [
+				{ id: "4FF91B8672D1BFFB", type: "checkmark" }
+			]
+			title: "A New Hunter"
+			x: 0.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["0A7E0D18ACB827BA" ]
+			description: ["Every monster you defeat gives hunter XP. Stronger monsters, the ones with a higher level over their heads, give more." ]
+			icon: { count: 1, id: "minecraft:iron_sword" }
+			id: "0022B13C35F8631E"
+			subtitle: "Reach level 5"
+			tasks: [
+				{ id: "64DF36CFB501A6F3", type: "advancement", advancement: "solo_leveling:milestone/level_5", criterion: "", icon: { count: 1, id: "minecraft:iron_sword" } }
+			]
+			title: "First Steps"
+			x: 1.75d
+			y: 0.0d
+		}
+		{
+			dependencies: ["0022B13C35F8631E" ]
+			description: ["Each level gives stat points. Strength hits harder, Vitality gives health, Agility speed and dodging,", "Intelligence mana and spell power, Perception crits and finding things. You can respec later." ]
+			icon: { count: 1, id: "minecraft:experience_bottle" }
+			id: "2137A0F2E22D13DB"
+			subtitle: "Put stat points into the Status window"
+			tasks: [
+				{ id: "70B52C39C703610F", type: "advancement", advancement: "solo_leveling:milestone/stats_spent", criterion: "", icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
+			title: "Spend Your Points"
+			x: 3.5d
+			y: 0.0d
+		}
+		{
+			dependencies: ["2137A0F2E22D13DB" ]
+			description: ["The System sets a small daily quest. Finishing it every day keeps a streak going and pays out." ]
+			icon: { count: 1, id: "minecraft:clock" }
+			id: "5644F4D2607DD781"
+			subtitle: "Finish a daily quest"
+			tasks: [
+				{ id: "3A5AB35F1D8B55F9", type: "advancement", advancement: "solo_leveling:milestone/daily_quest", criterion: "", icon: { count: 1, id: "minecraft:clock" } }
+			]
+			title: "The Daily Quest"
+			x: 5.25d
+			y: 0.0d
+		}
+		{
+			dependencies: ["5644F4D2607DD781" ]
+			description: ["Skills unlock as you level. Open the Skills page, learn one, and put it on your skill bar." ]
+			icon: { count: 1, id: "minecraft:blaze_powder" }
+			id: "4590D7C39D282908"
+			subtitle: "Learn a skill"
+			tasks: [
+				{ id: "427577B47AFF61A0", type: "advancement", advancement: "solo_leveling:milestone/skill_learned", criterion: "", icon: { count: 1, id: "minecraft:blaze_powder" } }
+			]
+			title: "A Skill of Your Own"
+			x: 7.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["4590D7C39D282908" ]
+			description: ["Keep hunting. Your rank follows your level, and the world gets tougher the further you travel from spawn." ]
+			icon: { count: 1, id: "minecraft:golden_sword" }
+			id: "16A17CC85CAF2701"
+			subtitle: "Reach level 10"
+			tasks: [
+				{ id: "4B52BB6C241363D4", type: "advancement", advancement: "solo_leveling:milestone/level_10", criterion: "", icon: { count: 1, id: "minecraft:golden_sword" } }
+			]
+			title: "Getting Stronger"
+			x: 7.0d
+			y: 1.75d
+		}
+		{
+			dependencies: ["16A17CC85CAF2701" ]
+			description: ["Ranks go from E to S. D is the first step up. Good work, hunter." ]
+			icon: { count: 1, id: "minecraft:emerald" }
+			id: "33B2F7A8BCDB84D3"
+			rewards: [
+				{ id: "2C35624F3F70F391", type: "item", item: { count: 1, id: "solo_leveling:reward_box" } }
+				{ id: "6B8DA9BCDBA7DE2B", type: "item", item: { count: 2, id: "solo_leveling:mana_vial_minor" } }
+				{ id: "2D84D37574FF1519", type: "command", command: "/system xp @p 500", elevate_perms: true, silent: true, title: "+500 hunter XP", icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
+			subtitle: "Reach D rank"
+			tasks: [
+				{ id: "74621456A46A6506", type: "advancement", advancement: "solo_leveling:milestone/rank_d", criterion: "", icon: { count: 1, id: "minecraft:emerald" } }
+			]
+			title: "D-Rank Hunter"
+			x: 5.25d
+			y: 1.75d
+		}
+	]
+	subtitle: ["You woke up with a System. Learn what it does."]
+	title: "Awakening"
+}

@@ -297,6 +297,7 @@ public final class Gates {
       long xp = reward(data.level, gate.outranks, gate.red);
       Sys.addXp(player, xp);
       data.add("gate.cleared", 1);
+      GearGrades.bossDrop(player, gate.rank);
       int runes = gate.red ? 2 : gate.outranks ? 1 : 0;
       if (runes > 0) {
          ItemStack stack = new ItemStack(ModItems.SKILL_RUNE.get(), runes);

@@ -561,3 +561,10 @@ Raids outside the overworld: 50 in the Nether and 23 in the End (3 more generate
 ### Files that could not be parsed
 
 - JSON not parsed: dungeons-and-taverns-v4.4.4.jar data/minecraft/worldgen/template_pool/illager_mansion/illager_mansion_room_basement.json (unexpected 'i' at 234)
+
+## Added since the catalogue (checked 2026-12-21)
+Of the pack's 920 structures, five were not in the catalogue. All five are **scenery** (no raid):
+- `saintsdragons:ignivorus_roost`, `saintsdragons:varasuchus_roost`: dragon roosts. A raid would force the player to kill the dragons they come to tame.
+- `saintsdragons:ivy_house`: home of a friendly character (the "meet Ivy" advancement).
+- `saintsdragons:draconian_nucleus`: where the Draconian swarm is summoned and fought through Saint's Dragons' own event. Worth a second look after play: if the swarm fight is a real dungeon, list it as a drakes raid of grade 4.
+- `moogs_structures:houses/barn`: a farm building.

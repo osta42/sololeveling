@@ -1,0 +1,148 @@
+{
+	default_hide_dependency_lines: false
+	default_quest_shape: ""
+	filename: "smithing"
+	group: "2E46FFD50059AC12"
+	icon: { count: 1, id: "silentgear:gear_smithing_table" }
+	id: "3999003614632616"
+	order_index: 7
+	quest_links: [ ]
+	quests: [
+		{
+			description: ["Feed it a material and a catalyst. Each grade, up to MAX, adds to every stat the material gives the gear.", "This is Silent Gear's own grading. The System's E to S grades come from bosses and dungeons instead." ]
+			icon: { count: 1, id: "silentgear:material_grader" }
+			id: "76DB825CD9909737"
+			subtitle: "Grade a material"
+			tasks: [
+				{ id: "55A431F5774937F4", type: "advancement", advancement: "silentgear:material_grader", criterion: "", icon: { count: 1, id: "silentgear:material_grader" } }
+			]
+			title: "Material Grader"
+			x: 0.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["76DB825CD9909737" ]
+			description: ["Breaks finished gear back into parts and materials. Broken or outgrown gear is never wasted." ]
+			icon: { count: 1, id: "silentgear:salvager" }
+			id: "2778F54A14530BE8"
+			subtitle: "Salvage some gear"
+			tasks: [
+				{ id: "0A3E17EDC418062C", type: "advancement", advancement: "silentgear:salvager", criterion: "", icon: { count: 1, id: "silentgear:salvager" } }
+			]
+			title: "Salvager"
+			x: 1.75d
+			y: 0.0d
+		}
+		{
+			dependencies: ["2778F54A14530BE8" ]
+			description: ["Melts metals together into alloys: Crimson Steel, Azure Electrum, Tyrian Steel and the rest." ]
+			icon: { count: 1, id: "silentgear:alloy_forge" }
+			id: "7A62D020F516FFFF"
+			subtitle: "Build an Alloy Forge"
+			tasks: [
+				{ id: "205350017CB9558E", type: "item", item: { count: 1, id: "silentgear:alloy_forge" }, count: 1L, match_components: "none" }
+			]
+			title: "Alloy Forge"
+			x: 3.5d
+			y: 0.0d
+		}
+		{
+			dependencies: ["7A62D020F516FFFF" ]
+			description: ["Charges gear and materials with starlight at night. Charged gear gains its traits' full strength." ]
+			icon: { count: 1, id: "silentgear:starlight_charger" }
+			id: "54D1E581F443E923"
+			subtitle: "Build a Starlight Charger"
+			tasks: [
+				{ id: "737EA7F0218D74BB", type: "item", item: { count: 1, id: "silentgear:starlight_charger" }, count: 1L, match_components: "none" }
+			]
+			title: "Starlight Charger"
+			x: 5.25d
+			y: 0.0d
+		}
+		{
+			dependencies: ["54D1E581F443E923" ]
+			description: ["The expansion's grinder: salvage by the hopperful. Feed it from above, collect underneath." ]
+			icon: { count: 1, id: "sgexpansion:salvage_grinder" }
+			id: "386EA9EF8325C868"
+			subtitle: "Build a Salvage Grinder"
+			tasks: [
+				{ id: "02623A6384EBDCBD", type: "item", item: { count: 1, id: "sgexpansion:salvage_grinder" }, count: 1L, match_components: "none" }
+			]
+			title: "Salvage Grinder"
+			x: 7.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["386EA9EF8325C868" ]
+			description: ["Its Stormite comes from mountain peaks. Work it in a thunderstorm: the lightning does the forging." ]
+			icon: { count: 1, id: "sgexpansion:conductive_anvil" }
+			id: "07E8A8FB7A21E401"
+			subtitle: "Forge with a bolt of lightning"
+			tasks: [
+				{ id: "27DEDFD5969F46DF", type: "advancement", advancement: "sgexpansion:storm_station", criterion: "", icon: { count: 1, id: "sgexpansion:conductive_anvil" } }
+			]
+			title: "Conductive Anvil"
+			x: 0.0d
+			y: 3.5d
+		}
+		{
+			dependencies: ["386EA9EF8325C868" ]
+			description: ["Abyssium hides in the deep dark. The crucible only works when a shrieker cries nearby." ]
+			icon: { count: 1, id: "sgexpansion:abyssal_crucible" }
+			id: "6F14C23747C0D748"
+			subtitle: "Alloy with a shriek"
+			tasks: [
+				{ id: "40DD8F9FB58AC437", type: "advancement", advancement: "sgexpansion:abyss_station", criterion: "", icon: { count: 1, id: "sgexpansion:abyssal_crucible" } }
+			]
+			title: "Abyssal Crucible"
+			x: 1.75d
+			y: 3.5d
+		}
+		{
+			dependencies: ["386EA9EF8325C868" ]
+			description: ["Infernite is a Nether ore. Set the kiln over lava and let it burn for ten seconds." ]
+			icon: { count: 1, id: "sgexpansion:infernal_kiln" }
+			id: "18E94180BF5E44E5"
+			subtitle: "Quench over lava"
+			tasks: [
+				{ id: "455C0A0D1C636D18", type: "advancement", advancement: "sgexpansion:inferno_station", criterion: "", icon: { count: 1, id: "sgexpansion:infernal_kiln" } }
+			]
+			title: "Infernal Kiln"
+			x: 3.5d
+			y: 3.5d
+		}
+		{
+			dependencies: ["386EA9EF8325C868" ]
+			description: ["Prismatic coral grows on deep ocean reefs. Sink the basin and leave it under water for fifteen seconds." ]
+			icon: { count: 1, id: "sgexpansion:tidal_basin" }
+			id: "5976DEDF65219E62"
+			subtitle: "Work it under water"
+			tasks: [
+				{ id: "4FE6133D55172DFF", type: "advancement", advancement: "sgexpansion:tide_station", criterion: "", icon: { count: 1, id: "sgexpansion:tidal_basin" } }
+			]
+			title: "Tidal Basin"
+			x: 5.25d
+			y: 3.5d
+		}
+		{
+			dependencies: ["07E8A8FB7A21E401", "6F14C23747C0D748", "18E94180BF5E44E5", "5976DEDF65219E62" ]
+			description: ["Storm, abyss, flame and tide fused into one. The finest metal the smithy can make." ]
+			icon: { count: 1, id: "sgexpansion:equilibrium_alloy_block" }
+			id: "5C073870C55449FF"
+			rewards: [
+				{ id: "6B504C5DA6947DFE", type: "item", item: { count: 2, id: "solo_leveling:mana_vial_supreme" } }
+				{ id: "2AA893CAC0018496", type: "item", item: { count: 2, id: "solo_leveling:reward_box" } }
+				{ id: "6A00DB38ED8D262D", type: "command", command: "/system xp @p 10000", elevate_perms: true, silent: true, title: "+10000 hunter XP", icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
+			subtitle: "Make Equilibrium Alloy"
+			tasks: [
+				{ id: "5B6D5BA5AAEE54BF", type: "advancement", advancement: "sgexpansion:equilibrium_alloy", criterion: "", icon: { count: 1, id: "sgexpansion:equilibrium_alloy_block" } }
+			]
+			title: "Perfect Balance"
+			x: 2.625d
+			y: 5.25d
+		}
+	]
+	subtitle: ["Every Silent Gear station and what it is for."]
+	title: "The Smithy"
+}

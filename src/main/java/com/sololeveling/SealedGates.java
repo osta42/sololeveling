@@ -1347,6 +1347,7 @@ public final class SealedGates {
          Sys.addXp(player, share);
          PlayerData data = Sys.data(player);
          GateRecord.cleared(data, run.rank());
+         GearGrades.bossDrop(player, run.rank());
          player.sendSystemMessage(Component.translatable("sgate.solo_leveling.cleared", run.rank().name(), share).withColor(run.rank().color & 0xFFFFFF));
          Sys.overlay(player, Component.translatable("sgate.solo_leveling.cleared.chest").withColor(0xFFFFD866));
          askExit(run, hunter, player);

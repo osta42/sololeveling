@@ -2,6 +2,9 @@
 
 Newest entry first. One entry per clean-up or milestone: what was true on GitHub at that moment. The running state is in HANDOFF.md; this file is the history.
 
+## 2026-12-21: Silent Gear quiz, dragons done
+Saint's Dragons 0.9.88 confirmed working in game by the owner. Silent Gear Expansion polish quizzed: our own graded-materials loot system instead of Apotheosis, no rank gate, merge duplicate metals, texture redraw to be fixed before merging. Details in `docs/GEAR.md`.
+
 ## 2026-12-19: terrain patch, Hollow Crown 0.3.0
 Floating land in the owner's worlds traced to four mods replacing the overworld's terrain recipe (noise settings and the vanilla noise-router density functions): Terralith, Better Snowy Biome, Infinity Cave and Tectonic. Streams Reflowing was disabled to test, ruled out, and re-enabled. The owner chose Tectonic + Terralith; Hollow Crown 0.3.0 ships Tectonic's merged set in a conditional overlay of its always-on top pack. Solo Leveling 2.12.2 drops the level test on the start move (join advancements made new hunters level 3). The raid-refresh self-test check fails on a reused test world: move `run/server/world` aside before running. Installed 21:25 with a backup.
 
@@ -127,6 +130,14 @@ The camp look on `camp-look` (never merged since 12-18) was shown to the owner, 
 ## 2026-12-20: all 28 camps built (Hollow Crown 0.5.0)
 Owner's quiz: build the other 27 at once, edge camps as small overrun outposts, the same plan per size with varied details, use the land. Edge camps: a stake ring, two tents. Waste and foot: a palisade, a plain gate, three tents and a small elite's tent. Mid and mouth: the Verdant Mouth plan. Palace gates: pale stone wall against the palace, never touching its own walls (`Palace.claims`). Seven region styles. Camps on flat land stand on a rise; Frost-mid and Ember-mid were moved along their routes to where the slot gorges open out (the first pictures showed them at the bottom of deep pits). Camps now face down their route. Proof seeds 1 and 2 identical with five more camp sites, server test 610/0, pictures of all 28. Installed with Solo Leveling 2.30.0 on the owner's yes (backup `backups/mods-before-sl-2.30.0-20261220-1909`).
 
+## 2026-12-21: Silent Gear finish, step 2 and the texture redo
+Owner's quiz round 2: boss drops give graded materials only, the rank is the ceiling, materials fit the rank, a new System Refinery (levels + Mana Vial per step, failing more at higher steps, capped at B), a System box for every boss drop, grade-coloured tooltip frames, chest finds like System loot. Built as Solo Leveling 2.32.0 (`claude/gear-grades`, self-test 624/0). Texture quiz: raw-ore metal blocks, crafter/blast furnace stations, vanilla-sword clarity for rapier, battleaxe and armour icons; built on sgexpansion `art-fixes`.
+
+## 2026-12-21: FTB Quests installed, book quizzed
+FTB Quests, Library and Teams installed on the owner's yes (from FTB's Maven, checksums checked). Quiz round 1: the hunter's path plus side books, plain guide look, System rewards on some quests. Answers in `docs/QUESTS.md`.
+
+## 2026-12-21 night: the checklist run
+The owner removed the quiz rule ("no quizzes needed") and asked for a checklist worked overnight, with installs allowed. `docs/CHECKLIST.md` holds every item and choice. Installed at 03:11: Solo Leveling 2.33.1 (side books' milestones, the Deeper Dark sealed below 60, the Spire tier-4 jewelry table fixed), Regions Unexplored, the 135-quest book. Oh The Biomes We've Gone left out: it crashes world generation with Terralith. The flaky "refresh places the structure again" test was the kept test world, fixed. Seen in the whole pack for the first time: grade tooltip frames, the Sovereign-Grade title, the Refinery.
 ## 2026-12-21: cozy ambience and animation mods
 Owner's quiz picked Fresh Animations, Sound Physics Remastered, Presence Footsteps, Subtle Effects and Visuality (Eating Animation and Visuality have no NeoForge 1.21.1 build; Subtle Effects and Entity Texture Features were already in the pack). New whole-pack test run `runPackShotsClient` measured frame rates at seven camp views before and after: no cost beyond run-to-run spread. Installed on the owner's yes.
 

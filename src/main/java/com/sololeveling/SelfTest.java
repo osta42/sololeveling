@@ -206,6 +206,8 @@ public final class SelfTest {
       this.jobsPlus(level, player, data);
       this.hunts(level, player, data);
       this.affixes(level, player, data);
+      this.gearGrades(level, player, data);
+      this.milestones(level, player, data);
       this.meals(level, player, data);
       this.gates(level, player, data);
       this.sealedGates(level, player, data);
@@ -1175,6 +1177,79 @@ public final class SelfTest {
       this.check("an affixed kill pays 4% of a level per affix", Affixes.killBonus(50, 2) == Math.round(Sys.rewardBasis(50) * (double)Affixes.KILL_SHARE * 2)
          && Affixes.killBonus(50, 0) == 0L);
       husk.discard();
+   }
+
+   /** The quest book's milestones (docs/QUESTS.md): every one has its advancement, and they read the hunter's progress. */
+   private void milestones(ServerLevel level, FakePlayer player, PlayerData data) {
+      long missing = Milestones.ALL.stream().filter(m -> level.getServer().getAdvancements().get(Milestones.id(m)) == null).count();
+      this.check("every milestone has its advancement (" + Milestones.ALL.size() + ")", missing == 0 && Milestones.ALL.size() == 48);
+      int was = data.level;
+      data.level = 7;
+      java.util.function.Function<String, Boolean> at = id -> Milestones.ALL.stream().filter(m -> m.id().equals(id)).findFirst().orElseThrow().reached().test(player);
+      this.check("at level 7 the level 5 milestone is reached and level 10 is not", at.apply("level_5") && !at.apply("level_10"));
+      data.level = was;
+      int got = data.num("grade.got");
+      data.num("grade.got", 1);
+      this.check("a graded material counts for the book", at.apply("graded_material"));
+      data.num("grade.got", got);
+      data.num("raid.cleared.frost", 1);
+      data.num("camps.secured", 3);
+      this.check("a cleared frost raid and three camps count for the side books, other families do not",
+         at.apply("raid_frost") && !at.apply("raid_flame") && at.apply("camps_3") && !at.apply("camps_10"));
+      data.extra.remove("raid.cleared.frost");
+      data.extra.remove("camps.secured");
+   }
+
+   /** Graded Silent Gear's System bonuses (docs/GEAR.md), set directly since the dev run has no Silent Gear. */
+   private void gearGrades(ServerLevel level, FakePlayer player, PlayerData data) {
+      this.check("without Silent Gear Expansion a sword has no grade bonuses", GearGrades.of(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_SWORD)).isEmpty());
+      var damage = player.getAttribute(Attributes.ATTACK_DAMAGE);
+      net.minecraft.resources.ResourceLocation modId = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(SoloLeveling.MODID, "gear_grade/minecraft/generic.attack_damage");
+      GearGrades.setForTest(player, java.util.Map.of("strength", 10.0, "posture_damage", 20.0, "mana_regen", 10.0, "bane:undead", 25.0));
+      var mod = damage.getModifier(modId);
+      this.check("+10 Strength from gear adds ten ranks of Strength's damage", mod != null && Math.abs(mod.amount() - 10 * 0.008) < 1.0E-9);
+      this.check("posture +20% and mana +10%", Math.abs(GearGrades.postureFactor(player) - 1.2F) < 1.0E-5 && Math.abs(GearGrades.manaFactor(player) - 1.1F) < 1.0E-5);
+      var zombie = EntityType.ZOMBIE.create(level);
+      var cow = EntityType.COW.create(level);
+      boolean undead = Families.of(zombie) == Families.Family.UNDEAD;
+      this.check("Bane of the undead: +25% to a zombie, nothing to a cow", (!undead || Math.abs(GearGrades.baneFactor(player, zombie) - 1.25F) < 1.0E-5)
+         && GearGrades.baneFactor(player, cow) == 1.0F);
+      GearGrades.setForTest(player, java.util.Map.of());
+      this.check("taking the gear off takes the Strength away", damage.getModifier(modId) == null && GearGrades.postureFactor(player) == 1.0F);
+      net.minecraft.util.RandomSource seeded = net.minecraft.util.RandomSource.create(7L);
+      int[] got = new int[Rank.values().length];
+      for (int n = 0; n < 10000; n++) {
+         got[GearGrades.gradeFor(Rank.S, seeded).ordinal()]++;
+      }
+      this.check("an S boss never drops above S, S about 20%, A about 44%, B about 36% (" + java.util.Arrays.toString(got) + ")",
+         got[0] + got[1] + got[2] == 0 && Math.abs(got[5] - 2000) < 250 && Math.abs(got[4] - 4400) < 300 && Math.abs(got[3] - 3600) < 300);
+      boolean ceiling = true;
+      for (Rank rank : Rank.values()) {
+         for (int n = 0; n < 200; n++) {
+            ceiling &= GearGrades.gradeFor(rank, seeded).ordinal() <= rank.ordinal();
+         }
+      }
+      this.check("a boss's rank is the ceiling at every rank, and an E boss drops E", ceiling && GearGrades.gradeFor(Rank.E, seeded) == Rank.E);
+      this.check("E to C bosses drop one, B and A two, S three", GearGrades.countFor(Rank.E) == 1 && GearGrades.countFor(Rank.C) == 1
+         && GearGrades.countFor(Rank.B) == 2 && GearGrades.countFor(Rank.A) == 2 && GearGrades.countFor(Rank.S) == 3);
+      this.check("Spire guardians count as B, A, S, S", GearGrades.spireRank(10) == Rank.B && GearGrades.spireRank(20) == Rank.A
+         && GearGrades.spireRank(30) == Rank.S && GearGrades.spireRank(40) == Rank.S);
+      this.check("chest grades top out at E, then D from land level 30, C from 60", GearGrades.chestCeiling(1) == Rank.E
+         && GearGrades.chestCeiling(30) == Rank.D && GearGrades.chestCeiling(85) == Rank.C);
+      this.check("the Refinery takes plain and E to D, D to C, C to B, and stops at B", Refinery.next(null).to() == Rank.D
+         && Refinery.next(Rank.E).to() == Rank.D && Refinery.next(Rank.D).to() == Rank.C && Refinery.next(Rank.C).to() == Rank.B
+         && Refinery.next(Rank.B) == null && Refinery.next(Rank.S) == null);
+      this.check("each step costs more: 5, 10, 20 levels, minor to supreme vials, failing 0%, 20%, 35%",
+         Refinery.STEPS[0].levels() == 5 && Refinery.STEPS[1].levels() == 10 && Refinery.STEPS[2].levels() == 20
+         && Refinery.STEPS[0].vial().get() == ModItems.MANA_VIAL_MINOR.get() && Refinery.STEPS[2].vial().get() == ModItems.MANA_VIAL_SUPREME.get()
+         && Refinery.STEPS[0].fail() == 0.0F && Refinery.STEPS[2].fail() > Refinery.STEPS[1].fail());
+      var refineryAt = player.blockPosition().offset(3, 0, 3);
+      level.setBlock(refineryAt, Refinery.BLOCK.get().defaultBlockState(), 3);
+      this.check("the Refinery places, glows and has its recipe", level.getBlockState(refineryAt).is(Refinery.BLOCK.get())
+         && level.getBlockState(refineryAt).getLightEmission(level, refineryAt) == 7
+         && level.getServer().getRecipeManager().byKey(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(SoloLeveling.MODID, "refinery")).isPresent());
+      level.setBlock(refineryAt, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
+      this.check("without Silent Gear a boss drops no graded material", GearGrades.graded(Rank.S, Rank.S, seeded).isEmpty());
    }
 
    private void meals(ServerLevel level, FakePlayer player, PlayerData data) {
@@ -2370,6 +2445,14 @@ int levelWas = data.level;
          level.getChunk(looted);
          level.setBlock(looted, net.minecraft.world.level.block.Blocks.CHEST.defaultBlockState(), 2);
          boolean chestPlaced = level.getBlockState(looted).is(net.minecraft.world.level.block.Blocks.CHEST);
+         // the test world is kept between runs: clear the last run's outpost first, or the count could not go up
+         for (net.minecraft.core.BlockPos pos : net.minecraft.core.BlockPos.betweenClosed(sb.minX(), Math.max(sb.minY(), level.getMinBuildHeight()), sb.minZ(),
+            sb.maxX(), Math.min(sb.maxY(), level.getMaxBuildHeight() - 1), sb.maxZ())) {
+            var state = level.getBlockState(pos);
+            if (state.is(net.minecraft.tags.BlockTags.PLANKS) || state.is(net.minecraft.tags.BlockTags.FENCES) || state.is(net.minecraft.world.level.block.Blocks.RAIL)) {
+               level.setBlock(pos, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
+            }
+         }
          int before = timber(level, sb);
          camp.saved.clearedAt = 1L;
          camp.saved.seenAt = 1L;

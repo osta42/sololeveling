@@ -14,8 +14,6 @@
         { "type": "minecraft:item", "name": "jewelry:unique_fire_ring", "weight": 1 },
         { "type": "minecraft:item", "name": "jewelry:unique_frost_ring", "weight": 1 },
         { "type": "minecraft:item", "name": "jewelry:unique_healing_ring", "weight": 1 },
-        { "type": "minecraft:item", "name": "jewelry:unique_lightning_ring", "weight": 1 },
-        { "type": "minecraft:item", "name": "jewelry:unique_soul_ring", "weight": 1 },
         { "type": "minecraft:item", "name": "jewelry:unique_spell_ring", "weight": 1 },
         { "type": "minecraft:item", "name": "jewelry:unique_crit_ring", "weight": 1 },
         { "type": "minecraft:item", "name": "jewelry:unique_attack_necklace", "weight": 1 },
@@ -26,8 +24,6 @@
         { "type": "minecraft:item", "name": "jewelry:unique_fire_necklace", "weight": 1 },
         { "type": "minecraft:item", "name": "jewelry:unique_frost_necklace", "weight": 1 },
         { "type": "minecraft:item", "name": "jewelry:unique_healing_necklace", "weight": 1 },
-        { "type": "minecraft:item", "name": "jewelry:unique_lightning_necklace", "weight": 1 },
-        { "type": "minecraft:item", "name": "jewelry:unique_soul_necklace", "weight": 1 },
         { "type": "minecraft:item", "name": "jewelry:unique_spell_necklace", "weight": 1 },
         { "type": "minecraft:item", "name": "jewelry:unique_crit_necklace", "weight": 1 }
       ]

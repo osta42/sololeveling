@@ -1,0 +1,109 @@
+{
+	default_hide_dependency_lines: false
+	default_quest_shape: ""
+	filename: "arms"
+	group: "796016E72337CC72"
+	icon: { count: 1, id: "silentgear:sword" }
+	id: "65361DEE86337904"
+	order_index: 1
+	quest_links: [ ]
+	quests: [
+		{
+			description: ["Weapons and armour in this pack are built with Silent Gear: you make the parts from materials, then put them together.", "Start with a blueprint. Look up the Sword Blueprint in JEI." ]
+			icon: { count: 1, id: "silentgear:sword_blueprint" }
+			id: "1431720CCF396E36"
+			subtitle: "Make a sword blueprint"
+			tasks: [
+				{ id: "42404FF844C5EE6F", type: "item", item: { count: 1, id: "silentgear:sword_blueprint" }, count: 1L, match_components: "none" }
+			]
+			title: "Blueprints"
+			x: 0.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["1431720CCF396E36" ]
+			description: ["A sword is a blade and a rod. The material you use decides its stats; better materials make better gear." ]
+			icon: { count: 1, id: "silentgear:sword" }
+			id: "2111589503F294E5"
+			subtitle: "Build a Silent Gear sword"
+			tasks: [
+				{ id: "3A97620BC49BCD5D", type: "item", item: { count: 1, id: "silentgear:sword" }, count: 1L, match_components: "none" }
+			]
+			title: "Your Own Blade"
+			x: 1.75d
+			y: 0.0d
+		}
+		{
+			dependencies: ["2111589503F294E5" ]
+			description: ["Tools work the same way. A good pickaxe opens up the better ores further inland." ]
+			icon: { count: 1, id: "silentgear:pickaxe" }
+			id: "5F75C520CD3C34BC"
+			subtitle: "Build a Silent Gear pickaxe"
+			tasks: [
+				{ id: "6A381B2CBB3CB848", type: "item", item: { count: 1, id: "silentgear:pickaxe" }, count: 1L, match_components: "none" }
+			]
+			title: "Tools of the Trade"
+			x: 3.5d
+			y: 0.0d
+		}
+		{
+			dependencies: ["5F75C520CD3C34BC" ]
+			description: ["Armour is made from plates of any metal. Mix materials to balance protection and weight." ]
+			icon: { count: 1, id: "silentgear:chestplate" }
+			id: "7450553313BBA6DE"
+			subtitle: "Build a Silent Gear chestplate"
+			tasks: [
+				{ id: "03F11834553F673B", type: "item", item: { count: 1, id: "silentgear:chestplate" }, count: 1L, match_components: "none" }
+			]
+			title: "Plate and Mail"
+			x: 5.25d
+			y: 0.0d
+		}
+		{
+			dependencies: ["7450553313BBA6DE" ]
+			description: ["Bosses, and sometimes chests, give graded materials: an ingot or gem with a grade from E to S.", "Gear made from graded materials is stronger and can carry System bonuses like Strength or crit chance." ]
+			icon: { count: 1, id: "minecraft:iron_ingot" }
+			id: "69A865F850DC7183"
+			subtitle: "Get a graded material"
+			tasks: [
+				{ id: "26E958B920B3D936", type: "advancement", advancement: "solo_leveling:milestone/graded_material", criterion: "", icon: { count: 1, id: "minecraft:iron_ingot" } }
+			]
+			title: "Graded Materials"
+			x: 7.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["69A865F850DC7183" ]
+			description: ["The Refinery raises a plain material one grade at a time, up to B. It is made from deepslate tiles,", "amethyst shards, a diamond and polished deepslate." ]
+			icon: { count: 1, id: "solo_leveling:refinery" }
+			id: "74CF4917667A6F2D"
+			subtitle: "Build a System Refinery"
+			tasks: [
+				{ id: "33A0862857C2E9D5", type: "item", item: { count: 1, id: "solo_leveling:refinery" }, count: 1L, match_components: "none" }
+			]
+			title: "The System Refinery"
+			x: 7.0d
+			y: 1.75d
+		}
+		{
+			dependencies: ["74CF4917667A6F2D" ]
+			description: ["Hold a material and use the Refinery. Each step costs levels and a Mana Vial; the higher steps can fail." ]
+			icon: { count: 1, id: "solo_leveling:mana_vial_minor" }
+			id: "61356AC8C442AABB"
+			rewards: [
+				{ id: "584928B57E02D362", type: "item", item: { count: 1, id: "solo_leveling:reward_box" } }
+				{ id: "1A40526ED5DD18C2", type: "item", item: { count: 2, id: "solo_leveling:mana_vial_greater" } }
+				{ id: "599899DB351AA9BE", type: "command", command: "/system xp @p 2000", elevate_perms: true, silent: true, title: "+2000 hunter XP", icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
+			subtitle: "Refine a material"
+			tasks: [
+				{ id: "50529355E078FDE0", type: "advancement", advancement: "solo_leveling:milestone/refined", criterion: "", icon: { count: 1, id: "solo_leveling:mana_vial_minor" } }
+			]
+			title: "Refining"
+			x: 5.25d
+			y: 1.75d
+		}
+	]
+	subtitle: ["Silent Gear, graded materials and the System Refinery."]
+	title: "Arms of a Hunter"
+}
