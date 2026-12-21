@@ -32,6 +32,10 @@ public final class Shots {
    private static final String WORLD = "hollowcrown-shots";
    /** Ticks at each view before its picture: time for the chunks to be made and drawn. */
    private static final int WAIT = Integer.getInteger("hollowcrown.shots.wait", 700);
+      /** -Dhollowcrown.shots.fps=true: log the frame rate over the second half of each view (the pack run). */
+      private static final boolean FPS = Boolean.getBoolean("hollowcrown.shots.fps");
+      private long fpsSum;
+      private int fpsCount, fpsMin = Integer.MAX_VALUE;
 
    /** `y` is blocks above the ground at x, z when `above` is set, otherwise the y itself. */
    private record View(String name, double x, double y, double z, boolean above, float yaw, float pitch) {
@@ -258,7 +262,18 @@ public final class Shots {
             player.onUpdateAbilities();
             player.teleportTo(level, view.x, view.eyeY(), view.z, Set.of(), view.yaw, view.pitch);
          });
-      } else if (phase == WAIT - 5) {
+            } else if (FPS && phase >= WAIT / 2 && phase < WAIT - 5) {
+               int fps = mc.getFps();
+               this.fpsSum += fps;
+               this.fpsCount++;
+               this.fpsMin = Math.min(this.fpsMin, fps);
+            } else if (phase == WAIT - 5) {
+               if (FPS && this.fpsCount > 0) {
+                  HollowCrown.LOG.info("[hollowcrown shots] fps {} avg {} min {}", view.name, this.fpsSum / this.fpsCount, this.fpsMin);
+                  this.fpsSum = 0;
+                  this.fpsCount = 0;
+                  this.fpsMin = Integer.MAX_VALUE;
+               }
          String name = "hc-" + view.name + ".png";
          Screenshot.grab(mc.gameDirectory, name, mc.getMainRenderTarget(), msg -> HollowCrown.LOG.info("[hollowcrown shots] {}", name));
       }
