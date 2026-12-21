@@ -432,7 +432,29 @@ public final class Terrain {
       if (rim > 0) {
          y += 34 * rim * Math.max(0, fbm(x / 105.0, z / 105.0, 63, 3) + 0.12);
       }
+      // the Greywaste is not a table: long ash swells, low wind-cut ridges and dry hollows (Claude, overnight
+      // 2026-12-21; docs/HOLLOW_CROWN.md "The Greywaste's shape"); none at the fog wall, so the blend stays as it was
+      double waste = wasteFade(r);
+      if (waste > 0) {
+         y += waste * (7 * wasteSwell(x, z) + 3.5 * wasteRidge(x, z));
+      }
       return y;
+   }
+
+   /** 1 across the open Greywaste, 0 at the mountains' foot and at the fog wall. */
+   static double wasteFade(double r) {
+      return smooth(RANGE_OUT + 60, RANGE_OUT + 320, r) * (1 - smooth(Region.FOG_WALL - 320, Region.FOG_WALL - 60, r));
+   }
+
+   /** The Greywaste's long swells, about -1 in a hollow to 1 on a crest. */
+   public static double wasteSwell(int x, int z) {
+      return fbm(x / 230.0, z / 230.0, 401, 3);
+   }
+
+   /** Low ridges the wind has cut across the ash: 0 between, up to 1 on a ridge line. */
+   static double wasteRidge(int x, int z) {
+      double v = 1 - Math.abs(noise(x / 95.0 + 0.3 * noise(x / 300.0, z / 300.0, 405), z / 140.0, 403));
+      return v * v * v * smooth(-0.2, 0.3, noise(x / 400.0, z / 400.0, 407));
    }
 
    // ---- water: the main river from Verdant's falls, a meltwater stream from Frost, separate lakes ----
