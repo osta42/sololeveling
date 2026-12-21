@@ -102,7 +102,7 @@ Camp and Spire rules were worked out with the owner on 2026-12-16 and 17 and rep
 
 **Camps are locked by the owner (2026-12-17).** Still open, by design: the families and which elites belong to each (waits for the final mod list).
 
-**Built for the rough draft (2026-12-17, branch `claude/camps-protection-2833bd`):** the question, the garrison and elite, fleeing, securing, travel from a camp's post, the respawn screen and protection, in Solo Leveling's `Camps.java`, `Wards.java` and `client/Camp*.java`. Camps keep their placeholder look: the post is the gate, and a campfire lit beside it marks a secured camp. Every number not given above is a placeholder listed in HANDOFF.md ("Rough draft: camps, the respawn screen and protection").
+**Built for the rough draft (2026-12-17, branch `claude/camps-protection-2833bd`):** the question, the garrison and elite, fleeing, securing, travel from a camp's post, the respawn screen and protection, in Solo Leveling's `Camps.java`, `Wards.java` and `client/Camp*.java`. Camps then kept a placeholder look; since 2026-12-20 all 28 are built (docs/CAMP_DESIGN.md) and a secured camp lights its waygate and hearth. Every number not given above is a placeholder listed in HANDOFF.md ("Rough draft: camps, the respawn screen and protection").
 
 ## Death
 - Keep inventory is off. The Corpse mod holds the hunter's items where they died.

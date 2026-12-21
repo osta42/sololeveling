@@ -73,3 +73,38 @@ Note: `hollowcrown/.../CampRules.java` on branch `build-camps` predates the camp
 - **Gate towers:** closed bases (dark corner posts, upright stripped-log walls, a dark band), a platform jutting a block all round on stair corbels, a railing, a steep three-ring roof with wide eaves (spruce eave, dark oak above) and a flag pole, lanterns under the front corners, a ladder up the inside through a hatch. A walkway on a dark beam joins the platforms over the entrance; the banners hang from the beam. The gate's fallen leaf lies on the causeway; the trophy stakes rise out of the ditch beside it.
 - **Tents:** gable ends framed in dark timber, a dirty hem, the ridge sagging between its poles, one tent longer (7), the torn one with its canvas hanging down the side.
 - **Pavilion:** dark corner posts with finials, posts along the long walls, a red and white striped valance, a carved crest on each gable, an awning over the door on two poles with a white hem, candles on the barrels.
+
+## All 28 camps (2026-12-20, branch `all-camps`, Hollow Crown 0.5.0)
+Owner's quiz the same day: build all 27 at once, then a picture of each; edge camps are a small overrun outpost; every
+camp keeps its size's plan but its details shift; use the land.
+
+**Sizes** (`Camps.Size`, by the camp's place on its route):
+- SMALL, the 8 edge camps: reach 12. A ring of sharpened stakes (logs one or two high with a fence point, gaps, one
+  stretch knocked flat), two tall posts at the way in carrying the garrison's banners, trophy stakes outside, two
+  tents, the hearth, the waygate, a few crates. No bank, no towers.
+- MEDIUM, waste and foot camps: reach 15. A palisade at r 12.5 to 13.5 with posts proud of it and a breach; a plain
+  gate (two tall posts, a lintel, banners, one leaf fallen inward); three tents and a smaller elite's tent without
+  the awning; waygate, hearth, props.
+- LARGE, mid and mouth camps: the Verdant Mouth plan (bank, ditch, palisade, two gate towers, four tents, pavilion).
+- GATE, the four palace-gate camps: the LARGE plan with a pale stone wall (diorite, merlons, timber posts proud of
+  it, one fallen stretch spilt as rubble) instead of bank, ditch and palisade; stone-walled towers; an opening at the
+  back onto the palace road. They never overwrite the palace's own wall, gatehouse or towers (`Palace.claims`).
+
+**Regions** (`CampBuild.Style`, chosen from the camp's biome): Greywaste (ash, gravel, dark oak, grey canvas, slate
+pavilion), with the foot camps stained by the mountain ahead (snow, cinder and soot, grass and moss); Range (stony
+turf); Frost (snow, hide tents, a timber pavilion, an iced ditch); Ember (smooth basalt, blackstone, red canvas, a
+black pavilion, a dry ditch glowing with magma); Verdant (oak and moss); valley mouths (as Verdant Mouth); palace
+gates (pale stone, slate roofs, a gold crest on the pavilion).
+
+**Variety** from a hash of the camp's name: the plan may be mirrored left to right, the breach moves round the back
+half, the torn tent and the long tent change. Verdant Mouth keeps the layout the owner approved.
+
+**Ground**: a camp whose land varies less than 30 blocks within 40 stands on a rise (5 large, 4 medium, 3 small);
+on steeper land (frost-mid, ember-mid) it is cut into the hillside with no rise. Gate camps have no rise.
+
+**After the first pictures:** Frost and Ember climb through slot gorges 100 to 220 blocks deep, and their part-way
+camps sat at the bottom of pits. A survey along each route moved Frost-mid to r 1325 (a shoulder, 37 blocks of
+relief within 30) and Ember-mid to r 1060 (the widest bay of its canyon, cliffs behind). Every camp now faces back
+down its route, not just away from the centre (only Frost-mid turned). The foot of each rise wanders by up to 4
+blocks so it does not read as rings. At the palace gates the right-hand back tent gives way to the elite's tent,
+moved to the side, so the road from the camp's back opening to the palace gate is clear.
