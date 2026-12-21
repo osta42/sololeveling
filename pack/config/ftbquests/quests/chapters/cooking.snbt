@@ -106,7 +106,7 @@
 			id: "0AABF8E9FA1A1E59"
 			rewards: [
 				{ id: "1CBFB336AEEFC802", type: "item", item: { count: 1, id: "solo_leveling:reward_box" } }
-				{ id: "5C17FAA313229A4E", type: "command", command: "/system xp @p 3000", elevate_perms: true, silent: true, title: "+3000 hunter XP", icon: { count: 1, id: "minecraft:experience_bottle" } }
+				{ id: "5C17FAA313229A4E", type: "command", command: "/system xp @p 500", elevate_perms: true, silent: true, title: "+500 hunter XP", icon: { count: 1, id: "minecraft:experience_bottle" } }
 			]
 			subtitle: "Make a Roast Chicken feast"
 			tasks: [
