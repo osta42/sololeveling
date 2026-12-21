@@ -8,7 +8,7 @@ Marks: `[x]` done, `[~]` partly done or left with a note, `[ ]` open.
 - [x] **A1. Biome mods.** Oh The Biomes We've Gone **crashes world generation** with Terralith (a "feature order cycle" between BWG's Coconino Meadow and Sakura Grove, Terralith's Skylands and vanilla Windswept Savanna and Sunflower Plains). **Choice: BWG left out**; patching another mod's biome feature lists is fragile and would break on every BWG update. **Regions Unexplored goes in:** no crash, the Crown and Spire generate, it fills about 12% of the start ring (83 of 720 samples; 108 biome kinds there in all), and floating ground stays at the pack's normal level (8 of 275 sampled columns over a gap with RU, 4 without; all small overhangs, the worst in a Terralith highland in both runs). Run: `gradle --offline -PwithTerrain=ru runTerrainShotsClient`, compare `=base`.
 - [x] **A2. Exploring book biomes:** six rare Terralith lands plus six from Regions Unexplored (Redwoods, Prismachasm, Bioshroom Caves, Wisteria Grove, Glistering Meadow, Alpha Grove), all optional; the book is now 135 quests.
 - [x] **A3. Side books seen in a client:** all four load in the whole pack (run log, 11 chapters, 135 quests); the exploring page was redone after its look (raids open from the start, lands in two rows).
-- [x] **A4. Client check in the whole pack:** grade tooltips show their frames and the Sovereign-Grade title (`docs/shots/quests/pack-grade-*.png`); the Refinery stands and glows (`pack-refinery.png`).
+- [~] **A4. Client check in the whole pack:** grade tooltips show "[S] Sovereign-Grade", the grade line and bonuses in the grade's colour; the Refinery stands and glows (`docs/shots/quests/pack-*.png`). **The grade-coloured frame does not show**: S gets the purple rarity frame, E the grey-blue common one. Tried: one selector per frame; `^`/`%` (Iceberg's help text swaps them: in its code `%` is the name, `^` the tooltip text); priority 999 below the rarity frames (Legendary Tooltips takes the lowest number first); `-1` first in the pack's priorities. None changed it. Left as a known problem for a day session.
 - [x] **A5. Flaky server test** "the refresh places the structure again": the test world is kept between runs, so the last run's outpost was already standing (2862 timber) and the count could not go up. The test now clears it first. 629/0 twice in a row.
 - [x] **A6. Solo Leveling 2.33.1** built (server test 629/0 twice) and installed with the book and Regions Unexplored, 2026-12-21 03:11.
 - [x] **A7. Whole-pack launch test** (`gradle --offline runPackShotsClient`, the owner's 227 mods plus Regions Unexplored): loads and plays with no crash, three runs. Errors in the log are other mods' noise (Inventory Particles naming 1.21.4 items, missing subtitles) except one of ours, the Spire tier-4 jewelry table, now fixed.
@@ -16,8 +16,8 @@ Marks: `[x]` done, `[~]` partly done or left with a note, `[ ]` open.
 ## B. Loose ends in HANDOFF
 - [x] **B1. Party invites:** not merged. The owner had the invites branch deleted on 2026-12-17 (commit 5f4f0cb), so open join stays as built.
 - [~] **B2. Weapon Art slot:** not seen yet. It needs a crafted Silent Gear weapon whose type has an Art (a sword: Crosscut); building one from code for a picture is not reliable. **First play:** craft any Silent Gear sword and look left of the skill bar.
-- [ ] **B3. Sealed gates:** confirm the installed jar has them and a fresh gate opens and finishes.
-- [ ] **B4. Client test flakes** (HANDOFF section 6): make "the hunter rides" and the pause screen reliable.
+- [x] **B3. Sealed gates:** `runGateShotsClient` rerun 2026-12-21: all four environments with their Lords, the entrance panel, and a real C gate opened alone with its tracker (rooms 0/3, time limit). The Barrow, empty in the first run's pictures, now builds (`docs/shots/gates/`).
+- [x] **B4. Client test:** `runSelftestClient` 330/0 on 2.33.1 (after fixing my own Refinery check, which looked beside the hunter after moving them). No pause screen, the hunter rides.
 - [x] **B5. Croptopia:** loads in the whole pack; its items are in the cooking book (frying pan, supreme pizza), all ids checked.
 
 ## C. The pack's remaining checklist sections
@@ -37,5 +37,5 @@ These were going to be one quiz each. Now each is an audit: find clashes and loo
 - [x] **D2.** Nothing to fix from the sim. The graded-gear bonuses are not in the sim (it uses vanilla diamond and netherite), so they add on top for players who find graded materials; watch that in play.
 
 ## E. Hand-over
-- [ ] **E1.** HANDOFF.md, QUESTS.md, GEAR.md and PROGRESS-LOG brought up to date; everything committed and pushed on `claude/gear-grades` for the lead session to merge.
-- [ ] **E2.** A morning summary for the owner: what was installed, what was left and why, what to look at first in the playthrough.
+- [x] **E1.** HANDOFF.md, QUESTS.md, GEAR.md and PROGRESS-LOG brought up to date; everything committed and pushed on `claude/gear-grades` for the lead session to merge.
+- [x] **E2.** A morning summary for the owner: what was installed, what was left and why, what to look at first in the playthrough. Done in the session's closing report, relayed to the lead.

@@ -146,3 +146,4 @@ The owner's TikTok enchant-outline mod was Jacaranda (Outline N' Stuff tried fir
 
 ## 2026-12-21 (overnight): resource packs, the rolling Greywaste, Fable QC prompt
 Owner's overnight run ("100 percent the pack" while asleep; install tested work, recommended picks, no downloads). Lead: resource packs tested (client self-test with Modern Font, whole-pack pictures) and installed; Hollow Crown 0.5.1 (Greywaste swells, ridges and dark hollows; the "square slab" from above was only the test world's chunk edge); `docs/FABLE-QC-PROMPT.md`. The Silent Gear session did Silent Gear, the quest book and its `docs/CHECKLIST.md` audit on `claude/gear-grades`.
+Later the same night: sealed gates rerun in a client (all four environments and a real gate's tracker look right), client self-test 330/0, Silent Gear closed out with nothing left to decide. Grade-coloured tooltip frames still don't show in the whole pack (known problem, cosmetic).

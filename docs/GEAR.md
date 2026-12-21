@@ -79,3 +79,6 @@ The owner picked graded materials to build first. Numbers below were left to the
 
 ## Seen in the whole pack (2026-12-21)
 Graded materials' tooltips in the owner's full pack: the grade frame (purple for S, blue-grey for C), "[S] Sovereign-Grade" before the name, the System bonus lines and the main-stat line (`docs/shots/quests/pack-grade-s.png`, `pack-grade-c.png`). The System Refinery placed at night: deepslate body, cyan glyphs, a lit pool on top (`pack-refinery.png`).
+
+## Overnight close-out (2026-12-21)
+The lead passed on the owner's word for the night: settle open Silent Gear choices with the recommended pick and write them here. None were left open. Bosses drop materials only (round 3), there are no duplicate metals to merge (round 2), there is no rank gate (round 1), and the texture redo is in the installed 2.5.1. Still unseen: the grade-coloured tooltip frames (Legendary Tooltips keeps using the rarity frames; see `docs/CHECKLIST.md` A4) and the Art slot (needs a crafted weapon; first play).
