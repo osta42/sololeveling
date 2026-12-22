@@ -54,12 +54,12 @@ public final class Camps {
 
    private static final String[] ROUTES = {"pass", "frost", "ember", "verdant"};
    /** Inner camps on each route: in the Greywaste, at the mountains' foot, part-way, at the valley's mouth, at the gate. */
-      private static final int[] INNER = {2200, 1570, 1150, 780, 322};
+      private static final int[] INNER = {2200, 1570, 1225, 930, 322};
       /**
        * Frost and Ember climb through slot gorges: their part-way camps stand where the gorge opens out most (surveyed
        * 2026-12-20), Frost's on a shoulder, Ember's in the widest bay of its canyon, cliffs behind.
        */
-      private static final int[] MID = {1150, 1325, 1060, 1150};
+      private static final int[] MID = {1225, 1225, 1225, 1225};
    private static final String[] INNER_NAMES = {"waste", "foot", "mid", "mouth", "gate"};
    private static final Size[] INNER_SIZES = {Size.MEDIUM, Size.MEDIUM, Size.LARGE, Size.LARGE, Size.GATE};
    private static final int EDGE = 2900;

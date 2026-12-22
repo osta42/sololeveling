@@ -56,6 +56,9 @@ public final class HollowCrown {
       if (Boolean.getBoolean("hollowcrown.shots") && net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) {
          NeoForge.EVENT_BUS.register(new com.hollowcrown.client.Shots());
       }
+      if (Boolean.getBoolean("hollowcrown.terrainshots") && net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) {
+         NeoForge.EVENT_BUS.register(new com.hollowcrown.client.TerrainShots());
+      }
       if (Boolean.getBoolean("hollowcrown.proof")) {
          NeoForge.EVENT_BUS.register(new Proof());
          modBus.addListener(net.neoforged.neoforge.event.RegisterGameTestsEvent.class, event -> event.register(Proof.class));

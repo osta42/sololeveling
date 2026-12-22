@@ -61,11 +61,11 @@ public final class Proof {
          new Site("frost", 0, -1150, true),
          new Site("ember", 1150, 0, true),
          new Site("verdant", 0, 1150, true),
-         new Site("falls-low", 192, 784, true), // Verdant's falls: the plunge pool and the lower steps
-         new Site("falls-high", 192, 912, true), // the upper steps and the spring
+         new Site("falls-low", 240, 928, true), // Verdant's falls: the plunge pool and the lower steps
+         new Site("falls-high", 240, 1024, true), // the upper steps and the spring
          new Site("royal-pass", -1150, 0, true),
          new Site("valley", 500, 200, true),
-         new Site("camp-verdant-mouth", 0, 780, true), // the first built camp (CampBuild)
+         new Site("camp-verdant-mouth", -32, 896, true), // the first built camp (CampBuild)
                   campSite("frost-edge"), campSite("ember-waste"), campSite("frost-mid"), campSite("ember-mid"), campSite("pass-gate"), // one of each size, the steep ones
          new Site("palace", 150, 150, true));
 
@@ -155,8 +155,8 @@ public final class Proof {
    private void falls(ServerLevel level, List<String> out) {
       int pool = 0, poolWet = 0, drop = 0, dropWet = 0, tallest = 0;
       BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
-      for (int x = 192; x < 192 + SIDE * 16; x++) {
-         for (int z = 800; z < 912 + SIDE * 16; z++) { // from z 800: north of it the water is the valley's river
+      for (int x = 240; x < 240 + SIDE * 16; x++) {
+         for (int z = 950; z < 1024 + SIDE * 16; z++) { // from z 950: north of it the water is the valley's river
             int water = Terrain.water(x, z), top = Terrain.fallTop(x, z);
             if (water == Terrain.NO_WATER) {
                continue;

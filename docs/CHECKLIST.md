@@ -39,3 +39,41 @@ These were going to be one quiz each. Now each is an audit: find clashes and loo
 ## E. Hand-over
 - [x] **E1.** HANDOFF.md, QUESTS.md, GEAR.md and PROGRESS-LOG brought up to date; everything committed and pushed on `claude/gear-grades` for the lead session to merge.
 - [x] **E2.** A morning summary for the owner: what was installed, what was left and why, what to look at first in the playthrough. Done in the session's closing report, relayed to the lead.
+
+## F. Hollow Crown: mountains and meadow redesign (2026-12-21, branch `claude/crown-mountains-meadow-6a6a63`)
+The owner asked for the Crown's mountains and meadow to be redesigned and gave no detail. Every line is a default the owner can strike or change; the full text of each is in `docs/HOLLOW_CROWN.md`, "Mountains and meadow redesign". Pictures: `docs/shots/hollow-crown/mm-before/` and `mm-after/`. Built as Hollow Crown 0.6.0, **not installed**; it needs a new world (old chunks keep the old shapes).
+- [x] **Checks.** `:hollowcrown:build` passes; `runProofServer` seeds 1 and 2 identical inside the region, falls 1142 of 1142 water columns wet; the Cauldron's lava cannot run out; camps stand where they stood. Not run: Solo Leveling self-tests, the whole pack.
+- [x] **F0. Reading.** "Mountains" = the whole range, all four regions. "Meadow" = the valley's open gold grass between the woods; the woods themselves are not redesigned.
+- [x] **M1. Skyline with great peaks and saddles.** Placeholder names: the Fang (Frost, y 499, the Crown's highest point), the North and South Shoulder (West, y 467 and about 450), the Cauldron (Ember, a volcano with a lava lake in its crater), the Three Sisters (Verdant domes, to y 391). Names are placeholders until the owner picks from `docs/NAMES.md`.
+- [x] **M2. Foothills** on the Greywaste side and on the valley side, clear of the four routes and every camp.
+- [x] **M3. Ridges and gullies run down the slope** instead of even lumps.
+- [x] **M4. Frost:** horns with hollow faces; the glacier keeps its basin.
+- [x] **M5. Ember:** tableland steps of uneven height (45 to 105) with scalloped edges; the Cauldron over them.
+- [x] **M6. Verdant:** terraces of uneven height (10 to 38) that come and go; the Pillars, a field of stone towers with green caps around -330, 905.
+- [x] **M7. West:** two separate Shoulders, so the Royal Pass reads as a gate.
+- [x] **M8. Rock palette for each region by height:** Frost dark at the foot to pale at the top; West pale "royal" diorite and calcite; Verdant dark wet rock; Ember unchanged.
+- [x] **M9. Scree fans and alpine shelves** with turf and mountain flowers on Frost and the West.
+- [x] **M10. Kept as they were:** the route corridors, camp positions, the glacier, Verdant's falls, Ember's small lava lakes.
+- [x] **W1. Fewer, larger meadows:** water meadows by the rivers and lakes, open downs in the middle; about 40% of the valley is open.
+- [x] **W2. Rolling ground:** swells of about 6 blocks and knolls up to about 19, in the meadows only.
+- [x] **W3. Three small ponds** (-544, 112; 184, 584; 528, 240).
+- [x] **W4. Own biome `hollow_crown:meadow`**, straw-gold grass `#E2C45E`.
+- [x] **W5. Thick grass:** about three quarters of the ground.
+- [x] **W6. Flower drifts, one colour leading each meadow** (red, blue, white, purple, gold), vanilla flowers only.
+- [x] **W7. Landmarks:** lone old oaks on knolls, three rings of standing stones (208, -624; -464, -264; 600, 150), aspen copses, mossy slabs, fallen logs.
+- [x] **W8. Feathered wood edge:** bushes and young trees step down into the grass.
+
+## G. Hollow Crown redesign, round two: the owner's direction (2026-12-21 and 22)
+The owner answered two quizzes and a form after seeing section F's result. Their answers override F where they differ; the full record, the pro-builder inspiration links and the proposal are in `docs/HOLLOW_CROWN.md`, "Redesign, round two". Built so far as Hollow Crown 0.7.0 (not installed): size C, winding routes, paths by zone, plain bridges, the green dense meadow, streams and reeds.
+- [x] **Checks on 0.8.0 (2026-12-22):** `:hollowcrown:build` passes; proof seeds 1 and 2 identical at all 16 sites, falls 1203 of 1203 wet; five mountain streams, no dry column; Cauldron lava held in; 38 in-game pictures. Solo Leveling self-tests on this branch after 0.8.0: server 636 passed, 0 failed; client 332 passed, 0 failed (jobs, skills, camps logic included). Those runs do not load Hollow Crown, so camps standing on the new land are checked only by the offline camp check (none in water; two mid camps on uneven ground, as before); `runSpireClient` and the camp pictures are still to rerun.
+- [x] **Checks on 0.7.0:** `:hollowcrown:build` passes; `runProofServer` seeds 1 and 2 identical at all 16 region sites, falls 1203 of 1203 water columns wet; no route runs into a lake; the Cauldron's lava is held in. Pictures in `docs/shots/hollow-crown/mm-round2/`. Not run: Solo Leveling self-tests (camps moved), the whole pack.
+- [x] **G0. Recorded** the owner's words and picks; research done and written up with links.
+- [x] **G1. Size: the owner picked C** (2026-12-22, "go with the wider valley and lower mountains"): highest peak y 300, range 550 deep, valley 950 wide. Built.
+- [~] **G2. Form defaults:** peak y 300 and winding 7 of 10 are built as they stood (change `Terrain.WINDING` for more or less). **Still to confirm: 12 inner camps** (20 today, untouched).
+- [~] **G3. Claude's defaults awaiting the owner's word (table in `docs/HOLLOW_CROWN.md`): woods stay autumn, Cauldron stays smaller, Pillars dropped (`Terrain.PILLARS = true` restores them); owner still to answer:** do the autumn woods stay beside a green meadow; does the Cauldron stay (proposed: smaller); do Verdant's Pillars stay (proposed: dropped).
+- [x] **G4. Meadow (built; ruins are G7):** lush green, density 9 of 10, wildflower patches, small streams, ponds with reeds and lilies, rolling ground; no lone giant trees. (Overrides W4, W6, W7.)
+- [~] **G5. Paths (built: winding, both surfaces, plain timber bridges; not yet: signposts, milestones, lanterns, side trails, lookouts):** all winding; a soft dirt trail in the meadow, a broken old stone road in the Greywaste and near the palace; bridges, signposts and milestones, lanterns or braziers, side trails to secrets, lookout points.
+- [x] **G6. Mountains (0.8.0: size C, one alpine look with Ember and Verdant toned down, strata ledges, five mountain streams, overhang shelters, boulder fields; a second pass for summit ridges and scree is optional):** alpine in all four regions, regions toned down; streams and waterfalls, forested lower slopes, strata and mixed stone, caves and overhangs, boulder fields and scree; no alpine lakes, no ruins. (Overrides M1, M4 to M7.)
+- [ ] **G7. Meadow ruins:** standing stones and shrines, old farmsteads and wells, broken bridges, statues of the old kingdom, overgrown watchtowers; no fallen walls and arches.
+- [ ] **G8. Camps:** different layouts fitted to the land (overhang, riverbank, ruin, hilltop), different sizes; no stories.
+- [ ] **G9. Phase two, the palace as a dark medieval castle:** much taller walls, uneven grounds, bosses on the way to the Spire. Proposal and five choices for the owner are in the design doc; nothing is built until they choose. Bosses original.

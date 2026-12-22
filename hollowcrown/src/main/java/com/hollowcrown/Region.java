@@ -6,7 +6,7 @@ import net.minecraft.world.level.ChunkPos;
 public final class Region {
    public static final int FOG_WALL = 3000;
    public static final int RANGE_OUTER = 1500;
-   public static final int RANGE_INNER = 800;
+   public static final int RANGE_INNER = 950;
    public static final int PALACE = 300;
    /** Outside the fog wall, the seed's terrain is bent towards ours over this many blocks. */
    public static final int BLEND = 256;

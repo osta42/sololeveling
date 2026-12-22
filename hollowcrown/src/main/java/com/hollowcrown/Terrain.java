@@ -21,8 +21,10 @@ public final class Terrain {
    public static final int PASS = 0, FROST_TRAIL = 1, EMBER_TRAIL = 2, VERDANT_TRAIL = 3;
    private static final double FROST = -Math.PI / 2, EMBER = 0, VERDANT = Math.PI / 2, WEST = Math.PI;
    private static final double RANGE_IN = Region.RANGE_INNER, RANGE_OUT = Region.RANGE_OUTER;
+   /** The circle the range's crest follows. */
+   private static final double CREST = (RANGE_IN + RANGE_OUT) / 2;
    /** Frost's glacier: a basin high on the range, north-north-west. */
-   public static final int GLACIER_X = -445, GLACIER_Z = -995, GLACIER_Y = 335;
+   public static final int GLACIER_X = -481, GLACIER_Z = -1075, GLACIER_Y = 240;
 
    private Terrain() {
    }
@@ -42,13 +44,93 @@ public final class Terrain {
       if ((double) x * x + (double) z * z < WET * WET && shore(x, z) <= 0) {
          return WATER_Y;
       }
-      return z > 700 ? fallsWater(x, z) : NO_WATER;
+      int brook = brookLevel(x, z);
+      return brook != NO_WATER ? brook : z > 850 ? fallsWater(x, z) : NO_WATER;
+   }
+
+   /** The water of a mountain stream or of a pool of Verdant's falls over this column, or NO_WATER: cheap, for the trees. */
+   public static int streamWater(int x, int z) {
+      int brook = brookLevel(x, z);
+      return brook != NO_WATER ? brook : z > 850 ? fallsWater(x, z) : NO_WATER;
    }
 
    /** The ground before the camps are levelled into it. */
    public static double natural(int x, int z) {
       double g = slope(x, z);
-      return z > 700 && (double) x * x + (double) z * z < 1000.0 * 1000.0 ? falls(x, z, g) : g;
+      if (z > 850 && (double) x * x + (double) z * z < 1150.0 * 1150.0) {
+         g = falls(x, z, g);
+      }
+      double[] b = brook(x, z);
+      if (b != null) {
+         // the stream's bed in a V-shaped valley of its own, not a slot; its banks always stand above the water
+         double side = b[0] - BROOK_HALF, lip = b[2] + 1.6;
+         g = side < 0 ? Math.min(g, b[1]) : Math.max(Math.min(g, lip + 0.5 * Math.pow(side, 1.22) + 3 * noise(x / 17.0, z / 17.0, 706) * smooth(3, 12, side)), side < 2.5 ? lip : -1e9);
+      }
+      return g;
+   }
+
+   // ---- mountain streams (owner's form, 2026-12-21: waterfalls and streams): each runs down the fall line from a
+   // spring high on the range to the head of one of the valley's streams, dropping over the rock ledges ----
+
+   /** The valley stream head each one runs down to (x, z), and the salt of its bends. */
+   private static final double[][] BROOKS = {{880, 350, 701}, {-890, -310, 702}, {660, 700, 703}, {670, -670, 704}, {-260, -945, 705}};
+   private static final double BROOK_TOP = 1190, BROOK_HALF = 1.3;
+
+   /** Each stream's bed, block by block outward from its head: never rising on the way down. */
+   private static final class Brooks {
+      static final double[][] BED = build();
+
+      private static double[][] build() {
+         double[][] bed = new double[BROOKS.length][];
+         for (int i = 0; i < bed.length; i++) {
+            double r0 = Math.hypot(BROOKS[i][0], BROOKS[i][1]);
+            int n = (int) (BROOK_TOP - r0);
+            bed[i] = new double[n + 1];
+            double low = Double.MAX_VALUE;
+            for (int s = n; s >= 0; s--) {
+               double a = brookAngle(i, r0 + s);
+               low = Math.min(low, slope((int) Math.round((r0 + s) * Math.cos(a)), (int) Math.round((r0 + s) * Math.sin(a))) - 1.6);
+               bed[i][s] = Math.max(low, WATER_Y - 1);
+            }
+         }
+         return bed;
+      }
+   }
+
+   private static double brookAngle(int i, double r) {
+      double r0 = Math.hypot(BROOKS[i][0], BROOKS[i][1]), salt = BROOKS[i][2];
+      double side = smooth(r0, r0 + 50, r) * (26 * noise(r / 120.0, salt, (int) salt) + 9 * noise(r / 31.0, salt, (int) salt + 1));
+      return Math.atan2(BROOKS[i][1], BROOKS[i][0]) + side / r;
+   }
+
+   /** Blocks to the nearest mountain stream's line and the bed's height there; null away from them. */
+   private static double[] brook(int x, int z) {
+      double r2 = (double) x * x + (double) z * z;
+      if (r2 < 930.0 * 930.0 || r2 > (BROOK_TOP + 1) * (BROOK_TOP + 1)) {
+         return null;
+      }
+      double r = Math.sqrt(r2), a = Math.atan2(z, x);
+      for (int i = 0; i < BROOKS.length; i++) {
+         double r0 = Math.hypot(BROOKS[i][0], BROOKS[i][1]);
+         if (r < r0 || Math.abs(angle(a, Math.atan2(BROOKS[i][1], BROOKS[i][0]))) > 0.09) {
+            continue;
+         }
+         double d = Math.abs(r * angle(a, brookAngle(i, r)));
+         if (d < 44) {
+            double[] bed = Brooks.BED[i];
+            double s = Math.min(r - r0, bed.length - 1.001);
+            int k = (int) s;
+            // steps, not a ramp: the bed holds each level a few blocks, so the water lies in short reaches
+            return new double[] {d, bed[Math.max(0, k - k % 3)], bed[Math.min(bed.length - 1, k + 5)]};
+         }
+      }
+      return null;
+   }
+
+   /** The water's surface on a mountain stream, or NO_WATER. */
+   public static int brookLevel(int x, int z) {
+      double[] b = brook(x, z);
+      return b != null && b[0] < BROOK_HALF ? (int) Math.round(b[1]) + 1 : NO_WATER;
    }
 
    /** The ground before Verdant's falls are cut into it. */
@@ -59,6 +141,8 @@ public final class Terrain {
          double d = shore(x, z);
          if (d <= 0) {
             g = WATER_Y - 1 - Math.min(6, -d * 0.45); // the bed: shallow at the bank, 6 deep in the middle
+         } else if (d < 1.3 && reeds(x, z)) {
+            g = WATER_Y; // a shelf at the water's level, for the reeds to stand on
          } else if (d < 40) {
             // banks: always above the water, and where the river leaves the mountains they open into a gorge
             g = Math.max(g, WATER_Y + 1 + Math.min(2, d * 0.25) - 6 * smooth(20, 40, d));
@@ -89,11 +173,11 @@ public final class Terrain {
       private static double[][] build() {
          double[] radii = {5, 4.5, 5.5};
          java.util.ArrayList<double[]> up = new java.util.ArrayList<>();
-         up.add(new double[] {838, WATER_Y, 9});
+         up.add(new double[] {988, WATER_Y, 9});
          for (int n = 0;; n++) {
             double[] below = up.get(up.size() - 1);
             double radius = radii[n % radii.length], at = below[0] + below[2] + STEP + radius;
-            if (at > 966) {
+            if (at > 1116) {
                break;
             }
             up.add(new double[] {at, 0, radius});
@@ -139,7 +223,7 @@ public final class Terrain {
    /** The ground with the pools cut, a low bank round each and the notch that lets each pool's water out to its drop. */
    private static double falls(int x, int z, double g) {
       double along = fallsAlong(x, z);
-      if (along < 820 || along > 980) {
+      if (along < 970 || along > 1130) {
          return g;
       }
       double across = Math.abs(fallsAcross(x, z, along));
@@ -168,7 +252,7 @@ public final class Terrain {
 
    private static int fallsWater(int x, int z) {
       double along = fallsAlong(x, z);
-      if (along < 820 || along > 980) {
+      if (along < 970 || along > 1130) {
          return NO_WATER;
       }
       double across = Math.abs(fallsAcross(x, z, along));
@@ -194,7 +278,7 @@ public final class Terrain {
    /** Over a column where a pool's water drops into the next: the y the falling water starts at. Otherwise NO_WATER. */
    public static int fallTop(int x, int z) {
       double along = fallsAlong(x, z);
-      if (along < 820 || along > 980 || Math.abs(fallsAcross(x, z, along)) > 1.5) {
+      if (along < 970 || along > 1130 || Math.abs(fallsAcross(x, z, along)) > 1.5) {
          return NO_WATER;
       }
       double[][] pools = Chain.POOLS;
@@ -257,13 +341,16 @@ public final class Terrain {
 
    /** The crater of the cell this column lies in: x, z, radius, lava surface y. Empty if the cell has none. */
    private static double[] craterAt(int x, int z) {
+      if (Math.abs(x - CAULDRON[0]) < 45 && Math.abs(z - CAULDRON[1]) < 45) {
+         return Great.CRATER;
+      }
       int cx = Math.floorDiv(x, CRATER_CELL), cz = Math.floorDiv(z, CRATER_CELL);
       return CRATERS.computeIfAbsent((long) cx << 32 | cz & 0xFFFFFFFFL, key -> {
          int h = hash(cx, cz, 131);
          int px = cx * CRATER_CELL + 45 + (h & 0xFF) % 100, pz = cz * CRATER_CELL + 45 + (h >> 8 & 0xFF) % 100;
          double pr = Math.sqrt((double) px * px + (double) pz * pz), pa = Math.atan2(pz, px);
          double rise = mountain(px, pz);
-         if ((h >> 16 & 3) == 0 || weight(pa, EMBER) < 0.62 || rise < 110 || across(EMBER_TRAIL, pr, pa) < 130) {
+         if ((h >> 16 & 3) == 0 || weight(pa, EMBER) < 0.62 || rise < 60 || across(EMBER_TRAIL, pr, pa) < 130) {
             return NO_CRATER;
          }
          // only where the tableland is level enough to hold a lake
@@ -279,6 +366,11 @@ public final class Terrain {
          double radius = 11 + (h >> 18 & 15);
          return new double[] {px, pz, radius, Math.floor(base(px, pz, pr) + lo) - 2};
       });
+   }
+
+   /** The Cauldron's own lake: wider than the tablelands' lakes, its level read off the crater floor. */
+   private static final class Great {
+      static final double[] CRATER = {CAULDRON[0], CAULDRON[1], 19, Math.floor(VALLEY_Y + body((int) CAULDRON[0], (int) CAULDRON[1])) + 6};
    }
 
    private static double crater(int x, int z, double g) {
@@ -324,6 +416,12 @@ public final class Terrain {
 
    /** The direction (from 0,0) of a route's centre line at distance r. Straight outside the range. */
    public static double routeAngle(int route, double r) {
+      if (r <= RANGE_IN || r >= RANGE_OUT) {
+         // through the valley and across the Greywaste no route runs straight (owner, 2026-12-21): it swings from
+         // side to side, and comes back to its line at the palace gate and at the mountains' foot
+         double straight = route == PASS ? WEST : route == FROST_TRAIL ? FROST : route == EMBER_TRAIL ? EMBER : VERDANT;
+         return r < 1 ? straight : straight + wander(route, r) / r;
+      }
       double p = clamp((r - RANGE_IN) / (RANGE_OUT - RANGE_IN));
       return switch (route) {
          case PASS -> WEST + 0.13 * Math.sin(p * Math.PI * 3); // three S-bends: the valley stays hidden to the last
@@ -335,7 +433,29 @@ public final class Terrain {
 
    /** Blocks sideways from a route's centre line. */
    private static double across(int route, double r, double a) {
-      return Math.abs(r * angle(a, routeAngle(route, r)));
+      double d = Math.abs(r * angle(a, routeAngle(route, r)));
+      if (d < 80 && (r < RANGE_IN || r > RANGE_OUT)) {
+         // where the route runs aslant, the distance round the circle overstates the distance to it
+         double lean = (wander(route, r + 3) - wander(route, r - 3)) / 6, f = 1 / Math.sqrt(1 + lean * lean);
+         d *= f + (1 - f) * smooth(40, 80, d);
+      }
+      return d;
+   }
+
+   /** How many in ten the paths wind: the owner's form left 7 (to confirm). */
+   public static final double WINDING = 7;
+   /** One salt per route for its bends, picked so no route runs into a lake, a pond or a ring of stones. */
+   private static final int[] BENDS = {671, 631, 861, 801};
+
+   /** Blocks a route swings to the side of its straight line at distance r; 0 in the range, at the palace gate and at the mountains' foot. */
+   static double wander(int route, double r) {
+      double k = WINDING / 7;
+      if (r < RANGE_IN) {
+         double fade = smooth(Region.PALACE + 12, Region.PALACE + 100, r) * (1 - smooth(RANGE_IN - 100, RANGE_IN - 12, r));
+         return fade == 0 ? 0 : k * fade * (85 * noise(r / 92.0, route * 17.3, BENDS[route]) + 24 * noise(r / 38.0, route * 9.1, BENDS[route] + 1));
+      }
+      double fade = smooth(RANGE_OUT + 12, RANGE_OUT + 130, r);
+      return fade == 0 ? 0 : k * fade * (130 * noise(r / 140.0, route * 17.3, BENDS[route] + 2) + 36 * noise(r / 52.0, route * 9.1, BENDS[route] + 3));
    }
 
    /** A triangle wave from -1 to 1 that is 0 at whole and half numbers. */
@@ -345,68 +465,236 @@ public final class Terrain {
    }
 
    // ---- mountains ----
+   // Redesigned 2026-12-21 (docs/HOLLOW_CROWN.md, "Mountains and meadow redesign"): a skyline with great peaks and
+   // saddles, foothills on both sides, ridges and gullies that follow the fall line, uneven terraces.
+
+   private static final int HORN = 0, MASSIF = 1, DOME = 2, VOLCANO = 3;
+   /** The great peaks: x, z, summit y, radius, kind, the turn of its ridges. Names are placeholders. */
+   private static final double[][] PEAKS = {
+         {367, -1134, 300, 230, HORN, 0.4}, // the Fang: the Crown's highest point
+         {-270, -1220, 268, 160, HORN, 1.3},
+         {-756, -864, 262, 170, HORN, 2.2},
+         {788, -832, 255, 155, HORN, 0.9},
+         {-1123, -518, 285, 220, MASSIF, 0.3}, // the North Shoulder
+         {-1090, 605, 272, 215, MASSIF, 1.1}, // the South Shoulder
+         {1177, -454, 280, 200, VOLCANO, 0}, // the Cauldron
+         {648, 1069, 250, 185, DOME, 0}, // the Three Sisters
+         {-508, 1123, 238, 170, DOME, 0},
+         {-821, 853, 228, 160, DOME, 0}};
+   private static final double[] CAULDRON = PEAKS[6];
+   /** The Cauldron's crater: the rim's distance from its centre, and how far the floor lies under the rim. */
+   private static final double RIM = 30, CRATER_DEPTH = 20;
+   /** Terraces of uneven height, repeated up the slope. */
+   private static final double[] VERDANT_STEPS = {8, 17, 6, 21, 10, 13, 7, 19}, EMBER_STEPS = {36, 24, 52, 30, 44};
+   /** Verdant's Pillars: a field of free-standing stone towers on the inner slope, west of the trail. */
+   public static final int PILLARS_X = -369, PILLARS_Z = 1012, PILLARS_R = 120;
+   private static final int PILLAR_CELL = 26;
+   /** Claude's default until the owner says (2026-12-22): the Pillars are not alpine, so they are left out. True brings them back. */
+   public static final boolean PILLARS = false;
 
    /** How far the mountains rise above the plain here; 0 away from the range. */
    public static double mountain(int x, int z) {
+      double h = body(x, z);
+      double fx = x - PILLARS_X, fz = z - PILLARS_Z;
+      return PILLARS && fx * fx + fz * fz < PILLARS_R * PILLARS_R ? pillars(x, z, h) : h;
+   }
+
+   /** One great peak's height above the plain at this column; 0 outside its reach. */
+   private static double peak(double[] k, int x, int z) {
+      double radius = k[3], dx = x - k[0], dz = z - k[1];
+      if (Math.abs(dx) > radius + 30 || Math.abs(dz) > radius + 30) {
+         return 0;
+      }
+      double wx = dx + 14 * noise(x / 46.0, z / 46.0, 501), wz = dz + 14 * noise(x / 46.0, z / 46.0, 502);
+      double d = Math.hypot(wx, wz), th = Math.atan2(wz, wx) + k[5] + 0.45 * noise(x / 170.0, z / 170.0, 503);
+      double top = k[2] - VALLEY_Y, t, p;
+      switch ((int) k[4]) {
+         case HORN -> {
+            // three arêtes with hollow faces (cirques) between them; the faces steepen towards the summit
+            t = d / (radius * (1 - 0.36 * Math.pow(Math.abs(Math.sin(1.5 * th)), 0.6)));
+            p = t >= 1 ? 0 : top * (0.55 * Math.pow(1 - t, 1.6) + 0.45 * (1 - t));
+         }
+         case MASSIF -> {
+            // a broad shoulder held up by five buttresses, stepped
+            t = d / (radius * (1 - 0.3 * Math.pow(Math.abs(Math.sin(2.5 * th)), 0.8)));
+            p = t >= 1 ? 0 : top * Math.pow(1 - t, 1.2);
+            p += 0.4 * (terrace(p, 26, 0.3) - p);
+         }
+         case DOME -> {
+            t = d / (radius * (0.9 + 0.1 * noise(x / 120.0, z / 120.0, 505)));
+            p = t >= 1 ? 0 : top * Math.pow(1 - t * t, 1.25);
+         }
+         default -> {
+            // a cone ribbed by gullies, its top a crater; the rim is lowest towards the valley
+            t = d / (radius * (1 - 0.18 * Math.pow(Math.abs(Math.sin(3.5 * th)), 0.8)));
+            double cone = top / Math.pow(1 - RIM / radius, 1.35);
+            if (d >= RIM) {
+               p = t >= 1 ? 0 : Math.min(top, cone * Math.pow(1 - t, 1.35));
+            } else {
+               p = top - CRATER_DEPTH * smooth(RIM, RIM - 12, d);
+            }
+            double toValley = Math.abs(angle(Math.atan2(dz, dx), Math.atan2(-k[1], -k[0])));
+            p -= 9 * smooth(0.5, 0.12, toValley) * smooth(RIM - 10, RIM - 3, d) * (1 - smooth(RIM + 5, RIM + 28, d));
+         }
+      }
+      if (p <= 0) {
+         return 0;
+      }
+      // gullies down every face: noise stretched along the lines that run out from the summit
+      double c = d < 1 ? 0 : (radius * 0.5 + (d - radius * 0.5) * 0.22) / d;
+      double gully = 1 - 2 * Math.abs(noise((k[0] + wx * c) / 26.0, (k[1] + wz * c) / 26.0, 504));
+      return p * (1 + (k[4] == DOME ? 0.04 : 0.12) * gully * smooth(0.02, 0.3, t));
+   }
+
+   /** The range without Verdant's Pillars. */
+   private static double body(int x, int z) {
       double r = Math.sqrt((double) x * x + (double) z * z);
-      if (r < RANGE_IN - 200 || r > RANGE_OUT + 200) {
+      if (r < RANGE_IN - 200 || r > RANGE_OUT + 400) {
          return 0;
       }
       // an irregular horseshoe, not a ring: the band's edges wander
       double rw = r + 95 * fbm(x / 620.0, z / 620.0, 11, 3) + 45 * fbm(x / 210.0, z / 210.0, 12, 2);
       double p = (rw - RANGE_IN) / (RANGE_OUT - RANGE_IN);
-      if (p <= 0 || p >= 1) {
+      if (p <= -0.17 || p >= 1.37) {
          return 0;
       }
-      // steep towards the valley; towards the Greywaste the fall is uneven, so spurs and foothills run out into the ash
-      double spur = p + 0.11 * fbm(x / 150.0, z / 150.0, 15, 2) * smooth(0.35, 0.8, p);
-      double profile = smooth(0, 0.3, p) * (1 - smooth(0.5, 1, clamp(spur)));
       double a = Math.atan2(z, x);
-      double wF = weight(a, FROST), wE = weight(a, EMBER), wV = weight(a, VERDANT), wW = weight(a, WEST);
-      // a bent copy of the map, so ridges and ravines curve instead of running straight
-      double bx = x + 38 * noise(x / 90.0, z / 90.0, 13), bz = z + 38 * noise(x / 90.0, z / 90.0, 14);
+      // the fall line: noise squeezed towards the crest's circle, so its ridges and gullies run down the slopes
+      double squeeze = (CREST + (r - CREST) * 0.24) / r, gx = x * squeeze, gz = z * squeeze;
+      double grain = 1 - Math.abs(fbm(gx / 44.0 + 0.5 * noise(x / 210.0, z / 210.0, 19), gz / 44.0, 20, 2));
+      double h = 0;
+      if (p > 0 && p < 1) {
+         // steep towards the valley; towards the Greywaste the fall is uneven, so spurs and foothills run out into the ash
+         double spur = p + 0.11 * fbm(x / 150.0, z / 150.0, 15, 2) * smooth(0.35, 0.8, p);
+         double profile = smooth(0, 0.3 + 0.1 * noise(gx / 150.0, gz / 150.0, 16), p) * (1 - smooth(0.5, 1, clamp(spur)));
+         double wF = weight(a, FROST), wE = weight(a, EMBER), wV = weight(a, VERDANT), wW = weight(a, WEST);
+         // a bent copy of the map, so ridges and ravines curve instead of running straight
+         double bx = x + 38 * noise(x / 90.0, z / 90.0, 13), bz = z + 38 * noise(x / 90.0, z / 90.0, 14);
+         // the crest between the great peaks sags to saddles
+         double sag = (0.8 + 0.2 * noise(gx / 300.0, gz / 300.0, 18)) * (0.78 + 0.3 * grain * grain);
 
-      // Frost: the tallest and sharpest. Knife ridges, horns where ridges meet, a glacier's basin high up
-      double ridge = 1 - Math.abs(fbm(bx / 170.0, bz / 170.0, 21, 3));
-      double arete = 1 - Math.abs(fbm(bx / 64.0, bz / 64.0, 22, 2));
-      double frost = (500 - VALLEY_Y) * profile * (0.42 + 0.43 * ridge * ridge + 0.15 * arete * ridge);
-      double basin = Math.hypot(x - GLACIER_X, z - GLACIER_Z);
-      if (basin < 170) {
-         frost += (Math.min(frost, GLACIER_Y - VALLEY_Y) - frost) * (1 - smooth(80, 170, basin));
+         // Frost: the sharpest. Knife ridges between the horns
+         double ridge = 1 - Math.abs(fbm(bx / 115.0, bz / 115.0, 21, 3));
+         double arete = 1 - Math.abs(fbm(bx / 44.0, bz / 44.0, 22, 2));
+         double frost = 0.76 * sag * (300 - VALLEY_Y) * profile * (0.42 + 0.43 * ridge * ridge + 0.15 * arete * ridge);
+         // Ember and Verdant are alpine too (owner's form, 2026-12-21: one alpine look, the regions toned down).
+         // Ember: dark, heavy ridges; a few of its slot ravines remain
+         double ridgeE = 1 - Math.abs(fbm(bx / 125.0, bz / 125.0, 36, 3));
+         double sx = x + 70 * noise(x / 200.0, z / 200.0, 33), sz = z + 70 * noise(x / 200.0, z / 200.0, 34);
+         double slot = Math.abs(noise(sx / 240.0, sz / 240.0, 31));
+         double ember = 0.76 * sag * (275 - VALLEY_Y) * profile * (0.46 + 0.4 * ridgeE * ridgeE + 0.14 * arete * ridgeE);
+         ember *= 0.6 + 0.4 * smooth(0.02, 0.08, slot);
+         // Verdant: the lowest and roundest, ridges in rows under forest
+         double rows = 0.5 + 0.5 * Math.cos(rw / 36.0 + 2.5 * noise(x / 300.0, z / 300.0, 41));
+         double ridgeV = 1 - Math.abs(fbm(bx / 135.0, bz / 135.0, 45, 2));
+         double verdant = 0.76 * sag * (255 - VALLEY_Y) * profile * (0.5 + 0.32 * ridgeV + 0.18 * rows) * (0.9 + 0.16 * grain);
+         // the west: buttressed and cragged, low beside the two Shoulders so the Pass reads as a gate
+         double buttress = 1 - Math.abs(fbm(bx / 80.0, bz / 80.0, 52, 2));
+         double west = 0.7 * sag * (290 - VALLEY_Y) * profile * (0.6 + 0.18 * fbm(x / 260.0, z / 260.0, 51, 3) + 0.22 * buttress * buttress);
+         west += 0.45 * (terrace(west, 26, 0.3) - west);
+
+         h = wF * frost + wE * ember + wV * verdant + wW * west;
       }
-      // Ember: the heaviest. Flat-topped tablelands in great steps, split by deep, narrow, winding ravines
-      double table = Math.min(1, profile * 1.9);
-      double sx = x + 70 * noise(x / 200.0, z / 200.0, 33), sz = z + 70 * noise(x / 200.0, z / 200.0, 34);
-      double slot = Math.abs(noise(sx / 240.0, sz / 240.0, 31));
-      double ember = terrace((440 - VALLEY_Y) * table * (0.9 + 0.1 * fbm(x / 400.0, z / 400.0, 32, 2)), 85, 0.72);
-      ember *= 0.22 + 0.78 * smooth(0.03, 0.09, slot);
-      // Verdant: the lowest and most layered. Rounded ridges in rows, stepped into terraces
-      double rows = 0.5 + 0.5 * Math.cos(rw / 52.0 + 2.5 * noise(x / 300.0, z / 300.0, 41));
-      double verdant = (380 - VALLEY_Y) * (0.72 + 0.28 * rows) * Math.pow(profile, 0.8);
-      verdant = terrace(verdant, 26, 0.55);
-      // the west: two enormous shoulders, buttressed and cragged, not domes
-      double buttress = 1 - Math.abs(fbm(bx / 120.0, bz / 120.0, 52, 2));
-      double west = (480 - VALLEY_Y) * profile * (0.6 + 0.18 * fbm(x / 260.0, z / 260.0, 51, 3) + 0.22 * buttress * buttress);
-      west += 0.45 * (terrace(west, 46, 0.3) - west);
-
-      double h = wF * frost + wE * ember + wV * verdant + wW * west;
+      // the great peaks stand out of the crest
+      if (p > -0.1 && p < 1.1) {
+         double peaks = 0;
+         for (double[] k : PEAKS) {
+            peaks = Math.max(peaks, peak(k, x, z));
+         }
+         if (peaks > 0) {
+            h = join(h, peaks * smooth(-0.1, 0.16, p) * (1 - smooth(0.78, 1.1, p)), 16);
+         }
+      }
+      // Frost's glacier keeps its basin high among the horns
+      double basin = Math.hypot(x - GLACIER_X, z - GLACIER_Z);
+      if (basin < 110) {
+         h += (Math.min(h, GLACIER_Y - VALLEY_Y) - h) * (1 - smooth(50, 110, basin));
+      }
+      // rock strata: hard bands, a little tilted, stand out as ledges that carry through gullies; they come and go
+      if (h > 35) {
+         double tilt = 0.055 * x + 0.03 * z + 5 * noise(x / 210.0, z / 210.0, 57);
+         double hard = smooth(-0.25, 0.3, noise(x / 150.0, z / 150.0, 59));
+         h += 0.55 * hard * smooth(35, 80, h) * (terrace(h + tilt, 11, 0.42) - tilt - h);
+      }
+      // foothills: ridges that run out into the ash and sink in steps, spurs and benches down into the valley.
+      // None on the four routes
+      double route = Double.MAX_VALUE;
+      for (int i = 0; i < 4; i++) {
+         route = Math.min(route, across(i, r, a));
+      }
+      double clear = smooth(90, 220, route);
+      if (clear > 0) {
+         // squeezed less than the crest's grain and bent, and only in some stretches: foothills come in groups
+         double fs = (CREST + (r - CREST) * 0.45) / r, fx = x * fs + 55 * noise(x / 180.0, z / 180.0, 28), fz = z * fs + 55 * noise(x / 180.0, z / 180.0, 29);
+         double foot = 1 - Math.abs(fbm(fx / 85.0, fz / 85.0, 27, 2));
+         foot = foot * foot * smooth(-0.15, 0.4, noise(x / 330.0, z / 330.0, 25));
+         double out = 40 * smooth(0.6, 0.94, p) * (1 - smooth(1.0, 1.36, p)) * Math.max(0, foot);
+         out += 0.5 * (terrace(out, 9, 0.5) - out);
+         double in = 30 * smooth(-0.16, 0.02, p) * (1 - smooth(0.04, 0.3, p)) * Math.max(0, foot);
+         h += clear * (out + in);
+      }
       // broken rock everywhere, least on Ember's flat tops
-      h += Math.min(1, h / 50) * (1 - 0.65 * wE) * 7 * fbm(x / 26.0, z / 26.0, 17, 2);
+      h += Math.min(1, h / 30) * (1 - 0.65 * weight(a, EMBER)) * 5 * fbm(x / 19.0, z / 19.0, 17, 2);
       double hump = Math.pow(Math.sin(Math.PI * clamp((r - RANGE_IN) / (RANGE_OUT - RANGE_IN))), 0.6);
 
       // the Royal Pass: a floor 120 wide between the shoulders, rising gently to the middle of the range
       double pass = across(PASS, r, a);
       h *= smooth(60, 300, pass);
-      h += 14 * hump * (1 - smooth(60, 300, pass));
+      h += 10 * hump * (1 - smooth(60, 300, pass));
 
       // the three trails: switchbacks over a col in Frost near y 300, a ravine floor in Ember, a river valley and a
       // wooded saddle in Verdant near y 200
-      h = Math.min(h, cap(across(FROST_TRAIL, r, a), (300 - VALLEY_Y) * hump, 16, 120));
-      h = Math.min(h, cap(across(EMBER_TRAIL, r, a), (135 - VALLEY_Y) * hump, 14, 80));
-      h = Math.min(h, cap(across(VERDANT_TRAIL, r, a), (200 - VALLEY_Y) * hump, 40, 320));
+      h = Math.min(h, cap(across(FROST_TRAIL, r, a), (215 - VALLEY_Y) * hump, 16, 90));
+      h = Math.min(h, cap(across(EMBER_TRAIL, r, a), (125 - VALLEY_Y) * hump, 14, 70));
+      h = Math.min(h, cap(across(VERDANT_TRAIL, r, a), (160 - VALLEY_Y) * hump, 40, 220));
       return Math.max(0, h);
    }
 
+   /** The higher of two heights, rounded where they meet so a peak grows out of the crest without a crease. */
+   private static double join(double a, double b, double k) {
+      double t = clamp(0.5 + 0.5 * (a - b) / k);
+      return b + (a - b) * t + k * t * (1 - t) * Math.min(1, Math.max(a, b) / k);
+   }
+
+   /** Steps a height into terraces of the given heights, repeated; `flat` is the share of each step that is level. */
+   private static double ladder(double h, double[] steps, double flat) {
+      double total = 0;
+      for (double s : steps) {
+         total += s;
+      }
+      double base = Math.floor(h / total) * total, f = h - base;
+      for (double s : steps) {
+         if (f < s) {
+            return base + smooth(flat, 1, f / s) * s;
+         }
+         f -= s;
+         base += s;
+      }
+      return base;
+   }
+
+   /** Verdant's Pillars: stone towers standing clear of the slope, each on its own, tallest in the middle of the field. */
+   private static double pillars(int x, int z, double h) {
+      int cx = Math.floorDiv(x, PILLAR_CELL), cz = Math.floorDiv(z, PILLAR_CELL), k = hash(cx, cz, 521);
+      if (k % 100 >= 58) {
+         return h;
+      }
+      int px = cx * PILLAR_CELL + 9 + (k >> 8) % 8, pz = cz * PILLAR_CELL + 9 + (k >> 12) % 8;
+      double field = 1 - Math.hypot(px - PILLARS_X, pz - PILLARS_Z) / PILLARS_R;
+      if (field <= 0.08 || trail(px, pz) < 110) {
+         return h;
+      }
+      double radius = 3.5 + (k >> 16 & 7) * 0.4, d = Math.hypot(x - px, z - pz) + 1.2 * noise(x / 5.0, z / 5.0, 522);
+      if (d > radius + 4) {
+         return h;
+      }
+      double foot = body(px, pz);
+      if (foot < 8) {
+         return h;
+      }
+      double top = foot + (16 + (k >> 20 & 31) * 0.8) * (0.45 + 0.75 * field) - 0.06 * d * d;
+      return d < radius ? Math.max(h, top) : Math.max(h, Math.min(top, h + (radius + 4 - d) * 2.2));
+   }
    /** Steps a height into terraces `step` tall; `flat` is the share of each step that is level. */
    private static double terrace(double h, double step, double flat) {
       double n = Math.floor(h / step), f = h / step - n;
@@ -427,10 +715,29 @@ public final class Terrain {
       // the palace grounds are dead flat; the valley rolls a little; the Greywaste barely
       double roll = r < Region.PALACE ? 0 : r < RANGE_IN ? 4 * smooth(Region.PALACE, Region.PALACE + 80, r) : 2.5;
       y += roll * fbm(x / 140.0, z / 140.0, 61, 3);
+      // the meadows roll: long swells, rounded knolls and shallow dells (2026-12-21 redesign); the woods, the palace
+      // grounds and the trails keep their ground
+      if (r > Region.PALACE + 30 && r < RANGE_IN) {
+         double open = clamp(-5 * Flora.woods(x, z)) * smooth(Region.PALACE + 30, Region.PALACE + 110, r) * smooth(6, 36, trail(x, z));
+         if (open > 0) {
+            y += open * 19 * knoll(x, z);
+         }
+         // the long swells run under the trails too, so a path rises and falls with the land
+         double swell = clamp(-5 * Flora.woods(x, z)) * smooth(Region.PALACE + 30, Region.PALACE + 110, r);
+         if (swell > 0) {
+            y += swell * 6 * fbm(x / 170.0, z / 170.0, 65, 2);
+         }
+      }
+      for (int[] ring : RINGS) {
+         double d = Math.hypot(x - ring[0], z - ring[1]);
+         if (d < 62) {
+            y += 8 * (1 - smooth(9, 60, d));
+         }
+      }
       // the valley's rim is not a smooth bowl: hills and spurs run out from the mountains' foot
-      double rim = smooth(520, 790, r) * (1 - smooth(900, 1100, r));
+      double rim = smooth(670, 940, r) * (1 - smooth(1050, 1250, r));
       if (rim > 0) {
-         y += 34 * rim * Math.max(0, fbm(x / 105.0, z / 105.0, 63, 3) + 0.12);
+         y += 26 * rim * Math.max(0, fbm(x / 105.0, z / 105.0, 63, 3) + 0.12);
       }
       // the Greywaste is not a table: long ash swells, low wind-cut ridges and dry hollows (Claude, overnight
       // 2026-12-21; docs/HOLLOW_CROWN.md "The Greywaste's shape"); none at the fog wall, so the blend stays as it was
@@ -439,6 +746,11 @@ public final class Terrain {
          y += waste * (7 * wasteSwell(x, z) + 3.5 * wasteRidge(x, z));
       }
       return y;
+   }
+
+   /** The meadows' knolls: 0 on level ground, 1 on a crown. */
+   public static double knoll(int x, int z) {
+      return Math.pow(clamp((noise(x / 85.0, z / 85.0, 66) - 0.08) / 0.6), 1.4);
    }
 
    /** 1 across the open Greywaste, 0 at the mountains' foot and at the fog wall. */
@@ -462,10 +774,19 @@ public final class Terrain {
    private static final double WET = RANGE_IN + 80;
    /** Lakes: x, z, radius. */
    private static final double[][] LAKES = {{520, -180, 130}, {-120, 610, 88}, {-200, -560, 68}, {-560, 260, 62}};
+   /** Still ponds in the meadows' dells: x, z, radius. */
+   public static final double[][] PONDS = {{-544, 112, 15}, {184, 584, 13}, {528, 240, 14}};
+   /** Standing stones on the meadows' highest knolls: x, z. Each stands on a mound of its own. */
+   public static final int[][] RINGS = {{208, -624}, {-464, -264}, {600, 150}};
    /** Rivers: half width, then the points they run through. Each ends in a lake. */
    private static final double[][] RIVERS = {
-         {9, 220, 800, -120, 610, -330, 480, -560, 260}, // Verdant's falls, the plunge pool, the west lake
-         {6, -220, -800, -200, -560, 150, -430, 520, -180}}; // Frost's meltwater, the tarn, the great lake
+         {9, 260, 945, -120, 610, -330, 480, -560, 260}, // Verdant's falls, the plunge pool, the west lake
+         {6, -260, -945, -200, -560, 150, -430, 520, -180}, // Frost's meltwater, the tarn, the great lake
+         // small streams from the mountains' foot through the meadows to the lakes (owner's form, 2026-12-21)
+         {2, 880, 350, 528, 240, 520, -60}, // east: the east pond, the great lake
+         {2, -890, -310, -660, -60, -544, 112, -560, 205}, // west: the west pond, the west lake
+         {2, 660, 700, 400, 640, 184, 584, -40, 610}, // south-east: the south pond, the plunge lake
+         {1.5, 670, -670, 600, -450, 565, -300}}; // north-east: into the great lake
 
    /** Blocks to the nearest water's edge: negative in the water. Only meaningful in the valley. */
    public static double shore(int x, int z) {
@@ -475,12 +796,20 @@ public final class Terrain {
       for (double[] lake : LAKES) {
          d = Math.min(d, Math.hypot(wx - lake[0], wz - lake[1]) - lake[2]);
       }
+      for (double[] pond : PONDS) {
+         d = Math.min(d, Math.hypot(wx - pond[0], wz - pond[1]) - pond[2]);
+      }
       for (double[] river : RIVERS) {
          for (int i = 1; i + 3 < river.length; i += 2) {
             d = Math.min(d, segment(wx, wz, river[i], river[i + 1], river[i + 2], river[i + 3]) - river[0]);
          }
       }
       return d;
+   }
+
+   /** True where reeds grow along a bank: in stands, not all round the water, and never where a trail comes down to it. */
+   public static boolean reeds(int x, int z) {
+      return noise(x / 14.0, z / 14.0, 181) > 0.2 && trail(x, z) > 7;
    }
 
    private static double segment(double px, double pz, double ax, double az, double bx, double bz) {
