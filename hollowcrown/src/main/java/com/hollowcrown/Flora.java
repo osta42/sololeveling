@@ -193,8 +193,8 @@ public final class Flora {
          } else if (id == Mat.COVER) {
             mat = rock[3];
          }
-         // no root or branch stands in a pool of Verdant's falls
-         if (mat != Mat.AIR && !(wz > 850 && y <= Terrain.water(wx, wz))) {
+         // no root or branch stands in a mountain stream or a pool of Verdant's falls
+         if (mat != Mat.AIR && y > Terrain.streamWater(wx, wz)) {
             sink.add(wx, y, wz, mat);
          }
       }
@@ -296,6 +296,10 @@ public final class Flora {
    /** Young trees and the middle-sized things that fill the gaps. */
    private static Trees.Shape young(Spot s) {
       double u = s.roll(0), v = s.roll(1);
+      // boulder fields under the faces (owner's form): rocks gather in patches on the gentler ground of the range
+      if (s.rocky && s.theme != Terrain.T_EMBER && s.slope() <= 3 && Terrain.noise(s.x / 38.0, s.z / 38.0, 420) > 0.42) {
+         return u < 0.3 ? s.of(Trees.BOULDER) : u < 0.38 ? s.of(Trees.BOULDER_BIG) : null;
+      }
       if (!s.rocky) {
          if (s.valley) {
             double w = woods(s.x, s.z);

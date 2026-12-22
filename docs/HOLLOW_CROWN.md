@@ -419,7 +419,7 @@ The owner wants much taller walls, grounds that are not flat, and a darker medie
 - **Connection:** routes end at the gatehouses; the keep's hall is the only way to the Spire; the Mistward and fog wall are untouched.
 
 ### Chosen and built so far (Hollow Crown 0.7.0, 2026-12-22)
-**The owner picked size C** (2026-12-22, in the redesign session). The three form defaults were taken as they stood (highest peak y 300, winding 7 of 10; the camp count is not touched yet) and the three open questions were given their proposed answers for now (woods stay autumn, the Cauldron stays smaller, the Pillars stay smaller until the owner says to drop them). All can still be changed.
+**The owner picked size C** (2026-12-22; their words to the lead session: "go with the wider valley and lower mountains"). The three form defaults were taken as they stood (highest peak y 300, winding 7 of 10; the camp count is not touched yet) and the three open questions were given their proposed answers for now (woods stay autumn, the Cauldron stays smaller, the Pillars stay smaller until the owner says to drop them). All can still be changed.
 
 Built in 0.7.0:
 - **Size C.** The valley now reaches 950 blocks from the Spire (`Region.RANGE_INNER`), the range is 550 deep. Highest points: Frost 300 (the Fang), Ember 292, West 280, Verdant 272. Every great peak, the glacier (y 240), the Cauldron (lava lake 38 across), the Pillars and Verdant's falls (11 pools, y 217 down to 97) moved outward and were scaled down; rock, snow and tree lines were scaled with them (Frost's snow starts at y 150 in its heart, 250 at its borders). The mountains' shapes are still the first redesign's, only smaller: the alpine rebuild with traced streams, strata, caves and scree is the next mountain step.
@@ -433,8 +433,30 @@ Pictures: `docs/shots/hollow-crown/mm-round2/` (in-game `hc-mm-*`, among them `h
 
 Not built yet: the alpine rebuild of the mountains and their details; the meadow's ruins; signposts, milestones, lanterns, side trails and lookouts; proper stone bridges; the camps (layouts, sites, count); the castle. Standing stones from the first redesign stay.
 
+### Claude's defaults, awaiting the owner's word
+The owner did not answer these, so each is built the way Claude proposed and is one small change to undo:
+
+| Question | Built as | To change |
+|---|---|---|
+| Highest peak | y 300 | the heights in `Terrain.PEAKS` and the four body heights in `Terrain.mountain` |
+| Path winding | 7 of 10 | `Terrain.WINDING` |
+| Inner camps | not touched yet (20 today; 12 proposed) | `Camps.java`, with the camp overhaul |
+| Autumn woods beside a green meadow | woods stay autumn | the wood's leaves in `Flora`/`Trees` |
+| The Cauldron | stays, smaller (lava lake 38 across) | `Terrain.PEAKS` entry and `RIM`/`CRATER_DEPTH` |
+| Verdant's Pillars | **dropped from 0.8.0 on** (karst towers are not alpine) | `Terrain.PILLARS = true` brings them back as they were |
+
+### Mountains, alpine step one (Hollow Crown 0.8.0, 2026-12-22)
+- **One alpine look, regions toned down.** Ember lost its stepped mesas and Verdant its terraces: both are ridged alpine ranges now (Ember dark and heavy with a few slot ravines left, Verdant the lowest and roundest under forest). Each region keeps its own stone, plants and landmarks. Highest points now: Frost 300, Ember 291, West 278, Verdant 252.
+- **Rock strata.** Hard bands, a little tilted, stand out of every slope above the foothills as ledges about 11 blocks apart that carry on across gullies and come and go along the range.
+- **Mountain streams.** Five streams run from springs high on the range (y 168 to 195) down to the heads of the valley's streams and the north river, each in a small V-shaped valley of its own, stepping down in short reaches with little falls between them (`Terrain.BROOKS`).
+- **Caves and overhangs.** At the foot of rock faces seven or more high the rock is hollowed three deep and three to four high, in patches: shelters under a hanging ledge, not cave systems.
+- **Boulder fields.** Boulders and big boulders gather in patches on the gentler ground under the faces (not in Ember, whose ground has its own rubble).
+- Forest on the lower slopes was already there from 0.6.0 and is kept.
+
+Known rough spots: a handful of stream columns (6 of about 3,100) have a bank one block low; the streams through Ember are water in an ash land, which the owner may or may not want.
+
 ### Order of work from here
-1. Mountains: the alpine rebuild at size C (traced streams and waterfalls, forest on the lower slopes, strata, caves and overhangs, boulder fields and scree; regions toned down).
+1. Mountains, step two: sharper summit ridges, scree fans under the faces, taller waterfalls where a stream meets a cliff.
 2. The meadow's ruins, and what stands along the paths.
 3. Camps: fitted to their sites, three sizes, the count the owner confirms.
 4. Phase two, the castle, after its own choices.

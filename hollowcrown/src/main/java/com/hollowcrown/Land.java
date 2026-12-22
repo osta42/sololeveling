@@ -149,6 +149,18 @@ public final class Land {
             s.set(x, fall, z, Mat.WATER);
             return;
          }
+         int brook = Terrain.brookLevel(x, z);
+         if (brook != Terrain.NO_WATER) {
+            // a mountain stream: where the reach above is higher, its water falls into this one
+            s.set(x, top, z, unit(x, z, 168) < 0.6 ? Mat.GRAVEL : Mat.STONE);
+            for (int i = 0; i < 4; i++) {
+               int above = Terrain.brookLevel(x + (i == 0 ? 1 : i == 1 ? -1 : 0), z + (i == 2 ? 1 : i == 3 ? -1 : 0));
+               for (int y = water + 1; above != Terrain.NO_WATER && y < above; y++) {
+                  s.set(x, y, z, Mat.of(Mat.WATER, 8));
+               }
+            }
+            return;
+         }
          // where a trail meets water a low timber bridge carries it over: a deck one above the water on log piles
          double way = Terrain.trail(x, z);
          if (way < 3.4 && water == Terrain.WATER_Y && r < Region.RANGE_INNER) {
@@ -175,10 +187,31 @@ public final class Land {
             case Terrain.T_VERDANT -> verdant(s, x, z, top, drop, rise);
             default -> west(s, x, z, top, drop, rise);
          }
+         cave(s, x, z, top, m);
       } else if (valley) {
          valley(s, x, z, top, r);
       } else {
          waste(s, x, z, top, r);
+      }
+   }
+
+   /**
+    * Caves and overhangs (owner's form, 2026-12-21): at the foot of a rock face seven or more high the rock is
+    * hollowed three deep and three or four high, in patches, so a ledge hangs over a shelter. Not cave systems.
+    */
+   private static void cave(Sink s, int x, int z, int top, double m) {
+      if (m < 30 || Terrain.noise(x / 13.0, z / 13.0, 271) + 0.5 * Terrain.noise(x / 90.0, z / 90.0, 272) < 0.6 || Terrain.trail(x, z) < 30) {
+         return;
+      }
+      int low = top;
+      for (int i = 0; i < 8; i++) {
+         low = Math.min(low, Terrain.height(x + (int) Math.round(3 * Math.cos(i * Math.PI / 4)), z + (int) Math.round(3 * Math.sin(i * Math.PI / 4))));
+      }
+      if (top - low < 7 || Terrain.streamWater(x, z) != Terrain.NO_WATER) {
+         return;
+      }
+      for (int y = low + 1, roof = low + 3 + (Terrain.noise(x / 5.0, z / 5.0, 273) > 0 ? 1 : 0); y <= roof; y++) {
+         s.set(x, y, z, Mat.AIR);
       }
    }
 

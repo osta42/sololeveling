@@ -112,6 +112,11 @@ public final class TerrainShots {
             look("mm-ember-from-waste", 1600, 60, -320, 1177, 250, -454),
             look("mm-ember-from-valley", 760, 50, -380, 1177, 260, -454),
             look("mm-ember-cauldron", 1290, 60, -560, 1177, 275, -454),
+            // the mountain streams in their own small valleys
+            look("mm-stream-frost", -269, 16, -975, -289, 175, -1085),
+            look("mm-stream-west", -905, 16, -316, -1060, 150, -355),
+            look("mm-stream-verdant", 672, 16, 710, 770, 160, 820),
+            look("mm-stream-frost-east", 678, 16, -679, 770, 175, -784),
             // the routes: the meadow trail, a bridge, the old road near the palace and in the Greywaste
             along("mm-path-meadow-ground", Terrain.EMBER_TRAIL, 600, 3, 660),
             along("mm-path-meadow-above", Terrain.EMBER_TRAIL, 430, 28, 560),
