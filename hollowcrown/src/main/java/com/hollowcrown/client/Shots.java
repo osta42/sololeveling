@@ -165,8 +165,9 @@ public final class Shots {
          // the six grade frames on graded Silent Gear materials (needs Silent Gear Expansion: whole-pack run only)
          camp("tooltips-grades", 2, 2, 15, 0, 1.2, 10),
          // whole-pack checks of Solo Leveling's Spire and raids, driven by its commands (see SCRIPTS): -Ponly=spire,raid
+         new View("spire-arrive", 0, 0, 0, false, 0, 0),
          new View("spire-floor-01", 0, 0, 0, false, 0, 0), new View("spire-floor-10", 0, 0, 0, false, 0, 0),
-         new View("spire-floor-20", 0, 0, 0, false, 0, 0), new View("spire-floor-30", 0, 0, 0, false, 0, 0),
+         new View("spire-floor-20", 0, 0, 0, false, 0, 0), new View("spire-floor-30", 0, 0, 0, false, 0, 0), new View("spire-hall", 0, 0, 0, false, 0, 0),
          new View("spire-fallen", 0, 0, 0, false, 0, 0), new View("raid-entered", 0, 0, 0, false, 0, 0),
          new View("raid-cleared", 0, 0, 0, false, 0, 0)};
 
@@ -176,6 +177,8 @@ public final class Shots {
       "spire-floor-10", new String[]{"system spire leave @p", "system spire floor @p 9", "system spire enter @p 10"},
       "spire-floor-20", new String[]{"system spire leave @p", "system spire floor @p 19", "system spire enter @p 20"},
       "spire-floor-30", new String[]{"system spire leave @p", "system spire floor @p 29", "system spire enter @p 30"},
+      "spire-arrive", new String[]{"system spire", "execute in minecraft:overworld run tp @p 0.5 176 6.5"},
+      "spire-hall", new String[]{"system spire leave @p"},
       "spire-fallen", new String[]{"give @p minecraft:diamond 5", "gamemode survival @p", "kill @p"},
       "raid-entered", new String[]{"gamemode creative @p", "system spire leave @p", "system raid @p entrance dungeons_arise:shiraz_palace 3 4 1 true", "system raid @p enter"},
       "raid-cleared", new String[]{"system raid @p progress 10 100", "system raid @p clear"});
@@ -320,7 +323,12 @@ public final class Shots {
                   server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), command);
                }
             });
-         } else if (phase == WAIT - 5) {
+         } else if (phase == 100 || phase == WAIT - 5) {
+            { // read from this thread too: the server thread may be stuck
+               ServerPlayer seen = server.getPlayerList().getPlayers().getFirst();
+               HollowCrown.LOG.info("[hollowcrown shots] {} direct: server has the hunter in {} at {} {} {}", view.name, seen.level().dimension().location(), seen.getX(), seen.getY(), seen.getZ());
+            }
+            String clientAt = mc.player.blockPosition().toShortString();
             server.execute(() -> {
                ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
                StringBuilder seen = new StringBuilder();
@@ -330,11 +338,13 @@ public final class Shots {
                         .append((int) e.getMaxHealth()).append(" \"").append(e.getName().getString()).append("\"; ");
                   }
                }
-               HollowCrown.LOG.info("[hollowcrown shots] {} in {} at {} alive={} items={}: {}", view.name, player.level().dimension().location(), player.blockPosition().toShortString(),
+               HollowCrown.LOG.info("[hollowcrown shots] {} (client at {}) in {} at {} alive={} items={}: {}", view.name, clientAt, player.level().dimension().location(), player.blockPosition().toShortString(),
                   player.isAlive(), player.getInventory().items.stream().filter(s -> !s.isEmpty()).count(), seen);
             });
+            if (phase == WAIT - 5) {
             String name = "hc-" + view.name + ".png";
             Screenshot.grab(mc.gameDirectory, name, mc.getMainRenderTarget(), msg -> HollowCrown.LOG.info("[hollowcrown shots] {}", name));
+            }
          }
          return;
       }
