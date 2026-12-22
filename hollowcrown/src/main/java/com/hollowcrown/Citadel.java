@@ -2,7 +2,10 @@ package com.hollowcrown;
 
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.LanternBlock;
+import net.minecraft.world.level.block.state.properties.DoorHingeSide;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -44,7 +47,9 @@ final class Citadel {
    static final BlockState CHAIN = Blocks.CHAIN.defaultBlockState(), WATER = Blocks.WATER.defaultBlockState();
    static final BlockState GRASS = Blocks.GRASS_BLOCK.defaultBlockState(), MOSS = Blocks.MOSS_BLOCK.defaultBlockState();
    static final BlockState CLEAR = Blocks.GLASS.defaultBlockState(), MARKER = Blocks.LODESTONE.defaultBlockState();
-   static final BlockState CALCITE = Blocks.CALCITE.defaultBlockState();
+   static final BlockState CALCITE = Blocks.CALCITE.defaultBlockState(), DOOR = Blocks.DARK_OAK_DOOR.defaultBlockState();
+   static final BlockState BARS = Blocks.IRON_BARS.defaultBlockState().setValue(net.minecraft.world.level.block.IronBarsBlock.EAST, true)
+         .setValue(net.minecraft.world.level.block.IronBarsBlock.WEST, true);
    private static final BlockState[] STAINED = {Blocks.PURPLE_STAINED_GLASS.defaultBlockState(), Blocks.BLUE_STAINED_GLASS.defaultBlockState(),
          Blocks.CYAN_STAINED_GLASS.defaultBlockState(), Blocks.PURPLE_STAINED_GLASS.defaultBlockState(), Blocks.MAGENTA_STAINED_GLASS.defaultBlockState(),
          Blocks.BLUE_STAINED_GLASS.defaultBlockState()};
@@ -253,14 +258,55 @@ final class Citadel {
       return z <= 134 ? RISE : RISE - (z - 134) / 4;
    }
 
+   /** How high the crag's rock stands above the meadow at a column outside its flat top: sheer faces broken by ledges, an outline that wanders. */
+   private static int cragTop(int x, int z, double t) {
+      double n = Terrain.noise(x / 30.0, z / 30.0, 401), mid = Terrain.noise(x / 11.0, z / 11.0, 404), fine = Terrain.noise(x / 4.0, z / 4.0, 402);
+      double raw = RISE - 7.0 * Math.max(0, t + 7 * n + 4 * mid - 1);
+      double ledge = Math.floor(raw / 5.0) * 5.0;
+      raw = ledge + Math.min(5.0, (raw - ledge) * 4.0) + 1.2 * fine;
+      return (int) Math.round(Math.max(0, Math.min(RISE - 1, raw)));
+   }
+
+   private static final BlockState TRUNK = Blocks.SPRUCE_LOG.defaultBlockState();
+   private static final BlockState NEEDLES = Blocks.SPRUCE_LEAVES.defaultBlockState().setValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT, true);
+
+   /** Dark spruces on the crag's ledges and round its foot. Writes this column's share of any tree near it; true if a trunk stands here. */
+   private static boolean tree(ChunkAccess chunk, int x, int z) {
+      boolean trunk = false;
+      for (int cx = Math.floorDiv(x - 2, 6); cx <= Math.floorDiv(x + 2, 6); cx++) {
+         for (int cz = Math.floorDiv(z - 2, 6); cz <= Math.floorDiv(z + 2, 6); cz++) {
+            int seed = Palace.hash(cx, 77, cz);
+            int px = cx * 6 + 1 + seed % 4, pz = cz * 6 + 1 + (seed / 4) % 4;
+            double tp = rim(px, pz);
+            if (tp < 2 || tp > 24 + 10 * Terrain.noise(px / 40.0, pz / 40.0, 409) || (seed / 16) % 100 >= (tp < 12 ? 50 : 28)
+                  || Math.abs(px) <= 9 && pz > 100 || px > 86 && Math.abs(pz - 19) <= 12) {
+               continue;
+            }
+            int ground = Palace.Y0 + cragTop(px, pz, tp), tall = 6 + (seed / 1600) % 6, dx = Math.abs(x - px), dz = Math.abs(z - pz);
+            if (dx == 0 && dz == 0) {
+               for (int dy = 1; dy <= tall; dy++) {
+                  Marks.put(chunk, x, ground + dy, z, TRUNK);
+               }
+               Marks.putInAir(chunk, x, ground + tall + 1, z, NEEDLES);
+               Marks.putInAir(chunk, x, ground + tall + 2, z, NEEDLES);
+               trunk = true;
+               continue;
+            }
+            for (int dy = 3; dy <= tall; dy++) {
+               int reach = dy == tall ? 1 : (tall - dy) % 2 == 1 ? 2 : 1;
+               if (dx <= reach && dz <= reach && dx + dz <= reach + (reach == 2 ? 1 : 0)) {
+                  Marks.putInAir(chunk, x, ground + dy, z, NEEDLES);
+               }
+            }
+         }
+      }
+      return trunk;
+   }
+
    private static void outside(ChunkAccess chunk, int x, int z, double t) {
       int y0 = Palace.Y0;
-      double n = Terrain.noise(x / 30.0, z / 30.0, 401), mid = Terrain.noise(x / 11.0, z / 11.0, 404), fine = Terrain.noise(x / 4.0, z / 4.0, 402);
-      // sheer faces broken by ledges, and an outline that wanders in and out
-      double raw = RISE - 4.0 * Math.max(0, t + 6 * n + 3 * mid - 1);
-      double ledge = Math.floor(raw / 6.0) * 6.0;
-      raw = ledge + Math.min(6.0, (raw - ledge) * 3.0) + 1.2 * fine;
-      int high = (int) Math.round(Math.max(0, Math.min(RISE - 1, raw)));
+      double fine = Terrain.noise(x / 4.0, z / 4.0, 402);
+      int high = cragTop(x, z, t);
       // the waterfall on the east face and its pool
       boolean band = x > 90 && Math.abs(z - 19) <= 2, fall = false;
       if (band) {
@@ -307,7 +353,7 @@ final class Citadel {
          }
          return;
       }
-      if (high > 0 || t < 6) {
+      if (tree(chunk, x, z) || high > 0 || t < 6) {
          return;
       }
       // the meadow: a road from each route to a ring road, the ring road to the causeway's foot, wild grass and flowers between
@@ -598,7 +644,10 @@ final class Citadel {
          int hh = h - level;
          boolean outer = rho > radius - 1;
          BlockState state = null;
-         if (rho > radius - 2) {
+         if (stair > 0 && h < 48) {
+            // the grand stair runs on through the keep's own wall
+            state = h < stair ? stone(x, F + h, z, 0) : h == stair ? STEP.setValue(StairBlock.FACING, Direction.NORTH) : AIR;
+         } else if (rho > radius - 2) {
             boolean diagonal = lat >= 100;
             int off = diagonal ? lat - 100 : lat;
             boolean bay = h <= TIER1 ? (diagonal ? off == 11 || off == 12 : off <= 1 || off == 6 || off == 7)
@@ -814,8 +863,12 @@ final class Citadel {
          int hh = h - level, tall = next - level;
          BlockState state = null;
          if (wall) {
+            int head = Math.max(7, tall - 4);
             if (opening(b, x, z, ax, k, hh, h, xWall, zWall)) {
-               state = h == level ? PLANKS : AIR;
+               // the gate's portcullis hangs raised in the outer arch
+               state = b.id == GATE && z == b.z2 && ax <= 3 && h >= 6 ? BARS : h == level ? PLANKS : AIR;
+            } else if (airy && bay && outer && (hh == 2 || hh == head + 1) && hh < tall) {
+               state = TRIM;
             } else if (airy && bay && hh >= 3 && hh <= Math.max(7, tall - 4) && hh < tall) {
                state = outer ? (tall > 12 ? stained(x, F + h, z) : STAINED[0]) : AIR;
             } else {
@@ -834,13 +887,18 @@ final class Citadel {
             } else if (h == next) {
                state = corridor ? ((x + z & 1) == 0 ? POLISHED : TILE) : PLANKS;
             } else if (ax == 35 || crossWall(b.id, z) && ax > 35 || ax == 54 && (b.id == B || b.id == E)) {
-               boolean door = false;
-               if (ax == 35 || ax == 54) {
+               state = INNER;
+               if ((ax == 35 || ax == 54) && hh <= 2) {
                   for (int c : doors(b.id)) {
-                     door |= (z == c || z == c + 1) && hh <= 3;
+                     if (z == c || z == c + 1) {
+                        // double doors, their backs to the corridor
+                        boolean east = x < 0;
+                        state = DOOR.setValue(DoorBlock.FACING, east ? Direction.EAST : Direction.WEST)
+                              .setValue(DoorBlock.HALF, hh == 1 ? DoubleBlockHalf.LOWER : DoubleBlockHalf.UPPER)
+                              .setValue(DoorBlock.HINGE, (z == c) == east ? DoorHingeSide.LEFT : DoorHingeSide.RIGHT);
+                     }
                   }
                }
-               state = door ? AIR : INNER;
             } else {
                state = CitadelRooms.wing(b, x, z, ax, k, hh, tall);
             }
@@ -923,6 +981,11 @@ final class Citadel {
       }
       if (rise - Math.floor(rise) >= 0.5 && !ridge) {
          Marks.put(chunk, x, top + 1, z, ROOF_SLAB);
+      }
+      if ((x == b.x1 || x == b.x2) && (z == b.z1 || z == b.z2) && towerAt(x, z) == null) {
+         for (int h = 1; h <= 8; h++) {
+            Marks.put(chunk, x, F + b.eave + h, z, h == 8 ? AMETHYST : h == 1 ? CARVED : PILLAR);
+         }
       }
       if (ridge && (end == 0 || Math.floorMod(b.ridgeZ ? z : x, 8) == 0)) {
          Marks.put(chunk, x, top + 1, z, AMETHYST);

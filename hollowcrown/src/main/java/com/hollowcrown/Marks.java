@@ -24,6 +24,11 @@ public final class Marks {
       int x0 = chunk.getPos().getMinBlockX(), z0 = chunk.getPos().getMinBlockZ();
       Palace.place(chunk);
       for (Camps.Camp camp : Camps.ALL) {
+         if (Citadel.ENABLED && camp.size() == Camps.Size.GATE) {
+            // owner 2026-12-22: the four palace-gate camps were built against the curtain wall; with the wall gone
+            // they are set aside until the meadow round the Citadel is redone
+            continue;
+         }
          if (touches(camp.x(), camp.z(), camp.size().reach, x0, z0)) {
             CampBuild.place(chunk, camp);
          }

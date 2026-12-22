@@ -226,6 +226,9 @@ final class CitadelRooms {
       if (hh == tall - 1 && Math.floorMod(x, 6) == 3 && Math.floorMod(z, 6) == 3) {
          return Citadel.HANGING;
       }
+      if (ax == 7 && az == 7 || Math.max(ax, az) == 13 && Math.min(ax, az) == 5) {
+         return lamp(hh);
+      }
       if (ax < 9 && az < 9) {
          // the middle room: a round table
          double d = Math.hypot(x, z);
@@ -272,6 +275,11 @@ final class CitadelRooms {
       int id = b.id();
       if (ax <= 34) {
          // the corridor: a runner down the middle lane, lanterns over it
+         if (ax == 30 && id != Citadel.A && id != Citadel.D && z > b.z1() + 3 && z < b.z2() - 3 && Math.abs(z - 62) > 3) {
+            // benches and potted herbs under the courtyard windows
+            int m = Math.floorMod(z, 7);
+            return hh != 1 ? null : m == 2 || m == 3 ? seat(x > 0 ? Direction.WEST : Direction.EAST) : m == 5 ? POTTED[Palace.hash(x, k, z) % POTTED.length] : null;
+         }
          if (ax != 32 || z <= b.z1() + 1 || z >= b.z2() - 1) {
             return null;
          }

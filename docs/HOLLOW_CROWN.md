@@ -465,7 +465,13 @@ The owner sent a concept sheet ("Medical Castle") and a written brief ("Blacktho
 
 **The Spire.** Solo Leveling no longer raises a tower here. The Citadel leaves a lodestone under the grand hall's floor at 0, 0; Solo Leveling finds it at world start and lays only its dais into the floor above (`SpireDesign.SANCTUM`, `Spire.sanctum`). In a world without the Citadel the Spire is built as before. The floor menu, arrival point and protection follow the dais.
 
-**Not built yet:** the three fights; loot; doors and gates (every doorway is open); block-entity furniture (real beds, chests, bells, banners) because the land is written straight into the chunk; the four palace-gate camps of the other session still stand on the ring road where the wall's gates were.
+**Polish pass (2026-12-22, same day).** The owner: set the gate camps aside or move them, then finish the castle fully, then blend it into the land.
+- The four palace-gate camps are **set aside** (not built while `Citadel.ENABLED`; one line in `Marks.place`, their code untouched). Claude chose "aside" over "move": they were designed to lean on the wall. Moving them belongs to the meadow work.
+- Fixed: the grand stair had a two-step gap where it passes the keep's wall.
+- Added: double dark-oak doors on every wing room, a raised portcullis in the gate, a sheerer crag with ledges and dark spruces on it and round its foot, a pinnacle on every corner of every block, sills and hoods on the windows, benches and potted herbs in the corridors, more light in the physician's quarters.
+- Checked: the dark rectangle seen in the meadow was a chunk not yet loaded, not a hole.
+
+**Not built yet:** the three fights; loot; doors on the keep, towers and outer doorways (open arches); block-entity furniture (real beds, chests, bells, banners) because the land is written straight into the chunk.
 
 ### Chosen and built so far (Hollow Crown 0.7.0, 2026-12-22)
 **The owner picked size C** (2026-12-22; their words to the lead session: "go with the wider valley and lower mountains"). The three form defaults were taken as they stood (highest peak y 300, winding 7 of 10; the camp count is not touched yet) and the three open questions were given their proposed answers for now (woods stay autumn, the Cauldron stays smaller, the Pillars stay smaller until the owner says to drop them). All can still be changed.
