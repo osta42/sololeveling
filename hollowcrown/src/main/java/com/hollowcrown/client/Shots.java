@@ -72,6 +72,11 @@ public final class Shots {
          new View("valley-forest", -430, 4, 40, true, -90, -4),
          new View("palace-west-gate", -352, 12, 6, true, -90, 4),
          // the palace
+         look("castle-gate-far", -400, 30, 40, -300, 140, 0),
+         look("castle-wall-far", -420, 40, -160, -290, 135, -120),
+         look("castle-corner-far", -335, 45, -335, -209, 145, -209),
+         look("castle-from-inside", -200, 10, 40, -296, 135, 0),
+         look("castle-above", -470, 130, -130, -296, 130, -10),
          look("palace-gate-front", -336, 12, 0, -300, 120, 0),
          look("palace-gate-side", -345, 16, 52, -302, 118, 0),
          look("palace-gate-close", -324, 4, 10, -304, 116, 0),

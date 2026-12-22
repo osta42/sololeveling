@@ -53,11 +53,18 @@ public final class Palace {
    /** Wall stone from dark (the footing) to light (the upper courses). */
    private static final BlockState[] RAMP = {TUFF_BRICKS, BRICKS, ANDESITE, DIORITE, POLISHED_DIORITE, CALCITE, POLISHED_DIORITE, CALCITE, CALCITE,
          QUARTZ_BRICKS, CALCITE, QUARTZ_BRICKS};
+   /** The castle's wall stone from the footing (blackest) up to the weathered upper courses. */
+   private static final BlockState BLACKSTONE = Blocks.BLACKSTONE.defaultBlockState(), COBBLED_DEEP = Blocks.COBBLED_DEEPSLATE.defaultBlockState();
+   private static final BlockState DEEP_BRICKS = Blocks.DEEPSLATE_BRICKS.defaultBlockState(), DEEP_CRACKED = Blocks.CRACKED_DEEPSLATE_BRICKS.defaultBlockState();
+   private static final BlockState BLACK_BRICKS = Blocks.POLISHED_BLACKSTONE_BRICKS.defaultBlockState(), TRIM = Blocks.POLISHED_TUFF.defaultBlockState();
+   private static final BlockState DARK_CARVED = Blocks.CHISELED_DEEPSLATE.defaultBlockState(), TUFF = Blocks.TUFF.defaultBlockState();
+   private static final BlockState[] DARK = {BLACKSTONE, COBBLED_DEEP, BLACK_BRICKS, DEEP_BRICKS, DEEP_BRICKS, TUFF_BRICKS, DEEP_BRICKS, TUFF_BRICKS,
+         TUFF_BRICKS, BRICKS, TUFF_BRICKS, BRICKS, ANDESITE};
    private static final BlockState[] ROUGH = {COBBLE, MOSSY_COBBLE, BRICKS, ANDESITE, BRICKS, CRACKED, BRICKS, DIORITE};
    private static final BlockState[] PAVING = {POLISHED_DIORITE, CALCITE, POLISHED_DIORITE, DIORITE, POLISHED_DIORITE, BRICKS};
 
    /** The outer face of the curtain wall, its thickness, and the height of its wall walk above the ground. */
-   public static final int R = Region.PALACE, THICK = 7, WALK = 20;
+   public static final int R = Region.PALACE, THICK = 7, WALK = 44;
    /** The Spire claims everything within this of 0,0 (its plaza is 52 in radius); the palace only makes the ground there. */
    public static final int SPIRE = 53;
    /**
@@ -109,8 +116,8 @@ public final class Palace {
    private static final int[] AX = {1, 0, -1, 0}, AZ = {0, 1, 0, -1};
    private static final Direction[] OUT = {Direction.EAST, Direction.SOUTH, Direction.WEST, Direction.NORTH};
    /** The gatehouse: its drums stand DRUM_V either side of the axis, DRUM_U out; the block between is GATE_HALF wide. */
-   private static final int DRUM_U = 303, DRUM_V = 19, GATE_HALF = 9, GATE_BACK = 288, GATE_FRONT = 304, GATE_TOP = 32;
-   private static final int[] ARCH = {17, 17, 17, 16, 15, 12}, ORDER = {18, 18, 18, 17, 16, 14, 10};
+   private static final int DRUM_U = 303, DRUM_V = 21, GATE_HALF = 9, GATE_BACK = 288, GATE_FRONT = 304, GATE_TOP = 58;
+   private static final int[] ARCH = {24, 24, 24, 23, 21, 17}, ORDER = {26, 26, 26, 25, 23, 20, 14};
    private static final int[] INNER_ARCH = {15, 15, 15, 14, 13, 11};
    private static final String[] CROWN = {"X..X..X", "XX.X.XX", "XXXXXXX", "XXXXXXX"};
 
@@ -126,12 +133,12 @@ public final class Palace {
          }
          double a = Math.toRadians(k * 15);
          boolean corner = k % 6 == 3;
-         TOWERS[n++] = new Tower((int) Math.round((R - 4) * Math.cos(a)), (int) Math.round((R - 4) * Math.sin(a)), corner ? 11 : 9, corner ? 38 : 31,
+         TOWERS[n++] = new Tower((int) Math.round((R - 4) * Math.cos(a)), (int) Math.round((R - 4) * Math.sin(a)), corner ? 14 : 11, corner ? 66 : 56,
                between[k % 6], corner, -1);
       }
       for (int g = 0; g < 4; g++) {
          for (int side = -1; side <= 1; side += 2) {
-            TOWERS[n++] = new Tower(DRUM_U * AX[g] - side * DRUM_V * AZ[g], DRUM_U * AZ[g] + side * DRUM_V * AX[g], 10, 40, ROOFED, true, g);
+            TOWERS[n++] = new Tower(DRUM_U * AX[g] - side * DRUM_V * AZ[g], DRUM_U * AZ[g] + side * DRUM_V * AX[g], 13, 70, ROOFED, true, g);
          }
       }
       // trees: in each quarter, old ones in the open ward and smaller ones at the garden's corners
@@ -213,20 +220,20 @@ public final class Palace {
       double pier = Math.min(Math.abs(bay - 5), Math.abs(bay - 10)) * Math.PI / 180 * R;
       double loop = Math.min(Math.min(Math.abs(bay - 2.5), Math.abs(bay - 7.5)), Math.abs(bay - 12.5)) * Math.PI / 180 * R;
       if (ring == R - THICK - 1) {
-         int from = pier < 1.6 ? 1 : WALK - 1 - (int) Math.round(Math.max(0, 5.2 - pier) * 1.4);
+         int from = pier < 1.6 ? 1 : WALK - 1 - (int) Math.round(Math.max(0, 5.2 - pier) * 2.6);
          for (int h = Math.max(1, from); h <= WALK; h++) {
-            fill(chunk, x, ground, Y0 + h, z, h == WALK - 1 && pier >= 1.6 ? QUARTZ_BRICKS : stone(x, Y0 + h, z, 0), h == 1);
+            fill(chunk, x, ground, Y0 + h, z, h == WALK - 1 && pier >= 1.6 ? TRIM : dark(x, Y0 + h, z, 0), h == 1);
          }
          if (Terrain.noise(x / 6.0, z / 6.0, 311) < 0.5) {
-            Marks.put(chunk, x, Y0 + WALK + 1, z, stone(x, Y0 + WALK + 1, z, 0));
+            Marks.put(chunk, x, Y0 + WALK + 1, z, dark(x, Y0 + WALK + 1, z, 0));
          }
       } else if (ring >= R - THICK && ring < R) {
          boolean face = ring == R - 1;
          for (int h = 1; h <= WALK; h++) {
-            BlockState state = stone(x, Y0 + h, z, face ? Terrain.smooth(WALK - 10, WALK - 2, h) : 0);
-            if (face && (h == 10 || h == WALK - 1)) {
-               state = QUARTZ_BRICKS;
-            } else if (face && loop < 0.5 && h >= 12 && h <= 14) {
+            BlockState state = dark(x, Y0 + h, z, face ? Terrain.smooth(WALK - 14, WALK - 2, h) : 0);
+            if (face && (h == WALK / 3 || h == 2 * WALK / 3 || h == WALK - 1)) {
+               state = TRIM;
+            } else if (face && loop < 0.5 && (h >= WALK / 3 + 3 && h <= WALK / 3 + 6 || h >= 2 * WALK / 3 + 3 && h <= 2 * WALK / 3 + 6)) {
                state = AIR;
             }
             fill(chunk, x, ground, Y0 + h, z, state, h == 1);
@@ -236,25 +243,25 @@ public final class Palace {
          }
       } else if (ring >= R && ring < R + 5) {
          int k = ring - R;
-         int top = 10 - 2 * k;
+         int top = 18 - 3 * k;
          if (pier < 1.6 && k < 3) {
-            top = Math.max(top, WALK - 3 - 3 * k);
+            top = Math.max(top, WALK - 3 - 9 * k);
          }
          for (int h = 1; h <= top; h++) {
-            fill(chunk, x, ground, Y0 + h, z, stone(x, Y0 + h, z, 0), h == 1);
+            fill(chunk, x, ground, Y0 + h, z, dark(x, Y0 + h, z, 0), h == 1);
          }
          if (k == 0) {
             // the parapet stands proud of the face, on corbels
             if (Math.floorMod(step, 2) == 0 || pier < 1.6) {
-               Marks.put(chunk, x, Y0 + WALK - 2, z, stone(x, Y0 + WALK - 2, z, 0));
+               Marks.put(chunk, x, Y0 + WALK - 2, z, dark(x, Y0 + WALK - 2, z, 0));
             }
-            Marks.put(chunk, x, Y0 + WALK - 1, z, QUARTZ_BRICKS);
-            Marks.put(chunk, x, Y0 + WALK, z, stone(x, Y0 + WALK, z, 0));
-            Marks.put(chunk, x, Y0 + WALK + 1, z, stone(x, Y0 + WALK + 1, z, 0));
+            Marks.put(chunk, x, Y0 + WALK - 1, z, TRIM);
+            Marks.put(chunk, x, Y0 + WALK, z, dark(x, Y0 + WALK, z, 0));
+            Marks.put(chunk, x, Y0 + WALK + 1, z, dark(x, Y0 + WALK + 1, z, 0));
             boolean fallen = Terrain.noise(x / 5.0, z / 5.0, 313) > 0.5;
             if (Math.floorMod(step, 4) < 2 && !fallen) {
-               Marks.put(chunk, x, Y0 + WALK + 2, z, stone(x, Y0 + WALK + 2, z, 0));
-               Marks.put(chunk, x, Y0 + WALK + 3, z, stone(x, Y0 + WALK + 3, z, 0));
+               Marks.put(chunk, x, Y0 + WALK + 2, z, dark(x, Y0 + WALK + 2, z, 0));
+               Marks.put(chunk, x, Y0 + WALK + 3, z, dark(x, Y0 + WALK + 3, z, 0));
             }
          }
       }
@@ -273,13 +280,13 @@ public final class Palace {
          boolean face = d > rad - 1;
          double slitArc = Math.abs(around / (Math.PI / 4) - Math.rint(around / (Math.PI / 4))) * (Math.PI / 4) * rad;
          for (int h = 1; h <= top; h++) {
-            BlockState state = stone(x, Y0 + h, z, face ? Terrain.smooth(top - 12, top - 3, h) : 0);
+            BlockState state = dark(x, Y0 + h, z, face ? Terrain.smooth(top - 16, top - 3, h) : 0);
             if (face) {
-               if (h == 10 || h == top - 5) {
-                  state = QUARTZ_BRICKS;
+               if (h == top / 4 || h == top / 2 || h == top - 5) {
+                  state = TRIM;
                } else if (t.grand && h == top - 4) {
-                  state = Math.floorMod(step, 4) == 0 ? GOLD : CARVED;
-               } else if (slitArc < 0.6 && (h >= 14 && h <= 16 || h >= top - 12 && h <= top - 10)) {
+                  state = Math.floorMod(step, 4) == 0 ? GOLD : DARK_CARVED;
+               } else if (slitArc < 0.6 && (h >= top / 4 + 4 && h <= top / 4 + 7 || h >= top / 2 + 4 && h <= top / 2 + 7 || h >= top - 13 && h <= top - 10)) {
                   state = AIR;
                }
             }
@@ -294,28 +301,28 @@ public final class Palace {
             // a gallery under the eaves, open between its piers
             for (int h = top + 1; h <= top + 3; h++) {
                if (h == top + 1 || Math.floorMod(step, 4) < 2) {
-                  Marks.put(chunk, x, Y0 + h, z, stone(x, Y0 + h, z, 0));
+                  Marks.put(chunk, x, Y0 + h, z, dark(x, Y0 + h, z, 0));
                }
             }
          }
       } else if (d <= rad + 5) {
          int k = (int) Math.ceil(d - rad);
          if (!passage) {
-            for (int h = 1; h <= 12 - 2 * k; h++) {
-               fill(chunk, x, ground, Y0 + h, z, stone(x, Y0 + h, z, 0), h == 1);
+            for (int h = 1; h <= 20 - 3 * k; h++) {
+               fill(chunk, x, ground, Y0 + h, z, dark(x, Y0 + h, z, 0), h == 1);
             }
          }
          if (k == 1) {
             if (Math.floorMod(step, 2) == 0) {
-               Marks.put(chunk, x, Y0 + top - 2, z, stone(x, Y0 + top - 2, z, 0));
+               Marks.put(chunk, x, Y0 + top - 2, z, dark(x, Y0 + top - 2, z, 0));
             }
-            Marks.put(chunk, x, Y0 + top - 1, z, QUARTZ_BRICKS);
-            Marks.put(chunk, x, Y0 + top, z, stone(x, Y0 + top, z, 0));
-            Marks.put(chunk, x, Y0 + top + 1, z, stone(x, Y0 + top + 1, z, 0));
+            Marks.put(chunk, x, Y0 + top - 1, z, TRIM);
+            Marks.put(chunk, x, Y0 + top, z, dark(x, Y0 + top, z, 0));
+            Marks.put(chunk, x, Y0 + top + 1, z, dark(x, Y0 + top + 1, z, 0));
             boolean fallen = t.roof == OPEN && Terrain.noise(x / 4.0, z / 4.0, 314) > 0.35;
             if (Math.floorMod(step, 4) < 2 && !fallen) {
-               Marks.put(chunk, x, Y0 + top + 2, z, stone(x, Y0 + top + 2, z, 0));
-               Marks.put(chunk, x, Y0 + top + 3, z, stone(x, Y0 + top + 3, z, 0));
+               Marks.put(chunk, x, Y0 + top + 2, z, dark(x, Y0 + top + 2, z, 0));
+               Marks.put(chunk, x, Y0 + top + 3, z, dark(x, Y0 + top + 3, z, 0));
             }
          }
       }
@@ -324,7 +331,7 @@ public final class Palace {
       }
       // a steep cone with eaves that overhang the parapet; a broken one has lost its top and most of one side
       double eave = rad + 2.6;
-      int rise = (int) Math.round(1.7 * eave);
+      int rise = (int) Math.round(2.3 * eave);
       if (d <= eave) {
          int base = Y0 + top + 4;
          int peak = base + (int) (rise * (1 - d / eave));
@@ -361,14 +368,14 @@ public final class Palace {
       if (u == GATE_BACK - 1 || u == GATE_FRONT + 1) {
          // the parapets, proud of the wall on corbels
          if (v % 2 == 0) {
-            Marks.put(chunk, x, top - 2, z, stone(x, top - 2, z, 0));
+            Marks.put(chunk, x, top - 2, z, dark(x, top - 2, z, 0));
          }
-         Marks.put(chunk, x, top - 1, z, QUARTZ_BRICKS);
-         Marks.put(chunk, x, top, z, stone(x, top, z, 0));
-         Marks.put(chunk, x, top + 1, z, stone(x, top + 1, z, 0));
+         Marks.put(chunk, x, top - 1, z, TRIM);
+         Marks.put(chunk, x, top, z, dark(x, top, z, 0));
+         Marks.put(chunk, x, top + 1, z, dark(x, top + 1, z, 0));
          if ((side + 1) / 2 % 2 == 0) {
-            Marks.put(chunk, x, top + 2, z, stone(x, top + 2, z, 0));
-            Marks.put(chunk, x, top + 3, z, stone(x, top + 3, z, 0));
+            Marks.put(chunk, x, top + 2, z, dark(x, top + 2, z, 0));
+            Marks.put(chunk, x, top + 3, z, dark(x, top + 3, z, 0));
          }
          return;
       }
@@ -379,20 +386,20 @@ public final class Palace {
          boolean open = side <= 5 && h <= ARCH[side] || order && side <= 6 && h <= ORDER[side];
          BlockState state;
          if (open) {
-            state = u == GATE_FRONT - 5 && h >= 11 ? bars(g) : AIR;
+            state = u == GATE_FRONT - 5 && h >= 15 ? bars(g) : AIR;
          } else {
-            state = stone(x, y, z, front || back ? Terrain.smooth(GATE_TOP - 10, GATE_TOP - 2, h) : 0);
+            state = dark(x, y, z, front || back ? Terrain.smooth(GATE_TOP - 14, GATE_TOP - 2, h) : 0);
             if (front || back) {
-               boolean rim = side <= 6 ? h == ORDER[side] + 1 : side == 7 && h <= 11;
-               if (rim || h == 20) {
-                  state = QUARTZ_BRICKS;
+               boolean rim = side <= 6 ? h == ORDER[side] + 1 : side == 7 && h <= 15;
+               if (rim || h == 30 || h == GATE_TOP - 10) {
+                  state = TRIM;
                }
-               if (front && side <= 4 && h >= 21 && h <= 28) {
+               if (front && side <= 4 && h >= 33 && h <= 40) {
                   state = AIR; // the sunk panel
                }
-            } else if (u == GATE_FRONT - 1 && side <= 4 && h >= 21 && h <= 28) {
-               int row = 27 - h;
-               state = row >= 0 && row < CROWN.length && side <= 3 && CROWN[row].charAt(v + 3) == 'X' ? GOLD : CARVED;
+            } else if (u == GATE_FRONT - 1 && side <= 4 && h >= 33 && h <= 40) {
+               int row = 39 - h;
+               state = row >= 0 && row < CROWN.length && side <= 3 && CROWN[row].charAt(v + 3) == 'X' ? GOLD : DARK_CARVED;
             }
          }
          if (state == AIR) {
@@ -1011,6 +1018,21 @@ public final class Palace {
          return k == 0 ? CRACKED : k < 5 && h < 8 ? MOSSY : state;
       }
       return state;
+   }
+
+   /**
+    * The castle's wall stone: black at the footing, dark brick through the body, weathered grey-green tuff in the
+    * upper courses, in soft clumps; `wet` (0 to 1) darkens the streaks under parapets and eaves.
+    */
+   private static BlockState dark(int x, int y, int z, double wet) {
+      int h = y - Y0, bits = hash(x, y, z);
+      double v = 0.04 + 0.66 * Terrain.smooth(0, 30, h) + 0.24 * Terrain.noise(x / 9.0 + y / 13.0, z / 9.0 - y / 13.0, 321)
+            + 0.08 * ((bits & 255) / 255.0 - 0.5) - 0.34 * wet * Math.max(0, Terrain.noise(x / 1.7, z / 1.7, 322));
+      BlockState state = DARK[Math.max(0, Math.min(DARK.length - 1, (int) (v * DARK.length)))];
+      if (state == DEEP_BRICKS && (bits >>> 8) % 9 == 0) {
+         return DEEP_CRACKED;
+      }
+      return state == TUFF_BRICKS && h < 10 && (bits >>> 8) % 3 == 0 ? MOSSY : state;
    }
 
    /** Paving flags: pale, with worn grey patches. */
