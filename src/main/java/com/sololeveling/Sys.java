@@ -65,12 +65,22 @@ public final class Sys {
 
    /** Gives XP, levelling up as often as it takes. Returns the XP actually added. */
    public static long addXp(ServerPlayer player, long amount) {
+      return addXp(player, amount, true);
+   }
+
+   /**
+    * Gives XP. Not boosted, it gives exactly the amount: the quest book's rewards (/system xp) are flat by the owner's
+    * pick of 2026-12-21, so a meal or a night at home does not change what a quest pays.
+    */
+   public static long addXp(ServerPlayer player, long amount, boolean boosted) {
       PlayerData data = data(player);
       if (amount <= 0L || data.level >= MAX_LEVEL) {
          return 0L;
       }
-      amount = Meals.boosted(data, player.level().getGameTime(), amount);
-      amount = Home.boosted(data, player.level().getGameTime(), amount);
+      if (boosted) {
+         amount = Meals.boosted(data, player.level().getGameTime(), amount);
+         amount = Home.boosted(data, player.level().getGameTime(), amount);
+      }
       data.xp += amount;
       int before = data.level;
       while (data.level < MAX_LEVEL && data.xp >= xpForLevel(data.level)) {

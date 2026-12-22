@@ -1289,6 +1289,9 @@ public final class SelfTest {
       int levelWas = data.level;
       Sys.setLevel(player, 50);
       data.xp = 0L;
+      long flat = Sys.addXp(player, 100L, false);
+      this.check("quest XP (/system xp) is flat: a feast does not raise it", flat == 100L && data.xp == 100L);
+      data.xp = 0L;
       Sys.addXp(player, 100L);
       this.check("Well Fed raises what the System pays (" + data.xp + ")", data.xp == 120L);
       Sys.setLevel(player, levelWas);
