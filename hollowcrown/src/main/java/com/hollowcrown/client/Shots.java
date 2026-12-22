@@ -171,6 +171,31 @@ public final class Shots {
          new View("spire-fallen", 0, 0, 0, false, 0, 0), new View("raid-entered", 0, 0, 0, false, 0, 0),
          new View("raid-cleared", 0, 0, 0, false, 0, 0)};
 
+   /** Read from the client thread, since the server thread may be stuck: how far the overworld chunks round 0, 0 have got. */
+   private static void chunkStates(net.minecraft.server.MinecraftServer server, String view, int phase) {
+      try {
+         net.minecraft.server.level.ChunkMap map = server.overworld().getChunkSource().chunkMap;
+         java.lang.reflect.Method visible = net.minecraft.server.level.ChunkMap.class.getDeclaredMethod("getVisibleChunkIfPresent", long.class);
+         visible.setAccessible(true);
+         StringBuilder out = new StringBuilder();
+         for (int cz = -2; cz <= 2; cz++) {
+            for (int cx = -2; cx <= 2; cx++) {
+               net.minecraft.server.level.ChunkHolder holder = (net.minecraft.server.level.ChunkHolder) visible.invoke(map, net.minecraft.world.level.ChunkPos.asLong(cx, cz));
+               if (holder == null) {
+                  out.append("- ");
+               } else {
+                  net.minecraft.world.level.chunk.status.ChunkStatus status = holder.getLatestStatus();
+                  out.append(status == null ? "none" : status.getName().replace("minecraft:", "")).append('/').append(holder.getTicketLevel()).append(' ');
+               }
+            }
+            out.append("| ");
+         }
+         HollowCrown.LOG.info("[hollowcrown shots] {} t{} overworld chunks -2..2 (status/ticket): {} loaded={}", view, phase, out, map.size());
+      } catch (ReflectiveOperationException | RuntimeException e) {
+         HollowCrown.LOG.info("[hollowcrown shots] chunk states not readable: {}", e.toString());
+      }
+   }
+
    /** Commands run at the start of a scripted view; such a view leaves the hunter where the commands put them. */
    private static final java.util.Map<String, String[]> SCRIPTS = java.util.Map.of(
       "spire-floor-01", new String[]{"difficulty normal", "system spire", "system spire floor @p 0", "system spire enter @p 1"},
@@ -323,10 +348,39 @@ public final class Shots {
                   server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), command);
                }
             });
+         } else if (phase > 100 && phase < WAIT - 5 && phase % 100 == 0 || phase == 30) {
+            chunkStates(server, view.name, phase);
+            if (phase == 200) { // where the server thread is, read from here
+               StringBuilder where = new StringBuilder();
+               StackTraceElement[] frames = server.getRunningThread().getStackTrace();
+               for (int f = 0; f < Math.min(34, frames.length); f++) {
+                  where.append("\n      ").append(frames[f]);
+               }
+               HollowCrown.LOG.info("[hollowcrown shots] {} t200 server thread is at:{}", view.name, where);
+            }
          } else if (phase == 100 || phase == WAIT - 5) {
+            chunkStates(server, view.name, phase);
             { // read from this thread too: the server thread may be stuck
                ServerPlayer seen = server.getPlayerList().getPlayers().getFirst();
                HollowCrown.LOG.info("[hollowcrown shots] {} direct: server has the hunter in {} at {} {} {}", view.name, seen.level().dimension().location(), seen.getX(), seen.getY(), seen.getZ());
+               try { // what waits in the server's own task queue (a stuck server thread never runs these)
+                  java.lang.reflect.Field queue = net.minecraft.util.thread.BlockableEventLoop.class.getDeclaredField("pendingRunnables");
+                  queue.setAccessible(true);
+                  StringBuilder waiting = new StringBuilder();
+                  for (Object task : ((java.util.Queue<?>) queue.get(server)).toArray()) {
+                     Object inner = task;
+                     try {
+                        java.lang.reflect.Field run = task.getClass().getDeclaredField("runnable");
+                        run.setAccessible(true);
+                        inner = run.get(task);
+                     } catch (ReflectiveOperationException ignored) {
+                     }
+                     waiting.append(inner.getClass().getName()).append("; ");
+                  }
+                  HollowCrown.LOG.info("[hollowcrown shots] {} direct: server tasks waiting: {}", view.name, waiting);
+               } catch (ReflectiveOperationException | RuntimeException e) {
+                  HollowCrown.LOG.info("[hollowcrown shots] task queue not readable: {}", e.toString());
+               }
             }
             String clientAt = mc.player.blockPosition().toShortString();
             server.execute(() -> {
