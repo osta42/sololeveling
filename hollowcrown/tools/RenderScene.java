@@ -14,8 +14,8 @@ import javax.imageio.ImageIO;
  *   java -cp <classes> hollowcrown/tools/RenderScene.java <out.png> <centre x> <centre z> [chunks across, default 10] [pixels per block, default 4]
  */
 public class RenderScene {
-   static final int[] GRASS = {0x8C8C8C, 0xC9A23A, 0xF1B52A, 0xF1B52A, 0xF1B52A, 0x80B497, 0x6B6456, 0x4FC238, 0xE2C45E};
-   static final int[] LEAF = {0x808080, 0xFFC81F, 0xFFD21F, 0xFF8A1A, 0xF2401F, 0x60A17B, 0x5A5246, 0x2EBB0F, 0xFFD21F};
+   static final int[] GRASS = {0x8C8C8C, 0xC9A23A, 0xF1B52A, 0xF1B52A, 0xF1B52A, 0x80B497, 0x6B6456, 0x4FC238, 0x6CB63C};
+   static final int[] LEAF = {0x808080, 0xFFC81F, 0xFFD21F, 0xFF8A1A, 0xF2401F, 0x60A17B, 0x5A5246, 0x2EBB0F, 0x5DA83A};
 
    static int S = 4;
    /** View from the other side: args[5] holds x and/or z. */

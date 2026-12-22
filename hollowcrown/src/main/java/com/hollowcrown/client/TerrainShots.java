@@ -42,7 +42,7 @@ public final class TerrainShots {
    private record View(String name, double x, double y, double z, float yaw, float pitch) {
       /** Ticks at this view: the tall mountain chunks take far longer to make than the valley's. */
       int ticks() {
-         return this.name.matches(".*(meadow|valley-above|ring|pond|open).*") ? WAIT : WAIT * 5 / 2;
+         return this.name.matches(".*(meadow|valley-above|ring|pond|open|path).*") ? WAIT : WAIT * 5 / 2;
       }
    }
 
@@ -52,6 +52,13 @@ public final class TerrainShots {
       float yaw = (float) Math.toDegrees(Math.atan2(-dx, dz));
       float pitch = (float) -Math.toDegrees(Math.atan2(ty - eye, Math.sqrt(dx * dx + dz * dz)));
       return new View(name, x, eye, z, yaw, pitch);
+   }
+
+   /** From a point on a route, `up` above it, looking along the route to where it is at distance `to`. */
+   private static View along(String name, int route, double from, double up, double to) {
+      double a = Terrain.routeAngle(route, from), b = Terrain.routeAngle(route, to);
+      double tx = to * Math.cos(b), tz = to * Math.sin(b);
+      return look(name, from * Math.cos(a), up, from * Math.sin(a), tx, Terrain.height((int) tx, (int) tz) + 1, tz);
    }
 
    /**
@@ -95,17 +102,24 @@ public final class TerrainShots {
       List<View> v = new ArrayList<>(List.of(
             // each range from outside and from the valley. The game draws 512 blocks, so every view stands within
             // that of the peak it looks at; the whole skyline is judged in the offline renders (tools/RenderView)
-            look("mm-frost-from-waste", 480, 60, -1470, 340, 440, -1050),
-            look("mm-frost-from-valley", 250, 50, -640, 340, 440, -1050),
-            look("mm-frost-high", 60, 80, -1150, 340, 470, -1050),
-            look("mm-west-from-waste", -1500, 60, -560, -1040, 420, -480),
-            look("mm-west-from-valley", -640, 50, -250, -1040, 420, -480),
-            look("mm-verdant-from-waste", 700, 60, 1440, 600, 340, 990),
-            look("mm-verdant-from-valley", -250, 50, 560, -360, 230, 930),
-            look("mm-ember-from-waste", 1560, 60, -300, 1150, 330, -380),
-            look("mm-ember-from-valley", 640, 50, -330, 1090, 400, -420),
-            look("mm-ember-cauldron", 1215, 75, -545, 1090, 425, -420),
-            // the valley from above: woods and meadows together
+            look("mm-frost-from-waste", 520, 60, -1550, 367, 270, -1134),
+            look("mm-frost-from-valley", 270, 50, -760, 367, 270, -1134),
+            look("mm-frost-high", 65, 80, -1240, 367, 285, -1134),
+            look("mm-west-from-waste", -1560, 60, -600, -1123, 260, -518),
+            look("mm-west-from-valley", -760, 50, -300, -1123, 260, -518),
+            look("mm-verdant-from-waste", 750, 60, 1500, 648, 230, 1069),
+            look("mm-verdant-from-valley", -270, 50, 700, -369, 170, 1012),
+            look("mm-ember-from-waste", 1600, 60, -320, 1177, 250, -454),
+            look("mm-ember-from-valley", 760, 50, -380, 1177, 260, -454),
+            look("mm-ember-cauldron", 1290, 60, -560, 1177, 275, -454),
+            // the routes: the meadow trail, a bridge, the old road near the palace and in the Greywaste
+            along("mm-path-meadow-ground", Terrain.EMBER_TRAIL, 600, 3, 660),
+            along("mm-path-meadow-above", Terrain.EMBER_TRAIL, 430, 28, 560),
+            along("mm-path-bridge", Terrain.EMBER_TRAIL, 500, 7, 528),
+            along("mm-path-meadow-frost", Terrain.FROST_TRAIL, 560, 24, 700),
+            along("mm-path-road-palace", Terrain.PASS, 325, 6, 400),
+            along("mm-path-road-waste-ground", Terrain.EMBER_TRAIL, 2100, 4, 2170),
+            along("mm-path-road-waste-above", Terrain.PASS, 2000, 30, 2150),
             look("mm-valley-above-west", -430, 70, 330, -560, 100, 60),
             look("mm-valley-above-north", 120, 70, -380, 330, 100, -600),
             // the redesign's landmarks
@@ -113,7 +127,7 @@ public final class TerrainShots {
             look("mm-ring-east", 650, 12, 190, 600, Terrain.height(600, 150) + 3, 150),
             look("mm-pond-west", -592, 26, 76, -544, 98, 112),
             look("mm-pond-west-2", -488, 26, 84, -544, 98, 112),
-            look("mm-pillars", -250, 40, 760, -330, Terrain.height(-330, 905) + 30, 905)));
+            look("mm-pillars", -290, 40, 880, Terrain.PILLARS_X, Terrain.height(Terrain.PILLARS_X, Terrain.PILLARS_Z) + 20, Terrain.PILLARS_Z)));
       int n = 0;
       // the same three spots as the pictures taken before the redesign (then the most open ground of the valley)
       for (int[] m : new int[][] {{-552, -144}, {-48, -648}, {192, 432}}) {

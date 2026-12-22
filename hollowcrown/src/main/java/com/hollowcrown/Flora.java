@@ -20,7 +20,7 @@ public final class Flora {
    public static double woods(int x, int z) {
       double r = Math.sqrt((double) x * x + (double) z * z);
       double w = 0.8 * Terrain.fbm(x / 330.0, z / 330.0, 95, 2) + 0.2 * Terrain.fbm(x / 70.0, z / 70.0, 93, 2) + 0.1;
-      w += 0.3 * Terrain.smooth(620, 790, r);
+      w += 0.3 * Terrain.smooth(770, 940, r);
       if (r < Region.RANGE_INNER + 80) {
          double wet = 1 - Terrain.smooth(10, 95, Terrain.shore(x, z));
          if (wet > 0) {
@@ -193,7 +193,8 @@ public final class Flora {
          } else if (id == Mat.COVER) {
             mat = rock[3];
          }
-         if (mat != Mat.AIR) {
+         // no root or branch stands in a pool of Verdant's falls
+         if (mat != Mat.AIR && !(wz > 850 && y <= Terrain.water(wx, wz))) {
             sink.add(wx, y, wz, mat);
          }
       }
@@ -203,8 +204,8 @@ public final class Flora {
 
    /** How thick Frost's trees stand here: none above the tree line, thinning as it nears. */
    private static double frostTrees(Spot s) {
-      double line = Land.snowLine(s.x, s.z) + 110;
-      return Terrain.clamp((line - s.ground()) / 80.0) * Terrain.clamp(0.35 + 0.9 * Terrain.fbm(s.x / 80.0, s.z / 80.0, 410, 2) + 0.4);
+      double line = Land.snowLine(s.x, s.z) + 60;
+      return Terrain.clamp((line - s.ground()) / 45.0) * Terrain.clamp(0.35 + 0.9 * Terrain.fbm(s.x / 80.0, s.z / 80.0, 410, 2) + 0.4);
    }
 
    private static double verdantTrees(Spot s) {
@@ -225,9 +226,9 @@ public final class Flora {
             if (w > 0.1) {
                return u < 0.5 ? s.of(Trees.AUTUMN_GIANT) : null;
             }
-            // in the meadows a lone old oak stands on a knoll; crags are rare
+            // in the meadows crags are rare
             if (w < -0.08) {
-               return Terrain.knoll(s.x, s.z) > 0.3 ? (u < 0.3 ? s.of(Trees.AUTUMN_GIANT) : u < 0.65 ? s.of(Trees.AUTUMN_OAK_OLD) : null) : u < 0.05 ? s.of(Trees.OUTCROP) : null;
+               return u < 0.05 ? s.of(Trees.OUTCROP) : null; // no lone giant trees (owner's form, 2026-12-21)
             }
             return null;
          }
@@ -258,7 +259,7 @@ public final class Flora {
                return w < 0 && u > 0.985 ? s.of(Trees.BOULDER_BIG) : null;
             }
             // near Ember the forest has burnt; near Frost it turns to spruce
-            double edge = Terrain.smooth(640, 800, s.r);
+            double edge = Terrain.smooth(790, 950, s.r);
             if (s.theme == Terrain.T_EMBER && v < edge * 0.9) {
                return v < edge * 0.5 ? s.of(Trees.CHARRED) : null;
             }
@@ -308,7 +309,7 @@ public final class Flora {
             if (u > Terrain.clamp(0.12 + 1.5 * w) + (w < 0.03 ? 0.1 : 0)) {
                return w < 0 && u > 0.985 ? s.of(Trees.BOULDER) : null;
             }
-            double edge = Terrain.smooth(640, 800, s.r);
+            double edge = Terrain.smooth(790, 950, s.r);
             if (s.theme == Terrain.T_EMBER && v < edge * 0.9) {
                return v < edge * 0.35 ? s.of(Trees.CHARRED) : v < edge * 0.5 ? s.of(Trees.LOG_CHARRED) : null;
             }
@@ -336,7 +337,7 @@ public final class Flora {
                return v < 0.7 ? s.of(Trees.KRUMMHOLZ) : s.of(Trees.SNAG);
             }
             return u < 0.75 * f && s.slope() <= 7 ? (v < 0.45 ? s.of(Trees.FIR) : v < 0.8 ? s.of(Trees.FIR_YOUNG) : v < 0.9 ? s.of(Trees.SNAG) : s.of(Trees.LOG_SPRUCE))
-                  : u > 0.95 && s.slope() <= 4 ? s.of(Trees.BOULDER) : u > 0.9 && Math.hypot(s.x - Terrain.GLACIER_X, s.z - Terrain.GLACIER_Z) < 150 && s.slope() <= 2 ? s.of(Trees.ICE_SHARDS) : null;
+                  : u > 0.95 && s.slope() <= 4 ? s.of(Trees.BOULDER) : u > 0.9 && Math.hypot(s.x - Terrain.GLACIER_X, s.z - Terrain.GLACIER_Z) < 100 && s.slope() <= 2 ? s.of(Trees.ICE_SHARDS) : null;
          }
          case Terrain.T_VERDANT:
             return u < 0.8 * verdantTrees(s) && s.slope() <= 6 ? (v < 0.5 ? s.of(Trees.JUNGLE_YOUNG) : v < 0.75 ? s.of(Trees.GREEN_BUSH) : v < 0.85 ? s.of(Trees.BAMBOO) : v < 0.93 ? s.of(Trees.LOG_JUNGLE) : s.of(Trees.BOULDER))
@@ -356,7 +357,7 @@ public final class Flora {
       if (!s.rocky) {
          if (s.valley) {
             double w = woods(s.x, s.z);
-            if (Terrain.theme(s.x, s.z) == Terrain.T_EMBER && s.r > 720) {
+            if (Terrain.theme(s.x, s.z) == Terrain.T_EMBER && s.r > 870) {
                return u < 0.02 ? s.of(Trees.PEBBLE) : null;
             }
             if (Math.abs(w) < 0.07 && u < 0.2) {

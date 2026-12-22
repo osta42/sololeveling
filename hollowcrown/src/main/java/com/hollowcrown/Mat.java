@@ -67,6 +67,8 @@ public final class Mat {
    public static final int LILAC = def("lilac", LOWER, 0xB48AC8), LILAC_TOP = def("lilac", UPPER, 0xB48AC8);
    public static final int SUNFLOWER = def("sunflower", LOWER, 0xF2C230), SUNFLOWER_TOP = def("sunflower", UPPER, 0xF2C230);
    // stand-ins inside a shape: Flora swaps them for the region's own rock and cover
+   public static final int STONE_BRICKS = def("stone_bricks", PLAIN, 0x7A7A7A), CRACKED_BRICKS = def("cracked_stone_bricks", PLAIN, 0x767676), MOSSY_BRICKS = def("mossy_stone_bricks", PLAIN, 0x73796A);
+   public static final int SUGAR_CANE = def("sugar_cane", PLANT, 0x82A859), SPRUCE_PLANKS = def("spruce_planks", PLAIN, 0x735431);
    public static final int ROCK_A = def(null, PLAIN, 0x808080), ROCK_B = def(null, PLAIN, 0x707070), ROCK_C = def(null, PLAIN, 0x909090), COVER = def(null, CARPET, 0xC0C0C0);
 
    public static final int COUNT = count;

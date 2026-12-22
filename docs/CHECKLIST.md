@@ -64,14 +64,15 @@ The owner asked for the Crown's mountains and meadow to be redesigned and gave n
 - [x] **W8. Feathered wood edge:** bushes and young trees step down into the grass.
 
 ## G. Hollow Crown redesign, round two: the owner's direction (2026-12-21 and 22)
-The owner answered two quizzes and a form after seeing section F's result. Their answers override F where they differ; the full record, the pro-builder inspiration links and the proposal are in `docs/HOLLOW_CROWN.md`, "Redesign, round two". **Nothing in G is built yet.**
+The owner answered two quizzes and a form after seeing section F's result. Their answers override F where they differ; the full record, the pro-builder inspiration links and the proposal are in `docs/HOLLOW_CROWN.md`, "Redesign, round two". Built so far as Hollow Crown 0.7.0 (not installed): size C, winding routes, paths by zone, plain bridges, the green dense meadow, streams and reeds.
+- [x] **Checks on 0.7.0:** `:hollowcrown:build` passes; `runProofServer` seeds 1 and 2 identical at all 16 region sites, falls 1203 of 1203 water columns wet; no route runs into a lake; the Cauldron's lava is held in. Pictures in `docs/shots/hollow-crown/mm-round2/`. Not run: Solo Leveling self-tests (camps moved), the whole pack.
 - [x] **G0. Recorded** the owner's words and picks; research done and written up with links.
-- [ ] **G1. Owner picks a size:** A (highest peak y 300, same footprint), B (y 360, same footprint) or C (y 300, range 550 deep, valley 950 wide; recommended).
-- [ ] **G2. Owner confirms three form defaults:** highest peak y 300, path winding 7 of 10, 12 inner camps.
-- [ ] **G3. Owner answers:** do the autumn woods stay beside a green meadow; does the Cauldron stay (proposed: smaller); do Verdant's Pillars stay (proposed: dropped).
-- [ ] **G4. Meadow:** lush green, density 9 of 10, wildflower patches, small streams, ponds with reeds and lilies, rolling ground; no lone giant trees. (Overrides W4, W6, W7.)
-- [ ] **G5. Paths:** all winding; a soft dirt trail in the meadow, a broken old stone road in the Greywaste and near the palace; bridges, signposts and milestones, lanterns or braziers, side trails to secrets, lookout points.
-- [ ] **G6. Mountains:** alpine in all four regions, regions toned down; streams and waterfalls, forested lower slopes, strata and mixed stone, caves and overhangs, boulder fields and scree; no alpine lakes, no ruins. (Overrides M1, M4 to M7.)
+- [x] **G1. Size: the owner picked C** (2026-12-22): highest peak y 300, range 550 deep, valley 950 wide. Built.
+- [~] **G2. Form defaults:** peak y 300 and winding 7 of 10 are built as they stood (change `Terrain.WINDING` for more or less). **Still to confirm: 12 inner camps** (20 today, untouched).
+- [~] **G3. Built with the proposed answers for now (woods stay autumn, Cauldron smaller, Pillars smaller but kept); owner still to answer:** do the autumn woods stay beside a green meadow; does the Cauldron stay (proposed: smaller); do Verdant's Pillars stay (proposed: dropped).
+- [x] **G4. Meadow (built; ruins are G7):** lush green, density 9 of 10, wildflower patches, small streams, ponds with reeds and lilies, rolling ground; no lone giant trees. (Overrides W4, W6, W7.)
+- [~] **G5. Paths (built: winding, both surfaces, plain timber bridges; not yet: signposts, milestones, lanterns, side trails, lookouts):** all winding; a soft dirt trail in the meadow, a broken old stone road in the Greywaste and near the palace; bridges, signposts and milestones, lanterns or braziers, side trails to secrets, lookout points.
+- [~] **G6. Mountains (built: scaled down to size C; not yet: the alpine rebuild and its details):** alpine in all four regions, regions toned down; streams and waterfalls, forested lower slopes, strata and mixed stone, caves and overhangs, boulder fields and scree; no alpine lakes, no ruins. (Overrides M1, M4 to M7.)
 - [ ] **G7. Meadow ruins:** standing stones and shrines, old farmsteads and wells, broken bridges, statues of the old kingdom, overgrown watchtowers; no fallen walls and arches.
 - [ ] **G8. Camps:** different layouts fitted to the land (overhang, riverbank, ruin, hilltop), different sizes; no stories.
 - [ ] **G9. Phase two, the palace as a dark medieval castle:** much taller walls, uneven grounds, bosses on the way to the Spire. Proposal and five choices for the owner are in the design doc; nothing is built until they choose. Bosses original.

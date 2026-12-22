@@ -368,7 +368,7 @@ From the builders' pages, the terraforming guides ([Minecraft.net](https://www.m
 ### Sizes: three options for the owner
 Today: highest peak y 500 (400 above the valley floor at y 100); the range is a ring 700 blocks deep (800 to 1,500 from the Spire); the valley is 800 across from the Spire to the mountains' foot. A hunter runs about 5.6 blocks a second and walks 4.3.
 
-| | A: the form's default | B: the middle | C: lower range, wider valley (recommended) |
+| | A: the form's default | B: the middle | C: lower range, wider valley (**picked by the owner**) |
 |---|---|---|---|
 | Highest peak | y 300 (200 above the valley) | y 360 | y 300 |
 | Other great peaks | y 230 to 280 | y 270 to 330 | y 230 to 280 |
@@ -418,13 +418,27 @@ The owner wants much taller walls, grounds that are not flat, and a darker medie
 - **Choices for the owner:** (1) three fights a run as above, or more; (2) are the gate wardens four different bosses or one kind in four colours; (3) do they come back for every hunter and every visit, or fall once per hunter; (4) does the castle replace the pale royal palace entirely or stand as its ruin, darkened; (5) how do the palace-gate camps sit against a wall with a boss in its gate.
 - **Connection:** routes end at the gatehouses; the keep's hall is the only way to the Spire; the Mistward and fog wall are untouched.
 
-### Order of work
-1. Owner picks a size (A, B or C) and confirms the three defaults; answers the three questions (the woods' colour, the Cauldron, the Pillars).
-2. Meadow: green, dense, streams, ponds (does not depend on the size unless C is picked, which moves its edge).
-3. Winding paths and what stands along them.
-4. Mountains at the new size, with the details above.
-5. Ruins, then camps.
-6. Phase two, the castle, after its own choices.
+### Chosen and built so far (Hollow Crown 0.7.0, 2026-12-22)
+**The owner picked size C** (2026-12-22, in the redesign session). The three form defaults were taken as they stood (highest peak y 300, winding 7 of 10; the camp count is not touched yet) and the three open questions were given their proposed answers for now (woods stay autumn, the Cauldron stays smaller, the Pillars stay smaller until the owner says to drop them). All can still be changed.
+
+Built in 0.7.0:
+- **Size C.** The valley now reaches 950 blocks from the Spire (`Region.RANGE_INNER`), the range is 550 deep. Highest points: Frost 300 (the Fang), Ember 292, West 280, Verdant 272. Every great peak, the glacier (y 240), the Cauldron (lava lake 38 across), the Pillars and Verdant's falls (11 pools, y 217 down to 97) moved outward and were scaled down; rock, snow and tree lines were scaled with them (Frost's snow starts at y 150 in its heart, 250 at its borders). The mountains' shapes are still the first redesign's, only smaller: the alpine rebuild with traced streams, strata, caves and scree is the next mountain step.
+- **Winding routes.** No route is straight in the valley or the Greywaste: each swings up to about 100 blocks (valley) or 150 (Greywaste) to either side and is 1.3 to 1.5 times the straight length (`Terrain.wander`, `Terrain.WINDING` = 7). The bends were picked so no route runs into a lake, a pond or a ring of stones. Camps and signs sit on the routes, so they moved with them. In the range the routes keep their old winding corridors.
+- **Paths by zone.** Through the meadow a soft dirt trail 3 to 5 wide that narrows and widens, with trodden grass beside it. Near the palace (to about 130 blocks from the wall) and across the Greywaste the old stone road, 5 to 6 wide: paved stretches (stone bricks, cracked and mossy bricks), broken stretches (cobble and gravel), and stretches drifted over where one stone in five still shows; kerbstones along it.
+- **Bridges.** Where a route meets water (five crossings: four streams or rivers in the valley, one more on Verdant's route) a low timber deck on log piles carries it over, with posts along the sides. Plain for now.
+- **Meadow.** Lush green biome (grass `#6CB63C`), foliage about 9 of 10: grass of three heights, ferns, large ferns, bushes (oak and azalea leaves, some in flower); wildflowers in patches 10 to 40 across, one family to a patch; no lone giant trees. The long swells now run under the trails too, so a path rises and falls.
+- **Water.** Four small streams (3 to 4 wide) from the mountains' foot through the three ponds to the lakes; reeds (sugar cane on a shelf at the water's level) in stands along every bank; twice the lily pads.
+
+Pictures: `docs/shots/hollow-crown/mm-round2/` (in-game `hc-mm-*`, among them `hc-mm-path-*` for the routes; `offline-*` drawn from the code). Known rough spots: the streams' banks are steep and show bare earth; the bridges are plain; Ember's ravine maze shows more now that the range is low.
+
+Not built yet: the alpine rebuild of the mountains and their details; the meadow's ruins; signposts, milestones, lanterns, side trails and lookouts; proper stone bridges; the camps (layouts, sites, count); the castle. Standing stones from the first redesign stay.
+
+### Order of work from here
+1. Mountains: the alpine rebuild at size C (traced streams and waterfalls, forest on the lower slopes, strata, caves and overhangs, boulder fields and scree; regions toned down).
+2. The meadow's ruins, and what stands along the paths.
+3. Camps: fitted to their sites, three sizes, the count the owner confirms.
+4. Phase two, the castle, after its own choices.
+Still for the owner: confirm 12 inner camps; say whether the autumn woods, the Cauldron and the Pillars stay.
 
 ## Claude's readings, confirmed by the owner on 2026-12-16
 These were filled in by Claude where the owner's answers left a gap or pulled two ways; the owner has confirmed them.
