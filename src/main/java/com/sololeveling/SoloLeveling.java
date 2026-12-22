@@ -163,7 +163,7 @@ public class SoloLeveling {
                .then(Commands.argument("amount", IntegerArgumentType.integer(1)).executes(c -> {
                   ServerPlayer player = EntityArgument.getPlayer(c, "target");
                   int amount = IntegerArgumentType.getInteger(c, "amount");
-                  Sys.addXp(player, amount);
+                  Sys.addXp(player, amount, false); // flat: what the quest book says is what it pays
                   c.getSource().sendSuccess(() -> Component.translatable("command.solo_leveling.xp", amount, player.getDisplayName()), true);
                   return 1;
                }))))

@@ -180,7 +180,6 @@
 			rewards: [
 				{ id: "52FD6816F9227E93", type: "item", item: { count: 2, id: "solo_leveling:reward_box" } }
 				{ id: "13A520A91D5F1065", type: "item", item: { count: 2, id: "solo_leveling:mana_vial_supreme" } }
-				{ id: "51ADF6F034051707", type: "command", command: "/system xp @p 20000", elevate_perms: true, silent: true, title: "+20000 hunter XP", icon: { count: 1, id: "minecraft:experience_bottle" } }
 			]
 			subtitle: "Collect the full Dragonlord set"
 			tasks: [
