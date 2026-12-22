@@ -63,7 +63,7 @@ panel, JEI skin, item tooltips, all skill and level-up effects, Spire exterior.
 | A13 | ugly | toasts | A long System box (over about 330 GUI px of text) spreads across the left trackers at scale 3. | **Fixed** (2.34.3): text wider than 280 GUI px wraps to a second row and the box grows downward. **Seen** in `sl-toast-long-scale3.png`; the client test checks the width. |
 | A14 | ugly | recoloured vanilla screens | Leftovers: stone background and a stray pixel in the advancements and skill-tree windows, grey JEI arrows, green recipe-book button, dark empty flame and arrow in the furnace, white-on-black widget tooltips, yellow vanilla toast titles; vanilla toasts cover the level box. | Open: texture work. |
 | A15 | ugly | Job, Job pick, Work pages; Spire detail column on cleared floors | The lower third of the panel is empty. | Owner's call what goes there. |
-| A16 | nit | Status pages | Row cards 10 px wider than rules and buttons (Party, Job pick); REWARD row 5 px over; "MAX" off the cost column; passive bars read oddly beside "2 / 3"; tab names differ from page titles (QUEST/QUESTS, ARMS/WEAPON MASTERY, STATS/STATUS); list rows cut mid-glyph when scrolled; skill-bar key labels dim on grass; 3-digit cooldowns fill the slot. | Open. |
+| A16 | nit | Status pages | Row cards 10 px wider than rules and buttons (Party, Job pick); REWARD row 5 px over (fixed in 2.34.6, seen); "MAX" off the cost column; passive bars read oddly beside "2 / 3"; tab names differ from page titles (ARMS/WEAPON MASTERY; QUEST and STATS were made QUESTS and STATUS in 2.34.6); list rows cut mid-glyph when scrolled; skill-bar key labels dim on grass; 3-digit cooldowns fill the slot. | Open. |
 | A17 | nit | test pictures | `sl-page-skills-top-scale2` is taken mid-unfold; `sl-ui-inventory-scale3` shows the creative inventory, so the survival inventory has no picture; skill-tree tab icons show missing textures only because the test runs without the skill-tree mod's art. | Open: test changes. |
 
 ### D. Combat, skills and feel
@@ -167,7 +167,7 @@ skills' costs, cooldowns and formulas agree between `docs/SKILLS.md` and the cod
 
 | C4 | broken | Spire floor 20 (`Pocket.structure`) | Cataclysm's Frosted Prison starts one block below the world's floor in the Spire's dimension, so it was refused ("does not fit") and Maledictus was fought on a bare white slab under open sky. | **Fixed** (2.34.5): a structure that starts outside the world's height but is no taller than the world is moved to fit. **Seen**: floor 20 now stands in the prison with its Draugr. Server self-test 636/0. Built, **not installed**. |
 | C5 | broken | left trackers and Xaero's minimap | The minimap sits at the top left (`config/xaerohud.txt`: x 0, y 0) and the Spire, raid, hunt and gate trackers are drawn on top of it. | Owner's call: move the minimap, or move the trackers. |
-| C6 | nit | Maledictus | Cataclysm's own second bar (its rage meter) shows under the boss bar as an empty System frame reading "0%" with no label. | Open. |
+| C6 | nit | Maledictus | Cataclysm's own second bar (its rage meter) shows under the boss bar as an empty System frame reading "0%" with no label. | **Fixed** (2.34.6): a boss bar with no name is drawn as a slim gauge in the bar's own colour under the boss above it. **Seen** in `sl-hud-combat-scale3.png` (a nameless demo bar). Not yet seen on Maledictus itself. Built, **not installed**. |
 ### D, continued
 | # | Severity | Where | What | State |
 |---|---|---|---|---|
@@ -194,7 +194,7 @@ Interactive Foliage's re-meshing is the one mod that stands out in forest (the o
 Not done: one-at-a-time costs of other client mods, a target, the "Saving worlds" wait on a large world.
 
 ## Waiting on the owner
-1. **Installed 2026-12-21 16:02** on the owner's yes: Solo Leveling 2.34.2, the Quark line, the corrected quest book (backup `backups/before-sl-2.34.2-quark-quests-20261221-1602`). **Installed 2026-12-21 17:56**: Solo Leveling 2.34.3 and Hollow Crown 0.5.2 (backup `backups/before-sl-2.34.3-hc-0.5.2-20261221-1756`). **Installed 2026-12-21 18:31**: Solo Leveling 2.34.4 and the quest book (backup `backups/before-sl-2.34.4-quests-20261221-1831`). Still to install: **Solo Leveling 2.34.5** (Spire floor 20's arena).
+1. **Installed 2026-12-21 16:02** on the owner's yes: Solo Leveling 2.34.2, the Quark line, the corrected quest book (backup `backups/before-sl-2.34.2-quark-quests-20261221-1602`). **Installed 2026-12-21 17:56**: Solo Leveling 2.34.3 and Hollow Crown 0.5.2 (backup `backups/before-sl-2.34.3-hc-0.5.2-20261221-1756`). **Installed 2026-12-21 18:31**: Solo Leveling 2.34.4 and the quest book (backup `backups/before-sl-2.34.4-quests-20261221-1831`). Still to install: **Solo Leveling 2.34.6** (Spire floor 20's arena, the slim second boss gauge, two tab names, the reward row).
 2. F3: answered (sort raids into the families), done in 2.34.3.
 3. F5, F6: answered (500 XP; Dragonlord pays once).
 4. H11: answered (keep the four terms).

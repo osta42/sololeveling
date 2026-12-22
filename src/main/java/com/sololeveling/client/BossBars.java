@@ -26,6 +26,8 @@ public final class BossBars {
    static final int W = 220;
    static final int H = 30;
    static final int GAP = 4;
+   /** Height of a nameless second gauge. */
+   static final int GAUGE_H = 11;
    /** How far the System looks for the creature behind a bar, in blocks. */
    static final double REACH = 160.0;
    private static final Map<UUID, Found> FOUND = new HashMap<>();
@@ -51,6 +53,20 @@ public final class BossBars {
       LerpingBossEvent bar = event.getBossEvent();
       int x = (event.getGuiGraphics().guiWidth() - W) / 2;
       int y = event.getY() - 9;
+      if (bar.getName().getString().isBlank()) {
+         // a bar with no name is a second gauge of the boss above it (Cataclysm's Maledictus has one): a slim strip in the
+         // bar's own colour, not an empty frame reading "0%" (QC 2026-12-21)
+         GuiGraphics g = event.getGuiGraphics();
+         Integer tint = bar.getColor().getFormatting().getColor();
+         int color = 0xFF000000 | (tint == null ? 0xFFFFFF : tint);
+         event.setIncrement(GAUGE_H + GAP);
+         y -= 2;
+         g.fillGradient(x, y, x + W, y + GAUGE_H, 0xD00A1C36, 0xD0030A16);
+         g.renderOutline(x, y, W, GAUGE_H, Ui.FRAME);
+         Ui.bar(g, x + 7, y + 3, W - 13, GAUGE_H - 6, bar.getProgress(), color, Ui.alpha(color, 0xA0));
+         CombatHud.onBossBar(y, GAUGE_H + GAP);
+         return;
+      }
       LivingEntity entity = creature(mc, bar);
       if (entity != null) {
          shownAt.put(entity.getId(), System.currentTimeMillis());
