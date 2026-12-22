@@ -415,6 +415,10 @@ public class ClientSelfTest {
                      net.minecraft.world.BossEvent.BossBarColor.PURPLE, net.minecraft.world.BossEvent.BossBarOverlay.NOTCHED_10));
                   this.demoBars.get(0).setProgress(0.62F);
                   this.demoBars.get(1).setProgress(0.35F);
+                  // and a nameless one, the second gauge some bosses send (Cataclysm's Maledictus): drawn as a slim strip
+                  this.demoBars.add(new net.minecraft.server.level.ServerBossEvent(net.minecraft.network.chat.Component.empty(),
+                     net.minecraft.world.BossEvent.BossBarColor.BLUE, net.minecraft.world.BossEvent.BossBarOverlay.PROGRESS));
+                  this.demoBars.get(2).setProgress(0.6F);
                   this.demoBars.forEach(bar -> bar.addPlayer(player));
                   d.level = 12;
                   d.num("rank", 0);
