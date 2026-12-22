@@ -35,6 +35,8 @@ final class CombatHud {
    /** Where the boss bars end this frame, and the value being gathered for the next. */
    private static int bossBottom;
    private static int bossBottomNext;
+   /** Where the left column of trackers starts this frame. */
+   private static int leftTop = MinimapSpace.TOP;
    /** Test hook: a target to show whatever the crosshair is on. */
    static LivingEntity forcedTarget;
 
@@ -68,8 +70,10 @@ final class CombatHud {
       bossBottomNext = 0;
       PlayerData data = Sys.data(mc.player);
       long time = mc.level.getGameTime();
+      // the column starts under Xaero's minimap when that sits in the top left corner (owner, 2026-12-21)
+      leftTop = MinimapSpace.top(mc);
       boolean trial = trial(g, mc, data, time);
-      int boxY = trial ? 59 : 28;
+      int boxY = trial ? leftTop + 31 : leftTop;
       if (HuntHud.render(g, mc, data, time, boxY)) {
          boxY += HuntHud.H + 4;
       }
@@ -276,7 +280,7 @@ final class CombatHud {
       Component clock = Component.literal(left / 60L + ":" + String.format(java.util.Locale.ROOT, "%02d", left % 60L));
       int w = Math.max(font.width(title) + 12 + font.width(clock), font.width(line)) + 14;
       int x = 6;
-      int y = 28;
+      int y = leftTop;
       g.fillGradient(x, y, x + w, y + 27, 0xB00A1C36, 0xB0030A16);
       g.renderOutline(x, y, w, 27, Ui.alpha(rank.color, 0xA0));
       g.fill(x, y, x + 2, y + 27, rank.color);

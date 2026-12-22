@@ -789,6 +789,11 @@ public class ClientSelfTest {
             String expected = "/xaero_waypoint_add:Burning Arena:S:-1184:71:2210:6:false:0:Internal-overworld-waypoints";
             String made = RaidMarks.xaeroCommand("Burning Arena", com.sololeveling.Rank.S, "minecraft:overworld", -1184, 71, 2210);
             this.check("the map click is Xaero's own add-waypoint text", made.equals(expected), made);
+            MinimapSpace.forcedBottom = 60;
+            int under = MinimapSpace.top(mc);
+            MinimapSpace.forcedBottom = -1;
+            this.check("the left column starts under a minimap in the top left corner, and at its own top without one",
+               under == 76 && MinimapSpace.top(mc) == MinimapSpace.TOP, under + " / " + MinimapSpace.top(mc));
             this.check("a ':' in a name and a modded dimension are written Xaero's way",
                RaidMarks.xaeroCommand("A:B", com.sololeveling.Rank.E, "twilightforest:twilight_forest", 1, 2, 3)
                   .equals("/xaero_waypoint_add:A^col^B:E:1:2:3:7:false:0:Internal-dim%twilightforest$twilight_forest-waypoints")
