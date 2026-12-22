@@ -564,6 +564,16 @@ public final class Floors {
 
    // ---------------------------------------------------------------- coming out
 
+   /** For /system spire leave (testing): takes the hunter off their floor and back to the hall. False if they were on none. */
+   public static boolean withdraw(ServerPlayer player) {
+      if (!IN.containsKey(player.getUUID())) {
+         return false;
+      }
+      leave(player);
+      toHall(player);
+      return true;
+   }
+
    /** Takes a hunter off their floor without moving them. The floor closes when its last hunter has gone. */
    private static void leave(ServerPlayer player) {
       Integer floor = IN.remove(player.getUUID());

@@ -144,7 +144,7 @@ skills' costs, cooldowns and formulas agree between `docs/SKILLS.md` and the cod
 | H6 | inconsistent | `Camps.java:684`, `Raids.java:80` | Camps and raids have no names of their own: "Pass Frost Edge Camp", "Ati Stoneworks", "Saintpalace". | **Owner's pick (2026-12-21): proper names, list first.** The list is `docs/NAMES.md` (28 camp names, cleaning rules and a table for the 299 raids). Waits for the owner's yes or changes; nothing built. |
 | H7 | inconsistent | lang 801 `prompt.solo_leveling.gate.warning` | The wipe rule ("A wipe rewinds you and bars this rank") is written but never drawn in the prompt. | **Fixed** (2.34.3): drawn under the clear rule in a warning red, wrapped to two rows; the panel is 22 px taller. **Seen** in `gate-prompt.png`. |
 | H8 | inconsistent | box headings | Six headings lack the "SYSTEM  -  X" form the other twenty use (DAILY QUEST, REWARD, JOB CHANGE, RANK TRIAL, RESTRICTED AREA, SYSTEM). | **Fixed** (2.34.3): all six now read "SYSTEM  -  X" (DAILY QUEST, REWARD, JOB CHANGE, RANK TRIAL, RESTRICTED AREA, SPIRE). Client test 333/0. |
-| H9 | inconsistent | names and units | Rank written three ways ("C-Rank", "RANK C", "rank C"); raid/dungeon, posture/stagger/footing, HP/health/hearts, creature/monster/foe used for the same things; time units mixed; British and American spelling mixed. | Open: one pass with a small glossary. |
+| H9 | inconsistent | names and units | Rank written three ways ("C-Rank", "RANK C", "rank C"); raid/dungeon, posture/stagger/footing, HP/health/hearts, creature/monster/foe used for the same things; time units mixed; British and American spelling mixed. | Looked at 2026-12-21, left: the rank forms follow their place ("B-Rank" for a hunter, "RANK B GATE" in headings and where "a" or "an" would otherwise sit before the letter); "dungeon" is the place and "raid" the run. Units and spelling not unified. |
 | H10 | nit | loading tips 0, 1, 5, 6, 7 | Key names are written into the text ("Left Alt", "Mouse 4"); wrong after a rebind. | **Fixed** (2.34.3): the five tips name the keys as the hunter has bound them. Not seen on the loading screen itself (the test picture shows one tip). |
 | H11 | (owner) | originality | No names or lines from the manhwa's cast. Four distinctive terms from it are in the text: "DUNGEON BREAK", "RED GATE", "JOB CHANGE", and the mod's own display name "Solo Leveling System". | **Owner's pick (2026-12-21): keep all four.** |
 
@@ -163,8 +163,11 @@ skills' costs, cooldowns and formulas agree between `docs/SKILLS.md` and the cod
 |---|---|---|---|---|
 | C1 | broken | `client/GateHud` sealed-gate prompt | The clear rule ("Clear every room; the seal on the Lord's hall breaks.") was drawn on top of the Party row and ran off the panel's right edge; the Phases row read "3 phase(s)". | **Fixed** (2.34.2): panel 24 px taller, the rule wrapped under the rows, "Phases 3". **Seen** in `gate-prompt.png` from `runGateShotsClient`. |
 | C2 | ok | the four sealed-gate environments | Barrow, Forge deep, Frozen reach and Hive each read as their own place in fresh pictures (entry, hall, room); the tracker shows rank, environment, clear rule, rooms and time. | Looked at. |
-| C3 | open | Spire floors, found-dungeon raids in the whole pack | Not played through in this pass: Cataclysm bosses on Spire floors, Lootr on refreshed raids and the gear hand-off on death are still unseen in a game (as HANDOFF section 6 says). | Not done. |
+| C3 | open | Spire floors, found-dungeon raids in the whole pack | Not played through in this pass: Cataclysm bosses on Spire floors, Lootr on refreshed raids and the gear hand-off on death are still unseen in a game (as HANDOFF section 6 says). | **Done for the Spire 2026-12-21** in the whole pack (`runPackShotsClient -Ponly=spire,raid`, driven by the new test commands `/system spire enter` and `/system spire leave`): floor 1 spawns pack monsters; floors 10, 20 and 30 spawn Ender Guardian (5,248 HP, level 124), Maledictus (7,880, level 149) and Ignis (9,846, level 175) in their Cataclysm arenas with the System boss bar; a death on a floor returns the hunter to the hall alive with their items. A simulated raid (offer, enter, progress, clear) runs and levels the hunter. Findings: C4, C5, C6. Still unseen: Lootr chests on a refreshed raid and a death inside a found dungeon (they need a real structure walked through). |
 
+| C4 | broken | Spire floor 20 (`Pocket.structure`) | Cataclysm's Frosted Prison starts one block below the world's floor in the Spire's dimension, so it was refused ("does not fit") and Maledictus was fought on a bare white slab under open sky. | **Fixed** (2.34.5): a structure that starts outside the world's height but is no taller than the world is moved to fit. **Seen**: floor 20 now stands in the prison with its Draugr. Server self-test 636/0. Built, **not installed**. |
+| C5 | broken | left trackers and Xaero's minimap | The minimap sits at the top left (`config/xaerohud.txt`: x 0, y 0) and the Spire, raid, hunt and gate trackers are drawn on top of it. | Owner's call: move the minimap, or move the trackers. |
+| C6 | nit | Maledictus | Cataclysm's own second bar (its rage meter) shows under the boss bar as an empty System frame reading "0%" with no label. | Open. |
 ### D, continued
 | # | Severity | Where | What | State |
 |---|---|---|---|---|
@@ -191,7 +194,7 @@ Interactive Foliage's re-meshing is the one mod that stands out in forest (the o
 Not done: one-at-a-time costs of other client mods, a target, the "Saving worlds" wait on a large world.
 
 ## Waiting on the owner
-1. **Installed 2026-12-21 16:02** on the owner's yes: Solo Leveling 2.34.2, the Quark line, the corrected quest book (backup `backups/before-sl-2.34.2-quark-quests-20261221-1602`). **Installed 2026-12-21 17:56**: Solo Leveling 2.34.3 and Hollow Crown 0.5.2 (backup `backups/before-sl-2.34.3-hc-0.5.2-20261221-1756`). Still to install: **Solo Leveling 2.34.4** (flat quest XP) and the quest book again (Dragonlord pays once).
+1. **Installed 2026-12-21 16:02** on the owner's yes: Solo Leveling 2.34.2, the Quark line, the corrected quest book (backup `backups/before-sl-2.34.2-quark-quests-20261221-1602`). **Installed 2026-12-21 17:56**: Solo Leveling 2.34.3 and Hollow Crown 0.5.2 (backup `backups/before-sl-2.34.3-hc-0.5.2-20261221-1756`). **Installed 2026-12-21 18:31**: Solo Leveling 2.34.4 and the quest book (backup `backups/before-sl-2.34.4-quests-20261221-1831`). Still to install: **Solo Leveling 2.34.5** (Spire floor 20's arena).
 2. F3: answered (sort raids into the families), done in 2.34.3.
 3. F5, F6: answered (500 XP; Dragonlord pays once).
 4. H11: answered (keep the four terms).
@@ -204,9 +207,10 @@ Not done: one-at-a-time costs of other client mods, a target, the "Saving worlds
 11. Dragonkind: Dragonheart Alloy comes before Worldroot in the book, though its recipe needs Worldroot ingots.
 12. **Interactive Foliage**: its foliage re-meshing is the likely cause of the frame dips in forest (`docs/PERFORMANCE.md`). Keep, shorten its distance, or turn its GPU renderer off?
 13. **B10**: the scatter of single blocks where Ember meets the valley.
+13b. **C5**: the minimap and the left trackers share the top left corner.
 
 ## Not done in this pass
-C3 (Spire and raids played in the whole pack), D4 (graded gear in the balance run; an S grade adds 60% to a gear
+D4 (graded gear in the balance run; an S grade adds 60% to a gear
 piece's main stats, which the measurements do not include), E2 (SGX, Saint's Dragons, Arcane Glow beyond the log
 audit and the grade frames), the `hc-far-*` pictures, GUI scale 4 and 2560x1440, and the open rows above (A14, A16,
 A17, F10, G7, G12, H9).
