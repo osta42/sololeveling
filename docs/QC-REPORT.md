@@ -175,7 +175,7 @@ skills' costs, cooldowns and formulas agree between `docs/SKILLS.md` and the cod
 | # | Severity | Where | What | State |
 |---|---|---|---|---|
 | D3 | ok | `runBalanceServer` | Reran on 2.34.2: `docs/balance/measured.md` is unchanged apart from run-to-run noise in one row. | Checked. |
-| D4 | open | graded Silent Gear in the balance run | The balance run still fights with plain gear: grade bonuses (E to S) are not in the measurements. | Not done. |
+| D4 | unbalanced | Silent Gear and grades against the balance targets | **Measured** in the whole pack (`/system balance gear`, `GearBalance`; table in `docs/balance/measured-gear.md`): real Silent Gear swords and armour crafted through the pack's recipes, plain and at grades C to S, on the balance run's hunter. Target: a same-level monster takes 3 to 5 hits. At level 100: vanilla netherite 3.4 hits (the old baseline holds); **plain** Silent Gear already leaves the band from the mid materials up (crimson steel 2.6, tyrian steel 2.2, Skyforged 1.8); a full **grade B** set, which the Refinery lets anyone make, 0.7 to 2.0; a full **grade S** set 0.4 to 1.2, one swing for every material, iron included. Defence: blows to die go from 10.8 (netherite) to 19 at B and 26 at S; the low-armour materials (iron, azure silver) are far weaker than netherite when plain (4 to 5 blows). **Why grades run away:** a piece sums the bonuses of every material stack in it with no limit (`Grades.bonuses`), and a set holds 26 stacks: a full S set carries +49 Strength ranks, 60% crit chance, 32% lifesteal, +151% posture damage. The numbers are the same shape at level 300. | Owner's call (waiting list): how to bring gear back inside the targets. Nothing changed. |
 
 ### E. Our other mods
 | # | Severity | Where | What | State |
@@ -212,7 +212,6 @@ Not done: one-at-a-time costs of other client mods, a target, the "Saving worlds
 13. **B10**: the scatter of single blocks where Ember meets the valley.
 
 ## Not done in this pass
-D4 (graded gear in the balance run; an S grade adds 60% to a gear
-piece's main stats, which the measurements do not include), E2 (SGX, Saint's Dragons, Arcane Glow beyond the log
+E2 (SGX, Saint's Dragons, Arcane Glow beyond the log
 audit and the grade frames), the `hc-far-*` pictures, GUI scale 4 and 2560x1440, and the open rows above (A14, A16,
 A17, F10, G7, G12, H9).

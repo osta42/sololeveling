@@ -167,7 +167,7 @@ public final class Shots {
          // whole-pack checks of Solo Leveling's Spire and raids, driven by its commands (see SCRIPTS): -Ponly=spire,raid
          new View("spire-arrive", 0, 0, 0, false, 0, 0),
          new View("spire-floor-01", 0, 0, 0, false, 0, 0), new View("spire-floor-10", 0, 0, 0, false, 0, 0),
-         new View("spire-floor-20", 0, 0, 0, false, 0, 0), new View("spire-floor-30", 0, 0, 0, false, 0, 0), new View("spire-hall", 0, 0, 0, false, 0, 0),
+         new View("spire-floor-20", 0, 0, 0, false, 0, 0), new View("spire-floor-30", 0, 0, 0, false, 0, 0), new View("spire-hall", 0, 0, 0, false, 0, 0), new View("gear-balance", 0, 0, 0, false, 0, 0),
          new View("spire-fallen", 0, 0, 0, false, 0, 0), new View("raid-entered", 0, 0, 0, false, 0, 0),
          new View("raid-cleared", 0, 0, 0, false, 0, 0)};
 
@@ -204,6 +204,7 @@ public final class Shots {
       "spire-floor-30", new String[]{"system spire leave @p", "system spire floor @p 29", "system spire enter @p 30"},
       "spire-arrive", new String[]{"system spire", "execute in minecraft:overworld run tp @p 0.5 176 6.5"},
       "spire-hall", new String[]{"system spire leave @p"},
+      "gear-balance", new String[]{"system balance gear"},
       "spire-fallen", new String[]{"give @p minecraft:diamond 5", "gamemode survival @p", "kill @p"},
       "raid-entered", new String[]{"gamemode creative @p", "system spire leave @p", "system raid @p entrance dungeons_arise:shiraz_palace 3 4 1 true", "system raid @p enter"},
       "raid-cleared", new String[]{"system raid @p progress 10 100", "system raid @p clear"});

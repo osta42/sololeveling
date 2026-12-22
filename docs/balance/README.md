@@ -22,3 +22,7 @@ hits**; a same-level boss takes **1 to 3 minutes** solo.
 
 Not measured: buffs and movement skills, Rend's landing slam (the fake hunter never lands), Tempest (needs two
 weapons), Severance and Echo Edge (they need a hit taken or a delay), loot values.
+
+## The pack's real gear (2026-12-21, QC D4)
+
+`measured-gear.md`: the same hunter in Silent Gear, plain and graded, written by `/system balance gear` in the whole-pack copy (`gradle --offline :hollowcrown:runPackShotsClient -Ponly=gear-balance -Pwait=200`, then copy `hollowcrown/run/pack/balance-gear.md`). Plain mid and high materials and every grade from C up fall under the 3 to 5 hit target; a full S set kills a same-level monster in one swing. No numbers were changed: the owner decides how.

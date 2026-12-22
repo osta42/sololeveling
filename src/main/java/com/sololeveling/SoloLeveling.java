@@ -83,6 +83,7 @@ public class SoloLeveling {
       NeoForge.EVENT_BUS.register(Hunts.class);
       NeoForge.EVENT_BUS.register(Affixes.class);
       NeoForge.EVENT_BUS.register(Arrivals.class);
+      NeoForge.EVENT_BUS.register(GearBalance.class);
       NeoForge.EVENT_BUS.register(Meals.class);
       NeoForge.EVENT_BUS.register(Gates.class);
       NeoForge.EVENT_BUS.register(SealedGates.class);
@@ -194,6 +195,11 @@ public class SoloLeveling {
                .then(Commands.literal("calamity").executes(c -> hunt(c, Hunts.CALAMITY)))))
             .then(Commands.literal("gate").then(Commands.argument("target", EntityArgument.player()).executes(c -> gate(c, false))
                .then(Commands.literal("red").executes(c -> gate(c, true)))))
+            // measuring: /system balance gear fights with the pack's real Silent Gear, plain and graded (GearBalance)
+            .then(Commands.literal("balance").then(Commands.literal("gear").executes(c -> {
+               var at = c.getSource().getPosition();
+               return GearBalance.run(c.getSource().getLevel(), at.x, at.y, at.z);
+            })))
             // testing: /system spire enter <player> <floor> starts a floor from anywhere, /system spire leave <player> ends it
             .then(Commands.literal("spire").then(Commands.literal("enter").then(Commands.argument("target", EntityArgument.player())
                .then(Commands.argument("floor", IntegerArgumentType.integer(1, Floors.FLOORS)).executes(c -> {
