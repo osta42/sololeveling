@@ -715,6 +715,15 @@ public final class Terrain {
       // the palace grounds are dead flat; the valley rolls a little; the Greywaste barely
       double roll = r < Region.PALACE ? 0 : r < RANGE_IN ? 4 * smooth(Region.PALACE, Region.PALACE + 80, r) : 2.5;
       y += roll * fbm(x / 140.0, z / 140.0, 61, 3);
+      // the castle's outer ward is not flat (owner, 2026-12-22): knolls and rock between the inner wall and the
+      // curtain wall, level along the four avenues, under the walls and round the fighting pit
+      if (r > 198 && r < Region.PALACE - 24) {
+         double ward = smooth(198, 214, r) * (1 - smooth(Region.PALACE - 42, Region.PALACE - 24, r)) * smooth(12, 30, Math.min(Math.abs(x), Math.abs(z)))
+               * smooth(Palace.PIT_R + 6, Palace.PIT_R + 22, Math.hypot(x - Palace.PIT, z - Palace.PIT));
+         if (ward > 0) {
+            y += ward * 11 * Math.max(0, fbm(x / 34.0, z / 34.0, 67, 3) + 0.22);
+         }
+      }
       // the meadows roll: long swells, rounded knolls and shallow dells (2026-12-21 redesign); the woods, the palace
       // grounds and the trails keep their ground
       if (r > Region.PALACE + 30 && r < RANGE_IN) {

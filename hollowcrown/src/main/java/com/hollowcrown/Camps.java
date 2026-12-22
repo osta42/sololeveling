@@ -72,6 +72,12 @@ public final class Camps {
    private static final String[] ROUTES = {"pass", "frost", "ember", "verdant"};
    /** Inner rings on each route: in the Greywaste, at the mountains' foot, part-way, at the valley's mouth, at the gate. */
    private static final int[] INNER = {2200, 1570, 1225, 930, 322};
+   /**
+    * The four gate camps (owner, 2026-12-22): out in the meadow near the castle, beside the road and not on it, so
+    * nothing blocks the gate and hunters have a camp close by to raid the castle from again. Between GATE_FROM and
+    * GATE_TO blocks from the middle, GATE_ASIDE blocks to one side of the road.
+    */
+   static final int GATE_FROM = 400, GATE_TO = 480, GATE_ASIDE = 50;
    private static final String[] INNER_NAMES = {"waste", "foot", "mid", "mouth", "gate"};
    /**
     * Which rings are built. Claude's default awaiting the owner's word (2026-12-22): 12 inner camps, three a route
@@ -100,8 +106,7 @@ public final class Camps {
                continue;
             }
             if (i == INNER.length - 1) {
-               double a = Terrain.routeAngle(route, INNER[i]);
-               add(camps, ROUTES[route] + "-gate", (int) Math.round(INNER[i] * Math.cos(a)), (int) Math.round(INNER[i] * Math.sin(a)), false, route, -1);
+               beside(camps, ROUTES[route] + "-gate", route);
             } else {
                // the valley camp may stand anywhere from the stream crossings to the mouth; the foot camp may climb
                // to the first rock. Each route looks for a different kind of ground first, so no two read alike.
@@ -124,6 +129,29 @@ public final class Camps {
    /** Every camp has its real build now; kept so callers read the same as before. */
    static boolean built(Camp camp) {
       return true;
+   }
+
+   /** Sets a gate camp beside its road: the best ground on either side between GATE_FROM and GATE_TO. */
+   private static void beside(List<Camp> camps, String name, int route) {
+      int bestX = 0, bestZ = 0, bestKind = -1;
+      double best = -1e9;
+      for (int r = GATE_FROM; r <= GATE_TO; r += 8) {
+         double a = Terrain.routeAngle(route, r), b = Terrain.routeAngle(route, r + 8);
+         double tx = (r + 8) * Math.cos(b) - r * Math.cos(a), tz = (r + 8) * Math.sin(b) - r * Math.sin(a), len = Math.hypot(tx, tz);
+         for (int side = -1; side <= 1; side += 2) {
+            int x = (int) Math.round(r * Math.cos(a) - side * GATE_ASIDE * tz / len), z = (int) Math.round(r * Math.sin(a) + side * GATE_ASIDE * tx / len);
+            double[] found = survey(x, z, Size.LARGE.reach, camps.size());
+            // each route takes the other side of its road from the last, so the four do not mirror each other
+            double score = found[1] + (side == (route % 2 == 0 ? 1 : -1) ? 0.4 : 0) - (r - GATE_FROM) / 400.0 - (Terrain.trail(x, z) < 40 ? 100 : 0);
+            if (score > best) {
+               best = score;
+               bestX = x;
+               bestZ = z;
+               bestKind = (int) found[0];
+            }
+         }
+      }
+      add(camps, name, bestX, bestZ, false, route, bestKind);
    }
 
    /** Looks along the route from `from` to `to` blocks off the ring for the best ground, and sets the camp there. */
@@ -206,7 +234,7 @@ public final class Camps {
       } else if (edge) {
          // the small camps of the edge; the ones in old walls or under a rise are a little bigger
          size = site == Site.RUIN || site == Site.RIVERBANK ? Size.MEDIUM : Size.SMALL;
-      } else if (name.endsWith("-mouth") || name.endsWith("-mid")) {
+      } else if (name.endsWith("-mouth") || name.endsWith("-mid") || name.endsWith("-gate")) {
          size = site == Site.HILLTOP || site == Site.RUIN ? Size.MEDIUM : Size.LARGE;
       } else {
          size = site == Site.CLIFF || site == Site.RIVERBANK ? Size.LARGE : Size.MEDIUM;

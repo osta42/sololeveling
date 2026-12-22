@@ -42,7 +42,7 @@ public final class TerrainShots {
    private record View(String name, double x, double y, double z, float yaw, float pitch) {
       /** Ticks at this view: the tall mountain chunks take far longer to make than the valley's. */
       int ticks() {
-         return this.name.matches(".*(meadow|valley-above|ring|pond|open|path|r-ruin|r-camp|mm-s-|mm-c-|mm-z-).*") ? WAIT : WAIT * 5 / 2;
+         return this.name.matches(".*(meadow|valley-above|ring|pond|open|path|r-ruin|r-camp|mm-s-|mm-c-|mm-z-|mm-k-).*") ? WAIT : WAIT * 5 / 2;
       }
    }
 
@@ -134,6 +134,26 @@ public final class TerrainShots {
             // each range from outside and from the valley. The game draws 512 blocks, so every view stands within
             // that of the peak it looks at; the whole skyline is judged in the offline renders (tools/RenderView)
             look("mm-frost-from-waste", 520, 60, -1550, 367, 270, -1134),
+            look("mm-k-gate-front", -400, 14, 0, -300, 130, 0),
+            look("mm-k-gate-close", -335, 5, 12, -304, 122, 0),
+            look("mm-k-wall", -385, 20, -130, -290, 125, -60),
+            look("mm-k-corner", -300, 30, -300, -209, 135, -209),
+            look("mm-k-above", -430, 110, -160, -150, 110, 0),
+            look("mm-k-overview", -265, 120, 265, -20, 125, 20),
+            look("mm-k-ward-town", 262, 12, 52, 222, 104, 112),
+            look("mm-k-ward-walk", 286, 50, 96, 200, 100, 170),
+            look("mm-k-ward-north", 60, 14, -262, 120, 104, -222),
+            look("mm-k-pit", 194, 16, 192, 171, 96, 171),
+            look("mm-k-pit-in", 171, -2, 160, 171, 98, 190),
+            look("mm-k-inner-gate", -240, 6, 8, -185, 120, 0),
+            look("mm-k-inner-wall", 228, 10, -70, 186, 114, -100),
+            look("mm-k-hill", -176, 10, 22, -60, 150, 0),
+            look("mm-k-hall", 22, 47, -78, 50, 148, -64),
+            look("mm-k-from-meadow", -560, 20, 90, -300, 130, 0),
+            camp("mm-k-camp-pass", "pass-gate", 30, 16, 30),
+            camp("mm-k-camp-frost", "frost-gate", 30, 16, 30),
+            camp("mm-k-camp-ember", "ember-gate", 30, 16, 30),
+            camp("mm-k-camp-verdant", "verdant-gate", 30, 16, 30),
             look("mm-frost-from-valley", 270, 50, -760, 367, 270, -1134),
             look("mm-frost-high", 65, 80, -1240, 367, 285, -1134),
             look("mm-west-from-waste", -1560, 60, -600, -1123, 260, -518),

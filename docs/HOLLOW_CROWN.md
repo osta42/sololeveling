@@ -411,12 +411,35 @@ Whichever is picked, the detail goes in the same way: the sizes only decide how 
 - **Three sizes** by what the site holds, not by distance from the Spire alone.
 - No stories in them (not picked). This changes `Camps.java` and `CampBuild.java`; Solo Leveling reads camp positions from `Camps`, so the raid and self-test side must be run again after it.
 
-### Phase two: the palace becomes a dark castle (proposal, nothing to build until the owner chooses)
+### Phase two: the palace becomes a dark castle (the proposal as first put; answered on 2026-12-22, see step one below)
 The owner wants much taller walls, grounds that are not flat, and a darker medieval castle where hunters fight bosses on the way to the Spire. This replaces the palace as approved earlier, so every point is a question.
 - **Layout (proposed):** a curtain wall 40 to 50 high (today's is far lower) on the 300-block ring, with four gatehouses where the four routes arrive. Inside, the ground climbs towards the Spire in three rings: the outer ward (ruined town, barracks, uneven ground and rock), the inner ward behind a second wall, and the keep at the Spire's foot.
 - **Bosses (proposed): five, all original.** One gate warden at each of the four gatehouses (a hunter fights only the one on their route), one in the inner ward, and the lord of the keep, whose hall holds the Spire's door. So one run is three boss fights: gate, inner ward, keep.
 - **Choices for the owner:** (1) three fights a run as above, or more; (2) are the gate wardens four different bosses or one kind in four colours; (3) do they come back for every hunter and every visit, or fall once per hunter; (4) does the castle replace the pale royal palace entirely or stand as its ruin, darkened; (5) how do the palace-gate camps sit against a wall with a boss in its gate.
 - **Connection:** routes end at the gatehouses; the keep's hall is the only way to the Spire; the Mistward and fog wall are untouched.
+
+### The castle, step one: the shell (Hollow Crown 0.11.0, 2026-12-22)
+**The owner's answers (2026-12-22, their words):** "three boss fights y and then no wardens just camp clears on the way in and then its a one clear expereince for all members like the dragon. the four 4 camps just sit in the meadow somewhats nearby and notblocking the thing, have it naturally integrated not to far but able to hvae a nearby spawn toi re reaid the castle".
+
+| Choice | Answer | Whose |
+|---|---|---|
+| 1. Fights a run | Three | Owner |
+| 2. Gate wardens | None. The camps on the way in are the fights before the castle; the gates stand open | Owner |
+| 3. Do bosses come back | One clear for everyone, like the dragon. **Claude's reading:** each boss is one shared fight; when it falls it has fallen for every hunter in the world. Whether a fallen boss can be called back for another raid is not said: default no, until the owner says | Owner, reading to confirm |
+| 4. Replace the pale palace or darken its ruin | Replaced entirely: same plan, dark stone | Claude's default (not answered) |
+| 5. The four gate camps | Out in the meadow near the castle, beside the road and not on it; a secured one is the nearby place to come back from | Owner |
+| Where the three fights are | (1) the fighting pit in the outer ward, (2) the roofed throne hall on the hall tier, (3) the Spire's plaza on the summit, the Spire's door opening when the lord falls | Claude's default |
+
+**Built in this step (the castle's stone only; no boss exists yet):**
+- **Dark stone.** Deepslate brick and tile, blackstone at the foot, patches of paler tuff brick towards the top so shapes still show; string courses in polished tuff; dull red (nether brick) roofs; the gold crown kept over each gate. One palette (`RAMP`, `ROUGH`, `PAVING` and the block names at the top of `Palace.java`).
+- **Curtain wall 44 high** (was 20) on the same 300 ring: three rows of loops, a deeper battered foot. Towers 56, corner towers 66 and wider, gate drums 72. Gatehouses 60 high with a 22-high arch, the portcullis hauled up, tall loops over the crown.
+- **Outer ward not flat:** knolls up to 10 above the avenues with bare rock on their crowns (`Terrain.base`), level along the four avenues, under the walls and round the pit. On it: a worn street, the shells of the old town (stone footing, mud brick in dark timber, gables, part roofs; each house levelled where it stands, on 24-block lots), dead trees. The gardens, fountains and barracks ruins are gone.
+- **The fighting pit** in the south-east of the outer ward (centre 171, 171): a round floor 5 down, four tiers of seats, a way down on four sides, sixteen lantern posts.
+- **Inner wall** where the ring of columns stood (radius 185): 5 thick, walk at 26, piers, parapet on corbels; broken down in stretches so the inner ward can be reached past its gates. Four inner gatehouses 34 high on the avenues.
+- **Hill, halls and summit:** same plan, now in the dark stone. The Spire's plaza is untouched.
+- **Gate camps moved** (`Camps.beside`; `GATE_FROM` 400, `GATE_TO` 480, `GATE_ASIDE` 50): each takes the best ground 400 to 480 from the middle, 50 to the side of its road, and is built like any other camp for the ground it found (pass: hilltop; frost: old walls; ember: riverbank; verdant: open ground). Each keeps its siege engine. They no longer use the pale stone style or stand against the wall.
+
+**Not built yet:** the three bosses and the one-clear rule (Solo Leveling's side, original designs to be proposed first); the keep's hall as a building of its own (the Spire claims the summit's middle); anything inside the towers and walls. `docs/hollow-crown-palace-plan.svg` still shows the pale palace.
 
 ### Chosen and built so far (Hollow Crown 0.7.0, 2026-12-22)
 **The owner picked size C** (2026-12-22; their words to the lead session: "go with the wider valley and lower mountains"). The three form defaults were taken as they stood (highest peak y 300, winding 7 of 10; the camp count is not touched yet) and the three open questions were given their proposed answers for now (woods stay autumn, the Cauldron stays smaller, the Pillars stay smaller until the owner says to drop them). All can still be changed.
@@ -532,7 +555,7 @@ To change which piece a camp has: `CampBuild.Builder.piece` (pieces that take a 
 1. Stone bridges for the timber ones on the routes; lookouts up in the mountains.
 2. Mountains, step two (optional): sharper summit ridges, scree fans, taller waterfalls.
 3. Phase two, the castle, after its own choices.
-Still for the owner: the defaults in the table above; the five castle choices.
+Still for the owner: the defaults in the table above; in the castle, whether a fallen boss can be called back, replace-or-ruin, and where the three fights are.
 
 ## Claude's readings, confirmed by the owner on 2026-12-16
 These were filled in by Claude where the owner's answers left a gap or pulled two ways; the owner has confirmed them.
