@@ -1,5 +1,5 @@
 plugins { id 'java-library'; id 'net.neoforged.moddev' }
-version = '0.5.1'
+version = '0.5.2'
 group = 'com.hollowcrown'
 base { archivesName = 'hollow-crown-1.21.1-neoforge' }
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
@@ -44,6 +44,7 @@ neoForge {
             systemProperty 'hollowcrown.shots.fps', 'true'
             systemProperty 'hollowcrown.shots.only', (project.findProperty('only') ?: '').toString()
             systemProperty 'hollowcrown.shots.wait', (project.findProperty('wait') ?: '700').toString()
+            if (project.hasProperty('rd')) systemProperty 'hollowcrown.shots.rd', project.findProperty('rd').toString() // -Prd=12: the render distance at every view
             systemProperty 'hollowcrown.seed', (project.findProperty('seed') ?: '1').toString()
             jvmArgument '-Xmx8G'
             // -Pjfr=<file>: a Java Flight Recorder profile of the whole run (client and integrated server), read with

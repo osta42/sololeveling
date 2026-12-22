@@ -171,7 +171,10 @@ public class SystemLoadingOverlay extends LoadingOverlay {
       int tipA = Math.round(ta * tipFade);
       if (tipA > 4) {
          Component label = Component.translatable("loading.solo_leveling.tip");
-         Component tip = Component.translatable("loading.solo_leveling.tip." + (int)((this.firstTip + index) % TIPS));
+         // the keys as the hunter has bound them (QC 2026-12-21: the tips named the default keys)
+         Component tip = Component.translatable("loading.solo_leveling.tip." + (int)((this.firstTip + index) % TIPS), SoloLevelingClient.DODGE.getTranslatedKeyMessage(),
+            SoloLevelingClient.PARRY.getTranslatedKeyMessage(), SoloLevelingClient.STATUS.getTranslatedKeyMessage(), SoloLevelingClient.BOARD.getTranslatedKeyMessage(),
+            SoloLevelingClient.SKILL_SET.getTranslatedKeyMessage());
          int lineW = font.width(label) + 6 + font.width(tip);
          int tx = (w - lineW) / 2;
          g.drawString(font, label, tx, y + 16, Ui.alpha(Ui.GOLD, tipA), true);

@@ -60,7 +60,7 @@ panel, JEI skin, item tooltips, all skill and level-up effects, Spire exterior.
 | A10 | ugly | `Vitals` | Gold "+8" absorption figure on the gold absorption strip. | **Fixed, seen**. |
 | A11 | inconsistent | `StatusScreen` MP row | Could read "630 / 424" for a moment after a job change. | **Fixed**: shown value never exceeds the maximum. |
 | A12 | inconsistent | chat prefix | "[SYSTEM]" in two keys, "[System]" in 71. | **Fixed**. |
-| A13 | ugly | toasts | A long System box (over about 330 GUI px of text) spreads across the left trackers at scale 3. | Open: needs wrapping to two lines. |
+| A13 | ugly | toasts | A long System box (over about 330 GUI px of text) spreads across the left trackers at scale 3. | **Fixed** (2.34.3): text wider than 280 GUI px wraps to a second row and the box grows downward. **Seen** in `sl-toast-long-scale3.png`; the client test checks the width. |
 | A14 | ugly | recoloured vanilla screens | Leftovers: stone background and a stray pixel in the advancements and skill-tree windows, grey JEI arrows, green recipe-book button, dark empty flame and arrow in the furnace, white-on-black widget tooltips, yellow vanilla toast titles; vanilla toasts cover the level box. | Open: texture work. |
 | A15 | ugly | Job, Job pick, Work pages; Spire detail column on cleared floors | The lower third of the panel is empty. | Owner's call what goes there. |
 | A16 | nit | Status pages | Row cards 10 px wider than rules and buttons (Party, Job pick); REWARD row 5 px over; "MAX" off the cost column; passive bars read oddly beside "2 / 3"; tab names differ from page titles (QUEST/QUESTS, ARMS/WEAPON MASTERY, STATS/STATUS); list rows cut mid-glyph when scrolled; skill-bar key labels dim on grass; 3-digit cooldowns fill the slot. | Open. |
@@ -99,10 +99,10 @@ cycles, no duplicate ids, no overlapping icons. The faults are in what the quest
 | G4 | broken | exit | The session ended with exit code 1 and no "Stopping server": the game was killed or died while paused (the pause save had finished). No crash report. | Ask the owner what happened. |
 | G5 | ok | `spire/pack/jewelry_t4` | The log shows four missing `jewelry:unique_*` ids killing the floor-40 jewelry pool. The source and the installed 2.34.0 jar no longer name them. | Already fixed in 2.34.0; checked in the jar. |
 | G6 | broken | Species mod data | `species:tide_monk` is named in the `minecraft:aquatic` entity tag but not registered, so the whole tag fails to load: Impaling's bonus hits nothing, and three other tags fall with it. | Open: a small data fix in our pack (the tag entry marked optional). |
-| G7 | broken | Underground Worlds | `undergroundworlds:spider_cave` is an unreferenced biome key: Just Enough Resources' JEI plugin fails to start, and Ender Zoology and Mutant Monsters lose their generated data. | Open: look for a config or data fix. |
-| G8 | ugly | Born in Chaos (about 42 block models), Legendary Monsters cloud projectiles, Species pedestal | Models point at files that don't exist: these show as the purple and black missing model. | Open: list which blocks, then fix by resource override where cheap. |
+| G7 | broken | Underground Worlds | `undergroundworlds:spider_cave` is an unreferenced biome key: Just Enough Resources' JEI plugin fails to start, and Ender Zoology and Mutant Monsters lose their generated data. | Open. Seen only in the owner's own log (Puzzles Lib's data generation for Ender Zoology and Mutant Monsters fails on this key); it does **not** happen in the test copy, so it could not be chased here. |
+| G8 | ugly | Born in Chaos (about 42 block models), Legendary Monsters cloud projectiles, Species pedestal | Models point at files that don't exist: these show as the purple and black missing model. | Checked: the 41 Born in Chaos warnings are a leftover `"parent"` line in models that carry their own shapes, so those blocks draw normally. Six others (2 Alex's Caves plank models, 2 Going Underground items, a Silent Gear icon, one Born in Chaos block) were not looked at in game. |
 | G9 | broken | `solo_leveling-server.toml` | NeoForge reports it "is not correct. Correcting" at each start: some key is reset to its default every launch. | Open: find the key. |
-| G10 | nit | Quark | Stoneling and Toretoise are counted in the monster cap of every biome, the Crown's eight included. | Open: Quark config. |
+| G10 | nit | Quark | Stoneling and Toretoise are counted in the monster cap of every biome, the Crown's eight included. | No change: Quark adds these two as monster-cap spawns on purpose (they spawn in the dark underground). Left as it is. |
 | G11 | nit | recipes | `grimoireofgaia:gaiapedia` needs Patchouli (not in the pack); `farmersdelight:integration/silentgear/cutting/netherwood` is malformed. | Note. |
 | G12 | inconsistent | Stellarity | Turns off ImmediatelyFast's HUD batching and font atlas resizing (a frame-rate cost on the HUD); one dead void-fishing table. | Measure in J. |
 | G13 | inconsistent | owner's `options.txt` | Master volume is 0 (it was 1.0 on 12-18, 0 in both backups of 12-21), though sound mods were installed that night. Fresh Animations, its add-ons, Better Leaves and Low Shield are no longer in the active pack list. | Ask the owner whether both are intended. |
@@ -142,10 +142,10 @@ skills' costs, cooldowns and formulas agree between `docs/SKILLS.md` and the cod
 | H4 | inconsistent | lang 280, 290, 339, 575, 685, 130 | "Raid failed" on a gate; "rift" for a gate; "[SYSTEM]" where 70 lines say "[System]"; "the tower" for the Spire; "the Crown" where every other line says "the centre"; "Death 3 moves your gear". | **Fixed** in 82b2958. |
 | H5 | inconsistent | `META-INF/neoforge.mods.toml` | Said 2.33.1 while the jar was 2.34.0: the Mods screen showed the wrong version. | **Fixed** (2.34.1 in both). |
 | H6 | inconsistent | `Camps.java:684`, `Raids.java:80` | Camps and raids have no names of their own: "Pass Frost Edge Camp", "Ati Stoneworks", "Saintpalace". | Owner's call: names are creative (quiz). |
-| H7 | inconsistent | lang 801 `prompt.solo_leveling.gate.warning` | The wipe rule ("A wipe rewinds you and bars this rank") is written but never drawn in the prompt. | Open: draw it, wrapped. |
-| H8 | inconsistent | box headings | Six headings lack the "SYSTEM  -  X" form the other twenty use (DAILY QUEST, REWARD, JOB CHANGE, RANK TRIAL, RESTRICTED AREA, SYSTEM). | Open. |
+| H7 | inconsistent | lang 801 `prompt.solo_leveling.gate.warning` | The wipe rule ("A wipe rewinds you and bars this rank") is written but never drawn in the prompt. | **Fixed** (2.34.3): drawn under the clear rule in a warning red, wrapped to two rows; the panel is 22 px taller. **Seen** in `gate-prompt.png`. |
+| H8 | inconsistent | box headings | Six headings lack the "SYSTEM  -  X" form the other twenty use (DAILY QUEST, REWARD, JOB CHANGE, RANK TRIAL, RESTRICTED AREA, SYSTEM). | **Fixed** (2.34.3): all six now read "SYSTEM  -  X" (DAILY QUEST, REWARD, JOB CHANGE, RANK TRIAL, RESTRICTED AREA, SPIRE). Client test 333/0. |
 | H9 | inconsistent | names and units | Rank written three ways ("C-Rank", "RANK C", "rank C"); raid/dungeon, posture/stagger/footing, HP/health/hearts, creature/monster/foe used for the same things; time units mixed; British and American spelling mixed. | Open: one pass with a small glossary. |
-| H10 | nit | loading tips 0, 1, 5, 6, 7 | Key names are written into the text ("Left Alt", "Mouse 4"); wrong after a rebind. | Open. |
+| H10 | nit | loading tips 0, 1, 5, 6, 7 | Key names are written into the text ("Left Alt", "Mouse 4"); wrong after a rebind. | **Fixed** (2.34.3): the five tips name the keys as the hunter has bound them. Not seen on the loading screen itself (the test picture shows one tip). |
 | H11 | (owner) | originality | No names or lines from the manhwa's cast. Four distinctive terms from it are in the text: "DUNGEON BREAK", "RED GATE", "JOB CHANGE", and the mod's own display name "Solo Leveling System". | **Owner's pick (2026-12-21): keep all four.** |
 
 ### B, continued
@@ -153,8 +153,11 @@ skills' costs, cooldowns and formulas agree between `docs/SKILLS.md` and the cod
 |---|---|---|---|---|
 | B6 | ok | `:hollowcrown:runProofServer -Pseed=1` and `-Pseed=2` | All 16 sites inside the region (palace, pass, camps) have the same block hash in both seeds. | Checked 2026-12-21 15:33. |
 | B7 | ok | whole-pack pictures with the owner's shader | Valley forest, the Ember gate camp and the Verdant mouth camp read well under Complementary Unbound. The gate camp's path patches are scattered specks (B5 stands). | Looked at. |
-| B8 | open | the 28 camps, the stale `docs/shots/hollow-crown` pictures | Only three camps were looked at fresh in this pass. The pre-foliage pictures (`hc-far-*`, `hc-mtn-*`, `hc-valley-*`, lake, river, falls) and `hc-camps-pass-mouth` (taken from inside leaves) still need retaking. | Not done. |
+| B8 | open | the 28 camps, the stale `docs/shots/hollow-crown` pictures | Only three camps were looked at fresh in this pass. The pre-foliage pictures (`hc-far-*`, `hc-mtn-*`, `hc-valley-*`, lake, river, falls) and `hc-camps-pass-mouth` (taken from inside leaves) still need retaking. | **Done 2026-12-21**: all 28 camps retaken and looked at (three contact sheets); every camp is whole and stands on its ground. The 28 stored camp pictures and 9 region pictures in `docs/shots/hollow-crown` are replaced. Findings: B9, B10, B11. The `hc-far-*` pictures were not retaken (they need Distant Horizons in the picture run). |
 
+| B9 | broken | Frost mouth camp | The camp's mound was a bare square of grass cut out of the snow around it: the valley's surface code skipped the snow near a camp. | **Fixed** (Hollow Crown 0.5.2, `Land.valley`): the snow creeps over the mound; the camp's own build still clears its ring. **Seen** in a fresh picture. Proof seeds 1 and 2 identical. New chunks only. |
+| B10 | ugly | where Ember meets the valley (Ember mouth camp, `hc-env-valley-ember-edge`) | The ground is a per-block scatter of black, grey and brown blocks (soot, gravel, tuff, coarse dirt chosen block by block), which reads as static. A first try at patches a few blocks wide did not look better and was dropped. | Owner's call (art direction). |
+| B11 | nit | picture tool | Camp views now lift the camera out of trees (Pass mouth was taken from inside leaves). Region views need `-Pwait=700` or more: at 400 the far range is still loading and shows as a cut-off slab. `env-verdant-forest` still sits in a canopy. | Tool fixed for camps; noted. |
 ### C. Spire and raids
 | # | Severity | Where | What | State |
 |---|---|---|---|---|
@@ -171,7 +174,7 @@ skills' costs, cooldowns and formulas agree between `docs/SKILLS.md` and the cod
 ### E. Our other mods
 | # | Severity | Where | What | State |
 |---|---|---|---|---|
-| E1 | broken | Silent Gear Expansion grade tooltip frames | The six grade frames never showed: their selectors looked for "[S] " in the tooltip body, but Legendary Tooltips skips the first line, where that text is. | **Fixed** in 82b2958 (selectors match the "Grade S" and "System tier S" lines). **Not yet seen** in a whole-pack client: needs a tooltip picture with SGX loaded. |
+| E1 | broken | Silent Gear Expansion grade tooltip frames | The six grade frames never showed: their selectors looked for "[S] " in the tooltip body, but Legendary Tooltips skips the first line, where that text is. | **Fixed** in 82b2958 and **seen** in the whole pack (`hc-tooltips-grades.png` from `runPackShotsClient -Ponly=tooltips-grades`): six graded materials, six different frames, E grey to S gold. |
 | E2 | open | Silent Gear Expansion, Saint's Dragons, Arcane Glow, the Weapon Art slot | Not gone over in this pass beyond the log audit (no errors from them in the owner's session). | Not done. |
 
 ### I. Docs
@@ -179,12 +182,16 @@ skills' costs, cooldowns and formulas agree between `docs/SKILLS.md` and the cod
 causes). `docs/PROGRESS-LOG.md` has the entry. `docs/QUESTS.md` corrected (31 Wide World quests, the camp counter).
 `docs/PERFORMANCE.md` started.
 
+| E3 | nit | server self-test | The camp check ("the camp is secured and its fire lit") fails once the test world in `run/server/world` has been reused many times: a block is left where the fire goes. A fresh world passes (635/0, twice). | Rotate the world (`world-old-<time>`) when it happens; the test now logs what it found there. |
+
 ### J. Performance
-See `docs/PERFORMANCE.md`. Done: the server tick time (the lag), with its cause and fix. Not done: steady-state fps,
-the shader's cost, one-at-a-time costs of client mods, a target, the "Saving worlds" wait on a large world.
+See `docs/PERFORMANCE.md`. Done: the server tick time (the lag) with its cause and fix; steady frame rate with the shader on and off and at the
+owner's render distance; where the render thread's time goes. Finding: the game is limited by the graphics card, and
+Interactive Foliage's re-meshing is the one mod that stands out in forest (the owner's call, it changes the look).
+Not done: one-at-a-time costs of other client mods, a target, the "Saving worlds" wait on a large world.
 
 ## Waiting on the owner
-1. **Installed 2026-12-21 16:02** on the owner's yes: Solo Leveling 2.34.2, the Quark line, the corrected quest book (backup `backups/before-sl-2.34.2-quark-quests-20261221-1602`). Still to install: **2.34.3** (the raid families, a jar swap).
+1. **Installed 2026-12-21 16:02** on the owner's yes: Solo Leveling 2.34.2, the Quark line, the corrected quest book (backup `backups/before-sl-2.34.2-quark-quests-20261221-1602`). Still to install: **Solo Leveling 2.34.3** (raid families, wrapped System boxes, the gate prompt's wipe rule, headings, tips) and **Hollow Crown 0.5.2** (snow on the Frost mouth camp's mound; new chunks only). Both are jar swaps.
 2. F3: answered (sort raids into the families), done in 2.34.3.
 3. F5: answered (500 XP). **F6** still open: the Dragonlord set pays in two chapters (30,000 XP).
 4. H11: answered (keep the four terms).
@@ -195,8 +202,12 @@ the shader's cost, one-at-a-time costs of client mods, a target, the "Saving wor
 9. **G15**: the Modrinth folder is inside OneDrive. Move it out, or exclude it from sync?
 10. **G4**: what ended the 12:40 session (the log stops without a shutdown).
 11. Dragonkind: Dragonheart Alloy comes before Worldroot in the book, though its recipe needs Worldroot ingots.
+12. **Interactive Foliage**: its foliage re-meshing is the likely cause of the frame dips in forest (`docs/PERFORMANCE.md`). Keep, shorten its distance, or turn its GPU renderer off?
+13. **B10**: the scatter of single blocks where Ember meets the valley.
+14. **F11**: quest XP is multiplied by the meal and home XP boosts. Flat, or as it is?
 
 ## Not done in this pass
-B8 (all 28 camps and the stale pictures), C3 (Spire and raids played in the whole pack), D4 (graded gear in the
-balance run), E2 (SGX, Saint's Dragons, Arcane Glow), the rest of J, GUI scale 4 and 2560x1440, and the open
-rows above (A13, A14, A16, A17, F10, F11, G7, G8, G10, G12, H7 to H10).
+C3 (Spire and raids played in the whole pack), D4 (graded gear in the balance run; an S grade adds 60% to a gear
+piece's main stats, which the measurements do not include), E2 (SGX, Saint's Dragons, Arcane Glow beyond the log
+audit and the grade frames), the `hc-far-*` pictures, GUI scale 4 and 2560x1440, and the open rows above (A14, A16,
+A17, F10, G7, G12, H9).

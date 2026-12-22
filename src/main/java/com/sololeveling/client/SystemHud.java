@@ -30,6 +30,12 @@ final class SystemHud {
    private static int ticked;
    private static int boxRight;
    private static int boxBottom;
+   private static int boxW;
+
+   /** The width of the System box now on screen, 0 for none (the client test reads it). */
+   static int boxWidth() {
+      return boxRight == 0 ? 0 : boxW;
+   }
    private static final long SLIDE_OUT = 300L;
 
    /** One System box: a heading, the message and a smaller line under it. */
@@ -425,7 +431,22 @@ final class SystemHud {
 
    /** The first {@code count} letters of a line, its colours kept. */
    private static net.minecraft.util.FormattedCharSequence typed(Component text, int count) {
-      net.minecraft.util.FormattedCharSequence all = text.getVisualOrderText();
+      return typed(text.getVisualOrderText(), count);
+   }
+
+   /** The widest a System box's text may be before it wraps (GUI px). */
+   static final int MAX_TEXT = 280;
+
+   private static int length(net.minecraft.util.FormattedCharSequence row) {
+      int[] n = {0};
+      row.accept((index, style, codePoint) -> {
+         n[0]++;
+         return true;
+      });
+      return n[0];
+   }
+
+   private static net.minecraft.util.FormattedCharSequence typed(net.minecraft.util.FormattedCharSequence all, int count) {
       if (count <= 0) {
          return net.minecraft.util.FormattedCharSequence.EMPTY;
       }
@@ -454,9 +475,12 @@ final class SystemHud {
       Font font = mc.font;
       Message m = current;
       int icon = 24;
-      int textW = Math.max(font.width(m.heading()), Math.max(font.width(m.line()), font.width(m.detail())));
+      // a long line wraps to a second row instead of spreading the box over the trackers (QC 2026-12-21)
+      int textW = Math.min(MAX_TEXT, Math.max(font.width(m.heading()), Math.max(font.width(m.line()), font.width(m.detail()))));
       int w = Math.max(190, 8 + icon + 8 + textW + 10);
-      int h = 40;
+      int lineRows = Math.clamp(font.split(m.line(), MAX_TEXT).size(), 1, 2);
+      int detailRows = Math.clamp(font.split(m.detail(), MAX_TEXT).size(), 1, 2);
+      int h = 40 + 11 * (lineRows + detailRows - 2);
       int x = (g.guiWidth() - w) / 2;
       int restY = 10 + CombatHud.topOffset();
       int hiddenY = -h - 6;
@@ -495,9 +519,24 @@ final class SystemHud {
          float p = Math.clamp((t - SLIDE_IN) / 700.0F, 0.0F, 1.0F);
          line = Component.translatable("system.solo_leveling.level_up", m.countFrom() + Math.round((m.countTo() - m.countFrom()) * (1.0F - (1.0F - p) * (1.0F - p))));
       }
-      g.drawString(font, typed(line, typed - headLen), tx, y + 16, Ui.TEXT, false);
-      g.drawString(font, typed(m.detail(), typed - headLen - length(m.line())), tx, y + 27, Ui.DIM, false);
+      int ry = y + 16;
+      int before = headLen;
+      var rows = font.split(line, MAX_TEXT);
+      for (int i = 0; i < Math.min(lineRows, rows.size()); i++) {
+         g.drawString(font, typed(rows.get(i), typed - before), tx, ry, Ui.TEXT, false);
+         before += length(rows.get(i));
+         ry += 11;
+      }
+      ry = y + 16 + 11 * lineRows;
+      before = headLen + length(m.line());
+      rows = font.split(m.detail(), MAX_TEXT);
+      for (int i = 0; i < Math.min(detailRows, rows.size()); i++) {
+         g.drawString(font, typed(rows.get(i), typed - before), tx, ry, Ui.DIM, false);
+         before += length(rows.get(i));
+         ry += 11;
+      }
       boxRight = x + w;
+      boxW = w;
       boxBottom = y + h;
       // time left, as a line along the bottom edge
       float left = 1.0F - Math.clamp((float)(t - SLIDE_IN) / stay(m), 0.0F, 1.0F);

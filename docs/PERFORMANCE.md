@@ -68,13 +68,33 @@ the time.
 | Ember gate camp | 42 avg, 16 worst | 60 avg, 26 worst |
 | Verdant mouth camp | 24 avg, 11 worst | 67 avg, 18 worst |
 
-Not yet done, in order:
-1. Steady-state fps: the same views after the terrain has finished generating (longer wait, second visit).
-2. The same with the shader off, to put a number on what Complementary Unbound costs. Any change to the shader or its
-   settings is the owner's choice and needs before and after pictures.
-3. One-at-a-time costs of the heavy client mods; Stellarity switches off ImmediatelyFast's HUD batching and font atlas
-   resizing (QC report G12).
-4. A frame rate target, chosen by the owner.
+### Steady frame rate (2026-12-21 evening, 2.34.3, terrain loaded, 45 s at each view, second half averaged)
+The game runs with vsync and a 120 fps cap, so 105 to 115 means "at the cap".
+
+| View | Shader on, 32 chunks | Shader off, 32 chunks | Shader on, 12 chunks (the owner's setting) |
+|---|---|---|---|
+| Valley forest, on the ground | 45 avg, 17 worst | 67 avg, 29 worst | 67 avg, 28 worst |
+| Valley from above | 106 avg, 67 worst | 113 avg, 104 worst | not run |
+| Ember crater | 110 avg, 90 worst | 114 avg, 108 worst | not run |
+| Verdant forest, on the ground | not run | not run | 93 avg, 78 worst |
+| Ember gate camp | not run | not run | 98 avg, 70 worst |
+
+What this says:
+- At the owner's own settings (shader on, 12 chunks) the built world runs at 67 to 98 fps once the terrain is loaded.
+  The low figures of the earlier table were taken while new terrain was still generating.
+- Complementary Unbound costs about a third of the frame rate in dense forest (67 to 45 at 32 chunks) and little in
+  open country, where the game sits at the cap either way.
+- The dense valley forest is the heaviest place with or without the shader, and it has the only bad dips (17 to 29).
+- Where the render thread's time goes in the forest (90 samples over 3 views): most samples are inside the graphics
+  driver or waiting for the next frame, so the game is limited by the graphics card, not by one slow mod. The one
+  mod that stands out is **Interactive Foliage 2.3.1**: its `GpuFoliageRenderer.rebuild` re-meshes foliage on the
+  render thread and is in about 15 of 90 samples; that is the likely source of the dips in forest. Its settings
+  (`config/mc2_interactivefoliage.json`: `gpuDistance` "adaptive", waving foliage and leaves on) change how the
+  world looks, so they are the owner's choice. Xaero's World Map and Serene Seasons colour lookups show up in 4 to
+  5 samples each: small.
+
+Still not done: one-at-a-time costs of other client mods (ImmediatelyFast's HUD batching, QC report G12), a frame
+rate target chosen by the owner, and the "Saving worlds" wait on a large world.
 
 ## "Saving worlds" on exit
 One second in all four test runs. Those worlds are small and sit in a plain folder. The owner's Modrinth profile, with
