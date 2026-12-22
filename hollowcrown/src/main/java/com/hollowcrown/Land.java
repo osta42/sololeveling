@@ -25,9 +25,9 @@ public final class Land {
    /** Inside this distance low ground is the valley's; outside it, the Greywaste's. */
    public static final int VALLEY_GROUND = 1150;
 
-   public static final int B_GREYWASTE = 0, B_RANGE = 1, B_VALLEY = 2, B_AMBER = 3, B_CRIMSON = 4, B_FROST = 5, B_EMBER = 6, B_VERDANT = 7;
+   public static final int B_GREYWASTE = 0, B_RANGE = 1, B_VALLEY = 2, B_AMBER = 3, B_CRIMSON = 4, B_FROST = 5, B_EMBER = 6, B_VERDANT = 7, B_MEADOW = 8;
    /** The region's biomes, by the numbers above. They carry the colours of grass, leaves, sky and fog. */
-   public static final String[] BIOMES = {"greywaste", "range", "valley", "valley_amber", "valley_crimson", "frost", "ember", "verdant"};
+   public static final String[] BIOMES = {"greywaste", "range", "valley", "valley_amber", "valley_crimson", "frost", "ember", "verdant", "meadow"};
 
    private Land() {
    }
@@ -91,6 +91,9 @@ public final class Land {
       }
       if ((long) x * x + (long) z * z >= (long) VALLEY_GROUND * VALLEY_GROUND) {
          return B_GREYWASTE;
+      }
+      if ((long) x * x + (long) z * z > (long) (Region.PALACE + 2) * (Region.PALACE + 2) && Flora.woods(x, z) <= 0.02) {
+         return B_MEADOW; // straw gold, against the forest floor's orange gold
       }
       double a = autumn(x, z);
       return a < -0.12 ? B_VALLEY : a > 0.14 ? B_CRIMSON : B_AMBER;
@@ -218,6 +221,10 @@ public final class Land {
       // under the snow line: frost-shattered ground, thin cold turf, the first drifts
       if (drop <= 2) {
          double n = Terrain.fbm(x / 12.0, z / 12.0, 219, 2);
+         if (rise >= 3) {
+            s.set(x, top, z, Terrain.noise(x / 6.0, z / 6.0, 88) > -0.1 ? Mat.GRAVEL : Mat.COBBLE); // scree under the faces
+            return;
+         }
          double patch = Terrain.noise(x / 15.0, z / 15.0, 220) + (top - line) / 45.0;
          if (patch > 0.15) {
             s.set(x, top, z, Mat.SNOW);
@@ -225,13 +232,11 @@ public final class Land {
                snowLayers(s, g, at, x, z, top, rise);
             }
          } else if (drop <= 1) {
-            s.set(x, top, z, n > 0.3 ? Mat.GRAVEL : n < -0.35 ? Mat.COARSE : n < 0.05 ? Mat.GRASS : Mat.STONE);
-            if (n < 0.05 && n >= -0.35) {
+            // alpine meadow on the level shelves: turf, short grass and mountain flowers
+            s.set(x, top, z, n > 0.42 ? Mat.GRAVEL : n < -0.4 ? Mat.COARSE : n < 0.24 ? Mat.GRASS : Mat.STONE);
+            if (n < 0.24 && n >= -0.4) {
                s.set(x, top - 1, z, Mat.DIRT);
-               double u = unit(x, z, 151);
-               if (u < 0.12) {
-                  s.set(x, top + 1, z, u < 0.08 ? Mat.SHORT_GRASS : Mat.FERN);
-               }
+               plant(s, x, top + 1, z, alpine(x, z, unit(x, z, 151)));
             }
          } else {
             s.set(x, top, z, n > 0 ? Mat.GRAVEL : Mat.COBBLE);
@@ -251,15 +256,29 @@ public final class Land {
       }
    }
 
+   /** Frost's rock changes with height: dark at the foot, grey in the middle, pale near the top under the snow. */
    private static int frostRock(int x, int y, int z, int strata) {
       int band = Math.floorMod(y + strata, 23);
+      double w = Terrain.noise(x / 13.0, z / 13.0 + y / 9.0, 87);
+      double e = y + 14 * Terrain.noise(x / 45.0, z / 45.0, 261);
+      if (e < 150) {
+         return band < 2 ? Mat.TUFF : w > 0.5 ? Mat.COBBLED_DEEPSLATE : Mat.DEEPSLATE;
+      }
+      if (e < 180) {
+         return band < 2 || w < -0.2 ? Mat.TUFF : w > 0.45 ? Mat.COBBLED_DEEPSLATE : Mat.STONE;
+      }
       if (band < 2) {
          return Mat.TUFF; // dark seams
       }
       if (band == 11 || band == 12) {
-         return Mat.ANDESITE;
+         return e > 390 ? Mat.DIORITE : Mat.ANDESITE;
       }
-      double w = Terrain.noise(x / 13.0, z / 13.0 + y / 9.0, 87);
+      if (e > 420) {
+         return w > 0.5 ? Mat.CALCITE : w < -0.5 ? Mat.ANDESITE : Mat.DIORITE;
+      }
+      if (e > 345) {
+         return w > 0.45 ? Mat.DIORITE : w < -0.5 ? Mat.STONE : Mat.ANDESITE;
+      }
       if (y > 330) {
          // rime and old ice in patches high up
          double rime = Terrain.noise(x / 9.0 + y / 6.0, z / 9.0, 222) + (y - 420) / 160.0;
@@ -341,7 +360,8 @@ public final class Land {
       for (int d = 0; d <= shown(drop); d++) {
          int y = top - d, band = Math.floorMod(y + strata, 21);
          double moss = Terrain.noise(x / 7.0 + y / 5.0, z / 7.0, 242) + 0.3 * Terrain.noise(x / 31.0, z / 31.0, 243) + lush - 0.9;
-         int mat = band < 2 ? Mat.ANDESITE : band == 12 ? Mat.TUFF : Terrain.noise(x / 13.0, z / 13.0 + y / 9.0, 87) > 0.55 ? Mat.COBBLE : Mat.STONE;
+         double w = Terrain.noise(x / 13.0, z / 13.0 + y / 9.0, 87);
+         int mat = band < 2 ? Mat.TUFF : band == 12 ? Mat.DEEPSLATE : w > 0.55 ? Mat.COBBLE : w < -0.35 ? Mat.TUFF : y < 150 && w < 0.1 ? Mat.COBBLED_DEEPSLATE : Mat.STONE;
          s.set(x, y, z, moss > 0.45 ? Mat.MOSS : moss > 0.05 ? Mat.MOSSY_COBBLE : mat);
       }
       boolean green = unit(x, z, 244) < lush * 1.3;
@@ -382,7 +402,12 @@ public final class Land {
       for (int d = 0; d <= shown(drop); d++) {
          int y = top - d, band = Math.floorMod(y + strata, 29);
          double w = Terrain.noise(x / 13.0, z / 13.0 + y / 9.0, 87);
-         s.set(x, y, z, band < 3 ? Mat.ANDESITE : band == 14 || band == 15 ? Mat.TUFF : w > 0.55 ? Mat.COBBLE : w < -0.62 ? Mat.ANDESITE : Mat.STONE);
+         // pale "royal" stone, so the Pass echoes the palace: diorite faces, white calcite seams, grey bands; darker at the foot
+         int mat = band < 3 ? Mat.ANDESITE : band == 14 || band == 15 ? Mat.CALCITE : w > 0.5 ? Mat.STONE : w < -0.55 ? Mat.ANDESITE : Mat.DIORITE;
+         if (y + 12 * Terrain.noise(x / 45.0, z / 45.0, 261) < 138) {
+            mat = band < 3 ? Mat.TUFF : w > 0.3 ? Mat.ANDESITE : Mat.STONE;
+         }
+         s.set(x, y, z, mat);
       }
       if (drop > 2) {
          return;
@@ -396,12 +421,22 @@ public final class Land {
          s.set(x, top, z, turf > 0.4 || n > 0 ? Mat.GRASS : Mat.COARSE);
          s.set(x, top - 1, z, Mat.DIRT);
          double u = unit(x, z, 151);
-         plant(s, x, top + 1, z, u < 0.16 ? Mat.SHORT_GRASS : u < 0.2 ? Mat.FERN : u < 0.22 ? -Mat.TALL_GRASS : 0);
+         plant(s, x, top + 1, z, alpine(x, z, u));
       } else if (rise >= 2) {
          s.set(x, top, z, n > -0.2 ? Mat.GRAVEL : Mat.COBBLE);
       } else {
-         s.set(x, top, z, n > 0.45 ? Mat.GRAVEL : n < -0.45 ? Mat.COBBLE : n > 0.1 ? Mat.TUFF : Mat.STONE);
+         s.set(x, top, z, n > 0.45 ? Mat.GRAVEL : n < -0.45 ? Mat.ANDESITE : n > 0.1 && n < 0.18 ? Mat.CALCITE : n > 0.1 ? Mat.STONE : Mat.DIORITE);
       }
+   }
+
+   /** Mountain turf: short grass, and flowers in drifts on the level shelves under the snow line. */
+   private static int alpine(int x, int z, double u) {
+      double drift = Terrain.noise(x / 19.0, z / 19.0, 262);
+      if (u < 0.3 * Terrain.smooth(0.2, 0.7, Math.abs(drift))) {
+         double kind = Terrain.noise(x / 60.0, z / 60.0, 263);
+         return drift > 0 ? (kind > 0 ? Mat.CORNFLOWER : Mat.AZURE_BLUET) : kind > 0 ? Mat.OXEYE : Mat.ALLIUM;
+      }
+      return u < 0.5 ? Mat.SHORT_GRASS : u < 0.56 ? Mat.FERN : 0;
    }
 
    // ---- the valley ----
@@ -472,15 +507,53 @@ public final class Land {
                : u < 0.241 && mat == Mat.PODZOL ? Mat.RED_MUSHROOM : u < 0.247 ? Mat.SWEET_BERRY : u < 0.2476 ? Mat.PUMPKIN : 0;
          plant(s, x, top + 1, z, mat == Mat.COARSE && plant != 0 ? (u < 0.02 ? Mat.DEAD_BUSH : 0) : plant);
       } else {
-         // meadow: long golden grass, flowers in drifts
-         s.set(x, top, z, n < -0.56 ? Mat.COARSE : Mat.GRASS);
-         if (n >= -0.56) {
-            double flowers = Terrain.noise(x / 15.0, z / 15.0, 153);
-            int plant = u < 0.3 ? Mat.SHORT_GRASS : u < 0.42 ? -Mat.TALL_GRASS : u < 0.45 ? Mat.FERN
-                  : u < 0.5 && flowers > 0.5 ? Mat.OXEYE : u < 0.5 && flowers < -0.55 ? Mat.DANDELION : u < 0.47 && Math.abs(flowers) < 0.05 ? Mat.POPPY : 0;
-            plant(s, x, top + 1, z, plant);
-         }
+         meadow(s, x, z, top, n, u, woods);
       }
+   }
+
+   /**
+    * Open meadow (redesigned 2026-12-21): thick straw-gold grass, and flowers in broad drifts with one colour leading
+    * each meadow: red, blue, white, purple or gold.
+    */
+   private static void meadow(Sink s, int x, int z, int top, double n, double u, double woods) {
+      // rock breaks through on the knolls' crowns
+      if (Terrain.knoll(x, z) + 0.2 * Terrain.noise(x / 6.0, z / 6.0, 176) > 0.9) {
+         s.set(x, top, z, n > 0.2 ? Mat.MOSSY_COBBLE : n < -0.25 ? Mat.ANDESITE : Mat.STONE);
+         if (u < 0.3) {
+            s.set(x, top + 1, z, Mat.MOSS_CARPET);
+         }
+         return;
+      }
+      if (n < -0.62) {
+         s.set(x, top, z, Mat.COARSE);
+         return;
+      }
+      s.set(x, top, z, Mat.GRASS);
+      // a drift is thick at its heart and thins out
+      double thick = Terrain.smooth(-0.05, 0.65, Terrain.noise(x / 38.0, z / 38.0, 153) + 0.3 * Terrain.noise(x / 11.0, z / 11.0, 172));
+      double f = unit(x, z, 174);
+      if (f < 0.46 * thick) {
+         // two colours meet only where their drifts touch
+         double hue = Terrain.fbm(x / 260.0, z / 260.0, 171, 2) + 0.05 * Terrain.noise(x / 9.0, z / 9.0, 177);
+         double second = Terrain.noise(x / 13.0, z / 13.0, 178);
+         int flower;
+         if (hue < -0.27) {
+            flower = second > 0.25 ? Mat.ORANGE_TULIP : second < -0.4 ? Mat.RED_TULIP : Mat.POPPY;
+         } else if (hue < -0.09) {
+            flower = second > 0.45 ? Mat.OXEYE : Mat.CORNFLOWER;
+         } else if (hue < 0.09) {
+            flower = second > 0.3 ? Mat.AZURE_BLUET : second < -0.45 ? Mat.LILY_VALLEY : Mat.OXEYE;
+         } else if (hue < 0.27) {
+            flower = second > 0.35 && f < 0.1 * thick ? -Mat.LILAC : Mat.ALLIUM;
+         } else {
+            flower = second > 0.35 && f < 0.08 * thick ? -Mat.SUNFLOWER : Mat.DANDELION;
+         }
+         plant(s, x, top + 1, z, flower);
+         return;
+      }
+      // tall grass in the lee of the swells, ferns at the wood's edge
+      double lee = Terrain.noise(x / 23.0, z / 23.0, 173);
+      plant(s, x, top + 1, z, u < 0.46 ? Mat.SHORT_GRASS : u < (lee > 0.1 ? 0.76 : 0.56) ? -Mat.TALL_GRASS : woods > -0.07 && u < 0.84 ? Mat.FERN : 0);
    }
 
    // ---- the Greywaste ----

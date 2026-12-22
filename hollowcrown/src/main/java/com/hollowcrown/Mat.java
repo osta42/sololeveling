@@ -61,6 +61,11 @@ public final class Mat {
    /** A lit campfire with a tall column of smoke, sunk in the ground. */
    public static final int VENT = def("campfire", PLAIN, 0xE0862A);
    public static final int COARSE_GRAVEL = def("dead_fire_coral_block", PLAIN, 0x837B77), STONE_BUTTON = def("stone_button", PLANT, 0x7D7D7D);
+   // meadow and mountain flowers (2026-12-21 redesign)
+   public static final int AZURE_BLUET = def("azure_bluet", PLANT, 0xE8ECEC), RED_TULIP = def("red_tulip", PLANT, 0xD9352B), ORANGE_TULIP = def("orange_tulip", PLANT, 0xE8842B);
+   public static final int LILY_VALLEY = def("lily_of_the_valley", PLANT, 0xF2F5F0);
+   public static final int LILAC = def("lilac", LOWER, 0xB48AC8), LILAC_TOP = def("lilac", UPPER, 0xB48AC8);
+   public static final int SUNFLOWER = def("sunflower", LOWER, 0xF2C230), SUNFLOWER_TOP = def("sunflower", UPPER, 0xF2C230);
    // stand-ins inside a shape: Flora swaps them for the region's own rock and cover
    public static final int ROCK_A = def(null, PLAIN, 0x808080), ROCK_B = def(null, PLAIN, 0x707070), ROCK_C = def(null, PLAIN, 0x909090), COVER = def(null, CARPET, 0xC0C0C0);
 

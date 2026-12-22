@@ -12,9 +12,25 @@ public final class Flora {
    private Flora() {
    }
 
-   /** Above 0 the valley is wooded, below it open meadow. */
+   /**
+    * Above 0 the valley is wooded, below it open meadow. Redesigned 2026-12-21: fewer and larger meadows, placed for a
+    * reason: water meadows along the rivers and lake shores, open downs across the middle of the valley; the higher
+    * ground towards the mountains keeps its woods.
+    */
    public static double woods(int x, int z) {
-      return Terrain.fbm(x / 95.0, z / 95.0, 93, 2) + 0.12;
+      double r = Math.sqrt((double) x * x + (double) z * z);
+      double w = 0.8 * Terrain.fbm(x / 330.0, z / 330.0, 95, 2) + 0.2 * Terrain.fbm(x / 70.0, z / 70.0, 93, 2) + 0.1;
+      w += 0.3 * Terrain.smooth(620, 790, r);
+      if (r < Region.RANGE_INNER + 80) {
+         double wet = 1 - Terrain.smooth(10, 95, Terrain.shore(x, z));
+         if (wet > 0) {
+            w -= 0.6 * wet * Terrain.smooth(-0.35, 0.1, Terrain.noise(x / 210.0, z / 210.0, 96));
+         }
+      }
+      for (int[] ring : Terrain.RINGS) {
+         w -= 0.6 * (1 - Terrain.smooth(26, 64, Math.hypot(x - ring[0], z - ring[1]))); // the standing stones stand in the open
+      }
+      return w;
    }
 
    private static final int[] ROCK_VALLEY = {Mat.STONE, Mat.MOSSY_COBBLE, Mat.ANDESITE, Mat.MOSS_CARPET};
@@ -80,6 +96,13 @@ public final class Flora {
       if (nx * nx + nz * nz < (long) (Region.PALACE - 40) * (Region.PALACE - 40)) {
          return; // the palace grounds are the palace's
       }
+      // the meadows' standing stones, at their fixed places
+      for (int i = 0; i < Terrain.RINGS.length; i++) {
+         int[] ring = Terrain.RINGS[i];
+         if (Math.abs(ring[0] - ground.x0 - 8) < 28 && Math.abs(ring[1] - ground.z0 - 8) < 28) {
+            set(ground, sink, Trees.STONE_RING[i % Trees.STONE_RING.length], ring[0], ring[1], Terrain.height(ring[0], ring[1]), 0, false, ROCK_VALLEY);
+         }
+      }
       scatter(ground, sink, 58, 26, 500, Flora::giant);
       scatter(ground, sink, 17, 15, 501, Flora::grown);
       scatter(ground, sink, 8, 9, 502, Flora::young);
@@ -110,6 +133,9 @@ public final class Flora {
             if (Camps.near(x, z, 9 + clear) || Terrain.trail(x, z) < 3 + clear) {
                continue;
             }
+            if (nearRing(x, z, 13 + clear)) {
+               continue;
+            }
             if (spot.valley && spot.r < Region.RANGE_INNER + 80 && Terrain.shore(x, z) < 2 + clear) {
                continue;
             }
@@ -125,6 +151,15 @@ public final class Flora {
             set(ground, sink, shape, x, z, spot.ground(), spot.h >>> 4 & 3, (spot.h >>> 6 & 1) == 1, rock);
          }
       }
+   }
+
+   private static boolean nearRing(int x, int z, int reach) {
+      for (int[] ring : Terrain.RINGS) {
+         if (Math.abs(x - ring[0]) <= reach && Math.abs(z - ring[1]) <= reach) {
+            return true;
+         }
+      }
+      return false;
    }
 
    /** Sets a shape down, turned and mirrored; only the blocks that fall in this chunk. */
@@ -176,13 +211,25 @@ public final class Flora {
       return Terrain.smooth(0.4, 0.68, Terrain.strength(s.x, s.z, Terrain.T_VERDANT)) * Terrain.clamp(0.75 + 0.6 * Terrain.fbm(s.x / 70.0, s.z / 70.0, 411, 2));
    }
 
+   /** True inside an aspen copse: tight stands of five to nine trees out in the meadows. */
+   private static boolean copse(int x, int z) {
+      return Terrain.noise(x / 30.0, z / 30.0, 175) > 0.5;
+   }
+
    /** The rare giants and crags, a long way apart. */
    private static Trees.Shape giant(Spot s) {
       double u = s.roll(0);
       if (!s.rocky) {
          if (s.valley) {
             double w = woods(s.x, s.z);
-            return w > 0.1 && u < 0.5 ? s.of(Trees.AUTUMN_GIANT) : w < -0.05 && u < 0.12 ? s.of(Trees.OUTCROP) : null;
+            if (w > 0.1) {
+               return u < 0.5 ? s.of(Trees.AUTUMN_GIANT) : null;
+            }
+            // in the meadows a lone old oak stands on a knoll; crags are rare
+            if (w < -0.08) {
+               return Terrain.knoll(s.x, s.z) > 0.3 ? (u < 0.3 ? s.of(Trees.AUTUMN_GIANT) : u < 0.65 ? s.of(Trees.AUTUMN_OAK_OLD) : null) : u < 0.05 ? s.of(Trees.OUTCROP) : null;
+            }
+            return null;
          }
          return u < 0.2 ? s.of(Trees.DEAD_BIG) : u < 0.32 ? s.of(Trees.OUTCROP) : null;
       }
@@ -200,6 +247,13 @@ public final class Flora {
       if (!s.rocky) {
          if (s.valley) {
             double w = woods(s.x, s.z);
+            if (w < -0.04) {
+               // open meadow: aspen copses, a slab of rock on a knoll
+               if (copse(s.x, s.z)) {
+                  return v < 0.6 ? s.of(Trees.ASPEN) : null;
+               }
+               return u > 0.9 && Terrain.knoll(s.x, s.z) > 0.55 ? s.of(Trees.SLAB) : u > 0.99 ? s.of(Trees.BOULDER_BIG) : null;
+            }
             if (u > Terrain.clamp(0.2 + 2.2 * w)) {
                return w < 0 && u > 0.985 ? s.of(Trees.BOULDER_BIG) : null;
             }
@@ -244,7 +298,14 @@ public final class Flora {
       if (!s.rocky) {
          if (s.valley) {
             double w = woods(s.x, s.z);
-            if (u > Terrain.clamp(0.12 + 1.5 * w)) {
+            if (w < -0.04) {
+               if (copse(s.x, s.z)) {
+                  return v < 0.4 ? s.of(Trees.ASPEN) : v < 0.8 ? s.of(Trees.ASPEN_YOUNG) : null;
+               }
+               return u > 0.992 ? s.of(Trees.BOULDER) : u > 0.98 ? s.of(Trees.LOG_OAK) : null;
+            }
+            // the wood's edge is feathered: young trees step out into the grass
+            if (u > Terrain.clamp(0.12 + 1.5 * w) + (w < 0.03 ? 0.1 : 0)) {
                return w < 0 && u > 0.985 ? s.of(Trees.BOULDER) : null;
             }
             double edge = Terrain.smooth(640, 800, s.r);
@@ -297,6 +358,9 @@ public final class Flora {
             double w = woods(s.x, s.z);
             if (Terrain.theme(s.x, s.z) == Terrain.T_EMBER && s.r > 720) {
                return u < 0.02 ? s.of(Trees.PEBBLE) : null;
+            }
+            if (Math.abs(w) < 0.07 && u < 0.2) {
+               return s.of(Trees.AUTUMN_BUSH); // bushes along the wood's edge
             }
             return u < 0.1 * Terrain.clamp(0.3 + 2 * w) ? s.of(Trees.AUTUMN_BUSH) : u > 0.985 ? s.of(Trees.STUMP_OAK) : u > 0.965 ? s.of(Trees.PEBBLE) : null;
          }

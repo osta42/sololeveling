@@ -54,6 +54,8 @@ public final class Trees {
    public static final Shape[] DEAD_SMALL, DEAD, DEAD_BIG, DEAD_BROKEN, CHARRED, CHARRED_BIG;
    public static final Shape[] LOG_SPRUCE, LOG_OAK, LOG_DEAD, LOG_CHARRED, LOG_JUNGLE, STUMP_OAK, STUMP_DEAD;
    public static final Shape[] PEBBLE, BOULDER, BOULDER_BIG, OUTCROP, ICE_SHARDS, BASALT_COLUMNS;
+   /** The meadows' landmarks (2026-12-21 redesign): rings of rough standing stones, low slabs of rock on the knolls. */
+   public static final Shape[] STONE_RING, SLAB;
 
    /** Every shape with a name, for the tools' design sheets. */
    public static final Map<String, Shape[]> ALL = new java.util.LinkedHashMap<>();
@@ -114,6 +116,9 @@ public final class Trees {
       OUTCROP = add("outcrop", many(4, s += 10, (r, i) -> outcrop(r, 5 + i, 7 + i * 3)));
       ICE_SHARDS = add("ice shards", many(5, s += 10, (r, i) -> shards(r, 3 + i * 2, 3 + i % 3, Mat.PACKED_ICE, Mat.BLUE_ICE)));
       BASALT_COLUMNS = add("basalt columns", many(5, s += 10, (r, i) -> columns(r, 2.5 + i * 0.7, 3 + i * 1.5)));
+
+      STONE_RING = add("standing stones", many(3, s += 10, (r, i) -> stoneRing(r, 7 + i, 9 + i)));
+      SLAB = add("rock slab", many(4, s += 10, (r, i) -> boulder(r, 2.8 + i * 0.5, 0.9, 2.0 + (i % 2) * 0.7)));
    }
 
    private Trees() {
@@ -740,6 +745,53 @@ public final class Trees {
    }
 
    /** A crag standing out of the ground: several leaning lumps of rock stacked into ledges. */
+   /**
+    * A ring of rough standing stones round a low slab: no two alike, the tall ones thick at the foot, one or two
+    * broken short and one fallen outward. Every stone follows the ground it stands on.
+    */
+   private static Shape stoneRing(Random rnd, int radius, int count) {
+      B b = new B(rnd);
+      double turn = b.r() * Math.PI * 2;
+      int fallen = rnd.nextInt(count);
+      for (int i = 0; i < count; i++) {
+         double a = turn + i * 2 * Math.PI / count + (b.r() - 0.5) * 0.2;
+         int x = (int) Math.round(Math.cos(a) * radius), z = (int) Math.round(Math.sin(a) * radius);
+         boolean alongX = Math.abs(Math.cos(a)) > Math.abs(Math.sin(a));
+         // the broad face looks at the middle
+         int sx = alongX ? 0 : 1, sz = alongX ? 1 : 0;
+         if (i == fallen) {
+            int ox = alongX ? (int) Math.signum(Math.cos(a)) : 0, oz = alongX ? 0 : (int) Math.signum(Math.sin(a));
+            for (int k = 0; k < 5; k++) {
+               b.hard(x + ox * k, 0, z + oz * k, k == 0 ? Mat.ROCK_B : Mat.ROCK_A);
+               if (k < 4) {
+                  b.hard(x + ox * k + sx, 0, z + oz * k + sz, k % 2 == 0 ? Mat.ROCK_B : Mat.ROCK_A);
+               }
+            }
+            continue;
+         }
+         int h = b.r() < 0.2 ? 2 : 4 + rnd.nextInt(4);
+         int ix = alongX ? -(int) Math.signum(Math.cos(a)) : 0, iz = alongX ? 0 : -(int) Math.signum(Math.sin(a));
+         for (int y = 0; y < h; y++) {
+            int mat = y == 0 || y == 1 && b.r() < 0.5 ? Mat.ROCK_B : b.r() < 0.18 ? Mat.ROCK_C : Mat.ROCK_A;
+            b.hard(x, y, z, mat);
+            if (y < Math.max(1, h * 0.75)) {
+               b.hard(x + sx, y, z + sz, mat);
+            }
+            if (h >= 6 && y < h * 0.4) {
+               b.hard(x + ix, y, z + iz, mat);
+               b.hard(x + ix + sx, y, z + iz + sz, mat);
+            }
+         }
+      }
+      for (int dx = -1; dx <= 1; dx++) {
+         for (int dz = 0; dz <= 1; dz++) {
+            b.hard(dx, 0, dz, dx == 0 ? Mat.ROCK_A : Mat.ROCK_B);
+         }
+      }
+      cover(b, 0.3);
+      return new Shape(b, true);
+   }
+
    private static Shape outcrop(Random rnd, int radius, int h) {
       B b = new B(rnd);
       int salt = rnd.nextInt(1000);

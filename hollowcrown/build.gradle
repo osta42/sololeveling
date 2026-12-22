@@ -1,5 +1,5 @@
 plugins { id 'java-library'; id 'net.neoforged.moddev' }
-version = '0.5.2'
+version = '0.6.0'
 group = 'com.hollowcrown'
 base { archivesName = 'hollow-crown-1.21.1-neoforge' }
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
@@ -52,6 +52,17 @@ neoForge {
             if (project.hasProperty('jfr')) {
                 jvmArgument "-XX:StartFlightRecording=filename=${project.findProperty('jfr')},settings=profile,dumponexit=true"
             }
+        }
+        // The mountains and meadow: views of the four ranges and the valley.s meadows, run/shots/screenshots/hc-mm-*.png.
+        //   gradle --offline :hollowcrown:runTerrainShotsClient   (-Ponly=mm-frost: just those views)
+        terrainShotsClient {
+            client()
+            gameDirectory = project.file('run/shots')
+            systemProperty 'hollowcrown.terrainshots', 'true'
+            systemProperty 'hollowcrown.shots.only', (project.findProperty('only') ?: '').toString()
+            systemProperty 'hollowcrown.shots.wait', (project.findProperty('wait') ?: '600').toString()
+            systemProperty 'hollowcrown.seed', (project.findProperty('seed') ?: '1').toString()
+            jvmArgument '-Xmx6G'
         }
         // The fog wall's test run: views of the wall from outside, inside and within, the push-back and the lifting.
         // Pictures run/shots/screenshots/hc-fog-*.png, "[fog test]" lines in the log.
