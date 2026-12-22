@@ -481,6 +481,8 @@ What the references say, and what was built from each (sources: the WesterosCraf
 - *Vaults, not flat ceilings, in great halls.* Every pillar in the keep flares into the ceiling; ribs run to an amethyst boss; banners hang on the pillars; the chapel has an organ and a raised altar; the grand hall has two hearths.
 - How: the Citadel now gives blocks their block entities the way the game's own worldgen does (a placeholder tag the chunk fills in), so beds, banners, barrels, lecterns, brewing stands and campfires are real.
 
+**How the Citadel plays (owner 2026-12-22):** "just an open dungeon where we clear floor by floor room by room and then boss to boss". No locked ways up, no forced route: every door is open, the rooms hold enemies, and the bosses are met on the way (causeway, courtyard, throne room, and any more the owner adds). Not built yet; which enemies fill the rooms is the owner's pick.
+
 **Not built yet:** the three fights; loot; doors on the keep, towers and outer doorways (open arches); block-entity furniture (real beds, chests, bells, banners) because the land is written straight into the chunk.
 
 ### Chosen and built so far (Hollow Crown 0.7.0, 2026-12-22)
