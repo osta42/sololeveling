@@ -471,6 +471,16 @@ The owner sent a concept sheet ("Medical Castle") and a written brief ("Blacktho
 - Added: double dark-oak doors on every wing room, a raised portcullis in the gate, a sheerer crag with ledges and dark spruces on it and round its foot, a pinnacle on every corner of every block, sills and hoods on the windows, benches and potted herbs in the corridors, more light in the physician's quarters.
 - Checked: the dark rectangle seen in the meadow was a chunk not yet loaded, not a hole.
 
+**Interior pass two (2026-12-22).** The owner: "look up interior design and look through professional build references because they're a lot more detailed than what we have here ... an environment in each room that's immersive, other than just a blockish plan", and: "the main goal is the castle needs to feel like an immersive dungeon experience as we clear the floors". That second line is the brief for everything inside from here on: the Citadel is the dungeon the hunter climbs, floor by floor.
+What the references say, and what was built from each (sources: the WesterosCraft builders' guide, https://westeroscraft.com/docs/building/fundamentals/interiors ; minecraft.how's castle and cathedral guides; several detailing guides):
+- *Every room has a purpose, and big rooms are broken up, not furniture on a grid.* Each room has zones: a hearth corner with seats and a rug, a working middle, storage at the far end.
+- *No flat plank ceilings; rafters across the short span.* Dark oak rafters every four blocks in every wing room and corridor, lanterns hanging under them, herbs drying from them in the kitchen and apothecary.
+- *Break up flat walls.* Inner walls have dark oak skirting and a top plate, timber posts in line with the rafters, white plaster in the infirmary, dark brick in the labs, worn and mossy stone elsewhere.
+- *Light in three layers.* Hanging lanterns, hearth fires and wall lights, candles on tables. Corners are left dark on purpose.
+- *Every block earns its place; clutter tells what the room was for.* Real beds with a barrel and candle at each, banners over the beds, stills and crystals on lab benches, a ledger on the reception desk, kegs and a laid table in the dining hall, an enchanter's table at the end of each lab.
+- *Vaults, not flat ceilings, in great halls.* Every pillar in the keep flares into the ceiling; ribs run to an amethyst boss; banners hang on the pillars; the chapel has an organ and a raised altar; the grand hall has two hearths.
+- How: the Citadel now gives blocks their block entities the way the game's own worldgen does (a placeholder tag the chunk fills in), so beds, banners, barrels, lecterns, brewing stands and campfires are real.
+
 **Not built yet:** the three fights; loot; doors on the keep, towers and outer doorways (open arches); block-entity furniture (real beds, chests, bells, banners) because the land is written straight into the chunk.
 
 ### Chosen and built so far (Hollow Crown 0.7.0, 2026-12-22)

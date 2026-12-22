@@ -178,6 +178,19 @@ final class Citadel {
       return STAINED[Math.floorMod(y / 2 + (x + z) / 2, STAINED.length)];
    }
 
+   /** Sets a block; one that needs a block entity (a bed, a banner, a barrel) gets it when the chunk is finished, as the game's own worldgen does it. */
+   private static void set(ChunkAccess chunk, int x, int y, int z, BlockState state) {
+      Marks.put(chunk, x, y, z, state);
+      if (state.hasBlockEntity() && x >> 4 == chunk.getPos().x && z >> 4 == chunk.getPos().z) {
+         net.minecraft.nbt.CompoundTag tag = new net.minecraft.nbt.CompoundTag();
+         tag.putInt("x", x);
+         tag.putInt("y", y);
+         tag.putInt("z", z);
+         tag.putString("id", "DUMMY");
+         chunk.setBlockEntityNbt(tag);
+      }
+   }
+
    static void place(ChunkAccess chunk) {
       int x0 = chunk.getPos().getMinBlockX(), z0 = chunk.getPos().getMinBlockZ();
       long nearX = x0 <= 0 && x0 + 15 >= 0 ? 0 : Math.min(Math.abs(x0), Math.abs(x0 + 15));
@@ -201,7 +214,7 @@ final class Citadel {
          return;
       }
       for (int y = Palace.Y0 + 1; y < F; y++) {
-         Marks.put(chunk, x, y, z, t > -3 ? rock(x, y, z) : ROCK[0]);
+         set(chunk, x, y, z, t > -3 ? rock(x, y, z) : ROCK[0]);
       }
       boolean owned = false;
       for (Tower tower : TOWERS) {
@@ -285,7 +298,7 @@ final class Citadel {
             int ground = Palace.Y0 + cragTop(px, pz, tp), tall = 6 + (seed / 1600) % 6, dx = Math.abs(x - px), dz = Math.abs(z - pz);
             if (dx == 0 && dz == 0) {
                for (int dy = 1; dy <= tall; dy++) {
-                  Marks.put(chunk, x, ground + dy, z, TRUNK);
+                  set(chunk, x, ground + dy, z, TRUNK);
                }
                Marks.putInAir(chunk, x, ground + tall + 1, z, NEEDLES);
                Marks.putInAir(chunk, x, ground + tall + 2, z, NEEDLES);
@@ -314,23 +327,23 @@ final class Citadel {
          fall = !lip && t <= 3 && Math.abs(z - 19) <= 1;
          high = lip ? RISE - 1 : Math.abs(z - 19) <= 1 ? 0 : high;
          if (lip && Math.abs(z - 19) <= 1) {
-            Marks.put(chunk, x, y0 + RISE, z, WATER);
+            set(chunk, x, y0 + RISE, z, WATER);
          }
       }
       double pool = Math.hypot(x - 108, z - 19);
       for (int h = 1; h <= high; h++) {
-         Marks.put(chunk, x, y0 + h, z, h == high && (fine > 0.25 || high < 4) ? (fine > 0.55 ? MOSS : GRASS) : rock(x, y0 + h, z));
+         set(chunk, x, y0 + h, z, h == high && (fine > 0.25 || high < 4) ? (fine > 0.55 ? MOSS : GRASS) : rock(x, y0 + h, z));
       }
       if (fall) {
          for (int h = 1; h <= RISE; h++) {
-            Marks.put(chunk, x, y0 + h, z, WATER);
+            set(chunk, x, y0 + h, z, WATER);
          }
          return;
       } else if (pool <= 7.5 && high <= 2) {
-         Marks.put(chunk, x, y0, z, pool > 6.2 ? ROCK[4] : WATER);
-         Marks.put(chunk, x, y0 - 1, z, pool > 6.2 ? ROCK[0] : WATER);
+         set(chunk, x, y0, z, pool > 6.2 ? ROCK[4] : WATER);
+         set(chunk, x, y0 - 1, z, pool > 6.2 ? ROCK[0] : WATER);
          for (int h = 1; h <= high; h++) {
-            Marks.put(chunk, x, y0 + h, z, AIR);
+            set(chunk, x, y0 + h, z, AIR);
          }
          return;
       }
@@ -339,16 +352,16 @@ final class Citadel {
          int a = Math.floorMod(z, 14), ax = Math.abs(x);
          int depth = a < 3 ? 99 : 2 + (a - 8) * (a - 8) / 5;
          for (int h = Math.max(1, Math.min(high + 1, deck - depth + 1)); h <= deck; h++) {
-            Marks.put(chunk, x, y0 + h, z, h == deck ? (ax == 0 || ax == 4 ? TRIM : Palace.paving(x, z)) : stone(x, y0 + h, z, 0));
+            set(chunk, x, y0 + h, z, h == deck ? (ax == 0 || ax == 4 ? TRIM : Palace.paving(x, z)) : stone(x, y0 + h, z, 0));
          }
          for (int h = deck + 1; h <= deck + 6; h++) {
-            Marks.put(chunk, x, y0 + h, z, AIR);
+            set(chunk, x, y0 + h, z, AIR);
          }
          if (ax == 5) {
-            Marks.put(chunk, x, y0 + deck + 1, z, stone(x, y0 + deck + 1, z, 0.5));
+            set(chunk, x, y0 + deck + 1, z, stone(x, y0 + deck + 1, z, 0.5));
             if (a == 1) {
-               Marks.put(chunk, x, y0 + deck + 2, z, TRIM);
-               Marks.put(chunk, x, y0 + deck + 3, z, LANTERN);
+               set(chunk, x, y0 + deck + 2, z, TRIM);
+               set(chunk, x, y0 + deck + 3, z, LANTERN);
             }
          }
          return;
@@ -362,13 +375,13 @@ final class Citadel {
             || z >= 214 && z < 234 && Math.abs(x) <= 3;
       if (road) {
          int pick = Palace.hash(x, 3, z) % 10;
-         Marks.put(chunk, x, y0, z, pick < 5 ? Blocks.GRAVEL.defaultBlockState() : pick < 8 ? Blocks.COARSE_DIRT.defaultBlockState() : ROCK[4]);
+         set(chunk, x, y0, z, pick < 5 ? Blocks.GRAVEL.defaultBlockState() : pick < 8 ? Blocks.COARSE_DIRT.defaultBlockState() : ROCK[4]);
          return;
       }
       int pick = Palace.hash(x, 5, z) % 100;
       double patch = Terrain.noise(x / 19.0, z / 19.0, 403);
       if (pick < 34 + (int) (patch * 22)) {
-         Marks.put(chunk, x, y0 + 1, z, WILD[pick % (patch > 0.2 ? WILD.length : 4)]);
+         set(chunk, x, y0 + 1, z, WILD[pick % (patch > 0.2 ? WILD.length : 4)]);
       }
    }
 
@@ -377,16 +390,16 @@ final class Citadel {
       int ax = Math.abs(x);
       if (t > -2.2 && !(ax <= 5 && z > 100) && !(x > 90 && Math.abs(z - 19) <= 2)) {
          // the rim wall
-         Marks.put(chunk, x, F, z, stone(x, F, z, 0));
-         Marks.put(chunk, x, F + 1, z, stone(x, F + 1, z, 0));
-         Marks.put(chunk, x, F + 2, z, stone(x, F + 2, z, 0.6));
+         set(chunk, x, F, z, stone(x, F, z, 0));
+         set(chunk, x, F + 1, z, stone(x, F + 1, z, 0));
+         set(chunk, x, F + 2, z, stone(x, F + 2, z, 0.6));
          if (Math.floorMod(x + z, 4) < 2) {
-            Marks.put(chunk, x, F + 3, z, stone(x, F + 3, z, 1));
+            set(chunk, x, F + 3, z, stone(x, F + 3, z, 1));
          }
          return;
       }
       if (x > 84 && Math.abs(z - 19) <= 1) {
-         Marks.put(chunk, x, F, z, WATER);
+         set(chunk, x, F, z, WATER);
          return;
       }
       boolean court = ax <= 27 && z >= 12 && z <= 97;
@@ -395,15 +408,15 @@ final class Citadel {
          int[] foot = buttress(x, z);
          if (foot != null) {
             for (int h = 0; h <= foot[0] + 5; h++) {
-               Marks.put(chunk, x, F + h, z, h > foot[0] ? (h == foot[0] + 5 ? AMETHYST : PILLAR) : h == foot[0] ? CARVED : stone(x, F + h, z, h > foot[0] - 4 ? 0.7 : 0));
+               set(chunk, x, F + h, z, h > foot[0] ? (h == foot[0] + 5 ? AMETHYST : PILLAR) : h == foot[0] ? CARVED : stone(x, F + h, z, h > foot[0] - 4 ? 0.7 : 0));
             }
             return;
          }
          boolean path = ax <= 4 && z > 110 || Math.abs(t + 6) < 1.5;
          int pick = Palace.hash(x, 6, z) % 100;
-         Marks.put(chunk, x, F, z, path ? Palace.paving(x, z) : pick < 15 ? MOSS : GRASS);
+         set(chunk, x, F, z, path ? Palace.paving(x, z) : pick < 15 ? MOSS : GRASS);
          if (!path && pick >= 70 && !built(x + 1, z) && !built(x - 1, z) && !built(x, z + 1) && !built(x, z - 1)) {
-            Marks.put(chunk, x, F + 1, z, WILD[pick % 4]);
+            set(chunk, x, F + 1, z, WILD[pick % 4]);
          }
          return;
       }
@@ -411,47 +424,47 @@ final class Citadel {
       double fountain = Math.hypot(x, z - 71);
       boolean cloister = z >= 45 && (ax >= 23 || z >= 93 || z <= 48);
       if (cloister) {
-         Marks.put(chunk, x, F, z, (x + z & 1) == 0 ? POLISHED : TILE);
+         set(chunk, x, F, z, (x + z & 1) == 0 ? POLISHED : TILE);
          boolean post = (ax == 23 && z % 4 == 1 && z > 48 && z < 93) || ((z == 48 || z == 93) && ax <= 23 && ax % 4 == 3);
          if (post) {
             for (int h = 1; h <= 5; h++) {
-               Marks.put(chunk, x, F + h, z, h == 5 ? CARVED : PILLAR);
+               set(chunk, x, F + h, z, h == 5 ? CARVED : PILLAR);
             }
          }
          int out = Math.min(Math.min(27 - ax, z - 45), 97 - z);
-         Marks.put(chunk, x, F + 6 + (3 - Math.min(3, out)) / 2, z, ROOF);
+         set(chunk, x, F + 6 + (3 - Math.min(3, out)) / 2, z, ROOF);
          if (out == 2 && (x + z) % 8 == 0) {
-            Marks.put(chunk, x, F + 5, z, HANGING);
+            set(chunk, x, F + 5, z, HANGING);
          }
          return;
       }
       if (fountain <= 6.5) {
-         Marks.put(chunk, x, F, z, POLISHED);
+         set(chunk, x, F, z, POLISHED);
          if (fountain > 5.3) {
-            Marks.put(chunk, x, F + 1, z, TRIM);
+            set(chunk, x, F + 1, z, TRIM);
          } else if (fountain < 1.2) {
             for (int h = 1; h <= 5; h++) {
-               Marks.put(chunk, x, F + h, z, h == 5 ? AMETHYST : h == 4 ? CARVED : PILLAR);
+               set(chunk, x, F + h, z, h == 5 ? AMETHYST : h == 4 ? CARVED : PILLAR);
             }
          } else if (fountain < 2.6) {
-            Marks.put(chunk, x, F + 1, z, TRIM);
-            Marks.put(chunk, x, F + 2, z, WATER);
+            set(chunk, x, F + 1, z, TRIM);
+            set(chunk, x, F + 2, z, WATER);
          } else {
-            Marks.put(chunk, x, F + 1, z, WATER);
+            set(chunk, x, F + 1, z, WATER);
          }
          return;
       }
       boolean path = ax <= 2 || Math.abs(z - 71) <= 2 || fountain <= 9.5 || z < 45;
       if (path) {
-         Marks.put(chunk, x, F, z, ax == 0 || z == 71 ? TRIM : Palace.paving(x, z));
+         set(chunk, x, F, z, ax == 0 || z == 71 ? TRIM : Palace.paving(x, z));
          return;
       }
       int pick = Palace.hash(x, 7, z) % 100;
-      Marks.put(chunk, x, F, z, pick < 12 ? MOSS : GRASS);
+      set(chunk, x, F, z, pick < 12 ? MOSS : GRASS);
       if (ax == 3 || Math.abs(z - 71) == 3 || ax == 22 || z == 49 || z == 92) {
-         Marks.put(chunk, x, F + 1, z, HEDGE);
+         set(chunk, x, F + 1, z, HEDGE);
       } else if (pick >= 45) {
-         Marks.put(chunk, x, F + 1, z, HERBS[pick % HERBS.length]);
+         set(chunk, x, F + 1, z, HERBS[pick % HERBS.length]);
       }
    }
 
@@ -478,12 +491,12 @@ final class Citadel {
    private static void cone(ChunkAccess chunk, int x, int z, int base, double d, double reach, double slope, int from) {
       int top = base + (int) Math.round((reach - d) * slope);
       for (int y = Math.max(base + from, top - (int) Math.ceil(slope) - 1); y <= top; y++) {
-         Marks.put(chunk, x, y, z, CONE);
+         set(chunk, x, y, z, CONE);
       }
       if (d < 0.8) {
-         Marks.put(chunk, x, top + 1, z, AMETHYST);
-         Marks.put(chunk, x, top + 2, z, AMETHYST);
-         Marks.put(chunk, x, top + 3, z, ROD);
+         set(chunk, x, top + 1, z, AMETHYST);
+         set(chunk, x, top + 2, z, AMETHYST);
+         set(chunk, x, top + 3, z, ROD);
       }
    }
 
@@ -507,7 +520,7 @@ final class Citadel {
       if (t.kind == SLIM) {
          for (int h = 0; h <= t.top; h++) {
             boolean edge = d > t.r - 1;
-            Marks.put(chunk, x, F + h, z, edge && h == t.top - 5 ? AMETHYST : edge && (h == t.top - 2 || h % 20 == 0) ? TRIM : stone(x, F + h, z, h > t.top - 4 ? 0.7 : 0));
+            set(chunk, x, F + h, z, edge && h == t.top - 5 ? AMETHYST : edge && (h == t.top - 2 || h % 20 == 0) ? TRIM : stone(x, F + h, z, h > t.top - 4 ? 0.7 : 0));
          }
          return;
       }
@@ -526,23 +539,23 @@ final class Citadel {
             boolean slit = slitColumn && h > 6 && hh >= 3 && hh <= 6 && h < t.top - 8;
             BlockState state = keepDoor || merge ? AIR : slit ? (edge ? stained(x, F + h, z) : AIR) : edge && h == t.top - 6 ? AMETHYST
                   : edge && (h == t.top - 3 || h == t.top - 9) ? TRIM : stone(x, F + h, z, h > t.top - 4 ? 0.7 : 0);
-            Marks.put(chunk, x, F + h, z, state);
+            set(chunk, x, F + h, z, state);
          }
          return;
       }
-      Marks.put(chunk, x, F, z, POLISHED);
+      set(chunk, x, F, z, POLISHED);
       if (t.kind == ROOMS) {
          for (int h = 10; h <= t.top - 8; h += 10) {
-            Marks.put(chunk, x, F + h, z, PLANKS);
+            set(chunk, x, F + h, z, PLANKS);
             if (d < 0.8) {
-               Marks.put(chunk, x, F + h - 1, z, HANGING);
+               set(chunk, x, F + h - 1, z, HANGING);
             }
          }
          return;
       }
       spiral(chunk, x, z, dx, dz, d, Math.atan2(uz, ux), t.pitch, 0, t.top - 12, wall);
       if (d < 1.3 && t.top > 20) {
-         Marks.put(chunk, x, F + t.top - 11, z, LANTERN);
+         set(chunk, x, F + t.top - 11, z, LANTERN);
       }
    }
 
@@ -566,7 +579,7 @@ final class Citadel {
    private static void spiral(ChunkAccess chunk, int x, int z, int dx, int dz, double d, double doorAngle, int pitch, int from, int to, double reach) {
       if (d < 1.3) {
          for (int h = from + 1; h <= to; h++) {
-            Marks.put(chunk, x, F + h, z, h % pitch == 4 ? CARVED : PILLAR);
+            set(chunk, x, F + h, z, h % pitch == 4 ? CARVED : PILLAR);
          }
          return;
       }
@@ -578,10 +591,10 @@ final class Citadel {
       for (int n = 0; from + n * pitch + turn * pitch <= to; n++) {
          int q = (int) Math.floor(2 * (n * pitch + turn * pitch));
          int y = F + from + 1 + q / 2;
-         Marks.put(chunk, x, y, z, q % 2 == 0 ? SLAB : SLAB_TOP);
+         set(chunk, x, y, z, q % 2 == 0 ? SLAB : SLAB_TOP);
          if (d > reach - 1.2 && n > 0 && Math.floorMod(q, 2 * pitch) == pitch) {
-            Marks.put(chunk, x, y + 4, z, HANGING);
-            Marks.put(chunk, x, y + 5, z, TRIM);
+            set(chunk, x, y + 4, z, HANGING);
+            set(chunk, x, y + 5, z, TRIM);
          }
       }
    }
@@ -622,10 +635,10 @@ final class Citadel {
       boolean pillar = keepPillar(x, z);
       double hole = Math.hypot(x, z + 6);
       boolean southFace = z > 0 && lat < 100 && Math.abs(z) > Math.abs(x) && Math.abs(x) <= 7;
-      Marks.put(chunk, x, F, z, rho < 6 ? ((x + z & 1) == 0 ? POLISHED : TILE) : (int) rho % 6 == 5 ? TRIM : ((int) rho / 2 + lat) % 2 == 0 ? POLISHED : TILE);
+      set(chunk, x, F, z, rho < 6 ? ((x + z & 1) == 0 ? POLISHED : TILE) : (int) rho % 6 == 5 ? TRIM : ((int) rho / 2 + lat) % 2 == 0 ? POLISHED : TILE);
       if (x == 0 && z == 0) {
          // Solo Leveling looks for this under the grand hall's floor and lays its dais on it
-         Marks.put(chunk, 0, F - 1, 0, MARKER);
+         set(chunk, 0, F - 1, 0, MARKER);
       }
       for (int h = 1; h <= TIER3; h++) {
          int radius = h <= TIER1 ? 27 : h <= TIER2 ? 19 : 12;
@@ -689,7 +702,7 @@ final class Citadel {
             state = CitadelRooms.keep(x, z, rho, level, next, hh);
          }
          if (state != null) {
-            Marks.put(chunk, x, F + h, z, state);
+            set(chunk, x, F + h, z, state);
          }
       }
       // the stair behind the throne, up to the bell chamber and the observation room
@@ -703,7 +716,7 @@ final class Citadel {
          shoulder(chunk, x, z, TIER2 + (19 - rho) * 1.5);
          if (Math.abs(rho - 18.5) < 0.6 && lat == 0) {
             for (int h = 1; h <= 9; h++) {
-               Marks.put(chunk, x, F + TIER2 + h, z, h == 9 ? AMETHYST : PILLAR);
+               set(chunk, x, F + TIER2 + h, z, h == 9 ? AMETHYST : PILLAR);
             }
          }
       }
@@ -711,17 +724,17 @@ final class Citadel {
          double rise = (13.5 - rho) * 3.8 + Math.pow((13.5 - rho) / 13.5, 2) * 14;
          int top = F + TIER3 + (int) Math.round(rise);
          for (int y = Math.max(F + TIER3 + 1, top - 5); y <= top; y++) {
-            Marks.put(chunk, x, y, z, rho > 12 && y == F + TIER3 + 1 ? AMETHYST : CONE);
+            set(chunk, x, y, z, rho > 12 && y == F + TIER3 + 1 ? AMETHYST : CONE);
          }
          // a pinnacle on each of the lantern's eight corners
          if (rho > 12.4 && (lat == 5 || lat == 105)) {
             for (int h = 1; h <= 12; h++) {
-               Marks.put(chunk, x, F + TIER3 + h, z, h == 12 ? AMETHYST : PILLAR);
+               set(chunk, x, F + TIER3 + h, z, h == 12 ? AMETHYST : PILLAR);
             }
          }
          if (rho < 0.8) {
             for (int h = 1; h <= 5; h++) {
-               Marks.put(chunk, x, top + h, z, h == 5 ? ROD : AMETHYST);
+               set(chunk, x, top + h, z, h == 5 ? ROD : AMETHYST);
             }
          }
       }
@@ -729,14 +742,14 @@ final class Citadel {
 
    private static void shoulder(ChunkAccess chunk, int x, int z, double height) {
       int top = F + (int) Math.floor(height);
-      Marks.put(chunk, x, top, z, ROOF);
-      Marks.put(chunk, x, top + 1, z, height - Math.floor(height) >= 0.5 ? ROOF : ROOF_SLAB);
+      set(chunk, x, top, z, ROOF);
+      set(chunk, x, top + 1, z, height - Math.floor(height) >= 0.5 ? ROOF : ROOF_SLAB);
    }
 
    /** The apse: the chapel's eight-sided end behind the keep, with a tall window in each outer face. */
    private static void apse(ChunkAccess chunk, int x, int z, double rho) {
       int dz = z + 34, lat = lateral(x, dz);
-      Marks.put(chunk, x, F, z, (x + z & 1) == 0 ? POLISHED : TILE);
+      set(chunk, x, F, z, (x + z & 1) == 0 ? POLISHED : TILE);
       int eave = 88;
       for (int h = 1; h <= eave; h++) {
          int level = 0, next = eave;
@@ -759,17 +772,17 @@ final class Citadel {
             state = CitadelRooms.apse(x, dz, rho, level, h - level);
          }
          if (state != null) {
-            Marks.put(chunk, x, F + h, z, state);
+            set(chunk, x, F + h, z, state);
          }
       }
       double rise = (15.5 - rho) * 1.7;
       int top = F + eave + (int) Math.round(rise);
       for (int y = Math.max(F + eave + 1, top - 2); y <= top; y++) {
-         Marks.put(chunk, x, y, z, CONE);
+         set(chunk, x, y, z, CONE);
       }
       if (rho < 0.8) {
-         Marks.put(chunk, x, top + 1, z, AMETHYST);
-         Marks.put(chunk, x, top + 2, z, ROD);
+         set(chunk, x, top + 1, z, AMETHYST);
+         set(chunk, x, top + 2, z, ROD);
       }
    }
 
@@ -848,7 +861,7 @@ final class Citadel {
       boolean bay = Math.floorMod(along, 6) == 3 || Math.floorMod(along, 6) == 4;
       boolean corridor = wing(b.id) && ax >= 30 && ax <= 34;
       int stair = b.id == NARTHEX ? grandStair(x, z) : 0;
-      Marks.put(chunk, x, F, z, wall ? stone(x, F, z, 0) : corridor || b.id == NARTHEX || b.id >= TRANS_E || b.id == GATE ? ((x + z & 1) == 0 ? POLISHED : TILE) : PLANKS);
+      set(chunk, x, F, z, wall ? stone(x, F, z, 0) : corridor || b.id == NARTHEX || b.id >= TRANS_E || b.id == GATE ? ((x + z & 1) == 0 ? POLISHED : TILE) : PLANKS);
       for (int h = 1; h <= b.eave; h++) {
          int level = 0, next = b.eave, k = 0;
          for (int l : b.levels) {
@@ -887,7 +900,7 @@ final class Citadel {
             } else if (h == next) {
                state = corridor ? ((x + z & 1) == 0 ? POLISHED : TILE) : PLANKS;
             } else if (ax == 35 || crossWall(b.id, z) && ax > 35 || ax == 54 && (b.id == B || b.id == E)) {
-               state = INNER;
+               state = CitadelRooms.partition(b, x, ax, z, k, hh, tall);
                if ((ax == 35 || ax == 54) && hh <= 2) {
                   for (int c : doors(b.id)) {
                      if (z == c || z == c + 1) {
@@ -909,7 +922,7 @@ final class Citadel {
             state = CitadelRooms.hall(b, x, z, k, level, hh, tall);
          }
          if (state != null) {
-            Marks.put(chunk, x, F + h, z, state);
+            set(chunk, x, F + h, z, state);
          }
       }
       roof(chunk, x, z, b);
@@ -973,25 +986,25 @@ final class Citadel {
          for (int y = F + b.eave + 1; y <= top - 2; y++) {
             int up = y - F - b.eave;
             boolean window = off <= 1 && up >= 3 && up <= Math.min(10, (int) (half * 1.3) - 5);
-            Marks.put(chunk, x, y, z, window ? (end == 0 ? stained(x, y, z) : AIR) : end == 0 && off <= 2 && up == Math.min(11, (int) (half * 1.3) - 4) ? AMETHYST : stone(x, y, z, 0.3));
+            set(chunk, x, y, z, window ? (end == 0 ? stained(x, y, z) : AIR) : end == 0 && off <= 2 && up == Math.min(11, (int) (half * 1.3) - 4) ? AMETHYST : stone(x, y, z, 0.3));
          }
       }
       for (int y = Math.max(F + b.eave + 1, top - 1); y <= top; y++) {
-         Marks.put(chunk, x, y, z, ridge ? TRIM : ROOF);
+         set(chunk, x, y, z, ridge ? TRIM : ROOF);
       }
       if (rise - Math.floor(rise) >= 0.5 && !ridge) {
-         Marks.put(chunk, x, top + 1, z, ROOF_SLAB);
+         set(chunk, x, top + 1, z, ROOF_SLAB);
       }
       if ((x == b.x1 || x == b.x2) && (z == b.z1 || z == b.z2) && towerAt(x, z) == null) {
          for (int h = 1; h <= 8; h++) {
-            Marks.put(chunk, x, F + b.eave + h, z, h == 8 ? AMETHYST : h == 1 ? CARVED : PILLAR);
+            set(chunk, x, F + b.eave + h, z, h == 8 ? AMETHYST : h == 1 ? CARVED : PILLAR);
          }
       }
       if (ridge && (end == 0 || Math.floorMod(b.ridgeZ ? z : x, 8) == 0)) {
-         Marks.put(chunk, x, top + 1, z, AMETHYST);
-         Marks.put(chunk, x, top + 2, z, end == 0 ? AMETHYST : ROD);
+         set(chunk, x, top + 1, z, AMETHYST);
+         set(chunk, x, top + 2, z, end == 0 ? AMETHYST : ROD);
          if (end == 0) {
-            Marks.put(chunk, x, top + 3, z, ROD);
+            set(chunk, x, top + 3, z, ROD);
          }
       }
    }
@@ -1003,24 +1016,24 @@ final class Citadel {
       if (rho > 11) {
          boolean door = dz >= 9 && Math.abs(dx) <= 1;
          for (int h = 0; h <= 12; h++) {
-            Marks.put(chunk, x, F + h, z, door && h >= 1 && h <= 3 ? AIR : h == 0 || h == 12 || rib ? TILE : h == 1 ? POLISHED : CLEAR);
+            set(chunk, x, F + h, z, door && h >= 1 && h <= 3 ? AIR : h == 0 || h == 12 || rib ? TILE : h == 1 ? POLISHED : CLEAR);
          }
       } else {
-         Marks.put(chunk, x, F, z, CitadelRooms.gardenFloor(dx, dz, rho));
+         set(chunk, x, F, z, CitadelRooms.gardenFloor(dx, dz, rho));
          BlockState plant = CitadelRooms.gardenPlant(x, z, dx, dz, rho);
          if (plant != null) {
-            Marks.put(chunk, x, F + 1, z, plant);
+            set(chunk, x, F + 1, z, plant);
          }
       }
       double rise = Math.sqrt(Math.max(0, 13.2 * 13.2 - rho * rho)) * 0.75;
       int top = F + 12 + (int) Math.round(rise);
-      Marks.put(chunk, x, top, z, rib || rho < 1.2 ? TILE : CLEAR);
+      set(chunk, x, top, z, rib || rho < 1.2 ? TILE : CLEAR);
       if (rho < 0.8) {
-         Marks.put(chunk, x, top + 1, z, AMETHYST);
-         Marks.put(chunk, x, top + 2, z, ROD);
-         Marks.put(chunk, x, top - 1, z, CHAIN);
-         Marks.put(chunk, x, top - 2, z, CHAIN);
-         Marks.put(chunk, x, top - 3, z, HANGING);
+         set(chunk, x, top + 1, z, AMETHYST);
+         set(chunk, x, top + 2, z, ROD);
+         set(chunk, x, top - 1, z, CHAIN);
+         set(chunk, x, top - 2, z, CHAIN);
+         set(chunk, x, top - 3, z, HANGING);
       }
    }
 }
