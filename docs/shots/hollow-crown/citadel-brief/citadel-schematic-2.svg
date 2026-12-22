@@ -1,0 +1,194 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1560" width="1600" height="1560" font-family="Segoe UI, Arial, sans-serif">
+<rect width="1600" height="1560" fill="#12131c"/>
+<text x="40" y="50" fill="#e8e6f0" font-size="30" font-weight="600">The Citadel, second schematic: following the concept</text>
+<text x="40" y="78" fill="#9a98ad" font-size="15">A tall keep at the back with the great spire, two medical wings reaching forward, a courtyard between them, a gatehouse in front. About 145 wide, 170 deep, 205 tall. North is up.</text>
+<text x="40" y="112" fill="#c9b6ff" font-size="19" font-weight="600">GROUND PLAN</text>
+<rect x="100.2" y="210.9" width="579.5" height="549.0" fill="#1e1f2b" stroke="#4a4b60" stroke-width="1.3"/>
+<rect x="100.2" y="210.9" width="579.5" height="549.0" fill="none" stroke="#8a8ba6" stroke-width="3"/>
+<circle cx="100.2" cy="210.9" r="15.2" fill="#3a3b50" stroke="#b79cff" stroke-width="1.5"/>
+<circle cx="679.8" cy="210.9" r="15.2" fill="#3a3b50" stroke="#b79cff" stroke-width="1.5"/>
+<circle cx="100.2" cy="759.9" r="15.2" fill="#3a3b50" stroke="#b79cff" stroke-width="1.5"/>
+<circle cx="679.8" cy="759.9" r="15.2" fill="#3a3b50" stroke="#b79cff" stroke-width="1.5"/>
+<rect x="362.6" y="759.9" width="54.9" height="30.5" fill="#3a3b4d" stroke="#6b6c85" stroke-width="1.3"/>
+<circle cx="390.0" cy="308.5" r="48.8" fill="#4a3d6b" stroke="#b79cff" stroke-width="1.5"/>
+<circle cx="268.0" cy="278.0" r="27.4" fill="#3a3b50" stroke="#b79cff" stroke-width="1.5"/>
+<circle cx="512.0" cy="278.0" r="24.4" fill="#3a3b50" stroke="#b79cff" stroke-width="1.5"/>
+<rect x="170.4" y="384.8" width="128.1" height="320.2" fill="#353a55" stroke="#8a8ba6" stroke-width="1.3"/>
+<rect x="481.5" y="384.8" width="128.1" height="320.2" fill="#353a55" stroke="#8a8ba6" stroke-width="1.3"/>
+<rect x="225.3" y="384.8" width="18.3" height="320.2" fill="#3b3550" stroke="#6b6c85" stroke-width="1.3"/>
+<line x1="170.4" y1="433.6" x2="225.3" y2="433.6" stroke="#8a8ba6" stroke-width="1"/>
+<line x1="243.6" y1="433.6" x2="298.5" y2="433.6" stroke="#8a8ba6" stroke-width="1"/>
+<line x1="170.4" y1="482.4" x2="225.3" y2="482.4" stroke="#8a8ba6" stroke-width="1"/>
+<line x1="243.6" y1="482.4" x2="298.5" y2="482.4" stroke="#8a8ba6" stroke-width="1"/>
+<line x1="170.4" y1="531.1" x2="225.3" y2="531.1" stroke="#8a8ba6" stroke-width="1"/>
+<line x1="243.6" y1="531.1" x2="298.5" y2="531.1" stroke="#8a8ba6" stroke-width="1"/>
+<line x1="170.4" y1="580.0" x2="225.3" y2="580.0" stroke="#8a8ba6" stroke-width="1"/>
+<line x1="243.6" y1="580.0" x2="298.5" y2="580.0" stroke="#8a8ba6" stroke-width="1"/>
+<line x1="170.4" y1="628.8" x2="225.3" y2="628.8" stroke="#8a8ba6" stroke-width="1"/>
+<line x1="243.6" y1="628.8" x2="298.5" y2="628.8" stroke="#8a8ba6" stroke-width="1"/>
+<line x1="170.4" y1="677.5" x2="225.3" y2="677.5" stroke="#8a8ba6" stroke-width="1"/>
+<line x1="243.6" y1="677.5" x2="298.5" y2="677.5" stroke="#8a8ba6" stroke-width="1"/>
+<rect x="536.4" y="384.8" width="18.3" height="320.2" fill="#3b3550" stroke="#6b6c85" stroke-width="1.3"/>
+<line x1="609.6" y1="433.6" x2="554.7" y2="433.6" stroke="#8a8ba6" stroke-width="1"/>
+<line x1="536.4" y1="433.6" x2="481.5" y2="433.6" stroke="#8a8ba6" stroke-width="1"/>
+<line x1="609.6" y1="482.4" x2="554.7" y2="482.4" stroke="#8a8ba6" stroke-width="1"/>
+<line x1="536.4" y1="482.4" x2="481.5" y2="482.4" stroke="#8a8ba6" stroke-width="1"/>
+<line x1="609.6" y1="531.1" x2="554.7" y2="531.1" stroke="#8a8ba6" stroke-width="1"/>
+<line x1="536.4" y1="531.1" x2="481.5" y2="531.1" stroke="#8a8ba6" stroke-width="1"/>
+<line x1="609.6" y1="580.0" x2="554.7" y2="580.0" stroke="#8a8ba6" stroke-width="1"/>
+<line x1="536.4" y1="580.0" x2="481.5" y2="580.0" stroke="#8a8ba6" stroke-width="1"/>
+<line x1="609.6" y1="628.8" x2="554.7" y2="628.8" stroke="#8a8ba6" stroke-width="1"/>
+<line x1="536.4" y1="628.8" x2="481.5" y2="628.8" stroke="#8a8ba6" stroke-width="1"/>
+<line x1="609.6" y1="677.5" x2="554.7" y2="677.5" stroke="#8a8ba6" stroke-width="1"/>
+<line x1="536.4" y1="677.5" x2="481.5" y2="677.5" stroke="#8a8ba6" stroke-width="1"/>
+<circle cx="207.0" cy="711.1" r="33.5" fill="#3a3b50" stroke="#b79cff" stroke-width="1.5"/>
+<circle cx="573.0" cy="711.1" r="33.5" fill="#3a3b50" stroke="#b79cff" stroke-width="1.5"/>
+<rect x="240.6" y="698.9" width="298.9" height="30.5" fill="#2f3a4a" stroke="#8a8ba6" stroke-width="1.3"/>
+<rect x="350.4" y="692.8" width="79.3" height="67.1" fill="#4a3d6b" stroke="#b79cff" stroke-width="1.3"/>
+<circle cx="341.2" cy="753.8" r="21.3" fill="#5a3fa0" stroke="#d6c6ff" stroke-width="1.5"/>
+<circle cx="438.8" cy="753.8" r="21.3" fill="#5a3fa0" stroke="#d6c6ff" stroke-width="1.5"/>
+<rect x="380.9" y="692.8" width="18.3" height="67.1" fill="#0c0c12" stroke="none" stroke-width="1.3"/>
+<rect x="298.5" y="497.6" width="183.0" height="201.3" fill="#24402c" stroke="#5c8a63" stroke-width="1.3"/>
+<circle cx="390.0" cy="598.2" r="21.3" fill="#3c6fa8" stroke="#9fc4ee" stroke-width="1.5"/>
+<line x1="390.0" y1="497.6" x2="390.0" y2="698.9" stroke="#5c8a63" stroke-width="1"/>
+<line x1="298.5" y1="598.2" x2="481.5" y2="598.2" stroke="#5c8a63" stroke-width="1"/>
+<rect x="307.6" y="308.5" width="164.7" height="189.1" fill="#4a3d6b" stroke="#d6c6ff" stroke-width="2.5"/>
+<circle cx="307.6" cy="308.5" r="18.3" fill="#5a3fa0" stroke="#d6c6ff" stroke-width="1.5"/>
+<circle cx="472.4" cy="308.5" r="18.3" fill="#5a3fa0" stroke="#d6c6ff" stroke-width="1.5"/>
+<circle cx="307.6" cy="497.6" r="18.3" fill="#5a3fa0" stroke="#d6c6ff" stroke-width="1.5"/>
+<circle cx="472.4" cy="497.6" r="18.3" fill="#5a3fa0" stroke="#d6c6ff" stroke-width="1.5"/>
+<circle cx="390.0" cy="400.0" r="18.3" fill="#b48cff" stroke="#ffffff" stroke-width="1.5"/>
+<rect x="359.5" y="442.7" width="61.0" height="48.8" fill="#5b4a86" stroke="#b79cff" stroke-width="1.3"/>
+<rect x="609.6" y="509.8" width="64.0" height="152.5" fill="#2f6b5a" stroke="#8fe0c2" stroke-width="1.3"/>
+<text x="390.0" y="363.4" fill="#fff" font-size="16" font-weight="700" text-anchor="middle" dominant-baseline="middle">KEEP</text>
+<text x="390.0" y="427.4" fill="#fff" font-size="10" font-weight="400" text-anchor="middle" dominant-baseline="middle">dais</text>
+<text x="390.0" y="467.1" fill="#e0d6ff" font-size="10" font-weight="400" text-anchor="middle" dominant-baseline="middle">great stair</text>
+<text x="390.0" y="290.2" fill="#e0d6ff" font-size="10" font-weight="400" text-anchor="middle" dominant-baseline="middle">apse</text>
+<text x="234.5" y="363.4" fill="#fff" font-size="12" font-weight="700" text-anchor="middle" dominant-baseline="middle">WEST WING</text>
+<text x="545.5" y="363.4" fill="#fff" font-size="12" font-weight="700" text-anchor="middle" dominant-baseline="middle">EAST WING</text>
+<text x="200.9" y="546.4" fill="#fff" font-size="15" font-weight="700" text-anchor="middle" dominant-baseline="middle">A</text>
+<text x="271.1" y="546.4" fill="#fff" font-size="15" font-weight="700" text-anchor="middle" dominant-baseline="middle">B</text>
+<text x="508.9" y="546.4" fill="#fff" font-size="15" font-weight="700" text-anchor="middle" dominant-baseline="middle">C</text>
+<text x="579.1" y="546.4" fill="#fff" font-size="15" font-weight="700" text-anchor="middle" dominant-baseline="middle">D</text>
+<text x="390.0" y="552.5" fill="#a9d6b0" font-size="12" font-weight="400" text-anchor="middle" dominant-baseline="middle">courtyard</text>
+<text x="390.0" y="637.9" fill="#a9d6b0" font-size="10" font-weight="400" text-anchor="middle" dominant-baseline="middle">fountain, gardens</text>
+<text x="390.0" y="811.8" fill="#c9b6ff" font-size="12" font-weight="600" text-anchor="middle" dominant-baseline="middle">GREAT STAIR and GATEHOUSE</text>
+<text x="292.4" y="714.1" fill="#c8c6d6" font-size="9" font-weight="400" text-anchor="middle" dominant-baseline="middle">guard</text>
+<text x="487.6" y="714.1" fill="#c8c6d6" font-size="9" font-weight="400" text-anchor="middle" dominant-baseline="middle">armoury</text>
+<text x="643.1" y="586.0" fill="#8fe0c2" font-size="12" transform="rotate(90 643.1 586.0)" text-anchor="middle">glass conservatory</text>
+<text x="152.1" y="241.4" fill="#9a98ad" font-size="10" font-weight="400" text-anchor="middle" dominant-baseline="middle">terrace 10 high, low wall</text>
+<text x="40" y="900" fill="#c9b6ff" font-size="19" font-weight="600">FRONT VIEW from the south (heights in blocks above the grounds)</text>
+<line x1="45.1" y1="1500.0" x2="646.9" y2="1500.0" stroke="#5c8a63" stroke-width="2"/>
+<polygon points="320.5,1173.6 320.5,1076.7 315.4,1076.7 315.4,1066.5 328.1,1066.5 346.0,977.2 363.8,1066.5 376.6,1066.5 376.6,1076.7 371.5,1076.7 371.5,1173.6" fill="#3d2f6e" stroke="#d6c6ff" stroke-width="1.4"/>
+<rect x="343.4" y="1097.1" width="5.1" height="45.9" fill="#b48cff"/>
+<polygon points="221.0,1474.5 221.0,1199.1 266.9,1199.1 266.9,1474.5" fill="#2a2b3a" stroke="#8a8ba6" stroke-width="1.4"/>
+<polygon points="215.9,1199.1 244.0,1137.9 272.0,1199.1" fill="#1d1e29" stroke="#8a8ba6" stroke-width="1.4"/>
+<polygon points="427.6,1474.5 427.6,1232.2 468.4,1232.2 468.4,1474.5" fill="#2a2b3a" stroke="#8a8ba6" stroke-width="1.4"/>
+<polygon points="422.5,1232.2 448.0,1178.7 473.5,1232.2" fill="#1d1e29" stroke="#8a8ba6" stroke-width="1.4"/>
+<polygon points="277.1,1474.5 277.1,1245.0 414.8,1245.0 414.8,1474.5" fill="#33344a" stroke="#d6c6ff" stroke-width="1.4"/>
+<polygon points="277.1,1245.0 346.0,1168.5 414.8,1245.0" fill="#1d1e29" stroke="#d6c6ff" stroke-width="1.4"/>
+<polygon points="261.9,1474.5 261.9,1163.4 292.4,1163.4 292.4,1474.5" fill="#3a3b50" stroke="#d6c6ff" stroke-width="1.4"/>
+<polygon points="256.8,1163.4 277.1,1107.3 297.5,1163.4" fill="#1d1e29" stroke="#d6c6ff" stroke-width="1.4"/>
+<polygon points="399.5,1474.5 399.5,1163.4 430.1,1163.4 430.1,1474.5" fill="#3a3b50" stroke="#d6c6ff" stroke-width="1.4"/>
+<polygon points="394.4,1163.4 414.8,1107.3 435.2,1163.4" fill="#1d1e29" stroke="#d6c6ff" stroke-width="1.4"/>
+<rect x="340.9" y="1265.4" width="10.2" height="76.5" fill="#b48cff"/>
+<rect x="312.8" y="1280.7" width="7.6" height="61.2" fill="#b48cff"/>
+<rect x="371.5" y="1280.7" width="7.6" height="61.2" fill="#b48cff"/>
+<circle cx="346.0" cy="1224.6" r="12.8" fill="#b48cff" stroke="#e6d9ff" stroke-width="2"/>
+<rect x="305.2" y="1367.4" width="5.1" height="30.6" fill="#b48cff"/>
+<rect x="325.6" y="1367.4" width="5.1" height="30.6" fill="#b48cff"/>
+<rect x="361.3" y="1367.4" width="5.1" height="30.6" fill="#b48cff"/>
+<rect x="381.7" y="1367.4" width="5.1" height="30.6" fill="#b48cff"/>
+<polygon points="269.5,1474.5 269.5,1382.7 162.4,1382.7 162.4,1474.5" fill="#2c2d3c" stroke="#8a8ba6" stroke-width="1.4"/>
+<polygon points="269.5,1382.7 215.9,1321.5 162.4,1382.7" fill="#1d1e29" stroke="#8a8ba6" stroke-width="1.4"/>
+<rect x="251.6" y="1441.3" width="5.1" height="15.3" fill="#b48cff"/>
+<rect x="231.2" y="1441.3" width="5.1" height="15.3" fill="#b48cff"/>
+<rect x="200.6" y="1441.3" width="5.1" height="15.3" fill="#b48cff"/>
+<rect x="180.2" y="1441.3" width="5.1" height="15.3" fill="#b48cff"/>
+<rect x="251.6" y="1413.3" width="5.1" height="15.3" fill="#b48cff"/>
+<rect x="231.2" y="1413.3" width="5.1" height="15.3" fill="#b48cff"/>
+<rect x="200.6" y="1413.3" width="5.1" height="15.3" fill="#b48cff"/>
+<rect x="180.2" y="1413.3" width="5.1" height="15.3" fill="#b48cff"/>
+<rect x="251.6" y="1385.2" width="5.1" height="15.3" fill="#b48cff"/>
+<rect x="231.2" y="1385.2" width="5.1" height="15.3" fill="#b48cff"/>
+<rect x="200.6" y="1385.2" width="5.1" height="15.3" fill="#b48cff"/>
+<rect x="180.2" y="1385.2" width="5.1" height="15.3" fill="#b48cff"/>
+<polygon points="422.5,1474.5 422.5,1382.7 529.6,1382.7 529.6,1474.5" fill="#2c2d3c" stroke="#8a8ba6" stroke-width="1.4"/>
+<polygon points="422.5,1382.7 476.0,1321.5 529.6,1382.7" fill="#1d1e29" stroke="#8a8ba6" stroke-width="1.4"/>
+<rect x="435.2" y="1441.3" width="5.1" height="15.3" fill="#b48cff"/>
+<rect x="455.6" y="1441.3" width="5.1" height="15.3" fill="#b48cff"/>
+<rect x="486.2" y="1441.3" width="5.1" height="15.3" fill="#b48cff"/>
+<rect x="506.6" y="1441.3" width="5.1" height="15.3" fill="#b48cff"/>
+<rect x="435.2" y="1413.3" width="5.1" height="15.3" fill="#b48cff"/>
+<rect x="455.6" y="1413.3" width="5.1" height="15.3" fill="#b48cff"/>
+<rect x="486.2" y="1413.3" width="5.1" height="15.3" fill="#b48cff"/>
+<rect x="506.6" y="1413.3" width="5.1" height="15.3" fill="#b48cff"/>
+<rect x="435.2" y="1385.2" width="5.1" height="15.3" fill="#b48cff"/>
+<rect x="455.6" y="1385.2" width="5.1" height="15.3" fill="#b48cff"/>
+<rect x="486.2" y="1385.2" width="5.1" height="15.3" fill="#b48cff"/>
+<rect x="506.6" y="1385.2" width="5.1" height="15.3" fill="#b48cff"/>
+<polygon points="164.9,1474.5 164.9,1296.0 221.0,1296.0 221.0,1474.5" fill="#3a3b50" stroke="#b79cff" stroke-width="1.4"/>
+<polygon points="158.6,1296.0 193.0,1219.5 227.4,1296.0" fill="#1d1e29" stroke="#b79cff" stroke-width="1.4"/>
+<polygon points="470.9,1474.5 470.9,1270.5 527.0,1270.5 527.0,1474.5" fill="#3a3b50" stroke="#b79cff" stroke-width="1.4"/>
+<polygon points="464.6,1270.5 499.0,1194.0 533.4,1270.5" fill="#1d1e29" stroke="#b79cff" stroke-width="1.4"/>
+<polygon points="221.0,1474.5 221.0,1413.3 470.9,1413.3 470.9,1474.5" fill="#2f3040" stroke="#8a8ba6" stroke-width="1.4"/>
+<polygon points="312.8,1474.5 312.8,1387.8 346.0,1357.2 379.1,1387.8 379.1,1474.5" fill="#34354a" stroke="#b79cff" stroke-width="1.4"/>
+<polygon points="287.4,1474.5 287.4,1367.4 323.0,1367.4 323.0,1474.5" fill="#4a3d6b" stroke="#d6c6ff" stroke-width="1.4"/>
+<polygon points="282.2,1367.4 305.2,1316.4 328.1,1367.4" fill="#1d1e29" stroke="#d6c6ff" stroke-width="1.4"/>
+<polygon points="368.9,1474.5 368.9,1367.4 404.6,1367.4 404.6,1474.5" fill="#4a3d6b" stroke="#d6c6ff" stroke-width="1.4"/>
+<polygon points="363.8,1367.4 386.8,1316.4 409.8,1367.4" fill="#1d1e29" stroke="#d6c6ff" stroke-width="1.4"/>
+<rect x="337.1" y="1449.0" width="17.8" height="25.5" fill="#0c0c12"/>
+<rect x="343.4" y="1398.0" width="5.1" height="35.7" fill="#b48cff"/>
+<polygon points="83.3,1500.0 103.8,1474.5 588.2,1474.5 608.6,1500.0" fill="#22232f" stroke="#4a4b60" stroke-width="1.4"/>
+<polygon points="103.8,1474.5 103.8,1443.9 221.0,1443.9 221.0,1474.5" fill="#2a2b3a" stroke="#8a8ba6" stroke-width="1.4"/>
+<polygon points="470.9,1474.5 470.9,1443.9 588.2,1443.9 588.2,1474.5" fill="#2a2b3a" stroke="#8a8ba6" stroke-width="1.4"/>
+<polygon points="529.6,1443.9 529.6,1413.3 583.1,1431.2 583.1,1443.9" fill="#2f6b5a" stroke="#8fe0c2" stroke-width="1.4"/>
+<polygon points="323.0,1500.0 323.0,1474.5 368.9,1474.5 368.9,1500.0" fill="#3a3b4d" stroke="#6b6c85" stroke-width="1.4"/>
+<line x1="601.0" y1="1474.5" x2="672.4" y2="1474.5" stroke="#55566b" stroke-dasharray="4 4"/>
+<text x="680.0" y="1478.5" fill="#c8c6d6" font-size="13">10  terrace, ground floor</text>
+<line x1="601.0" y1="1382.7" x2="672.4" y2="1382.7" stroke="#55566b" stroke-dasharray="4 4"/>
+<text x="680.0" y="1386.7" fill="#c8c6d6" font-size="13">46  wing eaves (three storeys)</text>
+<line x1="601.0" y1="1321.5" x2="672.4" y2="1321.5" stroke="#55566b" stroke-dasharray="4 4"/>
+<text x="680.0" y="1325.5" fill="#c8c6d6" font-size="13">70  wing roofs, gate towers</text>
+<line x1="601.0" y1="1245.0" x2="672.4" y2="1245.0" stroke="#55566b" stroke-dasharray="4 4"/>
+<text x="680.0" y="1249.0" fill="#c8c6d6" font-size="13">100  keep eaves (five halls)</text>
+<line x1="601.0" y1="1168.5" x2="672.4" y2="1168.5" stroke="#55566b" stroke-dasharray="4 4"/>
+<text x="680.0" y="1172.5" fill="#c8c6d6" font-size="13">130  keep roof</text>
+<line x1="601.0" y1="1107.3" x2="672.4" y2="1107.3" stroke="#55566b" stroke-dasharray="4 4"/>
+<text x="680.0" y="1111.3" fill="#c8c6d6" font-size="13">154  keep turrets</text>
+<line x1="601.0" y1="977.2" x2="672.4" y2="977.2" stroke="#55566b" stroke-dasharray="4 4"/>
+<text x="680.0" y="981.2" fill="#c8c6d6" font-size="13">205  tip of the great spire</text>
+<text x="820" y="112" fill="#c9b6ff" font-size="17" font-weight="600">THE KEEP (five halls, one above another)</text>
+<text x="820" y="136" fill="#d8d6e6" font-size="14">Ground: GRAND HALL, vaulted, monumental staircase; the floor-menu dais in a sanctum at its heart</text>
+<text x="820" y="157" fill="#d8d6e6" font-size="14">2nd: ROYAL LIBRARY, two levels of shelves, balconies</text>
+<text x="820" y="178" fill="#d8d6e6" font-size="14">3rd: Royal physician's quarters, offices, archives</text>
+<text x="820" y="199" fill="#d8d6e6" font-size="14">4th: GOTHIC CHAPEL, tall stained glass, apse, altar</text>
+<text x="820" y="220" fill="#d8d6e6" font-size="14">Top: THRONE ROOM under the roof (last boss)</text>
+<text x="820" y="241" fill="#d8d6e6" font-size="14">Spire above: bell chamber, observation room, observatory</text>
+<text x="820" y="278" fill="#c9b6ff" font-size="17" font-weight="600">WEST WING (healing)</text>
+<text x="820" y="302" fill="#d8d6e6" font-size="14">Ground A: Main infirmary ward, rows of beds</text>
+<text x="820" y="323" fill="#d8d6e6" font-size="14">Ground B: Examination and treatment rooms</text>
+<text x="820" y="344" fill="#d8d6e6" font-size="14">2nd A: Advanced treatment, surgery</text>
+<text x="820" y="365" fill="#d8d6e6" font-size="14">2nd B: Private recovery suites</text>
+<text x="820" y="386" fill="#d8d6e6" font-size="14">3rd: Private recovery rooms, guest rooms</text>
+<text x="820" y="423" fill="#c9b6ff" font-size="17" font-weight="600">EAST WING (research)</text>
+<text x="820" y="447" fill="#d8d6e6" font-size="14">Ground C: Reception, registration, medical stores</text>
+<text x="820" y="468" fill="#d8d6e6" font-size="14">Ground D: Apothecary, door to the conservatory</text>
+<text x="820" y="489" fill="#d8d6e6" font-size="14">2nd C: Alchemy laboratory, potion brewing</text>
+<text x="820" y="510" fill="#d8d6e6" font-size="14">2nd D: Medical research facilities</text>
+<text x="820" y="531" fill="#d8d6e6" font-size="14">3rd: Restricted research, magical research</text>
+<text x="820" y="568" fill="#c9b6ff" font-size="17" font-weight="600">SOUTH RANGE and GATEHOUSE</text>
+<text x="820" y="592" fill="#d8d6e6" font-size="14">Ground: gate passage, guard room, armoury</text>
+<text x="820" y="613" fill="#d8d6e6" font-size="14">Above: barracks, command room over the gate</text>
+<text x="820" y="650" fill="#c9b6ff" font-size="17" font-weight="600">OUTSIDE</text>
+<text x="820" y="674" fill="#d8d6e6" font-size="14">Courtyard: fountain, herb gardens, cloister walk</text>
+<text x="820" y="695" fill="#d8d6e6" font-size="14">Glass conservatory on the east wing</text>
+<text x="820" y="716" fill="#d8d6e6" font-size="14">Terrace with a low battlemented wall and a great stair</text>
+<text x="820" y="759" fill="#c9b6ff" font-size="17" font-weight="600">COMPARED WITH THE FIRST SCHEMATIC</text>
+<text x="820" y="783" fill="#d8d6e6" font-size="14" font-weight="400">• Was: a flat square, 201 across and 56 to the eaves, four identical sides.</text>
+<text x="820" y="804" fill="#d8d6e6" font-size="14" font-weight="400">• Now: a cluster that climbs to the keep, like your picture; taller than it is wide.</text>
+<text x="820" y="825" fill="#d8d6e6" font-size="14" font-weight="400">• Was: a thin spire alone in a court. Now: a massive keep carrying the great spire.</text>
+<text x="820" y="846" fill="#d8d6e6" font-size="14" font-weight="400">• Was: 60 halls of 33 by 43. Now: about 70 smaller rooms off wing corridors, plus the keep's five halls.</text>
+<text x="820" y="867" fill="#d8d6e6" font-size="14" font-weight="400">• Was: throne room on a middle floor. Now: at the top of the keep, as in your section.</text>
+<text x="820" y="888" fill="#d8d6e6" font-size="14" font-weight="400">• Kept: dark stone, amethyst accents, all above ground, conservatory, courtyard.</text>
+</svg>
