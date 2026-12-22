@@ -42,7 +42,7 @@ public final class TerrainShots {
    private record View(String name, double x, double y, double z, float yaw, float pitch) {
       /** Ticks at this view: the tall mountain chunks take far longer to make than the valley's. */
       int ticks() {
-         return this.name.contains("meadow") || this.name.contains("valley-above") ? WAIT : WAIT * 5 / 2;
+         return this.name.matches(".*(meadow|valley-above|ring|pond|open).*") ? WAIT : WAIT * 5 / 2;
       }
    }
 
@@ -111,7 +111,8 @@ public final class TerrainShots {
             // the redesign's landmarks
             look("mm-ring-north", 262, 14, -590, 208, Terrain.height(208, -624) + 3, -624),
             look("mm-ring-east", 650, 12, 190, 600, Terrain.height(600, 150) + 3, 150),
-            look("mm-pond-west", -500, 16, 150, -544, 98, 112),
+            look("mm-pond-west", -592, 26, 76, -544, 98, 112),
+            look("mm-pond-west-2", -488, 26, 84, -544, 98, 112),
             look("mm-pillars", -250, 40, 760, -330, Terrain.height(-330, 905) + 30, 905)));
       int n = 0;
       // the same three spots as the pictures taken before the redesign (then the most open ground of the valley)

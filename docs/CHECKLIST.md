@@ -42,6 +42,7 @@ These were going to be one quiz each. Now each is an audit: find clashes and loo
 
 ## F. Hollow Crown: mountains and meadow redesign (2026-12-21, branch `claude/crown-mountains-meadow-6a6a63`)
 The owner asked for the Crown's mountains and meadow to be redesigned and gave no detail. Every line is a default the owner can strike or change; the full text of each is in `docs/HOLLOW_CROWN.md`, "Mountains and meadow redesign". Pictures: `docs/shots/hollow-crown/mm-before/` and `mm-after/`. Built as Hollow Crown 0.6.0, **not installed**; it needs a new world (old chunks keep the old shapes).
+- [x] **Checks.** `:hollowcrown:build` passes; `runProofServer` seeds 1 and 2 identical inside the region, falls 1142 of 1142 water columns wet; the Cauldron's lava cannot run out; camps stand where they stood. Not run: Solo Leveling self-tests, the whole pack.
 - [x] **F0. Reading.** "Mountains" = the whole range, all four regions. "Meadow" = the valley's open gold grass between the woods; the woods themselves are not redesigned.
 - [x] **M1. Skyline with great peaks and saddles.** Placeholder names: the Fang (Frost, y 499, the Crown's highest point), the North and South Shoulder (West, y 467 and about 450), the Cauldron (Ember, a volcano with a lava lake in its crater), the Three Sisters (Verdant domes, to y 391). Names are placeholders until the owner picks from `docs/NAMES.md`.
 - [x] **M2. Foothills** on the Greywaste side and on the valley side, clear of the four routes and every camp.
