@@ -231,6 +231,11 @@ public class SoloLeveling {
                            .then(Commands.argument("boss", com.mojang.brigadier.arguments.BoolArgumentType.bool()).executes(c -> raid(c, Raids.offer(EntityArgument.getPlayer(c, "target"),
                               new Raids.Info(net.minecraft.commands.arguments.ResourceLocationArgument.getId(c, "structure").toString(), IntegerArgumentType.getInteger(c, "rank"),
                                  IntegerArgumentType.getInteger(c, "grade"), IntegerArgumentType.getInteger(c, "family"), com.mojang.brigadier.arguments.BoolArgumentType.getBool(c, "boss")))))))))))
+               // testing: find takes the hunter into the nearest structure of that kind (a real found dungeon); status logs where the raid stands
+               .then(Commands.literal("find").then(Commands.argument("structure", net.minecraft.commands.arguments.ResourceLocationArgument.id())
+                  .executes(c -> raid(c, RaidRegistry.travel(EntityArgument.getPlayer(c, "target"), net.minecraft.commands.arguments.ResourceLocationArgument.getId(c, "structure"))))))
+               .then(Commands.literal("near").executes(c -> raid(c, RaidRegistry.travelNear(EntityArgument.getPlayer(c, "target")))))
+               .then(Commands.literal("status").executes(c -> raid(c, RaidRegistry.status(EntityArgument.getPlayer(c, "target")))))
                .then(Commands.literal("enter").executes(c -> raid(c, Raids.enter(EntityArgument.getPlayer(c, "target")))))
                .then(Commands.literal("progress").then(Commands.argument("monsters", IntegerArgumentType.integer(0))
                   .then(Commands.argument("boss", IntegerArgumentType.integer(0, 100)).executes(c -> {

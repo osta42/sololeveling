@@ -26,3 +26,11 @@ weapons), Severance and Echo Edge (they need a hit taken or a delay), loot value
 ## The pack's real gear (2026-12-21, QC D4)
 
 `measured-gear.md`: the same hunter in Silent Gear, plain and graded, written by `/system balance gear` in the whole-pack copy (`gradle --offline :hollowcrown:runPackShotsClient -Ponly=gear-balance -Pwait=200`, then copy `hollowcrown/run/pack/balance-gear.md`). Plain mid and high materials and every grade from C up fall under the 3 to 5 hit target; a full S set kills a same-level monster in one swing. No numbers were changed: the owner decides how.
+
+## Graded gear: options for the owner (QC D4, nothing changed yet)
+Cause: every graded material in a piece adds its whole bonus, and a full set holds about 26 materials.
+1. **Average per piece (recommended):** a piece takes the average of its materials' bonuses, not the sum. A full S set then gives about a fifth of what it gives now; grades still matter, mixed pieces are no longer a way to stack.
+2. **Cap per piece:** keep the sum but stop each piece at a fixed ceiling per stat.
+3. **Main material only:** only the main material's grade counts.
+4. **Leave it:** graded gear is the power fantasy; raise monsters instead.
+The change would be in Silent Gear Expansion (`Grades.bonuses`), then `/system balance gear` again.
