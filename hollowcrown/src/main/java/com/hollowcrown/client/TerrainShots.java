@@ -42,7 +42,7 @@ public final class TerrainShots {
    private record View(String name, double x, double y, double z, float yaw, float pitch) {
       /** Ticks at this view: the tall mountain chunks take far longer to make than the valley's. */
       int ticks() {
-         return this.name.matches(".*(meadow|valley-above|ring|pond|open|path|ruin).*") ? WAIT : WAIT * 5 / 2;
+         return this.name.matches(".*(meadow|valley-above|ring|pond|open|path|r-ruin|r-camp).*") ? WAIT : WAIT * 5 / 2;
       }
    }
 
@@ -59,6 +59,16 @@ public final class TerrainShots {
       double a = Terrain.routeAngle(route, from), b = Terrain.routeAngle(route, to);
       double tx = to * Math.cos(b), tz = to * Math.sin(b);
       return look(name, from * Math.cos(a), up, from * Math.sin(a), tx, Terrain.height((int) tx, (int) tz) + 1, tz);
+   }
+
+   /** A camp by name, seen from (dx, dz) off its middle and `up` above its ground. */
+   private static View camp(String name, String camp, int dx, int up, int dz) {
+      for (com.hollowcrown.Camps.Camp c : com.hollowcrown.Camps.ALL) {
+         if (c.name().equals(camp)) {
+            return look(name, c.x() + dx, up, c.z() + dz, c.x(), c.y() + 3, c.z());
+         }
+      }
+      throw new IllegalArgumentException(camp);
    }
 
    /**
@@ -118,16 +128,37 @@ public final class TerrainShots {
             look("mm-stream-verdant", 672, 16, 710, 770, 160, 820),
             look("mm-stream-frost-east", 678, 16, -679, 770, 175, -784),
             // the old kingdom's ruins
-            look("mm-ruin-tower", 822, 9, 38, 800, 112, 16),
-            look("mm-ruin-tower-far", 850, 14, 70, 800, 110, 16),
-            look("mm-ruin-farm", 142, 9, -376, 120, 103, -400),
-            look("mm-ruin-farm-2", 30, 8, 678, 48, 102, 656),
-            look("mm-ruin-shrine", 6, 6, 496, -8, 103, 480),
-            look("mm-ruin-statue", -545, 5, 23, -555, 107, 9),
-            look("mm-ruin-statue-headless", -34, 5, -469, -45, 109, -483),
-            look("mm-ruin-statue-broken", 566, 5, 5, 555, 106, -9),
-            look("mm-ruin-bridge", 528, 7, 183, 528, 101, 161),
-            look("mm-ruin-bridge-2", 740, 8, 318, 722, 101, 299),
+            look("mm-r-ruin-tower", 822, 9, 38, 800, 112, 16),
+            look("mm-r-ruin-tower-far", 850, 14, 70, 800, 110, 16),
+            look("mm-r-ruin-farm", 142, 9, -376, 120, 103, -400),
+            look("mm-r-ruin-farm-2", 30, 8, 678, 48, 102, 656),
+            look("mm-r-ruin-shrine", 6, 6, 496, -8, 103, 480),
+            look("mm-r-ruin-statue", -545, 5, 23, -555, 107, 9),
+            look("mm-r-ruin-statue-headless", -34, 5, -469, -45, 109, -483),
+            look("mm-r-ruin-statue-broken", 566, 5, 5, 555, 106, -9),
+            look("mm-r-ruin-bridge", 528, 7, 183, 528, 101, 161),
+            look("mm-r-ruin-bridge-2", 740, 8, 318, 722, 101, 299),
+            // the camps after the 2026-12-22 overhaul: each from above and from its side
+            camp("mm-r-camp-pass-mouth-above", "pass-mouth", 30, 26, 30),
+            camp("mm-r-camp-pass-mouth-side", "pass-mouth", -34, 9, 8),
+            camp("mm-r-camp-frost-mouth-above", "frost-mouth", 30, 26, 30),
+            camp("mm-r-camp-frost-mouth-side", "frost-mouth", -34, 9, 8),
+            camp("mm-r-camp-ember-mouth-above", "ember-mouth", 30, 26, 30),
+            camp("mm-r-camp-ember-mouth-side", "ember-mouth", -34, 9, 8),
+            camp("mm-r-camp-verdant-mouth-above", "verdant-mouth", 30, 26, 30),
+            camp("mm-r-camp-verdant-mouth-side", "verdant-mouth", -34, 9, 8),
+            camp("mm-r-camp-pass-foot-above", "pass-foot", 30, 26, 30),
+            camp("mm-r-camp-pass-foot-side", "pass-foot", -34, 9, 8),
+            camp("mm-r-camp-frost-foot-above", "frost-foot", 30, 26, 30),
+            camp("mm-r-camp-frost-foot-side", "frost-foot", -34, 9, 8),
+            camp("mm-r-camp-ember-foot-above", "ember-foot", 30, 26, 30),
+            camp("mm-r-camp-ember-foot-side", "ember-foot", -34, 9, 8),
+            camp("mm-r-camp-verdant-foot-above", "verdant-foot", 30, 26, 30),
+            camp("mm-r-camp-verdant-foot-side", "verdant-foot", -34, 9, 8),
+            camp("mm-r-camp-pass-edge-above", "pass-edge", 30, 26, 30),
+            camp("mm-r-camp-pass-edge-side", "pass-edge", -34, 9, 8),
+            camp("mm-r-camp-ember-edge-above", "ember-edge", 30, 26, 30),
+            camp("mm-r-camp-ember-edge-side", "ember-edge", -34, 9, 8),
             // the routes: the meadow trail, a bridge, the old road near the palace and in the Greywaste
             along("mm-path-meadow-ground", Terrain.EMBER_TRAIL, 600, 3, 660),
             along("mm-path-meadow-above", Terrain.EMBER_TRAIL, 430, 28, 560),

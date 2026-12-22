@@ -440,7 +440,8 @@ The owner did not answer these, so each is built the way Claude proposed and is 
 |---|---|---|
 | Highest peak | y 300 | the heights in `Terrain.PEAKS` and the four body heights in `Terrain.mountain` |
 | Path winding | 7 of 10 | `Terrain.WINDING` |
-| Inner camps | not touched yet (20 today; 12 proposed) | `Camps.java`, with the camp overhaul |
+| Inner camps | **12 from 0.9.0 on** (foot, mouth, gate on each route; the Greywaste and part-way rings are off) | `Camps.INNER_BUILT`: all true gives the old 20 |
+| Ruins in the valley | 4 watchtowers, 6 farmsteads, 6 shrines, 8 statues, 3 broken bridges | `Ruins.COUNT` |
 | Autumn woods beside a green meadow | woods stay autumn | the wood's leaves in `Flora`/`Trees` |
 | The Cauldron | stays, smaller (lava lake 38 across) | `Terrain.PEAKS` entry and `RIM`/`CRATER_DEPTH` |
 | Verdant's Pillars | **dropped from 0.8.0 on** (karst towers are not alpine) | `Terrain.PILLARS = true` brings them back as they were |
@@ -455,12 +456,34 @@ The owner did not answer these, so each is built the way Claude proposed and is 
 
 Known rough spots: a handful of stream columns (6 of about 3,100) have a bank one block low; the streams through Ember are water in an ash land, which the owner may or may not want.
 
+### The meadow's ruins and the camp overhaul (Hollow Crown 0.9.0, 2026-12-22)
+The owner, 2026-12-22: "Start the meadow ruins then go into the camp overhaul straight away".
+
+**Ruins** (`Ruins.java`; the standing stones of 0.6.0 stay). Twenty-seven fixed sites, chosen from the land so they are the same in every world, none closer than 110 blocks to another (statues 75), none on water, a trail, a camp or a ring of stones:
+- **Overgrown watchtowers (4):** round, nine across, 15 to 19 high, one side fallen in with its rubble, boards of a floor left, a tree grown up inside whose crown comes out of the top, vines down the walls. Each stands on a rise.
+- **Old farmsteads with wells (6):** fieldstone walls of uneven height, one gable and the chimney standing, a roof beam and a fallen beam, a bush inside, a stretch of field wall, and a well with water in it. In the open meadow, 20 to 130 blocks off a trail.
+- **Shrines (6):** a round dais, six pillars with pale capitals, some broken with their drums beside them, one pair still joined by a lintel, an altar stone.
+- **Statues of the old kingdom (8):** a king or queen in the palace's pale stone, twelve high on a plinth, cloaked, hands on a sword set point down. Four states in turn: whole, headless with the head beside the plinth, broken at the waist, one arm lost. They stand 6 to 11 blocks off the trails.
+- **Broken bridges (3):** stone, five wide, an abutment and a pier on each bank with a small arch, the middle fallen into the stream. On the small streams where the banks are low, away from the trails.
+- No fallen walls and arches (not picked).
+
+**Camps** (`Camps.java`, `CampBuild.java`; the look and the waygate of `docs/CAMP_DESIGN.md` are kept):
+- **20 camps: 8 edge, 12 inner** (Claude's default, table above). Solo Leveling sizes a garrison by the name's ending, which is unchanged.
+- **Fitted to the land.** Each camp looks along its route for ground (the foot camp up to 150 blocks inward, the valley camp from the stream crossings to the mouth) and takes one of five sites; each route looks for a different one first:
+  - **Riverbank** (pass-mouth, ember-mouth, verdant-mouth): beside a stream; the wall and bank stand open towards the water.
+  - **Hilltop** (frost-mouth): on a rise; a ring of stakes in place of the palisade, and a lookout tower with a ladder.
+  - **Cliff** (frost-foot, verdant-foot): against the first rock of the range; the wall stands open where the mountainside is.
+  - **In old walls** (ember-foot and four edge camps): mossy masonry of the kingdom stands in for a third of the wall, pillar stumps and fallen stone inside.
+  - **Open ground** (pass-foot, four edge camps): the camp as first designed.
+- **Sizes by site,** not by ring alone: a valley camp is large, or medium on a hilltop or in old walls; a foot camp is medium, or large under a cliff or on a bank; an edge camp is small, or medium in old walls.
+- **Three arrangements** of tents, stores and the elite's tent for each size, picked per camp, on top of the mirroring, the moving breach and the torn tent there were before.
+- Not done: the camps still stand on a levelled pad (the build needs it); no jetty, bridge or cave is built into a camp yet.
+
 ### Order of work from here
-1. Mountains, step two: sharper summit ridges, scree fans under the faces, taller waterfalls where a stream meets a cliff.
-2. The meadow's ruins, and what stands along the paths.
-3. Camps: fitted to their sites, three sizes, the count the owner confirms.
-4. Phase two, the castle, after its own choices.
-Still for the owner: confirm 12 inner camps; say whether the autumn woods, the Cauldron and the Pillars stay.
+1. What stands along the paths: signposts and milestones, lanterns or braziers, side trails to the ruins, lookout points; stone bridges for the timber ones.
+2. Mountains, step two (optional): sharper summit ridges, scree fans, taller waterfalls.
+3. Phase two, the castle, after its own choices.
+Still for the owner: the defaults in the table above (12 inner camps among them); the five castle choices.
 
 ## Claude's readings, confirmed by the owner on 2026-12-16
 These were filled in by Claude where the owner's answers left a gap or pulled two ways; the owner has confirmed them.

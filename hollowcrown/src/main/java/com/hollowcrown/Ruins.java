@@ -93,7 +93,7 @@ public final class Ruins {
                if (placed >= COUNT[kind] || pass == 0 && perQuarter[q] >= each || !fits(kind, x, z) || crowded(out, kind, x, z)) {
                   continue;
                }
-               out.add(new Site(kind, x, z, Terrain.height(x, z), c[2] >>> 8 & 3, (c[2] >>> 12 & 0xFF) % SHAPES[kind].length));
+               out.add(new Site(kind, x, z, Terrain.height(x, z), c[2] >>> 8 & 3, placed % SHAPES[kind].length));
                perQuarter[q]++;
                placed++;
             }

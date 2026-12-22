@@ -108,3 +108,6 @@ relief within 30) and Ember-mid to r 1060 (the widest bay of its canyon, cliffs 
 down its route, not just away from the centre (only Frost-mid turned). The foot of each rise wanders by up to 4
 blocks so it does not read as rings. At the palace gates the right-hand back tent gives way to the elite's tent,
 moved to the side, so the road from the camp's back opening to the palace gate is clear.
+
+## Overhaul: sites, sizes, arrangements (2026-12-22, Hollow Crown 0.9.0)
+The owner found the camps too uniform and picked: different layouts, fitted to the land (overhang, riverbank, ruin, hilltop), different sizes, no stories. The look locked above is kept; what changed is in `docs/HOLLOW_CROWN.md`, "The meadow's ruins and the camp overhaul". In short: 20 camps (8 edge, 12 inner: Claude's default), each slid along its route to a riverbank, hilltop, cliff, old walls or open ground (`Camps.Site`), which opens the wall, swaps it for stakes and a lookout, or stands masonry in for part of it; sizes follow the site; three arrangements of tents per size.

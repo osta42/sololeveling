@@ -15,6 +15,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.CandleBlock;
+import net.minecraft.world.level.block.LadderBlock;
 import net.minecraft.world.level.block.LightBlock;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.RotatedPillarBlock;
@@ -37,7 +38,9 @@ import net.minecraft.world.level.chunk.ChunkAccess;
  * camps, overrun. Four sizes grow inward with the garrison (Camps.Size): a ring of stakes at the edge, a palisade in
  * the Greywaste and at the mountains' foot, bank, ditch, palisade and gate towers part-way and at the valleys' mouths,
  * and pale stone against the palace wall at its four gates. Each is built in its region's blocks (Style). Every camp
- * keeps the same plan for its size, but its details shift from camp to camp: the plan may be mirrored, the breach
+ * keeps the same parts for its size, but no two read alike (owner's form, 2026-12-21; overhaul 2026-12-22): the
+ * camp's site (Camps.Site) opens the wall to a riverbank or a cliff, swaps it for stakes and a lookout on a hilltop,
+ * or stands old masonry in for part of it; the tents come in three arrangements; the plan may be mirrored, the breach
  * and the torn and long tents move. In the middle of each stands the waygate, an arch of old tuff, older than the camp.
  *
  * <p>Generation lays a camp as it stands abandoned: hearth cold, waygate dark, no banners. Two calls change it in a
@@ -53,6 +56,10 @@ public final class CampBuild {
    private static final BlockState COBWEB = Blocks.COBWEB.defaultBlockState(), LANTERN = Blocks.LANTERN.defaultBlockState();
    private static final BlockState LECTERN = Blocks.LECTERN.defaultBlockState(), STONE = Blocks.STONE.defaultBlockState();
    private static final BlockState BROWN_C = Blocks.BROWN_CARPET.defaultBlockState();
+   // old masonry of the kingdom, for the camps pitched in ruins
+   private static final BlockState OLD_BRICKS = Blocks.STONE_BRICKS.defaultBlockState(), OLD_MOSSY = Blocks.MOSSY_STONE_BRICKS.defaultBlockState();
+   private static final BlockState OLD_CRACKED = Blocks.CRACKED_STONE_BRICKS.defaultBlockState(), OLD_COBBLE = Blocks.MOSSY_COBBLESTONE.defaultBlockState();
+   private static final BlockState LADDER = Blocks.LADDER.defaultBlockState();
    // the waygate: old tuff, the same everywhere
    private static final BlockState TUFF_BRICKS = Blocks.TUFF_BRICKS.defaultBlockState(), RUNE = Blocks.CHISELED_TUFF_BRICKS.defaultBlockState();
    private static final BlockState POLISHED_TUFF = Blocks.POLISHED_TUFF.defaultBlockState(), CHISELED_TUFF = Blocks.CHISELED_TUFF.defaultBlockState();
@@ -548,6 +555,13 @@ public final class CampBuild {
       private final double breachAt;
       /** Which tent is torn, and which is the long one. */
       private final int torn, longTent;
+      private final Camps.Site site;
+      /** Which of the three arrangements of tents and stores the camp has. */
+      private final int layout;
+      /** The stretch of wall left open, to the water or to the cliff: its middle in degrees of atan2(v, u) and half its width (0 for none). */
+      private final double openAt, openHalf;
+      /** Old masonry standing in for the wall (Camps.Site.RUIN): its middle in degrees; NaN for none. */
+      private final double wallsAt;
       private final int reach;
       /** The inside of the camp's wall or ring: trampled ground and tents stay within it. */
       private final double inner;
@@ -580,29 +594,175 @@ public final class CampBuild {
             this.torn = (seed >>> 8) % 4;
             this.longTent = (seed >>> 12) % 4;
          }
+         this.site = camp.site();
+         this.layout = (seed >>> 16) % 3;
+         double open = this.site == Camps.Site.RIVERBANK || this.site == Camps.Site.CLIFF ? this.toward(this.site == Camps.Site.RIVERBANK) : Double.NaN;
+         // never across the entrance (90 degrees)
+         boolean opens = !Double.isNaN(open) && Math.abs(wrap(open - 90)) > 58;
+         this.openAt = opens ? open : 0;
+         this.openHalf = opens ? (this.site == Camps.Site.RIVERBANK ? 40 : 48) : 0;
+         this.wallsAt = this.site == Camps.Site.RUIN ? ((seed >>> 20 & 1) == 0 ? 180 : 0) + (seed >>> 21) % 50 - 25 : Double.NaN;
+      }
+
+      private static double wrap(double degrees) {
+         return degrees - 360 * Math.floor((degrees + 180) / 360);
+      }
+
+      /** The side of the camp (degrees of atan2(v, u)) the water lies on, or the highest ground; NaN if there is no water near. */
+      private double toward(boolean water) {
+         double best = water ? 0.5 : -1e9, at = Double.NaN;
+         for (int deg = 0; deg < 360; deg += 10) {
+            double score = 0, a = Math.toRadians(deg);
+            for (int out = 2; out <= 14; out += 3) {
+               BlockPos p = this.at((int) Math.round((this.size.reach + out) * Math.cos(a)), 0, (int) Math.round((this.size.reach + out) * Math.sin(a)));
+               if (water) {
+                  score += Terrain.water(p.getX(), p.getZ()) != Terrain.NO_WATER || Terrain.streamWater(p.getX(), p.getZ()) != Terrain.NO_WATER ? 1 : 0;
+               } else {
+                  score += Terrain.natural(p.getX(), p.getZ()) / 5;
+               }
+            }
+            if (score > best) {
+               best = score;
+               at = deg;
+            }
+         }
+         return wrap(at);
+      }
+
+      private boolean open(int u, int v) {
+         return this.openHalf > 0 && Math.abs(wrap(Math.toDegrees(Math.atan2(v, u)) - this.openAt)) < this.openHalf;
+      }
+
+      private boolean walls(int u, int v) {
+         return !Double.isNaN(this.wallsAt) && Math.abs(wrap(Math.toDegrees(Math.atan2(v, u)) - this.wallsAt)) < 38;
+      }
+
+      /** A column of the old wall, standing to an uneven height. */
+      private void masonry(int u, int v, int base, int tallest) {
+         int height = 1 + (int) (tallest * (0.5 + 0.5 * this.patch(u, v, 3.5, 331)));
+         for (int dy = base; dy < base + height; dy++) {
+            int h = this.hash(u, dy, v) % 10;
+            this.set(u, dy, v, h < 4 ? OLD_BRICKS : h < 7 ? OLD_MOSSY : h < 9 ? OLD_CRACKED : OLD_COBBLE);
+         }
+      }
+
+      /** What is left inside a camp pitched in ruins: two pillar stumps and fallen stone by the old wall. */
+      private void ruinProps() {
+         for (int k = -1; k <= 1; k += 2) {
+            double a = Math.toRadians(this.wallsAt + 24 * k);
+            int u = (int) Math.round(Math.cos(a) * (this.inner - 3)), v = (int) Math.round(Math.sin(a) * (this.inner - 3));
+            if (this.free(u, 1, v) && this.free(u, 2, v) && this.free(u, 3, v)) {
+               int h = 2 + this.hash(u, 4, v) % 2;
+               for (int dy = 1; dy <= h; dy++) {
+                  this.set(u, dy, v, dy == h ? OLD_CRACKED : OLD_BRICKS);
+               }
+            }
+         }
+         for (int i = 0; i < 7; i++) {
+            double a = Math.toRadians(this.wallsAt - 30 + i * 10), d = this.inner - 1.5 - i % 3;
+            int u = (int) Math.round(Math.cos(a) * d), v = (int) Math.round(Math.sin(a) * d);
+            if (this.free(u, 1, v) && this.hash(u, 5, v) % 3 != 0) {
+               this.set(u, 1, v, this.hash(u, 6, v) % 2 == 0 ? OLD_COBBLE : OLD_MOSSY);
+            }
+         }
+      }
+
+      /** A lookout on four legs with a ladder up its middle post, a railed platform and a plank roof. */
+      private void lookout(int cu, int cv) {
+         for (int du = -1; du <= 1; du += 2) {
+            for (int dv = -1; dv <= 1; dv += 2) {
+               for (int dy = 1; dy <= 9; dy++) {
+                  this.set(cu + du * 2, dy, cv + dv * 2, dy <= 6 ? this.s.logOld : this.s.fence);
+               }
+            }
+         }
+         for (int dy = 1; dy <= 6; dy++) {
+            this.set(cu, dy, cv, this.s.logOld);
+            this.set(cu, dy, cv + 1, LADDER.setValue(LadderBlock.FACING, facingTowards(0, 1)));
+         }
+         for (int du = -2; du <= 2; du++) {
+            for (int dv = -2; dv <= 2; dv++) {
+               if (du != 0 || dv != 1) {
+                  this.set(cu + du, 6, cv + dv, this.s.planks);
+               }
+               boolean rim = Math.abs(du) == 2 || Math.abs(dv) == 2, corner = Math.abs(du) == 2 && Math.abs(dv) == 2;
+               if (rim && !corner) {
+                  this.set(cu + du, 7, cv + dv, this.s.fence);
+               }
+               this.set(cu + du, 10, cv + dv, this.s.slab);
+            }
+         }
       }
 
       Plan build() {
          this.ground();
          switch (this.size) {
             case SMALL -> {
-               this.stakeRing();
+               this.stakeRing(9.5, 10.5, 10, 2);
                this.waygate();
-               this.hearth(5);
-               this.tent(-6, 3, false, true, 5, 5, this.torn % 2 == 0, 1);
-               this.tent(6, 3, false, true, 5, 5, false, 2);
-               this.smallProps();
+               this.hearth(this.layout == 1 ? 6 : 5);
+               if (this.layout == 0) {
+                  this.tent(-6, 3, false, true, 5, 5, this.torn % 2 == 0, 1);
+                  this.tent(6, 3, false, true, 5, 5, false, 2);
+               } else if (this.layout == 1) {
+                  // one tent forward, one back by the waygate
+                  this.tent(-6, 4, false, true, 5, 5, this.torn % 2 == 0, 1);
+                  this.tent(6, -3, false, true, 5, 5, false, 2);
+               } else {
+                  this.tent(-6, -3, false, true, 5, 5, this.torn % 2 == 0, 1);
+                  this.tent(6, 4, false, true, 5, 5, false, 2);
+               }
+               if (this.layout == 0) {
+                  this.smallProps();
+               } else {
+                  this.crates(new int[][] {{0, -6, 1}, {1, -6, 2}, {-1, -7, 1}});
+                  this.set(2, 1, -7, HAY);
+               }
             }
             case MEDIUM -> {
-               this.palisade(12.5, 13.5);
-               this.plainGate();
+               boolean hill = this.site == Camps.Site.HILLTOP;
+               if (hill) {
+                  // on a rise the land does the wall's work: stakes, and a lookout over them
+                  this.stakeRing(12.5, 13.5, 13, 3);
+               } else {
+                  this.palisade(12.5, 13.5);
+                  this.plainGate();
+               }
                this.waygate();
                this.hearth(6);
-               this.tent(-8, 2, true, true, 5, 5, this.torn == 0, 1);
-               this.tent(8, 2, true, false, 5, 5, this.torn == 1, 2);
-               this.tent(-7, -6, true, true, 5, 5, this.torn >= 2, 3);
-               this.commandTent(0, -8, 3, 3, false);
-               this.mediumProps();
+               if (this.layout == 0) {
+                  this.tent(-8, 2, true, true, 5, 5, this.torn == 0, 1);
+                  this.tent(8, 2, true, false, 5, 5, this.torn == 1, 2);
+                  this.tent(-7, -6, true, true, 5, 5, this.torn >= 2, 3);
+                  this.commandTent(0, -8, 3, 3, false);
+                  this.mediumProps();
+                  if (hill) {
+                     this.lookout(8, -6);
+                  }
+               } else if (this.layout == 1) {
+                  // the tents in a row down one side, the elite's tent across from them
+                  this.tent(-8, 4, true, true, 5, 5, this.torn == 0, 1);
+                  this.tent(-8, -4, true, true, 5, 5, this.torn == 1, 2);
+                  this.tent(8, 4, true, false, 5, 5, this.torn >= 2, 3);
+                  this.commandTent(6, -5, 3, 3, false);
+                  this.crates(new int[][] {{-4, 9, 1}, {-5, 9, 2}, {-5, 10, 1}, {-4, 10, 0}});
+                  this.set(4, 1, 9, HAY);
+                  if (hill) {
+                     this.lookout(-2, -9);
+                  }
+               } else {
+                  this.tent(-8, 2, true, true, 5, 5, this.torn == 0, 1);
+                  this.tent(8, 2, true, false, 5, 5, this.torn == 1, 2);
+                  this.tent(7, -6, true, false, 5, 5, this.torn >= 2, 3);
+                  this.commandTent(-6, -5, 3, 3, false);
+                  this.crates(new int[][] {{-4, 9, 1}, {-5, 9, 2}, {-5, 10, 1}});
+                  this.set(4, 1, 9, HAY);
+                  this.set(5, 1, 9, HAY);
+                  this.set(5, 2, 9, HAY);
+                  if (hill) {
+                     this.lookout(1, -9);
+                  }
+               }
             }
             case LARGE, GATE -> {
                boolean gate = this.size == Camps.Size.GATE;
@@ -619,7 +779,15 @@ public final class CampBuild {
                               // at the palace the road runs from the back opening to the palace gate: the right-hand back tent gives
                               // way to the elite's tent, set to one side of it
                               for (int i = 0; i < (gate ? 3 : 4); i++) {
-                  this.tent(tents[i][0], tents[i][1], true, tents[i][0] < 0, i == this.longTent ? 7 : 5, 5, i == this.torn, i + 1);
+                  // the second arrangement turns the two front tents to face the avenue; the third loses a back tent to stores
+                  if (!gate && this.layout == 2 && i == 3) {
+                     this.crates(new int[][] {{8, -6, 2}, {9, -6, 1}, {8, -7, 1}, {7, -5, 1}, {9, -8, 2}});
+                     this.set(7, 1, -8, HAY);
+                     this.set(6, 1, -7, HAY);
+                     continue;
+                  }
+                  boolean turned = !gate && this.layout == 1 && i < 2;
+                  this.tent(tents[i][0], tents[i][1], !turned, tents[i][0] < 0, !turned && i == this.longTent ? 7 : 5, 5, i == this.torn, i + 1);
                }
                               if (gate) {
                                  this.commandTent(8, -7, 3, 3, false);
@@ -628,6 +796,9 @@ public final class CampBuild {
                               }
                this.props();
             }
+         }
+         if (this.site == Camps.Site.RUIN && this.size != Camps.Size.GATE) {
+            this.ruinProps();
          }
          return new Plan(this.rotation, Map.copyOf(this.blocks), this.keystone, List.copyOf(this.braziers), this.hearth, List.copyOf(this.glow),
                List.copyOf(this.wallBanners), List.copyOf(this.poleBanners), List.copyOf(this.stakes));
@@ -764,7 +935,7 @@ public final class CampBuild {
             return 0;
          }
          double d = dist(u, v);
-         if (this.entrance(u, v) || d <= 13.5) {
+         if (this.entrance(u, v) || d <= 13.5 || this.open(u, v)) {
             return 0;
          }
          if (d <= 14.5) {
@@ -783,7 +954,7 @@ public final class CampBuild {
          for (int u = -this.reach; u <= this.reach; u++) {
             for (int v = -this.reach; v <= this.reach; v++) {
                double d = dist(u, v);
-               if (this.entrance(u, v) || d <= 13.5 || d > 20.0) {
+               if (this.entrance(u, v) || d <= 13.5 || d > 20.0 || this.open(u, v)) {
                   continue;
                }
                int top = this.bankTop(u, v);
@@ -825,8 +996,15 @@ public final class CampBuild {
                      || !large && Math.abs(u) == 3 && v > 0) {
                   continue;
                }
+               if (this.open(u, v)) {
+                  continue; // open to the water, or the rock is the wall here
+               }
                int h = this.hash(u, 0, v);
                int base = this.bankTop(u, v) + 1;
+               if (this.walls(u, v)) {
+                  this.masonry(u, v, base, large ? 5 : 4);
+                  continue;
+               }
                if (this.breach(u, v)) {
                   // broken: stumps, and the rest lying outward
                   if (h % 3 == 0) {
@@ -854,7 +1032,7 @@ public final class CampBuild {
          for (int i = 10; i < 360; i += 20) {
             double a = Math.toRadians(i);
             int u = (int) Math.round(Math.cos(a) * out), v = (int) Math.round(Math.sin(a) * out);
-            if (this.entrance(u, v) || this.breach(u, v) || Math.abs(Math.abs(u) - 4) <= 2 && v >= to - 4) {
+            if (this.entrance(u, v) || this.breach(u, v) || this.open(u, v) || this.walls(u, v) || Math.abs(Math.abs(u) - 4) <= 2 && v >= to - 4) {
                continue;
             }
             int base = this.bankTop(u, v) + 1, top = large ? 6 : 4;
@@ -873,7 +1051,7 @@ public final class CampBuild {
             double a = Math.toRadians(i);
             int u = (int) Math.round(Math.cos(a) * brace), v = (int) Math.round(Math.sin(a) * brace);
             int b = this.bankTop(u, v) + 1;
-            if (!this.entrance(u, v) && v < brace - 2 && !this.breach(u, v) && this.free(u, b, v)) {
+            if (!this.entrance(u, v) && v < brace - 2 && !this.breach(u, v) && !this.open(u, v) && !this.walls(u, v) && this.free(u, b, v)) {
                this.set(u, b, v, this.s.stairs.setValue(StairBlock.FACING, facingTowards(-u, -v).getOpposite()));
                this.set(u, b + 1, v, this.s.fence);
             }
@@ -906,11 +1084,15 @@ public final class CampBuild {
 
       // -- the edge camps' ring of sharpened stakes, low, with gaps, one stretch knocked flat
 
-      private void stakeRing() {
+      private void stakeRing(double from, double to, int gateV, int postU) {
          for (int u = -this.reach; u <= this.reach; u++) {
             for (int v = -this.reach; v <= this.reach; v++) {
                double d = dist(u, v);
-               if (d <= 9.5 || d > 10.5 || this.entrance(u, v)) {
+               if (d <= from || d > to || this.entrance(u, v) || this.open(u, v)) {
+                  continue;
+               }
+               if (this.walls(u, v)) {
+                  this.masonry(u, v, 1, 3);
                   continue;
                }
                int h = this.hash(u, 0, v);
@@ -935,13 +1117,13 @@ public final class CampBuild {
          // two tall posts flank the way in, with the garrison's banners on top
          for (int side = -1; side <= 1; side += 2) {
             for (int dy = 1; dy <= 3; dy++) {
-               this.set(2 * side, dy, 10, this.s.logOld);
+               this.set(postU * side, dy, gateV, this.s.logOld);
             }
-            this.poleBanners.add(this.at(2 * side, 4, 10));
+            this.poleBanners.add(this.at(postU * side, 4, gateV));
             // and stakes for trophies a little way out
-            this.set(3 * side, 1, 12, this.s.fence);
-            this.set(3 * side, 2, 12, this.s.fence);
-            this.stakes.add(this.at(3 * side, 3, 12));
+            this.set((postU + 1) * side, 1, gateV + 2, this.s.fence);
+            this.set((postU + 1) * side, 2, gateV + 2, this.s.fence);
+            this.stakes.add(this.at((postU + 1) * side, 3, gateV + 2));
          }
       }
 
