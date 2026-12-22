@@ -35,7 +35,7 @@ public final class Palace {
    private static final BlockState GRAVEL = Blocks.GRAVEL.defaultBlockState(), COARSE = Blocks.COARSE_DIRT.defaultBlockState();
    private static final BlockState MOSS = Blocks.MOSS_BLOCK.defaultBlockState(), MOSS_CARPET = Blocks.MOSS_CARPET.defaultBlockState();
    private static final BlockState DARK_TILE = Blocks.POLISHED_TUFF.defaultBlockState(), WATER = Blocks.WATER.defaultBlockState();
-   private static final BlockState GOLD = Blocks.GOLD_BLOCK.defaultBlockState(), ROD = Blocks.LIGHTNING_ROD.defaultBlockState();
+   private static final BlockState GOLD = Blocks.AMETHYST_BLOCK.defaultBlockState(), ROD = Blocks.LIGHTNING_ROD.defaultBlockState();
    private static final BlockState BARS = Blocks.IRON_BARS.defaultBlockState(), SOUL_LANTERN = Blocks.SOUL_LANTERN.defaultBlockState();
    private static final BlockState ROOF = Blocks.DEEPSLATE_TILES.defaultBlockState(), ROOF_WORN = Blocks.CRACKED_DEEPSLATE_TILES.defaultBlockState();
    private static final BlockState ROOF_STAIRS = Blocks.DEEPSLATE_TILE_STAIRS.defaultBlockState(), QUARTZ_STAIRS = Blocks.TUFF_BRICK_STAIRS.defaultBlockState();
@@ -75,9 +75,9 @@ public final class Palace {
     * The terraced hill the Spire stands on: three tiers. Tier i reaches out to EDGE[i] blocks from 0,0 and stands
     * LEVEL[i] blocks above the palace ground; the stair up to it starts FOOT[i] blocks out on each axis.
     */
-   public static final int[] EDGE = {62, 126, 162}, LEVEL = {70, 36, 12}, FOOT = {88, 136, 168};
+   public static final int[] EDGE = {62, 126, 162}, LEVEL = {0, 0, 0}, FOOT = {88, 136, 168};
    /** The palace ground: dead flat (Terrain). Every level of the build is measured from it. */
-   private static final int Y0 = Terrain.height(R - 20, 0);
+   static final int Y0 = Terrain.height(R - 20, 0);
    /** Columns further out than this hold nothing of the palace. */
    private static final int REACH = R + 22;
    /** The ring of columns stands here, round the hill.s foot. */
@@ -154,7 +154,7 @@ public final class Palace {
                tree(sx * t[0], sz * t[1], t[2], Y0);
             }
             for (int i = 0; i < 3; i++) {
-               double a = Math.toRadians(25 + 20 * i);
+               double a = Math.toRadians(i == 1 ? 12 : 25 + 20 * i);
                tree(sx * (int) Math.round(144 * Math.cos(a)), sz * (int) Math.round(144 * Math.sin(a)), i == 1 ? 2 : 1, Y0 + LEVEL[2]);
             }
          }
@@ -444,6 +444,11 @@ public final class Palace {
     */
    private static void interior(ChunkAccess chunk, int x, int z, double r, double deg, int g, int u, int v) {
       int side = Math.abs(v), ax = Math.abs(x), az = Math.abs(z), ring = (int) Math.floor(r);
+      if (u <= Keep.REACH) {
+         // the keep and its plinth (owner 2026-12-22): the terraced hill is gone, LEVEL is flat
+         Keep.column(chunk, x, z, g, u, v);
+         return;
+      }
       int lvl = level(ring), base = Y0 + lvl;
       // the hill: `high` is how far this column is solid; on a retaining wall `k` counts rings out from its top edge
       int high = lvl, k = -1, tier = -1;
@@ -1028,8 +1033,13 @@ public final class Palace {
     * The castle's wall stone: black at the footing, dark brick through the body, weathered grey-green tuff in the
     * upper courses, in soft clumps; `wet` (0 to 1) darkens the streaks under parapets and eaves.
     */
-   private static BlockState dark(int x, int y, int z, double wet) {
-      int h = y - Y0, bits = hash(x, y, z);
+   static BlockState dark(int x, int y, int z, double wet) {
+      return dark(x, y, z, wet, y - Y0);
+   }
+
+   /** The same stone, as dark as it would be `h` blocks up the curtain wall. */
+   static BlockState dark(int x, int y, int z, double wet, int h) {
+      int bits = hash(x, y, z);
       double v = 0.04 + 0.66 * Terrain.smooth(0, 30, h) + 0.24 * Terrain.noise(x / 9.0 + y / 13.0, z / 9.0 - y / 13.0, 321)
             + 0.08 * ((bits & 255) / 255.0 - 0.5) - 0.34 * wet * Math.max(0, Terrain.noise(x / 1.7, z / 1.7, 322));
       BlockState state = DARK[Math.max(0, Math.min(DARK.length - 1, (int) (v * DARK.length)))];
@@ -1040,7 +1050,7 @@ public final class Palace {
    }
 
    /** Paving flags: pale, with worn grey patches. */
-   private static BlockState paving(int x, int z) {
+   static BlockState paving(int x, int z) {
       if (Terrain.noise(x / 5.0, z / 5.0, 303) > 0.5) {
          return (hash(x, 8, z) & 1) == 0 ? ANDESITE : CRACKED;
       }

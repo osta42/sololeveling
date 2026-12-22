@@ -26,7 +26,7 @@ public final class Spire {
    public static final int MIN_BASE = 63;
    public static final int MAX_BASE = 79;
    /** Raised when the tower's look changes: a tower saved by an older version is raised again in the new design. */
-   public static final int DESIGN = 3;
+   public static final int DESIGN = 4;
    private static final int WIDEST = Math.max(SpireDesign.GRAND.plaza(), SpireDesign.LESSER.plaza()) + 1;
 
    /** Where the Spire stands, in which size, and how much of it is up. Kept with the overworld. */
@@ -112,7 +112,8 @@ public final class Spire {
    /** The size of tower a world has room for above this ground. */
    static SpireDesign.Form formFor(ServerLevel level, int ground) {
       SpireDesign.Form grand = SpireDesign.GRAND;
-      return ground + grand.podium() + grand.height() <= level.getMaxBuildHeight() ? grand : SpireDesign.LESSER;
+      // the grand one is the castle keep's tower: only where Hollow Crown has raised the build limit
+      return level.getMaxBuildHeight() > 320 && ground + grand.podium() + grand.height() <= level.getMaxBuildHeight() ? grand : SpireDesign.LESSER;
    }
 
    /** The dark of a wall (the castle's stone, owner 2026-12-22): rough and black at the foot, clean dark stone at the top. */
@@ -144,14 +145,14 @@ public final class Spire {
          case FIN -> Blocks.DEEPSLATE_TILES;
          case CEILING -> Blocks.DEEPSLATE_BRICKS;
          case MULLION, PINNACLE, PILLAR, NEEDLE -> Blocks.POLISHED_BASALT;
-         case GOLD, FLOOR_GOLD -> Blocks.GOLD_BLOCK;
-         case GOLD_ALT -> Blocks.RAW_GOLD_BLOCK;
-         case HALO -> (dx + dz & 1) == 0 ? Blocks.GOLD_BLOCK : Blocks.OCHRE_FROGLIGHT;
-         case GLASS -> Blocks.BLUE_STAINED_GLASS;
-         case ORB_SHELL -> Blocks.LIGHT_BLUE_STAINED_GLASS;
+         case GOLD, FLOOR_GOLD -> Blocks.AMETHYST_BLOCK;
+         case GOLD_ALT -> Blocks.CRYING_OBSIDIAN;
+         case HALO -> (dx + dz & 1) == 0 ? Blocks.AMETHYST_BLOCK : Blocks.PEARLESCENT_FROGLIGHT;
+         case GLASS -> Blocks.PURPLE_STAINED_GLASS;
+         case ORB_SHELL -> Blocks.MAGENTA_STAINED_GLASS;
          case GLOW, LIGHT, ORB, DAIS_CORE, BEACON -> Blocks.SEA_LANTERN;
          case ROD -> Blocks.END_ROD;
-         case LAMP -> Blocks.OCHRE_FROGLIGHT;
+         case LAMP -> Blocks.PEARLESCENT_FROGLIGHT;
          case FLOOR_B -> Blocks.POLISHED_TUFF;
       };
       return block == null ? null : block.defaultBlockState();

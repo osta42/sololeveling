@@ -67,8 +67,8 @@ public final class SpireDesign {
       }
    }
 
-   /** 280 blocks from hall floor to tip, 92 across the buttresses' feet: the tower on the hill in the palace grounds. */
-   public static final Form GRAND = new Form(1, 22, 60, new int[] {30, 29, 28, 23, 22, 21, 20, 15, 14, 13}, 46, 52, 3, 5, 4, 16);
+   /** 150 blocks from hall floor to tip: the small tower in the court of the castle keep (owner 2026-12-22; it was 280). */
+   public static final Form GRAND = new Form(1, 12, 30, new int[] {18, 17, 16, 13, 12, 11, 10, 7, 6, 6}, 26, 30, 3, 4, 3, 9);
    /** 240 blocks: fits under the normal build limit. */
    public static final Form LESSER = new Form(0, 20, 40, new int[] {26, 25, 24, 21, 20, 19, 18, 15, 14, 13}, 31, 34, 0, 0, 3, 9);
 

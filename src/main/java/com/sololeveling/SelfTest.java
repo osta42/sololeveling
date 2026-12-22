@@ -1661,19 +1661,19 @@ public final class SelfTest {
    private void spire(ServerLevel level, FakePlayer player, PlayerData data) {
       SpireDesign.Form f = SpireDesign.LESSER;
       SpireDesign.Form g = SpireDesign.GRAND;
-      this.check("the lesser Spire tapers from 26 blocks at the foot to 13 at the top, 240 tall; the grand one is 280", f.radius(0) == 26 && f.radius(9) == 13
-         && f.floorOf(3) == 60 && f.height() == 240 && g.height() == 280 && g.radius(0) > f.radius(0));
+      this.check("the lesser Spire tapers from 26 blocks at the foot to 13 at the top, 240 tall; the grand one (in the castle keep) is 150", f.radius(0) == 26 && f.radius(9) == 13
+         && f.floorOf(3) == 60 && f.height() == 240 && g.height() == 150);
       this.check("walls, open rooms and nothing beyond the plaza", SpireDesign.part(f, 24, 3, 10) == SpireDesign.Part.WALL
-         && SpireDesign.part(g, 28, 3, 11) == SpireDesign.Part.WALL);
+         && SpireDesign.part(g, 17, 3, 6) == SpireDesign.Part.WALL);
       this.check("a room is open and its floor is paved", SpireDesign.part(f, 10, 3, 2) == SpireDesign.Part.AIR && SpireDesign.part(f, 0, 0, 0) == SpireDesign.Part.DAIS_CORE
          && SpireDesign.part(f, 10, 0, 2) != SpireDesign.Part.AIR && SpireDesign.part(f, 40, 3, 0) == SpireDesign.Part.NONE
          && SpireDesign.part(f, 0, 300, 0) == SpireDesign.Part.NONE && SpireDesign.part(g, 12, 4, 3) == SpireDesign.Part.AIR);
       this.check("the gate is in the south face of the first tier only, with steps up to it", SpireDesign.part(f, 0, 2, 26) == SpireDesign.Part.AIR
          && SpireDesign.part(f, 0, 2, -26) != SpireDesign.Part.AIR && SpireDesign.part(f, 0, 22, 25) != SpireDesign.Part.AIR
          && SpireDesign.part(f, 2, 0, 29) == SpireDesign.Part.STEP && SpireDesign.part(f, 2, 0, 27) == SpireDesign.Part.FLOOR_A
-         && SpireDesign.part(g, 0, 3, 30) == SpireDesign.Part.AIR && SpireDesign.part(g, 0, 3, 33) == SpireDesign.Part.AIR
+         && SpireDesign.part(g, 0, 3, 18) == SpireDesign.Part.AIR && SpireDesign.part(g, 0, 3, 21) == SpireDesign.Part.AIR
          && SpireDesign.part(g, 2, -3, g.stairFoot()) == SpireDesign.Part.STEP);
-      this.check("blue windows on the eight faces, lit from behind", SpireDesign.part(f, 26, 8, 0) == SpireDesign.Part.GLASS
+      this.check("purple windows on the eight faces, lit from behind", SpireDesign.part(f, 26, 8, 0) == SpireDesign.Part.GLASS
          && SpireDesign.part(f, 25, 8, 0) == SpireDesign.Part.GLOW && SpireDesign.part(f, 0, 28, -25) == SpireDesign.Part.GLASS
          && SpireDesign.part(f, 26, 8, 3) == SpireDesign.Part.FRAME);
       this.check("a needle tops the crown", SpireDesign.part(f, 0, f.height() - 1, 0) == SpireDesign.Part.ROD && SpireDesign.part(f, 0, f.body(), 5) == SpireDesign.Part.ROOF
@@ -1688,14 +1688,14 @@ public final class SelfTest {
       this.check("the Spire is raised whole in the world (" + ms + " ms, hall floor y " + base + ")", base >= Spire.MIN_BASE && base <= Spire.MAX_BASE
          && level.getBlockState(pos.set(cx, base, cz)).is(net.minecraft.world.level.block.Blocks.SEA_LANTERN)
          && level.getBlockState(pos.set(cx + 10, base + 3, cz + 2)).isAir()
-         && level.getBlockState(pos.set(cx + 26, base + 8, cz)).is(net.minecraft.world.level.block.Blocks.BLUE_STAINED_GLASS)
+         && level.getBlockState(pos.set(cx + 26, base + 8, cz)).is(net.minecraft.world.level.block.Blocks.PURPLE_STAINED_GLASS)
          && level.getBlockState(pos.set(cx, base + f.height() - 1, cz)).is(net.minecraft.world.level.block.Blocks.END_ROD)
          && level.getBlockState(pos.set(cx, base + 2, cz + 26)).isAir());
       this.check("the Spire and its plaza cannot be touched; the land beside them can", Spire.covers(f, 70, 5, 100, 5) && Spire.covers(f, 70, 28, 60, 0)
          && !Spire.covers(f, 70, 40, 100, 0) && !Spire.covers(f, 70, 0, 400, 0) && !Spire.covers(f, Spire.State.UNSET, 0, 70, 0)
-         && Spire.covers(g, 170, 50, 170, 0) && !Spire.covers(g, 170, 54, 170, 0));
+         && Spire.covers(g, 170, 28, 170, 0) && !Spire.covers(g, 170, 32, 170, 0));
       this.check("a world with the normal build limit gets the lesser Spire", Spire.formFor(level, 300) == f
-         && (Spire.formFor(level, 20) == g) == (20 + g.podium() + g.height() <= level.getMaxBuildHeight()));
+         && (Spire.formFor(level, 20) == g) == (level.getMaxBuildHeight() > 320 && 20 + g.podium() + g.height() <= level.getMaxBuildHeight()));
       Spire.State state = Spire.state(level.getServer().overworld());
       this.check("the centre of the test world has no Spire unless one is asked for", !state.raised() && !state.complete());
    }

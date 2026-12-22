@@ -15,6 +15,7 @@ Tick or change the "Owner's choice" lines and tell the session; every choice is 
 | Alpine mountains, ledges, streams, overhangs, boulder fields | 0.8.0 | `mc-1.21.1` | yes | yes | no |
 | Castle stage one: dark curtain wall 44 high, taller towers and gatehouses | on 0.8.0 | branch `castle-1` | yes, no shaders | no | no |
 | Spire and everything inside the wall recoloured to the castle's dark stone | Solo Leveling 2.34.10 | branch `castle-1` | yes, no shaders | no | no |
+| Keep, first pass: plinth, four ranges, 44 rooms on three storeys, corridors, stairs, corner towers, gatehouses; Spire shrunk to 150 and set in its court; amethyst accents | Solo Leveling 2.35.0 | branch `castle-1` | yes, no shaders | no | no |
 
 The Modrinth folder still holds Hollow Crown 0.5.2 and Solo Leveling 2.34.9. Nothing of the overhaul is installed.
 Installing needs your yes and a new world.
@@ -46,29 +47,17 @@ Each stage ends the same way: pictures, self-tests, a commit, a line in this she
 
 ### Stage A: the keep (the big castle in the middle)
 Replaces the terraced hill and the old halls.
-- A1. Shell: outer walls, corner towers, roofs, the great door, a central court.
-- A2. Floors and rooms: three storeys of rooms off corridors, stairwells between them, an undercroft below.
+- A1. **Done.** Shell: outer walls, corner towers, roofs, the great door, a central court.
+- A2. **Done, except** stairs inside the corner towers and gatehouses, and an undercroft (not built). Floors and rooms: three storeys of rooms off corridors, stairs between them.
 - A3. Great rooms: entrance hall, throne hall (the lord's arena), chapel, library, armoury, dining hall, kitchens, cells.
 - A4. Furnishing and light, so no room is an empty box.
-- A5. The Spire's entry (the dais that opens the floor menu) moved into the keep. This is the only thing the Spire
+- A5. **Done** as the small tower in the court. The Spire's entry (the dais that opens the floor menu) moved into the keep. This is the only thing the Spire
   does in play, so it has to live somewhere.
 
-Owner's choice A-1, the Spire:
-- [ ] Small dark tower rising from the middle of the keep, about half its height now (Claude's default)
-- [ ] No tower at all: the dais stands in a chamber deep in the keep
-- [ ] Other: ____
-
-Owner's choice A-2, accents on the keep and tower:
-- [ ] Amethyst purple trim, purple window light (Claude's default)
-- [ ] Weathered copper trim
-- [ ] Crimson trim, red light
-- [ ] No trim, all dark, cold white light
-- [ ] Other: ____
-
-Owner's choice A-3, state of the castle:
-- [ ] Standing and whole, abandoned (Claude's default)
-- [ ] Partly ruined: fallen roofs and broken rooms
-- [ ] Other: ____
+Owner's choices for stage A (answered 2026-12-22):
+- Spire: **small dark tower** rising from the keep's court (owner). Built 150 blocks tall; it was 280.
+- Accents: **amethyst purple** trim and purple window light (owner said "your choice"; Claude's pick, change it any time).
+- State: **whole and abandoned** (owner).
 
 ### Stage B: the wards (the ground between the wall and the keep)
 - B1. Outer ward: uneven ground, a ruined town and barracks, in place of the gardens and ring of columns.
@@ -102,4 +91,4 @@ Owner's choice A-3, state of the castle:
 - The test client ends with an error code on close, after the world has saved. Cause not found.
 - Streams Reflowing stalls the game for 40 to 125 seconds on new land. Keep, tune or remove is your call.
 - The four gate camps still use pale stone against the dark wall.
-- Solo Leveling 2.34.10: server self-test 636 passed, 0 failed; the client self-test has not been run on it.
+- Solo Leveling 2.35.0: server self-test 636 passed, 0 failed (four checks were updated for the smaller, purple Spire); the client self-test has not been run on it.
