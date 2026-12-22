@@ -7,10 +7,12 @@ package com.hollowcrown;
  */
 public final class Mat {
    public static final int PLAIN = 0, PILLAR = 1, LEAVES = 2, SNOW_LAYER = 3, VINE = 4, FENCE = 5, LOWER = 6, UPPER = 7, LIQUID = 8, PLANT = 9, CARPET = 10;
+   /** Built pieces (2026-12-22): stairs (variant: facing 0 to 3 for north, east, south, west, the tall side; +4 upside down), slabs (1 = upper), walls (sides as fences, UP for the post), hanging lanterns (1 = hanging), trapdoors (facing, +4 open, +8 upper). */
+   public static final int STAIR = 11, SLAB = 12, WALL = 13, HANG = 14, TRAP = 15;
    /** Tool colours: tinted by the biome's grass or leaf colour. */
    public static final int GRASS_TINT = 1, LEAF_TINT = 2;
 
-   private static final int MAX = 160;
+   private static final int MAX = 220;
    public static final String[] BLOCK = new String[MAX];
    public static final int[] KIND = new int[MAX], RGB = new int[MAX], TINT = new int[MAX];
    private static int count = 1;
@@ -70,6 +72,22 @@ public final class Mat {
    public static final int STONE_BRICKS = def("stone_bricks", PLAIN, 0x7A7A7A), CRACKED_BRICKS = def("cracked_stone_bricks", PLAIN, 0x767676), MOSSY_BRICKS = def("mossy_stone_bricks", PLAIN, 0x73796A);
    public static final int SUGAR_CANE = def("sugar_cane", PLANT, 0x82A859), SPRUCE_PLANKS = def("spruce_planks", PLAIN, 0x735431);
    public static final int ROCK_A = def(null, PLAIN, 0x808080), ROCK_B = def(null, PLAIN, 0x707070), ROCK_C = def(null, PLAIN, 0x909090), COVER = def(null, CARPET, 0xC0C0C0);
+   /** Inside a shape: clears whatever plant stood here. */
+   public static final int CLEAR = def(null, CARPET, 0x000000);
+
+   // dressed stone, timber and lights for the ruins and what stands by the paths (2026-12-22)
+   public static final int BRICK_STAIRS = def("stone_brick_stairs", STAIR, 0x7A7A7A), MOSSY_BRICK_STAIRS = def("mossy_stone_brick_stairs", STAIR, 0x73796A), COBBLE_STAIRS = def("cobblestone_stairs", STAIR, 0x7F7F7F);
+   public static final int SPRUCE_STAIRS = def("spruce_stairs", STAIR, 0x735431), DARK_OAK_STAIRS = def("dark_oak_stairs", STAIR, 0x432B14), DIORITE_STAIRS = def("polished_diorite_stairs", STAIR, 0xC2C2C4);
+   public static final int BRICK_SLAB = def("stone_brick_slab", SLAB, 0x7A7A7A), MOSSY_BRICK_SLAB = def("mossy_stone_brick_slab", SLAB, 0x73796A), COBBLE_SLAB = def("cobblestone_slab", SLAB, 0x7F7F7F);
+   public static final int SPRUCE_SLAB = def("spruce_slab", SLAB, 0x735431), DARK_OAK_SLAB = def("dark_oak_slab", SLAB, 0x432B14), DIORITE_SLAB = def("polished_diorite_slab", SLAB, 0xC2C2C4);
+   public static final int BRICK_WALL = def("stone_brick_wall", WALL, 0x7A7A7A), MOSSY_BRICK_WALL = def("mossy_stone_brick_wall", WALL, 0x73796A), COBBLE_WALL = def("cobblestone_wall", WALL, 0x7F7F7F);
+   public static final int MOSSY_COBBLE_WALL = def("mossy_cobblestone_wall", WALL, 0x6E7660), DARK_WALL = def("polished_blackstone_brick_wall", WALL, 0x302B33), DARK_STAIRS = def("polished_blackstone_brick_stairs", STAIR, 0x302B33), DIORITE_WALL = def("diorite_wall", WALL, 0xBCBCBC);
+   public static final int CHISELED = def("chiseled_stone_bricks", PLAIN, 0x777777), POLISHED_ANDESITE = def("polished_andesite", PLAIN, 0x848685), POLISHED_DIORITE = def("polished_diorite", PLAIN, 0xC2C2C4);
+   public static final int DARK_BRICKS = def("polished_blackstone_bricks", PLAIN, 0x302B33), DARK_CHISELED = def("chiseled_polished_blackstone", PLAIN, 0x38333B), DARK_OAK_PLANKS = def("dark_oak_planks", PLAIN, 0x432B14);
+   public static final int LANTERN = def("lantern", HANG, 0xF2B24A), SOUL_LANTERN = def("soul_lantern", HANG, 0x6FE0E6), CHAIN = def("chain", PILLAR, 0x3E4453);
+   public static final int IRON_BARS = def("iron_bars", FENCE, 0x8C8C8C), HAY = def("hay_block", PILLAR, 0xA68C0D), BARREL = def("barrel", PLAIN, 0x6E5330);
+   public static final int COPPER = def("oxidized_cut_copper", PLAIN, 0x4F9983), OLD_COPPER = def("weathered_cut_copper", PLAIN, 0x6D916B), SPRUCE_TRAPDOOR = def("spruce_trapdoor", TRAP, 0x67502C);
+   public static final int FIRE = def("campfire", PLAIN, 0xE0862A), SOUL_FIRE = def("soul_campfire", PLAIN, 0x50C8D0);
 
    public static final int COUNT = count;
    /** Pillar variants. */
@@ -114,13 +132,24 @@ public final class Mat {
       return k == LEAVES || k == SNOW_LAYER || k == VINE || k == LOWER || k == UPPER || k == PLANT || k == CARPET;
    }
 
+   public static int stair(int id, int facing, boolean upsideDown) {
+      return of(id, facing & 3 | (upsideDown ? 4 : 0));
+   }
+
    /** The material after a quarter turn clockwise seen from above, `turns` times, mirrored in x first if asked. */
    public static int turn(int mat, int turns, boolean mirror) {
       int id = mat & 0x3FF, v = mat >>> 10, k = KIND[id];
       if (k == PILLAR) {
          return (turns & 1) == 1 && v != AXIS_Y ? of(id, v == AXIS_X ? AXIS_Z : AXIS_X) : mat;
       }
-      if (k == VINE || k == FENCE) {
+      if (k == STAIR || k == TRAP) {
+         int f = v & 3;
+         if (mirror && (f & 1) == 1) {
+            f ^= 2;
+         }
+         return of(id, v & ~3 | f + turns & 3);
+      }
+      if (k == VINE || k == FENCE || k == WALL) {
          int sides = v & 15;
          if (mirror) {
             sides = sides & (NORTH | SOUTH) | ((sides & EAST) != 0 ? WEST : 0) | ((sides & WEST) != 0 ? EAST : 0);

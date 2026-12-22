@@ -13,6 +13,14 @@ import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.SnowLayerBlock;
 import net.minecraft.world.level.block.VineBlock;
+import net.minecraft.world.level.block.LanternBlock;
+import net.minecraft.world.level.block.SlabBlock;
+import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.block.TrapDoorBlock;
+import net.minecraft.world.level.block.WallBlock;
+import net.minecraft.world.level.block.state.properties.Half;
+import net.minecraft.world.level.block.state.properties.SlabType;
+import net.minecraft.world.level.block.state.properties.WallSide;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -41,6 +49,7 @@ public final class Fill {
 
    // ---- materials to blocks ----
 
+   private static final Direction[] FACINGS = {Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST};
    private static final BlockState[][] STATES = new BlockState[Mat.COUNT][];
 
    static {
@@ -53,7 +62,7 @@ public final class Fill {
             throw new IllegalStateException("Hollow Crown: no block called " + Mat.BLOCK[id]);
          }
          BlockState base = block.defaultBlockState();
-         int kind = Mat.KIND[id], n = kind == Mat.PILLAR ? 3 : kind == Mat.SNOW_LAYER || kind == Mat.LIQUID ? 9 : kind == Mat.VINE ? 32 : kind == Mat.FENCE ? 16 : 1;
+         int kind = Mat.KIND[id], n = kind == Mat.PILLAR ? 3 : kind == Mat.SNOW_LAYER || kind == Mat.LIQUID ? 9 : kind == Mat.VINE || kind == Mat.WALL ? 32 : kind == Mat.FENCE || kind == Mat.TRAP ? 16 : kind == Mat.STAIR ? 8 : kind == Mat.SLAB || kind == Mat.HANG ? 2 : 1;
          STATES[id] = new BlockState[n];
          for (int v = 0; v < n; v++) {
             BlockState state = base;
@@ -69,6 +78,15 @@ public final class Fill {
                      .setValue(CrossCollisionBlock.SOUTH, (v & Mat.SOUTH) != 0).setValue(CrossCollisionBlock.WEST, (v & Mat.WEST) != 0);
                case Mat.LOWER -> state = base.setValue(DoublePlantBlock.HALF, DoubleBlockHalf.LOWER);
                case Mat.UPPER -> state = base.setValue(DoublePlantBlock.HALF, DoubleBlockHalf.UPPER);
+               case Mat.STAIR -> state = base.setValue(StairBlock.FACING, FACINGS[v & 3]).setValue(StairBlock.HALF, (v & 4) != 0 ? Half.TOP : Half.BOTTOM);
+               case Mat.SLAB -> state = base.setValue(SlabBlock.TYPE, v == 1 ? SlabType.TOP : SlabType.BOTTOM);
+               case Mat.WALL -> state = base.setValue(WallBlock.NORTH_WALL, (v & Mat.NORTH) != 0 ? WallSide.LOW : WallSide.NONE)
+                     .setValue(WallBlock.EAST_WALL, (v & Mat.EAST) != 0 ? WallSide.LOW : WallSide.NONE)
+                     .setValue(WallBlock.SOUTH_WALL, (v & Mat.SOUTH) != 0 ? WallSide.LOW : WallSide.NONE)
+                     .setValue(WallBlock.WEST_WALL, (v & Mat.WEST) != 0 ? WallSide.LOW : WallSide.NONE).setValue(WallBlock.UP, (v & Mat.UP) != 0);
+               case Mat.HANG -> state = base.setValue(LanternBlock.HANGING, v == 1);
+               case Mat.TRAP -> state = base.setValue(TrapDoorBlock.FACING, FACINGS[v & 3]).setValue(TrapDoorBlock.OPEN, (v & 4) != 0)
+                     .setValue(TrapDoorBlock.HALF, (v & 8) != 0 ? Half.TOP : Half.BOTTOM);
                default -> {
                }
             }

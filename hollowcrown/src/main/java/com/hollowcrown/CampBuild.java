@@ -14,7 +14,10 @@ import net.minecraft.world.level.block.BannerBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CampfireBlock;
+import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.block.CandleBlock;
+import net.minecraft.world.level.block.CrossCollisionBlock;
+import net.minecraft.world.level.block.PipeBlock;
 import net.minecraft.world.level.block.LadderBlock;
 import net.minecraft.world.level.block.LightBlock;
 import net.minecraft.world.level.block.Mirror;
@@ -56,6 +59,19 @@ public final class CampBuild {
    private static final BlockState COBWEB = Blocks.COBWEB.defaultBlockState(), LANTERN = Blocks.LANTERN.defaultBlockState();
    private static final BlockState LECTERN = Blocks.LECTERN.defaultBlockState(), STONE = Blocks.STONE.defaultBlockState();
    private static final BlockState BROWN_C = Blocks.BROWN_CARPET.defaultBlockState();
+   // the inner camps' own pieces
+   private static final BlockState BONE = Blocks.BONE_BLOCK.defaultBlockState(), CARVED = Blocks.CARVED_PUMPKIN.defaultBlockState();
+   private static final BlockState MAGMA = Blocks.MAGMA_BLOCK.defaultBlockState(), ANVIL = Blocks.DAMAGED_ANVIL.defaultBlockState();
+   private static final BlockState CAULDRON = Blocks.CAULDRON.defaultBlockState(), COAL = Blocks.COAL_BLOCK.defaultBlockState();
+   private static final BlockState RAW_IRON = Blocks.RAW_IRON_BLOCK.defaultBlockState(), IRON_BARS = Blocks.IRON_BARS.defaultBlockState();
+   private static final BlockState IRON = Blocks.IRON_BLOCK.defaultBlockState(), BOLT = Blocks.LIGHTNING_ROD.defaultBlockState();
+   private static final BlockState BLACKSTONE = Blocks.BLACKSTONE.defaultBlockState(), BASALT = Blocks.POLISHED_BASALT.defaultBlockState();
+   private static final BlockState POLISHED_BLACK = Blocks.POLISHED_BLACKSTONE.defaultBlockState(), CHISELED_BLACK = Blocks.CHISELED_POLISHED_BLACKSTONE.defaultBlockState();
+   private static final BlockState SAND = Blocks.SAND.defaultBlockState(), GRAVEL = Blocks.GRAVEL.defaultBlockState();
+   private static final BlockState BROWN_WOOL = Blocks.BROWN_WOOL.defaultBlockState();
+   private static final BlockState IRON_ORE = Blocks.IRON_ORE.defaultBlockState(), COAL_ORE = Blocks.COAL_ORE.defaultBlockState();
+   /** How far past its own reach a camp's landing or mine may run: Marks places a camp's blocks this far out. */
+   static final int OUTWORKS = 16;
    // old masonry of the kingdom, for the camps pitched in ruins
    private static final BlockState OLD_BRICKS = Blocks.STONE_BRICKS.defaultBlockState(), OLD_MOSSY = Blocks.MOSSY_STONE_BRICKS.defaultBlockState();
    private static final BlockState OLD_CRACKED = Blocks.CRACKED_STONE_BRICKS.defaultBlockState(), OLD_COBBLE = Blocks.MOSSY_COBBLESTONE.defaultBlockState();
@@ -669,6 +685,11 @@ public final class CampBuild {
 
       /** A lookout on four legs with a ladder up its middle post, a railed platform and a plank roof. */
       private void lookout(int cu, int cv) {
+         if (this.camp.name().equals("frost-mouth")) {
+            // the Beacon
+            this.greatTower(cu, cv);
+            return;
+         }
          for (int du = -1; du <= 1; du += 2) {
             for (int dv = -1; dv <= 1; dv += 2) {
                for (int dy = 1; dy <= 9; dy++) {
@@ -800,6 +821,7 @@ public final class CampBuild {
          if (this.site == Camps.Site.RUIN && this.size != Camps.Size.GATE) {
             this.ruinProps();
          }
+         this.signature();
          return new Plan(this.rotation, Map.copyOf(this.blocks), this.keystone, List.copyOf(this.braziers), this.hearth, List.copyOf(this.glow),
                List.copyOf(this.wallBanners), List.copyOf(this.poleBanners), List.copyOf(this.stakes));
       }
@@ -1391,6 +1413,9 @@ public final class CampBuild {
        * ridge. Centred on cu, cv; {@code len} along the ridge, {@code wid} across (5). {@code torn}: a hole in one side.
        */
       private void tent(int cu, int cv, boolean along, boolean openHigh, int len, int wid, boolean torn, int seed) {
+         if (this.special(seed, cu, cv)) {
+            return;
+         }
          int half = len / 2, w2 = wid / 2;
          for (int l = -half; l <= half; l++) {
             boolean back = openHigh ? l == -half : l == half;
@@ -1576,6 +1601,773 @@ public final class CampBuild {
       private void smallProps() {
          this.crates(new int[][] {{-5, -5, 1}, {-6, -4, 2}, {-6, -5, 1}, {5, -5, 1}});
          this.set(4, 1, -6, HAY);
+      }
+
+      // ================================================================ the twelve inner camps' own pieces (2026-12-22)
+      // Owner, 2026-12-22: "Keep twelve inner camps but make them more grand and detailed. Unique designs per camp".
+      // Each inner camp has one piece no other camp has, and a set of lesser pieces in a combination of its own.
+
+      /** The piece that stands where this camp's tent number `slot` would; null for the tent. */
+      private String piece(int slot) {
+         return switch (this.camp.name()) {
+            case "pass-mouth" -> slot == 3 ? "pens" : null;
+            case "frost-mouth" -> slot == 2 ? "cookhouse" : null;
+            case "ember-mouth" -> slot == 2 ? "forge" : slot == 3 ? "cages" : null;
+            case "pass-foot" -> slot == 1 ? "wagons" : null;
+            case "ember-foot" -> slot == 2 ? "shrine" : null;
+            case "frost-foot" -> slot == 3 ? "stores" : null;
+            case "verdant-foot" -> slot == 3 ? "pit" : slot == 2 ? "pens" : null;
+            case "pass-gate" -> slot == 1 ? "ram" : null;
+            case "frost-gate" -> slot == 1 ? "trebuchet" : null;
+            case "ember-gate" -> slot == 1 ? "siege tower" : null;
+            case "verdant-gate" -> slot == 1 ? "ballistae" : null;
+            default -> null;
+         };
+      }
+
+      /** Builds the piece for a tent's place, if this camp has one there. */
+      private boolean special(int slot, int cu, int cv) {
+         String piece = this.camp.edge() ? null : this.piece(slot);
+         if (piece == null) {
+            return false;
+         }
+         switch (piece) {
+            case "pens" -> this.pens(cu, cv);
+            case "cookhouse" -> this.cookhouse(cu, cv);
+            case "forge" -> this.forge(cu, cv);
+            case "cages" -> this.cages(cu, cv);
+            case "wagons" -> this.wagons(cu, cv);
+            case "shrine" -> this.darkShrine(cu, cv);
+            case "stores" -> this.oreYard(cu, cv);
+            case "pit" -> this.pit(cu, cv);
+            case "ram" -> this.ram(cu, cv);
+            case "trebuchet" -> this.trebuchet(cu, cv);
+            case "siege tower" -> this.siegeTower(cu, cv);
+            default -> this.ballistae(cu, cv);
+         }
+         return true;
+      }
+
+      /** What each inner camp has besides: called last, over the finished camp. */
+      private void signature() {
+         if (this.camp.edge() || this.size == Camps.Size.SMALL) {
+            return;
+         }
+         this.gateFires();
+         switch (this.camp.name()) {
+            case "pass-mouth" -> {
+               this.jetty(true);
+               this.mast(6, -2, 15);
+            }
+            case "ember-mouth" -> this.jetty(false);
+            case "verdant-mouth" -> {
+               this.jetty(false);
+               this.totem(-6, -1);
+               this.totem(6, -1);
+            }
+            case "pass-foot" -> this.mast(this.layout == 1 ? -3 : 4, -3, 14);
+            case "frost-foot" -> {
+               this.adit();
+               this.mast(-6, -1, 13);
+            }
+            case "verdant-foot" -> this.totem(-6, -1);
+            case "ember-foot" -> this.totem(this.layout == 2 ? 4 : -4, -3);
+            default -> {
+            }
+         }
+         this.join();
+      }
+
+      private final java.util.Set<Long> rails = new java.util.HashSet<>();
+
+      /** A fence, wall or bar that joins what stands beside it (the old camp's fences are posts and stay so). */
+      private void rail(int u, int dy, int v, BlockState state) {
+         this.set(u, dy, v, state);
+         this.rails.add(this.at(u, dy, v).asLong());
+      }
+
+      private void join() {
+         for (long key : this.rails) {
+            BlockState state = this.blocks.get(key);
+            if (state == null || !(state.getBlock() instanceof CrossCollisionBlock)) {
+               continue;
+            }
+            BlockPos pos = BlockPos.of(key);
+            for (Direction d : Direction.Plane.HORIZONTAL) {
+               BlockState other = this.blocks.get(pos.relative(d).asLong());
+               boolean link = other != null && !other.isAir()
+                     && (other.getBlock() instanceof CrossCollisionBlock || other.isSolidRender(EmptyBlockGetter.INSTANCE, BlockPos.ZERO));
+               state = state.setValue(PipeBlock.PROPERTY_BY_DIRECTION.get(d), link);
+            }
+            this.blocks.put(key, state);
+         }
+      }
+
+      private BlockState stair(BlockState stairs, int du, int dv) {
+         return stairs.setValue(StairBlock.FACING, facingTowards(du, dv));
+      }
+
+      private void clear(int u, int v, int from, int to) {
+         for (int dy = from; dy <= to; dy++) {
+            this.set(u, dy, v, AIR);
+         }
+      }
+
+      /** Two fire bowls on posts either side of the avenue: they light with the waygate. */
+      private void gateFires() {
+         for (int side = -1; side <= 1; side += 2) {
+            if (!this.free(3 * side, 1, 9)) {
+               continue;
+            }
+            this.set(3 * side, 1, 9, this.s.logOld);
+            this.set(3 * side, 2, 9, this.s.fence);
+            this.set(3 * side, 3, 9, COLD_BRAZIER);
+            this.braziers.add(this.at(3 * side, 3, 9));
+         }
+      }
+
+      /** A mast with a crow's nest, a yard for the garrison's banners and a lamp at each end of it. */
+      private void mast(int cu, int cv, int h) {
+         this.clear(cu, cv, 1, h + 2);
+         for (int dy = 1; dy <= h; dy++) {
+            this.set(cu, dy, cv, dy <= 3 ? this.s.logOld : this.s.log);
+         }
+         this.set(cu, h + 1, cv, this.s.fence);
+         this.set(cu, h + 2, cv, this.s.fence);
+         for (int[] d : new int[][] {{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
+            this.set(cu + d[0], 1, cv + d[1], this.stair(this.s.stairs, -d[0], -d[1]));
+         }
+         for (int du = -1; du <= 1; du++) {
+            for (int dv = -1; dv <= 1; dv++) {
+               if (du != 0 || dv != 0) {
+                  this.set(cu + du, h - 6, cv + dv, this.s.slab.setValue(SlabBlock.TYPE, SlabType.TOP));
+                  this.rail(cu + du, h - 5, cv + dv, this.s.fence);
+               }
+            }
+         }
+         for (int side = -1; side <= 1; side += 2) {
+            this.set(cu + side, h - 2, cv, axis(this.s.beam, Direction.Axis.X));
+            this.set(cu + 2 * side, h - 2, cv, axis(this.s.beam, Direction.Axis.X));
+            this.set(cu + 2 * side, h - 3, cv, LANTERN.setValue(net.minecraft.world.level.block.LanternBlock.HANGING, true));
+            this.poleBanners.add(this.at(cu + 2 * side, h - 1, cv));
+         }
+      }
+
+      /** A carved post: bone and timber, a face, arms, and a place for a skull on top. */
+      private void totem(int cu, int cv) {
+         if (!this.free(cu, 1, cv)) {
+            return;
+         }
+         this.set(cu, 1, cv, this.s.logOld);
+         this.set(cu, 2, cv, this.s.logOld);
+         this.set(cu, 3, cv, BONE);
+         this.set(cu, 4, cv, CARVED.setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH));
+         this.set(cu, 5, cv, this.s.beam);
+         this.set(cu, 6, cv, BONE);
+         this.set(cu - 1, 5, cv, axis(BONE, Direction.Axis.X));
+         this.set(cu + 1, 5, cv, axis(BONE, Direction.Axis.X));
+         this.set(cu - 1, 6, cv, this.s.fence);
+         this.set(cu + 1, 6, cv, this.s.fence);
+         this.stakes.add(this.at(cu, 7, cv));
+      }
+
+      /** A watchtower on four legs: two floors, a roof, the ladder up its middle post, and a beacon that lights with the waygate. */
+      private void greatTower(int cu, int cv) {
+         for (int du = -3; du <= 3; du++) {
+            for (int dv = -3; dv <= 3; dv++) {
+               this.clear(cu + du, cv + dv, Math.max(Math.abs(du), Math.abs(dv)) == 3 ? 6 : 1, 20);
+            }
+         }
+         for (int du = -2; du <= 2; du += 4) {
+            for (int dv = -2; dv <= 2; dv += 4) {
+               for (int dy = 1; dy <= 14; dy++) {
+                  this.set(cu + du, dy, cv + dv, dy <= 11 ? this.s.logOld : this.s.fence);
+               }
+            }
+         }
+         for (int k = -1; k <= 1; k++) {
+            for (int dy : new int[] {3, 8}) {
+               this.rail(cu + k, dy, cv - 2, this.s.fence);
+               this.rail(cu + k, dy, cv + 2, this.s.fence);
+               this.rail(cu - 2, dy, cv + k, this.s.fence);
+               this.rail(cu + 2, dy, cv + k, this.s.fence);
+            }
+         }
+         for (int dy = 1; dy <= 11; dy++) {
+            this.set(cu, dy, cv, this.s.logAlt);
+            this.set(cu, dy, cv + 1, LADDER.setValue(LadderBlock.FACING, facingTowards(0, 1)));
+         }
+         for (int du = -3; du <= 3; du++) {
+            for (int dv = -3; dv <= 3; dv++) {
+               int ring = Math.max(Math.abs(du), Math.abs(dv));
+               boolean corner = Math.abs(du) == 3 && Math.abs(dv) == 3, hole = du == 0 && dv == 1;
+               if (ring <= 2 && !hole) {
+                  this.set(cu + du, 6, cv + dv, this.s.planks);
+                  this.set(cu + du, 11, cv + dv, this.s.planks);
+               }
+               if (ring == 3) {
+                  this.set(cu + du, 11, cv + dv, this.s.slab.setValue(SlabBlock.TYPE, SlabType.TOP));
+                  if (!corner) {
+                     this.rail(cu + du, 12, cv + dv, this.s.fence);
+                  }
+               }
+               if (ring >= 1) {
+                  this.set(cu + du, 15 + (3 - ring), cv + dv, roofStair(ring == 3 ? this.s.stairs : this.s.roofUpper, du, dv));
+               }
+            }
+         }
+         this.set(cu, 18, cv, this.s.planks);
+         this.set(cu, 19, cv, this.s.fence);
+         this.set(cu, 20, cv, this.s.fence);
+         this.set(cu, 12, cv, COLD_BRAZIER);
+         this.braziers.add(this.at(cu, 12, cv));
+         for (int k = -1; k <= 1; k += 2) {
+            this.set(cu + 2 * k, 5, cv + 1, LANTERN.setValue(net.minecraft.world.level.block.LanternBlock.HANGING, true));
+            this.poleBanners.add(this.at(cu + 3 * k, 12, cv + 3));
+         }
+      }
+
+      /** A smithy under a lean-to: the firebox still warm, its chimney, the anvil, a quench trough, coal and ore. */
+      private void forge(int cu, int cv) {
+         for (int du = -2; du <= 2; du++) {
+            for (int dv = -2; dv <= 2; dv++) {
+               this.clear(cu + du, cv + dv, 1, 9);
+               this.set(cu + du, 0, cv + dv, (this.hash(cu + du, 7, cv + dv) & 1) == 0 ? this.s.hearthA : this.s.trodA);
+               if (dv >= -1) {
+                  this.set(cu + du, 4, cv + dv, dv == 2 ? this.stair(this.s.stairs, 0, -1) : this.s.slab.setValue(SlabBlock.TYPE, SlabType.TOP));
+               }
+            }
+         }
+         for (int du = -1; du <= 1; du++) {
+            this.set(cu + du, 1, cv - 2, du == 0 ? MAGMA : this.s.hearthA);
+            this.set(cu + du, 2, cv - 2, du == 0 ? this.s.hearthB : this.s.hearthA);
+            this.set(cu + du, 3, cv - 2, this.s.hearthSlab);
+         }
+         for (int dy = 3; dy <= 8; dy++) {
+            this.set(cu, dy, cv - 2, dy % 3 == 0 ? this.s.hearthB : this.s.hearthA);
+         }
+         for (int dy = 1; dy <= 3; dy++) {
+            this.set(cu - 2, dy, cv + 2, this.s.logOld);
+            this.set(cu + 2, dy, cv + 2, this.s.logOld);
+            this.set(cu - 2, dy, cv - 2, this.s.logOld);
+            this.set(cu + 2, dy, cv - 2, this.s.logOld);
+         }
+         this.set(cu + 1, 1, cv, ANVIL);
+         this.set(cu - 1, 1, cv + 1, CAULDRON);
+         this.set(cu - 2, 1, cv - 1, COAL);
+         this.set(cu - 2, 1, cv, COAL);
+         this.set(cu - 2, 2, cv - 1, COAL);
+         this.set(cu + 2, 1, cv - 1, RAW_IRON);
+         this.rail(cu + 2, 1, cv, IRON_BARS);
+         this.rail(cu + 2, 1, cv + 1, IRON_BARS);
+         this.set(cu, 3, cv + 2, LANTERN.setValue(net.minecraft.world.level.block.LanternBlock.HANGING, true));
+      }
+
+      /** A roofed mess: a table and benches, a cold fire under a spit, a pot and barrels. */
+      private void cookhouse(int cu, int cv) {
+         for (int du = -2; du <= 2; du++) {
+            for (int dv = -2; dv <= 2; dv++) {
+               this.clear(cu + du, cv + dv, 1, 8);
+               this.set(cu + du, 0, cv + dv, (this.hash(cu + du, 8, cv + dv) % 3) == 0 ? this.s.trodB : this.s.trodA);
+               int dy = 4 + 2 - Math.abs(dv);
+               this.set(cu + du, dy, cv + dv, dv == 0 ? this.s.slab : this.s.roofUpper.setValue(StairBlock.FACING, inward(true, dv)));
+            }
+         }
+         for (int du = -2; du <= 2; du += 4) {
+            for (int dv = -2; dv <= 2; dv += 4) {
+               for (int dy = 1; dy <= 3; dy++) {
+                  this.set(cu + du, dy, cv + dv, this.s.logOld);
+               }
+            }
+            this.set(cu + du, 4, cv, axis(this.s.beam, Direction.Axis.Z));
+            this.set(cu + du, 5, cv, this.s.fence);
+         }
+         for (int du = -1; du <= 0; du++) {
+            this.set(cu + du, 1, cv, this.s.slab.setValue(SlabBlock.TYPE, SlabType.TOP));
+            this.set(cu + du, 1, cv - 1, this.stair(this.s.stairs, 0, -1));
+            this.set(cu + du, 1, cv + 1, this.stair(this.s.stairs, 0, 1));
+         }
+         this.set(cu + 1, 1, cv, COLD_HEARTH);
+         this.set(cu + 1, 0, cv, this.s.hearthA);
+         this.rail(cu + 1, 1, cv - 1, this.s.fence);
+         this.rail(cu + 1, 1, cv + 1, this.s.fence);
+         this.set(cu + 2, 1, cv, CAULDRON);
+         this.set(cu - 2, 1, cv - 1, BARREL);
+         this.set(cu - 2, 1, cv, BARREL);
+         this.set(cu - 2, 2, cv, BARREL);
+         this.set(cu, 3, cv, LANTERN.setValue(net.minecraft.world.level.block.LanternBlock.HANGING, true));
+         this.set(cu, 4, cv, Blocks.CHAIN.defaultBlockState());
+      }
+
+      /** A beast pen: rails, a roofed stall with hay, a trough, the ground churned to mud. */
+      private void pens(int cu, int cv) {
+         for (int du = -2; du <= 2; du++) {
+            for (int dv = -2; dv <= 2; dv++) {
+               this.clear(cu + du, cv + dv, 1, 6);
+               boolean rim = Math.abs(du) == 2 || Math.abs(dv) == 2;
+               this.set(cu + du, 0, cv + dv, rim ? this.s.trodA : (this.hash(cu + du, 9, cv + dv) & 1) == 0 ? this.s.bog : this.s.trodB);
+               if (rim && !(du == 0 && dv == 2)) {
+                  this.rail(cu + du, 1, cv + dv, this.s.fence);
+               }
+               if (dv <= -1) {
+                  this.set(cu + du, 4, cv + dv, dv == -1 ? this.stair(this.s.stairs, 0, -1) : this.s.slab.setValue(SlabBlock.TYPE, SlabType.TOP));
+               }
+            }
+         }
+         for (int du = -2; du <= 2; du += 4) {
+            for (int dy = 1; dy <= 3; dy++) {
+               this.set(cu + du, dy, cv - 2, this.s.logOld);
+               this.set(cu + du, dy, cv, dy == 3 ? this.s.fence : this.s.logOld);
+            }
+         }
+         this.set(cu - 1, 1, cv - 1, HAY);
+         this.set(cu - 1, 2, cv - 1, HAY.setValue(RotatedPillarBlock.AXIS, Direction.Axis.X));
+         this.set(cu, 1, cv - 1, HAY);
+         this.set(cu + 1, 1, cv - 1, CAULDRON);
+         this.set(cu + 1, 1, cv + 1, BONE);
+      }
+
+      /** An iron cage on a timber floor, and a gibbet with its cage swinging. */
+      private void cages(int cu, int cv) {
+         for (int du = -2; du <= 2; du++) {
+            for (int dv = -2; dv <= 2; dv++) {
+               this.clear(cu + du, cv + dv, 1, 7);
+            }
+         }
+         for (int du = -1; du <= 1; du++) {
+            for (int dv = -1; dv <= 1; dv++) {
+               this.set(cu - 1 + du, 0, cv + dv, this.s.planks);
+               this.set(cu - 1 + du, 4, cv + dv, this.s.slab);
+               if (du != 0 || dv != 0) {
+                  for (int dy = 1; dy <= 3; dy++) {
+                     this.rail(cu - 1 + du, dy, cv + dv, IRON_BARS);
+                  }
+               }
+            }
+         }
+         this.set(cu - 1, 1, cv, BONE);
+         for (int dy = 1; dy <= 6; dy++) {
+            this.set(cu + 2, dy, cv - 1, this.s.logOld);
+         }
+         this.set(cu + 2, 6, cv, axis(this.s.beam, Direction.Axis.Z));
+         this.set(cu + 2, 6, cv + 1, axis(this.s.beam, Direction.Axis.Z));
+         this.set(cu + 2, 5, cv + 1, Blocks.CHAIN.defaultBlockState());
+         this.set(cu + 2, 4, cv + 1, IRON_BARS);
+         this.set(cu + 2, 3, cv + 1, IRON_BARS);
+         this.set(cu + 2, 5, cv, this.s.fence);
+      }
+
+      /** A covered wagon and its load: the caravan that never left. */
+      private void wagons(int cu, int cv) {
+         for (int du = -2; du <= 2; du++) {
+            for (int dv = -2; dv <= 2; dv++) {
+               this.clear(cu + du, cv + dv, 1, 6);
+            }
+         }
+         for (int du = -2; du <= 1; du++) {
+            for (int dv = -1; dv <= 0; dv++) {
+               boolean wheel = du == -2 || du == 1;
+               this.set(cu + du, 1, cv + dv, wheel ? axis(this.s.logAlt, Direction.Axis.Z) : AIR);
+               this.set(cu + du, 2, cv + dv, this.s.planks);
+               if (du <= 0) {
+                  this.set(cu + du, 3, cv + dv, this.s.cloth);
+                  this.set(cu + du, 4, cv + dv, this.s.clothStairs.setValue(StairBlock.FACING, inward(true, dv == -1 ? -1 : 1)));
+               }
+            }
+         }
+         this.set(cu + 1, 3, cv - 1, BARREL);
+         this.rail(cu + 2, 2, cv, this.s.fence);
+         this.rail(cu + 2, 2, cv - 1, this.s.fence);
+         this.crates(new int[][] {{cu - 2, cv + 2, 2}, {cu - 1, cv + 2, 1}, {cu, cv + 2, 2}, {cu + 2, cv + 2, 1}, {cu - 2, cv - 2, 1}});
+         this.set(cu + 1, 1, cv + 2, HAY);
+         this.set(cu + 1, 1, cv - 2, axis(this.s.logAlt, Direction.Axis.X));
+         this.set(cu + 2, 1, cv - 2, axis(this.s.logAlt, Direction.Axis.X));
+      }
+
+      /** The garrison's altar: black stone underfoot, three standing stones, a fire bowl that lights with the waygate, bones. */
+      private void darkShrine(int cu, int cv) {
+         for (int du = -2; du <= 2; du++) {
+            for (int dv = -2; dv <= 2; dv++) {
+               this.clear(cu + du, cv + dv, 1, 8);
+               boolean rim = Math.abs(du) == 2 || Math.abs(dv) == 2;
+               this.set(cu + du, 0, cv + dv, rim ? BLACKSTONE : (this.hash(cu + du, 6, cv + dv) & 3) == 0 ? CHISELED_BLACK : POLISHED_BLACK);
+            }
+         }
+         int[][] stones = {{-2, -2, 5}, {2, -2, 4}, {0, -2, 7}, {-2, 1, 3}, {2, 1, 2}};
+         for (int[] st : stones) {
+            for (int dy = 1; dy <= st[2]; dy++) {
+               this.set(cu + st[0], dy, cv + st[1], dy == st[2] ? BLACKSTONE : BASALT);
+            }
+         }
+         this.set(cu, 1, cv, CHISELED_BLACK);
+         this.set(cu, 2, cv, COLD_BRAZIER);
+         this.braziers.add(this.at(cu, 2, cv));
+         this.set(cu - 1, 1, cv + 1, BONE);
+         this.set(cu + 1, 1, cv - 1, axis(BONE, Direction.Axis.X));
+         this.set(cu, 6, cv - 1, Blocks.CHAIN.defaultBlockState());
+         this.set(cu, 7, cv - 1, BLACKSTONE);
+         this.set(cu, 5, cv - 1, LANTERN.setValue(net.minecraft.world.level.block.LanternBlock.HANGING, true));
+      }
+
+      /** What the mine has brought out: ore and coal in heaps, a sorting table, sledges of rock. */
+      private void oreYard(int cu, int cv) {
+         for (int du = -2; du <= 2; du++) {
+            for (int dv = -2; dv <= 2; dv++) {
+               this.clear(cu + du, cv + dv, 1, 5);
+               this.set(cu + du, 0, cv + dv, (this.hash(cu + du, 5, cv + dv) & 1) == 0 ? this.s.trodA : this.s.hearthA);
+            }
+         }
+         int[][] heap = {{-2, -2, 2, 0}, {-1, -2, 1, 0}, {-2, -1, 1, 0}, {2, -2, 2, 1}, {1, -2, 1, 1}, {2, -1, 1, 1}, {2, 2, 1, 2}, {1, 2, 1, 2}};
+         for (int[] h : heap) {
+            for (int dy = 1; dy <= h[2]; dy++) {
+               this.set(cu + h[0], dy, cv + h[1], h[3] == 0 ? COAL : h[3] == 1 ? RAW_IRON : STONE);
+            }
+         }
+         this.set(cu - 1, 1, cv + 1, this.s.slab.setValue(SlabBlock.TYPE, SlabType.TOP));
+         this.set(cu - 2, 1, cv + 1, this.s.slab.setValue(SlabBlock.TYPE, SlabType.TOP));
+         this.set(cu - 2, 1, cv + 2, BARREL);
+         this.set(cu, 1, cv, this.s.fence);
+         this.set(cu, 2, cv, LANTERN);
+      }
+
+      /** A fighting pit two deep, lined with timber, stakes round its lip, steps down, benches to watch from. */
+      private void pit(int cu, int cv) {
+         for (int du = -3; du <= 3; du++) {
+            for (int dv = -3; dv <= 3; dv++) {
+               double d = dist(du, dv);
+               if (d > 3.6) {
+                  continue;
+               }
+               this.clear(cu + du, cv + dv, 1, 6);
+               if (d <= 2.4) {
+                  this.set(cu + du, 0, cv + dv, AIR);
+                  this.set(cu + du, -1, cv + dv, AIR);
+                  this.set(cu + du, -2, cv + dv, (this.hash(cu + du, 4, cv + dv) & 3) == 0 ? this.s.trodB : SAND);
+                  this.set(cu + du, -3, cv + dv, this.s.under);
+               } else {
+                  this.set(cu + du, 0, cv + dv, this.s.logAlt);
+                  this.set(cu + du, -1, cv + dv, this.s.logOld);
+                  this.set(cu + du, -2, cv + dv, this.s.logOld);
+                  if ((du + dv & 1) == 0 && !(du == 0 && dv > 0)) {
+                     this.set(cu + du, 1, cv + dv, this.s.fence);
+                  }
+               }
+            }
+         }
+         this.set(cu, 0, cv + 3, AIR);
+         this.set(cu, -1, cv + 3, this.stair(this.s.stairs, 0, 1));
+         this.set(cu, 0, cv + 2, AIR);
+         this.set(cu, -1, cv + 2, AIR);
+         this.set(cu, -2, cv + 2, this.stair(this.s.stairs, 0, 1));
+         this.set(cu - 1, -1, cv - 1, BONE);
+         this.set(cu + 1, -1, cv, axis(BONE, Direction.Axis.X));
+         this.set(cu, -1, cv - 2, IRON_BARS);
+         this.set(cu, 0, cv - 2, IRON_BARS);
+      }
+
+      /** A battering ram slung in its roofed frame, on wheels, its iron head towards the palace. */
+      private void ram(int cu, int cv) {
+         for (int du = -2; du <= 2; du++) {
+            for (int dv = -4; dv <= 4; dv++) {
+               this.clear(cu + du, cv + dv, 1, 7);
+               if (Math.abs(dv) <= 3) {
+                  int dy = 3 + 2 - Math.abs(du);
+                  this.set(cu + du, dy, cv + dv, du == 0 ? this.s.slab : this.s.roofUpper.setValue(StairBlock.FACING, inward(false, du)));
+               }
+            }
+         }
+         for (int du = -2; du <= 2; du += 4) {
+            for (int dv = -3; dv <= 3; dv += 3) {
+               this.set(cu + du, 1, cv + dv, axis(this.s.logAlt, Direction.Axis.X));
+               this.set(cu + du, 2, cv + dv, this.s.logOld);
+            }
+         }
+         for (int dv = -4; dv <= 3; dv++) {
+            this.set(cu, 2, cv + dv, axis(this.s.beam, Direction.Axis.Z));
+         }
+         this.set(cu, 2, cv - 5, IRON);
+         for (int dv = -2; dv <= 2; dv += 4) {
+            this.set(cu, 3, cv + dv, Blocks.CHAIN.defaultBlockState());
+            this.set(cu, 4, cv + dv, Blocks.CHAIN.defaultBlockState());
+         }
+      }
+
+      /** A trebuchet: runners, two A-frames, the long arm cocked back, a box of stone for its weight, shot beside it. */
+      private void trebuchet(int cu, int cv) {
+         for (int du = -2; du <= 2; du++) {
+            for (int dv = -5; dv <= 4; dv++) {
+               this.clear(cu + du, cv + dv, 1, 12);
+            }
+         }
+         for (int side = -1; side <= 1; side += 2) {
+            for (int dv = -3; dv <= 3; dv++) {
+               this.set(cu + side, 1, cv + dv, axis(this.s.beam, Direction.Axis.Z));
+            }
+            for (int dy = 2; dy <= 6; dy++) {
+               this.set(cu + side, dy, cv, this.s.logOld);
+            }
+            for (int k = 1; k <= 2; k++) {
+               this.rail(cu + side, 1 + k, cv - 3 + k, this.s.fence);
+               this.rail(cu + side, 1 + k, cv + 3 - k, this.s.fence);
+            }
+         }
+         this.set(cu, 6, cv, axis(this.s.beam, Direction.Axis.X));
+         for (int k = 1; k <= 5; k++) {
+            this.set(cu, 6 + k, cv + k, this.s.logAlt);
+         }
+         this.set(cu, 5, cv - 1, this.s.logAlt);
+         this.set(cu, 4, cv - 2, this.s.logAlt);
+         this.set(cu, 3, cv - 2, Blocks.CHAIN.defaultBlockState());
+         for (int du = -1; du <= 1; du++) {
+            this.set(cu + du, 2, cv - 2, du == 0 ? STONE : this.s.planks);
+         }
+         this.set(cu, 10, cv + 5, Blocks.CHAIN.defaultBlockState());
+         this.set(cu, 9, cv + 5, COBWEB);
+         this.set(cu - 2, 1, cv + 4, STONE);
+         this.set(cu + 2, 1, cv + 4, STONE);
+         this.set(cu + 2, 2, cv + 4, STONE);
+         this.set(cu + 2, 1, cv + 3, STONE);
+      }
+
+      /** A siege tower on wheels: three floors, hides on its front, the drawbridge down towards the wall. */
+      private void siegeTower(int cu, int cv) {
+         for (int du = -2; du <= 2; du++) {
+            for (int dv = -4; dv <= 2; dv++) {
+               this.clear(cu + du, cv + dv, 1, 14);
+            }
+         }
+         for (int du = -1; du <= 1; du++) {
+            for (int dv = -1; dv <= 1; dv++) {
+               boolean corner = du != 0 && dv != 0, mid = du == 0 && dv == 0;
+               for (int dy = 2; dy <= 12; dy++) {
+                  if (mid) {
+                     continue;
+                  }
+                  boolean floor = dy == 2 || dy == 7;
+                  BlockState wall = corner ? this.s.logOld : dv == -1 ? (dy >= 8 && dy <= 10 ? AIR : BROWN_WOOL) : dv == 1 ? (dy % 5 == 0 ? this.s.planks : AIR) : this.s.planks;
+                  this.set(cu + du, dy, cv + dv, floor && !corner ? this.s.planks : wall);
+               }
+               this.set(cu + du, 12, cv + dv, corner ? this.s.logOld : this.s.planks);
+               if (!mid) {
+                  this.set(cu + du, 13, cv + dv, this.s.fence);
+               }
+            }
+         }
+         this.set(cu, 2, cv, this.s.planks);
+         this.set(cu, 7, cv, this.s.planks);
+         this.set(cu, 12, cv, this.s.planks);
+         for (int du = -2; du <= 2; du += 4) {
+            for (int dv = -1; dv <= 1; dv += 2) {
+               this.set(cu + du, 1, cv + dv, axis(this.s.logAlt, Direction.Axis.X));
+               this.set(cu - du / 2, 1, cv + dv, axis(this.s.logAlt, Direction.Axis.X));
+            }
+         }
+         for (int du = -1; du <= 1; du++) {
+            this.set(cu + du, 7, cv - 2, this.s.slab.setValue(SlabBlock.TYPE, SlabType.TOP));
+            this.set(cu + du, 7, cv - 3, this.s.slab.setValue(SlabBlock.TYPE, SlabType.TOP));
+         }
+         this.set(cu - 1, 8, cv - 2, Blocks.CHAIN.defaultBlockState());
+         this.set(cu + 1, 8, cv - 2, Blocks.CHAIN.defaultBlockState());
+         for (int dy = 3; dy <= 6; dy++) {
+            this.set(cu, dy, cv + 1, LADDER.setValue(LadderBlock.FACING, facingTowards(0, 1)));
+            this.set(cu, dy, cv, this.s.logAlt);
+         }
+      }
+
+      /** Two ballistae behind a row of mantlets, bolts loaded, and a stack of bolts. */
+      private void ballistae(int cu, int cv) {
+         for (int du = -3; du <= 3; du++) {
+            for (int dv = -4; dv <= 2; dv++) {
+               this.clear(cu + du, cv + dv, 1, 5);
+            }
+         }
+         for (int side = -1; side <= 1; side += 2) {
+            int u = cu + 2 * side;
+            this.set(u, 1, cv, this.s.logOld);
+            this.set(u, 1, cv + 1, this.stair(this.s.stairs, 0, -1));
+            for (int dv = -1; dv <= 1; dv++) {
+               this.set(u, 2, cv + dv, axis(this.s.beam, Direction.Axis.Z));
+            }
+            this.rail(u - 1, 2, cv - 1, this.s.fence);
+            this.rail(u + 1, 2, cv - 1, this.s.fence);
+            this.set(u, 3, cv - 1, BOLT.setValue(BlockStateProperties.FACING, Direction.NORTH));
+            this.set(u, 3, cv, BOLT.setValue(BlockStateProperties.FACING, Direction.NORTH));
+            // its mantlet: a wall of planks on a leaning frame
+            for (int du = -1; du <= 1; du++) {
+               this.set(u + du, 1, cv - 3, this.s.planks);
+               this.set(u + du, 2, cv - 3, du == 0 ? this.s.trapdoor.setValue(TrapDoorBlock.OPEN, true).setValue(TrapDoorBlock.FACING, Direction.SOUTH) : this.s.planks);
+               this.set(u + du, 3, cv - 3, this.s.slab);
+            }
+            this.set(u, 1, cv - 2, this.stair(this.s.stairs, 0, -1));
+         }
+         this.set(cu, 1, cv + 2, BARREL);
+         this.set(cu, 2, cv + 2, BOLT);
+         this.set(cu - 1, 1, cv + 2, BOLT);
+      }
+
+      /** The side the camp stands open on, snapped to the camp's own lines: {du, dv}; never the entrance. */
+      private int[] openSide() {
+         double a = this.openHalf > 0 ? this.openAt : this.toward(this.site == Camps.Site.RIVERBANK);
+         if (Double.isNaN(a)) {
+            return null;
+         }
+         return Math.abs(wrap(a - 0)) <= 55 ? new int[] {1, 0} : Math.abs(wrap(a - 180)) <= 55 ? new int[] {-1, 0} : a < 0 ? new int[] {0, -1} : null;
+      }
+
+      private boolean wet(int u, int v) {
+         BlockPos p = this.at(u, 0, v);
+         return Terrain.water(p.getX(), p.getZ()) != Terrain.NO_WATER || Terrain.streamWater(p.getX(), p.getZ()) != Terrain.NO_WATER;
+      }
+
+      /**
+       * A timber landing out through the open side of the wall to the water: a deck on piles, mooring posts, a lamp,
+       * racks of drying fish; and (`boat`) a barge tied up beside it, its sail furled.
+       */
+      private void jetty(boolean boat) {
+         int[] dir = this.openSide();
+         if (dir == null) {
+            return;
+         }
+         int pu = -dir[1], pv = dir[0], first = -1;
+         for (int t = 14; t <= 34 && first < 0; t++) {
+            if (this.wet(dir[0] * t, dir[1] * t)) {
+               first = t;
+            }
+         }
+         int end = first < 0 ? this.reach + 1 : Math.min(first + 6, this.reach + 14);
+         for (int t = 11; t <= end; t++) {
+            for (int k = -1; k <= 1; k++) {
+               int u = dir[0] * t + pu * k, v = dir[1] * t + pv * k;
+               this.clear(u, v, 1, 5);
+               this.set(u, 0, v, (this.hash(u, 11, v) % 5) == 0 ? this.s.slab.setValue(SlabBlock.TYPE, SlabType.TOP) : this.s.planks);
+               if (k != 0 && t % 3 == 0) {
+                  for (int dy = -1; dy >= -7; dy--) {
+                     this.set(u, dy, v, this.s.logOld);
+                  }
+                  if (t > this.reach - 2) {
+                     this.set(u, 1, v, this.s.logOld);
+                     if (t % 6 == 0) {
+                        this.set(u, 2, v, this.s.fence);
+                        this.set(u, 3, v, LANTERN);
+                     }
+                  }
+               }
+            }
+         }
+         // racks by the head of the landing
+         for (int k = 3; k <= 5; k++) {
+            int u = dir[0] * 12 + pu * k, v = dir[1] * 12 + pv * k;
+            if (this.free(u, 1, v)) {
+               this.rail(u, 1, v, this.s.fence);
+               this.rail(u, 2, v, this.s.fence);
+               this.set(u, 3, v, k == 4 ? COBWEB : this.s.fence);
+            }
+         }
+         this.set(dir[0] * 13 - pu * 3, 1, dir[1] * 13 - pv * 3, BARREL);
+         this.set(dir[0] * 13 - pu * 4, 1, dir[1] * 13 - pv * 4, BARREL);
+         if (!boat || first < 0) {
+            return;
+         }
+         // the barge: five long, three wide, lying along the landing's end
+         BlockPos p = this.at(dir[0] * (first + 3), 0, dir[1] * (first + 3));
+         int level = Math.max(Terrain.water(p.getX(), p.getZ()), Terrain.streamWater(p.getX(), p.getZ())) - this.camp.y();
+         if (level > 0 || level < -6) {
+            return;
+         }
+         for (int t = first + 1; t <= first + 5; t++) {
+            for (int k = 3; k <= 5; k++) {
+               int u = dir[0] * t + pu * k, v = dir[1] * t + pv * k;
+               boolean endOf = t == first + 1 || t == first + 5, side = k != 4;
+               this.clear(u, v, level + 1, level + 6);
+               this.set(u, level, v, this.s.planks);
+               if (endOf) {
+                  this.set(u, level + 1, v, k == 4 ? this.s.planks : this.s.slab);
+               } else if (side) {
+                  this.set(u, level + 1, v, this.s.trapdoor.setValue(TrapDoorBlock.OPEN, true).setValue(TrapDoorBlock.FACING, facingTowards(pu * (k == 3 ? -1 : 1), pv * (k == 3 ? -1 : 1))));
+               }
+            }
+         }
+         int mu = dir[0] * (first + 3) + pu * 4, mv = dir[1] * (first + 3) + pv * 4;
+         for (int dy = 1; dy <= 6; dy++) {
+            this.set(mu, level + dy, mv, dy <= 5 ? this.s.fence : this.s.slab);
+         }
+         for (int dy = 4; dy <= 5; dy++) {
+            this.set(mu + dir[0], level + dy, mv + dir[1], this.s.cloth);
+            this.set(mu - dir[0], level + dy, mv - dir[1], this.s.cloth);
+         }
+         this.set(mu + dir[0], level + 1, mv + dir[1], BARREL);
+      }
+
+      /**
+       * The mine: a cutting from the camp's open side to the first rock, a timbered mouth with lamps, the drift
+       * running in to its face of ore, heaps by the door and a hoist with its bucket.
+       */
+      private void adit() {
+         int[] dir = this.openSide();
+         if (dir == null) {
+            dir = new int[] {0, -1};
+         }
+         int pu = -dir[1], pv = dir[0], mouth = -1;
+         for (int t = 15; t <= this.reach + 14 && mouth < 0; t++) {
+            BlockPos p = this.at(dir[0] * t, 0, dir[1] * t);
+            if (Terrain.height(p.getX(), p.getZ()) >= this.camp.y() + 5) {
+               mouth = t;
+            }
+         }
+         if (mouth < 0) {
+            return;
+         }
+         for (int t = 14; t <= mouth + 8; t++) {
+            boolean inside = t > mouth, frame = t == mouth || inside && (t - mouth) % 3 == 0;
+            for (int k = -2; k <= 2; k++) {
+               int u = dir[0] * t + pu * k, v = dir[1] * t + pv * k;
+               if (Math.abs(k) <= 1) {
+                  this.clear(u, v, 1, inside ? 3 : 6);
+                  this.set(u, 0, v, (this.hash(u, 12, v) & 1) == 0 ? this.s.trodA : GRAVEL);
+               } else if (frame) {
+                  for (int dy = 1; dy <= 3; dy++) {
+                     this.set(u, dy, v, this.s.logOld);
+                  }
+               }
+               if (frame) {
+                  this.set(u, 4, v, axis(this.s.beam, pu != 0 ? Direction.Axis.X : Direction.Axis.Z));
+               }
+            }
+            if (t == mouth) {
+               for (int k = -1; k <= 1; k += 2) {
+                  this.set(dir[0] * t + pu * k, 3, dir[1] * t + pv * k, LANTERN.setValue(net.minecraft.world.level.block.LanternBlock.HANGING, true));
+               }
+            }
+         }
+         // the face
+         for (int k = -1; k <= 1; k++) {
+            for (int dy = 1; dy <= 3; dy++) {
+               int u = dir[0] * (mouth + 9) + pu * k, v = dir[1] * (mouth + 9) + pv * k;
+               int h = this.hash(u, dy, v) % 5;
+               this.set(u, dy, v, h == 0 ? IRON_ORE : h == 1 ? COAL_ORE : STONE);
+            }
+         }
+         this.set(dir[0] * (mouth + 7) + pu, 1, dir[1] * (mouth + 7) + pv, RAW_IRON);
+         this.set(dir[0] * (mouth + 4) - pu, 1, dir[1] * (mouth + 4) - pv, LANTERN);
+         // heaps by the door, and the hoist
+         for (int k = -3; k <= 3; k += 6) {
+            int u = dir[0] * 13 + pu * k, v = dir[1] * 13 + pv * k;
+            if (this.free(u, 1, v)) {
+               this.set(u, 1, v, k < 0 ? COAL : RAW_IRON);
+               this.set(u - dir[0], 1, v - dir[1], k < 0 ? COAL : STONE);
+            }
+         }
+         int hu = dir[0] * 12 + pu * 4, hv = dir[1] * 12 + pv * 4;
+         for (int dy = 1; dy <= 6; dy++) {
+            this.set(hu, dy, hv, this.s.logOld);
+         }
+         for (int k = 1; k <= 3; k++) {
+            this.set(hu - pu * k, 6, hv - pv * k, axis(this.s.beam, pu != 0 ? Direction.Axis.X : Direction.Axis.Z));
+         }
+         this.set(hu - pu, 5, hv - pv, this.s.fence);
+         this.set(hu - pu * 3, 5, hv - pv * 3, Blocks.CHAIN.defaultBlockState());
+         this.set(hu - pu * 3, 4, hv - pv * 3, Blocks.CHAIN.defaultBlockState());
+         this.set(hu - pu * 3, 3, hv - pv * 3, BARREL);
       }
 
       /** The horizontal direction pointing along (du, dv) in the camp's own frame. */

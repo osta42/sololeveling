@@ -42,7 +42,7 @@ public final class TerrainShots {
    private record View(String name, double x, double y, double z, float yaw, float pitch) {
       /** Ticks at this view: the tall mountain chunks take far longer to make than the valley's. */
       int ticks() {
-         return this.name.matches(".*(meadow|valley-above|ring|pond|open|path|r-ruin|r-camp).*") ? WAIT : WAIT * 5 / 2;
+         return this.name.matches(".*(meadow|valley-above|ring|pond|open|path|r-ruin|r-camp|mm-s-|mm-c-|mm-z-).*") ? WAIT : WAIT * 5 / 2;
       }
    }
 
@@ -59,6 +59,27 @@ public final class TerrainShots {
       double a = Terrain.routeAngle(route, from), b = Terrain.routeAngle(route, to);
       double tx = to * Math.cos(b), tz = to * Math.sin(b);
       return look(name, from * Math.cos(a), up, from * Math.sin(a), tx, Terrain.height((int) tx, (int) tz) + 1, tz);
+   }
+
+   /** The ruin of a kind and shape, seen from (dx, dz) off its middle. */
+   private static View ruin(String name, int kind, int variant, int dx, int up, int dz) {
+      for (com.hollowcrown.Ruins.Site site : com.hollowcrown.Ruins.SITES) {
+         if (site.kind() == kind && site.variant() == variant) {
+            return look(name, site.x() + dx, up, site.z() + dz, site.x(), site.y() + (kind == 5 ? 6 : 4), site.z());
+         }
+      }
+      throw new IllegalArgumentException(name);
+   }
+
+   /** The index-th wayside piece of a kind. */
+   private static View piece(String name, String kind, int index, int dx, int up, int dz) {
+      int n = 0;
+      for (com.hollowcrown.Wayside.Piece piece : com.hollowcrown.Wayside.PIECES) {
+         if (piece.kind().equals(kind) && n++ == index) {
+            return look(name, piece.x() + dx, up, piece.z() + dz, piece.x(), piece.y() + 3, piece.z());
+         }
+      }
+      throw new IllegalArgumentException(name);
    }
 
    /** A camp by name, seen from (dx, dz) off its middle and `up` above its ground. */
@@ -159,6 +180,94 @@ public final class TerrainShots {
             camp("mm-r-camp-pass-edge-side", "pass-edge", -34, 9, 8),
             camp("mm-r-camp-ember-edge-above", "ember-edge", 30, 26, 30),
             camp("mm-r-camp-ember-edge-side", "ember-edge", -34, 9, 8),
+            camp("mm-c-pass-mouth-a", "pass-mouth", 32, 26, 32),
+            camp("mm-c-pass-mouth-b", "pass-mouth", -32, 22, -30),
+            camp("mm-c-frost-mouth-a", "frost-mouth", 32, 26, 32),
+            camp("mm-c-frost-mouth-b", "frost-mouth", -32, 22, -30),
+            camp("mm-c-ember-mouth-a", "ember-mouth", 32, 26, 32),
+            camp("mm-c-ember-mouth-b", "ember-mouth", -32, 22, -30),
+            camp("mm-c-verdant-mouth-a", "verdant-mouth", 32, 26, 32),
+            camp("mm-c-verdant-mouth-b", "verdant-mouth", -32, 22, -30),
+            camp("mm-c-pass-foot-a", "pass-foot", 32, 26, 32),
+            camp("mm-c-pass-foot-b", "pass-foot", -32, 22, -30),
+            camp("mm-c-frost-foot-a", "frost-foot", 32, 26, 32),
+            camp("mm-c-frost-foot-b", "frost-foot", -32, 22, -30),
+            camp("mm-c-ember-foot-a", "ember-foot", 32, 26, 32),
+            camp("mm-c-ember-foot-b", "ember-foot", -32, 22, -30),
+            camp("mm-c-verdant-foot-a", "verdant-foot", 32, 26, 32),
+            camp("mm-c-verdant-foot-b", "verdant-foot", -32, 22, -30),
+            camp("mm-c-pass-gate-a", "pass-gate", 32, 26, 32),
+            camp("mm-c-pass-gate-b", "pass-gate", -32, 22, -30),
+            camp("mm-c-frost-gate-a", "frost-gate", 32, 26, 32),
+            camp("mm-c-frost-gate-b", "frost-gate", -32, 22, -30),
+            camp("mm-c-ember-gate-a", "ember-gate", 32, 26, 32),
+            camp("mm-c-ember-gate-b", "ember-gate", -32, 22, -30),
+            camp("mm-c-verdant-gate-a", "verdant-gate", 32, 26, 32),
+            camp("mm-c-verdant-gate-b", "verdant-gate", -32, 22, -30),
+            camp("mm-z-pass-mouth-a", "pass-mouth", 17, 13, 18),
+            camp("mm-z-pass-mouth-b", "pass-mouth", -18, 13, -16),
+            camp("mm-z-ember-mouth-a", "ember-mouth", 17, 13, 18),
+            camp("mm-z-ember-mouth-b", "ember-mouth", -18, 13, -16),
+            camp("mm-z-frost-foot-a", "frost-foot", 17, 13, 18),
+            camp("mm-z-frost-foot-b", "frost-foot", -18, 13, -16),
+            camp("mm-z-verdant-foot-a", "verdant-foot", 17, 13, 18),
+            camp("mm-z-verdant-foot-b", "verdant-foot", -18, 13, -16),
+            camp("mm-z-ember-foot-a", "ember-foot", 17, 13, 18),
+            camp("mm-z-ember-foot-b", "ember-foot", -18, 13, -16),
+            camp("mm-z-pass-foot-a", "pass-foot", 17, 13, 18),
+            camp("mm-z-pass-foot-b", "pass-foot", -18, 13, -16),
+            camp("mm-z-pass-gate-a", "pass-gate", 17, 13, 18),
+            camp("mm-z-pass-gate-b", "pass-gate", -18, 13, -16),
+            camp("mm-z-ember-gate-a", "ember-gate", 17, 13, 18),
+            camp("mm-z-ember-gate-b", "ember-gate", -18, 13, -16),
+            camp("mm-z-verdant-gate-a", "verdant-gate", 17, 13, 18),
+            camp("mm-z-verdant-gate-b", "verdant-gate", -18, 13, -16),
+            ruin("mm-z-chapel-a", 5, 0, 32, 18, 28),
+            ruin("mm-z-chapel-b", 5, 0, -30, 14, -30),
+            ruin("mm-z-colossus-a", 5, 1, 34, 18, 20),
+            ruin("mm-z-colossus-c", 5, 1, -10, 8, 36),
+            ruin("mm-z-farm-0", 1, 0, -20, 11, 18),
+            ruin("mm-z-farm-2", 1, 2, 18, 10, -20),
+            ruin("mm-z-shrine-0", 2, 0, 11, 6, 10),
+            // structures after the 2026-12-22 rework: landmarks, ruins, and what stands by the routes
+            ruin("mm-s-chapel-a", 5, 0, 32, 18, 28),
+            ruin("mm-s-chapel-b", 5, 0, -30, 14, -30),
+            ruin("mm-s-chapel-c", 5, 0, -8, 5, 30),
+            ruin("mm-s-colossus-a", 5, 1, 34, 18, 20),
+            ruin("mm-s-colossus-b", 5, 1, -24, 9, -26),
+            ruin("mm-s-colossus-c", 5, 1, -10, 8, 36),
+            ruin("mm-s-aqueduct-a", 5, 2, 26, 13, 24),
+            ruin("mm-s-aqueduct-b", 5, 2, -24, 9, -26),
+            ruin("mm-s-aqueduct-c", 5, 2, -8, 5, 30),
+            ruin("mm-s-gate-a", 5, 3, 26, 13, 24),
+            ruin("mm-s-gate-b", 5, 3, -24, 9, -26),
+            ruin("mm-s-gate-c", 5, 3, -8, 5, 30),
+            ruin("mm-s-tower-0", 0, 0, 17, 9, 15),
+            ruin("mm-s-farm-0", 1, 0, -20, 11, 18),
+            ruin("mm-s-shrine-0", 2, 0, 11, 6, 10),
+            ruin("mm-s-tower-1", 0, 1, 17, 9, 15),
+            ruin("mm-s-farm-1", 1, 1, -20, 11, 18),
+            ruin("mm-s-shrine-1", 2, 1, 11, 6, 10),
+            ruin("mm-s-tower-2", 0, 2, 17, 9, 15),
+            ruin("mm-s-farm-2", 1, 2, -20, 11, 18),
+            ruin("mm-s-shrine-2", 2, 2, 11, 6, 10),
+            ruin("mm-s-statue-0", 3, 0, 9, 7, -11),
+            ruin("mm-s-statue-1", 3, 1, -10, 6, 10),
+            ruin("mm-s-bridge-0", 4, 0, 14, 8, 15),
+            piece("mm-s-way-lookout-0", "lookout", 0, 13, 7, 12),
+            piece("mm-s-way-lookout-0", "lookout", 0, -40, 14, -30),
+            piece("mm-s-way-lookout-1", "lookout", 1, -12, 6, 13),
+            piece("mm-s-way-lamp-2", "lamp", 2, 7, 4, 6),
+            piece("mm-s-way-lamp-9", "lamp", 9, -9, 5, 7),
+            piece("mm-s-way-brazier-0", "brazier", 0, 12, 6, 3),
+            piece("mm-s-way-brazier-8", "brazier", 8, 3, 5, 13),
+            piece("mm-s-way-waste-brazier-3", "waste brazier", 3, 8, 5, 7),
+            piece("mm-s-way-milestone-1", "milestone", 1, 5, 3, 4),
+            piece("mm-s-way-cairn-2", "cairn", 2, 7, 5, 6),
+            piece("mm-s-way-signpost-1", "signpost", 1, 7, 4, 6),
+            piece("mm-s-way-signpost-6", "signpost", 6, -8, 5, 7),
+            piece("mm-s-way-signpost-12", "signpost", 12, 10, 12, -9),
+            piece("mm-s-way-signpost-30", "signpost", 30, 6, 4, 6),
             // the routes: the meadow trail, a bridge, the old road near the palace and in the Greywaste
             along("mm-path-meadow-ground", Terrain.EMBER_TRAIL, 600, 3, 660),
             along("mm-path-meadow-above", Terrain.EMBER_TRAIL, 430, 28, 560),

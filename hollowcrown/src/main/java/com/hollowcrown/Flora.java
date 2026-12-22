@@ -105,8 +105,14 @@ public final class Flora {
       }
       // the old kingdom's ruins, at their fixed places
       for (Ruins.Site site : Ruins.SITES) {
-         if (Math.abs(site.x() - ground.x0 - 8) < 26 && Math.abs(site.z() - ground.z0 - 8) < 26) {
+         if (Math.abs(site.x() - ground.x0 - 8) < 30 && Math.abs(site.z() - ground.z0 - 8) < 30) {
             set(ground, sink, Ruins.SHAPES[site.kind()][site.variant()], site.x(), site.z(), site.y(), site.turn(), false, ROCK_VALLEY);
+         }
+      }
+      // and what stands by the routes
+      for (Wayside.Piece piece : Wayside.PIECES) {
+         if (Math.abs(piece.x() - ground.x0 - 8) < 16 && Math.abs(piece.z() - ground.z0 - 8) < 16) {
+            set(ground, sink, piece.shape(), piece.x(), piece.z(), piece.y(), piece.turn(), false, ROCK_VALLEY);
          }
       }
       scatter(ground, sink, 58, 26, 500, Flora::giant);
@@ -139,7 +145,7 @@ public final class Flora {
             if (Camps.near(x, z, 9 + clear) || Terrain.trail(x, z) < 3 + clear) {
                continue;
             }
-            if (nearRing(x, z, 13 + clear) || Ruins.near(x, z, clear)) {
+            if (nearRing(x, z, 13 + clear) || Ruins.near(x, z, clear) || Wayside.near(x, z, clear)) {
                continue;
             }
             if (spot.valley && spot.r < Region.RANGE_INNER + 80 && Terrain.shore(x, z) < 2 + clear) {
@@ -198,6 +204,9 @@ public final class Flora {
             mat = rock[2];
          } else if (id == Mat.COVER) {
             mat = rock[3];
+         } else if (id == Mat.CLEAR) {
+            sink.add(wx, y, wz, Mat.AIR);
+            continue;
          }
          // no root or branch stands in a mountain stream or a pool of Verdant's falls
          if (mat != Mat.AIR && y > Terrain.streamWater(wx, wz)) {

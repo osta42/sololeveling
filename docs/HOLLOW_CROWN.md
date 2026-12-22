@@ -440,7 +440,10 @@ The owner did not answer these, so each is built the way Claude proposed and is 
 |---|---|---|
 | Highest peak | y 300 | the heights in `Terrain.PEAKS` and the four body heights in `Terrain.mountain` |
 | Path winding | 7 of 10 | `Terrain.WINDING` |
-| Inner camps | **12 from 0.9.0 on** (foot, mouth, gate on each route; the Greywaste and part-way rings are off) | `Camps.INNER_BUILT`: all true gives the old 20 |
+| Inner camps | **12: the owner's word, 2026-12-22** ("Keep twelve inner camps"); foot, mouth, gate on each route | `Camps.INNER_BUILT` |
+| Landmarks in the valley | chapel, colossus, aqueduct, Crown Gate, one of each | `Ruins.COUNT`, `Ruins.landmark` |
+| What stands by the paths | spacings and counts in the 0.10.0 section below | constants at the top of `Wayside.java` |
+| Each inner camp's own piece | the table in the 0.10.0 section below | `CampBuild.Builder.piece` and `signature` |
 | Ruins in the valley | 4 watchtowers, 6 farmsteads, 6 shrines, 8 statues, 3 broken bridges | `Ruins.COUNT` |
 | Autumn woods beside a green meadow | woods stay autumn | the wood's leaves in `Flora`/`Trees` |
 | The Cauldron | stays, smaller (lava lake 38 across) | `Terrain.PEAKS` entry and `RIM`/`CRATER_DEPTH` |
@@ -479,11 +482,57 @@ The owner, 2026-12-22: "Start the meadow ruins then go into the camp overhaul st
 - **Three arrangements** of tents, stores and the elite's tent for each size, picked per camp, on top of the mirroring, the moving breach and the torn tent there were before.
 - Not done: the camps still stand on a levelled pad (the build needs it); no jetty, bridge or cave is built into a camp yet.
 
+### Structures made special, what stands by the paths, twelve camps each its own (Hollow Crown 0.10.0, 2026-12-22)
+The owner, 2026-12-22: "Work in the structures and make them special, and then the sign posts lanterns and lookouts build. Keep twelve inner camps but make them more grand and detailed. Unique designs per camp". **Twelve inner camps is now the owner's word**, no longer a default.
+
+**How it is built.** The plant builder now places stairs, slabs, walls that join, lanterns (standing or hanging), chains, iron bars, trapdoors and fires (`Mat.java`, `Fill.java`), so the ruins have steps, sills, parapets and lights, not only whole blocks. Sunk paving clears the grass over it (`Mat.CLEAR`).
+
+**The ruins, reworked** (`Ruins.java`; sites and counts as in 0.9.0, 31 sites with the landmarks):
+- **Watchtowers:** a stepped foot, a carved band, a corbelled parapet with merlons, a spiral stair of slabs inside. One keeps the rafters and shingles of its cap with a blue lantern on a chain; one keeps a stub of curtain wall with its gate.
+- **Farmsteads:** a larger house (11 or 13 by 9) with one gable whole and one part-way, door posts and lintel, a window, tie beams, half the roof still on, a tall chimney, hay and a barrel; the garden's rows gone wild with pumpkins and sunflowers inside the field wall; the well under a little roof with its chain; a paddock's broken fence, or (the third) a barn's frame.
+- **Shrines:** a ring of steps, slender pillars on carved feet with pale capitals, slab lintels, a blue lantern on the altar. One has a pool with lilies where the altar was; one stands before a great broken arch.
+- **Statues:** a stepped plinth with two lit lanterns, a copper crown and sword hilt gone green.
+- **Broken bridges:** arches of stairs, parapets, lantern posts at the ends.
+
+**Four landmarks** (new kind, one of each, 150 blocks or more from any other ruin, on flat open ground 40 to 230 blocks off a trail; `Ruins.landmark`):
+- **The chapel:** a nave 25 long with walls 10 high, lancet windows, a great east window, three ribs still spanning it, a belfry 22 high, lanterns by the door. At (-504, -56).
+- **The fallen king (colossus):** a giant statue broken at the knees: the legs still stand 16 high on a plinth 13 across, the body lies in the grass beside it with the head and its copper crown. Larger than anything else in the valley. At (-480, 208).
+- **The aqueduct:** a run of tall arches carrying a channel of water that still falls from its broken end into a basin. At (768, 48).
+- **The Crown Gate:** a free-standing ceremonial gate with a copper crown, niches with figures, a hanging lantern and a stretch of its road. At (104, -720).
+
+**What stands by the paths** (`Wayside.java`; every number is a constant at the top of the file, all Claude's defaults):
+- **Fingerposts (39):** a post with plank arms and a lantern, at every fork, at each side trail and where the old signposts stood (the placeholder posts are gone).
+- **Lamp posts in the meadow (29),** one every 65 blocks of trail (`LAMP_EVERY`), and **milestones (35)** every 133 (`MILESTONE_EVERY`).
+- **Braziers on the stone road near the palace (24),** in pairs every 34 blocks (`BRAZIER_EVERY`), lit.
+- **Cairns with a lamp in the range (19),** every 110 (`CAIRN_EVERY`).
+- **Dark stone braziers with blue fire in the Greywaste (30),** every 170 (`WASTE_BRAZIER_EVERY`).
+- **Lookout points (6, `LOOKOUTS`):** a paved terrace with a parapet towards the Spire, a bench, lamps and a beacon fire on a pillar, on rises near the routes.
+- **Side trails:** a faint trail leaves the route for every ruin (statues stand by the trail already) and lookout within 240 blocks (`SIDE_TRAIL_REACH`), with a fingerpost at the fork.
+
+**The twelve inner camps** (`CampBuild.java`, "the twelve inner camps' own pieces"). The look, the waygate and the 0.9.0 sites stay. Each camp now has one piece no other camp has, standing where one of its tents stood or built out from its open side, plus lesser pieces in a combination of its own. All twelve gain two fire bowls by the avenue that light with the waygate. Names are working names for the docs only; nothing in game shows them.
+
+| Camp | Working name | Its own piece | Also |
+|---|---|---|---|
+| pass-mouth | the Ferry | a timber landing out through the open wall to the water, with a barge tied up, sail furled | a mast with a crow's nest and banner yard; a beast pen |
+| ember-mouth | the Forge | a smithy under a lean-to: firebox, chimney, anvil, quench trough, coal and ore | iron cages and a gibbet; a short landing |
+| verdant-mouth | the Totems | two carved posts of bone and timber flanking the waygate (the approved tents are kept) | a canoe landing with drying racks |
+| frost-mouth | the Beacon | a watchtower 20 high on four legs, two floors, a roof, and a beacon that lights with the waygate | a roofed cookhouse with table, benches and spit |
+| pass-foot | the Waystation | a covered wagon and its load, the caravan that never left | a mast with a crow's nest |
+| frost-foot | the Mine | a timbered drift cut into the cliff to a face of ore, with lamps, heaps and a hoist | an ore yard; a mast |
+| ember-foot | the Reliquary | the garrison's altar: black stone, five standing stones, a fire bowl that lights with the waygate | a totem |
+| verdant-foot | the Pit | a sunken fighting pit lined with timber, stakes round its lip, steps down | a beast pen; a totem |
+| pass-gate | the Ram | a battering ram slung in its roofed frame, iron head towards the palace | |
+| frost-gate | the Trebuchet | a trebuchet with its arm cocked and a box of stone for its weight | |
+| ember-gate | the Siege Tower | a siege tower 13 high on wheels, hides on its front, drawbridge down | |
+| verdant-gate | the Ballistae | two ballistae behind mantlets, bolts loaded | |
+
+To change which piece a camp has: `CampBuild.Builder.piece` (pieces that take a tent's place) and `signature` (masts, totems, landings, the mine). A landing or the mine may run up to 16 blocks past the camp's wall (`CampBuild.OUTWORKS`). The eight edge camps are as in 0.9.0.
+
 ### Order of work from here
-1. What stands along the paths: signposts and milestones, lanterns or braziers, side trails to the ruins, lookout points; stone bridges for the timber ones.
+1. Stone bridges for the timber ones on the routes; lookouts up in the mountains.
 2. Mountains, step two (optional): sharper summit ridges, scree fans, taller waterfalls.
 3. Phase two, the castle, after its own choices.
-Still for the owner: the defaults in the table above (12 inner camps among them); the five castle choices.
+Still for the owner: the defaults in the table above; the five castle choices.
 
 ## Claude's readings, confirmed by the owner on 2026-12-16
 These were filled in by Claude where the owner's answers left a gap or pulled two ways; the owner has confirmed them.

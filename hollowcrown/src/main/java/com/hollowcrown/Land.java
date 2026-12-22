@@ -530,6 +530,14 @@ public final class Land {
             }
          }
       }
+      // a side trail to a ruin or a lookout: one or two blocks wide, half grown over
+      if (r < Region.RANGE_INNER && Terrain.water(x, z) == Terrain.NO_WATER) {
+         double by = Wayside.side(x, z);
+         if (by < 1.4 && (by < 0.8 ? u < 0.86 : u < 0.3)) {
+            s.set(x, top, z, u < 0.34 ? Mat.PATH : u < 0.62 ? Mat.COARSE : u < 0.76 ? Mat.ROOTED : Mat.GRASS);
+            return;
+         }
+      }
       if (r < Region.RANGE_INNER + 80) {
          double shore = Terrain.shore(x, z);
          if (top == Terrain.WATER_Y && Terrain.reeds(x, z) && (Terrain.water(x + 1, z) == top || Terrain.water(x - 1, z) == top

@@ -10,8 +10,8 @@ import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.LevelChunkSection;
 
 /**
- * What is written into a chunk after the land: the palace (Palace), the 28 camps (CampBuild) and the Greywaste's
- * signposts. The signposts are still plain placeholders.
+ * What is written into a chunk after the land: the palace (Palace) and the camps (CampBuild). The Greywaste's
+ * signposts are Wayside's fingerposts now, set down with the ruins by Flora.
  */
 public final class Marks {
    private static final BlockState FENCE = Blocks.SPRUCE_FENCE.defaultBlockState();
@@ -24,13 +24,8 @@ public final class Marks {
       int x0 = chunk.getPos().getMinBlockX(), z0 = chunk.getPos().getMinBlockZ();
       Palace.place(chunk);
       for (Camps.Camp camp : Camps.ALL) {
-         if (touches(camp.x(), camp.z(), camp.size().reach, x0, z0)) {
+         if (touches(camp.x(), camp.z(), camp.size().reach + CampBuild.OUTWORKS, x0, z0)) {
             CampBuild.place(chunk, camp);
-         }
-      }
-      for (Camps.Sign sign : Camps.SIGNS) {
-         if (touches(sign.x(), sign.z(), 1, x0, z0)) {
-            sign(chunk, sign);
          }
       }
    }
