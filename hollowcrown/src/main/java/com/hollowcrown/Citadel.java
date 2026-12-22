@@ -1,0 +1,963 @@
+package com.hollowcrown;
+
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LanternBlock;
+import net.minecraft.world.level.block.SlabBlock;
+import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.SlabType;
+import net.minecraft.world.level.chunk.ChunkAccess;
+
+/**
+ * The Citadel: a dark Gothic medical castle on a rocky crag at the centre of the meadow (owner 2026-12-22, from the
+ * owner's own brief and two concept sheets; third schematic in docs/shots/hollow-crown/citadel-brief). It replaces
+ * everything that stood in the middle: the curtain wall, the old palace and the square keep (their files are kept,
+ * switched off, in case the wall is wanted again).
+ *
+ * The keep is eight-sided and steps in three times (27, 19 and 12 blocks from its centre) under a lantern and the
+ * great spire; four arms push out of it (an apse north, a transept each side, the grand stair south). Two wings of
+ * staggered blocks reach south round a courtyard to a gatehouse. The floor-menu dais (Solo Leveling) is in the
+ * middle of the keep's grand hall, at 0, 0.
+ *
+ * Everything is one function of a column. Heights are counted from the ground floor, which stands RISE above the
+ * meadow on the crag. What is in the rooms is {@link CitadelRooms}.
+ */
+final class Citadel {
+   static final boolean ENABLED = true;
+   static final int REACH = 300, RISE = 20;
+   /** The y of the ground floor's own blocks. */
+   static final int F = Palace.Y0 + RISE;
+
+   static final BlockState AIR = Blocks.AIR.defaultBlockState();
+   static final BlockState TRIM = Blocks.POLISHED_TUFF.defaultBlockState(), CARVED = Blocks.CHISELED_DEEPSLATE.defaultBlockState();
+   static final BlockState PILLAR = Blocks.POLISHED_BASALT.defaultBlockState(), AMETHYST = Blocks.AMETHYST_BLOCK.defaultBlockState();
+   static final BlockState TILE = Blocks.DEEPSLATE_TILES.defaultBlockState(), POLISHED = Blocks.POLISHED_DEEPSLATE.defaultBlockState();
+   static final BlockState ROOF = Blocks.DEEPSLATE_TILES.defaultBlockState(), ROOF_SLAB = Blocks.DEEPSLATE_TILE_SLAB.defaultBlockState();
+   static final BlockState CONE = Blocks.DEEPSLATE_TILES.defaultBlockState(), ROD = Blocks.LIGHTNING_ROD.defaultBlockState();
+   static final BlockState PLANKS = Blocks.SPRUCE_PLANKS.defaultBlockState(), DARK_PLANKS = Blocks.DARK_OAK_PLANKS.defaultBlockState();
+   static final BlockState INNER = Blocks.STONE_BRICKS.defaultBlockState(), INNER_DARK = Blocks.DEEPSLATE_BRICKS.defaultBlockState();
+   static final BlockState STEP = Blocks.POLISHED_DEEPSLATE_STAIRS.defaultBlockState(), WOOD_STEP = Blocks.DARK_OAK_STAIRS.defaultBlockState();
+   static final BlockState SLAB = Blocks.POLISHED_DEEPSLATE_SLAB.defaultBlockState();
+   static final BlockState SLAB_TOP = SLAB.setValue(SlabBlock.TYPE, SlabType.TOP);
+   static final BlockState LANTERN = Blocks.LANTERN.defaultBlockState(), HANGING = LANTERN.setValue(LanternBlock.HANGING, true);
+   static final BlockState CHAIN = Blocks.CHAIN.defaultBlockState(), WATER = Blocks.WATER.defaultBlockState();
+   static final BlockState GRASS = Blocks.GRASS_BLOCK.defaultBlockState(), MOSS = Blocks.MOSS_BLOCK.defaultBlockState();
+   static final BlockState CLEAR = Blocks.GLASS.defaultBlockState(), MARKER = Blocks.LODESTONE.defaultBlockState();
+   static final BlockState CALCITE = Blocks.CALCITE.defaultBlockState();
+   private static final BlockState[] STAINED = {Blocks.PURPLE_STAINED_GLASS.defaultBlockState(), Blocks.BLUE_STAINED_GLASS.defaultBlockState(),
+         Blocks.CYAN_STAINED_GLASS.defaultBlockState(), Blocks.PURPLE_STAINED_GLASS.defaultBlockState(), Blocks.MAGENTA_STAINED_GLASS.defaultBlockState(),
+         Blocks.BLUE_STAINED_GLASS.defaultBlockState()};
+   private static final BlockState[] ROCK = {Blocks.DEEPSLATE.defaultBlockState(), Blocks.COBBLED_DEEPSLATE.defaultBlockState(), Blocks.STONE.defaultBlockState(),
+         Blocks.TUFF.defaultBlockState(), Blocks.COBBLESTONE.defaultBlockState(), Blocks.DEEPSLATE.defaultBlockState(), Blocks.TUFF.defaultBlockState(),
+         Blocks.COBBLED_DEEPSLATE.defaultBlockState()};
+   private static final BlockState BRICK = Blocks.DEEPSLATE_BRICKS.defaultBlockState(), CRACKED = Blocks.CRACKED_DEEPSLATE_BRICKS.defaultBlockState();
+   private static final BlockState COBBLED = Blocks.COBBLED_DEEPSLATE.defaultBlockState(), BLACK = Blocks.POLISHED_BLACKSTONE_BRICKS.defaultBlockState();
+   private static final BlockState BLACK_CRACKED = Blocks.CRACKED_POLISHED_BLACKSTONE_BRICKS.defaultBlockState(), PALE = Blocks.TUFF_BRICKS.defaultBlockState();
+   private static final BlockState[] HERBS = {Blocks.ALLIUM.defaultBlockState(), Blocks.LILY_OF_THE_VALLEY.defaultBlockState(),
+         Blocks.CORNFLOWER.defaultBlockState(), Blocks.AZURE_BLUET.defaultBlockState(), Blocks.FERN.defaultBlockState(),
+         Blocks.OXEYE_DAISY.defaultBlockState(), Blocks.AZALEA.defaultBlockState(), Blocks.FLOWERING_AZALEA.defaultBlockState()};
+   private static final BlockState[] WILD = {Blocks.SHORT_GRASS.defaultBlockState(), Blocks.SHORT_GRASS.defaultBlockState(), Blocks.SHORT_GRASS.defaultBlockState(),
+         Blocks.FERN.defaultBlockState(), Blocks.DANDELION.defaultBlockState(), Blocks.POPPY.defaultBlockState(), Blocks.CORNFLOWER.defaultBlockState(),
+         Blocks.OXEYE_DAISY.defaultBlockState()};
+   private static final BlockState HEDGE = Blocks.AZALEA_LEAVES.defaultBlockState().setValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT, true);
+
+   // ---- the plan ----
+
+   /** A straight-sided part: its corners, the floors in it (heights above the ground floor), its eaves, which way its ridge runs. */
+   record Block(int id, int x1, int z1, int x2, int z2, int[] levels, int eave, boolean ridgeZ) {
+      boolean holds(int x, int z) {
+         return x >= this.x1 && x <= this.x2 && z >= this.z1 && z <= this.z2;
+      }
+
+      boolean inside(int x, int z) {
+         return x >= this.x1 + 2 && x <= this.x2 - 2 && z >= this.z1 + 2 && z <= this.z2 - 2;
+      }
+   }
+
+   static final int A = 0, B = 1, C = 2, D = 3, E = 4, FF = 5, RANGE = 6, GATE = 7, NW = 8, NE = 9, BAY_W = 10, BAY_E = 11, NARTHEX = 12, TRANS_E = 13, TRANS_W = 14;
+   private static final int[] L4 = {10, 20, 30, 40}, L3 = {10, 20, 30}, L2 = {10, 20}, L5 = {10, 20, 30, 40, 50};
+   /** The keep's floors: grand hall, library, physician's quarters (two), chapel, throne room, bell chamber, observation room. */
+   static final int[] KEEP = {24, 48, 56, 64, 96, 120, 136};
+   static final int TIER1 = 80, TIER2 = 120, TIER3 = 152;
+   // first match wins
+   static final Block[] BLOCKS = {
+         new Block(GATE, -10, 104, 10, 124, L3, 30, true),
+         new Block(NARTHEX, -13, 22, 13, 44, new int[] {24}, 48, true),
+         new Block(TRANS_E, 22, -11, 42, 11, new int[] {24, 48, 56, 64}, 72, false),
+         new Block(TRANS_W, -42, -11, -22, 11, new int[] {24, 48, 56, 64}, 72, false),
+         new Block(A, -62, 12, -28, 44, L4, 40, true), new Block(B, -74, 45, -28, 80, L3, 30, true), new Block(C, -64, 81, -28, 106, L2, 20, true),
+         new Block(D, 28, 12, 62, 44, L4, 40, true), new Block(E, 28, 45, 74, 78, L3, 30, true), new Block(FF, 28, 79, 60, 102, L2, 20, true),
+         new Block(RANGE, -27, 98, 27, 110, L2, 20, false),
+         new Block(NW, -50, -40, -28, -12, L5, 50, true), new Block(NE, 28, -38, 50, -12, L4, 40, true),
+         new Block(BAY_W, -80, 54, -75, 68, L2, 20, true), new Block(BAY_E, 75, 52, 80, 66, L2, 20, true)};
+
+   static final int STAIR = 1, ROOMS = 0, SLIM = 2;
+
+   /** A tower: where, how wide, how high its wall stands, round or eight-sided, what is in it, and the point its door faces. */
+   record Tower(int x, int z, int r, int top, boolean round, int kind, int pitch, int tx, int tz, double slope) {
+      double dist(int px, int pz) {
+         return this.round ? Math.hypot(px - this.x, pz - this.z) : rho(px - this.x, pz - this.z);
+      }
+   }
+
+   static final Tower[] TOWERS = {
+         // the keep's four stair turrets, in its diagonal corners
+         new Tower(-17, -17, 7, 116, false, STAIR, 8, 0, 0, 3.4), new Tower(17, -17, 7, 112, false, STAIR, 8, 0, 0, 3.4),
+         new Tower(-17, 17, 7, 110, false, STAIR, 8, 0, 0, 3.4), new Tower(17, 17, 7, 108, false, STAIR, 8, 0, 0, 3.4),
+         // the transepts' slim turrets
+         new Tower(42, -11, 3, 80, false, SLIM, 0, 0, 0, 4.0), new Tower(42, 11, 3, 80, false, SLIM, 0, 0, 0, 4.0),
+         new Tower(-42, -11, 3, 80, false, SLIM, 0, 0, 0, 4.0), new Tower(-42, 11, 3, 80, false, SLIM, 0, 0, 0, 4.0),
+         // behind the keep
+         new Tower(-46, -44, 10, 112, true, STAIR, 10, -39, -24, 2.9), new Tower(44, -38, 8, 92, false, STAIR, 10, 39, -24, 3.0),
+         // the wings
+         new Tower(-58, 108, 12, 72, true, STAIR, 10, -46, 95, 2.8), new Tower(64, 80, 8, 56, true, ROOMS, 0, 50, 70, 3.0),
+         new Tower(-62, 12, 4, 64, false, SLIM, 0, 0, 0, 4.0), new Tower(62, 12, 4, 60, false, SLIM, 0, 0, 0, 4.0),
+         new Tower(-74, 45, 4, 44, false, SLIM, 0, 0, 0, 4.0), new Tower(74, 45, 4, 42, false, SLIM, 0, 0, 0, 4.0),
+         new Tower(-70, 84, 4, 34, false, SLIM, 0, 0, 0, 4.0),
+         // the gatehouse
+         new Tower(-14, 120, 8, 42, false, STAIR, 10, -4, 116, 2.8), new Tower(14, 120, 8, 42, false, STAIR, 10, 4, 116, 2.8)};
+
+   private Citadel() {
+   }
+
+   /** How far a column is from the centre of an eight-sided shape, measured so the shape's edge is one distance all round. */
+   static double rho(int dx, int dz) {
+      int ax = Math.abs(dx), az = Math.abs(dz);
+      return Math.max(Math.max(ax, az), (ax + az) / 1.4143);
+   }
+
+   /** How far outside the crag's flat top a column lies, in blocks (roughly); 0 or less on top. */
+   static double rim(int x, int z) {
+      double e = Math.pow(Math.abs(x) / 96.0, 4) + Math.pow(Math.abs(z - 31) / 100.0, 4);
+      return (Math.pow(e, 0.25) - 1) * 98;
+   }
+
+   static Block blockAt(int x, int z) {
+      for (Block b : BLOCKS) {
+         if (b.holds(x, z)) {
+            return b;
+         }
+      }
+      return null;
+   }
+
+   static Tower towerAt(int x, int z) {
+      for (Tower t : TOWERS) {
+         if (Math.abs(x - t.x) <= t.r && Math.abs(z - t.z) <= t.r && t.dist(x, z) <= t.r) {
+            return t;
+         }
+      }
+      return null;
+   }
+
+   /** True where any part of the building stands. */
+   static boolean built(int x, int z) {
+      return rho(x, z) <= 27 || rho(x, z + 34) <= 14 || blockAt(x, z) != null || towerAt(x, z) != null || rho(x - 70, z - 104) <= 12;
+   }
+
+   /** The castle's stone: black at the foot, dark brick through the body, weathered tuff only high up. */
+   static BlockState stone(int x, int y, int z, double wet) {
+      int p = Palace.hash(x, y, z) % 100, up = y - F;
+      double patch = Terrain.noise(x / 7.0 + y / 13.0, z / 7.0 - y / 13.0, 420);
+      if (up < 5 + patch * 4) {
+         return p < 70 ? BLACK : p < 88 ? BLACK_CRACKED : COBBLED;
+      }
+      if (wet > 0.5 && p < 30) {
+         return PALE;
+      }
+      return p < 72 + (int) (patch * 10) ? BRICK : p < 84 ? CRACKED : p < 95 ? TILE : COBBLED;
+   }
+
+   static BlockState stained(int x, int y, int z) {
+      return STAINED[Math.floorMod(y / 2 + (x + z) / 2, STAINED.length)];
+   }
+
+   static void place(ChunkAccess chunk) {
+      int x0 = chunk.getPos().getMinBlockX(), z0 = chunk.getPos().getMinBlockZ();
+      long nearX = x0 <= 0 && x0 + 15 >= 0 ? 0 : Math.min(Math.abs(x0), Math.abs(x0 + 15));
+      long nearZ = z0 <= 0 && z0 + 15 >= 0 ? 0 : Math.min(Math.abs(z0), Math.abs(z0 + 15));
+      if (nearX * nearX + nearZ * nearZ > (long) REACH * REACH) {
+         return;
+      }
+      for (int x = x0; x < x0 + 16; x++) {
+         for (int z = z0; z < z0 + 16; z++) {
+            if ((long) x * x + (long) z * z <= (long) REACH * REACH) {
+               column(chunk, x, z);
+            }
+         }
+      }
+   }
+
+   private static void column(ChunkAccess chunk, int x, int z) {
+      double t = rim(x, z);
+      if (t > 0) {
+         outside(chunk, x, z, t);
+         return;
+      }
+      for (int y = Palace.Y0 + 1; y < F; y++) {
+         Marks.put(chunk, x, y, z, t > -3 ? rock(x, y, z) : ROCK[0]);
+      }
+      boolean owned = false;
+      for (Tower tower : TOWERS) {
+         if (Math.abs(x - tower.x) > tower.r + 3 || Math.abs(z - tower.z) > tower.r + 3) {
+            continue;
+         }
+         double d = tower.dist(x, z);
+         if (d <= tower.r + 1.6) {
+            cone(chunk, x, z, F + tower.top, d, tower.r + 1.6, tower.slope, d > tower.r ? -1 : 1);
+         }
+         if (d <= tower.r) {
+            tower(chunk, x, z, tower, d);
+            owned = true;
+         }
+      }
+      if (owned) {
+         return;
+      }
+      double rho = rho(x, z);
+      if (rho <= 27) {
+         keep(chunk, x, z, rho);
+         return;
+      }
+      double apse = rho(x, z + 34);
+      if (apse <= 14) {
+         apse(chunk, x, z, apse);
+         return;
+      }
+      Block b = blockAt(x, z);
+      if (b != null) {
+         block(chunk, x, z, b);
+         return;
+      }
+      double glass = rho(x - 70, z - 104);
+      if (glass <= 12) {
+         conservatory(chunk, x, z, glass);
+         return;
+      }
+      grounds(chunk, x, z, t);
+   }
+
+   // ---- the crag, the causeway and the meadow ----
+
+   private static BlockState rock(int x, int y, int z) {
+      double n = Terrain.noise(x / 6.0 + y / 9.0, z / 6.0 - y / 9.0, 411);
+      return ROCK[Math.floorMod((int) Math.floor((n + 1) * 4) + (Palace.hash(x, y, z) & 1), ROCK.length)];
+   }
+
+   /** The causeway's deck above the meadow at a column, or -1 where there is none: level from the gate, then a long ramp down south. */
+   private static int deck(int x, int z) {
+      if (Math.abs(x) > 5 || z < 125 || z > 214) {
+         return -1;
+      }
+      return z <= 134 ? RISE : RISE - (z - 134) / 4;
+   }
+
+   private static void outside(ChunkAccess chunk, int x, int z, double t) {
+      int y0 = Palace.Y0;
+      double n = Terrain.noise(x / 30.0, z / 30.0, 401), mid = Terrain.noise(x / 11.0, z / 11.0, 404), fine = Terrain.noise(x / 4.0, z / 4.0, 402);
+      // sheer faces broken by ledges, and an outline that wanders in and out
+      double raw = RISE - 4.0 * Math.max(0, t + 6 * n + 3 * mid - 1);
+      double ledge = Math.floor(raw / 6.0) * 6.0;
+      raw = ledge + Math.min(6.0, (raw - ledge) * 3.0) + 1.2 * fine;
+      int high = (int) Math.round(Math.max(0, Math.min(RISE - 1, raw)));
+      // the waterfall on the east face and its pool
+      boolean band = x > 90 && Math.abs(z - 19) <= 2, fall = false;
+      if (band) {
+         boolean lip = t <= 1;
+         fall = !lip && t <= 3 && Math.abs(z - 19) <= 1;
+         high = lip ? RISE - 1 : Math.abs(z - 19) <= 1 ? 0 : high;
+         if (lip && Math.abs(z - 19) <= 1) {
+            Marks.put(chunk, x, y0 + RISE, z, WATER);
+         }
+      }
+      double pool = Math.hypot(x - 108, z - 19);
+      for (int h = 1; h <= high; h++) {
+         Marks.put(chunk, x, y0 + h, z, h == high && (fine > 0.25 || high < 4) ? (fine > 0.55 ? MOSS : GRASS) : rock(x, y0 + h, z));
+      }
+      if (fall) {
+         for (int h = 1; h <= RISE; h++) {
+            Marks.put(chunk, x, y0 + h, z, WATER);
+         }
+         return;
+      } else if (pool <= 7.5 && high <= 2) {
+         Marks.put(chunk, x, y0, z, pool > 6.2 ? ROCK[4] : WATER);
+         Marks.put(chunk, x, y0 - 1, z, pool > 6.2 ? ROCK[0] : WATER);
+         for (int h = 1; h <= high; h++) {
+            Marks.put(chunk, x, y0 + h, z, AIR);
+         }
+         return;
+      }
+      int deck = deck(x, z);
+      if (deck >= 0) {
+         int a = Math.floorMod(z, 14), ax = Math.abs(x);
+         int depth = a < 3 ? 99 : 2 + (a - 8) * (a - 8) / 5;
+         for (int h = Math.max(1, Math.min(high + 1, deck - depth + 1)); h <= deck; h++) {
+            Marks.put(chunk, x, y0 + h, z, h == deck ? (ax == 0 || ax == 4 ? TRIM : Palace.paving(x, z)) : stone(x, y0 + h, z, 0));
+         }
+         for (int h = deck + 1; h <= deck + 6; h++) {
+            Marks.put(chunk, x, y0 + h, z, AIR);
+         }
+         if (ax == 5) {
+            Marks.put(chunk, x, y0 + deck + 1, z, stone(x, y0 + deck + 1, z, 0.5));
+            if (a == 1) {
+               Marks.put(chunk, x, y0 + deck + 2, z, TRIM);
+               Marks.put(chunk, x, y0 + deck + 3, z, LANTERN);
+            }
+         }
+         return;
+      }
+      if (high > 0 || t < 6) {
+         return;
+      }
+      // the meadow: a road from each route to a ring road, the ring road to the causeway's foot, wild grass and flowers between
+      double r = Math.sqrt((double) x * x + (double) z * z);
+      boolean road = Math.abs(r - 232) <= 2.2 && !(z > 0 && Math.abs(x) < 3) || r > 232 && (Math.abs(x) <= 2 || Math.abs(z) <= 2)
+            || z >= 214 && z < 234 && Math.abs(x) <= 3;
+      if (road) {
+         int pick = Palace.hash(x, 3, z) % 10;
+         Marks.put(chunk, x, y0, z, pick < 5 ? Blocks.GRAVEL.defaultBlockState() : pick < 8 ? Blocks.COARSE_DIRT.defaultBlockState() : ROCK[4]);
+         return;
+      }
+      int pick = Palace.hash(x, 5, z) % 100;
+      double patch = Terrain.noise(x / 19.0, z / 19.0, 403);
+      if (pick < 34 + (int) (patch * 22)) {
+         Marks.put(chunk, x, y0 + 1, z, WILD[pick % (patch > 0.2 ? WILD.length : 4)]);
+      }
+   }
+
+   /** The top of the crag where nothing stands: the courtyard, its cloister, paving and the low wall on the rim. */
+   private static void grounds(ChunkAccess chunk, int x, int z, double t) {
+      int ax = Math.abs(x);
+      if (t > -2.2 && !(ax <= 5 && z > 100) && !(x > 90 && Math.abs(z - 19) <= 2)) {
+         // the rim wall
+         Marks.put(chunk, x, F, z, stone(x, F, z, 0));
+         Marks.put(chunk, x, F + 1, z, stone(x, F + 1, z, 0));
+         Marks.put(chunk, x, F + 2, z, stone(x, F + 2, z, 0.6));
+         if (Math.floorMod(x + z, 4) < 2) {
+            Marks.put(chunk, x, F + 3, z, stone(x, F + 3, z, 1));
+         }
+         return;
+      }
+      if (x > 84 && Math.abs(z - 19) <= 1) {
+         Marks.put(chunk, x, F, z, WATER);
+         return;
+      }
+      boolean court = ax <= 27 && z >= 12 && z <= 97;
+      if (!court) {
+         // buttresses stand against every outer wall, between the windows
+         int[] foot = buttress(x, z);
+         if (foot != null) {
+            for (int h = 0; h <= foot[0] + 5; h++) {
+               Marks.put(chunk, x, F + h, z, h > foot[0] ? (h == foot[0] + 5 ? AMETHYST : PILLAR) : h == foot[0] ? CARVED : stone(x, F + h, z, h > foot[0] - 4 ? 0.7 : 0));
+            }
+            return;
+         }
+         boolean path = ax <= 4 && z > 110 || Math.abs(t + 6) < 1.5;
+         int pick = Palace.hash(x, 6, z) % 100;
+         Marks.put(chunk, x, F, z, path ? Palace.paving(x, z) : pick < 15 ? MOSS : GRASS);
+         if (!path && pick >= 70 && !built(x + 1, z) && !built(x - 1, z) && !built(x, z + 1) && !built(x, z - 1)) {
+            Marks.put(chunk, x, F + 1, z, WILD[pick % 4]);
+         }
+         return;
+      }
+      // the courtyard
+      double fountain = Math.hypot(x, z - 71);
+      boolean cloister = z >= 45 && (ax >= 23 || z >= 93 || z <= 48);
+      if (cloister) {
+         Marks.put(chunk, x, F, z, (x + z & 1) == 0 ? POLISHED : TILE);
+         boolean post = (ax == 23 && z % 4 == 1 && z > 48 && z < 93) || ((z == 48 || z == 93) && ax <= 23 && ax % 4 == 3);
+         if (post) {
+            for (int h = 1; h <= 5; h++) {
+               Marks.put(chunk, x, F + h, z, h == 5 ? CARVED : PILLAR);
+            }
+         }
+         int out = Math.min(Math.min(27 - ax, z - 45), 97 - z);
+         Marks.put(chunk, x, F + 6 + (3 - Math.min(3, out)) / 2, z, ROOF);
+         if (out == 2 && (x + z) % 8 == 0) {
+            Marks.put(chunk, x, F + 5, z, HANGING);
+         }
+         return;
+      }
+      if (fountain <= 6.5) {
+         Marks.put(chunk, x, F, z, POLISHED);
+         if (fountain > 5.3) {
+            Marks.put(chunk, x, F + 1, z, TRIM);
+         } else if (fountain < 1.2) {
+            for (int h = 1; h <= 5; h++) {
+               Marks.put(chunk, x, F + h, z, h == 5 ? AMETHYST : h == 4 ? CARVED : PILLAR);
+            }
+         } else if (fountain < 2.6) {
+            Marks.put(chunk, x, F + 1, z, TRIM);
+            Marks.put(chunk, x, F + 2, z, WATER);
+         } else {
+            Marks.put(chunk, x, F + 1, z, WATER);
+         }
+         return;
+      }
+      boolean path = ax <= 2 || Math.abs(z - 71) <= 2 || fountain <= 9.5 || z < 45;
+      if (path) {
+         Marks.put(chunk, x, F, z, ax == 0 || z == 71 ? TRIM : Palace.paving(x, z));
+         return;
+      }
+      int pick = Palace.hash(x, 7, z) % 100;
+      Marks.put(chunk, x, F, z, pick < 12 ? MOSS : GRASS);
+      if (ax == 3 || Math.abs(z - 71) == 3 || ax == 22 || z == 49 || z == 92) {
+         Marks.put(chunk, x, F + 1, z, HEDGE);
+      } else if (pick >= 45) {
+         Marks.put(chunk, x, F + 1, z, HERBS[pick % HERBS.length]);
+      }
+   }
+
+   /** If a buttress stands at this open column: its height. A buttress stands one block out from a wing's outer wall every six blocks. */
+   private static int[] buttress(int x, int z) {
+      for (Block b : BLOCKS) {
+         if (b.id == GATE || b.id == NARTHEX || b.id == BAY_W || b.id == BAY_E) {
+            continue;
+         }
+         boolean west = x == b.x1 - 1 && z > b.z1 && z < b.z2 && Math.floorMod(z - b.z1, 6) == 0;
+         boolean east = x == b.x2 + 1 && z > b.z1 && z < b.z2 && Math.floorMod(z - b.z1, 6) == 0;
+         boolean north = z == b.z1 - 1 && x > b.x1 && x < b.x2 && Math.floorMod(x - b.x1, 6) == 0;
+         boolean south = z == b.z2 + 1 && x > b.x1 && x < b.x2 && Math.floorMod(x - b.x1, 6) == 0;
+         if ((west || east || north || south) && !(Math.abs(x) <= 28 && z >= 12 && z <= 97)) {
+            return new int[] {b.eave - 2};
+         }
+      }
+      return null;
+   }
+
+   // ---- towers ----
+
+   /** A steep cone: a tiled shell with overhanging eaves, an amethyst finial and a rod. */
+   private static void cone(ChunkAccess chunk, int x, int z, int base, double d, double reach, double slope, int from) {
+      int top = base + (int) Math.round((reach - d) * slope);
+      for (int y = Math.max(base + from, top - (int) Math.ceil(slope) - 1); y <= top; y++) {
+         Marks.put(chunk, x, y, z, CONE);
+      }
+      if (d < 0.8) {
+         Marks.put(chunk, x, top + 1, z, AMETHYST);
+         Marks.put(chunk, x, top + 2, z, AMETHYST);
+         Marks.put(chunk, x, top + 3, z, ROD);
+      }
+   }
+
+   /** The height (above the ground floor) up to which a tower's wall opens into the rooms beside it at a column; 0 if it does not. */
+   private static int opensInto(int x, int z, int h) {
+      double rho = rho(x, z);
+      if (rho <= 25 || rho <= 19.5 && h > TIER1) {
+         return h <= TIER1 ? TIER1 : TIER2;
+      }
+      for (Block b : BLOCKS) {
+         if (b.inside(x, z)) {
+            return b.eave;
+         }
+      }
+      return 0;
+   }
+
+   private static void tower(ChunkAccess chunk, int x, int z, Tower t, double d) {
+      int dx = x - t.x, dz = z - t.z;
+      double wall = t.kind == SLIM ? 99 : t.r - 1.6;
+      if (t.kind == SLIM) {
+         for (int h = 0; h <= t.top; h++) {
+            boolean edge = d > t.r - 1;
+            Marks.put(chunk, x, F + h, z, edge && h == t.top - 5 ? AMETHYST : edge && (h == t.top - 2 || h % 20 == 0) ? TRIM : stone(x, F + h, z, h > t.top - 4 ? 0.7 : 0));
+         }
+         return;
+      }
+      // the door faces the point (tx, tz): `along` runs toward it, `cross` across it
+      double len = Math.max(1, Math.hypot(t.tx - t.x, t.tz - t.z)), ux = (t.tx - t.x) / len, uz = (t.tz - t.z) / len;
+      double along = dx * ux + dz * uz, cross = Math.abs(-dx * uz + dz * ux);
+      int step = t.kind == STAIR ? t.pitch : 10;
+      if (d > wall) {
+         boolean edge = d > t.r - 0.8;
+         boolean slitColumn = (dx == 0 || dz == 0 || Math.abs(dx) == Math.abs(dz)) && opensInto(x, z, 1) == 0 && opensInto(x, z, 100) == 0;
+         for (int h = 0; h <= t.top; h++) {
+            int hh = Math.floorMod(h, step), opens = opensInto(x, z, h);
+            boolean door = opens > 0 && h < opens && along > 0 && cross <= 1.3 && hh >= 1 && hh <= 3 && (t.kind == STAIR || h < opens);
+            boolean keepDoor = door && (t.pitch != 8 || isKeepLevel(h - hh));
+            boolean merge = t.kind == ROOMS && opens > 0 && h < opens && hh != 0;
+            boolean slit = slitColumn && h > 6 && hh >= 3 && hh <= 6 && h < t.top - 8;
+            BlockState state = keepDoor || merge ? AIR : slit ? (edge ? stained(x, F + h, z) : AIR) : edge && h == t.top - 6 ? AMETHYST
+                  : edge && (h == t.top - 3 || h == t.top - 9) ? TRIM : stone(x, F + h, z, h > t.top - 4 ? 0.7 : 0);
+            Marks.put(chunk, x, F + h, z, state);
+         }
+         return;
+      }
+      Marks.put(chunk, x, F, z, POLISHED);
+      if (t.kind == ROOMS) {
+         for (int h = 10; h <= t.top - 8; h += 10) {
+            Marks.put(chunk, x, F + h, z, PLANKS);
+            if (d < 0.8) {
+               Marks.put(chunk, x, F + h - 1, z, HANGING);
+            }
+         }
+         return;
+      }
+      spiral(chunk, x, z, dx, dz, d, Math.atan2(uz, ux), t.pitch, 0, t.top - 12, wall);
+      if (d < 1.3 && t.top > 20) {
+         Marks.put(chunk, x, F + t.top - 11, z, LANTERN);
+      }
+   }
+
+   private static boolean isKeepLevel(int h) {
+      if (h == 0) {
+         return true;
+      }
+      for (int level : KEEP) {
+         if (level == h) {
+            return true;
+         }
+      }
+      // the library's gallery
+      return h == 32;
+   }
+
+   /**
+    * One column of a winding stair round a newel: half-block steps that climb `pitch` blocks each turn and stand level
+    * with every floor at the door's side.
+    */
+   private static void spiral(ChunkAccess chunk, int x, int z, int dx, int dz, double d, double doorAngle, int pitch, int from, int to, double reach) {
+      if (d < 1.3) {
+         for (int h = from + 1; h <= to; h++) {
+            Marks.put(chunk, x, F + h, z, h % pitch == 4 ? CARVED : PILLAR);
+         }
+         return;
+      }
+      if (d > reach) {
+         return;
+      }
+      double turn = (Math.atan2(dz, dx) - doorAngle) / (Math.PI * 2);
+      turn -= Math.floor(turn);
+      for (int n = 0; from + n * pitch + turn * pitch <= to; n++) {
+         int q = (int) Math.floor(2 * (n * pitch + turn * pitch));
+         int y = F + from + 1 + q / 2;
+         Marks.put(chunk, x, y, z, q % 2 == 0 ? SLAB : SLAB_TOP);
+         if (d > reach - 1.2 && n > 0 && Math.floorMod(q, 2 * pitch) == pitch) {
+            Marks.put(chunk, x, y + 4, z, HANGING);
+            Marks.put(chunk, x, y + 5, z, TRIM);
+         }
+      }
+   }
+
+   // ---- the keep ----
+
+   /** The step of the grand stair at a column (1 at its foot to 24 at the library's floor), or 0 where it is not. */
+   static int grandStair(int x, int z) {
+      int ax = Math.abs(x);
+      return ax >= 6 && ax <= 11 && z >= 19 && z <= 42 ? 43 - z : 0;
+   }
+
+   /** The height up to which the keep's wall is open at a column, because one of its arms joins it there. */
+   private static int armOpen(int x, int z) {
+      int ax = Math.abs(x), az = Math.abs(z);
+      if (ax <= 11 && z >= 20) {
+         return 46;
+      }
+      if (ax >= 20 && az <= 9) {
+         return 70;
+      }
+      return rho(x, z + 34) <= 12 ? 86 : 0;
+   }
+
+   private static boolean keepPillar(int x, int z) {
+      int ax = Math.abs(x), az = Math.abs(z);
+      return Math.hypot(ax - 18, az - 7) <= 1.5 || Math.hypot(ax - 7, az - 18) <= 1.5;
+   }
+
+   /** How far along its face a column of an eight-sided wall is from the face's middle; the diagonal faces count from their own middle. */
+   private static int lateral(int x, int z) {
+      int ax = Math.abs(x), az = Math.abs(z);
+      return ax + az > 1.4143 * Math.max(ax, az) - 0.5 && Math.abs(ax - az) < Math.min(ax, az) ? 100 + Math.abs(ax - az) : Math.min(ax, az);
+   }
+
+   private static void keep(ChunkAccess chunk, int x, int z, double rho) {
+      int stair = grandStair(x, z), open = armOpen(x, z), lat = lateral(x, z);
+      boolean pillar = keepPillar(x, z);
+      double hole = Math.hypot(x, z + 6);
+      boolean southFace = z > 0 && lat < 100 && Math.abs(z) > Math.abs(x) && Math.abs(x) <= 7;
+      Marks.put(chunk, x, F, z, rho < 6 ? ((x + z & 1) == 0 ? POLISHED : TILE) : (int) rho % 6 == 5 ? TRIM : ((int) rho / 2 + lat) % 2 == 0 ? POLISHED : TILE);
+      if (x == 0 && z == 0) {
+         // Solo Leveling looks for this under the grand hall's floor and lays its dais on it
+         Marks.put(chunk, 0, F - 1, 0, MARKER);
+      }
+      for (int h = 1; h <= TIER3; h++) {
+         int radius = h <= TIER1 ? 27 : h <= TIER2 ? 19 : 12;
+         if (rho > radius) {
+            break;
+         }
+         int level = 0, next = TIER3;
+         for (int k : KEEP) {
+            if (k < h) {
+               level = k;
+            } else {
+               next = k;
+               break;
+            }
+         }
+         int hh = h - level;
+         boolean outer = rho > radius - 1;
+         BlockState state = null;
+         if (rho > radius - 2) {
+            boolean diagonal = lat >= 100;
+            int off = diagonal ? lat - 100 : lat;
+            boolean bay = h <= TIER1 ? (diagonal ? off == 11 || off == 12 : off <= 1 || off == 6 || off == 7)
+                  : h <= TIER2 ? (diagonal ? off == 6 || off == 7 : off <= 1 || off == 5 || off == 6) : off <= 1;
+            int sill = level + 3, head = Math.min(next - 3, level + 16);
+            double dial = Math.hypot(x, h - 108);
+            boolean clock = southFace && h > TIER1 && h <= TIER2;
+            bay &= !clock;
+            boolean turretDoor = diagonal && off <= 1 && level == 96 && hh >= 1 && hh <= 3;
+            if (h < open) {
+               state = h == level ? POLISHED : AIR;
+            } else if (turretDoor) {
+               state = AIR;
+            } else if (clock && outer && dial <= 5.6) {
+               // the clock: a pale face in an amethyst ring, its hands at a quarter past twelve
+               state = dial > 4.5 ? AMETHYST : x == 0 && h >= 108 && h <= 112 || h == 108 && x >= 0 && x <= 3 ? POLISHED : CALCITE;
+            } else if (bay && h >= sill && h <= head && h != level) {
+               boolean belfry = level == 120;
+               state = outer ? (belfry ? AIR : stained(x, F + h, z)) : AIR;
+            } else {
+               state = outer && (h == TIER1 || h == TIER2 || h == TIER3) ? TRIM : outer && (h == TIER3 - 3 || h == TIER1 - 4) ? AMETHYST : stone(x, F + h, z, 0);
+            }
+         } else if (stair > 0 && h < 48) {
+            state = h < stair ? stone(x, F + h, z, 0) : h == stair ? STEP.setValue(StairBlock.FACING, Direction.NORTH) : null;
+         } else if (pillar && h <= TIER1) {
+            state = h == level + 1 || h == next - 1 ? CARVED : PILLAR;
+         } else if (h <= TIER1 && h >= 77 && rho > 17) {
+            state = stone(x, F + h, z, 0);
+         } else if (h == level) {
+            boolean stairWell = level == 24 && Math.abs(x) >= 6 && Math.abs(x) <= 11 && z >= 19;
+            boolean spiralWell = (level == 120 || level == 136) && hole <= 3.6 && rho <= 10;
+            state = stairWell || spiralWell ? null : level == 96 || level == 64 ? ((int) rho % 5 == 4 ? TRIM : (x + z & 1) == 0 ? POLISHED : TILE) : DARK_PLANKS;
+         } else if (level >= 96 && level < 136 && hole <= 3.6 && rho <= 10) {
+            state = null;
+         } else if (level == 96 && hole <= 4.7) {
+            // the stair to the bell chamber climbs inside a drum behind the throne; its door is on the far side
+            state = z + 6 < -3 && Math.abs(x) <= 1 && hh <= 3 ? null : hh % 8 == 0 ? AMETHYST : stone(x, F + h, z, 0);
+         } else {
+            state = CitadelRooms.keep(x, z, rho, level, next, hh);
+         }
+         if (state != null) {
+            Marks.put(chunk, x, F + h, z, state);
+         }
+      }
+      // the stair behind the throne, up to the bell chamber and the observation room
+      if (hole <= 3.6 && rho <= 10) {
+         spiral(chunk, x, z, x, z + 6, hole, -Math.PI / 2, 8, 96, 136, 3.6);
+      }
+      // the roofs over each step in, and the great spire
+      if (rho > 19 && rho <= 27) {
+         shoulder(chunk, x, z, TIER1 + (27 - rho) * 1.5);
+      } else if (rho > 12 && rho <= 19) {
+         shoulder(chunk, x, z, TIER2 + (19 - rho) * 1.5);
+         if (Math.abs(rho - 18.5) < 0.6 && lat == 0) {
+            for (int h = 1; h <= 9; h++) {
+               Marks.put(chunk, x, F + TIER2 + h, z, h == 9 ? AMETHYST : PILLAR);
+            }
+         }
+      }
+      if (rho <= 13.5) {
+         double rise = (13.5 - rho) * 3.8 + Math.pow((13.5 - rho) / 13.5, 2) * 14;
+         int top = F + TIER3 + (int) Math.round(rise);
+         for (int y = Math.max(F + TIER3 + 1, top - 5); y <= top; y++) {
+            Marks.put(chunk, x, y, z, rho > 12 && y == F + TIER3 + 1 ? AMETHYST : CONE);
+         }
+         // a pinnacle on each of the lantern's eight corners
+         if (rho > 12.4 && (lat == 5 || lat == 105)) {
+            for (int h = 1; h <= 12; h++) {
+               Marks.put(chunk, x, F + TIER3 + h, z, h == 12 ? AMETHYST : PILLAR);
+            }
+         }
+         if (rho < 0.8) {
+            for (int h = 1; h <= 5; h++) {
+               Marks.put(chunk, x, top + h, z, h == 5 ? ROD : AMETHYST);
+            }
+         }
+      }
+   }
+
+   private static void shoulder(ChunkAccess chunk, int x, int z, double height) {
+      int top = F + (int) Math.floor(height);
+      Marks.put(chunk, x, top, z, ROOF);
+      Marks.put(chunk, x, top + 1, z, height - Math.floor(height) >= 0.5 ? ROOF : ROOF_SLAB);
+   }
+
+   /** The apse: the chapel's eight-sided end behind the keep, with a tall window in each outer face. */
+   private static void apse(ChunkAccess chunk, int x, int z, double rho) {
+      int dz = z + 34, lat = lateral(x, dz);
+      Marks.put(chunk, x, F, z, (x + z & 1) == 0 ? POLISHED : TILE);
+      int eave = 88;
+      for (int h = 1; h <= eave; h++) {
+         int level = 0, next = eave;
+         for (int k : KEEP) {
+            if (k < h && k <= 64) {
+               level = k;
+            } else if (k >= h && k <= 64) {
+               next = k;
+               break;
+            }
+         }
+         BlockState state = null;
+         if (rho > 12) {
+            int off = lat >= 100 ? lat - 100 : lat;
+            boolean window = off <= 1 && h >= level + 3 && h <= Math.min(next - 3, level + 20) && dz < 6;
+            state = window ? (rho > 13 ? stained(x, F + h, z) : AIR) : rho > 13 && h == eave ? TRIM : rho > 13 && h == eave - 4 ? AMETHYST : stone(x, F + h, z, 0);
+         } else if (h == level) {
+            state = level == 64 ? ((x + z & 1) == 0 ? POLISHED : TILE) : DARK_PLANKS;
+         } else {
+            state = CitadelRooms.apse(x, dz, rho, level, h - level);
+         }
+         if (state != null) {
+            Marks.put(chunk, x, F + h, z, state);
+         }
+      }
+      double rise = (15.5 - rho) * 1.7;
+      int top = F + eave + (int) Math.round(rise);
+      for (int y = Math.max(F + eave + 1, top - 2); y <= top; y++) {
+         Marks.put(chunk, x, y, z, CONE);
+      }
+      if (rho < 0.8) {
+         Marks.put(chunk, x, top + 1, z, AMETHYST);
+         Marks.put(chunk, x, top + 2, z, ROD);
+      }
+   }
+
+   // ---- the wings and other straight-sided parts ----
+
+   private static boolean wing(int id) {
+      return id <= FF;
+   }
+
+   /** The z of the doors of a wing's rooms (each door is two wide, at this z and the next). */
+   private static int[] doors(int id) {
+      return switch (id) {
+         case A, D -> new int[] {18, 28, 38};
+         case B, E -> new int[] {51, 62, 73};
+         case C -> new int[] {87, 99};
+         default -> new int[] {85, 95};
+      };
+   }
+
+   private static final int[] CROSS_AD = {23, 33}, CROSS_BE = {57, 68}, CROSS_C = {93}, CROSS_F = {90};
+
+   /** The z of the walls between a wing's rooms. */
+   static int[] crosses(int id) {
+      return switch (id) {
+         case A, D -> CROSS_AD;
+         case B, E -> CROSS_BE;
+         case C -> CROSS_C;
+         default -> CROSS_F;
+      };
+   }
+
+   private static boolean crossWall(int id, int z) {
+      for (int c : crosses(id)) {
+         if (c == z) {
+            return true;
+         }
+      }
+      return false;
+   }
+
+   /** True if a wing's corridor runs on through this end wall at this storey: only where the next block has that storey too. */
+   private static boolean through(Block b, int z, int k) {
+      boolean north = z <= b.z1 + 1;
+      return switch (b.id) {
+         case A, D -> north ? k == 0 : k < 3;
+         case B, E -> north || k < 2;
+         default -> north;
+      };
+   }
+
+   /** The step of a wing's stair at a column and storey (1 to 10), or 0. The stairs are in blocks A and D, in the corridor. */
+   static int flight(int id, int ax, int z, int k) {
+      if (id != A && id != D) {
+         return 0;
+      }
+      if (ax == 30 || ax == 31) {
+         int i = k == 0 ? z - 14 : k == 1 ? z - 26 : 0;
+         return i >= 1 && i <= 10 ? i : 0;
+      }
+      if ((ax == 33 || ax == 34) && k == 2) {
+         int i = 37 - z;
+         return i >= 1 && i <= 10 ? i : 0;
+      }
+      return 0;
+   }
+
+   private static void block(ChunkAccess chunk, int x, int z, Block b) {
+      int ax = Math.abs(x);
+      boolean xWall = x <= b.x1 + 1 || x >= b.x2 - 1, zWall = z <= b.z1 + 1 || z >= b.z2 - 1;
+      boolean wall = xWall || zWall, outer = x == b.x1 || x == b.x2 || z == b.z1 || z == b.z2;
+      // which way is out, and whether open air lies there (for windows)
+      int ox = x <= b.x1 + 1 ? -1 : x >= b.x2 - 1 ? 1 : 0, oz = z <= b.z1 + 1 ? -1 : z >= b.z2 - 1 ? 1 : 0;
+      boolean corner = xWall && zWall;
+      boolean airy = wall && !corner && !built(x + 3 * ox, z + 3 * oz) && !built(x + 5 * ox, z + 5 * oz);
+      int along = xWall ? z - b.z1 : x - b.x1;
+      boolean bay = Math.floorMod(along, 6) == 3 || Math.floorMod(along, 6) == 4;
+      boolean corridor = wing(b.id) && ax >= 30 && ax <= 34;
+      int stair = b.id == NARTHEX ? grandStair(x, z) : 0;
+      Marks.put(chunk, x, F, z, wall ? stone(x, F, z, 0) : corridor || b.id == NARTHEX || b.id >= TRANS_E || b.id == GATE ? ((x + z & 1) == 0 ? POLISHED : TILE) : PLANKS);
+      for (int h = 1; h <= b.eave; h++) {
+         int level = 0, next = b.eave, k = 0;
+         for (int l : b.levels) {
+            if (l < h) {
+               level = l;
+               k++;
+            } else {
+               next = l;
+               break;
+            }
+         }
+         int hh = h - level, tall = next - level;
+         BlockState state = null;
+         if (wall) {
+            if (opening(b, x, z, ax, k, hh, h, xWall, zWall)) {
+               state = h == level ? PLANKS : AIR;
+            } else if (airy && bay && hh >= 3 && hh <= Math.max(7, tall - 4) && hh < tall) {
+               state = outer ? (tall > 12 ? stained(x, F + h, z) : STAINED[0]) : AIR;
+            } else {
+               state = outer && h == next ? TRIM : stone(x, F + h, z, 0);
+            }
+         } else if (stair > 0) {
+            state = h < stair ? stone(x, F + h, z, 0) : h == stair ? STEP.setValue(StairBlock.FACING, Direction.NORTH) : null;
+         } else if (wing(b.id)) {
+            int step = flight(b.id, ax, z, k);
+            boolean well = hh == tall && flight(b.id, ax, z, k) > 0;
+            if (step > 0) {
+               boolean north = k == 2;
+               state = hh < step ? INNER : hh == step ? WOOD_STEP.setValue(StairBlock.FACING, north ? Direction.NORTH : Direction.SOUTH) : null;
+            } else if (well) {
+               state = null;
+            } else if (h == next) {
+               state = corridor ? ((x + z & 1) == 0 ? POLISHED : TILE) : PLANKS;
+            } else if (ax == 35 || crossWall(b.id, z) && ax > 35 || ax == 54 && (b.id == B || b.id == E)) {
+               boolean door = false;
+               if (ax == 35 || ax == 54) {
+                  for (int c : doors(b.id)) {
+                     door |= (z == c || z == c + 1) && hh <= 3;
+                  }
+               }
+               state = door ? AIR : INNER;
+            } else {
+               state = CitadelRooms.wing(b, x, z, ax, k, hh, tall);
+            }
+         } else if (h == next && h < b.eave || h == b.eave && b.levels[b.levels.length - 1] == b.eave) {
+            boolean stairWell = b.id == NARTHEX && Math.abs(x) >= 6;
+            state = stairWell ? null : b.id == NARTHEX || b.id >= TRANS_E ? DARK_PLANKS : PLANKS;
+         } else {
+            state = CitadelRooms.hall(b, x, z, k, level, hh, tall);
+         }
+         if (state != null) {
+            Marks.put(chunk, x, F + h, z, state);
+         }
+      }
+      roof(chunk, x, z, b);
+   }
+
+   /** True where a wall is left open: doors, the gate passage, corridors running on from one block to the next, arms joining the keep. */
+   private static boolean opening(Block b, int x, int z, int ax, int k, int hh, int h, boolean xWall, boolean zWall) {
+      switch (b.id) {
+         case GATE, RANGE -> {
+            if (ax <= 3 && h <= (ax == 3 ? 7 : 9)) {
+               return true;
+            }
+            if (b.id == RANGE) {
+               // doors to the courtyard and through to the wings
+               return zWall && z < 104 && (ax == 18 || ax == 19) && k == 0 && hh <= 3 || xWall && (z == 103 || z == 104) && hh <= 3;
+            }
+            return xWall && (z == 107 || z == 108) && k == 0 && hh <= 3 && !zWall;
+         }
+         case NARTHEX -> {
+            return z >= 43 && ax <= 3 && h <= (ax == 3 ? 8 : 10) || z <= 23;
+         }
+         case TRANS_E, TRANS_W -> {
+            // open to the keep; a door each side to the wing and the rooms behind
+            return ax <= 23 || zWall && ax >= 31 && ax <= 33 && k == 0 && hh <= 4;
+         }
+         case NW, NE -> {
+            return z >= b.z2 - 1 && ax >= 31 && ax <= 33 && k == 0 && hh <= 4;
+         }
+         case BAY_W, BAY_E -> {
+            return ax <= 76 && z >= b.z1 + 2 && z <= b.z2 - 2 && hh < 9;
+         }
+         default -> {
+            if (zWall && ax >= 30 && ax <= 34 && hh <= 4) {
+               return through(b, z, k);
+            }
+            if ((b.id == B || b.id == E) && ax >= 73 && k < 2 && hh < 9) {
+               Block bay = BLOCKS[b.id == B ? 13 : 14];
+               return z >= bay.z1 + 2 && z <= bay.z2 - 2;
+            }
+            if ((b.id == C || b.id == FF) && xWall && ax <= 29 && (z == 103 || z == 104 || b.id == FF && (z == 99 || z == 100)) && hh <= 3) {
+               return true;
+            }
+            if (b.id == FF && x >= 59 && (z == 99 || z == 100) && k == 0 && hh <= 3) {
+               return true;
+            }
+            // doors from the corridor to the courtyard
+            return xWall && ax <= 29 && k == 0 && hh <= 3 && (b.id == B || b.id == E) && (z == 62 || z == 63);
+         }
+      }
+   }
+
+   /** A steep gable roof with its end walls, an amethyst-studded ridge and a small window in each gable. */
+   private static void roof(ChunkAccess chunk, int x, int z, Block b) {
+      double mid = b.ridgeZ ? (b.x1 + b.x2) / 2.0 : (b.z1 + b.z2) / 2.0, half = b.ridgeZ ? (b.x2 - b.x1) / 2.0 : (b.z2 - b.z1) / 2.0;
+      double off = Math.abs((b.ridgeZ ? x : z) - mid);
+      double rise = (half + 1 - off) * 1.3;
+      int top = F + b.eave + (int) Math.floor(rise);
+      int end = b.ridgeZ ? Math.min(z - b.z1, b.z2 - z) : Math.min(x - b.x1, b.x2 - x);
+      boolean ridge = off < 0.6;
+      if (end <= 1) {
+         for (int y = F + b.eave + 1; y <= top - 2; y++) {
+            int up = y - F - b.eave;
+            boolean window = off <= 1 && up >= 3 && up <= Math.min(10, (int) (half * 1.3) - 5);
+            Marks.put(chunk, x, y, z, window ? (end == 0 ? stained(x, y, z) : AIR) : end == 0 && off <= 2 && up == Math.min(11, (int) (half * 1.3) - 4) ? AMETHYST : stone(x, y, z, 0.3));
+         }
+      }
+      for (int y = Math.max(F + b.eave + 1, top - 1); y <= top; y++) {
+         Marks.put(chunk, x, y, z, ridge ? TRIM : ROOF);
+      }
+      if (rise - Math.floor(rise) >= 0.5 && !ridge) {
+         Marks.put(chunk, x, top + 1, z, ROOF_SLAB);
+      }
+      if (ridge && (end == 0 || Math.floorMod(b.ridgeZ ? z : x, 8) == 0)) {
+         Marks.put(chunk, x, top + 1, z, AMETHYST);
+         Marks.put(chunk, x, top + 2, z, end == 0 ? AMETHYST : ROD);
+         if (end == 0) {
+            Marks.put(chunk, x, top + 3, z, ROD);
+         }
+      }
+   }
+
+   /** The healing conservatory: an eight-sided glass house with a dome, at the end of the east wing. */
+   private static void conservatory(ChunkAccess chunk, int x, int z, double rho) {
+      int dx = x - 70, dz = z - 104, lat = lateral(dx, dz);
+      boolean rib = lat == 0 || lat == 100 || lat == 5 || lat == 105;
+      if (rho > 11) {
+         boolean door = dz >= 9 && Math.abs(dx) <= 1;
+         for (int h = 0; h <= 12; h++) {
+            Marks.put(chunk, x, F + h, z, door && h >= 1 && h <= 3 ? AIR : h == 0 || h == 12 || rib ? TILE : h == 1 ? POLISHED : CLEAR);
+         }
+      } else {
+         Marks.put(chunk, x, F, z, CitadelRooms.gardenFloor(dx, dz, rho));
+         BlockState plant = CitadelRooms.gardenPlant(x, z, dx, dz, rho);
+         if (plant != null) {
+            Marks.put(chunk, x, F + 1, z, plant);
+         }
+      }
+      double rise = Math.sqrt(Math.max(0, 13.2 * 13.2 - rho * rho)) * 0.75;
+      int top = F + 12 + (int) Math.round(rise);
+      Marks.put(chunk, x, top, z, rib || rho < 1.2 ? TILE : CLEAR);
+      if (rho < 0.8) {
+         Marks.put(chunk, x, top + 1, z, AMETHYST);
+         Marks.put(chunk, x, top + 2, z, ROD);
+         Marks.put(chunk, x, top - 1, z, CHAIN);
+         Marks.put(chunk, x, top - 2, z, CHAIN);
+         Marks.put(chunk, x, top - 3, z, HANGING);
+      }
+   }
+}

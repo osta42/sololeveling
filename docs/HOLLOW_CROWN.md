@@ -438,6 +438,35 @@ Built in `Keep.java` (Hollow Crown) as one function of a column, called from `Pa
 
 Not done in this pass: rooms are empty (no furniture, no room has a purpose yet); the corner towers' upper floors and the gatehouses' rooms have no stairs; no stair to the attic or wall walk; the old gardens and colonnade round the plinth do not fit it. Seen in the plain test client only, not with shaders, not in the whole pack.
 
+#### The Citadel (2026-12-22, branch `castle-1`, Hollow Crown 0.11.0, Solo Leveling 2.36.0)
+
+The owner sent a concept sheet ("Medical Castle") and a written brief ("Blackthorn Medical Citadel"), asked to see a schematic before any building, turned down two ("compare the schematic to the concept", "too boxy"), sent a second floor-plan sheet ("something along this") and approved the third: "that looks incredubel lets build it ... remove everything from teh center of the meadow and start fresh". The brief, both sheets and all three schematics are in `docs/shots/hollow-crown/citadel-brief/`; `citadel-schematic-3.svg` is the approved plan.
+
+**The owner's choices (2026-12-22).** Change any of them by telling the lead session.
+- Clear the whole centre, **the curtain wall too**. Keep the wall's code: "dont fully scarp the wall files, we might use them after". `Palace.java` and `Keep.java` are untouched and switched off by `Citadel.ENABLED`.
+- Ground: **a rocky crag** about 20 high, cliffs, a waterfall, a causeway to the gate.
+- Size: **as drawn** (about 160 wide, 200 deep, spire tip about 220 above the courtyard).
+- Inside: **warm** (lanterns, candles, dark oak and spruce). **Purple light only in the alchemy and research rooms.** No glowing stones in the floors.
+- Round it: **open meadow**, a road from each of the four routes. The owner will upgrade the meadow after the castle is done.
+- Glass: **purple, blue and cyan** mixed in the tall windows, plain purple in the small ones. Trim stays amethyst.
+- Fights: the route's gate warden **on the causeway**, the Possessed Paladin **in the courtyard**, Maledictus **in the throne room**. Not built yet.
+- Inhabitants: none yet. **Loot chests come after the build** (owner). Whole but abandoned.
+- Everything above ground: no cellars or dungeons (the brief).
+- Claude's picks, not asked: roofs are dark slate (deepslate tiles), not the teal of the first keep, to match the concept sheet; the dais core is amethyst, not a light; the library gallery, the clock on the keep's south face and the bell made of copper blocks.
+
+**What is built** (`Citadel.java` the shell, `CitadelRooms.java` what is in the rooms; x east, z south, the keep centred on 0, 0):
+- The crag: flat top 20 above the meadow, sheer faces broken by ledges, a low wall on the rim, a waterfall and pool on the east face. The causeway climbs from the south on arches, 11 wide, to the gatehouse.
+- The keep: eight-sided, 27 from the centre, stepping in to 19 at 80 up and to 12 at 120 up, a lantern stage to 152 and the great spire above it. Four stair turrets in its corners. Arms: an apse north (the chapel's end), a transept each side, the stair hall south with the grand stair in two flights.
+  Floors: grand hall (24 high, the System's dais in the middle of its floor), royal library with a gallery, two low floors of physician's quarters and offices, the chapel, the throne room, the bell chamber, the observation room.
+- Two wings round the courtyard, each three stepped blocks (four, three and two storeys of 10) with a corridor on the courtyard side and rooms off it. West, healing: infirmary ward, treatment and surgery, recovery suites, kitchen and dining hall, guest rooms. East, research: reception, alchemy laboratories, storage, research labs, apothecary, study and archives.
+- South range and gatehouse (guard room, armoury, barracks above), rooms behind the keep each side, a round tower and an eight-sided tower behind them, a great round tower at the south-west corner, the eight-sided glass conservatory at the south-east.
+- The courtyard: cloister walk, herb beds in four quarters, a fountain.
+- The meadow: wild grass and flowers, a ring road, a road in from each route.
+
+**The Spire.** Solo Leveling no longer raises a tower here. The Citadel leaves a lodestone under the grand hall's floor at 0, 0; Solo Leveling finds it at world start and lays only its dais into the floor above (`SpireDesign.SANCTUM`, `Spire.sanctum`). In a world without the Citadel the Spire is built as before. The floor menu, arrival point and protection follow the dais.
+
+**Not built yet:** the three fights; loot; doors and gates (every doorway is open); block-entity furniture (real beds, chests, bells, banners) because the land is written straight into the chunk; the four palace-gate camps of the other session still stand on the ring road where the wall's gates were.
+
 ### Chosen and built so far (Hollow Crown 0.7.0, 2026-12-22)
 **The owner picked size C** (2026-12-22; their words to the lead session: "go with the wider valley and lower mountains"). The three form defaults were taken as they stood (highest peak y 300, winding 7 of 10; the camp count is not touched yet) and the three open questions were given their proposed answers for now (woods stay autumn, the Cauldron stays smaller, the Pillars stay smaller until the owner says to drop them). All can still be changed.
 

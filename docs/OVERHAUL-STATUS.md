@@ -45,6 +45,16 @@ Your picks so far for the castle:
 
 Each stage ends the same way: pictures, self-tests, a commit, a line in this sheet. One stage at a time.
 
+### Stage A, restarted: the Citadel (owner 2026-12-22)
+The owner replaced the square keep with their own design: a Gothic medical castle on a crag (brief, concept sheets and the approved schematic in
+`docs/shots/hollow-crown/citadel-brief/`; choices and what is built in `docs/HOLLOW_CROWN.md`, "The Citadel"). The curtain wall and the square keep are
+switched off, their files kept. The list below (A1 to A5) is the square keep and is history.
+- C1. **Built, seen in the plain test client:** crag, causeway, eight-sided stepped keep with spire, two wings, gatehouse, towers, conservatory, courtyard.
+- C2. **Built, seen in the plain test client:** floors, stairs, about 70 rooms furnished and lit; the System dais in the grand hall (no Spire tower any more).
+- C3. Not done: doors and gates, loot chests (owner: after the build), real beds and bells, the three fights.
+- C4. Not done: the meadow round the crag (owner will direct an upgrade once the castle is complete).
+- C5. Not done: seen with shaders, in the whole pack, merged or installed.
+
 ### Stage A: the keep (the big castle in the middle)
 Replaces the terraced hill and the old halls.
 - A1. **Done.** Shell: outer walls, corner towers, roofs, the great door, a central court.

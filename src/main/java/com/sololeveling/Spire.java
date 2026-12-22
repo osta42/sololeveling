@@ -26,7 +26,9 @@ public final class Spire {
    public static final int MIN_BASE = 63;
    public static final int MAX_BASE = 79;
    /** Raised when the tower's look changes: a tower saved by an older version is raised again in the new design. */
-   public static final int DESIGN = 4;
+   public static final int DESIGN = 5;
+   /** The block another mod leaves under its hall floor at 0, 0 to say: no tower here, lay the dais on this. */
+   static final Block MARKER = Blocks.LODESTONE;
    private static final int WIDEST = Math.max(SpireDesign.GRAND.plaza(), SpireDesign.LESSER.plaza()) + 1;
 
    /** Where the Spire stands, in which size, and how much of it is up. Kept with the overworld. */
@@ -67,7 +69,7 @@ public final class Spire {
       }
 
       public boolean complete() {
-         return this.raised() && this.design >= DESIGN && this.next >= this.form.height();
+         return this.raised() && this.design >= DESIGN && this.next >= top(this.form);
       }
 
       public int base() {
@@ -88,7 +90,7 @@ public final class Spire {
 
       /** Marks the whole tower as laid (tests raise it by hand). */
       void finish() {
-         this.next = this.form.height();
+         this.next = top(this.form);
       }
 
       void clear() {
@@ -106,7 +108,24 @@ public final class Spire {
 
    /** The lowest layer of a tower, counted from its hall floor. */
    static int first(SpireDesign.Form form) {
-      return -form.podium() - FOUNDATION;
+      return form == SpireDesign.SANCTUM ? 0 : -form.podium() - FOUNDATION;
+   }
+
+   /** One past the highest layer. */
+   static int top(SpireDesign.Form form) {
+      return form == SpireDesign.SANCTUM ? 1 : form.height();
+   }
+
+   /** The y of the hall floor a marker at 0, 0 asks the dais to be laid in, or UNSET if there is no marker. */
+   static int sanctum(ServerLevel level) {
+      BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+      net.minecraft.world.level.chunk.ChunkAccess chunk = level.getChunk(0, 0);
+      for (int y = level.getMaxBuildHeight() - 2; y >= level.getMinBuildHeight(); y--) {
+         if (chunk.getBlockState(pos.set(0, y, 0)).is(MARKER)) {
+            return y + 1;
+         }
+      }
+      return State.UNSET;
    }
 
    /** The size of tower a world has room for above this ground. */
@@ -188,7 +207,7 @@ public final class Spire {
 
    /** The whole Spire at once (tests and the test window). */
    public static void raiseNow(ServerLevel level, SpireDesign.Form form, int cx, int cz, int base) {
-      for (int rel = first(form); rel < form.height(); rel++) {
+      for (int rel = first(form); rel < top(form); rel++) {
          layLayer(level, form, cx, cz, base, rel);
       }
    }
@@ -232,7 +251,11 @@ public final class Spire {
          return false;
       }
       long began = System.nanoTime();
-      if (!state.raised()) {
+      int hall = sanctum(overworld);
+      if (hall != State.UNSET) {
+         // a hall stands here already: the dais goes into its floor, and whatever tower was saved is forgotten
+         state.begin(SpireDesign.SANCTUM, hall);
+      } else if (!state.raised()) {
          int ground = groundAt(overworld, 0, 0);
          SpireDesign.Form form = formFor(overworld, ground);
          state.begin(form, baseFor(overworld, form, ground));
@@ -252,13 +275,13 @@ public final class Spire {
       }
       state.setDirty();
       com.mojang.logging.LogUtils.getLogger().info("[solo_leveling] The Spire stands at 0, 0, {} blocks tall with its hall floor at y {} (raised in {} ms)",
-         state.form.height(), state.base, (System.nanoTime() - began) / 1000000L);
+         top(state.form), state.base, (System.nanoTime() - began) / 1000000L);
       return true;
    }
 
    /** True for a place that is part of a Spire of this size or its plaza, whatever stands there. */
    public static boolean covers(SpireDesign.Form form, int base, int x, int y, int z) {
-      return base != State.UNSET && y >= base + first(form) && y < base + form.height() && x * x + z * z <= (form.plaza() + 1) * (form.plaza() + 1);
+      return base != State.UNSET && y >= base + first(form) && y < base + top(form) && x * x + z * z <= (form.plaza() + 1) * (form.plaza() + 1);
    }
 
    private static boolean covers(Level level, BlockPos pos) {

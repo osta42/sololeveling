@@ -72,8 +72,14 @@ public final class SpireDesign {
    /** 240 blocks: fits under the normal build limit. */
    public static final Form LESSER = new Form(0, 20, 40, new int[] {26, 25, 24, 21, 20, 19, 18, 15, 14, 13}, 31, 34, 0, 0, 3, 9);
 
+   /**
+    * No tower at all: only the dais, laid into the floor of a hall another mod has built round the centre of the world
+    * (the Hollow Crown's Citadel, owner 2026-12-22). One block high, six out.
+    */
+   public static final Form SANCTUM = new Form(2, 1, 0, new int[] {6, 6, 6, 6, 6, 6, 6, 6, 6, 6}, 6, 6, 0, 0, 1, 1);
+
    public static Form form(int id) {
-      return id == GRAND.id ? GRAND : LESSER;
+      return id == GRAND.id ? GRAND : id == SANCTUM.id ? SANCTUM : LESSER;
    }
 
    private SpireDesign() {
@@ -121,6 +127,10 @@ public final class SpireDesign {
       double d = Math.sqrt(dx * dx + dz * dz);
       int tall = f.tierHeight;
       int ground = -f.podium;
+      if (f == SANCTUM) {
+         // the core is amethyst, not a light: the owner wants no glowing stones in the Citadel's floors
+         return rel != 0 ? Part.NONE : d <= 1.5 ? Part.GOLD : d <= 3.5 ? Part.DAIS : Math.abs(d - 5.0) <= 0.5 ? Part.FLOOR_GOLD : Part.NONE;
+      }
       if (rel < ground - FOUNDATION || rel >= f.height() || d > f.plaza + 0.5) {
          return Part.NONE;
       }

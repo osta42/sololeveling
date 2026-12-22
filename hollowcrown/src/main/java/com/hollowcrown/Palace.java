@@ -101,6 +101,9 @@ public final class Palace {
     */
    public static boolean claims(int x, int z) {
       double r = Math.sqrt((double) x * x + (double) z * z);
+      if (Citadel.ENABLED) {
+         return r < Citadel.REACH;
+      }
       if (r < R + 6) {
          return true;
       }
@@ -165,6 +168,12 @@ public final class Palace {
    }
 
    static void place(ChunkAccess chunk) {
+      if (Citadel.ENABLED) {
+         // owner 2026-12-22: the centre is cleared for the Citadel; the wall, the old palace and the square keep
+         // below are kept, switched off, in case the wall is wanted again
+         Citadel.place(chunk);
+         return;
+      }
       int x0 = chunk.getPos().getMinBlockX(), z0 = chunk.getPos().getMinBlockZ();
       long nearX = x0 <= 0 && x0 + 15 >= 0 ? 0 : Math.min(Math.abs(x0), Math.abs(x0 + 15));
       long nearZ = z0 <= 0 && z0 + 15 >= 0 ? 0 : Math.min(Math.abs(z0), Math.abs(z0 + 15));
@@ -1067,7 +1076,7 @@ public final class Palace {
       }
    }
 
-   private static int hash(int x, int y, int z) {
+   static int hash(int x, int y, int z) {
       int h = x * 0x27D4EB2D ^ y * 0x9E3779B1 ^ z * 0x165667B1;
       h ^= h >>> 15;
       h *= 0x85EBCA6B;

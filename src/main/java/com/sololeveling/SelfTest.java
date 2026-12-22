@@ -1696,6 +1696,12 @@ public final class SelfTest {
          && Spire.covers(g, 170, 28, 170, 0) && !Spire.covers(g, 170, 32, 170, 0));
       this.check("a world with the normal build limit gets the lesser Spire", Spire.formFor(level, 300) == f
          && (Spire.formFor(level, 20) == g) == (level.getMaxBuildHeight() > 320 && 20 + g.podium() + g.height() <= level.getMaxBuildHeight()));
+      SpireDesign.Form s = SpireDesign.SANCTUM;
+      this.check("in another mod's hall the Spire is only a dais in the floor: one layer, an amethyst core, nothing above or beside it",
+         SpireDesign.form(s.id()) == s && Spire.first(s) == 0 && Spire.top(s) == 1 && SpireDesign.part(s, 0, 0, 0) == SpireDesign.Part.GOLD
+         && SpireDesign.part(s, 3, 0, 0) == SpireDesign.Part.DAIS && SpireDesign.part(s, 5, 0, 0) == SpireDesign.Part.FLOOR_GOLD
+         && SpireDesign.part(s, 0, 1, 0) == SpireDesign.Part.NONE && SpireDesign.part(s, 0, -1, 0) == SpireDesign.Part.NONE && SpireDesign.part(s, 6, 0, 3) == SpireDesign.Part.NONE
+         && Spire.covers(s, 120, 3, 120, 0) && !Spire.covers(s, 120, 3, 121, 0) && !Spire.covers(s, 120, 9, 120, 0));
       Spire.State state = Spire.state(level.getServer().overworld());
       this.check("the centre of the test world has no Spire unless one is asked for", !state.raised() && !state.complete());
    }
