@@ -26,7 +26,7 @@ public final class Spire {
    public static final int MIN_BASE = 63;
    public static final int MAX_BASE = 79;
    /** Raised when the tower's look changes: a tower saved by an older version is raised again in the new design. */
-   public static final int DESIGN = 2;
+   public static final int DESIGN = 3;
    private static final int WIDEST = Math.max(SpireDesign.GRAND.plaza(), SpireDesign.LESSER.plaza()) + 1;
 
    /** Where the Spire stands, in which size, and how much of it is up. Kept with the overworld. */
@@ -115,35 +115,35 @@ public final class Spire {
       return ground + grand.podium() + grand.height() <= level.getMaxBuildHeight() ? grand : SpireDesign.LESSER;
    }
 
-   /** The white of a wall: worn stone at the foot, clean marble at the top. */
+   /** The dark of a wall (the castle's stone, owner 2026-12-22): rough and black at the foot, clean dark stone at the top. */
    private static Block wall(SpireDesign.Form form, int dx, int rel, int dz) {
       double worn = 1.0 - Math.clamp(rel / (double)form.body(), 0.0, 1.0);
       int p = SpireDesign.hash(dx, rel, dz) % 100;
       if (p < 30.0 * worn * worn) {
-         return Blocks.POLISHED_DIORITE;
+         return Blocks.COBBLED_DEEPSLATE;
       }
       if (p < 30.0 * worn * worn + 45.0 * worn) {
-         return Blocks.CALCITE;
+         return Blocks.TUFF_BRICKS;
       }
-      return rel < form.body() / 2 ? Blocks.QUARTZ_BRICKS : Blocks.QUARTZ_BLOCK;
+      return rel < form.body() / 2 ? Blocks.DEEPSLATE_BRICKS : Blocks.POLISHED_DEEPSLATE;
    }
 
    static BlockState block(SpireDesign.Form form, SpireDesign.Part part, int dx, int rel, int dz) {
       if (part == SpireDesign.Part.STEP) {
-         return Blocks.QUARTZ_STAIRS.defaultBlockState().setValue(net.minecraft.world.level.block.StairBlock.FACING, net.minecraft.core.Direction.NORTH);
+         return Blocks.POLISHED_DEEPSLATE_STAIRS.defaultBlockState().setValue(net.minecraft.world.level.block.StairBlock.FACING, net.minecraft.core.Direction.NORTH);
       }
       Block block = switch (part) {
          case NONE, STEP -> null;
          case AIR -> Blocks.AIR;
          case WALL -> wall(form, dx, rel, dz);
-         case FILL, PLINTH, PODIUM, PLAZA_A -> Blocks.POLISHED_DIORITE;
-         case PLAZA_B, FLOOR_C -> Blocks.CALCITE;
-         case PLAZA_LINE -> Blocks.SMOOTH_SANDSTONE;
-         case BAND, DAIS, PILLAR_CAP -> Blocks.CHISELED_QUARTZ_BLOCK;
-         case FRAME, CORNICE, PARAPET, ROOF, FLOOR_A -> Blocks.SMOOTH_QUARTZ;
-         case FIN -> Blocks.QUARTZ_BLOCK;
-         case CEILING -> Blocks.QUARTZ_BRICKS;
-         case MULLION, PINNACLE, PILLAR, NEEDLE -> Blocks.QUARTZ_PILLAR;
+         case FILL, PLINTH, PODIUM, PLAZA_A -> Blocks.POLISHED_DEEPSLATE;
+         case PLAZA_B, FLOOR_C -> Blocks.DEEPSLATE_TILES;
+         case PLAZA_LINE -> Blocks.POLISHED_TUFF;
+         case BAND, DAIS, PILLAR_CAP -> Blocks.CHISELED_POLISHED_BLACKSTONE;
+         case FRAME, CORNICE, PARAPET, ROOF, FLOOR_A -> Blocks.POLISHED_BLACKSTONE;
+         case FIN -> Blocks.DEEPSLATE_TILES;
+         case CEILING -> Blocks.DEEPSLATE_BRICKS;
+         case MULLION, PINNACLE, PILLAR, NEEDLE -> Blocks.POLISHED_BASALT;
          case GOLD, FLOOR_GOLD -> Blocks.GOLD_BLOCK;
          case GOLD_ALT -> Blocks.RAW_GOLD_BLOCK;
          case HALO -> (dx + dz & 1) == 0 ? Blocks.GOLD_BLOCK : Blocks.OCHRE_FROGLIGHT;
@@ -152,7 +152,7 @@ public final class Spire {
          case GLOW, LIGHT, ORB, DAIS_CORE, BEACON -> Blocks.SEA_LANTERN;
          case ROD -> Blocks.END_ROD;
          case LAMP -> Blocks.OCHRE_FROGLIGHT;
-         case FLOOR_B -> Blocks.POLISHED_BLACKSTONE;
+         case FLOOR_B -> Blocks.POLISHED_TUFF;
       };
       return block == null ? null : block.defaultBlockState();
    }

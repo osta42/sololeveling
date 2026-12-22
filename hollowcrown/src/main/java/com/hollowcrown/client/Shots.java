@@ -77,6 +77,8 @@ public final class Shots {
          look("castle-corner-far", -335, 45, -335, -209, 145, -209),
          look("castle-from-inside", -200, 10, 40, -296, 135, 0),
          look("castle-above", -470, 130, -130, -296, 130, -10),
+         look("castle-spire", -175, 40, 95, 0, 290, 0),
+         look("castle-spire-foot", -45, 88, 75, 0, 215, 0),
          look("palace-gate-front", -336, 12, 0, -300, 120, 0),
          look("palace-gate-side", -345, 16, 52, -302, 118, 0),
          look("palace-gate-close", -324, 4, 10, -304, 116, 0),

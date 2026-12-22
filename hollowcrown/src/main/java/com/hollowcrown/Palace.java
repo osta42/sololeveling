@@ -27,20 +27,20 @@ public final class Palace {
    private static final BlockState AIR = Blocks.AIR.defaultBlockState();
    private static final BlockState BRICKS = Blocks.STONE_BRICKS.defaultBlockState(), CRACKED = Blocks.CRACKED_STONE_BRICKS.defaultBlockState();
    private static final BlockState MOSSY = Blocks.MOSSY_STONE_BRICKS.defaultBlockState(), TUFF_BRICKS = Blocks.TUFF_BRICKS.defaultBlockState();
-   private static final BlockState ANDESITE = Blocks.ANDESITE.defaultBlockState(), DIORITE = Blocks.DIORITE.defaultBlockState();
-   private static final BlockState POLISHED_DIORITE = Blocks.POLISHED_DIORITE.defaultBlockState(), CALCITE = Blocks.CALCITE.defaultBlockState();
-   private static final BlockState QUARTZ_BRICKS = Blocks.QUARTZ_BRICKS.defaultBlockState(), CARVED = Blocks.CHISELED_QUARTZ_BLOCK.defaultBlockState();
-   private static final BlockState PILLAR = Blocks.QUARTZ_PILLAR.defaultBlockState(), QUARTZ_SLAB = Blocks.QUARTZ_SLAB.defaultBlockState();
+   private static final BlockState ANDESITE = Blocks.ANDESITE.defaultBlockState(), DIORITE = Blocks.TUFF.defaultBlockState();
+   private static final BlockState POLISHED_DIORITE = Blocks.POLISHED_DEEPSLATE.defaultBlockState(), CALCITE = Blocks.TUFF_BRICKS.defaultBlockState();
+   private static final BlockState QUARTZ_BRICKS = Blocks.POLISHED_TUFF.defaultBlockState(), CARVED = Blocks.CHISELED_DEEPSLATE.defaultBlockState();
+   private static final BlockState PILLAR = Blocks.POLISHED_BASALT.defaultBlockState(), QUARTZ_SLAB = Blocks.TUFF_BRICK_SLAB.defaultBlockState();
    private static final BlockState COBBLE = Blocks.COBBLESTONE.defaultBlockState(), MOSSY_COBBLE = Blocks.MOSSY_COBBLESTONE.defaultBlockState();
    private static final BlockState GRAVEL = Blocks.GRAVEL.defaultBlockState(), COARSE = Blocks.COARSE_DIRT.defaultBlockState();
    private static final BlockState MOSS = Blocks.MOSS_BLOCK.defaultBlockState(), MOSS_CARPET = Blocks.MOSS_CARPET.defaultBlockState();
-   private static final BlockState DARK_TILE = Blocks.POLISHED_DEEPSLATE.defaultBlockState(), WATER = Blocks.WATER.defaultBlockState();
+   private static final BlockState DARK_TILE = Blocks.POLISHED_TUFF.defaultBlockState(), WATER = Blocks.WATER.defaultBlockState();
    private static final BlockState GOLD = Blocks.GOLD_BLOCK.defaultBlockState(), ROD = Blocks.LIGHTNING_ROD.defaultBlockState();
    private static final BlockState BARS = Blocks.IRON_BARS.defaultBlockState(), SOUL_LANTERN = Blocks.SOUL_LANTERN.defaultBlockState();
    private static final BlockState ROOF = Blocks.DEEPSLATE_TILES.defaultBlockState(), ROOF_WORN = Blocks.CRACKED_DEEPSLATE_TILES.defaultBlockState();
-   private static final BlockState ROOF_STAIRS = Blocks.DEEPSLATE_TILE_STAIRS.defaultBlockState(), QUARTZ_STAIRS = Blocks.QUARTZ_STAIRS.defaultBlockState();
+   private static final BlockState ROOF_STAIRS = Blocks.DEEPSLATE_TILE_STAIRS.defaultBlockState(), QUARTZ_STAIRS = Blocks.TUFF_BRICK_STAIRS.defaultBlockState();
    private static final BlockState HEDGE = Blocks.SPRUCE_LEAVES.defaultBlockState().setValue(LeavesBlock.PERSISTENT, true);
-   private static final BlockState FILL = Blocks.STONE.defaultBlockState(), STEP = Blocks.POLISHED_DIORITE_STAIRS.defaultBlockState();
+   private static final BlockState FILL = Blocks.STONE.defaultBlockState(), STEP = Blocks.POLISHED_DEEPSLATE_STAIRS.defaultBlockState();
    private static final BlockState FERN = Blocks.FERN.defaultBlockState(), DEAD_BUSH = Blocks.DEAD_BUSH.defaultBlockState();
    private static final BlockState[] SPRITE = {
          Blocks.OAK_LOG.defaultBlockState(), Blocks.OAK_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.X),
@@ -50,9 +50,6 @@ public final class Palace {
          Blocks.OAK_LEAVES.defaultBlockState().setValue(LeavesBlock.PERSISTENT, true),
          Blocks.DARK_OAK_LEAVES.defaultBlockState().setValue(LeavesBlock.PERSISTENT, true)};
 
-   /** Wall stone from dark (the footing) to light (the upper courses). */
-   private static final BlockState[] RAMP = {TUFF_BRICKS, BRICKS, ANDESITE, DIORITE, POLISHED_DIORITE, CALCITE, POLISHED_DIORITE, CALCITE, CALCITE,
-         QUARTZ_BRICKS, CALCITE, QUARTZ_BRICKS};
    /** The castle's wall stone from the footing (blackest) up to the weathered upper courses. */
    private static final BlockState BLACKSTONE = Blocks.BLACKSTONE.defaultBlockState(), COBBLED_DEEP = Blocks.COBBLED_DEEPSLATE.defaultBlockState();
    private static final BlockState DEEP_BRICKS = Blocks.DEEPSLATE_BRICKS.defaultBlockState(), DEEP_CRACKED = Blocks.CRACKED_DEEPSLATE_BRICKS.defaultBlockState();
@@ -60,6 +57,13 @@ public final class Palace {
    private static final BlockState DARK_CARVED = Blocks.CHISELED_DEEPSLATE.defaultBlockState(), TUFF = Blocks.TUFF.defaultBlockState();
    private static final BlockState[] DARK = {BLACKSTONE, COBBLED_DEEP, BLACK_BRICKS, DEEP_BRICKS, DEEP_BRICKS, TUFF_BRICKS, DEEP_BRICKS, TUFF_BRICKS,
          TUFF_BRICKS, BRICKS, TUFF_BRICKS, BRICKS, ANDESITE};
+   /**
+    * Inside the wall the old palace's shapes still stand, in the castle's stone (owner 2026-12-22: "change the spire and
+    * stuff to match") until the wards and keep replace them: the names above that say quartz, diorite and calcite now
+    * hold dark stone.
+    */
+   private static final BlockState[] RAMP = {BLACKSTONE, COBBLED_DEEP, DEEP_BRICKS, DEEP_BRICKS, TUFF_BRICKS, DEEP_BRICKS, TUFF_BRICKS, TUFF_BRICKS,
+         BRICKS, TUFF_BRICKS, BRICKS, TUFF_BRICKS};
    private static final BlockState[] ROUGH = {COBBLE, MOSSY_COBBLE, BRICKS, ANDESITE, BRICKS, CRACKED, BRICKS, DIORITE};
    private static final BlockState[] PAVING = {POLISHED_DIORITE, CALCITE, POLISHED_DIORITE, DIORITE, POLISHED_DIORITE, BRICKS};
 
