@@ -872,10 +872,36 @@ public final class Camps {
       return true;
    }
 
+   /** The nearest spot to an arrival point where this mount stands clear of every block, on ground near the same height; the point itself if there is none. */
+   static double[] room(ServerLevel level, Entity mount, double[] to) {
+      for (int r = 0; r <= 8; r++) {
+         for (int dx = -r; dx <= r; dx++) {
+            for (int dz = -r; dz <= r; dz++) {
+               if (Math.max(Math.abs(dx), Math.abs(dz)) != r) {
+                  continue;
+               }
+               double x = Math.floor(to[0]) + dx + 0.5;
+               double z = Math.floor(to[2]) + dz + 0.5;
+               int y = Spire.surface(level, (int)Math.floor(x), (int)Math.floor(z));
+               if (Math.abs(y - to[1]) > 3.0) {
+                  continue;
+               }
+               AABB box = mount.getDimensions(mount.getPose()).makeBoundingBox(x, y, z).inflate(0.4, 0.0, 0.4).expandTowards(0.0, 1.0, 0.0);
+               if (level.noCollision(mount, box) && !level.containsAnyLiquid(box)) {
+                  return new double[] {x, y, z, to[3]};
+               }
+            }
+         }
+      }
+      return to;
+   }
+
    /** Moves a hunter, and the mount they ride: it is put beside them and they are back in the saddle a moment later. */
    static void move(ServerPlayer player, ServerLevel level, double[] to) {
       Entity mount = player.getVehicle();
       if (mount != null && mount.level() == level) {
+         // a mount is wider than a hunter: beside a camp's pillar it stood in the stone and died of it (QC 2026-12-21)
+         to = room(level, mount, to);
          player.stopRiding();
          mount.teleportTo(to[0], to[1], to[2]);
          REMOUNTS.add(new Remount(player.getUUID(), mount.getUUID(), ticks + 2));
@@ -1019,12 +1045,15 @@ public final class Camps {
             if (ticks < remount.due()) {
                continue;
             }
-            it.remove();
             ServerPlayer rider = event.getServer().getPlayerList().getPlayer(remount.rider());
             Entity mount = rider == null ? null : rider.serverLevel().getEntity(remount.mount());
-            if (mount != null && rider.isAlive() && rider.getVehicle() == null) {
-               mount.teleportTo(rider.getX(), rider.getY(), rider.getZ());
-               rider.startRiding(mount, true);
+            // the mount may take a moment to be there after a long move: tried for three seconds, then given up
+            boolean done = rider == null || !rider.isAlive() || rider.getVehicle() != null;
+            if (!done && mount != null) {
+               done = rider.startRiding(mount, true);
+            }
+            if (done || ticks > remount.due() + 60) {
+               it.remove();
             }
          }
       }
@@ -1147,7 +1176,34 @@ public final class Camps {
          .then(net.minecraft.commands.Commands.literal("secure").then(net.minecraft.commands.Commands.argument("name", com.mojang.brigadier.arguments.StringArgumentType.word())
             .executes(c -> named(c, true))))
          .then(net.minecraft.commands.Commands.literal("reset").then(net.minecraft.commands.Commands.argument("name", com.mojang.brigadier.arguments.StringArgumentType.word())
-            .executes(c -> named(c, false)))));
+            .executes(c -> named(c, false))))
+         // testing, by camp number (see /camp list): go puts the hunter at a camp, travel is the camp map's choice, choose is the respawn screen's, where logs
+         .then(tested("go", (player, index) -> {
+            Site site = site(index);
+            if (site == null) {
+               return false;
+            }
+            move(player, player.getServer().overworld(), arrival(player.getServer().overworld(), site, null));
+            return true;
+         })).then(tested("travel", Camps::travel)).then(tested("choose", Camps::choose)).then(tested("where", (player, index) -> {
+            Site here = at(player);
+            LOG.info("[solo_leveling] camp test: {} at {} {} {} in {}, camp {}, riding {}, alive {}", player.getGameProfile().getName(), player.getBlockX(), player.getBlockY(),
+               player.getBlockZ(), player.level().dimension().location(), here == null ? "none" : here.name + " (" + here.index + (secured(player.getServer().overworld(), here) ? ", secured)" : ", held)"),
+               player.getVehicle() == null ? "nothing" : player.getVehicle().getType().toShortString() + " (health " + (player.getVehicle() instanceof net.minecraft.world.entity.LivingEntity l ? l.getHealth() + "/" + l.getMaxHealth() : "-") + ")", player.isAlive());
+            return true;
+         })));
+   }
+
+   private static com.mojang.brigadier.builder.LiteralArgumentBuilder<net.minecraft.commands.CommandSourceStack> tested(String name,
+      java.util.function.BiFunction<ServerPlayer, Integer, Boolean> what) {
+      return net.minecraft.commands.Commands.literal(name).then(net.minecraft.commands.Commands.argument("target", net.minecraft.commands.arguments.EntityArgument.player())
+         .then(net.minecraft.commands.Commands.argument("camp", com.mojang.brigadier.arguments.IntegerArgumentType.integer(-1)).executes(c -> {
+            ServerPlayer player = net.minecraft.commands.arguments.EntityArgument.getPlayer(c, "target");
+            int index = com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(c, "camp");
+            boolean ok = what.apply(player, index);
+            LOG.info("[solo_leveling] camp test: {} {} {} -> {}", name, player.getGameProfile().getName(), index, ok);
+            return ok ? 1 : 0;
+         })));
    }
 
    private static int named(com.mojang.brigadier.context.CommandContext<net.minecraft.commands.CommandSourceStack> c, boolean secure) {

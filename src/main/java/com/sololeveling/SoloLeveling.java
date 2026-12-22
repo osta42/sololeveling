@@ -83,6 +83,7 @@ public class SoloLeveling {
       NeoForge.EVENT_BUS.register(Hunts.class);
       NeoForge.EVENT_BUS.register(Affixes.class);
       NeoForge.EVENT_BUS.register(Arrivals.class);
+      NeoForge.EVENT_BUS.register(GearBalance.class);
       NeoForge.EVENT_BUS.register(Meals.class);
       NeoForge.EVENT_BUS.register(Gates.class);
       NeoForge.EVENT_BUS.register(SealedGates.class);
@@ -194,6 +195,11 @@ public class SoloLeveling {
                .then(Commands.literal("calamity").executes(c -> hunt(c, Hunts.CALAMITY)))))
             .then(Commands.literal("gate").then(Commands.argument("target", EntityArgument.player()).executes(c -> gate(c, false))
                .then(Commands.literal("red").executes(c -> gate(c, true)))))
+            // measuring: /system balance gear fights with the pack's real Silent Gear, plain and graded (GearBalance)
+            .then(Commands.literal("balance").then(Commands.literal("gear").executes(c -> {
+               var at = c.getSource().getPosition();
+               return GearBalance.run(c.getSource().getLevel(), at.x, at.y, at.z);
+            })))
             // testing: /system spire enter <player> <floor> starts a floor from anywhere, /system spire leave <player> ends it
             .then(Commands.literal("spire").then(Commands.literal("enter").then(Commands.argument("target", EntityArgument.player())
                .then(Commands.argument("floor", IntegerArgumentType.integer(1, Floors.FLOORS)).executes(c -> {
@@ -225,6 +231,11 @@ public class SoloLeveling {
                            .then(Commands.argument("boss", com.mojang.brigadier.arguments.BoolArgumentType.bool()).executes(c -> raid(c, Raids.offer(EntityArgument.getPlayer(c, "target"),
                               new Raids.Info(net.minecraft.commands.arguments.ResourceLocationArgument.getId(c, "structure").toString(), IntegerArgumentType.getInteger(c, "rank"),
                                  IntegerArgumentType.getInteger(c, "grade"), IntegerArgumentType.getInteger(c, "family"), com.mojang.brigadier.arguments.BoolArgumentType.getBool(c, "boss")))))))))))
+               // testing: find takes the hunter into the nearest structure of that kind (a real found dungeon); status logs where the raid stands
+               .then(Commands.literal("find").then(Commands.argument("structure", net.minecraft.commands.arguments.ResourceLocationArgument.id())
+                  .executes(c -> raid(c, RaidRegistry.travel(EntityArgument.getPlayer(c, "target"), net.minecraft.commands.arguments.ResourceLocationArgument.getId(c, "structure"))))))
+               .then(Commands.literal("near").executes(c -> raid(c, RaidRegistry.travelNear(EntityArgument.getPlayer(c, "target")))))
+               .then(Commands.literal("status").executes(c -> raid(c, RaidRegistry.status(EntityArgument.getPlayer(c, "target")))))
                .then(Commands.literal("enter").executes(c -> raid(c, Raids.enter(EntityArgument.getPlayer(c, "target")))))
                .then(Commands.literal("progress").then(Commands.argument("monsters", IntegerArgumentType.integer(0))
                   .then(Commands.argument("boss", IntegerArgumentType.integer(0, 100)).executes(c -> {

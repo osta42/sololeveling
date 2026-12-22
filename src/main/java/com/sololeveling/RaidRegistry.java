@@ -915,6 +915,88 @@ public final class RaidRegistry {
       Raids.kill(killer, xp);
    }
 
+   /** Testing (`/system raid <player> find <structure>`): puts the hunter in the middle of the nearest structure of this kind. */
+   static boolean travel(ServerPlayer player, ResourceLocation id) {
+      ServerLevel level = player.serverLevel();
+      var holder = level.registryAccess().registryOrThrow(Registries.STRUCTURE).getHolder(net.minecraft.resources.ResourceKey.create(Registries.STRUCTURE, id));
+      if (holder.isEmpty()) {
+         return false;
+      }
+      var found = level.getChunkSource().getGenerator().findNearestMapStructure(level, net.minecraft.core.HolderSet.direct(holder.get()), player.blockPosition(), 100, false);
+      if (found == null) {
+         return false;
+      }
+      ChunkPos chunk = new ChunkPos(found.getFirst());
+      StructureStart start = level.structureManager().getStartForStructure(net.minecraft.core.SectionPos.of(chunk, 0), holder.get().value(),
+         level.getChunk(chunk.x, chunk.z, net.minecraft.world.level.chunk.status.ChunkStatus.STRUCTURE_STARTS));
+      if (start == null || !start.isValid()) {
+         return false;
+      }
+      BlockPos to = start.getBoundingBox().getCenter();
+      // the first piece is where the builder began: a room or a corridor, so there is air to stand in
+      if (!start.getPieces().isEmpty()) {
+         to = start.getPieces().get(0).getBoundingBox().getCenter();
+      }
+      player.teleportTo(level, to.getX() + 0.5, to.getY(), to.getZ() + 0.5, java.util.Set.of(), player.getYRot(), player.getXRot());
+      LOG.info("Raid test: {} taken to {} at {} (box {})", player.getGameProfile().getName(), id, to.toShortString(), start.getBoundingBox());
+      return true;
+   }
+
+   /** Testing (`/system raid <player> near`): into the nearest listed dungeon that already stands in the loaded land round the hunter. */
+   static boolean travelNear(ServerPlayer player) {
+      ServerLevel level = player.serverLevel();
+      Registry<Structure> structures = level.registryAccess().registryOrThrow(Registries.STRUCTURE);
+      ChunkPos here = player.chunkPosition();
+      StructureStart best = null;
+      ResourceLocation bestId = null;
+      double bestDistance = Double.MAX_VALUE;
+      java.util.Set<String> kinds = new java.util.TreeSet<>();
+      int seen = 0;
+      // ring by ring, reading only where structures start (no land is built for it); stops at the first ring with a dungeon
+      for (int r = 0; r <= 28 && best == null; r++) {
+       for (int dx = -r; dx <= r; dx++) {
+         for (int dz = -r; dz <= r; dz++) {
+            if (Math.max(Math.abs(dx), Math.abs(dz)) != r) {
+               continue;
+            }
+            var chunk = level.getChunk(here.x + dx, here.z + dz, net.minecraft.world.level.chunk.status.ChunkStatus.STRUCTURE_STARTS);
+            for (Map.Entry<Structure, StructureStart> entry : chunk.getAllStarts().entrySet()) {
+               ResourceLocation id = structures.getKey(entry.getKey());
+               seen++;
+               kinds.add(String.valueOf(id));
+               if (id == null || !defs.containsKey(id) || !entry.getValue().isValid() || defs.get(id).boss()) {
+                  continue;
+               }
+               double d = dx * dx + dz * dz;
+               if (d < bestDistance) {
+                  bestDistance = d;
+                  best = entry.getValue();
+                  bestId = id;
+               }
+            }
+         }
+      }
+      }
+      if (best == null) {
+         LOG.info("Raid test: no listed dungeon within 28 chunks of {} ({} structure starts seen: {})", player.blockPosition().toShortString(), seen, kinds);
+         return false;
+      }
+      BlockPos to = best.getPieces().isEmpty() ? best.getBoundingBox().getCenter() : best.getPieces().get(0).getBoundingBox().getCenter();
+      player.teleportTo(level, to.getX() + 0.5, to.getY(), to.getZ() + 0.5, java.util.Set.of(), player.getYRot(), player.getXRot());
+      LOG.info("Raid test: {} taken to {} at {} (box {}, grade {})", player.getGameProfile().getName(), bestId, to.toShortString(), best.getBoundingBox(), defs.get(bestId).grade());
+      return true;
+   }
+
+   /** Testing (`/system raid <player> status`): where this hunter's raid stands, in the log. */
+   static boolean status(ServerPlayer player) {
+      PlayerData data = Sys.data(player);
+      Instance mine = BY_PLAYER.get(player.getUUID());
+      LOG.info("Raid test: {} state {} id {} | hunter kills {} mobs {} xp {} cleared so far {} | instance {}", player.getGameProfile().getName(), Raids.state(data),
+         data.extra.getString("raid.id"), data.num("raid.kills"), data.num("raid.mobs"), data.extra.getLong("raid.xp"), data.num("raid.cleared"),
+         mine == null ? "none" : mine.id + " level " + mine.level() + " kills " + mine.saved.kills + "/" + quota(mine.def.grade()) + " alive " + mine.mobs + " inside " + mine.inside.size());
+      return true;
+   }
+
    /** Whether nothing more may spawn in the raid. */
    static boolean full(Instance instance) {
       return instance.mobs >= MAX_MOBS;

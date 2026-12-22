@@ -24,6 +24,8 @@ public class CampRespawnScreen extends DeathScreen {
    private final Component cause;
    private final long openedAt = System.currentTimeMillis();
    private boolean sent;
+   private boolean seenDead;
+   private int aliveTicks;
 
    public CampRespawnScreen(Component cause, Net.CampMap map) {
       super(cause, false);
@@ -48,7 +50,14 @@ public class CampRespawnScreen extends DeathScreen {
 
    @Override
    public void tick() {
-      if (!preview && this.minecraft.player != null && this.minecraft.player.isAlive()) {
+      if (preview || this.minecraft.player == null) {
+         return;
+      }
+      // The screen opens a moment before the hunter's health reaches this game as zero: closing on "alive" at once
+      // threw the camp choice away and left the game's plain death screen (QC 2026-12-21, seen in the whole pack).
+      if (!this.minecraft.player.isAlive()) {
+         this.seenDead = true;
+      } else if (this.seenDead || ++this.aliveTicks > 40) {
          this.minecraft.setScreen(null);
       }
    }

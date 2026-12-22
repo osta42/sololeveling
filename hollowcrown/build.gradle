@@ -45,6 +45,7 @@ neoForge {
             systemProperty 'hollowcrown.shots.only', (project.findProperty('only') ?: '').toString()
             systemProperty 'hollowcrown.shots.wait', (project.findProperty('wait') ?: '700').toString()
             if (project.hasProperty('rd')) systemProperty 'hollowcrown.shots.rd', project.findProperty('rd').toString() // -Prd=12: the render distance at every view
+            systemProperty 'hollowcrown.shots.structures', project.hasProperty('structures').toString() // -Pstructures: the test world has structures (off by default, as it always was)
             systemProperty 'hollowcrown.seed', (project.findProperty('seed') ?: '1').toString()
             jvmArgument '-Xmx8G'
             // -Pjfr=<file>: a Java Flight Recorder profile of the whole run (client and integrated server), read with

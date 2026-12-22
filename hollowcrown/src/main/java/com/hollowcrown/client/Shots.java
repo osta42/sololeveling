@@ -167,7 +167,15 @@ public final class Shots {
          // whole-pack checks of Solo Leveling's Spire and raids, driven by its commands (see SCRIPTS): -Ponly=spire,raid
          new View("spire-arrive", 0, 0, 0, false, 0, 0),
          new View("spire-floor-01", 0, 0, 0, false, 0, 0), new View("spire-floor-10", 0, 0, 0, false, 0, 0),
-         new View("spire-floor-20", 0, 0, 0, false, 0, 0), new View("spire-floor-30", 0, 0, 0, false, 0, 0), new View("spire-hall", 0, 0, 0, false, 0, 0),
+         new View("spire-floor-20", 0, 0, 0, false, 0, 0), new View("spire-floor-30", 0, 0, 0, false, 0, 0), new View("spire-hall", 0, 0, 0, false, 0, 0), new View("gear-balance", 0, 0, 0, false, 0, 0),
+         // a real found dungeon, start to finish: -Ponly=raid-real (the nearest mineshaft, entered, its monsters killed in the hunter's name)
+         new View("raid-real-0-out", 0, 0, 0, false, 0, 0), new View("raid-real-1-find", 0, 0, 0, false, 0, 0), new View("raid-real-2-enter", 0, 0, 0, false, 0, 0), new View("raid-real-3-kill", 0, 0, 0, false, 0, 0),
+         new View("raid-real-4-kill", 0, 0, 0, false, 0, 0), new View("raid-real-5-kill", 0, 0, 0, false, 0, 0), new View("raid-real-6-end", 0, 0, 0, false, 0, 0),
+         // camps for real: -Ponly=camp-real (go to a camp, travel by the map's rule, die and rise at a camp, travel mounted)
+         new View("camp-real-1-go", 0, 0, 0, false, 0, 0), new View("camp-real-2-travel", 0, 0, 0, false, 0, 0), new View("camp-real-3-die", 0, 0, 0, false, 0, 0),
+         new View("camp-real-4-rise", 0, 0, 0, false, 0, 0), new View("camp-real-5-ride", 0, 0, 0, false, 0, 0), new View("camp-real-6-rode", 0, 0, 0, false, 0, 0),
+         // our other mods in the whole pack: -Ponly=mods-real (Saint's Dragons summoned and ridden, Arcane Glow at night)
+         new View("mods-real-1-dragons", 0, 0, 0, false, 0, 0), new View("mods-real-2-ride", 0, 0, 0, false, 0, 0), new View("mods-real-3-glow", 0, 0, 0, false, 0, 0),
          new View("spire-fallen", 0, 0, 0, false, 0, 0), new View("raid-entered", 0, 0, 0, false, 0, 0),
          new View("raid-cleared", 0, 0, 0, false, 0, 0)};
 
@@ -197,16 +205,50 @@ public final class Shots {
    }
 
    /** Commands run at the start of a scripted view; such a view leaves the hunter where the commands put them. */
-   private static final java.util.Map<String, String[]> SCRIPTS = java.util.Map.of(
+   private static final java.util.Map<String, String[]> SCRIPTS = scripts(
       "spire-floor-01", new String[]{"difficulty normal", "system spire", "system spire floor @p 0", "system spire enter @p 1"},
       "spire-floor-10", new String[]{"system spire leave @p", "system spire floor @p 9", "system spire enter @p 10"},
       "spire-floor-20", new String[]{"system spire leave @p", "system spire floor @p 19", "system spire enter @p 20"},
       "spire-floor-30", new String[]{"system spire leave @p", "system spire floor @p 29", "system spire enter @p 30"},
       "spire-arrive", new String[]{"system spire", "execute in minecraft:overworld run tp @p 0.5 176 6.5"},
       "spire-hall", new String[]{"system spire leave @p"},
+      "gear-balance", new String[]{"system balance gear"},
+      // out to the start band first: no other mod's structure stands inside the Crown's region
+      "raid-real-0-out", new String[]{"difficulty normal", "gamemode creative @p", "system spire leave @p", "system raid @p leave", "execute in minecraft:overworld run tp @p -9769.5 140 -11416.5"}, // over the mineshaft the outward scan found from the start band (seed 1, -Pstructures)
+      "raid-real-1-find", new String[]{"system raid @p near"},
+      "raid-real-2-enter", new String[]{"system raid @p status", "system raid @p enter", "system raid @p status"},
+      "raid-real-3-kill", new String[]{"system raid @p status", Shots.KILL},
+      "raid-real-4-kill", new String[]{"system raid @p status", Shots.KILL},
+      "raid-real-5-kill", new String[]{"system raid @p status", Shots.KILL},
+      "raid-real-6-end", new String[]{"system raid @p status"},
+      "mods-real-1-dragons", new String[]{"gamemode creative @p", "system spire leave @p", "system raid @p leave", "camp secure all", "camp go @p 0", "time set noon", "weather clear",
+         "execute at @p run summon saintsdragons:raevyx ^-9 ^1 ^9", "execute at @p run summon saintsdragons:stegonaut ^-5 ^1 ^10", "execute at @p run summon saintsdragons:cindervane ^-1 ^1 ^11",
+         "execute at @p run summon saintsdragons:varasuchus ^3 ^1 ^10", "execute at @p run summon saintsdragons:ignivorus ^7 ^1 ^9", "execute at @p run summon saintsdragons:volitans ^11 ^1 ^8",
+         "execute at @p run summon saintsdragons:atroxiia ^-13 ^1 ^8", "execute as @e[distance=..40] if entity @s[type=!minecraft:player] run data merge entity @s {NoAI:1b}"},
+      "mods-real-2-ride", new String[]{"execute as @e[distance=..40] if entity @s[type=!minecraft:player] run data merge entity @s {NoAI:0b}",
+         "execute at @p run ride @p mount @e[type=saintsdragons:raevyx,limit=1,sort=nearest]", "camp where @p 0"},
+      "mods-real-3-glow", new String[]{"camp where @p 0", "ride @p dismount", "time set midnight", "item replace entity @p weapon.mainhand with minecraft:diamond_sword[minecraft:enchantments={levels:{\"minecraft:sharpness\":5}}]"},
+      "camp-real-1-go", new String[]{"difficulty normal", "gamemode creative @p", "system spire leave @p", "system raid @p leave", "camp secure all", "camp go @p 0", "camp where @p 0"},
+      "camp-real-2-travel", new String[]{"camp where @p 0", "camp travel @p 1", "camp where @p 0"},
+      "camp-real-3-die", new String[]{"camp where @p 0", "gamemode survival @p", "kill @p", "camp choose @p 0"},
+      "camp-real-4-rise", new String[]{"camp where @p 0"},
+      "camp-real-5-ride", new String[]{"gamemode creative @p", "execute at @p run summon minecraft:horse ~1 ~ ~ {Tame:1b,SaddleItem:{id:\"minecraft:saddle\",count:1}}",
+         "execute at @p run ride @p mount @e[type=minecraft:horse,limit=1,sort=nearest]", "camp where @p 0", "camp travel @p 1"},
+      "camp-real-6-rode", new String[]{"camp where @p 0"},
       "spire-fallen", new String[]{"give @p minecraft:diamond 5", "gamemode survival @p", "kill @p"},
       "raid-entered", new String[]{"gamemode creative @p", "system spire leave @p", "system raid @p entrance dungeons_arise:shiraz_palace 3 4 1 true", "system raid @p enter"},
       "raid-cleared", new String[]{"system raid @p progress 10 100", "system raid @p clear"});
+
+   private static final String KILL = "execute at @p as @e[type=!minecraft:player,distance=..96] run damage @s 100000 minecraft:player_attack by @p";
+
+   /** The scripts as a map; the arguments are a name, then its commands, in turn (Map.of stops at ten). */
+   private static java.util.Map<String, String[]> scripts(Object... pairs) {
+      java.util.Map<String, String[]> map = new java.util.HashMap<>();
+      for (int i = 0; i < pairs.length; i += 2) {
+         map.put((String)pairs[i], (String[])pairs[i + 1]);
+      }
+      return map;
+   }
 
    /** The camp the camp views are of. */
    private static final int CAMP = indexOf("verdant-mouth");
@@ -292,6 +334,17 @@ public final class Shots {
    private boolean worldStarted, done;
    private int titleTicks, waitTicks, worldTicks, t;
 
+   /** In a scripted view: what hurts the hunter and whatever they ride, for the log. */
+   @SubscribeEvent
+   public void onHurt(net.neoforged.neoforge.event.entity.living.LivingDamageEvent.Post event) {
+      var hurt = event.getEntity();
+      if (!hurt.level().isClientSide() && (hurt instanceof net.minecraft.world.entity.player.Player || hurt instanceof net.minecraft.world.entity.animal.horse.AbstractHorse || hurt.getControllingPassenger() instanceof net.minecraft.world.entity.player.Player
+         || hurt.getFirstPassenger() instanceof net.minecraft.world.entity.player.Player)) {
+         HollowCrown.LOG.info("[hollowcrown shots] {} took {} from {} at {} (health {})", hurt.getType().toShortString(), event.getNewDamage(), event.getSource().getMsgId(),
+            hurt.blockPosition().toShortString(), hurt.getHealth());
+      }
+   }
+
    @SubscribeEvent
    public void onTick(ClientTickEvent.Post event) {
       Minecraft mc = Minecraft.getInstance();
@@ -331,7 +384,7 @@ public final class Shots {
       View view = VIEWS[i];
       String[] script = SCRIPTS.get(view.name);
       if (script != null) {
-         if (mc.screen != null && !(mc.screen instanceof net.minecraft.client.gui.screens.DeathScreen)) {
+         if (mc.screen != null && !(mc.screen instanceof net.minecraft.client.gui.screens.DeathScreen) && !mc.player.isDeadOrDying()) { // a dead hunter's screen (the camp choice) stays up for the picture
             mc.setScreen(null);
          }
          mc.mouseHandler.releaseMouse();
@@ -537,7 +590,7 @@ public final class Shots {
          }
       }
       LevelSettings settings = new LevelSettings(WORLD, GameType.CREATIVE, false, Difficulty.PEACEFUL, true, new GameRules(), WorldDataConfiguration.DEFAULT);
-      mc.createWorldOpenFlows().createFreshLevel(WORLD, settings, new WorldOptions(Long.getLong("hollowcrown.seed", 1L), false, false),
+      mc.createWorldOpenFlows().createFreshLevel(WORLD, settings, new WorldOptions(Long.getLong("hollowcrown.seed", 1L), Boolean.getBoolean("hollowcrown.shots.structures"), false),
             registries -> registries.lookupOrThrow(Registries.WORLD_PRESET).getOrThrow(WorldPresets.NORMAL).value().createWorldDimensions(), new TitleScreen());
    }
 }
