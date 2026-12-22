@@ -483,6 +483,14 @@ What the references say, and what was built from each (sources: the WesterosCraf
 
 **How the Citadel plays (owner 2026-12-22):** "just an open dungeon where we clear floor by floor room by room and then boss to boss". No locked ways up, no forced route: every door is open, the rooms hold enemies, and the bosses are met on the way (causeway, courtyard, throne room, and any more the owner adds). Not built yet; which enemies fill the rooms is the owner's pick.
 
+**Dungeon choices (owner 2026-12-22):** enemies are **the pack's biggest monsters** (Legendary Monsters, Mutant Monsters, Cataclysm): fewer and much harder per room. **Cleared stays cleared**, once per hunter, like the bosses. **A mid-boss on each keep floor** (grand hall, library, chapel) before Maledictus in the throne room.
+Proposed roster, Claude's draft, NOT yet approved by the owner (all ids are in the pack):
+- Gatehouse and south range: Guard, Knight (`legendary_monsters:guard`, `knights_armor`).
+- Healing wing: Mutant Zombie in the wards (`mutantmonsters:mutant_zombie`), Haunted Guard, Beheaded Knight; Mutant Skeleton in surgery.
+- Research wing: Fractured and Wandering Eye in the labs (`legendary_monsters:fractured`, `wandering_eye`), Mutant Enderman in the restricted rooms, Amethyst Crab in the alchemy laboratory (`cataclysm:amethyst_crab`), Mutant Creeper in storage.
+- Keep: Haunted Knight, Resurrected Knight, Draugr, Elite Draugr and Royal Draugr (`cataclysm:draugr` and kin; Maledictus's own retinue).
+- Mid-bosses: grand hall Aptrgangr (`cataclysm:aptrgangr`), library Fractured Apostle (`legendary_monsters:fractured_apostle`), chapel Withered Abomination (`legendary_monsters:withered_abomination`).
+
 **Not built yet:** the three fights; loot; doors on the keep, towers and outer doorways (open arches); block-entity furniture (real beds, chests, bells, banners) because the land is written straight into the chunk.
 
 ### Chosen and built so far (Hollow Crown 0.7.0, 2026-12-22)
