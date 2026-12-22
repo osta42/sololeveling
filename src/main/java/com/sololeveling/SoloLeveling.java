@@ -193,6 +193,17 @@ public class SoloLeveling {
                .then(Commands.literal("calamity").executes(c -> hunt(c, Hunts.CALAMITY)))))
             .then(Commands.literal("gate").then(Commands.argument("target", EntityArgument.player()).executes(c -> gate(c, false))
                .then(Commands.literal("red").executes(c -> gate(c, true)))))
+            // testing: /system spire enter <player> <floor> starts a floor from anywhere, /system spire leave <player> ends it
+            .then(Commands.literal("spire").then(Commands.literal("enter").then(Commands.argument("target", EntityArgument.player())
+               .then(Commands.argument("floor", IntegerArgumentType.integer(1, Floors.FLOORS)).executes(c -> {
+                  boolean ok = Floors.start(EntityArgument.getPlayer(c, "target"), IntegerArgumentType.getInteger(c, "floor"));
+                  c.getSource().sendSuccess(() -> Component.literal(ok ? "Floor started" : "The floor is not open"), true);
+                  return ok ? 1 : 0;
+               })))).then(Commands.literal("leave").then(Commands.argument("target", EntityArgument.player()).executes(c -> {
+                  boolean ok = Floors.withdraw(EntityArgument.getPlayer(c, "target"));
+                  c.getSource().sendSuccess(() -> Component.literal(ok ? "Left the floor" : "Not on a floor"), true);
+                  return ok ? 1 : 0;
+               }))))
             .then(Commands.literal("spire").then(Commands.literal("floor").then(Commands.argument("target", EntityArgument.player())
                .then(Commands.argument("cleared", com.mojang.brigadier.arguments.IntegerArgumentType.integer(0, Floors.FLOORS)).executes(c -> {
                   ServerPlayer player = EntityArgument.getPlayer(c, "target");

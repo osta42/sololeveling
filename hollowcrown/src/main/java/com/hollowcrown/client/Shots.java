@@ -163,7 +163,22 @@ public final class Shots {
          camp("enchant-day", 2, 2, 15, 0, 1.2, 10),
          camp("enchant-dusk", 2, 2, 15, 0, 1.2, 10),
          // the six grade frames on graded Silent Gear materials (needs Silent Gear Expansion: whole-pack run only)
-         camp("tooltips-grades", 2, 2, 15, 0, 1.2, 10)};
+         camp("tooltips-grades", 2, 2, 15, 0, 1.2, 10),
+         // whole-pack checks of Solo Leveling's Spire and raids, driven by its commands (see SCRIPTS): -Ponly=spire,raid
+         new View("spire-floor-01", 0, 0, 0, false, 0, 0), new View("spire-floor-10", 0, 0, 0, false, 0, 0),
+         new View("spire-floor-20", 0, 0, 0, false, 0, 0), new View("spire-floor-30", 0, 0, 0, false, 0, 0),
+         new View("spire-fallen", 0, 0, 0, false, 0, 0), new View("raid-entered", 0, 0, 0, false, 0, 0),
+         new View("raid-cleared", 0, 0, 0, false, 0, 0)};
+
+   /** Commands run at the start of a scripted view; such a view leaves the hunter where the commands put them. */
+   private static final java.util.Map<String, String[]> SCRIPTS = java.util.Map.of(
+      "spire-floor-01", new String[]{"difficulty normal", "system spire", "system spire floor @p 0", "system spire enter @p 1"},
+      "spire-floor-10", new String[]{"system spire leave @p", "system spire floor @p 9", "system spire enter @p 10"},
+      "spire-floor-20", new String[]{"system spire leave @p", "system spire floor @p 19", "system spire enter @p 20"},
+      "spire-floor-30", new String[]{"system spire leave @p", "system spire floor @p 29", "system spire enter @p 30"},
+      "spire-fallen", new String[]{"give @p minecraft:diamond 5", "gamemode survival @p", "kill @p"},
+      "raid-entered", new String[]{"gamemode creative @p", "system spire leave @p", "system raid @p entrance dungeons_arise:shiraz_palace 3 4 1 true", "system raid @p enter"},
+      "raid-cleared", new String[]{"system raid @p progress 10 100", "system raid @p clear"});
 
    /** The camp the camp views are of. */
    private static final int CAMP = indexOf("verdant-mouth");
@@ -286,6 +301,43 @@ public final class Shots {
          return;
       }
       View view = VIEWS[i];
+      String[] script = SCRIPTS.get(view.name);
+      if (script != null) {
+         if (mc.screen != null && !(mc.screen instanceof net.minecraft.client.gui.screens.DeathScreen)) {
+            mc.setScreen(null);
+         }
+         mc.mouseHandler.releaseMouse();
+         if (phase == 0) {
+            mc.options.hideGui = false;
+            if (mc.player.isDeadOrDying()) {
+               mc.player.respawn();
+            }
+         }
+         if (phase == 20) { // after a respawn has landed
+            server.execute(() -> {
+               for (String command : script) {
+                  HollowCrown.LOG.info("[hollowcrown shots] {} runs /{}", view.name, command);
+                  server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), command);
+               }
+            });
+         } else if (phase == WAIT - 5) {
+            server.execute(() -> {
+               ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+               StringBuilder seen = new StringBuilder();
+               for (net.minecraft.world.entity.LivingEntity e : player.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, player.getBoundingBox().inflate(96))) {
+                  if (e != player) {
+                     seen.append(net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(e.getType())).append(' ').append((int) e.getHealth()).append('/')
+                        .append((int) e.getMaxHealth()).append(" \"").append(e.getName().getString()).append("\"; ");
+                  }
+               }
+               HollowCrown.LOG.info("[hollowcrown shots] {} in {} at {} alive={} items={}: {}", view.name, player.level().dimension().location(), player.blockPosition().toShortString(),
+                  player.isAlive(), player.getInventory().items.stream().filter(s -> !s.isEmpty()).count(), seen);
+            });
+            String name = "hc-" + view.name + ".png";
+            Screenshot.grab(mc.gameDirectory, name, mc.getMainRenderTarget(), msg -> HollowCrown.LOG.info("[hollowcrown shots] {}", name));
+         }
+         return;
+      }
       // the owner may be at the computer: a click or a key must not pause the run, turn the camera or hold the cursor
       boolean tips = view.name.startsWith("tooltips") && phase >= 40;
       if (mc.screen != null && !(tips && mc.screen instanceof GradeTips)) {

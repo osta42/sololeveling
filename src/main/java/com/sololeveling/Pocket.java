@@ -241,12 +241,25 @@ public final class Pocket {
       }
       try {
          ChunkGenerator generator = level.getChunkSource().getGenerator();
-         StructureStart start = structure.generate(level.registryAccess(), generator, generator.getBiomeSource(), level.getChunkSource().randomState(),
+         StructureStart made = structure.generate(level.registryAccess(), generator, generator.getBiomeSource(), level.getChunkSource().randomState(),
             level.getStructureManager(), level.getSeed(), new ChunkPos(new BlockPos(cx, Y, cz)), 0, level, biome -> true);
-         if (!start.isValid()) {
+         if (!made.isValid()) {
             LOG.warn("[solo_leveling] The Spire could not place {} for floor {}: the structure did not start", id, floor);
             return null;
          }
+         // a structure that starts below the world's floor or above its roof but is no taller than the world is moved to fit
+         // (QC 2026-12-21: Cataclysm's Frosted Prison started one block too low, so floor 20 was fought on a bare slab)
+         BoundingBox first = made.getBoundingBox();
+         int low = level.getMinBuildHeight() + 4, high = level.getMaxBuildHeight() - 4;
+         int lift = first.minY() < low ? low - first.minY() : first.maxY() > high ? high - first.maxY() : 0;
+         StructureStart start = made;
+         if (lift != 0 && first.getYSpan() <= high - low) {
+            for (net.minecraft.world.level.levelgen.structure.StructurePiece piece : made.getPieces()) {
+               piece.move(0, lift, 0);
+            }
+            start = new StructureStart(structure, made.getChunkPos(), 0, new net.minecraft.world.level.levelgen.structure.pieces.PiecesContainer(made.getPieces()));
+         }
+         StructureStart placed = start;
          BoundingBox box = start.getBoundingBox();
          if (box.minY() < level.getMinBuildHeight() || box.maxY() >= level.getMaxBuildHeight() || box.getXSpan() > SPACING - 64 || box.getZSpan() > SPACING - 64) {
             LOG.warn("[solo_leveling] The Spire could not place {} for floor {}: it does not fit ({})", id, floor, box);
@@ -256,7 +269,7 @@ public final class Pocket {
          ChunkPos to = new ChunkPos(SectionPos.blockToSectionCoord(box.maxX()), SectionPos.blockToSectionCoord(box.maxZ()));
          ChunkPos.rangeClosed(from, to).forEach(chunk -> {
             level.getChunk(chunk.x, chunk.z);
-            start.placeInChunk(level, level.structureManager(), generator, level.getRandom(), new BoundingBox(chunk.getMinBlockX(), level.getMinBuildHeight(),
+            placed.placeInChunk(level, level.structureManager(), generator, level.getRandom(), new BoundingBox(chunk.getMinBlockX(), level.getMinBuildHeight(),
                chunk.getMinBlockZ(), chunk.getMaxBlockX(), level.getMaxBuildHeight(), chunk.getMaxBlockZ()), chunk);
          });
          BlockPos centre = altar == null ? null : beside(level, box, altar);
