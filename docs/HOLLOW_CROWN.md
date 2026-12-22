@@ -297,6 +297,135 @@ The owner asked for the mountains and the meadow to be redesigned and gave no de
 
 **Not touched:** the valley's woods and tree shapes, the Greywaste, the palace, camps' builds, the fog wall. Land already generated in an old save keeps the old shapes: use a new world.
 
+## Redesign, round two: the owner's direction (2026-12-21 and 22)
+The owner saw the first redesign (above) and answered two quizzes and a long form in the lead session. **These answers override the defaults M1 to M10 and W1 to W8 wherever they differ.** Nothing in this section is built yet: it is the record of what was chosen, the research the owner asked for, and the sizes still to be picked. Checklist: `docs/CHECKLIST.md` section G.
+
+### What the owner said
+- Mountains: "i want to downscale the enviroments, id rather have smaller moutnians that are more detailed and look more real". On the silhouette from afar: "nah im not worried about this". On sizes: "i mainly want smaller scale but alot more detail, you can show me inspo from pro builders and we can decide smth better".
+- Meadow: "i loike the design it currently has but i want it to be more grand and beautiful with denser foliage and things like that ... you need to research and find inspo from pro builders to make the best image possible".
+- Paths and camps: "my main knock is that the camps and paths are all very uniform, i dont want a straight path thru the meadow, making it wind thru the terrain and dense meadow would be alot more immserive, and then outside in the wastes if it was also not a pin straight path that would be best. then i want to overhaul the walls and wahts in them".
+- Inside the walls: "i want the walls to be alot taller, and then the grounds inside to not be flat, i was also thinking of doing a complete redeseign and going for a more medival, darker style build where we go fight bosses in a castle after getting thru the walls and then proceed to the tower".
+
+### What the owner picked
+| Area | Picked | Not picked |
+|---|---|---|
+| Mountain look | Alpine: sharp ridges, snow, scree, a tree line | |
+| Mountain details | Waterfalls and streams; forested lower slopes; rock strata and mixed stone; caves and overhangs; boulder fields and scree | Alpine lakes; ruins and watchtowers |
+| Regions (Frost, Ember, Verdant) | Keep, but toned down | |
+| Region size | 3,000 blocks from edge to Spire, as now (the owner moved it up from 2,000): the map keeps its size, the mountains shrink | |
+| Meadow foliage | Density 9 of 10 | |
+| Meadow colours | Lush green with wildflower patches | |
+| Meadow contents | Water, ruins and camps, rolling ground | Lone giant trees |
+| Meadow water | Small streams; ponds with reeds and lilies | A winding river, a large lake, marsh, waterfalls |
+| Meadow ruins | Standing stones and shrines; old farmsteads and wells; broken bridges; statues of the old kingdom; overgrown watchtowers | Fallen walls and arches |
+| Paths | By zone: remains of a broken old stone road in the Greywaste and near the palace, a soft worn dirt trail through the meadow. All winding, none straight | |
+| Along the paths | Bridges over water; signposts and milestones; lanterns or braziers; forks and side trails to secrets; lookout points with a view | Stretches where the path is lost; wrecks and battle sites |
+| Camps | Different layouts; camps fitted to their land (overhang, riverbank, ruin, hilltop, not a flat pad); different sizes | Stories in them |
+| Walls | The palace wall and gates, and the grounds inside: phase two, below | |
+
+**Left at the form's default, so not yet a real choice (to confirm):** highest peak y 300 (now about y 500); path winding 7 of 10; 12 inner camps (now 20, plus 8 at the edge).
+
+### What this overrides in the first redesign
+- M1, M4 to M7: peaks come down by a third to a half; the skyline's far-off silhouette no longer drives the design. Ember's tablelands and Verdant's terraces give way to the alpine look in every region; each region keeps its own colour and weather, toned down.
+- W4, W6: the meadow goes from straw gold to lush green, flowers in patches. W5: denser still. W7: lone old oaks go; standing stones stay and are joined by the other ruins. W3: ponds stay and gain reeds and lilies; small streams are added.
+- Kept: rolling ground, the meadow biome, the feathered wood edge, foothills, fall-line ridges, rock palettes by height, scree.
+- The valley's woods: the owner has not said. **Question:** do the autumn woods (gold and crimson) stay beside a green meadow, or turn green too?
+
+### Inspiration: options for the owner
+Found by search and picked from the results' descriptions; the pages have not been studied block by block, and nothing was downloaded. Each line says what to borrow.
+
+**Mountains**
+- [Berotorm](https://www.planetminecraft.com/project/berotorm/) by McMeddon: an alpine world. Borrow: how the forest climbs to a tree line and thins, and rock showing only where it is steep.
+- [Wolerian](https://www.planetminecraft.com/project/wolerian/) by McMeddon: a 4 km island with its own biomes. Borrow: mountains that are modest in height yet read as big because valleys, streams and cliffs are finely cut.
+- [Vales of Amoril](https://pcgamer.com/this-hyper-realistic-minecraft-map-looks-as-good-as-the-real-deal) by qwryzu: snowy mountains, dense forest, lush valleys, every river laid by hand. Borrow: water that follows the low line of the ground all the way down.
+- [Sunshine Mountain](https://www.planetminecraft.com/project/sunshine-mountain-map/): two peaks and a river with natural bends. Borrow: a small scene done fully, the scale the owner is asking for.
+- [Capitol Peak, Colorado](https://www.sportskeeda.com/minecraft/fan-creates-colorado-s-capitol-peak-inside-minecraft): built from real survey data. Borrow: a real peak's knife ridge and scree aprons.
+
+**Meadow**
+- [Varlexos](https://www.planetminecraft.com/project/varlexos/) by McMeddon: flower fields under mixed alps. Borrow: flowers in fields of one kind, grass of several heights.
+- [Vales of Amoril](https://pcgamer.com/this-hyper-realistic-minecraft-map-looks-as-good-as-the-real-deal): the valley floors. Borrow: green meadow broken by copses and streams, not one open lawn.
+- [Minecraft Middle-earth, Ithilien](https://www.mcmiddleearth.com/community/threads/central-ithilien-revamp.7821): a landscape made first, then ruins, roads and streams worked into it by hand. Borrow: the order of work, and ruins that sit in the land as if it grew over them.
+
+**Roads and ruins**
+- [Minecraft Middle-earth](https://www.pcgamer.com/meet-the-team-who-dedicated-10-years-to-building-middle-earth-in-minecraft): ruined roads treated as their own job. Borrow: a road that is whole for a stretch, then broken, sunk and grown over.
+
+**A dark medieval castle (phase two)**
+- [Othrond Castle](https://www.planetminecraft.com/project/othrond-castle/): a gothic castle and cathedral in one, kept believable. Borrow: height and mass with a real plan behind it.
+- [Dark Gothic Castle](https://www.planetminecraft.com/project/dark-gothic-castle/). Borrow: a dark palette that still shows its shapes.
+- [The Bloodborne city build](https://pcgamer.com/this-massive-bloodborne-minecraft-build-is-more-majestic-than-the-blood-moon): Borrow: the mood only, spires and bridges stacked up a slope; nothing of its content.
+- [Nameless Castle](https://www.minecraft.net/en-us/article/most-sinister-structure-0): Borrow: a castle that tells you what lives in it before you enter.
+
+### What the research says to do
+From the builders' pages, the terraforming guides ([Minecraft.net](https://www.minecraft.net/article/tutorial--tips-for-landscaping-and-terraforming), [Planet Minecraft landscaping guide](https://www.planetminecraft.com/blog/landscaping-guide---minecraft-tutorial/)) and a [World Machine thread on mountains](https://forum.world-machine.com/t/how-do-you-make-your-mountains/4064):
+1. **Water shapes it.** Steep ground loses material, level ground collects it: gullies start at the crest, join, and end in fans; every stream runs down the lowest line. Today's ridges come from stretched noise; the new range should be cut by streams that are actually traced downhill.
+2. **Rock shows only where it is steep.** Soil, grass and trees lie on everything gentler. Rock is in layers that run through the whole mountain, so the same band shows on both sides of a gully.
+3. **Nothing regular.** No straight line longer than about seven blocks, no two peaks alike, no even spacing. Today's crest still has rows of similar teeth.
+4. **Detail at walking scale.** Erosion channels and ledges read best in blocks; what looks good from the air often does not from the ground. So: features 5 to 30 blocks across (boulders, ledges, overhangs, small falls), not 100.
+5. **Zones by height:** meadow, forest, thinning trees, turf and scree, bare rock, snow. The tree line is ragged and higher in sheltered hollows.
+6. **Ground is never one block:** grass mixed with coarse dirt, moss and gravel near water and under trees.
+7. **Landscape first, then what people left in it:** ruins, roads and streams are worked into finished ground, half buried.
+
+### Sizes: three options for the owner
+Today: highest peak y 500 (400 above the valley floor at y 100); the range is a ring 700 blocks deep (800 to 1,500 from the Spire); the valley is 800 across from the Spire to the mountains' foot. A hunter runs about 5.6 blocks a second and walks 4.3.
+
+| | A: the form's default | B: the middle | C: lower range, wider valley (recommended) |
+|---|---|---|---|
+| Highest peak | y 300 (200 above the valley) | y 360 | y 300 |
+| Other great peaks | y 230 to 280 | y 270 to 330 | y 230 to 280 |
+| Range depth | 700, as now | 700, as now | 550 (950 to 1,500) |
+| Valley, Spire to foot | 800, as now | 800, as now | 950: about 40% more meadow and wood |
+| A route through the range (winding) | about 950 blocks, 3 minutes running | the same | about 750 blocks, 2 to 2.5 minutes |
+| Tree line / snow line (Frost lower) | about y 200 / y 250 | about y 230 / y 290 | about y 200 / y 250 |
+| What it feels like | Broad, gentle range: long forested slopes, most of it climbable, rock only near the tops | Closer to today, still plainly a wall | Steeper, tighter alpine range with rock faces, and a grander valley to cross first |
+| Cost | Camps keep their places | Camps keep their places | Every valley and range camp moves (they are being redone anyway) |
+
+Whichever is picked, the detail goes in the same way: the sizes only decide how much slope there is to fill.
+
+### Mountains, as proposed (after a size is picked)
+- **One alpine look in all four regions**, each toned down to a colour and a weather: Frost is the snowiest, with ice and the glacier; the West is pale royal stone; Verdant is the wettest and greenest, mossy rock and the most waterfalls; Ember is dark volcanic rock with warm ground, steam and a few lava seeps, no black tablelands.
+- **Questions:** do the Cauldron (Ember's volcano) and Verdant's Pillars stay? Neither is alpine; the proposal is to keep the Cauldron smaller as Ember's one landmark and drop the Pillars.
+- **Streams and waterfalls:** each region gets traced streams from high hollows to the valley, with falls of 6 to 25 blocks where they cross rock bands, joining the meadow's streams.
+- **Forested lower slopes:** the valley's woods climb the foothills; conifers above them; a ragged tree line.
+- **Strata and mixed stone:** rock bands a few blocks thick, tilted a little, that carry through gullies; ledges where a hard band stands out.
+- **Caves and overhangs:** shallow caves and undercut ledges in the rock bands (shelter-sized, not cave systems), some hiding a chest or a camp.
+- **Boulder fields and scree:** fans under every face, single great boulders in the forest below.
+- No alpine lakes, no ruins or watchtowers in the mountains (not picked).
+
+### Meadow, as proposed
+- **Lush green, density 9 of 10:** grass of three heights on nearly every block, ferns and bushes, flowering bushes; wildflowers in patches of one or two kinds, 10 to 40 blocks across, with green between them.
+- **Rolling ground** as built, with the streams cut into it.
+- **Small streams** (2 to 4 wide) from the mountains' foot to the two rivers, winding along the low ground; **ponds** with reeds (sugar cane, tall grass) and lily pads.
+- **Ruins of the old kingdom,** each half buried and overgrown: standing stones and shrines, old farmsteads with wells and field walls, broken bridges over the streams, statues, overgrown watchtowers. About 20 to 30 sites in the valley, no two alike, placed where the land suggests (a tower on a knoll, a farm by a stream).
+- No lone giant trees.
+
+### Paths, as proposed
+- **Winding 7 of 10** means: a path about a third longer than the straight line, bending every 60 to 120 blocks, swinging up to about 90 blocks either side to go round knolls, along streams and over saddles. To confirm.
+- **Meadow:** a soft worn dirt trail 2 to 3 wide (path, coarse dirt, trodden grass), narrowing and widening.
+- **Greywaste and near the palace:** a broken old stone road 4 to 5 wide: paved stretches, cracked and sunk stretches, kerbstones, gaps where ash has drifted over it (still followable: the owner did not pick stretches where the path is lost).
+- **In the mountains:** the routes keep their corridors but wind inside them.
+- **Along them:** bridges where a path meets water, signposts at forks and milestones at even distances, lanterns or braziers at bridges and camps, side trails forking off to secrets (a shrine, a cave, a ruin with a chest), lookout points on spurs with a view over the valley.
+
+### Camps, as proposed
+- **12 inner camps** (three on each route: at the mountains' mouth, mid-valley, near the palace gate) and the 8 edge camps, if the default is confirmed. Today: 20 inner.
+- **Each fitted to its site,** no levelled pad: under an overhang, on a riverbank, in a ruin, on a hilltop, in a wood clearing, at a bridge. The site decides the layout.
+- **Three sizes** by what the site holds, not by distance from the Spire alone.
+- No stories in them (not picked). This changes `Camps.java` and `CampBuild.java`; Solo Leveling reads camp positions from `Camps`, so the raid and self-test side must be run again after it.
+
+### Phase two: the palace becomes a dark castle (proposal, nothing to build until the owner chooses)
+The owner wants much taller walls, grounds that are not flat, and a darker medieval castle where hunters fight bosses on the way to the Spire. This replaces the palace as approved earlier, so every point is a question.
+- **Layout (proposed):** a curtain wall 40 to 50 high (today's is far lower) on the 300-block ring, with four gatehouses where the four routes arrive. Inside, the ground climbs towards the Spire in three rings: the outer ward (ruined town, barracks, uneven ground and rock), the inner ward behind a second wall, and the keep at the Spire's foot.
+- **Bosses (proposed): five, all original.** One gate warden at each of the four gatehouses (a hunter fights only the one on their route), one in the inner ward, and the lord of the keep, whose hall holds the Spire's door. So one run is three boss fights: gate, inner ward, keep.
+- **Choices for the owner:** (1) three fights a run as above, or more; (2) are the gate wardens four different bosses or one kind in four colours; (3) do they come back for every hunter and every visit, or fall once per hunter; (4) does the castle replace the pale royal palace entirely or stand as its ruin, darkened; (5) how do the palace-gate camps sit against a wall with a boss in its gate.
+- **Connection:** routes end at the gatehouses; the keep's hall is the only way to the Spire; the Mistward and fog wall are untouched.
+
+### Order of work
+1. Owner picks a size (A, B or C) and confirms the three defaults; answers the three questions (the woods' colour, the Cauldron, the Pillars).
+2. Meadow: green, dense, streams, ponds (does not depend on the size unless C is picked, which moves its edge).
+3. Winding paths and what stands along them.
+4. Mountains at the new size, with the details above.
+5. Ruins, then camps.
+6. Phase two, the castle, after its own choices.
+
 ## Claude's readings, confirmed by the owner on 2026-12-16
 These were filled in by Claude where the owner's answers left a gap or pulled two ways; the owner has confirmed them.
 

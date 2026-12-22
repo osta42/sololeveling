@@ -62,3 +62,16 @@ The owner asked for the Crown's mountains and meadow to be redesigned and gave n
 - [x] **W6. Flower drifts, one colour leading each meadow** (red, blue, white, purple, gold), vanilla flowers only.
 - [x] **W7. Landmarks:** lone old oaks on knolls, three rings of standing stones (208, -624; -464, -264; 600, 150), aspen copses, mossy slabs, fallen logs.
 - [x] **W8. Feathered wood edge:** bushes and young trees step down into the grass.
+
+## G. Hollow Crown redesign, round two: the owner's direction (2026-12-21 and 22)
+The owner answered two quizzes and a form after seeing section F's result. Their answers override F where they differ; the full record, the pro-builder inspiration links and the proposal are in `docs/HOLLOW_CROWN.md`, "Redesign, round two". **Nothing in G is built yet.**
+- [x] **G0. Recorded** the owner's words and picks; research done and written up with links.
+- [ ] **G1. Owner picks a size:** A (highest peak y 300, same footprint), B (y 360, same footprint) or C (y 300, range 550 deep, valley 950 wide; recommended).
+- [ ] **G2. Owner confirms three form defaults:** highest peak y 300, path winding 7 of 10, 12 inner camps.
+- [ ] **G3. Owner answers:** do the autumn woods stay beside a green meadow; does the Cauldron stay (proposed: smaller); do Verdant's Pillars stay (proposed: dropped).
+- [ ] **G4. Meadow:** lush green, density 9 of 10, wildflower patches, small streams, ponds with reeds and lilies, rolling ground; no lone giant trees. (Overrides W4, W6, W7.)
+- [ ] **G5. Paths:** all winding; a soft dirt trail in the meadow, a broken old stone road in the Greywaste and near the palace; bridges, signposts and milestones, lanterns or braziers, side trails to secrets, lookout points.
+- [ ] **G6. Mountains:** alpine in all four regions, regions toned down; streams and waterfalls, forested lower slopes, strata and mixed stone, caves and overhangs, boulder fields and scree; no alpine lakes, no ruins. (Overrides M1, M4 to M7.)
+- [ ] **G7. Meadow ruins:** standing stones and shrines, old farmsteads and wells, broken bridges, statues of the old kingdom, overgrown watchtowers; no fallen walls and arches.
+- [ ] **G8. Camps:** different layouts fitted to the land (overhang, riverbank, ruin, hilltop), different sizes; no stories.
+- [ ] **G9. Phase two, the palace as a dark medieval castle:** much taller walls, uneven grounds, bosses on the way to the Spire. Proposal and five choices for the owner are in the design doc; nothing is built until they choose. Bosses original.
