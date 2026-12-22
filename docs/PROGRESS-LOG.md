@@ -2,6 +2,9 @@
 
 Newest entry first. One entry per clean-up or milestone: what was true on GitHub at that moment. The running state is in HANDOFF.md; this file is the history.
 
+## 2026-12-22: Hunter Pack icon, sharing fixed
+Sharing the pack from the Modrinth app failed with "cannot find the path/file" for `caches\icons\9866babc….png`: the Hunter Pack 1.21.1 instance's icon pointed at a cached image that was gone (the app's data folder is `OneDrive\Desktop\modrinth`). Putting an image at that path fixed the share. The owner then asked for an icon and approved it: a dark crown in front of a glowing blue gate inside the System's frame corners, 512x512, `pack/hunter-pack-icon.png` (drawn in code, original). It is the instance's icon now. A spare copy of the Modrinth folder at `C:\Users\kitsc\modrinth` is unused and can be deleted.
+
 ## 2026-12-21: first play fixes (Solo Leveling 2.34.0, Silent Gear Expansion 2.5.2)
 From the owner's first play of the finished pack. A new hunter was level 5 within a minute: about 14 mods grant their root advancement on join and each paid 40 XP; roots and silent advancements now pay nothing. Half a stat was filled by level 9: stat ranks now cost 3/4/5/6 points (were 1/2/3/4), so level 9 fills a quarter, and old ranks are refunded once on login. One kill gave all five Silent Gear Expansion boss challenges (1,500 hunter XP): their kill predicate used a key 1.21.1 ignores; fixed in SGX 2.5.2. Balance sim rerun: monsters take 4.0 hits at level 10 (was 3.7), 4.7 at 30 (was 4.3), level 100 unchanged. Server self-test 633/0; SGX self-test all passed. Owner also asked to remove Jacaranda and Spatial GUI.
 
