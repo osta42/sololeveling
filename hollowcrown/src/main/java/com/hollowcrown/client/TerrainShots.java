@@ -42,7 +42,7 @@ public final class TerrainShots {
    private record View(String name, double x, double y, double z, float yaw, float pitch) {
       /** Ticks at this view: the tall mountain chunks take far longer to make than the valley's. */
       int ticks() {
-         return this.name.matches(".*(meadow|valley-above|ring|pond|open|path).*") ? WAIT : WAIT * 5 / 2;
+         return this.name.matches(".*(meadow|valley-above|ring|pond|open|path|ruin).*") ? WAIT : WAIT * 5 / 2;
       }
    }
 
@@ -117,6 +117,17 @@ public final class TerrainShots {
             look("mm-stream-west", -905, 16, -316, -1060, 150, -355),
             look("mm-stream-verdant", 672, 16, 710, 770, 160, 820),
             look("mm-stream-frost-east", 678, 16, -679, 770, 175, -784),
+            // the old kingdom's ruins
+            look("mm-ruin-tower", 822, 9, 38, 800, 112, 16),
+            look("mm-ruin-tower-far", 850, 14, 70, 800, 110, 16),
+            look("mm-ruin-farm", 142, 9, -376, 120, 103, -400),
+            look("mm-ruin-farm-2", 30, 8, 678, 48, 102, 656),
+            look("mm-ruin-shrine", 6, 6, 496, -8, 103, 480),
+            look("mm-ruin-statue", -545, 5, 23, -555, 107, 9),
+            look("mm-ruin-statue-headless", -34, 5, -469, -45, 109, -483),
+            look("mm-ruin-statue-broken", 566, 5, 5, 555, 106, -9),
+            look("mm-ruin-bridge", 528, 7, 183, 528, 101, 161),
+            look("mm-ruin-bridge-2", 740, 8, 318, 722, 101, 299),
             // the routes: the meadow trail, a bridge, the old road near the palace and in the Greywaste
             along("mm-path-meadow-ground", Terrain.EMBER_TRAIL, 600, 3, 660),
             along("mm-path-meadow-above", Terrain.EMBER_TRAIL, 430, 28, 560),

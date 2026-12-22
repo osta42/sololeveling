@@ -103,6 +103,12 @@ public final class Flora {
             set(ground, sink, Trees.STONE_RING[i % Trees.STONE_RING.length], ring[0], ring[1], Terrain.height(ring[0], ring[1]), 0, false, ROCK_VALLEY);
          }
       }
+      // the old kingdom's ruins, at their fixed places
+      for (Ruins.Site site : Ruins.SITES) {
+         if (Math.abs(site.x() - ground.x0 - 8) < 26 && Math.abs(site.z() - ground.z0 - 8) < 26) {
+            set(ground, sink, Ruins.SHAPES[site.kind()][site.variant()], site.x(), site.z(), site.y(), site.turn(), false, ROCK_VALLEY);
+         }
+      }
       scatter(ground, sink, 58, 26, 500, Flora::giant);
       scatter(ground, sink, 17, 15, 501, Flora::grown);
       scatter(ground, sink, 8, 9, 502, Flora::young);
@@ -133,7 +139,7 @@ public final class Flora {
             if (Camps.near(x, z, 9 + clear) || Terrain.trail(x, z) < 3 + clear) {
                continue;
             }
-            if (nearRing(x, z, 13 + clear)) {
+            if (nearRing(x, z, 13 + clear) || Ruins.near(x, z, clear)) {
                continue;
             }
             if (spot.valley && spot.r < Region.RANGE_INNER + 80 && Terrain.shore(x, z) < 2 + clear) {
