@@ -252,6 +252,51 @@ What the land's look is built from. Technique and style only; no build is copied
 
 Showcase maps looked at for style: McMeddon's Oxardar (alpine), Cekrastor (volcanic) and Racarion (stone pillars), lentebriesje's tree repository, Murokmakto's boreal tree pack. Links and the licence shortlist of tree and rock packs are in the sessions' shared notes file `environment-research.md`.
 
+## Mountains and meadow redesign (2026-12-21, branch `claude/crown-mountains-meadow-6a6a63`)
+The owner asked for the mountains and the meadow to be redesigned and gave no detail, so every point below is Claude's default, numbered so the owner can strike or change any of them (the same list is in `docs/CHECKLIST.md`, section F). Nothing in the tables above changes: the four regions, their heights, the four ways in, the camps, the glacier, the falls and the lava lakes all stay where they are.
+
+**How "mountains" and "meadow" were read.** Mountains: the whole range, all four regions. Meadow: the valley's open ground, the gold grass between its woods (the woods themselves are not redesigned). If the owner meant something narrower, say so and the rest is dropped.
+
+**What was weak (pictures `docs/shots/hollow-crown/mm-before/`)**
+- *One wall, no summits.* Every range was "a profile times noise": from the Greywaste Frost is a saw-blade of forty equal teeth, with no peak the eye goes to and no saddle between peaks.
+- *No foothills.* The range stood straight up out of a flat plain on both sides; from the valley the west shoulders are one dark sheer curtain.
+- *Lumps instead of ridges.* The detail was even noise, so nothing ran down the slope: no spurs, no gullies, no talus.
+- *Verdant was a wedding cake.* Every terrace the same 26 blocks, level and unbroken for hundreds of blocks; Ember's 85-block steps the same.
+- *One grey.* Three of the four ranges are the same mid-grey stone with thin seams; only snow, moss and basalt tell them apart.
+- *The meadow was the forest floor without trees:* dead level (the 4-block roll shows only as contour rings), one saturated mustard, thin grass, flowers as a few dots, nothing to walk towards, and its outline was random blobs unrelated to the water or the hills.
+
+**The mountains, new**
+
+| | Choice |
+|---|---|
+| M1 | **A skyline with a hierarchy.** Each region gets one great peak and two or three lesser ones at fixed places; the crest between them drops to saddles at about two thirds of their height. Placeholder names (names stay parked): **the Fang** in Frost (the highest point of the Crown, about y 500, a horn with three arêtes), **the North and South Shoulder** either side of the Royal Pass (about y 470 and 450), **the Cauldron** in Ember (a breached volcano, rim about y 430 to 445, a lava lake 54 blocks across in its crater at y 408), **the Three Sisters** in Verdant (rounded green domes, about y 350 to 390). |
+| M2 | **Foothills on both sides.** Outward, ridges run 150 to 250 blocks into the Greywaste and sink into the ash in steps. Inward, spurs and benches come down into the valley, so the wall is reached over rising ground. Foothills stay clear of the four routes and of every camp. |
+| M3 | **Ridges and gullies follow the fall line.** The detail is stretched along the slope and warped, so spurs, couloirs and stream gullies run down from the crest instead of lumps lying anywhere. |
+| M4 | **Frost:** the Fang and its neighbours are true horns (concave faces, sharp arêtes), with cirque bowls under them; the glacier keeps its basin. |
+| M5 | **Ember:** the tablelands keep their flat tops and slot ravines, but the steps are of uneven height (about 40 to 110) and the plateau edges are scalloped. The Cauldron stands over them. |
+| M6 | **Verdant:** terraces of uneven height (about 10 to 40) that come and go along the slope, with smooth forested ridge between; and **the Pillars**, a field of free-standing stone towers with green caps on the inner slope (the Zhangjiajie reference already in the table above). |
+| M7 | **West:** the two Shoulders are separate buttressed massifs with a deep notch between them and the rest of the range, so the Pass reads as a gate from far off. |
+| M8 | **A rock palette for each region, changing with height.** Frost: dark at the foot (deepslate, tuff), grey stone in the middle, pale near the top (andesite, diorite, calcite) under the snow. West: pale "royal" stone, diorite and calcite banded with andesite, so the Pass echoes the palace and the Spire. Verdant: dark wet rock (tuff, deepslate, mossy cobble) under the green. Ember unchanged. Changes come in ordered bands and patches, never speckle. |
+| M9 | **Scree and alpine meadow.** Gravel and cobble fans at the foot of the big faces; under the snow line, level shelves on Frost and the West carry turf, short grass and mountain flowers (cornflower, oxeye, allium, azure bluet). |
+| M10 | **Unchanged on purpose:** the route corridors (the cuts the four ways in run through), camp positions, the glacier, Verdant's falls and Ember's lava lakes. Camps re-level themselves into whatever ground they now stand on. |
+
+**The meadow, new**
+
+| | Choice |
+|---|---|
+| W1 | **Fewer, larger meadows with a reason to be where they are:** water meadows along the two rivers and the lake shores, and open downs across the valley's middle; the woods keep the higher ground towards the mountains' foot. |
+| W2 | **Rolling ground.** Long swells (about ±6 blocks), rounded knolls up to about 19 blocks high and shallow dells, in the meadows only; the palace grounds, trails and camps stay as they are. |
+| W3 | **Three small ponds** (still water at the valley's water level, sand and gravel shores; at -544, 112, at 184, 584 and at 528, 240). |
+| W4 | **Its own biome, `hollow_crown:meadow`:** a softer straw gold (grass `#E2C45E`) against the forest floor's orange gold, so meadow and wood read apart from above. |
+| W5 | **Thick grass.** About three quarters of the ground carries grass: short grass, tall grass in the lee of the swells, ferns at the wood's edge. |
+| W6 | **Flowers in broad drifts, one colour leading each meadow:** red (poppy, red and orange tulip), blue (cornflower), white (oxeye, azure bluet, lily of the valley), purple (allium, lilac), gold (dandelion, sunflower). Drifts are 25 to 70 blocks across, thick at the heart and thinning out; two colours meet only at a drift's edge. Vanilla flowers only. |
+| W7 | **Things to walk towards:** a lone old oak on some knolls; **standing stones** (three rings of rough menhirs, each on its own low mound with the trees held back around it, mossed, one stone fallen, no builder's blocks; at 208, -624 north, -464, -264 west and 600, 150 east); aspen copses of five to nine trees; mossy rock slabs breaking through on the knoll tops; fallen logs. |
+| W8 | **The wood's edge is feathered:** bushes and young trees step down into the grass instead of the forest stopping on a line. |
+
+**As built (Hollow Crown 0.6.0).** Heights: Frost 499, West 467, Ember about 445, Verdant 391 (before: 500, 454, 421, 390). About 40% of the valley is open meadow. The Pillars stand around -330, 905 (a field 350 blocks across). Pictures before and after: `docs/shots/hollow-crown/mm-before/` and `mm-after/` (`hc-mm-*` are in-game views from `gradle --offline :hollowcrown:runTerrainShotsClient`; `offline-*` are drawn straight from the terrain code with `hollowcrown/tools/RenderView.java` and `RenderScene.java`, which see further than the game's 512 blocks). Frost's snow still creeps onto the meadows nearest the Frost range, as it did before.
+
+**Not touched:** the valley's woods and tree shapes, the Greywaste, the palace, camps' builds, the fog wall. Land already generated in an old save keeps the old shapes: use a new world.
+
 ## Claude's readings, confirmed by the owner on 2026-12-16
 These were filled in by Claude where the owner's answers left a gap or pulled two ways; the owner has confirmed them.
 

@@ -39,3 +39,25 @@ These were going to be one quiz each. Now each is an audit: find clashes and loo
 ## E. Hand-over
 - [x] **E1.** HANDOFF.md, QUESTS.md, GEAR.md and PROGRESS-LOG brought up to date; everything committed and pushed on `claude/gear-grades` for the lead session to merge.
 - [x] **E2.** A morning summary for the owner: what was installed, what was left and why, what to look at first in the playthrough. Done in the session's closing report, relayed to the lead.
+
+## F. Hollow Crown: mountains and meadow redesign (2026-12-21, branch `claude/crown-mountains-meadow-6a6a63`)
+The owner asked for the Crown's mountains and meadow to be redesigned and gave no detail. Every line is a default the owner can strike or change; the full text of each is in `docs/HOLLOW_CROWN.md`, "Mountains and meadow redesign". Pictures: `docs/shots/hollow-crown/mm-before/` and `mm-after/`. Built as Hollow Crown 0.6.0, **not installed**; it needs a new world (old chunks keep the old shapes).
+- [x] **F0. Reading.** "Mountains" = the whole range, all four regions. "Meadow" = the valley's open gold grass between the woods; the woods themselves are not redesigned.
+- [x] **M1. Skyline with great peaks and saddles.** Placeholder names: the Fang (Frost, y 499, the Crown's highest point), the North and South Shoulder (West, y 467 and about 450), the Cauldron (Ember, a volcano with a lava lake in its crater), the Three Sisters (Verdant domes, to y 391). Names are placeholders until the owner picks from `docs/NAMES.md`.
+- [x] **M2. Foothills** on the Greywaste side and on the valley side, clear of the four routes and every camp.
+- [x] **M3. Ridges and gullies run down the slope** instead of even lumps.
+- [x] **M4. Frost:** horns with hollow faces; the glacier keeps its basin.
+- [x] **M5. Ember:** tableland steps of uneven height (45 to 105) with scalloped edges; the Cauldron over them.
+- [x] **M6. Verdant:** terraces of uneven height (10 to 38) that come and go; the Pillars, a field of stone towers with green caps around -330, 905.
+- [x] **M7. West:** two separate Shoulders, so the Royal Pass reads as a gate.
+- [x] **M8. Rock palette for each region by height:** Frost dark at the foot to pale at the top; West pale "royal" diorite and calcite; Verdant dark wet rock; Ember unchanged.
+- [x] **M9. Scree fans and alpine shelves** with turf and mountain flowers on Frost and the West.
+- [x] **M10. Kept as they were:** the route corridors, camp positions, the glacier, Verdant's falls, Ember's small lava lakes.
+- [x] **W1. Fewer, larger meadows:** water meadows by the rivers and lakes, open downs in the middle; about 40% of the valley is open.
+- [x] **W2. Rolling ground:** swells of about 6 blocks and knolls up to about 19, in the meadows only.
+- [x] **W3. Three small ponds** (-544, 112; 184, 584; 528, 240).
+- [x] **W4. Own biome `hollow_crown:meadow`**, straw-gold grass `#E2C45E`.
+- [x] **W5. Thick grass:** about three quarters of the ground.
+- [x] **W6. Flower drifts, one colour leading each meadow** (red, blue, white, purple, gold), vanilla flowers only.
+- [x] **W7. Landmarks:** lone old oaks on knolls, three rings of standing stones (208, -624; -464, -264; 600, 150), aspen copses, mossy slabs, fallen logs.
+- [x] **W8. Feathered wood edge:** bushes and young trees step down into the grass.
