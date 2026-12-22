@@ -418,6 +418,14 @@ public final class Land {
       double u = unit(x, z, 151);
       if (Camps.near(x, z, 7)) {
          s.set(x, top, z, u < 0.3 ? Mat.COARSE : Mat.GRASS);
+         // Frost's snow creeps over a camp's mound as it does over the turf around it (QC 2026-12-21: the mound of the
+         // Frost mouth camp was a bare square cut out of the snow); the camp's own build clears what falls inside its ring
+         double frost = Terrain.smooth(640, 830, r);
+         if (frost > 0 && Terrain.theme(x, z) == Terrain.T_FROST
+               && Terrain.noise(x / 13.0, z / 13.0, 154) + 0.4 * Terrain.noise(x / 4.0, z / 4.0, 164) < frost * 1.7 - 0.95) {
+            s.set(x, top, z, Mat.GRASS);
+            s.set(x, top + 1, z, Mat.of(Mat.SNOW_LAYERS, 1 + (int) (u * 2.5)));
+         }
          return;
       }
       // the four routes show as worn trails

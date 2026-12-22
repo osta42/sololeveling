@@ -872,8 +872,18 @@ public class ClientSelfTest {
          case 141 -> {
             // JEI in the System's skin (only with -PwithJei): two recipe windows, with its list beside them
             mc.setScreen(null);
+            // a long System box wraps to a second row instead of spreading over the trackers
+            SystemHud.push(new SystemHud.Message(net.minecraft.network.chat.Component.translatable("system.solo_leveling.quest.heading"),
+               net.minecraft.network.chat.Component.literal("Quest: Bring the three sigils to the gate."),
+               net.minecraft.network.chat.Component.literal("The seal breaks only when every room past the gate is cleared and lit."),
+               net.minecraft.sounds.SoundEvents.BEACON_POWER_SELECT, 1.0F, 0, 0));
          }
-         case 142 -> {
+         case 174 -> {
+            this.check("a long System box wraps instead of growing", SystemHud.boxWidth() > 0 && SystemHud.boxWidth() <= 50 + SystemHud.MAX_TEXT, SystemHud.boxWidth());
+            shoot(mc, "sl-toast-long-scale3.png");
+            SystemHud.clear();
+         }
+         case 175 -> {
             if (jei()) {
                this.check("JEI opens a recipe window for iron ingots", jeiRecipes(mc, net.minecraft.world.item.Items.IRON_INGOT), "");
             }

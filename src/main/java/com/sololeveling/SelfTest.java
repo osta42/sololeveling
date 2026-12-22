@@ -2820,6 +2820,17 @@ int levelWas = data.level;
             }
          }
          Camps.tick(level);
+         LOG.info("[sololeveling selftest] camp after the kill: fights={} secured={} fire={} hud={}", Camps.FIGHTS.size(), Camps.secured(level, gate),
+            level.getBlockState(new net.minecraft.core.BlockPos(10, gy + 1, 8)), Sys.data(player).num("camp.hud"));
+         if (fight != null && !Camps.FIGHTS.isEmpty()) { // what is still standing, for the log
+            for (java.util.UUID id : fight.mobs) {
+               net.minecraft.world.entity.Entity mob = level.getEntity(id);
+               if (mob != null && !mob.isRemoved()) {
+                  LOG.info("[sololeveling selftest] camp mob still standing: {} alive={} health={}", mob.getType(), mob.isAlive(),
+                     mob instanceof net.minecraft.world.entity.LivingEntity l ? l.getHealth() : -1);
+               }
+            }
+         }
          this.check("everything killed: the camp is secured and its fire lit", Camps.FIGHTS.isEmpty() && Camps.secured(level, gate)
             && level.getBlockState(new net.minecraft.core.BlockPos(10, gy + 1, 8)).is(net.minecraft.world.level.block.Blocks.CAMPFIRE) && Sys.data(player).num("camp.hud") == 0);
          player.setPos(8.5, gy + 1, 200.5);

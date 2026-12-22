@@ -44,6 +44,13 @@ public final class Shots {
       }
    }
 
+   /** The pitch a view is taken at, where the camera had to rise out of a tree. */
+   private static final java.util.Map<String, Float> PITCH = new java.util.concurrent.ConcurrentHashMap<>();
+
+   private static float pitchOf(View view) {
+      return PITCH.getOrDefault(view.name, view.pitch);
+   }
+
    /** A view from a point on one of the four routes, `r` blocks from the centre. */
    private static View onRoute(String name, int route, double r, double up, float yaw, float pitch) {
       double a = com.hollowcrown.Terrain.routeAngle(route, r);
@@ -123,7 +130,7 @@ public final class Shots {
          new View("env-valley-frost-edge", 0, 18, -690, true, 180, 0),
          new View("env-valley-ember-edge", 690, 18, 60, true, -90, 0),
          new View("env-frost-foot", 60, 12, -1570, true, 0, -12),
-         new View("env-frost-slope", 150, 40, -1180, true, 170, -8),
+         new View("env-frost-slope", 150, 40, -1180, true, 170, 14),
          new View("env-frost-glacier", -445, 34, -900, true, 180, 16),
          new View("env-ember-from-waste", 1700, 30, 100, true, 90, -10),
          new View("env-ember-crater", 1000, 34, 262, true, -90, 22),
@@ -154,7 +161,9 @@ public final class Shots {
          // enchanted gear for item effect mods: a sword in hand, drops and an armour stand on the camp's avenue
          camp("enchant-settle", 2, 2, 15, 0, 1.2, 10), // a fresh pack world teleports the hunter on first join
          camp("enchant-day", 2, 2, 15, 0, 1.2, 10),
-         camp("enchant-dusk", 2, 2, 15, 0, 1.2, 10)};
+         camp("enchant-dusk", 2, 2, 15, 0, 1.2, 10),
+         // the six grade frames on graded Silent Gear materials (needs Silent Gear Expansion: whole-pack run only)
+         camp("tooltips-grades", 2, 2, 15, 0, 1.2, 10)};
 
    /** The camp the camp views are of. */
    private static final int CAMP = indexOf("verdant-mouth");
@@ -278,20 +287,25 @@ public final class Shots {
       }
       View view = VIEWS[i];
       // the owner may be at the computer: a click or a key must not pause the run, turn the camera or hold the cursor
-      if (mc.screen != null) {
+      boolean tips = view.name.startsWith("tooltips") && phase >= 40;
+      if (mc.screen != null && !(tips && mc.screen instanceof GradeTips)) {
          mc.setScreen(null);
+      }
+      if (tips && mc.screen == null) {
+         mc.setScreen(new GradeTips());
       }
       mc.mouseHandler.releaseMouse();
       if (phase > 0) {
          mc.player.setYRot(view.yaw);
-         mc.player.setXRot(view.pitch);
+         mc.player.setXRot(pitchOf(view));
          mc.player.yRotO = view.yaw;
-         mc.player.xRotO = view.pitch;
+         mc.player.xRotO = pitchOf(view);
          mc.player.setDeltaMovement(0, 0, 0);
       }
       if (phase == 0) {
          mc.options.hideGui = !view.name.startsWith("enchant"); // the enchant views show the hand
-         mc.options.renderDistance().set(view.name.startsWith("far") ? 12 : 32);
+         // -Prd=12 measures at the owner's own render distance instead of the picture distance
+         mc.options.renderDistance().set(Integer.getInteger("hollowcrown.shots.rd", view.name.startsWith("far") ? 12 : 32));
          server.execute(() -> {
             ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
             ServerLevel level = server.overworld();
@@ -305,7 +319,35 @@ public final class Shots {
             server.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, server);
             player.getAbilities().flying = true;
             player.onUpdateAbilities();
-            player.teleportTo(level, view.x, view.eyeY(), view.z, Set.of(), view.yaw, view.pitch);
+            // a camp view whose camera would sit inside a tree or a wall rises until it is in clear air, still looking at the camp
+            double lift = 0;
+            float pitch = view.pitch;
+            if (view.name.startsWith("camps-")) {
+               for (; lift < 40; lift += 4) {
+                  boolean clear = true;
+                  for (net.minecraft.core.BlockPos q : net.minecraft.core.BlockPos.betweenClosed(net.minecraft.core.BlockPos.containing(view.x - 3, view.eyeY() + lift - 2, view.z - 3),
+                        net.minecraft.core.BlockPos.containing(view.x + 3, view.eyeY() + lift + 2, view.z + 3))) {
+                     if (!level.getBlockState(q).isAir()) {
+                        clear = false;
+                        break;
+                     }
+                  }
+                  if (clear) {
+                     break;
+                  }
+               }
+               if (lift > 0) {
+                  for (com.hollowcrown.Camps.Camp c : com.hollowcrown.Camps.ALL) {
+                     if (view.name.equals("camps-" + c.name())) {
+                        double dx = c.x() - view.x, dz = c.z() - view.z;
+                        pitch = (float) -Math.toDegrees(Math.atan2(c.y() + 2 - view.eyeY() - lift, Math.sqrt(dx * dx + dz * dz)));
+                     }
+                  }
+                  HollowCrown.LOG.info("[hollowcrown shots] {} camera raised {} blocks to clear air", view.name, lift);
+               }
+            }
+            PITCH.put(view.name, pitch);
+            player.teleportTo(level, view.x, view.eyeY() + lift, view.z, Set.of(), view.yaw, pitch);
             if (view.name.startsWith("enchant")) {
                enchantScene(level, player);
             }
@@ -335,6 +377,37 @@ public final class Shots {
                }
          String name = "hc-" + view.name + ".png";
          Screenshot.grab(mc.gameDirectory, name, mc.getMainRenderTarget(), msg -> HollowCrown.LOG.info("[hollowcrown shots] {}", name));
+      }
+   }
+
+   /** Six graded materials' tooltips, E to S, to see the grade frames Legendary Tooltips draws. */
+   static final class GradeTips extends net.minecraft.client.gui.screens.Screen {
+      private final java.util.List<net.minecraft.world.item.ItemStack> stacks = new java.util.ArrayList<>();
+
+      GradeTips() {
+         super(net.minecraft.network.chat.Component.literal("grades"));
+         for (String letter : new String[]{"E", "D", "C", "B", "A", "S"}) {
+            net.minecraft.world.item.ItemStack stack = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND);
+            try {
+               stack = (net.minecraft.world.item.ItemStack)Class.forName("com.sgexpansion.api.GearGrade").getMethod("roll", net.minecraft.world.item.ItemStack.class,
+                  String.class, net.minecraft.util.RandomSource.class).invoke(null, stack, letter, net.minecraft.util.RandomSource.create(7));
+            } catch (ReflectiveOperationException e) {
+               HollowCrown.LOG.warn("[hollowcrown shots] no Silent Gear Expansion: plain tooltips", e);
+            }
+            this.stacks.add(stack);
+         }
+      }
+
+      @Override
+      public void render(net.minecraft.client.gui.GuiGraphics g, int mouseX, int mouseY, float partial) {
+         g.fill(0, 0, this.width, this.height, 0xFF10141C);
+         for (int i = 0; i < this.stacks.size(); i++) {
+            g.renderTooltip(this.font, this.stacks.get(i), 4 + i % 3 * (this.width / 3), 24 + i / 3 * (this.height / 2));
+         }
+      }
+
+      @Override
+      public void renderBackground(net.minecraft.client.gui.GuiGraphics g, int mouseX, int mouseY, float partial) {
       }
    }
 
