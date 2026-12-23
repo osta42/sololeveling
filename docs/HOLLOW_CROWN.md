@@ -440,6 +440,8 @@ Not done in this pass: rooms are empty (no furniture, no room has a purpose yet)
 
 #### The Citadel (2026-12-22, branch `castle-1`, Hollow Crown 0.11.0, Solo Leveling 2.36.0)
 
+**Wall depth (2026-12-22).** Owner: "the outer walls seem lacking in detail in depth". The wing facades now have: glass set back one block into the wall, a sloped plinth, two-stage buttresses, a projecting sill and hood at each window, and a cornice under the eave (`Citadel.face`, used in `grounds`). Seen in the whole pack with Bliss: `docs/shots/hollow-crown/citadel-walls/`. Not done: the keep, the towers, the gatehouse and the low rim wall have no such depth yet. In the same run the far views (350 blocks off) drew only part of the castle even after a long wait, so how it reads from across the meadow is not yet seen in the pack.
+
 The owner sent a concept sheet ("Medical Castle") and a written brief ("Blackthorn Medical Citadel"), asked to see a schematic before any building, turned down two ("compare the schematic to the concept", "too boxy"), sent a second floor-plan sheet ("something along this") and approved the third: "that looks incredubel lets build it ... remove everything from teh center of the meadow and start fresh". The brief, both sheets and all three schematics are in `docs/shots/hollow-crown/citadel-brief/`; `citadel-schematic-3.svg` is the approved plan.
 
 **The owner's choices (2026-12-22).** Change any of them by telling the lead session.

@@ -78,6 +78,7 @@ public final class Shots {
          look("castle-from-inside", -200, 10, 40, -296, 135, 0),
          look("castle-above", -470, 130, -130, -296, 130, -10),
          look("castle-spire", -175, 40, 95, 0, 180, 0),
+         look("citadel-wall-west", -102, 30, 40, -70, 136, 62), look("citadel-wall-east", 98, 28, 46, 70, 136, 62), look("citadel-wall-close", -82, 25, 82, -75, 128, 62), look("citadel-wall-north", -40, 34, -75, -40, 140, -40),
          look("citadel-front", 0, 45, 255, 0, 195, 30),
          look("citadel-far", -230, 60, 265, 0, 190, 20),
          look("citadel-day", 205, 115, 225, 0, 170, 35),

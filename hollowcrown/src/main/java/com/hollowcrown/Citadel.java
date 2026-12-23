@@ -420,10 +420,40 @@ final class Citadel {
       boolean court = ax <= 27 && z >= 12 && z <= 97;
       if (!court) {
          // buttresses stand against every outer wall, between the windows
-         int[] foot = buttress(x, z);
-         if (foot != null) {
-            for (int h = 0; h <= foot[0] + 5; h++) {
-               set(chunk, x, F + h, z, h > foot[0] ? (h == foot[0] + 5 ? AMETHYST : PILLAR) : h == foot[0] ? CARVED : stone(x, F + h, z, h > foot[0] - 4 ? 0.7 : 0));
+         // every outer wall has depth (owner 2026-12-22: "the outer walls seem lacking in detail in depth"): stepped
+         // buttresses between the windows, a sloped plinth, a sill and a hood standing out at each window, a cornice
+         int[] face = face(x, z);
+         if (face != null) {
+            int eave = face[0], ox = face[3], oz = face[4];
+            Direction in = ox < 0 ? Direction.EAST : ox > 0 ? Direction.WEST : oz < 0 ? Direction.SOUTH : Direction.NORTH;
+            BlockState slope = STEP.setValue(StairBlock.FACING, in), under = slope.setValue(StairBlock.HALF, net.minecraft.world.level.block.state.properties.Half.TOP);
+            boolean pier = Math.floorMod(face[2], 6) == 0;
+            if (face[1] == 2) {
+               // the lower stage of a buttress, weathered back to the upper one
+               int top = Math.max(5, eave / 3);
+               for (int h = 0; h < top; h++) {
+                  set(chunk, x, F + h, z, stone(x, F + h, z, 0));
+               }
+               set(chunk, x, F + top, z, slope);
+            } else if (pier) {
+               int foot = eave - 2;
+               for (int h = 0; h <= foot + 5; h++) {
+                  set(chunk, x, F + h, z, h > foot ? (h == foot + 5 ? AMETHYST : PILLAR) : h == foot ? CARVED : stone(x, F + h, z, h > foot - 4 ? 0.7 : 0));
+               }
+            } else {
+               set(chunk, x, F, z, stone(x, F, z, 0));
+               set(chunk, x, F + 1, z, stone(x, F + 1, z, 0));
+               set(chunk, x, F + 2, z, slope);
+               set(chunk, x, F + eave, z, under);
+               int bay = Math.floorMod(face[2], 6);
+               if ((bay == 3 || bay == 4) && !built(x + 2 * ox, z + 2 * oz) && !built(x + 4 * ox, z + 4 * oz)) {
+                  for (int l = 0; l < eave; l += 10) {
+                     if (l > 0) {
+                        set(chunk, x, F + l + 2, z, under);
+                     }
+                     set(chunk, x, F + l + 8, z, slope);
+                  }
+               }
             }
             return;
          }
@@ -483,18 +513,28 @@ final class Citadel {
       }
    }
 
-   /** If a buttress stands at this open column: its height. A buttress stands one block out from a wing's outer wall every six blocks. */
-   private static int[] buttress(int x, int z) {
-      for (Block b : BLOCKS) {
-         if (b.id == GATE || b.id == NARTHEX || b.id == BAY_W || b.id == BAY_E) {
-            continue;
-         }
-         boolean west = x == b.x1 - 1 && z > b.z1 && z < b.z2 && Math.floorMod(z - b.z1, 6) == 0;
-         boolean east = x == b.x2 + 1 && z > b.z1 && z < b.z2 && Math.floorMod(z - b.z1, 6) == 0;
-         boolean north = z == b.z1 - 1 && x > b.x1 && x < b.x2 && Math.floorMod(x - b.x1, 6) == 0;
-         boolean south = z == b.z2 + 1 && x > b.x1 && x < b.x2 && Math.floorMod(x - b.x1, 6) == 0;
-         if ((west || east || north || south) && !(Math.abs(x) <= 28 && z >= 12 && z <= 97)) {
-            return new int[] {b.eave - 2};
+   /**
+    * If this open column lies against a block's outer wall: {the block's eave, steps out (1 or 2), blocks along the wall,
+    * the way out in x, the way out in z}. Two steps out counts only where a buttress stands (every six blocks).
+    */
+   private static int[] face(int x, int z) {
+      if (Math.abs(x) <= 28 && z >= 12 && z <= 97) {
+         return null;
+      }
+      for (int out = 1; out <= 2; out++) {
+         for (Block b : BLOCKS) {
+            if (b.id == GATE || b.id == NARTHEX || b.id == BAY_W || b.id == BAY_E) {
+               continue;
+            }
+            boolean inZ = z > b.z1 && z < b.z2, inX = x > b.x1 && x < b.x2;
+            int ox = inZ && x == b.x1 - out ? -1 : inZ && x == b.x2 + out ? 1 : 0, oz = inX && z == b.z1 - out ? -1 : inX && z == b.z2 + out ? 1 : 0;
+            if (ox == 0 && oz == 0) {
+               continue;
+            }
+            int along = ox != 0 ? z - b.z1 : x - b.x1;
+            if (out == 1 || Math.floorMod(along, 6) == 0 && !built(x - ox, z - oz)) {
+               return new int[] {b.eave, out, along, ox, oz};
+            }
          }
       }
       return null;
@@ -898,7 +938,7 @@ final class Citadel {
             } else if (airy && bay && outer && (hh == 2 || hh == head + 1) && hh < tall) {
                state = TRIM;
             } else if (airy && bay && hh >= 3 && hh <= Math.max(7, tall - 4) && hh < tall) {
-               state = outer ? (tall > 12 ? stained(x, F + h, z) : STAINED[0]) : AIR;
+               state = outer ? AIR : tall > 12 ? stained(x, F + h, z) : STAINED[0]; // set back one block: a deep reveal
             } else {
                state = outer && h == next ? TRIM : stone(x, F + h, z, 0);
             }
