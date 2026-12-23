@@ -308,7 +308,36 @@ final class CitadelKeep {
       return s.out() == 1 ? (end && s.side() == 0 ? STYLE.band().slabTop() : null) : s.out() == 0 && (end || s.side() == 1) ? STYLE.frame().full() : null;
    }
 
-   /** What stands out from the lowest tier over the ground and roofs beside it (rho 27 to 30); lays only into air. */
+/**
+ * The middle tier's wall and roof over a stair turret that stands in it: the turrets end below the tier's top, and
+ * without this the throne room is open to the sky at its corners.
+ */
+static void overTurret(ChunkAccess chunk, int x, int z, int top) {
+   double rho = rho(x, z);
+   if (rho > 22) {
+      return;
+   }
+   if (rho > 19) {
+      // the cornice and pier, only where the turret's own spire leaves air
+      for (int h = top + 1; h <= TIER2; h++) {
+         BlockState piece = face(Masonry.eight(x, z, h, 19), x, z, 19);
+         if (piece != null && !piece.isAir()) {
+            Marks.putInAir(chunk, x, F + h, z, piece);
+         }
+      }
+      return;
+   }
+   for (int h = top + 1; h <= TIER2; h++) {
+      if (rho > 17) {
+         set(chunk, x, F + h, z, rho > 18 ? dress(x, z, h, 19, false) : stone(x, F + h, z, 0));
+      }
+   }
+   if (rho > 12) {
+      shoulder(chunk, x, z, TIER2 + (19 - rho) * 1.5, hip(x, z, rho));
+   }
+}
+
+/** What stands out from the lowest tier over the ground and roofs beside it (rho 27 to 30); lays only into air. */
    static void outwork(ChunkAccess chunk, int x, int z, double rho) {
       boolean roofed = blockAt(x, z) != null || rho(x, z + 34) <= 14;
       if (towerAt(x, z) != null) {

@@ -27,3 +27,6 @@ keep-gap-ne 34 170 -44 38 -12 n
 keep-gap-low 34 124 -46 38 -25 n
 keep-spire-side 45 296 2 88 -5
 keep-north-roof 0 240 -46 0 14 n
+in-throne-corner 0.5 218 8 -45 -35
+keep-corner-top 0 244 30 -135 25
+keep-corner-roof 34 262 34 135 38
