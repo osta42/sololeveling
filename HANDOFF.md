@@ -6,7 +6,7 @@
 
 ---
 
-**Paused on the owner's word, 2026-12-23, ahead of a multi-instance overhaul.** Read `docs/PAUSED-WORK.md` first: what every session had planned, which files each one owns, and the `backup-20261223/*` restore tags. The Citadel interior spec is `docs/CITADEL_INTERIOR_BRIEF.md`; the session briefs, ready but not started, are in `docs/CITADEL_SESSIONS.md`.
+**Paused on the owner's word, 2026-12-23, ahead of a multi-instance overhaul.** Read `docs/PAUSED-WORK.md` first: what every session had planned, which files each one owns, and the `backup-20261223/*` restore tags. The Citadel interior spec is `docs/CITADEL_INTERIOR_BRIEF.md`; the session briefs, ready but not started, are in `docs/CITADEL_SESSIONS.md`. **The queue of overhauls, one prompt each, is `docs/OVERHAUL-QUEUE.md`: 1 interior, 2 exterior (`docs/CITADEL_EXTERIOR_BRIEF.md`), 3 meadow (prompt still to come).**
 
 ## 1. Rules (owner's, all still in force)
 1. **Work the checklist (`docs/CHECKLIST.md`) without quizzes** (owner, 2026-12-21: "no quizzes needed"). Write every design choice down so the owner can change it.

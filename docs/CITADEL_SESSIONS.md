@@ -56,6 +56,7 @@ Grand hall, library, chapel, throne room, observation room, vault; infirmary war
 ### 3. Gatehouse, south range, rear rooms, stair-top rooms, courtyard, glass garden (branch `citadel-grounds`)
 - **Rooms:** gatehouse 3 storeys, south range 2, north-west 5, north-east 4, nine stair-top rooms, the courtyard, the garden.
 - **Keep clear:** the courtyard boss's ground round 0, 58 and the road through the gate.
+- **Also build from:** `docs/CITADEL_EXTERIOR_BRIEF.md` section 12, the owner's exterior wishes for the courtyard. The glass garden's outer shell belongs to the exterior job.
 - **Files:** `GateRooms`, `RearRooms`, `TowerRooms`, `GardenRooms`, `CourtyardRooms`.
 - **Starts when:** as for the west wing.
 
