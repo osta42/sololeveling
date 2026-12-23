@@ -50,8 +50,10 @@ Guarded groups suggested for the keep: 3 (the two middle quarters rooms and the 
 - Rooms on the quarters floors are drawn as plans of letters (`RoomPlan`), so moving a table means moving a letter in `KeepQuarters`.
 - Scenery barrels hold nothing.
 
-## Changed outside my own files
-`CitadelKeep.java` (owned by `ext-keep`): two calls to `KeepRooms.floor`, which let a room lay its own floor pattern. Asked by message, no answer seen. A trial merge with their branch as pushed on 2026-12-23 has no conflict.
+## Changed outside my own files, and floors
+Nothing. Floor patterns go through the hooks the lead added (`KeepRooms.floor` and `KeepRooms.apseFloor`); `CitadelKeep.java` is exactly as on `citadel-interiors` 9760b8a. The band of plain stone between the keep and the apse on each floor is part of the shell and has no hook.
+
+The lift stone at 0, -16 has a frame of lighter stone round it and an unseen light above.
 
 ## Faults found in the old castle
 - Both library galleries, both quarters floors and the observation room could not be reached: books, partitions and a carpet closed their doors and the stair hole. Fixed.

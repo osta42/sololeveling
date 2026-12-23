@@ -1,5 +1,6 @@
 package com.hollowcrown;
 
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
@@ -17,6 +18,20 @@ final class KeepRooms {
          case 120 -> KeepTop.bellFloor(x, z, rho);
          case 136 -> KeepTop.observationFloor(x, z, rho);
          case 96 -> KeepThrone.floor(x, z, rho);
+         default -> null;
+      };
+   }
+
+   /** The same behind the keep; `dz` counts from the apse's own centre. Each carries on the pattern of the room it opens from. */
+   static BlockState apseFloor(int x, int dz, double rho, int level) {
+      int ax = Math.abs(x);
+      boolean check = (Math.floorDiv(x, 2) + dz & 1) == 0, ring = Math.abs(rho - 8.5) < 0.6;
+      return switch (level) {
+         case 0 -> ring ? Citadel.TRIM : rho > 9 ? Citadel.TILE : RoomKit.spoke(x, dz, 8) ? RoomKit.ONYX : Citadel.POLISHED;
+         case 24 -> ring || RoomKit.spoke(x, dz, 8) ? RoomKit.TIMBER : rho > 9 ? Citadel.DARK_PLANKS : Blocks.SPRUCE_PLANKS.defaultBlockState();
+         case 48 -> (x + dz & 1) == 0 ? Blocks.MOSSY_STONE_BRICKS.defaultBlockState() : Citadel.INNER;
+         case 56 -> check ? Citadel.DARK_PLANKS : RoomKit.TIMBER;
+         case 64 -> dz > 2 && ax <= 1 ? Blocks.POLISHED_DIORITE.defaultBlockState() : ax == 2 && dz > 2 ? Citadel.TILE : ring ? Citadel.TRIM : (x + dz & 1) == 0 ? Citadel.POLISHED : Citadel.TILE;
          default -> null;
       };
    }

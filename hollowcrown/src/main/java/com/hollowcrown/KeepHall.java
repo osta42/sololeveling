@@ -34,6 +34,9 @@ final class KeepHall {
       if (d <= 11.4) {
          return Citadel.TRIM;
       }
+      if (ax <= 1 && Math.abs(z + 16) <= 1) {
+         return Citadel.TRIM; // a frame for the lift's carved stone at 0, -16
+      }
       if (ax <= 3) {
          return ax == 3 ? Citadel.TRIM : ax == 2 ? ONYX : Math.floorMod(z, 3) == 0 ? ONYX_BRICK : Citadel.POLISHED;
       }
@@ -44,6 +47,9 @@ final class KeepHall {
    }
 
    static BlockState room(int x, int z, int ax, int az, double rho, int hh, int tall, int pick) {
+      if (x == 0 && hh == 6 && (z == -16 || z == -22)) {
+         return glow(12); // unseen, for the way to the apse
+      }
       double p = Math.min(Math.hypot(ax - 18, az - 7), Math.hypot(ax - 7, az - 18));
       double turret = Citadel.rho(ax - 17, az - 17);
       // the arches into the three arms, two orders deep, so each arm is a room beyond a gateway

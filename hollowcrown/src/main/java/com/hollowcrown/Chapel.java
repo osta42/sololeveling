@@ -24,7 +24,8 @@ final class Chapel {
    /** The apse: the chapel's eight-sided end behind the keep, with a tall window in each outer face. */
    static void apse(ChunkAccess chunk, int x, int z, double rho) {
       int dz = z + 34, lat = lateral(x, dz);
-      set(chunk, x, F, z, (x + z & 1) == 0 ? POLISHED : TILE);
+      BlockState laid = CitadelRooms.apseFloor(x, dz, rho, 0);
+      set(chunk, x, F, z, laid != null ? laid : (x + z & 1) == 0 ? POLISHED : TILE);
       int eave = 88;
       for (int h = 1; h <= eave; h++) {
          int level = 0, next = eave;
@@ -42,7 +43,8 @@ final class Chapel {
             boolean window = off <= 1 && h >= level + 3 && h <= Math.min(next - 3, level + 20) && dz < 6;
             state = window ? (rho > 13 ? AIR : stained(x, F + h, z)) : rho > 13 && h == eave ? TRIM : rho > 13 && h == eave - 4 ? AMETHYST : stone(x, F + h, z, 0);
          } else if (h == next) {
-            state = next == 64 ? ((x + z & 1) == 0 ? POLISHED : TILE) : DARK_PLANKS;
+            laid = CitadelRooms.apseFloor(x, dz, rho, next);
+            state = laid != null ? laid : next == 64 ? ((x + z & 1) == 0 ? POLISHED : TILE) : DARK_PLANKS;
          } else {
             state = CitadelRooms.apse(x, dz, rho, level, h - level);
          }
