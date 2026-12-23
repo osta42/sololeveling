@@ -76,6 +76,9 @@ public final class Mat {
    public static final int PEONY = def("peony", LOWER, 0xE4A4D4), PEONY_TOP = def("peony", UPPER, 0xE4A4D4);
    public static final int ROSE_BUSH = def("rose_bush", LOWER, 0xC02A2A), ROSE_BUSH_TOP = def("rose_bush", UPPER, 0xC02A2A);
 
+   // the green valley (2026-12-23)
+   public static final int CHERRY_WOOD = def("cherry_wood", PILLAR, 0x36202A), CHERRY_LEAVES = def("cherry_leaves", LEAVES, 0xE5ADC8);
+
    public static final int COUNT = count;
    /** Pillar variants. */
    public static final int AXIS_Y = 0, AXIS_X = 1, AXIS_Z = 2;

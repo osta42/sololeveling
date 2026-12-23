@@ -130,10 +130,22 @@ public final class Trees {
       HAWTHORN = add("hawthorn", many(5, s += 10, (r, i) -> broadleaf(r, 4 + i % 3, 0.5, 0.08, 3, 0.5, 2.3, 0.4, 2.0, 0.8, Mat.OAK_WOOD, i % 2 == 0 ? Mat.FLOWERING_AZALEA : Mat.AZALEA_LEAVES,
             i % 2 == 0 ? Mat.AZALEA_LEAVES : Mat.FLOWERING_AZALEA, 0.35, 0, 0.1, false)));
       MEADOW_BUSH = add("meadow bush", many(6, s += 10, (r, i) -> bush(r, 1.2 + i * 0.22, Mat.OAK_WOOD, i % 3 == 1 ? Mat.AZALEA_LEAVES : Mat.OAK_LEAVES, i % 3 == 2 ? Mat.FLOWERING_AZALEA : Mat.AZALEA_LEAVES)));
+
+      // the green valley (2026-12-23), again last: the woods' tall canopy, pines between the sentinels and the firs, a few
+      // blossom trees, undergrowth and saplings
+      FOREST_OAK = add("forest oak", many(7, s += 10, (r, i) -> broadleaf(r, 15 + i, 1.0 + (i % 3) * 0.2, 0.035, 5 + i % 2, 0.56, 4.6, 0.55, 3.2, 0.72, i % 3 == 2 ? Mat.DARK_OAK_WOOD : Mat.OAK_WOOD, Mat.OAK_LEAVES, Mat.DARK_OAK_LEAVES, 0.3, 4, 0.2, false)));
+      HILL_PINE = add("hill pine", many(6, s += 10, (r, i) -> pine(r, 19 + i * 2, 1.0 + (i % 2) * 0.2)));
+      TALL_BIRCH = add("tall birch", many(5, s += 10, (r, i) -> aspen(r, 16 + i, 2.3 + (i % 2) * 0.3)));
+      BLOSSOM = add("blossom tree", many(4, s += 10, (r, i) -> broadleaf(r, 6 + i, 0.6, 0.09, 4, 0.45, 3.4, 0.4, 2.4, 0.62, Mat.CHERRY_WOOD, Mat.CHERRY_LEAVES, Mat.CHERRY_LEAVES, 0, 2, 0.3, false)));
+      UNDERWOOD = add("underwood", many(8, s += 10, (r, i) -> bush(r, 1.3 + (i % 4) * 0.3, i % 4 == 3 ? Mat.SPRUCE_WOOD : Mat.OAK_WOOD, i % 4 == 3 ? Mat.SPRUCE_LEAVES : i % 4 == 1 ? Mat.DARK_OAK_LEAVES : Mat.OAK_LEAVES, i % 2 == 0 ? Mat.AZALEA_LEAVES : Mat.OAK_LEAVES)));
+      OAK_SAPLING = add("oak sapling", many(4, s += 10, (r, i) -> broadleaf(r, 3 + i % 2, 0.5, 0.05, 2, 0.6, 1.2, 0.6, 1.5, 0.8, Mat.OAK_WOOD, Mat.OAK_LEAVES, Mat.DARK_OAK_LEAVES, 0.2, 0, 0, false)));
+      FIR_SAPLING = add("fir sapling", many(4, s += 10, (r, i) -> conifer(r, 4 + i, 0, 1.3 + (i % 2) * 0.3, 0.9, 2, 0.5, Mat.SPRUCE_WOOD, Mat.SPRUCE_LEAVES, 0)));
    }
 
    /** The foliage pass's kinds (2026-12-23). */
    public static final Shape[] SENTINEL, ELDER, CYPRESS, DARK_SPRUCE, DARK_FIR, HAWTHORN, MEADOW_BUSH;
+   /** The green valley's kinds (2026-12-23). */
+   public static final Shape[] FOREST_OAK, HILL_PINE, TALL_BIRCH, BLOSSOM, UNDERWOOD, OAK_SAPLING, FIR_SAPLING;
 
    private Trees() {
    }
