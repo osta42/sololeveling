@@ -306,7 +306,8 @@ final class Citadel {
             int seed = Palace.hash(cx, 77, cz);
             int px = cx * 6 + 1 + seed % 4, pz = cz * 6 + 1 + (seed / 4) % 4;
             double tp = rim(px, pz);
-            boolean foot = !(tp < 2 || tp > 24 + 10 * Terrain.noise(px / 40.0, pz / 40.0, 409) || (seed / 16) % 100 >= (tp < 12 ? 50 : 28));
+            boolean foot = !(tp < 2 || tp > 24 + 10 * Terrain.noise(px / 40.0, pz / 40.0, 409) || (seed / 16) % 100 >= (tp < 12 ? 50 : 28))
+                  && cragTop(px, pz, tp) >= 5 // owner 2026-12-22: "remove the trees at the base"; those on the crag's ledges stay;
             // groves out on the meadow, thinning to single trees at their edges
             double wood = Terrain.noise(px / 52.0, pz / 52.0, 430);
             boolean grove = !foot && tp > 30 && Math.hypot(px, pz) < 284 && wood > 0.3 && (seed / 16) % 100 < (wood > 0.48 ? 55 : 18) && !road(px, pz, 6) && stream(px, pz) > 5;
