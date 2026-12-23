@@ -180,6 +180,9 @@ final class KeepQuarters {
    /** The partitions: a doorway from each landing into both its neighbours, and from the middle room into all four sides. */
    private static BlockState wall(int x, int z, int ax, int az, int hh, boolean upper, int pick) {
       int other = ax == 9 && az != 9 || ax == 25 ? az : ax;
+      if (upper && z == 0 && (x >= 12 && x <= 16 || x >= -17 && x <= -15)) {
+         return BRICKS; // the backs of the two hearths
+      }
       boolean door = ax == 25 ? az == 3 || az == 4 : ax == 9 && az != 9 ? az == 4 || az == 5 || az == 11 || az == 12 : az == 0 ? false : az == 18 ? ax <= 1 : ax <= 1 || ax == 11 || ax == 12;
       if (door && hh <= 3) {
          return null;
