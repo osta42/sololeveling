@@ -8,14 +8,10 @@ Bounds are x and z in the castle's own coordinates. The ground floor lies at y 1
 
 **Guarded: 10** (the grounds may have 12). **Chests: 12**, the nine at the top of the stairs and three of mine.
 
-## Needs the lead: three shell files
+## Shell files
 
-`docs/overhaul/int-grounds-hooks.patch` changes three files that are not mine, so it is not applied on this branch. Apply it with `git apply docs/overhaul/int-grounds-hooks.patch`.
-- `CitadelTowers.java`: the stair-top rooms may place blocks up to 13 high (was 4). Without it they have no roof timbers, shelves or lamps on chains, and the telescope is missing.
-- `GlassHouse.java`: the garden's inside is drawn for its full height by `GardenRooms.inside`. Without it the glass garden is close to empty: no tree, no hanging baskets, no chest.
-- `CitadelKeep.java`: the library arms' book galleries (y 152 and 160) join the keep's. Without it a gap two blocks wide, eight deep, lies between them.
-
-All pictures and checks below were made with the patch applied.
+- `CitadelTowers.java` and `GlassHouse.java` were changed with the lead's OK, in one commit (795bdf8): stair-top rooms may fill 13 blocks up, and the garden's inside is drawn for its full height.
+- **Waiting for an OK:** `int-grounds-gallery.patch`, one line in `CitadelKeep.java`. The library arms' book galleries (y 152 and 160) should join the keep's; today a gap two blocks wide and eight deep lies between them. Not applied on this branch.
 
 ## Gatehouse: x -8 to 8, z 106 to 122
 
@@ -106,7 +102,8 @@ The old tree in a broken basin, four beds, hanging baskets, creepers. Quiet. Che
 ## Tested
 
 - Pictures of every room drawn with `room-preview.sh` and judged; the weak ones were redone (stair-top rooms, council, shrine, barracks, courtyard).
-- Walking, in a throwaway copy joined with the new keep (`claude/int-keep-431198`): every storey, gallery and arm can be reached from the courtyard, and a player can get to within two blocks of every chest. No chest lid is blocked. Climbing into the stair-top rooms takes one jump at the head of the stair; the stair is the shell's.
+- Walking, in a throwaway copy joined with the new keep (`claude/int-keep-431198`) and with the gallery line applied: every storey, gallery and arm can be reached from the courtyard, and a player can get to within two blocks of every chest. No chest lid is blocked. Climbing into the stair-top rooms takes one jump at the head of the stair; the stair is the shell's.
+- Nothing pokes out of a spire or the glass dome: every added block has the shell over it, and none replaced a block of the shell.
 - Nothing in these rooms hangs from thin air (lamps, chains, candles, beds).
 
 ## Known
