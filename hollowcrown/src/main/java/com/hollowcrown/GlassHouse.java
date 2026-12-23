@@ -33,14 +33,18 @@ final class GlassHouse {
          }
       } else {
          set(chunk, x, F, z, CitadelRooms.gardenFloor(dx, dz, rho));
-         BlockState plant = CitadelRooms.gardenPlant(x, z, dx, dz, rho);
-         if (plant != null) {
-            set(chunk, x, F + 1, z, plant);
-         }
       }
       double rise = Math.sqrt(Math.max(0, 13.2 * 13.2 - rho * rho)) * 0.75;
       int top = F + 12 + (int) Math.round(rise);
       set(chunk, x, top, z, rib || rho < 1.2 ? TILE : CLEAR);
+      if (rho <= 11) {
+         for (int h = 1; h < top - F; h++) {
+            BlockState state = GardenRooms.inside(dx, dz, rho, h, top - F);
+            if (state != null) {
+               set(chunk, x, F + h, z, state);
+            }
+         }
+      }
       if (rho < 0.8) {
          set(chunk, x, top + 1, z, AMETHYST);
          set(chunk, x, top + 2, z, ROD);

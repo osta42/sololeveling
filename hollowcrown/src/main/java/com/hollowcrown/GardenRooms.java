@@ -49,6 +49,9 @@ final class GardenRooms {
    }
 
    private static BlockState at(int dx, int dz, double rho, int h, int top) {
+      if (rho < 0.8 && h >= top - 4 || h <= 3 && dz >= 9 && Math.abs(dx) <= 1) {
+         return null; // the shell's hanging lamp, and the way in
+      }
       BlockState tree = tree(dx, dz, h, top);
       if (tree != null) {
          return tree;
