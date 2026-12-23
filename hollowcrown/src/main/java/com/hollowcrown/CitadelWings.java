@@ -82,6 +82,11 @@ final class CitadelWings {
       return 0;
    }
 
+   /** What the room files lay as the floor of storey k (0: the ground floor), or null for the plain one. */
+   static BlockState floorOf(Block b, int x, int z, int ax, int k) {
+      return CitadelRooms.floor(b, x, z, ax, k);
+   }
+
    static void block(ChunkAccess chunk, int x, int z, Block b) {
       int ax = Math.abs(x);
       boolean xWall = x <= b.x1() + 1 || x >= b.x2() - 1, zWall = z <= b.z1() + 1 || z >= b.z2() - 1;
@@ -94,7 +99,8 @@ final class CitadelWings {
       boolean bay = Math.floorMod(along, 6) == 3 || Math.floorMod(along, 6) == 4;
       boolean corridor = wing(b.id()) && ax >= 30 && ax <= 34;
       int stair = b.id() == NARTHEX ? grandStair(x, z) : 0;
-      set(chunk, x, F, z, wall ? stone(x, F, z, 0) : corridor || b.id() == NARTHEX || b.id() >= TRANS_E || b.id() == GATE ? ((x + z & 1) == 0 ? POLISHED : TILE) : PLANKS);
+      BlockState laid = wall ? null : floorOf(b, x, z, ax, 0);
+      set(chunk, x, F, z, laid != null ? laid : wall ? stone(x, F, z, 0) : corridor || b.id() == NARTHEX || b.id() >= TRANS_E || b.id() == GATE ? ((x + z & 1) == 0 ? POLISHED : TILE) : PLANKS);
       for (int h = 1; h <= b.eave(); h++) {
          int level = 0, next = b.eave(), k = 0;
          for (int l : b.levels()) {
@@ -131,7 +137,8 @@ final class CitadelWings {
             } else if (well) {
                state = null;
             } else if (h == next) {
-               state = corridor ? ((x + z & 1) == 0 ? POLISHED : TILE) : PLANKS;
+               laid = floorOf(b, x, z, ax, k + 1);
+               state = laid != null ? laid : corridor ? ((x + z & 1) == 0 ? POLISHED : TILE) : PLANKS;
             } else if (ax == 35 || crossWall(b.id(), z) && ax > 35 || ax == 54 && (b.id() == B || b.id() == E)) {
                state = CitadelRooms.partition(b, x, ax, z, k, hh, tall);
                if ((ax == 35 || ax == 54) && hh <= 2) {
@@ -150,7 +157,8 @@ final class CitadelWings {
             }
          } else if (h == next && h < b.eave() || h == b.eave() && b.levels()[b.levels().length - 1] == b.eave()) {
             boolean stairWell = b.id() == NARTHEX && Math.abs(x) >= 6;
-            state = stairWell ? null : b.id() == NARTHEX || b.id() >= TRANS_E ? DARK_PLANKS : PLANKS;
+            laid = floorOf(b, x, z, ax, k + 1);
+            state = stairWell ? null : laid != null ? laid : b.id() == NARTHEX || b.id() >= TRANS_E ? DARK_PLANKS : PLANKS;
          } else {
             state = CitadelRooms.hall(b, x, z, k, level, hh, tall);
          }

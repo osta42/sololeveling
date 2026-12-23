@@ -525,4 +525,13 @@ final class RearRooms {
       }
       return hh == 1 && av == 2 ? stair(Blocks.DARK_OAK_STAIRS, in) : null;
    }
+
+   /** The floor of storey k, or null for the plain one: tiles in the cabinet of relics, the bath house and the reliquary. */
+   static BlockState floor(Citadel.Block b, int x, int z, int ax, int k) {
+      boolean odd = (x + z & 1) == 0;
+      if (b.id() == Citadel.NW && k == 3 || b.id() == Citadel.TRANS_W && k == 4) {
+         return odd ? Citadel.POLISHED : Citadel.TILE;
+      }
+      return b.id() == Citadel.TRANS_E && k == 2 ? odd ? of(Blocks.POLISHED_TUFF) : of(Blocks.TUFF_BRICKS) : null;
+   }
 }

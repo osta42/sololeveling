@@ -46,4 +46,27 @@ final class CitadelRooms {
    static BlockState gardenPlant(int x, int z, int dx, int dz, double rho) {
       return GardenRooms.gardenPlant(x, z, dx, dz, rho);
    }
+
+   /**
+    * The floor of a storey (k 0: the ground floor; one above the last storey is that storey's ceiling), or null for the
+    * plain one. In the keep and the apse `level` is the floor's height above the ground floor.
+    */
+   static BlockState floor(Citadel.Block b, int x, int z, int ax, int k) {
+      int id = b.id();
+      return id <= Citadel.C ? HealingRooms.floor(b, x, z, ax, k) : id <= Citadel.FF ? ResearchRooms.floor(b, x, z, ax, k)
+         : id == Citadel.GATE || id == Citadel.RANGE ? GateRooms.floor(b, x, z, ax, k) : RearRooms.floor(b, x, z, ax, k);
+   }
+
+   static BlockState keepFloor(int x, int z, double rho, int level) {
+      return KeepRooms.floor(x, z, rho, level);
+   }
+
+   static BlockState apseFloor(int x, int dz, double rho, int level) {
+      return KeepRooms.apseFloor(x, dz, rho, level);
+   }
+
+   /** The round turret at 64, 80, open to the east wing's rooms: storey k, hh blocks above its floor (0: the floor). Null leaves it as it is. */
+   static BlockState turret(int dx, int dz, double d, double wall, int k, int hh) {
+      return ResearchRooms.turret(dx, dz, d, wall, k, hh);
+   }
 }

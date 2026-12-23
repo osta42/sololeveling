@@ -371,4 +371,9 @@ final class GateRooms {
       }
       return ABOVE.at(x + 25, row, hh);
    }
+
+   /** The floor of storey k, or null for the plain one: worn flagstones in the guard hall. */
+   static BlockState floor(Citadel.Block b, int x, int z, int ax, int k) {
+      return b.id() != Citadel.GATE || k != 1 ? null : hash(x, 91, z) < 70 ? STONE : hash(x, 91, z) < 85 ? of(Blocks.CRACKED_STONE_BRICKS) : of(Blocks.ANDESITE);
+   }
 }
