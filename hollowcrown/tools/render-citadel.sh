@@ -17,8 +17,8 @@ fi
 # only what the castle needs is compiled, and only when a source is newer than the last run
 if [ ! -e "$work/stamp" ] || [ -n "$(find "$src" hollowcrown/tools/RenderCitadel.java -name "*.java" -newer "$work/stamp" -print -quit)" ]; then
   rm -f "$work/stamp"
-  javac -nowarn -Xlint:none -proc:none -encoding UTF-8 -d "$work/classes" -sourcepath "$src" -cp "$(cat "$work/cp.txt")" hollowcrown/tools/RenderCitadel.java
+  javac -nowarn -Xlint:none -proc:none -encoding UTF-8 -d "$work/classes" -sourcepath "$src" -cp "$(cat "$work/cp.txt")" hollowcrown/tools/RenderCitadel.java hollowcrown/tools/Sheet.java
   touch "$work/stamp"
 fi
 [ -e "$work/log4j2.xml" ] || echo "<Configuration status=\"off\"><Loggers><Root level=\"off\"/></Loggers></Configuration>" > "$work/log4j2.xml"
-java -Dlog4j2.configurationFile="file:///${work// /%20}/log4j2.xml" -Xmx3G -XX:TieredStopAtLevel=4 -Xshare:auto -Djava.util.concurrent.ForkJoinPool.common.parallelism=8 -cp "$work/classes;$(cat "$work/cp.txt")" com.hollowcrown.RenderCitadel "$@" 2>&1 | grep -v -E 'DEBUG|INFO|WARN|SLF4J'
+java -Dlog4j2.configurationFile="file:///${work// /%20}/log4j2.xml" -Xmx3G -XX:TieredStopAtLevel=4 -Xshare:auto -Djava.util.concurrent.ForkJoinPool.common.parallelism=6 -cp "$work/classes;$(cat "$work/cp.txt")" com.hollowcrown.RenderCitadel "$@" 2>&1 | grep -v -E 'DEBUG|INFO|WARN|SLF4J'

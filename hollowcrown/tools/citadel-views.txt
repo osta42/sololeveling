@@ -20,3 +20,10 @@ tower-sw-foot -92 128 126 -116 -12 w
 wing-west -100 146 34 -84 4 w
 wing-west-close -76 132 24 -84 -8 w
 wing-roof -84 172 34 -90 20 w
+keep-lantern 0 262 34 180 0
+keep-spire-close 22 290 26 140 -8
+keep-corner 30 222 40 143 5
+keep-gap-ne 34 170 -44 38 -12 n
+keep-gap-low 34 124 -46 38 -25 n
+keep-spire-side 45 296 2 88 -5
+keep-north-roof 0 240 -46 0 14 n
