@@ -14,7 +14,7 @@ final class CitadelLoot {
       boolean keep = Math.abs(x) <= 25 && z >= -50 && z <= 25;
       String kind = keep ? up < 0 || up >= 64 ? "rare" : "common"
          : z > 90 && Math.abs(x) <= 28 ? "military"
-         : x < -24 || x > 82 ? "medical" : x > 24 ? "research" : "common"; // west is negative x; past 82 lies the glass garden
+         : x < -24 || Math.hypot(x - 70, z - 104) <= 14 ? "medical" : x > 24 ? "research" : "common"; // west is negative x; the glass garden stands round 70, 104
       return HollowCrown.MODID + ":citadel/" + kind;
    }
 }
