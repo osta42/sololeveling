@@ -489,6 +489,7 @@ Proposed roster, Claude's draft, NOT yet approved by the owner (all ids are in t
 - Healing wing: Mutant Zombie in the wards (`mutantmonsters:mutant_zombie`), Haunted Guard, Beheaded Knight; Mutant Skeleton in surgery.
 - Research wing: Fractured and Wandering Eye in the labs (`legendary_monsters:fractured`, `wandering_eye`), Mutant Enderman in the restricted rooms, Amethyst Crab in the alchemy laboratory (`cataclysm:amethyst_crab`), Mutant Creeper in storage.
 - Keep: Haunted Knight, Resurrected Knight, Draugr, Elite Draugr and Royal Draugr (`cataclysm:draugr` and kin; Maledictus's own retinue).
+- Owner 2026-12-22, on the Mutant Creeper: "can we turn off mutant creeper breaking blocks". Done for every explosion, not only that one: `Citadel.onExplosion` removes the castle's, crag's and causeway's blocks from any blast (they still hurt). Built, compiles; not yet tried in game.
 - Mid-bosses: grand hall Aptrgangr (`cataclysm:aptrgangr`), library Fractured Apostle (`legendary_monsters:fractured_apostle`), chapel Withered Abomination (`legendary_monsters:withered_abomination`).
 
 **Not built yet:** the three fights; loot; doors on the keep, towers and outer doorways (open arches); block-entity furniture (real beds, chests, bells, banners) because the land is written straight into the chunk.

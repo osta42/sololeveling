@@ -178,6 +178,21 @@ final class Citadel {
       return STAINED[Math.floorMod(y / 2 + (x + z) / 2, STAINED.length)];
    }
 
+   /** True on the crag, the castle and the causeway. */
+   static boolean covers(int x, int z) {
+      return ENABLED && (rim(x, z) <= 10 || Math.abs(x) <= 7 && z >= 120 && z <= 216);
+   }
+
+   /**
+    * Owner 2026-12-22: the Citadel is a dungeon of the pack's biggest monsters, some of which blow things up (the
+    * Mutant Creeper). Explosions here still hurt, but break no block of the castle, its crag or its causeway.
+    */
+   static void onExplosion(net.neoforged.neoforge.event.level.ExplosionEvent.Detonate event) {
+      if (event.getLevel().dimension() == net.minecraft.world.level.Level.OVERWORLD) {
+         event.getAffectedBlocks().removeIf(pos -> covers(pos.getX(), pos.getZ()));
+      }
+   }
+
    /** Sets a block; one that needs a block entity (a bed, a banner, a barrel) gets it when the chunk is finished, as the game's own worldgen does it. */
    private static void set(ChunkAccess chunk, int x, int y, int z, BlockState state) {
       Marks.put(chunk, x, y, z, state);
