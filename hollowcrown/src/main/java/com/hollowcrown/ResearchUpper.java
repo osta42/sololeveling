@@ -2,6 +2,12 @@ package com.hollowcrown;
 
 import static com.hollowcrown.ResearchGround.*;
 import static com.hollowcrown.ResearchKit.*;
+// the east wing's own version where RoomKit has the same name
+import static com.hollowcrown.ResearchLabs.COPPER;
+import static com.hollowcrown.ResearchKit.chest;
+import static com.hollowcrown.ResearchKit.ladder;
+import static com.hollowcrown.ResearchKit.log;
+import static com.hollowcrown.ResearchKit.slab;
 import static com.hollowcrown.ResearchLabs.*;
 import static com.hollowcrown.RoomKit.*;
 
