@@ -56,6 +56,10 @@ final class CitadelKeep {
       double hole = Math.hypot(x, z + 6);
       boolean southFace = z > 0 && lat < 100 && Math.abs(z) > Math.abs(x) && Math.abs(x) <= 7;
       set(chunk, x, F, z, rho < 6 ? ((x + z & 1) == 0 ? POLISHED : TILE) : (int) rho % 6 == 5 ? TRIM : ((int) rho / 2 + lat) % 2 == 0 ? POLISHED : TILE);
+      BlockState ground = KeepRooms.floor(x, z, rho, 0);
+      if (ground != null) {
+         set(chunk, x, F, z, ground);
+      }
       if (x == 0 && z == Lift.HALL_Z) {
          // the hidden lift: one carved stone in the hall's floor (see Lift)
          set(chunk, x, F, z, CARVED);
@@ -116,6 +120,10 @@ final class CitadelKeep {
             boolean stairWell = next == 24 && Math.abs(x) >= 6 && Math.abs(x) <= 11 && z >= 19;
             boolean spiralWell = (next == 120 || next == 136) && hole <= 3.6 && rho <= 10;
             state = stairWell || spiralWell ? null : next == 96 || next == 64 ? ((int) rho % 5 == 4 ? TRIM : (x + z & 1) == 0 ? POLISHED : TILE) : DARK_PLANKS;
+            if (state != null) {
+               BlockState laid = KeepRooms.floor(x, z, rho, next);
+               state = laid != null ? laid : state;
+            }
          } else if (level >= 96 && level < 136 && hole <= 3.6 && rho <= 10) {
             state = null;
          } else if (level == 96 && hole <= 4.7) {

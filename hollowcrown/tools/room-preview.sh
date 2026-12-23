@@ -12,9 +12,12 @@ cp="$out;$lib;$mp;$art/neoforge-21.1.268-merged.jar;$art/neoforge-21.1.268.jar"
 mkdir -p "$out" hollowcrown/run/empty
 printf -- '-cp\n"%s"\n' "$(echo "$cp" | sed 's/\\/\\\\/g')" > hollowcrown/run/preview.args
 find hollowcrown/src/main/java -name '*.java' > hollowcrown/run/preview.src
-if [ -n "$(find hollowcrown/src/main/java hollowcrown/tools/RoomPreview.java -newer "$out/stamp" -name '*.java' 2>/dev/null || true)" ] || [ ! -e "$out/stamp" ]; then
-  rm -f "$out/stamp"
-  javac -nowarn -proc:none -implicit:none -sourcepath hollowcrown/run/empty -encoding UTF-8 -d "$out" @hollowcrown/run/preview.args @hollowcrown/run/preview.src hollowcrown/tools/RoomPreview.java 2>&1 | grep -v "^Note\|^warning\|^[0-9]* warning" || true
-  [ "${PIPESTATUS[0]}" = 0 ] && touch "$out/stamp"
+changed="$(find hollowcrown/src/main/java hollowcrown/tools/RoomPreview.java -newer "$out/stamp" -name "*.java" 2>/dev/null || true)"
+compile() { javac -nowarn -proc:none -implicit:none -sourcepath hollowcrown/run/empty -encoding UTF-8 -d "$out" @hollowcrown/run/preview.args "$@" > hollowcrown/run/preview.javac 2>&1; }
+if [ ! -e "$out/stamp" ] || [ -n "$changed" ]; then
+  touch hollowcrown/run/preview.now
+  # only what changed; everything if that does not do
+  { [ -e "$out/stamp" ] && compile $changed; } || compile @hollowcrown/run/preview.src hollowcrown/tools/RoomPreview.java || { grep -v "^Note\|^warning" hollowcrown/run/preview.javac; exit 1; }
+  mv hollowcrown/run/preview.now "$out/stamp"
 fi
 java -Xmx3G ${W:+-Dw=$W} -Djava.util.concurrent.ForkJoinPool.common.parallelism=6 -Dassets="$art/neoforge-21.1.268-client-extra-aka-minecraft-resources.jar" @hollowcrown/run/preview.args com.hollowcrown.RoomPreview "$@" 2>&1 | grep -v "WARN\|DEBUG\|^SLF4J"
