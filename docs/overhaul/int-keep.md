@@ -62,3 +62,7 @@ The lift stone at 0, -16 has a frame of lighter stone round it and an unseen lig
 
 ## Files
 `KeepRooms` sends each floor to `KeepHall`, `KeepLibrary`, `KeepQuarters`, `KeepChapel`, `KeepThrone` or `KeepTop`; `KeepVault` stands alone. Shared: `RoomKit`, `RoomPlan`. Tool: `hollowcrown/tools/room-preview.sh` (`shots`, `walk`, `sum`).
+
+## Tested
+- Castle checksums from the real world generator (`runProofServer`, `b9d498d`), the same for seeds 1 and 2: nw `0014ec75f8224403`, ne `5fd82b368ed8cd35`, sw `42d8c4496022e08f`, se `c8b4adc858c495b6`, south `363623fb89e2d51b`. The last three are the same as before this work: only the two parts that hold the keep and chapel changed.
+- Walk check in the previewer: all ten keep floors reached on foot by their doors and stairs, all seven keep chests in reach, no hanging or leaning piece without support.
