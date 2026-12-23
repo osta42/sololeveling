@@ -110,6 +110,52 @@ final class CitadelRooms {
       return Math.abs(x) > Math.abs(z) ? (x > 0 ? Direction.EAST : Direction.WEST) : (z > 0 ? Direction.SOUTH : Direction.NORTH);
    }
 
+   // ---- the rooms at the top of the winding stairs ----
+
+   private static BlockState up(net.minecraft.world.level.block.Block block) {
+      return block.defaultBlockState();
+   }
+
+   /** For each kind of room: what stands round the wall, what may stand on that, what stands out on the floor, what crowns the newel. */
+   private static final BlockState[][][] LOFTS = {
+         // 0 a relic shrine
+         {{Citadel.POLISHED, Citadel.CARVED, Citadel.POLISHED, Citadel.AMETHYST}, {up(Blocks.DECORATED_POT), CLUSTER, null, up(Blocks.SKELETON_SKULL)}, {Citadel.CARVED}, {Citadel.AMETHYST}},
+         // 1 an alchemist's eyrie
+         {{DESK, CAULDRON, DESK, CRYING, EMPTY_CAULDRON}, {up(Blocks.BREWING_STAND), null, CLUSTER, null, null}, {CAULDRON}, {up(Blocks.BREWING_STAND)}},
+         // 2 an armoury
+         {{up(Blocks.SMITHING_TABLE), BARREL, up(Blocks.ANVIL), up(Blocks.BLAST_FURNACE), up(Blocks.TARGET)}, {null, Citadel.LANTERN, null, null, null}, {up(Blocks.ANVIL)}, {Citadel.LANTERN}},
+         // 3 a map room
+         {{up(Blocks.CARTOGRAPHY_TABLE), DESK, up(Blocks.CARTOGRAPHY_TABLE), BARREL}, {null, up(Blocks.DECORATED_POT), null, Citadel.LANTERN}, {up(Blocks.LOOM)}, {Citadel.LANTERN}},
+         // 4 an observatory
+         {{Citadel.POLISHED, up(Blocks.CARTOGRAPHY_TABLE), Citadel.CALCITE, DESK}, {Citadel.ROD, null, CLUSTER, null}, {up(Blocks.TINTED_GLASS)}, {Citadel.AMETHYST}},
+         // 5 a rookery
+         {{up(Blocks.HAY_BLOCK), up(Blocks.BONE_BLOCK), up(Blocks.HAY_BLOCK), BARREL}, {null, null, COBWEB, null}, {up(Blocks.HAY_BLOCK)}, {Citadel.LANTERN}},
+         // 6 a herb loft
+         {{COMPOSTER, up(Blocks.HAY_BLOCK), DESK, BARREL, up(Blocks.MOSS_BLOCK)}, {null, null, POTTED[0], null, up(Blocks.AZALEA)}, {COMPOSTER}, {Citadel.LANTERN}},
+         // 7 a guard room
+         {{BARREL, up(Blocks.TARGET), DESK, up(Blocks.SMITHING_TABLE)}, {null, null, Citadel.LANTERN, null}, {up(Blocks.CAMPFIRE)}, {Citadel.LANTERN}}};
+   private static final int[] LOFT_OF = {0, 1, 2, 3, 0, 0, 0, 0, 4, 5, 6, 0, 0, 0, 0, 0, 0, 7, 7};
+
+   /** One block of the room at the top of a winding stair: `hh` above its floor, `d` from the newel, `wall` where its wall begins. */
+   static BlockState loft(int tower, int dx, int dz, double d, double wall, int hh, int pick) {
+      BlockState[][] kind = LOFTS[LOFT_OF[tower]];
+      if (d < 1.3) {
+         return hh <= 2 ? Citadel.PILLAR : hh == 3 ? (dx == 0 && dz == 0 ? kind[3][0] : Citadel.SLAB) : null;
+      }
+      int slot = Math.floorMod(dx * 3 + dz * 5, kind[0].length);
+      if (d > wall - 1.3) {
+         // a gap in the ring now and then, so it reads as furniture and not as a second wall
+         return Math.floorMod(dx + 2 * dz, 5) == 0 ? (hh == 1 ? Citadel.LANTERN : null) : hh == 1 ? kind[0][slot] : hh == 2 ? kind[1][slot] : null;
+      }
+      if (hh == 1 && wall > 6 && d > wall - 4.2 && d <= wall - 3 && Citadel.hip(dx, dz, d)) {
+         return kind[2][0];
+      }
+      if (hh == 1 && d <= 2.8) {
+         return RUNNER;
+      }
+      return null;
+   }
+
    // ---- the keep ----
 
    /** Inside the keep: `level` is the floor below, `next` the one above, `hh` the height above the floor. */
@@ -205,6 +251,26 @@ final class CitadelRooms {
             boolean sides = ax > az + 3 && Math.floorMod(z, 4) == 0 && az >= 4;
             if (rho > 17.5 && rho <= 24 && (north || sides) && !stairHead && th <= 6) {
                return th == 6 ? TABLE : pick < 92 ? BOOKS : null;
+            }
+            // between the stacks: a beam across the front of every aisle on the galleries, a runner down each aisle,
+            // a desk with a lectern, candles or a plant at its far end (owner 2026-12-22: "too much open space")
+            boolean ns = az > ax + 3 && (z < 0 || tier >= 1), ew = ax > az + 3;
+            if ((ns || ew) && !stairHead && rho > 17.5 && rho <= 24 && th <= 6) {
+               int lane = ns ? x : z;
+               if (tier == 2 && ns && z < 0 && ax == 6 && rho > 22.5 && rho <= 23.5 && th <= 2) {
+                  // a loot chest at the end of two aisles of the upper gallery
+                  return th == 1 ? Blocks.CHEST.defaultBlockState().setValue(net.minecraft.world.level.block.ChestBlock.FACING, Direction.SOUTH) : null;
+               }
+               boolean mid = Math.floorMod(lane, 4) == 2 && Math.abs(lane) >= 6 || lane == 0;
+               if (tier >= 1 && rho <= 18.5 && (th == 6 || th == 5 && mid)) {
+                  return th == 6 ? TIMBER : Citadel.HANGING;
+               }
+               if (mid && th == 1 && rho <= 22.5) {
+                  return RUNNER;
+               }
+               if (mid && lane != 0 && rho > 22.5 && th <= 2) {
+                  return th == 1 ? DESK : pick < 40 ? lectern(dir(x, z).getOpposite()) : pick < 75 ? candles(pick, false) : POTTED[pick % POTTED.length];
+               }
             }
             if (rho > 23.6 && rho <= 24.8 && tier >= 1 && th <= 6 && !diagonal && Math.min(ax, az) > 2) {
                return BOOKS;
@@ -375,6 +441,10 @@ final class CitadelRooms {
    static BlockState apse(int x, int dz, double rho, int level, int hh) {
       int ax = Math.abs(x);
       if (level == 64) {
+         if (x == 0 && dz == -10 && hh <= 2) {
+            // a loot chest behind the altar
+            return hh == 1 ? Blocks.CHEST.defaultBlockState().setValue(net.minecraft.world.level.block.ChestBlock.FACING, Direction.SOUTH) : null;
+         }
          // the altar under the great windows, on a step
          if (dz >= -8 && dz <= -4 && ax <= 4) {
             if (hh == 1) {

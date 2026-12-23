@@ -202,7 +202,13 @@ final class Citadel {
          tag.putInt("x", x);
          tag.putInt("y", y);
          tag.putInt("z", z);
-         tag.putString("id", "DUMMY");
+         if (state.is(Blocks.CHEST)) {
+            // every chest in the Citadel is a loot chest (owner 2026-12-22: "add the loot chests")
+            tag.putString("id", "minecraft:chest");
+            tag.putString("LootTable", HollowCrown.MODID + ":citadel/chest");
+         } else {
+            tag.putString("id", "DUMMY");
+         }
          chunk.setBlockEntityNbt(tag);
       }
    }
@@ -876,9 +882,29 @@ final class Citadel {
          }
          return;
       }
-      spiral(chunk, x, z, dx, dz, d, Math.atan2(uz, ux), t.pitch, 0, t.top - 12, wall);
-      if (d < 1.3 && t.top > 20) {
-         set(chunk, x, F + t.top - 11, z, LANTERN);
+      int to = t.top - 12;
+      spiral(chunk, x, z, dx, dz, d, Math.atan2(uz, ux), t.pitch, 0, to, wall);
+      // every winding stair ends in a room of its own under the spire (owner 2026-12-22: the stairs "lead nowhere");
+      // its floor is left open over the last steps
+      double turn = (Math.atan2(dz, dx) - Math.atan2(uz, ux)) / (Math.PI * 2), end = to / (double) t.pitch;
+      double before = end - turn - Math.floor(end - turn);
+      if (d < 1.3 || before >= 0.4) {
+         set(chunk, x, F + to + 1, z, d < 1.3 ? PILLAR : DARK_PLANKS);
+         int theme = java.util.Arrays.asList(TOWERS).indexOf(t);
+         for (int hh = 1; hh <= 4; hh++) {
+            BlockState state = CitadelRooms.loft(theme, dx, dz, d, wall, hh, Palace.hash(x, 77 + hh, z) % 100);
+            if (state != null) {
+               set(chunk, x, F + to + 1 + hh, z, state);
+            }
+         }
+         // a loot chest against the wall, away from the stair head
+         double at = Math.atan2(uz, ux) + Math.PI * 2 * (end + 0.3);
+         int cx = (int) Math.round(Math.cos(at) * (wall - 0.7)), cz = (int) Math.round(Math.sin(at) * (wall - 0.7));
+         if (dx == cx && dz == cz) {
+            Direction face = Math.abs(cx) > Math.abs(cz) ? (cx > 0 ? Direction.WEST : Direction.EAST) : cz > 0 ? Direction.NORTH : Direction.SOUTH;
+            set(chunk, x, F + to + 2, z, Blocks.CHEST.defaultBlockState().setValue(net.minecraft.world.level.block.ChestBlock.FACING, face));
+            set(chunk, x, F + to + 3, z, AIR);
+         }
       }
    }
 
@@ -959,9 +985,12 @@ final class Citadel {
       double hole = Math.hypot(x, z + 6);
       boolean southFace = z > 0 && lat < 100 && Math.abs(z) > Math.abs(x) && Math.abs(x) <= 7;
       set(chunk, x, F, z, rho < 6 ? ((x + z & 1) == 0 ? POLISHED : TILE) : (int) rho % 6 == 5 ? TRIM : ((int) rho / 2 + lat) % 2 == 0 ? POLISHED : TILE);
-      if (x == 0 && z == 0) {
-         // Solo Leveling looks for this under the grand hall's floor and lays its dais on it
-         set(chunk, 0, F - 1, 0, MARKER);
+      if (x == 0 && z == Lift.HALL_Z) {
+         // the hidden lift: one carved stone in the hall's floor (see Lift)
+         set(chunk, x, F, z, CARVED);
+      }
+      if (rho <= 11) {
+         vault(chunk, x, z, rho);
       }
       for (int h = 1; h <= TIER3; h++) {
          int radius = h <= TIER1 ? 27 : h <= TIER2 ? 19 : 12;
@@ -1080,6 +1109,37 @@ final class Citadel {
                set(chunk, x, top + h, z, h == 5 ? ROD : AMETHYST);
             }
          }
+      }
+   }
+
+   /**
+    * The vault under the grand hall, cut into the crag and reached only by the hidden lift (owner 2026-12-22: "a hidden
+    * basement elevator" with the Spire's floor menu). Solo Leveling finds the marker under its floor and lays its dais there.
+    */
+   private static void vault(ChunkAccess chunk, int x, int z, double rho) {
+      int floor = Lift.VAULT_FLOOR;
+      boolean corner = hip(x, z, rho);
+      if (rho > 10) {
+         for (int y = floor; y <= floor + 6; y++) {
+            set(chunk, x, y, z, corner ? (y == floor + 6 ? CARVED : PILLAR) : y == floor + 4 ? TRIM : INNER_DARK);
+         }
+         return;
+      }
+      set(chunk, x, floor, z, x == 0 && z == Lift.VAULT_Z ? CARVED : (int) rho % 5 == 4 ? TRIM : (x + z & 1) == 0 ? POLISHED : TILE);
+      if (x == 0 && z == 0) {
+         set(chunk, 0, floor - 1, 0, MARKER);
+      }
+      int crown = floor + 5 + (int) Math.round(Math.sqrt(100 - rho * rho) * 0.35);
+      for (int y = floor + 1; y <= crown; y++) {
+         set(chunk, x, y, z, AIR);
+      }
+      set(chunk, x, crown + 1, z, x == 0 || z == 0 || Math.abs(x) == Math.abs(z) ? TRIM : INNER_DARK);
+      if (rho > 8 && rho <= 9 && corner) {
+         set(chunk, x, floor + 1, z, PILLAR);
+         set(chunk, x, floor + 2, z, PILLAR);
+         set(chunk, x, floor + 3, z, LANTERN);
+      } else if (rho > 9 && Math.floorMod(x + z, 4) == 0 && !corner) {
+         set(chunk, x, crown, z, HANGING);
       }
    }
 
