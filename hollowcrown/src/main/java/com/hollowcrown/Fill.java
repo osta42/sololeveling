@@ -79,6 +79,9 @@ public final class Fill {
 
    static BlockState state(int mat) {
       BlockState[] states = STATES[Mat.id(mat)];
+      if (states == null) {
+         return AIR;
+      }
       int v = Mat.variant(mat);
       return states[v < states.length ? v : 0];
    }
