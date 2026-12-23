@@ -177,3 +177,5 @@ The owner asked for the Crown's mountains and meadow to be redesigned, with no d
 
 ## 2026-12-22: the Citadel, first full pass (branch `castle-1`)
 The owner's own castle design replaces the wall, the old palace and the square keep (all switched off, files kept). Built: crag, causeway, eight-sided stepped keep with spire and clock, two wings, gatehouse, towers, conservatory, courtyard, about 70 furnished rooms. Solo Leveling 2.36.0 lays only its dais in the grand hall. Seen in the plain test client; server self-test 637 passed, 0 failed. Not seen with shaders or in the whole pack; not merged, not installed.
+
+2026-12-23: Hollow Crown 0.12.0, foliage pass (branch `claude/crown-mountains-meadow-996490`, from `castle-1`): the owner asked for a fuller, more varied meadow, the path up to the castle bridge lined, and tall custom trees round the castle. One shared meadow planting (`Land.meadowPlant`), flower borders and a cypress avenue, sentinel pines and other tall trees (`Trees.java`), the castle groves rebuilt (`CitadelFlora.java`). Choices H0 to H13 in the checklist.

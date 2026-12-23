@@ -550,6 +550,20 @@ public final class Trees {
             }
          }
       }
+      if (snow == 0) {
+         // without snow to hide it, the upper trunk is sheathed in needles right up to the tip (2026-12-23)
+         for (int y = bare + (h - bare) / 3; y < h; y++) {
+            double t = (y - bare) / (double) (h + 1 - bare);
+            int cx = (int) Math.round(Math.cos(la) * lean * h * t * t), cz = (int) Math.round(Math.sin(la) * lean * h * t * t);
+            b.soft(cx, y, cz, leaf);
+            if (y < h - 1) {
+               b.soft(cx + 1, y, cz, leaf);
+               b.soft(cx - 1, y, cz, leaf);
+               b.soft(cx, y, cz + 1, leaf);
+               b.soft(cx, y, cz - 1, leaf);
+            }
+         }
+      }
       if (snow > 0) {
          b.snow(snow);
       }
