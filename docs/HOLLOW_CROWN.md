@@ -549,6 +549,23 @@ The owner did not answer these, so each is built the way Claude proposed and is 
 
 Known rough spots: a handful of stream columns (6 of about 3,100) have a bank one block low; the streams through Ember are water in an ash land, which the owner may or may not want.
 
+### Foliage pass: a fuller meadow, a lined way to the bridge, tall trees round the castle (Hollow Crown 0.12.0, 2026-12-23)
+The owner's words: "i want to increase the foliage variety and density of the meadow and then have it line the path that leads up the the castle bridge with tall custom trees in and about the forests that are around the tower". Branch `claude/crown-mountains-meadow-996490`, cut from `castle-1` (the Citadel). Nothing else was said, so every number below is Claude's default and is listed in `docs/CHECKLIST.md` section H with the place to change it.
+
+**What was weak.** The castle's own meadow (inside the old palace ring, drawn by `Citadel.java`) was a different meadow from the valley's: straw-gold turf, a plant on one block in three, eight kinds, and groves of small plain spruces 6 to 11 tall that the castle dwarfed. The road up to the bridge crossed bare grass. The valley's meadow was dense already but had five flower families, no thickets and no trees by its water.
+
+**Built.**
+- **One meadow.** The castle's meadow now takes the valley meadow's planting from one shared rule (`Land.meadowPlant`) and the green `hollow_crown:meadow` biome (it was autumn gold inside the ring).
+- **Density.** Something grows on about 96 blocks in 100 of open turf (castle meadow: was about 35; valley: was about 90).
+- **Variety.** Seven flower families instead of five (red, orange, blue, white, pink, purple, gold), each drift led by one family, with daisies through all of them and a tall kind standing over it (rose bush, peony, lilac, sunflower). New kinds: pink and white tulips, peonies, rose bushes, carpets of fallen pink petals round the pink and white drifts. Single flowers are sprinkled through the grass between drifts. Thickets of hawthorn (a small flowering tree, new) and meadow bushes stand in loose clumps on open ground. Willows lean over the banks of the valley's water meadows. Under the castle's groves the floor is needles, moss and bare earth under fern.
+- **The way up to the bridge.** Flower borders run along both sides of the road from the south, from 480 blocks out, in to the causeway and along the foot of its piers: about nine blocks deep, ragged, changing colour every few dozen blocks, with more of the tall kinds. The castle's other roads get a lighter border. An **avenue of cypresses** (new: one dark flame of foliage, 17 to 27 tall) lines the way: a pair of one height every 13 or 14 blocks, from 436 blocks out to where the crag's rock begins beside the causeway.
+- **Tall trees.** New in the tree library (`Trees.java`): the **sentinel pine**, 32 to 47 tall, bare for half its height, then whorls of long boughs carrying flat pads of needles with sky between them; the **elder oak**, 24 to 32 tall with a high crown; snowless **dark spruces** (16 to 26) and **dark firs** (7 to 15). The castle's groves are rebuilt from the library in four layers (sentinels and elders first, then grown trees, young trees, bushes and logs), and sentinels stand singly round the groves' edges. In the valley the woods within 440 blocks of the castle (thinning out to 700) carry the same tall dark trees among the autumn ones.
+- **Kept.** The owner's earlier word "remove the trees at the base" of the crag holds: nothing is planted within about 34 blocks of the crag's top. The small spruces on the crag's own ledges are the castle session's and are untouched. No tree stands on a road, on the brook, or where its crown would hang over the bridge.
+
+Vanilla blocks only; no downloads. `CitadelFlora.ENABLED = false` brings back the castle meadow's first pass. **Needs a new world** (plants are part of how the land is made).
+
+Pictures, before and after from the same spots: `docs/shots/hollow-crown/foliage-before/` and `foliage-after/` (run with `gradle --offline :hollowcrown:runTerrainShotsClient -Ponly=fol-,mm-meadow-1,mm-open-1,mm-pond-west`).
+
 ### Order of work from here
 1. Mountains, step two: sharper summit ridges, scree fans under the faces, taller waterfalls where a stream meets a cliff.
 2. The meadow's ruins, and what stands along the paths.

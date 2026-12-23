@@ -33,6 +33,14 @@ public final class Flora {
       return w;
    }
 
+   /**
+    * Above about 0.3 a wood stands on the castle's own meadow (inside the old palace ring); the groves there, their
+    * floor and the pictures all read this one number.
+    */
+   public static double castleWood(int x, int z) {
+      return Terrain.noise(x / 52.0, z / 52.0, 430);
+   }
+
    private static final int[] ROCK_VALLEY = {Mat.STONE, Mat.MOSSY_COBBLE, Mat.ANDESITE, Mat.MOSS_CARPET};
    private static final int[] ROCK_FROST = {Mat.STONE, Mat.ANDESITE, Mat.COBBLE, Mat.of(Mat.SNOW_LAYERS, 2)};
    private static final int[] ROCK_EMBER = {Mat.SMOOTH_BASALT, Mat.BLACKSTONE, Mat.of(Mat.BASALT, 0), Mat.AIR};
@@ -103,8 +111,9 @@ public final class Flora {
             set(ground, sink, Trees.STONE_RING[i % Trees.STONE_RING.length], ring[0], ring[1], Terrain.height(ring[0], ring[1]), 0, false, ROCK_VALLEY);
          }
       }
+      avenue(ground, sink);
       scatter(ground, sink, 58, 26, 500, Flora::giant);
-      scatter(ground, sink, 17, 15, 501, Flora::grown);
+      scatter(ground, sink, 17, 18, 501, Flora::grown);
       scatter(ground, sink, 8, 9, 502, Flora::young);
       scatter(ground, sink, 5, 5, 503, Flora::small);
    }
@@ -149,6 +158,31 @@ public final class Flora {
             int[] rock = !spot.rocky ? (spot.valley ? ROCK_VALLEY : ROCK_WASTE) : spot.theme == Terrain.T_FROST ? ROCK_FROST : spot.theme == Terrain.T_EMBER ? ROCK_EMBER
                   : spot.theme == Terrain.T_VERDANT ? ROCK_VERDANT : ROCK_WEST;
             set(ground, sink, shape, x, z, spot.ground(), spot.h >>> 4 & 3, (spot.h >>> 6 & 1) == 1, rock);
+         }
+      }
+   }
+
+   /**
+    * The avenue (foliage pass, 2026-12-23): the cypresses that line the way up to the castle's bridge carry on
+    * outside the old palace ring, a pair every fourteen blocks along the road from the south, as far as the woods
+    * are held back from it.
+    */
+   private static void avenue(Land.Ground ground, Land.Sink sink) {
+      int cx = ground.x0 + 8, cz = ground.z0 + 8;
+      if (cz < 270 || cz > 480 || Math.abs(cx) > 200) {
+         return;
+      }
+      for (int r = 310; r <= 436; r += 14) {
+         double a = Terrain.routeAngle(Terrain.VERDANT_TRAIL, r), b = Terrain.routeAngle(Terrain.VERDANT_TRAIL, r + 5), c = Terrain.routeAngle(Terrain.VERDANT_TRAIL, r - 5);
+         double px = r * Math.cos(a), pz = r * Math.sin(a);
+         double tx = (r + 5) * Math.cos(b) - (r - 5) * Math.cos(c), tz = (r + 5) * Math.sin(b) - (r - 5) * Math.sin(c), len = Math.hypot(tx, tz);
+         int h = Terrain.hash(r, 0, 520);
+         for (int side = -1; side <= 1; side += 2) {
+            int x = (int) Math.round(px - side * 10 * tz / len), z = (int) Math.round(pz + side * 10 * tx / len);
+            if (Math.abs(x - cx) > 14 || Math.abs(z - cz) > 14 || Camps.near(x, z, 12) || Terrain.water(x, z) != Terrain.NO_WATER || Terrain.shore(x, z) < 5) {
+               continue;
+            }
+            set(ground, sink, Trees.CYPRESS[h % Trees.CYPRESS.length], x, z, Terrain.height(x, z), h / 7 + side & 3, false, ROCK_VALLEY);
          }
       }
    }
@@ -217,14 +251,30 @@ public final class Flora {
       return Terrain.noise(x / 30.0, z / 30.0, 175) > 0.5;
    }
 
+   /** True inside a thicket: hawthorns and bushes in loose clumps out on the open meadow (foliage pass, 2026-12-23). */
+   public static boolean thicket(int x, int z) {
+      return Terrain.noise(x / 27.0, z / 27.0, 182) > 0.42;
+   }
+
+   /** How near the castle a spot of the valley is: 1 out to 440 blocks, 0 from 700. Its woods there carry the castle's tall dark trees. */
+   private static double castle(Spot s) {
+      return 1 - Terrain.smooth(440, 700, s.r);
+   }
+
    /** The rare giants and crags, a long way apart. */
    private static Trees.Shape giant(Spot s) {
       double u = s.roll(0);
       if (!s.rocky) {
          if (s.valley) {
             double w = woods(s.x, s.z);
+            double near = castle(s);
             if (w > 0.1) {
-               return u < 0.5 ? s.of(Trees.AUTUMN_GIANT) : null;
+               // round the castle sentinel pines and elder oaks stand over the autumn woods (foliage pass, 2026-12-23)
+               double q = s.roll(2);
+               return u < 0.5 + 0.3 * near ? (q < 0.6 * near ? s.of(Trees.SENTINEL) : q < 0.85 * near ? s.of(Trees.ELDER) : s.of(Trees.AUTUMN_GIANT)) : null;
+            }
+            if (w > -0.04 && u < 0.3 * near) {
+               return s.of(Trees.SENTINEL); // and singly at the woods' edges
             }
             // in the meadows crags are rare
             if (w < -0.08) {
@@ -253,10 +303,19 @@ public final class Flora {
                if (copse(s.x, s.z)) {
                   return v < 0.6 ? s.of(Trees.ASPEN) : null;
                }
+               // willows lean over the water meadows' banks (foliage pass, 2026-12-23)
+               if (s.r < Region.RANGE_INNER + 80 && v < 0.3 && Terrain.shore(s.x, s.z) < 21) {
+                  return s.of(Trees.WILLOW);
+               }
                return u > 0.9 && Terrain.knoll(s.x, s.z) > 0.55 ? s.of(Trees.SLAB) : u > 0.99 ? s.of(Trees.BOULDER_BIG) : null;
             }
             if (u > Terrain.clamp(0.2 + 2.2 * w)) {
                return w < 0 && u > 0.985 ? s.of(Trees.BOULDER_BIG) : null;
+            }
+            // round the castle tall dark conifers stand among the autumn trees (foliage pass, 2026-12-23)
+            double q = s.roll(2), near = castle(s);
+            if (q < 0.36 * near) {
+               return q < 0.1 * near ? s.of(Trees.SENTINEL) : q < 0.27 * near ? s.of(Trees.DARK_SPRUCE) : s.of(Trees.DARK_FIR);
             }
             // near Ember the forest has burnt; near Frost it turns to spruce
             double edge = Terrain.smooth(790, 950, s.r);
@@ -306,6 +365,9 @@ public final class Flora {
             if (w < -0.04) {
                if (copse(s.x, s.z)) {
                   return v < 0.4 ? s.of(Trees.ASPEN) : v < 0.8 ? s.of(Trees.ASPEN_YOUNG) : null;
+               }
+               if (thicket(s.x, s.z) && u < 0.45) {
+                  return v < 0.45 ? s.of(Trees.HAWTHORN) : s.of(Trees.MEADOW_BUSH);
                }
                return u > 0.992 ? s.of(Trees.BOULDER) : u > 0.98 ? s.of(Trees.LOG_OAK) : null;
             }
@@ -363,6 +425,9 @@ public final class Flora {
             double w = woods(s.x, s.z);
             if (Terrain.theme(s.x, s.z) == Terrain.T_EMBER && s.r > 870) {
                return u < 0.02 ? s.of(Trees.PEBBLE) : null;
+            }
+            if (w < -0.07 && thicket(s.x, s.z) && u < 0.3) {
+               return s.of(Trees.MEADOW_BUSH);
             }
             if (Math.abs(w) < 0.07 && u < 0.2) {
                return s.of(Trees.AUTUMN_BUSH); // bushes along the wood's edge

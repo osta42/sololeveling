@@ -227,6 +227,9 @@ final class Citadel {
             }
          }
       }
+      if (CitadelFlora.ENABLED) {
+         CitadelFlora.trees(chunk);
+      }
    }
 
    private static void column(ChunkAccess chunk, int x, int z) {
@@ -329,7 +332,7 @@ final class Citadel {
                   && cragTop(px, pz, tp) >= 5; // owner 2026-12-22: "remove the trees at the base"; those on the crag's ledges stay
             // groves out on the meadow, thinning to single trees at their edges
             double wood = Terrain.noise(px / 52.0, pz / 52.0, 430);
-            boolean grove = !foot && tp > 30 && Math.hypot(px, pz) < 284 && wood > 0.3 && (seed / 16) % 100 < (wood > 0.48 ? 55 : 18) && !road(px, pz, 6) && stream(px, pz) > 5;
+            boolean grove = !CitadelFlora.ENABLED && !foot && tp > 30 && Math.hypot(px, pz) < 284 && wood > 0.3 && (seed / 16) % 100 < (wood > 0.48 ? 55 : 18) && !road(px, pz, 6) && stream(px, pz) > 5;
             if (!foot && !grove || Math.abs(px) <= 9 && pz > 100 || px > 86 && Math.abs(pz - 19) <= 12) {
                continue;
             }
@@ -481,6 +484,10 @@ final class Citadel {
          set(chunk, x, y0, z, pick < 5 ? Blocks.GRAVEL.defaultBlockState() : pick < 8 ? Blocks.COARSE_DIRT.defaultBlockState() : ROCK[4]);
          return;
       }
+      if (CitadelFlora.ENABLED) {
+         CitadelFlora.ground(chunk, x, y0, z, t); // the foliage pass (2026-12-23): the valley meadow's planting, flower borders, a wood's floor
+         return;
+      }
       int pick = Palace.hash(x, 5, z) % 100;
       double patch = Terrain.noise(x / 19.0, z / 19.0, 403);
       // under the groves the ground is needles and fern, not flowers
@@ -503,7 +510,7 @@ final class Citadel {
    }
 
    /** True on a meadow road, with half its width: the ring road, the road from each route, the stub to the causeway's foot. */
-   private static boolean road(int x, int z, double w) {
+   static boolean road(int x, int z, double w) {
       double r = Math.sqrt((double) x * x + (double) z * z);
       return Math.abs(r - 232) <= w && !(z > 0 && Math.abs(x) < 3) || r > 232 && (Math.abs(x) <= w || Math.abs(z) <= w) || z >= 214 && z < 234 && Math.abs(x) <= w + 1;
    }
@@ -513,7 +520,7 @@ final class Citadel {
    }
 
    /** Blocks from the middle of the brook that runs east from the waterfall's pool to a pond, or from the pond's shore (below 0 inside it). */
-   private static double stream(int x, int z) {
+   static double stream(int x, int z) {
       if (x < 108) {
          return 99;
       }
@@ -536,7 +543,7 @@ final class Citadel {
    }
 
    /** How high a boulder stands at a column (0: none). They lie in loose groups, more of them toward the crag. */
-   private static int boulder(int x, int z) {
+   static int boulder(int x, int z) {
       int best = 0;
       for (int cx = Math.floorDiv(x - 4, 22); cx <= Math.floorDiv(x + 4, 22); cx++) {
          for (int cz = Math.floorDiv(z - 4, 22); cz <= Math.floorDiv(z + 4, 22); cz++) {

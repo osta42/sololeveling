@@ -42,7 +42,7 @@ public final class TerrainShots {
    private record View(String name, double x, double y, double z, float yaw, float pitch) {
       /** Ticks at this view: the tall mountain chunks take far longer to make than the valley's. */
       int ticks() {
-         return this.name.matches(".*(meadow|valley-above|ring|pond|open|path).*") ? WAIT : WAIT * 5 / 2;
+         return this.name.matches(".*(meadow|valley-above|ring|pond|open|path|fol-).*") ? WAIT : WAIT * 5 / 2;
       }
    }
 
@@ -98,6 +98,22 @@ public final class TerrainShots {
       return picked;
    }
 
+   /** The middle of the thickest wood on the castle's meadow. */
+   private static int[] grove() {
+      int[] best = {-200, 60};
+      double most = -9;
+      for (int x = -250; x <= 250; x += 6) {
+         for (int z = -250; z <= 250; z += 6) {
+            double r = Math.hypot(x, z), w = Flora.castleWood(x, z);
+            if (r > 175 && r < 250 && Math.abs(r - 232) > 14 && Math.abs(x) > 30 && Math.abs(z) > 30 && w > most) {
+               most = w;
+               best = new int[] {x, z};
+            }
+         }
+      }
+      return best;
+   }
+
    private static View[] views() {
       List<View> v = new ArrayList<>(List.of(
             // each range from outside and from the valley. The game draws 512 blocks, so every view stands within
@@ -147,6 +163,22 @@ public final class TerrainShots {
          v.add(look("mm-open-" + n + "-ground", m[0], 3, m[1], m[0] - 60, Terrain.height(m[0] - 60, m[1] + 20) + 4, m[1] + 20));
          v.add(look("mm-open-" + n + "-above", m[0] + 46, 26, m[1] + 30, m[0], Terrain.height(m[0], m[1]), m[1]));
       }
+      // the castle's meadow, the road up to its bridge and the woods round it (foliage pass, 2026-12-23)
+      int y0 = Terrain.height(0, 250);
+      v.add(look("fol-approach", 2, 5, 292, 0, y0 + 14, 170));
+      v.add(look("fol-approach-above", 34, 30, 318, 0, y0 + 8, 200));
+      v.add(look("fol-bridge-foot", 16, 4, 240, 0, y0 + 12, 180));
+      v.add(look("fol-causeway-side", 60, 14, 190, 0, y0 + 10, 170));
+      v.add(look("fol-castle-sw", -170, 35, 190, 0, y0 + 35, 30));
+      v.add(look("fol-castle-south", -90, 60, 280, 0, y0 + 30, 60));
+      v.add(look("fol-castle-ne", 180, 40, -170, 0, y0 + 35, 0));
+      v.add(look("fol-meadow-ground", 120, 3, 215, 60, y0 + 4, 150));
+      int[] grove = grove();
+      double ga = Math.atan2(grove[1], grove[0]);
+      v.add(look("fol-grove-out", grove[0] + 48 * Math.cos(ga + 1.2), 12, grove[1] + 48 * Math.sin(ga + 1.2), grove[0], y0 + 8, grove[1]));
+      v.add(look("fol-grove-in", grove[0], 3, grove[1], 0, y0 + 70, 0));
+      v.add(along("fol-road-out", Terrain.VERDANT_TRAIL, 440, 6, 330));
+      v.add(along("fol-road-out-above", Terrain.VERDANT_TRAIL, 425, 30, 320));
       String[] only = System.getProperty("hollowcrown.shots.only", "").split(",", -1);
       return v.stream().filter(view -> Arrays.stream(only).anyMatch(view.name::startsWith)).toArray(View[]::new);
    }
@@ -209,7 +241,7 @@ public final class TerrainShots {
          server.execute(() -> {
             ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
             ServerLevel level = server.overworld();
-            level.setDayTime(view.name.contains("meadow") ? 3000 : 5000);
+            level.setDayTime(view.name.contains("meadow") || view.name.startsWith("fol-") ? 3000 : 5000);
             level.setWeatherParameters(100000, 0, false, false);
             server.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, server);
             player.getAbilities().flying = true;

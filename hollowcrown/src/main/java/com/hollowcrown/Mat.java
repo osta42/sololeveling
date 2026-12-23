@@ -6,11 +6,11 @@ package com.hollowcrown;
  * A material is `id | variant << 10`; what the variant means depends on the kind.
  */
 public final class Mat {
-   public static final int PLAIN = 0, PILLAR = 1, LEAVES = 2, SNOW_LAYER = 3, VINE = 4, FENCE = 5, LOWER = 6, UPPER = 7, LIQUID = 8, PLANT = 9, CARPET = 10;
+   public static final int PLAIN = 0, PILLAR = 1, LEAVES = 2, SNOW_LAYER = 3, VINE = 4, FENCE = 5, LOWER = 6, UPPER = 7, LIQUID = 8, PLANT = 9, CARPET = 10, PETALS = 11;
    /** Tool colours: tinted by the biome's grass or leaf colour. */
    public static final int GRASS_TINT = 1, LEAF_TINT = 2;
 
-   private static final int MAX = 160;
+   private static final int MAX = 220;
    public static final String[] BLOCK = new String[MAX];
    public static final int[] KIND = new int[MAX], RGB = new int[MAX], TINT = new int[MAX];
    private static int count = 1;
@@ -71,6 +71,11 @@ public final class Mat {
    public static final int SUGAR_CANE = def("sugar_cane", PLANT, 0x82A859), SPRUCE_PLANKS = def("spruce_planks", PLAIN, 0x735431);
    public static final int ROCK_A = def(null, PLAIN, 0x808080), ROCK_B = def(null, PLAIN, 0x707070), ROCK_C = def(null, PLAIN, 0x909090), COVER = def(null, CARPET, 0xC0C0C0);
 
+   // the foliage pass (2026-12-23): more meadow flowers; petals lie flat, 1 to 4 to a block (variant: amount - 1, plus 4 for each quarter turn)
+   public static final int PINK_TULIP = def("pink_tulip", PLANT, 0xE8A8D8), WHITE_TULIP = def("white_tulip", PLANT, 0xEDEDE4), PINK_PETALS = def("pink_petals", PETALS, 0xF2B8DC);
+   public static final int PEONY = def("peony", LOWER, 0xE4A4D4), PEONY_TOP = def("peony", UPPER, 0xE4A4D4);
+   public static final int ROSE_BUSH = def("rose_bush", LOWER, 0xC02A2A), ROSE_BUSH_TOP = def("rose_bush", UPPER, 0xC02A2A);
+
    public static final int COUNT = count;
    /** Pillar variants. */
    public static final int AXIS_Y = 0, AXIS_X = 1, AXIS_Z = 2;
@@ -111,7 +116,7 @@ public final class Mat {
    /** Leaves, plants and thin cover go only into empty air; everything else also replaces plants and snow. */
    public static boolean soft(int mat) {
       int k = KIND[mat & 0x3FF];
-      return k == LEAVES || k == SNOW_LAYER || k == VINE || k == LOWER || k == UPPER || k == PLANT || k == CARPET;
+      return k == LEAVES || k == SNOW_LAYER || k == VINE || k == LOWER || k == UPPER || k == PLANT || k == CARPET || k == PETALS;
    }
 
    /** The material after a quarter turn clockwise seen from above, `turns` times, mirrored in x first if asked. */

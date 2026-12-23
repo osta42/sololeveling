@@ -119,7 +119,21 @@ public final class Trees {
 
       STONE_RING = add("standing stones", many(3, s += 10, (r, i) -> stoneRing(r, 7 + i, 9 + i)));
       SLAB = add("rock slab", many(4, s += 10, (r, i) -> boulder(r, 2.8 + i * 0.5, 0.9, 2.0 + (i % 2) * 0.7)));
+
+      // the foliage pass (2026-12-23), added last so every older shape keeps its form: the tall trees of the woods
+      // round the castle, the avenue to its bridge, and the meadow's thickets
+      SENTINEL = add("sentinel pine", many(6, s += 10, (r, i) -> pine(r, 32 + i * 3, 1.5 + (i % 3) * 0.2)));
+      ELDER = add("elder oak", many(5, s += 10, (r, i) -> broadleaf(r, 24 + i * 2, 2.0 + (i % 2) * 0.3, 0.03, 7, 0.52, 8.4, 0.5, 4.1, 0.7, Mat.DARK_OAK_WOOD, Mat.DARK_OAK_LEAVES, Mat.OAK_LEAVES, 0.3, 6, 0.25, false)));
+      CYPRESS = add("avenue cypress", many(6, s += 10, (r, i) -> spire(r, 17 + i * 2, 2.1 + (i % 3) * 0.3)));
+      DARK_SPRUCE = add("dark spruce", many(6, s += 10, (r, i) -> conifer(r, 16 + i * 2, 3 + i % 2, 3.8 + (i % 3) * 0.4, 1.0, 3, 0.7, Mat.SPRUCE_WOOD, Mat.SPRUCE_LEAVES, 0)));
+      DARK_FIR = add("dark fir", many(5, s += 10, (r, i) -> conifer(r, 7 + i * 2, 1 + i % 2, 1.8 + (i % 2) * 0.5, 0.9, 2, 0.5, Mat.SPRUCE_WOOD, Mat.SPRUCE_LEAVES, 0)));
+      HAWTHORN = add("hawthorn", many(5, s += 10, (r, i) -> broadleaf(r, 4 + i % 3, 0.5, 0.08, 3, 0.5, 2.3, 0.4, 2.0, 0.8, Mat.OAK_WOOD, i % 2 == 0 ? Mat.FLOWERING_AZALEA : Mat.AZALEA_LEAVES,
+            i % 2 == 0 ? Mat.AZALEA_LEAVES : Mat.FLOWERING_AZALEA, 0.35, 0, 0.1, false)));
+      MEADOW_BUSH = add("meadow bush", many(6, s += 10, (r, i) -> bush(r, 1.2 + i * 0.22, Mat.OAK_WOOD, i % 3 == 1 ? Mat.AZALEA_LEAVES : Mat.OAK_LEAVES, i % 3 == 2 ? Mat.FLOWERING_AZALEA : Mat.AZALEA_LEAVES)));
    }
+
+   /** The foliage pass's kinds (2026-12-23). */
+   public static final Shape[] SENTINEL, ELDER, CYPRESS, DARK_SPRUCE, DARK_FIR, HAWTHORN, MEADOW_BUSH;
 
    private Trees() {
    }
@@ -538,6 +552,108 @@ public final class Trees {
       }
       if (snow > 0) {
          b.snow(snow);
+      }
+      return new Shape(b, false);
+   }
+
+   /**
+    * A sentinel pine, the tallest tree of the woods round the castle: a straight dark trunk on spreading roots, bare
+    * for half its height but for dead stubs, then whorls of long boughs that each carry a flat pad of needles, the
+    * pads widest a third of the way up the crown and shrinking to a pointed top. Sky shows between the pads.
+    */
+   private static Shape pine(Random rnd, int h, double r0) {
+      B b = new B(rnd);
+      int wood = Mat.SPRUCE_WOOD, leaf = Mat.SPRUCE_LEAVES;
+      double la = b.r() * Math.PI * 2, wa = b.r() * Math.PI * 2, wp = b.r() * 6, lean = 0.01 + 0.02 * b.r();
+      double[] tx = new double[h + 1], tz = new double[h + 1], tr = new double[h + 1];
+      for (int y = 0; y <= h; y++) {
+         double t = y / (double) h, off = lean * h * t * t, wob = 0.7 * Math.sin(t * Math.PI * 1.3 + wp);
+         tx[y] = Math.cos(la) * off + Math.cos(wa) * wob;
+         tz[y] = Math.sin(la) * off + Math.sin(wa) * wob;
+         tr[y] = Math.max(0.5, r0 * (1 - 0.72 * t));
+      }
+      double x0 = tx[0], z0 = tz[0];
+      for (int y = 0; y <= h; y++) {
+         tx[y] -= x0;
+         tz[y] -= z0;
+         b.disc(tx[y], y, tz[y], tr[y] + (y < 3 ? 0.9 - 0.3 * y : 0), wood);
+      }
+      for (int y = -1; y >= -4; y--) {
+         b.disc(0, y, 0, r0, wood);
+      }
+      int roots = 5;
+      for (int k = 0; k < roots; k++) {
+         double a = k * Math.PI * 2 / roots + (b.r() - 0.5) * 0.6, len = r0 + 2 + b.r() * 2;
+         for (double d = r0 - 0.5; d <= r0 + len; d += 0.5) {
+            int x = (int) Math.round(Math.cos(a) * d), z = (int) Math.round(Math.sin(a) * d);
+            int y = (int) Math.floor(2 - (d - r0 + 0.5) * 3.5 / len);
+            b.hard(x, y, z, wood);
+            b.hard(x, y - 1, z, wood);
+         }
+      }
+      int first = (int) Math.round(h * (0.46 + 0.1 * b.r()));
+      // the bare trunk keeps the stubs of the boughs it has shed, the highest still with a tuft
+      for (int y = Math.max(5, h / 5); y < first - 2; y += 3 + rnd.nextInt(3)) {
+         double a = b.r() * Math.PI * 2, len = 1.6 + b.r() * 1.8;
+         double ex = tx[y] + Math.cos(a) * (tr[y] + len), ez = tz[y] + Math.sin(a) * (tr[y] + len);
+         b.limb(tx[y], y, tz[y], ex, y + 0.6, ez, 0.5, 0.5, wood);
+         if (y > first - 9 && b.r() < 0.6) {
+            b.cluster(ex, y + 1.2, ez, 1.7, 1.0, leaf, leaf, 0);
+         }
+      }
+      double az = b.r() * 6, longest = 3.2 + h * 0.15;
+      for (int y = first; y <= h - 2; y += 3) {
+         double f = (y - first) / (double) (h - first);
+         double len = longest * (0.55 + 0.45 * Math.sin(Math.PI * Math.min(1, f * 1.15 + 0.2))) * (1 - 0.6 * f);
+         int n = f < 0.75 ? 3 + rnd.nextInt(2) : 2;
+         az += 1.1 + b.r();
+         for (int i = 0; i < n; i++) {
+            double a = az + i * Math.PI * 2 / n + (b.r() - 0.5) * 0.6, l = len * (0.78 + 0.44 * b.r()), rise = l * (0.08 + 0.3 * f);
+            double ex = tx[y] + Math.cos(a) * l, ey = y + rise, ez = tz[y] + Math.sin(a) * l;
+            b.limb(tx[y], y, tz[y], ex, ey, ez, Math.max(0.5, tr[y] * 0.5), 0.5, wood);
+            double pad = 1.9 + 0.2 * l;
+            b.cluster(ex, ey + 0.7, ez, pad, 1.3, leaf, leaf, 0);
+            if (l > 4.5) {
+               b.cluster((tx[y] + ex) / 2, y + rise / 2 + 0.9, (tz[y] + ez) / 2, pad * 0.8, 1.1, leaf, leaf, 0);
+            }
+         }
+      }
+      b.cluster(tx[h], h - 0.5, tz[h], 2.3, 2.2, leaf, leaf, 0);
+      b.soft((int) Math.round(tx[h]), h + 2, (int) Math.round(tz[h]), leaf);
+      b.soft((int) Math.round(tx[h]), h + 3, (int) Math.round(tz[h]), leaf);
+      b.droop(0.2, 1);
+      return new Shape(b, false);
+   }
+
+   /**
+    * An avenue cypress: one dark flame of foliage on a hidden trunk, narrow at the foot, widest a third of the way
+    * up and drawn out to a point, its surface twisting so light and shadow run up it.
+    */
+   private static Shape spire(Random rnd, int h, double maxR) {
+      B b = new B(rnd);
+      for (int y = -3; y <= h - 6; y++) {
+         b.hard(0, y, 0, Mat.SPRUCE_WOOD);
+      }
+      double phase = b.r() * 6, twist = 0.5 + 0.4 * b.r();
+      int lobes = 3 + rnd.nextInt(2);
+      for (int y = 1; y <= h; y++) {
+         double t = (y - 1) / (double) (h - 1);
+         // never thinner than hides the trunk, until the tip
+         double r = Math.max(y >= 2 && y <= h - 5 ? 1.5 : y > h - 5 && y <= h - 3 ? 1.0 : 0.6, maxR * Math.pow(Math.sin(Math.PI * Math.pow(t, 0.6)), 0.75));
+         if (y >= h - 1) {
+            b.soft(0, y, 0, Mat.SPRUCE_LEAVES);
+            continue;
+         }
+         int n = (int) Math.ceil(r);
+         for (int dx = -n; dx <= n; dx++) {
+            for (int dz = -n; dz <= n; dz++) {
+               double d = Math.sqrt(dx * dx + dz * dz);
+               double rim = r * (0.8 + 0.2 * Math.cos(lobes * Math.atan2(dz, dx) + phase + y * twist));
+               if (d <= Math.max(1.0, rim) && (d < 1.2 || d < rim - 0.8 || b.r() > 0.12)) {
+                  b.soft(dx, y, dz, Mat.SPRUCE_LEAVES);
+               }
+            }
+         }
       }
       return new Shape(b, false);
    }
