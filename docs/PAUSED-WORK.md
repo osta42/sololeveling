@@ -31,6 +31,7 @@ The owner stopped every session and test on 2026-12-23 ("end every test and sess
 4. Recheck placement after the interior redesign, and follow its per-room list.
 
 ## 3. Mountains, meadow and foliage ("Redesign Hollow Crown mountains and meadow", branch `claude/crown-mountains-meadow-996490`)
+**Now part of queue number three, `docs/MEADOW_VALLEY_BRIEF.md`.** Its larch change must stay out of the mountains.
 **State:** the foliage pass is pushed as `c5c1ddd`. Not merged or installed; needs a new world. It is also numbered 0.12.0, the same number as the different build installed from `castle-1`, so it needs a new number at the merge.
 - Backed up as `ede5afb` on the same branch (WIP, compiles): `Trees.java` (fix for thin firs with a bare trunk and floating tip; also changes the golden larches; not seen in game), `HANDOFF.md`, `docs/PROGRESS-LOG.md`.
 
@@ -40,6 +41,7 @@ The owner stopped every session and test on 2026-12-23 ("end every test and sess
 3. Merge when the owner says.
 
 ## 4. Meadow terrain and vegetation overhaul ("Hollow Crown meadow and castle overhaul")
+**Replaced by queue number three, `docs/MEADOW_VALLEY_BRIEF.md`.** The form is no longer needed.
 **State:** nothing built. Waiting for the owner to fill in the form: https://claude.ai/artifact/2ReLmPbn8dJsZ1T4q4E5bG
 - In: meadow terrain and vegetation; the circular path round the castle goes.
 - Out: ruins, the Greywaste, the Citadel.

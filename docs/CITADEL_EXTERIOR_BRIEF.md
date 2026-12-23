@@ -14,7 +14,7 @@ It should be impressive from far away, recognisable at medium range and exceptio
 - Roof shapes, pitch and profiles; spire places and heights.
 - Window places and approximate sizes.
 - The causeway's ends, route, width (11) and length (about 90).
-- The rock's position, its approximate size (192 by 200) and the castle floor 20 above the meadow. The waterfall on the east face, its pool and brook.
+- The rock's position, its approximate size (192 by 200) and the castle floor 20 above the meadow. The waterfall on the east face and its pool. (The brook beyond the pool goes: the owner wants no water in the valley, `docs/MEADOW_VALLEY_BRIEF.md`.)
 - No new towers, wings, walls, buildings or large masses. No new spires.
 - Interiors, bosses and their places, gameplay coordinates, and every other system.
 
@@ -164,4 +164,4 @@ The rules in `docs/CITADEL_SESSIONS.md` apply here too: own worktree and branch,
 The lead names each session's files once the split exists. The result needs a new world, so install it together with the interior.
 
 ## 19. Not in this job
-The meadow: number three in the queue, with its own prompt. This job stops at the foot of the rock and the causeway's south end.
+The meadow: number three in the queue (`docs/MEADOW_VALLEY_BRIEF.md`). This job stops at the foot of the rock and the causeway's south end.
