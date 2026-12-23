@@ -178,9 +178,12 @@ final class ResearchRooms {
 
    // ---- floors ----
 
-   /** The block a room stands on, or null for the wing's plain boards. Called for the storey `k` that stands on it. */
-   static BlockState floor(Citadel.Block b, int x, int z, int k) {
+   /** The block a room stands on, or null for the wing's plain boards. `k` is the storey that stands on it; above the last one it is the ceiling, left plain. */
+   static BlockState floor(Citadel.Block b, int x, int z, int ax, int k) {
       int id = b.id(), odd = x + z & 1;
+      if (k >= (id == Citadel.D ? 4 : id == Citadel.E ? 3 : 2)) {
+         return null;
+      }
       if (x <= 34) {
          // corridors: a border and a pattern of their own on each storey
          boolean edge = x == 30 || x == 34;

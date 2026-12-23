@@ -281,6 +281,14 @@ final class Citadel {
          keep(chunk, x, z, rho);
          return;
       }
+      beside(chunk, x, z, t, skirt);
+      if (rho <= 30) {
+         outwork(chunk, x, z, rho); // the keep's own masonry standing out over its neighbours
+      }
+   }
+
+   /** The parts round the keep: the apse, the wings, the glass garden, the open ground. */
+   private static void beside(ChunkAccess chunk, int x, int z, double t, Tower skirt) {
       double apse = rho(x, z + 34);
       if (apse <= 14) {
          apse(chunk, x, z, apse);
