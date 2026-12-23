@@ -686,7 +686,7 @@ final class Citadel {
             bay &= !clock;
             boolean turretDoor = diagonal && off <= 1 && level == 96 && hh >= 1 && hh <= 3;
             if (h < open) {
-               state = h == level ? POLISHED : AIR;
+               state = h == next ? POLISHED : AIR;
             } else if (turretDoor) {
                state = AIR;
             } else if (clock && outer && dial <= 5.6) {
@@ -704,10 +704,10 @@ final class Citadel {
             state = h == level + 1 || h == next - 1 ? CARVED : PILLAR;
          } else if (h <= TIER1 && h >= 77 && rho > 17) {
             state = stone(x, F + h, z, 0);
-         } else if (h == level) {
-            boolean stairWell = level == 24 && Math.abs(x) >= 6 && Math.abs(x) <= 11 && z >= 19;
-            boolean spiralWell = (level == 120 || level == 136) && hole <= 3.6 && rho <= 10;
-            state = stairWell || spiralWell ? null : level == 96 || level == 64 ? ((int) rho % 5 == 4 ? TRIM : (x + z & 1) == 0 ? POLISHED : TILE) : DARK_PLANKS;
+         } else if (h == next) {
+            boolean stairWell = next == 24 && Math.abs(x) >= 6 && Math.abs(x) <= 11 && z >= 19;
+            boolean spiralWell = (next == 120 || next == 136) && hole <= 3.6 && rho <= 10;
+            state = stairWell || spiralWell ? null : next == 96 || next == 64 ? ((int) rho % 5 == 4 ? TRIM : (x + z & 1) == 0 ? POLISHED : TILE) : DARK_PLANKS;
          } else if (level >= 96 && level < 136 && hole <= 3.6 && rho <= 10) {
             state = null;
          } else if (level == 96 && hole <= 4.7) {
@@ -781,8 +781,8 @@ final class Citadel {
             int off = lat >= 100 ? lat - 100 : lat;
             boolean window = off <= 1 && h >= level + 3 && h <= Math.min(next - 3, level + 20) && dz < 6;
             state = window ? (rho > 13 ? stained(x, F + h, z) : AIR) : rho > 13 && h == eave ? TRIM : rho > 13 && h == eave - 4 ? AMETHYST : stone(x, F + h, z, 0);
-         } else if (h == level) {
-            state = level == 64 ? ((x + z & 1) == 0 ? POLISHED : TILE) : DARK_PLANKS;
+         } else if (h == next) {
+            state = next == 64 ? ((x + z & 1) == 0 ? POLISHED : TILE) : DARK_PLANKS;
          } else {
             state = CitadelRooms.apse(x, dz, rho, level, h - level);
          }

@@ -223,6 +223,12 @@ public final class Shots {
          new View("camp-real-4-rise", 0, 0, 0, false, 0, 0), new View("camp-real-5-ride", 0, 0, 0, false, 0, 0), new View("camp-real-6-rode", 0, 0, 0, false, 0, 0),
          // our other mods in the whole pack: -Ponly=mods-real (Saint's Dragons summoned and ridden, Arcane Glow at night)
          new View("mods-real-1-dragons", 0, 0, 0, false, 0, 0), new View("mods-real-2-ride", 0, 0, 0, false, 0, 0), new View("mods-real-3-glow", 0, 0, 0, false, 0, 0),
+         new View("boss-1-causeway-a", 0, 0, 0, false, 0, 0), new View("boss-1-causeway-b", 0, 0, 0, false, 0, 0),
+         new View("boss-2-courtyard-a", 0, 0, 0, false, 0, 0), new View("boss-2-courtyard-b", 0, 0, 0, false, 0, 0),
+         new View("boss-3-hall-a", 0, 0, 0, false, 0, 0), new View("boss-3-hall-b", 0, 0, 0, false, 0, 0),
+         new View("boss-4-library-a", 0, 0, 0, false, 0, 0), new View("boss-4-library-b", 0, 0, 0, false, 0, 0),
+         new View("boss-5-chapel-a", 0, 0, 0, false, 0, 0), new View("boss-5-chapel-b", 0, 0, 0, false, 0, 0),
+         new View("boss-6-throne-a", 0, 0, 0, false, 0, 0), new View("boss-6-throne-b", 0, 0, 0, false, 0, 0),
          new View("spire-fallen", 0, 0, 0, false, 0, 0), new View("raid-entered", 0, 0, 0, false, 0, 0),
          new View("raid-cleared", 0, 0, 0, false, 0, 0)};
 
@@ -282,6 +288,18 @@ public final class Shots {
       "camp-real-5-ride", new String[]{"gamemode creative @p", "execute at @p run summon minecraft:horse ~1 ~ ~ {Tame:1b,SaddleItem:{id:\"minecraft:saddle\",count:1}}",
          "execute at @p run ride @p mount @e[type=minecraft:horse,limit=1,sort=nearest]", "camp where @p 0", "camp travel @p 1"},
       "camp-real-6-rode", new String[]{"camp where @p 0"},
+      "boss-1-causeway-a", new String[]{"difficulty normal", "gamerule doMobSpawning false", "weather clear", "time set 11400", "gamemode survival @p", "effect give @p minecraft:resistance infinite 4 true", "execute at @p run tp @e[type=!minecraft:player,distance=..300] ~ -500 ~", "execute in minecraft:overworld run tp @p 0.5 107 194.5 180 -12"},
+      "boss-1-causeway-b", new String[]{"execute in minecraft:overworld run tp @p 0.5 107 194.5 180 -12", "execute in minecraft:overworld run summon cataclysm:ignis 0.5 113 170.5 {NoAI:1b,PersistenceRequired:1b,Rotation:[0f,0f]}"},
+      "boss-2-courtyard-a", new String[]{"difficulty normal", "gamerule doMobSpawning false", "weather clear", "time set 11400", "gamemode survival @p", "effect give @p minecraft:resistance infinite 4 true", "execute at @p run tp @e[type=!minecraft:player,distance=..300] ~ -500 ~", "execute in minecraft:overworld run tp @p 6.5 121 88.5 166 -8"},
+      "boss-2-courtyard-b", new String[]{"execute in minecraft:overworld run tp @p 6.5 121 88.5 166 -8", "execute in minecraft:overworld run summon legendary_monsters:posessed_paladin 0.5 121 58.5 {NoAI:1b,PersistenceRequired:1b,Rotation:[0f,0f]}"},
+      "boss-3-hall-a", new String[]{"difficulty normal", "gamerule doMobSpawning false", "weather clear", "time set 11400", "gamemode survival @p", "effect give @p minecraft:resistance infinite 4 true", "execute at @p run tp @e[type=!minecraft:player,distance=..300] ~ -500 ~", "execute in minecraft:overworld run tp @p 0.5 121 17.5 180 -8"},
+      "boss-3-hall-b", new String[]{"execute in minecraft:overworld run tp @p 0.5 121 17.5 180 -8", "execute in minecraft:overworld run summon cataclysm:aptrgangr 0.5 121 -7.5 {NoAI:1b,PersistenceRequired:1b,Rotation:[0f,0f]}"},
+      "boss-4-library-a", new String[]{"difficulty normal", "gamerule doMobSpawning false", "weather clear", "time set 11400", "gamemode survival @p", "effect give @p minecraft:resistance infinite 4 true", "execute at @p run tp @e[type=!minecraft:player,distance=..300] ~ -500 ~", "execute in minecraft:overworld run tp @p 0.5 145 13.5 180 -8"},
+      "boss-4-library-b", new String[]{"execute in minecraft:overworld run tp @p 0.5 145 13.5 180 -8", "execute in minecraft:overworld run summon legendary_monsters:fractured_apostle 0.5 145 -10.5 {NoAI:1b,PersistenceRequired:1b,Rotation:[0f,0f]}"},
+      "boss-5-chapel-a", new String[]{"difficulty normal", "gamerule doMobSpawning false", "weather clear", "time set 11400", "gamemode survival @p", "effect give @p minecraft:resistance infinite 4 true", "execute at @p run tp @e[type=!minecraft:player,distance=..300] ~ -500 ~", "execute in minecraft:overworld run tp @p 0.5 185 16.5 180 -8"},
+      "boss-5-chapel-b", new String[]{"execute in minecraft:overworld run tp @p 0.5 185 16.5 180 -8", "execute in minecraft:overworld run summon legendary_monsters:withered_abomination 0.5 185 -14.5 {NoAI:1b,PersistenceRequired:1b,Rotation:[0f,0f]}"},
+      "boss-6-throne-a", new String[]{"difficulty normal", "gamerule doMobSpawning false", "weather clear", "time set 11400", "gamemode survival @p", "effect give @p minecraft:resistance infinite 4 true", "execute at @p run tp @e[type=!minecraft:player,distance=..300] ~ -500 ~", "execute in minecraft:overworld run tp @p 0.5 217 16.5 180 -6"},
+      "boss-6-throne-b", new String[]{"execute in minecraft:overworld run tp @p 0.5 217 16.5 180 -6", "execute in minecraft:overworld run summon cataclysm:maledictus 0.5 217 7.5 {NoAI:1b,PersistenceRequired:1b,Rotation:[0f,0f]}"},
       "spire-fallen", new String[]{"give @p minecraft:diamond 5", "gamemode survival @p", "kill @p"},
       "raid-entered", new String[]{"gamemode creative @p", "system spire leave @p", "system raid @p entrance dungeons_arise:shiraz_palace 3 4 1 true", "system raid @p enter"},
       "raid-cleared", new String[]{"system raid @p progress 10 100", "system raid @p clear"});
