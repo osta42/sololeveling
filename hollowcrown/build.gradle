@@ -18,6 +18,7 @@ neoForge {
             type = 'gameTestServer' // needs no EULA file
             gameDirectory = project.file('run/proof')
             systemProperty 'hollowcrown.proof', 'true'
+            systemProperty 'hollowcrown.proof.sites', (project.findProperty('sites') ?: '').toString()
             systemProperty 'hollowcrown.seed', (project.findProperty('seed') ?: '1').toString()
             jvmArgument '-Xmx6G'
         }
@@ -39,7 +40,7 @@ neoForge {
         // change to the pack.   gradle --offline :hollowcrown:runPackShotsClient -Ponly=camps-pass
         packShotsClient {
             client()
-            gameDirectory = project.file('run/pack')
+            gameDirectory = project.file(project.findProperty('packDir') ?: 'run/pack') // -PpackDir=: one shared copy of the pack for every worktree
             systemProperty 'hollowcrown.shots', 'true'
             systemProperty 'hollowcrown.shots.fps', 'true'
             systemProperty 'hollowcrown.shots.only', (project.findProperty('only') ?: '').toString()

@@ -67,7 +67,10 @@ public final class Proof {
          new Site("valley", 500, 200, true),
          new Site("camp-verdant-mouth", -32, 896, true), // the first built camp (CampBuild)
                   campSite("frost-edge"), campSite("ember-waste"), campSite("frost-mid"), campSite("ember-mid"), campSite("pass-gate"), // one of each size, the steep ones
-         new Site("palace", 150, 150, true));
+         new Site("palace", 150, 150, true),
+         // the Citadel in quarters, and its causeway (128 by 128 each)
+         new Site("citadel-nw", -128, -96, true), new Site("citadel-ne", 0, -96, true),
+         new Site("citadel-sw", -128, 32, true), new Site("citadel-se", 0, 32, true), new Site("citadel-south", -64, 160, true));
 
    @SubscribeEvent
    public void onTick(ServerTickEvent.Post event) {
@@ -103,7 +106,11 @@ public final class Proof {
          line(out, "terrain generator y " + settings.minY() + " to " + (settings.minY() + settings.height()));
       }
       line(out, "site chunks checksum highest-block ms-per-chunk");
+      String only = System.getProperty("hollowcrown.proof.sites", ""); // -Psites=citadel: just those sites, for a quick before and after
       for (Site site : SITES) {
+         if (!site.name.startsWith(only)) {
+            continue;
+         }
          int cx = site.x >> 4, cz = site.z >> 4;
          long hash = 1125899906842597L;
          int highest = Integer.MIN_VALUE;
@@ -141,6 +148,9 @@ public final class Proof {
             }
          }
          line(out, String.format("%s%s %d %016x %d %.1f", site.name, site.ours ? "*" : "", chunks.size(), hash, highest, ms));
+      }
+      if (!only.isEmpty()) {
+         return;
       }
       this.falls(level, out);
       // /locate and explorer maps must point where a structure can really stand: never inside the region

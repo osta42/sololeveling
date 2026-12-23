@@ -550,7 +550,7 @@ public final class Trees {
             }
          }
       }
-      if (snow == 0) {
+      if (snow == 0 && leaf != Mat.OAK_LEAVES) { // never the larches: they are the mountains', and those are locked
          // without snow to hide it, the upper trunk is sheathed in needles right up to the tip (2026-12-23)
          for (int y = bare + (h - bare) / 3; y < h; y++) {
             double t = (y - bare) / (double) (h + 1 - bare);
