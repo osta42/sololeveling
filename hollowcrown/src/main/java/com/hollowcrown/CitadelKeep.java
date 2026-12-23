@@ -289,7 +289,7 @@ final class CitadelKeep {
             return dial > 5.6 ? STYLE.frame().full() : hand ? Masonry.BLACK.full() : null;
          }
       }
-      return Masonry.first(corners(s, x, z, 7, 92, TIER2), Masonry.course(s, 100, STYLE.band(), false), Masonry.arcade(s, -5, 5, 3, 92, 98, QUIET, 1));
+      return Masonry.first(corners(s, x, z, 7, 92, TIER2), Masonry.course(s, 100, STYLE.band(), false), Masonry.arcade(s, -5, 5, 3, 92, 98, STYLE, 1));
    }
 
    /** The top tier, the lantern: a pier at each of its eight corners, the bell openings low, a tall window over them, a deep cornice under the spire. */
