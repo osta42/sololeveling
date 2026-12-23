@@ -58,7 +58,7 @@ The lift stone at 0, -16 has a frame of lighter stone round it and an unseen lig
 ## Faults found in the old castle
 - Both library galleries, both quarters floors and the observation room could not be reached: books, partitions and a carpet closed their doors and the stair hole. Fixed.
 - Two library chests could not be reached. Replaced.
-- Not fixed, for `ext-keep`: the throne room has open sky above the four stair turrets.
+- The throne room had open sky above the four stair turrets. `ext-keep` reports it fixed on their branch; not in this one.
 
 ## Files
 `KeepRooms` sends each floor to `KeepHall`, `KeepLibrary`, `KeepQuarters`, `KeepChapel`, `KeepThrone` or `KeepTop`; `KeepVault` stands alone. Shared: `RoomKit`, `RoomPlan`. Tool: `hollowcrown/tools/room-preview.sh` (`shots`, `walk`, `sum`).
