@@ -60,7 +60,7 @@ Ten rooms are planned as guarded and 24 as quiet; no fights are placed by this w
 ## Corridors and turret
 
 - Corridors (x 30 to 34): a different ceiling, floor and wall dressing on each storey. Timber beams and grey carpet, then copper ribs and pipes, then black arches and violet candles, then a quiet red-carpeted landing.
-- Turret (middle 64, 80): a drying tower for herbs, a brass orrery, and a black stone heart held in chains, one above the other. **It needs the turret patch below.**
+- Turret (middle 64, 80): a drying tower for herbs, a brass orrery, and a black stone heart held in chains, one above the other.
 
 ## My choices, easy to change
 
@@ -69,7 +69,3 @@ Ten rooms are planned as guarded and 24 as quiet; no fights are placed by this w
 - On D's third storey the middle room's corridor door opened onto the side of the stairs, so the room could not be entered. That door is now barricaded from inside, and the way in is the hole the creature broke through to the proving room.
 - On D's fourth storey a small arch joins the study to the private chamber, whose own door has a one-block jump from the stairs.
 - The story is told by objects only. Nothing is written on signs or in books.
-
-## The turret patch
-
-The room floors use the `floor` hook of the shared files. The round turret has no hook yet: `int-east-turret-hook.patch` in the shared notes folder adds one to `CitadelRooms.java` and `CitadelTowers.java`. Without it the turret is empty.
