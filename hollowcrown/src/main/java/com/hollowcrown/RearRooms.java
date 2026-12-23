@@ -109,4 +109,9 @@ final class RearRooms {
       return null;
    }
 
+
+   /** The floor of storey k, or null for the plain one. */
+   static BlockState floor(Citadel.Block b, int x, int z, int ax, int k) {
+      return null;
+   }
 }
