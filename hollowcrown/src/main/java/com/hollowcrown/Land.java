@@ -92,7 +92,8 @@ public final class Land {
       if ((long) x * x + (long) z * z >= (long) VALLEY_GROUND * VALLEY_GROUND) {
          return B_GREYWASTE;
       }
-      if ((long) x * x + (long) z * z > (long) (Region.PALACE + 2) * (Region.PALACE + 2) && Flora.woods(x, z) <= 0.02) {
+      // the castle stands on a meadow of its own (foliage pass, 2026-12-23: green like the valley's, it was autumn gold)
+      if ((long) x * x + (long) z * z <= (long) (Region.PALACE + 2) * (Region.PALACE + 2) || Flora.woods(x, z) <= 0.02) {
          return B_MEADOW; // lush green (owner's form, 2026-12-21), against the woods' autumn gold
       }
       double a = autumn(x, z);
@@ -570,7 +571,8 @@ public final class Land {
       }
       double woods = Flora.woods(x, z);
       double n = Terrain.fbm(x / 9.0, z / 9.0, 82, 2);
-      if (woods > 0.02) {
+      double rich = verge(x, z, r, way);
+      if (woods > 0.02 && rich < 0.15) {
          // forest floor: leaf litter and bare earth in patches under the trees
          int mat = n > 0.28 ? Mat.PODZOL : n < -0.46 ? Mat.COARSE : n > 0.04 && n < 0.1 ? Mat.ROOTED : Mat.GRASS;
          s.set(x, top, z, mat);
@@ -578,58 +580,120 @@ public final class Land {
                : u < 0.241 && mat == Mat.PODZOL ? Mat.RED_MUSHROOM : u < 0.247 ? Mat.SWEET_BERRY : u < 0.2476 ? Mat.PUMPKIN : 0;
          plant(s, x, top + 1, z, mat == Mat.COARSE && plant != 0 ? (u < 0.02 ? Mat.DEAD_BUSH : 0) : plant);
       } else {
-         meadow(s, x, z, top, n, u, woods);
+         meadow(s, x, z, top, n, u, woods, rich);
       }
    }
 
    /**
-    * Open meadow (redesigned 2026-12-21): thick straw-gold grass, and flowers in broad drifts with one colour leading
-    * each meadow: red, blue, white, purple or gold.
+    * Open meadow (redesigned 2026-12-21; foliage pass 2026-12-23): rock on the knolls' crowns, a little bare earth,
+    * and everywhere else something growing. `rich` is above 0 on the verges of the road to the castle's bridge.
     */
-   private static void meadow(Sink s, int x, int z, int top, double n, double u, double woods) {
+   private static void meadow(Sink s, int x, int z, int top, double n, double u, double woods, double rich) {
       // rock breaks through on the knolls' crowns
-      if (Terrain.knoll(x, z) + 0.2 * Terrain.noise(x / 6.0, z / 6.0, 176) > 0.9) {
+      if (rich <= 0 && Terrain.knoll(x, z) + 0.2 * Terrain.noise(x / 6.0, z / 6.0, 176) > 0.9) {
          s.set(x, top, z, n > 0.2 ? Mat.MOSSY_COBBLE : n < -0.25 ? Mat.ANDESITE : Mat.STONE);
          if (u < 0.3) {
             s.set(x, top + 1, z, Mat.MOSS_CARPET);
          }
          return;
       }
-      if (n < -0.62) {
+      if (n < -0.62 && rich <= 0) {
          s.set(x, top, z, Mat.COARSE);
          return;
       }
       s.set(x, top, z, Mat.GRASS);
-      // wildflowers in patches 10 to 40 blocks across, one family to a patch, green between them (owner's form)
-      double patch = Terrain.noise(x / 19.0, z / 19.0, 153) + 0.35 * Terrain.noise(x / 7.0, z / 7.0, 172);
-      double f = unit(x, z, 174);
+      plant(s, x, top + 1, z, meadowPlant(x, z, woods, rich));
+   }
+
+   /**
+    * What grows on one block of meadow turf (foliage pass, 2026-12-23): 0 for nothing, a material, or a tall plant's
+    * lower half negated. The valley's meadows and the castle's own meadow both ask here, so they are one meadow.
+    *
+    * Layers, thickest first: grass of three heights on nearly every block; wildflowers in drifts 10 to 40 blocks
+    * across, seven families, one leading each drift with daisies and a tall kind through it; carpets of fallen
+    * petals; bushes in loose clumps; single flowers sprinkled through the grass between the drifts.
+    *
+    * @param woods Flora.woods here (ferns thicken towards a wood's edge); rich 0 to 1, how much of a flower border
+    *              this is (the verges of the road to the bridge)
+    */
+   public static int meadowPlant(int x, int z, double woods, double rich) {
+      double u = unit(x, z, 151), f = unit(x, z, 174);
+      double patch = Terrain.noise(x / 19.0, z / 19.0, 153) + 0.35 * Terrain.noise(x / 7.0, z / 7.0, 172) + 0.75 * rich;
+      double hue = Terrain.fbm(x / 120.0, z / 120.0, 171, 2) + 0.04 * Terrain.noise(x / 9.0, z / 9.0, 177);
+      if (rich > 0) {
+         hue = 0.45 * Terrain.noise(x / 34.0, z / 34.0, 183); // a border changes colour every few dozen blocks
+      }
       if (patch > 0.36 && f < 0.18 + 0.7 * Terrain.smooth(0.36, 0.85, patch)) {
-         double hue = Terrain.fbm(x / 120.0, z / 120.0, 171, 2) + 0.04 * Terrain.noise(x / 9.0, z / 9.0, 177);
-         double second = Terrain.noise(x / 13.0, z / 13.0, 178);
-         int flower;
-         if (hue < -0.27) {
-            flower = second > 0.25 ? Mat.ORANGE_TULIP : second < -0.4 ? Mat.RED_TULIP : Mat.POPPY;
-         } else if (hue < -0.09) {
-            flower = second > 0.45 ? Mat.OXEYE : Mat.CORNFLOWER;
-         } else if (hue < 0.09) {
-            flower = second > 0.3 ? Mat.AZURE_BLUET : second < -0.45 ? Mat.LILY_VALLEY : Mat.OXEYE;
-         } else if (hue < 0.27) {
-            flower = second > 0.35 && f < 0.12 ? -Mat.LILAC : Mat.ALLIUM;
-         } else {
-            flower = second > 0.35 && f < 0.1 ? -Mat.SUNFLOWER : Mat.DANDELION;
-         }
-         plant(s, x, top + 1, z, flower);
-         return;
+         return flower(x, z, hue, f, rich);
+      }
+      // fallen petals lie in carpets round the pink and white drifts
+      if (hue > -0.09 && hue < 0.18 && Terrain.noise(x / 11.0, z / 11.0, 180) > 0.42 && f < 0.7) {
+         return Mat.of(Mat.PINK_PETALS, (int) (unit(x, z, 184) * 4) | (Terrain.hash(x, z, 185) & 3) << 2);
       }
       // bushes in loose clumps, some in flower
-      if (Terrain.noise(x / 16.0, z / 16.0, 179) > 0.5 && f > 0.72) {
-         s.set(x, top + 1, z, f > 0.93 ? Mat.FLOWERING_AZALEA : f > 0.84 ? Mat.AZALEA_LEAVES : Mat.OAK_LEAVES);
-         return;
+      if (Terrain.noise(x / 16.0, z / 16.0, 179) > 0.45 && f > 0.7) {
+         return f > 0.93 ? Mat.FLOWERING_AZALEA : f > 0.84 ? Mat.AZALEA_LEAVES : Mat.OAK_LEAVES;
       }
-      // foliage 9 of 10: grass of three heights on nearly every block, ferns thickest at the wood's edge
+      // grass of three heights on nearly every block, ferns thickest at the wood's edge and in the damp hollows
       double lee = Terrain.noise(x / 23.0, z / 23.0, 173);
-      double tall = lee > 0.1 ? 0.78 : 0.62;
-      plant(s, x, top + 1, z, u < 0.4 ? Mat.SHORT_GRASS : u < tall ? -Mat.TALL_GRASS : u < (woods > -0.07 ? 0.93 : 0.84) ? Mat.FERN : u < 0.9 ? -Mat.LARGE_FERN : 0);
+      double tall = lee > 0.1 ? 0.76 : 0.6, fern = woods > -0.07 || lee < -0.45 ? 0.9 : 0.82;
+      if (u < 0.36) {
+         return Mat.SHORT_GRASS;
+      }
+      if (u < tall) {
+         return -Mat.TALL_GRASS;
+      }
+      if (u < fern) {
+         return Mat.FERN;
+      }
+      if (u < 0.9) {
+         return -Mat.LARGE_FERN;
+      }
+      if (u < 0.965) {
+         // single flowers through the grass, whatever the meadow's colour
+         int k = Terrain.hash(x, z, 186) % 6;
+         return k == 0 ? Mat.DANDELION : k == 1 ? Mat.OXEYE : k == 2 ? Mat.CORNFLOWER : k == 3 ? Mat.POPPY : k == 4 ? Mat.AZURE_BLUET : Mat.ALLIUM;
+      }
+      return 0;
+   }
+
+   /** One flower of a drift: the family by `hue`, its kinds in patches, daisies through all of them, the tall kind sparingly. */
+   private static int flower(int x, int z, double hue, double f, double rich) {
+      double second = Terrain.noise(x / 13.0, z / 13.0, 178);
+      boolean high = f < 0.07 + 0.16 * rich; // the tall kind stands over the drift
+      if (unit(x, z, 187) < 0.09) {
+         return Mat.OXEYE;
+      }
+      if (hue < -0.33) {
+         return high ? -Mat.ROSE_BUSH : second < -0.3 ? Mat.RED_TULIP : Mat.POPPY;
+      }
+      if (hue < -0.21) {
+         return second > 0.1 ? Mat.ORANGE_TULIP : second < -0.45 ? Mat.DANDELION : Mat.POPPY;
+      }
+      if (hue < -0.09) {
+         return second > 0.45 ? Mat.AZURE_BLUET : Mat.CORNFLOWER;
+      }
+      if (hue < 0.04) {
+         return second > 0.3 ? Mat.AZURE_BLUET : second < -0.45 ? Mat.LILY_VALLEY : second < -0.1 ? Mat.WHITE_TULIP : Mat.OXEYE;
+      }
+      if (hue < 0.16) {
+         return high ? -Mat.PEONY : second > 0.35 ? Mat.WHITE_TULIP : Mat.PINK_TULIP;
+      }
+      if (hue < 0.28) {
+         return high ? -Mat.LILAC : second > 0.5 ? Mat.CORNFLOWER : Mat.ALLIUM;
+      }
+      return high ? -Mat.SUNFLOWER : second > 0.45 ? Mat.ORANGE_TULIP : Mat.DANDELION;
+   }
+
+   /**
+    * How much of a flower border a column is, 0 to 1: the verges of the road that runs from the south up to the
+    * castle's bridge, from the road's kerb out to about nine blocks, fading away 480 blocks from the castle.
+    */
+   static double verge(int x, int z, double r, double way) {
+      if (z <= 0 || Math.abs(x) > 0.8 * z || r > 480 || way < 3.4 || way > 9.5) {
+         return 0;
+      }
+      return (1 - Terrain.smooth(5.5, 9.5, way + 1.5 * Terrain.noise(x / 9.0, z / 9.0, 188))) * (1 - Terrain.smooth(400, 480, r));
    }
 
    /**

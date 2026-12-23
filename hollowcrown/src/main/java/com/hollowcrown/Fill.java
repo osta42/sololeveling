@@ -53,7 +53,7 @@ public final class Fill {
             throw new IllegalStateException("Hollow Crown: no block called " + Mat.BLOCK[id]);
          }
          BlockState base = block.defaultBlockState();
-         int kind = Mat.KIND[id], n = kind == Mat.PILLAR ? 3 : kind == Mat.SNOW_LAYER || kind == Mat.LIQUID ? 9 : kind == Mat.VINE ? 32 : kind == Mat.FENCE ? 16 : 1;
+         int kind = Mat.KIND[id], n = kind == Mat.PILLAR ? 3 : kind == Mat.SNOW_LAYER || kind == Mat.LIQUID ? 9 : kind == Mat.VINE ? 32 : kind == Mat.FENCE || kind == Mat.PETALS ? 16 : 1;
          STATES[id] = new BlockState[n];
          for (int v = 0; v < n; v++) {
             BlockState state = base;
@@ -67,6 +67,8 @@ public final class Fill {
                      .setValue(VineBlock.SOUTH, (v & Mat.SOUTH) != 0).setValue(VineBlock.WEST, (v & Mat.WEST) != 0).setValue(VineBlock.UP, (v & Mat.UP) != 0);
                case Mat.FENCE -> state = base.setValue(CrossCollisionBlock.NORTH, (v & Mat.NORTH) != 0).setValue(CrossCollisionBlock.EAST, (v & Mat.EAST) != 0)
                      .setValue(CrossCollisionBlock.SOUTH, (v & Mat.SOUTH) != 0).setValue(CrossCollisionBlock.WEST, (v & Mat.WEST) != 0);
+               case Mat.PETALS -> state = base.setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.FLOWER_AMOUNT, 1 + (v & 3))
+                     .setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING, Direction.from2DDataValue(v >> 2));
                case Mat.LOWER -> state = base.setValue(DoublePlantBlock.HALF, DoubleBlockHalf.LOWER);
                case Mat.UPPER -> state = base.setValue(DoublePlantBlock.HALF, DoubleBlockHalf.UPPER);
                default -> {
