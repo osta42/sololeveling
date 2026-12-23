@@ -8,10 +8,10 @@ v 01-citadel-afar -430 330 70 0 0 10
 v 02-from-causeway 0 212 9 0 330 4
 v 03-meadow-looking-in 215 235 8 0 20 -8
 v 04-old-ring-300 -250 -215 32 -420 -330 14
-v 05-avenue 12 440 6 0 214 0
+v 05-avenue 3 318 8 0 214 0
 v 05b-avenue-above 40 420 34 0 214 14
 v 06-flower-meadow -360 180 5 -460 230 6
-v 07-deep-forest 560 60 3 600 40 -2
+v 07-deep-forest 616 -110 3 590 -170 -8
 v 08-wood-edge -380 -60 6 -470 -130 0
 v 09-tall-trees -120 -400 5 -180 -450 -14
 v 10-hills -520 -20 40 -640 -60 14
@@ -21,8 +21,8 @@ v 12b-lake-east-ground 480 -150 3 540 -200 0
 v 13-lake-south -120 610 46 -60 680 26
 v 14-lake-north -200 -560 46 -260 -500 26
 v 15-lake-west -560 260 46 -480 300 26
-v 16-stream-sink 850 330 14 900 365 10
-v 17-falls-end 190 850 22 250 940 6
+v 16-stream-sink 850 325 44 900 372 36
+v 17-falls-end 238 868 20 190 880 22
 v 18-route-west -640 -20 7 -560 0 4
 v 18-route-north -20 -640 7 0 -560 4
 v 18-route-east 600 20 7 520 0 4
