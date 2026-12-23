@@ -18,6 +18,13 @@ while [ -z "$lock" ]; do
 done
 echo $$ > "$lock/pid"; echo "$(git branch --show-current) $* $(date +%H:%M)" > "$lock/who"
 trap 'rm -f "$lock/pid" "$lock/who"; rmdir "$lock" 2>/dev/null; [ -n "$mover" ] && kill "$mover" 2>/dev/null' EXIT
+# wait for free memory too (the owner may be playing): 10 GB for the whole pack, 6 GB for a light game; after 15 minutes go on
+need=6; case "$*" in *Pack*) need=10 ;; esac
+for i in $(seq 1 60); do
+  free=$(awk '/MemFree/{print int($2/1048576)}' /proc/meminfo)
+  [ "${free:-99}" -ge $need ] && break
+  sleep 15
+done
 case "$*" in *Client*) powershell -NoProfile -ExecutionPolicy Bypass -File "$here/move-window.ps1" -Seconds 900 >/dev/null 2>&1 & mover=$! ;; esac
 gradle="$(ls -d "$HOME"/.gradle/wrapper/dists/gradle-9.2.1-bin/*/gradle-9.2.1/bin/gradle | head -1)"
 "$gradle" --offline "$@"
