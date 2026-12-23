@@ -45,7 +45,7 @@ final class GateRooms {
          int soffit = ax <= 1 ? 8 : ax <= 3 ? 7 : ax == 4 ? 6 : 5;
          if (x == 0 && (z == 109 || z == 113 || z == 119)) {
             // a murder hole: a grate let into the crown, with the dark of the guard hall's floor above it
-            return hh == 8 ? BARS : null;
+            return hh == 9 ? BARS : null;
          }
          if (ax == 5 && pier && !stairDoor) {
             return hh == 1 || hh == 5 ? CAP : hh < 5 ? BLACK : BRICK;

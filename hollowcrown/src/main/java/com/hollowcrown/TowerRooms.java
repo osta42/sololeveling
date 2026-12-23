@@ -69,7 +69,7 @@ final class TowerRooms {
          double r = t.dist(t.x() + px, t.z() + pz);
          return r > wall ? SOLID : at(tower, px, pz, r, wall, h, chest);
       };
-      return join(room, dx, dz, hh);
+      return hh > 12 ? null : join(room, dx, dz, hh);
    }
 
    private static BlockState at(int tower, int dx, int dz, double d, double wall, int hh, double chest) {
@@ -77,6 +77,19 @@ final class TowerRooms {
       double deg = Math.toDegrees(Math.atan2(Math.sin(turn), Math.cos(turn)));
       double p = Math.cos(chest) * dx + Math.sin(chest) * dz, q = -Math.sin(chest) * dx + Math.cos(chest) * dz; // p toward the chest, q round from the stair head
       Direction in = Math.abs(dx) > Math.abs(dz) ? (dx > 0 ? W : E) : dz > 0 ? N : S;
+      if (hh == 12 && d <= wall - 1.3 && tower != 3) {
+         // a tie beam from wall to wall over whatever hangs on a chain
+         for (int i = (int) -wall; i <= wall; i++) {
+            double far = Math.hypot(i, dz);
+            BlockState under = far >= 1.3 && far < wall - 1.3 ? at(tower, i, dz, far, wall, 11, chest) : null;
+            if (under != null && under.is(Blocks.CHAIN)) {
+               return log(Blocks.STRIPPED_DARK_OAK_LOG, Direction.Axis.X);
+            }
+         }
+      }
+      if (hh > 12) {
+         return null;
+      }
       BlockState frame = frame(tower, dx, dz, d, wall, hh, deg, chest, in);
       if (frame != null) {
          return frame.isAir() ? null : frame;
@@ -283,7 +296,7 @@ final class TowerRooms {
             if (big || small) {
                return hh == (big ? 7 : 8) ? (big ? of(Blocks.GOLD_BLOCK) : b > 0 ? of(Blocks.BLUE_TERRACOTTA) : of(Blocks.RED_TERRACOTTA)) : hh > (big ? 7 : 8) && hh <= 12 ? CHAIN : null;
             }
-            return a == 5 && Math.abs(b) == 2 && hh >= 6 && hh <= 12 ? (hh == 6 ? HUNG : CHAIN) : null;
+            return a == 5 && Math.abs(b) == 2 && hh >= 6 && hh <= 9 ? (hh == 6 ? HUNG : CHAIN) : null;
          }
          case 9 -> {
             // perches at three heights, white below them

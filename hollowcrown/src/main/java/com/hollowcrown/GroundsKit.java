@@ -139,11 +139,37 @@ final class GroundsKit {
       return b instanceof CrossCollisionBlock || b instanceof WallBlock || to.canOcclude() && !(b instanceof StairBlock) && !(b instanceof SlabBlock) && !(b instanceof TrapDoorBlock);
    }
 
+   private static boolean lamp(BlockState s) {
+      return s != null && s.getBlock() instanceof net.minecraft.world.level.block.LanternBlock && s.getValue(BlockStateProperties.HANGING);
+   }
+
+   /** A stair upside down gives a lantern nothing to hang from: it needs a link of chain first. */
+   private static boolean under(BlockState s) {
+      return s != null && s.getBlock() instanceof StairBlock;
+   }
+
+   /** Empty spots over a hanging lamp are chain, up to whatever is above, so nothing hangs from the air. */
+   private static BlockState hangers(Raw raw, int x, int z, int hh) {
+      if (lamp(raw.at(x, z, hh + 1)) && under(raw.at(x, z, hh + 2))) {
+         return Citadel.HANGING;
+      }
+      for (int h = hh - 1; h > 0; h--) {
+         BlockState s = raw.at(x, z, h);
+         if (s != null && !s.isAir()) {
+            return lamp(s) || s.is(Blocks.CHAIN) && s.getValue(BlockStateProperties.AXIS) == Direction.Axis.Y ? Citadel.CHAIN : null;
+         }
+      }
+      return null;
+   }
+
    /** Gives fences, bars, panes and low walls the arms they need: the game does not do it for blocks laid by worldgen. */
    static BlockState join(Raw raw, int x, int z, int hh) {
       BlockState state = raw.at(x, z, hh);
       if (state == null) {
-         return null;
+         return hangers(raw, x, z, hh);
+      }
+      if (lamp(state) && under(raw.at(x, z, hh + 1))) {
+         return Citadel.CHAIN;
       }
       Block b = state.getBlock();
       if (b instanceof CrossCollisionBlock) {
