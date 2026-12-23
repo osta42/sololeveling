@@ -167,6 +167,13 @@ final class CitadelTowers {
                set(chunk, x, F + h - 1, z, HANGING);
             }
          }
+         // what the east wing puts in it: storeys of 10, hh 0 is the floor itself
+         for (int h = 0; h < t.top() - 8; h++) {
+            BlockState inside = CitadelRooms.turret(dx, dz, d, wall, h / 10, h % 10);
+            if (inside != null) {
+               set(chunk, x, F + h, z, inside);
+            }
+         }
          return;
       }
       int to = t.top() - 12;

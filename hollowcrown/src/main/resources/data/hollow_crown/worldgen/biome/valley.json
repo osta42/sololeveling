@@ -4,11 +4,11 @@
   "downfall": 0.5,
   "effects": {
     "sky_color": 8103167,
-    "fog_color": 13615264,
+    "fog_color": 12834522,
     "water_color": 4159204,
     "water_fog_color": 329011,
-    "grass_color": 15840554,
-    "foliage_color": 16765471,
+    "grass_color": 7649348,
+    "foliage_color": 8174408,
     "mood_sound": { "sound": "minecraft:ambient.cave", "tick_delay": 6000, "block_search_extent": 8, "offset": 2.0 }
   },
   "spawners": {
