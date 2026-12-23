@@ -78,6 +78,7 @@ public final class Shots {
          look("castle-from-inside", -200, 10, 40, -296, 135, 0),
          look("castle-above", -470, 130, -130, -296, 130, -10),
          look("castle-spire", -175, 40, 95, 0, 180, 0),
+         look("citadel-meadow-south", 40, 10, 250, 0, 130, 60), look("citadel-meadow-brook", 215, 14, 50, 100, 112, 19), look("citadel-meadow-sw", -170, 35, 190, 0, 135, 30), look("citadel-meadow-ne", 180, 40, -170, 0, 135, 0), look("citadel-meadow-foot", 125, 8, 125, 60, 112, 60), look("citadel-meadow-road", 228, 6, -40, 232, 102, 60),
          look("citadel-wall-west", -102, 30, 40, -70, 136, 62), look("citadel-wall-east", 98, 28, 46, 70, 136, 62), look("citadel-wall-close", -82, 25, 82, -75, 128, 62), look("citadel-wall-north", -40, 34, -75, -40, 140, -40),
          look("citadel-front", 0, 45, 255, 0, 195, 30),
          look("citadel-far", -230, 60, 265, 0, 190, 20),
