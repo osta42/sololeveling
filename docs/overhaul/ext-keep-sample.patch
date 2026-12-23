@@ -1,0 +1,140 @@
+diff --git a/hollowcrown/src/main/java/com/hollowcrown/CitadelTowers.java b/hollowcrown/src/main/java/com/hollowcrown/CitadelTowers.java
+index 8dcc401..451bc3f 100644
+--- a/hollowcrown/src/main/java/com/hollowcrown/CitadelTowers.java
++++ b/hollowcrown/src/main/java/com/hollowcrown/CitadelTowers.java
+@@ -89,6 +89,16 @@ final class CitadelTowers {
+ 
+    /** The gallery under a big tower's spire: a ring standing one block out from the wall, carried on corbels. */
+    static void gallery(ChunkAccess chunk, int x, int z, Tower t) {
++      if (t.round()) {
++         for (int h = t.top() - 6; h <= t.top(); h++) {
++            Masonry.Spot s = Masonry.round(x - t.x(), z - t.z(), h, t.r(), 8);
++            BlockState state = Masonry.first(Masonry.cornice(s, t.top() - 3, 1, Masonry.TOWER), h == t.top() ? Masonry.TOWER.band().full() : h > t.top() - 3 ? Masonry.GREY.full() : null);
++            if (state != null) {
++               set(chunk, x, F + h, z, state);
++            }
++         }
++         return;
++      }
+       for (int h = t.top() - 6; h <= t.top(); h++) {
+          BlockState state = h == t.top() - 6 ? ((x + z & 1) == 0 ? CARVED : null) : h == t.top() - 5 || h == t.top() ? TRIM : h == t.top() - 2 ? AMETHYST : stone(x, F + h, z, 0.7);
+          if (state != null) {
+@@ -102,6 +112,15 @@ final class CitadelTowers {
+       if (built(x, z)) {
+          return;
+       }
++      if (t.round()) {
++         for (int h = 0; h <= t.top() - 7; h++) {
++            BlockState state = great(Masonry.round(x - t.x(), z - t.z(), h, t.r(), 8), x, z, t);
++            if (state != null && !state.isAir()) {
++               set(chunk, x, F + h, z, state);
++            }
++         }
++         return;
++      }
+       boolean rib = hip(x - t.x(), z - t.z(), Math.hypot(x - t.x(), z - t.z()));
+       for (int h = 0; h <= t.top() - 7; h++) {
+          boolean band = h >= 20 && h % 20 == 0 && h < t.top() - 10;
+@@ -113,7 +132,24 @@ final class CitadelTowers {
+       }
+    }
+ 
+-   /** The height (above the ground floor) up to which a tower's wall opens into the rooms beside it at a column; 0 if it does not. */
++/** A great round tower's face: eight fields between stepped ribs, a small arched table under every band, a framed slit in each field. */
++static BlockState great(Masonry.Spot s, int x, int z, Tower t) {
++   Masonry.Style style = Masonry.TOWER;
++   int stage = Math.floorDiv(s.h() - 1, 20), band = Math.min(stage * 20 + 20, t.top() - 7), slit = Math.floorDiv(s.h(), 10) * 10;
++   BlockState body = Masonry.body(style, x, F + s.h(), z, s.h(), t.top());
++   if (s.side() >= 5) {
++      int end = s.out() == 1 ? t.top() - 7 : 41, down = end - s.h();
++      return s.out() > 2 || down < 0 ? null : s.out() == 0 ? body : down == 0 ? style.band().slab() : down == 1 ? style.band().full() : down % 20 == 6 ? Masonry.SMOOTH.full() : body;
++   }
++   BlockState plinth = Masonry.plinth(s, 5, 2);
++   if (plinth != null) {
++      return plinth;
++   }
++   BlockState window = s.h() > 6 && s.h() < t.top() - 8 ? Masonry.window(s, new Masonry.Bay(0, 1, slit + 3, slit + 6), style, 1) : null;
++   return Masonry.first(window, Masonry.course(s, band, style.band(), true), Masonry.span(s, 4, band - 2, style, body));
++}
++
++/** The height (above the ground floor) up to which a tower's wall opens into the rooms beside it at a column; 0 if it does not. */
+    static int opensInto(int x, int z, int h) {
+       double rho = rho(x, z);
+       if (rho <= 25 || rho <= 19.5 && h > TIER1) {
+@@ -155,11 +191,15 @@ final class CitadelTowers {
+             boolean frame = slitColumn && deep && h > 6 && (hh == 2 || hh == 7) && h < t.top() - 8;
+             BlockState state = keepDoor || merge ? AIR : slit ? (deep ? AIR : stained(x, F + h, z)) : frame ? TRIM : edge && h == t.top() - 6 ? AMETHYST
+                   : edge && (h == t.top() - 3 || h == t.top() - 9) ? TRIM : stone(x, F + h, z, h > t.top() - 4 ? 0.7 : 0);
+-            set(chunk, x, F + h, z, state);
+-         }
+-         return;
++      if (t.round() && edge && opens == 0 && !slit) {
++         BlockState piece = h > t.top() - 7 ? null : great(Masonry.round(dx, dz, h, t.r(), 8), x, z, t);
++         state = piece != null && !piece.isAir() ? piece : Masonry.body(Masonry.TOWER, x, F + h, z, h, t.top());
+       }
+-      set(chunk, x, F, z, POLISHED);
++      set(chunk, x, F + h, z, state);
++   }
++   return;
++}
++set(chunk, x, F, z, POLISHED);
+       if (t.kind() == ROOMS) {
+          for (int h = 10; h <= t.top() - 8; h += 10) {
+             set(chunk, x, F + h, z, PLANKS);
+diff --git a/hollowcrown/src/main/java/com/hollowcrown/CitadelWings.java b/hollowcrown/src/main/java/com/hollowcrown/CitadelWings.java
+index aa41ae7..9a580b5 100644
+--- a/hollowcrown/src/main/java/com/hollowcrown/CitadelWings.java
++++ b/hollowcrown/src/main/java/com/hollowcrown/CitadelWings.java
+@@ -116,10 +116,15 @@ final class CitadelWings {
+             } else if (airy && bay && outer && (hh == 2 || hh == head + 1) && hh < tall) {
+                state = TRIM;
+             } else if (airy && bay && hh >= 3 && hh <= Math.max(7, tall - 4) && hh < tall) {
+-               state = outer ? AIR : tall > 12 ? stained(x, F + h, z) : STAINED[0]; // set back one block: a deep reveal
++               state = outer ? AIR : tall > 12 ? stained(x, F + h, z) : wing(b.id()) ? Masonry.smoke(hh - 3, 5) : STAINED[0]; // set back one block: a deep reveal
+             } else {
+                state = outer && h == next ? TRIM : stone(x, F + h, z, 0);
+             }
++            if (wing(b.id()) && outer && !corner && airy) {
++               Direction in = ox < 0 ? Direction.EAST : ox > 0 ? Direction.WEST : oz < 0 ? Direction.SOUTH : Direction.NORTH;
++               BlockState piece = front(Masonry.straight(Math.floorMod(along, 6), h, 0, in), x, z, b.eave());
++               state = piece != null ? piece : state == AIR ? AIR : Masonry.body(Masonry.WING, x, F + h, z, h, b.eave());
++            }
+          } else if (stair > 0) {
+             state = h < stair ? stone(x, F + h, z, 0) : h == stair ? STEP.setValue(StairBlock.FACING, Direction.NORTH) : null;
+          } else if (wing(b.id())) {
+@@ -308,12 +313,34 @@ final class CitadelWings {
+       return null;
+    }
+ 
+-   /** What stands out from an outer wall: stepped buttresses, plinth, sills and hoods, cornice. */
++/** A wing's front, one bay of six: a stepped buttress, a framed pair of lights to each storey, a course at every floor, a cornice. */
++static BlockState front(Masonry.Spot s, int x, int z, int eave) {
++   Masonry.Style style = Masonry.WING;
++   int level = Math.min(Math.floorDiv(s.h() - 1, 10) * 10, eave - 10), storey = level / 10;
++   Masonry.Bay bay = new Masonry.Bay(3, 2, level + 3, level + 7);
++   return Masonry.first(Masonry.buttress(s, 0, 0, eave - 2, 2, style, Masonry.body(style, x, F + s.h(), z, s.h(), eave)),
++         s.h() < 1 ? null : Masonry.window(s, bay, storey == 1 ? style : style.quiet(), storey == 1 ? 1 : 0), Masonry.plinth(s, 1, 1), Masonry.cornice(s, eave, 1, style),
++         level > 0 ? Masonry.course(s, level, style.band(), false) : null);
++}
++
++/** What stands out from an outer wall: stepped buttresses, plinth, sills and hoods, cornice. */
+    static void facade(ChunkAccess chunk, int x, int z, int[] face) {
+             int eave = face[0], ox = face[3], oz = face[4];
+             Direction in = ox < 0 ? Direction.EAST : ox > 0 ? Direction.WEST : oz < 0 ? Direction.SOUTH : Direction.NORTH;
+             BlockState slope = STEP.setValue(StairBlock.FACING, in), under = slope.setValue(StairBlock.HALF, net.minecraft.world.level.block.state.properties.Half.TOP);
+             boolean pier = Math.floorMod(face[2], 6) == 0;
++            if (Math.abs(x) >= 28 && z > 11) {
++               for (int h = 0; h <= eave; h++) {
++                  BlockState piece = front(Masonry.straight(Math.floorMod(face[2], 6), h, face[1], in), x, z, eave);
++                  if (piece != null && !piece.isAir()) {
++                     set(chunk, x, F + h, z, piece);
++                  }
++               }
++               for (int h = 1; pier && face[1] == 1 && h <= 7; h++) {
++                  set(chunk, x, F + eave - 2 + h, z, Masonry.pinnacle(h, 7, Masonry.WING));
++               }
++               return;
++            }
+             if (face[1] == 2) {
+                // the lower stage of a buttress, weathered back to the upper one
+                int top = Math.max(5, eave / 3);
