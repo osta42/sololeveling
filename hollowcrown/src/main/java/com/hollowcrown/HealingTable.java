@@ -16,11 +16,11 @@ final class HealingTable {
    static void draw(HealingCanvas c, int k) {
       Room north = c.room(36, 83, 27, 10), south = c.room(36, 94, 27, 11);
       if (k == 0) {
-         HealingRooms.walls(c, "cobblestone", "stone_bricks", "stripped_dark_oak_log", "dark_oak_planks", "stone_bricks", "stone_bricks", "calcite", "cracked_stone_bricks");
+         HealingRooms.walls(c, "cobblestone", "stone_bricks", "stripped_dark_oak_log", "dark_oak_planks", "stone_bricks", "stone_bricks", "stone_bricks", "cracked_stone_bricks");
          kitchen(north);
          dining(south);
       } else {
-         HealingRooms.walls(c, "dark_oak_planks", "dark_oak_planks", "stripped_dark_oak_log", "dark_oak_planks", "red_terracotta", "terracotta", "red_terracotta");
+         HealingRooms.walls(c, "dark_oak_planks", "dark_oak_planks", "stripped_dark_oak_log", "dark_oak_planks", "red_terracotta");
          ambassador(north);
          visitor(south);
       }
@@ -39,7 +39,7 @@ final class HealingTable {
       r.rafters(1, 6, "dark_oak_log");
       r.f(0, 8, 9, 26, 8, 9, "stone_brick_stairs s top");
       // the great hearth on the north wall: a brick arch, two fires, a spit, bread ovens beside
-      r.f(5, 1, 0, 17, 9, 0, "bricks", "bricks", "bricks", "granite");
+      r.f(5, 1, 0, 17, 9, 0, "bricks");
       r.f(6, 0, 0, 12, 0, 1, "polished_deepslate");
       r.f(7, 1, 0, 11, 3, 0, "");
       r.f(6, 1, 1, 6, 4, 1, "bricks");
@@ -237,7 +237,7 @@ final class HealingTable {
    private static void ambassador(Room r) {
       for (int u = 0; u < 27; u++) {
          for (int v = 0; v < 10; v++) {
-            r.s(u, 0, v, Math.floorMod(u + v, 3) == 0 ? "stripped_dark_oak_log x" : Math.floorMod(u - v, 3) == 0 ? "mangrove_planks" : "dark_oak_planks");
+            r.s(u, 0, v, v == 1 || v == 8 ? "mangrove_planks" : u % 5 == 1 ? "stripped_dark_oak_log z" : "dark_oak_planks");
          }
       }
       // panelling below, tapestry above, gilded cornice
@@ -315,7 +315,7 @@ final class HealingTable {
       for (int u = 0; u < 27; u++) {
          for (int v = 0; v < 11; v++) {
             boolean by = !tower(u, v) && (tower(u + 1, v) || tower(u, v + 1) || tower(u - 1, v));
-            if (by && !(u >= 11 && u <= 16 && v >= 3)) {
+            if (by && v >= 1 && !(u >= 11 && u <= 16 && v >= 3)) {
                r.f(u, 1, v, u, 5, v, "bookshelf", "bookshelf", "bookshelf", "chiseled_bookshelf n", "spruce_planks");
                r.s(u, 6, v, "dark_oak_slab");
             }
@@ -361,8 +361,8 @@ final class HealingTable {
       r.s(26, 1, 2, "water_cauldron 2");
       r.s(26, 1, 1, "spruce_planks");
       r.s(26, 2, 1, "white_wool");
-      r.f(22, 1, 0, 23, 3, 0, "spruce_planks", "barrel s");
-      r.f(22, 4, 0, 23, 4, 0, "spruce_slab");
+      r.f(24, 1, 0, 25, 3, 0, "spruce_planks", "barrel s");
+      r.f(24, 4, 0, 25, 4, 0, "spruce_slab");
       r.rug(3, 3, 9, 7, "cyan", "light_gray");
       r.hang(6, 4, 6, "lantern hang");
       r.hang(13, 3, 6, "lantern hang");

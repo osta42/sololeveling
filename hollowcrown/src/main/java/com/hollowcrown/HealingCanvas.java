@@ -331,7 +331,7 @@ final class HealingCanvas {
       /** The hospital's lamp: a white light under a small metal hood, on a chain. */
       void lamp(int u, int v, int drop) {
          this.s(u, drop, v, "end_rod down");
-         this.hang(u, v, drop + 1, "smooth_stone_slab");
+         this.hang(u, v, drop + 1, "iron_trapdoor");
       }
 
       /** Light with no lamp to be seen: used only to lift a dark corner. */
@@ -411,6 +411,7 @@ final class HealingCanvas {
          }
          this.s(u - 1, 3, v, stair + "_stairs e top");
          this.s(u + 1, 3, v, stair + "_stairs w top");
+         this.f(u - 1, 1, v - in, u + 1, 3, v - in, body); // the fire-back
          this.f(u - 1, 1, v, u + 1, 2, v, "");
          this.s(u, 3, v, "");
          for (int du = -1; du <= 1; du++) {
@@ -436,6 +437,15 @@ final class HealingCanvas {
                for (int h = h1; h <= h2; h++) {
                   this.s(u, h, v, this.p(u, h, v) < full ? "bookshelf" : "");
                }
+            }
+         }
+      }
+
+      /** Boards between the beams wherever the ceiling is still open, so the floor above does not show its pattern from below. */
+      void boards(String slab) {
+         for (int u = 0; u < this.w; u++) {
+            for (int v = 0; v < this.d; v++) {
+               this.add(u, 9, v, slab + " top");
             }
          }
       }

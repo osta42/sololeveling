@@ -27,7 +27,7 @@ final class HealingSuites {
             midwife(r3);
          }
          case 1 -> {
-            HealingRooms.walls(c, "dark_oak_planks", "stripped_oak_log", "stripped_dark_oak_log", "dark_oak_planks", "white_terracotta", "calcite", "calcite");
+            HealingRooms.walls(c, "dark_oak_planks", "stripped_oak_log", "stripped_dark_oak_log", "dark_oak_planks", "white_terracotta");
             soldier(f1);
             painter(r1);
             gardener(f2);
@@ -36,7 +36,7 @@ final class HealingSuites {
             sailor(r3);
          }
          default -> {
-            HealingRooms.walls(c, "polished_blackstone", "dark_oak_planks", "polished_blackstone_bricks", "polished_blackstone", "deepslate_bricks", "deepslate_bricks", "tuff_bricks", "cracked_deepslate_bricks");
+            HealingRooms.walls(c, "polished_blackstone", "dark_oak_planks", "polished_blackstone_bricks", "polished_blackstone", "deepslate_bricks", "deepslate_bricks", "deepslate_bricks", "cracked_deepslate_bricks");
             vigil(f1);
             duchess(r1);
             fallen(f2);
@@ -52,28 +52,32 @@ final class HealingSuites {
    /** General examination: the great balance on the north wall, a scale stone in the floor, a couch, a chart of the body. */
    private static void examination(Room r) {
       r.floor("smooth_stone");
-      r.checker(1, 1, 16, 8, 2, "smooth_stone", "light_gray_terracotta");
+      r.checker(1, 1, 16, 8, 2, "smooth_stone", "white_terracotta");
       r.ring(4, 1, 12, 8, 0, "polished_andesite");
       r.f(0, 0, 4, 17, 0, 5, "polished_andesite");
       r.rafters(0, 3, "stripped_spruce_log");
       r.f(0, 8, 0, 17, 8, 0, "spruce_stairs n top");
       r.f(0, 8, 9, 17, 8, 9, "spruce_stairs s top");
+      r.lining("n", 1, 7, 1, 4, new int[] {14, 15, 16, 17}, "calcite");
+      for (int u : new int[] {3, 13}) {
+         r.col(u, 0, 1, 7, "stripped_spruce_log");
+      }
       // the balance: a post, an arm, a pan each side, one of them down
-      r.f(6, 1, 0, 10, 1, 0, "polished_deepslate");
-      r.col(8, 0, 2, 6, "waxed_cut_copper");
-      r.f(5, 6, 0, 11, 6, 0, "stripped_dark_oak_log x");
-      r.s(8, 7, 0, "waxed_chiseled_copper");
-      r.col(5, 0, 4, 5, "chain");
-      r.s(5, 3, 0, "waxed_copper_trapdoor");
-      r.s(11, 5, 0, "chain");
-      r.s(11, 4, 0, "waxed_copper_trapdoor");
-      r.s(5, 4, 0, "polished_andesite");
-      r.f(6, 1, 0, 10, 1, 0, "polished_andesite_slab");
-      r.s(8, 1, 0, "polished_andesite");
+      r.f(6, 1, 1, 10, 1, 1, "polished_deepslate");
+      r.col(8, 1, 2, 6, "waxed_cut_copper");
+      r.f(5, 6, 1, 11, 6, 1, "stripped_dark_oak_log x");
+      r.s(8, 7, 1, "waxed_chiseled_copper");
+      r.col(5, 1, 4, 5, "chain");
+      r.s(5, 3, 1, "waxed_copper_trapdoor");
+      r.s(11, 5, 1, "chain");
+      r.s(11, 4, 1, "waxed_copper_trapdoor");
+      r.s(5, 4, 1, "polished_andesite");
+      r.f(6, 1, 1, 10, 1, 1, "polished_andesite_slab");
+      r.s(8, 1, 1, "polished_andesite");
       // the measuring post by the door
-      r.col(2, 0, 1, 4, "stripped_birch_log");
-      r.s(2, 5, 0, "birch_slab");
-      r.s(3, 3, 0, "birch_trapdoor top");
+      r.col(2, 1, 1, 4, "stripped_birch_log");
+      r.s(2, 5, 1, "birch_slab");
+      r.s(3, 3, 1, "birch_trapdoor top");
       // the couch, a screen at its foot
       r.bed(16, 0, "n", "white");
       r.f(14, 1, 0, 14, 3, 1, "white_stained_glass_pane");
@@ -125,7 +129,7 @@ final class HealingSuites {
          r.f(u, 3, 0, u, 6, 0, "blue_wool");
          r.s(u, 7, 0, "dark_oak_planks");
       }
-      r.f(17, 1, 1, 17, 7, 2, "blue_wool", "blue_wool", "light_blue_wool");
+      r.f(17, 1, 1, 17, 7, 2, "blue_wool");
       // the board: smaller and smaller letters
       r.f(17, 1, 3, 17, 7, 7, "white_concrete");
       r.f(17, 1, 3, 17, 1, 7, "dark_oak_planks");
@@ -168,7 +172,8 @@ final class HealingSuites {
       r.s(1, 1, 8, "bookshelf");
       r.s(2, 1, 8, "bookshelf");
       r.s(2, 2, 8, "white_candle 1 lit");
-      r.hang(7, 5, 6, "lantern hang");
+      r.hang(4, 5, 6, "lantern hang");
+      r.hang(9, 5, 6, "lantern hang");
    }
 
    /** The bone-setter's: crutches in a rack, plaster in tubs, a strong frame, and the teacher's skeleton on its stand. */
@@ -286,7 +291,7 @@ final class HealingSuites {
    /** The leech room. Tanks of dark water set in the wall, two reclining chairs with a basin at each, everything rinsed and never quite clean. */
    private static void leeches(Room r) {
       r.floor("polished_deepslate", "polished_deepslate", "deepslate_tiles");
-      r.f(0, 0, 3, 17, 0, 6, "white_terracotta", "light_gray_terracotta");
+      r.f(0, 0, 3, 17, 0, 6, "smooth_stone", "polished_andesite");
       r.f(0, 8, 0, 17, 9, 2, "tuff_bricks");
       r.f(0, 8, 7, 17, 9, 9, "tuff_bricks");
       r.f(0, 8, 3, 17, 8, 3, "tuff_brick_stairs n top");
@@ -364,11 +369,9 @@ final class HealingSuites {
       r.candle(13, 2, 1, "", 2);
       r.s(16, 1, 1, "oak_planks");
       r.s(16, 2, 1, "potted_allium");
-      r.f(13, 6, 1, 16, 6, 1, "stripped_oak_log x");
-      r.f(16, 3, 2, 16, 5, 2, "yellow_stained_glass_pane");
-      r.s(16, 6, 2, "stripped_oak_log z");
-      r.s(13, 6, 2, "stripped_oak_log z");
-      r.s(13, 5, 2, "yellow_stained_glass_pane");
+      r.f(13, 5, 1, 16, 5, 1, "oak_stairs n top");
+      r.s(14, 4, 1, "yellow_wall_banner s");
+      r.s(15, 4, 1, "yellow_wall_banner s");
       // two cradles by the window
       for (int v : new int[] {6, 8}) {
          r.s(15, 1, v, "oak_slab");
@@ -410,7 +413,17 @@ final class HealingSuites {
          r.s(u, 1, 8, u == 3 || u == 7 || u == 11 ? "spruce_fence" : "");
          r.s(u, 2, 8, "spruce_trapdoor");
       }
-      r.f(3, 3, 9, 12, 5, 9, "brown_terracotta", "brown_terracotta", "terracotta");
+      r.f(3, 3, 9, 12, 5, 9, "brown_terracotta");
+      // his last campaign, painted on the boards: a river, two woods, the road, the place it ended
+      for (int u = 3; u <= 12; u++) {
+         r.s(u, u < 6 ? 3 : u < 10 ? 4 : 5, 9, "cyan_terracotta");
+      }
+      r.f(4, 5, 9, 5, 5, 9, "green_terracotta");
+      r.f(8, 3, 9, 9, 3, 9, "green_terracotta");
+      r.s(6, 5, 9, "yellow_terracotta");
+      r.s(7, 5, 9, "yellow_terracotta");
+      r.s(11, 4, 9, "red_terracotta");
+      r.s(11, 3, 9, "yellow_terracotta");
       r.f(3, 6, 9, 12, 6, 9, "dark_oak_slab");
       // the bunk, made to be inspected
       r.f(4, 1, 0, 12, 1, 0, "");
@@ -456,6 +469,14 @@ final class HealingSuites {
       for (int u = 5; u < 18; u += 6) {
          r.f(u, 9, 1, u, 9, 8, "stripped_birch_log z");
       }
+      r.lining("n", 1, 7, 3, 7, new int[] {9, 10, 15, 16}, "calcite");
+      // tried on the wall between the windows: a sea, and a face never finished
+      r.f(4, 3, 0, 7, 6, 0, "stripped_birch_log y");
+      r.f(5, 5, 0, 6, 5, 0, "light_blue_terracotta");
+      r.s(5, 4, 0, "cyan_terracotta");
+      r.s(6, 4, 0, "blue_terracotta");
+      r.f(12, 4, 0, 13, 5, 0, "white_terracotta");
+      r.s(12, 5, 0, "pink_terracotta");
       // the easel, its picture turned to the window: the courtyard in summer
       r.s(9, 1, 5, "spruce_fence");
       r.s(9, 2, 4, "light_blue_terracotta");
@@ -749,8 +770,10 @@ final class HealingSuites {
          r.arch(u, 1, "polished_blackstone_bricks", "polished_blackstone_bricks", "polished_blackstone_brick");
       }
       for (int a : new int[] {3, 8, 13}) {
-         r.f(a, 3, 0, a + 3, 7, 0, "black_wool", "black_wool", "gray_wool");
-         r.f(a, 3, 9, a + 3, 7, 9, "black_wool", "black_wool", "gray_wool");
+         r.f(a, 3, 0, a + 3, 7, 0, "gray_wool");
+         r.f(a, 3, 9, a + 3, 7, 9, "gray_wool");
+         r.f(a, 7, 0, a + 3, 7, 0, "black_wool");
+         r.f(a, 7, 9, a + 3, 7, 9, "black_wool");
          r.f(a, 1, 0, a + 3, 2, 0, "dark_oak_planks");
          r.f(a, 1, 9, a + 3, 2, 9, "dark_oak_planks");
       }
@@ -771,11 +794,16 @@ final class HealingSuites {
          r.s(16, 1, v == 2 ? 1 : 8, "potted_white_tulip");
          r.s(17, 4, v, "chiseled_polished_blackstone");
       }
-      r.s(15, 1, 2, "white_candle 3");
+      r.s(15, 1, 2, "white_candle 3 lit");
       r.s(15, 1, 7, "white_candle 2 lit");
       r.rug(0, 4, 16, 5, "black", "black");
-      r.hang(9, 4, 6, "lantern hang");
+      r.hang(4, 4, 6, "lantern hang");
+      r.hang(10, 5, 6, "lantern hang");
+      r.hang(15, 4, 6, "lantern hang");
       r.s(1, 1, 1, "soul_lantern");
+      r.glow(7, 5, 2, 11);
+      r.glow(7, 5, 7, 11);
+      r.glow(13, 4, 3, 11);
    }
 
    /** Her chamber, kept as it was: pale walls, gold, a canopied bed on a step, not a thing out of place. */
@@ -903,8 +931,10 @@ final class HealingSuites {
       r.s(16, 1, 9, "cobweb");
       r.s(7, 4, 9, "gray_wall_banner n");
       r.s(13, 4, 9, "gray_wall_banner n");
-      r.hang(4, 5, 6, "soul_lantern hang");
-      r.glow(12, 6, 3, 10);
+      r.hang(4, 5, 6, "lantern hang");
+      r.s(15, 2, 9, "lantern");
+      r.glow(12, 7, 3, 13);
+      r.glow(8, 6, 6, 9);
    }
 
    /** The general lay in state before he died: bier for a bed, his banners up, the last campaign on the table. */
@@ -959,7 +989,8 @@ final class HealingSuites {
       r.s(16, 2, 9, "skeleton_skull rotation=6");
       r.s(16, 2, 9, "red_candle 2 lit");
       r.hang(6, 4, 7, "lantern hang");
-      r.hang(12, 5, 7, "soul_lantern hang");
+      r.hang(12, 5, 7, "lantern hang");
+      r.glow(9, 5, 4, 9);
    }
 
    /** The guest who had to be held: an iron room inside the room, four chains, a door barred from this side. */
@@ -1013,7 +1044,10 @@ final class HealingSuites {
       r.s(15, 1, 2, "stripped_dark_oak_log z");
       r.f(17, 1, 2, 17, 5, 2, "polished_blackstone_wall");
       r.f(17, 1, 7, 17, 5, 7, "polished_blackstone_wall");
-      r.hang(3, 5, 5, "soul_lantern hang");
+      r.hang(3, 5, 5, "lantern hang");
+      r.hang(15, 5, 5, "soul_lantern hang");
+      r.s(9, 5, 1, "soul_lantern hang");
+      r.glow(9, 6, 5, 10);
       r.webs(60);
    }
 
@@ -1071,7 +1105,8 @@ final class HealingSuites {
             }
          }
       }
-      r.hang(9, 4, 6, "soul_lantern hang");
+      r.hang(4, 4, 6, "lantern hang");
+      r.hang(10, 4, 6, "soul_lantern hang");
       r.webs(50);
    }
 }

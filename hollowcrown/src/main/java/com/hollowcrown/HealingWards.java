@@ -23,18 +23,18 @@ final class HealingWards {
             laundry(south);
          }
          case 1 -> {
-            HealingRooms.walls(c, "polished_deepslate", "cyan_terracotta", "polished_tuff", "polished_tuff", "calcite", "calcite", "calcite", "diorite");
+            HealingRooms.walls(c, "polished_deepslate", "dark_prismarine", "polished_tuff", "polished_tuff", "calcite");
             treatment(north);
             baths(middle);
             dispensary(south);
          }
          case 2 -> {
-            HealingRooms.walls(c, "polished_deepslate", "polished_andesite", "polished_tuff", "polished_deepslate", "light_gray_terracotta", "light_gray_terracotta", "tuff_bricks");
+            HealingRooms.walls(c, "polished_deepslate", "polished_andesite", "polished_tuff", "polished_deepslate", "light_gray_concrete");
             theatre(c.room(36, 14, 25, 19));
             instruments(south);
          }
          default -> {
-            HealingRooms.walls(c, "deepslate_bricks", "stripped_spruce_log", "stripped_spruce_log", "spruce_planks", "calcite", "calcite", "light_gray_terracotta", "stone_bricks", "tuff");
+            HealingRooms.walls(c, "deepslate_bricks", "stripped_spruce_log", "stripped_spruce_log", "spruce_planks", "calcite", "calcite", "calcite", "calcite", "calcite", "calcite", "calcite", "diorite", "tuff");
             longWard(north);
             watchRoom(middle);
             belongings(south);
@@ -52,8 +52,8 @@ final class HealingWards {
       // the mosaic: a pale ring with a dark cross, the hospital's own mark
       r.f(13, 0, 1, 19, 0, 7, "calcite");
       r.ring(13, 1, 19, 7, 0, "polished_deepslate");
-      r.f(16, 0, 2, 16, 0, 6, "cyan_terracotta");
-      r.f(14, 0, 4, 18, 0, 4, "cyan_terracotta");
+      r.f(16, 0, 2, 16, 0, 6, "waxed_oxidized_cut_copper");
+      r.f(14, 0, 4, 18, 0, 4, "waxed_oxidized_cut_copper");
       r.lining("n", 1, 9, 3, 7, new int[] {10, 11, 16, 17, 22, 23}, "calcite");
       r.lining("s", 1, 9, 0, 0, NONE, "calcite");
       r.lining("w", 1, 9, 3, 7, new int[] {1, 2, 7, 8}, "calcite");
@@ -75,12 +75,16 @@ final class HealingWards {
       }
       alcove(r, 10, "s", false);
       alcove(r, 8, "n", false);
-      r.s(9, 1, 2, "white_stained_glass_pane");
-      r.s(9, 2, 2, "white_stained_glass_pane");
-      r.s(9, 3, 2, "birch_slab");
-      r.s(9, 1, 6, "white_stained_glass_pane");
-      r.s(9, 2, 6, "white_stained_glass_pane");
-      r.s(9, 3, 6, "birch_slab");
+      alcove(r, 21, "n", false);
+      r.bed(11, 1, "n", "light_blue");
+      for (int[] at : new int[][] {{9, 1}, {9, 6}, {21, 6}}) {
+         // linen screens: two lights wide, a timber foot and head
+         r.f(at[0], 1, at[1], at[0], 3, at[1] + 1, "white_stained_glass_pane");
+         r.f(at[0], 4, at[1], at[0], 4, at[1] + 1, "stripped_birch_log z");
+      }
+      r.f(5, 1, 1, 7, 9, 1, "calcite");
+      r.f(5, 1, 1, 7, 1, 1, "chiseled_stone_bricks");
+      r.f(5, 6, 1, 7, 6, 1, "stone_brick_stairs s top");
       // under the west windows: two beds side by side, one stripped, one still holding its shape
       r.bed(23, 3, "w", "light_blue");
       r.s(23, 1, 4, "barrel up");
@@ -238,7 +242,7 @@ final class HealingWards {
    private static void laundry(Room r) {
       r.floor("stone_bricks", "stone_bricks", "stone_bricks", "mossy_stone_bricks", "cracked_stone_bricks", "polished_andesite");
       r.f(2, 0, 4, 20, 0, 4, "waxed_oxidized_copper_grate");
-      r.lining("s", 1, 7, 0, 0, NONE, "bricks", "bricks", "bricks", "bricks", "granite");
+      r.lining("s", 1, 7, 0, 0, NONE, "bricks");
       r.lining("w", 1, 9, 3, 7, new int[] {0, 5, 6}, "bricks");
       r.cove(0, 24, "bricks", "brick", "bricks");
       for (int u = 4; u < 24; u += 6) {
@@ -399,8 +403,8 @@ final class HealingWards {
 
    /** The bath hall: a raised pool at the far end behind four columns, blue-green tile, a dry open floor before it. */
    private static void baths(Room r) {
-      r.floor("prismarine_bricks", "dark_prismarine", "prismarine_bricks", "cyan_terracotta");
-      r.checker(1, 1, 13, 7, 2, "polished_andesite", "light_gray_terracotta");
+      r.floor("prismarine_bricks", "dark_prismarine", "prismarine_bricks", "waxed_oxidized_cut_copper");
+      r.checker(1, 1, 13, 7, 2, "polished_andesite", "smooth_stone");
       r.ring(1, 1, 13, 7, 0, "dark_prismarine");
       r.f(5, 0, 4, 9, 0, 4, "waxed_oxidized_cut_copper");
       r.lining("n", 1, 3, 0, 0, NONE, "dark_prismarine", "prismarine_bricks", "prismarine_bricks");
@@ -414,7 +418,7 @@ final class HealingWards {
       }
       for (int u = 0; u < 25; u++) {
          if (r.at(u, 9, 4) == null) {
-            r.f(u, 9, 2, u, 9, 6, "light_gray_terracotta");
+            r.f(u, 9, 2, u, 9, 6, "smooth_stone");
          }
       }
       // the pool: a rim to step over, one block of water, the floor under it dark
@@ -585,8 +589,8 @@ final class HealingWards {
       r.f(13, 0, 10, 13, 0, 12, "red_terracotta");
       r.f(12, 0, 9, 14, 0, 9, "white_terracotta");
       r.s(13, 0, 10, "waxed_oxidized_copper_grate");
-      r.s(13, 0, 11, "light_gray_terracotta");
-      r.s(13, 0, 12, "light_gray_terracotta");
+      r.s(13, 0, 11, "smooth_stone");
+      r.s(13, 0, 12, "smooth_stone");
       // the tiers
       for (int u = 5; u < 25; u++) {
          for (int v = 0; v < 19; v++) {
@@ -628,7 +632,7 @@ final class HealingWards {
       r.s(15, 2, 16, "");
       r.s(16, 2, 15, "spruce_trapdoor");
       // the walls above the tiers: pale panels, piers between the windows carrying the roof
-      r.lining("s", 4, 9, 0, 0, NONE, "light_gray_terracotta", "light_gray_terracotta", "calcite");
+      r.lining("s", 4, 9, 0, 0, NONE, "light_gray_concrete");
       for (int u : new int[] {7, 13, 19}) {
          for (int v : new int[] {0, 18}) {
             r.col(u, v, 3, 7, "polished_tuff");
@@ -776,7 +780,7 @@ final class HealingWards {
    private static void longWard(Room r) {
       r.floor("spruce_planks", "spruce_planks", "stripped_spruce_log x", "stripped_spruce_log x", "stripped_oak_log x");
       r.lining("n", 1, 2, 0, 0, NONE, "stripped_spruce_log x");
-      r.lining("n", 3, 8, 3, 7, new int[] {10, 11, 16, 17, 22, 23}, "calcite", "calcite", "light_gray_terracotta", "tuff");
+      r.lining("n", 3, 8, 3, 7, new int[] {10, 11, 16, 17, 22, 23}, "calcite", "calcite", "calcite", "calcite", "calcite", "diorite", "tuff");
       r.rafters(0, 4, "stripped_spruce_log");
       for (int u = 2; u < 25; u += 4) {
          r.s(u, 9, 4, "spruce_slab top");
@@ -893,12 +897,11 @@ final class HealingWards {
       for (int a : new int[] {1, 9, 17}) {
          r.f(a, 1, 6, a + 6, 7, 8, "");
          r.f(a, 0, 6, a + 6, 0, 8, "calcite");
-         r.f(a, 1, 8, a + 6, 7, 8, "calcite", "calcite", "light_gray_terracotta");
+         r.f(a, 1, 8, a + 6, 7, 8, "calcite");
          r.f(a + 1, 1, 5, a + 1, 3, 5, "");
-         r.s(a + 1, 1, 5, "iron_door s half=lower");
-         r.s(a + 1, 2, 5, "iron_door s half=upper");
+         r.s(a + 1, 1, 5, "iron_door s half=lower open");
+         r.s(a + 1, 2, 5, "iron_door s half=upper open");
          r.s(a + 1, 3, 5, "polished_deepslate");
-         r.s(a + 1, 1, 4, "stone_pressure_plate");
          r.s(a + 3, 7, 6, "end_rod down");
          r.s(a + 3, 7, 6, a == 9 ? "end_rod down" : "");
       }

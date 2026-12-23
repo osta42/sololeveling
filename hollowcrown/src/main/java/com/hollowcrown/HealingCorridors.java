@@ -119,9 +119,9 @@ final class HealingCorridors {
    }
 
    private static void tiled(Room r) {
-      r.checker(0, 0, 4, r.d - 1, 2, "calcite", "light_gray_terracotta");
-      r.f(4, 0, 0, 4, 0, r.d - 1, "cyan_terracotta");
-      r.f(0, 0, 0, 0, 0, r.d - 1, "cyan_terracotta");
+      r.checker(0, 0, 4, r.d - 1, 2, "calcite", "smooth_stone");
+      r.f(4, 0, 0, 4, 0, r.d - 1, "dark_prismarine");
+      r.f(0, 0, 0, 0, 0, r.d - 1, "dark_prismarine");
       for (int v = 3; v < r.d; v += 7) {
          r.f(0, 9, v, 4, 9, v, "stripped_birch_log x");
          r.s(0, 8, v, "birch_stairs e top");
