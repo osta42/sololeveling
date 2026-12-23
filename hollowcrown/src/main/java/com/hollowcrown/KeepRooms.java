@@ -331,4 +331,13 @@ final class KeepRooms {
       return null;
    }
 
+
+   /** The floor at this height above the ground floor, or null for the plain one. */
+   static BlockState floor(int x, int z, double rho, int level) {
+      return null;
+   }
+
+   static BlockState apseFloor(int x, int dz, double rho, int level) {
+      return null;
+   }
 }
