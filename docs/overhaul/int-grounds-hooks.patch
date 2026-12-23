@@ -1,8 +1,21 @@
+diff --git a/hollowcrown/src/main/java/com/hollowcrown/CitadelKeep.java b/hollowcrown/src/main/java/com/hollowcrown/CitadelKeep.java
+index b238d7f..f29140e 100644
+--- a/hollowcrown/src/main/java/com/hollowcrown/CitadelKeep.java
++++ b/hollowcrown/src/main/java/com/hollowcrown/CitadelKeep.java
+@@ -94,7 +94,7 @@ final class CitadelKeep {
+             bay &= !clock;
+             boolean turretDoor = diagonal && off <= 1 && level == 96 && hh >= 1 && hh <= 3;
+             if (h < open) {
+-               state = h == next ? POLISHED : AIR;
++               state = h == next || (h == 32 || h == 40) && Math.abs(x) >= 20 && Math.abs(z) <= 9 ? POLISHED : AIR; // the library arms' galleries run on into the keep's
+             } else if (turretDoor) {
+                state = AIR;
+             } else if (outer) {
 diff --git a/hollowcrown/src/main/java/com/hollowcrown/CitadelTowers.java b/hollowcrown/src/main/java/com/hollowcrown/CitadelTowers.java
-index 8dcc401..ae24056 100644
+index aeb08ba..ea70fe0 100644
 --- a/hollowcrown/src/main/java/com/hollowcrown/CitadelTowers.java
 +++ b/hollowcrown/src/main/java/com/hollowcrown/CitadelTowers.java
-@@ -178,7 +178,7 @@ final class CitadelTowers {
+@@ -185,7 +185,7 @@ final class CitadelTowers {
        if (d < 1.3 || before >= 0.4) {
           set(chunk, x, F + to + 1, z, d < 1.3 ? PILLAR : DARK_PLANKS);
           int theme = java.util.Arrays.asList(TOWERS).indexOf(t);
