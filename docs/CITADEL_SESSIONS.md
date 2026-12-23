@@ -1,4 +1,4 @@
-# Citadel overhaul: session briefs (ready, not started)
+# Citadel overhaul: session briefs (started 2026-12-23; `docs/OVERHAUL-RULES.md` outranks this page)
 
 Written 2026-12-23. The spec is `docs/CITADEL_INTERIOR_BRIEF.md` (the owner's words). This file says who builds what and where the spec bends to the pack. Items marked **(proposed)** are Claude's and wait for the owner's word. No session starts until the owner says so.
 

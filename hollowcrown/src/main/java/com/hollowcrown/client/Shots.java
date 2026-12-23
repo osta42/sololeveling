@@ -487,8 +487,27 @@ public final class Shots {
             }
             return views.toArray(View[]::new);
    }
+   /**
+    * -Pviews=<file>: the views of a text file instead of the list above, so each session keeps its own. A line is
+    * `name x y z yaw pitch`; y is the camera's own height, or blocks above the ground if written with a + (`+12`).
+    */
+   private static View[] fileViews() {
+      String file = System.getProperty("hollowcrown.shots.views", "");
+      if (file.isEmpty()) {
+         return new View[0];
+      }
+      try {
+         return java.nio.file.Files.readAllLines(java.nio.file.Path.of(file)).stream().map(String::trim).filter(line -> !line.isEmpty() && !line.startsWith("#")).map(line -> {
+            String[] p = line.split("\\s+");
+            return new View(p[0], Double.parseDouble(p[1]), Double.parseDouble(p[2]), Double.parseDouble(p[3]), p[2].startsWith("+"), Float.parseFloat(p[4]), Float.parseFloat(p[5]));
+         }).toArray(View[]::new);
+      } catch (java.io.IOException e) {
+         throw new java.io.UncheckedIOException(e);
+      }
+   }
+
    /** -Dhollowcrown.shots.only=mtn keeps the views whose names start with that; a comma separates several prefixes. */
-      private static final View[] VIEWS = java.util.stream.Stream.concat(java.util.Arrays.stream(ALL_VIEWS), java.util.Arrays.stream(campViews()))
+      private static final View[] VIEWS = fileViews().length > 0 ? fileViews() : java.util.stream.Stream.concat(java.util.Arrays.stream(ALL_VIEWS), java.util.Arrays.stream(campViews()))
          .filter(view -> java.util.Arrays.stream(System.getProperty("hollowcrown.shots.only", "").split(",", -1)).anyMatch(view.name::startsWith)).toArray(View[]::new);
 
    private boolean worldStarted, done;

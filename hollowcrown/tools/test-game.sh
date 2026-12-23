@@ -1,17 +1,20 @@
 #!/usr/bin/env bash
-# Runs one Gradle game task while holding the lock every session shares, so only one test game runs on this PC.
-#   bash hollowcrown/tools/test-game.sh :hollowcrown:runPackShotsClient -Ponly=citadel -PpackDir="C:/Users/kitsc/custom mods/sololeveling/hollowcrown/run/pack"
-# Waits its turn (start it in the background), moves the window to the second monitor, frees the lock at the end.
-lock="$(git rev-parse --path-format=absolute --git-common-dir)/test-game.lock"
+# Runs one Gradle game task in a slot every session on this PC shares: at most two test games at once, at most one of
+# them the whole pack. Waits its turn, so always start it in the background. Moves the window to the second monitor.
+#   bash hollowcrown/tools/test-game.sh :hollowcrown:runShotsClient -Pviews=hollowcrown/run/views.txt -Pwait=300
+#   bash hollowcrown/tools/test-game.sh :hollowcrown:runPackShotsClient -Pviews=... "-PpackDir=C:/Users/kitsc/custom mods/sololeveling/hollowcrown/run/pack"
+common="$(git rev-parse --path-format=absolute --git-common-dir)"
 here="$(cd "$(dirname "$0")" && pwd)"
-until mkdir "$lock" 2>/dev/null; do
-  # a lock whose owner's process is gone is stale
-  owner="$(cat "$lock/pid" 2>/dev/null)"
-  if [ -n "$owner" ] && ! kill -0 "$owner" 2>/dev/null; then
-    [ "$(cat "$lock/pid" 2>/dev/null)" = "$owner" ] && rm -f "$lock/pid" "$lock/who" && rmdir "$lock" 2>/dev/null
-    continue
-  fi
-  sleep 5
+case "$*" in *Pack*) slots="a" ;; *) slots="b a" ;; esac
+lock=""
+while [ -z "$lock" ]; do
+  for s in $slots; do
+    try="$common/test-game-$s.lock"
+    if mkdir "$try" 2>/dev/null; then lock="$try"; break; fi
+    owner="$(cat "$try/pid" 2>/dev/null)"
+    if [ -n "$owner" ] && ! kill -0 "$owner" 2>/dev/null; then rm -f "$try/pid" "$try/who"; rmdir "$try" 2>/dev/null; fi
+  done
+  [ -z "$lock" ] && sleep 5
 done
 echo $$ > "$lock/pid"; echo "$(git branch --show-current) $* $(date +%H:%M)" > "$lock/who"
 trap 'rm -f "$lock/pid" "$lock/who"; rmdir "$lock" 2>/dev/null; [ -n "$mover" ] && kill "$mover" 2>/dev/null' EXIT

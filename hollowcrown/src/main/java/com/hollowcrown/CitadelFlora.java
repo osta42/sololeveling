@@ -39,7 +39,7 @@ final class CitadelFlora {
          double d = z < 214 ? ax - 5 : ax;
          return d < 3.4 ? 0 : 1 - Terrain.smooth(6, 10.5, d + ragged);
       }
-      return Citadel.road(x, z, 4.2) || !Citadel.road(x, z, 8) ? 0 : 0.45 * (Citadel.road(x, z, 6.4 - ragged) ? 1 : 0.5);
+      return CastleMeadow.road(x, z, 4.2) || !CastleMeadow.road(x, z, 8) ? 0 : 0.45 * (CastleMeadow.road(x, z, 6.4 - ragged) ? 1 : 0.5);
    }
 
    /** One column of the meadow: `turf` is the y of its top block. Called where nothing else stands. */
@@ -145,7 +145,7 @@ final class CitadelFlora {
             }
             // nothing on the roads, the brook, its pool and pond, a boulder, or over the way up to the bridge
             int clear = Math.min(6, 2 + shape.reach / 3);
-            if (Citadel.road(x, z, 4.4 + clear) || Citadel.stream(x, z) < 4 + clear || Math.hypot(x - 108, z - 19) < 10 + clear || Citadel.boulder(x, z) > 0
+            if (CastleMeadow.road(x, z, 4.4 + clear) || CastleMeadow.stream(x, z) < 4 + clear || Math.hypot(x - 108, z - 19) < 10 + clear || CastleMeadow.boulder(x, z) > 0
                   || z > 100 && Math.abs(x) < 9 + shape.reach || z > 140 && Math.abs(x) < 24 + shape.reach / 2) {
                continue;
             }
@@ -177,7 +177,7 @@ final class CitadelFlora {
 
    /** Sets a shape down on the meadow, turned and mirrored; only the blocks that fall in this chunk. */
    private static void set(ChunkAccess chunk, Trees.Shape shape, int x, int z, int turns, boolean mirror) {
-      int foot = Palace.Y0 + Citadel.lift(x, z);
+      int foot = Palace.Y0 + CastleMeadow.lift(x, z);
       for (int i = 0; i < shape.x.length; i++) {
          int dx = mirror ? -shape.x[i] : shape.x[i], dz = shape.z[i];
          for (int t = 0; t < turns; t++) {
@@ -191,7 +191,7 @@ final class CitadelFlora {
          }
          int y = foot + 1 + shape.y[i];
          if (shape.lies) {
-            int local = Palace.Y0 + Citadel.lift(wx, wz);
+            int local = Palace.Y0 + CastleMeadow.lift(wx, wz);
             if (Math.abs(local - foot) > 2) {
                continue;
             }
