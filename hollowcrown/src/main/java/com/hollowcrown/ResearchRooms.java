@@ -334,4 +334,9 @@ final class ResearchRooms {
    static BlockState floor(Citadel.Block b, int x, int z, int ax, int k) {
       return null;
    }
+
+   /** The round turret at 64, 80: storey k, hh blocks above its floor (0: the floor), or null. */
+   static BlockState turret(int dx, int dz, double d, double wall, int k, int hh) {
+      return null;
+   }
 }
