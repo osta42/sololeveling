@@ -107,12 +107,15 @@ public final class Flora {
    /** Old shapes that touch a locked column, by their place: they stay whole, also where they lean out over the valley. */
    private static final java.util.concurrent.ConcurrentHashMap<Key, Boolean> KEPT = new java.util.concurrent.ConcurrentHashMap<>();
 
+   /** The golden larches: none may stand free in the green valley. */
+   private static final java.util.Set<Trees.Shape> GOLD = java.util.stream.Stream.of(Trees.LARCH, Trees.LARCH_YOUNG).flatMap(java.util.Arrays::stream).collect(java.util.stream.Collectors.toSet());
+
    private record Key(Trees.Shape shape, int x, int z) {
    }
 
    /** Whether a shape of the old layout still stands on the valley side of the line: near the mountains all do, further in only those that reach a locked column. */
    private static boolean kept(Trees.Shape shape, int x, int z, int turns, boolean mirror) {
-      if (Valley.locked(x, z) || Valley.edge(x, z) < 0.04) {
+      if (Valley.locked(x, z) || Valley.edge(x, z) < 0.04 && !GOLD.contains(shape)) {
          return true;
       }
       return KEPT.computeIfAbsent(new Key(shape, x, z), k -> {

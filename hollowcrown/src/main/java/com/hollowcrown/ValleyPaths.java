@@ -10,12 +10,12 @@ public final class ValleyPaths {
    /** Where the causeway's ramp meets the meadow. */
    public static final int FOOT_X = 0, FOOT_Z = 214;
 
-   /** The way in from each gate camp, by route number: points the path bends through. North joins the western way. */
+   /** The way in from each gate camp, by route number: points the path bends through. North joins the western way; west and east join the southern one. */
    private static final double[][] INNER = {
-         {-322, 0, -290, 30, -276, 78, -232, 112, -214, 166, -158, 196, -112, 243, -56, 236, -14, 243, 0, 214},
+         {-322, 0, -290, 30, -276, 78, -232, 112, -214, 166, -158, 196, -118, 238, -70, 262, -30, 256, -1, 268},
          {0, -322, -34, -286, -92, -268, -128, -218, -196, -196, -206, -132, -262, -92, -246, -34, -290, 30},
-         {322, 0, 286, -8, 252, 34, 262, 84, 206, 116, 200, 168, 148, 188, 118, 246, 58, 254, 22, 232, 0, 214},
-         {2, 322, 8, 296, -5, 266, 5, 238, 0, 214}};
+         {322, 0, 286, -8, 252, 34, 262, 84, 206, 116, 200, 168, 150, 192, 128, 252, 76, 276, 34, 282, 6, 296},
+         {2, 322, 6, 296, -4, 266, 4, 238, 0, 214}};
    /** The same as short straight pieces: x, z, x, z ... */
    private static final double[][] LINES = new double[4][];
 
@@ -71,7 +71,7 @@ public final class ValleyPaths {
 
    /** Half the worn width of the path here. */
    static double half(int x, int z) {
-      return 1.7 + 0.8 * Terrain.noise(x / 26.0, z / 26.0, 152) + 0.45 * Terrain.noise(x / 6.0, z / 6.0, 165);
+      return 2.0 + 0.8 * Terrain.noise(x / 26.0, z / 26.0, 152) + 0.45 * Terrain.noise(x / 6.0, z / 6.0, 165);
    }
 
    /**

@@ -82,7 +82,7 @@ final class ValleyPlants {
    /** Where a mountain stream goes underground: a dry bed of boulders and gravel under moss, fern at its sides. */
    private static void sink(Land.Sink s, int x, int z, int top, double sink, double u) {
       double n = Terrain.noise(x / 5.0, z / 5.0, 853), m = Terrain.noise(x / 11.0, z / 11.0, 854);
-      int mat = sink < 0.45 && n < 0.1 ? Mat.GRASS : m > 0.25 ? Mat.MOSS : n > 0.3 ? Mat.MOSSY_COBBLE : n > 0.05 ? Mat.STONE : n > -0.4 ? Mat.GRAVEL : Mat.MOSS;
+      int mat = sink < 0.45 && n < 0.1 ? Mat.GRASS : m > -0.05 ? Mat.MOSS : n > 0.3 ? Mat.MOSSY_COBBLE : n > 0.12 ? Mat.STONE : n > -0.3 ? Mat.GRAVEL : Mat.MOSS;
       s.set(x, top, z, mat);
       double v = Land.unit(x, z, 855);
       if (sink > 0.4 && Terrain.noise(x / 3.4, z / 3.4, 856) > 0.5) {
@@ -113,13 +113,13 @@ final class ValleyPlants {
    /** Green to the ground: what a column shows where its side stands open to a lower neighbour. */
    private static int stepped(int x, int z, int turf) {
       double n = Terrain.noise(x / 7.0, z / 7.0, 858) + 0.35 * (Land.unit(x, z, 859) - 0.5);
-      return n > -0.12 ? Mat.MOSS : n < -0.62 ? Mat.MOSSY_COBBLE : turf;
+      return n > 0.1 ? Mat.MOSS : n < -0.86 ? Mat.MOSSY_COBBLE : turf;
    }
 
    /** What grows against the foot of a step, hiding it: 0 where nothing does. */
    private static int against(double u, double damp, boolean wood) {
       if (u < 0.1) {
-         return wood ? Mat.OAK_LEAVES : Mat.AZALEA_LEAVES;
+         return Mat.OAK_LEAVES;
       }
       return u < (wood || damp > 0.3 ? 0.62 : 0.3) ? -Mat.LARGE_FERN : u < 0.9 ? -Mat.TALL_GRASS : Mat.FERN;
    }
@@ -221,7 +221,7 @@ final class ValleyPlants {
          return Mat.of(Mat.PINK_PETALS, (int) (Land.unit(x, z, 184) * 4) | (Terrain.hash(x, z, 185) & 3) << 2);
       }
       if (Terrain.noise(x / 16.0, z / 16.0, 179) > 0.5 + 0.12 * near && f > 0.72) {
-         return f > 0.94 ? Mat.FLOWERING_AZALEA : f > 0.84 ? Mat.AZALEA_LEAVES : Mat.OAK_LEAVES;
+         return f > 0.95 ? Mat.FLOWERING_AZALEA : Mat.OAK_LEAVES;
       }
       // the height of the grass: cropped short near the castle and on open downs, standing tall in the lee of the woods
       double lee = Terrain.noise(x / 44.0, z / 44.0, 173) + 0.3 * Terrain.noise(x / 13.0, z / 13.0, 868) - 0.55 * near + 0.3 * damp;
@@ -235,7 +235,7 @@ final class ValleyPlants {
       if (u < 0.92) {
          return f < 0.6 ? Mat.FERN : -Mat.LARGE_FERN;
       }
-      if (u < 0.965) {
+      if (u < 0.975) {
          int k = Terrain.hash(x, z, 186) % 11; // single flowers through the grass; yellow only ever like this
          return k == 0 ? Mat.DANDELION : k < 3 ? Mat.OXEYE : k < 5 ? Mat.CORNFLOWER : k < 7 ? Mat.POPPY : k < 9 ? Mat.AZURE_BLUET : Mat.ALLIUM;
       }

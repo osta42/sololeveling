@@ -214,7 +214,8 @@ public final class Valley {
       if (r > 265 && r < 380 || r > 870) {
          g = Camps.level(g, x, z);
       }
-      if (e <= 0) {
+      if (e <= 0 && r > 740) {
+         g = bar(g, x, z);
          // a bank wherever the mountains' water comes down to the line: it goes underground here
          for (int i = 0; i < 4; i++) {
             int nx = x + (i == 0 ? 1 : i == 1 ? -1 : 0), nz = z + (i == 2 ? 1 : i == 3 ? -1 : 0);
@@ -227,6 +228,30 @@ public final class Valley {
          }
       }
       return g;
+   }
+
+   /** A low bar of boulders and moss across each riverbed, just inside the line, so the water does not end at a straight edge. */
+   private static double bar(double g, int x, int z) {
+      if (Terrain.shore(x, z) > 5) {
+         return g;
+      }
+      double near = 99;
+      for (int i = 0; i < 16; i++) {
+         double a = i * Math.PI / 8;
+         for (int d = 1; d < Math.min(14, near); d++) {
+            int nx = x + (int) Math.round(d * Math.cos(a)), nz = z + (int) Math.round(d * Math.sin(a));
+            if (locked(nx, nz) && Terrain.shore(nx, nz) <= 0) {
+               near = d;
+               break;
+            }
+         }
+      }
+      if (near > 13) {
+         return g;
+      }
+      double lump = 1.3 * Terrain.noise(x / 6.5, z / 6.5, 843) + 0.8 * Terrain.noise(x / 3.0, z / 3.0, 844);
+      double rise = (2.4 + lump) * Terrain.smooth(0, 3.5, near) * (1 - Terrain.smooth(6, 13, near));
+      return Math.max(g, Terrain.WATER_Y + 0.6 + rise);
    }
 
    /** How far an unlocked column lies in the stony end of a mountain stream, 0 to 1: boulders, gravel, moss and fern. */

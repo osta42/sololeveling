@@ -140,12 +140,15 @@ public final class Trees {
       UNDERWOOD = add("underwood", many(8, s += 10, (r, i) -> bush(r, 1.3 + (i % 4) * 0.3, i % 4 == 3 ? Mat.SPRUCE_WOOD : Mat.OAK_WOOD, i % 4 == 3 ? Mat.SPRUCE_LEAVES : i % 4 == 1 ? Mat.DARK_OAK_LEAVES : Mat.OAK_LEAVES, i % 2 == 0 ? Mat.AZALEA_LEAVES : Mat.OAK_LEAVES)));
       OAK_SAPLING = add("oak sapling", many(4, s += 10, (r, i) -> broadleaf(r, 3 + i % 2, 0.5, 0.05, 2, 0.6, 1.2, 0.6, 1.5, 0.8, Mat.OAK_WOOD, Mat.OAK_LEAVES, Mat.DARK_OAK_LEAVES, 0.2, 0, 0, false)));
       FIR_SAPLING = add("fir sapling", many(4, s += 10, (r, i) -> conifer(r, 4 + i, 0, 1.3 + (i % 2) * 0.3, 0.9, 2, 0.5, Mat.SPRUCE_WOOD, Mat.SPRUCE_LEAVES, 0)));
+      // hawthorn and bush again in full green: azalea leaves alone look brown from afar
+      THORN = add("green thorn", many(6, s += 10, (r, i) -> broadleaf(r, 4 + i % 3, 0.5, 0.1, 4, 0.35, 2.4, 0.3, 2.2, 0.85, Mat.OAK_WOOD, Mat.OAK_LEAVES, i % 3 == 0 ? Mat.FLOWERING_AZALEA : Mat.DARK_OAK_LEAVES, i % 3 == 0 ? 0.14 : 0.3, 0, 0.25, false)));
+      GREEN_THICKET = add("green thicket", many(8, s += 10, (r, i) -> bush(r, 1.2 + i * 0.17, Mat.OAK_WOOD, i % 4 == 3 ? Mat.DARK_OAK_LEAVES : Mat.OAK_LEAVES, i % 4 == 1 ? Mat.FLOWERING_AZALEA : i % 4 == 2 ? Mat.AZALEA_LEAVES : Mat.OAK_LEAVES)));
    }
 
    /** The foliage pass's kinds (2026-12-23). */
    public static final Shape[] SENTINEL, ELDER, CYPRESS, DARK_SPRUCE, DARK_FIR, HAWTHORN, MEADOW_BUSH;
    /** The green valley's kinds (2026-12-23). */
-   public static final Shape[] FOREST_OAK, HILL_PINE, TALL_BIRCH, BLOSSOM, UNDERWOOD, OAK_SAPLING, FIR_SAPLING;
+   public static final Shape[] FOREST_OAK, HILL_PINE, TALL_BIRCH, BLOSSOM, UNDERWOOD, OAK_SAPLING, FIR_SAPLING, THORN, GREEN_THICKET;
 
    private Trees() {
    }

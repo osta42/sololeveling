@@ -247,7 +247,7 @@ final class ValleyFlora {
          return s.u > 0.994 ? s.of(Trees.BOULDER_BIG) : s.u > 0.988 ? s.of(Trees.SLAB) : null;
       }
       // open at the edge, close in the heart
-      if (s.u > Terrain.clamp(0.26 + 2.1 * w) * 0.86) {
+      if (s.u > Terrain.clamp(0.28 + 2.5 * w) * 0.95) {
          return s.u > 0.992 ? s.of(Trees.BOULDER_BIG) : null;
       }
       if (damp > 0.3 && s.v < 0.75 * damp) {
@@ -266,26 +266,31 @@ final class ValleyFlora {
       return s.v < 0.4 ? s.of(Trees.AUTUMN_OAK) : s.v < 0.65 ? s.of(Trees.MAPLE) : s.v < 0.85 ? s.of(Trees.AUTUMN_OAK_OLD) : s.of(Trees.FOREST_OAK);
    }
 
+   /** Blossom trees keep to a few places, two or three together. */
+   private static boolean blossom(Spot s) {
+      return Terrain.noise(s.x / 48.0, s.z / 48.0, 187) > 0.42;
+   }
+
    /** Smaller trees between the great ones, young trees stepping out into the grass, thickets, fallen trunks. */
    private static Trees.Shape middle(Spot s) {
       double w = s.woods;
       if (w < -0.05) {
          if (thicket(s) && s.u < 0.42) {
-            return s.v < 0.45 ? s.of(Trees.HAWTHORN) : s.of(Trees.MEADOW_BUSH);
+            return s.v < 0.45 ? s.of(Trees.THORN) : s.of(Trees.GREEN_THICKET);
          }
          // a few blossom trees where the meadow meets the wood
-         if (w > -0.16 && s.u > 0.955 && s.z > -150) {
+         if (w > -0.13 && s.u > 0.978 && blossom(s)) {
             return s.of(Trees.BLOSSOM);
          }
          return s.u > 0.993 ? s.of(Trees.BOULDER) : null;
       }
       if (w < 0.06) {
          if (s.u > 0.52) {
-            return s.u > 0.985 ? s.of(Trees.BOULDER) : s.u > 0.965 ? s.of(Trees.BLOSSOM) : null;
+            return s.u > 0.985 ? s.of(Trees.BOULDER) : s.u > 0.93 && blossom(s) ? s.of(Trees.BLOSSOM) : null;
          }
-         return s.v < 0.2 ? s.of(Trees.HAWTHORN) : s.v < 0.4 ? s.of(Trees.MEADOW_BUSH) : s.v < 0.55 ? s.of(Trees.ASPEN_YOUNG) : s.v < 0.75 ? s.of(Trees.AUTUMN_OAK_YOUNG) : s.cool() > 0 ? s.of(Trees.DARK_FIR) : s.of(Trees.UNDERWOOD);
+         return s.v < 0.2 ? s.of(Trees.THORN) : s.v < 0.4 ? s.of(Trees.GREEN_THICKET) : s.v < 0.55 ? s.of(Trees.ASPEN_YOUNG) : s.v < 0.75 ? s.of(Trees.AUTUMN_OAK_YOUNG) : s.cool() > 0 ? s.of(Trees.DARK_FIR) : s.of(Trees.UNDERWOOD);
       }
-      if (s.u > 0.5) {
+      if (s.u > 0.56) {
          return s.u > 0.988 ? s.of(Trees.BOULDER) : null;
       }
       double green = Terrain.clamp(0.25 + 1.4 * s.cool());
@@ -301,10 +306,10 @@ final class ValleyFlora {
    private static Trees.Shape low(Spot s) {
       double w = s.woods;
       if (w < -0.05) {
-         return thicket(s) && s.u < 0.24 ? s.of(Trees.MEADOW_BUSH) : s.u > 0.994 ? s.of(Trees.PEBBLE) : null;
+         return thicket(s) && s.u < 0.24 ? s.of(Trees.GREEN_THICKET) : s.u > 0.994 ? s.of(Trees.PEBBLE) : null;
       }
       if (s.u < (w < 0.06 ? 0.2 : 0.15)) {
-         return s.v < 0.6 ? s.of(Trees.UNDERWOOD) : s.v < 0.8 ? s.of(Trees.OAK_SAPLING) : s.cool() > -0.1 ? s.of(Trees.FIR_SAPLING) : s.of(Trees.MEADOW_BUSH);
+         return s.v < 0.6 ? s.of(Trees.UNDERWOOD) : s.v < 0.8 ? s.of(Trees.OAK_SAPLING) : s.cool() > -0.1 ? s.of(Trees.FIR_SAPLING) : s.of(Trees.GREEN_THICKET);
       }
       return s.u > 0.988 ? s.of(Trees.STUMP_OAK) : s.u > 0.972 ? s.of(Trees.PEBBLE) : null;
    }
