@@ -35,15 +35,18 @@ public final class Land {
    /** The chunk's ground and one or two blocks round it. */
    public static final class Ground {
       final int x0, z0;
+      final boolean old;
       final int[] y = new int[20 * 20];
       final double[] exact = new double[20 * 20];
 
-      Ground(int x0, int z0) {
+      /** `old`: the land the mountains are made from; otherwise the land as it is now. */
+      Ground(int x0, int z0, boolean old) {
          this.x0 = x0;
          this.z0 = z0;
+         this.old = old;
          for (int i = 0; i < 20; i++) {
             for (int j = 0; j < 20; j++) {
-               double e = Terrain.exact(x0 + i - 2, z0 + j - 2);
+               double e = old ? Terrain.oldExact(x0 + i - 2, z0 + j - 2) : Terrain.exact(x0 + i - 2, z0 + j - 2);
                this.exact[i * 20 + j] = e;
                this.y[i * 20 + j] = (int) Math.round(e);
             }
@@ -56,18 +59,29 @@ public final class Land {
 
       int at(int x, int z) {
          int i = x - this.x0 + 2, j = z - this.z0 + 2;
-         return i >= 0 && i < 20 && j >= 0 && j < 20 ? this.y[i * 20 + j] : Terrain.height(x, z);
+         return i >= 0 && i < 20 && j >= 0 && j < 20 ? this.y[i * 20 + j] : this.old ? Terrain.oldHeight(x, z) : Terrain.height(x, z);
       }
    }
 
    public static void build(int x0, int z0, Sink sink) {
-      Ground ground = new Ground(x0, z0);
+      int locked = Valley.locked(x0, z0, true);
+      Ground old = locked > 0 || Flora.reaches(x0, z0) ? new Ground(x0, z0, true) : null, now = locked < 2 ? new Ground(x0, z0, false) : null;
       for (int lx = 0; lx < 16; lx++) {
          for (int lz = 0; lz < 16; lz++) {
-            column(sink, ground, x0 + lx, z0 + lz);
+            int x = x0 + lx, z = z0 + lz;
+            if (locked == 2 || locked == 1 && Valley.locked(x, z)) {
+               column(sink, old, x, z); // the mountains, as they always were
+            } else {
+               ValleyPlants.column(sink, now, x, z);
+            }
          }
       }
-      Flora.place(ground, sink);
+      if (old != null) {
+         Flora.place(old, now, sink);
+      }
+      if (now != null) {
+         ValleyFlora.place(now, sink);
+      }
    }
 
    /** True where the mountains' own ground shows: the edge is ragged, so foothills do not end on a line. */
@@ -80,7 +94,32 @@ public final class Land {
       return Terrain.fbm(x / 60.0, z / 60.0, 301, 2);
    }
 
+   /** The last chunk asked for: the game asks for each of its 16 squares once for every height. */
+   private static final class Last {
+      long chunk = Long.MIN_VALUE;
+      final int[] biome = new int[16];
+   }
+
+   private static final ThreadLocal<Last> LAST = ThreadLocal.withInitial(Last::new);
+
    public static int biome(int x, int z) {
+      if ((x & 3 | z & 3) != 0) {
+         return biomeAt(x, z);
+      }
+      Last last = LAST.get();
+      long chunk = (long) (x >> 4) << 32 | z >> 4 & 0xFFFFFFFFL;
+      if (last.chunk != chunk) {
+         last.chunk = chunk;
+         java.util.Arrays.fill(last.biome, -1);
+      }
+      int i = x & 12 | (z & 12) >> 2;
+      return last.biome[i] >= 0 ? last.biome[i] : (last.biome[i] = biomeAt(x, z));
+   }
+
+   private static int biomeAt(int x, int z) {
+      if ((long) x * x + (long) z * z < 960L * 960 && Valley.open(x & ~3, z & ~3)) {
+         return Valley.biome(x, z);
+      }
       if (rocky(x, z, Terrain.mountain(x, z))) {
          return switch (Terrain.theme(x, z)) {
             case Terrain.T_FROST -> B_FROST;
@@ -108,7 +147,7 @@ public final class Land {
 
    // ---- one column ----
 
-   private static double unit(int x, int z, int salt) {
+   static double unit(int x, int z, int salt) {
       return (Terrain.hash(x, z, salt) & 0xFFFF) / 65536.0;
    }
 
@@ -121,7 +160,7 @@ public final class Land {
       double r = Math.sqrt((double) x * x + (double) z * z);
       double m = Terrain.mountain(x, z);
       boolean valley = r < VALLEY_GROUND;
-      int water = valley ? Terrain.water(x, z) : Terrain.NO_WATER;
+      int water = valley ? Terrain.oldWater(x, z) : Terrain.NO_WATER;
       int lava = Terrain.lava(x, z);
       if (lava != Terrain.NO_WATER) {
          s.fill(x, z, top, Mat.SMOOTH_BASALT);
@@ -206,7 +245,7 @@ public final class Land {
       }
       int low = top;
       for (int i = 0; i < 8; i++) {
-         low = Math.min(low, Terrain.height(x + (int) Math.round(3 * Math.cos(i * Math.PI / 4)), z + (int) Math.round(3 * Math.sin(i * Math.PI / 4))));
+         low = Math.min(low, Terrain.oldHeight(x + (int) Math.round(3 * Math.cos(i * Math.PI / 4)), z + (int) Math.round(3 * Math.sin(i * Math.PI / 4))));
       }
       if (top - low < 7 || Terrain.streamWater(x, z) != Terrain.NO_WATER) {
          return;
@@ -433,7 +472,7 @@ public final class Land {
       }
    }
 
-   private static void plant(Sink s, int x, int y, int z, int plant) {
+   static void plant(Sink s, int x, int y, int z, int plant) {
       if (plant < 0) {
          s.set(x, y, z, -plant);
          s.set(x, y + 1, z, -plant + 1); // the tall plants' top halves are the next material along
@@ -533,8 +572,8 @@ public final class Land {
       }
       if (r < Region.RANGE_INNER + 80) {
          double shore = Terrain.shore(x, z);
-         if (top == Terrain.WATER_Y && Terrain.reeds(x, z) && (Terrain.water(x + 1, z) == top || Terrain.water(x - 1, z) == top
-               || Terrain.water(x, z + 1) == top || Terrain.water(x, z - 1) == top)) {
+         if (top == Terrain.WATER_Y && Terrain.reeds(x, z) && (Terrain.oldWater(x + 1, z) == top || Terrain.oldWater(x - 1, z) == top
+               || Terrain.oldWater(x, z + 1) == top || Terrain.oldWater(x, z - 1) == top)) {
             // reeds on a shelf at the water's level
             s.set(x, top, z, u < 0.5 ? Mat.MUD : Mat.GRASS);
             for (int y = 1, tall = 1 + (int) (unit(x, z, 166) * 3); y <= tall; y++) {
