@@ -64,4 +64,9 @@ final class CitadelRooms {
    static BlockState apseFloor(int x, int dz, double rho, int level) {
       return KeepRooms.apseFloor(x, dz, rho, level);
    }
+
+   /** The round turret at 64, 80, open to the east wing's rooms: storey k, hh blocks above its floor (0: the floor). Null leaves it as it is. */
+   static BlockState turret(int dx, int dz, double d, double wall, int k, int hh) {
+      return ResearchRooms.turret(dx, dz, d, wall, k, hh);
+   }
 }

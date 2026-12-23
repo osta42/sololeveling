@@ -322,4 +322,9 @@ final class ResearchRooms {
    private static BlockState wallBanner(int z, int k) {
       return ResearchGround.wallBanner(k == 0 ? Blocks.BROWN_WALL_BANNER : Blocks.PURPLE_WALL_BANNER, W);
    }
+
+   /** The round turret at 64, 80: storey k, hh blocks above its floor (0: the floor), or null. */
+   static BlockState turret(int dx, int dz, double d, double wall, int k, int hh) {
+      return null;
+   }
 }
