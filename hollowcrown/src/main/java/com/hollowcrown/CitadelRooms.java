@@ -177,27 +177,44 @@ final class CitadelRooms {
             }
          }
          case 24 -> {
-            // the royal library: a gallery round a well, shelves under it and on it, reading tables and lecterns in the middle
-            boolean gallery = rho > 15.5;
+            // the royal library (owner 2026-12-22: "lacks the grandness of a library"): two galleries, one over the
+            // other, round a tall well; book stacks standing out from the wall on all three floors; the four stair
+            // turrets clad in books from floor to vault; a great wheel of lamps hanging over the reading tables
+            boolean gallery = rho > 14.5;
             boolean stairHead = ax >= 5 && ax <= 12 && z >= 17;
-            if (gallery && hh == 8) {
-               return stairHead && z < 21 ? null : Citadel.DARK_PLANKS;
+            int tier = hh / 8, th = hh % 8;
+            if (gallery && th == 0) {
+               return hh == 8 && stairHead && z < 21 ? null : rho <= 15.5 ? TIMBER : Citadel.DARK_PLANKS;
             }
-            if (gallery && hh == 9 && rho <= 16.5) {
+            if (gallery && tier >= 1 && th == 1 && rho <= 15.5) {
                return Math.floorMod(x + z, 4) == 0 ? TIMBER : Citadel.DARK_PLANKS;
             }
-            if (gallery && hh == 10 && rho <= 16.5 && Math.floorMod(x + z, 8) == 0) {
-               return candles(pick, false);
+            if (gallery && tier >= 1 && th == 2 && rho <= 15.5 && Math.floorMod(x + z, 4) == 0) {
+               return Math.floorMod(x + z, 8) == 0 ? Citadel.LANTERN : candles(pick, false);
             }
-            if (gallery && hh == 7 && Math.floorMod(x + z, 6) == 0 && rho < 23) {
+            // the turrets' drums, shelved all the way up, a timber ring under each gallery
+            double drum = Citadel.rho(ax - 17, az - 17);
+            if (drum > 7 && drum <= 8.2 && rho <= 24.5 && !(Math.abs(ax - az) <= 2 && ax < 17)) {
+               return th == 7 ? TIMBER : pick < 94 ? BOOKS : Citadel.DARK_PLANKS;
+            }
+            if (gallery && th == 7 && Math.floorMod(x + z, 6) == 0 && rho < 23) {
                return Citadel.HANGING;
             }
-            boolean rack = rho > 17.5 && rho <= 24 && (az > ax ? Math.floorMod(x, 4) == 0 && ax >= 4 && az > ax + 3 : Math.floorMod(z, 4) == 0 && az >= 12 && ax > az + 3);
-            if (rack && !stairHead && z < 17 && hh <= 6) {
-               return hh == 6 ? TABLE : pick < 92 ? BOOKS : null;
+            // stacks standing out from the wall, with aisles between them
+            boolean north = az > ax + 3 && Math.floorMod(x, 4) == 0 && ax >= 4 && (z < 0 || tier >= 1);
+            boolean sides = ax > az + 3 && Math.floorMod(z, 4) == 0 && az >= 4;
+            if (rho > 17.5 && rho <= 24 && (north || sides) && !stairHead && th <= 6) {
+               return th == 6 ? TABLE : pick < 92 ? BOOKS : null;
             }
-            if (rho > 23.6 && rho <= 24.8 && hh >= 9 && hh <= 14 && !diagonal && Math.min(ax, az) > 2) {
+            if (rho > 23.6 && rho <= 24.8 && tier >= 1 && th <= 6 && !diagonal && Math.min(ax, az) > 2) {
                return BOOKS;
+            }
+            // the wheel: a ring of timber on four chains, lanterns under it and candles on it
+            if (rho > 5.3 && rho <= 6.5 && hh >= 14 && hh <= 16) {
+               return hh == 15 ? TIMBER : hh == 14 ? ((x + z & 1) == 0 ? Citadel.HANGING : null) : Math.floorMod(x + z, 3) == 0 ? candles(pick, false) : null;
+            }
+            if ((ax == 6 && az == 0 || ax == 0 && az == 6) && hh > 16 && hh < tall - 1) {
+               return Citadel.CHAIN;
             }
             if (rho < 14 && (ax == 6 || az == 6) && Math.min(ax, az) <= 3 && Math.max(ax, az) == 6) {
                int m = Math.min(ax, az);

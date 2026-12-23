@@ -80,6 +80,8 @@ public final class Shots {
          look("castle-spire", -175, 40, 95, 0, 180, 0),
          look("citadel-meadow-south", 40, 10, 250, 0, 130, 60), look("citadel-meadow-brook", 215, 14, 50, 100, 112, 19), look("citadel-meadow-sw", -170, 35, 190, 0, 135, 30), look("citadel-meadow-ne", 180, 40, -170, 0, 135, 0), look("citadel-meadow-foot", 125, 8, 125, 60, 112, 60), look("citadel-meadow-road", 228, 6, -40, 232, 102, 60),
          look("citadel-wall-west", -102, 30, 40, -70, 136, 62), look("citadel-wall-east", 98, 28, 46, 70, 136, 62), look("citadel-wall-close", -82, 25, 82, -75, 128, 62), look("citadel-wall-north", -40, 34, -75, -40, 140, -40),
+         look("citadel-depth-tower", 44, 52, 152, 14, 158, 120), look("citadel-depth-roof", -104, 62, 20, -62, 162, 34), look("citadel-depth-spire", 62, 150, 72, 0, 258, 0), look("citadel-depth-apse", 10, 50, -92, 0, 175, -40),
+         look("citadel-library-low", 0, 46, 13, 0, 158, -18), look("citadel-library-high", 11, 63, 11, -14, 150, -14),
          look("citadel-front", 0, 45, 255, 0, 195, 30),
          look("citadel-far", -230, 60, 265, 0, 190, 20),
          look("citadel-day", 205, 115, 225, 0, 170, 35),
