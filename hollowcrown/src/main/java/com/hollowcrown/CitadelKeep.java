@@ -163,7 +163,8 @@ final class CitadelKeep {
    private static void greatSpire(ChunkAccess chunk, int x, int z, double rho, boolean corner) {
       double u = 14.5 - rho;
       double rise = u <= 2.5 ? u * 1.2 : 3 + (12 - rho) * 3.8 + Math.pow((12 - rho) / 12, 2) * 14;
-      int top = F + TIER3 + (int) Math.round(rise), along = Masonry.eight(x, z, 0, 12).u();
+      int top = F + TIER3 + (int) Math.round(rise);
+      Masonry.Spot side = Masonry.eight(x, z, 0, 12);
       if (corner && rho > 2) {
          set(chunk, x, top + 1, z, Masonry.SMOOTH.full());
          if (rho <= 12 && ((int) rho) % 2 == 0) {
@@ -173,7 +174,7 @@ final class CitadelKeep {
       lucarne(chunk, x, z, Math.min(Math.abs(x), Math.abs(z)), 14 - Math.max(Math.abs(x), Math.abs(z)), F + TIER3, top);
       for (int y = Math.max(F + TIER3 + 1, top - 5); y <= top; y++) {
          int row = y - F - TIER3;
-         set(chunk, x, y, z, rho > 12 && row == 1 ? AMETHYST : corner && rho > 2 ? Masonry.SMOOTH.full() : row < 5 ? Masonry.tiles(x, y, z, row) : Masonry.spire(x, y, z, row, along));
+         set(chunk, x, y, z, rho > 12 && row == 1 ? AMETHYST : corner && rho > 2 ? Masonry.SMOOTH.full() : row < 5 ? Masonry.tiles(x, y, z, row) : loophole(side, row) ? (side.u() == 0 && row < 31 ? DARK : STYLE.frame().full()) : Masonry.spire(x, y, z, row, side.u()));
       }
       // a pinnacle on each of the lantern's eight corners
       if (rho > 12 && rho <= 13.2 && corner) {
@@ -186,6 +187,13 @@ final class CitadelKeep {
             set(chunk, x, top + h, z, h == 5 ? ROD : AMETHYST);
          }
       }
+   }
+
+   private static final BlockState DARK = Blocks.BLACK_STAINED_GLASS.defaultBlockState();
+
+   /** The spire's upper lights: a dark slit in a grey frame on each straight side, clear of the lozenge belts. */
+   private static boolean loophole(Masonry.Spot side, int row) {
+      return side.flat() && (side.u() == 0 && row >= 26 && row <= 32 || side.side() == 1 && row >= 26 && row <= 30);
    }
 
    // ---- the faces ----
@@ -257,8 +265,7 @@ final class CitadelKeep {
    /** The narrow lights of the lowest tier's slanting sides, five blocks off the middle. */
    private static BlockState slit(Masonry.Spot s, int sill, int head) {
       int off = Math.abs(s.side() - 5);
-      return off > 1 ? null : s.out() == 1 ? (s.h() == sill - 1 || s.h() == head + 1 ? STYLE.band().slabTop() : null)
-            : off == 1 || s.h() == sill - 1 || s.h() == head + 1 ? (s.h() >= sill - 1 && s.h() <= head + 1 ? Masonry.SMOOTH.full() : null) : null;
+      return off > 1 || s.h() != sill - 1 && s.h() != head + 1 ? null : s.out() == 1 ? STYLE.band().slabTop() : s.out() == 0 ? STYLE.frame().full() : null;
    }
 
    /** The middle tier's north, east and west sides: a tall traceried window between two lancets, over a blind arcade. */
@@ -284,7 +291,7 @@ final class CitadelKeep {
             return dial > 5.6 ? STYLE.frame().full() : hand ? Masonry.BLACK.full() : null;
          }
       }
-      return Masonry.first(corners(s, x, z, 7, 92, TIER2), Masonry.course(s, 100, STYLE.band(), false), Masonry.arcade(s, -5, 5, 3, 92, 98, QUIET, 1));
+      return Masonry.first(corners(s, x, z, 7, 92, TIER2), Masonry.course(s, 100, STYLE.band(), false), Masonry.arcade(s, -5, 5, 3, 92, 98, STYLE, 1));
    }
 
    /** The top tier, the lantern: a pier at each of its eight corners, the bell openings low, a tall window over them, a deep cornice under the spire. */
@@ -303,7 +310,36 @@ final class CitadelKeep {
       return s.out() == 1 ? (end && s.side() == 0 ? STYLE.band().slabTop() : null) : s.out() == 0 && (end || s.side() == 1) ? STYLE.frame().full() : null;
    }
 
-   /** What stands out from the lowest tier over the ground and roofs beside it (rho 27 to 30); lays only into air. */
+/**
+ * The middle tier's wall and roof over a stair turret that stands in it: the turrets end below the tier's top, and
+ * without this the throne room is open to the sky at its corners.
+ */
+static void overTurret(ChunkAccess chunk, int x, int z, int top) {
+   double rho = rho(x, z);
+   if (rho > 22) {
+      return;
+   }
+   if (rho > 19) {
+      // the cornice and pier, only where the turret's own spire leaves air
+      for (int h = top + 1; h <= TIER2; h++) {
+         BlockState piece = face(Masonry.eight(x, z, h, 19), x, z, 19);
+         if (piece != null && !piece.isAir()) {
+            Marks.putInAir(chunk, x, F + h, z, piece);
+         }
+      }
+      return;
+   }
+   for (int h = top + 1; h <= TIER2; h++) {
+      if (rho > 17) {
+         set(chunk, x, F + h, z, rho > 18 ? dress(x, z, h, 19, false) : stone(x, F + h, z, 0));
+      }
+   }
+   if (rho > 12) {
+      shoulder(chunk, x, z, TIER2 + (19 - rho) * 1.5, hip(x, z, rho));
+   }
+}
+
+/** What stands out from the lowest tier over the ground and roofs beside it (rho 27 to 30); lays only into air. */
    static void outwork(ChunkAccess chunk, int x, int z, double rho) {
       boolean roofed = blockAt(x, z) != null || rho(x, z + 34) <= 14;
       if (towerAt(x, z) != null) {
