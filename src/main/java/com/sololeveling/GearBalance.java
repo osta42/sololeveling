@@ -79,7 +79,7 @@ public final class GearBalance {
       FakePlayer player = FakePlayerFactory.getMinecraft(level);
       player.setData(SoloLeveling.DATA, new PlayerData());
       for (int lv : LEVELS) {
-         double zombieHealth = 20.0 * (1.0 + Mobs.HEALTH_PER_LEVEL * (lv - 1));
+         double zombieHealth = 20.0 * Mobs.healthFactor(lv, false);
          s.append("## Level ").append(lv).append(" (same-level zombie: ").append(Math.round(zombieHealth)).append(" health)\n\n")
             .append("| Gear | Sword damage | One hit | Hits to kill | Armour / toughness | Hunter health | Blows to die | Blows, surge monster | Bonuses (average roll) |\n|---|---|---|---|---|---|---|---|---|\n");
          ItemStack[] vanilla = lv >= 50
@@ -267,7 +267,7 @@ public final class GearBalance {
          double taken = CombatRules.getDamageAfterAbsorb(player, (float)blow, player.damageSources().mobAttack(dummy), player.getArmorValue(),
             (float)player.getAttributeValue(Attributes.ARMOR_TOUGHNESS));
          int surgeLevel = Math.min(Mobs.MAX_LEVEL, Math.round(lv * 1.5F + 5.0F));
-         double surgeBlow = 3.0 * (1.0 + Mobs.damageBonus(surgeLevel));
+         double surgeBlow = 3.0 * (1.0 + Mobs.monsterDamage(surgeLevel));
          double surgeTaken = CombatRules.getDamageAfterAbsorb(player, (float)surgeBlow, level.damageSources().generic(), player.getArmorValue(),
             (float)player.getAttributeValue(Attributes.ARMOR_TOUGHNESS)) * Mobs.gapDamage(surgeLevel, lv);
          int n = sets.size();
@@ -279,7 +279,7 @@ public final class GearBalance {
          blows += player.getMaxHealth() / Math.max(0.01, taken) / n;
          surge += player.getMaxHealth() / Math.max(0.01, surgeTaken) / n;
       }
-      double zombieHealth = 20.0 * (1.0 + Mobs.HEALTH_PER_LEVEL * (lv - 1));
+      double zombieHealth = 20.0 * Mobs.healthFactor(lv, false);
       StringBuilder b = new StringBuilder();
       bonuses.forEach((k, v) -> b.append(b.length() == 0 ? "" : ", ").append(k).append(' ').append(String.format(Locale.ROOT, "%.1f", v)));
       return new Row(weapon, hit, zombieHealth / Math.max(0.01, hit), armour, toughness, health, blows, surge, b.length() == 0 ? "none" : b.toString());

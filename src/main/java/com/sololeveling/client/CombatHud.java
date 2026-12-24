@@ -120,6 +120,19 @@ final class CombatHud {
       }
    }
 
+   /** The defence of a creature of this level, small, at the left of its health bar; gold when the held weapon's Guardbreaker cuts into it. */
+   static void defence(GuiGraphics g, Minecraft mc, int level, int x, int y) {
+      if (mc.player == null || Mobs.defence(level) <= 0.0) {
+         return;
+      }
+      int breaker = Mobs.guardbreaker(mc.player.getMainHandItem(), mc.player.registryAccess());
+      g.pose().pushPose();
+      g.pose().translate(x, y, 0.0F);
+      g.pose().scale(0.75F, 0.75F, 1.0F);
+      g.drawString(mc.font, Component.translatable("hud.solo_leveling.defence", Math.round(Mobs.defence(level, breaker) * 100.0)), 0, 0, breaker > 0 ? Ui.GOLD : 0xFFBFD8F0, true);
+      g.pose().popPose();
+   }
+
    /** Name, level and rank, health, and posture under it. */
    private static void frame(GuiGraphics g, Minecraft mc, LivingEntity entity, int x, int y) {
       Font font = mc.font;
@@ -156,6 +169,7 @@ final class CombatHud {
       // the numbers, on the bar
       String numbers = amount(entity.getHealth()) + " / " + amount(entity.getMaxHealth());
       g.drawString(font, numbers, x + (FRAME_W - font.width(numbers)) / 2, y + 20, 0xFFFFFFFF, true);
+      defence(g, mc, entity instanceof net.minecraft.world.entity.player.Player ? 0 : level, x + 8, y + 21);
       // affixes, under the frame, each in its own colour
       java.util.List<com.sololeveling.Affixes.Affix> affixes = com.sololeveling.Affixes.of(entity);
       if (!affixes.isEmpty()) {

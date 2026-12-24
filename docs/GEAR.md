@@ -99,4 +99,5 @@ The lead passed on the owner's word for the night: settle open Silent Gear choic
 - Weapons: sword, katana, greatsword, battleaxe, glaive, warhammer, rapier, scythe, twinblades, on a Tyrian Steel rod. Armour: all four pieces. Made by the pack's own recipes, so they are the gear a hunter would smith.
 - The Spire bosses' own materials (Voidwarden Plate, Maledict Soulsteel, Hellforge Shell, Ascendant Ember) are never here: they stay the Spire's reward.
 - The vanilla part of every castle table was rewritten too: no more bread, iron or village loot. Netherite, diamonds, level 30 and better books, enchanted golden apples, totems, strong potions.
+- **Guardbreaker** (2.38.0) is in the chests too: see the last section of docs/balance/README.md.
 - **The climb.** The castle's monsters no longer roll a random level (a boss could be anything from about 74 to nearly 200). Grounds 86 to 89, wings 90 to 93, keep 95 to 98; bosses 88, 91, 93, 95, 97 and Maledictus 100. A stronger hunter lifts them, never past 100, because the Spire starts at 101. Room monsters have half as much health again, and everything in the castle hits a fifth harder.

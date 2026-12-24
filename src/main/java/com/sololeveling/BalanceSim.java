@@ -198,7 +198,7 @@ final class BalanceSim {
       this.clear();
       PlayerData data = this.hunter(lv);
       Zombie z = this.dummy(lv, 0.0, 2.0);
-      double health = 20.0 * (1.0 + Mobs.HEALTH_PER_LEVEL * (lv - 1));
+      double health = 20.0 * Mobs.healthFactor(lv, false);
       double weapon = this.player.getAttributeValue(Attributes.ATTACK_DAMAGE);
       // a full swing with Sharpness V, the first of a combo, not staggered
       z.invulnerableTime = 0;
@@ -217,7 +217,7 @@ final class BalanceSim {
 
    /** Blows a zombie of {@code mobLevel} needs to kill this hunter, through armour and the level gap. */
    private double above(int lv, int mobLevel) {
-      double blow = 3.0 * (1.0 + Mobs.damageBonus(Math.min(Mobs.MAX_LEVEL, mobLevel)));
+      double blow = 3.0 * (1.0 + Mobs.monsterDamage(Math.min(Mobs.MAX_LEVEL, mobLevel)));
       double taken = CombatRules.getDamageAfterAbsorb(this.player, (float)blow, this.level.damageSources().generic(), this.player.getArmorValue(),
          (float)this.player.getAttributeValue(Attributes.ARMOR_TOUGHNESS)) * Mobs.gapDamage(mobLevel, lv);
       return this.player.getMaxHealth() / Math.max(0.01, taken);
@@ -291,13 +291,13 @@ final class BalanceSim {
       for (double[] m : this.melee.values()) {
          int lv = (int)m[0];
          int surge = Math.min(Mobs.MAX_LEVEL, Math.round(lv * 1.5F + 5.0F));
-         double surgeHealth = 20.0 * (1.0 + Mobs.HEALTH_PER_LEVEL * (surge - 1));
+         double surgeHealth = 20.0 * Mobs.healthFactor(surge, false);
          s.append(String.format(Locale.ROOT, "| %d | %.0f | %.0f | %.1f | %.1f | %.1f | %.1f (level %d) |\n", lv, m[1], m[5], m[6], m[2], m[3], surgeHealth / m[2], surge));
       }
       s.append("\n## A same-level zombie against the hunter\n\n| Level | Zombie blow | After armour | Hunter health | Blows to kill the hunter | A zombie 10 levels above | A surge (x1.5+5) |\n|---|---|---|---|---|---|---|\n");
       this.defence.forEach((lv, d) -> s.append(String.format(Locale.ROOT, "| %d | %.1f | %.1f | %.0f | %.1f | %.1f | %.1f |\n", lv, d[0], d[1], d[2], d[3], d[4], d[5])));
       s.append("\n## Bosses, melee only\n\nSeconds of non-stop full swings (sword speed) to kill a same-level boss, by its health before levels; ")
-         .append("bosses gain " + Math.round(Mobs.BOSS_HEALTH_PER_LEVEL * 100) + "% health a level. Staggers (x1.5 damage) and skills shorten this; dodging and walking lengthen it.\n\n")
+         .append("bosses gain " + Math.round(Mobs.BOSS_HEALTH_PER_LEVEL * 100) + "% health a level. Staggers (x1.75 on one hit) and skills shorten this; dodging and walking lengthen it.\n\n")
          .append("| Level | 300 health (Wither) | 500 (Warden) | 1000 (big boss-mod boss) |\n|---|---|---|---|\n");
       for (double[] m : this.melee.values()) {
          int lv = (int)m[0];
@@ -315,7 +315,7 @@ final class BalanceSim {
             s.append("| ").append(hunter).append(" | ");
             for (int floor : new int[]{1, 20, 40}) {
                int ml = Floors.mobLevel(floor);
-               double health = 20.0 * (1.0 + Mobs.HEALTH_PER_LEVEL * (ml - 1));
+               double health = 20.0 * Mobs.healthFactor(ml, false);
                s.append(String.format(Locale.ROOT, "%.1f hits / %.1f blows | ", health / (baseHit * Mobs.hunterDamage(hunter)), this.above(hunter, ml)));
             }
             s.append("\n");
@@ -347,7 +347,7 @@ final class BalanceSim {
          .append("| Level | XP for the next level | Zombie pays | Zombie kills | Quests | Bosses |\n|---|---|---|---|---|---|\n");
       for (int lv : new int[]{10, 30, 50, 100, 150, 200, 300, 500}) {
          long need = Sys.xpForLevel(lv);
-         long zombie = Events.killXp(Events.Category.MONSTER, (float)(20.0 * (1.0 + Mobs.HEALTH_PER_LEVEL * (lv - 1))), lv);
+         long zombie = Events.killXp(Events.Category.MONSTER, (float)(20.0 * Mobs.healthFactor(lv, false)), lv);
          long quest = Math.max(50L, Sys.rewardBasis(lv) / 5L);
          long boss = Events.killXp(Events.Category.BOSS, 300.0F, lv);
          s.append(String.format(Locale.ROOT, "| %d | %,d | %d | %,.0f | %,.1f | %,.1f |\n", lv, need, zombie, (double)need / zombie, (double)need / quest, (double)need / boss));

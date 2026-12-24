@@ -31,7 +31,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
  * Posture, dodge and parry (phase 5).
  *
  * <p>A hunter's hits build an enemy's posture; when it fills, the enemy is staggered: it stands still, cannot strike
- * and takes half again as much damage. Posture drains when the enemy is left alone.
+ * and the next hit on it lands much harder, which also ends the stagger. Posture drains when the enemy is left alone.
  *
  * <p>A dodge is a short dash that nothing can hit, paid for with stamina. A parry, timed just before a blow lands,
  * turns the blow away and breaks a large part of the attacker's posture.
@@ -39,7 +39,10 @@ import net.neoforged.neoforge.network.PacketDistributor;
 public final class Combat {
    /** The posture attachment's value while a creature is staggered. */
    public static final int STAGGERED = 200;
-   public static final float STAGGER_DAMAGE = 1.5F;
+   /** The one hit a stagger pays for (owner, 2026-12-23: "the stagger needs to only be applied to the single next hit"; was 1.5 on every hit). */
+   public static final float STAGGER_DAMAGE = 1.75F;
+   /** From {@link Mobs#HARD_FROM} on, a monster's posture is at least this share of its health, so endgame blows don't break it every swing. */
+   public static final float HARD_POSTURE = 0.3F;
    public static final int STAGGER_TICKS = 70;
    public static final int BOSS_STAGGER_TICKS = 40;
    public static final int STAMINA_MAX = 100;
@@ -60,6 +63,8 @@ public final class Combat {
       float value;
       long lastHit;
       long staggerUntil;
+      /** When the hit that used the stagger up landed. */
+      long struckAt = -1L;
 
       Posture(LivingEntity entity) {
          this.entity = entity;
@@ -77,7 +82,25 @@ public final class Combat {
    public static float maxPosture(LivingEntity entity) {
       float max = Math.clamp(15.0F + entity.getMaxHealth() * 0.6F, 20.0F, 400.0F);
       BossCombat.Tuning tuning = BossCombat.of(entity);
+      if (tuning == null && Mobs.level(entity) >= Mobs.HARD_FROM) {
+         max = Math.max(max, entity.getMaxHealth() * HARD_POSTURE);
+      }
       return tuning == null ? max : max * tuning.posture();
+   }
+
+   /** Whether the blow landing on this creature right now is the one that used up its stagger. */
+   public static boolean struckNow(LivingEntity entity) {
+      Posture posture = POSTURE.get(entity.getUUID());
+      return posture != null && posture.struckAt == entity.level().getGameTime();
+   }
+
+   /** The one heavy hit has landed: the creature is free again, its posture empty. */
+   private static void spend(LivingEntity entity) {
+      Posture posture = POSTURE.get(entity.getUUID());
+      posture.value = 0.0F;
+      posture.staggerUntil = 0L;
+      posture.lastHit = posture.struckAt = entity.level().getGameTime();
+      recover(entity);
    }
 
    /** How long a stagger holds this creature, in ticks. */
@@ -153,9 +176,13 @@ public final class Combat {
       }
    }
 
-   /** A hunter's hit builds posture by the damage it did. */
+   /** A hunter's hit builds posture by the damage it did; a hit on a staggered creature uses the stagger up instead. */
    @SubscribeEvent
    public static void onDamaged(LivingDamageEvent.Post event) {
+      if (event.getNewDamage() > 0.0F && event.getSource().getEntity() != null && staggered(event.getEntity())) {
+         spend(event.getEntity());
+         return;
+      }
       if (event.getSource().getEntity() instanceof ServerPlayer player && event.getEntity() != player && event.getNewDamage() > 0.0F) {
          boolean melee = event.getSource().getDirectEntity() == player;
          float factor = melee ? weaponFactor(Mastery.of(player.getMainHandItem())) : 0.5F;
@@ -178,7 +205,7 @@ public final class Combat {
          event.setCanceled(true);
          return;
       }
-      if (staggered(victim)) {
+      if (event.getSource().getEntity() != null && staggered(victim)) {
          event.setAmount(event.getAmount() * STAGGER_DAMAGE);
       }
       if (victim instanceof ServerPlayer player && event.getSource().getEntity() instanceof LivingEntity attacker && attacker != player

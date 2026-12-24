@@ -96,6 +96,14 @@ public final class CitadelSpoils {
             }
          }
       }
+      // Guardbreaker: a book, and half the time also on the weapon found with it
+      int breaker = tier == LAST ? 5 : tier == BOSS ? 4 : tier == RARE ? 3 + random.nextInt(2) : 1 + random.nextInt(3);
+      level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT).get(Mobs.GUARDBREAKER_KEY).ifPresent(enchantment -> {
+         loot.stream().filter(stack -> stack.isEnchantable() && enchantment.value().canEnchant(stack) && random.nextBoolean()).forEach(stack -> stack.enchant(enchantment, breaker));
+         if (random.nextFloat() < (tier == LAST ? 1.0F : tier == BOSS ? 0.75F : tier == RARE ? 0.40F : 0.12F)) {
+            loot.add(net.minecraft.world.item.EnchantedBookItem.createForEnchantment(new net.minecraft.world.item.enchantment.EnchantmentInstance(enchantment, breaker)));
+         }
+      });
       if (tier.catalyst > 0) {
          Item catalyst = BuiltInRegistries.ITEM.get(ResourceLocation.parse("sgexpansion:awakening_catalyst"));
          if (catalyst != Items.AIR) {
