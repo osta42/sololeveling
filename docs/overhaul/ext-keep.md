@@ -39,11 +39,16 @@ A wall is drawn block by block. Make a `Spot` (u along, h up, `out` blocks out f
 - **South side:** the clock keeps its place, size and time. Its hands now stand one block clear of the dial, four hours are marked, and a stone ring stands round the amethyst one. A grey blind arcade under it.
 - **Lantern (top tier):** a stepped pier at each corner, bell openings under pitched hoods, mullioned windows whose hoods break into the cornice.
 - **Roofs over the steps:** coursed tiles with a raised rib down each corner.
-- **Great spire:** same outline; unbroken ribs with crockets, belts of lozenges, one dark blind light on each straight side.
+- **Great spire:** same outline; unbroken ribs with crockets, belts of lozenges, one blind light of black stone on each straight side.
 - **Purple:** two amethyst bands on the keep are gone (under the lowest cornice and at the lantern windows' heads). Left: the spire's foot, the clock's ring, pinnacle tips, the finial.
 - **Glass:** the keep's window glass is as it was. Smoky grey for the wings is `Masonry.smoke`.
 - The keep's four stair turrets belong to `CitadelTowers`, so they still have the old walls. They stand right beside the new faces and should be done first by ext-towers.
 
+- **A fault mended:** the throne room was open to the sky over the four stair turrets (they end at 108 to 116, its wall runs to 120). `overTurret` carries the wall, cornice and roof on over them.
+- `Citadel.covers` reaches 13 past the rim, not 10, for ext-rock's new cliff foot.
+
 ## Checked
-- Block comparison with the castle before this work (afcc1a8): 0 blocks changed in the keep's rooms, 0 under the arms' roofs, no window glass moved, added or recoloured (the only new glass is the spire's four blind lights). No new block stands more than 3 from an old one. 169 built columns end higher: the cornices, piers, hoods and crockets.
+- Real game without shaders: ten views at first pass (outline as before; the dark arcade under the clock was lost, so it became grey and the upper walls lighter).
+- Whole pack with shaders: lantern, great spire and the view up from the courtyard looked at. The other views of that run had not loaded their land; they are being taken again.
+- Block comparison with the castle before this work (afcc1a8): 0 blocks changed in the keep's rooms, 0 under the arms' roofs, no window glass moved, added or recoloured. No new block stands more than 3 from an old one. 260 built columns end at another height: the cornices, piers, hoods, crockets, and the wall and roof over the stair turrets.
 - Speed: whole castle 244 ms, before 276 ms (within the noise: no slowdown).
