@@ -40,3 +40,13 @@ Three one-line edits are in `valley-land`'s files, in commit 317a500: `ValleyPla
 - **Water.** 0 of the valley's columns hold water, the crag's foot left out (828 did before).
 - **Two seeds.** `runProofServer` with seeds 1 and 2: all 19 sites marked `*` give the same checksum. Falls whole.
 - **Game pictures.** 46 views, then 20 of what was redone: routes, trails, all six lookouts, signs, inner and mouth camps. Redone after the first round: routes that ended at a wall, trails that ran too straight, a seat broken over a step, signs on the path.
+- **Camp trial, passed on Normal difficulty.** `camp-trial.sh`, Solo Leveling 2.36.0 and Hollow Crown together, at `c700516`. West mouth camp: 19 monsters, none in a wall or in water, killed, secured, waygate lit. Travelled to the inner west camp: 21 monsters, the same result. Travelled back. In both camps a walker finds a way from outside the entrance to the waygate.
+- **Does not count: the first pass at the west mouth camp.** That run was on Peaceful, where Minecraft removes most monsters the moment they appear. It fought only 6, and the inner camp then counted as secured with no fight. A second run on Peaceful failed the same way at the mouth camp. The fault was in the test world, not in the camps. The trial now sets Normal itself.
+- **After the join.** `6afa47e` (`citadel-interiors`) has the same camp, path, valley and land files as `c700516`, and the same Solo Leveling `Camps.java`, checked by diff. The trial was not run again on the joined code.
+
+## Not verified
+- The trial called Solo Leveling's own accept and travel code. Nobody clicked through the question or the camp map, and the monsters were killed by set damage, so how hard the fights are was not tested.
+- Only the two western camps were taken. The other six in the valley were seen in pictures only.
+- The valley paths were not looked at in the whole pack with shaders, and not walked from end to end by a player.
+- The chests were seen in place; none was opened to check its loot.
+- Speed was not measured again after the paths went in.
