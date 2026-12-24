@@ -68,12 +68,18 @@ public final class WasteAir {
    static volatile double windX, windZ;
    private static final RandomSource RANDOM = RandomSource.create();
    private static java.util.function.BooleanSupplier shaderPack;
+   /** The ash by distance under a shader pack, and the fog colour the game last asked for. */
+   private static net.minecraft.client.renderer.ShaderInstance farShader;
+   private static final float[] COLOUR = {0.6F, 0.6F, 0.6F};
+   /** How much of the haze and the ash fall is laid over a shader pack's land outside storms: such packs have some haze of their own. */
+   private static final float HAZE_UNDER_PACK = 0.55F;
 
    private WasteAir() {
    }
 
    public static void init(IEventBus modBus) {
       hold(System.getProperty("hollowcrown.air", "auto"));
+      modBus.addListener(WasteAir::shaders);
       NeoForge.EVENT_BUS.addListener(WasteAir::onTick);
       NeoForge.EVENT_BUS.addListener(WasteAir::onFog);
       NeoForge.EVENT_BUS.addListener(WasteAir::onFogColour);
@@ -81,6 +87,15 @@ public final class WasteAir {
       NeoForge.EVENT_BUS.addListener(WasteAir::onCommands);
       if (Boolean.getBoolean("hollowcrown.airshots")) {
          NeoForge.EVENT_BUS.addListener(WasteAirShots::onTick);
+      }
+   }
+
+   private static void shaders(net.neoforged.neoforge.client.event.RegisterShadersEvent event) {
+      try {
+         event.registerShader(new net.minecraft.client.renderer.ShaderInstance(event.getResourceProvider(), ResourceLocation.fromNamespaceAndPath(HollowCrown.MODID, "ash_far"), DefaultVertexFormat.POSITION_COLOR), made -> farShader = made);
+      } catch (java.io.IOException | RuntimeException e) {
+         farShader = null;
+         HollowCrown.LOG.warn("The ash hides nothing far off under a shader pack, its shader did not load: {}", e.toString());
       }
    }
 
@@ -249,6 +264,9 @@ public final class WasteAir {
       event.setRed(Mth.clamp(Mth.lerp(storm, event.getRed() * (1 + 0.035F * warm - 0.05F * clear), amber[0]), 0, 1));
       event.setGreen(Mth.clamp(Mth.lerp(storm, event.getGreen() * (1 + 0.005F * warm - 0.015F * clear), amber[1]), 0, 1));
       event.setBlue(Mth.clamp(Mth.lerp(storm, event.getBlue() * (1 - 0.055F * warm + 0.03F * clear), amber[2]), 0, 1));
+      COLOUR[0] = event.getRed();
+      COLOUR[1] = event.getGreen();
+      COLOUR[2] = event.getBlue();
    }
 
    // ---- drawing ----
@@ -282,13 +300,24 @@ public final class WasteAir {
       }
       float partial = event.getPartialTick().getGameTimeDeltaPartialTick(false);
       if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_LEVEL) {
+         if (shaderPack() && farShader != null) {
+            far(event);
+            if (storm() > 0.01F) {
+               veil(event, level, partial); // near, so it goes over the far ash
+            }
+         }
          light(day(level, partial));
          return;
       }
       boolean sky = event.getStage() == RenderLevelStageEvent.Stage.AFTER_SKY;
-      if (storm() <= 0.01F || !sky && event.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES || sky && shaderPack()) {
+      if (storm() <= 0.01F || !sky && event.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES || sky && shaderPack() || !sky && shaderPack() && farShader != null) {
          return;
       }
+      veil(event, level, partial);
+   }
+
+   private static void veil(RenderLevelStageEvent event, ClientLevel level, float partial) {
+      boolean sky = event.getStage() == RenderLevelStageEvent.Stage.AFTER_SKY;
       Matrix4fStack stack = RenderSystem.getModelViewStack();
       stack.pushMatrix();
       stack.set(new Matrix4f(event.getModelViewMatrix()));
@@ -325,6 +354,45 @@ public final class WasteAir {
       }
       BufferUploader.drawWithShader(buffer.buildOrThrow());
       RenderSystem.enableDepthTest();
+   }
+
+   /**
+    * Shader packs do not heed the game's fog: under one the ash is laid over the finished picture by how far off each spot
+    * of it is. False when the depth cannot be read.
+    */
+   private static boolean far(RenderLevelStageEvent event) {
+      if (farShader == null) {
+         return false;
+      }
+      Minecraft mc = Minecraft.getInstance();
+      int depth = FogInside.depth(mc.getMainRenderTarget());
+      mc.getMainRenderTarget().bindWrite(false);
+      if (depth < 0) {
+         return false;
+      }
+      float sight = sight(), storm = Math.min(1, storm() * 1.15F);
+      RenderSystem.disableDepthTest();
+      RenderSystem.depthMask(false);
+      RenderSystem.disableCull();
+      RenderSystem.enableBlend();
+      RenderSystem.blendFuncSeparate(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA, GlStateManager.SourceFactor.ZERO, GlStateManager.DestFactor.ONE);
+      farShader.safeGetUniform("Inv").set(new Matrix4f(event.getProjectionMatrix()).invert());
+      farShader.safeGetUniform("Reach").set(sight * Mth.lerp(storm, 0.16F, 0.03F), sight);
+      farShader.safeGetUniform("Much").set(Mth.lerp(storm, HAZE_UNDER_PACK * presence, 1), 0.96F * storm);
+      RenderSystem.setShader(() -> farShader);
+      RenderSystem.setShaderTexture(1, depth);
+      farShader.setSampler("Sampler1", depth);
+      BufferBuilder buffer = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
+      for (int[] c : new int[][] {{-1, -1}, {1, -1}, {1, 1}, {-1, 1}}) {
+         buffer.addVertex(c[0], c[1], 0).setColor(COLOUR[0], COLOUR[1], COLOUR[2], 1);
+      }
+      BufferUploader.drawWithShader(buffer.buildOrThrow());
+      RenderSystem.defaultBlendFunc();
+      RenderSystem.disableBlend();
+      RenderSystem.enableCull();
+      RenderSystem.depthMask(true);
+      RenderSystem.enableDepthTest();
+      return true;
    }
 
    /**

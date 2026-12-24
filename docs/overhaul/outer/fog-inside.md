@@ -1,6 +1,6 @@
 # Within the fog wall: what a hunter sees and hears
 
-Looks and sound only. `FogWall.java` is untouched; `FogRender.java` is untouched (it belongs to `fog-wall`).
+Looks and sound only. `FogWall.java` is untouched. `FogRender` (of `fog-wall`) hands over how deep the hunter is, keeps the land's depth for the storm (`FogInside.keepLand`) before it lays its own unseen sheets, and fades its sheets away as the hunter goes in.
 
 ## What was built
 | Part | What it is |
@@ -18,7 +18,7 @@ Looks and sound only. `FogWall.java` is untouched; `FogRender.java` is untouched
 
 ## How it is drawn, and why it works with shader packs
 - `FogRender` calls `FogInside.draw`, which only notes how deep the hunter is. The storm is painted at `AFTER_LEVEL`, over the finished picture. With a pack on, Iris blocks a mod's own shader while the world is drawn (`allowUnknownShaders=false`), but has finished by then.
-- Eight sheets of plain blended geometry, sorted by us, tested against the depth that is already there; no extra pass, no depth texture read.
+- Eight sheets of plain blended geometry, sorted by us, tested against the depth that is already there. The land's depth is copied once a frame while within, so a sheet fades where it nears the ground instead of ending in a hard line (`landAt` in `fog_inside.fsh`). If the copy fails, the storm is drawn without that softening.
 - Most packs ignore the game's fog distance, so with a pack on the sheets are thicker and hide the land themselves (`THICK`).
 - Fallback: if `fog_inside` does not load, the same storm is painted with the game's own two simplest shaders (`plain`).
 
@@ -36,15 +36,16 @@ Looks and sound only. `FogWall.java` is untouched; `FogRender.java` is untouched
 - `tools/fog-inside-shots.sh <steps>`: the game run, with shader packs switched during it.
 - `tools/FogSoundCheck.java`: writes the three sounds to wave files.
 
-## State (2026-12-23)
-- Done: it compiles. The storm was drawn in the preview tool by day, by night, as under a pack that ignores fog, and in the plain fallback; the shapes and lighting were tuned once more after that and not drawn again. The sounds were measured (level, clipping, bands), not listened to.
-- **Untested: everything in the game.** The first run was cut off when the owner began to play and tests were held. Do not run what follows until the owner allows tests again. Frame rates are not needed (owner, passed on by the lead session).
+## State (2026-12-24)
+- **Run in the game and right**, with no pack, Complementary Reimagined and Complementary Unbound, by day and night: no shader error, shapes keep their places, the storm lifts clean, sound levels as planned.
+- Found and fixed: hard terraces and a hard dark line across the ground (the wall's unseen sheets cut the storm; soft edges now), and the test tool, which had never really switched the shader packs on.
+- Open: how it moves and sounds needs a person.
 
 ## The test, for any session on any PC
 1. Check out `claude/fog-inside-cacfbd` (or the merged branch). JDK 21, Gradle 9.2.1.
 2. Copy from the owner's pack into `hollowcrown/run/shots/`: to `mods/` the jars `iris-neoforge-1.8.14-beta.1+mc1.21.1` and `sodium-neoforge-0.8.15+mc1.21.1`; to `shaderpacks/` `ComplementaryReimagined_r5.10.1.zip` and `ComplementaryUnbound_r5.10.1.zip`. No downloads. Without them, delete parts 4 and 5 of the steps.
 3. In the background: `bash hollowcrown/tools/fog-inside-shots.sh hollowcrown/tools/fog-inside-steps.txt`. It opens a world, takes every picture and quits by itself.
-4. Pictures: `hollowcrown/run/shots/screenshots/hc-fogin-<name>.png`. Log: lines with `[fog inside]` in `hollowcrown/run/shots/logs/latest.log`. The run is new and has never been completed itself, so a fault may lie in the test and not in the storm.
+4. Pictures: `hollowcrown/run/shots/screenshots/hc-fogin-<name>.png`. Log: lines with `[fog inside]` in `hollowcrown/run/shots/logs/latest.log`.
 
 Look in this order; stop and fix at the first one that fails:
 | # | Pictures | What must be true | If not |

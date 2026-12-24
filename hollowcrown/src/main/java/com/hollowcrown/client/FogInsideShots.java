@@ -154,6 +154,8 @@ final class FogInsideShots {
             config.getClass().getMethod("setShaderPackName", String.class).invoke(config, name);
          }
          config.getClass().getMethod("setShadersEnabled", boolean.class).invoke(config, on);
+         // the reload reads the settings file again: what is not saved is lost
+         config.getClass().getMethod("save").invoke(config);
          iris.getMethod("reload").invoke(null);
          HollowCrown.LOG.info("[fog inside] shader pack {}", name);
       } catch (ReflectiveOperationException e) {

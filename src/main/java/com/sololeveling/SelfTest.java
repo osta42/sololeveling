@@ -1978,6 +1978,8 @@ public final class SelfTest {
          }
          this.check("floor " + plan.floor + " keeps to the rules of the descent (" + look.count() + " blocks, " + mobs.size() + " creatures) " + look.faults, went && !mobs.isEmpty()
             && look.faults.isEmpty());
+         java.util.List<String> stats = Floors.stats(player);
+         this.check("floor " + plan.floor + " lists its creatures for a play test: " + stats, !stats.isEmpty() && stats.stream().noneMatch(l -> l.contains("NaN")));
          // struck down as they come, whatever is still owed must come and the floor must end
          for (int i = 0; i < 6000 && went && Floors.cleared(server) < plan.floor; i++) {
             for (net.minecraft.world.entity.Mob mob : java.util.List.copyOf(Floors.mobs(player))) {

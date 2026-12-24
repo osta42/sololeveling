@@ -452,6 +452,15 @@ public final class FogRender {
       }
    }
 
+   /** As {@link #set}, but the sheets give way to the storm as the hunter goes in among them. */
+   private static void setWithin(String name, float... v) {
+      if (name.equals("Shape")) {
+         set(name, v[0], v[1], v[2], v[3] * (1.0F - within));
+      } else {
+         set(name, v);
+      }
+   }
+
    /** What the hour does to the wall's colours: dim and blue at night, and a touch of the horizon's colour. */
    private static float[] light(ClientLevel level, float partial) {
       float day = daylight(level, partial), bright = 0.20F + 0.80F * day;
@@ -503,6 +512,12 @@ public final class FogRender {
       float[] air = RenderSystem.getShaderFogColor(), light = light(mc.level, partial);
       float glow = glow(mc.level, partial);
       FogSheets.common(view, FogRender::set, light, air, 0.85F, glow, 0.004F);
+      if (within > 0.004F) {
+         FogInside.keepLand(mc.getMainRenderTarget()); // the storm within is painted later and must meet the land, not the unseen sheets below
+         if (within > 0.995F) {
+            return; // the storm hides all of the wall by itself, and a sheet of it would stand in the ground as a line
+         }
+      }
       ownSheets(mc.level, view);
       // The game draws its clouds after this, and far clouds are painted the colour of the sky: in front of the wall they
       // would show as holes in it. So the wall is drawn once more, unseen, into the depth picture, pulled nearer than any
@@ -520,7 +535,7 @@ public final class FogRender {
 
    private static void ownSheets(ClientLevel level, FogSheets.View view) {
       each(level, view, (band, flat, settings, shape) -> {
-         if (settings.test(FogRender::set)) {
+         if (settings.test(FogRender::setWithin)) {
             BufferBuilder buffer = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
             shape.accept((x, y, z, along, up, far, edge, column, row) -> buffer.addVertex(x, y, z).setUv(along, up).setColor(far, edge, 1.0F, 1.0F));
             draw(buffer);
