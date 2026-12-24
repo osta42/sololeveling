@@ -1273,6 +1273,35 @@ public final class SelfTest {
          && level.getServer().getRecipeManager().byKey(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(SoloLeveling.MODID, "refinery")).isPresent());
       level.setBlock(refineryAt, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
       this.check("without Silent Gear a boss drops no graded material", GearGrades.graded(Rank.S, Rank.S, seeded).isEmpty());
+      this.citadel(level);
+   }
+
+   /** The Citadel's endgame chests and its monsters' levels (docs/GEAR.md). The dev run has no Silent Gear, so only the odds are checked here. */
+   private void citadel(ServerLevel level) {
+      this.check("only the Citadel's own chests are Citadel chests", "rare".equals(CitadelSpoils.kind(net.minecraft.resources.ResourceLocation.parse("hollow_crown:citadel/chests/rare")))
+         && CitadelSpoils.kind(net.minecraft.resources.ResourceLocation.parse("minecraft:chests/end_city_treasure")) == null
+         && CitadelSpoils.kind(net.minecraft.resources.ResourceLocation.parse("hollow_crown:valley/chests/wayside")) == null && CitadelSpoils.kind(null) == null);
+      net.minecraft.util.RandomSource random = net.minecraft.util.RandomSource.create(11L);
+      boolean never = true, last = true;
+      int rareS = 0;
+      for (int n = 0; n < 4000; n++) {
+         never &= CitadelSpoils.grade(CitadelSpoils.ROOM, random).ordinal() >= Rank.B.ordinal() && CitadelSpoils.material(CitadelSpoils.ROOM, random).ordinal() >= Rank.A.ordinal();
+         last &= CitadelSpoils.grade(CitadelSpoils.LAST, random) == Rank.S && CitadelSpoils.material(CitadelSpoils.LAST, random) == Rank.S;
+         rareS += CitadelSpoils.grade(CitadelSpoils.RARE, random) == Rank.S ? 1 : 0;
+      }
+      this.check("no Citadel chest holds anything below grade B or an A metal", never);
+      this.check("the last boss's chest and the vault are all S, a rare chest about 15% (" + rareS + " of 4000)", last && Math.abs(rareS - 600) < 120);
+      this.check("a boss's chest has a rune, boxes and vials even without Silent Gear", CitadelSpoils.roll(level, random, "boss", null).stream().anyMatch(s -> s.is(ModItems.SKILL_RUNE.get())));
+      this.check("the climb: grounds 86, wings 90, keep 95, Warden 88, Maledictus 100, nobody else", CitadelSpoils.levelOf("hc_citadel_room_32") == 86 && CitadelSpoils.levelOf("hc_citadel_room_0") == 90
+         && CitadelSpoils.levelOf("hc_citadel_room_63") == 95 && CitadelSpoils.levelOf("hc_citadel_boss_0") == 88 && CitadelSpoils.levelOf("hc_citadel_boss_5") == 100 && CitadelSpoils.levelOf("other") == 0);
+      var guard = EntityType.ZOMBIE.create(level);
+      var plain = EntityType.ZOMBIE.create(level);
+      guard.addTag("hc_citadel_room_48");
+      boolean taken = CitadelSpoils.level(guard, null);
+      Mobs.setLevel(plain, Mobs.level(guard));
+      this.check("a keep guard is level 95 to 98 with half as much health again (" + Mobs.level(guard) + ", " + guard.getMaxHealth() + ")", taken && Mobs.level(guard) >= 95 && Mobs.level(guard) <= 98
+         && Math.abs(guard.getMaxHealth() / plain.getMaxHealth() - 1.5F) < 0.01F && guard.getHealth() == guard.getMaxHealth());
+      this.check("any other monster is left to the land", !CitadelSpoils.level(plain, null));
    }
 
    private void meals(ServerLevel level, FakePlayer player, PlayerData data) {

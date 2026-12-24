@@ -50,11 +50,15 @@ Built from the guarded lists of the four room sessions, bounds and open floor in
 
 - The roster is the approved one, each monster in its own part of the castle. One to three stand in a room.
 - A monster is placed only where its whole body fits: solid floor under it, no block or water in it, not inside another. It looks first in the room's open part, at least 7 blocks from the hunter, then closer, then anywhere in the room.
+- The open part leaves out places cut off from the rest: behind the dining hall's barricade, the kitchen's far side, bays behind furniture, and the bell chamber's corners, which lie behind its eight-sided wall.
+- A hunter who stands behind the dining hall's barricade is safe from the big ones there, because they are too wide for the gap.
 - If a monster's mod is missing, a vanilla one stands in (husk, stray, vindicator, wither skeleton and so on).
 - A Mutant Zombie gets up three times after it falls, unless it is burning at the time. The room counts as cleared after its last fall.
 - Nothing appears on Peaceful, where it would vanish at once and appear again every second.
 
 ## Loot
+> Since 2026-12-23 every kind holds endgame loot (last section of docs/GEAR.md). The "Holds" column below is the first version; the places still count.
+
 | Table | Holds | Chests |
 |---|---|---|
 | common | Food, arrows, coal, iron, leather, a few emeralds | Belongings, family, sailor, duchess, kitchen pantry, ambassador, records office, rookery (8) |
@@ -72,19 +76,28 @@ Built from the guarded lists of the four room sessions, bounds and open floor in
 The vault's east chest (8, 108, 0) opens only for a hunter who has beaten Maledictus; others read "Sealed while Maledictus holds the throne." It reads the hunter's saved boss state and needs no change in any other file. The chest, the floor under it and the blocks beside it cannot be used or broken before that, so a hopper or a second chest does not get round it. It goes by place, not by block, because the pack's Lootr swaps in its own chest. Creative players pass.
 
 ## Check it
-Use a file of views that visits each room twice, 160 ticks a view, and ends with three views in the vault (0.5, 109, 4.5). Look for `[citadel check]` and `[citadel walk]` in the log.
-- Tables, chest places, seal, placement, no window (2 minutes): `JAVA_TOOL_OPTIONS=-Dhollowcrown.citadelcheck=true bash hollowcrown/tools/test-game.sh :hollowcrown:runProofServer -Psites=none`
-- The walk: the same with `-Dhollowcrown.citadelwalk=true` and `:hollowcrown:runShotsClient -Pviews=... -Pwait=160` (or `runPackShotsClient`). It checks each group, kills it, watches that nothing comes back, then opens every chest.
-- That world opened again: `_JAVA_OPTIONS="-Dhollowcrown.shots=false -Dhollowcrown.citadelreload=true"` and `:hollowcrown:runShotsClient`.
+Look for `[citadel check]` and `[citadel walk]` in the log.
+- Tables, chest places, seal, placement, cut-off places, no window (2 minutes): `JAVA_TOOL_OPTIONS=-Dhollowcrown.citadelcheck=true bash hollowcrown/tools/test-game.sh :hollowcrown:runProofServer -Psites=none`. Add `-Dhollowcrown.citadelmaps=11,50` to print the floors of those rooms.
+- The walk: `-Dhollowcrown.citadelwalk=true` with `:hollowcrown:runShotsClient -Pviews=... -Pwait=130` (or `runPackShotsClient`). The views file gives each room 6 to 8 views in a row from inside it, then the throne room (0.5, 217.5, 2.5), then the vault (0.5, 109, 4.5). Each group is checked, let loose on a survival hunter who stands on the floor and cannot be hurt, then killed; nothing may come back. Maledictus and every chest follow.
+- `-Dhollowcrown.citadelrepeat=30` as well: each room is fought again for as long as the views stay in it.
+- `-Dhollowcrown.citadelreopen=true` as well: the same run closes the world after the vault, opens it again and enters every room. Add twelve more vault views at the end for it.
 
-## Tested
-- **Whole pack, real monsters:** all 36 groups seen whole, standing in clear ground in their own rooms, none in a block. Each was killed and nothing came back (three runs together cover all 36).
-- **Bug found there and fixed:** a room could fill again in the second between the last death and being marked cleared. No room did so in the runs after the fix.
-- **Reload (light game, vanilla stand-ins):** after clearing all 36 the world was closed and opened again: 36 still cleared, every room entered, nothing in any. One room taken off the list filled again, so the empty rooms mean something.
-- **Chests, whole pack:** all 39 open, as Lootr chests, each with its own kind of loot. Solo Leveling's finds are in them (22 Reward Boxes in one round of 39).
-- **Seal, whole pack:** the vault's east chest stays shut for a hunter who has not beaten Maledictus and opens for one who has.
-- **Tables rolled 2,000 times each:** none empty, none over a chest's 27 slots. A rare chest holds about 4 diamonds, a boss chest about 5 and far more netherite; the vault chest is about equal to a boss chest.
+## Tested in the whole pack, Normal difficulty, real monsters
+- **Placement:** all 36 groups stood whole, in clear ground, in their own rooms.
+- **Reaching the hunter:** in all 36 rooms the whole group struck the hunter or came within 2.5 blocks. The slowest took 16 seconds (the great balance).
+- **Rooms fought again and again** after their open part changed: dining hall 10 of 11 times, bell chamber 8 of 9, consulting room 3 of 3, scholar 5 of 5, general 3 of 3, kitchen 3 of 3. In both misses one monster was still on its way after 20 seconds.
+- **Clearing:** every group was killed and nothing came back, in every run since the refill fault was fixed (a room could fill again in the second before it was marked cleared).
+- **Reload:** the world was closed and opened again in the same run. 36 of 36 rooms were still cleared and no monster stood in any. In room 8 the test hunter was in the wrong place that time; it was entered and empty in the next run. A room taken off the list filled again, so an empty room means something.
+- **Maledictus:** he stands in the throne room and dies. His chest is Lootr's and holds boss loot with Solo Leveling's finds (99 of 200 rolls held one).
+- **Chests:** all 39 open, each with its own kind of loot. Solo Leveling's finds were in 23 of them in one round.
+- **Seal:** the vault's sealed chest stays shut before Maledictus falls and opens after.
+- **Tables rolled 2,000 times each:** none empty, none over a chest's 27 slots.
+
+## Faults found and fixed
+- Two big monsters could stand behind the dining hall's barricade and never get out.
+- A knight could stand in a corner behind the bell chamber's wall. Four other rooms had a few such places. The check now looks for them in every room.
 
 ## Not tested
-- The fights themselves: the test hunter was in creative and the groups were killed by command, so how hard each room is has not been judged.
-- Two hunters at once, and the reload in the whole pack (the same code runs there).
+- **How hard the fights are.** The test hunter could not be hurt. A Beheaded Knight killed an earlier one, new and without gear, with one blow of 27 damage.
+- Two hunters at once.
+- One whole-pack game crashed inside Windows (0xC0000409) while closing, after every step was done. It did not happen in the three runs after it.
