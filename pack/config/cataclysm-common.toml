@@ -600,11 +600,11 @@
 			#Damage Cap
 			# Default: 20.0
 			# Range: 0.0 ~ 1000000.0
-			damage_cap = 130.0
+			damage_cap = 500.0
 			#Dps Cap
 			# Default: 14.0
 			# Range: 1.0 ~ 1000000.0
-			dps_cap = 130.0
+			dps_cap = 500.0
 			#DPS Limit Time
 			# Default: 20
 			# Range: 1 ~ 100
@@ -1008,11 +1008,11 @@
 			#Damage Cap
 			# Default: 20.0
 			# Range: 0.0 ~ 1000000.0
-			damage_cap = 130.0
+			damage_cap = 500.0
 			#Dps Cap
 			# Default: 13.0
 			# Range: 1.0 ~ 1000000.0
-			dps_cap = 130.0
+			dps_cap = 500.0
 			#DPS Limit Time
 			# Default: 20
 			# Range: 1 ~ 100

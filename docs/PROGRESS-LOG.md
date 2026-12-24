@@ -2,6 +2,9 @@
 
 Newest entry first. One entry per clean-up or milestone: what was true on GitHub at that moment. The running state is in HANDOFF.md; this file is the history.
 
+## 2026-12-24, 15:10: boss damage limits raised from 130 to 500
+The owner: "i dont like that increase the limit to 500, i think a 500 dmg hit isnt easy to achieve". Ignis and Maledictus (a hit and a second), Legendary Monsters' mini-bosses (a hit). In the owner's pack on eddiespc (backup `before-boss-limit-500-20261224`) and in `pack/config`. Measured plain sword hits at level 100: at most about 320 with the best S-grade set, about 530 at level 200.
+
 ## 2026-12-24, 12:16: the redrawn ingots installed (Silent Gear Expansion 2.5.3)
 The owner: "Install them". Ten ingot pictures; nothing else differs from 2.5.2. Backup made, 226 active jars as before.
 
