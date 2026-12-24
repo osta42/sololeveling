@@ -22,7 +22,18 @@ One function, `front(...)`, answers for both the wall's face and what stands out
 
 ## Tools
 - `bash hollowcrown/tools/wings-look.sh <name> <columns> <views>`: as `look.sh`, with the cameras in `wings-views.txt`.
-- `bash hollowcrown/tools/wings-check.sh <saved castle>`: rooms, glass, ways through, reach.
+- `bash hollowcrown/tools/wings-check.sh <saved castle>`: rooms, window glass, ways through, how far details stand out.
 
 ## Tested
-- Room, glass and passage check: see below.
+- **Against the castle of `citadel-interiors` at fc8dc19, block by block:** 0 of 291,016 room blocks changed, 0 of 3,758 window blocks moved (2,842 recoloured to grey), 0 of 3,086 blocks of doorway and passage closed, nothing new more than 2 out. Six inner wall blocks changed: the walled-up opening above.
+- **Walking check of the whole castle, before and after:** the same rooms can be reached on every floor. Fewer squares outside, where piers now stand, and the four of the walled-up opening.
+- **Checksums:** seeds 1 and 2 agree on all five Citadel sites.
+- **Speed:** the whole castle builds in 250 ms, before 203 ms (best of twelve): about 50 ms over the entire castle.
+- **Pictures in the game** (light run, no shaders), looked at from near and far, weak parts redone: `docs/shots/hollow-crown/citadel-wings`. Picture 0 is the old castle, drawn by the tool.
+
+
+## Not tested, or left
+- No pictures with the whole pack and its shaders: that run was still queued behind other sessions.
+- Boss fights and the lift were not played. The code of both is untouched.
+- The towers beside these parts still had their old walls when the pictures were taken.
+- The gate's upper windows stand half a block off the arch's middle, as they always did: moving a window is not allowed.
