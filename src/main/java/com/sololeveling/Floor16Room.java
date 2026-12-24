@@ -12,8 +12,6 @@ import net.minecraft.world.level.block.state.BlockState;
 
 /** The Crown Foundry block by block, and the ways through it that its creatures walk by. */
 final class Floor16Room {
-   /** The heaps of refused crowns: x, z, radius, height. */
-   static final double[][] HEAPS = {{44, -31, 17, 17}, {-52, 8, 9, 9}, {48, 40, 12, 11}};
    /** The bridges: x, z. They lie across whatever piece of river is nearest. */
    static final double[][] BRIDGES = {{-39, -34}, {38, 9}, {-16, 0}, {11.3, -11.3}};
    /** Iron fire baskets on the piers: x, z, and the way out of the wall. */
@@ -55,12 +53,6 @@ final class Floor16Room {
       return false;
    }
 
-   /** The height of a heap's shell, or -1 beside it. */
-   static int heap(double[] h, double x, double z) {
-      double d = Math.hypot(x - h[0], z - h[1]) / (h[2] + Sculpt.hash((int)Math.round(Math.atan2(z - h[1], x - h[0]) * 4), 3, 9) * 1.6 - 1.2);
-      return d > 1 ? -1 : (int)Math.round(2 + (h[3] - 2) * (1 - Math.pow(d, 1.15)) + (Sculpt.hash((int)Math.floor(x / 2), 5, (int)Math.floor(z / 2)) - .5) * 1.4);
-   }
-
    private static void lay(FloorCanvas c, int x, int y, int z, Object what) {
       if (what instanceof Sculpt.Mat m) {
          c.set(x, y, z, m);
@@ -85,8 +77,8 @@ final class Floor16Room {
       walls(c);
       island(c);
       machines(c);
-      for (double[] h : HEAPS) {
-         heap(c, h);
+      for (int n = 0; n < Floor16Heap.HEAPS.length; n++) {
+         heap(c, n);
       }
       beds(c);
       measuringRoom(c);
@@ -253,38 +245,38 @@ final class Floor16Room {
       }
    }
 
-   private static void heap(FloorCanvas c, double[] h) {
+   /** Only what is under the crowns: a dark core nobody sees, and an unseen fence round its foot. */
+   private static void heap(FloorCanvas c, int n) {
+      double[] h = Floor16Heap.HEAPS[n];
       int r = (int)h[2] + 1, cx = (int)h[0], cz = (int)h[1];
       for (int x = cx - r; x <= cx + r; x++) {
          for (int z = cz - r; z <= cz + r; z++) {
-            int top = heap(h, x, z);
-            if (top < 0 || !inside(x, z, 2)) {
+            if (Floor16Heap.foot(x, z) != n || !inside(x, z, 2)) {
                continue;
             }
-            int low = top;
+            int top = Floor16Heap.core(n, x, z), low = top;
+            boolean edge = Math.hypot(x - h[0], z - h[1]) > h[2] - 2.6;
             for (int i = 0; i < 4; i++) {
-               low = Math.min(low, heap(h, x + (i == 0 ? 1 : i == 1 ? -1 : 0), z + (i == 2 ? 1 : i == 3 ? -1 : 0)));
+               int nx = x + (i == 0 ? 1 : i == 1 ? -1 : 0), nz = z + (i == 2 ? 1 : i == 3 ? -1 : 0);
+               edge |= Floor16Heap.foot(nx, nz) != n;
+               low = Math.min(low, Floor16Heap.core(n, nx, nz));
             }
             for (int y = Math.max(0, Math.min(low, top - 1)); y < top; y++) {
-               double p = Sculpt.hash(x, y, z);
-               c.set(x, y, z, p < .42 ? Blocks.RAW_GOLD_BLOCK : p < .8 ? Blocks.GOLD_BLOCK : Blocks.WAXED_CUT_COPPER);
+               c.set(x, y, z, Sculpt.hash(x, y, z) < .5 ? Blocks.BROWN_TERRACOTTA : Blocks.BLACK_TERRACOTTA);
             }
             // nobody climbs it
-            if (low < 0 || Math.hypot(x - h[0], z - h[1]) > h[2] - 2.6) {
-               for (int y = top; y < 9; y++) {
-                  if (c.empty(x, y, z)) {
-                     c.set(x, y, z, Sculpt.WALL);
-                  }
+            for (int y = top; edge && y < 9; y++) {
+               if (c.empty(x, y, z)) {
+                  c.set(x, y, z, Sculpt.WALL);
                }
             }
          }
       }
-      // light inside, for the crowns drawn half sunk in the shell
-      for (int x = cx - r + 3; x <= cx + r - 3; x += 4) {
-         for (int z = cz - r + 3; z <= cz + r - 3; z += 4) {
-            for (int y = 1; y < heap(h, x, z) - 2; y += 4) {
-               light(c, x, y, z, 13);
-            }
+      // light over its slopes
+      for (int i = 0; i < 8; i++) {
+         double a = Math.PI / 4 * i, d = h[2] * (i % 2 == 0 ? .8 : .4), x = h[0] + Math.cos(a) * d, z = h[1] + Math.sin(a) * d;
+         if (inside((int)Math.round(x), (int)Math.round(z), 4)) {
+            light(c, x, (int)Math.ceil(Floor16Heap.mound(n, x, z)) + 2, z, 13);
          }
       }
    }

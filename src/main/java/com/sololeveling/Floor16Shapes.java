@@ -390,32 +390,8 @@ public final class Floor16Shapes extends Sculpt {
    }
 
    private static void heaps(SculptProps s) {
-      SculptProps[] kinds = new SculptProps[12];
-      for (int k = 0; k < 12; k++) {
-         kinds[k] = crown(1 + k % 6, false, k < 6 ? GOLD : HOOPG);
-      }
-      int[] many = {230, 64, 84};
-      for (int n = 0; n < 3; n++) {
-         double[] h = Floor16Room.HEAPS[n];
-         int parts = n == 0 ? 12 : 6;
-         for (int i = 0; i < many[n]; i++) {
-            double d = Math.sqrt((i + .5) / many[n]) * (h[2] - .3), a = i * 2.39996;
-            double x = h[0] + Math.cos(a) * d, z = h[1] + Math.sin(a) * d;
-            int top = Floor16Room.heap(h, Math.round(x), Math.round(z));
-            if (top < 0 || !Floor16Room.inside((int)Math.round(x), (int)Math.round(z), 3)) {
-               continue;
-            }
-            int part = (int)(Math.floorMod((long)Math.floor((a % (Math.PI * 2)) / (Math.PI * 2) * parts), (long)parts));
-            s.bone("heap" + n + "p" + part, "root", v(h[0], 0, h[1]));
-            double lean = .7 + 1.2 * hash(i, n, 61), way = a + (hash(i, n, 62) - .5) * 3;
-            Floor16Crown.stamp(s, kinds[(int)(hash(i, n, 63) * 12)], v(x, top - .34 + .3 * hash(i, n, 64), z), v(Math.cos(way) * lean, 1, Math.sin(way) * lean), hash(i, n, 65) * 6, 1);
-         }
-         for (int part = 0; part < parts; part++) {
-            double a = (part + .5) / parts * Math.PI * 2, d = h[2] * .62;
-            if (s.index("heap" + n + "p" + part) >= 0) {
-               speck(s, "heap" + n + "p" + part, v(h[0] + Math.cos(a) * d, Floor16Room.heap(h, h[0] + Math.cos(a) * d, h[1] + Math.sin(a) * d) + 2.5, h[1] + Math.sin(a) * d));
-            }
-         }
+      for (Object[] part : Floor16Heap.draw(s)) {
+         speck(s, (String)part[0], (double[])part[1]);
       }
       s.bone("root", "", null);
    }
