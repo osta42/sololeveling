@@ -762,7 +762,7 @@ public class RoomPreview {
       if (args[0].equals("sum")) {
          long h = 1125899906842597L;
          for (int i = 0; i < vox.length; i++) {
-            h = h * 31 + Block.getId(states.get(vox[i]));
+            h = h * 31 + states.get(vox[i]).toString().hashCode();
          }
          System.out.printf("%016x%n", h);
          return;
