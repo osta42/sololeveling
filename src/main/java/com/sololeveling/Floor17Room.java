@@ -66,8 +66,12 @@ public final class Floor17Room {
          return 9;
       }
       double a = Math.abs(x);
-      if (a > 13.5 && a < 20.5) {
+      if (a > 12.5 && a < 20.5) {
          for (int[] bay : BAYS) {
+            if (Math.abs(z - bay[2]) < 4.5 && (a <= 13.5 || Math.abs(z - bay[2]) >= 3.5)) {
+               // the slab round the dais
+               return g + 0.5;
+            }
             if (Math.abs(z - bay[2]) < 3.5) {
                return a < 15.5 || a > 18.5 || Math.abs(z - bay[2]) > 1.5 ? g + 1 : g + 2;
             }

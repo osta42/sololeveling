@@ -85,11 +85,11 @@ final class Floor17Fight {
          double w = new double[] {1.35, 1.5, 1.7, 2.1}[pair];
          this.candles[i] = this.stage.prop("candle", q * 16, g + 2 + 1.62, h[1] + q * w, 0, 0);
       }
-      this.page(0, -14, 53);
-      this.page(1, 14, 22);
-      this.page(2, -14, -8);
-      this.page(2, 14, -8);
-      this.page(3, -12, -39);
+      this.page(0, -14, 51);
+      this.page(1, 14, 20);
+      this.page(2, -14, -10);
+      this.page(2, 14, -10);
+      this.page(3, -12, -40);
       this.ninth = this.stage.add(NINTH, Floor17.NINTH.get(), 4.8, 8, -62.6, -146);
       this.ninth.is(0, -1);
       this.chain = this.stage.prop("chain", 0, Floor17Room.TOP, Floor17Room.PLINTH_Z, 0, UP);
@@ -157,7 +157,7 @@ final class Floor17Fight {
             // for a party one more to serve them
             if ((i == 1 || i == 3) && this.stage.hunters().size() >= 3 && (this.more & 1 << i) == 0) {
                this.more |= 1 << i;
-               this.page(i, i == 1 ? -14 : 12, i == 1 ? 22 : -39);
+               this.page(i, i == 1 ? -14 : 12, i == 1 ? 20 : -40);
                p.pages.get(p.pages.size() - 1).rouse();
             }
          }
