@@ -1,0 +1,47 @@
+# Steps for fog-inside-shots.sh: name r z up yaw pitch daytime ticks [options]. The fog's outer face is r 3020, so r 3018 is 2 deep.
+# 1. shaders off, day. The first line only loads the land.
+- 3018 0 0 90 0 5000 400 pack=off
+- 3060 0 0 90 -5 5000 140
+d-in02 3018 0 0 90 0 5000 28
+d-in06 3014 0 0 90 -6 5000 100
+d-in15 3005 0 0 90 -6 5000 160
+d-in30 2990 0 0 90 -4 5000 160
+d-side 3010 0 0 0 -8 5000 100
+d-up 3005 0 0 40 -40 5000 60
+# the same shapes from four blocks further in: they must have kept their places
+d-place1 3012 0 0 90 -6 5000 60
+d-place2 3008 0 0 90 -6 5000 20
+# without the storm, and the fallback without its shader
+d-off 3005 0 0 90 -6 5000 60 off
+d-plain 3005 0 0 90 -6 5000 100 plain
+# 2. shaders off, night
+- 3060 0 0 90 -5 18000 130
+n-in02 3018 0 0 90 0 18000 32
+n-in06 3014 0 0 90 -6 18000 100
+n-in15 3005 0 0 90 -6 18000 100
+n-in30 2990 0 0 90 -4 18000 100
+# 3. sound: the log's sound=outside inside, coming nearer; then the fog lifts (nine seconds) and all must fade to nothing
+snd-far 3090 0 0 90 0 5000 100
+snd-50 3070 0 0 90 0 5000 100
+snd-20 3040 0 0 90 0 5000 100
+lift-0 3005 0 0 90 -6 5000 120
+lift-1 3005 0 0 90 -6 5000 60 cmd=hollowcrown_fog_lift_@a
+lift-2 3005 0 0 90 -6 5000 60
+lift-3 3005 0 0 90 -6 5000 200
+- 3060 0 0 90 -5 5000 240 cmd=hollowcrown_fog_restore_@a
+# 4. Complementary Reimagined
+- 3018 0 0 90 0 5000 300 pack=ComplementaryReimagined_r5.10.1.zip
+- 3060 0 0 90 -5 5000 140
+cr-d-in02 3018 0 0 90 0 5000 32
+cr-d-in06 3014 0 0 90 -6 5000 100
+cr-d-in15 3005 0 0 90 -6 5000 160
+cr-d-in30 2990 0 0 90 -4 5000 160
+cr-d-off 3005 0 0 90 -6 5000 60 off
+- 3060 0 0 90 -5 18000 130
+cr-n-in02 3018 0 0 90 0 18000 32
+cr-n-in06 3014 0 0 90 -6 18000 100
+cr-n-in15 3005 0 0 90 -6 18000 100
+cr-n-in30 2990 0 0 90 -4 18000 100
+# 5. Complementary Unbound
+cu-d-in15 3005 0 0 90 -6 5000 300 pack=ComplementaryUnbound_r5.10.1.zip
+cu-n-in15 3005 0 0 90 -6 18000 100
