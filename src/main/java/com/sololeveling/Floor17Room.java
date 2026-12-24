@@ -189,9 +189,6 @@ public final class Floor17Room {
             for (int q = y; q <= Math.max(y, up - 1); q++) {
                c.set(x, q, z, rib ? Blocks.SMOOTH_QUARTZ.defaultBlockState() : panel(x, z));
             }
-            if (rib) {
-               c.set(x, y - 1, z, x == 0 && Math.abs(z - mid) < 0.8 ? Blocks.CHISELED_QUARTZ_BLOCK : Blocks.SMOOTH_QUARTZ);
-            }
          }
       }
    }
@@ -203,7 +200,7 @@ public final class Floor17Room {
    /** Where one vault ends and the next, higher one begins: an upright half moon of wall, and in it a window that faces north. */
    private static void step(FloorCanvas c, int i) {
       int north = BAYS[i + 1][0] + 1, low = BAYS[i][3], high = BAYS[i + 1][3];
-      moon(c, north, north + 3, low, high, 15, low + 1.4, 6.2);
+      moon(c, north, north + 3, low, high, 19, low + 1.4, 6.4);
       for (int side = -1; side <= 1; side += 2) {
          spur(c, side, north, north + 3, low);
       }
@@ -217,7 +214,6 @@ public final class Floor17Room {
             for (int y = y0; y <= Math.max(y0, up - 1); y++) {
                c.set(x, y, q, q == z || q == south ? Blocks.SMOOTH_QUARTZ : Blocks.QUARTZ_BRICKS);
             }
-            c.set(x, y0 - 1, q, q == z || q == south ? Blocks.QUARTZ_BRICKS : Blocks.POLISHED_BLACKSTONE_BRICKS);
             c.set(x, y1 + 1, q, Blocks.DEEPSLATE_TILES);
          }
          for (int y = y0 + 1; y <= y1 + 1; y++) {
@@ -232,6 +228,9 @@ public final class Floor17Room {
       if (v < 0 || r > 1 || !open) {
          boolean frame = v > -1.2 / tall && Math.hypot(x / (wide + 1.6), Math.max(0, y - foot) / (tall + 1.3)) <= 1;
          c.set(x, y, z, frame ? Blocks.SMOOTH_QUARTZ : wall);
+         if (frame) {
+            c.put(x, y, z + 1, Blocks.DEEPSLATE_TILES);
+         }
          return;
       }
       double a = Math.toDegrees(Math.atan2(v * 0.9, u));
@@ -292,7 +291,7 @@ public final class Floor17Room {
             }
          }
          for (int z = north; z <= south; z++) {
-            c.set(side * 35, top - 1, z, stair(Blocks.SMOOTH_QUARTZ_STAIRS, side > 0 ? Direction.EAST : Direction.WEST, true));
+            c.set(side * 35, top - 2, z, stair(Blocks.SMOOTH_QUARTZ_STAIRS, side > 0 ? Direction.EAST : Direction.WEST, true));
          }
       }
    }
@@ -349,7 +348,7 @@ public final class Floor17Room {
    }
 
    private static void court(FloorCanvas c) {
-      moon(c, -50, -48, 56, 64, 15, 57.2, 6);
+      moon(c, -50, -48, 56, 64, 19, 57.4, 6.4);
       for (int side = -1; side <= 1; side += 2) {
          spur(c, side, -50, -48, 56);
       }
@@ -371,9 +370,6 @@ public final class Floor17Room {
                boolean rib = z < -62 && off < 0.8 || z >= -62 && (x == 0 || z == -62) || Math.abs(r - 24) < 0.7 || Math.abs(r - 11) < 0.6;
                for (int q = y; q <= up; q++) {
                   c.set(x, q, z, rib ? Blocks.SMOOTH_QUARTZ.defaultBlockState() : panel(x, z));
-               }
-               if (rib) {
-                  c.set(x, y - 1, z, Blocks.SMOOTH_QUARTZ);
                }
                continue;
             }
