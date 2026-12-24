@@ -13,6 +13,9 @@ Read first: `QC-REPORT.md` (the check of 2026-12-21), `PERFORMANCE.md` (machine,
 4. **The way through.** From a new hunter to floor 20: where one gets lost, stuck, swamped in messages, or where the difficulty jumps. Sound levels, key clashes, screens that cover each other.
 5. **Report** in `QC-REPORT.md`: finding, how bad, fixed or not, proof.
 
+## Already known, look at these
+- Grimoire of Gaia's Bone Knight (met 2026-12-24) loses at most 20 health a blow however strong the blow: at a high level (3,234 health) that is over 160 blows, even with the best gear. Look for a setting, and for other pack monsters that cap a blow; raids, camps and gates may still pick them.
+
 ## Rules
 - Work in the copy of the pack, never in the owner's. Changes to the owner's pack wait for their yes: the one of 2026-12-24 covers only the descent.
 - C2ME stays off. No mod is added or removed without asking. Downloads need a yes. Nothing is uploaded (spark's profiler uploads its report).
