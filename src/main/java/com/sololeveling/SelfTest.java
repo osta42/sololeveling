@@ -1416,8 +1416,17 @@ public final class SelfTest {
       this.check("a boss whose mod writes fixed blows hits with its attack (knife 14 of 11, dagger past armour), and a blow that already does is left",
          Math.abs(CitadelSpoils.raised(14.0F, 155.0, 11.0, false) - 186.0F) < 0.1F && Math.abs(CitadelSpoils.raised(4.0F, 155.0, 11.0, true) - 38.75F) < 0.01F && CitadelSpoils.raised(155.0F, 155.0, 11.0, false) == 155.0F);
       CitadelSpoils.deadly(plain);
-      this.check("a floor creature's attack is at least 50, a real blow too, a touch stays light", plain.getAttributeValue(harm) >= 49.99 && CitadelSpoils.floorBlow(30.0F, 50.0, true, false) == 50.0F
-         && CitadelSpoils.floorBlow(12.5F, 50.0, true, false) == 12.5F && CitadelSpoils.floorBlow(50.0F, 50.0, true, true) == 25.0F);
+      this.check("a floor creature's attack is at least 50, a real blow too, a touch stays light", plain.getAttributeValue(harm) >= 49.99 && CitadelSpoils.floorBlow(30.0F, 50.0, 50.0, true, false) == 50.0F
+         && CitadelSpoils.floorBlow(12.5F, 50.0, 50.0, true, false) == 12.5F && CitadelSpoils.floorBlow(90.0F, 50.0, 50.0, true, false) == 70.0F && CitadelSpoils.floorBlow(50.0F, 50.0, 50.0, true, true) == 25.0F
+         && Math.abs(CitadelSpoils.floorBlow(73.75F, 73.75, 73.75, true, true) - 25.0F) < 0.01F);
+      this.check("a floor has its own level, or the hunter's if that is higher, and the last floors hit harder than the first", Floors.mobLevel(1, 90) == 101 && Floors.mobLevel(1, 130) == 130
+         && Floors.mobLevel(20, 130) == 200 && CitadelSpoils.leastBlow(90) == 50.0 && CitadelSpoils.leastBlow(195) > 70.0);
+      var surgeon = Deep.SURGEON.get().create(level);
+      var patient = Deep.PATIENT.get().create(level);
+      Mobs.setLevel(surgeon, Floors.mobLevel(10));
+      Mobs.setLevel(patient, Floors.mobLevel(20));
+      this.check("the descent's bosses outlast Maledictus, the last the most (" + surgeon.getMaxHealth() + ", " + patient.getMaxHealth() + "), or have all the game allows",
+         surgeon.getMaxHealth() >= Math.min(limit, 35500.0) && patient.getMaxHealth() >= Math.min(limit, 49500.0) && patient.getAttributeValue(harm) > surgeon.getAttributeValue(harm));
    }
 
    /** One number for how good a kind of chest is: materials by amount and grade, gear, boxes and vials. Runes are left out: Floors adds the bosses'. */

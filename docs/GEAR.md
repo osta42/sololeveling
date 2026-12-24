@@ -161,6 +161,29 @@ The owner: "i want to upscale all the damage they do and upscale the health more
 | Maledictus | 16,000 | 25,000 | 90 | 180 |
 
 - **Why three were weak:** Legendary Monsters writes each blow as a fixed number and never asks for the creature's attack. `CitadelSpoils.blow` now grows such a blow by what the attack has grown, to at most 1.2 times the attack; the Apostle's dagger, which goes past armour, to at most a quarter of it.
-- **Castle and descent monsters:** every real blow does at least 50 before armour; their health is unchanged. Light touches of the floors' own creatures stay light, what goes past armour takes half of the raise, burning and poison only tick. The descent's two bosses are unchanged.
+- **Castle and descent monsters:** every real blow does at least 50 before armour; their health is unchanged. Light touches of the floors' own creatures stay light, what goes past armour takes half of the raise, burning and poison only tick. The descent: next section.
 - **What lands** (worked out, not measured; a hunter has 37 to 62 health): 50 is 30 in plain netherite, 11 with Protection IV on it, 4 in enchanted S gear of armour 35. 180 is 151, 54 and 41. So bosses kill in one blow without protection enchantments, and in two with them. Hunters below a boss's level (88 to 100) take up to twice as much.
 - **Fight length:** Maledictus' 16,000 took 108 s at blows of 150; 25,000 is just under three minutes at the same pace. The health was 30,000 to 50,000 in 2.47.0; the owner: "i think between 21-25k is enogh for citadel" (2.47.1).
+
+## The descent follows the hunter (2026-12-24, Solo Leveling 2.48.0)
+The owner: "the system levels up the mobs as we progress so depenmding on how the system applies levels it can be more then that and thats intetional. next step is tuining all the descent mobs and bosses to match with the game progression". The numbers are the builder's.
+
+- **Levels.** Each floor keeps its own level (101 on floor 1, 200 on floor 20) as the least. If the strongest hunter there is higher when the fight begins, everything on the floor has that hunter's level. The Citadel no longer stops at 100 either: a hunter past 100 lifts its monsters and bosses, and the bosses' health and attack grow from the numbers above (Maledictus: 25,000 at 100, about 27,300 at 110).
+- **The hunter this is meant for:** level 110 on floor 1 and about 133 on floor 20 (first clears give about 18 levels, kills a few), in grade B to A gear on floors 1 to 5, A to S to floor 10, S after. From about floor 8 the monsters are 20 levels and more above them and hit twice as hard (`Mobs.gapDamage`), which the numbers below include.
+- **Ordinary monsters:** health unchanged, it already climbs well. Least blow 50 at level 100 and 0.25 more a level: 74 on floor 19. Of what a heavy blow adds to that, half counts, so none reaches a boss (at most about 104 on floor 19).
+- **Elites:** the Mortician (floor 5) 7,200 to 16,000 health, the Mother (floor 15) 16,600 to 30,000; attack 55 to 81 and 56 to 108.
+- **Bosses:** the Head Surgeon 14,900 to 36,000 health, heaviest blow 95 to about 112; the First Patient 21,100 to 50,000, 121 to about 131. Doubled on a hunter of the expected level: about 220 and 260.
+
+Worked out with the armour formula and the gear table of `docs/balance/measured-gear.md`, not measured. Hits are weapon hits only (no skills, staggers or misses); damage is what one blow takes from a hunter with Protection IV, who has about 50 to 73 health.
+
+| Floor | Its level | Hunter | Hits for a soldier | Hits for the leader, elite or boss | A soldier's blow on grade A gear, S Skyforged | The heaviest blow on the same |
+|---|---|---|---|---|---|---|
+| 1 | 101 | 110 | 3 | 10 | 4, 4 | 5, 5 |
+| 5 | 122 | 115 | 4 | 65 | 5, 5 | 8, 8 |
+| 6 | 127 | 116 | 4 | 13 | 6, 6 | 12, 9 |
+| 10 | 148 | 121 | 5 | 116 | 12, 9 | 57, 16 |
+| 11 | 153 | 122 | 6 | 16 | 13, 9 | 36, 13 |
+| 15 | 174 | 127 | 7 | 84 | 17, 10 | 55, 16 |
+| 16 | 179 | 128 | 8 | 24 | 18, 10 | 48, 14 |
+| 19 | 195 | 132 | 9 | 27 | 21, 11 | 53, 15 |
+| 20 | 200 | 133 | 11 | 146 | 23, 11 | 67, 19 |

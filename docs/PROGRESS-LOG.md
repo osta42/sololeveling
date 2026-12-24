@@ -2,6 +2,9 @@
 
 Newest entry first. One entry per clean-up or milestone: what was true on GitHub at that moment. The running state is in HANDOFF.md; this file is the history.
 
+## 2026-12-24, night: the descent follows the hunter (Solo Leveling 2.48.0)
+Floors and Citadel rise with a hunter above their level; descent bosses, elites and least blows raised by a worked-out table (end of GEAR.md). Compiled only, not installed.
+
 ## 2026-12-24, later still: Citadel bosses into the hundreds (Solo Leveling 2.47.1)
 Three of the six never used the attack they were given (their mod writes fixed numbers). Now 21,000 to 25,000 health (owner's range; 30,000 to 50,000 for a moment before) and 150 to 180 attack; every castle and descent monster does at least 50 a blow. Compiled only, not installed.
 

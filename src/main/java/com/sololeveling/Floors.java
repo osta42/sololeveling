@@ -118,6 +118,8 @@ public final class Floors {
       final Map<UUID, BlockPos> unopened = new HashMap<>();
       /** The fight on a floor with a plan of its own, else null. */
       FloorStage stage;
+      /** The level of everything on it, set when the fight begins. */
+      int mobLevel;
       int state = FIGHT;
       long until;
 
@@ -190,6 +192,20 @@ public final class Floors {
    /** Floor 1 is level 101 and floor 20 level 200, a little over five levels a floor. */
    public static int mobLevel(int floor) {
       return Rings.CENTRE_LEVEL + 1 + Math.round((Math.clamp(floor, 1, FLOORS) - 1) * 99.0F / (FLOORS - 1));
+   }
+
+   /**
+    * The level of a floor's creatures for these hunters: its own, or the strongest hunter's if that is higher (owner,
+    * 2026-12-24: the System levels up the monsters as a hunter progresses, "and thats intetional").
+    */
+   public static int mobLevel(int floor, int hunterLevel) {
+      return Math.clamp(Math.max(mobLevel(floor), hunterLevel), 1, Mobs.MAX_LEVEL);
+   }
+
+   /** What the fight going on there was begun at, or the floor's own level. */
+   private static int fightLevel(int floor) {
+      Instance instance = INSTANCES.get(floor);
+      return instance == null || instance.mobLevel == 0 ? mobLevel(floor) : instance.mobLevel;
    }
 
    /** How many creatures hold an ordinary floor; an elite floor has its elite besides. */
@@ -396,7 +412,7 @@ public final class Floors {
       mob.getPersistentData().putBoolean(TAG, true);
       mob.setPersistenceRequired();
       level.addFreshEntity(mob);
-      Mobs.setLevel(mob, mobLevel(floor));
+      Mobs.setLevel(mob, fightLevel(floor));
       CitadelSpoils.deadly(mob);
    }
 
@@ -436,7 +452,8 @@ public final class Floors {
    private static void begin(Instance instance, ServerLevel level) {
       int floor = instance.floor;
       Pocket.Slot slot = instance.slot;
-      int mobLevel = mobLevel(floor);
+      int mobLevel = mobLevel(floor, instance.hunters.values().stream().mapToInt(hunter -> Sys.data(hunter).level).max().orElse(1));
+      instance.mobLevel = mobLevel;
       instance.state = FIGHT;
       instance.mobs.clear();
       BlockPos centre = slot.centre();
@@ -990,7 +1007,7 @@ public final class Floors {
          for (Entity entity : level.getEntities((Entity)null, AABB.of(box), entity -> entity instanceof Mob && entity instanceof Enemy)) {
             if (!entity.getPersistentData().getBoolean(LEVELLED) && !entity.getPersistentData().getBoolean(TAG)) {
                entity.getPersistentData().putBoolean(LEVELLED, true);
-               Mobs.setLevel((Mob)entity, mobLevel(instance.floor));
+               Mobs.setLevel((Mob)entity, fightLevel(instance.floor));
                CitadelSpoils.deadly((Mob)entity);
             }
          }

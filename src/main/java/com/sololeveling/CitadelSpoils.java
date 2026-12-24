@@ -214,7 +214,11 @@ public final class CitadelSpoils {
 
    // ---- how strong the castle's monsters are
 
-   /** The Spire starts at level 101: nothing in the Citadel goes past this. */
+   /**
+    * The level the bosses' health and attack below are meant for. A stronger hunter lifts the whole castle past it (owner,
+    * 2026-12-24: "the system levels up the mobs as we progress [...] it can be more then that and thats intetional"; until
+    * then nothing here went past 100).
+    */
    static final int TOP_LEVEL = 100;
    /** Each boss's level, in the order they are met: the Gate Warden first, Maledictus last. */
    static final int[] BOSS_LEVELS = {88, 91, 93, 95, 97, 100};
@@ -240,6 +244,12 @@ public final class CitadelSpoils {
     * A floor's own creature has at least this attack too; a touch worth less than {@link #TOUCH} of its attack stays light.
     */
    static final double LEAST_BLOW = 50.0, TOUCH = 0.45;
+   /** And this much more for each level past 100, so the last floors press a hunter in the castle's gear too: 55 on floor 5, 68 on 15, 74 on 19. */
+   static final double LEAST_PER_LEVEL = 0.25;
+
+   static double leastBlow(int level) {
+      return LEAST_BLOW + LEAST_PER_LEVEL * Math.max(0, level - TOP_LEVEL);
+   }
    /** The castle's bosses whose own mods give them no boss bar. */
    private static final java.util.Set<ResourceLocation> NO_BAR = java.util.Set.of(ResourceLocation.parse("cataclysm:aptrgangr"),
       ResourceLocation.parse("legendary_monsters:posessed_paladin"), ResourceLocation.parse("legendary_monsters:fractured_apostle"),
@@ -277,15 +287,15 @@ public final class CitadelSpoils {
       }
       boolean room = mob.getTags().stream().anyMatch(tag -> tag.startsWith(ROOM_TAG));
       int hunter = near instanceof ServerPlayer player ? Sys.data(player).level : 1;
-      int level = Math.max(least + (room ? mob.getRandom().nextInt(4) : 0), Math.min(hunter, TOP_LEVEL));
+      int level = Math.max(least + (room ? mob.getRandom().nextInt(4) : 0), hunter);
       harder(mob, Attributes.ATTACK_DAMAGE, DAMAGE);
       if (room) {
          harder(mob, Attributes.MAX_HEALTH, ROOM_HEALTH);
       }
       Mobs.setLevel(mob, level);
       if (!room) {
-         atLeast(mob, Attributes.MAX_HEALTH, bossHealth(mob));
-         atLeast(mob, Attributes.ATTACK_DAMAGE, bossBlow(mob));
+         atLeast(mob, Attributes.MAX_HEALTH, bossHealth(mob) * past(Mobs.healthFactor(level, true), Mobs.healthFactor(TOP_LEVEL, true)));
+         atLeast(mob, Attributes.ATTACK_DAMAGE, bossBlow(mob) * past(1.0 + Mobs.damageBonus(level), 1.0 + Mobs.damageBonus(TOP_LEVEL)));
          mob.setHealth(mob.getMaxHealth());
          bar(mob);
       }
@@ -301,6 +311,10 @@ public final class CitadelSpoils {
       return ofBoss(mob, BOSS_HEALTH);
    }
 
+   private static double past(double now, double top) {
+      return Math.max(1.0, now / top);
+   }
+
    private static double bossBlow(Mob mob) {
       return ofBoss(mob, BOSS_BLOW);
    }
@@ -312,7 +326,7 @@ public final class CitadelSpoils {
 
    /** A creature of the descent's floors: its attack is enough to kill a hunter without armour. Called once it has its level. */
    static void deadly(Mob mob) {
-      atLeast(mob, Attributes.ATTACK_DAMAGE, LEAST_BLOW);
+      atLeast(mob, Attributes.ATTACK_DAMAGE, leastBlow(Mobs.level(mob)));
    }
 
    /** What a blow of this creature does to a hunter, before armour. Creatures from elsewhere keep theirs. */
@@ -325,7 +339,7 @@ public final class CitadelSpoils {
             source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_ARMOR)) : amount;
       }
       if (mob instanceof FloorMob) {
-         return floorBlow(amount, mob.getAttributeValue(Attributes.ATTACK_DAMAGE), mob.getAttribute(Attributes.ATTACK_DAMAGE).hasModifier(RAISED), source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_ARMOR));
+         return floorBlow(amount, leastBlow(Mobs.level(mob)), mob.getAttributeValue(Attributes.ATTACK_DAMAGE), mob.getAttribute(Attributes.ATTACK_DAMAGE).hasModifier(RAISED), source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_ARMOR));
       }
       // burning and poison only tick
       if (mob instanceof DeepBoss || !Floors.isFloorMob(mob) && mob.getTags().stream().noneMatch(tag -> tag.startsWith(ROOM_TAG))
@@ -333,15 +347,19 @@ public final class CitadelSpoils {
          || source.is(net.minecraft.world.damagesource.DamageTypes.INDIRECT_MAGIC) || source.is(net.minecraft.world.damagesource.DamageTypes.WITHER)) {
          return amount;
       }
-      return Math.max(amount, (float)LEAST_BLOW);
+      return Math.max(amount, (float)leastBlow(Mobs.level(mob)));
    }
 
-   /** A floor creature's blow: at least {@link #LEAST_BLOW} unless it is a mere touch. What goes past armour takes only half of what its attack was raised to. */
-   static float floorBlow(float amount, double attack, boolean lifted, boolean pastArmour) {
+   /** A floor creature's blow: at least {@link #leastBlow} unless it is a mere touch. What goes past armour counts as if its attack were 25, however far it was raised. */
+   static float floorBlow(float amount, double least, double attack, boolean lifted, boolean pastArmour) {
       if (pastArmour) {
-         return lifted ? amount * 0.5F : amount;
+         return lifted ? (float)(amount * LEAST_BLOW * 0.5 / least) : amount;
       }
-      return amount >= attack * TOUCH ? Math.max(amount, (float)LEAST_BLOW) : amount;
+      if (lifted && amount > least) {
+         // half of what a heavy blow adds: an ordinary creature does not reach the descent's bosses
+         return (float)(least + (amount - least) * 0.5);
+      }
+      return amount >= attack * TOUCH ? Math.max(amount, (float)least) : amount;
    }
 
    /** Legendary Monsters writes each blow's damage as a fixed number (4 to 21) and never asks for the creature's attack. */

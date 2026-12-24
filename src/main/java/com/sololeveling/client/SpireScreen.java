@@ -481,7 +481,7 @@ public class SpireScreen extends Screen {
       ry += 5;
       int hunter = Sys.data(player).level;
       this.row(g, x, ry, w, Component.translatable("gui.solo_leveling.spire.level"),
-         Component.translatable("gui.solo_leveling.spire.level.value", Floors.enemies(floor), Floors.mobLevel(floor)), Ui.TEXT);
+         Component.translatable("gui.solo_leveling.spire.level.value", Floors.enemies(floor), Floors.mobLevel(floor, hunter)), Ui.TEXT);
       ry += 11;
       // the reward is the hunter's own: in full on their first clear, a quarter on a replay
       this.row(g, x, ry, w, Component.translatable("gui.solo_leveling.spire.first"),

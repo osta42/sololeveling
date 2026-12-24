@@ -36,10 +36,11 @@ public final class Deep {
       }
       TYPES.register(modBus);
       modBus.addListener(EntityAttributeCreationEvent.class, event -> {
-         // at their floors' levels (148 and 200): about 14,900 and 21,100 health, heaviest blows 95 and 121 before armour.
-         // The Citadel's own bosses have 12,000 to 16,000 and 90; what stands below them must not be less
-         event.put(SURGEON.get(), boss(800.0, 17.0, 0.27));
-         event.put(PATIENT.get(), boss(850.0, 18.0, 0.25));
+         // at their floors' levels (148 and 200): about 36,000 and 50,000 health, heaviest blows about 112 and 131 before armour,
+         // twice that on a hunter who comes straight from the Citadel (Mobs.gapDamage). The Citadel's last boss has 25,000
+         // and 180: docs/GEAR.md, "The descent follows the hunter"
+         event.put(SURGEON.get(), boss(1930.0, 20.0, 0.27));
+         event.put(PATIENT.get(), boss(2010.0, 19.5, 0.25));
          for (FloorPlan plan : FloorPlan.all()) {
             plan.attributes(event);
          }

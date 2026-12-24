@@ -128,7 +128,7 @@ public final class Floor15 extends FloorPlan {
       event.put(eyas.get(), FloorMob.stats(0.5, 1.0, 0.32).build());
       event.put(tapped.get(), FloorMob.stats(1.0, 1.0, 0.24).add(Attributes.FOLLOW_RANGE, 110.0).build());
       event.put(beater.get(), FloorMob.stats(2.5, 1.0, 0.19).add(Attributes.FOLLOW_RANGE, 110.0).add(Attributes.KNOCKBACK_RESISTANCE, 0.8).build());
-      event.put(mother.get(), FloorMob.stats(7.0, 2.6, 0.2).add(Attributes.KNOCKBACK_RESISTANCE, 1.0).build());
+      event.put(mother.get(), FloorMob.stats(12.7, 5.0, 0.2).add(Attributes.KNOCKBACK_RESISTANCE, 1.0).build());
       event.put(PART.get(), LivingEntity.createLivingAttributes().add(Attributes.KNOCKBACK_RESISTANCE, 1.0).build());
    }
 

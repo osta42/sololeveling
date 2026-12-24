@@ -62,7 +62,7 @@ Plan your end of these so that both ends match. Do not plan the other floor.
 ## Monsters
 - Two to four kinds of the floor's own, original, in its family, drawn as carved models like the two bosses. Today's floors take random creatures from other mods; these replace them.
 - An ordinary floor has 10 to 18 monsters in all, met in groups along the way, at most 6 awake at once for one hunter. An elite floor has 6 to 10 and its elite.
-- Give health and damage as multiples of an ordinary monster of that level (1.0). Guide: weak 0.5, soldier 1.0, heavy 2.5, elite 6 to 8. The bosses' heaviest blow is 95 before armour at floor 10 and 121 at floor 20: an ordinary floor's heaviest is at most half of what the nearest boss below it does, an elite's at most three quarters.
+- Give health and damage as multiples of an ordinary monster of that level (1.0). Guide: weak 0.5, soldier 1.0, heavy 2.5, elite 6 to 8. Since 2.48.0 the bosses' heaviest blow is about 112 before armour at floor 10 and 131 at floor 20, and every real blow of an ordinary creature does at least 50 (74 on floor 19): `docs/GEAR.md`, last section.
 - Every attack: its warning (seen and heard, at least 12 ticks, 20 for heavy ones), reach, damage, cooldown, the answer to it, and whether it can be parried (blows from a weapon or limb can; what comes from above or the floor cannot).
 - Each kind asks something different of the hunter, and the room is part of the fight.
 - The family's twist (`docs/HOLLOW_CROWN.md`, table under "The eight landscapes") stays, reshaped to fit the room if that is better. Say so if you change it.
