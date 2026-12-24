@@ -58,6 +58,8 @@ public final class CitadelWalk {
    private static int vault, step, wrong, throne, felled, shut;
    /** The walk is done and the world is to be closed and opened again (the client does it), then stepped through once more. */
    public static volatile boolean reopen, reopened;
+   /** Every chest of the castle: its kind and place. */
+   private static final List<String> ALL = java.util.stream.Stream.concat(java.util.Arrays.stream(CitadelCheck.CHESTS), java.util.Arrays.stream(CitadelLoot.PLACED)).toList();
    private static boolean looked;
    private static int stood;
    /** The reload run is over. */
@@ -295,12 +297,12 @@ public final class CitadelWalk {
    }
 
    private static void chests(ServerLevel level, ServerPlayer player) {
-      int t = ++vault - 20, n = CitadelCheck.CHESTS.length;
+      int t = ++vault - 20, n = ALL.size();
       if (t >= 0 && t < n) {
-         BlockPos pos = place(CitadelCheck.CHESTS[t]);
+         BlockPos pos = place(ALL.get(t));
          level.setChunkForced(pos.getX() >> 4, pos.getZ() >> 4, true);
       } else if (t >= n + 60 && t < 2 * n + 60) {
-         String line = CitadelCheck.CHESTS[t - n - 60];
+         String line = ALL.get(t - n - 60);
          BlockPos pos = place(line);
          BlockEntity entity = level.getBlockEntity(pos);
          String table = entity == null ? "" : entity.saveWithoutMetadata(level.registryAccess()).toString();
@@ -311,7 +313,7 @@ public final class CitadelWalk {
          String what = list(held);
          check(right && !held.isEmpty(), "chest " + line + ", " + BuiltInRegistries.BLOCK.getKey(level.getBlockState(pos).getBlock()) + (right ? "" : " WRONG TABLE " + table) + ":" + what);
       } else if (t == 2 * n + 60) {
-         for (String line : CitadelCheck.CHESTS) {
+         for (String line : ALL) {
             BlockPos pos = place(line);
             level.setChunkForced(pos.getX() >> 4, pos.getZ() >> 4, false);
          }
