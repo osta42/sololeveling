@@ -137,7 +137,7 @@ public final class CampTrial {
          }
          case 1 -> {
             Integer inside = ((Map<UUID, Integer>) field("INSIDE")).get(player.getUUID());
-            if (inside == null && t % 60 == 1) {
+            if ((inside == null || inside != camp) && t % 60 == 1) {
                // the last steps up the road, in under the radius
                int[] f = CampBuild.front(camp);
                int x = c.x() + f[0] * 40, z = c.z() + f[1] * 40;
@@ -284,15 +284,21 @@ public final class CampTrial {
       int x = CHESTS[chest][0], z = CHESTS[chest][1];
       if (t == 1) {
          // on the side it opens to, looking at it
-         int hx = x, hz = z;
+         int hx = x, hz = z, hy = ground(level, x, z);
          level.getChunk(x >> 4, z >> 4);
          BlockPos at = find(level, x, z);
          if (at != null) {
             var open = level.getBlockState(at).getValue(net.minecraft.world.level.block.ChestBlock.FACING);
             hx += 2 * open.getStepX();
-            hz += 2 * open.getStepZ();
-         }
-         player.teleportTo(level, hx + 0.5, ground(level, hx, hz), hz + 0.5, (float) Math.toDegrees(Math.atan2(hx - x, z - hz)), 40);
+   hz += 2 * open.getStepZ();
+   // level with the chest, not on a branch over it: the highest free place from one above it to three below
+   level.getChunk(hx >> 4, hz >> 4);
+   hy = at.getY() + 1;
+   while (hy > at.getY() - 3 && level.getBlockState(new BlockPos(hx, hy - 1, hz)).getCollisionShape(level, new BlockPos(hx, hy - 1, hz)).isEmpty()) {
+      hy--;
+   }
+}
+player.teleportTo(level, hx + 0.5, hy, hz + 0.5, (float) Math.toDegrees(Math.atan2(hx - x, z - hz)), 40);
       }
       if (t == 45) {
          shoot("chest-" + (chest + 1));
@@ -307,7 +313,10 @@ public final class CampTrial {
          String table = box.getLootTable() == null ? "none" : box.getLootTable().location().toString();
          // a right click: nothing opens when something sits on the lid, and it closes again when the hunter is too far off
          double far = Math.sqrt(player.distanceToSqr(pos.getCenter()));
-         level.getBlockState(pos).useWithoutItem(level, player, new net.minecraft.world.phys.BlockHitResult(pos.getCenter(), net.minecraft.core.Direction.UP, pos, false));
+// nothing solid between the hunter's eyes and the chest, and the hunter not inside a block
+var seen = level.clip(new net.minecraft.world.level.ClipContext(player.getEyePosition(), pos.getCenter(), net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE, player));
+boolean reach = seen.getBlockPos().equals(pos) && !player.isInWall();
+level.getBlockState(pos).useWithoutItem(level, player, new net.minecraft.world.phys.BlockHitResult(pos.getCenter(), net.minecraft.core.Direction.UP, pos, false));
          boolean opened = player.containerMenu instanceof net.minecraft.world.inventory.ChestMenu && player.containerMenu.stillValid(player);
          StringBuilder in = new StringBuilder();
          int stacks = 0;
@@ -319,9 +328,9 @@ public final class CampTrial {
             }
          }
          player.closeContainer();
-         log("chest %d at %s, hunter %.1f away: loot %s, opened %s, %d stacks: %s", chest + 1, pos.toShortString(), far, table, opened, stacks, in);
-         if (!table.equals("hollow_crown:valley/cache") || !opened || stacks == 0) {
-            wrong("chest %d at %s: loot %s, opened %s, %d stacks", chest + 1, pos.toShortString(), table, opened, stacks);
+         log("chest %d at %s, hunter %.1f away, in clear reach %s: loot %s, opened %s, %d stacks: %s", chest + 1, pos.toShortString(), far, reach, table, opened, stacks, in);
+         if (!table.equals("hollow_crown:valley/cache") || !opened || !reach || stacks == 0) {
+            wrong("chest %d at %s: in clear reach %s, loot %s, opened %s, %d stacks", chest + 1, pos.toShortString(), reach, table, opened, stacks);
          }
       }
       chest++;
