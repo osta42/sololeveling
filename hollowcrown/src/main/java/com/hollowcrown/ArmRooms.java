@@ -398,21 +398,21 @@ final class ArmRooms {
          "|...........C",
          ".............",
          ".............",
-         ".....^^^.....",
-         "|....ttt.....",
-         "|....tLt.....",
-         "|....ttt.....",
-         "|....ttt.....",
-         "|............",
+         "....r^^^r....",
+         "|...rtttr....",
+         "|...rtLtr....",
+         "|...rtttr....",
+         "|...rtttr....",
+         "|...rrrrr....",
          "|...........C",
          "............C",
-         ".............",
+         "....vvvvv....",
          ".............",
          "|...........c",
          "|..........TT",
          "|WVWMWVWCC.TT")
          .put('W', pile(5, TIMBER)).put('V', OAK, of(Blocks.PURPLE_WOOL), of(Blocks.PURPLE_WOOL), of(Blocks.BLACK_WOOL), OAK).put('M', OAK, of(Blocks.WHITE_WOOL), of(Blocks.WHITE_WOOL), of(Blocks.YELLOW_WOOL), OAK)
-         .put('t', TABLE).put('L', TABLE, LIGHT).put('C', CRATE, stub(Blocks.WHITE_CANDLE, 4)).put('c', CRATE);
+         .put('t', TABLE).put('L', TABLE, LIGHT).put('C', CRATE, stub(Blocks.WHITE_CANDLE, 4)).put('c', CRATE).put('r', of(Blocks.RED_CARPET));
 
    /** What the plan leaves bare of the side and end walls is panelled between the windows. */
    private static BlockState dressed(BlockState set, int u, int z, int hh, BlockState skirting, BlockState board, BlockState post, BlockState upper) {
@@ -454,7 +454,10 @@ final class ArmRooms {
          }
          // the music room: panelled in book cloth, a shallow stage
          if (hh == 7) {
-            return z < -6 ? OAK : (u == 4 || u == 9) && (z == -3 || z == 5) ? HUNG : (u + az) % 3 == 0 ? OAK_X : null;
+            return z < -6 ? OAK : (u + az) % 3 == 0 ? OAK_X : null;
+         }
+         if (hh == 6 && ((u == 4 || u == 9) && (z == -3 || z == 5) || u == 6 && z == 1)) {
+            return HUNG;
          }
          if (z == -9 && u >= 1 && u <= 9 && hh >= 4) {
             return of(u % 4 == 1 ? Blocks.STRIPPED_DARK_OAK_LOG : Blocks.RED_WOOL);
@@ -464,7 +467,7 @@ final class ArmRooms {
       if (hh >= 7) {
          return hh == 7 && (z % 3 == 0 || u % 6 == 0) ? (z % 3 == 0 ? OAK_X : OAK_Z) : hh == 8 ? OAK : null;
       }
-      if (hh == 6 && u == 4 && (az == 0 || az == 6)) {
+      if (hh == 6 && (u == 4 || !west && u == 9) && (az == 0 || az == 6)) {
          return west ? CHAIN : HUNG;
       }
       BlockState set = (west ? RELIQUARY : VESTRY).at(u, z + 9, hh);

@@ -69,3 +69,14 @@ Ten rooms are planned as guarded and 24 as quiet; no fights are placed by this w
 - On D's third storey the middle room's corridor door opened onto the side of the stairs, so the room could not be entered. That door is now barricaded from inside, and the way in is the hole the creature broke through to the proving room.
 - On D's fourth storey a small arch joins the study to the private chamber, whose own door has a one-block jump from the stairs.
 - The story is told by objects only. Nothing is written on signs or in books.
+- Lanterns on brackets stand beside the doors of every room except the circle, which stays dark on purpose. They were added after the first pictures in the game showed the far walls too dark.
+
+## Tested
+
+- Pictures of every room, both ends of most, every corridor storey and all three turret storeys, in the real game without the pack. Weak rooms were redone and pictured again.
+- On foot, by the preview tool's walking check: every storey's stairs can be climbed, every room entered and all nine chests reached. About a dozen single floor cells behind furniture cannot be stood on.
+
+## Not tested
+
+- Nobody has walked the wing by hand in the game, and no fights have been tried in the guarded rooms.
+- Reception's largest clear square is 6 by 6, not 7 by 7, because the papers pinned to the notice board count as blocks.

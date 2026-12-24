@@ -11,7 +11,7 @@ Bounds are x and z in the castle's own coordinates. The ground floor lies at y 1
 ## Shell files
 
 - `CitadelTowers.java` and `GlassHouse.java` were changed with the lead's OK, in one commit (795bdf8): stair-top rooms may fill 13 blocks up, and the garden's inside is drawn for its full height.
-- **Waiting for an OK:** `int-grounds-gallery.patch`, one line in `CitadelKeep.java`. The library arms' book galleries (y 152 and 160) should join the keep's; today a gap two blocks wide and eight deep lies between them. Not applied on this branch.
+- `CitadelKeep.java`: the lead applied the line that joins the library arms' book galleries (y 152 and 160) to the keep's.
 
 ## Gatehouse: x -8 to 8, z 106 to 122
 
@@ -101,12 +101,14 @@ The old tree in a broken basin, four beds, hanging baskets, creepers. Quiet. Che
 
 ## Tested
 
-- Pictures of every room drawn with `room-preview.sh` and judged; the weak ones were redone (stair-top rooms, council, shrine, barracks, courtyard).
-- Walking, in a throwaway copy joined with the new keep (`claude/int-keep-431198`) and with the gallery line applied: every storey, gallery and arm can be reached from the courtyard, and a player can get to within two blocks of every chest. No chest lid is blocked. Climbing into the stair-top rooms takes one jump at the head of the stair; the stair is the shell's.
+- Pictures of every room in the real game (small test game, not the whole pack) and drawn with `room-preview.sh` and judged; the weak ones were redone (stair-top rooms, council, shrine, barracks, courtyard).
+- Walking, with the new keep: every storey, gallery and arm can be reached from the courtyard, and a player can get to within two blocks of every chest. No chest lid is blocked. Climbing into the stair-top rooms takes one jump at the head of the stair; the stair is the shell's.
 - Nothing pokes out of a spire or the glass dome: every added block has the shell over it, and none replaced a block of the shell.
 - Nothing in these rooms hangs from thin air (lamps, chains, candles, beds).
+- Two seeds: a proof server run with seed 1 and one with seed 2 gave the same checksum for all five castle sites (nw 155cfc3ea8e7303f, ne 7dad2cb833708e3f, sw 4922aebddcecc307, se d28da25d0f3beb4a, south cef4581ff7e14f37), at db58490.
+
+**Not tested:** the whole pack (its look, shaders and monsters in the guarded rooms), and a person walking through in the game.
 
 ## Known
 
-- The new keep and the new east wing do not compile together: both add helpers called `slab`, `log`, `chest`, `ladder` and `COPPER`.
 - `room-preview.sh sum` printed the same number before and after big changes, so do not rely on it. Use the proof server.
