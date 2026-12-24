@@ -273,6 +273,7 @@ The code: `Floor03.java` (blocks, views), `Floor03Belts.java` (the clock, belts,
 | All presses wait 7.5 seconds after the moment | A whistle may sound the instant the belts start (6.9 seconds); its blow is still 28 ticks later | Each belt goes on exactly where it stood |
 | The Walking Press strikes on the nearest belt's beat | On any belt's beat, every 1.6 seconds | Waiting up to 4.8 seconds made it stand about |
 | The hook of the packed arm "in one open crate" | In two of the crates on the dock | One was easily missed |
+| Iron Hide as an endless effect, taken off when it cracks | The floor's own twist: its creatures take a fifth less from hunters' blows until the hide cracks. The menu says so | The shared base now lets a floor reshape its twist |
 | Rivets hurt other monsters for 0.3 | A twentieth of their full health | The base counts in shares |
 | Dust in the skylights' beams, smoke over belt 1, station sounds | Left out | First see whether the hall needs more |
 | Twelve arc lamps in straight rows | The middle ones stand 8 to 15 blocks aside | They hung before the Fitting Form, seen from the lift |

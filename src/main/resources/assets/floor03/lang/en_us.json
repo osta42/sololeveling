@@ -1,5 +1,7 @@
 {
   "entity.solo_leveling.f03_caliper": "Caliper",
   "entity.solo_leveling.f03_journeyman": "Journeyman",
-  "entity.solo_leveling.f03_press": "Walking Press"
+  "entity.solo_leveling.f03_press": "Walking Press",
+  "floor03.twist": "Iron Hide",
+  "floor03.twist.desc": "Everything here takes a fifth less damage, until a press or a stagger breaks its hide."
 }

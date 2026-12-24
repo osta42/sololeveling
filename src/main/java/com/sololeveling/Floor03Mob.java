@@ -12,8 +12,6 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
@@ -27,6 +25,7 @@ import net.minecraft.world.phys.Vec3;
 public abstract class Floor03Mob extends FloorMob {
    /** Flags the art reads: the hide is cracked; it is measuring; it guards its post. */
    public static final int CRACKED = 0, MEASURING = 1, SHUT = 2;
+   private static final float HIDE = 0.8F;
    private final Set<UUID> struck = new HashSet<>();
    protected double postX, postZ;
    protected float postYaw;
@@ -81,15 +80,15 @@ public abstract class Floor03Mob extends FloorMob {
          return;
       }
       this.flag(CRACKED, true);
-      this.removeEffect(MobEffects.DAMAGE_RESISTANCE);
       this.sound(SoundEvents.ANVIL_BREAK, 0.9F, 1.3F);
       level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.WAXED_EXPOSED_CUT_COPPER.defaultBlockState()), this.getX(), this.getY() + this.getBbHeight() * 0.65, this.getZ(), 24, 0.3, 0.3, 0.3, 0.1);
       level.sendParticles(ParticleTypes.ELECTRIC_SPARK, this.getX(), this.getY() + this.getBbHeight() * 0.65, this.getZ(), 10, 0.3, 0.3, 0.3, 0.4);
    }
 
+   /** The floor's own twist ({@link Floor03#ownTwist}): a fifth less from every hunter's blow while the hide is whole. */
    @Override
-   public boolean canBeAffected(MobEffectInstance effect) {
-      return !(this.cracked() && effect.is(MobEffects.DAMAGE_RESISTANCE)) && super.canBeAffected(effect);
+   public boolean hurt(DamageSource source, float amount) {
+      return super.hurt(source, source.getEntity() != null && !this.cracked() ? amount * HIDE : amount);
    }
 
    /** How much of its health a press takes. */

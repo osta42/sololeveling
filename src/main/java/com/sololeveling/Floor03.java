@@ -71,6 +71,12 @@ public final class Floor03 extends FloorPlan {
       return true;
    }
 
+   /** Iron Hide, but one that can be broken: {@link Floor03Mob#crack}. */
+   @Override
+   public boolean ownTwist() {
+      return true;
+   }
+
    // ---------------------------------------------------------------- the blocks
 
    private static BlockState stair(Block block, Direction up) {
