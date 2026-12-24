@@ -285,7 +285,7 @@ public final class Floor17Room {
                int k = y - g;
                double u = Math.abs(z - mid), arch = tall - wide + Math.sqrt(Math.max(0, wide * wide - u * u));
                boolean in = u <= wide && y <= arch, rim = !in && u <= wide + 1.4 && y <= tall - wide + Math.sqrt(Math.max(0, (wide + 1.4) * (wide + 1.4) - u * u));
-               Block b = k < 2 ? Blocks.POLISHED_BLACKSTONE : k == 2 ? Blocks.CHISELED_POLISHED_BLACKSTONE : in ? (u + y) % 6 == 0 && Sculpt.hash(z, y, 3) < 0.25 ? Blocks.POLISHED_BLACKSTONE : Blocks.BLACK_TERRACOTTA
+               Block b = k < 2 ? Blocks.POLISHED_BLACKSTONE : k == 2 ? Blocks.CHISELED_POLISHED_BLACKSTONE : in ? (u + y) % 6 == 0 && Sculpt.hash(z, y, 3) < 0.25 ? Blocks.POLISHED_BLACKSTONE : Blocks.PURPLE_TERRACOTTA
                   : rim ? Blocks.SMOOTH_QUARTZ : k % 9 == 0 ? Blocks.POLISHED_DEEPSLATE : Sculpt.hash(z, y, side) < 0.08 ? Blocks.CRACKED_DEEPSLATE_BRICKS : Blocks.DEEPSLATE_BRICKS;
                c.set(side * 36, y, z, b);
             }
@@ -496,7 +496,7 @@ public final class Floor17Room {
          for (int x = 16; x <= 18; x++) {
             c.set(side * x, g + 1, z, Blocks.DARK_OAK_SLAB.defaultBlockState().setValue(SlabBlock.TYPE, SlabType.DOUBLE));
          }
-         c.fill(side * 19, g + 1, z, side * 19, g + 4, z, Sculpt.WALL);
+         c.fill(side * 19, g + 1, z, side * 19, g + 1 + BACKS[pair], z, Sculpt.WALL);
       }
    }
 
@@ -544,14 +544,14 @@ public final class Floor17Room {
          int y = (half(z) + 1) / 2 + 4;
          for (int x = -28; x <= 28; x += 7) {
             if (z >= 74 ? Math.abs(x) <= 14 : z > COURT || court(x, z)) {
-               lit(c, x, y, z, 9);
+               lit(c, x, y, z, 11);
             }
          }
       }
       for (int side = -1; side <= 1; side += 2) {
          for (int z = -54; z <= 74; z += 16) {
-            lit(c, side * 46, (half(z) + 1) / 2 + 6, z, 11);
-            lit(c, side * 42, (half(z + 8) + 1) / 2 + 3, z + 8, 7);
+            lit(c, side * 46, (half(z) + 1) / 2 + 6, z, 14);
+            lit(c, side * 42, (half(z + 8) + 1) / 2 + 3, z + 8, 11);
          }
       }
       // the windows' light on every figure: from the south and from above, and before the face

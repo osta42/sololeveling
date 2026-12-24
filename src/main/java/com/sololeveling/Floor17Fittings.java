@@ -245,9 +245,6 @@ final class Floor17Fittings {
       double r = new double[] {.13, .22, .36, .6}[pair];
       this.cup(v(1.5 + r + pair * .35, -1, 2.2 - pair * .2), r);
       double w = wide(pair);
-      s.bone("flame" + i, "root", s.w(v(w, 1.55, 1)) == null ? null : v(w, 1.62, 1));
-      s.shard(v(w, 1.6, 1), v(w, 1.92, 1), .1, FLAME);
-      s.shard(v(w, 1.58, 1), v(w + .01, 1.78, 1), .14, FLAMEB);
    }
 
    private static double wide(int pair) {
