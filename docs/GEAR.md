@@ -82,3 +82,21 @@ Graded materials' tooltips in the owner's full pack: the grade frame (purple for
 
 ## Overnight close-out (2026-12-21)
 The lead passed on the owner's word for the night: settle open Silent Gear choices with the recommended pick and write them here. None were left open. Bosses drop materials only (round 3), there are no duplicate metals to merge (round 2), there is no rank gate (round 1), and the texture redo is in the installed 2.5.1. Still unseen: the grade-coloured tooltip frames (Legendary Tooltips keeps using the rarity frames; see `docs/CHECKLIST.md` A4) and the Art slot (needs a crafted weapon; first play).
+
+## The Citadel's endgame loot (owner, 2026-12-23, Solo Leveling 2.37.0)
+**The owner's words:** "i want the SG expansion loot and endgame gear, not cheap loot. this whoel dungeon is supposed to be extremely diffucult to clear so the loot must be strong enough to supply the elevator phase because thats EVEN harder".
+
+**What this changes:** the C ceiling on chest grades and "no finished gear" (round 2 and 3 above) no longer hold inside the Citadel. Everywhere else they do. Code: `CitadelSpoils`. The numbers are the builder's, for the owner to change.
+
+| Chest | Graded materials | Grades | Finished Silent Gear | Also |
+|---|---|---|---|---|
+| A room's (common, medical, research, military) | 1 stack of 2 or 3; 25% an endgame alloy, else a metal just below | A 30%, B 70% | 25%, of a rank A metal | Often a Reward Box, a Supreme Mana Vial; 12% a Skill Rune |
+| Rare | 2 stacks of 2 or 3; 60% endgame alloys | S 15%, A 85% | 60%, of an endgame alloy | A Reward Box, 2 vials, 35% a rune, 10% a Skill Scroll |
+| A boss's | 3 stacks of 2 or 3, all endgame alloys | S 30%, A 70% | Always one piece | 2 boxes, 2 vials, a rune, 35% a scroll |
+| Maledictus' and the sealed vault | 4 stacks of 2 to 5, all endgame alloys | All S | Always a weapon and an armour piece | An Awakening Catalyst, 3 boxes, 2 vials, a rune, a scroll |
+
+- Endgame alloys: Skyforged, Null Matter, Emberheart, Equilibrium, Leviathan Scale. Just below: Tyrian Steel, Tempest Steel, Starmetal, Frostbound Iron, Abyssal Pearl.
+- Weapons: sword, katana, greatsword, battleaxe, glaive, warhammer, rapier, scythe, twinblades, on a Tyrian Steel rod. Armour: all four pieces. Made by the pack's own recipes, so they are the gear a hunter would smith.
+- The Spire bosses' own materials (Voidwarden Plate, Maledict Soulsteel, Hellforge Shell, Ascendant Ember) are never here: they stay the Spire's reward.
+- The vanilla part of every castle table was rewritten too: no more bread, iron or village loot. Netherite, diamonds, level 30 and better books, enchanted golden apples, totems, strong potions.
+- **The climb.** The castle's monsters no longer roll a random level (a boss could be anything from about 74 to nearly 200). Grounds 86 to 89, wings 90 to 93, keep 95 to 98; bosses 88, 91, 93, 95, 97 and Maledictus 100. A stronger hunter lifts them, never past 100, because the Spire starts at 101. Room monsters have half as much health again, and everything in the castle hits a fifth harder.

@@ -57,6 +57,8 @@ Built from the guarded lists of the four room sessions, bounds and open floor in
 - Nothing appears on Peaceful, where it would vanish at once and appear again every second.
 
 ## Loot
+> Since 2026-12-23 every kind holds endgame loot (last section of docs/GEAR.md). The "Holds" column below is the first version; the places still count.
+
 | Table | Holds | Chests |
 |---|---|---|
 | common | Food, arrows, coal, iron, leather, a few emeralds | Belongings, family, sailor, duchess, kitchen pantry, ambassador, records office, rookery (8) |
