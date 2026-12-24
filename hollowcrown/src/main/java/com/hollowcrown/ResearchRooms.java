@@ -105,6 +105,11 @@ final class ResearchRooms {
       return id == Citadel.E && s.k < 2 && s.x == 72 && s.z >= 56 && s.z <= 63 || id == Citadel.FF && s.k == 0 && s.x >= 57 && s.z >= 99;
    }
 
+   /** Lanterns on brackets either side of the door, on the inner end walls of every room but the circle. */
+   private static boolean bracket(Spot s, int n) {
+      return (s.v == 2 || s.v == 7) && (s.u == 0 || s.b.id() == Citadel.E && s.x == 53) && !(s.b.id() == Citadel.E && s.k == 2 && n == 4);
+   }
+
    private static BlockState raw(Citadel.Block b, int x, int z, int k, int h) {
       if (x < 36 || z < b.z1() + 2 || z > b.z2() - 2 || x > b.x2() - 2 || CitadelWings.crossWall(b.id(), z) || b.id() == Citadel.E && x == 54) {
          return Citadel.INNER; // a wall: something to join to
@@ -121,6 +126,9 @@ final class ResearchRooms {
          if (under != null && (under.is(Blocks.CHAIN) && under.getValue(net.minecraft.world.level.block.ChainBlock.AXIS) == AY || under.is(Blocks.LANTERN))) {
             return Citadel.CHAIN;
          }
+      }
+      if (state == null && (h == 5 || h == 6) && bracket(s, r[4]) && room(Spot.of(b, x, z, k, 11 - h, r[0], r[1], r[2], r[3]), r[4]) == null) {
+         return h == 5 ? Citadel.HANGING : slab(k == 0 ? Blocks.DARK_OAK_SLAB : k == 1 ? Blocks.POLISHED_DEEPSLATE_SLAB : k == 2 ? Blocks.POLISHED_BLACKSTONE_SLAB : Blocks.DARK_OAK_SLAB, false);
       }
       boolean shut = b.id() == Citadel.D && k == 2 && r[4] == 1; // its door opens on the stair's flank: barricaded, the way in is the hole
       return state != null && !shut && way(s) && !(state.getBlock() instanceof CarpetBlock) ? null : state;
