@@ -32,6 +32,8 @@ Branch `claude/valley-land-cb55ea`. Steps 1 to 5, 8 and 9 of `docs/MEADOW_VALLEY
 - The three stone rings keep their hills, made less round.
 - The ground at 280, 0 stays at y 100, because the Citadel takes its level from it.
 
+- Scree follows the real foot of the crag, so it fits `ext-rock`'s new spurs and bays. Fallen rocks take the paler stone of the upper beds. No boulder lies within 20 of the waterfall's pool. Checked in pictures with `ext-rock` and `valley-paths` merged in.
+
 ## Results
 | Check | Result |
 |---|---|
@@ -53,7 +55,8 @@ Branch `claude/valley-land-cb55ea`. Steps 1 to 5, 8 and 9 of `docs/MEADOW_VALLEY
 Redone after looking: three paths ran side by side at the causeway; too many pink trees; bushes looked brown from afar; woods too thin; earth showed as lines on even slopes; rivers ended in a clean cut edge.
 
 ## Not done or not tested
-- Camps were not entered or fought in. Their list, heights and blocks near the mountains are unchanged.
+- **Frame rate was not compared with the old land.** The shared shader slot stayed busy. The new land alone, with shaders and another game running: deep forest 14 frames a second on average (lowest 10), falls end 16, south basin 23, causeway 25, wood edge 44, hills 55. Deep forest is worth measuring on a quiet PC. If it is too slow, thin the woods in `ValleyFlora.canopy` and `middle`.
+- Camps were not entered or fought in. Their list and heights are unchanged.
 - The bare patches at the four gate camps, and the outer camps' moats, are left to `valley-paths`.
 - The Citadel seen from across the valley: the pictures' render distance is too short to show it from 430 away.
 - The world comparison covers the proof's sites, not every chunk. The land-code check covers the whole region.
