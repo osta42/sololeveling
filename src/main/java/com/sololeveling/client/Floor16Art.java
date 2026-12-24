@@ -3,6 +3,7 @@ package com.sololeveling.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.sololeveling.Floor16Crown;
 import com.sololeveling.Floor16Gold;
+import com.sololeveling.Floor16Heap;
 import com.sololeveling.Floor16Mobs;
 import com.sololeveling.Floor16Mobs.Dross;
 import com.sololeveling.Floor16Mobs.Mould;
@@ -318,7 +319,7 @@ final class Floor16Art extends FloorArt {
       } else {
          // it is thrown away: over the yard, onto the hill of them
          float[] from = held(mode, 126);
-         float u = Math.min(1, (t - 126) / 28), x = 38 + kind * 1.7F, z = -30 + kind % 3, y = 16.6F;
+         float u = Math.min(1, (t - 126) / 28), x = 38 + kind * 1.7F, z = -30 + kind % 3, y = (float)Floor16Heap.mound(0, x, z) + 0.15F;
          float h = 4 * 9 * u * (1 - u), late = Math.max(0, t - 154);
          p.move("c", from[0] + (x - from[0]) * u, from[1] + (y - from[1]) * u + h + 0.9F * (float)Math.exp(-late / 2) * Math.abs(sin(late * 1.1F)) - late * 0.05F, from[2] + (z - from[2]) * u);
          p.turn("c", u * 560, u * 200, 20 + 60 * u);
