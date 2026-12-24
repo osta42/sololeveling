@@ -54,7 +54,7 @@ The owner found the dungeon's chests far too few. Each new one stands in its own
 | 4, 57, 10 | Guard officers' mess | in plain sight beside the target | military |
 | -4, 49, -8 | Physicians' common room | in plain sight in a gap of the shelves: the prize of its fight | medical |
 | 8, 49, 13 | Royal surgeon | by the patient's bed | medical |
-| -6, 49, -30 | Winter garden | behind the potting table | medical |
+| 0, 49, -38 | Winter garden | behind the copper still, out of sight from the door | medical |
 | 21, 49, -7 | Senior researcher | in the nook behind a bookcase | research |
 | -21, 33, 7 | Library, lower gallery | behind a pillar in the west arm | research |
 | -1, 65, 24 | Chapel | in the crawl behind the organ | common |
@@ -62,6 +62,8 @@ The owner found the dungeon's chests far too few. Each new one stands in its own
 For the lead: `CitadelLoot.kind` (as of a0191b1) gives eight of these another kind. It says common for the stone king, the royal guest, the antechamber, the mess, the common room, the surgeon and the senior researcher, and rare for the crawl behind the organ.
 
 Still without one: recovery room, research assistant, visiting physician, administrator, dressing room, attendants, senior official, gaming room, noble guest.
+
+**Floors kept free for the new guarded rooms** (x, z; no chest inside): winter garden -7..7, -32..-21; royal guest chamber -7..7, -33..-22; archive -10..10, -32..-27; the stone king's apse -8..8, -30..-24. The winter garden's two potting tables (x 4..7 and -4..-7, z -29) were there before and stand inside its area.
 
 **Quiet rooms that could take a fight** (at least 7 by 7 clear, 4 high; x and z are the clear floor):
 - Royal guest chamber, height 56, x -8..8, z -32..-22: the best one. Two or three royal guards or a fallen noble with an escort; its chest is rare.

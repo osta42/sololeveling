@@ -271,8 +271,8 @@ final class KeepQuarters {
          if (hh == 1 && (ax == 3 || ax == 4) && Math.abs(dz + 1) <= 2) {
             return ax == 3 ? CAULDRON.setValue(net.minecraft.world.level.block.LayeredCauldronBlock.LEVEL, 1 + Math.floorMod(dz, 3)) : COMPOSTER;
          }
-         if (hh == 1 && x == -6 && dz == 4) {
-            return chest(Direction.NORTH); // behind the potting table
+         if (hh == 1 && x == 0 && dz == -4) {
+            return chest(Direction.NORTH); // behind the copper still, clear of the guarded floor before it
          }
          return hh == 1 && dz == 5 && ax >= 4 && ax <= 7 ? DESK : hh == 2 && dz == 5 && ax >= 4 && ax <= 7 ? ax == 5 ? BREWING : POTTED[pick % POTTED.length] : null;
       }
