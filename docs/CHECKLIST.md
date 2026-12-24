@@ -102,3 +102,12 @@ The owner: "divide the work amoung as many sessions using opus 5.6 as needed and
 - [x] **I3. Citadel exterior** (`docs/CITADEL_EXTERIOR_BRIEF.md`): choices in `docs/overhaul/ext-keep.md`, `ext-rock.md`, `ext-towers.md`, `ext-wings.md`.
 - [x] **I4. Meadow and valley** (`docs/MEADOW_VALLEY_BRIEF.md`): all green, no water, no ring road; choices in `docs/overhaul/valley-land.md`, `valley-paths.md`. Finishes G5's signposts, milestones, lanterns, side trails and lookouts in the valley.
 - [ ] **I5. An endgame dungeon** (owner, 2026-12-23: "SG expansion loot and endgame gear, not cheap loot", "extremely difficult"): Silent Gear Expansion materials of grade B to S and finished gear in every castle chest, a fixed climb of monster levels to 100 (`docs/GEAR.md`, last section), about 46 more chests, about 14 more guarded rooms. No spawner blocks: they would refill cleared rooms (builder's choice). Valley chests stay at ten.
+
+## K. The dark forest range (2026-12-23, branch `claude/dark-forest-range`, Hollow Crown 0.14.0)
+The owner: "lets do a mountain overhaul. i dont want it insanely massive just having aesthetic mountains with a uniform dark forest theme with all custom foliage and stuff is more then enough". Choices R1 to R7, each with the place to change it, stand in `docs/overhaul/dark-range.md`. (Section J, the descent, is on branch `castle-1`.)
+- [x] **K1. One range** in place of Frost, Ember, Verdant and West: lower, twelve broken peaks, low saddles, the four ways in kept.
+- [x] **K2. Custom dark forest:** twelve new kinds of tree, stump, fallen trunk and bush; undergrowth and glades; dying forest into the ash; blended into the green valley.
+- [x] **K3. Falls** in an open gully; everything else dry.
+- [x] **K4. Camps** on the range in one dark timber and slate style.
+- [ ] **K4b. Last test runs:** seed 2 on the final code, in-game pictures of the final ground, whole pack with shaders and frame rates.
+- [ ] **K5. For the owner:** look at the pictures; keep or drop the falls (R3) and the little snow (R2); new shown names for the Frost, Ember and Verdant camps (R7); a yes to merge, and later to install with a new world.
