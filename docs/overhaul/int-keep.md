@@ -69,7 +69,7 @@ The lift stone at 0, -16 has a frame of lighter stone round it and an unseen lig
 - Walk check in the previewer: all ten keep floors reached on foot by their doors and stairs, all seven keep chests in reach, no hanging or leaning piece without support.
 
 ## Boss fights and the lift, whole pack
-`hollowcrown/tools/boss-trial.sh "<pack folder>"` plays all nine fights (four Gate Wardens, five in the castle) and the lift in one start, on Normal, in survival. The hunter is level 1; every hit on them is counted and cancelled. Second full run: no failures.
+`hollowcrown/tools/boss-trial.sh "<pack folder>" [short]` plays all nine fights (four Gate Wardens, five in the castle) and the lift in one start, on Normal, in survival. The hunter is level 1; every hit on them is counted and cancelled. Second full run: no failures. The short run (off its ground, Peaceful; on `7cbc850`): no failures.
 
 | Fight | Came | Way to the hunter | Hits on the hunter | 14 to 25 sword blows took (of its health) |
 |---|---|---|---|---|
@@ -92,8 +92,8 @@ The lift stone at 0, -16 has a frame of lighter stone round it and an unseen lig
 - The Void Blossom empties the block it stands in, and so deleted its own chest. A boss's chest now comes when the body is gone (one to 14 seconds), and a new boss stands three blocks behind an older chest.
 - On the causeway an older chest counted as ground, so chests would have stacked. It no longer does.
 - A boss let go of with its chunk (the hunter died or travelled far) was saved wounded. It is now dropped, and a whole one appears.
-- Ignis fell from the causeway to the meadow in the first run. A boss 7 below or 40 away from its place is put back.
-- No boss appears on Peaceful.
+- Ignis fell from the causeway to the meadow in the first run. A boss 7 below or 40 away from its place is put back (tried on Ignis and Maledictus, moved 11 down and 47 away: back within 1.5 seconds).
+- No boss appears on Peaceful (tried in the grand hall: nobody in 10 seconds, and one as soon as it is Normal again).
 
 **Not verified**
 - A whole fight fought to the end by blows alone. Each boss was brought to 2% health first, and the Wroughtnaut, Frostmaw, Ignis, Paladin and Maledictus then still needed the game's own kill.
