@@ -29,7 +29,7 @@ A dark tor of tilted rock beds, up to about 18 high, with dead trees on it, stan
 | Room for players' own blocks is front right in the mine, and either side of the path in front of the hearth at the altar | `yard`, `camp` |
 
 ## Checked
-Without the game, by a small tool that walks the finished blocks over the land, on the final code:
+Without the game, by `bash hollowcrown/tools/foot-check.sh` (`FootCheck.java`), which walks the finished blocks over the land, on the final code of this branch (the script around the tool was tidied for the repository afterwards and has not been run in that form):
 - All 13 guard places in each camp: reached on foot from outside, 3 by 3 open, 4 high, on ground no higher than the camp's y + 2.
 - Ways in: the mine is open in front, front left and right; the altar all round except the split stone at the back. The drift can be walked to the rock fall.
 - Nothing floats, nothing lies past the reach of 23, rails, lanterns, ladders and candles have what they need, and every banner and trophy place is free with something behind or under it.
@@ -41,7 +41,7 @@ Pictures: two rounds were drawn and looked at. **The six pictures here are the s
 - guard places are swept, and the store's front beam is one lower.
 
 **Not tested** (the owner stopped all tests and pictures on 2026-12-23 while playing):
-- a third round of pictures, with the camera list `camp-foot-b-views.txt` in the group's notes folder (the check tool lies beside it);
+- a third round of pictures, with the camera list `hollowcrown/tools/foot-check-views.txt` (its first line says how to draw it);
 - the view of each camp from 60 blocks: the mine's was half hidden by a dead tree near the camera;
 - anything in the running game: dress, secure, a fight, the look with shaders.
 
