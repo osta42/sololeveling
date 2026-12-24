@@ -46,7 +46,9 @@ public final class BossTrial {
    private record Case(int spot, int route, int leave, boolean keepChest) {
    }
 
-   private static final Case[] CASES = {new Case(0, 0, 1, false), new Case(0, 1, 2, true), new Case(0, 2, 0, false), new Case(0, 3, 0, true),
+   /** A short run (the views file has "short" in its name): only a boss off its ground, and Peaceful. */
+   private static final boolean SHORT = System.getProperty("hollowcrown.shots.views", "").contains("short");
+   private static final Case[] CASES = SHORT ? new Case[] {new Case(0, 2, 0, false), new Case(5, -1, 0, false)} : new Case[] {new Case(0, 0, 1, false), new Case(0, 1, 2, true), new Case(0, 2, 0, false), new Case(0, 3, 0, true),
          new Case(1, -1, 1, false), new Case(2, -1, 2, false), new Case(3, -1, 1, false), new Case(4, -1, 2, false), new Case(5, -1, 1, false)};
    private static int at = -1, step, t, wait, failures, hits, y;
    private static String name = "start";
@@ -143,7 +145,11 @@ public final class BossTrial {
          } else if (at < CASES.length) {
             fight(player, CASES[at]);
          } else {
-            lift(player);
+            if (SHORT) {
+               peaceful(player);
+            } else {
+               lift(player);
+            }
          }
       } catch (Throwable e) {
          failures++;
@@ -322,7 +328,7 @@ public final class BossTrial {
                log("%d blows with a netherite sword took %.1f of its %.0f health", blows, dealt, ((LivingEntity) boss).getMaxHealth());
                player.setItemInHand(InteractionHand.MAIN_HAND, net.minecraft.world.item.ItemStack.EMPTY);
                check(moved > 1 || hits > 0, "moved %.1f blocks, %d hits on the hunter %s", moved, hits, HITS);
-               go(c.leave == 0 ? 6 : 4);
+               go(c.route == 2 || c.spot == 5 ? 8 : c.leave == 0 ? 6 : 4);
             }
          }
          case 4 -> { // left alone, wounded
@@ -425,8 +431,46 @@ public final class BossTrial {
                nextCase();
             }
          }
+         case 8 -> { // off its ground: once down, once away
+            if (t == 1) {
+               boss.teleportTo(spot.x() + 12, y - 11, spot.z());
+               log("put down at %s", at(boss.position()));
+            }
+            if (t == 30 || t == 75) {
+               double off = Math.hypot(boss.getX() - spot.x(), boss.getZ() - spot.z());
+               check(!boss.isRemoved() && off < 25 && boss.getY() > y - 7, "back on its ground, at %s", at(boss.position()));
+            }
+            if (t == 45) {
+               boss.teleportTo(spot.x(), y + 1, spot.z() - 47);
+               log("put away at %s", at(boss.position()));
+            }
+            if (t == 80) {
+               go(c.leave == 0 ? 6 : 4);
+            }
+         }
          default -> {
          }
+      }
+   }
+
+   private static void peaceful(ServerPlayer player) {
+      ServerLevel level = player.server.overworld();
+      name = "peaceful";
+      if (t == 1) {
+         player.server.setDifficulty(Difficulty.PEACEFUL, true);
+         saved(player).putInt("hc_citadel_cleared", 0);
+         put(player, 0.5, Citadel.F + 1, 4.5); // by the Aptrgangr's place
+      }
+      if (t > 1 && t <= 200 && !bosses(level, 2).isEmpty()) {
+         throw new IllegalStateException("a boss on Peaceful");
+      }
+      if (t == 200) {
+         check(true, "nobody appears");
+         player.server.setDifficulty(Difficulty.NORMAL, true);
+      }
+      if (t == 260) {
+         check(bosses(level, 2).size() == 1, "back on Normal %d appears", bosses(level, 2).size());
+         end();
       }
    }
 

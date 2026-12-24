@@ -40,7 +40,7 @@ Guarded groups suggested for the keep: 3 (the two middle quarters rooms and the 
 
 **Keep chests, 7 of 8** (x, height, z): library 6, 41, -23 and -4, 25, -42; study 8, 49, -15; collector -24, 57, 7; chapel 0, 65, -44; bell chamber 7, 121, -6; observation 7, 137, -6. The vault's two stand at 8 and -8, one above its floor, z 0 (moved in from 9 by the lead: the stones stood on them). The four chests in the tops of the stair turrets (`CitadelTowers`) were there before and are not touched or counted.
 
-**For the lead:** the vault's best chest was agreed to need Maledictus beaten first. Nothing enforces that yet; `RoomKit` only places the chests.
+The vault's east chest stays sealed until Maledictus is beaten (`CitadelLoot`, by the enemies session).
 
 ## Choices made
 - Light: warm lamps where people lived, white candles and cold blue in the chapel, teal in the vault, gold and fire in the throne room. Purple is only the royal cloth, the carpet of the antechamber and the glass.
@@ -64,5 +64,46 @@ The lift stone at 0, -16 has a frame of lighter stone round it and an unseen lig
 `KeepRooms` sends each floor to `KeepHall`, `KeepLibrary`, `KeepQuarters`, `KeepChapel`, `KeepThrone` or `KeepTop`; `KeepVault` stands alone. Shared: `RoomKit`, `RoomPlan`. Tool: `hollowcrown/tools/room-preview.sh` (`shots`, `walk`, `sum`).
 
 ## Tested
-- Castle checksums from the real world generator (`runProofServer`, not the previewer's `sum`; taken at `b9d498d`, before the other rooms were merged), the same for seeds 1 and 2: nw `0014ec75f8224403`, ne `5fd82b368ed8cd35`, sw `42d8c4496022e08f`, se `c8b4adc858c495b6`, south `363623fb89e2d51b`. The last three are the same as before this work: only the two parts that hold the keep and chapel changed.
+- **Castle checksums** from the real world generator (`runProofServer`, not the previewer's `sum`), on the joined code (`6afa47e`), the same for seeds 1 and 2: nw `7900886dee45730d`, ne `b4fe992f048f4af9`, sw `2da6934c22f136b0`, se `b7eac2aa6a703ff9`, south `f6f1e2728ff18f05`. No castle block changed after that.
+- **Pictures:** 36 views of the keep and chapel in the light test game on the merged branch (`9760b8a` merged in), every room, most from two sides. The boss rooms, hall and vault also with the whole pack and Bliss.
 - Walk check in the previewer: all ten keep floors reached on foot by their doors and stairs, all seven keep chests in reach, no hanging or leaning piece without support.
+
+## Boss fights and the lift, whole pack
+`hollowcrown/tools/boss-trial.sh "<pack folder>"` plays all nine fights (four Gate Wardens, five in the castle) and the lift in one start, on Normal, in survival. The hunter is level 1; every hit on them is counted and cancelled. Second full run: no failures.
+
+| Fight | Came | Way to the hunter | Hits on the hunter | 14 to 25 sword blows took (of its health) |
+|---|---|---|---|---|
+| Ferrous Wroughtnaut (pass) | yes | yes | 7 | 0 of 626: only hurt from behind while its axe is stuck, as its mod means it |
+| Frostmaw (frost) | yes | yes | 11, after the first blow | 220 of 2860 |
+| Ignis (ember) | yes | yes, once near | 16 | 24 of 5526 |
+| Void Blossom (verdant) | yes | it is rooted | 14 | 221 of 5516 |
+| Possessed Paladin | yes | to the next block | 18 | 43 of 6880 |
+| Aptrgangr | yes | yes | 15 | 127 of 1869 |
+| Fractured Apostle | yes | to the next block | 18 | 8 of 596, one blow only |
+| Withered Abomination | yes | to the next block | 12 | 117 of 2516 |
+| Maledictus | yes | yes, once near | 75 | 75 of 6922, 8 blows |
+
+- Each stood clear of walls and water. Each death cleared the hunter and left one filled chest that opened by a click; none came back within some 15 seconds.
+- The route a hunter comes by was saved right for all four, and called the right warden.
+- Seven were left alone at 40% health, by 110 or 1800 blocks: gone, then one whole one on return (Ignis and the Void Blossom were not tried).
+- Lift: down, up and down again by a real crouch, landing on the ground and out of walls. Both vault chests opened from the floor and the dais can be walked to; stepping on it opens the Spire's floor menu.
+
+**Fixed in `CitadelFights`**
+- The Void Blossom empties the block it stands in, and so deleted its own chest. A boss's chest now comes when the body is gone (one to 14 seconds), and a new boss stands three blocks behind an older chest.
+- On the causeway an older chest counted as ground, so chests would have stacked. It no longer does.
+- A boss let go of with its chunk (the hunter died or travelled far) was saved wounded. It is now dropped, and a whole one appears.
+- Ignis fell from the causeway to the meadow in the first run. A boss 7 below or 40 away from its place is put back.
+- No boss appears on Peaceful.
+
+**Not verified**
+- A whole fight fought to the end by blows alone. Each boss was brought to 2% health first, and the Wroughtnaut, Frostmaw, Ignis, Paladin and Maledictus then still needed the game's own kill.
+- Several hunters at once, a hunter really dying in a fight, closing the game in the middle of a fight or while a body lies there, and saving and loading the world.
+- The four routes walked: the hunter was put 460 blocks out on each side.
+
+**For the owner to decide**
+- **Fight length.** The pack's Cataclysm settings hold damage to Ignis at 14 a second and to Maledictus at 13, while Solo Leveling's levels gave them 5000 to 7600 health here. That is six to ten minutes at the very least. Neither was changed.
+- **Frostmaw sleeps** until it is hit, as in its own mod. It could be woken as soon as a hunter comes near.
+
+## Known, not mine to change
+- **Clouds inside the castle.** The game's own clouds hang at y 192 to 196 and drift through the chapel (floor y 184) and any other room at that height. Seen without shaders, and gone with clouds off. Bliss turns these clouds off; none were seen in the pack pictures. A small client change (no clouds while the camera is inside the Citadel, or clouds above it) would cure it.
+- A band of plain stone between the keep and the apse on each floor belongs to the shell; it cuts the carpet in the royal guest chamber.
