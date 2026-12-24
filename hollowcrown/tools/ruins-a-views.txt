@@ -1,0 +1,15 @@
+west-sse -1890 +14 58 163 -2
+west-nw -1922 +10 -2 -43 -4
+west-top -1888 +33 40 125 30
+west-in -1897 +8 30 0 -50
+east-se 1922 +12 182 133 -4
+east-nw 1866 +12 128 -43 -4
+shrine-e 28 +7 -2532 72 -4
+shrine-ne 20 +12 -2546 48 8
+cross-n -58 +8 -1822 -40 0
+cross-e -14 +16 -1812 65 14
+cross-statue -52 +5 -1802 -28 -14
+bridge-ne 58 +8 1935 80 4
+bridge-se 60 +14 1958 118 14
+bridge-road 34 +2 1914 -5 2
+bridge-under 46 +2 1942 85 -4
