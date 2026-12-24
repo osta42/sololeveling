@@ -5,6 +5,9 @@ Newest entry first. One entry per clean-up or milestone: what was true on GitHub
 ## 2026-12-24, night: T5 read
 All 158 Citadel chests pass in the whole pack (on 2.46.0). Hollow Crown called itself 0.16.1 in the game; its `neoforge.mods.toml` now says 0.17.1.
 
+## 2026-12-24, night: work balanced, refining to S (Solo Leveling 2.56.0)
+Smithing, taming, fishing and logging pay more; farming (two levels a day) and smelting (one) have limits of their own; the Refinery goes to A and S. Compiled only, not installed.
+
 ## 2026-12-24, night: 100 ores a level (Solo Leveling 2.55.0)
 Work pays shares of a level at any level; mining without a limit, the rest up to a level a Minecraft day. Compiled only, not installed.
 

@@ -34,8 +34,10 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
  * The System Refinery (owner's quiz, 2026-12-21; docs/GEAR.md): raises a plain Silent Gear material one grade at a
- * time, up to B. Use it with the material in hand. Each step costs XP levels and a Mana Vial, more for each grade, and
- * the higher steps can fail (the cost is spent, the material is kept). Grades above B come only from bosses.
+ * time, up to S. Use it with the material in hand. Each step costs XP levels and a Mana Vial, more for each grade, and
+ * the higher steps can fail (the cost is spent, the material is kept). A is hard and S extremely hard (owner,
+ * 2026-12-24: "Refining should also go S but it is EXTREMELY hard to do"): about five tries, each 100 levels, 8 Supreme
+ * vials and an Awakening Catalyst.
  */
 public final class Refinery extends Block {
    public static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(SoloLeveling.MODID);
@@ -47,14 +49,21 @@ public final class Refinery extends Block {
    public static final DeferredItem<BlockItem> ITEM = ModItems.ITEMS.register("refinery",
       () -> new BlockItem(BLOCK.get(), new Item.Properties().rarity(Rarity.RARE)));
 
-   /** One step: the grade it reaches, the XP levels and vial it costs, and its chance to fail. */
-   public record Step(Rank to, int levels, Supplier<? extends Item> vial, float fail) {
+   /** One step: the grade it reaches, the XP levels and vials it costs, whether it takes an Awakening Catalyst, and its chance to fail. */
+   public record Step(Rank to, int levels, Supplier<? extends Item> vial, int vials, boolean catalyst, float fail) {
    }
 
    public static final Step[] STEPS = {
-      new Step(Rank.D, 5, ModItems.MANA_VIAL_MINOR, 0.0F),
-      new Step(Rank.C, 10, ModItems.MANA_VIAL_GREATER, 0.20F),
-      new Step(Rank.B, 20, ModItems.MANA_VIAL_SUPREME, 0.35F)};
+      new Step(Rank.D, 5, ModItems.MANA_VIAL_MINOR, 1, false, 0.0F),
+      new Step(Rank.C, 10, ModItems.MANA_VIAL_GREATER, 1, false, 0.20F),
+      new Step(Rank.B, 20, ModItems.MANA_VIAL_SUPREME, 1, false, 0.35F),
+      new Step(Rank.A, 40, ModItems.MANA_VIAL_SUPREME, 4, false, 0.50F),
+      new Step(Rank.S, 100, ModItems.MANA_VIAL_SUPREME, 8, true, 0.80F)};
+
+   /** Silent Gear Expansion's Awakening Catalyst; air without that mod. */
+   private static Item catalyst() {
+      return net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.parse("sgexpansion:awakening_catalyst"));
+   }
 
    /** The step for a material now at this grade (null = plain); null when the Refinery can't raise it further. */
    public static Step next(Rank current) {
@@ -98,15 +107,19 @@ public final class Refinery extends Block {
       }
       boolean free = sp.getAbilities().instabuild;
       Item vial = step.vial().get();
-      if (!free && (sp.experienceLevel < step.levels() || sp.getInventory().countItem(vial) < 1)) {
-         Sys.overlay(sp, Component.translatable("refinery.solo_leveling.cost", step.to().name(), step.levels(), vial.getDescription(),
-            Math.round(step.fail() * 100.0F)).withColor(0xFF8A80));
+      if (!free && (sp.experienceLevel < step.levels() || sp.getInventory().countItem(vial) < step.vials()
+         || step.catalyst() && sp.getInventory().countItem(catalyst()) < 1)) {
+         Sys.overlay(sp, Component.translatable(step.catalyst() ? "refinery.solo_leveling.cost_catalyst" : "refinery.solo_leveling.cost", step.to().name(), step.levels(),
+            step.vials(), vial.getDescription(), Math.round(step.fail() * 100.0F)).withColor(0xFF8A80));
          level.playSound(null, pos, SoundEvents.BEACON_DEACTIVATE, SoundSource.BLOCKS, 0.5F, 1.4F);
          return ItemInteractionResult.SUCCESS;
       }
       if (!free) {
          sp.giveExperienceLevels(-step.levels());
-         take(sp, vial);
+         take(sp, vial, step.vials());
+         if (step.catalyst()) {
+            take(sp, catalyst(), 1);
+         }
       }
       ServerLevel server = (ServerLevel)level;
       double cx = pos.getX() + 0.5, cy = pos.getY() + 1.0, cz = pos.getZ() + 0.5;
@@ -136,12 +149,13 @@ public final class Refinery extends Block {
       return net.minecraft.world.InteractionResult.sidedSuccess(level.isClientSide);
    }
 
-   private static void take(ServerPlayer player, Item item) {
-      for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
+   private static void take(ServerPlayer player, Item item, int count) {
+      for (int i = 0; count > 0 && i < player.getInventory().getContainerSize(); i++) {
          ItemStack stack = player.getInventory().getItem(i);
          if (stack.is(item)) {
-            stack.shrink(1);
-            return;
+            int some = Math.min(count, stack.getCount());
+            stack.shrink(some);
+            count -= some;
          }
       }
    }

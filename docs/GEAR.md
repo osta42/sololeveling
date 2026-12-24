@@ -235,3 +235,13 @@ The owner: "make the damage limit 1250 so if players get that strong it's fair t
 - The Wroughtnaut, the Frostmaw and the Apostle have none that the pack sets.
 
 At the limit a fight takes at least 23 s (Maledictus at 110), 36 s (133), 29 s (the Surgeon at 121) and 43 s (the Patient at 133), without phases in which they cannot be hurt.
+
+## Refining goes to S (2026-12-24, Solo Leveling 2.56.0)
+The owner: "Refining should also go S but it is EXTREMELY hard to do". This replaces the cap at B (rounds 1 and 2 above). The steps to B are unchanged; the numbers are the builder's, in `Refinery.STEPS`:
+
+| Step | Levels | Cost | Fails | On average for one material |
+|---|---|---|---|---|
+| B to A | 40 | 4 Supreme Mana Vials | 50% | 2 tries: 80 levels, 8 vials |
+| A to S | 100 | 8 Supreme Mana Vials and an Awakening Catalyst | 80% | 5 tries: 500 levels, 40 vials, 5 catalysts |
+
+A failure spends the cost and keeps the material, as before. Levels are the vanilla experience levels. Bosses and chests stay the usual way to S.

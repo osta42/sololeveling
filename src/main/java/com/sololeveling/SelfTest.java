@@ -1345,13 +1345,16 @@ public final class SelfTest {
       this.check("the descent's bosses count as A and S", GearGrades.spireRank(10) == Rank.A && GearGrades.spireRank(20) == Rank.S);
       this.check("chest grades top out at E, then D from land level 30, C from 60", GearGrades.chestCeiling(1) == Rank.E
          && GearGrades.chestCeiling(30) == Rank.D && GearGrades.chestCeiling(85) == Rank.C);
-      this.check("the Refinery takes plain and E to D, D to C, C to B, and stops at B", Refinery.next(null).to() == Rank.D
+      this.check("the Refinery raises a material one grade at a time, all the way to S", Refinery.next(null).to() == Rank.D
          && Refinery.next(Rank.E).to() == Rank.D && Refinery.next(Rank.D).to() == Rank.C && Refinery.next(Rank.C).to() == Rank.B
-         && Refinery.next(Rank.B) == null && Refinery.next(Rank.S) == null);
+         && Refinery.next(Rank.B).to() == Rank.A && Refinery.next(Rank.A).to() == Rank.S && Refinery.next(Rank.S) == null);
       this.check("each step costs more: 5, 10, 20 levels, minor to supreme vials, failing 0%, 20%, 35%",
          Refinery.STEPS[0].levels() == 5 && Refinery.STEPS[1].levels() == 10 && Refinery.STEPS[2].levels() == 20
          && Refinery.STEPS[0].vial().get() == ModItems.MANA_VIAL_MINOR.get() && Refinery.STEPS[2].vial().get() == ModItems.MANA_VIAL_SUPREME.get()
          && Refinery.STEPS[0].fail() == 0.0F && Refinery.STEPS[2].fail() > Refinery.STEPS[1].fail());
+      Refinery.Step a = Refinery.STEPS[3], s = Refinery.STEPS[4];
+      this.check("grade A costs 40 levels and 4 vials and fails half the time; S costs 100, 8 and a catalyst and fails four in five",
+         a.levels() == 40 && a.vials() == 4 && !a.catalyst() && a.fail() == 0.5F && s.levels() == 100 && s.vials() == 8 && s.catalyst() && s.fail() == 0.8F);
       var refineryAt = player.blockPosition().offset(3, 0, 3);
       level.setBlock(refineryAt, Refinery.BLOCK.get().defaultBlockState(), 3);
       this.check("the Refinery places, glows and has its recipe", level.getBlockState(refineryAt).is(Refinery.BLOCK.get())
@@ -2334,7 +2337,10 @@ public final class SelfTest {
             && Work.tradeOf(ripe, java.util.List.of()) == Work.Trade.FARMING && Work.tradeOf(wheat, java.util.List.of()) == null
             && Work.tradeOf(net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), java.util.List.of()) == null);
       this.check("100 ores are a level at any level, and other work pays by its value", Work.xp(Work.Trade.MINING, 100, 10) == Sys.xpForLevel(10) && Work.xp(Work.Trade.MINING, 100, 110) == Sys.xpForLevel(110)
-         && Math.abs(Work.xp(Work.Trade.FISHING, 200, 100) - 3 * Sys.xpForLevel(100)) <= 1 && Work.xp(Work.Trade.LOGGING, 1, 1) == 1L);
+         && Math.abs(Work.xp(Work.Trade.FISHING, 200, 100) - 5 * Sys.xpForLevel(100)) <= 1 && Work.xp(Work.Trade.LOGGING, 1, 1) == 1L);
+      int best = Work.gearUnits(new ItemStack(Items.NETHERITE_SWORD)), iron = Work.gearUnits(new ItemStack(Items.IRON_SWORD));
+      this.check("ten of the best pieces of gear are a level, forty iron swords, ten tamed animals (" + best + ", " + iron + ")", Math.abs(Work.xp(Work.Trade.SMITHING, 10 * best, 100) - Sys.xpForLevel(100)) <= 1
+         && Math.abs(Work.xp(Work.Trade.SMITHING, 40 * iron, 100) - Sys.xpForLevel(100)) <= 1 && Math.abs(Work.xp(Work.Trade.TAMING, 10 * Work.TAME_UNITS, 100) - Sys.xpForLevel(100)) <= 1);
       this.check("ancient debris is Mining though it drops itself", Work.tradeOf(net.minecraft.world.level.block.Blocks.ANCIENT_DEBRIS.defaultBlockState(), java.util.List.of(new ItemStack(Items.ANCIENT_DEBRIS))) == Work.Trade.MINING);
       data.num("work.mining", 0);
       int levelWas = data.level;
@@ -2386,6 +2392,14 @@ public final class SelfTest {
       data.level = 10;
       this.check("work but mining stops paying System XP at a level a day, while trade points still count (" + allowance + ")",
          allowance == Sys.xpForLevel(10) && Work.sideUsed(data, now) == allowance && Work.sideXp(player, 50L) == 0L && Work.points(data, Work.Trade.LOGGING) >= 6000);
+      data.num("smelt.day", 0);
+      Work.did(player, Work.Trade.COOKING, 5000);
+      data.level = 10;
+      data.num("farm.day", 0);
+      Work.did(player, Work.Trade.FARMING, 5000);
+      data.level = 10;
+      this.check("farming pays up to two levels a day, apart from the rest", Work.farmUsed(data, now) == 2 * Sys.xpForLevel(10) && Work.sideUsed(data, now) == allowance);
+      this.check("smelting has a limit of its own", Work.smeltUsed(data, now) == allowance && Work.sideUsed(data, now) == allowance);
       data.xp = 0L;
       Work.did(player, Work.Trade.MINING, 100);
       this.check("mining has no daily limit: 100 ores took a level 10 hunter to 11 (" + data.level + ", " + data.xp + ")", data.level == 11 && Work.sideUsed(data, now) == allowance);

@@ -452,6 +452,10 @@ public class StatusScreen extends Screen {
       };
    }
 
+   private static long share(long used, long allowance) {
+      return Math.min(100L, Math.round(100.0 * used / Math.max(1L, allowance)));
+   }
+
    private void workPage(GuiGraphics g, PlayerData data, int x, int y) {
       int right = x + W - PAD;
       int cy = y + TOP;
@@ -474,7 +478,7 @@ public class StatusScreen extends Screen {
       Ui.divider(g, x + PAD, right, fy + 1);
       Ui.text(g, this.font, Component.translatable("gui.solo_leveling.work.hint"), x + PAD, fy + 8, Ui.FAINT);
       long allowance = Work.sideAllowance(data.level);
-      Component today = Component.translatable("gui.solo_leveling.work.today", Math.min(allowance, Work.sideUsed(data, this.minecraft.level.getGameTime())), allowance);
+      Component today = Component.translatable("gui.solo_leveling.work.today", share(Work.farmUsed(data, this.minecraft.level.getGameTime()), Work.farmAllowance(data.level)), share(Work.sideUsed(data, this.minecraft.level.getGameTime()), allowance), share(Work.smeltUsed(data, this.minecraft.level.getGameTime()), allowance));
       Ui.text(g, this.font, today, x + PAD, fy + 19, Ui.DIM);
    }
 

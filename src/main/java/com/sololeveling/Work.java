@@ -28,25 +28,28 @@ import net.neoforged.neoforge.event.level.BlockDropsEvent;
 public final class Work {
    public enum Trade {
       /** Ores mined. Perk: blocks break faster. */
-      MINING(4),
+      MINING(4, 0.01),
       /** Logs felled. Perk: blocks break faster. */
-      LOGGING(1),
+      LOGGING(1, 0.004),
       /** Ripe crops harvested. Perk: a chance the harvest drops again. */
-      FARMING(2),
+      FARMING(2, 0.005),
       /** Catches reeled in. Perk: luck. */
-      FISHING(6),
+      FISHING(6, 0.025),
       /** Things smelted or cooked. Perk: food heals a little on top. */
-      COOKING(1),
+      COOKING(1, 0.0025),
       /** Gear crafted, repaired or upgraded (anvil, smithing table, Silent Gear parts). Perk: levels back at the anvil. */
-      SMITHING(2),
+      SMITHING(2, 0.0125),
       /** Animals tamed or bred. Perk: the hunter's own animals take less damage. */
-      TAMING(3);
+      TAMING(3, 0.1 / 3.0);
 
-      /** Trade points, and base System XP, for one unit of the task. */
+      /** Trade points for one unit of the task. */
       public final int value;
+      /** The share of the hunter's level that unit pays. */
+      public final double share;
 
-      Trade(int value) {
+      Trade(int value, double share) {
          this.value = value;
+         this.share = share;
       }
 
       public String id() {
@@ -77,20 +80,20 @@ public final class Work {
    public static final int TAME_UNITS = 3;
    public static final int BREED_UNITS = 1;
    /**
-    * The share of a level one unit of work pays for each point of its trade's value, at any level, as gates, hunts and floors
-    * pay shares of a level (owner, 2026-12-24: "Make the other things progress the same as combat exp and then make a level
-    * per 100 ores"): an ore 1%, so 100 ores are a level; a catch 1.5%, a crop or a small piece of gear 0.5%, a log or a
-    * cooked item 0.25%. Until 2.55.0 work paid a flat amount and nothing from level 100 on.
+    * Work pays a share of a level ({@link Trade#share}) at any level, as gates, hunts and floors do (owner, 2026-12-24: "Make the other things progress the same as combat exp and then make a level
+    * per 100 ores"): an ore 1%, so 100 ores are a level. In 2.56.0 the slow work was raised (owner: "it seems
+    * difficult for smithing"): the best gear 10% a piece, a tamed animal 10%, a catch 2.5%, a log 0.4%.
+    * A trade with a villager pays this for each point of XP the villager gets from a trade, and one more.
     */
-   public static final double SHARE_PER_VALUE = 0.0025;
-   /** And for each point of XP the villager gets from a trade, and one more. */
    public static final double SHARE_PER_TRADE_XP = 0.001;
    /**
-    * Everything but Mining pays at most this many levels a Minecraft day (20 minutes) together, about what the gates and
+    * Smelting and cooking pay at most this many levels a Minecraft day (20 minutes), and all other work but Mining as many again, about what the gates and
     * hunts of the same time pay: a wall of furnaces or a farm would otherwise be free levels. An ore can be mined only once
     * (see {@link Ores#placed}), so Mining has no limit. Trade points keep coming either way.
     */
    public static final double SIDE_DAILY_SHARE = 1.0;
+   /** Farming's own limit, in levels a Minecraft day (owner, 2026-12-24: "Farming needs a limit of 2 per day cuz that's OP but it's fun"). */
+   public static final double FARM_DAILY_SHARE = 2.0;
    public static final long DAY = 24000L;
    private static final java.util.Map<java.util.UUID, ItemStack[]> SMITHING_SEEN = new java.util.HashMap<>();
    private static final ResourceLocation BREAK_SPEED = ResourceLocation.fromNamespaceAndPath(SoloLeveling.MODID, "work/break_speed");
@@ -113,10 +116,10 @@ public final class Work {
    }
 
    /**
-    * System XP for a unit of work: a share of what the hunter's level needs, see {@link #SHARE_PER_VALUE}.
+    * System XP for a unit of work: a share of what the hunter's level needs, see {@link Trade#share}.
     */
    public static long xp(Trade trade, int units, int hunterLevel) {
-      return Math.max(1L, Math.round(trade.value * units * SHARE_PER_VALUE * Sys.xpForLevel(hunterLevel)));
+      return Math.max(1L, Math.round(units * trade.share * Sys.xpForLevel(hunterLevel)));
    }
 
    /** Counts work done: trade points, System XP, and a line when the trade levels. */
@@ -133,7 +136,7 @@ public final class Work {
       if (trade == Trade.MINING) {
          Sys.addXp(player, xp);
       } else {
-         xp = sideXp(player, xp);
+         xp = sideXp(player, xp, trade == Trade.COOKING ? "smelt" : trade == Trade.FARMING ? "farm" : "side");
       }
       int after = level(data, trade);
       if (after > before) {
@@ -154,17 +157,40 @@ public final class Work {
 
    /** Side-path XP already earned today ({@code now} is the game time). */
    public static long sideUsed(PlayerData data, long now) {
-      return data.num("side.day") == (int)(now / DAY) + 1 ? data.time("side.xp") : 0L;
+      return used(data, now, "side");
+   }
+
+   /** The same for smelting and cooking, which have a limit of their own. */
+   public static long smeltUsed(PlayerData data, long now) {
+      return used(data, now, "smelt");
+   }
+
+   /** The same for farming, whose own limit is {@link #FARM_DAILY_SHARE}. */
+   public static long farmUsed(PlayerData data, long now) {
+      return used(data, now, "farm");
+   }
+
+   /** The most farming XP a hunter of this level earns in one day. */
+   public static long farmAllowance(int hunterLevel) {
+      return Math.round(Sys.xpForLevel(hunterLevel) * FARM_DAILY_SHARE);
+   }
+
+   private static long used(PlayerData data, long now, String purse) {
+      return data.num(purse + ".day") == (int)(now / DAY) + 1 ? data.time(purse + ".xp") : 0L;
    }
 
    /** Pays side-path XP up to what is left of today's allowance. Returns what was paid. */
    public static long sideXp(ServerPlayer player, long amount) {
+      return sideXp(player, amount, "side");
+   }
+
+   private static long sideXp(ServerPlayer player, long amount, String purse) {
       PlayerData data = Sys.data(player);
       long now = player.level().getGameTime();
-      long used = sideUsed(data, now);
-      long paid = Math.max(0L, Math.min(amount, sideAllowance(data.level) - used));
-      data.num("side.day", (int)(now / DAY) + 1);
-      data.time("side.xp", used + paid);
+      long used = used(data, now, purse);
+      long paid = Math.max(0L, Math.min(amount, (purse.equals("farm") ? farmAllowance(data.level) : sideAllowance(data.level)) - used));
+      data.num(purse + ".day", (int)(now / DAY) + 1);
+      data.time(purse + ".xp", used + paid);
       if (paid > 0L) {
          Sys.addXp(player, paid);
       }
