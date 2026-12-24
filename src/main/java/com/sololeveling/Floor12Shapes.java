@@ -11,8 +11,8 @@ final class Floor12Shapes {
    static final Sculpt.Mat CLEAR = Sculpt.mat(Sculpt.CRYSTAL, .08, 0, 0x9cc4dc, 0x86b0cc, 0xb6d8ea), DARK = Sculpt.mat(Sculpt.CRYSTAL, .04, 0, 0x2a4252, 0x223746, 0x365364), RIME = Sculpt.mat(Sculpt.ROCK, .05, 0, 0xdfeaf2, 0xd0dfea, 0xeef5fa),
       SNOW = Sculpt.mat(Sculpt.ROCK, 0, 0, 0xe6edf3, 0xd9e3ec, 0xf1f6fa), WHITE = Sculpt.mat(Sculpt.GLOW, .7, 0, 0xdcecf6), THREAD = Sculpt.mat(Sculpt.GLOW, 2, 0, 0xf4fbff), FAINT = Sculpt.mat(Sculpt.GLOW, .6, 0, 0x9fc3da),
       ORANGE = Sculpt.mat(Sculpt.GLOW, 3, 0, 0xff9a3c), GOLD = Sculpt.mat(Sculpt.GLOW, 5, 0, 0xffd98a), NIGHT = Sculpt.mat(Sculpt.GLOW, 1, 0, 0xb87f35), WATER = Sculpt.mat(Sculpt.CLOTH, 0, 0, 0x05090d, 0x070c11, 0x04070a),
-      RIPPLE = Sculpt.mat(Sculpt.GLOW, .6, 0, 0x4a6e86), CANVAS = Sculpt.mat(Sculpt.STAINED, 0, 0, 0x6d7072, 0x616466, 0x7a7d7e), ROPE = Sculpt.mat(Sculpt.CLOTH, 0, 0, 0x9a8a68, 0x8b7c5c, 0xaa9a77),
-      FLESH = Sculpt.mat(Sculpt.CLOTH, .14, 0, 0xc4d2cc, 0xb6c6c0, 0xd2ded8), DEEPER = Sculpt.mat(Sculpt.CLOTH, .1, 0, 0x8fa8a4, 0x829b98, 0x9db4b0), LACE = Sculpt.mat(Sculpt.CLOTH, .2, 0, 0xeaf1ee, 0xdde7e3, 0xf5faf8),
+      RIPPLE = Sculpt.mat(Sculpt.GLOW, .6, 0, 0x4a6e86), CANVAS = Sculpt.mat(Sculpt.CLOTH, 0, 0, 0x6d7072, 0x65686a, 0x75787a), ROPE = Sculpt.mat(Sculpt.CLOTH, 0, 0, 0x9a8a68, 0x8b7c5c, 0xaa9a77),
+      FLESH = Sculpt.mat(Sculpt.CLOTH, .14, 0, 0xc6d4ce, 0xc1d0ca, 0xccd9d3), DEEPER = Sculpt.mat(Sculpt.CLOTH, .1, 0, 0x93aca8, 0x8da6a2, 0x99b1ad), LACE = Sculpt.mat(Sculpt.CLOTH, .2, 0, 0xebf2ef, 0xe5edea, 0xf1f7f4),
       EDGE = Sculpt.mat(Sculpt.GLOW, .6, 0, 0xd9b777), LID = Sculpt.mat(Sculpt.CLOTH, 0, 0, 0x56706e, 0x4d6664), SHEET = Sculpt.mat(Sculpt.CLOTH, .1, 0, 0xd8d6d0, 0xcac8c2, 0xe4e2dd),
       ENAMEL = Sculpt.mat(Sculpt.METAL, 0, 0, 0x2c5a48, 0x265040, 0x336652);
 
@@ -129,11 +129,15 @@ final class Floor12Shapes {
    private static void pendant(SculptProps s, boolean hung) {
       s.bone("cone", "root", v(0, 2.7, 0));
       double[] top = v(0, 3.3, 0);
-      s.shard(top, v(0, 0, 0), .92, CLEAR);
-      s.shard(v(.18, 3.1, .1), v(.12, .9, .06), .46, RIME);
-      s.shard(v(-.2, 3.1, -.08), v(-.1, 1.3, -.05), .44, DARK);
+      for (int i = 0; i < 8; i++) {
+         // eight lengths, each turned a little on the last: it tapers and twists as ice does
+         double a = i * .39, y = 3.3 - i * .4, w = .86 * Math.pow(1 - i / 8.6, 1.15);
+         s.bar(v(0, y, 0), v(0, y - .48, 0), v(Math.cos(a), 0, Math.sin(a)), w, w, i % 3 == 2 ? DARK : CLEAR);
+      }
+      s.shard(v(.24, 3.1, .12), v(.14, 1.2, .06), .34, RIME);
+      s.shard(v(-.2, 3.1, -.08), v(-.14, 1.5, -.05), .34, DARK);
       s.shard(v(.02, 3.1, -.24), v(0, 1.6, -.1), .36, RIME);
-      s.box(-.05, 1.2, .3, .05, 2.6, .5, THREAD);
+      s.bar(v(0, 2.7, .34), v(0, 1.2, .2), v(1, 0, 0), .07, .1, THREAD);
       s.disc(v(0, 3.1, 0), v(0, 1, 0), .74, .22, 6, DARK);
       s.ring(v(0, 3.24, 0), v(0, 1, 0), .7, .12, .16, 12, RIME, 0);
       s.disc(v(0, 3.38, 0), v(0, 1, 0), .5, .2, 5, CLEAR);

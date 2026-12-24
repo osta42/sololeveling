@@ -40,6 +40,7 @@ public final class Floor12Ice {
    static final double[][] POLES = {{0.6, 5.2}, {17.5, 4.4}, {27.6, -10.6}, {23.6, -27}, {-3.4, -34.6}, {-30.6, -20.8}, {-22.6, -16.4}, {-10.6, 48.6}, {29.4, 14.2}};
    /** Low heaps of broken ice: middle, and which way they lie. */
    static final List<double[]> HEAPS = new ArrayList<>();
+   private static final java.util.Set<Integer> HEAPED = new java.util.HashSet<>();
    static final int STAIR_X = -34, STAIR_Z = 16;
    static final double BARGE_X = 38, BARGE_Z = 21, BARGE_COS = Math.cos(Math.toRadians(12)), BARGE_SIN = Math.sin(Math.toRadians(12));
 
@@ -50,7 +51,7 @@ public final class Floor12Ice {
    static final int[] MID_X, MID_Z, DEEP;
    static final boolean[] BREAKS;
    /** The most cells and sides a pane that breaks may have: the drawn one has as many parts. */
-   public static final int MOST_CELLS = 64, MOST_SIDES = 52;
+   public static final int MOST_CELLS = 52, MOST_SIDES = 36;
 
    static {
       paint();
@@ -244,6 +245,7 @@ public final class Floor12Ice {
                   HEAPS.add(new double[] {x, z, dx, dz});
                   for (int k = -1; k <= 1; k++) {
                      KIND[at((int)Math.round(x + dx * k), (int)Math.round(z + dz * k))] = SOLID;
+                     HEAPED.add(at((int)Math.round(x + dx * k), (int)Math.round(z + dz * k)));
                   }
                }
             }
@@ -310,7 +312,7 @@ public final class Floor12Ice {
             if (PANE[o] >= 0 && PANE[o] != p) {
                next.add((int)PANE[o]);
             }
-            held |= KIND[o] == SOLID || KIND[o] == DECK;
+            held |= KIND[o] == SOLID && !HEAPED.contains(o) || KIND[o] == DECK;
             if ((dx == 0) != (dz == 0) && PANE[o] != p) {
                sides.add(new int[] {x, z, dx, dz});
             }

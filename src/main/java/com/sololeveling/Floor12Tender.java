@@ -438,7 +438,7 @@ public final class Floor12Tender extends Floor12Mob {
          this.form(BELOW);
          this.setPos(this.paneX(), this.wy(-3.1), this.paneZ());
       }
-      if (this.age < 16 && this.prey() == null) {
+      if (this.age < 16 && this.prey() == null && this.group() != 9) {
          this.act(WAIT);
          return;
       }
