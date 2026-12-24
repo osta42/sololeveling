@@ -87,7 +87,7 @@ final class ResearchGround {
       if (c != null) {
          return c;
       }
-      c = lamps(s, 6, 4, 4, 20, 4);
+      c = lamps(s, 5, 4, 4, 8, 4, 16, 4, 20, 4); // low and four of them: with shaders two left the hall black
       if (c != null) {
          return c;
       }
@@ -100,7 +100,7 @@ final class ResearchGround {
       }
       if (s.s == 0) {
          int m = s.mu(6);
-         return s.h == 1 && m >= 2 && m <= 4 ? st(Blocks.SPRUCE_STAIRS, S, false) : s.h == 1 && m == 1 ? CRATE : s.h == 2 && m == 1 && s.u != 7 ? cand(Blocks.CANDLE, 1 + s.u % 3, true)
+         return s.h == 1 && m >= 2 && m <= 4 ? st(Blocks.SPRUCE_STAIRS, S, false) : s.h == 1 && m == 1 ? CRATE : s.h == 2 && m == 1 ? Citadel.LANTERN
                : s.h == 6 && (m == 1 || m == 5) ? st(Blocks.DARK_OAK_STAIRS, m == 1 ? W : E, true) : null;
       }
       if (s.v == 0 && (s.in(2, 4, 0, 0) || s.in(20, 22, 0, 0))) {
