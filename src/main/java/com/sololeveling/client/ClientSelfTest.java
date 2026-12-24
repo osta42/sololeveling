@@ -1113,12 +1113,16 @@ public class ClientSelfTest {
          }
          case 728 -> {
             MinecraftServer server = mc.getSingleplayerServer();
-            server.execute(() -> com.sololeveling.Combat.addPosture(this.dummy, 100000.0F, server.getPlayerList().getPlayers().getFirst()));
+            server.execute(() -> {
+               com.sololeveling.Combat.addPosture(this.dummy, 100000.0F, server.getPlayerList().getPlayers().getFirst());
+               // checked at once: the next swing uses the stagger up (2.38.0)
+               this.check("the dummy staggers", com.sololeveling.Combat.staggered(this.dummy), this.dummy.getData(com.sololeveling.Mobs.POSTURE));
+            });
          }
          case 733 -> {
             shoot(mc, "sl-fx-combat.png");
             this.check("damage numbers show for the hits", CombatFx.shown >= 4, CombatFx.shown);
-            this.check("the dummy staggers", com.sololeveling.Combat.staggered(this.dummy), this.dummy.getData(com.sololeveling.Mobs.POSTURE));
+            this.check("and the next hit uses the stagger up", !com.sololeveling.Combat.staggered(this.dummy), "");
          }
          case 745 -> {
             // the level-up moment (look and feel 3): five levels at once, from 41 to 46

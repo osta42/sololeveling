@@ -7,11 +7,11 @@ Written by `runBalanceServer` (BalanceSim). Each hunter has half their stat poin
 | Level | Zombie health | Strength rank | Sword damage | One hit | Hits to kill | Hits to kill a surge (x1.5+5) |
 |---|---|---|---|---|---|---|
 | 10 | 42 | 8 | 7.4 | 10.5 | 4.0 | 6.3 (level 20) |
-| 30 | 90 | 22 | 8.2 | 19.2 | 4.7 | 7.2 (level 50) |
-| 50 | 138 | 34 | 10.2 | 29.3 | 4.7 | 15.0 (level 80) |
-| 100 | 799 | 56 | 11.6 | 53.5 | 14.9 | 38.3 (level 155) |
-| 200 | 3632 | 60 | 11.8 | 74.4 | 48.8 | 116.3 (level 305) |
-| 300 | 8482 | 60 | 11.8 | 108.1 | 78.5 | 183.3 (level 455) |
+| 30 | 90 | 22 | 8.2 | 19.0 | 4.7 | 7.3 (level 50) |
+| 50 | 138 | 34 | 10.2 | 29.1 | 4.7 | 15.1 (level 80) |
+| 100 | 799 | 56 | 11.6 | 53.1 | 15.0 | 38.5 (level 155) |
+| 200 | 3632 | 60 | 11.8 | 59.2 | 61.3 | 146.2 (level 305) |
+| 300 | 8482 | 60 | 11.8 | 69.1 | 122.8 | 286.8 (level 455) |
 
 ## A same-level zombie against the hunter
 
@@ -31,11 +31,11 @@ Seconds of non-stop full swings (sword speed) to kill a same-level boss, by its 
 | Level | 300 health (Wither) | 500 (Warden) | 1000 (big boss-mod boss) |
 |---|---|---|---|
 | 10 | 54 s | 91 s | 181 s |
-| 30 | 53 s | 88 s | 177 s |
-| 50 | 50 s | 84 s | 167 s |
-| 100 | 49 s | 81 s | 162 s |
-| 200 | 65 s | 108 s | 217 s |
-| 300 | 66 s | 109 s | 219 s |
+| 30 | 54 s | 90 s | 179 s |
+| 50 | 51 s | 84 s | 169 s |
+| 100 | 49 s | 81 s | 163 s |
+| 200 | 82 s | 136 s | 273 s |
+| 300 | 103 s | 171 s | 342 s |
 
 ## The Spire (monster levels 101 to 200)
 
@@ -43,10 +43,10 @@ Hits for a hunter to kill a floor's zombie, and blows that zombie needs to kill 
 
 | Hunter | Floor 1 | Floor 20 | Floor 40 |
 |---|---|---|---|
-| 100 | 15.1 hits / 10.6 blows | 30.8 hits / 4.0 blows | 68.0 hits / 2.6 blows | 
-| 130 | 12.1 hits / 11.1 blows | 24.7 hits / 4.1 blows | 54.5 hits / 2.6 blows | 
-| 160 | 10.1 hits / 11.1 blows | 20.6 hits / 8.0 blows | 45.5 hits / 2.6 blows | 
-| 200 | 8.3 hits / 11.1 blows | 16.9 hits / 8.0 blows | 37.2 hits / 5.2 blows | 
+| 100 | 15.2 hits / 10.6 blows | 31.0 hits / 4.0 blows | 68.4 hits / 2.6 blows | 
+| 130 | 12.2 hits / 11.1 blows | 24.8 hits / 4.1 blows | 54.8 hits / 2.6 blows | 
+| 160 | 10.2 hits / 11.1 blows | 20.7 hits / 8.0 blows | 45.7 hits / 2.6 blows | 
+| 200 | 8.3 hits / 11.1 blows | 17.0 hits / 8.0 blows | 37.5 hits / 5.2 blows | 
 
 ## Skills (skill level 10)
 
@@ -55,31 +55,31 @@ Total damage over 10 s against four same-level zombies (one close, two behind, o
 | Skill | Source | Mana | Cooldown | L10 total / best | L30 total / best | L50 total / best | L100 total / best | L200 total / best | L300 total / best | Per mana at 100 |
 |---|---|---|---|---|---|---|---|---|---|---|
 | QUICKSTEP | GENERAL | 15 | 4.0 s | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0.0 |
-| GRASP | GENERAL | 20 | 8.0 s | 12 / 12 | 23 / 23 | 33 / 33 | 63 / 63 | 114 / 114 | 173 / 173 | 3.2 |
+| GRASP | GENERAL | 20 | 8.0 s | 12 / 12 | 22 / 22 | 32 / 32 | 63 / 63 | 91 / 91 | 111 / 111 | 3.1 |
 | REND | GENERAL | 25 | 10.0 s | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0.0 |
 | DREAD | GENERAL | 35 | 25.0 s | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0.0 |
 | VEIL | GENERAL | 30 | 30.0 s | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0.0 |
 | TEMPEST | GENERAL | 30 | 20.0 s | - | - | - | - | - | - | - |
 | RIFTSTEP | GENERAL | 25 | 8.0 s | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0.0 |
-| SUNDER | GENERAL | 35 | 12.0 s | 125 / 31 | 131 / 33 | 130 / 33 | 211 / 53 | 292 / 73 | 424 / 106 | 6.0 |
+| SUNDER | GENERAL | 35 | 12.0 s | 68 / 17 | 100 / 25 | 129 / 32 | 210 / 52 | 232 / 58 | 271 / 68 | 6.0 |
 | SECOND_WIND | GENERAL | 40 | 45.0 s | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0.0 |
-| GRAVEWELL | GENERAL | 50 | 30.0 s | 175 / 44 | 202 / 51 | 204 / 51 | 296 / 74 | 515 / 129 | 777 / 194 | 5.9 |
-| SEVERANCE | GENERAL | 45 | 25.0 s | 7 / 7 | 7 / 7 | 6 / 6 | 6 / 6 | 8 / 8 | 12 / 12 | 0.1 |
+| GRAVEWELL | GENERAL | 50 | 30.0 s | 76 / 19 | 124 / 31 | 164 / 41 | 294 / 73 | 410 / 102 | 496 / 124 | 5.9 |
+| SEVERANCE | GENERAL | 45 | 25.0 s | 2 / 2 | 4 / 4 | 4 / 4 | 6 / 6 | 7 / 7 | 8 / 8 | 0.1 |
 | ZENITH | GENERAL | 80 | 120.0 s | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0.0 |
-| RIBBON_CUT | BLADE_DANCER | 25 | 7.0 s | 38 / 10 | 69 / 17 | 107 / 27 | 184 / 46 | 257 / 64 | 374 / 93 | 7.4 |
+| RIBBON_CUT | BLADE_DANCER | 25 | 7.0 s | 38 / 10 | 68 / 17 | 106 / 27 | 183 / 46 | 205 / 51 | 239 / 60 | 7.3 |
 | MIRRORSTEP | BLADE_DANCER | 20 | 12.0 s | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0.0 |
 | BLOOD_OATH | BERSERKER | 0 | 30.0 s | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | - |
-| RUIN | BERSERKER | 30 | 15.0 s | 20 / 20 | 36 / 36 | 55 / 55 | 95 / 95 | 132 / 132 | 192 / 192 | 3.2 |
-| ARCANE_LANCE | MAGE | 28 | 8.0 s | 31 / 15 | 64 / 32 | 96 / 48 | 195 / 97 | 366 / 183 | 557 / 279 | 7.0 |
-| RIMEBIND | MAGE | 32 | 20.0 s | 14 / 5 | 27 / 9 | 41 / 14 | 87 / 29 | 172 / 57 | 261 / 87 | 2.7 |
-| FANFIRE | RANGER | 25 | 8.0 s | 48 / 16 | 89 / 30 | 118 / 39 | 221 / 74 | 365 / 125 | 558 / 188 | 8.9 |
+| RUIN | BERSERKER | 30 | 15.0 s | 20 / 20 | 36 / 36 | 55 / 55 | 94 / 94 | 105 / 105 | 123 / 123 | 3.1 |
+| ARCANE_LANCE | MAGE | 28 | 8.0 s | 31 / 15 | 64 / 32 | 95 / 48 | 193 / 97 | 291 / 145 | 356 / 178 | 6.9 |
+| RIMEBIND | MAGE | 32 | 20.0 s | 14 / 5 | 27 / 9 | 41 / 14 | 86 / 29 | 138 / 46 | 169 / 56 | 2.7 |
+| FANFIRE | RANGER | 25 | 8.0 s | 48 / 16 | 88 / 29 | 120 / 41 | 216 / 73 | 294 / 99 | 352 / 120 | 8.7 |
 | QUARRY_MARK | RANGER | 20 | 15.0 s | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0.0 |
 | BULWARK | GUARDIAN | 30 | 25.0 s | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0.0 |
 | AEGIS | GUARDIAN | 40 | 30.0 s | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0.0 |
-| BREAKING_ROAR | BOSS | 45 | 30.0 s | 77 / 19 | 126 / 31 | 157 / 39 | 238 / 60 | 326 / 82 | 473 / 118 | 5.3 |
+| BREAKING_ROAR | BOSS | 45 | 30.0 s | 77 / 19 | 124 / 31 | 156 / 39 | 237 / 59 | 259 / 65 | 302 / 76 | 5.3 |
 | ECHO_EDGE | BOSS | 50 | 45.0 s | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0.0 |
 | UNDYING_EMBER | BOSS | 60 | 180.0 s | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0.0 |
-| CINDERFALL | BOSS | 55 | 25.0 s | 82 / 27 | 129 / 43 | 164 / 55 | 248 / 83 | 337 / 112 | 484 / 161 | 4.5 |
+| CINDERFALL | BOSS | 55 | 25.0 s | 82 / 27 | 127 / 42 | 163 / 54 | 247 / 82 | 271 / 90 | 314 / 105 | 4.5 |
 
 ## Leveling pace
 
