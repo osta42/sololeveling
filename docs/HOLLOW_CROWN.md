@@ -464,7 +464,105 @@ Owner: "repurpose the spire menu into a basement of the citadel, that goes down 
 - The lift stays dead until the server's last Citadel boss falls, then wakes with a sound and a light in the hall floor.
 - The eight landscapes get visibly stranger with depth, so repeats do not drag.
 
-**Open:** who the floor 10 boss is, and both bosses' designs. The four Silent Gear boss materials and Ender Guardian, Maledictus and Ignis rewards drop from today's boss floors and need a new home. Worlds that have already cleared floors above 20 need a rule.
+**Open:** the owner's word on the two environment drafts below. The four Silent Gear boss materials and Ender Guardian, Maledictus and Ignis rewards drop from today's boss floors and need a new home. Worlds that have already cleared floors above 20 need a rule.
+
+##### Step one, the full design: the lift, the basement, the dial, the menu and the ride (2026-12-23; waiting for the owner's yes, nothing built)
+
+Owner: "first of all design step one fully". Sheet: `docs/shots/hollow-crown/descent/lift-sheet.png`. The flow, the ride, the server-wide clear, the 20 floors and the boss floors are the owner's; everything else here is Claude's default.
+
+**1. The stone in the grand hall**
+- It stays where it is (0, -16). Six grooves run from it to six small rings in the floor, one for each Citadel boss. A groove is dead iron until its boss falls, then lit violet for good.
+- Before the sixth: crouching on the stone gives a dull thud and "Something below is held shut. N still stand."
+- When the sixth falls, wherever the hunters are: a deep sound for everyone in the Citadel, one System line to everyone online ("Something under the Citadel has started to move."), the stone sinks a step and a beam of light stands on it from then on.
+- After that, crouching on it carries a hunter to the basement with a short fade and the sound of chains. Its twin in the basement goes back up.
+
+**2. Cleared for the whole server**
+- The six clears move from each player (`hc_citadel_cleared`) to the world's save. A player's old clears are added to the world's when they next log in, so nothing earned is lost.
+- Each boss counts for everyone as it falls and does not come back. The route picks the causeway warden as today; any one warden counts.
+- Solo Leveling needs no knowledge of the bosses: Hollow Crown owns the stone, so nobody reaches the basement early. Operators get `/hollowcrown citadel clear|reset`.
+
+**3. The basement**
+- An eight-sided hall 45 across and about 23 high, under the grand hall, in place of today's small vault (20 across). Its floor is 34 below the hall's; solid rock is there already.
+- The Citadel's old admissions hall: benches, a desk with a ledger, trolleys, a few crystals up from below. Warm light, violet from the shaft.
+- The shaft is real for 60 blocks, 14 across, lit from below, with a rail. Falling in is not a death: the hunter is set back on the floor.
+- On the north wall, a dial 13 across with twenty marks and a hand. It shows the world's depth and turns while the lift moves.
+- Protected like the rest of the Citadel; no monsters spawn.
+
+**4. The car and the floor dial**
+- A round brass cage 9 across with a gate to the south, chains to winding gear overhead. Room for eight.
+- The dial stands at the back of the car: a block of its own with a model in the pack's quality, twenty studs, a hand and a violet heart. Right-click opens the menu. It replaces standing on the dais, which is no longer laid.
+
+**5. The menu**
+- A System window the size of today's (420 x 238). Left: the shaft from floor 1 down to 20, the two boss floors larger. Cleared, next, locked, elite, and a gold mark where the hunter's own first-clear reward waits. Locked floors show no family; floor 20 stays "Unknown" until reached.
+- Right: the chosen floor's picture, family and level, twist, the hunter's reward, who is in the car and who is ready, and DESCEND.
+- Opened in a car on a floor it also offers RIDE UP.
+
+**6. The ride**
+- DESCEND asks the party as today's ready check does. Then everyone standing in the car goes: a bell, "The gate is closing" for three seconds, and anyone may step out.
+- They are moved to a copy of the car in the pocket dimension. The car stands still; the shaft is drawn moving past it on each hunter's screen. Hunters can walk, look and talk. No pushing or falling, so it is safe with lag.
+- The "Loading terrain" screen between dimensions is replaced by a dark one with the lift's sound carried through (NeoForge's `RegisterDimensionTransitionScreenEvent` is there in 21.1.268; not yet tried).
+- About 12 seconds to a floor never cleared, 6 to a cleared one, and longer only if the floor is still being placed. The floor is placed a slice at a time during the ride, which the great arenas will need.
+- What passes: brick and cellar for floors 1 to 9, frost and scorched stone from 11, crystal and gaps full of stars from 16. Cleared floors go by as lit doors.
+- An option turns the moving shaft off for anyone it makes sick; they get a still car and the sound.
+
+**7. Arriving, going deeper, coming back**
+- The car stands at each floor's way in. The gate opens; monsters stay asleep until a hunter leaves the car.
+- After a clear the car's dial lights up: deeper, or up. Nobody is thrown out: today's 45-second return goes. A cleared floor closes when its last hunter has left.
+- Death, logging out and leaving work as they do today, with the basement in place of the hall.
+- **The landing on floor 10:** once the Surgeon is dead, a safe room by the lift with beds, a campfire and an ender chest.
+
+**8. The twenty floors**
+
+| Floor | Held by | Floor | Held by |
+|---|---|---|---|
+| 1 | Undead | 11 | Frost |
+| 2 | Undead | 12 | Frost |
+| 3 | Constructs | 13 | Drakes |
+| 4 | Beasts | 14 | Flame |
+| 5 | Undead, elite | 15 | Drakes, elite |
+| 6 | Constructs | 16 | Flame |
+| 7 | Beasts | 17 | Drakes |
+| 8 | Forest | 18 | Void |
+| 9 | Forest | 19 | Void |
+| **10** | **The Head Surgeon** | **20** | **The First Patient** |
+
+- Levels run from 101 to 200, a little over five a floor (floor 10 is 148).
+- First-clear XP keeps the old total of 18 levels: half a level for a floor, one for an elite, three for floor 10, five for floor 20 (that is 18: 16 floors make 8, two elites 2). Skill Runes keep their total of 7: three and four.
+- The four Silent Gear boss materials go two to each boss.
+- The landscapes are used as they are for now; sunken versions are step H5.
+- **Until the custom bosses exist, floors 10 and 20 need stand-ins to test with: the Ender Guardian and Ignis, as today.** They leave when the real ones are built.
+- Progress starts again at 0, because these are different floors. XP, runes and gear already earned stay.
+
+**9. What it touches**
+- Hollow Crown: `Lift`, `CitadelFights`, `Citadel.vault` and the hall's floor. Solo Leveling: `Floors` (count, families, levels, rewards, leaving), `Pocket` (placing in slices, the ride's car), `Spire` (no dais where the dial stands), `SpireScreen`, `SpireTwists`, the HUD's Spire line, the quest book (quests on floors 10, 20, 30 and 40 become 5, 10, 15 and 20) and the self-tests.
+- The basement and grooves only appear in newly made land, so the owner's pack needs a new world for it.
+
+**10. Built in this order, each part tested before the next**
+1. The world's clears, the grooves and the waking stone.
+2. The basement, the car and the dial.
+3. Twenty floors and the new menu.
+4. The ride, arriving in the car, going deeper.
+5. Quests, self-tests, a full run in the test client with two hunters.
+
+##### The two bosses (owner's pick, 2026-12-23: "Surgeon + Patient"; concept only, nothing built)
+
+Claude offered three ideas a floor; the owner took the Head Surgeon for floor 10 and the First Patient for floor 20. Not chosen: the Choir Below, the Warden of Keys, the Heart of the Citadel, Your Reflection. Names are placeholders. Concept sheets: `docs/shots/hollow-crown/descent/surgeon-sheet.png` and `patient-sheet.png`, drawn by `java tools/BossConcept.java docs/shots/hollow-crown/descent 0.7 9` (cuboid models in sixteenths of a block, so shapes and sizes can carry over to Blockbench). The owner on seeing the pictures: "that looks INSANE now draft environments for each". The looks are taken as approved; attacks, phases and story below are Claude's defaults.
+
+- **Story:** the Citadel was built to keep its king alive. The Surgeon still does that job; the king is the First Patient, who is the Sovereign.
+- **The Head Surgeon, floor 10.** About 5 blocks tall, dark coat, stained apron, brass face with one large lens, four mechanical arms from a harness: saw (wide sweep, parry), hook (pulls a hunter in), needle (slow poison, dodge), lantern (burns a patch of floor). Each arm breaks on its own and takes its attack with it. At half health he goes to the table to stitch one arm back on and can be stopped. The great lamp swings and goes out for a few seconds; he is faster in the dark.
+- **Operating theatre.** A round checkered floor 27 across, five rings of standings, wood ribs, one great lamp, table, tray, screens, drain.
+- **The First Patient, floor 20.** One: a frail king in a bed that was his throne, fed by tubes; crystals burst from the floor and cutting tubes shortens the phase. Two: a crystal knight just under 5 blocks with a blade grown from his sceptre; parry, chip the armour. Three: about 11 blocks tall, six wings, four arms, open ribs, a broken crown; the heart is open after each big attack.
+- **Throne room ward.** A pillared hall with beds down both sides, tall purple and blue windows, crystal growing through it. Between two and three it tears apart into a broken floor over a void; in three the edge crumbles inward with a warning first.
+- **References and what was taken:** Padua's anatomical theatre of 1594 (steep rings closing on one table: the shape of the standings), London's Old Operating Theatre of 1822 (standings with rails, plain wood table under one light from above), Naica's Cave of Crystals (long beams crossing at angles instead of tidy points), boss design writing (every attack announced; each phase brings something new, not bigger numbers).
+
+##### The two environments (drafts, 2026-12-23; waiting for the owner)
+
+Owner: "draft environments for each right. its okay for you to go crazy dont worry about magnitude". Sheets: `theatre-sheet.png` and `cathedral-sheet.png` in `docs/shots/hollow-crown/descent/`; the same tool draws them (`grandTheatre`, `cathedral`, `unmoored`), block by block, so the shapes can be moved into the floor builder. These replace the small theatre and ward drawn on the boss sheets. All of it is Claude's proposal.
+
+- **Floor 10, the Great Theatre:** 131 across, 107 high. Fighting floor 45 across in a channel of green fluid with four bridges; twelve rings of standings; a ring of sixteen arches with twelve specimen jars (20 tall) and four statues of the Surgeon (33 tall); a ribbed dome with clockwork, a skylight, four ceiling arms and a lamp 16 across. In the fight: ceiling arms strike in phase two, the lamp goes out, the channel burns, a jar cracks late.
+- **Floor 20, the Buried Cathedral (phases one and two):** 65 wide, 109 long, 64 high. Nave with aisles, galleries, beds on the floor and hung from the vault, crystal through the walls, a round window, the bed-throne on a stair of 14 between two statues of the crystal knight.
+- **Floor 20, the Void (phase three):** an island about 70 across with ruined bays on its rim; the great window adrift; the crystal he was fed from, as big as a moon; the Citadel upside down 128 blocks up with its lights on, tied to him by tubes. His last form grows to about 27 tall here (it was 11 on the boss sheet). Cutting tubes weakens him; when the last goes, the Citadel's lights go out.
+- **To settle when building:** the drafts use half-blocks, thin bars and shards that blocks cannot make; jars, shards, gears, ceiling arms and statues' finer parts need display entities or custom models. The crystal moon and far debris belong in the sky, not in blocks. Each arena is roughly 60,000 to 100,000 visible blocks, far over the 65 x 26 x 65 landscapes, so it must be placed in slices during the ride down and its frame rate measured. Both fit the dimension's 384 height.
 
 #### The Citadel (2026-12-22, branch `castle-1`, Hollow Crown 0.11.0, Solo Leveling 2.36.0)
 
