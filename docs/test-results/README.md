@@ -22,6 +22,7 @@ Written by the testing PC on the branch `test-results` only (docs/TEST-PC.md). O
 ## Results
 | Date | Test | Commit | Result |
 |---|---|---|---|
+| 2026-12-24 | [T5, the Citadel's chests](2026-12-24-t5-citadel-chests.md) | c2db456 | All 158 PASS and stand properly; two FAIL lines from the test's route; **Hollow Crown still calls itself 0.16.1** |
 | 2026-12-24 | [T6, both self-tests on 2.46.0](2026-12-24-t6-selftests-2.46.0.md) | c2db456 | Checks pass (767/0 and 335/0); solo text now whole; on floor 20 the reward runs into the word "Reward" |
 | 2026-12-24 | [T4, every floor fought](2026-12-24-t4-every-floor-fought.md) | b342e9b | All 18 floors WON, on 2.42.1; floor 14 stands empty for 102 s if the hunter stops short of the court |
 | 2026-12-24 | [T2, the lift and the two boss floors](2026-12-24-t2-lift-and-boss-floors.md) | b342e9b | Both PASSED, 0 failures; the fight pictures show too little of the bosses to judge their looks |
