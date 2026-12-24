@@ -39,7 +39,7 @@ final class Floor14Art extends FloorArt {
 
    @Override
    void light(float lit, float sky, Vector3f colours) {
-      colours.set(0.29F - 0.03F * cold + (1.0F - 0.1F * cold) * lit, 0.25F + 0.02F * cold + (0.78F + 0.06F * cold) * lit, 0.26F + 0.05F * cold + (0.56F + 0.2F * cold) * lit);
+      colours.set(0.29F - 0.03F * cold + (1.0F - 0.1F * cold) * lit, 0.25F + 0.02F * cold + (0.86F + 0.02F * cold) * lit, 0.26F + 0.05F * cold + (0.72F + 0.12F * cold) * lit);
    }
 
    // ---------------------------------------------------------------- things
@@ -89,6 +89,11 @@ final class Floor14Art extends FloorArt {
             }
             if (state == 0 || t < 4) {
                p.hide("twelve").hide("last").hide("third");
+            }
+            for (int b = 0; b < 4; b++) {
+               if (state == 0) {
+                  p.hide("cut" + b);
+               }
             }
          }
          case "tag" -> {
@@ -158,9 +163,9 @@ final class Floor14Art extends FloorArt {
          float far = Math.abs(i - 7.5F), high = 0;
          if (state == 1) {
             // it catches in the middle and climbs; when the names are lit it makes room for them
-            high = ramp(t, far * 1.5F, far * 1.5F + 26) * (1 - 0.62F * ramp(t, 44, 76)) * (1 - 0.35F * ramp(t, 100, 128));
+            high = ramp(t, far * 1.5F, far * 1.5F + 26) * (1 - 0.76F * ramp(t, 44, 76)) * (1 - 0.35F * ramp(t, 100, 128));
          } else if (state == 2) {
-            high = ramp(t, far * 0.12F, 3) * (1 - ramp(t, 30, 38));
+            high = 0.62F * ramp(t, far * 0.12F, 3) * (1 - ramp(t, 30, 38));
          }
          if (state != 3 && !(state == 2 && t < 30)) {
             p.hide("line" + i);
@@ -193,6 +198,9 @@ final class Floor14Art extends FloorArt {
          // cherry first, then the strokes themselves; and it goes the same way
          p.mode("c" + r, !lit || t < on || t > off + 7 ? 3 : t > off + 3 ? 1 : 0);
          p.mode("r" + r, !lit || t < on + wait || t > off + 3 ? 3 : t > off ? 1 : 0);
+      }
+      for (int b = 0; b < 4; b++) {
+         p.mode("cut" + b, state == 0 || t < b * 5 || t > (state == 1 ? 160 : 72) ? 3 : 0);
       }
       float last = state == 1 ? 150 : 66;
       int near = state == 0 || t < 5 || t > last + 4 ? 3 : t > last ? 1 : 0;
@@ -411,22 +419,22 @@ final class Floor14Art extends FloorArt {
          }
          case Pall.FOLD -> {
             float up = ramp(t, 0, 20), shut = ramp(t, 24, 28), d = up * (1 - shut);
-            front = 74 * d;
-            open = 30 * d - 9 * hold(t, 24, 28, 34, 44);
+            front = 46 * d;
+            open = 20 * d - 9 * hold(t, 24, 28, 34, 44);
             tilt = -16 * d + 14 * hold(t, 24, 28, 32, 44);
             high = 1 + 0.12F * d - 0.12F * hold(t, 24, 28, 32, 42);
          }
          case Pall.LOOSE, DeepBoss.REEL -> {
             float d = hold(t, 0, 4, 22, 34);
-            open = (38 + 9 * sin(t * 0.7F)) * d;
-            front = 48 * d;
+            open = (30 + 7 * sin(t * 0.7F)) * d;
+            front = 22 * d;
             tilt = -26 * d;
             yaw = 14 * sin(t * 0.4F) * d;
          }
          default -> {
          }
       }
-      p.size("sheet", swell * wide, high, swell * wide).turn("sheet", 0, yaw, 0).turn("hood", tilt, 0, 0);
+      p.move("sheet", 0, (high - 1) * 27 / 16.0F, 0).size("sheet", swell * wide, high, swell * wide).turn("sheet", 0, yaw, 0).turn("hood", tilt, 0, 0);
       // the face goes with the hood it is pressed into
       p.move("face", 0, (high - 1) * 27 / 16.0F * 1.3F + (high < 0.9F ? -0.1F : 0), 0).turn("face", tilt + 6 * walk, yaw, 0).size("face", swell, Math.min(1, high), swell);
       if (Math.abs(yaw) > 1) {

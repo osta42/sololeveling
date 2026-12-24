@@ -35,7 +35,7 @@ final class Floor14Shapes {
       SOOT = mat(Sculpt.METAL, 0, .3, 0x191719, 0x151315, 0x1f1c1e), RUST = mat(Sculpt.METAL, 0, .4, 0x3d3632, 0x463c35, 0x332e2c), RUSTR = mat(Sculpt.METAL, 0, .4, 0x5b3a28, 0x4d3122, 0x68442f),
       TARN = mat(Sculpt.METAL, 0, .5, 0x4a3a22, 0x40321d, 0x564429), GLAZE = mat(Sculpt.TILE, 0, .8, 0x0d0c0f, 0x110f13, 0x0a090b), COLDINK = mat(Sculpt.TILE, 0, .4, 0x1d1a20, 0x1a171d),
       PORCELAIN = mat(Sculpt.TILE, 0, .8, 0xd8d4cb, 0xccc8bf), CHERRY = mat(Sculpt.GLOW, 1.2, 0, 0x8c2210), INK = mat(Sculpt.GLOW, 4, 0, 0xffa03a), INKY = mat(Sculpt.GLOW, 5, 0, 0xffd873),
-      INKASH = mat(Sculpt.CLOTH, .2, 0, 0xb4afa8, 0xa6a19a, 0xc0bbb4), YELLOW = mat(Sculpt.GLOW, 5, 0, 0xffc24a);
+      INKASH = mat(Sculpt.CLOTH, .2, 0, 0xb4afa8, 0xa6a19a, 0xc0bbb4), YELLOW = mat(Sculpt.GLOW, 5, 0, 0xffc24a), SLIT = mat(Sculpt.CLOTH, 0, 0, 0x060506);
    private static final Mat[] FLAME = {mat(Sculpt.GLOW, 6, 0, 0xffeaa6), mat(Sculpt.GLOW, 5, 0, 0xffbe42), mat(Sculpt.GLOW, 4, 0, 0xff841e), mat(Sculpt.GLOW, 3, 0, 0xdc4710), mat(Sculpt.GLOW, 2, 0, 0x90200c)};
 
    private Floor14Shapes() {
@@ -110,14 +110,15 @@ final class Floor14Shapes {
             s.bar(v(x, .1, z), v(x + .3 * (h(i, j, 4) - .5), .34, z + l * .7), v(1, 0, .2), .85, .14, FLAME[0]);
             s.bar(v(x, .3, z + l * .6), v(x + .5 * (h(i, j, 5) - .5), .62, z + l), v(1, 0, -.2), .5, .1, FLAME[1]);
          }
-         for (int j = 0; j < 13; j++) {
-            double x = -3.4 + 6.8 * ((j * 5 % 13) + .8 * h(i, j, 6)) / 13.0, z = z0 + RANK * (j + h(i, j, 7)) / 13.0, high = .9 + 1.7 * Math.pow(h(i, j, 8), 1.4);
+         for (int j = 0; j < 21; j++) {
+            boolean tall = j % 3 == 0;
+            double x = -3.4 + 6.8 * ((j * 8 % 21) + .8 * h(i, j, 6)) / 21.0, z = z0 + RANK * (j + h(i, j, 7)) / 21.0, high = tall ? 2.7 + .8 * h(i, j, 8) : 1.0 + 1.5 * h(i, j, 8);
             s.bone(k + parts[j % 3], k, null);
-            tongue(s, x, .05, z, high, .7 + 1.3 * h(i, j, 9), .3 * (h(i, j, 10) - .5), .55 + .55 * h(i, j, 11), 1.2 * (h(i, j, 12) - .5), high > 1.8 ? 1 : 0);
+            tongue(s, x, .05, z, high, .5 + .8 * h(i, j, 9), .4 * (h(i, j, 10) - .5), (tall ? .95 : .6) + .5 * h(i, j, 11), 1.6 * (h(i, j, 12) - .5), tall ? 0 : j % 3 - 1);
          }
          // torn off, above the rest
          for (int j = 0; j < 5; j++) {
-            double x = -3 + 6 * h(i, j, 13), y = 1.9 + .8 * h(i, j, 14), z = z0 + RANK * h(i, j, 15);
+            double x = -3 + 6 * h(i, j, 13), y = 2.6 + .6 * h(i, j, 14), z = z0 + RANK * h(i, j, 15);
             s.bone(k + parts[j % 3], k, null);
             s.bar(v(x, y, z), v(x + .1, y + .34, z + .4), v(1, 0, .4), .26, .07, FLAME[3]);
             s.bar(v(x + .1, y + .3, z + .36), v(x + .2, y + .58, z + .86), v(1, 0, -.3), .13, .05, FLAME[4]);
@@ -306,6 +307,14 @@ final class Floor14Shapes {
                s.bar(v(x + first + .16, y + tilt, .21), v(x + first + .16 + second, y - tilt, .21), v(0, 1, 0), .16 + .1 * h(r, n, 6), .05, m);
                s.box(x + first + second + .44, y - .09, .18, x + first + second + .98, y + .09, .23, m);
             }
+         }
+      }
+      // black slats, too thin to be seen on the black, cut the words into letters
+      for (int band = 0; band < 4; band++) {
+         s.bone("cut" + band, "root", v(0, band * 11.5, 0));
+         for (double x = -31.8 + .06 * band; x < 32; x += .2 + .09 * h(band, (int)Math.round(x * 20), 9)) {
+            double low = band > 0 ? .06 + band * 18 * ROW : x > -6.2 && x < 6.3 ? 6 * ROW + .06 : x > 23.3 && x < 27.6 ? 9 * ROW + .06 : Math.abs(x + 19.9) < 0.9 ? 5 * ROW + .06 : .06;
+            s.box(x - .028, low, .238, x + .028, .06 + (band + 1) * 18 * ROW, .25, SLIT);
          }
       }
       s.bone("twelve", "root", v(0, 2, 0));

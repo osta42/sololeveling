@@ -517,7 +517,7 @@ public final class Floor14 extends FloorPlan {
       for (int z = -52; z <= 44; z += 14) {
          for (int x = -36; x <= 36; x += 12) {
             if (z > -43 || Math.abs(x) < 30) {
-               lit(c, x, 18, z, 7);
+               lit(c, x, 18, z, 9);
                lit(c, x, Math.min(32, vault(x) - 6), z, 6);
             }
          }
@@ -528,8 +528,8 @@ public final class Floor14 extends FloorPlan {
          }
       }
       for (int i = 0; i < 10; i++) {
-         lit(c, -31, -4, 40 - i * 9, 8);
-         lit(c, -35, -5, 36 - i * 9, 6);
+         lit(c, -31, -4, 40 - i * 9, 11);
+         lit(c, -35, -5, 36 - i * 9, 9);
       }
       for (int z : new int[] {43, -45}) {
          lit(c, -25, -4, z, 8);
@@ -559,9 +559,9 @@ public final class Floor14 extends FloorPlan {
    @Override
    public List<View> views() {
       List<View> all = new java.util.ArrayList<>(List.of(new View("lift", 0, 0.5, 57, 180, -4), new View("hush", SEE_HUSH[0], 0, SEE_HUSH[1], 10, 12, 36, null, -1),
-         new View("lane-burning", SEE_BURN[0], 0, SEE_BURN[1], 20, 8, 62, null, -1), new View("lane-along", -40, 0.5, 26.5, -110, 6, 60, null, -1),
+         new View("lane-burning", SEE_BURN[0], 0, SEE_BURN[1], 20, 8, 62, null, -1), new View("lane-along", -36, 0.5, 27, -80, 4, 60, null, -1),
          new View("under-the-grate", -33, -7, 24, 0, -30, 60, null, -1), new View("tunnel-sleepers", -31.5, -7, 2, 60, 22, 40, null, -1), new View("heap", 15, 0.5, 9, 128, -4),
-         new View("furnace", 30, 0.5, 23, -60, -2)));
+         new View("furnace", 33, 0.5, 18, -90, -6)));
       Object[][] acts = {{"clinker", Floor14Mobs.Clinker.ROLL, 12}, {"clinker", Floor14Mobs.Clinker.CRACK, 20}, {"clinker", Floor14Mobs.HEAT, 10}, {"raker", Floor14Mobs.Raker.HAUL, 12},
          {"raker", Floor14Mobs.Raker.HAUL, 21}, {"raker", Floor14Mobs.Raker.BACKHAND, 12}, {"raker", Floor14Mobs.Raker.BACKHAND, 16}, {"raker", Floor14Mobs.Raker.STOKE, 22}, {"raker", Floor14Mobs.HEAT, 10},
          {"pall", Floor14Mobs.Pall.HEM, 12}, {"pall", Floor14Mobs.Pall.SIFT, 18}, {"pall", Floor14Mobs.Pall.FOLD, 24}, {"pall", Floor14Mobs.HEAT, 10}};
