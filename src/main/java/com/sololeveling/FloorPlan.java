@@ -42,8 +42,11 @@ public abstract class FloorPlan {
 
    /** The plan of a floor, or null. */
    public static FloorPlan of(int floor) {
-      return PLANS.get(floor);
+      return aside ? null : PLANS.get(floor);
    }
+
+   /** For the self-test of the plain landscapes, which stand in for a floor without a plan: true hides the plans. */
+   static volatile boolean aside;
 
    public static List<FloorPlan> all() {
       return PLANS.values().stream().sorted(java.util.Comparator.comparingInt(p -> p.floor)).toList();

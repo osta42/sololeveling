@@ -235,7 +235,9 @@ public final class SelfTest {
       this.sealedGates(level, player, data);
       this.rings(level, player, data);
       this.spire(level, player, data);
+      FloorPlan.aside = true;
       this.floors(level, player, data);
+      FloorPlan.aside = false;
       this.party(level, player, data);
       this.families();
       this.camps(level, player);
@@ -1979,6 +1981,7 @@ public final class SelfTest {
          this.check("floor " + plan.floor + " keeps to the rules of the descent (" + look.count() + " blocks, " + mobs.size() + " creatures) " + look.faults, went && !mobs.isEmpty()
             && look.faults.isEmpty());
          java.util.List<String> stats = Floors.stats(player);
+         LOG.info("[sololeveling selftest] floor {}: {} blocks, {} creatures: {}", plan.floor, look.count(), mobs.size(), stats);
          this.check("floor " + plan.floor + " lists its creatures for a play test: " + stats, !stats.isEmpty() && stats.stream().noneMatch(l -> l.contains("NaN")));
          // struck down as they come, whatever is still owed must come and the floor must end
          for (int i = 0; i < 6000 && went && Floors.cleared(server) < plan.floor; i++) {
@@ -2116,6 +2119,7 @@ public final class SelfTest {
       player.getInventory().clearContent();
       player.removeAllEffects();
       player.setHealth(player.getMaxHealth());
+      FloorPlan.aside = false;
       this.plannedFloors(level, player);
       data.time("descent.mine", 0L);
       Floors.setCleared(server, 0);
