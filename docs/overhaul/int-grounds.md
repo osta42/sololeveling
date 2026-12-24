@@ -105,6 +105,9 @@ The old tree in a broken basin, four beds, hanging baskets, creepers. Quiet. Che
 - Walking, with the new keep: every storey, gallery and arm can be reached from the courtyard, and a player can get to within two blocks of every chest. No chest lid is blocked. Climbing into the stair-top rooms takes one jump at the head of the stair; the stair is the shell's.
 - Nothing pokes out of a spire or the glass dome: every added block has the shell over it, and none replaced a block of the shell.
 - Nothing in these rooms hangs from thin air (lamps, chains, candles, beds).
+- Two seeds: a proof server run with seed 1 and one with seed 2 gave the same checksum for all five castle sites (nw 155cfc3ea8e7303f, ne 7dad2cb833708e3f, sw 4922aebddcecc307, se d28da25d0f3beb4a, south cef4581ff7e14f37), at db58490.
+
+**Not tested:** the whole pack (its look, shaders and monsters in the guarded rooms), and a person walking through in the game.
 
 ## Known
 
