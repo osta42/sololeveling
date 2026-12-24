@@ -46,6 +46,9 @@ final class ResearchUpper {
       if (s.u >= 4 && s.u <= 18 && s.v >= 1 && s.v <= 3 && s.h <= 5) {
          int dv = Math.abs(s.v - 2), dh = Math.abs(s.h - 3);
          boolean band = s.mu(7) == 4;
+         if (s.at(13, 2) && s.h <= 2) {
+            return s.h == 1 ? chest(S) : GRATE; // pushed under the boiler; the grate over it lets the lid open
+         }
          if (s.h == 1) {
             return band ? DARK : s.v == 2 && s.q < 40 ? of(Blocks.BLACK_CARPET) : null;
          }
@@ -158,7 +161,7 @@ final class ResearchUpper {
       }
       if (s.v <= 2 && s.u >= 9 && s.u <= 15) {
          // what came through with it
-         return s.h == 1 && s.v <= 1 && s.q < 45 && (s.u < 11 || s.u > 13) ? s.q < 22 ? of(Blocks.COBBLED_DEEPSLATE) : slab(Blocks.COBBLED_DEEPSLATE_SLAB, false) : null;
+         return s.h == 1 && s.v == 0 && s.q < 45 && (s.u < 11 || s.u > 13) ? s.q < 22 ? of(Blocks.COBBLED_DEEPSLATE) : slab(Blocks.COBBLED_DEEPSLATE_SLAB, false) : null;
       }
       if (s.side() == 0 && s.mu(8) == 0) {
          return s.h <= 6 ? DARK : null;
@@ -179,6 +182,9 @@ final class ResearchUpper {
       // the line: a low wall with two gaps, wards of candles on it
       if (s.u == 6 && s.v != 4 && s.v != 5) {
          return s.h == 1 ? s.v == 3 || s.v == 6 ? of(Blocks.CHISELED_POLISHED_BLACKSTONE) : BLACK : s.h == 2 ? s.v == 3 || s.v == 6 ? cand(PC, 4, true) : s.v == 0 || s.s == 0 ? null : slab(Blocks.POLISHED_BLACKSTONE_SLAB, false) : null;
+      }
+      if (s.at(17, 7) && s.h == 1) {
+         return chest(E); // behind the far shield, out of sight from the firing line
       }
       // the scorch down the middle, and shields that did not hold
       if (s.h == 1 && s.u >= 8 && s.u <= 20 && Math.abs(s.v - 4) <= 1 + (s.u - 8) / 7 && s.q < 62) {
@@ -212,6 +218,9 @@ final class ResearchUpper {
          return c;
       }
       if (s.v == 0) {
+         if (s.u == 14 && (s.h == 2 || s.h == 3)) {
+            return s.h == 2 ? chest(S) : null; // the one locker left open
+         }
          // clean side: basins under a pipe; dark side: lockers
          return s.u < 9 ? s.h == 1 ? s.mu(2) == 0 ? CAULDRON : of(Blocks.POLISHED_TUFF) : s.h == 4 && s.u >= 1 ? rod(E) : s.h == 3 && s.mu(2) == 0 && s.u > 0 ? of(Blocks.TRIPWIRE_HOOK).setValue(net.minecraft.world.level.block.TripWireHookBlock.FACING, S) : null
                : s.h <= 3 ? s.mu(3) == 1 ? DARK : of(Blocks.WAXED_WEATHERED_CUT_COPPER) : s.h == 4 ? slab(Blocks.POLISHED_DEEPSLATE_SLAB, false) : null;
@@ -250,6 +259,9 @@ final class ResearchUpper {
             return s.h == 1 ? s.v == 0 && s.u <= 2 ? HAY : s.u == 5 && s.v == 0 ? CAULDRON : s.at(3, 1) ? skull(3) : s.q < 50 ? of(Blocks.YELLOW_CARPET) : null : s.at(3, 0) && s.h >= 5 ? s.h == 5 ? Citadel.HANGING : Citadel.CHAIN : null;
          }
          if (cell == 1) {
+            if (s.at(9, 1)) {
+               return s.h == 1 ? chest(S) : null; // in the burst cell, for whoever clears the room
+            }
             // it lit itself: crystal through the back wall
             return s.v == 0 ? s.h <= 2 + (s.u * 5) % 4 ? s.p < 55 ? of(Blocks.AMETHYST_BLOCK) : s.p < 80 ? of(Blocks.SMOOTH_BASALT) : CRYING : null : s.h == 1 ? s.q < 55 ? CLUSTER : null : s.h <= 3 && s.p < 30 ? gem(Blocks.LARGE_AMETHYST_BUD, S) : null;
          }
@@ -384,6 +396,9 @@ final class ResearchUpper {
       // screens either side: pale wool on frames, one torn
       if ((s.u == 5 || s.u == 12) && s.v <= 2) {
          return s.h == 4 ? TABLE : s.h <= 3 ? s.u == 12 && s.v == 2 ? null : of(Blocks.WHITE_STAINED_GLASS_PANE) : null;
+      }
+      if (s.at(13, 0) && s.h == 1) {
+         return chest(S); // behind the screen
       }
       if (s.v == 0) {
          return s.h == 1 ? s.u < 5 ? s.u == 2 ? CAULDRON : of(Blocks.POLISHED_TUFF) : barrel(S) : s.h == 2 ? s.u == 1 ? of(Blocks.GRINDSTONE).setValue(net.minecraft.world.level.block.GrindstoneBlock.FACE, net.minecraft.world.level.block.state.properties.AttachFace.FLOOR) : s.u == 14 ? cand(PC, 3, true) : s.u > 13 ? jar(s.p) : null
@@ -534,6 +549,9 @@ final class ResearchUpper {
          }
          return s.h == 1 ? s.v == 0 && s.u >= 4 && s.u <= 6 ? CAULDRON : s.at(7, 0) ? of(Blocks.SMOOTH_STONE) : s.v == 1 ? of(Blocks.WHITE_CARPET) : null : s.h == 2 && s.at(7, 0) ? cand(Blocks.CANDLE, 3, true) : null;
       }
+      if (s.u == 12 && s.v <= 1 && s.h <= 3) {
+         return s.v == 0 && s.h == 1 ? chest(S) : null; // the wardrobe's right door is gone; a chest at the bottom of it
+      }
       if (s.v == 0 && s.u >= 10 && s.u <= 13) {
          // the wardrobe
          return s.h <= 5 ? s.u == 10 || s.u == 13 ? of(Blocks.STRIPPED_DARK_OAK_LOG) : DESK : s.h == 6 ? slab(Blocks.DARK_OAK_SLAB, false) : null;
@@ -601,7 +619,7 @@ final class ResearchUpper {
                : s.h == 3 ? TABLE : s.h == 4 ? m == 2 ? cand(Blocks.CANDLE, 2, true) : s.q < 70 ? jar(s.q) : null : null;
       }
       if (s.e == 0) {
-         return s.h == 1 ? s.v == 4 ? of(Blocks.CHISELED_TUFF_BRICKS) : st(Blocks.DARK_OAK_STAIRS, E, false) : s.h == 2 && s.v == 4 ? pot(3) : null;
+         return s.h == 1 ? s.v == 4 ? chest(W) : st(Blocks.DARK_OAK_STAIRS, E, false) : null; // the carpet leads straight to it
       }
       return s.h == 1 && s.in(0, 22, 4, 4) ? of(Blocks.RED_CARPET) : null;
    }
@@ -640,6 +658,9 @@ final class ResearchUpper {
          }
          if (h == 6 && dx == 0 && Math.abs(dz) <= 4 && dz != 0) {
             return dz == 4 ? of(Blocks.AMETHYST_BLOCK) : dz == -4 ? null : dz > 0 ? rod(S) : null;
+         }
+         if (dx == 0 && dz == 6 && h <= 2) {
+            return h == 1 ? chest(N) : null; // a gap in the books, behind the candle's plinth
          }
          return d > 5.2 && (south || dx >= 4) ? h <= 5 ? h == 1 ? DESK : p < 88 ? BOOKS : TABLE : h == 6 ? slab(Blocks.DARK_OAK_SLAB, false) : null : null;
       }
