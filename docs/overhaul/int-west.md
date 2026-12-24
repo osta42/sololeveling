@@ -51,7 +51,7 @@ Bounds are the inside of the room: x from east to west, z from north to south. F
 |---|---|---|---|---|---|
 | Examination | −36 to −53 | 47 to 56 | Copper balance on the wall, painted chart of the body | Guarded | |
 | Sight room | −55 to −72 | 47 to 56 | Dark walls, white letter board, marks to stand on | Quiet | −68, 55 |
-| Bone-setter | −36 to −53 | 58 to 67 | Traction frame, crutches, plaster tubs, a skeleton on its stand | Quiet | |
+| Bone-setter | −36 to −53 | 58 to 67 | Traction frame, crutches, plaster tubs, a skeleton on its stand | Quiet | −47, 58 |
 | Consulting room | −55 to −72 | 58 to 67 | Books, carpet, hearth, desk before the bay | Guarded | |
 | Leech room | −36 to −53 | 69 to 78 | Tanks of dark water, two reclining chairs with basins | Quiet | −53, 69 |
 | Midwife | −55 to −72 | 69 to 78 | Painted sky, two cradles, hearth; the warmest room here | Quiet | |
@@ -94,7 +94,7 @@ The round corner tower takes the south-west end of both southern rooms.
 | C | Stone kitchen passage | Red guest passage | | |
 
 ## Chests
-23 in all, 14 of them new. "Table now" is what `CitadelLoot.kind` gives at that spot today; where it differs from what the chest deserves, it is in bold.
+24 in all, 15 of them new. "Table now" is what `CitadelLoot.kind` gives at that spot today; where it differs from what the chest deserves, it is in bold.
 
 ### New, 23 December 2026
 | x y z | Room | How it is found | Deserves | Table now |
@@ -105,6 +105,7 @@ The round corner tower takes the south-west end of both southern rooms.
 | −48 151 22 | Long ward (guarded) | Behind the torn linen screen | medical | **common** |
 | −37 151 31 | Watch room | In the child's cell, behind the toy box | common | common |
 | −34 151 14 | Block A, storey 3 corridor | Dead north end, behind a cot frame stood on its side | common | common |
+| −47 121 58 | Bone-setter | Plain sight: at the feet of the skeleton | medical | medical |
 | −53 121 69 | Leech room | Round the far end of the tanks | medical | medical |
 | −52 131 56 | The soldier (guarded) | Behind the hay bales | military | **common** |
 | −49 132 67 | The gardener | Dug in behind the tree. Hidden from the front door, open on the far side | common | common |
@@ -130,6 +131,8 @@ The round corner tower takes the south-west end of both southern rooms.
 ## Quiet rooms that could take a fight
 For the enemies session. The square is the best 7 by 7 with 4 blocks of air, as x z to x z. The count is how many of its 49 cells are clear. The west wing has three section ids left (13 to 15).
 
+**Kept clear for new fights** (lead, 23 December): bone-setter −52 60 to −37 64, leech room −52 72 to −37 75, visiting physician −49 96 to −37 101. No chest or furniture stands in them, only the physician's carpet; the corner cell −49 101 is the round tower's own wall.
+
 | Room | Floor above ground | Best square | Clear | Advice |
 |---|---|---|---|---|
 | Laundry | 0 | −52 34 to −46 40 | 49 | Good: long, open, now holds a chest |
@@ -150,7 +153,7 @@ If I had three to give: the bound guest, the laundry and the visiting physician.
 
 ## Choices to change if you disagree
 - **13 guarded rooms**, 21 quiet. Rooms divided by curtains, cells or bays are all quiet.
-- **23 chests**: nine from the rebuild and 14 added on 23 December 2026 when the owner asked for more. Four of the new ones stand in plain sight, ten are found by looking. See "Chests" above.
+- **24 chests**: nine from the rebuild and 15 added on 23 December 2026 when the owner asked for more. Five of the new ones stand in plain sight, ten are found by looking. See "Chests" above.
 - **Light:** white hooded lamps in medical rooms, lanterns and hearths where people lived, blue-green lanterns only where things went wrong. No glowing floors, no purple.
 - **All doors stand open**, the watch-room cells too.
 - **Damage** is only in the long ward, watch room and storey-3 corridor (abandoned), the fallen suite (its ceiling) and the sailor's boards (his leak).
@@ -165,7 +168,7 @@ The stairs in block A cross the middle door of storeys 2 and 3: on storey 2 it o
 - **Stairs:** foot and head of block A's three flights are clear. The only thing over a step is the thin rail at the shaft's edge.
 - **Guarded rooms:** clear cells, 4 high, in the best 7 by 7 square (of 49): ward 43, baths 45, theatre 49, long ward 47, examination 49, consulting 49, soldier 49, scholar 49, fallen suite 49, general 46, kitchen 48, dining hall 45, ambassador 48.
 - **Pictures:** every room and corridor looked at in the offline preview, then 67 pictures of the finished code in the real game (Hollow Crown alone, no shaders), covering every room and corridor. Block B storey 2 is the darkest part, on purpose.
-- **New chests (23 December):** checked without starting the game. Both mods compile. In the whole castle 16 blocks changed: 14 chests, and two of earth and plants beside the gardener's. All 23 chests can be walked to, clicked from a standing place, and have a free lid; none stands beside another. The clear floor of all 13 guarded rooms is the same as before. Each new chest was looked at in the offline pictures.
+- **New chests (23 December):** checked without starting the game. Both mods compile. In the whole castle 17 blocks changed: 15 chests, and two of earth and plants beside the gardener's. All 24 chests can be walked to, clicked from a standing place, and have a free lid; none stands beside another. The clear floor of all 13 guarded rooms is the same as before. Each new chest was looked at in the offline pictures.
 
 ## Not tested
 - The new chests in the running game, the waterlogged one in the baths above all (Lootr replaces chests with its own).

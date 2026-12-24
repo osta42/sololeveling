@@ -200,6 +200,8 @@ final class HealingSuites {
       r.s(10, 5, 0, "chain");
       r.s(10, 6, 0, "stripped_oak_log x");
       r.f(9, 6, 0, 11, 6, 0, "stripped_oak_log x");
+      // the bone-setter's own chest, at its feet
+      r.s(11, 1, 0, "chest s");
       // plaster tubs and a sack slumped open
       r.s(13, 1, 0, "powder_snow_cauldron 3");
       r.s(14, 1, 0, "water_cauldron 2");
