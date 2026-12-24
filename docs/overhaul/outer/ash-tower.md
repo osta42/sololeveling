@@ -30,3 +30,27 @@ All are constants or one line in `WasteTower.java`.
 | The entrance looks north and the stair also goes up two floors | `window()`, `FLOORS` |
 | A second, small chest (`cache`) by the tomb | `furnish()` |
 | Soul lanterns only | `furnish()` |
+
+## For `ash-hostiles`: where guardians could stand
+Offsets from the site's middle (`Waste.site("sunken-tower")`, 102, -1969): x east, z south, feet height above `WastePiece.y0 + 1`. World values are for today's ground (feet at 95 + height). All are reachable, with 2.9 blocks of headroom.
+| Place | x, height, z | World | Role |
+|---|---|---|---|
+| Hall, before the apse | -6, -30.5, 6 | 96, 64.5, -1963 | the strongest, between the bell and the chest |
+| Hall, east of the apse | -2, -31.5, 10 | 100, 63.5, -1959 | flank |
+| Hall, west of the apse | -11, -29.5, 10 | 91, 65.5, -1959 | flank |
+| Hall, foot of the stair | -6, -30.5, -11 | 96, 64.5, -1980 | behind whoever comes down |
+| Tomb | -4, -19.5, -5 | 98, 75.5, -1974 | by the tomb |
+| Ringers' room | 1, -10.5, -2 and 0, -9, 3 | 103, 84.5, -1971 and 102, 86, -1966 | one or two |
+| Way in | 3, -0.5, -2 | 105, 94.5, -1971 | first sight from the window |
+| Lookout | 8, 18.5, -2 | 110, 113.5, -1971 | an archer |
+
+## What was checked
+- Pictures without the game, six rounds: from the road, close from all sides, a cut through the middle, each floor.
+- The walk, block by block, with collision shapes and 1.8 blocks of headroom: from the ash through the window to every floor, both chests and back. The way in and most of the stair go without a jump; two places on the stairs need a hop of one block or less.
+- No block hangs loose, no loose ash lies over air. Hall floor at y 62 to 67 today (`y0` - 27 to -33), so it stays above 20 as long as the ground here is above 55.
+- Block light: a few dark corners on purpose; no room without a lamp.
+
+## For the lead
+- **Not seen in the game yet.** The game slots were held for the owner's play. The views are ready to run: `road 1 95 -2128 -32 -6`, `near 96 99 -2016 -8 -16`, `west 62 101 -2001 -46 -10`, `door 102 97.5 -1987 0 2`, `f0 104 98.5 -1974 15 18`, `f1 101 88.5 -1974 5 18`, `f2 98 78 -1974 5 18`, `hall 96 67.5 -1979 0 8`, `apse 96 66 -1965 0 5`.
+- The land's own dead trees and boulders stand close to the tower and between it and the road; from some spots on the road they cover it. `ash-flora`: please keep them out of the site's reach and thin on the line to the road (north-north-west).
+- `.git/slot-1.lock` has been empty since 23:11 (see the shared notes); I left it.

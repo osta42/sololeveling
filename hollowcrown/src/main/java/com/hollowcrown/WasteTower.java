@@ -133,7 +133,7 @@ final class WasteTower {
    }
 
    private boolean under(int dx, int y, int dz) {
-      return y < this.land(dx, dz) + this.drift(dx, dz);
+      return y < this.land(dx, dz) + 1 + this.drift(dx, dz);
    }
 
    private void drifts() {
@@ -505,7 +505,7 @@ final class WasteTower {
    }
 
    private void spills() {
-      this.spill(2, 0, 7.9, 1.9, 0.46);
+      this.spill(2, 0, 7.9, this.land(0, -8) + 1 + this.drift(0, -8) - this.base, 0.46);
       this.spill(2, 205, 7.5, 3.6, 0.62);
       this.spill(3, 0, 8.6, 2.6, 0.5);
       this.spill(3, 215, 7.6, 4.4, 0.62);
@@ -623,6 +623,7 @@ final class WasteTower {
       this.tomb(4, -3.6, 1.6);
       this.hang(4, 60, 3, 2);
       this.hang(4, 262, 3.6, 2);
+      this.hang(4, 178, 5.6, 1);
       this.hang(4, 5, 5.6, 1);
       BlockPos cache = this.stand(4, 166, 6.2);
       this.full(cache.below());
