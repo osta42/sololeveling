@@ -9,7 +9,7 @@ You are taking over as the quality lead for a Minecraft modpack, **Hunter-Pack-1
 about 230 mods). Its heart is two mods written in this repo: **Solo Leveling** (`src/`, a "System" RPG layer: levels to
 999, stats, ranks, jobs, skills, raids, gates, the Spire, a System-themed UI over the whole game) and **Hollow Crown**
 (`hollowcrown/`, a fixed, hand-designed region at the world's centre: fog wall, the Greywaste, a horseshoe mountain range,
-a valley with rivers and falls, the palace and the Spire tower, 28 monster camps). Around them sit our own ports and
+a valley with rivers and falls, the palace and the Spire tower, 20 monster camps). Around them sit our own ports and
 expansions (Silent Gear Expansion, Saint's Dragons, Arcane Glow) and a curated set of public mods and resource packs.
 
 Up to now the work was done fast, feature by feature, by several sessions at once, mostly checked by self-tests and a
@@ -94,7 +94,7 @@ dark hollows on 2026-12-21; judge whether it now reads as a haunted ash plain or
 seed's land outside the fog wall in several seeds and biomes (ocean, mountains, desert, snow), the horseshoe range and
 its four ways in, the valley with rivers, lakes and Verdant's falls, trees and foliage (`docs/FOLIAGE_DESIGN.md`), the
 palace and its terraces, the Spire (owner signed it off; check it in the whole pack, with shaders off and on), the fog
-wall (inside, outside, from above, at night, lifting), and **all 28 camps** (`docs/CAMP_DESIGN.md`; pictures in
+wall (inside, outside, from above, at night, lifting), and **all 20 camps** (`docs/CAMP_DESIGN.md`; pictures in
 `docs/shots/hollow-crown/hc-camps-*.jpg`): floating or buried blocks, tents through walls, paths into cliffs, camps on
 slopes, gaps in palisades, lighting, loot, garrison spawns. Look for floating terrain or hollow ground (a known past
 fault from other terrain mods, HANDOFF section 6).

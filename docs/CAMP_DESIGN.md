@@ -1,4 +1,6 @@
-# Camp design: the look of the 28 camps (draft for the owner's quiz, 2026-12-17)
+# Camp design: the look of the camps (draft for the owner's quiz, 2026-12-17)
+
+> **2026-12-23: 20 camps now.** The owner dropped the `waste` and `mid` camps. The 12 outside the valley have new designs of their own: `docs/overhaul/outer/camp-*.md`. What follows is history for those.
 
 How the camps work is locked (docs/HOLLOW_CROWN.md, "Camps and travel"). This file is about how they **look**. Today each camp is a placeholder: a round stone pad with a lantern post (`Marks.camp`, picture `docs/shots/hollow-crown/hc-greywaste-camp.png`). Nothing here is built or decided until the owner has answered the quiz below. Concept plans: `docs/hollow-crown-camp-concepts.svg`.
 

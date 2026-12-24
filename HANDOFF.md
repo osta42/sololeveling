@@ -8,6 +8,8 @@
 
 **The three overhauls are built and joined (2026-12-23): castle inside, castle outside, green valley. Hollow Crown 0.13.0 and Solo Leveling 2.37.0, merged into `mc-1.21.1`. Not installed: that needs the owner's yes, and a new world.** Since the owner's word that evening the Citadel is an endgame dungeon: 93 chests of Silent Gear Expansion loot and a climb to level 100 (`docs/GEAR.md`, last section); 14 more guarded rooms (50 in all) are in test on `claude/enemies-87b7ca`. Start at `docs/HOLLOW_CROWN.md`, "The three overhauls": it lists one page per part under `docs/overhaul/`, each with what was built, the choices made for the owner, and what was and was not tested. The owner's prompts are in `docs/OVERHAUL-QUEUE.md`. `docs/PAUSED-WORK.md` items 1 to 4 are done or replaced by this; its items 5 and 6 are untouched. Restore points: the `backup-20261223/*` tags.
 
+**The outer lands are built and joined on branch `outer-lands` (2026-12-24): Greywaste, fog wall, twelve outer camps and the dark forest range. Hollow Crown 0.15.0, Solo Leveling 2.38.0. It compiles; almost nothing has run in the game. Not in `mc-1.21.1`, not installed.** Next: the test round in `docs/overhaul/outer/TESTS.md` once the owner allows testing. Checklist section L.
+
 ## 1. Rules (owner's, all still in force)
 1. **Work the checklist (`docs/CHECKLIST.md`) without quizzes** (owner, 2026-12-21: "no quizzes needed"). Write every design choice down so the owner can change it.
 2. **No installs into the Modrinth instance without an explicit yes.** Back up first. Disable old jars by renaming them to `.jar.disabled`, never by deleting.
@@ -81,7 +83,7 @@ Checked on disk 2026-12-21 03:45. Tonight (owner asleep, overnight yes) the lead
 | Raid gaps: third-death corpse return, one-day rule, real refresh, paused spawners, distance banding, "cleared, back in N h", summoned-boss table, logout penalty | Merged, tested, installed (2.11.0) |
 | Spire tower (280 blocks, white and gold, on the palace terraces) | Signed off by the owner ("looks perfect") |
 | Spire: 40 floors in a pocket dimension, menu, shared progress, personal rewards | Installed (2.11.0). New one-page menu with detail panel; boss chests filled (pack items, scrolls, the boss's Silent Gear material). Eight code-built landscapes and one twist per family (2.11.1) |
-| Camps (28), camp travel map, camp respawn screen, region protection | Merged, tested, seen, installed (2.11.0) |
+| Camps (28 installed; 20 on `outer-lands`), camp travel map, camp respawn screen, region protection | Merged, tested, seen, installed (2.11.0) |
 | Land level (1 at 15,000 blocks and beyond, 85 at the fog, 100 at the tower), Smithing, Taming, ores by ring, trading XP, base and Rested | Merged, tested, installed (2.11.0). **Start band (2026-12-19, owner): new hunters and the world spawn 15,000–15,200 blocks out**, installed (2.12.1). Pack 2.11.1 started the owner at the Spire: the old 30,000 move never ran |
 | Enemy level nameplates, System skin for HP/food/armour/mount bars | Merged, tested, seen, installed (2.11.0) |
 | Nether locked below level 30, End below 60 | Merged, tested, installed (2.11.0) |

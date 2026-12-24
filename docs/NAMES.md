@@ -4,7 +4,7 @@ Status: **proposal, nothing built.** The owner picked "proper names, list first"
 Today a camp is named from its id ("Pass Frost Edge Camp") and a raid from its structure id ("Ati Stoneworks").
 Change any name here; the build follows this file once the owner says yes.
 
-## The 28 camps
+## The 20 camps (the "Halt" and heights camps were dropped by the owner on 2026-12-23)
 Pattern: on each of the four routes the camps run from the fog wall inward. "Watch" stands at the wall, "Halt" out in
 the Greywaste, "Post" at the mountain's foot, then a camp in the heights, one at the valley mouth, and one at the
 palace gate. The four camps between two routes are also "Posts".
@@ -12,27 +12,19 @@ palace gate. The four camps between two routes are also "Posts".
 | Camp id | Now | Proposed |
 |---|---|---|
 | pass-edge | Pass Edge Camp | Lastlight Watch |
-| pass-waste | Pass Waste Camp | Ashroad Halt |
 | pass-foot | Pass Foot Camp | Larchfoot Post |
-| pass-mid | Pass Mid Camp | Goldbough Rest |
 | pass-mouth | Pass Mouth Camp | Kingsway Camp |
 | pass-gate | Pass Gate Camp | Crownroad Gate |
 | frost-edge | Frost Edge Camp | Rimewatch |
-| frost-waste | Frost Waste Camp | Coldash Halt |
 | frost-foot | Frost Foot Camp | Snowline Post |
-| frost-mid | Frost Mid Camp | Bluecrack Hollow |
 | frost-mouth | Frost Mouth Camp | Thawmouth |
 | frost-gate | Frost Gate Camp | Winter Gate |
 | ember-edge | Ember Edge Camp | Cinderwatch |
-| ember-waste | Ember Waste Camp | Sootfall Halt |
 | ember-foot | Ember Foot Camp | Blackscree Post |
-| ember-mid | Ember Mid Camp | Emberdeep |
 | ember-mouth | Ember Mouth Camp | Smokemouth |
 | ember-gate | Ember Gate Camp | Forge Gate |
 | verdant-edge | Verdant Edge Camp | Greenwatch |
-| verdant-waste | Verdant Waste Camp | Rootash Halt |
 | verdant-foot | Verdant Foot Camp | Vinefoot Post |
-| verdant-mid | Verdant Mid Camp | Canopy Rest |
 | verdant-mouth | Verdant Mouth Camp | Fallsmouth |
 | verdant-gate | Verdant Gate Camp | Garden Gate |
 | pass-frost-edge | Pass Frost Edge Camp | Hoarwind Post |
