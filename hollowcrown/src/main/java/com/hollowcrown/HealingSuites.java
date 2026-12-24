@@ -200,6 +200,8 @@ final class HealingSuites {
       r.s(10, 5, 0, "chain");
       r.s(10, 6, 0, "stripped_oak_log x");
       r.f(9, 6, 0, 11, 6, 0, "stripped_oak_log x");
+      // the bone-setter's own chest, at its feet
+      r.s(11, 1, 0, "chest s");
       // plaster tubs and a sack slumped open
       r.s(13, 1, 0, "powder_snow_cauldron 3");
       r.s(14, 1, 0, "water_cauldron 2");
@@ -336,6 +338,8 @@ final class HealingSuites {
       r.lamp(5, 5, 6);
       r.lamp(12, 4, 6);
       r.s(1, 1, 9, "composter 7");
+      // round the end of the tanks, where the keeper of the leeches had his locker
+      r.s(17, 1, 0, "chest s");
    }
 
    /** The midwife's room: the warmest in the wing. A hearth, a painted sky, two cradles, a rocking chair. */
@@ -452,6 +456,8 @@ final class HealingSuites {
       r.s(15, 1, 8, "hay_block x");
       r.s(16, 1, 8, "hay_block z");
       r.s(16, 2, 8, "hay_block x");
+      // his war chest, behind the bales
+      r.s(16, 1, 9, "chest w");
       r.s(14, 1, 9, "barrel n");
       r.s(13, 1, 9, "grindstone face=floor n");
       r.hang(5, 4, 6, "lantern hang");
@@ -553,6 +559,10 @@ final class HealingSuites {
       // a small tree has found the beam
       r.col(13, 8, 2, 8, "oak_log");
       r.s(12, 5, 8, "oak_log x");
+      // and behind its trunk, half dug in, what the gardener planted there: the hole shows only on the way back
+      r.s(13, 2, 9, "chest w");
+      r.f(14, 2, 9, 14, 3, 9, "");
+      r.s(13, 3, 9, "");
       for (int u = 10; u <= 16; u++) {
          for (int v = 5; v <= 9; v++) {
             for (int h = 6; h <= 9; h++) {
@@ -913,6 +923,9 @@ final class HealingSuites {
       r.s(10, 8, 1, "dark_oak_log y");
       r.s(13, 4, 0, "dark_oak_log x");
       r.s(14, 4, 0, "dark_oak_log x");
+      // a chest from the attic came down with it and landed on top
+      r.s(13, 3, 1, "chest s");
+      r.s(13, 4, 1, "");
       // the bed's foot, sticking out of the heap
       r.s(6, 1, 0, "red_bed n part=head");
       r.s(6, 1, 1, "red_bed n part=foot");
@@ -968,6 +981,8 @@ final class HealingSuites {
       r.s(12, 2, 2, "red_candle 4 lit");
       r.s(16, 1, 2, "polished_blackstone");
       r.s(16, 2, 2, "red_candle 1");
+      // his field chest at the foot of the bier, between the candles
+      r.s(14, 1, 2, "chest s");
       // the campaign table on the south side: a valley in small, a causeway, a tower
       r.f(4, 1, 7, 8, 1, 8, "dark_oak_planks");
       r.f(4, 2, 7, 8, 2, 8, "green_carpet", "lime_carpet", "brown_carpet", "green_carpet");
@@ -1090,6 +1105,8 @@ final class HealingSuites {
       r.s(12, 1, 6, "dark_oak_trapdoor");
       r.s(13, 1, 6, "dark_oak_trapdoor");
       r.s(12, 1, 7, "dark_oak_trapdoor open n");
+      // nobody lies in the open one
+      r.s(8, 1, 8, "chest n");
       // the carpenter's corner: planks to length, a rule, the next one begun
       r.f(13, 1, 0, 15, 1, 0, "stripped_dark_oak_log x");
       r.f(13, 2, 0, 14, 2, 0, "stripped_dark_oak_log x");

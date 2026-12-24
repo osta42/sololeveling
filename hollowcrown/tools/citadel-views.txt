@@ -30,3 +30,15 @@ keep-north-roof 0 240 -46 0 14 n
 in-throne-corner 0.5 218 8 -45 -35
 keep-corner-top 0 244 30 -135 25
 keep-corner-roof 34 262 34 135 38
+gch-arms -18.5 122.6 103.5 28 20
+gch-workshop 20.5 132.6 104.5 -138 22
+gch-barracks -14.5 132.6 104.5 42 22
+gch-loft -3.5 142.6 118.5 145 25
+gch-war -37.5 142.6 -18.5 29 20
+gch-relics -31.5 152.6 -33.5 131 18
+gch-inquest 39.5 152.6 -20.5 0 12
+gch-restricted 35.5 142.6 -14.5 75 30
+gch-reliquary -39.3 186.6 -3.5 -33 25
+gch-grave 16.2 122.6 41.5 -145 38
+gch-cloister -24.8 122.6 77.6 27 25
+gch-music 33.5 178.6 5.5 35 22

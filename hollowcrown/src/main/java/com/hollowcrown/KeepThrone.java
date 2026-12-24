@@ -77,6 +77,10 @@ final class KeepThrone {
             }
          }
       }
+      // behind the throne's screen, against the stair drum
+      if (x == 5 && z == -7 && hh == 1) {
+         return chest(Direction.EAST);
+      }
       // two guards on the dais's corners, fire bowls before them
       BlockState guard = guard(ax - 12, z - 1, hh, Direction.SOUTH, Citadel.TRIM, BRONZE);
       if (guard != null) {

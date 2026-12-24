@@ -68,7 +68,10 @@ final class Courtyard {
          // the round the Paladin keeps: worn rings of paving, a cross of darker stone
          return ring > ARENA - 1 ? TUFF : ring < 1.5 ? CAP : ax == 0 || z == ARENA_Z ? SLATE : (int) ring % 3 == 2 ? TILE : wild > 0.6 && pick < 40 ? MOSSY : pick < 20 ? WORN : STONE;
       }
-      if (x == 18 && z >= 39 && z <= 40) {
+      if (x == 18 && z == 39) {
+         return chest(S); // sunk in the opened grave
+      }
+      if (x == 18 && z == 40) {
          return of(Blocks.ROOTED_DIRT); // the opened grave
       }
       if (path(x, z)) {
@@ -130,6 +133,9 @@ final class Courtyard {
          if (h == 1 && !way) {
             return hash(x, 31, z) < 88 ? SHAFT : null;
          }
+      }
+      if (x == -27 && z == 81) {
+         return h == 1 ? chest(N) : null; // half under the roof that fell in
       }
       if (fallen) {
          int heap = 2 - (int) (Math.hypot(x + 25, z - 83) / 1.8);

@@ -170,11 +170,27 @@ final class KeepQuarters {
       if (plan.letter(x, z) == 'B' && !(upper && room == E_S && z > 1)) {
          return hh == 1 ? Citadel.DARK_PLANKS : hh <= 4 ? shelf(x, hh + (upper ? 9 : 0), z, 88) : hh == 5 ? slab(Blocks.DARK_OAK_SLAB, false) : null;
       }
-      // two loot chests, each where its owner would have kept it
-      if (hh == 1 && (!upper && x == 8 && z == -15 || upper && x == -24 && z == 7)) {
-         return chest(upper ? Direction.EAST : Direction.WEST);
+      // the loot chests, each where its owner would have kept it
+      Direction chest = hh != 1 ? null : upper ? upperChest(x, z) : lowerChest(x, z);
+      if (chest != null) {
+         return chest(chest);
       }
       return plan.at(x, z, hh);
+   }
+
+   /** Which way a chest on the physicians' floor faces, or null where there is none. */
+   private static Direction lowerChest(int x, int z) {
+      return x == 8 && z == -15 ? Direction.WEST // the chief physician's, among the jars
+            : x == -4 && z == -8 ? Direction.SOUTH // the common room's, in a gap of the shelves
+            : x == 8 && z == 13 ? Direction.WEST // the surgeon's, by the patient's bed
+            : x == 21 && z == -7 ? Direction.SOUTH : null; // the senior researcher's, in the nook behind a bookcase
+   }
+
+   /** The same for the court's floor. */
+   private static Direction upperChest(int x, int z) {
+      return x == -24 && z == 7 ? Direction.EAST // the collector's
+            : x == 8 && z == 2 ? Direction.WEST // the antechamber's, at the end of the bench
+            : x == 4 && z == 10 ? Direction.SOUTH : null; // the officers', beside the target
    }
 
    /** The partitions: a doorway from each landing into both its neighbours, and from the middle room into all four sides. */
@@ -255,6 +271,9 @@ final class KeepQuarters {
          if (hh == 1 && (ax == 3 || ax == 4) && Math.abs(dz + 1) <= 2) {
             return ax == 3 ? CAULDRON.setValue(net.minecraft.world.level.block.LayeredCauldronBlock.LEVEL, 1 + Math.floorMod(dz, 3)) : COMPOSTER;
          }
+         if (hh == 1 && x == 0 && dz == -4) {
+            return chest(Direction.NORTH); // behind the copper still, clear of the guarded floor before it
+         }
          return hh == 1 && dz == 5 && ax >= 4 && ax <= 7 ? DESK : hh == 2 && dz == 5 && ax >= 4 && ax <= 7 ? ax == 5 ? BREWING : POTTED[pick % POTTED.length] : null;
       }
       if (hh == 7) {
@@ -276,6 +295,9 @@ final class KeepQuarters {
          }
          if (hh == 4 && ax == 3) {
             return Blocks.RED_WOOL.defaultBlockState();
+         }
+         if (hh == 1 && dz == -9 && x == 2) {
+            return chest(Direction.EAST); // the royal guest's, between the bed and the window
          }
          if (hh <= 2 && dz == -9 && (x == -2 || x == 3 - 0 && false)) {
             return hh == 1 ? BARREL : candles(Blocks.CANDLE, 3, true);

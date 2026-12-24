@@ -163,6 +163,7 @@ final class HealingCorridors {
       r.s(0, 1, 3, "spruce_planks");
       r.s(0, 1, 4, "spruce_slab");
       r.s(4, 1, 1, "iron_trapdoor open n");
+      r.s(4, 1, 0, "chest e"); // pushed into the dead end, a cot frame stood up in front of it
       r.s(0, 2, 3, "white_candle 1 lit");
       r.s(4, 8, 9, "cobweb");
       r.s(0, 8, 5, "cobweb");

@@ -48,6 +48,9 @@ final class ResearchGround {
       if (s.h == 1 && (s.at(17, 3) || s.at(18, 3))) {
          return st(Blocks.DARK_OAK_STAIRS, E, false);
       }
+      if (s.at(16, 1) && s.h == 1) {
+         return chest(E); // the clerks' strongbox, out of sight behind the counter
+      }
       // the files: a wall of drawers with books above and a rail for the ladder
       if (s.e == 0) {
          return s.h <= 2 ? barrel(W) : s.h == 3 ? DESK : s.h <= 6 ? book(s, 82) : s.h == 7 ? slab(Blocks.DARK_OAK_SLAB, false) : null;
@@ -240,6 +243,9 @@ final class ResearchGround {
          if (s.mu(3) == 0 && s.h >= 6) {
             return s.u == 9 ? s.h == 6 ? Citadel.HANGING : Citadel.CHAIN : Citadel.CHAIN;
          }
+      }
+      if (s.at(8, 0) && s.h <= 2) {
+         return s.h == 1 ? chest(S) : null; // frozen in between the blocks of ice
       }
       if (s.v == 0) {
          int m = s.mu(5);
@@ -455,6 +461,9 @@ final class ResearchGround {
       if (s.v == 3 && s.u >= 5 && s.u <= 16) {
          return s.h == 1 ? s.mu(4) == 0 ? of(Blocks.STRIPPED_DARK_OAK_LOG) : DESK : s.h == 2 ? s.u == 6 || s.u == 13 ? pot(s.u) : s.u == 9 ? cand(Blocks.CANDLE, 3, true) : s.u == 11 ? BREWING : s.u == 15 ? of(Blocks.FLOWER_POT) : null : null;
       }
+      if (s.at(15, 2) && s.h == 1) {
+         return chest(N); // what was not for every customer, pushed under the back of the counter
+      }
       // the customers' side: a bench, a scale table, a tub of lavender
       if (s.s == 0) {
          return s.h == 1 ? s.in(4, 7, 8, 8) ? st(Blocks.DARK_OAK_STAIRS, S, false) : s.u == 9 || s.u == 3 ? of(Blocks.COMPOSTER) : s.in(12, 15, 8, 8) ? s.u == 13 ? CAULDRON : COUNTER : null
@@ -508,6 +517,9 @@ final class ResearchGround {
       // the garden creeping in along the floor from its door
       if (s.h == 1 && s.e + (s.s) < 9 && s.q < 70 - 7 * (s.e + s.s)) {
          return of(Blocks.MOSS_CARPET);
+      }
+      if (s.at(22, 3) && s.h <= 2) {
+         return s.h == 1 ? chest(W) : null; // in the bench between tub and pot, past the guards
       }
       if (s.e == 0 && s.v <= 5) {
          return s.h == 1 ? of(s.v == 2 ? Blocks.COMPOSTER : Blocks.SPRUCE_PLANKS) : s.h == 2 ? s.v == 2 ? of(Blocks.FLOWERING_AZALEA) : s.v == 4 ? pot(1) : null : s.h >= 3 && s.h <= 7 && s.v > 3 && s.p < 70 ? vine(E) : null;

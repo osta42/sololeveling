@@ -121,6 +121,12 @@ public class SystemLoot extends LootModifier {
       if (!isChest(context.getQueriedLootTableId())) {
          return generated;
       }
+      String citadel = CitadelSpoils.kind(context.getQueriedLootTableId());
+      if (citadel != null) {
+         generated.addAll(CitadelSpoils.roll(context.getLevel(), context.getRandom(), citadel,
+            context.getParamOrNull(LootContextParams.THIS_ENTITY) instanceof Player player ? player : null));
+         return generated;
+      }
       Vec3 origin = context.getParamOrNull(LootContextParams.ORIGIN);
       if (origin == null) {
          return generated;

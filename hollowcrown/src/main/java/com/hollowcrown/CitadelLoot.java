@@ -27,6 +27,23 @@ public final class CitadelLoot {
    /** Maledictus' place in {@link CitadelFights#SPOTS}. */
    static final int MALEDICTUS = 5;
 
+   /** The chests added on 2026-12-23 (owner: far too few), each with the kind its place deserves, as the room pages list them. */
+   static final String[] PLACED = {"rare 1 124 -43", "rare 5 217 -7", "rare 2 177 -43", "military 8 177 2", "military 4 177 10", "medical -4 169 -8", "medical 8 169 13",
+         "medical 0 169 -38", "research 21 169 -7", "research -21 153 7", "rare -1 185 24", "common -59 121 41", "medical -58 131 26", "rare -59 143 23",
+         "medical -48 151 22", "common -37 151 31", "common -34 151 14", "medical -47 121 58", "medical -53 121 69", "military -52 131 56", "common -49 132 67",
+         "rare -49 143 59", "military -69 141 60", "rare -63 141 77", "common -62 121 95", "medical -47 131 94", "military -21 121 108", "military 24 131 100",
+         "military -40 141 -14", "medical 39 151 -14", "common -17 131 108", "military -6 141 115", "rare -35 151 -37", "research 32 141 -15", "common 31 177 9",
+         "rare -37 185 0", "medical 18 120 39", "common -27 121 81", "common 52 121 15", "medical 51 121 83", "medical 58 121 94", "research 60 131 29",
+         "research 67 132 47", "research 53 131 82", "research 64 131 86", "common 49 141 16", "military 50 142 47", "rare 64 141 48", "medical 49 141 69",
+         "common 48 151 24", "rare 60 151 38", "medical 63 121 47", "research 47 131 47", "military 53 141 41"};
+   private static final java.util.Map<BlockPos, String> KINDS = new java.util.HashMap<>();
+   static {
+      for (String chest : PLACED) {
+         String[] s = chest.split(" ");
+         KINDS.put(new BlockPos(Integer.parseInt(s[1]), Integer.parseInt(s[2]), Integer.parseInt(s[3])), s[0]);
+      }
+   }
+
    private CitadelLoot() {
    }
 
@@ -36,6 +53,10 @@ public final class CitadelLoot {
 
    /** The kind of room at a spot, `up` blocks above the ground floor. */
    static String kind(int x, int up, int z) {
+      String placed = KINDS.get(new BlockPos(x, up + Citadel.F, z));
+      if (placed != null) {
+         return placed;
+      }
       if (Math.abs(x) <= 25 && z >= -50 && z <= 25) {
          return keep(x, up, z);
       }

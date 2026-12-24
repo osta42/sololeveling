@@ -1,0 +1,225 @@
+package com.sololeveling;
+
+import java.util.ArrayList;
+import java.util.List;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.CraftingInput;
+import net.minecraft.world.item.crafting.CraftingRecipe;
+
+/**
+ * The Hollow Crown's Citadel as an endgame dungeon (owner, 2026-12-23: "i want the SG expansion loot and endgame gear,
+ * not cheap loot. this whole dungeon is supposed to be extremely difficult to clear so the loot must be strong enough to
+ * supply the elevator phase because thats EVEN harder"). The one place whose chests go past the C grade ceiling and
+ * hold finished Silent Gear; everywhere else keeps {@link GearGrades#chestCeiling}.
+ *
+ * <p>The castle's chests are told by their loot table ({@code hollow_crown:citadel/chests/<kind>}), its monsters by the
+ * tags the Hollow Crown gives them, so neither mod needs the other. What each kind holds is in docs/GEAR.md.
+ * The Spire bosses' own materials (Voidwarden Plate and the like) are never found here.
+ */
+public final class CitadelSpoils {
+   static final String TABLES = "citadel/chests/", ROOM_TAG = "hc_citadel_room_", BOSS_TAG = "hc_citadel_boss_";
+
+   /** What a kind of chest holds: how many stacks of graded material, the odds of finished gear, and how good it all is. */
+   record Tier(int stacks, float endgame, float s, float a, int gear, float gearChance, float catalyst) {
+   }
+
+   /** A room's ordinary chest, a rare one, a boss's, and the last boss's and the sealed vault's. */
+   static final Tier ROOM = new Tier(1, 0.25F, 0.0F, 0.30F, 1, 0.35F, 0.0F);
+   static final Tier RARE = new Tier(2, 0.60F, 0.15F, 0.85F, 1, 0.60F, 0.0F);
+   static final Tier BOSS = new Tier(3, 1.0F, 0.30F, 0.70F, 1, 1.0F, 0.0F);
+   static final Tier LAST = new Tier(4, 1.0F, 1.0F, 0.0F, 2, 1.0F, 1.0F);
+
+   /** A piece of gear: the recipes for its main part and for the piece, its blueprint, how much material, whether it has a rod. */
+   record Piece(String part, String gear, String blueprint, int count, boolean rod) {
+   }
+
+   private static Piece piece(String mod, String part, String gear, int count, boolean rod) {
+      return new Piece(mod + ":gear/" + part, mod + ":gear/" + gear, mod + ":" + gear + "_blueprint", count, rod);
+   }
+
+   static final List<Piece> WEAPONS = List.of(piece("silentgear", "sword_head", "sword", 2, true), piece("silentgear", "katana_head", "katana", 3, true),
+      piece("sgexpansion", "greatsword_blade", "greatsword", 4, true), piece("sgexpansion", "battleaxe_head", "battleaxe", 4, true),
+      piece("sgexpansion", "glaive_blade", "glaive", 3, true), piece("sgexpansion", "warhammer_head", "warhammer", 5, true),
+      piece("sgexpansion", "rapier_blade", "rapier", 2, true), piece("sgexpansion", "scythe_blade", "scythe", 3, true),
+      piece("sgexpansion", "twinblade_blades", "twinblades", 4, true));
+   static final List<Piece> ARMOUR = List.of(piece("silentgear", "helmet_plates", "helmet", 5, false), piece("silentgear", "chestplate_plates", "chestplate", 8, false),
+      piece("silentgear", "legging_plates", "leggings", 7, false), piece("silentgear", "boot_plates", "boots", 4, false));
+
+   private CitadelSpoils() {
+   }
+
+   // ---- chests
+
+   /** The kind of Citadel chest a loot table is, or null for any other table. */
+   public static String kind(ResourceLocation table) {
+      return table != null && table.getNamespace().equals("hollow_crown") && table.getPath().startsWith(TABLES) ? table.getPath().substring(TABLES.length()) : null;
+   }
+
+   static Tier tier(String kind) {
+      return switch (kind) {
+         case "rare" -> RARE;
+         case "boss" -> BOSS;
+         case "boss_last", "vault" -> LAST;
+         default -> ROOM;
+      };
+   }
+
+   /** Everything the System adds to a Citadel chest of this kind. Without Silent Gear only the System's own items. */
+   public static List<ItemStack> roll(ServerLevel level, RandomSource random, String kind, Player player) {
+      Tier tier = tier(kind);
+      List<ItemStack> loot = new ArrayList<>();
+      for (int i = 0; i < tier.stacks; i++) {
+         ItemStack material = GearGrades.graded(material(tier, random), grade(tier, random), random);
+         if (!material.isEmpty()) {
+            material.setCount(Math.min(material.getMaxStackSize(), 2 + random.nextInt(tier == LAST ? 4 : 2)));
+            loot.add(material);
+         }
+      }
+      if (random.nextFloat() < tier.gearChance) {
+         // two pieces: always a weapon and a piece of armour
+         boolean weapon = random.nextBoolean();
+         for (int i = 0; i < tier.gear; i++, weapon = !weapon) {
+            ItemStack gear = smith(level, weapon ? WEAPONS : ARMOUR, tier == ROOM ? Rank.A : Rank.S, grade(tier, random), random);
+            if (!gear.isEmpty()) {
+               loot.add(gear);
+            }
+         }
+      }
+      if (tier.catalyst > 0) {
+         Item catalyst = BuiltInRegistries.ITEM.get(ResourceLocation.parse("sgexpansion:awakening_catalyst"));
+         if (catalyst != Items.AIR) {
+            loot.add(new ItemStack(catalyst));
+         }
+      }
+      if (tier != ROOM || random.nextFloat() < 0.4F) {
+         loot.add(new ItemStack(ModItems.REWARD_BOX.get(), tier == LAST ? 3 : tier == BOSS ? 2 : 1));
+      }
+      if (tier != ROOM || random.nextFloat() < 0.5F) {
+         loot.add(new ItemStack(ModItems.MANA_VIAL_SUPREME.get(), tier == ROOM ? 1 : 2));
+      }
+      if (random.nextFloat() < (tier == LAST || tier == BOSS ? 1.0F : tier == RARE ? 0.35F : 0.12F)) {
+         loot.add(new ItemStack(ModItems.SKILL_RUNE.get()));
+      }
+      if (random.nextFloat() < (tier == LAST ? 1.0F : tier == BOSS ? 0.35F : tier == RARE ? 0.10F : 0.0F)) {
+         Skills.Skill skill = SystemLoot.scroll(random, player);
+         if (skill != null) {
+            loot.add(ModItems.SkillScroll.of(skill));
+         }
+      }
+      return loot;
+   }
+
+   /** S here means the expansion's endgame alloys, A the metals just below them (see GearGrades.MATERIALS). */
+   static Rank material(Tier tier, RandomSource random) {
+      return random.nextFloat() < tier.endgame ? Rank.S : Rank.A;
+   }
+
+   /** The grade: S or A by the kind's odds, else B; never lower. */
+   static Rank grade(Tier tier, RandomSource random) {
+      float roll = random.nextFloat();
+      return roll < tier.s ? Rank.S : roll < tier.s + tier.a ? Rank.A : Rank.B;
+   }
+
+   // ---- finished gear, made by the pack's own recipes as a hunter would make it
+
+   static ItemStack smith(ServerLevel level, List<Piece> pieces, Rank materialRank, Rank grade, RandomSource random) {
+      Piece piece = pieces.get(random.nextInt(pieces.size()));
+      ItemStack material = GearGrades.graded(materialRank, grade, random);
+      if (material.isEmpty()) {
+         return ItemStack.EMPTY;
+      }
+      ItemStack part = assemble(level, piece.part, item(piece.blueprint), material, piece.count);
+      if (part.isEmpty() || !piece.rod) {
+         return part.isEmpty() ? part : assemble(level, piece.gear, part, ItemStack.EMPTY, 0);
+      }
+      ItemStack rod = assemble(level, "silentgear:part/rod", item("silentgear:rod_blueprint"), item("silentgear:tyrian_steel_ingot"), 2);
+      if (rod.isEmpty()) {
+         rod = assemble(level, "silentgear:part/rod", item("silentgear:rod_blueprint"), new ItemStack(Items.IRON_INGOT), 2);
+      }
+      return rod.isEmpty() ? rod : assemble(level, piece.gear, part, rod, 1);
+   }
+
+   private static ItemStack item(String id) {
+      Item item = BuiltInRegistries.ITEM.get(ResourceLocation.parse(id));
+      return item == Items.AIR ? ItemStack.EMPTY : new ItemStack(item);
+   }
+
+   /** One crafting by its recipe's id: {@code first} and {@code count} of {@code rest}; empty if the pack has no such recipe or it does not fit. */
+   private static ItemStack assemble(ServerLevel level, String recipe, ItemStack first, ItemStack rest, int count) {
+      if (first.isEmpty() || count > 0 && rest.isEmpty()) {
+         return ItemStack.EMPTY;
+      }
+      List<ItemStack> grid = new ArrayList<>();
+      grid.add(first.copyWithCount(1));
+      for (int i = 0; i < 8; i++) {
+         grid.add(i < count ? rest.copyWithCount(1) : ItemStack.EMPTY);
+      }
+      CraftingInput input = CraftingInput.of(3, 3, grid);
+      return level.getServer().getRecipeManager().byKey(ResourceLocation.parse(recipe)).map(holder -> holder.value() instanceof CraftingRecipe craft && craft.matches(input, level)
+         ? craft.assemble(input, level.registryAccess()) : ItemStack.EMPTY).orElse(ItemStack.EMPTY);
+   }
+
+   // ---- how strong the castle's monsters are
+
+   /** The Spire starts at level 101: nothing in the Citadel goes past this. */
+   static final int TOP_LEVEL = 100;
+   /** Each boss's level, in the order they are met: the Gate Warden first, Maledictus last. */
+   static final int[] BOSS_LEVELS = {88, 91, 93, 95, 97, 100};
+   /** A room's monsters have this much more health than their level gives, for fights that are few and hard. */
+   static final double ROOM_HEALTH = 0.5;
+   /** And everything in the castle hits this much harder. */
+   static final double DAMAGE = 0.2;
+   private static final ResourceLocation HARDER = ResourceLocation.fromNamespaceAndPath(SoloLeveling.MODID, "citadel");
+
+   /**
+    * The least level of a monster with this tag, or 0 if it is not the Citadel's: the grounds 86, the wings 90, the keep
+    * 95 (the Hollow Crown gives the grounds section ids 32 to 47, the keep 48 to 63), the bosses their own.
+    */
+   static int levelOf(String tag) {
+      boolean boss = tag.startsWith(BOSS_TAG);
+      if (!boss && !tag.startsWith(ROOM_TAG)) {
+         return 0;
+      }
+      try {
+         int id = Integer.parseInt(tag.substring((boss ? BOSS_TAG : ROOM_TAG).length()));
+         return boss ? BOSS_LEVELS[Math.clamp(id, 0, BOSS_LEVELS.length - 1)] : id >= 48 ? 95 : id >= 32 ? 86 : 90;
+      } catch (NumberFormatException e) {
+         return 0;
+      }
+   }
+
+   /** Gives one of the Citadel's own monsters its level and strength, instead of the land's random one. False for any other. */
+   static boolean level(Mob mob, Player near) {
+      int least = mob.getTags().stream().mapToInt(CitadelSpoils::levelOf).max().orElse(0);
+      if (least == 0) {
+         return false;
+      }
+      boolean room = mob.getTags().stream().anyMatch(tag -> tag.startsWith(ROOM_TAG));
+      int hunter = near instanceof ServerPlayer player ? Sys.data(player).level : 1;
+      int level = Math.max(least + (room ? mob.getRandom().nextInt(4) : 0), Math.min(hunter, TOP_LEVEL));
+      harder(mob, Attributes.ATTACK_DAMAGE, DAMAGE);
+      if (room) {
+         harder(mob, Attributes.MAX_HEALTH, ROOM_HEALTH);
+      }
+      Mobs.setLevel(mob, level);
+      return true;
+   }
+
+   private static void harder(Mob mob, net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute> attribute, double amount) {
+      var instance = mob.getAttribute(attribute);
+      if (instance != null) {
+         instance.addOrReplacePermanentModifier(new AttributeModifier(HARDER, amount, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+      }
+   }
+}
