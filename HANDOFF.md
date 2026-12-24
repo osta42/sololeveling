@@ -100,7 +100,7 @@ Checked on disk 2026-12-21 03:45. Tonight (owner asleep, overnight yes) the lead
 | Saint's Dragons port to 1.21.1 | **Done and installed.** Ported 2026-12-20 from the 1.20.1 source: `osta42/saintsdragons-neoforge` branch `mc-1.21.1` (worktree `../saintsdragons-1211`), jar `saintsdragons-1.21.1-neoforge-0.9.88-neoforge.1.jar`. JEI and Jade in. Installed in Hunter-Pack-1.21.1 (backup `backups/mods-before-saintsdragons-0.9.88-20261221-0005`); **owner confirmed it works in game, 2026-12-21.** Still to come: the dragon riding quiz |
 
 ## 5. Waiting on the owner
-- **Dark forest range:** the owner's look at the pictures, and a yes to merge `claude/dark-forest-range` into `mc-1.21.1`. Also: whether the camps' shown names lose Frost, Ember and Verdant.
+- **Dark forest range:** three test runs are still open (list at the end of `docs/overhaul/dark-range.md`), whole-pack frame rate first. Then the owner's look at the pictures, and a yes to merge `claude/dark-forest-range` into `mc-1.21.1`. Also: whether the camps' shown names lose Frost, Ember and Verdant.
 - **Install of Hollow Crown 0.13.0 and Solo Leveling 2.37.0** needs the owner's yes, and a new world to see it.
 - **Boss fight length:** the pack limits damage to Ignis and Maledictus to about 13 to 14 a second, so each takes at least six to ten minutes. Keep, or raise the limit in the pack's settings.
 - **Frostmaw (Gate Warden of the north):** sleeps until hit, as its mod intends. Keep, or wake it when a hunter comes near.

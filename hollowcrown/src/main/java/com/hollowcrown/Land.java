@@ -191,7 +191,8 @@ public final class Land {
       // the forest's dead earth creeps out over the first of the ash
       double foot = 1 - Terrain.smooth(Region.RANGE_OUTER + 20, Region.RANGE_OUTER + 240, r);
       if (foot > 0 && Terrain.noise(x / 14.0, z / 14.0, 154) + 0.4 * Terrain.noise(x / 4.0, z / 4.0, 164) < foot * 1.5 - 0.95) {
-         mat = u < 0.45 ? Mat.COARSE : u < 0.75 ? Mat.CINDER : Mat.GRAVEL;
+         double dead = Terrain.noise(x / 9.0, z / 9.0, 1047);
+         mat = dead > 0.45 ? Mat.COARSE : dead > -0.3 ? Mat.CINDER : Mat.GRAVEL;
       }
       s.set(x, top, z, mat);
       if (u < 0.004 && (mat == Mat.ASH || mat == Mat.CINDER)) {

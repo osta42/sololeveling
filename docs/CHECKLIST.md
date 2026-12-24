@@ -112,3 +112,12 @@ Design and defaults: `docs/HOLLOW_CROWN.md`, "The descent". Nothing built yet. *
 - [ ] **J5. Floors that suit the depth:** landscapes reordered, sunken versions of the open-sky ones.
 - [ ] **J6. 20 floors and the floor 10 boss (owner):** cut 40 floors to 20, take the Cataclysm bosses off the floors, build the Head Surgeon (look approved) and the Great Theatre (draft, waiting for the owner); rehome the four Silent Gear boss materials.
 - [ ] **J7. The First Patient (the Sovereign),** the second custom boss (look approved), with the Buried Cathedral and the Void (drafts, waiting for the owner), on floor 20 (already planned as its own build).
+
+## K. The dark forest range (2026-12-23, branch `claude/dark-forest-range`, Hollow Crown 0.14.0)
+The owner: "lets do a mountain overhaul. i dont want it insanely massive just having aesthetic mountains with a uniform dark forest theme with all custom foliage and stuff is more then enough". Choices R1 to R7, each with the place to change it, stand in `docs/overhaul/dark-range.md`. (Section J, the descent, is on branch `castle-1`.)
+- [x] **K1. One range** in place of Frost, Ember, Verdant and West: lower, twelve broken peaks, low saddles, the four ways in kept.
+- [x] **K2. Custom dark forest:** twelve new kinds of tree, stump, fallen trunk and bush; undergrowth and glades; dying forest into the ash; blended into the green valley.
+- [x] **K3. Falls** in an open gully; everything else dry.
+- [x] **K4. Camps** on the range in one dark timber and slate style.
+- [ ] **K4b. Last test runs:** seed 2 on the final code, in-game pictures of the final ground, whole pack with shaders and frame rates.
+- [ ] **K5. For the owner:** look at the pictures; keep or drop the falls (R3) and the little snow (R2); new shown names for the Frost, Ember and Verdant camps (R7); a yes to merge, and later to install with a new world.

@@ -23,7 +23,7 @@ final class RangeGround {
       }
       double u = Land.unit(x, z, 151), blight = Range.blight(x, z), damp = Range.damp(x, z);
       if (Camps.near(x, z, 6)) {
-         s.set(x, top, z, blight > 0.6 ? Land.ash(x, z) : u < 0.3 ? Mat.COARSE : u < 0.65 ? Mat.PODZOL : Mat.GRASS);
+         s.set(x, top, z, blight > 0.6 ? Land.ash(x, z) : trodden(x, z));
          return;
       }
       if (path(s, x, z, top, blight, u)) {
@@ -41,13 +41,23 @@ final class RangeGround {
       }
       if (rise >= 4 && n > -0.3) {
          // broken rock lies under the faces
-         s.set(x, top, z, n > 0.35 ? Mat.GRAVEL : u < 0.4 + 0.4 * damp ? Mat.MOSSY_COBBLE : Mat.COBBLED_DEEPSLATE);
+         s.set(x, top, z, n > 0.35 ? Mat.GRAVEL : patch(x, z) + damp > 0.1 ? Mat.MOSSY_COBBLE : Mat.COBBLED_DEEPSLATE);
          if (u > 0.8 && blight < 0.5) {
             s.set(x, top + 1, z, Mat.MOSS_CARPET);
          }
          return;
       }
       floor(s, x, z, top, drop, rise, n, damp, blight, u);
+   }
+
+   private static double patch(int x, int z) {
+      return Terrain.noise(x / 15.0, z / 15.0, 1039);
+   }
+
+   /** The ground round a camp: earth, needles and grass in patches, no speckle. */
+   private static int trodden(int x, int z) {
+      double n = Terrain.fbm(x / 8.0, z / 8.0, 1044, 2);
+      return n > 0.22 ? Mat.PODZOL : n < -0.3 ? Mat.COARSE : Mat.GRASS;
    }
 
    /** The range's rock: dark beds of slate and tuff, a paler bed here and there, lighter towards the peaks so their shape reads. */
@@ -111,7 +121,7 @@ final class RangeGround {
       }
       double half = 1.7 + 0.8 * Terrain.noise(x / 26.0, z / 26.0, 152) + 0.5 * Terrain.noise(x / 6.0, z / 6.0, 165);
       if (way < half) {
-         s.set(x, top, z, u < 0.42 ? Mat.PATH : u < 0.7 ? Mat.COARSE : u < 0.88 ? Mat.ROOTED : Mat.GRAVEL);
+         s.set(x, top, z, Terrain.noise(x / 5.0, z / 5.0, 1046) + 0.5 * (u - 0.5) > -0.1 ? Mat.PATH : u < 0.75 ? Mat.COARSE : Mat.GRAVEL);
          return true;
       }
       if (way < half + 1.5 && u < 0.55) {
@@ -128,7 +138,7 @@ final class RangeGround {
          s.set(x, top - d, z, d < run / 2 ? Mat.MOSS : Mat.MOSSY_COBBLE);
       }
       if (drop <= 6 && blight < 0.6 && top < Range.treeLine(x, z)) {
-         s.set(x, top, z, u < 0.55 ? Mat.MOSS : u < 0.8 ? Mat.PODZOL : Mat.MOSSY_COBBLE);
+         s.set(x, top, z, streak > 0.25 ? Mat.MOSS : streak > -0.2 ? Mat.GRASS : Mat.MOSSY_COBBLE);
          Land.plant(s, x, top + 1, z, u < 0.3 ? Mat.FERN : u < 0.42 ? -Mat.LARGE_FERN : u < 0.55 ? Mat.MOSS_CARPET : 0);
       }
    }
@@ -167,10 +177,10 @@ final class RangeGround {
    }
 
    private static void floor(Land.Sink s, int x, int z, int top, int drop, int rise, double n, double damp, double blight, double u) {
-      double v = Land.unit(x, z, 1038), patch = Terrain.noise(x / 15.0, z / 15.0, 1039);
+      double v = Land.unit(x, z, 1038), patch = patch(x, z);
       if (blight > 0.25 + 0.5 * (Terrain.noise(x / 8.0, z / 8.0, 1040) * 0.5 + 0.5)) {
          // the dying side: dry earth, dead needles, ash drifting in
-         int mat = blight + 0.35 * n > 0.72 ? Land.ash(x, z) : n > 0.15 ? Mat.PODZOL : n < -0.35 ? Mat.GRAVEL : Mat.COARSE;
+         int mat = blight + 0.35 * n > 0.62 ? Land.ash(x, z) : n > 0.2 ? Mat.PODZOL : n < -0.45 ? Mat.GRAVEL : patch > 0.05 ? Mat.COARSE : Mat.CINDER;
          s.set(x, top, z, mat);
          if (mat == Mat.COARSE || mat == Mat.PODZOL) {
             Land.plant(s, x, top + 1, z, u < 0.05 ? Mat.DEAD_BUSH : u < 0.11 && blight < 0.6 ? Mat.FERN : u < 0.12 ? Mat.BROWN_MUSHROOM : 0);
@@ -183,16 +193,18 @@ final class RangeGround {
       }
       int mat;
       if (glade > 0) {
-         mat = patch > 0.45 ? Mat.MOSS : Mat.GRASS;
-      } else if (patch + 0.55 * damp + 0.2 * n > 0.26) {
+         mat = patch > 0.6 ? Mat.MOSS : Mat.GRASS;
+      } else if (patch + 0.55 * damp + 0.2 * n > 0.58) {
          mat = Mat.MOSS;
-      } else if (n > -0.12) {
+      } else if (n > 0.02) {
          mat = Mat.PODZOL;
       } else {
          mat = n < -0.52 ? Mat.COARSE : n < -0.42 ? Mat.ROOTED : Mat.GRASS;
       }
       if (drop >= 1 && mat != Mat.MOSS) {
-         mat = v < 0.45 ? Mat.MOSS : v < 0.6 ? Mat.MOSSY_COBBLE : mat; // a step shows moss and stone, not a line of earth
+         // steps show turf, with stone and moss in stretches
+         double edge = Terrain.noise(x / 7.0, z / 7.0, 1045);
+         mat = edge > 0.5 ? Mat.MOSS : edge < -0.42 ? Mat.MOSSY_COBBLE : mat;
       }
       s.set(x, top, z, mat);
       if (mat == Mat.MOSSY_COBBLE) {

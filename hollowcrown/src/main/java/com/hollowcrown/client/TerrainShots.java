@@ -118,15 +118,15 @@ public final class TerrainShots {
       List<View> v = new ArrayList<>(List.of(
             // each range from outside and from the valley. The game draws 512 blocks, so every view stands within
             // that of the peak it looks at; the whole skyline is judged in the offline renders (tools/RenderView)
-            look("mm-north-from-waste", 520, 40, -1550, 367, 200, -1134),
-            look("mm-north-from-valley", 270, 40, -760, 367, 200, -1134),
+            look("mm-north-from-waste", 520, 95, -1550, 367, 200, -1134),
+            look("mm-north-from-valley", 270, 80, -760, 367, 200, -1134),
             look("mm-north-high", 65, 60, -1240, 367, 205, -1134),
-            look("mm-west-from-waste", -1560, 40, -600, -1112, 190, -518),
-            look("mm-west-from-valley", -760, 40, -300, -1112, 190, -518),
+            look("mm-west-from-waste", -1480, 85, -600, -1112, 190, -518),
+            look("mm-west-from-valley", -790, 80, -300, -1112, 190, -518),
             look("mm-south-from-waste", 750, 40, 1500, 660, 180, 1040),
-            look("mm-south-from-valley", -270, 40, 700, -500, 170, 1105),
+            look("mm-south-from-valley", -330, 80, 700, -500, 170, 1105),
             look("mm-east-from-waste", 1600, 40, -320, 1150, 190, -440),
-            look("mm-east-from-valley", 760, 40, -380, 1150, 190, -440),
+            look("mm-east-from-valley", 790, 80, -380, 1150, 190, -440),
             look("mm-falls", 235, 14, 880, 285, 130, 1040),
             look("mm-falls-far", 190, 30, 740, 285, 130, 1040),
             look("mm-falls-pools", 268, 12, 1000, 290, 135, 1070),

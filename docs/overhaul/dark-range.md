@@ -39,3 +39,15 @@ With them stand the sentinel pines, dark spruces, firs and boulders the valley a
 
 ## How it is made
 `Range` (shape, where the forest begins and dies), `RangeGround` (ground and small plants), `RangeFlora` (trees), beside `Valley`, `ValleyPlants` and `ValleyFlora`. `Terrain`, `Land` and `Flora` lost the four regions' code (about 1,500 lines). The biome files `frost`, `ember` and `verdant` stay in the mod, unused, so worlds made with them still open.
+
+## Tested (2026-12-23)
+- Land check on the final code: 7,100 pairs across the valley join, none over one block; falls 11 pools, no leaks; all four trails step one block at most.
+- Proof world, seed 1, on the final code: complete, falls 1,045 of 1,045 water columns wet. Seeds 1 and 2 matched inside the region on the build just before the last ground change (patches instead of speckle).
+- Solo Leveling self-test: 644 passed, 0 failed.
+- Speed of the land code: about 1 to 8 ms a chunk.
+- Pictures: `docs/shots/hollow-crown/dark-range/`. The two in-game sheets were taken before the last ground change; `ground-final-drawing.png` is a drawing of the final code, not the game.
+
+**Still to run** (stopped on 2026-12-23: the shared test slots were held while the owner was playing):
+- seed 2 on the final code, against seed 1;
+- in-game pictures of the final ground;
+- the whole pack with shaders and its frame rates: `-Pviews=hollowcrown/tools/range-views.txt`. The first try ended while the world was loading because Gradle's daemon disappeared; no mod error or crash report was found, cause unknown. The valley's deep forest ran at about 14 fps before, so frame rate is the open question.
