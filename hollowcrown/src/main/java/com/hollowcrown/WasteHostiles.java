@@ -196,7 +196,7 @@ final class WasteHostiles {
       company(20, "rock-crack", true, who("undergroundworlds:black_recluse", EntityType.SPIDER), who("undergroundworlds:black_recluse", EntityType.SPIDER));
       // the rifts
       company(24, "rift-west", false, who(MM + "mutant_enderman", EntityType.ENDERMAN));
-      company(25, "rift-east", false, who(LM + "endersent", EntityType.ENDERMAN), who(LM + "chorusling", EntityType.ENDERMITE), who(LM + "chorusling", EntityType.ENDERMITE));
+      company(25, "rift-east", false, who(LM + "endersent", EntityType.ENDERMAN), who(LM + "chorusling", EntityType.SILVERFISH), who(LM + "chorusling", EntityType.SILVERFISH));
       company(26, "rift-south", false, who(CA + "ender_golem", EntityType.ENDERMAN));
    }
 
@@ -205,6 +205,8 @@ final class WasteHostiles {
    /** Companies one of whom has fallen: each is cleared once nothing of it is left. */
    private static final Set<Integer> FOUGHT = new HashSet<>();
    private static final Set<Integer> TOLD = new HashSet<>();
+   /** Who was raised at each place: where the land has only just been loaded the world does not list them yet. */
+   private static final Map<Integer, List<Entity>> RAISED = new HashMap<>();
    /** The floors of the chambers below, found once a hunter first comes near; empty where there is none. */
    private static final Map<Integer, List<BlockPos>> CHAMBERS = new HashMap<>();
    private static final Entity[] ELITE = new Entity[Waste.KINDS];
@@ -305,16 +307,19 @@ final class WasteHostiles {
       level.playSound(null, mob.blockPosition(), SoundEvents.SAND_BREAK, SoundSource.HOSTILE, 1.2F, 0.6F);
    }
 
-   /** The height of the top of what lies in a column between two heights, or NaN: something solid to stand on with air over it. */
+   /** The height of the top of what lies in a column between two heights, or NaN: something solid to stand on with air over it, and nothing that burns. */
    static double floor(ServerLevel level, int x, int z, int from, int to) {
       BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
       for (int y = from; y >= to; y--) {
          p.set(x, y, z);
          var shape = level.getBlockState(p).getCollisionShape(level, p);
          if (!shape.isEmpty()) {
+            if (level.getBlockState(p).is(net.minecraft.tags.BlockTags.CAMPFIRES) || level.getBlockState(p).is(net.minecraft.world.level.block.Blocks.MAGMA_BLOCK)) {
+               return Double.NaN;
+            }
             double top = y + shape.max(net.minecraft.core.Direction.Axis.Y);
             p.set(x, y + 1, z);
-            return level.getBlockState(p).getCollisionShape(level, p).isEmpty() && level.getFluidState(p).isEmpty() ? top : Double.NaN;
+            return level.getBlockState(p).getCollisionShape(level, p).isEmpty() && level.getFluidState(p).isEmpty() && !level.getBlockState(p).is(net.minecraft.tags.BlockTags.FIRE) ? top : Double.NaN;
          }
       }
       return Double.NaN;
@@ -366,7 +371,13 @@ final class WasteHostiles {
    static List<Entity> standing(ServerLevel level, Company c) {
       Waste.Site s = c.at();
       int r = s.reach() + 48, y = Terrain.height(s.x(), s.z());
-      return level.getEntities((Entity) null, new AABB(s.x() - r, y - 100, s.z() - r, s.x() + r, y + 80, s.z() + r), e -> !e.isRemoved() && e.getTags().contains(TAG + c.id));
+      Set<Entity> all = new java.util.LinkedHashSet<>(level.getEntities((Entity) null, new AABB(s.x() - r, y - 100, s.z() - r, s.x() + r, y + 80, s.z() + r), e -> !e.isRemoved() && e.getTags().contains(TAG + c.id)));
+      List<Entity> raised = RAISED.get(c.id);
+      if (raised != null) {
+         raised.removeIf(e -> e.isRemoved() || e.level() != level);
+         all.addAll(raised);
+      }
+      return new ArrayList<>(all);
    }
 
    private static boolean near(Player p, Waste.Site s, double more) {
@@ -406,6 +417,7 @@ final class WasteHostiles {
             burst(level, mob);
          }
       }
+      RAISED.put(c.id, new ArrayList<>(placed));
       if (placed.size() == c.mobs.length || TOLD.add(c.id)) {
          LOG.info("Greywaste company {} ({}): {} of {} placed{}", c.id, c.site, placed.size(), c.mobs.length, placed.isEmpty() ? "" : " at " + placed.get(0).blockPosition().toShortString());
       }
@@ -744,6 +756,7 @@ final class WasteHostiles {
    @SubscribeEvent
    static void onStopped(ServerStoppedEvent event) {
       FOUGHT.clear();
+      RAISED.clear();
       CHAMBERS.clear();
       java.util.Arrays.fill(ELITE, null);
       WasteWanderer.forget();

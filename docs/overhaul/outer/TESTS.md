@@ -31,7 +31,7 @@ Not in it: `AshTry.java` (ash blocks, needs a game; 19 `ok` lines are good, see 
 ## 2. The world, light game
 1. `test-game.sh :hollowcrown:runProofServer -Pseed=1`, then `-Pseed=2`: sites marked `*` identical, no errors.
 2. `runSelftestServer` and `runSelftestClient` (Solo Leveling): no failures. The server one holds the new camp checks and has never got as far as them.
-3. `JAVA_TOOL_OPTIONS=-Dhollowcrown.wastecheck=true bash hollowcrown/tools/test-game.sh :hollowcrown:runProofServer -Psites=none`: creatures stand at every place. New since the merge: named places for the sunken tower, mining works, crater hold, singing stones and roofless hall. The wanderer walks its round.
+3. `JAVA_TOOL_OPTIONS=-Dhollowcrown.wastecheck=true bash hollowcrown/tools/test-game.sh :hollowcrown:runProofServer -Psites=none`: creatures stand at every place. New since the merge: named places for the sunken tower, mining works, crater hold, singing stones and roofless hall. The wanderer walks its round. **Passed 2026-12-24, all 21 places and six lands (light game; not with the pack's own monsters).** It waits for the land to come awake, so a busy PC does not fail it.
 4. `TRIAL_CAMPS=all bash hollowcrown/tools/camp-trial.sh <Solo Leveling jar>`: all 20 camps dressed, fought, secured.
 5. A new world, by hand or by views: each of the 22 places and 12 outer camps once by day, the landmarks and rifts by night. Every chest kind opens and holds loot (`cache`, `ruin`, `vault`, `rift`).
 6. The ash blocks: place, break, pile, drops, icons.
