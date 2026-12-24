@@ -230,7 +230,7 @@ A17, F10, G7, G12, H9).
 
 The check asked for in `docs/QC-WHOLE-PACK.md`, on what is installed since 08:08 that day: Hollow Crown 0.16.1 and Solo Leveling 2.42.0,
 in a private copy of the owner's 226 mods, settings and shader (Bliss), new worlds, 1920x1080, the PC otherwise quiet.
-The owner's own folder was only read. **They have not played the 08:08 install yet**: their newest log is from the evening of
+The owner's own folder was only read, until they agreed to the settings under "Decisions". **They have not played the 08:08 install yet**: their newest log is from the evening of
 2026-12-23, with the older 0.13.0 and 2.38.0.
 
 ## What changed, in one table
@@ -263,48 +263,112 @@ W12, not the drawing. Floor 15 is also from the end of a run, with the final bui
 | W2 | slow | **Riding or travelling to a camp froze the game 4 to 5 s**: the camp was dressed before its land was loaded, so the game waited for the land. | **Fixed**: the System asks a moment later, once the land is there. | stall of 4.4 s and its cause in the first run's log; not seen in the four runs after |
 | W3 | slow | **Joining a new world stands still for 18 to 32 s.** One part was ours to mend: Quark hands over every recipe at login, and for each one the game asked every waiting advancement in the pack. | **Partly fixed**: only those that wait for that recipe are asked. That was about 2 s of 24 s in the test; the owner's watchdog caught the same loop during their 55 s stall. The rest is new land being made. | join stall 24.4 s before, 18.5, 22.2, 25.7 and 31.9 s after: **no clear gain in the total**; the loop fell from 30% to 3% of the busy samples; six new self-tests |
 | W4 | slow | New land is slow to make: a jump to unbuilt land holds the server 19 to 28 s. Streams Reflowing holds world making for up to 45 s in the owner's log. Known since E5. | Open, owner's choice (decision 5) | logs |
-| W5 | not a fault | **Lodge camp with most of its ground missing** (one picture from a busy PC). On a quiet PC all the ground is drawn, at 5 and at 12 chunks. | Closed: loading that had not caught up | `lodge.jpg` |
+| W5 | not a fault | **Lodge camp with most of its ground missing** (one picture from a busy PC). On a quiet PC all the ground is drawn, at 5 and at 12 chunks (12 taken again after the tool was mended). | Closed: loading that had not caught up | `lodge.jpg` |
 | W6 | annoying | **H on a Saint's Dragon opened the Hunter Board in mid-flight**: it is also the dragon's second ability. | **Fixed**: on a dragon H is the dragon's. | compiled and self-tests pass; **not tried on a dragon** |
-| W7 | annoying | Other keys that do two things at once (see "Keys"). | Owner's choice (decision 3) | `options.txt` |
+| W7 | annoying | Other keys that do two things at once (see "Keys"). | **Changed in the owner's pack** on their yes, 2026-12-24; not tried on a dragon | `options.txt`, compared with its backup |
 | W8 | small | **Crash while closing** (exit code -1073740791, open since 2026-12-22): came once more, in a light test game, after all was saved. Windows' own record of three such crashes in November names `OpenAL.dll`, the sound library. Today's left no record. | Cause likelier, not proven. Nothing is lost by it. | Windows event log |
 | W9 | small | The owner's log has one "Shutdown failure" on closing (the game's texture list changed while it was being emptied). | Harmless, after saving | log of 2026-12-23 23:33 |
 | W10 | small | Two broken recipes (`grimoireofgaia:gaiapedia`, a Farmer's Delight netherwood cutting), JEI's page for Just Enough Resources, four advancements that miss their parent. | Known (G7, G11); other mods' files | same log |
 | W11 | checked | No crash report in the owner's folder. 46 error lines and 3,894 warnings in the last session, the rest of them noise (missing pictures, functions for Pehkui, which is not installed). All 135 quests load. | | log |
 | W12 | small | When Windows changes its sound device while the game runs, the game stopped for a second and then **stayed silent** ("Failed to open OpenAL device"). Seen once, in a test game. F3+T or a restart should bring the sound back (not tried). | Minecraft and Windows; noted | log of the settings run, 13:03 |
-| W13 | not measured | Boss damage limits: the owner's pack has 130 a blow for Ignis, Maledictus and Legendary Monsters' mini-bosses, changed after the 08:08 install (were 20, 20 and 21; damage a second for the first two 130, were 14 and 13). **How long those fights last now has not been measured**; the lead's Citadel trial ran with the old limits. | Test copies brought into line; a fight run is owed | configs compared, identical |
+| W13 | open | Ignis and Maledictus were timed with limits of 130 (section below): Maledictus is a fight of two to three minutes for a strong hunter, **Ignis once healed back to full against blows of 150**. The limits are 500 since. | To be measured at 500 (T3) and the healing explained | `boss-trialtime.log`, 14:39 to 15:12 |
 | W14 | checked | Silent Gear Expansion 2.5.3 (in the owner's pack since 12:16, ten redrawn ingots) together with Solo Leveling 2.42.1 in the private copy: loads, enters a new world and floor 18, closes cleanly. The log has the same five "missing entity icon" lines as with 2.5.2. | The ingots themselves were not looked at | load run, 13:13 |
+| W15 | ugly | **At 5 chunks the far end of all seven heavy floors is missing** and the shader's night sky shows in the gap; floor 17 also loses its statues and candles. | **Mended by 8 chunks**, set in the owner's pack; floors 11 and 15 need 10 (decision 2) | `halls-by-distance.jpg` |
 
-## Settings: one at a time, before and after
-**Correction, same day: the view distances in this section are wrong and are being measured again.** The measuring tool changed the option
-but never told the server, which kept sending 5 chunks of land. Every row below was really measured at 5 chunks. Do not use the "8 chunks" advice.
+## Settings: view distance and the rest, measured again
+The first version of this section was wrong: the measuring tool changed the view distance but never told the server, which kept sending
+5 chunks of land. The tool is mended (it now logs how much land arrived: 145, 313, 453 and 609 columns at 5, 8, 10 and 12) and
+everything about distance was measured again, with Solo Leveling 2.42.1, Bliss, 1920x1080. Average / slowest hundredth.
 
-Two places in the Crown, shader on, land loaded. **The same setting measured twice in the forest gave 75 and 112**, so only large gaps count.
+**In the open** (each twice, in one run):
 
-| Setting | Valley forest | Over the lake |
+| View distance | Valley forest | Over the lake |
 |---|---|---|
-| **as the owner has it** (5 chunks) | 100 / 33 | 94 / 26 |
-| 8 chunks | 75 / 23, later 112 / 42 | 68 / 12 |
-| 12 chunks | 84 / 21 | 39 / 13, later 46 / 13 (land still being drawn in) |
-| 8, Fancy in place of Fast | 108 / 40 | |
-| 8, Bliss coloured light (LPV) off | 82 / 24 | |
-| 8, Bliss shadow map 1024 in place of 2048 | 79 / 24 | |
-| 8, Bliss shadow distance 80 in place of 128 | 108 / 44 | |
-| 8, Bliss clouds 0.3 in place of 0.5 | 77 / 26 | |
-| 12, Bliss shadow map 3172 | | 46 / 13 |
-| 8, no shader | 166 / 36 | |
+| 5 | 99 / 25, 95 / 27 | 93 / 36, 91 / 32 |
+| **8** | 74 / 17, 124 / 37 | 89 / 34, 46 / 17 |
+| 12 | 117 / 41, 74 / 23 | 45 / 16, 83 / 36 |
 
-- **No Bliss option is worth lowering**: none stands out from the noise. Only turning the shader off gains much, and it changes
-  the whole look (`docs/shots/qc-2026-12-24/bliss-options.jpg`: top 5, 8, 12 chunks; bottom Fancy, LPV off, no shader).
-- **View distance is the one setting that matters.** At 5 chunks the lake view fades into haze close by; at 8 the far trees and shore are there;
-  12 looks the same as 8 from that spot (`view-distance.jpg`, 5, 8, 12 from the top).
+The same setting differs from itself by up to 50 frames, so 5, 8 and 12 cannot be told apart by these numbers: land still being drawn in
+costs more than the distance does. Memory in use 3.5 to 5.7 GB. In the pictures (`view-distance.jpg`: 5, 8, 12 from the left)
+8 clearly shows more than 5; 12 adds one more line of land in the forest and little over the lake.
 
-| Set | View distance | All else | Frames |
-|---|---|---|---|
-| **Smooth** | 5, as now | as now | 94 to 100 |
-| **Beautiful** (suggested) | **8** | as now | 68 to 112 |
+**On the seven heavy floors** (one run; a = where one arrives, b = from the lift, c = the floor's fourth picture view):
+
+| Floor | 5: b | 5: c | 8: a | 8: b | 8: c | 10: b | 12: b | 12: c |
+|---|---|---|---|---|---|---|---|---|
+| 8 | 58 / 27 | 54 / 34 | 36 / 16 | 33 / 15 | 34 / 13 | 53 / 21 | 46 / 20 | 43 / 20 |
+| 11 | 96 / 56 | 92 / 56 | 75 / 28 | 86 / 44 | 78 / 42 | 41 / 12 | 76 / 33 | 79 / 45 |
+| 14 | 84 / 29 | 89 / 49 | 61 / 30 | 75 / 29 | 61 / 22 | 63 / 30 | 64 / 22 | 60 / 28 |
+| 15 | 66 / 23 | 39 / 26 | 54 / 37 | 38 / 26 | 32 / 18 | 34 / 26 | 32 / 21 | 33 / 21 |
+| 16 | 69 / 30 | 71 / 44 | 90 / 52 | 61 / 33 | 56 / 13 | 62 / 38 | 56 / 21 | 56 / 19 |
+| 17 | 63 / 24 | 55 / 20 | 39 / 16 | 35 / 15 | 42 / 15 | 36 / 16 | 36 / 16 | 46 / 13 |
+| 18 | 101 / 51 | 88 / 28 | 88 / 35 | 76 / 28 | 76 / 34 | 84 / 37 | 75 / 27 | 83 / 42 |
+
+Floor 8 comes first, while the world is still being made: its row at 8 chunks is too low. From 5 to 8 a floor costs some 8 to 28 frames from the lift,
+because the hall is then really there; from 8 to 12 it costs little more. Floors 15 and 17 are the slowest at 8, at 32 to 54.
+
+**Is every hall closed?** (`halls-by-distance.jpg`: 5, 8, 10, 12 from the left)
+- **At 5 chunks, no: the far end is missing on all seven**, and Bliss paints night sky and clouds in the gap. Floor 17 loses its statues,
+  candles and far hall, floor 16 its far wall, floor 15 its painted sky. This is how the owner's pack was until today (W15).
+- **At 8 chunks, from the lift:** 8, 14, 16, 17 and 18 are whole (18 has open sky by design). **Floor 11 lacks the top of its dome and
+  floor 15 its farthest bays; both are whole at 10.**
+- **Floors 1 to 7, 9, 12, 13 and 19 were not checked at 8 and 10.** They were only photographed at 12. The run for it is void: its window was
+  minimised, so it has no pictures and no usable numbers. It is in the queue below.
+
+**Bliss's own options**, all measured at 5 chunks of land, one run each: Fancy 108 / 40, coloured light off 82 / 24, shadow map 1024
+79 / 24, shadow distance 80 108 / 44, clouds 0.3 77 / 26, against 75 to 112 with nothing changed. None stands out. Only the shader
+off gains much (166 / 36) and it changes the whole look (`bliss-options.jpg`: Fancy, coloured light off, no shader).
+
+| Set | View distance | All else |
+|---|---|---|
+| Smooth | 5, halls open at the far end | as now |
+| **Beautiful, chosen by the owner 2026-12-24 and set** | **8** | as now |
 
 Vsync is off with a cap of 260. Capping at the monitor's own rate gives steadier frames and less heat, at no cost in look.
 
+### Proposed, not built: a floor asks for the distance it needs
+While a hunter stands on a floor, the game raises their view distance to what that hall needs, tells the server, and puts the old
+value back on leaving, on logging out and on closing. It never lowers it. One number per floor beside its plan and a few lines on the client,
+no change to the shader or to Sodium; the measuring tool does exactly this, so it is known to work. To watch for: the options must not
+be saved while the value is raised, or a crash would leave it there.
+Cost: floor 15 went from 38 / 26 at 8 chunks to 34 / 26 at 10 from the lift. Floor 11 went from 86 / 44 to 41 / 12, but 12 chunks gave
+76 / 33 there, so the 41 is most likely noise. The other way is 10 chunks everywhere, which costs land outside the lift too; 10 was not measured there.
+
+### The other floors with 2.42.1
+Floors 1 to 7, 9, 12, 13 and 19 were photographed from three places each with 2.42.0 and 2.42.1 (`other-floors.jpg`, old on the
+left of each pair): nothing missing, black or out of place. Of floors 10 and 20 this run shows only the lift car; the testing PC played both to a win on 2.42.1 (T2) and saw nothing missing.
+Two pictures a moment apart on all 18 floors between the bosses, subtracted (`moving.jpg`, red = changed): lamps, rides, leaves, water,
+machines and carts move. Floor 12's great fall stands still because it is ice. Floor 13's ribs light up in turn as designed.
+At 12 chunks these floors ran at 25 to 111 frames a second with 2.42.1 and 18 to 94 with 2.42.0. Floors 1 and 2, the first in each
+run, were the slowest.
+
+### Fights played to their end, 2.42.1, 8 chunks, by the test hunter
+| Floor | Won after | Frames in the fight | Blows taken |
+|---|---|---|---|
+| 15 | 77 s, 198 blows struck | 25 / 11 | 4 |
+| 16 | 118 s, 231 blows | 62 / 22 | 0 |
+| 20 (the First Patient) | 85 s, 146 blows | 84 / 28 | 16 |
+
+The test hunter is strong and hits without missing, so this shows that the fights can be finished, not how hard they are.
+**Floor 15 is the one fight that is still slow**, at 25 frames a second.
+
+### The Citadel's Ignis and Maledictus, damage limits at 130
+**Measured at 130 a blow and 130 a second. The owner has since raised both to 500 (told to this session by the lead), so these times no longer
+describe the pack; T3 in the queue measures it again.** A blow every 13 ticks from a hunter who never misses and cannot be hurt, at most 240 s.
+Ignis has 12,000 health, Maledictus 16,000.
+
+| Blow | Ignis | Maledictus |
+|---|---|---|
+| 20 | alive after 240 s, 9,540 left | alive after 240 s, 8,000 left |
+| 60 | alive after 240 s, 1,832 left | dead after 155 s |
+| 150 | **alive after 240 s at full health: lost 13,161, healed 13,161** | dead after 108 s |
+| 60, first limits (20 a blow; 14 and 13 a second) | alive after 240 s, 10,200 left | alive after 240 s, 13,102 left |
+
+- **Open: what heals Ignis.** It happened in one of his four fights. Cataclysm lets him heal by landing hits, but in the trial his hits on the hunter are
+  cancelled; and by 25 a second when he has no target, which is less than the 55 a second seen. If it also happens to a player, a strong hunter
+  could not beat him. The timer now writes down who heals him.
+- Only 130 to 175 of 366 blows on Ignis took health; every blow on Maledictus did. Probably his shield; not looked into.
+- The first version of the timer set 130 itself. It now uses the pack's own limits, so T3 must be run with this version.
 
 ## Memory and the PC
 - The owner's game is allowed **16 GB** (read from the log). The pack used 3.6 to 7.3 GB in every run here with an 8 GB limit, and
@@ -328,13 +392,46 @@ Vsync is off with a cap of 260. Capping at the monitor's own rate gives steadier
 | ; . , | boots, chest and helmet abilities of Cataclysm **and** of Legendary Monsters |
 | F5, F7 | camera change and camera editor, dragon debug |
 
+**Changed in the owner's pack on 2026-12-24, on their yes** (backup `backups/options-before-keys-view-20261224-1359.txt`): the dragon's first ability is Ctrl+R,
+its melee mode Ctrl+X, its channelled ability Ctrl+G; the emotes on H, J and L have no key (the emote menu is still F9). Left as they were: `; . ,`, F5, F7, Left Alt.
+
 **Not checked:** a person playing from the start to floor 20, the fights' difficulty, sound balance by ear, two players.
-Floor 15's fight was run by the test hunter: 31 frames a second in the thick of it (18 at the slowest), before the last change gave the props more room; it was not played to its end.
+Floors 15, 16 and 20 were fought to their end by the test hunter (above).
 
 ## Decisions for the owner
-1. **Install Solo Leveling 2.42.1?** Same look, floors up to three times as smooth. Needs your yes.
-2. **Settings:** the smooth set, the beautiful set, or leave them as they are.
-3. **Keys:** unbind the emotes on H, J and L, and move the dragon's R, X and G elsewhere?
-4. **Memory:** 16 GB down to 10 GB in the Modrinth app?
+Answered 2026-12-24 ("yes your pick change the keys lower the memory"):
+1. **Install Solo Leveling 2.42.1: yes.** Not installed; it waits for the merge and for the testing PC.
+2. **View distance: 8 chunks,** set. New question, not known when they chose: floors 11 and 15 need 10. **Those floors asking for more by themselves**
+   (suggested), 10 everywhere, or leave it at 8?
+3. **Keys: changed,** see the keys table.
+4. **Memory 16 to 10 GB: yes, not done.** The Modrinth app takes that number only from a real keyboard: the pack's settings, Java and memory, 16384 to 10240.
+
+Still open:
 5. **Streams Reflowing** (known, E5): keep, lower its accuracy, or take it out.
 6. **OneDrive** (known, G15): move the Modrinth folder out of it.
+
+**The owner's second PC has its own copy of the pack; none of this reaches it.** To carry over: in `options.txt` `renderDistance:8`,
+`key_key.saintsdragons.ability_primary:key.keyboard.r:CONTROL`, `key_key.saintsdragons.toggle_melee:key.keyboard.x:CONTROL`,
+`key_key.saintsdragons.ability_tertiary:key.keyboard.g:CONTROL`, and `key.keyboard.unknown` for `key_key.punchy_moves.emote.hello`, `.hello_b` and
+`.shuuba_dance`; the memory in its own Modrinth app; the new jar once it is installed here.
+
+## Checks: done and left
+No test runs on eddiespc any more (owner, 2026-12-24). The two last games here were closed on purpose; they are not failures.
+
+| Asked for | State |
+|---|---|
+| Floors 8, 11, 14 to 18 at 8 chunks, pictures and numbers | done |
+| Floors 1 to 7, 9, 12, 13, 19 looked over on 2.42.1; everything moves | done, at 12 chunks |
+| Floors 10 and 20 on 2.42.1 | lift car here; both won on the testing PC (T2) |
+| Lift and boss floors, `boss-trial.sh` `lift` and `deep`, on 2.42.1 | passed on the testing PC (T2) |
+| Fights of floors 15, 16, 20 to their end | done, all won |
+| Far ends of floors 1 to 7, 9, 12, 13, 19 at 8 and 10 chunks | **left, A** |
+| Ignis and Maledictus at 500, and what heals Ignis | **left, B** (T3) |
+| Ignis alone, three times | **left, C** |
+| Dragon keys and H tried on a dragon | **left, D: by hand** |
+
+`P` is the pack copy in Windows form and `JAR` is exported, as at the top of `docs/TEST-QUEUE.md`. In A every `RESULT` line must say `1920x1080`; `1x1` means the window was minimised and the run is void.
+- **A.** `bash hollowcrown/tools/qc-trial.sh hollowcrown/tools/qc/lift.txt "$P"`. About 6 minutes. Pictures `qc-fNN-rd8/-rd10/-rd12.png`: from which distance on is the far end whole?
+- **B.** `bash hollowcrown/tools/boss-trial.sh "$P" time`. Up to 35 minutes, blows of 20, 60, 150 and 400. First line of each fight must say 500 a blow and 500 a second. Read `TIMED` and `healed by`.
+- **C.** `bash hollowcrown/tools/boss-trial.sh "$P" timeagain`. Up to 15 minutes; needed only if B shows Ignis healing, or never healing.
+- **D.** On a Saint's Dragon: Ctrl+R, Ctrl+X and Ctrl+G do the dragon's abilities, H the second one, and no Hunter Board opens.

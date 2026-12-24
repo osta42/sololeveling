@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # The Citadel's boss fights and the lift taken for real in the whole pack (see BossTrial; some fifteen minutes). Run it
 # in the background; the result is in hollowcrown/run/boss-trial.log, the pictures in hollowcrown/run/boss-trial/.
-#   bash hollowcrown/tools/boss-trial.sh "<the shared pack folder>" [short|lift|deep|time]     short: only a boss off its ground, and Peaceful; lift: only the lift and the ride; deep: the two boss floors; time: how long Ignis and Maledictus last
+#   bash hollowcrown/tools/boss-trial.sh "<the shared pack folder>" [short|lift|deep|time]     short: only a boss off its ground, and Peaceful; lift: only the lift and the ride; deep: the two boss floors; time: how long Ignis and Maledictus last with the damage limits of the pack; timeagain: Ignis alone, three times
 cd "$(git rev-parse --show-toplevel)"
 to=hollowcrown/src/main/java/com/hollowcrown/BossTrial.java
 trap 'rm -f "$to"' EXIT
