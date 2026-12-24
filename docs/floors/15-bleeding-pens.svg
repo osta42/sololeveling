@@ -1,0 +1,282 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2300 1700" width="2300" height="1700">
+<defs>
+<pattern id="hz" width="1.4" height="1.4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="1.4" stroke="#ff9a3c" stroke-width=".5"/></pattern>
+<pattern id="grid" x="-80" y="-80" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M0 0H10M0 0V10" stroke="#d5d3de" stroke-opacity=".10" stroke-width=".16" fill="none"/></pattern>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3f6f9e"/><stop offset=".6" stop-color="#7fb8e6"/><stop offset="1" stop-color="#dfe6e2"/></linearGradient>
+<radialGradient id="egg"><stop offset="0" stop-color="#ffe3cc"/><stop offset="1" stop-color="#e8a878"/></radialGradient>
+<radialGradient id="warm"><stop offset="0" stop-color="#ffcfa8" stop-opacity=".45"/><stop offset="1" stop-color="#ffcfa8" stop-opacity="0"/></radialGradient>
+<clipPath id="ar"><polygon points="-30,-42 30,-42 42,-30 42,30 30,42 -30,42 -42,30 -42,-30"/></clipPath>
+<clipPath id="ne40"><circle cx="26" cy="-26" r="40"/></clipPath>
+<clipPath id="nw40"><circle cx="-26" cy="-26" r="40"/></clipPath>
+<clipPath id="sw40"><circle cx="-26" cy="26" r="40"/></clipPath>
+<clipPath id="se40"><circle cx="26" cy="26" r="40"/></clipPath>
+<clipPath id="ne56"><circle cx="26" cy="-26" r="56"/></clipPath>
+<clipPath id="nw56"><circle cx="-26" cy="-26" r="56"/></clipPath>
+<clipPath id="sw56"><circle cx="-26" cy="26" r="56"/></clipPath>
+<clipPath id="se56"><circle cx="26" cy="26" r="56"/></clipPath>
+<g id="star"><polygon points="0,-10 2.6,-3.4 9.5,-3.1 4.1,1.3 5.9,8.1 0,4.2 -5.9,8.1 -4.1,1.3 -9.5,-3.1 -2.6,-3.4" fill="#a56bff" stroke="#f2effa" stroke-width="1.4"/></g>
+<g id="tap"><circle r="1.3" fill="#4fd0ff" stroke="#0c0d14" stroke-width=".4"/></g>
+<g id="man"><rect x="-.3" y="-.75" width=".6" height=".75" fill="#8d8a9c"/><rect x="-.42" y="-1.4" width=".84" height=".7" fill="#b9b6c6"/><rect x="-.26" y="-1.85" width=".52" height=".48" fill="#f2effa"/></g>
+<!-- drake seen from above, nose north, one unit a block -->
+<g id="top"><path d="M0 -19 L1.3 -16 L1 -9 L3.6 -5 L4 4 L1.6 9 L.4 19 L-.4 19 L-1.6 9 L-4 4 L-3.6 -5 L-1 -9 L-1.3 -16Z" fill="#1b2130" stroke="#7fa0c8" stroke-width=".4"/><path d="M-3 -4 L-7.500 1 L-6 12 L-2.500 5Z M3 -4 L7.500 1 L6 12 L2.500 5Z" fill="#4a2f52" stroke="#7fa0c8" stroke-width=".3"/></g>
+<!-- drake from the side, facing left, feet at 0, about 38 long and 15 high -->
+<g id="side"><path d="M10 -7 L19 -3.500 L23 -.6 L19 -1.800 L9 -4Z" fill="#1d2430" stroke="#6d8fb8" stroke-width=".25"/>
+<path d="M-8 -7.500 C-11 -9 -11 -11.500 -13 -12.200 L-15 -11.300 L-15 -10.400 L-12.600 -9.800 C-11 -7.500 -10 -5 -6 -4 L8 -3.200 L11 -6.500 L7 -8.800 L-4 -9.200Z" fill="#1d2430" stroke="#6d8fb8" stroke-width=".3"/>
+<path d="M-12.800 -12.100 L-10.200 -13.300 L-11.700 -11.300Z" fill="#8c8798"/><circle cx="-13.300" cy="-11.500" r=".28" fill="#ffd97a"/>
+<path d="M-7 -6.500 L-8.200 -3 L-7.400 -.8 L-9.800 0 L-5.800 0 L-5.200 -3 L-3.800 -5Z M7 -6.500 L9.600 -3.200 L8 -.8 L6.200 0 L10.200 0 L10.900 -3 L10 -6Z" fill="#262f3e" stroke="#6d8fb8" stroke-width=".25"/>
+<path d="M-5 -8 L-1 -15 L5 -11 L16 -7.500 L6 -5.200 L-1 -5Z" fill="#4a2f52" stroke="#a27bb0" stroke-width=".3"/><path d="M-1 -15 L0 -5.200 M-1 -15 L6 -5.400 M-1 -15 L11 -6.500" stroke="#a27bb0" stroke-width=".2" fill="none"/></g>
+</defs>
+<style>text{font-family:"Segoe UI",sans-serif;fill:#d5d3de}.t{font-family:Georgia,serif;fill:#f2effa}.m{fill:#8f8ca0}.h{paint-order:stroke;stroke:#0c0d14;stroke-width:.55px;stroke-linejoin:round}.p{paint-order:stroke;stroke:#0c0d14;stroke-width:4px;stroke-linejoin:round}.c{text-anchor:middle}</style>
+<rect width="2300" height="1700" fill="#0c0d14"/>
+<text class="t" x="100" y="58" font-size="40">Floor 15: The Bleeding Pens</text>
+<text class="m" x="100" y="90" font-size="17">Drakes, elite floor, level 174. 150 x 150 x 75 blocks. Living drakes are kept here to be drained of violet, under a sky that is only paint.</text>
+<text class="t" x="105" y="138" font-size="21">Plan from above</text>
+<text class="t" x="1255" y="138" font-size="21">Long section down the middle, looking east (north left)</text>
+<g transform="translate(600 660) scale(6.6)">
+<rect x="-75" y="-75" width="150" height="150" fill="#17171e"/>
+<rect x="-56" y="-72" width="112" height="16" fill="#463a36"/>
+<rect x="-74" y="-56" width="18" height="92" fill="#3a3129"/><rect x="56" y="-56" width="18" height="92" fill="#3a3129"/>
+<rect x="-56" y="-56" width="10" height="104" fill="#45444f"/><rect x="46" y="-56" width="10" height="104" fill="#3b3a44"/>
+<rect x="-56" y="36" width="112" height="12" fill="#45444f"/>
+<rect x="-40" y="48" width="10" height="14" fill="#45444f"/><rect x="30" y="48" width="10" height="14" fill="#45444f"/>
+<rect x="-37" y="-57" width="10" height="13" fill="#45444f"/><rect x="27" y="-57" width="10" height="13" fill="#45444f"/><rect x="-5" y="30" width="10" height="7" fill="#45444f"/>
+<polygon points="-30,-52 30,-52 42,-40 42,20 30,32 -30,32 -42,20 -42,-40" fill="#4f5058" stroke="#77757f" stroke-width=".8"/><path d="M-36.500 -45.500L-30.500 -51.500M36.500 -45.500L30.500 -51.500" stroke="#c9b78f" stroke-width="1.300" stroke-dasharray=".8 .6"/>
+<circle cx="0" cy="-10" r="40.500" fill="none" stroke="#7fb8e6" stroke-width=".5" stroke-dasharray="1.500 1.500"/>
+<rect x="-14" y="36" width="28" height="38" fill="#5b5964" stroke="#8b8895" stroke-width=".4"/>
+<rect x="-2.500" y="37" width="5" height="25" fill="#7a1e2c"/>
+<path d="M-30 52V60M-28 52V60M-26 52V60M-24 52V60M-22 52V60M-20 52V60M-18 52V60M-16 52V60M16 52V60M18 52V60M20 52V60M22 52V60M24 52V60M26 52V60M28 52V60M30 52V60" stroke="#8b8895" stroke-width=".4"/>
+<path d="M-30 52H-14M-30 60H-14M30 52H14M30 60H14" stroke="#8b8895" stroke-width=".4"/>
+<path d="M-74 -37.600H-56M-74 -19.200H-56M-74 -.8H-56M-74 17.600H-56M74 -37.600H56M74 -19.200H56M74 -.8H56M74 17.600H56" stroke="#8b8895" stroke-width=".7"/>
+<path d="M-56 -55V36M56 -55V36" stroke="#a9a6b4" stroke-width=".5" stroke-dasharray=".7 .9"/>
+<rect x="-20" y="-56" width="40" height="4" fill="#5f4a3d" stroke="#ffcfa8" stroke-width=".4"/>
+<path d="M-20 34H-6M6 34H20" stroke="#a9a6b4" stroke-width="1" stroke-dasharray=".7 .9"/>
+<ellipse cx="-18" cy="-54" rx="1" ry="1.300" fill="url(#egg)"/>
+<ellipse cx="-14" cy="-54" rx="1" ry="1.300" fill="url(#egg)"/>
+<ellipse cx="-10" cy="-54" rx="1" ry="1.300" fill="url(#egg)"/>
+<ellipse cx="-6" cy="-54" rx="1" ry="1.300" fill="url(#egg)"/>
+<ellipse cx="-2" cy="-54" rx="1" ry="1.300" fill="url(#egg)"/>
+<ellipse cx="2" cy="-54" rx="1" ry="1.300" fill="url(#egg)"/>
+<ellipse cx="6" cy="-54" rx="1" ry="1.300" fill="none" stroke="#ffcfa8" stroke-width=".3"/>
+<ellipse cx="10" cy="-54" rx="1" ry="1.300" fill="none" stroke="#ffcfa8" stroke-width=".3"/>
+<ellipse cx="14" cy="-54" rx="1" ry="1.300" fill="none" stroke="#ffcfa8" stroke-width=".3"/>
+<ellipse cx="18" cy="-54" rx="1" ry="1.300" fill="none" stroke="#ffcfa8" stroke-width=".3"/>
+<rect x="-75" y="-75" width="150" height="150" fill="url(#grid)"/>
+<path d="M-7.5 -30L-15 -36" stroke="#26262c" stroke-width="1.600" stroke-dasharray="4 1.200"/>
+<path d="M-5 -30L-10 -38" stroke="#26262c" stroke-width="1.600" stroke-dasharray="4 1.200"/>
+<path d="M-2.5 -30L-5 -39" stroke="#26262c" stroke-width="1.600" stroke-dasharray="4 1.200"/>
+<path d="M0 -30L0 -39.5" stroke="#26262c" stroke-width="1.600" stroke-dasharray="4 1.200"/>
+<path d="M2.5 -30L5 -39" stroke="#26262c" stroke-width="1.600" stroke-dasharray="4 1.200"/>
+<path d="M5 -30L10 -38" stroke="#26262c" stroke-width="1.600" stroke-dasharray="4 1.200"/>
+<path d="M7.5 -30L15 -36" stroke="#26262c" stroke-width="1.600" stroke-dasharray="4 1.200"/>
+<path d="M-26 -36L-4 -14" stroke="#c5c8d2" stroke-width=".8" stroke-dasharray="1.400 .5"/><path d="M-26 -36L-4 -14" stroke="#8a48e0" stroke-width=".35" transform="translate(.8 .8)"/><circle cx="-26" cy="-36" r="2.200" fill="#8b8895" stroke="#d5d3de" stroke-width=".4"/><use href="#tap" x="-26" y="-36"/>
+<path d="M26 -36L4 -14" stroke="#c5c8d2" stroke-width=".8" stroke-dasharray="1.400 .5"/><path d="M26 -36L4 -14" stroke="#8a48e0" stroke-width=".35" transform="translate(.8 .8)"/><circle cx="26" cy="-36" r="2.200" fill="#8b8895" stroke="#d5d3de" stroke-width=".4"/><use href="#tap" x="26" y="-36"/>
+<path d="M-26 16L-4 -6" stroke="#c5c8d2" stroke-width=".8" stroke-dasharray="1.400 .5"/><path d="M-26 16L-4 -6" stroke="#8a48e0" stroke-width=".35" transform="translate(.8 .8)"/><circle cx="-26" cy="16" r="2.200" fill="#8b8895" stroke="#d5d3de" stroke-width=".4"/><use href="#tap" x="-26" y="16"/>
+<path d="M26 16L4 -6" stroke="#c5c8d2" stroke-width=".8" stroke-dasharray="1.400 .5"/><path d="M26 16L4 -6" stroke="#8a48e0" stroke-width=".35" transform="translate(.8 .8)"/><circle cx="26" cy="16" r="2.200" fill="#8b8895" stroke="#d5d3de" stroke-width=".4"/><use href="#tap" x="26" y="16"/>
+<g transform="translate(-65 26.8) scale(.27)"><use href="#top"/></g><rect x="-66.6" y="26" width="3.200" height="1.600" fill="#c9b78f"/>
+<g transform="translate(-65 -10) scale(.27)"><use href="#top"/></g><rect x="-66.6" y="-10.8" width="3.200" height="1.600" fill="#c9b78f"/>
+<g transform="translate(-65 -28.4) scale(.27)"><use href="#top"/></g><rect x="-66.6" y="-29.2" width="3.200" height="1.600" fill="#c9b78f"/>
+<g transform="translate(65 26.8) scale(.27)"><use href="#top"/></g><rect x="63.4" y="26" width="3.200" height="1.600" fill="#c9b78f"/>
+<g transform="translate(65 8.4) scale(.27)"><use href="#top"/></g><rect x="63.4" y="7.6" width="3.200" height="1.600" fill="#c9b78f"/>
+<g transform="translate(65 -28.4) scale(.27)"><use href="#top"/></g><rect x="63.4" y="-29.2" width="3.200" height="1.600" fill="#c9b78f"/>
+<path d="M-55 34V-40L-44 -40M55 34V-40L44 -40" stroke="#8a48e0" stroke-width=".7" fill="none"/>
+<use href="#top" x="0" y="-10"/><circle cx="0" cy="-10" r="21.500" fill="none" stroke="#e84a50" stroke-width=".9"/>
+<path d="M-26 16L-4 -6" stroke="url(#hz)" stroke-width="3" opacity=".8"/>
+<path d="M0 60V56H-34V46H-51V-64H-32V-46H-20" fill="none" stroke="#f0c14b" stroke-width=".7" stroke-dasharray="2.400 1.200"/>
+<path d="M2 60V56H34V46H51V-64H32V-46H20" fill="none" stroke="#b9b6c6" stroke-width=".5" stroke-dasharray="1.600 1.200"/>
+<path d="M0 17V44H-32" fill="none" stroke="#f0c14b" stroke-width=".5" stroke-dasharray=".5 1.200"/>
+<use href="#tap" x="-55" y="8"/><use href="#tap" x="55" y="-10"/><use href="#tap" x="4" y="-70.500"/><use href="#tap" x="16" y="-70.500"/>
+<rect x="-3" y="63" width="6" height="6" fill="#f0c14b" stroke="#fff" stroke-width=".4"/><text class="c" x="0" y="66.800" font-size="2.200" style="fill:#0c0d14" font-weight="600">Lift</text>
+<circle cx="-20" cy="42" r="2" fill="#d9363e" stroke="#fff" stroke-width=".35"/><text class="c" x="-20" y="42.8" font-size="2.300" font-weight="700" style="fill:#fff">1</text>
+<circle cx="-51" cy="8" r="2" fill="#d9363e" stroke="#fff" stroke-width=".35"/><text class="c" x="-51" y="8.8" font-size="2.300" font-weight="700" style="fill:#fff">2</text>
+<circle cx="0" cy="-65" r="2" fill="#d9363e" stroke="#fff" stroke-width=".35"/><text class="c" x="0" y="-64.2" font-size="2.300" font-weight="700" style="fill:#fff">3</text>
+<circle cx="51" cy="-10" r="2" fill="#d9363e" stroke="#fff" stroke-width=".35"/><text class="c" x="51" y="-9.2" font-size="2.300" font-weight="700" style="fill:#fff">4</text>
+<text class="h c" x="0" y="51" font-size="2" >Balcony, 8</text>
+<text class="h c" x="30" y="43" font-size="2" >South walk, 0</text>
+<text class="h c" x="-65" y="4.5" font-size="1.9" >West mews, 0</text>
+<text class="h c" x="65" y="-5.5" font-size="1.9" >East mews, 0</text>
+<text class="h c" x="-65" y="14" font-size="1.8" >open pen</text>
+<text class="h c" x="-65" y="-47" font-size="1.8" >open pen</text>
+<text class="h c" x="65" y="-12.5" font-size="1.8" >open pen</text>
+<text class="h c" x="65" y="-47" font-size="1.8" >casks</text>
+<text class="h c" x="-65" y="34" font-size="1.7" >hung drake</text>
+<text class="h c" x="-23" y="-67" font-size="2" >Brood room, 0</text>
+<text class="h c" x="23" y="-61" font-size="1.9" >canvas mother</text>
+<text class="h c" x="-10" y="-57.2" font-size="1.8" style="fill:#ffcfa8">six eggs</text>
+<text class="h c" x="12" y="-57.2" font-size="1.8" style="fill:#ffcfa8">four empty</text>
+<text class="h c" x="0" y="15.5" font-size="2.3" style="fill:#ff8a8e" font-weight="600">The Broodmother</text>
+<text class="h c" x="32" y="-10" font-size="2" >Arena, 0</text>
+<text class="h c" x="10.5" y="25" font-size="1.9" style="fill:#9fcdf2">sky above, 26 to 62</text>
+<text class="h c" x="-14.5" y="19.3" font-size="1.9" >bollard and tap</text>
+<text class="h c" x="-37" y="-44" font-size="1.7" >gate</text>
+<text class="h c" x="37" y="-44" font-size="1.7" >gate</text>
+<text class="h c" x="11" y="31" font-size="1.7" >south gate</text>
+<text class="h c" x="22" y="63" font-size="1.8" >stair</text>
+<text class="h c" x="-22" y="63" font-size="1.8" >stair</text>
+<text class="h c" x="0" y="-41.5" font-size="1.7" >grooves</text>
+<text class="h c" x="-55" y="66" font-size="1.9" opacity=".6">solid rock</text>
+<text class="h c" x="55" y="66" font-size="1.9" opacity=".6">solid rock</text>
+<use href="#star" transform="translate(26 16) scale(.26)"/><text class="h c" x="15" y="20.5" font-size="1.900" style="fill:#c9a2ff">the last chain</text>
+<text class="m c" x="-70" y="77.800" font-size="1.900">-70</text><text class="m" x="-76" y="-69.3" font-size="1.900" text-anchor="end">-70</text>
+<text class="m c" x="-50" y="77.800" font-size="1.900">-50</text><text class="m" x="-76" y="-49.3" font-size="1.900" text-anchor="end">-50</text>
+<text class="m c" x="-30" y="77.800" font-size="1.900">-30</text><text class="m" x="-76" y="-29.3" font-size="1.900" text-anchor="end">-30</text>
+<text class="m c" x="-10" y="77.800" font-size="1.900">-10</text><text class="m" x="-76" y="-9.3" font-size="1.900" text-anchor="end">-10</text>
+<text class="m c" x="10" y="77.800" font-size="1.900">10</text><text class="m" x="-76" y="10.7" font-size="1.900" text-anchor="end">10</text>
+<text class="m c" x="30" y="77.800" font-size="1.900">30</text><text class="m" x="-76" y="30.7" font-size="1.900" text-anchor="end">30</text>
+<text class="m c" x="50" y="77.800" font-size="1.900">50</text><text class="m" x="-76" y="50.7" font-size="1.900" text-anchor="end">50</text>
+<text class="m c" x="70" y="77.800" font-size="1.900">70</text><text class="m" x="-76" y="70.7" font-size="1.900" text-anchor="end">70</text>
+<path d="M65 -65V-73M63.500 -70.500L65 -73.500L66.500 -70.500" stroke="#d5d3de" stroke-width=".4" fill="none"/><text class="c" x="65" y="-61.500" font-size="2.200">N</text></g>
+<path d="M105 1200H303" stroke="#d5d3de" stroke-width="5"/><path d="M171 1200H237" stroke="#66636f" stroke-width="5"/>
+<text class="m c" x="105" y="1222" font-size="13">0</text><text class="m c" x="171" y="1222" font-size="13">10</text><text class="m c" x="237" y="1222" font-size="13">20</text><text class="m c" x="303" y="1222" font-size="13">30</text>
+<text class="m" x="330" y="1205" font-size="14">blocks. Grid: 10 blocks. Numbers after a name are heights in blocks; 0 is the arena floor.</text>
+<text class="t" x="105" y="1268" font-size="21">Key</text>
+<g transform="translate(122 1300)"><rect x="-10" y="-10" width="20" height="20" fill="#f0c14b"/></g><text x="152" y="1305" font-size="15">lift</text>
+<g transform="translate(122 1334)"><path d="M-17 0H17" stroke="#f0c14b" stroke-width="4" stroke-dasharray="10 5"/></g><text x="152" y="1339" font-size="15">main way, by the west</text>
+<g transform="translate(122 1368)"><path d="M-17 0H17" stroke="#b9b6c6" stroke-width="3" stroke-dasharray="8 6"/></g><text x="152" y="1373" font-size="15">second way, by the east</text>
+<g transform="translate(122 1402)"><path d="M-17 0H17" stroke="#f0c14b" stroke-width="3" stroke-dasharray="3 6"/></g><text x="152" y="1407" font-size="15">way home, after the win</text>
+<g transform="translate(122 1436)"><use href="#star" transform="scale(1.200)"/></g><text x="152" y="1441" font-size="15">the moment: the last chain</text>
+<g transform="translate(122 1470)"><circle r="12" fill="none" stroke="#e84a50" stroke-width="4"/></g><text x="152" y="1475" font-size="15">elite</text>
+<g transform="translate(122 1504)"><g transform="scale(6)"><rect x="-2.500" y="-1.500" width="5" height="3" fill="url(#hz)" stroke="#ff9a3c" stroke-width=".2"/></g></g><text x="152" y="1509" font-size="15">danger: a chain whips</text>
+<g transform="translate(400 1300)"><circle r="8" fill="#4fd0ff"/></g><text x="430" y="1305" font-size="15">tap, 8 of them</text>
+<g transform="translate(400 1334)"><path d="M-17 -2H17" stroke="#c5c8d2" stroke-width="5" stroke-dasharray="8 3"/><path d="M-17 4H17" stroke="#8a48e0" stroke-width="3"/></g><text x="430" y="1339" font-size="15">chain and violet tube</text>
+<g transform="translate(400 1368)"><g transform="scale(.8) rotate(90)"><use href="#top"/></g></g><text x="430" y="1373" font-size="15">drake hung in a sling</text>
+<g transform="translate(400 1402)"><ellipse rx="8" ry="11" fill="url(#egg)"/></g><text x="430" y="1407" font-size="15">egg over its lamp</text>
+<g transform="translate(400 1436)"><path d="M-16 0H16" stroke="#7fb8e6" stroke-width="3" stroke-dasharray="8 6"/></g><text x="430" y="1441" font-size="15">rim of the painted sky</text>
+<g transform="translate(400 1470)"><path d="M-16 0H16" stroke="#6b6a72" stroke-width="8" stroke-dasharray="14 4"/></g><text x="430" y="1475" font-size="15">her old grooves</text>
+<g transform="translate(400 1504)"><path d="M-16 0H16" stroke="#a9a6b4" stroke-width="5" stroke-dasharray="4 5"/></g><text x="430" y="1509" font-size="15">bars</text>
+<text class="t" x="690" y="1268" font-size="21">Groups, in the order met</text>
+<circle cx="702" cy="1300" r="13" fill="#d9363e" stroke="#fff" stroke-width="2"/><text class="c" x="702" y="1305" font-size="15" font-weight="700" style="fill:#fff">1</text><text x="730" y="1305" font-size="15">2 Eyas, under the balcony</text>
+<circle cx="702" cy="1334" r="13" fill="#d9363e" stroke="#fff" stroke-width="2"/><text class="c" x="702" y="1339" font-size="15" font-weight="700" style="fill:#fff">2</text><text x="730" y="1339" font-size="15">1 Tapped, 1 Eyas, west mews</text>
+<circle cx="702" cy="1368" r="13" fill="#d9363e" stroke="#fff" stroke-width="2"/><text class="c" x="702" y="1373" font-size="15" font-weight="700" style="fill:#fff">3</text><text x="730" y="1373" font-size="15">The Beater, 1 Tapped, brood room</text>
+<circle cx="702" cy="1402" r="13" fill="#d9363e" stroke="#fff" stroke-width="2"/><text class="c" x="702" y="1407" font-size="15" font-weight="700" style="fill:#fff">4</text><text x="730" y="1407" font-size="15">1 Tapped, 1 Eyas, come in from the east</text>
+<text class="m" x="690" y="1440" font-size="15">8 in the garrison, 4 awake at most, then her.</text>
+<text class="m" x="690" y="1464" font-size="15">The north gates open when all 8 are down.</text>
+<text class="m" x="690" y="1488" font-size="15">About 7 minutes for one hunter.</text>
+<g transform="translate(1720 568) scale(6.200)">
+<rect x="-75" y="-65" width="150" height="75" fill="#17171e"/>
+<path d="M-52 -26 C-50 -50 -28 -62 -10 -62 C8 -62 30 -50 32 -26Z" fill="url(#sky)"/>
+<path d="M-40 -36H-24M-36 -38H-29M8 -40H24M12 -42H20M-14 -31H2" stroke="#f1f4f2" stroke-width="1.300" stroke-linecap="round" opacity=".8"/>
+<path d="M-34 -47l1.500 1 1.500 -1M-29 -49l1.500 1 1.500 -1M-24 -47l1.500 1 1.500 -1M-19 -50l1.500 1 1.500 -1M4 -50l1.500 1 1.500 -1" stroke="#fff" stroke-width=".5" fill="none"/>
+<path d="M-17 -62 L-3 -62 L-5 -57 L-9 -55.500 L-14 -57.500Z" fill="#1a1a20" stroke="#ff9a3c" stroke-width=".35" stroke-dasharray="1 .7"/>
+<rect x="-52" y="-26" width="84" height="26" fill="#2c2d36"/><path d="M-52 -26H32" stroke="#7fb8e6" stroke-width=".9"/>
+<rect x="-26" y="-22" width="0" height="0"/>
+<rect x="-72" y="-18" width="16" height="18" fill="#463a36"/><circle cx="-54" cy="-4" r="12" fill="url(#warm)"/>
+<rect x="-56" y="-10" width="4" height="10" fill="#5f4a3d" stroke="#ffcfa8" stroke-width=".3"/><ellipse cx="-54" cy="-3.600" rx="1" ry="1.400" fill="url(#egg)"/>
+<rect x="-56" y="-26" width="4" height="16" fill="#3b3a44"/>
+<rect x="32" y="-30" width="42" height="22" fill="#2c2d36"/><rect x="36" y="-8" width="38" height="2" fill="#5b5964"/><rect x="36" y="-6" width="12" height="6" fill="#24242c"/><rect x="48" y="-6" width="26" height="6" fill="#33323b"/>
+<rect x="32" y="-6" width="4" height="6" fill="#5b5964"/><path d="M34 -30V-8" stroke="#a9a6b4" stroke-width="1" stroke-dasharray=".7 .7"/><path d="M36.500 -9.200H37.500V-8" stroke="#c9b78f" stroke-width=".4" fill="none"/>
+<rect x="-75" y="0" width="150" height="10" fill="#2b2a33"/><path d="M-75 0H75" stroke="#8b8895" stroke-width=".35"/>
+<rect x="-11" y="0" width="2" height="10" fill="#8a48e0" stroke="#a87a34" stroke-width=".4"/>
+<rect x="-75" y="-65" width="150" height="75" fill="url(#grid)" transform="translate(0 0)"/>
+<path d="M-52 -26 C-50 -50 -28 -62 -10 -62 C8 -62 30 -50 32 -26" fill="none" stroke="#dbe9f3" stroke-width=".5"/>
+<path d="M-36 -3L-17 -1M16 -3L-1 -1" stroke="#c5c8d2" stroke-width=".7" stroke-dasharray="1.300 .5"/>
+<rect x="-37.700" y="-4" width="3.400" height="4" fill="#8b8895"/><rect x="14.300" y="-4" width="3.400" height="4" fill="#8b8895"/>
+<use href="#side" x="-10" y="0"/>
+<path d="M-8 -17C-8 -30 -9 -42 -9.500 -52" stroke="#a56bff" stroke-width=".6" fill="none" stroke-dasharray="1.600 1"/><path d="M-11 -50L-9.600 -53.500L-8 -50" stroke="#a56bff" stroke-width=".6" fill="none"/>
+<path d="M62 -9.600L-54 -9.600" stroke="#f2effa" stroke-width=".18" stroke-dasharray=".8 .8" opacity=".7"/>
+<rect x="63" y="-14" width="6" height="6" fill="#f0c14b" stroke="#fff" stroke-width=".4"/><text class="c" x="66" y="-10.200" font-size="2.200" style="fill:#0c0d14" font-weight="600">Lift</text>
+<use href="#man" x="59" y="-8"/><use href="#man" x="-46" y="0"/><use href="#man" x="25" y="0"/>
+<use href="#star" transform="translate(-4 -46) scale(.26)"/>
+<circle cx="42" cy="-2.600" r="2" fill="#d9363e" stroke="#fff" stroke-width=".35"/><text class="c" x="42" y="-1.8" font-size="2.300" font-weight="700" style="fill:#fff">1</text>
+<circle cx="-65" cy="-3" r="2" fill="#d9363e" stroke="#fff" stroke-width=".35"/><text class="c" x="-65" y="-2.2" font-size="2.300" font-weight="700" style="fill:#fff">3</text>
+<text class="h " x="0" y="-45.300" font-size="2" style="fill:#0c0d14;stroke:#dfe6e2">she strikes the sky</text>
+<text class="h c" x="-22" y="-33.500" font-size="2" style="fill:#0c0d14;stroke:#cfe2f0">painted sky, 26 to 62</text>
+<text class="h c" x="-64" y="-20" font-size="1.900" >brood room, 18</text>
+<text class="h c" x="-47" y="-12" font-size="1.900" style="fill:#ffcfa8">eggs</text>
+<text class="h c" x="10" y="-14" font-size="1.900" >her wings, 15</text>
+<text class="h c" x="55" y="-20" font-size="1.900" >balcony, 8</text>
+<text class="h c" x="43" y="-33" font-size="1.900" >great arch, 8 to 30</text>
+<text class="h c" x="-20" y="6" font-size="1.900" style="fill:#c9a2ff">her violet falls</text>
+<text class="h c" x="-1" y="6" font-size="1.900" style="fill:#c9a2ff">to the king</text>
+<text class="m c" x="-70" y="12.800" font-size="1.900">-70</text>
+<text class="m c" x="-50" y="12.800" font-size="1.900">-50</text>
+<text class="m c" x="-30" y="12.800" font-size="1.900">-30</text>
+<text class="m c" x="-10" y="12.800" font-size="1.900">-10</text>
+<text class="m c" x="10" y="12.800" font-size="1.900">10</text>
+<text class="m c" x="30" y="12.800" font-size="1.900">30</text>
+<text class="m c" x="50" y="12.800" font-size="1.900">50</text>
+<text class="m c" x="70" y="12.800" font-size="1.900">70</text>
+<path d="M75 -0h1.200" stroke="#8f8ca0" stroke-width=".3"/><text class="m" x="77" y="0.7" font-size="1.900">0</text>
+<path d="M75 -8h1.200" stroke="#8f8ca0" stroke-width=".3"/><text class="m" x="77" y="-7.3" font-size="1.900">8</text>
+<path d="M75 -26h1.200" stroke="#8f8ca0" stroke-width=".3"/><text class="m" x="77" y="-25.3" font-size="1.900">26</text>
+<path d="M75 -62h1.200" stroke="#8f8ca0" stroke-width=".3"/><text class="m" x="77" y="-61.3" font-size="1.900">62</text>
+</g>
+<text class="t" x="1255" y="706" font-size="21">The four, beside a hunter</text>
+<rect x="1255" y="722" width="930" height="236" rx="6" fill="#14151b"/>
+<g transform="translate(1290 908) scale(11)"><path d="M-2 0H80" stroke="#66636f" stroke-width=".15"/><use href="#man" x="0" y="0"/>
+<g transform="translate(6.500 0)"><path d="M1.100 -.8L1.900 -.3L1 -.5Z" fill="#1d2430" stroke="#6d8fb8" stroke-width=".08"/><path d="M-1 -.95L-.6 -1.300L-1.200 -1.500L-1.700 -1.150L-1.150 -1L-.8 -.35L1 -.35L1.200 -.8L.6 -1.050Z" fill="#1d2430" stroke="#6d8fb8" stroke-width=".08"/><rect x="-.55" y="-1.080" width="1.350" height=".62" rx=".2" fill="#d8ccb0"/><path d="M-.6 -.4V0M.8 -.4V0" stroke="#262f3e" stroke-width=".28"/><circle cx="-1.250" cy="-1.250" r=".07" fill="#ffd97a"/></g>
+<g transform="translate(15.500 0)"><g transform="scale(.3)"><use href="#side"/></g><path d="M-3.300 -2.900C-2.500 -.6 -2 -.2 3.500 -.1" stroke="#8a48e0" stroke-width=".22" fill="none"/></g>
+<g transform="translate(28.500 0)"><g transform="scale(.47)"><use href="#side"/><path d="M-1 -9.200L-1 -3.600M4 -9L4 -3.500" stroke="#c9b78f" stroke-width="1.500"/></g><path d="M-.5 -4.300V-9M1.900 -4.200V-8.200" stroke="#a9a6b4" stroke-width=".18" stroke-dasharray=".4 .2"/></g>
+<g transform="translate(56 0)"><use href="#side"/><path d="M-1.500 -9.200L-1.500 -3.800M3.500 -9L3.500 -3.500" stroke="#c9b78f" stroke-width="1.100"/><path d="M-9 -.5L-14 0M9 -.5L15 0" stroke="#c5c8d2" stroke-width=".5" stroke-dasharray=".9 .35"/></g>
+</g>
+<text class="c" x="1290" y="929" font-size="14" font-weight="600">Hunter</text><text class="m c" x="1290" y="947" font-size="13">1.8</text>
+<text class="c" x="1362" y="929" font-size="14" font-weight="600">Eyas</text><text class="m c" x="1362" y="947" font-size="13">1.3</text>
+<text class="c" x="1465" y="929" font-size="14" font-weight="600">Tapped</text><text class="m c" x="1465" y="947" font-size="13">2.8, 5.5 long</text>
+<text class="c" x="1605" y="929" font-size="14" font-weight="600">Beater</text><text class="m c" x="1605" y="947" font-size="13">4.4, 8 long</text>
+<text class="c" x="1915" y="929" font-size="14" font-weight="600">The Broodmother</text><text class="m c" x="1915" y="947" font-size="13">9 at the shoulder, 15 to the wings, 38 long</text>
+<text class="t" x="1255" y="1004" font-size="21">One rule: her body stays within 40 of every bollard whose chain still holds</text>
+<g transform="translate(1341 1120) scale(1.950)"><g clip-path="url(#ar)"><rect x="-42" y="-42" width="84" height="84" fill="#3d3e46"/>
+<g clip-path="url(#ne56)"><g clip-path="url(#nw56)"><g clip-path="url(#sw56)"><g clip-path="url(#se56)"><rect x="-42" y="-42" width="84" height="84" fill="#7a3038"/></g></g></g></g>
+<g clip-path="url(#ne40)"><g clip-path="url(#nw40)"><g clip-path="url(#sw40)"><g clip-path="url(#se40)"><rect x="-42" y="-42" width="84" height="84" fill="#d9363e"/></g></g></g></g>
+</g><polygon points="-30,-42 30,-42 42,-30 42,30 30,42 -30,42 -42,30 -42,-30" fill="none" stroke="#8b8895" stroke-width="1"/><rect x="-20" y="-46" width="40" height="3.500" fill="#ffcfa8"/>
+<path d="M26 -26L0 0" stroke="#e6e8f0" stroke-width=".9" stroke-dasharray="3 1.500"/><circle cx="26" cy="-26" r="3.400" fill="#d5d3de"/>
+<path d="M-26 -26L0 0" stroke="#e6e8f0" stroke-width=".9" stroke-dasharray="3 1.500"/><circle cx="-26" cy="-26" r="3.400" fill="#d5d3de"/>
+<path d="M-26 26L0 0" stroke="#e6e8f0" stroke-width=".9" stroke-dasharray="3 1.500"/><circle cx="-26" cy="26" r="3.400" fill="#d5d3de"/>
+<path d="M26 26L0 0" stroke="#e6e8f0" stroke-width=".9" stroke-dasharray="3 1.500"/><circle cx="26" cy="26" r="3.400" fill="#d5d3de"/>
+</g><text class="c" x="1341" y="1224" font-size="15" font-weight="600">four chains</text><text class="m c" x="1341" y="1243" font-size="13">100 to 88%</text>
+<g transform="translate(1530 1120) scale(1.950)"><g clip-path="url(#ar)"><rect x="-42" y="-42" width="84" height="84" fill="#3d3e46"/>
+<g clip-path="url(#nw56)"><g clip-path="url(#sw56)"><g clip-path="url(#se56)"><rect x="-42" y="-42" width="84" height="84" fill="#7a3038"/></g></g></g>
+<g clip-path="url(#nw40)"><g clip-path="url(#sw40)"><g clip-path="url(#se40)"><rect x="-42" y="-42" width="84" height="84" fill="#d9363e"/></g></g></g>
+</g><polygon points="-30,-42 30,-42 42,-30 42,30 30,42 -30,42 -42,30 -42,-30" fill="none" stroke="#8b8895" stroke-width="1"/><rect x="-20" y="-46" width="40" height="3.500" fill="#ffcfa8"/>
+<circle cx="26" cy="-26" r="3" fill="#24242c" stroke="#a9a6b4" stroke-width="1"/>
+<path d="M-26 -26L0 0" stroke="#e6e8f0" stroke-width=".9" stroke-dasharray="3 1.500"/><circle cx="-26" cy="-26" r="3.400" fill="#d5d3de"/>
+<path d="M-26 26L0 0" stroke="#e6e8f0" stroke-width=".9" stroke-dasharray="3 1.500"/><circle cx="-26" cy="26" r="3.400" fill="#d5d3de"/>
+<path d="M26 26L0 0" stroke="#e6e8f0" stroke-width=".9" stroke-dasharray="3 1.500"/><circle cx="26" cy="26" r="3.400" fill="#d5d3de"/>
+</g><text class="c" x="1530" y="1224" font-size="15" font-weight="600">three</text><text class="m c" x="1530" y="1243" font-size="13">to 76%</text>
+<g transform="translate(1720 1120) scale(1.950)"><g clip-path="url(#ar)"><rect x="-42" y="-42" width="84" height="84" fill="#3d3e46"/>
+<g clip-path="url(#sw56)"><g clip-path="url(#se56)"><rect x="-42" y="-42" width="84" height="84" fill="#7a3038"/></g></g>
+<g clip-path="url(#sw40)"><g clip-path="url(#se40)"><rect x="-42" y="-42" width="84" height="84" fill="#d9363e"/></g></g>
+</g><polygon points="-30,-42 30,-42 42,-30 42,30 30,42 -30,42 -42,30 -42,-30" fill="none" stroke="#8b8895" stroke-width="1"/><rect x="-20" y="-46" width="40" height="3.500" fill="#ffcfa8"/>
+<circle cx="26" cy="-26" r="3" fill="#24242c" stroke="#a9a6b4" stroke-width="1"/>
+<circle cx="-26" cy="-26" r="3" fill="#24242c" stroke="#a9a6b4" stroke-width="1"/>
+<path d="M-26 26L0 0" stroke="#e6e8f0" stroke-width=".9" stroke-dasharray="3 1.500"/><circle cx="-26" cy="26" r="3.400" fill="#d5d3de"/>
+<path d="M26 26L0 0" stroke="#e6e8f0" stroke-width=".9" stroke-dasharray="3 1.500"/><circle cx="26" cy="26" r="3.400" fill="#d5d3de"/>
+</g><text class="c" x="1720" y="1224" font-size="15" font-weight="600">two</text><text class="m c" x="1720" y="1243" font-size="13">to 64%</text>
+<g transform="translate(1909 1120) scale(1.950)"><g clip-path="url(#ar)"><rect x="-42" y="-42" width="84" height="84" fill="#3d3e46"/>
+<g clip-path="url(#se56)"><rect x="-42" y="-42" width="84" height="84" fill="#7a3038"/></g>
+<g clip-path="url(#se40)"><rect x="-42" y="-42" width="84" height="84" fill="#d9363e"/></g>
+</g><polygon points="-30,-42 30,-42 42,-30 42,30 30,42 -30,42 -42,30 -42,-30" fill="none" stroke="#8b8895" stroke-width="1"/><rect x="-20" y="-46" width="40" height="3.500" fill="#ffcfa8"/>
+<circle cx="26" cy="-26" r="3" fill="#24242c" stroke="#a9a6b4" stroke-width="1"/>
+<circle cx="-26" cy="-26" r="3" fill="#24242c" stroke="#a9a6b4" stroke-width="1"/>
+<circle cx="-26" cy="26" r="3" fill="#24242c" stroke="#a9a6b4" stroke-width="1"/>
+<path d="M26 26L0 0" stroke="#e6e8f0" stroke-width=".9" stroke-dasharray="3 1.500"/><circle cx="26" cy="26" r="3.400" fill="#d5d3de"/>
+</g><text class="c" x="1909" y="1224" font-size="15" font-weight="600">one</text><text class="m c" x="1909" y="1243" font-size="13">to 50%</text>
+<g transform="translate(2098 1120) scale(1.950)"><g clip-path="url(#ar)"><rect x="-42" y="-42" width="84" height="84" fill="#3d3e46"/>
+<rect x="-42" y="-42" width="84" height="84" fill="#7a3038"/>
+<rect x="-42" y="-42" width="84" height="84" fill="#d9363e"/>
+</g><polygon points="-30,-42 30,-42 42,-30 42,30 30,42 -30,42 -42,30 -42,-30" fill="none" stroke="#8b8895" stroke-width="1"/><rect x="-20" y="-46" width="40" height="3.500" fill="#ffcfa8"/>
+<circle cx="26" cy="-26" r="3" fill="#24242c" stroke="#a9a6b4" stroke-width="1"/>
+<circle cx="-26" cy="-26" r="3" fill="#24242c" stroke="#a9a6b4" stroke-width="1"/>
+<circle cx="-26" cy="26" r="3" fill="#24242c" stroke="#a9a6b4" stroke-width="1"/>
+<circle cx="26" cy="26" r="3" fill="#24242c" stroke="#a9a6b4" stroke-width="1"/>
+</g><text class="c" x="2098" y="1224" font-size="15" font-weight="600">none</text><text class="m c" x="2098" y="1243" font-size="13">the moment, then loose</text>
+<g font-size="14"><rect x="1255" y="1262" width="16" height="16" fill="#d9363e"/><text x="1279" y="1275">where her body can go</text><rect x="1455" y="1262" width="16" height="16" fill="#7a3038"/><text x="1479" y="1275">where her jaws can reach</text><rect x="1675" y="1262" width="16" height="16" fill="#3d3e46"/><text x="1699" y="1275">safe</text><rect x="1755" y="1266" width="26" height="7" fill="#ffcfa8"/><text x="1789" y="1275">the eggs: out of her reach while one chain holds</text></g>
+<text class="t" x="1255" y="1330" font-size="21">Hoard Fury, reshaped: the line</text>
+<rect x="1255" y="1346" width="250" height="34" fill="#4b2a78"/><text class="c" x="1380" y="1368" font-size="14" font-weight="600">on the line: tied to 14 blocks</text>
+<path d="M1505 1363L1545 1363" stroke="#d5d3de" stroke-width="2"/>
+<rect x="1545" y="1346" width="640" height="34" fill="#8c2a32"/><text class="c" x="1865" y="1368" font-size="14" font-weight="600">half health, it tears loose: furious, blows a quarter heavier</text>
+<path d="M1380 1380V1407H1545" stroke="#4fd0ff" stroke-width="2" fill="none"/><circle cx="1380" cy="1407" r="7" fill="#4fd0ff"/>
+<rect x="1545" y="1390" width="250" height="34" fill="#2b7a78"/><text class="c" x="1670" y="1412" font-size="14" font-weight="600">tap shut: dazed for 3 seconds</text>
+<rect x="1795" y="1390" width="390" height="34" fill="#45444f"/><text class="c" x="1990" y="1412" font-size="14" font-weight="600">loose, and not furious</text>
+<text x="1255" y="1452" font-size="15">Shut one of the Broodmother's taps and she stands still for 4 seconds and looks at the hunter.</text>
+<text class="t" x="1255" y="1504" font-size="21">Her left forefoot</text>
+<rect x="1255" y="1520" width="300" height="150" rx="6" fill="#14151b"/>
+<g stroke="#d5d3de" stroke-width="7" stroke-linecap="round"><path d="M1370 1545V1635M1340 1545V1635M1280 1545V1635"/><path d="M1310 1545V1588" stroke="#f0c14b"/></g>
+<text x="1400" y="1566" font-size="14">third claw broken,</text><text x="1400" y="1585" font-size="14">as on the sill of floor 4</text><text class="m" x="1400" y="1614" font-size="13">1.8 blocks apart</text>
+<text class="m" x="1268" y="1660" font-size="13">outside</text><text class="m" x="1350" y="1660" font-size="13">inside</text>
+<text class="t" x="1600" y="1504" font-size="21">What the floor tells</text>
+<text x="1600" y="1538" font-size="15">Every groove runs toward the glass and stops thirteen blocks short.</text>
+<text x="1600" y="1562" font-size="15">The numbers on the young are the numbers of the four empty cradles.</text>
+<text x="1600" y="1586" font-size="15">The hung drakes turn their heads away when somebody comes.</text>
+<text x="1600" y="1610" font-size="15">Behind the sky there is rock.</text>
+<text class="m" x="1600" y="1660" font-size="14">Text: docs/floors/15-bleeding-pens.md</text>
+</svg>

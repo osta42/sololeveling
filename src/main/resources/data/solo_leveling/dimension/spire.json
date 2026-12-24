@@ -3,7 +3,7 @@
   "generator": {
     "type": "minecraft:flat",
     "settings": {
-      "biome": "minecraft:the_void",
+      "biome": "solo_leveling:descent",
       "layers": [],
       "lakes": false,
       "features": false,

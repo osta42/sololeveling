@@ -17,6 +17,7 @@ neoForge {
             type = 'gameTestServer' // a game-test server needs no EULA file
             gameDirectory = project.file('run/server')
             systemProperty 'sololeveling.selftest', 'true'
+            systemProperty 'sololeveling.samplefloor', 'true'
             loadedMods = [mods.solo_leveling]
         }
         // the balance pass's measuring run (BalanceSim): fights and skill casts at levels 10 to 300, report in docs/balance/measured.md
@@ -53,12 +54,14 @@ neoForge {
             systemProperty 'sololeveling.spireshots.wait', (project.findProperty('wait') ?: '300').toString()
             jvmArgument '-Xmx6G'
         }
-        // The descent's boss floors in pictures, and both bosses fought to the end; run/deep/screenshots/deep-*.png
+        // The descent's boss floors in pictures, and both bosses fought to the end; run/deep-fNN/screenshots/deep-*.png
         //   gradle --offline runDeepClient            (-Ponly=surgeon,patient,void,fight-10: just those)
         deepClient {
             client()
-            gameDirectory = project.file('run/deep')
+            // each choice of floors has its own folder, so two can run at once
+            gameDirectory = project.file('run/deep' + (project.hasProperty('only') ? '-' + project.property('only').toString().split(',')[0].take(3) : ''))
             systemProperty 'sololeveling.deepshots', 'true'
+            systemProperty 'sololeveling.samplefloor', project.hasProperty('sample').toString()
             systemProperty 'sololeveling.deepshots.only', (project.findProperty('only') ?: '').toString()
             loadedMods = [mods.solo_leveling]
             jvmArgument '-Xmx4G'

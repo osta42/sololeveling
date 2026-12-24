@@ -21,6 +21,8 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
  */
 public final class Halls {
    public static final int THEATRE = 1, CATHEDRAL = 2, VOID = 3;
+   /** The other floors that have a plan of their own ({@link FloorPlan}): this and their number. */
+   static final int FLOORS = 100;
    /** The y hunters stand at: one above the halls' floors (the shapes count their floor as -1). */
    static final int Y = 64;
    /** The Void lies this far south of the cathedral, out of sight. */
@@ -32,7 +34,7 @@ public final class Halls {
 
    /** The hall a floor is fought in, or 0. */
    public static int of(int floor) {
-      return floor == 10 ? THEATRE : floor == 20 ? CATHEDRAL : 0;
+      return floor == 10 ? THEATRE : floor == 20 ? CATHEDRAL : FloorPlan.of(floor) != null ? FLOORS + floor : 0;
    }
 
    // ---------------------------------------------------------------- what stands where
@@ -49,7 +51,7 @@ public final class Halls {
    }
 
    static Plan draw(int hall) {
-      SculptHalls shape = new SculptHalls();
+      SculptHalls shape = hall > FLOORS ? new FloorCanvas() : new SculptHalls();
       shape.blocksOnly = true;
       switch (hall) {
          case THEATRE -> {
@@ -60,7 +62,8 @@ public final class Halls {
             shape.cathedral(false);
             cathedral(shape);
          }
-         default -> shape.unmoored();
+         case VOID -> shape.unmoored();
+         default -> FloorPlan.of(hall - FLOORS).build((FloorCanvas)shape);
       }
       long[] keys = new long[shape.blocks.size()];
       int n = 0;
@@ -190,6 +193,10 @@ public final class Halls {
    }
 
    private static BlockState state(SculptHalls s, int x, int y, int z) {
+      BlockState exact = s instanceof FloorCanvas canvas ? canvas.exact(x, y, z) : null;
+      if (exact != null) {
+         return exact;
+      }
       Sculpt.Mat m = s.blocks.get(Sculpt.key(x, y, z));
       double p = Sculpt.hash(x, y * 7 + 3, z);
       Block block;
@@ -287,7 +294,7 @@ public final class Halls {
 
    /** The block a hall's shapes are counted from: hunters' feet at the middle of its floor. */
    static BlockPos middle(ServerLevel level, int hall) {
-      return new BlockPos(Pocket.centreX(level, hall == THEATRE ? 10 : 20), Y, hall == VOID ? VOID_Z : 0);
+      return new BlockPos(Pocket.centreX(level, hall > FLOORS ? hall - FLOORS : hall == THEATRE ? 10 : 20), Y, hall == VOID ? VOID_Z : 0);
    }
 
    /** Starts laying a hall, if it does not stand or is not being laid. */
@@ -332,13 +339,15 @@ public final class Halls {
          STANDING.remove(CATHEDRAL);
          STANDING.remove(VOID);
          JOBS.remove(VOID);
+      } else {
+         STANDING.remove(FLOORS + floor);
       }
    }
 
    /** Before a fight: what the last one broke is laid again, and the props stand where they belong. */
    static void ready(ServerLevel level, int floor) {
       int hall = of(floor);
-      if (hall == 0) {
+      if (hall == 0 || hall > FLOORS) {
          return;
       }
       BlockPos m = middle(level, hall);
@@ -376,6 +385,11 @@ public final class Halls {
       int hall = of(floor);
       finish(level, hall);
       BlockPos m = middle(level, hall);
+      if (hall > FLOORS) {
+         FloorPlan plan = FloorPlan.of(floor);
+         BoundingBox room = plan.room();
+         return new Pocket.Slot(floor, Pocket.Kind.HALL, room.moved(m.getX(), m.getY(), m.getZ()), m.offset(plan.entry()), m.offset(plan.heart()), List.of());
+      }
       if (hall == THEATRE) {
          return new Pocket.Slot(floor, Pocket.Kind.HALL, new BoundingBox(m.getX() - 66, m.getY() - 8, m.getZ() - 66, m.getX() + 66, m.getY() + 112, m.getZ() + 66),
             m.offset(0, 0, 49), m.offset(0, 0, -6), List.of());

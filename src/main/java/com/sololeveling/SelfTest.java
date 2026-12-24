@@ -235,7 +235,9 @@ public final class SelfTest {
       this.sealedGates(level, player, data);
       this.rings(level, player, data);
       this.spire(level, player, data);
+      FloorPlan.aside = true;
       this.floors(level, player, data);
+      FloorPlan.aside = false;
       this.party(level, player, data);
       this.families();
       this.camps(level, player);
@@ -1963,6 +1965,63 @@ public final class SelfTest {
       this.check("every twist has a name and a short line in the lang file", named);
    }
 
+   /** One line for the play-test sheet: a creature's name, number, level, health and blow, without the game's own limit of 1024 health. */
+   private static void sheet(int floor, java.util.Collection<net.minecraft.world.entity.Mob> met) {
+      java.util.Map<String, Integer> count = new java.util.LinkedHashMap<>();
+      java.util.Map<String, net.minecraft.world.entity.Mob> one = new java.util.HashMap<>();
+      for (net.minecraft.world.entity.Mob mob : met) {
+         String name = mob.getName().getString();
+         count.merge(name, 1, Integer::sum);
+         one.putIfAbsent(name, mob);
+      }
+      count.forEach((name, n) -> {
+         net.minecraft.world.entity.Mob mob = one.get(name);
+         var health = mob.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH);
+         double full = health.getBaseValue();
+         for (var m : health.getModifiers()) {
+            full = m.operation() == net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_VALUE ? full + m.amount() : full * (1.0 + m.amount());
+         }
+         LOG.info("[sololeveling selftest] sheet | {} | {} | {} | {} | {} | {} | {}%", floor, name, n, Mobs.level(mob), Math.round(full),
+            String.format(java.util.Locale.ROOT, "%.1f", mob.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE)), Math.round(Mobs.defence(Mobs.level(mob)) * 100.0));
+      });
+   }
+
+   /** Every floor with a plan of its own (docs/floors): its blocks, its creatures, and a fight won. */
+   private void plannedFloors(ServerLevel level, FakePlayer player) {
+      net.minecraft.server.MinecraftServer server = level.getServer();
+      int cleared = Floors.cleared(server);
+      for (FloorPlan plan : FloorPlan.all()) {
+         Floors.withdraw(player);
+         FloorCheck look = new FloorCheck(plan);
+         Floors.setCleared(server, plan.floor - 1);
+         boolean went = Floors.start(player, plan.floor);
+         java.util.List<net.minecraft.world.entity.Mob> mobs = went ? java.util.List.copyOf(Floors.mobs(player)) : java.util.List.of();
+         if (went) {
+            look.creatures(Floors.fightOn(plan.floor), mobs);
+         }
+         this.check("floor " + plan.floor + " keeps to the rules of the descent (" + look.count() + " blocks, " + mobs.size() + " creatures) " + look.faults, went && !mobs.isEmpty()
+            && look.faults.isEmpty());
+         java.util.List<String> stats = Floors.stats(player);
+         LOG.info("[sololeveling selftest] floor {}: {} blocks, {} creatures: {}", plan.floor, look.count(), mobs.size(), stats);
+         this.check("floor " + plan.floor + " lists its creatures for a play test: " + stats, !stats.isEmpty() && stats.stream().noneMatch(l -> l.contains("NaN")));
+         // struck down as they come, whatever is still owed must come and the floor must end
+         java.util.Set<net.minecraft.world.entity.Mob> met = new java.util.LinkedHashSet<>();
+         for (int i = 0; i < 6000 && went && Floors.cleared(server) < plan.floor; i++) {
+            met.addAll(Floors.mobs(player));
+            for (net.minecraft.world.entity.Mob mob : java.util.List.copyOf(Floors.mobs(player))) {
+               mob.discard();
+            }
+            Floors.fightOn(plan.floor).tick();
+            Floors.stepNow(player);
+         }
+         this.check("floor " + plan.floor + " is won when all that hold it are down", Floors.cleared(server) == plan.floor);
+         sheet(plan.floor, met);
+         Floors.withdraw(player);
+         Floors.wipeEmpty(server, true);
+      }
+      Floors.setCleared(server, cleared);
+   }
+
    private void floors(ServerLevel level, FakePlayer player, PlayerData data) {
       net.minecraft.server.MinecraftServer server = level.getServer();
       this.landscapes(level);
@@ -2084,6 +2143,8 @@ public final class SelfTest {
       player.getInventory().clearContent();
       player.removeAllEffects();
       player.setHealth(player.getMaxHealth());
+      FloorPlan.aside = false;
+      this.plannedFloors(level, player);
       data.time("descent.mine", 0L);
       Floors.setCleared(server, 0);
       spire.clear();

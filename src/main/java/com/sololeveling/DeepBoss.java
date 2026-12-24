@@ -65,8 +65,10 @@ public abstract class DeepBoss extends Monster {
 
    protected DeepBoss(EntityType<? extends DeepBoss> type, Level level, BossEvent.BossBarColor colour) {
       super(type, level);
-      this.bar = new ServerBossEvent(this.getDisplayName(), colour, BossEvent.BossBarOverlay.PROGRESS);
-      this.bar.setDarkenScreen(false);
+      this.bar = colour == null ? null : new ServerBossEvent(this.getDisplayName(), colour, BossEvent.BossBarOverlay.PROGRESS);
+      if (this.bar != null) {
+         this.bar.setDarkenScreen(false);
+      }
       this.xpReward = 0;
       this.setPersistenceRequired();
    }
@@ -159,8 +161,10 @@ public abstract class DeepBoss extends Monster {
          this.home = this.findHome(level);
       }
       this.age++;
-      this.bar.setProgress(this.getHealth() / this.getMaxHealth());
-      this.bar.setName(this.getDisplayName());
+      if (this.bar != null) {
+         this.bar.setProgress(this.getHealth() / this.getMaxHealth());
+         this.bar.setName(this.getDisplayName());
+      }
       this.land(level);
       this.burn(level);
       this.always(level);
@@ -194,7 +198,7 @@ public abstract class DeepBoss extends Monster {
    private BlockPos findHome(ServerLevel level) {
       int floor = Pocket.is(level) ? Pocket.floorAt(level, this.blockPosition().getX()) : 0;
       int hall = Halls.of(floor);
-      return hall != 0 && Halls.stands(hall) && Math.abs(this.getZ()) < 80 ? Halls.middle(level, hall) : this.blockPosition();
+      return hall != 0 && Halls.stands(hall) && Math.abs(this.getZ()) < 125 ? Halls.middle(level, hall) : this.blockPosition();
    }
 
    /** The attack is over; the next may come after this many ticks. */
@@ -205,7 +209,7 @@ public abstract class DeepBoss extends Monster {
 
    @Override
    public void setHealth(float health) {
-      if (this.bar != null && !this.ending && !this.level().isClientSide && health < this.getHealth()) {
+      if (this.home != null && !this.ending && !this.level().isClientSide && health < this.getHealth()) {
          health = Math.max(health, this.floorHealth());
       }
       super.setHealth(health);
@@ -215,10 +219,25 @@ public abstract class DeepBoss extends Monster {
    public boolean hurt(DamageSource source, float amount) {
       if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
          this.ending = true;
-      } else if (this.act() == SLEEP || this.act() == WAKE || source.getEntity() == null) {
+      } else if (this.untouched(source)) {
          return false;
       }
       return super.hurt(source, amount);
+   }
+
+   /** What cannot hurt it now. */
+   protected boolean untouched(DamageSource source) {
+      return this.act() == SLEEP || this.act() == WAKE || source.getEntity() == null;
+   }
+
+   /** Of common size: it can be pushed about and poisoned, as a boss cannot. */
+   protected boolean small() {
+      return false;
+   }
+
+   /** Ticks its death is played for. */
+   protected int dying() {
+      return 60;
    }
 
    // ---------------------------------------------------------------- hunters
@@ -265,6 +284,10 @@ public abstract class DeepBoss extends Monster {
    protected float off(ServerPlayer player) {
       float to = (float)Math.toDegrees(Mth.atan2(player.getZ() - this.getZ(), player.getX() - this.getX())) - 90.0F;
       return Math.abs(Mth.wrapDegrees(to - this.getYRot()));
+   }
+
+   /** This hunter has just parried a blow of this creature. */
+   protected void parried(ServerPlayer player) {
    }
 
    /** A weapon's blow at everyone in reach before the boss. It can be parried. */
@@ -397,13 +420,17 @@ public abstract class DeepBoss extends Monster {
    @Override
    public void startSeenByPlayer(ServerPlayer player) {
       super.startSeenByPlayer(player);
-      this.bar.addPlayer(player);
+      if (this.bar != null) {
+         this.bar.addPlayer(player);
+      }
    }
 
    @Override
    public void stopSeenByPlayer(ServerPlayer player) {
       super.stopSeenByPlayer(player);
-      this.bar.removePlayer(player);
+      if (this.bar != null) {
+         this.bar.removePlayer(player);
+      }
    }
 
    @Override
@@ -415,7 +442,7 @@ public abstract class DeepBoss extends Monster {
       if (this.deathTime % 5 == 0) {
          Fx.shards(level, this.getX(), this.getY() + this.getBbHeight() * 0.5, this.getZ(), 24, 1.2, 0.4, 0xC090FF);
       }
-      if (this.deathTime >= 60) {
+      if (this.deathTime >= this.dying()) {
          this.remove(RemovalReason.KILLED);
       }
    }
@@ -436,16 +463,19 @@ public abstract class DeepBoss extends Monster {
 
    @Override
    public boolean isPushable() {
-      return false;
+      return this.small() && super.isPushable();
    }
 
    @Override
    protected void doPush(net.minecraft.world.entity.Entity entity) {
+      if (this.small()) {
+         super.doPush(entity);
+      }
    }
 
    @Override
    public boolean canBeAffected(net.minecraft.world.effect.MobEffectInstance effect) {
-      return false;
+      return this.small() && super.canBeAffected(effect);
    }
 
    @Override

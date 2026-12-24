@@ -1,0 +1,10 @@
+{
+  "entity.solo_leveling.f08_cutting": "Cutting",
+  "entity.solo_leveling.f08_espalier": "Espalier",
+  "entity.solo_leveling.f08_heliotrope": "Heliotrope",
+  "entity.solo_leveling.f08_cloche": "Cloche",
+  "floor08.twist": "Sunlit Mending",
+  "floor08.twist.desc": "Monsters mend in sunlight. Put it out.",
+  "floor08.dusk": "The sun is setting.",
+  "floor08.dawn": "It is day in the garden."
+}

@@ -58,6 +58,12 @@ final class LiftView {
          hand = depth;
       }
       DeepArt.ready("dial", "gate", "winch", "car");
+      com.sololeveling.FloorPlan plan = phase == SINKING ? com.sololeveling.FloorPlan.of(floor) : null;
+      if (plan != null) {
+         for (String shape : plan.shapes()) {
+            DeepArt.ready("f" + com.sololeveling.FloorPlan.two(floor) + "/" + shape);
+         }
+      }
       if (phase == SINKING && floor == 10) {
          DeepArt.ready("theatre", "surgeon", "strike");
       } else if (phase == SINKING && floor == 20) {

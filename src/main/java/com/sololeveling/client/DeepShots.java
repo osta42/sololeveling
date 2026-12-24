@@ -103,7 +103,29 @@ public final class DeepShots {
       new Shot("fight-10", -10, player -> DeepTrial.fight(player, 10)),
       new Shot("fight-20-before", 60, DeepTrial::leave),
       new Shot("fight-20", -20, player -> DeepTrial.fight(player, 20))};
-   private static final Shot[] SHOTS = Arrays.stream(ALL).filter(s -> Arrays.stream(ONLY.split(",")).anyMatch(s.name::startsWith)).toArray(Shot[]::new);
+   private static final Shot[] SHOTS = java.util.stream.Stream.concat(Arrays.stream(ALL).filter(s -> Arrays.stream(ONLY.split(",")).anyMatch(s.name::startsWith)),
+      floors().stream()).toArray(Shot[]::new);
+
+   /** The floors with a plan of their own, when asked for by number: -Ponly=f03 for all of it, f03-views or f03-fight for half. */
+   private static java.util.List<Shot> floors() {
+      java.util.List<Shot> all = new java.util.ArrayList<>();
+      java.util.List<String> asked = Arrays.asList(ONLY.split(","));
+      for (com.sololeveling.FloorPlan plan : com.sololeveling.FloorPlan.all()) {
+         String id = "f" + com.sololeveling.FloorPlan.two(plan.floor);
+         if (asked.contains(id) || asked.contains(id + "-views")) {
+            all.add(new Shot(id + "-0-before", 40, DeepTrial::leave));
+            all.add(new Shot(id + "-0", 100, player -> DeepTrial.enter(player, plan.floor)));
+            for (com.sololeveling.FloorPlan.View view : plan.views()) {
+               all.add(new Shot(id + "-" + view.name(), view.after(), player -> DeepTrial.view(player, plan, view)));
+            }
+         }
+         if (asked.contains(id) || asked.contains(id + "-fight")) {
+            all.add(new Shot(id + "-1-before", 60, DeepTrial::leave));
+            all.add(new Shot(id + "-fight", -plan.floor, player -> DeepTrial.fight(player, plan.floor)));
+         }
+      }
+      return all;
+   }
 
    private boolean started, done;
    private int title, ticks, i, t;

@@ -22,7 +22,12 @@ public final class DeepTrial {
    private static final Logger LOG = LogUtils.getLogger();
    public static final String P = "[solo_leveling deep] ";
    private static final Map<String, Integer> SEEN = new HashMap<>();
+   /** Creatures left for later because no blow counted, by how often; and the tick of the last blow that did. */
+   private static final Map<Integer, Integer> LEFT = new HashMap<>();
+   private static int struck;
    private static DeepBoss foe;
+   /** The floor is held by many, one after the other, not by one boss. */
+   private static boolean crowd;
    private static int hits, act, form, flags, ticks, taken;
    private static float health, heaviest;
    private static int floor;
@@ -111,6 +116,25 @@ public final class DeepTrial {
       }
    }
 
+   /** One of a floor's own views ({@link FloorPlan#views}). */
+   public static void view(ServerPlayer player, FloorPlan plan, FloorPlan.View view) {
+      look(player, Halls.FLOORS + plan.floor, view.x(), view.y(), view.z(), view.yaw(), view.pitch());
+      if (view.act() < 0) {
+         return;
+      }
+      double a = Math.toRadians(view.yaw());
+      for (net.minecraft.world.entity.Mob mob : Floors.mobs(player)) {
+         if (mob instanceof FloorMob one && one.getType().builtInRegistryHolder().key().location().getPath().endsWith("_" + view.creature().replaceFirst("^f\\d+_", ""))) {
+            one.moveTo(player.getX() - Math.sin(a) * 6.0, player.getY(), player.getZ() + Math.cos(a) * 6.0, view.yaw() + 180.0F, 0.0F);
+            one.yBodyRot = view.yaw() + 180.0F;
+            one.setYHeadRot(view.yaw() + 180.0F);
+            one.show(view.act());
+            return;
+         }
+      }
+      LOG.error(P + "no {} on floor {}", view.creature(), plan.floor);
+   }
+
    // ---------------------------------------------------------------- a whole fight
 
    /** The hunter of the trial cannot fall: their blows are written down instead. */
@@ -132,8 +156,11 @@ public final class DeepTrial {
       heaviest = 0;
       enter(player, floor);
       player.setGameMode(GameType.SURVIVAL);
+      crowd = FloorPlan.of(floor) != null;
       foe = Floors.mobs(player).stream().filter(DeepBoss.class::isInstance).map(DeepBoss.class::cast).findFirst().orElse(null);
       SEEN.clear();
+      LEFT.clear();
+      struck = 0;
       ticks = hits = act = form = flags = taken = 0;
       health = foe == null ? 0 : foe.getHealth();
       LOG.info(P + "fight on floor {} against {} with {} health", floor, foe, health);
@@ -141,7 +168,22 @@ public final class DeepTrial {
 
    /** One tick of the fight. True when it is over. */
    public static boolean step(ServerPlayer player) {
-      if (foe == null || foe.isRemoved() || ++ticks > 20 * 240) {
+      if (crowd && Floors.cleared(player) < floor && (foe == null || !foe.isAlive())) {
+         // the next nearest; none for a moment while more are on their way
+         DeepBoss next = Floors.mobs(player).stream().filter(m -> m instanceof DeepBoss && m.isAlive()).map(DeepBoss.class::cast)
+            .min(java.util.Comparator.<DeepBoss>comparingInt(m -> LEFT.getOrDefault(m.getId(), 0)).thenComparingDouble(player::distanceToSqr)).orElse(null);
+         if (next == null) {
+            if (++ticks < 20 * 600) {
+               return false;
+            }
+         } else {
+            foe = next;
+            health = foe.getHealth();
+            struck = ticks;
+            LOG.info(P + "t{} turns to {} with {} health, {} left", ticks, foe.getType().getDescriptionId(), health, Floors.mobs(player).size());
+         }
+      }
+      if (foe == null || !crowd && foe.isRemoved() || ++ticks > 20 * (crowd ? 600 : 240) || crowd && Floors.cleared(player) >= floor) {
          LOG.info(P + "RESULT {} after {} ticks: {} blows struck, {} taken; seen {}; cleared {}", Floors.cleared(player) >= floor ? "WON" : "NOT WON",
             ticks, hits, taken + " (the heaviest " + heaviest + ")", new java.util.TreeMap<>(SEEN), Floors.cleared(player));
          foe = null;
@@ -163,6 +205,15 @@ public final class DeepTrial {
       if (now != flags) {
          LOG.info(P + "t{} flags {} -> {}", ticks, Integer.toBinaryString(flags), Integer.toBinaryString(now));
          flags = now;
+      }
+      if (foe.getHealth() < health) {
+         struck = ticks;
+      } else if (crowd && ticks - struck > 160) {
+         // no blow counts yet: some sleep until the others are down
+         LOG.info(P + "t{} leaves {} for now, in act {}", ticks, foe.getType().getDescriptionId(), foe.act());
+         LEFT.merge(foe.getId(), 1, Integer::sum);
+         foe = null;
+         return false;
       }
       if (foe.getHealth() > health + 0.5F) {
          LOG.info(P + "t{} healed {} -> {}", ticks, health, foe.getHealth());
@@ -189,7 +240,7 @@ public final class DeepTrial {
       double a = ticks * 0.02, r = risen ? 5.5 : 3.4;
       stand(player, risen ? new Vec3(foe.getX() + Math.sin(a) * 2, foe.getY(), foe.getZ() + r) : new Vec3(foe.getX() + Math.sin(a) * r, foe.getY(), foe.getZ() + Math.cos(a) * r), foe.position());
       foe.invulnerableTime = 0;
-      if (foe.hurt(level.damageSources().playerAttack(player), foe.getMaxHealth() * (risen ? 0.02F : 0.012F))) {
+      if (foe.hurt(level.damageSources().playerAttack(player), foe.getMaxHealth() * (crowd ? 0.08F : risen ? 0.02F : 0.012F))) {
          hits++;
       }
       return false;

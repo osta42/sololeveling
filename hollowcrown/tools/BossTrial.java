@@ -48,6 +48,7 @@ public final class BossTrial {
 
    /** A short run (the views file has "short" in its name): only a boss off its ground, and Peaceful. */
    private static final boolean SHORT = System.getProperty("hollowcrown.shots.views", "").contains("short"), DEEP = System.getProperty("hollowcrown.shots.views", "").contains("deep"), LIFT = DEEP || System.getProperty("hollowcrown.shots.views", "").contains("lift");
+   private static int slow;
    private static final Case[] CASES = LIFT ? new Case[0] : SHORT ? new Case[] {new Case(0, 2, 0, false), new Case(5, -1, 0, false)} : new Case[] {new Case(0, 0, 1, false), new Case(0, 1, 2, true), new Case(0, 2, 0, false), new Case(0, 3, 0, true),
          new Case(1, -1, 1, false), new Case(2, -1, 2, false), new Case(3, -1, 1, false), new Case(4, -1, 2, false), new Case(5, -1, 1, false)};
    private static int at = -1, step, t, wait, failures, hits, y;
@@ -712,8 +713,24 @@ public final class BossTrial {
             }
             if (t == 40) {
                shoot("floor-out");
-               for (Mob mob : player.serverLevel().getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(200))) {
-                  mob.hurt(player.damageSources().genericKill(), 1.0E9F);
+            }
+            // the floor's creatures are any of a family: some shrug off a blow, rise again or take long to die
+            if (t >= 40 && t < 100 && slow < 900 && floors("cleared", player) < 1) {
+               if (t % 20 == 0) {
+                  for (Mob mob : player.serverLevel().getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(200))) {
+                     if (slow > 0) {
+                        HollowCrown.LOG.info("[boss trial] lift: after {} ticks still there: {} health {} of {}, alive {}, invulnerable {}, at {}", slow, mob.getType(), mob.getHealth(),
+                           mob.getMaxHealth(), mob.isAlive(), mob.isInvulnerable(), mob.blockPosition());
+                     }
+                     if (slow > 100) {
+                        mob.setHealth(1); // some creatures of the pack let no blow count for more than a little
+                     }
+                     mob.hurt(player.damageSources().genericKill(), 1.0E9F);
+                  }
+               }
+               slow++;
+               if (t == 99) {
+                  t = 79;
                }
             }
             if (t == 100) {

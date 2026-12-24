@@ -114,6 +114,8 @@ public final class Floors {
       /** Hunters who fell and are watching. */
       final Map<UUID, ServerPlayer> fallen = new LinkedHashMap<>();
       final List<Mob> mobs = new ArrayList<>();
+      /** The fight on a floor with a plan of its own, else null. */
+      FloorStage stage;
       int state = FIGHT;
       long until;
 
@@ -195,7 +197,8 @@ public final class Floors {
 
    /** Everything the System puts on a floor: the boss alone, the elite and its garrison, or the floor's creatures. */
    public static int enemies(int floor) {
-      return guardian(floor) ? 1 : elite(floor) ? count(floor) + 1 : count(floor);
+      FloorPlan plan = FloorPlan.of(floor);
+      return plan != null ? plan.enemies() : guardian(floor) ? 1 : elite(floor) ? count(floor) + 1 : count(floor);
    }
 
    /** XP for a hunter's first clear of a floor: half a level, a whole one for an elite, three for floor 10, five for the last. */
@@ -337,11 +340,21 @@ public final class Floors {
       for (ServerPlayer player : instance.everyone()) {
          PlayerData data = Sys.data(player);
          data.num("spire.now", instance.floor);
-         data.num("spire.left", instance.mobs.size());
+         data.num("spire.left", left(instance));
          data.num("spire.rest", instance.state == CLEARED ? 1 : 0);
          data.time("spire.until", instance.until);
          player.syncData(SoloLeveling.DATA);
       }
+   }
+
+   /** The fight going on on a floor with a plan of its own, or null. */
+   static FloorStage fightOn(int floor) {
+      Instance instance = INSTANCES.get(floor);
+      return instance == null ? null : instance.stage;
+   }
+
+   private static int left(Instance instance) {
+      return instance.mobs.size() + (instance.stage == null ? 0 : instance.stage.owed());
    }
 
    private static void unpublish(ServerPlayer player) {
@@ -367,6 +380,15 @@ public final class Floors {
       level.sendParticles(ParticleTypes.REVERSE_PORTAL, mob.getX(), mob.getY() + 1.0, mob.getZ(), 30, 0.3, 0.8, 0.3, 0.05);
       instance.mobs.add(mob);
       return mob;
+   }
+
+   /** Makes a creature one of the floor's, at its level, and lets it into the world where it stands. */
+   static void settle(ServerLevel level, Mob mob, int floor) {
+      mob.finalizeSpawn(level, level.getCurrentDifficultyAt(mob.blockPosition()), MobSpawnType.EVENT, null);
+      mob.getPersistentData().putBoolean(TAG, true);
+      mob.setPersistenceRequired();
+      level.addFreshEntity(mob);
+      Mobs.setLevel(mob, mobLevel(floor));
    }
 
    /** A creature of the floor's family, or of the old gate pools while the family has none in this game. */
@@ -412,6 +434,17 @@ public final class Floors {
       Boss boss = boss(floor);
       hold(level, centre);
       Halls.ready(level, floor);
+      if (instance.stage != null) {
+         instance.stage.end();
+         instance.stage = null;
+      }
+      FloorPlan plan = FloorPlan.of(floor);
+      if (plan != null) {
+         instance.stage = new FloorStage(level, plan, Halls.middle(level, Halls.of(floor)), instance.mobs, () -> List.copyOf(instance.hunters.values()));
+         plan.begin(instance.stage);
+         publish(instance);
+         return;
+      }
       if (boss != null) {
          EntityType<?> type = boss.type();
          Mob lord = null;
@@ -634,6 +667,10 @@ public final class Floors {
          mob.discard();
       }
       instance.mobs.clear();
+      if (instance.stage != null) {
+         instance.stage.end();
+         instance.stage = null;
+      }
       EMPTY.put(instance.floor, server.overworld().getGameTime());
    }
 
@@ -762,6 +799,10 @@ public final class Floors {
          progress.setDirty();
       }
       instance.state = CLEARED;
+      if (instance.stage != null) {
+         instance.stage.won = true;
+         instance.stage.plan.won(instance.stage);
+      }
       int rest = guardian(floor) ? REST_BOSS : REST;
       if (Ride.waits(level, floor)) {
          // the car stands there: nobody is thrown out before they have looked round
@@ -908,12 +949,12 @@ public final class Floors {
       }
       for (ServerPlayer player : instance.everyone()) {
          PlayerData data = Sys.data(player);
-         if (data.num("spire.left") != instance.mobs.size() || data.num("spire.now") != instance.floor) {
+         if (data.num("spire.left") != left(instance) || data.num("spire.now") != instance.floor) {
             publish(instance);
             break;
          }
       }
-      if (instance.mobs.isEmpty()) {
+      if (left(instance) == 0) {
          clear(instance, level);
       }
    }
@@ -960,6 +1001,31 @@ public final class Floors {
       return instance == null ? List.of() : List.copyOf(instance.mobs);
    }
 
+   /**
+    * For /system spire stats (play tests): what holds the player's floor, one line for each kind of creature. Attack is
+    * its plain blow with its level counted in, before the hunter's armour; single attacks multiply it.
+    */
+   static List<String> stats(ServerPlayer player) {
+      java.util.Map<String, Integer> count = new java.util.LinkedHashMap<>();
+      java.util.Map<String, Mob> one = new HashMap<>();
+      for (Mob mob : mobs(player)) {
+         if (mob.isAlive()) {
+            String key = mob.getName().getString();
+            count.merge(key, 1, Integer::sum);
+            one.putIfAbsent(key, mob);
+         }
+      }
+      List<String> lines = new ArrayList<>();
+      count.forEach((name, n) -> {
+         Mob mob = one.get(name);
+         var blow = mob.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE);
+         int level = Mobs.level(mob);
+         lines.add(String.format(java.util.Locale.ROOT, "%d x %s: level %d, health %,.0f of %,.0f, attack %.1f, defence %.0f%%, armour %.0f", n, name, level,
+            mob.getHealth(), mob.getMaxHealth(), blow == null ? 0.0 : blow.getValue(), Mobs.defence(level) * 100.0, (double)mob.getArmorValue()));
+      });
+      return lines;
+   }
+
    /** The place built for a floor, or null (tests). */
    static Pocket.Slot slot(int floor) {
       return BUILT.get(floor);
@@ -1003,6 +1069,11 @@ public final class Floors {
       MinecraftServer server = event.getServer();
       Pocket.tick();
       Halls.tick();
+      for (Instance instance : List.copyOf(INSTANCES.values())) {
+         if (instance.stage != null) {
+            instance.stage.tick();
+         }
+      }
       if (server.getTickCount() % 10 == 0) {
          for (Instance instance : List.copyOf(INSTANCES.values())) {
             if (INSTANCES.get(instance.floor) == instance) {

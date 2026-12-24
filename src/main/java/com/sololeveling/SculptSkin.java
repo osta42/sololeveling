@@ -43,7 +43,7 @@ public final class SculptSkin {
    }
 
    public static SculptSkin of(String name) {
-      boolean hall = name.equals("theatre") || name.equals("cathedral") || name.equals("void");
+      boolean hall = name.equals("theatre") || name.equals("cathedral") || name.equals("void") || name.endsWith("/hall");
       return new SculptSkin(SculptProps.make(name), hall ? 48 : 96, hall ? 5 : 64);
    }
 
