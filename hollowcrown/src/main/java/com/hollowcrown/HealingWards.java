@@ -257,6 +257,8 @@ final class HealingWards {
       r.f(19, 5, 6, 22, 5, 7, "waxed_exposed_cut_copper_slab");
       r.f(20, 5, 7, 20, 8, 7, "waxed_weathered_cut_copper");
       r.f(6, 6, 7, 19, 6, 7, "lightning_rod w");
+      // the laundress kept her own things in the warm gap behind it
+      r.s(23, 1, 7, "chest n");
       for (int u : new int[] {7, 11, 15}) {
          // a tub under each tap
          r.f(u, 3, 7, u, 5, 7, "lightning_rod up");
@@ -441,6 +443,8 @@ final class HealingWards {
       r.s(22, 2, 3, "lily_pad");
       r.s(23, 2, 4, "lily_pad");
       r.s(20, 2, 5, "lily_pad");
+      // something was sunk under the lilies, behind the last column
+      r.s(22, 1, 2, "chest e waterlogged=true");
       r.s(23, 2, 1, "moss_carpet");
       r.s(22, 2, 1, "moss_carpet");
       r.s(23, 2, 7, "moss_carpet");
@@ -631,6 +635,8 @@ final class HealingWards {
       r.s(20, 2, 4, "iron_bars");
       r.s(15, 2, 16, "");
       r.s(16, 2, 15, "spruce_trapdoor");
+      // the best seat, right opposite the door: the surgeon's case stands on it, in sight of the whole floor
+      r.s(23, 3, 9, "chest e");
       // the walls above the tiers: pale panels, piers between the windows carrying the roof
       r.lining("s", 4, 9, 0, 0, NONE, "light_gray_concrete");
       for (int u : new int[] {7, 13, 19}) {
@@ -837,6 +843,8 @@ final class HealingWards {
       }
       r.s(11, 2, 8, "white_stained_glass_pane");
       r.s(11, 1, 8, "white_stained_glass_pane");
+      // and what one of them hid behind it
+      r.s(12, 1, 8, "chest n");
       r.hang(8, 4, 6, "soul_lantern hang");
       r.s(14, 1, 1, "spruce_slab top");
       r.s(14, 2, 1, "white_candle 2 lit");
@@ -913,6 +921,8 @@ final class HealingWards {
       r.s(2, 2, 7, "white_candle 1 lit");
       r.s(4, 3, 7, "yellow_wall_banner n");
       r.s(7, 1, 6, "flower_pot");
+      // the toy chest, in the corner the watchers could not see
+      r.s(1, 1, 7, "chest n");
       // the second: every wall marked, the bed stood on end against the door side
       for (int u = 9; u <= 15; u++) {
          for (int h = 1; h <= 5; h++) {
