@@ -1,0 +1,19 @@
+{
+  "waste.wind_low": { "sounds": [ { "name": "minecraft:item/elytra/elytra_loop", "volume": 1.0 } ] },
+  "waste.wind_storm": { "sounds": [ { "name": "minecraft:item/elytra/elytra_loop", "volume": 1.0 } ] },
+  "waste.gust": {
+    "sounds": [
+      { "name": "minecraft:ambient/nether/soulsand_valley/wind1", "stream": true },
+      { "name": "minecraft:ambient/nether/soulsand_valley/wind2", "stream": true },
+      { "name": "minecraft:ambient/nether/soulsand_valley/wind3", "stream": true },
+      { "name": "minecraft:ambient/nether/soulsand_valley/wind4", "stream": true }
+    ]
+  },
+  "waste.hiss": {
+    "sounds": [
+      { "name": "minecraft:ambient/nether/soulsand_valley/sand1", "stream": true },
+      { "name": "minecraft:ambient/nether/soulsand_valley/sand2", "stream": true },
+      { "name": "minecraft:ambient/nether/soulsand_valley/sand3", "stream": true }
+    ]
+  }
+}

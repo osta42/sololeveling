@@ -9,7 +9,6 @@
     "water_fog_color": 3684408,
     "grass_color": 9143666,
     "foliage_color": 8353895,
-    "particle": { "options": { "type": "minecraft:white_ash" }, "probability": 0.035 },
     "mood_sound": { "sound": "minecraft:ambient.cave", "tick_delay": 6000, "block_search_extent": 8, "offset": 2.0 }
   },
   "spawners": {
