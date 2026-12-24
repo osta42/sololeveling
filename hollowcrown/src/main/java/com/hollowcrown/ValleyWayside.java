@@ -155,7 +155,19 @@ final class ValleyWayside {
       }
 
       /** A post with a board for each name, each on the side the path is read from, its arrow pointing the true way. */
-      private static void sign(int x, int z, Object[] boards) {
+      private static void sign(int cx, int cz, Object[] boards) {
+         // close beside the way, never on it: the trails wander
+         int x = cx, z = cz;
+         double least = 1e9;
+         for (int k = 0; k < 81; k++) {
+            int ox = cx + k % 9 - 4, oz = cz + k / 9 - 4;
+            double cost = 2 * Math.abs(ValleyPaths.way(ox, oz) - 3.2) + 0.5 * Math.hypot(ox - cx, oz - cz);
+            if (cost < least) {
+               least = cost;
+               x = ox;
+               z = oz;
+            }
+         }
          put(x, 0, z, MOSSY);
          put(x, 1, z, POST);
          put(x, 2, z, POST);
@@ -202,9 +214,25 @@ final class ValleyWayside {
       }
 
       /** A log to sit on and a flat stone or two, across the view to the castle. */
-      private static void seat(int x, int z, int kind) {
-         boolean alongX = Math.abs(z) > Math.abs(x);
-         int bx = alongX ? 0 : Integer.signum(x), bz = alongX ? Integer.signum(z) : 0; // one step back from the view
+      private static void seat(int cx, int cz, int kind) {
+         boolean alongX = Math.abs(cz) > Math.abs(cx);
+         int bx = alongX ? 0 : Integer.signum(cx), bz = alongX ? Integer.signum(cz) : 0; // one step back from the view
+         // the nearest level spot, so the logs lie true
+         int x = cx, z = cz, least = 99;
+         for (int k = 0; k < 25; k++) {
+            int ox = cx + k % 5 - 2, oz = cz + k / 5 - 2, low = 999, high = -999;
+            for (int i = -1; i <= 2; i++) {
+               int h = Terrain.height(ox + bx + (alongX ? i : 0), oz + bz + (alongX ? 0 : i));
+               low = Math.min(low, h);
+               high = Math.max(high, h);
+            }
+            int cost = 10 * (high - low) + Math.abs(ox - cx) + Math.abs(oz - cz);
+            if (cost < least) {
+               least = cost;
+               x = ox;
+               z = oz;
+            }
+         }
          for (int i = -1; i <= (kind % 2 == 0 ? 1 : 0); i++) {
             int lx = x + bx + (alongX ? i : 0), lz = z + bz + (alongX ? 0 : i);
             put(lx, 1, lz, SEAT.setValue(RotatedPillarBlock.AXIS, alongX ? Direction.Axis.X : Direction.Axis.Z));

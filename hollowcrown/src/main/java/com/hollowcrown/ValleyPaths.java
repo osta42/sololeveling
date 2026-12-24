@@ -25,8 +25,8 @@ public final class ValleyPaths {
    /** The same as short straight pieces, x, z, x, z ..., with the last of the outer route before them. */
    private static final double[][] LINES = new double[4][];
 
-   /** Kinds of side trail: well worn; half lost in the plants; the short spur from a route to its gate camp's entrance. */
-   private static final int PLAIN = 0, FAINT = 1, SPUR = 2;
+   /** Kinds of side trail: well worn; half lost in the plants; the short spur from a route to its gate camp's entrance; a route's own way round the camp at the valley's mouth. */
+   private static final int PLAIN = 0, FAINT = 1, SPUR = 2, ROUND = 3;
    /**
     * The side trails: kind, then the points each runs through from its fork. Found once by a search for the easiest
     * way over the finished land, with bends (tools: none needed at run time), then written down here.
@@ -36,6 +36,10 @@ public final class ValleyPaths {
          {SPUR, 11, -376, 7, -364, 1, -353, 0, -342},
          {SPUR, 374, 51, 367, 34, 357, 12, 342, 0},
          {SPUR, -17, 377, -6, 366, 0, 354, 2, 342},
+         {ROUND, -892, 1, -902, -8, -910, -16, -919, -23, -931, -25, -942, -23, -950, -18},
+         {ROUND, 3, -902, -8, -907, -17, -913, -23, -921, -25, -931, -23, -942, -18, -950},
+         {ROUND, 899, -12, 904, -2, 908, 10, 917, 20, 930, 25, 942, 23, 950, 18},
+         {ROUND, 9, 905, -4, 906, -15, 911, -23, 920, -25, 931, -23, 942, -18, 950},
          {PLAIN, -416, 52, -432, 64, -443, 81, -447, 102, -450, 123, -446, 144, -444, 165, -443, 186, -434, 204, -417, 218, -396, 216, -375, 209, -357,
                221, -336, 227, -324, 243, -311, 261, -294, 277, -278, 294, -272, 304},
          {PLAIN, -479, -16, -475, -36, -489, -51, -503, -69, -504, -90, -504, -111, -510, -132, -499, -150, -492, -171, -490, -192, -483, -213, -473, -234,
@@ -65,7 +69,7 @@ public final class ValleyPaths {
    static final int[][] LOOKOUTS = {{-417, 219}, {-302, -386}, {622, -408}, {238, 794}, {-468, 608}, {226, -798}};
 
    // the side trails as short pieces: x, z, dx, dz, 1 / length squared, kind; and which of them come near each square of 32 blocks
-   private static final int CELL = 32, CELLS = 60;
+   private static final int CELL = 32, CELLS = 64;
    private static final double[][] PIECES;
    private static final int[][] INDEX = new int[CELLS * CELLS][];
    /** Side trails are known this far to either side. */
@@ -191,11 +195,14 @@ public final class ValleyPaths {
       if (cx < 0 || cz < 0 || cx >= CELLS || cz >= CELLS || INDEX[cx * CELLS + cz] == null) {
          return 99;
       }
+      // a trail never runs quite true: it wanders a block or two either way
+      double wx = x + 3.4 * Terrain.noise(x / 17.0, z / 17.0, 873), wz = z + 3.4 * Terrain.noise(x / 17.0, z / 17.0, 874);
       double best = REACH * REACH;
       boolean found = false;
       for (int i : INDEX[cx * CELLS + cz]) {
          double[] p = PIECES[i];
-         double ax = x - p[0], az = z - p[1], t = Terrain.clamp((ax * p[2] + az * p[3]) * p[4]);
+         boolean wander = p[5] <= FAINT;
+         double ax = (wander ? wx : x) - p[0], az = (wander ? wz : z) - p[1], t = Terrain.clamp((ax * p[2] + az * p[3]) * p[4]);
          double ex = ax - t * p[2], ez = az - t * p[3], d = ex * ex + ez * ez;
          if (d < best) {
             best = d;
@@ -258,6 +265,9 @@ public final class ValleyPaths {
       }
       if (side > 2.2) {
          return 0;
+      }
+      if (kind[0] == ROUND) {
+         return side > 1.8 || side > 1.1 && u < 0.35 ? 0 : road(x, z, r, route(x, z, r), side / 1.8, old, u);
       }
       if (kind[0] == SPUR) {
          return side > 1.7 || side > 1 && u < 0.35 ? 0 : road(x, z, r, 0, side / 1.7, Math.max(old, 0.5), u);
