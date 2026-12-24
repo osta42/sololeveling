@@ -448,16 +448,18 @@ Owner: "repurpose the spire menu into a basement of the citadel, that goes down 
 3. Use the thing in the basement that changes floors; the menu opens.
 4. Pick a floor, ride down to it, clear it, go deeper. Floor 40, the bottom, is the ending.
 
+**Cleared for the whole server (owner, 2026-12-23):** "its like the end where when one person/ party completes it its completed for evryone and then anyone can enter the lift". This replaces the Citadel's "each falls once per hunter". `CitadelFights` still saves clears on each player, so it has to move to the world's save. Claude's default: each boss counts for everyone as it falls and does not come back.
+
 **Claude's defaults, all changeable**
 - "The item" is read as a fixture in the basement (a floor dial set in the lift), used with a right click, not something carried. It replaces standing on the dais.
-- "Cleared" means all six Citadel fights for that hunter (`CitadelFights`, saved per hunter). Until then the lift stone does nothing but hint that something below is still held shut.
+- "Cleared" means all six Citadel fights, counting one causeway warden (whichever route was taken). Until then the lift stone does nothing but hint that something below is still held shut.
 - The ride is a teleport dressed as a drop: a shaft slides past while the floor is built. No physical shaft: 40 floors of 26 blocks do not fit the dimension's 384.
 - The menu lists the floors downward, floor 1 at the top and 40 at the bottom. Boss floors 10, 20 and 30 are landings.
 - The look goes from cellars and crypts to stranger, darker places. The open-sky landscapes (jungle, forest ruin) need a sunken version or a later slot.
 - The descent needs its own name; the text says Spire today.
 
 **Claude's suggestions (2026-12-23, asked for by the owner, not yet approved)**
-- The lift stays dead until that hunter's last Citadel boss falls, then wakes with a sound and a light in the hall floor.
+- The lift stays dead until the server's last Citadel boss falls, then wakes with a sound and a light in the hall floor.
 - Swap the bosses met twice, so no boss is fought in both the Citadel and the descent.
 - The eight landscapes get visibly stranger with depth, so repeats do not drag.
 

@@ -80,7 +80,7 @@ The owner answered two quizzes and a form after seeing section F's result. Their
 
 ## H. The descent: the pack's ending under the Citadel (owner, 2026-12-23)
 Design and defaults: `docs/HOLLOW_CROWN.md`, "The descent". Nothing built yet.
-- [ ] **H1. Lift opens on a cleared Citadel:** all six fights for that hunter; a hint before that.
+- [ ] **H1. Lift opens on a cleared Citadel:** one clear by anyone opens it for the whole server (owner); move `CitadelFights` clears from the player to the world's save, keeping clears already earned; a hint before that.
 - [ ] **H2. Basement and floor dial:** the vault dressed as the lift's basement; right click on the dial opens the floor menu, in place of the dais.
 - [ ] **H3. Menu turned downward:** floor 1 at the top, 40 at the bottom, landings marked; Spire wording replaced once the descent has a name.
 - [ ] **H4. The ride:** the shaft sliding past while the floor is built, down and back up.
