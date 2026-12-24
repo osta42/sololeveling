@@ -17,6 +17,8 @@ import net.minecraft.world.phys.Vec3;
 public final class Floor06Machines {
    /** Told to the art: its valves stand open whatever the beat. */
    public static final int GAPING = 0;
+   /** What is left of a hunter's blow while the valves are shut. */
+   private static final float HIDE = 0.8F;
 
    private Floor06Machines() {
    }
@@ -86,9 +88,9 @@ public final class Floor06Machines {
             if (floor.thinned.getOrDefault(hunter.getUUID(), 0L) > this.level().getGameTime()) {
                amount *= Floor06.THINNED;
             }
-            // the hide takes a fifth off every blow; with the valves up it takes nothing
-            if (this.gaping() || floor.pump.open()) {
-               amount *= 1.25F;
+            // "Valves": the hide takes a fifth off every blow; with the valves up it takes nothing
+            if (!this.gaping() && !floor.pump.open()) {
+               amount *= HIDE;
             }
          }
          float before = this.getHealth();

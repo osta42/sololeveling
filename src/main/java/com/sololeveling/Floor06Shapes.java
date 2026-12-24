@@ -415,9 +415,37 @@ final class Floor06Shapes {
       walls(s);
       watcher(s);
       for (int k = -1; k <= 1; k += 2) {
+         lake(s, k);
          for (int i = 0; i < 3; i++) {
             s.bone("rip" + (k < 0 ? "W" : "E") + i, "root", v(k * 32, -5.9, -6));
             s.ring(v(k * 32, -5.92 + i * .02, -6), UP, 10, .34, .1, 40, i == 0 ? Floor06Pipe.SHINE : Floor06Pipe.SLUG, 0);
+         }
+      }
+   }
+
+   /** The fluid in a tank, just under its clear skin; the blocks below only give light. Its paler streaks turn round the piston. */
+   private static void lake(SculptProps s, int k) {
+      String side = k < 0 ? "W" : "E";
+      s.bone("lake" + side, "root", v(k * 32, -7, -6));
+      for (int i = -4; i < 4; i++) {
+         for (int j = -4; j < 4; j++) {
+            if (Math.hypot(i + .5, j + .5) < 4.6) {
+               double x = k * 32 + i * 6, z = -6 + j * 6;
+               s.box(x, -7.4, z, x + 6, -6.75, z + 6, Floor06Pipe.FLUID);
+            }
+         }
+      }
+      for (int layer = 0; layer < 2; layer++) {
+         s.bone("swirl" + side + layer, "root", v(k * 32, -6.7, -6));
+         for (int i = 0; i < 26; i++) {
+            double r = 8.4 + 14.2 * hash(i, layer, 51), a = Math.PI * 2 * hash(i, layer, 52), wide = .1 + .3 * hash(i, layer, 53), long_ = (3 + 6 * hash(i, layer, 54)) / r;
+            Mat m = i % 5 == 0 ? Floor06Pipe.SLUG : i % 3 == 0 ? Floor06Pipe.FOOT : PALEFLUID;
+            for (int part = 0; part < 5; part++) {
+               // thin at both ends, thick in the middle, drawn in towards the piston
+               double p = a + long_ * part / 5, q = a + long_ * (part + 1.06) / 5, thick = wide * (part == 2 ? 1 : part % 4 == 0 ? .35 : .75);
+               double y = -6.72 + layer * .16 + i * .003;
+               s.bar(v(k * 32 + Math.cos(p) * (r - part * .12), y, -6 + Math.sin(p) * (r - part * .12)), v(k * 32 + Math.cos(q) * (r - (part + 1) * .12), y, -6 + Math.sin(q) * (r - (part + 1) * .12)), UP, .05, thick, m);
+            }
          }
       }
    }

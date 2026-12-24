@@ -148,6 +148,8 @@ final class Floor06Art extends FloorArt {
                p.size("rip" + side + i, wide, 1, wide).move("rip" + side + i, 0, 0.16F * sin(u * Mth.PI) - 0.05F * u, 0);
             }
          }
+         // the lake turns, the upper streaks quicker than the lower
+         p.turn("swirl" + side + 0, 0, k * age * 0.05F, 0).turn("swirl" + side + 1, 0, k * age * 0.11F, 0);
          // the violet climbs from here, and only here
          float up = (own < 0 ? own + beat : own) / beat;
          if (still) {

@@ -42,7 +42,8 @@ public final class Floor06 extends FloorPlan {
 
    /** The beat of the fight going on. */
    Floor06Pump pump;
-   private final Map<UUID, Double> heights = new HashMap<>();
+   /** Where each hunter was last seen going down. */
+   private final Map<UUID, Vec3> down = new HashMap<>();
    final Map<UUID, Long> thinned = new HashMap<>();
 
    public Floor06() {
@@ -64,6 +65,12 @@ public final class Floor06 extends FloorPlan {
    @Override
    public BlockPos heart() {
       return new BlockPos(0, 3, -30);
+   }
+
+   /** "Valves": the hide takes its fifth only while they are shut ({@link Floor06Machines.Machine#hurt}). */
+   @Override
+   public boolean ownTwist() {
+      return true;
    }
 
    /** The fluid's surface is at -6; whoever comes down to it has fallen. */
@@ -169,6 +176,11 @@ public final class Floor06 extends FloorPlan {
       return Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL, level);
    }
 
+   /** The great glass and the skin of the lakes: no frames, so each is one pane. */
+   private static Block clear() {
+      return FloorBlocks.CLEAR_ICE.get();
+   }
+
    private static BlockState bulb() {
       return Blocks.WAXED_COPPER_BULB.defaultBlockState().setValue(BlockStateProperties.LIT, true);
    }
@@ -197,8 +209,7 @@ public final class Floor06 extends FloorPlan {
       boolean tank = hall(x, z) && d < 24;
       if (tank) {
          // the lake: glass over light and crystal
-         double p = Sculpt.hash(x, 5, z);
-         c.set(x, -7, z, p < 0.8 ? Blocks.PURPLE_STAINED_GLASS : Blocks.MAGENTA_STAINED_GLASS);
+         c.set(x, -7, z, clear());
          double q = Sculpt.blob(x + 70, z + 60, 9) + 0.25 * Sculpt.hash(x, 6, z);
          c.set(x, -8, z, q > 0.72 ? Blocks.PEARLESCENT_FROGLIGHT : q > 0.5 ? Blocks.AMETHYST_BLOCK : q > 0.3 ? Blocks.PURPLE_CONCRETE : Blocks.CRYING_OBSIDIAN);
          if (d >= 22.9) {
@@ -343,7 +354,7 @@ public final class Floor06 extends FloorPlan {
                c.set(x, y, z, y == hi || y == hi + 5 ? Blocks.WAXED_OXIDIZED_CUT_COPPER : Math.floorMod(x + z, 3) == 0 ? Blocks.WAXED_OXIDIZED_COPPER : Blocks.TINTED_GLASS);
             }
          } else {
-            c.set(x, hi + 5, z, Blocks.PURPLE_STAINED_GLASS);
+            c.set(x, hi + 5, z, clear());
             c.set(x, hi + 6, z, Sculpt.hash(x, 8, z) < 0.3 ? Blocks.PEARLESCENT_FROGLIGHT : Blocks.CRYING_OBSIDIAN);
          }
          return;
@@ -409,7 +420,7 @@ public final class Floor06 extends FloorPlan {
                int x = k * 32 + dx, z = -6 + dz, foot = k < 0 ? -1 : 4;
                if (d < 7.5 && d >= 6.5) {
                   for (int y = -7; y <= 19; y++) {
-                     c.set(x, y, z, y == foot || y == 19 ? Blocks.WAXED_CUT_COPPER : Blocks.PURPLE_STAINED_GLASS);
+                     c.set(x, y, z, y == foot || y == 19 ? Blocks.WAXED_CUT_COPPER : clear());
                   }
                }
                if (d < 8.5) {
@@ -439,7 +450,7 @@ public final class Floor06 extends FloorPlan {
                }
             } else if (d < 4.5) {
                for (int y = -8; y <= 23; y++) {
-                  c.set(x, y, z, y == 2 || y == 3 || y == 23 ? Blocks.WAXED_CUT_COPPER : Blocks.PURPLE_STAINED_GLASS);
+                  c.set(x, y, z, y == 2 || y == 3 || y == 23 ? Blocks.WAXED_CUT_COPPER : clear());
                }
             }
          }
@@ -503,12 +514,12 @@ public final class Floor06 extends FloorPlan {
       for (int x = -36; x <= 36; x++) {
          for (int z = -42; z <= -38; z++) {
             boolean end = Math.abs(x) == 36;
-            c.set(x, 24, z, end || z == -38 || Math.floorMod(x, 9) == 0 ? Blocks.WAXED_OXIDIZED_CUT_COPPER : Blocks.PURPLE_STAINED_GLASS);
+            c.set(x, 24, z, end || z == -38 || Math.floorMod(x, 9) == 0 ? Blocks.WAXED_OXIDIZED_CUT_COPPER : clear());
             for (int y = 25; y <= 29; y++) {
                if (end) {
                   c.set(x, y, z, Blocks.WAXED_CUT_COPPER);
                } else if (z == -38) {
-                  c.set(x, y, z, y == 29 ? Blocks.WAXED_OXIDIZED_CUT_COPPER : Blocks.PURPLE_STAINED_GLASS);
+                  c.set(x, y, z, y == 29 ? Blocks.WAXED_OXIDIZED_CUT_COPPER : clear());
                } else if (z == -42 && Math.floorMod(x, 6) == 3 && y == 28) {
                   c.set(x, y, z, light(12));
                }
@@ -729,7 +740,7 @@ public final class Floor06 extends FloorPlan {
 
    @Override
    protected void begin(FloorStage stage) {
-      this.heights.clear();
+      this.down.clear();
       this.thinned.clear();
       this.pump = new Floor06Pump(stage, stage.prop("hall", 0, 0, 0, 0, 0), MACHINES);
       for (int side = 0; side < 2; side++) {
@@ -798,12 +809,9 @@ public final class Floor06 extends FloorPlan {
    /** Who fell into a tank, hunter or machine. */
    private void falls(FloorStage stage) {
       for (ServerPlayer player : stage.everyone()) {
-         double y = stage.y(player.getY());
-         double was = this.heights.getOrDefault(player.getUUID(), 0.0);
-         if (was < -2.0 && y > -0.6 && !stage.won) {
-            this.thin(stage, player);
+         if (stage.y(player.getY()) < -1.0) {
+            this.down.put(player.getUUID(), player.position());
          }
-         this.heights.put(player.getUUID(), y);
          long until = this.thinned.getOrDefault(player.getUUID(), 0L);
          if (until > stage.level.getGameTime() && stage.age % 6 == 0) {
             Fx.motes(stage.level, player.getX(), player.getY() + 1.0, player.getZ(), 3, 0.3, 0.01, 0x8A48E0);
@@ -830,12 +838,13 @@ public final class Floor06 extends FloorPlan {
    }
 
    /** The king's medicine is not for hunters: a fifth of their strength goes for a while. */
-   private void thin(FloorStage stage, ServerPlayer player) {
-      if (player.isCreative() || player.isSpectator()) {
+   @Override
+   protected void fell(FloorStage stage, ServerPlayer player) {
+      if (stage.won || player.isCreative() || player.isSpectator()) {
          return;
       }
       this.thinned.put(player.getUUID(), stage.level.getGameTime() + THIN);
-      this.splash(stage, player.position());
+      this.splash(stage, this.down.getOrDefault(player.getUUID(), player.position()));
       // a moment's grace on the edge
       player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 30, 4, false, false, false));
       player.playNotifySound(SoundEvents.WARDEN_HEARTBEAT, SoundSource.HOSTILE, 2.0F, 0.5F);

@@ -3,6 +3,8 @@
   "entity.solo_leveling.f06_turncock": "Turncock",
   "entity.solo_leveling.f06_bellows": "Bellows",
   "entity.solo_leveling.f06_governor": "The Governor",
+  "floor06.twist": "Valves",
+  "floor06.twist.desc": "Machines take a fifth less damage, except just after each beat, when their valves lift.",
   "floor06.thinned": "The violet thins your blood.",
   "floor06.valve.west": "The western vents fall silent.",
   "floor06.valve.east": "The eastern vents fall silent.",

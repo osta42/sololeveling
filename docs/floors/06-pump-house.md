@@ -281,13 +281,14 @@ Code: `Floor06.java` (room, groups, tanks), `Floor06Pump.java` (the one clock, v
 **The tube for floors 9, 13 and 15:** `Floor06Pipe.pipe(shape, from, to, thick)`, or `pipe(shape, from, to, thick, sag, fed)`: it hangs `sag` lower at its middle; not `fed` means empty and dark. Glass across: 0.3, 0.8 or 2 blocks. For the running light, `Floor06Pipe.slug(shape, bone, "root", from, to, thick)` and, in the pose, `Floor06Art.flow(p, bone, t, dx, dy, dz)` with `t` from 0 to 1 and the tube's length in blocks.
 
 **Where it left the plan**
-- The great glass (pistons, Main, Header) is real stained glass with carved, glowing fluid behind it, not a drawn see-through skin.
-- The tanks' surface is blocks under glass with three drawn rings running out from each piston; the surface itself does not heave.
+- The great glass (pistons, Main, Header) and the skin of the tanks are the frameless clear ice of `FloorBlocks`, with carved, glowing fluid behind it, not a drawn see-through skin.
+- "Valves" is the floor's own twist (`ownTwist`): a fifth off every blow while the valves are shut, nothing while they are up.
+- The tanks' surface is drawn fluid under clear ice, its streaks turning slowly round the piston, with three drawn rings running out from each piston; the surface itself does not heave.
 - Group 4 sleeps under the tower instead of climbing down from it.
 - A faster step comes in at one lub, with the tower's clank, not over four beats.
 - A valve wheel is turned with one click or blow, not held. Its side's vents stay shut for 12 beats; the wheel can be used again after 36.
 - A vent costs a tenth of full health (the room's own blow), the same at every level.
 - The gauge hangs on the Header; the Main's glass ends under it at y 23.
 - One parry gives a Bellows the usual posture, not half of it.
-- Hidden light is denser than planned: most ground is at 8 or more, the worst corners 5 or 6 (planned: never below 9), brightest at the lamps.
+- Hidden light is denser than planned: most ground is at 8 or more, the worst corners 3 to 6 (planned: never below 9), brightest at the lamps.
 - The runaway after the last machine cannot be shown by a view: it needs a won fight.
