@@ -116,11 +116,11 @@ The owner: "divide the work amoung as many sessions using opus 5.6 as needed and
 Design and defaults: `docs/HOLLOW_CROWN.md`, "The descent". **J1, J2 and the way down of J4 built 2026-12-24 on the owner's word ("push the lift into playable form because i want to find it"), Hollow Crown 0.14.0 and Solo Leveling 2.39.0; not yet tested in a game.**
 - [x] **J1. Lift opens on a cleared Citadel:** one clear by anyone opens it for the whole server (owner); move `CitadelFights` clears from the player to the world's save, keeping clears already earned; the vault's twelve stones light two by two as the bosses fall.
 - [x] **J2. Basement and floor dial:** a new hall below the finished vault (which stays); right click on the dial opens the floor menu, in place of the dais.
-- [ ] **J3. Menu turned downward:** 20 floors, floor 1 at the top, 20 at the bottom, the floor 10 landing marked; Spire wording replaced once the descent has a name.
-- [ ] **J4. The ride:** the shaft sliding past while the floor is built, down and back up. Built: down, from the car to the floor. Left: arriving inside the car, the ride back up, the wall dial's moving hand.
+- [x] **J3. Menu turned downward:** 20 floors, floor 1 at the top, 20 at the bottom, the floor 10 landing marked; Spire wording replaced once the descent has a name. **Built 2026-12-24 (Solo Leveling 2.40.0).**
+- [x] **J4. The ride:** the shaft sliding past while the floor is built, down and back up; gate, chains, winding wheels, the wall dial's hand; arriving in the car, riding on or back up. **Built and ridden both ways in the whole pack 2026-12-24.** Left, optional: a dark screen in place of "Loading terrain"; a safe room on floor 10.
 - [ ] **J5. Floors that suit the depth:** landscapes reordered, sunken versions of the open-sky ones.
-- [ ] **J6. 20 floors and the floor 10 boss (owner):** cut 40 floors to 20, take the Cataclysm bosses off the floors, build the Head Surgeon (look approved) and the Great Theatre (draft, waiting for the owner); rehome the four Silent Gear boss materials.
-- [ ] **J7. The First Patient (the Sovereign),** the second custom boss (look approved), with the Buried Cathedral and the Void (drafts, waiting for the owner), on floor 20 (already planned as its own build).
+- [x] **J6. 20 floors and the floor 10 boss (owner):** cut 40 floors to 20, take the Cataclysm bosses off the floors, build the Head Surgeon (look approved) and the Great Theatre (draft, waiting for the owner); rehome the four Silent Gear boss materials. **Built 2026-12-24: phases, arms that break, the theatre.**
+- [x] **J7. The First Patient (the Sovereign),** the second custom boss (look approved), with the Buried Cathedral and the Void (drafts, waiting for the owner), on floor 20 (already planned as its own build). **Built 2026-12-24: three forms, the cathedral, the Void.**
 
 ## K. From the owner's play of the Citadel (2026-12-23 and 24)
 - [x] **Bosses stronger than their guards:** the six hold at least 12,000 to 16,000 health and hit for at least 90 (`docs/GEAR.md`, last section).

@@ -47,7 +47,7 @@ public final class BossTrial {
    }
 
    /** A short run (the views file has "short" in its name): only a boss off its ground, and Peaceful. */
-   private static final boolean SHORT = System.getProperty("hollowcrown.shots.views", "").contains("short"), LIFT = System.getProperty("hollowcrown.shots.views", "").contains("lift");
+   private static final boolean SHORT = System.getProperty("hollowcrown.shots.views", "").contains("short"), DEEP = System.getProperty("hollowcrown.shots.views", "").contains("deep"), LIFT = DEEP || System.getProperty("hollowcrown.shots.views", "").contains("lift");
    private static final Case[] CASES = LIFT ? new Case[0] : SHORT ? new Case[] {new Case(0, 2, 0, false), new Case(5, -1, 0, false)} : new Case[] {new Case(0, 0, 1, false), new Case(0, 1, 2, true), new Case(0, 2, 0, false), new Case(0, 3, 0, true),
          new Case(1, -1, 1, false), new Case(2, -1, 2, false), new Case(3, -1, 1, false), new Case(4, -1, 2, false), new Case(5, -1, 1, false)};
    private static int at = -1, step, t, wait, failures, hits, y;
@@ -148,7 +148,11 @@ public final class BossTrial {
             if (SHORT) {
                peaceful(player);
             } else {
-               lift(player);
+               if (DEEP) {
+                  deep(player);
+               } else {
+                  lift(player);
+               }
             }
          }
       } catch (Throwable e) {
@@ -596,6 +600,9 @@ public final class BossTrial {
             }
          }
          case 1 -> { // both chests, from the floor (Maledictus is beaten by now)
+            if (LIFT && t == 1) {
+               CitadelFights.clear(level, Clears.ALL); // Maledictus holds the second chest shut
+            }
             int side = t < 100 ? -1 : 1, s = t % 100;
             if (s == 1) {
                put(player, side * 5.5 + 0.5, vault, 0.5);
@@ -716,7 +723,7 @@ public final class BossTrial {
                ride.setAccessible(true);
                check((boolean) ride.invoke(null, player, 2), "the car takes them on to floor 2");
             }
-            if (t == 160) {
+            if (t == 160 + late) {
                shoot("deeper");
             }
             if (t == 480) {
@@ -756,6 +763,59 @@ public final class BossTrial {
             }
          }
          default -> {
+         }
+      }
+   }
+
+   private static final Object[][] VIEWS = {{10, 1, 0.0, 3.0, 19.0, 180F, -14F, "theatre"}, {10, 1, 5.0, 2.0, 9.0, 151F, -8F, "surgeon"}, {10, 1, 26.0, 26.0, 26.0, 135F, 24F, "theatre-high"},
+         {20, 2, 0.0, 3.0, 36.0, 180F, -10F, "nave"}, {20, 2, 0.0, 16.0, -38.0, 180F, -2F, "bed"}, {20, 2, 6.0, 3.0, 0.0, 149F, -2F, "statues"}, {20, 3, 0.0, 3.0, 24.0, 180F, -14F, "void"}, {20, 3, 24.0, 14.0, 30.0, 141F, 10F, "void-high"}};
+
+   /** The two boss floors in the whole pack, shaders and all: pictures of the halls, then both fights to their end. */
+   private static void deep(ServerPlayer player) throws Exception {
+      name = "deep";
+      Class<?> trial = Class.forName("com.sololeveling.DeepTrial");
+      if (step < VIEWS.length) {
+         Object[] v = VIEWS[step];
+         if (t == 1 && (step == 0 || !VIEWS[step - 1][0].equals(v[0]))) {
+            trial.getMethod("leave", ServerPlayer.class).invoke(null, player);
+            trial.getMethod("enter", ServerPlayer.class, int.class).invoke(null, player, v[0]);
+         }
+         int late = v[7].equals("void") ? 200 : 0; // the cathedral has to come apart first
+         if (t == 1 && late > 0) {
+            trial.getMethod("pose", ServerPlayer.class, int.class, double.class, double.class, double.class, float.class, int.class, int.class).invoke(null, player, 2, 0.0, 0.0, -10.0, 0F, 2, 25);
+         }
+         if (t == 100 + late) {
+            trial.getMethod("look", ServerPlayer.class, int.class, double.class, double.class, double.class, float.class, float.class).invoke(null, player, v[1], v[2], v[3], v[4], v[5], v[6]);
+         }
+         if (t == 160) {
+            trial.getMethod("look", ServerPlayer.class, int.class, double.class, double.class, double.class, float.class, float.class).invoke(null, player, v[1], v[2], v[3], v[4], v[5], v[6]);
+         }
+         if (t == 260 + late) {
+            shoot((String) v[7]);
+            go(step + 1);
+         }
+         return;
+      }
+      int floor = step == VIEWS.length ? 10 : 20;
+      if (step > VIEWS.length + 1) {
+         end();
+         return;
+      }
+      if (t == 1) {
+         trial.getMethod("leave", ServerPlayer.class).invoke(null, player);
+      }
+      if (t == 60) {
+         player.getAbilities().flying = false;
+         player.onUpdateAbilities();
+         trial.getMethod("fight", ServerPlayer.class, int.class).invoke(null, player, floor);
+      }
+      if (t > 60) {
+         if (t % 150 == 0) {
+            shoot("fight" + floor + "-" + t / 150);
+         }
+         if ((boolean) trial.getMethod("step", ServerPlayer.class).invoke(null, player)) {
+            check(floors("cleared", player) >= floor, "floor %d is won (%d)", floor, floors("cleared", player));
+            go(step + 1);
          }
       }
    }

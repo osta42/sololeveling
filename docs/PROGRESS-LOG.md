@@ -2,6 +2,9 @@
 
 Newest entry first. One entry per clean-up or milestone: what was true on GitHub at that moment. The running state is in HANDOFF.md; this file is the history.
 
+## 2026-12-24: the descent, playable to the bottom (Solo Leveling 2.40.0, Hollow Crown 0.15.0)
+Branch `claude/descent-bosses`. The lift's moving parts, the ride both ways, twenty floors, both bosses with their phases and their three halls. Tested: server self-test 656 passed; client self-test passed; the lift ridden down, on to floor 2 and back up in the whole pack with shaders; both bosses fought to their end. Found on the way: a boss 50 blocks from the hunters was unloaded and its floor counted as cleared (land is now held); and "Saving worlds" could hang for ever, a loop in the game's own `ChunkMap.processUnloads`, seen three times in test games on code without the fix (thread dumps), once in the whole pack ten minutes after a lift trip. With the fix every game so far has quit, though the hang could not be brought on at will.
+
 ## 2026-12-24: bosses, stats, ingots, the lift
 From the owner's first play of Hollow Crown 0.13.0: bosses hold more than their guards and have boss bars, unspent stats mean the weapon's own damage, ten ingots redrawn, and step one of the descent (basement, car, dial, ride). Built while all tests were held on the owner's word, so nothing here has run in a game. The basement was looked at in the drawing tool.
 

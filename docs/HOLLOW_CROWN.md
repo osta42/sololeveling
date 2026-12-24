@@ -466,6 +466,21 @@ Owner: "repurpose the spire menu into a basement of the citadel, that goes down 
 
 **Open:** the owner's word on the two environment drafts below. The four Silent Gear boss materials and Ender Guardian, Maledictus and Ignis rewards drop from today's boss floors and need a new home. Worlds that have already cleared floors above 20 need a rule.
 
+##### As built, step two: the lift moves, twenty floors, both bosses, their halls (2026-12-24, branch `claude/descent-bosses`, Solo Leveling 2.40.0, Hollow Crown 0.15.0)
+
+Owner: "start building the elevator animations and the boss phases", "also the boss environments". Everything not in the owner's own words above is Claude's pick, for the owner to change. Code: `Ride`, `Floors`, `Halls`, `HallProp`, `Deep`, `DeepBoss`, `HeadSurgeon`, `FirstPatient`; shapes in `Sculpt*`, `HallMath`; client `DeepArt`, `DeepRender`, `DeepMood`, `LiftView`.
+
+- **The lift moves.** The gate slides (16 ticks), the winding wheels turn, the chains run, the hand of the great dial on the basement's wall goes to the floor. The shaft passes downward and, coming home, upward. Hunters arrive inside the car, can ride on to the next floor or back up, and the car waits 10 minutes on a cleared floor. The hall of a boss floor is laid a slice at a time during the ride.
+- **Twenty floors** as in the table above; the menu goes down. First clears pay half a level, one level on floors 5 and 15, three on 10, five on 20; runes three and four. Floors 10 and 20 count as Rank A and Rank S fights. Progress starts again at 0 (new save keys `descent`, `descent.mine`).
+- **Boss sizes, for the owner to change:** the Surgeon has 800 health and 17 damage before levels, the Patient 850 and 18: at their levels (148 and 200) about 14,900 and 21,100 health, and heaviest blows of 95 and 121 before armour. The Citadel's own bosses have 12,000 to 16,000 and 90. As with every monster, a hunter many levels below takes more and one above takes less.
+- **The Head Surgeon.** Scalpel (two quick cuts, parry), saw (a wide sweep, parry), hook (reaches 22 blocks and pulls), needle (poison pools), lantern (burning patches). What hits him while an arm is out counts against that arm: at 5.5% of his health it breaks and that attack is gone. At half health he goes to his table and stitches himself; 5% of his health in damage stops him. Then the great lamp goes out, the arms in the dome strike from above, and below a quarter a jar bursts and the green spreads.
+- **The First Patient.** In bed (to 74%): crystals burst from the floor; every tube still fed takes a fifth off each blow, and tubes can be cut. Knight (to 40%): cleave, sweep, lunge, quake, the beds of the ward come down; a plate breaks off at each fifth and each makes him softer. Then the cathedral tears apart and the fight goes on in the Void: he rises, 27 tall, and only his open heart takes full damage. Tubes on the island, volley, hands, crown, and the island's edge giving way.
+- **Rules of both.** Every attack is announced. A blow from a weapon can be parried; what lands from above or out of the floor cannot. No blow, however big, skips a phase.
+- **A floor's land is held loaded** while it is fought (`Floors.hold`). Without it a boss 50 blocks off was unloaded and the floor counted as cleared.
+- **Quitting:** the game's own saving could hang for ever if land was being put away and wanted again at the same moment (a loop in `ChunkMap.processUnloads`); `mixin/ChunkMapMixin` bounds it.
+- **Tests:** `runDeepClient` takes the pictures and fights both bosses to their end (`-Ponly=` a comma list: surgeon, patient, void, churn, fight).
+- **Not built:** the safe room on floor 10, sunken versions of the open landscapes (J5), a dark screen in place of "Loading terrain".
+
 ##### Step one, the full design: the lift, the basement, the dial, the menu and the ride (2026-12-23; built in part 2026-12-24, see "As built")
 
 **As built (2026-12-24, Hollow Crown 0.14.0, Solo Leveling 2.39.0; Claude's picks, for the owner to change).** `Basement`, `Clears`, `FloorDial` in Hollow Crown; `Ride`, `client/LiftView` in Solo Leveling.

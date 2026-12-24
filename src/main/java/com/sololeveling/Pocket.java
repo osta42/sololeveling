@@ -119,7 +119,7 @@ public final class Pocket {
    }
 
    /** The floor whose place this x lies in, or 0. */
-   static int floorAt(ServerLevel level, int x) {
+   public static int floorAt(Level level, int x) {
       int floor = Math.floorDiv(x - (level.dimension() == DIMENSION ? 0 : TEST_X) + SPACING / 2, SPACING);
       return floor >= 1 && floor <= Floors.FLOORS ? floor : 0;
    }

@@ -8,6 +8,7 @@
   ],
   "client": [
     "GuiGraphicsMixin",
+    "IrisDimensionMixin",
     "SlotHighlightMixin",
     "SpriteContentsMixin",
     "TextureImageMixin",
