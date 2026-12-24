@@ -63,7 +63,7 @@ final class FloorRender {
             art.pose(mob, name.substring(4), p, stack, partial, mob.tickCount + partial, mob.act(), mob.acting(partial), Math.min(1.0F, mob.walkAnimation.speed(partial)),
                mob.walkAnimation.position(partial) * 0.62F, dying);
             int seen = LightTexture.pack(Math.max(LightTexture.block(light), 6), LightTexture.sky(light));
-            DeepArt.draw(shape, p, stack, buffers, seen, LivingEntityRenderer.getOverlayCoords(mob, 0.0F));
+            DeepArt.drawKept(shape, p, stack, buffers, seen, LivingEntityRenderer.getOverlayCoords(mob, 0.0F));
             stack.popPose();
          }
          super.render(mob, yaw, partial, stack, buffers, light);
@@ -116,7 +116,7 @@ final class FloorRender {
             BlockPos at = BlockPos.containing(prop.getX(), prop.getY() + 1.2, prop.getZ());
             int over = LevelRenderer.getLightColor(prop.level(), at);
             int seen = LightTexture.pack(Math.max(5, Math.max(LightTexture.block(light), LightTexture.block(over))), Math.max(LightTexture.sky(light), LightTexture.sky(over)));
-            DeepArt.draw(shape, p, stack, buffers, seen, OverlayTexture.NO_OVERLAY);
+            DeepArt.drawKept(shape, p, stack, buffers, seen, OverlayTexture.NO_OVERLAY);
          }
          stack.popPose();
       }
