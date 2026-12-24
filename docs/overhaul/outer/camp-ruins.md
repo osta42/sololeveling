@@ -1,7 +1,7 @@
 # camp-ruins: the four edge camps in old ruins
 
 Built 2026-12-23. Code: `EdgeRuins.java` (shared: masonry, canvas, drifts) and one file per camp. Nothing else was changed.
-Pictures: `docs/shots/hollow-crown/outer-lands/camp-ruins/`, drawn without the game.
+No pictures are kept yet: the owner stopped all testing and drawing on 2026-12-23, after the first round was seen and before the second was drawn.
 
 | Camp | The ruin | What the hunters added | Ways in |
 |---|---|---|---|
@@ -20,3 +20,22 @@ Pictures: `docs/shots/hollow-crown/outer-lands/camp-ruins/`, drawn without the g
 | The old road runs on through each camp and round the waygate | `worn` |
 | Lanterns burn in the empty camps, two to four in each | `lamp`, `HANGING` |
 | Nine guards each, the elite between waygate and fire. None stand under a roof, because Solo Leveling puts a monster on top of whatever covers its place | `post` lines at the end of each camp |
+
+## Checked
+Before the stop, by a program without the game, on the final layout (only unused code was tidied after it): all 36 guard places have
+3 by 3 open and 4 high under open sky; several straight open ways out of every camp; no floating blocks; every banner has its wall or
+pole. The last edits compile.
+
+First round of pictures (above and from the road) was looked at. It led to: duller canvas, less even breaks, a rounder gate arch,
+a taller watchtower with a holed roof, a board roof on the wall's lookout, bare ground in gravel and tuff.
+
+## Not tested yet
+- **Those changes have not been seen by anyone.** Look first at the canvas colours, the broken wall tops, the gate arch and the pale window ring.
+- The three final views of each camp (above, road, centrepiece), and the rounds of improvement after them.
+- In the game: dressing, securing, a fight, the ladders, the ash drifts, night light, two seeds giving the same chunks.
+- The land under the camps once the Greywaste's new terrain is merged. Footings and floors follow the land, but heights inside the ruins are counted from the camp's own level.
+
+## For the lead
+- The checker, its script and the view list are in the shared notes folder (`camp-ruins-RuinCheck.java`, `camp-ruins-check.sh`, `camp-ruins-views.txt`). It takes any outer camp's name, so it can serve all twelve.
+- `StandCheck` tests the old ring of places, not `OuterCamp.guard`.
+- A guard named under a roof would be put on top of the roof: worth checking in every camp.

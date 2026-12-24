@@ -9,7 +9,6 @@ import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.block.BarrelBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.ChainBlock;
 import net.minecraft.world.level.block.PipeBlock;
 import net.minecraft.world.level.block.FenceBlock;
 import net.minecraft.world.level.block.IronBarsBlock;
@@ -17,7 +16,6 @@ import net.minecraft.world.level.block.LadderBlock;
 import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.StairBlock;
-import net.minecraft.world.level.block.TrapDoorBlock;
 import net.minecraft.world.level.block.WallBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Half;
@@ -404,14 +402,6 @@ final class EdgeRuins extends OuterCamp {
       for (int dy = from; dy <= to; dy++) {
          this.set(u, dy, v, b(Blocks.LADDER).setValue(LadderBlock.FACING, out));
       }
-   }
-
-   static BlockState chain(Direction.Axis axis) {
-      return CHAIN.setValue(ChainBlock.AXIS, axis);
-   }
-
-   BlockState flap(Direction facing, boolean top, boolean open) {
-      return this.s.trapdoor.setValue(TrapDoorBlock.FACING, facing).setValue(TrapDoorBlock.HALF, top ? Half.TOP : Half.BOTTOM).setValue(TrapDoorBlock.OPEN, open);
    }
 
    // ---------------------------------------------------------------- weather, and joining up

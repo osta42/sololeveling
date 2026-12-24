@@ -2,7 +2,6 @@ package com.hollowcrown;
 
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * pass-edge: a ruined gatehouse, occupied. Two drum towers once held a gate passage between them; the road still runs
@@ -82,9 +81,7 @@ final class EdgeGatehouse {
                boolean hatch = u == RIGHT && v == 14;
                c.floor(u, v, EdgeRuins.b(Blocks.COBBLESTONE));
                c.keep(u, v);
-               for (int dy = 9; dy <= 9; dy++) {
-                  c.set(u, dy, v, hatch ? EdgeRuins.AIR : EdgeRuins.PLANK);
-               }
+               c.set(u, 9, v, hatch ? EdgeRuins.AIR : EdgeRuins.PLANK);
             }
          }
       }

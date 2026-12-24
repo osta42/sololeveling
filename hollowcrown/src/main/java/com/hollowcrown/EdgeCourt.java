@@ -20,7 +20,7 @@ final class EdgeCourt {
    /** The arcade: a pier every four blocks, pointed arches between, a string course over them. */
    private static boolean arcade(int t, int dy) {
       int k = Math.floorMod(t, 4);
-      return k == 0 || dy > 5 || dy == 5 && k != 2 || dy == 4 && false;
+      return k == 0 || dy > 5 || dy == 5 && k != 2;
    }
 
    /** The great window: pointed, five wide, with a mullion. */
@@ -76,9 +76,9 @@ final class EdgeCourt {
             (u, dy, v) -> dy == 6);
       // the slates over the left walk, holed
       for (int v = -15; v <= 7; v++) {
-         for (int k = 0; k <= 5; k++) {
-            int u = -15 + k, dy = 9 - k / 1;
-            if (k > 3 || c.patch(u, v, 3.0, 543) > 0.38 - (v > 2 ? (v - 2) * 0.16 : 0)) {
+         for (int k = 0; k <= 3; k++) {
+            int u = -15 + k, dy = 9 - k;
+            if (c.patch(u, v, 3.0, 543) > 0.38 - (v > 2 ? (v - 2) * 0.16 : 0)) {
                continue;
             }
             c.set(u, dy + 1, v, EdgeRuins.b(c.patch(u, v, 2.2, 544) > 0.3 ? Blocks.COBBLED_DEEPSLATE_STAIRS : Blocks.DEEPSLATE_TILE_STAIRS).setValue(StairBlock.FACING, Direction.WEST));

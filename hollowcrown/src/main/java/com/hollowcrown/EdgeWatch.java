@@ -2,8 +2,6 @@ package com.hollowcrown;
 
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.SlabBlock;
-import net.minecraft.world.level.block.state.properties.SlabType;
 
 /**
  * ember-edge: a broken watchtower. The stump of a square tower, its front corner torn away to the first floor; the hunters
