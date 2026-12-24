@@ -1,0 +1,219 @@
+import com.hollowcrown.client.FogSheets;
+import java.awt.image.BufferedImage;
+import java.io.File;
+import java.nio.ByteBuffer;
+import java.nio.FloatBuffer;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import javax.imageio.ImageIO;
+import org.joml.Matrix4f;
+import org.lwjgl.BufferUtils;
+import org.lwjgl.glfw.GLFW;
+import org.lwjgl.opengl.GL;
+import org.lwjgl.opengl.GL30;
+
+/**
+ * Draws the fog wall without the game, with its real geometry and shader, over a bare ground and sky, in an unseen
+ * window: seconds instead of a turn in the test game. See fog-preview.sh.
+ *   args: out folder, shader folder, then views "name dist up yaw pitch hour rd open": dist = blocks outside the wall's
+ *   middle (below 0: in the Greywaste), yaw 0 = at the wall, hour = day dusk night, open = seconds of the opening.
+ */
+public final class FogPreview {
+   private static final int W = 1280, H = 720;
+   private static int program;
+
+   public static void main(String[] args) throws Exception {
+      if (!GLFW.glfwInit()) throw new IllegalStateException("no glfw");
+      GLFW.glfwWindowHint(GLFW.GLFW_VISIBLE, 0);
+      GLFW.glfwWindowHint(GLFW.GLFW_CONTEXT_VERSION_MAJOR, 3);
+      GLFW.glfwWindowHint(GLFW.GLFW_CONTEXT_VERSION_MINOR, 2);
+      GLFW.glfwWindowHint(GLFW.GLFW_OPENGL_PROFILE, GLFW.GLFW_OPENGL_CORE_PROFILE);
+      long window = GLFW.glfwCreateWindow(64, 64, "fog preview", 0, 0);
+      GLFW.glfwMakeContextCurrent(window);
+      GL.createCapabilities();
+      int fbo = GL30.glGenFramebuffers(), tex = GL30.glGenTextures(), depth = GL30.glGenRenderbuffers();
+      GL30.glBindTexture(GL30.GL_TEXTURE_2D, tex);
+      GL30.glTexImage2D(GL30.GL_TEXTURE_2D, 0, GL30.GL_RGBA8, W, H, 0, GL30.GL_RGBA, GL30.GL_UNSIGNED_BYTE, (ByteBuffer) null);
+      GL30.glBindRenderbuffer(GL30.GL_RENDERBUFFER, depth);
+      GL30.glRenderbufferStorage(GL30.GL_RENDERBUFFER, GL30.GL_DEPTH_COMPONENT24, W, H);
+      GL30.glBindFramebuffer(GL30.GL_FRAMEBUFFER, fbo);
+      GL30.glFramebufferTexture2D(GL30.GL_FRAMEBUFFER, GL30.GL_COLOR_ATTACHMENT0, GL30.GL_TEXTURE_2D, tex, 0);
+      GL30.glFramebufferRenderbuffer(GL30.GL_FRAMEBUFFER, GL30.GL_DEPTH_ATTACHMENT, GL30.GL_RENDERBUFFER, depth);
+      GL30.glViewport(0, 0, W, H);
+      int fog = link(Files.readString(Path.of(args[1], "fog_wall.vsh")), Files.readString(Path.of(args[1], "fog_wall.fsh")));
+      int world = link("#version 150\nin vec3 Position; in vec4 Color; uniform mat4 ProjMat; uniform mat4 ModelViewMat; out vec3 p; void main(){p=Position; gl_Position=ProjMat*ModelViewMat*vec4(Position,1.0);}",
+            "#version 150\nin vec3 p; uniform vec3 Sky; uniform vec3 Air; uniform float Land; uniform float Far; uniform vec3 Cam; uniform float Lit; out vec4 o; void main(){"
+                  + "if(Land<0.5){float e=normalize(p).y; o=vec4(mix(Air,Sky,smoothstep(0.0,0.35,e)),1.0);return;} vec2 g=floor(p.xz+Cam.xz); float r=length(p.xz+Cam.xz);"
+                  + "vec3 c=r>3000.0?vec3(0.36,0.50,0.24):vec3(0.50,0.49,0.47); c*=0.88+0.2*fract(sin(dot(g,vec2(12.9,78.2)))*43758.5);"
+                  + "o=vec4(mix(c*Lit,Air,smoothstep(Far*0.75,Far,length(p.xz))),1.0);}");
+      int haze = link("#version 150\nin vec3 Position; in vec4 Color; uniform mat4 ProjMat; uniform mat4 ModelViewMat; out float k; void main(){k=Color.r; gl_Position=ProjMat*ModelViewMat*vec4(Position,1.0);}",
+            "#version 150\nin float k; uniform vec3 Air; out vec4 o; void main(){o=vec4(Air,k);}");
+      int noise = GL30.glGenTextures();
+      GL30.glBindTexture(GL30.GL_TEXTURE_2D, noise);
+      GL30.glTexImage2D(GL30.GL_TEXTURE_2D, 0, GL30.GL_RGBA8, FogSheets.NOISE, FogSheets.NOISE, 0, GL30.GL_RGBA, GL30.GL_UNSIGNED_BYTE, FogSheets.noise());
+      GL30.glGenerateMipmap(GL30.GL_TEXTURE_2D);
+      GL30.glTexParameteri(GL30.GL_TEXTURE_2D, GL30.GL_TEXTURE_MIN_FILTER, GL30.GL_LINEAR_MIPMAP_LINEAR);
+      GL30.glTexParameteri(GL30.GL_TEXTURE_2D, GL30.GL_TEXTURE_MAG_FILTER, GL30.GL_LINEAR);
+      GL30.glBindVertexArray(GL30.glGenVertexArrays());
+      GL30.glBindBuffer(GL30.GL_ARRAY_BUFFER, GL30.glGenBuffers());
+      new File(args[0]).mkdirs();
+      int count = args.length - 2;
+      BufferedImage sheet = new BufferedImage(1600, 450 * ((count + 1) / 2), BufferedImage.TYPE_INT_RGB);
+      var paint = sheet.createGraphics();
+      paint.setRenderingHint(java.awt.RenderingHints.KEY_INTERPOLATION, java.awt.RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+      for (int n = 2; n < args.length; n++) {
+         String[] v = args[n].trim().split("\\s+");
+         double dist = Double.parseDouble(v[1]), up = Double.parseDouble(v[2]);
+         float yaw = Float.parseFloat(v[3]), pitch = Float.parseFloat(v[4]), rd = Float.parseFloat(v[6]) * 16, open = Float.parseFloat(v[7]);
+         double turn = Double.parseDouble(System.getProperty("turn", "0")), r = 3000 + dist, camX = r * Math.cos(turn), camZ = r * Math.sin(turn), camY = 72 + up;
+         float time = Float.parseFloat(System.getProperty("time", "500")) + open;
+         // the game's own colours of sky and far air at these hours, and its daylight
+         float[] sky, air;
+         float day;
+         switch (v[5]) {
+            case "night" -> { sky = new float[]{0.0F, 0.0F, 0.01F}; air = new float[]{0.045F, 0.05F, 0.09F}; day = 0; }
+            case "dusk" -> { sky = new float[]{0.24F, 0.32F, 0.55F}; air = new float[]{0.72F, 0.50F, 0.42F}; day = 0.42F; }
+            default -> { sky = new float[]{0.47F, 0.65F, 1.0F}; air = new float[]{0.72F, 0.82F, 1.0F}; day = 1; }
+         }
+         // the air near the wall is thick with its ash (FogRender.onFogColour)
+         float dull = dist > 0 ? FogSheets.gloom(dist) : 0;
+         for (int i = 0; i < 3; i++) air[i] += (FogSheets.AIR[i] * (0.10F + 0.90F * day) - air[i]) * dull;
+         Matrix4f proj = new Matrix4f().perspective((float) Math.toRadians(70), (float) W / H, 0.05F, 4096);
+         Matrix4f view = new Matrix4f().rotateX((float) Math.toRadians(pitch)).rotateY((float) Math.toRadians(yaw + (dist > 0 ? -90 : 90) + Math.toDegrees(turn)));
+         GL30.glDepthMask(true);
+         GL30.glClear(GL30.GL_COLOR_BUFFER_BIT | GL30.GL_DEPTH_BUFFER_BIT);
+         GL30.glDisable(GL30.GL_BLEND);
+         use(world, proj, view);
+         set("Sky", sky); set("Air", air); set("Far", rd); set("Cam", (float) camX, (float) camY, (float) camZ); set("Lit", 0.12F + 0.88F * day);
+         GL30.glDisable(GL30.GL_DEPTH_TEST);
+         set("Land", 0);
+         float b = 50;
+         draw(new float[]{-b, -b, -b, b, -b, -b, b, b, -b, -b, b, -b, b, -b, b, -b, -b, b, -b, b, b, b, b, b, -b, -b, b, -b, -b, -b, -b, b, -b, -b, b, b,
+               b, -b, -b, b, -b, b, b, b, b, b, b, -b, -b, b, -b, b, b, -b, b, b, b, -b, b, b, -b, -b, b, b, -b, b, b, -b, -b, -b, -b, -b}, 3);
+         FogSheets.View fv = new FogSheets.View(camX, camY, camZ, rd, time, open, turn);
+         if (fv.seen) {
+            float[] air2 = air;
+            use(haze, proj, view);
+            set("Air", air2);
+            GL30.glEnable(GL30.GL_BLEND);
+            GL30.glBlendFunc(GL30.GL_SRC_ALPHA, GL30.GL_ONE_MINUS_SRC_ALPHA);
+            Mesh dome = new Mesh();
+            FogSheets.veil(fv, FogSheets.strength(open), (x, y, z, thick) -> dome.point(x, y, z, 0, 0, thick, 0, 0, 0));
+            dome.flush();
+            GL30.glDisable(GL30.GL_BLEND);
+            use(world, proj, view);
+         }
+         GL30.glEnable(GL30.GL_DEPTH_TEST);
+         set("Land", 1);
+         float g = (float) -up;
+         draw(new float[]{-rd, g, -rd, rd, g, -rd, rd, g, rd, -rd, g, rd}, 3);
+
+         long before = System.nanoTime();
+         if (fv.seen) {
+            use(fog, proj, view);
+            GL30.glEnable(GL30.GL_BLEND);
+            GL30.glBlendFunc(GL30.GL_SRC_ALPHA, GL30.GL_ONE_MINUS_SRC_ALPHA);
+            GL30.glDepthMask(false);
+            float bright = 0.20F + 0.80F * day, most = Math.max(air[0], Math.max(air[1], air[2]));
+            float[] light = new float[3];
+            float[] tint = {0.74F, 0.85F, 1.0F};
+            for (int i = 0; i < 3; i++) light[i] = bright * (tint[i] + (1 - tint[i]) * day) * (1 + 0.35F * (air[i] / most - 1) * (day > 0 ? 1 : 0));
+            FogSheets.common(fv, FogPreview::set, light, air, 0.85F, 0.05F + 0.45F * (1 - day) * (1 - day), 0.004F);
+            Mesh mesh = new Mesh();
+            FogSheets.Ground ground = (slot, x, z) -> 72;
+            boolean out = dist > 0;
+            for (int s = 0; s < 2; s++) if (FogSheets.mist(fv, !out, s, FogPreview::set, ground, mesh)) mesh.flush();
+            if (FogSheets.lid(fv, FogPreview::set, mesh)) mesh.flush();
+            FogSheets.Layer[] order = FogSheets.sorted(fv);
+            for (int i = 0; i < order.length; i++) {
+               if (FogSheets.layer(fv, order[i], order.length - 1 - i, FogPreview::set)) {
+                  FogSheets.wall(fv, order[i], mesh);
+                  mesh.flush();
+               }
+            }
+            for (int s = 0; s < 2; s++) if (FogSheets.mist(fv, out, s, FogPreview::set, ground, mesh)) mesh.flush();
+         }
+         GL30.glFinish();
+         System.out.printf("%s %.1f ms%n", v[0], (System.nanoTime() - before) / 1.0E6);
+         ByteBuffer pixels = BufferUtils.createByteBuffer(W * H * 4);
+         GL30.glReadPixels(0, 0, W, H, GL30.GL_RGBA, GL30.GL_UNSIGNED_BYTE, pixels);
+         BufferedImage image = new BufferedImage(W, H, BufferedImage.TYPE_INT_RGB);
+         for (int y = 0; y < H; y++) for (int x = 0; x < W; x++) {
+            int i = ((H - 1 - y) * W + x) * 4;
+            image.setRGB(x, y, (pixels.get(i) & 255) << 16 | (pixels.get(i + 1) & 255) << 8 | pixels.get(i + 2) & 255);
+         }
+         ImageIO.write(image, "png", new File(args[0], v[0] + ".png"));
+         paint.drawImage(image, (n - 2) % 2 * 800, (n - 2) / 2 * 450, 800, 450, null);
+         paint.setColor(java.awt.Color.RED);
+         paint.drawString(args[n], (n - 2) % 2 * 800 + 8, (n - 2) / 2 * 450 + 16);
+         int error = GL30.glGetError();
+         if (error != 0) System.out.println("GL error " + error);
+      }
+      ImageIO.write(sheet, "png", new File(args[0], "sheet.png"));
+      GLFW.glfwTerminate();
+   }
+
+   private static final class Mesh implements FogSheets.Sink {
+      float[] data = new float[1 << 16];
+      int size;
+
+      @Override
+      public void point(float x, float y, float z, float along, float up, float far, float edge, int column, int row) {
+         if (size + 9 > data.length) data = java.util.Arrays.copyOf(data, data.length * 2);
+         for (float f : new float[]{x, y, z, along, up, far, edge, 1, 1}) data[size++] = f;
+      }
+
+      void flush() {
+         draw(java.util.Arrays.copyOf(data, size), 9);
+         size = 0;
+      }
+   }
+
+   private static void draw(float[] quads, int stride) {
+      FloatBuffer out = BufferUtils.createFloatBuffer(quads.length * 6 / 4);
+      for (int q = 0; q < quads.length; q += stride * 4) for (int corner : new int[]{0, 1, 2, 2, 3, 0}) out.put(quads, q + corner * stride, stride);
+      out.flip();
+      GL30.glBufferData(GL30.GL_ARRAY_BUFFER, out, GL30.GL_STREAM_DRAW);
+      int[] sizes = {3, 2, 4};
+      String[] names = {"Position", "UV0", "Color"};
+      for (int i = 0, at = 0; i < 3; at += sizes[i++]) {
+         int where = GL30.glGetAttribLocation(program, names[i]);
+         if (where < 0 || stride == 3 && i > 0) continue;
+         GL30.glEnableVertexAttribArray(where);
+         GL30.glVertexAttribPointer(where, sizes[i], GL30.GL_FLOAT, false, stride * 4, at * 4L);
+      }
+      GL30.glDrawArrays(GL30.GL_TRIANGLES, 0, out.limit() / stride);
+      for (int i = 0; i < 4; i++) GL30.glDisableVertexAttribArray(i);
+   }
+
+   private static void use(int which, Matrix4f proj, Matrix4f view) {
+      program = which;
+      GL30.glUseProgram(which);
+      GL30.glUniformMatrix4fv(GL30.glGetUniformLocation(which, "ProjMat"), false, proj.get(new float[16]));
+      GL30.glUniformMatrix4fv(GL30.glGetUniformLocation(which, "ModelViewMat"), false, view.get(new float[16]));
+   }
+
+   private static void set(String name, float... v) {
+      int at = GL30.glGetUniformLocation(program, name);
+      switch (v.length) {
+         case 1 -> GL30.glUniform1f(at, v[0]);
+         case 2 -> GL30.glUniform2f(at, v[0], v[1]);
+         case 3 -> GL30.glUniform3f(at, v[0], v[1], v[2]);
+         default -> GL30.glUniform4f(at, v[0], v[1], v[2], v[3]);
+      }
+   }
+
+   private static int link(String vertex, String fragment) {
+      int p = GL30.glCreateProgram();
+      for (int i = 0; i < 2; i++) {
+         int s = GL30.glCreateShader(i == 0 ? GL30.GL_VERTEX_SHADER : GL30.GL_FRAGMENT_SHADER);
+         GL30.glShaderSource(s, i == 0 ? vertex : fragment);
+         GL30.glCompileShader(s);
+         if (GL30.glGetShaderi(s, GL30.GL_COMPILE_STATUS) == 0) throw new IllegalStateException(GL30.glGetShaderInfoLog(s));
+         GL30.glAttachShader(p, s);
+      }
+      GL30.glLinkProgram(p);
+      if (GL30.glGetProgrami(p, GL30.GL_LINK_STATUS) == 0) throw new IllegalStateException(GL30.glGetProgramInfoLog(p));
+      return p;
+   }
+}
