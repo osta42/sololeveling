@@ -22,6 +22,7 @@ Written by the testing PC on the branch `test-results` only (docs/TEST-PC.md). O
 ## Results
 | Date | Test | Commit | Result |
 |---|---|---|---|
+| 2026-12-24 | [T3, first half: Ignis at 500](2026-12-24-t3-ignis-at-500.md) | 04b3019 | Stopped for the new limits of 1,250; in all four fights Ignis healed 0; dead after 207 s at blows of 150 and 94 s at 400 |
 | 2026-12-24 | [T7, both floor bosses' chests on 2.51.0](2026-12-24-t7-floor-bosses-chests-2.51.0.md) | 04b3019 | Lift and deep PASSED, 0 failures; 8, 21 and 24 finds, with three and four finished Silent Gear pieces on floors 10 and 20 |
 | 2026-12-24 | [T6, both self-tests on 2.51.0](2026-12-24-t6-selftests-2.51.0.md) | 04b3019 | **777/2** and 335/0; both FAILs look like old numbers in the checks, **one is still there in 2.53.0**; floor 20's reward still overlaps "Reward" |
 | 2026-12-24 | [T5, the Citadel's chests](2026-12-24-t5-citadel-chests.md) | c2db456 | All 158 PASS and stand properly; two FAIL lines from the test's route; **Hollow Crown still calls itself 0.16.1** |
