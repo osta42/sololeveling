@@ -114,3 +114,21 @@ From the owner's play: "the bosses seem to have weaker stats then some monsters"
 - **Boss bars** for the four that had none (Aptrgangr, Possessed Paladin, Fractured Apostle, Withered Abomination), seen from 48 blocks. Ordinary monsters have none.
 - **Damage limits:** Cataclysm and Legendary Monsters cap what a boss takes per blow and per second. At the pack's old values (20 and 13 to 21) the new health would take 15 to 20 minutes, so the caps went to 130, then to 500 on the owner's word (2026-12-24). Set in the pack's config, with the install.
 - **Damage follows spent stats** (owner: "make sure the damage of un specced player is default even at level 111"). The bonus against levelled monsters is the level's bonus times the share of stat points spent. None spent: the weapon's own damage. The monster's defence still applies (about 20% at level 100, so a diamond sword's 7 lands as about 5.6).
+
+## The descent's floor rewards (2026-12-24, Solo Leveling 2.44.0)
+The owner: "yes better floor rewards". No numbers were given; these are the builder's, one line each in `CitadelSpoils` (`FLOOR_1` to `PATIENT`), for the owner to change. Before, 18 of the 20 floors paid XP only and both bosses less than Maledictus.
+
+| Floors | Graded materials | Grades | Finished Silent Gear | Also |
+|---|---|---|---|---|
+| 1 to 4 | 3 stacks of 2 or 3; 75% endgame alloys | S 35%, A 65% | 70%, one piece | 1 Reward Box, 1 vial, 50% a rune, 10% a Skill Scroll |
+| 5 to 9 | 3 stacks of 2 to 4; 90% endgame alloys | S 50%, A 50% | 90%, one piece | 1 box, 2 vials, 75% a rune, 15% a scroll, 3% an Awakening Catalyst |
+| 11 to 14 | 4 stacks of 2 to 4, all endgame alloys | S 65%, A 35% | Always one piece | 2 boxes, 2 vials, a rune, 25% a scroll, 8% a catalyst |
+| 15 to 19 | 4 stacks of 2 to 5, all endgame alloys | S 80%, A 20% | A weapon and an armour piece | 2 boxes, 3 vials, a rune, 35% a scroll, 15% a catalyst |
+| 10, the Head Surgeon | 5 stacks of 2 to 7, all endgame alloys | All S | Three pieces | 5 boxes, 4 vials, 3 runes, a scroll, a catalyst, and all the chest held before (Voidwarden Plate, Maledict Soulsteel) |
+| 20, the First Patient | 6 stacks of 2 to 8, all endgame alloys | All S | Four pieces | 6 boxes, 5 vials, 4 runes, a scroll, 2 catalysts, and all the chest held before (Hellforge Shell, Ascendant Ember) |
+
+- **A chest for every hunter,** theirs alone to open. On the 18 ordinary floors it stands beside the way out of the lift, where they came in, since those fights can end anywhere; the bosses' stay where the boss fell. Floors without a boss also give three finds of diamonds, netherite, golden apples, a totem or XP bottles (`loot_table/spire/floor.json`).
+- **A replay pays about a quarter,** like its XP: one stack, a quarter of the odds of everything else, no scroll.
+- **Left without opening it?** The loot comes along into the bag, what does not fit into the ender chest: a first clear pays only once.
+- The four bosses' own materials stay the bosses' alone. The floor menu's reward line now says "+ chest".
+- **Not changed:** Reward Boxes still give the same plain things at any level.

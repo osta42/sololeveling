@@ -2,6 +2,9 @@
 
 Newest entry first. One entry per clean-up or milestone: what was true on GitHub at that moment. The running state is in HANDOFF.md; this file is the history.
 
+## 2026-12-24, evening: better loot in the Citadel and on the lift's floors (built, not installed)
+The owner: "make the citadel loot stronger and add more chests, some with weaker loot some with stronger loot. exploring it isnt very rewrading" and "yes better floor rewards". Hollow Crown 0.17.0: 158 Citadel chests instead of 93, 14 of them hidden hoards. Solo Leveling 2.43.0: every kind of chest raised; 2.44.0: a chest on each of the 18 ordinary floors, both floor bosses above Maledictus, and the cut-off solo text in the floor menu given a third line. 2.43.0 passed the castle check and 725 server checks; 2.44.0 is compiled only, its tests are T5 to T7 in the queue. All tests run on the testing PC from now on (owner).
+
 ## 2026-12-24, 15:10: boss damage limits raised from 130 to 500
 The owner: "i dont like that increase the limit to 500, i think a 500 dmg hit isnt easy to achieve". Ignis and Maledictus (a hit and a second), Legendary Monsters' mini-bosses (a hit). In the owner's pack on eddiespc (backup `before-boss-limit-500-20261224`) and in `pack/config`. Measured plain sword hits at level 100: at most about 320 with the best S-grade set, about 530 at level 200.
 

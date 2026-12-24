@@ -1349,6 +1349,20 @@ public final class SelfTest {
       this.check("the last boss's chest and the vault are all S, a rare chest about 30% (" + rareS + " of 4000)", last && Math.abs(rareS - 1200) < 160);
       this.check("each kind of Citadel chest is better than the one before: stash, room, rare, hoard, boss, last " + java.util.Arrays.toString(good),
          good[0] < good[1] && good[1] < good[2] && good[2] < good[3] && good[3] < good[4] && good[4] < good[5]);
+      // the descent's floors (owner, 2026-12-24: "yes better floor rewards")
+      double[] deep = new double[Floors.FLOORS + 1];
+      boolean deeper = true, replays = true, fits = true;
+      for (int f = 1; f <= Floors.FLOORS; f++) {
+         CitadelSpoils.Tier first = CitadelSpoils.floor(f, true), again = CitadelSpoils.floor(f, false);
+         deep[f] = worth(first);
+         deeper &= Floors.guardian(f) || f == 1 || deep[f] >= deep[Floors.guardian(f - 1) ? f - 2 : f - 1];
+         replays &= worth(again) < deep[f] * 0.5 && again.stacks() == 1 && again.scroll() == 0.0F;
+         fits &= CitadelSpoils.roll(level, random, first, null).size() <= 27;
+      }
+      this.check("a floor of the descent never pays less than the one above, floor 1 more than a room of the Citadel " + java.util.Arrays.toString(deep),
+         deeper && deep[1] > worth(CitadelSpoils.ROOM) && deep[19] > deep[1]);
+      this.check("both bosses of the descent pay more than Maledictus, the last the most", deep[10] > worth(CitadelSpoils.LAST) && deep[20] > deep[10] && deep[10] > deep[19]);
+      this.check("a replay pays less than half and every floor's loot fits its chest", replays && fits);
       this.check("a boss's chest has a rune, boxes and vials even without Silent Gear", CitadelSpoils.roll(level, random, "boss", null).stream().anyMatch(s -> s.is(ModItems.SKILL_RUNE.get())));
       this.check("the climb: grounds 86, wings 90, keep 95, Warden 88, Maledictus 100, nobody else", CitadelSpoils.levelOf("hc_citadel_room_32") == 86 && CitadelSpoils.levelOf("hc_citadel_room_0") == 90
          && CitadelSpoils.levelOf("hc_citadel_room_63") == 95 && CitadelSpoils.levelOf("hc_citadel_boss_0") == 88 && CitadelSpoils.levelOf("hc_citadel_boss_5") == 100 && CitadelSpoils.levelOf("other") == 0);
@@ -1367,6 +1381,11 @@ public final class SelfTest {
       this.check("the Gate Warden has at least " + CitadelSpoils.BOSS_HEALTH[0] + " health, or all the game allows (" + warden.getMaxHealth() + ")",
          met && Math.abs(warden.getMaxHealth() - Math.min(limit, CitadelSpoils.BOSS_HEALTH[0])) < 1.0 && warden.getHealth() == warden.getMaxHealth());
       this.check("any other monster is left to the land", !CitadelSpoils.level(plain, null));
+   }
+
+   /** One number for how good a kind of chest is: materials by amount and grade, gear, boxes and vials. Runes are left out: Floors adds the bosses'. */
+   private static double worth(CitadelSpoils.Tier t) {
+      return t.stacks() * (2 + t.most()) / 2.0 * (1.0 + t.s()) * (1.0 + t.endgame()) + 6.0 * t.gear() * t.gearChance() + 2.0 * t.boxes() + t.vials() + 5.0 * t.catalyst() + 3.0 * t.scroll();
    }
 
    private void meals(ServerLevel level, FakePlayer player, PlayerData data) {
@@ -2025,7 +2044,23 @@ public final class SelfTest {
          }
          this.check("floor " + plan.floor + " is won when all that hold it are down", Floors.cleared(server) == plan.floor);
          sheet(plan.floor, met);
+         // its reward: a full chest beside the way out of the lift, for this hunter alone; unopened it comes along
+         Pocket.Slot slot = Floors.slot(plan.floor);
+         net.minecraft.world.level.block.entity.ChestBlockEntity left = null;
+         if (slot != null) {
+            for (net.minecraft.core.BlockPos pos : net.minecraft.core.BlockPos.betweenClosed(slot.entry().offset(-3, -2, -2), slot.entry().offset(3, 2, 0))) {
+               if (level.getBlockEntity(pos) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity found && !found.isEmpty()) {
+                  left = found;
+               }
+            }
+         }
+         this.check("floor " + plan.floor + " leaves a chest by the lift, on firm ground, its lid free, the way out open", left != null
+            && level.getBlockState(left.getBlockPos().below()).blocksMotion() && !level.getBlockState(left.getBlockPos().above()).isRedstoneConductor(level, left.getBlockPos().above())
+            && Math.abs(left.getBlockPos().getX() - slot.entry().getX()) >= 2 && !Floors.lockedFor(level, left.getBlockPos(), player));
+         player.getInventory().clearContent();
          Floors.withdraw(player);
+         this.check("floor " + plan.floor + "'s chest, left unopened, comes along with its hunter", left != null && left.isEmpty() && !player.getInventory().isEmpty());
+         player.getInventory().clearContent();
          Floors.wipeEmpty(server, true);
       }
       Floors.setCleared(server, cleared);

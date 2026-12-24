@@ -114,6 +114,8 @@ public final class Floors {
       /** Hunters who fell and are watching. */
       final Map<UUID, ServerPlayer> fallen = new LinkedHashMap<>();
       final List<Mob> mobs = new ArrayList<>();
+      /** The chests left for hunters who have not opened them yet. */
+      final Map<UUID, BlockPos> unopened = new HashMap<>();
       /** The fight on a floor with a plan of its own, else null. */
       FloorStage stage;
       int state = FIGHT;
@@ -648,6 +650,7 @@ public final class Floors {
       if (instance == null) {
          return;
       }
+      bring(instance, player);
       instance.hunters.remove(player.getUUID());
       instance.fallen.remove(player.getUUID());
       if (instance.hunters.isEmpty()) {
@@ -726,19 +729,47 @@ public final class Floors {
       return ResourceKey.create(Registries.LOOT_TABLE, ResourceLocation.fromNamespaceAndPath(SoloLeveling.MODID, path));
    }
 
+   /** Round the place a boss fell. */
    private static final int[][] CHEST_SPOTS = {{2, 0}, {-2, 0}, {0, 2}, {0, -2}, {3, 3}, {-3, 3}, {3, -3}, {-3, -3}};
+   /** To both sides of the way out of the lift, which stays open: on a floor without a boss the fight can end anywhere. */
+   private static final int[][] LIFT_SPOTS = {{2, -2}, {-2, -2}, {3, -2}, {-3, -2}, {3, -1}, {-3, -1}, {3, 0}, {-3, 0}};
+
+   /** Where a hunter's chest goes: a spot with firm ground that holds no other hunter's things. */
+   private static BlockPos chestSpot(Instance instance, ServerLevel level, ServerPlayer player, int index) {
+      boolean guardian = guardian(instance.floor);
+      BlockPos middle = guardian ? instance.slot.centre() : instance.slot.entry();
+      int[][] spots = guardian ? CHEST_SPOTS : LIFT_SPOTS;
+      int reach = guardian ? 4 : 2;
+      for (int i = 0; i < spots.length; i++) {
+         int[] spot = spots[(index + i) % spots.length];
+         int x = middle.getX() + spot[0];
+         int z = middle.getZ() + spot[1];
+         // a chest from an earlier fight here that was this hunter's own, or is empty, is used again
+         for (int y = middle.getY() + reach; y >= middle.getY() - reach; y--) {
+            BlockPos pos = new BlockPos(x, y, z);
+            if (level.getBlockEntity(pos) instanceof ChestBlockEntity old && old.getPersistentData().hasUUID(OWNER) && !instance.unopened.containsValue(pos)
+               && (old.isEmpty() || !lockedFor(level, pos, player))) {
+               return pos;
+            }
+         }
+         int y = Pocket.stand(level, x, z, middle.getY() + reach, middle.getY() - reach, false);
+         if (y != Integer.MIN_VALUE && !(level.getBlockEntity(new BlockPos(x, y - 1, z)) instanceof ChestBlockEntity)) {
+            return new BlockPos(x, y, z);
+         }
+      }
+      return middle.offset(spots[index % spots.length][0], 0, spots[index % spots.length][1]);
+   }
 
    /**
-    * A boss's chest for one hunter: theirs alone to open. On their first clear of the boss it holds the floor's Skill
-    * Runes and the boss's loot table; on a replay only the replay table.
+    * A cleared floor's chest for one hunter: theirs alone to open. It holds what the floor pays at its depth
+    * ({@link CitadelSpoils#floor}) and the floor's own loot table; on the first clear of a boss also its Skill Runes and
+    * its own materials. A replay pays about a quarter.
     */
    private static BlockPos chest(Instance instance, ServerLevel level, ServerPlayer player, int index, boolean first) {
-      BlockPos centre = instance.slot.centre();
-      int[] spot = CHEST_SPOTS[index % CHEST_SPOTS.length];
-      int x = centre.getX() + spot[0];
-      int z = centre.getZ() + spot[1];
-      int y = Pocket.stand(level, x, z, centre.getY() + 4, centre.getY() - 4, false);
-      BlockPos pos = y == Integer.MIN_VALUE ? centre.offset(spot[0], 0, spot[1]) : new BlockPos(x, y, z);
+      BlockPos pos = chestSpot(instance, level, player, index);
+      if (level.getBlockEntity(pos) instanceof ChestBlockEntity old) {
+         old.clearContent();
+      }
       level.setBlock(pos, Blocks.CHEST.defaultBlockState(), Block.UPDATE_CLIENTS);
       if (!(level.getBlockEntity(pos) instanceof ChestBlockEntity chest)) {
          return null;
@@ -746,41 +777,77 @@ public final class Floors {
       chest.getPersistentData().putUUID(OWNER, player.getUUID());
       LootParams params = new LootParams.Builder(level).withParameter(LootContextParams.ORIGIN, Vec3.atCenterOf(pos)).withParameter(LootContextParams.THIS_ENTITY, player)
          .withLuck(player.getLuck()).create(LootContextParamSets.CHEST);
-      level.getServer().reloadableRegistries().getLootTable(table("spire/boss_" + instance.floor * 2 + (first ? "" : "_replay"))).fill(chest, params, level.getRandom().nextLong());
-      if (first) {
+      var tables = level.getServer().reloadableRegistries();
+      boolean guardian = guardian(instance.floor);
+      List<ItemStack> loot = new ArrayList<>(CitadelSpoils.roll(level, level.getRandom(), CitadelSpoils.floor(instance.floor, first), player));
+      loot.addAll(tables.getLootTable(table((guardian ? "spire/boss_" + instance.floor * 2 : "spire/floor") + (first ? "" : "_replay"))).getRandomItems(params));
+      if (first && guardian) {
          // four bosses' own materials between two bosses: the other of each pair is added here
-         int[] free = {0, 8, 18, 26};
-         level.getServer().reloadableRegistries().getLootTable(table("spire/sgexpansion/boss_" + (instance.floor * 2 - 10))).getRandomItems(params, stack -> {
-            for (int slot : free) {
-               if (chest.getItem(slot).isEmpty()) {
-                  chest.setItem(slot, stack);
-                  return;
-               }
-            }
-            net.minecraft.world.Containers.dropItemStack(level, pos.getX(), pos.getY() + 1, pos.getZ(), stack);
-         });
-      }
-      // a blank Skill Scroll from the table is written with a Spire guardian's skill this hunter does not know yet
-      for (int slot = 0; slot < chest.getContainerSize(); slot++) {
-         ItemStack stack = chest.getItem(slot);
-         if (stack.is(ModItems.SKILL_SCROLL.get()) && ModItems.SkillScroll.skill(stack) == null) {
-            Skills.Skill skill = MoreSkills.scrollFor(false, true, Sys.data(player), level.getRandom());
-            chest.setItem(slot, skill == null ? ItemStack.EMPTY : ModItems.SkillScroll.of(skill));
-         }
+         tables.getLootTable(table("spire/sgexpansion/boss_" + (instance.floor * 2 - 10))).getRandomItems(params, loot::add);
       }
       int runes = first ? runes(instance.floor) : 0;
       if (runes > 0) {
-         ItemStack stack = new ItemStack(ModItems.SKILL_RUNE.get(), runes);
-         for (int slot = 13; slot < chest.getContainerSize() + 13; slot++) {
-            if (chest.getItem(slot % chest.getContainerSize()).isEmpty()) {
-               chest.setItem(slot % chest.getContainerSize(), stack);
-               break;
+         loot.add(new ItemStack(ModItems.SKILL_RUNE.get(), runes));
+      }
+      // what is the same lies together, spread over the chest; what does not fit lies on top of it
+      List<ItemStack> packed = new ArrayList<>();
+      for (ItemStack stack : loot) {
+         if (stack.is(ModItems.SKILL_SCROLL.get()) && ModItems.SkillScroll.skill(stack) == null) {
+            // a blank Skill Scroll from the table is written with a Spire guardian's skill this hunter does not know yet
+            Skills.Skill skill = MoreSkills.scrollFor(false, true, Sys.data(player), level.getRandom());
+            stack = skill == null ? ItemStack.EMPTY : ModItems.SkillScroll.of(skill);
+         }
+         for (ItemStack other : packed) {
+            if (!stack.isEmpty() && ItemStack.isSameItemSameComponents(stack, other)) {
+               int moved = Math.min(stack.getCount(), other.getMaxStackSize() - other.getCount());
+               other.grow(moved);
+               stack.shrink(moved);
             }
+         }
+         if (!stack.isEmpty()) {
+            packed.add(stack);
+         }
+      }
+      List<Integer> slots = new ArrayList<>();
+      for (int slot = 0; slot < chest.getContainerSize(); slot++) {
+         slots.add(slot);
+      }
+      net.minecraft.Util.shuffle(slots, level.getRandom());
+      for (int i = 0; i < packed.size(); i++) {
+         if (i < slots.size()) {
+            chest.setItem(slots.get(i), packed.get(i));
+         } else {
+            net.minecraft.world.Containers.dropItemStack(level, pos.getX(), pos.getY() + 1, pos.getZ(), packed.get(i));
          }
       }
       chest.setChanged();
+      instance.unopened.put(player.getUUID(), pos);
       level.sendParticles(ParticleTypes.END_ROD, pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5, 20, 0.3, 0.5, 0.3, 0.03);
       return pos;
+   }
+
+   /** A hunter who leaves without having opened their chest takes what is in it along: a first clear pays only once. */
+   private static void bring(Instance instance, ServerPlayer player) {
+      BlockPos pos = instance.unopened.remove(player.getUUID());
+      ServerLevel level = pos == null ? null : Pocket.level(player.getServer());
+      if (level == null || !(level.getBlockEntity(pos) instanceof ChestBlockEntity chest) || lockedFor(level, pos, player) || chest.isEmpty()) {
+         return;
+      }
+      for (int slot = 0; slot < chest.getContainerSize(); slot++) {
+         ItemStack stack = chest.removeItemNoUpdate(slot);
+         if (!stack.isEmpty()) {
+            player.getInventory().add(stack);
+         }
+         // a full bag: the rest waits in the hunter's ender chest
+         ItemStack rest = stack.isEmpty() ? stack : player.getEnderChestInventory().addItem(stack);
+         if (!rest.isEmpty()) {
+            player.drop(rest, false);
+         }
+      }
+      chest.setChanged();
+      if (!player.hasDisconnected()) {
+         player.sendSystemMessage(Component.translatable("spire.solo_leveling.chest.brought").withColor(0xFFD866));
+      }
    }
 
    /** True if the chest here is a boss's chest that belongs to another hunter. */
@@ -825,11 +892,11 @@ public final class Floors {
          long xp = reward(data.level, floor, first);
          claim(data, floor);
          Sys.addXp(player, xp);
-         boolean chest = guardian(floor) && chest(instance, level, player, index++, first) != null;
+         boolean chest = chest(instance, level, player, index++, first) != null;
          if (guardian(floor)) {
             GearGrades.bossDrop(player, GearGrades.spireRank(floor));
          }
-         player.sendSystemMessage(Component.translatable(chest ? "spire.solo_leveling.cleared.chest" : first ? "spire.solo_leveling.cleared" : "spire.solo_leveling.cleared.again",
+         player.sendSystemMessage(Component.translatable(chest ? guardian(floor) ? "spire.solo_leveling.cleared.chest" : "spire.solo_leveling.cleared.lift" : first ? "spire.solo_leveling.cleared" : "spire.solo_leveling.cleared.again",
             floor, xp).withColor(guardian(floor) ? 0xAA55FF : 0x9FD8FF));
          level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.7F, 1.3F);
          if (floor >= FLOORS) {
@@ -1236,10 +1303,18 @@ public final class Floors {
       }
    }
 
-   /** A boss's chest opens only for the hunter it was left for. */
+   /** A cleared floor's chest opens only for the hunter it was left for. */
    @SubscribeEvent
    public static void onOpen(PlayerInteractEvent.RightClickBlock event) {
-      if (event.getLevel().isClientSide() || event.getEntity().isCreative() || !lockedFor(event.getLevel(), event.getPos(), event.getEntity())) {
+      if (event.getLevel().isClientSide()) {
+         return;
+      }
+      if (event.getEntity().isCreative() || !lockedFor(event.getLevel(), event.getPos(), event.getEntity())) {
+         Instance instance = event.getLevel().dimension() == Pocket.DIMENSION && event.getEntity() instanceof ServerPlayer player ? INSTANCES.get(floor(player)) : null;
+         if (instance != null) {
+            // opened: what they leave in it now is left on purpose
+            instance.unopened.remove(event.getEntity().getUUID(), event.getPos());
+         }
          return;
       }
       event.setCanceled(true);

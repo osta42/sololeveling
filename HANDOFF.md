@@ -14,6 +14,8 @@
 
 **Installed 2026-12-24 08:08 (the owner: "It needs to be playable by tomorrow when I wake up ... integrated with the citedel and modpack"): Hollow Crown 0.16.1 and Solo Leveling 2.42.0, with the quest book.** Backup in the pack: `backups/before-hc-0.16.1-sl-2.42.0-20261224`; 0.13.0 and 2.38.0 renamed `.jar.disabled`. Needs a new world. It holds the outer lands, boss health and bars, the basement, the lift, and the descent with all 18 floors between the two bosses designed and built (`docs/floors/`, one page each; how to build one: `docs/floors/BUILDING.md`; numbers: `docs/FLOOR-STATS.md`). Tested on the final code: server self-test 718/0, client 333/0, every floor fought and won in the game, the ride and floors 10 and 20 in the whole pack with no failures. The Citadel's bosses (153 checks) and the guard check passed on the build before; only the descent's sky changed after. Branch `claude/floor-plans`, merged into `mc-1.21.1` 2026-12-24. The owner has not played it.
 
+**Built, not installed (2026-12-24): Hollow Crown 0.17.0 and Solo Leveling 2.44.0,** better loot in the Citadel and on every floor of the lift (checklist O2 and O3, `docs/GEAR.md`), on `claude/floor-plans`. Waits for T5 to T7 in `docs/TEST-QUEUE.md`, then for the owner's yes.
+
 ## 1. Rules (owner's, all still in force)
 1. **Work the checklist (`docs/CHECKLIST.md`) without quizzes** (owner, 2026-12-21: "no quizzes needed"). Write every design choice down so the owner can change it.
 2. **No installs into the Modrinth instance without an explicit yes.** Back up first. Disable old jars by renaming them to `.jar.disabled`, never by deleting.

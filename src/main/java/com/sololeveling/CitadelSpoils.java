@@ -51,6 +51,25 @@ public final class CitadelSpoils {
    static final Tier BOSS = new Tier(4, 4, 1.0F, 0.65F, 0.35F, 2, 1.0F, 4, 0.90F, 3.0F, 3.0F, 2.0F, 0.50F, 0.10F);
    static final Tier LAST = new Tier(5, 6, 1.0F, 1.0F, 0.0F, 3, 1.0F, 5, 1.0F, 4.0F, 3.0F, 3.0F, 1.0F, 1.0F);
 
+   /*
+    * The descent's floors (owner, 2026-12-24: "yes better floor rewards"): better with every five floors, and both
+    * bosses above Maledictus. An Elite's floor (5 and 15) pays like the five below it. The bosses' Skill Runes are not
+    * counted here: Floors.runes adds them. The numbers are the builder's, see docs/GEAR.md.
+    */
+   static final Tier FLOOR_1 = new Tier(3, 3, 0.75F, 0.35F, 0.65F, 1, 0.70F, 4, 0.40F, 1.0F, 1.0F, 0.50F, 0.10F, 0.0F);
+   static final Tier FLOOR_6 = new Tier(3, 4, 0.90F, 0.50F, 0.50F, 1, 0.90F, 4, 0.50F, 1.0F, 2.0F, 0.75F, 0.15F, 0.03F);
+   static final Tier FLOOR_11 = new Tier(4, 4, 1.0F, 0.65F, 0.35F, 1, 1.0F, 4, 0.65F, 2.0F, 2.0F, 1.0F, 0.25F, 0.08F);
+   static final Tier FLOOR_16 = new Tier(4, 5, 1.0F, 0.80F, 0.20F, 2, 1.0F, 5, 0.80F, 2.0F, 3.0F, 1.0F, 0.35F, 0.15F);
+   static final Tier SURGEON = new Tier(5, 7, 1.0F, 1.0F, 0.0F, 3, 1.0F, 5, 1.0F, 5.0F, 4.0F, 0.0F, 1.0F, 1.0F);
+   static final Tier PATIENT = new Tier(6, 8, 1.0F, 1.0F, 0.0F, 4, 1.0F, 5, 1.0F, 6.0F, 5.0F, 0.0F, 1.0F, 2.0F);
+
+   /** What a floor of the descent pays; on a replay one stack and a quarter of the odds of everything else, no scroll. */
+   static Tier floor(int floor, boolean first) {
+      Tier t = floor >= Floors.FLOORS ? PATIENT : floor == 10 ? SURGEON : floor >= 15 ? FLOOR_16 : floor > 10 ? FLOOR_11 : floor >= 5 ? FLOOR_6 : FLOOR_1;
+      float q = (float)Floors.REPLAY;
+      return first ? t : new Tier(1, t.most, t.endgame, t.s, t.a, 1, t.gearChance * q, t.breaker, t.book * q, t.boxes * q, t.vials * q, t.runes * q, 0.0F, t.catalyst * q);
+   }
+
    /** A piece of gear: the recipes for its main part and for the piece, its blueprint, how much material, whether it has a rod. */
    record Piece(String part, String gear, String blueprint, int count, boolean rod) {
    }
@@ -90,7 +109,10 @@ public final class CitadelSpoils {
 
    /** Everything the System adds to a Citadel chest of this kind. Without Silent Gear only the System's own items. */
    public static List<ItemStack> roll(ServerLevel level, RandomSource random, String kind, Player player) {
-      Tier tier = tier(kind);
+      return roll(level, random, tier(kind), player);
+   }
+
+   static List<ItemStack> roll(ServerLevel level, RandomSource random, Tier tier, Player player) {
       List<ItemStack> loot = new ArrayList<>();
       for (int i = 0; i < tier.stacks; i++) {
          ItemStack material = GearGrades.graded(material(tier, random), grade(tier, random), random);
@@ -103,25 +125,23 @@ public final class CitadelSpoils {
          // more than one: a weapon and a piece of armour by turns
          boolean weapon = random.nextBoolean();
          for (int i = 0; i < tier.gear; i++, weapon = !weapon) {
-            ItemStack gear = smith(level, weapon ? WEAPONS : ARMOUR, tier == ROOM || tier == STASH ? Rank.A : Rank.S, grade(tier, random), random);
+            ItemStack gear = smith(level, weapon ? WEAPONS : ARMOUR, tier.endgame < 0.5F ? Rank.A : Rank.S, grade(tier, random), random);
             if (!gear.isEmpty()) {
                loot.add(gear);
             }
          }
       }
       // Guardbreaker: a book, and half the time also on the weapon found with it
-      int breaker = tier.breaker < 4 ? 1 + random.nextInt(tier.breaker) : tier == RARE ? 3 + random.nextInt(2) : tier.breaker;
+      int breaker = tier.breaker < 4 ? 1 + random.nextInt(tier.breaker) : tier.breaker == 4 && tier.endgame < 1.0F ? 3 + random.nextInt(2) : tier.breaker;
       level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT).get(Mobs.GUARDBREAKER_KEY).ifPresent(enchantment -> {
          loot.stream().filter(stack -> stack.isEnchantable() && enchantment.value().canEnchant(stack) && random.nextBoolean()).forEach(stack -> stack.enchant(enchantment, breaker));
          if (random.nextFloat() < tier.book) {
             loot.add(net.minecraft.world.item.EnchantedBookItem.createForEnchantment(new net.minecraft.world.item.enchantment.EnchantmentInstance(enchantment, breaker)));
          }
       });
-      if (random.nextFloat() < tier.catalyst) {
-         Item catalyst = BuiltInRegistries.ITEM.get(ResourceLocation.parse("sgexpansion:awakening_catalyst"));
-         if (catalyst != Items.AIR) {
-            loot.add(new ItemStack(catalyst));
-         }
+      Item catalyst = BuiltInRegistries.ITEM.get(ResourceLocation.parse("sgexpansion:awakening_catalyst"));
+      if (catalyst != Items.AIR) {
+         add(loot, catalyst, tier.catalyst, random);
       }
       add(loot, ModItems.REWARD_BOX.get(), tier.boxes, random);
       add(loot, ModItems.MANA_VIAL_SUPREME.get(), tier.vials, random);

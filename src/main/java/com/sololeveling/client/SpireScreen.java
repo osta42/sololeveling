@@ -360,8 +360,9 @@ public class SpireScreen extends Screen {
       if (!this.party()) {
          Ui.text(g, this.font, Component.translatable("gui.solo_leveling.spire.party.solo"), x + 6, y + 5, Ui.BRIGHT);
          List<FormattedCharSequence> lines = this.font.split(Component.translatable("gui.solo_leveling.spire.party.solo.hint"), w - 12);
-         for (int i = 0; i < Math.min(2, lines.size()); i++) {
-            g.drawString(this.font, lines.get(i), x + 6, y + 17 + i * 10, Ui.DIM, false);
+         // three lines where the box has the room for them
+         for (int i = 0; i < Math.min(Math.max(2, (h - 18) / 9), lines.size()); i++) {
+            g.drawString(this.font, lines.get(i), x + 6, y + 16 + i * 9, Ui.DIM, false);
          }
          return;
       }
@@ -487,7 +488,7 @@ public class SpireScreen extends Screen {
          Component.translatable(first ? "gui.solo_leveling.spire.first.waiting" : "gui.solo_leveling.spire.first.taken"), first ? Ui.GOLD : Ui.FAINT);
       ry += 11;
       this.row(g, x, ry, w, Component.translatable(first ? "gui.solo_leveling.spire.reward" : "gui.solo_leveling.spire.reward.again"),
-         Component.literal("+" + String.format("%,d", Floors.reward(hunter, floor, first)) + " XP"), first ? Ui.GOLD : Ui.DIM);
+         Component.translatable("gui.solo_leveling.spire.reward.value", String.format("%,d", Floors.reward(hunter, floor, first))), first ? Ui.GOLD : Ui.DIM);
       ry += 11;
       int runes = first ? Floors.runes(floor) : 0;
       if (runes > 0) {
