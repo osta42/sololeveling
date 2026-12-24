@@ -17,6 +17,7 @@ neoForge {
             type = 'gameTestServer' // a game-test server needs no EULA file
             gameDirectory = project.file('run/server')
             systemProperty 'sololeveling.selftest', 'true'
+            systemProperty 'sololeveling.samplefloor', 'true'
             loadedMods = [mods.solo_leveling]
         }
         // the balance pass's measuring run (BalanceSim): fights and skill casts at levels 10 to 300, report in docs/balance/measured.md
@@ -59,6 +60,7 @@ neoForge {
             client()
             gameDirectory = project.file('run/deep')
             systemProperty 'sololeveling.deepshots', 'true'
+            systemProperty 'sololeveling.samplefloor', project.hasProperty('sample').toString()
             systemProperty 'sololeveling.deepshots.only', (project.findProperty('only') ?: '').toString()
             loadedMods = [mods.solo_leveling]
             jvmArgument '-Xmx4G'

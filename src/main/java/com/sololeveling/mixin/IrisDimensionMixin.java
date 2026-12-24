@@ -1,7 +1,7 @@
 package com.sololeveling.mixin;
 
 import com.mojang.logging.LogUtils;
-import com.sololeveling.Floors;
+import com.sololeveling.FloorPlan;
 import com.sololeveling.Pocket;
 import net.minecraft.client.Minecraft;
 import org.spongepowered.asm.mixin.Mixin;
@@ -24,7 +24,7 @@ public class IrisDimensionMixin {
    @Inject(method = "getCurrentDimension", at = @At("RETURN"), cancellable = true, require = 0, remap = false)
    private static void sololeveling$noNoonBelow(CallbackInfoReturnable<Object> info) {
       Minecraft mc = Minecraft.getInstance();
-      if (mc.player == null || mc.level == null || !Pocket.is(mc.level) || Pocket.floorAt(mc.level, mc.player.getBlockX()) != Floors.FLOORS || info.getReturnValue() == null) {
+      if (mc.player == null || mc.level == null || !Pocket.is(mc.level) || !FloorPlan.voidAt(Pocket.floorAt(mc.level, mc.player.getBlockX())) || info.getReturnValue() == null) {
          return;
       }
       if (sololeveling$end == null) {

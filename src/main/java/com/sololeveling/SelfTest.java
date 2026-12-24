@@ -1963,6 +1963,36 @@ public final class SelfTest {
       this.check("every twist has a name and a short line in the lang file", named);
    }
 
+   /** Every floor with a plan of its own (docs/floors): its blocks, its creatures, and a fight won. */
+   private void plannedFloors(ServerLevel level, FakePlayer player) {
+      net.minecraft.server.MinecraftServer server = level.getServer();
+      int cleared = Floors.cleared(server);
+      for (FloorPlan plan : FloorPlan.all()) {
+         Floors.withdraw(player);
+         FloorCheck look = new FloorCheck(plan);
+         Floors.setCleared(server, plan.floor - 1);
+         boolean went = Floors.start(player, plan.floor);
+         java.util.List<net.minecraft.world.entity.Mob> mobs = went ? java.util.List.copyOf(Floors.mobs(player)) : java.util.List.of();
+         if (went) {
+            look.creatures(Floors.fightOn(plan.floor), mobs);
+         }
+         this.check("floor " + plan.floor + " keeps to the rules of the descent (" + look.count() + " blocks, " + mobs.size() + " creatures) " + look.faults, went && !mobs.isEmpty()
+            && look.faults.isEmpty());
+         // struck down as they come, whatever is still owed must come and the floor must end
+         for (int i = 0; i < 6000 && went && Floors.cleared(server) < plan.floor; i++) {
+            for (net.minecraft.world.entity.Mob mob : java.util.List.copyOf(Floors.mobs(player))) {
+               mob.discard();
+            }
+            Floors.fightOn(plan.floor).tick();
+            Floors.stepNow(player);
+         }
+         this.check("floor " + plan.floor + " is won when all that hold it are down", Floors.cleared(server) == plan.floor);
+         Floors.withdraw(player);
+         Floors.wipeEmpty(server, true);
+      }
+      Floors.setCleared(server, cleared);
+   }
+
    private void floors(ServerLevel level, FakePlayer player, PlayerData data) {
       net.minecraft.server.MinecraftServer server = level.getServer();
       this.landscapes(level);
@@ -2084,6 +2114,7 @@ public final class SelfTest {
       player.getInventory().clearContent();
       player.removeAllEffects();
       player.setHealth(player.getMaxHealth());
+      this.plannedFloors(level, player);
       data.time("descent.mine", 0L);
       Floors.setCleared(server, 0);
       spire.clear();

@@ -4,6 +4,10 @@ package com.sololeveling;
 public final class SculptProps extends SculptHalls {
    /** What each shape is called by {@link #make}. */
    public static SculptProps make(String name) {
+      SculptProps floors = FloorPlan.make(name);
+      if (floors != null) {
+         return floors;
+      }
       SculptProps s = new SculptProps();
       switch (name) {
          case "surgeon" -> {

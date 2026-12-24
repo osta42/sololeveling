@@ -74,11 +74,17 @@ final class DeepMood extends DimensionSpecialEffects.OverworldEffects {
 
    @Override
    public void adjustLightmapColors(ClientLevel level, float partial, float skyDarken, float flicker, float skyLight, int block, int sky, Vector3f colors) {
+      FloorArt art = FloorArt.here();
       int kind = kind();
-      if (kind == 0) {
+      if (kind == 0 && art == null) {
          return;
       }
       float b = block / 15.0F, lit = b * b * 0.45F + b * 0.55F;
+      if (art != null) {
+         art.light(lit, sky / 15.0F, colors);
+         colors.set(Math.clamp(colors.x, 0, 1), Math.clamp(colors.y, 0, 1), Math.clamp(colors.z, 0, 1));
+         return;
+      }
       switch (kind) {
          case HallProp.THEATRE -> {
             // warm under the lamp, green in the rest of it; out, only what burns is seen
@@ -97,13 +103,17 @@ final class DeepMood extends DimensionSpecialEffects.OverworldEffects {
 
    @Override
    public boolean renderClouds(ClientLevel level, int ticks, float partial, com.mojang.blaze3d.vertex.PoseStack stack, double x, double y, double z, Matrix4f view, Matrix4f projection) {
-      return kind() != 0;
+      return kind() != 0 || FloorArt.here() != null;
    }
 
    /** Stars and a low violet light under the Void; nothing at all over the other halls. */
    @Override
    public boolean renderSky(ClientLevel level, int ticks, float partial, Matrix4f view, Camera camera, Matrix4f projection, boolean foggy, Runnable fog) {
       int kind = kind();
+      Minecraft mc = Minecraft.getInstance();
+      if (FloorArt.here() != null) {
+         kind = com.sololeveling.FloorPlan.voidAt(Pocket.floorAt(level, mc.player.getBlockX())) ? HallProp.VOID : HallProp.THEATRE;
+      }
       if (kind == 0) {
          return false;
       }
@@ -160,6 +170,14 @@ final class DeepMood extends DimensionSpecialEffects.OverworldEffects {
 
    /** The halls' own fog: thin, and never the sky's colour. */
    static void onFogColour(net.neoforged.neoforge.client.event.ViewportEvent.ComputeFogColor event) {
+      FloorArt art = FloorArt.here();
+      if (art != null) {
+         int c = art.fog();
+         event.setRed((c >> 16 & 255) / 255.0F);
+         event.setGreen((c >> 8 & 255) / 255.0F);
+         event.setBlue((c & 255) / 255.0F);
+         return;
+      }
       switch (kind()) {
          case HallProp.THEATRE -> {
             event.setRed(0.035F);
@@ -182,6 +200,13 @@ final class DeepMood extends DimensionSpecialEffects.OverworldEffects {
    }
 
    static void onFog(net.neoforged.neoforge.client.event.ViewportEvent.RenderFog event) {
+      FloorArt art = FloorArt.here();
+      if (art != null && event.getType() == net.minecraft.world.level.material.FogType.NONE) {
+         event.setNearPlaneDistance(art.fogNear());
+         event.setFarPlaneDistance(art.fogFar());
+         event.setCanceled(true);
+         return;
+      }
       int kind = kind();
       if (kind == 0 || event.getType() != net.minecraft.world.level.material.FogType.NONE) {
          return;

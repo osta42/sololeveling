@@ -21,16 +21,28 @@ public final class Deep {
    public static final DeferredHolder<EntityType<?>, EntityType<FirstPatient>> PATIENT = TYPES.register("first_patient",
       () -> EntityType.Builder.of(FirstPatient::new, MobCategory.MONSTER).sized(2.0F, 5.0F).eyeHeight(4.2F).clientTrackingRange(20).updateInterval(1).fireImmune().build("first_patient"));
 
+   /** What stands on the other floors, whatever its shape. */
+   public static final DeferredHolder<EntityType<?>, EntityType<FloorProp>> THING = TYPES.register("floor_prop",
+      () -> EntityType.Builder.<FloorProp>of(FloorProp::new, MobCategory.MISC).sized(0.5F, 0.5F).clientTrackingRange(32).updateInterval(20).fireImmune().noSummon().build("floor_prop"));
+   /** The creatures of the floors, each registered by its own floor. */
+   public static final java.util.List<DeferredHolder<EntityType<?>, ? extends EntityType<? extends FloorMob>>> CREATURES = new java.util.ArrayList<>();
+
    private Deep() {
    }
 
    static void init(IEventBus modBus) {
+      for (FloorPlan plan : FloorPlan.all()) {
+         plan.register();
+      }
       TYPES.register(modBus);
       modBus.addListener(EntityAttributeCreationEvent.class, event -> {
          // at their floors' levels (148 and 200): about 14,900 and 21,100 health, heaviest blows 95 and 121 before armour.
          // The Citadel's own bosses have 12,000 to 16,000 and 90; what stands below them must not be less
          event.put(SURGEON.get(), boss(800.0, 17.0, 0.27));
          event.put(PATIENT.get(), boss(850.0, 18.0, 0.25));
+         for (FloorPlan plan : FloorPlan.all()) {
+            plan.attributes(event);
+         }
       });
    }
 

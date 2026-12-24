@@ -33,6 +33,7 @@ final class DeepRender {
       event.registerEntityRenderer(Deep.PROP.get(), Props::new);
       event.registerEntityRenderer(Deep.SURGEON.get(), Surgeon::new);
       event.registerEntityRenderer(Deep.PATIENT.get(), Patient::new);
+      FloorRender.register(event);
    }
 
    private static float sin(float t) {
