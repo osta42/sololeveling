@@ -31,3 +31,29 @@ Branch `claude/valley-land-cb55ea`. Steps 1 to 5, 8 and 9 of `docs/MEADOW_VALLEY
 - A few pink blossom trees, in groups only.
 - The three stone rings keep their hills, made less round.
 - The ground at 280, 0 stays at y 100, because the Citadel takes its level from it.
+
+## Results
+| Check | Result |
+|---|---|
+| Locked columns, whole region, land code (`LockCheck`) | 33,674,167 compared, none different |
+| Water on the valley's 2,518,089 columns, land code | none |
+| Camp list | identical |
+| Saved game worlds before and after, seed 1 (`WorldCheck`, the 1,263 chunks the proof makes) | 178,252 locked and 35,489 Citadel columns, none different |
+| Water in those chunks of the game world | the castle's pool, and the moat of the southern outer camp (0, 930) |
+| Seeds 1 and 2 | same checksum at every site in the region |
+| Falls check, both seeds | 1203 of 1203 water columns wet, 68 of 68 drops whole |
+| Steps between neighbouring columns | 77% level, 23% one block, 0.03% two, none higher |
+| Plants on open ground | 95% of columns |
+
+**Making new land.** In game, the `valley` site took 10 and 14 ms a chunk, against 9.5 and 13 before. Other sessions' games ran at the same time, so read that as "no clear change". Without the game (`LandSpeed`), the new code took about half the old time in the valley proper and about the same near the mountains.
+
+## Pictures
+`docs/shots/hollow-crown/valley/`: old on the left, new on the right. `pack-*` are the new land in the whole pack with its shaders. The camera list is `hollowcrown/tools/valley-views.sh`.
+
+Redone after looking: three paths ran side by side at the causeway; too many pink trees; bushes looked brown from afar; woods too thin; earth showed as lines on even slopes; rivers ended in a clean cut edge.
+
+## Not done or not tested
+- Camps were not entered or fought in. Their list, heights and blocks near the mountains are unchanged.
+- The bare patches at the four gate camps, and the outer camps' moats, are left to `valley-paths`.
+- The Citadel seen from across the valley: the pictures' render distance is too short to show it from 430 away.
+- The world comparison covers the proof's sites, not every chunk. The land-code check covers the whole region.
