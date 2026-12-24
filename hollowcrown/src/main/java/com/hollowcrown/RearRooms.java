@@ -304,6 +304,9 @@ final class RearRooms {
 
    /** The model of the valley on the war room's table: a ring of peaks, green ground, the castle's rock in the middle, four roads. */
    private static BlockState relief(int col, int row) {
+      if (col == 10 && (row == 9 || row == 15)) {
+         return of(Blocks.ANDESITE); // the two peaks that carry candles
+      }
       double dx = col - 7.5, dz = row - 12, r = Math.max(Math.abs(dx), Math.abs(dz) * 0.85);
       if (r >= 2.4) {
          return Math.abs(dx) < 1 || Math.abs(dz) < 0.6 ? slab(Blocks.POLISHED_ANDESITE_SLAB) : (col + row & 1) == 0 ? of(Blocks.STONE_BRICK_WALL) : of(Blocks.ANDESITE_SLAB);
