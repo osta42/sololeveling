@@ -218,7 +218,7 @@ public final class CitadelWalk {
          BlockEntity entity = level.getBlockEntity(pos);
          String table = entity == null ? "" : entity.saveWithoutMetadata(level.registryAccess()).toString();
          List<ItemStack> held = open(level, player, pos);
-         check(table.contains("citadel/chests/boss\"") && !held.isEmpty(), "Maledictus' chest, " + BuiltInRegistries.BLOCK.getKey(level.getBlockState(pos).getBlock()) + ":" + list(held));
+         check(table.contains("citadel/chests/boss") && !held.isEmpty(), "Maledictus' chest, " + BuiltInRegistries.BLOCK.getKey(level.getBlockState(pos).getBlock()) + ":" + list(held));
          var loot = level.getServer().reloadableRegistries().getLootTable(ResourceKey.create(Registries.LOOT_TABLE, ResourceLocation.fromNamespaceAndPath(HollowCrown.MODID, "citadel/chests/boss")));
          int with = 0;
          for (int i = 0; i < 200; i++) {

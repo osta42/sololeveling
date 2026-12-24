@@ -159,6 +159,9 @@ public final class Mobs {
       if (!(event.getLevel() instanceof ServerLevel level) || !(event.getEntity() instanceof Mob mob) || level(mob) > 0) {
          return;
       }
+      if (CitadelSpoils.level(mob, level.getNearestPlayer(mob, 128.0))) {
+         return;
+      }
       Events.Category category = Events.category(mob);
       if (category == Events.Category.NONE) {
          return;

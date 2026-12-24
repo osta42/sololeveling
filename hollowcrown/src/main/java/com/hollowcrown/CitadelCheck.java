@@ -67,7 +67,7 @@ public final class CitadelCheck {
    }
 
    private static void loot(ServerLevel level) {
-      for (String kind : List.of("common", "medical", "research", "military", "rare", "vault", "boss")) {
+      for (String kind : List.of("common", "medical", "research", "military", "rare", "vault", "boss", "boss_last")) {
          String id = "citadel/chests/" + kind;
          var table = level.getServer().reloadableRegistries().getLootTable(ResourceKey.create(Registries.LOOT_TABLE, ResourceLocation.fromNamespaceAndPath(HollowCrown.MODID, id)));
          int rolls = 2000, stacks = 0, empty = 0, most = 0;
@@ -86,6 +86,10 @@ public final class CitadelCheck {
             top.append(String.format(" [%s %.3f]", good, count.getOrDefault(good, 0) / (double) rolls));
          }
          say(top.toString());
+         for (int i = 0; i < 3; i++) {
+            List<ItemStack> one = table.getRandomItems(new LootParams.Builder(level).withParameter(LootContextParams.ORIGIN, Vec3.ZERO).create(LootContextParamSets.CHEST));
+            say("   one chest: " + String.join("; ", one.stream().map(s -> s.getCount() + " " + s.getHoverName().getString()).toList()));
+         }
       }
    }
 
