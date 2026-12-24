@@ -62,7 +62,7 @@ public final class Land {
             int x = x0 + lx, z = z0 + lz;
             double r = Math.sqrt((double) x * x + (double) z * z);
             if (Range.ash(x, z, r)) {
-               waste(sink, x, z, ground.at(x, z), r);
+               WasteGround.column(sink, ground, x, z, ground.at(x, z), r);
             } else if (Range.dark(x, z) > 0.5 || r > Region.RANGE_INNER + 200) {
                RangeGround.column(sink, ground, x, z);
             } else {
@@ -170,7 +170,7 @@ public final class Land {
       return n > 0.42 ? Mat.GRAVEL : n > 0.3 ? Mat.CINDER : n < -0.5 ? Mat.DEAD_CORAL : n < -0.4 ? Mat.TUFF : Mat.ASH;
    }
 
-   private static void waste(Sink s, int x, int z, int top, double r) {
+   static void waste(Sink s, int x, int z, int top, double r) {
       s.fill(x, z, top, Mat.STONE);
       s.set(x, top - 1, z, Mat.TUFF);
       s.set(x, top - 2, z, Mat.TUFF);

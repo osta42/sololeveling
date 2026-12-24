@@ -10,8 +10,8 @@ import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.LevelChunkSection;
 
 /**
- * What is written into a chunk after the land: the palace (Palace), the 28 camps (CampBuild), what stands beside
- * the valley's paths (ValleyWayside) and the Greywaste's signposts. Those are still plain placeholders.
+ * What is written into a chunk after the land: the palace (Palace), the 20 camps (CampBuild), what stands beside
+ * the valley's paths (ValleyWayside) and the Greywaste's own roads, finds and places (Waste).
  */
 public final class Marks {
    private static final BlockState FENCE = Blocks.SPRUCE_FENCE.defaultBlockState();
@@ -29,11 +29,20 @@ public final class Marks {
          }
       }
       ValleyWayside.place(chunk);
+      if (outside(x0, z0)) {
+         WasteRoads.place(chunk);
+         WasteFinds.place(chunk);
+         WastePiece.place(chunk);
+      }
       for (Camps.Sign sign : Camps.SIGNS) {
          if (touches(sign.x(), sign.z(), 1, x0, z0)) {
             sign(chunk, sign);
          }
       }
+   }
+
+   private static boolean outside(int x0, int z0) {
+      return Math.hypot(x0 + 8, z0 + 8) > Region.RANGE_OUTER - 100;
    }
 
    private static boolean touches(int x, int z, int reach, int x0, int z0) {

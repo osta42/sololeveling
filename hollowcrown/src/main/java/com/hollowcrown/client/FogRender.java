@@ -166,7 +166,7 @@ public final class FogRender {
          return;
       }
       // thickening is even to the eye when the distance shrinks by a steady ratio, not a steady amount
-      float far = (float) Math.exp(Mth.lerp(w, (float) Math.log(Math.max(event.getFarPlaneDistance(), 16.0F)), (float) Math.log(11.0)));
+      float far = (float) Math.exp(Mth.lerp(w, (float) Math.log(Math.max(event.getFarPlaneDistance(), 16.0F)), (float) Math.log(FogInside.sight((float) event.getPartialTick()))));
       event.setFarPlaneDistance(far);
       event.setNearPlaneDistance(Math.min(Mth.lerp(w, event.getNearPlaneDistance(), 0.0F), far * 0.3F));
       event.setCanceled(true);
@@ -240,6 +240,7 @@ public final class FogRender {
       RenderSystem.disableCull();
       if (sky) {
          cover(mc.level, partial, withinAt(cam, strength));
+         FogInside.draw(event, partial, withinAt(cam, strength), strength);
       } else {
          float day = daylight(mc.level, partial);
          float[] fog = RenderSystem.getShaderFogColor();

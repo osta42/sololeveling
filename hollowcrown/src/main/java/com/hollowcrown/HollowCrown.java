@@ -57,6 +57,7 @@ public final class HollowCrown {
                   net.minecraft.server.packs.repository.Pack.Position.TOP);
          }
       });
+      AshLayers.init(modBus);
       if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) {
          com.hollowcrown.client.FogRender.init(modBus);
          if (Boolean.getBoolean("hollowcrown.fogshots")) {

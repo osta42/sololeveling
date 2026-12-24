@@ -335,9 +335,8 @@ public final class Terrain {
       }
       // the Greywaste is not a table: long ash swells, low wind-cut ridges and dry hollows (Claude, overnight
       // 2026-12-21; docs/HOLLOW_CROWN.md "The Greywaste's shape"); none at the fog wall, so the blend stays as it was
-      double waste = wasteFade(r);
-      if (waste > 0) {
-         y += waste * (7 * wasteSwell(x, z) + 3.5 * wasteRidge(x, z));
+      if (wasteFade(r) > 0) {
+         y += Waste.raise(x, z, r);
       }
       return y;
    }
