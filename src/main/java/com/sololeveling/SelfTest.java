@@ -1468,6 +1468,8 @@ public final class SelfTest {
       CitadelSpoils.deadly(patient, 20, 200);
       this.check("bosses stay above their floors' leaders and the castle's largest guards at every level (the Patient has " + patient.getMaxHealth() + " at 200)", kings
          && patient.getMaxHealth() >= Math.min(limit, CitadelSpoils.deepHealth(true, 200)) - 1.0);
+      this.check("a descent boss loses at most 1250 to one blow and in one second", DeepBoss.limited(5000.0F, 0.0F) == 1250.0F && DeepBoss.limited(900.0F, 0.0F) == 900.0F
+         && DeepBoss.limited(900.0F, 900.0F) == 350.0F && DeepBoss.limited(900.0F, 1250.0F) == 0.0F && surgeon.limited(3000.0F) == 1250.0F && surgeon.limited(10.0F) == 0.0F);
       boolean heirs = true;
       for (int hunter = 100; hunter <= 400; hunter++) {
          double health = CitadelSpoils.BOSS_HEALTH[5] * Mobs.healthFactor(hunter, true) / Mobs.healthFactor(100, true);

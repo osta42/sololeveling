@@ -183,7 +183,7 @@ public final class DeepTrial {
             LOG.info(P + "t{} turns to {} with {} health, {} left", ticks, foe.getType().getDescriptionId(), health, Floors.mobs(player).size());
          }
       }
-      if (foe == null || !crowd && foe.isRemoved() || ++ticks > 20 * (crowd ? 600 : 240) || crowd && Floors.cleared(player) >= floor) {
+      if (foe == null || !crowd && foe.isRemoved() || ++ticks > 20 * (crowd ? 600 : 420) || crowd && Floors.cleared(player) >= floor) {
          LOG.info(P + "RESULT {} after {} ticks: {} blows struck, {} taken; seen {}; cleared {}", Floors.cleared(player) >= floor ? "WON" : "NOT WON",
             ticks, hits, taken + " (the heaviest " + heaviest + ")", new java.util.TreeMap<>(SEEN), Floors.cleared(player));
          foe = null;

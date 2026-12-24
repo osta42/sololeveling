@@ -463,6 +463,14 @@ public final class CitadelSpoils {
       }
    }
 
+   /** After armour and everything else, so the limit is on what the boss really loses. */
+   @net.neoforged.bus.api.SubscribeEvent(priority = net.neoforged.bus.api.EventPriority.LOWEST)
+   public static void onDeepBossHurt(net.neoforged.neoforge.event.entity.living.LivingDamageEvent.Pre event) {
+      if (event.getEntity() instanceof DeepBoss boss && !event.getSource().is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+         event.setNewDamage(boss.limited(event.getNewDamage()));
+      }
+   }
+
    // ---- boss bars for the bosses whose mods have none (owner, 2026-12-24: "give the 'bosses' boss bars so they feel like a boss")
 
    private static void bar(Mob mob) {

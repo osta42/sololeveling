@@ -207,6 +207,32 @@ public abstract class DeepBoss extends Monster {
       this.act(REST);
    }
 
+   /**
+    * The most one blow takes from this boss, and the most all blows take in a second (owner, 2026-12-24: "make the damage limit
+    * 1250 so if players get that strong it's fair to kill fast and then apply that to the descent bosses"). Ignis and
+    * Maledictus have the same two limits in Cataclysm's settings (pack/config).
+    */
+   static final float LIMIT = 1250.0F;
+   private long second;
+   private float lost;
+
+   /** What is left of a blow when this much was already lost in the running second. */
+   static float limited(float blow, float lost) {
+      return Math.clamp(LIMIT - lost, 0.0F, Math.max(0.0F, blow));
+   }
+
+   /** The same for this boss now, and counts it. */
+   float limited(float blow) {
+      long now = this.level().getGameTime();
+      if (now - this.second >= 20L) {
+         this.second = now;
+         this.lost = 0.0F;
+      }
+      float left = limited(blow, this.lost);
+      this.lost += left;
+      return left;
+   }
+
    @Override
    public void setHealth(float health) {
       if (this.home != null && !this.ending && !this.level().isClientSide && health < this.getHealth()) {

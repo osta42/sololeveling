@@ -16,7 +16,7 @@ The owner: "can i connect a diff pc to my github and sync it so it runs tests an
 Needs: Git for Windows, Java 21 (JDK), the pack installed in Modrinth, some 15 GB free, 16 GB of memory or more. Ask the owner before installing anything; they sign in to GitHub themselves.
 1. `git clone https://github.com/osta42/sololeveling.git`, then `git switch claude/floor-plans`.
 2. In Git Bash, in that folder: `bash tools/test-pc-setup.sh "<the Modrinth profile folder>"`. It copies the pack into `hollowcrown/run/pack` (muted), takes the light tests' mods from it, downloads Gradle and the game (the first time takes a while), builds both mods and runs the server self-test. It must end with `READY`.
-3. The boss damage limits of 500 are in `pack/config/cataclysm-common.toml` and `pack/config/legendary_monsters-common.toml`; the setup script puts them in the test copy. Was the copy made before 2026-12-24 15:15? Then run once: `cp -r pack/config/. hollowcrown/run/pack/config/`. Never copy them into the owner's own pack without their yes.
+3. The boss damage limits (1250 Cataclysm, 1000 Legendary Monsters) are in `pack/config/cataclysm-common.toml` and `pack/config/legendary_monsters-common.toml`; the setup script puts them in the test copy. Was the copy made before 2026-12-24 15:15? Then run once: `cp -r pack/config/. hollowcrown/run/pack/config/`. Never copy them into the owner's own pack without their yes.
 4. Write the computer's name, processor, graphics card and memory at the top of `docs/test-results/README.md` and push it.
 
 ## Each round

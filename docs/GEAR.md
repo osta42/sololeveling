@@ -112,7 +112,7 @@ Each hoard stands where it cannot be seen from the way through its room; the fir
 From the owner's play: "the bosses seem to have weaker stats then some monsters". The guards' 8,000 health is right; the bosses were still at their own mods' numbers times the land's level (the Gate Warden near 500).
 - **Least health** (`CitadelSpoils.BOSS_HEALTH`, Gate Warden to Maledictus): 12,000, 12,000, 13,000, 13,000, 14,000, 16,000. **Least blow:** 90. A creature already above these keeps its own. **Raised in 2.47.0: see the last section.**
 - **Boss bars** for the four that had none (Aptrgangr, Possessed Paladin, Fractured Apostle, Withered Abomination), seen from 48 blocks. Ordinary monsters have none.
-- **Damage limits:** Cataclysm and Legendary Monsters cap what a boss takes per blow and per second. At the pack's old values (20 and 13 to 21) the new health would take 15 to 20 minutes, so the caps went to 130, then to 500 on the owner's word (2026-12-24). Set in the pack's config, with the install.
+- **Damage limits:** Cataclysm and Legendary Monsters cap what a boss takes per blow and per second. At the pack's old values (20 and 13 to 21) the new health would take 15 to 20 minutes, so the caps went to 130, then to 500, then to 1,250 on the owner's word (2026-12-24, see the last section; 1,000 for Legendary Monsters). Set in the pack's config, with the install.
 - **Damage follows spent stats** (owner: "make sure the damage of un specced player is default even at level 111"). The bonus against levelled monsters is the level's bonus times the share of stat points spent. None spent: the weapon's own damage. The monster's defence still applies (about 20% at level 100, so a diamond sword's 7 lands as about 5.6).
 
 ## The descent's floor rewards (2026-12-24, Solo Leveling 2.44.0)
@@ -225,3 +225,13 @@ The owner: "Shouldn't head surgeon and first patient be stronger than maledictus
 | 200 | 113,700, 313 | 127,400, 339 | 136,500, 375 |
 
 For Maledictus the number is his attack; his own mod may add to it for single moves.
+
+## Damage limits at 1,250, the descent's bosses too (2026-12-24, Solo Leveling 2.54.0)
+The owner: "make the damage limit 1250 so if players get that strong it's fair to kill fast and then apply that to the descent bosses".
+
+- **Ignis and Maledictus:** 1,250 a blow and 1,250 a second (`pack/config/cataclysm-common.toml`; both were 500).
+- **The Head Surgeon and the First Patient:** the same two limits, in the mod (`DeepBoss.LIMIT`), on what is really lost after armour and defence. They had none.
+- **The Paladin and the Abomination:** 1,000 a blow, none a second. Legendary Monsters takes no more than 1,000 there; a higher number is put back to its default of 21 at the start.
+- The Wroughtnaut, the Frostmaw and the Apostle have none that the pack sets.
+
+At the limit a fight takes at least 23 s (Maledictus at 110), 36 s (133), 29 s (the Surgeon at 121) and 43 s (the Patient at 133), without phases in which they cannot be hurt.
