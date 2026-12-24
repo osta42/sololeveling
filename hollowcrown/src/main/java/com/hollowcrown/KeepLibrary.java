@@ -50,7 +50,7 @@ final class KeepLibrary {
          if (!gallery || hh == 8 && stairHead && z < 21) {
             return null;
          }
-         if (down) {
+         if (down && z > -19) { // a ledge along the ends of the bookcases still holds: the only way into the bay behind
             return Math.floorMod(x, 3) == 0 && pick < 50 ? BEAM_Z : null;
          }
          return edge(x, z) ? TIMBER : Citadel.DARK_PLANKS;
