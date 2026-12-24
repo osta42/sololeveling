@@ -77,7 +77,7 @@ final class GlassHouse {
       return rho < 2 || corner(dx, dz) || rho > 6.5 && rho <= 7.5 ? Masonry.SMOOTH.full() : middle ? Masonry.TILES.full() : DOME;
    }
 
-   /** The wall: piers at the corners, a tall light between two slim ones on each side, a drum under the dome. */
+   /** The wall: piers at the corners, tall pointed lights between them, a drum under the dome. */
    private static BlockState wall(int dx, int dz, int h) {
       Masonry.Spot s = Masonry.eight(dx, dz, h, R);
       int side = s.side(), edge = s.flat() ? 4 : 3;
@@ -105,7 +105,7 @@ final class GlassHouse {
          return h == sill - 1 ? Masonry.SMOOTH.full() : Masonry.BLACK.full();
       }
       BlockState light = null;
-      for (Masonry.Bay b : s.flat() ? BAYS : SLANT) {
+      for (Masonry.Bay b : south ? SOUTH : s.flat() ? FLAT : SLANT) {
          if (b.in(s.u()) >= 0) {
             light = Masonry.point(s, b, STYLE.frame(), 1);
             return light != null ? light : h > b.head() ? Masonry.DEEP.full() : CLEAR;
@@ -114,8 +114,10 @@ final class GlassHouse {
       return h == 11 ? Masonry.DEEP.full() : STYLE.frame().full();
    }
 
-   private static final Masonry.Bay[] BAYS = {new Masonry.Bay(-1, 3, 3, 11), new Masonry.Bay(3, 1, 3, 9), new Masonry.Bay(-3, 1, 3, 9)};
-   private static final Masonry.Bay[] SLANT = {new Masonry.Bay(0, 1, 3, 10), new Masonry.Bay(2, 1, 3, 9), new Masonry.Bay(-2, 1, 3, 9)};
+   /** Two broad pointed lights to a side; over the door a great one between two slim ones. */
+   private static final Masonry.Bay[] FLAT = {new Masonry.Bay(1, 3, 3, 11), new Masonry.Bay(-3, 3, 3, 11)};
+   private static final Masonry.Bay[] SLANT = {new Masonry.Bay(1, 2, 3, 10), new Masonry.Bay(-2, 2, 3, 10)};
+   private static final Masonry.Bay[] SOUTH = {new Masonry.Bay(-1, 3, 3, 11), new Masonry.Bay(3, 1, 3, 9), new Masonry.Bay(-3, 1, 3, 9)};
 
    /** True where the garden's own masonry stands out from its walls. */
    static boolean stands(int x, int z) {
