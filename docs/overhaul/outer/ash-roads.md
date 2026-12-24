@@ -4,7 +4,7 @@ The old stone roads now lead somewhere: a level bed, two dark kerbs, blue fire t
 
 ## What was built
 - **The road.** About 5 wide with kerbs. Paved, cracked and sunken, or drifted over; ash lies across it in tongues. The kerbs are dark deepslate, standing half a block proud in runs, so two lines lead on even where the paving is gone. Level from side to side, rising in half blocks (slabs) or loose ash in eighths, with the ground at its edges eased back to the land.
-- **Beside it**, 115 pieces placed by hand in uneven steps: 23 signposts, broken milestones, cairns, dead lamps (an empty chain, no head, or fallen), lamps still lit in blue, bowls of blue fire, three bases of fallen statues, three broken wagons.
+- **Beside it**, 115 pieces placed by hand in uneven steps: 23 signposts, broken milestones, cairns, dead lamps (an empty chain, no head, or fallen), lamps still lit in blue, bowls of blue fire, four bases of fallen statues, two broken wagons.
 - **Signposts.** 57 boards with a name, an arrow and the distance in paces. Every place in `Waste.SITES` and all twelve outer camps are named at least once, at the point of the road nearest to them.
 - **Side trails** to the seven places within 300 blocks of a road: darker trodden ash, and small stones set beside it.
 - **Eight stubs of older roads** that wear out 30 to 50 blocks from the road.
@@ -33,7 +33,7 @@ The old stone roads now lead somewhere: a level bed, two dark kerbs, blue fire t
 An almost identical version (a little more drift) was also run on `ash-land`'s new ground, with its `WasteLand` and `Waste`: walkable the whole way, one stretch of ten blocks at 24% stone. The road near the palace (`waste == false`) gives the same result as before for all 18,867 columns compared.
 
 ## Not tested yet
-Testing was stopped on 2026-12-23 while the owner plays. The last changes only compile: kerbs raised in runs instead of everywhere, more kerb stones in the drifts, a slimmer signpost. To do once testing is allowed again:
+Testing was stopped on 2026-12-23 while the owner plays. The last changes only compile: kerbs raised in runs instead of everywhere, more kerb stones in the drifts, a slimmer signpost, and a cairn where a third wagon stood on the south road. To do once testing is allowed again:
 1. `bash hollowcrown/tools/slot.sh bash hollowcrown/tools/road-check.sh`, before and after the merge.
 2. `bash hollowcrown/tools/test-game.sh :hollowcrown:runShotsClient -Pviews=hollowcrown/tools/road-views.txt -Pwait=300`. **The game has not been run at all.** Look at: words and arrows on the boards, blue lamps and fire at dusk, the side trails (the drawing tool shows all loose ash in one colour), the wagons' wheels.
 3. New pictures. Those in `docs/shots/hollow-crown/outer-lands/ash-roads/` were drawn on `ash-land`'s ground **before** the last changes; that tool does not draw sign boards or lamp light.

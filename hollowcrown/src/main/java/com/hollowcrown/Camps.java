@@ -78,7 +78,7 @@ public final class Camps {
                + "F0 2021 6; M1 2074 -5; D0 2113 5; P2 2151 -9; S0 2203 5 wanderers-ring,citadel; L0 2219 -5; C1 2277 6; D2 2318 5; S0 2368 5 petrified-giants,rift-east,frost-ember-edge,citadel; M0 2427 5; L0 2489 -5;"
                + "C0 2549 -6; D1 2588 5; D0 2653 -5; M2 2694 5; F0 2743 6; S0 2787 -5 citadel,ember-edge; C2 2831 5; D2 2859 -5",
          "D0 1627 -5; S0 1659 5 verdant-foot,citadel; M2 1703 -5; C1 1741 5; L0 1799 5; D1 1833 -5; C0 1884 5; D2 1989 -5; S0 1996 5 channel-bridge,citadel; F0 2048 -6; M0 2091 5; P0 2137 9;"
-               + "D0 2186 -5; L0 2202 -5; C2 2247 5; S0 2299 5 fallen-bastion,rock-crack,citadel; D1 2331 -5; M1 2374 5; W0 2408 -8; S0 2436 -5 rift-south,citadel; L0 2457 5; D2 2519 -5; C1 2587 6;"
+               + "D0 2186 -5; L0 2202 -5; C2 2247 5; S0 2299 5 fallen-bastion,rock-crack,citadel; D1 2331 -5; M1 2374 5; C2 2408 -6; S0 2436 -5 rift-south,citadel; L0 2457 5; D2 2519 -5; C1 2587 6;"
                + "M2 2629 -5; D0 2667 5; F0 2708 -6; D1 2751 5; S0 2782 -5 citadel,verdant-edge; C0 2822 5; L0 2851 5"};
 
    static {
