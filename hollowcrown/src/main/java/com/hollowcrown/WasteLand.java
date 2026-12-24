@@ -172,6 +172,40 @@ public final class WasteLand {
       s.raise = fade * calm * h;
    }
 
+   // ---- squares of the map: each dune, ridge, crater and hummock is worked out once, from its square's numbers ----
+
+   private static final class Cells {
+      private static final double[] NONE = {};
+      final double cell;
+      private final int half, across;
+      private final java.util.concurrent.atomic.AtomicReferenceArray<double[]> made;
+      private final java.util.function.IntFunction<java.util.function.IntFunction<double[]>> make;
+
+      Cells(double cell, java.util.function.IntFunction<java.util.function.IntFunction<double[]>> make) {
+         this.cell = cell;
+         this.half = (int) (3300 / cell) + 3;
+         this.across = 2 * this.half + 1;
+         this.made = new java.util.concurrent.atomic.AtomicReferenceArray<>(this.across * this.across);
+         this.make = make;
+      }
+
+      /** What stands in a square, empty if nothing does. Two threads may work it out at once: they get the same. */
+      double[] at(int i, int j) {
+         int n = (i + this.half) * this.across + j + this.half;
+         double[] c = this.made.get(n);
+         if (c == null) {
+            c = this.make.apply(i).apply(j);
+            this.made.set(n, c);
+         }
+         return c;
+      }
+   }
+
+   private static final Cells GREAT_DUNES = dunes(186, 1213, 46, 38, 8, 7), SMALL_DUNES = dunes(97, 1313, 24, 20, 2.4, 3.8);
+   private static final Cells GREAT_SPINES = spines(262, 1225, 120, 120, 12, 13), SMALL_SPINES = spines(137, 1325, 45, 60, 4, 8);
+   private static final Cells GREAT_CRATERS = field(148, 1262, 0.9, 20, 15), SMALL_CRATERS = field(87, 1272, 0.45, 8, 7);
+   private static final Cells HALLS = houses(146, 1303, 0.25, 30, 20, 15, 11, 4, 4.5), HOUSES = houses(71, 1293, 0.42, 11, 13, 9, 9, 1.2, 3.6);
+
    // ---- dunes: wind-shaped crescents, a long back to the wind and a steep lee between two horns ----
 
    private static double dunes(Shape s, int x, int z, double w) {
@@ -181,8 +215,8 @@ public final class WasteLand {
       // the ash gathers in seas: great dunes in their middles, small ones at their edges, bare ground between
       double sea = Terrain.noise(x / 210.0, z / 210.0, 1220);
       double[] at = {0, 0, 0, 0};
-      dunes(at, u, v, 186, 1213, 46, 38, 8, 7, Terrain.smooth(-0.5, -0.08, sea));
-      dunes(at, u, v, 97, 1313, 24, 20, 2.4, 3.8, 0.35 + 0.65 * Terrain.smooth(0.3, -0.2, sea));
+      dunes(at, u, v, GREAT_DUNES, Terrain.smooth(-0.5, -0.08, sea));
+      dunes(at, u, v, SMALL_DUNES, 0.35 + 0.65 * Terrain.smooth(0.3, -0.2, sea));
       // low waves of ash run between them, crest after crest across the wind
       double roll = Terrain.noise(u / 150.0, v / 64.0, 1217), wave = (u + 46 * roll) / 71, f = wave - Math.floor(wave);
       double low = (f < 0.7 ? Terrain.smooth(0, 0.7, f) : 1 - Terrain.smooth(0.7, 1, f)) * (2.1 + 2.6 * Terrain.noise(u / 120.0, v / 120.0, 1207));
@@ -194,23 +228,30 @@ public final class WasteLand {
       return h;
    }
 
-   /** One size of dune, one to a square: half width from `wide`, height from `low`, each with so much `more`. at: sum of 4th powers, highest, crest, lee. */
-   private static void dunes(double[] at, double u, double v, double cell, int salt, double wide0, double wideMore, double low, double lowMore, double ash) {
+   /** One size of dune, one to a square: half width from `wide`, height from `low`, each with so much `more`. */
+   private static Cells dunes(double cell, int salt, double wide, double wideMore, double low, double lowMore) {
+      return new Cells(cell, i -> j -> {
+         double q = Land.unit(i, j, salt), high = low + lowMore * q;
+         return new double[] {(j + 0.5 + 0.6 * (Land.unit(i, j, salt + 1) - 0.5)) * cell, wide + wideMore * q, 1.1 * (Land.unit(i, j, salt + 2) - 0.5),
+               (i + 0.4 + 0.6 * (Land.unit(i, j, salt + 3) - 0.5)) * cell, 0.35 + 0.55 * Land.unit(i, j, salt + 4), high, 0.75 * wide + wideMore * q, 7 + 1.75 * high};
+      });
+   }
+
+   /** at: sum of 4th powers, highest, crest, lee. `ash`: how much of their height they have here. */
+   private static void dunes(double[] at, double u, double v, Cells cells, double ash) {
       if (ash <= 0) {
          return;
       }
-      int cu = (int) Math.floor(u / cell), cv = (int) Math.floor(v / cell);
+      int cu = (int) Math.floor(u / cells.cell), cv = (int) Math.floor(v / cells.cell);
       for (int i = cu - 1; i <= cu + 1; i++) {
          for (int j = cv - 1; j <= cv + 1; j++) {
-            double q = Land.unit(i, j, salt);
-            double wide = wide0 + wideMore * q, pv = (j + 0.5 + 0.6 * (Land.unit(i, j, salt + 1) - 0.5)) * cell, dv = (v - pv) / wide;
+            double[] c = cells.at(i, j);
+            double wide = c[1], dv = (v - c[0]) / wide;
             if (dv <= -1 || dv >= 1) {
                continue;
             }
-            double t = 1 - dv * dv, lean = 1.1 * (Land.unit(i, j, salt + 2) - 0.5), horn = 0.35 + 0.55 * Land.unit(i, j, salt + 4);
-            double line = (i + 0.4 + 0.6 * (Land.unit(i, j, salt + 3) - 0.5)) * cell + wide * horn * dv * dv * (1 + lean * dv);
-            double high = (low + lowMore * q) * ash, thin = 0.45 + 0.55 * t;
-            double du = u - line, back = (0.75 * wide0 + wideMore * q) * thin, front = (7 + 1.75 * (low + lowMore * q)) * thin;
+            double t = 1 - dv * dv, line = c[3] + wide * c[4] * dv * dv * (1 + c[2] * dv), high = c[5] * ash, thin = 0.45 + 0.55 * t;
+            double du = u - line, back = c[6] * thin, front = c[7] * thin;
             if (du <= -back || du >= front) {
                continue;
             }
@@ -232,38 +273,46 @@ public final class WasteLand {
       double wx = x + 30 * Terrain.noise(x / 115.0, z / 115.0, 1221) + 7 * Terrain.noise(x / 31.0, z / 31.0, 1222);
       double wz = z + 30 * Terrain.noise(x / 115.0, z / 115.0, 1223) + 7 * Terrain.noise(x / 31.0, z / 31.0, 1224);
       double[] at = {0, 0};
-      spines(at, wx, wz, 262, 1225, 120, 120, 12, 13);
-      spines(at, wx, wz, 137, 1325, 45, 60, 4, 8);
+      spines(at, wx, wz, GREAT_SPINES);
+      spines(at, wx, wz, SMALL_SPINES);
       s.spine = w * at[1];
       double h = Math.sqrt(Math.sqrt(at[0])), rough = Terrain.noise(x / 21.0, z / 21.0, 1235);
       return h * (1 + 0.17 * rough) + 2.6 * Terrain.noise(x / 52.0, z / 52.0, 1236) + 0.5 * rough;
    }
 
-   /** One size of ridge, one to a square. at: sum of 4th powers, how much of a spine. */
-   private static void spines(double[] at, double x, double z, double cell, int salt, double half0, double halfMore, double low, double lowMore) {
-      int cx = (int) Math.floor(x / cell), cz = (int) Math.floor(z / cell);
+   /** One size of ridge, one to a square: half its length from `half`, height from `low`. */
+   private static Cells spines(double cell, int salt, double half, double halfMore, double low, double lowMore) {
+      return new Cells(cell, i -> j -> {
+         double lies = half + halfMore * Land.unit(i, j, salt + 3), high = low + lowMore * Land.unit(i, j, salt + 2), wide = 1.45 * high + 7, far = lies + 1.35 * wide;
+         // neighbours lie much the same way, so the ridges run in families; each bends a little
+         double turn = 0.7 + 1.6 * Terrain.noise(i * cell / 900, j * cell / 900, 1229) + 0.8 * (Land.unit(i, j, salt + 4) - 0.5);
+         return new double[] {(i + 0.5 + 0.6 * (Land.unit(i, j, salt) - 0.5)) * cell, (j + 0.5 + 0.6 * (Land.unit(i, j, salt + 1) - 0.5)) * cell, lies, high, wide, far * far,
+               Math.cos(turn), Math.sin(turn), 0.0022 * (Land.unit(i, j, salt + 5) - 0.5), Terrain.hash(i, j, salt + 6) % 997 * 1.37};
+      });
+   }
+
+   /** at: sum of 4th powers, how much of a spine. */
+   private static void spines(double[] at, double x, double z, Cells cells) {
+      int cx = (int) Math.floor(x / cells.cell), cz = (int) Math.floor(z / cells.cell);
       for (int i = cx - 1; i <= cx + 1; i++) {
          for (int j = cz - 1; j <= cz + 1; j++) {
-            double dx = x - (i + 0.5 + 0.6 * (Land.unit(i, j, salt) - 0.5)) * cell, dz = z - (j + 0.5 + 0.6 * (Land.unit(i, j, salt + 1) - 0.5)) * cell;
-            double q = Land.unit(i, j, salt + 2), half = half0 + halfMore * Land.unit(i, j, salt + 3), high = low + lowMore * q, wide = 1.45 * high + 7;
-            double far = half + 1.35 * wide;
-            if (dx * dx + dz * dz > far * far) {
+            double[] c = cells.at(i, j);
+            double dx = x - c[0], dz = z - c[1];
+            if (dx * dx + dz * dz > c[5]) {
                continue;
             }
-            // neighbours lie much the same way, so the ridges run in families
-            double turn = 0.7 + 1.6 * Terrain.noise(i * cell / 900, j * cell / 900, 1229) + 0.8 * (Land.unit(i, j, salt + 4) - 0.5), c = Math.cos(turn), n = Math.sin(turn);
-            double along = dx * c + dz * n, t = 1 - along * along / (half * half);
+            double high = c[3], wide = c[4], along = dx * c[6] + dz * c[7], t = 1 - along * along / (c[2] * c[2]);
             if (t <= 0) {
                continue;
             }
-            // each bends a little, and one side is steeper than the other
-            double side = dz * c - dx * n - 0.0022 * (Land.unit(i, j, salt + 5) - 0.5) * along * along;
+            // one side is steeper than the other
+            double side = dz * c[6] - dx * c[7] - c[8] * along * along;
             double p = 1 - Math.abs(side) / (side > 0 ? wide : 1.35 * wide);
             if (p <= 0) {
                continue;
             }
             // passes: the spine sinks to a low saddle where this noise crosses 0
-            double seed = Terrain.hash(i, j, salt + 6) % 997 * 1.37, gap = Math.abs(Terrain.noise(along / 125.0, seed, 1233));
+            double seed = c[9], gap = Math.abs(Terrain.noise(along / 125.0, seed, 1233));
             double top = (0.12 + 0.88 * Terrain.smooth(-0.1, 0.3, gap)) * (0.86 + 0.3 * Terrain.noise(along / 47.0, seed, 1234) + 0.16 * Terrain.noise(along / 15.0, seed, 1237)) * Terrain.smooth(0, 0.55, t);
             // loose talus below, bare rock standing steeper out of it, a narrow top to walk on
             double y = high * top * (0.42 * Terrain.smooth(0, 0.75, p) + 0.58 * Terrain.smooth(0.42, 0.95, p));
@@ -396,8 +445,8 @@ public final class WasteLand {
       double h = 1.5 * Terrain.noise(x / 55.0, z / 55.0, 1261), clear = Terrain.smooth(50, 95, hold);
       double[] at = {h, 0, 0};
       if (clear > 0) {
-         field(at, x, z, 148, 1262, 0.9, 20, 15);
-         field(at, x, z, 87, 1272, 0.45, 8, 7);
+         field(at, x, z, GREAT_CRATERS);
+         field(at, x, z, SMALL_CRATERS);
          at[0] = h + (at[0] - h) * clear;
          at[1] *= clear;
          at[2] *= clear;
@@ -411,18 +460,28 @@ public final class WasteLand {
    }
 
    /** One size of crater, one to a square at most. */
-   private static void field(double[] at, int x, int z, double cell, int salt, double chance, double small, double more) {
-      int cx = (int) Math.floor(x / cell), cz = (int) Math.floor(z / cell);
+   private static Cells field(double cell, int salt, double chance, double small, double more) {
+      return new Cells(cell, i -> j -> {
+         if (Land.unit(i, j, salt) > chance) {
+            return Cells.NONE;
+         }
+         double radius = small + more * Land.unit(i, j, salt + 1);
+         return new double[] {(i + 0.5 + 0.95 * (Land.unit(i, j, salt + 2) - 0.5)) * cell, (j + 0.5 + 0.95 * (Land.unit(i, j, salt + 3) - 0.5)) * cell, radius,
+               radius * (0.2 + 0.1 * Land.unit(i, j, salt + 4)), Terrain.hash(i, j, salt + 5) % 991 * 1.7};
+      });
+   }
+
+   private static void field(double[] at, int x, int z, Cells cells) {
+      int cx = (int) Math.floor(x / cells.cell), cz = (int) Math.floor(z / cells.cell);
       for (int i = cx - 1; i <= cx + 1; i++) {
          for (int j = cz - 1; j <= cz + 1; j++) {
-            if (Land.unit(i, j, salt) > chance) {
+            double[] c = cells.at(i, j);
+            if (c.length == 0) {
                continue;
             }
-            double q = Land.unit(i, j, salt + 1), radius = small + more * q;
-            double dx = x - (i + 0.5 + 0.95 * (Land.unit(i, j, salt + 2) - 0.5)) * cell, dz = z - (j + 0.5 + 0.95 * (Land.unit(i, j, salt + 3) - 0.5)) * cell;
-            double d = dx * dx + dz * dz;
-            if (d < 4.2 * radius * radius) {
-               crater(at, dx, dz, Math.sqrt(d), radius, radius * (0.2 + 0.1 * Land.unit(i, j, salt + 4)), 0.13 * radius, Terrain.hash(i, j, salt + 5) % 991 * 1.7, 0.2);
+            double dx = x - c[0], dz = z - c[1], d = dx * dx + dz * dz;
+            if (d < 4.2 * c[2] * c[2]) {
+               crater(at, dx, dz, Math.sqrt(d), c[2], c[3], 0.13 * c[2], c[4], 0.2);
             }
          }
       }
@@ -459,38 +518,39 @@ public final class WasteLand {
       // some quarters lie deeper under the ash than others, some were never built on
       double town = Terrain.smooth(-0.3, 0.2, Terrain.noise(x / 165.0, z / 165.0, 1298));
       double[] at = {0, 0};
-      houses(at, u, v, 146, 1303, 0.25, 30, 20, 15, 11, 4, 4.5);
+      houses(at, u, v, HALLS, 1);
       if (town > 0) {
-         houses(at, u, v, 71, 1293, 0.42, 11, 13, 9, 9, 1.2 * town, 3.6 * town);
+         houses(at, u, v, HOUSES, town);
       }
       s.mound = w * at[1];
       return Math.sqrt(Math.sqrt(at[0])) + 1.8 * Terrain.noise(x / 75.0, z / 75.0, 1299);
    }
 
-   /** Hummocks of one size, one to a square at most, long along the street or across it. at: sum of 4th powers, how much of a top. */
-   private static void houses(double[] at, double u, double v, double cell, int salt, double none, double longs, double longMore, double wide, double wideMore, double high, double highMore) {
-      int iu = (int) Math.floor(u / cell), iv = (int) Math.floor(v / cell);
+   /** Hummocks of one size, one to a square at most, long along the street or across it. */
+   private static Cells houses(double cell, int salt, double none, double longs, double longMore, double wide, double wideMore, double high, double highMore) {
+      return new Cells(cell, i -> j -> {
+         double q = Land.unit(i, j, salt), a = longs + longMore * Land.unit(i, j, salt + 3), b = wide + wideMore * Land.unit(i, j, salt + 4);
+         boolean turned = (Terrain.hash(i, j, salt + 5) & 64) != 0;
+         return q < none ? Cells.NONE : new double[] {(i + 0.5 + 0.6 * (Land.unit(i, j, salt + 1) - 0.5)) * cell, (j + 0.5 + 0.6 * (Land.unit(i, j, salt + 2) - 0.5)) * cell,
+               turned ? b : a, turned ? a : b, high + highMore * (q - none) / (1 - none)};
+      });
+   }
+
+   /** at: sum of 4th powers, how much of a top. */
+   private static void houses(double[] at, double u, double v, Cells cells, double stand) {
+      int iu = (int) Math.floor(u / cells.cell), iv = (int) Math.floor(v / cells.cell);
       for (int i = iu - 1; i <= iu + 1; i++) {
          for (int j = iv - 1; j <= iv + 1; j++) {
-            double q = Land.unit(i, j, salt);
-            if (q < none) {
+            double[] c = cells.at(i, j);
+            if (c.length == 0) {
                continue;
             }
-            double du = u - (i + 0.5 + 0.6 * (Land.unit(i, j, salt + 1) - 0.5)) * cell, dv = v - (j + 0.5 + 0.6 * (Land.unit(i, j, salt + 2) - 0.5)) * cell;
-            double a = longs + longMore * Land.unit(i, j, salt + 3), b = wide + wideMore * Land.unit(i, j, salt + 4);
-            if ((Terrain.hash(i, j, salt + 5) & 64) != 0) {
-               double swap = a;
-               a = b;
-               b = swap;
-            }
             // the drift trails away behind it, down the wind
-            a = du / (du > 0 ? 1.45 * a : a);
-            b = dv / b;
-            double e = a * a * a * a + b * b * b * b;
+            double du = u - c[0], a = du / (du > 0 ? 1.45 * c[2] : c[2]), b = (v - c[1]) / c[3], e = a * a * a * a + b * b * b * b;
             if (e >= 1.6) {
                continue;
             }
-            double f = 1 - Terrain.smooth(0.15, 1.12, Math.sqrt(Math.sqrt(e))), k = (q - none) / (1 - none), y = (high + highMore * k) * f;
+            double f = 1 - Terrain.smooth(0.15, 1.12, Math.sqrt(Math.sqrt(e))), y = c[4] * stand * f;
             at[0] += y * y * y * y;
             at[1] = Math.max(at[1], f * Terrain.smooth(0.3, 2, y));
          }
