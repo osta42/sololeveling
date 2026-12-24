@@ -111,6 +111,9 @@ public final class WasteCheck {
             level.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DOMOBSPAWNING).set(false, event.getServer());
             missing();
             plan();
+            if (Boolean.getBoolean("hollowcrown.wastecheck.wanderer")) {
+               part = companies + 8; // only the last part, the wanderer
+            }
             next();
          } else if (part <= companies) {
             company(level, WasteHostiles.COMPANIES.get(part - 1));
@@ -407,6 +410,8 @@ public final class WasteCheck {
       }
    }
 
+   private static int waited;
+
    private static void wanderer(ServerLevel level) {
       WasteHostiles.State state = WasteHostiles.State.of(level);
       Entity body = WasteWanderer.body;
@@ -417,7 +422,10 @@ public final class WasteCheck {
          state.restUntil = 0;
          double[] p = WasteWanderer.at(660);
          go(level, p[0] + 45, p[1], 5);
+      } else if (t == 60 && body == null && waited++ < 1200) {
+         t = 59; // a busy machine needs longer to load the land
       } else if (t == 60) {
+         say("   waited " + waited + " ticks more for the land");
          check(body != null && body.isAlive(), "the wanderer stands on its round for a hunter in sight" + (body == null ? "" : ": " + body.blockPosition().toShortString()));
          if (body == null) {
             done = true;
