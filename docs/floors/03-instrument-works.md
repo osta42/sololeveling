@@ -1,6 +1,6 @@
 # Floor 3: The Instrument Works
 
-Constructs, level 111, 110 x 110 blocks, 45 high. Plan only, nothing built. Drawing: [03-instrument-works.svg](03-instrument-works.svg) ([picture](03-instrument-works.png)).
+Constructs, level 111, 110 x 110 blocks, 45 high. **Built in code, not yet seen in the game** (section 12 says where the building left this plan). Drawing: [03-instrument-works.svg](03-instrument-works.svg) ([picture](03-instrument-works.png)).
 
 **How to read the numbers.** x runs west (-) to east (+), z north (-) to south (+), both from the middle of the hall. y 0 is where feet stand on the works' floor; the lift's dock is 4 higher. 20 ticks are one second. "1.0" is an ordinary monster of level 111: about 912 health and a blow of 15.4 before armour (worked out from `Mobs`, for 20 health and 3 damage before levels). Floor 10's heaviest blow is 95, so nothing here may pass 47, which is 3.0.
 
@@ -57,7 +57,7 @@ Housings also have gaps 3 wide, halfway between two presses: belt 1 at x -24 and
 | Housings | Polished blackstone bricks, waxed oxidised cut copper caps, iron bars as windows onto the belt |
 | Press frames | Waxed oxidised cut copper and polished blackstone: two legs 2 x 2 on each side of the belt, crown at y 9 to 11 |
 | Walls | Deepslate bricks between tuff-brick piers every 11 blocks; dark oak panelling to y 6; tool cabinets between piers |
-| Roof | Six saw teeth running east to west, each 18 deep, y 33 up to 45. The upright side faces **south**, so it is seen from the lift: light grey glass in copper mullions, light blocks behind. The slope: deepslate tiles, copper ribs |
+| Roof | Six saw teeth running east to west, each 18 deep, y 33 up to 45. The slope climbs north and ends in the upright side, which faces **south**, so it is seen from the lift: light grey glass in copper mullions, light blocks behind. The slope: deepslate tiles, copper ribs |
 | Trusses | Dark oak beams with chains at y 31, one per tooth; none over the Form |
 | Catwalk | Waxed exposed copper grate on dark oak beams, iron bar rails |
 | Dock | Dark oak planks on blackstone, crates of spruce and copper trim |
@@ -180,7 +180,7 @@ Every belt has the same beat of **96 ticks (4.8 seconds)**. Belt 2 is 32 ticks a
 - The warning is 28 ticks, for a heavy blow. Walking out from the middle of the foot takes 12.
 - **The belt stopping is the same warning**, felt through your feet. A hunter with the sound off, or with their back turned, still gets it.
 - One beat moves the belt exactly 8 blocks. Everything it carries lies 8 apart, and every press stands on a multiple of 8, so each blow lands exactly on a piece. A machine that looks right is one you can trust.
-- The blow: 5 x 5 blocks, 2.6 (40) to a hunter, then a push to the nearer free side. It strikes whoever is under it at both the blow's tick and 2 ticks later, so a hunter leaving in time is never caught by delay. Never parried.
+- The blow: 5 x 5 blocks, a quarter of a hunter's full health, then a push to the nearer free side. It strikes whoever is under it at both the blow's tick and 2 ticks later, so a hunter leaving in time is never caught by delay. Never parried.
 - The beat never speeds up. It is a machine.
 
 ## 8. The moment: the fifth arm
@@ -256,9 +256,26 @@ All are Claude's defaults, for the owner to change.
 2. **The arm that grabs tries you as its tool,** then lets you go. Eerie more than deadly (0.6).
 3. **The Fitting Form,** thirty blocks tall, as the great thing seen from the lift. It never fights.
 4. **The beat is 4.8 seconds** and the belt stops before every blow. Harder: 80 ticks. Easier: 112.
-5. **A press costs a hunter 40 before armour** and does not kill a healthy one. Monsters lose far more to it.
+5. **A press costs a hunter a quarter of their full health**, whatever they wear, and does not kill a healthy one. Monsters lose far more to it.
 6. **Iron Hide can be broken** by presses and staggers. On floor 6 it may stay as it was.
 7. **Three kinds, 14 monsters:** Caliper, Journeyman, Walking Press. No elite.
 8. **False daylight** in a factory far underground: someone wanted the workers to believe it was day.
 9. **A press stands in the main door of belt 2,** with a safe door 63 blocks east of it.
 10. **The crates carry only the number X.** No other writing on the floor.
+
+## 12. Where the building left the plan
+The code: `Floor03.java` (blocks, views), `Floor03Belts.java` (the clock, belts, presses), `Floor03Works.java` (the fight), `Floor03Mob.java` (the three kinds), `Floor03Shapes.java` (what is carved), `client/Floor03Art.java` (how it moves). All of this is Claude's choice, for the owner to change.
+
+| Plan | Built | Why |
+|---|---|---|
+| A press costs a hunter 2.6 | A quarter of full health | The shared rule for rooms that hurt: the same at every level |
+| The arm costs 0.6 | 10% of full health in the moment, 8% for each later snatch | The same rule |
+| All presses wait 7.5 seconds after the moment | A whistle may sound the instant the belts start (6.9 seconds); its blow is still 28 ticks later | Each belt goes on exactly where it stood |
+| The Walking Press strikes on the nearest belt's beat | On any belt's beat, every 1.6 seconds | Waiting up to 4.8 seconds made it stand about |
+| The hook of the packed arm "in one open crate" | In two of the crates on the dock | One was easily missed |
+| Iron Hide as an endless effect, taken off when it cracks | The floor's own twist: its creatures take a fifth less from hunters' blows until the hide cracks. The menu says so | The shared base now lets a floor reshape its twist |
+| Rivets hurt other monsters for 0.3 | A twentieth of their full health | The base counts in shares |
+| Dust in the skylights' beams, smoke over belt 1, station sounds | Left out | First see whether the hall needs more |
+| Twelve arc lamps in straight rows | The middle ones stand 8 to 15 blocks aside | They hung before the Fitting Form, seen from the lift |
+| Items on belts are put down on the lane | Left out | The base has no hook for dropped items |
+| A press's push to the side | The same rule eases everyone out while the head is down, by 0.28 blocks a tick | No second push needed |
