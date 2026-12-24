@@ -34,7 +34,12 @@ Ask `WasteMediumB.guards("<place>")`: x, y, z in the world, the strongest first.
 ## Checked
 - `hollowcrown/tools/PlaceCheck.java` (new, works for these five): all nine chests can be walked to from outside and opened, every guard stands free, no loose block hangs over air, and only the stones that are meant to float do. Run on `ash-land` 3de1aa9.
 - Looked at from outside and at eye level in four rounds of drawings.
-- Not run in the game: glow at night, real ash layers (the drawings show them as pale powder) and time per chunk wait for the test after the merge.
+
+
+## Not tested yet (the owner paused all testing on 2026-12-24)
+- In the running game: none of the five places. Look at night glow, real ash layers, chest loot, ladders and rails, time per chunk.
+- On the final ground: `PlaceCheck` and the pictures used `ash-land` 3de1aa9. Run `PlaceCheck` again after the merge.
+- The last edit (claw marks taken off the ring's floor) compiles and was seen in one drawing; its `PlaceCheck` results were not read.
 
 ## For the lead
 - `crater-hold` is built from the ground's height everywhere and was looked at both with and without `ash-land`'s crater.
