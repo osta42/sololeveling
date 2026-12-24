@@ -114,6 +114,8 @@ Design and defaults: `docs/HOLLOW_CROWN.md`, "The descent". **J1, J2 and the way
 - [x] **J6. 20 floors and the floor 10 boss (owner):** cut 40 floors to 20, take the Cataclysm bosses off the floors, build the Head Surgeon (look approved) and the Great Theatre (draft, waiting for the owner); rehome the four Silent Gear boss materials. **Built 2026-12-24: phases, arms that break, the theatre.**
 - [x] **J7. The First Patient (the Sovereign),** the second custom boss (look approved), with the Buried Cathedral and the Void (drafts, waiting for the owner), on floor 20 (already planned as its own build). **Built 2026-12-24: three forms, the cathedral, the Void.**
 
+- [x] **J8. The 18 floors between the bosses:** designed, built, fought and won, installed 2026-12-24 (`docs/floors/`; numbers in `docs/FLOOR-STATS.md`). Claude's picks throughout; the owner changes what they like after playing.
+
 ## K. The dark forest range (2026-12-23, branch `claude/dark-forest-range`, Hollow Crown 0.14.0)
 The owner: "lets do a mountain overhaul. i dont want it insanely massive just having aesthetic mountains with a uniform dark forest theme with all custom foliage and stuff is more then enough". Choices R1 to R7, each with the place to change it, stand in `docs/overhaul/dark-range.md`. (Section J, the descent, is on branch `castle-1`.)
 - [x] **K1. One range** in place of Frost, Ember, Verdant and West: lower, twelve broken peaks, low saddles, the four ways in kept.
@@ -139,7 +141,7 @@ The owner: "fix anythign you dont like about the prompt WITHOUT losing design de
 - [x] **N2. No stat points spent means the weapon's own damage, at any level** (owner).
 - [x] **N3. Boss bars for bosses,** none for ordinary monsters.
 - [x] **N4. Modded ingots the shape of the game's own** (Silent Gear Expansion 2.5.3).
-- [ ] **N5. All of it tested in a game, then installed** with the three boss-limit settings, on the owner's yes.
+- [x] **N5. Tested in a game and installed** (2026-12-24 08:08), without the three boss-limit settings and the redrawn ingots: both wait for the owner's yes.
 
 ## O. After the descent (owner, 2026-12-24)
 - [ ] **O1. Whole-pack quality check in a session of its own,** once all 18 floors are merged and tested: settings, bugs, smoothness (`docs/QC-WHOLE-PACK.md`).
