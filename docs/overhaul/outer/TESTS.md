@@ -39,7 +39,7 @@ Not in it: `AshTry.java` (ash blocks, needs a game; 19 `ok` lines are good, see 
 ## 3. Fog and air
 1. Inside the storm: the table in `fog-inside.md`, in its order.
 2. The wall and its opening at 1, 3, 5, 7 and 9 seconds: `fog-wall.md`, "Still to do, in the game". Also: opens once only, survives death and rejoining, throwing back and the level 85 unlock as before.
-3. `bash hollowcrown/tools/wasteair-shots.sh`: haze, ash fall, clear, storm. New since the merge: in a storm the wall should vanish with the land, not stand out of it.
+3. `bash hollowcrown/tools/wasteair-shots.sh`: haze, ash fall, clear, storm. New since the merge: in a storm the wall should vanish with the land, not stand out of it (from about r 2,750; nearer, the storm dies down and the wall shows). The two wall views stand 115 and 55 blocks before it since 2026-12-24; the old one was too far off to see it.
 
 ## 4. The whole pack
 The same few views with shaders off, Complementary Reimagined and Complementary Unbound: a storm, a rift by night, the wall, one camp, one landmark, the forest's edge, a dune (faint lines from the ash layers?). Then the real monsters of the pack at the places, the wanderer, and one walk from the wall to the forest.
