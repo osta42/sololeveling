@@ -49,12 +49,14 @@ public final class BossTrial {
    /** A short run (the views file has "short" in its name): only a boss off its ground, and Peaceful. */
    private static final boolean SHORT = System.getProperty("hollowcrown.shots.views", "").contains("short"), DEEP = System.getProperty("hollowcrown.shots.views", "").contains("deep"), TIME = System.getProperty("hollowcrown.shots.views", "").contains("time"), LIFT = DEEP || System.getProperty("hollowcrown.shots.views", "").contains("lift");
    private static int slow;
-   /** Timed fights: how hard a blow is; the fourth has the old damage limits (20 a blow, 14 and 13 a second). */
-   private static final float[] SIZES = {20, 60, 150, 60};
+   /** Timed fights: how hard a blow is. The damage limits are the pack's own (config/cataclysm-common.toml). */
+   private static final boolean AGAIN = System.getProperty("hollowcrown.shots.views", "").contains("again"); // Ignis only
+   private static final float[] SIZES = AGAIN ? new float[] {150, 60, 150, 400} : new float[] {20, 60, 150, 400};
+   private static final java.util.Map<String, Float> HEALS = new java.util.TreeMap<>();
    private static final int EVERY = 13, LONGEST = 20 * 240;
    private static float lost, healed;
    private static int counted, far, lastLoss;
-   private static final Case[] CASES = TIME ? new Case[] {new Case(0, 2, 0, false), new Case(0, 2, 0, false), new Case(0, 2, 0, false), new Case(0, 2, 0, false), new Case(5, -1, 0, false), new Case(5, -1, 0, false), new Case(5, -1, 0, false), new Case(5, -1, 0, false)} : LIFT ? new Case[0] : SHORT ? new Case[] {new Case(0, 2, 0, false), new Case(5, -1, 0, false)} : new Case[] {new Case(0, 0, 1, false), new Case(0, 1, 2, true), new Case(0, 2, 0, false), new Case(0, 3, 0, true),
+   private static final Case[] CASES = AGAIN ? new Case[] {new Case(0, 2, 0, false), new Case(0, 2, 0, false), new Case(0, 2, 0, false)} : TIME ? new Case[] {new Case(0, 2, 0, false), new Case(0, 2, 0, false), new Case(0, 2, 0, false), new Case(0, 2, 0, false), new Case(5, -1, 0, false), new Case(5, -1, 0, false), new Case(5, -1, 0, false), new Case(5, -1, 0, false)} : LIFT ? new Case[0] : SHORT ? new Case[] {new Case(0, 2, 0, false), new Case(5, -1, 0, false)} : new Case[] {new Case(0, 0, 1, false), new Case(0, 1, 2, true), new Case(0, 2, 0, false), new Case(0, 3, 0, true),
          new Case(1, -1, 1, false), new Case(2, -1, 2, false), new Case(3, -1, 1, false), new Case(4, -1, 2, false), new Case(5, -1, 1, false)};
    private static int at = -1, step, t, wait, failures, hits, y;
    private static String name = "start";
@@ -116,6 +118,14 @@ public final class BossTrial {
          click = null;
          Direction side = Direction.getNearest(mc.player.getEyePosition().subtract(chest.getCenter()));
          mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND, new BlockHitResult(chest.getCenter().relative(side, 0.43), side, chest, false));
+      }
+   }
+
+   @SubscribeEvent(priority = EventPriority.LOWEST)
+   public static void healed(net.neoforged.neoforge.event.entity.living.LivingHealEvent event) {
+      if (TIME && at >= 0 && event.getEntity() == boss) {
+         String by = StackWalker.getInstance().walk(s -> s.map(f -> f.getClassName().replaceAll(".*[.]", "") + "." + f.getMethodName()).filter(n -> !n.matches("(BossTrial|EventBus|EventHooks|CommonHooks|.*Listener|.*Handler|__).*")).limit(4).collect(java.util.stream.Collectors.joining(" < ")));
+         HEALS.merge(by, event.getAmount(), Float::sum);
       }
    }
 
@@ -471,17 +481,15 @@ public final class BossTrial {
    private static void timed(ServerPlayer player, Case c) throws Exception {
       LivingEntity l = (LivingEntity) boss;
       float size = SIZES[at % 4];
-      boolean old = at % 4 == 3;
       if (t == 1) {
          Class<?> limits = Class.forName("com.github.L_Ender.cataclysm.config.CMCommonConfig$" + (c.spot == 5 ? "Maledictus" : "Ignis"));
          log("limits as the pack's settings give them: %s a blow, %s a second", limits.getField("damageCap").get(null), limits.getField("dpsCap").get(null));
-         limits.getField("damageCap").setDouble(null, old ? 20 : 130);
-         limits.getField("dpsCap").setDouble(null, old ? c.spot == 5 ? 13 : 14 : 130);
          lost = healed = 0;
+         HEALS.clear();
          blows = counted = far = lastLoss = 0;
          last = l.getHealth();
          player.setItemInHand(InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.NETHERITE_SWORD));
-         log("timed: blows of %.0f every %d ticks, %s limits, health %.0f, armour %d", size, EVERY, old ? "old" : "new", last, l.getArmorValue());
+         log("timed: blows of %.0f every %d ticks, health %.0f, armour %d", size, EVERY, last, l.getArmorValue());
       }
       float now = l.isRemoved() ? 0 : l.getHealth();
       if (now < last) {
@@ -494,7 +502,8 @@ public final class BossTrial {
       last = now;
       boolean dead = l.isDeadOrDying() || l.isRemoved() || CitadelFights.cleared(player, c.spot);
       if (dead || t > LONGEST) {
-         log("TIMED %s, blows of %.0f, %s limits: %s after %.0f s; %d blows struck, health went down %d times, lost %.0f, healed %.0f, %.0f left", l.getType().toShortString(), size, old ? "old" : "new", dead ? "dead" : "NOT dead", t / 20.0, blows, counted, lost, healed, now);
+         log("TIMED %s, blows of %.0f: %s after %.0f s; %d blows struck, health went down %d times, lost %.0f, healed %.0f, %.0f left", l.getType().toShortString(), size, dead ? "dead" : "NOT dead", t / 20.0, blows, counted, lost, healed, now);
+         log("healed by: %s", HEALS);
          if (!l.isRemoved()) {
             l.discard();
          }
@@ -503,7 +512,7 @@ public final class BossTrial {
          return;
       }
       if (t % 200 == 0) {
-         log("t %d health %.0f, %d struck, %d counted, last loss at %d", t, now, blows, counted, lastLoss);
+         log("t %d health %.0f, %d struck, %d counted, last loss at %d, healed %.0f, target %s, %.1f from the hunter", t, now, blows, counted, lastLoss, healed, ((net.minecraft.world.entity.Mob) l).getTarget() == null ? "none" : "the hunter", l.distanceTo(player));
       }
       if (t > 40 && t % EVERY == 0) {
          Vec3 to = player.position().subtract(l.position()).multiply(1, 0, 1);

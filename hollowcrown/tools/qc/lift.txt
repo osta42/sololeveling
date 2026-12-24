@@ -1,0 +1,64 @@
+# The other floors from the lift at 8, 10 and 12 chunks: is the far end there?
+start 0 200 300 0 10
+#! warm | 6 | 3 | free ; rd:8
+#! f01-in | 8 | 1 | floor:1
+#! f01-rd8 | 3 | 3 | view:1,0
+#! f01-rd10 | 6 | 3 | rd:10
+#! f01-rd12 | 6 | 3 | rd:12
+#! off01 | 2 | 1 | leave ; rd:8
+#! f02-in | 8 | 1 | floor:2
+#! f02-rd8 | 3 | 3 | view:2,0
+#! f02-rd10 | 6 | 3 | rd:10
+#! f02-rd12 | 6 | 3 | rd:12
+#! off02 | 2 | 1 | leave ; rd:8
+#! f03-in | 8 | 1 | floor:3
+#! f03-rd8 | 3 | 3 | view:3,0
+#! f03-rd10 | 6 | 3 | rd:10
+#! f03-rd12 | 6 | 3 | rd:12
+#! off03 | 2 | 1 | leave ; rd:8
+#! f04-in | 8 | 1 | floor:4
+#! f04-rd8 | 3 | 3 | view:4,0
+#! f04-rd10 | 6 | 3 | rd:10
+#! f04-rd12 | 6 | 3 | rd:12
+#! off04 | 2 | 1 | leave ; rd:8
+#! f05-in | 8 | 1 | floor:5
+#! f05-rd8 | 3 | 3 | view:5,0
+#! f05-rd10 | 6 | 3 | rd:10
+#! f05-rd12 | 6 | 3 | rd:12
+#! off05 | 2 | 1 | leave ; rd:8
+#! f06-in | 8 | 1 | floor:6
+#! f06-rd8 | 3 | 3 | view:6,0
+#! f06-rd10 | 6 | 3 | rd:10
+#! f06-rd12 | 6 | 3 | rd:12
+#! off06 | 2 | 1 | leave ; rd:8
+#! f07-in | 8 | 1 | floor:7
+#! f07-rd8 | 3 | 3 | view:7,0
+#! f07-rd10 | 6 | 3 | rd:10
+#! f07-rd12 | 6 | 3 | rd:12
+#! off07 | 2 | 1 | leave ; rd:8
+#! f09-in | 8 | 1 | floor:9
+#! f09-rd8 | 3 | 3 | view:9,0
+#! f09-rd10 | 6 | 3 | rd:10
+#! f09-rd12 | 6 | 3 | rd:12
+#! off09 | 2 | 1 | leave ; rd:8
+#! f12-in | 8 | 1 | floor:12
+#! f12-rd8 | 3 | 3 | view:12,0
+#! f12-rd10 | 6 | 3 | rd:10
+#! f12-rd12 | 6 | 3 | rd:12
+#! off12 | 2 | 1 | leave ; rd:8
+#! f13-in | 8 | 1 | floor:13
+#! f13-rd8 | 3 | 3 | view:13,0
+#! f13-rd10 | 6 | 3 | rd:10
+#! f13-rd12 | 6 | 3 | rd:12
+#! off13 | 2 | 1 | leave ; rd:8
+#! f19-in | 8 | 1 | floor:19
+#! f19-rd8 | 3 | 3 | view:19,0
+#! f19-rd10 | 6 | 3 | rd:10
+#! f19-rd12 | 6 | 3 | rd:12
+#! off19 | 2 | 1 | leave ; rd:8
+#! f10-in | 10 | 1 | floor:10
+#! f10-nave | 3 | 2 | cmd:tp @s ~ ~ ~-24 180 -8
+#! off10 | 2 | 1 | leave
+#! f20-in | 10 | 1 | floor:20
+#! f20-nave | 3 | 2 | cmd:tp @s ~ ~ ~-24 180 -8
+#! off20 | 2 | 1 | leave
