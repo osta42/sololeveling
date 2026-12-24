@@ -468,7 +468,34 @@ Owner: "repurpose the spire menu into a basement of the citadel, that goes down 
 
 **Open:** the owner's word on the two environment drafts below. The four Silent Gear boss materials and Ender Guardian, Maledictus and Ignis rewards drop from today's boss floors and need a new home. Worlds that have already cleared floors above 20 need a rule.
 
-##### Step one, the full design: the lift, the basement, the dial, the menu and the ride (2026-12-23; waiting for the owner's yes, nothing built)
+##### As built, step two: the lift moves, twenty floors, both bosses, their halls (2026-12-24, branch `claude/descent-bosses`, Solo Leveling 2.40.0, Hollow Crown 0.15.0)
+
+Owner: "start building the elevator animations and the boss phases", "also the boss environments". Everything not in the owner's own words above is Claude's pick, for the owner to change. Code: `Ride`, `Floors`, `Halls`, `HallProp`, `Deep`, `DeepBoss`, `HeadSurgeon`, `FirstPatient`; shapes in `Sculpt*`, `HallMath`; client `DeepArt`, `DeepRender`, `DeepMood`, `LiftView`.
+
+- **The lift moves.** The gate slides (16 ticks), the winding wheels turn, the chains run, the hand of the great dial on the basement's wall goes to the floor. The shaft passes downward and, coming home, upward. Hunters arrive inside the car, can ride on to the next floor or back up, and the car waits 10 minutes on a cleared floor. The hall of a boss floor is laid a slice at a time during the ride.
+- **Twenty floors** as in the table above; the menu goes down. First clears pay half a level, one level on floors 5 and 15, three on 10, five on 20; runes three and four. Floors 10 and 20 count as Rank A and Rank S fights. Progress starts again at 0 (new save keys `descent`, `descent.mine`).
+- **Boss sizes, for the owner to change:** the Surgeon has 800 health and 17 damage before levels, the Patient 850 and 18: at their levels (148 and 200) about 14,900 and 21,100 health, and heaviest blows of 95 and 121 before armour. The Citadel's own bosses have 12,000 to 16,000 and 90. As with every monster, a hunter many levels below takes more and one above takes less.
+- **The Head Surgeon.** Scalpel (two quick cuts, parry), saw (a wide sweep, parry), hook (reaches 22 blocks and pulls), needle (poison pools), lantern (burning patches). What hits him while an arm is out counts against that arm: at 5.5% of his health it breaks and that attack is gone. At half health he goes to his table and stitches himself; 5% of his health in damage stops him. Then the great lamp goes out, the arms in the dome strike from above, and below a quarter a jar bursts and the green spreads.
+- **The First Patient.** In bed (to 74%): crystals burst from the floor; every tube still fed takes a fifth off each blow, and tubes can be cut. Knight (to 40%): cleave, sweep, lunge, quake, the beds of the ward come down; a plate breaks off at each fifth and each makes him softer. Then the cathedral tears apart and the fight goes on in the Void: he rises, 27 tall, and only his open heart takes full damage. Tubes on the island, volley, hands, crown, and the island's edge giving way.
+- **Rules of both.** Every attack is announced. A blow from a weapon can be parried; what lands from above or out of the floor cannot. No blow, however big, skips a phase.
+- **A floor's land is held loaded** while it is fought (`Floors.hold`). Without it a boss 50 blocks off was unloaded and the floor counted as cleared.
+- **Quitting:** the game's own saving could hang for ever if land was being put away and wanted again at the same moment (a loop in `ChunkMap.processUnloads`); `mixin/ChunkMapMixin` bounds it.
+- **Shaders:** a shader pack paints the overworld's noon sky in any world it does not know; on floor 20 it is told it is in the End (`mixin/IrisDimensionMixin`), so the Void is dark violet. Seen with Complementary Reimagined, the pack's choice in the test copy. The foot of the throne's stair is dark with shaders: brighten it if the owner finds it so.
+- **Tests:** `runDeepClient` takes the pictures and fights both bosses to their end; `boss-trial.sh <pack> lift` and `deep` do the ride and both boss floors in the whole pack (`-Ponly=` a comma list: surgeon, patient, void, churn, fight).
+- **Not built:** the safe room on floor 10, sunken versions of the open landscapes (J5), a dark screen in place of "Loading terrain".
+
+##### Step one, the full design: the lift, the basement, the dial, the menu and the ride (2026-12-23; built in part 2026-12-24, see "As built")
+
+**As built (2026-12-24, Hollow Crown 0.14.0, Solo Leveling 2.39.0; Claude's picks, for the owner to change).** `Basement`, `Clears`, `FloorDial` in Hollow Crown; `Ride`, `client/LiftView` in Solo Leveling.
+- **The way there:** the carved stone in the grand hall (0, -16), crouch, down to the vault. Two of the vault's twelve stones light for each fallen boss. With all six down the middle of the floor turns to crystal: crouch there to sink to the basement. Before that it answers with a thud and how many still stand. The carved stone in the basement (0, 19) goes back up.
+- **Clears belong to the world.** What a hunter cleared before counts for it. Guarded rooms stay per hunter. `/hollowcrown citadel clear` and `reset` (operators) win or restore all six.
+- **The hall:** eight-sided, 44 across, floor at y 80, dome 22 high; the shaft goes down 60 blocks. Nothing spawns there; it cannot be broken, built on or blown up in survival; whoever falls in the shaft is set back by the bridge.
+- **The car:** copper and bars, nine across, hung on four chains. The dial (a block of its own, `hollow_crown:floor_dial`) opens the floor menu. Standing in the car opens nothing.
+- **The ride:** a bell, three seconds to step out, the gate shuts; 12 seconds to a floor never cleared, 6 to one that has been. Everyone in the car goes. The car stands still and each rider's screen draws the shaft going by, so nobody is pushed about. With distortion effects at 0% the shaft stands still.
+- **Marker:** a lodestone under the car with a waxed chiselled copper block below it tells Solo Leveling "lay no dais here".
+- **Worlds made before it:** built into any world whose Citadel has the vault, once, when the world loads.
+- **Not yet:** the menu still shows the 40 Spire floors and its wording; hunters arrive on the floor itself, not in the car, and come back up without a ride; the great dial on the wall does not move; no floor 10 landing.
+
 
 Owner: "first of all design step one fully". Sheet: `docs/shots/hollow-crown/descent/lift-sheet.png`. The flow, the ride, the server-wide clear, the 20 floors and the boss floors are the owner's; everything else here is Claude's default.
 

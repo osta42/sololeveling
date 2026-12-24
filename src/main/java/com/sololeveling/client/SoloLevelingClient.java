@@ -127,6 +127,13 @@ public class SoloLevelingClient {
       NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.ViewportEvent.ComputeCameraAngles.class, CombatFx::onCamera);
       NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, event -> CombatFx.tick(Minecraft.getInstance()));
       NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.ScreenEvent.Opening.class, CampHud::onOpening);
+      Net.clientLift = LiftView::ride;
+      modBus.addListener(net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers.class, DeepRender::register);
+      modBus.addListener(net.neoforged.neoforge.client.event.RegisterDimensionSpecialEffectsEvent.class, event -> event.register(DeepMood.ID, new DeepMood()));
+      NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, event -> DeepMood.tick(Minecraft.getInstance()));
+      NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.ViewportEvent.ComputeFogColor.class, DeepMood::onFogColour);
+      NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.ViewportEvent.RenderFog.class, DeepMood::onFog);
+      NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.RenderLevelStageEvent.class, LiftView::render);
       Net.clientMenu = menu -> {
          Minecraft mc = Minecraft.getInstance();
          if (mc.player != null && (mc.screen == null || mc.screen instanceof SpireScreen)) {
@@ -193,7 +200,11 @@ public class SoloLevelingClient {
          PartyClient.clear();
          CampHud.clear();
          BossBars.clear();
+         LiftView.clear();
       });
+      if (Boolean.getBoolean("sololeveling.deepshots")) {
+         NeoForge.EVENT_BUS.register(new DeepShots());
+      }
       if (Boolean.getBoolean("sololeveling.spireshots")) {
          NeoForge.EVENT_BUS.register(new SpireShots());
       }

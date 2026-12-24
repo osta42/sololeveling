@@ -186,9 +186,26 @@ public final class CitadelSpoils {
    static final int[] BOSS_LEVELS = {88, 91, 93, 95, 97, 100};
    /** A room's monsters have this much more health than their level gives, for fights that are few and hard. */
    static final double ROOM_HEALTH = 0.5;
+   /**
+    * The least health of each boss, in the order they are met (owner, 2026-12-23 and 24: the bridge guardian had 500 health
+    * and its guards 8000, "the bosses seem to have weaker stats then some monsters"). A boss mod's own health can be tiny:
+    * the Wroughtnaut has 40, the Apostle 50. Ignis, Maledictus, the Paladin and the Abomination also have a limit on what
+    * they can lose, in their mods' settings (14 a second, 21 a blow): the pack has to raise it with this, see docs/GEAR.md.
+    */
+   static final double[] BOSS_HEALTH = {12000.0, 12000.0, 13000.0, 13000.0, 14000.0, 16000.0};
+   /** And the least damage of their blows, before armour. */
+   static final double BOSS_BLOW = 90.0;
+   /** The castle's bosses whose own mods give them no boss bar. */
+   private static final java.util.Set<ResourceLocation> NO_BAR = java.util.Set.of(ResourceLocation.parse("cataclysm:aptrgangr"),
+      ResourceLocation.parse("legendary_monsters:posessed_paladin"), ResourceLocation.parse("legendary_monsters:fractured_apostle"),
+      ResourceLocation.parse("legendary_monsters:withered_abomination"));
+   /** How near a hunter sees the bar, in blocks. */
+   private static final double BAR_REACH = 48.0;
+   private static final java.util.Map<Mob, net.minecraft.server.level.ServerBossEvent> BARS = new java.util.HashMap<>();
    /** And everything in the castle hits this much harder. */
    static final double DAMAGE = 0.2;
    private static final ResourceLocation HARDER = ResourceLocation.fromNamespaceAndPath(SoloLeveling.MODID, "citadel");
+   private static final ResourceLocation RAISED = ResourceLocation.fromNamespaceAndPath(SoloLeveling.MODID, "citadel_boss");
 
    /**
     * The least level of a monster with this tag, or 0 if it is not the Citadel's: the grounds 86, the wings 90, the keep
@@ -221,7 +238,73 @@ public final class CitadelSpoils {
          harder(mob, Attributes.MAX_HEALTH, ROOM_HEALTH);
       }
       Mobs.setLevel(mob, level);
+      if (!room) {
+         atLeast(mob, Attributes.MAX_HEALTH, bossHealth(mob));
+         atLeast(mob, Attributes.ATTACK_DAMAGE, BOSS_BLOW);
+         mob.setHealth(mob.getMaxHealth());
+         bar(mob);
+      }
       return true;
+   }
+
+   /** One of the six bosses the Hollow Crown puts in its castle. Known on the server only: tags are not sent. */
+   static boolean boss(net.minecraft.world.entity.LivingEntity entity) {
+      return entity.getTags().stream().anyMatch(tag -> tag.startsWith(BOSS_TAG) && levelOf(tag) > 0);
+   }
+
+   private static double bossHealth(Mob mob) {
+      return mob.getTags().stream().filter(tag -> tag.startsWith(BOSS_TAG) && levelOf(tag) > 0)
+         .mapToDouble(tag -> BOSS_HEALTH[Math.clamp(Integer.parseInt(tag.substring(BOSS_TAG.length())), 0, BOSS_HEALTH.length - 1)]).max().orElse(0.0);
+   }
+
+   /** Raises a creature's attribute to this much if its level gave it less. */
+   private static void atLeast(Mob mob, net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute> attribute, double least) {
+      var instance = mob.getAttribute(attribute);
+      if (instance != null && instance.getValue() > 0.0 && instance.getValue() < least) {
+         instance.addOrReplacePermanentModifier(new AttributeModifier(RAISED, least / instance.getValue() - 1.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+      }
+   }
+
+   // ---- boss bars for the bosses whose mods have none (owner, 2026-12-24: "give the 'bosses' boss bars so they feel like a boss")
+
+   private static void bar(Mob mob) {
+      if (NO_BAR.contains(BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType()))) {
+         // the name has to be the creature's own: the client finds the creature behind a bar by it
+         BARS.put(mob, new net.minecraft.server.level.ServerBossEvent(mob.getDisplayName(), net.minecraft.world.BossEvent.BossBarColor.RED,
+            net.minecraft.world.BossEvent.BossBarOverlay.PROGRESS));
+      }
+   }
+
+   @net.neoforged.bus.api.SubscribeEvent
+   public static void onServerTick(net.neoforged.neoforge.event.tick.ServerTickEvent.Post event) {
+      if (BARS.isEmpty() || event.getServer().getTickCount() % 5 != 0) {
+         return;
+      }
+      BARS.entrySet().removeIf(entry -> {
+         Mob mob = entry.getKey();
+         var bar = entry.getValue();
+         if (mob.isRemoved() || !mob.isAlive() || !(mob.level() instanceof ServerLevel level)) {
+            bar.removeAllPlayers();
+            return true;
+         }
+         bar.setProgress(Math.clamp(mob.getHealth() / mob.getMaxHealth(), 0.0F, 1.0F));
+         for (ServerPlayer player : List.copyOf(bar.getPlayers())) {
+            if (player.level() != level || player.isRemoved() || player.distanceToSqr(mob) > BAR_REACH * BAR_REACH) {
+               bar.removePlayer(player);
+            }
+         }
+         for (ServerPlayer player : level.players()) {
+            if (player.distanceToSqr(mob) <= BAR_REACH * BAR_REACH) {
+               bar.addPlayer(player);
+            }
+         }
+         return false;
+      });
+   }
+
+   @net.neoforged.bus.api.SubscribeEvent
+   public static void onServerStopped(net.neoforged.neoforge.event.server.ServerStoppedEvent event) {
+      BARS.clear();
    }
 
    private static void harder(Mob mob, net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute> attribute, double amount) {

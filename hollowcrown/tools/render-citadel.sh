@@ -3,6 +3,7 @@
 #   bash hollowcrown/tools/render-citadel.sh save  hollowcrown/run/castle-before.gz
 #   bash hollowcrown/tools/render-citadel.sh diff  hollowcrown/run/castle-before.gz
 #   bash hollowcrown/tools/render-citadel.sh views hollowcrown/tools/citadel-views.txt hollowcrown/run/draw [name part,...]
+# LOW=1 draws down to y 16, for the basement (basement-views.txt).
 # A view is `name x y z yaw pitch [sun]`, as for runShotsClient; sun may hold n and w to light the north or west side.
 set -e
 cd "$(git rev-parse --show-toplevel)"

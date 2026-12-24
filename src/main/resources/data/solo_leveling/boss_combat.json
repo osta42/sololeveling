@@ -2,6 +2,8 @@
   "_comment": "Posture and staggers per boss (owner, 2026-12-19: keep levels and posture as built, then play-test each boss mod and tune). posture = times the pool its health gives; stagger_seconds = how long a full posture bar holds it; staggerable false = posture never builds. A boss with no line uses default. Every line below starts at the built numbers and is untested: change one after seeing that boss fought. A datapack can replace this file.",
   "default": { "posture": 1.5, "stagger_seconds": 2.0, "staggerable": true },
   "bosses": {
+    "solo_leveling:head_surgeon": { "posture": 1.5, "stagger_seconds": 2.0, "staggerable": true, "tested": false },
+    "solo_leveling:first_patient": { "posture": 2.0, "stagger_seconds": 2.0, "staggerable": true, "tested": false },
     "cataclysm:ignis": { "posture": 1.5, "stagger_seconds": 2.0, "staggerable": true, "tested": false },
     "cataclysm:netherite_monstrosity": { "posture": 1.5, "stagger_seconds": 2.0, "staggerable": true, "tested": false },
     "cataclysm:ender_guardian": { "posture": 1.5, "stagger_seconds": 2.0, "staggerable": true, "tested": false },

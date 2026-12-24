@@ -1,6 +1,8 @@
 {
   "replace": false,
   "values": [
+    { "id": "solo_leveling:head_surgeon" },
+    { "id": "solo_leveling:first_patient" },
     { "id": "minecraft:ender_dragon" },
     { "id": "minecraft:wither", "required": false },
     { "id": "sgexpansion:tempest_herald", "required": false },

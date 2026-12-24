@@ -273,7 +273,19 @@ public final class FogWall {
       event.getDispatcher().register(Commands.literal("hollowcrown").requires(source -> source.hasPermission(2))
             .then(Commands.literal("fog")
                   .then(Commands.literal("lift").then(Commands.argument("targets", EntityArgument.players()).executes(c -> set(c, true))))
-                  .then(Commands.literal("restore").then(Commands.argument("targets", EntityArgument.players()).executes(c -> set(c, false))))));
+                  .then(Commands.literal("restore").then(Commands.argument("targets", EntityArgument.players()).executes(c -> set(c, false)))))
+            // the six boss fights, for the whole world: all won, or all to be fought again
+            .then(Commands.literal("citadel")
+                  .then(Commands.literal("clear").executes(c -> {
+                     CitadelFights.clear(c.getSource().getServer().overworld(), Clears.ALL);
+                     c.getSource().sendSuccess(() -> Component.literal("The Citadel is cleared: the middle of the vault's floor leads down"), true);
+                     return 1;
+                  }))
+                  .then(Commands.literal("reset").executes(c -> {
+                     CitadelFights.reset(c.getSource().getServer().overworld());
+                     c.getSource().sendSuccess(() -> Component.literal("The Citadel's six bosses stand again"), true);
+                     return 1;
+                  }))));
    }
 
    private static int set(com.mojang.brigadier.context.CommandContext<net.minecraft.commands.CommandSourceStack> c, boolean lifted)

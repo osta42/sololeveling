@@ -58,6 +58,7 @@ public class SoloLeveling {
       container.registerConfig(net.neoforged.fml.config.ModConfig.Type.SERVER, Realms.SPEC);
       NeoForge.EVENT_BUS.register(Realms.class);
       ATTACHMENTS.register(modBus);
+      Deep.init(modBus);
       Fx.PARTICLES.register(modBus);
       modBus.addListener(Net::register);
       NeoForge.EVENT_BUS.register(new Events());
@@ -89,7 +90,9 @@ public class SoloLeveling {
       NeoForge.EVENT_BUS.register(SealedGates.class);
       NeoForge.EVENT_BUS.register(Rings.class);
       NeoForge.EVENT_BUS.register(Spire.class);
+      NeoForge.EVENT_BUS.register(CitadelSpoils.class);
       NeoForge.EVENT_BUS.register(Floors.class);
+      NeoForge.EVENT_BUS.register(Ride.class);
       NeoForge.EVENT_BUS.register(SpireTwists.class);
       NeoForge.EVENT_BUS.register(Dungeons.class);
       NeoForge.EVENT_BUS.register(SpawnRise.class);

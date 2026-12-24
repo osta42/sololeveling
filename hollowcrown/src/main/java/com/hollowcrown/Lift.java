@@ -30,7 +30,8 @@ final class Lift {
          return;
       }
       boolean hall = on(player, Citadel.F + 1, HALL_Z), vault = on(player, VAULT_FLOOR + 1, VAULT_Z);
-      if (!hall && !vault) {
+      boolean middle = on(player, VAULT_FLOOR + 1, 0), stone = on(player, Basement.B + 1, Basement.STONE_Z);
+      if (!hall && !vault && !middle && !stone) {
          return;
       }
       long now = player.level().getGameTime();
@@ -40,10 +41,33 @@ final class Lift {
       }
       LAST.put(player.getUUID(), now);
       ServerLevel level = player.serverLevel();
+      if (middle || stone) {
+         deeper(level, player, middle);
+         return;
+      }
       level.playSound(null, player.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 1.0F, 0.6F);
       player.teleportTo(level, 0.5, hall ? VAULT_FLOOR + 1 : Citadel.F + 1, (hall ? VAULT_Z : HALL_Z) + 0.5, player.getYRot(), player.getXRot());
       level.playSound(null, player.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 1.0F, 0.9F);
       player.displayClientMessage(Component.literal(hall ? "The stone sinks into the crag." : "The stone rises to the hall."), true);
+   }
+
+   /** Between the vault and the basement: the middle of the vault's floor, once all six bosses have fallen for this world. */
+   private static void deeper(ServerLevel level, ServerPlayer player, boolean down) {
+      Clears clears = Clears.of(level);
+      if (down && clears.basement < 1) {
+         return;
+      }
+      if (down && clears.left() > 0) {
+         level.playSound(null, player.blockPosition(), SoundEvents.DEEPSLATE_BREAK, SoundSource.BLOCKS, 1.0F, 0.5F);
+         player.displayClientMessage(Component.literal("Something below is held shut. " + clears.left() + (clears.left() == 1 ? " still stands." : " still stand.")), true);
+         return;
+      }
+      level.playSound(null, player.blockPosition(), SoundEvents.CHAIN_PLACE, SoundSource.BLOCKS, 1.0F, 0.5F);
+      player.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.DARKNESS, 40, 0, false, false));
+      player.teleportTo(level, 0.5, (down ? Basement.B : VAULT_FLOOR) + 1, (down ? Basement.STONE_Z : 0) + 0.5, down ? 180 : player.getYRot(), 0);
+      player.fallDistance = 0;
+      level.playSound(null, player.blockPosition(), SoundEvents.CHAIN_FALL, SoundSource.BLOCKS, 1.0F, 0.5F);
+      player.displayClientMessage(Component.literal(down ? "The floor sinks away under you." : "The stone rises to the vault."), true);
    }
 
    private static boolean on(ServerPlayer player, int y, int z) {

@@ -9,33 +9,33 @@
 	quest_links: [ ]
 	quests: [
 		{
-			description: ["The tower on the palace terraces holds forty floors. Every hunter on the server climbs it together." ]
+			description: ["Under the cleared Citadel is a basement, and in it a lift. Its dial chooses the floor. The whole server clears the floors together." ]
 			icon: { count: 1, id: "minecraft:quartz_pillar" }
 			id: "7FA1996E7DEA34EE"
-			subtitle: "Enter the Spire"
+			subtitle: "Find the lift under the Citadel"
 			tasks: [
 				{ id: "284E7296CCA47C06", type: "advancement", advancement: "solo_leveling:milestone/spire_entered", criterion: "", icon: { count: 1, id: "minecraft:quartz_pillar" } }
 			]
-			title: "The Spire"
+			title: "The Secret Basement"
 			x: 0.0d
 			y: 0.0d
 		}
 		{
 			dependencies: ["7FA1996E7DEA34EE" ]
-			description: ["Every tenth floor has a guardian. Each one drops graded materials and its own Silent Gear material." ]
+			description: ["Every floor is held by one family of monsters. The fifth has an elite at their head." ]
 			icon: { count: 1, id: "minecraft:iron_block" }
-			id: "38377B6A11B94A14"
-			subtitle: "Clear floor 10"
+			id: "0F55494312947261"
+			subtitle: "Clear floor 5"
 			tasks: [
-				{ id: "10F67436B3B6A6BA", type: "advancement", advancement: "solo_leveling:milestone/spire_10", criterion: "", icon: { count: 1, id: "minecraft:iron_block" } }
+				{ id: "3993E3776C466C31", type: "advancement", advancement: "solo_leveling:milestone/spire_5", criterion: "", icon: { count: 1, id: "minecraft:iron_block" } }
 			]
-			title: "The First Guardian"
+			title: "The First Elite"
 			x: 1.75d
 			y: 0.0d
 		}
 		{
-			dependencies: ["38377B6A11B94A14" ]
-			description: ["A rank needs an A-rank boss raid cleared, then its rank trial." ]
+			dependencies: ["0F55494312947261" ]
+			description: ["A rank needs an A-rank boss cleared." ]
 			icon: { count: 1, id: "minecraft:gold_ingot" }
 			id: "6C55CA15EDFAFF34"
 			subtitle: "Reach A rank"
@@ -48,49 +48,49 @@
 		}
 		{
 			dependencies: ["6C55CA15EDFAFF34" ]
-			description: ["Halfway up." ]
+			description: ["He works in the Great Theatre, with four arms on his back. Strike while an arm is out and it breaks." ]
 			icon: { count: 1, id: "minecraft:gold_block" }
-			id: "6298B07A01977E2D"
-			subtitle: "Clear floor 20"
+			id: "38377B6A11B94A14"
+			subtitle: "Clear floor 10"
 			tasks: [
-				{ id: "4583BE46649D46E3", type: "advancement", advancement: "solo_leveling:milestone/spire_20", criterion: "", icon: { count: 1, id: "minecraft:gold_block" } }
+				{ id: "10F67436B3B6A6BA", type: "advancement", advancement: "solo_leveling:milestone/spire_10", criterion: "", icon: { count: 1, id: "minecraft:gold_block" } }
 			]
-			title: "The Second Guardian"
+			title: "The Head Surgeon"
 			x: 5.25d
 			y: 0.0d
 		}
 		{
-			dependencies: ["6298B07A01977E2D" ]
-			description: ["The air is thin up here, and the guardians are old." ]
+			dependencies: ["38377B6A11B94A14" ]
+			description: ["Frost and flame take turns down here." ]
 			icon: { count: 1, id: "minecraft:diamond_block" }
-			id: "0F98C7D7A765139B"
-			subtitle: "Clear floor 30"
+			id: "7E1CF8945B9EE569"
+			subtitle: "Clear floor 15"
 			tasks: [
-				{ id: "5E4FF22B42A67671", type: "advancement", advancement: "solo_leveling:milestone/spire_30", criterion: "", icon: { count: 1, id: "minecraft:diamond_block" } }
+				{ id: "58EE78CC3D366287", type: "advancement", advancement: "solo_leveling:milestone/spire_15", criterion: "", icon: { count: 1, id: "minecraft:diamond_block" } }
 			]
-			title: "The Third Guardian"
+			title: "Colder, Hotter"
 			x: 7.0d
 			y: 0.0d
 		}
 		{
-			dependencies: ["0F98C7D7A765139B" ]
-			description: ["The last guardian waits at the top." ]
+			dependencies: ["7E1CF8945B9EE569" ]
+			description: ["The Citadel was built to keep one man alive. He is still down there." ]
 			icon: { count: 1, id: "minecraft:netherite_block" }
-			id: "39F9FCE7DB868DC2"
+			id: "6298B07A01977E2D"
 			rewards: [
-				{ id: "038470C0CC48026C", type: "item", item: { count: 2, id: "solo_leveling:skill_rune" } }
-				{ id: "42DCB82D2E6DE048", type: "item", item: { count: 3, id: "solo_leveling:reward_box" } }
-				{ id: "0234FF9B8BA2C185", type: "command", command: "/system xp @p 40000", elevate_perms: true, silent: true, title: "+40000 hunter XP", icon: { count: 1, id: "minecraft:experience_bottle" } }
+				{ id: "0072638E434D04D0", type: "item", item: { count: 2, id: "solo_leveling:skill_rune" } }
+				{ id: "3FCAAAFBDFEEE7EC", type: "item", item: { count: 3, id: "solo_leveling:reward_box" } }
+				{ id: "7F22F268022BC0B8", type: "command", command: "/system xp @p 40000", elevate_perms: true, silent: true, title: "+40000 hunter XP", icon: { count: 1, id: "minecraft:experience_bottle" } }
 			]
-			subtitle: "Clear floor 40"
+			subtitle: "Clear floor 20"
 			tasks: [
-				{ id: "0A94F61CCB96646F", type: "advancement", advancement: "solo_leveling:milestone/spire_40", criterion: "", icon: { count: 1, id: "minecraft:netherite_block" } }
+				{ id: "4583BE46649D46E3", type: "advancement", advancement: "solo_leveling:milestone/spire_20", criterion: "", icon: { count: 1, id: "minecraft:netherite_block" } }
 			]
-			title: "The Top of the Spire"
+			title: "The First Patient"
 			x: 7.0d
 			y: 1.75d
 		}
 	]
-	subtitle: ["Forty floors, four guardians."]
-	title: "The Spire"
+	subtitle: ["Twenty floors, two bosses."]
+	title: "The Descent"
 }
