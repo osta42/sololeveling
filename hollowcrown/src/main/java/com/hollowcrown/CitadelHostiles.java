@@ -168,7 +168,8 @@ final class CitadelHostiles {
       long cleared = cleared(player);
       ServerLevel level = player.serverLevel();
       for (Section s : SECTIONS) {
-         if ((cleared >> s.id & 1) == 0 && in(s, player, 0) && company(level, s).isEmpty()) {
+         // one being fought waits for settle(), or a fresh company would stand up in the moment between the last death and the clearing
+         if ((cleared >> s.id & 1) == 0 && !FOUGHT.contains(s.id) && in(s, player, 0) && company(level, s).isEmpty()) {
             rouse(level, s, player);
          }
       }

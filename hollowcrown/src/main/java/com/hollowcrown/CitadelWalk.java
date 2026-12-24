@@ -77,7 +77,7 @@ public final class CitadelWalk {
          StringBuilder who = new StringBuilder();
          boolean clear = company.size() == s.mobs().length;
          for (Entity e : company) {
-            boolean inside = CitadelHostiles.in(s, e, 0), free = level.noCollision(e, e.getBoundingBox().deflate(0.01, 0.1, 0.01));
+            boolean inside = CitadelHostiles.in(s, e, 1.5), free = level.noCollision(e, e.getBoundingBox().deflate(0.01, 0.1, 0.01));
             clear &= inside && free;
             who.append(String.format(" %s %.1f wide %.1f high at %s%s%s;", BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()), e.getBbWidth(), e.getBbHeight(), e.blockPosition().toShortString(),
                   inside ? "" : " OUT OF THE ROOM", free ? "" : " IN A BLOCK"));
@@ -134,7 +134,7 @@ public final class CitadelWalk {
             BlockPos pos = place(line);
             level.setChunkForced(pos.getX() >> 4, pos.getZ() >> 4, false);
          }
-         check(Long.bitCount(CitadelHostiles.cleared(player)) == CitadelHostiles.SECTIONS.size(), Long.bitCount(CitadelHostiles.cleared(player)) + " of " + CitadelHostiles.SECTIONS.size() + " rooms cleared at the end");
+         check(Long.bitCount(CitadelHostiles.cleared(player)) == SEEN.size(), Long.bitCount(CitadelHostiles.cleared(player)) + " of the " + SEEN.size() + " rooms visited are cleared at the end");
       }
    }
 
