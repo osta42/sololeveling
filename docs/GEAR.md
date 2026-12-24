@@ -187,3 +187,5 @@ Worked out with the armour formula and the gear table of `docs/balance/measured-
 | 16 | 179 | 128 | 8 | 24 | 18, 10 | 48, 14 |
 | 19 | 195 | 132 | 9 | 27 | 21, 11 | 53, 15 |
 | 20 | 200 | 133 | 11 | 146 | 23, 11 | 67, 19 |
+
+**With the stronger stats of 2.49.0** the table above is out of date in two ways, both in the hunter's favour. Fights take about a fifth fewer hits (Strength from ranks and gear). And a hunter has far more health: level 110 with a quarter of the points in Vitality 83 (38 before), with half of them 170 (50 before), and A gear adds about 25, S gear about 49. So a mob's 50 is felt less by whoever invests in Vitality, while a hunter without any still has 20 and dies at once. Monsters were left as they are; if fights turn out too easy, raise `CitadelSpoils.LEAST_BLOW` and `BOSS_BLOW` first.

@@ -201,7 +201,7 @@ public final class Sys {
             }
             ResourceLocation id = ResourceLocation.fromNamespaceAndPath(SoloLeveling.MODID, "stat/" + attributeId.getNamespace() + "/" + attributeId.getPath());
             if (rank > 0) {
-               instance.addOrReplacePermanentModifier(new AttributeModifier(id, rank * bonus.perRank(), bonus.operation()));
+               instance.addOrReplacePermanentModifier(new AttributeModifier(id, stat.given(bonus, rank), bonus.operation()));
             } else {
                instance.removeModifier(id);
             }

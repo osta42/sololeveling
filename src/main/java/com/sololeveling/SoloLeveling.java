@@ -80,6 +80,7 @@ public class SoloLeveling {
       NeoForge.EVENT_BUS.register(Work.class);
       NeoForge.EVENT_BUS.register(Ores.class);
       NeoForge.EVENT_BUS.register(Home.class);
+      NeoForge.EVENT_BUS.register(Vigour.class);
       NeoForge.EVENT_BUS.register(JobsPlus.class);
       NeoForge.EVENT_BUS.register(Hunts.class);
       NeoForge.EVENT_BUS.register(Affixes.class);

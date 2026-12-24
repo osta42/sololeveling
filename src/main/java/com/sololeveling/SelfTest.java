@@ -167,12 +167,15 @@ public final class SelfTest {
       double baseHealth = player.getAttributeValue(Attributes.MAX_HEALTH);
       double baseDamage = player.getAttributeValue(Attributes.ATTACK_DAMAGE);
       this.check("buys 5 Vitality for 15", Sys.allocate(player, Stat.VITALITY, 5) == 5 && data.points == 485);
-      this.check("5 Vitality = +2.5 health", Math.abs(player.getAttributeValue(Attributes.MAX_HEALTH) - baseHealth - 2.5) < 1.0E-6);
+      this.check("5 Vitality = +5 health", Math.abs(player.getAttributeValue(Attributes.MAX_HEALTH) - baseHealth - 5.0) < 1.0E-6);
+      this.check("Vitality gives more the higher it is, 150 health in all", Stat.health(15) == 15.0 && Stat.health(30) == 45.0 && Stat.health(45) == 90.0 && Stat.health(Stat.MAX_RANK) == 150.0);
+      this.check("a hunter with Vitality heals 2% of their health a second, one without none", Vigour.heals(100.0F, 5, 20, 200) == 2.0F && Vigour.heals(100.0F, 0, 20, 200) == 0.0F
+         && Vigour.heals(100.0F, 5, 17, 200) == 0.0F && Vigour.heals(100.0F, 5, 20, 100) == 0.0F);
       for (int i = 0; i < 12; i++) {
          Sys.allocate(player, Stat.STRENGTH, 5);
       }
       this.check("Strength maxes at 60 for 270 points", data.rank(Stat.STRENGTH) == 60 && data.points == 215);
-      this.check("60 Strength = +48% damage", Math.abs(player.getAttributeValue(Attributes.ATTACK_DAMAGE) - baseDamage * 1.48) < 1.0E-6);
+      this.check("60 Strength = +72% damage", Math.abs(player.getAttributeValue(Attributes.ATTACK_DAMAGE) - baseDamage * 1.72) < 1.0E-6);
       this.check("a maxed stat takes no more", Sys.allocate(player, Stat.STRENGTH, 1) == 0);
       Sys.allocate(player, Stat.INTELLIGENCE, 5);
       this.check("max mana counts level and Intelligence", Sys.maxMana(data) == 100.0F + 200.0F + 25.0F);
@@ -1301,7 +1304,7 @@ public final class SelfTest {
       net.minecraft.resources.ResourceLocation modId = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(SoloLeveling.MODID, "gear_grade/minecraft/generic.attack_damage");
       GearGrades.setForTest(player, java.util.Map.of("strength", 10.0, "posture_damage", 20.0, "mana_regen", 10.0, "bane:undead", 25.0));
       var mod = damage.getModifier(modId);
-      this.check("+10 Strength from gear adds ten ranks of Strength's damage", mod != null && Math.abs(mod.amount() - 10 * 0.008) < 1.0E-9);
+      this.check("+10 Strength from gear adds ten ranks of Strength's damage", mod != null && Math.abs(mod.amount() - 10 * 0.012) < 1.0E-9);
       this.check("posture +20% and mana +10%", Math.abs(GearGrades.postureFactor(player) - 1.2F) < 1.0E-5 && Math.abs(GearGrades.manaFactor(player) - 1.1F) < 1.0E-5);
       var zombie = EntityType.ZOMBIE.create(level);
       var cow = EntityType.COW.create(level);
