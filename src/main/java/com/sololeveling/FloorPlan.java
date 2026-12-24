@@ -76,6 +76,15 @@ public abstract class FloorPlan {
       return 0.1F;
    }
 
+   /** This hunter fell and has just been set back, their health already paid. */
+   protected void fell(FloorStage stage, net.minecraft.server.level.ServerPlayer player) {
+   }
+
+   /** How far this shape reaches from its own place, in blocks: more than that out of sight and it is not drawn. */
+   public double reach(String shape) {
+      return 24.0;
+   }
+
    /** False for ground a hunter who fell should not be set back on (a belt, a breaking floe). */
    protected boolean safe(double x, double y, double z) {
       return true;

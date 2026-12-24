@@ -120,9 +120,15 @@ public class FloorProp extends Entity {
       return wide > 0.0F ? EntityDimensions.fixed(wide, this.entityData.get(HIGH)) : EntityDimensions.fixed(0.5F, 0.5F);
    }
 
+   private double reach() {
+      FloorPlan plan = FloorPlan.of(this.floor());
+      String shape = this.shape();
+      return plan == null ? 24.0 : plan.reach(shape.substring(shape.indexOf('/') + 1));
+   }
+
    @Override
    public AABB getBoundingBoxForCulling() {
-      return this.getBoundingBox().inflate(this.hall() ? 250.0 : 24.0);
+      return this.getBoundingBox().inflate(this.hall() ? 250.0 : this.reach());
    }
 
    @Override
