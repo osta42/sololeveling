@@ -31,7 +31,7 @@ final class WasteArch {
    private static final int STAIR = PIER[1];
 
    private static final BlockState CALCITE = Blocks.CALCITE.defaultBlockState(), DRESSED = Blocks.POLISHED_DIORITE.defaultBlockState();
-   private static final BlockState SMOOTH = Blocks.SMOOTH_QUARTZ.defaultBlockState(), STAINED = Blocks.ANDESITE.defaultBlockState();
+   private static final BlockState WALL = Blocks.DIORITE.defaultBlockState(), SMOOTH = Blocks.SMOOTH_QUARTZ.defaultBlockState(), STAINED = Blocks.ANDESITE.defaultBlockState();
    private static final BlockState CORE = Blocks.COBBLED_DEEPSLATE.defaultBlockState(), CORE_2 = Blocks.TUFF.defaultBlockState(), CORE_3 = Blocks.DEEPSLATE.defaultBlockState();
    private static final BlockState ASH = Blocks.LIGHT_GRAY_CONCRETE_POWDER.defaultBlockState();
 
@@ -68,8 +68,8 @@ final class WasteArch {
    /** How high the wind has heaped the ash here, over the land's own height. It is 0 at the edge of the piece. */
    private static double heap(int x, int z) {
       // the great drift that has drowned the west bay: a long back to the west, a steeper hollowed front to the east
-      double crest = -21 + 0.007 * (z - 8) * (z - 8), u = x - crest;
-      double h = 16.5 * slope(u < 0 ? -u / 26 : u / 17) * (z > 8 ? 1 - Terrain.smooth(14, 45, z) : 1 - Terrain.smooth(2, 44, -z));
+      double crest = -22 + 0.004 * (z - 8) * (z - 8) + 2.5 * Terrain.noise(z / 17.0, 3.3, 7100), u = x - crest;
+      double h = 14 * slope(u < 0 ? -u / 25 : u / 20) * (z > 8 ? 1 - Terrain.smooth(15, 47, z) : 1 - Terrain.smooth(8, 47, -z));
       // a small one behind the wind of every pier, and a tail on its other side
       for (int c : PIER) {
          for (int row : new int[] {SOUTH, NORTH}) {
@@ -147,6 +147,9 @@ final class WasteArch {
       if (h <= 5) {
          return ax <= 4 && aw <= 7 && ax + aw <= 10;
       }
+      if (h == 14 || h == 15) {
+         return ax <= 4 && aw <= 5 && ax + aw <= 8 || ax <= 2 && aw <= 7 + h - 14; // a band round the shaft
+      }
       if (h >= SPRING - 3 && h < SPRING) {
          int out = h == SPRING - 1 ? 1 : 0; // the capital
          return ax <= 4 && aw <= 5 + out || ax <= 2 && aw <= 7 + out;
@@ -198,7 +201,7 @@ final class WasteArch {
    }
 
    /** Where the wall still ends: dx, height over the base. */
-   private static final double[][] SKY = {{-46, 40}, {-37, 41}, {-32, 38}, {-28, 40}, {-25, 43}, {-19, 44}, {-14, 47}, {-12, 56}, {4, 56}, {7, 54}, {9, 50}, {12, 46}, {14, 45}, {18, 43}, {23, 40},
+   private static final double[][] SKY = {{-46, 40}, {-37, 41}, {-32, 38}, {-28, 40}, {-25, 43}, {-19, 44}, {-14, 46}, {-12, 53}, {-9, 56.5}, {-4, 54}, {3, 55.5}, {7, 53}, {9, 50}, {12, 46}, {14, 45}, {18, 43}, {23, 40},
          {33, 31}, {38, 34}, {42, 37}, {46, 30}};
    private static final int[] STUMP = {11, 18, 7, 25};
 
@@ -214,7 +217,7 @@ final class WasteArch {
 
    /** Where the pale facing has come away in sheets and the dark core shows. */
    private static boolean scar(double x, double h, int w) {
-      return Terrain.noise(x / 9.0 + (w > 0 ? 0 : 40), h / 11.0, 7112) + 0.25 * Terrain.noise(x / 2.0, h / 2.0, 7113) > 0.42 + (h > SPRING - 4 && h < SPRING ? 9 : 0);
+      return Terrain.noise(x / 9.0 + (w > 0 ? 0 : 40), h / 11.0, 7112) + 0.25 * Terrain.noise(x / 2.0, h / 2.0, 7113) > (h >= SPRING ? 0.3 : 0.38) + (h > SPRING - 4 && h < SPRING ? 9 : 0);
    }
 
    /** How far the wall reaches out over an opening that has lost its arch, at a height. */
@@ -280,7 +283,7 @@ final class WasteArch {
          return core(x, h, w + row);
       }
       int aw = Math.abs(w), bay = Math.floorMod(x + 34, 25), ax = Math.min(bay, 25 - bay);
-      if (h >= WALK - 2 && h <= WALK || h == SPRING - 1 || h == 5 || h == 3 || h - WALK >= 12) {
+      if (h >= WALK - 2 && h <= WALK || h == SPRING - 1 || h == 5 || h == 3 || h == 15 || h - WALK >= 12) {
          return CALCITE;
       }
       if (h > SPRING - 1 && h < WALK - 2) {
@@ -290,13 +293,17 @@ final class WasteArch {
             return aw == 6 ? CALCITE : (joint & 1) == 0 ? CALCITE : DRESSED;
          }
          if (ax > 3) {
-            return DRESSED; // the field between arch and cornice lies back and is a shade darker
+            return wet(x, h, w) > 0.3 ? STAINED : WALL; // the field between arch and cornice lies back and is a shade darker
          }
       }
-      int course = Math.floorDiv(h, 2), at = Math.floorDiv(x + (course & 1) * 2, 4);
-      // rain has drawn dark streaks down from the cornice, damp has crept up from the ash; stone by stone
-      double wet = Terrain.noise(at * 1.3, course / 9.0 + Integer.signum(w) * 20, 7121) + 0.7 * (unit(at * 5 + Integer.signum(w), course, 7122) - 0.5) + Math.max(0, 0.7 - h * 0.09);
-      return wet > 0.42 ? STAINED : wet > -0.12 ? DRESSED : CALCITE;
+      double wet = wet(x, h, w);
+      return wet > 0.34 ? STAINED : wet > 0.02 ? WALL : CALCITE;
+   }
+
+   /** Rain has drawn dark streaks down from the cornice, damp has crept up from the ash; stone by stone. */
+   private static double wet(int x, int h, int w) {
+      int course = Math.floorDiv(h, 2), at = Math.floorDiv(x + (course & 1) * 2, 4), side = Integer.signum(w);
+      return Terrain.noise(at * 1.3, course / 9.0 + side * 20, 7121) + 0.6 * (unit(at * 5 + side, course, 7122) - 0.5) + Math.max(0, 0.7 - h * 0.09);
    }
 
    /** The vault's ribs sprang from the inner face of each standing pier over the hall; the first stones of them are left. */

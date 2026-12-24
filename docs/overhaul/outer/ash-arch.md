@@ -7,7 +7,7 @@ The end of a vaulted gallery that ran east and west, two rows of piers 28 apart,
 - **South row (dz 14), the outline from the road.** Four piers. The first two arches still stand: true half circles in three stepped orders, crown of the ring 40 over the ground, walk on the cornice at 42. Over the second bay a piece of the upper window wall reaches 56, with sky through it. The third span is missing: springing stones hang out from both sides, and the last pier stands alone. Outline from west to east: horn, two arches, peak, gap, lone pier.
 - **North row (dz -14).** Stumps 11, 18, 7 and 25 high. The third toppled north and lies drum by drum. The first stones of the vault's ribs still lean out over the hall.
 - **The missing span** lies under its gap and out towards the road, in curved stretches of arch with their joints, not as loose rubble.
-- **The drift.** One dune 16 high with its crest across the west bay, long to the west, steeper and hollowed to the east; small ones behind the wind of each pier. Its ash joins the land with thin layers, and it is nothing at the edge of the site.
+- **The drift.** One dune 14 high with its crest across the west bay, long to the west, steeper and hollowed to the east; small ones behind the wind of each pier. Its ash joins the land with thin layers, and it is nothing at the edge of the site.
 - **Floor**: worn slabs in the hall where the drifts leave it bare.
 
 ## Why go in
@@ -25,3 +25,9 @@ A small door in the hall's side of the second pier (-9, 9) leads to a stair of w
 | Fallen pieces: place, tilt, size | `fallen` |
 
 ## Places for a guardian (dx, dz; world x, z)
+| Place | dx, dz | World | Clear radius |
+|---|---|---|---|
+| In the hall, before the door | 9, 0 | -2084, -138 | 6 |
+| The forecourt, between the road and the arches | 9, 33 | -2084, -105 | 7 |
+| Behind the gallery, by the toppled pier | 30, -33 | -2063, -171 | 7 |
+
