@@ -1,0 +1,39 @@
+package com.sololeveling;
+
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.monster.Monster;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+/** The descent's own creatures and props: this mod's first (docs/HOLLOW_CROWN.md, "The two bosses"). */
+public final class Deep {
+   static final DeferredRegister<EntityType<?>> TYPES = DeferredRegister.create(Registries.ENTITY_TYPE, SoloLeveling.MODID);
+   public static final DeferredHolder<EntityType<?>, EntityType<HallProp>> PROP = TYPES.register("hall_prop",
+      () -> EntityType.Builder.<HallProp>of(HallProp::new, MobCategory.MISC).sized(0.5F, 0.5F).clientTrackingRange(32).updateInterval(20).fireImmune().noSummon().build("hall_prop"));
+   public static final DeferredHolder<EntityType<?>, EntityType<HeadSurgeon>> SURGEON = TYPES.register("head_surgeon",
+      () -> EntityType.Builder.of(HeadSurgeon::new, MobCategory.MONSTER).sized(1.7F, 5.2F).eyeHeight(4.6F).clientTrackingRange(16).updateInterval(1).fireImmune().build("head_surgeon"));
+   public static final DeferredHolder<EntityType<?>, EntityType<FirstPatient>> PATIENT = TYPES.register("first_patient",
+      () -> EntityType.Builder.of(FirstPatient::new, MobCategory.MONSTER).sized(2.0F, 5.0F).eyeHeight(4.2F).clientTrackingRange(20).updateInterval(1).fireImmune().build("first_patient"));
+
+   private Deep() {
+   }
+
+   static void init(IEventBus modBus) {
+      TYPES.register(modBus);
+      modBus.addListener(EntityAttributeCreationEvent.class, event -> {
+         event.put(SURGEON.get(), boss(360.0, 13.0, 0.27));
+         event.put(PATIENT.get(), boss(620.0, 14.0, 0.25));
+      });
+   }
+
+   private static AttributeSupplier boss(double health, double damage, double speed) {
+      return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, health).add(Attributes.ATTACK_DAMAGE, damage).add(Attributes.MOVEMENT_SPEED, speed)
+         .add(Attributes.FOLLOW_RANGE, 90.0).add(Attributes.KNOCKBACK_RESISTANCE, 1.0).add(Attributes.STEP_HEIGHT, 1.6).add(Attributes.ARMOR, 6.0).build();
+   }
+}

@@ -60,7 +60,7 @@ public final class Milestones {
             && Rings.distance(p.serverLevel(), p.getX(), p.getZ()) <= Guide.PAST_FOG),
       new Milestone("camp_secured", p -> d(p).num("guide.camps") > 0 || d(p).num("guide.step") > Guide.Step.CAMP.ordinal()),
       new Milestone("spire_entered", p -> Guide.inSpire.test(p) || d(p).num("guide.step") >= Guide.DONE),
-      spire(10), spire(20), spire(30), spire(40),
+      spire(5), spire(10), spire(15), spire(20),
       new Milestone("graded_material", p -> d(p).num("grade.got") > 0),
       new Milestone("refined", p -> d(p).num("refinery.used") > 0),
       camps(3), camps(10), camps(28),

@@ -57,10 +57,10 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
- * The Spire's forty floors. The tower is a shell with one hall; the floors are in a pocket space ({@link Pocket}) and
- * are reached only from the menu at the hall's dais. Floors 10, 20, 30 and 40 are held by a boss in its own arena,
- * the fifth floor of each ten by an elite and its garrison, the rest by monsters of one family. Thirty-six floors
- * share eight landscapes; the four boss floors each have an arena.
+ * The descent's twenty floors (forty in the Spire's day). They are in a pocket space ({@link Pocket}) and are reached
+ * from the floor menu, by the lift. Floors 10 and 20 are held by the descent's own bosses in their great halls
+ * ({@link Halls}), the fifth of each ten by an elite and its garrison, the rest by monsters of one family. Eighteen
+ * floors share eight landscapes.
  *
  * <p>Progress belongs to the world: a floor cleared by anyone is cleared for everyone, and anyone may enter a cleared
  * floor or the one after the last. Rewards belong to the hunter: their own first clear of a floor pays in full, a
@@ -69,12 +69,13 @@ import net.neoforged.neoforge.network.PacketDistributor;
  */
 public final class Floors {
    private static final org.slf4j.Logger LOG = com.mojang.logging.LogUtils.getLogger();
-   public static final int FLOORS = 40;
+   public static final int FLOORS = 20;
    /** The handmade landscapes the floors without a boss share. */
    public static final int LANDSCAPES = 8;
    /** Ticks a cleared floor stays open before its hunters are returned to the hall; a boss floor's chests get longer. */
    public static final int REST = 20 * 45;
    public static final int REST_BOSS = 20 * 120;
+   public static final int REST_CAR = 20 * 600;
    /** Ticks a floor's place stands empty before it is wiped. */
    public static final long WIPE_AFTER = 20L * 180L;
    /** The share of a floor's reward a hunter gets for clearing it again. */
@@ -96,22 +97,18 @@ public final class Floors {
       }
    }
 
-   private static ResourceLocation cataclysm(String path) {
-      return ResourceLocation.fromNamespaceAndPath("cataclysm", path);
-   }
-
-   /** Floor 40 is an Ignis rematch until the Sovereign is built. */
+   /** The descent's own two (owner, 2026-12-23: "20. two custom bosses", "Yes, 10 and 20"). */
    private static final Boss[] BOSSES = {
-      new Boss(10, cataclysm("ender_guardian"), cataclysm("ruined_citadel"), cataclysm("altar_of_void")),
-      new Boss(20, cataclysm("maledictus"), cataclysm("frosted_prison"), null),
-      new Boss(30, cataclysm("ignis"), cataclysm("burning_arena"), cataclysm("altar_of_fire")),
-      new Boss(40, cataclysm("ignis"), cataclysm("burning_arena"), cataclysm("altar_of_fire"))
+      new Boss(10, ResourceLocation.fromNamespaceAndPath(SoloLeveling.MODID, "head_surgeon"), null, null),
+      new Boss(20, ResourceLocation.fromNamespaceAndPath(SoloLeveling.MODID, "first_patient"), null, null)
    };
+   /** Who holds each floor, 1 to 8 as {@link Families.Family#at} counts them; 0 is a boss (docs/HOLLOW_CROWN.md, step one, section 8). */
+   private static final int[] HELD = {1, 1, 3, 2, 1, 3, 2, 7, 7, 0, 5, 5, 4, 6, 4, 6, 4, 8, 8, 0};
 
    /** One floor being fought, or just cleared and not yet left. */
    private static final class Instance {
       final int floor;
-      final Pocket.Slot slot;
+      Pocket.Slot slot;
       /** Hunters on their feet, in the order they came. */
       final Map<UUID, ServerPlayer> hunters = new LinkedHashMap<>();
       /** Hunters who fell and are watching. */
@@ -144,14 +141,14 @@ public final class Floors {
    private Floors() {
    }
 
-   // ---------------------------------------------------------------- the forty floors
+   // ---------------------------------------------------------------- the twenty floors
 
-   /** The ten a floor belongs to, 0 to 3. */
+   /** How deep a floor is: the five it belongs to, 0 to 3. */
    public static int stage(int floor) {
-      return Math.clamp((floor - 1) / 10, 0, (FLOORS - 1) / 10);
+      return Math.clamp((floor - 1) / 5, 0, (FLOORS - 1) / 5);
    }
 
-   /** A boss floor: 10, 20, 30 and 40. */
+   /** A boss floor: 10 and 20. */
    public static boolean guardian(int floor) {
       return floor % 10 == 0;
    }
@@ -172,11 +169,10 @@ public final class Floors {
    }
 
    /**
-    * The landscape a floor is fought in, 1 to 8, or 0 for a boss floor (its arena). Each ten has two: the first for
-    * its floors 1 to 5, the second for 6 to 9.
+    * The landscape a floor is fought in, 1 to 8, or 0 for a boss floor (its hall). Each family has its own.
     */
    public static int landscape(int floor) {
-      return guardian(floor) ? 0 : 1 + stage(floor) * 2 + ((floor - 1) % 10 >= 5 ? 1 : 0);
+      return floor < 1 || floor > FLOORS ? 0 : HELD[floor - 1];
    }
 
    /** The family that holds a floor's landscape, or null for a boss floor. */
@@ -185,14 +181,14 @@ public final class Floors {
       return landscape == 0 ? null : Families.Family.at(landscape);
    }
 
-   /** Floor 1 is level 101 and floor 40 level 200, about two and a half levels a floor. */
+   /** Floor 1 is level 101 and floor 20 level 200, a little over five levels a floor. */
    public static int mobLevel(int floor) {
       return Rings.CENTRE_LEVEL + 1 + Math.round((Math.clamp(floor, 1, FLOORS) - 1) * 99.0F / (FLOORS - 1));
    }
 
    /** How many creatures hold an ordinary floor; an elite floor has its elite besides. */
    public static int count(int floor) {
-      return 3 + stage(floor) + (floor - 1) % 10 / 3;
+      return 3 + stage(floor) + (floor - 1) % 5 / 2;
    }
 
    /** Everything the System puts on a floor: the boss alone, the elite and its garrison, or the floor's creatures. */
@@ -200,9 +196,9 @@ public final class Floors {
       return guardian(floor) ? 1 : elite(floor) ? count(floor) + 1 : count(floor);
    }
 
-   /** XP for a hunter's first clear of a floor: a quarter of a level, half for an elite, a whole one for a boss, five for the last. */
+   /** XP for a hunter's first clear of a floor: half a level, a whole one for an elite, three for floor 10, five for the last. */
    public static long reward(int hunterLevel, int floor) {
-      double share = floor >= FLOORS ? 5.0 : guardian(floor) ? 1.0 : elite(floor) ? 0.5 : 0.25;
+      double share = floor >= FLOORS ? 5.0 : guardian(floor) ? 3.0 : elite(floor) ? 1.0 : 0.5;
       return Math.round(Sys.rewardBasis(hunterLevel) * share);
    }
 
@@ -211,9 +207,9 @@ public final class Floors {
       return first ? reward(hunterLevel, floor) : Math.round(reward(hunterLevel, floor) * REPLAY);
    }
 
-   /** Skill Runes in a boss's chest on a hunter's first clear: one, two on floor 30, three on floor 40. */
+   /** Skill Runes in a boss's chest on a hunter's first clear: three on floor 10, four on floor 20. */
    public static int runes(int floor) {
-      return !guardian(floor) ? 0 : floor >= FLOORS ? 3 : floor >= 30 ? 2 : 1;
+      return !guardian(floor) ? 0 : floor >= FLOORS ? 4 : 3;
    }
 
    /** The boss's name for a screen: its own if its mod is installed, else the name the System knows it by. */
@@ -229,7 +225,7 @@ public final class Floors {
    static final class Progress extends SavedData {
       static final SavedData.Factory<Progress> TYPE = new SavedData.Factory<>(Progress::new, (tag, registries) -> {
          Progress progress = new Progress();
-         progress.cleared = Math.clamp(tag.getInt("cleared"), 0, FLOORS);
+         progress.cleared = Math.clamp(tag.getInt("descent"), 0, FLOORS);
          CompoundTag built = tag.getCompound("built");
          for (String key : built.getAllKeys()) {
             int[] box = built.getIntArray(key);
@@ -245,7 +241,7 @@ public final class Floors {
 
       @Override
       public CompoundTag save(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
-         tag.putInt("cleared", this.cleared);
+         tag.putInt("descent", this.cleared);
          CompoundTag built = new CompoundTag();
          this.built.forEach((floor, box) -> built.putIntArray(Integer.toString(floor), box));
          tag.put("built", built);
@@ -276,11 +272,11 @@ public final class Floors {
 
    /** True once this hunter has had their own first clear of the floor. Works on either side. */
    public static boolean claimed(PlayerData data, int floor) {
-      return floor >= 1 && floor <= FLOORS && (data.time("spire.mine") & 1L << floor - 1) != 0L;
+      return floor >= 1 && floor <= FLOORS && (data.time("descent.mine") & 1L << floor - 1) != 0L;
    }
 
    private static void claim(PlayerData data, int floor) {
-      data.time("spire.mine", data.time("spire.mine") | 1L << floor - 1);
+      data.time("descent.mine", data.time("descent.mine") | 1L << floor - 1);
    }
 
    /** The floor the player is on right now, or 0. */
@@ -321,7 +317,11 @@ public final class Floors {
       Spire.State spire = Spire.state(overworld);
       if (spire.complete()) {
          // by the lift the hunter comes back to the floor in front of the car, which may be on its way with others
-         move(player, overworld, 0.5, hallY(spire), Spire.car(overworld) ? 11.5 : 6.5, 180.0F);
+         boolean car = Spire.car(overworld);
+         move(player, overworld, 0.5, hallY(spire), car ? Ride.home(overworld) ? 1.5 : 11.5 : 6.5, car && Ride.home(overworld) ? 0.0F : 180.0F);
+         if (car) {
+            Ride.back(overworld);
+         }
       } else {
          BlockPos spawn = overworld.getSharedSpawnPos();
          move(player, overworld, spawn.getX() + 0.5, spawn.getY(), spawn.getZ() + 0.5, player.getYRot());
@@ -399,6 +399,7 @@ public final class Floors {
       instance.mobs.clear();
       BlockPos centre = slot.centre();
       Boss boss = boss(floor);
+      Halls.ready(level, floor);
       if (boss != null) {
          EntityType<?> type = boss.type();
          Mob lord = null;
@@ -426,7 +427,7 @@ public final class Floors {
                   floor >= FLOORS ? 0xFF4040 : 0xAA55FF);
             }
          }
-         level.playSound(null, centre, SoundEvents.WITHER_SPAWN, SoundSource.HOSTILE, 0.7F, floor >= FLOORS ? 0.5F : 0.9F);
+         level.playSound(null, centre, SoundEvents.AMBIENT_CAVE.value(), SoundSource.HOSTILE, 4.0F, floor >= FLOORS ? 0.5F : 0.9F);
       } else {
          int size = count(floor);
          for (int i = 0; i < size; i++) {
@@ -494,6 +495,7 @@ public final class Floors {
       instance.hunters.put(player.getUUID(), player);
       IN.put(player.getUUID(), floor);
       BlockPos entry = instance.slot.entry();
+      Ride.stand(pocket, floor, entry);
       move(player, pocket, entry.getX() + 0.5, entry.getY(), entry.getZ() + 0.5, 180.0F);
       pocket.playSound(null, entry, SoundEvents.PLAYER_TELEPORT, SoundSource.PLAYERS, 1.0F, 0.7F);
       player.sendSystemMessage(Component.translatable("spire.solo_leveling.enter", floor).withColor(0xAA55FF));
@@ -532,7 +534,7 @@ public final class Floors {
             mates.add(new Net.SpireMenu.Mate(id, group.names.getOrDefault(id, "?"), flags));
          }
       }
-      return new Net.SpireMenu(cleared(player), Sys.data(player).time("spire.mine"), mates);
+      return new Net.SpireMenu(cleared(player), Sys.data(player).time("descent.mine"), mates);
    }
 
    /**
@@ -691,7 +693,20 @@ public final class Floors {
       chest.getPersistentData().putUUID(OWNER, player.getUUID());
       LootParams params = new LootParams.Builder(level).withParameter(LootContextParams.ORIGIN, Vec3.atCenterOf(pos)).withParameter(LootContextParams.THIS_ENTITY, player)
          .withLuck(player.getLuck()).create(LootContextParamSets.CHEST);
-      level.getServer().reloadableRegistries().getLootTable(table("spire/boss_" + instance.floor + (first ? "" : "_replay"))).fill(chest, params, level.getRandom().nextLong());
+      level.getServer().reloadableRegistries().getLootTable(table("spire/boss_" + instance.floor * 2 + (first ? "" : "_replay"))).fill(chest, params, level.getRandom().nextLong());
+      if (first) {
+         // four bosses' own materials between two bosses: the other of each pair is added here
+         int[] free = {0, 8, 18, 26};
+         level.getServer().reloadableRegistries().getLootTable(table("spire/sgexpansion/boss_" + (instance.floor * 2 - 10))).getRandomItems(params, stack -> {
+            for (int slot : free) {
+               if (chest.getItem(slot).isEmpty()) {
+                  chest.setItem(slot, stack);
+                  return;
+               }
+            }
+            net.minecraft.world.Containers.dropItemStack(level, pos.getX(), pos.getY() + 1, pos.getZ(), stack);
+         });
+      }
       // a blank Skill Scroll from the table is written with a Spire guardian's skill this hunter does not know yet
       for (int slot = 0; slot < chest.getContainerSize(); slot++) {
          ItemStack stack = chest.getItem(slot);
@@ -732,6 +747,10 @@ public final class Floors {
       }
       instance.state = CLEARED;
       int rest = guardian(floor) ? REST_BOSS : REST;
+      if (Ride.waits(level, floor)) {
+         // the car stands there: nobody is thrown out before they have looked round
+         rest = REST_CAR;
+      }
       instance.until = level.getGameTime() + rest + 20L;
       // those who fell stand up again where they are
       for (ServerPlayer player : List.copyOf(instance.fallen.values())) {
@@ -783,6 +802,9 @@ public final class Floors {
    private static void answer(ServerPlayer player, int floor, boolean yes) {
       Instance instance = INSTANCES.get(floor);
       if (instance == null || instance.state != CLEARED || floor(player) != floor) {
+         return;
+      }
+      if (yes && Ride.deeper(player, floor + 1)) {
          return;
       }
       leave(player);
@@ -865,6 +887,26 @@ public final class Floors {
       }
    }
 
+   /** The fight has moved on to another part of its floor: hunters come in, and the chests are left, there. */
+   static void deepen(int floor, BlockPos entry, BlockPos centre) {
+      Instance instance = INSTANCES.get(floor);
+      if (instance != null) {
+         instance.slot = new Pocket.Slot(floor, instance.slot.kind(), instance.slot.box(), entry, centre, instance.slot.spawns());
+      }
+   }
+
+   /** The car has come down to the next floor with this hunter. */
+   static void onward(ServerPlayer player, int floor) {
+      leave(player);
+      if (!start(player, floor)) {
+         toHall(player);
+      }
+   }
+
+   static boolean built(int floor) {
+      return BUILT.containsKey(floor);
+   }
+
    /** Runs the player's floor one step right now (tests). */
    static void stepNow(ServerPlayer player) {
       Instance instance = INSTANCES.get(floor(player));
@@ -916,6 +958,7 @@ public final class Floors {
    }
 
    private static void forget(MinecraftServer server, int floor) {
+      Halls.gone(floor);
       Progress progress = progress(server);
       if (progress.built.remove(floor) != null) {
          progress.setDirty();
@@ -928,6 +971,7 @@ public final class Floors {
    public static void onServerTick(ServerTickEvent.Post event) {
       MinecraftServer server = event.getServer();
       Pocket.tick();
+      Halls.tick();
       if (server.getTickCount() % 10 == 0) {
          for (Instance instance : List.copyOf(INSTANCES.values())) {
             if (INSTANCES.get(instance.floor) == instance) {
@@ -950,6 +994,7 @@ public final class Floors {
       EMPTY.clear();
       AT_MENU.clear();
       Pocket.reset();
+      Halls.reset();
       ServerLevel level = Pocket.level(server);
       if (level == null) {
          return;

@@ -401,10 +401,12 @@ public final class Net {
    };
 
    /** Server to client: the lift has set off for a floor and will take this many ticks, 0 when it is over; y is the car's floor. */
-   public record LiftRide(int floor, int ticks, int y) implements CustomPacketPayload {
+   /** The lift: phase 0 stands open, 1 shuts, 2 rides down, 3 rides up, 4 opens; {@code ticks} is how long that takes, {@code depth} the world's last cleared floor. */
+   public record LiftRide(int phase, int floor, int ticks, int depth, net.minecraft.core.BlockPos car) implements CustomPacketPayload {
       public static final Type<LiftRide> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(SoloLeveling.MODID, "lift_ride"));
       public static final StreamCodec<RegistryFriendlyByteBuf, LiftRide> STREAM_CODEC = StreamCodec.composite(
-         ByteBufCodecs.VAR_INT, LiftRide::floor, ByteBufCodecs.VAR_INT, LiftRide::ticks, ByteBufCodecs.VAR_INT, LiftRide::y, LiftRide::new
+         ByteBufCodecs.VAR_INT, LiftRide::phase, ByteBufCodecs.VAR_INT, LiftRide::floor, ByteBufCodecs.VAR_INT, LiftRide::ticks, ByteBufCodecs.VAR_INT, LiftRide::depth,
+         net.minecraft.core.BlockPos.STREAM_CODEC, LiftRide::car, LiftRide::new
       );
 
       @Override
