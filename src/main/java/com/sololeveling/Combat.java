@@ -226,6 +226,9 @@ public final class Combat {
       data.time("parry.cd", now + 5L);
       data.time("parry.until", 0L);
       addPosture(attacker, maxPosture(attacker) * PARRY_POSTURE, player);
+      if (attacker instanceof DeepBoss deep) {
+         deep.parried(player);
+      }
       Vec3 away = attacker.position().subtract(player.position());
       if (away.horizontalDistanceSqr() > 1.0E-4) {
          attacker.knockback(0.5, -away.x, -away.z);

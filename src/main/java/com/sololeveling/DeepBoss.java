@@ -286,6 +286,10 @@ public abstract class DeepBoss extends Monster {
       return Math.abs(Mth.wrapDegrees(to - this.getYRot()));
    }
 
+   /** This hunter has just parried a blow of this creature. */
+   protected void parried(ServerPlayer player) {
+   }
+
    /** A weapon's blow at everyone in reach before the boss. It can be parried. */
    protected int swing(double reach, float arc, float power) {
       int hit = 0;

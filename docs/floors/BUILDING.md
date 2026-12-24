@@ -33,7 +33,7 @@ Counted from the floor's middle: x east, z south, y 0 at hunters' feet, floor bl
 ## Creatures: `extends FloorMob`
 - Register in `register()`: `watcher = FloorMob.type(NN, "watcher", Watcher::new, wide, high)`; numbers in `attributes(event)`: `FloorMob.stats(health, damage, speed)`, multiples as in the plan.
 - `fight(level, hunter, distance)`: awake and free: `stalk(hunter, near, speed)`, and when `gap <= 0` begin an attack with `act(NUMBER)`, numbers from `FIRST`. `attack(level, act)`: played each tick, `age` counts; end with `done(ticks until the next)`.
-- Blows: `swing(reach, arc, power)` (can be parried), `mark(x, y, z, radius, ticks, power, colour, then)` (warned on the floor, cannot be parried), `patch(...)` (ground that burns), `burnt(player, power)`, `lunge(speed, up)`. `power` multiplies its damage. A heavy attack warns 20 ticks at least, any other 12.
+- Blows: `swing(reach, arc, power)` (can be parried; `parried(player)` then tells you), `mark(x, y, z, radius, ticks, power, colour, then)` (warned on the floor, cannot be parried), `patch(...)` (ground that burns), `burnt(player, power)`, `lunge(speed, up)`. `power` multiplies its damage. A heavy attack warns 20 ticks at least, any other 12.
 - Asleep until its group wakes (`stage.wake(n)`), a hunter comes within `senses()`, or it is struck, which wakes the whole group. `form(n)` for phases; `waking()`, `dying()` for how long those are played; `flag(bit, on)` for what its art must know.
 - An elite passes a colour for its bar: `super(type, level, BossEvent.BossBarColor.RED)`.
 
