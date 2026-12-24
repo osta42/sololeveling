@@ -158,9 +158,16 @@ class WasteKit {
       this.kept.add(BlockPos.asLong(x, 0, z));
    }
 
-   /** A standing place for one of this place's guards (ash-hostiles): y is the block its feet are in. */
+   /** A standing place for one of this place's guards (ash-hostiles): y is about the block its feet are in, and is put right. Call it once all else is built. */
    final void guard(int x, int y, int z) {
+      while (this.solid(x, y, z)) {
+         y++;
+      }
+      while (!this.solid(x, y - 1, z)) {
+         y--;
+      }
       this.guards.add(new int[] {this.p.site.x() + x, y, this.p.site.z() + z});
+      this.keep(x, z);
    }
 
    // ---- solids ----

@@ -56,10 +56,10 @@ final class WasteHold {
                k.foot(x, z, b, floor);
                k.clear(x, z, b + 1, Math.max(b + 1, k.g(x, z) + 2));
                // the upper floor hangs on where the wall still holds it
-               if (top > STOREY + 3 && (d > 3.4 + 1.2 * k.noise(x, z, 3, 52) || z > 0 && Math.abs(x) < 3)) {
+               if (top > STOREY + 3 && d > 3.1 + 1.0 * k.noise(x, z, 3, 52) || z > 2 && Math.abs(x) <= 3) {
                   k.set(x, b + STOREY, z, k.noise(x, z, 4, 53) > 0.3 ? Blocks.SPRUCE_PLANKS : Blocks.DARK_OAK_PLANKS);
                }
-               if (top > 2 * STOREY + 2 && d > 4.6 + 1.2 * k.noise(x, z, 3, 54)) {
+               if (d > 4.9 + 0.7 * k.noise(x, z, 3, 54) && a > -0.95 && a < -0.45) {
                   k.set(x, b + 2 * STOREY, z, k.noise(x, z, 4, 55) > 0.3 ? Blocks.SPRUCE_PLANKS : Blocks.DARK_OAK_PLANKS);
                }
                continue;
@@ -225,7 +225,7 @@ final class WasteHold {
       k.set(-5, f + 2, -1, Blocks.SOUL_LANTERN);
       k.set(3, f + 1, -1, Blocks.COBBLESTONE);
       k.set(3, f + 1, 1, WasteKit.slab(Blocks.COBBLESTONE_SLAB, false));
-      k.chest(-3, b + STOREY + 1, 6, Direction.NORTH, "ruin");
+      k.chest(5, b + STOREY + 1, -2, Direction.WEST, "ruin");
    }
 
    // ---- the ways in ----

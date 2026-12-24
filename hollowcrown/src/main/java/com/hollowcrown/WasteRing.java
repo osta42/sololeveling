@@ -75,25 +75,17 @@ final class WasteRing {
                }
             }
             if (d <= FLOOR) {
-               mark(k, x, f, z, d, a);
+               mark(k, x, f, z, d);
             }
          }
       }
    }
 
-   /** Set in the floor: a worn double circle, and long sweeps where something heavy has turned round and round. */
-   private static void mark(WasteKit k, int x, int f, int z, double d, double a) {
+   /** Set in the floor: a worn circle of dark tiles. */
+   private static void mark(WasteKit k, int x, int f, int z, double d) {
       double worn = k.noise(x, z, 5, 24);
-      if ((Math.abs(d - 20.5) < 0.6 || Math.abs(d - 8) < 0.55) && worn < 0.25) {
+      if (Math.abs(d - 20.6) < 0.8 && worn < 0.3) {
          k.set(x, f, z, k.worn(Blocks.DEEPSLATE_TILES, Blocks.CRACKED_DEEPSLATE_TILES));
-      }
-      for (int i = 0; i < 4; i++) {
-         double from = 0.9 + i * 1.7, turn = a - from;
-         turn -= 2 * Math.PI * Math.floor(turn / (2 * Math.PI));
-         double line = 10.5 + i * 1.3 + 2.6 * turn;
-         if (turn < 1.5 && (Math.abs(d - line) < 0.42 || Math.abs(d - line - 1.7) < 0.42 || Math.abs(d - line - 3.4) < 0.4) && d < 20) {
-            k.set(x, f, z, Blocks.BLACKSTONE);
-         }
       }
    }
 
@@ -103,8 +95,8 @@ final class WasteRing {
       double high = 21 - 0.25 * Math.abs(z);
       WasteKit.Curve c = t -> {
          // out and up from the ground, then over towards the middle
-         double w = t * Math.PI * 0.62;
-         return new double[] {side * (base - 1 + 2.2 * Math.sin(w * 1.6) - 13 * Math.pow(1 - Math.cos(w), 1.35) / 1.5), g - 3 + (high + 3) * Math.sin(w) / Math.sin(Math.min(w, Math.PI / 2)) * Math.sin(Math.min(w, Math.PI / 2)),
+         double w = t * Math.PI * 0.72;
+         return new double[] {side * (base - 1 + 2.2 * Math.sin(w * 1.6) - 13 * Math.pow(1 - Math.cos(w), 1.35) / 1.5), g - 3 + (high + 3) * Math.sin(w),
                z + z * 0.12 * t, 1.95 - 1.15 * t};
       };
       k.tube(c, 0, left, (x, y, zz) -> bone(k, x, y, zz, y < g + high * 0.75 ? Direction.Axis.Y : Direction.Axis.X));
@@ -124,16 +116,17 @@ final class WasteRing {
                double ax = Math.abs(x);
                double brain = Math.pow(ax / 7.2, 2.4) + Math.pow(Math.abs(y - cy) / 6.4, 2.4) + Math.pow(Math.abs(z - cz) / 6.3, 2.4);
                // the snout runs out over the ledges and droops a little
-               double s = (z + 25) / 7.5, half = 5.2 - 1.9 * s, roof = f + 13.5 - 3.6 * s;
+               double s = (z + 25) / 7.5, half = 4.9 - 1.9 * s, roof = f + 13.5 - 3.6 * s;
                boolean snout = s > -0.2 && s <= 1 && ax <= half && y <= roof - 0.35 * Math.max(0, ax - half + 2) * 2 && y >= f + 7 - 0.4 * s;
                boolean brow = Math.hypot(ax - 4.4, y - f - 14.2) < 1.7 && z >= -26 && z <= -22;
-               boolean eye = Math.pow((ax - 5.2) / 2.4, 2) + Math.pow((y - f - 11.4) / 1.9, 2) + Math.pow((z + 23.6) / 2.3, 2) < 1;
+               boolean eye = Math.pow((ax - 4.7) / 2.1, 2) + Math.pow((y - f - 11.7) / 1.9, 2) + Math.pow((z + 22.2) / 3.0, 2) < 1;
+               boolean pit = Math.pow((ax - 4.2) / 3.1, 2) + Math.pow((y - f - 11.7) / 2.7, 2) + Math.pow((z + 23.0) / 3.6, 2) < 1 && z < -21;
                boolean nostril = Math.hypot(ax - 1.4, y - f - 9.6) < 1.0 && z >= -19;
                boolean hollow = Math.pow(ax / 5.2, 2) + Math.pow((y - cy + 0.5) / 4.4, 2) + Math.pow((z - cz) / 4.6, 2) < 1;
                boolean cheek = ax >= 5 && ax <= 6.4 && y >= k.g(x, z) - 1 && y < f + 9 && z >= -29 && z <= -26;
                boolean throat = ax <= 2.6 && y <= f + 8.3 - (ax > 1.6 ? 1 : 0);
                if ((brain < 1 || snout || brow || cheek) && !eye && !nostril && !hollow && !throat) {
-                  k.set(x, y, z, bone(k, x, y, z, Direction.Axis.Z));
+                  k.set(x, y, z, pit && !brow ? Blocks.BLACKSTONE.defaultBlockState() : bone(k, x, y, z, Direction.Axis.Z));
                }
             }
          }
@@ -179,7 +172,7 @@ final class WasteRing {
       for (double[] t : teeth) {
          double l = Math.hypot(t[0], t[1]);
          int g = k.g((int) t[0], (int) t[1]);
-         k.slabStone(t[0], g - 3, t[1], -0.28 * t[0] / l, 1, -0.28 * t[1] / l, t[2] + 3, 1.9, 1.5, 0.25, Math.atan2(t[1], t[0]) + 1.4, (along, a, b, x, y, z) -> Math.abs(a) + Math.abs(b) > 1.6 ? null
+         k.slabStone(t[0], g - 3, t[1], -0.28 * t[0] / l, 1, -0.28 * t[1] / l, t[2] + 4, 2.7, 2.1, 0.22, Math.atan2(t[1], t[0]) + 1.4, (along, a, b, x, y, z) -> Math.abs(a) + Math.abs(b) > 1.6 ? null
                : (along * 6 + a * 0.4) % 2 < 1 ? Blocks.BLACKSTONE.defaultBlockState() : Blocks.BASALT.defaultBlockState());
       }
    }

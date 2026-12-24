@@ -13,8 +13,8 @@ final class WasteStones {
 
    /** Angle (degrees, 0 east, 90 south), distance out, lean (+ inwards), length, half width, height of its foot over the ground (0 stands, more floats). */
    private static final double[][] RING = {
-         {262, 14, 0.10, 23, 2.9, 0}, {302, 15, 0.30, 17, 2.4, 0}, {338, 14, -0.12, 13, 2.2, 5}, {22, 15, 0.16, 19, 2.6, 0}, {100, 15, 0.22, 15, 2.3, 0},
-         {142, 14, -0.22, 20, 2.7, 0}, {182, 15, 0.05, 14, 2.4, 6}, {222, 15, 0.34, 16, 2.3, 0}};
+         {262, 14, 0.10, 26, 2.7, 0}, {302, 15, 0.30, 17, 2.4, 0}, {338, 14, -0.12, 14, 2.1, 6}, {22, 15, 0.16, 21, 2.4, 0}, {100, 15, 0.22, 15, 2.3, 0},
+         {142, 14, -0.22, 21, 2.5, 0}, {182, 15, 0.05, 14, 2.4, 6}, {222, 15, 0.34, 16, 2.3, 0}};
 
    private WasteStones() {
    }
@@ -97,8 +97,8 @@ final class WasteStones {
             return null;
          }
          double crack = a - 0.42 * Math.sin(t * 7 + i) - 0.1 * Math.sin(t * 23 + i);
-         if (wide < 5 && Math.abs(crack) < 0.62 / wide && Math.abs(b) > 0.45 && t > 0.1 && t < 0.86) {
-            return k.chance(x, y, z) < 0.45 ? GLOW : SEAM;
+         if (wide < 5 && Math.abs(crack) < 0.55 / wide && b < -0.45 && t > 0.08 && t < 0.8 + 0.1 * Math.sin(i)) {
+            return Math.sin(t * 17 + i * 2) > 0.25 ? GLOW : SEAM; // it burns in stretches, and is dull crystal between
          }
          double band = t * 5.3 + 0.35 * a + 0.5 * k.noise(x, z, 7, 8) + i * 0.37;
          Block rock = switch (Math.floorMod((int) Math.floor(band), 4)) {
@@ -114,12 +114,12 @@ final class WasteStones {
    /** What the ring turns round: a dark crystal hanging over the floor, two pieces drawn apart. */
    private static void heart(WasteKit k) {
       WasteKit.Grain crystal = (t, a, b, x, y, z) -> {
-         double r = Math.max(Math.abs(a), Math.abs(b)), full = t < 0.35 ? t / 0.35 : (1 - t) / 0.65;
-         return r > full * 1.05 + 0.12 ? null : r < 0.35 * full ? GLOW : k.chance(x, y, z) < 0.72 ? SEAM : Blocks.OBSIDIAN.defaultBlockState();
+         double r = Math.abs(a) + Math.abs(b), full = t < 0.4 ? t / 0.4 : (1 - t) / 0.6;
+         return r > full * 1.35 + 0.15 ? null : Math.abs(t - 0.4) < 0.05 ? GLOW : SEAM;
       };
-      k.slabStone(0, k.y0 + 3, 0, 0.1, 1, 0.05, 9, 2.1, 2.1, 1, 0.6, crystal);
-      k.slabStone(2.6, k.y0 + 9, -1.6, 0.35, 1, -0.2, 4, 1.1, 1.1, 1, 0.2, crystal);
-      k.slabStone(-2.4, k.y0 + 2, 1.8, -0.3, 1, 0.1, 3.4, 1.0, 1.0, 1, 0.9, crystal);
+      k.slabStone(0, k.y0 + 3, 0, 0.06, 1, 0.04, 14, 1.75, 1.75, 1, 0.78, crystal);
+      k.slabStone(3.6, k.y0 + 8, -2.6, 0.25, 1, -0.2, 4, 1.0, 1.0, 1, 0, crystal);
+      k.slabStone(-3.4, k.y0 + 2, 2.8, -0.3, 1, 0.1, 3.4, 1.0, 1.0, 1, 0.9, crystal);
       // the broken bowl under it
       for (int x = -2; x <= 2; x++) {
          for (int z = -2; z <= 2; z++) {
@@ -143,7 +143,7 @@ final class WasteStones {
                }
                for (Direction d : SIDES) {
                   int nx = x + d.getStepX(), ny = y + d.getStepY(), nz = z + d.getStepZ();
-                  if (k.chance(nx, ny, nz) < 0.16 && !k.solid(nx, ny, nz)) {
+                  if (k.chance(nx, ny, nz) < 0.09 && !k.solid(nx, ny, nz)) {
                      Block bud = k.chance(nz, ny, nx) < 0.6 ? Blocks.AMETHYST_CLUSTER : Blocks.LARGE_AMETHYST_BUD;
                      k.set(nx, ny, nz, bud.defaultBlockState().setValue(AmethystClusterBlock.FACING, d));
                   }

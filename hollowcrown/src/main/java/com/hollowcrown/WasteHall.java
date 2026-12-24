@@ -16,7 +16,7 @@ final class WasteHall {
 
    static void draw(WasteKit k) {
       int f = k.y0 + 1;
-      WasteKit.Stuff wall = k.worn(Blocks.TUFF_BRICKS, Blocks.TUFF_BRICKS, Blocks.MUD_BRICKS, Blocks.PACKED_MUD);
+      WasteKit.Stuff wall = k.worn(Blocks.TUFF_BRICKS, Blocks.TUFF_BRICKS, Blocks.TUFF, Blocks.COBBLESTONE);
       floor(k, f, wall);
       sides(k, f, wall);
       west(k, f, wall);
@@ -33,22 +33,22 @@ final class WasteHall {
          }
       }
       // fallen shafts, drum by drum
-      fallen(k, 3, -1, 6, f, 1, 0.25, 9);
+      fallen(k, 4, -2, 5, f, 1, -0.12, 9);
       fallen(k, 6, -8, 3, f, -1, 0.1, 6);
       fallen(k, 3, 8, 3, f, 1, -0.1, 7);
       king(k, f);
       k.chest(-22, f + 4, -5, Direction.EAST, "ruin");
       k.chest(8, f + 1, -8, Direction.SOUTH, "cache");
-      k.guard(-15, f + 4, 0);
-      k.guard(-4, f + 1, 0);
-      k.guard(10, f + 1, 3);
+      k.guard(-18, f + 4, 0);
+      k.guard(-3, f + 1, 0);
+      k.guard(15, f + 1, 1);
       k.guard(14, f + 1, -7);
-      k.guard(23, k.g(23, 0) + 1, 0);
-      k.drifts(0.95);
+      k.guard(20, f + 1, 0);
+      k.drifts(0.65);
    }
 
    private static void floor(WasteKit k, int f, WasteKit.Stuff wall) {
-      WasteKit.Stuff pale = k.worn(Blocks.POLISHED_DIORITE, Blocks.CALCITE, Blocks.DIORITE), grey = k.worn(Blocks.POLISHED_ANDESITE, Blocks.POLISHED_TUFF, Blocks.ANDESITE);
+      WasteKit.Stuff pale = k.worn(Blocks.SMOOTH_STONE, Blocks.POLISHED_ANDESITE, Blocks.STONE), grey = k.worn(Blocks.POLISHED_ANDESITE, Blocks.POLISHED_TUFF, Blocks.ANDESITE);
       for (int x = -25; x <= 22; x++) {
          for (int z = -11; z <= 11; z++) {
             boolean line = Math.abs(z) == 3 || Math.floorMod(x + 13, 5) == 0;
@@ -194,7 +194,7 @@ final class WasteHall {
    }
 
    private static void lintel(WasteKit k, int x0, int x1, int z, int y) {
-      WasteKit.Stuff s = k.worn(Blocks.TUFF_BRICKS, Blocks.POLISHED_TUFF, Blocks.MUD_BRICKS);
+      WasteKit.Stuff s = k.worn(Blocks.TUFF_BRICKS, Blocks.POLISHED_TUFF, Blocks.TUFF);
       int in = z > 0 ? -1 : 1;
       for (int x = x0 - 1; x <= x1 + 1; x++) {
          for (int d = -1; d <= 1; d++) {
@@ -240,23 +240,32 @@ final class WasteHall {
          k.box(-20, d + 2, side * 2 - (side > 0 ? 1 : 0), -20, d + (side > 0 ? 3 : 5), side * 2 + (side > 0 ? 0 : 1), smooth);
          k.box(-19, d + 2, side * 2 - (side > 0 ? 1 : 0), -19, d + 2, side * 2 + (side > 0 ? 0 : 1), smooth);
       }
-      // the head lies on its cheek, face to the door
-      double hx = -8, hy = f + 3.2, hz = 0.6;
-      for (int x = -13; x <= -3; x++) {
-         for (int y = f + 1; y <= f + 7; y++) {
-            for (int z = -4; z <= 5; z++) {
-               double u = x - hx, v = z - hz, w = y - hy; // u to the face, v to the crown, w up (his left cheek)
-               double r = Math.pow(Math.abs(u) / 3.1, 2.6) + Math.pow(Math.abs(v) / 4.2, 2.6) + Math.pow(Math.abs(w) / 2.9, 2.6);
-               boolean nose = x == -4 && Math.abs(y - (f + 3)) < 1 && z >= 0 && z <= 1, crown = v > 2.4 && v < 4.4 && Math.hypot(u / 3.7, w / 3.5) < 1;
-               boolean eye = u > 1.6 && z == 1 && (y == f + 5 || y == f + 1), mouth = u > 2.1 && z == -2 && y >= f + 2 && y <= f + 4;
-               if ((r < 1 || nose || crown) && !eye && !mouth) {
-                  k.set(x, y, z, crown ? s.at(x, y, z) : smooth.at(x, y, z));
+      // the head stands where it came down, sunk to the lip in the floor, looking at the door; a piece of its crown is gone
+      double hx = -10, hy = f + 3;
+      for (int x = -15; x <= -5; x++) {
+         for (int y = f; y <= f + 11; y++) {
+            for (int z = -4; z <= 4; z++) {
+               double u = x - hx, w = y - hy, side = Math.abs(z);
+               boolean skull = Math.pow(Math.abs(u) / 3.6, 2.6) + Math.pow(side / 3.7, 2.6) + Math.pow(Math.abs(w) / 5.2, 2.6) < 1;
+               boolean brow = x == -6 && w == 2 && side <= 3 && side >= 1, nose = x == -6 && z == 0 && w <= 2 && w >= 0 || x == -5 && z == 0 && w == 0;
+               boolean eye = x >= -7 && w == 1 && (side == 1 || side == 2), mouth = x >= -7 && w == -2 && side <= 1;
+               boolean band = w >= 3 && w <= 4 && Math.hypot(u, z) < 4.4, point = w > 4 && w <= 6 + (side == 0 || u == 0 ? 1 : 0) && Math.hypot(u, z) < 4.4 && Math.hypot(u, z) > 3.2 && Math.floorMod((int) Math.floor(Math.atan2(z, u) * 3.2), 2) == 0;
+               boolean lost = w >= 3 && z > 1 && u < 2.5 - 0.6 * (w - 3) && u > -3;
+               if (lost && w > 3 || eye || mouth) {
+                  if (eye && x == -7) {
+                     k.set(x, y, z, Blocks.COBBLED_DEEPSLATE);
+                  }
+                  continue;
+               }
+               if (band || point) {
+                  k.set(x, y, z, w == 3 ? Blocks.CHISELED_TUFF_BRICKS.defaultBlockState() : s.at(x, y, z));
+               } else if (skull || brow || nose) {
+                  k.set(x, y, z, smooth);
                }
             }
          }
       }
-      for (int[] tip : new int[][] {{-11, 5}, {-8, 7}, {-5, 5}, {-5, 2}}) {
-         k.set(tip[0], f + tip[1], 5, WasteKit.stair(Blocks.STONE_BRICK_STAIRS, Direction.NORTH));
-      }
+      k.box(-12, f + 1, 6, -10, f + 1, 7, s);
+      k.set(-11, f + 2, 6, WasteKit.stair(Blocks.STONE_BRICK_STAIRS, Direction.SOUTH));
    }
 }

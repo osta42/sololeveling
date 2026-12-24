@@ -86,7 +86,7 @@ final class WasteMine {
       }
       int m = -16 + (int) Math.round(1.6 * Math.sin(-11 * 0.22)), y = floorOf(k, -11, m);
       k.beam(-11, y + 1, m - 3, -10, y + 4, m + 3, TIE);
-      tub(k, -20, floorOf(k, -20, -17) + 1, -14, false);
+      k.set(-20, floorOf(k, -20, -14) + 1, -14, Blocks.CAULDRON); // an ore tub off its rail
       k.set(-15, floorOf(k, -15, -14) + 1, -14, Blocks.RAW_IRON_BLOCK);
       k.set(-14, floorOf(k, -14, -14) + 1, -14, Blocks.COBBLED_DEEPSLATE);
    }
@@ -95,7 +95,7 @@ final class WasteMine {
    private static BlockState bed(WasteKit k, int x, int y, int z, int g) {
       double t = y - g + 0.16 * x + 1.1 * k.noise(x, z, 9, 33);
       double lump = k.noise(x + 2.3 * y, z - 1.7 * y, 2.7, 34);
-      boolean ore = lump > 0.22 && k.chance(x, y, z) < 0.62;
+      boolean ore = lump > 0.12 && k.chance(x, y, z) < 0.7;
       int band = Math.floorMod((int) Math.floor(t), 9);
       if (y >= g - 1) {
          return (y == g ? Blocks.GRAVEL : Blocks.COARSE_DIRT).defaultBlockState();
@@ -354,19 +354,7 @@ final class WasteMine {
       for (int y = k.g(0, 5) + 1; y <= d; y++) {
          k.set(0, y, 5, WasteKit.ladder(Direction.EAST));
       }
-      tub(k, -3, d + 1, 14, true);
       k.set(-3, d + 1, 14, Blocks.CAULDRON);
-   }
-
-   /** An iron tub for ore, standing on its rail or lying where it was tipped. */
-   private static void tub(WasteKit k, int x, int y, int z, boolean empty) {
-      k.set(x, y, z, Blocks.CAULDRON);
-      if (!empty) {
-         k.set(x, y + 1, z, Blocks.RAW_IRON_BLOCK);
-         k.set(x, y, z, Blocks.IRON_BLOCK);
-         k.set(x, y, z, Blocks.CAULDRON);
-         k.set(x, y + 1, z, WasteKit.AIR);
-      }
    }
 
    // ---- the loading bank ----
