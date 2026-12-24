@@ -2,10 +2,10 @@
 
 Code: `CitadelHostiles` (who stands where), `CitadelLoot` (which chest holds what, and the vault's seal), `CitadelCheck` (new: the checks), `loot_table/citadel/`. Bosses, `CitadelFights` and `boss.json` are untouched.
 
-**State: part one done.** Part two (the finished rooms, seen in game) starts when the rooms are merged.
+**State: both parts done**, on top of the merged rooms. Pictures of the groups in the whole pack: `docs/shots/hollow-crown/citadel-enemies/`.
 
 ## Guarded rooms
-Built from the guarded lists of the four room sessions as they stood on their branches on 2026-12-23. Every room not listed here is quiet. The company appears when a hunter who has not cleared the room steps in, and never comes back once it is dead.
+Built from the guarded lists of the four room sessions, bounds and open floor included. Every room not listed here is quiet. The company appears when a hunter who has not cleared the room steps in, and never comes back once it is dead.
 
 **Ids are for ever once a version is installed:** a cleared room is remembered by its id. Add new ones, never change or reuse one. West 0 to 15, east 16 to 31, grounds 32 to 47, keep 48 to 63. 36 rooms and 73 monsters today, 28 ids free.
 
@@ -51,6 +51,7 @@ Built from the guarded lists of the four room sessions as they stood on their br
 - The roster is the approved one, each monster in its own part of the castle. One to three stand in a room.
 - A monster is placed only where its whole body fits: solid floor under it, no block or water in it, not inside another. It looks first in the room's open part, at least 7 blocks from the hunter, then closer, then anywhere in the room.
 - If a monster's mod is missing, a vanilla one stands in (husk, stray, vindicator, wither skeleton and so on).
+- A Mutant Zombie gets up three times after it falls, unless it is burning at the time. The room counts as cleared after its last fall.
 - Nothing appears on Peaceful, where it would vanish at once and appear again every second.
 
 ## Loot
@@ -65,19 +66,25 @@ Built from the guarded lists of the four room sessions as they stood on their br
 
 - 39 chests. Each table also takes one roll of a fitting vanilla chest table.
 - **Fault found and fixed:** Solo Leveling adds its finds only to tables with "chest" in their id, so no Citadel chest could ever hold one. Chests now ask for `citadel/chests/<kind>`, which passes on to `citadel/<kind>`. The old ids still work for chests already in a world.
-- The boss chests use `citadel/boss`, which has the same gap. It was not mine to change: for the later boss job.
+- The boss chests had the same gap; closed by the lead: `CitadelFights` now asks for `citadel/chests/boss`, which passes on to `citadel/boss`.
 
 ## The sealed chest
 The vault's east chest (8, 108, 0) opens only for a hunter who has beaten Maledictus; others read "Sealed while Maledictus holds the throne." It reads the hunter's saved boss state and needs no change in any other file. The chest, the floor under it and the blocks beside it cannot be used or broken before that, so a hopper or a second chest does not get round it. It goes by place, not by block, because the pack's Lootr swaps in its own chest. Creative players pass.
 
 ## Check it
-`JAVA_TOOL_OPTIONS=-Dhollowcrown.citadelcheck=true bash hollowcrown/tools/test-game.sh :hollowcrown:runProofServer -Psites=none`, then look for `[citadel check]` in the log.
+Use a file of views that visits each room twice, 160 ticks a view, and ends with three views in the vault (0.5, 109, 4.5). Look for `[citadel check]` and `[citadel walk]` in the log.
+- Tables, chest places, seal, placement, no window (2 minutes): `JAVA_TOOL_OPTIONS=-Dhollowcrown.citadelcheck=true bash hollowcrown/tools/test-game.sh :hollowcrown:runProofServer -Psites=none`
+- The walk: the same with `-Dhollowcrown.citadelwalk=true` and `:hollowcrown:runShotsClient -Pviews=... -Pwait=160` (or `runPackShotsClient`). It checks each group, kills it, watches that nothing comes back, then opens every chest.
+- That world opened again: `_JAVA_OPTIONS="-Dhollowcrown.shots=false -Dhollowcrown.citadelreload=true"` and `:hollowcrown:runShotsClient`.
 
-## Tested and not
-Part one, on a headless server without the pack's mods and with the old rooms still in place:
-- Every table rolled 2,000 times: none empty, none over a chest's 27 slots. A rare chest holds about 4 diamonds, a boss chest about 5 and far more netherite; the vault chest is about equal to a boss chest.
-- All 39 chest places on the room pages get the kind listed above.
-- The seal refuses a new hunter and one who beat another boss, stops breaking, and opens for one who beat Maledictus. The west chest opens for anyone. This used a stand-in chest, since the new vault is not on this branch.
-- All 36 companies found clear, dry ground, with vanilla stand-ins.
+## Tested
+- **Whole pack, real monsters:** all 36 groups seen whole, standing in clear ground in their own rooms, none in a block. Each was killed and nothing came back (three runs together cover all 36).
+- **Bug found there and fixed:** a room could fill again in the second between the last death and being marked cleared. No room did so in the runs after the fix.
+- **Reload (light game, vanilla stand-ins):** after clearing all 36 the world was closed and opened again: 36 still cleared, every room entered, nothing in any. One room taken off the list filled again, so the empty rooms mean something.
+- **Chests, whole pack:** all 39 open, as Lootr chests, each with its own kind of loot. Solo Leveling's finds are in them (22 Reward Boxes in one round of 39).
+- **Seal, whole pack:** the vault's east chest stays shut for a hunter who has not beaten Maledictus and opens for one who has.
+- **Tables rolled 2,000 times each:** none empty, none over a chest's 27 slots. A rare chest holds about 4 diamonds, a boss chest about 5 and far more netherite; the vault chest is about equal to a boss chest.
 
-Not tested yet, for part two: the finished rooms, the real (larger) pack monsters, clearing a room and staying cleared after a reload, the seal on a Lootr chest, Solo Leveling's finds in these chests, a look in game.
+## Not tested
+- The fights themselves: the test hunter was in creative and the groups were killed by command, so how hard each room is has not been judged.
+- Two hunters at once, and the reload in the whole pack (the same code runs there).

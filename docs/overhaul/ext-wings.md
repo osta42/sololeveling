@@ -33,7 +33,7 @@ One function, `front(...)`, answers for both the wall's face and what stands out
 
 
 ## Not tested, or left
-- No pictures with the whole pack and its shaders: that run was still queued behind other sessions.
+- No pictures of my own with the whole pack and its shaders: my run was withdrawn from the queue on 2026-12-23, before it started, at the lead's request. The lead judges the shader look in the joint run on the joined castle (`hollowcrown/tools/joint-views.txt`: j04 gate, j08 and j09 wings, j10 garden, j11 courtyard, j27 garden inside). That run was still queued when this was written.
 - Boss fights and the lift were not played. The code of both is untouched.
 - The towers beside these parts still had their old walls when the pictures were taken.
 - The gate's upper windows stand half a block off the arch's middle, as they always did: moving a window is not allowed.

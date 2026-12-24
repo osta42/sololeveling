@@ -32,11 +32,27 @@ Three one-line edits are in `valley-land`'s files, in commit 317a500: `ValleyPla
 ## Tools
 - `block-check.sh save|compare <file>`: every written block, all camps and the castle included, against an older version, without the game.
 - `render-valley.sh <views> <folder> [names]`: draws a place without the game. Plants show as solid boxes.
-- `camp-trial.sh "<Solo Leveling jar>"`: takes two camps in a test game with both mods.
+- `camp-trial.sh "<Solo Leveling jar>"`: takes the six northern, eastern and southern camps in a test game with both mods, then opens the ten chests. `TRIAL_CAMPS=pass-mouth,pass-gate` takes the western two, `TRIAL_CAMPS=none` only the chests.
+- `stand-check.sh [old]`: where each garrison monster rises in every camp, and whether a block is in its way, without the game. `old` uses the rule before Solo Leveling 2.36.1.
 
 
 ## Tested (2026-12-23)
-- **Locked land.** Every written block compared with the version before this work, after the last merge of `valley-land`: 2,872,247 locked columns and 35,489 castle columns, 0 different.
+- **Locked land.** Every written block compared with the version before this work, after merging `valley-land` 5cb3547 and `citadel-interiors` 9a71aa0 and after turning two chests: 2,872,247 locked columns, 0 different. The castle's own columns do differ now, because the castle work of `citadel-interiors` is merged in; they were identical before that merge.
 - **Water.** 0 of the valley's columns hold water, the crag's foot left out (828 did before).
 - **Two seeds.** `runProofServer` with seeds 1 and 2: all 19 sites marked `*` give the same checksum. Falls whole.
 - **Game pictures.** 46 views, then 20 of what was redone: routes, trails, all six lookouts, signs, inner and mouth camps. Redone after the first round: routes that ended at a wall, trails that ran too straight, a seat broken over a step, signs on the path.
+- **All six other valley camps, passed on Normal difficulty.** North, east and south, mouth and gate, in one run with Solo Leveling 2.36.1. Mouth camps 19 monsters each, gate camps 21. None in a wall or in water, as they rise or two seconds later. All killed, secured, waygates lit; a walker finds the way in; travel works from mouth to gate and then to all six secured camps.
+- **All ten chests, in the same run.** A hunter stands two blocks in front of each with nothing solid between, and it opens. Each has loot from `valley/cache`, 8 to 19 stacks this time. 5,000 rolls of that table gave 3 to 5 stacks, never none.
+- **Two western camps, passed on Normal difficulty.** Solo Leveling 2.36.0, at `c700516`: 19 and 21 monsters, none in a wall or in water, killed, secured, travelled between.
+- **Does not count: the first pass at the west mouth camp.** That run was on Peaceful, where Minecraft removes most monsters the moment they appear. It fought only 6, and the inner camp then counted as secured with no fight. A second run on Peaceful failed the same way at the mouth camp. The fault was in the test world, not in the camps. The trial now sets Normal itself.
+- **After the join.** `6afa47e` (`citadel-interiors`) has the same camp, path, valley and land files as `c700516`, and the same Solo Leveling `Camps.java`, checked by diff. The trial was not run again on the joined code.
+
+## Found and fixed by the trial
+- **Monsters rising inside timber.** In the eastern camps 3 of 19 and 1 of 21 rose with their eyes inside a tent or tower post, until Solo Leveling freed them within two seconds. `Camps.stand` looked at the height of the ground and not at the room above it. Since Solo Leveling 2.36.1 it takes only a place where the monster's whole body is clear of every block, among the garrison's own places within 12 blocks of the waygate. If there is none it falls back on the old choice, so no camp has fewer monsters. `stand-check.sh`, all camps: 79 bad places before, 0 now. Server self-test: 637 passed, 0 failed.
+- **Two chests against a trunk.** The one in the north-western wood opened onto a sapling's trunk, the one half way to the southern knoll onto a stump. Both now open to the north, onto free ground.
+
+## Not verified
+- The trial called Solo Leveling's own accept and travel code. Nobody clicked through the question or the camp map, and the monsters were killed by set damage, so how hard the fights are was not tested.
+- The two western camps were taken with Solo Leveling 2.36.0 only. For 2.36.1 they are covered by `stand-check.sh`, not by a fight.
+- The valley paths were not looked at in the whole pack with shaders, and not walked from end to end by a player.
+- Speed was not measured again after the paths went in.

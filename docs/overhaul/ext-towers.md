@@ -29,3 +29,14 @@ Files: `CitadelTowers.java`, `Chapel.java`, and a small late hook in `Citadel.co
 - `bash hollowcrown/tools/look-towers.sh <sheet> <columns> <view,...>`: as `look.sh`, with the views of `citadel-tower-views.txt`.
 - `bash hollowcrown/tools/check-towers.sh <old castle>`: compares with a castle saved by `render-citadel.sh save`: rooms, shared walls, attics, heights, reach, glass, and a walk on foot from the gate road through both castles.
 - A new worktree needs one `compileJava` before the drawing tools work.
+
+## Checked
+- Block comparison with the same castle without this work: 0 blocks changed in tower and chapel rooms or in walls shared with a neighbour, every tower and the chapel exactly as high as before, no window glass added or lost (380 panes recoloured to grey), nothing further than 2 whole blocks out (2.56 measured across the corners).
+- On foot (the checker's walk): all nine winding stairs lead to their top rooms as before; nothing new at walking height on the gate road or in the courtyard.
+- Seeds 1 and 2: the same five checksums. Time to build the castle: no difference beyond the noise.
+- Real game without shaders: 30 views, near and far, twice. After the first round the window surrounds and the shafts beside the chapel were made lighter, because the game draws the dark stones darker than the drawing tool.
+
+## Not done, for the lead
+- Not walked by a player in the game; the stairs were checked by the tool only.
+- The ground floor of the stair towers is nearly black inside (44, -38 and -58, 108 seen): the stairs' lanterns begin one turn up. It was so before; the rooms were to stay unchanged. A lantern by each foot would mend it (`CitadelTowers.spiral`).
+- The loops on the gatehouse towers' slanting sides have no bars: their openings are too crooked for them.

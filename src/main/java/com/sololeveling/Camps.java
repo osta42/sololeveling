@@ -500,15 +500,30 @@ public final class Camps {
       }
    }
 
-   /** Where the i-th monster is put: its spot, or a nearby one on open ground if a tent, the waygate or a wall stands there. */
-   static double[] stand(ServerLevel level, Site site, int i) {
-      for (int k = 0; ; k++) {
+   /**
+    * Where the i-th monster is put: its spot, or another of the garrison's spots (all within 12 blocks of the post) on open
+    * ground where the whole of this monster is clear of every block. If there is none, the first on open ground, clear or
+    * not, so that no camp ever has fewer monsters. Looks at no chunk that is not loaded once it has a spot to fall back on.
+    */
+   static double[] stand(ServerLevel level, Site site, Mob mob, int i) {
+      double[] plain = null;
+      for (int k = 0; k < 64; k++) {
          double[] at = spot(site, i + k * 7);
-         int y = Spire.surface(level, (int)Math.floor(at[0]), (int)Math.floor(at[1]));
-         if (y <= site.y + 2 || k == 7) {
+         int x = (int)Math.floor(at[0]);
+         int z = (int)Math.floor(at[1]);
+         if (plain != null && !level.hasChunk(x >> 4, z >> 4)) {
+            continue;
+         }
+         int y = Spire.surface(level, x, z);
+         boolean open = y <= site.y + 2;
+         if (plain == null && (open || k == 7)) {
+            plain = new double[] {at[0], y, at[1]};
+         }
+         if (open && !level.getBlockCollisions(mob, mob.getDimensions(mob.getPose()).makeBoundingBox(at[0], y, at[1])).iterator().hasNext()) {
             return new double[] {at[0], y, at[1]};
          }
       }
+      return plain;
    }
 
    /** Where the i-th monster stands: the elite near the post, the garrison in rings round it. */
@@ -526,7 +541,7 @@ public final class Camps {
          }
          return null;
       }
-      double[] at = stand(level, site, i);
+      double[] at = stand(level, site, mob, i);
       mob.moveTo(at[0], at[1], at[2], level.getRandom().nextFloat() * 360.0F, 0.0F);
       mob.finalizeSpawn(level, level.getCurrentDifficultyAt(mob.blockPosition()), MobSpawnType.EVENT, null);
       mob.setPersistenceRequired();
@@ -573,7 +588,7 @@ public final class Camps {
             }
             // one that strays out of the radius or sticks in a wall is brought back
             if (site.distanceTo(mob.getX(), mob.getZ()) > RADIUS || mob.isInWall()) {
-               double[] at = stand(level, site, level.getRandom().nextInt(12) + 1);
+               double[] at = stand(level, site, mob, level.getRandom().nextInt(12) + 1);
                mob.teleportTo(at[0], at[1], at[2]);
             }
          }

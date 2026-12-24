@@ -44,7 +44,7 @@ final class KeepChapel {
       double turret = Citadel.rho(ax - 17, az - 17), p = Math.min(Math.hypot(ax - 18, az - 7), Math.hypot(ax - 7, az - 18)), d = Math.hypot(x, z);
       boolean ruin = x > 0 && z > 0;
       // the aisles are thirteen high; the crossing runs on up to a lantern of ribs
-      if (hh <= 13 && p <= 2.4 && p > 1.5) {
+      if (hh <= 13 && p <= 2.4 && p > 1.5 && !(z >= 20 && hh <= 2)) { // no foot on the south side: the way round the organ
          return hh == 1 ? PALE : hh == 2 ? slab(Blocks.POLISHED_DIORITE_SLAB, false) : hh == 10 ? CAP : null;
       }
       // the wall over the crossing's arches
