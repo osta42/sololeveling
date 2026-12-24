@@ -3,8 +3,8 @@ package com.hollowcrown;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.UUID;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
@@ -13,6 +13,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
@@ -20,17 +21,20 @@ import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
+import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 /**
  * The Citadel's six fights (owner 2026-12-22: "boss to boss", each falls once per hunter, "Cleared stays cleared").
  * A boss appears when a hunter who has not beaten it comes near its place. When it dies every hunter near it has
- * cleared it, and a chest of its loot is left where it stood. A boss nobody is near any more is taken away again.
+ * cleared it, and once its body is gone a chest of its loot is left where it stood. A boss nobody is near any more is taken away again.
  * The bosses are the pack's own monsters, by the owner's choice; a boss whose mod is missing simply does not appear.
  */
 final class CitadelFights {
@@ -48,7 +52,10 @@ final class CitadelFights {
          new Spot(4, "The Withered Abomination", 0.5, 64, -16.5, 14, "legendary_monsters:withered_abomination"),
          new Spot(5, "Maledictus", 0.5, 96, 10.5, 12, "cataclysm:maledictus")};
    private static final String CLEARED = "hc_citadel_cleared", ROUTE = "hc_citadel_route", TAG = "hc_citadel_boss_";
-   private static final Map<Integer, UUID> LIVE = new HashMap<>();
+   /** The bosses standing now. The creature itself, not its id: one the world has just let go of must still be found and taken away. */
+   private static final Map<Integer, Entity> LIVE = new HashMap<>();
+   /** The beaten, whose chest waits until the body is gone: a Void Blossom fading away empties the block it stands in. */
+   private static final Map<Entity, Spot> FALLEN = new HashMap<>();
 
    private CitadelFights() {
    }
@@ -66,11 +73,17 @@ final class CitadelFights {
    }
 
    private static int y(ServerLevel level, Spot spot) {
-      return spot.up == SURFACE ? level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(spot.x), (int) Math.floor(spot.z)) : Citadel.F + spot.up + 1;
+      if (spot.up != SURFACE) {
+         return Citadel.F + spot.up + 1;
+      }
+      int x = (int) Math.floor(spot.x), z = (int) Math.floor(spot.z), y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+      // the chest of an earlier fight is not the ground
+      return level.getBlockState(new BlockPos(x, y - 1, z)).getBlock() instanceof ChestBlock ? y - 1 : y;
    }
 
    static void onPlayerTick(PlayerTickEvent.Post event) {
-      if (!Citadel.ENABLED || !(event.getEntity() instanceof ServerPlayer player) || player.tickCount % 20 != 0 || player.level().dimension() != Level.OVERWORLD || player.isSpectator()) {
+      if (!Citadel.ENABLED || !(event.getEntity() instanceof ServerPlayer player) || player.tickCount % 20 != 0 || player.level().dimension() != Level.OVERWORLD || player.isSpectator()
+            || player.level().getDifficulty() == Difficulty.PEACEFUL) {
          return;
       }
       double far = Math.hypot(player.getX(), player.getZ());
@@ -93,19 +106,30 @@ final class CitadelFights {
    }
 
    private static Entity living(ServerLevel level, Spot spot, int y) {
-      UUID known = LIVE.get(spot.id);
-      Entity entity = known == null ? null : level.getEntity(known);
-      if (entity != null && entity.isAlive()) {
-         return entity;
+      Entity known = LIVE.get(spot.id);
+      if (known != null && known.isAlive() && known.level() == level) {
+         return known;
       }
-      // one left from before the server last stopped
       List<Entity> found = level.getEntities((Entity) null, new AABB(spot.x - 80, y - 40, spot.z - 80, spot.x + 80, y + 40, spot.z + 80), e -> e.isAlive() && e.getTags().contains(TAG + spot.id));
       if (found.isEmpty()) {
          LIVE.remove(spot.id);
          return null;
       }
-      LIVE.put(spot.id, found.get(0).getUUID());
+      LIVE.put(spot.id, found.get(0));
       return found.get(0);
+   }
+
+   /** Puts a boss in its place: three blocks behind the chest of an earlier fight, if there is one. */
+   private static void stand(ServerLevel level, Spot spot, Entity boss, float turn) {
+      BlockPos pos = BlockPos.containing(spot.x, y(level, spot), spot.z);
+      if (level.getBlockState(pos).getBlock() instanceof ChestBlock) {
+         pos = pos.north(3);
+         if (spot.up == SURFACE) {
+            pos = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, pos);
+         }
+      }
+      var cover = level.getBlockState(pos).getCollisionShape(level, pos); // a carpet
+      boss.moveTo(pos.getX() + 0.5, pos.getY() + (cover.isEmpty() ? 0 : cover.max(Direction.Axis.Y)), pos.getZ() + 0.5, turn, 0);
    }
 
    private static void rouse(ServerLevel level, Spot spot, int y, ServerPlayer player) {
@@ -118,34 +142,59 @@ final class CitadelFights {
       if (boss == null) {
          return;
       }
-      boss.moveTo(spot.x, y, spot.z, player.getYRot() + 180, 0);
+      stand(level, spot, boss, player.getYRot() + 180);
       if (boss instanceof Mob mob) {
          mob.finalizeSpawn(level, level.getCurrentDifficultyAt(boss.blockPosition()), MobSpawnType.EVENT, null);
          mob.setPersistenceRequired();
       }
       boss.addTag(TAG + spot.id);
       level.addFreshEntity(boss);
-      LIVE.put(spot.id, boss.getUUID());
+      LIVE.put(spot.id, boss);
       for (ServerPlayer near : level.getPlayers(p -> p.distanceToSqr(spot.x, y, spot.z) < 48 * 48)) {
          near.displayClientMessage(Component.literal(spot.name + " bars the way."), true);
       }
    }
 
    static void onLevelTick(LevelTickEvent.Post event) {
-      if (!(event.getLevel() instanceof ServerLevel level) || level.dimension() != Level.OVERWORLD || level.getGameTime() % 100 != 0 || LIVE.isEmpty()) {
+      if (!(event.getLevel() instanceof ServerLevel level) || level.dimension() != Level.OVERWORLD || level.getGameTime() % 20 != 0) {
          return;
       }
+      FALLEN.entrySet().removeIf(e -> {
+         if (e.getKey().level() == level && !e.getKey().isRemoved()) {
+            return false;
+         }
+         if (e.getKey().level() == level) {
+            reward(level, e.getValue());
+         }
+         return true;
+      });
       for (Spot spot : SPOTS) {
-         UUID known = LIVE.get(spot.id);
-         Entity boss = known == null ? null : level.getEntity(known);
-         if (boss == null || !boss.isAlive()) {
+         Entity boss = LIVE.get(spot.id);
+         if (boss == null) {
             continue;
+         }
+         if (!boss.isAlive() || boss.level() != level) {
+            LIVE.remove(spot.id);
+            continue;
+         }
+         // knocked or flown off its ground (the causeway has sides): back to its place
+         if (boss.getY() < y(level, spot) - 7 || Math.hypot(boss.getX() - spot.x, boss.getZ() - spot.z) > 40) {
+            stand(level, spot, boss, boss.getYRot());
+            boss.setDeltaMovement(0, 0, 0);
+            boss.fallDistance = 0;
          }
          // nobody left to fight: the boss goes, and comes back whole when a hunter returns
          if (level.getPlayers(p -> !p.isSpectator() && p.distanceToSqr(boss) < 96 * 96).isEmpty()) {
             boss.discard();
             LIVE.remove(spot.id);
          }
+      }
+   }
+
+   /** A boss saved with its chunk (the hunter died, travelled away or left the game) does not come back wounded: a whole one appears instead. */
+   static void onJoin(EntityJoinLevelEvent event) {
+      if (event.loadedFromDisk() && !event.getLevel().isClientSide() && event.getEntity().getTags().stream().anyMatch(t -> t.startsWith(TAG))) {
+         event.setCanceled(true);
       }
    }
 
@@ -168,15 +217,27 @@ final class CitadelFights {
             saved.putInt(CLEARED, saved.getInt(CLEARED) | 1 << spot.id);
             near.displayClientMessage(Component.literal("Cleared: " + spot.name), false);
          }
-         // its chest, where it first stood; one already there and emptied is filled again for the next hunter
-         BlockPos pos = BlockPos.containing(spot.x, y(level, spot), spot.z);
-         if (!level.getBlockState(pos).is(Blocks.CHEST) && !level.getBlockState(pos).isCollisionShapeFullBlock(level, pos)) {
-            // a rug or a plant gives way to it
-            level.setBlockAndUpdate(pos, Blocks.CHEST.defaultBlockState());
-         }
-         if (level.getBlockEntity(pos) instanceof ChestBlockEntity chest && chest.isEmpty()) {
-            chest.setLootTable(ResourceKey.create(Registries.LOOT_TABLE, ResourceLocation.fromNamespaceAndPath(HollowCrown.MODID, "citadel/chests/boss")), level.random.nextLong());
-         }
+         FALLEN.put(dead, spot);
+      }
+   }
+
+   /** The game closes while a body still lies there: its chest is left now. */
+   static void onStopping(ServerStoppingEvent event) {
+      FALLEN.values().forEach(spot -> reward(event.getServer().overworld(), spot));
+      FALLEN.clear();
+      LIVE.clear();
+   }
+
+   /** A boss's chest, where it first stood; one already there and emptied is filled again for the next hunter. */
+   private static void reward(ServerLevel level, Spot spot) {
+      BlockPos pos = BlockPos.containing(spot.x, y(level, spot), spot.z);
+      if (!(level.getBlockState(pos).getBlock() instanceof ChestBlock) && !level.getBlockState(pos).isCollisionShapeFullBlock(level, pos)) {
+         // a rug or a plant gives way to it
+         level.setBlockAndUpdate(pos, Blocks.CHEST.defaultBlockState());
+      }
+      // Lootr's chests, which take the place of ours, already hold a share for every hunter
+      if (level.getBlockState(pos).is(Blocks.CHEST) && level.getBlockEntity(pos) instanceof ChestBlockEntity chest && chest.isEmpty()) {
+         chest.setLootTable(ResourceKey.create(Registries.LOOT_TABLE, ResourceLocation.fromNamespaceAndPath(HollowCrown.MODID, "citadel/chests/boss")), level.random.nextLong());
       }
    }
 }
