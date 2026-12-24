@@ -12,13 +12,14 @@ public class GroundCheck {
    static final int N = 160;
 
    public static void main(String[] a) {
-      for (int round = 0; round < 3; round++) {
-         StringBuilder line = new StringBuilder(round == 0 ? "warm-up  " : "ms/chunk ");
+      var clock = java.lang.management.ManagementFactory.getThreadMXBean();
+      double[] best = {99, 99, 99, 99, 99, 99};
+      for (int round = 0; round < 9; round++) {
          for (int k = 0; k < 6; k++) {
             int[][] top = new int[N][N], mat = new int[N][N], loose = new int[N][N];
             // a new stretch each round, so nothing remembered from the last one helps
-            int x0 = AT[k][0] - N / 2 + round * 48 >> 4 << 4, z0 = AT[k][1] - N / 2 >> 4 << 4;
-            long t = System.nanoTime();
+            int x0 = AT[k][0] - N / 2 + (round % 4) * 48 >> 4 << 4, z0 = AT[k][1] - N / 2 >> 4 << 4;
+            long t = clock.getCurrentThreadCpuTime();
             for (int cx = 0; cx < N; cx += 16) {
                for (int cz = 0; cz < N; cz += 16) {
                   Land.build(x0 + cx, z0 + cz, new Land.Sink() {
@@ -28,13 +29,17 @@ public class GroundCheck {
                   });
                }
             }
-            line.append(String.format("%s %.2f  ", LAND[k], (System.nanoTime() - t) / 1e6 / (N * N / 256)));
+            best[k] = Math.min(best[k], (clock.getCurrentThreadCpuTime() - t) / 1e6 / (N * N / 256));
             if (round == 2) {
                report(LAND[k], top, mat, loose);
             }
          }
-         System.out.println(line);
       }
+      StringBuilder line = new StringBuilder("ms a chunk (this thread's own time, best of 9):");
+      for (int k = 0; k < 6; k++) {
+         line.append(String.format(" %s %.2f", LAND[k], best[k]));
+      }
+      System.out.println(line);
    }
 
    static void report(String land, int[][] top, int[][] mat, int[][] loose) {
