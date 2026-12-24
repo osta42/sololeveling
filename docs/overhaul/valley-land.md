@@ -32,6 +32,8 @@ Branch `claude/valley-land-cb55ea`. Steps 1 to 5, 8 and 9 of `docs/MEADOW_VALLEY
 - The three stone rings keep their hills, made less round.
 - The ground at 280, 0 stays at y 100, because the Citadel takes its level from it.
 
+- Scree follows the real foot of the crag, so it fits `ext-rock`'s new spurs and bays. Fallen rocks take the paler stone of the upper beds. No boulder lies within 20 of the waterfall's pool. Checked in pictures with `ext-rock` and `valley-paths` merged in.
+
 ## Results
 | Check | Result |
 |---|---|
