@@ -48,6 +48,7 @@ public final class BossTrial {
 
    /** A short run (the views file has "short" in its name): only a boss off its ground, and Peaceful. */
    private static final boolean SHORT = System.getProperty("hollowcrown.shots.views", "").contains("short"), DEEP = System.getProperty("hollowcrown.shots.views", "").contains("deep"), LIFT = DEEP || System.getProperty("hollowcrown.shots.views", "").contains("lift");
+   private static int slow;
    private static final Case[] CASES = LIFT ? new Case[0] : SHORT ? new Case[] {new Case(0, 2, 0, false), new Case(5, -1, 0, false)} : new Case[] {new Case(0, 0, 1, false), new Case(0, 1, 2, true), new Case(0, 2, 0, false), new Case(0, 3, 0, true),
          new Case(1, -1, 1, false), new Case(2, -1, 2, false), new Case(3, -1, 1, false), new Case(4, -1, 2, false), new Case(5, -1, 1, false)};
    private static int at = -1, step, t, wait, failures, hits, y;
