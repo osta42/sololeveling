@@ -163,8 +163,8 @@ public final class Valley {
       y -= 4 * Terrain.smooth(0.25, 0.75, Terrain.noise(bx / 140.0, bz / 190.0, 808));
       y -= hollowDepth(x, z);
       // small rises and dips, and a rough edge to every step so none runs on as a line
-      y += 2.3 * Terrain.noise(bx / 50.0, bz / 44.0, 818) + 1.0 * Terrain.noise(x / 23.0, z / 23.0, 809);
-      double rough = 0.45 * Terrain.noise(x / 11.0, z / 11.0, 819) + 0.5 * Terrain.noise(x / 5.7, z / 5.7, 810);
+      y += 2.3 * Terrain.noise(bx / 50.0, bz / 44.0, 818) + 1.4 * Terrain.noise(x / 23.0, z / 23.0, 809);
+      double rough = 0.7 * Terrain.noise(x / 11.0, z / 11.0, 819) + 0.6 * Terrain.noise(x / 5.7, z / 5.7, 810);
       // the whole valley climbs slowly to the mountains' foot
       y += 2.5 * Terrain.smooth(420, 860, r + 80 * Terrain.noise(x / 230.0, z / 230.0, 812));
       return Terrain.VALLEY_Y + roll * (y + 1.2) + rough * Terrain.clamp(3 * roll);
@@ -250,7 +250,7 @@ public final class Valley {
          return g;
       }
       double lump = 1.3 * Terrain.noise(x / 6.5, z / 6.5, 843) + 0.8 * Terrain.noise(x / 3.0, z / 3.0, 844);
-      double rise = (2.4 + lump) * Terrain.smooth(0, 3.5, near) * (1 - Terrain.smooth(6, 13, near));
+      double rise = (2.4 + lump) * (0.45 + 0.55 * Terrain.smooth(1, 4, near)) * (1 - Terrain.smooth(6, 13, near));
       return Math.max(g, Terrain.WATER_Y + 0.6 + rise);
    }
 
@@ -310,7 +310,7 @@ public final class Valley {
       }
       if (z > 200 && r < 520) {
          // the way up to the bridge runs through open meadow, so the avenue stands clear
-         w -= 0.45 * (1 - Terrain.smooth(22, 70, ValleyPaths.way(x, z))) * (1 - Terrain.smooth(430, 520, r));
+         w -= 0.45 * (1 - Terrain.smooth(22, 70, ValleyPaths.main(x, z))) * (1 - Terrain.smooth(430, 520, r));
       }
       double e = edge(x, z);
       if (e < 1) {

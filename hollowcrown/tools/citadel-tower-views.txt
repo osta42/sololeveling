@@ -1,0 +1,36 @@
+# Views of the towers and the chapel, same form as citadel-views.txt. Used by: bash hollowcrown/tools/look-towers.sh <sheet> <columns> <view,...>
+kt-se-far 75 195 75 135 0
+kt-se-close 40 226 40 135 4
+kt-se-foot 21 128 62 178 -38
+kt-sw-far -75 195 75 -135 0 w
+kt-nw-far -70 205 -75 -43 0 nw
+kt-nw-close -40 226 -40 -45 4 nw
+kt-ne-close 40 222 -40 45 4 n
+gr-nw-far -104 185 -110 -41 -4 nw
+gr-nw-close -70 176 -70 -43 -8 nw
+gr-nw-top -72 238 -74 -41 8 nw
+gr-nw-foot -68 124 -66 -45 -30 nw
+ne-far 90 175 -88 43 -4 n
+ne-close 66 172 -62 42 -6 n
+ne-foot 60 124 -58 40 -30 n
+sw-far -104 155 150 -132 -4 w
+sw-close -84 150 134 -135 0 w
+sw-foot -80 124 128 -132 -28 w
+sw-top -84 200 134 -135 8 w
+se-far 100 150 112 132 -4
+se-close 84 145 98 132 -4
+slim-tr 66 196 28 125 0
+slim-tr-close 54 196 20 127 4
+slim-d 84 176 28 126 -2
+slim-e 96 156 62 128 -2
+slim-c -92 146 100 -125 -2 w
+gate-far 0 142 172 180 -4
+gate-close 34 140 146 142 -4
+gate-foot 8 126 142 172 -28
+gate-back 10 150 84 168 4 n
+ch-far 0 185 -106 0 -2 n
+ch-qe 46 190 -92 37 0 n
+ch-close 20 170 -66 32 -4 n
+ch-foot 12 124 -62 23 -34 n
+ch-top 26 222 -72 34 10 n
+ch-west -38 196 -72 -45 0 nw

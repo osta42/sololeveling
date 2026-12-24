@@ -94,3 +94,10 @@ The owner's words: "increase the foliage variety and density of the meadow and t
 - [x] **H11. The valley's woods near the castle** (full within 440 blocks, none past 700) carry sentinels, elders, dark spruces and firs among the autumn trees (`Flora.castle`).
 - [x] **H12. Kept:** no trees within about 34 blocks of the crag (the owner's "remove the trees at the base"); the crag's ledge spruces untouched; no tree on a road or the brook, no crown over the bridge, and the groves keep back from the avenue.
 - [x] **H13. Off switch:** `CitadelFlora.ENABLED = false` returns the castle meadow to its first pass.
+
+## I. The three overhauls (2026-12-23, branch `citadel-interiors`, Hollow Crown 0.13.0)
+The owner: "divide the work amoung as many sessions using opus 5.6 as needed and complete everything". Every default taken for the owner stands on the page named, with the place to change it.
+- [x] **I1. Citadel interior** (prompt: `docs/CITADEL_INTERIOR_BRIEF.md`): choices in `docs/overhaul/int-keep.md`, `int-west.md`, `int-east.md`, `int-grounds.md`.
+- [x] **I2. Room enemies and loot:** choices in `docs/overhaul/enemies.md`.
+- [x] **I3. Citadel exterior** (`docs/CITADEL_EXTERIOR_BRIEF.md`): choices in `docs/overhaul/ext-keep.md`, `ext-rock.md`, `ext-towers.md`, `ext-wings.md`.
+- [x] **I4. Meadow and valley** (`docs/MEADOW_VALLEY_BRIEF.md`): all green, no water, no ring road; choices in `docs/overhaul/valley-land.md`, `valley-paths.md`. Finishes G5's signposts, milestones, lanterns, side trails and lookouts in the valley.

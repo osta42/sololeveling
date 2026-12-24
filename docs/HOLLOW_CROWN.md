@@ -566,6 +566,25 @@ Vanilla blocks only; no downloads. `CitadelFlora.ENABLED = false` brings back th
 
 Pictures, before and after from the same spots: `docs/shots/hollow-crown/foliage-before/` and `foliage-after/` (run with `gradle --offline :hollowcrown:runTerrainShotsClient -Ponly=fol-,mm-meadow-1,mm-open-1,mm-pond-west`).
 
+### The three overhauls: castle inside, castle outside, green valley (Hollow Crown 0.13.0, 2026-12-23)
+Built by eleven sessions from the owner's three prompts (`docs/OVERHAUL-QUEUE.md`), joined on branch `citadel-interiors`. **It replaces what this file says further up about the Citadel's rooms, the golden meadow, the lakes and rivers of the valley, the ring road and the straight roads.** Each part has its own page with what was built, every choice made in the owner's place, and what was and was not tested:
+
+| Part | Page |
+|---|---|
+| Keep, chapel, throne, vault rooms | `docs/overhaul/int-keep.md` |
+| West wing, healing | `docs/overhaul/int-west.md` |
+| East wing, research | `docs/overhaul/int-east.md` |
+| Gatehouse, rear rooms, courtyard, glass garden | `docs/overhaul/int-grounds.md` |
+| Room enemies, loot, the sealed vault chest | `docs/overhaul/enemies.md` |
+| Masonry kit and the keep's walls | `docs/overhaul/ext-keep.md` |
+| Rock, waterfall, causeway | `docs/overhaul/ext-rock.md` |
+| Towers, spires, chapel's end | `docs/overhaul/ext-towers.md` |
+| Gate, wings, garden shell | `docs/overhaul/ext-wings.md` |
+| Valley: land, woods, meadow, no water | `docs/overhaul/valley-land.md` |
+| Valley: routes, trails, lookouts, camps | `docs/overhaul/valley-paths.md` |
+
+Needs a new world: the valley's land and the castle both change.
+
 ### Order of work from here
 1. Mountains, step two: sharper summit ridges, scree fans under the faces, taller waterfalls where a stream meets a cliff.
 2. The meadow's ruins, and what stands along the paths.

@@ -27,7 +27,7 @@ public final class Camps {
       MEDIUM(15, 18, 4),
       /** Part-way and at the valleys' mouths: bank, ditch, palisade, two gate towers, four tents and the pavilion. */
       LARGE(20, 22, 5),
-      /** The four palace-gate camps: built against the palace wall in pale stone and timber, two towers. */
+      /** The four inner camps, 322 out: a ring wall of pale stone and timber, two towers. The palace wall they leaned on is gone. */
       GATE(20, 18, 0);
 
       public final int reach, slope, rise;
@@ -120,6 +120,19 @@ public final class Camps {
       }
       for (Sign sign : SIGNS) {
          if (Math.abs(x - sign.x) <= 4 && Math.abs(z - sign.z) <= 4) {
+            return true;
+         }
+      }
+      return false;
+   }
+
+   /** True on the ground a camp's own build covers (CampBuild): the valley's plants grow right up to it. */
+   static boolean pad(int x, int z) {
+      for (int i = 0; i < ALL.size(); i++) {
+         Camp camp = ALL.get(i);
+         int dx = x - camp.x, dz = z - camp.z;
+         double r = camp.size().reach + 0.5;
+         if (Math.abs(dx) <= r && Math.abs(dz) <= r && dx * dx + dz * dz <= r * r) {
             return true;
          }
       }
