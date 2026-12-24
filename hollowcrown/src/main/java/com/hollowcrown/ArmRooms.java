@@ -379,7 +379,7 @@ final class ArmRooms {
          "......sss....",
          "|..l..sss..l.",
          "|.....sss....",
-         "|.....SSS....",
+         "|.....SSSx...",
          "|.....sss....",
          "|..l..sss..l.",
          "|.....sss....",
@@ -390,7 +390,7 @@ final class ArmRooms {
          "|..........TT",
          "|NqNqNqNqN.TT")
          .put('N', pile(6, STONE)).put('q', SLATE, skull(0), slabTop(Blocks.POLISHED_DEEPSLATE_SLAB), of(Blocks.DECORATED_POT), STONE, STONE).put('s', of(Blocks.POLISHED_ANDESITE), slab(Blocks.POLISHED_ANDESITE_SLAB))
-         .put('S', of(Blocks.POLISHED_ANDESITE), of(Blocks.CHISELED_TUFF)).put('l', SLATE, of(Blocks.SOUL_LANTERN));
+         .put('S', of(Blocks.POLISHED_ANDESITE), of(Blocks.CHISELED_TUFF)).put('l', SLATE, of(Blocks.SOUL_LANTERN)).put('x', chest(E));
    private static final Plan VESTRY = new Plan(
          "|WVWVWVWVW.TT",
          "|..........TT",
