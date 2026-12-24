@@ -2,6 +2,9 @@
 
 Newest entry first. One entry per clean-up or milestone: what was true on GitHub at that moment. The running state is in HANDOFF.md; this file is the history.
 
+## 2026-12-24, later: Reward Boxes grow with the hunter's level (Solo Leveling 2.46.0)
+The owner: "reward boxes are terrible past the first day of playing so make them scale with teh player level". Seven steps, by the level at opening. Pushed on their word; compiled only, not installed.
+
 ## 2026-12-24, 15:31: Solo Leveling 2.42.1 installed
 By the quality check's session, on the owner's yes there. Checked here afterwards: the jar, 226 active mods, the backup, view distance 8, limits 500. The owner also said "Yes, just those": floors 11 and 15 ask for 10 chunks by themselves (2.45.0, compiled only, test T12).
 

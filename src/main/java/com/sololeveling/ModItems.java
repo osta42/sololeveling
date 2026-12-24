@@ -73,32 +73,22 @@ public final class ModItems {
          super(properties);
       }
 
-      /** What a box holds: always something useful, sometimes a Skill Rune. Better boxes at higher levels. */
-      static java.util.List<ItemStack> roll(net.minecraft.util.RandomSource random, int level) {
-         java.util.List<ItemStack> loot = new java.util.ArrayList<>();
-         switch (random.nextInt(5)) {
-            case 0 -> loot.add(new ItemStack(net.minecraft.world.item.Items.IRON_INGOT, 8 + random.nextInt(9)));
-            case 1 -> loot.add(new ItemStack(net.minecraft.world.item.Items.GOLD_INGOT, 6 + random.nextInt(7)));
-            case 2 -> loot.add(new ItemStack(net.minecraft.world.item.Items.EMERALD, 4 + random.nextInt(5)));
-            case 3 -> loot.add(new ItemStack(net.minecraft.world.item.Items.DIAMOND, 1 + random.nextInt(3)));
-            default -> loot.add(new ItemStack(net.minecraft.world.item.Items.EXPERIENCE_BOTTLE, 6 + random.nextInt(7)));
-         }
-         loot.add(new ItemStack(net.minecraft.world.item.Items.GOLDEN_CARROT, 4 + random.nextInt(5)));
-         if (level >= 40 && random.nextFloat() < 0.15F) {
-            loot.add(new ItemStack(net.minecraft.world.item.Items.NETHERITE_SCRAP));
-         }
-         if (random.nextFloat() < 0.08F) {
-            loot.add(new ItemStack(SKILL_RUNE.get()));
-         }
-         return loot;
+      @Override
+      public void appendHoverText(ItemStack stack, Item.TooltipContext context, java.util.List<net.minecraft.network.chat.Component> lines, net.minecraft.world.item.TooltipFlag flag) {
+         lines.add(net.minecraft.network.chat.Component.translatable("item.solo_leveling.reward_box.desc").withStyle(net.minecraft.ChatFormatting.GRAY));
       }
 
+      /** Opens with a right click. What is in it follows the hunter's level at that moment ({@link BoxLoot}). */
       @Override
       public net.minecraft.world.InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
          ItemStack held = player.getItemInHand(hand);
          if (player instanceof ServerPlayer server) {
             player.getItemInHand(hand).consume(1, player);
-            for (ItemStack stack : roll(player.getRandom(), Sys.data(server).level)) {
+            java.util.List<ItemStack> loot = BoxLoot.roll(server.serverLevel(), player.getRandom(), Sys.data(server).level, player);
+            // said before the stacks go into the bag, which empties them
+            Sys.overlay(player, net.minecraft.network.chat.ComponentUtils.formatList(loot, stack ->
+               net.minecraft.network.chat.Component.literal(stack.getCount() > 1 ? stack.getCount() + " " : "").append(stack.getHoverName())).copy().withColor(0xFFD866));
+            for (ItemStack stack : loot) {
                player.getInventory().placeItemBackInInventory(stack);
             }
             level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.6F, 1.4F);

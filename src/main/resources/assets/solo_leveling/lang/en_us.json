@@ -520,6 +520,7 @@
 
   "command.solo_leveling.job": "Set the job of %s to %s",
   "item.solo_leveling.reward_box": "Reward Box",
+  "item.solo_leveling.reward_box.desc": "Right-click to open. The higher your level, the better it gets.",
   "gui.solo_leveling.page.guide": "GUIDE",
   "gui.solo_leveling.tab.guide": "GUIDE",
   "gui.solo_leveling.guide.moves": "MOVES",

@@ -295,7 +295,28 @@ public final class SelfTest {
       this.check("days in a row build a streak", Quests.claim(player) && Quests.streak(data) == 2);
       Quests.refresh(player, 1003L);
       this.check("a missed day ends it", Quests.streak(data) == 0);
-      this.check("a Reward Box is never empty", ModItems.RewardBox.roll(player.getRandom(), 50).size() >= 2);
+      // Reward Boxes grow with the hunter (owner, 2026-12-24)
+      boolean full = true, sized = true, plain = true, fitting = true;
+      for (int lv = 1; lv <= 200; lv++) {
+         BoxLoot.Step step = BoxLoot.step(lv);
+         for (int n = 0; n < 10; n++) {
+            java.util.List<ItemStack> loot = BoxLoot.roll((ServerLevel)player.level(), player.getRandom(), lv, player);
+            full &= loot.size() >= 2 && loot.stream().noneMatch(ItemStack::isEmpty);
+            sized &= loot.stream().allMatch(s -> s.getCount() <= s.getMaxStackSize());
+            plain &= lv < Rank.C.level || loot.stream().noneMatch(s -> s.is(Items.IRON_INGOT) || s.is(Items.GOLD_INGOT) || s.is(Items.GOLDEN_CARROT));
+         }
+         fitting &= lv >= step.level() && BoxLoot.grade(step, player.getRandom()).ordinal() <= Rank.S.ordinal();
+      }
+      this.check("a Reward Box is never empty, at any level, and no stack is too big", full && sized);
+      this.check("no iron, gold or carrots from a Reward Box once a hunter is rank C", plain && fitting);
+      boolean grows = BoxLoot.STEPS.size() == 7 && BoxLoot.step(1).level() == 1 && BoxLoot.step(79).level() == 60 && BoxLoot.step(100).level() == 100 && BoxLoot.step(200).level() == 100;
+      for (int i = 1; i < BoxLoot.STEPS.size(); i++) {
+         BoxLoot.Step low = BoxLoot.STEPS.get(i - 1), high = BoxLoot.STEPS.get(i);
+         grows &= high.level() > low.level() && high.finds() >= low.finds() && high.graded() >= low.graded() && high.metal().ordinal() >= low.metal().ordinal()
+            && high.grade().ordinal() >= low.grade().ordinal() && high.endgame() >= low.endgame() && high.vial() >= low.vial() && high.supreme() >= low.supreme()
+            && high.rune() > low.rune() && high.gear() >= low.gear() && high.scroll() >= low.scroll();
+      }
+      this.check("a Reward Box is better at every rank and again from level 100", grows);
 
       // ---- jobs
       Sys.setLevel(player, 39);

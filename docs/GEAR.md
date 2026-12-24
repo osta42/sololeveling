@@ -131,4 +131,19 @@ The owner: "yes better floor rewards". No numbers were given; these are the buil
 - **A replay pays about a quarter,** like its XP: one stack, a quarter of the odds of everything else, no scroll.
 - **Left without opening it?** The loot comes along into the bag, what does not fit into the ender chest: a first clear pays only once.
 - The four bosses' own materials stay the bosses' alone. The floor menu's reward line now says "+ chest".
-- **Not changed:** Reward Boxes still give the same plain things at any level.
+- Reward Boxes grow with the hunter since 2.46.0: next section.
+
+## Reward Boxes (2026-12-24, Solo Leveling 2.46.0)
+The owner: "reward boxes are terrible past the first day of playing so make them scale with teh player level". What is in a box follows the hunter's level when they open it (`BoxLoot.STEPS`, one line a step; the numbers are the builder's).
+
+| Level | Finds | Graded metal | Also |
+|---|---|---|---|
+| 1 to 9 | 1: iron, gold, emeralds, 1 to 3 diamonds or XP bottles; carrots | none | 8% a rune (as before) |
+| 10 to 24 | 2: 2 to 4 diamonds, emeralds, gold, golden apples, XP; carrots | 50%, 1 or 2 of a rank D metal, grade E or D | 30% a Greater vial, 10% a rune |
+| 25 to 39 | 2: 4 to 7 diamonds, netherite scrap, golden apples, emeralds, XP | 75%, 1 or 2 of rank C, grade D or C | 50% a vial, 12% a rune |
+| 40 to 59 | 2: 7 to 11 diamonds, 2 to 4 scrap, golden apples, pearls, XP | 1 or 2 of rank B, grade C or B | 60% a vial, 14% a rune |
+| 60 to 79 | 2: 10 to 16 diamonds, 1 or 2 netherite, an enchanted golden apple, a totem, XP | 1 to 3 of rank A, grade B or A | 70% a vial, 16% a rune, 5% finished gear, 1% a Skill Scroll |
+| 80 to 99 | 3: 2 or 3 diamond blocks, 2 or 3 netherite, 1 or 2 enchanted apples, a totem, XP | 1 to 3, 15% an endgame alloy, grade B or A | 80% a vial, 18% a rune, 8% gear, 2% a scroll |
+| 100 and up | 3: 3 to 5 diamond blocks, 3 to 5 netherite, 2 or 3 enchanted apples, a totem, 64 XP bottles | 1 to 4, 35% an endgame alloy, grade A, 12% S | A Supreme vial, 20% a rune, 12% gear, 3% a scroll |
+
+Boxes also lie in ordinary chests, so the best box stays below a Citadel room's chest in metal and gear. This is the one place outside the Citadel and the descent where grades go past C, and only for hunters of rank B and up. Opening one lists what was in it over the hotbar.
