@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Where the 20 camps and the Greywaste's signposts stand (docs/HOLLOW_CROWN.md, "Camps and travel"), and how big
+ * Where the 20 camps and what lines the Greywaste's roads stand (docs/HOLLOW_CROWN.md, "Camps and travel"), and how big
  * each camp is and what ground it stands on. Every camp is built by CampBuild (docs/CAMP_DESIGN.md). Pure data, the
  * same in every world.
  */
@@ -39,7 +39,11 @@ public final class Camps {
       }
    }
 
-   public record Sign(int x, int z, int route) {
+   /**
+    * One thing that stands beside a road of the Greywaste (built by WasteRoadside): `kind` as in ROADSIDE, `form` which of
+    * its shapes, `boards` the places a signpost names (Waste.SITES, camps, "citadel"). Finds and trees keep off it (near).
+    */
+   public record Sign(int x, int z, int route, char kind, int form, List<String> boards) {
    }
 
    public static final List<Camp> ALL;
@@ -58,7 +62,24 @@ public final class Camps {
    private static final String[] INNER_NAMES = {"foot", "mouth", "gate"};
    private static final Size[] INNER_SIZES = {Size.FOOT, Size.LARGE, Size.GATE};
    private static final int EDGE = 2900;
-   private static final int[] SIGN_AT = {2750, 2450, 1900, 1720};
+   /**
+    * What stands along the four roads, every one placed by hand and none at an even distance: kind and shape, blocks
+    * from the centre, blocks to the side of the road's middle. S signpost and what it names, M broken milestone,
+    * C cairn, D dead lamp, L lamp still lit in cold blue, F fire bowl, P base of a fallen statue, W broken wagon.
+    */
+   private static final String[] ROADSIDE = {
+         "D1 1638 5; M0 1699 -5; L0 1744 -5; S0 1772 5 under-ruin,roofless-hall,pass-foot,citadel; C2 1806 6; D2 1849 -5; P0 1880 9; S0 1922 5 west-watchtower,crater-hold,citadel; C1 1974 -6;"
+               + "L0 2043 5; S0 2066 -5 broken-arch,citadel; M1 2108 5; D0 2141 -5; S0 2172 5 verdant-pass-edge,citadel; W0 2221 8; C0 2262 -5; S0 2288 -5 rift-west,pass-frost-edge,citadel; F0 2306 6; D1 2351 5;"
+               + "M2 2398 -5; C2 2441 6; D2 2513 5; L0 2594 -5; M0 2650 5; D0 2687 -5; C1 2738 6; S0 2783 5 citadel,pass-edge; D1 2829 -5; L0 2853 5",
+         "C1 1631 5; S0 1662 -5 singing-stones,frost-foot,citadel; D0 1706 5; L0 1758 -5; D2 1838 5; M1 1871 -5; F0 1938 -6; S0 1984 5 sunken-tower,buried-arch,old-crossroads,citadel; C0 2009 -6; M0 2064 5;"
+               + "D1 2097 -5; S0 2166 5 drowned-stair,citadel; L0 2196 5; C2 2243 -6; P1 2289 -9; D0 2341 5; M2 2383 -5; D2 2429 5; S0 2481 5 ash-shrine,citadel; L0 2552 5;"
+               + "C1 2611 -6; W1 2662 8; D1 2703 -5; M0 2741 5; S0 2779 -5 citadel,frost-edge; F0 2818 6; D0 2856 -5",
+         "S0 1661 5 mining-works,ember-foot,citadel; D2 1690 -5; C0 1729 -6; S0 1753 -5 stone-lift,citadel; M2 1797 5; L0 1846 5; S0 1872 -5 east-watchtower,citadel; D1 1921 5; C2 1953 -6; S0 2003 5 ember-verdant-edge,citadel;"
+               + "F0 2021 6; M1 2074 -5; D0 2113 5; P2 2151 -9; S0 2203 5 wanderers-ring,citadel; L0 2219 -5; C1 2277 6; D2 2318 5; S0 2368 5 petrified-giants,rift-east,frost-ember-edge,citadel; M0 2427 5; L0 2489 -5;"
+               + "C0 2549 -6; D1 2588 5; D0 2653 -5; M2 2694 5; F0 2743 6; S0 2787 -5 citadel,ember-edge; C2 2831 5; D2 2859 -5",
+         "D0 1627 -5; S0 1659 5 verdant-foot,citadel; M2 1703 -5; C1 1741 5; L0 1799 5; D1 1833 -5; C0 1884 5; D2 1989 -5; S0 1996 5 channel-bridge,citadel; F0 2048 -6; M0 2091 5; P0 2137 9;"
+               + "D0 2186 -5; L0 2202 -5; C2 2247 5; S0 2299 5 fallen-bastion,rock-crack,citadel; D1 2331 -5; M1 2374 5; C2 2408 -6; S0 2436 -5 rift-south,citadel; L0 2457 5; D2 2519 -5; C1 2587 6;"
+               + "M2 2629 -5; D0 2667 5; F0 2708 -6; D1 2751 5; S0 2782 -5 citadel,verdant-edge; C0 2822 5; L0 2851 5"};
 
    static {
       List<Camp> camps = new ArrayList<>();
@@ -71,9 +92,10 @@ public final class Camps {
             int r = INNER[i];
             add(camps, ROUTES[route] + "-" + INNER_NAMES[i], r, Terrain.routeAngle(route, r), false, route, INNER_SIZES[i]);
          }
-         for (int r : SIGN_AT) {
-            double a = Terrain.routeAngle(route, r);
-            signs.add(new Sign((int) Math.round(r * Math.cos(a)), (int) Math.round(r * Math.sin(a)), route));
+         for (String row : ROADSIDE[route].split(";")) {
+            String[] w = row.trim().split(" ");
+            int[] at = Waste.beside(route, Integer.parseInt(w[1]), Integer.parseInt(w[2]));
+            signs.add(new Sign(at[0], at[1], route, w[0].charAt(0), w[0].charAt(1) - '0', w.length > 3 ? List.of(w[3].split(",")) : List.of()));
          }
       }
       ALL = List.copyOf(camps);
@@ -119,7 +141,7 @@ public final class Camps {
       return size == Size.EDGE || size == Size.FOOT;
    }
 
-   /** True within `reach` blocks of a camp's build or a signpost. */
+   /** True within `reach` blocks of a camp's build, or beside something that stands by a road. */
    static boolean near(int x, int z, int reach) {
       for (Camp camp : ALL) {
          // the reaches were chosen for the old 5-block pad: a built camp covers more ground

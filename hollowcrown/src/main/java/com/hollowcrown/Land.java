@@ -128,12 +128,19 @@ public final class Land {
     * stones still show to follow it. False where this column is left to the land.
     */
    static boolean road(Sink s, int x, int z, int top, double way, double u, boolean waste) {
-      double half = 2.4 + 0.5 * Terrain.noise(x / 31.0, z / 31.0, 158);
+      if (waste) {
+         int stone = wasteRoad(x, z, way, u);
+         if (stone != 0) {
+            s.set(x, top, z, stone);
+         }
+         return stone != 0;
+      }
+      double half = roadHalf(x, z);
       if (way > half + 1) {
          return false;
       }
-      double state = Terrain.noise(x / 48.0, z / 48.0, 159) + 0.25 * Terrain.noise(x / 9.0, z / 9.0, 167);
-      int whole = waste ? Mat.COBBLE : Mat.MOSSY_BRICKS;
+      double state = roadState(x, z);
+      int whole = Mat.MOSSY_BRICKS;
       if (way > half) {
          // kerbstones
          if (u < (state > 0.05 ? 0.75 : state > -0.4 ? 0.35 : 0.12)) {
@@ -155,6 +162,41 @@ public final class Land {
       }
       s.set(x, top, z, mat);
       return true;
+   }
+
+   /** Half the paved width of the old stone road here, without its kerbs. */
+   static double roadHalf(int x, int z) {
+      return 2.4 + 0.5 * Terrain.noise(x / 31.0, z / 31.0, 158);
+   }
+
+   /** How well the road has lasted here: above 0.05 paved, above -0.4 cracked and sunken, below that drifted over. */
+   static double roadState(int x, int z) {
+      return Terrain.noise(x / 48.0, z / 48.0, 159) + 0.25 * Terrain.noise(x / 9.0, z / 9.0, 167);
+   }
+
+   /**
+    * The stone of the Greywaste's road in this column, or 0 where the ash has it. The ash lies across it in tongues,
+    * the stones change in patches, and the dark kerbs outlast the paving, so two lines always lead on.
+    */
+   private static int wasteRoad(int x, int z, double way, double u) {
+      double half = roadHalf(x, z);
+      if (way > half + 1) {
+         return 0;
+      }
+      double state = roadState(x, z);
+      if (way > half) {
+         double run = Terrain.noise(x / 6.0, z / 6.0, 1301) + 0.5 * (u - 0.5);
+         return run > (state > 0.05 ? -0.38 : state > -0.4 ? -0.22 : -0.26) ? run > 0.42 ? Mat.DEEPSLATE : Mat.COBBLED_DEEPSLATE : 0;
+      }
+      double tongue = Terrain.noise(x / 9.0, z / 4.5, 1302) + 0.35 * (u - 0.5);
+      if (tongue > (state > 0.05 ? 0.62 : state > -0.4 ? 0.28 : 0.15)) {
+         return 0;
+      }
+      double patch = Terrain.noise(x / 4.0, z / 4.0, 1303) + 0.9 * (u - 0.5);
+      if (state > 0.05) {
+         return patch > 0.42 ? Mat.ANDESITE : patch > -0.3 ? Mat.STONE_BRICKS : patch > -0.52 ? Mat.CRACKED_BRICKS : Mat.COBBLE;
+      }
+      return patch > 0.4 ? Mat.GRAVEL : patch > 0.12 ? Mat.COBBLE : patch > -0.18 ? Mat.STONE_BRICKS : patch > -0.45 ? Mat.CRACKED_BRICKS : Mat.TUFF;
    }
 
    // ---- the Greywaste ----
