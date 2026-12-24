@@ -64,7 +64,9 @@ import org.lwjgl.opengl.GL30;
  * <li>PAINTED, with a shader pack: Iris leaves out every shader it does not know, so ours would show nothing. Before the
  * world is drawn, our shader paints each sheet flat into a picture; the sheets are then drawn as ordinary particles
  * wearing that picture, which every pack can light and fog in its own way. Nothing is left to the colour of single
- * points, which some packs (Complementary) do not blend.</li>
+ * points, which some packs (Complementary) do not blend. Last the wall's dark heart is drawn once more into the depth
+ * alone: packs add their haze and light shafts afterwards by how far off the depth says things are, and without the wall
+ * in it they drew the outlines of the trees behind (owner, 2026-12-24: "Hide them").</li>
  * <li>PLAIN, when our shader is missing or broken: the same sheets with a still picture made once.</li>
  * </ul>
  * Each hunter sees the nine-second opening once in a world: it waits until they stand in sight of the wall.
@@ -83,6 +85,12 @@ public final class FogRender {
    private static ShaderInstance shader;
    private static boolean noiseMade, stillMade;
    private static RenderTarget painted;
+   /** The dark heart's own strip, only where it is solid: what goes into the depth under a shader pack. */
+   private static RenderTarget solid;
+   /** The dark heart's place in FogSheets.LAYERS: the one layer that hides all behind it. */
+   private static final int HEART = 2;
+   /** Tests: leaves the wall out of a shader pack's depth, as it was before 2026-12-24, to compare pictures and frame times. */
+   private static final boolean NO_DEPTH = Boolean.getBoolean("hollowcrown.fog.nodepth");
    /** The view the picture was painted for this frame; null when there is none. */
    private static FogSheets.View paintedView;
    private static BooleanSupplier pack;
@@ -586,6 +594,9 @@ public final class FogRender {
             draw(buffer);
          }
       });
+      if (!NO_DEPTH) {
+         heart(mc, view);
+      }
       RenderSystem.enableCull();
       RenderSystem.depthMask(true);
       RenderSystem.enableDepthTest();
@@ -594,6 +605,37 @@ public final class FogRender {
       RenderSystem.restoreProjectionMatrix();
       mc.getMainRenderTarget().bindWrite(true);
       paintedView = view;
+   }
+
+   /**
+    * Paints the dark heart once more, whole and without holes under its torn top, and nothing where it is thinner than
+    * half: the top and the ends keep their soft look. As it opens, only what is still nearly solid counts.
+    */
+   private static void heart(Minecraft mc, FogSheets.View view) {
+      if (solid == null) {
+         solid = new TextureTarget(PAINT_WIDE, PAINT_BAND, false, Minecraft.ON_OSX);
+         solid.setClearColor(0.0F, 0.0F, 0.0F, 0.0F);
+         solid.setFilterMode(GL11.GL_LINEAR);
+      }
+      solid.clear(Minecraft.ON_OSX);
+      solid.bindWrite(true);
+      float filled = 0.25F * (1.0F - FogSheets.smooth(0.0, 1.0, view.open));
+      set("Cut", 0.5F + 0.4F * FogSheets.smooth(0.0, 1.2, view.open));
+      each(mc.level, view, (band, flat, settings, shape) -> {
+         if (band == HEART && settings.test((name, v) -> {
+            if (name.equals("Shape")) {
+               set(name, v[0], v[1], v[2] + filled, v[3]);
+            } else {
+               set(name, v);
+            }
+         })) {
+            BufferBuilder buffer = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
+            shape.accept((x, y, z, along, up, far, edge, column, row) -> buffer
+                  .addVertex(2.0F * column / FogSheets.COLUMNS - 1.0F, 2.0F * FogSheets.band(false, row, up) - 1.0F, 0.0F)
+                  .setUv(along, up).setColor(far, edge, 1.0F, 1.0F));
+            draw(buffer);
+         }
+      });
    }
 
    /** The sheets as particles wearing the painted picture, in one go. */
@@ -614,6 +656,23 @@ public final class FogRender {
          }
       });
       draw(buffer);
+      // the storm within meets the land, not the wall: close by, the land's depth is kept for it first, or the wall stays out
+      if (!NO_DEPTH && within <= 0.995F && (within <= 0.004F || FogInside.keepLand(mc.getMainRenderTarget()))) {
+         RenderSystem.setShaderTexture(0, solid.getColorTextureId());
+         RenderSystem.colorMask(false, false, false, false);
+         RenderSystem.depthMask(true);
+         BufferBuilder unseen = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.PARTICLE);
+         each(mc.level, view, (band, flat, settings, shape) -> {
+            if (band == HEART && settings.test((name, v) -> { })) {
+               shape.accept((x, y, z, along, up, far, edge, column, row) -> unseen.addVertex(x, y, z)
+                     .setUv((float) column / FogSheets.COLUMNS, Mth.clamp(FogSheets.band(false, row, up), inset, 1.0F - inset))
+                     .setColor(1.0F, 1.0F, 1.0F, 1.0F).setLight(LightTexture.FULL_SKY));
+            }
+         });
+         draw(unseen);
+         RenderSystem.depthMask(false);
+         RenderSystem.colorMask(true, true, true, true);
+      }
       mc.gameRenderer.lightTexture().turnOffLightLayer();
    }
 

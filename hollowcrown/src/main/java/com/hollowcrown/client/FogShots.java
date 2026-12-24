@@ -56,12 +56,14 @@ public final class FogShots {
    // yaw: 0 looks south (+z), 90 west (towards the centre from here), -90 east (outwards); pitch below 0 looks UP
    private static final Step[] LOOKS = {
          new Step("out-150", 3170, 0, 4, 90, -14, DAY, 400, null),
+         new Step("out-50", 3070, 0, 2, 90, -8, DAY, 300, null),
          new Step("out-30", 3050, 0, 2, 90, -14, DAY, 300, null),
          new Step("out-along", 3110, -60, 10, 40, -10, DAY, 300, null),
          new Step("out-hill", 3190, 0, 70, 70, 0, DAY, 300, null),
          new Step("above", 3130, 0, 300, 90, 40, DAY, 300, null),
          new Step("dusk", 3130, 0, 4, 90, -14, DUSK, 160, null),
          new Step("night", 3130, 0, 4, 90, -14, NIGHT, 160, null),
+         new Step("night-50", 3070, 0, 2, 90, -8, NIGHT, 160, null),
          new Step("night-30", 3050, 0, 2, 90, -14, NIGHT, 160, null),
          new Step("within", 3000, 0, 2, 90, 0, DAY, 160, null),
          new Step("ash-150", 2850, 0, 3, -90, -12, DAY, 400, null)};

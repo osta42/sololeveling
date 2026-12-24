@@ -38,7 +38,16 @@ at all under a pack.** Complementary also does not blend the colour of single po
 - Pictures: `docs/shots/hollow-crown/outer-lands/fog-wall/preview-*.jpg`. More: `bash hollowcrown/tools/fog-preview.sh` (seconds, no game).
 
 ## Checked in the game (2026-12-24)
-With no pack and with Complementary Reimagined: looks, the opening at 1 to 9 seconds, thrown back without harm, the opening held while far off or looking away, walking in and through, still open after death, shut again when restored, seen from 400 blocks. The ground mist's hard steps outside are gone (its height is averaged, and it fades where seen edge-on). Known look: with a pack on, big clouds cut in front of the wall's top. Seen with Complementary Unbound, 50 blocks off by day: trees behind the wall show through it faintly; without a pack they do not. Left as it is for now (owner to say); to close it, make the painted sheets denser in `FogRender.onFrame`.
+With no pack and with Complementary Reimagined: looks, the opening at 1 to 9 seconds, thrown back without harm, the opening held while far off or looking away, walking in and through, still open after death, shut again when restored, seen from 400 blocks. The ground mist's hard steps outside are gone (its height is averaged, and it fades where seen edge-on). Known look: with a pack on, big clouds cut in front of the wall's top. Seen with Complementary Unbound, 50 blocks off by day: trees behind the wall show through it faintly; without a pack they do not. The owner on 2026-12-24: "Hide them"; see the next section.
+
+## Trees behind the wall under shader packs (owner, 2026-12-24: "Hide them")
+**Built and compiled as Hollow Crown 0.17.1; not yet seen in the game** (test T8 in `docs/TEST-QUEUE.md`).
+- **Cause, read from the code of the packs and of the wall:** not a thin wall. The painted dark heart is already fully solid at that distance. Complementary adds its light shafts after everything is drawn, by the depth picture, and the wall never wrote itself into that picture. So the shafts were cut off at the trees behind and drew their outlines on top of the wall. Unbound and Reimagined share this code and differ only in their settings. Bliss also works its fog out by depth.
+- **The fix (`FogRender.heart`, end of `FogRender.wear`):** the dark heart is drawn once more, into the depth alone, where it is at least half solid; under its torn top its small holes count as closed. Its colours are untouched. Without a pack nothing changes: that way always wrote the depth.
+- **Opening:** the limit rises from half to nine tenths solid in the first 1.2 seconds, so whatever turns see-through no longer counts and the land behind comes into view as before.
+- **Within 12 blocks of the wall** the land's own depth is kept for the storm inside, as without a pack. Where that copy fails, the wall stays out of the depth there.
+- `-Dhollowcrown.fog.nodepth=true` gives the old way, for pictures and frame times before and after.
+- Can change with it, to look for in the test: rain, clouds and far fog now stop at the wall, no longer behind it.
 
 ## Still to do, in the game
 1. `_JAVA_OPTIONS="-Dhollowcrown.fogshots.sets=looks,opening,rules,system,far" bash hollowcrown/tools/test-game.sh :hollowcrown:runFogShotsClient`:

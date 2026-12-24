@@ -220,11 +220,12 @@ public final class FogInside {
       RenderSystem.applyModelViewMatrix();
    }
 
-   /** Called by FogRender before the wall writes itself into the depth picture. */
-   static void keepLand(RenderTarget main) {
+   /** Called by FogRender before the wall writes itself into the depth picture. False when the land could not be kept. */
+   static boolean keepLand(RenderTarget main) {
       int bound = GlStateManager.getBoundFramebuffer();
       kept = copyDepth(main);
       GlStateManager._glBindFramebuffer(org.lwjgl.opengl.GL30.GL_FRAMEBUFFER, bound);
+      return kept;
    }
 
    /** False when this graphics card or a shader pack's depth will not be copied: the sheets then cut into the land as they did. */
