@@ -2,5 +2,8 @@
   "entity.solo_leveling.f05_traybearer": "Traybearer",
   "entity.solo_leveling.f05_drawn": "Drawn",
   "entity.solo_leveling.f05_vigil": "Vigil",
-  "entity.solo_leveling.f05_mortician": "The Mortician"
+  "entity.solo_leveling.f05_mortician": "The Mortician",
+  "floor05.twist": "Grave Hush",
+  "floor05.twist.desc": "Hunters heal only half as much until the Mortician's cabinet is broken.",
+  "floor05.lifted": "The Grave Hush is lifted."
 }

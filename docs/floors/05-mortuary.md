@@ -290,7 +290,7 @@ Files: `Floor05` (plan, blocks, views, events), `Floor05Tower` (all measures and
 
 **Left out**
 - *The car coming down after the win.* The base has no place for it yet (`Ride`, `Floors.deepen`). Until then the lower gate opens after the win, and whoever steps into it stands on the landing again, before the car.
-- *Music*, and the lamp growing brighter once the Hush is lifted.
+- *Music*, and the lamp growing brighter once the Hush is lifted. A line of words says it instead: "The Grave Hush is lifted."
 - In phase two no drawer front catches a shot from above: a clang and sparks say that it did a quarter.
 
 **Different from the plan**
@@ -302,6 +302,8 @@ Files: `Floor05` (plan, blocks, views, events), `Floor05Tower` (all measures and
 - A hunter who has been on the washing floor and goes back into the porters' passage is set before its door again.
 - The floor has rings and one cross of dark joints; joints at every hour looked untidy.
 - The garrison's places, as degrees clockwise from the south: 62 and 66, 130 and 140, 202 and 212 on the walk; 310 and 318 on the floor.
+
+**Grave Hush is this floor's own twist** (`ownTwist()`): healing is halved in `Floor05.onHeal`, not in `tick`, since only the heal event can take half of a heal. The floor menu says how to lift it.
 
 **Being shut in a drawer always ends:** after 100 ticks, 6 blows inside or 2 outside; when the Mortician falls, the floor is won, or the hunter dies, leaves or logs out. Should all of that fail, a look every second lets out anyone lying in a cell no fight is keeping shut.
 

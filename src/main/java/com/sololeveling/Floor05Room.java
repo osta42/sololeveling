@@ -447,6 +447,15 @@ final class Floor05Room {
       }
    }
 
+   /** The base has set this one back after a fall and taken its price: it is not taken twice. */
+   void setBack(ServerPlayer player) {
+      Steps s = this.steps.get(player.getUUID());
+      if (s != null) {
+         s.ground = null;
+         s.last = player.position();
+      }
+   }
+
    private void put(ServerPlayer player, double x, double y, double z, float yaw) {
       Vec3 at = this.stage.world(x, y, z);
       player.teleportTo(this.level, at.x, at.y, at.z, yaw, player.getXRot());
@@ -825,6 +834,9 @@ final class Floor05Room {
 
    private void breakCabinet() {
       this.cabinetLeft = 0;
+      if (!this.over) {
+         this.stage.say("lifted");
+      }
       if (this.cabinet == null) {
          return;
       }

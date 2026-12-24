@@ -517,6 +517,20 @@ public final class Floor05Tower {
       return new int[] {(int)Math.round(x(t, 43)), (int)Math.round(z(t, 43))};
    }
 
+   /** Inside one of the cells hunters are shut in. */
+   static boolean inCell(double x, double y, double z) {
+      if (y < -0.5 || y > 1.0) {
+         return false;
+      }
+      for (int hour : HOURS) {
+         int[] at = cell(hour);
+         if (Math.abs(x - at[0]) < 0.8 && Math.abs(z - at[1]) < 0.8) {
+            return true;
+         }
+      }
+      return false;
+   }
+
    private void king() {
       for (int x = -7; x <= 7; x++) {
          for (int z = -46; z <= -34; z++) {

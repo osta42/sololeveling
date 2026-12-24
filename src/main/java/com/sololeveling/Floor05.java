@@ -78,6 +78,32 @@ public final class Floor05 extends FloorPlan {
       return 0.15F;
    }
 
+   /** Not the bed of a drawer: whoever falls later must not be set back into one. */
+   @Override
+   protected boolean safe(double x, double y, double z) {
+      return !Floor05Tower.inCell(x, y, z);
+   }
+
+   @Override
+   protected void fell(FloorStage stage, ServerPlayer player) {
+      Floor05Room room = Floor05Room.of(stage);
+      if (room != null) {
+         room.setBack(player);
+      }
+   }
+
+   /** Grave Hush, but with a cause that can be put out: {@link #onHeal}. */
+   @Override
+   public boolean ownTwist() {
+      return true;
+   }
+
+   /** Bodies fall from the wall to a place far from it, long drawers cross the floor and tags fly by themselves. */
+   @Override
+   public double reach(String shape) {
+      return shape.equals("drop") ? 48.0 : shape.startsWith("tag_") ? 34.0 : shape.equals("long") ? 28.0 : super.reach(shape);
+   }
+
    @Override
    protected void build(FloorCanvas c) {
       Floor05Tower.build().forEach((key, kind) -> {
@@ -230,13 +256,13 @@ public final class Floor05 extends FloorPlan {
       }
    }
 
-   /** Grave Hush has a cause here: with the Vigils gone and the cabinet broken, healing is whole again. */
+   /** Grave Hush has a cause here: once the Vigils are gone and the cabinet is broken, healing is whole again. */
    @SubscribeEvent(priority = EventPriority.LOWEST)
    public static void onHeal(LivingHealEvent event) {
-      if (event.getEntity() instanceof ServerPlayer player && here(player) && SpireTwists.on(player) == SpireTwists.Twist.GRAVE_HUSH) {
+      if (event.getEntity() instanceof ServerPlayer player && here(player)) {
          Floor05Room room = Floor05Room.with(player);
-         if (room != null && !room.hushed()) {
-            event.setAmount(event.getAmount() / SpireTwists.HEAL_FACTOR);
+         if (room != null && room.hushed()) {
+            event.setAmount(event.getAmount() * SpireTwists.HEAL_FACTOR);
          }
       }
    }
