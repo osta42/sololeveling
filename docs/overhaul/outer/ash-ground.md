@@ -40,6 +40,14 @@ A face two blocks high or more shows the beds of its land (`BEDS`), and so does 
 
 **Not checked: the game itself.** Game tests were on hold (the owner was playing). The block behaviour above is therefore written and compiled but not tried, and the models and drops only checked as valid files. A ready test lies in the sessions' shared notes, `ash-ground-AshTry.java.txt`: put it in the source folder as `AshTry.java`, add `NeoForge.EVENT_BUS.addListener(AshTry::run);` after `AshLayers.init(modBus);`, start any world and read the `[ash try]` lines. Take it out again afterwards.
 
+**Still to test, when the owner allows tests again**
+- A full mod compile with `ash-land` merged. The last one was before the final ground; since then only the ground code itself was compiled.
+- In the game: all three loose ashes and whole pale ash (textures, four turns, item icons, names, creative tab).
+- Drops by layer, piling up by hand, the shovel, falling away with the block below, another block taking a layer's place, monsters appearing on slopes.
+- The new sky, fog and grass colours; the look with shader packs, above all shadows on steps of an eighth.
+- The seam at the fog wall (`Fill.ashEdge`) and at the dying forest, on real chunks.
+- The ground together with trees, roads, places and camps; time per chunk in the game against 0.13.0.
+
 ## For the lead
 - Merge `ash-land` first (above).
 - `Land.Ground` rounds away the exact heights it works out, and `WasteGround.layers` asks for them again. Keeping them there (`double[]` beside `y`) would save a height a column.
