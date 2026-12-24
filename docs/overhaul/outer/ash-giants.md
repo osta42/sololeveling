@@ -43,7 +43,7 @@ Take the height from the ground there.
 
 ## Checked
 - The mod compiles with the final code.
-- Three rounds of pictures without the game, the last on `ash-land`'s first relief (commit 3de1aa9) with loose trees and boulders kept out of the site: the outline from the road, the great root and the trunk's inside looked right, and roots and feet met the ground in every view.
+- Four rounds of pictures without the game, the last on `ash-land`'s first relief (commit 3de1aa9) with loose trees and boulders kept out of the site: the outline from the road, the great root and the trunk's inside looked right, and roots and feet met the ground in every view.
 - Pictures are in `docs/shots/hollow-crown/outer-lands/ash-giants/`. **They show the build one round before the final code.**
 
 ## Not looked at or tested (the owner stopped all testing on 2026-12-23)
