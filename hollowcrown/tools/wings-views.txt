@@ -1,0 +1,42 @@
+# name x y z yaw pitch [sun: n and w light the north or west side]: gatehouse, entrance hall, wings, range, rear blocks, garden
+gate-far 0 150 190 180 2
+gate-front 0 134 156 180 0
+gate-close 6 125 138 170 -10
+gate-up -7 123 131 200 -35
+gate-34 34 142 158 155 6
+gate-roof 26 172 140 150 25
+gate-north 0 150 84 0 6 n
+gate-west -34 130 128 -120 -4 w
+hall-south 0 140 82 180 -4
+hall-close 6 128 62 172 -20
+hall-roof 34 180 70 142 12
+hall-inside 0 124 90 180 -6
+court-west 18 134 70 95 -4
+court-east -18 134 70 -95 -4 w
+wingw-far -130 160 40 -88 8 w
+wingw-mid -100 146 34 -84 4 w
+wingw-close -76 132 24 -84 -8 w
+wingw-b -98 138 62 -90 0 w
+wingw-c -86 134 96 -110 -2 w
+winge-far 130 165 40 88 10
+winge-mid 102 146 28 86 4
+winge-b 100 138 62 90 0
+winge-close 72 130 22 95 -14
+winge-roof 92 176 30 92 22
+range-north 0 136 78 0 -2 n
+range-roof 14 160 80 -8 18 n
+range-south 40 140 132 140 4
+rear-nw -84 150 -60 -40 2 w
+rear-nw-close -62 134 -26 -80 -8 w
+rear-ne 84 150 -60 40 2
+rear-ne-close 62 134 -26 90 -8
+rear-n -38 150 -82 0 6 n
+rear-n2 40 150 -72 0 4 n
+trans-n 32 160 -44 0 8 n
+garden 104 140 128 130 10
+garden-close 88 126 122 135 -4
+garden-top 96 162 126 134 38
+garden-door 70 124 128 180 -6
+garden-west 48 134 122 -130 8 w
+garden-in 70 123 110 180 -20
+range-east 40 126 112 125 0

@@ -179,5 +179,6 @@ final class Crag {
          return;
       }
       Courtyard.column(chunk, x, z);
+      CitadelWings.courtFace(chunk, x, z);
    }
 }
