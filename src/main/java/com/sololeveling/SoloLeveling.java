@@ -107,6 +107,7 @@ public class SoloLeveling {
       Ores.init();
       Hunts.init();
       Affixes.init();
+      FloorBlocks.load();
       Refinery.BLOCKS.register(modBus);
       ModItems.ITEMS.register(modBus);
       SystemLoot.init(modBus);
@@ -214,6 +215,15 @@ public class SoloLeveling {
                   c.getSource().sendSuccess(() -> Component.literal(ok ? "Left the floor" : "Not on a floor"), true);
                   return ok ? 1 : 0;
                }))))
+            // play tests: /system spire stats lists what holds the floor the caller stands on
+            .then(Commands.literal("spire").then(Commands.literal("stats").executes(c -> {
+               java.util.List<String> lines = Floors.stats(c.getSource().getPlayerOrException());
+               if (lines.isEmpty()) {
+                  c.getSource().sendFailure(Component.literal("Nothing is left alive on this floor, or you are not on one"));
+               }
+               lines.forEach(line -> c.getSource().sendSuccess(() -> Component.literal(line), false));
+               return lines.size();
+            })))
             .then(Commands.literal("spire").then(Commands.literal("floor").then(Commands.argument("target", EntityArgument.player())
                .then(Commands.argument("cleared", com.mojang.brigadier.arguments.IntegerArgumentType.integer(0, Floors.FLOORS)).executes(c -> {
                   ServerPlayer player = EntityArgument.getPlayer(c, "target");

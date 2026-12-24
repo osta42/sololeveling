@@ -278,10 +278,25 @@ public final class FogSheets {
       flat(v, s, MIST_COLOUR, 0.8F * strength(v.open), sheet == 0 ? 2.5F : 1.5F, sheet == 0 ? 1.6F : -1.1F, 0.2F + sheet * 0.43F, 0);
       if (sink != null) {
          float raise = sheet == 0 ? 0.9F : 1.4F, climb = sheet == 0 ? 0.8F : 2.6F, weight = sheet == 0 ? 1.0F : 0.8F;
+         double[][] high = new double[COLUMNS + 1][MIST_OUT.length], lean = new double[COLUMNS + 1][MIST_OUT.length];
+         for (int c = 0; c <= COLUMNS; c++) {
+            for (int r = 0; r < MIST_OUT.length; r++) {
+               // the mean of three places five blocks apart: mist flows over a step in the ground, it does not copy it
+               double a = v.angle + v.offset(c) / RING, radius = face + sign * MIST_OUT[r], by = 5 / RING;
+               int slot = (outer ? 0 : 8) + r;
+               double before = ground.at(slot, radius * Math.cos(a - by), radius * Math.sin(a - by)), after = ground.at(slot, radius * Math.cos(a + by), radius * Math.sin(a + by));
+               high[c][r] = (before + ground.at(slot, radius * Math.cos(a), radius * Math.sin(a)) + after) / 3 + raise + climb * (1 - r / 4.0F) * (1 - r / 4.0F);
+               lean[c][r] = (after - before) / 10;
+            }
+         }
          quads(MIST_OUT.length, COLUMNS, (c, r) -> {
-            double a = v.angle + v.offset(c) / RING, radius = face + sign * MIST_OUT[r], x = radius * Math.cos(a), z = radius * Math.sin(a);
-            double d = Math.hypot(x - v.camX, z - v.camZ);
-            put(v, sink, radius, a, ground.at((outer ? 0 : 8) + r, x, z) + raise + climb * (1 - r / 4.0F) * (1 - r / 4.0F), (float) (a * RING), (float) radius, MIST_EDGE[r] * weight * (1 - smooth(MIST * 0.5, MIST, d)), c, r);
+            double a = v.angle + v.offset(c) / RING, cos = Math.cos(a), sin = Math.sin(a), radius = face + sign * MIST_OUT[r], y = high[c][r];
+            double dx = v.camX - radius * cos, dy = v.camY - y, dz = v.camZ - radius * sin, d = Math.hypot(dx, dz);
+            // seen along its surface a sheet would end in a hard rim, so there it is not
+            int r0 = Math.max(0, r - 1), r1 = Math.min(MIST_OUT.length - 1, r + 1);
+            double out = (high[c][r1] - high[c][r0]) / (sign * (MIST_OUT[r1] - MIST_OUT[r0])), along = lean[c][r];
+            double facing = Math.abs(dy - out * (dx * cos + dz * sin) - along * (dz * cos - dx * sin)) / Math.sqrt((1 + out * out + along * along) * (d * d + dy * dy) + 1.0E-6);
+            put(v, sink, radius, a, y, (float) (a * RING), (float) radius, MIST_EDGE[r] * weight * smooth(0, 0.08, facing) * (1 - smooth(MIST * 0.5, MIST, d)), c, r);
          });
       }
       return true;

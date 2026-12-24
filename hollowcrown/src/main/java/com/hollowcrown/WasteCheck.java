@@ -121,6 +121,8 @@ public final class WasteCheck {
             next();
          } else if (part <= companies + 7) {
             land(level, part - companies - 2);
+         } else if (part == companies + 8) {
+            sun(level);
          } else {
             wanderer(level);
          }
@@ -284,7 +286,7 @@ public final class WasteCheck {
          for (Entity e : up) {
             // not in a wall, not sunk or fallen, not burning
             LivingEntity body = (LivingEntity) e;
-            boolean block = e.isInWall() || !level.noCollision(e, e.getBoundingBox().deflate(0.05)), fire = e.isOnFire() && e.getType() != net.minecraft.world.entity.EntityType.BLAZE;
+            boolean block = !id(e).equals("graveyard:reaper") /* it drifts through walls by nature */ && (e.isInWall() || !level.noCollision(e, e.getBoundingBox().deflate(0.05))), fire = e.isOnFire() && e.getType() != net.minecraft.world.entity.EntityType.BLAZE;
             String hot = hot(level, e);
             if (!e.isAlive() || block || fire || !hot.isEmpty() || body.getHealth() < body.getMaxHealth()) {
                ok = false;
@@ -301,15 +303,15 @@ public final class WasteCheck {
             say("   " + c.site() + ": a second company stood up at once");
             next();
          }
-      } else if (t == 90) {
-         // some of the pack's great ones do not die of one blow
+      } else if (t >= 90 && t < 600 && t % 20 == 10 && WasteHostiles.standing(level, c).stream().anyMatch(e -> !e.getTags().contains(WasteHostiles.FALLEN))) {
+         // some of the pack's great ones do not die of one blow, and one gets up again until it is burnt
          for (Entity e : WasteHostiles.standing(level, c)) {
-            if (e.isAlive()) {
-               say("   " + id(e) + " outlived a killing blow");
+            if (!e.getTags().contains(WasteHostiles.FALLEN)) {
+               say("   " + id(e) + (e.isAlive() ? " outlived a killing blow" : " lies there, but may rise again"));
                e.kill();
             }
          }
-      } else if (t >= 74 && (t >= 600 || WasteHostiles.standing(level, c).isEmpty() && settledFor(level, c))) {
+      } else if (t >= 74 && (t >= 600 || WasteHostiles.standing(level, c).isEmpty() && (WasteHostiles.cleared(hunter) >> c.id() & 1) != 0)) {
          WasteHostiles.visit(level, hunter);
          boolean ok = (WasteHostiles.cleared(hunter) >> c.id() & 1) != 0 && WasteHostiles.standing(level, c).isEmpty();
          gone += ok ? 1 : 0;
@@ -320,11 +322,6 @@ public final class WasteCheck {
       }
    }
 
-   /** The clearing comes up to a second after the last body is gone. */
-   private static boolean settledFor(ServerLevel level, WasteHostiles.Company c) {
-      return (WasteHostiles.cleared(hunter) >> c.id() & 1) != 0 || t >= 160;
-   }
-
    /** The middle of a wide stretch of each land. */
    private static final int[][] OPEN = {{2250, 420}, {2050, -620}, {-520, -2330}, {-1800, -1150}, {2300, 1380}, {1800, 830}};
 
@@ -333,6 +330,8 @@ public final class WasteCheck {
       if (t == 0) {
          go(level, at[0], at[1], 5);
       } else if (t == 25) {
+         // the hunter has stood here a second or two: the land may have sent something already
+         level.getEntities((Entity) null, hunter.getBoundingBox().inflate(200), e -> e.getTags().contains(WasteHostiles.LIFE_TAG)).forEach(Entity::discard);
          int meetings = 0, creatures = 0, astray = 0;
          for (int i = 0; i < 400 && meetings < 12; i++) {
             BlockPos p = WasteHostiles.wild(level, hunter, level.random);
@@ -347,7 +346,7 @@ public final class WasteCheck {
          boolean natural = EventHooks.getPotentialSpawns(level, MobCategory.MONSTER, hunter.blockPosition(), level.getBiome(hunter.blockPosition()).value().getMobSettings().getMobs(MobCategory.MONSTER)).isEmpty();
          BlockPos deep = hunter.blockPosition().atY(30);
          boolean below = !EventHooks.getPotentialSpawns(level, MobCategory.MONSTER, deep, level.getBiome(deep).value().getMobSettings().getMobs(MobCategory.MONSTER)).isEmpty();
-         check(meetings == 12 && creatures == up.size() && astray == 0 && natural && below, "land " + kind + ": " + meetings + " meetings, " + creatures + " creatures, astray " + astray + ", the game's own list empty above ground " + natural);
+         check(meetings == 12 && creatures == up.size() && astray == 0 && natural && below, "land " + kind + ": " + meetings + " meetings, " + creatures + " creatures, " + up.size() + " of them there, astray " + astray + ", the game's own list empty above ground " + natural + ", life below " + below);
          up.forEach(Entity::discard);
          Entity elite = null;
          for (int i = 0; i < 200 && elite == null; i++) {
@@ -362,6 +361,48 @@ public final class WasteCheck {
          }
          long rest = WasteHostiles.State.of(level).eliteBack[kind] - level.getGameTime();
          check(ok && rest == WasteHostiles.ELITE_REST && WasteHostiles.elite(level, p) == null, "land " + kind + ": its elite stands once, and rests " + rest + " ticks after its death");
+         next();
+      }
+   }
+
+   /** Every kind that is set in the Greywaste stands three seconds under a clear noon sky: none may burn, be hurt or vanish. */
+   private static void sun(ServerLevel level) {
+      int[] at = OPEN[Waste.FLATS];
+      if (t == 0) {
+         level.setDayTime(6000);
+         level.setWeatherParameters(24000, 0, false, false);
+         go(level, at[0], at[1], 5);
+      } else if (t == 25) {
+         java.util.Map<String, WasteHostiles.Who> kinds = new java.util.TreeMap<>();
+         WasteHostiles.COMPANIES.forEach(c -> List.of(c.mobs()).forEach(w -> kinds.put(w.id(), w)));
+         WasteHostiles.LIFE.values().forEach(packs -> packs.forEach(p -> kinds.put(p.who().id(), p.who())));
+         List.of(WasteHostiles.ELITES).forEach(w -> kinds.put(w.id(), w));
+         kinds.put(WasteWanderer.BOSS.id(), WasteWanderer.BOSS);
+         int i = 0;
+         for (WasteHostiles.Who who : kinds.values()) {
+            int x = at[0] + (i % 7 - 3) * 10, z = at[1] + (i / 7 - 3) * 10;
+            i++;
+            Entity mob = WasteHostiles.create(level, who);
+            if (mob instanceof net.minecraft.world.entity.Mob m) {
+               m.moveTo(x + 0.5, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) + 0.1, z + 0.5, 0, 0);
+               if (WasteHostiles.enter(level, m, who, WasteHostiles.LIFE_TAG, true)) {
+                  m.setNoAi(true); // they would fight each other
+                  STOOD.put(m, (double) m.getMaxHealth());
+               }
+            }
+         }
+         check(STOOD.size() == kinds.size(), STOOD.size() + " of " + kinds.size() + " kinds stand under the noon sky; day " + level.isDay() + ", rain " + level.isRaining());
+      } else if (t == 85) {
+         int bad = 0;
+         for (Entity e : STOOD.keySet()) {
+            boolean burns = e.isOnFire() && e.getType() != net.minecraft.world.entity.EntityType.BLAZE;
+            if (e.isRemoved() || !e.isAlive() || burns) {
+               bad++;
+               say("   " + id(e) + (e.isRemoved() ? " is gone" : !e.isAlive() ? " is dead" : " burns") + String.format(", health %.0f of %.0f", ((LivingEntity) e).getHealth(), ((LivingEntity) e).getMaxHealth()));
+            }
+         }
+         check(bad == 0, bad + " of " + STOOD.size() + " kinds burn or vanish by day");
+         List.copyOf(STOOD.keySet()).forEach(Entity::discard);
          next();
       }
    }
@@ -403,7 +444,7 @@ public final class WasteCheck {
          say(String.format("   put %.0f off its round: inside its leash, it walks back by itself", WasteWanderer.nearest(body.getX(), body.getZ())[1]));
          body.moveTo(body.getX() + 95, body.getY(), body.getZ());
       } else if (t == 490) {
-         check(body != null && WasteWanderer.nearest(body.getX(), body.getZ())[1] < 20 && ((LivingEntity) body).getHealth() < 40, "lured past its leash it is back on its round, still hurt" + (body == null ? " (gone)" : String.format(", %.0f off", WasteWanderer.nearest(body.getX(), body.getZ())[1])));
+         check(body != null && WasteWanderer.nearest(body.getX(), body.getZ())[1] < 20 && ((LivingEntity) body).getHealth() < ((LivingEntity) body).getMaxHealth() / 2, "lured past its leash it is back on its round, still hurt" + (body == null ? " (gone)" : String.format(", %.0f off, health %.0f of %.0f", WasteWanderer.nearest(body.getX(), body.getZ())[1], ((LivingEntity) body).getHealth(), ((LivingEntity) body).getMaxHealth())));
          check(WasteWanderer.barred(1570, -22) && WasteWanderer.barred(2898, -104) && !WasteWanderer.barred(2300, 1000), "camps and the fog are barred ground");
          go(level, WasteWanderer.ROUND[0][0], WasteWanderer.ROUND[0][1], 5);
       } else if (t == 530) {

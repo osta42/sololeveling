@@ -1,12 +1,15 @@
 #version 150
 
 // The air within the fog wall. Mode 0: a round sheet about the camera that cuts through one solid noise fixed to the
-// world (Cam) and carried by the wind (Drift); it writes its own ragged depth, so land runs into it without a line.
-// Modes 1 and 2: the far shapes, first their depth alone, then their colour once.
+// world (Cam) and carried by the wind (Drift); it thins out towards land that stands in it, so there is no line where they meet.
+// Mode 1: the far shapes, first their depth alone, then their colour once. Mode 2: the flat drawings.
 
 uniform sampler2D Sampler0;
+uniform sampler2D Sampler1; // the depth of the finished picture
 uniform mat4 ModelViewMat;
 uniform mat4 ProjMat;
+uniform mat4 Inv; // from the screen back to places about the camera
+uniform float Soft; // 1 when Sampler1 can be read
 uniform float Mode;
 uniform vec3 Cam;
 uniform vec3 Drift;
@@ -41,12 +44,32 @@ float billow(vec3 q) {
     return solid(q * vec3(0.125, 0.0625, 0.125)) * 0.62 + solid(q * vec3(0.25, 0.1875, 0.25) + 19.0) * 0.38;
 }
 
+// how far off the land is behind this spot of the screen
+float landAt() {
+    if (Soft < 0.5) {
+        return 1.0e6;
+    }
+    float z = texelFetch(Sampler1, ivec2(gl_FragCoord.xy), 0).r;
+    if (z >= 1.0) {
+        return 1.0e6;
+    }
+    vec4 clip = ProjMat * ModelViewMat * vec4(pos, 1.0), there = Inv * vec4(clip.xy / clip.w, z * 2.0 - 1.0, 1.0);
+    return length(there.xyz / there.w);
+}
+
 float depthOf(vec3 p) {
     vec4 clip = ProjMat * ModelViewMat * vec4(p, 1.0);
     return clamp(clip.z / clip.w * 0.5 + 0.5, 0.0, 1.0);
 }
 
 void main() {
+    if (Mode > 1.5) {
+        // flat drawings: they too thin out before the land behind them, and fade to nothing without an edge
+        gl_FragDepth = gl_FragCoord.z;
+        fragColor = texture(Sampler0, uv) * vColor;
+        fragColor.a *= smoothstep(0.0, 3.0, landAt() - length(pos));
+        return;
+    }
     vec3 dir = normalize(pos);
     if (Mode > 0.5) {
         gl_FragDepth = gl_FragCoord.z;
@@ -97,6 +120,12 @@ void main() {
         a = mix(a, 1.0, Thick * smoothstep(4.0, 13.0, radius));
     }
     float speck = grain();
-    gl_FragDepth = depthOf(p * (1.0 + Sheet.w * (d - 0.5) * 1.3 + Sheet.w * (speck - 0.5) * 0.55));
+    if (Soft > 0.5) {
+        // a sheet stands for the air from half way to the one before it to half way to the next: land within that air is veiled by its share
+        a *= smoothstep(radius * 0.70, radius * 1.32, landAt() + (d - 0.5) * radius * 0.5);
+        gl_FragDepth = 0.0;
+    } else {
+        gl_FragDepth = depthOf(p * (1.0 + Sheet.w * (d - 0.5) * 1.3 + Sheet.w * (speck - 0.5) * 0.55));
+    }
     fragColor = vec4(c + (speck - 0.5) / 255.0, a);
 }

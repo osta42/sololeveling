@@ -197,7 +197,7 @@ public final class FogPreview {
 
    /** The order of FogRender.each. */
    private static void each(FogSheets.View v, boolean out, FogSheets.Settings settings, Sheet to) {
-      FogSheets.Ground ground = (slot, x, z) -> 72;
+      FogSheets.Ground ground = (slot, x, z) -> 72 + (float) Math.floor(1.6 * Math.sin(x / 11) + 1.6 * Math.sin(z / 9) + 1.2);
       for (int side = 0; side < 2; side++) {
          boolean outer = side == 0 ? !out : out;
          if (side == 1) {
