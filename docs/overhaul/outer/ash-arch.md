@@ -36,7 +36,7 @@ A small door in the hall's side of the second pier (-9, 9) leads to a stair of w
 - **Support**: no powder, loose ash or lamp without a solid block below; stone the breaks left hanging is removed by `settle`.
 - **Land**: footings, door and stair take their heights from the ground, so new dunes do not break them. The stair spreads its steps over as many turns as the rise needs.
 - **Guardian places** measured on the dunes of `ash-land`.
-- **Looked at** with the drawing tool over six rounds, the last two on the dunes of `ash-land`. Those pictures show the mod's own ash layers with a stand-in texture.
+- **Looked at** with the drawing tool over four rounds, the last on the dunes of `ash-land`. After those pictures the vault ribs were made longer: walked and support-checked, not yet drawn. The mod's own Gradle compile was still queued. Those pictures show the mod's own ash layers with a stand-in texture.
 - **Not checked**: no game run was made. Light, the loose ash's own look, night and shaders wait for the test after the merge.
 
 ## For the lead
