@@ -44,3 +44,6 @@ A small door in the hall's side of the second pier (-9, 9) leads to a stair of w
 - `site.reach` 46 holds the drift short at its west foot. It joins well with the dunes of `ash-land`, so no change is needed.
 
 Pictures: `docs/shots/hollow-crown/outer-lands/ash-arch/` (from the road at 200 and at 100 blocks, close, the ledge towards the fog, above, from the north), on the dunes of `ash-land`.
+
+## Untested, for later
+The owner stopped all testing on 2026-12-23 (play-testing on this PC). Still to do: a picture of the longer vault ribs (from the hall and from the north); the first look in the game (light, loose ash, the lamp at night, shaders); both chests opened in the game.
