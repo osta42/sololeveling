@@ -154,8 +154,23 @@ public final class CitadelCheck {
     * man-sized one (1 wide, 2.5 high), + a step of up to one block with room above it, # nothing. North is up, west left.
     */
    private static void maps(ServerLevel level) {
-      for (String id : System.getProperty("hollowcrown.citadelmaps", "").split(",")) {
-         for (CitadelHostiles.Section s : CitadelHostiles.SECTIONS) {
+      // other places can be looked at too: -Dhollowcrown.citadelareas=x1:z1:x2:z2:up,...
+      List<CitadelHostiles.Section> all = new java.util.ArrayList<>(CitadelHostiles.SECTIONS);
+      String ids = System.getProperty("hollowcrown.citadelmaps", "");
+      for (String area : System.getProperty("hollowcrown.citadelareas", "").split(",")) {
+         if (!area.isEmpty()) {
+            int[] n = java.util.Arrays.stream(area.split(":")).mapToInt(Integer::parseInt).toArray();
+            all.add(new CitadelHostiles.Section(100 + all.size(), area, n[0], n[1], n[2], n[3], n[4], null));
+            ids += "," + (99 + all.size());
+            for (int cx = n[0] - 4 >> 4; cx <= n[2] + 4 >> 4; cx++) {
+               for (int cz = n[1] - 4 >> 4; cz <= n[3] + 4 >> 4; cz++) {
+                  level.getChunk(cx, cz);
+               }
+            }
+         }
+      }
+      for (String id : ids.split(",")) {
+         for (CitadelHostiles.Section s : all) {
             if (!id.equals("" + s.id())) {
                continue;
             }

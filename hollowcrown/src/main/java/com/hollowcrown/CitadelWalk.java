@@ -58,6 +58,8 @@ public final class CitadelWalk {
    private static int vault, step, wrong, throne, felled, shut;
    /** The walk is done and the world is to be closed and opened again (the client does it), then stepped through once more. */
    public static volatile boolean reopen, reopened;
+   private static boolean looked;
+   private static int stood;
    /** The reload run is over. */
    public static volatile boolean over;
 
@@ -258,8 +260,13 @@ public final class CitadelWalk {
       if (t > 80 && t < 300 && felled == 0 && CitadelFights.cleared(player, CitadelLoot.MALEDICTUS)) {
          felled = t;
       }
-      if (felled > 0 && t == felled + 40) {
-         BlockPos pos = new BlockPos(0, Citadel.F + 97, 10);
+      BlockPos pos = new BlockPos(0, Citadel.F + 97, 10);
+      if (felled > 0 && !looked && level.getBlockEntity(pos) != null) {
+         stood++;
+      }
+      if (felled > 0 && !looked && (stood == 40 || t == felled + 500)) { // his chest waits until the body is gone, and Lootr then takes a moment to put its own there
+         looked = true;
+         HollowCrown.LOG.info("[citadel walk] his chest is looked at {} ticks after he fell", t - felled);
          BlockEntity entity = level.getBlockEntity(pos);
          String table = entity == null ? "" : entity.saveWithoutMetadata(level.registryAccess()).toString();
          List<ItemStack> held = open(level, player, pos);

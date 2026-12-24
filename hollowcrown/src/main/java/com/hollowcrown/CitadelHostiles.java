@@ -86,6 +86,9 @@ final class CitadelHostiles {
       room(10, "the kitchen", -62, 83, -36, 92, 0, open(-47, 84, -37, 91), M_ZOMBIE);
       room(11, "the dining hall", -62, 94, -36, 104, 0, open(-47, 99, -37, 102), H_GUARD, H_GUARD, BEHEADED); // this side of the barricade: they are too wide to get past it
       room(12, "the ambassador's rooms", -62, 83, -36, 92, 10, H_GUARD, BEHEADED);
+      room(13, "the bone-setter's room", -53, 58, -36, 67, 0, open(-52, 60, -37, 64), M_SKELETON, H_GUARD);
+      room(14, "the leech room", -53, 69, -36, 78, 0, open(-52, 72, -37, 75), BEHEADED, H_GUARD);
+      room(15, "the visiting physician's rooms", -62, 94, -36, 104, 10, open(-49, 96, -37, 101), M_ZOMBIE, BEHEADED);
       // the research wing (east), 16 to 31
       room(16, "the reception", 36, 14, 60, 22, 0, open(39, 14, 50, 22), FRACTURED, FRACTURED);
       room(17, "the great laboratory", 36, 24, 60, 32, 10, open(39, 25, 50, 31), CRAB, EYE);
@@ -97,6 +100,10 @@ final class CitadelHostiles {
       room(23, "the circle", 55, 58, 72, 67, 20, open(60, 59, 67, 66), FRACTURED, EYE);
       room(24, "the herb room", 36, 91, 58, 100, 0, open(40, 92, 54, 98), EYE, FRACTURED);
       room(25, "the archives", 36, 81, 58, 89, 10, open(39, 82, 49, 88), FRACTURED, FRACTURED, EYE);
+      room(26, "the cold store", 55, 47, 72, 56, 0, open(56, 50, 71, 54), FRACTURED, FRACTURED, EYE);
+      room(27, "the hall of the charged stone", 36, 47, 53, 56, 10, open(37, 51, 52, 54), M_CREEPER, EYE);
+      room(28, "the threshold", 36, 47, 53, 56, 20, open(37, 49, 52, 54), M_ENDERMAN, FRACTURED);
+      room(29, "the proving room", 36, 34, 60, 42, 20, open(46, 35, 56, 39), CRAB, FRACTURED);
       // the grounds, 32 to 47
       room(32, "the gate passage", -8, 106, 8, 122, 0, open(-5, 112, 5, 120), GUARD, GUARD);
       room(33, "the guard hall", -8, 106, 8, 122, 10, open(-5, 109, 5, 120), KNIGHT, KNIGHT, GUARD);
@@ -108,10 +115,17 @@ final class CitadelHostiles {
       room(39, "the medical registry", 30, -36, 48, -14, 0, open(31, -29, 41, -15), H_KNIGHT, DRAUGR, DRAUGR);
       room(40, "the inquest", 30, -36, 48, -14, 30, open(31, -30, 38, -24), ELITE, ELITE);
       room(41, "the hall of the great balance", 28, -9, 40, 9, 0, open(28, -8, 34, 8), RISEN, RISEN);
+      room(42, "the restricted records", 30, -36, 48, -14, 20, open(35, -31, 41, -16), H_KNIGHT, H_KNIGHT);
+      room(43, "the cabinet of relics", -48, -38, -30, -14, 30, open(-46, -33, -36, -29), ROYAL, ELITE);
+      room(44, "the music room", 28, -9, 40, 9, 56, open(30, -1, 38, 7), RISEN, RISEN);
       // the keep, 48 to 63
       room(48, "the physicians' common room", -8, -8, 8, 8, 48, ELITE, ELITE);
       room(49, "the royal antechamber", -8, -8, 8, 8, 56, ROYAL, H_KNIGHT);
       room(50, "the bell chamber", -10, -10, 10, 10, 120, open(-4, -2, 4, 7), RISEN, RISEN); // the middle: the corners lie behind the eight-sided wall
+      room(51, "the winter garden", -12, -43, 12, -20, 48, open(-7, -32, 7, -21), H_KNIGHT, H_KNIGHT);
+      room(52, "the royal guest chamber", -12, -42, 12, -20, 56, open(-7, -33, 7, -22), ROYAL, H_KNIGHT);
+      room(53, "the archive behind the grille", -11, -45, 11, -26, 24, open(-10, -32, 10, -27), RISEN, RISEN);
+      room(54, "the stone king's apse", -11, -32, 11, -24, 0, open(-8, -30, 8, -24), ROYAL, ELITE, ELITE);
    }
 
    static final String CLEARED = "hc_citadel_rooms", TAG = "hc_citadel_room_";
