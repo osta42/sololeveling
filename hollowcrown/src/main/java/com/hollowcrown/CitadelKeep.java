@@ -189,9 +189,9 @@ final class CitadelKeep {
       }
    }
 
-   private static final BlockState DARK = Blocks.BLACK_STAINED_GLASS.defaultBlockState();
+   private static final BlockState DARK = Blocks.POLISHED_BLACKSTONE.defaultBlockState();
 
-   /** The spire's upper lights: a dark slit in a grey frame on each straight side, clear of the lozenge belts. */
+   /** The spire's upper lights: a blind slit of black stone in a grey frame on each straight side, clear of the lozenge belts. */
    private static boolean loophole(Masonry.Spot side, int row) {
       return side.flat() && (side.u() == 0 && row >= 26 && row <= 32 || side.side() == 1 && row >= 26 && row <= 30);
    }
