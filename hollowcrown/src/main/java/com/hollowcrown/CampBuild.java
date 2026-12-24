@@ -190,133 +190,38 @@ public final class CampBuild {
       s.hearthSlab = b(Blocks.COBBLED_DEEPSLATE_SLAB);
    });
 
-   /** The Greywaste at Frost's foot: snow over the ash. */
-   static final Style GREY_FROST = GREY.with(s -> {
-      s.top = b(Blocks.SNOW_BLOCK);
-      s.patch = b(Blocks.LIGHT_GRAY_CONCRETE_POWDER);
-      s.floraA = b(Blocks.SNOW);
-      s.floraB = null;
-      s.tuftA = b(Blocks.SNOW);
+   /** Where the dying forest meets the ash: dry earth and dead needles among the cinders. */
+   static final Style GREY_FOOT = GREY.with(s -> {
+      s.top = b(Blocks.COARSE_DIRT);
+      s.trodA = b(Blocks.GRAVEL);
+      s.patch = b(Blocks.PODZOL);
    });
 
-   /** The Greywaste at Ember's foot: cinder and soot. */
-   static final Style GREY_EMBER = GREY.with(s -> {
-      s.top = b(Blocks.GRAY_CONCRETE_POWDER);
-      s.trodA = b(Blocks.BLACK_CONCRETE_POWDER);
-      s.patch = b(Blocks.SMOOTH_BASALT);
-   });
-
-   /** The Greywaste at Verdant's foot: grass and moss creeping over the ash. */
-   static final Style GREY_VERDANT = GREY.with(s -> {
-      s.top = b(Blocks.GRASS_BLOCK);
-      s.trodB = b(Blocks.GRAVEL);
-      s.trodA = b(Blocks.COARSE_DIRT);
-      s.patch = b(Blocks.MOSS_BLOCK);
-      s.under = b(Blocks.DIRT);
-      s.floraA = b(Blocks.SHORT_GRASS);
-      s.floraB = b(Blocks.FERN);
-      s.tuftA = b(Blocks.SHORT_GRASS);
-   });
-
-   /** The grey Range on the Pass: stony turf, otherwise the valley's camp. */
+   /** The dark forest range: dark timber and slate on needles and moss, a slate pavilion, muted canvas. */
    static final Style RANGE = VALLEY.with(s -> {
-      s.trodA = b(Blocks.GRAVEL);
+      s.trodA = b(Blocks.PODZOL);
       s.trodB = b(Blocks.COARSE_DIRT);
-      s.patch = b(Blocks.ANDESITE);
+      s.patch = b(Blocks.MOSS_BLOCK);
       s.path = b(Blocks.GRAVEL);
       s.pathAlt = b(Blocks.COARSE_DIRT);
-      s.floraA = b(Blocks.SHORT_GRASS);
-   });
-
-   /** Frost: snow, spruce, tents of hide, a timber pavilion hung with furs, a frozen ditch. */
-   static final Style FROST = VALLEY.with(s -> {
-      s.top = b(Blocks.SNOW_BLOCK);
-      s.trodA = b(Blocks.GRAVEL);
-      s.trodB = b(Blocks.COARSE_DIRT);
-      s.patch = b(Blocks.STONE);
-      s.path = b(Blocks.GRAVEL);
-      s.pathAlt = b(Blocks.COARSE_DIRT);
-      s.under = b(Blocks.STONE);
-      s.floraA = b(Blocks.SNOW);
-      s.floraB = null;
-      s.tuftA = b(Blocks.SNOW);
-      s.tuftB = null;
-      s.bankTop = b(Blocks.SNOW_BLOCK);
-      s.ditch = b(Blocks.ICE);
-      s.ditchFlora = null;
-      s.bed = b(Blocks.GRAVEL);
-      s.bog = b(Blocks.PACKED_ICE);
-      s.cloth = b(Blocks.MUD_BRICKS);
-      s.clothWorn = b(Blocks.SMOOTH_SANDSTONE);
-      s.clothStairs = b(Blocks.MUD_BRICK_STAIRS);
-      s.clothWornStairs = b(Blocks.SMOOTH_SANDSTONE_STAIRS);
-      s.clothSlab = b(Blocks.MUD_BRICK_SLAB);
-      s.clothWornSlab = b(Blocks.SMOOTH_SANDSTONE_SLAB);
-      s.pav = b(Blocks.SPRUCE_PLANKS);
-      s.pavStairs = b(Blocks.SPRUCE_STAIRS);
-      s.pavSlab = b(Blocks.SPRUCE_SLAB);
-      s.pavAltStairs = b(Blocks.DARK_OAK_STAIRS);
-      s.pavAltSlab = b(Blocks.DARK_OAK_SLAB);
-      s.crest = b(Blocks.BONE_BLOCK);
-      s.carpet = b(Blocks.WHITE_CARPET);
-      s.hearthB = b(Blocks.STONE);
-   });
-
-   /** Ember: blackstone and basalt, red canvas, a black pavilion, a dry ditch glowing with magma. */
-   static final Style EMBER = VALLEY.with(s -> {
-      s.top = b(Blocks.SMOOTH_BASALT);
-      s.trodA = b(Blocks.GRAY_CONCRETE_POWDER);
-      s.trodB = b(Blocks.BLACK_CONCRETE_POWDER);
-      s.patch = b(Blocks.BLACKSTONE);
-      s.path = b(Blocks.COARSE_DIRT);
-      s.pathAlt = b(Blocks.GRAVEL);
-      s.under = b(Blocks.SMOOTH_BASALT);
-      s.floraA = null;
-      s.floraB = b(Blocks.DEAD_BUSH);
-      s.tuftA = null;
-      s.tuftB = null;
-      s.bankTop = b(Blocks.SMOOTH_BASALT);
-      s.ditch = null;
-      s.ditchFlora = null;
-      s.bed = b(Blocks.BLACKSTONE);
-      s.bog = b(Blocks.MAGMA_BLOCK);
-      s.log = b(Blocks.DARK_OAK_LOG);
-      s.logAlt = b(Blocks.POLISHED_BASALT);
-      s.logOld = b(Blocks.STRIPPED_DARK_OAK_LOG);
+      s.floraA = b(Blocks.FERN);
+      s.log = b(Blocks.SPRUCE_LOG);
+      s.logAlt = b(Blocks.DARK_OAK_LOG);
+      s.logOld = b(Blocks.STRIPPED_SPRUCE_LOG);
       s.fence = b(Blocks.DARK_OAK_FENCE);
       s.planks = b(Blocks.DARK_OAK_PLANKS);
       s.slab = b(Blocks.DARK_OAK_SLAB);
       s.stairs = b(Blocks.DARK_OAK_STAIRS);
-      s.roofUpper = b(Blocks.POLISHED_BLACKSTONE_BRICK_STAIRS);
+      s.roofUpper = b(Blocks.DEEPSLATE_TILE_STAIRS);
       s.trapdoor = b(Blocks.DARK_OAK_TRAPDOOR);
-      s.cloth = b(Blocks.SMOOTH_RED_SANDSTONE);
-      s.clothWorn = b(Blocks.RED_SANDSTONE);
-      s.clothStairs = b(Blocks.SMOOTH_RED_SANDSTONE_STAIRS);
-      s.clothWornStairs = b(Blocks.RED_SANDSTONE_STAIRS);
-      s.clothSlab = b(Blocks.SMOOTH_RED_SANDSTONE_SLAB);
-      s.clothWornSlab = b(Blocks.RED_SANDSTONE_SLAB);
-      s.pav = b(Blocks.POLISHED_BLACKSTONE_BRICKS);
-      s.pavStairs = b(Blocks.POLISHED_BLACKSTONE_BRICK_STAIRS);
-      s.pavSlab = b(Blocks.POLISHED_BLACKSTONE_BRICK_SLAB);
-      s.pavAltStairs = b(Blocks.POLISHED_BLACKSTONE_STAIRS);
-      s.pavAltSlab = b(Blocks.POLISHED_BLACKSTONE_SLAB);
-      s.crest = b(Blocks.CHISELED_POLISHED_BLACKSTONE);
-      s.carpet = b(Blocks.BLACK_CARPET);
-      s.hearthA = b(Blocks.BLACKSTONE);
-      s.hearthB = b(Blocks.POLISHED_BLACKSTONE);
-      s.hearthSlab = b(Blocks.BLACKSTONE_SLAB);
-   });
-
-   /** Verdant's lush mountainside: oak, moss and ferns, otherwise the valley's camp. */
-   static final Style VERDANT = VALLEY.with(s -> {
-      s.patch = b(Blocks.MOSS_BLOCK);
-      s.log = b(Blocks.OAK_LOG);
-      s.logAlt = b(Blocks.STRIPPED_OAK_LOG);
-      s.fence = b(Blocks.OAK_FENCE);
-      s.planks = b(Blocks.OAK_PLANKS);
-      s.slab = b(Blocks.OAK_SLAB);
-      s.stairs = b(Blocks.OAK_STAIRS);
-      s.trapdoor = b(Blocks.OAK_TRAPDOOR);
+      s.pav = b(Blocks.SPRUCE_PLANKS);
+      s.pavStairs = b(Blocks.SPRUCE_STAIRS);
+      s.pavSlab = b(Blocks.SPRUCE_SLAB);
+      s.pavAltStairs = b(Blocks.DEEPSLATE_TILE_STAIRS);
+      s.pavAltSlab = b(Blocks.DEEPSLATE_TILE_SLAB);
+      s.hearthA = b(Blocks.COBBLED_DEEPSLATE);
+      s.hearthB = b(Blocks.MOSSY_COBBLESTONE);
+      s.hearthSlab = b(Blocks.COBBLED_DEEPSLATE_SLAB);
    });
 
    /** Nearest the castle: pale stone and dark timber, slate roofs, a slate pavilion with a gilded crest. */
@@ -355,16 +260,8 @@ public final class CampBuild {
          return PALACE;
       }
       return switch (Land.biome(camp.x(), camp.z())) {
-         case Land.B_GREYWASTE -> camp.name().endsWith("-foot") ? switch (Terrain.theme(camp.x(), camp.z())) {
-            case Terrain.T_FROST -> GREY_FROST;
-            case Terrain.T_EMBER -> GREY_EMBER;
-            case Terrain.T_VERDANT -> GREY_VERDANT;
-            default -> GREY;
-         } : GREY;
-         case Land.B_RANGE -> RANGE;
-         case Land.B_FROST -> FROST;
-         case Land.B_EMBER -> EMBER;
-         case Land.B_VERDANT -> VERDANT;
+         case Land.B_GREYWASTE -> camp.name().endsWith("-foot") ? GREY_FOOT : GREY;
+         case Land.B_RANGE, Land.B_FOOT -> RANGE;
          default -> VALLEY;
       };
    }
@@ -749,7 +646,7 @@ public final class CampBuild {
          }
       }
 
-      /** True where the land is the valley's own: a camp's columns on the mountains stay as they always were (Valley.locked). */
+      /** True where the land is the valley's own: a camp on the range keeps bare trodden ground of its own (Valley.locked). */
       private boolean open(int u, int v) {
          BlockPos p = this.at(u, 0, v);
          return !Valley.locked(p.getX(), p.getZ());

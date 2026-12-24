@@ -110,8 +110,8 @@ final class ValleyWayside {
       }
 
       private static void put(int x, int up, int z, BlockState state, CompoundTag tag) {
-         if (Valley.locked(x, z)) {
-            throw new IllegalStateException("a wayside block on locked land: " + x + " " + z);
+         if ((long) x * x + (long) z * z >= (long) Region.RANGE_INNER * Region.RANGE_INNER) {
+            throw new IllegalStateException("a wayside block outside the valley: " + x + " " + z);
          }
          int y = Terrain.height(x, z) + up;
          BY_CHUNK.computeIfAbsent(key(x >> 4, z >> 4), k -> new ArrayList<>()).add(new Spot(x, y, z, state, tag));

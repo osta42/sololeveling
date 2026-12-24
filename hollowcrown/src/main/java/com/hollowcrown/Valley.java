@@ -6,10 +6,9 @@ import java.util.concurrent.ConcurrentHashMap;
  * The green valley round the Citadel (overhaul of 2026-12-23, docs/overhaul/valley-land.md): the shape of its land,
  * where its woods stand, and the line that parts it from the mountains. A pure function of x and z, no game classes.
  *
- * The mountains are locked: a column 950 or more from the centre, or on which Terrain.mountain is above 0, is still
- * made by the old code (Terrain.old..., Land, Flora) and must come out block for block as before. Everything else is
- * made here, in ValleyPlants (ground and small plants), ValleyFlora (trees, rocks) and ValleyPaths (the routes).
- * hollowcrown/tools/LockCheck.java proves it.
+ * The valley ends 950 blocks from the centre, or where the dark forest range (Range) may begin to rise. From there on
+ * the ground is the range's; on this side it is made here, in ValleyPlants (ground and small plants), ValleyFlora
+ * (trees, rocks) and ValleyPaths (the routes).
  */
 public final class Valley {
    private static final int LOCK = Region.RANGE_INNER;
@@ -23,7 +22,7 @@ public final class Valley {
 
    private static final ConcurrentHashMap<Long, long[]> LOCKS = new ConcurrentHashMap<>();
 
-   /** True where the land is the mountains' (or beyond them) and may not change. */
+   /** True where the land is the range's, or beyond it. */
    public static boolean locked(int x, int z) {
       long d = (long) x * x + (long) z * z;
       if (d >= (long) LOCK * LOCK) {
@@ -43,7 +42,7 @@ public final class Valley {
          bits = new long[4];
          for (int i = 0; i < 256; i++) {
             int x = (cx << 4) + (i >> 4), z = (cz << 4) + (i & 15);
-            if ((long) x * x + (long) z * z >= (long) LOCK * LOCK || Terrain.mountain(x, z) > 0) {
+            if ((long) x * x + (long) z * z >= (long) LOCK * LOCK || Terrain.band(x, z, Math.sqrt((double) x * x + (double) z * z)) >= LOCK - 94) {
                bits[i >> 6] |= 1L << (i & 63);
             }
          }
@@ -181,7 +180,7 @@ public final class Valley {
    }
 
    /** The old ground without its water: what the valley keeps near the mountains. The rivers' beds there are dry, stony gullies. */
-   private static double foot(int x, int z, double r) {
+   static double foot(int x, int z, double r) {
       double g = Terrain.base(x, z, r), d = Terrain.shore(x, z);
       if (d < 40) {
          double low = Terrain.WATER_Y + 1.2 + 0.7 * Terrain.noise(x / 7.0, z / 7.0, 813);
@@ -214,44 +213,7 @@ public final class Valley {
       if (r > 265 && r < 380 || r > 870) {
          g = Camps.level(g, x, z);
       }
-      if (e <= 0 && r > 740) {
-         g = bar(g, x, z);
-         // a bank wherever the mountains' water comes down to the line: it goes underground here
-         for (int i = 0; i < 4; i++) {
-            int nx = x + (i == 0 ? 1 : i == 1 ? -1 : 0), nz = z + (i == 2 ? 1 : i == 3 ? -1 : 0);
-            if (locked(nx, nz)) {
-               int water = Terrain.oldWater(nx, nz);
-               if (water != Terrain.NO_WATER) {
-                  g = Math.max(g, water + ((Terrain.hash(x, z, 815) & 3) == 0 ? 1 : 0));
-               }
-            }
-         }
-      }
       return g;
-   }
-
-   /** A low bar of boulders and moss across each riverbed, just inside the line, so the water does not end at a straight edge. */
-   private static double bar(double g, int x, int z) {
-      if (Terrain.shore(x, z) > 5) {
-         return g;
-      }
-      double near = 99;
-      for (int i = 0; i < 16; i++) {
-         double a = i * Math.PI / 8;
-         for (int d = 1; d < Math.min(14, near); d++) {
-            int nx = x + (int) Math.round(d * Math.cos(a)), nz = z + (int) Math.round(d * Math.sin(a));
-            if (locked(nx, nz) && Terrain.shore(nx, nz) <= 0) {
-               near = d;
-               break;
-            }
-         }
-      }
-      if (near > 13) {
-         return g;
-      }
-      double lump = 1.3 * Terrain.noise(x / 6.5, z / 6.5, 843) + 0.8 * Terrain.noise(x / 3.0, z / 3.0, 844);
-      double rise = (2.4 + lump) * (0.45 + 0.55 * Terrain.smooth(1, 4, near)) * (1 - Terrain.smooth(6, 13, near));
-      return Math.max(g, Terrain.WATER_Y + 0.6 + rise);
    }
 
    /** How far an unlocked column lies in the stony end of a mountain stream, 0 to 1: boulders, gravel, moss and fern. */
