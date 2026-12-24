@@ -42,6 +42,7 @@ final class FootCaravan extends FootFrame {
       this.path(1.6, 0, 23, 0, 8);
       this.path(1.4, 0, -4, 5, -11, 6, -23);
       this.path(1.4, -4, 5, -10, 8, -22, 9);
+      this.feather();
       this.waygate();
       this.hearth(6);
 

@@ -36,6 +36,7 @@ final class FootPit extends FootFrame {
       this.path(1.4, 0, -4, 4, -5);
       this.path(1.4, -4, 4, -12, 0, -23, 1);
       this.path(1.3, -2, -4, -7, -9, -11, -22);
+      this.feather();
       this.pit();
       this.waygate();
       this.hearth(6);
@@ -141,7 +142,7 @@ final class FootPit extends FootFrame {
          }
       }
       for (int dy = 1; dy <= 3; dy++) {
-         this.set(14, dy - DEEP, -6, dy == 3 ? Blocks.CHISELED_POLISHED_BLACKSTONE.defaultBlockState() : this.s.beam);
+         this.set(14, dy - DEEP, -6, dy == 3 ? Blocks.POLISHED_BLACKSTONE.defaultBlockState() : this.s.beam);
       }
       this.set(15, 1 - DEEP, -6, axis(CHAIN, Direction.Axis.X));
       this.set(16, 1 - DEEP, -6, axis(CHAIN, Direction.Axis.X));

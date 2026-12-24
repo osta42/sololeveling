@@ -35,8 +35,12 @@ A small tool (not kept) read the finished plan of each camp over the real land:
 - Every banner has its wall or post, every skull its stake, and all those places are empty.
 - Nothing lies past 23 blocks. Ways in, both on foot: caravan front, left and back right; pit front, left and back.
 
-Not checked: a real run in the game, a fight, `dress` and `secure` in a world, shaders.
+The mod compiles with its own build. Not checked: a real run in the game, a fight, `dress` and `secure` in a world, shaders.
 
 ## For the lead
+- `FootFrame.feather()` thins the loose ash round worn ground so it does not end in a ledge. It lays `Mat.ASH_LAYERS`; if ash-ground lays another kind near the camps, change that one line.
 - `FootFrame.join()` joins fences and bars, which nothing does while a chunk is made. Other camps' fences stand as single posts unless they do the same.
 - Both camps take their height from `Terrain.height`; if ash-land changes the ground at r 1570 they follow it, but look at them once more.
+- The open ground round the waygate and fire is about 8 blocks, not 9, on two sides: a tent's edge in the caravan, and the pit's own edge (7 to the right of the waygate) in the other.
+
+Pictures: `docs/shots/hollow-crown/outer-lands/camp-foot-a/`, three for each camp, drawn without the game.

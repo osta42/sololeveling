@@ -1,6 +1,7 @@
 package com.hollowcrown;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -32,6 +33,8 @@ abstract class FootFrame extends OuterCamp {
    private Rotation turn = Rotation.NONE;
    /** The ground the piece stands on, against the camp's own: the highest under it, so nothing is buried. */
    int base;
+   /** How far inside worn ground each place lies, below nought outside it. */
+   private final Map<Long, Double> worn = new HashMap<>();
 
    FootFrame(Camps.Camp camp) {
       super(camp);
@@ -141,9 +144,27 @@ abstract class FootFrame extends OuterCamp {
 
    private void wear(int u, int v, double in) {
       double rag = this.patch(u, v, 3.0, 341) * 1.3;
+      this.worn.merge((long) u << 32 | v & 0xFFFFFFFFL, in + rag, Math::max);
       if (in + rag > 0) {
          double kind = this.patch(u, v, 4.0, 343);
          this.floor(u, v, kind > 0.3 ? this.s.trodB : kind < -0.55 ? this.s.patch : this.s.trodA);
+      }
+   }
+
+   /** The loose ash runs out towards worn ground instead of ending in a ledge. After the paths, before anything built. */
+   final void feather() {
+      for (Map.Entry<Long, Double> e : this.worn.entrySet()) {
+         double out = -e.getValue();
+         int u = (int) (e.getKey() >> 32), v = e.getKey().intValue();
+         if (out < 0 || out > 3 || dist(u, v) > 23) {
+            continue;
+         }
+         BlockPos p = this.at(u, 0, v);
+         double lies = Terrain.exact(p.getX(), p.getZ()) + 0.5;
+         int thin = (int) ((lies - Math.floor(lies)) * 8), most = 2 + (int) (out * 1.8);
+         if (thin > most && this.get(u, this.lie(u, v) + 1, v) == null) {
+            this.set(u, this.lie(u, v) + 1, v, Fill.state(Mat.of(Mat.ASH_LAYERS, most)));
+         }
       }
    }
 
