@@ -104,3 +104,18 @@ The round corner tower takes the south-west end of both southern rooms.
 ## A flaw in the shell, worked round
 The stairs in block A cross the middle door of storeys 2 and 3: on storey 2 it opens on the stair's solid side, on storey 3 over the stair shaft. Moving the stairs is not mine to do. On storey 2 the theatre joins the two rooms and is entered by the north door, with the middle one walled up inside. On storey 3 the watch room has its own doorway from the long ward. East block D has the same flaw.
 
+## Tested
+- **Two seeds, one castle:** seeds 1 and 2 give the same checksum at all five castle sites (`citadel-nw` 91e038a2d596c56c, `citadel-sw` 3a6478732ce1dd27; the west wing lies in these two).
+- **Walking:** a search over the drawn blocks, from the corridor, reaches every open floor cell but three (two on B storey 2, one on C storey 1), which are corners shut in behind furniture.
+- **Stairs:** foot and head of block A's three flights are clear. The only thing over a step is the thin rail at the shaft's edge.
+- **Chests:** all nine can be reached and opened.
+- **Guarded rooms:** clear cells, 4 high, in the best 7 by 7 square (of 49): ward 43, baths 45, theatre 49, long ward 47, examination 49, consulting 49, soldier 49, scholar 49, fallen suite 49, general 46, kitchen 48, dining hall 45, ambassador 48.
+- **Pictures:** every room and corridor looked at in the offline preview, then 67 pictures of the finished code in the real game (Hollow Crown alone, no shaders), covering every room and corridor. Block B storey 2 is the darkest part, on purpose.
+
+## Not tested
+- Fights: whether the pack's monsters move well in these rooms.
+- The whole pack with shaders.
+- Nobody has walked it by hand. The walking and stairs results come from a program reading the blocks.
+
+## For the lead
+- The window recesses in the shell are still purple brick, in the west wing too. Purple is meant for the research wing only, and that code is not mine.
