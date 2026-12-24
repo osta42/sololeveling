@@ -712,8 +712,21 @@ public final class BossTrial {
             }
             if (t == 40) {
                shoot("floor-out");
-               for (Mob mob : player.serverLevel().getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(200))) {
-                  mob.hurt(player.damageSources().genericKill(), 1.0E9F);
+            }
+            // the floor's creatures are any of a family: some shrug off a blow, rise again or take long to die
+            if (t >= 40 && t < 100 && slow < 900 && floors("cleared", player) < 1) {
+               if (t % 20 == 0) {
+                  for (Mob mob : player.serverLevel().getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(200))) {
+                     if (slow > 0) {
+                        HollowCrown.LOG.info("[boss trial] lift: after {} ticks still there: {} health {} of {}, alive {}, invulnerable {}, at {}", slow, mob.getType(), mob.getHealth(),
+                           mob.getMaxHealth(), mob.isAlive(), mob.isInvulnerable(), mob.blockPosition());
+                     }
+                     mob.hurt(player.damageSources().genericKill(), 1.0E9F);
+                  }
+               }
+               slow++;
+               if (t == 99) {
+                  t = 79;
                }
             }
             if (t == 100) {
