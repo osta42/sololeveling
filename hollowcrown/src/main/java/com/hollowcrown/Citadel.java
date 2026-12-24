@@ -190,7 +190,7 @@ final class Citadel {
 
    /** True on the crag, the castle and the causeway. */
    static boolean covers(int x, int z) {
-      return ENABLED && (rim(x, z) <= 10 || Math.abs(x) <= 7 && z >= 120 && z <= 216);
+      return ENABLED && (rim(x, z) <= 13 || Math.abs(x) <= 7 && z >= 120 && z <= 216);
    }
 
    /**
@@ -251,7 +251,7 @@ final class Citadel {
          set(chunk, x, y, z, t > -3 ? rock(x, y, z) : ROCK[0]);
       }
       boolean owned = false;
-      Tower skirt = null;
+      Tower near = null;
       for (Tower tower : TOWERS) {
          if (Math.abs(x - tower.x) > tower.r + 3 || Math.abs(z - tower.z) > tower.r + 3) {
             continue;
@@ -264,13 +264,14 @@ final class Citadel {
          if (d <= reach && !(inKeep && d > tower.r + 1.6)) {
             cone(chunk, x, z, tower, d, reach, inKeep);
          }
-         if (big && d > tower.r && d <= tower.r + 1.2 && !inKeep) {
-            gallery(chunk, x, z, tower);
-            skirt = tower;
-         }
          if (d <= tower.r) {
             tower(chunk, x, z, tower, d);
             owned = true;
+            if (tower.pitch == 8) {
+               overTurret(chunk, x, z, tower.top);
+            }
+         } else if (d <= tower.r + 3 && !inKeep) {
+            near = tower;
          }
       }
       if (owned) {
@@ -279,16 +280,23 @@ final class Citadel {
       double rho = rho(x, z);
       if (rho <= 27) {
          keep(chunk, x, z, rho);
-         return;
+      } else {
+         beside(chunk, x, z, t);
+         if (rho <= 30) {
+            outwork(chunk, x, z, rho); // the keep's own masonry standing out over its neighbours
+         }
       }
-      beside(chunk, x, z, t, skirt);
-      if (rho <= 30) {
-         outwork(chunk, x, z, rho); // the keep's own masonry standing out over its neighbours
+      // last, what stands out from a tower or from the chapel over the ground and the roofs beside it
+      if (near != null) {
+         CitadelTowers.against(chunk, x, z, near);
+      }
+      if (rho > 27 && rho(x, z + 34) > 14 && rho(x, z + 34) <= 17) {
+         Chapel.against(chunk, x, z);
       }
    }
 
    /** The parts round the keep: the apse, the wings, the glass garden, the open ground. */
-   private static void beside(ChunkAccess chunk, int x, int z, double t, Tower skirt) {
+   private static void beside(ChunkAccess chunk, int x, int z, double t) {
       double apse = rho(x, z + 34);
       if (apse <= 14) {
          apse(chunk, x, z, apse);
@@ -305,9 +313,6 @@ final class Citadel {
          return;
       }
       grounds(chunk, x, z, t);
-      if (skirt != null) {
-         skirt(chunk, x, z, skirt);
-      }
    }
 
 }

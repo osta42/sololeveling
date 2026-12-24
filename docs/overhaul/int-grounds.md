@@ -1,0 +1,114 @@
+# Citadel interior: the grounds
+
+Gatehouse, south range, the two blocks behind the keep, stair hall, side arms, bays, the nine rooms at the top of the winding stairs, the glass garden's inside and the courtyard.
+
+Code: `GateRooms.java`, `RearRooms.java`, `ArmRooms.java` (new: stair hall and arms), `TowerRooms.java`, `GardenRooms.java`, `Courtyard.java`, `GroundsKit.java` (new: shaped blocks, drawn floor plans, vaults, beams, fence joining).
+
+Bounds are x and z in the castle's own coordinates. The ground floor lies at y 120 and each storey is 10 higher; in the stair hall and arms the floors are at 120, 144, 168, 176 and 184. "Clear" is the biggest open floor measured in the finished room, 4 high, as size and north-west corner.
+
+**Guarded: 10** (the grounds may have 12). **Chests: 12**, the nine at the top of the stairs and three of mine.
+
+## Shell files
+
+- `CitadelTowers.java` and `GlassHouse.java` were changed with the lead's OK, in one commit (795bdf8): stair-top rooms may fill 13 blocks up, and the garden's inside is drawn for its full height.
+- `CitadelKeep.java`: the lead applied the line that joins the library arms' book galleries (y 152 and 160) to the keep's.
+
+## Gatehouse: x -8 to 8, z 106 to 122
+
+| Floor | Room | Focus | Use | Chest (x, y, z) |
+|---|---|---|---|---|
+| 1 | Gate passage | A ribbed vault with three murder holes | Guarded, clear 11 by 9 at -5, 112 | |
+| 2 | **Guard hall** (landmark) | Hammer beams, the great hearth, the portcullis windlass | Guarded, clear 11 by 12 at -5, 109 | 8, 131, 109 |
+| 3 | Captain's loft | Bed and desk under the roof | Quiet | |
+
+## South range: x -25 to 25, z 100 to 108
+
+| Floor | x | Room | Focus | Use |
+|---|---|---|---|---|
+| 1 | -25 to -11 | Arms store | Caged weapon racks | Guarded, clear 12 by 7 at -22, 101 |
+| 1 | -10 to 10 | Entry bay | The way from gate to court | Quiet |
+| 1 | 11 to 25 | Toll office | Counter and shelves | Quiet |
+| 2 | -25 to -11 | Barracks | Rows of beds | Quiet |
+| 2 | -10 to 10 | Watch walk | A long firing gallery | Quiet |
+| 2 | 11 to 25 | Quartermaster's workshop | Looms, grindstones, mending | Guarded, clear 14 by 7 at 11, 101 |
+
+## Behind the keep, north-west: x -48 to -30, z -38 to -14
+
+| Floor | Room | Focus | Use | Chest |
+|---|---|---|---|---|
+| 1 | Hall of petitions | The judges' dais under a canopy | Guarded, clear 10 by 8 at -40, -22 | |
+| 2 | Personnel records | Stacks and a clerk's desk | Quiet | |
+| 3 | War room | The model of the valley on its table | Guarded, clear 7 by 10 at -37, -24 | |
+| 4 | Cabinet of relics | Things on plinths, tiled floor | Quiet | |
+| 5 | Sealed council | The ring table under a copper crown | Guarded, clear 8 by 7 at -47, -22 | -33, 161, -38 |
+
+## Behind the keep, north-east: x 30 to 48, z -36 to -14
+
+| Floor | Room | Focus | Use |
+|---|---|---|---|
+| 1 | Medical registry | The counter and drawers | Guarded, clear 11 by 15 at 31, -29 |
+| 2 | Four senior researchers' offices | One aisle, four different desks | Quiet |
+| 3 | Restricted records | Barred stacks | Quiet |
+| 4 | The inquest | Seats round a table for the dead | Guarded, clear 8 by 7 at 31, -30 |
+
+## Stair hall and side arms
+
+Stair hall: x -11 to 11, z 24 to 42, statues along a cross vault; the founders' gallery over it at y 144. Quiet. The arms are x 28 to 40 on both sides, z -9 to 9.
+
+| y | West arm | East arm |
+|---|---|---|
+| 120 | Healer's shrine, a tall statue and candles; quiet | Great balance; guarded, clear 7 by 17 at 28, -8 |
+| 144 | Globe room, two book galleries; quiet | Reading bay with a fallen press, two book galleries; quiet |
+| 168 | Solar; quiet | Bath house, tiled; quiet |
+| 176 | Parlour; quiet | Music room; quiet |
+| 184 | Reliquary, tiled, cold lamps; quiet | Vestry; quiet |
+
+## Bays (all quiet)
+
+West, x -78 to -77, z 56 to 66: nurses' wash bench, then convalescents' window seat. East, x 77 to 78, z 54 to 64: weighing bay, then specimen sill.
+
+## Rooms at the top of the winding stairs (all quiet, one chest each)
+
+| Tower (x, z) | Floor y | Room | Focus | Chest (x, y, z) |
+|---|---|---|---|---|
+| -17, -17 | 225 | Relic shrine | A crystal on the stair's newel, candles | -21, 226, -15 |
+| 17, -17 | 221 | Still room | Copper column, cauldrons, jars | 19, 222, -13 |
+| -17, 17 | 219 | Armoury | Anvils, spears, targets | -21, 220, 19 |
+| 17, 17 | 217 | Map room | Charts, books, an inlaid ceiling | 21, 218, 15 |
+| -46, -44 | 221 | Observatory | The great telescope, planets on chains | -54, 222, -44 |
+| 44, -38 | 201 | Rookery | Nest boxes, perches, hay | 39, 202, -41 |
+| -58, 108 | 181 | Herb loft | A tree grown up into the spire | -53, 182, 116 |
+| -14, 120 | 151 | Signal post | A lit brazier, signal cloth | -14, 152, 126 |
+| 14, 120 | 151 | Engine loft | A bolt thrower on its carriage | 18, 152, 116 |
+
+## Glass garden (landmark): middle 70, 104, 11 blocks out
+
+The old tree in a broken basin, four beds, hanging baskets, creepers. Quiet. Chest at 65, 121, 110.
+
+## Courtyard (landmark): x -27 to 27, z 12 to 97
+
+- The Paladin's ground, 9 blocks out from 0, 58, is bare paving, and the road from the gate to the keep is open. Biggest clear square: 13 by 13.
+- Cloister on three sides with pointed openings; one bay of the west walk has fallen in.
+- Fountain with a hooded figure at 0, 71.
+- North-west physic beds, north-east apple court, south-west wild quarter, south-east resting court.
+- West yard: well and wash place. East yard: the healers' graves, one opened.
+
+## Choices
+
+- Warm lamps everywhere; cold ones only in the reliquary. No purple light in any of these rooms. Purple cloth is kept to a few banners.
+- The side arms have a screen at x 28 with doorways at z 4 to 6 on both sides of the middle, on y 168, 176 and 184.
+- Tiled or flagged floors in the guard hall, relics, bath house and reliquary.
+
+## Tested
+
+- Pictures of every room in the real game (small test game, not the whole pack) and drawn with `room-preview.sh` and judged; the weak ones were redone (stair-top rooms, council, shrine, barracks, courtyard).
+- Walking, with the new keep: every storey, gallery and arm can be reached from the courtyard, and a player can get to within two blocks of every chest. No chest lid is blocked. Climbing into the stair-top rooms takes one jump at the head of the stair; the stair is the shell's.
+- Nothing pokes out of a spire or the glass dome: every added block has the shell over it, and none replaced a block of the shell.
+- Nothing in these rooms hangs from thin air (lamps, chains, candles, beds).
+- Two seeds: a proof server run with seed 1 and one with seed 2 gave the same checksum for all five castle sites (nw 155cfc3ea8e7303f, ne 7dad2cb833708e3f, sw 4922aebddcecc307, se d28da25d0f3beb4a, south cef4581ff7e14f37), at db58490.
+
+**Not tested:** the whole pack (its look, shaders and monsters in the guarded rooms), and a person walking through in the game.
+
+## Known
+
+- `room-preview.sh sum` printed the same number before and after big changes, so do not rely on it. Use the proof server.
