@@ -4,7 +4,9 @@
   "package": "com.sololeveling.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
-    "ChunkMapMixin"
+    "ChunkMapMixin",
+    "RecipeUnlockedTriggerMixin",
+    "SimpleCriterionTriggerMixin"
   ],
   "client": [
     "GuiGraphicsMixin",
