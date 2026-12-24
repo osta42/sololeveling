@@ -141,7 +141,7 @@ The owner: "fix anythign you dont like about the prompt WITHOUT losing design de
 - [x] **N2. No stat points spent means the weapon's own damage, at any level** (owner).
 - [x] **N3. Boss bars for bosses,** none for ordinary monsters.
 - [x] **N4. Modded ingots the shape of the game's own** (Silent Gear Expansion 2.5.3).
-- [x] **N5. Tested in a game and installed** (2026-12-24 08:08), without the three boss-limit settings and the redrawn ingots: both wait for the owner's yes.
+- [x] **N5. Tested in a game and installed** (2026-12-24 08:08), without the redrawn ingots, which wait for the owner's yes. The boss damage limits were raised to 130 later that day (see `docs/PROGRESS-LOG.md`).
 
 ## O. After the descent (owner, 2026-12-24)
 - [ ] **O1. Whole-pack quality check in a session of its own,** once all 18 floors are merged and tested: settings, bugs, smoothness (`docs/QC-WHOLE-PACK.md`).

@@ -2,6 +2,9 @@
 
 Newest entry first. One entry per clean-up or milestone: what was true on GitHub at that moment. The running state is in HANDOFF.md; this file is the history.
 
+## 2026-12-24, after the install: boss damage limits raised to 130
+In the owner's pack, by the "Citadel interior redesign" session with the game closed; it reports the owner's answer: "Raise the limit". Ignis was 20 a blow and 14 a second, Maledictus 20 and 13, Legendary Monsters' mini-bosses 21. Compared with the backup: only those five values differ. The lead session's tests of the Citadel's bosses ran before this change.
+
 ## 2026-12-24, night: the descent's 18 floors, merged and installed
 Owner: "Design 20 floor plans", "Come up with concepts for the 18", "You can code them all and test in doable batches", "It needs to be playable by tomorrow". Eighteen floors planned, built one session or helper each, merged on `claude/floor-plans` (Solo Leveling 2.42.0). Each was photographed and fought to a win in the game. Found and mended on the way: floor 17's carvings were never put up (the self-test now asks every floor for its hall); four Pages stood in a wall; floor 16's heaps were block pyramids; floor 7's water too pale; floor 14's fire like planks; the mod list named the wrong version; the shader's noon fell through the roofs (the descent now stands at midnight). A blow of 114 on floor 18 was no fault: a monster 20 or more levels above hits twice as hard. Frame rates with other tests running: 45 to 115 on most views, dips to 25 on floor 15; measure again on a quiet PC. Known: floor 5's car after the win, the stair's foot in the cathedral is dark with shaders, floors 9 and 14 are dark with Complementary.
 
