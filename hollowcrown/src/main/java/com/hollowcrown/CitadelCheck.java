@@ -119,7 +119,9 @@ public final class CitadelCheck {
    /** Every chest the room pages list, and the kind of loot it should hold. */
    private static void places() {
       int wrong = 0;
-      for (String line : CHESTS) {
+      List<String> all = new java.util.ArrayList<>(List.of(CHESTS));
+      all.addAll(List.of(CitadelLoot.PLACED));
+      for (String line : all) {
          String[] p = line.split(" ");
          String got = CitadelLoot.table(Integer.parseInt(p[1]), Integer.parseInt(p[2]), Integer.parseInt(p[3]));
          if (!got.equals("hollow_crown:citadel/chests/" + p[0])) {
@@ -127,7 +129,7 @@ public final class CitadelCheck {
             say("   " + line + " gets " + got);
          }
       }
-      check(wrong == 0, CHESTS.length + " chest places, " + wrong + " with the wrong kind");
+      check(wrong == 0, all.size() + " chest places, " + wrong + " with the wrong kind");
    }
 
    private static void sections() {

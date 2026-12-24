@@ -68,7 +68,7 @@ Built from the guarded lists of the four room sessions, bounds and open floor in
 | rare | Diamonds, a level 30 book or diamond gear, golden apples, bottles, rarely netherite scrap | Library's closed bay, chapel, bell chamber, observation room, vault west, relic shrine, sealed council, artifact vault (8) |
 | vault | The finds of a rare chest, a treasure roll, one great find and one strongly enchanted piece | Vault east (1) |
 
-- 39 chests. Each table also takes one roll of a fitting vanilla chest table.
+- 93 chests since 2026-12-23 (39 before): common 19, medical 21, research 19, military 14, rare 19 and the vault; the new ones are named in `CitadelLoot.PLACED`. Each table also takes one roll of a fitting vanilla chest table.
 - **Fault found and fixed:** Solo Leveling adds its finds only to tables with "chest" in their id, so no Citadel chest could ever hold one. Chests now ask for `citadel/chests/<kind>`, which passes on to `citadel/<kind>`. The old ids still work for chests already in a world.
 - The boss chests had the same gap; closed by the lead: `CitadelFights` now asks for `citadel/chests/boss`, which passes on to `citadel/boss`.
 
