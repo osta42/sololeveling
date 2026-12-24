@@ -22,6 +22,8 @@ import net.minecraft.world.level.block.state.BlockState;
  */
 public final class Floor12Ice {
    static final int R = 80, WIDE = R * 2 + 1;
+   /** The height of feet on the ice, in the world. */
+   public static final int WORLD_Y = Halls.Y;
    /** What a cell is. LAND is the Landing: hunters only. */
    static final byte ROCK = 0, QUAY = 1, STEP = 2, WHITE = 3, BLACK = 4, CUT = 5, SOLID = 6, DECK = 7, LAND = 8;
    static final byte[] KIND = new byte[WIDE * WIDE];
