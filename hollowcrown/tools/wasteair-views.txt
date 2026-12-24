@@ -1,0 +1,4 @@
+# the Greywaste's air from three places: dunes, flats towards the forest's foot, and before the fog wall
+dunes -2300 +5 -500 -80 2
+flats -1900 +4 400 -100 0
+wall -2740 +6 160 85 -4
