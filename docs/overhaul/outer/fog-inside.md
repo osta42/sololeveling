@@ -35,3 +35,12 @@ Looks and sound only. `FogWall.java` is untouched; `FogRender.java` is untouched
 - `tools/fog-inside-preview.sh`: pictures of the storm in seconds without the game (the real storm code and shader over bare ground).
 - `tools/fog-inside-shots.sh <steps>`: the game run, with shader packs switched during it.
 - `tools/FogSoundCheck.java`: writes the three sounds to wave files.
+
+## Checked, and still to check
+- Checked: it compiles. The storm code and shader were drawn in the preview tool by day, by night, as under a pack that ignores fog, and in the plain fallback (the last tuning after that is not drawn yet). The sounds were measured (level, clipping, bands), not listened to.
+- **Not checked: anything in the game.** The first run was cut off on 2026-12-23 when the owner began to play and tests were held. To run: `bash hollowcrown/tools/fog-inside-shots.sh <steps>` with day and night at 2, 6, 15 and 30 blocks, shaders off, Complementary Reimagined and Unbound, frame rate with the storm and with `off`, and the streams' state while mute.
+- To prove in that run: Iris leaves a usable depth picture at `AFTER_LEVEL` (read from its code, not seen).
+
+## For the lead
+- `HollowCrown.java` has one new line beside `FogRender.init`.
+- `FogRender` must go on calling `FogInside.sight` and `FogInside.draw` every frame the wall is up; `within` and `strength` come from there.
