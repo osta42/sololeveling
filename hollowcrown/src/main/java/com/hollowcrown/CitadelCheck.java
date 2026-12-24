@@ -79,7 +79,7 @@ public final class CitadelCheck {
             empty += items.isEmpty() ? 1 : 0;
             items.forEach(item -> count.merge(item.getItem().toString().replace("minecraft:", ""), item.getCount(), Integer::sum));
          }
-         check(empty == 0, id + ": " + stacks / rolls + " stacks on average, most " + most + ", empty " + empty);
+         check(empty == 0 && most <= 27, id + ": " + stacks / rolls + " stacks on average, most " + most + ", empty " + empty);
          StringBuilder top = new StringBuilder("   a chest:");
          count.entrySet().stream().sorted((a, b) -> b.getValue() - a.getValue()).limit(14).forEach(e -> top.append(String.format(" %s %.2f,", e.getKey(), e.getValue() / (double) rolls)));
          for (String good : List.of("diamond", "netherite_scrap", "enchanted_golden_apple", "totem_of_undying", "golden_apple", "enchanted_book")) {

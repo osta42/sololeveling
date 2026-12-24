@@ -61,7 +61,7 @@ Built from the guarded lists of the four room sessions as they stood on their br
 | research | Enchanted books, amethyst, lapis, redstone, bottles, pearls | Archive, collector, map room, observatory, potion gallery, broken cell, study, restricted supplies, artifacts, sealed archive, scriptorium (11) |
 | military | Enchanted, worn iron arms (now and then diamond), arrows, iron, strength | Guard hall, armoury, signal post, engine loft (4) |
 | rare | Diamonds, a level 30 book or diamond gear, golden apples, bottles, rarely netherite scrap | Library's closed bay, chapel, bell chamber, observation room, vault west, relic shrine, sealed council, artifact vault (8) |
-| vault | All of a rare chest, a treasure roll, one great find and one strongly enchanted piece | Vault east (1) |
+| vault | The finds of a rare chest, a treasure roll, one great find and one strongly enchanted piece | Vault east (1) |
 
 - 39 chests. Each table also takes one roll of a fitting vanilla chest table.
 - **Fault found and fixed:** Solo Leveling adds its finds only to tables with "chest" in their id, so no Citadel chest could ever hold one. Chests now ask for `citadel/chests/<kind>`, which passes on to `citadel/<kind>`. The old ids still work for chests already in a world.
@@ -73,3 +73,11 @@ The vault's east chest (9, 108, 0) opens only for a hunter who has beaten Maledi
 ## Check it
 `JAVA_TOOL_OPTIONS=-Dhollowcrown.citadelcheck=true bash hollowcrown/tools/test-game.sh :hollowcrown:runProofServer -Psites=none`, then look for `[citadel check]` in the log.
 
+## Tested and not
+Part one, on a headless server without the pack's mods and with the old rooms still in place:
+- Every table rolled 2,000 times: none empty, none over a chest's 27 slots. A rare chest holds about 4 diamonds, a boss chest about 5 and far more netherite; the vault chest is about equal to a boss chest.
+- All 39 chest places on the room pages get the kind listed above.
+- The seal refuses a new hunter and one who beat another boss, stops breaking, and opens for one who beat Maledictus. The west chest opens for anyone. This used a stand-in chest, since the new vault is not on this branch.
+- All 36 companies found clear, dry ground, with vanilla stand-ins.
+
+Not tested yet, for part two: the finished rooms, the real (larger) pack monsters, clearing a room and staying cleared after a reload, the seal on a Lootr chest, Solo Leveling's finds in these chests, a look in game.
