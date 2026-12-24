@@ -78,13 +78,13 @@ final class CitadelHostiles {
       room(2, "the operating theatre", -60, 14, -36, 32, 20, open(-55, 19, -41, 27), M_SKELETON, BEHEADED);
       room(3, "the long ward", -60, 14, -36, 22, 30, M_ZOMBIE, M_ZOMBIE);
       room(4, "the examination room", -53, 47, -36, 56, 0, H_GUARD, H_GUARD);
-      room(5, "the consulting room", -72, 58, -55, 67, 0, BEHEADED, H_GUARD);
+      room(5, "the consulting room", -72, 58, -55, 67, 0, open(-66, 59, -56, 65), BEHEADED, H_GUARD);
       room(6, "the soldier's room", -53, 47, -36, 56, 10, BEHEADED, BEHEADED);
-      room(7, "the scholar's room", -72, 58, -55, 67, 10, M_SKELETON);
+      room(7, "the scholar's room", -72, 58, -55, 67, 10, open(-72, 59, -55, 66), M_SKELETON);
       room(8, "the fallen suite", -53, 58, -36, 67, 20, M_ZOMBIE);
-      room(9, "the general's suite", -72, 58, -55, 67, 20, BEHEADED, BEHEADED, H_GUARD);
-      room(10, "the kitchen", -62, 83, -36, 92, 0, M_ZOMBIE);
-      room(11, "the dining hall", -62, 94, -36, 104, 0, H_GUARD, H_GUARD, BEHEADED);
+      room(9, "the general's suite", -72, 58, -55, 67, 20, open(-72, 59, -55, 66), BEHEADED, BEHEADED, H_GUARD);
+      room(10, "the kitchen", -62, 83, -36, 92, 0, open(-47, 84, -37, 91), M_ZOMBIE);
+      room(11, "the dining hall", -62, 94, -36, 104, 0, open(-47, 99, -37, 102), H_GUARD, H_GUARD, BEHEADED); // this side of the barricade: they are too wide to get past it
       room(12, "the ambassador's rooms", -62, 83, -36, 92, 10, H_GUARD, BEHEADED);
       // the research wing (east), 16 to 31
       room(16, "the reception", 36, 14, 60, 22, 0, open(39, 14, 50, 22), FRACTURED, FRACTURED);
@@ -111,7 +111,7 @@ final class CitadelHostiles {
       // the keep, 48 to 63
       room(48, "the physicians' common room", -8, -8, 8, 8, 48, ELITE, ELITE);
       room(49, "the royal antechamber", -8, -8, 8, 8, 56, ROYAL, H_KNIGHT);
-      room(50, "the bell chamber", -10, -10, 10, 10, 120, RISEN, RISEN);
+      room(50, "the bell chamber", -10, -10, 10, 10, 120, open(-4, -2, 4, 7), RISEN, RISEN); // the middle: the corners lie behind the eight-sided wall
    }
 
    static final String CLEARED = "hc_citadel_rooms", TAG = "hc_citadel_room_";

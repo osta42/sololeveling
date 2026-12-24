@@ -19,6 +19,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.EventPriority;
@@ -61,6 +62,8 @@ public final class CitadelCheck {
          sections();
          seal(level);
          companies(level);
+         pockets(level);
+         maps(level);
       } catch (Throwable t) {
          HollowCrown.LOG.error("[citadel check] FAIL crashed", t);
       }
@@ -148,6 +151,89 @@ public final class CitadelCheck {
          }
       }
       check(whole == CitadelHostiles.SECTIONS.size(), whole + " of " + CitadelHostiles.SECTIONS.size() + " companies whole, each on clear dry ground");
+   }
+
+   /**
+    * The floor of a room for finding out where a monster gets stuck: O a big one (1.5 wide, 4 high) stands there, o only a
+    * man-sized one (1 wide, 2.5 high), + a step of up to one block with room above it, # nothing. North is up, west left.
+    */
+   private static void maps(ServerLevel level) {
+      for (String id : System.getProperty("hollowcrown.citadelmaps", "").split(",")) {
+         for (CitadelHostiles.Section s : CitadelHostiles.SECTIONS) {
+            if (!id.equals("" + s.id())) {
+               continue;
+            }
+            say("map of " + s.id() + " " + s.name() + ", x " + s.x1() + " to " + s.x2());
+            int y = Citadel.F + s.up() + 1;
+            for (int z = s.z1(); z <= s.z2(); z++) {
+               StringBuilder row = new StringBuilder();
+               for (int x = s.x1(); x <= s.x2(); x++) {
+                  row.append(room(level, x, y + 0.13, z, 1.5, 3.8) ? 'O' : room(level, x, y + 0.13, z, 1, 2.4) ? 'o' : room(level, x, y + 1.01, z, 1, 2.4) ? '+' : '#');
+               }
+               say(String.format("%4d %s", z, row));
+            }
+         }
+      }
+   }
+
+   /**
+    * Whether a company could appear cut off from the rest of its room: every place in the open part where a body fits must
+    * join the room's largest walkable floor (steps of one block count). For a man-sized body and for a big one.
+    */
+   private static void pockets(ServerLevel level) {
+      int cut = 0;
+      for (CitadelHostiles.Section s : CitadelHostiles.SECTIONS) {
+         int y = Citadel.F + s.up() + 1, w = s.x2() - s.x1() + 1, d = s.z2() - s.z1() + 1;
+         for (double[] body : new double[][] {{1, 2.4}, {1.5, 3.8}}) {
+            boolean[] stand = new boolean[w * d], walk = new boolean[w * d];
+            for (int i = 0; i < w * d; i++) {
+               stand[i] = room(level, s.x1() + i % w, y + 0.13, s.z1() + i / w, body[0], body[1]);
+               walk[i] = stand[i] || room(level, s.x1() + i % w, y + 1.01, s.z1() + i / w, body[0], body[1]);
+            }
+            int[] part = new int[w * d];
+            int parts = 0, best = 0, most = 0;
+            for (int i = 0; i < w * d; i++) {
+               if (!walk[i] || part[i] != 0) {
+                  continue;
+               }
+               java.util.ArrayDeque<Integer> next = new java.util.ArrayDeque<>(List.of(i));
+               part[i] = ++parts;
+               int size = 0;
+               while (!next.isEmpty()) {
+                  int c = next.poll();
+                  size++;
+                  for (int[] go : new int[][] {{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
+                     int cx = c % w + go[0], cz = c / w + go[1], to = cz * w + cx;
+                     if (cx >= 0 && cx < w && cz >= 0 && cz < d && walk[to] && part[to] == 0) {
+                        part[to] = parts;
+                        next.add(to);
+                     }
+                  }
+               }
+               if (size > most) {
+                  most = size;
+                  best = parts;
+               }
+            }
+            StringBuilder off = new StringBuilder();
+            int[] o = s.open();
+            for (int i = 0; i < w * d; i++) {
+               int x = s.x1() + i % w, z = s.z1() + i / w;
+               if (stand[i] && part[i] != best && x >= o[0] && x <= o[2] && z >= o[1] && z <= o[3]) {
+                  off.append(' ').append(x).append(',').append(z);
+               }
+            }
+            if (!off.isEmpty()) {
+               cut++;
+               say("   " + s.id() + " " + s.name() + ", body " + body[0] + " wide: cut off at" + off);
+            }
+         }
+      }
+      check(cut == 0, "no company can appear cut off from its room; rooms and sizes with such places: " + cut);
+   }
+
+   private static boolean room(ServerLevel level, int x, double y, int z, double wide, double high) {
+      return level.noCollision(new AABB(x + 0.5 - wide / 2, y, z + 0.5 - wide / 2, x + 0.5 + wide / 2, y + high, z + 0.5 + wide / 2).deflate(0.001));
    }
 
    private static void seal(ServerLevel level) {
