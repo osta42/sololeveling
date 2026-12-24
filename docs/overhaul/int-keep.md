@@ -59,6 +59,8 @@ The owner found the dungeon's chests far too few. Each new one stands in its own
 | -21, 33, 7 | Library, lower gallery | behind a pillar in the west arm | research |
 | -1, 65, 24 | Chapel | in the crawl behind the organ | common |
 
+For the lead: `CitadelLoot.kind` (as of a0191b1) gives eight of these another kind. It says common for the stone king, the royal guest, the antechamber, the mess, the common room, the surgeon and the senior researcher, and rare for the crawl behind the organ.
+
 Still without one: recovery room, research assistant, visiting physician, administrator, dressing room, attendants, senior official, gaming room, noble guest.
 
 **Quiet rooms that could take a fight** (at least 7 by 7 clear, 4 high; x and z are the clear floor):
@@ -90,7 +92,7 @@ The lift stone at 0, -16 has a frame of lighter stone round it and an unseen lig
 `KeepRooms` sends each floor to `KeepHall`, `KeepLibrary`, `KeepQuarters`, `KeepChapel`, `KeepThrone` or `KeepTop`; `KeepVault` stands alone. Shared: `RoomKit`, `RoomPlan`. Tool: `hollowcrown/tools/room-preview.sh` (`shots`, `walk`, `sum`).
 
 ## Tested
-- **Castle checksums** from the real world generator (`runProofServer`, not the previewer's `sum`), on the joined code (`7cbc850`), the same for seeds 1 and 2: nw `102a11d6e810cd46`, ne `da66c8ae579b41a9`, sw `1c34a8eddd6f80cc`, se `702db92d281676f2`, south `870db319b4046324`. With the round tower's new slits merged since, sw is `b279e3870240d2ec` (seed 1 only), the rest the same.
+- **Castle checksums** from the real world generator (`runProofServer`, not the previewer's `sum`), on the joined code (`7cbc850`), the same for seeds 1 and 2: nw `102a11d6e810cd46`, ne `da66c8ae579b41a9`, sw `1c34a8eddd6f80cc`, se `702db92d281676f2`, south `870db319b4046324`. With the round tower's new slits merged since, sw is `b279e3870240d2ec` (seed 1 only), the rest the same. The eleven chests came later: these sums are out of date and need a new run.
 - **Pictures:** 36 views of the keep and chapel in the light test game on the merged branch (`9760b8a` merged in), every room, most from two sides. The boss rooms, hall and vault also with the whole pack and Bliss.
 - Walk check in the previewer: all ten keep floors reached on foot by their doors and stairs, all seven keep chests in reach (18 with the later eleven, those by the picture previewer and the walk check only), no hanging or leaning piece without support.
 
