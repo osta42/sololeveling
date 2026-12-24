@@ -1,14 +1,20 @@
 package com.hollowcrown;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
@@ -22,17 +28,21 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 /**
  * The Citadel's room enemies (owner 2026-12-22: "an open dungeon where we clear floor by floor room by room and then
- * boss to boss", enemies the "Pack's biggest monsters", "Cleared stays cleared"). Each floor of each part of the
- * castle is one section with its own company from the approved roster. The company appears when a hunter who has not
- * cleared the section steps onto that floor; when the last of it dies, every hunter near has cleared the section for
- * good. A company nobody is near any more is taken away and comes back whole.
+ * boss to boss", enemies the "Pack's biggest monsters", "fewer and much harder per room", "Cleared stays cleared").
+ * Each guarded room is one section with its own company from the approved roster; every other room is quiet. The company
+ * appears when a hunter who has not cleared the room steps into it; when the last of it dies, every hunter near has
+ * cleared the room for good. A company nobody is near any more is taken away and comes back whole.
+ *
+ * What a hunter has cleared is one 64-bit number, a bit for each section's id. AN ID IS FOR EVER once a version with it
+ * is installed: never change or reuse one, only add (docs/overhaul/enemies.md has the list). West wing 0 to 15, east
+ * wing 16 to 31, grounds 32 to 47, keep 48 to 63.
  */
 final class CitadelHostiles {
-   /** A section: its corners, its floor (blocks above the ground floor), its name, and who holds it (an id may repeat). */
-   record Section(int id, String name, int x1, int z1, int x2, int z2, int up, String... mobs) {
-      boolean holds(double x, double z) {
-         return x >= this.x1 && x <= this.x2 + 1 && z >= this.z1 && z <= this.z2 + 1;
-      }
+   /**
+    * A guarded room: its id (0 to 63), its name, its corners inside the walls, its floor (blocks above the ground
+    * floor), the open part of it where the company appears (x1, z1, x2, z2), and who holds it.
+    */
+   record Section(int id, String name, int x1, int z1, int x2, int z2, int up, int[] open, String... mobs) {
    }
 
    private static final String LM = "legendary_monsters:", MM = "mutantmonsters:", CA = "cataclysm:";
@@ -40,42 +50,68 @@ final class CitadelHostiles {
    private static final String H_KNIGHT = LM + "haunted_knight", RISEN = LM + "resurrected_knight", EYE = LM + "wandering_eye", FRACTURED = LM + "fractured";
    private static final String M_ZOMBIE = MM + "mutant_zombie", M_SKELETON = MM + "mutant_skeleton", M_ENDERMAN = MM + "mutant_enderman", M_CREEPER = MM + "mutant_creeper";
    private static final String CRAB = CA + "amethyst_crab", DRAUGR = CA + "draugr", ELITE = CA + "elite_draugr", ROYAL = CA + "royal_draugr";
+   /** Who stands in when a monster's mod is missing; any other name becomes a wither skeleton. */
+   private static final Map<String, EntityType<?>> STAND_IN = Map.of(M_ZOMBIE, EntityType.HUSK, M_SKELETON, EntityType.STRAY, M_ENDERMAN, EntityType.ENDERMAN, M_CREEPER, EntityType.CREEPER,
+         CRAB, EntityType.SPIDER, EYE, EntityType.WITCH, FRACTURED, EntityType.STRAY, GUARD, EntityType.VINDICATOR, KNIGHT, EntityType.VINDICATOR);
    static final List<Section> SECTIONS = new ArrayList<>();
 
-   private static void wing(int block, String[] names, String[][] mobs) {
-      for (Citadel.Block b : Citadel.BLOCKS) {
-         if (b.id() == block) {
-            for (int k = 0; k < names.length; k++) {
-               SECTIONS.add(new Section(SECTIONS.size(), names[k], b.x1() + 2, b.z1() + 2, b.x2() - 2, b.z2() - 2, k == 0 ? 0 : b.levels()[k - 1], mobs[k]));
-            }
-         }
+   /** A guarded room whose whole floor will do. */
+   private static void room(int id, String name, int x1, int z1, int x2, int z2, int up, String... mobs) {
+      room(id, name, x1, z1, x2, z2, up, open(x1, z1, x2, z2), mobs);
+   }
+
+   private static void room(int id, String name, int x1, int z1, int x2, int z2, int up, int[] open, String... mobs) {
+      if (id < 0 || id > 63 || byId(id) != null) {
+         throw new IllegalArgumentException("Citadel section id " + id);
       }
+      SECTIONS.add(new Section(id, name, x1, z1, x2, z2, up, open, mobs));
+   }
+
+   private static int[] open(int x1, int z1, int x2, int z2) {
+      return new int[] {x1, z1, x2, z2};
    }
 
    static {
-      // the healing wing (west)
-      wing(Citadel.A, new String[] {"the infirmary ward", "the treatment rooms", "the surgery", "the upper ward"},
-            new String[][] {{M_ZOMBIE, H_GUARD, H_GUARD}, {H_GUARD, H_GUARD, BEHEADED}, {M_SKELETON, BEHEADED}, {M_ZOMBIE, H_GUARD, BEHEADED}});
-      wing(Citadel.B, new String[] {"the examination rooms", "the recovery suites", "the upper recovery suites"},
-            new String[][] {{M_ZOMBIE, H_GUARD, H_GUARD, BEHEADED}, {M_SKELETON, H_GUARD, H_GUARD}, {M_ZOMBIE, BEHEADED, BEHEADED}});
-      wing(Citadel.C, new String[] {"the kitchen and dining hall", "the guest rooms"}, new String[][] {{GUARD, GUARD, KNIGHT}, {H_GUARD, H_GUARD, BEHEADED}});
-      // the research wing (east)
-      wing(Citadel.D, new String[] {"the reception", "the alchemy laboratory", "the upper laboratory", "the study"},
-            new String[][] {{GUARD, GUARD, KNIGHT}, {CRAB, EYE, EYE}, {FRACTURED, FRACTURED, EYE}, {FRACTURED, FRACTURED, EYE}});
-      wing(Citadel.E, new String[] {"the storage rooms", "the research laboratories", "the restricted rooms"},
-            new String[][] {{M_CREEPER, FRACTURED}, {FRACTURED, FRACTURED, EYE, EYE}, {M_ENDERMAN, EYE}});
-      wing(Citadel.FF, new String[] {"the apothecary", "the archives"}, new String[][] {{EYE, EYE, FRACTURED}, {FRACTURED, FRACTURED, EYE}});
-      // the south range and the gatehouse
-      wing(Citadel.RANGE, new String[] {"the south range", "the south range's upper floor"}, new String[][] {{GUARD, GUARD, KNIGHT}, {GUARD, KNIGHT, KNIGHT}});
-      wing(Citadel.GATE, new String[] {"the gatehouse"}, new String[][] {{GUARD, GUARD}});
-      // the rooms behind the keep, and the keep's own
-      wing(Citadel.NW, new String[] {"the north-west hall", "the north-west rooms", "the north-west upper rooms", "the north-west gallery", "the north-west attic"},
-            new String[][] {{DRAUGR, DRAUGR, DRAUGR}, {ELITE, DRAUGR, DRAUGR}, {H_KNIGHT, H_KNIGHT}, {RISEN, RISEN, DRAUGR}, {ROYAL, ELITE}});
-      wing(Citadel.NE, new String[] {"the north-east hall", "the north-east rooms", "the north-east upper rooms", "the north-east attic"},
-            new String[][] {{DRAUGR, DRAUGR, DRAUGR}, {H_KNIGHT, H_KNIGHT}, {RISEN, DRAUGR, DRAUGR}, {ELITE, ELITE}});
-      SECTIONS.add(new Section(SECTIONS.size(), "the physician's quarters", -17, -17, 17, 17, 48, ROYAL, ELITE, ELITE));
-      SECTIONS.add(new Section(SECTIONS.size(), "the physician's upper quarters", -17, -17, 17, 17, 56, DRAUGR, DRAUGR, H_KNIGHT, RISEN));
-      SECTIONS.add(new Section(SECTIONS.size(), "the bell chamber", -8, -8, 8, 8, 120, RISEN, RISEN));
+      // the healing wing (west), 0 to 15
+      room(0, "the infirmary ward", -60, 14, -36, 22, 0, M_ZOMBIE, H_GUARD);
+      room(1, "the baths", -60, 24, -36, 32, 10, H_GUARD, BEHEADED);
+      room(2, "the operating theatre", -60, 14, -36, 32, 20, open(-55, 19, -41, 27), M_SKELETON, BEHEADED);
+      room(3, "the long ward", -60, 14, -36, 22, 30, M_ZOMBIE, M_ZOMBIE);
+      room(4, "the examination room", -53, 47, -36, 56, 0, H_GUARD, H_GUARD);
+      room(5, "the consulting room", -72, 58, -55, 67, 0, BEHEADED, H_GUARD);
+      room(6, "the soldier's room", -53, 47, -36, 56, 10, BEHEADED, BEHEADED);
+      room(7, "the scholar's room", -72, 58, -55, 67, 10, M_SKELETON);
+      room(8, "the fallen suite", -53, 58, -36, 67, 20, M_ZOMBIE);
+      room(9, "the general's suite", -72, 58, -55, 67, 20, BEHEADED, BEHEADED, H_GUARD);
+      room(10, "the kitchen", -62, 83, -36, 92, 0, M_ZOMBIE);
+      room(11, "the dining hall", -62, 94, -36, 104, 0, H_GUARD, H_GUARD, BEHEADED);
+      room(12, "the ambassador's rooms", -62, 83, -36, 92, 10, H_GUARD, BEHEADED);
+      // the research wing (east), 16 to 31
+      room(16, "the reception", 36, 14, 60, 22, 0, open(39, 14, 50, 22), FRACTURED, FRACTURED);
+      room(17, "the great laboratory", 36, 24, 60, 32, 10, open(39, 25, 50, 31), CRAB, EYE);
+      room(18, "the broken cell", 36, 24, 60, 32, 20, open(39, 25, 50, 31), M_ENDERMAN);
+      room(19, "the collection", 36, 34, 60, 42, 30, open(38, 35, 57, 41), FRACTURED, FRACTURED, EYE);
+      room(20, "the loading hall", 55, 58, 72, 67, 0, open(60, 59, 69, 65), M_CREEPER);
+      room(21, "the enchantment room", 55, 58, 72, 67, 10, open(60, 59, 68, 65), EYE, EYE);
+      room(22, "the creature containment", 55, 47, 72, 56, 20, open(56, 50, 70, 56), M_ENDERMAN, FRACTURED);
+      room(23, "the circle", 55, 58, 72, 67, 20, open(60, 59, 67, 66), FRACTURED, EYE);
+      room(24, "the herb room", 36, 91, 58, 100, 0, open(40, 92, 54, 98), EYE, FRACTURED);
+      room(25, "the archives", 36, 81, 58, 89, 10, open(39, 82, 49, 88), FRACTURED, FRACTURED, EYE);
+      // the grounds, 32 to 47
+      room(32, "the gate passage", -8, 106, 8, 122, 0, open(-5, 112, 5, 120), GUARD, GUARD);
+      room(33, "the guard hall", -8, 106, 8, 122, 10, open(-5, 109, 5, 120), KNIGHT, KNIGHT, GUARD);
+      room(34, "the arms store", -25, 100, -11, 108, 0, open(-22, 101, -11, 107), KNIGHT);
+      room(35, "the quartermaster's workshop", 11, 100, 25, 108, 10, open(11, 101, 24, 107), GUARD, KNIGHT);
+      room(36, "the hall of petitions", -48, -38, -30, -14, 0, open(-40, -22, -31, -15), DRAUGR, DRAUGR, DRAUGR);
+      room(37, "the war room", -48, -38, -30, -14, 20, open(-37, -24, -31, -15), H_KNIGHT, H_KNIGHT);
+      room(38, "the sealed council", -48, -38, -30, -14, 40, open(-47, -22, -40, -16), ROYAL, ELITE);
+      room(39, "the medical registry", 30, -36, 48, -14, 0, open(31, -29, 41, -15), H_KNIGHT, DRAUGR, DRAUGR);
+      room(40, "the inquest", 30, -36, 48, -14, 30, open(31, -30, 38, -24), ELITE, ELITE);
+      room(41, "the hall of the great balance", 28, -9, 40, 9, 0, open(28, -8, 34, 8), RISEN, RISEN);
+      // the keep, 48 to 63
+      room(48, "the physicians' common room", -8, -8, 8, 8, 48, ELITE, ELITE);
+      room(49, "the royal antechamber", -8, -8, 8, 8, 56, ROYAL, H_KNIGHT);
+      room(50, "the bell chamber", -10, -10, 10, 10, 120, RISEN, RISEN);
    }
 
    private static final String CLEARED = "hc_citadel_rooms", TAG = "hc_citadel_room_";
@@ -99,7 +135,19 @@ final class CitadelHostiles {
    }
 
    /** Sections one of whose company has fallen: each is cleared once nothing of the company is left. */
-   private static final java.util.Set<Integer> FOUGHT = new java.util.HashSet<>();
+   private static final Set<Integer> FOUGHT = new HashSet<>();
+
+   /** Sections already reported as short of clear ground, so the log says it once. */
+   private static final Set<Integer> TOLD = new HashSet<>();
+
+   private static Section byId(int id) {
+      for (Section s : SECTIONS) {
+         if (s.id == id) {
+            return s;
+         }
+      }
+      return null;
+   }
 
    /** Everything left of a section's company, bodies too: a Mutant Zombie that has fallen may get up again. */
    private static List<Entity> company(ServerLevel level, Section s) {
@@ -109,7 +157,7 @@ final class CitadelHostiles {
 
    static void onPlayerTick(PlayerTickEvent.Post event) {
       if (!Citadel.ENABLED || !(event.getEntity() instanceof ServerPlayer player) || player.tickCount % 20 != 7 || player.level().dimension() != Level.OVERWORLD || player.isSpectator()
-            || Math.abs(player.getX()) > 110 || Math.abs(player.getZ()) > 140) {
+            || player.level().getDifficulty() == Difficulty.PEACEFUL || Math.abs(player.getX()) > 110 || Math.abs(player.getZ()) > 140) {
          return;
       }
       long cleared = saved(player).getLong(CLEARED);
@@ -121,43 +169,76 @@ final class CitadelHostiles {
       }
    }
 
-   private static void rouse(ServerLevel level, Section s, ServerPlayer player) {
-      int floor = Citadel.F + s.up + 1, placed = 0;
+   /** Puts a section's company in its room; how many found a place. */
+   static int rouse(ServerLevel level, Section s, Player player) {
+      List<Entity> placed = new ArrayList<>();
       for (String name : s.mobs) {
          EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.getOptional(ResourceLocation.parse(name)).orElse(null);
          if (type == null) {
+            type = STAND_IN.getOrDefault(name, EntityType.WITHER_SKELETON);
+         }
+         Entity mob = type.create(level);
+         if (mob == null || !stand(level, s, mob, player, placed)) {
             continue;
          }
-         // a clear place to stand on this floor, not on top of the hunter
-         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
-         for (int tries = 0; tries < 60; tries++) {
-            int x = s.x1 + 1 + level.random.nextInt(Math.max(1, s.x2 - s.x1 - 1)), z = s.z1 + 1 + level.random.nextInt(Math.max(1, s.z2 - s.z1 - 1));
-            if (player.distanceToSqr(x + 0.5, floor, z + 0.5) < (tries < 40 ? 49 : 16) || !level.getBlockState(pos.set(x, floor - 1, z)).isCollisionShapeFullBlock(level, pos)
-                  || !level.getBlockState(pos.set(x, floor, z)).getCollisionShape(level, pos).isEmpty() || !level.getBlockState(pos.set(x, floor + 1, z)).isAir()
-                  || !level.getBlockState(pos.set(x, floor + 2, z)).isAir()) {
-               continue;
-            }
-            Entity mob = type.create(level);
-            if (mob == null) {
-               break;
-            }
-            mob.moveTo(x + 0.5, floor, z + 0.5, level.random.nextFloat() * 360, 0);
-            if (mob instanceof Mob m) {
-               m.finalizeSpawn(level, level.getCurrentDifficultyAt(mob.blockPosition()), MobSpawnType.EVENT, null);
-               m.setPersistenceRequired();
-            }
-            mob.addTag(TAG + s.id);
-            level.addFreshEntity(mob);
-            placed++;
-            break;
+         if (mob instanceof Mob m) {
+            m.finalizeSpawn(level, level.getCurrentDifficultyAt(mob.blockPosition()), MobSpawnType.EVENT, null);
+            m.setPersistenceRequired();
+         }
+         mob.addTag(TAG + s.id);
+         if (level.addFreshEntity(mob)) {
+            placed.add(mob);
          }
       }
-      LOG.info("Citadel section {} ({}): {} of {} placed", s.id, s.name, placed, s.mobs.length);
-      if (placed > 0) {
+      if (placed.size() == s.mobs.length || TOLD.add(s.id)) {
+         LOG.info("Citadel section {} ({}): {} of {} placed", s.id, s.name, placed.size(), s.mobs.length);
+      }
+      if (!placed.isEmpty()) {
          for (ServerPlayer near : level.getPlayers(p -> in(s, p, 6))) {
             near.displayClientMessage(Component.literal("Something stirs in " + s.name + "."), true);
          }
       }
+      return placed.size();
+   }
+
+   /** Moves a monster to clear ground: in the room's open part and well away from the hunter if it can, else closer, else anywhere in the room. */
+   private static boolean stand(ServerLevel level, Section s, Entity mob, Player player, List<Entity> placed) {
+      int[][] boxes = {s.open, s.open, open(s.x1, s.z1, s.x2, s.z2)};
+      int[] away = {7, 4, 4};
+      for (int pass = 0; pass < boxes.length; pass++) {
+         int[] b = boxes[pass];
+         List<BlockPos> spots = new ArrayList<>();
+         for (int x = b[0]; x <= b[2]; x++) {
+            for (int z = b[1]; z <= b[3]; z++) {
+               spots.add(new BlockPos(x, Citadel.F + s.up + 1, z));
+            }
+         }
+         Collections.shuffle(spots, new java.util.Random(level.random.nextLong()));
+         for (BlockPos spot : spots) {
+            if (player.distanceToSqr(spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5) >= away[pass] * away[pass] && fits(level, mob, spot, placed)) {
+               return true;
+            }
+         }
+      }
+      return false;
+   }
+
+   /** Whether the whole of a monster fits at a spot, on solid ground, dry, and clear of the rest; it is left standing there if so. */
+   private static boolean fits(ServerLevel level, Entity mob, BlockPos spot, List<Entity> placed) {
+      if (!level.getBlockState(spot.below()).isCollisionShapeFullBlock(level, spot.below())) {
+         return false;
+      }
+      // a carpet lifts it a little; anything higher is furniture
+      var cover = level.getBlockState(spot).getCollisionShape(level, spot);
+      double lift = cover.isEmpty() ? 0 : cover.max(Direction.Axis.Y);
+      if (lift > 0.13) {
+         return false;
+      }
+      mob.moveTo(spot.getX() + 0.5, spot.getY() + lift, spot.getZ() + 0.5, level.random.nextFloat() * 360, 0);
+      AABB body = mob.getBoundingBox();
+      // from a hand's breadth up, so a carpet's edge does not count
+      AABB clear = new AABB(body.minX, body.minY + 0.13, body.minZ, body.maxX, body.maxY, body.maxZ);
+      return level.noCollision(mob, clear) && !level.containsAnyLiquid(clear) && placed.stream().noneMatch(e -> e.getBoundingBox().intersects(body));
    }
 
    static void onLevelTick(LevelTickEvent.Post event) {
@@ -165,7 +246,7 @@ final class CitadelHostiles {
          return;
       }
       if (level.getGameTime() % 20 == 3 && !FOUGHT.isEmpty()) {
-         FOUGHT.removeIf(id -> settle(level, SECTIONS.get(id)));
+         FOUGHT.removeIf(id -> settle(level, byId(id)));
       }
       if (level.getGameTime() % 100 != 50) {
          return;
@@ -193,7 +274,7 @@ final class CitadelHostiles {
          } catch (NumberFormatException e) {
             return;
          }
-         if (id < 0 || id >= SECTIONS.size()) {
+         if (byId(id) == null) {
             return;
          }
          FOUGHT.add(id);

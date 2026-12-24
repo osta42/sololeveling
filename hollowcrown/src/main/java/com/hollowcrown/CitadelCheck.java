@@ -1,0 +1,168 @@
+package com.hollowcrown;
+
+import com.mojang.authlib.GameProfile;
+import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
+import java.util.UUID;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.common.CommonHooks;
+import net.neoforged.neoforge.common.util.FakePlayer;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
+
+/**
+ * A check of the Citadel's loot tables, the vault's seal and the section list, in the log as "[citadel check]". Only with
+ * -Dhollowcrown.citadelcheck=true:
+ * JAVA_TOOL_OPTIONS=-Dhollowcrown.citadelcheck=true bash hollowcrown/tools/test-game.sh :hollowcrown:runProofServer -Psites=none
+ */
+@EventBusSubscriber(modid = HollowCrown.MODID)
+public final class CitadelCheck {
+   private static boolean done = !Boolean.getBoolean("hollowcrown.citadelcheck");
+
+   private CitadelCheck() {
+   }
+
+   private static void say(String line) {
+      HollowCrown.LOG.info("[citadel check] {}", line);
+   }
+
+   private static void check(boolean ok, String what) {
+      say((ok ? "PASS " : "FAIL ") + what);
+   }
+
+   @SubscribeEvent(priority = EventPriority.HIGHEST)
+   public static void onTick(ServerTickEvent.Post event) {
+      if (done) {
+         return;
+      }
+      done = true;
+      try {
+         ServerLevel level = event.getServer().overworld();
+         loot(level);
+         places();
+         sections();
+         seal(level);
+         companies(level);
+      } catch (Throwable t) {
+         HollowCrown.LOG.error("[citadel check] FAIL crashed", t);
+      }
+   }
+
+   private static void loot(ServerLevel level) {
+      for (String kind : List.of("common", "medical", "research", "military", "rare", "vault", "boss")) {
+         String id = kind.equals("boss") ? "citadel/boss" : "citadel/chests/" + kind;
+         var table = level.getServer().reloadableRegistries().getLootTable(ResourceKey.create(Registries.LOOT_TABLE, ResourceLocation.fromNamespaceAndPath(HollowCrown.MODID, id)));
+         int rolls = 2000, stacks = 0, empty = 0, most = 0;
+         Map<String, Integer> count = new TreeMap<>();
+         for (int i = 0; i < rolls; i++) {
+            List<ItemStack> items = table.getRandomItems(new LootParams.Builder(level).withParameter(LootContextParams.ORIGIN, Vec3.ZERO).create(LootContextParamSets.CHEST));
+            stacks += items.size();
+            most = Math.max(most, items.size());
+            empty += items.isEmpty() ? 1 : 0;
+            items.forEach(item -> count.merge(item.getItem().toString().replace("minecraft:", ""), item.getCount(), Integer::sum));
+         }
+         check(empty == 0, id + ": " + stacks / rolls + " stacks on average, most " + most + ", empty " + empty);
+         StringBuilder top = new StringBuilder("   a chest:");
+         count.entrySet().stream().sorted((a, b) -> b.getValue() - a.getValue()).limit(14).forEach(e -> top.append(String.format(" %s %.2f,", e.getKey(), e.getValue() / (double) rolls)));
+         for (String good : List.of("diamond", "netherite_scrap", "enchanted_golden_apple", "totem_of_undying", "golden_apple", "enchanted_book")) {
+            top.append(String.format(" [%s %.3f]", good, count.getOrDefault(good, 0) / (double) rolls));
+         }
+         say(top.toString());
+      }
+   }
+
+   /** Every chest the room pages list, and the kind of loot it should hold. */
+   private static void places() {
+      String[] want = {"rare 6 161 -23", "research -4 145 -42", "medical 8 169 -15", "research -24 177 7", "rare 0 185 -44", "rare 7 241 -6", "rare 7 257 -6", "vault 9 108 0", "rare -9 108 0",
+            "medical -56 131 35", "medical -59 141 35", "common -58 151 35", "medical -68 121 55", "common -50 131 69", "common -70 131 70", "common -68 141 55", "common -62 121 89", "common -58 131 84",
+            "common 59 121 41", "research 47 131 42", "research 59 141 29", "research 59 151 21", "research 51 121 69", "research 39 131 76", "research 37 141 59", "rare 66 141 71", "research 54 131 91",
+            "military 8 131 109", "rare -33 161 -38", "rare -21 226 -15", "medical 19 222 -13", "military -21 220 19", "research 21 218 15", "research -54 222 -44", "common 39 202 -41", "medical -53 182 116",
+            "military -14 152 126", "military 18 152 116", "medical 65 121 110"};
+      int wrong = 0;
+      for (String line : want) {
+         String[] p = line.split(" ");
+         String got = CitadelLoot.table(Integer.parseInt(p[1]), Integer.parseInt(p[2]), Integer.parseInt(p[3]));
+         if (!got.equals("hollow_crown:citadel/chests/" + p[0])) {
+            wrong++;
+            say("   " + line + " gets " + got);
+         }
+      }
+      check(wrong == 0, want.length + " chest places, " + wrong + " with the wrong kind");
+   }
+
+   private static void sections() {
+      long bits = 0;
+      int near = 0;
+      for (CitadelHostiles.Section s : CitadelHostiles.SECTIONS) {
+         bits |= 1L << s.id();
+         for (CitadelFights.Spot spot : CitadelFights.SPOTS) {
+            if (spot.up() == s.up() && spot.x() >= s.x1() - 7 && spot.x() <= s.x2() + 8 && spot.z() >= s.z1() - 7 && spot.z() <= s.z2() + 8) {
+               near++;
+               say("   " + s.name() + " is within 7 blocks of " + spot.name());
+            }
+         }
+      }
+      check(Long.bitCount(bits) == CitadelHostiles.SECTIONS.size() && near == 0, CitadelHostiles.SECTIONS.size() + " sections, each with its own bit, none at a boss's place");
+   }
+
+   /** Every company called up once by a hunter standing in the room's corner, then taken away again. */
+   private static void companies(ServerLevel level) {
+      FakePlayer hunter = new FakePlayer(level, new GameProfile(UUID.randomUUID(), "check"));
+      int whole = 0;
+      for (CitadelHostiles.Section s : CitadelHostiles.SECTIONS) {
+         for (int cx = s.x1() - 4 >> 4; cx <= s.x2() + 4 >> 4; cx++) {
+            for (int cz = s.z1() - 4 >> 4; cz <= s.z2() + 4 >> 4; cz++) {
+               level.getChunk(cx, cz);
+            }
+         }
+         hunter.moveTo(s.x1() + 0.5, Citadel.F + s.up() + 1, s.z1() + 0.5);
+         int placed = CitadelHostiles.rouse(level, s, hunter);
+         if (placed == s.mobs().length) {
+            whole++;
+         } else {
+            say("   " + s.id() + " " + s.name() + ": " + placed + " of " + s.mobs().length);
+         }
+      }
+      check(whole == CitadelHostiles.SECTIONS.size(), whole + " of " + CitadelHostiles.SECTIONS.size() + " companies whole, each on clear dry ground");
+   }
+
+   private static void seal(ServerLevel level) {
+      BlockPos pos = CitadelLoot.SEALED;
+      level.getChunkAt(pos);
+      if (!level.getBlockState(pos).is(Blocks.CHEST)) {
+         say("   no chest generated at " + pos.toShortString() + "; placing one");
+         level.setBlockAndUpdate(pos.above(), Blocks.AIR.defaultBlockState());
+         level.setBlockAndUpdate(pos, Blocks.CHEST.defaultBlockState());
+      }
+      FakePlayer hunter = new FakePlayer(level, new GameProfile(UUID.randomUUID(), "check"));
+      hunter.moveTo(pos.getX() - 1.5, pos.getY(), pos.getZ() + 0.5);
+      BlockHitResult hit = new BlockHitResult(pos.getCenter(), Direction.WEST, pos, false);
+      check(CommonHooks.onRightClickBlock(hunter, InteractionHand.MAIN_HAND, pos, hit).isCanceled(), "the sealed chest refuses a hunter who has not beaten Maledictus");
+      check(!CommonHooks.onRightClickBlock(hunter, InteractionHand.MAIN_HAND, new BlockPos(-9, pos.getY(), 0), hit).isCanceled(), "the west chest opens for anyone");
+      check(!hunter.gameMode.destroyBlock(pos) && !hunter.gameMode.destroyBlock(pos.below()) && level.getBlockState(pos).is(Blocks.CHEST), "neither it nor the floor under it can be broken");
+      CompoundTag kept = new CompoundTag();
+      kept.putInt("hc_citadel_cleared", 1 << 4);
+      hunter.getPersistentData().put(Player.PERSISTED_NBT_TAG, kept);
+      check(CommonHooks.onRightClickBlock(hunter, InteractionHand.MAIN_HAND, pos, hit).isCanceled(), "beating another boss does not open it");
+      kept.putInt("hc_citadel_cleared", 1 << CitadelLoot.MALEDICTUS);
+      check(!CommonHooks.onRightClickBlock(hunter, InteractionHand.MAIN_HAND, pos, hit).isCanceled(), "beating Maledictus opens it");
+   }
+}
