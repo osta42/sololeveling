@@ -2,6 +2,9 @@
 
 Newest entry first. One entry per clean-up or milestone: what was true on GitHub at that moment. The running state is in HANDOFF.md; this file is the history.
 
+## 2026-12-24: bosses, stats, ingots, the lift
+From the owner's first play of Hollow Crown 0.13.0: bosses hold more than their guards and have boss bars, unspent stats mean the weapon's own damage, ten ingots redrawn, and step one of the descent (basement, car, dial, ride). Built while all tests were held on the owner's word, so nothing here has run in a game. The basement was looked at in the drawing tool.
+
 ## 2026-12-22: Hunter Pack icon, sharing fixed
 Sharing the pack from the Modrinth app failed with "cannot find the path/file" for `caches\icons\9866babc….png`: the Hunter Pack 1.21.1 instance's icon pointed at a cached image that was gone (the app's data folder is `OneDrive\Desktop\modrinth`). Putting an image at that path fixed the share. The owner then asked for an icon and approved it: a dark crown in front of a glowing blue gate inside the System's frame corners, 512x512, `pack/hunter-pack-icon.png` (drawn in code, original). It is the instance's icon now. A spare copy of the Modrinth folder at `C:\Users\kitsc\modrinth` is unused and can be deleted.
 

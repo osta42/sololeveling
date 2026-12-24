@@ -101,3 +101,10 @@ The lead passed on the owner's word for the night: settle open Silent Gear choic
 - The vanilla part of every castle table was rewritten too: no more bread, iron or village loot. Netherite, diamonds, level 30 and better books, enchanted golden apples, totems, strong potions.
 - **Guardbreaker** (2.38.0) is in the chests too: see the last section of docs/balance/README.md.
 - **The climb.** The castle's monsters no longer roll a random level (a boss could be anything from about 74 to nearly 200). Grounds 86 to 89, wings 90 to 93, keep 95 to 98; bosses 88, 91, 93, 95, 97 and Maledictus 100. A stronger hunter lifts them, never past 100, because the Spire starts at 101. Room monsters have half as much health again, and everything in the castle hits a fifth harder.
+
+## The Citadel's bosses outclass its guards (2026-12-24, Solo Leveling 2.39.0)
+From the owner's play: "the bosses seem to have weaker stats then some monsters". The guards' 8,000 health is right; the bosses were still at their own mods' numbers times the land's level (the Gate Warden near 500).
+- **Least health** (`CitadelSpoils.BOSS_HEALTH`, Gate Warden to Maledictus): 12,000, 12,000, 13,000, 13,000, 14,000, 16,000. **Least blow:** 90. A creature already above these keeps its own.
+- **Boss bars** for the four that had none (Aptrgangr, Possessed Paladin, Fractured Apostle, Withered Abomination), seen from 48 blocks. Ordinary monsters have none.
+- **Damage limits:** Cataclysm and Legendary Monsters cap what a boss takes per blow and per second. At the pack's old values (20 and 13 to 21) the new health would take 15 to 20 minutes, so the caps go to about 130. Set in the pack's config, with the install.
+- **Damage follows spent stats** (owner: "make sure the damage of un specced player is default even at level 111"). The bonus against levelled monsters is the level's bonus times the share of stat points spent. None spent: the weapon's own damage. The monster's defence still applies (about 20% at level 100, so a diamond sword's 7 lands as about 5.6).
