@@ -77,8 +77,14 @@ Everything that has to be checked by a person in the real pack. The self-tests c
 (date, what happened, where)
 
 ## The descent, floor by floor (needs cheats on)
-- Open every floor: `/system spire floor @s 19`. It sets the world's progress, so use a test world or set it back after.
-- Go to a floor from anywhere: `/system spire enter @s 3`. Leave: `/system spire leave @s`. The Citadel must be complete in that world (`/system spire` raises it).
-- What holds the floor, with level, health, attack, defence and armour: `/system spire stats`. Attack is the plain blow before your armour; heavy attacks multiply it.
-- Your own level: `/system level @s 200`.
+
+**All 18 floors between the two bosses are new (2026-12-24). Every monster's level, health, attack and defence: `docs/FLOOR-STATS.md`.**
+
+1. Make a **new world** in Creative with cheats on. The lift and basement are part of the Citadel, and only new land has them.
+2. `/system level @s 200`: below a monster's level you take 5% more for each level, up to double.
+3. `/system spire`, then `/system spire floor @s 19`: every floor is open.
+4. `/system spire enter @s 1` goes to a floor from anywhere; `/system spire leave @s` brings you back.
+5. `/system spire stats` names what holds the floor, with its numbers.
+6. `/gamemode survival` for the fight.
+
 - With god gear the numbers of a fight mean little: use it to walk the floors and see the monsters, and one ordinary set at the floor's level to judge the difficulty.
