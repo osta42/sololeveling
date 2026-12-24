@@ -6,14 +6,13 @@ import java.util.UUID;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingHealEvent;
 
 /**
- * Grave Hush on floor 2 is tied to its lamps: under a lit one healing is whole. The twist itself ({@link SpireTwists}) has
- * already halved it when this is asked; here that half is given back. Whoever the Sister's wave reached is not healed at all.
+ * Grave Hush on floor 2 is tied to its lamps: under a lit one healing is whole. The family's general
+ * twist stays away ({@link Floor02#ownTwist}); this halves healing out of the light by the same share. Whoever the Sister's
+ * wave reached is not healed at all. Healing can only be changed as it happens, so this listens for it ({@link Floor02#register}).
  */
-@EventBusSubscriber(modid = SoloLeveling.MODID)
 public final class Floor02Hush {
    private static final Map<UUID, Long> HUSHED = new HashMap<>();
 
@@ -42,8 +41,8 @@ public final class Floor02Hush {
          }
          HUSHED.remove(player.getUUID());
       }
-      if (SpireTwists.on(player) == SpireTwists.Twist.GRAVE_HUSH && fight.safe(fight.stage.x(player.getX()), fight.stage.z(player.getZ()))) {
-         event.setAmount(event.getAmount() / SpireTwists.HEAL_FACTOR);
+      if (!fight.safe(fight.stage.x(player.getX()), fight.stage.z(player.getZ()))) {
+         event.setAmount(event.getAmount() * SpireTwists.HEAL_FACTOR);
       }
    }
 }

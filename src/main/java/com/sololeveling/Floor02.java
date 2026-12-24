@@ -5,6 +5,7 @@ import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
@@ -96,8 +97,21 @@ public final class Floor02 extends FloorPlan {
       return all;
    }
 
+   /** Grave Hush holds only where the ward's lamps are out ({@link Floor02Hush}). */
+   @Override
+   public boolean ownTwist() {
+      return true;
+   }
+
+   /** The bed's lane runs 24 blocks out from the one who charges. */
+   @Override
+   public double reach(String shape) {
+      return shape.equals("lane") ? 27.0 : super.reach(shape);
+   }
+
    @Override
    protected void register() {
+      NeoForge.EVENT_BUS.register(Floor02Hush.class);
       bedridden = FloorMob.type(2, "bedridden", Floor02Mobs.Bedridden::new, 0.9F, 1.1F);
       snuffer = FloorMob.type(2, "snuffer", Floor02Mobs.Snuffer::new, 0.8F, 2.8F);
       turner = FloorMob.type(2, "turner", Floor02Mobs.Turner::new, 1.5F, 3.2F);
