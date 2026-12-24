@@ -114,14 +114,14 @@ final class CitadelHostiles {
       room(50, "the bell chamber", -10, -10, 10, 10, 120, RISEN, RISEN);
    }
 
-   private static final String CLEARED = "hc_citadel_rooms", TAG = "hc_citadel_room_";
+   static final String CLEARED = "hc_citadel_rooms", TAG = "hc_citadel_room_";
 
    private static final org.slf4j.Logger LOG = com.mojang.logging.LogUtils.getLogger();
 
    private CitadelHostiles() {
    }
 
-   private static CompoundTag saved(Player player) {
+   static CompoundTag saved(Player player) {
       CompoundTag root = player.getPersistentData();
       if (!root.contains(Player.PERSISTED_NBT_TAG)) {
          root.put(Player.PERSISTED_NBT_TAG, new CompoundTag());
@@ -129,7 +129,12 @@ final class CitadelHostiles {
       return root.getCompound(Player.PERSISTED_NBT_TAG);
    }
 
-   private static boolean in(Section s, Entity e, double grow) {
+   /** Which sections a hunter has cleared, a bit for each id. */
+   static long cleared(Player player) {
+      return saved(player).getLong(CLEARED);
+   }
+
+   static boolean in(Section s, Entity e, double grow) {
       int floor = Citadel.F + s.up + 1;
       return e.getX() >= s.x1 - grow && e.getX() <= s.x2 + 1 + grow && e.getZ() >= s.z1 - grow && e.getZ() <= s.z2 + 1 + grow && e.getY() >= floor - 1.5 - grow && e.getY() <= floor + 5 + grow;
    }
@@ -150,7 +155,7 @@ final class CitadelHostiles {
    }
 
    /** Everything left of a section's company, bodies too: a Mutant Zombie that has fallen may get up again. */
-   private static List<Entity> company(ServerLevel level, Section s) {
+   static List<Entity> company(ServerLevel level, Section s) {
       int floor = Citadel.F + s.up + 1;
       return level.getEntities((Entity) null, new AABB(s.x1 - 48, floor - 40, s.z1 - 48, s.x2 + 48, floor + 40, s.z2 + 48), e -> !e.isRemoved() && e.getTags().contains(TAG + s.id));
    }
@@ -160,7 +165,7 @@ final class CitadelHostiles {
             || player.level().getDifficulty() == Difficulty.PEACEFUL || Math.abs(player.getX()) > 110 || Math.abs(player.getZ()) > 140) {
          return;
       }
-      long cleared = saved(player).getLong(CLEARED);
+      long cleared = cleared(player);
       ServerLevel level = player.serverLevel();
       for (Section s : SECTIONS) {
          if ((cleared >> s.id & 1) == 0 && in(s, player, 0) && company(level, s).isEmpty()) {

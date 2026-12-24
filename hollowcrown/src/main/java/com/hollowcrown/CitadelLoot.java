@@ -23,7 +23,7 @@ import net.neoforged.neoforge.event.level.BlockEvent;
 @EventBusSubscriber(modid = HollowCrown.MODID)
 public final class CitadelLoot {
    /** The vault's east chest: only a hunter who has beaten Maledictus may open it. The west one is open to all. */
-   static final BlockPos SEALED = new BlockPos(9, Lift.VAULT_FLOOR + 1, 0);
+   static final BlockPos SEALED = new BlockPos(8, Lift.VAULT_FLOOR + 1, 0);
    /** Maledictus' place in {@link CitadelFights#SPOTS}. */
    static final int MALEDICTUS = 5;
 

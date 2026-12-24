@@ -89,15 +89,17 @@ public final class CitadelCheck {
       }
    }
 
+   /** Every chest on the room pages: its kind and place. */
+   static final String[] CHESTS = {"rare 6 161 -23", "research -4 145 -42", "medical 8 169 -15", "research -24 177 7", "rare 0 185 -44", "rare 7 241 -6", "rare 7 257 -6", "vault 8 108 0", "rare -8 108 0",
+         "medical -56 131 35", "medical -59 141 35", "common -58 151 35", "medical -68 121 55", "common -50 131 69", "common -70 131 70", "common -68 141 55", "common -62 121 89", "common -58 131 84",
+         "common 59 121 41", "research 47 131 42", "research 59 141 29", "research 59 151 21", "research 51 121 69", "research 39 131 76", "research 37 141 59", "rare 66 141 71", "research 54 131 91",
+         "military 8 131 109", "rare -33 161 -38", "rare -21 226 -15", "medical 19 222 -13", "military -21 220 19", "research 21 218 15", "research -54 222 -44", "common 39 202 -41", "medical -53 182 116",
+         "military -14 152 126", "military 18 152 116", "medical 65 121 110"};
+
    /** Every chest the room pages list, and the kind of loot it should hold. */
    private static void places() {
-      String[] want = {"rare 6 161 -23", "research -4 145 -42", "medical 8 169 -15", "research -24 177 7", "rare 0 185 -44", "rare 7 241 -6", "rare 7 257 -6", "vault 9 108 0", "rare -9 108 0",
-            "medical -56 131 35", "medical -59 141 35", "common -58 151 35", "medical -68 121 55", "common -50 131 69", "common -70 131 70", "common -68 141 55", "common -62 121 89", "common -58 131 84",
-            "common 59 121 41", "research 47 131 42", "research 59 141 29", "research 59 151 21", "research 51 121 69", "research 39 131 76", "research 37 141 59", "rare 66 141 71", "research 54 131 91",
-            "military 8 131 109", "rare -33 161 -38", "rare -21 226 -15", "medical 19 222 -13", "military -21 220 19", "research 21 218 15", "research -54 222 -44", "common 39 202 -41", "medical -53 182 116",
-            "military -14 152 126", "military 18 152 116", "medical 65 121 110"};
       int wrong = 0;
-      for (String line : want) {
+      for (String line : CHESTS) {
          String[] p = line.split(" ");
          String got = CitadelLoot.table(Integer.parseInt(p[1]), Integer.parseInt(p[2]), Integer.parseInt(p[3]));
          if (!got.equals("hollow_crown:citadel/chests/" + p[0])) {
@@ -105,7 +107,7 @@ public final class CitadelCheck {
             say("   " + line + " gets " + got);
          }
       }
-      check(wrong == 0, want.length + " chest places, " + wrong + " with the wrong kind");
+      check(wrong == 0, CHESTS.length + " chest places, " + wrong + " with the wrong kind");
    }
 
    private static void sections() {
@@ -156,7 +158,7 @@ public final class CitadelCheck {
       hunter.moveTo(pos.getX() - 1.5, pos.getY(), pos.getZ() + 0.5);
       BlockHitResult hit = new BlockHitResult(pos.getCenter(), Direction.WEST, pos, false);
       check(CommonHooks.onRightClickBlock(hunter, InteractionHand.MAIN_HAND, pos, hit).isCanceled(), "the sealed chest refuses a hunter who has not beaten Maledictus");
-      check(!CommonHooks.onRightClickBlock(hunter, InteractionHand.MAIN_HAND, new BlockPos(-9, pos.getY(), 0), hit).isCanceled(), "the west chest opens for anyone");
+      check(!CommonHooks.onRightClickBlock(hunter, InteractionHand.MAIN_HAND, new BlockPos(-8, pos.getY(), 0), hit).isCanceled(), "the west chest opens for anyone");
       check(!hunter.gameMode.destroyBlock(pos) && !hunter.gameMode.destroyBlock(pos.below()) && level.getBlockState(pos).is(Blocks.CHEST), "neither it nor the floor under it can be broken");
       CompoundTag kept = new CompoundTag();
       kept.putInt("hc_citadel_cleared", 1 << 4);
