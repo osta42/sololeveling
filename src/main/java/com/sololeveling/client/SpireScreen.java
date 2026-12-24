@@ -455,7 +455,9 @@ public class SpireScreen extends Screen {
       }
       // the family's twist, when this mod knows one (its words come from the language; none means nothing is shown)
       if (family != null) {
-         Component twist = optional("spire.solo_leveling.twist." + family.id());
+         com.sololeveling.FloorPlan plan = com.sololeveling.FloorPlan.of(floor);
+         String words = plan != null && plan.ownTwist() ? "floor" + com.sololeveling.FloorPlan.two(floor) + ".twist" : "spire.solo_leveling.twist." + family.id();
+         Component twist = optional(words);
          if (twist != null) {
             ry += 2;
             Component label = Component.translatable("gui.solo_leveling.spire.twist");
@@ -463,7 +465,7 @@ public class SpireScreen extends Screen {
             String name = this.font.plainSubstrByWidth(twist.getString(), w - this.font.width(label) - 4);
             Ui.text(g, this.font, Component.literal(name), x + this.font.width(label) + 4, ry, Ui.alpha(tint, 0xFF));
             ry += 10;
-            Component desc = optional("spire.solo_leveling.twist." + family.id() + ".desc");
+            Component desc = optional(words + ".desc");
             if (desc != null) {
                List<FormattedCharSequence> lines = this.font.split(desc, w);
                for (int i = 0; i < Math.min(3, lines.size()); i++) {

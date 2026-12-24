@@ -107,6 +107,7 @@ public class SoloLeveling {
       Ores.init();
       Hunts.init();
       Affixes.init();
+      FloorBlocks.load();
       Refinery.BLOCKS.register(modBus);
       ModItems.ITEMS.register(modBus);
       SystemLoot.init(modBus);
