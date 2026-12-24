@@ -723,7 +723,7 @@ public final class BossTrial {
                ride.setAccessible(true);
                check((boolean) ride.invoke(null, player, 2), "the car takes them on to floor 2");
             }
-            if (t == 160 + late) {
+            if (t == 160) {
                shoot("deeper");
             }
             if (t == 480) {
@@ -787,7 +787,7 @@ public final class BossTrial {
          if (t == 100 + late) {
             trial.getMethod("look", ServerPlayer.class, int.class, double.class, double.class, double.class, float.class, float.class).invoke(null, player, v[1], v[2], v[3], v[4], v[5], v[6]);
          }
-         if (t == 160) {
+         if (t == 160 + late) {
             trial.getMethod("look", ServerPlayer.class, int.class, double.class, double.class, double.class, float.class, float.class).invoke(null, player, v[1], v[2], v[3], v[4], v[5], v[6]);
          }
          if (t == 260 + late) {
