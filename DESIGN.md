@@ -48,13 +48,13 @@ Five stats, 60 ranks each. Ranks 1–15 cost 3 points, 16–30 cost 4, 31–45 c
 
 | Stat | Effect per rank |
 |---|---|
-| Strength | +1.2% melee damage, +0.75% crit damage (`critical_strike:damage`) |
+| Strength | +5% melee damage (1.2% for a rank from gear), +0.75% crit damage (`critical_strike:damage`) |
 | Vitality | +1 max health for ranks 1 to 15, then +2, +3 and +4 (150 in all; +1 a rank from gear), +0.05 armour toughness, +0.4% knockback resistance; with any rank, fed and 8 s after the last hit, 2% of health healed a second |
-| Agility | +0.3% movement speed, +0.6% attack speed, +0.25 evasion (`spell_engine:evasion_chance`) |
-| Intelligence | +1.2% arcane, fire, frost, healing, lightning and soul spell power, +0.45% spell haste, +8 max mana |
-| Perception | +1.2% ranged damage, +0.45% draw speed, +0.5 projectile velocity, +0.25% crit chance |
+| Agility | +0.6% attack speed, +0.25 evasion (`spell_engine:evasion_chance`) |
+| Intelligence | +5% (1.2% from gear) arcane, fire, frost, healing, lightning and soul spell power, +0.45% spell haste, +8 max mana |
+| Perception | +5% ranged damage (1.2% from gear), +0.45% draw speed, +0.5 projectile velocity, +0.25% crit chance |
 
-Raised in 2.49.0 (2026-12-24), about half as strong again and Vitality far more. The owner: "improve the effectiveness of the stat upgrades so players can get tons of HP too", "upscale the other stats too". The numbers are the builder's.
+Raised in 2.49.0 (2026-12-24), about half as strong again and Vitality far more. The owner: "improve the effectiveness of the stat upgrades so players can get tons of HP too", "upscale the other stats too". The numbers are the builder's. In 2.50.0, the owner: "60 ranks should give 300 percent at max" (the three damage stats, for bought ranks) and "lets remove the player swiftness" (Agility had +0.25% movement speed a rank).
 
 Attributes from other mods are looked up by id and skipped when the mod is absent.
 

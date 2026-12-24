@@ -175,7 +175,15 @@ public final class SelfTest {
          Sys.allocate(player, Stat.STRENGTH, 5);
       }
       this.check("Strength maxes at 60 for 270 points", data.rank(Stat.STRENGTH) == 60 && data.points == 215);
-      this.check("60 Strength = +72% damage", Math.abs(player.getAttributeValue(Attributes.ATTACK_DAMAGE) - baseDamage * 1.72) < 1.0E-6);
+      this.check("60 Strength = +300% damage", Math.abs(player.getAttributeValue(Attributes.ATTACK_DAMAGE) - baseDamage * 4.0) < 1.0E-6);
+      var legs = player.getAttribute(Attributes.MOVEMENT_SPEED);
+      double walk = legs.getValue();
+      legs.addOrReplacePermanentModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(SoloLeveling.MODID, "stat/minecraft/generic.movement_speed"), 0.15,
+         net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+      Sys.applyAttributes(player);
+      this.check("Agility gives no walking speed, and an old hunter loses what it gave", Math.abs(legs.getValue() - walk) < 1.0E-9 && Stat.AGILITY.bonuses.stream().noneMatch(b -> b.attribute().endsWith("movement_speed")));
+      this.check("60 ranks of Perception and Intelligence give 300% too, speed far less", Stat.PERCEPTION.bonuses.stream().anyMatch(b -> Math.abs(Stat.PERCEPTION.given(b, 60) - 3.0) < 1.0E-9)
+         && Stat.INTELLIGENCE.bonuses.stream().filter(b -> Math.abs(Stat.INTELLIGENCE.given(b, 60) - 3.0) < 1.0E-9).count() == 14 && Stat.AGILITY.bonuses.stream().noneMatch(b -> b.perRank() < 0.1 && Stat.AGILITY.given(b, 60) > 0.5));
       this.check("a maxed stat takes no more", Sys.allocate(player, Stat.STRENGTH, 1) == 0);
       Sys.allocate(player, Stat.INTELLIGENCE, 5);
       this.check("max mana counts level and Intelligence", Sys.maxMana(data) == 100.0F + 200.0F + 25.0F);

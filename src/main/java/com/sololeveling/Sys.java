@@ -207,10 +207,20 @@ public final class Sys {
             }
          }
       }
+      slow(player, "stat/minecraft/generic.movement_speed");
+      slow(player, "gear_grade/minecraft/generic.movement_speed");
       if (player.getHealth() > player.getMaxHealth()) {
          player.setHealth(player.getMaxHealth());
       }
       data.mana = Math.min(data.mana, maxMana(data));
+   }
+
+   /** Agility gave walking speed until 2.50.0, and the game keeps such a bonus with the hunter: taken off again. */
+   static void slow(Player player, String id) {
+      AttributeInstance speed = player.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED);
+      if (speed != null) {
+         speed.removeModifier(ResourceLocation.fromNamespaceAndPath(SoloLeveling.MODID, id));
+      }
    }
 
    /**

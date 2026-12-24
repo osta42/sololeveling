@@ -64,4 +64,4 @@ Level 100, where the castle ends, is inside the 3 to 5 hit target for A and S ge
 **The other side of it** (`measured.md`, vanilla netherite): 15 good hits at level 100 and 49 at 200, and the Spire's last floor takes a level 200 hunter 37 (level 100: 68). Past level 75 the monsters are now built for Silent Gear's endgame metals; netherite falls far behind. If that is too much, `JUMP_HEALTH` in `Mobs` is the number to lower.
 
 ## Stats raised (2026-12-24, Solo Leveling 2.49.0)
-Every stat about half as strong again a rank, Vitality 150 health when full (was 30): `DESIGN.md`, "Stats". `measured.md` and `measured-gear.md` are from before this and show less damage and health than a hunter has now.
+60 bought ranks give +300% melee, spell or ranged damage (2.50.0), Agility no walking speed, the rest about half as strong again a rank, Vitality 150 health when full (was 30): `DESIGN.md`, "Stats". `measured.md` and `measured-gear.md` are from before this and show less damage and health than a hunter has now.

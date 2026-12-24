@@ -17,7 +17,7 @@ public enum Stat {
       new Bonus("minecraft:generic.armor_toughness", 0.05, Operation.ADD_VALUE),
       new Bonus("minecraft:generic.knockback_resistance", 0.004, Operation.ADD_VALUE))),
    AGILITY(0xFFFFFF55, List.of(
-      new Bonus("minecraft:generic.movement_speed", 0.003, Operation.ADD_MULTIPLIED_BASE),
+      // no walking speed (owner, 2026-12-24: "lets remove the player swiftness")
       new Bonus("minecraft:generic.attack_speed", 0.006, Operation.ADD_MULTIPLIED_BASE),
       new Bonus("spell_engine:evasion_chance", 0.25, Operation.ADD_VALUE))),
    // Intelligence multiplies the spell power a hunter already has from gear and enchantments, in every school, so it
@@ -65,9 +65,24 @@ public enum Stat {
       return health;
    }
 
+   /**
+    * What a bought rank adds to the damage its stat stands for: 300% at {@link #MAX_RANK} (owner, 2026-12-24: "60 ranks should
+    * give 300 percent at max"). A rank that comes from gear gives the bonus's own, smaller share, so that stays the top.
+    */
+   public static final double MIGHT = 0.05;
+
+   /** Melee damage, ranged damage and the power of every spell school. */
+   private static boolean might(Bonus bonus) {
+      String id = bonus.attribute();
+      return id.equals("minecraft:generic.attack_damage") || id.equals("ranged_weapon:damage") || id.startsWith("spell_power:") && !id.endsWith("haste");
+   }
+
    /** What this many bought ranks give of one of this stat's bonuses. */
    double given(Bonus bonus, int rank) {
-      return this == VITALITY && bonus.attribute().equals("minecraft:generic.max_health") ? health(rank) : rank * bonus.perRank();
+      if (this == VITALITY && bonus.attribute().equals("minecraft:generic.max_health")) {
+         return health(rank);
+      }
+      return rank * (might(bonus) ? MIGHT : bonus.perRank());
    }
 
    public record Bonus(String attribute, double perRank, Operation operation) {

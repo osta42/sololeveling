@@ -5,6 +5,9 @@ Newest entry first. One entry per clean-up or milestone: what was true on GitHub
 ## 2026-12-24, night: T5 read
 All 158 Citadel chests pass in the whole pack (on 2.46.0). Hollow Crown called itself 0.16.1 in the game; its `neoforge.mods.toml` now says 0.17.1.
 
+## 2026-12-24, night: 300% at 60 ranks, no swiftness (Solo Leveling 2.50.0)
+The owner's numbers. Old hunters lose the saved walking speed at login. Compiled only, not installed.
+
 ## 2026-12-24, night: stronger stats (Solo Leveling 2.49.0)
 Vitality 150 health when full (was 30) with healing out of a fight; the other four about +50% a rank. Points already spent count at the new values. Compiled only, not installed.
 
