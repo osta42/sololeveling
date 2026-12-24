@@ -321,13 +321,9 @@ final class ValleyFlora {
 
    private static int[][] avenue() {
       List<double[]> line = new ArrayList<>();
-      for (double r = 446; r > 324; r -= 2) {
-         double a = Terrain.routeAngle(Terrain.VERDANT_TRAIL, r);
-         line.add(new double[] {r * Math.cos(a), r * Math.sin(a)});
-      }
-      double[] inner = ValleyPaths.inner(Terrain.VERDANT_TRAIL);
-      for (int i = 0; i < inner.length; i += 2) {
-         line.add(new double[] {inner[i], inner[i + 1]});
+      double[] way = ValleyPaths.avenue();
+      for (int i = 0; i < way.length; i += 2) {
+         line.add(new double[] {way[i], way[i + 1]});
       }
       for (int z = 210; z >= 160; z -= 5) {
          line.add(new double[] {0, z});

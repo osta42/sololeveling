@@ -36,7 +36,7 @@ import net.minecraft.world.level.chunk.ChunkAccess;
  * The 28 camps (docs/CAMP_DESIGN.md, look locked 2026-12-17, all camps 2026-12-20): the hunters' old expedition
  * camps, overrun. Four sizes grow inward with the garrison (Camps.Size): a ring of stakes at the edge, a palisade in
  * the Greywaste and at the mountains' foot, bank, ditch, palisade and gate towers part-way and at the valleys' mouths,
- * and pale stone against the palace wall at its four gates. Each is built in its region's blocks (Style). Every camp
+ * and a ring wall of pale stone for the four nearest the castle. Each is built in its region's blocks (Style). Every camp
  * keeps the same plan for its size, but its details shift from camp to camp: the plan may be mirrored, the breach
  * and the torn and long tents move. In the middle of each stands the waygate, an arch of old tuff, older than the camp.
  *
@@ -75,7 +75,7 @@ public final class CampBuild {
       BlockState cloth, clothWorn, clothStairs, clothWornStairs, clothSlab, clothWornSlab;
       BlockState pav, pavStairs, pavSlab, pavAltStairs, pavAltSlab, crest, carpet;
       BlockState hearthA, hearthB, hearthSlab;
-      /** The palace-gate camps' pale stone wall. */
+      /** The inner camps' pale stone wall. */
       BlockState wallA, wallB, wallCap;
 
       Style with(Consumer<Style> change) {
@@ -319,7 +319,7 @@ public final class CampBuild {
       s.trapdoor = b(Blocks.OAK_TRAPDOOR);
    });
 
-   /** Against the palace wall: pale stone and dark timber, slate roofs, a slate pavilion with a gilded crest. */
+   /** Nearest the castle: pale stone and dark timber, slate roofs, a slate pavilion with a gilded crest. */
    static final Style PALACE = VALLEY.with(s -> {
       s.trodA = b(Blocks.GRAVEL);
       s.trodB = b(Blocks.COARSE_DIRT);
@@ -616,16 +616,15 @@ public final class CampBuild {
                this.waygate();
                this.hearth(6);
                int[][] tents = {{-9, 3}, {9, 3}, {-8, -6}, {8, -6}};
-                              // at the palace the road runs from the back opening to the palace gate: the right-hand back tent gives
-                              // way to the elite's tent, set to one side of it
-                              for (int i = 0; i < (gate ? 3 : 4); i++) {
+               // in the inner camps the right-hand back tent gives way to the elite's tent, set to one side
+               for (int i = 0; i < (gate ? 3 : 4); i++) {
                   this.tent(tents[i][0], tents[i][1], true, tents[i][0] < 0, i == this.longTent ? 7 : 5, 5, i == this.torn, i + 1);
                }
-                              if (gate) {
-                                 this.commandTent(8, -7, 3, 3, false);
-                              } else {
-                                 this.commandTent(0, -10, 4, 3, true);
-                              }
+               if (gate) {
+                  this.commandTent(8, -7, 3, 3, false);
+               } else {
+                  this.commandTent(0, -10, 4, 3, true);
+               }
                this.props();
             }
          }
@@ -729,8 +728,7 @@ public final class CampBuild {
                this.set(u, -1, v, this.s.under);
                double worn = this.patch(u, v, 4.5, 301);
                BlockState top;
-               boolean gateRoad = this.size == Camps.Size.GATE && Math.abs(u) <= 1 && v <= -2;
-               if (Math.abs(u) <= 1 && v >= 2 && d <= r - 0.5 || Math.abs(u) == 2 && v >= 3 && d <= r - 0.5 && worn < 0.2 || gateRoad) {
+               if (Math.abs(u) <= 1 && v >= 2 && d <= r - 0.5 || Math.abs(u) == 2 && v >= 3 && d <= r - 0.5 && worn < 0.2) {
                   top = (this.hash(u, 3, v) % 4 == 0) ? this.s.pathAlt : this.s.path; // the avenue from the entrance to the waygate
                } else if (d <= this.inner && (worn < -0.25 || dist(u, v - 6) < 4.0)) {
                   top = (this.hash(u, 0, v) & 3) == 0 ? this.s.trodB : this.s.trodA;
@@ -741,10 +739,30 @@ public final class CampBuild {
                }
                this.set(u, 0, v, top);
                // plants where nobody walks: under the wall and between the tents, and all round outside
-                              boolean walled = this.size == Camps.Size.LARGE || this.size == Camps.Size.GATE;
-                              if (d > this.inner - 3 && (!walled || d <= this.inner) && (this.hash(u, 1, v) % 7) == 0) {
+               boolean walled = this.size == Camps.Size.LARGE || this.size == Camps.Size.GATE;
+               if (d > (this.size == Camps.Size.GATE ? 16.0 : 20.0) && top == this.s.top && this.open(u, v)) {
+                  this.meadow(u, v);
+               } else if (d > this.inner - 3 && (!walled || d <= this.inner) && (this.hash(u, 1, v) % 7) == 0) {
                   this.plant(u, 0, v, (this.hash(u, 2, v) & 1) == 0 ? this.s.floraA : this.s.floraB);
                }
+            }
+         }
+      }
+
+      /** True where the land is the valley's own: a camp's columns on the mountains stay as they always were (Valley.locked). */
+      private boolean open(int u, int v) {
+         BlockPos p = this.at(u, 0, v);
+         return !Valley.locked(p.getX(), p.getZ());
+      }
+
+      /** The valley's own meadow, right up to the wall. */
+      private void meadow(int u, int v) {
+         BlockPos p = this.at(u, 0, v);
+         int plant = ValleyPlants.plant(p.getX(), p.getZ(), Math.hypot(p.getX(), p.getZ()), -0.2, 0, 0);
+         if (plant != 0) {
+            this.set(u, 1, v, Fill.state(Math.abs(plant)));
+            if (plant < 0) {
+               this.set(u, 2, v, Fill.state(1 - plant)); // the tall plants' top halves are the next material along
             }
          }
       }
@@ -796,6 +814,8 @@ public final class CampBuild {
                   if (d > 16.0 && (this.hash(u, 7, v) % 3) != 0) {
                      this.plant(u, top, v, (this.hash(u, 8, v) % 3) == 0 ? this.s.tuftB : this.s.tuftA);
                   }
+               } else if (this.s.ditch == VALLEY.ditch && this.open(u, v)) {
+                  this.dryDitch(u, v, d);
                } else {
                   // the ditch: standing water (or ice) and bog, or dry where the land is dry
                                     this.set(u, 0, v, AIR);
@@ -811,6 +831,28 @@ public final class CampBuild {
                }
             }
          }
+      }
+
+      /**
+       * No water in the valley (owner, 2026-12-23): on its own ground the ditch is dry and grown over, a grassy side, then
+       * moss, bare earth and fern along the bottom. Beside a column that is still wet it stays a step high, as a bank.
+       */
+      private void dryDitch(int u, int v, double d) {
+         boolean bank = d <= 18.2 || d > 19.4;
+         for (int k = 0; k < 4 && !bank; k++) {
+            int nu = u + (k == 0 ? 1 : k == 1 ? -1 : 0), nv = v + (k == 2 ? 1 : k == 3 ? -1 : 0);
+            bank = !this.open(nu, nv);
+         }
+         int top = bank ? -1 : -2;
+         for (int dy = top + 1; dy <= 1; dy++) {
+            this.set(u, dy, v, AIR);
+         }
+         double n = this.patch(u, v, 3.5, 303);
+         this.set(u, -3, v, this.s.under);
+         this.set(u, -2, v, this.s.under);
+         this.set(u, top, v, n > 0.3 ? b(Blocks.MOSS_BLOCK) : !bank && n < -0.25 ? this.s.trodA : !bank && n < -0.1 ? this.s.trodB : this.s.top);
+         int h = this.hash(u, 9, v) % 10;
+         this.plant(u, top, v, h < 3 ? this.s.tuftA : h < 6 ? this.s.floraB : h < 7 ? this.s.floraA : null);
       }
 
       // -- the palisade: logs in runs of one kind (fresh, stripped, old wood), uneven tops cut to a point or a slant,
@@ -973,14 +1015,14 @@ public final class CampBuild {
          }
       }
 
-      // -- the palace-gate camps' wall: pale stone, four high, merlons along the top, timber posts proud of it,
-      //    one stretch fallen in a spill of rubble, and an opening at the back onto the palace's own road
+      // -- the inner camps' wall: pale stone, four high, merlons along the top, timber posts proud of it,
+      //    one stretch fallen in a spill of rubble. Closed all round since the palace wall behind it went (2026-12-23)
 
       private void stoneWall() {
          for (int u = -this.reach; u <= this.reach; u++) {
             for (int v = -this.reach; v <= this.reach; v++) {
                double d = dist(u, v);
-               if (d <= 15.0 || d > 16.0 || this.entrance(u, v) || Math.abs(Math.abs(u) - 4) <= 1 && v >= 13 || v < 0 && Math.abs(u) <= 3) {
+               if (d <= 15.0 || d > 16.0 || this.entrance(u, v) || Math.abs(Math.abs(u) - 4) <= 1 && v >= 13) {
                   continue;
                }
                int h = this.hash(u, 0, v);
@@ -1009,7 +1051,7 @@ public final class CampBuild {
          for (int i = 10; i < 360; i += 20) {
             double a = Math.toRadians(i);
             int u = (int) Math.round(Math.cos(a) * 16.6), v = (int) Math.round(Math.sin(a) * 16.6);
-            if (this.entrance(u, v) || this.breach(u, v) || Math.abs(Math.abs(u) - 4) <= 2 && v >= 12 || v < 0 && Math.abs(u) <= 4) {
+            if (this.entrance(u, v) || this.breach(u, v) || Math.abs(Math.abs(u) - 4) <= 2 && v >= 12) {
                continue;
             }
             for (int dy = 1; dy <= 6; dy++) {
@@ -1062,7 +1104,7 @@ public final class CampBuild {
                      this.set(cu + du, dy, 17, du == 0 ? this.s.logAlt : this.s.logOld);
                   }
                }
-               for (int dy = -1; dy <= 1; dy++) {
+               for (int dy = this.open(3 * side, 18) ? -2 : -1; dy <= 1; dy++) {
                   this.set(3 * side, dy, 18, this.s.beam);
                }
             }
@@ -1123,7 +1165,7 @@ public final class CampBuild {
             int u = 3 * side, v = 19;
             if (!stone) {
                this.set(u, -2, v, this.s.bed);
-               this.set(u, -1, v, this.s.ditch != null && this.s.ditch.is(Blocks.WATER) ? this.s.fence.setValue(BlockStateProperties.WATERLOGGED, true) : this.s.fence);
+               this.set(u, -1, v, this.s.ditch != null && this.s.ditch.is(Blocks.WATER) && !this.open(u, v) ? this.s.fence.setValue(BlockStateProperties.WATERLOGGED, true) : this.s.fence);
                this.set(u, 0, v, this.s.fence);
             }
             this.set(u, 1, v, this.s.fence);
