@@ -68,7 +68,7 @@ public final class CitadelCheck {
 
    private static void loot(ServerLevel level) {
       for (String kind : List.of("common", "medical", "research", "military", "rare", "vault", "boss")) {
-         String id = kind.equals("boss") ? "citadel/boss" : "citadel/chests/" + kind;
+         String id = "citadel/chests/" + kind;
          var table = level.getServer().reloadableRegistries().getLootTable(ResourceKey.create(Registries.LOOT_TABLE, ResourceLocation.fromNamespaceAndPath(HollowCrown.MODID, id)));
          int rolls = 2000, stacks = 0, empty = 0, most = 0;
          Map<String, Integer> count = new TreeMap<>();
