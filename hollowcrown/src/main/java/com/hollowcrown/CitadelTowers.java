@@ -253,19 +253,20 @@ final class CitadelTowers {
       if (a > w) {
          return down == 0 || down <= 1 && a == edge - 1 ? Masonry.SMOOTH.full() : null;
       }
+      BlockState surround = manner == FORT ? Masonry.SMOOTH.full() : Masonry.WEATHERED.full();
       boolean lit = h > 6 && h < t.top() - 8 && hh >= 3 && hh <= 6;
       if (manner == CHURCH) {
          // two tall shafts to each field, a thin sill at every window, a pointed head only under the course
-         return a == w ? Masonry.SMOOTH.full() : hh == 2 && h > 6 ? Masonry.shelf(s, style.band()) : down == 0 || down <= 2 && a > 0 && a == w - 1 ? Masonry.SMOOTH.full() : null;
+         return a == w ? style.frame().full() : hh == 2 && h > 6 ? Masonry.shelf(s, style.band()) : down == 0 || down <= 2 && a > 0 && a == w - 1 ? Masonry.SMOOTH.full() : null;
       }
       if (lit) {
-         return a == w || hh == 6 && a == w - 1 && a > 0 ? Masonry.SMOOTH.full() : null;
+         return a == w || hh == 6 && a == w - 1 && a > 0 ? surround : null; // a surround that shows from afar
       }
       if (hh == 2) {
          // dark where a pale course runs just below it, and on the gatehouse
          return manner == FORT || h > stage(t) && Math.floorMod(h, stage(t)) == 2 ? Masonry.SMOOTH.full() : style.band().full();
       }
-      return hh == 7 || a == w ? Masonry.SMOOTH.full() : a == 0 && hh == 0 ? style.carved() : body(s, x, z, t);
+      return hh == 7 ? surround : a == w ? Masonry.SMOOTH.full() : a == 0 && hh == 0 ? style.carved() : body(s, x, z, t);
    }
 
    /** The gallery under a big tower's spire, carried on corbels: a parapet, dark arches between posts, a pale course under the eave. */
