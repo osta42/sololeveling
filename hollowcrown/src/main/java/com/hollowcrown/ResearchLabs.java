@@ -124,6 +124,9 @@ final class ResearchLabs {
          }
          return null;
       }
+      if (s.at(24, 5) && s.h == 1) {
+         return chest(W); // in the end bench, behind the vessel
+      }
       return s.e == 0 && s.h == 1 ? s.v == 3 || s.v == 4 ? EMPTY_CAULDRON : BRICK : s.e == 0 && s.h == 2 && (s.v == 2 || s.v == 6) ? cand(PC, 3, true) : null;
    }
 
@@ -271,6 +274,9 @@ final class ResearchLabs {
          }
          if (m == 1) {
             return of(Blocks.POLISHED_BASALT);
+         }
+         if (s.u == 12 && (s.h == 2 || s.h == 3)) {
+            return s.h == 2 ? chest(S) : null; // one shelf holds no jars
          }
          return s.h == 1 || s.h == 4 ? BRICK : s.h == 2 || s.h == 5 ? m == 3 ? of(s.p < 34 ? Blocks.SLIME_BLOCK : s.p < 67 ? Blocks.HONEY_BLOCK : Blocks.PURPLE_STAINED_GLASS) : s.p < 40 ? skull(s.p) : s.p < 60 ? of(Blocks.TURTLE_EGG) : null : null;
       }
@@ -447,7 +453,7 @@ final class ResearchLabs {
          return s.h <= 6 ? s.side() == 2 ? s.h == 6 ? DESK : of(Blocks.STRIPPED_DARK_OAK_LOG) : book(s, 92) : s.h == 7 ? slab(Blocks.DARK_OAK_SLAB, false) : null;
       }
       if (s.at(17, 1) || s.at(17, 7)) {
-         return s.h == 1 ? s.v == 1 ? BOOKS : of(Blocks.CARTOGRAPHY_TABLE) : s.h == 2 && s.v == 1 ? cand(Blocks.CANDLE, 2, true) : null;
+         return s.h == 1 ? s.v == 1 ? chest(S) : of(Blocks.CARTOGRAPHY_TABLE) : null; // the chest at the dead end between two stacks
       }
       return s.h == 1 && s.in(0, 14, 3, 6) ? of(s.v == 3 || s.v == 6 ? Blocks.BLACK_CARPET : Blocks.RED_CARPET) : null;
    }
