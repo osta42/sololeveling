@@ -14,7 +14,7 @@ import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * The Greywaste's ways down without the game: pictures with the game's own light (each lamp spreads as in the game, the
- * sky falls in through the openings), and a walk that proves every chest can be reached and every place left again.
+ * sky falls in through the openings), and a walk that checks every chest can be reached and every place left again.
  * Started by hollowcrown/tools/under-view.sh. View line: `name site dx dy dz yaw pitch [bright]`, eyes at dx, dz from the site's
  * middle and dy over its ground; `bright` lights everything, to look at shapes.
  */

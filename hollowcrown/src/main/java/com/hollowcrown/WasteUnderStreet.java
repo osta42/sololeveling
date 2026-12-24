@@ -154,7 +154,7 @@ final class WasteUnderStreet {
    private static void fronts(WasteUnderKit k) {
       BlockState dark = along(Blocks.STRIPPED_DARK_OAK_LOG, Direction.Axis.Y);
       // west: the open house has its door and two windows above; the two beside it are shut for good
-      doorway(k, -5, -3, true, Direction.EAST);
+      doorway(k, -5, -3);
       window(k, -5, 5, 2, false);
       window(k, -5, 5, 8, true);
       window(k, -5, -10, 2, false);
@@ -196,7 +196,7 @@ final class WasteUnderStreet {
       }
    }
 
-   private static void doorway(WasteUnderKit k, int x, int z, boolean ajar, Direction out) {
+   private static void doorway(WasteUnderKit k, int x, int z) {
       k.set(x, F + 4, z, Blocks.POLISHED_ANDESITE);
       k.set(x, F + 4, z + 1, Blocks.POLISHED_ANDESITE);
       k.set(x, F + 1, z + 1, Blocks.SPRUCE_DOOR.defaultBlockState().setValue(DoorBlock.FACING, Direction.WEST).setValue(DoorBlock.OPEN, true).setValue(DoorBlock.HALF, DoubleBlockHalf.LOWER));
@@ -265,8 +265,8 @@ final class WasteUnderStreet {
       k.set(-6, F + 1, -7, Blocks.DECORATED_POT);
       k.chest(-9, F + 1, 1, Direction.NORTH, "cache");
       k.hang(-9, F + 5, -2, 0, true);
-      k.set(-13, F + 3, 1, WasteUnderKit.facing(Blocks.SOUL_WALL_TORCH, Direction.EAST));
-      k.set(-6, F + 3, -5, WasteUnderKit.facing(Blocks.SOUL_WALL_TORCH, Direction.WEST));
+      k.torch(-13, F + 3, 1, Direction.EAST);
+      k.torch(-6, F + 3, -5, Direction.WEST);
       // above: a bed's frame, a desk by the window, the chest nobody came back for
       k.set(-6, F + 6, 1, Blocks.BOOKSHELF);
       k.set(-6, F + 7, 1, Blocks.BOOKSHELF);

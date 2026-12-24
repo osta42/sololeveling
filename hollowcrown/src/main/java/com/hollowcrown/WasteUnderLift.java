@@ -120,10 +120,10 @@ final class WasteUnderLift {
          }
       }
       // lamps at the turns: burning, dead, burning
-      k.set(6, -5, 6, WasteUnderKit.facing(Blocks.SOUL_WALL_TORCH, Direction.WEST));
-      k.set(6, -13, -6, WasteUnderKit.facing(Blocks.SOUL_WALL_TORCH, Direction.WEST));
-      k.set(6, -11, 0, WasteUnderKit.facing(Blocks.SOUL_WALL_TORCH, Direction.WEST));
-      k.set(-6, F + 3, -6, WasteUnderKit.facing(Blocks.SOUL_WALL_TORCH, Direction.EAST));
+      k.torch(6, -5, 6, Direction.WEST);
+      k.torch(6, -13, -6, Direction.WEST);
+      k.torch(6, -11, 0, Direction.WEST);
+      k.torch(-6, F + 3, -6, Direction.EAST);
    }
 
    private static void sill(WasteUnderKit k, int x, int y, int z) {
@@ -149,7 +149,7 @@ final class WasteUnderLift {
       }
       k.set(2, F + 2, 2, slab(Blocks.POLISHED_DEEPSLATE_SLAB, false));
       k.set(3, F + 1, 0, step(Blocks.POLISHED_DEEPSLATE_STAIRS, Direction.EAST));
-      k.set(3, F + 4, -3, WasteUnderKit.facing(Blocks.SOUL_WALL_TORCH, Direction.WEST));
+      k.torch(3, F + 4, -3, Direction.WEST);
    }
 
    private static void platform(WasteUnderKit k) {
@@ -235,9 +235,9 @@ final class WasteUnderLift {
       k.hang(-15, F + 11, 1, 3, true);
       k.hang(-10, F + 11, -7, 3, true);
       k.hang(-15, F + 8, -7, 2, false);
-      k.set(-17, F + 4, -1, WasteUnderKit.facing(Blocks.SOUL_WALL_TORCH, Direction.EAST));
-      k.set(-17, F + 4, 6, WasteUnderKit.facing(Blocks.SOUL_WALL_TORCH, Direction.EAST));
-      k.set(-8, F + 4, 7, WasteUnderKit.facing(Blocks.SOUL_WALL_TORCH, Direction.WEST));
+      k.torch(-17, F + 4, -1, Direction.EAST);
+      k.torch(-17, F + 4, 6, Direction.EAST);
+      k.torch(-8, F + 4, 7, Direction.WEST);
    }
 
    private static void workshop(WasteUnderKit k) {
@@ -260,8 +260,8 @@ final class WasteUnderLift {
       k.set(-3, F + 1, 11, Blocks.POLISHED_DEEPSLATE);
       k.set(-4, F + 1, 11, slab(Blocks.POLISHED_DEEPSLATE_SLAB, false));
       k.hang(-10, F + 6, 13, 1, true);
-      k.set(-14, F + 3, 16, WasteUnderKit.facing(Blocks.SOUL_WALL_TORCH, Direction.EAST));
-      k.set(-3, F + 3, 13, WasteUnderKit.facing(Blocks.SOUL_WALL_TORCH, Direction.WEST));
+      k.torch(-14, F + 3, 16, Direction.EAST);
+      k.torch(-3, F + 3, 13, Direction.WEST);
       for (int x = -9; x <= -5; x += 2) {
          k.set(x, F + 3, 17, WasteUnderKit.CHAIN);
          k.set(x, F + 4, 17, WasteUnderKit.CHAIN);

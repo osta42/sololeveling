@@ -51,7 +51,6 @@ final class WasteUnderCrack {
          }
       }
       // the crack, followed in small steps; open to the sky until it dives under the crag's north side
-      
       for (int x = -17; x <= 17; x++) {
          for (int z = -17; z <= 17; z++) {
             double[] n = nearest(x, z);

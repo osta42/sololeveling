@@ -166,12 +166,31 @@ final class WasteUnderKit {
       this.p.chest(x, this.y0 + y, z, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, front), table);
    }
 
-   /** A lamp hanging `drop` blocks of chain under the block at y. */
+   /** A lamp hanging `drop` blocks of chain under a roof at about y; the chain is made as long as the real roof needs. */
    void hang(int x, int y, int z, int drop, boolean lit) {
-      for (int i = 1; i <= drop; i++) {
-         this.set(x, y - i, z, CHAIN);
+      int lamp = y - drop - 1, roof = lamp + 1;
+      while (roof < lamp + 14 && this.open(x, roof, z)) {
+         roof++;
       }
-      this.set(x, y - drop - 1, z, lit ? HUNG : CHAIN);
+      if (!this.open(x, lamp, z) || !this.solid(x, roof, z)) {
+         return;
+      }
+      for (int i = lamp + 1; i < roof; i++) {
+         this.set(x, i, z, CHAIN);
+      }
+      this.set(x, lamp, z, lit ? HUNG : CHAIN);
+   }
+
+   /** A cold torch on the wall behind it, `out` away from the wall; it looks for that wall up to four blocks back. */
+   void torch(int x, int y, int z, Direction out) {
+      for (int i = 0; i < 5 && this.open(x, y, z); i++) {
+         if (this.solid(x - out.getStepX(), y, z - out.getStepZ())) {
+            this.set(x, y, z, facing(Blocks.SOUL_WALL_TORCH, out));
+            return;
+         }
+         x -= out.getStepX();
+         z -= out.getStepZ();
+      }
    }
 
    /** Loose ash on a floor, 1 to 8 eighths. */

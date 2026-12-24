@@ -258,12 +258,12 @@ final class WasteUnderStore {
       k.hang(9, F + 9, 11, 2, false);
       k.hang(-9, F + 9, 7, 4, true);
       k.hang(0, F + 9, -1, 2, true);
-      k.set(-13, F + 3, 10, WasteUnderKit.facing(Blocks.SOUL_WALL_TORCH, Direction.EAST));
-      k.set(6, F + 4, 13, WasteUnderKit.facing(Blocks.SOUL_WALL_TORCH, Direction.NORTH));
-      k.set(5, F + 4, -3, WasteUnderKit.facing(Blocks.SOUL_WALL_TORCH, Direction.SOUTH));
-      k.set(-6, F + 4, 6, WasteUnderKit.facing(Blocks.SOUL_WALL_TORCH, Direction.NORTH));
+      k.torch(-13, F + 3, 10, Direction.EAST);
+      k.torch(6, F + 4, 13, Direction.NORTH);
+      k.torch(5, F + 4, -3, Direction.SOUTH);
+      k.torch(-6, F + 4, 6, Direction.NORTH);
       k.hang(-9, F + 9, 11, 3, true);
-      k.set(-13, F + 3, 5, WasteUnderKit.facing(Blocks.SOUL_WALL_TORCH, Direction.EAST));
+      k.torch(-13, F + 3, 5, Direction.EAST);
    }
 
    private static BlockState barrel(Direction d) {
@@ -348,8 +348,8 @@ final class WasteUnderStore {
       k.set(10, F + 2, -13, WasteUnderKit.LAMP);
       k.set(7, F + 2, -13, Blocks.DECORATED_POT);
       k.hang(8, F + 7, -9, 1, true);
-      k.set(5, F + 3, -7, WasteUnderKit.facing(Blocks.SOUL_WALL_TORCH, Direction.EAST));
-      k.set(12, F + 3, -7, WasteUnderKit.facing(Blocks.SOUL_WALL_TORCH, Direction.WEST));
+      k.torch(5, F + 3, -7, Direction.EAST);
+      k.torch(12, F + 3, -7, Direction.WEST);
    }
 
    private static void above(WasteUnderKit k) {

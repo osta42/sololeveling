@@ -138,12 +138,12 @@ final class WasteUnderStair {
             }
          }
       }
-      k.set(-11, F + 4, 1, WasteUnderKit.facing(Blocks.SOUL_WALL_TORCH, Direction.WEST));
+      k.torch(-11, F + 4, 1, Direction.WEST);
       // the landing: a dead brazier, a lit lamp, benches of stone, a jar or two left with the dead
       k.hang(-13, F + 8, -5, 2, true);
-      k.set(-16, F + 4, -2, WasteUnderKit.facing(Blocks.SOUL_WALL_TORCH, Direction.EAST));
-      k.set(-14, F + 4, -9, WasteUnderKit.facing(Blocks.SOUL_WALL_TORCH, Direction.SOUTH));
-      k.set(-15, -1, 7, WasteUnderKit.facing(Blocks.SOUL_WALL_TORCH, Direction.EAST));
+      k.torch(-16, F + 4, -2, Direction.EAST);
+      k.torch(-14, F + 4, -9, Direction.SOUTH);
+      k.torch(-15, -1, 7, Direction.EAST);
       k.fill(-16, F + 1, -8, -16, F + 1, -3, slab(Blocks.POLISHED_DEEPSLATE_SLAB, false));
       k.set(-16, F + 1, -9, Blocks.CHISELED_DEEPSLATE);
       k.set(-16, F + 2, -9, Blocks.SKELETON_SKULL);
@@ -214,16 +214,16 @@ final class WasteUnderStair {
       k.hang(-6, F + 10, -5, 2, true);
       k.hang(-1, F + 10, -5, 3, true);
       for (int x : new int[] {-3, 2, 7}) {
-         k.set(x, F + 4, -13, WasteUnderKit.facing(Blocks.SOUL_WALL_TORCH, Direction.SOUTH));
+         k.torch(x, F + 4, -13, Direction.SOUTH);
          if (x != 2) {
-            k.set(x, F + 4, 3, WasteUnderKit.facing(Blocks.SOUL_WALL_TORCH, Direction.NORTH));
+            k.torch(x, F + 4, 3, Direction.NORTH);
          }
       }
       k.hang(9, F + 10, -5, 1, true);
-      k.set(-9, F + 3, -12, WasteUnderKit.facing(Blocks.SOUL_WALL_TORCH, Direction.EAST));
-      k.set(11, F + 4, -13, WasteUnderKit.facing(Blocks.SOUL_WALL_TORCH, Direction.SOUTH));
-      k.set(-8, F + 3, 3, WasteUnderKit.facing(Blocks.SOUL_WALL_TORCH, Direction.NORTH));
-      k.set(4, F + 4, 3, WasteUnderKit.facing(Blocks.SOUL_WALL_TORCH, Direction.NORTH));
+      k.torch(-9, F + 3, -12, Direction.EAST);
+      k.torch(11, F + 4, -13, Direction.SOUTH);
+      k.torch(-8, F + 3, 3, Direction.NORTH);
+      k.torch(4, F + 4, 3, Direction.NORTH);
    }
 
    /** A stone coffin on a plinth out of the water, 3 long; an open one has its lid slid off and a skull in it. */
@@ -303,7 +303,7 @@ final class WasteUnderStair {
       k.hang(4, F + 7, 11, 1, true);
       k.hang(0, F + 7, 9, 1, true);
       k.hang(4, F + 7, 14, 0, true);
-      k.set(1, F + 3, 5, WasteUnderKit.facing(Blocks.SOUL_WALL_TORCH, Direction.EAST));
+      k.torch(1, F + 3, 5, Direction.EAST);
       k.chest(2, F + 1, 15, Direction.NORTH, "ruin");
       k.set(1, F + 1, 15, Blocks.DECORATED_POT);
       k.set(3, F + 1, 15, slab(Blocks.POLISHED_TUFF_SLAB, false));
