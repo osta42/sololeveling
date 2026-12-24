@@ -366,9 +366,9 @@ final class ArmRooms {
          "..........gt>",
          "|.........gg.",
          "|j........gTT",
-         "|jJ.BBBBBB.TT")
+         "|jJxBBBBBB.TT")
          .put('O', OAK).put('o', stair(Blocks.DARK_OAK_STAIRS, N)).put('n', OAK, of(Blocks.NOTE_BLOCK), face(Blocks.LECTERN, S)).put('t', TABLE, LIGHT).put('g', of(Blocks.GREEN_CARPET)).put('p', of(Blocks.POTTED_FERN))
-         .put('j', BOOKS, BOOKS).put('J', of(Blocks.JUKEBOX)).put('B', BOOKS, BOOKS, BOOKS);
+         .put('j', BOOKS, BOOKS).put('J', of(Blocks.JUKEBOX)).put('x', chest(N)).put('B', BOOKS, BOOKS, BOOKS);
    private static final Plan RELIQUARY = new Plan(
          "|NqNqNqNqN.TT",
          "|..........TT",
