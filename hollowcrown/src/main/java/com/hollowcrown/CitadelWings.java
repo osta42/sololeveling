@@ -220,11 +220,13 @@ final class CitadelWings {
 
    /** The gatehouse: the kit's heavy manner with tuff courses, so that only the gate's own arch is pale. */
    private static final Masonry.Style GATEHOUSE = new Masonry.Style(Masonry.SMOOTH, Masonry.WEATHERED, Masonry.SMOOTH, Masonry.DEEP, CARVED, SHAFT);
+   /** South range and rear blocks: the kit's plain manner, with weathered window frames, so they do not sink into the dark. */
+   private static final Masonry.Style BACK = new Masonry.Style(Masonry.WEATHERED, Masonry.WEATHERED, Masonry.SMOOTH, Masonry.DEEP, CARVED, SHAFT);
    private static final BlockState TOOTH = Blocks.IRON_BARS.defaultBlockState();
 
    /** Each building's manner: the entrance hall as the keep, the keep's arms as the great towers, the gatehouse heavy and dark, the back parts plain. */
    static Masonry.Style style(int id) {
-      return id == NARTHEX ? Masonry.KEEP : id == GATE ? GATEHOUSE : id == TRANS_E || id == TRANS_W ? Masonry.TOWER : wing(id) || id == BAY_W || id == BAY_E ? Masonry.WING : Masonry.PLAIN;
+      return id == NARTHEX ? Masonry.KEEP : id == GATE ? GATEHOUSE : id == TRANS_E || id == TRANS_W ? Masonry.TOWER : wing(id) || id == BAY_W || id == BAY_E ? Masonry.WING : BACK;
    }
 
    /** True if a wall has a window at this column (the two middle columns of a bay of six), as block() places them. */
@@ -340,7 +342,7 @@ final class CitadelWings {
       if (s.out() == 1 && !noble) {
          return null;
       }
-      return noLump(s, w, style, Masonry.window(s, w, k == 0 || b.id() == GATE ? style.quiet() : style, noble ? 1 : 0));
+      return noLump(s, w, style, Masonry.window(s, w, b.id() == GATE ? Masonry.WING : k == 0 && b.id() != RANGE ? style.quiet() : style, noble ? 1 : 0));
    }
 
    /** A shaft that runs down to the sill, without the kit's square foot. */
@@ -497,7 +499,7 @@ final class CitadelWings {
 
    /** What stands out from an outer wall, from the ground up. */
    static void facade(ChunkAccess chunk, int x, int z, int[] face) {
-      if (face[0] < 0) {
+      if (face[0] == -1) {
          GlassHouse.outwork(chunk, x, z);
          return;
       }
@@ -739,9 +741,9 @@ final class CitadelWings {
          return ax == 4 && h < 8 ? Masonry.BLACK.full() : Masonry.SMOOTH.full();
       }
       if (ax >= 4) {
-         return h <= 2 ? Masonry.BLACK.full() : h == 3 ? Masonry.SMOOTH.full() : h == 8 ? Masonry.SMOOTH.full() : h == 11 ? style.carved() : ax == 5 ? body : Masonry.SMOOTH.full();
+         return h <= 2 ? Masonry.BLACK.full() : h == 3 ? Masonry.SMOOTH.full() : h == 8 ? Masonry.GREY.full() : h == 11 ? style.carved() : ax == 5 ? body : Masonry.SMOOTH.full();
       }
-      return h == crown + 1 ? (ax == 0 ? AMETHYST : ax == 3 ? style.band().full() : style.band().corbel(to.getOpposite())) : h == crown + 2 ? style.band().full() : Masonry.SMOOTH.full();
+      return h == crown + 1 ? (ax == 0 ? AMETHYST : ax == 3 ? Masonry.GREY.full() : Masonry.GREY.corbel(to.getOpposite())) : h == crown + 2 ? Masonry.GREY.full() : Masonry.SMOOTH.full();
    }
 
    /** The gallery between the towers: corbels, a wall with loops, battlements. It leaves the upper window its light. */
