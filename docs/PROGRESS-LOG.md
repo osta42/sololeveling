@@ -2,6 +2,9 @@
 
 Newest entry first. One entry per clean-up or milestone: what was true on GitHub at that moment. The running state is in HANDOFF.md; this file is the history.
 
+## 2026-12-24, later still: Citadel bosses into the hundreds (Solo Leveling 2.47.0)
+Three of the six never used the attack they were given (their mod writes fixed numbers). Now 30,000 to 50,000 health and 150 to 180 attack; every castle and descent monster does at least 50 a blow. Compiled only, not installed.
+
 ## 2026-12-24, later: Reward Boxes grow with the hunter's level (Solo Leveling 2.46.0)
 The owner: "reward boxes are terrible past the first day of playing so make them scale with teh player level". Seven steps, by the level at opening. Pushed on their word; compiled only, not installed.
 

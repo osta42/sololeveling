@@ -226,9 +226,20 @@ public final class CitadelSpoils {
     * the Wroughtnaut has 40, the Apostle 50. Ignis, Maledictus, the Paladin and the Abomination also have a limit on what
     * they can lose, in their mods' settings (14 a second, 21 a blow): the pack has to raise it with this, see docs/GEAR.md.
     */
-   static final double[] BOSS_HEALTH = {12000.0, 12000.0, 13000.0, 13000.0, 14000.0, 16000.0};
-   /** And the least damage of their blows, before armour. */
-   static final double BOSS_BLOW = 90.0;
+   static final double[] BOSS_HEALTH = {30000.0, 30000.0, 34000.0, 36000.0, 40000.0, 50000.0};
+   /** And the least attack of each, before armour (both raised on the owner's word, 2026-12-24: "upscale all the damage they do and upscale the health more"; 12,000 to 16,000 and 90 before). */
+   static final double[] BOSS_BLOW = {150.0, 150.0, 150.0, 155.0, 165.0, 180.0};
+   /** A fixed blow never does more than this share of the attack: the Abomination's slam would nearly kill a hunter in graded gear at once. */
+   static final double HEAVIEST = 1.2;
+   /** What a boss's blow that goes past armour does at most, as a share of its attack: the Apostle's thrown dagger. */
+   static final double PAST_ARMOUR = 0.25;
+   /**
+    * Every real blow of the castle's and the descent's monsters does at least this much before armour (owner, 2026-12-24:
+    * "i want them all to do min 50 dmg, a player with specced vitality and high enchanted armor needs to feel some pressure
+    * until they satrted crafting loot with teh citadel loot"). It also kills a hunter without armour at once (20 health).
+    * A floor's own creature has at least this attack too; a touch worth less than {@link #TOUCH} of its attack stays light.
+    */
+   static final double LEAST_BLOW = 50.0, TOUCH = 0.45;
    /** The castle's bosses whose own mods give them no boss bar. */
    private static final java.util.Set<ResourceLocation> NO_BAR = java.util.Set.of(ResourceLocation.parse("cataclysm:aptrgangr"),
       ResourceLocation.parse("legendary_monsters:posessed_paladin"), ResourceLocation.parse("legendary_monsters:fractured_apostle"),
@@ -274,7 +285,7 @@ public final class CitadelSpoils {
       Mobs.setLevel(mob, level);
       if (!room) {
          atLeast(mob, Attributes.MAX_HEALTH, bossHealth(mob));
-         atLeast(mob, Attributes.ATTACK_DAMAGE, BOSS_BLOW);
+         atLeast(mob, Attributes.ATTACK_DAMAGE, bossBlow(mob));
          mob.setHealth(mob.getMaxHealth());
          bar(mob);
       }
@@ -287,8 +298,64 @@ public final class CitadelSpoils {
    }
 
    private static double bossHealth(Mob mob) {
+      return ofBoss(mob, BOSS_HEALTH);
+   }
+
+   private static double bossBlow(Mob mob) {
+      return ofBoss(mob, BOSS_BLOW);
+   }
+
+   private static double ofBoss(Mob mob, double[] each) {
       return mob.getTags().stream().filter(tag -> tag.startsWith(BOSS_TAG) && levelOf(tag) > 0)
-         .mapToDouble(tag -> BOSS_HEALTH[Math.clamp(Integer.parseInt(tag.substring(BOSS_TAG.length())), 0, BOSS_HEALTH.length - 1)]).max().orElse(0.0);
+         .mapToDouble(tag -> each[Math.clamp(Integer.parseInt(tag.substring(BOSS_TAG.length())), 0, each.length - 1)]).max().orElse(0.0);
+   }
+
+   /** A creature of the descent's floors: its attack is enough to kill a hunter without armour. Called once it has its level. */
+   static void deadly(Mob mob) {
+      atLeast(mob, Attributes.ATTACK_DAMAGE, LEAST_BLOW);
+   }
+
+   /** What a blow of this creature does to a hunter, before armour. Creatures from elsewhere keep theirs. */
+   static float blow(Mob mob, net.minecraft.world.damagesource.DamageSource source, float amount) {
+      if (amount <= 0.0F) {
+         return amount;
+      }
+      if (boss(mob)) {
+         return fixedBlows(mob) ? raised(amount, mob.getAttributeValue(Attributes.ATTACK_DAMAGE), mob.getAttributeBaseValue(Attributes.ATTACK_DAMAGE),
+            source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_ARMOR)) : amount;
+      }
+      if (mob instanceof FloorMob) {
+         return floorBlow(amount, mob.getAttributeValue(Attributes.ATTACK_DAMAGE), mob.getAttribute(Attributes.ATTACK_DAMAGE).hasModifier(RAISED), source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_ARMOR));
+      }
+      // burning and poison only tick
+      if (mob instanceof DeepBoss || !Floors.isFloorMob(mob) && mob.getTags().stream().noneMatch(tag -> tag.startsWith(ROOM_TAG))
+         || source.is(net.minecraft.tags.DamageTypeTags.IS_FIRE) || source.is(net.minecraft.world.damagesource.DamageTypes.MAGIC)
+         || source.is(net.minecraft.world.damagesource.DamageTypes.INDIRECT_MAGIC) || source.is(net.minecraft.world.damagesource.DamageTypes.WITHER)) {
+         return amount;
+      }
+      return Math.max(amount, (float)LEAST_BLOW);
+   }
+
+   /** A floor creature's blow: at least {@link #LEAST_BLOW} unless it is a mere touch. What goes past armour takes only half of what its attack was raised to. */
+   static float floorBlow(float amount, double attack, boolean lifted, boolean pastArmour) {
+      if (pastArmour) {
+         return lifted ? amount * 0.5F : amount;
+      }
+      return amount >= attack * TOUCH ? Math.max(amount, (float)LEAST_BLOW) : amount;
+   }
+
+   /** Legendary Monsters writes each blow's damage as a fixed number (4 to 21) and never asks for the creature's attack. */
+   private static boolean fixedBlows(Mob mob) {
+      return BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType()).getNamespace().equals("legendary_monsters");
+   }
+
+   /** A fixed blow grows by what the attack has grown. One that is near the attack already came from it and stays. */
+   static float raised(float amount, double attack, double own, boolean pastArmour) {
+      if (own <= 0.0 || amount >= attack * 0.5) {
+         return amount;
+      }
+      double grown = Math.min(amount * Math.max(1.0, attack / own), attack * HEAVIEST);
+      return (float)(pastArmour ? Math.max(amount, Math.min(grown, attack * PAST_ARMOUR)) : Math.max(amount, grown));
    }
 
    /** Raises a creature's attribute to this much if its level gave it less. */

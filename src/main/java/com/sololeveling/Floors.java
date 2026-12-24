@@ -379,9 +379,15 @@ public final class Floors {
       mob.setPersistenceRequired();
       level.addFreshEntity(mob);
       Mobs.setLevel(mob, mobLevel);
+      CitadelSpoils.deadly(mob);
       level.sendParticles(ParticleTypes.REVERSE_PORTAL, mob.getX(), mob.getY() + 1.0, mob.getZ(), 30, 0.3, 0.8, 0.3, 0.05);
       instance.mobs.add(mob);
       return mob;
+   }
+
+   /** Whether this creature fights on one of the descent's floors: its own, or one an arena brought with it. */
+   static boolean isFloorMob(Entity entity) {
+      return entity.getPersistentData().getBoolean(TAG) || entity.getPersistentData().getBoolean(LEVELLED);
    }
 
    /** Makes a creature one of the floor's, at its level, and lets it into the world where it stands. */
@@ -391,6 +397,7 @@ public final class Floors {
       mob.setPersistenceRequired();
       level.addFreshEntity(mob);
       Mobs.setLevel(mob, mobLevel(floor));
+      CitadelSpoils.deadly(mob);
    }
 
    /** A creature of the floor's family, or of the old gate pools while the family has none in this game. */
@@ -984,6 +991,7 @@ public final class Floors {
             if (!entity.getPersistentData().getBoolean(LEVELLED) && !entity.getPersistentData().getBoolean(TAG)) {
                entity.getPersistentData().putBoolean(LEVELLED, true);
                Mobs.setLevel((Mob)entity, mobLevel(instance.floor));
+               CitadelSpoils.deadly((Mob)entity);
             }
          }
       }

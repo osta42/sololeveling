@@ -110,7 +110,7 @@ Each hoard stands where it cannot be seen from the way through its room; the fir
 
 ## The Citadel's bosses outclass its guards (2026-12-24, Solo Leveling 2.39.0)
 From the owner's play: "the bosses seem to have weaker stats then some monsters". The guards' 8,000 health is right; the bosses were still at their own mods' numbers times the land's level (the Gate Warden near 500).
-- **Least health** (`CitadelSpoils.BOSS_HEALTH`, Gate Warden to Maledictus): 12,000, 12,000, 13,000, 13,000, 14,000, 16,000. **Least blow:** 90. A creature already above these keeps its own.
+- **Least health** (`CitadelSpoils.BOSS_HEALTH`, Gate Warden to Maledictus): 12,000, 12,000, 13,000, 13,000, 14,000, 16,000. **Least blow:** 90. A creature already above these keeps its own. **Raised in 2.47.0: see the last section.**
 - **Boss bars** for the four that had none (Aptrgangr, Possessed Paladin, Fractured Apostle, Withered Abomination), seen from 48 blocks. Ordinary monsters have none.
 - **Damage limits:** Cataclysm and Legendary Monsters cap what a boss takes per blow and per second. At the pack's old values (20 and 13 to 21) the new health would take 15 to 20 minutes, so the caps went to 130, then to 500 on the owner's word (2026-12-24). Set in the pack's config, with the install.
 - **Damage follows spent stats** (owner: "make sure the damage of un specced player is default even at level 111"). The bonus against levelled monsters is the level's bonus times the share of stat points spent. None spent: the weapon's own damage. The monster's defence still applies (about 20% at level 100, so a diamond sword's 7 lands as about 5.6).
@@ -147,3 +147,20 @@ The owner: "reward boxes are terrible past the first day of playing so make them
 | 100 and up | 3: 3 to 5 diamond blocks, 3 to 5 netherite, 2 or 3 enchanted apples, a totem, 64 XP bottles | 1 to 4, 35% an endgame alloy, grade A, 12% S | A Supreme vial, 20% a rune, 12% gear, 3% a scroll |
 
 Boxes also lie in ordinary chests, so the best box stays below a Citadel room's chest in metal and gear. This is the one place outside the Citadel and the descent where grades go past C, and only for hunters of rank B and up. Opening one lists what was in it over the hotbar.
+
+## Bosses into the hundreds, 50 a blow from everything else (2026-12-24, Solo Leveling 2.47.0)
+The owner: "i want to upscale all the damage they do and upscale the health more. the mobs can remain the same. all mobs at level 100 should be more then one shotting a naked player", "same with the descent floor mobs", "i want them all to do min 50 dmg, a player with specced vitality and high enchanted armor needs to feel some pressure until they satrted crafting loot with teh citadel loot", "then bosses can go into hundreds if that is balanced". The numbers below are the builder's.
+
+| Boss | Health, before | Health, now | Least attack, before | Now |
+|---|---|---|---|---|
+| Gate Warden (Wroughtnaut's own is 143) | 12,000 | 30,000 | 90 | 150 |
+| Possessed Paladin | 12,000 | 30,000 | 90, really 9 to 20 | 150 |
+| Aptrgangr | 13,000 | 34,000 | 90 | 150 |
+| Fractured Apostle | 13,000 | 36,000 | 90, really 14 and 4 | 155 |
+| Withered Abomination | 14,000 | 40,000 | 90, really 10 to 21 | 165 |
+| Maledictus | 16,000 | 50,000 | 90 | 180 |
+
+- **Why three were weak:** Legendary Monsters writes each blow as a fixed number and never asks for the creature's attack. `CitadelSpoils.blow` now grows such a blow by what the attack has grown, to at most 1.2 times the attack; the Apostle's dagger, which goes past armour, to at most a quarter of it.
+- **Castle and descent monsters:** every real blow does at least 50 before armour; their health is unchanged. Light touches of the floors' own creatures stay light, what goes past armour takes half of the raise, burning and poison only tick. The descent's two bosses are unchanged.
+- **What lands** (worked out, not measured; a hunter has 37 to 62 health): 50 is 30 in plain netherite, 11 with Protection IV on it, 4 in enchanted S gear of armour 35. 180 is 151, 54 and 41. So bosses kill in one blow without protection enchantments, and in two with them. Hunters below a boss's level (88 to 100) take up to twice as much.
+- **Fight length:** Maledictus' 16,000 took 108 s at blows of 150; 50,000 is about five and a half minutes at the same pace.

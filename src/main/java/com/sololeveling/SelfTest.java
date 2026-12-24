@@ -1402,6 +1402,22 @@ public final class SelfTest {
       this.check("the Gate Warden has at least " + CitadelSpoils.BOSS_HEALTH[0] + " health, or all the game allows (" + warden.getMaxHealth() + ")",
          met && Math.abs(warden.getMaxHealth() - Math.min(limit, CitadelSpoils.BOSS_HEALTH[0])) < 1.0 && warden.getHealth() == warden.getMaxHealth());
       this.check("any other monster is left to the land", !CitadelSpoils.level(plain, null));
+      // the bosses hit harder than their guards, and every blow of a guard or a floor creature is worth 50 (owner, 2026-12-24)
+      var harm = net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE;
+      var claw = level.damageSources().mobAttack(guard);
+      boolean climbs = true;
+      for (int i = 0; i < CitadelSpoils.BOSS_BLOW.length; i++) {
+         climbs &= CitadelSpoils.BOSS_BLOW[i] >= 150.0 && (i == 0 || CitadelSpoils.BOSS_BLOW[i] >= CitadelSpoils.BOSS_BLOW[i - 1] && CitadelSpoils.BOSS_HEALTH[i] >= CitadelSpoils.BOSS_HEALTH[i - 1]);
+      }
+      this.check("the Gate Warden's attack is at least " + CitadelSpoils.BOSS_BLOW[0] + " (" + warden.getAttributeValue(harm) + "), and each boss is at least the one before it",
+         climbs && warden.getAttributeValue(harm) >= CitadelSpoils.BOSS_BLOW[0] - 0.01);
+      this.check("a castle guard's blow does at least 50, burning does not, and a monster outside keeps its own", CitadelSpoils.blow(guard, claw, 14.0F) == 50.0F && CitadelSpoils.blow(guard, claw, 77.0F) == 77.0F
+         && CitadelSpoils.blow(guard, level.damageSources().onFire(), 1.0F) == 1.0F && CitadelSpoils.blow(plain, level.damageSources().mobAttack(plain), 3.0F) == 3.0F);
+      this.check("a boss whose mod writes fixed blows hits with its attack (knife 14 of 11, dagger past armour), and a blow that already does is left",
+         Math.abs(CitadelSpoils.raised(14.0F, 155.0, 11.0, false) - 186.0F) < 0.1F && Math.abs(CitadelSpoils.raised(4.0F, 155.0, 11.0, true) - 38.75F) < 0.01F && CitadelSpoils.raised(155.0F, 155.0, 11.0, false) == 155.0F);
+      CitadelSpoils.deadly(plain);
+      this.check("a floor creature's attack is at least 50, a real blow too, a touch stays light", plain.getAttributeValue(harm) >= 49.99 && CitadelSpoils.floorBlow(30.0F, 50.0, true, false) == 50.0F
+         && CitadelSpoils.floorBlow(12.5F, 50.0, true, false) == 12.5F && CitadelSpoils.floorBlow(50.0F, 50.0, true, true) == 25.0F);
    }
 
    /** One number for how good a kind of chest is: materials by amount and grade, gear, boxes and vials. Runes are left out: Floors adds the bosses'. */

@@ -229,7 +229,7 @@ public final class Mobs {
       if (source instanceof ServerPlayer hunter && !(victim instanceof Player)) {
          event.setAmount((float)(event.getAmount() * hunterDamage(Sys.data(hunter))));
       } else if (victim instanceof ServerPlayer hunter && source instanceof Mob mob) {
-         event.setAmount((float)(event.getAmount() * gapDamage(level(mob), Sys.data(hunter).level)));
+         event.setAmount((float)(CitadelSpoils.blow(mob, event.getSource(), event.getAmount()) * gapDamage(level(mob), Sys.data(hunter).level)));
       }
       if (source != null && !(victim instanceof Player) && level(victim) >= HARD_FROM
          && !event.getSource().is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) {
