@@ -16,6 +16,9 @@ public final class FloorBlocks {
    /** The same, milky: what lies behind is only a glow. */
    public static final DeferredBlock<TransparentBlock> PALE_ICE = clear("pale_ice", MapColor.ICE);
 
+   /** Clear, pale blue: what is kept in it can be seen. */
+   public static final DeferredBlock<TransparentBlock> CLEAR_ICE = clear("clear_ice", MapColor.ICE);
+
    private FloorBlocks() {
    }
 

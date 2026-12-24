@@ -88,7 +88,8 @@ public final class SpireTwists {
    /** The twist the player is fighting under right now, or null. */
    public static Twist on(ServerPlayer player) {
       int floor = Floors.floor(player);
-      return floor == 0 ? null : forFloor(floor);
+      FloorPlan plan = FloorPlan.of(floor);
+      return floor == 0 || plan != null && plan.ownTwist() ? null : forFloor(floor);
    }
 
    // ---------------------------------------------------------------- burning ground

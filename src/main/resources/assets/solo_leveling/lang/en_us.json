@@ -500,6 +500,7 @@
   "block.solo_leveling.refinery": "System Refinery",
   "block.solo_leveling.black_ice": "Black Ice",
   "block.solo_leveling.pale_ice": "Pale Ice",
+  "block.solo_leveling.clear_ice": "Clear Ice",
   "refinery.solo_leveling.hold": "Hold a Silent Gear material to refine it.",
   "refinery.solo_leveling.cap": "The Refinery can't raise a material past grade B. Higher grades come from bosses.",
   "refinery.solo_leveling.cost": "Refining to grade %s costs %s levels and a %s (%s%% chance to fail).",

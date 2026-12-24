@@ -80,6 +80,14 @@ public abstract class FloorPlan {
    protected void fell(FloorStage stage, net.minecraft.server.level.ServerPlayer player) {
    }
 
+   /**
+    * True if this floor reshapes its family's twist: the general one ({@link SpireTwists}) stays away, the plan does its
+    * own, and the menu shows floorNN.twist (its name) and floorNN.twist.desc (one line) from the floor's language file.
+    */
+   public boolean ownTwist() {
+      return false;
+   }
+
    /** How far this shape reaches from its own place, in blocks: more than that out of sight and it is not drawn. */
    public double reach(String shape) {
       return 24.0;

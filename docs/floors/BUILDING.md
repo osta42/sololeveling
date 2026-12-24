@@ -18,7 +18,7 @@ Counted from the floor's middle: x east, z south, y 0 at hunters' feet, floor bl
 ## Blocks: `build(FloorCanvas c)`
 - `c.set(x, y, z, block or state or material)`, `fill`, `put` (only where empty), `air`, `clear`. Materials of the built halls are in `Sculpt`: `DEEP`, `DTILE`, `BLACK`, `TUFF`, `PALE`, `OAK`, `SPRUCE`, `RED` (runner), `OLDBRASS`, `BRASS`, `GOLD`, `CANDLE` and more; they bring their own wear. `Halls.state` shows which block each becomes.
 - `WALL` is an unseen barrier (under a drawn thing that must not be walked through), `UNSEEN` an unseen light.
-- `FloorBlocks.BLACK_ICE.get()` and `PALE_ICE.get()`: clear, frameless, not slippery. The game's own glass shows a frame on every block, so a wide sheet of it looks like a grid.
+- `FloorBlocks.BLACK_ICE.get()`, `CLEAR_ICE.get()` (pale blue) and `PALE_ICE.get()` (milky): frameless, not slippery, never melt. The game's own glass shows a frame on every block, so a wide sheet of it looks like a grid.
 - `Sculpt.hash(x, y, z)` for chance. No `Random`, no clock: it is built twice in the test and must come out the same.
 - Laid in slices during the ride. Nothing in it can be broken. Hollow behind what is seen.
 - To change blocks during a fight use `stage.level.setBlock(...)`, and put them back in `begin`: the place may be kept for the next fight.
@@ -38,6 +38,8 @@ Counted from the floor's middle: x east, z south, y 0 at hunters' feet, floor bl
 - An elite passes a colour for its bar: `super(type, level, BossEvent.BossBarColor.RED)`.
 
 ## The fight
+If the plan reshapes its family's twist: `ownTwist()` true, do your own in `tick`, and put `floorNN.twist` (name) and `floorNN.twist.desc` (one line) in your language file for the menu. The general twist is then not laid on this floor.
+
 `begin(stage)`: things with `stage.prop`, creatures with `stage.add(group, type, x, y, z, yaw)`. Everything counts from the start, asleep or not. For ones who come later: `stage.owe(n)`, then `stage.paid()` as each is added. `tick(stage)` each tick: `stage.past(z)`, `near`, `down(group)`, `progress()`, `after(ticks, ...)`, `memory`. The room's own blows: `stage.hurt(player or creature, share of full health)`, at most 0.25 for a hunter, always warned. `won(stage)`: the machines run down, the light changes. Falls below `fallBelow()` are handled; `fell(stage, player)` tells you of one.
 
 ## Art: `FloorNNArt`
