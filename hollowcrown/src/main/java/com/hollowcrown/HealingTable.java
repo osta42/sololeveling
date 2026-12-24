@@ -219,6 +219,8 @@ final class HealingTable {
       r.s(26, 1, 0, "hay_block y");
       r.s(26, 1, 2, "spruce_slab top");
       r.s(26, 2, 2, "potted_dead_bush");
+      // what the barricade was for
+      r.s(26, 1, 1, "chest e");
       // two wheels of lamps
       for (int u : new int[] {5, 11}) {
          r.s(u, 7, 5, "dark_oak_fence");
@@ -337,6 +339,7 @@ final class HealingTable {
       r.s(9, 1, 0, "barrel up");
       r.s(10, 1, 0, "stripped_dark_oak_log x");
       r.s(10, 2, 0, "cyan_carpet");
+      r.s(11, 1, 0, "chest s");
       // the desk in the south windows, a cold cup, a sample case
       r.f(5, 1, 10, 9, 1, 10, "dark_oak_slab top");
       r.s(5, 2, 10, "lectern n");
