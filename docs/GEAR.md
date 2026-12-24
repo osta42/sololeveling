@@ -90,7 +90,7 @@ The lead passed on the owner's word for the night: settle open Silent Gear choic
 
 | Chest | Graded materials | Grades | Finished Silent Gear | Also |
 |---|---|---|---|---|
-| A room's (common, medical, research, military) | 1 stack of 2 or 3; 25% an endgame alloy, else a metal just below | A 30%, B 70% | 25%, of a rank A metal | Often a Reward Box, a Supreme Mana Vial; 12% a Skill Rune |
+| A room's (common, medical, research, military) | 1 stack of 2 or 3; 25% an endgame alloy, else a metal just below | A 30%, B 70% | 35%, of a rank A metal | Often a Reward Box, a Supreme Mana Vial; 12% a Skill Rune |
 | Rare | 2 stacks of 2 or 3; 60% endgame alloys | S 15%, A 85% | 60%, of an endgame alloy | A Reward Box, 2 vials, 35% a rune, 10% a Skill Scroll |
 | A boss's | 3 stacks of 2 or 3, all endgame alloys | S 30%, A 70% | Always one piece | 2 boxes, 2 vials, a rune, 35% a scroll |
 | Maledictus' and the sealed vault | 4 stacks of 2 to 5, all endgame alloys | All S | Always a weapon and an armour piece | An Awakening Catalyst, 3 boxes, 2 vials, a rune, a scroll |

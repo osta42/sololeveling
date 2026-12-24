@@ -35,7 +35,7 @@ public final class CitadelSpoils {
    }
 
    /** A room's ordinary chest, a rare one, a boss's, and the last boss's and the sealed vault's. */
-   static final Tier ROOM = new Tier(1, 0.25F, 0.0F, 0.30F, 1, 0.25F, 0.0F);
+   static final Tier ROOM = new Tier(1, 0.25F, 0.0F, 0.30F, 1, 0.35F, 0.0F);
    static final Tier RARE = new Tier(2, 0.60F, 0.15F, 0.85F, 1, 0.60F, 0.0F);
    static final Tier BOSS = new Tier(3, 1.0F, 0.30F, 0.70F, 1, 1.0F, 0.0F);
    static final Tier LAST = new Tier(4, 1.0F, 1.0F, 0.0F, 2, 1.0F, 1.0F);

@@ -69,6 +69,19 @@ public final class CitadelCheck {
       }
    }
 
+   /** The grade on a material, or what a piece of gear gives its wearer, as Solo Leveling reads them; nothing without it. */
+   private static String grade(ItemStack stack) {
+      try {
+         Class<?> grades = Class.forName("com.sololeveling.GearGrades");
+         Object letter = grades.getMethod("gradeOf", ItemStack.class).invoke(null, stack), bonuses = grades.getMethod("of", ItemStack.class).invoke(null, stack);
+         String damage = stack.getAttributeModifiers().modifiers().stream().filter(m -> m.attribute().is(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE)
+               || m.attribute().is(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR)).map(m -> String.format(" +%.1f", m.modifier().amount())).findFirst().orElse("");
+         return (letter == null ? "" : " [" + letter + "]") + damage + (((Map<?, ?>) bonuses).isEmpty() ? "" : " " + bonuses);
+      } catch (ReflectiveOperationException | LinkageError e) {
+         return "";
+      }
+   }
+
    private static void loot(ServerLevel level) {
       for (String kind : List.of("common", "medical", "research", "military", "rare", "vault", "boss", "boss_last")) {
          String id = "citadel/chests/" + kind;
@@ -91,7 +104,7 @@ public final class CitadelCheck {
          say(top.toString());
          for (int i = 0; i < 3; i++) {
             List<ItemStack> one = table.getRandomItems(new LootParams.Builder(level).withParameter(LootContextParams.ORIGIN, Vec3.ZERO).create(LootContextParamSets.CHEST));
-            say("   one chest: " + String.join("; ", one.stream().map(s -> s.getCount() + " " + s.getHoverName().getString()).toList()));
+            say("   one chest: " + String.join("; ", one.stream().map(s -> s.getCount() + " " + s.getHoverName().getString() + grade(s)).toList()));
          }
       }
    }
