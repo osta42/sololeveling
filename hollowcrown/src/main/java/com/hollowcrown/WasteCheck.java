@@ -4,16 +4,20 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestAssertException;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -28,6 +32,9 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
  * their lands and off camps; the roaming boss walks its round, is brought back when it strays, comes to its ring when
  * called, and stays away once it falls. Only with -Dhollowcrown.wastecheck=true:
  * JAVA_TOOL_OPTIONS=-Dhollowcrown.wastecheck=true bash hollowcrown/tools/test-game.sh :hollowcrown:runProofServer -Psites=none
+ * It also runs in an ordinary world, with the player who is in it, and closes the game at the end. So the pack's own monsters can be tried:
+ * JAVA_TOOL_OPTIONS=-Dhollowcrown.wastecheck=true bash hollowcrown/tools/test-game.sh :hollowcrown:runPackShotsClient -Pviews=hollowcrown/tools/waste-check-view.txt -Pwait=9999999 -Prd=12
+ * (:hollowcrown:runShotsClient without -Prd: the mod alone).
  */
 @EventBusSubscriber(modid = HollowCrown.MODID)
 public final class WasteCheck {
@@ -41,6 +48,9 @@ public final class WasteCheck {
    private static double along, far;
    /** When the wait for the land round the hunter began, in milliseconds; 0 while there is none. */
    private static long since;
+   /** In an ordinary world: ticks its player has been there. The picture run puts them at its view first. */
+   private static boolean real;
+   private static int settled;
    private static final Map<Entity, Double> STOOD = new HashMap<>();
 
    private WasteCheck() {
@@ -87,7 +97,7 @@ public final class WasteCheck {
 
    @SubscribeEvent
    static void onTick(ServerTickEvent.Post event) {
-      if (!ON || done || hunter == null) {
+      if (!ON || done || hunter == null && !join(event.getServer())) {
          return;
       }
       ServerLevel level = event.getServer().overworld();
@@ -99,6 +109,7 @@ public final class WasteCheck {
          if (part == 0) {
             event.getServer().setDifficulty(Difficulty.NORMAL, true);
             level.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DOMOBSPAWNING).set(false, event.getServer());
+            missing();
             plan();
             next();
          } else if (part <= companies) {
@@ -120,6 +131,9 @@ public final class WasteCheck {
       t++;
       if (done) {
          say(failed == 0 ? "ended, all passed" : "ended, failed: " + failed);
+         if (real && net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) {
+            com.hollowcrown.client.QuitGame.now();
+         }
       }
    }
 
@@ -144,6 +158,41 @@ public final class WasteCheck {
       }
       since = 0;
       return true;
+   }
+
+   /** Takes the player of an ordinary world as the hunter once they have been there ten seconds. */
+   private static boolean join(net.minecraft.server.MinecraftServer server) {
+      List<ServerPlayer> players = server.getPlayerList().getPlayers();
+      if (server instanceof net.minecraft.gametest.framework.GameTestServer || players.isEmpty() || !WasteHostiles.ours(server.overworld()) || ++settled < 200) {
+         return false;
+      }
+      real = true;
+      hunter = players.get(0);
+      hunter.setGameMode(GameType.CREATIVE);
+      CitadelHostiles.saved(hunter).remove(WasteHostiles.CLEARED);
+      say("in an ordinary world, with " + net.neoforged.fml.ModList.get().size() + " mods; difficulty was " + server.overworld().getDifficulty());
+      return true;
+   }
+
+   private static String id(Entity e) {
+      return BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).toString();
+   }
+
+   /** What burning or biting block a creature touches, or "". */
+   private static String hot(ServerLevel level, Entity e) {
+      return BlockPos.betweenClosedStream(e.getBoundingBox().inflate(0.05)).map(level::getBlockState)
+            .filter(s -> s.is(BlockTags.FIRE) || s.is(BlockTags.CAMPFIRES) || s.is(Blocks.LAVA) || s.is(Blocks.MAGMA_BLOCK) || s.is(Blocks.WITHER_ROSE) || s.is(Blocks.CACTUS))
+            .map(s -> BuiltInRegistries.BLOCK.getKey(s.getBlock()).getPath()).findFirst().orElse("");
+   }
+
+   /** Which of the wanted monsters no installed mod has: a vanilla stand-in takes their place. */
+   private static void missing() {
+      java.util.Set<String> all = new java.util.TreeSet<>(), none = new java.util.TreeSet<>();
+      WasteHostiles.COMPANIES.forEach(c -> List.of(c.mobs()).forEach(w -> all.add(w.id())));
+      WasteHostiles.LIFE.values().forEach(packs -> packs.forEach(p -> all.add(p.who().id())));
+      List.of(WasteHostiles.ELITES).forEach(w -> all.add(w.id()));
+      all.stream().filter(s -> BuiltInRegistries.ENTITY_TYPE.getOptional(ResourceLocation.parse(s)).isEmpty()).forEach(none::add);
+      say(all.size() - none.size() + " of " + all.size() + " kinds of monster are installed" + (none.isEmpty() ? "" : "; stand-ins for " + String.join(", ", none)));
    }
 
    private static void next() {
@@ -221,18 +270,26 @@ public final class WasteCheck {
          StringBuilder where = new StringBuilder();
          for (Entity e : up) {
             STOOD.put(e, e.getX() * 4096 + e.getZ());
-            where.append(' ').append(e.getType().toShortString()).append(" (").append(e.blockPosition().toShortString()).append(")");
+            where.append(' ').append(id(e)).append(" (").append(e.blockPosition().toShortString()).append(")");
          }
          say((ok ? "" : "SHORT ") + c.id() + " " + c.site() + (c.below() ? room.isEmpty() ? " (no chamber yet, on the ground)" : " (below, " + room.size() + " floor blocks)" : "") + ":" + where);
+         List<String> want = new java.util.ArrayList<>(java.util.Arrays.stream(c.mobs()).map(WasteHostiles.Who::id).toList());
+         up.forEach(e -> want.remove(id(e)));
+         if (!want.isEmpty()) {
+            say("   not here, or a stand-in: " + String.join(", ", want));
+         }
       } else if (t == 30) {
          List<Entity> up = WasteHostiles.standing(level, c);
          boolean ok = up.size() == c.mobs().length;
          for (Entity e : up) {
             // not in a wall, not sunk or fallen, not burning
-            if (!e.isAlive() || e.isInWall() || !level.noCollision(e, e.getBoundingBox().deflate(0.05)) || e.isOnFire() && e.getType() != net.minecraft.world.entity.EntityType.BLAZE
-                  || ((LivingEntity) e).getHealth() < ((LivingEntity) e).getMaxHealth()) {
+            LivingEntity body = (LivingEntity) e;
+            boolean block = e.isInWall() || !level.noCollision(e, e.getBoundingBox().deflate(0.05)), fire = e.isOnFire() && e.getType() != net.minecraft.world.entity.EntityType.BLAZE;
+            String hot = hot(level, e);
+            if (!e.isAlive() || block || fire || !hot.isEmpty() || body.getHealth() < body.getMaxHealth()) {
                ok = false;
-               say("   not free: " + e + " wall " + e.isInWall() + " fire " + e.isOnFire());
+               say(String.format("   not free: %s at %s%s%s%s%s, health %.0f of %.0f", id(e), e.blockPosition().toShortString(), e.isAlive() ? "" : ", dead", block ? ", in a block" : "", fire ? ", burning" : "",
+                     hot.isEmpty() ? "" : ", touches " + hot, body.getHealth(), body.getMaxHealth()));
             }
          }
          free += ok ? 1 : 0;
@@ -240,11 +297,19 @@ public final class WasteCheck {
       } else if (t == 31) {
          // in the moment of the last death no second company may stand up
          WasteHostiles.visit(level, hunter);
-         if (WasteHostiles.standing(level, c).stream().anyMatch(Entity::isAlive)) {
+         if (WasteHostiles.standing(level, c).stream().anyMatch(e -> e.isAlive() && !STOOD.containsKey(e))) {
             say("   " + c.site() + ": a second company stood up at once");
             next();
          }
-      } else if (t == 74) {
+      } else if (t == 90) {
+         // some of the pack's great ones do not die of one blow
+         for (Entity e : WasteHostiles.standing(level, c)) {
+            if (e.isAlive()) {
+               say("   " + id(e) + " outlived a killing blow");
+               e.kill();
+            }
+         }
+      } else if (t >= 74 && (t >= 600 || WasteHostiles.standing(level, c).isEmpty() && settledFor(level, c))) {
          WasteHostiles.visit(level, hunter);
          boolean ok = (WasteHostiles.cleared(hunter) >> c.id() & 1) != 0 && WasteHostiles.standing(level, c).isEmpty();
          gone += ok ? 1 : 0;
@@ -253,6 +318,11 @@ public final class WasteCheck {
          }
          next();
       }
+   }
+
+   /** The clearing comes up to a second after the last body is gone. */
+   private static boolean settledFor(ServerLevel level, WasteHostiles.Company c) {
+      return (WasteHostiles.cleared(hunter) >> c.id() & 1) != 0 || t >= 160;
    }
 
    /** The middle of a wide stretch of each land. */

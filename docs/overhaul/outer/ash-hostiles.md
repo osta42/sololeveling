@@ -90,7 +90,7 @@ No search each tick. Each hunter in the ash: a distance to each place once a sec
 ## Not checked: no creature has yet appeared in a game
 `WasteCheck` is written but **has never run to its end**. Its one start (23:31 on 2026-12-23) reached "2 tests are now running" and was cut off when the test games were put on hold because the owner is playing. Nothing was learnt from it, and the check itself was changed since. When games are allowed again:
 
-`JAVA_TOOL_OPTIONS=-Dhollowcrown.wastecheck=true bash hollowcrown/tools/test-game.sh :hollowcrown:runProofServer -Psites=none`
+`JAVA_TOOL_OPTIONS=-Dhollowcrown.wastecheck=true bash hollowcrown/tools/test-game.sh :hollowcrown:runProofServer -Psites=none` (in the pack, with its own monsters: see TESTS.md, section 2)
 
 About three minutes; look for `[waste check]`, the last line must be "ended, all passed". It raises every company with vanilla stand-ins (whole, free, dead once, gone for good), each land's life and elite, and the wanderer (walks its round, brought back when lured off, comes to its ring when called, stays away once dead). Best run on the merged branch, where it also tries the builders' named places.
 
