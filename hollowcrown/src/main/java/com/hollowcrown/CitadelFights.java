@@ -175,7 +175,7 @@ final class CitadelFights {
             level.setBlockAndUpdate(pos, Blocks.CHEST.defaultBlockState());
          }
          if (level.getBlockEntity(pos) instanceof ChestBlockEntity chest && chest.isEmpty()) {
-            chest.setLootTable(ResourceKey.create(Registries.LOOT_TABLE, ResourceLocation.fromNamespaceAndPath(HollowCrown.MODID, "citadel/boss")), level.random.nextLong());
+            chest.setLootTable(ResourceKey.create(Registries.LOOT_TABLE, ResourceLocation.fromNamespaceAndPath(HollowCrown.MODID, "citadel/chests/boss")), level.random.nextLong());
          }
       }
    }
