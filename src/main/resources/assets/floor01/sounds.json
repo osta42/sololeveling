@@ -1,0 +1,8 @@
+{
+  "desk_bell": {
+    "sounds": [{ "name": "minecraft:note/bell", "volume": 1.0, "pitch": 0.794, "attenuation_distance": 160 }]
+  },
+  "desk_bell_tail": {
+    "sounds": [{ "name": "minecraft:note/icechime", "volume": 0.25, "pitch": 0.794, "attenuation_distance": 160 }]
+  }
+}

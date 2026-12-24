@@ -722,6 +722,9 @@ public final class BossTrial {
                         HollowCrown.LOG.info("[boss trial] lift: after {} ticks still there: {} health {} of {}, alive {}, invulnerable {}, at {}", slow, mob.getType(), mob.getHealth(),
                            mob.getMaxHealth(), mob.isAlive(), mob.isInvulnerable(), mob.blockPosition());
                      }
+                     if (slow > 100) {
+                        mob.setHealth(1); // some creatures of the pack let no blow count for more than a little
+                     }
                      mob.hurt(player.damageSources().genericKill(), 1.0E9F);
                   }
                }
