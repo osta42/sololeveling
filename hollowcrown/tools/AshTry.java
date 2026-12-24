@@ -51,7 +51,7 @@ public final class AshTry {
             BlockPos on = i == 0 ? p : up;
             hand.useOn(new UseOnContext(l, player, InteractionHand.MAIN_HAND, hand, new BlockHitResult(Vec3.atCenterOf(on), Direction.UP, on, false)));
             BlockState now = l.getBlockState(up);
-            heights.append(now.is(b) ? now.getValue(SnowLayerBlock.LAYERS) : -1).append(' ');
+            heights.append(now.is(b) ? now.getValue(SnowLayerBlock.LAYERS).intValue() : -1).append(' ');
          }
          say(b + " piles up by hand", heights.toString().equals("1 2 3 4 5 6 7 8 "), heights);
          StringBuilder drops = new StringBuilder();
