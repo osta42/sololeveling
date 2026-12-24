@@ -62,6 +62,7 @@ public final class HollowCrown {
          com.hollowcrown.client.FogRender.init(modBus);
          com.hollowcrown.client.RiftGlow.init(modBus);
          com.hollowcrown.client.WasteAir.init(modBus);
+         com.hollowcrown.client.FogInside.init(modBus);
          if (Boolean.getBoolean("hollowcrown.fogshots")) {
             NeoForge.EVENT_BUS.register(new com.hollowcrown.client.FogShots());
          }
