@@ -31,16 +31,31 @@ public final class Terrain {
 
    /** The y of the highest solid block. */
    public static int height(int x, int z) {
-      return (int) Math.round(Camps.level(natural(x, z), x, z));
+      return (int) Math.round(exact(x, z));
    }
 
    /** The ground's height before rounding, camps levelled in: lets snow lie in part-blocks so slopes run smooth. */
    public static double exact(int x, int z) {
+      return Valley.locked(x, z) ? oldExact(x, z) : Valley.exact(x, z);
+   }
+
+   /** The y of the water's surface over this column, or NO_WATER. The valley is dry (owner, 2026-12-23): only the mountains have water. */
+   public static int water(int x, int z) {
+      return Valley.locked(x, z) ? oldWater(x, z) : NO_WATER;
+   }
+
+   // ---- the land as it was before the valley's overhaul. Locked: every column of the mountains is still made from
+   // these, so nothing they call may change. Valley makes the rest ----
+
+   static int oldHeight(int x, int z) {
+      return (int) Math.round(oldExact(x, z));
+   }
+
+   static double oldExact(int x, int z) {
       return Camps.level(natural(x, z), x, z);
    }
 
-   /** The y of the water's surface over this column, or NO_WATER. */
-   public static int water(int x, int z) {
+   static int oldWater(int x, int z) {
       if ((double) x * x + (double) z * z < WET * WET && shore(x, z) <= 0) {
          return WATER_Y;
       }
@@ -54,7 +69,7 @@ public final class Terrain {
       return brook != NO_WATER ? brook : z > 850 ? fallsWater(x, z) : NO_WATER;
    }
 
-   /** The ground before the camps are levelled into it. */
+   /** The old ground before the camps are levelled into it: the camps take their heights from it, so they never move. */
    public static double natural(int x, int z) {
       double g = slope(x, z);
       if (z > 850 && (double) x * x + (double) z * z < 1150.0 * 1150.0) {
@@ -546,14 +561,18 @@ public final class Terrain {
       return p * (1 + (k[4] == DOME ? 0.04 : 0.12) * gully * smooth(0.02, 0.3, t));
    }
 
+   /** The distance from the centre as the mountains count it: an irregular horseshoe, not a ring, so the band's edges wander. */
+   static double band(int x, int z, double r) {
+      return r + 95 * fbm(x / 620.0, z / 620.0, 11, 3) + 45 * fbm(x / 210.0, z / 210.0, 12, 2);
+   }
+
    /** The range without Verdant's Pillars. */
    private static double body(int x, int z) {
       double r = Math.sqrt((double) x * x + (double) z * z);
       if (r < RANGE_IN - 200 || r > RANGE_OUT + 400) {
          return 0;
       }
-      // an irregular horseshoe, not a ring: the band's edges wander
-      double rw = r + 95 * fbm(x / 620.0, z / 620.0, 11, 3) + 45 * fbm(x / 210.0, z / 210.0, 12, 2);
+      double rw = band(x, z, r);
       double p = (rw - RANGE_IN) / (RANGE_OUT - RANGE_IN);
       if (p <= -0.17 || p >= 1.37) {
          return 0;
@@ -709,7 +728,7 @@ public final class Terrain {
    // ---- the plain the mountains stand on ----
 
    /** y 72 at the fog wall, y 100 at the mountains' foot and across the valley. */
-   private static double base(int x, int z, double r) {
+   static double base(int x, int z, double r) {
       double t = clamp((r - RANGE_OUT) / (Region.FOG_WALL - RANGE_OUT));
       double y = VALLEY_Y + (EDGE_Y - VALLEY_Y) * t;
       // the palace grounds are dead flat; the valley rolls a little; the Greywaste barely

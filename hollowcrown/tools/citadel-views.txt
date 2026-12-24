@@ -1,0 +1,32 @@
+# name x y z yaw pitch [sun: n and w light the north or west side]. For render-citadel.sh and runShotsClient alike (Shots ignores the 7th word)
+south-far 0 170 330 180 2
+quarter-se 120 200 190 150 4
+quarter-nw -120 210 -130 -42 5 nw
+keep-south 0 232 62 180 4
+keep-south-up 0 200 75 180 -28
+keep-east 50 226 3 87 2
+keep-north 0 225 -75 0 0 n
+keep-west -62 225 0 -90 0 w
+keep-clock 3 224 46 178 2
+keep-tier3 14 264 40 160 3
+keep-spire 40 300 50 141 -5
+keep-shoulder 34 216 34 135 12
+keep-foot-ne 40 160 -60 33 -20 n
+keep-low-south 18 196 74 170 0
+keep-mid 70 215 110 147 -8
+tower-sw -100 150 130 -122 -8 w
+tower-sw-close -84 142 126 -125 -5 w
+tower-sw-foot -92 128 126 -116 -12 w
+wing-west -100 146 34 -84 4 w
+wing-west-close -76 132 24 -84 -8 w
+wing-roof -84 172 34 -90 20 w
+keep-lantern 0 262 34 180 0
+keep-spire-close 22 290 26 140 -8
+keep-corner 30 222 40 143 5
+keep-gap-ne 34 170 -44 38 -12 n
+keep-gap-low 34 124 -46 38 -25 n
+keep-spire-side 45 296 2 88 -5
+keep-north-roof 0 240 -46 0 14 n
+in-throne-corner 0.5 218 8 -45 -35
+keep-corner-top 0 244 30 -135 25
+keep-corner-roof 34 262 34 135 38

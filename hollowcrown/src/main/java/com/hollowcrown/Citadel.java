@@ -190,7 +190,7 @@ final class Citadel {
 
    /** True on the crag, the castle and the causeway. */
    static boolean covers(int x, int z) {
-      return ENABLED && (rim(x, z) <= 10 || Math.abs(x) <= 7 && z >= 120 && z <= 216);
+      return ENABLED && (rim(x, z) <= 13 || Math.abs(x) <= 7 && z >= 120 && z <= 216);
    }
 
    /**
@@ -271,6 +271,9 @@ final class Citadel {
          if (d <= tower.r) {
             tower(chunk, x, z, tower, d);
             owned = true;
+            if (tower.pitch == 8) {
+               overTurret(chunk, x, z, tower.top);
+            }
          }
       }
       if (owned) {
@@ -281,6 +284,14 @@ final class Citadel {
          keep(chunk, x, z, rho);
          return;
       }
+      beside(chunk, x, z, t, skirt);
+      if (rho <= 30) {
+         outwork(chunk, x, z, rho); // the keep's own masonry standing out over its neighbours
+      }
+   }
+
+   /** The parts round the keep: the apse, the wings, the glass garden, the open ground. */
+   private static void beside(ChunkAccess chunk, int x, int z, double t, Tower skirt) {
       double apse = rho(x, z + 34);
       if (apse <= 14) {
          apse(chunk, x, z, apse);

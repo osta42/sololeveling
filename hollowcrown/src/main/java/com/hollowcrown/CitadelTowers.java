@@ -167,6 +167,13 @@ final class CitadelTowers {
                set(chunk, x, F + h - 1, z, HANGING);
             }
          }
+         // what the east wing puts in it: storeys of 10, hh 0 is the floor itself
+         for (int h = 0; h < t.top() - 8; h++) {
+            BlockState inside = CitadelRooms.turret(dx, dz, d, wall, h / 10, h % 10);
+            if (inside != null) {
+               set(chunk, x, F + h, z, inside);
+            }
+         }
          return;
       }
       int to = t.top() - 12;
@@ -178,7 +185,7 @@ final class CitadelTowers {
       if (d < 1.3 || before >= 0.4) {
          set(chunk, x, F + to + 1, z, d < 1.3 ? PILLAR : DARK_PLANKS);
          int theme = java.util.Arrays.asList(TOWERS).indexOf(t);
-         for (int hh = 1; hh <= 4; hh++) {
+         for (int hh = 1; hh <= 13; hh++) {
             BlockState state = CitadelRooms.loft(theme, dx, dz, d, wall, hh, Palace.hash(x, 77 + hh, z) % 100);
             if (state != null) {
                set(chunk, x, F + to + 1 + hh, z, state);

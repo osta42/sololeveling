@@ -69,7 +69,7 @@ public final class Flora {
 
       int ground() {
          if (this.ground == Integer.MIN_VALUE) {
-            this.ground = Terrain.height(this.x, this.z);
+            this.ground = Terrain.oldHeight(this.x, this.z);
          }
          return this.ground;
       }
@@ -78,8 +78,8 @@ public final class Flora {
       int slope() {
          if (this.slope < 0) {
             int g = this.ground();
-            this.slope = Math.max(Math.max(Math.abs(Terrain.height(this.x + 2, this.z) - g), Math.abs(Terrain.height(this.x - 2, this.z) - g)),
-                  Math.max(Math.abs(Terrain.height(this.x, this.z + 2) - g), Math.abs(Terrain.height(this.x, this.z - 2) - g)));
+            this.slope = Math.max(Math.max(Math.abs(Terrain.oldHeight(this.x + 2, this.z) - g), Math.abs(Terrain.oldHeight(this.x - 2, this.z) - g)),
+                  Math.max(Math.abs(Terrain.oldHeight(this.x, this.z + 2) - g), Math.abs(Terrain.oldHeight(this.x, this.z - 2) - g)));
          }
          return this.slope;
       }
@@ -99,26 +99,54 @@ public final class Flora {
       Trees.Shape pick(Spot spot);
    }
 
-   static void place(Land.Ground ground, Land.Sink sink) {
+   /** True where a shape of the old layout may still stand: on the mountains, or near enough to them. */
+   static boolean reaches(int x0, int z0) {
+      return Valley.edge(x0 + 8, z0 + 8) < 1;
+   }
+
+   /** Old shapes that touch a locked column, by their place: they stay whole, also where they lean out over the valley. */
+   private static final java.util.concurrent.ConcurrentHashMap<Key, Boolean> KEPT = new java.util.concurrent.ConcurrentHashMap<>();
+
+   /** The golden larches: none may stand free in the green valley. */
+   private static final java.util.Set<Trees.Shape> GOLD = java.util.stream.Stream.of(Trees.LARCH, Trees.LARCH_YOUNG).flatMap(java.util.Arrays::stream).collect(java.util.stream.Collectors.toSet());
+
+   private record Key(Trees.Shape shape, int x, int z) {
+   }
+
+   /** Whether a shape of the old layout still stands on the valley side of the line: near the mountains all do, further in only those that reach a locked column. */
+   private static boolean kept(Trees.Shape shape, int x, int z, int turns, boolean mirror) {
+      if (Valley.locked(x, z) || Valley.edge(x, z) < 0.04 && !GOLD.contains(shape)) {
+         return true;
+      }
+      return KEPT.computeIfAbsent(new Key(shape, x, z), k -> {
+         for (int i = 0; i < shape.x.length; i++) {
+            int dx = mirror ? -shape.x[i] : shape.x[i], dz = shape.z[i];
+            for (int t = 0; t < turns; t++) {
+               int old = dx;
+               dx = -dz;
+               dz = old;
+            }
+            if (Valley.locked(x + dx, z + dz)) {
+               return true;
+            }
+         }
+         return false;
+      });
+   }
+
+   /** The old layout: everything on the mountains and at their foot. `now` is the valley side of a chunk on the line, or null. */
+   static void place(Land.Ground ground, Land.Ground now, Land.Sink sink) {
       long nx = Math.min(Math.abs(ground.x0), Math.abs(ground.x0 + 15)), nz = Math.min(Math.abs(ground.z0), Math.abs(ground.z0 + 15));
       if (nx * nx + nz * nz < (long) (Region.PALACE - 40) * (Region.PALACE - 40)) {
          return; // the palace grounds are the palace's
       }
-      // the meadows' standing stones, at their fixed places
-      for (int i = 0; i < Terrain.RINGS.length; i++) {
-         int[] ring = Terrain.RINGS[i];
-         if (Math.abs(ring[0] - ground.x0 - 8) < 28 && Math.abs(ring[1] - ground.z0 - 8) < 28) {
-            set(ground, sink, Trees.STONE_RING[i % Trees.STONE_RING.length], ring[0], ring[1], Terrain.height(ring[0], ring[1]), 0, false, ROCK_VALLEY);
-         }
-      }
-      avenue(ground, sink);
-      scatter(ground, sink, 58, 26, 500, Flora::giant);
-      scatter(ground, sink, 17, 18, 501, Flora::grown);
-      scatter(ground, sink, 8, 9, 502, Flora::young);
-      scatter(ground, sink, 5, 5, 503, Flora::small);
+      scatter(ground, now, sink, 58, 26, 500, Flora::giant);
+      scatter(ground, now, sink, 17, 18, 501, Flora::grown);
+      scatter(ground, now, sink, 8, 9, 502, Flora::young);
+      scatter(ground, now, sink, 5, 5, 503, Flora::small);
    }
 
-   private static void scatter(Land.Ground ground, Land.Sink sink, int cell, int reach, int salt, Picker picker) {
+   private static void scatter(Land.Ground ground, Land.Ground now, Land.Sink sink, int cell, int reach, int salt, Picker picker) {
       int x0 = ground.x0, z0 = ground.z0;
       for (int cx = Math.floorDiv(x0 - reach, cell); cx <= Math.floorDiv(x0 + 15 + reach, cell); cx++) {
          for (int cz = Math.floorDiv(z0 - reach, cell); cz <= Math.floorDiv(z0 + 15 + reach, cell); cz++) {
@@ -148,7 +176,7 @@ public final class Flora {
             if (spot.valley && spot.r < Region.RANGE_INNER + 80 && Terrain.shore(x, z) < 2 + clear) {
                continue;
             }
-            if (spot.valley && Terrain.water(x, z) != Terrain.NO_WATER) {
+            if (spot.valley && Terrain.oldWater(x, z) != Terrain.NO_WATER) {
                continue;
             }
             if (spot.theme == Terrain.T_EMBER && (Terrain.lava(x, z) != Terrain.NO_WATER || Terrain.lava(x + 5, z) != Terrain.NO_WATER || Terrain.lava(x - 5, z) != Terrain.NO_WATER
@@ -157,32 +185,7 @@ public final class Flora {
             }
             int[] rock = !spot.rocky ? (spot.valley ? ROCK_VALLEY : ROCK_WASTE) : spot.theme == Terrain.T_FROST ? ROCK_FROST : spot.theme == Terrain.T_EMBER ? ROCK_EMBER
                   : spot.theme == Terrain.T_VERDANT ? ROCK_VERDANT : ROCK_WEST;
-            set(ground, sink, shape, x, z, spot.ground(), spot.h >>> 4 & 3, (spot.h >>> 6 & 1) == 1, rock);
-         }
-      }
-   }
-
-   /**
-    * The avenue (foliage pass, 2026-12-23): the cypresses that line the way up to the castle's bridge carry on
-    * outside the old palace ring, a pair every fourteen blocks along the road from the south, as far as the woods
-    * are held back from it.
-    */
-   private static void avenue(Land.Ground ground, Land.Sink sink) {
-      int cx = ground.x0 + 8, cz = ground.z0 + 8;
-      if (cz < 270 || cz > 480 || Math.abs(cx) > 200) {
-         return;
-      }
-      for (int r = 310; r <= 436; r += 14) {
-         double a = Terrain.routeAngle(Terrain.VERDANT_TRAIL, r), b = Terrain.routeAngle(Terrain.VERDANT_TRAIL, r + 5), c = Terrain.routeAngle(Terrain.VERDANT_TRAIL, r - 5);
-         double px = r * Math.cos(a), pz = r * Math.sin(a);
-         double tx = (r + 5) * Math.cos(b) - (r - 5) * Math.cos(c), tz = (r + 5) * Math.sin(b) - (r - 5) * Math.sin(c), len = Math.hypot(tx, tz);
-         int h = Terrain.hash(r, 0, 520);
-         for (int side = -1; side <= 1; side += 2) {
-            int x = (int) Math.round(px - side * 10 * tz / len), z = (int) Math.round(pz + side * 10 * tx / len);
-            if (Math.abs(x - cx) > 14 || Math.abs(z - cz) > 14 || Camps.near(x, z, 12) || Terrain.water(x, z) != Terrain.NO_WATER || Terrain.shore(x, z) < 5) {
-               continue;
-            }
-            set(ground, sink, Trees.CYPRESS[h % Trees.CYPRESS.length], x, z, Terrain.height(x, z), h / 7 + side & 3, false, ROCK_VALLEY);
+            set(ground, now, sink, shape, x, z, spot.ground(), spot.h >>> 4 & 3, (spot.h >>> 6 & 1) == 1, rock);
          }
       }
    }
@@ -197,7 +200,8 @@ public final class Flora {
    }
 
    /** Sets a shape down, turned and mirrored; only the blocks that fall in this chunk. */
-   private static void set(Land.Ground ground, Land.Sink sink, Trees.Shape shape, int x, int z, int y0, int turns, boolean mirror, int[] rock) {
+   private static void set(Land.Ground ground, Land.Ground now, Land.Sink sink, Trees.Shape shape, int x, int z, int y0, int turns, boolean mirror, int[] rock) {
+      boolean all = now == null || kept(shape, x, z, turns, mirror);
       for (int i = 0; i < shape.x.length; i++) {
          int dx = mirror ? -shape.x[i] : shape.x[i], dz = shape.z[i];
          for (int t = 0; t < turns; t++) {
@@ -209,9 +213,13 @@ public final class Flora {
          if (!ground.inChunk(wx, wz)) {
             continue;
          }
+         boolean open = now != null && !Valley.locked(wx, wz);
+         if (open && !all) {
+            continue;
+         }
          int y = y0 + 1 + shape.y[i];
          if (shape.lies) {
-            int local = ground.at(wx, wz);
+            int local = (open ? now : ground).at(wx, wz);
             if (Math.abs(local - y0) > 2) {
                continue;
             }
@@ -228,7 +236,7 @@ public final class Flora {
             mat = rock[3];
          }
          // no root or branch stands in a mountain stream or a pool of Verdant's falls
-         if (mat != Mat.AIR && y > Terrain.streamWater(wx, wz)) {
+         if (mat != Mat.AIR && (open || y > Terrain.streamWater(wx, wz))) {
             sink.add(wx, y, wz, mat);
          }
       }
