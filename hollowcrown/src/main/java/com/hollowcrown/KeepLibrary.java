@@ -170,6 +170,10 @@ final class KeepLibrary {
       if (stairHead || diagonal) {
          return null;
       }
+      // the lower gallery: behind a pillar in the west arm, against the stack
+      if (x == -21 && z == 7 && tier == 1 && th == 1) {
+         return chest(Direction.NORTH);
+      }
       boolean ns = az > ax;
       int lane = ns ? x : z, low = Math.min(ax, az);
       // shelves on the walls between the windows

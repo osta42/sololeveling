@@ -193,7 +193,10 @@ final class KeepHall {
    static BlockState king(int x, int dz, double rho, int hh) {
       int ax = Math.abs(x);
       double r = Math.hypot(x, dz + 5);
-      // three steps, a plinth
+      // three steps, a plinth; at the king's heel, out of sight from the hall, a chest
+      if (x == 1 && dz == -9 && hh == 4) {
+         return chest(Direction.NORTH);
+      }
       if (hh <= 3) {
          double step = Math.max(ax, Math.abs(dz + 5));
          if (step <= 8 - hh) {

@@ -121,6 +121,10 @@ final class KeepChapel {
             return pick < 12 ? facing(Blocks.DARK_OAK_STAIRS, pick < 6 ? Direction.EAST : Direction.WEST) : slab(Blocks.DARK_OAK_SLAB, false);
          }
       }
+      // in the crawl behind the organ
+      if (x == -1 && z == 24 && hh == 1) {
+         return chest(Direction.WEST);
+      }
       // the organ over the south door wall
       if (z >= 20 && ax <= 6) {
          if (z == 20) {
