@@ -175,39 +175,55 @@ public final class WasteLand {
    // ---- dunes: wind-shaped crescents, a long back to the wind and a steep lee between two horns ----
 
    private static double dunes(Shape s, int x, int z, double w) {
-      double wx = x + 15 * Terrain.noise(x / 88.0, z / 88.0, 1211), wz = z + 15 * Terrain.noise(x / 88.0, z / 88.0, 1212);
+      double wx = x + 15 * Terrain.noise(x / 88.0, z / 88.0, 1211) + 30 * Terrain.noise(x / 300.0, z / 300.0, 1218);
+      double wz = z + 15 * Terrain.noise(x / 88.0, z / 88.0, 1212) + 30 * Terrain.noise(x / 300.0, z / 300.0, 1219);
       double u = wx * WIND_X + wz * WIND_Z, v = wz * WIND_X - wx * WIND_Z;
-      final double cell = 138;
+      // the ash gathers in seas: great dunes in their middles, small ones at their edges, bare ground between
+      double sea = Terrain.noise(x / 210.0, z / 210.0, 1220);
+      double[] at = {0, 0, 0, 0};
+      dunes(at, u, v, 186, 1213, 46, 38, 8, 7, Terrain.smooth(-0.5, -0.08, sea));
+      dunes(at, u, v, 97, 1313, 24, 20, 2.4, 3.8, 0.35 + 0.65 * Terrain.smooth(0.3, -0.2, sea));
+      // low waves of ash run between them, crest after crest across the wind
+      double roll = Terrain.noise(u / 150.0, v / 64.0, 1217), wave = (u + 46 * roll) / 71, f = wave - Math.floor(wave);
+      double low = (f < 0.7 ? Terrain.smooth(0, 0.7, f) : 1 - Terrain.smooth(0.7, 1, f)) * (2.1 + 2.6 * Terrain.noise(u / 120.0, v / 120.0, 1207));
+      low = Math.max(0, low);
+      double h = Math.sqrt(Math.sqrt(at[0] + low * low * low * low));
+      s.crest = w * at[2];
+      s.lee = w * at[3];
+      s.trough = w * (1 - Terrain.smooth(0.2, 1.7, h));
+      return h;
+   }
+
+   /** One size of dune, one to a square: half width from `wide`, height from `low`, each with so much `more`. at: sum of 4th powers, highest, crest, lee. */
+   private static void dunes(double[] at, double u, double v, double cell, int salt, double wide0, double wideMore, double low, double lowMore, double ash) {
+      if (ash <= 0) {
+         return;
+      }
       int cu = (int) Math.floor(u / cell), cv = (int) Math.floor(v / cell);
-      double h4 = 0, best = 0, crest = 0, lee = 0;
       for (int i = cu - 1; i <= cu + 1; i++) {
          for (int j = cv - 1; j <= cv + 1; j++) {
-            double q = Land.unit(i, j, 1213);
-            double wide = 46 + 46 * q, pv = (j + 0.5 + 0.6 * (Land.unit(i, j, 1214) - 0.5)) * cell, dv = (v - pv) / wide;
+            double q = Land.unit(i, j, salt);
+            double wide = wide0 + wideMore * q, pv = (j + 0.5 + 0.6 * (Land.unit(i, j, salt + 1) - 0.5)) * cell, dv = (v - pv) / wide;
             if (dv <= -1 || dv >= 1) {
                continue;
             }
-            double t = 1 - dv * dv, lean = 0.7 * (Land.unit(i, j, 1215) - 0.5);
-            double line = (i + 0.4 + 0.6 * (Land.unit(i, j, 1216) - 0.5)) * cell + wide * 0.75 * dv * dv * (1 + lean * dv);
-            double du = u - line, back = (48 + 48 * q) * (0.45 + 0.55 * t), front = (13 + 17 * q) * (0.45 + 0.55 * t);
+            double t = 1 - dv * dv, lean = 1.1 * (Land.unit(i, j, salt + 2) - 0.5), horn = 0.35 + 0.55 * Land.unit(i, j, salt + 4);
+            double line = (i + 0.4 + 0.6 * (Land.unit(i, j, salt + 3) - 0.5)) * cell + wide * horn * dv * dv * (1 + lean * dv);
+            double high = (low + lowMore * q) * ash, thin = 0.45 + 0.55 * t;
+            double du = u - line, back = (0.75 * wide0 + wideMore * q) * thin, front = (7 + 1.75 * (low + lowMore * q)) * thin;
             if (du <= -back || du >= front) {
                continue;
             }
-            double high = (4 + 10 * q) * t * Math.sqrt(t), k = 1 + du / back;
-            double y = high * (du < 0 ? k * k * (2.2 - 1.2 * k) : 1 - Terrain.smooth(0, front, du));
-            h4 += y * y * y * y;
-            if (y > best) {
-               best = y;
-               crest = Terrain.clamp(1 - Math.abs(du) / (du < 0 ? 0.22 * back : 0.3 * front)) * Terrain.smooth(1, 5, high);
-               lee = du > 0 ? Terrain.smooth(0, 0.25 * front, du) * Terrain.smooth(0, 3, y) : 0;
+            high *= t * Math.sqrt(t);
+            double k = 1 + du / back, y = high * (du < 0 ? k * k * (2.2 - 1.2 * k) : 1 - Terrain.smooth(0, front, du));
+            at[0] += y * y * y * y;
+            if (y > at[1]) {
+               at[1] = y;
+               at[2] = Terrain.clamp(1 - Math.abs(du) / (du < 0 ? 0.22 * back : 0.3 * front)) * Terrain.smooth(1, 5, high);
+               at[3] = du > 0 ? Terrain.smooth(0, 0.25 * front, du) * Terrain.smooth(0, 3, y) : 0;
             }
          }
       }
-      double h = Math.sqrt(Math.sqrt(h4)) + 0.7 * Terrain.noise(u / 34.0, v / 60.0, 1217);
-      s.crest = w * crest;
-      s.lee = w * lee;
-      s.trough = w * (1 - Terrain.smooth(0.4, 3, h));
-      return h;
    }
 
    // ---- ridges: long uneven spines of dark rock, broken by gaps ----
@@ -215,40 +231,46 @@ public final class WasteLand {
    private static double ridges(Shape s, int x, int z, double w) {
       double wx = x + 30 * Terrain.noise(x / 115.0, z / 115.0, 1221) + 7 * Terrain.noise(x / 31.0, z / 31.0, 1222);
       double wz = z + 30 * Terrain.noise(x / 115.0, z / 115.0, 1223) + 7 * Terrain.noise(x / 31.0, z / 31.0, 1224);
-      final double cell = 205;
-      int cx = (int) Math.floor(wx / cell), cz = (int) Math.floor(wz / cell);
-      double h4 = 0, spine = 0;
+      double[] at = {0, 0};
+      spines(at, wx, wz, 262, 1225, 120, 120, 12, 13);
+      spines(at, wx, wz, 137, 1325, 45, 60, 4, 8);
+      s.spine = w * at[1];
+      double h = Math.sqrt(Math.sqrt(at[0])), rough = Terrain.noise(x / 21.0, z / 21.0, 1235);
+      return h * (1 + 0.17 * rough) + 2.6 * Terrain.noise(x / 52.0, z / 52.0, 1236) + 0.5 * rough;
+   }
+
+   /** One size of ridge, one to a square. at: sum of 4th powers, how much of a spine. */
+   private static void spines(double[] at, double x, double z, double cell, int salt, double half0, double halfMore, double low, double lowMore) {
+      int cx = (int) Math.floor(x / cell), cz = (int) Math.floor(z / cell);
       for (int i = cx - 1; i <= cx + 1; i++) {
          for (int j = cz - 1; j <= cz + 1; j++) {
-            double dx = wx - (i + 0.5 + 0.5 * (Land.unit(i, j, 1225) - 0.5)) * cell, dz = wz - (j + 0.5 + 0.5 * (Land.unit(i, j, 1226) - 0.5)) * cell;
-            double q = Land.unit(i, j, 1227), half = 90 + 110 * Land.unit(i, j, 1228), high = 11 + 17 * q, wide = 1.3 * high + 7;
-            double far = half + wide;
+            double dx = x - (i + 0.5 + 0.6 * (Land.unit(i, j, salt) - 0.5)) * cell, dz = z - (j + 0.5 + 0.6 * (Land.unit(i, j, salt + 1) - 0.5)) * cell;
+            double q = Land.unit(i, j, salt + 2), half = half0 + halfMore * Land.unit(i, j, salt + 3), high = low + lowMore * q, wide = 1.45 * high + 7;
+            double far = half + 1.35 * wide;
             if (dx * dx + dz * dz > far * far) {
                continue;
             }
             // neighbours lie much the same way, so the ridges run in families
-            double turn = 0.7 + 2.4 * Terrain.noise(i / 3.0, j / 3.0, 1229) + 0.7 * (Land.unit(i, j, 1230) - 0.5), c = Math.cos(turn), n = Math.sin(turn);
+            double turn = 0.7 + 1.6 * Terrain.noise(i * cell / 900, j * cell / 900, 1229) + 0.8 * (Land.unit(i, j, salt + 4) - 0.5), c = Math.cos(turn), n = Math.sin(turn);
             double along = dx * c + dz * n, t = 1 - along * along / (half * half);
             if (t <= 0) {
                continue;
             }
-            double bend = 0.0016 * (Land.unit(i, j, 1231) - 0.5) * 2, side = dz * c - dx * n - bend * along * along;
-            // one side is steeper than the other
+            // each bends a little, and one side is steeper than the other
+            double side = dz * c - dx * n - 0.0022 * (Land.unit(i, j, salt + 5) - 0.5) * along * along;
             double p = 1 - Math.abs(side) / (side > 0 ? wide : 1.35 * wide);
             if (p <= 0) {
                continue;
             }
-            double seed = Terrain.hash(i, j, 1232) % 997 * 1.37;
-            double gap = 0.12 + 0.88 * Terrain.smooth(0.03, 0.26, Math.abs(Terrain.noise(along / 88.0, seed, 1233)));
-            double top = gap * (0.78 + 0.42 * Terrain.noise(along / 30.0, seed, 1234)) * Terrain.smooth(0, 0.6, t);
-            double y = high * top * p * p * (1.6 - 0.6 * p);
-            h4 += y * y * y * y;
-            spine = Math.max(spine, Terrain.smooth(0, 0.85, p) * Terrain.smooth(1, 7, high * top));
+            // passes: the spine sinks to a low saddle where this noise crosses 0
+            double seed = Terrain.hash(i, j, salt + 6) % 997 * 1.37, gap = Math.abs(Terrain.noise(along / 125.0, seed, 1233));
+            double top = (0.12 + 0.88 * Terrain.smooth(-0.1, 0.3, gap)) * (0.86 + 0.3 * Terrain.noise(along / 47.0, seed, 1234) + 0.16 * Terrain.noise(along / 15.0, seed, 1237)) * Terrain.smooth(0, 0.55, t);
+            // loose talus below, bare rock standing steeper out of it, a narrow top to walk on
+            double y = high * top * (0.42 * Terrain.smooth(0, 0.75, p) + 0.58 * Terrain.smooth(0.42, 0.95, p));
+            at[0] += y * y * y * y;
+            at[1] = Math.max(at[1], Terrain.smooth(0, 0.85, p) * Terrain.smooth(1, 7, high * top));
          }
       }
-      s.spine = w * spine;
-      double h = Math.sqrt(Math.sqrt(h4));
-      return h * (1 + 0.16 * Terrain.noise(x / 21.0, z / 21.0, 1235)) + 1.2 * Terrain.noise(x / 38.0, z / 38.0, 1236);
    }
 
    // ---- channels: a net of winding dry valleys with side gullies ----
@@ -374,8 +396,8 @@ public final class WasteLand {
       double h = 1.5 * Terrain.noise(x / 55.0, z / 55.0, 1261), clear = Terrain.smooth(50, 95, hold);
       double[] at = {h, 0, 0};
       if (clear > 0) {
-         field(at, x, z, 122, 1262, 0.85, 14, 21);
-         field(at, x, z, 57, 1272, 0.5, 8, 4);
+         field(at, x, z, 148, 1262, 0.9, 20, 15);
+         field(at, x, z, 87, 1272, 0.45, 8, 7);
          at[0] = h + (at[0] - h) * clear;
          at[1] *= clear;
          at[2] *= clear;
@@ -397,7 +419,7 @@ public final class WasteLand {
                continue;
             }
             double q = Land.unit(i, j, salt + 1), radius = small + more * q;
-            double dx = x - (i + 0.5 + 0.7 * (Land.unit(i, j, salt + 2) - 0.5)) * cell, dz = z - (j + 0.5 + 0.7 * (Land.unit(i, j, salt + 3) - 0.5)) * cell;
+            double dx = x - (i + 0.5 + 0.95 * (Land.unit(i, j, salt + 2) - 0.5)) * cell, dz = z - (j + 0.5 + 0.95 * (Land.unit(i, j, salt + 3) - 0.5)) * cell;
             double d = dx * dx + dz * dz;
             if (d < 4.2 * radius * radius) {
                crater(at, dx, dz, Math.sqrt(d), radius, radius * (0.2 + 0.1 * Land.unit(i, j, salt + 4)), 0.13 * radius, Terrain.hash(i, j, salt + 5) % 991 * 1.7, 0.2);
@@ -408,16 +430,17 @@ public final class WasteLand {
 
    private static void crater(double[] at, double dx, double dz, double d, double radius, double deep, double high, double seed, double bent) {
       double a = d < 0.01 ? 0 : dx / d, b = d < 0.01 ? 0 : dz / d;
-      double q = d * (1 + bent * Terrain.noise(1.5 * a + seed, 1.5 * b, 1281)) / radius;
+      double q = d * (1 + bent * Terrain.noise(a + seed, b, 1281)) / radius;
       if (q >= 1.75) {
          return;
       }
       // the rim stands high on one side and is breached on another
-      double rim = high * (0.55 + 1.9 * Terrain.noise(1.3 * a + seed, 1.3 * b + 9.5, 1282) + 0.5 * Terrain.noise(3.1 * a + seed, 3.1 * b, 1283));
+      double rim = high * (0.7 + 1.5 * Terrain.noise(0.8 * a + seed, 0.8 * b + 9.5, 1282) + 0.35 * Terrain.noise(1.9 * a + seed, 1.9 * b, 1283));
       double out = 1 - Terrain.smooth(1, 1.75, q);
       if (q < 1) {
          double old = at[0] * 0.3;
-         at[0] = old - deep + (deep + rim + at[0] - old) * q * q * (0.6 + 0.4 * q) + 0.1 * deep * (1 - Terrain.smooth(0, 0.3, q));
+         double up = Math.max(0, (q - 0.27) / 0.73); // a level middle, then the wall
+         at[0] = old - deep + (deep + rim + at[0] - old) * Math.pow(up, 1.6) + 0.1 * deep * (1 - Terrain.smooth(0, 0.3, q));
          at[1] = at[1] * Terrain.smooth(0.7, 1, q);
          at[2] = Math.max(at[2] * q, 1 - q * q);
       } else {
@@ -427,36 +450,51 @@ public final class WasteLand {
       at[1] = Math.max(at[1], (1 - Terrain.smooth(0.05, 0.4, Math.abs(q - 1.03))) * Terrain.clamp(0.55 + rim / (2 * high)));
    }
 
-   // ---- buried land: hummocks in rows, for they lie over the houses of a town ----
+   // ---- buried land: hummocks that keep the lines of the town below them ----
 
    private static double buried(Shape s, int x, int z, double w) {
-      double wx = x + 9 * Terrain.noise(x / 60.0, z / 60.0, 1291), wz = z + 9 * Terrain.noise(x / 60.0, z / 60.0, 1292);
+      double wx = x + 9 * Terrain.noise(x / 50.0, z / 50.0, 1291) + 45 * Terrain.noise(x / 230.0, z / 230.0, 1300);
+      double wz = z + 9 * Terrain.noise(x / 50.0, z / 50.0, 1292) + 45 * Terrain.noise(x / 230.0, z / 230.0, 1301);
       double u = wx * 0.94 + wz * 0.342, v = wz * 0.94 - wx * 0.342;
-      final double cu = 53, cv = 44;
-      int iu = (int) Math.floor(u / cu), iv = (int) Math.floor(v / cv);
-      double h4 = 0, top = 0;
+      // some quarters lie deeper under the ash than others, some were never built on
+      double town = Terrain.smooth(-0.3, 0.2, Terrain.noise(x / 165.0, z / 165.0, 1298));
+      double[] at = {0, 0};
+      houses(at, u, v, 146, 1303, 0.25, 30, 20, 15, 11, 4, 4.5);
+      if (town > 0) {
+         houses(at, u, v, 71, 1293, 0.42, 11, 13, 9, 9, 1.2 * town, 3.6 * town);
+      }
+      s.mound = w * at[1];
+      return Math.sqrt(Math.sqrt(at[0])) + 1.8 * Terrain.noise(x / 75.0, z / 75.0, 1299);
+   }
+
+   /** Hummocks of one size, one to a square at most, long along the street or across it. at: sum of 4th powers, how much of a top. */
+   private static void houses(double[] at, double u, double v, double cell, int salt, double none, double longs, double longMore, double wide, double wideMore, double high, double highMore) {
+      int iu = (int) Math.floor(u / cell), iv = (int) Math.floor(v / cell);
       for (int i = iu - 1; i <= iu + 1; i++) {
          for (int j = iv - 1; j <= iv + 1; j++) {
-            double q = Land.unit(i, j, 1293);
-            if (q < 0.22) {
+            double q = Land.unit(i, j, salt);
+            if (q < none) {
                continue;
             }
-            double du = u - (i + 0.5 + 0.2 * (Land.unit(i, j, 1294) - 0.5)) * cu, dv = v - (j + 0.5 + 0.2 * (Land.unit(i, j, 1295) - 0.5)) * cv;
+            double du = u - (i + 0.5 + 0.6 * (Land.unit(i, j, salt + 1) - 0.5)) * cell, dv = v - (j + 0.5 + 0.6 * (Land.unit(i, j, salt + 2) - 0.5)) * cell;
+            double a = longs + longMore * Land.unit(i, j, salt + 3), b = wide + wideMore * Land.unit(i, j, salt + 4);
+            if ((Terrain.hash(i, j, salt + 5) & 64) != 0) {
+               double swap = a;
+               a = b;
+               b = swap;
+            }
             // the drift trails away behind it, down the wind
-            double a = du / ((14 + 10 * Land.unit(i, j, 1296)) * (du > 0 ? 1.5 : 1)), b = dv / (12 + 9 * Land.unit(i, j, 1297)), e = a * a * a * a + b * b * b * b;
+            a = du / (du > 0 ? 1.45 * a : a);
+            b = dv / b;
+            double e = a * a * a * a + b * b * b * b;
             if (e >= 1.6) {
                continue;
             }
-            double f = 1 - Terrain.smooth(0.2, 1.12, Math.sqrt(Math.sqrt(e))), y = (1 + 5.5 * q * q) * f;
-            h4 += y * y * y * y;
-            top = Math.max(top, f);
+            double f = 1 - Terrain.smooth(0.15, 1.12, Math.sqrt(Math.sqrt(e))), k = (q - none) / (1 - none), y = (high + highMore * k) * f;
+            at[0] += y * y * y * y;
+            at[1] = Math.max(at[1], f * Terrain.smooth(0.3, 2, y));
          }
       }
-      s.mound = w * top;
-      // some quarters lie deeper under the ash than others
-      double deep = Terrain.smooth(-0.35, 0.25, Terrain.noise(x / 190.0, z / 190.0, 1298));
-      s.mound *= 0.25 + 0.75 * deep;
-      return Math.sqrt(Math.sqrt(h4)) * (0.25 + 0.75 * deep) + 1.6 * Terrain.noise(x / 75.0, z / 75.0, 1299);
    }
 
    // ---- roads and camps ----
