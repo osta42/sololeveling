@@ -22,4 +22,5 @@ Written by the testing PC on the branch `test-results` only (docs/TEST-PC.md). O
 ## Results
 | Date | Test | Commit | Result |
 |---|---|---|---|
+| 2026-12-24 | [T2, the lift and the two boss floors](2026-12-24-t2-lift-and-boss-floors.md) | b342e9b | Both PASSED, 0 failures; the fight pictures show too little of the bosses to judge their looks |
 | 2026-12-24 | [T1, both self-tests](2026-12-24-t1-selftests.md) | b342e9b | Checks pass (724/0 and 335/0); one cut-off text found in the pictures, one picture shows nothing useful |
