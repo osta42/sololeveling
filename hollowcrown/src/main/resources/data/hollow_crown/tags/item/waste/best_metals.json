@@ -1,0 +1,7 @@
+{
+  "values": [
+    {"id": "silentgear:crimson_steel_ingot", "required": false},
+    {"id": "silentgear:azure_electrum_ingot", "required": false},
+    {"id": "sgexpansion:echo_steel_ingot", "required": false}
+  ]
+}
