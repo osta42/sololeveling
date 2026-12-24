@@ -394,7 +394,7 @@ public class ClientSelfTest {
                SystemHud.onMessage(new Net.SystemMessage(Net.SystemMessage.COMBO, 5, 200));
             } else if (t == 240 + 15 * (pages.length - 1)) {
                shoot(mc, "sl-hud-skills-scale3.png");
-               // a fight: a staggered level 43 enemy in the frame, a parry, spent stamina, a rank trial under way
+               // a fight: a staggered level 80 enemy in the frame (with its defence), a parry, spent stamina, a rank trial under way
                server.execute(() -> {
                   ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
                   PlayerData d = Sys.data(player);
@@ -403,7 +403,7 @@ public class ClientSelfTest {
                   husk.setNoAi(true);
                   var look = player.getLookAngle();
                   husk.moveTo(player.getX() + look.x * 4.0, player.getY(), player.getZ() + look.z * 4.0, player.getYRot() + 180.0F, 0.0F);
-                  com.sololeveling.Mobs.setLevel(husk, 43);
+                  com.sololeveling.Mobs.setLevel(husk, 80);
                   player.level().addFreshEntity(husk);
                   husk.setHealth(husk.getMaxHealth() * 0.62F);
                   husk.setData(com.sololeveling.Mobs.POSTURE, 70);
@@ -443,7 +443,7 @@ public class ClientSelfTest {
                   CombatHud.forcedTarget = living;
                   this.check("a boss bar finds its creature by name", BossBars.byName(mc, living.getDisplayName().getString()) == living
                      && BossBars.byName(mc, "Nobody By This Name") == null, living.getDisplayName().getString());
-                  this.check("the enemy's level reached the client", com.sololeveling.Mobs.level(living) == 43, com.sololeveling.Mobs.level(living));
+                  this.check("the enemy's level reached the client", com.sololeveling.Mobs.level(living) == 80, com.sololeveling.Mobs.level(living));
                   this.check("and its posture", living.getData(com.sololeveling.Mobs.POSTURE) == 70, living.getData(com.sololeveling.Mobs.POSTURE));
                } else {
                   this.check("the demo enemy is on the client", false, this.demoMob);
@@ -1113,12 +1113,16 @@ public class ClientSelfTest {
          }
          case 728 -> {
             MinecraftServer server = mc.getSingleplayerServer();
-            server.execute(() -> com.sololeveling.Combat.addPosture(this.dummy, 100000.0F, server.getPlayerList().getPlayers().getFirst()));
+            server.execute(() -> {
+               com.sololeveling.Combat.addPosture(this.dummy, 100000.0F, server.getPlayerList().getPlayers().getFirst());
+               this.check("the dummy staggers", com.sololeveling.Combat.staggered(this.dummy), this.dummy.getData(com.sololeveling.Mobs.POSTURE));
+            });
          }
          case 733 -> {
             shoot(mc, "sl-fx-combat.png");
             this.check("damage numbers show for the hits", CombatFx.shown >= 4, CombatFx.shown);
-            this.check("the dummy staggers", com.sololeveling.Combat.staggered(this.dummy), this.dummy.getData(com.sololeveling.Mobs.POSTURE));
+            // the hit at 730 used the stagger up (2.38.0: a stagger pays for one hit)
+            this.check("the next hit ends the stagger", !com.sololeveling.Combat.staggered(this.dummy) && this.dummy.isAlive(), this.dummy.getData(com.sololeveling.Mobs.POSTURE));
          }
          case 745 -> {
             // the level-up moment (look and feel 3): five levels at once, from 41 to 46
