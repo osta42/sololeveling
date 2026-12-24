@@ -28,8 +28,8 @@ import net.minecraft.world.phys.AABB;
  * A quick look between runs of the real game, not a replacement for them. Start it with tools/room-preview.sh.
  */
 public class RoomPreview {
-   static int X0 = -64, X1 = 63, Z0 = -64, Z1 = 63, Y0 = 96, Y1 = 319;
-   static final int NX = 128, NZ = 128, NY = 224;
+   static int X0 = -112, X1 = 127, Z0 = -64, Z1 = 175, Y0 = 96, Y1 = 319;
+   static final int NX = 240, NZ = 240, NY = 224;
    static final short[] vox = new short[NX * NY * NZ];
    static final List<BlockState> states = new ArrayList<>();
    static final Map<BlockState, Integer> ids = new HashMap<>();
@@ -629,6 +629,9 @@ public class RoomPreview {
       return t;
    }
 
+   /** -Dwhole=true walks the whole castle, doors open and one-block jumps allowed; otherwise the keep, steps only. */
+   static final boolean WHOLE = Boolean.getBoolean("whole");
+
    static void walk(int sx, int sy, int sz) {
       record P(int x, int z, double y) {
       }
@@ -641,13 +644,13 @@ public class RoomPreview {
          P p = q.poll();
          for (Direction d : Direction.Plane.HORIZONTAL) {
             int x = p.x + d.getStepX(), z = p.z + d.getStepZ();
-            if (at(x, sy, z) < 0 || Citadel.rho(x, z) > 27 && Citadel.rho(x, z + 34) > 13 && (Math.abs(x) > 42 || Math.abs(z) > 11) && !(Math.abs(x) < 13 && z > 0 && z < 44)) {
+            if (at(x, sy, z) < 0 || !WHOLE && Citadel.rho(x, z) > 27 && Citadel.rho(x, z + 34) > 13 && (Math.abs(x) > 42 || Math.abs(z) > 11) && !(Math.abs(x) < 13 && z > 0 && z < 44) || WHOLE && p.y < Citadel.F - 1) {
                continue;
             }
             // a step up of 0.6 without a jump, a drop of at most 1
             for (int y = (int) Math.floor(p.y) + 1; y >= (int) Math.floor(p.y) - 2; y--) {
                double t = top(x, y, z);
-               if (t < 0 || t > p.y + 0.6 || t < p.y - 1.01) {
+               if (t < 0 || t > p.y + (WHOLE ? 1.05 : 0.6) || t < p.y - 1.01) {
                   continue;
                }
                P n = new P(x, z, t);
@@ -759,7 +762,7 @@ public class RoomPreview {
       if (args[0].equals("sum")) {
          long h = 1125899906842597L;
          for (int i = 0; i < vox.length; i++) {
-            h = h * 31 + Block.getId(states.get(vox[i]));
+            h = h * 31 + states.get(vox[i]).toString().hashCode();
          }
          System.out.printf("%016x%n", h);
          return;
