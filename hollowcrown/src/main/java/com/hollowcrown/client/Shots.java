@@ -654,7 +654,7 @@ public final class Shots {
          server.execute(() -> {
             ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
             ServerLevel level = server.overworld();
-            level.setDayTime(view.name.contains("dusk") ? 12900 : 5000);
+            level.setDayTime(view.name.contains("dusk") ? 12900 : view.name.contains("night") ? 18000 : 5000);
             if (view.name.contains("dressed")) {
                com.hollowcrown.CampBuild.dress(level, CAMP, "undead");
             } else if (view.name.contains("secured")) {

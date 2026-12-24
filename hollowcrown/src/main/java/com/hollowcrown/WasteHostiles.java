@@ -137,6 +137,8 @@ final class WasteHostiles {
     */
    static final Map<String, int[][]> PLACES = Map.ofEntries(
          Map.entry("broken-arch", new int[][] {{9, LAND, 0}, {9, LAND, 33}, {30, LAND, -33}}),
+         // the reaper by the bell, its wraiths beside it and behind whoever comes down the stair, then the tomb
+         Map.entry("sunken-tower", new int[][] {{-6, -30, 6}, {-2, -31, 10}, {-6, -30, -11}, {-11, -29, 10}, {-4, -19, -5}}),
          Map.entry("petrified-giants", new int[][] {{8, LAND, 1}, {-36, LAND, 30}, {34, LAND, 35}, {24, LAND, 12}}),
          Map.entry("fallen-bastion", new int[][] {{14, 1, 2}, {21, 1, 0}, {-2, 1, 2}}),
          Map.entry("west-watchtower", new int[][] {{0, LAND, -12}, {10, LAND, -3}}),
@@ -152,6 +154,9 @@ final class WasteHostiles {
 
    /** A place's named spots, in the world. */
    private static List<BlockPos> named(Waste.Site s) {
+      if (WasteMediumB.GUARDED.contains(s.name())) {
+         return WasteMediumB.guards(s.name()).stream().map(g -> new BlockPos(g[0], g[1], g[2])).toList();
+      }
       int y0 = Terrain.height(s.x(), s.z());
       return java.util.Arrays.stream(PLACES.getOrDefault(s.name(), new int[0][]))
             .map(p -> new BlockPos(s.x() + p[0], p[1] == LAND ? Terrain.height(s.x() + p[0], s.z() + p[2]) + 1 : y0 + p[1], s.z() + p[2])).toList();

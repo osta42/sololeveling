@@ -823,8 +823,7 @@ final class FootMine extends OuterCamp {
                   }
                }
             }
-            double exact = Terrain.exact(p.getX(), p.getZ()) + 0.5;
-            int lies = (int) ((exact - Math.floor(exact)) * 8), most = (int) Math.round(1.8 * near + 0.8 * Terrain.noise(p.getX() / 2.5, p.getZ() / 2.5, 619));
+            int lies = WasteGround.layers(p.getX(), p.getZ()), most = (int) Math.round(1.8 * near + 0.8 * Terrain.noise(p.getX() / 2.5, p.getZ() / 2.5, 619));
             if (lies > most) {
                c.set(u, c.lie(u, v) + 1, v, most < 1 ? CampBuild.AIR : Fill.state(Mat.of(Mat.ASH_LAYERS, most)));
             }

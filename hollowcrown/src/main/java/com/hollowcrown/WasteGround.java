@@ -29,7 +29,8 @@ final class WasteGround {
    private record Spot(int x, int z, int top, double slope, double patch, double tilt) {
    }
 
-   static void column(Land.Sink s, Land.Ground g, int x, int z, int top, double r) {
+   /** Writes one column of the ash; how many eighths of a block of it lie loose on top. */
+   static int column(Land.Sink s, Land.Ground g, int x, int z, int top, double r) {
       int i = (x - g.x0 + 2) * 20 + z - g.z0 + 2;
       int drop = top - Math.min(Math.min(g.y[i - 20], g.y[i + 20]), Math.min(g.y[i - 1], g.y[i + 1]));
       int land = land(x, z, r);
@@ -40,7 +41,7 @@ final class WasteGround {
       }
       double u = Land.unit(x, z, 151), way = Terrain.trail(x, z);
       if (way < 5 && !Camps.near(x, z, 6) && Land.road(s, x, z, top, way, u, true)) {
-         return;
+         return 0;
       }
       double slope = slope(g, i);
       Spot at = new Spot(x, z, top, slope, vein(x, z, 22, 2.2, 1803), tilt);
@@ -60,12 +61,47 @@ final class WasteGround {
       s.set(x, top, z, mat);
       if (u < 0.003 && land != Waste.FLATS && (mat == Mat.ASH || mat == Mat.CINDER || mat == Mat.COARSE)) {
          s.set(x, top + 1, z, Mat.DEAD_BUSH);
-         return;
+         return 0;
       }
       int thin = layers(x, z, slope, mat, way, r);
       if (thin > 0) {
          s.add(x, top + 1, z, Mat.of(loose(mat, land), thin));
       }
+      return thin;
+   }
+
+   private static final java.util.concurrent.ConcurrentHashMap<Long, Land.Ground> LOOKED = new java.util.concurrent.ConcurrentHashMap<>();
+   private static final Land.Sink NOWHERE = new Land.Sink() {
+      @Override
+      public void fill(int x, int z, int top, int interior) {
+      }
+
+      @Override
+      public void set(int x, int y, int z, int mat) {
+      }
+
+      @Override
+      public void add(int x, int y, int z, int mat) {
+      }
+   };
+
+   /** How many eighths of a block of loose ash the land lays on a column: for camps and places that meet it. 0 off the ash. */
+   static int layers(int x, int z) {
+      double r = Math.sqrt((double) x * x + (double) z * z);
+      if (!Range.ash(x, z, r)) {
+         return 0;
+      }
+      int x0 = x & ~15, z0 = z & ~15;
+      long key = (long) x0 << 32 | z0 & 0xFFFFFFFFL;
+      Land.Ground g = LOOKED.get(key);
+      if (g == null) {
+         g = new Land.Ground(x0, z0);
+         if (LOOKED.size() > 160) {
+            LOOKED.clear();
+         }
+         LOOKED.put(key, g);
+      }
+      return column(NOWHERE, g, x, z, g.at(x, z), r);
    }
 
    // ---- which land ----

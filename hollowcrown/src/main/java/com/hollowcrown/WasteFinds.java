@@ -125,11 +125,11 @@ final class WasteFinds {
          return null;
       }
       double keep = unit(cx, cz, 8001);
-      for (int attempt = 0; attempt < 8; attempt++) {
+      for (int attempt = 0; attempt < 14; attempt++) {
          int x = cx * CELL + (int) (CELL * unit(cx, cz, 8010 + attempt)), z = cz * CELL + (int) (CELL * unit(cx, cz, 8030 + attempt));
          double r = Math.hypot(x, z);
          if (r < Region.RANGE_OUTER + 30 || r > Region.FOG_WALL - 45 || !Range.ash(x, z, r) || Terrain.trail(x, z) < REACH + 7
-               || Waste.near(x, z, REACH + 8) || Camps.near(x, z, REACH + 12)) {
+               || Waste.near(x, z, REACH + 8) || Camps.near(x, z, REACH + 12) || Flora.stands(x, z, REACH - 5)) {
             continue;
          }
          int land = Waste.land(x, z);

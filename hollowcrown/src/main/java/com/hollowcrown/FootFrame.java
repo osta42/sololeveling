@@ -160,8 +160,7 @@ abstract class FootFrame extends OuterCamp {
             continue;
          }
          BlockPos p = this.at(u, 0, v);
-         double lies = Terrain.exact(p.getX(), p.getZ()) + 0.5;
-         int thin = (int) ((lies - Math.floor(lies)) * 8), most = 2 + (int) (out * 1.8);
+         int thin = WasteGround.layers(p.getX(), p.getZ()), most = 2 + (int) (out * 1.8);
          if (thin > most && this.get(u, this.lie(u, v) + 1, v) == null) {
             this.set(u, this.lie(u, v) + 1, v, Fill.state(Mat.of(Mat.ASH_LAYERS, most)));
          }

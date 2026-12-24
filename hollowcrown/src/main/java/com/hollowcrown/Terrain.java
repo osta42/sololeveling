@@ -351,17 +351,6 @@ public final class Terrain {
       return smooth(RANGE_OUT + 60, RANGE_OUT + 320, r) * (1 - smooth(Region.FOG_WALL - 320, Region.FOG_WALL - 60, r));
    }
 
-   /** The Greywaste's long swells, about -1 in a hollow to 1 on a crest. */
-   public static double wasteSwell(int x, int z) {
-      return fbm(x / 230.0, z / 230.0, 401, 3);
-   }
-
-   /** Low ridges the wind has cut across the ash: 0 between, up to 1 on a ridge line. */
-   static double wasteRidge(int x, int z) {
-      double v = 1 - Math.abs(noise(x / 95.0 + 0.3 * noise(x / 300.0, z / 300.0, 405), z / 140.0, 403));
-      return v * v * v * smooth(-0.2, 0.3, noise(x / 400.0, z / 400.0, 407));
-   }
-
    // ---- water: the main river from Verdant's falls, a meltwater stream from Frost, separate lakes ----
 
    private static final double WET = RANGE_IN + 80;

@@ -7,6 +7,8 @@ import java.util.concurrent.ConcurrentHashMap;
 /** The Greywaste: mining works, crater hold, singing stones, roofless hall and the wanderer's ring (docs/overhaul/outer/ash-ruins-b.md). */
 final class WasteMediumB {
    private static final Map<String, List<int[]>> GUARDS = new ConcurrentHashMap<>();
+   /** The places here whose company stands where `guards` says. The ring belongs to WasteWanderer. */
+   static final java.util.Set<String> GUARDED = java.util.Set.of("mining-works", "crater-hold", "singing-stones", "roofless-hall");
 
    private WasteMediumB() {
    }

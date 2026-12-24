@@ -377,7 +377,8 @@ public final class FogRender {
 
    private static FogSheets.View view(Vec3 cam, float partial) {
       Minecraft mc = Minecraft.getInstance();
-      return new FogSheets.View(cam.x, cam.y, cam.z, mc.options.getEffectiveRenderDistance() * 16.0, (mc.level.getGameTime() % 240000L + partial) / 20.0F, open(partial), openAngle);
+      // an ash storm hides the wall as it hides the land
+      return new FogSheets.View(cam.x, cam.y, cam.z, Math.min(mc.options.getEffectiveRenderDistance() * 16.0, WasteAir.sight()), (mc.level.getGameTime() % 240000L + partial) / 20.0F, open(partial), openAngle);
    }
 
    private static void onStage(RenderLevelStageEvent event) {
