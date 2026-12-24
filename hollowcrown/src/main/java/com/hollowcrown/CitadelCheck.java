@@ -91,7 +91,7 @@ public final class CitadelCheck {
 
    /** Every chest on the room pages: its kind and place. */
    static final String[] CHESTS = {"rare 6 161 -23", "research -4 145 -42", "medical 8 169 -15", "research -24 177 7", "rare 0 185 -44", "rare 7 241 -6", "rare 7 257 -6", "vault 8 108 0", "rare -8 108 0",
-         "medical -56 131 35", "medical -59 141 35", "common -58 151 35", "medical -68 121 55", "common -50 131 69", "common -70 131 70", "common -68 141 55", "common -62 121 89", "common -58 131 84",
+         "medical -56 131 35", "medical -59 141 35", "common -58 151 35", "medical -68 121 55", "common -50 131 69", "common -70 132 70", "common -68 141 55", "common -62 121 89", "common -58 131 84",
          "common 59 121 41", "research 47 131 42", "research 59 141 29", "research 59 151 21", "research 51 121 69", "research 39 131 76", "research 37 141 59", "rare 66 141 71", "research 54 131 91",
          "military 8 131 109", "rare -33 161 -38", "rare -21 226 -15", "medical 19 222 -13", "military -21 220 19", "research 21 218 15", "research -54 222 -44", "common 39 202 -41", "medical -53 182 116",
          "military -14 152 126", "military 18 152 116", "medical 65 121 110"};
