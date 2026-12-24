@@ -19,7 +19,7 @@ One small list per land. A meeting comes about once in a minute and a half by da
 The game's own spawning is shut off above ground in the whole Greywaste, whatever other mods add to it. From 16 blocks under the land the biome's short list holds (skeleton, zombie, cave spider, one or two at a time), joined by Undead Miners and Decrepit Skeletons.
 
 ## Companies
-As in the Citadel: they appear when a hunter who has not cleared the place comes within 4 blocks of its reach, and never come back for that hunter once all are dead. If everyone leaves first, they come back whole. Below ground they appear only when the hunter is on their floor and near.
+As in the Citadel: they appear when a hunter who has not cleared the place comes within 4 blocks of its reach, and never come back for that hunter once all are dead. If everyone leaves first, they come back whole. A place counts as cleared within a second of the last death blow, even while a great body still lies dying (up to a quarter of a minute), so a hunter may walk off. The Mutant Zombie is no such death: it gets up again until it is set alight, as its mod means it to. Below ground they appear only when the hunter is on their floor and near.
 
 **Ids are for ever once a version is installed.** 21 used, the rest free. What a hunter has cleared is the number `hc_waste_places`.
 
@@ -69,6 +69,7 @@ One for each land, at most one of each in the world. About one in ten minutes sp
 - **Its ground:** a hunter who stands ten seconds in the middle of the ring calls it home. This is the sure way to meet it.
 - **Bounds:** a fight may lead it 100 blocks from its round. Past that it turns home, and at 140, or within 80 of a camp or past r 2,850, the ash takes it and puts it back on its round, as hurt as it was.
 - **After its death:** gone for twelve days (four hours of play). One in a world, not one per hunter. It leaves only its mod's own drops.
+- **Daylight:** none of the Greywaste's own creatures burns or fades by day. The game's sun rule is off for them (`MobSunMixin`), and so is the one Born in Chaos has of its own (`ChaosSunMixin`): it set Decrepit Skeletons and Thrashers alight and took the Nightmare Stalker out of the world at once.
 - **It breaks nothing.** Its charge would level ruins and hunters' houses. That is stopped for all the creatures here.
 
 ## Cost
