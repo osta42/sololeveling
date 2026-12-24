@@ -127,7 +127,11 @@ public final class CampTrial {
                // the picture world is peaceful, where every monster is taken away in the tick it appears
                log("the world was on %s", level.getDifficulty());
                level.getServer().setDifficulty(net.minecraft.world.Difficulty.NORMAL, true);
-               camp = index(ROUND[0]);
+               if (ROUND[0].equals("none")) { // the chests alone
+                  step = 4;
+               } else {
+                  camp = index(ROUND[0]);
+               }
                next();
             }
          }
@@ -137,7 +141,7 @@ public final class CampTrial {
                // the last steps up the road, in under the radius
                int[] f = CampBuild.front(camp);
                int x = c.x() + f[0] * 40, z = c.z() + f[1] * 40;
-               player.teleportTo(level, x + 0.5, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) + 1, z + 0.5, 0, 0);
+               player.teleportTo(level, x + 0.5, ground(level, x, z), z + 0.5, 0, 0);
             }
             boolean loaded = loaded(level, c);
             if (inside != null && inside == camp && t == 141) {
@@ -225,7 +229,7 @@ public final class CampTrial {
                   Camps.Camp n = Camps.ALL.get(camp);
                   int[] f = CampBuild.front(camp);
                   int x = n.x() + f[0] * 44, z = n.z() + f[1] * 44;
-                  player.teleportTo(level, x + 0.5, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) + 1, z + 0.5, 0, 0);
+                  player.teleportTo(level, x + 0.5, ground(level, x, z), z + 0.5, 0, 0);
                   step = 1;
                   t = 1;
                }
@@ -233,7 +237,7 @@ public final class CampTrial {
          }
          case 5 -> chests(level, player);
          case 6 -> {
-            log(WRONG.isEmpty() ? "PASSED: %d camps entered, fought, secured and travelled between, %d chests opened" : "FAILED: %d camps, %d chests, wrong: " + String.join("; ", WRONG).replace("%", "%%"), ROUND.length, CHESTS.length);
+            log(WRONG.isEmpty() ? "PASSED: %d camps entered, fought, secured and travelled between, %d chests opened" : "FAILED: %d camps, %d chests, wrong: " + String.join("; ", WRONG).replace("%", "%%"), ROUND[0].equals("none") ? 0 : ROUND.length, CHESTS.length);
             step = 99;
          }
          default -> {
@@ -254,89 +258,112 @@ public final class CampTrial {
       next();
    }
 
-private static void standing(ServerLevel level, Camps.Camp c, List<UUID> mobs, String when) {
-   int stuck = 0, wet = 0, found = 0;
-   for (UUID id : mobs) {
-      Entity e = level.getEntity(id);
-      if (e != null) {
-         found++;
-         stuck += e.isInWall() ? 1 : 0;
-         wet += e.isInWater() || !level.getFluidState(e.blockPosition()).isEmpty() ? 1 : 0;
-      }
-   }
-   log("%s: %s, %d monsters, %d found, %d in a wall, %d in water", c.name(), when, mobs.size(), found, stuck, wet);
-   if (stuck + wet > 0 || found < mobs.size() || found < 5) {
-      wrong("%s: %s, %d of %d found, %d in a wall, %d in water", c.name(), when, found, mobs.size(), stuck, wet);
-   }
-}
-
-/** Goes to each wayside chest, sees whose loot it holds, opens it as a hunter does and counts what is inside. */
-private static void chests(ServerLevel level, ServerPlayer player) {
-   if (chest == CHESTS.length) {
-      rolls(level, player);
-      next();
-      return;
-   }
-   int x = CHESTS[chest][0], z = CHESTS[chest][1];
-   if (t == 1) {
-      player.teleportTo(level, x + 2.5, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x + 2, z + 2) + 1, z + 2.5, 135, 30);
-   }
-   if (t < 50) {
-      return;
-   }
-   BlockPos pos = null;
-   int top = level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z);
-   for (int y = top + 1; y > top - 40 && pos == null; y--) {
-      if (level.getBlockState(new BlockPos(x, y, z)).is(Blocks.CHEST)) {
-         pos = new BlockPos(x, y, z);
-      }
-   }
-   if (pos == null || !(level.getBlockEntity(pos) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity box)) {
-      wrong("chest %d at %d, %d: %s", chest + 1, x, z, pos == null ? "no chest" : "a chest without its contents");
-   } else {
-      String table = box.getLootTable() == null ? "none" : box.getLootTable().location().toString();
-      var menu = level.getBlockState(pos).getMenuProvider(level, pos); // none when something sits on the lid
-      boolean opened = menu != null && player.openMenu(menu).isPresent();
-      StringBuilder in = new StringBuilder();
-      int stacks = 0;
-      for (int i = 0; i < box.getContainerSize(); i++) {
-         var item = box.getItem(i);
-         if (!item.isEmpty()) {
-            stacks++;
-            in.append(stacks > 1 ? ", " : "").append(item);
+   private static void standing(ServerLevel level, Camps.Camp c, List<UUID> mobs, String when) {
+      int stuck = 0, wet = 0, found = 0;
+      for (UUID id : mobs) {
+         Entity e = level.getEntity(id);
+         if (e != null) {
+            found++;
+            stuck += e.isInWall() ? 1 : 0;
+            wet += e.isInWater() || !level.getFluidState(e.blockPosition()).isEmpty() ? 1 : 0;
          }
       }
-      shoot("chest-" + (chest + 1));
-      player.closeContainer();
-      log("chest %d at %s: loot %s, opened %s, %d stacks: %s", chest + 1, pos.toShortString(), table, opened, stacks, in);
-      if (!table.equals("hollow_crown:valley/cache") || !opened || stacks == 0) {
-         wrong("chest %d at %s: loot %s, opened %s, %d stacks", chest + 1, pos.toShortString(), table, opened, stacks);
+      log("%s: %s, %d monsters, %d found, %d in a wall, %d in water", c.name(), when, mobs.size(), found, stuck, wet);
+      if (stuck + wet > 0 || found < mobs.size() || found < 5) {
+         wrong("%s: %s, %d of %d found, %d in a wall, %d in water", c.name(), when, found, mobs.size(), stuck, wet);
       }
    }
-   chest++;
-   t = 0;
-}
 
-/** The chests' loot rolled five thousand times: the poorest it ever gives. */
-private static void rolls(ServerLevel level, ServerPlayer player) {
-   var table = level.getServer().reloadableRegistries().getLootTable(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.LOOT_TABLE,
-         net.minecraft.resources.ResourceLocation.parse("hollow_crown:valley/cache")));
-   var params = new net.minecraft.world.level.storage.loot.LootParams.Builder(level).withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.ORIGIN, player.position())
-         .create(net.minecraft.world.level.storage.loot.parameters.LootContextParamSets.CHEST);
-   int least = 99, most = 0;
-   for (int i = 0; i < 5000; i++) {
-      int n = (int) table.getRandomItems(params).stream().filter(item -> !item.isEmpty()).count();
-      least = Math.min(least, n);
-      most = Math.max(most, n);
+   /** Goes to each wayside chest, sees whose loot it holds, opens it as a hunter does and counts what is inside. */
+   private static void chests(ServerLevel level, ServerPlayer player) {
+      if (chest == CHESTS.length) {
+         rolls(level, player);
+         next();
+         return;
+      }
+      int x = CHESTS[chest][0], z = CHESTS[chest][1];
+      if (t == 1) {
+         // on the side it opens to, looking at it
+         int hx = x, hz = z;
+         level.getChunk(x >> 4, z >> 4);
+         BlockPos at = find(level, x, z);
+         if (at != null) {
+            var open = level.getBlockState(at).getValue(net.minecraft.world.level.block.ChestBlock.FACING);
+            hx += 2 * open.getStepX();
+            hz += 2 * open.getStepZ();
+         }
+         player.teleportTo(level, hx + 0.5, ground(level, hx, hz), hz + 0.5, (float) Math.toDegrees(Math.atan2(hx - x, z - hz)), 40);
+      }
+      if (t == 45) {
+         shoot("chest-" + (chest + 1));
+      }
+      if (t < 50) {
+         return;
+      }
+      BlockPos pos = find(level, x, z);
+      if (pos == null || !(level.getBlockEntity(pos) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity box)) {
+         wrong("chest %d at %d, %d: %s", chest + 1, x, z, pos == null ? "no chest" : "a chest without its contents");
+      } else {
+         String table = box.getLootTable() == null ? "none" : box.getLootTable().location().toString();
+         // a right click: nothing opens when something sits on the lid, and it closes again when the hunter is too far off
+         double far = Math.sqrt(player.distanceToSqr(pos.getCenter()));
+         level.getBlockState(pos).useWithoutItem(level, player, new net.minecraft.world.phys.BlockHitResult(pos.getCenter(), net.minecraft.core.Direction.UP, pos, false));
+         boolean opened = player.containerMenu instanceof net.minecraft.world.inventory.ChestMenu && player.containerMenu.stillValid(player);
+         StringBuilder in = new StringBuilder();
+         int stacks = 0;
+         for (int i = 0; i < box.getContainerSize(); i++) {
+            var item = box.getItem(i);
+            if (!item.isEmpty()) {
+               stacks++;
+               in.append(stacks > 1 ? ", " : "").append(item);
+            }
+         }
+         player.closeContainer();
+         log("chest %d at %s, hunter %.1f away: loot %s, opened %s, %d stacks: %s", chest + 1, pos.toShortString(), far, table, opened, stacks, in);
+         if (!table.equals("hollow_crown:valley/cache") || !opened || stacks == 0) {
+            wrong("chest %d at %s: loot %s, opened %s, %d stacks", chest + 1, pos.toShortString(), table, opened, stacks);
+         }
+      }
+      chest++;
+      t = 0;
    }
-   log("valley/cache rolled 5000 times: %d to %d stacks", least, most);
-   if (least == 0) {
-      wrong("valley/cache can come up empty");
-   }
-}
 
-@SuppressWarnings("unchecked")
-private static List<UUID> mobs(Object fight) throws Exception {
+   /** The first free height at a column, the land made first if need be. */
+   private static int ground(ServerLevel level, int x, int z) {
+      level.getChunk(x >> 4, z >> 4);
+      return level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+   }
+
+   private static BlockPos find(ServerLevel level, int x, int z) {
+      int top = level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z);
+      for (int y = top + 1; y > top - 40; y--) {
+         if (level.getBlockState(new BlockPos(x, y, z)).is(Blocks.CHEST)) {
+            return new BlockPos(x, y, z);
+         }
+      }
+      return null;
+   }
+
+   /** The chests' loot rolled five thousand times: the poorest it ever gives. */
+   private static void rolls(ServerLevel level, ServerPlayer player) {
+      var table = level.getServer().reloadableRegistries().getLootTable(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.LOOT_TABLE,
+            net.minecraft.resources.ResourceLocation.parse("hollow_crown:valley/cache")));
+      var params = new net.minecraft.world.level.storage.loot.LootParams.Builder(level).withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.ORIGIN, player.position())
+            .create(net.minecraft.world.level.storage.loot.parameters.LootContextParamSets.CHEST);
+      int least = 99, most = 0;
+      for (int i = 0; i < 5000; i++) {
+         int n = (int) table.getRandomItems(params).stream().filter(item -> !item.isEmpty()).count();
+         least = Math.min(least, n);
+         most = Math.max(most, n);
+      }
+      log("valley/cache rolled 5000 times: %d to %d stacks", least, most);
+      if (least == 0) {
+         wrong("valley/cache can come up empty");
+      }
+   }
+
+   @SuppressWarnings("unchecked")
+   private static List<UUID> mobs(Object fight) throws Exception {
       var f = fight.getClass().getDeclaredField("mobs");
       f.setAccessible(true);
       return new ArrayList<>((List<UUID>) f.get(fight));

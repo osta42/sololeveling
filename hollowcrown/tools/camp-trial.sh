@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The valley's camps taken for real, both mods together, and its ten chests opened (see CampTrial). TRIAL_CAMPS=pass-mouth,pass-gate takes others.
+# The valley's camps taken for real, both mods together, and its ten chests opened (see CampTrial). TRIAL_CAMPS=pass-mouth,pass-gate takes others, TRIAL_CAMPS=none only the chests.
 # Run it in the background; the result is in hollowcrown/run/trial.log.
 #   bash hollowcrown/tools/camp-trial.sh "<a Solo Leveling jar, read only>"
 cd "$(git rev-parse --show-toplevel)"
