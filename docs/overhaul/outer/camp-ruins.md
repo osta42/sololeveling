@@ -36,6 +36,6 @@ a taller watchtower with a holed roof, a board roof on the wall's lookout, bare 
 - The land under the camps once the Greywaste's new terrain is merged. Footings and floors follow the land, but heights inside the ruins are counted from the camp's own level.
 
 ## For the lead
-- The checker, its script and the view list are in the shared notes folder (`camp-ruins-RuinCheck.java`, `camp-ruins-check.sh`, `camp-ruins-views.txt`). It takes any outer camp's name, so it can serve all twelve.
+- The checker is `hollowcrown/tools/RuinCheck.java`, started by `ruin-check.sh`; `ruin-camp-views.txt` is the view list. It takes any outer camp's name, so it can serve all twelve.
 - `StandCheck` tests the old ring of places, not `OuterCamp.guard`.
 - A guard named under a roof would be put on top of the roof: worth checking in every camp.
