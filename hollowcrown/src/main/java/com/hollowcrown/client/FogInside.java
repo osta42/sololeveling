@@ -3,6 +3,8 @@ package com.hollowcrown.client;
 import com.hollowcrown.HollowCrown;
 import com.hollowcrown.Terrain;
 import com.hollowcrown.client.FogInsideShapes.Mesh;
+import com.mojang.blaze3d.pipeline.RenderTarget;
+import com.mojang.blaze3d.pipeline.TextureTarget;
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -56,6 +58,9 @@ public final class FogInside {
    private static float within, strength;
    private static long notedAt, steppedAt;
    private static boolean noted;
+   /** The land's depth, copied each frame before the storm is painted, so that mist can thin out towards land. */
+   private static RenderTarget landDepth;
+   private static boolean soft, kept, copyFails;
    /** For tests: paint nothing, or paint the plain way. */
    static boolean off, plain;
 
@@ -147,6 +152,8 @@ public final class FogInside {
       }
       boolean near = noted;
       noted = false;
+      boolean landKept = kept;
+      kept = false;
       if (!near) {
          // far from the wall, or it has lifted: nothing may linger after a jump away
          within = strength = 0.0F;
@@ -176,6 +183,13 @@ public final class FogInside {
          noise = sprites = null;
       }
       ParticleStatus some = mc.options.particles().get();
+      if (landKept) {
+         // the wall has since written itself into the depth, to hold back the clouds: the land's own comes back
+         soft = true;
+         mc.getMainRenderTarget().copyDepthFrom(landDepth);
+      } else {
+         soft = copyDepth(mc.getMainRenderTarget());
+      }
       mc.getMainRenderTarget().bindWrite(false);
       Matrix4fStack stack = RenderSystem.getModelViewStack();
       stack.pushMatrix();
@@ -191,6 +205,11 @@ public final class FogInside {
       RenderSystem.depthMask(false);
       RenderSystem.disableCull();
       GAME.begin(cam, plain || shader == null);
+      if (!GAME.simple) {
+         shader.safeGetUniform("Inv").set(new Matrix4f(event.getProjectionMatrix()).mul(event.getModelViewMatrix()).invert());
+         shader.safeGetUniform("Soft").set(soft ? 1.0F : 0.0F);
+         RenderSystem.setShaderTexture(1, soft ? landDepth.getDepthTextureId() : 0);
+      }
       STORM.paint(GAME, cam.x, cam.y, cam.z, (x, z) -> Terrain.height((int) Math.floor(x), (int) Math.floor(z)), some == ParticleStatus.ALL ? 1.0F : some == ParticleStatus.DECREASED ? 0.5F : 0.2F, GAME.simple);
       RenderSystem.depthMask(true);
       RenderSystem.enableCull();
@@ -199,6 +218,47 @@ public final class FogInside {
       RenderSystem.restoreProjectionMatrix();
       stack.popMatrix();
       RenderSystem.applyModelViewMatrix();
+   }
+
+   /** Called by FogRender before the wall writes itself into the depth picture. */
+   static void keepLand(RenderTarget main) {
+      int bound = GlStateManager.getBoundFramebuffer();
+      kept = copyDepth(main);
+      GlStateManager._glBindFramebuffer(org.lwjgl.opengl.GL30.GL_FRAMEBUFFER, bound);
+   }
+
+   /** False when this graphics card or a shader pack's depth will not be copied: the sheets then cut into the land as they did. */
+   private static boolean copyDepth(RenderTarget main) {
+      if (copyFails || plain || shader == null) {
+         return false;
+      }
+      if (landDepth == null || landDepth.width != main.width || landDepth.height != main.height || landDepth.isStencilEnabled() != main.isStencilEnabled()) {
+         if (landDepth != null) {
+            landDepth.destroyBuffers();
+         }
+         landDepth = new TextureTarget(main.width, main.height, true, Minecraft.ON_OSX);
+         if (main.isStencilEnabled()) {
+            landDepth.enableStencil();
+         }
+         while (GL11.glGetError() != GL11.GL_NO_ERROR) {
+            // older faults are not ours
+         }
+         landDepth.copyDepthFrom(main);
+         int fault = GL11.glGetError();
+         if (fault != GL11.GL_NO_ERROR) {
+            copyFails = true;
+            HollowCrown.LOG.warn("The mist within the fog keeps its hard edges, the land's depth could not be copied: {}", fault);
+            return false;
+         }
+         return true;
+      }
+      landDepth.copyDepthFrom(main);
+      return true;
+   }
+
+   /** A copy of the finished picture's depth to read from, or -1 where it cannot be had. */
+   static int depth(RenderTarget main) {
+      return copyDepth(main) ? landDepth.getDepthTextureId() : -1;
    }
 
    private static void picture(ResourceLocation name, int[] colours, int width, int height) {
@@ -331,7 +391,11 @@ public final class FogInside {
 
       @Override
       public void sprites(Mesh mesh) {
-         RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
+         if (this.simple) {
+            RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
+         } else {
+            storm(2.0F);
+         }
          RenderSystem.setShaderTexture(0, SPRITES);
          send(mesh, true);
       }

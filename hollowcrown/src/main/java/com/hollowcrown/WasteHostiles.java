@@ -200,13 +200,15 @@ final class WasteHostiles {
       company(26, "rift-south", false, who(CA + "ender_golem", EntityType.ENDERMAN));
    }
 
-   static final String CLEARED = "hc_waste_places", TAG = "hc_waste_place_", LIFE_TAG = "hc_waste_life", ELITE_TAG = "hc_waste_elite_";
+   static final String CLEARED = "hc_waste_places", TAG = "hc_waste_place_", LIFE_TAG = "hc_waste_life", ELITE_TAG = "hc_waste_elite_", FALLEN = "hc_waste_fallen";
    private static final org.slf4j.Logger LOG = com.mojang.logging.LogUtils.getLogger();
    /** Companies one of whom has fallen: each is cleared once nothing of it is left. */
    private static final Set<Integer> FOUGHT = new HashSet<>();
    private static final Set<Integer> TOLD = new HashSet<>();
    /** Who was raised at each place: where the land has only just been loaded the world does not list them yet. */
    private static final Map<Integer, List<Entity>> RAISED = new HashMap<>();
+   /** How many found room at each place when it was last raised. */
+   private static final Map<Integer, Integer> ROOM = new HashMap<>();
    /** The floors of the chambers below, found once a hunter first comes near; empty where there is none. */
    private static final Map<Integer, List<BlockPos>> CHAMBERS = new HashMap<>();
    private static final Entity[] ELITE = new Entity[Waste.KINDS];
@@ -400,7 +402,13 @@ final class WasteHostiles {
                continue;
             }
          }
-         if (standing(level, c).isEmpty()) {
+         List<Entity> up = standing(level, c);
+         if (!up.isEmpty() && up.size() < ROOM.getOrDefault(c.id, 0) && up.stream().allMatch(Entity::isAlive)) {
+            // none has fallen, yet some are missing: their chunk was put away for a moment, as when a hunter arrives by a waystone
+            up.forEach(Entity::discard);
+            up = List.of();
+         }
+         if (up.isEmpty()) {
             rouse(level, c, player);
          }
       }
@@ -418,6 +426,7 @@ final class WasteHostiles {
          }
       }
       RAISED.put(c.id, new ArrayList<>(placed));
+      ROOM.put(c.id, placed.size());
       if (placed.size() == c.mobs.length || TOLD.add(c.id)) {
          LOG.info("Greywaste company {} ({}): {} of {} placed{}", c.id, c.site, placed.size(), c.mobs.length, placed.isEmpty() ? "" : " at " + placed.get(0).blockPosition().toShortString());
       }
@@ -544,7 +553,8 @@ final class WasteHostiles {
       if (near.isEmpty()) {
          return true;
       }
-      if (!standing(level, c).isEmpty()) {
+      // the great ones lie dying for up to a quarter of a minute: a hunter who walks off meanwhile has cleared the place all the same
+      if (standing(level, c).stream().anyMatch(e -> e.isAlive() || !e.getTags().contains(FALLEN))) {
          return false;
       }
       for (ServerPlayer player : near) {
@@ -740,7 +750,7 @@ final class WasteHostiles {
       if (!(dead.level() instanceof ServerLevel level)) {
          return;
       }
-      for (String tag : dead.getTags()) {
+      for (String tag : List.copyOf(dead.getTags())) {
          if (tag.equals(WasteWanderer.TAG)) {
             WasteWanderer.fallen(level, dead);
          } else if (tag.startsWith(ELITE_TAG)) {
@@ -749,6 +759,7 @@ final class WasteHostiles {
             state.setDirty();
          } else if (tag.startsWith(TAG) && byId(Integer.parseInt(tag.substring(TAG.length()))) != null) {
             FOUGHT.add(Integer.parseInt(tag.substring(TAG.length())));
+            dead.addTag(FALLEN);
          }
       }
    }
@@ -757,6 +768,7 @@ final class WasteHostiles {
    static void onStopped(ServerStoppedEvent event) {
       FOUGHT.clear();
       RAISED.clear();
+      ROOM.clear();
       CHAMBERS.clear();
       java.util.Arrays.fill(ELITE, null);
       WasteWanderer.forget();
