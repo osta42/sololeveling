@@ -101,7 +101,7 @@ The old tree in a broken basin, four beds, hanging baskets, creepers. Quiet. Che
 
 ## Tested
 
-- Pictures of every room drawn with `room-preview.sh` and judged; the weak ones were redone (stair-top rooms, council, shrine, barracks, courtyard).
+- Pictures of every room in the real game (small test game, not the whole pack) and drawn with `room-preview.sh` and judged; the weak ones were redone (stair-top rooms, council, shrine, barracks, courtyard).
 - Walking, with the new keep: every storey, gallery and arm can be reached from the courtyard, and a player can get to within two blocks of every chest. No chest lid is blocked. Climbing into the stair-top rooms takes one jump at the head of the stair; the stair is the shell's.
 - Nothing pokes out of a spire or the glass dome: every added block has the shell over it, and none replaced a block of the shell.
 - Nothing in these rooms hangs from thin air (lamps, chains, candles, beds).
