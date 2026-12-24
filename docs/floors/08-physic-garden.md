@@ -301,3 +301,25 @@ From then until dawn the blooms go on following the nearest hunter, slowly. They
 10. **No tree here.** Only floor 9's roots, coming up.
 11. **The heaviest blow is 43** and belongs to the Cloche once its glass is broken.
 12. **Three made-up flowers** in place of real ones.
+
+## 12. As built (2026-12-24), where it differs from the plan above
+The floor is in `Floor08` (the fight and the light), `Floor08House` (blocks), `Floor08Shapes` (carved things), `Floor08Mobs` (the four creatures), `client/Floor08Art` (all movement, fog, light) and `assets/floor08`.
+
+| Plan | Built | Why |
+|---|---|---|
+| Rail of the well can be jumped | An unseen wall 2 high stands round the well. Nobody falls in by walking or by one jump | A creature pushed in would be lost, and the floor could not be won |
+| Shafts of light | Left out | Carved shapes are drawn solid here, so a shaft would be a solid bar |
+| The Cloche's glass is a full pane | A cage of pale glass ribs, hoops and glints, in four quarters. A crack takes a whole quarter out and leaves jagged stumps | Same reason. The sleeper and the leaves show between the ribs |
+| Sun's 8-sided lens, 13 across with rays | A globe 10 across in three brass rings, 12.3 with rays | It has to pass through its horizon, 13 high and 15 wide |
+| Light on a grid of 6 at heights 7 and 18 | Grids of 7 at height 7 and 11 at height 23: 85 lights by day, 54 by night | Fewer changes. At most 3 blocks change in a tick, except the wandering lamp's own few, once in 10 ticks |
+| Beds in flower: 36 | 32 | Those that stood in the round path are gone |
+| Trellises: 18 lengths | 6 long ones, the way through is the same | |
+| Left-behind groups walk to the hunter | They wake one at a time as planned. One that is over 32 blocks from everyone for 12 seconds sinks into the ground and comes up through a bed near a hunter | The way round is too long for a creature to find |
+| Tag numbers everywhere | Real digits on the tags of the beds in flower and on the Cloche. Elsewhere the digits are only marks | Too small to read there, and each digit costs boxes |
+| Heliotrope walks bent when empty | It stands still, drooping, until light comes back | Clearer: strike it now |
+| The sunset waits until a hunter is in the Great House | It waits one minute at most, then comes anyway | So the floor can never get stuck |
+| Thin lines of `waxed_cut_copper` in the floor of the Great House | `waxed_weathered_cut_copper` | The plain one is orange, and orange means danger here |
+| Colour of the glass by chance, pane by pane | Paler glass in patches | By chance it looked like confetti |
+| Hands out of beds | In the Seed House and Great House only | |
+
+**Try the night at once.** Set the environment variable `SL_F08_DUSK=20` before the game starts: the sun then sets 20 ticks after the fight begins, whoever still stands. Without the variable nothing changes.
