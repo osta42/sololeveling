@@ -459,6 +459,30 @@ final class Floor18City {
       return h.gate && Math.abs(u - h.wide / 2) <= 1 || v > 0 && u > 0 && u < h.wide - 1;
    }
 
+   /** What can be walked to from the window. */
+   private boolean[] reached;
+
+   /** Ground with no way to it, or from it, but over the roofs. */
+   boolean shut(int x, int z) {
+      return this.ground(x, z) && !this.reached[at(x, z)] && Math.hypot(x - SQUARE_X, z - SQUARE_Z) > 9;
+   }
+
+   /** The nearest paving one can walk away from. */
+   double[] out(int x, int z) {
+      double[] best = {0, 48};
+      double d = 1e9;
+      for (int a = -R; a <= R; a++) {
+         for (int b = -R; b <= R; b++) {
+            double q = Math.hypot(a - x, b - z);
+            if (q < d && this.street(a, b) && this.reached[at(a, b)] && this.reached[at(Math.min(R, a + 1), b)] && this.reached[at(a, Math.min(R, b + 1))]) {
+               d = q;
+               best = new double[] {a, b};
+            }
+         }
+      }
+      return best;
+   }
+
    /** Behind the houses nobody is shut in: where a yard has no way out, one house becomes a gate. */
    private void ways() {
       for (int round = 0; round < 60; round++) {
@@ -476,6 +500,7 @@ final class Floor18City {
                }
             }
          }
+         this.reached = seen;
          House gate = null;
          for (House h : this.houses) {
             int m = h.wide / 2;

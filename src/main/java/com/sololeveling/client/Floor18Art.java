@@ -189,10 +189,10 @@ final class Floor18Art extends FloorArt {
    }
 
    private static void cloth(DeepArt.Pose p, PoseStack stack, float slow, int state, float t) {
-      float stir = state == 0 ? 0 : ramp(t, 0, 16), fold = state == 0 ? 0 : ramp(t, 14, 52), away = state == 0 ? 0 : ramp(t, 34, 150) , pulse = state == 0 ? 0 : fold * sin(t * 0.16F);
+      float stir = state == 0 ? 0 : ramp(t, 0, 16), fold = state == 0 ? 0 : ramp(t, 46, 80), away = state == 0 ? 0 : ramp(t, 54, 150), pulse = state == 0 ? 0 : fold * sin(t * 0.16F);
       if (state != 0) {
-         // it has no weight: up a little, together, and off between the two cities
-         stack.translate(46 * away * away, 6.0F * ramp(t, 20, 60) + 2.2F * ramp(t, 60, 150), -20 * away * away);
+         // it has no weight: up over the dome first, then together, and off between the two cities
+         stack.translate(46 * away * away, 10.0F * ramp(t, 12, 48) + 3.5F * ramp(t, 48, 84), -20 * away * away);
          stack.mulPose(Axis.ZP.rotationDegrees(-14 * away));
       }
       float thin = 1 - 0.52F * fold + 0.08F * pulse, shrink = 1 - 0.6F * ramp(t, 110, 130) * (state == 0 ? 0 : 1);
@@ -363,7 +363,7 @@ final class Floor18Art extends FloorArt {
          float back = hold(t, 0, 9, 13, 15), out = hold(t, 13, 15, 18, 26);
          p.turn("body", -7 * back + 15 * out, 26 * back - 22 * out, 0).turn("head", 0, -24 * back + 18 * out, 0);
          p.turn("armR", 52 * back - 62 * out, 0, 8 * back).turn("foreR", -104 * back - 16 * out, 0, 0).turn("umbrella", -36 * back - 16 * out, 0, 0);
-         p.move("umbrella", 0, 0, 0.45F * out).turn("armL", -20 * back + 34 * out, 0, -16 * back);
+         p.move("umbrella", 0, -0.14F * out, 0).turn("armL", -20 * back + 34 * out, 0, -16 * back);
          if (t > 4 && t < 18) {
             p.mode("tip", 0);
          }
@@ -511,9 +511,9 @@ final class Floor18Art extends FloorArt {
          case Floor18Gable.TIPPED, FloorMob.REEL -> {
             // over on its side, kicking
             float k = act == FloorMob.REEL ? 0.32F * ramp(t, 0, 8) : ramp(t, 0, 11) * (1 - ramp(t, 41, 50));
-            stack.translate(-1.35F * k, 0, 0);
+            stack.translate(0.95F * k, 0.3F * k, 0);
             stack.mulPose(Axis.ZP.rotationDegrees(82 * k));
-            stack.translate(1.35F * k * (1 - k), 0.35F * k, 0);
+            stack.translate(1.35F * k, 0, 0);
             open = 90 + 40 * sin(age * 0.5F);
             for (int i = 0; i < 4; i++) {
                p.turn("leg" + i, 24 * sin(age * 0.42F + i * 1.7F) * k, 0, 0);

@@ -58,7 +58,7 @@ final class Floor18Shapes {
          }
       }
       for (int i = 0; i < 6; i++) {
-         double a = Math.PI * 2 * (i + 0.5) / 6;
+         double a = Math.PI * 2 * i / 6;
          lamp(city, all, Math.cos(a) * 21, Floor18City.SQUARE_Z + Math.sin(a) * 21);
       }
       lamp(city, all, -57, -16);
@@ -426,9 +426,10 @@ final class Floor18Shapes {
       s.shard(v(0, 27.4, 0), v(0, 23.4, 0), .5, Sculpt.BRASS);
       s.disc(v(0, 26.4, 0), v(0, 1, 0), .5, .5, 5, Sculpt.BRASS);
       s.bone("beam", "root", v(0, 0, 0));
-      for (int i = 0; i < 18; i++) {
-         double a = Math.PI * 2 * i / 18, r = 3.4, q = 8.6 + (i % 3) * 1.6;
-         s.bar(v(Math.cos(a) * r, 32.5, Math.sin(a) * r), v(Math.cos(a) * q, .1, Math.sin(a) * q), v(-Math.sin(a), 0, Math.cos(a)), .1 + .05 * (i % 2), .02, GLINT);
+      // light is only what hangs in it: short threads and motes down the length of the cone
+      for (int i = 0; i < 90; i++) {
+         double a = Math.PI * 2 * hash(i, 1, 96), t = hash(i, 2, 96), len = .02 + .05 * hash(i, 3, 96), out = 1.2 + 1.8 * hash(i, 4, 96), r = 1.6 + (2 + 4.4 * t) * Math.sqrt(out / 3) + t * out, q = r + len * 6;
+         s.bar(v(Math.cos(a) * r, 31 - 30.5 * t, Math.sin(a) * r), v(Math.cos(a) * q, 31 - 30.5 * (t + len * .8), Math.sin(a) * q), v(-Math.sin(a), 0, Math.cos(a)), .035 + .03 * (i % 3), .03, MOONLIT);
       }
    }
 
@@ -750,12 +751,12 @@ final class Floor18Shapes {
       s.bone("spark", "root", v(0, 2.92, 7.8));
       s.disc(v(0, 2.92, 7.8), v(0, 0, 1), .1, .06, 4, SPARK);
       // the lens on its arm, and the city in it
-      s.bone("lens", "root", v(0, 1.25, 9.1));
-      s.limb(v(0, .5, 7.8), v(.5, .55, 8.5), .08, Sculpt.BRASS);
-      s.limb(v(.5, .55, 8.5), v(.62, .75, 9), .08, Sculpt.BRASS);
-      s.disc(v(.5, .55, 8.5), v(0, 1, 0), .1, .14, 4, Sculpt.OLDBRASS);
-      s.ring(v(0, 1.25, 9.05), v(0, 0, 1), .66, .1, .16, 24, Sculpt.BRASS, 0);
-      s.disc(v(0, 1.25, 9), v(0, 0, 1), .62, .05, 10, LENS);
+      s.bone("lens", "root", v(LENS_X, 1.25, 9.1));
+      s.limb(v(.44, .51, 7.7), v(.7, .5, 8.5), .08, Sculpt.BRASS);
+      s.limb(v(.7, .5, 8.5), v(.8, .72, 9), .08, Sculpt.BRASS);
+      s.disc(v(.7, .5, 8.5), v(0, 1, 0), .1, .14, 4, Sculpt.OLDBRASS);
+      s.ring(v(LENS_X, 1.25, 9.05), v(0, 0, 1), .66, .1, .16, 24, Sculpt.BRASS, 0);
+      s.disc(v(LENS_X, 1.25, 9), v(0, 0, 1), .62, .05, 10, LENS);
       double k = LENS_SCALE;
       for (int i = 1; i < Floor18City.CANAL.length; i++) {
          double[] a = Floor18City.CANAL[i - 1], b = Floor18City.CANAL[i];
@@ -776,10 +777,10 @@ final class Floor18Shapes {
    }
 
    /** One block of the city in the lens. */
-   static final double LENS_SCALE = .0066;
+   static final double LENS_SCALE = .0066, LENS_X = 1.2;
 
    private static double[] lens(double x, double z, double out) {
-      return v(x * LENS_SCALE, 1.25 - (z + 4) * LENS_SCALE, 9 + out);
+      return v(LENS_X + x * LENS_SCALE, 1.25 - (z + 4) * LENS_SCALE, 9 + out);
    }
 
    /** The Citadel, one to twenty-two, from the real one's own measures (hollowcrown Citadel.java): origin at the plinth's top. */

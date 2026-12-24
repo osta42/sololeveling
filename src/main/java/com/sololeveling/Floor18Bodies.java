@@ -462,7 +462,7 @@ final class Floor18Bodies {
       s.bone("flare", "lamp", v(15.4, 82.8, 21.4));
       for (int i = 0; i < 8; i++) {
          double a = Math.PI * 2 * i / 8;
-         s.shard(v(15.4 + Math.cos(a) * 3, 82.8, 21.4 + Math.sin(a) * 3), v(15.4 + Math.cos(a) * 9, 82.8 + (i % 2) * 3 - 1.5, 21.4 + Math.sin(a) * 9), 1.1, WARN);
+         s.shard(v(15.4 + Math.cos(a) * 3, 82.8, 21.4 + Math.sin(a) * 3), v(15.4 + Math.cos(a) * 13, 82.8 + (i % 2) * 8 - 4, 21.4 + Math.sin(a) * 13), 2.6, WARN);
       }
       // the left arm, up, and seven ribbons in its fist
       sh = v(-7.6, 66, 0);

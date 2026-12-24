@@ -42,6 +42,7 @@ public final class Floor18 extends FloorPlan {
    /** Ticks into the moment, and into the end, when something happens. */
    private static final int LANDS = 380;
    private final Map<UUID, int[]> roofs = new HashMap<>();
+   private final Map<UUID, Integer> yards = new HashMap<>();
    private final Map<FloorStage, City> cities = new WeakHashMap<>();
 
    /** What one fight remembers. */
@@ -98,7 +99,7 @@ public final class Floor18 extends FloorPlan {
       if (z > 57 && Math.abs(x) < 12) {
          return y < 7.5;
       }
-      return Floor18City.get().ground(bx, bz) && y < Floor18City.level(bx, bz) + 1.0;
+      return Floor18City.get().ground(bx, bz) && !Floor18City.get().shut(bx, bz) && y < Floor18City.level(bx, bz) + 1.0;
    }
 
    @Override
@@ -157,13 +158,13 @@ public final class Floor18 extends FloorPlan {
 
    // ---------------------------------------------------------------- pictures
 
-   private static final double[] MOMENT_AT = {0, 1.5, -8}, LENS_AT = {0.25, 0.2, -26.9}, END_AT = {4, 9, -80};
+   private static final double[] MOMENT_AT = {1.5, 0.3, -14}, LENS_AT = {0.8, 0.2, -27.4}, END_AT = {4, 9, -80};
 
    @Override
    public List<View> views() {
-      List<View> all = new ArrayList<>(List.of(new View("lift", 0, 6.3, 74, 180, -2), new View("sill", 0, 6.3, 65.5, 180, 4), new View("above", 0, 0.3, 2, 180, -70), new View("long-street", 0, 0.3, 54, 170, -6),
-         new View("canal", -26, 0.8, 19, -80, 4), new View("court", -31, 0.3, 8, 128, -6), new View("crooked", -47, 0.3, -22, 160, -10), new View("lamp-street", 47, 0.3, 4, 180, -6),
-         new View("narrow", 22, 0.3, 7.5, 90, -8), new View("square", 0, 0.3, -7, 180, -8), new View("last-street", 0, 8.3, -73, 180, -6), new View("roofs", 3, 20, 12, 180, 6), new View("hanging", 4, 34, 30, 180, -12),
+      List<View> all = new ArrayList<>(List.of(new View("lift", 0, 6.3, 74, 180, -2), new View("sill", 0, 6.3, 65.5, 180, 4), new View("above", 0, 0.3, -13.5, 180, -62), new View("long-street", 0, 0.3, 54, 170, -6),
+         new View("canal", -23.4, 1.2, 19, -78, 14), new View("court", -41, 0.3, 9, 160, -10), new View("crooked", -47, 0.3, -22, 160, -10), new View("lamp-street", 47, 0.3, 4, 180, -6),
+         new View("narrow", 22, 0.3, 7.5, 90, -8), new View("square", 0.5, 0.3, -13, 176, -14), new View("last-street", 0, 8.3, -73, 180, -6), new View("roofs", 3, 20, 12, 180, 6), new View("hanging", 4, 34, 30, 180, -12),
          new View("yard", -60, 0.3, -30, -90, -8), new View("high", 78, 48, 70, 135, 24)));
       // the house that is the wrong way up, in its row, before it is asked to move
       all.add(new View("gable-asleep", -46.5, 0.3, -31, 118, -12));
@@ -181,10 +182,10 @@ public final class Floor18 extends FloorPlan {
       }
       // the moment, second by second: standing here begins it
       all.add(new View("moment-cloth", MOMENT_AT[0], MOMENT_AT[1], MOMENT_AT[2], 180, -14, 95, null, -1));
-      all.add(new View("moment-citadel", 5, 1.5, -13, 168, -12, 80, null, -1));
+      all.add(new View("moment-citadel", 5, 0.3, -20, 164, -16, 80, null, -1));
       all.add(new View("moment-lens", LENS_AT[0], LENS_AT[1], LENS_AT[2], 180, 12, 70, null, -1));
-      all.add(new View("moment-lamp", 4, 0.3, -8, 160, -48, 50, null, -1));
-      all.add(new View("moment-falls", 4, 0.3, -10, 145, -28, 30, null, -1));
+      all.add(new View("moment-lamp", 4, 0.3, -13, 140, -58, 50, null, -1));
+      all.add(new View("moment-falls", 4, 0.3, -13, 130, -36, 30, null, -1));
       all.add(new View("moment-landed", 2, 0.3, -14, 135, -12, 90, null, -1));
       for (int i = 0; i < w.length; i++) {
          all.add(new View("watch-" + w[i], x, 0.3, z, 90, -14, wt[i], "watch", Floor18Watch.CROOK + i));
@@ -232,6 +233,7 @@ public final class Floor18 extends FloorPlan {
       Floor18City town = Floor18City.get();
       town.survey();
       this.roofs.clear();
+      this.yards.clear();
       City city = new City();
       this.cities.put(stage, city);
       city.hall = stage.prop("hall", 0, 0, 0, 0, 0);
@@ -279,6 +281,9 @@ public final class Floor18 extends FloorPlan {
       this.pictures(stage, city);
       this.weight(stage);
       this.air(stage, city);
+      if (stage.age % 5 == 0) {
+         this.shut(stage);
+      }
       if (city.end >= 0) {
          this.ending(stage, city, city.end++);
          return;
@@ -421,6 +426,24 @@ public final class Floor18 extends FloorPlan {
       if (group > 0 && ++city.quiet >= 500) {
          city.quiet = 0;
          stage.wake(group);
+      }
+   }
+
+   /** A yard with no way out of it: nobody is left standing in one. */
+   private void shut(FloorStage stage) {
+      Floor18City town = Floor18City.get();
+      for (ServerPlayer player : stage.everyone()) {
+         int x = (int)Math.round(stage.x(player.getX())), z = (int)Math.round(stage.z(player.getZ()));
+         if (player.isCreative() || player.isSpectator() || !player.onGround() || stage.y(player.getY()) > 2 || !town.shut(x, z)) {
+            this.yards.remove(player.getUUID());
+         } else if (this.yards.merge(player.getUUID(), 5, Integer::sum) >= 50) {
+            this.yards.remove(player.getUUID());
+            double[] to = town.out(x, z);
+            Vec3 at = stage.world(to[0], Floor18City.level((int)to[0], (int)to[1]) + 0.1, to[1]);
+            player.teleportTo(stage.level, at.x, at.y, at.z, player.getYRot(), player.getXRot());
+            player.setDeltaMovement(Vec3.ZERO);
+            stage.level.playSound(null, at.x, at.y, at.z, SoundEvents.WOODEN_DOOR_OPEN, SoundSource.HOSTILE, 1.0F, 0.6F);
+         }
       }
    }
 
