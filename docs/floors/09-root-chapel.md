@@ -1,6 +1,6 @@
 # Floor 9: The Root Chapel
 
-Forest, level 143, 90 x 150 x 70 blocks. Planned 2026-12-24. Drawing: `09-root-chapel.svg` / `.png`. The owner accepted the name, idea and size. Everything else is Claude's default, for the owner to change (section 11).
+Forest, level 143, 90 x 150 x 70 blocks. Planned 2026-12-24. Drawing: `09-root-chapel.svg` / `.png`. The owner accepted the name, idea and size. Everything else is Claude's default, for the owner to change (section 11). **Built 2026-12-24, not yet tried in the game. Where the build differs from sections 2 to 10, section 12 counts.**
 
 Places are written (x, z): x grows east, z grows south, (0, 0) is the middle. y 0 is where hunters' feet are in the nave. The tree is counted from its middle, (0, -54).
 
@@ -309,3 +309,33 @@ Four kinds: wood that has taken the shape of worship. Bark brown outside, hollow
 11. **No bell, organ or choir.** Only wood and breath.
 12. **The second way has no monsters**, only the pipes and the knot. It is a rest, and a look at how the thing works.
 13. **The floor is flat where one fights;** height is overhead and underneath. No falls that hurt.
+
+## 12. As built, and where it left the plan
+`Floor09.java` (blocks, fight, moment, end), `Floor09Tree.java` (the place, block by block, and the strands), `Floor09Hall.java` and `Floor09Shapes.java` (what is carved), `Floor09Mobs.java`, `client/Floor09Art.java`, `assets/floor09/`. 52,338 blocks (limit 250,000), about 16,200 boxes over all shapes (limit 24,000).
+
+**The place**
+- The fittings are one shape, `hall`, not many models. What a floor hides (pipes and taproot from above; coats, twigs and boughs from below) is not drawn.
+- The knot is at (0, -37), y -12. The pipes hang at y -5.7 to -7.2. The coat room's side doors are at z 40, |x| 21 to 23. The coat room's lantern hangs aside at x -14, out of the sight line.
+- No brass gutters in the nave, only at the sewn side. The drop's places moved by a block or two, to clear ground.
+- The black and white tile is part of the altar's shape and shows only once the cloth falls.
+- The violet pipes are this floor's own, drawn from floor 6's measures. Floor 6's shared method was not there yet.
+
+**The creatures**
+- The gap a Kneeler leaves in its pew is not shown. Group 1 stands on the runner's edges at (-3, 26) and (3, 20).
+- The Rail's fence cannot be broken. Touching it hurts 0.4 and pushes back in; the way out is the gap.
+- The Censer's smoke does not stop a hunter's healing.
+- A swing that is turned aside gives the Censer 70% of its posture at once, instead of a sure 3 seconds of hanging.
+- The Graft, struck early, is held by its straps eight times and wakes at the ninth. The plan said it could not be hurt; a sleeper nobody can hurt could stop the floor from ever being won.
+- Creatures mend only from their own drinking: the shared Verdant Mending does nothing here. Its line on the screen is shared text and still needs "They mend where the green falls."
+- Anything that wants to come and has not moved for 6 seconds sinks into the floor and rises 5 to 8 blocks from the hunter, in sight. The plan sent it back to its place.
+- The limit of 6 awake is not enforced. The groups follow each other, so about 7 can be up at once.
+
+**The fight**
+- A burl takes four blows, however hard. A broken knot is said once on the screen.
+- A blow on the trunk does not start the moment. A blow on a sleeper of group 4 does.
+- Moment: no held string note, because no music was made; deep beacon sounds stand in. The figures are flat, dark on glowing sheets just in front of the bark, 41 as planned.
+- **The win counts when the Graft is gone from the table**, about 10 to 20 seconds after its third arm falls, not at second 0. It really dies there; what lies on the table is a thing. If it is too far from the altar after 9 seconds, or stuck, it goes under the floor and comes up before the steps.
+- The white light is seven unseen lights along the runner, not a true beam: no shadows from it without shaders.
+
+**Checked without the game:** it compiles; every creature's place is free, on solid ground, and joined to the nave, the altar, the crossing and the lift for a body of its size; all ten drops land on open floor; most poses, all attacks and every death were looked at in an offline picture.
+**Not checked:** see "To check in the batch" in section 10; also the speed, shaders, sounds, the feel of each warning, how hard the fight is, whether the Graft lies down exactly where the thing on the table appears, and a party.
