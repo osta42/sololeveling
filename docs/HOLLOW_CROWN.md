@@ -480,7 +480,8 @@ Owner: "start building the elevator animations and the boss phases", "also the b
 - **Rules of both.** Every attack is announced. A blow from a weapon can be parried; what lands from above or out of the floor cannot. No blow, however big, skips a phase.
 - **A floor's land is held loaded** while it is fought (`Floors.hold`). Without it a boss 50 blocks off was unloaded and the floor counted as cleared.
 - **Quitting:** the game's own saving could hang for ever if land was being put away and wanted again at the same moment (a loop in `ChunkMap.processUnloads`); `mixin/ChunkMapMixin` bounds it.
-- **Tests:** `runDeepClient` takes the pictures and fights both bosses to their end (`-Ponly=` a comma list: surgeon, patient, void, churn, fight).
+- **Shaders:** a shader pack paints the overworld's noon sky in any world it does not know; on floor 20 it is told it is in the End (`mixin/IrisDimensionMixin`), so the Void is dark violet. Seen with Complementary Reimagined, the pack's choice in the test copy. The foot of the throne's stair is dark with shaders: brighten it if the owner finds it so.
+- **Tests:** `runDeepClient` takes the pictures and fights both bosses to their end; `boss-trial.sh <pack> lift` and `deep` do the ride and both boss floors in the whole pack (`-Ponly=` a comma list: surgeon, patient, void, churn, fight).
 - **Not built:** the safe room on floor 10, sunken versions of the open landscapes (J5), a dark screen in place of "Loading terrain".
 
 ##### Step one, the full design: the lift, the basement, the dial, the menu and the ride (2026-12-23; built in part 2026-12-24, see "As built")
