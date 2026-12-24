@@ -1,6 +1,8 @@
 {
-  "block.hollow_crown.ash_layer": "Ash",
-  "block.hollow_crown.cinder_layer": "Cinders",
+  "block.hollow_crown.ash_layer": "Loose Ash",
+  "block.hollow_crown.pale_ash": "Pale Ash",
+  "block.hollow_crown.pale_ash_layer": "Loose Pale Ash",
+  "block.hollow_crown.cinder_layer": "Loose Cinders",
   "fog.hollow_crown.warn": "The fog ahead turns back all who are not ready.",
   "fog.hollow_crown.throw": "The fog throws you back.",
   "fog.hollow_crown.pearl": "Nothing carries you through the fog.",
