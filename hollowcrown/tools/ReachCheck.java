@@ -23,14 +23,14 @@ public class ReachCheck {
       net.neoforged.fml.loading.LoadingModList.of(List.of(), List.of(), List.of(), List.of(), Map.of());
       net.minecraft.SharedConstants.tryDetectVersion(); net.minecraft.server.Bootstrap.bootStrap();
       BuiltInRegistries.BLOCK.forEach(b -> b.getStateDefinition().getPossibleStates().forEach(s -> { if (Block.getId(s) <= 0) Block.BLOCK_STATE_REGISTRY.add(s); }));
-      RenderPlace.Y0 = 70; RenderPlace.Y1 = 145;
+      RenderPlace.Y0 = 40; RenderPlace.Y1 = 145;
       for (String name : a[0].split(",")) {
          Waste.Site s = Waste.site(name); int y0 = Terrain.height(s.x(), s.z()), R = s.reach() + 3;
          // NX etc. are fixed, only the corner moves
          RenderPlace.X0 = (s.x() >> 4 << 4) - 112; RenderPlace.X1 = RenderPlace.X0 + 239; RenderPlace.Z0 = (s.z() >> 4 << 4) - 112; RenderPlace.Z1 = RenderPlace.Z0 + 239;
          RenderPlace.vox = new BlockState[RenderPlace.NX * RenderPlace.NZ * RenderPlace.NY]; RenderPlace.build();
          Map<Long, Double> seen = new HashMap<>(); ArrayDeque<BlockPos> q = new ArrayDeque<>();
-         int sx = s.x() + R, sz = s.z() + R; for (int y = y0 - 12; y < y0 + 8; y++) { double f = floor(sx, y, sz); if (f > 0) { BlockPos p = new BlockPos(sx, y, sz); seen.put(p.asLong(), f); q.add(p); } }
+         int sx = s.x() + R, sz = s.z() + R; for (int y = y0 - 25; y < y0 + 25; y++) { double f = floor(sx, y, sz); if (f > 0) { BlockPos p = new BlockPos(sx, y, sz); seen.put(p.asLong(), f); q.add(p); } }
          int best = -99; BlockPos high = null;
          while (!q.isEmpty()) {
             BlockPos p = q.poll(); double f = seen.get(p.asLong());
@@ -48,7 +48,7 @@ public class ReachCheck {
             }
          }
          System.out.println("## " + name + " y0 " + y0 + ": " + seen.size() + " standing places, highest " + best + " at " + (high.getX() - s.x()) + "," + (high.getZ() - s.z()));
-         for (int x = -s.reach(); x <= s.reach(); x++) for (int z = -s.reach(); z <= s.reach(); z++) for (int y = y0 - 14; y < y0 + 35; y++) {
+         for (int x = -s.reach(); x <= s.reach(); x++) for (int z = -s.reach(); z <= s.reach(); z++) for (int y = Math.max(RenderPlace.Y0 + 1, y0 - 40); y < Math.min(RenderPlace.Y1, y0 + 45); y++) {
             BlockState b = at(s.x() + x, y, s.z() + z);
             if (b.getBlock() instanceof ChestBlock) { boolean ok = false; for (int dx = -2; dx <= 2; dx++) for (int dz = -2; dz <= 2; dz++) for (int dy = -1; dy <= 1; dy++) if (Math.abs(dx) + Math.abs(dz) <= 2) ok |= seen.containsKey(BlockPos.asLong(s.x() + x + dx, y + dy, s.z() + z + dz)); System.out.println("  chest " + x + "," + (y - y0) + "," + z + (ok ? " reached" : " NOT REACHED")); }
             // unsupported blocks

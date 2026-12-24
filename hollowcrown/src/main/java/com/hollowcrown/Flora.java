@@ -229,6 +229,11 @@ public final class Flora {
          if (Math.hypot(px - GIANTS.x(), pz - GIANTS.z()) < GIANTS.reach() + 25 + all) {
             return false;
          }
+         for (Camps.Sign s : Camps.SIGNS) {
+            if (Math.max(Math.abs(px - s.x()), Math.abs(pz - s.z())) < all + 5) {
+               return false;
+            }
+         }
          for (double[] t : this.taken) {
             if (Math.hypot(px - t[0], pz - t[1]) < t[2] + room) {
                return false;

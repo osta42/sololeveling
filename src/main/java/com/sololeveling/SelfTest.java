@@ -3027,9 +3027,18 @@ int levelWas = data.level;
          double[] ringed = Camps.stand(level, gate, guard, 1);
          this.check("a camp that names no places keeps its rings", java.util.Arrays.equals(Camps.spot(gate, 1), Camps.ring(gate, 1)));
          Camps.reset();
-         Camps.placesOf = index -> index == 0 ? new double[][] {{12.5, 5.5}, {3.5, 12.5}} : index == 1 ? new double[][] {{0, 0}} : null;
+         // open ground for the elite: what the tests before this one built (an amethyst column at 12, 5) may stand in the camp
+         double[] clear = null;
+         for (int x = 14; x > 8 && clear == null; x--) {
+            for (int z = 2; z < 15 && clear == null; z++) {
+               clear = Spire.surface(level, x, z) == gy + 1 ? new double[] {x + 0.5, z + 0.5} : null;
+            }
+         }
+         this.check("the test camp has open ground for its elite", clear != null);
+         double[] eliteAt = clear != null ? clear : new double[] {12.5, 5.5};
+         Camps.placesOf = index -> index == 0 ? new double[][] {eliteAt, {3.5, 12.5}} : index == 1 ? new double[][] {{0, 0}} : null;
          double[] first = Camps.stand(level, gate, guard, 0), second = Camps.stand(level, gate, guard, 1);
-         this.check("the elite and the guards rise at the camp's own places, the rest on the rings", first[0] == 12.5 && first[2] == 5.5 && second[0] == 3.5 && second[2] == 12.5
+         this.check("the elite and the guards rise at the camp's own places, the rest on the rings", first[0] == eliteAt[0] && first[2] == eliteAt[1] && second[0] == 3.5 && second[2] == 12.5
             && java.util.Arrays.equals(Camps.spot(gate, 2), Camps.ring(gate, 2)));
          this.check("places outside the camp are not used", java.util.Arrays.equals(Camps.spot(edge, 0), Camps.ring(edge, 0)));
          net.minecraft.core.BlockPos taken = net.minecraft.core.BlockPos.containing(3.5, second[1], 12.5);

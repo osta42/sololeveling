@@ -18,7 +18,7 @@ import net.minecraft.world.level.block.state.BlockState;
 final class WasteUnderCrack {
    private static final int F = -25;
    private static final int CRACK = 1, CAVE = 2, GLASS = 3, POOL = 4;
-   /** The crack's course: x, z, the floor there, half its width. */
+   /** The crack's course: x, z, the floor there, half its width. Its mouth lies at the land's own height, see {@link #nearest}. */
    private static final double[][] WAY = {{4, 17, 0, 1.6}, {3, 13, -1, 1.4}, {0, 9, -4, 1.3}, {1.5, 5, -6, 1.3}, {-1, 1, -9, 1.3}, {1, -4, -12, 1.5}, {5.5, -8.5, -16, 1.8}, {10.5, -7, -19, 1.8}, {12.5, -2, -22, 1.8}, {10.5, 3, F, 2}};
    static final int[][] GUARDS = {{6, F + 1, 4}, {-8, F + 1, 0}, {0, F + 1, 9}};
 
@@ -53,7 +53,7 @@ final class WasteUnderCrack {
       // the crack, followed in small steps; open to the sky until it dives under the crag's north side
       for (int x = -17; x <= 17; x++) {
          for (int z = -17; z <= 17; z++) {
-            double[] n = nearest(x, z);
+            double[] n = nearest(k, x, z);
             if (n[0] > n[2]) {
                continue;
             }
@@ -106,7 +106,7 @@ final class WasteUnderCrack {
       // the ledge that carries the way down along the cave's wall
       for (int x = -17; x <= 17; x++) {
          for (int z = -17; z <= 17; z++) {
-            double[] n = nearest(x, z);
+            double[] n = nearest(k, x, z);
             int h = (int) Math.round(n[1] - Math.max(0, n[0] - n[2]) * 1.6);
             for (int y = F + 1; n[0] < n[2] + 5 && n[3] >= 5 && y <= h; y++) {
                if (k.dug(x, y, z)) {
@@ -124,14 +124,17 @@ final class WasteUnderCrack {
    }
 
    /** The nearest point of the crack's course: how far, the floor there, half the width, which stretch. */
-   private static double[] nearest(int x, int z) {
+   private static double[] nearest(WasteUnderKit k, int x, int z) {
       double[] best = {99, 0, 0, 0};
+      // the land by the bank stands higher than at the site's middle: the first two stretches run down from it, a step at a time
+      double mouth = k.top((int) WAY[0][0], (int) WAY[0][1] + 1);
       for (int i = 0; i + 1 < WAY.length; i++) {
          double[] a = WAY[i], b = WAY[i + 1];
+         double from = i == 0 ? mouth : i == 1 ? (mouth + WAY[2][2]) / 2 : a[2], to = i == 0 ? (mouth + WAY[2][2]) / 2 : b[2];
          for (int s = 0; s <= 30; s++) {
             double t = s / 30.0, d = Math.hypot(x - a[0] - (b[0] - a[0]) * t, z - a[1] - (b[1] - a[1]) * t);
             if (d < best[0]) {
-               best = new double[] {d, a[2] + (b[2] - a[2]) * t, a[3] + (b[3] - a[3]) * t, i};
+               best = new double[] {d, from + (to - from) * t, a[3] + (b[3] - a[3]) * t, i};
             }
          }
       }

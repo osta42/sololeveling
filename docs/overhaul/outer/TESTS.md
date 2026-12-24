@@ -1,5 +1,5 @@
 # Test round: the outer lands (Hollow Crown 0.15.0, Solo Leveling 2.38.0)
-Branch `outer-lands`. All 21 build branches and the dark forest range are merged and compile together. **Nothing here has run as a whole.** The owner paused all testing on 2026-12-23: start only when they say so. Function only; frame rates are not needed (owner), but report crashes, freezes and land that does not load.
+Branch `outer-lands`. All 21 build branches and the dark forest range are merged and compile together. The owner lifted the hold on testing on 2026-12-24 ("yes test them all"). **Section 1 is done and clean; sections 2 to 5 are open.** Function only; frame rates are not needed (owner), but report crashes, freezes and land that does not load.
 
 ## What the test PC needs
 1. JDK 21, Git (with Git Bash), this repository on `outer-lands`.
@@ -11,15 +11,22 @@ Branch `outer-lands`. All 21 build branches and the dark forest range are merged
 Never touch the owner's own Modrinth pack. Test games are muted.
 
 ## 1. Without the game (minutes; run several at once)
-| Check | Start | Pass |
-|---|---|---|
-| Both mods compile | `bash hollowcrown/tools/slot.sh compile` | no error |
-| Roads | `slot.sh bash hollowcrown/tools/road-check.sh` | all four walkable, every sign has its words |
-| Camps: guards | `slot.sh bash hollowcrown/tools/stand-check.sh` | all 20 clean. A place listed "(n up)" is under a roof: its guard would go to the rings |
-| Camps: ruins, roadside, foot | `EdgeCampCheck.java`, and the camp checks named in `camp-ruins.md`, `camp-foot-b.md` | ways in, clear guards' places, nothing floats |
-| Ways down | `slot.sh bash hollowcrown/tools/under-view.sh ...` (`ash-under.md`) | every chest reached, a way back from every spot. **`rock-crack` failed its last walk; its fix is unchecked** |
-| Ruins A, B, giants, bastion | `ReachCheck`, `PlaceCheck`, `GiantsCheck`, the bastion's walk (each page says how) | every chest reached. `ReachCheck` and `GiantsCheck` have never run |
-| Plants | `FloraCheck.java` | nothing on roads, camps, places. Known: two pieces of driftwood near 1686, 1489 hang a block up |
+`bash hollowcrown/tools/check-all.sh` compiles once and runs all of it in about two minutes, three at a time; add names to run only some. Results: `hollowcrown/build/checks/<name>.txt`. "ran" only means the check came to its end: read what it found.
+
+| Name | What it looks at | Good | 2026-12-24 |
+|---|---|---|---|
+| `under` | the five ways down | every chest reached, no spot without a way back | clean, after a fix to `rock-crack` |
+| `ruins-a`, `ruins-b` | nine smaller places and the wanderer's ring | every chest reached, nothing loose | clean, after fixes to the west watchtower, the crossroads and the mine |
+| `landmarks` | broken arch, sunken tower | every chest reached | clean |
+| `giants` | the petrified giants | 0 floating, trunk walked through, chests rest | clean, after a fix (201 floating blocks) |
+| `bastion` | the fallen bastion | every name `yes`, 0 floating | clean. Two of the plan's guard spots (-5 -6 -2 and 35 1 26) have no room; no creature uses them |
+| `roads` | the four roads | ALL WELL | clean, after a fix to one step on two roads |
+| `guards` | guards at all 20 camps | 0 touch a block, 0 stand higher | clean. Very wide creatures do not fit 5 named places and stand elsewhere |
+| `edge`, `ruins`, `foot`, `foot-a` | the 12 outer camps | ALL GOOD; bad 0; nothing floating | clean. `pass-foot` guard 8 stands by a corner of wool, a body fits |
+| `plants` | dead trees, rocks, debris | 0 over road, camp, place | clean but for one driftwood log near 1686, 1489 that hangs a block up |
+| `land` | slopes and levels | ALL GOOD | clean |
+
+Not in it: `AshTry.java` (ash blocks, needs a game; 19 `ok` lines are good, see `ash-ground.md`). Pictures of the camps from `ruin-check.sh` are named by the camp's first word, so `pass-edge` and `pass-foot` overwrite each other.
 
 ## 2. The world, light game
 1. `test-game.sh :hollowcrown:runProofServer -Pseed=1`, then `-Pseed=2`: sites marked `*` identical, no errors.

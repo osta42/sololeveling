@@ -1,5 +1,6 @@
 package com.hollowcrown;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -7,6 +8,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.Set;
+import java.util.TreeSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Block;
@@ -14,6 +16,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ChainBlock;
 import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
+import net.minecraft.world.level.block.SnowLayerBlock;
 import net.minecraft.world.level.block.WallBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.WallSide;
@@ -487,6 +490,7 @@ final class WasteGiants {
       this.thin.keySet().removeIf(this::onRoad);
       this.holes.forEach(this.cells::remove);
       this.holes.forEach(this.thin::remove);
+      this.hold();
       for (long k : this.holes) {
          BlockPos b = BlockPos.of(k);
          this.p.set(b.getX(), b.getY(), b.getZ(), WastePiece.AIR);
@@ -511,6 +515,67 @@ final class WasteGiants {
             }
          }
       });
+   }
+
+   private static final int[][] NEAR = {{1, 0, 0}, {-1, 0, 0}, {0, 1, 0}, {0, -1, 0}, {0, 0, 1}, {0, 0, -1}};
+
+   /** Everything that hangs on this, itself added to `held`. */
+   private void take(long from, Set<Long> held) {
+      ArrayDeque<Long> todo = new ArrayDeque<>();
+      if (held.add(from)) {
+         todo.add(from);
+      }
+      while (!todo.isEmpty()) {
+         BlockPos b = BlockPos.of(todo.poll());
+         for (int[] d : NEAR) {
+            long n = BlockPos.asLong(b.getX() + d[0], b.getY() + d[1], b.getZ() + d[2]);
+            if ((this.cells.containsKey(n) || this.thin.containsKey(n)) && held.add(n)) {
+               todo.add(n);
+            }
+         }
+      }
+   }
+
+   /**
+    * Every twig and splinter hangs on its tree by a face: one that only touches it across an edge or a corner gets the
+    * stones between, one that touches nothing is left out.
+    */
+   private void hold() {
+      Set<Long> held = new HashSet<>(), all = new TreeSet<>(this.cells.keySet());
+      all.addAll(this.thin.keySet());
+      for (long k : all) {
+         if (BlockPos.getY(k) <= this.p.ground(BlockPos.getX(k), BlockPos.getZ(k)) + 1) {
+            this.take(k, held);
+         }
+      }
+      for (boolean more = true; more;) {
+         more = false;
+         for (long k : all) {
+            if (held.contains(k)) {
+               continue;
+            }
+            BlockPos b = BlockPos.of(k);
+            for (int i = 0; i < 27; i++) {
+               int dx = i % 3 - 1, dy = i / 3 % 3 - 1, dz = i / 9 - 1;
+               long to = b.offset(dx, dy, dz).asLong(), one = b.offset(0, dy, 0).asLong(), two = b.offset(dx, dy, 0).asLong();
+               if (!held.contains(to) || this.holes.contains(one) || this.holes.contains(two)) {
+                  continue;
+               }
+               for (long gap : new long[] {one, two}) {
+                  if (!this.cells.containsKey(gap)) {
+                     this.thin.putIfAbsent(gap, Blocks.COBBLED_DEEPSLATE_WALL.defaultBlockState());
+                  }
+               }
+               this.take(to == one ? k : one, held);
+               this.take(two, held);
+               this.take(k, held);
+               more = true;
+               break;
+            }
+         }
+      }
+      this.cells.keySet().retainAll(held);
+      this.thin.keySet().retainAll(held);
    }
 
    /** Low over a road: the road stays open, whatever lies beside it. */
@@ -637,10 +702,10 @@ final class WasteGiants {
       this.p.chest(x, this.floor(x, z, g), z, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.SOUTH), "ruin");
    }
 
-   /** The first free block over the floor at or under y + 1. */
+   /** The first free block over the floor at or under y + 1; a dusting of ash gives way. */
    private int floor(int x, int z, int y) {
       int at = y + 1;
-      while (at > y - 12 && this.p.get(x, at - 1, z) != null && this.p.get(x, at - 1, z).isAir()) {
+      while (at > y - 12 && this.p.get(x, at - 1, z) != null && (this.p.get(x, at - 1, z).isAir() || this.p.get(x, at - 1, z).getBlock() instanceof SnowLayerBlock)) {
          at--;
       }
       return at;
