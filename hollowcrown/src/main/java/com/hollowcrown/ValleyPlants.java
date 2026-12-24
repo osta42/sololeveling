@@ -28,7 +28,7 @@ final class ValleyPlants {
          return;
       }
       double u = Land.unit(x, z, 151);
-      if (Camps.near(x, z, 7)) {
+      if (Camps.pad(x, z)) {
          s.set(x, top, z, u < 0.3 ? Mat.COARSE : Mat.GRASS);
          if (r > 850 && Terrain.theme(x, z) == Terrain.T_FROST && creep(x, z) < Terrain.smooth(790, 980, r) * 1.7 - 0.95) {
             s.set(x, top, z, Mat.GRASS);

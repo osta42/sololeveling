@@ -310,7 +310,7 @@ public final class Valley {
       }
       if (z > 200 && r < 520) {
          // the way up to the bridge runs through open meadow, so the avenue stands clear
-         w -= 0.45 * (1 - Terrain.smooth(22, 70, ValleyPaths.way(x, z))) * (1 - Terrain.smooth(430, 520, r));
+         w -= 0.45 * (1 - Terrain.smooth(22, 70, ValleyPaths.main(x, z))) * (1 - Terrain.smooth(430, 520, r));
       }
       double e = edge(x, z);
       if (e < 1) {
