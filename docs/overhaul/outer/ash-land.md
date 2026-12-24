@@ -2,6 +2,8 @@
 
 Code: `WasteLand.java` (the shapes), `Waste.java` (`lands`, `raise`, how places hold the ground), `tools/PlanMap.java` (map), `tools/AshView.java` (the bare land from eye height, 700 blocks far), `tools/AshCheck.java` (the check). Pictures: `docs/shots/hollow-crown/outer-lands/ash-land/`.
 
+Pictures: `map.jpg`; `close-from-above.jpg` (640 blocks across, `crater-hold` 320); `far-views.jpg` (the bare land, coloured by the functions below, not the final ground); `in-blocks.jpg` (real blocks, with the old ground, trees and boulders still on them). The thin dark lines in the last are steps of an eighth of a block under the drawing tool's low, hard sun; there are no whole-block lines. A shader pack with sharp shadows may show them faintly: look at that in the game test.
+
 ## What was built
 One slow swell (up to 5 blocks) lies under everything but the flats. On it, by `Waste.lands`:
 | Land | Shape | Where to change it (`WasteLand`) |
