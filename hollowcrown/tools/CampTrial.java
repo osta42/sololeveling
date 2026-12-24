@@ -67,6 +67,26 @@ public final class CampTrial {
       }));
    }
 
+   /** True once every chunk under the camp is far enough loaded for its creatures to be found by the server. */
+   private static boolean loaded(ServerLevel level, Camps.Camp c) {
+      for (int dx = -16; dx <= 16; dx += 16) {
+         for (int dz = -16; dz <= 16; dz += 16) {
+            if (!level.isPositionEntityTicking(new BlockPos(c.x() + dx, c.y(), c.z() + dz))) {
+               return false;
+            }
+         }
+      }
+      return true;
+   }
+
+   /** Why a garrison monster goes, if it goes. */
+   @SubscribeEvent
+   public static void left(net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent event) {
+      if (event.getLevel() instanceof ServerLevel && (step == 2 || step == 6) && t < 60 && event.getEntity() instanceof net.minecraft.world.entity.Mob mob) {
+         log("tick %d: %s left at %s, reason %s, health %.0f", t, mob.getType().toShortString(), mob.blockPosition().toShortString(), mob.getRemovalReason(), mob.getHealth());
+      }
+   }
+
    private static void next() {
       step++;
       t = 0;
@@ -106,7 +126,12 @@ public final class CampTrial {
                int x = c.x() + f[0] * 40, z = c.z() + f[1] * 40;
                player.teleportTo(level, x + 0.5, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) + 1, z + 0.5, 0, 0);
             }
-            if (inside != null && inside == camp && t > 140) {
+            boolean loaded = loaded(level, c);
+            if (inside != null && inside == camp && t == 141) {
+               log("%s: seven seconds after coming, all its chunks hold monsters: %s", c.name(), loaded);
+            }
+            if (inside != null && inside == camp && t > 140 && loaded) {
+               log("%s: asked after %d ticks", c.name(), t);
                log("%s: near it, asked; held, secured=%s", c.name(), call("secured", new Class<?>[] {ServerLevel.class, site}, level, here));
                walk(level, c);
                shoot(c.name() + "-held");
@@ -119,6 +144,13 @@ public final class CampTrial {
             if (t == 1) {
                int[] f = CampBuild.front(camp);
                player.teleportTo(level, c.x() + f[0] * 9 + 0.5, c.y() + 14, c.z() + f[1] * 9 + 0.5, 0, 60);
+            }
+            if (t <= 25 && fight != null && t % 5 == 1) {
+               int found = 0;
+               for (UUID id : mobs(fight)) {
+                  found += level.getEntity(id) != null ? 1 : 0;
+               }
+               log("%s: tick %d, %d monsters listed, %d found", c.name(), t, mobs(fight).size(), found);
             }
             if (t == 40) {
                if (fight == null) {
