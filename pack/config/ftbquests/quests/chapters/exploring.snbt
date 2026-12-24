@@ -56,9 +56,9 @@
 				{ id: "3F13764C5D984DDD", type: "item", item: { count: 1, id: "solo_leveling:skill_rune" } }
 				{ id: "7FBB2EDF3A1D7B07", type: "command", command: "/system xp @p 15000", elevate_perms: true, silent: true, title: "+15000 hunter XP", icon: { count: 1, id: "minecraft:experience_bottle" } }
 			]
-			subtitle: "Secure all 28 camps"
+			subtitle: "Secure all 20 camps"
 			tasks: [
-				{ id: "1D8754182CA2A1EB", type: "advancement", advancement: "solo_leveling:milestone/camps_28", criterion: "", icon: { count: 1, id: "minecraft:soul_lantern" } }
+				{ id: "1D8754182CA2A1EB", type: "advancement", advancement: "solo_leveling:milestone/camps_20", criterion: "", icon: { count: 1, id: "minecraft:soul_lantern" } }
 			]
 			title: "Every Fire Lit"
 			x: 5.25d

@@ -443,8 +443,9 @@ public class GenQuests {
          .task(milestone("camps_3")).icon("minecraft:soul_campfire"));
       c.add(new Quest("ex_camps10", "Warden of the Roads", "Secure 10 camps", "Ten camps along the roads, all held.")
          .task(milestone("camps_10")).icon("minecraft:lantern"));
-      c.add(new Quest("ex_camps28", "Every Fire Lit", "Secure all 28 camps", "Every camp in the land, held.")
-         .task(milestone("camps_28")).icon("minecraft:soul_lantern").optional()
+      // the key keeps its old number: the ids come from it, and with them the progress in existing worlds
+      c.add(new Quest("ex_camps28", "Every Fire Lit", "Secure all 20 camps", "Every camp in the land, held.")
+         .task(milestone("camps_20")).icon("minecraft:soul_lantern").optional()
          .reward(give("solo_leveling:skill_rune", 1)).reward(hunterXp(15000)));
       String[][] families = {{"undead", "The Restless Dead", "minecraft:skeleton_skull"}, {"beasts", "The Wild Hunt", "minecraft:bone"},
          {"constructs", "Broken Machines", "minecraft:iron_block"}, {"drakes", "Scale and Fang", "minecraft:dragon_breath"},
