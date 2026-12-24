@@ -300,3 +300,17 @@ At most 6 awake for one hunter. The groups are small so that two of them togethe
 10. The **upper tier** of beds and the locked cell can be seen and never entered.
 11. The hall is 61 wide, not 60, so the runner has a middle block.
 12. No music until the last fight.
+
+## 12. As built: where it leaves the plan (for the owner to change)
+1. Snuffers do not hop between curtains.
+2. The Bedridden back off after a grab instead of going under a bed.
+3. Turners go round cots but do not shove them.
+4. A shut curtain only sways when touched; it cannot be drawn open. The great curtains can be walked through.
+5. The nurses' station has a stove, bell posts and keys instead of a glass room, which hid the board from the car.
+6. In the moment the shadows of the two living sleepers (8E and 9W) stay lying down while the others stand up: a clue.
+7. A dimmed lamp's model stays bright; only its light drops.
+8. Healing is also whole in front of the board.
+9. The Sister's two Bedridden wake one by one after her death.
+10. Toe tags have three digits; the board's small numbers are partly only strokes.
+11. The hall is one model with fine detail hidden beyond 58 blocks, not five models.
+12. Grave Hush here is the floor's own twist: the general one for undead floors stays away. Healing is halved where a lamp is out, and stopped for 5 s by the Sister's wave.

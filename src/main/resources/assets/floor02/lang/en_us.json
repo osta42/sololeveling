@@ -1,0 +1,9 @@
+{
+  "entity.solo_leveling.f02_bedridden": "Bedridden",
+  "entity.solo_leveling.f02_snuffer": "Snuffer",
+  "entity.solo_leveling.f02_turner": "Turner",
+  "entity.solo_leveling.f02_sister": "Night Sister",
+  "floor02.twist": "Grave Hush",
+  "floor02.twist.desc": "Hunters heal only half as much where the ward lamps are out.",
+  "floor02.hush": "Grave Hush: you heal half as much out of the light."
+}
