@@ -8,9 +8,9 @@ The owner: "can i connect a diff pc to my github and sync it so it runs tests an
 |---|---|---|
 | Does | code, the compile check, merges | test games, self-tests, pictures, measurements |
 | Pushes | code and docs, after every finished step | only `docs/test-results/`, on the branch `test-results` |
-| Never | | changes mod code, merges, installs into the owner's pack |
+| Never | starts a test game or a self-test | changes mod code, merges, installs into the owner's pack |
 
-Until the testing PC has said READY, eddiespc goes on running its own tests.
+**No tests on eddiespc** (owner, 2026-12-24: "the tests are supposed to run on the otehr poc not this one"). The testing PC has been READY since 14:54 that day. No game, self-test or measuring run starts on eddiespc, by any session or helper; it writes code, compiles, pushes, and adds the check to `docs/TEST-QUEUE.md`. Put this rule in the brief of every session you start. If a check truly cannot run on the testing PC, ask the owner first.
 
 ## Setting up the testing PC (once)
 Needs: Git for Windows, Java 21 (JDK), the pack installed in Modrinth, some 15 GB free, 16 GB of memory or more. Ask the owner before installing anything; they sign in to GitHub themselves.
