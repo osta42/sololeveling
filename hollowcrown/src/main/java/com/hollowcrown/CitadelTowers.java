@@ -262,7 +262,8 @@ final class CitadelTowers {
          return a == w || hh == 6 && a == w - 1 && a > 0 ? Masonry.SMOOTH.full() : null;
       }
       if (hh == 2) {
-         return style.band().full();
+         // dark where a pale course runs just below it, and on the gatehouse
+         return manner == FORT || h > stage(t) && Math.floorMod(h, stage(t)) == 2 ? Masonry.SMOOTH.full() : style.band().full();
       }
       return hh == 7 || a == w ? Masonry.SMOOTH.full() : a == 0 && hh == 0 ? style.carved() : body(s, x, z, t);
    }
