@@ -119,8 +119,9 @@ public final class SelfTest {
       for (int r = 0; r < Stat.MAX_RANK; r++) {
          max += Stat.cost(r);
       }
-      this.check("maxing a stat costs 270 (3, 4, 5, 6 a rank)", max == 270 && Stat.cost(0) == 3 && Stat.cost(59) == 6);
-      this.check("level 9 fills a quarter of a stat, not half", BalanceSim.ranksFor(9 * Sys.POINTS_PER_LEVEL) == 15);
+      this.check("maxing a stat costs 450 (3, 4, 5, 6 a rank)", max == 450 && Stat.cost(0) == 3 && Stat.cost(99) == 6);
+      this.check("all five stats are full by level 120 (" + Sys.pointsAt(120) + " points), not by 110", Sys.pointsAt(120) >= 5 * max && Sys.pointsAt(110) < 5 * max);
+      this.check("level 9 fills a sixth of a stat, not half", BalanceSim.ranksFor(Sys.pointsAt(9)) == 17);
 
       // kill XP
       this.check("zombie pays 20", Events.killXp(Events.Category.MONSTER, 20.0F, 1) == 20L);
@@ -142,7 +143,7 @@ public final class SelfTest {
       Sys.addXp(player, 1L);
       this.check("120 XP: level 2, 10 points", data.level == 2 && data.xp == 0L && data.points == 10);
       Sys.addXp(player, total - 120L);
-      this.check("the steady climb ends at level 100 with 500 points", data.level == 100 && data.xp == 0L && data.points == 500);
+      this.check("the steady climb ends at level 100 with 1725 points", data.level == 100 && data.xp == 0L && data.points == 1725);
       this.check("hunters can pass 100, to 999", Sys.MAX_LEVEL == 999 && Sys.addXp(player, 50L) == 50L && data.level == 100 && data.xp == 50L);
       data.xp = 0L;
       this.check("past 100 every level costs 3% more (" + Sys.xpForLevel(200) + ", " + Sys.xpForLevel(300) + ")", Sys.xpForLevel(100) == 10171L
@@ -155,8 +156,8 @@ public final class SelfTest {
       unspent.level = built.level = 111;
       java.util.Arrays.fill(built.stats, 15);
       this.check("a level 111 hunter with no stat points spent hits for the weapon's own damage", Mobs.hunterDamage(unspent) == 1.0);
-      this.check("the levels count as far as the points are spent (" + Mobs.hunterDamage(built) + " with 225 of 555 points)",
-         Math.abs(Mobs.hunterDamage(built) - 1.0 - (Mobs.hunterDamage(111) - 1.0) * 225.0 / 555.0) < 1.0E-9);
+      this.check("the levels count as far as the points are spent (" + Mobs.hunterDamage(built) + " with 225 of " + Sys.pointsAt(111) + " points)",
+         Math.abs(Mobs.hunterDamage(built) - 1.0 - (Mobs.hunterDamage(111) - 1.0) * 225.0 / Sys.pointsAt(111)) < 1.0E-9);
       this.check("a creature hits 5% harder per level above the hunter, at most double, never softer",
          Math.abs(Mobs.gapDamage(60, 50) - 1.5) < 1.0E-9 && Mobs.gapDamage(200, 50) == 2.0 && Mobs.gapDamage(40, 50) == 1.0 && Mobs.gapDamage(0, 50) == 1.0);
       this.check("bosses grow as fast as other monsters", Mobs.BOSS_HEALTH_PER_LEVEL == Mobs.HEALTH_PER_LEVEL);
@@ -166,16 +167,16 @@ public final class SelfTest {
       // stats
       double baseHealth = player.getAttributeValue(Attributes.MAX_HEALTH);
       double baseDamage = player.getAttributeValue(Attributes.ATTACK_DAMAGE);
-      this.check("buys 5 Vitality for 15", Sys.allocate(player, Stat.VITALITY, 5) == 5 && data.points == 485);
+      this.check("buys 5 Vitality for 15", Sys.allocate(player, Stat.VITALITY, 5) == 5 && data.points == 1710);
       this.check("5 Vitality = +5 health", Math.abs(player.getAttributeValue(Attributes.MAX_HEALTH) - baseHealth - 5.0) < 1.0E-6);
-      this.check("Vitality gives more the higher it is, 150 health in all", Stat.health(15) == 15.0 && Stat.health(30) == 45.0 && Stat.health(45) == 90.0 && Stat.health(Stat.MAX_RANK) == 150.0);
+      this.check("Vitality gives more the higher it is, 310 health in all", Stat.health(15) == 15.0 && Stat.health(30) == 45.0 && Stat.health(45) == 90.0 && Stat.health(60) == 150.0 && Stat.health(Stat.MAX_RANK) == 310.0);
       this.check("a hunter with Vitality heals 2% of their health a second, one without none", Vigour.heals(100.0F, 5, 20, 200) == 2.0F && Vigour.heals(100.0F, 0, 20, 200) == 0.0F
          && Vigour.heals(100.0F, 5, 17, 200) == 0.0F && Vigour.heals(100.0F, 5, 20, 100) == 0.0F);
-      for (int i = 0; i < 12; i++) {
+      for (int i = 0; i < 20; i++) {
          Sys.allocate(player, Stat.STRENGTH, 5);
       }
-      this.check("Strength maxes at 60 for 270 points", data.rank(Stat.STRENGTH) == 60 && data.points == 215);
-      this.check("60 Strength = +300% damage", Math.abs(player.getAttributeValue(Attributes.ATTACK_DAMAGE) - baseDamage * 4.0) < 1.0E-6);
+      this.check("Strength maxes at 100 for 450 points", data.rank(Stat.STRENGTH) == 100 && data.points == 1260);
+      this.check("100 Strength = +500% damage", Math.abs(player.getAttributeValue(Attributes.ATTACK_DAMAGE) - baseDamage * 6.0) < 1.0E-6);
       var legs = player.getAttribute(Attributes.MOVEMENT_SPEED);
       double walk = legs.getValue();
       legs.addOrReplacePermanentModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(SoloLeveling.MODID, "stat/minecraft/generic.movement_speed"), 0.15,
@@ -186,10 +187,10 @@ public final class SelfTest {
          && Stat.INTELLIGENCE.bonuses.stream().filter(b -> Math.abs(Stat.INTELLIGENCE.given(b, 60) - 3.0) < 1.0E-9).count() == 14 && Stat.AGILITY.bonuses.stream().noneMatch(b -> b.perRank() < 0.1 && Stat.AGILITY.given(b, 60) > 0.5));
       this.check("a maxed stat takes no more", Sys.allocate(player, Stat.STRENGTH, 1) == 0);
       Sys.allocate(player, Stat.INTELLIGENCE, 5);
-      this.check("max mana counts level and Intelligence", Sys.maxMana(data) == 100.0F + 200.0F + 25.0F);
-      this.check("spent points add up", Sys.spent(data) == 500 - data.points);
+      this.check("max mana counts level and Intelligence", Sys.maxMana(data) == 100.0F + 200.0F + 40.0F);
+      this.check("spent points add up", Sys.spent(data) == 1725 - data.points);
       Sys.respec(player);
-      this.check("respec refunds everything", data.points == 500 && data.rank(Stat.STRENGTH) == 0);
+      this.check("respec refunds everything", data.points == 1725 && data.rank(Stat.STRENGTH) == 0);
       this.check("respec removes the bonuses", Math.abs(player.getAttributeValue(Attributes.MAX_HEALTH) - baseHealth) < 1.0E-6
          && Math.abs(player.getAttributeValue(Attributes.ATTACK_DAMAGE) - baseDamage) < 1.0E-6);
       Sys.setLevel(player, 1);
@@ -200,8 +201,12 @@ public final class SelfTest {
       Sys.setLevel(player, 9);
       data.num("stats.prices", 0);
       data.stats[Stat.STRENGTH.ordinal()] = 30;
-      this.check("old ranks are refunded once at the new prices", Sys.repriceStats(player) && data.rank(Stat.STRENGTH) == 0 && data.points == 45
+      this.check("old ranks are refunded once at the new prices", Sys.repriceStats(player) && data.rank(Stat.STRENGTH) == 0 && data.points == 53
          && !Sys.repriceStats(player));
+      data.num("stats.prices", 2);
+      data.stats[Stat.STRENGTH.ordinal()] = 16;
+      data.points = 7;
+      this.check("from the prices of 2.34.0: 49 spent, 7 left and 8 the levels now give come back (" + data.points + ")", Sys.repriceStats(player) && data.points == 64 && Sys.spent(data) == 0);
       data.num("stats.prices", 0);
       this.check("a hunter with nothing bought is only marked", !Sys.repriceStats(player) && data.num("stats.prices") == Sys.STAT_PRICES);
       // no hunter XP for a tab's root, which mods grant on join (a new hunter was level 5 in a minute, 2026-12-21)
@@ -394,9 +399,9 @@ public final class SelfTest {
       summoned.addTag("sl_test_moblevel");
       level.getServer().getCommands().performPrefixedCommand(level.getServer().createCommandSourceStack().withSuppressedOutput(), "system moblevel @e[tag=sl_test_moblevel] 51");
       this.check("/system moblevel sets a creature's level and health (" + summoned.getMaxHealth() + ")", Mobs.level(summoned) == 51 && Math.abs(summoned.getMaxHealth() - health * 7.0 * 1.01) < 0.01);
-      this.check("the climb gets steep: the same to 50, then 2.05 times the health at 75, 3.1 at 100, 7.3 at 200, bosses as before",
-         Mobs.healthFactor(50, false) == 1.0 + 0.12 * 49 && Math.abs(Mobs.healthFactor(75, false) / Mobs.healthFactor(75, true) - 2.05) < 1.0E-6
-         && Math.abs(Mobs.healthFactor(100, false) / Mobs.healthFactor(100, true) - 3.1) < 1.0E-6 && Math.abs(Mobs.healthFactor(200, false) / Mobs.healthFactor(200, true) - 7.3) < 1.0E-6
+      this.check("the climb gets steep: the same to 50, then 2.05 times the health at 75, 3.1 at 100, 7.3 at 200, bosses the same",
+         Mobs.healthFactor(50, false) == 1.0 + 0.12 * 49 && Math.abs(Mobs.healthFactor(75, false) / 9.88 - 2.05) < 1.0E-6 && Mobs.healthFactor(75, true) == Mobs.healthFactor(75, false)
+         && Math.abs(Mobs.healthFactor(100, true) / 12.88 - 3.1) < 1.0E-6 && Math.abs(Mobs.healthFactor(200, true) / 24.88 - 7.3) < 1.0E-6
          && Math.abs(Mobs.monsterDamage(50) - Mobs.damageBonus(50)) < 1.0E-9 && Math.abs((1.0 + Mobs.monsterDamage(100)) / (1.0 + Mobs.damageBonus(100)) - 1.24) < 1.0E-6);
       this.check("every 25 levels is a jump", Mobs.healthFactor(75, false) / Mobs.healthFactor(74, false) > 1.6 && Mobs.healthFactor(100, false) / Mobs.healthFactor(99, false) > 1.3);
       this.check("defence: none at 49, a tenth at 50, a fifth at 100, never past 40%", Mobs.defence(49) == 0.0 && Mobs.defence(50) == 0.10
@@ -1452,6 +1457,17 @@ public final class SelfTest {
       Mobs.setLevel(patient, Floors.mobLevel(20));
       this.check("the descent's bosses outlast Maledictus, the last the most (" + surgeon.getMaxHealth() + ", " + patient.getMaxHealth() + "), or have all the game allows",
          surgeon.getMaxHealth() >= Math.min(limit, 35500.0) && patient.getMaxHealth() >= Math.min(limit, 49500.0) && patient.getAttributeValue(harm) > surgeon.getAttributeValue(harm));
+      // at any level a boss keeps more health than any creature under it (owner, 2026-12-24)
+      boolean kings = true;
+      for (int hunter = 101; hunter <= 400; hunter++) {
+         double grown = Mobs.healthFactor(hunter, false);
+         kings &= Math.max(49500.0, 450.0 * grown) > CitadelSpoils.FloorRank.LEADER.health * CitadelSpoils.deeper(19, hunter)
+            && Math.max(35500.0, 440.0 * grown) > CitadelSpoils.FloorRank.LEADER.health * CitadelSpoils.deeper(11, hunter)
+            && CitadelSpoils.BOSS_HEALTH[0] * Mobs.healthFactor(hunter, true) / Mobs.healthFactor(100, true) > 200.0 * (1.0 + CitadelSpoils.ROOM_HEALTH) * grown;
+      }
+      CitadelSpoils.deadly(patient, 20, 200);
+      this.check("bosses stay above their floors' leaders and the castle's largest guards at every level (the Patient has " + patient.getMaxHealth() + " at 200)", kings
+         && patient.getMaxHealth() >= Math.min(limit, 450.0 * Mobs.healthFactor(200, false)) - 1.0);
    }
 
    /** One number for how good a kind of chest is: materials by amount and grade, gear, boxes and vials. Runes are left out: Floors adds the bosses'. */
@@ -2657,7 +2673,7 @@ int levelWas = data.level;
       int pointsWas = data.points;
       int masteryWas = data.num("mastery.sword");
       data.level += 2;
-      data.points += 2 * Sys.POINTS_PER_LEVEL;
+      data.points += Sys.pointsAt(data.level) - Sys.pointsAt(levelWas);
       data.add("mastery.sword", 50);
       data.num("skill.selftest.lvl", 3);
       data.extra.putLong("raid.logout", System.currentTimeMillis() - 60_000L);

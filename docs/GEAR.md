@@ -203,3 +203,12 @@ Both sides against a level 110 hunter, who lifts the castle and floor 1 to 110 a
 | Leader | 14,710, 82.5 | Mutant Enderman and Amethyst Crab, 13,520, 52.5 and 80 |
 
 Health climbs a little every floor: a leader has 16,000 on floor 5, 19,300 on 11 and 26,900 on 19, under every descent boss. The Mortician (floor 5) has 20,000 with attack 97, the Mother (floor 15) 30,000 with 108. Only part of what a heavy swing adds counts, so none reaches the bosses' heaviest blow.
+
+## Bosses scale like other monsters (2026-12-24, Solo Leveling 2.52.0)
+The owner: "Make all bosses scale like mobs too". Regular monsters gain more a level past 50 and jump every 25 levels; bosses did not, so from about level 175 a floor's leaders and the castle's largest guards passed them.
+
+- **Gate, raid and world bosses:** 2.05 times the health they had at level 75, 3.1 at 100, 7.3 at 200, and 12%, 24% and 72% more damage.
+- **The Citadel's six** still have 21,000 to 25,000 health and 150 to 180 attack at 100, now exactly, and grow from there like the guards: Maledictus 28,200 and 188 at 110, 44,600 health at 133.
+- **The descent's bosses** are unchanged for a hunter of the expected level (36,000 and 50,000). They and the two elites also follow the hunter from about level 150, the Mother from about 143 and the Mortician from about 122, which keeps them above every leader: at 175 both bosses have 61,500, at 200 81,700.
+
+**With stats to 100** (same version; `DESIGN.md`, "Stats") a level 110 hunter in A gear with Strength full hits about 45% harder than with 60 ranks: about 3, 4, 12 and 16 hits for floor 1's small, soldier, heavy and leader; about 32 for the Surgeon and 41 for the Patient in S gear. Worked out, not measured; attack speed, crits and skills come on top. Full Vitality is 330 health before gear.

@@ -31,7 +31,7 @@ public enum Stat {
       new Bonus("ranged_weapon:velocity", 0.5, Operation.ADD_VALUE),
       new Bonus("critical_strike:chance", 0.0025, Operation.ADD_MULTIPLIED_BASE)));
 
-   public static final int MAX_RANK = 60;
+   public static final int MAX_RANK = 100;
    /** Mana each Intelligence rank adds. */
    public static final int MANA_PER_INT = 8;
 
@@ -47,27 +47,28 @@ public enum Stat {
       return "stat.solo_leveling." + this.name().toLowerCase(java.util.Locale.ROOT);
    }
 
-      /**
-       * Points the next rank costs when the stat is at {@code rank}: 3, 4, 5 then 6 for each block of 15 ranks, 270 to max
-       * one stat. Was 1 to 4 (150) until 2.34.0: the owner found half a stat filled by level 9 (2026-12-21). Now level 9
-       * fills a quarter, and a level 100 hunter with half the points in one stat still nears its top (rank 57).
-       */
+   /**
+    * Points the next rank costs when the stat is at {@code rank}: 3, 4, 5 then 6 for each quarter of the way, 450 to max one
+    * stat (270 for 60 ranks until 2.52.0). With {@link Sys#pointsAt} all five are full by level 120 (owner, 2026-12-24: "make
+    * the stats scale beyond the 60 and push to 100 and make it possible to have all maxed stats by 120 player level"),
+    * and level 9 still fills less than a quarter of one (the owner found half a stat by then too much, 2026-12-21).
+    */
    public static int cost(int rank) {
-            return rank / 15 + 3;
+      return rank / 25 + 3;
    }
 
-   /** Health from this many bought ranks of Vitality: 1 each for the first 15, then 2, 3 and 4, as the ranks cost more: 150 in all. */
+   /** Health from this many bought ranks of Vitality: 1 each for the first 15, then 2, 3, and 4 from the 46th on: 150 at 60, 310 at 100. */
    public static double health(int rank) {
       double health = 0.0;
       for (int i = 0; i < rank; i++) {
-         health += i / 15 + 1;
+         health += Math.min(i / 15 + 1, 4);
       }
       return health;
    }
 
    /**
-    * What a bought rank adds to the damage its stat stands for: 300% at {@link #MAX_RANK} (owner, 2026-12-24: "60 ranks should
-    * give 300 percent at max"). A rank that comes from gear gives the bonus's own, smaller share, so that stays the top.
+    * What a bought rank adds to the damage its stat stands for: 300% at 60 ranks (owner, 2026-12-24: "60 ranks should
+    * give 300 percent at max"), and on at the same pace to 500% at 100. A rank that comes from gear gives the bonus's own, smaller share, so that stays the top.
     */
    public static final double MIGHT = 0.05;
 

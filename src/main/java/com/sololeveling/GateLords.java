@@ -312,7 +312,7 @@ public final class GateLords {
 
    /** A wind-up attack's hit on one hunter: it may kill (it was warned). */
    static void strike(Brain brain, ServerPlayer player, float base) {
-      float amount = (float)(base * (1.0 + Mobs.damageBonus(brain.level)));
+      float amount = (float)(base * (1.0 + Mobs.monsterDamage(brain.level)));
       SealedGates.windup(true);
       try {
          player.hurt(brain.mob.damageSources().mobAttack(brain.mob), amount);

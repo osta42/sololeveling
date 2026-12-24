@@ -71,6 +71,15 @@ final class SystemHud {
       CombatHud.clear();
    }
 
+   /** The level a hunter had before reaching this one with so many stat points. */
+   private static int from(int level, int points) {
+      int from = level;
+      while (from > 0 && points > 0) {
+         points -= com.sololeveling.Sys.pointsFor(from--);
+      }
+      return from;
+   }
+
    /** Turns the server's packet into a System box. */
    static void onMessage(Net.SystemMessage message) {
       Component key = SoloLevelingClient.STATUS.getTranslatedKeyMessage();
@@ -79,7 +88,7 @@ final class SystemHud {
             Component.translatable("system.solo_leveling.level_up.heading"),
             Component.translatable("system.solo_leveling.level_up", message.a()),
             Component.translatable("system.solo_leveling.level_up.detail", message.b(), key),
-            SoundEvents.BEACON_POWER_SELECT, 1.35F, message.a() - message.b() / com.sololeveling.Sys.POINTS_PER_LEVEL, message.a()));
+            SoundEvents.BEACON_POWER_SELECT, 1.35F, from(message.a(), message.b()), message.a()));
          case Net.SystemMessage.RANK_UP -> {
             Rank[] ranks = Rank.values();
             Rank rank = ranks[Math.clamp(message.a(), 0, ranks.length - 1)];

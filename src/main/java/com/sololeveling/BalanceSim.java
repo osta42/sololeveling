@@ -120,7 +120,7 @@ final class BalanceSim {
 
    // ---- the hunter
 
-   /** Stat ranks a pile of points buys, at 1, 2, 3, 4 points a rank. */
+   /** Stat ranks a pile of points buys at the present prices. */
    static int ranksFor(int points) {
       int rank = 0;
       while (rank < Stat.MAX_RANK && points >= Stat.cost(rank)) {
@@ -135,7 +135,7 @@ final class BalanceSim {
       PlayerData data = Sys.data(this.player);
       data.extra = new net.minecraft.nbt.CompoundTag();
       Sys.setLevel(this.player, lv);
-      int points = Sys.POINTS_PER_LEVEL * lv;
+      int points = Sys.pointsAt(lv);
       java.util.Arrays.fill(data.stats, 0);
       data.stats[Stat.STRENGTH.ordinal()] = ranksFor(points / 2);
       data.stats[Stat.VITALITY.ordinal()] = ranksFor(points / 4);
@@ -297,12 +297,12 @@ final class BalanceSim {
       s.append("\n## A same-level zombie against the hunter\n\n| Level | Zombie blow | After armour | Hunter health | Blows to kill the hunter | A zombie 10 levels above | A surge (x1.5+5) |\n|---|---|---|---|---|---|---|\n");
       this.defence.forEach((lv, d) -> s.append(String.format(Locale.ROOT, "| %d | %.1f | %.1f | %.0f | %.1f | %.1f | %.1f |\n", lv, d[0], d[1], d[2], d[3], d[4], d[5])));
       s.append("\n## Bosses, melee only\n\nSeconds of non-stop full swings (sword speed) to kill a same-level boss, by its health before levels; ")
-         .append("bosses gain " + Math.round(Mobs.BOSS_HEALTH_PER_LEVEL * 100) + "% health a level. Staggers (x1.75 on one hit) and skills shorten this; dodging and walking lengthen it.\n\n")
+         .append("bosses gain " + Math.round(Mobs.BOSS_HEALTH_PER_LEVEL * 100) + "% health a level and past 50 what other monsters gain on top. Staggers (x1.75 on one hit) and skills shorten this; dodging and walking lengthen it.\n\n")
          .append("| Level | 300 health (Wither) | 500 (Warden) | 1000 (big boss-mod boss) |\n|---|---|---|---|\n");
       for (double[] m : this.melee.values()) {
          int lv = (int)m[0];
          double dps = m[2] * Math.max(0.5, m[4]);
-         double factor = 1.0 + Mobs.BOSS_HEALTH_PER_LEVEL * (lv + 8 - 1);
+         double factor = Mobs.healthFactor(lv + 8, true);
          s.append(String.format(Locale.ROOT, "| %d | %.0f s | %.0f s | %.0f s |\n", lv, 300 * factor / dps, 500 * factor / dps, 1000 * factor / dps));
       }
       double[] melee100 = this.melee.get("L100");

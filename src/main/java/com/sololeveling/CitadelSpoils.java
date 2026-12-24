@@ -294,8 +294,9 @@ public final class CitadelSpoils {
       }
       Mobs.setLevel(mob, level);
       if (!room) {
-         atLeast(mob, Attributes.MAX_HEALTH, bossHealth(mob) * past(Mobs.healthFactor(level, true), Mobs.healthFactor(TOP_LEVEL, true)));
-         atLeast(mob, Attributes.ATTACK_DAMAGE, bossBlow(mob) * past(1.0 + Mobs.damageBonus(level), 1.0 + Mobs.damageBonus(TOP_LEVEL)));
+         // exactly this: since bosses climb like other monsters their own health and attack could pass what the owner set
+         exactly(mob, Attributes.MAX_HEALTH, bossHealth(mob) * past(Mobs.healthFactor(level, true), Mobs.healthFactor(TOP_LEVEL, true)));
+         exactly(mob, Attributes.ATTACK_DAMAGE, bossBlow(mob) * past(1.0 + Mobs.monsterDamage(level), 1.0 + Mobs.monsterDamage(TOP_LEVEL)));
          mob.setHealth(mob.getMaxHealth());
          bar(mob);
       }
@@ -362,6 +363,13 @@ public final class CitadelSpoils {
       int level = Mobs.level(mob);
       FloorRank rank = mob instanceof FloorMob ? FloorRank.of(mob.getAttributeBaseValue(Attributes.MAX_HEALTH) / 20.0) : null;
       if (rank == null) {
+         // the floors' creatures grow with the hunter from level 101 on, whatever the floor's own level: so do the elites and
+         // bosses, from the point where a leader would come near them (the largest has 385 times the factor)
+         double share = mob instanceof DeepBoss ? 450.0 : mob instanceof FloorMob ? 400.0 : 0.0;
+         if (share > 0.0) {
+            atLeast(mob, Attributes.MAX_HEALTH, share * Mobs.healthFactor(Math.max(TOP_LEVEL + 1, hunter), false));
+            mob.setHealth(mob.getMaxHealth());
+         }
          atLeast(mob, Attributes.ATTACK_DAMAGE, leastBlow(level));
          return;
       }
@@ -420,8 +428,15 @@ public final class CitadelSpoils {
    /** Raises a creature's attribute to this much if its level gave it less. */
    private static void atLeast(Mob mob, net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute> attribute, double least) {
       var instance = mob.getAttribute(attribute);
-      if (instance != null && instance.getValue() > 0.0 && instance.getValue() < least) {
-         instance.addOrReplacePermanentModifier(new AttributeModifier(RAISED, least / instance.getValue() - 1.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+      if (instance != null && instance.getValue() < least) {
+         exactly(mob, attribute, least);
+      }
+   }
+
+   private static void exactly(Mob mob, net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute> attribute, double value) {
+      var instance = mob.getAttribute(attribute);
+      if (instance != null && instance.getValue() > 0.0) {
+         instance.addOrReplacePermanentModifier(new AttributeModifier(RAISED, value / instance.getValue() - 1.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
       }
    }
 

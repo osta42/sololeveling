@@ -39,8 +39,8 @@ public final class Deep {
          // at their floors' levels (148 and 200): about 36,000 and 50,000 health, heaviest blows about 112 and 131 before armour,
          // twice that on a hunter who comes straight from the Citadel (Mobs.gapDamage). The Citadel's last boss has 25,000
          // and 180: docs/GEAR.md, "The descent follows the hunter"
-         event.put(SURGEON.get(), boss(1930.0, 20.0, 0.27));
-         event.put(PATIENT.get(), boss(2010.0, 19.5, 0.25));
+         event.put(SURGEON.get(), boss(440.6, 14.22, 0.27));
+         event.put(PATIENT.get(), boss(275.3, 11.34, 0.25));
          for (FloorPlan plan : FloorPlan.all()) {
             plan.attributes(event);
          }

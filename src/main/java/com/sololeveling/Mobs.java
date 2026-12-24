@@ -41,7 +41,7 @@ public final class Mobs {
     * "make all mobs above 50 scale more and then every 25 levels after is a huge jump"). Past this level a monster has
     * {@link #HARD_HEALTH} more health and {@link #HARD_DAMAGE} more damage a level, and at 75, 100, 125 and so on it
     * jumps by {@link #JUMP_HEALTH} and {@link #JUMP_DAMAGE} at once: 2.05 times the health at 75, 3.1 at 100, 7.3 at 200.
-    * Bosses keep their old health and damage: the pack caps what they can lose a second, so more would only be longer.
+    * Bosses too since 2.52.0 (owner, 2026-12-24: "Make all bosses scale like mobs too").
     */
    public static final int HARD_FROM = 50, JUMP_EVERY = 25;
    public static final double HARD_HEALTH = 0.01, JUMP_HEALTH = 0.8, HARD_DAMAGE = 0.002, JUMP_DAMAGE = 0.07;
@@ -113,7 +113,7 @@ public final class Mobs {
       mob.setData(LEVEL, level);
       boolean boss = Events.category(mob) == Events.Category.BOSS;
       scale(mob, Attributes.MAX_HEALTH, healthFactor(level, boss) - 1.0);
-      scale(mob, Attributes.ATTACK_DAMAGE, boss ? damageBonus(level) : monsterDamage(level));
+      scale(mob, Attributes.ATTACK_DAMAGE, monsterDamage(level));
       mob.setHealth(mob.getMaxHealth());
    }
 
@@ -124,10 +124,10 @@ public final class Mobs {
 
    /** What a creature's own health is multiplied by at this level. */
    public static double healthFactor(int level, boolean boss) {
-      return boss ? 1.0 + BOSS_HEALTH_PER_LEVEL * (level - 1) : (1.0 + HEALTH_PER_LEVEL * (level - 1)) * hard(level, HARD_HEALTH, JUMP_HEALTH);
+      return (1.0 + (boss ? BOSS_HEALTH_PER_LEVEL : HEALTH_PER_LEVEL) * (level - 1)) * hard(level, HARD_HEALTH, JUMP_HEALTH);
    }
 
-   /** The share of its own damage a monster that is no boss gains by this level. */
+   /** The share of its own damage a creature gains by this level. */
    public static double monsterDamage(int level) {
       return (1.0 + damageBonus(level)) * hard(level, HARD_DAMAGE, JUMP_DAMAGE) - 1.0;
    }
@@ -208,7 +208,7 @@ public final class Mobs {
       for (int rank = 0; rank < Stat.MAX_RANK; rank++) {
          full += Stat.cost(rank);
       }
-      int points = Math.min(data.level * Sys.POINTS_PER_LEVEL, full * Stat.values().length);
+      int points = Math.min(Sys.pointsAt(data.level), full * Stat.values().length);
       double spent = points <= 0 ? 0.0 : Math.min(1.0, Sys.spent(data) / (double)points);
       return 1.0 + (hunterDamage(data.level) - 1.0) * spent;
    }

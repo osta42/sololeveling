@@ -220,7 +220,7 @@ public final class GearBalance {
          PlayerData data = Sys.data(player);
          data.extra = new net.minecraft.nbt.CompoundTag();
          Sys.setLevel(player, lv);
-         int points = Sys.POINTS_PER_LEVEL * lv;
+         int points = Sys.pointsAt(lv);
          java.util.Arrays.fill(data.stats, 0);
          data.stats[Stat.STRENGTH.ordinal()] = BalanceSim.ranksFor(points / 2);
          data.stats[Stat.VITALITY.ordinal()] = BalanceSim.ranksFor(points / 4);

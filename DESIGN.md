@@ -30,7 +30,7 @@ Related work in the `sgexpansion` repo (see its DESIGN.md "Pillar 10" and "Pilla
 One attachment on the player, kept through death: level (1–100), XP into the level, unspent points, ranks in each of the five stats, current mana, and a `migrated` flag. The server owns it and syncs it to the owning client.
 
 ### Levels and XP
-- 5 stat points per level.
+- Stat points: 5 a level at first, one more every fourth level (11 at level 24, 30 at 100): 53 by level 9, 1,725 by 100, 2,250 by 117 (`Sys.pointsAt`).
 - XP to finish level L: `100 + 20 * min(L, 50)^1.5 + 60 * max(L - 50, 0)`. About 580,000 XP to level 100, and the per-level cost stops exploding after 50.
 - **Kills.** Category by entity tag: `solo_leveling:bosses`, `solo_leveling:elites`, `solo_leveling:monsters`. Any hostile mob (`Enemy`) that is in no tag still counts as a monster, so new mods never give zero.
   - Monster: `min(maxHealth, 100)`.
@@ -44,12 +44,12 @@ One attachment on the player, kept through death: level (1–100), XP into the l
 E (level 1), D (10), C (25), B (40), A (60), S (80). Phase 1 grants them by level; the rank-up trial fight comes with phase 5.
 
 ### Stats
-Five stats, 60 ranks each. Ranks 1–15 cost 3 points, 16–30 cost 4, 31–45 cost 5, 46–60 cost 6 (270 points to max one; 500 points at level 100 nearly max one stat and fill another). **Changed in 2.34.0 (2026-12-21)** from 1/2/3/4 (150 to max) after the owner filled half a stat by level 9; now level 9 fills a quarter. Ranks bought at the old prices are refunded once on login, with a System line. Per rank:
+Five stats, 100 ranks each. Ranks 1–25 cost 3 points, 26–50 cost 4, 51–75 cost 5, 76–100 cost 6 (450 points to max one, 2,250 for all five, which levels alone give by 117). **Changed in 2.52.0 (2026-12-24)**, the owner: "make the stats scale beyond the 60 and push to 100 and make it possible to have all maxed stats by 120 player level". Every rank keeps its worth past 60: +500% melee, spell or ranged damage at 100, Vitality 310 health, Agility +60% attack speed and 25 evasion. Hunters get their spent points back once, with the points their levels now give. Before that: **Changed in 2.34.0 (2026-12-21)** from 1/2/3/4 (150 to max) after the owner filled half a stat by level 9; now level 9 fills a quarter. Ranks bought at the old prices are refunded once on login, with a System line. Per rank:
 
 | Stat | Effect per rank |
 |---|---|
 | Strength | +5% melee damage (1.2% for a rank from gear), +0.75% crit damage (`critical_strike:damage`) |
-| Vitality | +1 max health for ranks 1 to 15, then +2, +3 and +4 (150 in all; +1 a rank from gear), +0.05 armour toughness, +0.4% knockback resistance; with any rank, fed and 8 s after the last hit, 2% of health healed a second |
+| Vitality | +1 max health for ranks 1 to 15, then +2, +3, and +4 from rank 46 on (310 in all; +1 a rank from gear), +0.05 armour toughness, +0.4% knockback resistance; with any rank, fed and 8 s after the last hit, 2% of health healed a second |
 | Agility | +0.6% attack speed, +0.25 evasion (`spell_engine:evasion_chance`) |
 | Intelligence | +5% (1.2% from gear) arcane, fire, frost, healing, lightning and soul spell power, +0.45% spell haste, +8 max mana |
 | Perception | +5% ranged damage (1.2% from gear), +0.45% draw speed, +0.5 projectile velocity, +0.25% crit chance |

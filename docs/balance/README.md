@@ -46,7 +46,7 @@ The change would be in Silent Gear Expansion (`Grades.bonuses`), then `/system b
 | Extra health | none | x1.24 | x2.05 | x3.10 | x4.15 | x5.20 | x7.30 |
 | Extra damage | none | x1.05 | x1.12 | x1.24 | x1.36 | x1.48 | x1.72 |
 
-- **Bosses** keep their old health and damage: the owner's complaint left them out, and the pack caps what they can lose a second.
+- **Bosses** climb the same way since 2.52.0 (owner, 2026-12-24: "Make all bosses scale like mobs too"). Until then they kept their old health and damage.
 - **Defence** (`Mobs.defence`), bosses too: blows do 10% less at level 50, 20% at 100, 30% at 150, 40% from 200 on, never more. Shown as "DEF 20%" at the left of the health bar.
 - **Guardbreaker**, an enchantment (I to V) for every melee and ranged weapon: each level ignores 12% of that defence, 60% at V. Past V, for mods that lift the enchantment limit (owner: "make the custom encahnt compataible with the enchant limit removal mod"), each level ignores 12% of what is left: 79% at X, 94% at XX, never all. No such mod is in the pack on 2026-12-23 (nearest: Enchanting Commands, whose `/ec` goes past the limit), so that pairing is untested. The readout turns gold and shows what is left. From the enchanting table and villagers' books, and in the Citadel's chests as a book (I to III in rooms, III or IV in rare chests, IV from bosses, V from Maledictus and the vault), half the time also on the weapon found there.
 - Monsters already in a world keep their old health and damage; defence and the stagger apply to them too.

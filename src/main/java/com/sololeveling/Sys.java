@@ -21,9 +21,24 @@ public final class Sys {
    /** Up to here a level is reachable by steady play; past it every level costs {@link #STEEP_GROWTH} times the last. */
    public static final int SOFT_CAP = 100;
    public static final double STEEP_GROWTH = 1.03;
-   public static final int POINTS_PER_LEVEL = 5;
+   /** Stat points a level gives at first; every fourth level the gift grows by one: 5 at level 1, 11 at 24, 30 at 100. */
+   public static final int POINTS_PER_LEVEL = 5, POINTS_GROW_EVERY = 4;
 
    private Sys() {
+   }
+
+   /** The stat points reaching this level gives. */
+   public static int pointsFor(int level) {
+      return POINTS_PER_LEVEL + level / POINTS_GROW_EVERY;
+   }
+
+   /** All the stat points a hunter of this level has had from levels: 53 at 9, 1,725 at 100, and at 117 the 2,250 that fill every stat. */
+   public static int pointsAt(int level) {
+      int points = 0;
+      for (int i = 1; i <= level; i++) {
+         points += pointsFor(i);
+      }
+      return points;
    }
 
    public static PlayerData data(Player player) {
@@ -86,7 +101,7 @@ public final class Sys {
       while (data.level < MAX_LEVEL && data.xp >= xpForLevel(data.level)) {
          data.xp -= xpForLevel(data.level);
          data.level++;
-         data.points += POINTS_PER_LEVEL;
+         data.points += pointsFor(data.level);
       }
       if (data.level >= MAX_LEVEL) {
          data.xp = 0L;
@@ -101,9 +116,8 @@ public final class Sys {
    private static void onLevelsGained(ServerPlayer player, PlayerData data, int before) {
       data.mana = maxMana(data);
       player.setHealth(player.getMaxHealth());
-      int gained = data.level - before;
       // the level-up box first, then what the new levels opened (skills, the job)
-      PacketDistributor.sendToPlayer(player, new Net.SystemMessage(Net.SystemMessage.LEVEL_UP, data.level, gained * POINTS_PER_LEVEL));
+      PacketDistributor.sendToPlayer(player, new Net.SystemMessage(Net.SystemMessage.LEVEL_UP, data.level, pointsAt(data.level) - pointsAt(before)));
       Fx.ascend(player, 0x4FD8FF, Fx.Rise.LEVEL);
       Skills.fillSlots(player, before);
       PuffishLink.sync(player);
@@ -121,7 +135,7 @@ public final class Sys {
       PlayerData data = data(player);
       data.level = Math.clamp(level, 1, MAX_LEVEL);
       data.xp = 0L;
-      data.points = Math.max(0, data.level * POINTS_PER_LEVEL - spent(data));
+      data.points = Math.max(0, pointsAt(data.level) - spent(data));
       // set by command or migration, the rank comes with the level: no trial
       data.num("rank", Rank.of(data.level).ordinal());
       data.num("rank.set", 1);
@@ -156,20 +170,37 @@ public final class Sys {
       return bought;
    }
 
-   /** Which stat prices a hunter's ranks were bought at: 2 is 3-4-5-6 a rank (2.34.0), anything less the old 1-2-3-4. */
-   public static final int STAT_PRICES = 2;
+   /** Which stat prices a hunter's ranks were bought at: 3 is 100 ranks at 3-4-5-6 (2.52.0), 2 the same for 60 ranks, anything less the old 1-2-3-4. */
+   public static final int STAT_PRICES = 3;
 
    /**
     * Once per hunter after the 2.34.0 repricing: ranks bought at the old prices are refunded in full, so every hunter
-    * spends at the new ones. A hunter with nothing bought is only marked. Returns whether points were refunded.
+    * spends at the new ones. From the prices of 2.34.0 a hunter also gets what their levels would have given since 2.52.0, and
+    * keeps the points that quests and trials paid. A hunter with nothing bought is only marked. Returns whether points were refunded.
     */
    public static boolean repriceStats(ServerPlayer player) {
       PlayerData data = data(player);
       if (data.num("stats.prices") >= STAT_PRICES) {
          return false;
       }
+      boolean recent = data.num("stats.prices") == 2;
       data.num("stats.prices", STAT_PRICES);
+      if (recent) {
+         int back = data.points + pointsAt(data.level) - data.level * POINTS_PER_LEVEL;
+         for (int rank : data.stats) {
+            for (int r = 0; r < rank; r++) {
+               back += r / 15 + 3;
+            }
+         }
+         respec(player);
+         data.points = Math.max(data.points, back);
+         player.syncData(SoloLeveling.DATA);
+         player.sendSystemMessage(net.minecraft.network.chat.Component.translatable("system.solo_leveling.stats_repriced", data.points)
+            .withStyle(net.minecraft.ChatFormatting.AQUA));
+         return true;
+      }
       if (java.util.Arrays.stream(data.stats).allMatch(rank -> rank == 0)) {
+         data.points = Math.max(data.points, pointsAt(data.level));
          player.syncData(SoloLeveling.DATA);
          return false;
       }
@@ -183,7 +214,7 @@ public final class Sys {
    public static void respec(ServerPlayer player) {
       PlayerData data = data(player);
       java.util.Arrays.fill(data.stats, 0);
-      data.points = data.level * POINTS_PER_LEVEL;
+      data.points = pointsAt(data.level);
       applyAttributes(player);
       player.syncData(SoloLeveling.DATA);
    }

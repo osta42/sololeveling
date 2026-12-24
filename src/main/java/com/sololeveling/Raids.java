@@ -296,7 +296,7 @@ public final class Raids {
          int level = snap.getInt("level");
          long xp = snap.getLong("xp");
          if (data.level > level || data.level == level && data.xp > xp) {
-            data.points = Math.max(0, data.points - Math.max(0, data.level - level) * Sys.POINTS_PER_LEVEL);
+            data.points = Math.max(0, data.points - Math.max(0, Sys.pointsAt(data.level) - Sys.pointsAt(level)));
             data.level = level;
             data.xp = xp;
          }
