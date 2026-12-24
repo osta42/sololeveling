@@ -59,6 +59,22 @@ public final class Floor07 extends FloorPlan {
       return 14;
    }
 
+   /** Hunting Ground, reshaped: the beasts and {@link Floor07Water} do it, quick in water and slow on stone. */
+   @Override
+   public boolean ownTwist() {
+      return true;
+   }
+
+   /** These lie about the circle but are placed at the room's middle or the circle's. */
+   @Override
+   public double reach(String shape) {
+      return switch (shape) {
+         case "chains", "prints" -> 70.0;
+         case "six" -> 40.0;
+         default -> super.reach(shape);
+      };
+   }
+
    // ---------------------------------------------------------------- blocks
 
    private static boolean circle(int x, int z) {
@@ -453,7 +469,7 @@ public final class Floor07 extends FloorPlan {
             double d = Math.hypot(x, z);
             if (d < 5.2) {
                boolean bar = x == 0 || z == 0 || d > 4.4;
-               c.set(x, 31, CENTRE + z, bar ? Blocks.WAXED_WEATHERED_CUT_COPPER : Blocks.LIGHT_GRAY_STAINED_GLASS);
+               c.set(x, 31, CENTRE + z, bar ? Blocks.WAXED_WEATHERED_CUT_COPPER : FloorBlocks.PALE_ICE.get());
                c.set(x, 32, CENTRE + z, Blocks.SEA_LANTERN);
             }
          }
