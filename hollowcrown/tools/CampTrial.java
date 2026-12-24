@@ -25,19 +25,29 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 /**
- * Takes two camps for real, Solo Leveling and Hollow Crown together: comes near the western mouth camp, answers yes to
+ * Takes the valley's camps for real, Solo Leveling and Hollow Crown together: comes near the first one, answers yes to
  * the System's question, checks that a walker gets from the road to the waygate, kills the garrison, sees the camp
- * secured, travels by the camp map's own rule to the held inner camp, takes that too and travels back. Not part of the
+ * secured, travels by the camp map's own rule to the next held camp inward, goes on foot to the next route, and when all
+ * are secured travels to every one of them. Then it opens the ten wayside chests. What is wrong is noted and the round goes on, so one run shows everything. Not part of the
  * mod. hollowcrown/tools/camp-trial.sh copies it in, runs it in a light test game and takes it out again.
  */
 @EventBusSubscriber(modid = HollowCrown.MODID)
 public final class CampTrial {
-   private static int t, step;
+   /** The camps in the order they are taken: the environment's TRIAL_CAMPS, or the northern, eastern and southern ones. */
+   private static final String[] ROUND = (System.getenv("TRIAL_CAMPS") == null ? "frost-mouth,frost-gate,ember-mouth,ember-gate,verdant-mouth,verdant-gate" : System.getenv("TRIAL_CAMPS")).split(",");
+   /** Where ValleyWayside sets its chests. */
+   private static final int[][] CHESTS = {{-275, 307}, {-298, -390}, {-396, -672}, {-580, -488}, {210, -628}, {314, -629}, {597, 153}, {457, 367}, {145, 688}, {-472, 612}};
+   private static final List<String> WRONG = new ArrayList<>();
+   private static int t, step, at, chest;
    private static int camp;
-   private static double[] from;
 
    private static void log(String s, Object... a) {
       HollowCrown.LOG.info("[camp trial] " + String.format(s, a));
+   }
+
+   private static void wrong(String s, Object... a) {
+      WRONG.add(String.format(s, a));
+      log("WRONG: " + s, a);
    }
 
    private static Object call(String name, Class<?>[] types, Object... args) throws Exception {
@@ -82,7 +92,7 @@ public final class CampTrial {
    /** Why a garrison monster goes, if it goes. */
    @SubscribeEvent
    public static void left(net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent event) {
-      if (event.getLevel() instanceof ServerLevel && (step == 2 || step == 6) && t < 60 && event.getEntity() instanceof net.minecraft.world.entity.Mob mob) {
+      if (event.getLevel() instanceof ServerLevel && step == 2 && t < 60 && event.getEntity() instanceof net.minecraft.world.entity.Mob mob) {
          log("tick %d: %s left at %s, reason %s, health %.0f", t, mob.getType().toShortString(), mob.blockPosition().toShortString(), mob.getRemovalReason(), mob.getHealth());
       }
    }
@@ -117,17 +127,21 @@ public final class CampTrial {
                // the picture world is peaceful, where every monster is taken away in the tick it appears
                log("the world was on %s", level.getDifficulty());
                level.getServer().setDifficulty(net.minecraft.world.Difficulty.NORMAL, true);
-               camp = index("pass-mouth");
+               if (ROUND[0].equals("none")) { // the chests alone
+                  step = 4;
+               } else {
+                  camp = index(ROUND[0]);
+               }
                next();
             }
          }
-         case 1, 5 -> {
+         case 1 -> {
             Integer inside = ((Map<UUID, Integer>) field("INSIDE")).get(player.getUUID());
-            if (inside == null && t % 60 == 1) {
+            if ((inside == null || inside != camp) && t % 60 == 1) {
                // the last steps up the road, in under the radius
                int[] f = CampBuild.front(camp);
                int x = c.x() + f[0] * 40, z = c.z() + f[1] * 40;
-               player.teleportTo(level, x + 0.5, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) + 1, z + 0.5, 0, 0);
+               player.teleportTo(level, x + 0.5, ground(level, x, z), z + 0.5, 0, 0);
             }
             boolean loaded = loaded(level, c);
             if (inside != null && inside == camp && t == 141) {
@@ -142,7 +156,7 @@ public final class CampTrial {
                next();
             }
          }
-         case 2, 6 -> {
+         case 2 -> {
             Object fight = ((Map<Integer, Object>) field("FIGHTS")).get(camp);
             if (t == 1) {
                int[] f = CampBuild.front(camp);
@@ -155,20 +169,14 @@ public final class CampTrial {
                }
                log("%s: tick %d, %d monsters listed, %d found", c.name(), t, mobs(fight).size(), found);
             }
+            if (t == 1 && fight != null) {
+               standing(level, c, mobs(fight), "as they rise");
+            }
             if (t == 40) {
                if (fight == null) {
                   throw new IllegalStateException("no fight began");
                }
-               int stuck = 0, wet = 0;
-               List<UUID> mobs = mobs(fight);
-               for (UUID id : mobs) {
-                  Entity e = level.getEntity(id);
-                  if (e != null) {
-                     stuck += e.isInWall() ? 1 : 0;
-                     wet += e.isInWater() ? 1 : 0;
-                  }
-               }
-               log("%s: fight on, %d monsters, %d in a wall, %d in water", c.name(), mobs.size(), stuck, wet);
+               standing(level, c, mobs(fight), "two seconds on");
                shoot(c.name() + "-fight");
             }
             if (t > 60 && t % 4 == 0 && fight != null) {
@@ -183,6 +191,9 @@ public final class CampTrial {
             if (t > 60 && fight == null) {
                boolean safe = (boolean) call("secured", new Class<?>[] {ServerLevel.class, site}, level, here);
                log("%s: all dead after %d ticks, secured=%s, keystone lit=%s", c.name(), t, safe, level.getBlockState(new BlockPos(c.x(), c.y() + 7, c.z())).is(Blocks.SEA_LANTERN));
+               if (!level.getBlockState(new BlockPos(c.x(), c.y() + 7, c.z())).is(Blocks.SEA_LANTERN)) {
+                  wrong("%s: waygate not lit", c.name());
+               }
                if (!safe) {
                   throw new IllegalStateException("not secured");
                }
@@ -191,7 +202,7 @@ public final class CampTrial {
                throw new IllegalStateException("the fight did not end");
             }
          }
-         case 3, 7 -> {
+         case 3 -> {
             if (t == 30) {
                shoot(c.name() + "-secured");
             }
@@ -202,10 +213,31 @@ public final class CampTrial {
                next();
             }
          }
-         case 4 -> travel(player, "pass-gate", true);
-         case 8 -> travel(player, "pass-mouth", false);
-         case 9 -> {
-            log("PASSED: two camps entered, fought, secured and travelled between");
+         case 4 -> {
+            if (t == 1 || t % 20 == 0) {
+               at++;
+               String to = ROUND[at % ROUND.length];
+               if (at >= ROUND.length) { // all are secured: to every one in turn
+                  travel(player, to, false);
+                  step = at < ROUND.length * 2 - 1 ? 4 : 5;
+                  t = step == 4 ? 1 : 0;
+               } else if (Camps.ALL.get(index(to)).route() == c.route()) { // the map opens a held camp only to the next one inward
+                  travel(player, to, true);
+                  step = 1;
+               } else {
+                  camp = index(to);
+                  Camps.Camp n = Camps.ALL.get(camp);
+                  int[] f = CampBuild.front(camp);
+                  int x = n.x() + f[0] * 44, z = n.z() + f[1] * 44;
+                  player.teleportTo(level, x + 0.5, ground(level, x, z), z + 0.5, 0, 0);
+                  step = 1;
+                  t = 1;
+               }
+            }
+         }
+         case 5 -> chests(level, player);
+         case 6 -> {
+            log(WRONG.isEmpty() ? "PASSED: %d camps entered, fought, secured and travelled between, %d chests opened" : "FAILED: %d camps, %d chests, wrong: " + String.join("; ", WRONG).replace("%", "%%"), ROUND[0].equals("none") ? 0 : ROUND.length, CHESTS.length);
             step = 99;
          }
          default -> {
@@ -224,6 +256,119 @@ public final class CampTrial {
       }
       camp = to;
       next();
+   }
+
+   private static void standing(ServerLevel level, Camps.Camp c, List<UUID> mobs, String when) {
+      int stuck = 0, wet = 0, found = 0;
+      for (UUID id : mobs) {
+         Entity e = level.getEntity(id);
+         if (e != null) {
+            found++;
+            stuck += e.isInWall() ? 1 : 0;
+            wet += e.isInWater() || !level.getFluidState(e.blockPosition()).isEmpty() ? 1 : 0;
+         }
+      }
+      log("%s: %s, %d monsters, %d found, %d in a wall, %d in water", c.name(), when, mobs.size(), found, stuck, wet);
+      if (stuck + wet > 0 || found < mobs.size() || found < 5) {
+         wrong("%s: %s, %d of %d found, %d in a wall, %d in water", c.name(), when, found, mobs.size(), stuck, wet);
+      }
+   }
+
+   /** Goes to each wayside chest, sees whose loot it holds, opens it as a hunter does and counts what is inside. */
+   private static void chests(ServerLevel level, ServerPlayer player) {
+      if (chest == CHESTS.length) {
+         rolls(level, player);
+         next();
+         return;
+      }
+      int x = CHESTS[chest][0], z = CHESTS[chest][1];
+      if (t == 1) {
+         // on the side it opens to, looking at it
+         int hx = x, hz = z, hy = ground(level, x, z);
+         level.getChunk(x >> 4, z >> 4);
+         BlockPos at = find(level, x, z);
+         if (at != null) {
+            var open = level.getBlockState(at).getValue(net.minecraft.world.level.block.ChestBlock.FACING);
+            hx += 2 * open.getStepX();
+   hz += 2 * open.getStepZ();
+   // level with the chest, not on a branch over it: the highest free place from one above it to three below
+   level.getChunk(hx >> 4, hz >> 4);
+   hy = at.getY() + 1;
+   while (hy > at.getY() - 3 && level.getBlockState(new BlockPos(hx, hy - 1, hz)).getCollisionShape(level, new BlockPos(hx, hy - 1, hz)).isEmpty()) {
+      hy--;
+   }
+}
+player.teleportTo(level, hx + 0.5, hy, hz + 0.5, (float) Math.toDegrees(Math.atan2(hx - x, z - hz)), 40);
+      }
+      if (t == 45) {
+         shoot("chest-" + (chest + 1));
+      }
+      if (t < 50) {
+         return;
+      }
+      BlockPos pos = find(level, x, z);
+      if (pos == null || !(level.getBlockEntity(pos) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity box)) {
+         wrong("chest %d at %d, %d: %s", chest + 1, x, z, pos == null ? "no chest" : "a chest without its contents");
+      } else {
+         String table = box.getLootTable() == null ? "none" : box.getLootTable().location().toString();
+         // a right click: nothing opens when something sits on the lid, and it closes again when the hunter is too far off
+         double far = Math.sqrt(player.distanceToSqr(pos.getCenter()));
+// nothing solid between the hunter's eyes and the chest, and the hunter not inside a block
+var seen = level.clip(new net.minecraft.world.level.ClipContext(player.getEyePosition(), pos.getCenter(), net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE, player));
+boolean reach = seen.getBlockPos().equals(pos) && !player.isInWall();
+level.getBlockState(pos).useWithoutItem(level, player, new net.minecraft.world.phys.BlockHitResult(pos.getCenter(), net.minecraft.core.Direction.UP, pos, false));
+         boolean opened = player.containerMenu instanceof net.minecraft.world.inventory.ChestMenu && player.containerMenu.stillValid(player);
+         StringBuilder in = new StringBuilder();
+         int stacks = 0;
+         for (int i = 0; i < box.getContainerSize(); i++) {
+            var item = box.getItem(i);
+            if (!item.isEmpty()) {
+               stacks++;
+               in.append(stacks > 1 ? ", " : "").append(item);
+            }
+         }
+         player.closeContainer();
+         log("chest %d at %s, hunter %.1f away, in clear reach %s: loot %s, opened %s, %d stacks: %s", chest + 1, pos.toShortString(), far, reach, table, opened, stacks, in);
+         if (!table.equals("hollow_crown:valley/cache") || !opened || !reach || stacks == 0) {
+            wrong("chest %d at %s: in clear reach %s, loot %s, opened %s, %d stacks", chest + 1, pos.toShortString(), reach, table, opened, stacks);
+         }
+      }
+      chest++;
+      t = 0;
+   }
+
+   /** The first free height at a column, the land made first if need be. */
+   private static int ground(ServerLevel level, int x, int z) {
+      level.getChunk(x >> 4, z >> 4);
+      return level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+   }
+
+   private static BlockPos find(ServerLevel level, int x, int z) {
+      int top = level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z);
+      for (int y = top + 1; y > top - 40; y--) {
+         if (level.getBlockState(new BlockPos(x, y, z)).is(Blocks.CHEST)) {
+            return new BlockPos(x, y, z);
+         }
+      }
+      return null;
+   }
+
+   /** The chests' loot rolled five thousand times: the poorest it ever gives. */
+   private static void rolls(ServerLevel level, ServerPlayer player) {
+      var table = level.getServer().reloadableRegistries().getLootTable(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.LOOT_TABLE,
+            net.minecraft.resources.ResourceLocation.parse("hollow_crown:valley/cache")));
+      var params = new net.minecraft.world.level.storage.loot.LootParams.Builder(level).withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.ORIGIN, player.position())
+            .create(net.minecraft.world.level.storage.loot.parameters.LootContextParamSets.CHEST);
+      int least = 99, most = 0;
+      for (int i = 0; i < 5000; i++) {
+         int n = (int) table.getRandomItems(params).stream().filter(item -> !item.isEmpty()).count();
+         least = Math.min(least, n);
+         most = Math.max(most, n);
+      }
+      log("valley/cache rolled 5000 times: %d to %d stacks", least, most);
+      if (least == 0) {
+         wrong("valley/cache can come up empty");
+      }
    }
 
    @SuppressWarnings("unchecked")
@@ -245,6 +390,9 @@ public final class CampTrial {
       BlockPos goal = new BlockPos(c.x() + f[0] * 3, c.y() + 1, c.z() + f[1] * 3);
       Path path = zombie.getNavigation().createPath(goal, 1);
       log("%s: on foot from %s to the waygate: %s", c.name(), start.toShortString(), path == null ? "no path" : (path.canReach() ? "reached" : "stops at " + path.getEndNode()) + " in " + path.getNodeCount() + " steps");
+      if (path == null || !path.canReach()) {
+         wrong("%s: a walker does not find the way in", c.name());
+      }
       zombie.discard();
    }
 }
