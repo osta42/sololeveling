@@ -425,7 +425,7 @@ final class Floor16Art extends FloorArt {
          float u = t - from, way = i * 2.4F + hash(i, 5), far = (state > 5 ? 6 : 3) + (state > 5 ? 8 : 2.4F) * hash(i, 6), stop = 30 + 20 * hash(i, 7);
          float k = Math.min(1, u / stop), d = far * (1 - (1 - k) * (1 - k)), high = (state > 5 ? 0.6F + i * 0.24F : 2.4F) * Math.max(0, 1 - u * u / 60);
          float lie = ramp(u, stop - 5, stop + 3), sink = ramp(t, state > 5 ? 130 : 78, state > 5 ? 156 : 98);
-         this.roll(p, b, sin(way) * d, high + 0.35F * Math.abs(sin(u * 0.35F)) * (1 - k) - 0.7F * sink, Mth.cos(way) * d, sin(way), Mth.cos(way), d, lie, 9 * sin(u * 1.4F) * hold(u, stop - 6, stop, stop + 2, stop + 10));
+         this.roll(p, b, sin(way) * d, high + 0.35F * Math.abs(sin(u * 0.35F)) * (1 - k) + 0.19F * lie - 0.8F * sink, Mth.cos(way) * d, sin(way), Mth.cos(way), d, lie, 9 * sin(u * 1.4F) * hold(u, stop - 6, stop, stop + 2, stop + 10));
       }
    }
 

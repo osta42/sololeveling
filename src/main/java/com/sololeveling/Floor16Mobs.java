@@ -353,8 +353,9 @@ public final class Floor16Mobs {
             if (this.age == 1) {
                this.slop = 90;
                this.sound(SoundEvents.MAGMA_CUBE_SQUISH, 1.6F, 0.5F);
-               if (hunter != null) {
-                  double x = hunter.getX(), y = Math.max(hunter.getY(), this.stage.middle.getY() - 0.4), z = hunter.getZ();
+               {
+                  Vec3 to = hunter != null ? hunter.position() : this.ahead(5);
+                  double x = to.x, y = Math.max(to.y, this.stage.middle.getY() - 0.4), z = to.z;
                   this.fight().spill(x, y, z, 16, true, 1.4);
                   this.mark(x, y, z, 1.4, 16, 0.6F, Floor16Fight.BLUE, () -> {
                      this.patch(x, y, z, 1.4, 60, false);
@@ -674,6 +675,10 @@ public final class Floor16Mobs {
                }
             }
             case CASTS -> {
+               if (this.age == 1) {
+                  this.since = fight.beats();
+                  this.taken = 0;
+               }
                if (this.age % 20 == 0) {
                   this.sound(SoundEvents.LAVA_POP, 1.4F, 0.5F + this.age * 0.004F);
                }
