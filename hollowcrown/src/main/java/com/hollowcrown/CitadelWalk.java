@@ -18,8 +18,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.ItemStack;
@@ -32,6 +30,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
@@ -46,11 +45,16 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 public final class CitadelWalk {
    private static final boolean WALK = Boolean.getBoolean("hollowcrown.citadelwalk"), RELOAD = Boolean.getBoolean("hollowcrown.citadelreload");
    /** How long a company has to reach the hunter, in ticks, and how near is near enough to strike. */
-   private static final int CHASE = 200;
+   private static final int CHASE = 400;
    private static final double REACH = 2.5;
    private static final Map<Integer, Integer> SEEN = new HashMap<>(), GONE = new HashMap<>(), KILL = new HashMap<>();
+   private static final Map<Integer, BlockPos> FEET = new HashMap<>();
    private static final Map<UUID, Double> NEAREST = new HashMap<>();
+   private static final Map<UUID, String> START = new HashMap<>();
    private static final Set<UUID> HIT = new HashSet<>();
+   /** -Dhollowcrown.citadelrepeat=N: each room is forgotten and fought again until it has been fought N times. */
+   private static final int REPEAT = Integer.getInteger("hollowcrown.citadelrepeat", 1);
+   private static final Map<Integer, Integer> ROUNDS = new HashMap<>();
    private static int vault, step, wrong, throne, felled, shut;
    /** The walk is done and the world is to be closed and opened again (the client does it), then stepped through once more. */
    public static volatile boolean reopen, reopened;
@@ -120,17 +124,21 @@ public final class CitadelWalk {
          check(clear, name + ": " + company.size() + " of " + s.mobs().length + ";" + who);
          HIT.clear();
          NEAREST.clear();
+         company.forEach(e -> START.put(e.getUUID(), e.blockPosition().toShortString()));
          BlockPos feet = floor(level, s, player);
          if (feet == null) {
             check(false, name + ": nowhere for the hunter to stand");
             KILL.put(id, 60);
          } else {
             player.setGameMode(GameType.SURVIVAL);
-            player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 400, 9, false, false)); // hit, not hurt
-            player.teleportTo(level, feet.getX() + 0.5, feet.getY() + 0.1, feet.getZ() + 0.5, player.getYRot(), player.getXRot());
+            FEET.put(id, feet);
          }
       }
-      if (t > 45 && !KILL.containsKey(id)) {
+      if (t >= 45 && !KILL.containsKey(id)) {
+         BlockPos feet = FEET.get(id); // each new picture lifts the hunter back to the camera's place: down again at once
+         if (Math.hypot(player.getX() - feet.getX() - 0.5, player.getZ() - feet.getZ() - 0.5) > 1 || Math.abs(player.getY() - feet.getY()) > 0.6) {
+            player.teleportTo(level, feet.getX() + 0.5, feet.getY() + 0.1, feet.getZ() + 0.5, player.getYRot(), player.getXRot());
+         }
          for (Entity e : company) {
             AABB a = e.getBoundingBox(), b = player.getBoundingBox();
             double dx = Math.max(0, Math.max(a.minX - b.maxX, b.minX - a.maxX)), dz = Math.max(0, Math.max(a.minZ - b.maxZ, b.minZ - a.maxZ));
@@ -145,6 +153,9 @@ public final class CitadelWalk {
             for (Entity e : company) {
                who.append(String.format(" %s came within %.1f%s%s;", BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).getPath(), NEAREST.getOrDefault(e.getUUID(), 99.0), HIT.contains(e.getUUID()) ? ", hit" : "",
                      e instanceof Mob m && m.getTarget() == player ? "" : ", not after the hunter now"));
+               if (NEAREST.getOrDefault(e.getUUID(), 99.0) >= REACH && !HIT.contains(e.getUUID())) {
+                  who.append(why(level, e, player));
+               }
             }
             check(all, name + ": " + (all ? "all reached the hunter in " + (t - 45) + " ticks;" : "NOT all reached the hunter;") + who);
             KILL.put(id, t + 5);
@@ -163,6 +174,14 @@ public final class CitadelWalk {
          int quiet = GONE.merge(id, 1, Integer::sum);
          if (quiet == 45) { // two more looks by the rouser have passed
             check(true, name + ": cleared " + (t - 45 - kill) + " ticks after the kill, nothing came back");
+            if (ROUNDS.merge(id, 1, Integer::sum) < REPEAT) {
+               CompoundTag saved = CitadelHostiles.saved(player);
+               saved.putLong(CitadelHostiles.CLEARED, saved.getLong(CitadelHostiles.CLEARED) & ~(1L << id));
+               SEEN.put(id, 0);
+               GONE.remove(id);
+               KILL.remove(id);
+               FEET.remove(id);
+            }
          }
       } else if (GONE.containsKey(id) && GONE.get(id) < 1000) {
          GONE.put(id, 1000);
@@ -185,10 +204,36 @@ public final class CitadelWalk {
 
    @SubscribeEvent
    public static void onHit(LivingIncomingDamageEvent event) {
-      if (WALK && event.getEntity() instanceof ServerPlayer && event.getSource().getEntity() != null) {
-         HIT.add(event.getSource().getEntity().getUUID());
+      if (WALK && event.getEntity() instanceof ServerPlayer) {
+         if (event.getSource().getEntity() != null) {
+            HIT.add(event.getSource().getEntity().getUUID());
+         }
+         event.setCanceled(true); // struck, never hurt: some of them strip a hunter's protection first
       }
    }
+
+   @SubscribeEvent
+   public static void onDying(LivingDeathEvent event) {
+      if (WALK && event.getEntity() instanceof ServerPlayer player) {
+         event.setCanceled(true);
+         player.setHealth(player.getMaxHealth());
+      }
+   }
+
+   /** Why a monster has not come: where it stands, how far it moved, what it can path to, what touches it. */
+   private static String why(ServerLevel level, Entity e, ServerPlayer player) {
+      if (!(e instanceof Mob m)) {
+         return "";
+      }
+      var path = m.getNavigation().createPath(player, 1);
+      StringBuilder touch = new StringBuilder();
+      AABB round = m.getBoundingBox().inflate(0.6, 0, 0.6);
+      BlockPos.betweenClosedStream(round).filter(p -> !level.getBlockState(p).getCollisionShape(level, p).isEmpty() && p.getY() >= m.getBlockY())
+            .limit(8).forEach(p -> touch.append(' ').append(BuiltInRegistries.BLOCK.getKey(level.getBlockState(p).getBlock()).getPath()).append(" at ").append(p.toShortString()).append(','));
+      return String.format(" [stands at %.1f %.1f %.1f, started %s, noAi %s, onGround %s, path %s, hunter at %s, beside it:%s]", m.getX(), m.getY(), m.getZ(), START.get(e.getUUID()), m.isNoAi(), m.onGround(),
+            path == null ? "none" : (path.canReach() ? "reaches" : "ends") + " at " + (path.getEndNode() == null ? "?" : path.getEndNode().asBlockPos().toShortString()) + " in " + path.getNodeCount(), player.blockPosition().toShortString(), touch);
+   }
+
 
    /** Maledictus himself: called up, killed, and his chest opened. */
    private static void throne(ServerLevel level, ServerPlayer player) {
@@ -218,7 +263,7 @@ public final class CitadelWalk {
          BlockEntity entity = level.getBlockEntity(pos);
          String table = entity == null ? "" : entity.saveWithoutMetadata(level.registryAccess()).toString();
          List<ItemStack> held = open(level, player, pos);
-         check(table.contains("citadel/chests/boss\"") && !held.isEmpty(), "Maledictus' chest, " + BuiltInRegistries.BLOCK.getKey(level.getBlockState(pos).getBlock()) + ":" + list(held));
+         check(table.contains("citadel/chests/boss") && !held.isEmpty(), "Maledictus' chest, " + BuiltInRegistries.BLOCK.getKey(level.getBlockState(pos).getBlock()) + ":" + list(held));
          var loot = level.getServer().reloadableRegistries().getLootTable(ResourceKey.create(Registries.LOOT_TABLE, ResourceLocation.fromNamespaceAndPath(HollowCrown.MODID, "citadel/chests/boss")));
          int with = 0;
          for (int i = 0; i < 200; i++) {
@@ -291,11 +336,12 @@ public final class CitadelWalk {
       int i = t / 25;
       CitadelHostiles.Section s = rooms.get(Math.min(i, n - 1));
       if (i < n) {
-         if (t % 5 == 0) {
+         if (t % 5 == 0 || !CitadelHostiles.in(s, player, 0)) {
             player.getAbilities().flying = true;
             player.onUpdateAbilities();
             player.teleportTo(level, (s.x1() + s.x2() + 1) / 2.0, Citadel.F + s.up() + 3.0, (s.z1() + s.z2() + 1) / 2.0, 0, 0);
-         } else if (t % 25 == 24 && (!CitadelHostiles.in(s, player, 0) || !CitadelHostiles.company(level, s).isEmpty())) {
+         }
+         if (t % 25 == 24 && (!CitadelHostiles.in(s, player, 0) || !CitadelHostiles.company(level, s).isEmpty())) {
             wrong++;
             check(false, s.id() + " " + s.name() + (CitadelHostiles.in(s, player, 0) ? ": something came back after the reload" : ": the hunter is not in the room"));
          }

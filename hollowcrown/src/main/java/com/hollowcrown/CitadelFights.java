@@ -237,7 +237,7 @@ final class CitadelFights {
       }
       // Lootr's chests, which take the place of ours, already hold a share for every hunter
       if (level.getBlockState(pos).is(Blocks.CHEST) && level.getBlockEntity(pos) instanceof ChestBlockEntity chest && chest.isEmpty()) {
-         chest.setLootTable(ResourceKey.create(Registries.LOOT_TABLE, ResourceLocation.fromNamespaceAndPath(HollowCrown.MODID, "citadel/chests/boss")), level.random.nextLong());
+         chest.setLootTable(ResourceKey.create(Registries.LOOT_TABLE, ResourceLocation.fromNamespaceAndPath(HollowCrown.MODID, "citadel/chests/boss" + (spot.id == CitadelLoot.MALEDICTUS ? "_last" : ""))), level.random.nextLong());
       }
    }
 }
