@@ -75,3 +75,10 @@ Everything that has to be checked by a person in the real pack. The self-tests c
 
 ## Notes
 (date, what happened, where)
+
+## The descent, floor by floor (needs cheats on)
+- Open every floor: `/system spire floor @s 19`. It sets the world's progress, so use a test world or set it back after.
+- Go to a floor from anywhere: `/system spire enter @s 3`. Leave: `/system spire leave @s`. The Citadel must be complete in that world (`/system spire` raises it).
+- What holds the floor, with level, health, attack, defence and armour: `/system spire stats`. Attack is the plain blow before your armour; heavy attacks multiply it.
+- Your own level: `/system level @s 200`.
+- With god gear the numbers of a fight mean little: use it to walk the floors and see the monsters, and one ordinary set at the floor's level to judge the difficulty.

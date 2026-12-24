@@ -1,5 +1,5 @@
 plugins { id 'java-library'; id 'net.neoforged.moddev' }
-version = '0.16.0'
+version = '0.16.1'
 group = 'com.hollowcrown'
 base { archivesName = 'hollow-crown-1.21.1-neoforge' }
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
@@ -56,6 +56,19 @@ neoForge {
             if (project.hasProperty('jfr')) {
                 jvmArgument "-XX:StartFlightRecording=filename=${project.findProperty('jfr')},settings=profile,dumponexit=true"
             }
+        }
+        // The Greywaste guards' check (WasteCheck) in a light game with only the mods their monsters come from: about twenty
+        // jars copied from the pack into run/monsters/mods (docs/overhaul/outer/TESTS.md, section 2). Closes by itself.
+        //   bash hollowcrown/tools/test-game.sh :hollowcrown:runMonsterCheckClient
+        monsterCheckClient {
+            client()
+            gameDirectory = project.file('run/monsters')
+            systemProperty 'hollowcrown.shots', 'true'
+            systemProperty 'hollowcrown.shots.wait', '9999999'
+            systemProperty 'hollowcrown.shots.views', project.file('tools/waste-check-view.txt').absolutePath
+            systemProperty 'hollowcrown.wastecheck', 'true'
+            systemProperty 'hollowcrown.seed', '1'
+            jvmArgument '-Xmx6G'
         }
         // The mountains and meadow: views of the four ranges and the valley.s meadows, run/shots/screenshots/hc-mm-*.png.
         //   gradle --offline :hollowcrown:runTerrainShotsClient   (-Ponly=mm-frost: just those views)

@@ -1001,6 +1001,31 @@ public final class Floors {
       return instance == null ? List.of() : List.copyOf(instance.mobs);
    }
 
+   /**
+    * For /system spire stats (play tests): what holds the player's floor, one line for each kind of creature. Attack is
+    * its plain blow with its level counted in, before the hunter's armour; single attacks multiply it.
+    */
+   static List<String> stats(ServerPlayer player) {
+      java.util.Map<String, Integer> count = new java.util.LinkedHashMap<>();
+      java.util.Map<String, Mob> one = new HashMap<>();
+      for (Mob mob : mobs(player)) {
+         if (mob.isAlive()) {
+            String key = mob.getName().getString();
+            count.merge(key, 1, Integer::sum);
+            one.putIfAbsent(key, mob);
+         }
+      }
+      List<String> lines = new ArrayList<>();
+      count.forEach((name, n) -> {
+         Mob mob = one.get(name);
+         var blow = mob.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE);
+         int level = Mobs.level(mob);
+         lines.add(String.format(java.util.Locale.ROOT, "%d x %s: level %d, health %,.0f of %,.0f, attack %.1f, defence %.0f%%, armour %.0f", n, name, level,
+            mob.getHealth(), mob.getMaxHealth(), blow == null ? 0.0 : blow.getValue(), Mobs.defence(level) * 100.0, (double)mob.getArmorValue()));
+      });
+      return lines;
+   }
+
    /** The place built for a floor, or null (tests). */
    static Pocket.Slot slot(int floor) {
       return BUILT.get(floor);

@@ -23,7 +23,7 @@ import org.lwjgl.opengl.GL33;
  */
 public final class FogInsidePreview implements FogInsideStorm.Painter {
    static final int W = 1280, H = 720;
-   int storm, tex, colour, land, noise, atlas, vbo;
+   int storm, tex, colour, land, noise, atlas, vbo, fbo, copyFbo, depthCopy;
    Matrix4f view = new Matrix4f(), proj = new Matrix4f();
    FogInsideStorm s;
    double cx, cy, cz;
@@ -90,7 +90,8 @@ public final class FogInsidePreview implements FogInsideStorm.Painter {
       long t0 = System.nanoTime();
       this.atlas = texture(FogInsideShapes.atlas(), FogInsideShapes.ATLAS_W, FogInsideShapes.ATLAS_H, false);
       System.out.println("sprite picture " + (System.nanoTime() - t0) / 1000000 + " ms");
-      int fbo = GL33.glGenFramebuffers(), col = GL33.glGenRenderbuffers(), dep = GL33.glGenRenderbuffers();
+      this.fbo = GL33.glGenFramebuffers();
+      int fbo = this.fbo, col = GL33.glGenRenderbuffers(), dep = GL33.glGenRenderbuffers();
       GL33.glBindFramebuffer(GL33.GL_FRAMEBUFFER, fbo);
       GL33.glBindRenderbuffer(GL33.GL_RENDERBUFFER, col);
       GL33.glRenderbufferStorage(GL33.GL_RENDERBUFFER, GL33.GL_RGBA8, W, H);
@@ -98,6 +99,15 @@ public final class FogInsidePreview implements FogInsideStorm.Painter {
       GL33.glBindRenderbuffer(GL33.GL_RENDERBUFFER, dep);
       GL33.glRenderbufferStorage(GL33.GL_RENDERBUFFER, GL33.GL_DEPTH_COMPONENT24, W, H);
       GL33.glFramebufferRenderbuffer(GL33.GL_FRAMEBUFFER, GL33.GL_DEPTH_ATTACHMENT, GL33.GL_RENDERBUFFER, dep);
+      this.depthCopy = GL33.glGenTextures();
+      GL33.glBindTexture(GL33.GL_TEXTURE_2D, this.depthCopy);
+      GL33.glTexImage2D(GL33.GL_TEXTURE_2D, 0, GL33.GL_DEPTH_COMPONENT24, W, H, 0, GL33.GL_DEPTH_COMPONENT, GL33.GL_FLOAT, (ByteBuffer) null);
+      GL33.glTexParameteri(GL33.GL_TEXTURE_2D, GL33.GL_TEXTURE_MIN_FILTER, GL33.GL_NEAREST);
+      GL33.glTexParameteri(GL33.GL_TEXTURE_2D, GL33.GL_TEXTURE_MAG_FILTER, GL33.GL_NEAREST);
+      this.copyFbo = GL33.glGenFramebuffers();
+      GL33.glBindFramebuffer(GL33.GL_FRAMEBUFFER, this.copyFbo);
+      GL33.glFramebufferTexture2D(GL33.GL_FRAMEBUFFER, GL33.GL_DEPTH_ATTACHMENT, GL33.GL_TEXTURE_2D, this.depthCopy, 0);
+      GL33.glBindFramebuffer(GL33.GL_FRAMEBUFFER, fbo);
       GL33.glViewport(0, 0, W, H);
       GL33.glBindVertexArray(GL33.glGenVertexArrays());
       this.vbo = GL33.glGenBuffers();
@@ -160,6 +170,12 @@ public final class FogInsidePreview implements FogInsideStorm.Painter {
       GL33.glEnable(GL33.GL_BLEND);
       GL33.glBlendFuncSeparate(GL33.GL_SRC_ALPHA, GL33.GL_ONE_MINUS_SRC_ALPHA, GL33.GL_ONE, GL33.GL_ZERO);
       GL33.glDepthMask(false);
+      GL33.glBindFramebuffer(GL33.GL_DRAW_FRAMEBUFFER, this.copyFbo);
+      GL33.glBlitFramebuffer(0, 0, W, H, 0, 0, W, H, GL33.GL_DEPTH_BUFFER_BIT, GL33.GL_NEAREST);
+      GL33.glBindFramebuffer(GL33.GL_FRAMEBUFFER, this.fbo);
+      GL33.glActiveTexture(GL33.GL_TEXTURE1);
+      GL33.glBindTexture(GL33.GL_TEXTURE_2D, this.depthCopy);
+      GL33.glActiveTexture(GL33.GL_TEXTURE0);
       long t0 = System.nanoTime();
       this.s.paint(this, this.cx, this.cy, this.cz, (x, z) -> Terrain.height((int) x, (int) z), 1, this.plain);
       long cpu = System.nanoTime() - t0;
@@ -214,6 +230,9 @@ public final class FogInsidePreview implements FogInsideStorm.Painter {
    void uniforms(float mode) {
       int p = this.storm;
       GL33.glUniform1f(GL33.glGetUniformLocation(p, "Mode"), mode);
+      GL33.glUniform1i(GL33.glGetUniformLocation(p, "Sampler1"), 1);
+      GL33.glUniform1f(GL33.glGetUniformLocation(p, "Soft"), 1);
+      GL33.glUniformMatrix4fv(GL33.glGetUniformLocation(p, "Inv"), false, new Matrix4f(this.proj).mul(this.view).invert().get(new float[16]));
       GL33.glUniform3f(GL33.glGetUniformLocation(p, "Cam"), FogInsideStorm.turn(this.cx), FogInsideStorm.turn(this.cy), FogInsideStorm.turn(this.cz));
       GL33.glUniform3f(GL33.glGetUniformLocation(p, "Drift"), FogInsideStorm.turn(this.s.driftX), FogInsideStorm.turn(this.s.driftY), FogInsideStorm.turn(this.s.driftZ));
       GL33.glUniform3fv(GL33.glGetUniformLocation(p, "Dark"), this.s.dark);
@@ -260,7 +279,10 @@ public final class FogInsidePreview implements FogInsideStorm.Painter {
 
    @Override
    public void sprites(Mesh m) {
-      this.use(this.tex, m, this.atlas);
+      this.use(this.plain ? this.tex : this.storm, m, this.atlas);
+      if (!this.plain) {
+         this.uniforms(2);
+      }
       this.send(m);
    }
 

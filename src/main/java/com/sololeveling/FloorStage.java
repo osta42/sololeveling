@@ -250,6 +250,7 @@ public final class FloorStage {
          player.setHealth(Math.max(1.0F, player.getHealth() - player.getMaxHealth() * this.plan.fallCost()));
       }
       this.level.playSound(null, player.getX(), player.getY(), player.getZ(), net.minecraft.sounds.SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 0.6F, 0.6F);
+      this.plan.fell(this, player);
    }
 
    /** The floor is over: its things go. */
