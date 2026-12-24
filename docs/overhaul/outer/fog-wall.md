@@ -37,6 +37,9 @@ at all under a pack.** Complementary also does not blend the colour of single po
 - Compiles (plain `javac`, whole mod). Preview: all views and the opening, and all three ways of drawing agree.
 - Pictures: `docs/shots/hollow-crown/outer-lands/fog-wall/preview-*.jpg`. More: `bash hollowcrown/tools/fog-preview.sh` (seconds, no game).
 
+## Checked in the game (2026-12-24)
+With no pack and with Complementary Reimagined: looks, the opening at 1 to 9 seconds, thrown back without harm, the opening held while far off or looking away, walking in and through, still open after death, shut again when restored, seen from 400 blocks. The ground mist's hard steps outside are gone (its height is averaged, and it fades where seen edge-on). Known look: with a pack on, big clouds cut in front of the wall's top.
+
 ## Still to do, in the game
 1. `_JAVA_OPTIONS="-Dhollowcrown.fogshots.sets=looks,opening,rules,system,far" bash hollowcrown/tools/test-game.sh :hollowcrown:runFogShotsClient`:
    pictures, the rules, the held opening, dying and rejoining, milliseconds a frame. The same with `sets=looks` on commit f847e30 with this

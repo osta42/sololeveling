@@ -189,7 +189,7 @@ public final class FogShots {
       }
    }
 
-   private boolean worldStarted, done;
+   private boolean worldStarted, done, shot;
    private int titleTicks, waitTicks, worldTicks, step, t;
 
    @SubscribeEvent
@@ -238,7 +238,7 @@ public final class FogShots {
       var server = mc.getSingleplayerServer();
       Step now = STEPS[this.step];
       int phase = this.t++;
-      boolean shoot = now.at > 0 ? FogRender.opened() >= now.at || phase == now.ticks - 5 : phase == now.ticks - 5;
+      boolean shoot = !this.shot && (now.at > 0 && FogRender.opened() >= now.at || phase == now.ticks - 5);
       if (phase == 0) {
          long handle = mc.getWindow().getWindow();
          if (mc.getWindow().getWidth() < 1500) {
@@ -269,6 +269,7 @@ public final class FogShots {
             if (!(now.at > 1)) player.teleportTo(level, now.r + 0.5, y, now.z + 0.5, Set.of(), now.yaw, now.pitch);
          });
       } else if (shoot) {
+         this.shot = true; // once a step: an opening stays past its second for good
          String cost = String.format("wall %.2f ms processor, %.2f ms card, fps %d", this.spent / 1.0E6 / Math.max(1, this.frames), this.cardSpent / 1.0E6 / Math.max(1, this.cardFrames),
                this.fpsSum / Math.max(1, this.fpsCount));
          float opened = FogRender.opened();
@@ -292,6 +293,7 @@ public final class FogShots {
          this.fpsCount++;
       } else if (phase >= now.ticks) {
          this.step++;
+         this.shot = false;
          this.t = 0;
       }
    }

@@ -2,6 +2,9 @@
 
 Newest entry first. One entry per clean-up or milestone: what was true on GitHub at that moment. The running state is in HANDOFF.md; this file is the history.
 
+## 2026-12-24: everything finished merged into `mc-1.21.1` (Hollow Crown 0.16.1, Solo Leveling 2.41.0)
+The owner: "Merge it all", "And then install once all is merged". `citadel-interiors` (with `boss-health` and `descent-bosses`), then `claude/outer-tests`. New in the last one: the Greywaste's guards no longer burn by day (Born in Chaos has a sun rule of its own), the Nightmare Stalker no longer vanishes by day, a place counts as cleared at the last death blow, a group that lost a guard while land was loading is made whole; no hard lines inside the fog wall; ash storms hide the distance under shader packs that ignore the game's fog. The guard check can run in any world and with only the monsters' mods (`runMonsterCheckClient`). The floors' new designs stay on their branches.
+
 ## 2026-12-24: the descent, playable to the bottom (Solo Leveling 2.40.0, Hollow Crown 0.15.0)
 Branch `claude/descent-bosses`. The lift's moving parts, the ride both ways, twenty floors, both bosses with their phases and their three halls. Tested: server self-test 656 passed; client self-test passed; the lift ridden down, on to floor 2 and back up in the whole pack with shaders; both bosses fought to their end. Found on the way: a boss 50 blocks from the hunters was unloaded and its floor counted as cleared (land is now held); and "Saving worlds" could hang for ever, a loop in the game's own `ChunkMap.processUnloads`, seen three times in test games on code without the fix (thread dumps), once in the whole pack ten minutes after a lift trip. With the fix every game so far has quit, though the hang could not be brought on at will.
 

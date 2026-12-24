@@ -1,6 +1,6 @@
 # The Greywaste's air (ash-weather)
 
-Status, 2026-12-23: **written and compiling, never seen or heard in the game.** The owner stopped all testing that night, before the first run had started. No pictures and no frame rates exist yet; the list at the end says what to run. Every number about time and sight below was counted from the clock itself; every word about how it looks is intent.
+Status, 2026-12-24: **run in the game.** With shaders off, haze, ash fall, storm and clear all show at three places. The game's clouds are now hidden in a storm (Sodium draws them without the storm's fog); that fix has not been seen with shaders off. **Known fault: with Complementary Unbound on, a storm is only an amber tint.** Clouds and ruins hundreds of blocks off stay in full sight, so the 68 blocks of sight below hold only without a pack.
 
 ## What was built
 Looks and sound only, on the client. `client/WasteAirClock` works out the air from the world's age, so all players in a world see the same.

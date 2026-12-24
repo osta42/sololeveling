@@ -131,7 +131,7 @@ The owner: "fix anythign you dont like about the prompt WITHOUT losing design de
 - [x] **L4. Fog wall:** new face, new opening, the storm inside, sound. Its rules are unchanged.
 - [x] **L5. Twelve outer camps** (see G8).
 - [x] **L6. Merged:** 21 branches and the dark forest range, in one tree that compiles.
-- [ ] **L7. The test round:** `docs/overhaul/outer/TESTS.md`. Sections 1 and 2 passed, the 20-camp trial and the ash blocks included; whole-pack run with 21 pictures passed (2026-12-24). Open: sections 3 to 5, the pack's own monsters at the places. No frame-rate checks (owner).
+- [ ] **L7. The test round:** `docs/overhaul/outer/TESTS.md`. Sections 1 and 2 passed, the 20-camp trial and the ash blocks included; whole-pack run with 21 pictures passed (2026-12-24). Section 3 and the pack's own monsters: run 2026-12-24, faults fixed. Open: section 5, for a person. No frame-rate checks (owner).
 - [ ] **L8. For the owner:** look at it; a yes to install (quest folder and new world with it). Merged into `mc-1.21.1` 2026-12-24.
 
 ## N. From the owner's play of the Citadel (2026-12-23 and 24)
