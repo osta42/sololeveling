@@ -438,6 +438,31 @@ Built in `Keep.java` (Hollow Crown) as one function of a column, called from `Pa
 
 Not done in this pass: rooms are empty (no furniture, no room has a purpose yet); the corner towers' upper floors and the gatehouses' rooms have no stairs; no stair to the attic or wall walk; the old gardens and colonnade round the plinth do not fit it. Seen in the plain test client only, not with shaders, not in the whole pack.
 
+#### The descent: the pack's ending goes down (owner, 2026-12-23; design only, nothing built)
+
+Owner: "repurpose the spire menu into a basement of the citadel, that goes down and down. using the dimension feature", then "yes i love the ride idea. so once clearing the citadel, we can find the lift to a secret basement and then using the item inside that is used to 'change floors' the menu will pop up and we can then start clearing the floors". This replaces the idea of climbing the Spire. The floor rules under "The Spire" (shared progress, personal rewards, falling on a floor) stay unless changed here.
+
+**The owner's flow**
+1. Clear the Citadel.
+2. Find the hidden lift and ride it to the secret basement.
+3. Use the thing in the basement that changes floors; the menu opens.
+4. Pick a floor, ride down to it, clear it, go deeper. Floor 40, the bottom, is the ending.
+
+**Claude's defaults, all changeable**
+- "The item" is read as a fixture in the basement (a floor dial set in the lift), used with a right click, not something carried. It replaces standing on the dais.
+- "Cleared" means all six Citadel fights for that hunter (`CitadelFights`, saved per hunter). Until then the lift stone does nothing but hint that something below is still held shut.
+- The ride is a teleport dressed as a drop: a shaft slides past while the floor is built. No physical shaft: 40 floors of 26 blocks do not fit the dimension's 384.
+- The menu lists the floors downward, floor 1 at the top and 40 at the bottom. Boss floors 10, 20 and 30 are landings.
+- The look goes from cellars and crypts to stranger, darker places. The open-sky landscapes (jungle, forest ruin) need a sunken version or a later slot.
+- The descent needs its own name; the text says Spire today.
+
+**Claude's suggestions (2026-12-23, asked for by the owner, not yet approved)**
+- The lift stays dead until that hunter's last Citadel boss falls, then wakes with a sound and a light in the hall floor.
+- Swap the bosses met twice, so no boss is fought in both the Citadel and the descent.
+- The eight landscapes get visibly stranger with depth, so repeats do not drag.
+
+**Open:** Maledictus is both the Citadel's throne room boss and floor 20's; Ignis is the ember route's warden and floors 30 and 40. Floor 40 waits for the Sovereign.
+
 #### The Citadel (2026-12-22, branch `castle-1`, Hollow Crown 0.11.0, Solo Leveling 2.36.0)
 
 **Bosses, loot chests, the lift and the stair rooms (2026-12-22).** Owner: "the spiral staircases lead nowhere and have nothing", "instead of book rooms on the spiral staircases add something different", "somewhere on the main floor add a hidden basement elevator and this elevator will have the menu for the 40s on from the spire", the library's galleries "have too much open space", then "add the loot chests and bosses now". Claude's defaults, all changeable:
