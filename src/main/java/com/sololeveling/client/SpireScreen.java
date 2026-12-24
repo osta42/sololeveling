@@ -304,6 +304,11 @@ public class SpireScreen extends Screen {
       this.hits.add(new Hit(x, y, x + w, y + h, () -> this.select(floor)));
    }
 
+   /** A reward's XP: whole up to 9,999, from there in thousands (31.7k), or the row's two halves meet on the last floors. */
+   private static String worth(long xp) {
+      return xp < 10_000L ? String.format("%,d", xp) : String.format("%.1fk", xp / 1000.0);
+   }
+
    /** One line under the floors: what the marks mean, and how many first-clear rewards the hunter has had. */
    private void legend(GuiGraphics g, int x, int y, int w) {
       int lx = x + LABEL;
@@ -488,7 +493,7 @@ public class SpireScreen extends Screen {
          Component.translatable(first ? "gui.solo_leveling.spire.first.waiting" : "gui.solo_leveling.spire.first.taken"), first ? Ui.GOLD : Ui.FAINT);
       ry += 11;
       this.row(g, x, ry, w, Component.translatable(first ? "gui.solo_leveling.spire.reward" : "gui.solo_leveling.spire.reward.again"),
-         Component.translatable("gui.solo_leveling.spire.reward.value", String.format("%,d", Floors.reward(hunter, floor, first))), first ? Ui.GOLD : Ui.DIM);
+         Component.translatable("gui.solo_leveling.spire.reward.value", worth(Floors.reward(hunter, floor, first))), first ? Ui.GOLD : Ui.DIM);
       ry += 11;
       int runes = first ? Floors.runes(floor) : 0;
       if (runes > 0) {

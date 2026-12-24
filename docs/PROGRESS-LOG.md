@@ -5,6 +5,9 @@ Newest entry first. One entry per clean-up or milestone: what was true on GitHub
 ## 2026-12-24, night: T5 read
 All 158 Citadel chests pass in the whole pack (on 2.46.0). Hollow Crown called itself 0.16.1 in the game; its `neoforge.mods.toml` now says 0.17.1.
 
+## 2026-12-24, night: T6 and T7 on 2.51.0 read (Solo Leveling 2.54.1)
+Server 777 passed, 2 failed, client 335 of 335; both floor bosses won and their chests right. The two failures were checks with old numbers (mana per Intelligence, floor 1 at the hunter's level), both corrected. The floor menu writes XP from 10,000 on as 31.7k, so it no longer runs into "Reward".
+
 ## 2026-12-24, night: damage limits 1,250 (Solo Leveling 2.54.0)
 Ignis, Maledictus and the descent's two bosses lose at most 1,250 a blow and a second; the Paladin and the Abomination 1,000 a blow, the most their mod allows. Compiled only, not installed.
 

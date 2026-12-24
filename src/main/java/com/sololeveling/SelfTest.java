@@ -2202,8 +2202,8 @@ public final class SelfTest {
       double hall = spire.base + 1.0;
       player.setPos(0.5, hall, 0.5);
       this.check("the menu cannot send a hunter past the floor after the world's last clear", !Floors.start(player, 3) && !Floors.start(player, 0) && Floors.floor(player) == 0);
-      this.check("floor 1 is built in the pocket space from its landscape and holds three creatures of level 101", Floors.start(player) && Floors.floor(player) == 1
-         && Floors.mobs(player).size() == 3 && Mobs.level(Floors.mobs(player).get(0)) == 101 && data.num("spire.now") == 1
+      this.check("floor 1 is built in the pocket space from its landscape and holds three creatures of the hunter's level, 120", Floors.start(player) && Floors.floor(player) == 1
+         && Floors.mobs(player).size() == 3 && Mobs.level(Floors.mobs(player).get(0)) == 120 && data.num("spire.now") == 1
          && Floors.slot(1) != null && Floors.slot(1).kind() == Pocket.Kind.TEMPLATE && Floors.slot(1).box().isInside(player.blockPosition()));
       this.twistsOnFloor(level, player);
       for (net.minecraft.world.entity.Mob mob : Floors.mobs(player)) {
