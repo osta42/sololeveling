@@ -2,6 +2,12 @@
 
 Newest entry first. One entry per clean-up or milestone: what was true on GitHub at that moment. The running state is in HANDOFF.md; this file is the history.
 
+## 2026-12-24: the outer lands joined (Hollow Crown 0.15.0, Solo Leveling 2.38.0, branch `outer-lands`)
+Twenty-one sessions built the Greywaste, its places, creatures and air, the fog wall and twelve outer camps from one spec; all merged with the finished dark forest range. Joined by the lead: guards' places for the sunken tower and ruins B, finds kept clear of trees, storms hide the wall, camps and ruins ask the ground for its real ash depth. The first merged tree did not compile (`WasteGround.layers` had changed under three callers); fixed. Testing was paused by the owner, so the whole has not run. List: `docs/overhaul/outer/TESTS.md`.
+
+## 2026-12-23: the dark forest range (Hollow Crown 0.14.0, branch `claude/dark-forest-range`)
+One lower range under one dark forest, with twelve new custom plants, replaces Frost, Ember, Verdant and West. Self-test 644/0; land check clean; proof seed 1 complete on the final code. Not run yet: seed 2 on the final code, final in-game pictures, whole pack with shaders and frame rates (the test slots were held while the owner was playing). Not merged, not installed. Details: `docs/overhaul/dark-range.md`.
+
 ## 2026-12-22: Hunter Pack icon, sharing fixed
 Sharing the pack from the Modrinth app failed with "cannot find the path/file" for `caches\icons\9866babc….png`: the Hunter Pack 1.21.1 instance's icon pointed at a cached image that was gone (the app's data folder is `OneDrive\Desktop\modrinth`). Putting an image at that path fixed the share. The owner then asked for an icon and approved it: a dark crown in front of a glowing blue gate inside the System's frame corners, 512x512, `pack/hunter-pack-icon.png` (drawn in code, original). It is the instance's icon now. A spare copy of the Modrinth folder at `C:\Users\kitsc\modrinth` is unused and can be deleted.
 

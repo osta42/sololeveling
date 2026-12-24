@@ -2790,6 +2790,7 @@ int levelWas = data.level;
       var sitesWas = Camps.sites;
       var playersWas = Camps.players;
       var moverWas = Camps.mover;
+      var placesWas = Camps.placesOf;
       int reachWas = Wards.palaceReach;
       double px = player.getX(), py = player.getY(), pz = player.getZ();
       java.util.List<net.minecraft.server.level.ServerPlayer> here = new java.util.ArrayList<>();
@@ -2806,15 +2807,16 @@ int levelWas = data.level;
       // the camp fought over stands in the middle; the others are along one route, outermost first, and one between entrances
       Camps.Site gate = new Camps.Site(0, "test-gate", 8, gy, 8, false, 0);
       Camps.Site edge = new Camps.Site(1, "test-edge", 900, Spire.surface(level, 900, 8) - 1, 8, true, 0);
-      Camps.Site waste = new Camps.Site(2, "test-waste", 600, Spire.surface(level, 600, 8) - 1, 8, false, 0);
+      Camps.Site foot = new Camps.Site(2, "test-foot", 600, Spire.surface(level, 600, 8) - 1, 8, false, 0);
       Camps.Site mouth = new Camps.Site(3, "test-mouth", 300, Spire.surface(level, 300, 8) - 1, 8, false, 0);
       Camps.Site between = new Camps.Site(4, "test-frost-edge", 8, Spire.surface(level, 8, 900) - 1, 900, true, -1);
-      Camps.sites = java.util.List.of(gate, edge, waste, mouth, between);
+      Camps.sites = java.util.List.of(gate, edge, foot, mouth, between);
       Camps.Store store = Camps.store(level);
       store.camps.clear();
       store.placed.clear();
       try {
-         this.check("garrisons grow inward: 8 at the edge, 20 at a gate", Camps.garrison("pass-edge") == 8 && Camps.garrison("pass-mid") == 15
+         this.check("garrisons grow inward: 8 at the edge, 20 at a gate", Camps.garrison("pass-edge") == 8 && Camps.garrison("pass-foot") == 12
+            && Camps.garrison("ember-mouth") == 18
             && Camps.garrison("frost-gate") == 20 && Camps.garrison("ember-frost-edge") == 8);
          net.minecraft.util.RandomSource random = level.getRandom();
          this.check("Frost camps lean to the frost family", Camps.themed(1) == Families.Family.FROST && Camps.themed(2) == Families.Family.FLAME && Camps.themed(-1) == null
@@ -2948,19 +2950,19 @@ int levelWas = data.level;
 
          // ---- travel
          Camps.setSecured(level, edge, true);
-         this.check("from a camp: the next held camp in along the route, arriving into the fight", (Camps.flags(store, edge, waste, false) & (Camps.F_CHOOSE | Camps.F_HOSTILE))
+         this.check("from a camp: the next held camp in along the route, arriving into the fight", (Camps.flags(store, edge, foot, false) & (Camps.F_CHOOSE | Camps.F_HOSTILE))
             == (Camps.F_CHOOSE | Camps.F_HOSTILE) && (Camps.flags(store, edge, mouth, false) & Camps.F_CHOOSE) == 0);
          this.check("a held edge camp only once the fog has lifted", (Camps.flags(store, edge, between, false) & Camps.F_CHOOSE) == 0
             && (Camps.flags(store, edge, between, true) & Camps.F_HOSTILE) != 0);
-         Camps.setSecured(level, waste, true);
-         this.check("every secured camp, and the next held one beyond", (Camps.flags(store, edge, waste, false) & (Camps.F_CHOOSE | Camps.F_HOSTILE)) == Camps.F_CHOOSE
+         Camps.setSecured(level, foot, true);
+         this.check("every secured camp, and the next held one beyond", (Camps.flags(store, edge, foot, false) & (Camps.F_CHOOSE | Camps.F_HOSTILE)) == Camps.F_CHOOSE
             && (Camps.flags(store, edge, mouth, false) & Camps.F_HOSTILE) != 0 && (Camps.flags(store, edge, gate, false) & Camps.F_CHOOSE) != 0);
          player.setPos(900.5, edge.y() + 1, 10.5);
          // (a fake player cannot ride, so the mount that travels along is not checked here)
-         this.check("travel between secured camps", Camps.travel(player, waste.index()) && Math.abs(player.getX() - 602.5) < 0.01);
-         boolean atWaste = Camps.at(player) == waste;
+         this.check("travel between secured camps", Camps.travel(player, foot.index()) && Math.abs(player.getX() - 602.5) < 0.01);
+         boolean atFoot = Camps.at(player) == foot;
          boolean onward = Camps.travel(player, mouth.index());
-         this.check("and on to the next held camp, at its safe radius", atWaste && onward
+         this.check("and on to the next held camp, at its safe radius", atFoot && onward
             && Math.abs(mouth.distanceTo(player.getX(), player.getZ()) - Camps.RADIUS - 4) < 1.0);
          this.check("no travel from a camp that is not secured", !Camps.travel(player, gate.index()));
          player.setPos(8.5, gy + 1, 9.5);
@@ -2968,30 +2970,80 @@ int levelWas = data.level;
 
          // ---- death
          java.util.List<Camps.Site> options = Camps.respawnOptions(store, true, false, 620.0, 8.0);
-         this.check("rising: the nearest secured camp first, then the others", options.size() == 3 && options.getFirst() == waste && !options.contains(mouth));
+         this.check("rising: the nearest secured camp first, then the others", options.size() == 3 && options.getFirst() == foot && !options.contains(mouth));
          this.check("from outside the region only edge camps, once the fog has lifted", Camps.respawnOptions(store, false, false, 620.0, 8.0).isEmpty()
             && Camps.respawnOptions(store, false, true, 620.0, 8.0).equals(java.util.List.of(edge)));
-         player.setPos(620.5, waste.y() + 1, 8.5);
+         player.setPos(620.5, foot.y() + 1, 8.5);
          this.check("a hunter outside the fog with no skill is offered no camp", Camps.offer(player).isEmpty());
          Party.crown = true;
          this.check("inside the region the camps are offered", Camps.offer(player).size() == 3 && Sys.data(player).extra.getIntArray("camp.offered").length == 3);
          Party.crown = false;
          float health = player.getHealth();
-         this.check("the living choose nothing", !Camps.choose(player, waste.index()));
+         this.check("the living choose nothing", !Camps.choose(player, foot.index()));
          player.setHealth(0.0F);
-         boolean chose = Camps.choose(player, waste.index());
+         boolean chose = Camps.choose(player, foot.index());
          boolean refused = !Camps.choose(player, mouth.index());
          player.setHealth(health);
-         this.check("a fallen hunter may choose only what was offered", chose && refused && Sys.data(player).num("camp.respawn") == waste.index() + 1);
+         this.check("a fallen hunter may choose only what was offered", chose && refused && Sys.data(player).num("camp.respawn") == foot.index() + 1);
          player.setPos(0.5, gy + 1, 0.5);
          this.check("and rises there", Camps.afterRespawn(player) && Math.abs(player.getX() - 602.5) < 0.01 && Sys.data(player).num("camp.respawn") == 0);
 
          // ---- saved with the world
          Wards.remember(level, table);
          Camps.Store loaded = Camps.Store.load(store.save(new net.minecraft.nbt.CompoundTag(), level.registryAccess()));
-         this.check("secured camps, rolls and players' blocks survive a restart", Camps.secured(loaded, gate) && Camps.secured(loaded, waste) && !Camps.secured(loaded, mouth)
+         this.check("secured camps, rolls and players' blocks survive a restart", Camps.secured(loaded, gate) && Camps.secured(loaded, foot) && !Camps.secured(loaded, mouth)
             && loaded.camp(gate.index()).getInt("f") == store.camp(gate.index()).getInt("f") && loaded.placed.get(gate.index()).contains(table.asLong()));
+
+         // ---- a world saved with 28 camps, by number: 3 was pass-foot, 5 pass-mouth, 2 pass-waste, 7 frost-edge
+         net.minecraft.nbt.CompoundTag before = new net.minecraft.nbt.CompoundTag();
+         for (int old : new int[] {2, 3, 7}) {
+            net.minecraft.nbt.CompoundTag c = new net.minecraft.nbt.CompoundTag();
+            c.putBoolean("s", true);
+            c.putLongArray("placed", new long[] {old});
+            before.put(Integer.toString(old), c);
+         }
+         before.put("5", new net.minecraft.nbt.CompoundTag());
+         before.put("99", new net.minecraft.nbt.CompoundTag());
+         Camps.sites = java.util.List.of(new Camps.Site(0, "pass-edge", 0, 64, 0, true, 0), new Camps.Site(1, "pass-frost-edge", 0, 64, 0, true, -1),
+            new Camps.Site(2, "pass-foot", 0, 64, 0, false, 0), new Camps.Site(3, "pass-mouth", 0, 64, 0, false, 0), new Camps.Site(4, "pass-gate", 0, 64, 0, false, 0),
+            new Camps.Site(5, "frost-edge", 0, 64, 0, true, 1));
+         loaded = Camps.Store.load(before);
+         boolean right = true;
+         for (Camps.Site site : Camps.sites) {
+            boolean was = site.name().equals("pass-foot") || site.name().equals("frost-edge");
+            right &= Camps.secured(loaded, site) == was && loaded.placed.containsKey(site.index()) == was;
+         }
+         this.check("a world saved with 28 camps gives each camp its own state, and none of a camp that is gone", right && loaded.placed.get(2).contains(3L));
+         net.minecraft.nbt.CompoundTag again = loaded.save(new net.minecraft.nbt.CompoundTag(), level.registryAccess());
+         this.check("and is saved by name from then on", again.getCompound("pass-foot").getBoolean("s") && again.getCompound("pass-waste").getBoolean("s")
+            && again.getAllKeys().stream().noneMatch(key -> Character.isDigit(key.charAt(0))));
+         Camps.sites = java.util.List.of();
+         loaded = Camps.Store.load(Camps.Store.load(before).save(new net.minecraft.nbt.CompoundTag(), level.registryAccess()));
+         this.check("without Hollow Crown nothing of the camps is lost", loaded.unknown.get("pass-foot").getBoolean("s") && loaded.unknown.get("pass-foot").getLongArray("placed").length == 1);
+         Camps.sites = java.util.List.of(gate, edge, foot, mouth, between);
+
+         // ---- the guards' own places
+         Zombie guard = EntityType.ZOMBIE.create(level);
+         double[] ringed = Camps.stand(level, gate, guard, 1);
+         this.check("a camp that names no places keeps its rings", java.util.Arrays.equals(Camps.spot(gate, 1), Camps.ring(gate, 1)));
+         Camps.reset();
+         Camps.placesOf = index -> index == 0 ? new double[][] {{12.5, 5.5}, {3.5, 12.5}} : index == 1 ? new double[][] {{0, 0}} : null;
+         double[] first = Camps.stand(level, gate, guard, 0), second = Camps.stand(level, gate, guard, 1);
+         this.check("the elite and the guards rise at the camp's own places, the rest on the rings", first[0] == 12.5 && first[2] == 5.5 && second[0] == 3.5 && second[2] == 12.5
+            && java.util.Arrays.equals(Camps.spot(gate, 2), Camps.ring(gate, 2)));
+         this.check("places outside the camp are not used", java.util.Arrays.equals(Camps.spot(edge, 0), Camps.ring(edge, 0)));
+         net.minecraft.core.BlockPos taken = net.minecraft.core.BlockPos.containing(3.5, second[1], 12.5);
+         for (int dy = 0; dy < 4; dy++) {
+            level.setBlock(taken.above(dy), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 2);
+         }
+         double[] moved = Camps.stand(level, gate, guard, 1);
+         for (int dy = 0; dy < 4; dy++) {
+            level.setBlock(taken.above(dy), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
+         }
+         this.check("a place with something built on it is left for the rings", java.util.Arrays.equals(moved, ringed));
+         guard.discard();
       } finally {
+         Camps.placesOf = placesWas;
          for (Camps.Fight left : java.util.List.copyOf(Camps.FIGHTS.values())) {
             Camps.end(level, left, true);
          }

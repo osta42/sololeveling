@@ -41,6 +41,8 @@ Only the build limit is raised. The terrain generator of the normal world keeps 
 The valley floor sits at y 100, not y 70, to leave room underneath for the cavern (see "Underground").
 
 ## The four ways in
+**The mountains' look below (glacier, plateaus, volcano, terraces) was replaced on 2026-12-23 by one dark forest range: `docs/overhaul/dark-range.md`. The four ways in keep their lines and their own shapes.**
+
 Each entrance has a built-in route that ends at one of the palace's four gates.
 
 | Entrance | Shape | The way through |
@@ -74,7 +76,7 @@ Camp and Spire rules were worked out with the owner on 2026-12-16 and 17 and rep
 - **Outside the fog wall** all transport works as normal.
 - **Nothing teleports a hunter into the region from outside**, except to an edge camp.
 - **Edge camps:** eight, just inside the fog wall, one at each entrance and one between each pair. They are held by monsters like every other camp.
-- **Inner camps:** about twenty, at fixed places along the four routes: in the Greywaste, at the foot of the mountains, part-way through, at the valley's mouth, and at each palace gate.
+- **Inner camps:** twelve (owner, 2026-12-23; the code still has twenty), three on each route: at the foot of the mountains, at the valley's mouth, and at each palace gate. The camps in the Greywaste and part-way through the mountains are dropped.
 - **Each camp has a gate** that lights when the camp is secured. Stepping through shows the camp map: every secured camp can be chosen, and so can the next held camp on the hunter's route, marked hostile (arriving at its safe radius, facing the fight).
 - **A ridden horse travels with its rider** between camps.
 - **Teleporting out of the region** works only from a camp.
@@ -95,7 +97,7 @@ Camp and Spire rules were worked out with the owner on 2026-12-16 and 17 and rep
 - **Fleeing** (everyone leaves the radius) resets the fight with the same elite and family. Loot and XP already earned are kept.
 - **XP** is split evenly inside a party; between parties it follows contribution. Another party may join a clear in progress.
 - **A secured camp is safe forever and open to everyone.** Friends who join late inherit the whole network. *(Claude)* Monsters do not spawn or path inside one, and valley patrols turn away at its edge.
-- Each camp is therefore fought once per world: 28 fights in all.
+- Each camp is therefore fought once per world: 20 fights in all (12 inner, 8 edge).
 
 **What a secured camp offers (locked 2026-12-17): travel and spawning, nothing more.** Players may set up their own things there (crafting tables, chests and the like): placing blocks, and breaking the ones they placed, is allowed in a secured camp; the camp's own structure stays protected.
 
@@ -406,7 +408,7 @@ Whichever is picked, the detail goes in the same way: the sizes only decide how 
 - **Along them:** bridges where a path meets water, signposts at forks and milestones at even distances, lanterns or braziers at bridges and camps, side trails forking off to secrets (a shrine, a cave, a ruin with a chest), lookout points on spurs with a view over the valley.
 
 ### Camps, as proposed
-- **12 inner camps** (three on each route: at the mountains' mouth, mid-valley, near the palace gate) and the 8 edge camps, if the default is confirmed. Today: 20 inner.
+- **12 inner camps** (three on each route: at the mountains' mouth, mid-valley, near the palace gate) and the 8 edge camps. **Confirmed by the owner 2026-12-23.** The code still has 20 inner.
 - **Each fitted to its site,** no levelled pad: under an overhang, on a riverbank, in a ruin, on a hilltop, in a wood clearing, at a bridge. The site decides the layout.
 - **Three sizes** by what the site holds, not by distance from the Spire alone.
 - No stories in them (not picked). This changes `Camps.java` and `CampBuild.java`; Solo Leveling reads camp positions from `Camps`, so the raid and self-test side must be run again after it.
@@ -437,6 +439,138 @@ Built in `Keep.java` (Hollow Crown) as one function of a column, called from `Pa
 - The Spire (Solo Leveling `SpireDesign.GRAND`) is now 150 tall, 18 in radius at the foot, on a plaza of radius 30 in the court; it was 280. Its gold is amethyst, its glass purple (`Spire.DESIGN = 4`). The dais and floor menu are unchanged.
 
 Not done in this pass: rooms are empty (no furniture, no room has a purpose yet); the corner towers' upper floors and the gatehouses' rooms have no stairs; no stair to the attic or wall walk; the old gardens and colonnade round the plinth do not fit it. Seen in the plain test client only, not with shaders, not in the whole pack.
+
+#### The descent: the pack's ending goes down (owner, 2026-12-23; design only, nothing built)
+
+Owner: "repurpose the spire menu into a basement of the citadel, that goes down and down. using the dimension feature", then "yes i love the ride idea. so once clearing the citadel, we can find the lift to a secret basement and then using the item inside that is used to 'change floors' the menu will pop up and we can then start clearing the floors". This replaces the idea of climbing the Spire. The floor rules under "The Spire" (shared progress, personal rewards, falling on a floor) stay unless changed here.
+
+**The owner's flow**
+1. Clear the Citadel.
+2. Find the hidden lift and ride it to the secret basement.
+3. Use the thing in the basement that changes floors; the menu opens.
+4. Pick a floor, ride down to it, clear it, go deeper. Floor 20, the bottom, is the ending.
+
+**Cleared for the whole server (owner, 2026-12-23):** "its like the end where when one person/ party completes it its completed for evryone and then anyone can enter the lift". This replaces the Citadel's "each falls once per hunter". `CitadelFights` still saves clears on each player, so it has to move to the world's save. Claude's default: each boss counts for everyone as it falls and does not come back.
+
+**20 floors, two custom bosses (owner, 2026-12-23):** "not 40 floors but 20. two custom bosses. and floors inbetween". This replaces the 40 floors and the four boss floors under "The Spire"; the Cataclysm bosses leave the floors. The bosses stand on floors 10 and 20 (owner: "Yes, 10 and 20"). Claude's defaults: the second is the Sovereign and the ending; monster levels still run 101 to 200, about five a floor; the 18 floors between use each of the eight landscapes about twice.
+
+**Claude's defaults, all changeable**
+- "The item" is read as a fixture in the basement (a floor dial set in the lift), used with a right click, not something carried. It replaces standing on the dais.
+- "Cleared" means all six Citadel fights, counting one causeway warden (whichever route was taken). Until then the lift stone does nothing but hint that something below is still held shut.
+- The ride is a teleport dressed as a drop: a shaft slides past while the floor is built. No physical shaft: 20 floors of 26 blocks do not fit the dimension's 384.
+- The menu lists the floors downward, floor 1 at the top and 20 at the bottom. Boss floor 10 is a landing.
+- The look goes from cellars and crypts to stranger, darker places. The open-sky landscapes (jungle, forest ruin) need a sunken version or a later slot.
+- The descent needs its own name; the text says Spire today.
+
+**Claude's suggestions (2026-12-23, asked for by the owner, not yet approved)**
+- The lift stays dead until the server's last Citadel boss falls, then wakes with a sound and a light in the hall floor.
+- The eight landscapes get visibly stranger with depth, so repeats do not drag.
+
+**Open:** the owner's word on the two environment drafts below. The four Silent Gear boss materials and Ender Guardian, Maledictus and Ignis rewards drop from today's boss floors and need a new home. Worlds that have already cleared floors above 20 need a rule.
+
+##### Step one, the full design: the lift, the basement, the dial, the menu and the ride (2026-12-23; waiting for the owner's yes, nothing built)
+
+Owner: "first of all design step one fully". Sheet: `docs/shots/hollow-crown/descent/lift-sheet.png`. The flow, the ride, the server-wide clear, the 20 floors and the boss floors are the owner's; everything else here is Claude's default.
+
+**0. Fitted to the current Citadel (0.13.0, on `mc-1.21.1`)**
+- The Citadel now has a finished vault under the hall: twelve leaning stones, two chests, one of them sealed until Maledictus falls. The owner's interior brief says to keep the vault's place and the lift stone's working, so both stay as they are. The basement goes **below** the vault, not in place of it. (An earlier draft of this step lit six grooves in the hall floor and replaced the vault; dropped.)
+
+**1. The vault wakes**
+- The lift stone in the grand hall and the way down to the vault stay as built, open to all from the start.
+- The vault's twelve stones answer the six bosses: two stones, and the dry channels in front of them, light violet for each boss that falls. A hunter who finds the vault early sees how far the server has come.
+- Before the sixth: the middle of the floor is shut. Crouching on it gives a dull thud and "Something below is held shut. N still stand."
+- When the sixth falls: a deep sound for everyone in the Citadel, one System line to everyone online ("Something under the Citadel has started to move."), and the middle of the vault's floor sinks and stays lit from then on.
+- Crouching in the sunken middle carries a hunter to the basement with a short fade and the sound of chains. A stone in the basement goes back up to the vault.
+- The Spire's dais, which Solo Leveling lays in the middle of the vault today, is no longer laid; the marker under the floor is not needed once the dial stands.
+
+**2. Cleared for the whole server**
+- The six clears move from each player (`hc_citadel_cleared`) to the world's save. A player's old clears are added to the world's when they next log in, so nothing earned is lost.
+- Each boss counts for everyone as it falls and does not come back. The route picks the causeway warden as today; any one warden counts. **Open: whether the 50-odd guarded rooms are also cleared for everyone, or stay per hunter as built.** Claude's default: they stay per hunter and are not needed for the lift.
+- **The vault's sealed chest** reads the hunter's own Maledictus clear. It moves to the world's, so it opens for everyone once he falls.
+- Hollow Crown owns the vault's floor, so nobody reaches the basement early. Operators get `/hollowcrown citadel clear|reset`.
+
+**3. The basement**
+- An eight-sided hall 45 across and about 23 high, under the vault. Its floor is 40 below the hall's (about y 80), which leaves four blocks of rock under the vault's floor; the shaft goes on down to about y 20. To check before building: that the crag's rock is solid that far down.
+- The Citadel's old admissions hall: benches, a desk with a ledger, trolleys, a few crystals up from below. Warm light, violet from the shaft.
+- The shaft is real for 60 blocks, 14 across, lit from below, with a rail. Falling in is not a death: the hunter is set back on the floor.
+- On the north wall, a dial 13 across with twenty marks and a hand. It shows the world's depth and turns while the lift moves.
+- Protected like the rest of the Citadel; no monsters spawn.
+
+**4. The car and the floor dial**
+- A round brass cage 9 across with a gate to the south, chains to winding gear overhead. Room for eight.
+- The dial stands at the back of the car: a block of its own with a model in the pack's quality, twenty studs, a hand and a violet heart. Right-click opens the menu. It replaces standing on the dais, which is no longer laid.
+
+**5. The menu**
+- A System window the size of today's (420 x 238). Left: the shaft from floor 1 down to 20, the two boss floors larger. Cleared, next, locked, elite, and a gold mark where the hunter's own first-clear reward waits. Locked floors show no family; floor 20 stays "Unknown" until reached.
+- Right: the chosen floor's picture, family and level, twist, the hunter's reward, who is in the car and who is ready, and DESCEND.
+- Opened in a car on a floor it also offers RIDE UP.
+
+**6. The ride**
+- DESCEND asks the party as today's ready check does. Then everyone standing in the car goes: a bell, "The gate is closing" for three seconds, and anyone may step out.
+- They are moved to a copy of the car in the pocket dimension. The car stands still; the shaft is drawn moving past it on each hunter's screen. Hunters can walk, look and talk. No pushing or falling, so it is safe with lag.
+- The "Loading terrain" screen between dimensions is replaced by a dark one with the lift's sound carried through (NeoForge's `RegisterDimensionTransitionScreenEvent` is there in 21.1.268; not yet tried).
+- About 12 seconds to a floor never cleared, 6 to a cleared one, and longer only if the floor is still being placed. The floor is placed a slice at a time during the ride, which the great arenas will need.
+- What passes: brick and cellar for floors 1 to 9, frost and scorched stone from 11, crystal and gaps full of stars from 16. Cleared floors go by as lit doors.
+- An option turns the moving shaft off for anyone it makes sick; they get a still car and the sound.
+
+**7. Arriving, going deeper, coming back**
+- The car stands at each floor's way in. The gate opens; monsters stay asleep until a hunter leaves the car.
+- After a clear the car's dial lights up: deeper, or up. Nobody is thrown out: today's 45-second return goes. A cleared floor closes when its last hunter has left.
+- Death, logging out and leaving work as they do today, with the basement in place of the hall.
+- **The landing on floor 10:** once the Surgeon is dead, a safe room by the lift with beds, a campfire and an ender chest.
+
+**8. The twenty floors**
+
+| Floor | Held by | Floor | Held by |
+|---|---|---|---|
+| 1 | Undead | 11 | Frost |
+| 2 | Undead | 12 | Frost |
+| 3 | Constructs | 13 | Drakes |
+| 4 | Beasts | 14 | Flame |
+| 5 | Undead, elite | 15 | Drakes, elite |
+| 6 | Constructs | 16 | Flame |
+| 7 | Beasts | 17 | Drakes |
+| 8 | Forest | 18 | Void |
+| 9 | Forest | 19 | Void |
+| **10** | **The Head Surgeon** | **20** | **The First Patient** |
+
+- Levels run from 101 to 200, a little over five a floor (floor 10 is 148).
+- First-clear XP keeps the old total of 18 levels: half a level for a floor, one for an elite, three for floor 10, five for floor 20 (that is 18: 16 floors make 8, two elites 2). Skill Runes keep their total of 7: three and four.
+- The four Silent Gear boss materials go two to each boss.
+- The landscapes are used as they are for now; sunken versions are step J5.
+- **Until the custom bosses exist, floors 10 and 20 need stand-ins to test with: the Ender Guardian and Ignis, as today.** They leave when the real ones are built.
+- Progress starts again at 0, because these are different floors. XP, runes and gear already earned stay.
+
+**9. What it touches**
+- Hollow Crown: `Lift`, `CitadelFights`, `CitadelLoot` (the sealed chest), `KeepVault` (only its middle and the light in its stones) and a new basement class. Solo Leveling: `Floors` (count, families, levels, rewards, leaving), `Pocket` (placing in slices, the ride's car), `Spire` (no dais where the dial stands), `SpireScreen`, `SpireTwists`, the HUD's Spire line, the quest book (quests on floors 10, 20, 30 and 40 become 5, 10, 15 and 20) and the self-tests.
+- The basement only appears in newly made land, so the owner's pack needs a new world for it.
+
+**10. Built in this order, each part tested before the next**
+1. The world's clears and the waking vault.
+2. The basement, the car and the dial.
+3. Twenty floors and the new menu.
+4. The ride, arriving in the car, going deeper.
+5. Quests, self-tests, a full run in the test client with two hunters.
+
+##### The two bosses (owner's pick, 2026-12-23: "Surgeon + Patient"; concept only, nothing built)
+
+Claude offered three ideas a floor; the owner took the Head Surgeon for floor 10 and the First Patient for floor 20. Not chosen: the Choir Below, the Warden of Keys, the Heart of the Citadel, Your Reflection. Names are placeholders. Concept sheets: `docs/shots/hollow-crown/descent/surgeon-sheet.png` and `patient-sheet.png`, drawn by `java tools/BossConcept.java docs/shots/hollow-crown/descent 0.7 9` (cuboid models in sixteenths of a block, so shapes and sizes can carry over to Blockbench). The owner on seeing the pictures: "that looks INSANE now draft environments for each". The looks are taken as approved; attacks, phases and story below are Claude's defaults.
+
+- **Story:** the Citadel was built to keep its king alive. The Surgeon still does that job; the king is the First Patient, who is the Sovereign.
+- **The Head Surgeon, floor 10.** About 5 blocks tall, dark coat, stained apron, brass face with one large lens, four mechanical arms from a harness: saw (wide sweep, parry), hook (pulls a hunter in), needle (slow poison, dodge), lantern (burns a patch of floor). Each arm breaks on its own and takes its attack with it. At half health he goes to the table to stitch one arm back on and can be stopped. The great lamp swings and goes out for a few seconds; he is faster in the dark.
+- **Operating theatre.** A round checkered floor 27 across, five rings of standings, wood ribs, one great lamp, table, tray, screens, drain.
+- **The First Patient, floor 20.** One: a frail king in a bed that was his throne, fed by tubes; crystals burst from the floor and cutting tubes shortens the phase. Two: a crystal knight just under 5 blocks with a blade grown from his sceptre; parry, chip the armour. Three: about 11 blocks tall, six wings, four arms, open ribs, a broken crown; the heart is open after each big attack.
+- **Throne room ward.** A pillared hall with beds down both sides, tall purple and blue windows, crystal growing through it. Between two and three it tears apart into a broken floor over a void; in three the edge crumbles inward with a warning first.
+- **References and what was taken:** Padua's anatomical theatre of 1594 (steep rings closing on one table: the shape of the standings), London's Old Operating Theatre of 1822 (standings with rails, plain wood table under one light from above), Naica's Cave of Crystals (long beams crossing at angles instead of tidy points), boss design writing (every attack announced; each phase brings something new, not bigger numbers).
+
+##### The two environments (drafts, 2026-12-23; waiting for the owner)
+
+Owner: "draft environments for each right. its okay for you to go crazy dont worry about magnitude". Sheets: `theatre-sheet.png` and `cathedral-sheet.png` in `docs/shots/hollow-crown/descent/`; the same tool draws them (`grandTheatre`, `cathedral`, `unmoored`), block by block, so the shapes can be moved into the floor builder. These replace the small theatre and ward drawn on the boss sheets. All of it is Claude's proposal.
+
+- **Floor 10, the Great Theatre:** 131 across, 107 high. Fighting floor 45 across in a channel of green fluid with four bridges; twelve rings of standings; a ring of sixteen arches with twelve specimen jars (20 tall) and four statues of the Surgeon (33 tall); a ribbed dome with clockwork, a skylight, four ceiling arms and a lamp 16 across. In the fight: ceiling arms strike in phase two, the lamp goes out, the channel burns, a jar cracks late.
+- **Floor 20, the Buried Cathedral (phases one and two):** 65 wide, 109 long, 64 high. Nave with aisles, galleries, beds on the floor and hung from the vault, crystal through the walls, a round window, the bed-throne on a stair of 14 between two statues of the crystal knight.
+- **Floor 20, the Void (phase three):** an island about 70 across with ruined bays on its rim; the great window adrift; the crystal he was fed from, as big as a moon; the Citadel upside down 128 blocks up with its lights on, tied to him by tubes. His last form grows to about 27 tall here (it was 11 on the boss sheet). Cutting tubes weakens him; when the last goes, the Citadel's lights go out.
+- **To settle when building:** the drafts use half-blocks, thin bars and shards that blocks cannot make; jars, shards, gears, ceiling arms and statues' finer parts need display entities or custom models. The crystal moon and far debris belong in the sky, not in blocks. Each arena is roughly 60,000 to 100,000 visible blocks, far over the 65 x 26 x 65 landscapes, so it must be placed in slices during the ride down and its frame rate measured. Both fit the dimension's 384 height.
 
 #### The Citadel (2026-12-22, branch `castle-1`, Hollow Crown 0.11.0, Solo Leveling 2.36.0)
 
@@ -534,7 +668,7 @@ The owner did not answer these, so each is built the way Claude proposed and is 
 |---|---|---|
 | Highest peak | y 300 | the heights in `Terrain.PEAKS` and the four body heights in `Terrain.mountain` |
 | Path winding | 7 of 10 | `Terrain.WINDING` |
-| Inner camps | not touched yet (20 today; 12 proposed) | `Camps.java`, with the camp overhaul |
+| Inner camps | 12 (owner, 2026-12-23); the code still has 20 | `Camps.java`, with the camp overhaul |
 | Autumn woods beside a green meadow | woods stay autumn | the wood's leaves in `Flora`/`Trees` |
 | The Cauldron | stays, smaller (lava lake 38 across) | `Terrain.PEAKS` entry and `RIM`/`CRATER_DEPTH` |
 | Verdant's Pillars | **dropped from 0.8.0 on** (karst towers are not alpine) | `Terrain.PILLARS = true` brings them back as they were |
@@ -585,12 +719,15 @@ Built by eleven sessions from the owner's three prompts (`docs/OVERHAUL-QUEUE.md
 
 Needs a new world: the valley's land and the castle both change.
 
+### The dark forest range (Hollow Crown 0.14.0, 2026-12-23)
+The owner: one uniform dark forest theme, custom foliage, mountains that look good without being massive. Frost, Ember, Verdant and West are gone with their snow, lava, glacier, streams and jungle. What was built, every choice and where to change it: `docs/overhaul/dark-range.md`. Next in the whole visual overhaul, in the owner's own session: the Greywaste, the fog wall and the outer camps.
+
 ### Order of work from here
-1. Mountains, step two: sharper summit ridges, scree fans under the faces, taller waterfalls where a stream meets a cliff.
+1. Mountains: done as the dark forest range (above).
 2. The meadow's ruins, and what stands along the paths.
 3. Camps: fitted to their sites, three sizes, the count the owner confirms.
 4. Phase two, the castle, after its own choices.
-Still for the owner: confirm 12 inner camps; say whether the autumn woods, the Cauldron and the Pillars stay.
+Still for the owner: say whether the autumn woods, the Cauldron and the Pillars stay.
 
 ## Claude's readings, confirmed by the owner on 2026-12-16
 These were filled in by Claude where the owner's answers left a gap or pulled two ways; the owner has confirmed them.

@@ -143,7 +143,25 @@ public final class Trees {
       // hawthorn and bush again in full green: azalea leaves alone look brown from afar
       THORN = add("green thorn", many(6, s += 10, (r, i) -> broadleaf(r, 4 + i % 3, 0.5, 0.1, 4, 0.35, 2.4, 0.3, 2.2, 0.85, Mat.OAK_WOOD, Mat.OAK_LEAVES, i % 3 == 0 ? Mat.FLOWERING_AZALEA : Mat.DARK_OAK_LEAVES, i % 3 == 0 ? 0.14 : 0.3, 0, 0.25, false)));
       GREEN_THICKET = add("green thicket", many(8, s += 10, (r, i) -> bush(r, 1.2 + i * 0.17, Mat.OAK_WOOD, i % 4 == 3 ? Mat.DARK_OAK_LEAVES : Mat.OAK_LEAVES, i % 4 == 1 ? Mat.FLOWERING_AZALEA : i % 4 == 2 ? Mat.AZALEA_LEAVES : Mat.OAK_LEAVES)));
+
+      // the dark forest range (2026-12-23), again last: weeping spruces, gnarled blackwoods, bent pines for the ledges, what
+      // has died and fallen among them, and a dark undergrowth
+      WEEPING_OLD = add("weeping spruce, old", many(5, s += 10, (r, i) -> weeping(r, 32 + i * 3, 1.5 + (i % 2) * 0.3, 8.0)));
+      WEEPING = add("weeping spruce", many(8, s += 10, (r, i) -> weeping(r, 17 + i * 2, 0.9 + (i % 3) * 0.15, 5.0 + (i % 3) * 0.5)));
+      BLACKWOOD_OLD = add("blackwood, old", many(5, s += 10, (r, i) -> broadleaf(r, 20 + i * 2, 2.4 + (i % 2) * 0.3, 0.06, 8, 0.46, 9.2, 0.3, 4.2, 0.5, Mat.DARK_OAK_WOOD, Mat.DARK_OAK_LEAVES, Mat.SPRUCE_LEAVES, 0.22, 9, 0.5, true)));
+      BLACKWOOD = add("blackwood", many(7, s += 10, (r, i) -> broadleaf(r, 12 + i, 1.2 + (i % 3) * 0.2, 0.08, 5 + i % 2, 0.5, 5.4, 0.35, 3.2, 0.55, Mat.DARK_OAK_WOOD, Mat.DARK_OAK_LEAVES, Mat.SPRUCE_LEAVES, 0.2, 5, 0.4, true)));
+      BLACKWOOD_YOUNG = add("blackwood, young", many(5, s += 10, (r, i) -> broadleaf(r, 5 + i, 0.5, 0.1, 3, 0.5, 2.6, 0.4, 2.1, 0.65, Mat.DARK_OAK_WOOD, Mat.DARK_OAK_LEAVES, Mat.SPRUCE_LEAVES, 0.2, 0, 0.3, false)));
+      BENT_PINE = add("bent pine", many(7, s += 10, (r, i) -> bent(r, 8 + i, 0.9 + (i % 2) * 0.2)));
+      BENT_PINE_SMALL = add("bent pine, small", many(5, s += 10, (r, i) -> bent(r, 4 + i % 3, 0.5)));
+      DARK_DEAD = add("dead blackwood", many(6, s += 10, (r, i) -> dead(r, 13 + i * 2, 1.3 + (i % 2) * 0.3, 5, 5.4, i % 2 == 0 ? Mat.DARK_OAK_WOOD : Mat.SPRUCE_WOOD, Mat.DARK_OAK_FENCE, i % 3 == 2, 0)));
+      SNAG_TALL = add("tall snag", many(6, s += 10, (r, i) -> dead(r, 7 + i * 2, 0.6 + (i > 2 ? 0.3 : 0), 3, 2.2, Mat.SPRUCE_WOOD, Mat.SPRUCE_FENCE, i % 2 == 0, 0)));
+      FALLEN_GIANT = add("fallen giant", many(6, s += 10, (r, i) -> giantLog(r, 9 + i, i % 2 == 0 ? Mat.DARK_OAK_LOG : Mat.SPRUCE_LOG, i % 2 == 0 ? Mat.DARK_OAK_WOOD : Mat.SPRUCE_WOOD)));
+      HOLLOW_STUMP = add("hollow stump", many(5, s += 10, (r, i) -> hollow(r, 3 + i, 2.0 + (i % 2) * 0.5, i % 2 == 0 ? Mat.DARK_OAK_WOOD : Mat.SPRUCE_WOOD)));
+      DARK_BUSH = add("dark bush", many(8, s += 10, (r, i) -> bush(r, 1.1 + i * 0.16, i % 2 == 0 ? Mat.DARK_OAK_WOOD : Mat.SPRUCE_WOOD, i % 2 == 0 ? Mat.DARK_OAK_LEAVES : Mat.SPRUCE_LEAVES, i % 3 == 0 ? Mat.AZALEA_LEAVES : Mat.SPRUCE_LEAVES)));
    }
+
+   /** The dark forest range's kinds (2026-12-23). */
+   public static final Shape[] WEEPING_OLD, WEEPING, BLACKWOOD_OLD, BLACKWOOD, BLACKWOOD_YOUNG, BENT_PINE, BENT_PINE_SMALL, DARK_DEAD, SNAG_TALL, FALLEN_GIANT, HOLLOW_STUMP, DARK_BUSH;
 
    /** The foliage pass's kinds (2026-12-23). */
    public static final Shape[] SENTINEL, ELDER, CYPRESS, DARK_SPRUCE, DARK_FIR, HAWTHORN, MEADOW_BUSH;
@@ -655,6 +673,116 @@ public final class Trees {
    }
 
    /**
+    * A weeping spruce: a tall straight trunk whose boughs bow outwards and down like wet sleeves, each trailing a curtain
+    * of needles from its spine. The whorls stand apart, so dark gaps and bare trunk show between them, and the lowest
+    * hang nearly to the ground on a young tree, high above it on an old one.
+    */
+   private static Shape weeping(Random rnd, int h, double r0, double longest) {
+      B b = new B(rnd);
+      int wood = Mat.SPRUCE_WOOD, leaf = Mat.SPRUCE_LEAVES;
+      double la = b.r() * Math.PI * 2, lean = 0.02 * b.r();
+      for (int y = -4; y <= h - 2; y++) {
+         double t = Math.max(0, y) / (double) h, off = lean * h * t * t;
+         b.disc(Math.cos(la) * off, y, Math.sin(la) * off, Math.max(0.5, r0 * (1 - 0.75 * t)) + (y >= 0 && y < 3 && r0 > 0.8 ? 0.6 - 0.2 * y : 0), wood);
+      }
+      if (r0 > 1.2) {
+         for (int k = 0; k < 6; k++) {
+            double a = k * Math.PI / 3 + (b.r() - 0.5) * 0.6, len = 2.4 + b.r() * 2.4;
+            for (double d = r0 - 0.5; d <= r0 + len; d += 0.5) {
+               int x = (int) Math.round(Math.cos(a) * d), z = (int) Math.round(Math.sin(a) * d), y = (int) Math.floor(2.4 - (d - r0 + 0.5) * 3.6 / len);
+               b.hard(x, y, z, wood);
+               b.hard(x, y - 1, z, wood);
+            }
+         }
+      }
+      int first = (int) Math.round(h * (r0 > 1.2 ? 0.3 : 0.2));
+      double az = b.r() * 6;
+      for (int y = first; y < h - 1; y += y < h * 0.62 ? (r0 > 1.2 ? 4 : 3) : 2) {
+         double f = (y - first) / (double) (h - first), t = y / (double) h, off = lean * h * t * t, cx = Math.cos(la) * off, cz = Math.sin(la) * off;
+         double len = longest * (1 - 0.8 * Math.pow(f, 0.85)) * (f < 0.12 ? 0.8 : 1);
+         int n = len > 3.4 ? 5 : 4;
+         az += 0.65 + 0.5 * b.r();
+         for (int i = 0; i < n; i++) {
+            double a = az + i * Math.PI * 2 / n + (b.r() - 0.5) * 0.5, l = len * (0.75 + 0.4 * b.r()), px = -Math.sin(a), pz = Math.cos(a);
+            for (double d = 0.5; d <= l; d += 0.5) {
+               // out and a little up, then bowing down
+               double k = d / l, yy = y + 1.1 * Math.sin(k * Math.PI * 0.75) - 0.6 * l * k * k;
+               int x = (int) Math.round(cx + Math.cos(a) * d), z = (int) Math.round(cz + Math.sin(a) * d), iy = (int) Math.round(yy);
+               if (k < 0.55 && l > 2.6) {
+                  b.hard(x, iy, z, wood);
+                  b.soft(x, iy + 1, z, leaf);
+               } else {
+                  b.soft(x, iy, z, leaf);
+               }
+               double wide = (1 - Math.abs(k - 0.55)) * 1.25;
+               for (int side = -1; side <= 1; side += 2) {
+                  int sx = (int) Math.round(cx + Math.cos(a) * d + px * side * wide), sz = (int) Math.round(cz + Math.sin(a) * d + pz * side * wide);
+                  b.soft(sx, iy, sz, leaf);
+                  if (b.r() < 0.4) {
+                     b.soft(sx, iy - 1, sz, leaf);
+                  }
+               }
+               // the curtain, longest past the middle of the bough
+               if (k > 0.5 && b.r() < 0.8) {
+                  int hang = 1 + (int) (b.r() * (l > 3 ? 3.2 : 1.8));
+                  for (int j = 1; j <= hang; j++) {
+                     b.soft(x, iy - j, z, leaf);
+                  }
+               }
+            }
+         }
+         for (int dx = -1; dx <= 1; dx++) {
+            for (int dz = -1; dz <= 1; dz++) {
+               if (Math.abs(dx) + Math.abs(dz) == 1 && f > 0.6) {
+                  b.soft((int) Math.round(cx) + dx, y + 1, (int) Math.round(cz) + dz, leaf);
+               }
+            }
+         }
+      }
+      double off = lean * h;
+      int tx = (int) Math.round(Math.cos(la) * off), tz = (int) Math.round(Math.sin(la) * off);
+      for (int y = h - 4; y <= h + 2; y++) {
+         b.soft(tx, y, tz, leaf);
+         if (y < h) {
+            b.soft(tx + 1, y, tz, leaf);
+            b.soft(tx - 1, y, tz, leaf);
+            b.soft(tx, y, tz + 1, leaf);
+            b.soft(tx, y, tz - 1, leaf);
+         }
+      }
+      return new Shape(b, false);
+   }
+
+   /** A pine bent by the wind on its ledge: a trunk that leans out, turns back on itself, and holds a few flat dark pads. */
+   private static Shape bent(Random rnd, int h, double r0) {
+      B b = new B(rnd);
+      int wood = Mat.SPRUCE_WOOD, leaf = Mat.SPRUCE_LEAVES;
+      double a = b.r() * Math.PI * 2, out = h * (0.35 + 0.2 * b.r());
+      double[] tx = new double[h + 1], tz = new double[h + 1];
+      for (int y = 0; y <= h; y++) {
+         double t = y / (double) h, d = out * Math.sin(t * Math.PI * 0.62), side = 0.16 * h * Math.sin(t * Math.PI * 1.7);
+         tx[y] = Math.cos(a) * d - Math.sin(a) * side;
+         tz[y] = Math.sin(a) * d + Math.cos(a) * side;
+         if (y > 0) {
+            b.limb(tx[y - 1], y - 1, tz[y - 1], tx[y], y, tz[y], Math.max(0.5, r0 * (1 - 0.5 * t)), Math.max(0.5, r0 * (1 - 0.5 * t)), wood);
+         }
+      }
+      for (int y = -1; y >= -4; y--) {
+         b.disc(0, y, 0, Math.max(0.5, r0), wood);
+      }
+      int pads = h > 6 ? 4 : 2;
+      for (int i = 0; i < pads; i++) {
+         int y = Math.min(h, (int) Math.round(h * (0.5 + 0.42 * i / Math.max(1, pads - 1))));
+         double az = a + i * 2.4 + b.r() * 0.6, l = (0.22 * h + 1) * (1.1 - 0.12 * i);
+         double ex = tx[y] + Math.cos(az) * l, ez = tz[y] + Math.sin(az) * l;
+         b.limb(tx[y], y, tz[y], ex, y + 0.6, ez, 0.5, 0.5, wood);
+         b.cluster(ex, y + 1, ez, 1.5 + 0.11 * h, 1.1, leaf, leaf, 0);
+      }
+      b.cluster(tx[h], h + 0.8, tz[h], 1.7 + 0.12 * h, 1.3, leaf, leaf, 0);
+      return new Shape(b, false);
+   }
+
+   /**
     * An avenue cypress: one dark flame of foliage on a hidden trunk, narrow at the foot, widest a third of the way
     * up and drawn out to a point, its surface twisting so light and shadow run up it.
     */
@@ -837,6 +965,81 @@ public final class Trees {
          b.soft(rnd.nextInt(len) - len / 2, 0, -1, Mat.BROWN_MUSHROOM);
       }
       return new Shape(b, true);
+   }
+
+   /** A giant that fell long ago: a trunk three thick, moss over its back, fern and mushrooms along it, its root plate standing at one end. */
+   private static Shape giantLog(Random rnd, int len, int log, int wood) {
+      B b = new B(rnd);
+      int from = -len / 2, broken = from + len * 2 / 3;
+      for (int i = from; i < from + len; i++) {
+         if (i == broken) {
+            continue;
+         }
+         boolean thin = i > broken;
+         for (int z = -1; z <= 1; z++) {
+            for (int y = 0; y <= (thin ? 1 : 2); y++) {
+               if ((thin ? z == 1 || y == 1 && z == -1 : z != 0 && y == 2) || !thin && z == 0 && y == 1 && (i == broken - 1 || i == broken - 2)) {
+                  continue;
+               }
+               b.hard(i, y, z, Mat.of(log, Mat.AXIS_X));
+            }
+         }
+         int top = thin ? 2 : 3;
+         double u = b.r();
+         b.soft(i, top, 0, u < 0.62 ? Mat.MOSS_CARPET : u < 0.7 ? Mat.BROWN_MUSHROOM : Mat.AIR);
+         if (!thin && b.r() < 0.5) {
+            b.soft(i, 2, b.r() < 0.5 ? 1 : -1, Mat.MOSS_CARPET);
+         }
+      }
+      b.vox.values().removeIf(m -> m == Mat.AIR);
+      for (int k = 0; k < 9; k++) {
+         double a = k * Math.PI * 2 / 9 + b.r() * 0.4, l = 1.6 + b.r() * 1.7;
+         for (double d = 0; d <= l; d += 0.5) {
+            int y = (int) Math.round(1 + Math.sin(a) * d);
+            if (y >= 0) {
+               b.hard(from - 1, y, (int) Math.round(Math.cos(a) * d), wood);
+            }
+         }
+      }
+      return new Shape(b, true);
+   }
+
+   /** What is left of an ancient tree: a hollow ring of trunk, splintered to different heights, open on one side, moss inside. */
+   private static Shape hollow(Random rnd, int h, double r0, int wood) {
+      B b = new B(rnd);
+      double open = b.r() * Math.PI * 2, wave = b.r() * 6;
+      int n = (int) Math.ceil(r0) + 1;
+      for (int x = -n; x <= n; x++) {
+         for (int z = -n; z <= n; z++) {
+            double d = Math.sqrt(x * x + z * z), a = Math.atan2(z, x), gap = Math.abs(Math.atan2(Math.sin(a - open), Math.cos(a - open)));
+            if (d > r0 + 0.35) {
+               continue;
+            }
+            for (int y = -4; y < 0; y++) {
+               b.hard(x, y, z, wood);
+            }
+            if (d < r0 - 0.75) {
+               b.soft(x, 0, z, b.r() < 0.5 ? Mat.MOSS_CARPET : b.r() < 0.5 ? Mat.BROWN_MUSHROOM : Mat.FERN);
+               continue;
+            }
+            int top = gap < 0.55 ? 0 : (int) Math.round(h * (0.62 + 0.38 * Math.sin(a * 2 + wave)) + b.r() * 1.4);
+            for (int y = 0; y < top; y++) {
+               b.hard(x, y, z, wood);
+            }
+            if (top > 0 && b.r() < 0.4) {
+               b.soft(x, top, z, Mat.MOSS_CARPET);
+            }
+         }
+      }
+      for (int k = 0; k < 5; k++) {
+         double a = open + 0.9 + k * 1.1, l = 1.8 + b.r() * 1.6;
+         for (double d = r0; d <= r0 + l; d += 0.5) {
+            int x = (int) Math.round(Math.cos(a) * d), z = (int) Math.round(Math.sin(a) * d), y = (int) Math.floor(1.6 - (d - r0) * 2.6 / l);
+            b.hard(x, y, z, wood);
+            b.hard(x, y - 1, z, wood);
+         }
+      }
+      return new Shape(b, false);
    }
 
    private static Shape stump(Random rnd, int h, int log, int wood, boolean mossy) {

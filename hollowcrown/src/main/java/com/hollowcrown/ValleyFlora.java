@@ -10,7 +10,7 @@ import java.util.List;
  *
  * Four layers, the tallest first: the giants; the canopy; smaller trees and thickets; undergrowth, saplings, stumps
  * and stones. A layer keeps its distance from the ones before it, so crowns lean into each other but trunks never do.
- * Nothing here ever touches a locked column: near the mountains the old layout (Flora) still stands.
+ * At the mountains' foot the dark forest takes over (RangeFlora).
  */
 final class ValleyFlora {
    private static final int[] ROCK = {Mat.STONE, Mat.MOSSY_COBBLE, Mat.ANDESITE, Mat.MOSS_CARPET};
@@ -103,16 +103,12 @@ final class ValleyFlora {
                continue;
             }
             double r = Math.sqrt((double) x * x + (double) z * z);
-            if (r > 948 || Valley.locked(x, z)) {
+            if (r > 948 || RangeFlora.owns(x, z, r)) {
                continue;
             }
             double crag = r > 260 ? 99 : Valley.crag(x, z);
             if (crag < 36) {
                continue; // owner 2026-12-22: no trees at the crag's base
-            }
-            boolean foot = r > 625 && Valley.edge(x, z) < 0.07;
-            if (foot && Terrain.shore(x, z) > 9) {
-               continue; // the old layout stands here; only the dry stream beds are dressed anew
             }
             boolean close = false;
             for (int b = 0; b < layer && !close; b++) {

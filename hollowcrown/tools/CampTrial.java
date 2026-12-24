@@ -25,21 +25,33 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 /**
- * Takes the valley's camps for real, Solo Leveling and Hollow Crown together: comes near the first one, answers yes to
- * the System's question, checks that a walker gets from the road to the waygate, kills the garrison, sees the camp
+ * Takes the camps for real, Solo Leveling and Hollow Crown together: comes near the first one, answers yes to
+ * the System's question, checks that a walker gets from the road to the waygate, that the garrison is whole and stands at the
+ * places the camp names for it (CampBuild.spots), kills it, sees the camp
  * secured, travels by the camp map's own rule to the next held camp inward, goes on foot to the next route, and when all
  * are secured travels to every one of them. Then it opens the ten wayside chests. What is wrong is noted and the round goes on, so one run shows everything. Not part of the
  * mod. hollowcrown/tools/camp-trial.sh copies it in, runs it in a light test game and takes it out again.
  */
 @EventBusSubscriber(modid = HollowCrown.MODID)
 public final class CampTrial {
-   /** The camps in the order they are taken: the environment's TRIAL_CAMPS, or the northern, eastern and southern ones. */
-   private static final String[] ROUND = (System.getenv("TRIAL_CAMPS") == null ? "frost-mouth,frost-gate,ember-mouth,ember-gate,verdant-mouth,verdant-gate" : System.getenv("TRIAL_CAMPS")).split(",");
+   /** The camps in the order they are taken: the environment's TRIAL_CAMPS ("all" for the twenty, each road inward and then the edge camps between), or the valley's northern, eastern and southern ones. */
+   private static final String[] ROUND = round(System.getenv("TRIAL_CAMPS"));
    /** Where ValleyWayside sets its chests. */
    private static final int[][] CHESTS = {{-275, 307}, {-298, -390}, {-396, -672}, {-580, -488}, {210, -628}, {314, -629}, {597, 153}, {457, 367}, {145, 688}, {-472, 612}};
    private static final List<String> WRONG = new ArrayList<>();
    private static int t, step, at, chest;
    private static int camp;
+
+   private static String[] round(String asked) {
+      if (asked == null) {
+         return "frost-mouth,frost-gate,ember-mouth,ember-gate,verdant-mouth,verdant-gate".split(",");
+      }
+      if (!asked.equals("all")) {
+         return asked.split(",");
+      }
+      // by road, the ones without a road last; along a road from the fog inward
+      return Camps.ALL.stream().sorted(java.util.Comparator.comparingInt((Camps.Camp c) -> c.route() < 0 ? 9 : c.route()).thenComparingDouble(c -> -Math.hypot(c.x(), c.z()))).map(Camps.Camp::name).toArray(String[]::new);
+   }
 
    private static void log(String s, Object... a) {
       HollowCrown.LOG.info("[camp trial] " + String.format(s, a));
@@ -171,6 +183,7 @@ public final class CampTrial {
             }
             if (t == 1 && fight != null) {
                standing(level, c, mobs(fight), "as they rise");
+               places(level, c, here, mobs(fight));
             }
             if (t == 40) {
                if (fight == null) {
@@ -221,7 +234,7 @@ public final class CampTrial {
                   travel(player, to, false);
                   step = at < ROUND.length * 2 - 1 ? 4 : 5;
                   t = step == 4 ? 1 : 0;
-               } else if (Camps.ALL.get(index(to)).route() == c.route()) { // the map opens a held camp only to the next one inward
+               } else if (next(level, here) == index(to)) { // the map opens a held camp only to the next one inward
                   travel(player, to, true);
                   step = 1;
                } else {
@@ -256,6 +269,43 @@ public final class CampTrial {
       }
       camp = to;
       next();
+   }
+
+   /** The held camp the map opens from here, as Solo Leveling reckons it, or -1. */
+   private static int next(ServerLevel level, Object from) throws Exception {
+      Object store = call("store", new Class<?>[] {ServerLevel.class}, level);
+      Object to = call("nextHeld", new Class<?>[] {store.getClass(), from.getClass()}, store, from);
+      return to == null ? -1 : (int) to.getClass().getMethod("index").invoke(to);
+   }
+
+   /** The garrison has its full number, and stands where the camp says. A monster too big for its place goes to the rings, which is no fault. */
+   private static void places(ServerLevel level, Camps.Camp c, Object site, List<UUID> mobs) throws Exception {
+      int due = (int) call("garrison", new Class<?>[] {String.class}, c.name()) + 1;
+      if (mobs.size() != due) {
+         wrong("%s: %d monsters rose, not %d", c.name(), mobs.size(), due);
+      }
+      double[][] spots = CampBuild.spots(camp), read = (double[][]) call("places", new Class<?>[] {site.getClass()}, site);
+      if (spots == null) {
+         log("%s: names no places, its garrison stands in rings", c.name());
+         return;
+      }
+      if (!java.util.Arrays.deepEquals(spots, read)) {
+         wrong("%s: Solo Leveling did not take the camp's places", c.name());
+      }
+      int there = 0, all = Math.min(spots.length, mobs.size());
+      StringBuilder off = new StringBuilder();
+      for (int i = 0; i < all; i++) {
+         Entity e = level.getEntity(mobs.get(i));
+         if (e != null && Math.hypot(e.getX() - spots[i][0], e.getZ() - spots[i][1]) < 1.5) {
+            there++;
+         } else {
+            off.append(String.format(" %d (%s)", i, e == null ? "gone" : e.getType().toShortString()));
+         }
+      }
+      log("%s: %d of %d at their own places%s", c.name(), there, all, off.isEmpty() ? "" : ", not:" + off);
+      if (there * 2 < all) {
+         wrong("%s: only %d of %d at their own places", c.name(), there, all);
+      }
    }
 
    private static void standing(ServerLevel level, Camps.Camp c, List<UUID> mobs, String when) {
@@ -381,7 +431,8 @@ level.getBlockState(pos).useWithoutItem(level, player, new net.minecraft.world.p
    /** A zombie looks for a way on foot from outside the entrance to the hearth, and from the hearth to the back of the camp. */
    private static void walk(ServerLevel level, Camps.Camp c) {
       int[] f = CampBuild.front(camp);
-      int x = c.x() + f[0] * 27, z = c.z() + f[1] * 27;
+      int out = c.size().reach + 7; // past the build: 24 at an edge camp, 30 at a foot camp, 27 in the valley
+      int x = c.x() + f[0] * out, z = c.z() + f[1] * out;
       BlockPos start = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, new BlockPos(x, 0, z));
       Zombie zombie = new Zombie(EntityType.ZOMBIE, level);
       zombie.moveTo(start.getX() + 0.5, start.getY(), start.getZ() + 0.5, 0, 0);

@@ -58,15 +58,15 @@ public final class Proof {
          new Site("far-2", 12000, -12000, false),
          new Site("blend-band", 3060, 0, false),
          new Site("greywaste", 2300, 300, true),
-         new Site("frost", 0, -1150, true),
-         new Site("ember", 1150, 0, true),
-         new Site("verdant", 0, 1150, true),
+         new Site("range-north", 0, -1150, true),
+         new Site("range-east", 1150, 0, true),
+         new Site("range-south", 0, 1150, true),
          new Site("falls-low", 240, 928, true), // Verdant's falls: the plunge pool and the lower steps
          new Site("falls-high", 240, 1024, true), // the upper steps and the spring
-         new Site("royal-pass", -1150, 0, true),
+         new Site("range-pass", -1150, 0, true),
          new Site("valley", 500, 200, true),
          new Site("camp-verdant-mouth", -32, 896, true), // the first built camp (CampBuild)
-                  campSite("frost-edge"), campSite("ember-waste"), campSite("frost-mid"), campSite("ember-mid"), campSite("pass-gate"), // one of each size, the steep ones
+                  campSite("frost-edge"), campSite("ember-foot"), campSite("pass-frost-edge"), campSite("pass-gate"), // one of each size, the steep ones
          new Site("palace", 150, 150, true),
          // the Citadel in quarters, and its causeway (128 by 128 each)
          new Site("citadel-nw", -128, -96, true), new Site("citadel-ne", 0, -96, true),

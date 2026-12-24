@@ -69,13 +69,13 @@ The owner answered two quizzes and a form after seeing section F's result. Their
 - [x] **Checks on 0.7.0:** `:hollowcrown:build` passes; `runProofServer` seeds 1 and 2 identical at all 16 region sites, falls 1203 of 1203 water columns wet; no route runs into a lake; the Cauldron's lava is held in. Pictures in `docs/shots/hollow-crown/mm-round2/`. Not run: Solo Leveling self-tests (camps moved), the whole pack.
 - [x] **G0. Recorded** the owner's words and picks; research done and written up with links.
 - [x] **G1. Size: the owner picked C** (2026-12-22, "go with the wider valley and lower mountains"): highest peak y 300, range 550 deep, valley 950 wide. Built.
-- [~] **G2. Form defaults:** peak y 300 and winding 7 of 10 are built as they stood (change `Terrain.WINDING` for more or less). **Still to confirm: 12 inner camps** (20 today, untouched).
+- [~] **G2. Form defaults:** peak y 300 and winding 7 of 10 are built as they stood (change `Terrain.WINDING` for more or less). **Owner 2026-12-23: "Yes, twelve" inner camps** (20 in the code today; see G8).
 - [~] **G3. Claude's defaults awaiting the owner's word (table in `docs/HOLLOW_CROWN.md`): woods stay autumn, Cauldron stays smaller, Pillars dropped (`Terrain.PILLARS = true` restores them); owner still to answer:** do the autumn woods stay beside a green meadow; does the Cauldron stay (proposed: smaller); do Verdant's Pillars stay (proposed: dropped). **Owner 2026-12-23: "all green no more gold stuff", so the autumn woods turn green in the queued valley job.**
 - [x] **G4. Meadow (built; ruins are G7):** lush green, density 9 of 10, wildflower patches, small streams, ponds with reeds and lilies, rolling ground; no lone giant trees. (Overrides W4, W6, W7.) **Owner 2026-12-23: no water in the valley any more; lakes, rivers, streams and ponds go in the queued valley job.**
 - [~] **G5. Paths (built: winding, both surfaces, plain timber bridges; not yet: signposts, milestones, lanterns, side trails, lookouts):** all winding; a soft dirt trail in the meadow, a broken old stone road in the Greywaste and near the palace; bridges, signposts and milestones, lanterns or braziers, side trails to secrets, lookout points.
 - [x] **G6. Mountains (0.8.0: size C, one alpine look with Ember and Verdant toned down, strata ledges, five mountain streams, overhang shelters, boulder fields; a second pass for summit ridges and scree is optional):** alpine in all four regions, regions toned down; streams and waterfalls, forested lower slopes, strata and mixed stone, caves and overhangs, boulder fields and scree; no alpine lakes, no ruins. (Overrides M1, M4 to M7.)
 - [x] **Dropped by the owner 2026-12-23 ("landmarks scrap"; `docs/MEADOW_VALLEY_BRIEF.md`). G7. Meadow ruins:** standing stones and shrines, old farmsteads and wells, broken bridges, statues of the old kingdom, overgrown watchtowers; no fallen walls and arches.
-- [ ] **G8. Camps:** different layouts fitted to the land (overhang, riverbank, ruin, hilltop), different sizes; no stories.
+- [~] **G8. Camps:** different layouts fitted to the land (overhang, riverbank, ruin, hilltop), different sizes; no stories. **Owner 2026-12-23: 12 inner camps, so 20 in all with the 8 edge camps.** Kept on each route: foot, mouth, gate. Dropped: waste (r 2200) and mid (r 1225). **Built 2026-12-24 on branch `outer-lands`: 20 camps, the 12 outside the valley each with its own design (`docs/overhaul/outer/camp-*.md`), quest and milestone at 20, camps saved by name. Not tested in the game. Needs a new world.**
 - [ ] **G9. Phase two, the palace as a dark medieval castle:** much taller walls, uneven grounds, bosses on the way to the Spire. Proposal and five choices for the owner are in the design doc; nothing is built until they choose. Bosses original. **Owner's picks 2026-12-22:** three fights a run; bosses chosen from the pack's mods (list to propose); each falls once per hunter; the castle replaces the palace entirely; gate camps stay outside the gatehouses (default, not asked). This work is in the lead session. **2026-12-22: the owner replaced the plan with their own design, the Citadel (a Gothic medical castle on a crag; curtain wall switched off, files kept). Shell and furnished rooms are built on `castle-1` (Hollow Crown 0.11.0, Solo Leveling 2.36.0), seen in the plain test client; fights, loot, doors and the meadow upgrade are still to do. Choices: `docs/HOLLOW_CROWN.md`, "The Citadel".**
 
 ## H. Hollow Crown foliage pass (2026-12-23, branch `claude/crown-mountains-meadow-996490`, Hollow Crown 0.12.0)
@@ -103,3 +103,33 @@ The owner: "divide the work amoung as many sessions using opus 5.6 as needed and
 - [x] **I4. Meadow and valley** (`docs/MEADOW_VALLEY_BRIEF.md`): all green, no water, no ring road; choices in `docs/overhaul/valley-land.md`, `valley-paths.md`. Finishes G5's signposts, milestones, lanterns, side trails and lookouts in the valley.
 - [ ] **I5. An endgame dungeon** (owner, 2026-12-23: "SG expansion loot and endgame gear, not cheap loot", "extremely difficult"): Silent Gear Expansion materials of grade B to S and finished gear in every castle chest, a fixed climb of monster levels to 100 (`docs/GEAR.md`, last section), about 46 more chests, about 14 more guarded rooms. No spawner blocks: they would refill cleared rooms (builder's choice). Valley chests stay at ten.
 - [ ] **I6. Harder monsters** (owner, 2026-12-23): one-hit stagger, a steep climb past level 50 with a jump every 25, a defence stat and the Guardbreaker enchantment (`docs/balance/README.md`, last section). Numbers are first guesses from the measuring run, to change once played.
+
+## J. The descent: the pack's ending under the Citadel (owner, 2026-12-23)
+Design and defaults: `docs/HOLLOW_CROWN.md`, "The descent". Nothing built yet. **J1 to J4 are "step one", designed in full 2026-12-23 (sheet `docs/shots/hollow-crown/descent/lift-sheet.png`); waiting for the owner's yes to build.**
+- [ ] **J1. Lift opens on a cleared Citadel:** one clear by anyone opens it for the whole server (owner); move `CitadelFights` clears from the player to the world's save, keeping clears already earned; the vault's twelve stones light two by two as the bosses fall.
+- [ ] **J2. Basement and floor dial:** a new hall below the finished vault (which stays); right click on the dial opens the floor menu, in place of the dais.
+- [ ] **J3. Menu turned downward:** 20 floors, floor 1 at the top, 20 at the bottom, the floor 10 landing marked; Spire wording replaced once the descent has a name.
+- [ ] **J4. The ride:** the shaft sliding past while the floor is built, down and back up.
+- [ ] **J5. Floors that suit the depth:** landscapes reordered, sunken versions of the open-sky ones.
+- [ ] **J6. 20 floors and the floor 10 boss (owner):** cut 40 floors to 20, take the Cataclysm bosses off the floors, build the Head Surgeon (look approved) and the Great Theatre (draft, waiting for the owner); rehome the four Silent Gear boss materials.
+- [ ] **J7. The First Patient (the Sovereign),** the second custom boss (look approved), with the Buried Cathedral and the Void (drafts, waiting for the owner), on floor 20 (already planned as its own build).
+
+## K. The dark forest range (2026-12-23, branch `claude/dark-forest-range`, Hollow Crown 0.14.0)
+The owner: "lets do a mountain overhaul. i dont want it insanely massive just having aesthetic mountains with a uniform dark forest theme with all custom foliage and stuff is more then enough". Choices R1 to R7, each with the place to change it, stand in `docs/overhaul/dark-range.md`. (Section J, the descent, is on branch `castle-1`.)
+- [x] **K1. One range** in place of Frost, Ember, Verdant and West: lower, twelve broken peaks, low saddles, the four ways in kept.
+- [x] **K2. Custom dark forest:** twelve new kinds of tree, stump, fallen trunk and bush; undergrowth and glades; dying forest into the ash; blended into the green valley.
+- [x] **K3. Falls** in an open gully; everything else dry.
+- [x] **K4. Camps** on the range in one dark timber and slate style.
+- [ ] **K4b. Last test runs:** seed 2 on the final code, in-game pictures of the final ground, whole pack with shaders and frame rates.
+- [ ] **K5. For the owner:** look at the pictures; keep or drop the falls (R3) and the little snow (R2); new shown names for the Frost, Ember and Verdant camps (R7); a yes to merge, and later to install with a new world.
+
+## L. The outer lands (2026-12-23 and 24, branch `outer-lands`, Hollow Crown 0.15.0, Solo Leveling 2.38.0)
+The owner: "fix anythign you dont like about the prompt WITHOUT losing design detail then divide tasks into sessions as needed ... then merge it all and THEN test and bug fix". Spec: `docs/overhaul/OUTER_LANDS_SPEC.md`. Each part's choices, each with the place to change it, stand on its page in `docs/overhaul/outer/`.
+- [x] **L1. The Greywaste's land:** six kinds of land, ground, dead plants, four roads with signs.
+- [x] **L2. Places:** four landmarks, ten ruins, five ways down, three rifts, small finds, chests, guards and a wandering boss.
+- [x] **L3. The air:** haze, ash fall, storms, clear spells.
+- [x] **L4. Fog wall:** new face, new opening, the storm inside, sound. Its rules are unchanged.
+- [x] **L5. Twelve outer camps** (see G8).
+- [x] **L6. Merged:** 21 branches and the dark forest range, in one tree that compiles.
+- [ ] **L7. The test round:** `docs/overhaul/outer/TESTS.md`. Held until the owner allows testing. No frame-rate checks (owner).
+- [ ] **L8. For the owner:** look at it, a yes to merge into `mc-1.21.1`, a yes to install (quest folder and new world with it).

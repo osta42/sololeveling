@@ -52,7 +52,7 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
- * The Hollow Crown's 28 camps (docs/HOLLOW_CROWN.md, "Camps and travel" and "Death"). Where they stand is Hollow
+ * The Hollow Crown's 20 camps (docs/HOLLOW_CROWN.md, "Camps and travel" and "Death"). Where they stand is Hollow
  * Crown's ({@code com.hollowcrown.Camps}), read by reflection so neither mod needs the other; without Hollow Crown
  * there are no camps and nothing here does anything.
  *
@@ -189,6 +189,16 @@ public final class Camps {
       return index >= 0 && index < all.size() ? all.get(index) : null;
    }
 
+   /** The camp of this name, or null. */
+   static Site named(String name) {
+      for (Site site : sites()) {
+         if (site.name.equals(name)) {
+            return site;
+         }
+      }
+      return null;
+   }
+
    /** The nearest camp within {@code reach} blocks (across the ground), or null. */
    public static Site near(double x, double z, double reach) {
       Site best = null;
@@ -210,19 +220,16 @@ public final class Camps {
       return entity.level().dimension() == Level.OVERWORLD && site.distanceTo(entity.getX(), entity.getZ()) <= RADIUS;
    }
 
-   /** Garrison size by how far in the camp stands: about 8 at the edge, 20 at the palace gates (8 and 20 locked; the steps between are placeholders). */
+   /**
+    * Garrison size by how far in the camp stands: about 8 at the edge, 20 at the palace gates (8 and 20 locked; the steps
+    * between are placeholders). Hollow Crown names 9 guards' places at an edge camp and 13 at a foot camp: these and the elite.
+    */
    public static int garrison(String name) {
       if (name.endsWith("-edge")) {
          return 8;
       }
-      if (name.endsWith("-waste")) {
-         return 10;
-      }
       if (name.endsWith("-foot")) {
          return 12;
-      }
-      if (name.endsWith("-mid")) {
-         return 15;
       }
       if (name.endsWith("-mouth")) {
          return 18;
@@ -248,11 +255,27 @@ public final class Camps {
 
    // ---------------------------------------------------------------- saved with the world
 
-   /** Each camp's state, and the blocks players have placed in secured camps. */
+   /**
+    * The camps by their place in the list up to Solo Leveling 2.37.0, when there were 28 and they were saved by that number.
+    * Only to read such a world: -waste and -mid are gone, and the rest have other numbers now.
+    */
+   private static final String[] OLD_ORDER = {
+      "pass-edge", "pass-frost-edge", "pass-waste", "pass-foot", "pass-mid", "pass-mouth", "pass-gate",
+      "frost-edge", "frost-ember-edge", "frost-waste", "frost-foot", "frost-mid", "frost-mouth", "frost-gate",
+      "ember-edge", "ember-verdant-edge", "ember-waste", "ember-foot", "ember-mid", "ember-mouth", "ember-gate",
+      "verdant-edge", "verdant-pass-edge", "verdant-waste", "verdant-foot", "verdant-mid", "verdant-mouth", "verdant-gate"
+   };
+
+   /**
+    * Each camp's state, and the blocks players have placed in secured camps. By index while the game runs, by name in the
+    * file, so that a change in Hollow Crown's list never gives one camp's state to another.
+    */
    static final class Store extends SavedData {
       static final SavedData.Factory<Store> TYPE = new SavedData.Factory<>(Store::new, (tag, registries) -> load(tag));
       final Map<Integer, CompoundTag> camps = new HashMap<>();
       final Map<Integer, Set<Long>> placed = new HashMap<>();
+      /** What the file holds for camps this game does not have (gone, or Hollow Crown is missing): kept and written back as it was. */
+      final Map<String, CompoundTag> unknown = new HashMap<>();
 
       CompoundTag camp(int index) {
          return this.camps.computeIfAbsent(index, i -> new CompoundTag());
@@ -260,15 +283,20 @@ public final class Camps {
 
       @Override
       public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
+         this.unknown.forEach((name, c) -> tag.put(name, c.copy()));
          Set<Integer> all = new HashSet<>(this.camps.keySet());
          all.addAll(this.placed.keySet());
          for (int index : all) {
+            Site site = site(index);
+            if (site == null) {
+               continue;
+            }
             CompoundTag c = this.camps.getOrDefault(index, new CompoundTag()).copy();
             Set<Long> blocks = this.placed.get(index);
             if (blocks != null && !blocks.isEmpty()) {
                c.putLongArray("placed", blocks.stream().mapToLong(Long::longValue).toArray());
             }
-            tag.put(Integer.toString(index), c);
+            tag.put(site.name, c);
          }
          return tag;
       }
@@ -276,13 +304,21 @@ public final class Camps {
       static Store load(CompoundTag tag) {
          Store store = new Store();
          for (String key : tag.getAllKeys()) {
-            int index;
-            try {
-               index = Integer.parseInt(key);
-            } catch (NumberFormatException e) {
+            CompoundTag c = tag.getCompound(key).copy();
+            String name = key;
+            if (key.matches("\\d{1,9}")) { // a world from before 20 camps
+               int old = Integer.parseInt(key);
+               if (old >= OLD_ORDER.length) {
+                  continue;
+               }
+               name = OLD_ORDER[old];
+            }
+            Site site = named(name);
+            if (site == null) {
+               store.unknown.put(name, c);
                continue;
             }
-            CompoundTag c = tag.getCompound(key).copy();
+            int index = site.index;
             Set<Long> blocks = new HashSet<>();
             for (long pos : c.getLongArray("placed")) {
                blocks.add(pos);
@@ -470,14 +506,14 @@ public final class Camps {
       return true;
    }
 
-   /** Hollow Crown's CampBuild, read by reflection like the camps: index 0 dress(level, camp, family), 1 secure(level, camp). */
-   private static final int BUILD_DRESS = 0, BUILD_SECURE = 1;
+   /** Hollow Crown's CampBuild, read by reflection like the camps: index 0 dress(level, camp, family), 1 secure(level, camp), 2 spots(camp). */
+   private static final int BUILD_DRESS = 0, BUILD_SECURE = 1, BUILD_SPOTS = 2;
    private static java.lang.reflect.Method[] build;
 
-   /** Calls the camp's look in Hollow Crown. False when Hollow Crown is absent or the camp has no build yet. */
-   static boolean look(int which, Object... args) {
+   /** One of those methods, or null when Hollow Crown is absent or older than the method. */
+   private static java.lang.reflect.Method build(int which) {
       if (build == null) {
-         build = new java.lang.reflect.Method[2];
+         build = new java.lang.reflect.Method[3];
          if (ModList.get() != null && ModList.get().isLoaded("hollow_crown")) {
             try {
                Class<?> k = Class.forName("com.hollowcrown.CampBuild");
@@ -486,9 +522,19 @@ public final class Camps {
             } catch (ReflectiveOperationException | RuntimeException e) {
                LOG.warn("Hollow Crown's camp builds could not be read, so camps keep their plain look: {}", e.toString());
             }
+            try {
+               build[BUILD_SPOTS] = Class.forName("com.hollowcrown.CampBuild").getMethod("spots", int.class);
+            } catch (ReflectiveOperationException | RuntimeException e) {
+               LOG.info("[solo_leveling] This Hollow Crown names no places for its camps' guards: they stand in rings");
+            }
          }
       }
-      java.lang.reflect.Method method = build[which];
+      return build[which];
+   }
+
+   /** Calls the camp's look in Hollow Crown. False when Hollow Crown is absent or the camp has no build yet. */
+   static boolean look(int which, Object... args) {
+      java.lang.reflect.Method method = build(which);
       if (method == null) {
          return false;
       }
@@ -500,15 +546,51 @@ public final class Camps {
       }
    }
 
+   /** Each camp's own places for its guards (x, z, the elite's first), asked of Hollow Crown once; empty for a camp without. */
+   private static final Map<Integer, double[][]> PLACES = new HashMap<>();
+   /** Who is asked. The self-test sets its own. */
+   static java.util.function.IntFunction<double[][]> placesOf = Camps::readPlaces;
+
+   private static double[][] readPlaces(int index) {
+      java.lang.reflect.Method method = build(BUILD_SPOTS);
+      if (method == null) {
+         return null;
+      }
+      try {
+         return (double[][])method.invoke(null, index);
+      } catch (ReflectiveOperationException | RuntimeException e) {
+         LOG.warn("Hollow Crown's places for the guards of camp {} could not be read, so they stand in rings: {}", index, e.toString());
+         return null;
+      }
+   }
+
+   static double[][] places(Site site) {
+      return PLACES.computeIfAbsent(site.index, index -> {
+         double[][] places = placesOf.apply(index);
+         if (places == null) {
+            return new double[0][];
+         }
+         for (double[] at : places) {
+            if (at == null || at.length < 2 || !(site.distanceTo(at[0], at[1]) <= RADIUS)) {
+               LOG.warn("Camp {} names a guard's place that is not in it, so its guards stand in rings", site.name);
+               return new double[0][];
+            }
+         }
+         return places;
+      });
+   }
+
    /**
-    * Where the i-th monster is put: its spot, or another of the garrison's spots (all within 12 blocks of the post) on open
-    * ground where the whole of this monster is clear of every block. If there is none, the first on open ground, clear or
+    * Where the i-th monster is put: its spot, or another of the garrison's ring spots (all within 12 blocks of the post) on
+    * open ground where the whole of this monster is clear of every block. If there is none, the first on open ground, clear or
     * not, so that no camp ever has fewer monsters. Looks at no chunk that is not loaded once it has a spot to fall back on.
     */
    static double[] stand(ServerLevel level, Site site, Mob mob, int i) {
       double[] plain = null;
-      for (int k = 0; k < 64; k++) {
-         double[] at = spot(site, i + k * 7);
+      // a guard whose own place does not take it looks along the rings, not at the other guards' places
+      int own = i < places(site).length ? 1 : 0;
+      for (int k = 0; k < 64 + own; k++) {
+         double[] at = k < own ? spot(site, i) : ring(site, i + (k - own) * 7);
          int x = (int)Math.floor(at[0]);
          int z = (int)Math.floor(at[1]);
          if (plain != null && !level.hasChunk(x >> 4, z >> 4)) {
@@ -526,8 +608,14 @@ public final class Camps {
       return plain;
    }
 
-   /** Where the i-th monster stands: the elite near the post, the garrison in rings round it. */
+   /** Where the i-th monster stands: at the camp's own i-th place, or on the rings when it names none or fewer. */
    static double[] spot(Site site, int i) {
+      double[][] places = places(site);
+      return i < places.length ? places[i] : ring(site, i);
+   }
+
+   /** The elite near the post, the garrison in rings round it. */
+   static double[] ring(Site site, int i) {
       double angle = i * 2.39996;
       double r = i == 0 ? 3.0 : 6.0 + i % 4 * 2.0;
       return new double[] {site.x + 0.5 + Math.cos(angle) * r, site.z + 0.5 + Math.sin(angle) * r};
@@ -1163,6 +1251,7 @@ public final class Camps {
       INSIDE.clear();
       CORPSES.clear();
       REMOUNTS.clear();
+      PLACES.clear();
    }
 
    @SubscribeEvent
