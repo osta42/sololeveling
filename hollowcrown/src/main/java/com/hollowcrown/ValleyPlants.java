@@ -148,7 +148,7 @@ final class ValleyPlants {
    /** Green to the ground: what a column shows where its side stands open to a lower neighbour. */
    private static int stepped(int x, int z, int turf) {
       double n = Terrain.noise(x / 7.0, z / 7.0, 858) + 0.35 * (Land.unit(x, z, 859) - 0.5);
-      return n > 0.1 ? Mat.MOSS : n < -0.86 ? Mat.MOSSY_COBBLE : turf;
+      return n > -0.72 ? Mat.MOSS : n < -0.95 ? Mat.MOSSY_COBBLE : turf;
    }
 
    /** What grows against the foot of a step, hiding it: 0 where nothing does. */
@@ -227,7 +227,7 @@ final class ValleyPlants {
          return;
       }
       double rich = verge(x, z, r, way);
-      if (rise >= 1 && way > 5 && Land.unit(x, z, 862) < 0.8 - 0.25 * near(x, z, r)) {
+      if (rise >= 1 && way > 5 && Land.unit(x, z, 862) < 0.95 - 0.2 * near(x, z, r)) {
          Land.plant(s, x, top + 1, z, against(u, damp, false));
          return;
       }
