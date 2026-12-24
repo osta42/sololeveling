@@ -48,11 +48,11 @@ public abstract class FloorMob extends DeepBoss {
    }
 
    /**
-    * Its numbers as multiples of an ordinary monster (20 health, 4 damage before its level counts): 0.5 is weak, 1 a
+    * Its numbers as multiples of an ordinary monster (20 health, 3 damage before its level counts): 0.5 is weak, 1 a
     * soldier, 2.5 heavy, 6 to 8 an elite. A walking speed of 0.25 keeps up with a hunter who walks, 0.33 with one who runs.
     */
    protected static AttributeSupplier.Builder stats(double health, double damage, double speed) {
-      return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, 20.0 * health).add(Attributes.ATTACK_DAMAGE, 4.0 * damage).add(Attributes.MOVEMENT_SPEED, speed)
+      return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, 20.0 * health).add(Attributes.ATTACK_DAMAGE, 3.0 * damage).add(Attributes.MOVEMENT_SPEED, speed)
          .add(Attributes.FOLLOW_RANGE, 64.0).add(Attributes.STEP_HEIGHT, 1.1);
    }
 

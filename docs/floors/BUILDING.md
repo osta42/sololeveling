@@ -42,7 +42,7 @@ Counted from the floor's middle: x east, z south, y 0 at hunters' feet, floor bl
 `pose(FloorMob ...)` and `pose(FloorProp ...)`: turn bones by time with `ramp`, `hold`, `sin`. Give every state its look: asleep, waking, resting, walking, each attack with its warning, staggered (`REEL`), dying. `fog()`, `fogNear()`, `fogFar()`, `light(...)`.
 
 ## Before you say it is done
-1. `gradle --offline --max-workers=2 compileJava` (the wrapper's gradle in `~/.gradle/wrapper/dists/gradle-9.2.1-bin`).
+1. `bash tools/floor-compile.sh`: it waits its turn, since many floor sessions share this PC. Never start gradle any other way.
 2. Give `views()`: the lift door, the great thing, the moment, each creature in each attack, a high view. The lead takes the pictures and fights the floor in batches: `runDeepClient -Ponly=fNN`.
 3. The self-test checks by itself (`FloorCheck`): same blocks twice, inside its room, at most 250,000, the lift's place free, the heart and every creature within walking reach, nobody in a wall, no empty shape, and that the floor is won when all are down.
 4. Commit your files by name, push your branch, say what you could not check.
