@@ -2,6 +2,9 @@
 
 Newest entry first. One entry per clean-up or milestone: what was true on GitHub at that moment. The running state is in HANDOFF.md; this file is the history.
 
+## 2026-12-24, 12:16: the redrawn ingots installed (Silent Gear Expansion 2.5.3)
+The owner: "Install them". Ten ingot pictures; nothing else differs from 2.5.2. Backup made, 226 active jars as before.
+
 ## 2026-12-24, after the install: boss damage limits raised to 130
 In the owner's pack, by the "Citadel interior redesign" session with the game closed; it reports the owner's answer: "Raise the limit". Ignis was 20 a blow and 14 a second, Maledictus 20 and 13, Legendary Monsters' mini-bosses 21. Compared with the backup: only those five values differ. The lead session's tests of the Citadel's bosses ran before this change.
 
