@@ -131,5 +131,5 @@ The owner: "fix anythign you dont like about the prompt WITHOUT losing design de
 - [x] **L4. Fog wall:** new face, new opening, the storm inside, sound. Its rules are unchanged.
 - [x] **L5. Twelve outer camps** (see G8).
 - [x] **L6. Merged:** 21 branches and the dark forest range, in one tree that compiles.
-- [ ] **L7. The test round:** `docs/overhaul/outer/TESTS.md`. The owner allowed testing on 2026-12-24. Section 1 (no game) done and its faults fixed; sections 2 to 5 (in the game) open. No frame-rate checks (owner).
-- [ ] **L8. For the owner:** look at it, a yes to merge into `mc-1.21.1`, a yes to install (quest folder and new world with it).
+- [ ] **L7. The test round:** `docs/overhaul/outer/TESTS.md`. Sections 1 and 2 passed except the camp trial (all 20 camps fought) and the ash block test, not run; whole-pack run with 21 pictures passed (2026-12-24). Open: sections 3 to 5, the pack's own monsters at the places. No frame-rate checks (owner).
+- [ ] **L8. For the owner:** look at it; a yes to install (quest folder and new world with it). Merged into `mc-1.21.1` 2026-12-24.

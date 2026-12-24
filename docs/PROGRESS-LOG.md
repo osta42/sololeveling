@@ -2,6 +2,9 @@
 
 Newest entry first. One entry per clean-up or milestone: what was true on GitHub at that moment. The running state is in HANDOFF.md; this file is the history.
 
+## 2026-12-24: the outer lands merged into `mc-1.21.1` (Hollow Crown 0.15.0, Solo Leveling 2.38.1)
+The owner: "start merging things that are complete". Tested on the merge: 14 checks without the game clean; seeds 1 and 2 identical at all 19 fixed places; server self-test 662/0 three times (the camp check had stood its guards where the test land had blocks); on-screen self-test 333/0 (before the last fixes, which touched only Hollow Crown and the server test); creature check 21 of 21 places (run on `outer-lands` 7c97834); whole pack: no crash, all castle checks pass, 21 pictures. Fixed on the way: no way out of `rock-crack`, a blocked stair, guards raised twice while land loads, creatures placed in fires. Not run: the camp trial, the ash block test, the fog opening and storms, the pack's own monsters at the places. Known: one driftwood log near 1686, 1489 hangs a block up. The fog wall shows only within render distance, by design.
+
 ## 2026-12-24: outer lands, the checks without the game (branch `outer-lands`)
 `check-all.sh` runs all 14. Found and fixed: no way out of `rock-crack`; the west watchtower's stair blocked by a fallen beam (chest out of reach; the beam now lies one block higher); 201 floating blocks on the giants; one step too high on the west and east roads; ash over air at the crossroads and the mine; a rock beside a signpost. Left: one driftwood log near 1686, 1489. Then the creature check in a light game: a place could raise its guards twice while its land was still loading, and a spider could stand in a campfire; both fixed, all passed.
 
