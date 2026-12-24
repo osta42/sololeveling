@@ -3,7 +3,8 @@
 #   bash hollowcrown/tools/fog-preview.sh <out folder> "name dist up yaw pitch hour rd open" ...
 #   dist: blocks outside the wall's middle (below 0: in the Greywaste); yaw 0: at the wall; hour: day dusk night;
 #   rd: render distance in chunks; open: seconds of the opening, 0 = shut. All views together: <out folder>/sheet.png.
-#   TURN=2 looks at another stretch of the ring, TIME=900 at another moment.
+#   TURN=2 looks at another stretch of the ring, TIME=900 at another moment,
+#   WAY=painted draws it as under a shader pack, WAY=plain as without its shader.
 cd "$(git rev-parse --show-toplevel)"; src=hollowcrown/src/main; classes=hollowcrown/build/fog-preview; mkdir -p "$classes"
 if [ ! -s "$classes/jars.txt" ]; then
   lib="$HOME/.gradle/caches/modules-2/files-2.1"
@@ -13,4 +14,4 @@ jars="$(cat "$classes/jars.txt")"; sheets="$src/java/com/hollowcrown/client/FogS
 if [ "$sheets" -nt "$classes/FogPreview.class" ] || [ hollowcrown/tools/FogPreview.java -nt "$classes/FogPreview.class" ]; then
   javac -nowarn -cp "$jars" -proc:none -d "$classes" "$sheets" hollowcrown/tools/FogPreview.java || exit 1
 fi
-java -Dturn="${TURN:-0}" -Dtime="${TIME:-500}" -cp "$classes;$jars" FogPreview "$1" $src/resources/assets/hollow_crown/shaders/core "${@:2}"
+java -Dway="${WAY:-direct}" -Dturn="${TURN:-0}" -Dtime="${TIME:-500}" -cp "$classes;$jars" FogPreview "$1" $src/resources/assets/hollow_crown/shaders/core "${@:2}"

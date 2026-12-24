@@ -67,7 +67,7 @@ public final class FogSheets {
    /** One frame's view of the wall: which stretch of the ring shows, and how far the opening has come (seconds, 0 = shut). */
    public static final class View {
       final double camX, camY, camZ, camR, angle, reach, gone, bend;
-      final float time, open;
+      public final float time, open;
       final double openAlong;
       /** Points past this distance are pulled in along the line of sight. */
       public double pull;
@@ -119,7 +119,7 @@ public final class FogSheets {
    private FogSheets() {
    }
 
-   static float smooth(double from, double to, double value) {
+   public static float smooth(double from, double to, double value) {
       float t = (float) Math.max(0, Math.min(1, (value - from) / (to - from)));
       return t * t * (3 - 2 * t);
    }
@@ -132,7 +132,9 @@ public final class FogSheets {
    /** Half the width of the gap in the layer that is `order`-th from the hunter, in blocks. */
    static float gap(View v, int order) {
       double start = 1.1 + 0.72 * order, t = (v.open - start) / (SECONDS - 0.3 - start);
-      return t <= 0 ? 0 : (float) ((v.reach * 1.25 + 60) * (0.055 * smooth(0, 0.22, t) + 0.945 * Math.pow(Math.min(t, 1), 4.2)));
+      // widened by the angle it fills in the hunter's sight, so that the last of the curtains leaves their view at the very end, near or far
+      double near = Math.max(45, Math.abs(v.camR - RING)), angle = 87 * Math.pow(Math.min(t, 1), 2.7);
+      return t <= 0 ? 0 : (float) Math.min(v.reach * 1.3 + 60, near * Math.tan(Math.toRadians(angle)) + 14 * smooth(0, 0.22, t));
    }
 
    /** The colour the far air takes on near the wall, by day, and how much of it at a distance from the ring, 0 to 0.6. */
@@ -176,7 +178,7 @@ public final class FogSheets {
       s.set("Cut", cut);
       float react = smooth(0, 0.7, v.open) * (1 - smooth(2.6, 5.5, v.open));
       s.set("Wake", (float) v.openAlong, react, v.open * 62.0F, 0.85F * smooth(1.6, 5.0, v.open));
-      s.set("Wear", 1.1F * smooth(6.9, SECONDS + 0.6, v.open));
+      s.set("Wear", 1.1F * smooth(7.3, SECONDS + 0.6, v.open));
    }
 
    /** The layers from the farthest to the nearest. */
@@ -295,7 +297,7 @@ public final class FogSheets {
       double side = Math.abs(along - v.openAlong), soft = 8 + Math.min(gap * 0.35, 38);
       float shut = gap <= 0 ? 1 : smooth(gap - soft, gap + soft, side);
       float thin = 1 - 0.85F * smooth(1.6, 5.0, v.open) * (float) Math.exp(-side * side / 9000);
-      return edge * shut * thin * (1 - (float) Math.pow(smooth(0.22, 1, far), 0.45)) * (1 - smooth(6.9, SECONDS, v.open));
+      return edge * shut * thin * (1 - (float) Math.pow(smooth(0.22, 1, far), 0.45)) * (1 - smooth(7.3, SECONDS, v.open));
    }
 
    // ---- the cloud picture and the plain fallback ----

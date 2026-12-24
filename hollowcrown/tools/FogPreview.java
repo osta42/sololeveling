@@ -48,6 +48,15 @@ public final class FogPreview {
                   + "o=vec4(mix(c*Lit,Air,smoothstep(Far*0.75,Far,length(p.xz))),1.0);}");
       int haze = link("#version 150\nin vec3 Position; in vec4 Color; uniform mat4 ProjMat; uniform mat4 ModelViewMat; out float k; void main(){k=Color.r; gl_Position=ProjMat*ModelViewMat*vec4(Position,1.0);}",
             "#version 150\nin float k; uniform vec3 Air; out vec4 o; void main(){o=vec4(Air,k);}");
+      worn = link("#version 150\nin vec3 Position; in vec2 UV0; in vec4 Color; uniform mat4 ProjMat; uniform mat4 ModelViewMat; out vec2 t; out vec4 c; void main(){t=UV0;c=Color; gl_Position=ProjMat*ModelViewMat*vec4(Position,1.0);}",
+            "#version 150\nin vec2 t; in vec4 c; uniform sampler2D Sampler0; out vec4 o; void main(){o=texture(Sampler0,t)*c;}");
+      int paintTex = GL30.glGenTextures(), paintFbo = GL30.glGenFramebuffers();
+      GL30.glBindTexture(GL30.GL_TEXTURE_2D, paintTex);
+      GL30.glTexImage2D(GL30.GL_TEXTURE_2D, 0, GL30.GL_RGBA8, PW, PB * FogSheets.BANDS, 0, GL30.GL_RGBA, GL30.GL_UNSIGNED_BYTE, (ByteBuffer) null);
+      GL30.glTexParameteri(GL30.GL_TEXTURE_2D, GL30.GL_TEXTURE_MIN_FILTER, GL30.GL_LINEAR);
+      GL30.glBindFramebuffer(GL30.GL_FRAMEBUFFER, paintFbo);
+      GL30.glFramebufferTexture2D(GL30.GL_FRAMEBUFFER, GL30.GL_COLOR_ATTACHMENT0, GL30.GL_TEXTURE_2D, paintTex, 0);
+      GL30.glBindFramebuffer(GL30.GL_FRAMEBUFFER, fbo);
       int noise = GL30.glGenTextures();
       GL30.glBindTexture(GL30.GL_TEXTURE_2D, noise);
       GL30.glTexImage2D(GL30.GL_TEXTURE_2D, 0, GL30.GL_RGBA8, FogSheets.NOISE, FogSheets.NOISE, 0, GL30.GL_RGBA, GL30.GL_UNSIGNED_BYTE, FogSheets.noise());
@@ -118,20 +127,46 @@ public final class FogPreview {
             float[] light = new float[3];
             float[] tint = {0.74F, 0.85F, 1.0F};
             for (int i = 0; i < 3; i++) light[i] = bright * (tint[i] + (1 - tint[i]) * day) * (1 + 0.35F * (air[i] / most - 1) * (day > 0 ? 1 : 0));
-            FogSheets.common(fv, FogPreview::set, light, air, 0.85F, 0.05F + 0.45F * (1 - day) * (1 - day), 0.004F);
-            Mesh mesh = new Mesh();
-            FogSheets.Ground ground = (slot, x, z) -> 72;
-            boolean out = dist > 0;
-            for (int s = 0; s < 2; s++) if (FogSheets.mist(fv, !out, s, FogPreview::set, ground, mesh)) mesh.flush();
-            if (FogSheets.lid(fv, FogPreview::set, mesh)) mesh.flush();
-            FogSheets.Layer[] order = FogSheets.sorted(fv);
-            for (int i = 0; i < order.length; i++) {
-               if (FogSheets.layer(fv, order[i], order.length - 1 - i, FogPreview::set)) {
-                  FogSheets.wall(fv, order[i], mesh);
+            String way = System.getProperty("way", "direct");
+            if (way.equals("plain")) {
+               plain(fv, light, air, proj, view, dist > 0);
+            } else if (way.equals("painted")) {
+               // as under a shader pack: painted flat first, then worn as a plain picture, the hour's light laid on after
+               use(fog, new Matrix4f(), new Matrix4f());
+               GL30.glBindTexture(GL30.GL_TEXTURE_2D, noise);
+               GL30.glBindFramebuffer(GL30.GL_FRAMEBUFFER, paintFbo);
+               GL30.glViewport(0, 0, PW, PB * FogSheets.BANDS);
+               GL30.glDisable(GL30.GL_BLEND);
+               GL30.glDisable(GL30.GL_DEPTH_TEST);
+               GL30.glClearColor(0, 0, 0, 0);
+               GL30.glClear(GL30.GL_COLOR_BUFFER_BIT);
+               FogSheets.common(fv, FogPreview::set, new float[]{1, 1, 1}, FogSheets.AIR, 0.5F, 0.05F, -1);
+               each(fv, dist > 0, FogPreview::set, (band, flat, shape) -> {
+                  Mesh mesh = new Mesh();
+                  shape.accept((x, y, z, along, high, far, edge, column, row) -> mesh.point(2F * column / FogSheets.COLUMNS - 1,
+                        2F * (band + FogSheets.band(flat, row, high)) / FogSheets.BANDS - 1, 0, along, high, far, edge, column, row));
                   mesh.flush();
-               }
+               });
+               GL30.glBindFramebuffer(GL30.GL_FRAMEBUFFER, fbo);
+               GL30.glViewport(0, 0, W, H);
+               GL30.glEnable(GL30.GL_BLEND);
+               GL30.glEnable(GL30.GL_DEPTH_TEST);
+               use(worn, proj, view);
+               GL30.glBindTexture(GL30.GL_TEXTURE_2D, paintTex);
+               Mesh mesh = new Mesh();
+               float inset = 0.5F / PB;
+               each(fv, dist > 0, (name, f) -> { }, (band, flat, shape) -> shape.accept((x, y, z, along, high, far, edge, column, row) -> mesh.add(x, y, z,
+                     (float) column / FogSheets.COLUMNS, (band + Math.max(inset, Math.min(1 - inset, FogSheets.band(flat, row, high)))) / FogSheets.BANDS, light[0], light[1], light[2], 1)));
+               mesh.flush();
+               GL30.glBindTexture(GL30.GL_TEXTURE_2D, noise);
+            } else {
+               FogSheets.common(fv, FogPreview::set, light, air, 0.85F, 0.05F + 0.38F * (1 - day) * (1 - day), 0.004F);
+               each(fv, dist > 0, FogPreview::set, (band, flat, shape) -> {
+                  Mesh mesh = new Mesh();
+                  shape.accept(mesh);
+                  mesh.flush();
+               });
             }
-            for (int s = 0; s < 2; s++) if (FogSheets.mist(fv, out, s, FogPreview::set, ground, mesh)) mesh.flush();
          }
          GL30.glFinish();
          System.out.printf("%s %.1f ms%n", v[0], (System.nanoTime() - before) / 1.0E6);
@@ -153,6 +188,58 @@ public final class FogPreview {
       GLFW.glfwTerminate();
    }
 
+   private static final int PW = 1536, PB = 176;
+   private static int stillTex, worn;
+
+   private interface Sheet {
+      void draw(int band, boolean flat, java.util.function.Consumer<FogSheets.Sink> shape);
+   }
+
+   /** The order of FogRender.each. */
+   private static void each(FogSheets.View v, boolean out, FogSheets.Settings settings, Sheet to) {
+      FogSheets.Ground ground = (slot, x, z) -> 72;
+      for (int side = 0; side < 2; side++) {
+         boolean outer = side == 0 ? !out : out;
+         if (side == 1) {
+            if (FogSheets.lid(v, settings, null)) to.draw(FogSheets.LID_BAND, true, sink -> FogSheets.lid(v, (n, f) -> { }, sink));
+            FogSheets.Layer[] order = FogSheets.sorted(v);
+            for (int i = 0; i < order.length; i++) {
+               FogSheets.Layer l = order[i];
+               if (FogSheets.layer(v, l, order.length - 1 - i, settings)) to.draw(java.util.Arrays.asList(FogSheets.LAYERS).indexOf(l), false, sink -> FogSheets.wall(v, l, sink));
+            }
+         }
+         for (int s = 0; s < 2; s++) {
+            int n = s;
+            if (FogSheets.mist(v, outer, n, settings, ground, null)) to.draw(FogSheets.MIST_BAND + (outer ? 0 : 2) + n, true, sink -> FogSheets.mist(v, outer, n, (x, f) -> { }, ground, sink));
+         }
+      }
+   }
+
+   private static void plain(FogSheets.View v, float[] light, float[] air, Matrix4f proj, Matrix4f view, boolean out) {
+      if (stillTex == 0) {
+         stillTex = GL30.glGenTextures();
+         GL30.glBindTexture(GL30.GL_TEXTURE_2D, stillTex);
+         GL30.glTexImage2D(GL30.GL_TEXTURE_2D, 0, GL30.GL_RGBA8, FogSheets.PLAIN_WIDE, FogSheets.PLAIN_BAND * FogSheets.BANDS, 0, GL30.GL_RGBA, GL30.GL_UNSIGNED_BYTE, FogSheets.plain());
+         GL30.glTexParameteri(GL30.GL_TEXTURE_2D, GL30.GL_TEXTURE_MIN_FILTER, GL30.GL_LINEAR);
+      }
+      use(worn, proj, view);
+      GL30.glBindTexture(GL30.GL_TEXTURE_2D, stillTex);
+      Mesh mesh = new Mesh();
+      float[] now = new float[3];
+      float inset = 0.5F / FogSheets.PLAIN_BAND;
+      int[] at = {0};
+      each(v, out, (name, f) -> {
+         if (name.equals("Shape")) now[0] = f[3];
+         if (name.equals("Motion")) now[1] = f[1] * v.time / FogSheets.TILE;
+         if (name.equals("Gap")) now[2] = f[0];
+      }, (band, flat, shape) -> shape.accept((x, y, z, along, up, far, edge, column, row) -> {
+         float a = now[0] / (band < 5 ? FogSheets.LAYERS[band].opacity() : 1) * FogSheets.plainFade(v, along, far, edge, now[2]), h = FogSheets.smooth(0.05, 0.85, far) * 0.85F;
+         mesh.add(x, y, z, (along / FogSheets.TILE + now[1]) * 0.5F, (band + Math.max(inset, Math.min(1 - inset, FogSheets.band(flat, row, up)))) / FogSheets.BANDS,
+               light[0] + (air[0] - light[0]) * h, light[1] + (air[1] - light[1]) * h, light[2] + (air[2] - light[2]) * h, a);
+      }));
+      mesh.flush();
+   }
+
    private static final class Mesh implements FogSheets.Sink {
       float[] data = new float[1 << 16];
       int size;
@@ -161,6 +248,11 @@ public final class FogPreview {
       public void point(float x, float y, float z, float along, float up, float far, float edge, int column, int row) {
          if (size + 9 > data.length) data = java.util.Arrays.copyOf(data, data.length * 2);
          for (float f : new float[]{x, y, z, along, up, far, edge, 1, 1}) data[size++] = f;
+      }
+
+      void add(float... p) {
+         if (size + 9 > data.length) data = java.util.Arrays.copyOf(data, data.length * 2);
+         for (float f : p) data[size++] = f;
       }
 
       void flush() {
