@@ -470,19 +470,25 @@ Owner: "repurpose the spire menu into a basement of the citadel, that goes down 
 
 Owner: "first of all design step one fully". Sheet: `docs/shots/hollow-crown/descent/lift-sheet.png`. The flow, the ride, the server-wide clear, the 20 floors and the boss floors are the owner's; everything else here is Claude's default.
 
-**1. The stone in the grand hall**
-- It stays where it is (0, -16). Six grooves run from it to six small rings in the floor, one for each Citadel boss. A groove is dead iron until its boss falls, then lit violet for good.
-- Before the sixth: crouching on the stone gives a dull thud and "Something below is held shut. N still stand."
-- When the sixth falls, wherever the hunters are: a deep sound for everyone in the Citadel, one System line to everyone online ("Something under the Citadel has started to move."), the stone sinks a step and a beam of light stands on it from then on.
-- After that, crouching on it carries a hunter to the basement with a short fade and the sound of chains. Its twin in the basement goes back up.
+**0. Fitted to the current Citadel (0.13.0, on `mc-1.21.1`)**
+- The Citadel now has a finished vault under the hall: twelve leaning stones, two chests, one of them sealed until Maledictus falls. The owner's interior brief says to keep the vault's place and the lift stone's working, so both stay as they are. The basement goes **below** the vault, not in place of it. (An earlier draft of this step lit six grooves in the hall floor and replaced the vault; dropped.)
+
+**1. The vault wakes**
+- The lift stone in the grand hall and the way down to the vault stay as built, open to all from the start.
+- The vault's twelve stones answer the six bosses: two stones, and the dry channels in front of them, light violet for each boss that falls. A hunter who finds the vault early sees how far the server has come.
+- Before the sixth: the middle of the floor is shut. Crouching on it gives a dull thud and "Something below is held shut. N still stand."
+- When the sixth falls: a deep sound for everyone in the Citadel, one System line to everyone online ("Something under the Citadel has started to move."), and the middle of the vault's floor sinks and stays lit from then on.
+- Crouching in the sunken middle carries a hunter to the basement with a short fade and the sound of chains. A stone in the basement goes back up to the vault.
+- The Spire's dais, which Solo Leveling lays in the middle of the vault today, is no longer laid; the marker under the floor is not needed once the dial stands.
 
 **2. Cleared for the whole server**
 - The six clears move from each player (`hc_citadel_cleared`) to the world's save. A player's old clears are added to the world's when they next log in, so nothing earned is lost.
-- Each boss counts for everyone as it falls and does not come back. The route picks the causeway warden as today; any one warden counts.
-- Solo Leveling needs no knowledge of the bosses: Hollow Crown owns the stone, so nobody reaches the basement early. Operators get `/hollowcrown citadel clear|reset`.
+- Each boss counts for everyone as it falls and does not come back. The route picks the causeway warden as today; any one warden counts. **Open: whether the 50-odd guarded rooms are also cleared for everyone, or stay per hunter as built.** Claude's default: they stay per hunter and are not needed for the lift.
+- **The vault's sealed chest** reads the hunter's own Maledictus clear. It moves to the world's, so it opens for everyone once he falls.
+- Hollow Crown owns the vault's floor, so nobody reaches the basement early. Operators get `/hollowcrown citadel clear|reset`.
 
 **3. The basement**
-- An eight-sided hall 45 across and about 23 high, under the grand hall, in place of today's small vault (20 across). Its floor is 34 below the hall's; solid rock is there already.
+- An eight-sided hall 45 across and about 23 high, under the vault. Its floor is 40 below the hall's (about y 80), which leaves four blocks of rock under the vault's floor; the shaft goes on down to about y 20. To check before building: that the crag's rock is solid that far down.
 - The Citadel's old admissions hall: benches, a desk with a ledger, trolleys, a few crystals up from below. Warm light, violet from the shaft.
 - The shaft is real for 60 blocks, 14 across, lit from below, with a rail. Falling in is not a death: the hunter is set back on the floor.
 - On the north wall, a dial 13 across with twenty marks and a hand. It shows the world's depth and turns while the lift moves.
@@ -529,16 +535,16 @@ Owner: "first of all design step one fully". Sheet: `docs/shots/hollow-crown/des
 - Levels run from 101 to 200, a little over five a floor (floor 10 is 148).
 - First-clear XP keeps the old total of 18 levels: half a level for a floor, one for an elite, three for floor 10, five for floor 20 (that is 18: 16 floors make 8, two elites 2). Skill Runes keep their total of 7: three and four.
 - The four Silent Gear boss materials go two to each boss.
-- The landscapes are used as they are for now; sunken versions are step H5.
+- The landscapes are used as they are for now; sunken versions are step J5.
 - **Until the custom bosses exist, floors 10 and 20 need stand-ins to test with: the Ender Guardian and Ignis, as today.** They leave when the real ones are built.
 - Progress starts again at 0, because these are different floors. XP, runes and gear already earned stay.
 
 **9. What it touches**
-- Hollow Crown: `Lift`, `CitadelFights`, `Citadel.vault` and the hall's floor. Solo Leveling: `Floors` (count, families, levels, rewards, leaving), `Pocket` (placing in slices, the ride's car), `Spire` (no dais where the dial stands), `SpireScreen`, `SpireTwists`, the HUD's Spire line, the quest book (quests on floors 10, 20, 30 and 40 become 5, 10, 15 and 20) and the self-tests.
-- The basement and grooves only appear in newly made land, so the owner's pack needs a new world for it.
+- Hollow Crown: `Lift`, `CitadelFights`, `CitadelLoot` (the sealed chest), `KeepVault` (only its middle and the light in its stones) and a new basement class. Solo Leveling: `Floors` (count, families, levels, rewards, leaving), `Pocket` (placing in slices, the ride's car), `Spire` (no dais where the dial stands), `SpireScreen`, `SpireTwists`, the HUD's Spire line, the quest book (quests on floors 10, 20, 30 and 40 become 5, 10, 15 and 20) and the self-tests.
+- The basement only appears in newly made land, so the owner's pack needs a new world for it.
 
 **10. Built in this order, each part tested before the next**
-1. The world's clears, the grooves and the waking stone.
+1. The world's clears and the waking vault.
 2. The basement, the car and the dial.
 3. Twenty floors and the new menu.
 4. The ride, arriving in the car, going deeper.

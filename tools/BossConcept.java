@@ -1391,6 +1391,35 @@ public class BossConcept {
       for (int s = -1; s <= 1; s += 2) for (int k = 0; k < 3; k++) { double x = s * 11.4, z = -13 + k * 9; part(x - .12, 0, z - .12, x + .12, 4, z + .12, BRASS); part(x - .8, 3.9, z - .12, x + .8, 4.1, z + .12, BRASS); for (int q = -1; q <= 1; q++) { part(x + q * .7 - .1, 4.1, z - .1, x + q * .7 + .1, 4.6, z + .1, BONE); part(x + q * .7 - .06, 4.64, z - .06, x + q * .7 + .06, 4.84, z + .06, CANDLE); } instance(0xff9a48, 22, x - s * .5, 5.4, z); }
    }
 
+   /** The vault under the grand hall as it is built (KeepVault), with its middle sunk: two of the twelve stones wake for each boss. */
+   void wakingVault(int lit) {
+      Mat sea = mat(TILE, 0, .25, 0x33594f, 0x2c4d45, 0x3a655a), brick = mat(BRICK, 0, .15, 0x5a8f84, 0x4f8177, 0x659c90), old = mat(ROCK, 0, .1, 0x4a4a50, 0x424247, 0x525258);
+      Mat verd = mat(METAL, 0, .4, 0x4f9a83, 0x458a75), cold = mat(GLOW, .5, 0, 0x8fd0c8), RUNE = mat(GLOW, .95, 0, 0x9a58f0), bulb = mat(METAL, 0, .5, 0x55705f, 0x4b6455);
+      for (int x = -13; x <= 13; x++) for (int z = -13; z <= 13; z++) {
+         double d = Math.hypot(x, z), turn = Math.atan2(z, x) / (Math.PI / 6), off = Math.abs(turn - Math.round(turn));
+         if (d > 13) continue;
+         if (d > 4.6) { set(x, -1, z, d < 7.4 ? d > 6.6 ? bulb : sea : Math.abs(d - 8.2) < .5 ? BLACK : old); set(x, -2, z, ROCKM); }
+         else { for (int y = -4; y < -1; y++) if (d > 3.7) set(x, y, z, BLACK); if (d <= 3.7) set(x, -3, z, sea); }
+         for (int h = 0; h <= 11; h++) {
+            double wall = h <= 3 ? 10.6 : 10.6 - Math.pow((h - 3) / 6.0, 1.8) * 8.0;
+            if (d > wall || h >= 10) set(x, h, z, h >= 1 && h <= 2 && off > .36 && d <= wall + 1.1 ? cold : h == 4 ? verd : h == 0 ? BLACK : hash(x, h, z) < .14 ? brick : sea);
+         }
+      }
+      blocksAt(0, 0, 0, 0);
+      for (int i = 0; i < 12; i++) {
+         double a = Math.PI / 6 * i, c = Math.cos(a), s = Math.sin(a); boolean on = i / 2 < lit; Mat m = on ? RUNE : IRON;
+         limb(v(c * 9.1, 0, s * 9.1), v(c * 8.2, 7, s * 8.2), 1.35, old);
+         limb(v(c * 7.85, 1.2, s * 7.85), v(c * 7.3, 5.4, s * 7.3), .12, m); for (int q = 0; q < 3; q++) { double y = 2.1 + q * 1.15, k = 8.33 - y * .125 - .38, w = q == 1 ? .42 : .26; limb(v(c * k - s * w, y - .3, s * k + c * w), v(c * k, y, s * k), .13, m); limb(v(c * k + s * w, y - .3, s * k - c * w), v(c * k, y, s * k), .13, m); }
+         bar(v(c * 4.7, .03, s * 4.7), v(c * 7.9, .03, s * 7.9), v(0, 1, 0), .08, .14, m);
+         if (on) instance(0xb070ff, 7, c * 6.7, 2.6, s * 6.7);
+      }
+      ring(v(0, .03, 0), v(0, 1, 0), 4.6, .16, .1, 40, lit >= 6 ? RUNE : IRON, 0);
+      disc(v(0, -1.7, 0), v(0, 1, 0), .9, .1, 8, LINE);
+      for (int i = 0; i < 6; i++) { double a = Math.PI / 3 * i; bar(v(Math.cos(a) * 1.2, -1.75, Math.sin(a) * 1.2), v(Math.cos(a) * 3.5, -1.75, Math.sin(a) * 3.5), v(0, 1, 0), .08, .2, LINE); }
+      spot(0, -5, 0, 0, 10, 0, 24, 0xb888ff, 260, 1.4, true); instance(0xb070ff, 26, 0, .4, 0);
+      for (int s = -1; s <= 1; s += 2) { part(s * 7.6 - .45, 0, -.45, s * 7.6 + .45, .85, .45, OAK); part(s * 7.6 - .47, .5, -.47, s * 7.6 + .47, .6, .47, GOLD); }
+   }
+
    /** The beast floor as the floor menu shows it: a sunken jungle, a stream, a giant's ribs over it. */
    void jungle() {
       Mat moss = mat(ROCK, 0, 0, 0x4d6b2c, 0x435f27, 0x587834), leaf = mat(ROCK, 0, 0, 0x2f5a22, 0x274d1d, 0x3a6a2a), water = mat(TILE, .05, 1, 0x1f4a55, 0x1f4a55), log = mat(PLANK, 0, 0, 0x4a3826, 0x3f2f20);
@@ -1502,6 +1531,10 @@ public class BossConcept {
       size.put("lift-hall", new int[] {1600, 900});
       scenes.put("lift-hall", c -> {
          c.wakingHall(6); c.light(0, 20, 6, 0x9890d0, 260, 3); c.hunter(-3.4, 6.4, 24); c.eye = v(-7.5, 5.4, 14.5); c.look = v(.6, 1.6, -2); c.fov = 58; c.ambient = v(.05, .046, .07); c.fog = v(.012, .01, .02); c.fogDepth = 90; c.exposure = 1.3;
+      });
+      size.put("lift-vault", new int[] {1600, 900});
+      scenes.put("lift-vault", c -> {
+         c.wakingVault(6); c.hunter(1.6, 5.6, -10); c.light(0, 8, 3, 0x88c8c0, 34, 2); c.eye = v(-2.3, 5.2, 8.9); c.look = v(.5, 1.9, -3); c.fov = 78; c.ambient = v(.035, .05, .055); c.fog = v(.01, .014, .018); c.fogDepth = 60; c.exposure = 1.3;
       });
       size.put("lift-basement", new int[] {1600, 1000});
       scenes.put("lift-basement", c -> {

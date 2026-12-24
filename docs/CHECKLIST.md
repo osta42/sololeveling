@@ -78,12 +78,12 @@ The owner answered two quizzes and a form after seeing section F's result. Their
 - [ ] **G8. Camps:** different layouts fitted to the land (overhang, riverbank, ruin, hilltop), different sizes; no stories.
 - [ ] **G9. Phase two, the palace as a dark medieval castle:** much taller walls, uneven grounds, bosses on the way to the Spire. Proposal and five choices for the owner are in the design doc; nothing is built until they choose. Bosses original. **Owner's picks 2026-12-22:** three fights a run; bosses chosen from the pack's mods (list to propose); each falls once per hunter; the castle replaces the palace entirely; gate camps stay outside the gatehouses (default, not asked). This work is in the lead session. **2026-12-22: the owner replaced the plan with their own design, the Citadel (a Gothic medical castle on a crag; curtain wall switched off, files kept). Shell and furnished rooms are built on `castle-1` (Hollow Crown 0.11.0, Solo Leveling 2.36.0), seen in the plain test client; fights, loot, doors and the meadow upgrade are still to do. Choices: `docs/HOLLOW_CROWN.md`, "The Citadel".**
 
-## H. The descent: the pack's ending under the Citadel (owner, 2026-12-23)
-Design and defaults: `docs/HOLLOW_CROWN.md`, "The descent". Nothing built yet. **H1 to H4 are "step one", designed in full 2026-12-23 (sheet `docs/shots/hollow-crown/descent/lift-sheet.png`); waiting for the owner's yes to build.**
-- [ ] **H1. Lift opens on a cleared Citadel:** one clear by anyone opens it for the whole server (owner); move `CitadelFights` clears from the player to the world's save, keeping clears already earned; a hint before that.
-- [ ] **H2. Basement and floor dial:** the vault dressed as the lift's basement; right click on the dial opens the floor menu, in place of the dais.
-- [ ] **H3. Menu turned downward:** 20 floors, floor 1 at the top, 20 at the bottom, the floor 10 landing marked; Spire wording replaced once the descent has a name.
-- [ ] **H4. The ride:** the shaft sliding past while the floor is built, down and back up.
-- [ ] **H5. Floors that suit the depth:** landscapes reordered, sunken versions of the open-sky ones.
-- [ ] **H6. 20 floors and the floor 10 boss (owner):** cut 40 floors to 20, take the Cataclysm bosses off the floors, build the Head Surgeon (look approved) and the Great Theatre (draft, waiting for the owner); rehome the four Silent Gear boss materials.
-- [ ] **H7. The First Patient (the Sovereign),** the second custom boss (look approved), with the Buried Cathedral and the Void (drafts, waiting for the owner), on floor 20 (already planned as its own build).
+## J. The descent: the pack's ending under the Citadel (owner, 2026-12-23)
+Design and defaults: `docs/HOLLOW_CROWN.md`, "The descent". Nothing built yet. **J1 to J4 are "step one", designed in full 2026-12-23 (sheet `docs/shots/hollow-crown/descent/lift-sheet.png`); waiting for the owner's yes to build.**
+- [ ] **J1. Lift opens on a cleared Citadel:** one clear by anyone opens it for the whole server (owner); move `CitadelFights` clears from the player to the world's save, keeping clears already earned; the vault's twelve stones light two by two as the bosses fall.
+- [ ] **J2. Basement and floor dial:** a new hall below the finished vault (which stays); right click on the dial opens the floor menu, in place of the dais.
+- [ ] **J3. Menu turned downward:** 20 floors, floor 1 at the top, 20 at the bottom, the floor 10 landing marked; Spire wording replaced once the descent has a name.
+- [ ] **J4. The ride:** the shaft sliding past while the floor is built, down and back up.
+- [ ] **J5. Floors that suit the depth:** landscapes reordered, sunken versions of the open-sky ones.
+- [ ] **J6. 20 floors and the floor 10 boss (owner):** cut 40 floors to 20, take the Cataclysm bosses off the floors, build the Head Surgeon (look approved) and the Great Theatre (draft, waiting for the owner); rehome the four Silent Gear boss materials.
+- [ ] **J7. The First Patient (the Sovereign),** the second custom boss (look approved), with the Buried Cathedral and the Void (drafts, waiting for the owner), on floor 20 (already planned as its own build).
