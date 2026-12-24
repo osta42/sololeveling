@@ -106,6 +106,11 @@ public abstract class DeepBoss extends Monster {
       this.refreshDimensions();
    }
 
+   /** Tests and screenshots: begins an attack now. */
+   public void show(int act) {
+      this.act(act);
+   }
+
    protected void act(int act) {
       this.entityData.set(ACT, act);
       this.entityData.set(BEGAN, (int)this.level().getGameTime());

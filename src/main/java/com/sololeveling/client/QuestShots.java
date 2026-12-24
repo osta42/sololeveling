@@ -44,7 +44,7 @@ public final class QuestShots {
    private static List<View> views() {
       List<View> v = new java.util.ArrayList<>(List.of(
       new View("1-awakening", "aw_rank_d", false), new View("2-arms", "ar_refined", false), new View("3-gates", "ga_rank_b", false),
-      new View("4-crown", "cr_heart", false), new View("5-spire", "sp_40", false), new View("6-dragons", "dr_rider", false),
+      new View("4-crown", "cr_heart", false), new View("5-spire", "sp_20", false), new View("6-dragons", "dr_rider", false),
       new View("7-endgame", "en_100", false), new View("8-quest-open", "aw_level10", true),
          new View("9-smithing", "sm_equilibrium", false), new View("10-cooking", "co_feast", false), new View("11-exploring", "ex_raids_all", false),
          new View("12-dragonkind", "dk_all", false)));

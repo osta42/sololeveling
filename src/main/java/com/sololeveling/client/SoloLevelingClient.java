@@ -202,6 +202,9 @@ public class SoloLevelingClient {
          BossBars.clear();
          LiftView.clear();
       });
+      if (Boolean.getBoolean("sololeveling.deepshots")) {
+         NeoForge.EVENT_BUS.register(new DeepShots());
+      }
       if (Boolean.getBoolean("sololeveling.spireshots")) {
          NeoForge.EVENT_BUS.register(new SpireShots());
       }

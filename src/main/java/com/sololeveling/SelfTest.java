@@ -451,7 +451,7 @@ public final class SelfTest {
          BossCombat.load(new com.google.gson.JsonObject());
       }
       var ignis = BossCombat.line(net.minecraft.resources.ResourceLocation.parse("cataclysm:ignis"));
-      this.check("the boss tuning sheet lists 19 bosses at the built numbers (" + BossCombat.listed() + ")", BossCombat.listed() == 19
+      this.check("the boss tuning sheet lists 21 bosses at the built numbers (" + BossCombat.listed() + ")", BossCombat.listed() == 21
          && ignis != null && ignis.posture() == 1.5F && ignis.staggerTicks() == Combat.BOSS_STAGGER_TICKS && ignis.staggerable());
       var warden = net.minecraft.world.entity.EntityType.WARDEN.create(level);
       this.check("a boss with no line keeps the built posture and stagger (" + Combat.maxPosture(warden) + ")",
@@ -1303,8 +1303,7 @@ public final class SelfTest {
       this.check("a boss's rank is the ceiling at every rank, and an E boss drops E", ceiling && GearGrades.gradeFor(Rank.E, seeded) == Rank.E);
       this.check("E to C bosses drop one, B and A two, S three", GearGrades.countFor(Rank.E) == 1 && GearGrades.countFor(Rank.C) == 1
          && GearGrades.countFor(Rank.B) == 2 && GearGrades.countFor(Rank.A) == 2 && GearGrades.countFor(Rank.S) == 3);
-      this.check("Spire guardians count as B, A, S, S", GearGrades.spireRank(10) == Rank.B && GearGrades.spireRank(20) == Rank.A
-         && GearGrades.spireRank(30) == Rank.S && GearGrades.spireRank(40) == Rank.S);
+      this.check("the descent's bosses count as A and S", GearGrades.spireRank(10) == Rank.A && GearGrades.spireRank(20) == Rank.S);
       this.check("chest grades top out at E, then D from land level 30, C from 60", GearGrades.chestCeiling(1) == Rank.E
          && GearGrades.chestCeiling(30) == Rank.D && GearGrades.chestCeiling(85) == Rank.C);
       this.check("the Refinery takes plain and E to D, D to C, C to B, and stops at B", Refinery.next(null).to() == Rank.D
@@ -1974,20 +1973,18 @@ public final class SelfTest {
          landscapes.add(Floors.landscape(f));
          uses[Floors.landscape(f)]++;
       }
-      this.check("forty floors: bosses on 10, 20, 30 and 40, an elite on the fifth of each ten, levels 101 to 200", Floors.FLOORS == 40 && Floors.guardian(10)
-         && Floors.guardian(40) && !Floors.guardian(15) && Floors.elite(15) && !Floors.elite(10) && Floors.mobLevel(1) == 101 && Floors.mobLevel(40) == 200
-         && Floors.mobLevel(21) > Floors.mobLevel(20) && Floors.enemies(10) == 1 && Floors.enemies(5) == Floors.count(5) + 1);
-      this.check("thirty-six floors share eight landscapes; the four boss floors have arenas", landscapes.size() == 9 && uses[0] == 4 && java.util.Arrays.stream(uses, 1, 9).allMatch(n -> n >= 4)
+      this.check("twenty floors: bosses on 10 and 20, an elite on the fifth of each ten, levels 101 to 200", Floors.FLOORS == 20 && Floors.guardian(10)
+         && Floors.guardian(20) && !Floors.guardian(15) && Floors.elite(15) && !Floors.elite(10) && Floors.mobLevel(1) == 101 && Floors.mobLevel(20) == 200
+         && Floors.mobLevel(11) > Floors.mobLevel(10) && Floors.enemies(10) == 1 && Floors.enemies(5) == Floors.count(5) + 1);
+      this.check("eighteen floors share eight landscapes; the two boss floors have halls", landscapes.size() == 9 && uses[0] == 2 && java.util.Arrays.stream(uses, 1, 9).allMatch(n -> n >= 2)
          && Floors.landscape(10) == 0 && Floors.family(1) != null && Floors.family(10) == null);
-      this.check("the bosses: Ender Guardian, Maledictus, Ignis, and Ignis again on floor 40", Floors.boss(10).entity().toString().equals("cataclysm:ender_guardian")
-         && Floors.boss(20).entity().toString().equals("cataclysm:maledictus") && Floors.boss(30).entity().toString().equals("cataclysm:ignis")
-         && Floors.boss(40).entity().toString().equals("cataclysm:ignis") && Floors.boss(11) == null);
-      this.check("Cataclysm is optional: without it its bosses are simply missing", net.neoforged.fml.ModList.get().isLoaded("cataclysm") || Floors.boss(10).type() == null);
-      this.check("a first clear pays a quarter level, an elite half, a boss a whole one, the last five; a replay a quarter of that",
-         Floors.reward(120, 3) == Math.round(Sys.rewardBasis(120) * 0.25) && Floors.reward(120, 5) == Math.round(Sys.rewardBasis(120) * 0.5)
-         && Floors.reward(120, 20) == Sys.rewardBasis(120) && Floors.reward(120, 40) == Sys.rewardBasis(120) * 5L
-         && Floors.reward(120, 20, false) == Math.round(Sys.rewardBasis(120) * Floors.REPLAY) && Floors.runes(3) == 0 && Floors.runes(10) == 1
-         && Floors.runes(30) == 2 && Floors.runes(40) == 3);
+      this.check("the bosses are the descent's own: the Head Surgeon and the First Patient", Floors.boss(10).type() == Deep.SURGEON.get()
+         && Floors.boss(20).type() == Deep.PATIENT.get() && Floors.boss(11) == null);
+      this.check("a first clear pays half a level, an elite one, floor 10 three, the last five; a replay a quarter of that",
+         Floors.reward(120, 3) == Math.round(Sys.rewardBasis(120) * 0.5) && Floors.reward(120, 5) == Sys.rewardBasis(120)
+         && Floors.reward(120, 10) == Sys.rewardBasis(120) * 3L && Floors.reward(120, 20) == Sys.rewardBasis(120) * 5L
+         && Floors.reward(120, 10, false) == Math.round(Sys.rewardBasis(120) * 3.0 * Floors.REPLAY) && Floors.runes(3) == 0 && Floors.runes(10) == 3
+         && Floors.runes(20) == 4);
       ServerLevel overworld = server.overworld();
       Spire.State spire = Spire.state(overworld);
       net.minecraft.world.phys.Vec3 home = player.position();
@@ -1997,7 +1994,7 @@ public final class SelfTest {
       spire.finish();
       Sys.setLevel(player, 120);
       Floors.setCleared(server, 0);
-      data.time("spire.mine", 0L);
+      data.time("descent.mine", 0L);
       data.time("spire.rest", 0L);
       double hall = spire.base + 1.0;
       player.setPos(0.5, hall, 0.5);
@@ -2032,13 +2029,14 @@ public final class SelfTest {
       Floors.start(player);
       boolean guardian = false;
       for (net.minecraft.world.entity.Mob mob : Floors.mobs(player)) {
-         guardian |= mob.hasCustomName() && Integer.bitCount(Affixes.mask(mob)) >= 2;
-         Affixes.apply(mob, 0);
+         guardian |= mob instanceof HeadSurgeon && Mobs.level(mob) == Floors.mobLevel(10);
          mob.discard();
       }
       Floors.stepNow(player);
       Pocket.Slot boss = Floors.slot(10);
-      this.check("floor 10 without Cataclysm: a stand-in guardian in a placeholder arena", guardian && boss != null && boss.kind() == Pocket.Kind.BOX && Floors.cleared(server) == 10);
+      this.check("floor 10 is the Great Theatre, whole, with the Head Surgeon in it", guardian && boss != null && boss.kind() == Pocket.Kind.HALL
+         && Halls.stands(Halls.THEATRE) && HallProp.near(level, HallProp.THEATRE, Halls.middle(level, Halls.THEATRE), 4.0) != null
+         && level.getBlockState(boss.entry().below()).blocksMotion() && level.getBlockState(boss.entry()).isAir() && level.getBlockState(boss.entry().above()).isAir() && Floors.cleared(server) == 10);
       net.minecraft.world.level.block.entity.ChestBlockEntity chest = null;
       for (net.minecraft.core.BlockPos pos : net.minecraft.core.BlockPos.betweenClosed(boss.centre().offset(-4, -2, -4), boss.centre().offset(4, 2, 4))) {
          if (level.getBlockEntity(pos) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity found) {
@@ -2052,11 +2050,11 @@ public final class SelfTest {
       boolean box = false;
       if (chest != null) {
          for (int i = 0; i < chest.getContainerSize(); i++) {
-            runes |= chest.getItem(i).is(ModItems.SKILL_RUNE.get()) && chest.getItem(i).getCount() == 1;
+            runes |= chest.getItem(i).is(ModItems.SKILL_RUNE.get()) && chest.getItem(i).getCount() == 3;
             box |= chest.getItem(i).is(ModItems.REWARD_BOX.get());
          }
       }
-      this.check("after the boss a chest is left for the hunter alone, with a Skill Rune and a Reward Box", chest != null && runes && box
+      this.check("after the boss a chest is left for the hunter alone, with three Skill Runes and a Reward Box", chest != null && runes && box
          && !Floors.lockedFor(level, chest.getBlockPos(), player) && Floors.lockedFor(level, chest.getBlockPos(), other));
       this.check("progress is the world's, rewards the hunter's: another hunter sees floor 10 cleared but has not claimed it", Floors.cleared(other) == 10
          && !Floors.claimed(Sys.data(other), 10) && Floors.claimed(data, 10));
@@ -2086,7 +2084,7 @@ public final class SelfTest {
       player.getInventory().clearContent();
       player.removeAllEffects();
       player.setHealth(player.getMaxHealth());
-      data.time("spire.mine", 0L);
+      data.time("descent.mine", 0L);
       Floors.setCleared(server, 0);
       spire.clear();
       Sys.setLevel(player, levelWas);

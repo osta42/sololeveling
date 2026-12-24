@@ -390,6 +390,15 @@ public final class Floors {
       mob.setGlowingTag(true);
    }
 
+   private static final net.minecraft.server.level.TicketType<net.minecraft.world.level.ChunkPos> HELD_LAND = net.minecraft.server.level.TicketType.create(
+      "solo_leveling_floor", java.util.Comparator.comparingLong(net.minecraft.world.level.ChunkPos::toLong), 60);
+
+   /** Keeps the land round here loaded and living for three seconds more, hunters near or not. */
+   static void hold(ServerLevel level, BlockPos at) {
+      net.minecraft.world.level.ChunkPos chunk = new net.minecraft.world.level.ChunkPos(at);
+      level.getChunkSource().addRegionTicket(HELD_LAND, chunk, 7, chunk);
+   }
+
    /** Puts the floor's creatures on it. */
    private static void begin(Instance instance, ServerLevel level) {
       int floor = instance.floor;
@@ -399,6 +408,7 @@ public final class Floors {
       instance.mobs.clear();
       BlockPos centre = slot.centre();
       Boss boss = boss(floor);
+      hold(level, centre);
       Halls.ready(level, floor);
       if (boss != null) {
          EntityType<?> type = boss.type();
@@ -861,7 +871,22 @@ public final class Floors {
             }
          }
       }
-      instance.mobs.removeIf(mob -> !mob.isAlive());
+      hold(level, instance.slot.centre());
+      boolean lost = false;
+      for (Mob mob : List.copyOf(instance.mobs)) {
+         if (mob.isAlive()) {
+            hold(level, mob.blockPosition());
+         } else {
+            // one whose land was put away has not been beaten
+            lost |= mob.getRemovalReason() != null && mob.getRemovalReason().shouldSave();
+            instance.mobs.remove(mob);
+         }
+      }
+      if (lost && instance.mobs.isEmpty()) {
+         LOG.warn("[solo_leveling] Floor {}: its creatures were unloaded, not beaten; they are put back", instance.floor);
+         begin(instance, level);
+         return;
+      }
       for (Mob mob : instance.mobs) {
          if (mob.getTarget() == null || !mob.getTarget().isAlive() || mob.getTarget().isSpectator()) {
             ServerPlayer nearest = null;

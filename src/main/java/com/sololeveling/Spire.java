@@ -129,6 +129,18 @@ public final class Spire {
    }
 
    /** Whether the hall is the lift car of the Hollow Crown's basement: a carved copper block hangs under the marker. No dais is laid there. */
+   /** A bare car in a test world without Hollow Crown: enough for hunters to ride down from and come back to. */
+   public static void test(ServerLevel overworld) {
+      State state = state(overworld);
+      state.begin(SpireDesign.SANCTUM, 100);
+      state.finish();
+      for (BlockPos pos : BlockPos.betweenClosed(-6, 100, -6, 6, 100, 6)) {
+         overworld.setBlockAndUpdate(pos, Blocks.DEEPSLATE_TILES.defaultBlockState());
+      }
+      overworld.setBlockAndUpdate(new BlockPos(0, 99, 0), MARKER.defaultBlockState());
+      overworld.setBlockAndUpdate(new BlockPos(0, 98, 0), Blocks.WAXED_CHISELED_COPPER.defaultBlockState());
+   }
+
    static boolean car(ServerLevel overworld) {
       State state = state(overworld);
       return state.raised() && state.form == SpireDesign.SANCTUM && overworld.getBlockState(new BlockPos(0, state.base - 1, 0)).is(MARKER)

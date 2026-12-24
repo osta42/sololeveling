@@ -114,6 +114,20 @@ public final class Halls {
          put(s, (int)Math.round(Math.cos(a) * 36), 24, (int)Math.round(Math.sin(a) * 36), Sculpt.UNSEEN);
          put(s, (int)Math.round(Math.cos(a) * 52), 44, (int)Math.round(Math.sin(a) * 52), Sculpt.UNSEEN);
       }
+      for (int i = 0; i < 20; i++) {
+         double a = Math.PI * 2 * (i + 0.5) / 20;
+         for (int k = 0; k < 4; k++) {
+            int r = 26 + k * 8, y = 7 + k * 8;
+            // a little over the steps, wherever they are
+            while (y < 60 && s.blocks.containsKey(Sculpt.key((int)Math.round(Math.cos(a) * r), y, (int)Math.round(Math.sin(a) * r)))) {
+               y++;
+            }
+            put(s, (int)Math.round(Math.cos(a) * r), y + 2, (int)Math.round(Math.sin(a) * r), Sculpt.UNSEEN);
+         }
+      }
+      for (int z = 44; z <= 54; z += 5) {
+         put(s, 0, 6, z, Sculpt.UNSEEN);
+      }
       put(s, 0, 9, 0, Sculpt.UNSEEN);
       put(s, 0, 36, 0, Sculpt.UNSEEN);
       // the table can be hidden behind, not walked through
@@ -136,6 +150,17 @@ public final class Halls {
             put(s, side * 25, 8, z, Sculpt.UNSEEN);
          }
          put(s, 0, 30, z, Sculpt.UNSEEN);
+         put(s, 0, 7, z, Sculpt.UNSEEN);
+         for (int side = -1; side <= 1; side += 2) {
+            put(s, side * 14, 22, z, Sculpt.UNSEEN);
+            put(s, side * 12, 40, z, Sculpt.UNSEEN);
+         }
+      }
+      for (int side = -1; side <= 1; side += 2) {
+         for (int z = -58; z <= -38; z += 10) {
+            put(s, side * 8, 20, z, Sculpt.UNSEEN);
+            put(s, side * 14, 34, z, Sculpt.UNSEEN);
+         }
       }
       // beds are cover: they stand where they are drawn
       for (int j = 0; j < 9; j++) {

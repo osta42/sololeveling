@@ -152,6 +152,10 @@ public final class FirstPatient extends DeepBoss {
          }
          return;
       }
+      if (this.form() == KNIGHT && this.tickCount % 20 == 0 && this.inHall()) {
+         // the island must be there when he tears free
+         Floors.hold(level, Halls.middle(level, Halls.VOID));
+      }
       int fed = this.feeds.size();
       this.feeds.removeIf(HallProp::isRemoved);
       if (this.feeds.size() < fed && this.form() != KNIGHT) {
@@ -452,7 +456,7 @@ public final class FirstPatient extends DeepBoss {
          case ARISE -> {
             this.hover(0.05);
             if (t >= 80) {
-               this.done(16);
+               this.act(this.pick(new ArrayList<>(List.of(VOLLEY, HANDS))));
             }
          }
          case VOLLEY -> {

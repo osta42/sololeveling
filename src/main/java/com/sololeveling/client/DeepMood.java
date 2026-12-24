@@ -78,14 +78,14 @@ final class DeepMood extends DimensionSpecialEffects.OverworldEffects {
       if (kind == 0) {
          return;
       }
-      float b = block / 15.0F, lit = b * b * 0.75F + b * 0.25F;
+      float b = block / 15.0F, lit = b * b * 0.45F + b * 0.55F;
       switch (kind) {
          case HallProp.THEATRE -> {
             // warm under the lamp, green in the rest of it; out, only what burns is seen
             float l = lit * (1 - 0.82F * dark);
-            colors.set(0.13F + 0.92F * l, 0.15F + 0.80F * l, 0.17F + 0.62F * l).mul(1 - 0.35F * dark);
+            colors.set(0.23F + 0.98F * l, 0.25F + 0.84F * l, 0.27F + 0.64F * l).mul(1 - 0.5F * dark);
          }
-         case HallProp.CATHEDRAL -> colors.set(0.17F + 0.86F * lit, 0.15F + 0.72F * lit, 0.25F + 0.62F * lit);
+         case HallProp.CATHEDRAL -> colors.set(0.27F + 0.90F * lit, 0.24F + 0.76F * lit, 0.37F + 0.66F * lit);
          default -> {
             float s = sky / 15.0F;
             boolean out = hall != null && (hall.state() & 1) != 0;

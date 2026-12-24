@@ -128,8 +128,8 @@ final class SpireMenuShots {
             Language.inject(before);
             PartyClient.clear();
             scale(mc, 2);
-            // alone, the world at 23; this hunter has had 1 to 20: a boss floor already taken
-            open(mc, new Net.SpireMenu(23, upTo(20), List.of()), 20);
+            // alone, the world at 12; this hunter has had 1 to 10: a boss floor already taken
+            open(mc, new Net.SpireMenu(12, upTo(10), List.of()), 10);
          }
          case 64 -> shoot(mc, "sl-spire-menu-scale2.png");
          case 66 -> open(mc, new Net.SpireMenu(Floors.FLOORS, upTo(Floors.FLOORS - 1), List.of()), Floors.FLOORS);
