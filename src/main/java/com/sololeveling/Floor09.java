@@ -58,6 +58,18 @@ public final class Floor09 extends FloorPlan {
       return -17;
    }
 
+   /** Verdant Mending is reshaped here: what is made of root mends only by drinking the green ({@link Floor09Mobs.Root}). */
+   @Override
+   public boolean ownTwist() {
+      return true;
+   }
+
+   @Override
+   public double reach(String shape) {
+      // the light runs out along every bough
+      return shape.equals("glow") ? 100.0 : super.reach(shape);
+   }
+
    // ---------------------------------------------------------------- blocks
 
    @Override

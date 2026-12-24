@@ -3,5 +3,7 @@
   "entity.solo_leveling.f09_censer": "Censer",
   "entity.solo_leveling.f09_verger": "Verger",
   "entity.solo_leveling.f09_graft": "The Graft",
+  "floor09.twist": "Verdant Mending",
+  "floor09.twist.desc": "They mend where the green falls.",
   "floor09.knot": "The knot bursts. Above, two burls run dry."
 }

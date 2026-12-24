@@ -326,7 +326,7 @@ Four kinds: wood that has taken the shape of worship. Bark brown outside, hollow
 - The Censer's smoke does not stop a hunter's healing.
 - A swing that is turned aside gives the Censer 70% of its posture at once, instead of a sure 3 seconds of hanging.
 - The Graft, struck early, is held by its straps eight times and wakes at the ninth. The plan said it could not be hurt; a sleeper nobody can hurt could stop the floor from ever being won.
-- Creatures mend only from their own drinking: the shared Verdant Mending does nothing here. Its line on the screen is shared text and still needs "They mend where the green falls."
+- Creatures mend only from their own drinking. The family's general twist is kept off this floor (`ownTwist()`), and the menu shows this floor's own line, "They mend where the green falls."
 - Anything that wants to come and has not moved for 6 seconds sinks into the floor and rises 5 to 8 blocks from the hunter, in sight. The plan sent it back to its place.
 - The limit of 6 awake is not enforced. The groups follow each other, so about 7 can be up at once.
 
