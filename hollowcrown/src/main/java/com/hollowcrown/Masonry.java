@@ -159,7 +159,7 @@ final class Masonry {
       if (up < 6) {
          return worn > 0.5 ? BLACK_CRACKED : BLACK.full;
       }
-      if (up >= top - 5) {
+      if (up >= top - 7) {
          return style.high.full;
       }
       if (worn > 0.52) {

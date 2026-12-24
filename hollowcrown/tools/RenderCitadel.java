@@ -21,7 +21,7 @@ import net.minecraft.world.phys.AABB;
  * Builds the castle with the mod's own code, without starting the game: saves it, compares it with a saved one and
  * draws it with the game's own textures, sun, shadow and soft shade. Seconds a run. The game's pictures stay the
  * final check. Started by hollowcrown/tools/render-citadel.sh:
- *   save <file> | diff <old file> | views <view file> <out folder> [name part] | probe x y z
+ *   time | save <file> | diff <old file> | views <view file> <out folder> [name part] | probe x y z
  */
 public final class RenderCitadel {
    static final int X0 = -112, X1 = 127, Z0 = -80, Z1 = 223, Y0 = 96, Y1 = 367;
@@ -47,6 +47,16 @@ public final class RenderCitadel {
       build();
       out.println("built in " + (System.nanoTime() - t) / 1000000 + " ms");
       switch (a[0]) {
+         case "time" -> {
+            // the best of twelve builds, to compare two versions of the source
+            long best = Long.MAX_VALUE;
+            for (int i = 0; i < 12; i++) {
+               long from = System.nanoTime();
+               build();
+               best = Math.min(best, System.nanoTime() - from);
+            }
+            out.println("best build " + best / 1000000 + " ms");
+         }
          case "save" -> save(a[1]);
          case "diff" -> diff(a[1], out);
          case "probe" -> {
