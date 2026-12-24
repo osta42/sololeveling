@@ -42,3 +42,5 @@ A small door in the hall's side of the second pier (-9, 9) leads to a stair of w
 ## For the lead
 - Dead trees and boulders of the plain still stand inside the gallery (one in the second arch, one in the hall). `ash-flora` should keep out of `Waste.near(x, z, 0)`; nothing here removes them.
 - `site.reach` 46 holds the drift short at its west foot. It joins well with the dunes of `ash-land`, so no change is needed.
+
+Pictures: `docs/shots/hollow-crown/outer-lands/ash-arch/` (from the road at 200 and at 100 blocks, close, the ledge towards the fog, above, from the north), on the dunes of `ash-land`.
