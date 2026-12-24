@@ -250,7 +250,7 @@ final class Floor15Drakes {
          double u = this.g * this.legs, ground = this.f == Floor15Rig.TAPPED ? c[1] - .32 : .13 * u * this.feet;
          this.bone("f" + e, null);
          this.leg(a, b, .42 * u, .28 * u);
-         this.s.bar(add(a, side * .1 * u, .2 * u, .12 * u), mix(a, b, .5), X, .3 * u, .44 * u, PLATE);
+         this.scales(a, b, side, .42 * u);
          this.bone("f" + e + "2", null);
          this.leg(b, c, .27 * u, .19 * u);
          this.s.shard(add(b, 0, 0, -.04 * u), add(b, side * .04 * u, .12 * u, -.36 * u), .12 * u, PLATE);
@@ -264,7 +264,7 @@ final class Floor15Drakes {
          double[] d = Floor15Rig.side(this.f.paw, side);
          this.bone("h" + e, null);
          this.leg(a, b, .46 * u, .3 * u);
-         this.s.bar(add(a, side * .12 * u, .12 * u, -.05 * u), mix(a, b, .6), X, .3 * u, .5 * u, PLATE);
+         this.scales(a, b, side, .46 * u);
          this.bone("h" + e + "2", null);
          this.leg(b, c, .28 * u, .17 * u);
          this.s.shard(add(c, 0, .02 * u, 0), add(c, 0, .2 * u, -.3 * u), .1 * u, PLATE);
@@ -272,6 +272,24 @@ final class Floor15Drakes {
          foot = v(d[0], .13 * u * this.feet, d[2]);
          this.leg(c, foot, .18 * u, .16 * u);
          this.toes(foot, side, .23 * u * this.feet, false);
+      }
+   }
+
+   /** Rows of scales over the outside of a shoulder or a thigh: broad above, small below, each row over the next. */
+   private void scales(double[] a, double[] b, int side, double w) {
+      double[] d = norm(sub(b, a)), n = norm(cross(X, d));
+      if (n[2] < 0) {
+         n = v(-n[0], -n[1], -n[2]);
+      }
+      double l = Math.sqrt(sub(b, a)[0] * sub(b, a)[0] + sub(b, a)[1] * sub(b, a)[1] + sub(b, a)[2] * sub(b, a)[2]);
+      for (int row = 4; row >= 0; row--) {
+         double at = -.16 * l + row * .17 * l, size = w * (1 - .1 * row) * (row == 0 ? .8 : 1);
+         for (int k = -1; k <= 1; k++) {
+            double across = (k + (row % 2 == 0 ? 0 : .34 * (k == 0 ? 1 : 0))) * size * .34, out = w * (.44 - .1 * k * k - .02 * row) + .012 * w * (5 - row);
+            double[] p = add(a, side * out + d[0] * at + n[0] * across, d[1] * at + n[1] * across, d[2] * at + n[2] * across), q = add(p, d[0] * l * .2 + side * w * .07, d[1] * l * .2, d[2] * l * .2);
+            this.s.bar(p, q, n, size * .33, w * .1, (row + k) % 3 == 0 ? HIDE : PLATE);
+            this.s.shard(q, add(q, d[0] * l * .09, d[1] * l * .09, d[2] * l * .09), size * .2, PLATE);
+         }
       }
    }
 
@@ -627,8 +645,17 @@ final class Floor15Drakes {
       // the wings, bound down
       for (int side = -1; side <= 1; side += 2) {
          double x = side * .33;
-         this.s.bar(v(x, .98, .34), v(x * 1.08, .72, -.5), UP, .34, .16, PLUM);
-         this.s.bar(v(x * 1.1, 1.02, .3), v(x * 1.16, .84, -.42), UP, .07, .1, BONES);
+         double[] wrist = v(x * 1.12, 1.03, .32);
+         this.s.bar(v(x * .8, 1.06, .02), wrist, UP, .1, .11, HIDE);
+         this.s.disc(wrist, X, .06, .1, 6, PLATE);
+         for (int k = 0; k < 4; k++) {
+            // four fingers laid together, and the skin in pleats between them
+            double y = .98 - .1 * k, back = -.62 + .09 * k, o = x * (1.14 + .05 * k);
+            this.s.bar(add(wrist, 0, -.03 * k, -.02), v(o, y - .08, back * .4), X, .045, .05, BONES);
+            this.s.bar(v(o, y - .08, back * .4), v(o * .98, y - .2, back), X, .032, .036, BONES);
+            this.s.bar(add(wrist, -side * .03, -.05 - .03 * k, -.04), v(o - side * .035, y - .15, back * .45), X, .03, .12, k % 2 == 0 ? PLUM : PLUM2);
+            this.s.bar(v(o - side * .035, y - .14, back * .4), v(o * .98 - side * .035, y - .27, back * .94), X, .028, .11, k % 2 == 0 ? PLUM2 : PLUM);
+         }
          this.s.shard(v(x * 1.1, 1.04, .3), v(x * 1.25, 1.14, .48), .06, CLAW);
       }
       for (int i = 0; i < 4; i++) {

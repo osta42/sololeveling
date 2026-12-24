@@ -84,6 +84,11 @@ public final class Floor15Mother extends FloorMob {
    }
 
    @Override
+   protected boolean small() {
+      return false;
+   }
+
+   @Override
    public void push(double x, double y, double z) {
    }
 
@@ -596,7 +601,7 @@ public final class Floor15Mother extends FloorMob {
             near = player;
          }
       }
-      double hx = near == null ? 0 : this.stage.x(near.getX()), hz = near == null ? -40 : this.stage.z(near.getZ()) - Floor15Hall.M;
+      double hx = near == null ? this.stage.x(this.ahead(20).x) : this.stage.x(near.getX()), hz = near == null ? this.stage.z(this.ahead(20).z) - Floor15Hall.M : this.stage.z(near.getZ()) - Floor15Hall.M;
       int t = this.age;
       switch (act) {
          case RAKE -> {
@@ -718,6 +723,12 @@ public final class Floor15Mother extends FloorMob {
             }
          }
          case MOMENT -> this.moment(level, t, near);
+         case FALL -> {
+            // only for a picture: when she really falls it is tickDeath that counts
+            if (t >= 260) {
+               this.done(20);
+            }
+         }
          default -> this.done(20);
       }
    }
@@ -1153,10 +1164,12 @@ public final class Floor15Mother extends FloorMob {
       if (act > STILL && act <= STILL + 6) {
          this.form(Math.min(5, act - STILL));
          this.flag(LAST, act == STILL + 6);
+         this.heaves = this.broken();
          super.show(REST);
          return;
       }
       this.form(act == CHAINS || act == HEAVE ? 3 : act == FIRE || act == STOOP || act == GALE || act >= MOMENT ? 5 : 2);
+      this.heaves = this.broken();
       super.show(act);
    }
 

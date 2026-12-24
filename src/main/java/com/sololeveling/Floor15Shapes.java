@@ -112,12 +112,14 @@ final class Floor15Shapes {
    }
 
    private static void arch(SculptProps s) {
-      for (int x = -18; x <= 18; x += 3) {
+      // the widest gap is in the middle, where she lies: who stands at the rail sees all of her
+      for (int i = 0; i < 12; i++) {
+         double x = (i % 2 == 0 ? 1 : -1) * (2.6 + (i / 2) * 3.05);
          double top = 20 + 9.6 * Math.sqrt(1 - x * x / 424.0) - .6;
          s.limb(v(x, 8, 33), v(x, top, 33), .26, IRON);
          s.shard(v(x, 9.2, 33.2), v(x, 10.4, 33.2), .34, OLDBRASS);
       }
-      for (double y : new double[] {9, 14, 20}) {
+      for (double y : new double[] {8.45, 20}) {
          s.box(-20.4, y - .16, 32.8, 20.4, y + .16, 33.2, OLDBRASS);
       }
       for (int i = 0; i < 16; i++) {

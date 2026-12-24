@@ -112,7 +112,7 @@ final class Floor15Fight {
       } else {
          for (int x = -5; x <= 5; x++) {
             for (int y = 0; y <= 5; y++) {
-               this.block(x, y, 34, state);
+               this.block(x, y, 34, !shut && x == 0 && y == 3 ? Floor15Hall.light(8) : state);
             }
          }
       }
@@ -232,9 +232,6 @@ final class Floor15Fight {
       if (this.mother != null) {
          this.mother.hears();
       }
-      for (FloorProp chain : this.chains) {
-         chain.state(chain.state());
-      }
    }
 
    void motherWakes() {
@@ -318,9 +315,8 @@ final class Floor15Fight {
             this.mother.looks();
          }
       }
-      if (!this.opened) {
-         this.garrison();
-      } else if (this.mother != null && this.mother.isAlive() && !this.mother.asleep()) {
+      this.garrison();
+      if (this.opened && this.mother != null && this.mother.isAlive() && !this.mother.asleep()) {
          this.keepIn();
       }
    }

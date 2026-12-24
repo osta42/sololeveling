@@ -331,6 +331,11 @@ public final class Floor15Mobs {
                   this.done(20);
                }
             }
+            case FALL -> {
+               if (this.age >= 90) {
+                  this.done(20);
+               }
+            }
             case CALL -> {
                if (this.age % 7 == 1) {
                   this.sound(SoundEvents.PARROT_AMBIENT, 1.4F, 0.6F + this.age * 0.012F);
@@ -502,6 +507,13 @@ public final class Floor15Mobs {
             if (this.age == 1) {
                this.sound(SoundEvents.SNIFFER_IDLE, 1.3F, 1.1F);
             }
+            if (this.age >= 60) {
+               this.done(12);
+            }
+            return true;
+         }
+         if (act == FALL) {
+            // only for a picture
             if (this.age >= 60) {
                this.done(12);
             }
