@@ -12,7 +12,7 @@ Everything is described upright in the tower's own frame and read through the le
 | Torn floor | +10 | one cold lamp in the tear, meant to be seen from the road at night |
 | Way in | 0 | the great north window, level with the ash, over a drift |
 | Ringers' room | -10 | barrels, a table, ash through the packed windows |
-| Tomb | -20 | a stone tomb, a chest (`cache`) |
+| Tomb | -20 | a stone tomb half under ash, a chest (`cache`) |
 | Hall | -31 | eight piers with pointed arches, a walk round them, the bell, water on the low side, an apse to the south with the `vault` chest |
 
 One stair makes a turn between each two floors, in half-block steps. The floors have a hole one above the other where the bell fell; one can look down it, and fall down it.
@@ -27,7 +27,7 @@ All are constants or one line in `WasteTower.java`.
 | The floors tilt too | the frame (`a`, `h`) |
 | A bell tower; the fallen bell is the hall's centrepiece, dark bronze | `bell()` |
 | Shallow water in the hall. It stands level, which shows how far the tower leans | `SHORE` |
-| The entrance looks north and the stair also goes up two floors | `window()`, `FLOORS` |
+| The entrance looks north, and the stair also goes up two floors | `window()`, `FLOORS` |
 | A second, small chest (`cache`) by the tomb | `furnish()` |
 | Soul lanterns only | `furnish()` |
 
@@ -52,5 +52,6 @@ Offsets from the site's middle (`Waste.site("sunken-tower")`, 102, -1969): x eas
 
 ## For the lead
 - **Not seen in the game yet.** The game slots were held for the owner's play. The views are ready to run: `road 1 95 -2128 -32 -6`, `near 96 99 -2016 -8 -16`, `west 62 101 -2001 -46 -10`, `door 102 97.5 -1987 0 2`, `f0 104 98.5 -1974 15 18`, `f1 101 88.5 -1974 5 18`, `f2 98 78 -1974 5 18`, `hall 96 67.5 -1979 0 8`, `apse 96 66 -1965 0 5`.
-- The land's own dead trees and boulders stand close to the tower and between it and the road; from some spots on the road they cover it. `ash-flora`: please keep them out of the site's reach and thin on the line to the road (north-north-west).
+- Pictures: `docs/shots/hollow-crown/outer-lands/ash-tower/` (road, close, door, cut, ringers-room, hall), all drawn without the game.
+- The land's own dead trees and boulders stand close to the tower and between it and the road; from some spots on the road they cover it. `ash-flora`: a few are half buried in its drifts now; please keep them out of the site's reach and thin on the line to the road (north-north-west).
 - `.git/slot-1.lock` has been empty since 23:11 (see the shared notes); I left it.
