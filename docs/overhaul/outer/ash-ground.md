@@ -38,7 +38,17 @@ A face two blocks high or more shows the beds of its land (`BEDS`), and so does 
 - `tools/GroundView.java`: the ground with the game's textures, seconds a view, little memory, no slot. `tools/render-waste.sh`: like `render-valley.sh` (trees and places too), with the mod's own blocks in their own textures and less glare. It drew the second version; the last version waited too long for a slot.
 - At the fog wall one line of a whole block can still show in the last 26 blocks, inside the fog, where nothing lies loose.
 
-**Not checked: the game itself.** Game tests were on hold (the owner was playing). The block behaviour above is therefore written and compiled but not tried, and the models and drops only checked as valid files. A ready test lies in the sessions' shared notes, `ash-ground-AshTry.java.txt`: put it in the source folder as `AshTry.java`, add `NeoForge.EVENT_BUS.addListener(AshTry::run);` after `AshLayers.init(modBus);`, start any world and read the `[ash try]` lines. Take it out again afterwards.
+**Not checked: the game itself.** Game tests were on hold. The block behaviour above is therefore written and compiled but not tried, and the models and drops only checked as valid files. A ready test is `hollowcrown/tools/AshTry.java`. It has never been run, and was not compiled again after it was made to register itself. From the repository's root, in Git Bash:
+
+```
+mkdir -p hollowcrown/run
+cp hollowcrown/tools/AshTry.java hollowcrown/src/main/java/com/hollowcrown/
+bash hollowcrown/tools/test-game.sh :hollowcrown:runProofServer > hollowcrown/run/ash-try.log 2>&1
+rm hollowcrown/src/main/java/com/hollowcrown/AshTry.java
+grep "ash try" hollowcrown/run/ash-try.log
+```
+
+`test-game.sh` runs Gradle 9.2.1 offline, so a new PC needs one online build first. The test needs no window and no change to `HollowCrown.java`. Good is 19 lines with `ok` (six for each loose ash, one for whole pale ash) and none with `WRONG` or `FAILED`. Never commit the copy in the source folder.
 
 **Still to test, when the owner allows tests again**
 - A full mod compile with `ash-land` merged. The last one was before the final ground; since then only the ground code itself was compiled.
