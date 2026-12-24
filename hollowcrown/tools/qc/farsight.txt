@@ -1,0 +1,17 @@
+# Floors 11 and 15 ask for 10 chunks by themselves with the setting at 8; floor 14 and the land outside must not
+start 0 200 300 0 10
+#! warm | 6 | 5 | free ; rd:8
+#! f14-in | 10 | 1 | floor:14
+#! f14-own | 4 | 8 | view:14,0
+#! off14 | 6 | 5 | leave
+#! f11-in | 10 | 1 | floor:11
+#! f11-own | 4 | 8 | view:11,0
+#! f11-far | 4 | 8 | view:11,3
+#! off11 | 6 | 5 | leave
+#! f15-in | 10 | 1 | floor:15
+#! f15-own | 4 | 8 | view:15,0
+#! f15-far | 4 | 8 | view:15,3
+#! off15 | 6 | 5 | leave
+#! f11-again | 10 | 1 | floor:11
+#! f11-rd12 | 6 | 8 | view:11,0 ; rd:12
+#! off11b | 6 | 5 | leave ; rd:8

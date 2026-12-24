@@ -2,6 +2,9 @@
 
 Newest entry first. One entry per clean-up or milestone: what was true on GitHub at that moment. The running state is in HANDOFF.md; this file is the history.
 
+## 2026-12-24, 15:31: Solo Leveling 2.42.1 installed
+By the quality check's session, on the owner's yes there. Checked here afterwards: the jar, 226 active mods, the backup, view distance 8, limits 500. The owner also said "Yes, just those": floors 11 and 15 ask for 10 chunks by themselves (2.45.0, compiled only, test T12).
+
 ## 2026-12-24, evening: better loot in the Citadel and on the lift's floors (built, not installed)
 The owner: "make the citadel loot stronger and add more chests, some with weaker loot some with stronger loot. exploring it isnt very rewrading" and "yes better floor rewards". Hollow Crown 0.17.0: 158 Citadel chests instead of 93, 14 of them hidden hoards. Solo Leveling 2.43.0: every kind of chest raised; 2.44.0: a chest on each of the 18 ordinary floors, both floor bosses above Maledictus, and the cut-off solo text in the floor menu given a third line. 2.43.0 passed the castle check and 725 server checks; 2.44.0 is compiled only, its tests are T5 to T7 in the queue. Hollow Crown 0.17.1: the fog wall hides the trees behind it under shader packs too (owner: "Hide them"); compiled only, test T8. All tests run on the testing PC from now on (owner).
 

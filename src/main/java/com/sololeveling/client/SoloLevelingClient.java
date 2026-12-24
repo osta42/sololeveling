@@ -137,6 +137,7 @@ public class SoloLevelingClient {
       modBus.addListener(net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers.class, DeepRender::register);
       modBus.addListener(net.neoforged.neoforge.client.event.RegisterDimensionSpecialEffectsEvent.class, event -> event.register(DeepMood.ID, new DeepMood()));
       NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, event -> DeepMood.tick(Minecraft.getInstance()));
+      NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, event -> FarSight.tick(Minecraft.getInstance()));
       NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.ViewportEvent.ComputeFogColor.class, DeepMood::onFogColour);
       NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.ViewportEvent.RenderFog.class, DeepMood::onFog);
       NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.RenderLevelStageEvent.class, LiftView::render);

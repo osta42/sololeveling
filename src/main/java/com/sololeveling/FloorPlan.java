@@ -111,6 +111,11 @@ public abstract class FloorPlan {
       return floor == Floors.FLOORS || of(floor) != null && of(floor).openVoid();
    }
 
+   /** The view distance in chunks this floor needs to be seen to its far end; 0 if the pack's own will do ({@code client.FarSight}). */
+   public int sight() {
+      return 0;
+   }
+
    // ---------------------------------------------------------------- its shapes
 
    /**

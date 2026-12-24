@@ -10,7 +10,9 @@
   ],
   "client": [
     "GuiGraphicsMixin",
+    "IntegratedServerMixin",
     "IrisDimensionMixin",
+    "OptionsMixin",
     "SlotHighlightMixin",
     "SpriteContentsMixin",
     "TextureImageMixin",

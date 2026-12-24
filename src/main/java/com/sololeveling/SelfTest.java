@@ -2079,6 +2079,7 @@ public final class SelfTest {
       this.check("twenty floors: bosses on 10 and 20, an elite on the fifth of each ten, levels 101 to 200", Floors.FLOORS == 20 && Floors.guardian(10)
          && Floors.guardian(20) && !Floors.guardian(15) && Floors.elite(15) && !Floors.elite(10) && Floors.mobLevel(1) == 101 && Floors.mobLevel(20) == 200
          && Floors.mobLevel(11) > Floors.mobLevel(10) && Floors.enemies(10) == 1 && Floors.enemies(5) == Floors.count(5) + 1);
+      this.check("only floors 11 and 15 ask for a longer view, of 10 chunks", FloorPlan.all().stream().allMatch(p -> p.sight() == (p.floor == 11 || p.floor == 15 ? 10 : 0)));
       this.check("eighteen floors share eight landscapes; the two boss floors have halls", landscapes.size() == 9 && uses[0] == 2 && java.util.Arrays.stream(uses, 1, 9).allMatch(n -> n >= 2)
          && Floors.landscape(10) == 0 && Floors.family(1) != null && Floors.family(10) == null);
       this.check("the bosses are the descent's own: the Head Surgeon and the First Patient", Floors.boss(10).type() == Deep.SURGEON.get()

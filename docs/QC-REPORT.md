@@ -326,7 +326,7 @@ off gains much (166 / 36) and it changes the whole look (`bliss-options.jpg`: Fa
 
 Vsync is off with a cap of 260. Capping at the monitor's own rate gives steadier frames and less heat, at no cost in look.
 
-### Proposed, not built: a floor asks for the distance it needs
+### Built in 2.45.0 for floors 11 and 15 (without touching the setting): a floor asks for the distance it needs
 While a hunter stands on a floor, the game raises their view distance to what that hall needs, tells the server, and puts the old
 value back on leaving, on logging out and on closing. It never lowers it. One number per floor beside its plan and a few lines on the client,
 no change to the shader or to Sodium; the measuring tool does exactly this, so it is known to work. To watch for: the options must not
@@ -400,9 +400,9 @@ Floors 15, 16 and 20 were fought to their end by the test hunter (above).
 
 ## Decisions for the owner
 Answered 2026-12-24 ("yes your pick change the keys lower the memory"):
-1. **Install Solo Leveling 2.42.1: yes.** Not installed; it waits for the merge and for the testing PC.
-2. **View distance: 8 chunks,** set. New question, not known when they chose: floors 11 and 15 need 10. **Those floors asking for more by themselves**
-   (suggested), 10 everywhere, or leave it at 8?
+1. **Install Solo Leveling 2.42.1: yes.** Installed 2026-12-24 15:31.
+2. **View distance: 8 chunks,** set. Floors 11 and 15 need 10. **Those two ask for it by themselves**
+   (owner, 2026-12-24: "Yes, just those"): built in Solo Leveling 2.45.0, test T12.
 3. **Keys: changed,** see the keys table.
 4. **Memory 16 to 10 GB: yes, not done.** The Modrinth app takes that number only from a real keyboard: the pack's settings, Java and memory, 16384 to 10240.
 

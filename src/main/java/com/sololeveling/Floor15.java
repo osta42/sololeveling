@@ -32,6 +32,11 @@ public final class Floor15 extends FloorPlan {
    }
 
    @Override
+   public int sight() {
+      return 10;
+   }
+
+   @Override
    public BlockPos entry() {
       return new BlockPos(0, 8, 66);
    }
