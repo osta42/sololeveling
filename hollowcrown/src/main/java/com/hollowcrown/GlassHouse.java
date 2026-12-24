@@ -40,9 +40,13 @@ final class GlassHouse {
          }
       } else {
          set(chunk, x, F, z, CitadelRooms.gardenFloor(dx, dz, rho));
-         BlockState plant = CitadelRooms.gardenPlant(x, z, dx, dz, rho);
-         if (plant != null) {
-            set(chunk, x, F + 1, z, plant);
+      }
+      if (rho <= R - 1) {
+         for (int h = 1; h < top; h++) {
+            BlockState state = GardenRooms.inside(dx, dz, rho, h, top);
+            if (state != null) {
+               set(chunk, x, F + h, z, state);
+            }
          }
       }
       // the dome's skin, closed down to the next ring where it steps
