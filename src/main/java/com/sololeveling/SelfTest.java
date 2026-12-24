@@ -1461,13 +1461,23 @@ public final class SelfTest {
       boolean kings = true;
       for (int hunter = 101; hunter <= 400; hunter++) {
          double grown = Mobs.healthFactor(hunter, false);
-         kings &= Math.max(49500.0, 450.0 * grown) > CitadelSpoils.FloorRank.LEADER.health * CitadelSpoils.deeper(19, hunter)
-            && Math.max(35500.0, 440.0 * grown) > CitadelSpoils.FloorRank.LEADER.health * CitadelSpoils.deeper(11, hunter)
+         kings &= CitadelSpoils.deepHealth(true, hunter) > CitadelSpoils.FloorRank.LEADER.health * CitadelSpoils.deeper(19, hunter)
+            && CitadelSpoils.deepHealth(false, hunter) > CitadelSpoils.FloorRank.LEADER.health * CitadelSpoils.deeper(11, hunter)
             && CitadelSpoils.BOSS_HEALTH[0] * Mobs.healthFactor(hunter, true) / Mobs.healthFactor(100, true) > 200.0 * (1.0 + CitadelSpoils.ROOM_HEALTH) * grown;
       }
       CitadelSpoils.deadly(patient, 20, 200);
       this.check("bosses stay above their floors' leaders and the castle's largest guards at every level (the Patient has " + patient.getMaxHealth() + " at 200)", kings
-         && patient.getMaxHealth() >= Math.min(limit, 450.0 * Mobs.healthFactor(200, false)) - 1.0);
+         && patient.getMaxHealth() >= Math.min(limit, CitadelSpoils.deepHealth(true, 200)) - 1.0);
+      boolean heirs = true;
+      for (int hunter = 100; hunter <= 400; hunter++) {
+         double health = CitadelSpoils.BOSS_HEALTH[5] * Mobs.healthFactor(hunter, true) / Mobs.healthFactor(100, true);
+         double attack = CitadelSpoils.BOSS_BLOW[5] * (1.0 + Mobs.monsterDamage(hunter)) / (1.0 + Mobs.monsterDamage(100));
+         int tenth = Floors.mobLevel(10, hunter), twentieth = Floors.mobLevel(20, hunter);
+         double surgeonBlow = 1.26 * CitadelSpoils.deepBlow(false, tenth, hunter) * Mobs.gapDamage(tenth, hunter);
+         heirs &= CitadelSpoils.deepHealth(false, hunter) > health && CitadelSpoils.deepHealth(true, hunter) > CitadelSpoils.deepHealth(false, hunter)
+            && surgeonBlow > attack && 1.35 * CitadelSpoils.deepBlow(true, twentieth, hunter) * Mobs.gapDamage(twentieth, hunter) > surgeonBlow;
+      }
+      this.check("for any hunter the Surgeon is stronger than Maledictus and the Patient than the Surgeon", heirs);
    }
 
    /** One number for how good a kind of chest is: materials by amount and grade, gear, boxes and vials. Runes are left out: Floors adds the bosses'. */

@@ -209,6 +209,19 @@ The owner: "Make all bosses scale like mobs too". Regular monsters gain more a l
 
 - **Gate, raid and world bosses:** 2.05 times the health they had at level 75, 3.1 at 100, 7.3 at 200, and 12%, 24% and 72% more damage.
 - **The Citadel's six** still have 21,000 to 25,000 health and 150 to 180 attack at 100, now exactly, and grow from there like the guards: Maledictus 28,200 and 188 at 110, 44,600 health at 133.
-- **The descent's bosses** are unchanged for a hunter of the expected level (36,000 and 50,000). They and the two elites also follow the hunter from about level 150, the Mother from about 143 and the Mortician from about 122, which keeps them above every leader: at 175 both bosses have 61,500, at 200 81,700.
+- **The descent's bosses** are unchanged for a hunter of the expected level (36,000 and 50,000). The two elites also follow the hunter, the Mother from about 143 and the Mortician from about 122, which keeps them above every leader. The two bosses follow Maledictus, see below.
 
 **With stats to 100** (same version; `DESIGN.md`, "Stats") a level 110 hunter in A gear with Strength full hits about 45% harder than with 60 ranks: about 3, 4, 12 and 16 hits for floor 1's small, soldier, heavy and leader; about 32 for the Surgeon and 41 for the Patient in S gear. Worked out, not measured; attack speed, crits and skills come on top. Full Vitality is 330 health before gear.
+
+## The descent's bosses stay above Maledictus (2026-12-24, Solo Leveling 2.53.0)
+The owner: "Shouldn't head surgeon and first patient be stronger than maledictus". In 2.52.0 he passed the Surgeon's health for a hunter near 125 and the Patient's near 150, and hit harder than both once the hunter was close to their level. Now, for any hunter, the Surgeon has at least 12% more health than he has and the Patient 20% more, and their heaviest blows are about 8% and 20% above his attack (`CitadelSpoils.deepHealth`, `deepBlow`). Health and heaviest blow, the level gap counted, before armour:
+
+| Hunter | Maledictus | Head Surgeon | First Patient |
+|---|---|---|---|
+| 110 | 28,200, 188 | 36,000, 224 | 50,000, 262 |
+| 121 (floor 10, first time) | 31,900, 196 | 36,000, 224 | 50,000, 262 |
+| 133 (floor 20, first time) | 44,600, 216 | 50,000, 235 | 53,500, 262 |
+| 150 | 61,500, 242 | 68,800, 262 | 73,800, 290 |
+| 200 | 113,700, 313 | 127,400, 339 | 136,500, 375 |
+
+For Maledictus the number is his attack; his own mod may add to it for single moves.

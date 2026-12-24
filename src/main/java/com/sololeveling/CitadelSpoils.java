@@ -358,6 +358,23 @@ public final class CitadelSpoils {
       return Math.max(own, grown) * (1.0 + 0.01 * (floor - 1));
    }
 
+   /**
+    * The least health of the descent's two bosses for this strongest hunter: an eighth and a fifth more than Maledictus has for
+    * the same hunter (owner, 2026-12-24: "Shouldn't head surgeon and first patient be stronger than maledictus"). Their floors' own
+    * levels give them more than this on a first descent.
+    */
+   static double deepHealth(boolean last, int hunter) {
+      return BOSS_HEALTH[5] * (last ? 1.2 : 1.12) * past(Mobs.healthFactor(hunter, true), Mobs.healthFactor(TOP_LEVEL, true));
+   }
+
+   /**
+    * And their least attack: with it their heaviest blows (1.26 and 1.35 times the attack) land about a tenth and a fifth above
+    * Maledictus' attack. What {@link Mobs#gapDamage} adds for a boss above the hunter counts, or a first descent would double it.
+    */
+   static double deepBlow(boolean last, int level, int hunter) {
+      return (last ? 160.0 : 155.0) * past(1.0 + Mobs.monsterDamage(hunter), 1.0 + Mobs.monsterDamage(TOP_LEVEL)) / Mobs.gapDamage(level, hunter);
+   }
+
    /** A creature of the descent's floors gets the health and attack of its rank. Called once it has its level. */
    static void deadly(Mob mob, int floor, int hunter) {
       int level = Mobs.level(mob);
@@ -365,9 +382,15 @@ public final class CitadelSpoils {
       if (rank == null) {
          // the floors' creatures grow with the hunter from level 101 on, whatever the floor's own level: so do the elites and
          // bosses, from the point where a leader would come near them (the largest has 385 times the factor)
-         double share = mob instanceof DeepBoss ? 450.0 : mob instanceof FloorMob ? 400.0 : 0.0;
-         if (share > 0.0) {
-            atLeast(mob, Attributes.MAX_HEALTH, share * Mobs.healthFactor(Math.max(TOP_LEVEL + 1, hunter), false));
+         if (mob instanceof DeepBoss) {
+            boolean last = mob instanceof FirstPatient;
+            atLeast(mob, Attributes.MAX_HEALTH, deepHealth(last, hunter));
+            atLeast(mob, Attributes.ATTACK_DAMAGE, deepBlow(last, level, hunter));
+            mob.setHealth(mob.getMaxHealth());
+            return;
+         }
+         if (mob instanceof FloorMob) {
+            atLeast(mob, Attributes.MAX_HEALTH, 400.0 * Mobs.healthFactor(Math.max(TOP_LEVEL + 1, hunter), false));
             mob.setHealth(mob.getMaxHealth());
          }
          atLeast(mob, Attributes.ATTACK_DAMAGE, leastBlow(level));

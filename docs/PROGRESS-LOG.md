@@ -5,6 +5,9 @@ Newest entry first. One entry per clean-up or milestone: what was true on GitHub
 ## 2026-12-24, night: T5 read
 All 158 Citadel chests pass in the whole pack (on 2.46.0). Hollow Crown called itself 0.16.1 in the game; its `neoforge.mods.toml` now says 0.17.1.
 
+## 2026-12-24, night: the descent's bosses above Maledictus (Solo Leveling 2.53.0)
+Their health and heaviest blows are tied to his for any hunter. Compiled only, not installed.
+
 ## 2026-12-24, night: stats to 100, bosses scale like mobs (Solo Leveling 2.52.0)
 All five stats fill by level 117; spent points come back once. Every boss climbs like the mobs. Fixed a self-test left wrong in 2.49.0 (mana for 5 Intelligence is 40). Compiled only, not installed.
 
