@@ -31,3 +31,14 @@ A small door in the hall's side of the second pier (-9, 9) leads to a stair of w
 | The forecourt, between the road and the arches | 9, 33 | -2084, -105 | 7 |
 | Behind the gallery, by the toppled pier | 30, -33 | -2063, -171 | 7 |
 
+## Checked
+- **Climb**: a walker's route was searched cell by cell with the blocks' real shapes and head room, from open ground at (0, 45) to both chests, walking only, no jumps. It works on this branch's land and on the new dunes of `ash-land` (their pushed branch, tried without merging).
+- **Support**: no powder, loose ash or lamp without a solid block below; stone the breaks left hanging is removed by `settle`.
+- **Land**: footings, door and stair take their heights from the ground, so new dunes do not break them. The stair spreads its steps over as many turns as the rise needs.
+- **Guardian places** measured on the dunes of `ash-land`.
+- **Looked at** with the drawing tool over six rounds, the last two on the dunes of `ash-land`. Those pictures show the mod's own ash layers with a stand-in texture.
+- **Not checked**: no game run was made. Light, the loose ash's own look, night and shaders wait for the test after the merge.
+
+## For the lead
+- Dead trees and boulders of the plain still stand inside the gallery (one in the second arch, one in the hall). `ash-flora` should keep out of `Waste.near(x, z, 0)`; nothing here removes them.
+- `site.reach` 46 holds the drift short at its west foot. It joins well with the dunes of `ash-land`, so no change is needed.

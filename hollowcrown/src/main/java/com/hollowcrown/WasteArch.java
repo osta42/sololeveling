@@ -308,14 +308,14 @@ final class WasteArch {
 
    /** The vault's ribs sprang from the inner face of each standing pier over the hall; the first stones of them are left. */
    private void ribs() {
-      int[] angle = {52, 76, 63, 40};
+      int[] angle = {58, 80, 68, 50};
       for (int i = 0; i < 4; i++) {
          for (int x = -1; x <= 1; x++) {
             for (int z = -2; z <= SOUTH - 5; z++) {
                for (int h = SPRING; h < SPRING + 13; h++) {
                   double r = Math.hypot(z - 0.0, h - SPRING), t = Math.toDegrees(Math.atan2(h - SPRING, z));
                   double end = angle[i] + (x == 0 ? 0 : 6 * (unit(x, i, 7131) - 0.7));
-                  if (r >= 8.6 + (x == 0 ? 0 : 0.8) && r < 11.8 && t < end) {
+                  if (r >= 6.6 + (x == 0 ? 0 : 0.8) && r < 10.2 && t < end) {
                      this.stone(PIER[i] + x, this.base + h, z, t > end - 6 ? core(x, h, z) : ((int) (t / 11.3) & 1) == 0 ? CALCITE : DRESSED);
                   }
                }
