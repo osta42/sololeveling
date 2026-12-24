@@ -13,7 +13,7 @@ Written by the testing PC on the branch `test-results` only (docs/TEST-PC.md). O
 | Setup | `READY` on 2026-12-24, commit b342e9b, Temurin JDK 21.0.13, Gradle 9.2.1 |
 
 ## The pack here differs from eddiespc's
-- **Boss damage limits are not 130.** The Modrinth pack on this PC, and so the test copy, still has the old values (`damage_cap` mostly 20 to 25 in `cataclysm-common.toml`; 18 to 21 in `legendary_monsters-common.toml`). T3 waits for this. Please push the two config files from eddiespc, or name the exact settings to change in the test copy.
+- **Boss damage limits:** the test copy has had the 500 limits from `pack/config` since 2026-12-24 15:27. T1, T2 and T4 ran before that; T2 is the only one of them that used the pack. The Modrinth pack on this PC still has the old values (mostly 18 to 25) and is not touched.
 - Silent Gear Expansion is 2.5.3 here.
 
 ## Notes on this PC
@@ -22,5 +22,6 @@ Written by the testing PC on the branch `test-results` only (docs/TEST-PC.md). O
 ## Results
 | Date | Test | Commit | Result |
 |---|---|---|---|
+| 2026-12-24 | [T4, every floor fought](2026-12-24-t4-every-floor-fought.md) | b342e9b | All 18 floors WON, on 2.42.1; floor 14 stands empty for 102 s if the hunter stops short of the court |
 | 2026-12-24 | [T2, the lift and the two boss floors](2026-12-24-t2-lift-and-boss-floors.md) | b342e9b | Both PASSED, 0 failures; the fight pictures show too little of the bosses to judge their looks |
 | 2026-12-24 | [T1, both self-tests](2026-12-24-t1-selftests.md) | b342e9b | Checks pass (724/0 and 335/0); one cut-off text found in the pictures, one picture shows nothing useful |
