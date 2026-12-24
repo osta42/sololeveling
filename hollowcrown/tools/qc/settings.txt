@@ -1,0 +1,25 @@
+# One setting changed at a time, in the valley forest and over the lake: view distance, then Bliss's own options
+start 0 200 300 0 10
+#! forest-warm | 40 | 8 | rd:12 ; at:-430 +4 40 -90 -4
+#! forest-rd5 | 15 | 12 | rd:5
+#! forest-rd8 | 15 | 12 | rd:8
+#! forest-rd12 | 20 | 12 | rd:12
+#! forest-rd8-fancy | 15 | 12 | rd:8 ; gfx:1
+#! forest-rd8-lpv-off | 15 | 12 | gfx:0 ; opt:LPV_ENABLED=false
+#! forest-rd8-shadow1024 | 15 | 12 | opt:LPV_ENABLED=true,shadowMapResolution=1024
+#! forest-rd8-shadowdist80 | 15 | 12 | opt:shadowMapResolution=2048,shadowDistance=80.0
+#! forest-rd8-clouds03 | 15 | 12 | opt:shadowDistance=128.0,CLOUDS_QUALITY=0.3
+#! forest-rd8-off | 15 | 12 | shader:off
+#! forest-rd8-again | 15 | 12 | shader:Bliss_v2.1.2_(Chocapic13_Shaders_edit).zip ; opt:CLOUDS_QUALITY=0.5
+#! lake-rd12 | 40 | 10 | rd:12 ; at:420 +22 -40 -145 14
+#! lake-rd8 | 12 | 10 | rd:8
+#! lake-rd5 | 12 | 10 | rd:5
+#! lake-rd12-shadow3172 | 15 | 10 | rd:12 ; opt:shadowMapResolution=3172
+#! f08-late-a | 12 | 5 | rd:5 ; opt:clear ; opt:LPV_ENABLED=true ; floor:8
+#! f08-late-b | 4 | 6 | view:8,0
+#! f08-late-c | 4 | 6 | view:8,3
+#! off-late | 2 | 1 | leave
+#! f15-late-a | 10 | 5 | floor:15
+#! f15-late-b | 4 | 6 | view:15,0
+#! f15-late-c | 6 | 6 | view:15,3
+#! back | 3 | 1 | leave

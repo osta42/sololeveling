@@ -1,0 +1,35 @@
+# Whole-pack baseline at the owner's own settings: joining, new land, the descent's heavy floors, the lodge camp
+start 0 200 300 0 10
+#! join | 12 | 8 | free
+#! newland | 2 | 20 | at:-12000 +25 8900 90 8 ; go:0.7
+#! f08-a | 10 | 8 | floor:8
+#! f08-b | 4 | 8 | view:8,0
+#! f08-c | 4 | 8 | view:8,3
+#! off08 | 2 | 1 | leave
+#! f11-a | 10 | 8 | floor:11
+#! f11-b | 4 | 8 | view:11,0
+#! f11-c | 4 | 8 | view:11,3
+#! off11 | 2 | 1 | leave
+#! f14-a | 10 | 8 | floor:14
+#! f14-b | 4 | 8 | view:14,0
+#! f14-c | 4 | 8 | view:14,3
+#! off14 | 2 | 1 | leave
+#! f15-a | 10 | 8 | floor:15
+#! f15-b | 4 | 8 | view:15,0
+#! f15-c | 4 | 8 | view:15,3
+#! off15 | 2 | 1 | leave
+#! f16-a | 10 | 8 | floor:16
+#! f16-b | 4 | 8 | view:16,0
+#! f16-c | 4 | 8 | view:16,3
+#! off16 | 2 | 1 | leave
+#! f17-a | 10 | 8 | floor:17
+#! f17-b | 4 | 8 | view:17,0
+#! f17-c | 4 | 8 | view:17,3
+#! off17 | 2 | 1 | leave
+#! f18-a | 10 | 8 | floor:18
+#! f18-b | 4 | 8 | view:18,0
+#! f18-c | 4 | 8 | view:18,3
+#! off18 | 2 | 1 | leave
+#! lodge-above | 25 | 6 | at:2088 +27 -2047 90 42
+#! lodge-front | 8 | 6 | at:2077 +3 -2053 65 -6
+#! lodge-above-rd12 | 25 | 6 | rd:12 ; at:2088 +27 -2047 90 42
