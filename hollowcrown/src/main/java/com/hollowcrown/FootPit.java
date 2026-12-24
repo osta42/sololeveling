@@ -198,7 +198,11 @@ final class FootPit extends FootFrame {
          this.p(l, 1, 0, end ? this.s.fence : AIR);
          // the boarded back, and the roof falling away from the pit
          for (int dy = 1; dy <= 6; dy++) {
-            this.p(l, dy, -5, l % 5 == 0 ? this.s.logOld : dy == 6 && Math.abs(l) == 2 ? AIR : dy == 3 ? this.s.planks : SPRUCE);
+            this.p(l, dy, -5, l % 5 == 0 ? this.s.logOld : dy == 1 ? this.stone(14 + l, dy, -18) : dy == 6 && Math.abs(l) == 2 ? AIR : dy == 3 ? this.s.planks : SPRUCE);
+         }
+         if (Math.abs(l) == 1 || Math.abs(l) == 4) {
+            this.down(l, 1, -6, this.s.logOld); // raking shores behind it
+            this.p(l, 2, -6, this.s.stairs.setValue(StairBlock.FACING, Direction.SOUTH));
          }
          boolean hole = l == 2 || l == 3;
          this.p(l, 7, -5, SLATE_SLAB);

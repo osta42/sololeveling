@@ -384,15 +384,15 @@ final class FootCaravan extends FootFrame {
 
    /** Three high, a thin rim rounded off by stairs round an open middle and the hub. dy: its lowest row. */
    private void wheel(int l, int w, int dy) {
-      BlockState rim = this.s.stairs, tread = this.s.trapdoor.setValue(TrapDoorBlock.OPEN, true);
+      BlockState rim = Blocks.SPRUCE_STAIRS.defaultBlockState(), tread = Blocks.SPRUCE_TRAPDOOR.defaultBlockState().setValue(TrapDoorBlock.OPEN, true);
       for (int side = -1; side <= 1; side += 2) {
          Direction in = side < 0 ? Direction.EAST : Direction.WEST;
          this.p(l + side, dy, w, rim.setValue(StairBlock.FACING, in).setValue(StairBlock.HALF, Half.TOP));
          this.p(l + side, dy + 1, w, tread.setValue(TrapDoorBlock.FACING, in));
          this.p(l + side, dy + 2, w, rim.setValue(StairBlock.FACING, in));
       }
-      this.p(l, dy, w, this.s.slab);
-      this.p(l, dy + 2, w, this.s.slab.setValue(SlabBlock.TYPE, SlabType.TOP));
+      this.p(l, dy, w, Blocks.SPRUCE_SLAB.defaultBlockState());
+      this.p(l, dy + 2, w, Blocks.SPRUCE_SLAB.defaultBlockState().setValue(SlabBlock.TYPE, SlabType.TOP));
       this.p(l, dy + 1, w, axis(this.s.logOld, Direction.Axis.Z));
       if (dy == 1) {
          for (int k = -1; k <= 1; k++) {
@@ -404,8 +404,8 @@ final class FootCaravan extends FootFrame {
    private void smallWheel(int l, int w, int dy) {
       for (int k = 0; k <= 1; k++) {
          Direction in = k == 0 ? Direction.EAST : Direction.WEST;
-         this.p(l + k, dy, w, this.s.stairs.setValue(StairBlock.FACING, in).setValue(StairBlock.HALF, Half.TOP));
-         this.p(l + k, dy + 1, w, this.s.stairs.setValue(StairBlock.FACING, in));
+         this.p(l + k, dy, w, Blocks.SPRUCE_STAIRS.defaultBlockState().setValue(StairBlock.FACING, in).setValue(StairBlock.HALF, Half.TOP));
+         this.p(l + k, dy + 1, w, Blocks.SPRUCE_STAIRS.defaultBlockState().setValue(StairBlock.FACING, in));
          if (dy == 1) {
             this.footing(l + k, w);
          }
@@ -421,8 +421,8 @@ final class FootCaravan extends FootFrame {
    private void flatWheel(int l, int w) {
       this.ground(l, w, this.s.logOld);
       for (int k = -1; k <= 1; k += 2) {
-         this.ground(l + k, w, this.s.slab);
-         this.ground(l, w + k, this.s.slab);
+         this.ground(l + k, w, Blocks.SPRUCE_SLAB.defaultBlockState());
+         this.ground(l, w + k, Blocks.SPRUCE_SLAB.defaultBlockState());
       }
    }
 

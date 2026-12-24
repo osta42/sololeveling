@@ -15,6 +15,7 @@ import net.minecraft.world.level.block.IronBarsBlock;
 import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
@@ -142,7 +143,7 @@ abstract class FootFrame extends OuterCamp {
       double rag = this.patch(u, v, 3.0, 341) * 1.3;
       if (in + rag > 0) {
          double kind = this.patch(u, v, 4.0, 343);
-         this.floor(u, v, kind > 0.3 ? this.s.trodB : kind < -0.35 ? this.s.patch : this.s.trodA);
+         this.floor(u, v, kind > 0.3 ? this.s.trodB : kind < -0.55 ? this.s.patch : this.s.trodA);
       }
    }
 
@@ -165,19 +166,27 @@ abstract class FootFrame extends OuterCamp {
       return cells;
    }
 
-   /** A dead tree of the forest that is giving way: a bare broken stem and a root or two. */
+   /** A dead tree of the forest that is giving way: a stem that leans, two broken boughs, a root or two. */
    final void dead(int u, int v, int height) {
       BlockState bark = Blocks.DARK_OAK_WOOD.defaultBlockState();
+      int bend = height / 2 + 1;
       this.on(u, v, () -> {
-         for (int dy = 0; dy <= height; dy++) {
+         for (int dy = 0; dy <= bend; dy++) {
             this.set(u, dy, v, bark);
          }
-         this.set(u, height + 1, v, this.s.fence);
-         this.set(u - 1, height - 1, v, axis(bark, Direction.Axis.X));
-         this.set(u - 1, height, v, this.s.fence);
+         for (int dy = bend; dy <= height; dy++) {
+            this.set(u, dy, v + 1, bark);
+         }
+         this.set(u, height + 1, v + 1, this.s.fence);
+         this.set(u, height + 2, v + 1, this.s.fence);
+         this.set(u - 1, bend, v, axis(bark, Direction.Axis.X));
+         this.set(u - 2, bend, v, this.s.fence);
+         this.set(u - 2, bend + 1, v, this.s.fence);
+         this.set(u + 1, height, v + 1, this.s.fence);
+         this.set(u + 1, height + 1, v + 1, this.s.fence);
       });
-      this.on(u + 1, v, () -> this.set(u + 1, 1, v, axis(bark, Direction.Axis.X)));
-      this.on(u, v + 1, () -> this.set(u, 1, v + 1, axis(bark, Direction.Axis.Z)));
+      this.on(u + 1, v, () -> this.set(u + 1, 1, v, this.s.stairs.setValue(StairBlock.FACING, Direction.WEST)));
+      this.on(u, v - 1, () -> this.set(u, 1, v - 1, this.s.stairs.setValue(StairBlock.FACING, Direction.SOUTH)));
    }
 
    /** A fallen trunk along u, following the land. */
@@ -202,7 +211,7 @@ abstract class FootFrame extends OuterCamp {
                continue;
             }
             boolean sturdy = !(other.getBlock() instanceof LeavesBlock) && other.isFaceSturdy(EmptyBlockGetter.INSTANCE, BlockPos.ZERO, d.getOpposite());
-            boolean to = state.getBlock() instanceof FenceBlock f ? f.connectsTo(other, sturdy, d.getOpposite()) : state.getBlock() instanceof IronBarsBlock b && b.attachsTo(other, sturdy);
+            boolean to = state.getBlock() instanceof FenceBlock f ? other.getBlock() instanceof FenceBlock || f.connectsTo(other, sturdy, d.getOpposite()) : state.getBlock() instanceof IronBarsBlock b && (other.getBlock() instanceof IronBarsBlock || b.attachsTo(other, sturdy));
             state = state.setValue(switch (d) {
                case NORTH -> BlockStateProperties.NORTH;
                case SOUTH -> BlockStateProperties.SOUTH;
