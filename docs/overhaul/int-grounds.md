@@ -6,7 +6,7 @@ Code: `GateRooms.java`, `RearRooms.java`, `ArmRooms.java` (new: stair hall and a
 
 Bounds are x and z in the castle's own coordinates. The ground floor lies at y 120 and each storey is 10 higher; in the stair hall and arms the floors are at 120, 144, 168, 176 and 184. "Clear" is the biggest open floor measured in the finished room, 4 high, as size and north-west corner.
 
-**Guarded: 10** (the grounds may have 12). **Chests: 12**, the nine at the top of the stairs and three of mine.
+**Guarded: 10** (the grounds may have 12). **Chests: 24**, the nine at the top of the stairs, three from the first round and the twelve below.
 
 ## Shell files
 
@@ -135,3 +135,53 @@ The old tree in a broken basin, four beds, hanging baskets, creepers. Quiet. Che
 | 136 | ±3, -4 and ±2, -3 | lip of the stair opening |
 
 After the two fixes 288 cells are left, all in the table. The two vault chests need the lift. The 18 changed blocks are all inside the keep's rooms, so the outline is the same (`render-citadel.sh diff`). Checked with the drawn tools only, not in the game; the two-seed proof was not run again.
+
+## Twelve more chests (2026-12-23)
+
+The owner found 39 chests in the Citadel too few. These bring it to 51. Each stands in a room that had none; none touches another chest. The nine stair-top rooms and the garden already had one each and keep it. The kind is what the room deserves; `CitadelLoot` decides.
+
+| x, y, z | Room | How it is found | Kind |
+|---|---|---|---|
+| -21, 121, 108 | Arms store (guarded) | In plain sight, in a niche between the racks | military |
+| 24, 131, 100 | Quartermaster's workshop (guarded) | In plain sight, in the corner past the looms | military |
+| -40, 141, -14 | War room (guarded) | In plain sight, between the two map cabinets | military |
+| 39, 151, -14 | The inquest (guarded) | In plain sight, at the end of the aisle through the benches | medical |
+| -17, 131, 108 | Barracks | By a bed, where the other beds have a barrel | common |
+| -6, 141, 115 | Captain's loft | Behind the screen, on the lookout's side | military |
+| -35, 151, -37 | Cabinet of relics | Behind the lamp pillar by the north wall | rare |
+| 32, 141, -15 | Restricted records | In the forced cage, round the end of the fallen books | research |
+| 31, 177, 9 | Music room | In plain sight, between the jukebox and the bookcase | common |
+| -37, 185, 0 | Reliquary | On the window side of the tomb | rare |
+| 18, 120, 39 | Courtyard, east yard | Sunk in the opened grave, its lid level with the ground | medical |
+| -27, 121, 81 | Courtyard, west walk | At the wall, behind the roof that fell in; seen from the north | common |
+
+`CitadelLoot.kind` goes by place and does not know these yet: the war room, inquest, relics, restricted records, reliquary and grave fall under its "common" or a wider rule.
+
+**Checked:** the walk reaches all twelve and no lid is blocked; drawn pictures of each (`gch-...` in `citadel-views.txt`); both mods compile; the outline is unchanged. The guarded rooms' open floor (`open` in `CitadelHostiles`) is untouched. Not looked at in the game.
+
+### Quiet rooms that could take a fight
+
+Measured in the finished rooms, 4 high, nothing on the floor thicker than a carpet:
+
+| Room | y | Clear floor | From (x, z) |
+|---|---|---|---|
+| Captain's loft | 141 | 7 by 7 | -1, 107 |
+| Cabinet of relics | 151 | 10 by 7 | -44, -21 |
+| Restricted records | 141 | 7 by 10 | 35, -29 |
+| Stair hall | 121 | 7 by 15 | -3, 28 |
+| Solar (west arm) | 169 | 8 by 9 | -36, -1 |
+| Music room (east arm) | 177 | 8 by 10 | 29, -2 |
+| Courtyard, physic beds | 121 | 12 by 11 | -22, 49 |
+| Courtyard, wild quarter | 121 | 8 by 9 | -19, 84 |
+| Courtyard, resting court | 121 | 7 by 7 | 10, 75 |
+| Courtyard, west yard | 121 | 10 by 9 | -25, 26 |
+
+Best picks: the cabinet of relics and the restricted records (each now holds a good chest), then the music room and the solar. The stair hall is the main way into the keep, and the courtyard quarters lie beside the Paladin's ground, so a fight there could run into his. One row short: personnel records (6 by 7), senior offices (6 by 15), healer's shrine (6 by 17).
+
+### Areas kept clear for new guarded rooms
+
+The lead's areas (x, z): restricted records 35, -31 to 41, -16; cabinet of relics -46, -33 to -36, -29; music room 30, -1 to 38, 7. No chest stands in them. Furniture that was there before:
+
+- Restricted records: the barred front of the forced cage at x 36, z -19 to -16 (its gate gap at -17), and one block of the stair landing at 40, -31. Free of both: 35, -30 to 41, -20.
+- Music room: the corner of the long table at x 37 and 38, z 0 and 1, and a chair at each side of it (38, -1 and 38, 2). Free: 30, -1 to 36, 7.
+- Cabinet of relics: nothing.

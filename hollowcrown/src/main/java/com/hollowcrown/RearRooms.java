@@ -128,13 +128,13 @@ final class RearRooms {
          "...................",
          "q..................",
          "q..................",
-         "qq..mMMm.mMMm......")
+         "qq..mMMmxmMMm......")
          .put('m', OAK, OAK, OAK, OAK).put('M', of(Blocks.CARTOGRAPHY_TABLE), of(Blocks.LIGHT_BLUE_TERRACOTTA), of(Blocks.GREEN_TERRACOTTA), of(Blocks.LIGHT_BLUE_TERRACOTTA), OAK)
-         .put('h', OAK, null).put('H', TIMBER, TIMBER, LIGHT).put('c', of(Blocks.DECORATED_POT)).put('s', of(Blocks.LIGHTNING_ROD), of(Blocks.LIGHTNING_ROD), of(Blocks.LIGHTNING_ROD)).put('q', CRATE, LAMP);
+         .put('h', OAK, null).put('H', TIMBER, TIMBER, LIGHT).put('c', of(Blocks.DECORATED_POT)).put('s', of(Blocks.LIGHTNING_ROD), of(Blocks.LIGHTNING_ROD), of(Blocks.LIGHTNING_ROD)).put('q', CRATE, LAMP).put('x', chest(N));
 
    private static final Plan RELICS = new Plan(
          "TTTTTTTTTTT........",
-         "TTTTTTTTTT.........",
+         "TTTTTTTTTT...x.....",
          "TTTTTTTTT....K.....",
          "TTTTTTT............",
          "...................",
@@ -158,7 +158,7 @@ final class RearRooms {
          "...gg..............",
          "...................",
          "...................")
-         .put('s', slab(Blocks.POLISHED_TUFF_SLAB)).put('P', of(Blocks.POLISHED_TUFF)).put('d', of(Blocks.POLISHED_TUFF)).put('W')
+         .put('s', slab(Blocks.POLISHED_TUFF_SLAB)).put('P', of(Blocks.POLISHED_TUFF)).put('d', of(Blocks.POLISHED_TUFF)).put('W').put('x', chest(E))
          .put('K', CAP, SLATE, of(Blocks.STONE_BRICK_WALL), of(Blocks.POLISHED_ANDESITE), of(Blocks.STONE_BRICK_WALL))
          .put('1', SLATE, of(Blocks.CHISELED_TUFF), of(Blocks.DECORATED_POT)).put('2', SLATE, CAP, skull(12)).put('3', SLATE, CAP, of(Blocks.POTTED_WITHER_ROSE))
          .put('4', SLATE, CAP, of(Blocks.AMETHYST_CLUSTER)).put('5', SLATE, CAP, of(Blocks.BREWING_STAND)).put('B', SLATE, CAP).put('e', SLATE, CAP, CASE).put('g', of(Blocks.LIGHT_GRAY_CARPET));
@@ -393,9 +393,9 @@ final class RearRooms {
          "B....p#p....#...#BB",
          "Bbp.pp......#.L.#BB",
          "Bbb.l.#.....#...#BB",
-         "BB....#.....#...#..",
+         "BBx...#.....#...#..",
          "BBBBBB#..q..#BBB#q.")
-         .put('B', BOOKS, BOOKS, BOOKS, BOOKS, OAK).put('b', BOOKS).put('#', pile(6, BARS)).put('L', face(Blocks.LECTERN, S)).put('l', TABLE, stub(Blocks.CANDLE, 2)).put('p', of(Blocks.WHITE_CARPET)).put('q', CRATE, LAMP);
+         .put('B', BOOKS, BOOKS, BOOKS, BOOKS, OAK).put('b', BOOKS).put('#', pile(6, BARS)).put('L', face(Blocks.LECTERN, S)).put('l', TABLE, stub(Blocks.CANDLE, 2)).put('p', of(Blocks.WHITE_CARPET)).put('q', CRATE, LAMP).put('x', chest(E));
 
    private static BlockState northEast(Citadel.Block b, int x, int z, int k, int hh, int tall) {
       int col = x - 30, row = z + 36;
@@ -485,6 +485,9 @@ final class RearRooms {
       }
       if (dz == -7 && Math.abs(dx) >= 6 && Math.abs(dx) <= 8 && dx < 0) {
          return hh == 1 ? SPRUCE : hh == 2 && dx == -7 ? LIGHT : null;
+      }
+      if (dx == 0 && row == 22) {
+         return hh == 1 ? chest(N) : null; // what was taken in evidence, at the head of the aisle
       }
       if (row == 0 && col <= 5) {
          return hh <= 3 ? (col % 3 == 0 ? barrel(S) : BOOKS) : null;

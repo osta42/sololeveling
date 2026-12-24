@@ -182,7 +182,7 @@ final class GateRooms {
          "cc...rrrrrrr....s",
          "Pp.p.......p.p.pP",
          "PpppP.....PppppPP",
-         "T...............T",
+         "T.x.............T",
          "TT.............TT",
          "TTT...........TTT",
          "TTT...........TTT",
@@ -193,7 +193,7 @@ final class GateRooms {
          .put('B', BOOKS, BOOKS, BOOKS, OAK).put('b', CRATE, LAMP).put('w', of(Blocks.DARK_OAK_FENCE), of(Blocks.DARK_OAK_FENCE), of(Blocks.DARK_OAK_FENCE))
          .put('h', bed(Blocks.RED_BED, N, true)).put('f', bed(Blocks.RED_BED, N, false)).put('m', OAK, OAK, of(Blocks.SKELETON_SKULL)).put('M', of(Blocks.POLISHED_BLACKSTONE), null)
          .put('t', TABLE).put('L', TABLE, face(Blocks.LECTERN, W)).put('g', of(Blocks.ANVIL)).put('c', CRATE).put('s', SPEAR, SPEAR).put('r', of(Blocks.RED_CARPET))
-         .put('P', pile(5, POST)).put('p', OAK, OAK, leaf(Blocks.DARK_OAK_TRAPDOOR, false)).put('a', SPEAR, SPEAR).put('k', of(Blocks.TARGET));
+         .put('P', pile(5, POST)).put('p', OAK, OAK, leaf(Blocks.DARK_OAK_TRAPDOOR, false)).put('a', SPEAR, SPEAR).put('k', of(Blocks.TARGET)).put('x', chest(S));
 
    /** The captain's loft: a private room under sloping boards, screened off from the lookout by the south window. */
    private static BlockState loft(int x, int z, int hh) {
@@ -231,17 +231,17 @@ final class GateRooms {
          "s.............." + "TTTTTTTTTTTTTTTTTTTTT" + "...OOOOOOO.....",
          "CC............." + "TTTTTTTTTTTTTTTTTTTTT" + "...o.....o#####",
          "CCb............" + "TTTTTTTTTTTTTTTTTTTTT" + "....v.v.v......",
-         "CCbR..RWWR..RW." + "TTTTTTTTTTTTTTTTTTTTT" + "...L..LLLL#yCzx")
+         "CCbRc.RWWR..RW." + "TTTTTTTTTTTTTTTTTTTTT" + "...L..LLLL#yCzx")
          .chairs(Blocks.SPRUCE_STAIRS)
          .put('C', CRATE, CRATE, CRATE).put('q', of(Blocks.SMITHING_TABLE)).put('R', SPEAR, SPEAR, SPEAR).put('F', of(Blocks.BLAST_FURNACE), of(Blocks.BRICKS), of(Blocks.BRICKS), of(Blocks.BRICKS), of(Blocks.BRICK_WALL), of(Blocks.BRICK_WALL), of(Blocks.BRICK_WALL))
          .put('a', of(Blocks.ANVIL)).put('s', of(Blocks.GRINDSTONE)).put('b', CRATE)
          .put('w', of(Blocks.TARGET), of(Blocks.TARGET)).put('W', OAK, OAK, OAK, banner(Blocks.BLACK_WALL_BANNER, N))
          .put('G', CAP, of(Blocks.STONE_BRICK_WALL), of(Blocks.POLISHED_ANDESITE), of(Blocks.STONE_BRICK_WALL)).put('n')
          .put('p', stair(Blocks.SPRUCE_STAIRS, N)).put('L', BOOKS, barrel(N), BOOKS, SPRUCE).put('M', BOOKS, barrel(S), BOOKS, SPRUCE).put('O', OAK, null).put('o', OAK, LIGHT)
-         .put('#', pile(6, BARS)).put('y', CRATE, CRATE).put('z', of(Blocks.DECORATED_POT)).put('x', of(Blocks.HAY_BLOCK), of(Blocks.HAY_BLOCK));
+         .put('c', chest(N), VOID, VOID).put('#', pile(6, BARS)).put('y', CRATE, CRATE).put('z', of(Blocks.DECORATED_POT)).put('x', of(Blocks.HAY_BLOCK), of(Blocks.HAY_BLOCK));
 
    private static final Plan ABOVE = new Plan(
-         "hk.h..h.kh..h.k" + "..tq..kt.....tk..qt.." + "FFe....l.lFF..e",
+         "hk.h..h.kh..h.k" + "..tq..kt.....tk..qt.." + "FFe....l.lFF.ce",
          "f..f..f..f..f.." + "....................." + "...............",
          "..............." + "....................." + "...............",
          "..............." + "..vvv.b.......b.vvv.." + "...............",
@@ -249,11 +249,11 @@ final class GateRooms {
          "..............." + "TTTTTTTTTTTTTTTTTTTTT" + "...............",
          "....tt........." + "TTTTTTTTTTTTTTTTTTTTT" + "...............",
          "g..g..g..g..g.." + "TTTTTTTTTTTTTTTTTTTTT" + "...............",
-         "Hk.H..H.kH..H.k" + "TTTTTTTTTTTTTTTTTTTTT" + "Dww9..DwwD..wDe")
+         "Hk.H..H.CH..H.k" + "TTTTTTTTTTTTTTTTTTTTT" + "Dww9..DwwD..wDe")
          .chairs(Blocks.SPRUCE_STAIRS)
          .put('h', bed(Blocks.GRAY_BED, N, true), null, leaf(Blocks.SPRUCE_TRAPDOOR, true)).put('f', bed(Blocks.GRAY_BED, N, false))
          .put('H', bed(Blocks.GRAY_BED, S, true), null, leaf(Blocks.SPRUCE_TRAPDOOR, true)).put('g', bed(Blocks.GRAY_BED, S, false))
-         .put('k', CRATE).put('t', TABLE).put('q', of(Blocks.FLETCHING_TABLE), LIGHT).put('b', of(Blocks.TARGET))
+         .put('k', CRATE).put('c', chest(S)).put('C', chest(N)).put('t', TABLE).put('q', of(Blocks.FLETCHING_TABLE), LIGHT).put('b', of(Blocks.TARGET))
          .put('F', of(Blocks.LOOM)).put('l', FENCE, of(Blocks.BROWN_WOOL), FENCE).put('e', CRATE, CRATE).put('D', FENCE, of(Blocks.IRON_BARS), of(Blocks.IRON_BARS)).put('w', of(Blocks.SMITHING_TABLE)).put('9', of(Blocks.GRINDSTONE));
 
    private static final int CENTRE = 104;
