@@ -68,14 +68,17 @@ public final class Waste {
       SITES = List.copyOf(s);
    }
 
-   /** The relief at each place's middle, worked out once. */
+   /** The level each place is held at, worked out once: the middle of the relief it stands on, so little is dug or heaped. */
    private static final class Level {
       static final double[] AT = new double[SITES.size()];
 
       static {
          for (int i = 0; i < AT.length; i++) {
             Site s = SITES.get(i);
-            AT[i] = WasteLand.raise(s.x, s.z, Math.sqrt((double) s.x * s.x + (double) s.z * s.z));
+            for (int k = 0; k < 25; k++) {
+               int x = s.x + (k % 5 - 2) * s.reach / 3, z = s.z + (k / 5 - 2) * s.reach / 3;
+               AT[i] += WasteLand.raise(x, z, Math.sqrt((double) x * x + (double) z * z)) / 25;
+            }
          }
       }
    }
@@ -124,13 +127,16 @@ public final class Waste {
       java.util.Arrays.fill(near, Double.MAX_VALUE);
       double best = Double.MAX_VALUE, sum = 0;
       for (int[] land : LANDS) {
-         double d = Math.hypot(wx - land[0], wz - land[1]);
+         double dx = wx - land[0], dz = wz - land[1], d = dx * dx + dz * dz;
          near[land[2]] = Math.min(near[land[2]], d);
          best = Math.min(best, d);
       }
+      best = Math.sqrt(best);
       for (int k = 0; k < KINDS; k++) {
-         out[k] = 1 - Terrain.smooth(0, 150, near[k] - best);
-         sum += out[k];
+         if (near[k] < (best + 150) * (best + 150)) {
+            out[k] = 1 - Terrain.smooth(0, 150, Math.sqrt(near[k]) - best);
+            sum += out[k];
+         }
       }
       for (int k = 0; k < KINDS; k++) {
          out[k] /= sum;
@@ -152,13 +158,26 @@ public final class Waste {
    static double raise(int x, int z, double r) {
       double y = WasteLand.raise(x, z, r);
       for (int i = 0; i < SITES.size(); i++) {
-         Site s = SITES.get(i);
-         double dx = x - s.x, dz = z - s.z, far = 2.2 * s.reach + 8;
-         if (s.level && Math.abs(dx) < far && Math.abs(dz) < far) {
-            double d = Math.hypot(dx, dz) + 7 * Terrain.noise(x / 23.0, z / 23.0, 1105);
-            y += (Level.AT[i] - y) * (1 - Terrain.smooth(s.reach * 0.7, 2 * s.reach, d));
-         }
+         double k = hold(SITES.get(i), x, z);
+         y = k > 0 ? y + (Level.AT[i] - y) * k : y;
       }
       return y;
+   }
+
+   /** 1 where a place holds the ground level, 0 where the land has its own shape. */
+   static double held(int x, int z) {
+      double most = 0;
+      for (int i = 0; i < SITES.size(); i++) {
+         most = Math.max(most, hold(SITES.get(i), x, z));
+      }
+      return most;
+   }
+
+   private static double hold(Site s, int x, int z) {
+      double dx = x - s.x, dz = z - s.z, far = 2.2 * s.reach + 8;
+      if (!s.level || Math.abs(dx) >= far || Math.abs(dz) >= far) {
+         return 0;
+      }
+      return 1 - Terrain.smooth(s.reach * 0.7, 2 * s.reach, Math.sqrt(dx * dx + dz * dz) + 7 * Terrain.noise(x / 23.0, z / 23.0, 1105));
    }
 }
