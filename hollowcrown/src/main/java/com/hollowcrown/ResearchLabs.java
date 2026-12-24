@@ -223,6 +223,9 @@ final class ResearchLabs {
       if (c != null) {
          return c;
       }
+      if (s.at(11, 0) && s.h == 1) {
+         return chest(S); // in the corner between the coil and the spare parts
+      }
       if (s.v == 0) {
          // spare coils and rods against the wall
          return s.in(2, 5, 0, 0) ? s.h == 1 ? BRICK : s.h == 2 ? s.u % 2 == 0 ? COPPER : rodUp() : s.h == 4 ? TABLE : s.h == 5 ? book(s, 40) : null

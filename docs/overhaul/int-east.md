@@ -55,9 +55,9 @@ Bounds are x and z in the castle's own coordinates. Floors stand at y 120, 130, 
 | 2 | 81 to 89 | **Archives** | A timber vault over walls of books | Guarded, clear u 3 to 13, v 1 to 7 | |
 | 2 | 91 to 100 | Scriptorium | Copyists' desks at the south windows | Quiet | 54, 131, 91 |
 
-Ten rooms are planned as guarded and 24 as quiet; no fights are placed by this work. The first nine chests are in the tables above; 13 more are listed below. The scriptorium's chest is in a closet with no door on that side: the way in is a gap behind the archives' last stack.
+Ten rooms are planned as guarded and 24 as quiet; no fights are placed by this work. The first nine chests are in the tables above; 16 more are listed below. The scriptorium's chest is in a closet with no door on that side: the way in is a gap behind the archives' last stack.
 
-## The 13 chests added on 2026-12-23
+## The 16 chests added on 2026-12-23
 
 The owner asked for more loot. Coordinates are the block's own x y z. "Today" is the kind `CitadelLoot` gives that spot now, where it differs from what the chest deserves.
 
@@ -76,6 +76,9 @@ The owner asked for more loot. Coordinates are the block's own x y z. "Today" is
 | 49 141 69 | Last treatment | Hidden behind the screen | medical | research |
 | 48 151 24 | Private chamber | In the wardrobe with a missing door | common | research |
 | 60 151 38 | The collection (guarded) | In the open, at the end of the carpet | rare | research |
+| 63 121 47 | Cold store (fight planned) | Between the blocks of ice, north wall | medical | research |
+| 47 131 47 | Magical energy, the charged stone (fight planned) | In the corner beside the coil | research | |
+| 53 141 41 | Proving room (fight planned) | Hidden behind the far shield | military | research |
 
 None stands inside a guarded room's open part, beside another chest, or under a block that would keep it shut.
 
@@ -92,6 +95,8 @@ Measured: at least 7 by 7 clear and 4 high. The square may start right at the do
 | Threshold | 140 | 36 to 43, 48 to 55 | 50 142 47 |
 
 Every other quiet room is 6 by 6 or less.
+
+The lead has since planned four fights, and these areas stay free of chests and furniture (x, z, floor y): cold store 56 to 71, 50 to 54, y 120; charged stone 37 to 52, 51 to 54, y 130; threshold 37 to 52, 49 to 54, y 140; proving room 46 to 56, 35 to 39, y 140. Still inside them: two posts of the threshold's iron frame at 45 49 and 45 54, and in the proving room carpet and half-high slabs. The threshold's chest, 50 142 47, is outside its area.
 
 ## Corridors and turret
 
@@ -110,13 +115,13 @@ Every other quiet room is 6 by 6 or less.
 ## Tested
 
 - Pictures of every room, both ends of most, every corridor storey and all three turret storeys, in the real game without the pack. Weak rooms were redone and pictured again.
-- On foot, by the preview tool's walking check: every storey's stairs can be climbed, every room entered and all 22 chests reached (the 13 new ones on 2026-12-23). About a dozen single floor cells behind furniture cannot be stood on.
-- Two seeds: all five Citadel checksums are the same on seeds 1 and 2, on the blocks as they were before the 13 new chests (2026-12-23).
+- On foot, by the preview tool's walking check: every storey's stairs can be climbed, every room entered and all 25 chests reached (the 16 new ones on 2026-12-23). About a dozen single floor cells behind furniture cannot be stood on.
+- Two seeds: all five Citadel checksums are the same on seeds 1 and 2, on the blocks as they were before the 16 new chests (2026-12-23).
 - The whole pack with shaders: 33 of the 34 rooms pictured, most from one end only, plus the second storey's corridor and the turret's third storey. The waiting hall was nearly black there; it now has four low lamps and a lantern in each alcove, and was pictured again from the window end. No other room pictured needed more light; the dark ones are dark on purpose.
 
 ## Not tested
 
-- The 13 new chests were looked at in the preview tool only, which draws a chest as a plain box. They have not been seen or opened in the game, and the two-seed check was not repeated after them.
+- The 16 new chests were looked at in the preview tool only, which draws a chest as a plain box. They have not been seen or opened in the game, and the two-seed check was not repeated after them.
 - With shaders: the creature research room, the other corridors, and the turret's lower two storeys. They were only pictured without the pack.
 - Speed in the pack: the picture runs showed averages of 8 to 98 frames a second, but other games were running on the PC, so those numbers say little.
 - Nobody has walked the wing by hand in the game, and no fights have been tried in the guarded rooms.

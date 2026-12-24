@@ -161,7 +161,7 @@ final class ResearchUpper {
       }
       if (s.v <= 2 && s.u >= 9 && s.u <= 15) {
          // what came through with it
-         return s.h == 1 && s.v <= 1 && s.q < 45 && (s.u < 11 || s.u > 13) ? s.q < 22 ? of(Blocks.COBBLED_DEEPSLATE) : slab(Blocks.COBBLED_DEEPSLATE_SLAB, false) : null;
+         return s.h == 1 && s.v == 0 && s.q < 45 && (s.u < 11 || s.u > 13) ? s.q < 22 ? of(Blocks.COBBLED_DEEPSLATE) : slab(Blocks.COBBLED_DEEPSLATE_SLAB, false) : null;
       }
       if (s.side() == 0 && s.mu(8) == 0) {
          return s.h <= 6 ? DARK : null;
@@ -182,6 +182,9 @@ final class ResearchUpper {
       // the line: a low wall with two gaps, wards of candles on it
       if (s.u == 6 && s.v != 4 && s.v != 5) {
          return s.h == 1 ? s.v == 3 || s.v == 6 ? of(Blocks.CHISELED_POLISHED_BLACKSTONE) : BLACK : s.h == 2 ? s.v == 3 || s.v == 6 ? cand(PC, 4, true) : s.v == 0 || s.s == 0 ? null : slab(Blocks.POLISHED_BLACKSTONE_SLAB, false) : null;
+      }
+      if (s.at(17, 7) && s.h == 1) {
+         return chest(E); // behind the far shield, out of sight from the firing line
       }
       // the scorch down the middle, and shields that did not hold
       if (s.h == 1 && s.u >= 8 && s.u <= 20 && Math.abs(s.v - 4) <= 1 + (s.u - 8) / 7 && s.q < 62) {

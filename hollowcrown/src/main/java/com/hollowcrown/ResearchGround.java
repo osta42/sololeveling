@@ -244,6 +244,9 @@ final class ResearchGround {
             return s.u == 9 ? s.h == 6 ? Citadel.HANGING : Citadel.CHAIN : Citadel.CHAIN;
          }
       }
+      if (s.at(8, 0) && s.h <= 2) {
+         return s.h == 1 ? chest(S) : null; // frozen in between the blocks of ice
+      }
       if (s.v == 0) {
          int m = s.mu(5);
          return s.h > 6 ? null : m == 1 ? of(Blocks.POLISHED_TUFF) : s.h <= 1 + (s.u * 7 % 4) ? s.p < 65 ? of(Blocks.PACKED_ICE) : of(Blocks.BLUE_ICE) : s.h == 6 && (m == 2 || m == 0) ? st(Blocks.TUFF_BRICK_STAIRS, m == 2 ? W : E, true) : null;
