@@ -121,7 +121,9 @@ public final class BlockCheck {
             int h = sum[k];
             for (int y = 0; y < 16; y++) {
                BlockState b = section.getBlockState(k >> 4, y, k & 15);
-               h = (h * 31 + s) * 0x01000193 + (b.isAir() ? 0 : Block.getId(b) * 16 + y);
+               if (!b.isAir()) { // air is left out: a neighbour reaching into an empty section must not change this column's number
+                  h = ((h * 31 + s) * 31 + y) * 0x01000193 + Block.getId(b);
+               }
                if (!b.getFluidState().isEmpty()) {
                   int x = (cx << 4) + (k >> 4), z = (cz << 4) + (k & 15);
                   if (!Valley.locked(x, z) && Valley.crag(x, z) > ValleyPlants.CRAG_FOOT) {

@@ -85,7 +85,10 @@ public final class CitadelWalk {
          check(clear, name + ": " + company.size() + " of " + s.mobs().length + ";" + who);
       }
       if (t >= KILL && !company.isEmpty() && t % 5 == 0) {
-         company.forEach(e -> e.hurt(level.damageSources().genericKill(), Float.MAX_VALUE));
+         company.forEach(e -> {
+            e.igniteForSeconds(5); // a Mutant Zombie gets up three times more unless it burns when it falls
+            e.hurt(level.damageSources().genericKill(), Float.MAX_VALUE);
+         });
       }
       boolean cleared = (CitadelHostiles.cleared(player) >> s.id() & 1) != 0;
       if (t > KILL && cleared && company.isEmpty()) {
