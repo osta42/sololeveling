@@ -112,3 +112,26 @@ The old tree in a broken basin, four beds, hanging baskets, creepers. Quiet. Che
 ## Known
 
 - `room-preview.sh sum` printed the same number before and after big changes, so do not rely on it. Use the proof server.
+
+## Floor the walking check could not reach (joined castle, 6afa47e)
+
+`WHOLE=1 bash hollowcrown/tools/room-preview.sh walk` listed 365 floor cells in the keep. Heights are above the castle's ground floor; ± means both sides.
+
+**Cut off by mistake, now open:**
+
+- Library, upper gallery (40): the fallen part of the north gallery had taken the only way into the reading bay at x -7..-5, z -25..-20. A ledge now holds along the ends of the bookcases (z -20 and -19); the hole and the rubble under it stay. `KeepLibrary.room`.
+- Chapel (64): the feet of the two south pillars closed the window bays beside the organ (x ±7..±11, z 21..25) and the passage behind it. The row of foot stones at z 20 is gone. `KeepChapel.room`.
+
+**Left as they are; no room among them:**
+
+| Height | Place | What it is |
+|---|---|---|
+| 0, 24, 32, 40 | ±12, 22..23 | narrow gap inside the wall beside the south stairs |
+| 24, 32, 40 | corners by the turrets: ±9..±12, -24..-21 and ±21..±24, ±9..±12 | dead corner behind the bookcases |
+| 32 | ±5, 21..25 | ledge on the outer side of a wall, over the open stairwell |
+| 48, 56 | ±20..±24, ±10..±12 | sealed space behind the rooms' corner walls |
+| 48 / 56 | ±9, -19 / ±9, 19 | one-block gap beside a pillar, behind furniture |
+| 56 | -2..2, -46..-45 | behind the hangings at the head of the royal guest's bed |
+| 136 | ±3, -4 and ±2, -3 | lip of the stair opening |
+
+After the two fixes 288 cells are left, all in the table. The two vault chests need the lift. The 18 changed blocks are all inside the keep's rooms, so the outline is the same (`render-citadel.sh diff`). Checked with the drawn tools only, not in the game; the two-seed proof was not run again.
