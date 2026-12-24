@@ -151,7 +151,7 @@ final class WasteRoads {
 
    private static BlockState half(int mat) {
       if (mat == Mat.GRAVEL) {
-         return Fill.state(Mat.of(Mat.CINDER_LAYERS, 4));
+         return Fill.state(Mat.of(Mat.CINDER_LAYERS, 5));
       }
       Block slab = mat == Mat.ANDESITE ? Blocks.ANDESITE_SLAB : mat == Mat.COBBLE ? Blocks.COBBLESTONE_SLAB : mat == Mat.TUFF ? Blocks.TUFF_SLAB
             : mat == Mat.COBBLED_DEEPSLATE || mat == Mat.DEEPSLATE ? Blocks.COBBLED_DEEPSLATE_SLAB : Blocks.STONE_BRICK_SLAB;
@@ -174,6 +174,8 @@ final class WasteRoads {
          Marks.put(chunk, x, up, z, AIR);
       }
       if (eighths > 0) {
+         // feet sink an eighth into loose ash, and half a block of it must still be a step
+         eighths = eighths == 4 ? 5 : eighths;
          Marks.put(chunk, x, y + 1, z, c.mat != 0 ? half(c.mat) : Fill.state(Mat.of(own.is(Blocks.GRAY_CONCRETE_POWDER) ? Mat.CINDER_LAYERS : Mat.ASH_LAYERS, eighths)));
       }
    }

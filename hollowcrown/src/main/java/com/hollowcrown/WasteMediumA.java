@@ -189,10 +189,12 @@ final class WasteMediumA {
             }
             double top = Terrain.exact(this.p.site.x() + x, this.p.site.z() + z) + 0.5 + m - this.f;
             int whole = (int) Math.floor(top), thin = (int) ((top - whole) * 8);
-            for (int h = this.ground(x, z) + 1; h <= whole; h++) {
+            boolean kept = false; // a space kept empty: the drift stops under it
+            for (int h = this.ground(x, z) + 1; h <= whole && !kept; h++) {
+               kept = this.at(x, h, z) == WastePiece.AIR;
                this.soft(x, h, z, ash);
             }
-            if (thin > 0 && this.solid(x, whole, z)) {
+            if (!kept && thin > 0 && this.solid(x, whole, z)) {
                this.soft(x, whole + 1, z, layer(thin));
             }
          }

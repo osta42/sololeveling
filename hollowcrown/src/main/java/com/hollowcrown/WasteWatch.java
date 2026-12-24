@@ -128,10 +128,10 @@ final class WasteWatch {
       b.put(2, 21, -1, Blocks.DARK_OAK_PLANKS);
       b.put(2, 21, 1, Blocks.DARK_OAK_PLANKS);
       b.chest(3, 22, 1, W, "ruin");
-      // a floor that fell long ago: its beams still cross the well
-      b.box(-1, 8, 0, 1, 8, 0, WasteMediumA.log(Blocks.DARK_OAK_LOG, X));
-      b.put(-2, 8, 0, WasteMediumA.log(Blocks.DARK_OAK_LOG, X));
-      b.put(-3, 8, 0, WasteMediumA.log(Blocks.DARK_OAK_LOG, X));
+      // a floor that fell long ago: its beams still cross the well, high enough over the second flight to pass under
+      b.box(-1, 9, 0, 1, 9, 0, WasteMediumA.log(Blocks.DARK_OAK_LOG, X));
+      b.put(-2, 9, 0, WasteMediumA.log(Blocks.DARK_OAK_LOG, X));
+      b.put(-3, 9, 0, WasteMediumA.log(Blocks.DARK_OAK_LOG, X));
       // slits: deep, framed in pale stone
       for (Direction d : new Direction[] {N, E, S, W}) {
          for (int base : new int[] {6, 15}) {

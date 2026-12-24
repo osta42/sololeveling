@@ -1,6 +1,6 @@
 # ash-under: the five ways down
 
-**State, 2026-12-23: code written and compiling. The last round of changes is untested**: the owner stopped all testing that evening. See "Still to test".
+**State, 2026-12-24: all five pass the walk on the merged land.** Not yet seen in a game.
 
 Code: `WasteUnder` (picks the place, lists the guards), `WasteUnderKit` (digs a hollow, lines every block it touches, joins walls and bars), one class per place. Loot: `loot_table/waste/chests/*.json`, item tags `tags/item/waste/*.json`. Tool: `hollowcrown/tools/under-view.sh` (pictures with the game's light, and the walk).
 
@@ -32,6 +32,7 @@ dx, dy, dz of the feet from the site's middle and its ground (`WastePiece.y0`). 
 ## What was checked
 - Round two, before the last changes, with `ash-land`'s first relief: in `drowned-stair`, `under-ruin`, `stone-lift` and `buried-arch` the walk reached every chest and found a way back from every spot. No water would run.
 - `rock-crack` **failed** that walk: no way back up, vault and rift chests not reached, no cache chest placed. The crack's floor and ledge were rewritten since.
+- 2026-12-24, merged land: all five clean. `rock-crack`'s mouth had been cut three blocks under the land beside the bank, so one could drop in but not climb out; its first two stretches now run down from the land's own height.
 - Every item id in the tables and tags exists in vanilla or the pack's jars. The tables have not been loaded in a game.
 - The code compiles.
 

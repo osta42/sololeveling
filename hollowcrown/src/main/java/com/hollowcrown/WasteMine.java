@@ -338,6 +338,7 @@ final class WasteMine {
          if (!gone) {
             k.set(-3, d, z, Blocks.SPRUCE_PLANKS);
             k.set(-3, d + 1, z, Blocks.RAIL);
+            k.set(-3, d + 2, z, WastePiece.AIR); // no ash left hanging where the heap gave way to the rail
          }
       }
       for (int z : new int[] {4, 9}) {
