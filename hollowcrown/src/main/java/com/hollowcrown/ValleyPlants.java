@@ -79,8 +79,43 @@ final class ValleyPlants {
       return Terrain.noise(x / 13.0, z / 13.0, 154) + 0.4 * Terrain.noise(x / 4.0, z / 4.0, 164);
    }
 
+   /** The last two columns before the mountains' water: heaped stone under moss and bushes, so its end is no clean edge. */
+   private static boolean bank(Land.Sink s, int x, int z, int top, double u) {
+      boolean wet = false;
+      for (int d = 1; d <= 2 && !wet; d++) {
+         wet = water(x + d, z) || water(x - d, z) || water(x, z + d) || water(x, z - d);
+      }
+      if (!wet) {
+         return false;
+      }
+      double n = Terrain.noise(x / 3.1, z / 3.1, 868), m = Terrain.noise(x / 4.3, z / 4.3, 869);
+      for (int d = 0; d <= 4; d++) {
+         double w = Terrain.noise(x / 4.0 + (top - d) / 3.0, z / 4.0, 857);
+         s.set(x, top - d, z, d == 0 && n < 0.3 ? Mat.MOSS : w > 0.15 ? Mat.MOSSY_COBBLE : w > -0.4 ? Mat.STONE : Mat.ANDESITE);
+      }
+      if (n > 0.3) {
+         s.set(x, top + 1, z, u < 0.5 ? Mat.MOSSY_COBBLE : Mat.STONE);
+         s.set(x, top + 2, z, Mat.MOSS_CARPET);
+      } else if (m > 0.12) {
+         s.set(x, top + 1, z, Mat.OAK_LEAVES);
+         if (m > 0.4) {
+            s.set(x, top + 2, z, Mat.OAK_LEAVES);
+         }
+      } else {
+         Land.plant(s, x, top + 1, z, u < 0.4 ? -Mat.LARGE_FERN : u < 0.65 ? Mat.FERN : u < 0.85 ? Mat.SHORT_GRASS : Mat.MOSS_CARPET);
+      }
+      return true;
+   }
+
+   private static boolean water(int x, int z) {
+      return Valley.locked(x, z) && Terrain.water(x, z) != Terrain.NO_WATER;
+   }
+
    /** Where a mountain stream goes underground: a dry bed of boulders and gravel under moss, fern at its sides. */
    private static void sink(Land.Sink s, int x, int z, int top, double sink, double u) {
+      if (bank(s, x, z, top, u)) {
+         return;
+      }
       double n = Terrain.noise(x / 5.0, z / 5.0, 853), m = Terrain.noise(x / 11.0, z / 11.0, 854);
       int mat = sink < 0.45 && n < 0.1 ? Mat.GRASS : m > -0.05 ? Mat.MOSS : n > 0.3 ? Mat.MOSSY_COBBLE : n > 0.12 ? Mat.STONE : n > -0.3 ? Mat.GRAVEL : Mat.MOSS;
       s.set(x, top, z, mat);
@@ -113,7 +148,7 @@ final class ValleyPlants {
    /** Green to the ground: what a column shows where its side stands open to a lower neighbour. */
    private static int stepped(int x, int z, int turf) {
       double n = Terrain.noise(x / 7.0, z / 7.0, 858) + 0.35 * (Land.unit(x, z, 859) - 0.5);
-      return n > 0.1 ? Mat.MOSS : n < -0.86 ? Mat.MOSSY_COBBLE : turf;
+      return n > -0.72 ? Mat.MOSS : n < -0.95 ? Mat.MOSSY_COBBLE : turf;
    }
 
    /** What grows against the foot of a step, hiding it: 0 where nothing does. */
@@ -192,7 +227,7 @@ final class ValleyPlants {
          return;
       }
       double rich = verge(x, z, r, way);
-      if (rise >= 1 && way > 5 && Land.unit(x, z, 862) < 0.8 - 0.25 * near(x, z, r)) {
+      if (rise >= 1 && way > 5 && Land.unit(x, z, 862) < 0.95 - 0.2 * near(x, z, r)) {
          Land.plant(s, x, top + 1, z, against(u, damp, false));
          return;
       }
