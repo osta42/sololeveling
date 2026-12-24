@@ -30,7 +30,7 @@ Places to look (`x z`): fallen standard -2916 -360, hollow trunk -2892 -316, wag
 - Each rift: one chest, 8,000 to 9,100 blocks, built in under 40 ms.
 - **The pictures are drawings, not the game.** The ground comes from the project's drawing tool, and the glow is the same geometry as `RiftGlow` painted over it. The tool draws ash layers coarsely, pots and skulls with stand-in textures, and does not light the ground from the light blocks. See `docs/shots/hollow-crown/outer-lands/ash-finds/` (`*-drawn.jpg`).
 
-**Not checked, because the glow and the finds have never been seen in the running game:** pictures of the rifts and finds from the game, frame rate near a rift, hum, motes, Iris. The one game run (2026-12-23, 23:24) ended while loading, with no picture and no error; after that both game slots were held because the owner is playing.
+**Not checked, because the glow and the finds have never been seen in the running game:** pictures of the rifts and finds from the game, frame rate near a rift, hum, motes, Iris. The one game run (2026-12-23, 23:24) was closed on the owner's order while still loading, because the owner is playing; it did not fail by itself. No tests until the owner says so.
 
 ## For the lead
 1. `Flora` should also skip `Waste.near(x, z, 4)` and `WasteFinds.near(x, z, 14)` where it skips `Camps.near`, or a dead tree can grow through a find or a rift. The drawings were made with this in place.
