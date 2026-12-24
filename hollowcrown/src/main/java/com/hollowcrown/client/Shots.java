@@ -153,16 +153,15 @@ public final class Shots {
          new View("greywaste-camp", -2228, 9, 10, true, -90, 6),
          new View("greywaste-signpost", -2462, 6, 5, true, -90, 0),
          new View("edge-ash-meets-seed", 2940, 60, 0, true, -90, 30),
-         new View("mtn-frost-from-waste", 0, 30, -1680, true, 0, -14),
-         new View("mtn-frost-from-valley", 0, 40, -520, true, 180, -16),
-         new View("mtn-frost-glacier", -445, 45, -880, true, 180, 14),
-         onRoute("mtn-frost-switchbacks", com.hollowcrown.Terrain.FROST_TRAIL, 1010, 30, 180, 4),
-         new View("mtn-ember-from-waste", 1680, 30, 0, true, 90, -14),
-         new View("mtn-ember-from-valley", 520, 40, 60, true, -90, -14),
-         onRoute("mtn-ember-ravine", com.hollowcrown.Terrain.EMBER_TRAIL, 1250, 8, 90, -12),
-         new View("mtn-verdant-from-waste", 0, 30, 1680, true, 180, -12),
-         new View("mtn-verdant-from-valley", 0, 40, 520, true, 0, -12),
-         onRoute("mtn-verdant-trail", com.hollowcrown.Terrain.VERDANT_TRAIL, 1250, 30, 180, 0),
+         new View("mtn-north-from-waste", 0, 30, -1680, true, 0, -14),
+         new View("mtn-north-from-valley", 0, 40, -520, true, 180, -16),
+         onRoute("mtn-north-switchbacks", com.hollowcrown.Terrain.FROST_TRAIL, 1010, 30, 180, 4),
+         new View("mtn-east-from-waste", 1680, 30, 0, true, 90, -14),
+         new View("mtn-east-from-valley", 520, 40, 60, true, -90, -14),
+         onRoute("mtn-east-ravine", com.hollowcrown.Terrain.EMBER_TRAIL, 1250, 8, 90, -12),
+         new View("mtn-south-from-waste", 0, 30, 1680, true, 180, -12),
+         new View("mtn-south-from-valley", 0, 40, 520, true, 0, -12),
+         onRoute("mtn-south-trail", com.hollowcrown.Terrain.VERDANT_TRAIL, 1250, 30, 180, 0),
          new View("mtn-west-from-waste", -1700, 30, 0, true, -90, -12),
          new View("mtn-west-from-valley", -520, 40, 0, true, 90, -14),
          onRoute("mtn-royal-pass-inside", com.hollowcrown.Terrain.PASS, 1250, 14, -90, -6),
@@ -181,17 +180,15 @@ public final class Shots {
          new View("env-valley-lake", 420, 22, -40, true, -145, 14),
          new View("env-valley-frost-edge", 0, 18, -690, true, 180, 0),
          new View("env-valley-ember-edge", 690, 18, 60, true, -90, 0),
-         new View("env-frost-foot", 60, 12, -1570, true, 0, -12),
-         new View("env-frost-slope", 150, 40, -1180, true, 170, 14),
-         new View("env-frost-glacier", -445, 34, -900, true, 180, 16),
-         new View("env-ember-from-waste", 1700, 30, 100, true, 90, -10),
-         new View("env-ember-crater", 1000, 34, 262, true, -90, 22),
-         onRoute("env-ember-ravine", com.hollowcrown.Terrain.EMBER_TRAIL, 1200, 6, 90, -14),
-         new View("env-verdant-terraces", 60, 36, 1450, true, 180, -4),
-         new View("env-verdant-falls", 185, 45, 740, true, -21, -22),
-         new View("env-verdant-falls-pools", 300, 30, 880, true, 105, 8),
-         new View("env-verdant-forest", 140, 9, 1290, true, 20, -8),
-         new View("env-west-larches", -1570, 22, 260, true, -90, -8),
+         new View("env-north-foot", 60, 12, -1570, true, 0, -12),
+         new View("env-north-slope", 150, 40, -1180, true, 170, 14),
+         new View("env-east-from-waste", 1700, 30, 100, true, 90, -10),
+         onRoute("env-east-ravine", com.hollowcrown.Terrain.EMBER_TRAIL, 1200, 6, 90, -14),
+         new View("env-south-slope", 60, 36, 1450, true, 180, -4),
+         new View("env-south-falls", 185, 45, 740, true, -21, -22),
+         new View("env-south-falls-pools", 300, 30, 880, true, 105, 8),
+         new View("env-south-forest", 140, 9, 1290, true, 20, -8),
+         new View("env-west-foot", -1570, 22, 260, true, -90, -8),
          new View("env-waste", 1900, 7, 500, true, -60, 2),
          new View("env-waste-above", 1900, 40, 430, true, 0, 26),
          // the first built camp (-Ponly=camp): as generated, then held by an undead garrison, then secured
@@ -657,7 +654,7 @@ public final class Shots {
          server.execute(() -> {
             ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
             ServerLevel level = server.overworld();
-            level.setDayTime(view.name.contains("dusk") ? 12900 : 5000);
+            level.setDayTime(view.name.contains("dusk") ? 12900 : view.name.contains("night") ? 18000 : 5000);
             if (view.name.contains("dressed")) {
                com.hollowcrown.CampBuild.dress(level, CAMP, "undead");
             } else if (view.name.contains("secured")) {

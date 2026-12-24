@@ -58,8 +58,12 @@ public final class HollowCrown {
                   net.minecraft.server.packs.repository.Pack.Position.TOP);
          }
       });
+      AshLayers.init(modBus);
       if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) {
          com.hollowcrown.client.FogRender.init(modBus);
+         com.hollowcrown.client.RiftGlow.init(modBus);
+         com.hollowcrown.client.WasteAir.init(modBus);
+         com.hollowcrown.client.FogInside.init(modBus);
          if (Boolean.getBoolean("hollowcrown.fogshots")) {
             NeoForge.EVENT_BUS.register(new com.hollowcrown.client.FogShots());
          }
@@ -83,7 +87,7 @@ public final class HollowCrown {
       @SuppressWarnings("unchecked")
       Holder<Biome>[] own = new Holder[Land.BIOMES.length];
       for (int i = 0; i < own.length; i++) {
-         own[i] = own(biomes, Land.BIOMES[i], i == Land.B_GREYWASTE ? Biomes.PLAINS : i == Land.B_RANGE || i == Land.B_EMBER ? Biomes.STONY_PEAKS : i == Land.B_FROST ? Biomes.FROZEN_PEAKS : Biomes.FOREST);
+         own[i] = own(biomes, Land.BIOMES[i], i == Land.B_GREYWASTE ? Biomes.PLAINS : i == Land.B_RANGE || i == Land.B_FOOT ? Biomes.DARK_FOREST : Biomes.FOREST);
       }
       HollowCrown.biomes = own;
       LevelStem stem = registries.registryOrThrow(Registries.LEVEL_STEM).get(LevelStem.OVERWORLD);

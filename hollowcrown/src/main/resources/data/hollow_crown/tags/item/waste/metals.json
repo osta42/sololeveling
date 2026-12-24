@@ -1,0 +1,6 @@
+{
+  "values": [
+    {"id": "silentgear:crimson_iron_ingot", "required": false},
+    {"id": "sgexpansion:fulgurite", "required": false}
+  ]
+}

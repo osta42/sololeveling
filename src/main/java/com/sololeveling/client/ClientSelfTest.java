@@ -394,7 +394,7 @@ public class ClientSelfTest {
                SystemHud.onMessage(new Net.SystemMessage(Net.SystemMessage.COMBO, 5, 200));
             } else if (t == 240 + 15 * (pages.length - 1)) {
                shoot(mc, "sl-hud-skills-scale3.png");
-               // a fight: a staggered level 43 enemy in the frame, a parry, spent stamina, a rank trial under way
+               // a fight: a staggered level 80 enemy in the frame (with its defence), a parry, spent stamina, a rank trial under way
                server.execute(() -> {
                   ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
                   PlayerData d = Sys.data(player);
@@ -403,7 +403,7 @@ public class ClientSelfTest {
                   husk.setNoAi(true);
                   var look = player.getLookAngle();
                   husk.moveTo(player.getX() + look.x * 4.0, player.getY(), player.getZ() + look.z * 4.0, player.getYRot() + 180.0F, 0.0F);
-                  com.sololeveling.Mobs.setLevel(husk, 43);
+                  com.sololeveling.Mobs.setLevel(husk, 80);
                   player.level().addFreshEntity(husk);
                   husk.setHealth(husk.getMaxHealth() * 0.62F);
                   husk.setData(com.sololeveling.Mobs.POSTURE, 70);
@@ -443,7 +443,7 @@ public class ClientSelfTest {
                   CombatHud.forcedTarget = living;
                   this.check("a boss bar finds its creature by name", BossBars.byName(mc, living.getDisplayName().getString()) == living
                      && BossBars.byName(mc, "Nobody By This Name") == null, living.getDisplayName().getString());
-                  this.check("the enemy's level reached the client", com.sololeveling.Mobs.level(living) == 43, com.sololeveling.Mobs.level(living));
+                  this.check("the enemy's level reached the client", com.sololeveling.Mobs.level(living) == 80, com.sololeveling.Mobs.level(living));
                   this.check("and its posture", living.getData(com.sololeveling.Mobs.POSTURE) == 70, living.getData(com.sololeveling.Mobs.POSTURE));
                } else {
                   this.check("the demo enemy is on the client", false, this.demoMob);
@@ -679,22 +679,22 @@ public class ClientSelfTest {
    }
 
    /**
-    * A network like the Hollow Crown's 28 camps (four routes of an edge camp and five inner camps, four edge camps
+    * A network like the Hollow Crown's 20 camps (four routes of an edge camp and three inner camps, four edge camps
     * between), some secured, for looking at the camp screens without that mod. Royal Pass mouth is where the hunter is.
     */
    static Net.CampMap sampleCamps(int mode) {
       String[] routes = {"pass", "frost", "ember", "verdant"};
       double[] angles = {Math.PI, -Math.PI / 2, 0.0, Math.PI / 2};
-      int[] radii = {2900, 2200, 1570, 1150, 780, 322};
-      String[] parts = {"edge", "waste", "foot", "mid", "mouth", "gate"};
+      int[] radii = {2900, 1570, 930, 322};
+      String[] parts = {"edge", "foot", "mouth", "gate"};
       java.util.List<Net.CampMap.Entry> entries = new java.util.ArrayList<>();
-      int here = mode == com.sololeveling.Camps.MAP_TRAVEL ? 4 : -1;
+      int here = mode == com.sololeveling.Camps.MAP_TRAVEL ? 2 : -1;
       for (int r = 0; r < 4; r++) {
          for (int i = 0; i < parts.length; i++) {
             int index = entries.size();
             double a = angles[r] + 0.18 * Math.sin(i * 1.7 + r);
-            boolean secured = r == 0 && i <= 4 || r == 3 && i <= 1 || r == 1 && i == 0;
-            boolean next = r == 0 && i == 5;
+            boolean secured = r == 0 && i <= 2 || r == 3 && i <= 1 || r == 1 && i == 0;
+            boolean next = r == 0 && i == 3;
             int flags = (secured ? com.sololeveling.Camps.F_SECURED : 0) | (i == 0 ? com.sololeveling.Camps.F_EDGE : 0) | (index == here ? com.sololeveling.Camps.F_HERE : 0)
                | (secured && index != here ? com.sololeveling.Camps.F_CHOOSE : 0) | (next && mode == com.sololeveling.Camps.MAP_TRAVEL ? com.sololeveling.Camps.F_CHOOSE | com.sololeveling.Camps.F_HOSTILE : 0);
             entries.add(new Net.CampMap.Entry(index, routes[r] + "-" + parts[i], (int)Math.round(Math.cos(a) * radii[i]), (int)Math.round(Math.sin(a) * radii[i]), flags));
@@ -1122,7 +1122,8 @@ public class ClientSelfTest {
          case 733 -> {
             shoot(mc, "sl-fx-combat.png");
             this.check("damage numbers show for the hits", CombatFx.shown >= 4, CombatFx.shown);
-            this.check("and the next hit uses the stagger up", !com.sololeveling.Combat.staggered(this.dummy), "");
+            // the hit at 730 used the stagger up (2.38.0: a stagger pays for one hit)
+            this.check("the next hit ends the stagger", !com.sololeveling.Combat.staggered(this.dummy) && this.dummy.isAlive(), this.dummy.getData(com.sololeveling.Mobs.POSTURE));
          }
          case 745 -> {
             // the level-up moment (look and feel 3): five levels at once, from 41 to 46

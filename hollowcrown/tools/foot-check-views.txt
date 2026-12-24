@@ -1,0 +1,13 @@
+# The mine (m-) and the altar (a-). Draw: YLOW=80 YHIGH=145 bash hollowcrown/tools/slot.sh bash hollowcrown/tools/render-valley.sh hollowcrown/tools/foot-check-views.txt <out folder>
+m-above -10 +50 -1602 0 58
+m-front -10 +5 -1602 0 1
+m-far -14 +7 -1630 0 0
+m-porch -3.5 +3 -1572 -14 -8
+m-trestle -10 +3 -1574 48 -14
+m-drift -1 +2 -1553.5 90 0
+m-hut -6 +6 -1586 38 14
+a-above 1602 +50 -22 90 58
+a-front 1604 +6 -22 90 2
+a-far 1630 +6 -22 90 0
+a-stone 1568 +3 -14 112 -14
+a-camp 1555 +9 -40 -50 14

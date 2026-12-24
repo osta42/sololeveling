@@ -48,7 +48,10 @@ public final class Fill {
          if (Mat.BLOCK[id] == null) {
             continue;
          }
-         Block block = BuiltInRegistries.BLOCK.get(ResourceLocation.withDefaultNamespace(Mat.BLOCK[id]));
+         Block block = BuiltInRegistries.BLOCK.get(ResourceLocation.parse(Mat.BLOCK[id]));
+         if (block == Blocks.AIR && Mat.BLOCK[id].indexOf(':') > 0 && net.neoforged.fml.ModList.get() == null) {
+            block = Blocks.SNOW; // the drawing tools run without the mod's own blocks
+         }
          if (block == Blocks.AIR) {
             throw new IllegalStateException("Hollow Crown: no block called " + Mat.BLOCK[id]);
          }

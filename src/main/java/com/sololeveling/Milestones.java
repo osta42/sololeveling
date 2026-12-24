@@ -63,7 +63,7 @@ public final class Milestones {
       spire(5), spire(10), spire(15), spire(20),
       new Milestone("graded_material", p -> d(p).num("grade.got") > 0),
       new Milestone("refined", p -> d(p).num("refinery.used") > 0),
-      camps(3), camps(10), camps(28),
+      camps(3), camps(10), camps(20),
       raid(Families.Family.UNDEAD), raid(Families.Family.BEASTS), raid(Families.Family.CONSTRUCTS), raid(Families.Family.DRAKES),
       raid(Families.Family.FROST), raid(Families.Family.FLAME), raid(Families.Family.FOREST), raid(Families.Family.VOID));
 

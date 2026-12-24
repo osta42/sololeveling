@@ -1,0 +1,8 @@
+{
+  "values": [
+    {"id": "sgexpansion:void_shard", "required": false},
+    {"id": "sgexpansion:stormite_crystal", "required": false},
+    {"id": "sgexpansion:prismatic_coral", "required": false},
+    {"id": "sgexpansion:chorusite", "required": false}
+  ]
+}

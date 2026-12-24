@@ -10,7 +10,7 @@ public final class Mat {
    /** Tool colours: tinted by the biome's grass or leaf colour. */
    public static final int GRASS_TINT = 1, LEAF_TINT = 2;
 
-   private static final int MAX = 220;
+   private static final int MAX = 300;
    public static final String[] BLOCK = new String[MAX];
    public static final int[] KIND = new int[MAX], RGB = new int[MAX], TINT = new int[MAX];
    private static int count = 1;
@@ -78,6 +78,14 @@ public final class Mat {
 
    // the green valley (2026-12-23)
    public static final int CHERRY_WOOD = def("cherry_wood", PILLAR, 0x36202A), CHERRY_LEAVES = def("cherry_leaves", LEAVES, 0xE5ADC8);
+
+   // the Greywaste's loose ash (AshLayers), 1 to 8 layers
+   public static final int ASH_LAYERS = def("hollow_crown:ash_layer", SNOW_LAYER, 0x9A9A94), CINDER_LAYERS = def("hollow_crown:cinder_layer", SNOW_LAYER, 0x4C5154);
+
+   // the bleached ash of the crests and the flats' crust, whole and loose (AshLayers)
+   public static final int PALE_ASH = def("hollow_crown:pale_ash", PLAIN, 0xC3BFB3), PALE_ASH_LAYERS = def("hollow_crown:pale_ash_layer", SNOW_LAYER, 0xC3BFB3);
+   /** Dry brown sediment. */
+   public static final int DRIPSTONE = def("dripstone_block", PLAIN, 0x866B5C);
 
    public static final int COUNT = count;
    /** Pillar variants. */
