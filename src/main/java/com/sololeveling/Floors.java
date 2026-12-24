@@ -822,6 +822,8 @@ public final class Floors {
       }
       chest.setChanged();
       instance.unopened.put(player.getUUID(), pos);
+      LOG.info("[solo_leveling] Floor {} ({}) left {} finds at {}: {}", instance.floor, first ? "first clear" : "replay", packed.size(), pos.toShortString(),
+         packed.stream().map(s -> s.getCount() + " " + s.getHoverName().getString()).toList());
       level.sendParticles(ParticleTypes.END_ROD, pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5, 20, 0.3, 0.5, 0.3, 0.03);
       return pos;
    }
