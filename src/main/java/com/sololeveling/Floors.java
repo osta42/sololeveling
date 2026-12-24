@@ -320,7 +320,8 @@ public final class Floors {
       ServerLevel overworld = player.getServer().overworld();
       Spire.State spire = Spire.state(overworld);
       if (spire.complete()) {
-         move(player, overworld, 0.5, hallY(spire), 6.5, 180.0F);
+         // by the lift the hunter comes back to the floor in front of the car, which may be on its way with others
+         move(player, overworld, 0.5, hallY(spire), Spire.car(overworld) ? 11.5 : 6.5, 180.0F);
       } else {
          BlockPos spawn = overworld.getSharedSpawnPos();
          move(player, overworld, spawn.getX() + 0.5, spawn.getY(), spawn.getZ() + 0.5, player.getYRot());
@@ -548,11 +549,21 @@ public final class Floors {
          return;
       }
       Party.Group group = Party.of(player);
+      boolean car = Spire.car(server.overworld());
       if (group == null || Party.online(group).size() <= 1) {
-         start(player, floor);
+         if (car) {
+            Ride.call(server, player, floor);
+         } else {
+            start(player, floor);
+         }
          return;
       }
       Party.readyCheck(player, Party.FLOOR, floor, 0, () -> {
+         if (car) {
+            // whoever stands in the car when its gate shuts goes along
+            Ride.call(server, player, floor);
+            return;
+         }
          Spire.State now = Spire.state(server.overworld());
          for (ServerPlayer member : Party.online(group)) {
             if (member == player || now.complete() && inHall(member, now) && member.isAlive() && !member.isSpectator()) {
@@ -968,7 +979,7 @@ public final class Floors {
          return;
       }
       Spire.State spire = Spire.state(player.getServer().overworld());
-      if (!spire.complete() || !onDais(player, spire) || player.level().getGameTime() < Sys.data(player).time("spire.rest")) {
+      if (!spire.complete() || !onDais(player, spire) || Spire.car(player.serverLevel()) || player.level().getGameTime() < Sys.data(player).time("spire.rest")) {
          return;
       }
       // the dais shows the menu once each time a hunter steps onto it

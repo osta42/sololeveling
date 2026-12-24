@@ -22,22 +22,19 @@ final class KeepVault {
 
    /**
     * One column, from under its floor to over its crown (owner 2026-12-22: "a hidden basement elevator" with the Spire's
-    * floor menu). Solo Leveling finds the marker under the floor and lays its dais there: the marker stays.
+    * floor menu). The marker Solo Leveling looks for is under the lift car now, one storey down: see {@link Basement}.
     */
    static void vault(ChunkAccess chunk, int x, int z, double rho) {
       int floor = Lift.VAULT_FLOOR;
       double d = Math.hypot(x, z);
       set(chunk, x, floor, z, ground(x, z, d));
-      if (x == 0 && z == 0) {
-         set(chunk, 0, floor - 1, 0, MARKER);
-      }
       for (int h = 1; h <= CROWN; h++) {
          set(chunk, x, floor + h, z, at(x, z, d, h));
       }
    }
 
-   private static BlockState ground(int x, int z, double d) {
-      if (x == 0 && z == Lift.VAULT_Z) {
+   static BlockState ground(int x, int z, double d) {
+      if (x == 0 && (z == Lift.VAULT_Z || z == 0)) {
          return CARVED;
       }
       if (d <= 7.4) {
@@ -75,6 +72,28 @@ final class KeepVault {
          return p < 18 ? DARK : p < 30 ? up(Blocks.DECORATED_POT) : p < 42 ? Blocks.BONE_BLOCK.defaultBlockState() : p < 60 ? slab(Blocks.BLACKSTONE_SLAB, false) : AIR;
       }
       return AIR;
+   }
+
+   /** Lights two of the twelve stones for each boss that has fallen, and the middle of the floor when all six have. */
+   static void show(net.minecraft.server.level.ServerLevel level, int bits) {
+      net.minecraft.core.BlockPos.MutableBlockPos pos = new net.minecraft.core.BlockPos.MutableBlockPos();
+      for (int x = -11; x <= 11; x++) {
+         for (int z = -11; z <= 11; z++) {
+            double d = Math.hypot(x, z);
+            if (d > 7.2 && d <= 11 && at(x, z, d, 4) == BULB) {
+               int stone = Math.floorMod(Math.round((float) (Math.atan2(z, x) / (Math.PI / 6))), 12);
+               put(level, pos.set(x, Lift.VAULT_FLOOR + 4, z), (bits >> stone / 2 & 1) != 0 ? FROG : BULB);
+            } else if (d > 0 && d <= 1.5) {
+               put(level, pos.set(x, Lift.VAULT_FLOOR, z), bits == Clears.ALL ? CRYING : ground(x, z, d));
+            }
+         }
+      }
+   }
+
+   private static void put(net.minecraft.server.level.ServerLevel level, net.minecraft.core.BlockPos pos, BlockState state) {
+      if (level.getBlockState(pos) != state) {
+         level.setBlock(pos, state, 2);
+      }
    }
 
    /** The lift's stone and the way from it to the dais. */

@@ -127,6 +127,8 @@ public class SoloLevelingClient {
       NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.ViewportEvent.ComputeCameraAngles.class, CombatFx::onCamera);
       NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, event -> CombatFx.tick(Minecraft.getInstance()));
       NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.ScreenEvent.Opening.class, CampHud::onOpening);
+      Net.clientLift = LiftView::ride;
+      NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.RenderLevelStageEvent.class, LiftView::render);
       Net.clientMenu = menu -> {
          Minecraft mc = Minecraft.getInstance();
          if (mc.player != null && (mc.screen == null || mc.screen instanceof SpireScreen)) {

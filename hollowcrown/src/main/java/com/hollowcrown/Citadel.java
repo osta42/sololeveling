@@ -242,6 +242,12 @@ final class Citadel {
    }
 
    static void column(ChunkAccess chunk, int x, int z) {
+      castle(chunk, x, z);
+      // last, so that no turret's foot stands in it
+      Basement.column(chunk, x, z);
+   }
+
+   private static void castle(ChunkAccess chunk, int x, int z) {
       double t = rim(x, z);
       if (t > 0) {
          outside(chunk, x, z, t);

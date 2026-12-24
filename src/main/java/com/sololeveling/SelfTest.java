@@ -151,6 +151,12 @@ public final class SelfTest {
       this.check("the spawn watch names who called (" + SpawnWatch.caller() + ")", SpawnWatch.caller().contains("com.sololeveling.SelfTest"));
       // the balance pass (2026-12-20): a hunter's level adds to their damage; creatures above them hit harder
       this.check("a hunter's level adds 3.2% damage a level past 10", Mobs.hunterDamage(10) == 1.0 && Math.abs(Mobs.hunterDamage(100) - 3.88) < 1.0E-9);
+      PlayerData unspent = new PlayerData(), built = new PlayerData();
+      unspent.level = built.level = 111;
+      java.util.Arrays.fill(built.stats, 15);
+      this.check("a level 111 hunter with no stat points spent hits for the weapon's own damage", Mobs.hunterDamage(unspent) == 1.0);
+      this.check("the levels count as far as the points are spent (" + Mobs.hunterDamage(built) + " with 225 of 555 points)",
+         Math.abs(Mobs.hunterDamage(built) - 1.0 - (Mobs.hunterDamage(111) - 1.0) * 225.0 / 555.0) < 1.0E-9);
       this.check("a creature hits 5% harder per level above the hunter, at most double, never softer",
          Math.abs(Mobs.gapDamage(60, 50) - 1.5) < 1.0E-9 && Mobs.gapDamage(200, 50) == 2.0 && Mobs.gapDamage(40, 50) == 1.0 && Mobs.gapDamage(0, 50) == 1.0);
       this.check("bosses grow as fast as other monsters", Mobs.BOSS_HEALTH_PER_LEVEL == Mobs.HEALTH_PER_LEVEL);
@@ -760,7 +766,7 @@ public final class SelfTest {
       cow.hurt(level.damageSources().playerAttack(player), 2.0F);
       // the hunter's level raises it too
       this.check("the strike from the Veil hits harder (" + (cow.getMaxHealth() - cow.getHealth()) + " at level " + Sys.data(player).level + ")",
-         Math.abs(cow.getMaxHealth() - cow.getHealth() - 2.0F * Skills.veilStrike(1) * Mobs.hunterDamage(Sys.data(player).level)) < 1.0E-3);
+         Math.abs(cow.getMaxHealth() - cow.getHealth() - 2.0F * Skills.veilStrike(1) * Mobs.hunterDamage(Sys.data(player))) < 1.0E-3);
       this.check("and ends it", !Skills.veiled(player));
       cow.discard();
       zombie.discard();
@@ -1343,6 +1349,13 @@ public final class SelfTest {
       Mobs.setLevel(plain, Mobs.level(guard));
       this.check("a keep guard is level 95 to 98 with half as much health again (" + Mobs.level(guard) + ", " + guard.getMaxHealth() + ")", taken && Mobs.level(guard) >= 95 && Mobs.level(guard) <= 98
          && Math.abs(guard.getMaxHealth() / plain.getMaxHealth() - 1.5F) < 0.01F && guard.getHealth() == guard.getMaxHealth());
+      // a zombie in the Warden's place has about 230 health by its level; the game's own limit is 1024 where no mod lifts it
+      var warden = EntityType.ZOMBIE.create(level);
+      warden.addTag("hc_citadel_boss_0");
+      boolean met = CitadelSpoils.level(warden, null);
+      double limit = ((net.minecraft.world.entity.ai.attributes.RangedAttribute)net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH.value()).getMaxValue();
+      this.check("the Gate Warden has at least " + CitadelSpoils.BOSS_HEALTH[0] + " health, or all the game allows (" + warden.getMaxHealth() + ")",
+         met && Math.abs(warden.getMaxHealth() - Math.min(limit, CitadelSpoils.BOSS_HEALTH[0])) < 1.0 && warden.getHealth() == warden.getMaxHealth());
       this.check("any other monster is left to the land", !CitadelSpoils.level(plain, null));
    }
 

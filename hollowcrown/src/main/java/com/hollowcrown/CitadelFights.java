@@ -32,7 +32,7 @@ import net.neoforged.neoforge.event.tick.LevelTickEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 /**
- * The Citadel's six fights (owner 2026-12-22: "boss to boss", each falls once per hunter, "Cleared stays cleared").
+ * The Citadel's six fights (owner 2026-12-22: "boss to boss", each falls once, and since 2026-12-23 for the whole server, "Cleared stays cleared").
  * A boss appears when a hunter who has not beaten it comes near its place. When it dies every hunter near it has
  * cleared it, and once its body is gone a chest of its loot is left where it stood. A boss nobody is near any more is taken away again.
  * The bosses are the pack's own monsters, by the owner's choice; a boss whose mod is missing simply does not appear.
@@ -68,8 +68,48 @@ final class CitadelFights {
       return root.getCompound(Player.PERSISTED_NBT_TAG);
    }
 
+   /** Whether this boss has fallen in this world. What a hunter cleared for themselves before clears were shared is added to the world's. */
    static boolean cleared(Player player, int id) {
-      return (saved(player).getInt(CLEARED) >> id & 1) != 0;
+      if (!(player.level() instanceof ServerLevel level)) {
+         return false;
+      }
+      Clears clears = Clears.of(level);
+      int own = saved(player).getInt(CLEARED);
+      if (own != 0) {
+         saved(player).remove(CLEARED);
+         clear(level, own);
+      }
+      return (clears.bits >> id & 1) != 0;
+   }
+
+   /** Adds these bosses to the fallen; the last of the six opens the way under the vault. */
+   static void clear(ServerLevel level, int bits) {
+      Clears clears = Clears.of(level);
+      int before = clears.bits;
+      clears.bits |= bits & Clears.ALL;
+      if (clears.bits == before) {
+         return;
+      }
+      clears.setDirty();
+      ServerLevel overworld = level.getServer().overworld();
+      KeepVault.show(overworld, clears.bits);
+      if (clears.left() == 0 && clears.basement > 0) {
+         for (ServerPlayer player : level.getServer().getPlayerList().getPlayers()) {
+            player.sendSystemMessage(Component.literal("[System] Something under the Citadel has started to move.").withColor(0xAA55FF));
+            player.playNotifySound(net.minecraft.sounds.SoundEvents.WARDEN_HEARTBEAT, net.minecraft.sounds.SoundSource.AMBIENT, 1.0F, 0.5F);
+         }
+      }
+   }
+
+   /** Every boss stands again, and the way down is shut (operators and tests). */
+   static void reset(ServerLevel level) {
+      Clears clears = Clears.of(level);
+      clears.bits = 0;
+      clears.setDirty();
+      for (ServerPlayer player : level.getServer().getPlayerList().getPlayers()) {
+         saved(player).remove(CLEARED);
+      }
+      KeepVault.show(level.getServer().overworld(), 0);
    }
 
    private static int y(ServerLevel level, Spot spot) {
@@ -213,10 +253,9 @@ final class CitadelFights {
             return;
          }
          for (ServerPlayer near : hunters) {
-            CompoundTag saved = saved(near);
-            saved.putInt(CLEARED, saved.getInt(CLEARED) | 1 << spot.id);
             near.displayClientMessage(Component.literal("Cleared: " + spot.name), false);
          }
+         clear(level, 1 << spot.id);
          FALLEN.put(dead, spot);
       }
    }

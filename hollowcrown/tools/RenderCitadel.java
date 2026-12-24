@@ -24,7 +24,7 @@ import net.minecraft.world.phys.AABB;
  *   time | save <file> | diff <old file> | views <view file> <out folder> [name part] | probe x y z
  */
 public final class RenderCitadel {
-   static final int X0 = -112, X1 = 127, Z0 = -80, Z1 = 223, Y0 = 96, Y1 = 367;
+   static final int X0 = -112, X1 = 127, Z0 = -80, Z1 = 223, Y0 = System.getenv("LOW") == null ? 96 : 16, Y1 = 367;
    static final int NX = X1 - X0 + 1, NZ = Z1 - Z0 + 1, NY = Y1 - Y0 + 1;
    static BlockState[] vox = new BlockState[NX * NY * NZ];
    /** The same blocks as their shapes, null for air: what a ray reads. */

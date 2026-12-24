@@ -613,28 +613,70 @@ public final class BossTrial {
                go(2);
             }
          }
-         case 2 -> { // the dais
+         case 2 -> { // the middle of the vault: shut while a boss stands, then down to the basement and into the car
             if (t == 1) {
-               put(player, 5.5, vault, -4.5);
-               look = new Vec3(0.5, vault, 0.5);
-               StringBuilder floor = new StringBuilder();
-               for (int x = 0; x <= 6; x++) {
-                  floor.append(level.getBlockState(new BlockPos(x, vault - 1, 0)).getBlock().getName().getString()).append(x < 6 ? ", " : "");
-               }
-               log("floor from the middle out: %s", floor);
+               CitadelFights.reset(level);
+               CitadelFights.clear(level, Clears.ALL - 1);
+               put(player, 0.5, vault, 0.5);
+               crouch = true;
+            }
+            if (t == 15) {
+               crouch = false;
+            }
+            if (t == 40) {
+               check(Math.abs(player.getY() - vault) < 0.6, "one boss still stands: the way down stays shut (at %s)", at(player.position()));
+               CitadelFights.clear(level, 1);
+            }
+            if (t == 60) {
+               shoot("vault-awake");
+               crouch = true;
+            }
+            if (t == 75) {
+               crouch = false;
+            }
+            if (t == 130) {
+               landed(level, player, Basement.B + 1, Basement.STONE_Z, "down to the basement");
                Class<?> spire = Class.forName("com.sololeveling.Spire");
                Object state = spire.getMethod("state", ServerLevel.class).invoke(null, level);
                var base = state.getClass().getDeclaredField("base");
                base.setAccessible(true);
-               check(base.getInt(state) == Lift.VAULT_FLOOR, "the Spire's dais is laid at y %d, the vault's floor is %d", base.getInt(state), Lift.VAULT_FLOOR);
+               check(base.getInt(state) == Basement.B, "Solo Leveling takes the car for its hall: y %d, the basement's floor is %d", base.getInt(state), Basement.B);
+               look = new Vec3(0.5, Basement.B + 4, 0.5);
             }
-            if (t == 40) {
-               shoot("dais");
+            if (t == 150) {
+               shoot("basement");
+               Zombie z = new Zombie(EntityType.ZOMBIE, level);
+               z.moveTo(player.getX(), player.getY(), player.getZ(), 0, 0);
+               z.setOnGround(true);
+               Path path = z.getNavigation().createPath(new BlockPos(0, Basement.B + 1, 0), 0);
+               check(path != null && path.canReach(), "on foot over the bridge into the car");
+               z.discard();
+            }
+            if (t == 180) {
+               put(player, 0.5, Basement.B + 1, 0.5);
+               look = new Vec3(0.5, Basement.B + 1.8, -2.5);
                screen = "";
-               put(player, 0.5, vault, 0.5);
             }
-            if (t == 100) {
-               check(screen.contains("Spire"), "stepping on the dais opens the floor menu (screen: %s)", screen);
+            if (t == 240) {
+               check(screen.isEmpty(), "standing in the car opens nothing (screen: %s)", screen);
+               shoot("car");
+               click = new BlockPos(0, Basement.B + 1, -3);
+            }
+            if (t == 280) {
+               check(screen.contains("Spire"), "the dial opens the floor menu (screen: %s)", screen);
+               Class.forName("com.sololeveling.Floors").getMethod("enter", ServerPlayer.class, int.class).invoke(null, player, 1);
+            }
+            if (t == 360) {
+               check(!level.getBlockState(new BlockPos(0, Basement.B + 1, 4)).isAir(), "the gate has shut");
+               look = new Vec3(5, Basement.B + 2, 3);
+            }
+            if (t == 420) {
+               shoot("ride");
+            }
+            if (t == 700) {
+               check(player.level().dimension() != net.minecraft.world.level.Level.OVERWORLD, "the car arrives on the floor (in %s)", player.level().dimension().location());
+               check(level.getBlockState(new BlockPos(0, Basement.B + 1, 4)).isAir(), "the gate stands open again");
+               shoot("floor");
                end();
             }
          }

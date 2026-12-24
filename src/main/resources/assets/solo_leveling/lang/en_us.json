@@ -303,6 +303,8 @@
   "ring.solo_leveling.no_fly": "Nothing flies this close to the Spire",
   "command.solo_leveling.spire": "The Spire has been raised at 0, 0.",
   "command.solo_leveling.spire.stands": "The Spire already stands",
+  "ride.solo_leveling.closing": "The gate is closing. Down to floor %s.",
+  "ride.solo_leveling.busy": "The lift is on its way.",
   "spire.solo_leveling.enter": "[System] You stand in the Spire. Floor %s awaits.",
   "spire.solo_leveling.floor": "Floor %s / %s",
   "spire.solo_leveling.floor.guardian": "Floor %s / %s  -  the Guardian",
