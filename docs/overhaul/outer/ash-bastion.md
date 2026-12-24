@@ -47,7 +47,7 @@ These were chosen from the plan and not each tried with a body.
 | One soul lantern in the strongroom, the only light | `cellar` |
 
 ## Checked, round one
-By `Check.java` (jump one block, drop four) from four starts outside, at x, z = 49, 0; -49, 20; -49, -20; 8, -49: all three chests, both gate towers, winch chamber, crown, hall, cellar, keep floors one and two and both bastion rooms were reached. No piece floating, no powder without support. Built in about 0.4 s, once per game. The keep's top floor (h 21) was not reached at the one spot tried.
+By `BastionCheck.java` (jump one block, drop four) from four starts outside, at x, z = 49, 0; -49, 20; -49, -20; 8, -49: all three chests, both gate towers, winch chamber, crown, hall, cellar, keep floors one and two and both bastion rooms were reached. No piece floating, no powder without support. Built in about 0.4 s, once per game. The keep's top floor (h 21) was not reached at the one spot tried.
 
 ## Changed since, not tested
 - Darker stone, basalt for charred timber, corner stones and great windows on the keep.
@@ -59,7 +59,11 @@ By `Check.java` (jump one block, drop four) from four starts outside, at x, z = 
 2. Run the walk check again on round two, with the guardians' places and the keep's top floor.
 3. See it once in the game: portcullis, ladder, slabs of the winding stair, frame rate.
 
-The checker, views and script are in the session notes folder under `ash-bastion`; `go.sh` still points at a scratch folder.
+**How to start it**, from anywhere in the repository (Git Bash on Windows, JDK 21, Gradle's downloads already on the PC):
+`bash hollowcrown/tools/bastion-check.sh` draws all views and walks the place; `bash hollowcrown/tools/bastion-check.sh none` only walks. Pictures and `walk.txt` go to `hollowcrown/build/bastion`.
+- Camera views: `hollowcrown/tools/bastion-views.txt`. The walk: `hollowcrown/tools/BastionCheck.java`.
+- Good is: every name `yes` from all four starts, `floating 0`, `unsupported falling blocks 0`. The `spot` lines are the guardians' places: a `feet` value near their h is good, about -89 means no room (spots under ash can show this too; look one block higher).
+- The script itself has not been run. Its checker is round one's, with the class renamed and the spot for the keep's top floor moved to the head of the stair.
 
 ## For the lead
 - Trees stood on the rubble in round one, because `Flora` on `outer-lands` does not keep clear of places. `ash-flora`'s branch does (`Waste.near`), so this should go with its merge. Check it.
