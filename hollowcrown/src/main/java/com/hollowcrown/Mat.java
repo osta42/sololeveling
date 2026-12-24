@@ -82,6 +82,9 @@ public final class Mat {
    // the Greywaste's loose ash (AshLayers), 1 to 8 layers
    public static final int ASH_LAYERS = def("hollow_crown:ash_layer", SNOW_LAYER, 0x9A9A94), CINDER_LAYERS = def("hollow_crown:cinder_layer", SNOW_LAYER, 0x4C5154);
 
+   // the bleached ash of the crests and the flats' crust, whole and loose (AshLayers)
+   public static final int PALE_ASH = def("hollow_crown:pale_ash", PLAIN, 0xC3BFB3), PALE_ASH_LAYERS = def("hollow_crown:pale_ash_layer", SNOW_LAYER, 0xC3BFB3);
+
    public static final int COUNT = count;
    /** Pillar variants. */
    public static final int AXIS_Y = 0, AXIS_X = 1, AXIS_Z = 2;

@@ -1,0 +1,4 @@
+{ "variants": { "": [
+    { "model": "hollow_crown:block/pale_ash_0" }, { "model": "hollow_crown:block/pale_ash_0", "y": 90 }, { "model": "hollow_crown:block/pale_ash_0", "y": 180 }, { "model": "hollow_crown:block/pale_ash_0", "y": 270 },
+    { "model": "hollow_crown:block/pale_ash_1" }, { "model": "hollow_crown:block/pale_ash_1", "y": 90 }, { "model": "hollow_crown:block/pale_ash_1", "y": 180 }, { "model": "hollow_crown:block/pale_ash_1", "y": 270 }
+] } }

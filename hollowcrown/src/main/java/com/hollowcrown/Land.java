@@ -159,7 +159,10 @@ public final class Land {
 
    // ---- the Greywaste ----
 
-   /** The ash itself: pale drifts, darker cinders, gravel and bare tuff showing through. */
+   /**
+    * Plain ash, where no land has its own ground yet: by the fog wall, beyond it (Fill.ashEdge) and at the dying forest
+    * (RangeGround). Pale drifts, darker cinders, gravel and bare tuff showing through. The rest is WasteGround's.
+    */
    public static int ash(int x, int z) {
       double n = Terrain.fbm(x / 17.0, z / 17.0, 83, 2);
       // the ground has dried and split: dark cracks in a net
@@ -167,36 +170,6 @@ public final class Land {
       if (crack < 0.03 && Terrain.fbm(x / 95.0, z / 95.0, 156, 2) > 0.05) {
          return Mat.CINDER;
       }
-      return n > 0.42 ? Mat.GRAVEL : n > 0.3 ? Mat.CINDER : n < -0.5 ? Mat.DEAD_CORAL : n < -0.4 ? Mat.TUFF : Mat.ASH;
-   }
-
-   static void waste(Sink s, int x, int z, int top, double r) {
-      s.fill(x, z, top, Mat.STONE);
-      s.set(x, top - 1, z, Mat.TUFF);
-      s.set(x, top - 2, z, Mat.TUFF);
-      s.set(x, top - 3, z, Mat.TUFF);
-      double u = unit(x, z, 151);
-      double way = Terrain.trail(x, z);
-      if (way < 5 && !Camps.near(x, z, 6) && road(s, x, z, top, way, u, true)) {
-         return;
-      }
-      int mat = ash(x, z);
-      // the swells read from afar: cinders gather in the hollows, the crests are bleached pale
-      double swell = Terrain.wasteSwell(x, z) * Terrain.wasteFade(r) + 0.25 * Terrain.noise(x / 9.0, z / 9.0, 409);
-      if (swell < -0.42 && mat == Mat.ASH) {
-         mat = u < 0.6 ? Mat.CINDER : Mat.SOOT;
-      } else if (swell > 0.5 && (mat == Mat.CINDER || mat == Mat.GRAVEL)) {
-         mat = Mat.ASH;
-      }
-      // the forest's dead earth creeps out over the first of the ash
-      double foot = 1 - Terrain.smooth(Region.RANGE_OUTER + 20, Region.RANGE_OUTER + 240, r);
-      if (foot > 0 && Terrain.noise(x / 14.0, z / 14.0, 154) + 0.4 * Terrain.noise(x / 4.0, z / 4.0, 164) < foot * 1.5 - 0.95) {
-         mat = u < 0.45 ? Mat.COARSE : u < 0.75 ? Mat.CINDER : Mat.GRAVEL;
-      }
-      s.set(x, top, z, mat);
-      if (u < 0.004 && (mat == Mat.ASH || mat == Mat.CINDER)) {
-         s.set(x, top, z, Mat.COARSE);
-         s.set(x, top + 1, z, Mat.DEAD_BUSH);
-      }
+      return n > 0.42 ? Mat.GRAVEL : n > 0.3 ? Mat.CINDER : n < -0.45 ? Mat.TUFF : Mat.ASH;
    }
 }
