@@ -190,7 +190,7 @@ final class Citadel {
 
    /** True on the crag, the castle and the causeway. */
    static boolean covers(int x, int z) {
-      return ENABLED && (rim(x, z) <= 10 || Math.abs(x) <= 7 && z >= 120 && z <= 216);
+      return ENABLED && (rim(x, z) <= 13 || Math.abs(x) <= 7 && z >= 120 && z <= 216);
    }
 
    /**
@@ -271,6 +271,9 @@ final class Citadel {
          if (d <= tower.r) {
             tower(chunk, x, z, tower, d);
             owned = true;
+            if (tower.pitch == 8) {
+               overTurret(chunk, x, z, tower.top);
+            }
          }
       }
       if (owned) {
