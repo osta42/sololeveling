@@ -595,6 +595,7 @@ final class Crag {
          return;
       }
       Courtyard.column(chunk, x, z);
+      CitadelWings.courtFace(chunk, x, z);
    }
 
    private static void lawn(ChunkAccess chunk, int x, int z, double t, boolean ring) {
