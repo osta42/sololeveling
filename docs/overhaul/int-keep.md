@@ -64,7 +64,7 @@ The lift stone at 0, -16 has a frame of lighter stone round it and an unseen lig
 `KeepRooms` sends each floor to `KeepHall`, `KeepLibrary`, `KeepQuarters`, `KeepChapel`, `KeepThrone` or `KeepTop`; `KeepVault` stands alone. Shared: `RoomKit`, `RoomPlan`. Tool: `hollowcrown/tools/room-preview.sh` (`shots`, `walk`, `sum`).
 
 ## Tested
-- **Castle checksums** from the real world generator (`runProofServer`, not the previewer's `sum`), on the joined code (`7cbc850`), the same for seeds 1 and 2: nw `102a11d6e810cd46`, ne `da66c8ae579b41a9`, sw `1c34a8eddd6f80cc`, se `702db92d281676f2`, south `870db319b4046324`.
+- **Castle checksums** from the real world generator (`runProofServer`, not the previewer's `sum`), on the joined code (`7cbc850`), the same for seeds 1 and 2: nw `102a11d6e810cd46`, ne `da66c8ae579b41a9`, sw `1c34a8eddd6f80cc`, se `702db92d281676f2`, south `870db319b4046324`. With the round tower's new slits merged since, sw is `b279e3870240d2ec` (seed 1 only), the rest the same.
 - **Pictures:** 36 views of the keep and chapel in the light test game on the merged branch (`9760b8a` merged in), every room, most from two sides. The boss rooms, hall and vault also with the whole pack and Bliss.
 - Walk check in the previewer: all ten keep floors reached on foot by their doors and stairs, all seven keep chests in reach, no hanging or leaning piece without support.
 
@@ -104,6 +104,6 @@ The lift stone at 0, -16 has a frame of lighter stone round it and an unseen lig
 - **Fight length.** The pack's Cataclysm settings hold damage to Ignis at 14 a second and to Maledictus at 13, while Solo Leveling's levels gave them 5000 to 7600 health here. That is six to ten minutes at the very least. Neither was changed.
 - **Frostmaw sleeps** until it is hit, as in its own mod. It could be woken as soon as a hunter comes near.
 
-## Known, not mine to change
-- **Clouds inside the castle.** The game's own clouds hang at y 192 to 196 and drift through the chapel (floor y 184) and any other room at that height. Seen without shaders, and gone with clouds off. Bliss turns these clouds off; none were seen in the pack pictures. A small client change (no clouds while the camera is inside the Citadel, or clouds above it) would cure it.
+## Known
+- **Clouds inside the castle: fixed** (`client/RoomClouds`, `mixin/OptionsMixin`). The game's clouds (y 192 to 196) drifted through the chapel without shaders; now there are none while the camera is under a roof of the castle within 12 blocks of their height, so none through those windows either. Pictures with and without it, no shaders: gone in the chapel, still there around the castle outside. In two tower rooms it switched on, but no cloud was passing in the picture without it. Not tried: walking through a door or along a window, and Sodium or Bliss.
 - A band of plain stone between the keep and the apse on each floor belongs to the shell; it cuts the carpet in the royal guest chamber.
