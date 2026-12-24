@@ -114,6 +114,9 @@ public final class CampTrial {
       switch (step) {
          case 0 -> {
             if (t > 240) { // the picture run has made its world and put the hunter by the camp
+               // the picture world is peaceful, where every monster is taken away in the tick it appears
+               log("the world was on %s", level.getDifficulty());
+               level.getServer().setDifficulty(net.minecraft.world.Difficulty.NORMAL, true);
                camp = index("pass-mouth");
                next();
             }
