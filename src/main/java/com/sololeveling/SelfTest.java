@@ -353,7 +353,38 @@ public final class SelfTest {
       level.addFreshEntity(summoned);
       summoned.addTag("sl_test_moblevel");
       level.getServer().getCommands().performPrefixedCommand(level.getServer().createCommandSourceStack().withSuppressedOutput(), "system moblevel @e[tag=sl_test_moblevel] 51");
-      this.check("/system moblevel sets a creature's level and health (" + summoned.getMaxHealth() + ")", Mobs.level(summoned) == 51 && Math.abs(summoned.getMaxHealth() - health * 7.0) < 0.01);
+      this.check("/system moblevel sets a creature's level and health (" + summoned.getMaxHealth() + ")", Mobs.level(summoned) == 51 && Math.abs(summoned.getMaxHealth() - health * 7.0 * 1.01) < 0.01);
+      this.check("the climb gets steep: the same to 50, then 2.05 times the health at 75, 3.1 at 100, 7.3 at 200, bosses as before",
+         Mobs.healthFactor(50, false) == 1.0 + 0.12 * 49 && Math.abs(Mobs.healthFactor(75, false) / Mobs.healthFactor(75, true) - 2.05) < 1.0E-6
+         && Math.abs(Mobs.healthFactor(100, false) / Mobs.healthFactor(100, true) - 3.1) < 1.0E-6 && Math.abs(Mobs.healthFactor(200, false) / Mobs.healthFactor(200, true) - 7.3) < 1.0E-6
+         && Math.abs(Mobs.monsterDamage(50) - Mobs.damageBonus(50)) < 1.0E-9 && Math.abs((1.0 + Mobs.monsterDamage(100)) / (1.0 + Mobs.damageBonus(100)) - 1.24) < 1.0E-6);
+      this.check("every 25 levels is a jump", Mobs.healthFactor(75, false) / Mobs.healthFactor(74, false) > 1.6 && Mobs.healthFactor(100, false) / Mobs.healthFactor(99, false) > 1.3);
+      this.check("defence: none at 49, a tenth at 50, a fifth at 100, never past 40%", Mobs.defence(49) == 0.0 && Mobs.defence(50) == 0.10
+         && Math.abs(Mobs.defence(100) - 0.20) < 1.0E-9 && Mobs.defence(999) == 0.40);
+      this.check("Guardbreaker V ignores 60% of it", Math.abs(Mobs.defence(100, 5) - 0.08) < 1.0E-9);
+      var breaker = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.NETHERITE_SWORD);
+      var guardbreaker = level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT).getOrThrow(Mobs.GUARDBREAKER_KEY);
+      breaker.enchant(guardbreaker, 5);
+      this.check("Guardbreaker loads, fits swords and is read from the weapon", guardbreaker.value().canEnchant(breaker) && Mobs.guardbreaker(breaker, level.registryAccess()) == 5
+         && !guardbreaker.value().canEnchant(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND_HELMET)));
+      var past = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.NETHERITE_SWORD);
+      past.enchant(guardbreaker, 200);
+      this.check("Guardbreaker works past its limit: levels up to 200 are read, each ignores more, never all",
+         Mobs.guardbreaker(past, level.registryAccess()) == 200 && Math.abs(Mobs.guardbreakerShare(5) - 0.60) < 1.0E-9
+         && Math.abs(Mobs.guardbreakerShare(10) - 0.789) < 0.001
+         && java.util.stream.IntStream.range(0, 100).allMatch(n -> Mobs.guardbreakerShare(n + 1) > Mobs.guardbreakerShare(n)) && Mobs.guardbreakerShare(255) <= 1.0);
+      var hand = player.getMainHandItem();
+      Mobs.setLevel(summoned, 100);
+      float[] taken = new float[2];
+      for (int n = 0; n < 2; n++) {
+         player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, n == 0 ? new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.NETHERITE_SWORD) : breaker);
+         var cut = new net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent(summoned,
+            new net.neoforged.neoforge.common.damagesource.DamageContainer(level.damageSources().playerAttack(player), 10.0F));
+         Mobs.onLevelledDamage(cut);
+         taken[n] = cut.getAmount();
+      }
+      player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, hand);
+      this.check("a level 100 monster takes 80% of a blow, 92% from Guardbreaker V (" + taken[0] + ", " + taken[1] + ")", Math.abs(taken[1] / taken[0] - 0.92F / 0.80F) < 1.0E-4);
       summoned.discard();
       this.check("a rolled level runs from 80% to 140% of its place", Mobs.rollLevel(50, 0.0F, 1.0F) == 40 && Mobs.rollLevel(50, 0.5F, 1.0F) == 55 && Mobs.rollLevel(50, 1.0F, 1.0F) == 70);
       this.check("a surge is far above it, and levels stay in range", Mobs.rollLevel(50, 0.5F, 0.0F) == 88 && Mobs.rollLevel(1, 0.0F, 1.0F) == 1
@@ -386,7 +417,18 @@ public final class SelfTest {
       var blow = new net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent(zombie,
          new net.neoforged.neoforge.common.damagesource.DamageContainer(level.damageSources().playerAttack(player), 10.0F));
       Combat.onIncoming(blow);
-      this.check("and take half again as much", blow.getAmount() == 15.0F);
+      this.check("and take 1.75 times as much", blow.getAmount() == 17.5F);
+      zombie.invulnerableTime = 0;
+      zombie.setHealth(zombie.getMaxHealth());
+      zombie.hurt(level.damageSources().playerAttack(player), 1.0F);
+      this.check("one hit uses the stagger up: it is free again and its posture empty", zombie.isAlive() && !Combat.staggered(zombie) && Combat.posture(zombie) == 0.0F
+         && Combat.struckNow(zombie) && zombie.getAttributeValue(Attributes.MOVEMENT_SPEED) > 0.0);
+      var after = new net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent(zombie,
+         new net.neoforged.neoforge.common.damagesource.DamageContainer(level.damageSources().playerAttack(player), 10.0F));
+      Combat.onIncoming(after);
+      this.check("the hit after it is an ordinary one", after.getAmount() == 10.0F);
+      Combat.addPosture(zombie, 500.0F, player);
+      this.check("a full bar staggers it again", Combat.staggered(zombie));
       Combat.endStagger(zombie);
       this.check("the stagger ends", !Combat.staggered(zombie) && zombie.getData(Mobs.POSTURE) == 0 && zombie.getAttributeValue(Attributes.MOVEMENT_SPEED) > 0.0);
       this.check("blunt weapons break posture fastest", Combat.weaponFactor(Mastery.Weapon.BLUNT) > Combat.weaponFactor(Mastery.Weapon.AXE)

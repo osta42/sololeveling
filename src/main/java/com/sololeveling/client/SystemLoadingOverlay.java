@@ -24,7 +24,7 @@ import org.slf4j.Logger;
  */
 public class SystemLoadingOverlay extends LoadingOverlay {
    private static final Logger LOG = LogUtils.getLogger();
-   static final int TIPS = 12;
+   static final int TIPS = 13;
    private static final long TIP_MILLIS = 4500L;
    private static boolean failed;
 

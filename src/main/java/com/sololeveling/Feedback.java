@@ -45,7 +45,7 @@ public final class Feedback {
       if (event.getSource().getEntity() instanceof ServerPlayer player && victim != player) {
          int kind;
          int colour = 0;
-         if (Combat.staggered(victim)) {
+         if (Combat.struckNow(victim)) {
             kind = Net.Hit.STAGGERED;
          } else if (Mastery.skillDamage) {
             kind = Net.Hit.SKILL;

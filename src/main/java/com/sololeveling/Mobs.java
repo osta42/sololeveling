@@ -36,6 +36,29 @@ public final class Mobs {
    public static final double DAMAGE_PER_LEVEL = 0.03;
    /** Past level 100 a level adds this much damage instead, so the highest levels are not one-hit kills. */
    public static final double DAMAGE_PER_LEVEL_HIGH = 0.01;
+   /**
+    * The hard part of the climb (owner, 2026-12-23: with endgame gear "most mobs that are not bosses get eviscerated";
+    * "make all mobs above 50 scale more and then every 25 levels after is a huge jump"). Past this level a monster has
+    * {@link #HARD_HEALTH} more health and {@link #HARD_DAMAGE} more damage a level, and at 75, 100, 125 and so on it
+    * jumps by {@link #JUMP_HEALTH} and {@link #JUMP_DAMAGE} at once: 2.05 times the health at 75, 3.1 at 100, 7.3 at 200.
+    * Bosses keep their old health and damage: the pack caps what they can lose a second, so more would only be longer.
+    */
+   public static final int HARD_FROM = 50, JUMP_EVERY = 25;
+   public static final double HARD_HEALTH = 0.01, JUMP_HEALTH = 0.8, HARD_DAMAGE = 0.002, JUMP_DAMAGE = 0.07;
+   /**
+    * Defence (owner, 2026-12-23): everything with a level, bosses too, takes this share less from blows, starting at
+    * level 50: a tenth there, a fifth at 100, two fifths from 200 on. Guardbreaker on the weapon ignores part of it.
+    */
+   public static final double DEFENCE_AT_50 = 0.10, DEFENCE_PER_LEVEL = 0.002, DEFENCE_MAX = 0.40;
+   /**
+    * The share of a creature's defence each level of Guardbreaker ignores: 60% at V. Mods that lift the enchantment limit
+    * can take it further (owner, 2026-12-23): each level past V ignores 12% of what is left, so every level still counts
+    * (79% at X, 94% at XX) and defence never quite reaches nothing.
+    */
+   public static final double GUARDBREAKER = 0.12;
+   public static final int GUARDBREAKER_FULL = 5;
+   public static final net.minecraft.resources.ResourceKey<net.minecraft.world.item.enchantment.Enchantment> GUARDBREAKER_KEY =
+      net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.ENCHANTMENT, ResourceLocation.fromNamespaceAndPath(SoloLeveling.MODID, "guardbreaker"));
    /** Creatures can far outlevel hunters, who stop at {@link Sys#MAX_LEVEL}. */
    public static final int MAX_LEVEL = 999;
    /** A rolled level lands between these shares of the level its place calls for. */
@@ -88,8 +111,9 @@ public final class Mobs {
    public static void setLevel(Mob mob, int level) {
       level = Math.clamp(level, 1, MAX_LEVEL);
       mob.setData(LEVEL, level);
-      scale(mob, Attributes.MAX_HEALTH, healthPerLevel(mob) * (level - 1));
-      scale(mob, Attributes.ATTACK_DAMAGE, damageBonus(level));
+      boolean boss = Events.category(mob) == Events.Category.BOSS;
+      scale(mob, Attributes.MAX_HEALTH, healthFactor(level, boss) - 1.0);
+      scale(mob, Attributes.ATTACK_DAMAGE, boss ? damageBonus(level) : monsterDamage(level));
       mob.setHealth(mob.getMaxHealth());
    }
 
@@ -98,8 +122,53 @@ public final class Mobs {
       return DAMAGE_PER_LEVEL * (Math.min(level, 100) - 1) + DAMAGE_PER_LEVEL_HIGH * Math.max(0, level - 100);
    }
 
-   static double healthPerLevel(Mob mob) {
-      return Events.category(mob) == Events.Category.BOSS ? BOSS_HEALTH_PER_LEVEL : HEALTH_PER_LEVEL;
+   /** What a creature's own health is multiplied by at this level. */
+   public static double healthFactor(int level, boolean boss) {
+      return boss ? 1.0 + BOSS_HEALTH_PER_LEVEL * (level - 1) : (1.0 + HEALTH_PER_LEVEL * (level - 1)) * hard(level, HARD_HEALTH, JUMP_HEALTH);
+   }
+
+   /** The share of its own damage a monster that is no boss gains by this level. */
+   public static double monsterDamage(int level) {
+      return (1.0 + damageBonus(level)) * hard(level, HARD_DAMAGE, JUMP_DAMAGE) - 1.0;
+   }
+
+   private static double hard(int level, double each, double jump) {
+      int past = Math.max(0, level - HARD_FROM);
+      return 1.0 + each * past + jump * (past / JUMP_EVERY);
+   }
+
+   /** The share of a blow a creature of this level shrugs off, before any Guardbreaker. */
+   public static double defence(int level) {
+      return level < HARD_FROM ? 0.0 : Math.min(DEFENCE_MAX, DEFENCE_AT_50 + DEFENCE_PER_LEVEL * (level - HARD_FROM));
+   }
+
+   /** What is left of that defence against a weapon with this level of Guardbreaker. */
+   public static double defence(int level, int guardbreaker) {
+      return defence(level) * (1.0 - guardbreakerShare(guardbreaker));
+   }
+
+   /** The share of a defence this level of Guardbreaker ignores, at any level. */
+   public static double guardbreakerShare(int level) {
+      double left = 1.0 - GUARDBREAKER * Math.clamp(level, 0, GUARDBREAKER_FULL);
+      return 1.0 - left * Math.pow(1.0 - GUARDBREAKER, Math.max(0, level - GUARDBREAKER_FULL));
+   }
+
+   /** The Guardbreaker on the weapon behind a blow: the one that struck or fired, else what the attacker holds. */
+   static int guardbreaker(net.minecraft.world.damagesource.DamageSource source) {
+      net.minecraft.world.item.ItemStack weapon = source.getWeaponItem();
+      if ((weapon == null || weapon.isEmpty()) && source.getEntity() instanceof LivingEntity attacker) {
+         weapon = attacker.getMainHandItem();
+      }
+      if (weapon == null || weapon.isEmpty() || source.getEntity() == null) {
+         return 0;
+      }
+      return guardbreaker(weapon, source.getEntity().registryAccess());
+   }
+
+   /** The level of Guardbreaker on a weapon, 0 without it. */
+   public static int guardbreaker(net.minecraft.world.item.ItemStack held, net.minecraft.core.HolderLookup.Provider registries) {
+      return registries.lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT).get(GUARDBREAKER_KEY)
+         .map(enchantment -> net.minecraft.world.item.enchantment.EnchantmentHelper.getItemEnchantmentLevel(enchantment, held)).orElse(0);
    }
 
    /**
@@ -146,6 +215,10 @@ public final class Mobs {
          event.setAmount((float)(event.getAmount() * hunterDamage(Sys.data(hunter).level)));
       } else if (victim instanceof ServerPlayer hunter && source instanceof Mob mob) {
          event.setAmount((float)(event.getAmount() * gapDamage(level(mob), Sys.data(hunter).level)));
+      }
+      if (source != null && !(victim instanceof Player) && level(victim) >= HARD_FROM
+         && !event.getSource().is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+         event.setAmount((float)(event.getAmount() * (1.0 - defence(level(victim), guardbreaker(event.getSource())))));
       }
    }
 

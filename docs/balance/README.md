@@ -34,3 +34,29 @@ Cause: every graded material in a piece adds its whole bonus, and a full set hol
 3. **Main material only:** only the main material's grade counts.
 4. **Leave it:** graded gear is the power fantasy; raise monsters instead.
 The change would be in Silent Gear Expansion (`Grades.bonuses`), then `/system balance gear` again.
+
+## Harder monsters, one-hit stagger, defence (owner, 2026-12-23, Solo Leveling 2.38.0)
+**The owner's words:** "i found that no stat points and no enchants with end game loot most mobs that are not bosses get eviscerated and the stagger needs to only be applied to the single next hit. increase the damage multi a little bit but have the stagger only apply once untill reapplies. and then make all mobs above 50 scale more and then every 25 levels after is a huge jump". Then: "add a defense stat to all mobs too that isnt too OP but will start at level 50 mobs and using an enchant or skill (up to you) you can bypass percentages of that stat". This settles "Graded gear: options" above with option 4: the gear stays, the monsters rise. The numbers are the builder's.
+
+- **Stagger** (`Combat`): the next hit on a staggered monster deals 1.75x (was 1.5x) and ends the stagger; it can move and strike again until its posture is broken anew. Fire and falls do not use it up. From level 50 a monster's posture is at least 30% of its health, so endgame blows do not break it every swing. The big cyan number now marks that one hit only.
+- **The climb** (`Mobs.healthFactor`, `monsterDamage`), for everything but bosses, on top of the old 12% health a level. Up to 50 nothing changes.
+
+| Level | 50 | 74 | 75 | 100 | 125 | 150 | 200 |
+|---|---|---|---|---|---|---|---|
+| Extra health | none | x1.24 | x2.05 | x3.10 | x4.15 | x5.20 | x7.30 |
+| Extra damage | none | x1.05 | x1.12 | x1.24 | x1.36 | x1.48 | x1.72 |
+
+- **Bosses** keep their old health and damage: the owner's complaint left them out, and the pack caps what they can lose a second.
+- **Defence** (`Mobs.defence`), bosses too: blows do 10% less at level 50, 20% at 100, 30% at 150, 40% from 200 on, never more. Shown as "DEF 20%" at the left of the health bar.
+- **Guardbreaker**, an enchantment (I to V) for every melee and ranged weapon: each level ignores 12% of that defence, 60% at V. Past V, for mods that lift the enchantment limit (owner: "make the custom encahnt compataible with the enchant limit removal mod"), each level ignores 12% of what is left: 79% at X, 94% at XX, never all. No such mod is in the pack on 2026-12-23 (nearest: Enchanting Commands, whose `/ec` goes past the limit), so that pairing is untested. The readout turns gold and shows what is left. From the enchanting table and villagers' books, and in the Citadel's chests as a book (I to III in rooms, III or IV in rare chests, IV from bosses, V from Maledictus and the vault), half the time also on the weapon found there.
+- Monsters already in a world keep their old health and damage; defence and the stagger apply to them too.
+- **The first gear measurement was too kind to the hunter:** its 25 swings in a row staggered the test zombie, and every hit in a stagger paid 1.5x then.
+
+**Measured in the whole pack** (`measured-gear.md`, 2026-12-23; good hits to kill a same-level zombie, Sharpness V and stat points spent):
+
+| Gear | Level 50 | Level 100 | Level 200 |
+|---|---|---|---|
+| Tyrian, plain / A / S | 2.8 / 1.4 / 1.1 | 8.6 / 4.4 / 3.4 | 28 / 14.5 / 9.8 |
+| Skyforged, plain / A / S | 2.4 / 1.0 / 0.8 | 6.9 / 3.2 / 2.5 | 17.5 / 10.3 / 6.9 |
+
+Level 100, where the castle ends, is inside the 3 to 5 hit target for A and S gear. At exactly level 50 the best gear still kills in one hit: the climb only starts there. The same run read finished castle gear with its A and S grades intact.

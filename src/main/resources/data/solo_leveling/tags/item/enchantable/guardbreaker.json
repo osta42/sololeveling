@@ -1,0 +1,9 @@
+{
+  "values": [
+    "#minecraft:enchantable/weapon", "#minecraft:enchantable/sharp_weapon", "#minecraft:enchantable/sword", "#minecraft:enchantable/mace",
+    "#minecraft:enchantable/bow", "#minecraft:enchantable/crossbow", "#minecraft:enchantable/trident", "#minecraft:swords", "#minecraft:axes",
+    {"id": "sgexpansion:twinblades", "required": false}, {"id": "sgexpansion:chakram", "required": false}, {"id": "sgexpansion:harpoon", "required": false},
+    {"id": "sgexpansion:staff", "required": false}, {"id": "sgexpansion:void_tome", "required": false}, {"id": "sgexpansion:gauntlets", "required": false},
+    {"id": "sgexpansion:cinder_repeater", "required": false}
+  ]
+}

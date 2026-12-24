@@ -154,6 +154,9 @@ public final class BossBars {
       String numbers = entity != null ? CombatHud.amount(entity.getHealth()) + " / " + CombatHud.amount(entity.getMaxHealth())
          : Math.round(Math.clamp(progress, 0.0F, 1.0F) * 100.0F) + "%";
       g.drawString(font, numbers, bx + (bw - font.width(numbers)) / 2, y + 17, 0xFFFFFFFF, true);
+      if (entity != null && !(entity instanceof net.minecraft.world.entity.player.Player)) {
+         CombatHud.defence(g, Minecraft.getInstance(), level, bx + 2, y + 18);
+      }
       // posture: a thin gold strip under the health, pulsing while staggered
       g.fill(bx, y + 26, bx + bw, y + 28, 0xFF06101E);
       if (staggered) {
