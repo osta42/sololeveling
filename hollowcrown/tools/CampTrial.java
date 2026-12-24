@@ -27,14 +27,14 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 /**
  * Takes the valley's camps for real, Solo Leveling and Hollow Crown together: comes near the first one, answers yes to
  * the System's question, checks that a walker gets from the road to the waygate, kills the garrison, sees the camp
- * secured, travels by the camp map's own rule to the next held camp, and so on round and back to the first. Then it opens
- * the ten wayside chests. What is wrong is noted and the round goes on, so one run shows everything. Not part of the
+ * secured, travels by the camp map's own rule to the next held camp inward, goes on foot to the next route, and when all
+ * are secured travels to every one of them. Then it opens the ten wayside chests. What is wrong is noted and the round goes on, so one run shows everything. Not part of the
  * mod. hollowcrown/tools/camp-trial.sh copies it in, runs it in a light test game and takes it out again.
  */
 @EventBusSubscriber(modid = HollowCrown.MODID)
 public final class CampTrial {
    /** The camps in the order they are taken: the environment's TRIAL_CAMPS, or the northern, eastern and southern ones. */
-   private static final String[] ROUND = (System.getenv("TRIAL_CAMPS") == null ? "frost-mouth,frost-gate,ember-gate,ember-mouth,verdant-mouth,verdant-gate" : System.getenv("TRIAL_CAMPS")).split(",");
+   private static final String[] ROUND = (System.getenv("TRIAL_CAMPS") == null ? "frost-mouth,frost-gate,ember-mouth,ember-gate,verdant-mouth,verdant-gate" : System.getenv("TRIAL_CAMPS")).split(",");
    /** Where ValleyWayside sets its chests. */
    private static final int[][] CHESTS = {{-275, 307}, {-298, -390}, {-396, -672}, {-580, -488}, {210, -628}, {314, -629}, {597, 153}, {457, 367}, {145, 688}, {-472, 612}};
    private static final List<String> WRONG = new ArrayList<>();
@@ -210,9 +210,26 @@ public final class CampTrial {
             }
          }
          case 4 -> {
-            at++;
-            travel(player, ROUND[at % ROUND.length], at < ROUND.length);
-            step = at < ROUND.length ? 1 : 5;
+            if (t == 1 || t % 20 == 0) {
+               at++;
+               String to = ROUND[at % ROUND.length];
+               if (at >= ROUND.length) { // all are secured: to every one in turn
+                  travel(player, to, false);
+                  step = at < ROUND.length * 2 - 1 ? 4 : 5;
+                  t = step == 4 ? 1 : 0;
+               } else if (Camps.ALL.get(index(to)).route() == c.route()) { // the map opens a held camp only to the next one inward
+                  travel(player, to, true);
+                  step = 1;
+               } else {
+                  camp = index(to);
+                  Camps.Camp n = Camps.ALL.get(camp);
+                  int[] f = CampBuild.front(camp);
+                  int x = n.x() + f[0] * 44, z = n.z() + f[1] * 44;
+                  player.teleportTo(level, x + 0.5, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) + 1, z + 0.5, 0, 0);
+                  step = 1;
+                  t = 1;
+               }
+            }
          }
          case 5 -> chests(level, player);
          case 6 -> {
