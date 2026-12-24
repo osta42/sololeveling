@@ -1368,6 +1368,11 @@ public final class SelfTest {
 
    /** The Citadel's endgame chests and its monsters' levels (docs/GEAR.md). The dev run has no Silent Gear, so only the odds are checked here. */
    private void citadel(ServerLevel level) {
+      this.check("armour stops at most 70% of a Citadel blow in B gear, 80% in A, 90% in S", Math.abs(CitadelSpoils.lands(4.0F, 40.0F, 0.0F, 6.0F, CitadelSpoils.stops(Rank.B)) - 15.0F) < 0.01F
+         && Math.abs(CitadelSpoils.lands(4.0F, 40.0F, 0.0F, 6.0F, CitadelSpoils.stops(Rank.A)) - 10.0F) < 0.01F && Math.abs(CitadelSpoils.lands(4.0F, 40.0F, 0.0F, 6.0F, CitadelSpoils.stops(Rank.S)) - 5.0F) < 0.01F
+         && CitadelSpoils.stops((Rank)null) == CitadelSpoils.STOPS_B);
+      this.check("a blow armour hardly stops stays as it is, and Resistance still counts", CitadelSpoils.lands(30.0F, 20.0F, 0.0F, 0.0F, 0.7) == 30.0F
+         && Math.abs(CitadelSpoils.lands(2.0F, 40.0F, 5.0F, 3.0F, 0.7) - 7.5F) < 0.01F);
       this.check("only the Citadel's own chests are Citadel chests", "rare".equals(CitadelSpoils.kind(net.minecraft.resources.ResourceLocation.parse("hollow_crown:citadel/chests/rare")))
          && CitadelSpoils.kind(net.minecraft.resources.ResourceLocation.parse("minecraft:chests/end_city_treasure")) == null
          && CitadelSpoils.kind(net.minecraft.resources.ResourceLocation.parse("hollow_crown:valley/chests/wayside")) == null && CitadelSpoils.kind(null) == null);

@@ -167,5 +167,19 @@ The owner: "I think that the descent and citadel for the timing being can be cal
 - **The Citadel and the descent are locked:** only faults the tests find are mended; no new numbers, rooms or loot.
 - **No install before the test queue is done.** Then the player's side is matched to the Citadel, tested, and everything goes in as one update, on the owner's yes.
 - **No new code is pushed while the queue runs,** so the testing PC stays on 2.56.0.
-- [ ] **P1. Match the hunter with the Citadel.** Worked out from the code and `docs/balance/measured-gear.md`, not measured; half the points in Strength, a quarter in Vitality, Protection IV. Level 100 in B, A and S gear: 331, 339 and 363 health; 7, 5 and 3 hits for a Haunted Guard, 60, 39 and 22 for Maledictus; his 180 lands as 50, 38 and 13, so 7, 9 and 28 blows kill. **The gap: a guard's 50 lands as about 4 in all three, 90 to 100 blows to die,** against the owner's "needs to feel some pressure until they started crafting loot with the citadel loot". Proposed, not decided: armour and Protection stop at most 70% of a Citadel or descent blow in gear up to grade B, 80% in A, 90% in S (a guard's blow then takes about 15, 10 and 5).
-- Not decided: stat points from daily quests and trials, half pay for replayed floors, a name for the descent.
+- [ ] **P1. Armour against the Citadel and the descent** (owner, 2026-12-24: "Let's do that"). Built as Solo Leveling 2.57.0 on `claude/player-update`, end of `docs/GEAR.md`. Compiled only.
+
+**Everything in the update** (owner: "all features now will be listed into one big update the finalize the player"). In the pack today: Solo Leveling 2.42.1, Hollow Crown 0.16.1.
+
+| Part | What | Where |
+|---|---|---|
+| The hunter | Stats to 100, all five full by level 120, much more health and damage, no walking speed, health back while fed | O10, O12 |
+| | Armour stops at most 70, 80 or 90% of a Citadel or descent blow | P1 |
+| Farming | 100 ores a level, all work pays at any level, limits for farming, smelting and the rest | O16 |
+| | Refining to A and S; Reward Boxes that grow with the hunter | O16, O7 |
+| The Citadel (locked) | Bosses 21,000 to 25,000 health, least blow 50, 158 chests, damage limit 1,250 | O2, O8, O13, O15 |
+| The descent (locked) | Floors that follow the hunter, a chest a floor, bosses above Maledictus, floors 11 and 15 see farther, the fog wall | O3, O4, O6, O9, O11, O14 |
+
+Still needs the owner's word: stat points from daily quests and trials (offered: 10 and 30 at level 100 instead of a fixed number). For later, not in this update: half pay for replayed floors, a name for the descent, floor 14's missing hint, floors 9 and 14 dark with shaders (O5).
+
+**Order:** the queue ends on 2.56.0 (`claude/floor-plans`); its faults are mended here; this branch goes into `claude/floor-plans` and gets one last test; the owner says yes; one install with a backup, both mods and `pack/config` together.

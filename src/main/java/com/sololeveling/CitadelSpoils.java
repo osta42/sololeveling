@@ -471,6 +471,48 @@ public final class CitadelSpoils {
       }
    }
 
+   // ---- armour against the Citadel and the descent (owner, 2026-12-24: a geared hunter "needs to feel some pressure" until the Citadel's loot)
+
+   /** The most armour and Protection together stop of a blow there, in gear up to grade B, in A and in S. */
+   static final double STOPS_B = 0.70, STOPS_A = 0.80, STOPS_S = 0.90;
+
+   /** What one piece in an armour slot is good for; an ungraded or missing piece counts as B. */
+   static double stops(Rank grade) {
+      return grade == Rank.S ? STOPS_S : grade == Rank.A ? STOPS_A : STOPS_B;
+   }
+
+   /** The average of the four slots, so a mixed set lies in between. */
+   private static double stops(Player hunter) {
+      return (stops(GearGrades.gradeOf(hunter.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD)))
+         + stops(GearGrades.gradeOf(hunter.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST)))
+         + stops(GearGrades.gradeOf(hunter.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.LEGS)))
+         + stops(GearGrades.gradeOf(hunter.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.FEET)))) / 4.0;
+   }
+
+   /** What lands of a blow when armour and Protection may stop only so much; Resistance still takes its own share off the rest. */
+   static float lands(float now, float armour, float resistance, float protection, double stops) {
+      float whole = now + armour + resistance + protection;
+      float worn = whole - armour;
+      double left = worn <= 0.0F ? 1.0 : 1.0 - resistance / worn;
+      return Math.max(now, (float)(whole * (1.0 - stops) * left));
+   }
+
+   /** One of the Citadel's own creatures or bosses, or anything on a floor of the descent. */
+   private static boolean ours(Mob mob) {
+      return mob instanceof DeepBoss || Floors.isFloorMob(mob) || mob.getTags().stream().anyMatch(tag -> tag.startsWith(ROOM_TAG) || tag.startsWith(BOSS_TAG));
+   }
+
+   /** First of all, so shields of other kinds and dodges still work on what is left. */
+   @net.neoforged.bus.api.SubscribeEvent(priority = net.neoforged.bus.api.EventPriority.HIGHEST)
+   public static void onHunterHurt(net.neoforged.neoforge.event.entity.living.LivingDamageEvent.Pre event) {
+      if (event.getEntity() instanceof ServerPlayer hunter && event.getSource().getEntity() instanceof Mob mob && ours(mob)) {
+         var blow = event.getContainer();
+         event.setNewDamage(lands(event.getNewDamage(), blow.getReduction(net.neoforged.neoforge.common.damagesource.DamageContainer.Reduction.ARMOR),
+            blow.getReduction(net.neoforged.neoforge.common.damagesource.DamageContainer.Reduction.MOB_EFFECTS),
+            blow.getReduction(net.neoforged.neoforge.common.damagesource.DamageContainer.Reduction.ENCHANTMENTS), stops(hunter)));
+      }
+   }
+
    // ---- boss bars for the bosses whose mods have none (owner, 2026-12-24: "give the 'bosses' boss bars so they feel like a boss")
 
    private static void bar(Mob mob) {

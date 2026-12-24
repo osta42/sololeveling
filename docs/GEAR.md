@@ -245,3 +245,14 @@ The owner: "Refining should also go S but it is EXTREMELY hard to do". This repl
 | A to S | 100 | 8 Supreme Mana Vials and an Awakening Catalyst | 80% | 5 tries: 500 levels, 40 vials, 5 catalysts |
 
 A failure spends the cost and keeps the material, as before. Levels are the vanilla experience levels. Bosses and chests stay the usual way to S.
+
+## Armour against the Citadel and the descent (2026-12-24, Solo Leveling 2.57.0)
+The owner: "i want them all to do min 50 dmg, a player with specced vitality and high enchanted armor needs to feel some pressure until they satrted crafting loot with teh citadel loot", and "Let's do that" to this table. Until now a guard's 50 landed as about 4 on any good armour with Protection IV. The guards are unchanged; armour and Protection together stop at most this much of a blow from the Citadel's and the descent's creatures and bosses (`CitadelSpoils.STOPS_B`, `STOPS_A`, `STOPS_S`):
+
+| Armour | Stops at most | A guard's 50 lands as |
+|---|---|---|
+| Grade B or lower, ungraded, none | 70% | 15 |
+| Grade A | 80% | 10 |
+| Grade S | 90% | 5 |
+
+Each of the four slots counts a quarter, so mixed sets lie in between. Resistance, absorption, shields and dodges still work on top. Everywhere else armour is as it was. Worked out, not measured: at level 100 with a quarter of the points in Vitality about 22, 34 and 73 guard blows to die.
