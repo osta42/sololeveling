@@ -72,6 +72,7 @@ final class Floor17Fight {
    // ---------------------------------------------------------------- the beginning
 
    void begin() {
+      this.stage.prop("hall", 0, 0, 0, 0, 0);
       for (int i = 0; i < 8; i++) {
          int[] h = Floor17Room.HEIRS[i];
          int pair = i / 2, q = h[0] < 0 ? -1 : 1;

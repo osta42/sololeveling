@@ -253,6 +253,10 @@ public final class FloorStage {
       this.plan.fell(this, player);
    }
 
+   boolean hasHall() {
+      return this.props.stream().anyMatch(FloorProp::hall);
+   }
+
    /** The floor is over: its things go. */
    void end() {
       this.later.clear();

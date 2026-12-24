@@ -134,6 +134,9 @@ final class FloorCheck {
 
    /** The creatures of a fight that has just begun: each in free air, where a hunter can come to it. */
    void creatures(FloorStage stage, List<Mob> mobs) {
+      if (stage.plan.shapes().contains("hall") && !stage.hasHall()) {
+         this.faults.add("its hall was drawn and never put up");
+      }
       for (Mob mob : mobs) {
          BlockPos at = BlockPos.containing(stage.x(mob.getX()) + 0.5, stage.y(mob.getY()) + 0.01, stage.z(mob.getZ()) + 0.5);
          String what = mob.getType().builtInRegistryHolder().key().location().getPath() + " at " + at.toShortString();
