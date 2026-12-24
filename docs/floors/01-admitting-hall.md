@@ -285,3 +285,19 @@ For the owner to change; each stands alone.
 10. **The east doors open on one curtained bed,** a glimpse of floor 2.
 11. **The small benches** in the south-east corner. Nothing happens there. Leave them out if they are too sad.
 12. **The dead are quiet and polite.** No groans on this floor.
+
+## 12. As built (2026-12-24)
+Code: `Floor01.java` (room, fight), `Floor01Mobs.java`, `Floor01Shapes.java`, `client/Floor01Art.java`, `assets/floor01/`. 45,245 blocks, 8,913 boxes in 16 shapes.
+
+**For floor 19.** `Floor01.bell(SculptProps)` carves the bell at the shape's origin, `Floor01.strike(stage, prop, x, y, z)` rings it, `Floor01Art.bell(pose, since)` moves it. Sounds: `Floor01.BELL` (`floor01:desk_bell`) and `Floor01.BELL_TAIL` (`floor01:desk_bell_tail`), not `solo_leveling:descent.desk_bell`.
+
+**Where it left the plan**
+- The counter is 1.05 high, not 1.4, so the bell is seen from the benches. The clerk behind it still folds away below it.
+- The middle aisle is 9 wide. The vault is a wide barrel cut by one across each bay. The room is 92 wide, walls and window lights included.
+- No trapdoor panels on the lower walls: carved stone courses instead. The windows have no air gap.
+- The Porter runs only down a clear lane of more than 10 blocks; below half health he lets his trolley go once and fights with a belt.
+- A struck sleeper wakes its whole group.
+- The clerk by the window sleeps in front of it, not behind the grille.
+- When nothing has moved for 25 seconds, the next group comes by itself.
+
+**Not seen in the game yet:** the fight itself (timing, path finding, damage, the last wave through the east doors), the sound, the light and fog, the glint under the seats at a distance, shaders, frame rate.
