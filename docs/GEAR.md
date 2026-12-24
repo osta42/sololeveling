@@ -189,3 +189,17 @@ Worked out with the armour formula and the gear table of `docs/balance/measured-
 | 20 | 200 | 133 | 11 | 146 | 23, 11 | 67, 19 |
 
 **With the stronger stats of 2.49.0 and 2.50.0** the table above is out of date in two ways, both in the hunter's favour. 60 bought ranks now give +300% damage (+48% before), so fights take well under half the hits; the owner worked out the new lengths and left the monsters as they are. And a hunter has far more health: level 110 with a quarter of the points in Vitality 83 (38 before), with half of them 170 (50 before), and A gear adds about 25, S gear about 49. So a mob's 50 is felt less by whoever invests in Vitality, while a hunter without any still has 20 and dies at once. Monsters were left as they are; if fights turn out too easy, raise `CitadelSpoils.LEAST_BLOW` and `BOSS_BLOW` first.
+
+## Floor 1 a little stronger than the castle (2026-12-24, Solo Leveling 2.51.0)
+The owner: "make the floor 1s marginally stronger then a citadel mob of simialr rank". Which castle creature stands for which rank, the exact numbers and how the deeper floors climb are the builder's (`CitadelSpoils.FloorRank`, `deeper`). This replaces "Ordinary monsters: health unchanged" and the elites' numbers above.
+
+Both sides against a level 110 hunter, who lifts the castle and floor 1 to 110 alike; an ordinary blow, before armour:
+
+| Rank | Floor 1 | The castle's match |
+|---|---|---|
+| Small | 2,285 health, 54.5 | Draugr, up to 2,160, 52.5 |
+| Soldier | 3,680, 57.5 | Haunted Guard, 3,380, 52.5 |
+| Heavy | 11,030, 77.5 | Mutant Zombie, 10,140, 74 |
+| Leader | 14,710, 82.5 | Mutant Enderman and Amethyst Crab, 13,520, 52.5 and 80 |
+
+Health climbs a little every floor: a leader has 16,000 on floor 5, 19,300 on 11 and 26,900 on 19, under every descent boss. The Mortician (floor 5) has 20,000 with attack 97, the Mother (floor 15) 30,000 with 108. Only part of what a heavy swing adds counts, so none reaches the bosses' heaviest blow.

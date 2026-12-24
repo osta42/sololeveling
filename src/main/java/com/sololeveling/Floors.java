@@ -120,6 +120,8 @@ public final class Floors {
       FloorStage stage;
       /** The level of everything on it, set when the fight begins. */
       int mobLevel;
+      /** The strongest hunter's level then. */
+      int hunterLevel;
       int state = FIGHT;
       long until;
 
@@ -395,7 +397,7 @@ public final class Floors {
       mob.setPersistenceRequired();
       level.addFreshEntity(mob);
       Mobs.setLevel(mob, mobLevel);
-      CitadelSpoils.deadly(mob);
+      CitadelSpoils.deadly(mob, instance.floor, instance.hunterLevel);
       level.sendParticles(ParticleTypes.REVERSE_PORTAL, mob.getX(), mob.getY() + 1.0, mob.getZ(), 30, 0.3, 0.8, 0.3, 0.05);
       instance.mobs.add(mob);
       return mob;
@@ -413,7 +415,7 @@ public final class Floors {
       mob.setPersistenceRequired();
       level.addFreshEntity(mob);
       Mobs.setLevel(mob, fightLevel(floor));
-      CitadelSpoils.deadly(mob);
+      CitadelSpoils.deadly(mob, floor, INSTANCES.containsKey(floor) ? INSTANCES.get(floor).hunterLevel : 1);
    }
 
    /** A creature of the floor's family, or of the old gate pools while the family has none in this game. */
@@ -452,7 +454,8 @@ public final class Floors {
    private static void begin(Instance instance, ServerLevel level) {
       int floor = instance.floor;
       Pocket.Slot slot = instance.slot;
-      int mobLevel = mobLevel(floor, instance.hunters.values().stream().mapToInt(hunter -> Sys.data(hunter).level).max().orElse(1));
+      instance.hunterLevel = instance.hunters.values().stream().mapToInt(hunter -> Sys.data(hunter).level).max().orElse(1);
+      int mobLevel = mobLevel(floor, instance.hunterLevel);
       instance.mobLevel = mobLevel;
       instance.state = FIGHT;
       instance.mobs.clear();
@@ -1008,7 +1011,7 @@ public final class Floors {
             if (!entity.getPersistentData().getBoolean(LEVELLED) && !entity.getPersistentData().getBoolean(TAG)) {
                entity.getPersistentData().putBoolean(LEVELLED, true);
                Mobs.setLevel((Mob)entity, fightLevel(instance.floor));
-               CitadelSpoils.deadly((Mob)entity);
+               CitadelSpoils.deadly((Mob)entity, instance.floor, instance.hunterLevel);
             }
          }
       }

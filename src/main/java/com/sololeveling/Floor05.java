@@ -211,7 +211,7 @@ public final class Floor05 extends FloorPlan {
       event.put(traybearer.get(), FloorMob.stats(1.0, 1.67, 0.22).build());
       event.put(drawn.get(), FloorMob.stats(0.5, 1.67, 0.31).build());
       event.put(vigil.get(), FloorMob.stats(0.8, 1.67, 0.2).build());
-      event.put(mortician.get(), FloorMob.stats(15.5, 5.0, 0.2).build());
+      event.put(mortician.get(), FloorMob.stats(19.4, 6.0, 0.2).build());
    }
 
    @Override

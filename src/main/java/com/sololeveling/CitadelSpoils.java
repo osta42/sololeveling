@@ -324,9 +324,50 @@ public final class CitadelSpoils {
          .mapToDouble(tag -> each[Math.clamp(Integer.parseInt(tag.substring(BOSS_TAG.length())), 0, each.length - 1)]).max().orElse(0.0);
    }
 
-   /** A creature of the descent's floors: its attack is enough to kill a hunter without armour. Called once it has its level. */
-   static void deadly(Mob mob) {
-      atLeast(mob, Attributes.ATTACK_DAMAGE, leastBlow(Mobs.level(mob)));
+   /**
+    * What a creature of the descent's floors has on floor 1 by its rank, a little more than the castle's creature of that rank
+    * at level 100 (owner, 2026-12-24: "make the floor 1s marginally stronger then a citadel mob of simialr rank"): small ones
+    * the draugr (1,680 to 1,920 health, 50 a blow), soldiers the Haunted Guard (2,990, 50), heavies the Mutant Zombie (8,980,
+    * 71), the floor's leader the Mutant Enderman and the crab (11,980, 77). An elite has its own numbers.
+    */
+   enum FloorRank {
+      SMALL(2050.0, 52.0), SOLDIER(3300.0, 55.0), HEAVY(9900.0, 75.0), LEADER(13200.0, 80.0);
+
+      final double health, attack;
+
+      FloorRank(double health, double attack) {
+         this.health = health;
+         this.attack = attack;
+      }
+
+      /** By its health as a multiple of an ordinary monster ({@link FloorMob#stats}); null for an elite. */
+      static FloorRank of(double share) {
+         return share < 0.95 ? SMALL : share < 2.0 ? SOLDIER : share < 2.9 ? HEAVY : share < 3.5 ? LEADER : null;
+      }
+   }
+
+   /**
+    * How much more health a floor's creatures have than those of floor 1: gently up to the last floor, or as the castle's own
+    * grow with the strongest hunter's level, whichever is more, and a hundredth more a floor. Plain level growth would
+    * give the last leaders more than the last boss has.
+    */
+   static double deeper(int floor, int hunter) {
+      double own = 1.0 + 0.6 * (Floors.mobLevel(floor) - 101) / 94.0;
+      double grown = Mobs.healthFactor(Math.max(101, hunter), false) / Mobs.healthFactor(101, false);
+      return Math.max(own, grown) * (1.0 + 0.01 * (floor - 1));
+   }
+
+   /** A creature of the descent's floors gets the health and attack of its rank. Called once it has its level. */
+   static void deadly(Mob mob, int floor, int hunter) {
+      int level = Mobs.level(mob);
+      FloorRank rank = mob instanceof FloorMob ? FloorRank.of(mob.getAttributeBaseValue(Attributes.MAX_HEALTH) / 20.0) : null;
+      if (rank == null) {
+         atLeast(mob, Attributes.ATTACK_DAMAGE, leastBlow(level));
+         return;
+      }
+      atLeast(mob, Attributes.MAX_HEALTH, rank.health * deeper(floor, hunter));
+      atLeast(mob, Attributes.ATTACK_DAMAGE, rank.attack + leastBlow(level) - LEAST_BLOW);
+      mob.setHealth(mob.getMaxHealth());
    }
 
    /** What a blow of this creature does to a hunter, before armour. Creatures from elsewhere keep theirs. */
@@ -353,11 +394,11 @@ public final class CitadelSpoils {
    /** A floor creature's blow: at least {@link #leastBlow} unless it is a mere touch. What goes past armour counts as if its attack were 25, however far it was raised. */
    static float floorBlow(float amount, double least, double attack, boolean lifted, boolean pastArmour) {
       if (pastArmour) {
-         return lifted ? (float)(amount * LEAST_BLOW * 0.5 / least) : amount;
+         return lifted ? (float)(amount * LEAST_BLOW * 0.5 / attack) : amount;
       }
-      if (lifted && amount > least) {
-         // half of what a heavy blow adds: an ordinary creature does not reach the descent's bosses
-         return (float)(least + (amount - least) * 0.5);
+      if (lifted && amount > attack) {
+         // only part of what a heavy blow adds counts: an ordinary creature does not reach the descent's bosses
+         return (float)(attack + (amount - attack) * (attack > least * 1.2 ? 0.125 : 0.5));
       }
       return amount >= attack * TOUCH ? Math.max(amount, (float)least) : amount;
    }
