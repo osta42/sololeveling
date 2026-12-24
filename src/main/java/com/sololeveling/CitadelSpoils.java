@@ -30,15 +30,26 @@ import net.minecraft.world.item.crafting.CraftingRecipe;
 public final class CitadelSpoils {
    static final String TABLES = "citadel/chests/", ROOM_TAG = "hc_citadel_room_", BOSS_TAG = "hc_citadel_boss_";
 
-   /** What a kind of chest holds: how many stacks of graded material, the odds of finished gear, and how good it all is. */
-   record Tier(int stacks, float endgame, float s, float a, int gear, float gearChance, float catalyst) {
+   /**
+    * What a kind of chest holds. {@code stacks} of graded material, {@code most} in a stack; the odds that a metal is an
+    * endgame alloy and that its grade is S or A (else B); pieces of finished gear and the odds of them; the highest
+    * Guardbreaker and the odds of its book; Reward Boxes and Supreme Mana Vials; the odds of Skill Runes (2.0 is two),
+    * of a Skill Scroll and of an Awakening Catalyst. A share like 0.5 of a box is the odds of one.
+    */
+   record Tier(int stacks, int most, float endgame, float s, float a, int gear, float gearChance, int breaker, float book, float boxes, float vials, float runes, float scroll, float catalyst) {
    }
 
-   /** A room's ordinary chest, a rare one, a boss's, and the last boss's and the sealed vault's. */
-   static final Tier ROOM = new Tier(1, 0.25F, 0.0F, 0.30F, 1, 0.35F, 0.0F);
-   static final Tier RARE = new Tier(2, 0.60F, 0.15F, 0.85F, 1, 0.60F, 0.0F);
-   static final Tier BOSS = new Tier(3, 1.0F, 0.30F, 0.70F, 1, 1.0F, 0.0F);
-   static final Tier LAST = new Tier(4, 1.0F, 1.0F, 0.0F, 2, 1.0F, 1.0F);
+   /*
+    * Raised on 2026-12-24 (owner: "make the citadel loot stronger and add more chests, some with weaker loot some with
+    * stronger loot. exploring it isnt very rewrading"). A stash is the small find of a quiet room, a hoard the big one of
+    * a hidden corner; before that a room's chest was one stack, a rare one two, a boss's three.
+    */
+   static final Tier STASH = new Tier(1, 3, 0.10F, 0.0F, 0.25F, 1, 0.12F, 2, 0.06F, 0.35F, 0.50F, 0.08F, 0.0F, 0.0F);
+   static final Tier ROOM = new Tier(2, 3, 0.40F, 0.08F, 0.47F, 1, 0.45F, 3, 0.18F, 0.50F, 0.65F, 0.18F, 0.03F, 0.0F);
+   static final Tier RARE = new Tier(3, 3, 0.75F, 0.30F, 0.70F, 1, 0.80F, 4, 0.50F, 1.0F, 2.0F, 0.50F, 0.15F, 0.0F);
+   static final Tier HOARD = new Tier(4, 4, 1.0F, 0.60F, 0.40F, 2, 1.0F, 4, 0.75F, 2.0F, 2.0F, 1.0F, 0.35F, 0.15F);
+   static final Tier BOSS = new Tier(4, 4, 1.0F, 0.65F, 0.35F, 2, 1.0F, 4, 0.90F, 3.0F, 3.0F, 2.0F, 0.50F, 0.10F);
+   static final Tier LAST = new Tier(5, 6, 1.0F, 1.0F, 0.0F, 3, 1.0F, 5, 1.0F, 4.0F, 3.0F, 3.0F, 1.0F, 1.0F);
 
    /** A piece of gear: the recipes for its main part and for the piece, its blueprint, how much material, whether it has a rod. */
    record Piece(String part, String gear, String blueprint, int count, boolean rod) {
@@ -68,7 +79,9 @@ public final class CitadelSpoils {
 
    static Tier tier(String kind) {
       return switch (kind) {
+         case "stash" -> STASH;
          case "rare" -> RARE;
+         case "hoard" -> HOARD;
          case "boss" -> BOSS;
          case "boss_last", "vault" -> LAST;
          default -> ROOM;
@@ -82,50 +95,51 @@ public final class CitadelSpoils {
       for (int i = 0; i < tier.stacks; i++) {
          ItemStack material = GearGrades.graded(material(tier, random), grade(tier, random), random);
          if (!material.isEmpty()) {
-            material.setCount(Math.min(material.getMaxStackSize(), 2 + random.nextInt(tier == LAST ? 4 : 2)));
+            material.setCount(Math.min(material.getMaxStackSize(), 2 + random.nextInt(tier.most - 1)));
             loot.add(material);
          }
       }
       if (random.nextFloat() < tier.gearChance) {
-         // two pieces: always a weapon and a piece of armour
+         // more than one: a weapon and a piece of armour by turns
          boolean weapon = random.nextBoolean();
          for (int i = 0; i < tier.gear; i++, weapon = !weapon) {
-            ItemStack gear = smith(level, weapon ? WEAPONS : ARMOUR, tier == ROOM ? Rank.A : Rank.S, grade(tier, random), random);
+            ItemStack gear = smith(level, weapon ? WEAPONS : ARMOUR, tier == ROOM || tier == STASH ? Rank.A : Rank.S, grade(tier, random), random);
             if (!gear.isEmpty()) {
                loot.add(gear);
             }
          }
       }
       // Guardbreaker: a book, and half the time also on the weapon found with it
-      int breaker = tier == LAST ? 5 : tier == BOSS ? 4 : tier == RARE ? 3 + random.nextInt(2) : 1 + random.nextInt(3);
+      int breaker = tier.breaker < 4 ? 1 + random.nextInt(tier.breaker) : tier == RARE ? 3 + random.nextInt(2) : tier.breaker;
       level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT).get(Mobs.GUARDBREAKER_KEY).ifPresent(enchantment -> {
          loot.stream().filter(stack -> stack.isEnchantable() && enchantment.value().canEnchant(stack) && random.nextBoolean()).forEach(stack -> stack.enchant(enchantment, breaker));
-         if (random.nextFloat() < (tier == LAST ? 1.0F : tier == BOSS ? 0.75F : tier == RARE ? 0.40F : 0.12F)) {
+         if (random.nextFloat() < tier.book) {
             loot.add(net.minecraft.world.item.EnchantedBookItem.createForEnchantment(new net.minecraft.world.item.enchantment.EnchantmentInstance(enchantment, breaker)));
          }
       });
-      if (tier.catalyst > 0) {
+      if (random.nextFloat() < tier.catalyst) {
          Item catalyst = BuiltInRegistries.ITEM.get(ResourceLocation.parse("sgexpansion:awakening_catalyst"));
          if (catalyst != Items.AIR) {
             loot.add(new ItemStack(catalyst));
          }
       }
-      if (tier != ROOM || random.nextFloat() < 0.4F) {
-         loot.add(new ItemStack(ModItems.REWARD_BOX.get(), tier == LAST ? 3 : tier == BOSS ? 2 : 1));
-      }
-      if (tier != ROOM || random.nextFloat() < 0.5F) {
-         loot.add(new ItemStack(ModItems.MANA_VIAL_SUPREME.get(), tier == ROOM ? 1 : 2));
-      }
-      if (random.nextFloat() < (tier == LAST || tier == BOSS ? 1.0F : tier == RARE ? 0.35F : 0.12F)) {
-         loot.add(new ItemStack(ModItems.SKILL_RUNE.get()));
-      }
-      if (random.nextFloat() < (tier == LAST ? 1.0F : tier == BOSS ? 0.35F : tier == RARE ? 0.10F : 0.0F)) {
+      add(loot, ModItems.REWARD_BOX.get(), tier.boxes, random);
+      add(loot, ModItems.MANA_VIAL_SUPREME.get(), tier.vials, random);
+      add(loot, ModItems.SKILL_RUNE.get(), tier.runes, random);
+      if (random.nextFloat() < tier.scroll) {
          Skills.Skill skill = SystemLoot.scroll(random, player);
          if (skill != null) {
             loot.add(ModItems.SkillScroll.of(skill));
          }
       }
       return loot;
+   }
+
+   /** A whole number of an item, or below one the odds of a single one. */
+   private static void add(List<ItemStack> loot, Item item, float share, RandomSource random) {
+      if (share >= 1.0F || random.nextFloat() < share) {
+         loot.add(new ItemStack(item, Math.max(1, (int)share)));
+      }
    }
 
    /** S here means the expansion's endgame alloys, A the metals just below them (see GearGrades.MATERIALS). */

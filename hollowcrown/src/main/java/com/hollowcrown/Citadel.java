@@ -243,6 +243,7 @@ final class Citadel {
 
    static void column(ChunkAccess chunk, int x, int z) {
       castle(chunk, x, z);
+      CitadelLoot.column(chunk, x, z);
       // last, so that no turret's foot stands in it
       Basement.column(chunk, x, z);
    }

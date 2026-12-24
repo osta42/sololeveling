@@ -145,3 +145,5 @@ The owner: "fix anythign you dont like about the prompt WITHOUT losing design de
 
 ## O. After the descent (owner, 2026-12-24)
 - [ ] **O1. Whole-pack quality check in a session of its own,** once all 18 floors are merged and tested: settings, bugs, smoothness (`docs/QC-WHOLE-PACK.md`).
+- [ ] **O2. The Citadel worth exploring** (owner, 2026-12-24: "make the citadel loot stronger and add more chests, some with weaker loot some with stronger loot. exploring it isnt very rewrading"). Built: 65 more chests (158), of them 26 small stashes and 14 hidden hoards; every kind of chest raised. Hollow Crown 0.17.0, Solo Leveling 2.43.0. Numbers: `docs/GEAR.md`; places: `docs/overhaul/enemies.md`. Chosen by the builder, easy to change: the line that counts the hoards found; old castles get the new chests too. Open: the owner's yes to install.
+- [ ] **O3. The lift's loot** (proposal, waits for the owner): 18 of the 20 floors give XP only, and both floor bosses pay less than Maledictus.

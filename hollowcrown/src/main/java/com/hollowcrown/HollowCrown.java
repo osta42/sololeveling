@@ -43,6 +43,7 @@ public final class HollowCrown {
       NeoForge.EVENT_BUS.addListener(CitadelFights::onJoin);
       NeoForge.EVENT_BUS.addListener(CitadelFights::onStopping);
       NeoForge.EVENT_BUS.addListener(CitadelHostiles::onPlayerTick);
+      NeoForge.EVENT_BUS.addListener(CitadelLoot::onPlayerTick);
       NeoForge.EVENT_BUS.addListener(CitadelHostiles::onLevelTick);
       NeoForge.EVENT_BUS.addListener(CitadelHostiles::onDeath);
       NeoForge.EVENT_BUS.addListener((ServerStoppedEvent event) -> overworld = null);

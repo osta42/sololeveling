@@ -59,6 +59,7 @@ public final class CitadelCheck {
          ServerLevel level = event.getServer().overworld();
          loot(level);
          places();
+         standing(level);
          sections();
          seal(level);
          companies(level);
@@ -83,7 +84,7 @@ public final class CitadelCheck {
    }
 
    private static void loot(ServerLevel level) {
-      for (String kind : List.of("common", "medical", "research", "military", "rare", "vault", "boss", "boss_last")) {
+      for (String kind : List.of("stash", "common", "medical", "research", "military", "rare", "hoard", "vault", "boss", "boss_last")) {
          String id = "citadel/chests/" + kind;
          var table = level.getServer().reloadableRegistries().getLootTable(ResourceKey.create(Registries.LOOT_TABLE, ResourceLocation.fromNamespaceAndPath(HollowCrown.MODID, id)));
          int rolls = 2000, stacks = 0, empty = 0, most = 0;
@@ -121,6 +122,7 @@ public final class CitadelCheck {
       int wrong = 0;
       List<String> all = new java.util.ArrayList<>(List.of(CHESTS));
       all.addAll(List.of(CitadelLoot.PLACED));
+      all.addAll(List.of(CitadelLoot.ADDED));
       for (String line : all) {
          String[] p = line.split(" ");
          String got = CitadelLoot.table(Integer.parseInt(p[1]), Integer.parseInt(p[2]), Integer.parseInt(p[3]));
@@ -130,6 +132,48 @@ public final class CitadelCheck {
          }
       }
       check(wrong == 0, all.size() + " chest places, " + wrong + " with the wrong kind");
+   }
+
+   /** Every listed chest stands in the new world with its table; then the added ones are taken away and an older world's hunter gets them back. */
+   private static void standing(ServerLevel level) {
+      List<String> all = new java.util.ArrayList<>(List.of(CHESTS));
+      all.addAll(List.of(CitadelLoot.PLACED));
+      all.addAll(List.of(CitadelLoot.ADDED));
+      check(all.stream().filter(line -> !stands(level, line)).count() == 0, all.size() + " chests stand in the world, each with its loot");
+      FakePlayer hunter = new FakePlayer(level, new GameProfile(UUID.randomUUID(), "check"));
+      hunter.tickCount = 11;
+      for (String line : CitadelLoot.ADDED) {
+         level.setBlockAndUpdate(at(line), Blocks.AIR.defaultBlockState());
+      }
+      Clears.of(level).chests.clear();
+      for (int i = 0; i < 2; i++) {
+         for (String line : CitadelLoot.ADDED) {
+            hunter.setPos(at(line).getCenter());
+            CitadelLoot.onPlayerTick(new net.neoforged.neoforge.event.tick.PlayerTickEvent.Post(hunter));
+         }
+         check(java.util.Arrays.stream(CitadelLoot.ADDED).filter(line -> stands(level, line)).count() == (i == 0 ? CitadelLoot.ADDED.length : CitadelLoot.ADDED.length - 1),
+               i == 0 ? "a castle made before them gets all " + CitadelLoot.ADDED.length + " added chests" : "one that was taken away does not come back");
+         level.setBlockAndUpdate(at(CitadelLoot.ADDED[0]), Blocks.AIR.defaultBlockState());
+      }
+      Clears.of(level).chests.clear(0);
+      hunter.setPos(at(CitadelLoot.ADDED[0]).getCenter());
+      CitadelLoot.onPlayerTick(new net.neoforged.neoforge.event.tick.PlayerTickEvent.Post(hunter));
+   }
+
+   private static BlockPos at(String line) {
+      String[] p = line.split(" ");
+      return new BlockPos(Integer.parseInt(p[1]), Integer.parseInt(p[2]), Integer.parseInt(p[3]));
+   }
+
+   private static boolean stands(ServerLevel level, String line) {
+      BlockPos pos = at(line);
+      level.getChunkAt(pos);
+      var entity = level.getBlockEntity(pos);
+      boolean good = level.getBlockState(pos).is(Blocks.CHEST) && entity != null && entity.saveWithoutMetadata(level.registryAccess()).getString("LootTable").equals("hollow_crown:citadel/chests/" + line.split(" ")[0]);
+      if (!good) {
+         say("   " + line + ": " + level.getBlockState(pos));
+      }
+      return good;
    }
 
    private static void sections() {

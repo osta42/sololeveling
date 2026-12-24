@@ -1334,13 +1334,21 @@ public final class SelfTest {
       net.minecraft.util.RandomSource random = net.minecraft.util.RandomSource.create(11L);
       boolean never = true, last = true;
       int rareS = 0;
+      int[] good = new int[6];
+      CitadelSpoils.Tier[] tiers = {CitadelSpoils.STASH, CitadelSpoils.ROOM, CitadelSpoils.RARE, CitadelSpoils.HOARD, CitadelSpoils.BOSS, CitadelSpoils.LAST};
       for (int n = 0; n < 4000; n++) {
          never &= CitadelSpoils.grade(CitadelSpoils.ROOM, random).ordinal() >= Rank.B.ordinal() && CitadelSpoils.material(CitadelSpoils.ROOM, random).ordinal() >= Rank.A.ordinal();
          last &= CitadelSpoils.grade(CitadelSpoils.LAST, random) == Rank.S && CitadelSpoils.material(CitadelSpoils.LAST, random) == Rank.S;
          rareS += CitadelSpoils.grade(CitadelSpoils.RARE, random) == Rank.S ? 1 : 0;
+         for (int i = 0; i < 6; i++) {
+            good[i] += tiers[i].stacks() * (CitadelSpoils.grade(tiers[i], random).ordinal() - 1);
+         }
+         never &= CitadelSpoils.grade(CitadelSpoils.STASH, random).ordinal() >= Rank.B.ordinal();
       }
       this.check("no Citadel chest holds anything below grade B or an A metal", never);
-      this.check("the last boss's chest and the vault are all S, a rare chest about 15% (" + rareS + " of 4000)", last && Math.abs(rareS - 600) < 120);
+      this.check("the last boss's chest and the vault are all S, a rare chest about 30% (" + rareS + " of 4000)", last && Math.abs(rareS - 1200) < 160);
+      this.check("each kind of Citadel chest is better than the one before: stash, room, rare, hoard, boss, last " + java.util.Arrays.toString(good),
+         good[0] < good[1] && good[1] < good[2] && good[2] < good[3] && good[3] < good[4] && good[4] < good[5]);
       this.check("a boss's chest has a rune, boxes and vials even without Silent Gear", CitadelSpoils.roll(level, random, "boss", null).stream().anyMatch(s -> s.is(ModItems.SKILL_RUNE.get())));
       this.check("the climb: grounds 86, wings 90, keep 95, Warden 88, Maledictus 100, nobody else", CitadelSpoils.levelOf("hc_citadel_room_32") == 86 && CitadelSpoils.levelOf("hc_citadel_room_0") == 90
          && CitadelSpoils.levelOf("hc_citadel_room_63") == 95 && CitadelSpoils.levelOf("hc_citadel_boss_0") == 88 && CitadelSpoils.levelOf("hc_citadel_boss_5") == 100 && CitadelSpoils.levelOf("other") == 0);

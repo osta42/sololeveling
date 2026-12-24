@@ -59,7 +59,7 @@ public final class CitadelWalk {
    /** The walk is done and the world is to be closed and opened again (the client does it), then stepped through once more. */
    public static volatile boolean reopen, reopened;
    /** Every chest of the castle: its kind and place. */
-   private static final List<String> ALL = java.util.stream.Stream.concat(java.util.Arrays.stream(CitadelCheck.CHESTS), java.util.Arrays.stream(CitadelLoot.PLACED)).toList();
+   private static final List<String> ALL = java.util.stream.Stream.concat(java.util.Arrays.stream(CitadelCheck.CHESTS), java.util.stream.Stream.of(CitadelLoot.PLACED, CitadelLoot.ADDED).flatMap(java.util.Arrays::stream)).toList();
    private static boolean looked;
    private static int stood;
    /** The reload run is over. */

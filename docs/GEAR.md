@@ -88,12 +88,18 @@ The lead passed on the owner's word for the night: settle open Silent Gear choic
 
 **What this changes:** the C ceiling on chest grades and "no finished gear" (round 2 and 3 above) no longer hold inside the Citadel. Everywhere else they do. Code: `CitadelSpoils`. The numbers are the builder's, for the owner to change.
 
-| Chest | Graded materials | Grades | Finished Silent Gear | Also |
-|---|---|---|---|---|
-| A room's (common, medical, research, military) | 1 stack of 2 or 3; 25% an endgame alloy, else a metal just below | A 30%, B 70% | 35%, of a rank A metal | Often a Reward Box, a Supreme Mana Vial; 12% a Skill Rune |
-| Rare | 2 stacks of 2 or 3; 60% endgame alloys | S 15%, A 85% | 60%, of an endgame alloy | A Reward Box, 2 vials, 35% a rune, 10% a Skill Scroll |
-| A boss's | 3 stacks of 2 or 3, all endgame alloys | S 30%, A 70% | Always one piece | 2 boxes, 2 vials, a rune, 35% a scroll |
-| Maledictus' and the sealed vault | 4 stacks of 2 to 5, all endgame alloys | All S | Always a weapon and an armour piece | An Awakening Catalyst, 3 boxes, 2 vials, a rune, a scroll |
+**Raised on 2026-12-24 (Solo Leveling 2.43.0, Hollow Crown 0.17.0).** The owner: "make the citadel loot stronger and add more chests, some with weaker loot some with stronger loot. exploring it isnt very rewrading". The numbers are the builder's, for the owner to change (`CitadelSpoils`, one line for each kind):
+
+| Chest | How many | Graded materials | Grades | Finished Silent Gear | Also |
+|---|---|---|---|---|---|
+| Stash (new, the weak one) | 26 | 1 stack of 2 or 3; 10% an endgame alloy | A 25%, B 75% | 12%, of a rank A metal | Often a Supreme Mana Vial, 35% a Reward Box, 8% a rune |
+| A room's (common, medical, research, military) | 91 | 2 stacks of 2 or 3; 40% endgame alloys | S 8%, A 47%, B 45% | 45%, of a rank A metal | Half a Reward Box, 65% a vial, 18% a rune, 3% a scroll |
+| Rare | 26 | 3 stacks of 2 or 3; 75% endgame alloys | S 30%, A 70% | 80%, of an endgame alloy | A box, 2 vials, 50% a rune, 15% a scroll |
+| Hidden hoard (new, the strong one) | 14 | 4 stacks of 2 to 4, all endgame alloys | S 60%, A 40% | A weapon and an armour piece | 2 boxes, 2 vials, a rune, 35% a scroll, 15% an Awakening Catalyst |
+| A boss's | 5 | 4 stacks of 2 to 4, all endgame alloys | S 65%, A 35% | A weapon and an armour piece | 3 boxes, 3 vials, 2 runes, 50% a scroll, 10% a catalyst |
+| Maledictus' and the sealed vault | 2 | 5 stacks of 2 to 6, all endgame alloys | All S | Three pieces, weapon and armour by turns | A catalyst, 4 boxes, 3 vials, 3 runes, a scroll |
+
+Each hoard stands where it cannot be seen from the way through its room; the first time a hunter opens one, a line says how many of the 14 they have found. The places are in `docs/overhaul/enemies.md`.
 
 - Endgame alloys: Skyforged, Null Matter, Emberheart, Equilibrium, Leviathan Scale. Just below: Tyrian Steel, Tempest Steel, Starmetal, Frostbound Iron, Abyssal Pearl.
 - Weapons: sword, katana, greatsword, battleaxe, glaive, warhammer, rapier, scythe, twinblades, on a Tyrian Steel rod. Armour: all four pieces. Made by the pack's own recipes, so they are the gear a hunter would smith.

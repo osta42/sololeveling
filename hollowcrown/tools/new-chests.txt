@@ -1,0 +1,65 @@
+hoard -30 121 -38 hall of petitions
+hoard -40 145 -7 globe room
+hoard 40 153 -7 reading bay, lower gallery
+hoard -61 131 95 visiting physician
+hoard 31 151 -19 the inquest
+hoard 36 141 32 the broken cell
+hoard 12 217 3 throne room
+hoard -5 153 -23 library, lower gallery
+hoard 10 169 25 recovery room
+hoard 53 121 34 records office
+hoard -36 131 15 treatment bays
+hoard 53 131 69 artifacts
+hoard 31 178 -9 music room
+hoard 10 185 22 chapel
+rare -12 121 -22 grand hall, north-west corner
+rare 22 121 12 grand hall, south-east corner
+rare 57 141 67 the circle
+rare -53 141 69 the bound guest
+rare 53 131 58 minerals
+rare 40 185 8 vestry
+rare -40 121 8 healer's shrine
+military -5 121 122 gate passage
+military 40 121 8 great balance
+military -37 131 -38 personnel records
+medical 48 121 -33 medical registry
+medical -21 169 8 medical administrator
+medical -36 121 48 examination
+medical -63 121 67 consulting room
+medical 36 169 -8 bath house
+medical -36 121 15 infirmary ward
+research 30 131 -33 researchers' offices
+research -65 131 58 the scholar
+research 59 131 15 still house
+research 69 131 67 enchantment room
+research 69 131 76 optics
+research 23 161 -5 library, upper gallery
+common 55 121 58 loading hall
+common -20 177 -7 noble guest
+common -40 169 8 solar
+stash 20 169 7 research assistant
+stash -20 169 -7 visiting physician's room in the keep
+stash 21 177 -7 senior official
+stash 19 177 1 gaming room
+stash 12 177 22 royal attendants
+stash -6 177 -10 queen's dressing room
+stash -40 177 8 parlour
+stash -48 121 24 triage
+stash -56 121 78 midwife
+stash -55 131 48 the painter
+stash -37 141 56 the vigil
+stash 60 121 28 waiting hall
+stash 36 121 55 ingredients
+stash 36 121 67 equipment
+stash 72 121 76 broken store
+stash 10 121 100 entry bay
+stash 25 121 104 toll office
+stash -8 131 107 watch walk
+stash 23 145 5 library
+stash -36 121 92 kitchen
+stash -57 141 42 instruments
+stash -43 131 42 dispensary
+stash 40 141 14 engine room
+stash 36 131 91 archives
+stash 49 121 22 reception
+stash -22 121 -12 grand hall, west corner

@@ -16,10 +16,13 @@ final class Clears extends SavedData {
       Clears clears = new Clears();
       clears.bits = tag.getInt("cleared") & ALL;
       clears.basement = tag.getInt("basement");
+      clears.chests = java.util.BitSet.valueOf(tag.getLongArray("chests"));
       return clears;
    });
 
    int bits, basement;
+   /** Which of CitadelLoot.ADDED this world has been given. */
+   java.util.BitSet chests = new java.util.BitSet();
 
    static Clears of(ServerLevel level) {
       return level.getServer().overworld().getDataStorage().computeIfAbsent(TYPE, "hollow_crown_citadel");
@@ -33,6 +36,7 @@ final class Clears extends SavedData {
    public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
       tag.putInt("cleared", this.bits);
       tag.putInt("basement", this.basement);
+      tag.putLongArray("chests", this.chests.toLongArray());
       return tag;
    }
 }
