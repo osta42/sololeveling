@@ -38,7 +38,7 @@ public class AshCheck {
       for (int route = 0; route < 4; route++) {
          double worst = 0, side = 0;
          int wx = 0, wz = 0, sx = 0, sz = 0;
-         for (double r = 1830; r < 2995; r++) {
+         for (double r = 1600; r < 2995; r++) {
             int[] p = Waste.beside(route, r, 0), q = Waste.beside(route, r + 6, 0);
             if (Math.hypot(p[0] - bridge[0], p[1] - bridge[1]) < 34) {
                continue;
