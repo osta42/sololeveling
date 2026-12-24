@@ -115,6 +115,10 @@ final class Floor17Fight {
          return;
       }
       if (this.moment < 0) {
+         if (this.chain.state() == UP && this.ninth.act() == FloorMob.WAKE) {
+            // only when a picture is taken of it: the crown belongs to the bow
+            this.chain.state(DOWN);
+         }
          this.waking();
          for (Pair p : this.pairs) {
             this.crown(p);
