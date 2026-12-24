@@ -186,10 +186,10 @@ public final class Land {
       double state = roadState(x, z);
       if (way > half) {
          double run = Terrain.noise(x / 6.0, z / 6.0, 1301) + 0.5 * (u - 0.5);
-         return run > (state > 0.05 ? -0.38 : state > -0.4 ? -0.22 : -0.17) ? run > 0.42 ? Mat.DEEPSLATE : Mat.COBBLED_DEEPSLATE : 0;
+         return run > (state > 0.05 ? -0.38 : state > -0.4 ? -0.22 : -0.26) ? run > 0.42 ? Mat.DEEPSLATE : Mat.COBBLED_DEEPSLATE : 0;
       }
       double tongue = Terrain.noise(x / 9.0, z / 4.5, 1302) + 0.35 * (u - 0.5);
-      if (tongue > (state > 0.05 ? 0.62 : state > -0.4 ? 0.28 : 0.1)) {
+      if (tongue > (state > 0.05 ? 0.62 : state > -0.4 ? 0.28 : 0.15)) {
          return 0;
       }
       double patch = Terrain.noise(x / 4.0, z / 4.0, 1303) + 0.9 * (u - 0.5);

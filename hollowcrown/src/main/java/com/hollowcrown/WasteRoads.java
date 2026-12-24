@@ -138,8 +138,9 @@ final class WasteRoads {
       if (stone[0] == 0) {
          return new Column(Math.floor(top * 8) / 8, 0);
       }
-      // the kerbs stand half a block proud, so the road's two edges show from far off
-      return new Column(Math.round(2 * top) / 2.0 + (way > half && ours > 0.5 ? 0.5 : 0), stone[0]);
+      // in runs the kerbs still stand half a block proud, so the road's two edges show from far off
+      boolean proud = way > half && ours > 0.5 && Terrain.noise(x / 8.0, z / 8.0, 1305) + 0.3 * (Land.unit(x, z, 1306) - 0.5) > 0.12;
+      return new Column(Math.round(2 * top) / 2.0 + (proud ? 0.5 : 0), stone[0]);
    }
 
    /** The y of the highest whole block of the finished ground, the road's shoulders counted. */

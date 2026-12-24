@@ -445,9 +445,9 @@ final class WasteRoadside {
       private void signpost() {
          this.foot(0, 0, 0, Blocks.COBBLESTONE);
          this.drop(1, -1, slab(Blocks.COBBLESTONE_SLAB, false));
-         for (int up = 1; up <= 3; up++) {
-            this.set(0, up, 0, Blocks.STRIPPED_SPRUCE_LOG);
-         }
+         this.set(0, 1, 0, Blocks.COBBLESTONE_WALL);
+         this.set(0, 2, 0, Blocks.STRIPPED_SPRUCE_LOG); // carries the boards
+         this.set(0, 3, 0, Blocks.SPRUCE_FENCE);
          BlockState rail = Blocks.SPRUCE_FENCE.defaultBlockState();
          this.set(0, 4, 0, rail.setValue(side(this.road), true));
          this.set(0, 4, 1, rail.setValue(side(this.road.getOpposite()), true));

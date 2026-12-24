@@ -1,0 +1,11 @@
+pass-sign -1757 +2.6 45 131 8
+pass-wagon -2210 +3 26 133 10
+pass-fire -2282 +2.6 -46 140 4
+frost-plinth -1 +3.5 -2276 133 10
+frost-road 78 +2.6 -2539 -167 6
+ember-lamp 2470 +2.6 -35 -90 4
+ember-high 2349 +22 -77 -92 28
+verdant-stub -57 +12 2544 40 22
+verdant-sign -63 +2.6 2285 47 6
+ember-dusk 2470 +2.6 -35 -90 4
+pass-fire-dusk -2282 +2.6 -46 140 4
