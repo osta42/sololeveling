@@ -160,3 +160,12 @@ The owner: "fix anythign you dont like about the prompt WITHOUT losing design de
 - [ ] **O14. The Head Surgeon and First Patient stronger than Maledictus at every level** (owner, 2026-12-24). Built as Solo Leveling 2.53.0, end of `docs/GEAR.md`. Open: tests T6 and T14.
 - [ ] **O15. Damage limit 1,250, the descent's bosses too** (owner, 2026-12-24). Built as Solo Leveling 2.54.0 and in `pack/config`; Legendary Monsters allows only 1,000. The owner's own pack still has 500 until the next install. Open: test T3 at the new limits, T7, T14.
 - [ ] **O16. Work pays like fighting, 100 ores a level; refining to S** (owner, 2026-12-24). Built as Solo Leveling 2.56.0, end of `DESIGN.md` and of `docs/GEAR.md`. Open: test T6, then the owner's play. Offered, not decided: half instead of a quarter for replayed floors, more stat points from daily quests and trials.
+
+## P. One big update (owner, 2026-12-24)
+The owner: "I think that the descent and citadel for the timing being can be called complete, I now need to match the player with the citadel", and "Let them run but once the test queue is done we should make one big coherent update".
+
+- **The Citadel and the descent are locked:** only faults the tests find are mended; no new numbers, rooms or loot.
+- **No install before the test queue is done.** Then the player's side is matched to the Citadel, tested, and everything goes in as one update, on the owner's yes.
+- **No new code is pushed while the queue runs,** so the testing PC stays on 2.56.0.
+- [ ] **P1. Match the hunter with the Citadel.** Worked out from the code and `docs/balance/measured-gear.md`, not measured; half the points in Strength, a quarter in Vitality, Protection IV. Level 100 in B, A and S gear: 331, 339 and 363 health; 7, 5 and 3 hits for a Haunted Guard, 60, 39 and 22 for Maledictus; his 180 lands as 50, 38 and 13, so 7, 9 and 28 blows kill. **The gap: a guard's 50 lands as about 4 in all three, 90 to 100 blows to die,** against the owner's "needs to feel some pressure until they started crafting loot with the citadel loot". Proposed, not decided: armour and Protection stop at most 70% of a Citadel or descent blow in gear up to grade B, 80% in A, 90% in S (a guard's blow then takes about 15, 10 and 5).
+- Not decided: stat points from daily quests and trials, half pay for replayed floors, a name for the descent.
