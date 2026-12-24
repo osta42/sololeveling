@@ -445,7 +445,7 @@ final class CitadelTowers {
       if (d < 1.3 || before >= 0.4) {
          set(chunk, x, F + to + 1, z, d < 1.3 ? PILLAR : DARK_PLANKS);
          int theme = java.util.Arrays.asList(TOWERS).indexOf(t);
-         for (int hh = 1; hh <= 4; hh++) {
+         for (int hh = 1; hh <= 13; hh++) {
             BlockState state = CitadelRooms.loft(theme, dx, dz, d, wall, hh, Palace.hash(x, 77 + hh, z) % 100);
             if (state != null) {
                set(chunk, x, F + to + 1 + hh, z, state);
