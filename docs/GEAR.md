@@ -153,14 +153,14 @@ The owner: "i want to upscale all the damage they do and upscale the health more
 
 | Boss | Health, before | Health, now | Least attack, before | Now |
 |---|---|---|---|---|
-| Gate Warden (Wroughtnaut's own is 143) | 12,000 | 30,000 | 90 | 150 |
-| Possessed Paladin | 12,000 | 30,000 | 90, really 9 to 20 | 150 |
-| Aptrgangr | 13,000 | 34,000 | 90 | 150 |
-| Fractured Apostle | 13,000 | 36,000 | 90, really 14 and 4 | 155 |
-| Withered Abomination | 14,000 | 40,000 | 90, really 10 to 21 | 165 |
-| Maledictus | 16,000 | 50,000 | 90 | 180 |
+| Gate Warden (Wroughtnaut's own is 143) | 12,000 | 21,000 | 90 | 150 |
+| Possessed Paladin | 12,000 | 21,000 | 90, really 9 to 20 | 150 |
+| Aptrgangr | 13,000 | 22,000 | 90 | 150 |
+| Fractured Apostle | 13,000 | 23,000 | 90, really 14 and 4 | 155 |
+| Withered Abomination | 14,000 | 24,000 | 90, really 10 to 21 | 165 |
+| Maledictus | 16,000 | 25,000 | 90 | 180 |
 
 - **Why three were weak:** Legendary Monsters writes each blow as a fixed number and never asks for the creature's attack. `CitadelSpoils.blow` now grows such a blow by what the attack has grown, to at most 1.2 times the attack; the Apostle's dagger, which goes past armour, to at most a quarter of it.
 - **Castle and descent monsters:** every real blow does at least 50 before armour; their health is unchanged. Light touches of the floors' own creatures stay light, what goes past armour takes half of the raise, burning and poison only tick. The descent's two bosses are unchanged.
 - **What lands** (worked out, not measured; a hunter has 37 to 62 health): 50 is 30 in plain netherite, 11 with Protection IV on it, 4 in enchanted S gear of armour 35. 180 is 151, 54 and 41. So bosses kill in one blow without protection enchantments, and in two with them. Hunters below a boss's level (88 to 100) take up to twice as much.
-- **Fight length:** Maledictus' 16,000 took 108 s at blows of 150; 50,000 is about five and a half minutes at the same pace.
+- **Fight length:** Maledictus' 16,000 took 108 s at blows of 150; 25,000 is just under three minutes at the same pace. The health was 30,000 to 50,000 in 2.47.0; the owner: "i think between 21-25k is enogh for citadel" (2.47.1).

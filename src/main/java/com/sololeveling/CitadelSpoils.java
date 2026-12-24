@@ -226,8 +226,8 @@ public final class CitadelSpoils {
     * the Wroughtnaut has 40, the Apostle 50. Ignis, Maledictus, the Paladin and the Abomination also have a limit on what
     * they can lose, in their mods' settings (14 a second, 21 a blow): the pack has to raise it with this, see docs/GEAR.md.
     */
-   static final double[] BOSS_HEALTH = {30000.0, 30000.0, 34000.0, 36000.0, 40000.0, 50000.0};
-   /** And the least attack of each, before armour (both raised on the owner's word, 2026-12-24: "upscale all the damage they do and upscale the health more"; 12,000 to 16,000 and 90 before). */
+   static final double[] BOSS_HEALTH = {21000.0, 21000.0, 22000.0, 23000.0, 24000.0, 25000.0};
+   /** And the least attack of each, before armour (both raised on the owner's word, 2026-12-24: "upscale all the damage they do and upscale the health more", then "between 21-25k is enogh for citadel"; 12,000 to 16,000 and 90 before). */
    static final double[] BOSS_BLOW = {150.0, 150.0, 150.0, 155.0, 165.0, 180.0};
    /** A fixed blow never does more than this share of the attack: the Abomination's slam would nearly kill a hunter in graded gear at once. */
    static final double HEAVIEST = 1.2;
