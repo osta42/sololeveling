@@ -4,7 +4,7 @@ license="All rights reserved"
 
 [[mods]]
 modId="hollow_crown"
-version="0.8.0"
+version="0.14.0"
 displayName="Hollow Crown"
 description="The fixed centre of every world: the same land within 3,000 blocks of 0,0 whatever the seed."
 

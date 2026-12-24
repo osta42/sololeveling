@@ -118,21 +118,29 @@ public final class TerrainShots {
       List<View> v = new ArrayList<>(List.of(
             // each range from outside and from the valley. The game draws 512 blocks, so every view stands within
             // that of the peak it looks at; the whole skyline is judged in the offline renders (tools/RenderView)
-            look("mm-frost-from-waste", 520, 60, -1550, 367, 270, -1134),
-            look("mm-frost-from-valley", 270, 50, -760, 367, 270, -1134),
-            look("mm-frost-high", 65, 80, -1240, 367, 285, -1134),
-            look("mm-west-from-waste", -1560, 60, -600, -1123, 260, -518),
-            look("mm-west-from-valley", -760, 50, -300, -1123, 260, -518),
-            look("mm-verdant-from-waste", 750, 60, 1500, 648, 230, 1069),
-            look("mm-verdant-from-valley", -270, 50, 700, -369, 170, 1012),
-            look("mm-ember-from-waste", 1600, 60, -320, 1177, 250, -454),
-            look("mm-ember-from-valley", 760, 50, -380, 1177, 260, -454),
-            look("mm-ember-cauldron", 1290, 60, -560, 1177, 275, -454),
-            // the mountain streams in their own small valleys
-            look("mm-stream-frost", -269, 16, -975, -289, 175, -1085),
-            look("mm-stream-west", -905, 16, -316, -1060, 150, -355),
-            look("mm-stream-verdant", 672, 16, 710, 770, 160, 820),
-            look("mm-stream-frost-east", 678, 16, -679, 770, 175, -784),
+            look("mm-north-from-waste", 520, 95, -1550, 367, 200, -1134),
+            look("mm-north-from-valley", 270, 80, -760, 367, 200, -1134),
+            look("mm-north-high", 65, 60, -1240, 367, 205, -1134),
+            look("mm-west-from-waste", -1480, 85, -600, -1112, 190, -518),
+            look("mm-west-from-valley", -790, 80, -300, -1112, 190, -518),
+            look("mm-south-from-waste", 750, 40, 1500, 660, 180, 1040),
+            look("mm-south-from-valley", -330, 80, 700, -500, 170, 1105),
+            look("mm-east-from-waste", 1600, 40, -320, 1150, 190, -440),
+            look("mm-east-from-valley", 790, 80, -380, 1150, 190, -440),
+            look("mm-falls", 235, 14, 880, 285, 130, 1040),
+            look("mm-falls-far", 190, 30, 740, 285, 130, 1040),
+            look("mm-falls-pools", 268, 12, 1000, 290, 135, 1070),
+            // inside the forest, on each way through and off it
+            along("mm-pass-track", Terrain.PASS, 1080, 4, 1140),
+            along("mm-north-track", Terrain.FROST_TRAIL, 1060, 4, 1090),
+            along("mm-east-track", Terrain.EMBER_TRAIL, 1120, 4, 1160),
+            along("mm-south-track", Terrain.VERDANT_TRAIL, 1060, 4, 1110),
+            look("mm-forest-deep", 560, 4, 900, 600, Terrain.height(600, 930) + 4, 930),
+            look("mm-forest-deep-2", -760, 4, 720, -790, Terrain.height(-790, 760) + 5, 760),
+            look("mm-forest-edge", 560, 5, 640, 620, Terrain.height(620, 700) + 14, 700),
+            look("mm-forest-ash", -120, 8, -1520, -160, Terrain.height(-160, -1440) + 10, -1440),
+            look("mm-camp-pass", -1165, 20, 175, -1215, Terrain.height(-1215, 159) + 3, 159),
+            look("mm-camp-north", -45, 22, -1200, -92, Terrain.height(-92, -1222) + 3, -1222),
             // the routes: the meadow trail, a bridge, the old road near the palace and in the Greywaste
             along("mm-path-meadow-ground", Terrain.EMBER_TRAIL, 600, 3, 660),
             along("mm-path-meadow-above", Terrain.EMBER_TRAIL, 430, 28, 560),
@@ -147,8 +155,7 @@ public final class TerrainShots {
             look("mm-ring-north", 262, 14, -590, 208, Terrain.height(208, -624) + 3, -624),
             look("mm-ring-east", 650, 12, 190, 600, Terrain.height(600, 150) + 3, 150),
             look("mm-pond-west", -592, 26, 76, -544, 98, 112),
-            look("mm-pond-west-2", -488, 26, 84, -544, 98, 112),
-            look("mm-pillars", -290, 40, 880, Terrain.PILLARS_X, Terrain.height(Terrain.PILLARS_X, Terrain.PILLARS_Z) + 20, Terrain.PILLARS_Z)));
+            look("mm-pond-west-2", -488, 26, 84, -544, 98, 112)));
       int n = 0;
       // the same three spots as the pictures taken before the redesign (then the most open ground of the valley)
       for (int[] m : new int[][] {{-552, -144}, {-48, -648}, {192, 432}}) {

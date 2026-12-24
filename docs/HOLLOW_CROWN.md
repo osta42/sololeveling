@@ -41,6 +41,8 @@ Only the build limit is raised. The terrain generator of the normal world keeps 
 The valley floor sits at y 100, not y 70, to leave room underneath for the cavern (see "Underground").
 
 ## The four ways in
+**The mountains' look below (glacier, plateaus, volcano, terraces) was replaced on 2026-12-23 by one dark forest range: `docs/overhaul/dark-range.md`. The four ways in keep their lines and their own shapes.**
+
 Each entrance has a built-in route that ends at one of the palace's four gates.
 
 | Entrance | Shape | The way through |
@@ -585,8 +587,11 @@ Built by eleven sessions from the owner's three prompts (`docs/OVERHAUL-QUEUE.md
 
 Needs a new world: the valley's land and the castle both change.
 
+### The dark forest range (Hollow Crown 0.14.0, 2026-12-23)
+The owner: one uniform dark forest theme, custom foliage, mountains that look good without being massive. Frost, Ember, Verdant and West are gone with their snow, lava, glacier, streams and jungle. What was built, every choice and where to change it: `docs/overhaul/dark-range.md`. Next in the whole visual overhaul, in the owner's own session: the Greywaste, the fog wall and the outer camps.
+
 ### Order of work from here
-1. Mountains, step two: sharper summit ridges, scree fans under the faces, taller waterfalls where a stream meets a cliff.
+1. Mountains: done as the dark forest range (above).
 2. The meadow's ruins, and what stands along the paths.
 3. Camps: fitted to their sites, three sizes, the count the owner confirms.
 4. Phase two, the castle, after its own choices.

@@ -30,7 +30,7 @@ public class RenderMap {
          }
       }
       ImageIO.write(image, "png", new File(args[0]));
-      System.out.println("highest: Frost (north) " + highest[0] + ", Ember (east) " + highest[1] + ", Verdant (south) " + highest[2] + ", west shoulders " + highest[3]);
+      System.out.println("highest: north " + highest[0] + ", east " + highest[1] + ", south " + highest[2] + ", west " + highest[3]);
    }
 
    private static int colour(int h, int x, int z) {
@@ -50,9 +50,9 @@ public class RenderMap {
          return 0x4A4A4A; // palace wall
       }
       if (Terrain.mountain(x, z) <= 6) {
-         return r < 300 ? 0xD8CFA8 : r < 1150 ? 0xC98A2B : 0x8C8C88; // palace, autumn valley, grey ash
+         return r < 300 ? 0xD8CFA8 : r < 1150 ? 0x6CA03C : 0x8C8C88; // palace, autumn valley, grey ash
       }
-      int[] stops = {100, 0x77736B, 220, 0x8A8378, 340, 0xA39C92, 430, 0xC9C5BE, 500, 0xFFFFFF};
+      int[] stops = {100, 0x2F4A2C, 150, 0x46623C, 200, 0x6C7A62, 213, 0x8F9290, 230, 0xFFFFFF};
       for (int i = 2; i < stops.length; i += 2) {
          if (h <= stops[i]) {
             double t = Math.max(0, (h - stops[i - 2]) / (double) (stops[i] - stops[i - 2]));

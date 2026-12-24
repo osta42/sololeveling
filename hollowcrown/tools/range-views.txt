@@ -1,0 +1,11 @@
+# The dark forest range with the whole pack and its shaders. name x y z yaw pitch
+dr00-warmup 285 122 850 -0 -2
+dr01-falls 272 119 900 -5 -4
+dr02-peak-north 300 197 -800 -169 -1
+dr03-peak-west -1480 179 -650 -70 -2
+dr04-pass-track -1097 112 -77 -143 -0
+dr05-south-track -94 126 1076 -55 -3
+dr06-forest -760 145 720 37 -21
+dr07-edge 540 108 600 -39 -8
+dr08-ash -120 107 -1530 24 -17
+dr09-camp -1175 127 180 118 10

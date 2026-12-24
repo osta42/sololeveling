@@ -55,9 +55,9 @@ public class RenderView {
       int base;
       if (Terrain.mountain(x, z) > 6) {
          double steep = Math.sqrt(sx * sx + sz * sz);
-         base = steep < 0.6 ? 0x9A958C : Math.floorMod((int) g, 29) < 3 ? 0x8E8E8E : 0x7C7C7C;
+         base = g > 213 && steep < 0.9 ? 0xE8ECEF : steep > 1.5 || g > 200 ? 0x77797B : r > 1400 && steep < 0.5 ? 0x5E5A50 : 0x34492F;
       } else {
-         base = r > 3000 ? 0x5E8A4A : r < 300 ? 0xD8CFA8 : r < 1150 ? 0xD9A62A : 0xA9A9A4;
+         base = r > 3000 ? 0x5E8A4A : r < 300 ? 0xD8CFA8 : r < 1150 ? 0x6CA03C : 0xA9A9A4;
       }
       return shade(base, shade);
    }
