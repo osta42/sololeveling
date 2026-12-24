@@ -1,0 +1,28 @@
+# ext-wings: gatehouse, entrance hall, wings, south range, rear blocks, garden shell
+
+Code: `CitadelWings.java`, `GlassHouse.java`, and one line in `Crag.grounds` after `Courtyard.column(...)`: `CitadelWings.courtFace(chunk, x, z);` (told to ext-rock). It lays masonry over the cloister roof, only into air.
+
+## How a front is laid out
+One function, `front(...)`, answers for both the wall's face and what stands out from it. Bays of six: a pier two wide on columns 0 and 1, the window on 3 and 4 (where it always was), jambs on 2 and 5. Every second pier is a great one: two out in its lower storeys, a small gabled head over the eaves. `side(...)` tells an open column which wall it stands beside; `turn(...)` mitres courses and eaves round a corner.
+
+## Choices (all changeable)
+- **Gatehouse:** pointed porch arch in two orders, pale stone only there; portcullis raised, with teeth; a battlement on the porch; a corbelled fighting gallery with loops, now running from tower to tower (it was 11 wide); two lamps.
+- **Entrance hall:** keeps its coloured glass. Tall windows in two tiers with a carved transom, shafts and hoods; stepped piers; a steep gabled portal over the cloister roof. The gable hides the lowest rows of the two middle windows from outside; their glass is still there.
+- **Wings:** one course at every floor, so the storeys can be counted. The second storey is the noble one, with shafts and hoods; the others are framed in the face only. Carved stones under the sills in the west wing, sunk panels in the east.
+- **Side arms of the keep:** dressed as the great towers. Their tall windows keep the colours, because they light the keep's own hall.
+- **South range, rear blocks:** same layout, weathered frames, no hoods.
+- **Glass:** plain grey, without the kit's paler row, which looked like a shutter. In the game the lit rooms show through it.
+- **Roofs:** coursed tiles, a crested ridge, coped gables with a mullioned light between two blind ones, small gables on the dormers. Purple is left on the gate and the entrance hall only.
+- **Garden:** stone arcade with two broad pointed lights a side, corner buttresses, cornice and parapet, ribbed dome of light grey glass.
+
+## Old faults mended
+- The garden's wall ended three blocks under its dome, with open air between. Closed.
+- The south range's upper floor had an opening in its east wall onto a ten-block drop (x 26 and 27, z 103 and 104). Walled up. The way on to the east wing beside it is as it was.
+- The same doorway below was half blocked by the old plinth. Clear now.
+
+## Tools
+- `bash hollowcrown/tools/wings-look.sh <name> <columns> <views>`: as `look.sh`, with the cameras in `wings-views.txt`.
+- `bash hollowcrown/tools/wings-check.sh <saved castle>`: rooms, glass, ways through, reach.
+
+## Tested
+- Room, glass and passage check: see below.

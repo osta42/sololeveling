@@ -40,3 +40,9 @@ garden-door 70 124 128 180 -6
 garden-west 48 134 122 -130 8 w
 garden-in 70 123 110 180 -20
 range-east 40 126 112 125 0
+arm-west -72 160 0 -90 6 w
+arm-east 72 160 0 90 6
+arm-west-low -58 126 2 -90 -25 w
+gable-c -46 150 128 180 6
+gable-a -45 172 -8 0 6 n
+bay-west -92 132 61 -90 0 w
