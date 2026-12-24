@@ -222,7 +222,7 @@ public final class Rings {
       }
       PlayerData data = Sys.data(player);
       Level level = player.level();
-      if (player.tickCount % 40 == 0 && level.dimension() != Level.END) {
+      if (player.tickCount % 40 == 0 && level.dimension() != Level.END && !level.dimension().location().getNamespace().equals(SoloLeveling.MODID)) {
          Ring ring = ringAt(distance(level, player.getX(), player.getZ()));
          if (data.num("ring.at") != ring.ordinal() + 1) {
             boolean first = data.num("ring.at") == 0;

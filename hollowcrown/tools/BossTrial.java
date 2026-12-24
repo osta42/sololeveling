@@ -47,8 +47,8 @@ public final class BossTrial {
    }
 
    /** A short run (the views file has "short" in its name): only a boss off its ground, and Peaceful. */
-   private static final boolean SHORT = System.getProperty("hollowcrown.shots.views", "").contains("short");
-   private static final Case[] CASES = SHORT ? new Case[] {new Case(0, 2, 0, false), new Case(5, -1, 0, false)} : new Case[] {new Case(0, 0, 1, false), new Case(0, 1, 2, true), new Case(0, 2, 0, false), new Case(0, 3, 0, true),
+   private static final boolean SHORT = System.getProperty("hollowcrown.shots.views", "").contains("short"), DEEP = System.getProperty("hollowcrown.shots.views", "").contains("deep"), LIFT = DEEP || System.getProperty("hollowcrown.shots.views", "").contains("lift");
+   private static final Case[] CASES = LIFT ? new Case[0] : SHORT ? new Case[] {new Case(0, 2, 0, false), new Case(5, -1, 0, false)} : new Case[] {new Case(0, 0, 1, false), new Case(0, 1, 2, true), new Case(0, 2, 0, false), new Case(0, 3, 0, true),
          new Case(1, -1, 1, false), new Case(2, -1, 2, false), new Case(3, -1, 1, false), new Case(4, -1, 2, false), new Case(5, -1, 1, false)};
    private static int at = -1, step, t, wait, failures, hits, y;
    private static String name = "start";
@@ -148,7 +148,11 @@ public final class BossTrial {
             if (SHORT) {
                peaceful(player);
             } else {
-               lift(player);
+               if (DEEP) {
+                  deep(player);
+               } else {
+                  lift(player);
+               }
             }
          }
       } catch (Throwable e) {
@@ -226,6 +230,7 @@ public final class BossTrial {
       switch (step) {
          case 0 -> { // the way here: a warden goes by the route the hunter came
             if (t == 1) {
+               CitadelFights.reset(level); // one warden down counts for all four, and for everyone
                hits = 0;
                HITS.clear();
                moved = 0;
@@ -595,6 +600,9 @@ public final class BossTrial {
             }
          }
          case 1 -> { // both chests, from the floor (Maledictus is beaten by now)
+            if (LIFT && t == 1) {
+               CitadelFights.clear(level, Clears.ALL); // Maledictus holds the second chest shut
+            }
             int side = t < 100 ? -1 : 1, s = t % 100;
             if (s == 1) {
                put(player, side * 5.5 + 0.5, vault, 0.5);
@@ -613,34 +621,217 @@ public final class BossTrial {
                go(2);
             }
          }
-         case 2 -> { // the dais
+         case 2 -> { // the middle of the vault: shut while a boss stands, then down to the basement and into the car
             if (t == 1) {
-               put(player, 5.5, vault, -4.5);
-               look = new Vec3(0.5, vault, 0.5);
-               StringBuilder floor = new StringBuilder();
-               for (int x = 0; x <= 6; x++) {
-                  floor.append(level.getBlockState(new BlockPos(x, vault - 1, 0)).getBlock().getName().getString()).append(x < 6 ? ", " : "");
-               }
-               log("floor from the middle out: %s", floor);
+               CitadelFights.reset(level);
+               CitadelFights.clear(level, Clears.ALL - 1);
+               put(player, 0.5, vault, 0.5);
+               crouch = true;
+            }
+            if (t == 15) {
+               crouch = false;
+            }
+            if (t == 40) {
+               check(Math.abs(player.getY() - vault) < 0.6, "one boss still stands: the way down stays shut (at %s)", at(player.position()));
+               CitadelFights.clear(level, 1);
+            }
+            if (t == 60) {
+               shoot("vault-awake");
+               crouch = true;
+            }
+            if (t == 75) {
+               crouch = false;
+            }
+            if (t == 130) {
+               landed(level, player, Basement.B + 1, Basement.STONE_Z, "down to the basement");
                Class<?> spire = Class.forName("com.sololeveling.Spire");
                Object state = spire.getMethod("state", ServerLevel.class).invoke(null, level);
                var base = state.getClass().getDeclaredField("base");
                base.setAccessible(true);
-               check(base.getInt(state) == Lift.VAULT_FLOOR, "the Spire's dais is laid at y %d, the vault's floor is %d", base.getInt(state), Lift.VAULT_FLOOR);
+               check(base.getInt(state) == Basement.B, "Solo Leveling takes the car for its hall: y %d, the basement's floor is %d", base.getInt(state), Basement.B);
+               look = new Vec3(0.5, Basement.B + 4, 0.5);
+            }
+            if (t == 150) {
+               shoot("basement");
+               Zombie z = new Zombie(EntityType.ZOMBIE, level);
+               z.moveTo(player.getX(), player.getY(), player.getZ(), 0, 0);
+               z.setOnGround(true);
+               Path path = z.getNavigation().createPath(new BlockPos(0, Basement.B + 1, 0), 0);
+               check(path != null && path.canReach(), "on foot over the bridge into the car");
+               z.discard();
+            }
+            if (t == 180) {
+               put(player, 0.5, Basement.B + 1, 0.5);
+               look = new Vec3(0.5, Basement.B + 1.8, -2.5);
+               screen = "";
+            }
+            if (t == 240) {
+               check(screen.isEmpty(), "standing in the car opens nothing (screen: %s)", screen);
+               shoot("car");
+               click = new BlockPos(0, Basement.B + 1, -3);
+            }
+            if (t == 280) {
+               check(screen.contains("Spire"), "the dial opens the floor menu (screen: %s)", screen);
+               Class.forName("com.sololeveling.Floors").getMethod("enter", ServerPlayer.class, int.class).invoke(null, player, 1);
+            }
+            if (t == 325) {
+               look = new Vec3(0.5, Basement.B + 2.4, 6); // the gate, from inside
+            }
+            if (t == 334 || t == 340) {
+               shoot("gate-" + t);
+            }
+            if (t == 360) {
+               check(!level.getBlockState(new BlockPos(0, Basement.B + 1, 4)).isAir(), "the gate has shut");
+               look = new Vec3(8, Basement.B + 2, 5);
+            }
+            if (t == 400 || t == 460 || t == 540) {
+               shoot("ride-" + t);
+            }
+            if (t == 480) {
+               look = new Vec3(0.5, Basement.B + 12, -1.5); // the wheels and chains overhead
+            }
+            if (t == 500) {
+               shoot("ride-up");
+               look = new Vec3(8, Basement.B + 2, 5);
+            }
+            if (t == 700) {
+               check(player.level().dimension() != net.minecraft.world.level.Level.OVERWORLD, "the car arrives on the floor (in %s)", player.level().dimension().location());
+               check(level.getBlockState(new BlockPos(0, Basement.B + 1, 4)).isAir(), "the gate stands open again");
+               check(car(player) != null, "the hunter stands in the floor's car");
+               shoot("floor");
+               go(3);
+            }
+         }
+         case 3 -> { // the floor is won, the car goes on to the next, and from there back up
+            if (t == 1) {
+               player.setGameMode(GameType.CREATIVE);
+            }
+            if (t == 5 || t == 505) {
+               Entity c = car(player);
+               look = new Vec3(c.getX(), c.getY() + 2, c.getZ() - 12);
             }
             if (t == 40) {
-               shoot("dais");
-               screen = "";
-               put(player, 0.5, vault, 0.5);
+               shoot("floor-out");
+               for (Mob mob : player.serverLevel().getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(200))) {
+                  mob.hurt(player.damageSources().genericKill(), 1.0E9F);
+               }
             }
             if (t == 100) {
-               check(screen.contains("Spire"), "stepping on the dais opens the floor menu (screen: %s)", screen);
+               check(floors("cleared", player) >= 1, "floor 1 is won (%d)", floors("cleared", player));
+               shoot("floor-won");
+               var ride = Class.forName("com.sololeveling.Ride").getDeclaredMethod("deeper", ServerPlayer.class, int.class);
+               ride.setAccessible(true);
+               check((boolean) ride.invoke(null, player, 2), "the car takes them on to floor 2");
+            }
+            if (t == 160 + late) {
+               shoot("deeper");
+            }
+            if (t == 480) {
+               check(floors("floor", player) == 2 && car(player) != null, "on floor 2 (%d), in its car", floors("floor", player));
+               shoot("floor2");
+            }
+            if (t == 510) {
+               Entity c = car(player);
+               var up = Class.forName("com.sololeveling.Ride").getDeclaredMethod("up", ServerPlayer.class, c.getClass());
+               up.setAccessible(true);
+               up.invoke(null, player, c);
+            }
+            if (t == 550 || t == 590) {
+               shoot("up-" + t);
+            }
+            if (t == 680) {
+               check(player.level().dimension() == net.minecraft.world.level.Level.OVERWORLD && Math.abs(player.getY() - Basement.B - 1) < 0.6 && Math.hypot(player.getX() - 0.5, player.getZ() - 0.5) < 4.5,
+                     "back in the basement's car (%s)", at(player.position()));
+               check(level.getBlockState(new BlockPos(0, Basement.B + 1, 4)).isAir(), "its gate is open");
+               shoot("home");
+            }
+            if (t == 690) {
+               put(player, 0.5, Basement.B + 1, 12.5);
+               look = new Vec3(0.5, Basement.B + 8, -22);
+            }
+            if (t == 730) {
+               shoot("dial");
+            }
+            if (t == 740) {
+               player.getAbilities().flying = true;
+               player.onUpdateAbilities();
+               put(player, 0.5, Basement.B + 8, -13);
+            }
+            if (t == 780) {
+               shoot("dial-near");
                end();
             }
          }
          default -> {
          }
       }
+   }
+
+   private static final Object[][] VIEWS = {{10, 1, 0.0, 3.0, 19.0, 180F, -14F, "theatre"}, {10, 1, 5.0, 2.0, 9.0, 151F, -8F, "surgeon"}, {10, 1, 26.0, 26.0, 26.0, 135F, 24F, "theatre-high"},
+         {20, 2, 0.0, 3.0, 36.0, 180F, -10F, "nave"}, {20, 2, 0.0, 16.0, -38.0, 180F, -2F, "bed"}, {20, 2, 6.0, 3.0, 0.0, 149F, -2F, "statues"}, {20, 3, 0.0, 3.0, 24.0, 180F, -14F, "void"}, {20, 3, 24.0, 14.0, 30.0, 141F, 10F, "void-high"}};
+
+   /** The two boss floors in the whole pack, shaders and all: pictures of the halls, then both fights to their end. */
+   private static void deep(ServerPlayer player) throws Exception {
+      name = "deep";
+      Class<?> trial = Class.forName("com.sololeveling.DeepTrial");
+      if (step < VIEWS.length) {
+         Object[] v = VIEWS[step];
+         if (t == 1 && (step == 0 || !VIEWS[step - 1][0].equals(v[0]))) {
+            trial.getMethod("leave", ServerPlayer.class).invoke(null, player);
+            trial.getMethod("enter", ServerPlayer.class, int.class).invoke(null, player, v[0]);
+         }
+         int late = v[7].equals("void") ? 200 : 0; // the cathedral has to come apart first
+         if (t == 1 && late > 0) {
+            trial.getMethod("pose", ServerPlayer.class, int.class, double.class, double.class, double.class, float.class, int.class, int.class).invoke(null, player, 2, 0.0, 0.0, -10.0, 0F, 2, 25);
+         }
+         if (t == 100 + late) {
+            trial.getMethod("look", ServerPlayer.class, int.class, double.class, double.class, double.class, float.class, float.class).invoke(null, player, v[1], v[2], v[3], v[4], v[5], v[6]);
+         }
+         if (t == 160) {
+            trial.getMethod("look", ServerPlayer.class, int.class, double.class, double.class, double.class, float.class, float.class).invoke(null, player, v[1], v[2], v[3], v[4], v[5], v[6]);
+         }
+         if (t == 260 + late) {
+            shoot((String) v[7]);
+            go(step + 1);
+         }
+         return;
+      }
+      int floor = step == VIEWS.length ? 10 : 20;
+      if (step > VIEWS.length + 1) {
+         end();
+         return;
+      }
+      if (t == 1) {
+         trial.getMethod("leave", ServerPlayer.class).invoke(null, player);
+      }
+      if (t == 60) {
+         player.getAbilities().flying = false;
+         player.onUpdateAbilities();
+         trial.getMethod("fight", ServerPlayer.class, int.class).invoke(null, player, floor);
+      }
+      if (t > 60) {
+         if (t % 150 == 0) {
+            shoot("fight" + floor + "-" + t / 150);
+         }
+         if ((boolean) trial.getMethod("step", ServerPlayer.class).invoke(null, player)) {
+            check(floors("cleared", player) >= floor, "floor %d is won (%d)", floor, floors("cleared", player));
+            go(step + 1);
+         }
+      }
+   }
+
+   /** The car round the hunter on a floor, or null. */
+   private static Entity car(ServerPlayer player) {
+      for (Entity e : player.serverLevel().getEntities(player, player.getBoundingBox().inflate(6))) {
+         if (e.getClass().getSimpleName().equals("HallProp")) {
+            return e;
+         }
+      }
+      return null;
+   }
+
+   private static int floors(String what, ServerPlayer player) throws ReflectiveOperationException {
+      return (int) Class.forName("com.sololeveling.Floors").getMethod(what, ServerPlayer.class).invoke(null, player);
    }
 
    private static void landed(ServerLevel level, ServerPlayer player, int y, int z, String what) {

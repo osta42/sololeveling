@@ -76,7 +76,9 @@ public final class Pocket {
       /** One of the mod's own templates (a handmade landscape or arena). */
       TEMPLATE,
       /** Another mod's arena structure. */
-      STRUCTURE
+      STRUCTURE,
+      /** One of the descent's great halls: nothing in it can be broken or built on. */
+      HALL
    }
 
    /** A floor's place as built: what it is, the space it takes, where hunters arrive and where monsters gather. */
@@ -84,6 +86,9 @@ public final class Pocket {
       /** True for a block that is part of the floor's edge: it cannot be broken, and nothing is placed beyond it. */
       public boolean edge(BlockPos pos) {
          if (!this.box.isInside(pos)) {
+            return true;
+         }
+         if (this.kind == Kind.HALL) {
             return true;
          }
          if (this.kind == Kind.STRUCTURE) {
@@ -114,7 +119,7 @@ public final class Pocket {
    }
 
    /** The floor whose place this x lies in, or 0. */
-   static int floorAt(ServerLevel level, int x) {
+   public static int floorAt(Level level, int x) {
       int floor = Math.floorDiv(x - (level.dimension() == DIMENSION ? 0 : TEST_X) + SPACING / 2, SPACING);
       return floor >= 1 && floor <= Floors.FLOORS ? floor : 0;
    }
@@ -130,6 +135,9 @@ public final class Pocket {
    /** Builds the floor's place and says what was built. */
    static Slot build(ServerLevel level, int floor) {
       int cx = centreX(level, floor);
+      if (Halls.of(floor) != 0) {
+         return Halls.slot(level, floor);
+      }
       Floors.Boss boss = Floors.boss(floor);
       Slot slot;
       if (boss != null) {

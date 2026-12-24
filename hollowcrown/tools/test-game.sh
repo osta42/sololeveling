@@ -17,7 +17,13 @@ while [ -z "$lock" ]; do
   [ -z "$lock" ] && sleep 5
 done
 echo $$ > "$lock/pid"; echo "$(git branch --show-current) $* $(date +%H:%M)" > "$lock/who"
-trap 'rm -f "$lock/pid" "$lock/who"; rmdir "$lock" 2>/dev/null; [ -n "$mover" ] && kill "$mover" 2>/dev/null' EXIT
+trap 'back; rm -f "$lock/pid" "$lock/who"; rmdir "$lock" 2>/dev/null; [ -n "$mover" ] && kill "$mover" 2>/dev/null' EXIT
+# JAR=<our jar>: put in the shared pack for this run only, in place of the Solo Leveling jar there, which comes back after
+if [ -n "$JAR" ]; then
+  for a in "$@"; do case "$a" in -PpackDir=*) pack="${a#-PpackDir=}/mods" ;; esac; done
+  mkdir -p "$pack/../jar-aside"; mv "$pack"/solo-leveling-system-*.jar "$pack/../jar-aside/" 2>/dev/null; cp "$JAR" "$pack/"
+fi
+back() { [ -n "$JAR" ] && rm -f "$pack/$(basename "$JAR")" && mv "$pack"/../jar-aside/*.jar "$pack/" 2>/dev/null; }
 # wait for free memory too (the owner may be playing): 10 GB for the whole pack, 6 GB for a light game; after 15 minutes go on
 need=6; case "$*" in *Pack*) need=10 ;; esac
 for i in $(seq 1 60); do

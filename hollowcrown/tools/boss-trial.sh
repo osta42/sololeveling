@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # The Citadel's boss fights and the lift taken for real in the whole pack (see BossTrial; some fifteen minutes). Run it
 # in the background; the result is in hollowcrown/run/boss-trial.log, the pictures in hollowcrown/run/boss-trial/.
-#   bash hollowcrown/tools/boss-trial.sh "<the shared pack folder>" [short]     short: only a boss off its ground, and Peaceful
+#   bash hollowcrown/tools/boss-trial.sh "<the shared pack folder>" [short|lift|deep]     short: only a boss off its ground, and Peaceful; lift: only the lift and the ride; deep: the two boss floors
 cd "$(git rev-parse --show-toplevel)"
 to=hollowcrown/src/main/java/com/hollowcrown/BossTrial.java
 trap 'rm -f "$to"' EXIT

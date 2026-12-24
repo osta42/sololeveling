@@ -20,8 +20,8 @@ import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
- * The Spire's floor menu, shown at the dais in the hall. All forty floors on one page: four rows of ten, floor 1 at the
- * bottom left and the climb rising row by row to floor 40 at the top right, each ten ending in its guardian. Under the
+ * The descent's floor menu, opened at the lift's dial. All twenty floors on one page: two rows of ten, floor 1 at the
+ * top left and the way down row by row to floor 20 at the bottom right, each ten ending in its boss. Under the
  * floors, the hunter's party and who stands in the hall. On the right, the chosen floor: the family holding it and its
  * twist, the monsters, whether the hunter's own first-clear reward still waits, and the button that goes there.
  * Progress is the world's; rewards are the hunter's own (the server sends which they have had). Drawn with fills and
@@ -40,14 +40,14 @@ public class SpireScreen extends Screen {
    private static final String[] CHECK = {"....#", "...##", "#.##.", "###..", ".#..."};
    private static final String[] LOCK = {".###.", "#...#", "#...#", "#####", "##.##", "#####"};
    private static final String[] GEM = {"..#..", ".###.", "#####", ".###.", "..#.."};
-   private static final String[] UP = {"..#..", ".###.", "#####"};
+   private static final String[] DOWN = {"#####", ".###.", "..#.."};
    private static final String[] CROWN = {"#.#.#", "#####", "#####"};
-   /** The grid: ten cells a row, four rows. */
+   /** The grid: ten cells a row, two rows. */
    private static final int COLS = 10;
    private static final int CELL_W = 22;
-   private static final int CELL_H = 25;
+   private static final int CELL_H = 32;
    private static final int GAP = 2;
-   private static final int ROW_GAP = 4;
+   private static final int ROW_GAP = 7;
    private static final int LABEL = 16;
    private static final int GRID_W = LABEL + COLS * CELL_W + (COLS - 1) * GAP;
    /** How long after asking the party the button waits before trusting the party's own state. */
@@ -210,13 +210,13 @@ public class SpireScreen extends Screen {
       }
    }
 
-   // ---------------------------------------------------------------- the forty floors
+   // ---------------------------------------------------------------- the twenty floors
 
-   /** Draws the grid and returns its height. Floor 1 is bottom left; each row is a ten, its guardian at the right end. */
+   /** Draws the grid and returns its height. Floor 1 is top left; each row is a ten, its boss at the right end. */
    private int grid(GuiGraphics g, int x, int y) {
       int h = this.rows * CELL_H + (this.rows - 1) * ROW_GAP;
       for (int r = 0; r < this.rows; r++) {
-         int stage = this.rows - 1 - r;
+         int stage = r;
          int cy = y + r * (CELL_H + ROW_GAP);
          int first = stage * COLS + 1;
          int last = Math.min(first + COLS - 1, Floors.FLOORS);
@@ -275,7 +275,7 @@ public class SpireScreen extends Screen {
          g.fill(x + 1, y + 1, x + w - 1, y + 2, Ui.alpha(accent, reach ? 0xFF : 0x70));
       }
       int ink = won ? Ui.GOLD : reach ? Ui.TEXT : Ui.FAINT;
-      Ui.textCentered(g, this.font, Component.literal(Integer.toString(floor)), x + w / 2 + 1, y + 5, ink);
+      Ui.textCentered(g, this.font, Component.literal(Integer.toString(floor)), x + w / 2 + 1, y + 7, ink);
       // what the floor is, bottom left; where it stands, bottom right
       int iy = y + h - 9;
       boolean marked = guardian || elite;
@@ -288,7 +288,7 @@ public class SpireScreen extends Screen {
       if (won) {
          pixels(g, CHECK, sx, iy, this.taken(floor) ? Ui.GOLD : Ui.alpha(Ui.GOLD, 0x80));
       } else if (next) {
-         pixels(g, UP, sx, iy + 1 + (pulse() > 0.5F ? 0 : 1), accent);
+         pixels(g, DOWN, sx, iy + 1 + (pulse() > 0.5F ? 0 : 1), accent);
       } else if (!reach) {
          pixels(g, LOCK, sx, iy - 1, Ui.alpha(Ui.FAINT, 0xC0));
       }
@@ -559,7 +559,7 @@ public class SpireScreen extends Screen {
 
    @Override
    public boolean mouseScrolled(double mx, double my, double scrollX, double scrollY) {
-      this.select(this.selected + (scrollY > 0 ? 1 : -1));
+      this.select(this.selected + (scrollY > 0 ? -1 : 1));
       return true;
    }
 
@@ -569,8 +569,8 @@ public class SpireScreen extends Screen {
          case org.lwjgl.glfw.GLFW.GLFW_KEY_ENTER, org.lwjgl.glfw.GLFW.GLFW_KEY_KP_ENTER, org.lwjgl.glfw.GLFW.GLFW_KEY_SPACE -> this.ascend();
          case org.lwjgl.glfw.GLFW.GLFW_KEY_RIGHT -> this.select(this.selected + 1);
          case org.lwjgl.glfw.GLFW.GLFW_KEY_LEFT -> this.select(this.selected - 1);
-         case org.lwjgl.glfw.GLFW.GLFW_KEY_UP -> this.select(this.selected + COLS);
-         case org.lwjgl.glfw.GLFW.GLFW_KEY_DOWN -> this.select(this.selected - COLS);
+         case org.lwjgl.glfw.GLFW.GLFW_KEY_UP -> this.select(this.selected - COLS);
+         case org.lwjgl.glfw.GLFW.GLFW_KEY_DOWN -> this.select(this.selected + COLS);
          default -> {
             return super.keyPressed(key, scan, mods);
          }

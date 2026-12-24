@@ -294,9 +294,9 @@ public final class GearGrades {
       }
    }
 
-   /** The rank a Spire guardian counts as: floor 10 B, 20 A, 30 and 40 S. */
+   /** The rank a Spire guardian counts as: floor 10 A, floor 20 S. */
    public static Rank spireRank(int floor) {
-      return floor >= 30 ? Rank.S : floor >= 20 ? Rank.A : Rank.B;
+      return floor >= 20 ? Rank.S : floor >= 10 ? Rank.A : Rank.B;
    }
 
    /** Chests: a third of System loot finds hold a graded material, the ceiling rising with land level to C. */

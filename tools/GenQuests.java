@@ -271,23 +271,24 @@ public class GenQuests {
          .reward(give("solo_leveling:skill_rune", 1)).reward(give("solo_leveling:mana_vial_supreme", 2)).reward(hunterXp(15000)));
       book.add(c);
 
-      c = new Chapter("spire", "The Spire", "Forty floors, four guardians.", "minecraft:quartz_pillar");
-      c.add(new Quest("sp_enter", "The Spire", "Enter the Spire",
-         "The tower on the palace terraces holds forty floors. Every hunter on the server climbs it together.")
+      c = new Chapter("spire", "The Descent", "Twenty floors, two bosses.", "minecraft:quartz_pillar");
+      c.add(new Quest("sp_enter", "The Secret Basement", "Find the lift under the Citadel",
+         "Under the cleared Citadel is a basement, and in it a lift. Its dial chooses the floor. The whole server clears the floors together.")
          .task(milestone("spire_entered")).icon("minecraft:quartz_pillar"));
-      c.add(new Quest("sp_10", "The First Guardian", "Clear floor 10",
-         "Every tenth floor has a guardian. Each one drops graded materials and its own Silent Gear material.")
-         .task(milestone("spire_10")).icon("minecraft:iron_block"));
+      c.add(new Quest("sp_5", "The First Elite", "Clear floor 5",
+         "Every floor is held by one family of monsters. The fifth has an elite at their head.")
+         .task(milestone("spire_5")).icon("minecraft:iron_block"));
       c.add(new Quest("sp_rank_a", "A-Rank Hunter", "Reach A rank",
          "A rank needs an A-rank boss cleared.")
          .task(milestone("rank_a")).icon("minecraft:gold_ingot"));
-      c.add(new Quest("sp_20", "The Second Guardian", "Clear floor 20", "Halfway up.")
-         .task(milestone("spire_20")).icon("minecraft:gold_block"));
-      c.add(new Quest("sp_30", "The Third Guardian", "Clear floor 30", "The air is thin up here, and the guardians are old.")
-         .task(milestone("spire_30")).icon("minecraft:diamond_block"));
-      c.add(new Quest("sp_40", "The Top of the Spire", "Clear floor 40",
-         "The last guardian waits at the top.")
-         .task(milestone("spire_40")).icon("minecraft:netherite_block")
+      c.add(new Quest("sp_10", "The Head Surgeon", "Clear floor 10",
+         "He works in the Great Theatre, with four arms on his back. Strike while an arm is out and it breaks.")
+         .task(milestone("spire_10")).icon("minecraft:gold_block"));
+      c.add(new Quest("sp_15", "Colder, Hotter", "Clear floor 15", "Frost and flame take turns down here.")
+         .task(milestone("spire_15")).icon("minecraft:diamond_block"));
+      c.add(new Quest("sp_20", "The First Patient", "Clear floor 20",
+         "The Citadel was built to keep one man alive. He is still down there.")
+         .task(milestone("spire_20")).icon("minecraft:netherite_block")
          .reward(give("solo_leveling:skill_rune", 2)).reward(give("solo_leveling:reward_box", 3)).reward(hunterXp(40000)));
       book.add(c);
 

@@ -47,6 +47,7 @@ public final class HollowCrown {
       NeoForge.EVENT_BUS.addListener(CitadelHostiles::onDeath);
       NeoForge.EVENT_BUS.addListener((ServerStoppedEvent event) -> overworld = null);
       FogWall.init(modBus);
+      FloorDial.init(modBus);
       // The Spire needs the overworld 800 high. Other mods ship their own overworld height (Snowy Biomes: Enhanced 384 with
       // Tectonic, Infinity Cave 448), and a mod's own data loses to any mod sorted after it. So the height also rides in an
       // always-on pack placed on top of every mod's data.

@@ -128,6 +128,25 @@ public final class Spire {
       return State.UNSET;
    }
 
+   /** Whether the hall is the lift car of the Hollow Crown's basement: a carved copper block hangs under the marker. No dais is laid there. */
+   /** A bare car in a test world without Hollow Crown: enough for hunters to ride down from and come back to. */
+   public static void test(ServerLevel overworld) {
+      State state = state(overworld);
+      state.begin(SpireDesign.SANCTUM, 100);
+      state.finish();
+      for (BlockPos pos : BlockPos.betweenClosed(-6, 100, -6, 6, 100, 6)) {
+         overworld.setBlockAndUpdate(pos, Blocks.DEEPSLATE_TILES.defaultBlockState());
+      }
+      overworld.setBlockAndUpdate(new BlockPos(0, 99, 0), MARKER.defaultBlockState());
+      overworld.setBlockAndUpdate(new BlockPos(0, 98, 0), Blocks.WAXED_CHISELED_COPPER.defaultBlockState());
+   }
+
+   static boolean car(ServerLevel overworld) {
+      State state = state(overworld);
+      return state.raised() && state.form == SpireDesign.SANCTUM && overworld.getBlockState(new BlockPos(0, state.base - 1, 0)).is(MARKER)
+         && overworld.getBlockState(new BlockPos(0, state.base - 2, 0)).is(Blocks.WAXED_CHISELED_COPPER);
+   }
+
    /** The size of tower a world has room for above this ground. */
    static SpireDesign.Form formFor(ServerLevel level, int ground) {
       SpireDesign.Form grand = SpireDesign.GRAND;
@@ -247,14 +266,18 @@ public final class Spire {
     */
    public static boolean raise(ServerLevel overworld) {
       State state = state(overworld);
-      if (state.complete()) {
+      int hall = state.complete() && state.form != SpireDesign.SANCTUM ? State.UNSET : sanctum(overworld);
+      // a hall that has moved (the floor menu went down to the lift, 2026-12-24) is found again
+      if (state.complete() && (hall == State.UNSET || hall == state.base)) {
          return false;
       }
       long began = System.nanoTime();
-      int hall = sanctum(overworld);
       if (hall != State.UNSET) {
          // a hall stands here already: the dais goes into its floor, and whatever tower was saved is forgotten
          state.begin(SpireDesign.SANCTUM, hall);
+         if (car(overworld)) {
+            state.finish();
+         }
       } else if (!state.raised()) {
          int ground = groundAt(overworld, 0, 0);
          SpireDesign.Form form = formFor(overworld, ground);

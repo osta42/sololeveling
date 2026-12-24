@@ -53,6 +53,16 @@ neoForge {
             systemProperty 'sololeveling.spireshots.wait', (project.findProperty('wait') ?: '300').toString()
             jvmArgument '-Xmx6G'
         }
+        // The descent's boss floors in pictures, and both bosses fought to the end; run/deep/screenshots/deep-*.png
+        //   gradle --offline runDeepClient            (-Ponly=surgeon,patient,void,fight-10: just those)
+        deepClient {
+            client()
+            gameDirectory = project.file('run/deep')
+            systemProperty 'sololeveling.deepshots', 'true'
+            systemProperty 'sololeveling.deepshots.only', (project.findProperty('only') ?: '').toString()
+            loadedMods = [mods.solo_leveling]
+            jvmArgument '-Xmx4G'
+        }
         // A normal world: a gate stone, its entrance panel, each sealed gate's environment and Lord, and a real gate's
         // tracker; saves run/gates/screenshots/gate-*.png and quits. The window opens on the primary display.
         //   gradle --offline runGateShotsClient

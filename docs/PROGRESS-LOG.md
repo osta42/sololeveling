@@ -2,6 +2,12 @@
 
 Newest entry first. One entry per clean-up or milestone: what was true on GitHub at that moment. The running state is in HANDOFF.md; this file is the history.
 
+## 2026-12-24: the descent, playable to the bottom (Solo Leveling 2.40.0, Hollow Crown 0.15.0)
+Branch `claude/descent-bosses`. The lift's moving parts, the ride both ways, twenty floors, both bosses with their phases and their three halls. Tested: server self-test 656 passed; client self-test passed; the lift ridden down, on to floor 2 and back up in the whole pack with shaders; both bosses fought to their end. Found on the way: a boss 50 blocks from the hunters was unloaded and its floor counted as cleared (land is now held); and "Saving worlds" could hang for ever, a loop in the game's own `ChunkMap.processUnloads`, seen three times in test games on code without the fix (thread dumps), once in the whole pack ten minutes after a lift trip. With the fix every game so far has quit, though the hang could not be brought on at will.
+
+## 2026-12-24: bosses, stats, ingots, the lift
+From the owner's first play of Hollow Crown 0.13.0: bosses hold more than their guards and have boss bars, unspent stats mean the weapon's own damage, ten ingots redrawn, and step one of the descent (basement, car, dial, ride). Built while all tests were held on the owner's word, so nothing here has run in a game. The basement was looked at in the drawing tool.
+
 ## 2026-12-24: the outer lands merged into `mc-1.21.1` (Hollow Crown 0.15.0, Solo Leveling 2.38.1)
 The owner: "start merging things that are complete". Tested on the merge: 14 checks without the game clean; seeds 1 and 2 identical at all 19 fixed places; server self-test 662/0 three times (the camp check had stood its guards where the test land had blocks); on-screen self-test 333/0 (before the last fixes, which touched only Hollow Crown and the server test); creature check 21 of 21 places (run on `outer-lands` 7c97834); whole pack: no crash, all castle checks pass, 21 pictures. Fixed on the way: no way out of `rock-crack`, a blocked stair, guards raised twice while land loads, creatures placed in fires. After the merge: all 20 camps entered, fought, secured and travelled between, ten valley chests opened (camp trial, light game); ash blocks 19 of 19 (`AshTry`, fixed to compile). Not run: the fog opening and storms, the pack's own monsters at the places. Known: one driftwood log near 1686, 1489 hangs a block up. The fog wall shows only within render distance, by design.
 

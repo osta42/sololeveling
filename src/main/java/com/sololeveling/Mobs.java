@@ -193,9 +193,24 @@ public final class Mobs {
       }
    }
 
-   /** What a hunter of this level multiplies their damage against creatures by. */
+   /** What a hunter of this level who has spent every stat point multiplies their damage against creatures by. */
    public static double hunterDamage(int hunterLevel) {
       return 1.0 + HUNTER_DAMAGE_PER_LEVEL * Math.max(0, hunterLevel - HUNTER_DAMAGE_FROM);
+   }
+
+   /**
+    * The same for this hunter: the levels count only as far as their stat points are spent (owner, 2026-12-24: "make sure
+    * the damage of un specced player is default even at level 111"). Nothing spent is the weapon's own damage; everything
+    * spent, or every stat full, is the whole growth, so a built hunter's fights stay as they were balanced.
+    */
+   public static double hunterDamage(PlayerData data) {
+      int full = 0;
+      for (int rank = 0; rank < Stat.MAX_RANK; rank++) {
+         full += Stat.cost(rank);
+      }
+      int points = Math.min(data.level * Sys.POINTS_PER_LEVEL, full * Stat.values().length);
+      double spent = points <= 0 ? 0.0 : Math.min(1.0, Sys.spent(data) / (double)points);
+      return 1.0 + (hunterDamage(data.level) - 1.0) * spent;
    }
 
    /** What a creature of this level multiplies its blows against a hunter of that level by. */
@@ -212,7 +227,7 @@ public final class Mobs {
       LivingEntity victim = event.getEntity();
       Entity source = event.getSource().getEntity();
       if (source instanceof ServerPlayer hunter && !(victim instanceof Player)) {
-         event.setAmount((float)(event.getAmount() * hunterDamage(Sys.data(hunter).level)));
+         event.setAmount((float)(event.getAmount() * hunterDamage(Sys.data(hunter))));
       } else if (victim instanceof ServerPlayer hunter && source instanceof Mob mob) {
          event.setAmount((float)(event.getAmount() * gapDamage(level(mob), Sys.data(hunter).level)));
       }
