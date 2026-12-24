@@ -92,6 +92,36 @@ final class Floor14Shapes {
       }
    }
 
+   /**
+    * One flame: slim, thick as well as wide, fullest a little above its foot, narrowing to a thread. It stands nearly
+    * upright and curls more the higher it is ({@code lean} along z, {@code side} along x, as shares of its height), and
+    * each piece is turned a little further round than the one below, so no side of it is a flat board.
+    */
+   private static void flame(SculptProps s, double x, double y, double z, double high, double wide, int pieces, double lean, double side, double turn, int hue) {
+      double[] last = v(x, y, z);
+      for (int i = 0; i < pieces; i++) {
+         double t = (i + 1.0) / pieces, mid = (i + .5) / pieces, bend = Math.pow(t, 2.1), sway = Math.sin(t * 4 + turn) * .035 * high * t;
+         double[] p = v(x + side * high * bend + sway, y + high * t * (1.06 - .06 * t), z + lean * high * bend + sway * .6);
+         double full = mid < .25 ? .74 + mid * 1.04 : Math.pow((1 - mid) / .75, 1.15), a = turn + i * .55, w = Math.max(.035, wide * full);
+         s.bar(last, add(p, sub(p, last), .1), v(Math.cos(a), 0, Math.sin(a)), w, w * .72, FLAME[Math.min(4, hue + (int)(mid * (4.9 - hue)))]);
+         last = p;
+      }
+   }
+
+   /** A low bed of embers: small crusted lumps, more dark than bright. */
+   private static void embers(SculptProps s, double x, double z, double wide, double deep, int count, int seed) {
+      // first the glow itself, thin and dull red over most of the ground, each a hair higher than the last
+      int glow = count * 9 / 20;
+      for (int j = 0; j < glow; j++) {
+         double px = x + (wide - 1.1) * ((j * 5 % glow + h(seed, j, 66)) / glow - .5), pz = z + .4 + (deep - .8) * (j + h(seed, j, 67)) / glow, a = 3.1 * h(seed, j, 68), l = .5 + .35 * h(seed, j, 69), y = .012 + .002 * j;
+         s.bar(v(px - l * Math.cos(a), y, pz - l * Math.sin(a)), v(px + l * Math.cos(a), y, pz + l * Math.sin(a)), v(-Math.sin(a), 0, Math.cos(a)), .6 + .5 * h(seed, j, 70), .02, j % 3 == 0 ? EMBER : CHERRY);
+      }
+      for (int j = glow; j < count; j++) {
+         double px = x + wide * (h(seed, j, 60) - .5), pz = z + deep * (j + h(seed, j, 61)) / count, l = .12 + .16 * h(seed, j, 62), a = 6.3 * h(seed, j, 63);
+         s.bar(v(px, .035, pz), v(px + l * Math.cos(a), .06, pz + l * Math.sin(a)), v(-Math.sin(a), 0, Math.cos(a)), .1 + .14 * h(seed, j, 64), .07 + .05 * h(seed, j, 65), j % 4 == 0 ? HOT : j % 4 == 2 ? CHAR : EMBER);
+      }
+   }
+
    /** Half a lane alight. From the mouth of its furnace (z 0, and its throat behind) to the middle of the hall, z 46.5. */
    private static void fire(SculptProps s) {
       s.blocksAt(0, 0, 0, 0);
@@ -103,25 +133,27 @@ final class Floor14Shapes {
          for (String p : parts) {
             s.bone(k + p, k, v(0, 0, z0 + RANK / 2));
          }
-         // what hugs the floor
-         for (int j = 0; j < 9; j++) {
-            double x = -3.3 + j * .82 + .5 * (h(i, j, 1) - .5), z = z0 + RANK * h(i, j, 2) * .75, l = 1.8 + 1.4 * h(i, j, 3);
+         embers(s, 0, z0, 7.2, RANK, 44, 100 + i);
+         // flames stand in clumps: a tall one, and two that lean on it
+         for (int j = 0; j < 10; j++) {
+            double x = -3.1 + 6.2 * ((j * 3 % 10) + .8 * h(i, j, 1)) / 9.8, z = z0 + RANK * (j + h(i, j, 2)) / 10, high = 2.3 + 1.1 * h(i, j, 3), turn = 6.3 * h(i, j, 4);
             s.bone(k + parts[j % 3], k, null);
-            s.bar(v(x, .1, z), v(x + .3 * (h(i, j, 4) - .5), .34, z + l * .7), v(1, 0, .2), .85, .14, FLAME[0]);
-            s.bar(v(x, .3, z + l * .6), v(x + .5 * (h(i, j, 5) - .5), .62, z + l), v(1, 0, -.2), .5, .1, FLAME[1]);
+            flame(s, x, 0, z, high, .44 + .16 * h(i, j, 5), 6, .12 + .16 * h(i, j, 6), .2 * (h(i, j, 7) - .5), turn, 0);
+            for (int q = 0; q < 2; q++) {
+               double a = turn + q * 2.6, r = .24 + .1 * h(i, j, 8 + q);
+               s.bone(k + parts[(j + 1 + q) % 3], k, null);
+               flame(s, x + r * Math.cos(a), 0, z + r * Math.sin(a), high * (.42 + .26 * h(i, j, 10 + q)), .26 + .1 * h(i, j, 12 + q), 4, .1 + .2 * h(i, j, 14 + q), .2 * Math.cos(a), a, 1);
+            }
          }
-         for (int j = 0; j < 21; j++) {
-            boolean tall = j % 3 == 0;
-            double x = -3.4 + 6.8 * ((j * 8 % 21) + .8 * h(i, j, 6)) / 21.0, z = z0 + RANK * (j + h(i, j, 7)) / 21.0, high = tall ? 2.7 + .8 * h(i, j, 8) : 1.0 + 1.5 * h(i, j, 8);
+         for (int j = 0; j < 11; j++) {
             s.bone(k + parts[j % 3], k, null);
-            tongue(s, x, .05, z, high, .5 + .8 * h(i, j, 9), .4 * (h(i, j, 10) - .5), (tall ? .95 : .6) + .5 * h(i, j, 11), 1.6 * (h(i, j, 12) - .5), tall ? 0 : j % 3 - 1);
+            flame(s, -3.5 + 7 * ((j * 4 % 11) + h(i, j, 16)) / 11.5, 0, z0 + RANK * (j + h(i, j, 17)) / 11, .45 + .6 * h(i, j, 18), .2 + .1 * h(i, j, 19), 3, .2, .2 * (h(i, j, 20) - .5), 6.3 * h(i, j, 21), 1);
          }
-         // torn off, above the rest
-         for (int j = 0; j < 5; j++) {
-            double x = -3 + 6 * h(i, j, 13), y = 2.6 + .6 * h(i, j, 14), z = z0 + RANK * h(i, j, 15);
-            s.bone(k + parts[j % 3], k, null);
-            s.bar(v(x, y, z), v(x + .1, y + .34, z + .4), v(1, 0, .4), .26, .07, FLAME[3]);
-            s.bar(v(x + .1, y + .3, z + .36), v(x + .2, y + .58, z + .86), v(1, 0, -.3), .13, .05, FLAME[4]);
+         // loose sparks, above the rest
+         s.bone(k + "s", k, v(0, 0, z0));
+         for (int j = 0; j < 7; j++) {
+            double x = -3.2 + 6.4 * h(i, j, 22), y = 1.5 + 1.5 * h(i, j, 23), z = z0 + RANK * h(i, j, 24), r = .025 + .025 * h(i, j, 25);
+            s.bar(v(x, y, z), v(x + r, y + r * 4, z + r), v(1, 0, .5), r * 2, r * 2, FLAME[1 + j % 3]);
          }
       }
       // the furnace's own breath, behind its bars: resting, drawing in, about to burn
@@ -129,7 +161,7 @@ final class Floor14Shapes {
          s.bone("maw" + heat, "root", v(0, 0, -5));
          for (int j = 0; j < 11; j++) {
             double x = -3.4 + j * .68, high = 1.5 + heat * 1.3 + (2.2 + heat) * h(heat, j, 20) * (1 - Math.abs(x) / 6);
-            tongue(s, x, 0, -5.4 + .5 * h(heat, j, 21), Math.min(7, high), .2, .25 * (h(heat, j, 22) - .5), .8, .5 * (h(heat, j, 23) - .5), 2 - heat);
+            flame(s, x, 0, -5.4 + .5 * h(heat, j, 21), Math.min(7, high), .62, 4, .03, .1 * (h(heat, j, 22) - .5), 6.3 * h(heat, j, 23), 2 - heat);
          }
       }
       // the warning along both kerbs, and the ash that runs home to the fire
@@ -166,17 +198,14 @@ final class Floor14Shapes {
                boolean tall = j < 3, mid = j < 7;
                double high = tall ? 7.5 + 4 * h(i, j, 2) : mid ? 2.6 + 2.6 * h(i, j, 2) : .8 + 1.2 * h(i, j, 2);
                double z = tall ? .9 + .5 * h(i, j, 3) : mid ? 1.4 + 1.8 * h(i, j, 3) : 3.1 + 1.6 * h(i, j, 3);
-               tongue(s, x, .05, z, high, tall ? -.5 : mid ? -.6 : -.3, .5 * (h(i, j, 4) - .5), (tall ? 1.5 : mid ? 1.1 : .7) * (.8 + .4 * h(i, j, 5)), .7 * (h(i, j, 6) - .5), tall ? 1 : 0);
-            }
-            for (int j = 0; j < 3; j++) {
-               double x = x0 + .3 + part * 1.9 + j * .6;
-               s.bar(v(x, .1, 1 + 1.2 * j), v(x + .3, .4, 2.4 + 1.2 * j), v(1, 0, .2), .9, .14, FLAME[0]);
+               flame(s, x, 0, z, high, (tall ? .76 : mid ? .54 : .32) * (.8 + .4 * h(i, j, 5)), 5, tall ? -.05 : mid ? -.12 : -.18, .14 * (h(i, j, 4) - .5), 6.3 * h(i, j, 6), j % 2);
             }
          }
          s.bone("line" + i, "root", v(x0 + 2, 0, 5));
          s.box(x0, .01, 4.76, x0 + 3.8, .09, 4.96, YELLOW);
          s.box(x0 - .04, .005, 4.68, x0 + 3.86, .05, 5.0, SOOT);
          s.bone("coal" + i, "root", v(x0 + 2, 0, 2));
+         embers(s, x0 + 2, .5, 3.9, 4.1, 8, 200 + i);
          for (int j = 0; j < 4; j++) {
             double x = x0 + j + .3;
             s.bar(v(x, .06, .6 + 3 * h(i, j, 8)), v(x + .5, .22, 1.2 + 3 * h(i, j, 8)), v(1, 0, .4), .4, .25, j % 2 == 0 ? EMBER : HOT);

@@ -142,10 +142,11 @@ final class Floor14Art extends FloorArt {
             continue;
          }
          p.size(k, 1, up, 0.55F + 0.45F * up);
+         float rise = (age * 0.045F + i * 0.37F) % 1;
+         p.move(k + "s", 0.3F * sin(age * 0.2F + i), 1.5F * rise, 1.1F * rise).mode(k + "s", rise > 0.92F ? 3 : 0);
          for (int q = 0; q < 3; q++) {
             float o = i * 1.9F + q * 2.1F;
-            p.size(k + PARTS[q], 1, 0.92F + 0.17F * sin(age * 0.71F + o) + 0.09F * sin(age * 1.37F + o * 2), 1).turn(k + PARTS[q], 5 + 6 * sin(age * 0.55F + o), 0, 4 * sin(age * 0.47F + o))
-               .move(k + PARTS[q], 0.1F * sin(age * 0.6F + o), 0, 0.35F * sin(age * 0.43F + o));
+            p.size(k + PARTS[q], 1, 0.86F + 0.15F * sin(age * 0.71F + o) + 0.1F * sin(age * 1.37F + o * 2), 1).turn(k + PARTS[q], 1.4F * sin(age * 0.55F + o), 0, 1.6F * sin(age * 0.47F + o));
          }
       }
    }
