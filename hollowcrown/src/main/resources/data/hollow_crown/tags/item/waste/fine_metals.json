@@ -1,0 +1,7 @@
+{
+  "values": [
+    {"id": "silentgear:azure_silver_ingot", "required": false},
+    {"id": "silentgear:blaze_gold_ingot", "required": false},
+    {"id": "sgexpansion:infernite_ingot", "required": false}
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "values": [
+    {"id": "sgexpansion:reforging_flux", "required": false},
+    {"id": "sgexpansion:rune_slate", "required": false},
+    {"id": "sgexpansion:cinderglass", "required": false}
+  ]
+}
