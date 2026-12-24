@@ -450,7 +450,7 @@ Owner: "repurpose the spire menu into a basement of the citadel, that goes down 
 
 **Cleared for the whole server (owner, 2026-12-23):** "its like the end where when one person/ party completes it its completed for evryone and then anyone can enter the lift". This replaces the Citadel's "each falls once per hunter". `CitadelFights` still saves clears on each player, so it has to move to the world's save. Claude's default: each boss counts for everyone as it falls and does not come back.
 
-**20 floors, two custom bosses (owner, 2026-12-23):** "not 40 floors but 20. two custom bosses. and floors inbetween". This replaces the 40 floors and the four boss floors under "The Spire"; the Cataclysm bosses leave the floors. Claude's defaults: the bosses stand on floors 10 and 20, the second being the Sovereign and the ending; monster levels still run 101 to 200, about five a floor; the 18 floors between use each of the eight landscapes about twice.
+**20 floors, two custom bosses (owner, 2026-12-23):** "not 40 floors but 20. two custom bosses. and floors inbetween". This replaces the 40 floors and the four boss floors under "The Spire"; the Cataclysm bosses leave the floors. The bosses stand on floors 10 and 20 (owner: "Yes, 10 and 20"). Claude's defaults: the second is the Sovereign and the ending; monster levels still run 101 to 200, about five a floor; the 18 floors between use each of the eight landscapes about twice.
 
 **Claude's defaults, all changeable**
 - "The item" is read as a fixture in the basement (a floor dial set in the lift), used with a right click, not something carried. It replaces standing on the dais.
