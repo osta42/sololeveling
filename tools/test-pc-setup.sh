@@ -12,6 +12,8 @@ mkdir -p "$to/mods" libs run
 # our Hollow Crown comes from the code; the Solo Leveling jar in the copy is replaced for each run by JAR=
 for j in "$from"/mods/*.jar; do case "$(basename "$j")" in hollow-crown-*) ;; *) cp "$j" "$to/mods/" ;; esac; done
 for d in config defaultconfigs resourcepacks shaderpacks datapacks moonlight-global-datapacks; do [ -d "$from/$d" ] && cp -r "$from/$d" "$to/"; done
+# our own settings for the pack, kept in the repository: boss damage limits and the quest book
+cp -r pack/config/. "$to/config/"
 cp "$from/options.txt" "$to/options.txt"
 put() { sed -i "/^$1:/d" "$to/options.txt"; echo "$1:$2" >> "$to/options.txt"; }
 put soundCategory_master 0.0; put pauseOnLostFocus false; put fullscreen false; put onboardAccessibility false
