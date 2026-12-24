@@ -1,0 +1,328 @@
+package com.hollowcrown;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestAssertException;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.Difficulty;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.EventHooks;
+import net.neoforged.neoforge.event.RegisterGameTestsEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+/**
+ * A check of the Greywaste's creatures in a running world, in the log as "[waste check]" (about three minutes): every
+ * company is raised by a hunter at its place, stands free, dies and stays gone; the land's life and elites keep to
+ * their lands and off camps; the roaming boss walks its round, is brought back when it strays, comes to its ring when
+ * called, and stays away once it falls. Only with -Dhollowcrown.wastecheck=true:
+ * JAVA_TOOL_OPTIONS=-Dhollowcrown.wastecheck=true bash hollowcrown/tools/test-game.sh :hollowcrown:runProofServer -Psites=none
+ */
+@EventBusSubscriber(modid = HollowCrown.MODID)
+public final class WasteCheck {
+   private static final boolean ON = Boolean.getBoolean("hollowcrown.wastecheck");
+   private static volatile boolean done;
+   private static ServerPlayer hunter;
+   private static int failed;
+
+   /** What is being checked and for how many ticks. */
+   private static int part, t, whole, gone, free;
+   private static double along, far;
+   private static final Map<Entity, Double> STOOD = new HashMap<>();
+
+   private WasteCheck() {
+   }
+
+   @EventBusSubscriber(modid = HollowCrown.MODID, bus = EventBusSubscriber.Bus.MOD)
+   static final class Register {
+      private Register() {
+      }
+
+      @SubscribeEvent
+      static void onRegister(RegisterGameTestsEvent event) {
+         if (ON) {
+            event.register(WasteCheck.class);
+         }
+      }
+   }
+
+   /** Keeps the test server up until the check has ended, and lends it a hunter the game knows. */
+   @SuppressWarnings("removal")
+   @GameTest(templateNamespace = HollowCrown.MODID, template = "proof", timeoutTicks = 12000)
+   @PrefixGameTestTemplate(false)
+   public static void wasteCheck(GameTestHelper helper) {
+      var players = helper.getLevel().getServer().getPlayerList();
+      players.setViewDistance(4);
+      players.setSimulationDistance(4);
+      hunter = helper.makeMockServerPlayerInLevel();
+      hunter.setGameMode(GameType.CREATIVE); // nothing hunts it, so what is seen is what they do by themselves
+      helper.succeedWhen(() -> {
+         if (!done) {
+            throw new GameTestAssertException("the waste check has not finished");
+         }
+      });
+   }
+
+   private static void say(String line) {
+      HollowCrown.LOG.info("[waste check] {}", line);
+   }
+
+   private static void check(boolean ok, String what) {
+      failed += ok ? 0 : 1;
+      say((ok ? "PASS " : "FAIL ") + what);
+   }
+
+   @SubscribeEvent
+   static void onTick(ServerTickEvent.Post event) {
+      if (!ON || done || hunter == null) {
+         return;
+      }
+      ServerLevel level = event.getServer().overworld();
+      try {
+         int companies = WasteHostiles.COMPANIES.size();
+         if (part == 0) {
+            event.getServer().setDifficulty(Difficulty.NORMAL, true);
+            level.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DOMOBSPAWNING).set(false, event.getServer());
+            plan();
+            next();
+         } else if (part <= companies) {
+            company(level, WasteHostiles.COMPANIES.get(part - 1));
+         } else if (part == companies + 1) {
+            check(whole == companies, whole + " of " + companies + " companies whole");
+            check(free == companies, free + " of " + companies + " stood free and stayed where they were put");
+            check(gone == companies, gone + " of " + companies + " died once and stayed gone");
+            next();
+         } else if (part <= companies + 7) {
+            land(level, part - companies - 2);
+         } else {
+            wanderer(level);
+         }
+      } catch (Throwable e) {
+         HollowCrown.LOG.error("[waste check] FAIL crashed in part " + part, e);
+         done = true;
+      }
+      t++;
+      if (done) {
+         say(failed == 0 ? "ended, all passed" : "ended, failed: " + failed);
+      }
+   }
+
+   private static void next() {
+      part++;
+      t = -1;
+      STOOD.clear();
+   }
+
+   /** Moves the hunter, with the land round it made ready. */
+   private static void go(ServerLevel level, double x, double z, int chunks) {
+      int cx = (int) Math.floor(x) >> 4, cz = (int) Math.floor(z) >> 4;
+      for (int i = -chunks; i <= chunks; i++) {
+         for (int j = -chunks; j <= chunks; j++) {
+            level.getChunk(cx + i, cz + j);
+         }
+      }
+      hunter.teleportTo(level, x, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(x), (int) Math.floor(z)) + 0.1, z, 0, 0);
+      level.getChunkSource().move(hunter); // its client would tell the game so
+   }
+
+   /** What can be told without a world. */
+   private static void plan() {
+      long bits = 0;
+      double camp = 1e9;
+      for (WasteHostiles.Company c : WasteHostiles.COMPANIES) {
+         bits |= 1L << c.id();
+         camp = Math.min(camp, toCamp(c.at().x(), c.at().z()) - c.at().reach());
+      }
+      long guarded = Waste.SITES.stream().filter(s -> WasteHostiles.COMPANIES.stream().anyMatch(c -> c.site().equals(s.name()))).count();
+      check(Long.bitCount(bits) == WasteHostiles.COMPANIES.size() && guarded == Waste.SITES.size() - 1, "every place but the wanderer's ring has its company, each with its own bit");
+      check(camp > 48, String.format("the company nearest a camp is %.0f blocks from its build", camp));
+      double ring = 0, road = 1e9;
+      int steep = 0, wrong = 0, before = Integer.MIN_VALUE;
+      camp = 1e9;
+      for (double a = 0; a < WasteWanderer.LENGTH; a++) {
+         double[] p = WasteWanderer.at(a);
+         int x = (int) Math.floor(p[0]), z = (int) Math.floor(p[1]), y = Terrain.height(x, z), land = Waste.land(x, z);
+         camp = Math.min(camp, toCamp(p[0], p[1]));
+         ring = Math.max(ring, Math.hypot(p[0], p[1]));
+         for (int route = 0; route < 4; route++) {
+            for (double r : new double[] {1500, 3000}) {
+               double q = Terrain.routeAngle(route, r);
+               road = Math.min(road, Math.hypot(p[0] - r * Math.cos(q), p[1] - r * Math.sin(q)));
+            }
+         }
+         wrong += land == Waste.DUNES || land == Waste.FLATS ? 0 : 1;
+         steep += before != Integer.MIN_VALUE && Math.abs(y - before) > 1 ? 1 : 0;
+         before = y;
+      }
+      double leash = WasteWanderer.LEASH + 40;
+      check(camp > leash + 48 && road > leash + 48 && ring + leash < 2900 && wrong == 0, String.format("the round is %.0f blocks, on dunes and flats only; nearest camp %.0f, road's end %.0f, out to r %.0f; a fight leads it at most %.0f away",
+            WasteWanderer.LENGTH, camp, road, ring, leash));
+      check(steep < 20, steep + " steps of more than one block on the round");
+   }
+
+   private static double toCamp(double x, double z) {
+      return Camps.ALL.stream().mapToDouble(c -> Math.hypot(x - c.x(), z - c.z()) - c.size().reach).min().orElse(1e9);
+   }
+
+   private static void company(ServerLevel level, WasteHostiles.Company c) {
+      Waste.Site s = c.at();
+      if (t == 0) {
+         go(level, s.x() + s.reach() * 0.8, s.z(), (s.reach() >> 4) + 1);
+      } else if (t == 20) {
+         List<BlockPos> room = c.below() ? WasteHostiles.chamber(level, c) : List.of();
+         if (!room.isEmpty()) {
+            BlockPos p = room.get(0);
+            hunter.teleportTo(level, p.getX() + 0.5, p.getY() + 0.1, p.getZ() + 0.5, 0, 0);
+            level.getChunkSource().move(hunter);
+         }
+         WasteHostiles.visit(level, hunter);
+         List<Entity> up = WasteHostiles.standing(level, c);
+         boolean ok = up.size() == c.mobs().length;
+         whole += ok ? 1 : 0;
+         StringBuilder where = new StringBuilder();
+         for (Entity e : up) {
+            STOOD.put(e, e.getX() * 4096 + e.getZ());
+            where.append(' ').append(e.getType().toShortString()).append(" (").append(e.blockPosition().toShortString()).append(")");
+         }
+         say((ok ? "" : "SHORT ") + c.id() + " " + c.site() + (c.below() ? room.isEmpty() ? " (no chamber yet, on the ground)" : " (below, " + room.size() + " floor blocks)" : "") + ":" + where);
+      } else if (t == 30) {
+         List<Entity> up = WasteHostiles.standing(level, c);
+         boolean ok = up.size() == c.mobs().length;
+         for (Entity e : up) {
+            // not in a wall, not sunk or fallen, not burning
+            if (!e.isAlive() || e.isInWall() || !level.noCollision(e, e.getBoundingBox().deflate(0.05)) || e.isOnFire() && e.getType() != net.minecraft.world.entity.EntityType.BLAZE
+                  || ((LivingEntity) e).getHealth() < ((LivingEntity) e).getMaxHealth()) {
+               ok = false;
+               say("   not free: " + e + " wall " + e.isInWall() + " fire " + e.isOnFire());
+            }
+         }
+         free += ok ? 1 : 0;
+         up.forEach(e -> ((LivingEntity) e).hurt(level.damageSources().genericKill(), Float.MAX_VALUE));
+      } else if (t == 31) {
+         // in the moment of the last death no second company may stand up
+         WasteHostiles.visit(level, hunter);
+         if (WasteHostiles.standing(level, c).stream().anyMatch(Entity::isAlive)) {
+            say("   " + c.site() + ": a second company stood up at once");
+            next();
+         }
+      } else if (t == 74) {
+         WasteHostiles.visit(level, hunter);
+         boolean ok = (WasteHostiles.cleared(hunter) >> c.id() & 1) != 0 && WasteHostiles.standing(level, c).isEmpty();
+         gone += ok ? 1 : 0;
+         if (!ok) {
+            say("   " + c.site() + ": cleared " + (WasteHostiles.cleared(hunter) >> c.id() & 1) + ", standing " + WasteHostiles.standing(level, c).size());
+         }
+         next();
+      }
+   }
+
+   /** The middle of a wide stretch of each land. */
+   private static final int[][] OPEN = {{2250, 420}, {2050, -620}, {-520, -2330}, {-1800, -1150}, {2300, 1380}, {1800, 830}};
+
+   private static void land(ServerLevel level, int kind) {
+      int[] at = OPEN[kind];
+      if (t == 0) {
+         go(level, at[0], at[1], 5);
+      } else if (t == 25) {
+         int meetings = 0, creatures = 0, astray = 0;
+         for (int i = 0; i < 400 && meetings < 12; i++) {
+            BlockPos p = WasteHostiles.wild(level, hunter, level.random);
+            int n = p == null ? 0 : WasteHostiles.life(level, p, level.random);
+            meetings += n > 0 ? 1 : 0;
+            creatures += n;
+         }
+         List<Entity> up = level.getEntities((Entity) null, hunter.getBoundingBox().inflate(120), e -> e.getTags().contains(WasteHostiles.LIFE_TAG));
+         for (Entity e : up) {
+            astray += e.distanceTo(hunter) < 24 || toCamp(e.getX(), e.getZ()) < 48 || !level.noCollision(e, e.getBoundingBox().deflate(0.02)) ? 1 : 0;
+         }
+         boolean natural = EventHooks.getPotentialSpawns(level, MobCategory.MONSTER, hunter.blockPosition(), level.getBiome(hunter.blockPosition()).value().getMobSettings().getMobs(MobCategory.MONSTER)).isEmpty();
+         BlockPos deep = hunter.blockPosition().atY(30);
+         boolean below = !EventHooks.getPotentialSpawns(level, MobCategory.MONSTER, deep, level.getBiome(deep).value().getMobSettings().getMobs(MobCategory.MONSTER)).isEmpty();
+         check(meetings == 12 && creatures == up.size() && astray == 0 && natural && below, "land " + kind + ": " + meetings + " meetings, " + creatures + " creatures, astray " + astray + ", the game's own list empty above ground " + natural);
+         up.forEach(Entity::discard);
+         Entity elite = null;
+         for (int i = 0; i < 200 && elite == null; i++) {
+            BlockPos p = WasteHostiles.wild(level, hunter, level.random);
+            elite = p == null || Waste.land(p.getX(), p.getZ()) != kind ? null : WasteHostiles.elite(level, p);
+         }
+         boolean ok = elite != null && WasteHostiles.elite(level, elite.blockPosition()) == null;
+         BlockPos p = elite == null ? BlockPos.ZERO : elite.blockPosition();
+         if (elite != null) {
+            elite.hurt(level.damageSources().genericKill(), Float.MAX_VALUE);
+            elite.discard();
+         }
+         long rest = WasteHostiles.State.of(level).eliteBack[kind] - level.getGameTime();
+         check(ok && rest == WasteHostiles.ELITE_REST && WasteHostiles.elite(level, p) == null, "land " + kind + ": its elite stands once, and rests " + rest + " ticks after its death");
+         next();
+      }
+   }
+
+   private static void wanderer(ServerLevel level) {
+      WasteHostiles.State state = WasteHostiles.State.of(level);
+      Entity body = WasteWanderer.body;
+      if (t == 0) {
+         level.getServer().getPlayerList().setViewDistance(9);
+         level.getServer().getPlayerList().setSimulationDistance(9);
+         state.along = 620;
+         state.restUntil = 0;
+         double[] p = WasteWanderer.at(660);
+         go(level, p[0] + 45, p[1], 5);
+      } else if (t == 60) {
+         check(body != null && body.isAlive(), "the wanderer stands on its round for a hunter in sight" + (body == null ? "" : ": " + body.blockPosition().toShortString()));
+         if (body == null) {
+            done = true;
+            return;
+         }
+         along = WasteWanderer.nearest(body.getX(), body.getZ())[0];
+         far = 0;
+      } else if (t > 60 && t < 460 && body != null) {
+         double[] n = WasteWanderer.nearest(body.getX(), body.getZ());
+         far = Math.max(far, n[1]);
+         if (t % 100 == 0) {
+            say(String.format("   %.0f blocks along, %.1f off, %s", n[0], n[1], body.blockPosition().toShortString()));
+         }
+      } else if (t == 460) {
+         double walked = body == null ? 0 : WasteWanderer.nearest(body.getX(), body.getZ())[0] - along;
+         check(walked > 20 && walked < 120 && far < 12, String.format("it walked %.0f blocks of its round in 20 seconds, never more than %.1f off it", walked, far));
+         // lured away
+         double[] p = WasteWanderer.at(along);
+         if (body != null) {
+            body.moveTo(p[0] + 60, body.getY() + 20, p[1]);
+            ((LivingEntity) body).setHealth(20);
+         }
+      } else if (t == 465 && body != null) {
+         say(String.format("   put %.0f off its round: inside its leash, it walks back by itself", WasteWanderer.nearest(body.getX(), body.getZ())[1]));
+         body.moveTo(body.getX() + 95, body.getY(), body.getZ());
+      } else if (t == 490) {
+         check(body != null && WasteWanderer.nearest(body.getX(), body.getZ())[1] < 20 && ((LivingEntity) body).getHealth() < 40, "lured past its leash it is back on its round, still hurt" + (body == null ? " (gone)" : String.format(", %.0f off", WasteWanderer.nearest(body.getX(), body.getZ())[1])));
+         check(WasteWanderer.barred(1570, -22) && WasteWanderer.barred(2898, -104) && !WasteWanderer.barred(2300, 1000), "camps and the fog are barred ground");
+         go(level, WasteWanderer.ROUND[0][0], WasteWanderer.ROUND[0][1], 5);
+      } else if (t == 530) {
+         check(body == null, "with nobody near it is only a place on its round again");
+      } else if (t == 860) {
+         check(body != null && Math.hypot(body.getX() - WasteWanderer.ROUND[0][0], body.getZ() - WasteWanderer.ROUND[0][1]) < 90 && ((LivingEntity) body).getHealth() == ((LivingEntity) body).getMaxHealth(),
+               "called from its ring it comes home, whole" + (body == null ? " (not there)" : ": " + body.blockPosition().toShortString()));
+         if (body != null) {
+            body.hurt(level.damageSources().genericKill(), Float.MAX_VALUE);
+         }
+      } else if (t == 1000) {
+         check(WasteWanderer.body == null && state.deadUntil - level.getGameTime() > WasteWanderer.GONE - 200, "fallen, it stays away for " + (state.deadUntil - level.getGameTime()) + " more ticks");
+         state.deadUntil = 0;
+         state.along = WasteWanderer.LENGTH - 60;
+      } else if (t == 1040) {
+         check(WasteWanderer.body != null, "its time over, it walks again");
+         done = true;
+      }
+   }
+}
