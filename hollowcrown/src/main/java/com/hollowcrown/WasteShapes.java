@@ -84,7 +84,7 @@ final class WasteShapes {
             int ix = (int) Math.round(x), iy = (int) Math.round(y), iz = (int) Math.round(z);
             if (r >= 0.8) {
                this.ball(x, y, z, r, axis);
-            } else if (r >= 0.27) {
+            } else if (r >= (this.wood == BONE ? 0.21 : 0.27)) { // birch fence is yellow beside bone: only the very tips
                if (ix != lx && iy != ly && iz != lz) {
                   this.b.soft(lx, iy, lz, Mat.of(this.wood.bark, Mat.AXIS_Y));
                }
