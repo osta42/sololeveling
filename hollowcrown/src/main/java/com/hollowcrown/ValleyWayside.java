@@ -88,13 +88,13 @@ final class ValleyWayside {
          // ten small chests, at about half of the quiet places: x, z, the way they open
          chest(-275, 307, Direction.NORTH); // a clearing in the south-western wood
          chest(-298, -390, Direction.WEST); // under the Brow
-         chest(-396, -672, Direction.EAST); // a clearing in the north-western wood
+         chest(-396, -672, Direction.NORTH); // a clearing in the north-western wood, turned from the sapling beside it
          chest(-580, -488, Direction.EAST); // the hill at the end of the long trail
          chest(210, -628, Direction.SOUTH); // inside the northern stones
          chest(314, -629, Direction.WEST); // the glade beyond them
          chest(597, 153, Direction.NORTH); // inside the eastern stones
          chest(457, 367, Direction.WEST); // the end of the lost trail in the south-east
-         chest(145, 688, Direction.SOUTH); // half way to the southern knoll
+         chest(145, 688, Direction.NORTH); // half way to the southern knoll, against an old stump
          chest(-472, 612, Direction.EAST); // the south-western height
       }
 

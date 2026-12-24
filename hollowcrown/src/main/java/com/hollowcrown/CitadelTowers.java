@@ -260,7 +260,10 @@ final class CitadelTowers {
          return a == w ? style.frame().full() : hh == 2 && h > 6 ? Masonry.shelf(s, style.band()) : down == 0 || down <= 2 && a > 0 && a == w - 1 ? Masonry.SMOOTH.full() : null;
       }
       if (lit) {
-         return a == w || hh == 6 && a == w - 1 && a > 0 ? surround : null; // a surround that shows from afar
+         // a surround that shows from afar; on a slanting side the wall runs in steps, so one clean slit is left open there
+         int ax = Math.abs(x - t.x()), az = Math.abs(z - t.z());
+         boolean slant = Math.min(ax, az) * 2 > Math.max(ax, az);
+         return a == w || (slant ? Math.abs(ax - az) > 1 : a > 0 && hh == 6) ? surround : null;
       }
       if (hh == 2) {
          // dark where a pale course runs just below it, and on the gatehouse

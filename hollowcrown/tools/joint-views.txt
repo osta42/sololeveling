@@ -1,4 +1,5 @@
 # Everything together, for the last run with the whole pack: castle outside, rooms, valley. name x y z yaw pitch
+j00-warmup 0 170 330 180 2
 j01-south-far 0 170 330 180 2
 j02-quarter-se 120 200 190 150 4
 j03-quarter-nw -120 210 -130 -42 5
@@ -10,6 +11,9 @@ j08-wing-west -100 146 34 -84 4
 j09-wing-east 102 146 28 86 4
 j10-garden 104 140 128 130 10
 j11-courtyard 18 134 70 95 -4
+j12-tower-sw -98 152 146 -132 -4
+j13-tower-sw-close -84 150 134 -135 0
+j14-gate-towers 34 142 150 142 -4
 j20-hall 0.5 122 16 180 -5
 j21-library -15 162 0 -90 10
 j22-chapel 0.5 185.5 14 180 -5
@@ -20,6 +24,13 @@ j26-lab 37.2 132.2 39 -90 14
 j27-garden-in 70 123 110 180 -20
 j28-royal 4.5 177 -30 150 5
 j29-east-hall 37.2 122.2 19 -90 14
+j30-corridor-1 32.5 122 41 180 10
+j31-corridor-3 32.5 142 41 180 10
+j32-corridor-4 32.5 152 41 180 10
+j33-turret-1 64.5 122 72 0 12
+j34-turret-2 64.5 132 72 0 12
+j35-creature-a 56.2 132.2 52 -90 14
+j36-creature-b 69.5 132.2 51.5 90 14
 j40-meadow -360 +5 180 116 6
 j41-forest 616 +3 -110 157 -8
 j42-route-west -640 +7 -20 -110 4
