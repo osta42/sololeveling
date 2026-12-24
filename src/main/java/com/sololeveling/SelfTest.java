@@ -2333,8 +2333,9 @@ public final class SelfTest {
          Work.tradeOf(net.minecraft.world.level.block.Blocks.OAK_LOG.defaultBlockState(), java.util.List.of()) == Work.Trade.LOGGING
             && Work.tradeOf(ripe, java.util.List.of()) == Work.Trade.FARMING && Work.tradeOf(wheat, java.util.List.of()) == null
             && Work.tradeOf(net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), java.util.List.of()) == null);
-      this.check("work pays more System XP to a higher hunter, up to level 100", Work.xp(Work.Trade.MINING, 1, 1) == 4L && Work.xp(Work.Trade.MINING, 1, 50) == 24L
-         && Work.xp(Work.Trade.FISHING, 2, 100) == 132L && Work.xp(Work.Trade.MINING, 1, 500) == Work.xp(Work.Trade.MINING, 1, 100));
+      this.check("100 ores are a level at any level, and other work pays by its value", Work.xp(Work.Trade.MINING, 100, 10) == Sys.xpForLevel(10) && Work.xp(Work.Trade.MINING, 100, 110) == Sys.xpForLevel(110)
+         && Math.abs(Work.xp(Work.Trade.FISHING, 200, 100) - 3 * Sys.xpForLevel(100)) <= 1 && Work.xp(Work.Trade.LOGGING, 1, 1) == 1L);
+      this.check("ancient debris is Mining though it drops itself", Work.tradeOf(net.minecraft.world.level.block.Blocks.ANCIENT_DEBRIS.defaultBlockState(), java.util.List.of(new ItemStack(Items.ANCIENT_DEBRIS))) == Work.Trade.MINING);
       data.num("work.mining", 0);
       int levelWas = data.level;
       long xpWas = data.xp;
@@ -2380,14 +2381,17 @@ public final class SelfTest {
       this.check("Smithing and Taming earn points and side XP", Work.points(data, Work.Trade.SMITHING) == 4 && Work.points(data, Work.Trade.TAMING) == 9
          && Work.sideUsed(data, now) == Work.xp(Work.Trade.SMITHING, 2, 10) + Work.xp(Work.Trade.TAMING, Work.TAME_UNITS, 10));
       long allowance = Work.sideAllowance(10);
-      Work.did(player, Work.Trade.MINING, 5000);
-      this.check("side work stops paying System XP at half a level a day, but trade points still count (" + allowance + ")",
-         allowance == Math.round(Sys.xpForLevel(10) * 0.5) && Work.sideUsed(data, now) == allowance && Work.sideXp(player, 50L) == 0L
-            && Work.points(data, Work.Trade.MINING) >= 6000);
+      data.num("work.logging", 0);
+      Work.did(player, Work.Trade.LOGGING, 6000);
+      data.level = 10;
+      this.check("work but mining stops paying System XP at a level a day, while trade points still count (" + allowance + ")",
+         allowance == Sys.xpForLevel(10) && Work.sideUsed(data, now) == allowance && Work.sideXp(player, 50L) == 0L && Work.points(data, Work.Trade.LOGGING) >= 6000);
+      data.xp = 0L;
+      Work.did(player, Work.Trade.MINING, 100);
+      this.check("mining has no daily limit: 100 ores took a level 10 hunter to 11 (" + data.level + ", " + data.xp + ")", data.level == 11 && Work.sideUsed(data, now) == allowance);
       data.num("side.day", 0);
-      this.check("from level 100 only fighting pays", Work.sideAllowance(100) == 0L && Work.sideAllowance(99) > 0L);
-      this.check("trading pays the villager's XP plus one, grown with the hunter", Work.tradeXp(0, 1) == 1L && Work.tradeXp(10, 10) == 22L
-         && Work.tradeXp(30, 500) == Work.tradeXp(30, 100));
+      this.check("work pays past level 100 too", Work.sideAllowance(110) == Sys.xpForLevel(110));
+      this.check("trading pays a thousandth of a level for each of the villager's XP and one more", Work.tradeXp(9, 100) == Math.round(Sys.xpForLevel(100) * 0.01) && Work.tradeXp(0, 1) == 1L);
       this.check("Taming 10: the hunter's own animals take 30% less", Math.abs(Work.petGuard(10, 10.0F) - 7.0F) < 1.0E-4 && Work.petGuard(0, 10.0F) == 10.0F);
       // ores by ring
       this.check("ore bonus: none on level-1 land, half at 50, one extra of each at 100", Ores.bonus(1) == 0.0 && Math.abs(Ores.bonus(50) - 49.0 / 99.0) < 1.0E-9

@@ -474,8 +474,7 @@ public class StatusScreen extends Screen {
       Ui.divider(g, x + PAD, right, fy + 1);
       Ui.text(g, this.font, Component.translatable("gui.solo_leveling.work.hint"), x + PAD, fy + 8, Ui.FAINT);
       long allowance = Work.sideAllowance(data.level);
-      Component today = allowance <= 0L ? Component.translatable("gui.solo_leveling.work.past_cap", Work.SIDE_LEVEL_CAP)
-         : Component.translatable("gui.solo_leveling.work.today", Math.min(allowance, Work.sideUsed(data, this.minecraft.level.getGameTime())), allowance);
+      Component today = Component.translatable("gui.solo_leveling.work.today", Math.min(allowance, Work.sideUsed(data, this.minecraft.level.getGameTime())), allowance);
       Ui.text(g, this.font, today, x + PAD, fy + 19, Ui.DIM);
    }
 

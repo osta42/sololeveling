@@ -77,12 +77,20 @@ public final class Work {
    public static final int TAME_UNITS = 3;
    public static final int BREED_UNITS = 1;
    /**
-    * The cap on side paths (DESIGN.md S7). Work and trading together pay at most this share of the current level's XP
-    * need per Minecraft day, and nothing at all from {@link #SIDE_LEVEL_CAP} on: the Spire's floors (101 to 200) are
-    * climbed by fighting. Trade points keep coming either way, so trades still level.
+    * The share of a level one unit of work pays for each point of its trade's value, at any level, as gates, hunts and floors
+    * pay shares of a level (owner, 2026-12-24: "Make the other things progress the same as combat exp and then make a level
+    * per 100 ores"): an ore 1%, so 100 ores are a level; a catch 1.5%, a crop or a small piece of gear 0.5%, a log or a
+    * cooked item 0.25%. Until 2.55.0 work paid a flat amount and nothing from level 100 on.
     */
-   public static final double SIDE_DAILY_SHARE = 0.5;
-   public static final int SIDE_LEVEL_CAP = 100;
+   public static final double SHARE_PER_VALUE = 0.0025;
+   /** And for each point of XP the villager gets from a trade, and one more. */
+   public static final double SHARE_PER_TRADE_XP = 0.001;
+   /**
+    * Everything but Mining pays at most this many levels a Minecraft day (20 minutes) together, about what the gates and
+    * hunts of the same time pay: a wall of furnaces or a farm would otherwise be free levels. An ore can be mined only once
+    * (see {@link Ores#placed}), so Mining has no limit. Trade points keep coming either way.
+    */
+   public static final double SIDE_DAILY_SHARE = 1.0;
    public static final long DAY = 24000L;
    private static final java.util.Map<java.util.UUID, ItemStack[]> SMITHING_SEEN = new java.util.HashMap<>();
    private static final ResourceLocation BREAK_SPEED = ResourceLocation.fromNamespaceAndPath(SoloLeveling.MODID, "work/break_speed");
@@ -105,11 +113,10 @@ public final class Work {
    }
 
    /**
-    * System XP for a unit of work. It grows with the hunter's level so a day's work still matters later on, but stops
-    * growing at the soft cap like every other reward.
+    * System XP for a unit of work: a share of what the hunter's level needs, see {@link #SHARE_PER_VALUE}.
     */
    public static long xp(Trade trade, int units, int hunterLevel) {
-      return Math.round(trade.value * units * (1.0 + Math.min(hunterLevel, Sys.SOFT_CAP) * 0.1));
+      return Math.max(1L, Math.round(trade.value * units * SHARE_PER_VALUE * Sys.xpForLevel(hunterLevel)));
    }
 
    /** Counts work done: trade points, System XP, and a line when the trade levels. */
@@ -122,7 +129,12 @@ public final class Work {
       if (before < MAX_LEVEL) {
          data.add("work." + trade.id(), trade.value * units);
       }
-      long xp = sideXp(player, xp(trade, units, data.level));
+      long xp = xp(trade, units, data.level);
+      if (trade == Trade.MINING) {
+         Sys.addXp(player, xp);
+      } else {
+         xp = sideXp(player, xp);
+      }
       int after = level(data, trade);
       if (after > before) {
          apply(player);
@@ -137,7 +149,7 @@ public final class Work {
 
    /** The most side-path XP a hunter of this level earns in one day. */
    public static long sideAllowance(int hunterLevel) {
-      return hunterLevel >= SIDE_LEVEL_CAP ? 0L : Math.round(Sys.xpForLevel(hunterLevel) * SIDE_DAILY_SHARE);
+      return Math.round(Sys.xpForLevel(hunterLevel) * SIDE_DAILY_SHARE);
    }
 
    /** Side-path XP already earned today ({@code now} is the game time). */
@@ -159,9 +171,9 @@ public final class Work {
       return paid;
    }
 
-   /** System XP for a trade with a villager: the villager's own XP for the trade, plus one, grown like work XP. */
+   /** System XP for a trade with a villager: the villager's own XP for the trade, plus one, as shares of a level. */
    public static long tradeXp(int villagerXp, int hunterLevel) {
-      return Math.round((1 + Math.max(0, villagerXp)) * (1.0 + Math.min(hunterLevel, Sys.SOFT_CAP) * 0.1));
+      return Math.max(1L, Math.round((1 + Math.max(0, villagerXp)) * SHARE_PER_TRADE_XP * Sys.xpForLevel(hunterLevel)));
    }
 
    /** Units of Smithing a piece of gear is worth: by its durability, or 1 for a Silent Gear part; 0 for anything else. */
@@ -314,9 +326,11 @@ public final class Work {
       }
    }
 
-   /** Which trade breaking this block is work for, or null. An ore that drops itself (Silk Touch) is not mined yet. */
+   /** Which trade breaking this block is work for, or null. An ore that drops itself (Silk Touch) is not mined yet; ancient debris always does. */
    static Trade tradeOf(BlockState state, Iterable<ItemStack> drops) {
-      if (state.is(Tags.Blocks.ORES)) {
+      if (state.is(Tags.Blocks.ORES_NETHERITE_SCRAP)) {
+         return Trade.MINING;
+      } else if (state.is(Tags.Blocks.ORES)) {
          for (ItemStack drop : drops) {
             if (drop.is(state.getBlock().asItem())) {
                return null;

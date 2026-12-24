@@ -195,3 +195,10 @@ A separate mod is to fix the centre of every world, whatever the seed; Solo Leve
 
 ## Raids: found dungeons and gates (owner and Claude, 2026-12-16; draft, nothing built)
 Ranked raids E to S in two kinds: the pack's existing dungeons graded, banded by distance and run through the System; and rare sealed gates of our own. **The design is docs/RAIDS.md.** It is a draft the owner called open to improvement. It belongs to the harmony stage, after the Hollow Crown's terrain and structures; found dungeons first, gates later. It replaces today's timed Gates (O13) when built.
+
+## Work pays like fighting (2026-12-24, Solo Leveling 2.55.0)
+The owner: "once the citadel is cleared I need to be able farm exp and mine for gear without feeling like a slog fest", then "Make the other things progress the same as combat exp and then make a level per 100 ores". This replaces S7's cap (half a level a day, nothing from level 100).
+
+- Work pays a share of the level the hunter is on, at any level: an ore 1% (100 ores a level), a catch 1.5%, a tamed animal 2.25%, a bred one 0.75%, a crop 0.5%, crafted or repaired gear 0.5% to 4% by its durability, a log or a smelted or cooked item 0.25%, a villager's trade 0.1% for each XP the villager gets and one more.
+- Mining has no daily limit: every ore pays once, a placed one never. All other work together pays at most one level a Minecraft day (20 minutes), about what gates and hunts bring in that time (the builder's number, `Work.SIDE_DAILY_SHARE`), so furnaces and farms are no free levels.
+- Ancient debris counts as an ore now, and so gets the bonus drops of the inner rings too.
