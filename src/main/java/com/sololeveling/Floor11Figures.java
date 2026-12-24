@@ -356,8 +356,10 @@ final class Floor11Figures {
          s.disc(v(q * 1.9, 7, 0), v(0, 0, 1), 1.6, 3.4, 5, Sculpt.BRASS);
          s.disc(v(q * 1.9, 7, 2.6), v(0, 0, 1), 2.1, 3, 6, Sculpt.OLDBRASS);
          s.disc(v(q * 1.9, 7, 4.2), v(0, 0, 1), 2.4, .8, 6, Sculpt.BRASS);
-         s.disc(v(q * 1.9, 7, 4.55), v(0, 0, 1), 1.7, .5, 5, LENS);
-         s.disc(v(q * 1.9, 7, 4.85), v(0, 0, 1), .7, .3, 4, SOOT);
+         s.disc(v(q * 1.9, 7, 4.55), v(0, 0, 1), 1.75, .5, 6, SHADOW);
+         // dark glass, and one cold light that slides over it
+         s.bar(v(q * 1.9 - 1.1, 7.2, 4.84), v(q * 1.9 - .2, 8.1, 4.84), v(1, -1, 0), .55, .12, LENS);
+         s.box(q * 1.9 + .5, 5.9, 4.78, q * 1.9 + .95, 6.3, 4.9, LENS);
          s.disc(v(q * 1.9, 7, -4.2), v(0, 0, 1), 1.7, .9, 5, Sculpt.BRASS);
          s.disc(v(q * 1.9, 7, -3), v(0, 0, 1), 1.4, .5, 5, Sculpt.GOLD);
       }
@@ -597,7 +599,7 @@ final class Floor11Figures {
             s.bone("shell" + ring, "root", v(0, ring * 7, 0));
             int n = 7 - ring / 2;
             for (int i = 0; i < n; i++) {
-               double a = Math.PI * 2 * (i + ring * .5) / n, c = Math.cos(a), q = Math.sin(a), r = 9.5 - ring * .5;
+               double a = Math.PI * 2 * (i + ring * .5) / n, c = Math.cos(a), q = Math.sin(a), r = 11.4 - ring * .8;
                // open in front, so that they are seen in it
                if (q > .5 && ring > 0) {
                   continue;

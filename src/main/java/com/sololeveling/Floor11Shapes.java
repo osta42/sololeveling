@@ -149,7 +149,9 @@ public final class Floor11Shapes {
             for (int i = 0; i < blocks.length; i++) {
                double h = hash(r, i, side + 5);
                s.shard(v(q + side * .02, 7.5, blocks[i] - 1 + h), v(q + side * .1, 6.8 - h * .5, blocks[i] - .9 + h), .16, FROST);
-               s.shard(v(q + side * .02, 3.5, blocks[i] + 1 - h), v(q + side * .08, 3.05 - h * .3, blocks[i] + .9 - h), .12, FROST);
+               if (h < .5) {
+                  s.shard(v(q + side * .02, 3.5, blocks[i] + 1 - h), v(q + side * .08, 3.05 - h * .3, blocks[i] + .9 - h), .12, FROST);
+               }
             }
          }
          for (double z : new double[] {z0 - .03, z1 + .03}) {
@@ -241,7 +243,7 @@ public final class Floor11Shapes {
                }
                double a = Math.toRadians(arc[w][0] + (arc[w][1] - arc[w][0]) * (i + .5 + .3 * (hash(row, i, w + 53) - .5)) / n), c = Math.cos(a), q = Math.sin(a);
                int seed = 4000 + w * 400 + row * 20 + i;
-               for (int lod = row < 3 ? 0 : 1; lod < 3; lod++) {
+               for (int lod = row < 2 ? 0 : 1; lod < 3; lod++) {
                   s.bone("h" + w + "_" + row / 3 + (lod == 0 ? "" : lod == 1 ? "m" : "f"), "root", null);
                   Floor11Figures.kept(s, c * r, Floor11Aisles.ROW[row], -46 - q * r, Math.toDegrees(Math.atan2(-c, q)), seed, lod);
                }
@@ -252,10 +254,10 @@ public final class Floor11Shapes {
 
    private static void shade(SculptProps s, double x, double y, double z, double roof) {
       s.limb(v(x, y + .3, z), v(x, roof, z), .07, IRON);
-      s.disc(v(x, y + .34, z), v(0, 1, 0), .2, .2, 5, OLDBRASS);
-      s.disc(v(x, y + .2, z), v(0, 1, 0), .5, .12, 7, ENAMEL);
-      s.disc(v(x, y + .1, z), v(0, 1, 0), .78, .1, 8, ENAMEL);
-      s.disc(v(x, y + .03, z), v(0, 1, 0), .3, .16, 5, TUBELIGHT);
+      s.disc(v(x, y + .34, z), v(0, 1, 0), .2, .2, 3, OLDBRASS);
+      s.disc(v(x, y + .2, z), v(0, 1, 0), .5, .12, 5, ENAMEL);
+      s.disc(v(x, y + .1, z), v(0, 1, 0), .78, .1, 6, ENAMEL);
+      s.disc(v(x, y + .03, z), v(0, 1, 0), .36, .2, 4, TUBELIGHT);
    }
 
    private static void overhead(SculptProps s) {
@@ -369,9 +371,10 @@ public final class Floor11Shapes {
          }
       }
       double hz = 44.53;
-      for (int i = 0; i < 9; i++) {
-         double a = Math.PI * 2 * i / 9, r = .55 + .2 * hash(i, 1, 68);
-         s.bar(v(1 + Math.cos(a) * r * .7, 1.7 + Math.sin(a) * r, hz), v(1 + Math.cos(a) * (r + .5), 1.7 + Math.sin(a) * (r + .5), hz), v(-Math.sin(a), Math.cos(a), 0), .34, .02, RIME);
+      for (int i = 0; i < 26; i++) {
+         // rime all round, in strokes, and the clear place in it
+         double a = Math.PI * 2 * i * .382, r = .5 + .045 * i + .1 * hash(i, 1, 68), w = .5 + .3 * hash(i, 2, 68), c = Math.cos(a), q = Math.sin(a);
+         s.bar(v(1 + c * r + q * w * .4, 1.7 + q * r - c * w * .4, hz), v(1 + c * r - q * w * .4, 1.7 + q * r + c * w * .4, hz), v(c, q, 0), .09 + .07 * hash(i, 3, 68), .012, i % 2 == 0 ? FROST : RIME);
       }
       for (int f = 0; f < 5; f++) {
          double a = Math.PI * (.25 + f * .125);
@@ -420,7 +423,7 @@ public final class Floor11Shapes {
             double e = i % 2 == 0 ? z1 : z0;
             s.limb(v(44.75, y, e), v(44.75, Math.min(y + 1.32, 15.6), e), .44, VERDI);
             s.disc(v(44.75, y, i % 2 == 0 ? z0 + 1 : z1 - 1), v(0, 0, 1), .32, .16, 5, OLDBRASS);
-            if (hash(p, i, 71) < .7) {
+            if (hash(p, i, 71) < .5) {
                double z = z0 + 1 + (z1 - z0 - 2) * hash(p, i, 72);
                feather(s, 44.5, y + .1, z, -1, 0, p * 20 + i);
                feather(s, 44.5, y - .1, z + 1.3, -1, 0, p * 20 + i + 7);
@@ -744,7 +747,7 @@ public final class Floor11Shapes {
          }
       }
       s.bone("rowfrost", "root", null);
-      for (int i = 0; i < 90; i++) {
+      for (int i = 0; i < 56; i++) {
          int row = i % 12;
          double a = Math.PI * hash(i, 1, 81), r = 19.8 + row, x = Math.cos(a) * r, z = -46 - Math.sin(a) * r, y = Floor11Aisles.ROW[row];
          s.shard(v(x, y - .1, z), v(x * .985, y - .7 - .6 * hash(i, 2, 81), z), .2, FROST);
@@ -882,9 +885,9 @@ public final class Floor11Shapes {
             s.bar(v(q * 1.35, .3, e * 1.55), v(q * 1.35, .66, e * 1.5), v(1, 0, 0), .34, .1, IRON);
          }
          // two straps over the block, buckled
-         s.box(q * .95 - .13, .98, 1.5, q * .95 + .13, 4.03, 1.56, Sculpt.LEATHER);
-         s.box(q * .95 - .13, .98, -1.56, q * .95 + .13, 4.03, -1.5, Sculpt.LEATHER);
-         s.box(q * .95 - .13, 4, -1.56, q * .95 + .13, 4.06, 1.56, Sculpt.LEATHER);
+         s.box(q * .95 - .08, .98, 1.5, q * .95 + .08, 4.03, 1.56, Sculpt.LEATHER);
+         s.box(q * .95 - .08, .98, -1.56, q * .95 + .08, 4.03, -1.5, Sculpt.LEATHER);
+         s.box(q * .95 - .08, 4, -1.56, q * .95 + .08, 4.06, 1.56, Sculpt.LEATHER);
          s.box(q * .95 - .2, 1.7, 1.52, q * .95 + .2, 2.05, 1.62, BRASS);
          s.limb(v(q * 1.3, .9, -2.1), v(q * 1.3, 2.1, -2.7), .1, BRASS);
       }

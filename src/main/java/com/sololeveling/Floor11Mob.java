@@ -99,11 +99,14 @@ public abstract class Floor11Mob extends FloorMob {
       // nobody stays where no hunter can come: pushed into ice, or left on a shelf
       if (this.tickCount % 20 == 0 && !this.asleep() && this.cold() != null && this.isAlive() && this.grounded()) {
          int x = (int)Math.round(this.fx()), z = (int)Math.round(this.fz());
-         boolean lost = !this.cold().grid.free(x, z) || Math.abs(this.stage.y(this.getY())) > 1.2;
+         ServerPlayer hunter = this.nearest();
+         double hx = hunter == null ? 0 : this.stage.x(hunter.getX()), hz = hunter == null ? 0 : this.stage.z(hunter.getZ());
+         boolean lost = hunter != null && (this.cold().grid.cut(x, z, hunter, hx, hz) || Math.abs(this.stage.y(this.getY())) > 1.2);
          this.lost = lost ? this.lost + 1 : 0;
          if (this.lost > 4) {
-            int[] to = this.cold().grid.nearest(x, z, this.wide(), null);
+            int[] to = this.cold().grid.back(x, z, this.wide(), hunter, hx, hz);
             if (to == null) {
+               // nothing near: beside the trolley, where everyone can come
                to = new int[] {0, 20};
             }
             Vec3 at = this.stage.world(to[0], 0, to[1]);

@@ -129,6 +129,13 @@ public final class Floor11Aisles {
       return 32 + (int)Math.round(6 * Math.sqrt(Math.max(0, 1 - d * d / (34.6 * 34.6))));
    }
 
+   static final int ROWLIGHT = 13;
+
+   /** Here in a row stands one of its lights. */
+   static boolean lit(int x, int z) {
+      return Math.floorMod(x * 5 + z * 3, 6) == 0;
+   }
+
    /** The stairs that part the rows into four wedges. */
    static boolean stair(int x, int z) {
       double d = Math.hypot(x, z + 46), a = Math.toDegrees(Math.atan2(-(z + 46), x));
@@ -208,7 +215,7 @@ public final class Floor11Aisles {
       if (y < 2) {
          return y == 1 && Math.floorMod(u, 8) == 4 ? Blocks.CHISELED_DEEPSLATE : Blocks.SMOOTH_BASALT;
       }
-      double frost = Sculpt.hash(u, y, seed), high = y > 10 ? 0.16 : 0.03;
+      double frost = Sculpt.hash(u, y, seed), high = y > 10 ? 0.07 : 0.02;
       if (frost < high) {
          return frost < high * 0.6 ? Blocks.SNOW_BLOCK : Blocks.PACKED_ICE;
       }
@@ -496,13 +503,13 @@ public final class Floor11Aisles {
             if (j >= 1 && j <= 12) {
                // the floor under those of the row before it
                c.set(x, ROW[j - 1] - 1, z, Blocks.POLISHED_DEEPSLATE);
-               if (Math.floorMod(x * 5 + z * 3, 7) == 0) {
-                  c.set(x, ROW[j - 1] + 1, z, light(9));
+               if (lit(x, z)) {
+                  c.set(x, ROW[j - 1] + 1, z, light(ROWLIGHT));
                }
             }
             if (j >= 2 && j <= 13) {
                for (int y = ROW[j - 2]; y < ROW[j - 1] - (j <= 12 ? 1 : 0); y++) {
-                  c.set(x, y, z, Blocks.POLISHED_DEEPSLATE);
+                  c.set(x, y, z, Sculpt.hash(x, y, z) < 0.07 ? Blocks.SNOW_BLOCK : Blocks.PACKED_ICE);
                }
             }
             if (j >= 12) {
@@ -515,7 +522,7 @@ public final class Floor11Aisles {
          c.set(x, 1, -41, light(10));
       }
       for (int[] p : new int[][] {{0, -48}, {-9, -50}, {9, -50}, {0, -58}, {-26, -42}, {26, -42}, {0, -44}, {-14, -45}, {14, -45}}) {
-         c.set(p[0], 6, p[1], light(11));
+         c.set(p[0], 6, p[1], light(13));
       }
       for (int i = 0; i < 9; i++) {
          double a = Math.PI * (i + 0.5) / 9;
@@ -560,12 +567,12 @@ public final class Floor11Aisles {
                      int x = run.x + side;
                      double h = Sculpt.hash(x, y, z);
                      if (run.clear || sleeper && side == run.face) {
-                        boolean milky = !sleeper && z != zc && h < 0.09;
+                        boolean milky = !sleeper && z != zc && h < 0.05;
                         c.set(x, y, z, milky ? FloorBlocks.PALE_ICE.get().defaultBlockState() : ice());
                      } else if (pane && side == run.face && z == zc && y < y0 + 2) {
                         c.set(x, y, z, FloorBlocks.PALE_ICE.get());
                      } else {
-                        c.set(x, y, z, h < 0.55 ? Blocks.PACKED_ICE : Blocks.SNOW_BLOCK);
+                        c.set(x, y, z, h < 0.84 ? Blocks.PACKED_ICE : Blocks.SNOW_BLOCK);
                      }
                   }
                   boolean outer = z < zc && (i == 0 || missing(run.x, zc - 3, storey)) || z > zc && (i == blocks.length - 1 || missing(run.x, zc + 3, storey));
@@ -584,9 +591,9 @@ public final class Floor11Aisles {
                      c.fill(run.x, 0, z, run.x, 2, z, ice());
                   }
                }
-               c.set(run.x, 2, zc + 1, light(12));
+               c.set(run.x, 2, zc + 1, light(14));
             } else if (run.clear && (i + storey) % 2 == 0 || pane) {
-               c.set(run.x, y0 + 2, zc, light(12));
+               c.set(run.x, y0 + 2, zc, light(14));
             }
          }
       }
@@ -604,7 +611,7 @@ public final class Floor11Aisles {
             c.set(x, 3, z, Blocks.WAXED_OXIDIZED_CUT_COPPER_SLAB);
          }
       }
-      c.set(cell.x, 2, cell.z, light(12));
+      c.set(cell.x, 2, cell.z, light(14));
    }
 
    private static void crossing(FloorCanvas c) {
@@ -641,19 +648,19 @@ public final class Floor11Aisles {
          for (int z = -34; z <= 57; z += 9) {
             for (int y : new int[] {1, 5}) {
                if (c.empty(x, y, z)) {
-                  c.set(x, y, z, light(10));
+                  c.set(x, y, z, light(12));
                }
             }
          }
          for (int z : new int[] {-20, 2, 13, 25, 56}) {
             if (c.empty(x, 6, z)) {
-               c.set(x, 6, z, light(9));
+               c.set(x, 6, z, light(11));
             }
          }
       }
       for (int z = -36; z <= 74; z += 5) {
          if (c.empty(47, 4, z)) {
-            c.set(47, 4, z, light(9));
+            c.set(47, 4, z, light(11));
          }
       }
       // high up, so that the roofs are seen
@@ -661,7 +668,7 @@ public final class Floor11Aisles {
          for (int x : new int[] {0, -30, 30, -20, 20}) {
             int y = Math.abs(x) < 14 || z > 3 && z < 23 ? 20 : 12;
             if (c.empty(x, y, z)) {
-               c.set(x, y, z, light(8));
+               c.set(x, y, z, light(10));
             }
          }
       }
@@ -885,6 +892,17 @@ public final class Floor11Aisles {
             }
          }
          return to;
+      }
+
+      /** No way leads from here to this hunter: in the ice, or shut in a rack. */
+      boolean cut(int x, int z, ServerPlayer hunter, double hx, double hz) {
+         int i = at(x, z);
+         return i < 0 || this.field(hunter, hx, hz, 0).steps[i] >= FAR;
+      }
+
+      /** The nearest place from which this hunter can be walked to, or null. */
+      int[] back(int x, int z, boolean wide, ServerPlayer hunter, double hx, double hz) {
+         return this.nearest(x, z, wide, this.field(hunter, hx, hz, wide ? 2 : 0).steps);
       }
 
       int[] nearest(int cx, int cz, boolean wide, int[] steps) {

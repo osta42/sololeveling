@@ -314,7 +314,7 @@ public final class Floor11Crowd {
          }
          this.face(hunter.getX(), hunter.getZ(), 16.0F);
          double x = this.fx(), z = this.fz(), hx = this.stage.x(hunter.getX()), hz = this.stage.z(hunter.getZ()), hy = this.stage.y(hunter.getY()), haste = cold.haste(this, hunter);
-         boolean over = cold.grid.free((int)Math.round(x), (int)Math.round(z)), open = cold.grid.clear(x, z, hx, hz, 0.35);
+         boolean over = !cold.grid.cut((int)Math.round(x), (int)Math.round(z), hunter, hx, hz), open = cold.grid.clear(x, z, hx, hz, 0.35);
          double sway = Math.sin((this.tickCount + this.getId() * 37) * 0.07);
          if (open && over) {
             // round them, out of reach; low for a while after it has struck
@@ -332,7 +332,7 @@ public final class Floor11Crowd {
             boolean up = y > 8.3;
             this.fly(up ? hx : x, 9.2 + sway * 0.4, up ? hz : z, 0.3 * haste);
          } else if (!over) {
-            int[] near = cold.grid.nearest((int)Math.round(x), (int)Math.round(z), false, null);
+            int[] near = cold.grid.back((int)Math.round(x), (int)Math.round(z), false, hunter, hx, hz);
             if (near != null) {
                this.fly(near[0], this.high() > 7.6 ? 9.0 : 2.3, near[1], 0.26);
             }

@@ -68,7 +68,7 @@ public final class Floor11 extends FloorPlan {
    public double reach(String shape) {
       return switch (shape) {
          case "trolley", "draught", "tongs" -> 32;
-         case "strip" -> 16;
+         case "strip", "rack_long", "rack_short" -> 16;
          default -> 10;
       };
    }
@@ -300,8 +300,8 @@ public final class Floor11 extends FloorPlan {
          for (int x = -34; x <= 34; x++) {
             for (int z = -80; z <= -46; z++) {
                double d = Floor11Aisles.round(x, z);
-               if (d >= 20 && d < 34.5 && (int)(d - 20) == row + 1 && !Floor11Aisles.stair(x, z) && Math.floorMod(x * 5 + z * 3, 7) == 0) {
-                  this.put(x, Floor11Aisles.ROW[row] + 1, z, on ? Floor11Aisles.light(9) : air());
+               if (d >= 20 && d < 34.5 && (int)(d - 20) == row + 1 && !Floor11Aisles.stair(x, z) && Floor11Aisles.lit(x, z)) {
+                  this.put(x, Floor11Aisles.ROW[row] + 1, z, on ? Floor11Aisles.light(Floor11Aisles.ROWLIGHT) : air());
                }
             }
          }
