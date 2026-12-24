@@ -16,7 +16,7 @@ final class WasteGround {
    static {
       BEDS[Waste.DUNES] = new int[] {Mat.TUFF, Mat.TUFF, Mat.ANDESITE, Mat.STONE, Mat.TUFF, Mat.ANDESITE};
       BEDS[Waste.RIDGES] = new int[] {Mat.BLACKSTONE, Mat.SMOOTH_BASALT, Mat.DEEPSLATE, Mat.DEEPSLATE, Mat.TUFF, Mat.COBBLED_DEEPSLATE, Mat.BLACKSTONE, Mat.DEEPSLATE, Mat.SMOOTH_BASALT};
-      BEDS[Waste.CHANNELS] = new int[] {Mat.TUFF, Mat.GRAY_TERRACOTTA, Mat.STONE, Mat.TUFF, Mat.COARSE, Mat.ANDESITE, Mat.GRAY_TERRACOTTA, Mat.TUFF, Mat.BROWN_TERRACOTTA};
+      BEDS[Waste.CHANNELS] = new int[] {Mat.TUFF, Mat.DRIPSTONE, Mat.STONE, Mat.TUFF, Mat.DRIPSTONE, Mat.ANDESITE, Mat.TUFF, Mat.DRIPSTONE, Mat.BROWN_TERRACOTTA};
       BEDS[Waste.CRATERS] = new int[] {Mat.SMOOTH_BASALT, Mat.COBBLED_DEEPSLATE, Mat.BLACKSTONE, Mat.TUFF, Mat.SMOOTH_BASALT, Mat.COBBLED_DEEPSLATE};
       BEDS[Waste.FLATS] = new int[] {Mat.TUFF, Mat.ANDESITE, Mat.TUFF, Mat.DEEPSLATE};
       BEDS[Waste.BURIED] = new int[] {Mat.STONE, Mat.TUFF, Mat.ANDESITE, Mat.TUFF, Mat.COBBLE};
@@ -55,7 +55,7 @@ final class WasteGround {
       // the forest's dead earth creeps out over the first of the ash
       double foot = 1 - Terrain.smooth(Region.RANGE_OUTER + 20, Region.RANGE_OUTER + 240, r);
       if (foot > 0 && Terrain.noise(x / 14.0, z / 14.0, 154) + 0.4 * Terrain.noise(x / 4.0, z / 4.0, 164) < foot * 1.5 - 0.95) {
-         mat = Terrain.noise(x / 6.0, z / 6.0, 1804) > 0.1 ? Mat.CINDER : Mat.COARSE;
+         mat = Terrain.noise(x / 6.0, z / 6.0, 1804) > -0.12 ? Mat.CINDER : Mat.COARSE;
       }
       s.set(x, top, z, mat);
       if (u < 0.003 && land != Waste.FLATS && (mat == Mat.ASH || mat == Mat.CINDER || mat == Mat.COARSE)) {
@@ -153,12 +153,12 @@ final class WasteGround {
       double bank = WasteLand.bank(s.x, s.z), floor = WasteLand.floor(s.x, s.z), hard = WasteLand.hard(s.x, s.z);
       double ribbon = Terrain.noise(s.x / 19.0 + 0.7 * Terrain.noise(s.x / 50.0, s.z / 50.0, 1840), s.z / 19.0, 1841);
       if (floor + 0.3 * s.patch > 0.5) {
-         return ribbon > 0.3 ? Mat.COARSE : ribbon < -0.42 ? Mat.TUFF : Math.abs(ribbon) < 0.05 ? Mat.CINDER : Mat.GRAVEL;
+         return ribbon > 0.46 ? Mat.COARSE : ribbon > 0.27 ? Mat.DRIPSTONE : ribbon < -0.42 ? Mat.TUFF : Math.abs(ribbon) < 0.05 ? Mat.CINDER : Mat.GRAVEL;
       }
       if (hard > 0.3 || bank + 0.8 * s.slope + 0.4 * s.patch > 0.75) {
          return bed(Waste.CHANNELS, s.top, s.tilt);
       }
-      return bank > 0.12 ? (s.patch > 0 ? Mat.COARSE : Mat.GRAVEL) : s.patch > 0.52 ? Mat.GRAVEL : s.patch < -0.55 ? Mat.TUFF : Mat.ASH;
+      return bank > 0.12 ? (s.patch > 0 ? Mat.DRIPSTONE : Mat.GRAVEL) : s.patch > 0.52 ? Mat.GRAVEL : s.patch < -0.55 ? Mat.TUFF : Mat.ASH;
    }
 
    /** Cinder and shattered rock on the rims, and in each bowl a deposit of its own. */
@@ -167,7 +167,7 @@ final class WasteGround {
       if (bowl + 0.25 * s.patch > 0.52) {
          double kind = Terrain.noise((s.x + 0.6 * s.z) / 560, (s.z - 0.6 * s.x) / 560, 1850) - 0.03, grain = Terrain.noise(s.x / 7.0, s.z / 7.0, 1851);
          return kind > 0.22 ? (grain > 0.2 ? Mat.SMOOTH_BASALT : Mat.SOOT) : kind > 0 ? (grain > 0.28 ? Mat.BONE : Mat.PALE_ASH)
-               : kind > -0.22 ? (grain > 0 ? Mat.BLACKSTONE : Mat.SMOOTH_BASALT) : grain > 0.25 ? Mat.BROWN_TERRACOTTA : Mat.COARSE;
+               : kind > -0.22 ? (grain > 0 ? Mat.BLACKSTONE : Mat.SMOOTH_BASALT) : grain > 0.25 ? Mat.COARSE : Mat.DRIPSTONE;
       }
       double shattered = rim + 0.7 * s.slope + 0.5 * s.patch;
       if (shattered > 0.85) {
@@ -242,7 +242,7 @@ final class WasteGround {
             return Mat.GRAVEL; // the lanes
          }
       }
-      return mound + 0.6 * s.patch > 0.72 ? Mat.PALE_ASH : s.patch > 0.55 ? Mat.COARSE : s.patch < -0.55 ? Mat.CINDER : Mat.ASH;
+      return mound + 0.6 * s.patch > 0.72 ? Mat.PALE_ASH : s.patch > 0.62 ? Mat.COARSE : s.patch > 0.5 ? Mat.DRIPSTONE : s.patch < -0.55 ? Mat.CINDER : Mat.ASH;
    }
 
    // ---- loose ash ----

@@ -84,6 +84,8 @@ public final class Mat {
 
    // the bleached ash of the crests and the flats' crust, whole and loose (AshLayers)
    public static final int PALE_ASH = def("hollow_crown:pale_ash", PLAIN, 0xC3BFB3), PALE_ASH_LAYERS = def("hollow_crown:pale_ash_layer", SNOW_LAYER, 0xC3BFB3);
+   /** Dry brown sediment. */
+   public static final int DRIPSTONE = def("dripstone_block", PLAIN, 0x866B5C);
 
    public static final int COUNT = count;
    /** Pillar variants. */

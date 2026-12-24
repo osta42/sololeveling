@@ -170,6 +170,7 @@ public final class Land {
       if (crack < 0.03 && Terrain.fbm(x / 95.0, z / 95.0, 156, 2) > 0.05) {
          return Mat.CINDER;
       }
-      return n > 0.42 ? Mat.GRAVEL : n > 0.3 ? Mat.CINDER : n < -0.45 ? Mat.TUFF : Mat.ASH;
+      double dark = Terrain.noise(x / 34.0 + 0.5 * n, z / 15.0, 1890) + 0.24 * Terrain.noise(x / 5.3, z / 5.3, 1891);
+      return dark > 0.52 ? Mat.CINDER : n > 0.42 ? Mat.GRAVEL : n < -0.45 ? Mat.TUFF : Mat.ASH;
    }
 }

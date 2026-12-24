@@ -1,6 +1,6 @@
 # ash-ground: the Greywaste's ground
 
-Code: `WasteGround.java` (what lies on each column), `AshLayers.java` (the blocks), `Land.ash` (plain ash by the fog and the forest). `Land.waste` is gone. Pictures: `docs/shots/hollow-crown/outer-lands/ash-ground/`.
+Code: `WasteGround.java` (what lies on each column), `AshLayers.java` (the blocks), `Land.ash` (plain ash by the fog and the forest). `Land.waste` is gone. Pictures, one a land: `docs/shots/hollow-crown/outer-lands/ash-ground/`, drawn by `tools/GroundView.java` on `ash-land`'s final relief, ground only (no trees, places or roads' extras).
 
 **It needs `ash-land`'s branch to compile** (`WasteLand.crest`, `spine`, `floor` ...). Merge that one first, or both in one go.
 
@@ -10,7 +10,7 @@ Every colour comes in streaks drawn out along `ash-land`'s wind, in beds of rock
 |---|---|---|
 | Dunes | Grey ash combed by the wind, bleached pale on the crests; tuff, andesite and gravel in the hollows between | `dunes` |
 | Ridges | Bare blackstone, basalt, deepslate and tuff in tilted beds, broken rock at their foot, hard dark cinder with soot around, ash only in the lee | `ridges` |
-| Channels | Gravel floors with ribbons of brown earth, tuff and cinder; banks in bands of tuff, clay-pink, stone and dark brown; thin grey ash above | `channels` |
+| Channels | Gravel floors with ribbons of brown earth, tuff and cinder; banks in bands of tuff, dry brown dripstone, stone and dark brown; thin grey ash above | `channels` |
 | Craters | Cinder and shattered rock on the rims; in each bowl one of four deposits: soot and basalt, bone and pale ash, blackstone and basalt, brown earth | `craters` |
 | Flats | Pale crust split into great plates, in places again into small ones, some plates worn to rock, some cracks filled by drifts | `flats` |
 | Buried | The town's own street plan worn level with the ground: wall lines of stone brick, floors of cobble and gravel, lanes; pale caps on the hummocks | `buried` |
@@ -28,16 +28,17 @@ A face two blocks high or more shows the beds of its land (`BEDS`), and so does 
 
 ## Choices made for the owner
 - A third, bleached ash. With only two greys the crests and the crust did not stand out.
-- Brown only in channels, some craters and a little on buried land.
+- Brown only in channels, some craters, at the forest's foot and a little on buried land; mostly dripstone, because coarse dirt in quantity looked orange.
 - The town's streets show from above and are only felt on foot: everything is worn level, walls are for the ruins sessions.
 - Dead bushes stay rare (3 in 1,000 columns), none on the flats.
 
 ## Checked
 - `tools/GroundCheck.java` (no game, seconds) on 160 by 160 blocks of each land: patches under four blocks make up 0.3 to 2.0 percent of the ground; the longest straight step with level ground on both sides is 6 to 11 blocks, 19 in the channels.
-- Time, this thread's own, old ground against new on the same relief, taking turns: 0.5 to 0.9 ms a chunk before, 0.5 to 1.1 now. The clock ticks in 0.16, so no difference can be told.
-- `tools/render-waste.sh`: like `render-valley.sh`, with the mod's own blocks in their own textures and less glare.
+- Time, this thread's own, old ground against new on the same relief, taking turns: 0.5 to 0.9 ms a chunk before, 0.3 to 1.1 now. The clock ticks in 0.16, so no difference can be told.
+- `tools/GroundView.java`: the ground with the game's textures, seconds a view, little memory, no slot. `tools/render-waste.sh`: like `render-valley.sh` (trees and places too), with the mod's own blocks in their own textures and less glare. It drew the second version; the last version waited too long for a slot.
+- At the fog wall one line of a whole block can still show in the last 26 blocks, inside the fog, where nothing lies loose.
 
-**Not checked: the game itself.** Game tests were on hold (the owner was playing). The block behaviour above is therefore written and compiled but not tried. A ready test lies in the sessions' shared notes, `ash-ground-AshTry.java.txt`: put it in the source folder as `AshTry.java`, add `NeoForge.EVENT_BUS.addListener(AshTry::run);` after `AshLayers.init(modBus);`, start any world and read the `[ash try]` lines. Take it out again afterwards.
+**Not checked: the game itself.** Game tests were on hold (the owner was playing). The block behaviour above is therefore written and compiled but not tried, and the models and drops only checked as valid files. A ready test lies in the sessions' shared notes, `ash-ground-AshTry.java.txt`: put it in the source folder as `AshTry.java`, add `NeoForge.EVENT_BUS.addListener(AshTry::run);` after `AshLayers.init(modBus);`, start any world and read the `[ash try]` lines. Take it out again afterwards.
 
 ## For the lead
 - Merge `ash-land` first (above).
