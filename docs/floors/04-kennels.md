@@ -254,3 +254,4 @@ Code: `Floor04` (the hall in blocks, views), `Floor04Ground` (all measures), `Fl
 8. **With several hunters** the groups still come on the side the first hunter took. The split over both arcs is not built.
 9. **Left out:** the rose edge on the screen at the great cage (the fog there turns rose instead), heat haze, flies round the wheel, and the wheel's creak at each eighth of a turn (it creaks every 11 s).
 10. **Eyes far down both arcs** at second 9 of the moment are the two Shorn of group 3 themselves.
+11. **Hunting Ground** keeps its name in the menu, with this floor's own line. The family's general speed is not laid here; only the faster run of a beast nobody looks at (a fifth faster).

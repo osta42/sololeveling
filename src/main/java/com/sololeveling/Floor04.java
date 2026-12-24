@@ -49,6 +49,18 @@ public final class Floor04 extends FloorPlan {
       return -7;
    }
 
+   /** Hunting Ground, reshaped: only a beast that no hunter looks at runs faster ({@link Floor04Beasts.Beast#go}). */
+   @Override
+   public boolean ownTwist() {
+      return true;
+   }
+
+   /** The chains that loads and wheel hang by go up to the vault. */
+   @Override
+   public double reach(String shape) {
+      return shape.equals("load") || shape.equals("wheel") ? 32.0 : super.reach(shape);
+   }
+
    // ---------------------------------------------------------------- the blocks
 
    private static final BlockState GRATE = Blocks.WAXED_OXIDIZED_COPPER_GRATE.defaultBlockState();
