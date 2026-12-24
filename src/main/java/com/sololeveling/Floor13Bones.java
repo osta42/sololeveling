@@ -762,7 +762,7 @@ final class Floor13Bones {
    private static void eye(SculptProps s) {
       for (int k = -1; k <= 1; k += 2) {
          String n = k < 0 ? "W" : "E";
-         double[] out = {k * LOOKS[0], LOOKS[1], LOOKS[2]}, c = off(new double[] {k * SOCKET[0], SOCKET[1], SOCKET[2]}, out, -2.2);
+         double[] out = {k * LOOKS[0], LOOKS[1], LOOKS[2]}, c = off(new double[] {k * SOCKET[0], SOCKET[1], SOCKET[2]}, out, -.9);
          double[] x = Sculpt.norm(Sculpt.cross(new double[] {0, 1, 0}, out)), u = Sculpt.cross(out, x);
          s.bone("eye" + n, "root", c);
          s.disc(c, out, 2.5, .5, 9, DEEPMARROW);

@@ -20,7 +20,7 @@ public final class Floor13Works {
    // ---------------------------------------------------------------- the row of lamps
 
    /** A lamp of the row: where its flame is, the light it gives, and when it catches, in ticks after the moment begins. */
-   record Light(double x, double y, double z, int level, int when, int kind) {
+   public record Light(double x, double y, double z, int level, int when, int kind) {
    }
 
    static final int NECK = 0, BACK = 1, RIB = 2, FOOTLAMP = 3, STAND = 4;
@@ -30,7 +30,7 @@ public final class Floor13Works {
       return 88 + pair * 7;
    }
 
-   static final List<Light> ROW = row();
+   public static final List<Light> ROW = row();
 
    private static List<Light> row() {
       List<Light> all = new ArrayList<>();
@@ -86,7 +86,7 @@ public final class Floor13Works {
          s.bone("row" + n, "root", null);
          fitting(s, l);
          s.bone("fire" + n++, "root", new double[] {l.x, l.y, l.z});
-         Floor13Bones.flame(s, new double[] {l.x, l.y, l.z}, l.kind == NECK || l.kind == BACK ? 2 : 1.4);
+         Floor13Bones.flame(s, new double[] {l.x, l.y, l.z}, l.kind == NECK || l.kind == BACK ? 3 : 2);
       }
       for (int i = 0; i < ALWAYS.length; i++) {
          s.bone("stand" + i, "root", null);
@@ -358,7 +358,7 @@ public final class Floor13Works {
    }
 
    /** The lengths of tube a slug runs through, each with when it enters, of a beat of 40 ticks: from, to, start, end. */
-   static final double[][] RUNS = {{17.5, -4.6, -22, 17.5, -4.6, -42.4, 0, 3.4}, {-17.5, -4.6, -21.6, -17.5, -4.6, -42.4, 0, 3.5}, {17.4, -9.75, -43, -7.2, -9.75, -43, 0, 4.1}};
+   public static final double[][] RUNS = {{17.5, -4.6, -22, 17.5, -4.6, -42.4, 0, 3.4}, {-17.5, -4.6, -21.6, -17.5, -4.6, -42.4, 0, 3.5}, {17.4, -9.75, -43, -7.2, -9.75, -43, 0, 4.1}};
    /** The taps: the rib's pair and side. */
    static final int[][] TAPS = {{1, 1}, {2, 1}, {6, 1}, {1, -1}, {3, -1}, {4, -1}};
 
@@ -829,7 +829,7 @@ public final class Floor13Works {
       for (int k = 0; k < 7; k++) {
          int px = bx + (k == 1 ? 1 : k == 2 ? -1 : 0), py = by + (k == 5 ? 1 : k == 6 ? -1 : 0), pz = bz + (k == 3 ? 1 : k == 4 ? -1 : 0);
          if (c.empty(px, py, pz)) {
-            c.set(px, py, pz, Floor13Ground.light(row == null ? level : 1));
+            c.set(px, py, pz, Floor13Ground.light(row == null ? level : Floor13Ground.DARK));
             if (row != null) {
                row.add(new Floor13Ground.Lamp(px, py, pz, level, when));
             }

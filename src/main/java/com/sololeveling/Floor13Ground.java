@@ -26,6 +26,8 @@ public final class Floor13Ground {
    static final double NONE = -100;
    /** How high the gallery and the arm road's end lie. */
    static final int GALLERY = 14;
+   /** What the lights that wait give until then. */
+   static final int DARK = 2;
    /** The road up the arm: x, z and the height of feet. */
    static final double[][] ROAD = {{-37.5, 48.5, 0}, {-43.8, 41.5, 1.6}, {-49.4, 34, 3.2}, {-51.4, 29, 3.8}, {-52.8, 21, 5.9}, {-54.6, 8, 9}, {-55.8, -3, 11.9}, {-55.2, -8.6, 13.2}, {-50.5, -10.6, 14}, {-43, -10.6, 14}};
 
@@ -466,7 +468,7 @@ public final class Floor13Ground {
          return;
       }
       boolean waits = z < 9 && x > -46;
-      c.set(x, y, z, light(waits ? 3 : level));
+      c.set(x, y, z, light(waits ? DARK : level));
       if (waits) {
          row.add(new Lamp(x, y, z, level, when(z)));
       }
