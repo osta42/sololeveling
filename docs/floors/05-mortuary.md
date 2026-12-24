@@ -1,6 +1,6 @@
 # Floor 5: The Mortuary
 
-Undead, elite floor, level 122. 100 x 100 x 60 blocks. Elite: the Mortician. Planned 2026-12-24; nothing built. Everything here is Claude's default, for the owner to change (section 11).
+Undead, elite floor, level 122. 100 x 100 x 60 blocks. Elite: the Mortician. Planned and built 2026-12-24; not yet seen in the game. Section 12 says how the building differs from this plan. Everything here is Claude's default, for the owner to change (section 11).
 
 Drawing: `05-mortuary.png` (from `05-mortuary.svg`).
 
@@ -284,3 +284,27 @@ The camera is never taken from the hunter. If no hunter looks north, the slide o
 11. **The car comes down to the bottom after the win**, so nobody walks back up.
 12. **The upper walk holds no monster and no treasure**, only the king's drawer and the view.
 13. **The end is quiet:** the Mortician files themself.
+
+## 12. As built (2026-12-24)
+Files: `Floor05` (plan, blocks, views, events), `Floor05Tower` (all measures and blocks, plain Java), `Floor05Shapes` (carving), `Floor05Room` (drawers, tags, cells, falls, gate, cabinet), `Floor05Dead` (garrison), `Floor05Mortician`, `client/Floor05Art`. 73,972 blocks; the drawer wall and all fittings are one shape of about 12,300 boxes in some 400 bones.
+
+**Left out**
+- *The car coming down after the win.* The base has no place for it yet (`Ride`, `Floors.deepen`). Until then the lower gate opens after the win, and whoever steps into it stands on the landing again, before the car.
+- *Music*, and the lamp growing brighter once the Hush is lifted.
+- In phase two no drawer front catches a shot from above: a clang and sparks say that it did a quarter.
+
+**Different from the plan**
+- Rake's two blows are 12 ticks apart, not 8: the game lets nobody be hurt twice within 10 ticks. A parry of the first still loses the second.
+- The cabinet stands exactly where it is set down, however far from the middle that is.
+- Set down holds them about 3 seconds, and the 25% more ends if a stagger frees them sooner.
+- Slip takes them into the wall at an hour's middle, never at 12, where the porters' door is near.
+- Hunters above when the fight begins have 5 seconds, on the landing 10, and are then pushed over the rail. Whoever is still above 2 seconds later is set down at the ramp's foot for the same 15%.
+- A hunter who has been on the washing floor and goes back into the porters' passage is set before its door again.
+- The floor has rings and one cross of dark joints; joints at every hour looked untidy.
+- The garrison's places, as degrees clockwise from the south: 62 and 66, 130 and 140, 202 and 212 on the walk; 310 and 318 on the floor.
+
+**Being shut in a drawer always ends:** after 100 ticks, 6 blows inside or 2 outside; when the Mortician falls, the floor is won, or the hunter dies, leaves or logs out. Should all of that fail, a look every second lets out anyone lying in a cell no fight is keeping shut.
+
+**The tag for floors 8, 11 and 14:** `Floor05.toeTag(s, x, y, z, size, number, mark)` with `Floor05.PLANTED`, `FROZEN`, `BURNED` or `KEPT`. It hangs from the point given, faces +z, and `size` is its height in the shape's units.
+
+**Checked without the game:** both ways down lead to the slab, each alone; the shut gate closes the walk; the car's place is free; all nine stand in free air within reach; every cell is closed on six sides; most poses of each figure were looked at as drawings. **Not checked:** anything that needs the game: the fight itself, frame rate, light with and without shaders, sound, two or more hunters.
