@@ -71,7 +71,7 @@ final class DeepRender {
             stack.scale(s, s, s);
             // never quite black: his own lights are on him
             int seen = LightTexture.pack(Math.max(LightTexture.block(light), 7), LightTexture.sky(light));
-            DeepArt.draw(shape, p, stack, buffers, seen, LivingEntityRenderer.getOverlayCoords(boss, 0.0F));
+            DeepArt.drawKept(shape, p, stack, buffers, seen, LivingEntityRenderer.getOverlayCoords(boss, 0.0F));
             stack.popPose();
          }
          super.render(boss, yaw, partial, stack, buffers, light);
@@ -463,7 +463,11 @@ final class DeepRender {
             }
          }
          boolean hall = prop.kind() <= HallProp.VOID;
-         DeepArt.draw(shape, p, stack, buffers, hall ? this.lights(prop, shape) : (x, y, z, part) -> light, OverlayTexture.NO_OVERLAY, hall);
+         if (hall) {
+            DeepArt.draw(shape, p, stack, buffers, this.lights(prop, shape), OverlayTexture.NO_OVERLAY, true);
+         } else {
+            DeepArt.drawKept(shape, p, stack, buffers, light, OverlayTexture.NO_OVERLAY);
+         }
          stack.popPose();
       }
 

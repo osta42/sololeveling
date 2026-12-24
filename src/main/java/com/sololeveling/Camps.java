@@ -69,6 +69,8 @@ public final class Camps {
    private static final org.slf4j.Logger LOG = com.mojang.logging.LogUtils.getLogger();
    /** The safe radius round a held camp (locked 2026-12-17). */
    public static final int RADIUS = 48;
+   /** Blocks from its centre the largest camp is built out to. */
+   private static final int REACH = 32;
    /** The kind of {@link Net.Prompt} that asks a hunter to clear a camp. */
    public static final int PROMPT_CAMP = 4; // prompt kinds share one number space with Party.PROMPT_READY (1), PROMPT_SUMMON (2), PROMPT_FLOOR (3)
    /** PLACEHOLDERS the owner has not chosen. How long the question stays up. */
@@ -822,6 +824,18 @@ public final class Camps {
       moveCorpses(level);
    }
 
+   /** Whether all the land a camp is built on is loaded, without waiting for it. */
+   private static boolean standing(ServerLevel level, Site site) {
+      for (int x = site.x - REACH >> 4; x <= site.x + REACH >> 4; x++) {
+         for (int z = site.z - REACH >> 4; z <= site.z + REACH >> 4; z++) {
+            if (!level.getChunkSource().hasChunk(x, z)) {
+               return false;
+            }
+         }
+      }
+      return true;
+   }
+
    private static void approach(ServerLevel level, ServerPlayer player) {
       if (!player.isAlive() || player.isSpectator()) {
          return;
@@ -838,6 +852,9 @@ public final class Camps {
       }
       if (was != null && was == site.index) {
          return;
+      }
+      if (!secured(level, site) && !FIGHTS.containsKey(site.index) && !standing(level, site)) {
+         return; // asked a moment later: dressing a camp that is not there yet held the whole game for 4 s (quality check, 2026-12-24)
       }
       INSIDE.put(id, site.index);
       if (secured(level, site)) {

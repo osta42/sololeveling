@@ -1,0 +1,66 @@
+# How far one must see for a hall to be closed: the heavy floors at 8, 5, 10 and 12 chunks
+start 0 200 300 0 10
+#! warm | 8 | 4 | free ; rd:8
+#! f08-rd8-a | 10 | 5 | floor:8
+#! f08-rd8-b | 4 | 6 | view:8,0
+#! f08-rd8-c | 4 | 6 | view:8,3
+#! f08-rd5-c | 7 | 6 | rd:5
+#! f08-rd5-b | 4 | 6 | view:8,0
+#! f08-rd10-b | 9 | 5 | rd:10
+#! f08-rd12-b | 9 | 6 | rd:12
+#! f08-rd12-c | 4 | 6 | view:8,3
+#! off08 | 2 | 1 | leave ; rd:8
+#! f11-rd8-a | 10 | 5 | floor:11
+#! f11-rd8-b | 4 | 6 | view:11,0
+#! f11-rd8-c | 4 | 6 | view:11,3
+#! f11-rd5-c | 7 | 6 | rd:5
+#! f11-rd5-b | 4 | 6 | view:11,0
+#! f11-rd10-b | 9 | 5 | rd:10
+#! f11-rd12-b | 9 | 6 | rd:12
+#! f11-rd12-c | 4 | 6 | view:11,3
+#! off11 | 2 | 1 | leave ; rd:8
+#! f14-rd8-a | 10 | 5 | floor:14
+#! f14-rd8-b | 4 | 6 | view:14,0
+#! f14-rd8-c | 4 | 6 | view:14,3
+#! f14-rd5-c | 7 | 6 | rd:5
+#! f14-rd5-b | 4 | 6 | view:14,0
+#! f14-rd10-b | 9 | 5 | rd:10
+#! f14-rd12-b | 9 | 6 | rd:12
+#! f14-rd12-c | 4 | 6 | view:14,3
+#! off14 | 2 | 1 | leave ; rd:8
+#! f15-rd8-a | 10 | 5 | floor:15
+#! f15-rd8-b | 4 | 6 | view:15,0
+#! f15-rd8-c | 4 | 6 | view:15,3
+#! f15-rd5-c | 7 | 6 | rd:5
+#! f15-rd5-b | 4 | 6 | view:15,0
+#! f15-rd10-b | 9 | 5 | rd:10
+#! f15-rd12-b | 9 | 6 | rd:12
+#! f15-rd12-c | 4 | 6 | view:15,3
+#! off15 | 2 | 1 | leave ; rd:8
+#! f16-rd8-a | 10 | 5 | floor:16
+#! f16-rd8-b | 4 | 6 | view:16,0
+#! f16-rd8-c | 4 | 6 | view:16,3
+#! f16-rd5-c | 7 | 6 | rd:5
+#! f16-rd5-b | 4 | 6 | view:16,0
+#! f16-rd10-b | 9 | 5 | rd:10
+#! f16-rd12-b | 9 | 6 | rd:12
+#! f16-rd12-c | 4 | 6 | view:16,3
+#! off16 | 2 | 1 | leave ; rd:8
+#! f17-rd8-a | 10 | 5 | floor:17
+#! f17-rd8-b | 4 | 6 | view:17,0
+#! f17-rd8-c | 4 | 6 | view:17,3
+#! f17-rd5-c | 7 | 6 | rd:5
+#! f17-rd5-b | 4 | 6 | view:17,0
+#! f17-rd10-b | 9 | 5 | rd:10
+#! f17-rd12-b | 9 | 6 | rd:12
+#! f17-rd12-c | 4 | 6 | view:17,3
+#! off17 | 2 | 1 | leave ; rd:8
+#! f18-rd8-a | 10 | 5 | floor:18
+#! f18-rd8-b | 4 | 6 | view:18,0
+#! f18-rd8-c | 4 | 6 | view:18,3
+#! f18-rd5-c | 7 | 6 | rd:5
+#! f18-rd5-b | 4 | 6 | view:18,0
+#! f18-rd10-b | 9 | 5 | rd:10
+#! f18-rd12-b | 9 | 6 | rd:12
+#! f18-rd12-c | 4 | 6 | view:18,3
+#! off18 | 2 | 1 | leave ; rd:8

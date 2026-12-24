@@ -1,0 +1,16 @@
+# View distance over the Crown, in the valley forest and over the lake, each distance twice; warmed at 12 first
+start 0 200 300 0 10
+#! forest-warm | 60 | 5 | rd:12 ; at:-430 +4 40 -90 -4
+#! forest-rd12 | 5 | 12 | free
+#! forest-rd8 | 12 | 12 | rd:8
+#! forest-rd5 | 12 | 12 | rd:5
+#! forest-rd8-again | 20 | 12 | rd:8
+#! forest-rd12-again | 25 | 12 | rd:12
+#! forest-rd5-again | 12 | 12 | rd:5
+#! lake-warm | 60 | 5 | rd:12 ; at:420 +22 -40 -145 14
+#! lake-rd12 | 5 | 12 | free
+#! lake-rd8 | 12 | 12 | rd:8
+#! lake-rd5 | 12 | 12 | rd:5
+#! lake-rd8-again | 20 | 12 | rd:8
+#! lake-rd12-again | 25 | 12 | rd:12
+#! lake-rd5-again | 12 | 12 | rd:5

@@ -163,7 +163,12 @@ final class DeepArt {
    }
 
    static void draw(Shape shape, Pose p, PoseStack stack, MultiBufferSource buffers, int light, int overlay) {
-      draw(shape, p, stack, buffers, (x, y, z, part) -> light, overlay, false);
+      draw(shape, p, stack, buffers, (x, y, z, part) -> light, overlay, false, null);
+   }
+
+   /** As above, for what stands in the world and is drawn there frame after frame: kept on the graphics card where that is quicker. */
+   static void drawKept(Shape shape, Pose p, PoseStack stack, MultiBufferSource buffers, int light, int overlay) {
+      draw(shape, p, stack, buffers, (x, y, z, part) -> light, overlay, false, DeepBake.thing(shape, light, overlay, p.mode));
    }
 
    /**
@@ -171,6 +176,16 @@ final class DeepArt {
     * The camera sits at the origin of the space entities are drawn in.
     */
    static void draw(Shape shape, Pose p, PoseStack stack, MultiBufferSource buffers, Light lights, int overlay, boolean still) {
+      draw(shape, p, stack, buffers, lights, overlay, still, still ? DeepBake.hall(shape) : null);
+   }
+
+   private static void draw(Shape shape, Pose p, PoseStack stack, MultiBufferSource buffers, Light lights, int overlay, boolean still, DeepBake.Hall kept) {
+      boolean baked = kept != null;
+      boolean[] living = baked ? DeepBake.draw(kept, p, stack.last().pose(), lights) : null;
+      // from the sun or the moon nothing is behind the eye or turned away from it
+      boolean seen = still && !(baked && DeepBake.shadowPass());
+      java.util.List<Integer> alone = new java.util.ArrayList<>(), aloneLight = new java.util.ArrayList<>();
+      java.util.List<Matrix4f> where = new java.util.ArrayList<>();
       VertexConsumer out = buffers.getBuffer(shape.type);
       SculptSkin skin = shape.skin;
       Matrix4f base = stack.last().pose();
@@ -184,18 +199,24 @@ final class DeepArt {
          gone[i] = p.mode[i] == 3 || part.parent() >= 0 && gone[part.parent()];
          own[i] = place(part, p.v, i, part.parent() < 0 ? new Matrix4f() : own[part.parent()]);
          float[] f = part.faces();
-         if (gone[i] || f.length == 0) {
+         if (gone[i] || f.length == 0 || baked && !living[i]) {
             continue;
          }
          Matrix4f m = new Matrix4f(base).mul(own[i]);
          m.transformPosition(part.cx(), part.cy(), part.cz(), mid);
          float scale = (float)Math.cbrt(Math.abs(m.determinant3x3()));
-         if (still && mid.dot(look) < -part.radius() * scale - 1.0F) {
+         if (seen && mid.dot(look) < -part.radius() * scale - 1.0F) {
+            continue;
+         }
+         own[i].transformPosition(part.cx(), part.cy(), part.cz(), nv);
+         int light = lights.at(nv.x, nv.y, nv.z, i);
+         if (baked && DeepBake.alone(f)) {
+            alone.add(i);
+            where.add(m);
+            aloneLight.add(light);
             continue;
          }
          Matrix3f nm = new Matrix3f(baseNormal).mul(own[i].normal(new Matrix3f()));
-         own[i].transformPosition(part.cx(), part.cy(), part.cz(), nv);
-         int light = lights.at(nv.x, nv.y, nv.z, i);
          int lit = LightTexture.pack(Math.max(LightTexture.block(light), 9), LightTexture.sky(light));
          int mode = p.mode[i];
          float m00 = m.m00(), m01 = m.m01(), m02 = m.m02(), m10 = m.m10(), m11 = m.m11(), m12 = m.m12(), m20 = m.m20(), m21 = m.m21(), m22 = m.m22(), m30 = m.m30(), m31 = m.m31(), m32 = m.m32();
@@ -209,7 +230,7 @@ final class DeepArt {
             nv.div(len == 0 ? 1 : len);
             float x = f[at], y = f[at + 1], z = f[at + 2];
             float wx = m00 * x + m10 * y + m20 * z + m30, wy = m01 * x + m11 * y + m21 * z + m31, wz = m02 * x + m12 * y + m22 * z + m32;
-            if (still && wx * nv.x + wy * nv.y + wz * nv.z > 0) {
+            if (seen && wx * nv.x + wy * nv.y + wz * nv.z > 0) {
                continue;
             }
             int l = shine == 2 && mode == 0 ? LightTexture.FULL_BRIGHT : shine == 1 ? lit : light;
@@ -223,6 +244,9 @@ final class DeepArt {
                out.addVertex(m00 * x + m10 * y + m20 * z + m30, m01 * x + m11 * y + m21 * z + m31, m02 * x + m12 * y + m22 * z + m32, colour, k < 2 ? u0 : u1, k == 3 ? v0 : v1, overlay, l, nv.x, nv.y, nv.z);
             }
          }
+      }
+      if (baked) {
+         DeepBake.moving(kept, alone, where, aloneLight, p.mode);
       }
    }
 

@@ -2,6 +2,18 @@
 
 Started in the Fable quality check, 2026-12-21. Edit in place; history goes to `PROGRESS-LOG.md`.
 
+## 2026-12-24: the descent, and the settings with Bliss
+The owner now plays at 5 chunks with Bliss v2.1.2, vsync off, cap 260. Numbers, pictures and the two settings sets are in
+`QC-REPORT.md`, "Whole-pack quality check, 2026-12-24". What to know when building more floors:
+- **The render thread is the limit, not the card** (14 to 39% busy on the floors). Rough estimates from the runs: a face sent anew
+  costs about 80 ns, twice with a shader; a separate draw costs as much as about 100 faces.
+- `client/DeepBake` keeps shapes on the card while a shader pack is on: a hall's still parts in groups of about 3,000 faces,
+  moving parts of 100 faces or more one by one, and things and creatures one copy for each light they stand in (at most a
+  million faces). Draw world things with `DeepArt.drawKept`.
+- A moving bone with fewer than 100 faces is still sent every frame: a few large moving bones are cheaper than many small ones.
+- Measure with `hollowcrown/tools/qc-trial.sh` (steps in `hollowcrown/tools/qc/`). It names what the render thread draws and what
+  a stalled server waits for. The first floor of a run is always slower: the new world is still being made.
+
 ## The machine and the owner's settings
 RTX 3060, i5-11400F (6 cores, 12 threads), 32 GB, 1920x1080.
 Render distance 12, simulation distance 8, max fps 120, vsync on, graphics Fast, GUI scale 2, fullscreen.

@@ -1,0 +1,5 @@
+# Does it load: the world, one floor
+start 0 200 300 0 10
+#! load-join | 8 | 5 | free
+#! load-f18 | 12 | 5 | floor:18
+#! load-off | 2 | 1 | leave

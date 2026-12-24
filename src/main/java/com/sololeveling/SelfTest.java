@@ -1322,6 +1322,7 @@ public final class SelfTest {
          && level.getServer().getRecipeManager().byKey(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(SoloLeveling.MODID, "refinery")).isPresent());
       level.setBlock(refineryAt, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
       this.check("without Silent Gear a boss drops no graded material", GearGrades.graded(Rank.S, Rank.S, seeded).isEmpty());
+      this.recipeListeners(level);
       this.citadel(level);
    }
 
@@ -2903,6 +2904,11 @@ int levelWas = data.level;
             && Camps.packedLand(packed) == 97 && Camps.packedGarrison(packed) == 20);
 
          // ---- the question on approach
+         for (int cx = -2; cx <= 2; cx++) {
+            for (int cz = -2; cz <= 2; cz++) {
+               level.getChunk(cx, cz); // the System asks only once the camp's land is loaded
+            }
+         }
          player.setPos(8.5, gy + 1, 30.5);
          Camps.tick(level);
          int asked = Party.promptOf(player.getUUID());
@@ -3330,5 +3336,38 @@ int levelWas = data.level;
       this.check("a vial can't be drunk at full mana",
          !player.getMainHandItem().use(level, player, net.minecraft.world.InteractionHand.MAIN_HAND).getResult().consumesAction());
       player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.ItemStack.EMPTY);
+   }
+
+   /** Every advancement that waits for a recipe is found by that recipe, granted once by it, and forgotten afterwards. */
+   private void recipeListeners(ServerLevel level) {
+      net.minecraft.server.MinecraftServer server = level.getServer();
+      FakePlayer hunter = FakePlayerFactory.getMinecraft(level);
+      var who = new net.minecraft.server.PlayerAdvancements(server.getFixerUpper(), server.getPlayerList(), server.getAdvancements(), java.nio.file.Path.of("no-such-advancements.json"), hunter);
+      java.util.Map<net.minecraft.resources.ResourceLocation, Integer> wanted = new java.util.HashMap<>();
+      java.util.List<net.minecraft.advancements.AdvancementHolder> waiting = new java.util.ArrayList<>();
+      for (var advancement : server.getAdvancements().getAllAdvancements()) {
+         boolean any = false;
+         for (var criterion : advancement.value().criteria().values()) {
+            if (criterion.triggerInstance() instanceof net.minecraft.advancements.critereon.RecipeUnlockedTrigger.TriggerInstance one) {
+               wanted.merge(one.recipe(), 1, Integer::sum);
+               any = true;
+            }
+         }
+         if (any) {
+            waiting.add(advancement);
+         }
+      }
+      this.check("advancements wait for recipes (" + waiting.size() + ")", waiting.size() > 100);
+      this.check("each is kept under its recipe", wanted.entrySet().stream().allMatch(e -> RecipeListeners.waiting(who, e.getKey()) == e.getValue()));
+      var first = wanted.keySet().iterator().next();
+      RecipeListeners.trigger(who, hunter, net.minecraft.resources.ResourceLocation.parse("solo_leveling:no_such_recipe"));
+      this.check("an unknown recipe grants nothing", waiting.stream().noneMatch(a -> who.getOrStartProgress(a).hasProgress()));
+      RecipeListeners.trigger(who, hunter, first);
+      this.check("a recipe grants only those that wait for it", RecipeListeners.waiting(who, first) == 0 && waiting.stream().allMatch(a -> who.getOrStartProgress(a).hasProgress()
+         == a.value().criteria().values().stream().anyMatch(c -> c.triggerInstance() instanceof net.minecraft.advancements.critereon.RecipeUnlockedTrigger.TriggerInstance one && one.recipe().equals(first))));
+      wanted.keySet().forEach(recipe -> RecipeListeners.trigger(who, hunter, recipe));
+      this.check("all recipes together grant all of them", waiting.stream().allMatch(a -> who.getOrStartProgress(a).hasProgress()));
+      who.stopListening();
+      this.check("a hunter who leaves waits for nothing", wanted.keySet().stream().allMatch(recipe -> RecipeListeners.waiting(who, recipe) == 0));
    }
 }
