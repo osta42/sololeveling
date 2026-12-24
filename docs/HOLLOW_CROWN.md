@@ -74,7 +74,7 @@ Camp and Spire rules were worked out with the owner on 2026-12-16 and 17 and rep
 - **Outside the fog wall** all transport works as normal.
 - **Nothing teleports a hunter into the region from outside**, except to an edge camp.
 - **Edge camps:** eight, just inside the fog wall, one at each entrance and one between each pair. They are held by monsters like every other camp.
-- **Inner camps:** about twenty, at fixed places along the four routes: in the Greywaste, at the foot of the mountains, part-way through, at the valley's mouth, and at each palace gate.
+- **Inner camps:** twelve (owner, 2026-12-23; the code still has twenty), three on each route: at the foot of the mountains, at the valley's mouth, and at each palace gate. The camps in the Greywaste and part-way through the mountains are dropped.
 - **Each camp has a gate** that lights when the camp is secured. Stepping through shows the camp map: every secured camp can be chosen, and so can the next held camp on the hunter's route, marked hostile (arriving at its safe radius, facing the fight).
 - **A ridden horse travels with its rider** between camps.
 - **Teleporting out of the region** works only from a camp.
@@ -95,7 +95,7 @@ Camp and Spire rules were worked out with the owner on 2026-12-16 and 17 and rep
 - **Fleeing** (everyone leaves the radius) resets the fight with the same elite and family. Loot and XP already earned are kept.
 - **XP** is split evenly inside a party; between parties it follows contribution. Another party may join a clear in progress.
 - **A secured camp is safe forever and open to everyone.** Friends who join late inherit the whole network. *(Claude)* Monsters do not spawn or path inside one, and valley patrols turn away at its edge.
-- Each camp is therefore fought once per world: 28 fights in all.
+- Each camp is therefore fought once per world: 20 fights in all (12 inner, 8 edge).
 
 **What a secured camp offers (locked 2026-12-17): travel and spawning, nothing more.** Players may set up their own things there (crafting tables, chests and the like): placing blocks, and breaking the ones they placed, is allowed in a secured camp; the camp's own structure stays protected.
 
@@ -406,7 +406,7 @@ Whichever is picked, the detail goes in the same way: the sizes only decide how 
 - **Along them:** bridges where a path meets water, signposts at forks and milestones at even distances, lanterns or braziers at bridges and camps, side trails forking off to secrets (a shrine, a cave, a ruin with a chest), lookout points on spurs with a view over the valley.
 
 ### Camps, as proposed
-- **12 inner camps** (three on each route: at the mountains' mouth, mid-valley, near the palace gate) and the 8 edge camps, if the default is confirmed. Today: 20 inner.
+- **12 inner camps** (three on each route: at the mountains' mouth, mid-valley, near the palace gate) and the 8 edge camps. **Confirmed by the owner 2026-12-23.** The code still has 20 inner.
 - **Each fitted to its site,** no levelled pad: under an overhang, on a riverbank, in a ruin, on a hilltop, in a wood clearing, at a bridge. The site decides the layout.
 - **Three sizes** by what the site holds, not by distance from the Spire alone.
 - No stories in them (not picked). This changes `Camps.java` and `CampBuild.java`; Solo Leveling reads camp positions from `Camps`, so the raid and self-test side must be run again after it.
@@ -666,7 +666,7 @@ The owner did not answer these, so each is built the way Claude proposed and is 
 |---|---|---|
 | Highest peak | y 300 | the heights in `Terrain.PEAKS` and the four body heights in `Terrain.mountain` |
 | Path winding | 7 of 10 | `Terrain.WINDING` |
-| Inner camps | not touched yet (20 today; 12 proposed) | `Camps.java`, with the camp overhaul |
+| Inner camps | 12 (owner, 2026-12-23); the code still has 20 | `Camps.java`, with the camp overhaul |
 | Autumn woods beside a green meadow | woods stay autumn | the wood's leaves in `Flora`/`Trees` |
 | The Cauldron | stays, smaller (lava lake 38 across) | `Terrain.PEAKS` entry and `RIM`/`CRATER_DEPTH` |
 | Verdant's Pillars | **dropped from 0.8.0 on** (karst towers are not alpine) | `Terrain.PILLARS = true` brings them back as they were |
@@ -686,7 +686,7 @@ Known rough spots: a handful of stream columns (6 of about 3,100) have a bank on
 2. The meadow's ruins, and what stands along the paths.
 3. Camps: fitted to their sites, three sizes, the count the owner confirms.
 4. Phase two, the castle, after its own choices.
-Still for the owner: confirm 12 inner camps; say whether the autumn woods, the Cauldron and the Pillars stay.
+Still for the owner: say whether the autumn woods, the Cauldron and the Pillars stay.
 
 ## Claude's readings, confirmed by the owner on 2026-12-16
 These were filled in by Claude where the owner's answers left a gap or pulled two ways; the owner has confirmed them.
