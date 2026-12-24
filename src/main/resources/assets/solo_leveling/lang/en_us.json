@@ -69,7 +69,7 @@
   "prompt.solo_leveling.floor": "FLOOR CLEARED",
   "prompt.solo_leveling.floor.question": "Go on to floor %s?",
   "prompt.solo_leveling.floor.yes": "Next floor",
-  "prompt.solo_leveling.floor.no": "The hall",
+  "prompt.solo_leveling.floor.no": "Ride up",
   "prompt.solo_leveling.yes": "Ready",
   "prompt.solo_leveling.no": "Not ready",
   "prompt.solo_leveling.go": "Go",

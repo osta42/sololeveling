@@ -132,6 +132,8 @@ public final class Floors {
    private static final Map<Integer, Instance> INSTANCES = new HashMap<>();
    /** Which floor each hunter is on. */
    private static final Map<UUID, Integer> IN = new HashMap<>();
+   /** The "go on?" on a hunter's screen: it goes when they leave the floor any other way. */
+   private static final Map<UUID, Integer> ASKED = new HashMap<>();
    /** Floors whose place is built. */
    private static final Map<Integer, Pocket.Slot> BUILT = new HashMap<>();
    /** Built floors with nobody on them, and the game time they emptied. */
@@ -603,6 +605,10 @@ public final class Floors {
       if (floor == null) {
          return;
       }
+      Integer asked = ASKED.remove(player.getUUID());
+      if (asked != null) {
+         Party.cancel(asked);
+      }
       restore(player);
       unpublish(player);
       Instance instance = INSTANCES.get(floor);
@@ -793,7 +799,7 @@ public final class Floors {
             }
          } else {
             int next = floor + 1;
-            Party.prompt(player, Party.PROMPT_FLOOR, Party.FLOOR, next, 0, rest, Integer.toString(next), (asked, yes) -> answer(asked, floor, yes));
+            ASKED.put(player.getUUID(), Party.prompt(player, Party.PROMPT_FLOOR, Party.FLOOR, next, 0, rest, Integer.toString(next), (asked, yes) -> answer(asked, floor, yes)));
          }
       }
       BlockPos centre = instance.slot.centre();

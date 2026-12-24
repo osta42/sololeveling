@@ -27,8 +27,10 @@ public final class Deep {
    static void init(IEventBus modBus) {
       TYPES.register(modBus);
       modBus.addListener(EntityAttributeCreationEvent.class, event -> {
-         event.put(SURGEON.get(), boss(360.0, 13.0, 0.27));
-         event.put(PATIENT.get(), boss(620.0, 14.0, 0.25));
+         // at their floors' levels (148 and 200): about 14,900 and 21,100 health, heaviest blows 95 and 121 before armour.
+         // The Citadel's own bosses have 12,000 to 16,000 and 90; what stands below them must not be less
+         event.put(SURGEON.get(), boss(800.0, 17.0, 0.27));
+         event.put(PATIENT.get(), boss(850.0, 18.0, 0.25));
       });
    }
 

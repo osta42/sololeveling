@@ -83,7 +83,7 @@ final class DeepMood extends DimensionSpecialEffects.OverworldEffects {
          case HallProp.THEATRE -> {
             // warm under the lamp, green in the rest of it; out, only what burns is seen
             float l = lit * (1 - 0.82F * dark);
-            colors.set(0.23F + 0.98F * l, 0.25F + 0.84F * l, 0.27F + 0.64F * l).mul(1 - 0.5F * dark);
+            colors.set(0.26F + 1.12F * l, 0.27F + 0.95F * l, 0.29F + 0.72F * l).mul(1 - 0.5F * dark);
          }
          case HallProp.CATHEDRAL -> colors.set(0.27F + 0.90F * lit, 0.24F + 0.76F * lit, 0.37F + 0.66F * lit);
          default -> {

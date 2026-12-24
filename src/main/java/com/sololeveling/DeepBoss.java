@@ -164,7 +164,7 @@ public abstract class DeepBoss extends Monster {
       this.land(level);
       this.burn(level);
       this.always(level);
-      if (this.isRemoved()) {
+      if (this.isRemoved() || this.act() == SLEEP) {
          return;
       }
       if (Combat.staggered(this) && this.canReel()) {

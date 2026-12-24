@@ -24,15 +24,53 @@ public final class DeepTrial {
    private static final Map<String, Integer> SEEN = new HashMap<>();
    private static DeepBoss foe;
    private static int hits, act, form, flags, ticks, taken;
-   private static float health;
+   private static float health, heaviest;
+   private static int floor;
+   private static boolean listening;
 
    private DeepTrial() {
    }
 
-   public static void enter(ServerPlayer player, int floor) {
+   /** Off the floor they are on, some time before the next: two worlds in one tick leaves land half made. */
+   public static void leave(ServerPlayer player) {
       if (Floors.floor(player) != 0) {
          Floors.eject(player, "hall");
       }
+   }
+
+   /** Straight from one floor to another, back and forth: the way land is wanted again while it is being put away. */
+   public static void jump(ServerPlayer player, int floor) {
+      leave(player);
+      enter(player, floor);
+   }
+
+   /** Writes down land that never finished being made: the game cannot save and quit while there is any. */
+   public static void stuck(net.minecraft.server.MinecraftServer server, String when) {
+      try {
+         for (ServerLevel level : server.getAllLevels()) {
+            var field = net.minecraft.server.level.ChunkMap.class.getDeclaredField("updatingChunkMap");
+            field.setAccessible(true);
+            var pending = net.minecraft.server.level.ChunkMap.class.getDeclaredField("pendingUnloads");
+            pending.setAccessible(true);
+            int n = 0;
+            StringBuilder some = new StringBuilder();
+            for (Object map : new Object[] {field.get(level.getChunkSource().chunkMap), pending.get(level.getChunkSource().chunkMap)}) {
+               for (var holder : ((it.unimi.dsi.fastutil.longs.Long2ObjectLinkedOpenHashMap<net.minecraft.server.level.ChunkHolder>)map).values()) {
+                  if (holder.getGenerationRefCount() != 0) {
+                     if (n++ < 6) {
+                        some.append(holder.getPos()).append(' ').append(holder.getPersistedStatus()).append(' ').append(holder.getTicketLevel()).append("; ");
+                     }
+                  }
+               }
+            }
+            LOG.info(P + "{}: {} has {} chunks still being made {}", when, level.dimension().location(), n, some);
+         }
+      } catch (ReflectiveOperationException e) {
+         LOG.error(P + "could not look", e);
+      }
+   }
+
+   public static void enter(ServerPlayer player, int floor) {
       Sys.setLevel(player, 160);
       Floors.setCleared(player.getServer(), floor - 1);
       long from = System.nanoTime();
@@ -75,10 +113,26 @@ public final class DeepTrial {
 
    // ---------------------------------------------------------------- a whole fight
 
+   /** The hunter of the trial cannot fall: their blows are written down instead. */
+   private static void blow(net.neoforged.neoforge.event.entity.living.LivingDamageEvent.Pre event) {
+      if (foe != null && event.getEntity() instanceof ServerPlayer player) {
+         taken++;
+         heaviest = Math.max(heaviest, event.getNewDamage());
+         SEEN.merge("hit by " + foe.form() + ":" + foe.act() + " for " + Math.round(event.getNewDamage()), 1, Integer::sum);
+         event.setNewDamage(Math.min(event.getNewDamage(), player.getHealth() * 0.5F));
+      }
+   }
+
    public static void fight(ServerPlayer player, int floor) {
+      if (!listening) {
+         listening = true;
+         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST, DeepTrial::blow);
+      }
+      DeepTrial.floor = floor;
+      heaviest = 0;
       enter(player, floor);
       player.setGameMode(GameType.SURVIVAL);
-      foe = boss(player);
+      foe = Floors.mobs(player).stream().filter(DeepBoss.class::isInstance).map(DeepBoss.class::cast).findFirst().orElse(null);
       SEEN.clear();
       ticks = hits = act = form = flags = taken = 0;
       health = foe == null ? 0 : foe.getHealth();
@@ -88,15 +142,12 @@ public final class DeepTrial {
    /** One tick of the fight. True when it is over. */
    public static boolean step(ServerPlayer player) {
       if (foe == null || foe.isRemoved() || ++ticks > 20 * 240) {
-         LOG.info(P + "RESULT {} after {} ticks: {} blows struck, {} taken; seen {}; cleared {}", foe != null && foe.isRemoved() && ticks <= 20 * 240 ? "WON" : "NOT FINISHED",
-            ticks, hits, taken, new java.util.TreeMap<>(SEEN), Floors.cleared(player));
+         LOG.info(P + "RESULT {} after {} ticks: {} blows struck, {} taken; seen {}; cleared {}", Floors.cleared(player) >= floor ? "WON" : "NOT WON",
+            ticks, hits, taken + " (the heaviest " + heaviest + ")", new java.util.TreeMap<>(SEEN), Floors.cleared(player));
          foe = null;
          return true;
       }
       ServerLevel level = player.serverLevel();
-      if (player.getHealth() < player.getMaxHealth()) {
-         taken++;
-      }
       player.setHealth(player.getMaxHealth());
       player.addEffect(new MobEffectInstance(MobEffects.SATURATION, 40, 0, false, false));
       if (foe.act() != act || foe.form() != form) {

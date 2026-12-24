@@ -259,7 +259,7 @@ public final class Basement {
       return p < 10 ? CRACKED : p < 40 ? INNER_DARK : BRICK;
    }
 
-   /** The great dial on the north wall, 13 across: a mark for every two floors and a hand. */
+   /** The great dial on the north wall, 13 across: a mark for every two floors. Its hand moves, so Solo Leveling draws it (client.LiftView). */
    private static BlockState dial(int x, int h, boolean face) {
       double q = Math.hypot(x, h - 8);
       if (!face || q > 6.6) {
@@ -275,7 +275,7 @@ public final class Basement {
       if (q > 4.4) {
          return off < 0.17 ? GOLD : ONYX;
       }
-      return x == 0 && h > 8 ? COPPER : ONYX;
+      return ONYX;
    }
 
    private static BlockState furniture(int x, int h, int z, double rho, double d) {

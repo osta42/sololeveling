@@ -49,6 +49,7 @@ public final class DeepShots {
    }
 
    private static final Shot[] ALL = {
+      new Shot("surgeon-0-before", 60, DeepTrial::leave),
       new Shot("surgeon-0", 100, player -> DeepTrial.enter(player, 10)),
       look("surgeon-way", 100, 1, 0, 1, 40, 180, -4),
       look("surgeon-hall", 100, 1, 0, 2, 26, 180, -14),
@@ -65,6 +66,7 @@ public final class DeepShots {
       act("surgeon-stitch", 60, 1, 1, HeadSurgeon.STITCH, -2, 7, 3, 4, 130, 2),
       act("surgeon-lamp", 38, 1, 1, HeadSurgeon.DARK, 0, 0, 2, 16, 180, -26),
       act("surgeon-dark", 90, 1, 1, HeadSurgeon.DARK, 0, 5, 2, 9, 151, -8),
+      new Shot("patient-0-before", 60, DeepTrial::leave),
       new Shot("patient-0", 100, player -> DeepTrial.enter(player, 20)),
       look("patient-nave", 100, 2, 0, 3, 36, 180, -10),
       look("patient-window", 100, 2, 0, 4, 0, 180, -24),
@@ -89,7 +91,17 @@ public final class DeepShots {
       act("void-hands", 40, 3, 3, FirstPatient.HANDS, -40, 0, 3, 6, 180, -14),
       act("void-crown", 60, 3, 3, FirstPatient.CROWN, -40, 0, 3, 6, 180, -14),
       act("void-open", 60, 3, 3, FirstPatient.OPEN, -40, 8, 4, -12, 158, -8),
+      new Shot("churn-1", 20, player -> DeepTrial.jump(player, 10)),
+      new Shot("churn-2", 70, player -> DeepTrial.jump(player, 20)),
+      new Shot("churn-3", 90, player -> DeepTrial.jump(player, 10)),
+      new Shot("churn-4", 110, player -> DeepTrial.jump(player, 20)),
+      new Shot("churn-5", 45, player -> DeepTrial.jump(player, 10)),
+      new Shot("churn-6", 80, player -> DeepTrial.jump(player, 20)),
+      new Shot("churn-7", 100, player -> DeepTrial.jump(player, 10)),
+      new Shot("churn-8", 65, player -> DeepTrial.jump(player, 20)),
+      new Shot("fight-10-before", 60, DeepTrial::leave),
       new Shot("fight-10", -10, player -> DeepTrial.fight(player, 10)),
+      new Shot("fight-20-before", 60, DeepTrial::leave),
       new Shot("fight-20", -20, player -> DeepTrial.fight(player, 20))};
    private static final Shot[] SHOTS = Arrays.stream(ALL).filter(s -> Arrays.stream(ONLY.split(",")).anyMatch(s.name::startsWith)).toArray(Shot[]::new);
 
@@ -133,6 +145,18 @@ public final class DeepShots {
          return;
       }
       if (this.i >= SHOTS.length) {
+         // on purpose while land is still being made: quitting then used to hang for ever (mixin.ChunkMapMixin)
+         if (this.t++ == 0) {
+            if (!ONLY.contains("churn")) {
+               server.execute(() -> DeepTrial.leave(server.getPlayerList().getPlayers().getFirst()));
+            }
+         }
+         if (this.t == 25) {
+            server.execute(() -> DeepTrial.stuck(server, "at the end"));
+         }
+         if (this.t < 30) {
+            return;
+         }
          this.done = true;
          LOG.info(DeepTrial.P + "done");
          mc.stop();
