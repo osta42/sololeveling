@@ -67,7 +67,7 @@ final class KeepVault {
          return h == 4 ? BULB : h <= 1 ? DARK : OLD;
       }
       // what was left here: two stone coffers on the cross axis, urns, bones
-      if (h == 1 && z == 0 && Math.abs(x) == 9) {
+      if (h == 1 && z == 0 && Math.abs(x) == 8) { // at the foot of two of the stones, which stand at 9
          return chest(x > 0 ? Direction.WEST : Direction.EAST);
       }
       if (h == 1 && d > 9.2 && off > 0.3 && !lift(x, z)) {

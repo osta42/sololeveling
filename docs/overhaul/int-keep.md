@@ -38,7 +38,7 @@ Positions are x, height, z from the middle of the Citadel: x east, z south, heig
 
 Guarded groups suggested for the keep: 3 (the two middle quarters rooms and the bell chamber). The bosses are not counted. The budget was 10; the other rooms are small and read better quiet.
 
-**Keep chests, 7 of 8** (x, height, z): library 6, 41, -23 and -4, 25, -42; study 8, 49, -15; collector -24, 57, 7; chapel 0, 65, -44; bell chamber 7, 121, -6; observation 7, 137, -6. The vault's two stand at 9 and -9, one above its floor, z 0. The four chests in the tops of the stair turrets (`CitadelTowers`) were there before and are not touched or counted.
+**Keep chests, 7 of 8** (x, height, z): library 6, 41, -23 and -4, 25, -42; study 8, 49, -15; collector -24, 57, 7; chapel 0, 65, -44; bell chamber 7, 121, -6; observation 7, 137, -6. The vault's two stand at 8 and -8, one above its floor, z 0 (moved in from 9 by the lead: the stones stood on them). The four chests in the tops of the stair turrets (`CitadelTowers`) were there before and are not touched or counted.
 
 **For the lead:** the vault's best chest was agreed to need Maledictus beaten first. Nothing enforces that yet; `RoomKit` only places the chests.
 

@@ -20,4 +20,4 @@ if [ ! -e "$out/stamp" ] || [ -n "$changed" ]; then
   { [ -e "$out/stamp" ] && compile $changed; } || compile @hollowcrown/run/preview.src hollowcrown/tools/RoomPreview.java || { grep -v "^Note\|^warning" hollowcrown/run/preview.javac; exit 1; }
   mv hollowcrown/run/preview.now "$out/stamp"
 fi
-java -Xmx3G ${W:+-Dw=$W} -Djava.util.concurrent.ForkJoinPool.common.parallelism=6 -Dassets="$art/neoforge-21.1.268-client-extra-aka-minecraft-resources.jar" @hollowcrown/run/preview.args com.hollowcrown.RoomPreview "$@" 2>&1 | grep -v "WARN\|DEBUG\|^SLF4J"
+java -Xmx3G ${WHOLE:+-Dwhole=true} ${W:+-Dw=$W} -Djava.util.concurrent.ForkJoinPool.common.parallelism=6 -Dassets="$art/neoforge-21.1.268-client-extra-aka-minecraft-resources.jar" @hollowcrown/run/preview.args com.hollowcrown.RoomPreview "$@" 2>&1 | grep -v "WARN\|DEBUG\|^SLF4J"
