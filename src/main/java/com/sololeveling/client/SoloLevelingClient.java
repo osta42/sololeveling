@@ -60,6 +60,12 @@ public class SoloLevelingClient {
    private static boolean sneakWas;
    private static boolean groundWas = true;
 
+   /** On a Saint's Dragon H is its second ability: no Hunter Board opens in mid-flight. */
+   private static boolean onDragon(Minecraft mc) {
+      var mount = mc.player.getVehicle();
+      return mount != null && net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(mount.getType()).getNamespace().equals("saintsdragons");
+   }
+
    /**
     * Jump pressed again in mid-air is an air step; sneak pressed in mid-air is a plunge. The server checks both again.
     * The jump that leaves the ground is not an air step, and neither is anything a flier or a glider presses.
