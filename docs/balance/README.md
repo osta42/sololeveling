@@ -60,3 +60,5 @@ The change would be in Silent Gear Expansion (`Grades.bonuses`), then `/system b
 | Skyforged, plain / A / S | 2.4 / 1.0 / 0.8 | 6.9 / 3.2 / 2.5 | 17.5 / 10.3 / 6.9 |
 
 Level 100, where the castle ends, is inside the 3 to 5 hit target for A and S gear. At exactly level 50 the best gear still kills in one hit: the climb only starts there. The same run read finished castle gear with its A and S grades intact.
+
+**The other side of it** (`measured.md`, vanilla netherite): 15 good hits at level 100 and 49 at 200, and the Spire's last floor takes a level 200 hunter 37 (level 100: 68). Past level 75 the monsters are now built for Silent Gear's endgame metals; netherite falls far behind. If that is too much, `JUMP_HEALTH` in `Mobs` is the number to lower.
