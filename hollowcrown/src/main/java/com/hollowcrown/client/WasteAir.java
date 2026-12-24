@@ -160,7 +160,8 @@ public final class WasteAir {
       fresh = false;
       double in = WasteAirClock.smooth(IN_FROM, IN, r);
       double high = 1 - 0.7 * WasteAirClock.smooth(Terrain.EDGE_Y + 70, Terrain.EDGE_Y + 210, cam.y);
-      presence = (float) (in * (1 - WasteAirClock.smooth(OUT_FROM, OUT, r)) * high) * open;
+      // only deep underground is the haze gone: from a dim room one still sees the storm through the door
+      presence = (float) (in * (1 - WasteAirClock.smooth(OUT_FROM, OUT, r)) * high * WasteAirClock.smooth(0, 0.2, open));
       ash = (float) (in * (1 - WasteAirClock.smooth(ASH_OUT_FROM, ASH_OUT, r)) * high);
       double gust = WasteAirClock.gust(now), speed = (0.03 + 0.72 * air.wind() * air.wind()) * gust;
       windX = speed * Math.cos(air.angle());
