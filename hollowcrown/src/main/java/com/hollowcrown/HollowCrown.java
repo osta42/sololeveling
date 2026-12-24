@@ -60,6 +60,7 @@ public final class HollowCrown {
       AshLayers.init(modBus);
       if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) {
          com.hollowcrown.client.FogRender.init(modBus);
+         com.hollowcrown.client.FogInside.init(modBus);
          if (Boolean.getBoolean("hollowcrown.fogshots")) {
             NeoForge.EVENT_BUS.register(new com.hollowcrown.client.FogShots());
          }
