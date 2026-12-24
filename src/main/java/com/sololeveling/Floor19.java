@@ -106,16 +106,16 @@ public final class Floor19 extends FloorPlan {
       feeder(all);
       bearer(all);
       all.add(new View("desk", 7, 0.5, -38, 160, -4, 60, null, -1));
-      all.add(new View("doors", 0, 0.5, -57, 180, -14, 80, null, -1));
-      all.add(new View("moment-3", 0, 0.5, -44, 0, -6, 70, null, -1));
+      all.add(new View("doors", 3, 0.5, -57, 176, -14, 80, null, -1));
+      all.add(new View("moment-3", 2, 0.5, -44, 10, -4, 70, null, -1));
       all.add(new View("moment-5", 2, 0.5, -44, 150, -14, 34, null, -1));
-      all.add(new View("moment-9", 6, 2.5, -45, 20, 14, 76, null, -1));
-      all.add(new View("moment-12", 0, 0.5, -70, 180, -6, 74, null, -1));
+      all.add(new View("moment-9", 2.5, 2.5, -42, 20, 14, 76, null, -1));
+      all.add(new View("moment-12", 3, 0.5, -70, 174, -4, 90, null, -1));
       shade(all);
       // whoever only looks sees the end by standing this near the doors
-      all.add(new View("end-lamps", 0, 1.5, -84, 0, -6, 150, null, -1));
-      all.add(new View("end-open", 0, 0.5, -80, 180, -6, 110, null, -1));
-      all.add(new View("end-room", 0, 0.5, -90, 180, 0, 60, null, -1));
+      all.add(new View("end-lamps", 1.2, 1.5, -84, 0, -6, 150, null, -1));
+      all.add(new View("end-open", 2.5, 0.5, -80, 176, -6, 110, null, -1));
+      all.add(new View("end-room", 1.2, 0.5, -90, 180, 0, 60, null, -1));
       return all;
    }
 
@@ -143,14 +143,14 @@ public final class Floor19 extends FloorPlan {
    }
 
    private static void shade(List<View> all) {
-      all.add(new View("shade-light", 0, 0.5, -75, 180, -4, 60, "shade", FloorMob.REST));
+      all.add(new View("shade-light", 4, 0.5, -75, 180, -4, 60, "shade", FloorMob.REST));
       all.add(new View("shade-dark", -14, 0.5, -66, 180, -8, 60, "shade", FloorMob.REST));
       all.add(new View("shade-cleave", -14, 0.5, -66, 180, -8, 22, "shade", Floor19Mobs.Shade.CLEAVE));
       all.add(new View("shade-sweep-line", -14, 0.5, -66, 180, -8, 14, "shade", Floor19Mobs.Shade.SWEEP));
       all.add(new View("shade-lunge", -14, 0.5, -66, 180, -6, 18, "shade", Floor19Mobs.Shade.LUNGE));
       all.add(new View("shade-laid-down", -14, 0.5, -66, 180, 8, 7, "shade", Floor19Mobs.Shade.LAID));
       all.add(new View("shade-rises", -14, 0.5, -66, 180, 0, 18, "shade", Floor19Mobs.Shade.RISE));
-      all.add(new View("shade-lamp-out", 0, 0.5, -69, 180, -10, 34, "shade", Floor19Mobs.Shade.OUT));
+      all.add(new View("shade-lamp-out", 4, 0.5, -69, 180, -10, 34, "shade", Floor19Mobs.Shade.OUT));
    }
 
    @Override

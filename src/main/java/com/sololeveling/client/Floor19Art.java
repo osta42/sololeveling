@@ -197,7 +197,7 @@ final class Floor19Art extends FloorArt {
       Vec3 eye = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
       double ex = eye.x - prop.getX(), ez = eye.z - prop.getZ();
       dark = e.to(0, phase == END && t > 170, 60);
-      float wind = phase == MOMENT ? 1 - ramp(t, 0, 16) : phase == AFTER ? ramp(t, 0, 70) : 1;
+      float wind = e.to(2, phase != MOMENT, phase == MOMENT ? 16 : 70);
       float breath = sin(age * 2 * PI / 120) * (phase == MOMENT ? 1 - ramp(t, 0, 5) : 1);
       for (int n = 0; n < Floor19Map.BEDS.length; n++) {
          cubicle(p, n, Math.hypot(Floor19Map.BEDS[n][0] - ex, Floor19Map.BEDS[n][2] - ez), age, phase, t, wind, breath);
@@ -215,12 +215,9 @@ final class Floor19Art extends FloorArt {
       for (int i = 0; i < 8; i++) {
          if (Math.abs(80 - i * 23 - ez) > 60) {
             p.hide("chairs" + i);
-            if (i < 6) {
-               p.hide("seat" + i);
-            }
          }
       }
-      for (int i = 0; i < Math.min(8, Floor19Map.SEATS.length); i++) {
+      for (int i = 0; i < Floor19Map.SEATS.length; i++) {
          p.mode("seat" + i, Math.abs(Floor19Map.SEATS[i][2] - ez) > 70 ? 3 : 0);
       }
       for (int i = 0; i < ADRIFT; i++) {
@@ -692,12 +689,12 @@ final class Floor19Art extends FloorArt {
             float still = hold(t, 0, 3, 9, 11), knees = hold(t, 10, 13, 33, 40), jolt = hold(t, 10, 12, 13, 20);
             p.move("hips", 0, -0.74F * knees, 0).turn("body", -6 * still + 22 * knees, 0, 0).turn("head", -12 * still + 14 * knees, 0, 0);
             p.turn("legL", -62 * knees, 0, 0).turn("shinL", 68 * knees, 0, 0).turn("legR", -4 * knees, 0, 0).turn("shinR", 86 * knees, 0, 0).turn("apron", -40 * knees, 0, 0);
-            p.turn("armL", -34 * knees, 0, -14 * knees).turn("armR", -34 * knees, 0, 14 * knees).turn("chair", 16 * jolt, 0, 7 * sin(t * 0.9F) * jolt);
+            p.turn("armL", -52 * knees, 0, -16 * knees).turn("armR", -52 * knees, 0, 16 * knees).turn("foreL", -26 * knees, 0, 0).turn("foreR", -26 * knees, 0, 0).turn("chair", 16 * jolt, 0, 7 * sin(t * 0.9F) * jolt);
          }
          case Bearer.SET -> {
             float lift = hold(t, 0, 16, 23, 25), slam = ramp(t, 23, 26) * (1 - ramp(t, 32, 44)), shake = 2 * sin(t * 1.7F) * lift;
             p.turn("body", -20 * lift + 32 * slam, shake, 0).turn("head", -16 * lift + 10 * slam, 0, 0).move("hips", 0, 0.1F * lift - 0.42F * slam, 0);
-            p.turn("armL", -152 * lift - 34 * slam, 0, -14 * lift + 6 * slam).turn("armR", -152 * lift - 34 * slam, 0, 14 * lift - 6 * slam).turn("foreL", -26 * lift, 0, 0).turn("foreR", -26 * lift, 0, 0);
+            p.turn("armL", -152 * lift - 46 * slam, 0, -14 * lift + 6 * slam).turn("armR", -152 * lift - 46 * slam, 0, 14 * lift - 6 * slam).turn("foreL", -26 * lift, 0, 0).turn("foreR", -26 * lift, 0, 0);
             p.turn("legL", -34 * slam, -10 * slam, 0).turn("legR", -34 * slam, 10 * slam, 0).turn("shinL", 40 * slam, 0, 0).turn("shinR", 40 * slam, 0, 0).turn("chair", 12 * lift - 18 * slam, 0, shake).turn("apron", -20 * slam, 0, 0);
          }
          case Bearer.STRAP -> {
@@ -735,7 +732,7 @@ final class Floor19Art extends FloorArt {
       if (dying > 0) {
          // he puts the blade down, folds, and is a shadow
          float down = ramp(dying, 0, 0.35F), fold = ramp(dying, 0.3F, 0.85F), left = ramp(dying, 0.7F, 0.95F);
-         p.turn("armR", -26 * down, 0, 10 * down).turn("head", 0, 0, 16 * down).size("all", tall * (1 + 0.1F * fold), Math.max(0.01F, tall * (1 - fold)), 1);
+         p.turn("armR", -40 * down * (1 - fold), 0, 10 * down).turn("foreR", -30 * down * (1 - fold), 0, 0).turn("head", 0, 0, 16 * down).size("all", tall * (1 + 0.1F * fold), Math.max(0.01F, tall * (1 - fold)), 1);
          p.size("flat", 0.2F + 0.45F * left, 1, 0.2F + 0.45F * left);
          if (dying < 0.7F) {
             p.hide("flat");
@@ -802,7 +799,7 @@ final class Floor19Art extends FloorArt {
             p.turn("all", 88 * fall * fall, 0, 0);
             if (fall >= 1) {
                p.hide("all");
-               p.size("flat", 1 + 0.08F * sin(t * 0.9F), 1, 1.1F + 0.1F * sin(t * 0.7F)).turn("flat", 0, 5 * sin(t * 0.5F), 0);
+               p.size("flat", 1.5F + 0.1F * sin(t * 0.9F), 1, 1.7F + 0.12F * sin(t * 0.7F)).turn("flat", 0, 5 * sin(t * 0.5F), 0);
             } else {
                p.hide("flat");
             }
@@ -811,7 +808,7 @@ final class Floor19Art extends FloorArt {
             float up2 = ramp(t, 17, 22);
             high = Math.max(0.01F, up2);
             wide = 1 + 0.35F * hold(t, 18, 21, 23, 30);
-            p.size("flat", 1 + 0.1F * sin(t * 1.4F) + 0.3F * ramp(t, 0, 16) - 1.1F * up2, 1, 1 - 0.8F * up2);
+            p.size("flat", 1.5F + 0.1F * sin(t * 1.4F) + 0.2F * ramp(t, 0, 16) - 1.4F * up2, 1, 1.7F - 1.4F * up2);
             p.turn("armR", 0, 0, 122 * hold(t, 17, 22, 25, 34)).turn("armL", 0, 0, -122 * hold(t, 17, 22, 25, 34));
             if (t > 22) {
                p.hide("flat");

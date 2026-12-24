@@ -217,7 +217,7 @@ final class Floor19Hall {
    // ---------------------------------------------------------------- chairs
 
    private static void seats(SculptProps s) {
-      for (int i = 0; i < 6; i++) {
+      for (int i = 0; i < Floor19Map.SEATS.length; i++) {
          double[] c = Floor19Map.SEATS[i];
          s.at(0, 0, 0, 0, 1);
          s.bone("seat" + i, "root", v(c[0] * 16, 0, c[2] * 16));
