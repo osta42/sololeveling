@@ -244,7 +244,10 @@ public final class QcTrial {
       MinecraftServer server = mc.getSingleplayerServer();
       switch (what) {
          case "cmd" -> server.execute(() -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withEntity(server.getPlayerList().getPlayers().getFirst()), with));
-         case "rd" -> mc.options.renderDistance().set(Integer.parseInt(with));
+         case "rd" -> { // the server sends as far as it has been told, so tell it, as the settings screen does on closing
+            mc.options.renderDistance().set(Integer.parseInt(with));
+            mc.options.broadcastOptions();
+         }
          case "sim" -> mc.options.simulationDistance().set(Integer.parseInt(with));
          case "gui" -> gui = with.equals("on");
          case "go" -> go = Double.parseDouble(with);
@@ -279,6 +282,17 @@ public final class QcTrial {
             }
             iris.getMethod("reload").invoke(null);
             log("shader options now %s", all);
+         }
+         case "occ" -> { // Sodium's fog culling (land past the fog's end is not drawn), and the game's own look through walls
+            Object options = Class.forName("net.caffeinemc.mods.sodium.client.SodiumClientMod").getMethod("options").invoke(null);
+            Object speed = options.getClass().getField("performance").get(options);
+            if (with.startsWith("fog")) {
+               speed.getClass().getField("useFogOcclusion").setBoolean(speed, with.endsWith("on"));
+            } else {
+               mc.smartCull = with.endsWith("on");
+            }
+            mc.levelRenderer.needsUpdate();
+            log("culling now %s", with);
          }
          case "gfx" -> mc.options.graphicsMode().set(net.minecraft.client.GraphicsStatus.byId(Integer.parseInt(with)));
          case "at" -> {
@@ -323,6 +337,16 @@ public final class QcTrial {
             log("view %s of %d: %s", with, list.size(), view);
          });
          default -> log("unknown action %s", action);
+      }
+   }
+
+   private static volatile String fog = "";
+
+   @SubscribeEvent(priority = EventPriority.LOWEST)
+   public static void fog(net.neoforged.neoforge.client.event.RenderLevelStageEvent event) {
+      if (event.getStage() == net.neoforged.neoforge.client.event.RenderLevelStageEvent.Stage.AFTER_SOLID_BLOCKS) {
+         float[] c = com.mojang.blaze3d.systems.RenderSystem.getShaderFogColor();
+         fog = String.format("fog %.0f to %.0f, alpha %.2f", com.mojang.blaze3d.systems.RenderSystem.getShaderFogStart(), com.mojang.blaze3d.systems.RenderSystem.getShaderFogEnd(), c[3]);
       }
    }
 
@@ -400,9 +424,13 @@ public final class QcTrial {
          renderThread = Thread.currentThread();
          measuring = true;
       }
+      if (step.name.contains("tofinish") && t > step.settle && !fighting && t < step.settle + step.measure) {
+         t = step.settle + step.measure; // the fight is over
+      }
       if (t >= step.settle + step.measure) {
          measuring = false;
          report(step);
+         log("%s: %s", step.name, fog + "; land held " + mc.level.getChunkSource().getLoadedChunksCount() + " chunks");
          String file = "qc-" + step.name + ".png";
          Screenshot.grab(mc.gameDirectory, file, mc.getMainRenderTarget(), msg -> {
          });

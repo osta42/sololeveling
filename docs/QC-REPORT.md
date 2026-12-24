@@ -275,6 +275,9 @@ W12, not the drawing. Floor 15 is also from the end of a run, with the final bui
 | W14 | checked | Silent Gear Expansion 2.5.3 (in the owner's pack since 12:16, ten redrawn ingots) together with Solo Leveling 2.42.1 in the private copy: loads, enters a new world and floor 18, closes cleanly. The log has the same five "missing entity icon" lines as with 2.5.2. | The ingots themselves were not looked at | load run, 13:13 |
 
 ## Settings: one at a time, before and after
+**Correction, same day: the view distances in this section are wrong and are being measured again.** The measuring tool changed the option
+but never told the server, which kept sending 5 chunks of land. Every row below was really measured at 5 chunks. Do not use the "8 chunks" advice.
+
 Two places in the Crown, shader on, land loaded. **The same setting measured twice in the forest gave 75 and 112**, so only large gaps count.
 
 | Setting | Valley forest | Over the lake |

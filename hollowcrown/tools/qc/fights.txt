@@ -1,0 +1,9 @@
+# The fights to their end
+start 0 200 300 0 10
+#! warm | 6 | 4 | free ; rd:8
+#! f15-tofinish | 8 | 620 | fight:15
+#! off15 | 4 | 1 | leave
+#! f16-tofinish | 8 | 620 | fight:16
+#! off16 | 4 | 1 | leave
+#! f20-tofinish | 8 | 260 | fight:20
+#! off20 | 4 | 1 | leave
