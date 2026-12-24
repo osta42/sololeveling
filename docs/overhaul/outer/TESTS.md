@@ -44,6 +44,8 @@ Not in it: `AshTry.java` (ash blocks, needs a game; 19 `ok` lines are good, see 
 ## 4. The whole pack
 The same few views with shaders off, Complementary Reimagined and Complementary Unbound: a storm, a rift by night, the wall, one camp, one landmark, the forest's edge, a dune (faint lines from the ash layers?). Then the real monsters of the pack at the places, the wanderer, and one walk from the wall to the forest.
 
+Run 2026-12-24 on the merged version (94557e3), with the monsters' own mods in a light game: 21 of 21 groups whole, died once and stayed gone; 39 of 39 kinds stand the noon sun; all elites and the wanderer pass. One line failed: a chorusling at rift-east (1957 84 -1309) touched a block for the one check, at full health; cause not proven, judged a brush with the slope. Look at it again in the next whole-pack run.
+
 ## 5. Needs a person
 How the wind, rifts and fog sound (test games are mute), how storms move, how hard the fights are, how it all looks.
 

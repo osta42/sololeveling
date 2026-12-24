@@ -1,6 +1,6 @@
 # The Greywaste's air (ash-weather)
 
-Status, 2026-12-24: **run in the game.** With shaders off, haze, ash fall, storm and clear all show at three places. The game's clouds are now hidden in a storm (Sodium draws them without the storm's fog); that fix has not been seen with shaders off. **Known fault: with Complementary Unbound on, a storm is only an amber tint.** Clouds and ruins hundreds of blocks off stay in full sight, so the 68 blocks of sight below hold only without a pack.
+Status, 2026-12-24: **run in the game.** With shaders off, haze, ash fall, storm and clear all show at three places. The game's clouds are now hidden in a storm (Sodium draws them without the storm's fog); seen in the game with shaders off. Under a shader pack, which ignores the game's fog, the ash is laid over the finished picture by distance (`WasteAir.far`, shader `ash_far`): seen 2026-12-24 at three places with Complementary Unbound and Reimagined r5.10.1; clouds and far ruins are hidden, close to the look without a pack. Other packs have not been tried.
 
 ## What was built
 Looks and sound only, on the client. `client/WasteAirClock` works out the air from the world's age, so all players in a world see the same.

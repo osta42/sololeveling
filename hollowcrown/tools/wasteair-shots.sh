@@ -5,7 +5,7 @@
 export JAVA_TOOL_OPTIONS="-Dhollowcrown.airshots=true -Dhollowcrown.shots.rd=${RD:-12} -Dhollowcrown.airshots.tag=${2:-}"
 here="$(dirname "$0")"
 if [ "$1" = pack ]; then
-  bash "$here/test-game.sh" :hollowcrown:runPackShotsClient -Pviews=hollowcrown/tools/wasteair-views.txt -Pwait=1710 -Prd=${RD:-12} "-PpackDir=${PACK_DIR:-C:/Users/kitsc/custom mods/sololeveling/hollowcrown/run/pack}"
+  bash "$here/test-game.sh" :hollowcrown:runPackShotsClient -Pviews=hollowcrown/tools/wasteair-views.txt -Pwait=1800 -Prd=${RD:-12} "-PpackDir=${PACK_DIR:-C:/Users/kitsc/custom mods/sololeveling/hollowcrown/run/pack}"
 else
-  bash "$here/test-game.sh" :hollowcrown:runShotsClient -Pviews=hollowcrown/tools/wasteair-views.txt -Pwait=1710
+  bash "$here/test-game.sh" :hollowcrown:runShotsClient -Pviews=hollowcrown/tools/wasteair-views.txt -Pwait=1800
 fi
