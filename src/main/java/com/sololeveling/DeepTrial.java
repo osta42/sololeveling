@@ -22,6 +22,9 @@ public final class DeepTrial {
    private static final Logger LOG = LogUtils.getLogger();
    public static final String P = "[solo_leveling deep] ";
    private static final Map<String, Integer> SEEN = new HashMap<>();
+   /** Creatures left for later because no blow counted, by how often; and the tick of the last blow that did. */
+   private static final Map<Integer, Integer> LEFT = new HashMap<>();
+   private static int struck;
    private static DeepBoss foe;
    /** The floor is held by many, one after the other, not by one boss. */
    private static boolean crowd;
@@ -156,6 +159,8 @@ public final class DeepTrial {
       crowd = FloorPlan.of(floor) != null;
       foe = Floors.mobs(player).stream().filter(DeepBoss.class::isInstance).map(DeepBoss.class::cast).findFirst().orElse(null);
       SEEN.clear();
+      LEFT.clear();
+      struck = 0;
       ticks = hits = act = form = flags = taken = 0;
       health = foe == null ? 0 : foe.getHealth();
       LOG.info(P + "fight on floor {} against {} with {} health", floor, foe, health);
@@ -166,7 +171,7 @@ public final class DeepTrial {
       if (crowd && Floors.cleared(player) < floor && (foe == null || !foe.isAlive())) {
          // the next nearest; none for a moment while more are on their way
          DeepBoss next = Floors.mobs(player).stream().filter(m -> m instanceof DeepBoss && m.isAlive()).map(DeepBoss.class::cast)
-            .min(java.util.Comparator.comparingDouble(player::distanceToSqr)).orElse(null);
+            .min(java.util.Comparator.<DeepBoss>comparingInt(m -> LEFT.getOrDefault(m.getId(), 0)).thenComparingDouble(player::distanceToSqr)).orElse(null);
          if (next == null) {
             if (++ticks < 20 * 600) {
                return false;
@@ -174,6 +179,7 @@ public final class DeepTrial {
          } else {
             foe = next;
             health = foe.getHealth();
+            struck = ticks;
             LOG.info(P + "t{} turns to {} with {} health, {} left", ticks, foe.getType().getDescriptionId(), health, Floors.mobs(player).size());
          }
       }
@@ -199,6 +205,15 @@ public final class DeepTrial {
       if (now != flags) {
          LOG.info(P + "t{} flags {} -> {}", ticks, Integer.toBinaryString(flags), Integer.toBinaryString(now));
          flags = now;
+      }
+      if (foe.getHealth() < health) {
+         struck = ticks;
+      } else if (crowd && ticks - struck > 160) {
+         // no blow counts yet: some sleep until the others are down
+         LOG.info(P + "t{} leaves {} for now, in act {}", ticks, foe.getType().getDescriptionId(), foe.act());
+         LEFT.merge(foe.getId(), 1, Integer::sum);
+         foe = null;
+         return false;
       }
       if (foe.getHealth() > health + 0.5F) {
          LOG.info(P + "t{} healed {} -> {}", ticks, health, foe.getHealth());
