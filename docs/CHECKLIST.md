@@ -140,3 +140,6 @@ The owner: "fix anythign you dont like about the prompt WITHOUT losing design de
 - [x] **N3. Boss bars for bosses,** none for ordinary monsters.
 - [x] **N4. Modded ingots the shape of the game's own** (Silent Gear Expansion 2.5.3).
 - [ ] **N5. All of it tested in a game, then installed** with the three boss-limit settings, on the owner's yes.
+
+## O. After the descent (owner, 2026-12-24)
+- [ ] **O1. Whole-pack quality check in a session of its own,** once all 18 floors are merged and tested: settings, bugs, smoothness (`docs/QC-WHOLE-PACK.md`).
