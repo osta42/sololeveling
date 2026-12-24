@@ -99,6 +99,6 @@ Then in the whole pack: how the real monsters stand, move and look; the Ancient 
 ## For the lead
 - `greywaste.json`: mine is only the `monster` list. `ash-weather` takes the `particle` entry out; keep both changes.
 - When `ash-ruins-b`, `ash-tower` and the rifts name standing places, add a line each to `WasteHostiles.PLACES`.
-- `wanderers-ring` must have open ground of about 14 blocks round its middle, level enough for a body 3 wide and 5 high, and a gap in its teeth that wide on the north-west, where the round comes home (from 2190, 1000).
+- `wanderers-ring` must have open ground of about 14 blocks round its middle, level enough for a body 3 wide and 5 high, and a gap in its teeth that wide on the north side, where the round comes home (from 2190, 1000).
 - The round is a straight line between points. If the new dunes are too steep somewhere, `WasteCheck` counts the steps; move a point of `ROUND`.
 - `.git/slot-1.lock` has been an empty folder since 23:11 (others saw it too): one of the four slots is lost until it is removed. I left it.
