@@ -82,8 +82,8 @@ The owner answered two quizzes and a form after seeing section F's result. Their
 Design and defaults: `docs/HOLLOW_CROWN.md`, "The descent". Nothing built yet.
 - [ ] **H1. Lift opens on a cleared Citadel:** one clear by anyone opens it for the whole server (owner); move `CitadelFights` clears from the player to the world's save, keeping clears already earned; a hint before that.
 - [ ] **H2. Basement and floor dial:** the vault dressed as the lift's basement; right click on the dial opens the floor menu, in place of the dais.
-- [ ] **H3. Menu turned downward:** floor 1 at the top, 40 at the bottom, landings marked; Spire wording replaced once the descent has a name.
+- [ ] **H3. Menu turned downward:** 20 floors, floor 1 at the top, 20 at the bottom, the floor 10 landing marked; Spire wording replaced once the descent has a name.
 - [ ] **H4. The ride:** the shaft sliding past while the floor is built, down and back up.
 - [ ] **H5. Floors that suit the depth:** landscapes reordered, sunken versions of the open-sky ones.
-- [ ] **H6. Bosses met twice:** Maledictus (throne room, floor 20) and Ignis (ember warden, floors 30 and 40).
-- [ ] **H7. The Sovereign** on floor 40 (already planned as its own build).
+- [ ] **H6. 20 floors and the floor 10 boss (owner):** cut 40 floors to 20, take the Cataclysm bosses off the floors, build the first custom boss; rehome the four Silent Gear boss materials.
+- [ ] **H7. The Sovereign,** the second custom boss, on floor 20 (already planned as its own build).
