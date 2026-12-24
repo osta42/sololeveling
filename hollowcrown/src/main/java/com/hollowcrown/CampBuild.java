@@ -818,8 +818,8 @@ public final class CampBuild {
                   this.dryDitch(u, v, d);
                } else {
                   // the ditch: standing water (or ice) and bog, or dry where the land is dry
-                                    this.set(u, 0, v, AIR);
-                                    this.set(u, 1, v, AIR);
+                  this.set(u, 0, v, AIR);
+                  this.set(u, 1, v, AIR);
                   boolean bog = this.patch(u, v, 3.5, 303) > 0.25;
                   this.set(u, -1, v, bog || this.s.ditch == null ? (bog ? this.s.bog : this.s.bed) : this.s.ditch);
                   this.set(u, -2, v, this.s.bed);
