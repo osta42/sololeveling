@@ -277,7 +277,7 @@ final class ResearchUpper {
          return s.q < 24 ? of(Blocks.BLACK_CARPET) : s.q < 36 ? gem(Blocks.SMALL_AMETHYST_BUD, Direction.UP) : s.q < 60 ? flap(Blocks.IRON_TRAPDOOR, false) : null;
       }
       if (s.s == 0) {
-         return s.h == 5 && s.u == 9 ? wallBanner(Blocks.PURPLE_WALL_BANNER, N) : s.h == 1 && (s.u <= 1 || s.u >= 16) ? s.u % 2 == 0 ? barrel(Direction.UP) : of(Blocks.POLISHED_BLACKSTONE) : s.h == 7 ? slab(Blocks.POLISHED_BLACKSTONE_BRICK_SLAB, true) : s.h == 6 && s.mu(6) == 0 ? st(Blocks.POLISHED_BLACKSTONE_STAIRS, S, true) : null;
+         return s.h == 5 && s.mu(3) == 0 && s.u % 6 != 3 && s.u > 0 ? wallBanner(Blocks.BLACK_WALL_BANNER, N) : s.h == 5 && s.u == 9 ? wallBanner(Blocks.PURPLE_WALL_BANNER, N) : s.h == 5 && (s.u == 3 || s.u == 15) ? Citadel.HANGING : s.h == 6 && (s.u == 3 || s.u == 15) ? slab(Blocks.POLISHED_BLACKSTONE_SLAB, false) : s.h == 1 && (s.u <= 1 || s.u >= 16) ? s.u % 2 == 0 ? barrel(Direction.UP) : of(Blocks.POLISHED_BLACKSTONE) : s.h == 7 ? slab(Blocks.POLISHED_BLACKSTONE_BRICK_SLAB, true) : s.h == 6 && s.mu(6) == 0 ? st(Blocks.POLISHED_BLACKSTONE_STAIRS, S, true) : null;
       }
       return null;
    }
