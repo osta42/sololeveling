@@ -52,3 +52,8 @@ A wall is drawn block by block. Make a `Spot` (u along, h up, `out` blocks out f
 - Whole pack with shaders: lantern, great spire and the view up from the courtyard looked at. The other views of that run had not loaded their land; they are being taken again.
 - Block comparison with the castle before this work (afcc1a8): 0 blocks changed in the keep's rooms, 0 under the arms' roofs, no window glass moved, added or recoloured. No new block stands more than 3 from an old one. 260 built columns end at another height: the cornices, piers, hoods, crockets, and the wall and roof over the stair turrets.
 - Speed: whole castle 244 ms, before 276 ms (within the noise: no slowdown).
+- Two seeds, block checksums from the game: all five castle sites match (nw 8d802bb9b8514ab1, ne ceeab63990cdfdbb, sw f442eb31f6f7caf8, se 8fdb3de09d59aae0, south cef4581ff7e14f37), at the code of 713421e.
+
+## Not tested
+- Nobody walked the keep: bosses, doors, stairs and the lift were not tried. None of their code or blocks was changed.
+- Frame rate: the shader run shared the PC with other games, so its numbers say nothing.
