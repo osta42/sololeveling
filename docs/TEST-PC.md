@@ -1,0 +1,31 @@
+# Two PCs: one codes, one tests (owner, 2026-12-24)
+
+The owner: "can i connect a diff pc to my github and sync it so it runs tests and the other one only codes", "push everychange to the guthub so my other pc can run tests".
+
+**Which PC am I on?** Run `hostname`. `eddiespc` writes the code. Any other name is the testing PC.
+
+| | eddiespc | the testing PC |
+|---|---|---|
+| Does | code, the compile check, merges | test games, self-tests, pictures, measurements |
+| Pushes | code and docs, after every finished step | only `docs/test-results/`, on the branch `test-results` |
+| Never | | changes mod code, merges, installs into the owner's pack |
+
+Until the testing PC has said READY, eddiespc goes on running its own tests.
+
+## Setting up the testing PC (once)
+Needs: Git for Windows, Java 21 (JDK), the pack installed in Modrinth, some 15 GB free, 16 GB of memory or more. Ask the owner before installing anything; they sign in to GitHub themselves.
+1. `git clone https://github.com/osta42/sololeveling.git`, then `git switch claude/floor-plans`.
+2. In Git Bash, in that folder: `bash tools/test-pc-setup.sh "<the Modrinth profile folder>"`. It copies the pack into `hollowcrown/run/pack` (muted), takes the light tests' mods from it, downloads Gradle and the game (the first time takes a while), builds both mods and runs the server self-test. It must end with `READY`.
+3. If the owner's pack there lacks the boss damage limits of 130 (HANDOFF.md, section 3), say so: results would differ.
+4. Write the computer's name, processor, graphics card and memory at the top of `docs/test-results/README.md` and push it.
+
+## Each round
+1. `git fetch`, then `git merge --ff-only origin/claude/floor-plans` on that branch. Note the commit under test.
+2. Take the first open line of `docs/TEST-QUEUE.md`. Run it in the background. One whole-pack game at a time.
+3. Look at every picture yourself; a run that ends without an error has not yet passed.
+4. Write `docs/test-results/<date>-<short name>.md`: the commit, the command, what passed, what failed with the log's lines, frame rates with the view distance they were really taken at. Pictures as JPG, small. Commit by file name to the branch `test-results` (make it from the commit under test the first time) and push.
+5. Something is broken: describe it, do not mend it. eddiespc reads the branch and mends it.
+
+Rules that hold here too: test games are muted; never touch the owner's own pack or their running game, and hold off heavy tests while they play or while a server runs on that PC; C2ME stays off; downloads need the owner's yes; nothing is uploaded except to this private repository.
+
+Frame rates from the two PCs cannot be compared with each other: measure before and after on the same one.

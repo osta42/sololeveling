@@ -1,0 +1,12 @@
+# Tests waiting for the testing PC
+
+How to run them: `docs/TEST-PC.md`. eddiespc adds lines and ticks them off once it has read the result. `P` is `$PWD/hollowcrown/run/pack` in Windows form (`cygpath -m`). Build first (`./gradlew jar :hollowcrown:jar`), then `export JAR="$PWD/$(ls build/libs/solo-leveling-system-*-neoforge-*.jar | grep -v sources | tail -1)"` for every whole-pack run.
+
+What is under test now: Solo Leveling 2.42.1 (the floors drawn from the graphics card) with Hollow Crown 0.16.1. Not installed in the owner's pack.
+
+- [ ] **T1. Both self-tests.** `bash hollowcrown/tools/test-game.sh runSelftestServer` (expect 724 passed, 0 failed) and `bash hollowcrown/tools/test-game.sh runSelftestClient -PwithTooltips -PwithJei -PwithPuffish` (expect 333, 0).
+- [ ] **T2. The lift and the two boss floors in the whole pack.** `bash hollowcrown/tools/boss-trial.sh "$P" lift`, then the same with `deep`. Expect "PASSED, 0 failures" from both.
+- [ ] **T3. The Citadel's bosses with the damage limits at 130.** `bash hollowcrown/tools/boss-trial.sh "$P" time`: how long Ignis and Maledictus last. Check first that the copy's config has 130.
+- [ ] **T4. Every floor fought to its end.** `bash hollowcrown/tools/test-game.sh runDeepClient -Ponly=f15-fight`, then f16 and f17, then the rest of 01 to 19 (not 10). Two may run at once.
+
+The session "Whole-pack quality check" on eddiespc is still at work on the view distance and on looking over every floor; what it leaves over is listed at the end of `docs/QC-REPORT.md` and will be added here.
