@@ -39,6 +39,8 @@ public final class WasteCheck {
    /** What is being checked and for how many ticks. */
    private static int part, t, whole, gone, free;
    private static double along, far;
+   /** When the wait for the land round the hunter began, in milliseconds; 0 while there is none. */
+   private static long since;
    private static final Map<Entity, Double> STOOD = new HashMap<>();
 
    private WasteCheck() {
@@ -59,7 +61,7 @@ public final class WasteCheck {
 
    /** Keeps the test server up until the check has ended, and lends it a hunter the game knows. */
    @SuppressWarnings("removal")
-   @GameTest(templateNamespace = HollowCrown.MODID, template = "proof", timeoutTicks = 12000)
+   @GameTest(templateNamespace = HollowCrown.MODID, template = "proof", timeoutTicks = 2000000)
    @PrefixGameTestTemplate(false)
    public static void wasteCheck(GameTestHelper helper) {
       var players = helper.getLevel().getServer().getPlayerList();
@@ -89,6 +91,9 @@ public final class WasteCheck {
          return;
       }
       ServerLevel level = event.getServer().overworld();
+      if (t == 10 && part > 0 && !awake(level)) {
+         return;
+      }
       try {
          int companies = WasteHostiles.COMPANIES.size();
          if (part == 0) {
@@ -116,6 +121,29 @@ public final class WasteCheck {
       if (done) {
          say(failed == 0 ? "ended, all passed" : "ended, failed: " + failed);
       }
+   }
+
+   /**
+    * True once creatures live in the land round the hunter. The test server runs its ticks as fast as it can, while chunks come
+    * awake in their own time: a count of ticks alone looks too early on a busy PC. Gives up after a minute.
+    */
+   private static boolean awake(ServerLevel level) {
+      BlockPos p = hunter.blockPosition();
+      boolean ready = true;
+      for (int dx = -48; dx <= 48; dx += 16) {
+         for (int dz = -48; dz <= 48; dz += 16) {
+            ready &= level.isPositionEntityTicking(p.offset(dx, 0, dz));
+         }
+      }
+      since = since == 0 ? System.currentTimeMillis() : since;
+      if (!ready && System.currentTimeMillis() - since < 60000) {
+         return false;
+      }
+      if (!ready) {
+         check(false, "the land round " + p.toShortString() + " did not come awake in a minute");
+      }
+      since = 0;
+      return true;
    }
 
    private static void next() {
