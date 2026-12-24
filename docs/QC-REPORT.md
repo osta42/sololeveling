@@ -223,3 +223,113 @@ Not done: one-at-a-time costs of other client mods, a target, the "Saving worlds
 Arcane Glow's glow and the Weapon Art slot (E2), a party with a second player (needs a second client), the
 `hc-far-*` pictures, GUI scale 4 and 2560x1440 (not run: 2560x1440 at scale 4 is 640x360 GUI pixels, between the two sizes that were tested), and the open rows above (A14, A16,
 A17, F10, G7, G12, H9).
+
+---
+
+# Whole-pack quality check, 2026-12-24
+
+The check asked for in `docs/QC-WHOLE-PACK.md`, on what is installed since 08:08 that day: Hollow Crown 0.16.1 and Solo Leveling 2.42.0,
+in a private copy of the owner's 226 mods, settings and shader (Bliss), new worlds, 1920x1080, the PC otherwise quiet.
+The owner's own folder was only read. **They have not played the 08:08 install yet**: their newest log is from the evening of
+2026-12-23, with the older 0.13.0 and 2.38.0.
+
+## What changed, in one table
+Frames a second, average / slowest hundredth, at the owner's settings (5 chunks, Bliss). Same views before and after.
+
+| Floor | a before | a after | b before | b after | c before | c after |
+|---|---|---|---|---|---|---|
+| 8 | 32 / 7 | 55 / 27 | 32 / 16 | 49 / 27 | 27 / 14 | 33 / 2 |
+| 11 | 31 / 14 | 66 / 26 | 31 / 15 | 77 / 44 | 32 / 15 | 57 / 21 |
+| 14 | 36 / 16 | 52 / 27 | 35 / 15 | 71 / 37 | 30 / 14 | 53 / 25 |
+| 15 | 45 / 24 | 63 / 19 | 30 / 15 | 68 / 48 | 16 / 11 | 39 / 30 |
+| 16 | 62 / 24 | 67 / 31 | 23 / 9 | 52 / 23 | 22 / 9 | 56 / 29 |
+| 17 | 53 / 19 | 55 / 18 | 57 / 23 | 57 / 25 | 30 / 15 | 49 / 28 |
+| 18 | 46 / 18 | 88 / 41 | 21 / 10 | 72 / 33 | 23 / 11 | 74 / 27 |
+
+
+a = where one arrives, b = from the lift, c = the floor's fourth picture view. The pictures before and after look the same
+(`docs/shots/qc-2026-12-24/floors-before-after.jpg`, before on the left of each pair).
+Single runs of 5 to 8 seconds a view: differences under about 10 frames mean nothing.
+Floor 8 comes first in each run, while the new world is still being made, which costs it frames: at that same place in the order it went
+from 32, 32, 27 to 34, 36, 38; the figures in the table are from the end of a run. The 2 in its last box is one hitch of a second from
+W12, not the drawing. Floor 15 is also from the end of a run, with the final build.
+
+## Findings
+"Fixed" is on the branch `claude/pack-quality-check-d8aa01` (Solo Leveling 2.42.1), tested, **not installed**.
+
+| # | How bad | What | State | Proof |
+|---|---|---|---|---|
+| W1 | slow | **The descent's floors ran at 16 to 36 frames a second in most views.** Not the shader and not the graphics card (14 to 39% busy): every face of a hall, its props and its creatures was sent to the card again each frame, twice with a shader (once for shadows). | **Fixed**: whatever keeps its shape stays on the card (`client/DeepBake`), moving parts too, each drawn with its own matrix. Only while a shader pack is on; without one nothing changed. | table above; floors 10 and 20 run at 90 and 119 |
+| W2 | slow | **Riding or travelling to a camp froze the game 4 to 5 s**: the camp was dressed before its land was loaded, so the game waited for the land. | **Fixed**: the System asks a moment later, once the land is there. | stall of 4.4 s and its cause in the first run's log; not seen in the four runs after |
+| W3 | slow | **Joining a new world stands still for 18 to 32 s.** One part was ours to mend: Quark hands over every recipe at login, and for each one the game asked every waiting advancement in the pack. | **Partly fixed**: only those that wait for that recipe are asked. That was about 2 s of 24 s in the test; the owner's watchdog caught the same loop during their 55 s stall. The rest is new land being made. | join stall 24.4 s before, 18.5, 22.2, 25.7 and 31.9 s after: **no clear gain in the total**; the loop fell from 30% to 3% of the busy samples; six new self-tests |
+| W4 | slow | New land is slow to make: a jump to unbuilt land holds the server 19 to 28 s. Streams Reflowing holds world making for up to 45 s in the owner's log. Known since E5. | Open, owner's choice (decision 5) | logs |
+| W5 | not a fault | **Lodge camp with most of its ground missing** (one picture from a busy PC). On a quiet PC all the ground is drawn, at 5 and at 12 chunks. | Closed: loading that had not caught up | `lodge.jpg` |
+| W6 | annoying | **H on a Saint's Dragon opened the Hunter Board in mid-flight**: it is also the dragon's second ability. | **Fixed**: on a dragon H is the dragon's. | compiled and self-tests pass; **not tried on a dragon** |
+| W7 | annoying | Other keys that do two things at once (see "Keys"). | Owner's choice (decision 3) | `options.txt` |
+| W8 | small | **Crash while closing** (exit code -1073740791, open since 2026-12-22): came once more, in a light test game, after all was saved. Windows' own record of three such crashes in November names `OpenAL.dll`, the sound library. Today's left no record. | Cause likelier, not proven. Nothing is lost by it. | Windows event log |
+| W9 | small | The owner's log has one "Shutdown failure" on closing (the game's texture list changed while it was being emptied). | Harmless, after saving | log of 2026-12-23 23:33 |
+| W10 | small | Two broken recipes (`grimoireofgaia:gaiapedia`, a Farmer's Delight netherwood cutting), JEI's page for Just Enough Resources, four advancements that miss their parent. | Known (G7, G11); other mods' files | same log |
+| W11 | checked | No crash report in the owner's folder. 46 error lines and 3,894 warnings in the last session, the rest of them noise (missing pictures, functions for Pehkui, which is not installed). All 135 quests load. | | log |
+| W12 | small | When Windows changes its sound device while the game runs, the game stopped for a second and then **stayed silent** ("Failed to open OpenAL device"). Seen once, in a test game. F3+T or a restart should bring the sound back (not tried). | Minecraft and Windows; noted | log of the settings run, 13:03 |
+
+## Settings: one at a time, before and after
+Two places in the Crown, shader on, land loaded. **The same setting measured twice in the forest gave 75 and 112**, so only large gaps count.
+
+| Setting | Valley forest | Over the lake |
+|---|---|---|
+| **as the owner has it** (5 chunks) | 100 / 33 | 94 / 26 |
+| 8 chunks | 75 / 23, later 112 / 42 | 68 / 12 |
+| 12 chunks | 84 / 21 | 39 / 13, later 46 / 13 (land still being drawn in) |
+| 8, Fancy in place of Fast | 108 / 40 | |
+| 8, Bliss coloured light (LPV) off | 82 / 24 | |
+| 8, Bliss shadow map 1024 in place of 2048 | 79 / 24 | |
+| 8, Bliss shadow distance 80 in place of 128 | 108 / 44 | |
+| 8, Bliss clouds 0.3 in place of 0.5 | 77 / 26 | |
+| 12, Bliss shadow map 3172 | | 46 / 13 |
+| 8, no shader | 166 / 36 | |
+
+- **No Bliss option is worth lowering**: none stands out from the noise. Only turning the shader off gains much, and it changes
+  the whole look (`docs/shots/qc-2026-12-24/bliss-options.jpg`: top 5, 8, 12 chunks; bottom Fancy, LPV off, no shader).
+- **View distance is the one setting that matters.** At 5 chunks the lake view fades into haze close by; at 8 the far trees and shore are there;
+  12 looks the same as 8 from that spot (`view-distance.jpg`, 5, 8, 12 from the top).
+
+| Set | View distance | All else | Frames |
+|---|---|---|---|
+| **Smooth** | 5, as now | as now | 94 to 100 |
+| **Beautiful** (suggested) | **8** | as now | 68 to 112 |
+
+Vsync is off with a cap of 260. Capping at the monitor's own rate gives steadier frames and less heat, at no cost in look.
+
+
+## Memory and the PC
+- The owner's game is allowed **16 GB** (read from the log). The pack used 3.6 to 7.3 GB in every run here with an 8 GB limit, and
+  spent about 8 s in clean-up over 11 minutes. 8 to 10 GB is enough, and leaves more for Windows. Runs here were at most 11 minutes; a
+  long evening was not measured.
+- Start-up took 280 s in the owner's folder and 86 s in the copy, which is not in OneDrive. The two are not a fair race (files
+  already read once load faster), but it points the same way as G15.
+- `config/spark` has its background profiler on. It costs little; off is cleaner.
+
+## The way through
+**Keys that do two things at once** in play (menus' own keys left out):
+| Key | Does |
+|---|---|
+| H | Hunter Board, dragon's second ability (fixed, W6), "hello" emote |
+| R | weapon art, dragon's first ability |
+| X | skill 2, dragon's melee mode |
+| G | Curios details, dragon's channelled ability |
+| Left Alt | dodge, dragon down (no clash in play: no dodge is allowed while riding) |
+| J | Jobs+ menu, second "hello" emote |
+| L | advancements, dance emote |
+| ; . , | boots, chest and helmet abilities of Cataclysm **and** of Legendary Monsters |
+| F5, F7 | camera change and camera editor, dragon debug |
+
+**Not checked:** a person playing from the start to floor 20, the fights' difficulty, sound balance by ear, two players.
+Floor 15's fight was run by the test hunter: 31 frames a second in the thick of it (18 at the slowest), before the last change gave the props more room; it was not played to its end.
+
+## Decisions for the owner
+1. **Install Solo Leveling 2.42.1?** Same look, floors up to three times as smooth. Needs your yes.
+2. **Settings:** the smooth set, the beautiful set, or leave them as they are.
+3. **Keys:** unbind the emotes on H, J and L, and move the dragon's R, X and G elsewhere?
+4. **Memory:** 16 GB down to 10 GB in the Modrinth app?
+5. **Streams Reflowing** (known, E5): keep, lower its accuracy, or take it out.
+6. **OneDrive** (known, G15): move the Modrinth folder out of it.
