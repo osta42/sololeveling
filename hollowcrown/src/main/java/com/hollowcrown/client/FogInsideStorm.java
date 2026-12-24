@@ -88,15 +88,20 @@ final class FogInsideStorm {
       return from + (to - from) * this.roll();
    }
 
-   /** Moves the storm on. `lookX, lookZ`: which way the hunter faces. */
-   void step(double dt, double camX, double camY, double camZ, double lookX, double lookZ, float within, float day) {
-      this.within = within;
+   /** Sets the colours for the time of day, 0 deep night to 1 full day. */
+   void hour(float day) {
       this.day = day;
-      this.time += dt;
       for (int i = 0; i < 3; i++) {
          this.dark[i] = DARK_NIGHT[i] + (DARK_DAY[i] - DARK_NIGHT[i]) * day;
          this.light[i] = LIGHT_NIGHT[i] + (LIGHT_DAY[i] - LIGHT_NIGHT[i]) * day;
       }
+   }
+
+   /** Moves the storm on. `lookX, lookZ`: which way the hunter faces. */
+   void step(double dt, double camX, double camY, double camZ, double lookX, double lookZ, float within, float day) {
+      this.within = within;
+      this.time += dt;
+      this.hour(day);
       double r = Math.max(1, Math.sqrt(camX * camX + camZ * camZ)), outX = camX / r, outZ = camZ / r, l = Math.sqrt(lookX * lookX + lookZ * lookZ) + 1.0E-6;
       lookX /= l;
       lookZ /= l;

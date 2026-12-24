@@ -123,6 +123,8 @@ public final class FogInside {
       if (off || w <= 0.001F || mc.level == null || mc.level.dimension() != Level.OVERWORLD || event.getCamera().getFluidInCamera() != FogType.NONE) {
          return;
       }
+      // this comes before the storm is painted: without it the first frame within would be black
+      STORM.hour(daylight(mc.level, (float) event.getPartialTick()));
       float[] air = STORM.air();
       event.setRed(Mth.lerp(w, event.getRed(), air[0]));
       event.setGreen(Mth.lerp(w, event.getGreen(), air[1]));
@@ -145,6 +147,10 @@ public final class FogInside {
       }
       boolean near = noted;
       noted = false;
+      if (!near) {
+         // far from the wall, or it has lifted: nothing may linger after a jump away
+         within = strength = 0.0F;
+      }
       Minecraft mc = Minecraft.getInstance();
       if (!near || off || mc.level == null || mc.level.dimension() != Level.OVERWORLD) {
          return;
