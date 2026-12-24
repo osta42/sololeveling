@@ -240,3 +240,18 @@ After it the cage may be walked through. It stays warm: haze and lamps for as lo
 7. **The thread to 15:** a leaf-shaped bend that leans east, and a broken third claw on the left forefoot. Never explained.
 8. **The animals were patients too:** shaved, stitched and bandaged, but no open wounds. It can be made milder or harsher.
 9. **The meat on the wheel** is wrapped in sackcloth and cannot be told for any animal.
+
+## 12. As built, and where it left the plan
+Code: `Floor04` (the hall in blocks, views), `Floor04Ground` (all measures), `Floor04Shapes` (what is carved), `Floor04Beasts`, `Floor04Net` (their ways), `Floor04Fight` (groups, doors, moment, meat), `client/Floor04Art` and `client/Floor04Moves` (motion, air). 73,000 blocks, 11,100 carved boxes.
+
+1. **The Hark hangs by its own leash** from an iron track that runs round the cages, in place of clinging to the bars. The chain gets longer when it lets itself down. It sleeps 3 up, listens 1.7 up and cries from 4.6, so a sword just reaches it.
+2. **The Hark comes down for good** after three cries, at half health, by its own drop, or when nobody has been within 20 blocks for 25 s. The plan had it climb again.
+3. **Wounding it by a tenth of its health** during the 24 ticks before a cry stops the cry.
+4. **The Yoked charges** at any hunter it has a clear, broad line to; it stops at the pit's edge by itself.
+5. **Falling meat** takes 15% of whoever stands under it, hunter or beast, so that it means the same at every level (the plan: a blow of 1.2).
+6. **Group 5** also wakes 35 s after group 4 is dead, so that nobody waits for it.
+7. **A Shorn woken through the bars** is let out by the nearest shutter within 3 s.
+8. **With several hunters** the groups still come on the side the first hunter took. The split over both arcs is not built.
+9. **Left out:** the rose edge on the screen at the great cage (the fog there turns rose instead), heat haze, flies round the wheel, and the wheel's creak at each eighth of a turn (it creaks every 11 s).
+10. **Eyes far down both arcs** at second 9 of the moment are the two Shorn of group 3 themselves.
+11. **Hunting Ground** keeps its name in the menu, with this floor's own line. The family's general speed is not laid here; only the faster run of a beast nobody looks at (a fifth faster).
