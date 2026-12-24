@@ -99,7 +99,7 @@ Checked on disk 2026-12-21 03:45. Tonight (owner asleep, overnight yes) the lead
 | Saint's Dragons port to 1.21.1 | **Done and installed.** Ported 2026-12-20 from the 1.20.1 source: `osta42/saintsdragons-neoforge` branch `mc-1.21.1` (worktree `../saintsdragons-1211`), jar `saintsdragons-1.21.1-neoforge-0.9.88-neoforge.1.jar`. JEI and Jade in. Installed in Hunter-Pack-1.21.1 (backup `backups/mods-before-saintsdragons-0.9.88-20261221-0005`); **owner confirmed it works in game, 2026-12-21.** Still to come: the dragon riding quiz |
 
 ## 5. Waiting on the owner
-- **Install of Hollow Crown 0.13.0 and Solo Leveling 2.36.1** needs the owner's yes, and a new world to see it.
+- **Install of Hollow Crown 0.13.0 and Solo Leveling 2.37.0** needs the owner's yes, and a new world to see it.
 - **Boss fight length:** the pack limits damage to Ignis and Maledictus to about 13 to 14 a second, so each takes at least six to ten minutes. Keep, or raise the limit in the pack's settings.
 - **Frostmaw (Gate Warden of the north):** sleeps until hit, as its mod intends. Keep, or wake it when a hunter comes near.
 - **Unmerged branches, decided 2026-12-23 (owner: "delete them all"):** deleted locally and kept as tags `archive/*` (`archive/claude-overnight-party-51a4e3`, `archive/build-gates`, `archive/claude-build-camps-3549c3`, `archive/claude-build-nether-end-gates-ce9054`). The remote `origin` still has `build-gates`: delete it there only on the owner's yes.- **Gear balance (QC D4, 2026-12-22):** graded Silent Gear sets one-shot level-matched monsters; numbers and options in `docs/balance/measured-gear.md`. Nothing changed yet.
