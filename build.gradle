@@ -54,11 +54,12 @@ neoForge {
             systemProperty 'sololeveling.spireshots.wait', (project.findProperty('wait') ?: '300').toString()
             jvmArgument '-Xmx6G'
         }
-        // The descent's boss floors in pictures, and both bosses fought to the end; run/deep/screenshots/deep-*.png
+        // The descent's boss floors in pictures, and both bosses fought to the end; run/deep-fNN/screenshots/deep-*.png
         //   gradle --offline runDeepClient            (-Ponly=surgeon,patient,void,fight-10: just those)
         deepClient {
             client()
-            gameDirectory = project.file('run/deep')
+            // each choice of floors has its own folder, so two can run at once
+            gameDirectory = project.file('run/deep' + (project.hasProperty('only') ? '-' + project.property('only').toString().split(',')[0].take(3) : ''))
             systemProperty 'sololeveling.deepshots', 'true'
             systemProperty 'sololeveling.samplefloor', project.hasProperty('sample').toString()
             systemProperty 'sololeveling.deepshots.only', (project.findProperty('only') ?: '').toString()
