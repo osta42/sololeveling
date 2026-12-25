@@ -56,6 +56,7 @@ With no pack and with Complementary Reimagined: looks, the opening at 1 to 9 sec
 - Every other pack is drawn as before. Bliss is known by its name, asked of Iris; `-Dhollowcrown.fog.nodepth=true` turns this off too.
 - **Preview by Bliss's own rules:** `WAY=bliss bash hollowcrown/tools/fog-preview.sh ...`; `WAY=blissold` is the way before and shows the faults of T8's pictures.
 - To watch: what it costs (each sheet up to six times), and whether the grain shimmers.
+- **Seen in the game (T19, 2026-12-24, eddiespc):** straight sides, holes and the cut-out top are gone. **Still open:** while the wall opens, the gap's lips break into speckled dots (60 to 100 pixels wide at 1600x900 in `open-5` and `open-7`; a thin dotted white line in `open-3`), and `out-150` may be dotted at its far ends. The grain in the depth is the likely cause, not proven. Card time about 2.6 ms a frame against 0.55 ms with `nodepth`. The owner's pack is set to Bliss, so they will see it. Any change needs pictures from the game before it goes in.
 
 ## Still to do, in the game
 1. `_JAVA_OPTIONS="-Dhollowcrown.fogshots.sets=looks,opening,rules,system,far" bash hollowcrown/tools/test-game.sh :hollowcrown:runFogShotsClient`:
