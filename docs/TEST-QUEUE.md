@@ -1,5 +1,7 @@
 # Tests waiting for the testing PC
 
+**ALL STOPPED (owner, 2026-12-25 13:32: "all tests can be ended now", then "push the final update"). Start none of the open tests (T28, T26, T27, T22) until the owner asks for them again. If one is running, stop it, put the pack copy back and push what it found so far. T27 (six mods) and T22 are paused, not dropped.**
+
 How to run them: `docs/TEST-PC.md`. eddiespc adds lines and ticks them off once it has read the result. `P` is `$PWD/hollowcrown/run/pack` in Windows form (`cygpath -m`). Build first (`./gradlew jar :hollowcrown:jar`), then `export JAR="$PWD/$(ls build/libs/solo-leveling-system-*-neoforge-*.jar | grep -v sources | tail -1)"` for every whole-pack run.
 
 What is under test now: the big update, Solo Leveling 2.68.1 with Hollow Crown 0.19.1 (0.19.2 for T21: thicker flowers only) and Silent Gear Expansion 2.6.1, all on `claude/floor-plans`. Owner, 2026-12-24: "Yes, test the newest": the rest of the 2.56.0 tests is skipped and one round is run on this version. Installed in the owner's pack on 2026-12-25 on their yes.
