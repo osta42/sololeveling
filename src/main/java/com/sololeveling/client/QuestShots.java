@@ -43,11 +43,13 @@ public final class QuestShots {
 
    private static List<View> views() {
       List<View> v = new java.util.ArrayList<>(List.of(
-      new View("1-awakening", "aw_rank_d", false), new View("2-arms", "ar_refined", false), new View("3-gates", "ga_rank_b", false),
-      new View("4-crown", "cr_heart", false), new View("5-spire", "sp_20", false), new View("6-dragons", "dr_rider", false),
-      new View("7-endgame", "en_100", false), new View("8-quest-open", "aw_level10", true),
-         new View("9-smithing", "sm_equilibrium", false), new View("10-cooking", "co_feast", false), new View("11-exploring", "ex_raids_all", false),
-         new View("12-dragonkind", "dk_all", false)));
+         // all fifteen chapters, in the book's order, each at a page near its middle
+         new View("01-the-bell", "aw_rank_d", false), new View("02-sickening-road", "cr_level85", false), new View("03-kingswake", "kw_cleared", false),
+         new View("04-infirmary", "sp_rank_a", false), new View("05-patient", "sp_quiet", false), new View("06-forever", "fw_120", false),
+         new View("07-gates", "ga_rank_b", false), new View("08-jobs", "jo_stones", false), new View("09-arms", "ar_graded", false),
+         new View("10-hunts", "en_elder", false), new View("11-smithy", "sm_anvil", false), new View("12-work", "wo_villager", false),
+         new View("13-kitchen", "co_croptopia", false), new View("14-wide-world", "ex_raids_all", false), new View("15-dragons", "dk_all", false),
+         new View("16-page-open", "aw_level10", true)));
       if (Boolean.getBoolean("sololeveling.packshots")) {
          v.removeIf(view -> !view.name().startsWith("grade-") && !Boolean.getBoolean("sololeveling.packshots.book")); // the book was seen
          // the whole pack: graded materials' tooltips (Legendary Tooltips frames) and a placed System Refinery
