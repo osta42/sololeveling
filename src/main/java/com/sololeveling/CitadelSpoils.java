@@ -260,8 +260,7 @@ public final class CitadelSpoils {
    /** The castle's bosses whose own mods give them no boss bar. */
    private static final java.util.Set<ResourceLocation> NO_BAR = java.util.Set.of(ResourceLocation.parse("cataclysm:aptrgangr"),
       ResourceLocation.parse("legendary_monsters:posessed_paladin"), ResourceLocation.parse("legendary_monsters:fractured_apostle"),
-      ResourceLocation.parse("legendary_monsters:withered_abomination"),
-      ResourceLocation.parse("legendary_monsters:cloud_golem"), ResourceLocation.parse("legendary_monsters:the_obliterator"));
+      ResourceLocation.parse("legendary_monsters:withered_abomination"));
    /** How near a hunter sees the bar, in blocks. */
    private static final double BAR_REACH = 48.0;
    private static final java.util.Map<Mob, net.minecraft.server.level.ServerBossEvent> BARS = new java.util.HashMap<>();
@@ -476,8 +475,9 @@ public final class CitadelSpoils {
     * damage limit but keep a damage per second limit"): it lands whole, but counts against the seconds after it.
     */
    static final float A_SECOND = 1250.0F;
-   private static final java.util.Set<ResourceLocation> PACED = java.util.Set.of(ResourceLocation.parse("cataclysm:ignis"), ResourceLocation.parse("cataclysm:maledictus"),
-      ResourceLocation.parse("legendary_monsters:posessed_paladin"), ResourceLocation.parse("legendary_monsters:withered_abomination"));
+   static final java.util.Set<ResourceLocation> PACED = java.util.Set.of(ResourceLocation.parse("cataclysm:ignis"), ResourceLocation.parse("cataclysm:maledictus"),
+      ResourceLocation.parse("legendary_monsters:posessed_paladin"), ResourceLocation.parse("legendary_monsters:withered_abomination"),
+      ResourceLocation.parse("legendary_monsters:cloud_golem"), ResourceLocation.parse("legendary_monsters:the_obliterator"));
 
    /** What a boss lost lately and has not made up for: it drains by {@link #A_SECOND} every second. */
    static final class Pace {

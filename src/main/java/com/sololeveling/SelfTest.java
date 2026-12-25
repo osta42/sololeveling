@@ -1552,7 +1552,8 @@ public final class SelfTest {
          && patient.getMaxHealth() >= Math.min(limit, CitadelSpoils.deepHealth(true, 200)) - 1.0);
       CitadelSpoils.Pace spent = new CitadelSpoils.Pace();
       this.check("one blow on a boss has no limit, but uses up the seconds after it", new CitadelSpoils.Pace().lands(5000.0F, 100L) == 5000.0F && spent.lands(5000.0F, 100L) == 5000.0F
-         && spent.lands(700.0F, 120L) == 0.0F && spent.lands(700.0F, 200L) == 700.0F);
+         && spent.lands(700.0F, 120L) == 0.0F && spent.lands(700.0F, 200L) == 700.0F
+         && CitadelSpoils.PACED.contains(net.minecraft.resources.ResourceLocation.parse("legendary_monsters:cloud_golem")) && CitadelSpoils.PACED.contains(net.minecraft.resources.ResourceLocation.parse("legendary_monsters:the_obliterator")));
       CitadelSpoils.Pace pace = new CitadelSpoils.Pace();
       double lost = 0.0;
       for (int tick = 0; tick < 1200; tick += 8) {
