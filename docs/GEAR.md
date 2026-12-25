@@ -276,4 +276,4 @@ The owner: "I think we need to trim the content down, I like the new gears but I
 The owner: "make ember and voidstone the same as stormite" and "up netherite odds aswell".
 - **Voidstone:** 6 veins of 4 a chunk (was 4 of 3). **Ember Vein:** 2 veins of 4 (was 3 of 3). Each is about 4 times rarer than diamonds at its best height, as Stormite is (25 and 12 times before; worked out by simulating the veins, in solid host rock). Ember Vein still only stands in basalt and blackstone.
 - **Ancient debris:** twice as common. One large and two small tries a chunk are added to the one and two that Incendium sets. Twice is our pick; the owner gave no number.
-- Only newly generated chunks change. Not run in a game and not installed.
+- Only newly generated chunks change. Installed 2026-12-25 13:51; not run in a game.

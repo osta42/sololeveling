@@ -6,7 +6,7 @@ Newest entry first. One entry per clean-up or milestone: what was true on GitHub
 Owner: "no overlaps or stupid enchantments just cool ones", then "yes thats perfect" to the list. 75 of about 233 no longer turn up at the table, in trades, loot or smithing; gear that has one keeps it. Installed 13:49, not run in a game. `docs/ENCHANTMENTS.md`.
 
 ## 2026-12-25: rarer ores eased (Silent Gear Expansion 2.6.2)
-Built and pushed (`osta42/sgexpansion`, branch `trim-content`), not run in a game, not installed. Voidstone and Ember Vein as rare as Stormite, ancient debris twice as common; end of `docs/GEAR.md`.
+Built and pushed (`osta42/sgexpansion`, branch `trim-content`), installed in the owner's pack 13:51, not run in a game. Voidstone and Ember Vein as rare as Stormite, ancient debris twice as common; end of `docs/GEAR.md`.
 
 ## 2026-12-25: six mods added to the pack
 Better Block Entities 1.3.5, Flerovium 1.2.1 beta, Noisium Forked 2.7.0, ModernFix 5.29.1 (for 5.28.0), Dynamic FPS 3.11.4, Visual Workbench 21.1.2. Checksums right, requirements met, no declared conflict; not started in a game.
