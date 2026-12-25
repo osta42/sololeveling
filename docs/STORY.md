@@ -48,7 +48,7 @@ Between the ways: Tollbell Camp, Huntsman's Rest, Saltrock Camp, the Last Toll.
 - One last stroke for everyone when floor 20 is first cleared. Never again after that.
 - `/system bell <percent>` strikes it once for the one who asks.
 
-**The valley** (`Bloom`): after the ending white flowers come up all through the Stillvale, spreading out from round whoever walks there. Each chunk blooms once. Only grass, fern and bare turf give way; paths, other flowers and anything built are left alone. `/hollowcrown citadel rest` does it without the descent.
+**The valley** (`Bloom`): after the ending white flowers come up all through the Stillvale, spreading out from round whoever walks there. Each chunk blooms once. Only grass, fern and bare turf give way; paths, other flowers and anything built are left alone. `/hollowcrown citadel rest` does it without the descent. Thickness (owner, 2026-12-24: "Make them thicker", Hollow Crown 0.19.2): 40 to 97 in a hundred grass blocks in the open, 74 on average (41 before), 8 to 31 under the trees; the numbers are in `Bloom.thick`.
 
 **The Citadel's bells** (`CitadelFights`): a bell stands where each boss fell. Ringing it brings that boss back three seconds later.
 - The Citadel stays cleared and the lift stays open whatever happens.

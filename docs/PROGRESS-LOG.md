@@ -2,6 +2,9 @@
 
 Newest entry first. One entry per clean-up or milestone: what was true on GitHub at that moment. The running state is in HANDOFF.md; this file is the history.
 
+## 2026-12-24, night: the ending's flowers thicker (Hollow Crown 0.19.2)
+Owner: "Make them thicker". 74 in a hundred grass blocks in the open instead of 41, some drifts nearly solid white, under the trees as before. Queued as T21. T15, T16, T17 and T20 passed on eddiespc; three quest book texts mended (the End opens at 60).
+
 ## 2026-12-24, night: T5 read
 All 158 Citadel chests pass in the whole pack (on 2.46.0). Hollow Crown called itself 0.16.1 in the game; its `neoforge.mods.toml` now says 0.17.1.
 

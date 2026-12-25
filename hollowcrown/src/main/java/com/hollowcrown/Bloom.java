@@ -105,14 +105,20 @@ final class Bloom {
       return count;
    }
 
-   /** The flower for this column, or null: drifts of one white kind, thick in the open, thin under the trees. */
+   /** The flower for this column, or null: drifts of one white kind, close to solid white in the open (owner, 2026-12-24: "Make them thicker"), thin under the trees. */
    private static BlockState flower(int x, int z) {
       double drift = Terrain.noise(x / 23.0, z / 23.0, 1201) + 0.4 * Terrain.noise(x / 7.0, z / 7.0, 1202);
-      double thick = (0.18 + 0.52 * Terrain.smooth(-0.35, 0.45, drift)) * (Valley.woods(x, z) > 0.03 ? 0.45 : 1.0);
-      if (Land.unit(x, z, 1203) > thick) {
+      double shade = Terrain.smooth(0.0, 0.06, Valley.woods(x, z));
+      if (Land.unit(x, z, 1203) > thick(drift, shade)) {
          return null;
       }
       double kind = Terrain.noise(x / 31.0, z / 31.0, 1204) + 0.25 * (Land.unit(x, z, 1205) - 0.5);
       return (kind < -0.25 ? Blocks.LILY_OF_THE_VALLEY : kind < 0.2 ? Blocks.WHITE_TULIP : kind < 0.45 ? Blocks.OXEYE_DAISY : Blocks.AZURE_BLUET).defaultBlockState();
+   }
+
+   /** How much of the ground flowers, 0 to 1: 40 to 97 in a hundred in the open, 8 to 31 under the trees. */
+   private static double thick(double drift, double shade) {
+      double open = 0.40 + 0.57 * Terrain.smooth(-0.5, 0.3, drift), under = 0.08 + 0.23 * Terrain.smooth(-0.35, 0.45, drift);
+      return open + (under - open) * shade;
    }
 }
