@@ -424,6 +424,10 @@ public class ClientSelfTest {
                   this.demoBars.add(new net.minecraft.server.level.ServerBossEvent(net.minecraft.network.chat.Component.empty(),
                      net.minecraft.world.BossEvent.BossBarColor.BLUE, net.minecraft.world.BossEvent.BossBarOverlay.PROGRESS));
                   this.demoBars.get(2).setProgress(0.6F);
+                  // and the husk's a second time: left out
+                  this.demoBars.add(new net.minecraft.server.level.ServerBossEvent(husk.getDisplayName(), net.minecraft.world.BossEvent.BossBarColor.RED,
+                     net.minecraft.world.BossEvent.BossBarOverlay.PROGRESS));
+                  this.demoBars.get(3).setProgress(0.62F);
                   this.demoBars.forEach(bar -> bar.addPlayer(player));
                   d.level = 12;
                   d.num("rank", 0);
@@ -448,6 +452,8 @@ public class ClientSelfTest {
                   CombatHud.forcedTarget = living;
                   this.check("a boss bar finds its creature by name", BossBars.byName(mc, living.getDisplayName().getString()) == living
                      && BossBars.byName(mc, "Nobody By This Name") == null, living.getDisplayName().getString());
+                  this.check("one creature, one boss bar", BossBars.isHidden(this.demoBars.get(3).getId()) && !BossBars.isHidden(this.demoBars.get(0).getId())
+                     && !BossBars.isHidden(this.demoBars.get(1).getId()) && BossBars.hasBar(living), this.demoBars.size());
                   this.check("the enemy's level reached the client", com.sololeveling.Mobs.level(living) == 80, com.sololeveling.Mobs.level(living));
                   this.check("and its posture", living.getData(com.sololeveling.Mobs.POSTURE) == 70, living.getData(com.sololeveling.Mobs.POSTURE));
                } else {

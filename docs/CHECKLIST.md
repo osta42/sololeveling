@@ -139,7 +139,7 @@ The owner: "fix anythign you dont like about the prompt WITHOUT losing design de
 ## N. From the owner's play of the Citadel (2026-12-23 and 24)
 - [x] **N1. Bosses stronger than their guards:** the six hold at least 12,000 to 16,000 health and hit for at least 90 (`docs/GEAR.md`, last section).
 - [x] **N2. No stat points spent means the weapon's own damage, at any level** (owner).
-- [x] **N3. Boss bars for bosses,** none for ordinary monsters.
+- [x] **N3. Boss bars for bosses,** none for ordinary monsters. One bar per boss (owner, 2026-12-25; 2.69.1, built, test T26).
 - [x] **N4. Modded ingots the shape of the game's own** (Silent Gear Expansion 2.5.3).
 - [x] **N5. Tested in a game and installed** (2026-12-24 08:08), without the redrawn ingots, installed at 12:16 on the owner's yes. The boss damage limits were raised to 130 later that day, then to 500 (see `docs/PROGRESS-LOG.md`).
 

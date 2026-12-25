@@ -2,6 +2,9 @@
 
 Newest entry first. One entry per clean-up or milestone: what was true on GitHub at that moment. The running state is in HANDOFF.md; this file is the history.
 
+## 2026-12-25: one boss bar per boss (Solo Leveling 2.69.1), six mods to try
+Owner: "i shouldnt need to see 2 boss bars". `CitadelSpoils.NO_BAR` wrongly held the Possessed Paladin, whose mod has a bar. `BossBars` now also leaves out a second bar for a creature that has one, keeps a bar's creature when the bar changes its name (the Paladin's does, which would bring up the target frame as well), and draws a nameless second gauge (Maledictus' rage) as a line under his bar. Compiled only; T26. T27 tries five performance mods and Visual Workbench (`docs/MOD-TRIALS.md`).
+
 ## 2026-12-25: the pack's default keys (Solo Leveling 2.69.0)
 The owner asked for default keys for everyone with the pack. They are in `pack/config/hunter-pack-keys.txt`, read by Solo Leveling; details and picks in `docs/KEYS.md`. Found on the way: the dragon's Ctrl keys of 2026-12-24 take skill 2, the weapon art and Curios from a hunter who sprints with Ctrl. Compiled, and the old key files replayed through the rule without the game (5 keys move in the owner's file, 34 in the pack of 2026-12-16, none left over). Not run in a game: T25. Not installed.
 

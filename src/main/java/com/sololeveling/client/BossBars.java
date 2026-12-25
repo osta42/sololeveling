@@ -5,7 +5,9 @@ import com.sololeveling.Events;
 import com.sololeveling.Mobs;
 import com.sololeveling.Rank;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -21,6 +23,10 @@ import net.neoforged.neoforge.client.event.CustomizeGuiOverlayEvent;
  * cancelled, so the boss mods' own bars (Cataclysm, Legendary Monsters, Mowzie's, BOMD, Threateningly Mobs) and the
  * vanilla bar are not drawn. A bar only carries a name and a fill, so the creature behind it is found by name: the
  * nearest boss with that name, else the nearest creature. Found, the bar shows its level, rank and posture.
+ *
+ * <p>One creature, one bar (owner, 2026-12-25: "i shouldnt need to see 2 boss bars"): a second bar for a creature that has one is left out,
+ * a bar that changes its name in mid-fight (the Paladin's) keeps its creature, so the target frame stays away, and a
+ * nameless second gauge (Maledictus' rage) is a thin line on the lower edge of his bar.
  */
 public final class BossBars {
    static final int W = 220;
@@ -40,6 +46,7 @@ public final class BossBars {
 
    static void clear() {
       FOUND.clear();
+      HIDDEN.clear();
       shownAt.clear();
    }
 
@@ -57,8 +64,16 @@ public final class BossBars {
          // a bar with no name is a second gauge of the boss above it (Cataclysm's Maledictus has one): a slim strip in the
          // bar's own colour, not an empty frame reading "0%" (QC 2026-12-21)
          GuiGraphics g = event.getGuiGraphics();
+         boolean attached = y == lastY + H + GAP && System.currentTimeMillis() - lastAt < 250L;
          Integer tint = bar.getColor().getFormatting().getColor();
          int color = 0xFF000000 | (tint == null ? 0xFFFFFF : tint);
+         if (attached) {
+            // in the gap under the bar it belongs to: no second frame, and nothing below moves
+            event.setIncrement(0);
+            g.fill(x, lastY + H, x + W, lastY + H + 3, 0xFF06101E);
+            g.fill(x, lastY + H, x + Math.round(W * Math.clamp(bar.getProgress(), 0.0F, 1.0F)), lastY + H + 2, color);
+            return;
+         }
          event.setIncrement(GAUGE_H + GAP);
          y -= 2;
          g.fillGradient(x, y, x + W, y + GAUGE_H, 0xD00A1C36, 0xD0030A16);
@@ -68,11 +83,30 @@ public final class BossBars {
          return;
       }
       LivingEntity entity = creature(mc, bar);
+      if (entity == null && byName(mc, bar.getName().getString(), Set.of()) != null) {
+         // everyone of that name already has a bar on screen: this is the same boss a second time
+         HIDDEN.add(bar.getId());
+         event.setIncrement(0);
+         return;
+      }
+      HIDDEN.remove(bar.getId());
+      lastY = y;
+      lastAt = System.currentTimeMillis();
       if (entity != null) {
          shownAt.put(entity.getId(), System.currentTimeMillis());
       }
       draw(event.getGuiGraphics(), mc, bar.getName(), bar.getProgress(), entity, x, y);
       CombatHud.onBossBar(y, H + GAP);
+   }
+
+   /** Where and when the last named bar was drawn: a nameless gauge hangs on to it. */
+   private static int lastY = Integer.MIN_VALUE / 2;
+   private static long lastAt;
+   /** Bars left out because their creature already has one. */
+   private static final Set<UUID> HIDDEN = new HashSet<>();
+
+   static boolean isHidden(UUID bar) {
+      return HIDDEN.contains(bar);
    }
 
    /** When each creature last had a boss bar drawn, so the target frame doesn't show it a second time. */
@@ -84,25 +118,61 @@ public final class BossBars {
       return at != null && System.currentTimeMillis() - at < 250L;
    }
 
-   /** The creature behind a bar, looked up again every second or when the last one is gone. */
+   /** The creature behind a bar, looked up again every second or when the last one is gone; never one that another bar already shows. */
    static LivingEntity creature(Minecraft mc, LerpingBossEvent bar) {
       long now = mc.level.getGameTime();
       Found found = FOUND.get(bar.getId());
       if (found != null && now - found.at() < 20L && (found.entity() == null || found.entity().isAlive() && !found.entity().isRemoved())) {
          return found.entity();
       }
-      LivingEntity entity = byName(mc, bar.getName().getString());
+      Set<LivingEntity> taken = new HashSet<>();
+      FOUND.forEach((id, other) -> {
+         if (!id.equals(bar.getId()) && other.entity() != null && now - other.at() <= 40L) {
+            taken.add(other.entity());
+         }
+      });
+      String name = bar.getName().getString();
+      LivingEntity before = found == null ? null : found.entity();
+      if (before != null && (!before.isAlive() || before.isRemoved() || taken.contains(before) || before.distanceToSqr(mc.player) > REACH * REACH)) {
+         before = null;
+      }
+      LivingEntity entity = before != null && name.equals(before.getDisplayName().getString()) ? before : byName(mc, name, taken);
+      if (entity == null) {
+         // the bar has changed its name, or had already done so when we came: the creature it had, else a boss just as hurt
+         entity = before != null ? before : byName(mc, name, Set.of()) != null ? null : byHealth(mc, bar.getProgress(), taken);
+      }
       FOUND.put(bar.getId(), new Found(entity, now));
       return entity;
    }
 
    /** The nearest boss named so, else the nearest creature named so, within reach; null when there is none. */
    static LivingEntity byName(Minecraft mc, String name) {
+      return byName(mc, name, Set.of());
+   }
+
+   /** The nearest boss that has lost health and has just the share left that the bar shows; null when there is none. */
+   private static LivingEntity byHealth(Minecraft mc, float progress, Set<LivingEntity> taken) {
+      if (progress > 0.995F || progress <= 0.0F) {
+         return null;
+      }
+      LivingEntity best = null;
+      double bestDistance = 64.0 * 64.0;
+      for (Entity entity : mc.level.entitiesForRendering()) {
+         if (entity instanceof LivingEntity living && living.isAlive() && !taken.contains(living) && living.distanceToSqr(mc.player) < bestDistance
+            && Math.abs(living.getHealth() / Math.max(1.0F, living.getMaxHealth()) - progress) < 0.02F && Events.category(living) == Events.Category.BOSS) {
+            best = living;
+            bestDistance = living.distanceToSqr(mc.player);
+         }
+      }
+      return best;
+   }
+
+   private static LivingEntity byName(Minecraft mc, String name, Set<LivingEntity> taken) {
       LivingEntity best = null;
       boolean bestBoss = false;
       double bestDistance = REACH * REACH;
       for (Entity entity : mc.level.entitiesForRendering()) {
-         if (!(entity instanceof LivingEntity living) || entity == mc.player || !living.isAlive()) {
+         if (!(entity instanceof LivingEntity living) || entity == mc.player || !living.isAlive() || taken.contains(living)) {
             continue;
          }
          double distance = entity.distanceToSqr(mc.player);
