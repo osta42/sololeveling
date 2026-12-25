@@ -22,6 +22,7 @@ Written by the testing PC on the branch `test-results` only (docs/TEST-PC.md). O
 ## Results
 | Date | Test | Commit | Result |
 |---|---|---|---|
+| 2026-12-24 | [T13, automatic part: the Citadel's bosses](2026-12-24-t13-citadel-bosses-2.56.0.md) | 479b3fe | PASSED, 0 failures, every health right; but **the Frostmaw's death was not tested** (a Wroughtnaut came back in its place), and Ignis, the Void Blossom and the Aptrgangr regained what a sword took; hits by hand not done |
 | 2026-12-24 | [T8, the fog wall](2026-12-24-t8-fog-wall-2.56.0.md) | 479b3fe | Good without a pack and with both Complementary packs; **with Bliss the trees behind are hidden now, but the wall has straight hard sides and a jagged top**; costs about 0.45 ms a frame with a pack |
 | 2026-12-24 | [T3, Ignis and Maledictus at 1,250](2026-12-24-t3-boss-times-at-1250.md) | 479b3fe | Limits right in every fight; neither boss's health ever rose; Ignis dead after 236 s at blows of 150 and 99 s at 400, Maledictus after 91 s and 33 s; **ended FAILED on two "clear of walls" lines**, probably the test's own check; T9 is needed |
 | 2026-12-24 | [T6, both self-tests on 2.56.0](2026-12-24-t6-selftests-2.56.0.md) | 479b3fe | Server **790/0**, client **335/0** in its third run; the first two gave 333/2 because the window stayed at 854x480 (cause not known); floor 20's reward now fits; Work page at level 110 still open |
