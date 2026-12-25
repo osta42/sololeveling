@@ -216,7 +216,6 @@
       "mowziesmobs:elokosa_howler",
       "mutantmonsters:mutant_creeper",
       "rottencreatures:scarab",
-      "sgexpansion:leviathan",
       "species:bewereager",
       "species:cliff_hanger",
       "species:quake",
@@ -327,7 +326,6 @@
       "minecraft:piglin_brute",
       "quark:foxhound",
       "rottencreatures:burned",
-      "sgexpansion:forgemaster_ignis",
       "threateningly_mobs:fire_lizard",
       "threateningly_mobs:flamelarva",
       "threateningly_mobs:the_inferno"
@@ -382,8 +380,7 @@
       "minecraft:endermite",
       "minecraft:shulker",
       "minecraft:warden",
-      "mutantmonsters:mutant_enderman",
-      "sgexpansion:hollow_sovereign"
+      "mutantmonsters:mutant_enderman"
     ]
   },
   "bosses": [
@@ -457,11 +454,6 @@
     "mutantmonsters:mutant_zombie",
     "rottencreatures:dead_beard",
     "rottencreatures:immortal",
-    "sgexpansion:forgemaster_ignis",
-    "sgexpansion:hollow_sovereign",
-    "sgexpansion:leviathan",
-    "sgexpansion:tempest_herald",
-    "sgexpansion:the_equilibrium",
     "threateningly_mobs:hydra",
     "threateningly_mobs:lich_re",
     "threateningly_mobs:terra_dragon_re",
@@ -508,8 +500,6 @@
     "mowziesmobs:umvuthana_crane",
     "mowziesmobs:umvuthana_raptor",
     "mowziesmobs:umvuthi",
-    "sgexpansion:tempest_herald",
-    "sgexpansion:the_equilibrium",
     "supplementaries:plunderer",
     "threateningly_mobs:hypocritical_saint"
   ]

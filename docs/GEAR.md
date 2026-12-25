@@ -262,3 +262,12 @@ The owner: "remove the damage limit but keep a damage per second limit". On Igni
 - Cataclysm counts its per-second limit inside its limit for a blow, so one cannot go without the other: both are off in `pack/config` (1,000,000) and the mod counts instead. **The config and the mod must be installed together.**
 - Legendary Monsters' settings allow at most 1,000 a blow, so `MiniBossCapMixin` lifts it, for all its mini-bosses.
 - The Paladin and the Abomination had no limit a second before; the other Citadel bosses still have none.
+
+## Silent Gear Expansion trimmed (2026-12-24, Silent Gear Expansion 2.6.0 and Solo Leveling 2.63.0)
+The owner: "I think we need to trim the content down, I like the new gears but I don't really like the bosses".
+- **Out: the five bosses** (Tempest Herald, Hollow Sovereign, Forgemaster Ignis, Leviathan, the Equilibrium). They never stood in the world: a crafted sigil called each. The sigils have no recipe and are hidden; the bosses' advancements, guide page and places in the boss ladder are gone. The code is still there, so they can come back.
+- **Their drops come from bosses the pack has:** Storm Essence from Scylla, Abyss Essence from the Ender Guardian, Inferno Essence from Ignis, Tide Essence from Cataclysm's Leviathan (each with a 25% Awakened Echo book); the Equilibrium Core, an Awakening Catalyst and the books from Maledictus. The alloys they also dropped are made at an alloy forge as before.
+- **The five endgame quests** ask for those five bosses now, in the same places and with the same ids.
+- **Out: 39 filler materials** made of other mods' odds and ends (straw, fur, hide, fishbone, penguin feather and so on). The items stay in their mods, they only no longer make gear. 61 materials are left: every one of the mod's own, and 31 from boss drops, gems and runes. The list is `TRIMMED` in `tools/gen/Compat.java` there.
+- **Kept:** every weapon, armour set and Weapon Art, grades, refining, stations, infusion, runes, the four dungeons (which never had bosses) and the ores.
+- Install both mods and `pack/config` together. Gear already made of a trimmed material loses that part's stats.

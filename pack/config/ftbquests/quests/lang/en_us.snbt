@@ -33,9 +33,9 @@
 	quest.021E5C354CBF8EEE.quest_desc: ["One of the rare lands of this world."]
 	quest.021E5C354CBF8EEE.quest_subtitle: "Find Glistering Meadow"
 	quest.021E5C354CBF8EEE.title: "Glistering Meadow"
-	quest.0298D0794F75B46A.quest_desc: ["Storm, void, fire and tide, balanced in one. To call it, use an Equilibrium Sigil on open ground under the sky."]
-	quest.0298D0794F75B46A.quest_subtitle: "Defeat the Equilibrium"
-	quest.0298D0794F75B46A.title: "The Equilibrium"
+	quest.0298D0794F75B46A.quest_desc: ["The cursed king. He waits in the Frosted Prison."]
+	quest.0298D0794F75B46A.quest_subtitle: "Defeat Maledictus"
+	quest.0298D0794F75B46A.title: "Maledictus"
 	quest.056B5BB59444B523.quest_desc: ["Find one in its lands, or take one from a nest."]
 	quest.056B5BB59444B523.quest_subtitle: "Get an Atroxiia egg"
 	quest.056B5BB59444B523.title: "Atroxiia Egg"
@@ -68,9 +68,9 @@
 	quest.0B57D45BF6373A2C.quest_desc: ["One of the rare lands of this world."]
 	quest.0B57D45BF6373A2C.quest_subtitle: "Find Bioshroom Caves"
 	quest.0B57D45BF6373A2C.title: "Bioshroom Caves"
-	quest.0C62903F2E205FE0.quest_desc: ["A storm given a body. To call it, lay a Stormcaller Sigil alone on a Conductive Anvil and let lightning strike in a thunderstorm."]
-	quest.0C62903F2E205FE0.quest_subtitle: "Defeat the Tempest Herald"
-	quest.0C62903F2E205FE0.title: "The Tempest Herald"
+	quest.0C62903F2E205FE0.quest_desc: ["A storm given a body. She waits in the Acropolis, out in the ocean."]
+	quest.0C62903F2E205FE0.quest_subtitle: "Defeat Scylla"
+	quest.0C62903F2E205FE0.title: "Scylla"
 	quest.0F98C7D7A765139B.quest_desc: ["The air is thin up here, and the guardians are old."]
 	quest.0F98C7D7A765139B.quest_subtitle: "Clear floor 30"
 	quest.0F98C7D7A765139B.title: "The Third Guardian"
@@ -158,9 +158,9 @@
 	quest.31CBC553130E8E7D.quest_desc: ["One of the rare lands of this world."]
 	quest.31CBC553130E8E7D.quest_subtitle: "Find Prismachasm"
 	quest.31CBC553130E8E7D.title: "Prismachasm"
-	quest.33B175297AD824E1.quest_desc: ["A king of the abyss, still on his throne. To call him, lay a Hollow Sigil alone on an Abyssal Crucible and make a shrieker shriek."]
-	quest.33B175297AD824E1.quest_subtitle: "Defeat the Hollow Sovereign"
-	quest.33B175297AD824E1.title: "The Hollow Sovereign"
+	quest.33B175297AD824E1.quest_desc: ["It guards the Ruined Citadel, in the End."]
+	quest.33B175297AD824E1.quest_subtitle: "Defeat the Ender Guardian"
+	quest.33B175297AD824E1.title: "The Ender Guardian"
 	quest.33B2F7A8BCDB84D3.quest_desc: ["Ranks go from E to S. D is the first step up: at level 10, take the Rank D trial from the Status window. Good work, hunter."]
 	quest.33B2F7A8BCDB84D3.quest_subtitle: "Reach D rank"
 	quest.33B2F7A8BCDB84D3.title: "D-Rank Hunter"
@@ -176,7 +176,7 @@
 	quest.3741825A951F7F73.quest_desc: ["Grown dragons can be tamed. The Codex says how."]
 	quest.3741825A951F7F73.quest_subtitle: "Tame it"
 	quest.3741825A951F7F73.title: "Tame a Raevyx"
-	quest.3822B12AFB13E1D5.quest_desc: ["It waits in the deep water. To call it, lay a Tidecaller Sigil alone in a Tidal Basin under water."]
+	quest.3822B12AFB13E1D5.quest_desc: ["It waits in the Sunken City, deep under the ocean."]
 	quest.3822B12AFB13E1D5.quest_subtitle: "Defeat the Leviathan"
 	quest.3822B12AFB13E1D5.title: "The Leviathan"
 	quest.38377B6A11B94A14.quest_desc: ["Every tenth floor has a guardian. Each one drops graded materials and its own Silent Gear material."]
@@ -356,9 +356,9 @@
 	quest.6857CE9164342F14.quest_desc: ["One of the rare lands of this world."]
 	quest.6857CE9164342F14.quest_subtitle: "Find Alpha Grove"
 	quest.6857CE9164342F14.title: "Alpha Grove"
-	quest.6933D20CF54294B5.quest_desc: ["The smith of the deep forge. To call him, lay a Forgefire Sigil alone on an Infernal Kiln over lava."]
-	quest.6933D20CF54294B5.quest_subtitle: "Defeat Forgemaster Ignis"
-	quest.6933D20CF54294B5.title: "Forgemaster Ignis"
+	quest.6933D20CF54294B5.quest_desc: ["The lord of the flame. He waits in the Burning Arena, in the Nether."]
+	quest.6933D20CF54294B5.quest_subtitle: "Defeat Ignis"
+	quest.6933D20CF54294B5.title: "Ignis"
 	quest.69A865F850DC7183.quest_desc: [
 		"Bosses, and sometimes chests, give graded materials: an ingot or gem with a grade from E to S."
 		"Gear made from graded materials is stronger and can carry System bonuses like Strength or crit chance."

@@ -329,16 +329,16 @@ public class GenQuests {
       book.add(c);
 
       c = new Chapter("endgame", "Endgame", "The great bosses, S rank and level 100.", "minecraft:nether_star");
-      c.add(new Quest("en_herald", "The Tempest Herald", "Defeat the Tempest Herald", "A storm given a body.")
-         .task(kill("sgexpansion:tempest_herald", 1)).icon("minecraft:lightning_rod"));
-      c.add(new Quest("en_ignis", "Forgemaster Ignis", "Defeat Forgemaster Ignis", "The smith of the deep forge.")
-         .task(kill("sgexpansion:forgemaster_ignis", 1)).icon("minecraft:anvil"));
-      c.add(new Quest("en_leviathan", "The Leviathan", "Defeat the Leviathan", "It waits in the deep water.")
-         .task(kill("sgexpansion:leviathan", 1)).icon("minecraft:heart_of_the_sea"));
-      c.add(new Quest("en_sovereign", "The Hollow Sovereign", "Defeat the Hollow Sovereign", "A king of the abyss, still on his throne.")
-         .task(kill("sgexpansion:hollow_sovereign", 1)).icon("minecraft:wither_skeleton_skull"));
-      c.add(new Quest("en_equilibrium", "The Equilibrium", "Defeat the Equilibrium", "Storm, void, fire and tide, balanced in one.")
-         .task(kill("sgexpansion:the_equilibrium", 1)).icon("minecraft:end_crystal"));
+      c.add(new Quest("en_herald", "Scylla", "Defeat Scylla", "A storm given a body. She waits in the Acropolis, out in the ocean.")
+         .task(kill("cataclysm:scylla", 1)).icon("minecraft:lightning_rod"));
+      c.add(new Quest("en_ignis", "Ignis", "Defeat Ignis", "The lord of the flame. He waits in the Burning Arena, in the Nether.")
+         .task(kill("cataclysm:ignis", 1)).icon("minecraft:anvil"));
+      c.add(new Quest("en_leviathan", "The Leviathan", "Defeat the Leviathan", "It waits in the Sunken City, deep under the ocean.")
+         .task(kill("cataclysm:the_leviathan", 1)).icon("minecraft:heart_of_the_sea"));
+      c.add(new Quest("en_sovereign", "The Ender Guardian", "Defeat the Ender Guardian", "It guards the Ruined Citadel, in the End.")
+         .task(kill("cataclysm:ender_guardian", 1)).icon("minecraft:wither_skeleton_skull"));
+      c.add(new Quest("en_equilibrium", "Maledictus", "Defeat Maledictus", "The cursed king. He waits in the Frosted Prison.")
+         .task(kill("cataclysm:maledictus", 1)).icon("minecraft:end_crystal"));
       c.add(new Quest("en_end", "The End", "Enter the End", "The End opens to hunters of level 60 and above.")
          .after("en_herald").task(dimension("minecraft:the_end")).icon("minecraft:end_stone").at(0, 3.5));
       c.add(new Quest("en_dragon", "The Ender Dragon", "Defeat the Ender Dragon", "The oldest dragon of all.")

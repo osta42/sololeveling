@@ -9,38 +9,38 @@
 	quest_links: [ ]
 	quests: [
 		{
-			description: ["A storm given a body. To call it, lay a Stormcaller Sigil alone on a Conductive Anvil and let lightning strike in a thunderstorm." ]
+			description: ["A storm given a body. She waits in the Acropolis, out in the ocean." ]
 			icon: { count: 1, id: "minecraft:lightning_rod" }
 			id: "0C62903F2E205FE0"
-			subtitle: "Defeat the Tempest Herald"
+			subtitle: "Defeat Scylla"
 			tasks: [
-				{ id: "16F54439D843F18D", type: "kill", entity: "sgexpansion:tempest_herald", value: 1L }
+				{ id: "16F54439D843F18D", type: "kill", entity: "cataclysm:scylla", value: 1L }
 			]
-			title: "The Tempest Herald"
+			title: "Scylla"
 			x: 0.0d
 			y: 0.0d
 		}
 		{
 			dependencies: ["0C62903F2E205FE0" ]
-			description: ["The smith of the deep forge. To call him, lay a Forgefire Sigil alone on an Infernal Kiln over lava." ]
+			description: ["The lord of the flame. He waits in the Burning Arena, in the Nether." ]
 			icon: { count: 1, id: "minecraft:anvil" }
 			id: "6933D20CF54294B5"
-			subtitle: "Defeat Forgemaster Ignis"
+			subtitle: "Defeat Ignis"
 			tasks: [
-				{ id: "5E80F43D52A241F9", type: "kill", entity: "sgexpansion:forgemaster_ignis", value: 1L }
+				{ id: "5E80F43D52A241F9", type: "kill", entity: "cataclysm:ignis", value: 1L }
 			]
-			title: "Forgemaster Ignis"
+			title: "Ignis"
 			x: 1.75d
 			y: 0.0d
 		}
 		{
 			dependencies: ["6933D20CF54294B5" ]
-			description: ["It waits in the deep water. To call it, lay a Tidecaller Sigil alone in a Tidal Basin under water." ]
+			description: ["It waits in the Sunken City, deep under the ocean." ]
 			icon: { count: 1, id: "minecraft:heart_of_the_sea" }
 			id: "3822B12AFB13E1D5"
 			subtitle: "Defeat the Leviathan"
 			tasks: [
-				{ id: "45A0EAEA1C153329", type: "kill", entity: "sgexpansion:leviathan", value: 1L }
+				{ id: "45A0EAEA1C153329", type: "kill", entity: "cataclysm:the_leviathan", value: 1L }
 			]
 			title: "The Leviathan"
 			x: 3.5d
@@ -48,27 +48,27 @@
 		}
 		{
 			dependencies: ["3822B12AFB13E1D5" ]
-			description: ["A king of the abyss, still on his throne. To call him, lay a Hollow Sigil alone on an Abyssal Crucible and make a shrieker shriek." ]
+			description: ["It guards the Ruined Citadel, in the End." ]
 			icon: { count: 1, id: "minecraft:wither_skeleton_skull" }
 			id: "33B175297AD824E1"
-			subtitle: "Defeat the Hollow Sovereign"
+			subtitle: "Defeat the Ender Guardian"
 			tasks: [
-				{ id: "23110B4A214AC260", type: "kill", entity: "sgexpansion:hollow_sovereign", value: 1L }
+				{ id: "23110B4A214AC260", type: "kill", entity: "cataclysm:ender_guardian", value: 1L }
 			]
-			title: "The Hollow Sovereign"
+			title: "The Ender Guardian"
 			x: 5.25d
 			y: 0.0d
 		}
 		{
 			dependencies: ["33B175297AD824E1" ]
-			description: ["Storm, void, fire and tide, balanced in one. To call it, use an Equilibrium Sigil on open ground under the sky." ]
+			description: ["The cursed king. He waits in the Frosted Prison." ]
 			icon: { count: 1, id: "minecraft:end_crystal" }
 			id: "0298D0794F75B46A"
-			subtitle: "Defeat the Equilibrium"
+			subtitle: "Defeat Maledictus"
 			tasks: [
-				{ id: "6187C482EEBF8CD9", type: "kill", entity: "sgexpansion:the_equilibrium", value: 1L }
+				{ id: "6187C482EEBF8CD9", type: "kill", entity: "cataclysm:maledictus", value: 1L }
 			]
-			title: "The Equilibrium"
+			title: "Maledictus"
 			x: 7.0d
 			y: 0.0d
 		}
