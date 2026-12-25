@@ -1,0 +1,549 @@
+package com.hollowcrown;
+
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeSet;
+import java.util.UUID;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.Screenshot;
+import net.minecraft.client.gui.screens.DeathScreen;
+import net.minecraft.client.gui.screens.LevelLoadingScreen;
+import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.Difficulty;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.LevelSettings;
+import net.minecraft.world.level.WorldDataConfiguration;
+import net.minecraft.world.level.levelgen.WorldOptions;
+import net.minecraft.world.level.levelgen.presets.WorldPresets;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.CustomizeGuiOverlayEvent;
+import net.neoforged.neoforge.client.event.RenderGuiEvent;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+
+/** The testing PC's own run for T26. Not part of the mod: copied in for one run and taken out again. Every frame's boss bars are counted. */
+@EventBusSubscriber(modid = HollowCrown.MODID, value = Dist.CLIENT)
+public final class T26Trial {
+   private static final boolean ON = Boolean.getBoolean("hollowcrown.t26");
+   private static final String WORLD = "hollowcrown-t26";
+   private static final String[] SHORT = {"warden", "paladin", "aptrgangr", "apostle", "abomination", "maledictus"};
+
+   private interface Work {
+      void run(ServerPlayer player, ServerLevel level) throws Exception;
+   }
+
+   private interface Act {
+      void run(Minecraft mc) throws Exception;
+   }
+
+   private record Step(int at, Act act) {
+   }
+
+   private static boolean started;
+   private static int title, wait, t, clock, spot = -1, passed, failed;
+   private static final List<Step> STEPS = new ArrayList<>();
+   private static volatile Entity boss, other, mob;
+   private static volatile boolean hold, mortal;
+   private static volatile int lookAt; // 0 the boss, 1 the ordinary monster
+   // the bars of the frame being drawn, and what has been seen
+   private static final List<String> BARS = new ArrayList<>();
+   private static int named, onBoss, hidden, gauges;
+   private static float gauge;
+   private static String state = "";
+   private static int frames, twoForBoss, frameOnBoss, mostNamed, hiddenFrames, gaugeFrames, logged;
+   private static float gaugeLow = 2, gaugeHigh = -1;
+   private static final Set<String> NAMES = new TreeSet<>(), OTHERS = new TreeSet<>(), ON_NOBODY = new TreeSet<>();
+   private static String latest = "";
+
+   private static void log(String s, Object... a) {
+      HollowCrown.LOG.info("[t26] " + (a.length == 0 ? s : String.format(java.util.Locale.ROOT, s, a)));
+   }
+
+   private static void check(boolean ok, String what, Object seen) {
+      if (ok) {
+         passed++;
+      } else {
+         failed++;
+      }
+      log("%s %s (%s)", ok ? "PASS" : "FAIL", what, seen);
+   }
+
+   private static void shoot(String what) {
+      Minecraft mc = Minecraft.getInstance();
+      Screenshot.grab(mc.gameDirectory, "t26-" + what + ".png", mc.getMainRenderTarget(), msg -> {
+      });
+      log("picture %s: %s", what, latest);
+   }
+
+   private static void server(Work work) {
+      MinecraftServer server = Minecraft.getInstance().getSingleplayerServer();
+      server.execute(() -> {
+         try {
+            work.run(server.getPlayerList().getPlayers().getFirst(), server.overworld());
+         } catch (Throwable e) {
+            failed++;
+            HollowCrown.LOG.error("[t26] FAIL on the server at " + t, e);
+         }
+      });
+   }
+
+   private static void step(int after, Act act) {
+      clock += after;
+      STEPS.add(new Step(clock, act));
+   }
+
+   // ---- what is on screen, frame by frame
+
+   private static Field found, target;
+   private static Method hasBar;
+
+   private static LivingEntity creature(UUID id) throws Exception {
+      Object f = ((Map<?, ?>) found.get(null)).get(id);
+      if (f == null) {
+         return null;
+      }
+      Method m = f.getClass().getDeclaredMethod("entity");
+      m.setAccessible(true);
+      return (LivingEntity) m.invoke(f);
+   }
+
+   @SubscribeEvent(priority = EventPriority.LOWEST, receiveCanceled = true)
+   public static void bar(CustomizeGuiOverlayEvent.BossEventProgress event) {
+      if (!ON || spot < 0) {
+         return;
+      }
+      try {
+         String name = event.getBossEvent().getName().getString();
+         if (name.isBlank()) {
+            gauges++;
+            gauge = event.getBossEvent().getProgress();
+            BARS.add("line" + (event.getIncrement() == 0 ? "" : " IN ITS OWN FRAME"));
+            return;
+         }
+         if (event.getIncrement() == 0) {
+            hidden++;
+            BARS.add("(left out: " + name + ")");
+            return;
+         }
+         named++;
+         LivingEntity who = creature(event.getBossEvent().getId());
+         Entity b = boss;
+         if (b != null && who != null && who.getId() == b.getId()) {
+            onBoss++;
+            NAMES.add(name);
+         } else if (who == null) {
+            ON_NOBODY.add(name);
+         } else {
+            OTHERS.add(name);
+         }
+         BARS.add(name + (who == null ? " [no creature]" : ""));
+      } catch (Exception e) {
+         HollowCrown.LOG.error("[t26] FAIL reading a bar", e);
+      }
+   }
+
+   @SubscribeEvent
+   public static void frame(RenderGuiEvent.Post event) {
+      if (!ON || spot < 0) {
+         return;
+      }
+      try {
+         LivingEntity aim = (LivingEntity) target.get(null);
+         boolean drawn = aim != null && !(boolean) hasBar.invoke(null, aim);
+         Entity b = boss;
+         boolean onHim = drawn && b != null && aim.getId() == b.getId();
+         frames++;
+         mostNamed = Math.max(mostNamed, named);
+         twoForBoss += onBoss > 1 ? 1 : 0;
+         frameOnBoss += onHim && named > 0 ? 1 : 0;
+         hiddenFrames += hidden > 0 ? 1 : 0;
+         gaugeFrames += gauges > 0 ? 1 : 0;
+         if (gauges > 0) {
+            gaugeLow = Math.min(gaugeLow, gauge);
+            gaugeHigh = Math.max(gaugeHigh, gauge);
+         }
+         String now = BARS + (drawn ? " + target frame on " + aim.getDisplayName().getString() + (onHim ? " (THE BOSS)" : "") : "");
+         latest = now;
+         if (!now.equals(state)) {
+            state = now;
+            if (logged++ < 40) {
+               log("tick %d: %s", t, now);
+            }
+         }
+      } catch (Exception e) {
+         HollowCrown.LOG.error("[t26] FAIL reading the frame", e);
+      }
+      BARS.clear();
+      named = onBoss = hidden = gauges = 0;
+   }
+
+   private static void clear() {
+      frames = twoForBoss = frameOnBoss = mostNamed = hiddenFrames = gaugeFrames = logged = 0;
+      gaugeLow = 2;
+      gaugeHigh = -1;
+      NAMES.clear();
+      OTHERS.clear();
+      ON_NOBODY.clear();
+   }
+
+   private static void verdict(String what, int most) {
+      String line = gaugeFrames > 0 ? String.format(java.util.Locale.ROOT, " (%.2f to %.2f)", gaugeLow, gaugeHigh) : "";
+      check(twoForBoss == 0 && frameOnBoss == 0 && mostNamed == most, what + ": " + most + (most == 1 ? " bar" : " bars") + ", no target frame on the boss under his bar",
+         String.format(java.util.Locale.ROOT, "%d frames, most named bars at once %d, frames with two for the boss %d, with a target frame on him too %d, with one left out %d, with a thin line %d%s; "
+            + "his bar was called %s; others %s; bars without a creature %s", frames, mostNamed, twoForBoss, frameOnBoss, hiddenFrames, gaugeFrames, line, NAMES, OTHERS, ON_NOBODY));
+      clear();
+   }
+
+   // ---- the fights
+
+   private static int floor(ServerLevel level, CitadelFights.Spot s) {
+      return s.up() != CitadelFights.SURFACE ? Citadel.F + s.up() + 1
+         : level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(s.x()), (int) Math.floor(s.z()));
+   }
+
+   private static void place(ServerPlayer player, ServerLevel level) {
+      CitadelFights.Spot s = CitadelFights.SPOTS[spot];
+      player.teleportTo(level, s.x(), floor(level, s) + 0.2, s.z() + (s.id() == 5 ? -8 : 8), Set.of(), 0, 0);
+   }
+
+   private static void strike() {
+      server((player, level) -> {
+         if (boss instanceof LivingEntity living && living.isAlive()) {
+            living.invulnerableTime = 0;
+            living.hurt(level.damageSources().playerAttack(player), 60);
+         }
+      });
+   }
+
+   private static void blows(int seconds) {
+      for (int i = 0; i < seconds; i++) {
+         step(20, mc -> strike());
+      }
+   }
+
+   private static void health(double share) {
+      step(1, mc -> server((player, level) -> {
+         if (boss instanceof LivingEntity living) {
+            living.setHealth((float) (living.getMaxHealth() * share));
+            log("%s set to %.0f of %.0f", SHORT[spot], living.getHealth(), living.getMaxHealth());
+         }
+      }));
+   }
+
+   private static void fight(int id) {
+      String name = SHORT[id];
+      step(5, mc -> {
+         hold = false;
+         spot = id;
+         boss = other = mob = null;
+         lookAt = 0;
+         clear();
+         log("---- %s", name);
+         server((player, level) -> {
+            player.setGameMode(GameType.SPECTATOR);
+            place(player, level);
+         });
+      });
+      step(200, mc -> server((player, level) -> {
+         player.setGameMode(GameType.SURVIVAL);
+         place(player, level);
+         hold = true;
+      }));
+      step(35, mc -> {
+         shoot(name + "-0-before");
+         log("he is %s, %.0f blocks off", boss == null ? "not there" : boss.getDisplayName().getString(), boss == null ? -1 : mc.player.distanceTo(boss));
+      });
+      step(1, mc -> strike());
+      step(60, mc -> shoot(name + "-1-waking"));
+      blows(6);
+      step(1, mc -> shoot(name + "-2-fighting"));
+      health(0.52);
+      blows(3);
+      step(1, mc -> shoot(name + "-3-half"));
+      blows(9);
+      step(1, mc -> shoot(name + "-4-half-later"));
+      health(0.24);
+      blows(3);
+      step(1, mc -> shoot(name + "-5-last"));
+      blows(12);
+      step(1, mc -> shoot(name + "-6-last-later"));
+      if (id == 5) {
+         for (int i = 1; i <= 6; i++) {
+            int n = i;
+            blows(5);
+            step(1, mc -> shoot(name + "-7-rage-" + n));
+         }
+      }
+      step(2, mc -> verdict(name + ", the fight", 1));
+      if (id == 1 || id == 5) {
+         again(name);
+      }
+      if (id == 1) {
+         two(name);
+      }
+      step(5, mc -> server((player, level) -> {
+         for (Entity e : new Entity[] {other, mob}) {
+            if (e != null) {
+               e.discard();
+            }
+         }
+         if (boss instanceof LivingEntity living && living.isAlive()) {
+            living.setHealth(1);
+            living.invulnerableTime = 0;
+            living.hurt(level.damageSources().genericKill(), Float.MAX_VALUE);
+            log("%s struck down: alive %s", name, living.isAlive());
+         }
+         CitadelFights.clear(level, 1 << spot);
+      }));
+      step(60, mc -> shoot(name + "-8-dead"));
+      step(240, mc -> log("after his death: %s", latest));
+      step(1, mc -> server((player, level) -> {
+         if (boss != null && !boss.isRemoved()) {
+            boss.discard();
+         }
+      }));
+   }
+
+   /** Part 4: a death and the way back; 60 blocks off and back. */
+   private static void again(String name) {
+      step(5, mc -> {
+         clear();
+         hold = false;
+         mortal = true;
+         server((player, level) -> player.kill());
+      });
+      step(60, mc -> {
+         log("dead: %s, screen %s", mc.player.isDeadOrDying(), mc.screen);
+         mc.player.respawn();
+         mc.setScreen(null);
+         mortal = false;
+      });
+      step(60, mc -> server((player, level) -> {
+         player.setGameMode(GameType.SURVIVAL);
+         place(player, level);
+         hold = true;
+      }));
+      step(60, mc -> strike());
+      blows(4);
+      step(1, mc -> shoot(name + "-9-after-a-death"));
+      step(2, mc -> verdict(name + ", back after a death", 1));
+      step(1, mc -> {
+         hold = false;
+         server((player, level) -> {
+            player.setGameMode(GameType.CREATIVE);
+            player.getAbilities().flying = true;
+            player.onUpdateAbilities();
+            player.teleportTo(level, boss.getX() + 60, boss.getY() + 5, boss.getZ(), Set.of(), 0, 0);
+         });
+      });
+      step(100, mc -> {
+         shoot(name + "-9-sixty-blocks-off");
+         server((player, level) -> {
+            player.setGameMode(GameType.SURVIVAL);
+            place(player, level);
+            hold = true;
+         });
+      });
+      step(60, mc -> strike());
+      blows(4);
+      step(1, mc -> shoot(name + "-9-back-from-sixty"));
+      step(2, mc -> verdict(name + ", back from sixty blocks", 1));
+   }
+
+   /** Part 5: another boss beside him, then an ordinary monster in front of the hunter. */
+   private static void two(String name) {
+      step(5, mc -> server((player, level) -> {
+         Mob second = (Mob) BuiltInRegistries.ENTITY_TYPE.get(ResourceLocation.parse("cataclysm:aptrgangr")).create(level);
+         second.moveTo(boss.getX() + 3, boss.getY(), boss.getZ() - 2, 0, 0);
+         second.setPersistenceRequired();
+         level.addFreshEntity(second);
+         other = second;
+         second.hurt(level.damageSources().playerAttack(player), 60);
+      }));
+      step(80, mc -> clear());
+      for (int i = 0; i < 6; i++) {
+         step(20, mc -> server((player, level) -> {
+            other.invulnerableTime = 0;
+            other.hurt(level.damageSources().playerAttack(player), 60);
+            boss.invulnerableTime = 0;
+            boss.hurt(level.damageSources().playerAttack(player), 60);
+         }));
+      }
+      step(1, mc -> shoot(name + "-A-two-bosses"));
+      step(2, mc -> verdict(name + " and an Aptrgangr", 2));
+      step(1, mc -> server((player, level) -> {
+         other.discard();
+         Mob husk = net.minecraft.world.entity.EntityType.HUSK.create(level);
+         husk.moveTo(player.getX() + 1.5, player.getY(), player.getZ() - 3, 0, 0);
+         husk.setNoAi(true);
+         husk.setPersistenceRequired();
+         level.addFreshEntity(husk);
+         mob = husk;
+         lookAt = 1;
+      }));
+      step(40, mc -> clear());
+      step(60, mc -> {
+         shoot(name + "-A-husk-beside-him");
+         check(latest.contains("target frame on") && !latest.contains("THE BOSS"), "an ordinary monster beside the boss gets the target frame", latest);
+         verdict(name + " with a husk", 1);
+         lookAt = 0;
+      });
+   }
+
+   @SubscribeEvent(priority = EventPriority.HIGHEST)
+   public static void hurt(LivingIncomingDamageEvent event) {
+      if (ON && event.getEntity() instanceof ServerPlayer && !mortal) {
+         event.setCanceled(true);
+      }
+   }
+
+   private static void begin(Minecraft mc) throws Exception {
+      Class<?> bars = Class.forName("com.sololeveling.client.BossBars");
+      found = bars.getDeclaredField("FOUND");
+      found.setAccessible(true);
+      target = Class.forName("com.sololeveling.client.CombatHud").getDeclaredField("target");
+      target.setAccessible(true);
+      hasBar = bars.getDeclaredMethod("hasBar", LivingEntity.class);
+      hasBar.setAccessible(true);
+      step(20, m -> {
+         m.options.renderDistance().set(8);
+         m.options.guiScale().set(3);
+         m.resizeDisplay();
+         server((player, level) -> {
+            player.server.setDifficulty(Difficulty.NORMAL, true);
+            player.server.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, player.server);
+            player.server.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false, player.server);
+            player.server.getGameRules().getRule(GameRules.RULE_KEEPINVENTORY).set(true, player.server);
+            level.setDayTime(5000);
+            level.setWeatherParameters(100000, 0, false, false);
+            var by = player.server.createCommandSourceStack().withEntity(player).withPosition(player.position());
+            player.server.getCommands().performPrefixedCommand(by, "system level @s 100");
+            player.server.getCommands().performPrefixedCommand(by, "system job @s 1");
+            CitadelFights.reset(level);
+         });
+      });
+      step(500, m -> {
+         m.setScreen(null);
+         m.gui.getChat().clearMessages(false);
+      });
+      String only = System.getProperty("hollowcrown.t26.only", "012345");
+      for (int i = 0; i < 6; i++) {
+         if (only.indexOf('0' + i) >= 0) {
+            fight(i);
+         }
+      }
+      step(20, m -> {
+         log("DONE %d passed, %d failed", passed, failed);
+         m.stop();
+      });
+      world(mc);
+   }
+
+   @SubscribeEvent(priority = EventPriority.LOWEST)
+   public static void tick(ClientTickEvent.Post event) {
+      if (!ON) {
+         return;
+      }
+      Minecraft mc = Minecraft.getInstance();
+      if (!started) {
+         if (mc.getOverlay() == null && mc.level == null && ++title == 100) {
+            started = true;
+            mc.options.pauseOnLostFocus = false;
+            mc.getWindow().setWindowed(1600, 900);
+            try {
+               begin(mc);
+            } catch (Exception e) {
+               HollowCrown.LOG.error("[t26] FAIL to begin", e);
+               mc.stop();
+            }
+         }
+         return;
+      }
+      if (mc.level == null || mc.player == null || mc.getSingleplayerServer() == null || mc.screen instanceof LevelLoadingScreen) {
+         if (++wait > 20 * 400) {
+            log("FAIL the world did not load");
+            mc.stop();
+         }
+         return;
+      }
+      mc.mouseHandler.releaseMouse();
+      if (mc.screen != null && !(mc.screen instanceof DeathScreen)) {
+         mc.setScreen(null);
+      }
+      t++;
+      if (hold && spot >= 0) {
+         if (boss == null || boss.isRemoved()) {
+            server((player, level) -> {
+               for (Entity e : level.getAllEntities()) {
+                  if (e.getTags().contains("hc_citadel_boss_" + spot) && e.isAlive()) {
+                     boss = e;
+                     log("tick %d: he is there: %s", t, e.getDisplayName().getString());
+                     break;
+                  }
+               }
+            });
+         } else if (t % 20 == 0) { // knocked away, or he has run past: back to eight blocks before his place
+            server((player, level) -> {
+               if (player.distanceTo(boss) > 14 || player.distanceTo(boss) < 4) {
+                  place(player, level);
+               }
+            });
+         }
+      }
+      Entity to = lookAt == 1 ? mob : boss;
+      Entity seen = to == null ? null : mc.level.getEntity(to.getId());
+      if (seen != null) {
+         Vec3 d = seen.position().add(0, seen.getBbHeight() * 0.5, 0).subtract(mc.player.getEyePosition());
+         mc.player.setYRot((float) Math.toDegrees(Math.atan2(-d.x, d.z)));
+         mc.player.setXRot((float) -Math.toDegrees(Math.atan2(d.y, d.horizontalDistance())));
+         mc.player.yRotO = mc.player.getYRot();
+         mc.player.xRotO = mc.player.getXRot();
+      }
+      while (!STEPS.isEmpty() && STEPS.getFirst().at <= t) {
+         Step s = STEPS.removeFirst();
+         try {
+            s.act.run(mc);
+         } catch (Throwable e) {
+            failed++;
+            HollowCrown.LOG.error("[t26] FAIL at " + t, e);
+         }
+      }
+   }
+
+   private static void world(Minecraft mc) {
+      Path saves = mc.gameDirectory.toPath().resolve("saves").resolve(WORLD);
+      if (Files.exists(saves)) {
+         try (var walk = Files.walk(saves)) {
+            for (Path p : (List<Path>) walk.sorted(Comparator.reverseOrder()).toList()) {
+               p.toFile().delete();
+            }
+         } catch (java.io.IOException e) {
+            HollowCrown.LOG.warn("[t26] could not clear the old world", e);
+         }
+      }
+      LevelSettings settings = new LevelSettings(WORLD, GameType.CREATIVE, false, Difficulty.NORMAL, true, new GameRules(), WorldDataConfiguration.DEFAULT);
+      mc.createWorldOpenFlows().createFreshLevel(WORLD, settings, new WorldOptions(1L, false, false),
+         registries -> registries.lookupOrThrow(Registries.WORLD_PRESET).getOrThrow(WorldPresets.NORMAL).value().createWorldDimensions(), new TitleScreen());
+   }
+}
