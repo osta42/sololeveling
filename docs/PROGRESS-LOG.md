@@ -2,6 +2,9 @@
 
 Newest entry first. One entry per clean-up or milestone: what was true on GitHub at that moment. The running state is in HANDOFF.md; this file is the history.
 
+## 2026-12-25: six mods added to the pack
+Better Block Entities 1.3.5, Flerovium 1.2.1 beta, Noisium Forked 2.7.0, ModernFix 5.29.1 (for 5.28.0), Dynamic FPS 3.11.4, Visual Workbench 21.1.2. Checksums right, requirements met, no declared conflict; not started in a game.
+
 ## 2026-12-25: only the System's boss bar (Solo Leveling 2.69.3)
 Installed in the owner's pack 13:38, not run in a game before. The testing PC found the same cause by itself (T26 on 2.69.2); an Aptrgangr placed by hand has no bar because only the castle's own get one with their level.
 

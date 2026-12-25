@@ -1,6 +1,8 @@
 # Mods on trial (test T27)
 
-Owner, 2026-12-25: "i now want to get the best performance mods possible for the best framerate", then "do visual workbench as well as the other five". Testing PC only, in the pack copy (`hollowcrown/run/pack`). Installing in the owner's pack needs a separate yes.
+**In the owner's pack since 2026-12-25 13:40, without this test** ("add the 6 aswell", "make sure the very latest version of the mods are in": all six were the newest for NeoForge 1.21.1 that day). The steps below are still worth doing if the owner asks for tests again.
+
+Owner, 2026-12-25: "i now want to get the best performance mods possible for the best framerate", then "do visual workbench as well as the other five". Testing PC only, in the pack copy (`hollowcrown/run/pack`). That separate yes came the same day.
 
 | Mod | File | Bytes | Source | sha512 |
 |---|---|---|---|---|
