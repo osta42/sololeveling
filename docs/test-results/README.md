@@ -13,7 +13,7 @@ Written by the testing PC on the branch `test-results` only (docs/TEST-PC.md). O
 | Setup | `READY` on 2026-12-24, commit b342e9b, Temurin JDK 21.0.13, Gradle 9.2.1 |
 
 ## The pack here differs from eddiespc's
-- **Boss damage limits:** the test copy has had the 500 limits from `pack/config` since 2026-12-24 15:27. T1, T2 and T4 ran before that; T2 is the only one of them that used the pack. The Modrinth pack on this PC still has the old values (mostly 18 to 25) and is not touched.
+- **Boss damage limits:** the test copy had the 500 limits from `pack/config` from 2026-12-24 15:27, and has had 1,250 (Legendary Monsters 1,000) since the runs on 479b3fe that began at 16:42. T1, T2 and T4 ran before that; T2 is the only one of them that used the pack. The Modrinth pack on this PC still has the old values (mostly 18 to 25) and is not touched.
 - Silent Gear Expansion is 2.5.3 here.
 
 ## Notes on this PC
@@ -22,6 +22,7 @@ Written by the testing PC on the branch `test-results` only (docs/TEST-PC.md). O
 ## Results
 | Date | Test | Commit | Result |
 |---|---|---|---|
+| 2026-12-24 | [T3, Ignis and Maledictus at 1,250](2026-12-24-t3-boss-times-at-1250.md) | 479b3fe | Limits right in every fight; neither boss's health ever rose; Ignis dead after 236 s at blows of 150 and 99 s at 400, Maledictus after 91 s and 33 s; **ended FAILED on two "clear of walls" lines**, probably the test's own check; T9 is needed |
 | 2026-12-24 | [T6, both self-tests on 2.56.0](2026-12-24-t6-selftests-2.56.0.md) | 479b3fe | Server 790/0; client **333/2** twice, because its window stayed at 854x480 (cause not known, third run planned); floor 20's reward now fits |
 | 2026-12-24 | [T7 and T14 part 1, both floor bosses on 2.56.0](2026-12-24-t7-floor-bosses-chests-2.56.0.md) | 479b3fe | Lift and deep PASSED, 0 failures; 9, 20 and 25 finds; Surgeon beaten in 73 s, Patient in 126 s; floor 20 gave the same scroll twice |
 | 2026-12-24 | [T3, first half: Ignis at 500](2026-12-24-t3-ignis-at-500.md) | 04b3019 | Stopped for the new limits of 1,250; in all four fights Ignis healed 0; dead after 207 s at blows of 150 and 94 s at 400 |
