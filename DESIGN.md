@@ -204,3 +204,20 @@ The owner: "once the citadel is cleared I need to be able farm exp and mine for 
 - Work pays a share of the level the hunter is on, at any level. What makes one level, since 2.56.0 (owner: "In think the work needs balancing it seems difficult for smithing"): 100 ores; 10 of the best pieces of gear crafted or repaired, 40 iron swords (by durability); 10 animals tamed or 30 bred; 40 catches; 200 crops; 250 logs; 400 smelted or cooked items; a villager's trade 0.1% for each XP the villager gets and one more.
 - Limits a Minecraft day (20 minutes): **mining none** (every ore pays once, a placed one never); **farming two levels** (owner: "Farming needs a limit of 2 per day cuz that's OP but it's fun"); **smelting and cooking one level of their own** (owner: "smelting can be capped"); all other work together one level. The Work page shows how much of each is used.
 - Ancient debris counts as an ore now, and so gets the bonus drops of the inner rings too.
+
+## Monsters follow the map, hunters start 30,000 out (2026-12-24, Solo Leveling 2.60.0)
+The owner: "Let's make monsters scale but coordinate regions and the players start 30k out remove the damage limit but keep a damage per second limit". This replaces S1's start at 15,000 (2026-12-19), level 1 from 15,000 out (2026-12-17) and max(land, hunter).
+
+| Region | Blocks from the centre | Level of the land |
+|---|---|---|
+| Greenmarch, the start | 30,000 and beyond | 1 |
+| Ashfields | 30,000 to 23,250 | 1 to 22 |
+| Hollow Reach | 23,250 to 16,500 | 22 to 43 |
+| Stormbelt | 16,500 to 9,750 | 43 to 64 |
+| Dreadmere | 9,750 to 3,000 | 64 to 85 |
+| Crownlands, inside the fog | 3,000 to 1,000 | 85 to 95 |
+| Spire Grounds | 1,000 to 0 | 95 to 100 |
+
+- An ordinary monster's level comes from the land alone, still rolled from 80% to 140% of it with a rare surge; the Nether counts blocks eightfold and adds 8. The End has no regions, so there it still follows the hunter.
+- Found dungeons and sealed gates already followed the land and move with it. **Still following the hunter:** timed gates and hunts, which come to the hunter (otherwise a high level would have nothing to fight at home), and the Citadel and the descent past their own levels (locked by the owner the same day).
+- Monsters already in a world keep their level. It needs a new world to start 30,000 out.

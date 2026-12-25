@@ -388,10 +388,10 @@ public final class SelfTest {
    /** Phase 5: enemy levels, posture and stagger, dodge, parry, rank trials. */
    private void phase5(ServerLevel level, FakePlayer player, PlayerData data) {
       // ---- enemy levels
-      this.check("enemies match the hunter on the outer ring", Mobs.levelFor(50, 30000.0, false, false, Events.Category.MONSTER) == 50
-         && Mobs.levelFor(50, -1.0, false, false, Events.Category.MONSTER) == 50);
-      this.check("the land nearer the centre, the End and bosses run higher", Mobs.levelFor(5, 9000.0, false, false, Events.Category.MONSTER) == 43
-         && Mobs.levelFor(50, 0.0, false, true, Events.Category.BOSS) == 73 && Mobs.levelFor(100, 30000.0, true, false, Events.Category.ELITE) == 111
+      this.check("enemies have the land's level whatever the hunter's; only land without one follows the hunter", Mobs.levelFor(50, 30000.0, false, false, Events.Category.MONSTER) == 1
+         && Mobs.levelFor(200, 26000.0, false, false, Events.Category.MONSTER) == 13 && Mobs.levelFor(50, -1.0, false, false, Events.Category.MONSTER) == 50);
+      this.check("the land nearer the centre, the End and bosses run higher", Mobs.levelFor(5, 9000.0, false, false, Events.Category.MONSTER) == 66
+         && Mobs.levelFor(50, 0.0, false, true, Events.Category.BOSS) == 73 && Mobs.levelFor(100, 30000.0, true, false, Events.Category.ELITE) == 12
          && Mobs.levelFor(1, 0.0, false, false, Events.Category.MONSTER) == 100);
       var zombie = net.minecraft.world.entity.EntityType.ZOMBIE.create(level);
       zombie.moveTo(player.getX() + 2.0, player.getY(), player.getZ(), 0.0F, 0.0F);
@@ -1485,8 +1485,15 @@ public final class SelfTest {
       CitadelSpoils.deadly(patient, 20, 200);
       this.check("bosses stay above their floors' leaders and the castle's largest guards at every level (the Patient has " + patient.getMaxHealth() + " at 200)", kings
          && patient.getMaxHealth() >= Math.min(limit, CitadelSpoils.deepHealth(true, 200)) - 1.0);
-      this.check("a descent boss loses at most 1250 to one blow and in one second", DeepBoss.limited(5000.0F, 0.0F) == 1250.0F && DeepBoss.limited(900.0F, 0.0F) == 900.0F
-         && DeepBoss.limited(900.0F, 900.0F) == 350.0F && DeepBoss.limited(900.0F, 1250.0F) == 0.0F && surgeon.limited(3000.0F) == 1250.0F && surgeon.limited(10.0F) == 0.0F);
+      CitadelSpoils.Pace spent = new CitadelSpoils.Pace();
+      this.check("one blow on a boss has no limit, but uses up the seconds after it", new CitadelSpoils.Pace().lands(5000.0F, 100L) == 5000.0F && spent.lands(5000.0F, 100L) == 5000.0F
+         && spent.lands(700.0F, 120L) == 0.0F && spent.lands(700.0F, 200L) == 700.0F);
+      CitadelSpoils.Pace pace = new CitadelSpoils.Pace();
+      double lost = 0.0;
+      for (int tick = 0; tick < 1200; tick += 8) {
+         lost += pace.lands(1500.0F, tick);
+      }
+      this.check("a minute of heavy blows takes about 1250 a second (" + lost / 60.0 + ")", lost / 60.0 > 1240.0 && lost / 60.0 < 1300.0);
       boolean heirs = true;
       for (int hunter = 100; hunter <= 400; hunter++) {
          double health = CitadelSpoils.BOSS_HEALTH[5] * Mobs.healthFactor(hunter, true) / Mobs.healthFactor(100, true);
@@ -1641,14 +1648,14 @@ public final class SelfTest {
       this.check("a gate's roll survives packing", packs);
       this.check("A and S always have a twist, E never", GateRoll.TWIST_CHANCE[Rank.A.ordinal()] == 1.0F && GateRoll.TWIST_CHANCE[Rank.E.ordinal()] == 0.0F);
       // sites by land
-      this.check("a gate's rank is the land's: E far out, S near the fog", SealedGates.rankAt(20_000) == Rank.E && SealedGates.rankAt(Rings.FOG_RADIUS + 300) == Rank.S
+      this.check("a gate's rank is the land's: E far out, S near the fog", SealedGates.rankAt(30_000) == Rank.E && SealedGates.rankAt(Rings.FOG_RADIUS + 300) == Rank.S
          && SealedGates.rankAt(9000) == Rank.of(Rings.zoneLevel(9000)));
       int outer = 0;
       int inner = 0;
       int fog = 0;
       for (int cx = 0; cx < 120; cx++) {
          for (int cz = 0; cz < 120; cz++) {
-            outer += SealedGates.holdsGate(99L, 1300 + cx, cz) ? 1 : 0;
+            outer += SealedGates.holdsGate(99L, 1900 + cx, cz) ? 1 : 0;
             inner += SealedGates.holdsGate(99L, 200 + cx, 120 + cz) ? 1 : 0;
             fog += SealedGates.holdsGate(99L, cx - 60, cz - 60) ? 1 : 0;
          }
@@ -1857,24 +1864,24 @@ public final class SelfTest {
    }
 
    private void rings(ServerLevel level, FakePlayer player, PlayerData data) {
-      this.check("the land is level 1 from 15,000 out, 85 at the fog wall, 100 at the Spire", Rings.zoneLevel(30000.0) == 1 && Rings.zoneLevel(40000.0) == 1
-         && Rings.zoneLevel(15000.0) == 1 && Rings.zoneLevel(14900.0) == 2 && Rings.zoneLevel(9000.0) == 43 && Rings.zoneLevel(3000.0) == 85
+      this.check("the land is level 1 from 30,000 out, 85 at the fog wall, 100 at the Spire", Rings.zoneLevel(30000.0) == 1 && Rings.zoneLevel(40000.0) == 1
+         && Rings.zoneLevel(29000.0) == 4 && Rings.zoneLevel(16500.0) == 43 && Rings.zoneLevel(9000.0) == 66 && Rings.zoneLevel(3000.0) == 85
          && Rings.zoneLevel(1500.0) == 93 && Rings.zoneLevel(0.0) == 100);
       this.check("seven rings from the Spire outwards", Rings.ringAt(500.0) == Rings.Ring.SPIRE_GROUNDS && Rings.ringAt(1000.0) == Rings.Ring.CROWNLANDS
-         && Rings.ringAt(3000.0) == Rings.Ring.DREADMERE && Rings.ringAt(8000.0) == Rings.Ring.STORMBELT && Rings.ringAt(14999.0) == Rings.Ring.ASHFIELDS
-         && Rings.ringAt(15000.0) == Rings.Ring.GREENMARCH && Rings.ringAt(90000.0) == Rings.Ring.GREENMARCH);
+         && Rings.ringAt(3000.0) == Rings.Ring.DREADMERE && Rings.ringAt(12000.0) == Rings.Ring.STORMBELT && Rings.ringAt(29999.0) == Rings.Ring.ASHFIELDS
+         && Rings.ringAt(30000.0) == Rings.Ring.GREENMARCH && Rings.ringAt(90000.0) == Rings.Ring.GREENMARCH);
       this.check("entering the Ashfields names levels 1 to 22; the Greenmarch just level 1",
          Rings.entered(Rings.Ring.ASHFIELDS).getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents a && a.getKey().equals("ring.solo_leveling.entered")
             && a.getArgs()[1].equals(1) && a.getArgs()[2].equals(22)
             && Rings.entered(Rings.Ring.GREENMARCH).getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents b
             && b.getKey().equals("ring.solo_leveling.entered_flat"));
-      this.check("a raid 9,000 blocks out is level 43 or more", RaidRegistry.raidLevel(Rings.zoneLevel(9000.0), 1, false, false) >= 43
+      this.check("a raid 9,000 blocks out is level 66 or more", RaidRegistry.raidLevel(Rings.zoneLevel(9000.0), 1, false, false) >= 66
          && RaidRegistry.raidLevel(Rings.zoneLevel(20000.0), 1, false, false) >= 1);
       int[] start = Rings.startPoint(Math.PI / 2.0);
       int[] landed = Rings.landInBand(level, level.getRandom());
-      this.check("hunters and the world spawn start 15,000 to 15,200 blocks out", start[0] == 0 && start[1] == 15000
-         && Math.abs(Math.hypot(Rings.startPoint(1.0)[0], Rings.startPoint(1.0)[1]) - 15000.0) < 2.0
-         && Rings.inStartBand(landed[0], landed[2]) && !Rings.inStartBand(14990.0, 0.0) && !Rings.inStartBand(15210.0, 0.0));
+      this.check("hunters and the world spawn start 30,000 to 30,200 blocks out", start[0] == 0 && start[1] == 30000
+         && Math.abs(Math.hypot(Rings.startPoint(1.0)[0], Rings.startPoint(1.0)[1]) - 30000.0) < 2.0
+         && Rings.inStartBand(landed[0], landed[2]) && !Rings.inStartBand(29990.0, 0.0) && !Rings.inStartBand(30210.0, 0.0));
       this.check("no flying within 1,000 blocks of the Spire, in the overworld", Rings.noFly(level, 600.0, 700.0) && !Rings.noFly(level, 800.0, 700.0)
          && Rings.distance(level, 300.0, 400.0) == 500.0);
       var horse = EntityType.HORSE.create(level);

@@ -463,11 +463,36 @@ public final class CitadelSpoils {
       }
    }
 
+   /**
+    * What a second of blows may take from the strongest bosses. One blow has no limit of its own (owner, 2026-12-24: "remove the
+    * damage limit but keep a damage per second limit"): it lands whole, but counts against the seconds after it.
+    */
+   static final float A_SECOND = 1250.0F;
+   private static final java.util.Set<ResourceLocation> PACED = java.util.Set.of(ResourceLocation.parse("cataclysm:ignis"), ResourceLocation.parse("cataclysm:maledictus"),
+      ResourceLocation.parse("legendary_monsters:posessed_paladin"), ResourceLocation.parse("legendary_monsters:withered_abomination"));
+
+   /** What a boss lost lately and has not made up for: it drains by {@link #A_SECOND} every second. */
+   static final class Pace {
+      private long at;
+      private float owed;
+
+      /** What lands of a blow: all of it while no more than a second's worth is owed, less and less up to two, then nothing. */
+      float lands(float blow, long now) {
+         this.owed = Math.max(0.0F, this.owed - Math.max(0L, now - this.at) * A_SECOND / 20.0F);
+         this.at = now;
+         float left = Math.max(0.0F, blow) * Math.clamp(2.0F - this.owed / A_SECOND, 0.0F, 1.0F);
+         this.owed += left;
+         return left;
+      }
+   }
+
+   private static final java.util.Map<Mob, Pace> PACES = new java.util.WeakHashMap<>();
+
    /** After armour and everything else, so the limit is on what the boss really loses. */
    @net.neoforged.bus.api.SubscribeEvent(priority = net.neoforged.bus.api.EventPriority.LOWEST)
-   public static void onDeepBossHurt(net.neoforged.neoforge.event.entity.living.LivingDamageEvent.Pre event) {
-      if (event.getEntity() instanceof DeepBoss boss && !event.getSource().is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) {
-         event.setNewDamage(boss.limited(event.getNewDamage()));
+   public static void onBossHurt(net.neoforged.neoforge.event.entity.living.LivingDamageEvent.Pre event) {
+      if (event.getEntity() instanceof Mob boss && (boss instanceof DeepBoss || PACED.contains(BuiltInRegistries.ENTITY_TYPE.getKey(boss.getType()))) && !event.getSource().is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+         event.setNewDamage(PACES.computeIfAbsent(boss, b -> new Pace()).lands(event.getNewDamage(), boss.level().getGameTime()));
       }
    }
 

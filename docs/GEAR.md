@@ -256,3 +256,9 @@ The owner: "i want them all to do min 50 dmg, a player with specced vitality and
 | Grade S | 90% | 5 |
 
 Each of the four slots counts a quarter, so mixed sets lie in between. Resistance, absorption, shields and dodges still work on top. Everywhere else armour is as it was. Worked out, not measured: at level 100 with a quarter of the points in Vitality about 22, 34 and 73 guard blows to die.
+
+## No limit on a blow, 1,250 a second (2026-12-24, Solo Leveling 2.60.0)
+The owner: "remove the damage limit but keep a damage per second limit". On Ignis, Maledictus, the Possessed Paladin, the Withered Abomination and the descent's two bosses a blow lands whole, but counts against the seconds after it (`CitadelSpoils.A_SECOND`, `Pace`): while no more than a second's worth is owed blows land in full, then less and less, and nothing past two seconds' worth. Over a fight that is 1,250 a second.
+- Cataclysm counts its per-second limit inside its limit for a blow, so one cannot go without the other: both are off in `pack/config` (1,000,000) and the mod counts instead. **The config and the mod must be installed together.**
+- Legendary Monsters' settings allow at most 1,000 a blow, so `MiniBossCapMixin` lifts it, for all its mini-bosses.
+- The Paladin and the Abomination had no limit a second before; the other Citadel bosses still have none.

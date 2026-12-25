@@ -172,7 +172,11 @@ The owner: "I think that the descent and citadel for the timing being can be cal
 - [ ] **P2. Stat points from daily quests and trials grow with the level** (owner, 2026-12-24: "Yes, scale daily quests and trials like that"). Built as Solo Leveling 2.58.0 on `claude/player-update`; `DESIGN.md`, stat points. Compiled only.
 
 - [ ] **P3. Stats without a cap, half as strong past 100** (owner, 2026-12-24: "Add to list"). Built as Solo Leveling 2.59.0 on `claude/player-update`; `DESIGN.md`, stat points. Compiled only.
-- [ ] **P4. Doubts about the player's side** (asked for by the owner). (1) The limit of 1,250 a second on Ignis, Maledictus and the descent's two bosses: worked out for swings without a pause, A gear passes it at level 100 (about 1,600 a second), so against those four better gear and Strength past 100 change nothing, while their health keeps growing. Offered: let the limit grow with their health past level 100. (2) Mining from level 1: 10,000 ores are level 100, and monsters follow the hunter's level, not the gear. (3) Only melee was worked out against the Citadel, not magic or bows. (4) Nothing since 2.42.1 has been played by the owner.
+- [ ] **P4. Doubts about the player's side** (asked for by the owner). (1) The limit of 1,250 a second on Ignis, Maledictus and the descent's two bosses: worked out for swings without a pause, A gear passes it at level 100 (about 1,600 a second), so against those four better gear and Strength past 100 change nothing, while their health keeps growing. Kept at 1,250 a second by the owner (P6). (2) Mining from level 1: 10,000 ores are level 100, settled by P5: monsters no longer follow the hunter. (3) Only melee was worked out against the Citadel, not magic or bows. (4) Nothing since 2.42.1 has been played by the owner.
+
+- [ ] **P5. Monsters follow the map's regions, hunters start 30,000 blocks out** (owner, 2026-12-24). Built as Solo Leveling 2.60.0, end of `DESIGN.md`. Compiled only.
+- [ ] **P6. No limit on a blow, 1,250 a second kept** (owner, 2026-12-24). Built as Solo Leveling 2.60.0 and in `pack/config`, end of `docs/GEAR.md`. Compiled only.
+- [ ] **P7. The last test, on this branch once it is in `claude/floor-plans`:** both self-tests (expect 796 on the server, 335 on the client); in the whole pack a blow of 3,000 on each of the six bosses of P6 lands whole and a minute of blows takes about 1,250 a second (the mini-boss mixin must be in the log without an error); a new world starts 30,000 to 30,200 blocks out; monsters near a level 100 hunter there are level 1 to 7.
 
 **Everything in the update** (owner: "all features now will be listed into one big update the finalize the player"). In the pack today: Solo Leveling 2.42.1, Hollow Crown 0.16.1.
 
@@ -182,11 +186,12 @@ The owner: "I think that the descent and citadel for the timing being can be cal
 | | Armour stops at most 70, 80 or 90% of a Citadel or descent blow | P1 |
 | | Daily quests give a third of a level's stat points, trials a whole level's | P2 |
 | | Stats without a cap, half as strong past 100 | P3 |
+| | Monsters follow the map, the start is 30,000 blocks out | P5 |
 | Farming | 100 ores a level, all work pays at any level, limits for farming, smelting and the rest | O16 |
 | | Refining to A and S; Reward Boxes that grow with the hunter | O16, O7 |
-| The Citadel (locked) | Bosses 21,000 to 25,000 health, least blow 50, 158 chests, damage limit 1,250 | O2, O8, O13, O15 |
+| The Citadel (locked) | Bosses 21,000 to 25,000 health, least blow 50, 158 chests, 1,250 damage a second and no limit on a blow | O2, O8, O13, O15 |
 | The descent (locked) | Floors that follow the hunter, a chest a floor, bosses above Maledictus, floors 11 and 15 see farther, the fog wall | O3, O4, O6, O9, O11, O14 |
 
-Waits on the owner's word: P4 (1), and the install. For later, not in this update: half pay for replayed floors, a name for the descent, floor 14's missing hint, floors 9 and 14 dark with shaders (O5).
+Waits on the owner's word: whether the Citadel and the descent keep following the hunter past their own levels, and the install. For later, not in this update: half pay for replayed floors, a name for the descent, floor 14's missing hint, floors 9 and 14 dark with shaders (O5).
 
 **Order:** the queue ends on 2.56.0 (`claude/floor-plans`); its faults are mended here; this branch goes into `claude/floor-plans` and gets one last test; the owner says yes; one install with a backup, both mods and `pack/config` together.

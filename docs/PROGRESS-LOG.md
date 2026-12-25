@@ -5,6 +5,9 @@ Newest entry first. One entry per clean-up or milestone: what was true on GitHub
 ## 2026-12-24, night: T5 read
 All 158 Citadel chests pass in the whole pack (on 2.46.0). Hollow Crown called itself 0.16.1 in the game; its `neoforge.mods.toml` now says 0.17.1.
 
+## 2026-12-24, night: monsters follow the map (Solo Leveling 2.60.0, branch claude/player-update)
+Levels by region from 30,000 blocks in, hunters start there; no limit on a blow against bosses, 1,250 a second kept by our own mod. Compiled only.
+
 ## 2026-12-24, night: stats without a cap (Solo Leveling 2.59.0, branch claude/player-update)
 Ranks past 100 give half; Agility stays at 100; a refund keeps quest and trial points. Compiled only.
 

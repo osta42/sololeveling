@@ -24,7 +24,7 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 /**
  * The shape of the world: the Spire stands at 0, 0 and everything is measured from it. Hunters begin on the outer ring,
- * 30,000 blocks out. The land is level 1 there and everywhere past 15,000 blocks; from 15,000 inwards every block makes
+ * 30,000 blocks out. The land is level 1 there and everywhere beyond; from 30,000 inwards every block makes
  * the creatures stronger: level 85 at the fog wall (3,000), 100 at the Spire. The last
  * thousand blocks are a no-fly zone: the approach to the Spire is made on foot or on horseback.
  */
@@ -33,14 +33,14 @@ public final class Rings {
    public enum Ring {
       /**
        * From the centre outwards. Inside the fog wall (3,000) the Spire's grounds and the Crownlands; from the fog out to
-       * 15,000 four rings of 3,000 blocks; past 15,000 the Greenmarch, all of it level 1.
+       * 30,000 four rings of 6,750 blocks; past 30,000 the Greenmarch, all of it level 1.
        */
       SPIRE_GROUNDS(1000, 0xFFFF5555),
       CROWNLANDS(3000, 0xFFFFAA00),
-      DREADMERE(6000, 0xFFAA55FF),
-      STORMBELT(9000, 0xFF55AAFF),
-      HOLLOW_REACH(12000, 0xFF55FFAA),
-      ASHFIELDS(15000, 0xFFD0C080),
+      DREADMERE(9750, 0xFFAA55FF),
+      STORMBELT(16500, 0xFF55AAFF),
+      HOLLOW_REACH(23250, 0xFF55FFAA),
+      ASHFIELDS(30000, 0xFFD0C080),
       GREENMARCH(Integer.MAX_VALUE, 0xFF55FF55);
 
       /** The ring ends this far from the centre. */
@@ -58,13 +58,13 @@ public final class Rings {
    }
 
    /**
-    * Where hunters begin: anywhere from here to {@link #START_BAND} further out (owner, 2026-12-19: "always outside
-    * 15000, with an error bound of 200"). The world spawn is kept in the same band. The land there is level 1.
+    * Where hunters begin: anywhere from here to {@link #START_BAND} further out (owner, 2026-12-24: "the players start 30k
+    * out"; from 2026-12-19 it was 15,000). The world spawn is kept in the same band. The land there is level 1.
     */
-   public static final double START_RADIUS = 15000.0;
+   public static final double START_RADIUS = 30000.0;
    public static final double START_BAND = 200.0;
-   /** The land is level 1 from here outwards (owner, 2026-12-17: "around 15k blocks is level 1"). */
-   public static final double LEVEL_ONE_RADIUS = 15000.0;
+   /** The land is level 1 from here outwards (owner, 2026-12-24: monsters scale by regions and "the players start 30k out"; 15,000 before). */
+   public static final double LEVEL_ONE_RADIUS = 30000.0;
    /** The Hollow Crown's fog wall, and the land's level there. */
    public static final double FOG_RADIUS = 3000.0;
    public static final int FOG_LEVEL = 85;
@@ -89,7 +89,7 @@ public final class Rings {
    }
 
    /**
-    * The level of the land this far from the centre: 1 at 15,000 blocks and everywhere beyond, rising evenly to 85 at the
+    * The level of the land this far from the centre: 1 at 30,000 blocks and everywhere beyond, rising evenly to 85 at the
     * fog wall (3,000 blocks), then on to 100 at the Spire.
     */
    public static int zoneLevel(double distance) {

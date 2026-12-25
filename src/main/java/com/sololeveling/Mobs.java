@@ -22,7 +22,7 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 
 /**
  * Enemy levels (phase 5). Every hostile creature gets a level when it first enters the world: rolled at random around
- * the level of the nearest hunter, higher far from the world spawn and in the other dimensions. The level
+ * the level of the land it enters on (see Rings), higher in the other dimensions. The level
  * scales its health a lot, its damage somewhat, and the XP it pays; its rank letter is the hunter rank of that level.
  */
 public final class Mobs {
@@ -97,14 +97,15 @@ public final class Mobs {
 
    /**
     * The level a creature spawning here gets, before the random spread. The land has a level of its own, set by how far
-    * it is from the centre (see Rings); the nearest hunter's level can raise it but never lower it. A negative distance
-    * means the land has no level (the End, or the rings switched off).
+    * it is from the centre (see Rings), and the hunter's level changes nothing (owner, 2026-12-24: "Let's make monsters
+    * scale but coordinate regions"). A negative distance means the land has no level (the End, or the rings switched
+    * off): only there it is the nearest hunter's.
     */
    static int levelFor(int nearestPlayerLevel, double distanceFromCentre, boolean nether, boolean end, Events.Category category) {
       int land = end || distanceFromCentre < 0.0 ? 0 : Rings.zoneLevel(distanceFromCentre);
       int zone = end ? 15 : nether ? 8 : 0;
       int bonus = category == Events.Category.BOSS ? 8 : category == Events.Category.ELITE ? 3 : 0;
-      return Math.clamp(Math.max(nearestPlayerLevel, land) + zone + bonus, 1, MAX_LEVEL);
+      return Math.clamp((land > 0 ? land : nearestPlayerLevel) + zone + bonus, 1, MAX_LEVEL);
    }
 
    /** Gives the creature its level and the health and damage that go with it. */
