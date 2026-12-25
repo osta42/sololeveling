@@ -2,6 +2,9 @@
 
 Newest entry first. One entry per clean-up or milestone: what was true on GitHub at that moment. The running state is in HANDOFF.md; this file is the history.
 
+## 2026-12-25: fewer, better enchantments (Solo Leveling 2.70.0)
+Owner: "no overlaps or stupid enchantments just cool ones", then "yes thats perfect" to the list. 75 of about 233 no longer turn up at the table, in trades, loot or smithing; gear that has one keeps it. Built, not installed, not run in a game. `docs/ENCHANTMENTS.md`.
+
 ## 2026-12-25: six mods added to the pack
 Better Block Entities 1.3.5, Flerovium 1.2.1 beta, Noisium Forked 2.7.0, ModernFix 5.29.1 (for 5.28.0), Dynamic FPS 3.11.4, Visual Workbench 21.1.2. Checksums right, requirements met, no declared conflict; not started in a game.
 

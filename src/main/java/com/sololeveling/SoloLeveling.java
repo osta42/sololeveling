@@ -113,6 +113,7 @@ public class SoloLeveling {
       Refinery.BLOCKS.register(modBus);
       ModItems.ITEMS.register(modBus);
       SystemLoot.init(modBus);
+      Retired.init(modBus);
       modBus.addListener(ModItems::creativeTab);
       NeoForge.EVENT_BUS.addListener(RegisterCommandsEvent.class, SoloLeveling::commands);
       NeoForge.EVENT_BUS.addListener(RegisterCommandsEvent.class, Party::commands);

@@ -6,9 +6,12 @@
   "mixins": [
     "BossCapMixin",
     "ChunkMapMixin",
+    "CommonHooksMixin",
     "MiniBossCapMixin",
     "RecipeUnlockedTriggerMixin",
-    "SimpleCriterionTriggerMixin"
+    "SimpleCriterionTriggerMixin",
+    "SmithingTransformRecipeMixin",
+    "TagLoaderMixin"
   ],
   "client": [
     "ClientHooksMixin",
