@@ -177,7 +177,8 @@ The owner: "I think that the descent and citadel for the timing being can be cal
 - [ ] **P5. Monsters follow the map's regions, hunters start 30,000 blocks out** (owner, 2026-12-24). Built as Solo Leveling 2.60.0, end of `DESIGN.md`. Compiled only.
 - [ ] **P6. No limit on a blow, 1,250 a second kept** (owner, 2026-12-24). Built as Solo Leveling 2.60.0 and in `pack/config`, end of `docs/GEAR.md`. Compiled only.
 - Seen on the testing PC (T3 on 2.56.0, 17:21): Ignis loses health to only 33 to 49 of 100 blows and goes long stretches without any loss, so 1,250 instead of 500 did not make Ignis die sooner (blows of 400: 94 s, then 99 s). Every blow counts on Maledictus (33 s). The cause is not looked into; the limit is not it at that blow.
-- [ ] **P7. The last test, on this branch once it is in `claude/floor-plans`:** both self-tests (expect 796 on the server, 335 on the client); in the whole pack a blow of 3,000 on each of the six bosses of P6 lands whole and a minute of blows takes about 1,250 a second (the mini-boss mixin must be in the log without an error); a new world starts 30,000 to 30,200 blocks out; monsters near a level 100 hunter there are level 1 to 7.
+- [ ] **P8. Dungeons 15% more common** (owner, 2026-12-24: "increase dungeon generation rates by 15 percent"). `pack/config/sparsestructures.json5`, made by `tools/DungeonRate.java`: every placement in the pack that is mostly dungeons (by `raids.json`) stands closer together, 134 of them, together x1.15 (single ones x1.11 to x1.19, whole chunks). Villages and small ruins stay. Not raised: strongholds (rings), mineshafts (they stand on a grid too fine for 15%), a few dungeons in sets that are mostly houses, and the sealed gates of the System, which are ours and counted apart. Only new chunks change. Not tried in the game.
+- [ ] **P7. The last test, on this branch once it is in `claude/floor-plans`:** both self-tests (expect 796 on the server, 335 on the client); in the whole pack a blow of 3,000 on each of the six bosses of P6 lands whole and a minute of blows takes about 1,250 a second (the mini-boss mixin must be in the log without an error); a new world starts 30,000 to 30,200 blocks out; monsters near a level 100 hunter there are level 1 to 7. Of P8: the pack starts with the new file without an error and `/locate` finds dungeons.
 
 **Everything in the update** (owner: "all features now will be listed into one big update the finalize the player"). In the pack today: Solo Leveling 2.42.1, Hollow Crown 0.16.1.
 
@@ -188,6 +189,7 @@ The owner: "I think that the descent and citadel for the timing being can be cal
 | | Daily quests give a third of a level's stat points, trials a whole level's | P2 |
 | | Stats without a cap, half as strong past 100 | P3 |
 | | Monsters follow the map, the start is 30,000 blocks out | P5 |
+| | Dungeons 15% more common | P8 |
 | Farming | 100 ores a level, all work pays at any level, limits for farming, smelting and the rest | O16 |
 | | Refining to A and S; Reward Boxes that grow with the hunter | O16, O7 |
 | The Citadel (locked) | Bosses 21,000 to 25,000 health, least blow 50, 158 chests, 1,250 damage a second and no limit on a blow | O2, O8, O13, O15 |
