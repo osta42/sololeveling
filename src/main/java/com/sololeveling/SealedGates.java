@@ -96,8 +96,11 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
  * way the gate is gone: its stone goes dark.
  */
 public final class SealedGates {
-   /** One gate in this many new chunks, by rank E to S (rarer the higher). Set in play. */
-   public static final int[] CHUNK_ODDS = {500, 650, 850, 1100, 1400, 1800};
+   /**
+    * One gate in this many new chunks, by rank E to S (rarer the higher), before SPACING drops those too close to another.
+    * 15% more gates stand than with the first numbers, 500 to 1,800 (owner, 2026-12-24: "make sealed gates more common too").
+    */
+   public static final int[] CHUNK_ODDS = {415, 540, 720, 930, 1190, 1555};
    /** No gate stands closer than this to another. */
    public static final int SPACING = 160;
    /** Nor inside the fog (the Hollow Crown is the pack's own), nor within this much outside it. */
