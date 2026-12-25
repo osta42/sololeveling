@@ -263,7 +263,7 @@ public class GenQuests {
          "It opens to hunters of level 30. A block there is eight here, for distance and for danger: go in near home.")
          .task(dimension("minecraft:the_nether")).icon("minecraft:netherrack").pay(15).at(5, 2.5));
       c.add(new Quest("cr_end", "Outside the World", "Enter the End",
-         "It opens at level 50. No bell can be heard there at all. Endermen gather in the open, so a farm works as you would expect.")
+         "It opens at level 60. No bell can be heard there at all. Endermen gather in the open, so a farm works as you would expect.")
          .task(dimension("minecraft:the_end")).icon("minecraft:end_stone").pay(20).at(7.5, 2.5));
       c.add(new Quest("cr_level50", "Halfway to a Hundred", "Reach level 50",
          "By now you have a job and a way of fighting. If it does not suit you, look for a Job Change Rune.")
