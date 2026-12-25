@@ -7,7 +7,6 @@
 	drop_loot_crates: false
 	grid_scale: 0.5d
 	pause_game: false
-	progression_mode: "default"
-	title: "Hunter's Handbook"
+	progression_mode: "flexible"
 	version: 13
 }

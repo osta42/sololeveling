@@ -5,374 +5,384 @@
 	group: "2E46FFD50059AC12"
 	icon: { count: 1, id: "saintsdragons:draconic_codex" }
 	id: "5BD96C2E8B25605F"
-	order_index: 10
+	order_index: 14
 	quest_links: [ ]
 	quests: [
 		{
-			description: ["Find one in its lands, or take one from a nest." ]
+			icon: { count: 1, id: "saintsdragons:dragon_encounter_icon" }
+			id: "594C38E8CBC60538"
+			rewards: [
+				{ id: "001718B427D19113", type: "command", command: "/system reward @p 10", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
+			tasks: [
+				{ id: "6F37E7502A4C4E02", type: "advancement", advancement: "saintsdragons:encounter_dragon", criterion: "", icon: { count: 1, id: "saintsdragons:dragon_encounter_icon" } }
+			]
+			x: 1.75d
+			y: -2.5d
+		}
+		{
+			icon: { count: 1, id: "saintsdragons:dragon_scale_icon" }
+			id: "20902B836B696CE3"
+			rewards: [
+				{ id: "6814E78E0A7A00B9", type: "command", command: "/system reward @p 10", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
+			tasks: [
+				{ id: "5976AD2CA5BF23C2", type: "advancement", advancement: "saintsdragons:acquire_dragon_scale", criterion: "", icon: { count: 1, id: "saintsdragons:dragon_scale_icon" } }
+			]
+			x: 5.25d
+			y: -2.5d
+		}
+		{
+			icon: { count: 1, id: "saintsdragons:draconic_codex" }
+			id: "3DB771C91E959686"
+			rewards: [
+				{ id: "0D55F2457CAD85AA", type: "command", command: "/system reward @p 10", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
+			tasks: [
+				{ id: "2F03325DC5D1D3C2", type: "item", item: { count: 1, id: "saintsdragons:draconic_codex" }, count: 1L, match_components: "none" }
+			]
+			x: 8.75d
+			y: -2.5d
+		}
+		{
 			icon: { count: 1, id: "saintsdragons:ignivorus_egg" }
 			id: "55A2DE43261AEA69"
-			subtitle: "Get an Ignivorus egg"
+			rewards: [
+				{ id: "2F2747E5B1493305", type: "command", command: "/system reward @p 10", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
 			tasks: [
 				{ id: "4050AA65BC983661", type: "advancement", advancement: "saintsdragons:acquire_ignivorus_egg", criterion: "", icon: { count: 1, id: "saintsdragons:ignivorus_egg" } }
 			]
-			title: "Ignivorus Egg"
 			x: 0.0d
 			y: 0.0d
 		}
 		{
-			dependencies: ["55A2DE43261AEA69" ]
-			description: ["Keep the egg the way its kind likes until it hatches." ]
 			icon: { count: 1, id: "saintsdragons:ignivorus_egg" }
 			id: "6CDBD5AF44F7DF9A"
-			subtitle: "Hatch it"
+			rewards: [
+				{ id: "3B032AA413D25C80", type: "command", command: "/system reward @p 10", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
 			tasks: [
 				{ id: "729383A318A86770", type: "advancement", advancement: "saintsdragons:hatch_ignivorus", criterion: "", icon: { count: 1, id: "saintsdragons:ignivorus_egg" } }
 			]
-			title: "Hatch an Ignivorus"
 			x: 0.0d
 			y: 1.75d
 		}
 		{
-			dependencies: ["6CDBD5AF44F7DF9A" ]
-			description: ["Grown dragons can be tamed. The Codex says how." ]
 			icon: { count: 1, id: "saintsdragons:ignivorus_binder" }
 			id: "35A175B7DD8DA8A2"
-			subtitle: "Tame it"
+			rewards: [
+				{ id: "02D19819820EBDD6", type: "command", command: "/system reward @p 10", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
 			tasks: [
 				{ id: "48AFA1DF46EA13C3", type: "advancement", advancement: "saintsdragons:tame_ignivorus", criterion: "", icon: { count: 1, id: "saintsdragons:ignivorus_binder" } }
 			]
-			title: "Tame an Ignivorus"
 			x: 0.0d
 			y: 3.5d
 		}
 		{
-			description: ["Find one in its lands, or take one from a nest." ]
 			icon: { count: 1, id: "saintsdragons:cindervane_egg" }
 			id: "161C049524CA73DF"
-			subtitle: "Get a Cindervane egg"
+			rewards: [
+				{ id: "3F235C8FA294116E", type: "command", command: "/system reward @p 10", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
 			tasks: [
 				{ id: "39FC3A9E09D4108E", type: "advancement", advancement: "saintsdragons:acquire_cindervane_egg", criterion: "", icon: { count: 1, id: "saintsdragons:cindervane_egg" } }
 			]
-			title: "Cindervane Egg"
 			x: 1.75d
 			y: 0.0d
 		}
 		{
-			dependencies: ["161C049524CA73DF" ]
-			description: ["Keep the egg the way its kind likes until it hatches." ]
 			icon: { count: 1, id: "saintsdragons:cindervane_egg" }
 			id: "6E393C59EB2025C9"
-			subtitle: "Hatch it"
+			rewards: [
+				{ id: "3A2982A5E78C011F", type: "command", command: "/system reward @p 10", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
 			tasks: [
 				{ id: "3D04920F9CFD329B", type: "advancement", advancement: "saintsdragons:hatch_cindervane", criterion: "", icon: { count: 1, id: "saintsdragons:cindervane_egg" } }
 			]
-			title: "Hatch a Cindervane"
 			x: 1.75d
 			y: 1.75d
 		}
 		{
-			dependencies: ["6E393C59EB2025C9" ]
-			description: ["Grown dragons can be tamed. The Codex says how." ]
 			icon: { count: 1, id: "saintsdragons:cindervane_binder" }
 			id: "3855387F2C93376D"
-			subtitle: "Tame it"
+			rewards: [
+				{ id: "3A5FFBFBF32F2CA8", type: "command", command: "/system reward @p 10", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
 			tasks: [
 				{ id: "1E2C70028D511239", type: "advancement", advancement: "saintsdragons:tame_cindervane", criterion: "", icon: { count: 1, id: "saintsdragons:cindervane_binder" } }
 			]
-			title: "Tame a Cindervane"
 			x: 1.75d
 			y: 3.5d
 		}
 		{
-			description: ["Find one in its lands, or take one from a nest." ]
 			icon: { count: 1, id: "saintsdragons:raevyx_egg" }
 			id: "3FCE1513F6DAE9D6"
-			subtitle: "Get a Raevyx egg"
+			rewards: [
+				{ id: "123A83E6F7609EDC", type: "command", command: "/system reward @p 10", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
 			tasks: [
 				{ id: "5FC34EE5821C11CE", type: "advancement", advancement: "saintsdragons:acquire_raevyx_egg", criterion: "", icon: { count: 1, id: "saintsdragons:raevyx_egg" } }
 			]
-			title: "Raevyx Egg"
 			x: 3.5d
 			y: 0.0d
 		}
 		{
-			dependencies: ["3FCE1513F6DAE9D6" ]
-			description: ["Keep the egg the way its kind likes until it hatches." ]
 			icon: { count: 1, id: "saintsdragons:raevyx_egg" }
 			id: "7E067842EF3AC220"
-			subtitle: "Hatch it"
+			rewards: [
+				{ id: "62EAF530AE22F42F", type: "command", command: "/system reward @p 10", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
 			tasks: [
 				{ id: "3A3F15B3FFCB06A6", type: "advancement", advancement: "saintsdragons:hatch_raevyx", criterion: "", icon: { count: 1, id: "saintsdragons:raevyx_egg" } }
 			]
-			title: "Hatch a Raevyx"
 			x: 3.5d
 			y: 1.75d
 		}
 		{
-			dependencies: ["7E067842EF3AC220" ]
-			description: ["Grown dragons can be tamed. The Codex says how." ]
 			icon: { count: 1, id: "saintsdragons:raevyx_binder" }
 			id: "3741825A951F7F73"
-			subtitle: "Tame it"
+			rewards: [
+				{ id: "50F30DEABDC62D58", type: "command", command: "/system reward @p 10", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
 			tasks: [
 				{ id: "1DEAC793F608C942", type: "advancement", advancement: "saintsdragons:tame_raevyx", criterion: "", icon: { count: 1, id: "saintsdragons:raevyx_binder" } }
 			]
-			title: "Tame a Raevyx"
 			x: 3.5d
 			y: 3.5d
 		}
 		{
-			description: ["Find one in its lands, or take one from a nest." ]
 			icon: { count: 1, id: "saintsdragons:atroxiia_egg" }
 			id: "056B5BB59444B523"
-			subtitle: "Get an Atroxiia egg"
+			rewards: [
+				{ id: "44FFF4C8883F3310", type: "command", command: "/system reward @p 10", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
 			tasks: [
 				{ id: "31297141647CD22B", type: "advancement", advancement: "saintsdragons:acquire_atroxiia_egg", criterion: "", icon: { count: 1, id: "saintsdragons:atroxiia_egg" } }
 			]
-			title: "Atroxiia Egg"
 			x: 5.25d
 			y: 0.0d
 		}
 		{
-			dependencies: ["056B5BB59444B523" ]
-			description: ["Keep the egg the way its kind likes until it hatches." ]
 			icon: { count: 1, id: "saintsdragons:atroxiia_egg" }
 			id: "7E8A8525FE9A69AB"
-			subtitle: "Hatch it"
+			rewards: [
+				{ id: "4CD75DBB1534B1F2", type: "command", command: "/system reward @p 10", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
 			tasks: [
 				{ id: "3B8431413D31601B", type: "advancement", advancement: "saintsdragons:hatch_atroxiia", criterion: "", icon: { count: 1, id: "saintsdragons:atroxiia_egg" } }
 			]
-			title: "Hatch an Atroxiia"
 			x: 5.25d
 			y: 1.75d
 		}
 		{
-			dependencies: ["7E8A8525FE9A69AB" ]
-			description: ["Grown dragons can be tamed. The Codex says how." ]
 			icon: { count: 1, id: "saintsdragons:atroxiia_binder" }
 			id: "082BEC693EA551F1"
-			subtitle: "Tame it"
+			rewards: [
+				{ id: "17F3872CEAF13604", type: "command", command: "/system reward @p 10", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
 			tasks: [
 				{ id: "4A52E01E56B44D52", type: "advancement", advancement: "saintsdragons:tame_atroxiia", criterion: "", icon: { count: 1, id: "saintsdragons:atroxiia_binder" } }
 			]
-			title: "Tame an Atroxiia"
 			x: 5.25d
 			y: 3.5d
 		}
 		{
-			description: ["Find one in its lands, or take one from a nest." ]
 			icon: { count: 1, id: "saintsdragons:stegonaut_egg" }
 			id: "79AF34F8FA3AC3C8"
-			subtitle: "Get a Stegonaut egg"
+			rewards: [
+				{ id: "56D538446A08E3AA", type: "command", command: "/system reward @p 10", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
 			tasks: [
 				{ id: "761B90675F89AA3E", type: "advancement", advancement: "saintsdragons:acquire_stegonaut_egg", criterion: "", icon: { count: 1, id: "saintsdragons:stegonaut_egg" } }
 			]
-			title: "Stegonaut Egg"
 			x: 7.0d
 			y: 0.0d
 		}
 		{
-			dependencies: ["79AF34F8FA3AC3C8" ]
-			description: ["Keep the egg the way its kind likes until it hatches." ]
 			icon: { count: 1, id: "saintsdragons:stegonaut_egg" }
 			id: "5CF166ABBEB32474"
-			subtitle: "Hatch it"
+			rewards: [
+				{ id: "11E82A781DF573AE", type: "command", command: "/system reward @p 10", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
 			tasks: [
 				{ id: "33ACED88A283BBF6", type: "advancement", advancement: "saintsdragons:hatch_stegonaut", criterion: "", icon: { count: 1, id: "saintsdragons:stegonaut_egg" } }
 			]
-			title: "Hatch a Stegonaut"
 			x: 7.0d
 			y: 1.75d
 		}
 		{
-			dependencies: ["5CF166ABBEB32474" ]
-			description: ["Grown dragons can be tamed. The Codex says how." ]
 			icon: { count: 1, id: "saintsdragons:stegonaut_binder" }
 			id: "1A4CA0ACDC6DEC86"
-			subtitle: "Tame it"
+			rewards: [
+				{ id: "1A642BB01545A089", type: "command", command: "/system reward @p 10", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
 			tasks: [
 				{ id: "7B908820C1AF930A", type: "advancement", advancement: "saintsdragons:tame_stegonaut", criterion: "", icon: { count: 1, id: "saintsdragons:stegonaut_binder" } }
 			]
-			title: "Tame a Stegonaut"
 			x: 7.0d
 			y: 3.5d
 		}
 		{
-			description: ["Find one in its lands, or take one from a nest." ]
 			icon: { count: 1, id: "saintsdragons:varasuchus_egg" }
 			id: "3AA752F2C7E0D200"
-			subtitle: "Get a Varasuchus egg"
+			rewards: [
+				{ id: "4D2D2628C0021EBB", type: "command", command: "/system reward @p 10", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
 			tasks: [
 				{ id: "080CCF41FEA4833E", type: "advancement", advancement: "saintsdragons:acquire_varasuchus_egg", criterion: "", icon: { count: 1, id: "saintsdragons:varasuchus_egg" } }
 			]
-			title: "Varasuchus Egg"
 			x: 8.75d
 			y: 0.0d
 		}
 		{
-			dependencies: ["3AA752F2C7E0D200" ]
-			description: ["Keep the egg the way its kind likes until it hatches." ]
 			icon: { count: 1, id: "saintsdragons:varasuchus_egg" }
 			id: "00ACE1FF5BA8CC7E"
-			subtitle: "Hatch it"
+			rewards: [
+				{ id: "5C47CAD101075CC6", type: "command", command: "/system reward @p 10", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
 			tasks: [
 				{ id: "062EB72AA36B6644", type: "advancement", advancement: "saintsdragons:hatch_varasuchus", criterion: "", icon: { count: 1, id: "saintsdragons:varasuchus_egg" } }
 			]
-			title: "Hatch a Varasuchus"
 			x: 8.75d
 			y: 1.75d
 		}
 		{
-			dependencies: ["00ACE1FF5BA8CC7E" ]
-			description: ["Grown dragons can be tamed. The Codex says how." ]
 			icon: { count: 1, id: "saintsdragons:varasuchus_binder" }
 			id: "50C7121655313A7C"
-			subtitle: "Tame it"
+			rewards: [
+				{ id: "1322188A660E0BB4", type: "command", command: "/system reward @p 10", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
 			tasks: [
 				{ id: "697AD7C7D95DDC41", type: "advancement", advancement: "saintsdragons:tame_varasuchus", criterion: "", icon: { count: 1, id: "saintsdragons:varasuchus_binder" } }
 			]
-			title: "Tame a Varasuchus"
 			x: 8.75d
 			y: 3.5d
 		}
 		{
-			description: ["Find one in its lands, or take one from a nest." ]
 			icon: { count: 1, id: "saintsdragons:volitans_egg" }
 			id: "7ACACC39F84B8492"
-			subtitle: "Get a Volitans egg"
+			rewards: [
+				{ id: "3B93B37021910B8C", type: "command", command: "/system reward @p 10", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
 			tasks: [
 				{ id: "6DCEE10EFAF5A248", type: "advancement", advancement: "saintsdragons:acquire_volitans_egg", criterion: "", icon: { count: 1, id: "saintsdragons:volitans_egg" } }
 			]
-			title: "Volitans Egg"
 			x: 10.5d
 			y: 0.0d
 		}
 		{
-			dependencies: ["7ACACC39F84B8492" ]
-			description: ["Keep the egg the way its kind likes until it hatches." ]
 			icon: { count: 1, id: "saintsdragons:volitans_egg" }
 			id: "4F114CC5968AD1E3"
-			subtitle: "Hatch it"
+			rewards: [
+				{ id: "27224E4F6A8EAEF8", type: "command", command: "/system reward @p 10", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
 			tasks: [
 				{ id: "79A135CD795CFA0F", type: "advancement", advancement: "saintsdragons:hatch_volitans", criterion: "", icon: { count: 1, id: "saintsdragons:volitans_egg" } }
 			]
-			title: "Hatch a Volitans"
 			x: 10.5d
 			y: 1.75d
 		}
 		{
-			dependencies: ["4F114CC5968AD1E3" ]
-			description: ["Grown dragons can be tamed. The Codex says how." ]
 			icon: { count: 1, id: "saintsdragons:volitans_binder" }
 			id: "725A37C37C4809DF"
-			subtitle: "Tame it"
+			rewards: [
+				{ id: "54C7E3C954F20614", type: "command", command: "/system reward @p 10", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
 			tasks: [
 				{ id: "5FADED89B1A83770", type: "advancement", advancement: "saintsdragons:tame_volitans", criterion: "", icon: { count: 1, id: "saintsdragons:volitans_binder" } }
 			]
-			title: "Tame a Volitans"
 			x: 10.5d
 			y: 3.5d
 		}
 		{
-			description: ["The Nulljaw lays no egg you can carry. Tame one where it lives." ]
 			icon: { count: 1, id: "saintsdragons:nulljaw_binder" }
 			id: "541A09E6F90B79AB"
-			subtitle: "Tame a Nulljaw"
+			rewards: [
+				{ id: "0F1C8C9B973BE852", type: "command", command: "/system reward @p 10", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
 			tasks: [
 				{ id: "1FAB1FAF37DC9B34", type: "advancement", advancement: "saintsdragons:tame_nulljaw", criterion: "", icon: { count: 1, id: "saintsdragons:nulljaw_binder" } }
 			]
-			title: "Tame a Nulljaw"
 			x: 12.25d
 			y: 3.5d
 		}
 		{
 			dependencies: ["35A175B7DD8DA8A2", "3855387F2C93376D", "3741825A951F7F73", "082BEC693EA551F1", "1A4CA0ACDC6DEC86", "50C7121655313A7C", "725A37C37C4809DF", "541A09E6F90B79AB" ]
-			description: ["Eight kinds of dragon, all of them yours.", "Tick this once all eight are tamed." ]
 			icon: { count: 1, id: "saintsdragons:dragon_binder_icon" }
 			id: "719250B750A9B2B2"
 			rewards: [
-				{ id: "033A2A1A23E38E88", type: "item", item: { count: 1, id: "solo_leveling:skill_rune" } }
-				{ id: "43E1E2AD40155C74", type: "item", item: { count: 2, id: "solo_leveling:reward_box" } }
-				{ id: "04899B4063864260", type: "command", command: "/system xp @p 25000", elevate_perms: true, silent: true, title: "+25000 hunter XP", icon: { count: 1, id: "minecraft:experience_bottle" } }
+				{ id: "033A2A1A23E38E88", type: "command", command: "/system reward @p 40", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+				{ id: "43E1E2AD40155C74", type: "item", item: { count: 1, id: "solo_leveling:skill_rune" } }
+				{ id: "04899B4063864260", type: "item", item: { count: 2, id: "solo_leveling:reward_box" } }
 			]
-			subtitle: "Tame every kind of dragon"
 			tasks: [
 				{ id: "27B0B63EA5525AEB", type: "checkmark" }
 			]
-			title: "Master of Dragons"
 			x: 6.125d
 			y: 5.25d
 		}
 		{
-			description: ["Dragon-made metal starts here: Dragonheart alloy and Worldroot." ]
 			icon: { count: 1, id: "saintsdragons:draconic_crucible" }
 			id: "53BE768169CA488C"
-			subtitle: "Make a Draconic Crucible"
+			rewards: [
+				{ id: "589763C9F2B89276", type: "command", command: "/system reward @p 10", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
 			tasks: [
 				{ id: "70023EB41425B9C7", type: "item", item: { count: 1, id: "saintsdragons:draconic_crucible" }, count: 1L, match_components: "none" }
 			]
-			title: "Draconic Crucible"
 			x: 0.0d
 			y: 7.0d
 		}
 		{
-			dependencies: ["53BE768169CA488C" ]
-			description: ["Dragonheart Alloy is made in the Draconic Crucible from Dragonheart Chunks and Worldroot Ingots." ]
 			icon: { count: 1, id: "saintsdragons:dragonheart_alloy" }
 			id: "242E2B2C05B040AA"
-			subtitle: "Make Dragonheart alloy"
+			rewards: [
+				{ id: "3999B42DD6F0A1AE", type: "command", command: "/system reward @p 10", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
 			tasks: [
 				{ id: "4221CDB29A3F6BF8", type: "item", item: { count: 1, id: "saintsdragons:dragonheart_alloy" }, count: 1L, match_components: "none" }
 			]
-			title: "Dragonheart Alloy"
 			x: 1.75d
 			y: 7.0d
 		}
 		{
-			dependencies: ["242E2B2C05B040AA" ]
-			description: ["Worldroot ore lies down in the deepslate. Smelt Raw Worldroot in the Draconic Crucible to make a Worldroot Ingot." ]
 			icon: { count: 1, id: "saintsdragons:worldroot_ingot" }
 			id: "62CF68E4344B610E"
-			subtitle: "Make a Worldroot ingot"
+			rewards: [
+				{ id: "6A372E16F996B432", type: "command", command: "/system reward @p 10", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
 			tasks: [
 				{ id: "67748D6D13CE1A4C", type: "item", item: { count: 1, id: "saintsdragons:worldroot_ingot" }, count: 1L, match_components: "none" }
 			]
-			title: "Worldroot"
 			x: 3.5d
 			y: 7.0d
 		}
 		{
-			dependencies: ["62CF68E4344B610E" ]
-			description: ["Collect all four pieces of Blood Tempest armour: helmet, chestplate, leggings and boots. Having them is enough; you do not need to wear them." ]
 			icon: { count: 1, id: "saintsdragons:blood_tempest_chestplate" }
 			id: "6B97B4EA623E9DB4"
-			subtitle: "Collect the full Blood Tempest set"
+			rewards: [
+				{ id: "1BD39177B067B2F1", type: "command", command: "/system reward @p 10", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
 			tasks: [
 				{ id: "553D76D287EE03EA", type: "advancement", advancement: "saintsdragons:blood_tempest_armor_set", criterion: "", icon: { count: 1, id: "saintsdragons:blood_tempest_chestplate" } }
 			]
-			title: "Blood Tempest"
 			x: 5.25d
 			y: 7.0d
 		}
 		{
-			dependencies: ["6B97B4EA623E9DB4" ]
-			description: ["The finest dragon-made armour there is. Having all four pieces is enough." ]
 			icon: { count: 1, id: "saintsdragons:dragonlord_chestplate" }
 			id: "41373073B75112FD"
 			rewards: [
-				{ id: "683C7C6956E942C8", type: "item", item: { count: 2, id: "solo_leveling:mana_vial_supreme" } }
-				{ id: "24F5E18AEBB85AB4", type: "command", command: "/system xp @p 10000", elevate_perms: true, silent: true, title: "+10000 hunter XP", icon: { count: 1, id: "minecraft:experience_bottle" } }
+				{ id: "683C7C6956E942C8", type: "command", command: "/system reward @p 40", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+				{ id: "24F5E18AEBB85AB4", type: "item", item: { count: 2, id: "solo_leveling:mana_vial_supreme" } }
 			]
-			subtitle: "Collect the full Dragonlord set"
 			tasks: [
 				{ id: "34CAF86F4A085DCE", type: "advancement", advancement: "saintsdragons:dragonlord_armor_set", criterion: "", icon: { count: 1, id: "saintsdragons:dragonlord_chestplate" } }
 			]
-			title: "Dragonlord"
 			x: 7.0d
 			y: 7.0d
 		}
 	]
-	subtitle: ["Every dragon of this world, egg to rider."]
-	title: "Dragonkind"
 }

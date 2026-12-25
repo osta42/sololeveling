@@ -95,7 +95,7 @@ final class CitadelFights {
       KeepVault.show(overworld, clears.bits);
       if (clears.left() == 0 && clears.basement > 0) {
          for (ServerPlayer player : level.getServer().getPlayerList().getPlayers()) {
-            player.sendSystemMessage(Component.literal("[System] Something under the Citadel has started to move.").withColor(0xAA55FF));
+            player.sendSystemMessage(Component.literal("[System] Under the Citadel an old lift has started to move. The bell is louder now.").withColor(0xAA55FF));
             player.playNotifySound(net.minecraft.sounds.SoundEvents.WARDEN_HEARTBEAT, net.minecraft.sounds.SoundSource.AMBIENT, 1.0F, 0.5F);
          }
       }

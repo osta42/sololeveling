@@ -31,7 +31,7 @@ public final class Milestones {
    }
 
    public static final List<Milestone> ALL = List.of(
-      level(5), level(10), level(20), level(30), level(40), level(60), level(85), level(100),
+      level(5), level(10), level(20), level(30), level(40), level(50), level(60), level(80), level(85), level(100), level(120), level(150),
       new Milestone("stats_spent", p -> Sys.spent(d(p)) > 0),
       new Milestone("skill_learned", p -> {
          for (Skills.Skill skill : Skills.Skill.values()) {
@@ -60,7 +60,23 @@ public final class Milestones {
             && Rings.distance(p.serverLevel(), p.getX(), p.getZ()) <= Guide.PAST_FOG),
       new Milestone("camp_secured", p -> d(p).num("guide.camps") > 0 || d(p).num("guide.step") > Guide.Step.CAMP.ordinal()),
       new Milestone("spire_entered", p -> Guide.inSpire.test(p) || d(p).num("guide.step") >= Guide.DONE),
-      spire(5), spire(10), spire(15), spire(20),
+      spire(1), spire(2), spire(3), spire(4), spire(5), spire(6), spire(7), spire(8), spire(9), spire(10),
+      spire(11), spire(12), spire(13), spire(14), spire(15), spire(16), spire(17), spire(18), spire(19), spire(20),
+      // the story and the optional trials (docs/STORY.md, 2.67.0)
+      new Milestone("awake", p -> true),
+      citadel(0, "warden"), citadel(1, "paladin"), citadel(2, "aptrgangr"), citadel(3, "apostle"), citadel(4, "abomination"), citadel(5, "maledictus"),
+      new Milestone("citadel_cleared", p -> citadel(p) == 63),
+      count("floor_solo", "floor.solo", 1), count("floor_swift", "floor.swift", 1), count("floor_together", "floor.together", 1),
+      count("solo_surgeon", "floor.solo.10", 1), count("solo_patient", "floor.solo.20", 1),
+      job(Jobs.Job.BLADE_DANCER), job(Jobs.Job.BERSERKER), job(Jobs.Job.MAGE), job(Jobs.Job.RANGER), job(Jobs.Job.GUARDIAN),
+      count("grade_a", "grade.best", Rank.A.ordinal()), count("grade_s", "grade.best", Rank.S.ordinal()),
+      count("streak_7", "quest.streak", 7), count("hunts_10", "hunt.count", 10), count("gates_10", "gate.cleared", 10), count("sealed_5", "sgate.cleared", 5),
+      count("raids_10", "raid.cleared", 10), count("raids_50", "raid.cleared", 50),
+      new Milestone("stat_100", p -> d(p).rank(Stat.STRENGTH) >= 100 || d(p).rank(Stat.VITALITY) >= 100 || d(p).rank(Stat.AGILITY) >= 100
+         || d(p).rank(Stat.INTELLIGENCE) >= 100 || d(p).rank(Stat.PERCEPTION) >= 100),
+      new Milestone("skill_10", p -> java.util.Arrays.stream(Skills.Skill.values()).anyMatch(s -> Skills.level(d(p), s) >= Skills.MAX_LEVEL)),
+      new Milestone("boss_skill", p -> java.util.Arrays.stream(Skills.Skill.values()).anyMatch(s -> s.source == Skills.Source.BOSS && Skills.unlocked(d(p), s))),
+      trade(Work.Trade.MINING), trade(Work.Trade.LOGGING), trade(Work.Trade.FARMING), trade(Work.Trade.FISHING), trade(Work.Trade.COOKING), trade(Work.Trade.SMITHING), trade(Work.Trade.TAMING),
       new Milestone("graded_material", p -> d(p).num("grade.got") > 0),
       new Milestone("refined", p -> d(p).num("refinery.used") > 0),
       camps(3), camps(10), camps(20),
@@ -88,8 +104,56 @@ public final class Milestones {
       return new Milestone("land_" + n, p -> land(p) >= n);
    }
 
+   /** The hunter has fought this floor or a deeper one, and it is cleared: nobody is credited for floors they never saw. */
    static Milestone spire(int floor) {
-      return new Milestone("spire_" + floor, p -> Floors.cleared(p) >= floor);
+      return new Milestone("spire_" + floor, p -> {
+         if (Floors.cleared(p) < floor) {
+            return false;
+         }
+         for (int f = floor; f <= Floors.FLOORS; f++) {
+            if (Floors.claimed(d(p), f)) {
+               return true;
+            }
+         }
+         return false;
+      });
+   }
+
+   static Milestone count(String id, String key, int n) {
+      return new Milestone(id, p -> d(p).num(key) >= n);
+   }
+
+   static Milestone job(Jobs.Job job) {
+      return new Milestone("job_" + job.id(), p -> Jobs.of(d(p)) == job);
+   }
+
+   /** A trade at level 5. */
+   static Milestone trade(Work.Trade t) {
+      return new Milestone("work_" + t.id(), p -> Work.level(d(p), t) >= 5);
+   }
+
+   /** A boss of the Citadel has fallen, for the whole world. */
+   static Milestone citadel(int bit, String id) {
+      return new Milestone("citadel_" + id, p -> (citadel(p) >> bit & 1) != 0);
+   }
+
+   private static java.lang.reflect.Method fallen;
+   private static boolean noCitadel;
+
+   /** The Citadel's fallen bosses as bits; 0 without the mod that holds the Citadel. */
+   static int citadel(ServerPlayer player) {
+      if (noCitadel) {
+         return 0;
+      }
+      try {
+         if (fallen == null) {
+            fallen = Class.forName("com.hollowcrown.CitadelState").getMethod("fallen", net.minecraft.server.level.ServerLevel.class);
+         }
+         return (Integer)fallen.invoke(null, player.server.overworld());
+      } catch (ReflectiveOperationException | LinkageError e) {
+         noCitadel = true;
+         return 0;
+      }
    }
 
    public static ResourceLocation id(Milestone m) {

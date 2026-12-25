@@ -1,5 +1,7 @@
 # Hollow Crown: design of the centre region
 
+**Shown to players as Kingswake since 2026-12-24, with new names for its lands, roads and camps: `docs/STORY.md`. This file keeps the old names, as the code does.**
+
 Status on 2026-12-16: the owner has read this document and the map and confirmed them ("everything looks correct"), including the seven readings below. The terrain proof is done (identical under two seeds, build limit y 736 at no measurable generation cost); the terrain itself is a crude skeleton, see HANDOFF.md. The owner approved the design and said a new session should start the build; see "NEXT STEP" in HANDOFF.md. Names are placeholders; the story is parked. **2026-12-17: the camp, death and Spire sections were rewritten after a design discussion with the owner (40 floors, four bosses, shared progress, camp clearing, the respawn screen).**
 
 ![Concept map and height profile](hollow-crown-map.svg)

@@ -2,134 +2,294 @@
 	default_hide_dependency_lines: false
 	default_quest_shape: ""
 	filename: "endgame"
-	group: "796016E72337CC72"
-	icon: { count: 1, id: "minecraft:nether_star" }
+	group: "609703AD1AFF8E8A"
+	icon: { count: 1, id: "minecraft:dragon_head" }
 	id: "2A601DAABA650048"
-	order_index: 6
+	order_index: 9
 	quest_links: [ ]
 	quests: [
 		{
-			description: ["A storm given a body. She waits in the Acropolis, out in the ocean." ]
-			icon: { count: 1, id: "minecraft:lightning_rod" }
-			id: "0C62903F2E205FE0"
-			subtitle: "Defeat Scylla"
-			tasks: [
-				{ id: "16F54439D843F18D", type: "kill", entity: "cataclysm:scylla", value: 1L }
+			icon: { count: 1, id: "minecraft:rotten_flesh" }
+			id: "25801B2CF9007B66"
+			optional: true
+			rewards: [
+				{ id: "25B9DE458C7A4189", type: "command", command: "/system reward @p 15", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
 			]
-			title: "Scylla"
+			tasks: [
+				{ id: "56F08BF7BFB922F9", type: "kill", entity: "mutantmonsters:mutant_zombie", value: 1L }
+			]
 			x: 0.0d
 			y: 0.0d
 		}
 		{
-			dependencies: ["0C62903F2E205FE0" ]
-			description: ["The lord of the flame. He waits in the Burning Arena, in the Nether." ]
-			icon: { count: 1, id: "minecraft:anvil" }
-			id: "6933D20CF54294B5"
-			subtitle: "Defeat Ignis"
-			tasks: [
-				{ id: "5E80F43D52A241F9", type: "kill", entity: "cataclysm:ignis", value: 1L }
+			icon: { count: 1, id: "minecraft:creeper_head" }
+			id: "4DFC678AC74D1874"
+			optional: true
+			rewards: [
+				{ id: "75E1B10CAB67AB0B", type: "command", command: "/system reward @p 15", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
 			]
-			title: "Ignis"
+			tasks: [
+				{ id: "3031F03100FCFA7A", type: "kill", entity: "mutantmonsters:mutant_creeper", value: 1L }
+			]
 			x: 1.75d
 			y: 0.0d
 		}
 		{
-			dependencies: ["6933D20CF54294B5" ]
-			description: ["It waits in the Sunken City, deep under the ocean." ]
-			icon: { count: 1, id: "minecraft:heart_of_the_sea" }
-			id: "3822B12AFB13E1D5"
-			subtitle: "Defeat the Leviathan"
-			tasks: [
-				{ id: "45A0EAEA1C153329", type: "kill", entity: "cataclysm:the_leviathan", value: 1L }
+			icon: { count: 1, id: "minecraft:iron_block" }
+			id: "769138547D9C7267"
+			optional: true
+			rewards: [
+				{ id: "3DA573AAE6D17C73", type: "command", command: "/system reward @p 15", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
 			]
-			title: "The Leviathan"
+			tasks: [
+				{ id: "7CBC9CE2644CB362", type: "kill", entity: "mowziesmobs:ferrous_wroughtnaut", value: 1L }
+			]
 			x: 3.5d
 			y: 0.0d
 		}
 		{
-			dependencies: ["3822B12AFB13E1D5" ]
-			description: ["It guards the Ruined Citadel, in the End." ]
-			icon: { count: 1, id: "minecraft:wither_skeleton_skull" }
-			id: "33B175297AD824E1"
-			subtitle: "Defeat the Ender Guardian"
-			tasks: [
-				{ id: "23110B4A214AC260", type: "kill", entity: "cataclysm:ender_guardian", value: 1L }
+			icon: { count: 1, id: "minecraft:snow_block" }
+			id: "4341DA86D0007B88"
+			optional: true
+			rewards: [
+				{ id: "73BCB04238021F20", type: "command", command: "/system reward @p 15", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
 			]
-			title: "The Ender Guardian"
+			tasks: [
+				{ id: "3A39ED238F6716E5", type: "kill", entity: "mowziesmobs:frostmaw", value: 1L }
+			]
 			x: 5.25d
 			y: 0.0d
 		}
 		{
-			dependencies: ["33B175297AD824E1" ]
-			description: ["The cursed king. He waits in the Frosted Prison." ]
-			icon: { count: 1, id: "minecraft:end_crystal" }
-			id: "0298D0794F75B46A"
-			subtitle: "Defeat Maledictus"
-			tasks: [
-				{ id: "6187C482EEBF8CD9", type: "kill", entity: "cataclysm:maledictus", value: 1L }
+			icon: { count: 1, id: "minecraft:sunflower" }
+			id: "7096C52DF9980C2E"
+			optional: true
+			rewards: [
+				{ id: "18DCED10777B8BB8", type: "command", command: "/system reward @p 15", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
 			]
-			title: "Maledictus"
+			tasks: [
+				{ id: "67E388779FF64F1D", type: "kill", entity: "mowziesmobs:umvuthi", value: 1L }
+			]
 			x: 7.0d
 			y: 0.0d
 		}
 		{
-			dependencies: ["0C62903F2E205FE0" ]
-			description: ["The End opens to hunters of level 60 and above." ]
-			icon: { count: 1, id: "minecraft:end_stone" }
-			id: "58DF3C67253A594E"
-			subtitle: "Enter the End"
-			tasks: [
-				{ id: "77B593C0B0075909", type: "dimension", dimension: "minecraft:the_end" }
+			icon: { count: 1, id: "minecraft:blue_ice" }
+			id: "43C3943F10C7C0D6"
+			optional: true
+			rewards: [
+				{ id: "76CDDA53F757B4FC", type: "command", command: "/system reward @p 15", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
 			]
-			title: "The End"
+			tasks: [
+				{ id: "4143F93B5CB42BF1", type: "kill", entity: "bosses_of_mass_destruction:lich", value: 1L }
+			]
+			x: 8.75d
+			y: 0.0d
+		}
+		{
+			icon: { count: 1, id: "minecraft:spore_blossom" }
+			id: "428A58646CE84D91"
+			optional: true
+			rewards: [
+				{ id: "7BB78A36A352165A", type: "command", command: "/system reward @p 15", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
+			tasks: [
+				{ id: "2753EADE42E90E10", type: "kill", entity: "bosses_of_mass_destruction:void_blossom", value: 1L }
+			]
+			x: 10.5d
+			y: 0.0d
+		}
+		{
+			icon: { count: 1, id: "minecraft:nether_brick" }
+			id: "5EDDAEF92AAE82E3"
+			optional: true
+			rewards: [
+				{ id: "13E33D24F5E7EDCF", type: "command", command: "/system reward @p 15", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
+			tasks: [
+				{ id: "6C9A3ABCC463A04B", type: "kill", entity: "bosses_of_mass_destruction:gauntlet", value: 1L }
+			]
+			x: 12.25d
+			y: 0.0d
+		}
+		{
+			icon: { count: 1, id: "minecraft:prismarine_shard" }
+			id: "4E98924E7DA29927"
+			optional: true
+			rewards: [
+				{ id: "5F4DD22082360BC9", type: "command", command: "/system reward @p 25", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
+			tasks: [
+				{ id: "58D6989028428235", type: "kill", entity: "minecraft:elder_guardian", value: 1L }
+			]
 			x: 0.0d
-			y: 3.5d
+			y: 1.75d
 		}
 		{
-			dependencies: ["58DF3C67253A594E" ]
-			description: ["The oldest dragon of all." ]
-			icon: { count: 1, id: "minecraft:dragon_head" }
-			id: "6E190BBAC19529C2"
-			subtitle: "Defeat the Ender Dragon"
-			tasks: [
-				{ id: "2EBA0A0DAA92CB6A", type: "kill", entity: "minecraft:ender_dragon", value: 1L }
+			icon: { count: 1, id: "minecraft:wither_skeleton_skull" }
+			id: "078D4227BDB9E878"
+			optional: true
+			rewards: [
+				{ id: "7C8EA065FCA776CB", type: "command", command: "/system reward @p 25", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
 			]
-			title: "The Ender Dragon"
+			tasks: [
+				{ id: "32FD7273B7F854F4", type: "kill", entity: "minecraft:wither", value: 1L }
+			]
 			x: 1.75d
-			y: 3.5d
+			y: 1.75d
 		}
 		{
-			dependencies: ["0298D0794F75B46A" ]
-			description: ["S rank needs an S-rank boss raid cleared, then its rank trial. Few ever get here." ]
-			icon: { count: 1, id: "minecraft:nether_star" }
-			id: "07CADA9DD3D0F399"
-			subtitle: "Reach S rank"
-			tasks: [
-				{ id: "1C4A7E999F9EFC37", type: "advancement", advancement: "solo_leveling:milestone/rank_s", criterion: "", icon: { count: 1, id: "minecraft:nether_star" } }
+			icon: { count: 1, id: "minecraft:netherite_scrap" }
+			id: "633A622048BF556E"
+			optional: true
+			rewards: [
+				{ id: "17E22FA489F544A1", type: "command", command: "/system reward @p 25", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
 			]
-			title: "S-Rank Hunter"
+			tasks: [
+				{ id: "31C27E7A91D235C1", type: "kill", entity: "cataclysm:netherite_monstrosity", value: 1L }
+			]
+			x: 3.5d
+			y: 1.75d
+		}
+		{
+			icon: { count: 1, id: "minecraft:observer" }
+			id: "198FA124B4654041"
+			optional: true
+			rewards: [
+				{ id: "598DB89E55FA2392", type: "command", command: "/system reward @p 25", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
+			tasks: [
+				{ id: "61AE9F928931CB93", type: "kill", entity: "cataclysm:the_harbinger", value: 1L }
+			]
+			x: 5.25d
+			y: 1.75d
+		}
+		{
+			icon: { count: 1, id: "minecraft:chiseled_sandstone" }
+			id: "6A88A9BA80914391"
+			optional: true
+			rewards: [
+				{ id: "208F8600627B6275", type: "command", command: "/system reward @p 25", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
+			tasks: [
+				{ id: "3B6ECC3E86231000", type: "kill", entity: "cataclysm:ancient_remnant", value: 1L }
+			]
+			x: 7.0d
+			y: 1.75d
+		}
+		{
+			icon: { count: 1, id: "minecraft:obsidian" }
+			id: "186C4BBD0D886EE9"
+			optional: true
+			rewards: [
+				{ id: "751C7AD022FC7C11", type: "command", command: "/system reward @p 25", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
+			tasks: [
+				{ id: "0F6CA726FA3101AB", type: "kill", entity: "bosses_of_mass_destruction:obsidilith", value: 1L }
+			]
 			x: 8.75d
 			y: 1.75d
 		}
 		{
-			dependencies: ["07CADA9DD3D0F399", "6E190BBAC19529C2" ]
-			description: ["The end of the hunter's path, and the start of whatever comes next. The System goes on to level 999." ]
-			icon: { count: 1, id: "minecraft:beacon" }
-			id: "66A5931D66AA675E"
+			icon: { count: 1, id: "minecraft:dragon_head" }
+			id: "6E190BBAC19529C2"
+			optional: true
 			rewards: [
-				{ id: "0EBDBEAB5CEAB693", type: "item", item: { count: 3, id: "solo_leveling:skill_rune" } }
-				{ id: "59E1006C3EC2C683", type: "item", item: { count: 3, id: "solo_leveling:reward_box" } }
-				{ id: "1A88B8FFD0B659C9", type: "command", command: "/system xp @p 100000", elevate_perms: true, silent: true, title: "+100000 hunter XP", icon: { count: 1, id: "minecraft:experience_bottle" } }
+				{ id: "04A9C935A19FDF3B", type: "command", command: "/system reward @p 25", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
 			]
-			subtitle: "Reach level 100"
 			tasks: [
-				{ id: "6D66815ACD885BA9", type: "advancement", advancement: "solo_leveling:milestone/level_100", criterion: "", icon: { count: 1, id: "minecraft:beacon" } }
+				{ id: "2EBA0A0DAA92CB6A", type: "kill", entity: "minecraft:ender_dragon", value: 1L }
 			]
-			title: "Level 100"
-			x: 8.75d
-			y: 3.5d
+			x: 10.5d
+			y: 1.75d
+		}
+		{
+			icon: { count: 1, id: "minecraft:sculk_shrieker" }
+			id: "6EE52AA0A0BF05B1"
+			optional: true
+			rewards: [
+				{ id: "7087CD7A6B3E2137", type: "command", command: "/system reward @p 25", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
+			tasks: [
+				{ id: "2D20C865379F9326", type: "kill", entity: "minecraft:warden", value: 1L }
+			]
+			x: 12.25d
+			y: 1.75d
+		}
+		{
+			icon: { count: 1, id: "minecraft:lightning_rod" }
+			id: "0C62903F2E205FE0"
+			shape: "hexagon"
+			size: 1.5d
+			rewards: [
+				{ id: "5D8C41DAEC8E4CA0", type: "command", command: "/system reward @p 40", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+				{ id: "1CE48947D1027A74", type: "item", item: { count: 1, id: "solo_leveling:reward_box" } }
+			]
+			tasks: [
+				{ id: "16F54439D843F18D", type: "kill", entity: "cataclysm:scylla", value: 1L }
+			]
+			x: 0.125d
+			y: 4.75d
+		}
+		{
+			icon: { count: 1, id: "minecraft:magma_block" }
+			id: "6933D20CF54294B5"
+			shape: "hexagon"
+			size: 1.5d
+			rewards: [
+				{ id: "2B2320A85262E727", type: "command", command: "/system reward @p 40", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+				{ id: "6BCAD93B379638ED", type: "item", item: { count: 1, id: "solo_leveling:reward_box" } }
+			]
+			tasks: [
+				{ id: "5E80F43D52A241F9", type: "kill", entity: "cataclysm:ignis", value: 1L }
+			]
+			x: 3.125d
+			y: 4.75d
+		}
+		{
+			icon: { count: 1, id: "minecraft:heart_of_the_sea" }
+			id: "3822B12AFB13E1D5"
+			shape: "hexagon"
+			size: 1.5d
+			rewards: [
+				{ id: "3860D1361E276694", type: "command", command: "/system reward @p 40", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+				{ id: "77B918A3B49585F8", type: "item", item: { count: 1, id: "solo_leveling:reward_box" } }
+			]
+			tasks: [
+				{ id: "45A0EAEA1C153329", type: "kill", entity: "cataclysm:the_leviathan", value: 1L }
+			]
+			x: 6.125d
+			y: 4.75d
+		}
+		{
+			icon: { count: 1, id: "minecraft:end_crystal" }
+			id: "33B175297AD824E1"
+			shape: "hexagon"
+			size: 1.5d
+			rewards: [
+				{ id: "29F21B22A3F4BE6B", type: "command", command: "/system reward @p 40", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+				{ id: "6A99D3B407B86C24", type: "item", item: { count: 1, id: "solo_leveling:reward_box" } }
+			]
+			tasks: [
+				{ id: "23110B4A214AC260", type: "kill", entity: "cataclysm:ender_guardian", value: 1L }
+			]
+			x: 9.125d
+			y: 4.75d
+		}
+		{
+			icon: { count: 1, id: "minecraft:soul_lantern" }
+			id: "0298D0794F75B46A"
+			shape: "hexagon"
+			size: 1.5d
+			rewards: [
+				{ id: "49C3B4FAFDCCBFF8", type: "command", command: "/system reward @p 40", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+				{ id: "091BFC67D9E80CDC", type: "item", item: { count: 1, id: "solo_leveling:reward_box" } }
+			]
+			tasks: [
+				{ id: "6187C482EEBF8CD9", type: "kill", entity: "cataclysm:maledictus", value: 1L }
+			]
+			x: 12.125d
+			y: 4.75d
 		}
 	]
-	subtitle: ["The great bosses, S rank and level 100."]
-	title: "Endgame"
 }

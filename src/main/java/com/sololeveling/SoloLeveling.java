@@ -174,6 +174,15 @@ public class SoloLeveling {
                   c.getSource().sendSuccess(() -> Component.translatable("command.solo_leveling.xp", amount, player.getDisplayName()), true);
                   return 1;
                }))))
+            // the quest book's rewards: a share of the level the hunter is on, so a page is worth the same early and late
+            .then(Commands.literal("reward").then(Commands.argument("target", EntityArgument.player())
+               .then(Commands.argument("percent", IntegerArgumentType.integer(1, 100)).executes(c -> {
+                  ServerPlayer player = EntityArgument.getPlayer(c, "target");
+                  int xp = (int)Math.clamp(Sys.rewardBasis(Sys.data(player).level) * IntegerArgumentType.getInteger(c, "percent") / 100L, 1L, Integer.MAX_VALUE);
+                  Sys.addXp(player, xp, false);
+                  c.getSource().sendSuccess(() -> Component.translatable("command.solo_leveling.reward", player.getDisplayName(), xp), true);
+                  return 1;
+               }))))
             .then(Commands.literal("job").then(Commands.argument("target", EntityArgument.player())
                .then(Commands.argument("job", IntegerArgumentType.integer(0, Jobs.Job.values().length - 1)).executes(c -> {
                   ServerPlayer player = EntityArgument.getPlayer(c, "target");

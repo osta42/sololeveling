@@ -122,6 +122,10 @@ public final class Floors {
       int mobLevel;
       /** The strongest hunter's level then. */
       int hunterLevel;
+      /** When the fight began, how many came, and whether anyone fell: for the quest book's trials. */
+      long began;
+      int came;
+      boolean fell;
       int state = FIGHT;
       long until;
 
@@ -300,6 +304,24 @@ public final class Floors {
       return floor >= 1 && floor <= FLOORS && (data.time("descent.mine") & 1L << floor - 1) != 0L;
    }
 
+   /** A swift clear: under this many ticks. */
+   static final long SWIFT = 20L * 60L * 4L;
+
+   /** The quest book's optional trials of the descent: alone, swift, and a party of whom nobody fell. */
+   static void trials(PlayerData data, int floor, int came, boolean fell, long ticks) {
+      if (came == 1) {
+         data.add("floor.solo", 1);
+         if (guardian(floor)) {
+            data.num("floor.solo." + floor, 1);
+         }
+      } else if (!fell) {
+         data.add("floor.together", 1);
+      }
+      if (ticks < SWIFT) {
+         data.add("floor.swift", 1);
+      }
+   }
+
    private static void claim(PlayerData data, int floor) {
       data.time("descent.mine", data.time("descent.mine") | 1L << floor - 1);
    }
@@ -458,6 +480,9 @@ public final class Floors {
       int mobLevel = mobLevel(floor, instance.hunterLevel);
       instance.mobLevel = mobLevel;
       instance.state = FIGHT;
+      instance.began = level.getGameTime();
+      instance.came = instance.hunters.size();
+      instance.fell = false;
       instance.mobs.clear();
       BlockPos centre = slot.centre();
       Boss boss = boss(floor);
@@ -923,6 +948,7 @@ public final class Floors {
          boolean first = !claimed(data, floor);
          long xp = reward(data.level, floor, first);
          claim(data, floor);
+         trials(data, floor, instance.came, instance.fell, level.getGameTime() - instance.began);
          Sys.addXp(player, xp);
          boolean chest = chest(instance, level, player, index++, first) != null;
          if (guardian(floor)) {
@@ -931,6 +957,9 @@ public final class Floors {
          player.sendSystemMessage(Component.translatable(chest ? guardian(floor) ? "spire.solo_leveling.cleared.chest" : "spire.solo_leveling.cleared.lift" : first ? "spire.solo_leveling.cleared" : "spire.solo_leveling.cleared.again",
             floor, xp).withColor(guardian(floor) ? 0xAA55FF : 0x9FD8FF));
          level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.7F, 1.3F);
+         if (first) {
+            player.sendSystemMessage(Component.translatable("spire.solo_leveling.note." + floor).withStyle(net.minecraft.ChatFormatting.GRAY, net.minecraft.ChatFormatting.ITALIC));
+         }
          if (floor >= FLOORS) {
             if (first) {
                data.num("spire.done", 1);
@@ -1254,6 +1283,7 @@ public final class Floors {
          return;
       }
       instance.fallen.put(player.getUUID(), player);
+      instance.fell |= instance.state == FIGHT;
       if (instance.hunters.isEmpty() && instance.state == FIGHT) {
          fail(instance, player.getServer());
          return;

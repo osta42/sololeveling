@@ -77,9 +77,9 @@ final class ValleyWayside {
          sign(564, 5, new Object[] {"Standing Stones", 600, 150, "The Citadel", 0, 0});
          sign(603, -39, new Object[] {"The Citadel", 0, 0, "High Clearing", 622, -408});
          sign(22, 723, new Object[] {"The Citadel", 0, 0, "The Knoll", 238, 794});
-         sign(-270, 80, new Object[] {"The Royal Pass", -900, 0, "The Frost Road", -262, -92, "The Citadel", 0, 214});
-         sign(-9, 249, new Object[] {"The Citadel", 0, 0, "The Royal Pass", -300, 230, "The Verdant Way", 0, 900});
-         sign(6, 263, new Object[] {"The Citadel", 0, 0, "The Ember Road", 300, 260});
+         sign(-270, 80, new Object[] {"King's Road", -900, 0, "Bearers' Road", -262, -92, "The Citadel", 0, 214});
+         sign(-9, 249, new Object[] {"The Citadel", 0, 0, "King's Road", -300, 230, "Mourners' Way", 0, 900});
+         sign(6, 263, new Object[] {"The Citadel", 0, 0, "Physic Road", 300, 260});
          // a seat with a view at each lookout, looking at the castle
          for (int i = 0; i < ValleyPaths.LOOKOUTS.length; i++) {
             int[] at = ValleyPaths.LOOKOUTS[i];

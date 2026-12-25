@@ -279,6 +279,7 @@ public final class GearGrades {
       Sys.data(player).add("grade.got", 1);
       String letter = letter(stack);
       int grade = letter == null ? 0 : Rank.valueOf(letter).ordinal();
+      Sys.data(player).num("grade.best", Math.max(Sys.data(player).num("grade.best"), grade));
       int itemId = BuiltInRegistries.ITEM.getId(stack.getItem());
       if (!player.getInventory().add(stack.copy())) {
          player.drop(stack.copy(), false);

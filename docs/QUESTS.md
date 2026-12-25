@@ -1,5 +1,7 @@
 # Quest book (FTB Quests)
 
+**Rewritten 2026-12-24: the book as it is now is in `docs/STORY.md`. What follows is history.**
+
 Owner's polish item 3: a full chapter book walking the whole pack.
 
 ## Installed (2026-12-21 01:33, owner's yes)

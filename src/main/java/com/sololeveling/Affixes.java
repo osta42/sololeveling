@@ -141,8 +141,31 @@ public final class Affixes {
       return mask;
    }
 
-   /** Gives the creature exactly these affixes. */
+   /** Bosses by the tag, the Citadel's, and every boss the families list names (Ignis is in no tag). */
+   private static boolean noHealer(Mob mob) {
+      return Events.category(mob) == Events.Category.BOSS || Families.boss(mob.getType());
+   }
+
+   /**
+    * A boss never regenerates: a share of 21,000 health a second outdid the hunter's blows (test T9, 2026-12-24: 315 a second
+    * on Ignis, no health lost in four minutes). It gets the first affix it has not got instead.
+    */
+   static int fitting(int mask, boolean boss) {
+      if (!boss || (mask & Affix.REGENERATING.bit()) == 0) {
+         return mask;
+      }
+      int rest = mask & ~Affix.REGENERATING.bit();
+      for (Affix affix : Affix.values()) {
+         if (affix != Affix.REGENERATING && (rest & affix.bit()) == 0) {
+            return rest | affix.bit();
+         }
+      }
+      return rest;
+   }
+
+   /** Gives the creature these affixes, all but the ones that do not fit its kind. */
    public static void apply(Mob mob, int mask) {
+      mask = fitting(mask, noHealer(mob));
       mob.setData(MASK, mask | ROLLED);
       AttributeInstance speed = mob.getAttribute(Attributes.MOVEMENT_SPEED);
       if (speed != null) {
@@ -168,7 +191,11 @@ public final class Affixes {
       int stored = mob.getData(MASK);
       if ((stored & ROLLED) != 0) {
          if ((stored & Affix.REGENERATING.bit()) != 0) {
-            REGENERATING.add(mob);
+            if (noHealer(mob)) {
+               apply(mob, stored & ~ROLLED); // one that rolled it before bosses stopped
+            } else {
+               REGENERATING.add(mob);
+            }
          }
       } else if (RANDOM_ROLLS && Mobs.level(mob) > 0) {
          apply(mob, pick(count(Events.category(mob), mob.getRandom().nextFloat()), mob.getRandom()));
@@ -224,6 +251,10 @@ public final class Affixes {
             Mob mob = it.next();
             if (mob.isRemoved() || !mob.isAlive()) {
                it.remove();
+            } else if (noHealer(mob)) {
+               // the Citadel marks its bosses after they have appeared
+               it.remove();
+               apply(mob, mob.getData(MASK) & ~ROLLED);
             } else if (mob.getHealth() < mob.getMaxHealth()) {
                mob.heal(mob.getMaxHealth() * REGEN_SHARE);
             }

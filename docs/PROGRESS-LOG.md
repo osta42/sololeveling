@@ -5,6 +5,9 @@ Newest entry first. One entry per clean-up or milestone: what was true on GitHub
 ## 2026-12-24, night: T5 read
 All 158 Citadel chests pass in the whole pack (on 2.46.0). Hollow Crown called itself 0.16.1 in the game; its `neoforge.mods.toml` now says 0.17.1.
 
+## 2026-12-24, night: the king who would not die (Solo Leveling 2.67.0, Hollow Crown 0.18.0)
+A new storyline, a new quest book in which nothing is mandatory, and new names: the Hollow Crown is shown as Kingswake. The world is an ordinary forever world after the ending. Bosses no longer roll Regenerating. Checklist P15 and P16, docs/STORY.md. Compiled only.
+
 ## 2026-12-24, night: the Job Change Rune (Solo Leveling 2.66.0)
 A hunter can leave a job for another by a rune and the new job's trial. Checklist P14. Compiled only.
 

@@ -230,6 +230,11 @@ public final class Rings {
             if (!first) {
                player.sendSystemMessage(entered(ring).withColor(ring.color & 0xFFFFFF));
             }
+            // the first time in each land: one line of its story (docs/STORY.md)
+            if (!first && data.num("ring.told." + ring.ordinal()) == 0) {
+               data.num("ring.told." + ring.ordinal(), 1);
+               player.sendSystemMessage(Component.translatable(ring.key() + ".line").withStyle(net.minecraft.ChatFormatting.GRAY, net.minecraft.ChatFormatting.ITALIC));
+            }
             player.syncData(SoloLeveling.DATA);
          }
       }

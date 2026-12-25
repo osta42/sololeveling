@@ -42,10 +42,10 @@ final class WasteRoadside {
          Map.entry("roofless-hall", "Roofless Hall"), Map.entry("wanderers-ring", "The Ring"), Map.entry("drowned-stair", "Sunken Stair"),
          Map.entry("under-ruin", "Cave Ruin"), Map.entry("stone-lift", "Stone Lift"), Map.entry("buried-arch", "Buried Arch"),
          Map.entry("rock-crack", "Rock Crack"), Map.entry("rift-west", "The Rift"), Map.entry("rift-east", "The Rift"), Map.entry("rift-south", "The Rift"),
-         Map.entry("pass-edge", "Gatehouse Camp"), Map.entry("frost-edge", "Wall Camp"), Map.entry("ember-edge", "Tower Camp"), Map.entry("verdant-edge", "Cloister Camp"),
-         Map.entry("pass-frost-edge", "Roadside Camp"), Map.entry("frost-ember-edge", "Hunting Lodge"), Map.entry("ember-verdant-edge", "Rock Camp"),
-         Map.entry("verdant-pass-edge", "Checkpoint"), Map.entry("pass-foot", "Caravan Camp"), Map.entry("frost-foot", "Mine Camp"),
-         Map.entry("ember-foot", "Altar Camp"), Map.entry("verdant-foot", "Pit Camp"));
+         Map.entry("pass-edge", "Herald's Gate"), Map.entry("frost-edge", "Bearers' Wall"), Map.entry("ember-edge", "Lancet Tower"), Map.entry("verdant-edge", "Veil Cloister"),
+         Map.entry("pass-frost-edge", "Tollbell Camp"), Map.entry("frost-ember-edge", "Huntsman's Rest"), Map.entry("ember-verdant-edge", "Saltrock Camp"),
+         Map.entry("verdant-pass-edge", "The Last Toll"), Map.entry("pass-foot", "Caravan's End"), Map.entry("frost-foot", "Coldmine Camp"),
+         Map.entry("ember-foot", "Candle Altar"), Map.entry("verdant-foot", "Gravepit Camp"));
 
    private record Spot(int x, int y, int z, BlockState state, CompoundTag tag) {
    }

@@ -1315,6 +1315,9 @@ public final class SelfTest {
       this.check("few monsters, many elites and half the bosses roll an affix", Affixes.count(Events.Category.MONSTER, 0.05F) == 1
          && Affixes.count(Events.Category.MONSTER, 0.5F) == 0 && Affixes.count(Events.Category.ELITE, 0.1F) == 2 && Affixes.count(Events.Category.ELITE, 0.3F) == 1
          && Affixes.count(Events.Category.ELITE, 0.9F) == 0 && Affixes.count(Events.Category.BOSS, 0.4F) == 1 && Affixes.count(Events.Category.NONE, 0.0F) == 0);
+      int regen = Affixes.Affix.REGENERATING.bit();
+      this.check("a boss that rolls Regenerating gets another affix instead, other monsters keep it", (Affixes.fitting(regen, true) & regen) == 0
+         && Integer.bitCount(Affixes.fitting(regen, true)) == 1 && Affixes.fitting(regen, false) == regen);
       this.check("a pick of two is two different affixes", Integer.bitCount(Affixes.pick(2, player.getRandom())) == 2
          && Integer.bitCount(Affixes.pick(99, player.getRandom())) == Affixes.Affix.values().length && Affixes.pick(0, player.getRandom()) == 0);
       var husk = EntityType.HUSK.create(level);
@@ -1339,7 +1342,7 @@ public final class SelfTest {
    /** The quest book's milestones (docs/QUESTS.md): every one has its advancement, and they read the hunter's progress. */
    private void milestones(ServerLevel level, FakePlayer player, PlayerData data) {
       long missing = Milestones.ALL.stream().filter(m -> level.getServer().getAdvancements().get(Milestones.id(m)) == null).count();
-      this.check("every milestone has its advancement (" + Milestones.ALL.size() + ")", missing == 0 && Milestones.ALL.size() == 48);
+      this.check("every milestone has its advancement (" + Milestones.ALL.size() + ")", missing == 0 && Milestones.ALL.size() == 104);
       int was = data.level;
       data.level = 7;
       java.util.function.Function<String, Boolean> at = id -> Milestones.ALL.stream().filter(m -> m.id().equals(id)).findFirst().orElseThrow().reached().test(player);
@@ -1360,6 +1363,21 @@ public final class SelfTest {
       this.check("no skill is usable at level 4, the first one at level 5 counts as learned for the book", !at.apply("skill_learned"));
       data.level = 5;
       this.check("a general skill unlocked by level counts as a skill learned", at.apply("skill_learned"));
+      net.minecraft.nbt.CompoundTag extraWas = data.extra.copy();
+      for (String key : java.util.List.of("floor.solo", "floor.swift", "floor.together", "floor.solo.10")) {
+         data.extra.remove(key);
+      }
+      Floors.trials(data, 10, 1, false, Floors.SWIFT);
+      this.check("a boss floor cleared alone and slowly counts as alone, not as swift or as a party", at.apply("floor_solo") && at.apply("solo_surgeon")
+         && !at.apply("floor_swift") && !at.apply("floor_together"));
+      Floors.trials(data, 3, 2, true, 100L);
+      this.check("a party floor on which somebody fell is swift but not unhurt", at.apply("floor_swift") && !at.apply("floor_together"));
+      data.extra.merge(extraWas);
+      for (String key : java.util.List.of("floor.solo", "floor.swift", "floor.together", "floor.solo.10")) {
+         if (!extraWas.contains(key)) {
+            data.extra.remove(key);
+         }
+      }
       data.level = was;
    }
 

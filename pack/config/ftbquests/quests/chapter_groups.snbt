@@ -1,6 +1,7 @@
 {
 	chapter_groups: [
-		{ id: "796016E72337CC72", title: "The Hunter's Path" }
-		{ id: "2E46FFD50059AC12", title: "Side Books" }
+		{ id: "796016E72337CC72" }
+		{ id: "609703AD1AFF8E8A" }
+		{ id: "2E46FFD50059AC12" }
 	]
 }

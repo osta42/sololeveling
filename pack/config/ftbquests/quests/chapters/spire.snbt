@@ -3,94 +3,228 @@
 	default_quest_shape: ""
 	filename: "spire"
 	group: "796016E72337CC72"
-	icon: { count: 1, id: "minecraft:quartz_pillar" }
+	icon: { count: 1, id: "minecraft:iron_door" }
 	id: "520D0A2AECF0C3C1"
-	order_index: 4
+	order_index: 3
 	quest_links: [ ]
 	quests: [
 		{
-			description: ["Under the cleared Citadel is a basement, and in it a lift. Its dial chooses the floor. The whole server clears the floors together." ]
-			icon: { count: 1, id: "minecraft:quartz_pillar" }
+			icon: { count: 1, id: "minecraft:bell" }
 			id: "7FA1996E7DEA34EE"
-			subtitle: "Find the lift under the Citadel"
-			tasks: [
-				{ id: "284E7296CCA47C06", type: "advancement", advancement: "solo_leveling:milestone/spire_entered", criterion: "", icon: { count: 1, id: "minecraft:quartz_pillar" } }
+			shape: "hexagon"
+			size: 1.5d
+			rewards: [
+				{ id: "674B5549FCBB3C96", type: "command", command: "/system reward @p 20", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
 			]
-			title: "The Secret Basement"
+			tasks: [
+				{ id: "284E7296CCA47C06", type: "advancement", advancement: "solo_leveling:milestone/spire_1", criterion: "", icon: { count: 1, id: "minecraft:bell" } }
+			]
 			x: 0.0d
 			y: 0.0d
 		}
 		{
 			dependencies: ["7FA1996E7DEA34EE" ]
-			description: ["Every floor is held by one family of monsters. The fifth has an elite at their head." ]
-			icon: { count: 1, id: "minecraft:iron_block" }
-			id: "0F55494312947261"
-			subtitle: "Clear floor 5"
-			tasks: [
-				{ id: "3993E3776C466C31", type: "advancement", advancement: "solo_leveling:milestone/spire_5", criterion: "", icon: { count: 1, id: "minecraft:iron_block" } }
+			icon: { count: 1, id: "minecraft:white_bed" }
+			id: "4D5E1F8A3931F3C7"
+			shape: "square"
+			rewards: [
+				{ id: "078919BEEC516BF5", type: "command", command: "/system reward @p 20", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
 			]
-			title: "The First Elite"
-			x: 1.75d
-			y: 0.0d
+			tasks: [
+				{ id: "118391A2096B6403", type: "advancement", advancement: "solo_leveling:milestone/spire_2", criterion: "", icon: { count: 1, id: "minecraft:white_bed" } }
+			]
+			x: 0.9d
+			y: 1.5d
+		}
+		{
+			dependencies: ["4D5E1F8A3931F3C7" ]
+			icon: { count: 1, id: "minecraft:piston" }
+			id: "0E05D81DD98EDE89"
+			shape: "square"
+			rewards: [
+				{ id: "38AE27561E94A184", type: "command", command: "/system reward @p 20", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
+			tasks: [
+				{ id: "2CA84927A03E5A8F", type: "advancement", advancement: "solo_leveling:milestone/spire_3", criterion: "", icon: { count: 1, id: "minecraft:piston" } }
+			]
+			x: -0.9d
+			y: 3.0d
+		}
+		{
+			dependencies: ["0E05D81DD98EDE89" ]
+			icon: { count: 1, id: "minecraft:chain" }
+			id: "4EAD90B0F40BB06B"
+			shape: "square"
+			rewards: [
+				{ id: "77204E13AA89184A", type: "command", command: "/system reward @p 20", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
+			tasks: [
+				{ id: "6DE051B875BCAE87", type: "advancement", advancement: "solo_leveling:milestone/spire_4", criterion: "", icon: { count: 1, id: "minecraft:chain" } }
+			]
+			x: 0.9d
+			y: 4.5d
+		}
+		{
+			dependencies: ["4EAD90B0F40BB06B" ]
+			icon: { count: 1, id: "minecraft:skeleton_skull" }
+			id: "0F55494312947261"
+			shape: "square"
+			size: 1.5d
+			rewards: [
+				{ id: "2CBC2D7A4ADAD79A", type: "command", command: "/system reward @p 40", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+				{ id: "62E85CDF75382C68", type: "item", item: { count: 1, id: "solo_leveling:reward_box" } }
+			]
+			tasks: [
+				{ id: "3993E3776C466C31", type: "advancement", advancement: "solo_leveling:milestone/spire_5", criterion: "", icon: { count: 1, id: "minecraft:skeleton_skull" } }
+			]
+			x: -0.9d
+			y: 6.0d
 		}
 		{
 			dependencies: ["0F55494312947261" ]
-			description: ["A rank needs an A-rank boss cleared." ]
+			icon: { count: 1, id: "minecraft:purple_stained_glass" }
+			id: "4FFD01D64F2154BF"
+			shape: "square"
+			rewards: [
+				{ id: "040BE86422E33993", type: "command", command: "/system reward @p 20", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
+			tasks: [
+				{ id: "2010600C49631F41", type: "advancement", advancement: "solo_leveling:milestone/spire_6", criterion: "", icon: { count: 1, id: "minecraft:purple_stained_glass" } }
+			]
+			x: 0.9d
+			y: 7.5d
+		}
+		{
+			dependencies: ["4FFD01D64F2154BF" ]
+			icon: { count: 1, id: "minecraft:saddle" }
+			id: "10A4BA697353D5D9"
+			shape: "square"
+			rewards: [
+				{ id: "39A7C7CA1601B1B4", type: "command", command: "/system reward @p 20", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
+			tasks: [
+				{ id: "1C52CC05ECE54D51", type: "advancement", advancement: "solo_leveling:milestone/spire_7", criterion: "", icon: { count: 1, id: "minecraft:saddle" } }
+			]
+			x: -0.9d
+			y: 9.0d
+		}
+		{
+			dependencies: ["10A4BA697353D5D9" ]
+			icon: { count: 1, id: "minecraft:flowering_azalea" }
+			id: "514C72FC165EFB0B"
+			shape: "square"
+			rewards: [
+				{ id: "1285684697A7BA43", type: "command", command: "/system reward @p 20", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
+			tasks: [
+				{ id: "68065DC5C6364C9E", type: "advancement", advancement: "solo_leveling:milestone/spire_8", criterion: "", icon: { count: 1, id: "minecraft:flowering_azalea" } }
+			]
+			x: 0.9d
+			y: 10.5d
+		}
+		{
+			dependencies: ["514C72FC165EFB0B" ]
+			icon: { count: 1, id: "minecraft:mangrove_roots" }
+			id: "11F42B8FBBD98FB1"
+			shape: "square"
+			rewards: [
+				{ id: "482147ACC5C13120", type: "command", command: "/system reward @p 20", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
+			tasks: [
+				{ id: "33B9EF84D8114EE6", type: "advancement", advancement: "solo_leveling:milestone/spire_9", criterion: "", icon: { count: 1, id: "minecraft:mangrove_roots" } }
+			]
+			x: -0.9d
+			y: 12.0d
+		}
+		{
+			dependencies: ["11F42B8FBBD98FB1" ]
+			icon: { count: 1, id: "minecraft:shears" }
+			id: "38377B6A11B94A14"
+			shape: "hexagon"
+			size: 2.0d
+			rewards: [
+				{ id: "1BD16925EAF9A8D2", type: "command", command: "/system reward @p 100", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+				{ id: "5B29B092D5241722", type: "item", item: { count: 1, id: "solo_leveling:skill_rune" } }
+				{ id: "1A81F7FFB0737A96", type: "item", item: { count: 2, id: "solo_leveling:reward_box" } }
+			]
+			tasks: [
+				{ id: "10F67436B3B6A6BA", type: "advancement", advancement: "solo_leveling:milestone/spire_10", criterion: "", icon: { count: 1, id: "minecraft:shears" } }
+			]
+			x: 0.0d
+			y: 13.5d
+		}
+		{
 			icon: { count: 1, id: "minecraft:gold_ingot" }
 			id: "6C55CA15EDFAFF34"
-			subtitle: "Reach A rank"
+			rewards: [
+				{ id: "521D12BC96A92AEE", type: "command", command: "/system reward @p 30", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
 			tasks: [
 				{ id: "3B92283FC9D0D60F", type: "advancement", advancement: "solo_leveling:milestone/rank_a", criterion: "", icon: { count: 1, id: "minecraft:gold_ingot" } }
 			]
-			title: "A-Rank Hunter"
-			x: 3.5d
+			x: 5.0d
 			y: 0.0d
 		}
 		{
-			dependencies: ["6C55CA15EDFAFF34" ]
-			description: ["He works in the Great Theatre, with four arms on his back. Strike while an arm is out and it breaks." ]
-			icon: { count: 1, id: "minecraft:gold_block" }
-			id: "38377B6A11B94A14"
-			subtitle: "Clear floor 10"
-			tasks: [
-				{ id: "10F67436B3B6A6BA", type: "advancement", advancement: "solo_leveling:milestone/spire_10", criterion: "", icon: { count: 1, id: "minecraft:gold_block" } }
-			]
-			title: "The Head Surgeon"
-			x: 5.25d
-			y: 0.0d
-		}
-		{
-			dependencies: ["38377B6A11B94A14" ]
-			description: ["Frost and flame take turns down here." ]
-			icon: { count: 1, id: "minecraft:diamond_block" }
-			id: "7E1CF8945B9EE569"
-			subtitle: "Clear floor 15"
-			tasks: [
-				{ id: "58EE78CC3D366287", type: "advancement", advancement: "solo_leveling:milestone/spire_15", criterion: "", icon: { count: 1, id: "minecraft:diamond_block" } }
-			]
-			title: "Colder, Hotter"
-			x: 7.0d
-			y: 0.0d
-		}
-		{
-			dependencies: ["7E1CF8945B9EE569" ]
-			description: ["The Citadel was built to keep one man alive. He is still down there." ]
-			icon: { count: 1, id: "minecraft:netherite_block" }
-			id: "6298B07A01977E2D"
+			icon: { count: 1, id: "minecraft:totem_of_undying" }
+			id: "108A3E34152B2954"
+			optional: true
+			shape: "gear"
+			size: 1.25d
 			rewards: [
-				{ id: "0072638E434D04D0", type: "item", item: { count: 2, id: "solo_leveling:skill_rune" } }
-				{ id: "3FCAAAFBDFEEE7EC", type: "item", item: { count: 3, id: "solo_leveling:reward_box" } }
-				{ id: "7F22F268022BC0B8", type: "command", command: "/system xp @p 40000", elevate_perms: true, silent: true, title: "+40000 hunter XP", icon: { count: 1, id: "minecraft:experience_bottle" } }
+				{ id: "63469454589E04D0", type: "command", command: "/system reward @p 40", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
 			]
-			subtitle: "Clear floor 20"
 			tasks: [
-				{ id: "4583BE46649D46E3", type: "advancement", advancement: "solo_leveling:milestone/spire_20", criterion: "", icon: { count: 1, id: "minecraft:netherite_block" } }
+				{ id: "74ED17952CD66C01", type: "advancement", advancement: "solo_leveling:milestone/floor_together", criterion: "", icon: { count: 1, id: "minecraft:totem_of_undying" } }
 			]
-			title: "The First Patient"
-			x: 7.0d
-			y: 1.75d
+			x: 5.0d
+			y: 3.0d
+		}
+		{
+			icon: { count: 1, id: "minecraft:leather_boots" }
+			id: "686FC0673C0D8019"
+			optional: true
+			shape: "gear"
+			size: 1.25d
+			rewards: [
+				{ id: "645C8D013C74333B", type: "command", command: "/system reward @p 40", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
+			tasks: [
+				{ id: "127FBB077C33FA22", type: "advancement", advancement: "solo_leveling:milestone/floor_solo", criterion: "", icon: { count: 1, id: "minecraft:leather_boots" } }
+			]
+			x: 5.0d
+			y: 5.5d
+		}
+		{
+			icon: { count: 1, id: "minecraft:clock" }
+			id: "69867E97745C74C4"
+			optional: true
+			shape: "gear"
+			size: 1.25d
+			rewards: [
+				{ id: "23D1A16BE3D716B3", type: "command", command: "/system reward @p 40", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
+			tasks: [
+				{ id: "6C35052BFE70BA1F", type: "advancement", advancement: "solo_leveling:milestone/floor_swift", criterion: "", icon: { count: 1, id: "minecraft:clock" } }
+			]
+			x: 5.0d
+			y: 8.0d
+		}
+		{
+			icon: { count: 1, id: "minecraft:netherite_axe" }
+			id: "0331360F74189532"
+			optional: true
+			shape: "gear"
+			size: 1.25d
+			rewards: [
+				{ id: "37EB9B039CE58ED8", type: "command", command: "/system reward @p 100", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+				{ id: "78935396F6BA63B4", type: "item", item: { count: 2, id: "solo_leveling:skill_rune" } }
+			]
+			tasks: [
+				{ id: "39E8AFE2949298EB", type: "advancement", advancement: "solo_leveling:milestone/solo_surgeon", criterion: "", icon: { count: 1, id: "minecraft:netherite_axe" } }
+			]
+			x: 5.0d
+			y: 13.5d
 		}
 	]
-	subtitle: ["Twenty floors, two bosses."]
-	title: "The Descent"
 }

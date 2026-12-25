@@ -1,0 +1,200 @@
+{
+	default_hide_dependency_lines: false
+	default_quest_shape: ""
+	filename: "patient"
+	group: "796016E72337CC72"
+	icon: { count: 1, id: "minecraft:amethyst_cluster" }
+	id: "3FB20E9EB875A98D"
+	order_index: 4
+	quest_links: [ ]
+	quests: [
+		{
+			icon: { count: 1, id: "minecraft:blue_ice" }
+			id: "00BBDADF31555DC6"
+			shape: "square"
+			rewards: [
+				{ id: "358F533F0516E54F", type: "command", command: "/system reward @p 20", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
+			tasks: [
+				{ id: "7D41369B5749836C", type: "advancement", advancement: "solo_leveling:milestone/spire_11", criterion: "", icon: { count: 1, id: "minecraft:blue_ice" } }
+			]
+			x: 0.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["00BBDADF31555DC6" ]
+			icon: { count: 1, id: "minecraft:packed_ice" }
+			id: "41639372546A3212"
+			shape: "square"
+			rewards: [
+				{ id: "7FF373D8D82F6231", type: "command", command: "/system reward @p 20", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
+			tasks: [
+				{ id: "75187EE92CEC5C97", type: "advancement", advancement: "solo_leveling:milestone/spire_12", criterion: "", icon: { count: 1, id: "minecraft:packed_ice" } }
+			]
+			x: 0.9d
+			y: 1.5d
+		}
+		{
+			dependencies: ["41639372546A3212" ]
+			icon: { count: 1, id: "minecraft:bone_block" }
+			id: "7F6C69B914D43B32"
+			shape: "square"
+			rewards: [
+				{ id: "7210275548289337", type: "command", command: "/system reward @p 20", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
+			tasks: [
+				{ id: "74CC6E195BE8A440", type: "advancement", advancement: "solo_leveling:milestone/spire_13", criterion: "", icon: { count: 1, id: "minecraft:bone_block" } }
+			]
+			x: -0.9d
+			y: 3.0d
+		}
+		{
+			dependencies: ["7F6C69B914D43B32" ]
+			icon: { count: 1, id: "minecraft:blast_furnace" }
+			id: "4014224C8EC74E9E"
+			shape: "square"
+			rewards: [
+				{ id: "3C7447EE0D0F4835", type: "command", command: "/system reward @p 20", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
+			tasks: [
+				{ id: "6CA3B66733B38087", type: "advancement", advancement: "solo_leveling:milestone/spire_14", criterion: "", icon: { count: 1, id: "minecraft:blast_furnace" } }
+			]
+			x: 0.9d
+			y: 4.5d
+		}
+		{
+			dependencies: ["4014224C8EC74E9E" ]
+			icon: { count: 1, id: "minecraft:lead" }
+			id: "7E1CF8945B9EE569"
+			shape: "square"
+			size: 1.5d
+			rewards: [
+				{ id: "4456EACF732B2E9B", type: "command", command: "/system reward @p 40", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+				{ id: "03AF323C57CD9831", type: "item", item: { count: 1, id: "solo_leveling:reward_box" } }
+			]
+			tasks: [
+				{ id: "58EE78CC3D366287", type: "advancement", advancement: "solo_leveling:milestone/spire_15", criterion: "", icon: { count: 1, id: "minecraft:lead" } }
+			]
+			x: -0.9d
+			y: 6.0d
+		}
+		{
+			dependencies: ["7E1CF8945B9EE569" ]
+			icon: { count: 1, id: "minecraft:raw_gold" }
+			id: "3EC4B127B6598963"
+			shape: "square"
+			rewards: [
+				{ id: "0EBB0B68207B14A5", type: "command", command: "/system reward @p 20", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
+			tasks: [
+				{ id: "50C5C11AC50647C8", type: "advancement", advancement: "solo_leveling:milestone/spire_16", criterion: "", icon: { count: 1, id: "minecraft:raw_gold" } }
+			]
+			x: 0.9d
+			y: 7.5d
+		}
+		{
+			dependencies: ["3EC4B127B6598963" ]
+			icon: { count: 1, id: "minecraft:armor_stand" }
+			id: "7CCD876EA3866E01"
+			shape: "square"
+			rewards: [
+				{ id: "61F573583546D51E", type: "command", command: "/system reward @p 20", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
+			tasks: [
+				{ id: "45FE271C7CBCAD21", type: "advancement", advancement: "solo_leveling:milestone/spire_17", criterion: "", icon: { count: 1, id: "minecraft:armor_stand" } }
+			]
+			x: -0.9d
+			y: 9.0d
+		}
+		{
+			dependencies: ["7CCD876EA3866E01" ]
+			icon: { count: 1, id: "minecraft:ender_eye" }
+			id: "3D7540017F1243B7"
+			shape: "square"
+			rewards: [
+				{ id: "2C5993F267AF924D", type: "command", command: "/system reward @p 20", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
+			tasks: [
+				{ id: "3DD56F6A54F899AE", type: "advancement", advancement: "solo_leveling:milestone/spire_18", criterion: "", icon: { count: 1, id: "minecraft:ender_eye" } }
+			]
+			x: 0.9d
+			y: 10.5d
+		}
+		{
+			dependencies: ["3D7540017F1243B7" ]
+			icon: { count: 1, id: "minecraft:white_candle" }
+			id: "71028D1A16669D6B"
+			shape: "square"
+			rewards: [
+				{ id: "46177E0CCD718834", type: "command", command: "/system reward @p 20", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
+			tasks: [
+				{ id: "2A2031CF45D5EBE0", type: "advancement", advancement: "solo_leveling:milestone/spire_19", criterion: "", icon: { count: 1, id: "minecraft:white_candle" } }
+			]
+			x: -0.9d
+			y: 12.0d
+		}
+		{
+			dependencies: ["71028D1A16669D6B" ]
+			icon: { count: 1, id: "minecraft:nether_star" }
+			id: "6298B07A01977E2D"
+			shape: "hexagon"
+			size: 2.0d
+			rewards: [
+				{ id: "0072638E434D04D0", type: "command", command: "/system reward @p 100", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+				{ id: "3FCAAAFBDFEEE7EC", type: "item", item: { count: 2, id: "solo_leveling:skill_rune" } }
+				{ id: "7F22F268022BC0B8", type: "item", item: { count: 3, id: "solo_leveling:reward_box" } }
+			]
+			tasks: [
+				{ id: "4583BE46649D46E3", type: "advancement", advancement: "solo_leveling:milestone/spire_20", criterion: "", icon: { count: 1, id: "minecraft:nether_star" } }
+			]
+			x: 0.0d
+			y: 13.5d
+		}
+		{
+			dependencies: ["6298B07A01977E2D" ]
+			icon: { count: 1, id: "minecraft:white_tulip" }
+			id: "1D0C320D5447FE11"
+			shape: "hexagon"
+			size: 1.5d
+			rewards: [
+				{ id: "46E2D16F71CF32F0", type: "command", command: "/system reward @p 100", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
+			tasks: [
+				{ id: "00DF1BDC9AE5CAB4", type: "advancement", advancement: "solo_leveling:milestone/spire_20", criterion: "", icon: { count: 1, id: "minecraft:white_tulip" } }
+			]
+			x: 0.0d
+			y: 16.0d
+		}
+		{
+			icon: { count: 1, id: "minecraft:beacon" }
+			id: "777303962D4E4A30"
+			rewards: [
+				{ id: "247E1067FA3390C8", type: "command", command: "/system reward @p 50", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+				{ id: "66753A2061EBF5A4", type: "item", item: { count: 2, id: "solo_leveling:reward_box" } }
+			]
+			tasks: [
+				{ id: "245612199ABC27EA", type: "advancement", advancement: "solo_leveling:milestone/level_100", criterion: "", icon: { count: 1, id: "minecraft:beacon" } }
+			]
+			x: 5.0d
+			y: 0.0d
+		}
+		{
+			icon: { count: 1, id: "minecraft:netherite_sword" }
+			id: "5FF485E729237D6C"
+			optional: true
+			shape: "gear"
+			size: 1.25d
+			rewards: [
+				{ id: "0EAEFFC0D2F88E20", type: "command", command: "/system reward @p 100", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+				{ id: "4E07472D373C10B4", type: "item", item: { count: 3, id: "solo_leveling:skill_rune" } }
+			]
+			tasks: [
+				{ id: "1D8AD4800095DEB2", type: "advancement", advancement: "solo_leveling:milestone/solo_patient", criterion: "", icon: { count: 1, id: "minecraft:netherite_sword" } }
+			]
+			x: 5.0d
+			y: 13.5d
+		}
+	]
+}

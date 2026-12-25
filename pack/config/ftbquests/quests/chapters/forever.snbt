@@ -1,0 +1,159 @@
+{
+	default_hide_dependency_lines: false
+	default_quest_shape: ""
+	filename: "forever"
+	group: "796016E72337CC72"
+	icon: { count: 1, id: "minecraft:grass_block" }
+	id: "5E4D7323E55C7085"
+	order_index: 5
+	quest_links: [ ]
+	quests: [
+		{
+			icon: { count: 1, id: "minecraft:white_tulip" }
+			id: "648A174FC727EBB8"
+			shape: "hexagon"
+			size: 1.5d
+			rewards: [
+				{ id: "6FFCCEF04A7BF14D", type: "command", command: "/system reward @p 25", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
+			tasks: [
+				{ id: "5501BB140E58D0E0", type: "advancement", advancement: "solo_leveling:milestone/spire_20", criterion: "", icon: { count: 1, id: "minecraft:white_tulip" } }
+			]
+			x: 5.0d
+			y: 0.0d
+		}
+		{
+			icon: { count: 1, id: "minecraft:bricks" }
+			id: "475B20FD34FC437E"
+			optional: true
+			rewards: [
+				{ id: "676124C946AD68E3", type: "command", command: "/system reward @p 25", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
+			tasks: [
+				{ id: "50A191CB6A0E01F1", type: "checkmark" }
+			]
+			x: 0.0d
+			y: 2.5d
+		}
+		{
+			icon: { count: 1, id: "minecraft:beacon" }
+			id: "3C22755485EB888D"
+			optional: true
+			rewards: [
+				{ id: "400909E2B9F3E4E5", type: "command", command: "/system reward @p 25", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
+			tasks: [
+				{ id: "25986960F6E44169", type: "item", item: { count: 1, id: "minecraft:beacon" }, count: 1L, match_components: "none" }
+			]
+			x: 2.5d
+			y: 2.5d
+		}
+		{
+			icon: { count: 1, id: "minecraft:enchanted_golden_apple" }
+			id: "4F52EA2E2D31B53F"
+			optional: true
+			rewards: [
+				{ id: "7F1FF13F47687064", type: "command", command: "/system reward @p 25", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
+			tasks: [
+				{ id: "7D9AE1FE5115A6C0", type: "advancement", advancement: "solo_leveling:milestone/stat_100", criterion: "", icon: { count: 1, id: "minecraft:enchanted_golden_apple" } }
+			]
+			x: 5.0d
+			y: 2.5d
+		}
+		{
+			icon: { count: 1, id: "solo_leveling:skill_rune" }
+			id: "0AE2E99A2709C686"
+			optional: true
+			rewards: [
+				{ id: "2EA6CE57E7227D19", type: "command", command: "/system reward @p 25", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
+			tasks: [
+				{ id: "309287EEF218FB87", type: "advancement", advancement: "solo_leveling:milestone/skill_10", criterion: "", icon: { count: 1, id: "solo_leveling:skill_rune" } }
+			]
+			x: 7.5d
+			y: 2.5d
+		}
+		{
+			icon: { count: 1, id: "solo_leveling:skill_scroll" }
+			id: "7BFBD2D0F32527D3"
+			optional: true
+			rewards: [
+				{ id: "1599E0FE68AF5F3B", type: "command", command: "/system reward @p 25", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
+			tasks: [
+				{ id: "2750B1371992962C", type: "advancement", advancement: "solo_leveling:milestone/boss_skill", criterion: "", icon: { count: 1, id: "solo_leveling:skill_scroll" } }
+			]
+			x: 10.0d
+			y: 2.5d
+		}
+		{
+			icon: { count: 1, id: "minecraft:diamond_block" }
+			id: "0261784346DF3397"
+			optional: true
+			rewards: [
+				{ id: "63B63B842B9CA2A8", type: "command", command: "/system reward @p 25", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+				{ id: "21BF11CB3F665B9C", type: "item", item: { count: 2, id: "solo_leveling:reward_box" } }
+			]
+			tasks: [
+				{ id: "116F8592CB73E001", type: "advancement", advancement: "solo_leveling:milestone/level_120", criterion: "", icon: { count: 1, id: "minecraft:diamond_block" } }
+			]
+			x: 0.0d
+			y: 5.0d
+		}
+		{
+			dependencies: ["0261784346DF3397" ]
+			icon: { count: 1, id: "minecraft:netherite_block" }
+			id: "2B733C2E137A8831"
+			optional: true
+			rewards: [
+				{ id: "15FAACF9EFAD0B6A", type: "command", command: "/system reward @p 25", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+				{ id: "56A2658C8BD0A456", type: "item", item: { count: 3, id: "solo_leveling:reward_box" } }
+			]
+			tasks: [
+				{ id: "19682C1A6BF7CC12", type: "advancement", advancement: "solo_leveling:milestone/level_150", criterion: "", icon: { count: 1, id: "minecraft:netherite_block" } }
+			]
+			x: 2.5d
+			y: 5.0d
+		}
+		{
+			icon: { count: 1, id: "solo_leveling:job_change_rune" }
+			id: "641BFB6A1E112D7C"
+			optional: true
+			rewards: [
+				{ id: "414B4B1DF91A7577", type: "command", command: "/system reward @p 25", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
+			tasks: [
+				{ id: "2516E65836B86809", type: "item", item: { count: 1, id: "solo_leveling:job_change_rune" }, count: 1L, match_components: "none" }
+			]
+			x: 5.0d
+			y: 5.0d
+		}
+		{
+			icon: { count: 1, id: "sgexpansion:equilibrium_alloy_block" }
+			id: "25175C73975C0681"
+			optional: true
+			rewards: [
+				{ id: "6C63007CE6C5544F", type: "command", command: "/system reward @p 25", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
+			tasks: [
+				{ id: "264E6DB3C0EA5570", type: "advancement", advancement: "solo_leveling:milestone/grade_s", criterion: "", icon: { count: 1, id: "sgexpansion:equilibrium_alloy_block" } }
+			]
+			x: 7.5d
+			y: 5.0d
+		}
+		{
+			icon: { count: 1, id: "minecraft:cake" }
+			id: "2BB4E556099210B5"
+			optional: true
+			rewards: [
+				{ id: "71A5AF772808D8F9", type: "command", command: "/system reward @p 25", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
+			tasks: [
+				{ id: "5FE82FE63CA5B571", type: "checkmark" }
+			]
+			x: 10.0d
+			y: 5.0d
+		}
+	]
+}

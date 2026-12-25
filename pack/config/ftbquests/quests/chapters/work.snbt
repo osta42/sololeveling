@@ -1,0 +1,132 @@
+{
+	default_hide_dependency_lines: false
+	default_quest_shape: ""
+	filename: "work"
+	group: "2E46FFD50059AC12"
+	icon: { count: 1, id: "minecraft:iron_pickaxe" }
+	id: "3D08575568548189"
+	order_index: 11
+	quest_links: [ ]
+	quests: [
+		{
+			icon: { count: 1, id: "minecraft:iron_pickaxe" }
+			id: "6161F143C4A0EC08"
+			rewards: [
+				{ id: "2A85C703674FBF32", type: "command", command: "/system reward @p 20", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
+			tasks: [
+				{ id: "1A6A4C595C51663E", type: "advancement", advancement: "solo_leveling:milestone/work_mining", criterion: "", icon: { count: 1, id: "minecraft:iron_pickaxe" } }
+			]
+			x: 0.0d
+			y: 0.0d
+		}
+		{
+			icon: { count: 1, id: "minecraft:anvil" }
+			id: "6FF82EBE480F4908"
+			rewards: [
+				{ id: "3891A0D70CA4D6F2", type: "command", command: "/system reward @p 20", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
+			tasks: [
+				{ id: "48386C052C84B250", type: "advancement", advancement: "solo_leveling:milestone/work_smithing", criterion: "", icon: { count: 1, id: "minecraft:anvil" } }
+			]
+			x: 1.75d
+			y: 0.0d
+		}
+		{
+			icon: { count: 1, id: "minecraft:wheat" }
+			id: "4969212B83CF1A42"
+			rewards: [
+				{ id: "09C24A55421723E5", type: "command", command: "/system reward @p 20", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
+			tasks: [
+				{ id: "414403CDBBBF542F", type: "advancement", advancement: "solo_leveling:milestone/work_farming", criterion: "", icon: { count: 1, id: "minecraft:wheat" } }
+			]
+			x: 3.5d
+			y: 0.0d
+		}
+		{
+			icon: { count: 1, id: "minecraft:furnace" }
+			id: "7B4A6F59A70214B6"
+			rewards: [
+				{ id: "3AA66E9E2AB8A125", type: "command", command: "/system reward @p 20", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
+			tasks: [
+				{ id: "47408EE68EABD7E3", type: "advancement", advancement: "solo_leveling:milestone/work_cooking", criterion: "", icon: { count: 1, id: "minecraft:furnace" } }
+			]
+			x: 5.25d
+			y: 0.0d
+		}
+		{
+			icon: { count: 1, id: "minecraft:fishing_rod" }
+			id: "74EA09F8B65F0BC3"
+			rewards: [
+				{ id: "6A4DFB2D5319E9B6", type: "command", command: "/system reward @p 20", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
+			tasks: [
+				{ id: "46F2A6905829B45C", type: "advancement", advancement: "solo_leveling:milestone/work_fishing", criterion: "", icon: { count: 1, id: "minecraft:fishing_rod" } }
+			]
+			x: 7.0d
+			y: 0.0d
+		}
+		{
+			icon: { count: 1, id: "minecraft:iron_axe" }
+			id: "4D89383F80E9AEE5"
+			rewards: [
+				{ id: "10A0BA382D46E6B4", type: "command", command: "/system reward @p 20", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
+			tasks: [
+				{ id: "25C5D361F81B948F", type: "advancement", advancement: "solo_leveling:milestone/work_logging", criterion: "", icon: { count: 1, id: "minecraft:iron_axe" } }
+			]
+			x: 8.75d
+			y: 0.0d
+		}
+		{
+			icon: { count: 1, id: "minecraft:lead" }
+			id: "4EB23A525746E1E2"
+			rewards: [
+				{ id: "28F4C851B386D083", type: "command", command: "/system reward @p 20", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
+			tasks: [
+				{ id: "714B3EAE18890955", type: "advancement", advancement: "solo_leveling:milestone/work_taming", criterion: "", icon: { count: 1, id: "minecraft:lead" } }
+			]
+			x: 10.5d
+			y: 0.0d
+		}
+		{
+			icon: { count: 1, id: "minecraft:diamond_ore" }
+			id: "2A17C457050ABF3D"
+			rewards: [
+				{ id: "035C345A96B9D006", type: "command", command: "/system reward @p 10", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
+			tasks: [
+				{ id: "62CB6B96319D1409", type: "item", item: { count: 16, id: "minecraft:diamond" }, count: 16L, match_components: "none" }
+			]
+			x: 1.75d
+			y: 2.5d
+		}
+		{
+			icon: { count: 1, id: "minecraft:emerald" }
+			id: "1F55AA02F02B79BC"
+			rewards: [
+				{ id: "15CC302DE75CA0F7", type: "command", command: "/system reward @p 10", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
+			tasks: [
+				{ id: "3DD593F7EA3D5959", type: "advancement", advancement: "minecraft:adventure/trade", criterion: "", icon: { count: 1, id: "minecraft:emerald" } }
+			]
+			x: 5.25d
+			y: 2.5d
+		}
+		{
+			icon: { count: 1, id: "minecraft:hay_block" }
+			id: "185D8FDC01268600"
+			rewards: [
+				{ id: "00C1063D7FFE6596", type: "command", command: "/system reward @p 10", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
+			tasks: [
+				{ id: "1A7AF6C133D79753", type: "advancement", advancement: "minecraft:husbandry/breed_an_animal", criterion: "", icon: { count: 1, id: "minecraft:hay_block" } }
+			]
+			x: 8.75d
+			y: 2.5d
+		}
+	]
+}

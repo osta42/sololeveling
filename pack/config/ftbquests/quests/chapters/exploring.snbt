@@ -5,416 +5,347 @@
 	group: "2E46FFD50059AC12"
 	icon: { count: 1, id: "minecraft:filled_map" }
 	id: "22AC0C213E9A8931"
-	order_index: 9
+	order_index: 13
 	quest_links: [ ]
 	quests: [
 		{
-			description: ["Camps sit along the roads to the Crown. Clear one and it becomes yours: a fire, a bed and a place to rest." ]
-			icon: { count: 1, id: "minecraft:campfire" }
-			id: "4B98BF35CC1C809E"
-			subtitle: "Secure a camp"
-			tasks: [
-				{ id: "27AC5167D0F00298", type: "advancement", advancement: "solo_leveling:milestone/camp_secured", criterion: "", icon: { count: 1, id: "minecraft:campfire" } }
-			]
-			title: "A Camp Taken"
-			x: 0.0d
-			y: 0.0d
-		}
-		{
-			dependencies: ["4B98BF35CC1C809E" ]
-			description: ["Each secured camp makes the next stretch of road safer." ]
-			icon: { count: 1, id: "minecraft:soul_campfire" }
-			id: "3D4457A709792CB4"
-			subtitle: "Secure 3 camps"
-			tasks: [
-				{ id: "0E794C924F1D275B", type: "advancement", advancement: "solo_leveling:milestone/camps_3", criterion: "", icon: { count: 1, id: "minecraft:soul_campfire" } }
-			]
-			title: "Holding the Road"
-			x: 1.75d
-			y: 0.0d
-		}
-		{
-			dependencies: ["3D4457A709792CB4" ]
-			description: ["Ten camps along the roads, all held." ]
-			icon: { count: 1, id: "minecraft:lantern" }
-			id: "390158C769B18701"
-			subtitle: "Secure 10 camps"
-			tasks: [
-				{ id: "0D00E65104BB9243", type: "advancement", advancement: "solo_leveling:milestone/camps_10", criterion: "", icon: { count: 1, id: "minecraft:lantern" } }
-			]
-			title: "Warden of the Roads"
-			x: 3.5d
-			y: 0.0d
-		}
-		{
-			dependencies: ["390158C769B18701" ]
-			description: ["Every camp in the land, held." ]
-			icon: { count: 1, id: "minecraft:soul_lantern" }
-			id: "278589846AB0A0F3"
-			optional: true
-			rewards: [
-				{ id: "3F13764C5D984DDD", type: "item", item: { count: 1, id: "solo_leveling:skill_rune" } }
-				{ id: "7FBB2EDF3A1D7B07", type: "command", command: "/system xp @p 15000", elevate_perms: true, silent: true, title: "+15000 hunter XP", icon: { count: 1, id: "minecraft:experience_bottle" } }
-			]
-			subtitle: "Secure all 20 camps"
-			tasks: [
-				{ id: "1D8754182CA2A1EB", type: "advancement", advancement: "solo_leveling:milestone/camps_20", criterion: "", icon: { count: 1, id: "minecraft:soul_lantern" } }
-			]
-			title: "Every Fire Lit"
-			x: 5.25d
-			y: 0.0d
-		}
-		{
-			description: ["Every raided structure is held by one family of monsters. Clear one held by undead." ]
 			icon: { count: 1, id: "minecraft:skeleton_skull" }
 			id: "17482DC854E69003"
-			subtitle: "Clear a raid of undead"
+			rewards: [
+				{ id: "5F85A86C0E71AECF", type: "command", command: "/system reward @p 10", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
 			tasks: [
 				{ id: "7243D8E67C7C43B2", type: "advancement", advancement: "solo_leveling:milestone/raid_undead", criterion: "", icon: { count: 1, id: "minecraft:skeleton_skull" } }
 			]
-			title: "The Restless Dead"
 			x: 0.0d
-			y: 3.5d
+			y: 0.0d
 		}
 		{
-			description: ["Every raided structure is held by one family of monsters. Clear one held by beasts." ]
 			icon: { count: 1, id: "minecraft:bone" }
 			id: "66362A233E5C6E0E"
-			subtitle: "Clear a raid of beasts"
+			rewards: [
+				{ id: "1BC42D3C7AE41F91", type: "command", command: "/system reward @p 10", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
 			tasks: [
 				{ id: "733A8D5896B1DBB0", type: "advancement", advancement: "solo_leveling:milestone/raid_beasts", criterion: "", icon: { count: 1, id: "minecraft:bone" } }
 			]
-			title: "The Wild Hunt"
 			x: 1.75d
-			y: 3.5d
+			y: 0.0d
 		}
 		{
-			description: ["Every raided structure is held by one family of monsters. Clear one held by constructs." ]
 			icon: { count: 1, id: "minecraft:iron_block" }
 			id: "53C4852D512A0F17"
-			subtitle: "Clear a raid of constructs"
+			rewards: [
+				{ id: "355A3B73C9B9F005", type: "command", command: "/system reward @p 10", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
 			tasks: [
 				{ id: "6EF3118D294B0C28", type: "advancement", advancement: "solo_leveling:milestone/raid_constructs", criterion: "", icon: { count: 1, id: "minecraft:iron_block" } }
 			]
-			title: "Broken Machines"
 			x: 3.5d
-			y: 3.5d
+			y: 0.0d
 		}
 		{
-			description: ["Every raided structure is held by one family of monsters. Clear one held by drakes." ]
 			icon: { count: 1, id: "minecraft:dragon_breath" }
 			id: "25BA1412F692C5E1"
-			subtitle: "Clear a raid of drakes"
+			rewards: [
+				{ id: "5720EC1977C452B2", type: "command", command: "/system reward @p 10", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
 			tasks: [
 				{ id: "0E5A2E49824D18DB", type: "advancement", advancement: "solo_leveling:milestone/raid_drakes", criterion: "", icon: { count: 1, id: "minecraft:dragon_breath" } }
 			]
-			title: "Scale and Fang"
 			x: 5.25d
-			y: 3.5d
+			y: 0.0d
 		}
 		{
-			description: ["Every raided structure is held by one family of monsters. Clear one held by frost." ]
 			icon: { count: 1, id: "minecraft:blue_ice" }
 			id: "5F9181993619BC22"
-			subtitle: "Clear a raid of frost"
+			rewards: [
+				{ id: "76E16C6686389353", type: "command", command: "/system reward @p 10", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
 			tasks: [
 				{ id: "7C0334AAD6990C8B", type: "advancement", advancement: "solo_leveling:milestone/raid_frost", criterion: "", icon: { count: 1, id: "minecraft:blue_ice" } }
 			]
-			title: "Out of the Cold"
 			x: 0.0d
-			y: 5.25d
+			y: 1.75d
 		}
 		{
-			description: ["Every raided structure is held by one family of monsters. Clear one held by flame." ]
 			icon: { count: 1, id: "minecraft:magma_block" }
 			id: "794986619532F7B3"
-			subtitle: "Clear a raid of flame"
+			rewards: [
+				{ id: "31FEE4D8EDDD6C94", type: "command", command: "/system reward @p 10", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
 			tasks: [
 				{ id: "796238D9B28BD761", type: "advancement", advancement: "solo_leveling:milestone/raid_flame", criterion: "", icon: { count: 1, id: "minecraft:magma_block" } }
 			]
-			title: "Into the Fire"
 			x: 1.75d
-			y: 5.25d
+			y: 1.75d
 		}
 		{
-			description: ["Every raided structure is held by one family of monsters. Clear one held by forest." ]
 			icon: { count: 1, id: "minecraft:moss_block" }
 			id: "64EED8B53C91465E"
-			subtitle: "Clear a raid of forest"
+			rewards: [
+				{ id: "0C36557F5F187AA7", type: "command", command: "/system reward @p 10", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
 			tasks: [
 				{ id: "2DC5D9FF99F3A992", type: "advancement", advancement: "solo_leveling:milestone/raid_forest", criterion: "", icon: { count: 1, id: "minecraft:moss_block" } }
 			]
-			title: "The Old Woods"
 			x: 3.5d
-			y: 5.25d
+			y: 1.75d
 		}
 		{
-			description: ["Every raided structure is held by one family of monsters. Clear one held by void." ]
 			icon: { count: 1, id: "minecraft:ender_eye" }
 			id: "42172E34B71FDDA6"
-			subtitle: "Clear a raid of void"
+			rewards: [
+				{ id: "0DE1CE1A037FFD0D", type: "command", command: "/system reward @p 10", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
 			tasks: [
 				{ id: "4F640B9AE79FB92C", type: "advancement", advancement: "solo_leveling:milestone/raid_void", criterion: "", icon: { count: 1, id: "minecraft:ender_eye" } }
 			]
-			title: "Things from Elsewhere"
 			x: 5.25d
-			y: 5.25d
+			y: 1.75d
 		}
 		{
 			dependencies: ["17482DC854E69003", "66362A233E5C6E0E", "53C4852D512A0F17", "25BA1412F692C5E1", "5F9181993619BC22", "794986619532F7B3", "64EED8B53C91465E", "42172E34B71FDDA6" ]
-			description: ["Undead, beasts, constructs, drakes, frost, flame, forest and void: you have faced them all.", "Tick this once you have cleared a raid of every family." ]
 			icon: { count: 1, id: "minecraft:netherite_sword" }
 			id: "5AF5AC3F8F549813"
 			rewards: [
-				{ id: "3EFD8427AC01EA42", type: "item", item: { count: 2, id: "solo_leveling:reward_box" } }
-				{ id: "00F4ADDF3CB910E5", type: "command", command: "/system xp @p 8000", elevate_perms: true, silent: true, title: "+8000 hunter XP", icon: { count: 1, id: "minecraft:experience_bottle" } }
+				{ id: "3EFD8427AC01EA42", type: "command", command: "/system reward @p 40", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+				{ id: "00F4ADDF3CB910E5", type: "item", item: { count: 2, id: "solo_leveling:reward_box" } }
 			]
-			subtitle: "Clear a raid of every family"
 			tasks: [
 				{ id: "1E8E8F52D252F132", type: "checkmark" }
 			]
-			title: "Seasoned Raider"
 			x: 7.0d
-			y: 4.375d
+			y: 0.875d
 		}
 		{
-			description: ["One of the rare lands of this world." ]
 			icon: { count: 1, id: "minecraft:glow_berries" }
 			id: "17C7372FFD2D92F0"
 			optional: true
-			subtitle: "Find Moonlight Grove"
+			rewards: [
+				{ id: "608592D99221F4D2", type: "command", command: "/system reward @p 10", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
 			tasks: [
 				{ id: "7A7B48F641A34E2A", type: "biome", biome: "terralith:moonlight_grove" }
 			]
-			title: "Moonlight Grove"
 			x: 0.0d
-			y: 8.75d
+			y: 4.5d
 		}
 		{
-			description: ["One of the rare lands of this world." ]
 			icon: { count: 1, id: "minecraft:basalt" }
 			id: "79CBCCB9AEF3E923"
 			optional: true
-			subtitle: "Find Volcanic Peaks"
+			rewards: [
+				{ id: "219B1431E1438940", type: "command", command: "/system reward @p 10", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
 			tasks: [
 				{ id: "22000A6C215B703A", type: "biome", biome: "terralith:volcanic_peaks" }
 			]
-			title: "Volcanic Peaks"
 			x: 1.75d
-			y: 8.75d
+			y: 4.5d
 		}
 		{
-			description: ["One of the rare lands of this world." ]
 			icon: { count: 1, id: "minecraft:yellow_terracotta" }
 			id: "2DC354AD74EF299C"
 			optional: true
-			subtitle: "Find Yellowstone"
+			rewards: [
+				{ id: "4B9D2162F56983EF", type: "command", command: "/system reward @p 10", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
 			tasks: [
 				{ id: "2825DBFE87683DC7", type: "biome", biome: "terralith:yellowstone" }
 			]
-			title: "Yellowstone"
 			x: 3.5d
-			y: 8.75d
+			y: 4.5d
 		}
 		{
-			description: ["One of the rare lands of this world." ]
 			icon: { count: 1, id: "minecraft:prismarine_crystals" }
 			id: "2D83A11F451EC618"
 			optional: true
-			subtitle: "Find Mirage Isles"
+			rewards: [
+				{ id: "6313D351A1587925", type: "command", command: "/system reward @p 10", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
 			tasks: [
 				{ id: "2D884BA2344BD424", type: "biome", biome: "terralith:mirage_isles" }
 			]
-			title: "Mirage Isles"
 			x: 5.25d
-			y: 8.75d
+			y: 4.5d
 		}
 		{
-			description: ["One of the rare lands of this world." ]
 			icon: { count: 1, id: "minecraft:cherry_sapling" }
 			id: "111937FA551D431B"
 			optional: true
-			subtitle: "Find Sakura Valley"
+			rewards: [
+				{ id: "101D8C629CB4D5F7", type: "command", command: "/system reward @p 10", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
 			tasks: [
 				{ id: "399CA54978A7AA56", type: "biome", biome: "terralith:sakura_valley" }
 			]
-			title: "Sakura Valley"
 			x: 7.0d
-			y: 8.75d
+			y: 4.5d
 		}
 		{
-			description: ["One of the rare lands of this world." ]
 			icon: { count: 1, id: "minecraft:amethyst_cluster" }
 			id: "4D044949B5963E8B"
 			optional: true
-			subtitle: "Find Amethyst Canyon"
+			rewards: [
+				{ id: "076D04E85AD1C33D", type: "command", command: "/system reward @p 10", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
 			tasks: [
 				{ id: "2F29D312FA51FE22", type: "biome", biome: "terralith:amethyst_canyon" }
 			]
-			title: "Amethyst Canyon"
 			x: 8.75d
-			y: 8.75d
+			y: 4.5d
 		}
 		{
-			description: ["One of the rare lands of this world." ]
 			icon: { count: 1, id: "regions_unexplored:redwood_sapling" }
 			id: "36A6676E1171198F"
 			optional: true
-			subtitle: "Find The Redwoods"
+			rewards: [
+				{ id: "71724B274D4C7DB3", type: "command", command: "/system reward @p 10", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
 			tasks: [
 				{ id: "799A6A9C0C8E1A0D", type: "biome", biome: "regions_unexplored:redwoods" }
 			]
-			title: "The Redwoods"
 			x: 0.0d
-			y: 10.5d
+			y: 6.25d
 		}
 		{
-			description: ["One of the rare lands of this world." ]
 			icon: { count: 1, id: "regions_unexplored:prismoss" }
 			id: "31CBC553130E8E7D"
 			optional: true
-			subtitle: "Find Prismachasm"
+			rewards: [
+				{ id: "08C1F7F2E5805586", type: "command", command: "/system reward @p 10", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
 			tasks: [
 				{ id: "7775BE6026983979", type: "biome", biome: "regions_unexplored:prismachasm" }
 			]
-			title: "Prismachasm"
 			x: 1.75d
-			y: 10.5d
+			y: 6.25d
 		}
 		{
-			description: ["One of the rare lands of this world." ]
 			icon: { count: 1, id: "regions_unexplored:blue_bioshroom" }
 			id: "0B57D45BF6373A2C"
 			optional: true
-			subtitle: "Find Bioshroom Caves"
+			rewards: [
+				{ id: "7FABCDE31F48BBA2", type: "command", command: "/system reward @p 10", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
 			tasks: [
 				{ id: "6D09FF8EC1A58B6A", type: "biome", biome: "regions_unexplored:bioshroom_caves" }
 			]
-			title: "Bioshroom Caves"
 			x: 3.5d
-			y: 10.5d
+			y: 6.25d
 		}
 		{
-			description: ["One of the rare lands of this world." ]
 			icon: { count: 1, id: "regions_unexplored:lavender_wisteria_sapling" }
 			id: "559A7090082C2CE3"
 			optional: true
-			subtitle: "Find Wisteria Grove"
+			rewards: [
+				{ id: "61353964EE40F7CA", type: "command", command: "/system reward @p 10", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
 			tasks: [
 				{ id: "58C459A2118D3524", type: "biome", biome: "regions_unexplored:wisteria_grove" }
 			]
-			title: "Wisteria Grove"
 			x: 5.25d
-			y: 10.5d
+			y: 6.25d
 		}
 		{
-			description: ["One of the rare lands of this world." ]
 			icon: { count: 1, id: "regions_unexplored:glistering_bloom" }
 			id: "021E5C354CBF8EEE"
 			optional: true
-			subtitle: "Find Glistering Meadow"
+			rewards: [
+				{ id: "14044EF06893C335", type: "command", command: "/system reward @p 10", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
 			tasks: [
 				{ id: "30F411D0C498B149", type: "biome", biome: "regions_unexplored:glistering_meadow" }
 			]
-			title: "Glistering Meadow"
 			x: 7.0d
-			y: 10.5d
+			y: 6.25d
 		}
 		{
-			description: ["One of the rare lands of this world." ]
 			icon: { count: 1, id: "regions_unexplored:alpha_grass_block" }
 			id: "6857CE9164342F14"
 			optional: true
-			subtitle: "Find Alpha Grove"
+			rewards: [
+				{ id: "6BAB6472D24DB9C5", type: "command", command: "/system reward @p 10", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
 			tasks: [
 				{ id: "77507906963B580F", type: "biome", biome: "regions_unexplored:alpha_grove" }
 			]
-			title: "Alpha Grove"
 			x: 8.75d
-			y: 10.5d
+			y: 6.25d
 		}
 		{
-			description: ["Fortresses, bastions and Infernite ore wait below." ]
 			icon: { count: 1, id: "minecraft:netherrack" }
 			id: "12D61745265F8867"
-			subtitle: "Enter the Nether"
+			rewards: [
+				{ id: "48517257411AE8D7", type: "command", command: "/system reward @p 10", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
 			tasks: [
 				{ id: "5210AF6154573803", type: "dimension", dimension: "minecraft:the_nether" }
 			]
-			title: "The Nether"
 			x: 0.0d
-			y: 13.125d
+			y: 9.0d
 		}
 		{
-			dependencies: ["12D61745265F8867" ]
-			description: ["Find a Nether fortress and step inside." ]
 			icon: { count: 1, id: "minecraft:nether_bricks" }
 			id: "17C6BD20665779CC"
-			subtitle: "Find a Nether fortress"
+			rewards: [
+				{ id: "12AD8E7EC3D5F236", type: "command", command: "/system reward @p 10", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
 			tasks: [
 				{ id: "4447A3D714807F37", type: "advancement", advancement: "minecraft:nether/find_fortress", criterion: "", icon: { count: 1, id: "minecraft:nether_bricks" } }
 			]
-			title: "A Nether Fortress"
 			x: 1.75d
-			y: 13.125d
+			y: 9.0d
 		}
 		{
-			dependencies: ["17C6BD20665779CC" ]
-			description: ["Find a bastion remnant in the Nether and step inside." ]
 			icon: { count: 1, id: "minecraft:gilded_blackstone" }
 			id: "2E4FC2D2E9E67DDC"
-			subtitle: "Find a bastion remnant"
+			rewards: [
+				{ id: "2C0A27F8C9979776", type: "command", command: "/system reward @p 10", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
 			tasks: [
 				{ id: "144182C232947EEE", type: "advancement", advancement: "minecraft:nether/find_bastion", criterion: "", icon: { count: 1, id: "minecraft:gilded_blackstone" } }
 			]
-			title: "A Bastion"
 			x: 3.5d
-			y: 13.125d
+			y: 9.0d
 		}
 		{
-			dependencies: ["2E4FC2D2E9E67DDC", "12D61745265F8867" ]
-			description: ["Find a stronghold, fill the portal and step through." ]
 			icon: { count: 1, id: "minecraft:end_stone" }
 			id: "372E1B2243905CED"
-			subtitle: "Enter the End"
+			rewards: [
+				{ id: "73A3DC2055D06F93", type: "command", command: "/system reward @p 10", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
 			tasks: [
 				{ id: "2AF171D08474B5EE", type: "dimension", dimension: "minecraft:the_end" }
 			]
-			title: "The End"
 			x: 5.25d
-			y: 13.125d
+			y: 9.0d
 		}
 		{
-			dependencies: ["372E1B2243905CED" ]
-			description: ["Find an End city on the outer islands of the End and step inside." ]
 			icon: { count: 1, id: "minecraft:purpur_block" }
 			id: "7F6E409C722EC999"
-			subtitle: "Find an End city"
+			rewards: [
+				{ id: "4D6B3DC71FE6D283", type: "command", command: "/system reward @p 10", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
 			tasks: [
 				{ id: "51F2A7AF6B88691A", type: "advancement", advancement: "minecraft:end/find_end_city", criterion: "", icon: { count: 1, id: "minecraft:purpur_block" } }
 			]
-			title: "An End City"
 			x: 7.0d
-			y: 13.125d
+			y: 9.0d
 		}
 		{
-			dependencies: ["7F6E409C722EC999" ]
-			description: ["Find an elytra. One hangs in the ship beside some End cities." ]
 			icon: { count: 1, id: "minecraft:elytra" }
 			id: "3A1C1B7606A8AE20"
 			rewards: [
-				{ id: "0AE97C22552A1CEF", type: "item", item: { count: 1, id: "solo_leveling:reward_box" } }
-				{ id: "4B9134B5094F4FA1", type: "command", command: "/system xp @p 5000", elevate_perms: true, silent: true, title: "+5000 hunter XP", icon: { count: 1, id: "minecraft:experience_bottle" } }
+				{ id: "0AE97C22552A1CEF", type: "command", command: "/system reward @p 40", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+				{ id: "4B9134B5094F4FA1", type: "item", item: { count: 1, id: "solo_leveling:reward_box" } }
 			]
-			subtitle: "Find an elytra"
 			tasks: [
 				{ id: "5F93B81F36697B16", type: "advancement", advancement: "minecraft:end/elytra", criterion: "", icon: { count: 1, id: "minecraft:elytra" } }
 			]
-			title: "Wings"
 			x: 8.75d
-			y: 13.125d
+			y: 9.0d
 		}
 	]
-	subtitle: ["Camps, raids, far lands and other worlds."]
-	title: "The Wide World"
 }

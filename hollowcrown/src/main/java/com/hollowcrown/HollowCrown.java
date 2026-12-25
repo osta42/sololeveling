@@ -55,7 +55,7 @@ public final class HollowCrown {
       modBus.addListener((net.neoforged.neoforge.event.AddPackFindersEvent event) -> {
          if (event.getPackType() == net.minecraft.server.packs.PackType.SERVER_DATA) {
             event.addPackFinders(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(MODID, "resourcepacks/height"), net.minecraft.server.packs.PackType.SERVER_DATA,
-                  net.minecraft.network.chat.Component.literal("Hollow Crown: world height"), net.minecraft.server.packs.repository.PackSource.BUILT_IN, true,
+                  net.minecraft.network.chat.Component.literal("Kingswake: world height"), net.minecraft.server.packs.repository.PackSource.BUILT_IN, true,
                   net.minecraft.server.packs.repository.Pack.Position.TOP);
          }
       });

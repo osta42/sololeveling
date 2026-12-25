@@ -2,122 +2,167 @@
 	default_hide_dependency_lines: false
 	default_quest_shape: ""
 	filename: "gates"
-	group: "796016E72337CC72"
-	icon: { count: 1, id: "minecraft:end_portal_frame" }
+	group: "609703AD1AFF8E8A"
+	icon: { count: 1, id: "minecraft:ender_eye" }
 	id: "7E477125B541E37F"
-	order_index: 2
+	order_index: 6
 	quest_links: [ ]
 	quests: [
 		{
-			description: ["The System sometimes marks a hunt: a group of monsters to take down. Follow the marker and clear them." ]
-			icon: { count: 1, id: "minecraft:bow" }
-			id: "4316F04996C63425"
-			subtitle: "Finish a hunt"
-			tasks: [
-				{ id: "7B6531E6EC047AC7", type: "advancement", advancement: "solo_leveling:milestone/hunt_done", criterion: "", icon: { count: 1, id: "minecraft:bow" } }
+			icon: { count: 1, id: "minecraft:ender_eye" }
+			id: "411DFF2D605BADC9"
+			rewards: [
+				{ id: "03C81CC15EC3EA68", type: "command", command: "/system reward @p 10", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
 			]
-			title: "The Hunt"
+			tasks: [
+				{ id: "220E87C83E5D0F51", type: "advancement", advancement: "solo_leveling:milestone/gate_cleared", criterion: "", icon: { count: 1, id: "minecraft:ender_eye" } }
+			]
 			x: 0.0d
 			y: 0.0d
 		}
 		{
-			dependencies: ["4316F04996C63425" ]
-			description: ["Up to four hunters can form a party and share XP. Open the Hunter Board to find one. Optional." ]
-			icon: { count: 1, id: "minecraft:shield" }
-			id: "122450836F42BC30"
-			optional: true
-			subtitle: "Make or join a party"
-			tasks: [
-				{ id: "249AAA6783F21364", type: "advancement", advancement: "solo_leveling:milestone/party_joined", criterion: "", icon: { count: 1, id: "minecraft:shield" } }
-			]
-			title: "Strength in Numbers"
-			x: 1.75d
-			y: 0.0d
-		}
-		{
-			dependencies: ["4316F04996C63425" ]
-			description: ["Rifts open around the world. Step through, survive the waves and beat the gate before time runs out." ]
-			icon: { count: 1, id: "minecraft:ender_eye" }
-			id: "411DFF2D605BADC9"
-			subtitle: "Clear a timed gate"
-			tasks: [
-				{ id: "220E87C83E5D0F51", type: "advancement", advancement: "solo_leveling:milestone/gate_cleared", criterion: "", icon: { count: 1, id: "minecraft:ender_eye" } }
-			]
-			title: "Timed Gates"
-			x: 3.5d
-			y: 0.0d
-		}
-		{
 			dependencies: ["411DFF2D605BADC9" ]
-			description: ["Many dungeons and structures in the world are raids: clear the guards, defeat the boss if one waits inside, and claim the chest.", "The Hunter Board's RAIDS page lists the ones you know about." ]
-			icon: { count: 1, id: "minecraft:wither_skeleton_skull" }
-			id: "4D9F9EA91D099966"
-			subtitle: "Clear a raid"
-			tasks: [
-				{ id: "3C06E27E1AE55448", type: "advancement", advancement: "solo_leveling:milestone/raid_cleared", criterion: "", icon: { count: 1, id: "minecraft:wither_skeleton_skull" } }
+			icon: { count: 1, id: "minecraft:ender_pearl" }
+			id: "56E8195BF28C7593"
+			rewards: [
+				{ id: "666E943DCFDA4567", type: "command", command: "/system reward @p 25", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
 			]
-			title: "Raids"
-			x: 5.25d
+			tasks: [
+				{ id: "52B911D5426DB9B1", type: "advancement", advancement: "solo_leveling:milestone/gates_10", criterion: "", icon: { count: 1, id: "minecraft:ender_pearl" } }
+			]
+			x: 2.5d
 			y: 0.0d
 		}
 		{
-			dependencies: ["4D9F9EA91D099966" ]
-			description: ["Rank trials ask for proof: C needs a boss raid cleared, a raid with a boss inside. Then take the trial from the Status window." ]
-			icon: { count: 1, id: "minecraft:diamond" }
-			id: "2BE5D07BC3B8EDA7"
-			subtitle: "Reach C rank"
-			tasks: [
-				{ id: "3BDB520BF33F5E98", type: "advancement", advancement: "solo_leveling:milestone/rank_c", criterion: "", icon: { count: 1, id: "minecraft:diamond" } }
-			]
-			title: "C-Rank Trial"
-			x: 7.0d
-			y: 0.0d
-		}
-		{
-			dependencies: ["2BE5D07BC3B8EDA7" ]
-			description: ["At level 40 the System offers a job trial. A job shapes your skills and stats for the rest of the game." ]
-			icon: { count: 1, id: "minecraft:book" }
-			id: "6FBD0A321C749B07"
-			subtitle: "Choose a job"
-			tasks: [
-				{ id: "09A72A7CB4A27B31", type: "advancement", advancement: "solo_leveling:milestone/job_chosen", criterion: "", icon: { count: 1, id: "minecraft:book" } }
-			]
-			title: "A Job"
-			x: 7.0d
-			y: 1.75d
-		}
-		{
-			dependencies: ["6FBD0A321C749B07" ]
-			description: ["Sealed gates are deep dungeons with a Lord at the bottom: the Barrow, the Forge Deep, the Frozen Reach and the Hive." ]
 			icon: { count: 1, id: "minecraft:crying_obsidian" }
 			id: "5BBF229723C16E97"
-			subtitle: "Clear a sealed gate"
+			rewards: [
+				{ id: "59378ED3B0FE2E9F", type: "command", command: "/system reward @p 25", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
 			tasks: [
 				{ id: "0E97E67AFAB4B0A4", type: "advancement", advancement: "solo_leveling:milestone/sealed_gate_cleared", criterion: "", icon: { count: 1, id: "minecraft:crying_obsidian" } }
 			]
-			title: "Sealed Gates"
-			x: 5.25d
-			y: 1.75d
+			x: 5.0d
+			y: 0.0d
 		}
 		{
 			dependencies: ["5BBF229723C16E97" ]
-			description: ["B rank needs a B-rank boss raid cleared, then its rank trial. You are one of the strong ones now." ]
-			icon: { count: 1, id: "minecraft:netherite_scrap" }
+			icon: { count: 1, id: "minecraft:obsidian" }
+			id: "4F029FC842D08A27"
+			rewards: [
+				{ id: "0FEFB71A9B853D3B", type: "command", command: "/system reward @p 50", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+				{ id: "50976FAC2712CBC4", type: "item", item: { count: 1, id: "solo_leveling:skill_rune" } }
+			]
+			tasks: [
+				{ id: "0647B427B558F9A4", type: "advancement", advancement: "solo_leveling:milestone/sealed_5", criterion: "", icon: { count: 1, id: "minecraft:obsidian" } }
+			]
+			x: 7.5d
+			y: 0.0d
+		}
+		{
+			icon: { count: 1, id: "minecraft:wither_skeleton_skull" }
+			id: "4D9F9EA91D099966"
+			rewards: [
+				{ id: "3531B931CCDE27F4", type: "command", command: "/system reward @p 10", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
+			tasks: [
+				{ id: "3C06E27E1AE55448", type: "advancement", advancement: "solo_leveling:milestone/raid_cleared", criterion: "", icon: { count: 1, id: "minecraft:wither_skeleton_skull" } }
+			]
+			x: 0.0d
+			y: 2.5d
+		}
+		{
+			dependencies: ["4D9F9EA91D099966" ]
+			icon: { count: 1, id: "minecraft:iron_sword" }
+			id: "37B46BC42153DECE"
+			rewards: [
+				{ id: "3E30503E1A0C737D", type: "command", command: "/system reward @p 25", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
+			tasks: [
+				{ id: "128F42AE4544BADA", type: "advancement", advancement: "solo_leveling:milestone/raids_10", criterion: "", icon: { count: 1, id: "minecraft:iron_sword" } }
+			]
+			x: 2.5d
+			y: 2.5d
+		}
+		{
+			dependencies: ["37B46BC42153DECE" ]
+			icon: { count: 1, id: "minecraft:netherite_sword" }
+			id: "613940071DD76869"
+			optional: true
+			rewards: [
+				{ id: "0D220567E81543C0", type: "command", command: "/system reward @p 50", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+				{ id: "51B8116CCB4CEFF4", type: "item", item: { count: 2, id: "solo_leveling:reward_box" } }
+			]
+			tasks: [
+				{ id: "67CA3A2F5ECEAA47", type: "advancement", advancement: "solo_leveling:milestone/raids_50", criterion: "", icon: { count: 1, id: "minecraft:netherite_sword" } }
+			]
+			x: 5.0d
+			y: 2.5d
+		}
+		{
+			icon: { count: 1, id: "minecraft:spectral_arrow" }
+			id: "1EEAC6A2F062C849"
+			rewards: [
+				{ id: "355620B358FB7EC5", type: "command", command: "/system reward @p 25", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
+			tasks: [
+				{ id: "4A514299B56D81D1", type: "advancement", advancement: "solo_leveling:milestone/hunts_10", criterion: "", icon: { count: 1, id: "minecraft:spectral_arrow" } }
+			]
+			x: 7.5d
+			y: 2.5d
+		}
+		{
+			icon: { count: 1, id: "minecraft:lapis_lazuli" }
+			id: "2BE5D07BC3B8EDA7"
+			rewards: [
+				{ id: "69C7010444C185DE", type: "command", command: "/system reward @p 20", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
+			tasks: [
+				{ id: "3BDB520BF33F5E98", type: "advancement", advancement: "solo_leveling:milestone/rank_c", criterion: "", icon: { count: 1, id: "minecraft:lapis_lazuli" } }
+			]
+			x: 0.0d
+			y: 5.0d
+		}
+		{
+			dependencies: ["2BE5D07BC3B8EDA7" ]
+			icon: { count: 1, id: "minecraft:amethyst_shard" }
 			id: "6B3E17E9EE7C347C"
 			rewards: [
-				{ id: "0C728EBB855C17E8", type: "item", item: { count: 1, id: "solo_leveling:skill_rune" } }
-				{ id: "4D1A474D2153F4D7", type: "item", item: { count: 2, id: "solo_leveling:reward_box" } }
-				{ id: "0B231D9549DB7950", type: "command", command: "/system xp @p 5000", elevate_perms: true, silent: true, title: "+5000 hunter XP", icon: { count: 1, id: "minecraft:experience_bottle" } }
+				{ id: "0C728EBB855C17E8", type: "command", command: "/system reward @p 30", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+				{ id: "4D1A474D2153F4D7", type: "item", item: { count: 1, id: "solo_leveling:reward_box" } }
 			]
-			subtitle: "Reach B rank"
 			tasks: [
-				{ id: "40DCA915500FED8F", type: "advancement", advancement: "solo_leveling:milestone/rank_b", criterion: "", icon: { count: 1, id: "minecraft:netherite_scrap" } }
+				{ id: "40DCA915500FED8F", type: "advancement", advancement: "solo_leveling:milestone/rank_b", criterion: "", icon: { count: 1, id: "minecraft:amethyst_shard" } }
 			]
-			title: "B-Rank Hunter"
-			x: 3.5d
-			y: 1.75d
+			x: 2.5d
+			y: 5.0d
+		}
+		{
+			dependencies: ["6B3E17E9EE7C347C" ]
+			icon: { count: 1, id: "minecraft:nether_star" }
+			id: "07CADA9DD3D0F399"
+			rewards: [
+				{ id: "1B557FBC08A381FB", type: "command", command: "/system reward @p 50", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+				{ id: "5BFD384EACEF20C0", type: "item", item: { count: 2, id: "solo_leveling:skill_rune" } }
+			]
+			tasks: [
+				{ id: "1C4A7E999F9EFC37", type: "advancement", advancement: "solo_leveling:milestone/rank_s", criterion: "", icon: { count: 1, id: "minecraft:nether_star" } }
+			]
+			x: 5.0d
+			y: 5.0d
+		}
+		{
+			icon: { count: 1, id: "minecraft:player_head" }
+			id: "122450836F42BC30"
+			optional: true
+			rewards: [
+				{ id: "78547D356B3E8886", type: "command", command: "/system reward @p 10", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
+			tasks: [
+				{ id: "249AAA6783F21364", type: "advancement", advancement: "solo_leveling:milestone/party_joined", criterion: "", icon: { count: 1, id: "minecraft:player_head" } }
+			]
+			x: 7.5d
+			y: 5.0d
 		}
 	]
-	subtitle: ["Hunts, gates, raids and the rank trials."]
-	title: "Gates and Raids"
 }

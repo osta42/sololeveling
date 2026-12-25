@@ -1,5 +1,7 @@
 # Names for camps and raids: proposal for the owner
 
+**The camps got other names on 2026-12-24, see `docs/STORY.md`; the camp list below is history. The raid names are still only a proposal.**
+
 Status: **proposal, nothing built.** The owner picked "proper names, list first" on 2026-12-21 (QC report H6).
 Today a camp is named from its id ("Pass Frost Edge Camp") and a raid from its structure id ("Ati Stoneworks").
 Change any name here; the build follows this file once the owner says yes.
