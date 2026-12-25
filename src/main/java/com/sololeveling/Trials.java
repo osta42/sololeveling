@@ -42,7 +42,12 @@ public final class Trials {
    public static final int TIME_LIMIT = 20 * 60 * 4;
    public static final int RETRY_TICKS = 20 * 60;
    public static final double LEASH = 40.0;
-   public static final int REWARD_POINTS = 5;
+
+   /** The stat points a trial passed gives: a whole level's (owner, 2026-12-24), 7 at level 10 and 30 at 100. */
+   public static int rewardPoints(int level) {
+      return Sys.pointsFor(level);
+   }
+
    private static final String TAG = "sl_trial";
 
    private static final class Trial {
@@ -266,13 +271,14 @@ public final class Trials {
       clear(trial);
       data.num("rank", trial.rank.ordinal());
       data.num("rank.set", 1);
-      data.points += REWARD_POINTS;
+      int points = rewardPoints(data.level);
+      data.points += points;
       player.setHealth(player.getMaxHealth());
       data.mana = Sys.maxMana(data);
       player.syncData(SoloLeveling.DATA);
       // others nearby hear the rank won; the hunter hears the System's own cue on their screen
       player.level().playSound(player, player.getX(), player.getY(), player.getZ(), SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 1.0F, 1.4F);
-      PacketDistributor.sendToPlayer(player, new Net.SystemMessage(Net.SystemMessage.RANK_UP, trial.rank.ordinal(), REWARD_POINTS));
+      PacketDistributor.sendToPlayer(player, new Net.SystemMessage(Net.SystemMessage.RANK_UP, trial.rank.ordinal(), points));
       Fx.ascend(player, trial.rank.color & 0xFFFFFF, Fx.Rise.RANK);
    }
 

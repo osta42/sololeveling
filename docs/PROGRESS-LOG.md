@@ -5,6 +5,9 @@ Newest entry first. One entry per clean-up or milestone: what was true on GitHub
 ## 2026-12-24, night: T5 read
 All 158 Citadel chests pass in the whole pack (on 2.46.0). Hollow Crown called itself 0.16.1 in the game; its `neoforge.mods.toml` now says 0.17.1.
 
+## 2026-12-24, night: stat points from quests and trials (Solo Leveling 2.58.0, branch claude/player-update)
+A daily quest gives a third of a level's points, a trial a whole level's. Compiled only.
+
 ## 2026-12-24, night: armour against the Citadel (Solo Leveling 2.57.0, branch claude/player-update)
 Armour and Protection stop at most 70, 80 or 90% of a Citadel or descent blow by the armour's grade. Kept off `claude/floor-plans` until the test queue is done. Compiled only.
 

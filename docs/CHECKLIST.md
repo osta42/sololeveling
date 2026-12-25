@@ -169,17 +169,20 @@ The owner: "I think that the descent and citadel for the timing being can be cal
 - **No new code is pushed while the queue runs,** so the testing PC stays on 2.56.0.
 - [ ] **P1. Armour against the Citadel and the descent** (owner, 2026-12-24: "Let's do that"). Built as Solo Leveling 2.57.0 on `claude/player-update`, end of `docs/GEAR.md`. Compiled only.
 
+- [ ] **P2. Stat points from daily quests and trials grow with the level** (owner, 2026-12-24: "Yes, scale daily quests and trials like that"). Built as Solo Leveling 2.58.0 on `claude/player-update`; `DESIGN.md`, stat points. Compiled only.
+
 **Everything in the update** (owner: "all features now will be listed into one big update the finalize the player"). In the pack today: Solo Leveling 2.42.1, Hollow Crown 0.16.1.
 
 | Part | What | Where |
 |---|---|---|
 | The hunter | Stats to 100, all five full by level 120, much more health and damage, no walking speed, health back while fed | O10, O12 |
 | | Armour stops at most 70, 80 or 90% of a Citadel or descent blow | P1 |
+| | Daily quests give a third of a level's stat points, trials a whole level's | P2 |
 | Farming | 100 ores a level, all work pays at any level, limits for farming, smelting and the rest | O16 |
 | | Refining to A and S; Reward Boxes that grow with the hunter | O16, O7 |
 | The Citadel (locked) | Bosses 21,000 to 25,000 health, least blow 50, 158 chests, damage limit 1,250 | O2, O8, O13, O15 |
 | The descent (locked) | Floors that follow the hunter, a chest a floor, bosses above Maledictus, floors 11 and 15 see farther, the fog wall | O3, O4, O6, O9, O11, O14 |
 
-Still needs the owner's word: stat points from daily quests and trials (offered: 10 and 30 at level 100 instead of a fixed number). For later, not in this update: half pay for replayed floors, a name for the descent, floor 14's missing hint, floors 9 and 14 dark with shaders (O5).
+The list is closed: nothing waits on the owner's word but the install. For later, not in this update: half pay for replayed floors, a name for the descent, floor 14's missing hint, floors 9 and 14 dark with shaders (O5).
 
 **Order:** the queue ends on 2.56.0 (`claude/floor-plans`); its faults are mended here; this branch goes into `claude/floor-plans` and gets one last test; the owner says yes; one install with a backup, both mods and `pack/config` together.

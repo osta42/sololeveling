@@ -296,9 +296,11 @@ public final class SelfTest {
       Quests.onDeath(new net.neoforged.neoforge.event.entity.living.LivingDeathEvent(player, level.damageSources().generic()));
       this.check("dying starts Endure over", Quests.progress(data, Quests.Task.ENDURE) == 0 && Quests.done(data, Quests.Task.RUN));
       Quests.advance(player, Quests.Task.ENDURE, 30);
-      int points = data.points;
+      int points = data.points, questPoints = Quests.rewardPoints(data.level);
+      this.check("a daily quest gives a third of a level's stat points and never under 3, a trial a whole level's", Quests.rewardPoints(1) == 3 && Quests.rewardPoints(27) == 4 && Quests.rewardPoints(100) == 10
+         && Trials.rewardPoints(10) == 7 && Trials.rewardPoints(100) == 30);
       this.check("a finished quest can be claimed", Quests.allDone(data) && Quests.claim(player));
-      this.check("the claim pays points and a box", data.points == points + Quests.REWARD_POINTS && Quests.claimed(data)
+      this.check("the claim pays points and a box", data.points == points + questPoints && Quests.claimed(data)
          && player.getInventory().countItem(ModItems.REWARD_BOX.get()) == 1);
       this.check("only once", !Quests.claim(player) && Quests.streak(data) == 1);
       Quests.refresh(player, 1000L);

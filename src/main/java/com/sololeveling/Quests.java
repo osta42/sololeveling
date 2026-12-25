@@ -16,7 +16,13 @@ import net.neoforged.neoforge.network.PacketDistributor;
  * the hunter claim stat points, a full recovery, XP and a Reward Box. Days claimed in a row are counted as a streak.
  */
 public final class Quests {
-   public static final int REWARD_POINTS = 3;
+   /** The least stat points a daily quest gives. */
+   public static final int LEAST_POINTS = 3;
+
+   /** A third of what the hunter's level gives (owner, 2026-12-24: "Yes, scale daily quests and trials like that"): 3 up to level 23, 10 at 100. */
+   public static int rewardPoints(int level) {
+      return Math.max(LEAST_POINTS, Math.round(Sys.pointsFor(level) / 3.0F));
+   }
 
    public enum Task {
       /** Hostile creatures killed. */
@@ -129,14 +135,15 @@ public final class Quests {
       data.num("quest.claimed", 1);
       data.num("quest.streak", data.time("quest.claimed_day") == day - 1L ? streak(data) + 1 : 1);
       data.time("quest.claimed_day", day);
-      data.points += REWARD_POINTS;
+      int points = rewardPoints(data.level);
+      data.points += points;
       long xp = rewardXp(data);
       Sys.addXp(player, xp);
       player.setHealth(player.getMaxHealth());
       data.mana = Sys.maxMana(data);
       player.getInventory().placeItemBackInInventory(new ItemStack(ModItems.REWARD_BOX.get()));
       player.syncData(SoloLeveling.DATA);
-      PacketDistributor.sendToPlayer(player, new Net.SystemMessage(Net.SystemMessage.QUEST_CLAIMED, REWARD_POINTS, (int)xp));
+      PacketDistributor.sendToPlayer(player, new Net.SystemMessage(Net.SystemMessage.QUEST_CLAIMED, points, (int)xp));
       return true;
    }
 

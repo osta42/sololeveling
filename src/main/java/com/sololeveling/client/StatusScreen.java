@@ -857,7 +857,7 @@ public class StatusScreen extends Screen {
       Ui.divider(g, x + PAD, right, ry);
       Component reward = Component.translatable("gui.solo_leveling.quest.reward");
       Ui.text(g, this.font, reward, x + PAD, ry + 6, Ui.CYAN);
-      Ui.text(g, this.font, Component.translatable("gui.solo_leveling.quest.reward.all", Quests.REWARD_POINTS, Quests.rewardXp(data)), x + PAD + this.font.width(reward) + 8, ry + 6,
+      Ui.text(g, this.font, Component.translatable("gui.solo_leveling.quest.reward.all", Quests.rewardPoints(data.level), Quests.rewardXp(data)), x + PAD + this.font.width(reward) + 8, ry + 6,
          Ui.TEXT);
       boolean claimed = Quests.claimed(data);
       boolean ready = Quests.allDone(data) && !claimed;
