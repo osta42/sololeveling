@@ -3,6 +3,8 @@
 Newest entry first. One entry per clean-up or milestone: what was true on GitHub at that moment. The running state is in HANDOFF.md; this file is the history.
 
 ## 2026-12-25: only the System's boss bar (Solo Leveling 2.69.3)
+Installed in the owner's pack 13:38, not run in a game before. The testing PC found the same cause by itself (T26 on 2.69.2); an Aptrgangr placed by hand has no bar because only the castle's own get one with their level.
+
 Owner: "disable the mod boss bar and only use the system boss bar". The entry of 2026-12-19 was wrong: Legendary Monsters and Mowzie's Mobs listen at HIGHEST too, are registered earlier, and drew their own bar. So the Paladin showed his mod's bar and ours, and 2.69.1/2.69.2 would have taken ours away. `ClientHooksMixin` now draws the System's bar before the event goes out. Threateningly Mobs' two pictures are switched off (`SaintBarMixin`) and its two bosses get a real bar. Compiled only; tests ended by the owner.
 
 ## 2026-12-25: T25 not passed, mended (Solo Leveling 2.69.2)
