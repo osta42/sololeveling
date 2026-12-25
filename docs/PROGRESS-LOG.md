@@ -5,6 +5,9 @@ Newest entry first. One entry per clean-up or milestone: what was true on GitHub
 ## 2026-12-24, night: T5 read
 All 158 Citadel chests pass in the whole pack (on 2.46.0). Hollow Crown called itself 0.16.1 in the game; its `neoforge.mods.toml` now says 0.17.1.
 
+## 2026-12-24, night: the End at level 50, enderman farms (Solo Leveling 2.62.0)
+Checklist P10, end of DESIGN.md. Compiled only.
+
 ## 2026-12-24, night: dungeons and sealed gates 15% more common (Solo Leveling 2.61.0 and pack config)
 Gates: new odds in `SealedGates`, checklist P9, compiled only. Dungeons: `pack/config/sparsestructures.json5` from `tools/DungeonRate.java`; checklist P8. Not tried in the game.
 

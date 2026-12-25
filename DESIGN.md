@@ -218,6 +218,14 @@ The owner: "Let's make monsters scale but coordinate regions and the players sta
 | Crownlands, inside the fog | 3,000 to 1,000 | 85 to 95 |
 | Spire Grounds | 1,000 to 0 | 95 to 100 |
 
-- An ordinary monster's level comes from the land alone, still rolled from 80% to 140% of it with a rare surge; the Nether counts blocks eightfold and adds 8. The End has no regions, so there it still follows the hunter.
+- An ordinary monster's level comes from the land alone, still rolled from 80% to 140% of it with a rare surge; the Nether counts blocks eightfold and adds 8. The End is level 50 everywhere (2.62.0, below).
 - Found dungeons and sealed gates already followed the land and move with it. **Still following the hunter:** timed gates and hunts, which come to the hunter (otherwise a high level would have nothing to fight at home), and the Citadel and the descent past their own levels (locked by the owner the same day).
 - Monsters already in a world keep their level. It needs a new world to start 30,000 out.
+
+## The End is level 50, and an enderman farm works (2026-12-24, Solo Leveling 2.62.0)
+The owner: "make sure no other modded mobs are spawning there", "like smaller mobs, some things like the dragon from saints dragons and those won't affect the farm", "just need to ensure if an enderman farm is built nothing is affected".
+- Monsters in the End are level 50 (rolled 40 to 70, bosses 58 before the roll), whatever the hunter's level; it was the hunter's plus 15. The door to the End still opens at level 60.
+- `EndSpawns`: small creatures of other mods do not spawn in the open there (Behender, Ender Dragon Girl, Chorusling in today's pack); anything 1.5 wide or 3.5 tall and all of Saint's Dragons still do. Structures, spawners and summons are left alone.
+- In the game's own End biomes endermen are the only small ones: Stellarity's zombies are out of the barrens, and its limit on endermen standing close together is lifted. Stellarity's own biomes keep their creatures.
+- A fall takes the same share of an enderman's health at any level, so the usual drop still leaves one blow's worth.
+- Left as they are: Stellarity's drops (in the End pearls are rarer than in the plain game, with eyes, flesh and chorus things beside them), and the System's XP, which pays 15 kills in a chunk every five minutes. Green XP has no limit.

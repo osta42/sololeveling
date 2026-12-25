@@ -61,6 +61,8 @@ public final class Mobs {
       net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.ENCHANTMENT, ResourceLocation.fromNamespaceAndPath(SoloLeveling.MODID, "guardbreaker"));
    /** Creatures can far outlevel hunters, who stop at {@link Sys#MAX_LEVEL}. */
    public static final int MAX_LEVEL = 999;
+   /** The End's level, whatever the hunter's (owner, 2026-12-24), so that a farm there stays quick for strong hunters. */
+   public static final int END_LEVEL = 50;
    /** A rolled level lands between these shares of the level its place calls for. */
    public static final float ROLL_LOW = 0.8F;
    public static final float ROLL_HIGH = 1.4F;
@@ -98,12 +100,12 @@ public final class Mobs {
    /**
     * The level a creature spawning here gets, before the random spread. The land has a level of its own, set by how far
     * it is from the centre (see Rings), and the hunter's level changes nothing (owner, 2026-12-24: "Let's make monsters
-    * scale but coordinate regions"). A negative distance means the land has no level (the End, or the rings switched
-    * off): only there it is the nearest hunter's.
+    * scale but coordinate regions"). The End is level END_LEVEL everywhere. A negative distance means
+    * the land has no level (the rings switched off): only there it is the nearest hunter's.
     */
    static int levelFor(int nearestPlayerLevel, double distanceFromCentre, boolean nether, boolean end, Events.Category category) {
-      int land = end || distanceFromCentre < 0.0 ? 0 : Rings.zoneLevel(distanceFromCentre);
-      int zone = end ? 15 : nether ? 8 : 0;
+      int land = end ? END_LEVEL : distanceFromCentre < 0.0 ? 0 : Rings.zoneLevel(distanceFromCentre);
+      int zone = nether && !end ? 8 : 0;
       int bonus = category == Events.Category.BOSS ? 8 : category == Events.Category.ELITE ? 3 : 0;
       return Math.clamp((land > 0 ? land : nearestPlayerLevel) + zone + bonus, 1, MAX_LEVEL);
    }

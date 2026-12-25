@@ -391,8 +391,14 @@ public final class SelfTest {
       this.check("enemies have the land's level whatever the hunter's; only land without one follows the hunter", Mobs.levelFor(50, 30000.0, false, false, Events.Category.MONSTER) == 1
          && Mobs.levelFor(200, 26000.0, false, false, Events.Category.MONSTER) == 13 && Mobs.levelFor(50, -1.0, false, false, Events.Category.MONSTER) == 50);
       this.check("the land nearer the centre, the End and bosses run higher", Mobs.levelFor(5, 9000.0, false, false, Events.Category.MONSTER) == 66
-         && Mobs.levelFor(50, 0.0, false, true, Events.Category.BOSS) == 73 && Mobs.levelFor(100, 30000.0, true, false, Events.Category.ELITE) == 12
+         && Mobs.levelFor(200, 0.0, false, true, Events.Category.BOSS) == 58 && Mobs.levelFor(200, -1.0, false, true, Events.Category.MONSTER) == 50 && Mobs.levelFor(100, 30000.0, true, false, Events.Category.ELITE) == 12
          && Mobs.levelFor(1, 0.0, false, false, Events.Category.MONSTER) == 100);
+      var small = net.minecraft.resources.ResourceLocation.parse("grimoireofgaia:behender");
+      this.check("in the open End small creatures of other mods stay out, dragons and endermen do not", !EndSpawns.allowed(small, false, 0.9F, 2.0F, true)
+         && !EndSpawns.allowed(small, false, 0.9F, 2.0F, false) && EndSpawns.allowed(small, false, 3.0F, 3.0F, true) && EndSpawns.allowed(net.minecraft.world.entity.EntityType.ENDERMAN, true)
+         && !EndSpawns.allowed(net.minecraft.world.entity.EntityType.ZOMBIE, true) && EndSpawns.allowed(net.minecraft.world.entity.EntityType.ZOMBIE, false));
+      this.check("a farm's drop leaves an enderman of any level a fortieth of its health", EndSpawns.fall(39.0F, 0) == 39.0F && EndSpawns.fall(39.0F, 1) == 39.0F
+         && Math.abs(EndSpawns.fall(39.0F, 55) / (40.0 * Mobs.healthFactor(55, false)) - 39.0 / 40.0) < 1.0E-5);
       var zombie = net.minecraft.world.entity.EntityType.ZOMBIE.create(level);
       zombie.moveTo(player.getX() + 2.0, player.getY(), player.getZ(), 0.0F, 0.0F);
       double health = zombie.getMaxHealth();

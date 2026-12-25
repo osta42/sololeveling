@@ -1,0 +1,5 @@
+{
+  "type": "neoforge:remove_spawn_costs",
+  "biomes": ["minecraft:the_end", "minecraft:end_barrens", "minecraft:end_midlands", "minecraft:end_highlands", "minecraft:small_end_islands"],
+  "entity_types": "minecraft:enderman"
+}
