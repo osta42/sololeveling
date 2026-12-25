@@ -1,0 +1,448 @@
+package com.hollowcrown;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.Screenshot;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.Difficulty;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.ModList;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
+
+/** The testing PC's own run for T24. Not part of the mod: copied in for one run and taken out again. */
+@EventBusSubscriber(modid = HollowCrown.MODID, value = Dist.CLIENT)
+public final class T24Trial {
+   private static final String[] BOSSES = {"legendary_monsters:posessed_paladin", "legendary_monsters:cloud_golem", "legendary_monsters:the_obliterator"};
+   private static final int BLOWS = 120, EVERY = 10;
+   private static final int PX = 0, PY = 250, PZ = 330;
+   private static int at = -1, part, t;
+   private static LivingEntity boss;
+   private static boolean striking;
+   // one set of blows
+   private static int blows, taken, refused, refusedButHurt, disagree;
+   private static float said, lostByBlows, lostBetween, gained, worst, firstPre, last;
+   private static float event, pre;
+   private static final float[] SECONDS = new float[70];
+   private static final Map<String, Integer> WHY = new TreeMap<>();
+   // the death
+   private static int deaths, drops, dropCalls, diedAt, startedAt;
+   private static final Map<String, Integer> LOOT = new TreeMap<>();
+   private static String phases = "";
+   // the client's side
+   private static volatile Vec3 look;
+   private static volatile int watch = -1;
+   private static volatile float clientHealth = -1, clientLowest = Float.MAX_VALUE;
+   private static final Map<String, Float> BARS = new java.util.concurrent.ConcurrentHashMap<>();
+
+   private static void log(String s, Object... a) {
+      HollowCrown.LOG.info("[t24] " + String.format(java.util.Locale.ROOT, s, a));
+   }
+
+   private static void shoot(String what) {
+      Minecraft mc = Minecraft.getInstance();
+      mc.execute(() -> Screenshot.grab(mc.gameDirectory, "t24-" + what + ".png", mc.getMainRenderTarget(), msg -> {
+      }));
+   }
+
+   private static String shortName() {
+      return BOSSES[at].substring(BOSSES[at].indexOf(':') + 1);
+   }
+
+   @SubscribeEvent(priority = EventPriority.LOWEST)
+   public static void client(ClientTickEvent.Post e) {
+      Minecraft mc = Minecraft.getInstance();
+      if (mc.player == null || mc.level == null || at < 0) {
+         return;
+      }
+      mc.options.hideGui = false;
+      Vec3 to = look;
+      if (to != null) {
+         Vec3 d = to.subtract(mc.player.getEyePosition());
+         mc.player.setYRot((float) Math.toDegrees(Math.atan2(-d.x, d.z)));
+         mc.player.setXRot((float) -Math.toDegrees(Math.atan2(d.y, d.horizontalDistance())));
+         mc.player.yRotO = mc.player.getYRot();
+         mc.player.xRotO = mc.player.getXRot();
+      }
+      int id = watch;
+      if (id >= 0 && mc.level.getEntity(id) instanceof LivingEntity there) {
+         clientHealth = there.getHealth();
+         clientLowest = Math.min(clientLowest, clientHealth);
+      }
+      try {
+         var field = net.minecraft.client.gui.components.BossHealthOverlay.class.getDeclaredField("events");
+         field.setAccessible(true);
+         for (Object bar : ((Map<?, ?>) field.get(mc.gui.getBossOverlay())).values()) {
+            var b = (net.minecraft.world.BossEvent) bar;
+            BARS.put(b.getName().getString(), b.getProgress());
+         }
+      } catch (ReflectiveOperationException x) {
+         BARS.put("no field: " + x, -1F);
+      }
+   }
+
+   @SubscribeEvent(priority = EventPriority.HIGHEST)
+   public static void incoming(LivingIncomingDamageEvent e) {
+      if (at >= 0 && e.getEntity() instanceof ServerPlayer) {
+         e.setCanceled(true);
+      }
+   }
+
+   @SubscribeEvent(priority = EventPriority.HIGHEST)
+   public static void before(LivingDamageEvent.Pre e) {
+      if (striking && e.getEntity() == boss) {
+         pre += e.getNewDamage();
+      }
+   }
+
+   @SubscribeEvent(priority = EventPriority.LOWEST)
+   public static void after(LivingDamageEvent.Post e) {
+      if (striking && e.getEntity() == boss) {
+         event += e.getNewDamage();
+      }
+   }
+
+   @SubscribeEvent(priority = EventPriority.LOWEST)
+   public static void death(LivingDeathEvent e) {
+      if (boss != null && e.getEntity() == boss) {
+         deaths++;
+         diedAt = t;
+         log("%s: death event %d at %.1f s, by %s", shortName(), deaths, (t - startedAt) / 20.0, e.getSource().getMsgId());
+      }
+   }
+
+   @SubscribeEvent(priority = EventPriority.LOWEST)
+   public static void drops(LivingDropsEvent e) {
+      if (boss != null && e.getEntity() == boss) {
+         dropCalls++;
+         drops += e.getDrops().size();
+      }
+   }
+
+   @SubscribeEvent(priority = EventPriority.LOWEST)
+   public static void join(EntityJoinLevelEvent e) {
+      if (at >= 0 && part > 0 && !e.getLevel().isClientSide() && e.getEntity() instanceof ItemEntity item) {
+         LOOT.merge(BuiltInRegistries.ITEM.getKey(item.getItem().getItem()).toString(), item.getItem().getCount(), Integer::sum);
+      }
+   }
+
+   private static String version(String mod) {
+      return ModList.get().getModContainerById(mod).map(c -> c.getModInfo().getVersion().toString()).orElse("not there");
+   }
+
+   private static int read(String method) {
+      try {
+         return (Integer) boss.getClass().getMethod(method).invoke(boss);
+      } catch (ReflectiveOperationException e) {
+         return -99;
+      }
+   }
+
+   private static void nextPart() {
+      if (boss != null && !boss.isRemoved()) {
+         boss.discard();
+      }
+      boss = null;
+      watch = -1;
+      look = null;
+      t = 0;
+      if (++part == 3) {
+         part = 0;
+         at++;
+      }
+   }
+
+   @SubscribeEvent
+   public static void tick(ServerTickEvent.Post e) {
+      MinecraftServer server = e.getServer();
+      if (server.getPlayerList().getPlayers().isEmpty() || !Boolean.getBoolean("hollowcrown.shots")) {
+         return;
+      }
+      ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+      t++;
+      try {
+         if (at < 0) {
+            if (t > 400) {
+               server.setDifficulty(Difficulty.NORMAL, true);
+               server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withEntity(player), "system level @s 100");
+               log("solo_leveling %s, hollow_crown %s, legendary_monsters %s", version("solo_leveling"), version("hollow_crown"), version("legendary_monsters"));
+               at = 0;
+               t = 0;
+            }
+         } else if (at < BOSSES.length) {
+            if (stage(server.overworld(), player)) {
+               switch (part) {
+                  case 0 -> limit(player);
+                  case 1 -> own(player);
+                  default -> kill(player);
+               }
+            }
+         } else if (t == 40) {
+            log("DONE");
+            Minecraft mc = Minecraft.getInstance();
+            mc.execute(mc::stop);
+         }
+      } catch (Throwable x) {
+         HollowCrown.LOG.error("[t24] FAIL in boss " + at + " part " + part + " at " + t, x);
+         nextPart();
+      }
+   }
+
+   /** The platform, a fresh boss that has its level, and both kept within reach. */
+   private static boolean stage(ServerLevel level, ServerPlayer player) {
+      if (t == 1) {
+         for (ItemEntity item : level.getEntitiesOfClass(ItemEntity.class, player.getBoundingBox().inflate(60))) {
+            item.discard();
+         }
+         if (part == 0) {
+            for (int x = -24; x <= 24; x++) {
+               for (int z = -24; z <= 24; z++) {
+                  level.setBlock(new BlockPos(PX + x, PY - 1, PZ + z), Blocks.OBSIDIAN.defaultBlockState(), 2);
+                  for (int y = 0; y < 14; y++) {
+                     level.setBlock(new BlockPos(PX + x, PY + y, PZ + z), Blocks.AIR.defaultBlockState(), 2);
+                  }
+               }
+            }
+         }
+         player.setGameMode(GameType.SURVIVAL);
+         player.teleportTo(level, PX + 0.5, PY, PZ + 6.5, Set.of(), 180, 0);
+         clear();
+         deaths = drops = dropCalls = diedAt = 0;
+         LOOT.clear();
+         phases = "";
+      }
+      if (t < 60) {
+         return false;
+      }
+      if (t == 60) {
+         Entity made = BuiltInRegistries.ENTITY_TYPE.get(ResourceLocation.parse(BOSSES[at])).create(level);
+         made.moveTo(PX + 0.5, PY, PZ + 0.5, 0, 0);
+         boss = (LivingEntity) made;
+         BARS.clear();
+         clientHealth = -1;
+         clientLowest = Float.MAX_VALUE;
+         boolean added = level.addFreshEntity(made);
+         watch = made.getId();
+         log("== %s part %d: added %s, own health %.0f", BOSSES[at], part + 1, added, boss.getMaxHealth());
+         return false;
+      }
+      if (boss.isRemoved()) {
+         return true;
+      }
+      look = boss.position().add(0, boss.getBbHeight() * 0.5, 0);
+      if (boss.isAlive()) {
+         if (boss instanceof Mob mob && t % 20 == 0) {
+            mob.setTarget(player);
+         }
+         if (Math.abs(boss.getX() - PX) > 18 || Math.abs(boss.getZ() - PZ) > 18 || boss.getY() < PY - 3) {
+            boss.teleportTo(PX + 0.5, PY, PZ + 0.5);
+         }
+         double reach = boss.getBbWidth() / 2 + 2.5;
+         if (player.distanceTo(boss) > reach + 2 || player.getY() < PY - 2) {
+            Vec3 to = new Vec3(PX + 0.5 - boss.getX(), 0, PZ + 0.5 - boss.getZ());
+            to = (to.lengthSqr() < 0.01 ? new Vec3(0, 0, 1) : to.normalize()).scale(reach);
+            player.teleportTo(level, boss.getX() + to.x, PY, boss.getZ() + to.z, Set.of(), player.getYRot(), player.getXRot());
+         }
+      }
+      return t > 160;
+   }
+
+   private static void clear() {
+      blows = taken = refused = refusedButHurt = disagree = 0;
+      said = lostByBlows = lostBetween = gained = worst = firstPre = 0;
+      java.util.Arrays.fill(SECONDS, 0);
+      WHY.clear();
+   }
+
+   /** One blow: what the event says beside what the health does, there and then. */
+   private static void strike(ServerPlayer player, float size, int since) {
+      float was = boss.getHealth();
+      int state = read("getAttackState"), phase = read("getPhase");
+      event = pre = 0;
+      striking = true;
+      boolean hit = boss.hurt(player.level().damageSources().playerAttack(player), size);
+      striking = false;
+      float now = boss.getHealth(), gone = was - now;
+      blows++;
+      if (hit) {
+         taken++;
+         said += event;
+         lostByBlows += gone;
+         float off = Math.abs(gone - Math.min(event, was));
+         worst = Math.max(worst, off);
+         if (off > 1) {
+            disagree++;
+         }
+         if (taken == 1) {
+            firstPre = pre;
+         }
+      } else {
+         refused++;
+         refusedButHurt += Math.abs(gone) > 0.01 ? 1 : 0;
+         WHY.merge("state " + state + (phase == -99 ? "" : " phase " + phase), 1, Integer::sum);
+      }
+      if (since >= 0 && since / 20 < SECONDS.length) {
+         SECONDS[since / 20] += gone;
+      }
+      if (blows <= 3 || hit && Math.abs(gone - Math.min(event, was)) > 1 && disagree < 6) {
+         log("blow %d of %.0f: taken %s; before the limit %.1f, event %.1f, health %.1f to %.1f = %.1f lost", blows, size, hit, pre, event, was, now, gone);
+      }
+      last = now;
+   }
+
+   private static void between() {
+      float now = boss.getHealth();
+      if (now < last) {
+         lostBetween += last - now;
+      } else {
+         gained += now - last;
+      }
+      last = now;
+   }
+
+   private static void result(String what, float seconds) {
+      log("RESULT %s %s: %d blows, %d taken, %d refused (%d of the refused cost health) %s; first blow before the limit %.0f; events say %.0f, blows cost %.0f = %.0f a second; %d blows where they differ by more than 1, worst %.2f; between the blows lost %.0f, gained %.0f; health left %.0f, on the client %.0f", shortName(), what, blows, taken, refused, refusedButHurt, WHY, firstPre, said, lostByBlows, lostByBlows / seconds, disagree, worst, lostBetween, gained, boss.getHealth(), clientHealth);
+   }
+
+   /** Parts 1, 3 and the healing: raised health. */
+   private static void limit(ServerPlayer player) {
+      if (boss.isRemoved()) {
+         throw new IllegalStateException("gone: " + boss.getRemovalReason());
+      }
+      int since = t - 200, small = since - BLOWS * EVERY - 40, heal = small - 240;
+      if (t == 170) {
+         var health = boss.getAttribute(Attributes.MAX_HEALTH);
+         log("health with its level %.0f, armour %d", boss.getMaxHealth(), boss.getArmorValue());
+         health.setBaseValue(health.getBaseValue() * Math.max(1, 400000 / boss.getMaxHealth()));
+         boss.setHealth(boss.getMaxHealth());
+         last = boss.getHealth();
+         log("health for the test %.0f of %.0f", last, boss.getMaxHealth());
+         return;
+      }
+      if (since < 0) {
+         return;
+      }
+      between();
+      if (since < BLOWS * EVERY && since % EVERY == 0) {
+         strike(player, 3000, since);
+      }
+      if (since == 600) {
+         shoot(shortName() + "-1-30s");
+      }
+      if (since == BLOWS * EVERY) {
+         result("120 of 3,000", 60);
+         StringBuilder each = new StringBuilder();
+         for (int i = 0; i < 60; i++) {
+            each.append(Math.round(SECONDS[i])).append(' ');
+         }
+         log("each second: %s", each);
+         clear();
+      }
+      if (small >= 0 && small < 200 && small % EVERY == 0) {
+         strike(player, 60, -1);
+      }
+      if (small == 200) {
+         result("20 of 60", 10);
+         clear();
+      }
+      if (heal == 0) {
+         float was = boss.getHealth();
+         boss.heal(5000);
+         log("RESULT %s heal: 5000 of healing, health %.0f to %.0f = %.0f more", shortName(), was, boss.getHealth(), boss.getHealth() - was);
+         last = boss.getHealth();
+      }
+      if (heal == 40) {
+         log("two seconds later: health %.0f, on the client %.0f", boss.getHealth(), clientHealth);
+         nextPart();
+      }
+   }
+
+   /** Part 2: its own health, till it dies. */
+   private static void own(ServerPlayer player) {
+      int since = t - 170;
+      if (since < 0) {
+         return;
+      }
+      if (since == 0) {
+         last = boss.getHealth();
+         startedAt = t;
+         log("own health with its level %.0f of %.0f", last, boss.getMaxHealth());
+      }
+      if (deaths == 0) {
+         between();
+         int phase = read("getPhase");
+         if (!phases.endsWith(" " + phase)) {
+            phases += String.format(java.util.Locale.ROOT, "; from %.1f s at %.0f health phase %d", since / 20.0, boss.getHealth(), phase);
+         }
+         if (since % EVERY == 0) {
+            strike(player, 3000, since);
+         }
+         if (deaths > 0) {
+            result("own health", Math.max(1, since) / 20F);
+            log("phases%s", phases);
+         } else if (since > 2400 || boss.isRemoved()) {
+            result("own health, DID NOT DIE", since / 20F);
+            nextPart();
+         }
+         return;
+      }
+      int dead = t - diedAt;
+      if (dead == 5 || dead == 20 || dead == 60 || dead == 100 || dead == 200) {
+         shoot(shortName() + "-2-dead-" + dead);
+      }
+      if (dead == 10) {
+         log("half a second after: health on the server %.1f, client %.1f (lowest %.1f); bars %s", boss.getHealth(), clientHealth, clientLowest, BARS);
+      }
+      if (dead == 15) { // a dead boss is struck once more: he must not die twice
+         boolean hit = boss.hurt(player.level().damageSources().playerAttack(player), 3000);
+         log("a blow on the dead one: taken %s, deaths %d", hit, deaths);
+      }
+      if (boss.isRemoved() && dead > 40 || dead > 500) {
+         log("RESULT %s death: %d death events, removed %s (%s) after %.1f s; drop events %d with %d stacks; items that came %s; lowest health on the client %.1f; bars %s", shortName(), deaths, boss.isRemoved(), boss.getRemovalReason(), dead / 20.0, dropCalls, drops, LOOT, clientLowest, BARS);
+         nextPart();
+      }
+   }
+
+   /** Part 5: /kill. */
+   private static void kill(ServerPlayer player) {
+      int since = t - 200;
+      if (since < 0) {
+         return;
+      }
+      if (deaths == 0 && since % 60 == 0 && since <= 300) {
+         float was = boss.getHealth();
+         int state = read("getAttackState");
+         startedAt = t;
+         player.server.getCommands().performPrefixedCommand(player.server.createCommandSourceStack(), "kill " + boss.getStringUUID());
+         log("RESULT %s /kill try %d: health %.0f to %.0f, attack state %d, deaths %d", shortName(), since / 60 + 1, was, boss.getHealth(), state, deaths);
+      }
+      if (deaths == 0 && since > 340 || boss.isRemoved() || deaths > 0 && t - diedAt > 400) {
+         log("RESULT %s /kill: deaths %d, removed %s, drop events %d, client's lowest %.1f", shortName(), deaths, boss.isRemoved(), dropCalls, clientLowest);
+         nextPart();
+      }
+   }
+}

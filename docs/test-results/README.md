@@ -22,6 +22,7 @@ Written by the testing PC on the branch `test-results` only (docs/TEST-PC.md). O
 ## Results
 | Date | Test | Commit | Result |
 |---|---|---|---|
+| 2026-12-25 | [T24, the three bosses really lose health](2026-12-25-t24-three-bosses-2.68.5.md) | 10421f5 | **PASSED**: 1,235 to 1,288 health a second, event and health agree on every blow, each dies once with animation and loot; self-test **813/0**. **Raise the version in `neoforge.mods.toml`: it still shows 2.68.4** |
 | 2026-12-25 | [T18, the pictures in the whole pack](2026-12-25-t18-pictures-2.68.4.md) | 1918928, 10421f5 | Good: quest book, hunter's pages, skill trees, land and camp names; the cyan picture is the Paladin's own cape seen from very near. **2.68.5 still shows as 2.68.4 in the mods list** |
 | 2026-12-24 | [T23 on the testing PC: bosses and the End](2026-12-24-t23-bosses-and-end-2.68.4.md) | 7a92a0f | **FAILED: Paladin, Cloud Golem and Obliterator still lose only 22 to 33 health a second** though the damage event says 1,290 (their own `addDamage` keeps the old limit); the End passes; self-test **813/0** |
 | 2026-12-24 | [T16, T18, T20 and T23, run on eddiespc](2026-12-24-t16-t18-t20-t23-eddiespc.md) | 6511acf, d405e9f, 7a92a0f | T16 and T20 passed; **T23's three bosses were wrongly called passed, see the line above**; the End passed; 2.68.4 self-test **813/0**; **T18: the 15 chapter pictures, a look at 4 screens and the names on the HUD and map are left, handed to the testing PC** |
