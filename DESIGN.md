@@ -32,6 +32,7 @@ One attachment on the player, kept through death: level (1–100), XP into the l
 ### Levels and XP
 - Stat points: 5 a level at first, one more every fourth level (11 at level 24, 30 at 100): 53 by level 9, 1,725 by 100, 2,250 by 117 (`Sys.pointsAt`).
 - Stat points besides levels (2.58.0, owner, 2026-12-24: "Yes, scale daily quests and trials like that"): a daily quest gives a third of a level's points, 3 up to level 23 and 10 at 100; a rank trial a whole level's, 7 at level 10 and 25 at 80 (they were 3 and 5).
+- **No cap past 100 (2.59.0, owner, 2026-12-24: "should we just uncap it like the anime does it", "Add to list").** Past 100 a rank gives half as much: +2.5% damage or spell power, +2 health, +4 mana. The price keeps rising by 1 every 25 ranks (7 from 101 to 125). Speed, dodging, crits, toughness and the other small bonuses stop at 100, so Agility, which has nothing else, stays capped there. `/system respec` now gives back points from quests and trials too; before it kept only the levels'.
 - XP to finish level L: `100 + 20 * min(L, 50)^1.5 + 60 * max(L - 50, 0)`. About 580,000 XP to level 100, and the per-level cost stops exploding after 50.
 - **Kills.** Category by entity tag: `solo_leveling:bosses`, `solo_leveling:elites`, `solo_leveling:monsters`. Any hostile mob (`Enemy`) that is in no tag still counts as a monster, so new mods never give zero.
   - Monster: `min(maxHealth, 100)`.

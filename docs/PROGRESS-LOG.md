@@ -5,6 +5,9 @@ Newest entry first. One entry per clean-up or milestone: what was true on GitHub
 ## 2026-12-24, night: T5 read
 All 158 Citadel chests pass in the whole pack (on 2.46.0). Hollow Crown called itself 0.16.1 in the game; its `neoforge.mods.toml` now says 0.17.1.
 
+## 2026-12-24, night: stats without a cap (Solo Leveling 2.59.0, branch claude/player-update)
+Ranks past 100 give half; Agility stays at 100; a refund keeps quest and trial points. Compiled only.
+
 ## 2026-12-24, night: stat points from quests and trials (Solo Leveling 2.58.0, branch claude/player-update)
 A daily quest gives a third of a level's points, a trial a whole level's. Compiled only.
 

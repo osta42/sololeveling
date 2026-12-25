@@ -231,7 +231,7 @@ public class StatusScreen extends Screen {
    }
 
    private static boolean canBuy(PlayerData data, Stat stat) {
-      return data.rank(stat) < Stat.MAX_RANK && data.points >= Stat.cost(data.rank(stat));
+      return data.rank(stat) < stat.limit() && data.points >= Stat.cost(data.rank(stat));
    }
 
    private void statusPage(GuiGraphics g, LocalPlayer player, PlayerData data, int x, int y) {
@@ -315,9 +315,11 @@ public class StatusScreen extends Screen {
          }
          g.fill(x + PAD, ry + 2, x + PAD + 2, ry + 11, stat.color);
          Ui.text(g, this.font, Component.translatable(stat.key()), x + PAD + 7, ry + 3, Ui.TEXT);
-         Ui.textRight(g, this.font, Component.literal(Integer.toString(value)), x + 150, ry + 3, value > 0 ? stat.color : Ui.TEXT);
-         Ui.text(g, this.font, Component.literal("/ " + Stat.MAX_RANK), x + 154, ry + 3, Ui.FAINT);
-         boolean atMax = value >= Stat.MAX_RANK;
+         Ui.textRight(g, this.font, Component.literal(Integer.toString(value)), x + 150, ry + 3, value > Stat.MAX_RANK ? Ui.GOLD : value > 0 ? stat.color : Ui.TEXT);
+         if (value <= Stat.MAX_RANK) {
+            Ui.text(g, this.font, Component.literal("/ " + Stat.MAX_RANK), x + 154, ry + 3, Ui.FAINT);
+         }
+         boolean atMax = value >= stat.limit();
          Component cost = atMax ? Component.translatable("gui.solo_leveling.max") : Component.translatable("gui.solo_leveling.cost", Stat.cost(value));
          Ui.textRight(g, this.font, cost, bx - 8, ry + 3, atMax ? Ui.GOLD : Ui.DIM);
          if (!atMax) {
@@ -332,7 +334,7 @@ public class StatusScreen extends Screen {
       // footer: points to spend, and either what the hovered stat does or how to spend faster
       Ui.text(g, this.font, Component.translatable("gui.solo_leveling.points"), x + PAD, fy + 9, Ui.TEXT);
       Ui.textRight(g, this.font, Component.literal(Integer.toString(data.points)), right, fy + 9, data.points > 0 ? Ui.CYAN : Ui.DIM);
-      Component hint = hover >= 0 ? Component.translatable(stats[hover].key() + ".desc") : Component.translatable("gui.solo_leveling.hint");
+      Component hint = hover >= 0 ? Component.translatable(stats[hover].key() + (data.rank(stats[hover]) >= Stat.MAX_RANK && stats[hover] != Stat.AGILITY ? ".desc.past" : ".desc")) : Component.translatable("gui.solo_leveling.hint");
       Ui.text(g, this.font, hint, x + PAD, fy + 21, hover >= 0 ? stats[hover].color : Ui.FAINT);
    }
 

@@ -265,7 +265,7 @@ public class SoloLeveling {
                }))))
             .then(Commands.literal("respec").then(Commands.argument("target", EntityArgument.player()).executes(c -> {
                ServerPlayer player = EntityArgument.getPlayer(c, "target");
-               Sys.respec(player);
+               Sys.refund(player);
                c.getSource().sendSuccess(() -> Component.translatable("command.solo_leveling.respec", player.getDisplayName()), true);
                return 1;
             })))

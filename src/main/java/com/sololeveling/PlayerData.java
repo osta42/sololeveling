@@ -65,7 +65,7 @@ public final class PlayerData {
       this.xp = Math.max(0L, xp);
       this.points = Math.max(0, points);
       for (int i = 0; i < this.stats.length && i < stats.size(); i++) {
-         this.stats[i] = Math.clamp(stats.get(i), 0, Stat.MAX_RANK);
+         this.stats[i] = Math.clamp(stats.get(i), 0, Stat.values()[i].limit());
       }
       this.mana = mana;
       this.migrated = migrated;

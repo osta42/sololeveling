@@ -185,7 +185,10 @@ public final class SelfTest {
       this.check("Agility gives no walking speed, and an old hunter loses what it gave", Math.abs(legs.getValue() - walk) < 1.0E-9 && Stat.AGILITY.bonuses.stream().noneMatch(b -> b.attribute().endsWith("movement_speed")));
       this.check("60 ranks of Perception and Intelligence give 300% too, speed far less", Stat.PERCEPTION.bonuses.stream().anyMatch(b -> Math.abs(Stat.PERCEPTION.given(b, 60) - 3.0) < 1.0E-9)
          && Stat.INTELLIGENCE.bonuses.stream().filter(b -> Math.abs(Stat.INTELLIGENCE.given(b, 60) - 3.0) < 1.0E-9).count() == 14 && Stat.AGILITY.bonuses.stream().noneMatch(b -> b.perRank() < 0.1 && Stat.AGILITY.given(b, 60) > 0.5));
-      this.check("a maxed stat takes no more", Sys.allocate(player, Stat.STRENGTH, 1) == 0);
+      this.check("past 100 a rank costs 7 and gives half: 110 Strength is +525%, 110 Vitality 330 health", Stat.cost(100) == 7 && Sys.allocate(player, Stat.STRENGTH, 10) == 10 && data.points == 1190
+         && Math.abs(player.getAttributeValue(Attributes.ATTACK_DAMAGE) - baseDamage * 6.25) < 1.0E-6 && Stat.health(110) == 330.0);
+      this.check("speed, dodging and the other small bonuses stop at 100, and so does Agility", Stat.AGILITY.limit() == 100
+         && Stat.STRENGTH.bonuses.stream().filter(b -> b.attribute().equals("critical_strike:damage")).allMatch(b -> Stat.STRENGTH.given(b, 200) == Stat.STRENGTH.given(b, 100)));
       Sys.allocate(player, Stat.INTELLIGENCE, 5);
       this.check("max mana counts level and Intelligence", Sys.maxMana(data) == 100.0F + 200.0F + 40.0F);
       this.check("spent points add up", Sys.spent(data) == 1725 - data.points);
@@ -193,6 +196,10 @@ public final class SelfTest {
       this.check("respec refunds everything", data.points == 1725 && data.rank(Stat.STRENGTH) == 0);
       this.check("respec removes the bonuses", Math.abs(player.getAttributeValue(Attributes.MAX_HEALTH) - baseHealth) < 1.0E-6
          && Math.abs(player.getAttributeValue(Attributes.ATTACK_DAMAGE) - baseDamage) < 1.0E-6);
+      data.points += 40;
+      Sys.allocate(player, Stat.VITALITY, 10);
+      Sys.refund(player);
+      this.check("a refund keeps the points quests and trials paid (" + data.points + ")", data.points == 1765 && Sys.spent(data) == 0);
       Sys.setLevel(player, 1);
       this.check("set level 1: 5 points", data.level == 1 && data.points == 5);
       this.check("can't overspend: 5 points buy one rank", Sys.allocate(player, Stat.AGILITY, 5) == 1 && Sys.allocate(player, Stat.AGILITY, 1) == 0);

@@ -31,7 +31,19 @@ public enum Stat {
       new Bonus("ranged_weapon:velocity", 0.5, Operation.ADD_VALUE),
       new Bonus("critical_strike:chance", 0.0025, Operation.ADD_MULTIPLIED_BASE)));
 
+   /** Where a stat is full. Past it a rank gives half as much (owner, 2026-12-24: "should we just uncap it like the anime does it"), and only damage, health and mana. */
    public static final int MAX_RANK = 100;
+
+   /** The highest rank points can buy: no end but the points, save for Agility, whose speed and dodging stop at 100 and leave nothing to pay for. */
+   public int limit() {
+      return this == AGILITY ? MAX_RANK : 9999;
+   }
+
+   /** This many ranks with those past 100 counted half. */
+   static double counted(int rank) {
+      return rank <= MAX_RANK ? rank : MAX_RANK + (rank - MAX_RANK) * 0.5;
+   }
+
    /** Mana each Intelligence rank adds. */
    public static final int MANA_PER_INT = 8;
 
@@ -57,11 +69,11 @@ public enum Stat {
       return rank / 25 + 3;
    }
 
-   /** Health from this many bought ranks of Vitality: 1 each for the first 15, then 2, 3, and 4 from the 46th on: 150 at 60, 310 at 100. */
+   /** Health from this many bought ranks of Vitality: 1 each for the first 15, then 2, 3, and 4 from the 46th on: 150 at 60, 310 at 100, and 2 a rank past it. */
    public static double health(int rank) {
       double health = 0.0;
       for (int i = 0; i < rank; i++) {
-         health += Math.min(i / 15 + 1, 4);
+         health += i >= MAX_RANK ? 2 : Math.min(i / 15 + 1, 4);
       }
       return health;
    }
@@ -83,7 +95,7 @@ public enum Stat {
       if (this == VITALITY && bonus.attribute().equals("minecraft:generic.max_health")) {
          return health(rank);
       }
-      return rank * (might(bonus) ? MIGHT : bonus.perRank());
+      return might(bonus) ? counted(rank) * MIGHT : Math.min(rank, MAX_RANK) * bonus.perRank();
    }
 
    public record Bonus(String attribute, double perRank, Operation operation) {

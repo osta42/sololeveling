@@ -75,7 +75,7 @@ public final class Sys {
    }
 
    public static float maxMana(PlayerData data) {
-      return (100.0F + 2.0F * data.level + Stat.MANA_PER_INT * data.rank(Stat.INTELLIGENCE)) * Jobs.maxManaFactor(data);
+      return (100.0F + 2.0F * data.level + Stat.MANA_PER_INT * (float)Stat.counted(data.rank(Stat.INTELLIGENCE))) * Jobs.maxManaFactor(data);
    }
 
    /** Gives XP, levelling up as often as it takes. Returns the XP actually added. */
@@ -158,7 +158,7 @@ public final class Sys {
    public static int allocate(ServerPlayer player, Stat stat, int ranks) {
       PlayerData data = data(player);
       int bought = 0;
-      while (bought < ranks && data.rank(stat) < Stat.MAX_RANK && data.points >= Stat.cost(data.rank(stat))) {
+      while (bought < ranks && data.rank(stat) < stat.limit() && data.points >= Stat.cost(data.rank(stat))) {
          data.points -= Stat.cost(data.rank(stat));
          data.stats[stat.ordinal()]++;
          bought++;
@@ -210,7 +210,16 @@ public final class Sys {
       return true;
    }
 
-   /** Refunds every stat rank. */
+   /** Refunds every stat rank at today's prices, points from quests and trials included. */
+   public static void refund(ServerPlayer player) {
+      PlayerData data = data(player);
+      int all = data.points + spent(data);
+      respec(player);
+      data.points = Math.max(data.points, all);
+      player.syncData(SoloLeveling.DATA);
+   }
+
+   /** Takes every stat rank back and leaves the points the level gives. */
    public static void respec(ServerPlayer player) {
       PlayerData data = data(player);
       java.util.Arrays.fill(data.stats, 0);

@@ -473,12 +473,16 @@
 
   "stat.solo_leveling.strength": "Strength",
   "stat.solo_leveling.strength.desc": "+5% melee damage, +0.75% critical damage",
+  "stat.solo_leveling.strength.desc.past": "Past 100: +2.5% melee damage",
   "stat.solo_leveling.vitality": "Vitality",
   "stat.solo_leveling.vitality.desc": "+1 to +4 health, +0.05 toughness, faster healing",
+  "stat.solo_leveling.vitality.desc.past": "Past 100: +2 health",
   "stat.solo_leveling.agility": "Agility",
   "stat.solo_leveling.agility.desc": "+0.6% attack speed, +0.25 evasion",
   "stat.solo_leveling.intelligence": "Intelligence",
   "stat.solo_leveling.intelligence.desc": "+5% spell power, +0.45% spell haste, +8 mana",
+  "stat.solo_leveling.intelligence.desc.past": "Past 100: +2.5% spell power, +4 mana",
+  "stat.solo_leveling.perception.desc.past": "Past 100: +2.5% ranged damage",
   "stat.solo_leveling.perception": "Perception",
   "stat.solo_leveling.perception.desc": "+5% ranged damage, +0.25% crit, faster draw",
 
