@@ -76,7 +76,7 @@
 	quest.056B5BB59444B523.quest_desc: [
 		"Find one in its lands, or take one from a nest."
 	]
-	quest.056B5BB59444B523.quest_subtitle: "Get a Atroxiia egg"
+	quest.056B5BB59444B523.quest_subtitle: "Get an Atroxiia egg"
 	quest.056B5BB59444B523.title: "Atroxiia Egg"
 	quest.05C5DF2244A60035.quest_desc: [
 		"&7&oNothing here has moved on."
@@ -104,7 +104,7 @@
 		"Grown dragons can be tamed. The Codex says how."
 	]
 	quest.082BEC693EA551F1.quest_subtitle: "Tame it"
-	quest.082BEC693EA551F1.title: "Tame a Atroxiia"
+	quest.082BEC693EA551F1.title: "Tame an Atroxiia"
 	quest.0A7E0D18ACB827BA.quest_desc: [
 		"&7&oA bell is ringing, far away."
 		""
@@ -409,7 +409,7 @@
 		"Grown dragons can be tamed. The Codex says how."
 	]
 	quest.35A175B7DD8DA8A2.quest_subtitle: "Tame it"
-	quest.35A175B7DD8DA8A2.title: "Tame a Ignivorus"
+	quest.35A175B7DD8DA8A2.title: "Tame an Ignivorus"
 	quest.36A6676E1171198F.quest_desc: [
 		"One of the rare lands of this world."
 	]
@@ -585,7 +585,7 @@
 	quest.4590D7C39D282908.quest_subtitle: "Unlock your first skill"
 	quest.4590D7C39D282908.title: "A Skill of Your Own"
 	quest.475B20FD34FC437E.quest_desc: [
-		"A town, a bridge, a silly statue. In the Halemark nothing stronger than level 1 will ever bother it."
+		"A town, a bridge, a silly statue. In the Halemark hardly anything strong will ever bother it."
 	]
 	quest.475B20FD34FC437E.quest_subtitle: "Build something you are proud of, then tick this"
 	quest.475B20FD34FC437E.title: "Something That Lasts"
@@ -721,7 +721,7 @@
 	quest.55A2DE43261AEA69.quest_desc: [
 		"Find one in its lands, or take one from a nest."
 	]
-	quest.55A2DE43261AEA69.quest_subtitle: "Get a Ignivorus egg"
+	quest.55A2DE43261AEA69.quest_subtitle: "Get an Ignivorus egg"
 	quest.55A2DE43261AEA69.title: "Ignivorus Egg"
 	quest.5644F4D2607DD781.quest_desc: [
 		"A small list each day, on the Quest page. It pays XP, stat points and a Reward Box."
@@ -912,7 +912,7 @@
 		"Keep the egg the way its kind likes until it hatches."
 	]
 	quest.6CDBD5AF44F7DF9A.quest_subtitle: "Hatch it"
-	quest.6CDBD5AF44F7DF9A.title: "Hatch a Ignivorus"
+	quest.6CDBD5AF44F7DF9A.title: "Hatch an Ignivorus"
 	quest.6E190BBAC19529C2.quest_desc: [
 		"The oldest hunt of all."
 	]
@@ -1093,7 +1093,7 @@
 		"Keep the egg the way its kind likes until it hatches."
 	]
 	quest.7E8A8525FE9A69AB.quest_subtitle: "Hatch it"
-	quest.7E8A8525FE9A69AB.title: "Hatch a Atroxiia"
+	quest.7E8A8525FE9A69AB.title: "Hatch an Atroxiia"
 	quest.7F6C69B914D43B32.quest_desc: [
 		"&7&oYou walk in through the jaw."
 	]

@@ -44,6 +44,10 @@ public class GenQuests {
       return new Task("kill", map("entity", q(entity), "value", count + "L"));
    }
 
+   private static String a(String name) {
+      return "AEIOU".indexOf(name.charAt(0)) >= 0 ? "an " : "a ";
+   }
+
    static Task dimension(String dim) {
       return new Task("dimension", map("dimension", q(dim)));
    }
@@ -386,7 +390,7 @@ public class GenQuests {
          "From here on this is simply your world. Nothing closes and nothing resets: farms, gates, dungeons, the Citadel's empty halls and every floor of the descent stay open. Replayed floors pay about a quarter.",
          "What follows is a list of ideas for a rainy day, in no order at all."))
          .task(milestone("spire_20")).icon("minecraft:white_tulip").pay(25).at(5, 0));
-      c.add(new Quest("fw_build", "Something That Lasts", "Build something you are proud of, then tick this", "A town, a bridge, a silly statue. In the Halemark nothing stronger than level 1 will ever bother it.")
+      c.add(new Quest("fw_build", "Something That Lasts", "Build something you are proud of, then tick this", "A town, a bridge, a silly statue. In the Halemark hardly anything strong will ever bother it.")
          .task(check()).icon("minecraft:bricks").optional().pay(25).at(0, 2.5));
       c.add(new Quest("fw_beacon", "A Light of Your Own", "Make a beacon", "This one does not call anybody. It is just nice to see from far away.")
          .task(item("minecraft:beacon", 1)).icon("minecraft:beacon").optional().pay(25).at(2.5, 2.5));
@@ -691,12 +695,12 @@ public class GenQuests {
          {"stegonaut", "Stegonaut"}, {"varasuchus", "Varasuchus"}, {"volitans", "Volitans"}};
       for (int i = 0; i < eggs.length; i++) {
          String k = eggs[i][0];
-         Quest egg = new Quest("dk_egg_" + k, eggs[i][1] + " Egg", "Get a " + eggs[i][1] + " egg", "Find one in its lands, or take one from a nest.")
+         Quest egg = new Quest("dk_egg_" + k, eggs[i][1] + " Egg", "Get " + a(eggs[i][1]) + eggs[i][1] + " egg", "Find one in its lands, or take one from a nest.")
             .task(adv("saintsdragons:acquire_" + k + "_egg")).icon("saintsdragons:" + k + "_egg").at(i * 1.75, 0);
          c.add(egg);
-         c.add(new Quest("dk_hatch_" + k, "Hatch a " + eggs[i][1], "Hatch it", "Keep the egg the way its kind likes until it hatches.")
+         c.add(new Quest("dk_hatch_" + k, "Hatch " + a(eggs[i][1]) + eggs[i][1], "Hatch it", "Keep the egg the way its kind likes until it hatches.")
             .task(adv("saintsdragons:hatch_" + k)).icon("saintsdragons:" + k + "_egg").at(i * 1.75, 1.75));
-         c.add(new Quest("dk_tame_" + k, "Tame a " + eggs[i][1], "Tame it", "Grown dragons can be tamed. The Codex says how.")
+         c.add(new Quest("dk_tame_" + k, "Tame " + a(eggs[i][1]) + eggs[i][1], "Tame it", "Grown dragons can be tamed. The Codex says how.")
             .task(adv("saintsdragons:tame_" + k)).icon("saintsdragons:" + k + "_binder").at(i * 1.75, 3.5));
       }
       Quest nulljaw = c.add(new Quest("dk_tame_nulljaw", "Tame a Nulljaw", "Tame a Nulljaw", "The Nulljaw lays no egg you can carry. Tame one where it lives.")
