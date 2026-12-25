@@ -5,6 +5,9 @@ Newest entry first. One entry per clean-up or milestone: what was true on GitHub
 ## 2026-12-24, night: T5 read
 All 158 Citadel chests pass in the whole pack (on 2.46.0). Hollow Crown called itself 0.16.1 in the game; its `neoforge.mods.toml` now says 0.17.1.
 
+## 2026-12-24, night: one test round on the newest version (Solo Leveling 2.68.1, Hollow Crown 0.19.1)
+The owner skipped the rest of the 2.56.0 tests. The fog wall is mended under Bliss (P19), the boss trial leaves by the boss's own road and notes who heals a boss. `claude/player-update` is in `claude/floor-plans`; T15 to T20 queued.
+
 ## 2026-12-24, night: hardly any told story (Solo Leveling 2.68.0, Hollow Crown 0.19.0)
 The king's bell is heard, louder inwards and downwards, and stops for good at the end; the Stillvale flowers afterwards; a bell by each fallen boss of the Citadel calls it back. The story lines per land and floor are gone, the book has one short line at most. Floors 2, 12, 13 and 19 are seen to their far end. Checklist P17 and P18, docs/STORY.md. Compiled only, queued as T15 to T18.
 

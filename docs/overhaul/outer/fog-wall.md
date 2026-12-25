@@ -49,6 +49,14 @@ With no pack and with Complementary Reimagined: looks, the opening at 1 to 9 sec
 - `-Dhollowcrown.fog.nodepth=true` gives the old way, for pictures and frame times before and after.
 - Can change with it, to look for in the test: rain, clouds and far fog now stop at the wall, no longer behind it.
 
+## Straight sides and holes under Bliss (T8, 2026-12-24)
+**Built as Hollow Crown 0.19.1; seen in the preview, not yet in the game** (test T19).
+- **Cause, read from the code of Iris and Bliss 2.1.2:** Iris drops every point of a particle under 1 tenth thick. Bliss makes every point between 2 and 7 tenths fainter with distance ("distance fade targeting the world border"), and nothing is left of it beyond 100 blocks. So each soft edge became a straight cut. And Bliss lays its clouds over all that is not in the depth, where the wall was either wholly in or wholly out: hence the jump while it opened.
+- **Fix, under Bliss alone (`FogRender.share`, `wearShares`, `shaders/core/fog_share.fsh`):** each painted sheet is shared out over up to five pictures of 1 to 2 tenths that add up to it, and a sixth for the solid heart while the wall is shut. In the depth the heart's edge has a fine grain, new in each frame (`Grain` in `fog_wall.fsh`), which Bliss's own smoothing blends; so clouds fade in as the wall fades out.
+- Every other pack is drawn as before. Bliss is known by its name, asked of Iris; `-Dhollowcrown.fog.nodepth=true` turns this off too.
+- **Preview by Bliss's own rules:** `WAY=bliss bash hollowcrown/tools/fog-preview.sh ...`; `WAY=blissold` is the way before and shows the faults of T8's pictures.
+- To watch: what it costs (each sheet up to six times), and whether the grain shimmers.
+
 ## Still to do, in the game
 1. `_JAVA_OPTIONS="-Dhollowcrown.fogshots.sets=looks,opening,rules,system,far" bash hollowcrown/tools/test-game.sh :hollowcrown:runFogShotsClient`:
    pictures, the rules, the held opening, dying and rejoining, milliseconds a frame. The same with `sets=looks` on commit f847e30 with this
