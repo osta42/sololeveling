@@ -260,7 +260,8 @@ public final class CitadelSpoils {
    /** The castle's bosses whose own mods give them no boss bar. */
    private static final java.util.Set<ResourceLocation> NO_BAR = java.util.Set.of(ResourceLocation.parse("cataclysm:aptrgangr"),
       ResourceLocation.parse("legendary_monsters:posessed_paladin"), ResourceLocation.parse("legendary_monsters:fractured_apostle"),
-      ResourceLocation.parse("legendary_monsters:withered_abomination"));
+      ResourceLocation.parse("legendary_monsters:withered_abomination"),
+      ResourceLocation.parse("legendary_monsters:cloud_golem"), ResourceLocation.parse("legendary_monsters:the_obliterator"));
    /** How near a hunter sees the bar, in blocks. */
    private static final double BAR_REACH = 48.0;
    private static final java.util.Map<Mob, net.minecraft.server.level.ServerBossEvent> BARS = new java.util.HashMap<>();

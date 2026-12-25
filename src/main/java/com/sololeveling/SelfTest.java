@@ -410,8 +410,8 @@ public final class SelfTest {
          && Mobs.levelFor(200, 0.0, false, true, Events.Category.BOSS) == 58 && Mobs.levelFor(200, -1.0, false, true, Events.Category.MONSTER) == 50 && Mobs.levelFor(100, 30000.0, true, false, Events.Category.ELITE) == 12
          && Mobs.levelFor(1, 0.0, false, false, Events.Category.MONSTER) == 100);
       var small = net.minecraft.resources.ResourceLocation.parse("grimoireofgaia:behender");
-      this.check("in the open End small creatures of other mods stay out, dragons and endermen do not", !EndSpawns.allowed(small, false, 0.9F, 2.0F, true)
-         && !EndSpawns.allowed(small, false, 0.9F, 2.0F, false) && EndSpawns.allowed(small, false, 3.0F, 3.0F, true) && EndSpawns.allowed(net.minecraft.world.entity.EntityType.ENDERMAN, true)
+      this.check("in the open End creatures of other mods stay out, Saint's Dragons and endermen do not", !EndSpawns.allowed(small, false, true)
+         && !EndSpawns.allowed(small, false, false) && EndSpawns.allowed(net.minecraft.resources.ResourceLocation.parse("saintsdragons:any"), false, true) && EndSpawns.allowed(net.minecraft.world.entity.EntityType.ENDERMAN, true)
          && !EndSpawns.allowed(net.minecraft.world.entity.EntityType.ZOMBIE, true) && EndSpawns.allowed(net.minecraft.world.entity.EntityType.ZOMBIE, false));
       this.check("a farm's drop leaves an enderman of any level a fortieth of its health", EndSpawns.fall(39.0F, 0) == 39.0F && EndSpawns.fall(39.0F, 1) == 39.0F
          && Math.abs(EndSpawns.fall(39.0F, 55) / (40.0 * Mobs.healthFactor(55, false)) - 39.0 / 40.0) < 1.0E-5);

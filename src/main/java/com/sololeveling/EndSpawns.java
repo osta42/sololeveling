@@ -19,26 +19,24 @@ import net.neoforged.neoforge.event.level.LevelEvent;
  * An enderman farm works in the End as it does in the plain game (owner, 2026-12-24: "make sure no other modded mobs are
  * spawning there", "like smaller mobs", "just need to ensure if an enderman farm is built nothing is affected").
  *
- * <p>Small creatures of other mods no longer spawn in the open there; large ones, such as the dragons, still do. In the
+ * <p>Creatures of other mods no longer spawn in the open there, whatever their size; only Saint's Dragons still do (T18:
+ * Behenders and mutant endermen had passed as "large"). In the
  * game's own End biomes endermen are the only small ones, as they always were (Stellarity adds zombies to the barrens).
  * What a structure spawns, a spawner makes or a command summons is left alone. Stellarity's limit on endermen standing
  * close together is lifted in data/solo_leveling/neoforge/biome_modifier.
  */
 @EventBusSubscriber(modid = SoloLeveling.MODID)
 public final class EndSpawns {
-   /** At least this wide or this tall counts as large. An enderman is 0.6 by 2.9. */
-   static final float LARGE_WIDTH = 1.5F, LARGE_HEIGHT = 3.5F;
-
    private EndSpawns() {
    }
 
    /** Whether this creature may spawn in the open in the End; {@code plain} is one of the game's own biomes. */
    static boolean allowed(EntityType<?> type, boolean plain) {
-      return allowed(BuiltInRegistries.ENTITY_TYPE.getKey(type), type == EntityType.ENDERMAN, type.getWidth(), type.getHeight(), plain);
+      return allowed(BuiltInRegistries.ENTITY_TYPE.getKey(type), type == EntityType.ENDERMAN, plain);
    }
 
-   static boolean allowed(ResourceLocation id, boolean enderman, float width, float height, boolean plain) {
-      return enderman || width >= LARGE_WIDTH || height >= LARGE_HEIGHT || id.getNamespace().equals("saintsdragons")
+   static boolean allowed(ResourceLocation id, boolean enderman, boolean plain) {
+      return enderman || id.getNamespace().equals("saintsdragons")
          || !plain && id.getNamespace().equals("minecraft");
    }
 
