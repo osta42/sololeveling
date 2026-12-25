@@ -1,0 +1,882 @@
+package com.hollowcrown;
+
+import com.sun.jna.Pointer;
+import com.sun.jna.platform.win32.User32;
+import com.sun.jna.platform.win32.WinDef;
+import io.netty.channel.ChannelHandlerContext;
+import io.netty.channel.ChannelOutboundHandlerAdapter;
+import io.netty.channel.ChannelPromise;
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
+import java.lang.reflect.Modifier;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeSet;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.Screenshot;
+import net.minecraft.client.gui.components.AbstractSelectionList;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.screens.LevelLoadingScreen;
+import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.gui.screens.options.controls.KeyBindsScreen;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.protocol.common.ServerboundCustomPayloadPacket;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.Difficulty;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.TamableAnimal;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.LevelSettings;
+import net.minecraft.world.level.WorldDataConfiguration;
+import net.minecraft.world.level.levelgen.WorldOptions;
+import net.minecraft.world.level.levelgen.presets.WorldPresets;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.settings.KeyConflictContext;
+import net.neoforged.neoforge.client.settings.KeyModifier;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import org.lwjgl.glfw.GLFWNativeWin32;
+
+/** The testing PC's own run for T25. Not part of the mod: copied in for one run and taken out again. Mode: new, had or again. */
+@EventBusSubscriber(modid = HollowCrown.MODID, value = Dist.CLIENT)
+public final class T25Trial {
+   private static final String MODE = System.getProperty("hollowcrown.t25", "");
+   private static final String WORLD = "hollowcrown-t25";
+   private static final int[] CTRL = {0x11, 0x1D}, X = {0x58, 0x2D}, R = {0x52, 0x13}, G = {0x47, 0x22}, H = {0x48, 0x23}, ALT = {0x12, 0x38}, BRACKET = {0xDB, 0x1A}, SPACE = {0x20, 0x39};
+
+   private interface Work {
+      void run(ServerPlayer player, ServerLevel level) throws Exception;
+   }
+
+   private interface Act {
+      void run(Minecraft mc) throws Exception;
+   }
+
+   private record Step(int at, String name, Act act) {
+   }
+
+   private static boolean started;
+   private static int title, wait, t, clock, passed, failed;
+   private static List<Step> steps;
+   private static final Map<String, Integer> SENT = Collections.synchronizedMap(new LinkedHashMap<>());
+   private static final Set<String> IDLE = Collections.synchronizedSet(new HashSet<>());
+   private static final Set<String> ABILITIES = Collections.synchronizedSet(new TreeSet<>());
+   private static final Map<Integer, Integer> HELD = new LinkedHashMap<>();
+   private static int[] last;
+   private static volatile Entity mount;
+   private static double high;
+   private static int mode;
+
+   private static void log(String s, Object... a) {
+      HollowCrown.LOG.info("[t25] " + (a.length == 0 ? s : String.format(java.util.Locale.ROOT, s, a)));
+   }
+
+   private static void check(boolean ok, String what, Object seen) {
+      if (ok) {
+         passed++;
+      } else {
+         failed++;
+      }
+      log("%s %s (%s)", ok ? "PASS" : "FAIL", what, seen);
+   }
+
+   private static void shoot(Minecraft mc, String what) {
+      Screenshot.grab(mc.gameDirectory, "t25-" + what + ".png", mc.getMainRenderTarget(), msg -> {
+      });
+   }
+
+   private static void server(Work work) {
+      MinecraftServer server = Minecraft.getInstance().getSingleplayerServer();
+      server.execute(() -> {
+         try {
+            work.run(server.getPlayerList().getPlayers().getFirst(), server.overworld());
+         } catch (Throwable e) {
+            HollowCrown.LOG.error("[t25] FAIL on the server", e);
+         }
+      });
+   }
+
+   private static void run(String command) {
+      server((player, level) -> player.server.getCommands().performPrefixedCommand(player.server.createCommandSourceStack().withEntity(player).withPosition(player.position()), command));
+   }
+
+   // ---- real key presses: posted to the game's own window, so GLFW itself holds the key down
+
+   private static void post(int[] key, boolean down, boolean again) {
+      long window = GLFWNativeWin32.glfwGetWin32Window(Minecraft.getInstance().getWindow().getWindow());
+      long l = 1L | (long) key[1] << 16 | (down ? again ? 0x40000000L : 0L : 0xC0000000L);
+      User32.INSTANCE.PostMessage(new WinDef.HWND(new Pointer(window)), down ? 0x100 : 0x101, new WinDef.WPARAM(key[0]), new WinDef.LPARAM(l));
+   }
+
+   private static void down(int[] key) {
+      post(key, true, false);
+      last = key;
+      HELD.put(key[0], 0);
+   }
+
+   private static void up(int[] key) {
+      post(key, false, false);
+      HELD.remove(key[0]);
+      if (last == key) {
+         last = null;
+      }
+   }
+
+   /** Windows repeats the key that went down last, half a second after the press. */
+   private static void repeat() {
+      if (last != null && HELD.merge(last[0], 1, Integer::sum) > 10) {
+         post(last, true, true);
+      }
+   }
+
+   // ---- what the client sends
+
+   private static String describe(Object o) {
+      if (o == null) {
+         return "null";
+      }
+      Class<?> c = o.getClass();
+      if (o instanceof String || o instanceof Number || o instanceof Boolean || c.isEnum()) {
+         return o.toString();
+      }
+      if (c.getSimpleName().equals("Packet")) {
+         try {
+            Method m = c.getMethod("message");
+            m.setAccessible(true);
+            return describe(m.invoke(o));
+         } catch (ReflectiveOperationException e) {
+            return o.toString();
+         }
+      }
+      StringBuilder b = new StringBuilder(c.getSimpleName()).append('[');
+      for (Field f : c.getDeclaredFields()) {
+         if (!Modifier.isStatic(f.getModifiers())) {
+            try {
+               f.setAccessible(true);
+               Object v = f.get(o);
+               b.append(f.getName()).append('=').append(v == null || v instanceof String || v instanceof Number || v instanceof Boolean || v.getClass().isEnum() ? String.valueOf(v) : v.getClass().getSimpleName()).append(' ');
+            } catch (Throwable e) {
+               b.append(f.getName()).append("=? ");
+            }
+         }
+      }
+      return b.toString().trim() + "]";
+   }
+
+   private static final class Spy extends ChannelOutboundHandlerAdapter {
+      @Override
+      public void write(ChannelHandlerContext ctx, Object msg, ChannelPromise promise) throws Exception {
+         if (msg instanceof ServerboundCustomPayloadPacket packet) {
+            String s = describe(packet.payload());
+            SENT.merge(s.length() > 260 ? s.substring(0, 260) : s, 1, Integer::sum);
+         }
+         super.write(ctx, msg, promise);
+      }
+   }
+
+   private static String sent() {
+      StringBuilder b = new StringBuilder();
+      synchronized (SENT) {
+         SENT.forEach((s, n) -> {
+            if (!IDLE.contains(s)) {
+               b.append(b.isEmpty() ? "" : "; ").append(s).append(n > 1 ? " x" + n : "");
+            }
+         });
+      }
+      return b.isEmpty() ? "nothing" : b.toString();
+   }
+
+   private static String screen(Minecraft mc) {
+      return mc.screen == null ? "none" : mc.screen.getClass().getSimpleName();
+   }
+
+   private static boolean hunter(String s) {
+      return s.contains("Action[") || s.contains("UseArt") || s.contains("CPacketOpenCurios");
+   }
+
+   // ---- the steps
+
+   private static void step(int after, String name, Act act) {
+      clock += after;
+      steps.add(new Step(clock, name, act));
+   }
+
+   private interface Judge {
+      void judge(Minecraft mc, String sent) throws Exception;
+   }
+
+   /** One press of a key, held for {@code hold} ticks, with or without Ctrl really held, and what came of it. */
+   private static void press(String name, int[] key, boolean ctrl, int hold, int after, String picture, Judge judge) {
+      step(5, name, mc -> {
+         SENT.clear();
+         ABILITIES.clear();
+         if (ctrl) {
+            down(CTRL);
+         }
+      });
+      step(6, name, mc -> {
+         if (ctrl != KeyModifier.CONTROL.isActive(null)) {
+            check(false, name + ": Ctrl is " + (ctrl ? "held" : "free"), KeyModifier.CONTROL.isActive(null));
+         }
+         down(key);
+      });
+      step(hold, name, mc -> {
+         if (picture != null) {
+            shoot(mc, picture);
+         }
+         up(key);
+      });
+      step(after, name, mc -> judge.judge(mc, sent()));
+      step(1, name, mc -> {
+         if (ctrl) {
+            up(CTRL);
+         }
+         mc.setScreen(null);
+      });
+   }
+
+   private static void item(java.util.function.Function<ServerLevel, ItemStack> make) {
+      step(10, "item", mc -> server((player, level) -> {
+         ItemStack stack = make.apply(level);
+         player.setItemInHand(InteractionHand.MAIN_HAND, stack);
+         log("in hand: %s", stack);
+      }));
+      step(20, "item", mc -> {
+      });
+   }
+
+   private static ItemStack katana(ServerLevel level) {
+      try {
+         Class<?> spoils = Class.forName("com.sololeveling.CitadelSpoils"), rank = Class.forName("com.sololeveling.Rank");
+         Field weapons = spoils.getDeclaredField("WEAPONS");
+         weapons.setAccessible(true);
+         Object s = java.util.Arrays.stream(rank.getEnumConstants()).filter(r -> r.toString().equals("S") || ((Enum<?>) r).name().equals("S")).findFirst().orElseThrow();
+         Method smith = spoils.getDeclaredMethod("smith", ServerLevel.class, List.class, rank, rank, RandomSource.class);
+         smith.setAccessible(true);
+         return (ItemStack) smith.invoke(null, level, ((List<?>) weapons.get(null)).subList(1, 2), s, s, RandomSource.create(1));
+      } catch (ReflectiveOperationException e) {
+         throw new IllegalStateException(e);
+      }
+   }
+
+   private static void fresh() {
+      step(5, "cooldowns", mc -> server((player, level) -> {
+         player.getCooldowns().removeCooldown(player.getMainHandItem().getItem());
+         Object data = Class.forName("com.sololeveling.Sys").getDeclaredMethod("data", net.minecraft.world.entity.player.Player.class).invoke(null, player);
+         for (Object skill : Class.forName("com.sololeveling.Skills$Skill").getEnumConstants()) {
+            Method id = skill.getClass().getDeclaredMethod("id");
+            id.setAccessible(true);
+            Method time = data.getClass().getDeclaredMethod("time", String.class, long.class);
+            time.setAccessible(true);
+            time.invoke(data, "cd." + id.invoke(skill), 0L);
+         }
+         Field mana = data.getClass().getDeclaredField("mana");
+         mana.setAccessible(true);
+         if (mana.getType() == int.class) {
+            mana.setInt(data, 500);
+         } else {
+            mana.setFloat(data, 500);
+         }
+         Field type = Class.forName("com.sololeveling.SoloLeveling").getDeclaredField("DATA");
+         type.setAccessible(true);
+         player.syncData((java.util.function.Supplier) type.get(null));
+      }));
+      step(15, "cooldowns", mc -> {
+      });
+   }
+
+   private static void ride(String id) {
+      step(10, "mount", mc -> server((player, level) -> {
+         player.stopRiding();
+         if (mount != null) {
+            mount.discard();
+         }
+         ResourceLocation key = ResourceLocation.parse(id);
+         if (!BuiltInRegistries.ENTITY_TYPE.containsKey(key)) {
+            throw new IllegalStateException("no " + id);
+         }
+         TamableAnimal animal = (TamableAnimal) BuiltInRegistries.ENTITY_TYPE.get(key).create(level);
+         animal.moveTo(0.5 + home(player)[0], 201, 0.5 + home(player)[1], 0, 0);
+         animal.setAge(0);
+         animal.tame(player);
+         level.addFreshEntity(animal);
+         mount = animal;
+      }));
+      step(30, "mount", mc -> server((player, level) -> log("rides %s: %s", mount, player.startRiding(mount, true))));
+      step(40, "mount", mc -> {
+         check(mc.player.getVehicle() != null, "the client rides the " + id, mc.player.getVehicle());
+         log("sent within two seconds of mounting: %s", sent());
+      });
+   }
+
+   private static int[] base;
+
+   private static int[] home(ServerPlayer player) {
+      return base;
+   }
+
+   private static Object call(Object on, String name) {
+      try {
+         return on.getClass().getMethod(name).invoke(on);
+      } catch (ReflectiveOperationException e) {
+         return "no " + name;
+      }
+   }
+
+   private static String dragon() {
+      return "abilities on the server " + ABILITIES + ", melee mode " + mode + " to " + call(mount, "getMeleeMode");
+   }
+
+   private static void dragonKeys(boolean ctrl) {
+      String with = ctrl ? "on the dragon, Ctrl held, " : "on the dragon, ", pic = ctrl ? "dragon-ctrl-" : "dragon-";
+      Object[][] keys = {{"R", R, "ability_primary"}, {"X", X, "toggle"}, {"G", G, "ability_tertiary"}, {"H", H, "ability_secondary"}};
+      for (Object[] k : keys) {
+         step(1, "melee", mc -> mode = call(mount, "getMeleeMode") instanceof Integer i ? i : -1);
+         press(with + k[0], (int[]) k[1], ctrl, 14, 60, pic + k[0], (mc, sent) -> {
+            log("%s%s sent: %s", with, k[0], sent);
+            boolean acts = k[0].equals("X") ? sent.contains("TOGGLE_MELEE") : sent.contains("ABILITY_USE");
+            check(acts, with + k[0] + " does the dragon's ability", dragon());
+            check(!hunter(sent) && mc.screen == null, with + k[0] + " does nothing of the hunter's", "screen " + screen(mc));
+         });
+         step(60, "rest", mc -> {
+         });
+      }
+   }
+
+   private static void descend(boolean ctrl) {
+      String with = ctrl ? "in the air, Ctrl held, " : "in the air, ";
+      step(5, "up", mc -> down(SPACE));
+      step(60, "up", mc -> up(SPACE));
+      step(20, "up", mc -> {
+         high = mc.player.getY();
+         log("in the air at y %.1f, flying %s", high, call(mount, "isFlying"));
+      });
+      press(with + "Left Alt", ALT, ctrl, 30, 5, ctrl ? "dragon-ctrl-alt" : "dragon-alt", (mc, sent) -> {
+         log("%sLeft Alt sent: %s", with, sent);
+         check(mc.player.getY() < high - 1, with + "Left Alt goes down", String.format("y %.1f to %.1f", high, mc.player.getY()));
+         check(!hunter(sent) && mc.screen == null, with + "Left Alt does nothing of the hunter's", "screen " + screen(mc));
+      });
+   }
+
+   private static void foot(boolean ctrl) {
+      String with = ctrl ? "on foot, Ctrl held, " : "on foot, ", pic = ctrl ? "foot-ctrl-" : "foot-";
+      fresh();
+      press(with + "X", X, ctrl, 4, 15, null, (mc, sent) -> {
+         shoot(mc, pic + "X");
+         check(sent.matches(".*Action\\[\\w+=0 \\w+=1 .*"), with + "X casts skill 2", sent);
+      });
+      press(with + "R", R, ctrl, 4, 12, null, (mc, sent) -> {
+         shoot(mc, pic + "R");
+         check(sent.contains("UseArt") && mc.player.getCooldowns().isOnCooldown(mc.player.getMainHandItem().getItem()), with + "R does the weapon art",
+            sent + ", weapon cooling " + mc.player.getCooldowns().isOnCooldown(mc.player.getMainHandItem().getItem()));
+      });
+      step(5, "curios", mc -> {
+         SENT.clear();
+         if (ctrl) {
+            down(CTRL);
+         }
+      });
+      step(5, "curios", mc -> down(G));
+      step(3, "curios", mc -> up(G));
+      step(25, "curios", mc -> {
+         shoot(mc, pic + "G");
+         check(screen(mc).contains("Curios"), with + "G opens Curios", screen(mc) + ", sent " + sent());
+         down(G);
+      });
+      step(3, "curios", mc -> up(G));
+      step(15, "curios", mc -> {
+         check(mc.screen == null, with + "G again closes it", screen(mc));
+         mc.setScreen(null);
+         if (ctrl) {
+            up(CTRL);
+         }
+      });
+      press(with + "H", H, ctrl, 3, 15, null, (mc, sent) -> {
+         shoot(mc, pic + "H");
+         check(screen(mc).equals("StatusScreen"), with + "H opens the Hunter Board", screen(mc));
+      });
+      press(with + "Left Alt", ALT, ctrl, 3, 15, null, (mc, sent) -> check(sent.matches(".*Action\\[\\w+=8 .*"), with + "Left Alt dodges", sent));
+   }
+
+   private static void script() {
+      steps = new ArrayList<>();
+      step(20, "settle", mc -> {
+         mc.options.renderDistance().set(8);
+         mc.options.guiScale().set(3);
+         mc.resizeDisplay();
+         base = new int[] {mc.player.getBlockX(), mc.player.getBlockZ()};
+         mc.getConnection().getConnection().channel().pipeline().addLast("t25", new Spy());
+         server((player, level) -> {
+            player.server.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, player.server);
+            level.setDayTime(5000);
+            level.setWeatherParameters(100000, 0, false, false);
+         });
+         run("system level @s 100");
+         run("system job @s 1");
+         run(String.format("fill %d 200 %d %d 200 %d minecraft:smooth_stone", base[0] - 40, base[1] - 40, base[0] + 40, base[1] + 40));
+      });
+      step(40, "settle", mc -> server((player, level) -> {
+         player.teleportTo(level, base[0] + 0.5, 201, base[1] + 0.5, Set.of(), 0, 10);
+         player.setGameMode(GameType.SURVIVAL);
+      }));
+      step(500, "settle", mc -> {
+         mc.setScreen(null);
+         mc.gui.getChat().clearMessages(false);
+         server((player, level) -> log("stands on %s", level.getBlockState(player.blockPosition().below())));
+         SENT.clear();
+      });
+      item(T25Trial::katana);
+      step(60, "idle", mc -> {
+         synchronized (SENT) {
+            IDLE.addAll(SENT.keySet());
+         }
+         log("idle on foot sends: %s", IDLE);
+      });
+      foot(true);
+      foot(false);
+      // on the dragon, still with the katana in hand
+      ride("saintsdragons:raevyx");
+      step(5, "idle", mc -> {
+         synchronized (SENT) {
+            IDLE.addAll(SENT.keySet());
+         }
+         shoot(mc, "dragon");
+      });
+      fresh();
+      dragonKeys(false);
+      fresh();
+      dragonKeys(true);
+      descend(false);
+      ride("saintsdragons:raevyx");
+      descend(true);
+      // off the dragon with R held, let go on the ground, up again
+      ride("saintsdragons:raevyx");
+      step(5, "held", mc -> down(R));
+      step(8, "held", mc -> server((player, level) -> player.stopRiding()));
+      step(5, "held", mc -> up(R));
+      step(15, "held", mc -> {
+         check(mc.player.getVehicle() == null, "off the dragon", mc.player.getVehicle());
+         mc.setScreen(null);
+         SENT.clear();
+         ABILITIES.clear();
+         server((player, level) -> player.startRiding(mount, true));
+      });
+      step(60, "held", mc -> {
+         String s = sent();
+         check(mc.player.getVehicle() != null && !s.contains("ABILITY_USE") && !hunter(s), "dismounted with R held, let go, mounted: nothing fires", s + ", " + ABILITIES);
+      });
+      // and with R still held down through the whole of it, as a keyboard does (repeats)
+      step(60, "held", mc -> down(R));
+      step(20, "held", mc -> server((player, level) -> player.stopRiding()));
+      step(20, "held", mc -> {
+         log("off the dragon, R still held, sent: %s", sent());
+         mc.setScreen(null);
+         server((player, level) -> player.startRiding(mount, true));
+      });
+      step(3, "held", mc -> up(R));
+      step(20, "held", mc -> {
+         SENT.clear();
+         ABILITIES.clear();
+      });
+      step(50, "held", mc -> check(!sent().contains("ABILITY_USE"), "R held through dismount and mount: after letting go nothing goes on", sent()));
+      // skill 2 held on foot, then up
+      step(5, "held", mc -> server((player, level) -> player.stopRiding()));
+      fresh();
+      step(5, "held", mc -> down(X));
+      step(6, "held", mc -> {
+         SENT.clear();
+         server((player, level) -> player.startRiding(mount, true));
+      });
+      step(3, "held", mc -> up(X));
+      step(40, "held", mc -> log("X pressed on foot and held while mounting, sent after: %s", sent()));
+      step(5, "off", mc -> server((player, level) -> {
+         player.stopRiding();
+         mount.discard();
+         mount = null;
+         player.teleportTo(level, base[0] + 0.5, 201, base[1] + 0.5, Set.of(), 0, 10);
+      }));
+      item(level -> new ItemStack(BuiltInRegistries.ITEM.getOptional(ResourceLocation.parse("saintsdragons:dragonlord_sword")).orElseThrow()));
+      for (boolean ctrl : new boolean[] {false, true}) {
+         String with = ctrl ? "on foot with the Dragonlord sword, Ctrl held, " : "on foot with the Dragonlord sword, ";
+         fresh();
+         press(with + "R", R, ctrl, 4, 10, null, (mc, sent) -> {
+            shoot(mc, ctrl ? "sword-ctrl" : "sword");
+            check(sent.contains("MessageDragonlordSwordAbility") && !hunter(sent), with + "R does its move",
+               sent + ", cooling " + mc.player.getCooldowns().isOnCooldown(mc.player.getMainHandItem().getItem()));
+         });
+         step(100, "rest", mc -> {
+         });
+      }
+      ride("alexscaves:tremorsaurus");
+      step(5, "roar", mc -> server((player, level) -> mount.getClass().getMethod("setMeterAmount", float.class).invoke(mount, 1.0F)));
+      step(5, "roar", mc -> {
+      });
+      press("on a tremorsaurus, [", BRACKET, false, 6, 25, null, (mc, sent) -> {
+         shoot(mc, "tremorsaurus");
+         check(sent.contains("MountedEntityKeyMessage"), "Alex's Caves' ability on [", sent + ", meter " + call(mount, "getMeterAmount"));
+      });
+      step(5, "off", mc -> server((player, level) -> {
+         player.stopRiding();
+         mount.discard();
+      }));
+      step(20, "controls", mc -> mc.setScreen(new KeyBindsScreen(null, mc.options)));
+      step(20, "controls", T25Trial::controls);
+      String[] names = {"key.saintsdragons.ability_primary", "key.solo_leveling.skill_2", "key.solo_leveling.dodge", "key.curios.open.desc", "key.sgexpansion.weapon_art", "key.special_ability"};
+      for (String name : names) {
+         step(5, "controls", mc -> scroll(mc, name));
+         step(5, "controls", mc -> shoot(mc, "controls-" + name.replaceAll("^key\\.", "").replace('.', '-')));
+      }
+      step(10, "reset", mc -> {
+         KeyMapping key = key(mc, names[0]);
+         key.setKeyModifierAndCode(KeyModifier.NONE, com.mojang.blaze3d.platform.InputConstants.getKey("key.keyboard.home"));
+         KeyMapping.resetMapping();
+         mc.setScreen(new KeyBindsScreen(null, mc.options));
+      });
+      step(10, "reset", mc -> scroll(mc, names[0]));
+      step(5, "reset", mc -> {
+         shoot(mc, "reset-before");
+         KeyMapping key = key(mc, names[0]);
+         String before = key.saveString();
+         Object entry = entries(mc).get(key);
+         boolean pressed = false;
+         for (Field f : entry.getClass().getDeclaredFields()) {
+            if (Button.class.isAssignableFrom(f.getType()) && f.getName().toLowerCase(java.util.Locale.ROOT).contains("reset")) {
+               f.setAccessible(true);
+               ((Button) f.get(entry)).onPress();
+               pressed = true;
+            }
+         }
+         check(pressed && before.equals("key.keyboard.home") && key.saveString().equals("key.keyboard.r"), "Reset gives the list's value", before + " to " + key.saveString());
+      });
+      step(10, "reset", mc -> shoot(mc, "reset-after"));
+      step(10, "end", mc -> {
+         mc.setScreen(null);
+         log("DONE %d passed, %d failed", passed, failed);
+      });
+      step(40, "end", mc -> mc.stop());
+   }
+
+   private static String shown = "none";
+
+   private static void punchy(Minecraft mc, String when) {
+      StringBuilder b = new StringBuilder();
+      for (KeyMapping key : mc.options.keyMappings) {
+         if (key.getName().startsWith("key.punchy")) {
+            b.append(' ').append(key.getName().substring(4)).append('=').append(text(key).replace("key.keyboard.", ""));
+         }
+      }
+      log("punchy keys " + when + ":" + b);
+   }
+
+   private static int clicks(Minecraft mc, String name) throws Exception {
+      Field f = KeyMapping.class.getDeclaredField("clickCount");
+      f.setAccessible(true);
+      return f.getInt(key(mc, name));
+   }
+
+   private static void simple(String name, int[] k, String want) {
+      press(name, k, false, 3, 15, null, (mc, sent) -> {
+         boolean ok = screen(mc).equals(want);
+         log("%s: screen %s, sent %s, board clicks left %d", name, screen(mc), sent, clicks(mc, "key.solo_leveling.board"));
+         check(ok, name + " opens " + want, screen(mc));
+      });
+   }
+
+   private static void set(Minecraft mc, String name, String to) {
+      KeyMapping key = key(mc, name);
+      if (key != null) {
+         key.setKeyModifierAndCode(KeyModifier.NONE, com.mojang.blaze3d.platform.InputConstants.getKey(to));
+      }
+   }
+
+   /** The second look: why H fails, what the listed Punchy values would change, Ctrl first on the dragon, R held over a remount. */
+   private static void look() {
+      int[] J = {0x4A, 0x24}, K = {0x4B, 0x25}, C = {0x43, 0x2E};
+      script();
+      List<Step> settle = new ArrayList<>(steps.subList(0, 4));
+      steps = settle;
+      clock = settle.getLast().at;
+      item(T25Trial::katana);
+      step(5, "keys", mc -> punchy(mc, "in the world"));
+      simple("as it is, H", H, "StatusScreen");
+      simple("as it is, H once more", H, "StatusScreen");
+      simple("as it is, K", K, "StatusScreen");
+      fresh();
+      press("as it is, C", C, false, 4, 15, null, (mc, sent) -> {
+         shoot(mc, MODE + "-C");
+         log("as it is, C: screen %s, sent %s", screen(mc), sent);
+         check(sent.matches(".*Action\\[\\w+=0 \\w+=2 .*") && mc.screen == null, "as it is, C casts skill 3 and nothing else", sent + ", " + screen(mc));
+      });
+      step(10, "keys", mc -> {
+         set(mc, "key.punchy_moves.emote.hello", "key.keyboard.unknown");
+         KeyMapping.resetMapping();
+      });
+      simple("without Punchy's hello, H", H, "StatusScreen");
+      step(10, "keys", mc -> {
+         for (String line : Files.readAllLines(mc.gameDirectory.toPath().resolve("config/hunter-pack-keys.txt"))) {
+            if (line.startsWith("key.punchy")) {
+               set(mc, line.substring(0, line.indexOf('=')).trim(), line.substring(line.indexOf('=') + 1).split("\\|")[0].trim());
+            }
+         }
+         KeyMapping.resetMapping();
+         punchy(mc, "after giving them the list's values by hand");
+      });
+      simple("with the list's Punchy keys, H", H, "StatusScreen");
+      simple("with the list's Punchy keys, K", K, "StatusScreen");
+      if (!MODE.equals("look-old")) {
+         ride("saintsdragons:raevyx");
+         step(100, "rest", mc -> {
+         });
+         dragonKeys(true);
+         ride("saintsdragons:raevyx");
+         step(10, "held", mc -> down(R));
+         step(20, "held", mc -> server((player, level) -> player.stopRiding()));
+         step(20, "held", mc -> {
+            SENT.clear();
+            ABILITIES.clear();
+            server((player, level) -> player.startRiding(mount, true));
+         });
+         step(40, "held", mc -> {
+            log("R never let go, two seconds after mounting again, sent: %s; server %s", sent(), ABILITIES);
+            up(R);
+         });
+         step(20, "off", mc -> server((player, level) -> {
+            player.stopRiding();
+            mount.discard();
+         }));
+         step(20, "controls", mc -> mc.setScreen(new KeyBindsScreen(null, mc.options)));
+         step(20, "controls", T25Trial::controls);
+         step(5, "controls", mc -> scroll(mc, "key.saintsdragons.ability_primary"));
+         step(5, "controls", mc -> shoot(mc, "controls-with-punchy-list"));
+      }
+      step(10, "end", mc -> {
+         mc.setScreen(null);
+         log("DONE %d passed, %d failed", passed, failed);
+      });
+      step(40, "end", mc -> mc.stop());
+   }
+
+   // ---- the Controls menu
+
+   private static AbstractSelectionList<?> list(Minecraft mc) {
+      return (AbstractSelectionList<?>) mc.screen.children().stream().filter(c -> c instanceof AbstractSelectionList<?>).findFirst().orElseThrow();
+   }
+
+   private static Map<KeyMapping, Object> entries(Minecraft mc) throws Exception {
+      Map<KeyMapping, Object> map = new LinkedHashMap<>();
+      for (Object entry : list(mc).children()) {
+         for (Field f : entry.getClass().getDeclaredFields()) {
+            if (f.getType() == KeyMapping.class) {
+               f.setAccessible(true);
+               map.put((KeyMapping) f.get(entry), entry);
+            }
+         }
+      }
+      return map;
+   }
+
+   private static void scroll(Minecraft mc, String name) throws Exception {
+      AbstractSelectionList<?> list = list(mc);
+      Object entry = entries(mc).get(key(mc, name));
+      int i = list.children().indexOf(entry);
+      Field height = AbstractSelectionList.class.getDeclaredField("itemHeight");
+      height.setAccessible(true);
+      list.setScrollAmount(Math.max(0, (i - 5) * height.getInt(list)));
+   }
+
+   private static void controls(Minecraft mc) throws Exception {
+      log("the Controls menu is %s", mc.screen.getClass().getName());
+      Set<String> wanted = Set.of("key.keyboard.r", "key.keyboard.x", "key.keyboard.g", "key.keyboard.h", "key.keyboard.left.alt");
+      List<String> red = new ArrayList<>(), ours = new ArrayList<>();
+      for (Map.Entry<KeyMapping, Object> e : entries(mc).entrySet()) {
+         Field f = e.getValue().getClass().getDeclaredField("hasCollision");
+         f.setAccessible(true);
+         String s = e.getKey().getName() + " on " + e.getKey().saveString();
+         if (f.getBoolean(e.getValue())) {
+            red.add(s);
+            if (wanted.contains(e.getKey().getKey().getName())) {
+               ours.add(s);
+            }
+         }
+      }
+      log("red marks: %d: %s", red.size(), red);
+      check(ours.isEmpty(), "no red mark on R, X, G, H or Left Alt", ours);
+   }
+
+   // ---- the keys at the title screen
+
+   private static KeyMapping key(Minecraft mc, String name) {
+      for (KeyMapping key : mc.options.keyMappings) {
+         if (key.getName().equals(name)) {
+            return key;
+         }
+      }
+      return null;
+   }
+
+   private static String text(KeyMapping key) {
+      return key.getKey().getName() + (key.getKeyModifier() == KeyModifier.NONE ? "" : ":" + key.getKeyModifier());
+   }
+
+   private static void value(Minecraft mc, String name, String want) {
+      KeyMapping key = key(mc, name);
+      check(key != null && text(key).equals(want), name + " is " + want, key == null ? "no such key" : text(key));
+   }
+
+   private static void title(Minecraft mc) throws Exception {
+      log("mode %s, %d keys in the game", MODE, mc.options.keyMappings.length);
+      if (MODE.equals("new")) {
+         int right = 0, listed = 0;
+         List<String> unknown = new ArrayList<>(), wrong = new ArrayList<>();
+         for (String line : Files.readAllLines(mc.gameDirectory.toPath().resolve("config/hunter-pack-keys.txt"))) {
+            if (line.isBlank() || line.startsWith("#") || line.startsWith("layout")) {
+               continue;
+            }
+            listed++;
+            String name = line.substring(0, line.indexOf('=')).trim(), want = line.substring(line.indexOf('=') + 1).split("\\|")[0].trim();
+            KeyMapping key = key(mc, name);
+            if (key == null) {
+               unknown.add(name);
+            } else if (text(key).equals(want) && key.isDefault()) {
+               right++;
+            } else {
+               wrong.add(name + " is " + text(key) + ", default " + key.isDefault() + ", wanted " + want);
+            }
+         }
+         log("listed %d, right %d, not known to the game %d: %s", listed, right, unknown.size(), unknown);
+         check(wrong.isEmpty(), "every listed key the game knows has the list's value and is its default", wrong);
+         Field defaults = Class.forName("com.sololeveling.client.PackKeys").getDeclaredField("MOD_DEFAULTS");
+         defaults.setAccessible(true);
+         log("cataclysm-default %s", ((Map<?, ?>) defaults.get(null)).get("key.cataclysm.ability"));
+      } else {
+         value(mc, "key.saintsdragons.ability_primary", "key.keyboard.r");
+         value(mc, "key.saintsdragons.toggle_melee", "key.keyboard.x");
+         value(mc, "key.saintsdragons.ability_tertiary", "key.keyboard.g");
+         value(mc, "key.saintsdragons.toggle_ability_debug", "key.keyboard.unknown");
+         value(mc, "key.cataclysm.ability", "key.keyboard.v");
+         value(mc, "key.solo_leveling.skill_1", "key.keyboard.home");
+      }
+      punchy(mc, "at the title screen");
+      // 7: every pair that shares a key in play
+      KeyMapping[] keys = mc.options.keyMappings;
+      List<String> pairs = new ArrayList<>();
+      for (int i = 0; i < keys.length; i++) {
+         for (int j = i + 1; j < keys.length; j++) {
+            KeyMapping a = keys[i], b = keys[j];
+            if (!a.isUnbound() && !b.isUnbound() && a.getKeyConflictContext() != KeyConflictContext.GUI && b.getKeyConflictContext() != KeyConflictContext.GUI && a.same(b)) {
+               pairs.add(text(a) + "\t" + a.getName() + " (" + a.getKeyConflictContext().toString().replaceAll("\\[.*", "") + ")\t" + b.getName() + " (" + b.getKeyConflictContext().toString().replaceAll("\\[.*", "") + ")" + (text(a).equals(text(b)) ? "" : "\tsecond on " + text(b)));
+            }
+         }
+      }
+      Collections.sort(pairs);
+      Files.write(mc.gameDirectory.toPath().resolve("t25-pairs-" + MODE + ".txt"), pairs);
+      log("pairs that share a key in play: %d", pairs.size());
+   }
+
+   @SubscribeEvent(priority = EventPriority.HIGHEST)
+   public static void hurt(LivingIncomingDamageEvent event) {
+      if (!MODE.isEmpty()) {
+         event.setCanceled(true);
+      }
+   }
+
+   @SubscribeEvent(priority = EventPriority.LOWEST)
+   public static void tick(ClientTickEvent.Post event) {
+      if (MODE.isEmpty()) {
+         return;
+      }
+      Minecraft mc = Minecraft.getInstance();
+      if (!started) {
+         if (mc.getOverlay() == null && mc.level == null && ++title == 100) {
+            started = true;
+            mc.options.pauseOnLostFocus = false;
+            mc.getWindow().setWindowed(1600, 900);
+            try {
+               title(mc);
+            } catch (Throwable e) {
+               HollowCrown.LOG.error("[t25] FAIL at the title screen", e);
+            }
+            if (MODE.equals("again") || MODE.startsWith("look")) {
+               if (MODE.equals("again")) {
+                  script();
+               } else {
+                  look();
+               }
+               world(mc);
+            } else {
+               log("DONE %d passed, %d failed", passed, failed);
+               mc.stop();
+            }
+         }
+         return;
+      }
+      if (mc.level == null || mc.player == null || mc.getSingleplayerServer() == null || mc.screen instanceof LevelLoadingScreen) {
+         if (++wait > 20 * 400) {
+            log("FAIL the world did not load");
+            mc.stop();
+         }
+         return;
+      }
+      mc.mouseHandler.releaseMouse();
+      repeat();
+      if (MODE.startsWith("look") && !screen(mc).equals(shown)) {
+         shown = screen(mc);
+         log("tick %d: screen %s", t, shown);
+      }
+      Entity m = mount;
+      if (m != null) {
+         Entity real = mc.getSingleplayerServer().overworld().getEntity(m.getId());
+         Object active = real == null ? null : call(real, "getActiveAbility");
+         if (active != null && !(active instanceof String)) {
+            ABILITIES.add(active.getClass().getSimpleName());
+         }
+      }
+      t++;
+      while (!steps.isEmpty() && steps.getFirst().at <= t) {
+         Step step = steps.removeFirst();
+         try {
+            step.act.run(mc);
+         } catch (Throwable e) {
+            failed++;
+            HollowCrown.LOG.error("[t25] FAIL in " + step.name + " at " + t, e);
+         }
+      }
+   }
+
+   private static void world(Minecraft mc) {
+      Path saves = mc.gameDirectory.toPath().resolve("saves").resolve(WORLD);
+      if (Files.exists(saves)) {
+         try (var walk = Files.walk(saves)) {
+            for (Path p : (List<Path>) walk.sorted(Comparator.reverseOrder()).toList()) {
+               p.toFile().delete();
+            }
+         } catch (java.io.IOException e) {
+            HollowCrown.LOG.warn("[t25] could not clear the old world", e);
+         }
+      }
+      LevelSettings settings = new LevelSettings(WORLD, GameType.CREATIVE, false, Difficulty.PEACEFUL, true, new GameRules(), WorldDataConfiguration.DEFAULT);
+      mc.createWorldOpenFlows().createFreshLevel(WORLD, settings, new WorldOptions(1L, false, false),
+         registries -> registries.lookupOrThrow(Registries.WORLD_PRESET).getOrThrow(WorldPresets.NORMAL).value().createWorldDimensions(), new TitleScreen());
+   }
+}

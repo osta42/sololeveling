@@ -1,0 +1,94 @@
+key.keyboard.4	key.hotbar.4 (UNIVERSAL)	key.saintsdragons.flex (UNIVERSAL)
+key.keyboard.a	key.left (IN_GAME)	key.jei.bookmark (JEI_GUI_HOVER)
+key.keyboard.b	key.travelersbackpack.inventory (UNIVERSAL)	key.punchy_moves.free_camera (UNIVERSAL)
+key.keyboard.c	key.solo_leveling.skill_3 (IN_GAME)	key.punchy_moves.emote_menu (UNIVERSAL)
+key.keyboard.comma	key.cataclysm.helmet_ability (UNIVERSAL)	key.legendary_monsters.helmet_ability (UNIVERSAL)
+key.keyboard.down	key.jei.nextSearch (JEI_GUI_FOCUSED_SEARCH)	key.retract (UNIVERSAL)
+key.keyboard.g	key.curios.open.desc (OnFoot)	key.punchy.triggerable.punchy_sword_inspect_rework (UNIVERSAL)
+key.keyboard.g	key.saintsdragons.ability_tertiary (Riding)	key.punchy.triggerable.punchy_sword_inspect_rework (UNIVERSAL)
+key.keyboard.h	key.saintsdragons.ability_secondary (Riding)	key.punchy_moves.emote.hello (UNIVERSAL)
+key.keyboard.h	key.solo_leveling.board (OnFoot)	key.punchy_moves.emote.hello (UNIVERSAL)
+key.keyboard.j	key.jobsplus.open_menu (UNIVERSAL)	key.punchy.triggerable.punchy_sword_inspect_old (UNIVERSAL)
+key.keyboard.j	key.jobsplus.open_menu (UNIVERSAL)	key.punchy_moves.emote.hello_b (UNIVERSAL)
+key.keyboard.j	key.punchy_moves.emote.hello_b (UNIVERSAL)	key.punchy.triggerable.punchy_sword_inspect_old (UNIVERSAL)
+key.keyboard.k	key.solo_leveling.status (IN_GAME)	key.punchy_moves.emote.cool_emote (UNIVERSAL)
+key.keyboard.keypad.1	key.puffish_skills.open (UNIVERSAL)	key.jade.show_overlay (IN_GAME)
+key.keyboard.keypad.4	key.threateningly_mobs.lindworm_attack_control (UNIVERSAL)	key.jade.show_uses (IN_GAME)
+key.keyboard.l	key.advancements (UNIVERSAL)	key.punchy_moves.emote.shuuba_dance (UNIVERSAL)
+key.keyboard.left.bracket	key.sophisticatedcore.transfer_to_storage (net.p3pp3rf1y.sophisticatedcore.client.ClientEventHandler$ContainerScreenKeyConflictContext@65bb02e)	key.special_ability (UNIVERSAL)
+key.keyboard.left.shift	key.jade.show_details (IN_GAME)	legendarytooltips.key.scrollTooltips (com.anthonyhilyard.iceberg.neoforge.services.NeoForgeKeyMappingRegistrar$1@62628bcd)
+key.keyboard.left.shift	key.sneak (IN_GAME)	key.jade.show_details (IN_GAME)
+key.keyboard.left.shift	key.sneak (IN_GAME)	legendarytooltips.key.scrollTooltips (com.anthonyhilyard.iceberg.neoforge.services.NeoForgeKeyMappingRegistrar$1@62628bcd)
+key.keyboard.r	key.jei.showRecipe (JEI_GUI_HOVER)	key.saintsdragons.ability_primary (Riding)
+key.keyboard.r	key.jei.showRecipe (JEI_GUI_HOVER)	key.sgexpansion.weapon_art (OnFoot)
+key.keyboard.right.bracket	key.sophisticatedcore.transfer_to_inventory (net.p3pp3rf1y.sophisticatedcore.client.ClientEventHandler$ContainerScreenKeyConflictContext@65bb02e)	gui.xaero_open_settings (UNIVERSAL)
+key.keyboard.semicolon	key.cataclysm.boots_ability (UNIVERSAL)	key.legendary_monsters.fiery_boots_ability (UNIVERSAL)
+key.keyboard.u	key.jei.showUses (JEI_GUI_HOVER)	gui.xaero_waypoints_key (UNIVERSAL)
+key.keyboard.up	key.jei.previousSearch (JEI_GUI_FOCUSED_SEARCH)	key.extend (UNIVERSAL)
+key.keyboard.v	key.cataclysm.ability (UNIVERSAL)	key.punchy_moves.camera_toggle_v (UNIVERSAL)
+key.mouse.left	key.attack (IN_GAME)	key.jei.cheatItemStack (JEI_GUI_HOVER_CHEAT_MODE)	second on key.mouse.left:SHIFT
+key.mouse.left	key.attack (IN_GAME)	key.jei.cheatItemStackToInventory (JEI_GUI_HOVER_CHEAT_MODE)	second on key.mouse.left:ALT
+key.mouse.left	key.attack (IN_GAME)	key.jei.cheatOneItem (JEI_GUI_HOVER_CHEAT_MODE)
+key.mouse.left	key.attack (IN_GAME)	key.jei.maxTransferRecipeBookmark (JEI_GUI_HOVER_BOOKMARK)
+key.mouse.left	key.attack (IN_GAME)	key.jei.quickMove (JEI_GUI_HOVER)	second on key.mouse.left:SHIFT
+key.mouse.left	key.attack (IN_GAME)	key.jei.showRecipe2 (JEI_GUI_HOVER)
+key.mouse.left	key.attack (IN_GAME)	key.jei.toggleCheatModeConfigButton (JEI_GUI_HOVER_CONFIG_BUTTON)
+key.mouse.left	key.attack (IN_GAME)	key.jei.toggleHideIngredient (JEI_GUI_HOVER_INGREDIENT)
+key.mouse.left	key.attack (IN_GAME)	key.jei.transferRecipeBookmark (JEI_GUI_HOVER_BOOKMARK)	second on key.mouse.left:SHIFT
+key.mouse.left	key.jei.cheatOneItem (JEI_GUI_HOVER_CHEAT_MODE)	key.jei.toggleCheatModeConfigButton (JEI_GUI_HOVER_CONFIG_BUTTON)
+key.mouse.left	key.jei.cheatOneItem (JEI_GUI_HOVER_CHEAT_MODE)	key.jei.toggleHideIngredient (JEI_GUI_HOVER_INGREDIENT)
+key.mouse.left	key.jei.maxTransferRecipeBookmark (JEI_GUI_HOVER_BOOKMARK)	key.jei.cheatItemStack (JEI_GUI_HOVER_CHEAT_MODE)	second on key.mouse.left:SHIFT
+key.mouse.left	key.jei.maxTransferRecipeBookmark (JEI_GUI_HOVER_BOOKMARK)	key.jei.cheatItemStackToInventory (JEI_GUI_HOVER_CHEAT_MODE)	second on key.mouse.left:ALT
+key.mouse.left	key.jei.maxTransferRecipeBookmark (JEI_GUI_HOVER_BOOKMARK)	key.jei.cheatOneItem (JEI_GUI_HOVER_CHEAT_MODE)
+key.mouse.left	key.jei.maxTransferRecipeBookmark (JEI_GUI_HOVER_BOOKMARK)	key.jei.quickMove (JEI_GUI_HOVER)	second on key.mouse.left:SHIFT
+key.mouse.left	key.jei.maxTransferRecipeBookmark (JEI_GUI_HOVER_BOOKMARK)	key.jei.toggleCheatModeConfigButton (JEI_GUI_HOVER_CONFIG_BUTTON)
+key.mouse.left	key.jei.maxTransferRecipeBookmark (JEI_GUI_HOVER_BOOKMARK)	key.jei.toggleHideIngredient (JEI_GUI_HOVER_INGREDIENT)
+key.mouse.left	key.jei.showRecipe2 (JEI_GUI_HOVER)	key.jei.cheatItemStack (JEI_GUI_HOVER_CHEAT_MODE)	second on key.mouse.left:SHIFT
+key.mouse.left	key.jei.showRecipe2 (JEI_GUI_HOVER)	key.jei.cheatItemStackToInventory (JEI_GUI_HOVER_CHEAT_MODE)	second on key.mouse.left:ALT
+key.mouse.left	key.jei.showRecipe2 (JEI_GUI_HOVER)	key.jei.cheatOneItem (JEI_GUI_HOVER_CHEAT_MODE)
+key.mouse.left	key.jei.showRecipe2 (JEI_GUI_HOVER)	key.jei.maxTransferRecipeBookmark (JEI_GUI_HOVER_BOOKMARK)
+key.mouse.left	key.jei.showRecipe2 (JEI_GUI_HOVER)	key.jei.toggleCheatModeConfigButton (JEI_GUI_HOVER_CONFIG_BUTTON)
+key.mouse.left	key.jei.showRecipe2 (JEI_GUI_HOVER)	key.jei.toggleHideIngredient (JEI_GUI_HOVER_INGREDIENT)
+key.mouse.left	key.jei.showRecipe2 (JEI_GUI_HOVER)	key.jei.transferRecipeBookmark (JEI_GUI_HOVER_BOOKMARK)	second on key.mouse.left:SHIFT
+key.mouse.left	key.jei.toggleCheatModeConfigButton (JEI_GUI_HOVER_CONFIG_BUTTON)	key.jei.toggleHideIngredient (JEI_GUI_HOVER_INGREDIENT)
+key.mouse.left:ALT	key.jei.cheatItemStackToInventory (JEI_GUI_HOVER_CHEAT_MODE)	key.jei.toggleCheatModeConfigButton (JEI_GUI_HOVER_CONFIG_BUTTON)	second on key.mouse.left
+key.mouse.left:ALT	key.jei.cheatItemStackToInventory (JEI_GUI_HOVER_CHEAT_MODE)	key.jei.toggleHideIngredient (JEI_GUI_HOVER_INGREDIENT)	second on key.mouse.left
+key.mouse.left:SHIFT	key.jei.cheatItemStack (JEI_GUI_HOVER_CHEAT_MODE)	gui.xaero_quick_confirm (UNIVERSAL)	second on key.keyboard.right.shift
+key.mouse.left:SHIFT	key.jei.cheatItemStack (JEI_GUI_HOVER_CHEAT_MODE)	key.jei.toggleCheatModeConfigButton (JEI_GUI_HOVER_CONFIG_BUTTON)	second on key.mouse.left
+key.mouse.left:SHIFT	key.jei.cheatItemStack (JEI_GUI_HOVER_CHEAT_MODE)	key.jei.toggleHideIngredient (JEI_GUI_HOVER_INGREDIENT)	second on key.mouse.left
+key.mouse.left:SHIFT	key.jei.quickMove (JEI_GUI_HOVER)	gui.xaero_quick_confirm (UNIVERSAL)	second on key.keyboard.right.shift
+key.mouse.left:SHIFT	key.jei.quickMove (JEI_GUI_HOVER)	key.jei.cheatItemStack (JEI_GUI_HOVER_CHEAT_MODE)
+key.mouse.left:SHIFT	key.jei.quickMove (JEI_GUI_HOVER)	key.jei.cheatItemStackToInventory (JEI_GUI_HOVER_CHEAT_MODE)	second on key.mouse.left:ALT
+key.mouse.left:SHIFT	key.jei.quickMove (JEI_GUI_HOVER)	key.jei.cheatOneItem (JEI_GUI_HOVER_CHEAT_MODE)	second on key.mouse.left
+key.mouse.left:SHIFT	key.jei.quickMove (JEI_GUI_HOVER)	key.jei.toggleCheatModeConfigButton (JEI_GUI_HOVER_CONFIG_BUTTON)	second on key.mouse.left
+key.mouse.left:SHIFT	key.jei.quickMove (JEI_GUI_HOVER)	key.jei.toggleHideIngredient (JEI_GUI_HOVER_INGREDIENT)	second on key.mouse.left
+key.mouse.left:SHIFT	key.jei.transferRecipeBookmark (JEI_GUI_HOVER_BOOKMARK)	gui.xaero_quick_confirm (UNIVERSAL)	second on key.keyboard.right.shift
+key.mouse.left:SHIFT	key.jei.transferRecipeBookmark (JEI_GUI_HOVER_BOOKMARK)	key.jei.cheatItemStack (JEI_GUI_HOVER_CHEAT_MODE)
+key.mouse.left:SHIFT	key.jei.transferRecipeBookmark (JEI_GUI_HOVER_BOOKMARK)	key.jei.cheatItemStackToInventory (JEI_GUI_HOVER_CHEAT_MODE)	second on key.mouse.left:ALT
+key.mouse.left:SHIFT	key.jei.transferRecipeBookmark (JEI_GUI_HOVER_BOOKMARK)	key.jei.cheatOneItem (JEI_GUI_HOVER_CHEAT_MODE)	second on key.mouse.left
+key.mouse.left:SHIFT	key.jei.transferRecipeBookmark (JEI_GUI_HOVER_BOOKMARK)	key.jei.quickMove (JEI_GUI_HOVER)
+key.mouse.left:SHIFT	key.jei.transferRecipeBookmark (JEI_GUI_HOVER_BOOKMARK)	key.jei.toggleCheatModeConfigButton (JEI_GUI_HOVER_CONFIG_BUTTON)	second on key.mouse.left
+key.mouse.left:SHIFT	key.jei.transferRecipeBookmark (JEI_GUI_HOVER_BOOKMARK)	key.jei.toggleHideIngredient (JEI_GUI_HOVER_INGREDIENT)	second on key.mouse.left
+key.mouse.middle	key.jei.cheatItemStack2 (JEI_GUI_HOVER_CHEAT_MODE)	key.sophisticatedcore.sort (net.p3pp3rf1y.sophisticatedcore.client.ClientEventHandler$SophisticatedScreenKeyConflictContext@12ea6c23)
+key.mouse.middle	key.pickItem (UNIVERSAL)	key.jei.cheatItemStack2 (JEI_GUI_HOVER_CHEAT_MODE)
+key.mouse.middle	key.pickItem (UNIVERSAL)	key.sophisticatedcore.sort (net.p3pp3rf1y.sophisticatedcore.client.ClientEventHandler$SophisticatedScreenKeyConflictContext@12ea6c23)
+key.mouse.right	key.jei.cheatOneItem2 (JEI_GUI_HOVER_CHEAT_MODE)	key.jei.toggleHideIngredientsWhenNotSearching (JEI_GUI_HOVER_CONFIG_BUTTON)	second on key.mouse.right:CONTROL
+key.mouse.right	key.jei.cheatOneItem2 (JEI_GUI_HOVER_CHEAT_MODE)	key.jei.toggleWildcardHideIngredient (JEI_GUI_HOVER_INGREDIENT)
+key.mouse.right	key.jei.clearSearchBar (JEI_GUI_HOVER_SEARCH)	key.jei.cheatOneItem2 (JEI_GUI_HOVER_CHEAT_MODE)
+key.mouse.right	key.jei.clearSearchBar (JEI_GUI_HOVER_SEARCH)	key.jei.cheatOneItemToInventory (JEI_GUI_HOVER_CHEAT_MODE)	second on key.mouse.right:ALT
+key.mouse.right	key.jei.clearSearchBar (JEI_GUI_HOVER_SEARCH)	key.jei.toggleHideIngredientsWhenNotSearching (JEI_GUI_HOVER_CONFIG_BUTTON)	second on key.mouse.right:CONTROL
+key.mouse.right	key.jei.clearSearchBar (JEI_GUI_HOVER_SEARCH)	key.jei.toggleWildcardHideIngredient (JEI_GUI_HOVER_INGREDIENT)
+key.mouse.right	key.jei.showUses2 (JEI_GUI_HOVER)	key.jei.cheatOneItem2 (JEI_GUI_HOVER_CHEAT_MODE)
+key.mouse.right	key.jei.showUses2 (JEI_GUI_HOVER)	key.jei.cheatOneItemToInventory (JEI_GUI_HOVER_CHEAT_MODE)	second on key.mouse.right:ALT
+key.mouse.right	key.jei.showUses2 (JEI_GUI_HOVER)	key.jei.clearSearchBar (JEI_GUI_HOVER_SEARCH)
+key.mouse.right	key.jei.showUses2 (JEI_GUI_HOVER)	key.jei.toggleHideIngredientsWhenNotSearching (JEI_GUI_HOVER_CONFIG_BUTTON)	second on key.mouse.right:CONTROL
+key.mouse.right	key.jei.showUses2 (JEI_GUI_HOVER)	key.jei.toggleWildcardHideIngredient (JEI_GUI_HOVER_INGREDIENT)
+key.mouse.right	key.use (UNIVERSAL)	key.jei.cheatOneItem2 (JEI_GUI_HOVER_CHEAT_MODE)
+key.mouse.right	key.use (UNIVERSAL)	key.jei.cheatOneItemToInventory (JEI_GUI_HOVER_CHEAT_MODE)	second on key.mouse.right:ALT
+key.mouse.right	key.use (UNIVERSAL)	key.jei.clearSearchBar (JEI_GUI_HOVER_SEARCH)
+key.mouse.right	key.use (UNIVERSAL)	key.jei.showUses2 (JEI_GUI_HOVER)
+key.mouse.right	key.use (UNIVERSAL)	key.jei.toggleHideIngredientsWhenNotSearching (JEI_GUI_HOVER_CONFIG_BUTTON)	second on key.mouse.right:CONTROL
+key.mouse.right	key.use (UNIVERSAL)	key.jei.toggleWildcardHideIngredient (JEI_GUI_HOVER_INGREDIENT)
+key.mouse.right:ALT	key.jei.cheatOneItemToInventory (JEI_GUI_HOVER_CHEAT_MODE)	key.jei.toggleHideIngredientsWhenNotSearching (JEI_GUI_HOVER_CONFIG_BUTTON)	second on key.mouse.right:CONTROL
+key.mouse.right:ALT	key.jei.cheatOneItemToInventory (JEI_GUI_HOVER_CHEAT_MODE)	key.jei.toggleWildcardHideIngredient (JEI_GUI_HOVER_INGREDIENT)	second on key.mouse.right
+key.mouse.right:CONTROL	key.jei.toggleHideIngredientsWhenNotSearching (JEI_GUI_HOVER_CONFIG_BUTTON)	key.jei.toggleWildcardHideIngredient (JEI_GUI_HOVER_INGREDIENT)	second on key.mouse.right
