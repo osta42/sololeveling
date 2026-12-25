@@ -24,7 +24,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
  * Jobs (phase 4). At level 40 the hunter picks one of five jobs and takes its trial: 25 kills, two of them elites or
- * bosses. The job then stays for good (operators can change it with /system job).
+ * bosses. The job stays until a Job Change Rune opens another's trial (operators can change it with /system job).
  */
 public final class Jobs {
    public static final int JOB_LEVEL = 40;
@@ -146,9 +146,26 @@ public final class Jobs {
    }
 
    /** Starts the trial for a job. Only at level 40 or above, and only while the hunter has no job. */
+   /** A Job Change Rune is absorbed and the new job not won yet. The old one stays until its successor's trial is passed. */
+   public static boolean changing(PlayerData data) {
+      return of(data) != Job.NONE && data.num("job.change") == 1;
+   }
+
+   /** Absorbs a Job Change Rune (owner, 2026-12-24: "We can make a job change rune"). False if there is no job to change or one is absorbed already. */
+   public static boolean absorbChange(ServerPlayer player) {
+      PlayerData data = Sys.data(player);
+      if (of(data) == Job.NONE || changing(data)) {
+         return false;
+      }
+      data.num("job.change", 1);
+      player.syncData(SoloLeveling.DATA);
+      PacketDistributor.sendToPlayer(player, new Net.SystemMessage(Net.SystemMessage.JOB_OPEN, 0, 0));
+      return true;
+   }
+
    public static boolean beginTrial(ServerPlayer player, Job pick) {
       PlayerData data = Sys.data(player);
-      if (pick == Job.NONE || data.level < JOB_LEVEL || of(data) != Job.NONE) {
+      if (pick == Job.NONE || data.level < JOB_LEVEL || of(data) != Job.NONE && (!changing(data) || pick == of(data))) {
          return false;
       }
       data.num("job.trial", 1);
@@ -181,6 +198,7 @@ public final class Jobs {
    public static void grant(ServerPlayer player, Job job) {
       PlayerData data = Sys.data(player);
       data.num("job", job.ordinal());
+      data.num("job.change", 0);
       data.num("job.trial", 0);
       apply(player);
       data.mana = Math.min(data.mana, Sys.maxMana(data));
@@ -190,6 +208,12 @@ public final class Jobs {
          Fx.ascend(player, job.color & 0xFFFFFF, Fx.Rise.JOB);
       }
       // the job's own skills open with it (and another job's close)
+      // a hunter who comes back to a job finds its skills in the free slots again
+      for (Skills.Skill skill : Skills.Skill.values()) {
+         if (skill.source == Skills.Source.JOB && skill.job == job) {
+            data.num("auto." + skill.id(), 0);
+         }
+      }
       Skills.fillSlots(player, data.level, true);
       player.syncData(SoloLeveling.DATA);
    }

@@ -59,6 +59,7 @@ The owner: "Magic ... should be pretty strong, like pretty overpowered ... glass
 - **Magic:** spells of the spell mods do x2 for anyone, x1.75 more for a Mage. A Silent Gear staff's bolts now grow with Intelligence and the job, but get no x2: they fire fast and cost no stones.
 - **The Mage is frail:** 20% less health, and a creature's blow up close does 25% more.
 - **Ranger:** bows and crossbows +50% (was +15%).
+- **Job Change Rune** (owner, 2026-12-24: "We can make a job change rune"; 2.66.0): hold to absorb it, pick another job on the Job page and pass its usual trial (25 kills, 2 elites). The old job, its bonuses and skills stay until then, so nobody is ever without one; the rune is spent when absorbed. One comes from the Citadel's last chests, one from the first clear of descent floors 10 and 20, 10% from a hoard chest, or crafted: 4 Skill Runes, 4 Amethyst Shards, 1 Nether Star. The builder's picks.
 - **Mended:** Echo Edge and Severance counted level and stats twice, about three times what is written here; now a share is a share.
 
 ## The six skills that already existed (levels 5 to 30)

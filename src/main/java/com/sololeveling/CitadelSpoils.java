@@ -39,6 +39,9 @@ public final class CitadelSpoils {
    record Tier(int stacks, int most, float endgame, float s, float a, int gear, float gearChance, int breaker, float book, float boxes, float vials, float runes, float scroll, float catalyst) {
    }
 
+   /** The odds of a Job Change Rune in a hoard. */
+   static final float CHANGE_RUNE = 0.10F;
+
    /*
     * Raised on 2026-12-24 (owner: "make the citadel loot stronger and add more chests, some with weaker loot some with
     * stronger loot. exploring it isnt very rewrading"). A stash is the small find of a quiet room, a hoard the big one of
@@ -146,6 +149,10 @@ public final class CitadelSpoils {
       add(loot, ModItems.REWARD_BOX.get(), tier.boxes, random);
       add(loot, ModItems.MANA_VIAL_SUPREME.get(), tier.vials, random);
       add(loot, ModItems.SKILL_RUNE.get(), tier.runes, random);
+      // a way out of a job: sure in the last chest, now and then in a hidden hoard
+      if (tier == LAST || tier == HOARD && random.nextFloat() < CHANGE_RUNE) {
+         loot.add(new ItemStack(ModItems.JOB_CHANGE_RUNE.get()));
+      }
       if (random.nextFloat() < tier.scroll) {
          Skills.Skill skill = SystemLoot.scroll(random, player);
          if (skill != null) {

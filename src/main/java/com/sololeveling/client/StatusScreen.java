@@ -934,14 +934,17 @@ public class StatusScreen extends Screen {
       int cy = y + TOP;
       Jobs.Job job = Jobs.of(data);
       Jobs.Job trial = Jobs.trial(data);
-      if (job != Jobs.Job.NONE || trial != Jobs.Job.NONE) {
-         Jobs.Job shown = job != Jobs.Job.NONE ? job : trial;
-         Ui.textCentered(g, this.font, Component.translatable(job != Jobs.Job.NONE ? "gui.solo_leveling.job.yours" : "gui.solo_leveling.job.trial"), x + W / 2, cy + 6, Ui.DIM);
+      // with a Job Change Rune absorbed: the new job's trial, or the choice again, while the old job stays
+      boolean changing = Jobs.changing(data);
+      if (job != Jobs.Job.NONE && !changing || trial != Jobs.Job.NONE) {
+         boolean won = trial == Jobs.Job.NONE;
+         Jobs.Job shown = won ? job : trial;
+         Ui.textCentered(g, this.font, Component.translatable(won ? "gui.solo_leveling.job.yours" : "gui.solo_leveling.job.trial"), x + W / 2, cy + 6, Ui.DIM);
          Ui.textScaled(g, this.font, Component.translatable(shown.key()), x + W / 2.0F, cy + 22, 2.0F, shown.color);
          Ui.textCentered(g, this.font, Component.translatable("title.solo_leveling." + shown.id()), x + W / 2, cy + 44, Ui.DIM);
          Ui.divider(g, x + PAD + 30, right - 30, cy + 58);
          Ui.textCentered(g, this.font, Component.translatable(shown.key() + ".desc"), x + W / 2, cy + 68, Ui.TEXT);
-         if (job == Jobs.Job.NONE) {
+         if (!won) {
             int ty = cy + 96;
             Ui.text(g, this.font, Component.translatable("gui.solo_leveling.job.kills"), x + PAD, ty, Ui.TEXT);
             Ui.textRight(g, this.font, Component.literal(Jobs.trialKills(data) + " / " + Jobs.TRIAL_KILLS), right, ty, Ui.TEXT);
@@ -949,17 +952,19 @@ public class StatusScreen extends Screen {
             Ui.text(g, this.font, Component.translatable("gui.solo_leveling.job.elites"), x + PAD, ty + 28, Ui.TEXT);
             Ui.textRight(g, this.font, Component.literal(Jobs.trialElites(data) + " / " + Jobs.TRIAL_ELITES), right, ty + 28, Ui.TEXT);
             Ui.bar(g, x + PAD, ty + 40, W - 2 * PAD, 5, (float)Jobs.trialElites(data) / Jobs.TRIAL_ELITES, shown.color, Ui.alpha(shown.color, 0xA0));
-            Ui.textCentered(g, this.font, Component.translatable("gui.solo_leveling.job.trial.hint"), x + W / 2, ty + 62, Ui.FAINT);
+            Ui.textCentered(g, this.font, Component.translatable(changing ? "gui.solo_leveling.job.change.hint" : "gui.solo_leveling.job.trial.hint"), x + W / 2, ty + 62, Ui.FAINT);
          } else {
             Ui.textCentered(g, this.font, Component.translatable("gui.solo_leveling.job.permanent"), x + W / 2, cy + 96, Ui.FAINT);
          }
          return;
       }
-      boolean open = data.level >= Jobs.JOB_LEVEL;
+      boolean level = data.level >= Jobs.JOB_LEVEL;
       Jobs.Job[] jobs = Jobs.Job.values();
       for (int i = 1; i < jobs.length; i++) {
          Jobs.Job option = jobs[i];
          int ry = cy + (i - 1) * 26;
+         // the job held now can't be chosen again
+         boolean open = level && option != job;
          boolean picked = this.jobPick == option;
          boolean hovered = open && this.over(x + PAD - 3, ry - 2, right + 3, ry + 22);
          if (picked || hovered) {
@@ -979,8 +984,8 @@ public class StatusScreen extends Screen {
          }
       }
       int by = cy + (jobs.length - 1) * 26 + 4;
-      boolean ready = open && this.jobPick != Jobs.Job.NONE;
-      Component label = !open ? Component.translatable("gui.solo_leveling.job.locked", Jobs.JOB_LEVEL)
+      boolean ready = level && this.jobPick != Jobs.Job.NONE && this.jobPick != job;
+      Component label = !level ? Component.translatable("gui.solo_leveling.job.locked", Jobs.JOB_LEVEL)
          : ready ? Component.translatable("gui.solo_leveling.job.begin", Component.translatable(this.jobPick.key()).getString().toUpperCase(Locale.ROOT)) : Component.translatable("gui.solo_leveling.job.choose");
       this.button(g, x + PAD, by, W - 2 * PAD, label, ready, ready ? this.jobPick.color : Ui.CYAN, () -> this.action(Actions.JOB_TRIAL, this.jobPick.ordinal(), 0));
       Ui.textCentered(g, this.font, Component.translatable("gui.solo_leveling.job.hint", Jobs.TRIAL_KILLS, Jobs.TRIAL_ELITES), x + W / 2, by + 24, Ui.FAINT);

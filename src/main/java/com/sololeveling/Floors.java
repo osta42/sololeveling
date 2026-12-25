@@ -816,6 +816,9 @@ public final class Floors {
       if (runes > 0) {
          loot.add(new ItemStack(ModItems.SKILL_RUNE.get(), runes));
       }
+      if (first && guardian) {
+         loot.add(new ItemStack(ModItems.JOB_CHANGE_RUNE.get()));
+      }
       // what is the same lies together, spread over the chest; what does not fit lies on top of it
       List<ItemStack> packed = new ArrayList<>();
       for (ItemStack stack : loot) {

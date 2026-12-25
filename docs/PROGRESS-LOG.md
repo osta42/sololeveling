@@ -5,6 +5,9 @@ Newest entry first. One entry per clean-up or milestone: what was true on GitHub
 ## 2026-12-24, night: T5 read
 All 158 Citadel chests pass in the whole pack (on 2.46.0). Hollow Crown called itself 0.16.1 in the game; its `neoforge.mods.toml` now says 0.17.1.
 
+## 2026-12-24, night: the Job Change Rune (Solo Leveling 2.66.0)
+A hunter can leave a job for another by a rune and the new job's trial. Checklist P14. Compiled only.
+
 ## 2026-12-24, night: fighting styles, stronger skills and magic (Solo Leveling 2.65.0)
 Damage skills are worth 3 to 9 sword hits, spells do 2 to 3.5 times as much, the Mage is frail, the Ranger stronger, and a job deals 40% outside its style. Echo Edge and Severance no longer count twice. Checklist P13, docs/SKILLS.md. Compiled only.
 

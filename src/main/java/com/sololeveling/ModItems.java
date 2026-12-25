@@ -25,6 +25,10 @@ public final class ModItems {
    /** Dropped by every boss a player kills. Using it stores a rune to spend on a skill in the System window. */
    public static final DeferredItem<Item> SKILL_RUNE = ITEMS.registerItem("skill_rune", SkillRune::new, new Item.Properties().rarity(Rarity.EPIC).fireResistant());
 
+   /** Lets a hunter leave a job for another: the new one's trial opens, the old one stays until it is passed ({@link Jobs#changing}). */
+   public static final DeferredItem<Item> JOB_CHANGE_RUNE = ITEMS.registerItem("job_change_rune", JobChangeRune::new,
+      new Item.Properties().rarity(Rarity.EPIC).fireResistant().stacksTo(16));
+
    /** The daily quest's prize. Using it opens it. */
    public static final DeferredItem<Item> REWARD_BOX = ITEMS.registerItem("reward_box", RewardBox::new, new Item.Properties().rarity(Rarity.RARE));
 
@@ -114,6 +118,54 @@ public final class ModItems {
             PacketDistributor.sendToPlayer(server, new Net.SystemMessage(Net.SystemMessage.RUNE, Skills.runes(data), 0));
          }
          return net.minecraft.world.InteractionResultHolder.sidedSuccess(held, level.isClientSide());
+      }
+   }
+
+   /** Held for a moment before it is absorbed, so that no stray click spends it. */
+   public static class JobChangeRune extends Item {
+      public JobChangeRune(Properties properties) {
+         super(properties);
+      }
+
+      @Override
+      public net.minecraft.world.InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+         PlayerData data = Sys.data(player);
+         boolean none = Jobs.of(data) == Jobs.Job.NONE;
+         if (none || Jobs.changing(data)) {
+            if (player instanceof ServerPlayer server) {
+               Sys.overlay(server, net.minecraft.network.chat.Component.translatable(none ? "item.solo_leveling.job_change_rune.none" : "item.solo_leveling.job_change_rune.already"));
+            }
+            return net.minecraft.world.InteractionResultHolder.fail(player.getItemInHand(hand));
+         }
+         return net.minecraft.world.item.ItemUtils.startUsingInstantly(level, player, hand);
+      }
+
+      @Override
+      public ItemStack finishUsingItem(ItemStack stack, Level level, net.minecraft.world.entity.LivingEntity entity) {
+         if (entity instanceof ServerPlayer server && Jobs.absorbChange(server)) {
+            stack.consume(1, server);
+            level.playSound(null, server.getX(), server.getY(), server.getZ(), SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.PLAYERS, 1.0F, 0.7F);
+            level.playSound(null, server.getX(), server.getY(), server.getZ(), SoundEvents.AMETHYST_CLUSTER_BREAK, SoundSource.PLAYERS, 1.0F, 0.6F);
+            Fx.ring(server.serverLevel(), server.getX(), server.getY() + 1.0, server.getZ(), 0xFFFFD866);
+            Fx.glyphs(server.serverLevel(), server.getX(), server.getY() + 1.0, server.getZ(), 14, 0.6, 0.05, 0xFFB48CFF);
+         }
+         return stack;
+      }
+
+      @Override
+      public net.minecraft.world.item.UseAnim getUseAnimation(ItemStack stack) {
+         return net.minecraft.world.item.UseAnim.BOW;
+      }
+
+      @Override
+      public int getUseDuration(ItemStack stack, net.minecraft.world.entity.LivingEntity entity) {
+         return 32;
+      }
+
+      @Override
+      public void appendHoverText(ItemStack stack, Item.TooltipContext context, java.util.List<net.minecraft.network.chat.Component> lines, net.minecraft.world.item.TooltipFlag flag) {
+         lines.add(net.minecraft.network.chat.Component.translatable("item.solo_leveling.job_change_rune.desc").withStyle(net.minecraft.ChatFormatting.GRAY));
+         lines.add(net.minecraft.network.chat.Component.translatable("item.solo_leveling.job_change_rune.desc.keep").withStyle(net.minecraft.ChatFormatting.GRAY));
       }
    }
 

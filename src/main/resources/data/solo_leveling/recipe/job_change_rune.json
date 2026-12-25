@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["ARA", "RNR", "ARA"],
+  "key": {
+    "A": { "item": "minecraft:amethyst_shard" },
+    "R": { "item": "solo_leveling:skill_rune" },
+    "N": { "item": "minecraft:nether_star" }
+  },
+  "result": { "id": "solo_leveling:job_change_rune", "count": 1 }
+}

@@ -377,6 +377,22 @@ public final class SelfTest {
       Jobs.grant(player, Jobs.Job.BLADE_DANCER);
       this.check("Blade Dancer: +2 combo hits", Jobs.comboBonus(data) == 2);
 
+      // ---- the Job Change Rune
+      this.check("no second job without a rune", !Jobs.beginTrial(player, Jobs.Job.RANGER));
+      this.check("a Job Change Rune opens the choice, once", Jobs.absorbChange(player) && Jobs.changing(data) && !Jobs.absorbChange(player));
+      int levelNow = data.level;
+      data.level = Math.max(levelNow, Jobs.JOB_LEVEL);
+      this.check("the job held can't be taken again; another's trial begins, and the old job stays meanwhile", !Jobs.beginTrial(player, Jobs.Job.BLADE_DANCER)
+         && Jobs.beginTrial(player, Jobs.Job.RANGER) && Jobs.of(data) == Jobs.Job.BLADE_DANCER && Jobs.trial(data) == Jobs.Job.RANGER);
+      for (int i = 0; i < Jobs.TRIAL_KILLS; i++) {
+         Jobs.onKill(player, i < Jobs.TRIAL_ELITES ? Events.Category.ELITE : Events.Category.MONSTER);
+      }
+      this.check("the trial passed, the new job takes the old one's place", Jobs.of(data) == Jobs.Job.RANGER && !Jobs.changing(data) && Jobs.comboBonus(data) == 0
+         && !Jobs.beginTrial(player, Jobs.Job.MAGE));
+      data.level = levelNow;
+      Jobs.grant(player, Jobs.Job.NONE);
+      this.check("a hunter without a job has nothing to change", !Jobs.absorbChange(player));
+
       // ---- the Summoner job is gone: its holders choose again
       data.num("job", 6);
       data.extra.put("shades", new net.minecraft.nbt.ListTag());

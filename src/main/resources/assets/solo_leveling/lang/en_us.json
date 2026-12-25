@@ -148,6 +148,11 @@
   "key.solo_leveling.skill_4": "Skill Slot 4",
 
   "item.solo_leveling.skill_rune": "Skill Rune",
+  "item.solo_leveling.job_change_rune": "Job Change Rune",
+  "item.solo_leveling.job_change_rune.desc": "Hold to use: choose a new job and take its trial.",
+  "item.solo_leveling.job_change_rune.desc.keep": "You keep your old job until you pass.",
+  "item.solo_leveling.job_change_rune.none": "You have no job to change",
+  "item.solo_leveling.job_change_rune.already": "A job change is already open: see the Job page",
 
   "gui.solo_leveling.status": "System",
   "gui.solo_leveling.page.status": "STATUS",
@@ -633,7 +638,8 @@
   "gui.solo_leveling.job.kills": "Creatures slain",
   "gui.solo_leveling.job.elites": "Elites or bosses slain",
   "gui.solo_leveling.job.trial.hint": "Finish the trial to take the job.",
-  "gui.solo_leveling.job.permanent": "A job is for life. Other fighting styles do 60%% less.",
+  "gui.solo_leveling.job.change.hint": "You keep your old job until the trial is passed.",
+  "gui.solo_leveling.job.permanent": "Other fighting styles do 60%% less. A rune can change it.",
   "gui.solo_leveling.job.locked": "OPENS AT LEVEL %s",
   "gui.solo_leveling.job.choose": "CHOOSE A JOB",
   "gui.solo_leveling.job.begin": "BEGIN THE %s TRIAL",

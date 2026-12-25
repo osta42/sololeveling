@@ -41,6 +41,26 @@ public class GenArt {
          "....occccddo....",
          ".....oooooo.....",
          "................"});
+      // the Skill Rune's kin: a tablet broken in two, a gold half and a violet one, light in the break between them
+      PALETTES.put("job_change_rune", palette('o', 0xFF0B1220, 'a', 0xFFFFE9A8, 'b', 0xFFE0AE45, 'c', 0xFFA8742A, 'd', 0xFF6B4520,
+         'e', 0xFFD9C2FF, 'f', 0xFF9A6BE8, 'g', 0xFF6440B0, 'h', 0xFF3C2673, 'S', 0xFFF4FDFF, 's', 0xFF6FE4FF));
+      ART.put("job_change_rune", new String[] {
+         "................",
+         "....ooooooSo....",
+         "...oaaabbcSeo...",
+         "..oaabbbcoSfeo..",
+         ".oaabbbbcsoffeo.",
+         ".oabbSSbcSofffo.",
+         ".oabSbbbsoffffo.",
+         ".oabSbbcSoffSfo.",
+         ".obbSbcsoffSSSo.",
+         ".obbbbcSoffgSgo.",
+         ".obbbcsofgSSggo.",
+         ".ocbbcSofgggggo.",
+         "..ocdsogggggho..",
+         "...ocSohgggho...",
+         "....oSoooooo....",
+         "................"});
       // a dark System crate: gold corners, a cyan seam and a bright lock
       PALETTES.put("reward_box", palette('o', 0xFF0B1220, 'a', 0xFF3C5C84, 'b', 0xFF27405F, 'c', 0xFF1A2B45, 'd', 0xFF111C30, 'g', 0xFFFFD866, 'h', 0xFFB8862B,
          'S', 0xFFD8FBFF, 's', 0xFF45CFF5, 't', 0xFF1E7FA8));
