@@ -140,9 +140,15 @@ public final class MoreSkills {
 
    public static final double LANCE_RANGE = 20.0;
 
-   public static float lanceDamage(int intelligence, int level) {
+   /** The staff's share is the same as an Arcane Blast's (owner, 2026-12-24: "make the mage skills count staff power"). */
+   public static float lanceDamage(int intelligence, int level, float staff) {
       // trimmed a tenth in the balance pass (2026-12-20): it led every damage skill on damage per mana
-      return 4.5F + 0.54F * intelligence + 0.9F * level;
+      return 4.5F + 0.54F * intelligence + 0.9F * level + 0.8F * staff;
+   }
+
+   /** Rimebind holds more than it hurts: a smaller share of the staff. */
+   public static float rimeDamage(int intelligence, float staff) {
+      return 2.0F + 0.2F * intelligence + 0.3F * staff;
    }
 
    public static double rimeRadius(int level) {
@@ -721,7 +727,7 @@ public final class MoreSkills {
       Vec3 eye = player.getEyePosition();
       Vec3 look = player.getLookAngle();
       Vec3 end = eye.add(look.scale(clearAhead(player, eye, look, LANCE_RANGE)));
-      float damage = lanceDamage(intelligence(player), level);
+      float damage = lanceDamage(intelligence(player), level, StaffPower.of(player));
       int hit = 0;
       for (LivingEntity target : foes(player, new AABB(eye, end).inflate(1.5))) {
          if (toSegment(middle(target), eye, end) <= 0.8 + target.getBbWidth() * 0.5 && player.hasLineOfSight(target)) {
@@ -755,7 +761,7 @@ public final class MoreSkills {
       ServerLevel world = world(player);
       double radius = rimeRadius(level);
       int ticks = rimeTicks(level);
-      float damage = 2.0F + 0.2F * intelligence(player);
+      float damage = rimeDamage(intelligence(player), StaffPower.of(player));
       for (LivingEntity target : foes(player, player.getBoundingBox().inflate(radius, 2.0, radius))) {
          if (target.distanceTo(player) > radius) {
             continue;

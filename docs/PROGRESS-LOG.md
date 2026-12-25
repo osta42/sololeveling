@@ -5,6 +5,9 @@ Newest entry first. One entry per clean-up or milestone: what was true on GitHub
 ## 2026-12-24, night: T5 read
 All 158 Citadel chests pass in the whole pack (on 2.46.0). Hollow Crown called itself 0.16.1 in the game; its `neoforge.mods.toml` now says 0.17.1.
 
+## 2026-12-24, night: the Mage's skills count staff power (Solo Leveling 2.64.0, Silent Gear Expansion 2.6.1)
+Arcane Lance and Rimebind grow with the staff in hand, a spell mod's or Silent Gear's. Checklist P12, docs/SKILLS.md. Compiled only.
+
 ## 2026-12-24, night: Silent Gear Expansion trimmed (2.6.0, with Solo Leveling 2.63.0)
 Its five bosses and 39 filler materials are out, their drops come from Cataclysm's bosses, the five endgame quests are about those. Checklist P11, end of docs/GEAR.md. Compiled only.
 

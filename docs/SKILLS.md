@@ -23,6 +23,10 @@ How every skill works (unchanged system):
 - Mana and a cooldown per cast. Mages pay 20% less mana.
 - Casting trains a skill to level 5 (15 casts per level); levels 6 to 10 each take a Skill Rune.
 - "L" below is the skill's level, 1 to 10. "ATK" is the hunter's attack damage, "INT" their Intelligence rank.
+  "STAFF" (2026-12-24, 2.64.0; the owner: "make the mage skills count staff power") is the strongest school of spell power the
+  hunter has, with staff, robes, enchantments, Intelligence and job in it; or, if higher, a Silent Gear Expansion staff's bolt
+  damage times Intelligence and job. 0.8 is an Arcane Blast's share, so the Lance keeps up with a Ribbon Cut. Grasp and
+  Gravewell are general skills and stay on Intelligence alone. Code: `StaffPower`.
 - A cast that finds nothing to act on (no creature in sight, no room to land) costs nothing and starts no cooldown.
 
 The Skills page is one scrolling list (six rows show at a time; mouse wheel, or drag the slim bar on the right) in three
@@ -60,8 +64,8 @@ PASSIVE) and **Boss skills** (sealed until learned, with where the scroll comes 
 | Mirrorstep | Blade Dancer | job | 20 | 12 s | A stance for 2 s + 0.1 s x L: the next melee blow at you misses, you appear behind the attacker and strike for (120% + 10% x L) of your main hand, heavy on posture. |
 | Blood Oath | Berserker | job | 0 (costs 20% of current health) | 30 s | For 10 s + 0.5 s x L your own blows do 25% + 1% x L more and 15% of what they deal heals you. Refused at 4 health or less. |
 | Ruinous Blow | Berserker | job | 30 | 15 s | One blow at the creature in front: ATK x (1.5 + 0.1 x L) x (1 + share of your health missing), and 60% of its posture. |
-| Arcane Lance | Mage | job | 35 | 8 s | A lance of force 20 blocks ahead (stopped by blocks) through every creature on the line: 4.5 + 0.54 x INT + 0.9 x L each (trimmed a tenth in the 2026-12-20 balance pass). |
-| Rimebind | Mage | job | 40 | 20 s | Creatures within 5 + 0.2 x L blocks are frozen in place (Slowness VII, Weakness II, frost) for 3 s + 0.25 s x L (bosses: half as long, Slowness III); 2 + 0.2 x INT damage. |
+| Arcane Lance | Mage | job | 35 | 8 s | A lance of force 20 blocks ahead (stopped by blocks) through every creature on the line: 4.5 + 0.54 x INT + 0.9 x L + 0.8 x STAFF each (trimmed a tenth in the 2026-12-20 balance pass). |
+| Rimebind | Mage | job | 40 | 20 s | Creatures within 5 + 0.2 x L blocks are frozen in place (Slowness VII, Weakness II, frost) for 3 s + 0.25 s x L (bosses: half as long, Slowness III); 2 + 0.2 x INT + 0.3 x STAFF damage. |
 | Fanfire | Ranger | job | 25 | 8 s | A 40-degree fan of 5 arrows (6 at L4, 7 at L7, 8 at L10), 2 + 0.25 x L + 0.08 x Perception base damage each (Perception added in the 2026-12-20 balance pass). Real arrows, so the Ranger's +15% applies. They cannot be picked up. |
 | Quarry Mark | Ranger | job | 20 | 15 s | Mark the creature in sight (up to 32 blocks) for 15 s + 1 s x L: it glows, and takes 20% + 1% x L more from every hunter, the party included. |
 | Bulwark Cry | Guardian | job | 30 | 25 s | Hostile creatures within 12 blocks turn on you. For 5 s + 0.25 s x L you take 40% less from creatures and cannot be knocked back. |

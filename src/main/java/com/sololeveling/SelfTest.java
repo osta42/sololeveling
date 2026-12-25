@@ -1061,6 +1061,10 @@ public final class SelfTest {
       var far = cowAt.apply(0.0, 9.0);
       spawned.add(near);
       spawned.add(far);
+      this.check("a staff's power adds to the Mage's skills", Math.abs(MoreSkills.lanceDamage(100, 10, 100.0F) - MoreSkills.lanceDamage(100, 10, 0.0F) - 80.0F) < 1.0E-3
+         && Math.abs(MoreSkills.rimeDamage(100, 100.0F) - MoreSkills.rimeDamage(100, 0.0F) - 30.0F) < 1.0E-3);
+      this.check("Intelligence and the job raise a staff's power (" + StaffPower.factor(Jobs.Job.MAGE, 100) + ")",
+         Math.abs(StaffPower.factor(Jobs.Job.MAGE, 100) - 6.6F) < 1.0E-3 && StaffPower.factor(Jobs.Job.NONE, 0) == 1.0F);
       this.check("Arcane Lance goes through every creature on its line", MoreSkills.lance(player, 1, false) == 2);
       Zombie chilled = zombieAt.apply(3.0, 0.0);
       spawned.add(chilled);
