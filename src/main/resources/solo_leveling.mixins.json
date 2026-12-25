@@ -4,6 +4,7 @@
   "package": "com.sololeveling.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
+    "AnvilMenuMixin",
     "BossCapMixin",
     "ChunkMapMixin",
     "CommonHooksMixin",
@@ -14,6 +15,7 @@
     "TagLoaderMixin"
   ],
   "client": [
+    "AnvilScreenMixin",
     "ClientHooksMixin",
     "GuiGraphicsMixin",
     "IntegratedServerMixin",

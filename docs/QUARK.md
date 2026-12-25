@@ -17,6 +17,5 @@ Quark itself stays: Lushier requires it, and Forgotten, Wraith and Foxhound are 
 **Never turn off** Midori, Glimmering Weald, Crabs, Stonelings, Azalea Wood, Ancient Wood: Lushier uses their blocks and items. World features stay so new land matches land already generated.
 
 **Open for the owner**
-- Ancient Tomes: to go off once enchantments are unlimited. No mod in the pack lifts the limit; the offer is to build it into Solo Leveling (two equal books make the next level, no "Too Expensive"). Waits for their word.
-- Matrix Enchanting (puzzle table instead of the normal one): on. It reads `in_enchanting_table`, so it follows our retired list.
+- Ancient Tomes and Matrix Enchanting: off in `pack/config`, go off in the owner's pack with Solo Leveling 2.71.0 (their words: "screw the puzzle table").
 - Automatic Recipe Unlock: on. Part of the stall on joining (`docs/PERFORMANCE.md`); off may bring recipe pop-ups back.

@@ -28,8 +28,16 @@ Alex's Caves and Alex's Mobs, Silent Gear Expansion, Spell Power, Spell Engine, 
 | Sun repair | Photosynthesis |
 | Elytra armour | Plated |
 
-## Past the normal maximum
-Quark's Ancient Tomes raise a vanilla enchantment one level past its maximum (Sharpness VI). Settings: `config/quark-common.toml`, `[tools.ancient_tomes]`; Protection is not on its list.
+## No limit (Solo Leveling 2.71.0)
+Owner, 2026-12-25: "i want to have enchantments go unlimited", "Yes, build it".
+- On an anvil two equal levels make the next one, past the maximum. The game itself stores nothing above 255. `Limitless.java`, `AnvilMenuMixin`.
+- Never "Too Expensive"; `AnvilScreenMixin` shows the price. An item's earlier anvil work adds at most 20 levels to the price (choice: it doubles each time and would end combining at about ten). What grows is the enchantment's own cost and the material: every level takes twice as many books.
+- A stack of items still cannot be enchanted at once: one book would do all of it.
+- One-level enchantments stay at one. So do the 65 in `data/solo_leveling/tags/enchantment/capped.json`: those made for fixed levels (Alex's Caves, Silent Gear Expansion, Species, straddleboards, special effects run by functions), and Lure, Quick Charge, Frost Walker, Lava Walker, Harvest and Scyther, which break or clear huge areas higher up. A level already past the maximum is kept.
+- The enchanting table still rolls normal levels.
+- Quark's Ancient Tomes and Matrix Enchanting go off with this version ("screw the puzzle table"); they are off in `pack/config/quark-common.toml`.
+- **Open: stronger bookshelves** (owner asked for a mod). Apothic Enchanting 1.21.1-1.6.4 exists for NeoForge, but it overhauls enchanting as a whole. Suggested instead: shelves of our own in Solo Leveling. Waits for the owner.
+- **Watch in play:** high Sharpness and Protection against the balance targets.
 
 ## The 75
 
