@@ -421,6 +421,10 @@ public final class Skills {
       player.fallDistance = 0.0F;
    }
 
+   public static float graspDamage(float intelligence, int level, float staff) {
+      return 4.0F + 1.3F * intelligence + 0.65F * level + staff;
+   }
+
    /** How far Grasp reaches, in blocks. */
    public static double graspRange(int level) {
       return 12.0 + level;
@@ -444,8 +448,7 @@ public final class Skills {
          target.setDeltaMovement(v.x, Math.max(0.25, v.y + 0.3), v.z);
          target.hurtMarked = true;
       }
-      // a quarter up in the balance pass (2026-12-20): the lowest damage per mana of the damage skills
-      hurt(player, target, 4.0F + 0.3F * (float)Stat.counted(data.rank(Stat.INTELLIGENCE)) + 0.65F * level, Skill.GRASP);
+      hurt(player, target, graspDamage((float)Stat.counted(data.rank(Stat.INTELLIGENCE)), level, StaffPower.of(player)), Skill.GRASP);
       ServerLevel world = (net.minecraft.server.level.ServerLevel) player.level();
       for (int i = 1; i <= 8; i++) {
          Vec3 p = target.getEyePosition().lerp(eye, i / 9.0);
@@ -471,7 +474,7 @@ public final class Skills {
    static void slam(ServerPlayer player, int level) {
       ServerLevel world = (net.minecraft.server.level.ServerLevel) player.level();
       double radius = rendRadius(level);
-      float damage = 4.0F + (float)player.getAttributeValue(Attributes.ATTACK_DAMAGE) * 0.6F + 0.6F * level;
+      float damage = 4.0F + Jobs.power(player) * 3.0F + 0.6F * level;
       for (LivingEntity target : world.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(radius, 2.0, radius),
          e -> e != player && e.isAlive() && !(e instanceof Player))) {
          hurt(player, target, damage, Skill.REND);
@@ -644,7 +647,8 @@ public final class Skills {
       net.minecraft.world.InteractionHand hand = burst[3] % 2L == 0L ? net.minecraft.world.InteractionHand.MAIN_HAND : net.minecraft.world.InteractionHand.OFF_HAND;
       burst[2]--;
       burst[3]++;
-      float damage = handDamage(player, hand) * tempestShare(level);
+      // cuts of the blades themselves, so they follow the job as plain blows do
+      float damage = handDamage(player, hand) * tempestShare(level) * Jobs.styleFactor(Jobs.of(Sys.data(player)), Jobs.Style.MELEE, false);
       Vec3 dir = flatLook(player);
       int hit = 0;
       for (LivingEntity target : world.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(TEMPEST_REACH, 1.5, TEMPEST_REACH),

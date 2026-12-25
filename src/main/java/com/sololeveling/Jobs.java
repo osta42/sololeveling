@@ -3,9 +3,17 @@ package com.sololeveling;
 import java.util.List;
 import java.util.Locale;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageType;
+import net.minecraft.world.damagesource.DamageTypes;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation;
@@ -32,8 +40,9 @@ public final class Jobs {
       /** Hits harder the closer to death. */
       BERSERKER(0xFFFF5C5C, List.of(
          new Stat.Bonus("minecraft:generic.attack_damage", 0.10, Operation.ADD_MULTIPLIED_BASE))),
-      /** More mana, faster, and cheaper skills. */
-      MAGE(0xFFB48CFF, Stat.schools(0.10, List.of())),
+      /** A glass cannon: more mana, faster, cheaper skills and by far the strongest magic; less health, and blows up close hurt more. */
+      MAGE(0xFFB48CFF, Stat.schools(0.10, List.of(
+         new Stat.Bonus("minecraft:generic.max_health", -0.20, Operation.ADD_MULTIPLIED_TOTAL)))),
       /** Arrows and bolts hit harder; light on the feet. */
       RANGER(0xFF8CE06A, List.of(
          new Stat.Bonus("minecraft:generic.movement_speed", 0.10, Operation.ADD_MULTIPLIED_BASE))),
@@ -213,18 +222,123 @@ public final class Jobs {
       }
    }
 
-   /** The berserker's rage and the ranger's aim. */
+   // ---------------------------------------------------------------- fighting styles
+
+   /**
+    * Blades, bows and magic. A job fights in one of them and is poor at the others (owner, 2026-12-24: "I don't want you
+    * to be able to ... be like a mage that can also just pull out an OP sword and start swinging"). Without a job every
+    * style is open.
+    */
+   public enum Style {
+      MELEE, BOW, MAGIC
+   }
+
+   /** What is left of a hunter's damage outside their job's style. */
+   public static final float OFF_STYLE = 0.4F;
+   /** The spell mods' damage for anyone: a cast takes time and a rune stone, a swing neither. */
+   public static final float SPELL = 2.0F;
+   /** On top of that for a Mage. */
+   public static final float MAGE_SPELL = 1.75F;
+   public static final float RANGER_BOW = 1.5F;
+   /** What a creature's blow at arm's length does to a Mage. */
+   public static final float MAGE_CLOSE = 1.25F;
+
+   private static final TagKey<DamageType> SPELLS = TagKey.create(Registries.DAMAGE_TYPE, ResourceLocation.fromNamespaceAndPath("spell_power", "all"));
+   private static final ResourceKey<DamageType> HEALING = ResourceKey.create(Registries.DAMAGE_TYPE, ResourceLocation.fromNamespaceAndPath("spell_power", "healing"));
+
+   public static Style styleOf(Job job) {
+      return switch (job) {
+         case MAGE -> Style.MAGIC;
+         case RANGER -> Style.BOW;
+         case NONE -> null;
+         default -> Style.MELEE;
+      };
+   }
+
+   /** What the job makes of damage in this style. Holy spells belong to the Guardian as well: that is the paladin's way. */
+   public static float styleFactor(Job job, Style style, boolean holy) {
+      Style own = styleOf(job);
+      if (own == null) {
+         return 1.0F;
+      }
+      if (own != style) {
+         return holy && job == Job.GUARDIAN ? 1.0F : OFF_STYLE;
+      }
+      return job == Job.RANGER ? RANGER_BOW : 1.0F;
+   }
+
+   /** The style of a blow a hunter landed. */
+   private static Style style(ServerPlayer player, DamageSource source) {
+      if (source.is(SPELLS) || source.is(DamageTypes.INDIRECT_MAGIC) && StaffPower.staff(player) > 0.0F) {
+         return Style.MAGIC;
+      }
+      Mastery.Weapon main = Mastery.of(player.getMainHandItem());
+      if (bow(main) || source.is(DamageTypeTags.IS_PROJECTILE) && (main == null || bow(Mastery.of(player.getOffhandItem())))) {
+         return Style.BOW;
+      }
+      return Style.MELEE;
+   }
+
+   private static boolean bow(Mastery.Weapon weapon) {
+      return weapon == Mastery.Weapon.BOW || weapon == Mastery.Weapon.CROSSBOW;
+   }
+
+   /** The damage of a full draw of the bow or crossbow in hand, with Perception in it; 0 without one. */
+   static float bowPower(ServerPlayer player) {
+      if (!bow(Mastery.of(player.getMainHandItem())) && !bow(Mastery.of(player.getOffhandItem()))) {
+         return 0.0F;
+      }
+      AttributeInstance ranged = BuiltInRegistries.ATTRIBUTE.getHolder(ResourceLocation.parse("ranged_weapon:damage")).map(player::getAttribute).orElse(null);
+      // without the ranged weapon mod: a plain bow's 6, grown as the attribute would be
+      return ranged != null ? (float)ranged.getValue() : 6.0F * (1.0F + (float)(Stat.MIGHT * Stat.counted(Sys.data(player).rank(Stat.PERCEPTION))));
+   }
+
+   /**
+    * What the skills of blows (Rending Leap, Sundering Line, Cinderfall...) grow with: a blade for the melee jobs, the staff
+    * for a Mage, the bow for a Ranger, so a general skill is worth the same to each. Without a job, the best in hand.
+    */
+   static float power(ServerPlayer player) {
+      float blade = (float)player.getAttributeValue(Attributes.ATTACK_DAMAGE);
+      Style own = styleOf(of(Sys.data(player)));
+      if (own == null) {
+         return Math.max(blade, Math.max(StaffPower.of(player), bowPower(player)));
+      }
+      return switch (own) {
+         case MAGIC -> StaffPower.of(player);
+         case BOW -> bowPower(player);
+         case MELEE -> blade;
+      };
+   }
+
+   /** The fighting styles, the berserker's rage, and the Mage's frailty. */
    @SubscribeEvent
    public static void onHit(LivingIncomingDamageEvent event) {
-      if (!(event.getSource().getEntity() instanceof ServerPlayer player) || event.getEntity() == player) {
+      DamageSource source = event.getSource();
+      if (event.getEntity() instanceof ServerPlayer victim && of(Sys.data(victim)) == Job.MAGE && source.getEntity() instanceof Mob mob
+         && source.getDirectEntity() == mob && !source.is(DamageTypeTags.IS_PROJECTILE)) {
+         event.setAmount(event.getAmount() * MAGE_CLOSE);
+      }
+      if (!(source.getEntity() instanceof ServerPlayer player) || event.getEntity() == player) {
          return;
       }
-      Job job = of(Sys.data(player));
-      if (job == Job.BERSERKER && event.getSource().getDirectEntity() == player) {
+      PlayerData data = Sys.data(player);
+      Job job = of(data);
+      // skills carry their own strength, and are the job's already
+      if (!Mastery.skillDamage) {
+         Style style = style(player, source);
+         boolean spell = source.is(SPELLS);
+         float factor = styleFactor(job, style, spell && source.is(HEALING));
+         if (spell) {
+            factor *= SPELL * (job == Job.MAGE ? MAGE_SPELL : 1.0F);
+         } else if (style == Style.MAGIC) {
+            // a Silent Gear staff knows nothing of Intelligence
+            factor *= StaffPower.factor(job, data.rank(Stat.INTELLIGENCE));
+         }
+         event.setAmount(event.getAmount() * factor);
+      }
+      if (job == Job.BERSERKER && source.getDirectEntity() == player) {
          float missing = 1.0F - Math.clamp(player.getHealth() / player.getMaxHealth(), 0.0F, 1.0F);
          event.setAmount(event.getAmount() * (1.0F + 0.25F * missing));
-      } else if (job == Job.RANGER && event.getSource().is(DamageTypeTags.IS_PROJECTILE)) {
-         event.setAmount(event.getAmount() * 1.15F);
       }
    }
 

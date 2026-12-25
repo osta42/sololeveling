@@ -537,7 +537,7 @@ public final class SelfTest {
       this.check("without Better Combat no hit is a finisher", !BetterCombatLink.finisher(player));
       long schools = Stat.INTELLIGENCE.bonuses.stream().filter(b -> b.attribute().startsWith("spell_power:") && !b.attribute().endsWith("haste")
          && b.operation() == net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL).count();
-      long mage = Jobs.Job.MAGE.bonuses.stream().filter(b -> b.operation() == net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL).count();
+      long mage = Jobs.Job.MAGE.bonuses.stream().filter(b -> b.attribute().startsWith("spell_power:") && b.operation() == net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL).count();
       this.check("Intelligence and the Mage multiply all 14 spell schools (" + schools + ", " + mage + ")", schools == 14 && mage == 14);
 
       // ---- dodge
@@ -1045,7 +1045,7 @@ public final class SelfTest {
       this.check("too weak to pay: no oath, nothing taken", !Skills.cast(player, Skills.Skill.BLOOD_OATH) && player.getHealth() == 3.0F);
       MoreSkills.reset();
       this.check("Ruinous Blow is heavier the closer to death", MoreSkills.ruinDamage(10.0F, 1, 0.5F) > MoreSkills.ruinDamage(10.0F, 1, 0.0F)
-         && Math.abs(MoreSkills.ruinDamage(10.0F, 1, 0.5F) - 24.0F) < 1.0E-4);
+         && Math.abs(MoreSkills.ruinDamage(10.0F, 1, 0.5F) - 79.5F) < 1.0E-4);
       player.setHealth(player.getMaxHealth());
       reset.get();
       var anvil = cowAt.apply(0.0, 2.5);
@@ -1061,8 +1061,25 @@ public final class SelfTest {
       var far = cowAt.apply(0.0, 9.0);
       spawned.add(near);
       spawned.add(far);
-      this.check("a staff's power adds to the Mage's skills", Math.abs(MoreSkills.lanceDamage(100, 10, 100.0F) - MoreSkills.lanceDamage(100, 10, 0.0F) - 80.0F) < 1.0E-3
-         && Math.abs(MoreSkills.rimeDamage(100, 100.0F) - MoreSkills.rimeDamage(100, 0.0F) - 30.0F) < 1.0E-3);
+      this.check("a job is strong in its own style and poor in the others", Jobs.styleFactor(Jobs.Job.MAGE, Jobs.Style.MELEE, false) == Jobs.OFF_STYLE
+         && Jobs.styleFactor(Jobs.Job.MAGE, Jobs.Style.MAGIC, false) == 1.0F && Jobs.styleFactor(Jobs.Job.RANGER, Jobs.Style.BOW, false) == Jobs.RANGER_BOW
+         && Jobs.styleFactor(Jobs.Job.BLADE_DANCER, Jobs.Style.BOW, false) == Jobs.OFF_STYLE && Jobs.styleFactor(Jobs.Job.GUARDIAN, Jobs.Style.MAGIC, true) == 1.0F
+         && Jobs.styleFactor(Jobs.Job.NONE, Jobs.Style.MAGIC, false) == 1.0F);
+      ItemStack inHand = player.getMainHandItem().copy();
+      player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_SWORD));
+      var mageSwing = new net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent(near,
+         new net.neoforged.neoforge.common.damagesource.DamageContainer(level.damageSources().playerAttack(player), 10.0F));
+      Jobs.onHit(mageSwing);
+      this.check("a Mage's sword is a poor one (" + mageSwing.getAmount() + ")", Math.abs(mageSwing.getAmount() - 4.0F) < 1.0E-3);
+      Zombie grip = zombieAt.apply(0.0, -6.0);
+      spawned.add(grip);
+      var caught = new net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent(player,
+         new net.neoforged.neoforge.common.damagesource.DamageContainer(level.damageSources().mobAttack(grip), 10.0F));
+      Jobs.onHit(caught);
+      this.check("a blow up close hurts a Mage more (" + caught.getAmount() + ")", Math.abs(caught.getAmount() - 12.5F) < 1.0E-3);
+      player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, inHand);
+      this.check("a staff's power adds to the Mage's skills", Math.abs(MoreSkills.lanceDamage(100, 10, 100.0F) - MoreSkills.lanceDamage(100, 10, 0.0F) - 540.0F) < 1.0E-3
+         && Math.abs(MoreSkills.rimeDamage(100, 100.0F) - MoreSkills.rimeDamage(100, 0.0F) - 260.0F) < 1.0E-3);
       this.check("Intelligence and the job raise a staff's power (" + StaffPower.factor(Jobs.Job.MAGE, 100) + ")",
          Math.abs(StaffPower.factor(Jobs.Job.MAGE, 100) - 6.6F) < 1.0E-3 && StaffPower.factor(Jobs.Job.NONE, 0) == 1.0F);
       this.check("Arcane Lance goes through every creature on its line", MoreSkills.lance(player, 1, false) == 2);
@@ -1114,7 +1131,7 @@ public final class SelfTest {
       this.check("and takes less from them, unmoved (" + maul.getAmount() + ")", Math.abs(maul.getAmount() - 10.0F * MoreSkills.BULWARK_TAKEN) < 1.0E-4 && shove.isCanceled());
       MoreSkills.reset();
       this.check("Aegis shields the hunter alone when there is no party", MoreSkills.aegis(player, 9, false) == 1
-         && player.getEffect(net.minecraft.world.effect.MobEffects.ABSORPTION).getAmplifier() == MoreSkills.aegisAmplifier(9));
+         && player.getEffect(net.minecraft.world.effect.MobEffects.ABSORPTION).getAmplifier() == MoreSkills.aegisAmplifier(9, player.getMaxHealth()));
       player.removeAllEffects();
       Jobs.grant(player, Jobs.Job.NONE);
 
@@ -1181,6 +1198,7 @@ public final class SelfTest {
       boolean queued = MoreSkills.ECHOES.size() == 1;
       MoreSkills.advance(level.getGameTime() + MoreSkills.ECHO_DELAY);
       this.check("each blow is struck again a moment later (" + (afterBlow - echoed.getHealth()) + ")", queued && echoed.getHealth() < afterBlow && MoreSkills.ECHOES.isEmpty());
+      this.check("and the echo is a share of the blow, not more", afterBlow - echoed.getHealth() <= (echoed.getMaxHealth() - afterBlow) * MoreSkills.echoShare(1) + 0.01F);
 
       Skills.learn(player, Skills.Skill.UNDYING_EMBER);
       ready.accept(Skills.Skill.UNDYING_EMBER);

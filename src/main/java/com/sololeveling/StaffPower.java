@@ -33,12 +33,17 @@ final class StaffPower {
             }
          }
       }
-      float staff = Math.max(expansion(player.getMainHandItem()), expansion(player.getOffhandItem()));
+      float staff = staff(player);
       if (staff > 0.0F) {
          PlayerData data = Sys.data(player);
          best = Math.max(best, staff * factor(Jobs.of(data), data.rank(Stat.INTELLIGENCE)));
       }
       return (float)best;
+   }
+
+   /** The bolt damage of a Silent Gear Expansion staff in either hand; 0 without one. */
+   static float staff(Player player) {
+      return Math.max(expansion(player.getMainHandItem()), expansion(player.getOffhandItem()));
    }
 
    /** What Intelligence and the job multiply every spell school by, for a staff that has none. */

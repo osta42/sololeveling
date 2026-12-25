@@ -34,6 +34,33 @@ groups, as the owner chose on 2026-12-18: **Job** (every job's skills, the hunte
 locked ones say which trial opens them), **General** (by level, with **Mistward** at 85: always on, no slot, marked
 PASSIVE) and **Boss skills** (sealed until learned, with where the scroll comes from).
 
+## Fighting styles and stronger skills (2026-12-24, Solo Leveling 2.65.0)
+The owner: "Magic ... should be pretty strong, like pretty overpowered ... glass cannon", "my main worry is that being a melee class ... is just gonna like far overshadow the other two", "I don't want you to be able to ... be like a mage that can also just pull out an OP sword".
+**These formulas replace the ones in the tables below.** Damage at a level 100 hunter with 82 in every stat, skill level 10, netherite weapon, on a level 100 monster; a plain sword hit is 127.
+
+| Skill | Formula | Lands |
+|---|---|---|
+| Grasp | 4 + 1.3 x INT + 0.65 x L + STAFF | 380, Mage 505 |
+| Rending Leap | 4 + 3 x POWER + 0.6 x L | 411 |
+| Sundering Line | 3 + 3.7 x POWER + 0.5 x L | 493 |
+| Gravewell | 4 + 3.5 x INT + L + 2.5 x STAFF | 974, Mage 1,283 |
+| Ribbon Cut | 250% + 15% x L of the main hand | 507 |
+| Mirrorstep | 300% + 20% x L of the main hand | 633 |
+| Ruinous Blow | ATK x (5 + 0.3 x L) x (1 + missing health) | 1,033 |
+| Arcane Lance | 4.5 + 1.2 x INT + 0.9 x L + 5.4 x STAFF | 1,100 |
+| Rimebind | 2 + 0.5 x INT + 2.6 x STAFF | 496 |
+| Fanfire | each arrow 1 + 0.1 x L + 0.16 x BOW, before its speed; all arrows count on one target | about 120 an arrow |
+| Breaking Roar | 4.5 + 3.5 x POWER + 1.5 x L | 504 |
+| Cinderfall | 8 + 7.3 x POWER + 1.2 x L | 987 |
+| Aegis | shield of 10% + 1.5% x L of the caster's health | 64 of 258 |
+
+- **POWER** is the weapon of the hunter's own style: blade for the melee jobs, STAFF for a Mage, BOW (a full draw, Perception in it) for a Ranger; the best in hand without a job. Code: `Jobs.power`.
+- **Styles:** a job deals 40% outside its own (`Jobs.OFF_STYLE`): Mage magic, Ranger bows and crossbows, the other three melee. Twin Tempest follows the blades. Holy spells are full for a Guardian too. No job: everything open.
+- **Magic:** spells of the spell mods do x2 for anyone, x1.75 more for a Mage. A Silent Gear staff's bolts now grow with Intelligence and the job, but get no x2: they fire fast and cost no stones.
+- **The Mage is frail:** 20% less health, and a creature's blow up close does 25% more.
+- **Ranger:** bows and crossbows +50% (was +15%).
+- **Mended:** Echo Edge and Severance counted level and stats twice, about three times what is written here; now a share is a share.
+
 ## The six skills that already existed (levels 5 to 30)
 
 | Skill | Source | Unlock | Mana | Cooldown | Effect |

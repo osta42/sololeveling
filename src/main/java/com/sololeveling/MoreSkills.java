@@ -70,7 +70,7 @@ public final class MoreSkills {
    }
 
    public static float sunderDamage(float attack, int level) {
-      return 3.0F + attack * 0.8F + 0.5F * level;
+      return 3.0F + attack * 3.7F + 0.5F * level;
    }
 
    /** Share of maximum health Second Wind gives back at once. */
@@ -84,8 +84,8 @@ public final class MoreSkills {
 
    public static final int WELL_TICKS = 60;
 
-   public static float wellDamage(int intelligence, int level) {
-      return 4.0F + 0.3F * intelligence + level;
+   public static float wellDamage(int intelligence, int level, float staff) {
+      return 4.0F + 3.5F * intelligence + level + 2.5F * staff;
    }
 
    public static final int SEVER_TICKS = 80;
@@ -109,7 +109,7 @@ public final class MoreSkills {
 
    /** Ribbon Cut's share of the main hand's attack damage. */
    public static float ribbonShare(int level) {
-      return 0.8F + 0.05F * level;
+      return 2.5F + 0.15F * level;
    }
 
    public static int mirrorTicks(int level) {
@@ -117,7 +117,7 @@ public final class MoreSkills {
    }
 
    public static float mirrorShare(int level) {
-      return 1.2F + 0.1F * level;
+      return 3.0F + 0.2F * level;
    }
 
    /** Share of current health Blood Oath costs. */
@@ -135,20 +135,19 @@ public final class MoreSkills {
 
    /** Ruinous Blow: heavier by the share of health the hunter is missing. */
    public static float ruinDamage(float attack, int level, float missing) {
-      return attack * (1.5F + 0.1F * level) * (1.0F + Math.clamp(missing, 0.0F, 1.0F));
+      return attack * (5.0F + 0.3F * level) * (1.0F + Math.clamp(missing, 0.0F, 1.0F));
    }
 
    public static final double LANCE_RANGE = 20.0;
 
-   /** The staff's share is the same as an Arcane Blast's (owner, 2026-12-24: "make the mage skills count staff power"). */
+   /** The Mage's own blow: mostly the staff's (owner, 2026-12-24: "make the mage skills count staff power", "they just do tons of damage"). */
    public static float lanceDamage(int intelligence, int level, float staff) {
-      // trimmed a tenth in the balance pass (2026-12-20): it led every damage skill on damage per mana
-      return 4.5F + 0.54F * intelligence + 0.9F * level + 0.8F * staff;
+      return 4.5F + 1.2F * intelligence + 0.9F * level + 5.4F * staff;
    }
 
    /** Rimebind holds more than it hurts: a smaller share of the staff. */
    public static float rimeDamage(int intelligence, float staff) {
-      return 2.0F + 0.2F * intelligence + 0.3F * staff;
+      return 2.0F + 0.5F * intelligence + 2.6F * staff;
    }
 
    public static double rimeRadius(int level) {
@@ -163,9 +162,9 @@ public final class MoreSkills {
       return 5 + (level - 1) / 3;
    }
 
-   /** Each arrow: grows with Perception, as Arcane Lance grows with Intelligence (balance pass, 2026-12-20). */
-   public static float fanDamage(int level, int perception) {
-      return 2.0F + 0.25F * level + 0.08F * perception;
+   /** Each arrow's base damage, before its speed: grows with the bow in hand and so with Perception. */
+   public static float fanDamage(int level, float bow) {
+      return 1.0F + 0.1F * level + 0.16F * bow;
    }
 
    public static int markTicks(int level) {
@@ -187,13 +186,17 @@ public final class MoreSkills {
       return 200 + 10 * level;
    }
 
-   /** Absorption amplifier: 4 health at level 1 to 3, up to 16 at level 9 and 10. */
-   public static int aegisAmplifier(int level) {
-      return Math.min(3, level / 3);
+   /** Aegis: a shield of 10% and 1.5% a level of the caster's full health, as an Absorption amplifier (4 health a step). */
+   public static int aegisAmplifier(int level, float health) {
+      return Math.max(0, Math.round(health * (0.10F + 0.015F * level) / 4.0F) - 1);
    }
 
    public static double roarRange(int level) {
       return 8.0 + 0.3 * level;
+   }
+
+   public static float roarDamage(float attack, int level) {
+      return 4.5F + attack * 3.5F + 1.5F * level;
    }
 
    public static int echoTicks(int level) {
@@ -222,7 +225,7 @@ public final class MoreSkills {
    }
 
    public static float cinderDamage(float attack, int level) {
-      return 8.0F + attack * 0.5F + 1.2F * level;
+      return 8.0F + attack * 7.3F + 1.2F * level;
    }
 
    /** Chance a raid boss drops a Skill Scroll, and a Spire guardian. */
@@ -382,8 +385,31 @@ public final class MoreSkills {
       return (int)Stat.counted(Sys.data(player).rank(Stat.INTELLIGENCE));
    }
 
+   /** What a skill of blows grows with: the weapon of the hunter's own style, see {@link Jobs#power}. */
    private static float attack(ServerPlayer player) {
-      return (float)player.getAttributeValue(Attributes.ATTACK_DAMAGE);
+      return Jobs.power(player);
+   }
+
+   /** A share of damage already dealt, given again: level, stats and marks are in it and must not count twice. */
+   private static float settled = -1.0F;
+   private static LivingEntity settledOn;
+
+   private static void hurtSettled(ServerPlayer player, LivingEntity target, float amount, Skill skill) {
+      settled = amount;
+      settledOn = target;
+      try {
+         Skills.hurt(player, target, amount, skill);
+      } finally {
+         settled = -1.0F;
+         settledOn = null;
+      }
+   }
+
+   @SubscribeEvent(priority = EventPriority.LOWEST)
+   public static void onSettled(LivingIncomingDamageEvent event) {
+      if (settled >= 0.0F && event.getEntity() == settledOn) {
+         event.setAmount(settled);
+      }
    }
 
    private static ServerLevel world(ServerPlayer player) {
@@ -540,7 +566,7 @@ public final class MoreSkills {
    static int burst(Well well) {
       ServerLevel world = world(well.owner);
       double radius = wellRadius(well.level);
-      float damage = wellDamage(intelligence(well.owner), well.level);
+      float damage = wellDamage(intelligence(well.owner), well.level, StaffPower.of(well.owner));
       int hit = 0;
       for (LivingEntity target : foes(well.owner, new AABB(well.at, well.at).inflate(radius))) {
          if (target.position().distanceTo(well.at) <= radius) {
@@ -576,7 +602,7 @@ public final class MoreSkills {
       }
       float damage = 2.0F + sever.taken * severShare(sever.level);
       sever.target.invulnerableTime = 0;
-      Skills.hurt(sever.owner, sever.target, damage, Skill.SEVERANCE);
+      hurtSettled(sever.owner, sever.target, damage, Skill.SEVERANCE);
       ServerLevel world = world(sever.owner);
       Fx.slash(world, sever.target.getX(), sever.target.getY() + sever.target.getBbHeight() * 0.5, sever.target.getZ(), 3, 0.35, Skill.SEVERANCE.color);
       Fx.ring(world, sever.target.getX(), sever.target.getY() + sever.target.getBbHeight() * 0.5, sever.target.getZ(), Skill.SEVERANCE.color);
@@ -784,6 +810,16 @@ public final class MoreSkills {
 
    // ---- Ranger
 
+   /** Marks a Fanfire arrow: the arrows land together, and the pause between hits must not swallow them. */
+   static final String FAN = "solo_leveling.fan";
+
+   @SubscribeEvent(priority = EventPriority.HIGHEST)
+   public static void onFanArrow(net.neoforged.neoforge.event.entity.EntityInvulnerabilityCheckEvent event) {
+      if (event.getSource().getDirectEntity() instanceof Arrow arrow && arrow.getTags().contains(FAN)) {
+         event.getEntity().invulnerableTime = 0;
+      }
+   }
+
    /** Looses the fan. Returns the arrows. */
    static List<Arrow> fanfire(ServerPlayer player, int level, boolean effects) {
       int count = fanArrows(level);
@@ -793,7 +829,8 @@ public final class MoreSkills {
          float offset = -spread / 2.0F + spread * i / (count - 1);
          Arrow arrow = new Arrow(player.level(), player, new ItemStack(Items.ARROW), null);
          arrow.pickup = AbstractArrow.Pickup.CREATIVE_ONLY;
-         arrow.setBaseDamage(fanDamage(level, (int)Stat.counted(Sys.data(player).rank(Stat.PERCEPTION))));
+         arrow.addTag(FAN);
+         arrow.setBaseDamage(fanDamage(level, Jobs.bowPower(player)));
          arrow.shootFromRotation(player, player.getXRot(), player.getYRot() + offset, 0.0F, 2.8F, 1.0F);
          player.level().addFreshEntity(arrow);
          arrows.add(arrow);
@@ -854,7 +891,7 @@ public final class MoreSkills {
          }
       }
       for (ServerPlayer member : shielded) {
-         member.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, aegisTicks(level), aegisAmplifier(level), false, false, true), player);
+         member.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, aegisTicks(level), aegisAmplifier(level, player.getMaxHealth()), false, false, true), player);
          if (effects) {
             Fx.motes(world(player), member.getX(), member.getY() + 1.0, member.getZ(), 20, 0.4, 0.04, Skill.AEGIS.color);
             Fx.ring(world(player), member.getX(), member.getY() + 1.0, member.getZ(), Skill.AEGIS.color);
@@ -892,8 +929,7 @@ public final class MoreSkills {
             continue;
          }
          target.invulnerableTime = 0;
-         // half again in the balance pass (2026-12-20): a boss skill hit softer than the general Sundering Line
-         Skills.hurt(player, target, 4.5F + 1.5F * level, Skill.BREAKING_ROAR);
+         Skills.hurt(player, target, roarDamage(attack(player), level), Skill.BREAKING_ROAR);
          Combat.addPosture(target, Combat.maxPosture(target) * (boss(target) ? 0.5F : 1.0F) + 1.0F, player);
          target.knockback(0.6, -to.x, -to.z);
          hit++;
@@ -927,7 +963,7 @@ public final class MoreSkills {
          return;
       }
       echo.target.invulnerableTime = 0;
-      Skills.hurt(echo.owner, echo.target, echo.amount, Skill.ECHO_EDGE);
+      hurtSettled(echo.owner, echo.target, echo.amount, Skill.ECHO_EDGE);
       ServerLevel world = world(echo.owner);
       Fx.slash(world, echo.target.getX(), echo.target.getY() + echo.target.getBbHeight() * 0.5, echo.target.getZ(), 1, 0.1, Skill.ECHO_EDGE.color);
       world.playSound(null, echo.target.getX(), echo.target.getY(), echo.target.getZ(), SoundEvents.AMETHYST_BLOCK_HIT, SoundSource.PLAYERS, 1.0F, 1.5F);
