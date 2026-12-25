@@ -1,0 +1,352 @@
+package com.hollowcrown;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Set;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.Screenshot;
+import net.minecraft.client.gui.screens.LevelLoadingScreen;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.Difficulty;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.LevelSettings;
+import net.minecraft.world.level.WorldDataConfiguration;
+import net.minecraft.world.level.levelgen.WorldOptions;
+import net.minecraft.world.level.levelgen.presets.WorldPresets;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+
+/** The testing PC's own run for T18 parts 2 to 4. Not part of the mod: copied in for one run and taken out again. */
+@EventBusSubscriber(modid = HollowCrown.MODID, value = Dist.CLIENT)
+public final class T18Trial {
+   private static final boolean ON = Boolean.getBoolean("hollowcrown.t18");
+   private static final String WORLD = "hollowcrown-t18";
+   private static final String[] PAGES = {"STATUS", "SKILLS", "JOB", "MASTERY", "WORK", "QUESTS"};
+   private static boolean started;
+   private static int title, wait, part, t;
+   private static volatile Vec3 look;
+   private static volatile Entity boss;
+   private static volatile BlockPos bell;
+   private static volatile int answered = -1;
+
+   private interface Work {
+      void run(ServerPlayer player, ServerLevel level) throws Exception;
+   }
+
+   private static void log(String s, Object... a) {
+      HollowCrown.LOG.info("[t18] " + String.format(java.util.Locale.ROOT, s, a));
+   }
+
+   private static void shoot(Minecraft mc, String what) {
+      Screenshot.grab(mc.gameDirectory, "t18-" + what + ".png", mc.getMainRenderTarget(), msg -> {
+      });
+      log("picture %s, screen %s", what, mc.screen == null ? "none" : mc.screen.getClass().getSimpleName());
+   }
+
+   private static void server(Work work) {
+      MinecraftServer server = Minecraft.getInstance().getSingleplayerServer();
+      server.execute(() -> {
+         try {
+            work.run(server.getPlayerList().getPlayers().getFirst(), server.overworld());
+         } catch (Throwable e) {
+            HollowCrown.LOG.error("[t18] FAIL in part " + part + " at " + t, e);
+         }
+      });
+   }
+
+   private static void run(String command) {
+      server((player, level) -> player.server.getCommands().performPrefixedCommand(player.server.createCommandSourceStack().withEntity(player).withPosition(player.position()), command));
+   }
+
+   private static void fly(ServerPlayer player, double x, double y, double z) {
+      player.setGameMode(GameType.CREATIVE);
+      player.getAbilities().flying = true;
+      player.onUpdateAbilities();
+      player.teleportTo(player.server.overworld(), x, y, z, Set.of(), player.getYRot(), 20);
+   }
+
+   private static void next() {
+      part++;
+      t = 0;
+      log("part %d", part);
+   }
+
+   @SubscribeEvent(priority = EventPriority.HIGHEST)
+   public static void hurt(LivingIncomingDamageEvent event) {
+      if (ON && event.getEntity() instanceof ServerPlayer) {
+         event.setCanceled(true);
+      }
+   }
+
+   @SubscribeEvent(priority = EventPriority.LOWEST)
+   public static void tick(ClientTickEvent.Post event) {
+      if (!ON) {
+         return;
+      }
+      Minecraft mc = Minecraft.getInstance();
+      if (!started) {
+         if (mc.getOverlay() == null && mc.level == null && ++title == 100) {
+            started = true;
+            mc.options.pauseOnLostFocus = false;
+            mc.getWindow().setWindowed(1600, 900);
+            world(mc);
+         }
+         return;
+      }
+      if (mc.level == null || mc.player == null || mc.getSingleplayerServer() == null || mc.screen instanceof LevelLoadingScreen) {
+         if (++wait > 20 * 400) {
+            log("FAIL the world did not load");
+            mc.stop();
+         }
+         return;
+      }
+      mc.mouseHandler.releaseMouse();
+      Vec3 to = look;
+      if (to != null) {
+         Vec3 d = to.subtract(mc.player.getEyePosition());
+         mc.player.setYRot((float) Math.toDegrees(Math.atan2(-d.x, d.z)));
+         mc.player.setXRot((float) -Math.toDegrees(Math.atan2(d.y, d.horizontalDistance())));
+         mc.player.yRotO = mc.player.getYRot();
+         mc.player.xRotO = mc.player.getXRot();
+      }
+      t++;
+      try {
+         switch (part) {
+            case 0 -> settle(mc);
+            case 1 -> lands(mc);
+            case 2 -> camps(mc);
+            case 3 -> screens(mc);
+            case 4 -> paladin(mc);
+            default -> {
+               if (t == 40) {
+                  log("DONE");
+                  mc.stop();
+               }
+            }
+         }
+      } catch (Throwable e) {
+         HollowCrown.LOG.error("[t18] FAIL in part " + part + " at " + t, e);
+         mc.setScreen(null);
+         next();
+      }
+   }
+
+   private static void settle(Minecraft mc) {
+      if (t == 20) {
+         mc.options.renderDistance().set(12);
+         mc.options.guiScale().set(3);
+         mc.resizeDisplay();
+         server((player, level) -> {
+            player.server.setDifficulty(Difficulty.NORMAL, true);
+            player.server.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, player.server);
+            level.setDayTime(5000);
+            level.setWeatherParameters(100000, 0, false, false);
+         });
+         run("system level @s 100");
+         run("system job @s 1");
+      }
+      if (t == 600) { // the "Quest completed" notes are gone by then
+         shoot(mc, "start");
+         mc.gui.getChat().clearMessages(false);
+         next();
+      }
+   }
+
+   /** From the start inwards: a step over each land's border, with the picture three seconds later. */
+   private static void lands(Minecraft mc) {
+      int[] r = {30050, 27000, 20000, 13000, 6000, 2000, 600};
+      int i = t / 100, phase = t % 100;
+      if (i >= r.length) {
+         next();
+         return;
+      }
+      if (phase == 1) {
+         server((player, level) -> fly(player, r[i] + 0.5, 260, 0.5));
+      }
+      if (phase == 90) {
+         shoot(mc, "land-" + i);
+      }
+   }
+
+   private static void camps(Minecraft mc) {
+      if (t == 1) {
+         mc.gui.getChat().clearMessages(false);
+         mc.setScreen(null);
+         for (String name : new String[] {"verdant-gate", "verdant-edge", "pass-gate", "frost-foot"}) {
+            run("camp secure " + name);
+         }
+         server((player, level) -> {
+            for (Camps.Camp c : Camps.ALL) {
+               if (c.name().equals("verdant-foot")) {
+                  fly(player, c.x() + 0.5, 250, c.z() + 0.5);
+               }
+            }
+         });
+      }
+      if (t == 200) { // the ground is there: down into the held camp, so that the System asks
+         server((player, level) -> {
+            int x = player.getBlockX(), z = player.getBlockZ();
+            player.setGameMode(GameType.SURVIVAL);
+            player.teleportTo(level, x + 0.5, level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) + 0.1, z + 0.5, Set.of(), 0, 0);
+         });
+      }
+      if (t == 290) {
+         shoot(mc, "camp-prompt");
+         server((player, level) -> {
+            Class<?> camps = Class.forName("com.sololeveling.Camps"), site = Class.forName("com.sololeveling.Camps$Site");
+            var named = camps.getDeclaredMethod("named", String.class);
+            named.setAccessible(true);
+            var accept = camps.getDeclaredMethod("accept", ServerLevel.class, ServerPlayer.class, site);
+            accept.setAccessible(true);
+            accept.invoke(null, level, player, named.invoke(null, "verdant-foot"));
+         });
+      }
+      if (t == 370) {
+         shoot(mc, "camp-tracker");
+         mc.setScreen(null);
+         server((player, level) -> {
+            Class<?> camps = Class.forName("com.sololeveling.Camps"), site = Class.forName("com.sololeveling.Camps$Site");
+            var named = camps.getDeclaredMethod("named", String.class);
+            named.setAccessible(true);
+            var map = camps.getDeclaredMethod("openMap", ServerPlayer.class, site);
+            map.setAccessible(true);
+            log("camp map opened: %s", map.invoke(null, player, named.invoke(null, "verdant-gate")));
+         });
+      }
+      if (t == 420) {
+         shoot(mc, "camp-map");
+         mc.setScreen(null);
+         server((player, level) -> {
+            for (Entity e : level.getAllEntities()) { // the camp's garrison is not wanted in the next pictures
+               if (e instanceof net.minecraft.world.entity.monster.Monster) {
+                  e.discard();
+               }
+            }
+            fly(player, player.getX(), 260, player.getZ());
+         });
+      }
+      if (t >= 440) {
+         next();
+      }
+   }
+
+   private static void screens(Minecraft mc) throws Exception {
+      int i = t / 50, phase = t % 50;
+      if (i == PAGES.length && phase == 0 || i == PAGES.length + 1 && phase == 0) {
+         mc.setScreen(null);
+         Class<?> mod = Class.forName("net.puffish.skillsmod.client.SkillsClientMod");
+         Object instance = mod.getMethod("getInstance").invoke(null);
+         mod.getMethod("openScreen", java.util.Optional.class).invoke(instance,
+            java.util.Optional.of(net.minecraft.resources.ResourceLocation.parse("skill_tree_rpgs:" + (i == PAGES.length ? "class_skills" : "weapon_skills"))));
+         return;
+      }
+      if (i >= PAGES.length + 2) {
+         mc.setScreen(null);
+         next();
+         return;
+      }
+      if (i < PAGES.length && phase == 1) {
+         Class<?> page = Class.forName("com.sololeveling.client.StatusScreen$Page");
+         Object which = java.util.Arrays.stream(page.getEnumConstants()).filter(p -> p.toString().equals(PAGES[i])).findFirst().orElseThrow();
+         mc.setScreen((Screen) Class.forName("com.sololeveling.client.StatusScreen").getConstructor(page).newInstance(which));
+      }
+      if (phase == 45) {
+         shoot(mc, "screen-" + (i < PAGES.length ? PAGES[i].toLowerCase(java.util.Locale.ROOT) : i == PAGES.length ? "tree-class" : "tree-weapon"));
+      }
+   }
+
+   /** T21's bell again: the Paladin comes back, and a picture every second for fifteen seconds, the hunter eight blocks off. */
+   private static void paladin(Minecraft mc) {
+      CitadelFights.Spot spot = CitadelFights.SPOTS[1];
+      int y = Citadel.F + 1;
+      if (t == 1) {
+         server((player, level) -> {
+            CitadelFights.clear(level, Clears.ALL);
+            player.setGameMode(GameType.SPECTATOR);
+            player.teleportTo(level, spot.x(), y + 3, spot.z() + 6, Set.of(), 0, 0);
+         });
+      }
+      if (t == 400) {
+         server((player, level) -> {
+            player.setGameMode(GameType.SURVIVAL);
+            player.teleportTo(level, spot.x(), y, spot.z() + 6, Set.of(), 0, 0);
+         });
+      }
+      if (t == 500) {
+         server((player, level) -> {
+            for (BlockPos pos : BlockPos.betweenClosed(BlockPos.containing(spot.x() - 5, y - 2, spot.z() - 5), BlockPos.containing(spot.x() + 5, y + 2, spot.z() + 5))) {
+               if (level.getBlockState(pos).is(net.minecraft.world.level.block.Blocks.BELL)) {
+                  bell = pos.immutable();
+               }
+            }
+            if (bell == null) {
+               throw new IllegalStateException("no bell");
+            }
+            player.teleportTo(level, bell.getX() + 0.5, bell.getY(), bell.getZ() + 2.5, Set.of(), 180, 0);
+            look = bell.getCenter();
+         });
+      }
+      if (t == 540 && bell != null) {
+         mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND, new BlockHitResult(bell.getCenter().add(0, 0, 0.43), net.minecraft.core.Direction.SOUTH, bell, false));
+      }
+      if (t > 540 && answered < 0) {
+         server((player, level) -> {
+            for (Entity e : level.getAllEntities()) {
+               if (e.getTags().contains("hc_citadel_boss_1") && !e.isRemoved() && boss == null) {
+                  boss = e;
+                  log("the Paladin came");
+               }
+            }
+         });
+         if (boss != null) {
+            answered = t;
+         }
+      }
+      if (boss != null) {
+         look = boss.position().add(0, boss.getBbHeight() * 0.5, 0);
+         int since = t - answered;
+         if (since % 20 == 0 && since <= 300) {
+            float far = mc.player.distanceTo(boss);
+            shoot(mc, String.format("paladin-%02ds", since / 20));
+            log("%d s after he came: %.1f blocks away", since / 20, far);
+         }
+      }
+      if (t > 1000 && boss == null || boss != null && t - answered > 310) {
+         look = null;
+         next();
+      }
+   }
+
+   private static void world(Minecraft mc) {
+      Path saves = mc.gameDirectory.toPath().resolve("saves").resolve(WORLD);
+      if (Files.exists(saves)) {
+         try (var walk = Files.walk(saves)) {
+            for (Path p : (List<Path>) walk.sorted(Comparator.reverseOrder()).toList()) {
+               p.toFile().delete();
+            }
+         } catch (java.io.IOException e) {
+            HollowCrown.LOG.warn("[t18] could not clear the old world", e);
+         }
+      }
+      LevelSettings settings = new LevelSettings(WORLD, GameType.CREATIVE, false, Difficulty.PEACEFUL, true, new GameRules(), WorldDataConfiguration.DEFAULT);
+      mc.createWorldOpenFlows().createFreshLevel(WORLD, settings, new WorldOptions(1L, false, false),
+         registries -> registries.lookupOrThrow(Registries.WORLD_PRESET).getOrThrow(WorldPresets.NORMAL).value().createWorldDimensions(), new TitleScreen());
+   }
+}
