@@ -34,11 +34,18 @@ Owner, 2026-12-25: "i want to have enchantments go unlimited", "Yes, build it".
 - Never "Too Expensive"; `AnvilScreenMixin` shows the price. An item's earlier anvil work adds at most 20 levels to the price (choice: it doubles each time and would end combining at about ten). What grows is the enchantment's own cost and the material: every level takes twice as many books.
 - A stack of items still cannot be enchanted at once: one book would do all of it.
 - One-level enchantments stay at one. So do the 65 in `data/solo_leveling/tags/enchantment/capped.json`: those made for fixed levels (Alex's Caves, Silent Gear Expansion, Species, straddleboards, special effects run by functions), and Lure, Quick Charge, Frost Walker, Lava Walker, Harvest and Scyther, which break or clear huge areas higher up. A level already past the maximum is kept.
-- The enchanting table still rolls normal levels.
 - Quark's Ancient Tomes and Matrix Enchanting go off with this version ("screw the puzzle table"); they are off in `pack/config/quark-common.toml`.
-- **Open: stronger bookshelves** (owner asked for a mod). Apothic Enchanting 1.21.1-1.6.4 exists for NeoForge, but it overhauls enchanting as a whole. Suggested instead: shelves of our own in Solo Leveling. Waits for the owner.
-- Search of 2026-12-25 (Modrinth, NeoForge 1.21.1): Iron Bookshelves 1.21.1-1.4.13 (shelves of power 2 to 12, no dependencies; by its page it only raises shelf power, and the game counts no more than 15, so Solo Leveling would have to lift that) and Enchanting Infuser 21.1.4 (choose the enchantments; needs Puzzles Lib, which is in the pack). Offered to the owner, nothing downloaded.
 - **Watch in play:** high Sharpness and Protection against the balance targets.
+
+## The enchanting table without a limit (Solo Leveling 2.72.0, with Iron Bookshelves 1.21.1-1.4.13)
+Owner, 2026-12-25: "yes lets remove the minecraft table limit to unlimited to roll crazy enchants with iron bookshelves".
+- Iron Bookshelves (Modrinth, checksum good, no dependencies, no mixins) only adds shelves of more power: iron 2, gold 3, diamond 5, emerald 6, obsidian 7, crying obsidian 8, netherite 10; set in its own config.
+- `EnchantmentHelperMixin`: the table counts all shelf power, not 15. Offers up to 30 roll exactly as in the plain game.
+- `Limitless.roll` (`EnchantmentMenuMixin`) for offers above 30: past an enchantment's maximum, one more level for each 10 of the offer (more where the enchantment itself climbs in bigger steps). So roughly level = offer / 10: 50 gives V, 100 X, 150 XV, 300 XXVIII to XXX. One-level and capped ones stay at their maximum, retired ones never come.
+- Loot, trades and mob gear roll as before.
+- Price (choice): the player needs the levels of the offer, as always, and pays 1, 2 or 3 plus one for every 10 above 30: 15 for an offer of 150, 30 for 300.
+- Mean offers, worked out: 15 plain shelves 6/13/30; 15 diamond 26/53/150; 15 netherite 51/104/300.
+- **Watch in play:** Life+, Reach and Attack Speed at X and above. To tame one, add it to `capped.json`; to slow all, raise `Limitless.LEAST_STEP`.
 
 ## The 75
 

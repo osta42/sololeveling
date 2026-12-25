@@ -1388,6 +1388,9 @@ public final class SelfTest {
    private void gearGrades(ServerLevel level, FakePlayer player, PlayerData data) {
       this.check("anvil: five-level enchantments go on, one-level and capped ones stay, a level past the maximum is kept",
          Limitless.cap(5, 5, false) == 255 && Limitless.cap(1, 1, false) == 1 && Limitless.cap(3, 3, true) == 3 && Limitless.cap(3, 4, true) == 4);
+      this.check("table: Sharpness V at an offer of 45, X at 100, a one-level enchantment stays, a strong offer costs more",
+         Limitless.tableLevel(45, 1, 45, 5, false) == 5 && Limitless.tableLevel(100, 1, 45, 5, false) == 10 && Limitless.tableLevel(300, 25, 25, 1, false) == 1
+            && Limitless.tableLevel(300, 1, 23, 3, true) == 3 && Limitless.price(3, 30) == 3 && Limitless.price(3, 150) == 15);
       this.check("without Silent Gear Expansion a sword has no grade bonuses", GearGrades.of(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_SWORD)).isEmpty());
       var damage = player.getAttribute(Attributes.ATTACK_DAMAGE);
       net.minecraft.resources.ResourceLocation modId = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(SoloLeveling.MODID, "gear_grade/minecraft/generic.attack_damage");

@@ -8,7 +8,10 @@
     "BossCapMixin",
     "ChunkMapMixin",
     "CommonHooksMixin",
+    "EnchantmentHelperMixin",
+    "EnchantmentMenuMixin",
     "MiniBossCapMixin",
+    "PlayerEnchantMixin",
     "RecipeUnlockedTriggerMixin",
     "SimpleCriterionTriggerMixin",
     "SmithingTransformRecipeMixin",
@@ -17,6 +20,7 @@
   "client": [
     "AnvilScreenMixin",
     "ClientHooksMixin",
+    "EnchantmentScreenMixin",
     "GuiGraphicsMixin",
     "IntegratedServerMixin",
     "IrisDimensionMixin",

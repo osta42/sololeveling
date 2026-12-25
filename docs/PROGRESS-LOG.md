@@ -2,6 +2,9 @@
 
 Newest entry first. One entry per clean-up or milestone: what was true on GitHub at that moment. The running state is in HANDOFF.md; this file is the history.
 
+## 2026-12-25: the enchanting table without a limit (Solo Leveling 2.72.0, Iron Bookshelves)
+Every shelf counts, and strong offers roll past the maximum, about one level per 10. Built and worked out against the pack's enchantments; not installed, not run in a game.
+
 ## 2026-12-25: no enchantment limit (Solo Leveling 2.71.0)
 Equal levels combine past the maximum on an anvil, never "Too Expensive"; 65 that break higher up stay capped. Quark's tomes and puzzle table went off with it. Installed 13:57, not run in a game.
 
