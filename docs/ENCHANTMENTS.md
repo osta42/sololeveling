@@ -37,6 +37,7 @@ Owner, 2026-12-25: "i want to have enchantments go unlimited", "Yes, build it".
 - The enchanting table still rolls normal levels.
 - Quark's Ancient Tomes and Matrix Enchanting go off with this version ("screw the puzzle table"); they are off in `pack/config/quark-common.toml`.
 - **Open: stronger bookshelves** (owner asked for a mod). Apothic Enchanting 1.21.1-1.6.4 exists for NeoForge, but it overhauls enchanting as a whole. Suggested instead: shelves of our own in Solo Leveling. Waits for the owner.
+- Search of 2026-12-25 (Modrinth, NeoForge 1.21.1): Iron Bookshelves 1.21.1-1.4.13 (shelves of power 2 to 12, no dependencies; by its page it only raises shelf power, and the game counts no more than 15, so Solo Leveling would have to lift that) and Enchanting Infuser 21.1.4 (choose the enchantments; needs Puzzles Lib, which is in the pack). Offered to the owner, nothing downloaded.
 - **Watch in play:** high Sharpness and Protection against the balance targets.
 
 ## The 75
