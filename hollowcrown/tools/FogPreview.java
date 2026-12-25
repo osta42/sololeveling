@@ -130,6 +130,8 @@ public final class FogPreview {
             String way = System.getProperty("way", "direct");
             if (way.equals("plain")) {
                plain(fv, light, air, proj, view, dist > 0);
+            } else if (way.startsWith("bliss")) {
+               bliss(args[1], fv, dist > 0, way.equals("blissold"), fog, noise, fbo, paintFbo, paintTex, light, proj, view);
             } else if (way.equals("painted")) {
                // as under a shader pack: painted flat first, then worn as a plain picture, the hour's light laid on after
                use(fog, new Matrix4f(), new Matrix4f());
@@ -213,6 +215,149 @@ public final class FogPreview {
             if (FogSheets.mist(v, outer, n, settings, ground, null)) to.draw(FogSheets.MIST_BAND + (outer ? 0 : 2) + n, true, sink -> FogSheets.mist(v, outer, n, (x, f) -> { }, ground, sink));
          }
       }
+   }
+
+   private static int target(int wide, int high, int filter) {
+      int t = GL30.glGenTextures();
+      GL30.glBindTexture(GL30.GL_TEXTURE_2D, t);
+      GL30.glTexImage2D(GL30.GL_TEXTURE_2D, 0, GL30.GL_RGBA8, wide, high, 0, GL30.GL_RGBA, GL30.GL_UNSIGNED_BYTE, (ByteBuffer) null);
+      GL30.glTexParameteri(GL30.GL_TEXTURE_2D, GL30.GL_TEXTURE_MIN_FILTER, filter);
+      GL30.glTexParameteri(GL30.GL_TEXTURE_2D, GL30.GL_TEXTURE_MAG_FILTER, filter);
+      return t;
+   }
+
+   private static void into(int fbo, int tex, int wide, int high) {
+      GL30.glBindFramebuffer(GL30.GL_FRAMEBUFFER, fbo);
+      GL30.glFramebufferTexture2D(GL30.GL_FRAMEBUFFER, GL30.GL_COLOR_ATTACHMENT0, GL30.GL_TEXTURE_2D, tex, 0);
+      GL30.glViewport(0, 0, wide, high);
+   }
+
+   /**
+    * As under Bliss, by its rules read on 2026-12-24: Iris drops what is under 1 tenth; beyond 100 blocks nothing between 2
+    * and 7 tenths is left; the clouds are laid over all the sky that has no depth. 16 frames of the grain are averaged, as
+    * the pack's own smoothing would. `old`: FogRender as it was before (the painted sheets once, a hard limit in the depth).
+    */
+   private static void bliss(String folder, FogSheets.View fv, boolean out, boolean old, int fog, int noise, int fbo, int paintFbo, int paintTex,
+         float[] light, Matrix4f proj, Matrix4f view) throws Exception {
+      String quad = Files.readString(Path.of(folder, "fog_wall.vsh"));
+      int share = link(quad, Files.readString(Path.of(folder, "fog_share.fsh")));
+      int rule = link("#version 150\nin vec3 Position; in vec2 UV0; in vec4 Color; uniform mat4 ProjMat; uniform mat4 ModelViewMat; out vec2 t; out vec4 c; out vec3 p; void main(){p=Position;t=UV0;c=Color; gl_Position=ProjMat*ModelViewMat*vec4(Position,1.0);}",
+            "#version 150\nin vec2 t; in vec4 c; in vec3 p; uniform float Seen; uniform sampler2D Sampler0; out vec4 o; void main(){o=texture(Sampler0,t)*c; float a=o.a; if(a<0.7&&a>0.2)o*=clamp(1.0-length(p)/100.0,0.0,1.0);"
+                  + "if(o.a<0.1)discard; if(Seen>0.0)o=vec4(Seen);}");
+      int clouds = link("#version 150\nin vec3 Position; in vec4 Color; in vec2 UV0; uniform mat4 ProjMat; uniform mat4 ModelViewMat; out vec3 p; void main(){p=Position; gl_Position=ProjMat*ModelViewMat*vec4(Position,1.0);}",
+            "#version 150\nin vec3 p; uniform sampler2D Sampler0; uniform sampler2D Noise; out vec4 o; void main(){vec3 d=normalize(p); if(d.y<0.01)discard; vec2 at=d.xz/(d.y+0.12)*0.16;"
+                  + "float n=textureLod(Noise,at,0.0).r*0.7+textureLod(Noise,at*3.1,0.0).g*0.3; float w=texelFetch(Sampler0,ivec2(gl_FragCoord.xy),0).a;"
+                  + "o=vec4(vec3(0.95),smoothstep(0.42,0.58,n)*smoothstep(0.01,0.12,d.y)*0.9*(1.0-w));}");
+      int high = old ? PB : 704, grained = target(PW, high, old ? GL30.GL_LINEAR : GL30.GL_NEAREST), hides = target(W, H, GL30.GL_NEAREST);
+      int[] shares = new int[6];
+      for (int i = 0; i < 6; i++) shares[i] = target(PW, PB * FogSheets.BANDS, GL30.GL_LINEAR);
+      // the picture
+      into(paintFbo, paintTex, PW, PB * FogSheets.BANDS);
+      GL30.glBindTexture(GL30.GL_TEXTURE_2D, noise);
+      GL30.glDisable(GL30.GL_BLEND);
+      GL30.glDisable(GL30.GL_DEPTH_TEST);
+      GL30.glClearColor(0, 0, 0, 0);
+      GL30.glClear(GL30.GL_COLOR_BUFFER_BIT);
+      use(fog, new Matrix4f(), new Matrix4f());
+      FogSheets.common(fv, FogPreview::set, new float[]{1, 1, 1}, FogSheets.AIR, 0.5F, 0.05F, -1);
+      set("Grain", 0, 0);
+      each(fv, out, FogPreview::set, (band, flat, shape) -> {
+         Mesh mesh = new Mesh();
+         shape.accept((x, y, z, along, up, far, edge, column, row) -> mesh.point(2F * column / FogSheets.COLUMNS - 1,
+               2F * (band + FogSheets.band(flat, row, up)) / FogSheets.BANDS - 1, 0, along, up, far, edge, column, row));
+         mesh.flush();
+      });
+      if (!old) {
+         use(share, new Matrix4f(), new Matrix4f());
+         GL30.glBindTexture(GL30.GL_TEXTURE_2D, paintTex);
+         for (int i = 0; i < 6; i++) {
+            into(paintFbo, shares[i], PW, PB * FogSheets.BANDS);
+            set("Share", i + 1);
+            Mesh all = new Mesh();
+            for (int[] c : new int[][]{{-1, -1}, {1, -1}, {1, 1}, {-1, 1}}) all.point(c[0], c[1], 0, 0, 0, 1, 1, 0, 0);
+            all.flush();
+         }
+      }
+      // the sheets
+      float inset = 0.5F / PB;
+      into(fbo, colourOf(fbo), W, H);
+      GL30.glEnable(GL30.GL_BLEND);
+      GL30.glEnable(GL30.GL_DEPTH_TEST);
+      use(rule, proj, view);
+      set("Seen", 0);
+      each(fv, out, (name, f) -> { }, (band, flat, shape) -> {
+         for (int i = 0; i < (old ? 1 : band == 2 && fv.open <= 0 ? 6 : 5); i++) {
+            GL30.glBindTexture(GL30.GL_TEXTURE_2D, old ? paintTex : shares[i]);
+            Mesh mesh = new Mesh();
+            shape.accept((x, y, z, along, up, far, edge, column, row) -> mesh.add(x, y, z, (float) column / FogSheets.COLUMNS,
+                  (band + Math.max(inset, Math.min(1 - inset, FogSheets.band(flat, row, up)))) / FogSheets.BANDS, light[0], light[1], light[2], 1));
+            mesh.flush();
+         }
+      });
+      // where the wall is in the depth, over 16 frames
+      int main = colourOf(fbo);
+      into(fbo, hides, W, H);
+      GL30.glClear(GL30.GL_COLOR_BUFFER_BIT);
+      int frames = old ? 1 : 16;
+      for (int k = 0; k < frames; k++) {
+         into(paintFbo, grained, PW, high);
+         GL30.glDisable(GL30.GL_BLEND);
+         GL30.glDisable(GL30.GL_DEPTH_TEST);
+         GL30.glClear(GL30.GL_COLOR_BUFFER_BIT);
+         GL30.glBindTexture(GL30.GL_TEXTURE_2D, noise);
+         use(fog, new Matrix4f(), new Matrix4f());
+         set("Cut", old ? 0.5F + 0.4F * FogSheets.smooth(0.0, 1.2, fv.open) : 0.5F);
+         set("Grain", old ? 0 : 0.8F, k);
+         float filled = 0.25F * (1 - FogSheets.smooth(0.0, old ? 1.0 : 2.5, fv.open));
+         each(fv, out, (name, f) -> {
+            if (name.equals("Shape")) set(name, f[0], f[1], f[2] + filled, f[3]);
+            else set(name, f);
+         }, (band, flat, shape) -> {
+            if (band != 2) return;
+            Mesh mesh = new Mesh();
+            shape.accept((x, y, z, along, up, far, edge, column, row) -> mesh.point(2F * column / FogSheets.COLUMNS - 1, 2F * FogSheets.band(false, row, up) - 1, 0, along, up, far, edge, column, row));
+            mesh.flush();
+         });
+         into(fbo, hides, W, H);
+         GL30.glEnable(GL30.GL_BLEND);
+         GL30.glBlendFunc(GL30.GL_ONE, GL30.GL_ONE);
+         GL30.glEnable(GL30.GL_DEPTH_TEST);
+         use(rule, proj, view);
+         set("Seen", 1F / frames);
+         GL30.glBindTexture(GL30.GL_TEXTURE_2D, grained);
+         each(fv, out, (name, f) -> { }, (band, flat, shape) -> {
+            if (band != 2) return;
+            Mesh mesh = new Mesh();
+            shape.accept((x, y, z, along, up, far, edge, column, row) -> mesh.add(x, y, z, (float) column / FogSheets.COLUMNS, Math.max(inset, Math.min(1 - inset, FogSheets.band(false, row, up))), 1, 1, 1, 1));
+            mesh.flush();
+         });
+      }
+      into(fbo, main, W, H);
+      GL30.glBlendFunc(GL30.GL_SRC_ALPHA, GL30.GL_ONE_MINUS_SRC_ALPHA);
+      use(clouds, proj, view);
+      GL30.glUniform1i(GL30.glGetUniformLocation(program, "Noise"), 1);
+      GL30.glActiveTexture(GL30.GL_TEXTURE1);
+      GL30.glBindTexture(GL30.GL_TEXTURE_2D, noise);
+      GL30.glActiveTexture(GL30.GL_TEXTURE0);
+      GL30.glBindTexture(GL30.GL_TEXTURE_2D, hides);
+      float b = 2000;
+      Mesh sky = new Mesh();
+      float[][] box = {{-b, -b}, {b, -b}, {b, b}, {-b, b}};
+      for (int i = 0; i < 4; i++) {
+         float[] p = box[i], q = box[(i + 1) % 4];
+         sky.add(p[0], 0, p[1], 0, 0, 1, 1, 1, 1);
+         sky.add(q[0], 0, q[1], 0, 0, 1, 1, 1, 1);
+         sky.add(q[0], b, q[1], 0, 0, 1, 1, 1, 1);
+         sky.add(p[0], b, p[1], 0, 0, 1, 1, 1, 1);
+      }
+      for (float[] p : box) sky.add(p[0], b, p[1], 0, 0, 1, 1, 1, 1);
+      sky.flush();
+      GL30.glBindTexture(GL30.GL_TEXTURE_2D, noise);
+   }
+
+   private static int colourOf(int fbo) {
+      GL30.glBindFramebuffer(GL30.GL_FRAMEBUFFER, fbo);
+      return GL30.glGetFramebufferAttachmentParameteri(GL30.GL_FRAMEBUFFER, GL30.GL_COLOR_ATTACHMENT0, GL30.GL_FRAMEBUFFER_ATTACHMENT_OBJECT_NAME);
    }
 
    private static void plain(FogSheets.View v, float[] light, float[] air, Matrix4f proj, Matrix4f view, boolean out) {

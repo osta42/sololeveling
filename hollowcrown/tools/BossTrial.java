@@ -65,6 +65,7 @@ public final class BossTrial {
    private static int at = -1, step, t, wait, failures, hits, y;
    private static String name = "start";
    private static Entity boss;
+   private static net.minecraft.world.entity.EntityType<?> kind; // what stood there first: a return by another road brings another warden
    private static Vec3 approach, bossFrom;
    private static double moved;
    private static BlockPos place;
@@ -127,7 +128,7 @@ public final class BossTrial {
 
    @SubscribeEvent(priority = EventPriority.LOWEST)
    public static void healed(net.neoforged.neoforge.event.entity.living.LivingHealEvent event) {
-      if (TIME && at >= 0 && event.getEntity() == boss) {
+      if (at >= 0 && event.getEntity() == boss) {
          String by = StackWalker.getInstance().walk(s -> s.map(f -> f.getClassName().replaceAll(".*[.]", "") + "." + f.getMethodName()).filter(n -> !n.matches("(BossTrial|EventBus|EventHooks|CommonHooks|.*Listener|.*Handler|__).*")).limit(4).collect(java.util.stream.Collectors.joining(" < ")));
          HEALS.merge(by, event.getAmount(), Float::sum);
       }
@@ -306,6 +307,8 @@ public final class BossTrial {
             if (t > 10 && !all.isEmpty()) {
                boss = all.getFirst();
                bossFrom = boss.position();
+               kind = boss.getType();
+               HEALS.clear();
                AABB body = boss.getBoundingBox();
                check(true, "%s came %d ticks after the hunter, at %s, %.1f wide %.1f high, health %.0f", boss.getType().toShortString(), t - 10, at(boss.position()), body.getXsize(), body.getYsize(), ((LivingEntity) boss).getMaxHealth());
                check(level.noCollision(boss, body.deflate(0.05)) && !boss.isInWall(), "clear of walls (inWall %s)", boss.isInWall());
@@ -355,6 +358,8 @@ public final class BossTrial {
             }
             if (t == (c.route >= 0 ? 600 : 440)) {
                log("%d blows with a netherite sword took %.1f of its %.0f health", blows, dealt, ((LivingEntity) boss).getMaxHealth());
+               log("healed by: %s", HEALS);
+               check(HEALS.keySet().stream().noneMatch(k -> k.contains("Affix")), "no affix of the System heals it");
                player.setItemInHand(InteractionHand.MAIN_HAND, net.minecraft.world.item.ItemStack.EMPTY);
                check(moved > 1 || hits > 0, "moved %.1f blocks, %d hits on the hunter %s", moved, hits, HITS);
                go(c.route == 2 || c.spot == 5 ? 8 : c.leave == 0 ? 6 : 4);
@@ -366,7 +371,8 @@ public final class BossTrial {
                player.setGameMode(GameType.CREATIVE);
                player.getAbilities().flying = true;
                player.onUpdateAbilities();
-               put(player, c.leave == 1 ? -105 : -1800, 330, spot.z());
+               int[][] road = {{-1800, 0}, {0, -1800}, {1800, 0}, {0, 1800}}; // out by the road the hunter came, or another warden answers
+               put(player, c.leave == 1 ? -105 : c.route < 0 ? -1800 : road[c.route][0], 330, c.leave == 1 || c.route < 0 ? spot.z() : road[c.route][1]);
             }
             if (t == 240) {
                log("left %s: removed %s (%s), %d standing", c.leave == 1 ? "for 110 blocks away" : "for 1800 blocks away", boss.isRemoved(), boss.getRemovalReason(), bosses(level, c.spot).size());
@@ -388,6 +394,7 @@ public final class BossTrial {
                List<Entity> all = bosses(level, c.spot);
                check(all.size() == 1, "%d came back", all.size());
                boss = all.getFirst();
+               check(boss.getType() == kind, "the same one came back: %s", boss.getType().toShortString());
                LivingEntity l = (LivingEntity) boss;
                check(l.getHealth() >= l.getMaxHealth() * 0.99F, "it is whole: %.0f of %.0f", l.getHealth(), l.getMaxHealth());
                go(6);

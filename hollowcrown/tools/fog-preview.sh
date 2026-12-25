@@ -4,7 +4,8 @@
 #   dist: blocks outside the wall's middle (below 0: in the Greywaste); yaw 0: at the wall; hour: day dusk night;
 #   rd: render distance in chunks; open: seconds of the opening, 0 = shut. All views together: <out folder>/sheet.png.
 #   TURN=2 looks at another stretch of the ring, TIME=900 at another moment,
-#   WAY=painted draws it as under a shader pack, WAY=plain as without its shader.
+#   WAY=painted draws it as under a shader pack, WAY=plain as without its shader,
+#   WAY=bliss as under Bliss by its own rules, WAY=blissold the same before 2026-12-24.
 cd "$(git rev-parse --show-toplevel)"; src=hollowcrown/src/main; classes=hollowcrown/build/fog-preview; mkdir -p "$classes"
 if [ ! -s "$classes/jars.txt" ]; then
   lib="$HOME/.gradle/caches/modules-2/files-2.1"

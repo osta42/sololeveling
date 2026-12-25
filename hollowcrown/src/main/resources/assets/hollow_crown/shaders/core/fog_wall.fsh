@@ -11,6 +11,7 @@ uniform vec3 Light;
 uniform vec4 Haze;     // colour of the far air, and how much of it is taken on
 uniform float Glow;    // the blue breath, stronger at night
 uniform float Cut;
+uniform vec2 Grain;    // the unseen wall in the depth under Bliss: how wide a grain its edge has (0: none), and the frame
 uniform vec4 Wake;     // the opening: where along the ring, how strongly the fog answers, how far the ripple is, how thin the middle
 uniform float Wear;    // the opening's end: what is left wears away
 uniform float Flat;    // 1 for the mist on the ground and the lid
@@ -128,7 +129,15 @@ void main() {
     colour = mix(colour, Haze.rgb, Haze.a * smoothstep(0.05, 0.85, far));
     // (five sheets lie over each other: each must thin out much faster than the whole is meant to)
     a *= Shape.w * (1.0 - pow(smoothstep(0.22, 1.0, far), 0.45));
-    if (a < Cut) {
+    if (Grain.x > 0.0) {
+        // the other sheets lie over this one: together they hide more than it does. The grain is new in each frame, and the
+        // pack's own smoothing over time makes a soft edge of it
+        float grain = fract(52.9829189 * fract(dot(gl_FragCoord.xy + 5.588238 * Grain.y, vec2(0.06711056, 0.00583715))));
+        if (1.0 - pow(1.0 - clamp(a, 0.0, 1.0), 3.0) < Cut + (grain - 0.5) * Grain.x) {
+            discard;
+        }
+        a = 1.0;
+    } else if (a < Cut) {
         discard;
     }
     fragColor = vec4(colour, a);

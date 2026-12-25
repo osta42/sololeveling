@@ -13,6 +13,7 @@ import com.mojang.blaze3d.vertex.BufferUploader;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.MeshData;
 import com.mojang.blaze3d.vertex.Tesselator;
+import com.mojang.blaze3d.vertex.VertexBuffer;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.blaze3d.vertex.VertexSorting;
 import java.io.IOException;
@@ -87,6 +88,20 @@ public final class FogRender {
    private static RenderTarget painted;
    /** The dark heart's own strip, only where it is solid: what goes into the depth under a shader pack. */
    private static RenderTarget solid;
+   /**
+    * Bliss: Iris drops what is under 1 tenth thick, and Bliss, by distance, what is between 2 and 7 tenths; so the soft edges
+    * became straight cuts. The painted sheets are shared out over SHARES pictures of 1 to 2 tenths that add up to them, and
+    * one more for the solid heart (shaders/core/fog_share.fsh). Its clouds are laid over all that is not in the depth: there
+    * the heart's edge has a fine grain, new in each frame, which Bliss's own smoothing blends.
+    */
+   private static ShaderInstance shareShader;
+   private static final int SHARES = 5, GRAIN_BAND = 704;
+   private static final RenderTarget[] shares = new RenderTarget[SHARES + 1];
+   private static RenderTarget grained;
+   private static VertexBuffer sheet;
+   private static java.util.function.Supplier<String> packName;
+   private static boolean paintedShares;
+   private static int frame;
    /** The dark heart's place in FogSheets.LAYERS: the one layer that hides all behind it. */
    private static final int HEART = 2;
    /** Tests: leaves the wall out of a shader pack's depth, as it was before 2026-12-24, to compare pictures and frame times. */
@@ -140,6 +155,13 @@ public final class FogRender {
       } catch (IOException | RuntimeException e) {
          HollowCrown.LOG.warn("The fog wall's shader did not load; the wall is drawn with a plain picture instead", e);
       }
+      shareShader = null;
+      try {
+         event.registerShader(new ShaderInstance(event.getResourceProvider(), ResourceLocation.fromNamespaceAndPath(HollowCrown.MODID, "fog_share"),
+               DefaultVertexFormat.POSITION_TEX_COLOR), made -> shareShader = made);
+      } catch (IOException | RuntimeException e) {
+         HollowCrown.LOG.warn("The fog wall's sharing shader did not load; under Bliss the wall has hard edges", e);
+      }
    }
 
    /** True while a shader pack draws the world. Asked through Iris's own interface, which need not be there. */
@@ -162,6 +184,26 @@ public final class FogRender {
          }
       }
       return pack.getAsBoolean();
+   }
+
+   /** True under Bliss, which needs the sheets shared out. Its name is asked of Iris itself; not found, all packs are alike. */
+   private static boolean bliss() {
+      if (packName == null) {
+         packName = () -> "";
+         try {
+            var asks = Class.forName("net.irisshaders.iris.Iris").getMethod("getCurrentPackName");
+            packName = () -> {
+               try {
+                  return String.valueOf(asks.invoke(null));
+               } catch (ReflectiveOperationException e) {
+                  return "";
+               }
+            };
+         } catch (ReflectiveOperationException | LinkageError e) {
+            HollowCrown.LOG.warn("Iris does not tell its shader pack's name; under Bliss the fog wall has hard edges");
+         }
+      }
+      return shareShader != null && !NO_DEPTH && packName.get().toLowerCase(java.util.Locale.ROOT).contains("bliss");
    }
 
    private static Way way() {
@@ -594,8 +636,12 @@ public final class FogRender {
             draw(buffer);
          }
       });
+      paintedShares = bliss();
       if (!NO_DEPTH) {
-         heart(mc, view);
+         heart(mc, view, paintedShares);
+      }
+      if (paintedShares) {
+         share();
       }
       RenderSystem.enableCull();
       RenderSystem.depthMask(true);
@@ -611,7 +657,22 @@ public final class FogRender {
     * Paints the dark heart once more, whole and without holes under its torn top, and nothing where it is thinner than
     * half: the top and the ends keep their soft look. As it opens, only what is still nearly solid counts.
     */
-   private static void heart(Minecraft mc, FogSheets.View view) {
+   private static void heart(Minecraft mc, FogSheets.View view, boolean grain) {
+      if (grain) {
+         if (grained == null) {
+            grained = new TextureTarget(PAINT_WIDE, GRAIN_BAND, false, Minecraft.ON_OSX);
+            grained.setClearColor(0.0F, 0.0F, 0.0F, 0.0F);
+            grained.setFilterMode(GL11.GL_NEAREST);
+         }
+         grained.clear(Minecraft.ON_OSX);
+         grained.bindWrite(true);
+         frame = (frame + 1) % 64;
+         set("Cut", 0.5F);
+         set("Grain", 0.8F, frame);
+         heart(mc, view, 0.25F * (1.0F - FogSheets.smooth(0.0, 2.5, view.open)));
+         set("Grain", 0.0F, 0.0F);
+         return;
+      }
       if (solid == null) {
          solid = new TextureTarget(PAINT_WIDE, PAINT_BAND, false, Minecraft.ON_OSX);
          solid.setClearColor(0.0F, 0.0F, 0.0F, 0.0F);
@@ -619,8 +680,11 @@ public final class FogRender {
       }
       solid.clear(Minecraft.ON_OSX);
       solid.bindWrite(true);
-      float filled = 0.25F * (1.0F - FogSheets.smooth(0.0, 1.0, view.open));
       set("Cut", 0.5F + 0.4F * FogSheets.smooth(0.0, 1.2, view.open));
+      heart(mc, view, 0.25F * (1.0F - FogSheets.smooth(0.0, 1.0, view.open)));
+   }
+
+   private static void heart(Minecraft mc, FogSheets.View view, float filled) {
       each(mc.level, view, (band, flat, settings, shape) -> {
          if (band == HEART && settings.test((name, v) -> {
             if (name.equals("Shape")) {
@@ -638,6 +702,54 @@ public final class FogRender {
       });
    }
 
+   /** Bliss: shares the painted picture out over the thin ones. */
+   private static void share() {
+      RenderSystem.setShader(() -> shareShader);
+      RenderSystem.setShaderTexture(0, painted.getColorTextureId());
+      for (int i = 0; i < shares.length; i++) {
+         if (shares[i] == null) {
+            shares[i] = new TextureTarget(PAINT_WIDE, PAINT_BAND * FogSheets.BANDS, false, Minecraft.ON_OSX);
+            shares[i].setClearColor(0.0F, 0.0F, 0.0F, 0.0F);
+            shares[i].setFilterMode(GL11.GL_LINEAR);
+         }
+         shares[i].bindWrite(true);
+         shareShader.safeGetUniform("Share").set(i + 1.0F);
+         BufferBuilder all = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
+         all.addVertex(-1.0F, -1.0F, 0.0F).setUv(0.0F, 0.0F).setColor(-1);
+         all.addVertex(1.0F, -1.0F, 0.0F).setUv(1.0F, 0.0F).setColor(-1);
+         all.addVertex(1.0F, 1.0F, 0.0F).setUv(1.0F, 1.0F).setColor(-1);
+         all.addVertex(-1.0F, 1.0F, 0.0F).setUv(0.0F, 1.0F).setColor(-1);
+         draw(all);
+      }
+   }
+
+   /** Bliss: each sheet several times over, wearing one thin picture after the other. */
+   private static void wearShares(Minecraft mc, FogSheets.View view, float inset) {
+      if (sheet == null) {
+         sheet = new VertexBuffer(VertexBuffer.Usage.DYNAMIC);
+      }
+      each(mc.level, view, (band, flat, settings, shape) -> {
+         if (!settings.test((name, v) -> { })) {
+            return;
+         }
+         BufferBuilder buffer = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.PARTICLE);
+         shape.accept((x, y, z, along, up, far, edge, column, row) -> buffer.addVertex(x, y, z)
+               .setUv((float) column / FogSheets.COLUMNS, (band + Mth.clamp(FogSheets.band(flat, row, up), inset, 1.0F - inset)) / FogSheets.BANDS)
+               .setColor(1.0F, 1.0F, 1.0F, 1.0F).setLight(LightTexture.FULL_SKY));
+         MeshData mesh = buffer.build();
+         if (mesh == null) {
+            return;
+         }
+         sheet.bind();
+         sheet.upload(mesh);
+         for (int i = 0; i < (band == HEART && view.open <= 0.0F ? SHARES + 1 : SHARES); i++) {
+            RenderSystem.setShaderTexture(0, shares[i].getColorTextureId());
+            sheet.drawWithShader(RenderSystem.getModelViewMatrix(), RenderSystem.getProjectionMatrix(), RenderSystem.getShader());
+         }
+         VertexBuffer.unbind();
+      });
+   }
+
    /** The sheets as particles wearing the painted picture, in one go. */
    private static void wear(Minecraft mc, FogSheets.View view) {
       if (paintedView == null) {
@@ -646,19 +758,15 @@ public final class FogRender {
       RenderSystem.setShader(GameRenderer::getParticleShader);
       RenderSystem.setShaderTexture(0, painted.getColorTextureId());
       mc.gameRenderer.lightTexture().turnOnLightLayer();
-      BufferBuilder buffer = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.PARTICLE);
       float inset = 0.5F / PAINT_BAND;
-      each(mc.level, view, (band, flat, settings, shape) -> {
-         if (settings.test((name, v) -> { })) {
-            shape.accept((x, y, z, along, up, far, edge, column, row) -> buffer.addVertex(x, y, z)
-                  .setUv((float) column / FogSheets.COLUMNS, (band + Mth.clamp(FogSheets.band(flat, row, up), inset, 1.0F - inset)) / FogSheets.BANDS)
-                  .setColor(1.0F, 1.0F, 1.0F, 1.0F).setLight(LightTexture.FULL_SKY));
-         }
-      });
-      draw(buffer);
+      if (paintedShares) {
+         wearShares(mc, view, inset);
+      } else {
+         wearWhole(mc, view, inset);
+      }
       // the storm within meets the land, not the wall: close by, the land's depth is kept for it first, or the wall stays out
       if (!NO_DEPTH && within <= 0.995F && (within <= 0.004F || FogInside.keepLand(mc.getMainRenderTarget()))) {
-         RenderSystem.setShaderTexture(0, solid.getColorTextureId());
+         RenderSystem.setShaderTexture(0, (paintedShares ? grained : solid).getColorTextureId());
          RenderSystem.colorMask(false, false, false, false);
          RenderSystem.depthMask(true);
          BufferBuilder unseen = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.PARTICLE);
@@ -674,6 +782,18 @@ public final class FogRender {
          RenderSystem.colorMask(true, true, true, true);
       }
       mc.gameRenderer.lightTexture().turnOffLightLayer();
+   }
+
+   private static void wearWhole(Minecraft mc, FogSheets.View view, float inset) {
+      BufferBuilder buffer = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.PARTICLE);
+      each(mc.level, view, (band, flat, settings, shape) -> {
+         if (settings.test((name, v) -> { })) {
+            shape.accept((x, y, z, along, up, far, edge, column, row) -> buffer.addVertex(x, y, z)
+                  .setUv((float) column / FogSheets.COLUMNS, (band + Mth.clamp(FogSheets.band(flat, row, up), inset, 1.0F - inset)) / FogSheets.BANDS)
+                  .setColor(1.0F, 1.0F, 1.0F, 1.0F).setLight(LightTexture.FULL_SKY));
+         }
+      });
+      draw(buffer);
    }
 
    /** Without our shader: the same sheets with a still picture that only drifts; the fades are left to the points. */

@@ -1,0 +1,16 @@
+# Floors 2, 12, 13 and 19 ask for 12, 10, 10 and 12 chunks by themselves with the setting at 8; 16 as a setting must stay 16
+start 0 200 300 0 10
+#! warm | 6 | 5 | free ; rd:8
+#! f02-in | 10 | 1 | floor:2
+#! f02-own | 4 | 8 | view:2,0
+#! off02 | 6 | 5 | leave
+#! f12-in | 10 | 1 | floor:12
+#! f12-own | 4 | 8 | view:12,0
+#! off12 | 6 | 5 | leave
+#! f13-in | 10 | 1 | floor:13
+#! f13-own | 4 | 8 | view:13,0
+#! off13 | 6 | 5 | leave
+#! f19-in | 10 | 1 | floor:19
+#! f19-own | 4 | 8 | view:19,0
+#! f19-rd16 | 6 | 8 | view:19,0 ; rd:16
+#! off19 | 6 | 5 | leave ; rd:8
