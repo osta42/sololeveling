@@ -22,6 +22,9 @@ Written by the testing PC on the branch `test-results` only (docs/TEST-PC.md). O
 ## Results
 | Date | Test | Commit | Result |
 |---|---|---|---|
+| 2026-12-24 | [T19, the fog wall under Bliss](2026-12-24-t19-fog-wall-bliss-0.19.2.md) | 7e4657f | Straight sides, holes and the jump are gone; **left: speckled edges while it opens, and a ragged top by day**; card time 0.44 → 2.03 ms; Unbound as before |
+| 2026-12-24 | [T17, four floors see farther](2026-12-24-t17-floors-see-farther-2.68.1.md) | 7e4657f | Works: 12, 10, 10 and 12 chunks and back to 8, all four gaps closed, 109 to 118 fps |
+| 2026-12-24 | [T21 with T16's bells: the thicker flowers](2026-12-24-t21-flowers-and-bells-0.19.2.md) | 7e4657f | PASSED, 0 failures; 1,999 flowers instead of 1,276, **clearly whiter but not close to white**; stutter not measured; the boss's return picture is almost all cyan |
 | 2026-12-24 | [T15, both self-tests of the big update](2026-12-24-t15-selftests-2.68.1.md) | 6511acf | Server **813/0**, client **335/0**. **The quest book says the End opens at level 50, the game opens it at 60.** Silent Gear Expansion 2.6.1 is not in the copy yet, so T16 to T20 wait |
 | 2026-12-24 | [T9, who heals Ignis](2026-12-24-t9-who-heals-ignis-2.56.0.md) | 479b3fe | PASSED, 0 failures. **Solo Leveling's own Regenerating affix heals him 315 a second when he rolls it**; at blows of 60 he ended at full health. His own healing is 178 in a fight, or nothing |
 | 2026-12-24 | [T10 and T12, how far one sees on the lift's floors](2026-12-24-t10-t12-lift-view-distance-2.56.0.md) | 479b3fe | T12 works: floors 11 and 15 go to 10 chunks and back (118 and 81 fps). T10: **at 8 chunks the far ends of floors 2, 12, 13 and 19 have gaps**; 12 and 13 are whole at 10, 2 and 19 only at 12; the two nave pictures are void |
