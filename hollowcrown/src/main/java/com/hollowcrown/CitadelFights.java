@@ -23,6 +23,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
@@ -35,6 +36,9 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
  * The Citadel's six fights (owner 2026-12-22: "boss to boss", each falls once, and since 2026-12-23 for the whole server, "Cleared stays cleared").
  * A boss appears when a hunter who has not beaten it comes near its place. When it dies every hunter near it has
  * cleared it, and once its body is gone a chest of its loot is left where it stood. A boss nobody is near any more is taken away again.
+ * Where a boss has fallen hangs a bell: rung, it calls that boss back for whoever missed the fight or wants it again. The
+ * Citadel stays cleared whatever comes of it, the chest is filled again only if someone there had never beaten that boss,
+ * and a boss beaten again does not answer for a day.
  * The bosses are the pack's own monsters, by the owner's choice; a boss whose mod is missing simply does not appear.
  */
 final class CitadelFights {
@@ -51,6 +55,15 @@ final class CitadelFights {
          new Spot(3, "The Fractured Apostle", 2.5, 24, 2.5, 13, "legendary_monsters:fractured_apostle"),
          new Spot(4, "The Withered Abomination", 0.5, 64, -16.5, 14, "legendary_monsters:withered_abomination"),
          new Spot(5, "Maledictus", 0.5, 96, 10.5, 12, "cataclysm:maledictus")};
+   static final String AGAIN = "hc_citadel_again", BEATEN = "hc_citadel_beaten";
+   /** Ticks until a boss answers its bell after being beaten again, and from the stroke until it comes. */
+   static final long REST = 24000L;
+   static final int ANSWER = 60;
+
+   private record Rung(Spot spot, long when, java.util.UUID by) {
+   }
+
+   private static final List<Rung> RUNG = new java.util.ArrayList<>();
    private static final String CLEARED = "hc_citadel_cleared", ROUTE = "hc_citadel_route", TAG = "hc_citadel_boss_";
    /** The bosses standing now. The creature itself, not its id: one the world has just let go of must still be found and taken away. */
    private static final Map<Integer, Entity> LIVE = new HashMap<>();
@@ -105,6 +118,7 @@ final class CitadelFights {
    static void reset(ServerLevel level) {
       Clears clears = Clears.of(level);
       clears.bits = 0;
+      java.util.Arrays.fill(clears.again, 0L);
       clears.setDirty();
       for (ServerPlayer player : level.getServer().getPlayerList().getPlayers()) {
          saved(player).remove(CLEARED);
@@ -140,8 +154,61 @@ final class CitadelFights {
       for (Spot spot : SPOTS) {
          int y = y(level, spot);
          if (!cleared(player, spot.id) && Math.hypot(player.getX() - spot.x, player.getZ() - spot.z) <= spot.near && Math.abs(player.getY() - y) <= 7) {
-            rouse(level, spot, y, player);
+            rouse(level, spot, y, player, false);
+         } else if (cleared(player, spot.id) && at(player.position(), spot, y, spot.near) && living(level, spot, y) == null && FALLEN.isEmpty()) {
+            bell(level, spot, y);
          }
+      }
+   }
+
+   private static boolean at(net.minecraft.world.phys.Vec3 pos, Spot spot, int y, double near) {
+      return Math.hypot(pos.x - spot.x, pos.z - spot.z) <= near && Math.abs(pos.y - y) <= 7;
+   }
+
+   /** Sees to it that a bell stands by the place of a fallen boss. */
+   private static void bell(ServerLevel level, Spot spot, int y) {
+      BlockPos middle = BlockPos.containing(spot.x, y, spot.z);
+      for (BlockPos pos : BlockPos.betweenClosed(middle.offset(-4, -2, -4), middle.offset(4, 2, 4))) {
+         if (level.getBlockState(pos).is(Blocks.BELL)) {
+            return;
+         }
+      }
+      int[][] beside = {{3, 0}, {-3, 0}, {3, 2}, {-3, 2}, {2, 3}, {-2, 3}, {2, -3}, {-2, -3}, {4, 1}, {-4, 1}, {2, 0}, {-2, 0}, {0, 3}, {0, -3}};
+      for (int[] by : beside) {
+         for (int up = 1; up >= -2; up--) {
+            BlockPos pos = middle.offset(by[0], up, by[1]);
+            BlockState here = level.getBlockState(pos);
+            if ((here.isAir() || here.is(net.minecraft.tags.BlockTags.WOOL_CARPETS)) && level.getBlockState(pos.above()).isAir()
+                  && level.getBlockState(pos.below()).isFaceSturdy(level, pos.below(), Direction.UP)) {
+               level.setBlockAndUpdate(pos, Blocks.BELL.defaultBlockState());
+               return;
+            }
+         }
+      }
+   }
+
+   /** A hunter rings the bell of a fallen boss. */
+   static void onBell(net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickBlock event) {
+      if (!Citadel.ENABLED || event.getHand() != net.minecraft.world.InteractionHand.MAIN_HAND || !(event.getEntity() instanceof ServerPlayer player) || player.isSpectator()
+            || player.level().dimension() != Level.OVERWORLD || !player.level().getBlockState(event.getPos()).is(Blocks.BELL)) {
+         return;
+      }
+      ServerLevel level = player.serverLevel();
+      for (Spot spot : SPOTS) {
+         int y = y(level, spot);
+         if (!at(event.getPos().getCenter(), spot, y, 6) || !cleared(player, spot.id) || living(level, spot, y) != null || RUNG.stream().anyMatch(r -> r.spot == spot)) {
+            continue;
+         }
+         long wait = Clears.of(level).again[spot.id] - level.getGameTime();
+         if (level.getDifficulty() == Difficulty.PEACEFUL) {
+            player.displayClientMessage(Component.literal("Nothing answers in a peaceful world."), true);
+         } else if (wait > 0) {
+            player.displayClientMessage(Component.literal(spot.name + " will not answer for another " + (wait + 1199) / 1200 + " min."), true);
+         } else {
+            RUNG.add(new Rung(spot, level.getGameTime() + ANSWER, player.getUUID()));
+            player.displayClientMessage(Component.literal("Something is coming."), true);
+         }
+         return;
       }
    }
 
@@ -172,7 +239,7 @@ final class CitadelFights {
       boss.moveTo(pos.getX() + 0.5, pos.getY() + (cover.isEmpty() ? 0 : cover.max(Direction.Axis.Y)), pos.getZ() + 0.5, turn, 0);
    }
 
-   private static void rouse(ServerLevel level, Spot spot, int y, ServerPlayer player) {
+   private static void rouse(ServerLevel level, Spot spot, int y, ServerPlayer player, boolean again) {
       if (living(level, spot, y) != null) {
          return;
       }
@@ -188,10 +255,13 @@ final class CitadelFights {
          mob.setPersistenceRequired();
       }
       boss.addTag(TAG + spot.id);
+      if (again) {
+         boss.addTag(AGAIN);
+      }
       level.addFreshEntity(boss);
       LIVE.put(spot.id, boss);
       for (ServerPlayer near : level.getPlayers(p -> p.distanceToSqr(spot.x, y, spot.z) < 48 * 48)) {
-         near.displayClientMessage(Component.literal(spot.name + " bars the way."), true);
+         near.displayClientMessage(Component.literal(spot.name + (again ? " answers the bell." : " bars the way.")), true);
       }
    }
 
@@ -199,6 +269,17 @@ final class CitadelFights {
       if (!(event.getLevel() instanceof ServerLevel level) || level.dimension() != Level.OVERWORLD || level.getGameTime() % 20 != 0) {
          return;
       }
+      RUNG.removeIf(rung -> {
+         if (level.getGameTime() < rung.when) {
+            return false;
+         }
+         ServerPlayer by = level.getServer().getPlayerList().getPlayer(rung.by);
+         int y = y(level, rung.spot);
+         if (by != null && by.level() == level && by.isAlive() && at(by.position(), rung.spot, y, 40)) {
+            rouse(level, rung.spot, y, by, true);
+         }
+         return true;
+      });
       FALLEN.entrySet().removeIf(e -> {
          if (e.getKey().level() == level && !e.getKey().isRemoved()) {
             return false;
@@ -255,8 +336,21 @@ final class CitadelFights {
          for (ServerPlayer near : hunters) {
             near.displayClientMessage(Component.literal("Cleared: " + spot.name), false);
          }
+         boolean again = dead.getTags().contains(AGAIN), someoneNew = false;
+         for (ServerPlayer near : hunters) {
+            int beaten = saved(near).getInt(BEATEN);
+            someoneNew |= (beaten >> spot.id & 1) == 0;
+            saved(near).putInt(BEATEN, beaten | 1 << spot.id);
+         }
          clear(level, 1 << spot.id);
-         FALLEN.put(dead, spot);
+         if (again) {
+            Clears clears = Clears.of(level);
+            clears.again[spot.id] = level.getGameTime() + REST;
+            clears.setDirty();
+         }
+         if (!again || someoneNew) {
+            FALLEN.put(dead, spot);
+         }
       }
    }
 
@@ -265,6 +359,7 @@ final class CitadelFights {
       FALLEN.values().forEach(spot -> reward(event.getServer().overworld(), spot));
       FALLEN.clear();
       LIVE.clear();
+      RUNG.clear();
    }
 
    /** A boss's chest, where it first stood; one already there and emptied is filled again for the next hunter. */

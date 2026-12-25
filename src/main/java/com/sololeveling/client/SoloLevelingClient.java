@@ -134,6 +134,7 @@ public class SoloLevelingClient {
       NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, event -> CombatFx.tick(Minecraft.getInstance()));
       NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.ScreenEvent.Opening.class, CampHud::onOpening);
       Net.clientLift = LiftView::ride;
+      Net.clientToll = BellSound::toll;
       modBus.addListener(net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers.class, DeepRender::register);
       modBus.addListener(net.neoforged.neoforge.client.event.RegisterDimensionSpecialEffectsEvent.class, event -> event.register(DeepMood.ID, new DeepMood()));
       NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, event -> DeepMood.tick(Minecraft.getInstance()));

@@ -191,27 +191,21 @@ public class GenQuests {
 
       Chapter c = new Chapter("awakening", "I. The Bell", "Somebody is ringing. You can hear it.", "minecraft:bell").group(STORY);
       c.add(beat(new Quest("aw_start", "A Bell in the Night", "Read me first",
-         "You woke in good green country with a window in front of your eyes that nobody else can see, and a bell in your ears that nobody else can hear. It comes from the centre of the world. It has been ringing for a very long time.",
+         "A bell is ringing, far away.",
          "",
          "&lNothing in this book is required.&r It is a trail to follow when you want one. Do the pages in any order, skip what bores you, and live how you like: anything you do early still counts.",
          "The first six chapters are the story. &lThe Hunter&r explains your powers, and the &lSide Books&r are for everything else.",
          "Press &lK&r for the System. Every page you finish pays a share of the level you are on, so nothing gets worthless by waiting."))
          .story(1).task(milestone("awake")).icon("minecraft:bell").pay(10).reward(give("minecraft:bread", 16)).at(0, 0));
       c.add(beat(new Quest("aw_level5", "The Window", "Reach level 5",
-         "The window calls itself the System. It counts what you kill and calls it growth.",
-         "",
          "Every monster gives hunter XP; the number over its head is its level. Mining, farming, smithing and most other work pay too."))
-         .story(1).task(milestone("level_5")).icon("minecraft:iron_sword").after("aw_start").pay(15).at(2.5, 0));
+         .task(milestone("level_5")).icon("minecraft:iron_sword").after("aw_start").pay(15).at(2.5, 0));
       c.add(beat(new Quest("aw_level10", "It Knows Your Name", "Reach level 10",
-         "Last night the bell paused, just for a moment, as though somebody had noticed you listening.",
-         "",
          "At level 10 the first gates start to find you, and the D-rank trial opens."))
-         .story(1).task(milestone("level_10")).icon("minecraft:golden_sword").after("aw_level5").pay(15).at(5, 0));
+         .task(milestone("level_10")).icon("minecraft:golden_sword").after("aw_level5").pay(15).at(5, 0));
       c.add(beat(new Quest("aw_rank_d", "Counted Among Hunters", "Reach D rank",
-         "Ranks are not a prize. They are how the System sorts those who might make it to the middle.",
-         "",
          "Take the trial from the Status page. The next chapter is the road inward, whenever you feel like walking it."))
-         .story(1).task(milestone("rank_d")).icon("minecraft:emerald").after("aw_level10").pay(25)
+         .task(milestone("rank_d")).icon("minecraft:emerald").after("aw_level10").pay(25)
          .reward(give("solo_leveling:reward_box", 1)).reward(give("solo_leveling:mana_vial_minor", 2)).at(7.5, 0));
       c.add(new Quest("aw_stats", "Spend Your Points", "Put a point into any stat",
          "Strength hits harder, Vitality gives health, Agility speeds your hands, Intelligence gives mana and spell power, Perception crits and bows.",
@@ -235,28 +229,26 @@ public class GenQuests {
 
       c = new Chapter("crown", "II. The Sickening Road", "The land gets worse the closer you get to the bell.", "minecraft:compass").group(STORY);
       c.add(beat(new Quest("cr_land10", "The Fallows", "Reach land level 10",
-         "Good soil, and no field has been sown in it for a hundred years. The few who pass through walk quickly and will not say why.",
+         "Nobody sows here any more.",
          "",
          "The land itself has a level, shown on your screen: 1 where you woke, 100 at the centre. Richer ore lies further in, and worse monsters."))
          .story(1).task(milestone("land_10")).icon("minecraft:dead_bush").pay(15).at(0, 0));
       c.add(beat(new Quest("cr_land30", "The Palereach", "Reach land level 30",
-         "Here the colour has begun to leave things. An old boundary stone reads: HE IS IMPROVING.",
+         "The colour is going out of things.",
          "",
          "You are in the Palereach between about 23,000 and 16,500 blocks from the centre. Travel light or bring a good horse."))
          .story(1).task(milestone("land_30")).icon("minecraft:calcite").after("cr_land10").pay(20).at(2.5, 0));
       c.add(beat(new Quest("cr_land60", "The Feverwold", "Reach land level 60",
-         "A sick man's fever has to go somewhere. Someone found a way to send it here. Another stone, newer: HE IS IMPROVING.",
+         "The land itself has a fever.",
          "",
          "Everything out here can kill a careless hunter. Armour with a grade on it starts to matter."))
          .story(1).task(milestone("land_60")).icon("minecraft:magma_block").after("cr_land30").pay(25).at(5, 0));
       c.add(beat(new Quest("cr_level85", "Ready for the Shroud", "Reach level 85",
-         "The mourners drew a Shroud round the middle of the world so that nobody would see what was being done there. It turns back everyone except those the bell has made ready.",
-         "",
          "At level 85 the System teaches you Mistward. It is always on; there is nothing to press."))
-         .story(1).task(milestone("level_85")).task(milestone("mistward")).icon("minecraft:white_stained_glass").pay(25)
+         .task(milestone("level_85")).task(milestone("mistward")).icon("minecraft:white_stained_glass").pay(25)
          .reward(give("solo_leveling:mana_vial_supreme", 1)).at(7.5, 0));
       c.add(beat(new Quest("cr_fog", "Through the Shroud", "Pass the wall of fog",
-         "Inside there is no wind. You can hear the bell with your real ears now.",
+         "The bell is close now.",
          "",
          "The wall stands 3,000 blocks from the centre. Walk in. Behind it lies Kingswake."))
          .story(1).task(milestone("fog_passed")).icon("minecraft:gray_stained_glass").after("cr_level85").pay(50)
@@ -280,70 +272,68 @@ public class GenQuests {
 
       c = new Chapter("kingswake", "III. Kingswake", "A wake was held here for a king. He did not die, so it never ended.", "minecraft:candle").group(STORY);
       c.add(beat(new Quest("kw_camp", "The First Fire", "Secure a camp",
-         "They came along four roads to bury him: heralds, bearers, physicians, mourners. Then word came that he was improving. So they waited, and what waits long enough here stops being people.",
+         "They came for a funeral.",
          "",
          "Twenty camps stand inside the Shroud. Break a camp's garrison and it is safe for good, for everyone: a fire, a place to respawn, and travel to every other camp you hold."))
          .story(1).task(milestone("camp_secured")).icon("minecraft:campfire").pay(25).at(0, 0));
       c.add(beat(new Quest("cr_heart", "The Stillvale", "Reach the heart of the world",
-         "Past the ash and the Wakewood lies the valley. It is beautiful. Nothing in it has moved on since the day he should have died.",
+         "Nothing here has moved on.",
          "",
          "The valley is level 95 to 100 and no wings work near the Citadel. The four roads are the good way in."))
          .story(1).task(milestone("land_100")).icon("minecraft:oxeye_daisy").pay(50).reward(give("solo_leveling:mana_vial_supreme", 2)).at(2.5, 0));
       c.add(beat(new Quest("kw_warden", "The Warden of the Road", "The warden on the causeway falls",
-         "Nobody told it the king was receiving visitors.",
-         "",
          "Who bars the causeway depends on the side you came from: the Wroughtnaut on the King's Road (west), the Frostmaw on the Bearers' Road (north), Ignis on the Physic Road (east), the Void Blossom on the Mourners' Way (south).",
-         "Every boss of the Citadel counts for the whole world and falls once."))
-         .story(1).task(milestone("citadel_warden")).icon("minecraft:iron_bars").after("cr_heart").pay(40).at(5, 0));
+         "Every boss of the Citadel counts for the whole world and stays beaten. Where one fell a bell is left: ring it and that boss comes back, for a friend who missed it or just for the fight. A boss beaten again rests for a day."))
+         .task(milestone("citadel_warden")).icon("minecraft:iron_bars").after("cr_heart").pay(40).at(5, 0));
       c.add(beat(new Quest("kw_last", "Maledictus", "The one on the throne falls",
-         "A throne cannot stand empty while its king is ill. Someone was asked to keep it warm. That was a long time ago, and nobody ever came to relieve him.",
+         "Somebody had to keep the throne warm.",
          "",
          "He waits at the top of the keep. Bring the best armour you have: grade A or S stops far more in here than anything ungraded."))
          .story(1).task(milestone("citadel_maledictus")).icon("minecraft:golden_helmet").pay(75)
          .reward(give("solo_leveling:skill_rune", 1)).reward(give("solo_leveling:reward_box", 2)).at(7.5, 0));
       c.add(beat(new Quest("kw_cleared", "Louder", "All six of the Citadel's bosses fall",
-         "The castle is quiet, floor by floor, all the way down to the vault. So why is the bell louder?",
+         "So why is the bell louder?",
          "",
          "When all six are down, the middle of the vault's floor opens on a basement, and in the basement stands a lift."))
          .story(1).task(milestone("citadel_cleared")).icon("minecraft:bell").after("kw_last").pay(75)
          .reward(give("solo_leveling:skill_rune", 1)).reward(give("solo_leveling:mana_vial_supreme", 2)).at(10, 0));
-      c.add(new Quest("kw_paladin", "The Possessed Paladin", "Falls in the courtyard", "He swore to let nobody disturb the king's rest. The oath is the only part of him left.")
+      c.add(new Quest("kw_paladin", "The Possessed Paladin", "Falls in the courtyard", "He holds the way in. Watch for the shield.")
          .task(milestone("citadel_paladin")).icon("minecraft:shield").pay(30).at(3, 2.5));
-      c.add(new Quest("kw_aptrgangr", "The Aptrgangr", "Falls in the grand hall", "It came to a feast in the king's honour and has not been excused from the table.")
+      c.add(new Quest("kw_aptrgangr", "The Aptrgangr", "Falls in the grand hall", "Slow, heavy, and it does not miss twice.")
          .task(milestone("citadel_aptrgangr")).icon("minecraft:iron_axe").pay(30).at(5, 2.5));
-      c.add(new Quest("kw_apostle", "The Fractured Apostle", "Falls in the library", "He read everything ever written about dying, looking for the page that said it was optional.")
+      c.add(new Quest("kw_apostle", "The Fractured Apostle", "Falls in the library", "Up among the books. Keep pillars between you.")
          .task(milestone("citadel_apostle")).icon("minecraft:lectern").pay(30).at(7, 2.5));
-      c.add(new Quest("kw_abomination", "The Withered Abomination", "Falls in the chapel", "The first attempts were made in the chapel. It seemed respectful.")
+      c.add(new Quest("kw_abomination", "The Withered Abomination", "Falls in the chapel", "High in the keep. Bring something against wither.")
          .task(milestone("citadel_abomination")).icon("minecraft:wither_rose").pay(30).at(9, 2.5));
       c.add(new Quest("ex_camps3", "Holding the Road", "Secure 3 camps", "Three fires in a row make a road.")
          .task(milestone("camps_3")).icon("minecraft:soul_campfire").pay(20).at(0, 5));
       c.add(new Quest("ex_camps10", "Half the Fires", "Secure 10 camps", "Ten camps that answer to you now.")
          .task(milestone("camps_10")).icon("minecraft:lantern").after("ex_camps3").pay(40).at(2.5, 5));
-      c.add(new Quest("ex_camps28", "Every Fire Lit", "Secure all 20 camps", "From the air it looks like the wake has begun again. This time somebody is keeping it properly.")
+      c.add(new Quest("ex_camps28", "Every Fire Lit", "Secure all 20 camps", "The whole ring is yours to travel.")
          .task(milestone("camps_20")).icon("minecraft:soul_lantern").optional().after("ex_camps10").pay(100).reward(give("solo_leveling:skill_rune", 1)).at(5, 5));
       c.add(new Quest("kw_hoards", "What They Hid", "Search the Citadel, then tick this",
-         "The household hid things as it went mad. Fourteen hoards stand in corners you cannot see from the way through a room, and the best metal in the world is in them.",
+         "Fourteen hoards stand in corners you cannot see from the way through a room, and the best metal in the world is in them.",
          "Its 158 chests are worth a second visit even after the bosses are gone.")
          .task(check()).icon("minecraft:chest").optional().pay(20).at(8.5, 5));
       book.add(c);
 
       c = new Chapter("spire", "IV. The Infirmary", "Under the castle is a hospital. It has one patient.", "minecraft:iron_door").group(STORY);
       c.add(beat(new Quest("sp_enter", "Going Down", "Clear floor 1",
-         "Rows of benches, a desk, a brass bell on the desk. The people on the benches have been waiting for their names to be called for longer than your country has had one.",
+         "They are still waiting to be called.",
          "",
          "The dial in the lift chooses the floor. In a party, everyone standing in the car goes together. Nobody dies for good down here: if you fall you watch, and if everyone falls you try again.",
          "The floors open for the whole world, but each hunter has their own chest and their own first clear."))
          .story(1).task(milestone("spire_1")).icon("minecraft:bell").pay(20).at(0, 0));
-      floor(c, 2, "The Long Ward", "minecraft:white_bed", "Curtained beds without an end. Watch the lamps: when they start going out, it is because something is walking toward you.");
-      floor(c, 3, "The Instrument Works", "minecraft:piston", "They built the surgeon's tools here, and kept building after he had enough hands to hold them.");
-      floor(c, 4, "The Kennels", "minecraft:chain", "Every cage has been bent open from the inside. The largest is empty, and still warm.");
-      floor(c, 5, "The Mortuary", "minecraft:skeleton_skull", "A tower of drawers with a stair round it. The Mortician keeps it in order. Mind the drawers above you while you fight.");
-      floor(c, 6, "The Pump House", "minecraft:purple_stained_glass", "Violet water, driven always downward. The pumps beat like a heart, faster as you win.");
-      floor(c, 7, "The Drowned Stables", "minecraft:saddle", "Black water to the knee. When the ripples start to circle, stand on something dry.");
-      floor(c, 8, "The Physic Garden", "minecraft:flowering_azalea", "They planted the patients. It took.");
-      floor(c, 9, "The Root Chapel", "minecraft:mangrove_roots", "The staff prayed here until one tree filled the room. Look where its roots go, and what they are drinking.");
+      floor(c, 2, "The Long Ward", "minecraft:white_bed", "When the lamps start going out, something is walking toward you.");
+      floor(c, 3, "The Instrument Works", "minecraft:piston", "The machines here are not on your side.");
+      floor(c, 4, "The Kennels", "minecraft:chain", "Every cage was opened from the inside.");
+      floor(c, 5, "The Mortuary", "minecraft:skeleton_skull", "The Mortician waits at the top. Mind the drawers above you.");
+      floor(c, 6, "The Pump House", "minecraft:purple_stained_glass", "The pumps beat faster as you win.");
+      floor(c, 7, "The Drowned Stables", "minecraft:saddle", "When the ripples start to circle, stand on something dry.");
+      floor(c, 8, "The Physic Garden", "minecraft:flowering_azalea", "They planted the patients.");
+      floor(c, 9, "The Root Chapel", "minecraft:mangrove_roots", "Look where the roots go.");
       Quest surgeon = new Quest("sp_10", "The Head Surgeon", "Clear floor 10",
-         "\"I promised him,\" says the brass face, and it is not an excuse. It is the only thing he has left to say. He told a dying king that he would not let him die, and he was very, very good at his work.",
+         "\"I promised him.\"",
          "",
          "Four arms on his back, one attack each. Hit him while an arm is out and that arm breaks for the rest of the fight. The hook reaches far; the saw and the scalpel can be parried.")
          .story(1).task(milestone("spire_10")).icon("minecraft:shears").after("sp_9").pay(100).reward(give("solo_leveling:skill_rune", 1)).reward(give("solo_leveling:reward_box", 2));
@@ -362,27 +352,27 @@ public class GenQuests {
       book.add(c);
 
       c = new Chapter("patient", "V. The Patient", "He never asked to live forever.", "minecraft:amethyst_cluster").group(STORY);
-      floor(c, 11, "The Cold Store", "minecraft:blue_ice", "A figure in every block of ice, kept in case he needed the parts. One of them turns its head.");
-      floor(c, 12, "The Frozen Reservoir", "minecraft:packed_ice", "A lake with a ward sunk beneath it. The lights are still on down there.");
-      floor(c, 13, "The Marrow Quarry", "minecraft:bone_block", "You walk in through the jaw. They mined it for what was inside the bones.");
-      floor(c, 14, "The Incinerator", "minecraft:blast_furnace", "Fire sweeps it lane by lane, so keep moving. On the far wall are the names of everyone he outlived.");
-      floor(c, 15, "The Bleeding Pens", "minecraft:lead", "The Broodmother, in harness. She breaks a chain at a time and reaches further each time. You have seen her cage: it was on the fourth floor.");
-      floor(c, 16, "The Crown Foundry", "minecraft:raw_gold", "Hundreds of crowns, all rejected, all one size. They would not fit him any more, and nobody dared to say it was not the crown that had changed.");
-      floor(c, 17, "The Hall of Heirs", "minecraft:armor_stand", "Statues of children he never had, each less human than the last. The final plinth is empty.");
-      floor(c, 18, "The Sleeping City", "minecraft:ender_eye", "His dream of the city overhead: streets that end in stars, and the Citadel, tiny, under a dome of glass. In his dream he can still go out.");
-      floor(c, 19, "The Last Corridor", "minecraft:white_candle", "The ward from the second floor, torn to pieces and floating. Every bed is his. On the last table stands the bell.");
+      floor(c, 11, "The Cold Store", "minecraft:blue_ice", "One of them turns its head.");
+      floor(c, 12, "The Frozen Reservoir", "minecraft:packed_ice", "The lights under the ice are still on.");
+      floor(c, 13, "The Marrow Quarry", "minecraft:bone_block", "You walk in through the jaw.");
+      floor(c, 14, "The Incinerator", "minecraft:blast_furnace", "Fire sweeps it lane by lane. Keep moving.");
+      floor(c, 15, "The Bleeding Pens", "minecraft:lead", "The Broodmother breaks a chain at a time and reaches further each time.");
+      floor(c, 16, "The Crown Foundry", "minecraft:raw_gold", "Every crown is one size.");
+      floor(c, 17, "The Hall of Heirs", "minecraft:armor_stand", "The last plinth is empty.");
+      floor(c, 18, "The Sleeping City", "minecraft:ender_eye", "Look up.");
+      floor(c, 19, "The Last Corridor", "minecraft:white_candle", "Every bed is his.");
       Quest patient = new Quest("sp_20", "The First Patient", "Clear floor 20",
-         "Every night since the promise he has reached out of bed and rung for someone to come and let him go. Nobody could hear it who was strong enough. So the bell learned to teach them.",
-         "That is what the System is. That is why you.",
+         "He only ever wanted someone to come.",
          "",
          "Cut the tubes to shorten the first part. When he stands up as a knight, parry and break his plates. When the floor tears, stay near the middle and jump the rings of light.")
-         .story(2).task(milestone("spire_20")).icon("minecraft:nether_star").after("sp_19").pay(100).reward(give("solo_leveling:skill_rune", 2)).reward(give("solo_leveling:reward_box", 3));
+         .story(1).task(milestone("spire_20")).icon("minecraft:nether_star").after("sp_19").pay(100).reward(give("solo_leveling:skill_rune", 2)).reward(give("solo_leveling:reward_box", 3));
       c.add(beat(patient).at(0, 13.5));
       patient.size = 2.0;
       Quest quiet = new Quest("sp_quiet", "The Bell Stops", "He is at rest",
-         "It is so quiet. It takes you a while to notice that the window is still there.",
-         "The bell was his. What it taught you is yours. Go home, or go anywhere. The story is over and the world is not.")
-         .story(2).task(milestone("spire_20")).icon("minecraft:white_tulip").after("sp_20").pay(100);
+         "It is very quiet.",
+         "",
+         "The story is over. The valley will be in flower the next time you walk through it.")
+         .story(1).task(milestone("spire_20")).icon("minecraft:white_tulip").after("sp_20").pay(100);
       c.add(beat(quiet).at(0, 16));
       c.add(new Quest("sp_level100", "One Hundred", "Reach level 100", "The land stops at 100. You do not have to: the System counts to 999.")
          .task(milestone("level_100")).icon("minecraft:beacon").pay(50).reward(give("solo_leveling:reward_box", 2)).at(5, 0));
@@ -393,11 +383,9 @@ public class GenQuests {
       // owner, 2026-12-24: "And then it just turns into a regular forever world after the ending"
       c = new Chapter("forever", "VI. The Forever World", "The story is done. Stay as long as you like.", "minecraft:grass_block").group(STORY);
       c.add(beat(new Quest("fw_open", "No More Bells", "Finish the story, or don't",
-         "Nobody is calling you anywhere.",
-         "",
          "From here on this is simply your world. Nothing closes and nothing resets: farms, gates, dungeons, the Citadel's empty halls and every floor of the descent stay open. Replayed floors pay about a quarter.",
          "What follows is a list of ideas for a rainy day, in no order at all."))
-         .story(1).task(milestone("spire_20")).icon("minecraft:white_tulip").pay(25).at(5, 0));
+         .task(milestone("spire_20")).icon("minecraft:white_tulip").pay(25).at(5, 0));
       c.add(new Quest("fw_build", "Something That Lasts", "Build something you are proud of, then tick this", "A town, a bridge, a silly statue. In the Halemark nothing stronger than level 1 will ever bother it.")
          .task(check()).icon("minecraft:bricks").optional().pay(25).at(0, 2.5));
       c.add(new Quest("fw_beacon", "A Light of Your Own", "Make a beacon", "This one does not call anybody. It is just nice to see from far away.")

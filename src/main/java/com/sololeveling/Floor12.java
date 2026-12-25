@@ -129,6 +129,12 @@ public final class Floor12 extends FloorPlan {
       event.put(tender.get(), FloorMob.stats(3.0, 1.0, 0.2).add(net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE, 1.0).build());
    }
 
+   /** Its far end was missing at 8 chunks (test T10, 2026-12-24). */
+   @Override
+   public int sight() {
+      return 10;
+   }
+
    @Override
    public int enemies() {
       return 12;

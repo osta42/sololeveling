@@ -419,6 +419,21 @@ public final class Net {
    public static java.util.function.Consumer<LiftRide> clientLift = ride -> {
    };
 
+   /** Server to client: the king's bell strikes once; how loud (1 beside it), and whether it is heard from below. */
+   public record Toll(float loud, boolean below) implements CustomPacketPayload {
+      public static final Type<Toll> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(SoloLeveling.MODID, "toll"));
+      public static final StreamCodec<RegistryFriendlyByteBuf, Toll> STREAM_CODEC = StreamCodec.composite(ByteBufCodecs.FLOAT, Toll::loud, ByteBufCodecs.BOOL, Toll::below, Toll::new);
+
+      @Override
+      public Type<Toll> type() {
+         return TYPE;
+      }
+   }
+
+   /** Set by the client entry point. */
+   public static java.util.function.Consumer<Toll> clientToll = toll -> {
+   };
+
    static void register(RegisterPayloadHandlersEvent event) {
       var registrar = event.registrar("1");
       registrar.playToServer(Allocate.TYPE, Allocate.STREAM_CODEC, (payload, context) -> {
@@ -441,5 +456,6 @@ public final class Net {
       registrar.playToClient(Mark.TYPE, Mark.STREAM_CODEC, (payload, context) -> clientMark.accept(payload));
       registrar.playToClient(Hit.TYPE, Hit.STREAM_CODEC, (payload, context) -> clientHit.accept(payload));
       registrar.playToClient(LiftRide.TYPE, LiftRide.STREAM_CODEC, (payload, context) -> clientLift.accept(payload));
+      registrar.playToClient(Toll.TYPE, Toll.STREAM_CODEC, (payload, context) -> clientToll.accept(payload));
    }
 }

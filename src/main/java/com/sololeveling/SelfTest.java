@@ -1363,6 +1363,9 @@ public final class SelfTest {
       this.check("no skill is usable at level 4, the first one at level 5 counts as learned for the book", !at.apply("skill_learned"));
       data.level = 5;
       this.check("a general skill unlocked by level counts as a skill learned", at.apply("skill_learned"));
+      this.check("the king's bell grows louder inwards and downwards, and is silent on the last floor", KingsBell.land(0, false) > KingsBell.land(1500, false)
+         && KingsBell.land(1500, false) > KingsBell.land(3000, false) && KingsBell.land(3000, false) > KingsBell.FAR && KingsBell.land(500, true) > KingsBell.land(500, false)
+         && KingsBell.floor(19) > KingsBell.floor(1) && KingsBell.floor(19) <= 1.0F && KingsBell.floor(20) == 0.0F);
       net.minecraft.nbt.CompoundTag extraWas = data.extra.copy();
       for (String key : java.util.List.of("floor.solo", "floor.swift", "floor.together", "floor.solo.10")) {
          data.extra.remove(key);
@@ -2264,7 +2267,8 @@ public final class SelfTest {
       this.check("twenty floors: bosses on 10 and 20, an elite on the fifth of each ten, levels 101 to 200", Floors.FLOORS == 20 && Floors.guardian(10)
          && Floors.guardian(20) && !Floors.guardian(15) && Floors.elite(15) && !Floors.elite(10) && Floors.mobLevel(1) == 101 && Floors.mobLevel(20) == 200
          && Floors.mobLevel(11) > Floors.mobLevel(10) && Floors.enemies(10) == 1 && Floors.enemies(5) == Floors.count(5) + 1);
-      this.check("only floors 11 and 15 ask for a longer view, of 10 chunks", FloorPlan.all().stream().allMatch(p -> p.sight() == (p.floor == 11 || p.floor == 15 ? 10 : 0)));
+      this.check("the six long floors ask for a longer view: 11, 12, 13 and 15 of 10 chunks, 2 and 19 of 12", FloorPlan.all().stream().allMatch(p -> p.sight()
+         == (p.floor == 2 || p.floor == 19 ? 12 : p.floor == 11 || p.floor == 12 || p.floor == 13 || p.floor == 15 ? 10 : 0)));
       this.check("eighteen floors share eight landscapes; the two boss floors have halls", landscapes.size() == 9 && uses[0] == 2 && java.util.Arrays.stream(uses, 1, 9).allMatch(n -> n >= 2)
          && Floors.landscape(10) == 0 && Floors.family(1) != null && Floors.family(10) == null);
       this.check("the bosses are the descent's own: the Head Surgeon and the First Patient", Floors.boss(10).type() == Deep.SURGEON.get()

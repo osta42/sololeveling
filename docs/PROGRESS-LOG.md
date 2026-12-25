@@ -5,6 +5,9 @@ Newest entry first. One entry per clean-up or milestone: what was true on GitHub
 ## 2026-12-24, night: T5 read
 All 158 Citadel chests pass in the whole pack (on 2.46.0). Hollow Crown called itself 0.16.1 in the game; its `neoforge.mods.toml` now says 0.17.1.
 
+## 2026-12-24, night: hardly any told story (Solo Leveling 2.68.0, Hollow Crown 0.19.0)
+The king's bell is heard, louder inwards and downwards, and stops for good at the end; the Stillvale flowers afterwards; a bell by each fallen boss of the Citadel calls it back. The story lines per land and floor are gone, the book has one short line at most. Floors 2, 12, 13 and 19 are seen to their far end. Checklist P17 and P18, docs/STORY.md. Compiled only, queued as T15 to T18.
+
 ## 2026-12-24, night: the king who would not die (Solo Leveling 2.67.0, Hollow Crown 0.18.0)
 A new storyline, a new quest book in which nothing is mandatory, and new names: the Hollow Crown is shown as Kingswake. The world is an ordinary forever world after the ending. Bosses no longer roll Regenerating. Checklist P15 and P16, docs/STORY.md. Compiled only.
 

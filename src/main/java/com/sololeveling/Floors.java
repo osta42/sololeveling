@@ -957,9 +957,6 @@ public final class Floors {
          player.sendSystemMessage(Component.translatable(chest ? guardian(floor) ? "spire.solo_leveling.cleared.chest" : "spire.solo_leveling.cleared.lift" : first ? "spire.solo_leveling.cleared" : "spire.solo_leveling.cleared.again",
             floor, xp).withColor(guardian(floor) ? 0xAA55FF : 0x9FD8FF));
          level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.7F, 1.3F);
-         if (first) {
-            player.sendSystemMessage(Component.translatable("spire.solo_leveling.note." + floor).withStyle(net.minecraft.ChatFormatting.GRAY, net.minecraft.ChatFormatting.ITALIC));
-         }
          if (floor >= FLOORS) {
             if (first) {
                data.num("spire.done", 1);
@@ -974,6 +971,7 @@ public final class Floors {
       BlockPos centre = instance.slot.centre();
       level.sendParticles(ParticleTypes.END_ROD, centre.getX() + 0.5, centre.getY() + 1.5, centre.getZ() + 0.5, 50, 0.6, 1.2, 0.6, 0.08);
       if (floor >= FLOORS && worldFirst) {
+         KingsBell.last(server);
          Component names = net.minecraft.network.chat.ComponentUtils.formatList(instance.hunters.values(), ServerPlayer::getDisplayName);
          for (ServerPlayer other : server.getPlayerList().getPlayers()) {
             other.sendSystemMessage(Component.translatable("spire.solo_leveling.conquered", names).withColor(0xFFD700));

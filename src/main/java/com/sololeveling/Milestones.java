@@ -142,6 +142,10 @@ public final class Milestones {
 
    /** The Citadel's fallen bosses as bits; 0 without the mod that holds the Citadel. */
    static int citadel(ServerPlayer player) {
+      return citadel(player.server);
+   }
+
+   static int citadel(net.minecraft.server.MinecraftServer server) {
       if (noCitadel) {
          return 0;
       }
@@ -149,7 +153,7 @@ public final class Milestones {
          if (fallen == null) {
             fallen = Class.forName("com.hollowcrown.CitadelState").getMethod("fallen", net.minecraft.server.level.ServerLevel.class);
          }
-         return (Integer)fallen.invoke(null, player.server.overworld());
+         return (Integer)fallen.invoke(null, server.overworld());
       } catch (ReflectiveOperationException | LinkageError e) {
          noCitadel = true;
          return 0;

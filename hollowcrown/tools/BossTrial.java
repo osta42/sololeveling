@@ -48,6 +48,10 @@ public final class BossTrial {
 
    /** A short run (the views file has "short" in its name): only a boss off its ground, and Peaceful. */
    private static final boolean SHORT = System.getProperty("hollowcrown.shots.views", "").contains("short"), DEEP = System.getProperty("hollowcrown.shots.views", "").contains("deep"), TIME = System.getProperty("hollowcrown.shots.views", "").contains("time"), LIFT = DEEP || System.getProperty("hollowcrown.shots.views", "").contains("lift");
+   /** The bells of the fallen, the ending's flowers and the king's bell (docs/STORY.md). */
+   private static final boolean RITE = System.getProperty("hollowcrown.shots.views", "").contains("rite");
+   private static volatile int tolls;
+   private static BlockPos bell;
    private static int slow;
    /** Timed fights: how hard a blow is. The damage limits are the pack's own (config/cataclysm-common.toml). */
    private static final boolean AGAIN = System.getProperty("hollowcrown.shots.views", "").contains("again"); // Ignis only
@@ -56,7 +60,7 @@ public final class BossTrial {
    private static final int EVERY = 13, LONGEST = 20 * 240;
    private static float lost, healed;
    private static int counted, far, lastLoss;
-   private static final Case[] CASES = AGAIN ? new Case[] {new Case(0, 2, 0, false), new Case(0, 2, 0, false), new Case(0, 2, 0, false)} : TIME ? new Case[] {new Case(0, 2, 0, false), new Case(0, 2, 0, false), new Case(0, 2, 0, false), new Case(0, 2, 0, false), new Case(5, -1, 0, false), new Case(5, -1, 0, false), new Case(5, -1, 0, false), new Case(5, -1, 0, false)} : LIFT ? new Case[0] : SHORT ? new Case[] {new Case(0, 2, 0, false), new Case(5, -1, 0, false)} : new Case[] {new Case(0, 0, 1, false), new Case(0, 1, 2, true), new Case(0, 2, 0, false), new Case(0, 3, 0, true),
+   private static final Case[] CASES = AGAIN ? new Case[] {new Case(0, 2, 0, false), new Case(0, 2, 0, false), new Case(0, 2, 0, false)} : TIME ? new Case[] {new Case(0, 2, 0, false), new Case(0, 2, 0, false), new Case(0, 2, 0, false), new Case(0, 2, 0, false), new Case(5, -1, 0, false), new Case(5, -1, 0, false), new Case(5, -1, 0, false), new Case(5, -1, 0, false)} : LIFT || RITE ? new Case[0] : SHORT ? new Case[] {new Case(0, 2, 0, false), new Case(5, -1, 0, false)} : new Case[] {new Case(0, 0, 1, false), new Case(0, 1, 2, true), new Case(0, 2, 0, false), new Case(0, 3, 0, true),
          new Case(1, -1, 1, false), new Case(2, -1, 2, false), new Case(3, -1, 1, false), new Case(4, -1, 2, false), new Case(5, -1, 1, false)};
    private static int at = -1, step, t, wait, failures, hits, y;
    private static String name = "start";
@@ -160,6 +164,8 @@ public final class BossTrial {
             }
          } else if (at < CASES.length) {
             fight(player, CASES[at]);
+         } else if (RITE) {
+            rite(player);
          } else if (TIME) {
             end();
          } else {
@@ -523,6 +529,141 @@ public final class BossTrial {
          }
          l.hurt(player.serverLevel().damageSources().playerAttack(player), size);
          blows++;
+      }
+   }
+
+   @SubscribeEvent
+   public static void sound(net.neoforged.neoforge.client.event.sound.PlaySoundEvent event) {
+      if (event.getOriginalSound() != null && event.getOriginalSound().getLocation().getPath().equals("kings_bell")) {
+         tolls++;
+         HollowCrown.LOG.info("[boss trial] the king's bell, volume {}", event.getOriginalSound().getLocation());
+      }
+   }
+
+   private static int white(ServerLevel level, int x0, int z0, int reach) {
+      int count = 0;
+      for (int x = x0 - reach; x <= x0 + reach; x++) {
+         for (int z = z0 - reach; z <= z0 + reach; z++) {
+            var state = level.getBlockState(new BlockPos(x, Terrain.height(x, z) + 1, z));
+            if (state.is(net.minecraft.world.level.block.Blocks.WHITE_TULIP) || state.is(net.minecraft.world.level.block.Blocks.LILY_OF_THE_VALLEY)
+                  || state.is(net.minecraft.world.level.block.Blocks.OXEYE_DAISY) || state.is(net.minecraft.world.level.block.Blocks.AZURE_BLUET)) {
+               count++;
+            }
+         }
+      }
+      return count;
+   }
+
+   private static void rite(ServerPlayer player) throws Exception {
+      ServerLevel level = player.server.overworld();
+      CitadelFights.Spot spot = CitadelFights.SPOTS[1];
+      int y = Citadel.F + 1, vx = -300, vz = 330, vy = Terrain.height(vx, vz) + 1;
+      name = "rite";
+      if (boss != null) {
+         look = boss.position().add(0, boss.getBbHeight() * 0.5, 0);
+      }
+      switch (step) {
+         case 0 -> {
+            if (t == 1) {
+               CitadelFights.clear(level, Clears.ALL);
+               player.setGameMode(GameType.SPECTATOR);
+               put(player, spot.x(), y + 3, spot.z() + 6);
+            }
+            if (t > 200 && near(level, spot.x(), 200, spot.z())) {
+               player.setGameMode(GameType.SURVIVAL);
+               put(player, spot.x(), y, spot.z() + 6);
+               go(1);
+            }
+         }
+         case 1 -> {
+            if (t == 100) {
+               for (BlockPos pos : BlockPos.betweenClosed(BlockPos.containing(spot.x() - 5, y - 2, spot.z() - 5), BlockPos.containing(spot.x() + 5, y + 2, spot.z() + 5))) {
+                  if (level.getBlockState(pos).is(net.minecraft.world.level.block.Blocks.BELL)) {
+                     bell = pos.immutable();
+                  }
+               }
+               check(bell != null, "a bell stands by the Paladin's place: %s", bell);
+               check(bosses(level, 1).isEmpty(), "nobody comes unasked");
+               look = bell.getCenter();
+               put(player, bell.getX() + 0.5, bell.getY(), bell.getZ() + 2.5);
+            }
+            if (t == 130) {
+               shoot("bell");
+               click = bell;
+            }
+            if (t > 130 && !bosses(level, 1).isEmpty()) {
+               boss = bosses(level, 1).getFirst();
+               check(boss.getTags().contains(CitadelFights.AGAIN), "it answered after %d ticks", t - 130);
+               check(((LivingEntity) boss).getMaxHealth() > 15000 || net.neoforged.fml.ModList.get().getModContainerById("solo_leveling").isEmpty(), "health %.0f", ((LivingEntity) boss).getMaxHealth());
+               go(2);
+            } else if (t > 400) {
+               throw new IllegalStateException("nobody answered the bell");
+            }
+         }
+         case 2 -> {
+            if (t == 60) {
+               shoot("again");
+            }
+            if (t > 80 && t % 10 == 0 && boss.isAlive()) {
+               boss.kill();
+            }
+            if (!boss.isAlive() && boss.isRemoved()) {
+               check(Clears.of(level).bits == Clears.ALL, "the Citadel is still cleared");
+               check(Clears.of(level).again[1] > level.getGameTime() + 23000, "it rests for a day");
+               boss = null;
+               look = bell.getCenter();
+               put(player, bell.getX() + 0.5, bell.getY(), bell.getZ() + 2.5);
+               go(3);
+            } else if (t > 1200) {
+               throw new IllegalStateException("it did not die");
+            }
+         }
+         case 3 -> {
+            if (t == 40) {
+               click = bell;
+            }
+            if (t == 240) {
+               check(bosses(level, 1).isEmpty(), "beaten again it does not answer");
+               player.setGameMode(GameType.CREATIVE);
+               player.getAbilities().flying = true;
+               player.onUpdateAbilities();
+               put(player, vx + 0.5, vy + 14, vz + 0.5);
+               look = new Vec3(vx * 0.7, vy, vz * 0.7);
+               go(4);
+            }
+         }
+         case 4 -> {
+            if (t > 400 && near(level, vx, 200, vz)) {
+               wait = white(level, vx, vz, 32);
+               shoot("valley-before");
+               go(5);
+            } else if (t > 2400) {
+               throw new IllegalStateException("the valley did not load");
+            }
+         }
+         case 5 -> {
+            if (t == 20) {
+               CitadelState.rest(level);
+            }
+            if (t == 700) {
+               int now = white(level, vx, vz, 32);
+               check(now > wait + 500, "white flowers on 65 by 65 blocks: %d before, %d after; %d chunks have bloomed", wait, now, Clears.of(level).bloomed.size());
+               shoot("valley-after");
+               player.server.getCommands().performPrefixedCommand(player.createCommandSourceStack().withPermission(4), "system bell 60");
+            }
+            if (t == 760) {
+               check(tolls > 0, "the king's bell was heard %d times", tolls);
+               put(player, vx + 0.5, vy + 1.2, vz + 0.5);
+            }
+            if (t == 800) {
+               shoot("valley-near");
+            }
+            if (t == 840) {
+               end();
+            }
+         }
+         default -> {
+         }
       }
    }
 

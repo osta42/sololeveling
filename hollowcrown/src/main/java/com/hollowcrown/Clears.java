@@ -17,12 +17,23 @@ final class Clears extends SavedData {
       clears.bits = tag.getInt("cleared") & ALL;
       clears.basement = tag.getInt("basement");
       clears.chests = java.util.BitSet.valueOf(tag.getLongArray("chests"));
+      clears.rest = tag.getBoolean("rest");
+      for (long chunk : tag.getLongArray("bloomed")) {
+         clears.bloomed.add(chunk);
+      }
+      long[] again = tag.getLongArray("again");
+      System.arraycopy(again, 0, clears.again, 0, Math.min(again.length, clears.again.length));
       return clears;
    });
 
    int bits, basement;
    /** Which of CitadelLoot.ADDED this world has been given. */
    java.util.BitSet chests = new java.util.BitSet();
+   /** The king is at rest, and the chunks of the valley that have bloomed since. */
+   boolean rest;
+   final java.util.Set<Long> bloomed = new java.util.HashSet<>();
+   /** From when each fallen boss answers its bell again, in game time. */
+   final long[] again = new long[CitadelFights.SPOTS.length];
 
    static Clears of(ServerLevel level) {
       return level.getServer().overworld().getDataStorage().computeIfAbsent(TYPE, "hollow_crown_citadel");
@@ -37,6 +48,9 @@ final class Clears extends SavedData {
       tag.putInt("cleared", this.bits);
       tag.putInt("basement", this.basement);
       tag.putLongArray("chests", this.chests.toLongArray());
+      tag.putBoolean("rest", this.rest);
+      tag.putLongArray("bloomed", this.bloomed.stream().mapToLong(Long::longValue).toArray());
+      tag.putLongArray("again", this.again);
       return tag;
    }
 }

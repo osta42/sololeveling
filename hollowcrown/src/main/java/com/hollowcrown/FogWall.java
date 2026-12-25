@@ -281,6 +281,12 @@ public final class FogWall {
                      c.getSource().sendSuccess(() -> Component.literal("The Citadel is cleared: the middle of the vault's floor leads down"), true);
                      return 1;
                   }))
+                  // the ending's flowers, for looking at them without the descent
+                  .then(Commands.literal("rest").executes(c -> {
+                     CitadelState.rest(c.getSource().getServer().overworld());
+                     c.getSource().sendSuccess(() -> Component.literal("The king is at rest: the valley blooms"), true);
+                     return 1;
+                  }))
                   .then(Commands.literal("reset").executes(c -> {
                      CitadelFights.reset(c.getSource().getServer().overworld());
                      c.getSource().sendSuccess(() -> Component.literal("The Citadel's six bosses stand again"), true);

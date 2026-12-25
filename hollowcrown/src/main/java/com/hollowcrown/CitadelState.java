@@ -11,4 +11,13 @@ public final class CitadelState {
    public static int fallen(ServerLevel level) {
       return Clears.of(level).bits;
    }
+
+   /** The king is at rest: the valley blooms (Bloom). Asked again and again, it does nothing more. */
+   public static void rest(ServerLevel level) {
+      Clears clears = Clears.of(level);
+      if (!clears.rest) {
+         clears.rest = true;
+         clears.setDirty();
+      }
+   }
 }

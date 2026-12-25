@@ -126,6 +126,12 @@ public final class Floor02 extends FloorPlan {
       event.put(sister.get(), FloorMob.stats(2.5, 1.0, 0.26).build());
    }
 
+   /** Its far end was missing at 8 chunks (test T10, 2026-12-24). */
+   @Override
+   public int sight() {
+      return 12;
+   }
+
    @Override
    public int enemies() {
       return 15;

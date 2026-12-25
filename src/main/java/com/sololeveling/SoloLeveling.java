@@ -94,6 +94,7 @@ public class SoloLeveling {
       NeoForge.EVENT_BUS.register(CitadelSpoils.class);
       NeoForge.EVENT_BUS.register(Floors.class);
       NeoForge.EVENT_BUS.register(Ride.class);
+      NeoForge.EVENT_BUS.register(KingsBell.class);
       NeoForge.EVENT_BUS.register(SpireTwists.class);
       NeoForge.EVENT_BUS.register(Dungeons.class);
       NeoForge.EVENT_BUS.register(SpawnRise.class);
@@ -175,6 +176,11 @@ public class SoloLeveling {
                   return 1;
                }))))
             // the quest book's rewards: a share of the level the hunter is on, so a page is worth the same early and late
+            // one stroke of the king's bell, for hearing it: loudness in percent
+            .then(Commands.literal("bell").then(Commands.argument("percent", IntegerArgumentType.integer(1, 100)).executes(c -> {
+               KingsBell.toll(c.getSource().getPlayerOrException(), IntegerArgumentType.getInteger(c, "percent") / 100.0F);
+               return 1;
+            })))
             .then(Commands.literal("reward").then(Commands.argument("target", EntityArgument.player())
                .then(Commands.argument("percent", IntegerArgumentType.integer(1, 100)).executes(c -> {
                   ServerPlayer player = EntityArgument.getPlayer(c, "target");
