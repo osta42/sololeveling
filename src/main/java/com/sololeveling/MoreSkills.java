@@ -373,7 +373,7 @@ public final class MoreSkills {
    }
 
    private static int intelligence(ServerPlayer player) {
-      return Sys.data(player).rank(Stat.INTELLIGENCE);
+      return (int)Stat.counted(Sys.data(player).rank(Stat.INTELLIGENCE));
    }
 
    private static float attack(ServerPlayer player) {
@@ -787,7 +787,7 @@ public final class MoreSkills {
          float offset = -spread / 2.0F + spread * i / (count - 1);
          Arrow arrow = new Arrow(player.level(), player, new ItemStack(Items.ARROW), null);
          arrow.pickup = AbstractArrow.Pickup.CREATIVE_ONLY;
-         arrow.setBaseDamage(fanDamage(level, Sys.data(player).rank(Stat.PERCEPTION)));
+         arrow.setBaseDamage(fanDamage(level, (int)Stat.counted(Sys.data(player).rank(Stat.PERCEPTION))));
          arrow.shootFromRotation(player, player.getXRot(), player.getYRot() + offset, 0.0F, 2.8F, 1.0F);
          player.level().addFreshEntity(arrow);
          arrows.add(arrow);

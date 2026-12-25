@@ -445,7 +445,7 @@ public final class Skills {
          target.hurtMarked = true;
       }
       // a quarter up in the balance pass (2026-12-20): the lowest damage per mana of the damage skills
-      hurt(player, target, 4.0F + 0.3F * data.rank(Stat.INTELLIGENCE) + 0.65F * level, Skill.GRASP);
+      hurt(player, target, 4.0F + 0.3F * (float)Stat.counted(data.rank(Stat.INTELLIGENCE)) + 0.65F * level, Skill.GRASP);
       ServerLevel world = (net.minecraft.server.level.ServerLevel) player.level();
       for (int i = 1; i <= 8; i++) {
          Vec3 p = target.getEyePosition().lerp(eye, i / 9.0);
