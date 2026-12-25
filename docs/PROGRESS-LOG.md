@@ -3,7 +3,7 @@
 Newest entry first. One entry per clean-up or milestone: what was true on GitHub at that moment. The running state is in HANDOFF.md; this file is the history.
 
 ## 2026-12-25: no enchantment limit (Solo Leveling 2.71.0)
-Equal levels combine past the maximum on an anvil, never "Too Expensive"; 65 that break higher up stay capped. Quark's tomes and puzzle table go off with it. Built, not installed, not run in a game.
+Equal levels combine past the maximum on an anvil, never "Too Expensive"; 65 that break higher up stay capped. Quark's tomes and puzzle table went off with it. Installed 13:57, not run in a game.
 
 ## 2026-12-25: Quark trimmed
 17 features the pack has twice, never uses or does not need, and the food tooltips, are off. `docs/QUARK.md`. Not run in a game.
