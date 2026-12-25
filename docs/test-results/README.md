@@ -22,6 +22,7 @@ Written by the testing PC on the branch `test-results` only (docs/TEST-PC.md). O
 ## Results
 | Date | Test | Commit | Result |
 |---|---|---|---|
+| 2026-12-24 | [T6, both self-tests on 2.56.0](2026-12-24-t6-selftests-2.56.0.md) | 479b3fe | Server 790/0; client **333/2** twice, because its window stayed at 854x480 (cause not known, third run planned); floor 20's reward now fits |
 | 2026-12-24 | [T7 and T14 part 1, both floor bosses on 2.56.0](2026-12-24-t7-floor-bosses-chests-2.56.0.md) | 479b3fe | Lift and deep PASSED, 0 failures; 9, 20 and 25 finds; Surgeon beaten in 73 s, Patient in 126 s; floor 20 gave the same scroll twice |
 | 2026-12-24 | [T3, first half: Ignis at 500](2026-12-24-t3-ignis-at-500.md) | 04b3019 | Stopped for the new limits of 1,250; in all four fights Ignis healed 0; dead after 207 s at blows of 150 and 94 s at 400 |
 | 2026-12-24 | [T7, both floor bosses' chests on 2.51.0](2026-12-24-t7-floor-bosses-chests-2.51.0.md) | 04b3019 | Lift and deep PASSED, 0 failures; 8, 21 and 24 finds, with three and four finished Silent Gear pieces on floors 10 and 20 |
