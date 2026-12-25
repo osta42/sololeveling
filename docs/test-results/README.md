@@ -22,6 +22,7 @@ Written by the testing PC on the branch `test-results` only (docs/TEST-PC.md). O
 ## Results
 | Date | Test | Commit | Result |
 |---|---|---|---|
+| 2026-12-24 | [T9, who heals Ignis](2026-12-24-t9-who-heals-ignis-2.56.0.md) | 479b3fe | PASSED, 0 failures. **Solo Leveling's own Regenerating affix heals him 315 a second when he rolls it**; at blows of 60 he ended at full health. His own healing is 178 in a fight, or nothing |
 | 2026-12-24 | [T10 and T12, how far one sees on the lift's floors](2026-12-24-t10-t12-lift-view-distance-2.56.0.md) | 479b3fe | T12 works: floors 11 and 15 go to 10 chunks and back (118 and 81 fps). T10: **at 8 chunks the far ends of floors 2, 12, 13 and 19 have gaps**; 12 and 13 are whole at 10, 2 and 19 only at 12; the two nave pictures are void |
 | 2026-12-24 | [T13, automatic part: the Citadel's bosses](2026-12-24-t13-citadel-bosses-2.56.0.md) | 479b3fe | PASSED, 0 failures, every health right; but **the Frostmaw's death was not tested** (a Wroughtnaut came back in its place), and Ignis, the Void Blossom and the Aptrgangr regained what a sword took; hits by hand not done |
 | 2026-12-24 | [T8, the fog wall](2026-12-24-t8-fog-wall-2.56.0.md) | 479b3fe | Good without a pack and with both Complementary packs; **with Bliss the trees behind are hidden now, but the wall has straight hard sides and a jagged top**; costs about 0.45 ms a frame with a pack |
