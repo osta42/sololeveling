@@ -165,6 +165,7 @@ The owner: "fix anythign you dont like about the prompt WITHOUT losing design de
 The owner: "I think that the descent and citadel for the timing being can be called complete, I now need to match the player with the citadel", and "Let them run but once the test queue is done we should make one big coherent update".
 
 - **The Citadel and the descent are locked:** only faults the tests find are mended; no new numbers, rooms or loot.
+- **The list is closed** (owner, 2026-12-24: "Okay now I think the \"player\" update is complete"): P1 to P8, nothing more goes in but mended faults.
 - **No install before the test queue is done.** Then the player's side is matched to the Citadel, tested, and everything goes in as one update, on the owner's yes.
 - **No new code is pushed while the queue runs,** so the testing PC stays on 2.56.0.
 - [ ] **P1. Armour against the Citadel and the descent** (owner, 2026-12-24: "Let's do that"). Built as Solo Leveling 2.57.0 on `claude/player-update`, end of `docs/GEAR.md`. Compiled only.
