@@ -22,6 +22,7 @@ Written by the testing PC on the branch `test-results` only (docs/TEST-PC.md). O
 ## Results
 | Date | Test | Commit | Result |
 |---|---|---|---|
+| 2026-12-24 | [T23 on the testing PC: bosses and the End](2026-12-24-t23-bosses-and-end-2.68.4.md) | 7a92a0f | **FAILED: Paladin, Cloud Golem and Obliterator still lose only 22 to 33 health a second** though the damage event says 1,290 (their own `addDamage` keeps the old limit); the End passes; self-test **813/0** |
 | 2026-12-24 | [T16, T18, T20 and T23, run on eddiespc](2026-12-24-t16-t18-t20-t23-eddiespc.md) | 6511acf, d405e9f, 7a92a0f | T16, T20 and T23 passed, 0 failures left; 2.68.4 self-test **813/0**; **T18: the 15 chapter pictures, a look at 4 screens and the names on the HUD and map are left, handed to the testing PC** |
 | 2026-12-24 | [T19, the fog wall under Bliss](2026-12-24-t19-fog-wall-bliss-0.19.2.md) | 7e4657f | Straight sides, holes and the jump are gone; **left: speckled edges while it opens, and a ragged top by day**; card time 0.44 → 2.03 ms; Unbound as before |
 | 2026-12-24 | [T17, four floors see farther](2026-12-24-t17-floors-see-farther-2.68.1.md) | 7e4657f | Works: 12, 10, 10 and 12 chunks and back to 8, all four gaps closed, 109 to 118 fps |

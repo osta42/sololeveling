@@ -1,0 +1,431 @@
+package com.hollowcrown;
+
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.Screenshot;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.Difficulty;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.TamableAnimal;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.biome.Biomes;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.ModList;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
+import net.neoforged.neoforge.event.entity.living.FinalizeSpawnEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
+import net.neoforged.neoforge.event.entity.living.LivingHealEvent;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
+
+/** The testing PC's own run for T23 parts 1 and 2. Not part of the mod: copied in for one run and taken out again. */
+@EventBusSubscriber(modid = HollowCrown.MODID, value = Dist.CLIENT)
+public final class T23Trial {
+   private static final String[] BOSSES = {"legendary_monsters:withered_abomination", "legendary_monsters:posessed_paladin", "legendary_monsters:cloud_golem", "legendary_monsters:the_obliterator"};
+   private static final int BLOWS = 120, EVERY = 10, MINUTES = 10;
+   private static final float SIZE = 3000;
+   private static final int PX = 0, PY = 250, PZ = 330;
+   private static int at = -1, t, blows, taken, lands, zero;
+   private static LivingEntity boss;
+   private static float last, lost, landed, asked, healed, most;
+   private static boolean striking;
+   private static final float[] SECONDS = new float[70];
+   private static final Map<String, Integer> SPAWNS = new TreeMap<>(), JOINED = new TreeMap<>(), SEEN = new TreeMap<>();
+   private static int[] ender = new int[MINUTES + 1];
+   private static int[] dragons = new int[MINUTES + 1];
+   private static int mostWild;
+   private static Vec3 stand;
+   private static volatile Vec3 look;
+   private static volatile boolean wide;
+
+   private static void log(String s, Object... a) {
+      HollowCrown.LOG.info("[t23] " + String.format(java.util.Locale.ROOT, s, a));
+   }
+
+   private static void shoot(String what) {
+      Minecraft mc = Minecraft.getInstance();
+      mc.execute(() -> Screenshot.grab(mc.gameDirectory, "t23c-" + what + ".png", mc.getMainRenderTarget(), msg -> {
+      }));
+   }
+
+   private static String id(Entity e) {
+      return BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).toString();
+   }
+
+   private static boolean wild(Entity e) {
+      return id(e).startsWith("saintsdragons:") && e instanceof LivingEntity && e.isAlive() && !(e instanceof TamableAnimal pet && pet.isTame());
+   }
+
+   @SubscribeEvent(priority = EventPriority.LOWEST)
+   public static void client(ClientTickEvent.Post event) {
+      Minecraft mc = Minecraft.getInstance();
+      if (mc.player == null || at < 0) {
+         return;
+      }
+      if (mc.options.renderDistance().get() != 12) {
+         mc.options.renderDistance().set(12);
+      }
+      mc.options.hideGui = false;
+      Vec3 to = look;
+      if (to != null) {
+         Vec3 d = to.subtract(mc.player.getEyePosition());
+         mc.player.setYRot((float) Math.toDegrees(Math.atan2(-d.x, d.z)));
+         mc.player.setXRot((float) -Math.toDegrees(Math.atan2(d.y, d.horizontalDistance())));
+      } else if (wide) {
+         mc.player.setYRot((mc.player.tickCount / 4F) % 360);
+         mc.player.setXRot(25);
+      }
+      mc.player.yRotO = mc.player.getYRot();
+      mc.player.xRotO = mc.player.getXRot();
+   }
+
+   // ---- what lands
+
+   @SubscribeEvent(priority = EventPriority.HIGHEST)
+   public static void incoming(LivingIncomingDamageEvent event) {
+      if (at >= 0 && event.getEntity() instanceof ServerPlayer) {
+         event.setCanceled(true);
+      }
+   }
+
+   @SubscribeEvent(priority = EventPriority.HIGHEST)
+   public static void before(LivingDamageEvent.Pre event) {
+      if (striking && event.getEntity() == boss) {
+         asked += event.getNewDamage();
+         if (blows < 4) {
+            log("blow %d: %.0f struck, %.0f after armour and before the limit", blows + 1, SIZE, event.getNewDamage());
+         }
+      }
+   }
+
+   @SubscribeEvent
+   public static void after(LivingDamageEvent.Post event) {
+      if (event.getEntity() == boss) {
+         float d = event.getNewDamage();
+         landed += d;
+         most = Math.max(most, d);
+         if (striking) {
+            lands++;
+            zero += d <= 0 ? 1 : 0;
+         }
+         if (blows < 4) {
+            log("blow %d: %.0f landed (%s)", blows + 1, d, event.getSource().getMsgId());
+         }
+      }
+   }
+
+   @SubscribeEvent(priority = EventPriority.LOWEST)
+   public static void heal(LivingHealEvent event) {
+      if (event.getEntity() == boss) {
+         healed += event.getAmount();
+      }
+   }
+
+   // ---- what comes
+
+   @SubscribeEvent(priority = EventPriority.LOWEST, receiveCanceled = true)
+   public static void spawn(FinalizeSpawnEvent event) {
+      if (at >= BOSSES.length && event.getLevel().getLevel().dimension() == Level.END) {
+         boolean no = event.isSpawnCancelled() || event.isCanceled();
+         SPAWNS.merge(event.getSpawnType() + " " + id(event.getEntity()) + " in " + event.getLevel().getBiome(BlockPos.containing(event.getX(), event.getY(), event.getZ())).unwrapKey().map(k -> k.location().toString()).orElse("?") + (no ? " (refused)" : ""), 1, Integer::sum);
+         if (!no && event.getSpawnType() == MobSpawnType.NATURAL && stand != null) {
+            int minute = Math.min(MINUTES, t / 1200);
+            if (id(event.getEntity()).equals("minecraft:enderman")) {
+               ender[minute]++;
+            } else if (id(event.getEntity()).startsWith("saintsdragons:")) {
+               dragons[minute]++;
+            }
+         }
+      }
+   }
+
+   @SubscribeEvent
+   public static void join(EntityJoinLevelEvent event) {
+      if (at >= BOSSES.length && event.getLevel() instanceof ServerLevel level && level.dimension() == Level.END && event.getEntity() instanceof LivingEntity e && !(e instanceof ServerPlayer)) {
+         JOINED.merge(id(e) + (event.loadedFromDisk() ? " (saved or made with the land)" : ""), 1, Integer::sum);
+      }
+   }
+
+   // ---- the run
+
+   private static void next() {
+      at++;
+      t = 0;
+      boss = null;
+      look = null;
+      wide = false;
+      stand = null;
+   }
+
+   @SubscribeEvent
+   public static void tick(ServerTickEvent.Post event) {
+      MinecraftServer server = event.getServer();
+      if (server.getPlayerList().getPlayers().isEmpty() || !Boolean.getBoolean("hollowcrown.shots")) {
+         return;
+      }
+      ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+      t++;
+      try {
+         if (at < 0) {
+            if (t > 400) {
+               server.setDifficulty(Difficulty.NORMAL, true);
+               server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withEntity(player), "system level @s 100");
+               log("solo_leveling %s, hollow_crown %s, legendary_monsters %s, saintsdragons %s", version("solo_leveling"), version("hollow_crown"), version("legendary_monsters"), version("saintsdragons"));
+               log("difficulty %s, mobs spawn: %s, view %d, simulation %d", server.overworld().getDifficulty(), server.getGameRules().getBoolean(GameRules.RULE_DOMOBSPAWNING), server.getPlayerList().getViewDistance(), server.getPlayerList().getSimulationDistance());
+               next();
+            }
+         } else if (at < BOSSES.length) {
+            fight(server.overworld(), player);
+         } else if (at < BOSSES.length) {
+            end(server.getLevel(Level.END), player, at == BOSSES.length ? "the_end" : "end_barrens");
+         } else if (t == 40) {
+            log("DONE");
+            Minecraft mc = Minecraft.getInstance();
+            mc.execute(mc::stop);
+         }
+      } catch (Throwable e) {
+         HollowCrown.LOG.error("[t23] FAIL in part " + at + " at " + t, e);
+         next();
+      }
+   }
+
+   private static String version(String mod) {
+      return ModList.get().getModContainerById(mod).map(c -> c.getModInfo().getVersion().toString()).orElse("not there");
+   }
+
+   private static void fight(ServerLevel level, ServerPlayer player) {
+      String name = BOSSES[at];
+      if (t == 1) {
+         for (int x = -24; x <= 24; x++) {
+            for (int z = -24; z <= 24; z++) {
+               level.setBlock(new BlockPos(PX + x, PY - 1, PZ + z), Blocks.OBSIDIAN.defaultBlockState(), 2);
+               for (int y = 0; y < 14; y++) {
+                  level.setBlock(new BlockPos(PX + x, PY + y, PZ + z), Blocks.AIR.defaultBlockState(), 2);
+               }
+            }
+         }
+         player.setGameMode(GameType.SURVIVAL);
+         player.teleportTo(level, PX + 0.5, PY, PZ + 6.5, Set.of(), 180, 0);
+      }
+      if (t < 100) {
+         return;
+      }
+      if (t == 100) {
+         Entity made = BuiltInRegistries.ENTITY_TYPE.get(ResourceLocation.parse(name)).create(level);
+         made.moveTo(PX + 0.5, PY, PZ + 0.5, 0, 0);
+         boolean added = level.addFreshEntity(made);
+         boss = (LivingEntity) made;
+         log("== %s: added %s, class %s under %s, own health %.0f", name, added, made.getClass().getSimpleName(), made.getClass().getSuperclass().getSimpleName(), boss.getMaxHealth());
+         blows = taken = lands = zero = 0;
+         lost = landed = asked = healed = most = 0;
+         java.util.Arrays.fill(SECONDS, 0);
+         return;
+      }
+      if (boss != null && blows > 0 && (boss.isRemoved() || boss.isDeadOrDying())) {
+         log("RESULT %s: DEAD %.1f s after the first blow; %d blows, landed %.0f, health lost until then %.0f of %.0f", name, (t - 260) / 20.0, blows, landed, lost, boss.getMaxHealth());
+         boss.discard();
+         next();
+         return;
+      }
+      if (boss == null || boss.isRemoved()) {
+         throw new IllegalStateException(name + " is gone: " + (boss == null ? "never came" : boss.getRemovalReason()) + " after " + blows + " blows");
+      }
+      look = boss.position().add(0, boss.getBbHeight() * 0.5, 0);
+      if (boss instanceof Mob mob && t % 20 == 0) {
+         mob.setTarget(player);
+      }
+      // stays on the platform, with the hunter within reach
+      if (Math.abs(boss.getX() - PX) > 18 || Math.abs(boss.getZ() - PZ) > 18 || boss.getY() < PY - 3) {
+         boss.teleportTo(PX + 0.5, PY, PZ + 0.5);
+      }
+      double reach = boss.getBbWidth() / 2 + 2.5;
+      if (player.distanceTo(boss) > reach + 2 || player.getY() < PY - 2) {
+         Vec3 to = new Vec3(PX + 0.5 - boss.getX(), 0, PZ + 0.5 - boss.getZ());
+         to = (to.lengthSqr() < 0.01 ? new Vec3(0, 0, 1) : to.normalize()).scale(reach);
+         player.teleportTo(level, boss.getX() + to.x, PY, boss.getZ() + to.z, Set.of(), player.getYRot(), player.getXRot());
+      }
+      if (t == 200) { // it has its level now; enough health for the whole minute, so that it is always the same fight
+         var health = boss.getAttribute(Attributes.MAX_HEALTH);
+         log("health with its level %.0f, armour %d", boss.getMaxHealth(), boss.getArmorValue());
+         // its own health this time
+         boss.setHealth(boss.getMaxHealth());
+         last = boss.getHealth();
+         log("health for the test %.0f", last);
+         return;
+      }
+      if (t < 201) {
+         return;
+      }
+      float now = boss.getHealth();
+      int since = t - 260;
+      if (now < last) {
+         lost += last - now;
+         taken++;
+         if (since >= 0 && since / 20 < SECONDS.length) {
+            SECONDS[since / 20] += last - now;
+         }
+      }
+      last = now;
+      if (since >= 0 && since % EVERY == 0 && blows < BLOWS) {
+         striking = true;
+         boolean hit = boss.hurt(level.damageSources().playerAttack(player), SIZE);
+         striking = false;
+         if (blows < 4 || !hit && blows < 12) {
+            log("blow %d at %.1f s: taken %s, health %.0f, target %s, %.1f away", blows + 1, since / 20.0, hit, boss.getHealth(), boss instanceof Mob m && m.getTarget() != null, player.distanceTo(boss));
+         }
+         blows++;
+      }
+      if (since == 60 || since == 600) {
+         shoot(name.substring(name.indexOf(':') + 1) + "-" + since / 20 + "s");
+      }
+      if (since == BLOWS * EVERY) { // a minute after the first
+         float health = lost;
+         StringBuilder each = new StringBuilder();
+         for (int i = 0; i < 60; i++) {
+            each.append(Math.round(SECONDS[i])).append(' ');
+         }
+         log("RESULT %s: %d blows of %.0f in 60 s, %d reached it, %d of them for nothing; asked %.0f after armour; landed %.0f, biggest %.0f; health lost %.0f = %.0f a second (without the first second %.0f a second); healed %.0f; %.0f left", name, blows, SIZE, lands, zero, asked, landed, most, health, health / 60, (health - SECONDS[0]) / 59, healed, boss.getHealth());
+         log("each second: %s", each);
+         boss.discard();
+         next();
+      }
+   }
+
+   private static void end(ServerLevel level, ServerPlayer player, String site) {
+      if (t == 1 && stand == null) {
+         SPAWNS.clear();
+         JOINED.clear();
+         SEEN.clear();
+         ender = new int[MINUTES + 1];
+         dragons = new int[MINUTES + 1];
+         mostWild = 0;
+         player.setGameMode(GameType.CREATIVE);
+         stand = site.equals("the_end") ? new Vec3(400.5, 80, 0.5) : barrens(level, Biomes.END_BARRENS, 48);
+         if (site.equals("the_end")) { // open air there: a platform, as in the checklist, 26 blocks below the hunter
+            for (int x = -48; x <= 48; x++) {
+               for (int z = -48; z <= 48; z++) {
+                  level.setBlock(new BlockPos(400 + x, 54, z), Blocks.END_STONE.defaultBlockState(), 2);
+               }
+            }
+         }
+         player.teleportTo(level, stand.x, stand.y, stand.z, Set.of(), 0, 25);
+         wide = true;
+         log("== %s: hunter to %s", site, stand);
+      }
+      // stays in the air at that place
+      if (!player.getAbilities().flying) {
+         player.getAbilities().flying = true;
+         player.onUpdateAbilities();
+      }
+      if (player.level() != level) {
+         throw new IllegalStateException("the hunter is in " + player.level().dimension().location());
+      }
+      if (player.position().distanceTo(stand) > 3) {
+         player.teleportTo(level, stand.x, stand.y, stand.z, Set.of(), player.getYRot(), 25);
+      }
+      if (t == 200) {
+         int land = 0, same = 0, all = 0;
+         for (int x = -128; x <= 128; x += 8) {
+            for (int z = -128; z <= 128; z += 8) {
+               BlockPos p = BlockPos.containing(stand.x + x, 0, stand.z + z);
+               int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING, p.getX(), p.getZ());
+               all++;
+               land += y > level.getMinBuildHeight() + 1 ? 1 : 0;
+               same += level.getBiome(p.atY(Math.max(y, 1))).is(site.equals("the_end") ? Biomes.THE_END : Biomes.END_BARRENS) ? 1 : 0;
+            }
+         }
+         log("%s: biome at the hunter %s; within 128 blocks %d%% has ground, %d%% is this biome", site, level.getBiome(player.blockPosition()).unwrapKey().map(k -> k.location().toString()).orElse("?"), 100 * land / all, 100 * same / all);
+      }
+      if (t % 20 == 0) {
+         Map<String, Integer> now = new TreeMap<>();
+         int wild = 0;
+         for (Entity e : level.getAllEntities()) {
+            if (e instanceof LivingEntity && !(e instanceof ServerPlayer) && e.isAlive()) {
+               now.merge(id(e), 1, Integer::sum);
+               wild += wild(e) ? 1 : 0;
+            }
+         }
+         now.forEach((k, v) -> SEEN.merge(k, v, Math::max));
+         mostWild = Math.max(mostWild, wild);
+         if (t % 1200 == 0) {
+            int minute = t / 1200;
+            log("%s minute %d: living now %s; wild dragons %d; endermen that came in this minute %d, dragons %d", site, minute, now, wild, ender[minute - 1], dragons[minute - 1]);
+         }
+      }
+      if (t == 6000 || t == 1200 * MINUTES - 20) {
+         shoot(site + "-" + t / 1200 + "min");
+      }
+      if (t >= 1200 * MINUTES) {
+         log("RESULT %s: spawned %s", site, SPAWNS);
+         log("RESULT %s: entered the world %s", site, JOINED);
+         log("RESULT %s: most living at once %s; most wild dragons at once %d", site, SEEN, mostWild);
+         log("RESULT %s: endermen by minute %s, dragons by minute %s", site, java.util.Arrays.toString(ender), java.util.Arrays.toString(dragons));
+         next();
+      }
+   }
+
+   /** The middle of the barrens' land: the place with the most ground of that biome round it. */
+   private static Vec3 barrens(ServerLevel level, net.minecraft.resources.ResourceKey<net.minecraft.world.level.biome.Biome> want, int step) {
+      long from = System.nanoTime();
+      var chunks = level.getChunkSource();
+      var generator = chunks.getGenerator();
+      var random = chunks.randomState();
+      int half = 40, n = half * 2 + 1;
+      int[][] ground = new int[n][n];
+      int found = 0;
+      for (int i = 0; i < n; i++) {
+         for (int j = 0; j < n; j++) {
+            int x = (i - half) * step, z = (j - half) * step;
+            var biome = generator.getBiomeSource().getNoiseBiome(x >> 2, 60 >> 2, z >> 2, random.sampler());
+            if (biome.is(want)) {
+               int y = generator.getBaseHeight(x, z, Heightmap.Types.WORLD_SURFACE_WG, level, random);
+               if (y > level.getMinBuildHeight() + 10) {
+                  ground[i][j] = y;
+                  found++;
+               }
+            }
+         }
+      }
+      int best = -1, bi = 0, bj = 0;
+      for (int i = 2; i < n - 2; i++) {
+         for (int j = 2; j < n - 2; j++) {
+            int sum = 0;
+            for (int a = -2; a <= 2; a++) {
+               for (int b = -2; b <= 2; b++) {
+                  sum += ground[i + a][j + b] > 0 ? 1 : 0;
+               }
+            }
+            if (sum > best && ground[i][j] > 0) {
+               best = sum;
+               bi = i;
+               bj = j;
+            }
+         }
+      }
+      if (found == 0) {
+         throw new IllegalStateException("no barrens with ground within " + half * step + " blocks");
+      }
+      log("land: %d places with ground, the best has %d of 25 round it, looked for %.1f s", found, best, (System.nanoTime() - from) / 1e9);
+      return new Vec3((bi - half) * step + 0.5, ground[bi][bj] + 15, (bj - half) * step + 0.5);
+   }
+}
