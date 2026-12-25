@@ -11,11 +11,13 @@
     "SimpleCriterionTriggerMixin"
   ],
   "client": [
+    "ClientHooksMixin",
     "GuiGraphicsMixin",
     "IntegratedServerMixin",
     "IrisDimensionMixin",
     "KeyMappingMixin",
     "OptionsMixin",
+    "SaintBarMixin",
     "SlotHighlightMixin",
     "SpriteContentsMixin",
     "TextureImageMixin",

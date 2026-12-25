@@ -2,6 +2,9 @@
 
 Newest entry first. One entry per clean-up or milestone: what was true on GitHub at that moment. The running state is in HANDOFF.md; this file is the history.
 
+## 2026-12-25: only the System's boss bar (Solo Leveling 2.69.3)
+Owner: "disable the mod boss bar and only use the system boss bar". The entry of 2026-12-19 was wrong: Legendary Monsters and Mowzie's Mobs listen at HIGHEST too, are registered earlier, and drew their own bar. So the Paladin showed his mod's bar and ours, and 2.69.1/2.69.2 would have taken ours away. `ClientHooksMixin` now draws the System's bar before the event goes out. Threateningly Mobs' two pictures are switched off (`SaintBarMixin`) and its two bosses get a real bar. Compiled only; tests ended by the owner.
+
 ## 2026-12-25: T25 not passed, mended (Solo Leveling 2.69.2)
 Punchy makes ten keys only after the pack's list is read, so they never got its values (H opened no Hunter Board for a new player), and our early save dropped their saved lines. Late keys now get the default when they are made, the move is repeated and saved once loading is over, and the false red marks are gone. Compiled only; T28.
 

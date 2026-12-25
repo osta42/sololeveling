@@ -50,7 +50,8 @@ public final class BossBars {
       shownAt.clear();
    }
 
-   static void onBar(CustomizeGuiOverlayEvent.BossEventProgress event) {
+   /** Called by {@code ClientHooksMixin} before any mod sees the bar; as a listener it only stands in if that is missing. */
+   public static void onBar(CustomizeGuiOverlayEvent.BossEventProgress event) {
       Minecraft mc = Minecraft.getInstance();
       if (mc.player == null || mc.level == null) {
          return;

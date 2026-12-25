@@ -257,9 +257,11 @@ public final class CitadelSpoils {
    static double leastBlow(int level) {
       return LEAST_BLOW + LEAST_PER_LEVEL * Math.max(0, level - TOP_LEVEL);
    }
-   /** The castle's bosses whose own mods give them no boss bar. The Paladin has one of his own: with ours he had two (owner, 2026-12-25). */
+   /** The castle's bosses whose own mods give them no boss bar. The Paladin has one of his own, which the
+    * System draws: with ours he had two (owner, 2026-12-25). The two saints of Threateningly Mobs only had a picture of their mod's. */
    private static final java.util.Set<ResourceLocation> NO_BAR = java.util.Set.of(ResourceLocation.parse("cataclysm:aptrgangr"),
-      ResourceLocation.parse("legendary_monsters:fractured_apostle"), ResourceLocation.parse("legendary_monsters:withered_abomination"));
+      ResourceLocation.parse("legendary_monsters:fractured_apostle"), ResourceLocation.parse("legendary_monsters:withered_abomination"),
+      ResourceLocation.parse("threateningly_mobs:hypocritical_saint"), ResourceLocation.parse("threateningly_mobs:corrupted_heroicsoul"));
    /** How near a hunter sees the bar, in blocks. */
    private static final double BAR_REACH = 48.0;
    private static final java.util.Map<Mob, net.minecraft.server.level.ServerBossEvent> BARS = new java.util.HashMap<>();
@@ -547,8 +549,17 @@ public final class CitadelSpoils {
 
    // ---- boss bars for the bosses whose mods have none (owner, 2026-12-24: "give the 'bosses' boss bars so they feel like a boss")
 
+   /** The two saints have their bar wherever they are met; the castle's bosses get theirs with their level. */
+   @net.neoforged.bus.api.SubscribeEvent
+   public static void onSaint(net.neoforged.neoforge.event.entity.EntityJoinLevelEvent event) {
+      if (!event.getLevel().isClientSide() && event.getEntity() instanceof Mob mob
+         && BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType()).getNamespace().equals("threateningly_mobs")) {
+         bar(mob);
+      }
+   }
+
    private static void bar(Mob mob) {
-      if (NO_BAR.contains(BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType()))) {
+      if (!BARS.containsKey(mob) && NO_BAR.contains(BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType()))) {
          // the name has to be the creature's own: the client finds the creature behind a bar by it
          BARS.put(mob, new net.minecraft.server.level.ServerBossEvent(mob.getDisplayName(), net.minecraft.world.BossEvent.BossBarColor.RED,
             net.minecraft.world.BossEvent.BossBarOverlay.PROGRESS));
