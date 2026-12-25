@@ -1,10 +1,12 @@
 # The pack's default keys
 
-Owner, 2026-12-25: "fix the default keybinds config for anyone with the pack". Built in Solo Leveling 2.69.0; test T25.
+Owner, 2026-12-25: "fix the default keybinds config for anyone with the pack". Built in Solo Leveling 2.69.0 (T25: not passed), mended in 2.69.2; test T28.
 
 **The list is `pack/config/hunter-pack-keys.txt`** (171 keys; goes to `config/` in the pack). Solo Leveling reads it at start (`client/PackKeys`, `client/KeyLayout`); without the file nothing changes. No other mod is needed.
 - A new player starts with the list. "Reset" in the Controls menu returns to it.
 - Someone who already has the pack is moved to it once for each `layout` number. A key moves only if it still has the mod's own default or a value the pack once shipped (`| was ...`); a key the player changed stays. Which layout a player has is in `local/solo_leveling/keys-layout.txt`, not in `config`, so that it does not travel with the pack. **Leave `local/` out when exporting the pack.**
+- **Punchy and Punchy Moves make ten of their keys only while the resources load**, and then put back what the player had saved. So `KeyMappingMixin` gives a key made after the list was read its default in the constructor, and the once-only move runs a second time, one second after the loading screen has gone; only then are the options saved. Saving earlier dropped the lines of keys that did not exist yet (T25).
+- The Controls menu marks any two keys on one letter, even if they are never active together. For the keys shared with the dragon that is switched off, also against keys that only work in menus or on tooltips (JEI, FTB Quests' editor, Silent Gear's tooltip).
 - To change a default: edit the line, add the old value behind `| was`, raise `layout`.
 
 **The layout** is the owner's own `options.txt` of 2026-12-24, with these changes (picked for the owner, free to change):
@@ -17,3 +19,5 @@ Owner, 2026-12-25: "fix the default keybinds config for anyone with the pack". B
 **Sharing a letter:** R, X, G, H and Left Alt are the dragon's while riding a Saint's Dragon and the hunter's (weapon art, skill 2, Curios, Hunter Board, dodge) everywhere else. R also swings the dragon mod's own blades on foot. The Controls menu shows no clash for these pairs.
 
 **Left on purpose:** `,` `.` `;` are helmet, chest and boots abilities of Cataclysm and of Legendary Monsters alike: one key for each piece, whichever is worn. Ctrl shortcuts of JEI and the quest book work in menus only. **Open for the owner:** Parry and the skill set swap are on the mouse's side buttons (4 and 5); a mouse without them has no parry until the player picks a key.
+
+Also open (T25, on the testing PC's settings): Puffish Skills on keypad 1 and the lindworm on keypad 4 share a key with Jade, and Cataclysm's chestplate ability has none. They stay as they are, because the list does not know whether the player chose them.

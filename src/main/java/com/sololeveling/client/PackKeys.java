@@ -85,10 +85,25 @@ public final class PackKeys {
    private static final java.util.Set<String> ON_FOOT = java.util.Set.of("key.sgexpansion.weapon_art", "key.curios.open.desc", "key.solo_leveling.skill_2",
       "key.solo_leveling.board", "key.solo_leveling.dodge");
 
+   /** Keys that only do something in a menu or on a tooltip, whatever their mods say about them. */
+   private static final java.util.List<String> MENU_ONLY = java.util.List.of("key.jei.", "key.ftbquests.gui_editor.", "key.silentgear.display");
+
+   private static boolean ours(KeyMapping key) {
+      return key.getKeyConflictContext() instanceof Riding || key.getKeyConflictContext() instanceof OnFoot;
+   }
+
+   private static boolean menuOnly(KeyMapping key) {
+      return MENU_ONLY.stream().anyMatch(key.getName()::startsWith);
+   }
+
    /** Two keys that can never be meant at the same time do not show as a clash in the Controls menu. */
    public static boolean apart(KeyMapping a, KeyMapping b) {
-      return a.getKeyConflictContext() instanceof Riding && b.getKeyConflictContext() instanceof OnFoot
-         || a.getKeyConflictContext() instanceof OnFoot && b.getKeyConflictContext() instanceof Riding;
+      if (!ours(a) && !ours(b)) {
+         return false;
+      }
+      IKeyConflictContext one = a.getKeyConflictContext(), two = b.getKeyConflictContext();
+      // the game marks any two keys on one letter, even when it has just found that they are never active together
+      return menuOnly(a) || menuOnly(b) || !one.conflicts(two) && !two.conflicts(one);
    }
 
    static String text(InputConstants.Key key, KeyModifier modifier) {
@@ -116,24 +131,9 @@ public final class PackKeys {
             if (line == null) {
                continue;
             }
-            String[] parts = line.key().split(":");
-            InputConstants.Key to;
-            KeyModifier modifier;
-            try {
-               to = InputConstants.getKey(parts[0]);
-               modifier = parts.length > 1 ? KeyModifier.valueOf(parts[1]) : KeyModifier.NONE;
-            } catch (IllegalArgumentException e) {
-               LOG.warn("[solo_leveling] {}: {} is not a key ({})", FILE, line.key(), key.getName());
-               continue;
+            if (give(key, line)) {
+               set++;
             }
-            // the game's own keys have been read from the player's file by now: those the player changed stay
-            boolean untouched = key.isDefault();
-            MOD_DEFAULTS.put(key.getName(), text(key.getDefaultKey(), key.getDefaultKeyModifier()));
-            ((Defaults)(Object)key).solo_leveling$setDefault(to, modifier);
-            if (untouched) {
-               key.setToDefault();
-            }
-            set++;
          }
          KeyMapping.resetMapping();
          layout = read;
@@ -143,35 +143,101 @@ public final class PackKeys {
       }
    }
 
+   /** The list's key becomes this key's default, and its value unless the player had changed it. */
+   private static boolean give(KeyMapping key, KeyLayout.Line line) {
+      String[] parts = line.key().split(":");
+      InputConstants.Key to;
+      KeyModifier modifier;
+      try {
+         to = InputConstants.getKey(parts[0]);
+         modifier = parts.length > 1 ? KeyModifier.valueOf(parts[1]) : KeyModifier.NONE;
+      } catch (IllegalArgumentException e) {
+         LOG.warn("[solo_leveling] {}: {} is not a key ({})", FILE, line.key(), key.getName());
+         return false;
+      }
+      // the game's own keys have been read from the player's file by now: those the player changed stay
+      boolean untouched = key.isDefault();
+      MOD_DEFAULTS.put(key.getName(), text(key.getDefaultKey(), key.getDefaultKeyModifier()));
+      ((Defaults)(Object)key).solo_leveling$setDefault(to, modifier);
+      if (untouched) {
+         key.setToDefault();
+      }
+      return true;
+   }
+
+   /**
+    * A key made after the list was read. Punchy and Punchy Moves make theirs only once the resources are loaded, and then
+    * put back what the player had saved: so the list's value has to be there from the start, before they do (test T25).
+    */
+   public static void onCreated(KeyMapping key) {
+      KeyLayout.Line line = layout == null ? null : layout.lines.get(key.getName());
+      if (line != null && give(key, line)) {
+         KeyMapping.resetMapping();
+         LOG.info("[solo_leveling] pack keys: {} came late, default {}", key.getName(), line.key());
+      }
+   }
+
    /** The player's own file is read. Someone who had the pack before the list is moved to it, once. */
    public static void afterLoad(Options options) {
       if (layout == null) {
          return;
       }
+      if (!owed()) {
+         return;
+      }
+      move(options);
+      // not saved yet: the file still holds keys whose mods have not made them, and saving now would drop them
+      settling = SETTLE;
+   }
+
+   /** Ticks to wait once the loading screen is gone, for the mods that make their keys late. */
+   private static final int SETTLE = 20;
+   private static int settling;
+
+   private static Path mark() {
       // beside the options, not in config: config travels with the pack, and what one player has had done is theirs alone
-      Path mark = FMLPaths.GAMEDIR.get().resolve("local").resolve("solo_leveling").resolve("keys-layout.txt");
+      return FMLPaths.GAMEDIR.get().resolve("local").resolve("solo_leveling").resolve("keys-layout.txt");
+   }
+
+   /** Has this player still to be moved to the list? */
+   private static boolean owed() {
       try {
-         if (Files.isRegularFile(mark) && KeyLayout.number(Files.readString(mark)) >= layout.version) {
-            return;
-         }
-         int moved = 0;
-         for (KeyMapping key : options.keyMappings) {
-            KeyLayout.Line line = layout.lines.get(key.getName());
-            String before = MOD_DEFAULTS.get(key.getName());
-            if (line != null && before != null) {
-               String saved = text(key.getKey(), key.getKeyModifier());
-               if (KeyLayout.moves(line, saved, before)) {
-                  key.setToDefault();
-                  LOG.info("[solo_leveling] pack keys: {} from {} to {}", key.getName(), saved, line.key());
-                  moved++;
-               }
+         return !Files.isRegularFile(mark()) || KeyLayout.number(Files.readString(mark())) < layout.version;
+      } catch (java.io.IOException e) {
+         LOG.error("[solo_leveling] pack keys: {} could not be read", mark(), e);
+         return false;
+      }
+   }
+
+   private static void move(Options options) {
+      int moved = 0;
+      for (KeyMapping key : options.keyMappings) {
+         KeyLayout.Line line = layout.lines.get(key.getName());
+         String before = MOD_DEFAULTS.get(key.getName());
+         if (line != null && before != null) {
+            String saved = text(key.getKey(), key.getKeyModifier());
+            if (KeyLayout.moves(line, saved, before)) {
+               key.setToDefault();
+               LOG.info("[solo_leveling] pack keys: {} from {} to {}", key.getName(), saved, line.key());
+               moved++;
             }
          }
-         KeyMapping.resetMapping();
+      }
+      KeyMapping.resetMapping();
+      LOG.info("[solo_leveling] pack keys: moved {} keys to layout {}", moved, layout.version);
+   }
+
+   /** Every key is there now, the late ones with what the player had saved: move those too, then save, once. */
+   private static void settle(Options options) {
+      if (settling == 0 || Minecraft.getInstance().getOverlay() != null || --settling > 0) {
+         return;
+      }
+      try {
+         move(options);
          options.save();
-         Files.createDirectories(mark.getParent());
-         Files.writeString(mark, Integer.toString(layout.version));
-         LOG.info("[solo_leveling] pack keys: moved {} keys to layout {}", moved, layout.version);
+         Files.createDirectories(mark().getParent());
+         Files.writeString(mark(), Integer.toString(layout.version));
+         LOG.info("[solo_leveling] pack keys: saved, layout {}", layout.version);
       } catch (Exception e) {
          LOG.error("[solo_leveling] pack keys could not be moved", e);
       }
@@ -179,6 +245,7 @@ public final class PackKeys {
 
    /** A key held while mounting or dismounting is let go, or it would fire by itself the next time. */
    static void tick(Options options) {
+      settle(options);
       if (Minecraft.getInstance().player == null) {
          return;
       }

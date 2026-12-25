@@ -2,6 +2,9 @@
 
 Newest entry first. One entry per clean-up or milestone: what was true on GitHub at that moment. The running state is in HANDOFF.md; this file is the history.
 
+## 2026-12-25: T25 not passed, mended (Solo Leveling 2.69.2)
+Punchy makes ten keys only after the pack's list is read, so they never got its values (H opened no Hunter Board for a new player), and our early save dropped their saved lines. Late keys now get the default when they are made, the move is repeated and saved once loading is over, and the false red marks are gone. Compiled only; T28.
+
 ## 2026-12-25: one boss bar per boss (Solo Leveling 2.69.1), six mods to try
 Owner: "i shouldnt need to see 2 boss bars". `CitadelSpoils.NO_BAR` wrongly held the Possessed Paladin, whose mod has a bar. `BossBars` now also leaves out a second bar for a creature that has one, keeps a bar's creature when the bar changes its name (the Paladin's does, which would bring up the target frame as well), and draws a nameless second gauge (Maledictus' rage) as a line under his bar. Compiled only; T26. T27 tries five performance mods and Visual Workbench (`docs/MOD-TRIALS.md`).
 

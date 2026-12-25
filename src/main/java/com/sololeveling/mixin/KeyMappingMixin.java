@@ -10,6 +10,7 @@ import org.spongepowered.asm.mixin.Mutable;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /** The pack sets the default of a key (see {@link PackKeys}). */
@@ -26,6 +27,14 @@ public class KeyMappingMixin implements PackKeys.Defaults {
    public void solo_leveling$setDefault(InputConstants.Key key, KeyModifier modifier) {
       this.defaultKey = key;
       this.keyModifierDefault = modifier;
+   }
+
+   /** Both constructors that do the work; the others go through these. */
+   @Inject(method = {"<init>(Ljava/lang/String;Lcom/mojang/blaze3d/platform/InputConstants$Type;ILjava/lang/String;)V",
+      "<init>(Ljava/lang/String;Lnet/neoforged/neoforge/client/settings/IKeyConflictContext;Lnet/neoforged/neoforge/client/settings/KeyModifier;Lcom/mojang/blaze3d/platform/InputConstants$Key;Ljava/lang/String;)V"},
+      at = @At("RETURN"), remap = false)
+   private void solo_leveling$created(CallbackInfo info) {
+      PackKeys.onCreated((KeyMapping)(Object)this);
    }
 
    @Inject(method = "same", at = @At("HEAD"), cancellable = true)
