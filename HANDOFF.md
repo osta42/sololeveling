@@ -45,6 +45,7 @@
 | Design | `DESIGN.md` (core systems, phases 1 to 5), `docs/HOLLOW_CROWN.md` (region, camps, Spire, death), `docs/RAIDS.md` (found dungeons, gates), `docs/SKILLS.md` (all 26 skills and their numbers), `docs/FAMILIES.md`, `docs/STRUCTURES.md`, `docs/GEAR.md` (Silent Gear tied to the System) |
 
 ## 3. What is in the pack right now
+- **Waits for the owner's yes: Silent Gear Expansion 2.6.2** (ores, end of `docs/GEAR.md`; `osta42/sgexpansion`, branch `trim-content`). Not run in a game. Best in before the Nether or the End is explored.
 - **2026-12-24 15:31: Solo Leveling 2.42.1** (from d30415d, the head of `mc-1.21.1`) with Hollow Crown 0.16.1, on the owner's yes. Backup `backups/before-sl-2.42.1-20261224`. 226 active jars. Settings changed with it: view distance 8, dragon keys on Ctrl, three emotes without a key (backup `backups/options-before-keys-view-20261224-1359.txt`). Boss damage limits 500.
 - **2026-12-24 08:08: Hollow Crown 0.16.1 and Solo Leveling 2.42.0 with the quest book** (top of this file). 226 active jars.
 - **2026-12-24, after that: boss damage limits raised to 130** in the pack's config, set by the "Citadel interior redesign" session, which reports the owner's answer as "Raise the limit": Ignis and Maledictus (`cataclysm-common.toml`, a blow and a second) and the mini-bosses (`legendary_monsters-common.toml`). Old files: `backups/before-boss-damage-limits-20261224/config`.
