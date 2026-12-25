@@ -1,0 +1,19 @@
+# The pack's default keys
+
+Owner, 2026-12-25: "fix the default keybinds config for anyone with the pack". Built in Solo Leveling 2.69.0; test T25.
+
+**The list is `pack/config/hunter-pack-keys.txt`** (171 keys; goes to `config/` in the pack). Solo Leveling reads it at start (`client/PackKeys`, `client/KeyLayout`); without the file nothing changes. No other mod is needed.
+- A new player starts with the list. "Reset" in the Controls menu returns to it.
+- Someone who already has the pack is moved to it once for each `layout` number. A key moves only if it still has the mod's own default or a value the pack once shipped (`| was ...`); a key the player changed stays. Which layout a player has is in `local/solo_leveling/keys-layout.txt`, not in `config`, so that it does not travel with the pack. **Leave `local/` out when exporting the pack.**
+- To change a default: edit the line, add the old value behind `| was`, raise `layout`.
+
+**The layout** is the owner's own `options.txt` of 2026-12-24, with these changes (picked for the owner, free to change):
+| Key | Now | Why |
+|---|---|---|
+| Dragon: first ability, melee mode, channelled ability | R, X, G (were Ctrl+R, Ctrl+X, Ctrl+G) | Ctrl is sprint. While it is held, NeoForge gives Ctrl+X all of X, so a sprinting hunter lost skill 2, the weapon art and the Curios page. The remap of 2026-12-24 caused this. |
+| Dragon: ability debug | none (was F7) | F7 is the camera editor |
+| Alex's Caves special ability | `[` (was none) | mounts and armour sets of that mod could not use it |
+
+**Sharing a letter:** R, X, G, H and Left Alt are the dragon's while riding a Saint's Dragon and the hunter's (weapon art, skill 2, Curios, Hunter Board, dodge) everywhere else. R also swings the dragon mod's own blades on foot. The Controls menu shows no clash for these pairs.
+
+**Left on purpose:** `,` `.` `;` are helmet, chest and boots abilities of Cataclysm and of Legendary Monsters alike: one key for each piece, whichever is worn. Ctrl shortcuts of JEI and the quest book work in menus only. **Open for the owner:** Parry and the skill set swap are on the mouse's side buttons (4 and 5); a mouse without them has no parry until the player picks a key.

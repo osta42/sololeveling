@@ -392,6 +392,8 @@ Ignis has 12,000 health, Maledictus 16,000.
 | ; . , | boots, chest and helmet abilities of Cataclysm **and** of Legendary Monsters |
 | F5, F7 | camera change and camera editor, dragon debug |
 
+**Replaced on 2026-12-25 by `docs/KEYS.md`: the Ctrl keys below stop skill 2, the weapon art and Curios while sprinting.**
+
 **Changed in the owner's pack on 2026-12-24, on their yes** (backup `backups/options-before-keys-view-20261224-1359.txt`): the dragon's first ability is Ctrl+R,
 its melee mode Ctrl+X, its channelled ability Ctrl+G; the emotes on H, J and L have no key (the emote menu is still F9). Left as they were: `; . ,`, F5, F7, Left Alt.
 

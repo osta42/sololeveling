@@ -134,6 +134,11 @@ public class ClientSelfTest {
             mc.getWindow().setWindowed(1600, 900);
             this.scale(mc, 2);
          } else if (title && mc.getOverlay() == null && this.titleTicks == 10) {
+            KeyLayout keys = KeyLayout.parse(java.util.List.of("# note", "layout = 3", "a.b = key.keyboard.r | was key.keyboard.r:CONTROL, key.keyboard.home"));
+            KeyLayout.Line line = keys.lines.get("a.b");
+            this.check("the pack's key list is read", keys.version == 3 && line != null && line.key().equals("key.keyboard.r") && line.was().size() == 2, line);
+            this.check("a key the player chose stays, one the pack or the mod set moves", KeyLayout.moves(line, "key.keyboard.home", "key.keyboard.k")
+               && KeyLayout.moves(line, "key.keyboard.k", "key.keyboard.k") && !KeyLayout.moves(line, "key.keyboard.j", "key.keyboard.k"), line);
             this.check("the title screen is the System's", screen instanceof SystemTitleScreen, screen.getClass().getSimpleName());
             shoot(mc, "sl-title-scale2.png");
          } else if (title && this.titleTicks == 14) {

@@ -2,6 +2,9 @@
 
 Newest entry first. One entry per clean-up or milestone: what was true on GitHub at that moment. The running state is in HANDOFF.md; this file is the history.
 
+## 2026-12-25: the pack's default keys (Solo Leveling 2.69.0)
+The owner asked for default keys for everyone with the pack. They are in `pack/config/hunter-pack-keys.txt`, read by Solo Leveling; details and picks in `docs/KEYS.md`. Found on the way: the dragon's Ctrl keys of 2026-12-24 take skill 2, the weapon art and Curios from a hunter who sprints with Ctrl. Compiled, and the old key files replayed through the rule without the game (5 keys move in the owner's file, 34 in the pack of 2026-12-16, none left over). Not run in a game: T25. Not installed.
+
 ## 2026-12-25: three Citadel bosses lost hardly any health (Solo Leveling 2.68.5)
 The testing PC found that the Possessed Paladin, the Cloud Golem and the Obliterator lose 22 to 33 health a second, though the damage event says 1,290. Legendary Monsters counts a blow on them while it is still coming in, with its old limit, before gear, passives and our limit a second, and throws away what the game takes off at the end. `BossCapMixin` now lets the end count, as for every other creature. eddiespc's "passed" in T23 was wrong: it read the event. T24 passed on the testing PC the same day: 1,235 to 1,288 health a second. The version in `neoforge.mods.toml` had been left at 2.68.4 and was raised afterwards (label only). Lesson: a boss test compares health before and after.
 
