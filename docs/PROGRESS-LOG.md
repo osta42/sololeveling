@@ -2,6 +2,9 @@
 
 Newest entry first. One entry per clean-up or milestone: what was true on GitHub at that moment. The running state is in HANDOFF.md; this file is the history.
 
+## 2026-12-25: Quark trimmed
+17 features the pack has twice, never uses or does not need, and the food tooltips, are off. `docs/QUARK.md`. Not run in a game.
+
 ## 2026-12-25: fewer, better enchantments (Solo Leveling 2.70.0)
 Owner: "no overlaps or stupid enchantments just cool ones", then "yes thats perfect" to the list. 75 of about 233 no longer turn up at the table, in trades, loot or smithing; gear that has one keeps it. Installed 13:49, not run in a game. `docs/ENCHANTMENTS.md`.
 
