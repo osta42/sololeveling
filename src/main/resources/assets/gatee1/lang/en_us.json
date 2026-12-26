@@ -1,6 +1,8 @@
 {
-  "gatee1.name": "The Sample Gate",
-  "gatee1.lord": "The Sample Warden",
-  "entity.solo_leveling.ge1_keeper": "Sample Keeper",
-  "entity.solo_leveling.ge1_warden": "The Sample Warden"
+  "gatee1.name": "The Last Lamp",
+  "gatee1.lord": "Wick, the Lampkeeper",
+  "gatee1.fog": "Your blade finds only fog.",
+  "entity.solo_leveling.ge1_deckhand": "Deckhand",
+  "entity.solo_leveling.ge1_rower": "Rower",
+  "entity.solo_leveling.ge1_wick": "Wick, the Lampkeeper"
 }
