@@ -217,12 +217,12 @@
 <text x="1256.2" y="635.3" font-family="Segoe UI" font-size="12" fill="#fff" text-anchor="middle" font-weight="700">R</text>
 <circle cx="1087.0" cy="677.8" r="10" fill="#e0283c" stroke="#fff" stroke-width="1.6"/>
 <text x="1087.0" y="682.3" font-family="Segoe UI" font-size="12" fill="#fff" text-anchor="middle" font-weight="700">R</text>
-<circle cx="1162.2" cy="687.2" r="10" fill="#e0283c" stroke="#fff" stroke-width="1.6"/>
-<text x="1162.2" y="691.7" font-family="Segoe UI" font-size="12" fill="#fff" text-anchor="middle" font-weight="700">B</text>
-<circle cx="1350.2" cy="734.2" r="10" fill="#e0283c" stroke="#fff" stroke-width="1.6"/>
-<text x="1350.2" y="738.7" font-family="Segoe UI" font-size="12" fill="#fff" text-anchor="middle" font-weight="700">B</text>
 <circle cx="1500.6" cy="687.2" r="10" fill="#e0283c" stroke="#fff" stroke-width="1.6"/>
 <text x="1500.6" y="691.7" font-family="Segoe UI" font-size="12" fill="#fff" text-anchor="middle" font-weight="700">B</text>
+<circle cx="1350.2" cy="734.2" r="10" fill="#e0283c" stroke="#fff" stroke-width="1.6"/>
+<text x="1350.2" y="738.7" font-family="Segoe UI" font-size="12" fill="#fff" text-anchor="middle" font-weight="700">B</text>
+<circle cx="1162.2" cy="687.2" r="10" fill="#e0283c" stroke="#fff" stroke-width="1.6"/>
+<text x="1162.2" y="691.7" font-family="Segoe UI" font-size="12" fill="#fff" text-anchor="middle" font-weight="700">B</text>
 <circle cx="1364.3" cy="616.7" r="10" fill="#e0283c" stroke="#fff" stroke-width="1.6"/>
 <text x="1364.3" y="621.2" font-family="Segoe UI" font-size="12" fill="#fff" text-anchor="middle" font-weight="700">B</text>
 <rect x="1262.0" y="805.8" width="26" height="26" fill="#f3c14b" stroke="#fff"/>
@@ -337,8 +337,8 @@
 <text x="1626.0" y="1408.0" font-family="Segoe UI" font-size="12" fill="#a7a4b4" text-anchor="start" >2</text>
 <text x="1626.0" y="1434.0" font-family="Segoe UI" font-size="12" fill="#a7a4b4" text-anchor="start" >0</text>
 <text x="1626.0" y="1512.0" font-family="Segoe UI" font-size="12" fill="#a7a4b4" text-anchor="start" >-6</text>
-<text x="60.0" y="1550.0" font-family="Segoe UI" font-size="13" fill="#a7a4b4" text-anchor="start" >North</text>
-<text x="1620.0" y="1550.0" font-family="Segoe UI" font-size="13" fill="#a7a4b4" text-anchor="end" >South</text>
+<text x="68.0" y="1526.0" font-family="Segoe UI" font-size="13" fill="#3a2a18" text-anchor="start" >North</text>
+<text x="1612.0" y="1526.0" font-family="Segoe UI" font-size="13" fill="#3a2a18" text-anchor="end" >South</text>
 <rect x="60" y="1559.0" width="1560" height="325.0" fill="url(#s)"/><clipPath id="z1780"><rect x="60" y="1559.0" width="1560" height="325.0"/></clipPath><g clip-path="url(#z1780)">
 <rect x="34.0" y="1858.0" width="1612.0" height="26.0" fill="#b49870" />
 <rect x="34.0" y="1793.0" width="221.0" height="65.0" fill="#cdb98e" />
@@ -367,8 +367,8 @@
 <text x="1626.0" y="1758.0" font-family="Segoe UI" font-size="12" fill="#a7a4b4" text-anchor="start" >2</text>
 <text x="1626.0" y="1784.0" font-family="Segoe UI" font-size="12" fill="#a7a4b4" text-anchor="start" >0</text>
 <text x="1626.0" y="1862.0" font-family="Segoe UI" font-size="12" fill="#a7a4b4" text-anchor="start" >-6</text>
-<text x="60.0" y="1900.0" font-family="Segoe UI" font-size="13" fill="#a7a4b4" text-anchor="start" >North</text>
-<text x="1620.0" y="1900.0" font-family="Segoe UI" font-size="13" fill="#a7a4b4" text-anchor="end" >South</text>
+<text x="68.0" y="1876.0" font-family="Segoe UI" font-size="13" fill="#3a2a18" text-anchor="start" >North</text>
+<text x="1612.0" y="1876.0" font-family="Segoe UI" font-size="13" fill="#3a2a18" text-anchor="end" >South</text>
 <text x="60.0" y="1910.0" font-family="Georgia" font-size="22" fill="#ece9f4" text-anchor="start" >How each attack lies on the ground, on a 5-block grid</text>
 <rect x="60" y="1924" width="184" height="112" fill="#dcc89c"/>
 <line x1="92.0" y1="1924" x2="92.0" y2="2036" stroke="#b9a578"/>
