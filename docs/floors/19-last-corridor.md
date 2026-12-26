@@ -287,3 +287,30 @@ On floor 1 the board went from the hunter's number to his. Here it goes from his
 12. **Something from every floor drifts past.** 17 and 18 are only "an empty plinth" and "an empty dome", since their plans were not finished.
 13. **Floor 20's sky is shown here already.** The other way: keep it black until the king tears the cathedral.
 14. **No music and no words** from the System, not even at the bell.
+
+## 12. Mob overhaul (2026-12-25)
+Built for 2.76.0 on the shared base. **Compiled, never run**: nothing here has been seen in the game. Where a number below differs from section 6, this one counts. Damage is a share of the creature's usual blow.
+
+**Shared by all four.** Throws go through `Fight.throwBack`, at the usual distance for their size, but no farther than there is ground, and at a third of it on a ribbon. White areas are a third wider, with 60% at the edge and a splash of 25%. Nobody walks straight on all the time: between blows they circle, facing the hunter, over whole ground only and never on a ribbon.
+
+| Creature | New attack | New movement |
+|---|---|---|
+| Visitor | **Delayed thrust**: the cane is drawn back, starts, stops, and comes 14 ticks after the lie. Amber line of 4.4, 22 ticks. 1.1 and Bleed. Can be parried | After a cane blow that was not parried, or when struck close by, it gives ground 4 blocks and then steps across, also under a lamp. Only one at a time presses the same hunter; the others circle at 4 to 6 and throw flowers |
+| Feeder | **Drip**: a tube shot out flat, amber line up to 10, 22 ticks, 0.5. In whoever it stays, for 3 seconds: slowed, 0.15 every 12 ticks, and the Feeder heals 2% each time. A full drip mends one broken bottle. Ends by a parry (a bottle breaks), any hunter's blow on it, or more than 12 blocks between | Kicks off and rolls back 6 blocks when somebody is nearer than 4.5, and leaves a wet spot. Otherwise circles at 8 to 12. Still never more than 12 from its bed |
+| Bearer | **Picks up and carries off**: the old Take up now holds (0.8). He turns away from the rest of the party, runs up to 11 blocks, and throws at 2 seconds (0.5, and 0.6 for whoever is hit). Alone, he runs north, as in the story | **Charge** from 5.5 to 12 blocks: shoulder down, amber beam, 24 ticks, 0.9; whoever he hits is picked up. He runs over others with somebody in his arms (1.0). A parry stops either run and leaves him open for 2 seconds |
+| The Shade | **From two sides**: his second half stands up across from him, and both cut in the same tick, 0.8 each. Amber half ring in front, white behind. Parry him and the other half tears before it strikes; or step out sideways | **Behind whoever stands back** (more than 8 blocks): falls flat, closes like water, and grows out of the floor 2.8 behind them. Heard at once, amber beam, 22 ticks, 1.2 and Unmoored. Circles between blows |
+
+**Blows brought down,** since the base rose: Set down 2.0 to 1.5, Strap 1.6 to 1.2, Cleave 2.2 to 1.6, Sweep 1.6 to 1.1, Lunge 1.8 to 1.3, Laid down 1.4 to 1.3, Drops 1.2 to 0.8, Step across 1.3 to 1.2.
+
+**Choices.**
+1. The Visitor's arm lies; the line on the floor does not. Whoever watches the floor is never cheated.
+2. The Drip is no grab: one can walk and fight on it. Any blow of anyone tears it out.
+3. Drops lie 2.3 apart instead of 1.75, because each is wider now.
+4. The run with somebody never crosses a ribbon or an edge, so it can be short on the turned ward.
+5. The throw ends where there is ground; toward a friend it may cross a gap, and lands at the friend's feet.
+6. The Shade comes up behind people on the last floor only. At the desk one is out of his reach.
+7. The second half cannot be struck: it is there for two seconds.
+8. The Shade also does this to a lone hunter who keeps more than 8 blocks off.
+
+**To look at first when playing:** whether hunters in the dark (slow fall) are thrown too far; the tube between Feeder and hunter; whether the held hunter sits in the Bearer's arms while he runs; the Shade's second half.
+New pictures for the batch: `visitor-thrust`, `feeder-drip`, `bearer-lowers`, `shade-two-sides`, `shade-behind`.

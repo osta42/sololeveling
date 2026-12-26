@@ -33,7 +33,8 @@ final class Floor19Shapes {
          case "visitor" -> visitor(s);
          case "feeder" -> feeder(s);
          case "bearer" -> bearer(s);
-         case "shade" -> shade(s);
+         case "shade", "twin" -> shade(s);
+         case "hose" -> tether(s);
          case "runners" -> runners(s);
          case "home" -> home(s);
          case "arc" -> arc(s);
@@ -624,6 +625,27 @@ final class Floor19Shapes {
          double a = Math.PI * 2 * i / 9, c = Math.cos(a), q = Math.sin(a);
          s.shard(v(c * 5, .4, q * 5), v(c * 9, 6 + 3 * (i % 2), q * 9), 1.4, DRIP);
       }
+   }
+
+   /** The Feeder's tube in somebody: one block long towards them, from its bottles down to their chest; the art draws it out. */
+   private static void tether(SculptProps s) {
+      s.bone("hose", "root", v(0, 32, 0));
+      double[] last = v(0, 32, 0);
+      for (int i = 1; i <= 10; i++) {
+         double k = i / 10.0, sag = 9 * k * (1 - k) * 4;
+         double[] to = v(0, 32 - 14 * k - sag * .5, 16 * k);
+         s.bar(last, to, v(1, 0, 0), 1.3, 1.1, i % 5 == 0 ? BRASS : DRIP);
+         last = to;
+      }
+      // what it drinks, on its way back up
+      for (int i = 0; i < 4; i++) {
+         s.bone("gulp" + i, "root", v(0, 0, 0));
+         s.disc(v(0, 0, 0), v(0, 0, 1), 1.5, 2.2, 6, DRIP);
+         s.disc(v(0, .9, 0), v(0, 1, 0), .8, .6, 4, STAR);
+      }
+      s.bone("needle", "root", v(0, 0, 0));
+      s.disc(v(0, 0, -.6), v(0, 0, 1), 1.4, 1.2, 6, BRASS);
+      s.limb(v(0, 0, 0), v(0, 0, 3.4), .6, STEEL);
    }
 
    private static void wet(SculptProps s) {
