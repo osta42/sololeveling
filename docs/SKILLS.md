@@ -114,6 +114,40 @@ The Veil and Echo Edge still answer a spell as they did.
 **Outside 5,000 to 10,000, left for the owner to tune:** much above it Blizzard 17,072, Holy Beam 15,833, Immolation 15,209, Fire Storm 14,928, Penance 13,485; a hair above it Fire Breath 10,353, Skybreak 10,090. Below it Arcane Barrage 4,449, Frost Elemental 2,245 (its summon hits seldom), Judgement 118 (a blow with the weapon in hand, not magic; no fault of the Mage). To change one spell, set its line in `MageNumbers.LANDED`: half the number makes it twice as strong. `SHORT` and `LONG` there move all cooldown spells.
 **Not checked:** the Mage in the whole pack, with shaders, or in real play; that is the owner's to feel.
 
+## The Support Mage (built and tested 2026-12-26, not installed)
+
+Owner: "let's have an attack mage and support mage that can give buffs and shield and healing. While the attack mage is obv attacking", then "Agreed, I like it. Build it". The two paths are the owner's; the numbers and names are a builder's picks, all in `MageNumbers`. The code is `Support.java`. Apples stay as they are (owner: "Nah leave the apples").
+
+**Choosing:** two cards on the Job page of a Mage. A new or existing Mage is an Attack Mage until they choose. It can be changed any time after 10 seconds without a blow given or taken. Each path keeps its own skill slots.
+**Both paths:** Arcane Lance, Rimebind, Mana Shell, every staff spell, 20% less health, 25% more from blows up close.
+**Attack Mage:** as before (element marks, Overchannel, Ember Field, Last Word), but its healing spells do half of what they did, so that healing is the support's.
+**Support Mage:** half of all damage, no element marks.
+
+| Skill | Level | Mana (Mage) | Cooldown | What it does (L is the skill's level; shares are of the target's full health) |
+|---|---|---|---|---|
+| Mending Light | job | 32 | 6 s | Heals one friend 18% + 1.2% x L |
+| Warding Shell | job | 36 | 15 s | Shield of 25% + 1.5% x L on one friend for 12 s |
+| Battle Hymn | job | 16 | 2 s | Party within 24 blocks, for as long as the support lives: 10% + 1% x L more damage, or as much less taken, or quicker blows, shots and spells. One at a time; each cast goes on to the next |
+| Clear Waters | 60 | 40 | 20 s | Takes wounds, harmful effects, fire and frost off the party within 16 blocks; heals 5% + 0.5% x L |
+| Aureole | 70 | 64 | 30 s | Shield of 12% + 0.8% x L on the party within 16 blocks for 10 s |
+| None Shall Fall | 100 | 120 | 180 s | Heals the party within 24 blocks 30% + 2% x L; for 5 s + 0.3 s x L no blow takes them below 1 health |
+
+- **Whom a skill for one friend goes to:** the hunter looked at, anywhere from feet to face (in the party or not); else the most hurt of the party in sight; sneaking, oneself.
+- **Paladins' healing spells** in a support's hands: Heal 15%, Flash Heal 35%, Circle of Healing 20%, Holy Shock 12%, Lightwell 5% a time; never less than the spell itself gives.
+- **Staff, runes and Intelligence** make a share x0.5 (no power) to x1.75; x1 at 122 power.
+- **Oneself:** half of every heal and shield.
+- **Healed too much:** half of the rest becomes a shield for 8 s, a tenth of full health at most.
+- **No adding up:** the bigger shield stands; two hymns of one kind count once, two different ones both work.
+- **Learning:** healing and shielding train the staff. Level XP comes from the party's kills, which are split evenly already; a support without a party gets none for healing.
+
+**Tested 2026-12-26:** self-test 951 passed, 0 failed; two connected players 49 passed, 0 failed (`bash tools/party-trial.sh support`); every picture looked at; the damage spells do what they did. Found and mended: a friend within about 4 blocks who was looked at in the face was not the one meant.
+
+**Tested in the whole pack 2026-12-26** (without shaders; the owner: "nah dont worry about shaders just core functions is enough"; Silent Gear Expansion 2.8.1): a Mage saved by 2.76.0 keeps level, skills and slots; both cards work; all six skills reach a friend. The spell Heal on a friend with 330 health: Attack Mage 30.5, support 61, with a holy rune in the staff 61, with four more on the armour 152.6 (the rune in the staff alone adds nothing). The owner: "i think the healing is pervectly fine too": **not to be tuned.**
+- **A fight on floor 10** with a melee friend (115,110 health, won in 35 s): the boss dealt the friend 898 in 5 blows, the support gave back 572 (64%): None Shall Fall 106, Mending Light 127, Warding Shell 175, Aureole 42, the staff's Heal 122.
+- **A blow the Mana Shell did not pay for** was a dodged one: 88 Agility gives 22% (`spell_engine:evasion_chance`). Of 200 blows 149 landed, and the shell paid for 149.
+- **Mended:** the Attack Mage's card named Overchannel twice.
+- **Not checked:** shaders; two real players in the whole pack (the friend was a stand-in); a person playing it.
+
 ## The six skills that already existed (levels 5 to 30)
 
 | Skill | Source | Unlock | Mana | Cooldown | Effect |

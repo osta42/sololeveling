@@ -200,7 +200,7 @@ public final class Mage {
          return;
       }
       long now = player.level().getGameTime();
-      if (now >= Sys.data(player).time(OVER_UNTIL) || !is(player) || !player.isAlive()) {
+      if (now >= Sys.data(player).time(OVER_UNTIL) || !is(player) || Support.is(Sys.data(player)) || !player.isAlive()) {
          endOverchannel(player);
          Skills.sound(player, SoundEvents.BEACON_DEACTIVATE, 0.7F, 1.6F);
       } else if (now % 3 == 0) {
@@ -274,7 +274,7 @@ public final class Mage {
       Spells.Strike strike = Spells.now();
       LivingEntity target = event.getEntity();
       if (strike == null || strike.spell() == null || !strike.spell().active() || !strike.spell().element().marks() || event.getNewDamage() <= 0.0F
-         || target instanceof Player || !(event.getSource().getEntity() instanceof ServerPlayer player) || !is(player)) {
+         || target instanceof Player || !(event.getSource().getEntity() instanceof ServerPlayer player) || !is(player) || Support.is(Sys.data(player))) {
          return;
       }
       landed(player, target, strike.spell(), strike.cast(), event.getNewDamage());
@@ -402,7 +402,7 @@ public final class Mage {
    }
 
    /** A line of light from one point to another. */
-   private static void thread(ServerLevel world, Vec3 from, Vec3 to, int colour, double step) {
+   static void thread(ServerLevel world, Vec3 from, Vec3 to, int colour, double step) {
       double length = from.distanceTo(to);
       for (double d = 0.0; d <= length; d += step) {
          Vec3 p = from.lerp(to, length < 0.01 ? 0.0 : d / length);

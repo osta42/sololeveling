@@ -130,4 +130,69 @@ public final class MageNumbers {
 
    /** The most of a creature's posture one cast takes: a spell with a cooldown, and one without (or a staff's bolt). */
    public static final float POSTURE = 0.2F, POSTURE_QUICK = 0.1F;
+
+   // ---------------------------------------------------------------- the support's path (owner, 2026-12-26: "an attack mage and support mage"; the numbers are a builder's picks)
+
+   /** What a Support Mage's own damage is multiplied by, all of it. */
+   public static final float SUPPORT_DAMAGE = 0.5F;
+   /** Ticks without a blow given or taken before the path can be changed. */
+   public static final int PATH_CALM = 200;
+   /** How far one friend is helped, a hymn is heard and none shall fall; and how far the skills for the whole party reach. */
+   public static final double HELP_RANGE = 24.0, PARTY_RANGE = 16.0;
+   /** How near the crosshair a friend must be: the cosine of about 9 degrees. */
+   public static final double HELP_AIM = 0.988;
+
+   /** Healing or shielding oneself. */
+   public static final float HEAL_SELF = 0.5F;
+   /** What an Attack Mage's healing spells do of what they did. */
+   public static final float ATTACK_HEALS = 0.5F;
+   /** The healing power for which the shares below stand: a strong holy staff and 100 Intelligence. None gives half. */
+   public static final float HEAL_POWER = 122.0F;
+   /** The most power, runes and a critical heal make of a share. */
+   public static final float HEAL_MOST = 1.75F;
+   /** The share of the target's full health a support's spell gives back. One not named here: 0.3 times its coefficient. */
+   public static final Map<String, Float> HEAL_SHARE = Map.of(
+      "paladins:heal", 0.15F,
+      "paladins:flash_heal", 0.35F,
+      "paladins:holy_shock", 0.12F,
+      "paladins:circle_of_healing", 0.20F,
+      "paladins:lightwell_heal", 0.05F);
+   /** This share of what was healed too much becomes a shield, up to this share of full health. */
+   public static final float OVERHEAL = 0.5F, OVERHEAL_MOST = 0.1F;
+   public static final int OVERHEAL_TICKS = 160;
+   /** Staff mastery for a point healed or shielded, before the cap of a single lesson. */
+   public static final float HEAL_TEACHES = 1.0F;
+
+   // shares of the target's full health at skill level L
+   public static float mending(int level) {
+      return 0.18F + 0.012F * level;
+   }
+
+   public static float warding(int level) {
+      return 0.25F + 0.015F * level;
+   }
+
+   public static float aureole(int level) {
+      return 0.12F + 0.008F * level;
+   }
+
+   public static float clear(int level) {
+      return 0.05F + 0.005F * level;
+   }
+
+   public static float unbrokenHeal(int level) {
+      return 0.3F + 0.02F * level;
+   }
+
+   public static final int WARDING_TICKS = 240, AUREOLE_TICKS = 200;
+
+   /** None Shall Fall: 8 seconds at skill level 10. */
+   public static int unbrokenTicks(int level) {
+      return 100 + 6 * level;
+   }
+
+   /** What a hymn gives: a fifth at skill level 10. */
+   public static float hymn(int level) {
+      return 0.1F + 0.01F * level;
+   }
 }

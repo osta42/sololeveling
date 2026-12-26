@@ -55,6 +55,9 @@ public final class Actions {
    /** The party's floor menu did not open: the hunter has another screen open. */
    public static final int SPIRE_BUSY = 63;
 
+   /** a = a Mage's path: 0 attack, 1 support. (70: kept clear of numbers other branches may take.) */
+   public static final int MAGE_PATH = 70;
+
    private Actions() {
    }
 
@@ -76,6 +79,7 @@ public final class Actions {
                Jobs.beginTrial(player, jobs[a]);
             }
          }
+         case MAGE_PATH -> Support.choose(player, a);
          case DODGE -> Combat.dodge(player, Math.floorMod(a, 360));
          case PARRY -> Combat.parry(player);
          case RANK_TRIAL -> Trials.begin(player);

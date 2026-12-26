@@ -109,6 +109,15 @@ public final class MageShots {
             });
          }
       }, 8, 11));
+      this.supports("mending", Skills.Skill.MENDING_LIGHT, 2, 8);
+      this.supports("warding", Skills.Skill.WARDING_SHELL, 2, 8, 30);
+      this.supports("hymn", Skills.Skill.BATTLE_HYMN, 2, 14);
+      this.supports("waters", Skills.Skill.CLEAR_WATERS, 2, 8);
+      this.supports("aureole", Skills.Skill.AUREOLE, 2, 8);
+      this.supports("none-shall-fall", Skills.Skill.NONE_SHALL_FALL, 3, 12, 40);
+      this.page("path-attack", StatusScreen.Page.JOB);
+      this.supportPage("path-support", StatusScreen.Page.JOB);
+      this.supportPage("support-skills", StatusScreen.Page.SKILLS);
       this.page("skills", StatusScreen.Page.SKILLS);
       this.page("mastery", StatusScreen.Page.MASTERY);
    }
@@ -134,6 +143,30 @@ public final class MageShots {
             mc.getSingleplayerServer().execute(() -> MageStage.skill(mc.getSingleplayerServer().getPlayerList().getPlayers().getFirst(), skill));
          }
       }, shots));
+   }
+
+   /** A Support Mage's skill, seen from behind on the caster. */
+   private void supports(String name, Skills.Skill skill, int... shots) {
+      this.views.add(new View(name, true, p -> {
+         MageStage.hunter(p, SKY, "paladins:heal", "paladins:flash_heal", "paladins:circle_of_healing");
+         MageStage.support(p);
+      }, t -> {
+         Minecraft mc = Minecraft.getInstance();
+         if (t == 0) {
+            mc.getSingleplayerServer().execute(() -> MageStage.skill(mc.getSingleplayerServer().getPlayerList().getPlayers().getFirst(), skill));
+         }
+      }, shots));
+   }
+
+   private void supportPage(String name, StatusScreen.Page page) {
+      this.views.add(new View(name, false, p -> {
+         MageStage.hunter(p, SKY, "paladins:heal");
+         MageStage.support(p);
+      }, t -> {
+         if (t == 0) {
+            Minecraft.getInstance().setScreen(new StatusScreen(page));
+         }
+      }, 20));
    }
 
    private void page(String name, StatusScreen.Page page) {

@@ -56,7 +56,7 @@ public final class Fx {
    /** Ultimates and boss skills: a wider, slower rune circle. */
    static boolean grand(Skills.Skill skill) {
       return switch (skill) {
-         case ZENITH, SEVERANCE, GRAVEWELL, BREAKING_ROAR, ECHO_EDGE, UNDYING_EMBER, CINDERFALL, OVERCHANNEL, EMBER_FIELD, LAST_WORD -> true;
+         case ZENITH, SEVERANCE, GRAVEWELL, BREAKING_ROAR, ECHO_EDGE, UNDYING_EMBER, CINDERFALL, OVERCHANNEL, EMBER_FIELD, LAST_WORD, AUREOLE, NONE_SHALL_FALL -> true;
          default -> false;
       };
    }

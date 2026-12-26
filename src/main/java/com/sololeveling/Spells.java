@@ -138,6 +138,8 @@ public final class Spells {
    /** When each hunter last cast anything. */
    private static final Map<UUID, Long> LAST = new HashMap<>();
    private static Strike now;
+   /** What a spell that heals makes of its caster's power, once. */
+   private static Map<String, Float> heals = Map.of();
    /** What each spell costs, sent by the server: a client does not read the spells' files. */
    private static Map<String, Integer> costs = Map.of();
    private static long toldAt;
@@ -223,6 +225,22 @@ public final class Spells {
       }
    }
 
+   /** A spell heals: a Support Mage's by a share of the target's health, an Attack Mage's by half of what it did. */
+   public static void heal(LivingEntity target, float amount, Operation<Void> heal, LivingEntity caster, Holder<?> holder) {
+      ServerPlayer healer = caster instanceof ServerPlayer player ? player : caster instanceof OwnableEntity summon && summon.getOwner() instanceof ServerPlayer owner ? owner : null;
+      if (healer == null || !(target instanceof ServerPlayer friend) || Jobs.of(Sys.data(healer)) != Jobs.Job.MAGE) {
+         heal.call(target, amount);
+         return;
+      }
+      String id = holder.unwrapKey().map(key -> key.location().toString()).orElse("");
+      float given = Support.spellHeal(healer, friend, id, amount, heals.getOrDefault(id, 0.0F));
+      if (Support.is(Sys.data(healer))) {
+         Support.mend(healer, friend, given, x -> heal.call(target, x));
+      } else {
+         heal.call(target, given);
+      }
+   }
+
    // ---------------------------------------------------------------- the table
 
    static void onReload(AddReloadListenerEvent event) {
@@ -252,6 +270,7 @@ public final class Spells {
    static void load(Map<String, JsonObject> files) {
       Map<String, Spell> spells = new HashMap<>();
       Map<String, String> summons = new HashMap<>();
+      Map<String, Float> healing = new HashMap<>();
       java.util.Set<String> around = new java.util.HashSet<>();
       files.forEach((id, file) -> {
          try {
@@ -260,6 +279,10 @@ public final class Spells {
                around.add(id);
             }
             for (JsonElement impact : list(file, "impacts")) {
+               JsonObject action = child(impact.getAsJsonObject(), "action");
+               if (GsonHelper.getAsString(action, "type", "").equals("HEAL")) {
+                  healing.merge(id, GsonHelper.getAsFloat(child(action, "heal"), "spell_power_coefficient", 1.0F), Float::sum);
+               }
                JsonObject summon = child(child(impact.getAsJsonObject(), "action"), "summon");
                if (summon.has("entity_type_id")) {
                   summons.put(GsonHelper.getAsString(summon, "entity_type_id"), id);
@@ -272,6 +295,7 @@ public final class Spells {
       table = Map.copyOf(spells);
       areas = java.util.Set.copyOf(around);
       summoners = Map.copyOf(summons);
+      heals = Map.copyOf(healing);
    }
 
    private static JsonObject child(JsonObject from, String name) {

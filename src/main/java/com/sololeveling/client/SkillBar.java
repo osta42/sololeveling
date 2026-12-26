@@ -86,6 +86,7 @@ final class SkillBar {
       float maxMana = Sys.maxMana(data);
       Ui.bar(g, x0 - TAG - GAP, y0 - 8, w + TAG + GAP, 5, data.mana / maxMana, 0xFF6BA8FF, 0xFF2040B0);
       tag(g, font, x0 - TAG - GAP, y0, set, swap);
+      blessings(g, font, data, mc.level.getGameTime(), g.guiWidth() - 8, y0 - 8 - 14);
       long time = mc.level.getGameTime();
       for (int i = 0; i < Skills.BAR; i++) {
          int x = x0 + i * (SLOT + GAP);
@@ -103,6 +104,32 @@ final class SkillBar {
             label = label.substring(0, Math.min(3, label.length()));
          }
          g.drawString(font, label, x + (SLOT - font.width(label)) / 2 + 1, y0 + SLOT + 2, skill == null ? Ui.FAINT : Ui.DIM, true);
+      }
+   }
+
+   /** What a Support Mage has put on the hunter, right to left above the mana: the hymns heard, and the seconds in which none shall fall. */
+   private static void blessings(GuiGraphics g, Font font, PlayerData data, long time, int right, int y) {
+      long left = com.sololeveling.Support.unbrokenLeft(data, time);
+      if (left > 0L) {
+         String seconds = Long.toString((left + 19L) / 20L);
+         int w = font.width(seconds) + 7;
+         int color = Skills.Skill.NONE_SHALL_FALL.color;
+         g.fillGradient(right - w, y, right, y + 11, Ui.alpha(color, 0x60), Ui.alpha(color, 0x20));
+         g.renderOutline(right - w, y, w, 11, color);
+         g.drawString(font, seconds, right - w + 4, y + 2, Ui.TEXT, true);
+         right -= w + 3;
+      }
+      com.sololeveling.Support.Hymn[] all = com.sololeveling.Support.Hymn.values();
+      for (int i = all.length - 1; i >= 0; i--) {
+         if (!com.sololeveling.Support.hears(data, all[i])) {
+            continue;
+         }
+         int color = all[i].color;
+         g.fillGradient(right - 11, y, right, y + 11, 0xC00A1C36, 0xC0030A16);
+         g.fill(right - 10, y + 1, right - 1, y + 10, Ui.alpha(color, 0x30));
+         g.renderOutline(right - 11, y, 11, 11, color);
+         Icons.draw(g, i == 0 ? Icons.HYMN_MIGHT : i == 1 ? Icons.HYMN_GUARD : Icons.HYMN_HASTE, right - 9, y + 2, color);
+         right -= 14;
       }
    }
 

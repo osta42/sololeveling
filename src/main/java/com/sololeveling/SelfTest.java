@@ -953,9 +953,11 @@ public final class SelfTest {
       boolean jobsHaveSkills = true;
       for (Jobs.Job job : Jobs.Job.values()) {
          long count = java.util.Arrays.stream(all).filter(s -> s.source == Skills.Source.JOB && s.job == job).count();
-         jobsHaveSkills &= job == Jobs.Job.NONE ? count == 0 : count >= 2 && count <= (job == Jobs.Job.MAGE ? 5 : 3);
+         jobsHaveSkills &= job == Jobs.Job.NONE ? count == 0 : count >= 2 && count <= (job == Jobs.Job.MAGE ? 11 : 3);
       }
-      this.check("every job has two or three skills of its own, the Mage five", jobsHaveSkills);
+      java.util.function.IntFunction<Long> onPath = path -> java.util.Arrays.stream(all).filter(s -> s.source == Skills.Source.JOB && s.job == Jobs.Job.MAGE && Support.pathOf(s) == path).count();
+      this.check("every job has two or three skills of its own; the Mage two for both paths, three for the attacker and six for the support", jobsHaveSkills
+         && onPath.apply(-1) == 2 && onPath.apply(0) == 3 && onPath.apply(1) == 6);
       this.check("four boss skills", java.util.Arrays.stream(all).filter(s -> s.source == Skills.Source.BOSS).count() == 4);
       Sys.setLevel(player, 39);
       this.check("level 39: no Riftstep", !Skills.unlocked(data, Skills.Skill.RIFTSTEP) && !Skills.cast(player, Skills.Skill.RIFTSTEP));
@@ -2860,7 +2862,7 @@ int levelWas = data.level;
       data.extra = new net.minecraft.nbt.CompoundTag();
    }
 
-   private static FakePlayer hunter(ServerLevel level, String name, FakePlayer beside, java.util.Map<java.util.UUID, net.minecraft.server.level.ServerPlayer> all) {
+   static FakePlayer hunter(ServerLevel level, String name, FakePlayer beside, java.util.Map<java.util.UUID, net.minecraft.server.level.ServerPlayer> all) {
       FakePlayer hunter = FakePlayerFactory.get(level, new com.mojang.authlib.GameProfile(java.util.UUID.nameUUIDFromBytes(("sl-test-" + name).getBytes()), name));
       hunter.setData(SoloLeveling.DATA, new PlayerData());
       hunter.setPos(beside.getX() + 2.0, beside.getY(), beside.getZ());

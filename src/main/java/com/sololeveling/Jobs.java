@@ -207,6 +207,9 @@ public final class Jobs {
       if (job != Job.NONE) {
          PacketDistributor.sendToPlayer(player, new Net.SystemMessage(Net.SystemMessage.JOB, job.ordinal(), 0));
          Fx.ascend(player, job.color & 0xFFFFFF, Fx.Rise.JOB);
+         if (job == Job.MAGE) {
+            player.sendSystemMessage(net.minecraft.network.chat.Component.translatable("path.solo_leveling.open").withStyle(net.minecraft.ChatFormatting.AQUA));
+         }
       }
       // the job's own skills open with it (and another job's close)
       // a hunter who comes back to a job finds its skills in the free slots again
@@ -308,6 +311,11 @@ public final class Jobs {
       return Style.MELEE;
    }
 
+   /** Whether a Mage's magic did this: a spell, their staff or one of their skills, on either path. A sword in a Mage's hand is not. */
+   static boolean mageDamage(DamageSource source) {
+      return source.getEntity() instanceof ServerPlayer player && of(Sys.data(player)) == Job.MAGE && (Mastery.skillDamage || style(player, source) == Style.MAGIC);
+   }
+
    private static boolean bow(Mastery.Weapon weapon) {
       return weapon == Mastery.Weapon.BOW || weapon == Mastery.Weapon.CROSSBOW;
    }
@@ -366,6 +374,9 @@ public final class Jobs {
          event.setAmount(event.getAmount() * factor);
       } else if (Mage.overchannels(Skills.striking) && Mage.overchannelled(data)) {
          event.setAmount(event.getAmount() * MageNumbers.OVERCHANNEL_DAMAGE);
+      }
+      if (Support.is(data)) {
+         event.setAmount(event.getAmount() * MageNumbers.SUPPORT_DAMAGE);
       }
       if (job == Job.BERSERKER && source.getDirectEntity() == player) {
          float missing = 1.0F - Math.clamp(player.getHealth() / player.getMaxHealth(), 0.0F, 1.0F);
