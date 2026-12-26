@@ -84,6 +84,12 @@ public final class Mobs {
    public static final double GAP_DAMAGE_MAX = 2.0;
    /** What creatures from level {@link #HARD_FROM} on hit harder by in the open world, camps, dungeons and gates (owner, 2026-12-25). */
    public static final double LAND_DAMAGE = 1.35;
+   /**
+    * On top of all that, every creature with a level hits a hunter this much harder, everywhere (owner, 2026-12-26: "Upgrade the
+    * damage more it's still too low, 20 percent increase across all"). Worked out once, when the blow arrives, so it holds for
+    * blows, arrows, areas, thrown things and wounds alike. The one number to change for all of them.
+    */
+   public static final double HARDER = 1.2;
    private static final ResourceLocation MODIFIER = ResourceLocation.fromNamespaceAndPath(SoloLeveling.MODID, "mob_level");
 
    /** 0 = no level. Saved with the creature and sent to every client that sees it. */
@@ -238,6 +244,14 @@ public final class Mobs {
       return mobLevel <= 0 ? 1.0 : Math.min(GAP_DAMAGE_MAX, 1.0 + GAP_DAMAGE_PER_LEVEL * Math.max(0, mobLevel - hunterLevel));
    }
 
+   /** What this creature's blows on a hunter are multiplied by, whatever the hunter's level. {@link #LAND_DAMAGE} not in the Citadel and the descent, which have numbers of their own. */
+   static double harder(Mob mob) {
+      if (level(mob) <= 0 || spared(mob)) {
+         return 1.0;
+      }
+      return level(mob) >= HARD_FROM && !CitadelSpoils.ours(mob) ? HARDER * LAND_DAMAGE : HARDER;
+   }
+
    /**
     * Levels in a fight: a hunter's blows, bows and skills grow with their level against any creature, and a creature
     * above the hunter's level hits harder. Players against players are left alone.
@@ -250,9 +264,7 @@ public final class Mobs {
          event.setAmount((float)(event.getAmount() * hunterDamage(Sys.data(hunter))));
       } else if (victim instanceof ServerPlayer hunter && source instanceof Mob mob) {
          float blow = Wounds.ticking ? event.getAmount() : CitadelSpoils.blow(mob, event.getSource(), event.getAmount());
-         // everywhere but in the Citadel and the descent, which have numbers of their own
-         double harder = level(mob) >= HARD_FROM && !CitadelSpoils.ours(mob) && !spared(mob) ? LAND_DAMAGE : 1.0;
-         event.setAmount((float)(blow * harder * gapDamage(level(mob), Sys.data(hunter).level)));
+         event.setAmount((float)(blow * harder(mob) * gapDamage(level(mob), Sys.data(hunter).level)));
       }
       if (source != null && !(victim instanceof Player) && level(victim) >= HARD_FROM
          && !event.getSource().is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) {

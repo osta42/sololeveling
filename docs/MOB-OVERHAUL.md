@@ -1,6 +1,6 @@
 # Mob overhaul: harder, more varied, and fair to the whole party
 
-**Status: a plan. Nothing in it is built.** The owner reads it, changes what they like, and says yes first.
+**Status: built as 2.76.0, not installed.**
 
 The owner's words (2026-12-25): "more dps variety for mobs", "better movement variety for mobs", "filter attack varitey by how the mobs functions, so you will have to go thru each mob", "add picking and throwing functions to more mobs where it can make sense". Then: "the mobs and bosses dont do enough with a noitch apple and no armor the first boss did 30dmg, we should not be mopping all the way to floor 10 skyforged gear no refineing with shapr ten and prot ten", "the mobs dont knock back far enough and splash damage and AOE seemed off and underwhelming and the boss hyper focused one player".
 
@@ -34,6 +34,7 @@ Measured against about 370 health and ungraded Skyforged with Protection 10. "La
 
 - **Armour in the Citadel and the descent** stops at most 65% (ungraded to B), 72% (A) and 80% (S). Today it is 70, 80 and 90. Refined gear stays clearly better: the boss's heaviest blow takes 100 from a full S set.
 - **Citadel bosses** get the same boss numbers as floor 10. **Citadel room monsters** get floor 1's.
+- **Everything hits another 20% harder** (owner, 2026-12-26: "Upgrade the damage more it's still too low, 20 percent increase across all"). `Mobs.HARDER`: every creature with a level, from level 1 on, everywhere, on every blow, arrow, area, thrown thing and wound. The table above and the lines below are without it: a floor 1 soldier lands about 40, a floor 10 boss 126 and 210. Not Saint's Dragons.
 - **Open world, camps, dungeons and gates:** a blow does 35% more from level 50 on. Below level 50 nothing changes, so new hunters are not crushed.
 - **More hunters, more health:** 60% more for bosses and 40% more for other descent and Citadel creatures, for each hunter after the first.
 - **Everything has twice the health** (owner, 2026-12-26: "honestly just double the health of EVERYTHING", which replaced "Yes, add 50%" of the same hour). `Mobs.TOUGHER`, for every creature with a level, from level 1 on, and in the written-out numbers of `CitadelSpoils`: floor 1 small 4,100, soldier 6,600, heavy 19,800, leader 26,400; Citadel bosses 42,000 to 50,000; Head Surgeon about 72,000, First Patient about 100,000; an ordinary level 1 zombie 40. The party's share comes on top. A kill pays the XP it paid before (builder's choice: more health should not mean faster levels), and no blow changes. **Saint's Dragons** stay out of the whole overhaul, health and all (owner, same day: "nah ignore saitns dragons"), and so do peaceful animals, which have no level.
