@@ -293,6 +293,13 @@ public final class GateB3Below extends FloorMob {
       if (this.age % 9 == 0) {
          house.ring(this.getX(), this.getZ(), 0.9, GateB3Fight.DARK);
       }
+      if (he.act() == SLEEP || he.act() == WAKE) {
+         // the other one has not stirred yet: it goes round beneath it
+         double a = this.tickCount * 0.02;
+         this.walk(house, new Vec3(he.getX() + Math.cos(a) * 5, 0, he.getZ() + Math.sin(a) * 5), SPEED * 0.5);
+         this.gap = 40;
+         return;
+      }
       ServerPlayer loud = house.heard(this.getX(), this.getZ(), 40);
       Vec3 to = loud != null ? loud.position() : house.lastRing(200);
       if (to == null) {

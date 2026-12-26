@@ -473,7 +473,8 @@ final class GateB3Art extends FloorArt {
       p.turn("hips", 0, turn, 0).turn("cape", bow, 0, 0).turn("armR", armR, 0, 0).turn("armL", armL, 0, 0).turn("rod", rod - armR - bow, 0, 0).turn("hang", -rod, 0, 0);
       p.turn("legR", swing, 0, 0).turn("legL", -swing, 0, 0);
       if (line > 0.02F) {
-         p.hide("hang").size("cast", 1, 1, line).move("barb", 0, 0, 10 * line);
+         // from the tip of the rod down to a hunter's chest, ten blocks from the feet
+         p.hide("hang").turn("cast", 7.5F * line, 0, 0).size("cast", 1, 1, 0.7F * line).move("barb", 0, -0.92F * line * line, 6.95F * line);
       } else {
          p.hide("cast").hide("barb");
       }
@@ -526,7 +527,7 @@ final class GateB3Art extends FloorArt {
          boolean up = half == 1 == dark;
          String n = half == 1 ? "2" : "";
          int m = half == 1 ? -1 : 1;
-         float a = up ? age : age - 9, bow = 2 * sin(a * 0.06F), turn = 5 * sin(a * 0.04F), armR = -22, armL = -10, fore = -26, blade = 34, head = 0, wide = 0;
+         float a = up ? age : age - 9, bow = 2 * sin(a * 0.06F), turn = 5 * sin(a * 0.04F), armR = -22, armL = -10, fore = -26, blade = 20, head = 0, wide = 0;
          switch (act) {
             case FloorMob.SLEEP -> {
                head = 24;
@@ -540,7 +541,7 @@ final class GateB3Art extends FloorArt {
                   turn = -84 * back + 96 * on;
                   armR = -22 - 52 * Math.max(back, on);
                   fore = -26 * (1 - Math.max(back, on));
-                  blade = 34 - 30 * Math.max(back, on);
+                  blade = 20 - 30 * Math.max(back, on);
                   wide = 26 * back;
                   bow = 10 * on;
                }
@@ -550,7 +551,7 @@ final class GateB3Art extends FloorArt {
                armR = -22 - 134 * k;
                armL = -10 - 140 * k;
                fore = -26 + 16 * k;
-               blade = 34 - 124 * k;
+               blade = 20 - 110 * k;
             }
             case GateB3Folk.Two.THREE -> {
                if (up) {
@@ -559,11 +560,11 @@ final class GateB3Art extends FloorArt {
                   armR = -22 - 40 * k;
                   head = 30 * k;
                   bow = 12 * k;
-                  blade = 34 + 40 * k;
+                  blade = 20 + 40 * k;
                } else {
                   float k = Math.max(hold(t, 20, 24, 25, 28), Math.max(hold(t, 25, 29, 30, 33), hold(t, 30, 34, 36, 44)));
                   armR = -160 * k - 22;
-                  blade = 34 - 124 * k;
+                  blade = 20 - 110 * k;
                }
             }
             case FloorMob.REEL, GateB3Creature.OPEN -> {

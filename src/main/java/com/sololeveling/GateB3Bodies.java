@@ -259,10 +259,10 @@ final class GateB3Bodies {
       s.limb(v(-7.2, 17.2, 52), v(-7.2, 1, 52), .4, LINE);
       hook(s, -7.2, -2, 52);
       // the line as it flies: ten blocks, its art draws it as long as it is
-      s.bone("cast", "root", v(0, 15, 14));
-      s.limb(v(0, 15, 14), v(0, 15, 174), .7, LINE);
-      s.bone("barb", "root", v(0, 15, 14));
-      hook(s, 0, 14.5, 14);
+      s.bone("cast", "root", v(-5, 31, 48));
+      s.limb(v(-5, 31, 48), v(-5, 31, 208), .7, LINE);
+      s.bone("barb", "root", v(-5, 31, 48));
+      hook(s, -5, 30.5, 48);
    }
 
    private static void hook(SculptProps s, double x, double y, double z) {
