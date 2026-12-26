@@ -124,7 +124,28 @@ public final class Skills {
       /** Mage: the ground burns, and sets off the marks of what stands on it. */
       EMBER_FIELD(Jobs.Job.MAGE, 70, 70, 600, 0xFFFF8A3C),
       /** Mage: all the mana there is, on one creature. */
-      LAST_WORD(Jobs.Job.MAGE, 100, 0, 2400, 0xFFFFF4D8);
+      LAST_WORD(Jobs.Job.MAGE, 100, 0, 2400, 0xFFFFF4D8),
+
+      // ---- the Guardian's, the Berserker's and the Blade Dancer's later skills (2026-12-26, docs/CLASSES.md). When the Support
+      // ---- Mage's branch comes in, its six stand between Last Word and these: skills are saved by their place in this list
+      /** Guardian: a blow with shield and shoulder that breaks everything in front. */
+      GATEBREAKER(Jobs.Job.GUARDIAN, 55, 30, 240, 0xFFFFC24A),
+      /** Guardian: ground that heals the party and burns its foes. */
+      SANCTUM(Jobs.Job.GUARDIAN, 70, 50, 800, 0xFFFFF3C4),
+      /** Guardian: the party's wounds are held off, and go back in one burst. */
+      OATHWALL(Jobs.Job.GUARDIAN, 100, 70, 3000, 0xFFFFDC7A),
+      /** Berserker: a charge that carries off what is in its way. */
+      WARPATH(Jobs.Job.BERSERKER, 55, 35, 360, 0xFFFF7040),
+      /** Berserker: three sweeps, each wider, that heal. */
+      RED_HARVEST(Jobs.Job.BERSERKER, 70, 45, 560, 0xFFE8344C),
+      /** Berserker: for a while no blow takes the last of the health, and Fury stays full. */
+      UNBOWED(Jobs.Job.BERSERKER, 100, 60, 3000, 0xFFFF3030),
+      /** Blade Dancer: free dodges that cut what they pass. */
+      SLIPSTREAM(Jobs.Job.BLADE_DANCER, 55, 30, 600, 0xFF8CF5E4),
+      /** Blade Dancer: blades whirling round the dancer. */
+      RAZOR_WALTZ(Jobs.Job.BLADE_DANCER, 70, 45, 520, 0xFFA8DCFF),
+      /** Blade Dancer: a storm of cuts on one creature, for all the Flow there is. */
+      LAST_DANCE(Jobs.Job.BLADE_DANCER, 100, 60, 2400, 0xFFE4FBFF);
 
       public final int unlockLevel;
       public final int mana;
@@ -580,6 +601,9 @@ public final class Skills {
       if (event.getEntity() instanceof ServerPlayer victim && IFRAMES.getOrDefault(victim.getUUID(), 0L) > now
          && !event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
          event.setCanceled(true);
+         if (event.getSource().getEntity() instanceof net.minecraft.world.entity.Mob) {
+            BladeDancer.slipped(victim);
+         }
          return;
       }
       // the strike out of the Veil
@@ -672,7 +696,7 @@ public final class Skills {
       burst[2]--;
       burst[3]++;
       // cuts of the blades themselves, so they follow the job as plain blows do
-      float damage = handDamage(player, hand) * tempestShare(level) * Jobs.styleFactor(Jobs.of(Sys.data(player)), Jobs.Style.MELEE, false);
+      float damage = handDamage(player, hand) * tempestShare(level) * Jobs.meleeFactor(player);
       Vec3 dir = flatLook(player);
       int hit = 0;
       for (LivingEntity target : world.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(TEMPEST_REACH, 1.5, TEMPEST_REACH),

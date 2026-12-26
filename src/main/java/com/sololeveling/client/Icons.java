@@ -395,6 +395,175 @@ final class Icons {
       "############",
       "............",
       "............"};
+   // ---- the later skills of the Guardian, the Berserker and the Blade Dancer
+   /** A barred gate, split down the middle. */
+   private static final String[] GATEBREAKER = {
+      "####....####",
+      "#..#...#...#",
+      "#.##....##.#",
+      "#..#...#...#",
+      "####..#.####",
+      "#..#...#...#",
+      "#..#....#..#",
+      "####...#####",
+      "#.##..#.##.#",
+      "#..#...#...#",
+      "#..#....#..#",
+      "####....####"};
+   /** Light coming down on ringed ground. */
+   private static final String[] SANCTUM = {
+      "#....##....#",
+      ".#...##...#.",
+      "..#..##..#..",
+      ".....##.....",
+      "...######...",
+      "...######...",
+      ".....##.....",
+      ".....##.....",
+      "..########..",
+      "##...##...##",
+      "##........##",
+      "..########.."};
+   /** Three shields side by side, the middle one foremost. */
+   private static final String[] OATHWALL = {
+      "...######...",
+      "...#....#...",
+      "####.##.####",
+      "#..#.##.#..#",
+      "#.######.#.#",
+      "#.######.#.#",
+      "#..#.##.#..#",
+      "#..#.##.#..#",
+      ".#.#....#.#.",
+      ".#..#..#..#.",
+      "..#..##..#..",
+      "............"};
+   /** Horns down, and the wind behind them. */
+   private static final String[] WARPATH = {
+      ".......##...",
+      "###......##.",
+      ".........###",
+      "..###.######",
+      ".....#######",
+      "####.######.",
+      "####.######.",
+      ".....#######",
+      "..###.######",
+      ".........###",
+      "###......##.",
+      ".......##..."};
+   /** Three sweeps, each wider, and what falls from them. */
+   private static final String[] RED_HARVEST = {
+      "...######...",
+      ".##......##.",
+      "#...####...#",
+      "#.##....##.#",
+      ".#...##...#.",
+      "...##..##...",
+      "............",
+      ".....#......",
+      "..#.###..#..",
+      ".##.###.###.",
+      ".##..#..###.",
+      ".........#.."};
+   /** Someone standing under a sky of blades. */
+   private static final String[] UNBOWED = {
+      "#..#....#..#",
+      "##.##..##.##",
+      ".#..#..#..#.",
+      "............",
+      ".....##.....",
+      ".....##.....",
+      "..########..",
+      "..#.####.#..",
+      "..#.####.#..",
+      "....#..#....",
+      "...##..##...",
+      "############"};
+   /** A body gone, and the wind it left. */
+   private static final String[] SLIPSTREAM = {
+      ".........##.",
+      "..####...##.",
+      "......#.....",
+      "#####.#.###.",
+      ".....#.#####",
+      "........##.#",
+      "####....##..",
+      "....#..#.##.",
+      "..##..##..##",
+      ".....#.....#",
+      "..###.......",
+      "............"};
+   /** Blades turning round one point. */
+   private static final String[] RAZOR_WALTZ = {
+      "...####.....",
+      ".....###..#.",
+      "......##..##",
+      "#.........##",
+      "##...##..###",
+      "###.####.##.",
+      ".##.####.###",
+      "###..##...##",
+      "##.........#",
+      "##..##......",
+      ".#..###.....",
+      ".....####..."};
+   /** Every cut at once, through one heart. */
+   private static final String[] LAST_DANCE = {
+      "#....#.....#",
+      ".#...#....#.",
+      "..#..#...#..",
+      "...#.#..#...",
+      "....####....",
+      "#######.....",
+      ".....#######",
+      "....####....",
+      "...#..#.#...",
+      "..#...#..#..",
+      ".#....#...#.",
+      "#.....#....#"};
+   /** Resolve: a shield with a steady heart. */
+   static final String[] RESOLVE = {
+      ".##########.",
+      ".#........#.",
+      ".#.##..##.#.",
+      ".#.######.#.",
+      ".#.######.#.",
+      ".#..####..#.",
+      ".#...##...#.",
+      "..#......#..",
+      "..#......#..",
+      "...#....#...",
+      "....#..#....",
+      ".....##....."};
+   /** Fury: a flame with teeth in it. */
+   static final String[] FURY = {
+      "......#.....",
+      ".....##..#..",
+      "..#..###.#..",
+      "..##.######.",
+      ".##########.",
+      ".###.##.####",
+      "####.##.####",
+      "############",
+      "##.#.##.#.##",
+      ".#........#.",
+      ".##.#..#.##.",
+      "...######..."};
+   /** Flow: water running past a blade. */
+   static final String[] FLOW = {
+      ".....##.....",
+      ".....##.....",
+      ".##..##..##.",
+      "#..#.##.#..#",
+      "....#..#....",
+      ".....##.....",
+      ".##..##..##.",
+      "#..#.##.#..#",
+      "....#..#....",
+      ".....##.....",
+      "...######...",
+      ".....##....."};
    // ---- boss skills
    /** A roar spreading in rings. */
    private static final String[] BREAKING_ROAR = {
@@ -515,6 +684,15 @@ final class Icons {
          case OVERCHANNEL -> OVERCHANNEL;
          case EMBER_FIELD -> EMBER_FIELD;
          case LAST_WORD -> LAST_WORD;
+         case GATEBREAKER -> GATEBREAKER;
+         case SANCTUM -> SANCTUM;
+         case OATHWALL -> OATHWALL;
+         case WARPATH -> WARPATH;
+         case RED_HARVEST -> RED_HARVEST;
+         case UNBOWED -> UNBOWED;
+         case SLIPSTREAM -> SLIPSTREAM;
+         case RAZOR_WALTZ -> RAZOR_WALTZ;
+         case LAST_DANCE -> LAST_DANCE;
       };
    }
 

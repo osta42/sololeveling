@@ -245,6 +245,7 @@ public final class Combat {
       data.time("parry.cd", now + 5L);
       data.time("parry.until", 0L);
       addPosture(attacker, maxPosture(attacker) * PARRY_POSTURE, player);
+      ClassKit.parried(player);
       if (attacker instanceof DeepBoss deep) {
          deep.parried(player);
       }
@@ -328,7 +329,7 @@ public final class Combat {
       PlayerData data = Sys.data(player);
       long now = player.level().getGameTime();
       float stamina = stamina(data, now);
-      int cost = dodgeCost(data) * (Wounds.stacks(player, Wounds.Kind.UNMOORED) > 0 ? 2 : 1);
+      int cost = BladeDancer.streaming(player) ? 0 : dodgeCost(data) * (Wounds.stacks(player, Wounds.Kind.UNMOORED) > 0 ? 2 : 1);
       if (!player.onGround() || player.isPassenger() || stamina < cost || now - data.time("stamina.t") < DODGE_GAP && data.time("stamina.t") > 0L) {
          return false;
       }
@@ -343,6 +344,7 @@ public final class Combat {
          Skills.launch(player, new Vec3(-Math.sin(yaw) * 0.95, 0.14, Math.cos(yaw) * 0.95));
       }
       Skills.IFRAMES.put(player.getUUID(), now + DODGE_IFRAMES);
+      BladeDancer.dodged(player, yaw);
       ((net.minecraft.server.level.ServerLevel) player.level()).sendParticles(ParticleTypes.POOF, player.getX(), player.getY() + 0.2, player.getZ(), 6, 0.2, 0.05, 0.2, 0.01);
       player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 0.5F, 1.9F);
       player.syncData(SoloLeveling.DATA);
