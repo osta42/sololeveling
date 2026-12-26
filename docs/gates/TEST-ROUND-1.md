@@ -19,26 +19,29 @@ Name every FAIL line. Go on to step 2 even if something fails, unless the game d
 
 ## Step 2. Quick pass: every place seen, every gate fought once (four games, two at a time)
 ```
-bash hollowcrown/tools/test-game.sh runGateWorldsClient -Ponly=b1-views,b1-purge,b2-views,b2-purge,a1-views,a1-purge,a2-views,a2-purge
-bash hollowcrown/tools/test-game.sh runGateWorldsClient -Ponly=a3-views,a3-purge,s1-views,s1-purge,s2-views,s2-purge,s3-views,s3-purge
-bash hollowcrown/tools/test-game.sh runGateWorldsClient -Ponly=e1-views,e1-purge,e5-views,e5-purge,d1-views,d1-purge,d6-views,d6-purge
-bash hollowcrown/tools/test-game.sh runGateWorldsClient -Ponly=c1-views,c1-purge,c2-views,c2-purge,c7-views,c7-purge,a4-views,a4-purge,s6-views,s6-purge
+LIMIT=2h bash hollowcrown/tools/test-game.sh runGateWorldsClient -Ponly=b1-views,b1-purge,b2-views,b2-purge,a1-views,a1-purge,a2-views,a2-purge
+LIMIT=2h bash hollowcrown/tools/test-game.sh runGateWorldsClient -Ponly=a3-views,a3-purge,s1-views,s1-purge,s2-views,s2-purge,s3-views,s3-purge
+LIMIT=2h bash hollowcrown/tools/test-game.sh runGateWorldsClient -Ponly=e1-views,e1-purge,e5-views,e5-purge,d1-views,d1-purge,d6-views,d6-purge
+LIMIT=2h bash hollowcrown/tools/test-game.sh runGateWorldsClient -Ponly=c1-views,c1-purge,c2-views,c2-purge,c7-views,c7-purge,a4-views,a4-purge,s6-views,s6-purge
 ```
 **Push the results of each game as soon as it ends**, so eddiespc mends while the next one runs.
 
 ## Step 3. The rest (after step 2; leave out a gate whose purge failed until it is mended)
 ```
-bash hollowcrown/tools/test-game.sh runGateWorldsClient -Ponly=b1-hunt,b1-hold,b1-red,b1-strong,b1-limit,b2-hunt,b2-hold,b2-red,b2-strong,b2-limit,a1-hunt,a1-hold,a1-red,a1-strong,a1-limit,a2-hunt,a2-hold,a2-red,a2-strong,a2-limit
-bash hollowcrown/tools/test-game.sh runGateWorldsClient -Ponly=a3-hunt,a3-hold,a3-red,a3-strong,a3-limit,s1-hunt,s1-hold,s1-red,s1-strong,s1-limit,s2-hunt,s2-hold,s2-red,s2-strong,s2-limit,s3-hunt,s3-hold,s3-red,s3-strong,s3-limit
-bash hollowcrown/tools/test-game.sh runGateWorldsClient -Ponly=e1-red,e1-strong,e1-limit,e5-red,e5-strong,e5-limit,d1-hunt,d1-red,d1-strong,d1-limit,d6-hunt,d6-red,d6-strong,d6-limit
-bash hollowcrown/tools/test-game.sh runGateWorldsClient -Ponly=c1-hunt,c1-hold,c1-red,c1-strong,c1-limit,c2-hunt,c2-hold,c2-red,c2-strong,c2-limit,c7-hunt,c7-hold,c7-red,c7-strong,c7-limit,a4-hunt,a4-hold,a4-red,a4-strong,a4-limit,s6-hunt,s6-hold,s6-red,s6-strong,s6-limit
+LIMIT=5h bash hollowcrown/tools/test-game.sh runGateWorldsClient -Ponly=b1-hunt,b1-hold,b1-red,b1-strong,b1-limit,b2-hunt,b2-hold,b2-red,b2-strong,b2-limit,a1-hunt,a1-hold,a1-red,a1-strong,a1-limit,a2-hunt,a2-hold,a2-red,a2-strong,a2-limit
+LIMIT=5h bash hollowcrown/tools/test-game.sh runGateWorldsClient -Ponly=a3-hunt,a3-hold,a3-red,a3-strong,a3-limit,s1-hunt,s1-hold,s1-red,s1-strong,s1-limit,s2-hunt,s2-hold,s2-red,s2-strong,s2-limit,s3-hunt,s3-hold,s3-red,s3-strong,s3-limit
+LIMIT=5h bash hollowcrown/tools/test-game.sh runGateWorldsClient -Ponly=e1-red,e1-strong,e1-limit,e5-red,e5-strong,e5-limit,d1-hunt,d1-red,d1-strong,d1-limit,d6-hunt,d6-red,d6-strong,d6-limit
+LIMIT=5h bash hollowcrown/tools/test-game.sh runGateWorldsClient -Ponly=c1-hunt,c1-hold,c1-red,c1-strong,c1-limit,c2-hunt,c2-hold,c2-red,c2-strong,c2-limit,c7-hunt,c7-hold,c7-red,c7-strong,c7-limit,a4-hunt,a4-hold,a4-red,a4-strong,a4-limit,s6-hunt,s6-hold,s6-red,s6-strong,s6-limit
 ```
-A game that crashes or hangs costs only itself: note the gate and part it was in, and start its list again from the next part. A fight is given up after 15 minutes.
+`LIMIT` closes a game that stands still ("FAIL the game was still running"); without it the script closes any game after an hour. A game that crashes, hangs or is closed costs only itself: note the gate and part it was in, and start its list again from the next part. A fight is given up after 15 minutes.
 
 ## What passing means
 - Each fight writes `RESULT WON`; the OUT line shows the hunter home and the chest's loot; no creature is `left for now`; no error in the log from Solo Leveling.
+- **If every gate fails at the same step, suspect the test before the gates**: `GateTrial` and its parts for the chest, the way out, `strong` and `limit` have never run either. Push that at once and wait for the mend.
 - **Somebody has looked at every picture**, beside the gate's concept picture (`docs/shots/gates/worlds/<id>-*.png`): anything missing, black, floating, buried, flickering or out of place; does it look as good as its concept?
 - Write down for each gate: lowest fps, seconds the Lord lasted (LORD lines of `strong` and `limit`), the loot, and errors.
+
+The seconds a Lord lasts are only measured: the owner decides about numbers. Not covered here: the question at the entrance, since the test opens each gate directly.
 
 ## Look at these on purpose (found by the offline preview, not seen in a game)
 - **b1**, arrangement 0: large creatures from the west rooms (cupbearer, chandler, sealer) stop near (-40, 5, -7) and don't reach the heart?

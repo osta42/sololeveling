@@ -24,13 +24,17 @@ if [ -n "$JAR" ]; then
   mkdir -p "$pack/../jar-aside"; mv "$pack"/solo-leveling-system-*.jar "$pack/../jar-aside/" 2>/dev/null; cp "$JAR" "$pack/"
 fi
 back() { [ -n "$JAR" ] && rm -f "$pack/$(basename "$JAR")" && mv "$pack"/../jar-aside/*.jar "$pack/" 2>/dev/null; }
-# wait for free memory too (the owner may be playing): 10 GB for the whole pack, 6 GB for a light game; after 15 minutes go on
-need=6; case "$*" in *Pack*) need=10 ;; esac
-for i in $(seq 1 60); do
-  free=$(awk '/MemFree/{print int($2/1048576)}' /proc/meminfo)
+# wait for free memory too (the owner may be playing): 14 GB for the whole pack, 6 GB for a light game, however long that takes
+# what counts is what can still be claimed (commit), not only free RAM: on 2026-12-26 it was down to 0.5 GB with 4 GB of RAM free
+need=6; case "$*" in *Pack*) need=14 ;; esac
+while :; do
+  free=$(powershell -NoProfile -c "[int][math]::Floor((Get-CimInstance Win32_OperatingSystem).FreeVirtualMemory/1MB)" 2>/dev/null | tr -d '\r')
   [ "${free:-99}" -ge $need ] && break
-  sleep 15
+  sleep 20
 done
 case "$*" in *Client*) powershell -NoProfile -ExecutionPolicy Bypass -File "$here/move-window.ps1" -Seconds 900 >/dev/null 2>&1 & mover=$! ;; esac
 gradle="$(ls -d "$HOME"/.gradle/wrapper/dists/gradle-9.2.1-bin/*/gradle-9.2.1/bin/gradle | head -1)"
-"$gradle" --offline "$@"
+# a game that stands still must not hold its slot for hours, as two did on 2026-12-26: LIMIT=3h for a run that needs longer
+timeout "${LIMIT:-60m}" "$gradle" --offline "$@"
+code=$?; [ $code -eq 124 ] && echo "FAIL the game was still running after ${LIMIT:-60m} and was closed"
+exit $code
