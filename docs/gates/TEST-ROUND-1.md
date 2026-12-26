@@ -1,6 +1,6 @@
-# Gate test round 1: 25 gates, for the testing PC (DESKTOP-9HF0M4U)
+# Gate test round 1: 25 gates, on eddiespc
 
-Owner, 2026-12-26: "Run the tests in the stringer PC" (the stronger PC, this one), and "let's run more tests in one instance to optimize the process in those batches". So: several gates in each game start, on this PC, never on eddiespc. How this PC works is in `docs/TEST-PC.md` on `claude/floor-plans`; its rules hold here (muted, never the owner's own pack or running game, no downloads without the owner's yes, describe faults and don't mend them).
+Owner, 2026-12-26, 12:46: "nah keep tests reunning here", so this round runs on **eddiespc**, not on the testing PC (which was the word an hour before). Several gates in each game start ("let's run more tests in one instance to optimize the process in those batches"). The gates' lead session runs it from the worktree `gate-worlds`; logs in `run/round1/`. The rules of `docs/TEST-PC.md` hold (muted, monitor 2, never the owner's own pack or running game, no downloads without the owner's yes).
 
 **What is tested:** the version installed in the owner's pack (2.76.0, 054be6b) with the gates added; Solo Leveling alone, no whole pack. Branch `claude/gates-40`: e1 e2 e5 e6, d1 d5 d6 d7, c1 c2 c5 c7, b1 b2 b3, a1 a2 a3 a4 a7, s1 s2 s3 s5 s6. Nothing here has ever run in a game. The code compiles.
 
