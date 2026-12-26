@@ -289,11 +289,15 @@ public final class GateS3Fathom extends GateLord {
          player.playNotifySound(SoundEvents.BREEZE_SHOOT, net.minecraft.sounds.SoundSource.AMBIENT, 1.0F, 0.4F);
       }
       this.stage.after(part == 0 ? 60 : 200, () -> {
+         if (this.stage.won) {
+            // the ending shuts the sea itself
+            return;
+         }
          this.run().move(part, GateS3Sea.SHUT, 200, false);
          this.stage.after(170, () -> {
             for (ServerPlayer player : this.stage.everyone()) {
                double at = this.stage.z(player.getZ());
-               if (!player.isSpectator() && at > GateS3Sea.end(GateS3Sea.first(part + 1)) - 1) {
+               if (!this.stage.won && !player.isSpectator() && at > GateS3Sea.end(GateS3Sea.first(part + 1)) - 1) {
                   this.run().carry(player);
                }
             }
