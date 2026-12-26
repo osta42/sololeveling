@@ -513,10 +513,11 @@ final class GateS3Art extends FloorArt {
          p.turn("t" + i, 0, 5 * sin(age * 0.09F - i * 0.7F), 0);
       }
       switch (act) {
-         case GateS3Deep.Mantle.BARB -> {
-            // from when the lane is drawn the shape stands in its second form: t is not that, so the tail goes by what is seen
-            float up = ramp(t, 4, 22);
-            p.turn("t0", 34 * up, 0, 0).turn("t1", 32 * up, 0, 0).turn("t2", 34 * up, 0, 0).turn("t3", 30 * up, 0, 0).turn("body", -8 * up, 0, 0);
+         case GateS3Deep.Mantle.BARB -> p.turn("t0", 9 * ramp(t, 0, 14), 0, 0).turn("t1", 9 * ramp(t, 0, 14), 0, 0);
+         case GateS3Deep.Mantle.STING -> {
+            // the tail rises over its back, waits, and comes down before it
+            float up = 0.25F + 0.75F * ramp(t, 0, 13), down = hold(t, 16, 19, 22, 31), left = 1 - ramp(t, 24, 31);
+            p.turn("t0", 34 * up * left + 14 * down, 0, 0).turn("t1", 32 * up * left + 18 * down, 0, 0).turn("t2", 34 * up * left + 12 * down, 0, 0).turn("t3", 30 * up * left - 10 * down, 0, 0).turn("body", -8 * up * left + 30 * down, 0, 0).move("body", 0, -1.6F * down, 0);
          }
          case GateS3Deep.Mantle.OUT -> p.turn("body", 24 + 5 * sin(t * 0.6F), 0, 0).turn("t0", 40, 0, 0).turn("t1", 50, 0, 0).turn("t2", 46, 0, 0).turn("t3", 20, 0, 0);
          case GateS3Deep.Mantle.NIGHT -> {

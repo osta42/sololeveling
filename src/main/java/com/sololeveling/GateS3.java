@@ -180,7 +180,12 @@ public final class GateS3 extends GatePlan {
    private static <T extends GateS3Deep.Sea> T wall(GateStage stage, int group, EntityType<T> type, int side, double z, double up) {
       GateS3Run run = GateS3Run.of(stage);
       int s = run.open(side, z) ? side : 1;
-      double x = run.edge(s, z) + s * 0.8, y = Math.max(run.ground(x, z), Math.round(GateS3Sea.bed(z)));
+      double x = run.edge(s, z) + s * 0.8, y = Math.round(GateS3Sea.bed(z));
+      for (int dx = -1; dx <= 1; dx++) {
+         for (int dz = -1; dz <= 1; dz++) {
+            y = Math.max(y, run.ground(x + dx, z + dz));
+         }
+      }
       T mob = stage.add(group, type, x, y + up, z, s > 0 ? 90 : -90);
       if (mob != null) {
          mob.side = s;
@@ -298,7 +303,7 @@ public final class GateS3 extends GatePlan {
          ropes(stage, 3, e(36));
          ropes(stage, 5, e(13), e(8), e(-2));
          fish(stage, 5, e(3), e(-5));
-         fish(stage, 7, e(-31), w(-36));
+         fish(stage, 7, e(-19), w(-36));
          crab(stage, 7, 4, -30);
          ropes(stage, 7, e(-21), w(-38));
          if (all) {
@@ -310,7 +315,7 @@ public final class GateS3 extends GatePlan {
             bells(stage, 6, p(8, 28, 6));
             maiden(stage, 8, 13, -34);
             crab(stage, 8, 6, -37);
-            fish(stage, 8, w(-35), e(-37));
+            fish(stage, 8, w(-35), w(-40));
             bells(stage, 8, p(2, 15, -24));
          }
       }

@@ -72,7 +72,7 @@ final class GateS3Place {
             all.add(new double[]{-20, 20 - i * 14, 2.0});
          }
       } else {
-         all.add(new double[]{24, -29, 6.5});
+         all.add(new double[]{23, -30, 7});
       }
       for (int[] s : STONES) {
          all.add(new double[]{s[0], s[1], 1.8});
@@ -134,23 +134,28 @@ final class GateS3Place {
          wreck(c);
       } else {
          reef(c);
-         // the ship on her bow: what is seen of her is carved, this is what cannot be walked through
-         c.fill(20, 13, -34, 28, 30, -25, Sculpt.WALL);
+         standing(c);
       }
       gate(c);
       for (double[] k : corals(arrangement)) {
          int x = (int)Math.round(k[0]), z = (int)Math.round(k[1]), y = ground(arrangement, x, z);
          if (k[2] > 2.6 && c.empty(x, y, z)) {
-            c.fill(x, y, z, x, y + (int)(k[2] * 0.7), z, Sculpt.WALL);
+            head(c, arrangement, x, z, k[2], (int)k[3]);
          }
       }
+      for (int[] p : stakes(arrangement)) {
+         for (int y = 0; y < p[2]; y++) {
+            c.put(p[0], 52 + y, p[1], y == p[2] - 1 && p[2] > 2 ? Blocks.DARK_OAK_FENCE : hash(p[0], y, p[1]) < 0.3 ? Blocks.STRIPPED_DARK_OAK_LOG : Blocks.DARK_OAK_LOG);
+         }
+      }
+      growth(c, arrangement);
       backstop(c, arrangement);
       lights(c, arrangement);
    }
 
    private static void bed(FloorCanvas c, int a) {
       for (int z = 97; z >= -118; z--) {
-         int west = (int)Math.floor(skin(a, -1, z)) - 4, east = (int)Math.ceil(skin(a, 1, z)) + 4, bed = (int)Math.round(GateS3Sea.bed(z));
+         int west = (int)Math.floor(skin(a, -1, z)) - 5, east = (int)Math.ceil(skin(a, 1, z)) + 5, bed = (int)Math.round(GateS3Sea.bed(z));
          double m = GateS3Sea.middle(a, z);
          boolean step = step(z);
          for (int x = west; x <= east; x++) {
@@ -352,11 +357,142 @@ final class GateS3Place {
 
    // ---------------------------------------------------------------- what is not seen
 
+   /** A coral head in blocks: a knoll with a stem. Its arms are carved, and come out of it. Dead coral and clay, for living coral dies without water. */
+   private static void head(FloorCanvas c, int a, int x, int z, double size, int i) {
+      Block own = i % 3 == 0 ? Blocks.ORANGE_TERRACOTTA : i % 3 == 1 ? Blocks.PINK_TERRACOTTA : Blocks.WAXED_OXIDIZED_COPPER, dead = i % 3 == 0 ? Blocks.DEAD_FIRE_CORAL_BLOCK : i % 3 == 1 ? Blocks.DEAD_BUBBLE_CORAL_BLOCK : Blocks.DEAD_TUBE_CORAL_BLOCK;
+      double wide = 0.7 + size * 0.24;
+      for (int dx = -2; dx <= 2; dx++) {
+         for (int dz = -2; dz <= 2; dz++) {
+            double d = Math.hypot(dx, dz) + 0.5 * hash(x + dx, i, z + dz) - 0.25;
+            int high = dx == 0 && dz == 0 ? (int)Math.round(size * 0.8) : (int)Math.floor((1 - d / wide) * size * 0.75 + 0.8);
+            if (d > wide || step(z + dz)) {
+               continue;
+            }
+            int y = ground(a, x + dx, z + dz);
+            for (int h = 0; h < high; h++) {
+               c.put(x + dx, y + h, z + dz, hash(x + dx, y + h, z + dz) < (h == 0 ? 0.25 : 0.62) ? own : dead);
+            }
+         }
+      }
+   }
+
+   /** The mooring posts of the first terrace: x, z, how high. */
+   static List<int[]> stakes(int arrangement) {
+      List<int[]> all = new ArrayList<>();
+      for (int i = 0; i < 14; i++) {
+         double z = 66 + 16 * hash(i, 1, 41), x = GateS3Sea.middle(arrangement, z) + (i % 2 == 0 ? 1 : -1) * (8 + 12 * hash(i, 2, 41));
+         all.add(new int[]{(int)Math.round(x), (int)Math.round(z), 2 + (int)Math.round(3.4 * hash(i, 3, 41))});
+      }
+      return all;
+   }
+
+   /** Small dead coral on the bed, more of it where the reef is. */
+   private static void growth(FloorCanvas c, int a) {
+      Block[] kinds = {Blocks.DEAD_BRAIN_CORAL_FAN, Blocks.DEAD_FIRE_CORAL, Blocks.DEAD_TUBE_CORAL, Blocks.DEAD_HORN_CORAL_FAN, Blocks.DEAD_BUBBLE_CORAL, Blocks.DEAD_FIRE_CORAL_FAN};
+      for (int z = 83; z >= -103; z--) {
+         if (step(z)) {
+            continue;
+         }
+         int zone = GateS3Sea.terrace(z), bed = (int)Math.round(GateS3Sea.bed(z));
+         double much = zone == (a == 0 ? 3 : 1) ? 0.09 : zone == 0 ? 0.015 : 0.035;
+         for (int x = (int)Math.ceil(skin(a, -1, z)) + 1; x < skin(a, 1, z) - 1; x++) {
+            double d = zone < 0 ? Math.hypot(x, z + 78) - 20 : Math.abs(x - GateS3Sea.middle(a, z)) - 7;
+            int y = ground(a, x, z);
+            if (d > 0 && hash(x, 77, z) < much && c.empty(x, y, z) && !c.empty(x, y - 1, z) && (y > bed || zone >= 0 || z < -52)) {
+               c.set(x, y, z, kinds[(int)(hash(z, 78, x) * 5.99)].defaultBlockState().setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.WATERLOGGED, false));
+            }
+         }
+      }
+   }
+
+   // ---------------------------------------------------------------- arrangement 1: the same ship, standing on her bow
+
+   /** Where she stands, how she is turned, rolled and pitched (degrees), how large. Her masts are carved with the same numbers. */
+   static final double[] SHE = {24, 21, -29.5, 24, 7, -82, 1.18};
+
+   /** A place as she knows it: across, up from her waterline, toward her bow. */
+   private static double[] aboard(double x, double y, double z) {
+      double a = Math.toRadians(SHE[4]), b = Math.toRadians(SHE[5]), c = Math.toRadians(SHE[3]), dx = (x - SHE[0]) / SHE[6], dy = (y - SHE[1]) / SHE[6], dz = (z - SHE[2]) / SHE[6];
+      double flat = dx * Math.cos(c) - dz * Math.sin(c), far = dx * Math.sin(c) + dz * Math.cos(c), up = dy * Math.cos(b) + far * Math.sin(b);
+      return new double[]{flat * Math.cos(a) + up * Math.sin(a), -flat * Math.sin(a) + up * Math.cos(a), -dy * Math.sin(b) + far * Math.cos(b)};
+   }
+
+   /** Half her width at this height and length, or less than nothing outside of her. */
+   private static double width(double y, double z) {
+      double t = z / 21;
+      if (Math.abs(t) > 1.04) {
+         return -1;
+      }
+      double k = 6.6 * Math.sqrt(Math.max(.02, 1 - Math.pow(Math.max(0, t), 2.6))) * (t < -.8 ? .92 : 1), sheer = 2.4 * t * t, top = 4.6 + sheer + (t < -.5 ? 4 : 0);
+      double[][] p = {{-7 + 1.6 * t * t, 0}, {-4 + sheer * .6, k * .8}, {2 + sheer, k}, {top, k * .94}};
+      for (int i = 0; i < 3; i++) {
+         if (y >= p[i][0] && y <= p[i + 1][0]) {
+            return p[i][1] + (p[i + 1][1] - p[i][1]) * (y - p[i][0]) / (p[i + 1][0] - p[i][0]);
+         }
+      }
+      return -1;
+   }
+
+   private static boolean hull(double x, double y, double z) {
+      double[] p = aboard(x, y, z);
+      return Math.abs(p[0]) <= width(p[1], p[2]);
+   }
+
+   private static final double[] FRONT = new double[24];
+
+   static {
+      for (int i = 0; i < FRONT.length; i++) {
+         FRONT[i] = 999;
+         for (int x = 10; x < 34 && FRONT[i] > 100; x++) {
+            if (hull(x, 14.5, -42 + i)) {
+               FRONT[i] = x - 0.5;
+            }
+         }
+      }
+   }
+
+   /** Where her planks begin as one comes from the road, or 999 where she is not. */
+   static double front(int arrangement, double z) {
+      int i = (int)Math.round(z) + 42;
+      return arrangement == 0 || i < 0 || i >= FRONT.length ? 999 : FRONT[i];
+   }
+
+   private static void standing(FloorCanvas c) {
+      for (int y = 13; y <= 48; y++) {
+         for (int x = 12; x <= 34; x++) {
+            for (int z = -44; z <= -20; z++) {
+               if (y < GateS3Sea.bed(z) || !hull(x, y, z)) {
+                  continue;
+               }
+               boolean skin = !hull(x + 1, y, z) || !hull(x - 1, y, z) || !hull(x, y + 1, z) || !hull(x, y - 1, z) || !hull(x, y, z + 1) || !hull(x, y, z - 1);
+               if (!skin) {
+                  // nobody can get into her
+                  if (y < 24) {
+                     c.set(x, y, z, Sculpt.WALL);
+                  }
+                  continue;
+               }
+               double[] p = aboard(x, y, z);
+               double sheer = 2.4 * p[2] * p[2] / 441;
+               boolean deck = p[1] > 3.6 + sheer, rib = Math.floorMod((int)Math.round(p[2] * SHE[6]), 5) == 0, port = !deck && p[1] > 0.4 && p[1] < 1.7 && Math.floorMod((int)Math.round(p[2] * SHE[6]), 6) == 2 && y > 15;
+               boolean hole = p[0] > 0 && p[1] < -3.6 && Math.abs(p[2]) < 3.6 + 1.6 * hash(x, y, z) || GateS3Sea.noise(x + y + 200, z + y + 200, 3.2, 47) > 0.87 && y > 17;
+               Block plank = hash(x, y, z) < 0.06 ? Blocks.WAXED_WEATHERED_COPPER : deck ? Blocks.SPRUCE_PLANKS : Math.abs(p[1] - 2.4) < 0.5 ? Blocks.STRIPPED_SPRUCE_LOG : Blocks.DARK_OAK_PLANKS;
+               if (port || hole && !rib) {
+                  // dark within
+                  c.set(x, y, z, Blocks.BLACK_CONCRETE);
+               } else {
+                  c.set(x, y, z, rib ? Blocks.STRIPPED_DARK_OAK_LOG : plank);
+               }
+            }
+         }
+      }
+   }
+
    private static void backstop(FloorCanvas c, int a) {
       for (int side = -1; side <= 1; side += 2) {
          int last = Integer.MIN_VALUE;
          for (int z = 96; z >= -118; z--) {
-            double e = skin(a, side, z) + side * 2.6;
+            double e = skin(a, side, z) + side * 3.6;
             int x = (int)Math.round(e), bed = (int)Math.round(GateS3Sea.bed(z));
             int from = last == Integer.MIN_VALUE ? x : last;
             for (int q = Math.min(x, from); q <= Math.max(x, from); q++) {

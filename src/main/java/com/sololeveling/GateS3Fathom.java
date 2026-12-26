@@ -54,6 +54,14 @@ public final class GateS3Fathom extends GateLord {
       return 2.0F;
    }
 
+   /** Without his gate (put up for a picture, or by a command) he only stands as he was told to. */
+   @Override
+   protected void customServerAiStep() {
+      if (this.stage instanceof GateStage) {
+         super.customServerAiStep();
+      }
+   }
+
    private GateS3Run run() {
       return GateS3Run.of(this.stage);
    }

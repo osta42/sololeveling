@@ -272,7 +272,7 @@ final class GateS3Shapes {
          if (a == 0) {
             rigging(s);
          } else {
-            wreck(s, 24, 21, -29.5, 24, 7, -82, 1.18);
+            masts(s, GateS3Place.SHE);
          }
       }
       s.bone("still", "root", v(0, 0, 0));
@@ -325,14 +325,15 @@ final class GateS3Shapes {
 
    private static void stakes(SculptProps s, int a) {
       s.bone("stakes" + a, "a" + a, v(0, 0, 0));
-      for (int i = 0; i < 14; i++) {
-         double z = 66 + 16 * Sculpt.hash(i, 1, 41), x = GateS3Sea.middle(a, z) + (i % 2 == 0 ? 1 : -1) * (8 + 12 * Sculpt.hash(i, 2, 41)), high = 2 + 3.4 * Sculpt.hash(i, 3, 41);
-         double[] foot = v(x, 51.6, z), top = v(x + .7 * Sculpt.hash(i, 4, 41) - .35, 52 + high, z + .8 * Sculpt.hash(i, 5, 41) - .4);
-         s.limb(foot, top, .52, HULL);
-         s.disc(Sculpt.mix(foot, top, .8), Sculpt.sub(top, foot), .42, .3, 4, i % 3 == 0 ? COPPERG : Sculpt.LEATHER);
+      // the posts are blocks: these are the bands and the rope ends on them
+      List<int[]> posts = GateS3Place.stakes(a);
+      for (int i = 0; i < posts.size(); i++) {
+         int[] p = posts.get(i);
+         double x = p[0], z = p[1], y = 52 + Math.max(1, p[2] - 1.6);
+         s.box(x - .55, y, z - .55, x + .55, y + .26, z + .55, i % 3 == 0 ? COPPERG : Sculpt.LEATHER);
+         s.box(x - .58, y - .5, z - .58, x + .58, y - .34, z + .58, Sculpt.LEATHER);
          if (i % 3 == 0) {
-            double[] at = Sculpt.mix(foot, top, .78);
-            s.tube(at, v(x + 3 - 6 * Sculpt.hash(i, 6, 41), 52.05, z + 2.4), -.4, .13, Sculpt.LEATHER);
+            s.tube(v(x, y + .1, z + .5), v(x + 3 - 6 * Sculpt.hash(i, 6, 41), 52.05, z + 2.4), -.4, .13, Sculpt.LEATHER);
          }
       }
       for (int n = 0; n < 2; n++) {
@@ -450,24 +451,13 @@ final class GateS3Shapes {
       return v(a[0] + d[0] * by, a[1] + d[1] * by, a[2] + d[2] * by);
    }
 
-   /** The two-masted ship of the scene, bow along +z before she is rolled, pitched and turned. */
-   private static void wreck(SculptProps s, double x, double y, double z, double turn, double roll, double pitch, double size) {
+   /** The masts of the ship that stands on her bow, made with her bow along +z, then rolled, pitched and turned as her hull is, which is of blocks. */
+   private static void masts(SculptProps s, double[] she) {
+      double x = she[0], y = she[1], z = she[2], turn = she[3], roll = she[4], pitch = she[5], size = she[6];
       s.bone("ship", "a1", v(0, 0, 0));
       Sculpt.Bone bone = s.bones.get(s.index("ship"));
       int from = bone.boxes.size();
       s.blocksAt(0, 0, 0, 0);
-      for (int i = -14; i <= 14; i++) {
-         double t = i / 14.0, w = 6.6 * Math.sqrt(Math.max(.02, 1 - Math.pow(Math.max(0, t), 2.6))) * (t < -.8 ? .92 : 1), sheer = 2.4 * t * t, z0 = i * 1.5;
-         for (int k = -1; k <= 1; k += 2) {
-            double[] a = v(0, -7 + 1.6 * t * t, z0), b = v(k * w * .8, -4 + sheer * .6, z0), c = v(k * w, 2 + sheer, z0), e = v(k * w * .94, 4.6 + sheer + (t < -.5 ? 4 : 0), z0);
-            if (!(k > 0 && i > -3 && i < 3)) {
-               s.bar(a, b, v(0, 0, 1), 1.56, .6, HULL);
-            }
-            s.bar(b, c, v(0, 0, 1), 1.56, .6, HULL);
-            s.bar(c, e, v(0, 0, 1), 1.56, .5, i % 4 == 0 ? Sculpt.OLDBRASS : HULL);
-         }
-         s.box(-w, 1.6 + sheer + (t < -.5 ? 4 : 0), z0 - .78, w, 2 + sheer + (t < -.5 ? 4 : 0), z0 + .78, Sculpt.OAK);
-      }
       for (int m = 0; m < 2; m++) {
          double mz = m == 0 ? 7 : -7, h = m == 0 ? 30 : 25;
          s.limb(v(0, 0, mz), v(0, h, mz), 1.1, HULL);

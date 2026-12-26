@@ -96,15 +96,18 @@ final class GateS3Run {
       return p != null && (p.state() >> 6 & 63) == 0;
    }
 
-   /** On the west side the sea goes round the ship or the reef there: nothing comes out of it. */
+   /** On the west side the sea goes round the ship or the reef there, and in the second arrangement the ship stands before the east wall: nothing comes out of it. */
    boolean open(int side, double z) {
-      return side > 0 || GateS3Sea.round(this.a, z) < 0;
+      return side > 0 ? GateS3Place.front(this.a, z) > 100 : GateS3Sea.round(this.a, z) < 0;
    }
 
    /** How far to that side one can go on the road: to the skin, or to the ship's planks. */
    double limit(int side, double z) {
       if (this.open(side, z)) {
          return this.edge(side, z);
+      }
+      if (side > 0) {
+         return Math.min(this.edge(1, z), GateS3Place.front(this.a, z));
       }
       return this.a == 0 ? Math.max(this.edge(side, z), GateS3Place.SHIP + 7.6) : Math.max(this.edge(side, z), GateS3Sea.middle(1, z) - GateS3Sea.half(z) + 1.5);
    }

@@ -41,6 +41,14 @@ public final class GateS3Deep {
          super(type, level, bar);
       }
 
+      /** Without its gate (put up for a picture, or by a command) it only stands as it was told to. */
+      @Override
+      protected void customServerAiStep() {
+         if (this.stage != null) {
+            super.customServerAiStep();
+         }
+      }
+
       protected GateS3Run run() {
          return GateS3Run.of(this.stage);
       }
@@ -211,6 +219,10 @@ public final class GateS3Deep {
 
       protected double within(double z) {
          int zone = GateS3Run.zone(this.lz());
+         if (zone == 3 && this.run().a == 1 && z > -39.5 && z < -21.5) {
+            // the ship stands before that wall: past her, on one side or the other
+            z = z < -30.5 ? -40.5 : -20.5;
+         }
          return Math.clamp(z, GateS3Run.north(zone) - 2.5, GateS3Run.south(zone) + 2.5);
       }
 
@@ -267,7 +279,7 @@ public final class GateS3Deep {
 
       @Override
       protected void woken(ServerLevel level) {
-         this.side = this.nearSide();
+         this.side = this.run() != null ? this.nearSide() : 1;
          this.offset = this.getRandom().nextBoolean() ? 6 + this.getRandom().nextInt(8) : -6 - this.getRandom().nextInt(8);
          this.gap = 20 + this.getRandom().nextInt(50);
       }
@@ -1236,7 +1248,7 @@ public final class GateS3Deep {
 
    /** Its lights are a town at night. */
    public static final class Mantle extends Sea {
-      public static final int CROSS = FIRST, BARB = FIRST + 1, NIGHT = FIRST + 2, TOW = FIRST + 3, DOWN = FIRST + 4, OUT = FIRST + 5, HOME = FIRST + 6;
+      public static final int CROSS = FIRST, BARB = FIRST + 1, NIGHT = FIRST + 2, TOW = FIRST + 3, DOWN = FIRST + 4, OUT = FIRST + 5, HOME = FIRST + 6, STING = FIRST + 7;
       private double dx, dz, x, y, z, far, mz;
       private int in, nightGap = 160, towGap = 100, next = BARB, towards = 1, down;
 
@@ -1327,37 +1339,32 @@ public final class GateS3Deep {
          switch (act) {
             case CROSS -> this.crossing(hx, hz);
             case BARB -> {
-               if (this.age <= 30 && this.age > 0 && Math.hypot(this.lx() - hx, this.lz() - hz) > 5.2) {
+               // to its hunter first
+               if (Math.hypot(this.lx() - hx, this.lz() - hz) > 5.2 && this.age < 34) {
                   this.glide(hx, 3.0, hz, 0.7);
-                  if (this.age < 30) {
-                     return;
-                  }
+               } else {
+                  this.act(STING);
                }
-               if (this.down == 0) {
-                  this.down = this.age;
+            }
+            case STING -> {
+               int t = this.age;
+               if (t == 1) {
                   this.look(hx - this.lx(), hz - this.lz());
                   this.run().lane(this.lx(), Math.round(GateS3Sea.bed(this.lz())), this.lz(), this.getYRot(), 6, 1.2, 18);
                   this.sound(SoundEvents.PHANTOM_SWOOP, 2.0F, 0.5F);
-                  // the art counts from here
-                  this.form(2);
                }
-               int t = this.age - this.down;
-               if (t == 18) {
+               if (t == 19) {
                   this.sound(SoundEvents.TRIDENT_HIT_GROUND, 1.6F, 0.7F);
                   double keep = this.getY();
                   this.setPos(this.getX(), this.stage.world(0, Math.round(GateS3Sea.bed(this.lz())), 0).y, this.getZ());
                   this.strip(0, 6, 1.2, 1.0F, 3.0, Wounds.Kind.VENOM);
                   this.setPos(this.getX(), keep, this.getZ());
                   if (this.foiled) {
-                     this.down = 0;
-                     this.form(1);
                      this.act(OUT);
                      return;
                   }
                }
-               if (t >= 30) {
-                  this.down = 0;
-                  this.form(1);
+               if (t >= 31) {
                   this.act(HOME);
                }
             }
@@ -1425,7 +1432,6 @@ public final class GateS3Deep {
             case DOWN -> {
                this.open = 1.25F;
                if (this.age >= this.down) {
-                  this.down = 0;
                   this.act(HOME);
                }
             }
