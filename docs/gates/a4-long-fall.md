@@ -47,7 +47,7 @@ Slots: 1 (-48, 40), 2 (-52, -18), 3 (0, -62). Rooms are joined by gangways 4 wid
 | Slot 1 | Reading Room | Garden Court |
 | Slot 2 | Stairwell, north to south | Reading Room |
 | Slot 3 | Garden Court | Stairwell, west to east, its south side torn open to the Last Flight |
-| Side way | Belfry high up (50, 38), then the Spire falling away to the garden | the Spire first, out to its vane, then the Belfry, low, at (48, -38) |
+| Side way | Belfry high up (50, 38), then the Spire falling away to the garden | the Spire first, out to its vane, then the Belfry, low, at (-48, -38) |
 | Main way | about 230 blocks | about 235 |
 | Side way | about 190, skips slots 1 and 2 | about 200 |
 | Hidden thing | in the Belfry's corner | behind the weather vane |
@@ -189,7 +189,7 @@ Always one. **Darkness:** section 5; blue and orange lines burn brighter. **Doub
 ## 11. Ostrand, the Architect
 **Look: the drawn figure** (`architect()` in the concept), 8.6 blocks tall. He has no legs: his long dark body ends in a brass ferrule and the steel nib of a pen, and he stands on its point; where he goes a thin blue line stays on the floor for a second. A narrow waistcoat, white shirt-front, brass buttons. Six blueprints for a coat on each side, blown up and back like the feathers of a wing. Rolled plans on his back. White cuffs, ink-black hands. **For a head, between two wings of a high collar, the tower as he drew it: white, whole, four storeys, green roof, little flag, all windows lit,** two of them larger. Right hand: the great T-square, six blocks long. Left hand: a plumb line with a brass bob. From 40 blocks: a blue fan with a small lit tower in it. Hitbox 2.0 x 7.4.
 
-**Manner.** Busy, courteous, not listening. He looks at the pieces more than at the hunters, holds his square against things, is not satisfied. He needs no floor: over a gap he stands on the line he draws, never farther than r 23. `GateLord.lord(Rank.A, 1.6, 0.24)`, health 45. Bar blue. Keeps 5 to 7 off, goes a quarter round after each attack, never the same three times. `throwing()` 5, in phase 3 4.
+**Manner.** Busy, courteous, not listening. He looks at the pieces more than at the hunters, holds his square against things, is not satisfied. He needs no floor: over a gap he stands on the line he draws, never farther than r 23. `GateLord.lord(Rank.A, 1.6, 0.24)`; his health is the ceiling of rank A (`GateLords.limit`), so the fight is long by what happens in it. Bar blue. Keeps 5 to 7 off, goes a quarter round after each attack, never the same three times. `throwing()` 5, in phase 3 4.
 ### Attacks
 | # | Attack | On | Warning | Reach | Power | Rest | Answer | Parry | Wound |
 |---|---|---|---|---|---|---|---|---|---|
