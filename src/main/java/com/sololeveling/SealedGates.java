@@ -1873,6 +1873,12 @@ public final class SealedGates {
       return run == null ? -1 : run.anchor;
    }
 
+   /** Where the chest of the gate they are in stands, or null. */
+   static BlockPos chestSpot(ServerPlayer player) {
+      Run run = inRun(player.getUUID());
+      return run == null ? null : run.layout().chest;
+   }
+
    static SimpleContainer chestOf(ServerPlayer player) {
       Run run = inRun(player.getUUID());
       return run == null ? null : run.chests.get(player.getUUID());
