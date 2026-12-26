@@ -22,4 +22,12 @@ public abstract class SpellImpactsMixin {
       @Local(argsOnly = true) LivingEntity caster, @Local(argsOnly = true) Holder<?> spell) {
       return Spells.strike(target, source, amount, hurt, caster, spell);
    }
+
+   /** And its one heal. */
+   @WrapOperation(method = "performImpact", remap = false,
+      at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;heal(F)V", remap = false))
+   private static void sololeveling$heal(LivingEntity target, float amount, Operation<Void> heal, @Local(argsOnly = true) LivingEntity caster,
+      @Local(argsOnly = true) Holder<?> spell) {
+      Spells.heal(target, amount, heal, caster, spell);
+   }
 }

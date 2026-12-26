@@ -782,6 +782,340 @@ public final class PartyTrial {
       home(true);
    }
 
+   // ---------------------------------------------------------------- the Support Mage
+
+   private static final ResourceLocation SPEED = ResourceLocation.fromNamespaceAndPath(SoloLeveling.MODID, "hymn_haste");
+   private static Mob foe;
+
+   /** Through the skill bar, as a player does it: into slot 1 by the skills page, then the key. True once it has been cast. */
+   private static boolean cast(String who, Skills.Skill skill) {
+      go(() -> {
+         PlayerData data = Sys.data(player(who));
+         data.time("cd." + skill.id(), 0L);
+         data.mana = Sys.maxMana(data);
+         player(who).syncData(SoloLeveling.DATA);
+      });
+      tell(who, "act " + Actions.ASSIGN + " 0 " + skill.ordinal());
+      tell(who, "act " + Actions.CAST + " 0 0");
+      return until(4, () -> on(() -> Sys.data(player(who)).time("cd." + skill.id()) > 0L));
+   }
+
+   private static void path(String who, int path) {
+      tell(who, "act " + Actions.MAGE_PATH + " " + path + " 0");
+      sleep(0.6);
+   }
+
+   /** One real blow by the creature; what it took of health and shield together. */
+   private static float struck(String who, float amount) {
+      return on(() -> {
+         ServerPlayer p = player(who);
+         float before = p.getHealth() + p.getAbsorptionAmount();
+         p.invulnerableTime = 0;
+         kept = false;
+         p.hurt(p.damageSources().mobAttack(foe), amount);
+         kept = true;
+         return before - p.getHealth() - p.getAbsorptionAmount();
+      });
+   }
+
+   /** The least of twelve blows on the creature: a critical one is left out that way. */
+   private static float strikes(String who) {
+      return on(() -> {
+         float least = Float.MAX_VALUE;
+         for (int i = 0; i < 12; i++) {
+            foe.setHealth(foe.getMaxHealth());
+            foe.invulnerableTime = 0;
+            foe.hurt(foe.damageSources().playerAttack(player(who)), 20.0F);
+            least = Math.min(least, foe.getMaxHealth() - foe.getHealth());
+         }
+         return least;
+      });
+   }
+
+   private static void health(String who, float share) {
+      go(() -> {
+         ServerPlayer p = player(who);
+         p.setHealth(p.getMaxHealth() * share);
+      });
+   }
+
+   private static float share(String who) {
+      return on(() -> player(who).getHealth() / player(who).getMaxHealth());
+   }
+
+   private static double shown(String who, String what) {
+      String value = see(who, what);
+      return value.isEmpty() ? -1.0 : Double.parseDouble(value);
+   }
+
+   /** What a skill gives of the target's full health, by the same numbers the game uses. */
+   private static float due(float share) {
+      return on(() -> share * Support.strength(StaffPower.of(player("host"))));
+   }
+
+   private static boolean near(double a, double b, double by) {
+      return Math.abs(a - b) <= by;
+   }
+
+   private static void silence() {
+      go(() -> {
+         for (String who : List.of("host", "guest")) {
+            Sys.data(player(who)).extra.remove("mage.hymn");
+         }
+      });
+      sleep(1.2);
+   }
+
+   /** The Support Mage's six skills between two real players: who is helped, how much, what both screens show, and that it all ends. */
+   private static void support() {
+      home(true);
+      boolean regen = on(() -> server.getGameRules().getBoolean(GameRules.RULE_NATURAL_REGENERATION));
+      try {
+         go(() -> {
+            server.getGameRules().getRule(GameRules.RULE_NATURAL_REGENERATION).set(false, server);
+            Support.reset();
+            for (String who : List.of("host", "guest")) {
+               ServerPlayer p = player(who);
+               Sys.setLevel(p, 100);
+               PlayerData data = Sys.data(p);
+               data.stats[Stat.INTELLIGENCE.ordinal()] = 60;
+               data.stats[Stat.VITALITY.ordinal()] = 60;
+               data.points = 0;
+               Jobs.grant(p, Jobs.Job.MAGE);
+               Sys.applyAttributes(p);
+               p.setHealth(p.getMaxHealth());
+               p.syncData(SoloLeveling.DATA);
+            }
+         });
+         put("host", 60, -60, 0);
+         put("guest", 60, -60, -6);
+         sleep(2);
+         go(() -> {
+            foe = net.minecraft.world.entity.EntityType.HUSK.create(server.overworld());
+            foe.moveTo(66, -60, -3, 90, 0);
+            foe.setNoAi(true);
+            server.overworld().addFreshEntity(foe);
+            Mobs.setLevel(foe, 1);
+            foe.getAttribute(Attributes.MAX_HEALTH).setBaseValue(1000.0);
+            foe.setHealth(foe.getMaxHealth());
+         });
+
+         // the paths, and the slots of each
+         check(is("host", "path", 0) && on(() -> !Support.is(Sys.data(player("host")))), "a new Mage walks the attacker's path");
+         tell("host", "act " + Actions.ASSIGN + " 2 " + Skills.Skill.LAST_WORD.ordinal());
+         tell("host", "act " + Actions.ASSIGN + " 0 " + Skills.Skill.ARCANE_LANCE.ordinal());
+         sleep(0.6);
+         String attack = see("host", "slots");
+         path("host", 1);
+         check(until(4, () -> is("host", "path", 1)), "the Job page's choice makes them a Support Mage, on their own screen too");
+         check(!see("host", "slots").contains("LAST_WORD") && see("host", "slots").contains("MENDING_LIGHT"), "the support's skills are on the bar (%s)", see("host", "slots"));
+         tell("host", "act " + Actions.ASSIGN + " 5 " + Skills.Skill.MENDING_LIGHT.ordinal());
+         tell("host", "act " + Actions.ASSIGN + " 1 " + Skills.Skill.NONE_SHALL_FALL.ordinal());
+         sleep(0.6);
+         String helps = see("host", "slots");
+         path("host", 0);
+         check(until(4, () -> see("host", "slots").equals(attack)), "back on the attacker's path its slots are as they were (%s; now %s)", attack, see("host", "slots"));
+         path("host", 1);
+         check(until(4, () -> see("host", "slots").equals(helps)), "and so are the support's (%s; now %s)", helps, see("host", "slots"));
+         struck("host", 1.0F);
+         path("host", 0);
+         check(is("host", "path", 1), "struck a moment ago, the path cannot be changed");
+         sleep(11);
+         path("host", 0);
+         check(until(4, () -> is("host", "path", 0)), "ten quiet seconds later it can");
+         path("host", 1);
+
+         // Mending Light: whom it goes to
+         put("host", 60, -60, 0);
+         sleep(1);
+         health("host", 0.2F);
+         health("guest", 0.5F);
+         int level = on(() -> Skills.level(Sys.data(player("host")), Skills.Skill.MENDING_LIGHT));
+         float mends = due(MageNumbers.mending(level));
+         boolean done = cast("host", Skills.Skill.MENDING_LIGHT);
+         check(done && near(share("guest"), 0.5 + mends, 0.02) && near(share("host"), 0.2, 0.02), "Mending Light goes to the friend looked at, though the Mage is hurt worse (friend %.3f, should be %.3f; Mage %.3f)",
+            share("guest"), 0.5 + mends, share("host"));
+         check(until(3, () -> near(shown("guest", "health"), share("guest") * on(() -> player("guest").getMaxHealth()), 0.6)), "the friend's own screen shows the health");
+         shot("10-support-mending");
+         go(() -> {
+            player("guest").teleportTo(server.overworld(), 60, -60, -2.5, Set.of(), 0, 0);
+            player("host").teleportTo(server.overworld(), 60, -60, 0, Set.of(), 180, 0);
+         });
+         sleep(1);
+         health("host", 0.2F);
+         health("guest", 0.5F);
+         check(cast("host", Skills.Skill.MENDING_LIGHT) && near(share("guest"), 0.5 + mends, 0.02), "a friend two steps away, looked in the eye, is the one meant (%.3f)", share("guest"));
+         put("host", 60, -60, 0);
+         put("guest", 60, -60, 6);
+         sleep(1);
+         health("host", 0.9F);
+         health("guest", 0.3F);
+         check(cast("host", Skills.Skill.MENDING_LIGHT) && near(share("guest"), 0.3 + mends, 0.02) && near(share("host"), 0.9, 0.02), "looking at nobody, it finds the most hurt of the party (%.3f)", share("guest"));
+         put("guest", 60, -60, -6);
+         sleep(1);
+         health("host", 0.4F);
+         health("guest", 0.4F);
+         go(() -> player("host").setShiftKeyDown(true));
+         done = cast("host", Skills.Skill.MENDING_LIGHT);
+         go(() -> player("host").setShiftKeyDown(false));
+         check(done && near(share("host"), 0.4 + mends * MageNumbers.HEAL_SELF, 0.02) && near(share("guest"), 0.4, 0.02), "sneaking, it is for oneself, by half (%.3f)", share("host"));
+         put("guest", 60, -60, -40);
+         sleep(1);
+         health("guest", 0.4F);
+         cast("host", Skills.Skill.MENDING_LIGHT);
+         check(near(share("guest"), 0.4, 0.01), "a friend 40 blocks away is out of reach");
+         put("guest", 60, -60, -6);
+         sleep(1);
+
+         // Warding Shell
+         health("host", 1.0F);
+         health("guest", 1.0F);
+         float full = on(() -> player("guest").getMaxHealth());
+         level = on(() -> Skills.level(Sys.data(player("host")), Skills.Skill.WARDING_SHELL));
+         float ward = due(MageNumbers.warding(level)) * full;
+         done = cast("host", Skills.Skill.WARDING_SHELL);
+         long since = System.currentTimeMillis();
+         check(done && near(on(() -> player("guest").getAbsorptionAmount()), ward, 0.5), "Warding Shell is on the friend (%.1f, should be %.1f)", on(() -> player("guest").getAbsorptionAmount()), ward);
+         check(until(3, () -> near(shown("guest", "absorb"), ward, 0.6)), "and in their own hearts on their screen (%s)", see("guest", "absorb"));
+         sleep(0.5);
+         shot("10-support-shell");
+         check(!cast("host", Skills.Skill.WARDING_SHELL) || near(on(() -> player("guest").getAbsorptionAmount()), ward, 0.5), "a second shell does not add to the first (%.1f)",
+            on(() -> player("guest").getAbsorptionAmount()));
+         float took = struck("guest", 6.0F);
+         check(took > 0.0F && near(share("guest"), 1.0, 0.001), "a blow eats the shield before the health (%.1f taken)", took);
+         check(until(20, () -> on(() -> player("guest").getAbsorptionAmount()) == 0.0F && Support.shielded(player("guest")) == 0.0F) && until(3, () -> shown("guest", "absorb") == 0.0),
+            "its time over, the shell is gone, on the screen too (after %.1f s)", (System.currentTimeMillis() - since) / 1000.0);
+
+         // the hymns: one, then the same from both
+         check(until(12, () -> {
+            path("guest", 1);
+            return is("guest", "path", 1);
+         }), "the friend becomes a support as well, once their fight is ten seconds over");
+         silence();
+         float plain = strikes("guest"), hurts = struck("guest", 10.0F);
+         health("guest", 1.0F);
+         double hands = on(() -> player("guest").getAttributeValue(Attributes.ATTACK_SPEED));
+         String[] names = {"might", "guard", "haste"};
+         for (int hymn = 0; hymn < 3; hymn++) {
+            int bit = 1 << hymn;
+            check(cast("host", Skills.Skill.BATTLE_HYMN) && until(3, () -> is("guest", "hymns", bit) && is("host", "hymns", bit)), "the hymn of %s: both screens show it", names[hymn]);
+            float[] by = new float[2];
+            for (int singers = 1; singers <= 2; singers++) {
+               if (singers == 2) {
+                  int place = hymn;
+                  go(() -> Sys.data(player("guest")).num("mage.hymn", place));
+                  check(cast("guest", Skills.Skill.BATTLE_HYMN), "the other support sings it as well");
+                  sleep(1.2);
+               }
+               by[singers - 1] = hymn == 0 ? strikes("guest") / plain - 1.0F : hymn == 1 ? 1.0F - struck("guest", 10.0F) / hurts
+                  : (float)(on(() -> player("guest").getAttribute(Attributes.ATTACK_SPEED).getModifier(SPEED)) instanceof AttributeModifier quick ? quick.amount() : 0.0);
+               health("guest", 1.0F);
+            }
+            float bonus = on(() -> MageNumbers.hymn(Skills.level(Sys.data(player("host")), Skills.Skill.BATTLE_HYMN)));
+            check(near(by[0], bonus, 0.015), "it gives %.3f (should be %.3f)", by[0], bonus);
+            check(near(by[1], bonus, 0.025), "sung by two supports it does not add up (%.3f)", by[1]);
+            if (hymn == 0) {
+               shot("10-support-hymn");
+            }
+            int next = hymn + 1;
+            go(() -> {
+               Sys.data(player("guest")).extra.remove("mage.hymn");
+               Sys.data(player("host")).num("mage.hymn", next);
+            });
+         }
+         put("guest", 60, -60, -60);
+         check(until(4, () -> is("guest", "hymns", 0)) && near(on(() -> player("guest").getAttributeValue(Attributes.ATTACK_SPEED)), hands, 1.0E-6), "out of hearing it stops, and the hands are as before");
+         put("guest", 60, -60, -6);
+         check(until(4, () -> !is("guest", "hymns", 0)), "back within hearing it is there again");
+         check(until(12, () -> {
+            path("host", 0);
+            return is("host", "path", 0);
+         }) && until(4, () -> is("guest", "hymns", 0) && is("host", "hymns", 0)), "a singer who takes the attacker's path sings no more");
+         path("host", 1);
+         silence();
+
+         // Clear Waters
+         go(() -> {
+            ServerPlayer p = player("guest");
+            p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.WEAKNESS, 1200));
+            p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.POISON, 1200));
+            p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.DAMAGE_BOOST, 1200));
+            p.setRemainingFireTicks(400);
+         });
+         sleep(0.5);
+         health("guest", 0.5F);
+         done = cast("host", Skills.Skill.CLEAR_WATERS);
+         check(done && on(() -> !player("guest").hasEffect(net.minecraft.world.effect.MobEffects.WEAKNESS) && !player("guest").hasEffect(net.minecraft.world.effect.MobEffects.POISON)
+            && player("guest").hasEffect(net.minecraft.world.effect.MobEffects.DAMAGE_BOOST) && !player("guest").isOnFire()) && share("guest") > 0.51F, "Clear Waters takes the bad off, leaves the good and heals a little (%.3f)", share("guest"));
+         shot("10-support-waters");
+         go(() -> player("guest").removeAllEffects());
+
+         // Aureole
+         health("host", 1.0F);
+         health("guest", 1.0F);
+         level = on(() -> Skills.level(Sys.data(player("host")), Skills.Skill.AUREOLE));
+         float round = due(MageNumbers.aureole(level));
+         done = cast("host", Skills.Skill.AUREOLE);
+         check(done && near(on(() -> player("guest").getAbsorptionAmount() / player("guest").getMaxHealth()), round, 0.01)
+            && near(on(() -> player("host").getAbsorptionAmount() / player("host").getMaxHealth()), round * MageNumbers.HEAL_SELF, 0.01), "Aureole shields both, the Mage by half");
+         sleep(0.4);
+         shot("10-support-aureole");
+         tell("guest", "leave");
+         check(until(10, () -> on(() -> player("guest")) == null), "the friend leaves the game under a shield");
+         tell("guest", "join");
+         check(until(40, () -> is("guest", "in", true) && on(() -> player("guest")) != null) && on(() -> player("guest").getAbsorptionAmount()) == 0.0F && until(5, () -> shown("guest", "absorb") == 0.0),
+            "and comes back without it");
+         check(until(15, () -> on(() -> player("host").getAbsorptionAmount()) == 0.0F), "the Mage's own runs out");
+         put("guest", 60, -60, -6);
+         sleep(2);
+
+         // None Shall Fall
+         health("host", 0.5F);
+         health("guest", 0.5F);
+         check(cast("host", Skills.Skill.NONE_SHALL_FALL) && until(3, () -> shown("guest", "unbroken") > 0.0 && shown("host", "unbroken") > 0.0), "None Shall Fall is on both screens");
+         since = System.currentTimeMillis();
+         float[] left = new float[6];
+         for (int i = 0; i < 6; i++) {
+            String who = i % 2 == 0 ? "guest" : "host";
+            struck(who, 1.0E6F);
+            left[i] = on(() -> player(who).isAlive() ? player(who).getHealth() : 0.0F);
+         }
+         boolean stood = true;
+         for (float one : left) {
+            stood &= one == 1.0F;
+         }
+         check(stood, "six blows of a million, three on each: both stand with 1 health (%s)", java.util.Arrays.toString(left));
+         shot("10-support-none-shall-fall");
+         check(until(12, () -> on(() -> !Support.unbroken(player("guest")) && !Support.unbroken(player("host")))) && until(3, () -> shown("guest", "unbroken") == 0.0), "it passes (after %.1f s)",
+            (System.currentTimeMillis() - since) / 1000.0);
+         struck("guest", 1.0E6F);
+         check(until(5, () -> is("guest", "screen", "DeathScreen")), "and the next such blow kills");
+         tell("guest", "respawn");
+         check(until(8, () -> on(() -> player("guest").isAlive()) && is("guest", "screen", "")), "they stand up again");
+         check(on(() -> player("guest").getAbsorptionAmount()) == 0.0F && is("guest", "hymns", 0) && shown("guest", "unbroken") == 0.0, "with nothing left on them");
+
+         // somebody who is not in the party
+         go(() -> Party.leave(player("guest")));
+         put("guest", 60, -60, -6);
+         put("host", 60, -60, 0);
+         sleep(2);
+         health("host", 1.0F);
+         health("guest", 0.4F);
+         check(cast("host", Skills.Skill.MENDING_LIGHT) && share("guest") > 0.45F, "a stranger who is looked at is healed (%.3f)", share("guest"));
+         check(cast("host", Skills.Skill.AUREOLE) && on(() -> player("guest").getAbsorptionAmount()) == 0.0F, "the party's shield is not for strangers");
+         check(cast("host", Skills.Skill.BATTLE_HYMN) && !until(2, () -> !is("guest", "hymns", 0)), "nor is the hymn");
+      } finally {
+         go(() -> {
+            kept = true;
+            Support.reset();
+            if (foe != null) {
+               foe.discard();
+            }
+            server.getGameRules().getRule(GameRules.RULE_NATURAL_REGENERATION).set(regen, server);
+         });
+      }
+   }
+
    // ---------------------------------------------------------------- the run
 
    private static void part(String name, Runnable what) {
@@ -835,6 +1169,7 @@ public final class PartyTrial {
             part("gates", PartyTrial::gates);
             part("names", PartyTrial::names);
             part("boss", PartyTrial::boss);
+            part("support", PartyTrial::support);
          }
       } catch (Throwable e) {
          check(false, "the trial broke off: %s", e);

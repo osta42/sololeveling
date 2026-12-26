@@ -155,6 +155,16 @@ neoForge {
             loadedMods = [mods.solo_leveling]
             jvmArgument '-Xmx4G'
         }
+        // Guardian, Berserker and Blade Dancer in pictures: skills, gauge, skill pages; run/classshots/screenshots/class-*.png
+        //   gradle --offline runClassShotsClient
+        classShotsClient {
+            client()
+            gameDirectory = project.file('run/classshots')
+            systemProperty 'sololeveling.classshots', 'true'
+            systemProperty 'sololeveling.classshots.only', (project.findProperty('only') ?: '').toString()
+            loadedMods = [mods.solo_leveling]
+            jvmArgument '-Xmx4G'
+        }
         gateShotsClient {
             client()
             gameDirectory = project.file('run/gates')

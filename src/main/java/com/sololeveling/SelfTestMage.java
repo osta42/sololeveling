@@ -221,8 +221,220 @@ final class SelfTestMage {
          SpellLoot.odds(CitadelSpoils.LAST).equals(new SpellLoot.Odds(1.0F, 4, 4)) && SpellLoot.odds(CitadelSpoils.PATIENT).least() == 4
             && SpellLoot.odds(CitadelSpoils.STASH).chance() < SpellLoot.odds(CitadelSpoils.ROOM).chance() && SpellLoot.odds(CitadelSpoils.floor(3, false)) == SpellLoot.REPLAY);
       this.clear();
+      this.support();
       this.data.level = was;
       this.data.mana = 0.0F;
+   }
+
+   private static boolean near(float a, float b) {
+      return Math.abs(a - b) < 0.02F;
+   }
+
+   private net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent blow(net.minecraft.world.damagesource.DamageSource source, LivingEntity victim) {
+      return new net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent(victim, new DamageContainer(source, 100.0F));
+   }
+
+   /** What lands of twelve blows of 5,000 in one second on a boss with a limit. */
+   private float burst(boolean skill) {
+      var boss = Deep.SURGEON.get().create(this.level);
+      float landed = 0.0F;
+      Mastery.skillDamage = skill;
+      for (int i = 0; i < 12; i++) {
+         var blow = new LivingDamageEvent.Pre(boss, new DamageContainer(this.level.damageSources().playerAttack(this.player), 5000.0F));
+         CitadelSpoils.onBossHurt(blow);
+         landed += blow.getNewDamage();
+      }
+      Mastery.skillDamage = false;
+      boss.discard();
+      return landed;
+   }
+
+   /** The Support Mage: the path, heals, shields, hymns, cleansing, and the skill under which nobody falls. */
+   private void support() {
+      this.clear();
+      Support.reset();
+      Party.reset();
+      Map<java.util.UUID, net.minecraft.server.level.ServerPlayer> all = new HashMap<>();
+      all.put(this.player.getUUID(), this.player);
+      var lookupWas = Party.lookup;
+      Party.lookup = all::get;
+      int[] slotsWere = new int[Skills.SLOTS];
+      for (int i = 0; i < slotsWere.length; i++) {
+         slotsWere[i] = this.data.num("slot." + i);
+      }
+      int levelWas = this.data.level;
+      FakePlayer friend = SelfTest.hunter(this.level, "SupportBryn", this.player, all), other = SelfTest.hunter(this.level, "SupportCole", this.player, all);
+      try {
+         this.data.level = 100;
+         Party.create(this.player);
+         Party.join(friend, Party.of(this.player));
+         Party.join(other, Party.of(this.player));
+         friend.setPos(this.home.x + 3.0, this.home.y, this.home.z);
+         other.setPos(this.home.x - 3.0, this.home.y, this.home.z);
+         // looks ahead at nobody
+         this.player.setYRot(180.0F);
+         this.player.setYHeadRot(180.0F);
+         this.player.setXRot(0.0F);
+
+         // the path
+         this.check.accept("a new Mage walks the attacker's path", !Support.is(this.data) && Skills.unlocked(this.data, Skills.Skill.LAST_WORD) && !Skills.unlocked(this.data, Skills.Skill.MENDING_LIGHT));
+         for (int i = 0; i < Skills.SLOTS; i++) {
+            this.data.num("slot." + i, 0);
+         }
+         Skills.assign(this.player, 2, Skills.Skill.LAST_WORD.ordinal());
+         Skills.assign(this.player, 0, Skills.Skill.ARCANE_LANCE.ordinal());
+         Support.fought(this.player);
+         this.check.accept("the path cannot be changed in a fight", !Support.choose(this.player, 1) && !Support.is(this.data) && Support.refused(this.data, this.level.getGameTime()));
+         Support.reset();
+         boolean taken = Support.choose(this.player, 1);
+         this.check.accept("outside one it can: the support's skills open and the attacker's close", taken && Support.is(this.data) && Skills.unlocked(this.data, Skills.Skill.NONE_SHALL_FALL)
+            && !Skills.unlocked(this.data, Skills.Skill.LAST_WORD) && !Skills.cast(this.player, Skills.Skill.OVERCHANNEL));
+         boolean gone = true;
+         for (int i = 0; i < Skills.SLOTS; i++) {
+            gone &= Skills.slot(this.data, i) != Skills.Skill.LAST_WORD;
+         }
+         Support.choose(this.player, 0);
+         this.check.accept("each path keeps its own slots", gone && Skills.slot(this.data, 2) == Skills.Skill.LAST_WORD && Skills.slot(this.data, 0) == Skills.Skill.ARCANE_LANCE);
+         Support.choose(this.player, 1);
+
+         // damage
+         Zombie z = this.zombie(0.0, 4.0);
+         var struck = this.blow(this.level.damageSources().playerAttack(this.player), z);
+         Mastery.skillDamage = true;
+         Jobs.onHit(struck);
+         Mastery.skillDamage = false;
+         this.check.accept("a support does half the damage (" + struck.getAmount() + ")", near(struck.getAmount(), 50.0F));
+
+         // a boss's limit a second holds everybody but a Mage's magic
+         float magic = this.burst(true), sword = this.burst(false);
+         this.check.accept("a boss's limit a second does not hold a Mage's magic (" + magic + " of 60000 landed), but a blow of theirs with a sword (" + sword + ")",
+            near(magic, 60000.0F) && sword < 15000.0F);
+         Mastery.skillDamage = true;
+         boolean mage = Jobs.mageDamage(this.level.damageSources().playerAttack(this.player)) && !Jobs.mageDamage(this.level.damageSources().playerAttack(friend));
+         Mastery.skillDamage = false;
+         this.check.accept("a Mage's skills are their magic, another job's are not", mage);
+
+         // the healing spells
+         float bench = MageNumbers.HEAL_POWER * 0.5F;
+         friend.getAttribute(Attributes.MAX_HEALTH).setBaseValue(1000.0);
+         float full = friend.getMaxHealth();
+         this.check.accept("a support's Heal is a share of the friend's health (" + Support.spellHeal(this.player, friend, "paladins:heal", bench, 0.5F) + " of " + full + ")",
+            near(Support.spellHeal(this.player, friend, "paladins:heal", bench, 0.5F), full * 0.15F));
+         this.check.accept("never less than the spell itself, and half on oneself", near(Support.spellHeal(this.player, other, "paladins:heal", bench, 0.5F), bench)
+            && near(Support.spellHeal(this.player, this.player, "paladins:heal", 500.0F, 0.5F), 250.0F));
+         this.data.num("mage.path", 0);
+         this.check.accept("an attacker's heals do half", near(Support.spellHeal(this.player, friend, "paladins:heal", 60.0F, 0.5F), 30.0F));
+         this.data.num("mage.path", 1);
+
+         // mending, and what is too much
+         friend.setHealth(100.0F);
+         other.setHealth(other.getMaxHealth());
+         this.ready(Skills.Skill.MENDING_LIGHT);
+         boolean mended = Skills.cast(this.player, Skills.Skill.MENDING_LIGHT);
+         this.check.accept("Mending Light finds the most hurt friend (" + friend.getHealth() + ")", mended && friend.getHealth() > 180.0F && Support.shielded(friend) == 0.0F);
+         friend.setHealth(full - 10.0F);
+         Support.mend(this.player, friend, 110.0F, friend::heal);
+         this.check.accept("half of what is healed too much is a shield (" + Support.shielded(friend) + ")", friend.getHealth() == full && near(Support.shielded(friend), 50.0F)
+            && near(friend.getAbsorptionAmount(), 50.0F));
+         Support.mend(this.player, friend, 5000.0F, friend::heal);
+         this.check.accept("a tenth of full health at most", near(Support.shielded(friend), full * 0.1F));
+
+         // shields
+         friend.setAbsorptionAmount(friend.getAbsorptionAmount() - 30.0F);
+         this.check.accept("a blow eats the shield, and a smaller one does not take its place", near(Support.shielded(friend), 70.0F) && !Support.shield(friend, 60.0F, 100)
+            && Support.shield(friend, 80.0F, 100) && near(friend.getAbsorptionAmount(), 80.0F));
+         Support.advance(this.level.getGameTime() + 101L, List.of());
+         this.check.accept("its time over, it is gone", friend.getAbsorptionAmount() == 0.0F && Support.shielded(friend) == 0.0F);
+         this.ready(Skills.Skill.AUREOLE);
+         this.check.accept("Aureole shields the whole party, oneself by half", Skills.cast(this.player, Skills.Skill.AUREOLE) && Support.shielded(friend) > 0.0F && Support.shielded(other) > 0.0F
+            && Math.abs(Support.shielded(this.player) / this.player.getMaxHealth() * 2.0F - Support.shielded(other) / other.getMaxHealth()) < 0.01F);
+         Support.reset();
+
+         // hymns
+         List<net.minecraft.server.level.ServerPlayer> hunters = List.of(this.player, friend, other);
+         this.data.extra.remove("mage.hymn");
+         this.ready(Skills.Skill.BATTLE_HYMN);
+         Skills.cast(this.player, Skills.Skill.BATTLE_HYMN);
+         Support.sing(hunters);
+         float bonus = Support.hymnBonus(Skills.level(this.data, Skills.Skill.BATTLE_HYMN));
+         var hit = this.blow(this.level.damageSources().playerAttack(friend), z);
+         Support.onIncoming(hit);
+         this.check.accept("the first hymn: the party hits harder (" + hit.getAmount() + ")", near(hit.getAmount(), 100.0F * (1.0F + bonus)) && Support.hears(Sys.data(other), Support.Hymn.MIGHT));
+         this.ready(Skills.Skill.BATTLE_HYMN);
+         Skills.cast(this.player, Skills.Skill.BATTLE_HYMN);
+         // a second support singing the same adds nothing
+         PlayerData twin = Sys.data(other);
+         twin.level = 100;
+         twin.num("job", Jobs.Job.MAGE.ordinal());
+         twin.num("mage.path", 1);
+         twin.num("mage.hymn", 2);
+         Support.sing(hunters);
+         var taken2 = this.blow(this.level.damageSources().mobAttack(z), friend);
+         Support.onIncoming(taken2);
+         this.check.accept("the second: it is hurt less, and two of a kind do not add up (" + taken2.getAmount() + ")", near(taken2.getAmount(), 100.0F * (1.0F - bonus))
+            && Support.blessed(friend, Support.Hymn.MIGHT) == 0.0F);
+         twin.num("mage.path", 0);
+         double slow = friend.getAttributeValue(Attributes.ATTACK_SPEED);
+         this.ready(Skills.Skill.BATTLE_HYMN);
+         Skills.cast(this.player, Skills.Skill.BATTLE_HYMN);
+         Support.sing(hunters);
+         double quick = friend.getAttributeValue(Attributes.ATTACK_SPEED);
+         friend.setPos(this.home.x + 60.0, this.home.y, this.home.z);
+         Support.sing(hunters);
+         this.check.accept("the third: quicker hands, and out of hearing it stops (" + slow + ", " + quick + ")", quick > slow && friend.getAttributeValue(Attributes.ATTACK_SPEED) == slow
+            && !Support.hears(Sys.data(friend), Support.Hymn.HASTE));
+         friend.setPos(this.home.x + 3.0, this.home.y, this.home.z);
+
+         // cleansing
+         friend.forceAddEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.WEAKNESS, 200), null);
+         friend.forceAddEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.DAMAGE_BOOST, 200), null);
+         friend.setRemainingFireTicks(100);
+         this.ready(Skills.Skill.CLEAR_WATERS);
+         this.check.accept("Clear Waters takes the bad off and leaves the good", Skills.cast(this.player, Skills.Skill.CLEAR_WATERS) && !friend.hasEffect(net.minecraft.world.effect.MobEffects.WEAKNESS)
+            && friend.hasEffect(net.minecraft.world.effect.MobEffects.DAMAGE_BOOST) && !friend.isOnFire());
+         friend.removeAllEffects();
+
+         // none shall fall
+         this.ready(Skills.Skill.NONE_SHALL_FALL);
+         boolean sworn = Skills.cast(this.player, Skills.Skill.NONE_SHALL_FALL) && Support.unbroken(friend) && Support.unbroken(this.player);
+         friend.setHealth(40.0F);
+         friend.setAbsorptionAmount(0.0F);
+         DamageContainer heavy = new DamageContainer(this.level.damageSources().mobAttack(z), 9000.0F);
+         Support.onBlow(new LivingDamageEvent.Pre(friend, heavy));
+         var death = new net.neoforged.neoforge.event.entity.living.LivingDeathEvent(friend, this.level.damageSources().mobAttack(z));
+         friend.setHealth(0.0F);
+         MoreSkills.onDeath(death);
+         var kill = new net.neoforged.neoforge.event.entity.living.LivingDeathEvent(friend, this.level.damageSources().genericKill());
+         MoreSkills.onDeath(kill);
+         this.check.accept("None Shall Fall: no blow goes below one health (" + heavy.getNewDamage() + "), only /kill does", sworn && near(heavy.getNewDamage(), 39.0F) && death.isCanceled()
+            && friend.getHealth() == 1.0F && !kill.isCanceled());
+         Support.advance(this.level.getGameTime() + MageNumbers.unbrokenTicks(Skills.MAX_LEVEL) + 1L, List.of());
+         this.check.accept("and it passes", !Support.unbroken(friend));
+      } finally {
+         Mastery.skillDamage = false;
+         Support.reset();
+         for (FakePlayer hunter : new FakePlayer[] {friend, other}) {
+            Support.sing(List.of(hunter));
+            hunter.getAttribute(Attributes.MAX_HEALTH).setBaseValue(20.0);
+            hunter.removeAllEffects();
+            hunter.clearFire();
+            hunter.setHealth(hunter.getMaxHealth());
+            hunter.setData(SoloLeveling.DATA, new PlayerData());
+         }
+         Party.reset();
+         Party.lookup = lookupWas;
+         for (String key : List.copyOf(this.data.extra.getAllKeys())) {
+            if (key.startsWith("mage.") || key.equals("hymn.on") || key.equals("unbroken.until")) {
+               this.data.extra.remove(key);
+            }
+         }
+         Support.sing(List.of(this.player));
+         for (int i = 0; i < slotsWere.length; i++) {
+            this.data.num("slot." + i, slotsWere[i]);
+         }
+         this.data.level = levelWas;
+         this.clear();
+      }
    }
 
    private void ready(Skills.Skill skill) {

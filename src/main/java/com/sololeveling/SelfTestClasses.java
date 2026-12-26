@@ -129,7 +129,7 @@ final class SelfTestClasses {
       List<String> whole = new ArrayList<>(old);
       whole.addAll(mage);
       whole.addAll(close);
-      this.check.accept("then the Support Mage's six, then these nine (fails until claude/support-mage is merged in: DO NOT INSTALL before that)", order.size() >= whole.size() && order.subList(0, whole.size()).equals(whole));
+      this.check.accept("then the Support Mage's six, then these nine", order.size() >= whole.size() && order.subList(0, whole.size()).equals(whole));
       boolean levels = true;
       for (Jobs.Job job : new Jobs.Job[]{Jobs.Job.GUARDIAN, Jobs.Job.BERSERKER, Jobs.Job.BLADE_DANCER}) {
          levels &= java.util.Arrays.stream(Skill.values()).filter(s -> s.job == job).map(s -> s.unlockLevel).filter(l -> l > 40).toList().equals(List.of(55, 70, 100));

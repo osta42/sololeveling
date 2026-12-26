@@ -2,8 +2,14 @@
 
 Newest entry first. One entry per clean-up or milestone: what was true on GitHub at that moment. The running state is in HANDOFF.md; this file is the history.
 
+## 2026-12-26, 13:58: 2.77.0 and the expansion 2.8.1 installed
+
+The Support Mage, no boss limit for a Mage's magic, and the starter kit command, on the owner's yes. Both jars compared with the tested ones; 236 active jars; 15 worlds backed up. Not checked: shaders (owner's choice), two real PCs, a person playing.
+
+## 2026-12-26: a Mage chooses attack or support (branch support-mage, installed 13:58)
+Owner: "let's have an attack mage and support mage". Six new skills, healing by share of the target's health, shields, one hymn for the party. `docs/SKILLS.md`. Two real players found what stand-ins could not: close by, looking a friend in the face missed them.
 ## 2026-12-26: Guardian, Berserker and Blade Dancer get skills and gauges, no stat buffs (O25), not installed
-Built first with blows x1.4 to x2.1 from paper sums; the owner: "variety change is good, buit the stat buffs need to be reverted". Taken out the same day. Measuring then showed that the new skills alone doubled the Blade Dancer, so they were cut to about a third more on one creature. Server self-test 976/1, the one being a guard that fails until `claude/support-mage` is merged in. `docs/CLASSES.md`.
+Built first with blows x1.4 to x2.1 from paper sums; the owner: "variety change is good, buit the stat buffs need to be reverted". Taken out the same day. Measuring then showed that the new skills alone doubled the Blade Dancer, so they were cut to about a third more on one creature. `claude/support-mage` (2.77.0) merged in the same afternoon: server self-test 999/0, every skill's place pinned. The self-test's camp check now clears the spot of its fire: the test world is kept, and a gate stone could stand there. Pictures: `gradle --offline runClassShotsClient` (-Ponly=warpath,gauge for some). `docs/CLASSES.md`.
 
 ## 2026-12-26, 12:22: 2.76.0 and the expansion 2.8.0 installed
 All of T35 passed: self-tests 930/0 and 381/0, two players 170/0, floors 10 and 20, the Citadel, 13 bosses, 406 creatures (the last 67 twice). Two lessons. A creature removed while it possesses a hunter leaves them unhurtable (Alex's Caves' Watcher), which made 67 creatures look harmless. Legendary Monsters' full bosses ignore a refill of their health between blows, so a long trial kills them.
@@ -391,3 +397,5 @@ The owner's three prompts, built side by side by eleven sessions and joined by t
 - **Night, the owner: harder monsters (Solo Leveling 2.38.0).** A stagger pays for one hit (1.75x) and ends; everything but bosses climbs steeply past level 50 with a jump every 25; monsters have defence from level 50; the Guardbreaker enchantment ignores part of it and works at any level. Numbers, the owner's words and the whole-pack measurements: `docs/balance/README.md`, last section. Self-test 654/0. Not checked: a person fighting with it, and an enchantment limit mod (none is in the pack).
 
 2026-12-25, 23:10: the owner played floors 1 to 7: "floor 7 the mobs get stuck underground", then "allow building globally and in dungeons and descent". Solo Leveling 2.74.0 and Hollow Crown 0.19.3 built, not installed: beasts always surface (13 water cells under the coach wreck had no way up), groups wake by themselves, and building and digging are open everywhere but a few key blocks. Compiled only; the map of floor 7 checked without the game.
+
+2026-12-26, 13:50: Solo Leveling 2.77.0 (Support Mage; a Mage's magic free of the bosses' limit) passed in the whole pack with Silent Gear Expansion 2.8.1, without shaders. New: `tools/support-pack.sh`, a trial with a stand-in friend who is a real player to the server. Three faults were the trial's own (a locked player list, a friend without a network line, a Mage on the wrong path), one was the mod's (a card naming Overchannel twice).

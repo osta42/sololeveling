@@ -325,6 +325,115 @@ final class Icons {
       ".....##.....",
       ".#...##...#.",
       "#..........#"};
+   /** An open hand of light under a cross. */
+   static final String[] MENDING_LIGHT = {
+      ".....##.....",
+      ".....##.....",
+      "...######...",
+      "...######...",
+      ".....##.....",
+      ".....##.....",
+      "............",
+      "#..........#",
+      "##........##",
+      ".###....###.",
+      "..########..",
+      "....####...."};
+   /** One hunter's shield, a star on it. */
+   private static final String[] WARDING_SHELL = {
+      ".##########.",
+      "#..........#",
+      "#....##....#",
+      "#....##....#",
+      "#..######..#",
+      "#...####...#",
+      "#...#..#...#",
+      ".#........#.",
+      ".#........#.",
+      "..##....##..",
+      "...##..##...",
+      ".....##....."};
+   /** A horn, and what it calls. */
+   private static final String[] BATTLE_HYMN = {
+      "....#######.",
+      "....#######.",
+      "....#.....#.",
+      "....#.....#.",
+      "....#.....#.",
+      "....#.....#.",
+      "....#.....#.",
+      "..###...###.",
+      ".####..####.",
+      ".####..####.",
+      "..##....##..",
+      "............"};
+   /** A falling drop, and the ripple under it. */
+   private static final String[] CLEAR_WATERS = {
+      ".....##.....",
+      "....####....",
+      "....####....",
+      "...######...",
+      "...##.###...",
+      "...######...",
+      "....####....",
+      "............",
+      "..########..",
+      "##........##",
+      "...######...",
+      "............"};
+   /** Three under one arch of light. */
+   private static final String[] AUREOLE = {
+      "...######...",
+      ".##......##.",
+      "#..........#",
+      "#..........#",
+      "#....##....#",
+      "#....##....#",
+      "#.##....##.#",
+      "#.##.##.##.#",
+      "....####....",
+      ".##.####.##.",
+      "####.##.####",
+      "............"};
+   /** One who stands, and wings of light behind. */
+   private static final String[] NONE_SHALL_FALL = {
+      ".....##.....",
+      ".....##.....",
+      "#..........#",
+      "##..####..##",
+      "###.####.###",
+      ".##.####.##.",
+      "..#.####.#..",
+      ".....##.....",
+      "....#..#....",
+      "....#..#....",
+      "............",
+      "############"};
+   /** The hymn heard: a blade, a shield, a winged hour. */
+   static final String[] HYMN_MIGHT = {
+      "......#",
+      ".....##",
+      "....##.",
+      "#..##..",
+      ".###...",
+      ".##....",
+      "#..#..."};
+   static final String[] HYMN_GUARD = {
+      "#######",
+      "#.....#",
+      "#..#..#",
+      "#.###.#",
+      ".#.#.#.",
+      "..#.#..",
+      "...#..."};
+   static final String[] HYMN_HASTE = {
+      "...####",
+      "..###..",
+      ".###...",
+      "######.",
+      "..###..",
+      ".###...",
+      "##....."};
    /** A drop of mana behind a shell. */
    static final String[] MANA_SHELL = {
       "...######...",
@@ -684,6 +793,12 @@ final class Icons {
          case OVERCHANNEL -> OVERCHANNEL;
          case EMBER_FIELD -> EMBER_FIELD;
          case LAST_WORD -> LAST_WORD;
+         case MENDING_LIGHT -> MENDING_LIGHT;
+         case WARDING_SHELL -> WARDING_SHELL;
+         case BATTLE_HYMN -> BATTLE_HYMN;
+         case CLEAR_WATERS -> CLEAR_WATERS;
+         case AUREOLE -> AUREOLE;
+         case NONE_SHALL_FALL -> NONE_SHALL_FALL;
          case GATEBREAKER -> GATEBREAKER;
          case SANCTUM -> SANCTUM;
          case OATHWALL -> OATHWALL;

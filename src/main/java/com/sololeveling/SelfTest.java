@@ -960,9 +960,11 @@ public final class SelfTest {
       boolean jobsHaveSkills = true;
       for (Jobs.Job job : Jobs.Job.values()) {
          long count = java.util.Arrays.stream(all).filter(s -> s.source == Skills.Source.JOB && s.job == job).count();
-         jobsHaveSkills &= count == (job == Jobs.Job.NONE ? 0 : job == Jobs.Job.RANGER ? 2 : 5);
+         jobsHaveSkills &= job == Jobs.Job.NONE ? count == 0 : count == (job == Jobs.Job.MAGE ? 11 : job == Jobs.Job.RANGER ? 2 : 5);
       }
-      this.check("every job has five skills of its own, the Ranger two", jobsHaveSkills);
+      java.util.function.IntFunction<Long> onPath = path -> java.util.Arrays.stream(all).filter(s -> s.source == Skills.Source.JOB && s.job == Jobs.Job.MAGE && Support.pathOf(s) == path).count();
+      this.check("the Ranger has two skills of their own, the close fighters five; the Mage two for both paths, three for the attacker and six for the support", jobsHaveSkills
+         && onPath.apply(-1) == 2 && onPath.apply(0) == 3 && onPath.apply(1) == 6);
       this.check("four boss skills", java.util.Arrays.stream(all).filter(s -> s.source == Skills.Source.BOSS).count() == 4);
       Sys.setLevel(player, 39);
       this.check("level 39: no Riftstep", !Skills.unlocked(data, Skills.Skill.RIFTSTEP) && !Skills.cast(player, Skills.Skill.RIFTSTEP));
@@ -2792,7 +2794,7 @@ int levelWas = data.level;
       data.extra = new net.minecraft.nbt.CompoundTag();
    }
 
-   private static FakePlayer hunter(ServerLevel level, String name, FakePlayer beside, java.util.Map<java.util.UUID, net.minecraft.server.level.ServerPlayer> all) {
+   static FakePlayer hunter(ServerLevel level, String name, FakePlayer beside, java.util.Map<java.util.UUID, net.minecraft.server.level.ServerPlayer> all) {
       FakePlayer hunter = FakePlayerFactory.get(level, new com.mojang.authlib.GameProfile(java.util.UUID.nameUUIDFromBytes(("sl-test-" + name).getBytes()), name));
       hunter.setData(SoloLeveling.DATA, new PlayerData());
       hunter.setPos(beside.getX() + 2.0, beside.getY(), beside.getZ());
@@ -3681,6 +3683,8 @@ int levelWas = data.level;
          }
       }
       int gy = Spire.surface(level, 8, 8) - 1;
+      // the test world is kept between runs: a gate stone of the sealed gates' checks may stand where the camp lights its fire
+      level.setBlock(new net.minecraft.core.BlockPos(10, gy + 1, 8), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
       // the camp fought over stands in the middle; the others are along one route, outermost first, and one between entrances
       Camps.Site gate = new Camps.Site(0, "test-gate", 8, gy, 8, false, 0);
       Camps.Site edge = new Camps.Site(1, "test-edge", 900, Spire.surface(level, 900, 8) - 1, 8, true, 0);

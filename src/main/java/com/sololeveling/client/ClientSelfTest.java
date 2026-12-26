@@ -219,6 +219,13 @@ public class ClientSelfTest {
                int width = mc.font.width(net.minecraft.network.chat.Component.translatable(skill.key() + ".desc"));
                this.check(skill.key() + ".desc fits the window", width <= StatusScreen.W - 24, width);
             }
+            for (int path = 0; path < 2; path++) {
+               for (int line = 1; line <= 4; line++) {
+                  String key = com.sololeveling.Support.pathKey(path) + "." + line;
+                  int width = mc.font.width(net.minecraft.network.chat.Component.translatable(key));
+                  this.check(key + " fits its card", Language.getInstance().has(key) && width <= (StatusScreen.W - 32) / 2 - 12, width);
+               }
+            }
             for (com.sololeveling.Jobs.Job job : com.sololeveling.Jobs.Job.values()) {
                this.check("lang has " + job.key(), Language.getInstance().has(job.key()), "");
                if (job != com.sololeveling.Jobs.Job.NONE) {

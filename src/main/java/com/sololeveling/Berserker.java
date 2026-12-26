@@ -61,7 +61,9 @@ public final class Berserker {
          return false;
       }
       CHARGES.put(player.getUUID(), new Charge(player, Skills.flatLook(player), player.level().getGameTime(), level));
-      ClassKit.world(player).sendParticles(ParticleTypes.CLOUD, player.getX(), player.getY() + 0.1, player.getZ(), 16, 0.3, 0.05, 0.3, 0.05);
+      ServerLevel world = ClassKit.world(player);
+      world.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, world.getBlockState(player.blockPosition().below())), player.getX(), player.getY() + 0.1, player.getZ(), 24, 0.4, 0.05, 0.4, 0.2);
+      Fx.ring(world, player.getX(), player.getY() + 0.3, player.getZ(), Skill.WARPATH.color);
       Skills.sound(player, SoundEvents.RAVAGER_ROAR, 0.8F, 1.1F);
       Skills.sound(player, SoundEvents.GOAT_LONG_JUMP, 1.0F, 0.7F);
       return true;
@@ -125,7 +127,8 @@ public final class Berserker {
       }
       player.setDeltaMovement(Vec3.ZERO);
       player.hurtMarked = true;
-      world.sendParticles(ParticleTypes.EXPLOSION, at.x, at.y + 0.3, at.z, 2, 0.5, 0.1, 0.5, 0.0);
+      Fx.slash(world, at.x, at.y + 0.6, at.z, 5, 0.9, Skill.WARPATH.color);
+      Fx.motes(world, at.x, at.y + 0.5, at.z, 24, 1.1, 0.05, Skill.WARPATH.color);
       world.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, world.getBlockState(net.minecraft.core.BlockPos.containing(at).below())), at.x, at.y + 0.1, at.z, 50, 1.2, 0.1, 1.2, 0.25);
       Fx.ring(world, at.x, at.y + 0.4, at.z, Skill.WARPATH.color);
       Fx.shards(world, at.x, at.y + 0.4, at.z, 34, 0.7, 0.45, Skill.WARPATH.color);

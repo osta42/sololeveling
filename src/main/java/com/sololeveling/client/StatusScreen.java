@@ -597,12 +597,21 @@ public class StatusScreen extends Screen {
       for (Jobs.Job job : jobs) {
          rows.add(new SkillRow(RowKind.JOB, null, job, Component.translatable(job.key()).copy(), job.color, SKILL_NOTE));
          for (Skills.Skill skill : Skills.Skill.values()) {
-            if (skill.source == Skills.Source.JOB && skill.job == job) {
+            if (skill.source == Skills.Source.JOB && skill.job == job && com.sololeveling.Support.pathOf(skill) < 0) {
                rows.add(SkillRow.skill(skill));
             }
          }
          if (job == Jobs.Job.MAGE) {
             rows.add(new SkillRow(RowKind.SHELL, null, job, null, 0, SKILL_ROW));
+            int walked = com.sololeveling.Support.is(data) ? 1 : 0;
+            for (int path : new int[] {walked, 1 - walked}) {
+               rows.add(new SkillRow(RowKind.NOTE, null, null, Component.translatable(com.sololeveling.Support.pathKey(path)), job == own && path == walked ? Ui.TEXT : Ui.FAINT, SKILL_NOTE));
+               for (Skills.Skill skill : Skills.Skill.values()) {
+                  if (com.sololeveling.Support.pathOf(skill) == path) {
+                     rows.add(SkillRow.skill(skill));
+                  }
+               }
+            }
          }
          if (com.sololeveling.ClassKit.gauged(job)) {
             rows.add(new SkillRow(RowKind.GAUGE, null, job, null, 0, SKILL_ROW));
@@ -636,7 +645,8 @@ public class StatusScreen extends Screen {
    private static Component lockedLine(PlayerData data, Skills.Skill skill) {
       return switch (skill.source) {
          case GENERAL -> Component.translatable("gui.solo_leveling.skill.locked", skill.unlockLevel);
-         case JOB -> Jobs.of(data) == skill.job ? Component.translatable("gui.solo_leveling.skill.locked", skill.unlockLevel) : Jobs.of(data) == Jobs.Job.NONE
+         case JOB -> Jobs.of(data) == skill.job && com.sololeveling.Support.pathOf(skill) >= 0 && com.sololeveling.Support.pathOf(skill) != (com.sololeveling.Support.is(data) ? 1 : 0)
+            ? Component.translatable("gui.solo_leveling.skill.locked.path", Component.translatable(com.sololeveling.Support.pathKey(com.sololeveling.Support.pathOf(skill)))) : Jobs.of(data) == skill.job ? Component.translatable("gui.solo_leveling.skill.locked", skill.unlockLevel) : Jobs.of(data) == Jobs.Job.NONE
             ? Component.translatable("gui.solo_leveling.skill.locked.job.trial", Component.translatable(skill.job.key()), Jobs.JOB_LEVEL)
             : Component.translatable("gui.solo_leveling.skill.locked.job.other", Component.translatable(skill.job.key()));
          case BOSS -> Component.translatable(com.sololeveling.MoreSkills.scrollPool(true, false).contains(skill) ? "gui.solo_leveling.skill.sealed.raid"
@@ -983,7 +993,11 @@ public class StatusScreen extends Screen {
             Ui.bar(g, x + PAD, ty + 40, W - 2 * PAD, 5, (float)Jobs.trialElites(data) / Jobs.TRIAL_ELITES, shown.color, Ui.alpha(shown.color, 0xA0));
             Ui.textCentered(g, this.font, Component.translatable(changing ? "gui.solo_leveling.job.change.hint" : "gui.solo_leveling.job.trial.hint"), x + W / 2, ty + 62, Ui.FAINT);
          } else {
-            Ui.textCentered(g, this.font, Component.translatable("gui.solo_leveling.job.permanent"), x + W / 2, cy + 96, Ui.FAINT);
+            boolean mage = job == Jobs.Job.MAGE;
+            if (mage) {
+               this.paths(g, data, x, cy + 82);
+            }
+            Ui.textCentered(g, this.font, Component.translatable("gui.solo_leveling.job.permanent"), x + W / 2, mage ? cy + 82 + PATH_H + 18 : cy + 96, Ui.FAINT);
          }
          return;
       }
@@ -1018,6 +1032,38 @@ public class StatusScreen extends Screen {
          : ready ? Component.translatable("gui.solo_leveling.job.begin", Component.translatable(this.jobPick.key()).getString().toUpperCase(Locale.ROOT)) : Component.translatable("gui.solo_leveling.job.choose");
       this.button(g, x + PAD, by, W - 2 * PAD, label, ready, ready ? this.jobPick.color : Ui.CYAN, () -> this.action(Actions.JOB_TRIAL, this.jobPick.ordinal(), 0));
       Ui.textCentered(g, this.font, Component.translatable("gui.solo_leveling.job.hint", Jobs.TRIAL_KILLS, Jobs.TRIAL_ELITES), x + W / 2, by + 24, Ui.FAINT);
+   }
+
+   private static final int PATH_H = 80;
+
+   /** A Mage's two paths side by side: the one walked is lit, the other a click away outside a fight. */
+   private void paths(GuiGraphics g, PlayerData data, int x, int y) {
+      int now = com.sololeveling.Support.is(data) ? 1 : 0;
+      int w = (W - 2 * PAD - 8) / 2;
+      for (int path = 0; path < 2; path++) {
+         int px = x + PAD + path * (w + 8);
+         int color = path == 1 ? Skills.Skill.MENDING_LIGHT.color : Jobs.Job.MAGE.color;
+         boolean mine = path == now;
+         boolean hovered = !mine && this.over(px, y, px + w, y + PATH_H);
+         g.fillGradient(px, y, px + w, y + PATH_H, Ui.alpha(color, mine ? 0x3C : hovered ? 0x28 : 0x10), Ui.alpha(color, mine ? 0x10 : 0x06));
+         g.renderOutline(px, y, w, PATH_H, mine ? color : Ui.alpha(color, hovered ? 0xC0 : 0x50));
+         this.skillIcon(g, px + 6, y + 6, path == 1 ? Icons.MENDING_LIGHT : Icons.of(Skills.Skill.LAST_WORD), color, true);
+         String key = com.sololeveling.Support.pathKey(path);
+         Ui.text(g, this.font, Component.translatable(key), px + 31, y + 8, mine || hovered ? color : Ui.TEXT);
+         Ui.text(g, this.font, Component.translatable(mine ? "path.solo_leveling.yours" : "path.solo_leveling.take"), px + 31, y + 18, mine ? Ui.TEXT : hovered ? Ui.CYAN : Ui.FAINT);
+         for (int line = 1; line <= 4; line++) {
+            Ui.text(g, this.font, Component.translatable(key + "." + line), px + 7, y + 23 + line * 11, mine || hovered ? Ui.TEXT : Ui.DIM);
+         }
+         if (!mine) {
+            int to = path;
+            this.hit(px, y, px + w, y + PATH_H, shift -> {
+               this.click(1.2F);
+               this.action(Actions.MAGE_PATH, to, 0);
+            });
+         }
+      }
+      boolean refused = com.sololeveling.Support.refused(data, this.minecraft.level.getGameTime());
+      Ui.textCentered(g, this.font, Component.translatable(refused ? "path.solo_leveling.refused" : "path.solo_leveling.hint"), x + W / 2, y + PATH_H + 6, refused ? 0xFFFF8C9C : Ui.DIM);
    }
 
    // ---------------------------------------------------------------- party
