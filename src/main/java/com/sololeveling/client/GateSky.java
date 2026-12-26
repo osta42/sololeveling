@@ -50,6 +50,40 @@ final class GateSky {
       RenderSystem.disableBlend();
    }
 
+   /** Rolls all that is drawn after this over the hunter's head, about the line from east to west: 180 is upside down. */
+   void roll(double degrees) {
+      this.view.rotateX((float)Math.toRadians(degrees));
+   }
+
+   /** A curtain of light in the sky (an aurora): its foot fades in from nothing to {@code colour}, its top fades out. Yaws and heights in degrees. */
+   void curtain(double from, double to, double foot, double top, int colour, double waves, double drift, int seed) {
+      int parts = 48;
+      double shift = this.time / 20.0 * drift;
+      for (int k = 0; k < parts; k++) {
+         double s0 = (double)k / parts, s1 = (double)(k + 1) / parts;
+         double h0 = hang(s0, waves, seed, shift), h1 = hang(s1, waves, seed, shift);
+         int c0 = faded(colour, Math.sin(Math.PI * s0) * (0.65 + 0.35 * Math.sin(s0 * 40 + shift + seed)));
+         int c1 = faded(colour, Math.sin(Math.PI * s1) * (0.65 + 0.35 * Math.sin(s1 * 40 + shift + seed)));
+         double a0 = from + (to - from) * s0, a1 = from + (to - from) * s1, low = (top - foot) * 0.16;
+         this.point(a0, foot + h0, 95.0, colour & 0xFFFFFF);
+         this.point(a1, foot + h1, 95.0, colour & 0xFFFFFF);
+         this.point(a1, foot + h1 + low, 95.0, c1);
+         this.point(a0, foot + h0 + low, 95.0, c0);
+         this.point(a0, foot + h0 + low, 95.0, c0);
+         this.point(a1, foot + h1 + low, 95.0, c1);
+         this.point(a1, top + h1, 95.0, colour & 0xFFFFFF);
+         this.point(a0, top + h0, 95.0, colour & 0xFFFFFF);
+      }
+   }
+
+   private static double hang(double s, double waves, int seed, double shift) {
+      return waves * (0.6 * Math.sin(s * 9 + seed + shift * 0.3) + 0.4 * Math.sin(s * 21 + seed * 1.7 - shift * 0.2));
+   }
+
+   private static int faded(int colour, double share) {
+      return (int)((colour >>> 24) * Math.clamp(share, 0.0, 1.0)) << 24 | colour & 0xFFFFFF;
+   }
+
    private void point(double yaw, double high, double far, int colour) {
       double a = Math.toRadians(yaw), e = Math.toRadians(high), q = Math.cos(e);
       this.out.addVertex(this.view, (float)(-Math.sin(a) * q * far), (float)(Math.sin(e) * far), (float)(Math.cos(a) * q * far)).setColor(colour);
