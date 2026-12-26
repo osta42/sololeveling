@@ -591,6 +591,9 @@ public final class SelfTest {
       this.check("an air step lifts and pushes, for 15 stamina", Combat.airStep(player, 0) && player.getDeltaMovement().y > 0.6
          && player.getDeltaMovement().horizontalDistance() > 0.45 && Combat.stamina(data, level.getGameTime()) == 85.0F);
       this.check("one air step a leap", !Combat.airStep(player, 0));
+      var landing = new net.neoforged.neoforge.event.entity.living.LivingFallEvent(player, 30.0F, 1.0F);
+      Combat.onFall(landing);
+      this.check("the landing after an air step costs no fall damage", landing.getDamageMultiplier() == 0.0F);
       player.setOnGround(true);
       Combat.onPlayerTick(new net.neoforged.neoforge.event.tick.PlayerTickEvent.Post(player));
       player.setOnGround(false);

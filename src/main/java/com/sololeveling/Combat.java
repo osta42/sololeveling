@@ -354,6 +354,9 @@ public final class Combat {
    public static final double PLUNGE_RADIUS = 3.5;
    /** Hunters who have used their air step and not landed since. */
    private static final java.util.Set<UUID> AIR_STEPPED = new java.util.HashSet<>();
+   /** Hunters in the air after the jump of the Air Jump enchantment (Enchantments Expansion), which tags them. */
+   private static final java.util.Set<UUID> AIR_JUMPED = new java.util.HashSet<>();
+   private static final String AIR_JUMP_TAG = "air_jump_enchantment.player.air_jumped";
    /** Plunging hunters: the height they began at, and the tick it began. */
    private static final Map<UUID, double[]> PLUNGING = new HashMap<>();
 
@@ -447,7 +450,13 @@ public final class Combat {
    /** Landings: the air step comes back, and a plunge lands. */
    @SubscribeEvent
    public static void onPlayerTick(net.neoforged.neoforge.event.tick.PlayerTickEvent.Post event) {
-      if (!(event.getEntity() instanceof ServerPlayer player) || AIR_STEPPED.isEmpty() && PLUNGING.isEmpty()) {
+      if (!(event.getEntity() instanceof ServerPlayer player)) {
+         return;
+      }
+      if (!player.onGround() && player.getTags().contains(AIR_JUMP_TAG)) {
+         AIR_JUMPED.add(player.getUUID());
+      }
+      if (AIR_STEPPED.isEmpty() && AIR_JUMPED.isEmpty() && PLUNGING.isEmpty()) {
          return;
       }
       double[] plunge = PLUNGING.get(player.getUUID());
@@ -461,20 +470,24 @@ public final class Combat {
       }
       if (player.onGround() || player.isInWater() || player.onClimbable()) {
          AIR_STEPPED.remove(player.getUUID());
+         AIR_JUMPED.remove(player.getUUID());
       }
    }
 
-   /** A plunge costs no fall damage. */
+   /** A plunge costs no fall damage, nor does the landing after a second jump: the air step or the Air Jump enchantment. */
    @SubscribeEvent
    public static void onFall(net.neoforged.neoforge.event.entity.living.LivingFallEvent event) {
       if (event.getEntity() instanceof ServerPlayer player && PLUNGING.containsKey(player.getUUID())) {
          event.setCanceled(true);
+      } else if (event.getEntity() instanceof ServerPlayer player && (AIR_STEPPED.contains(player.getUUID()) || AIR_JUMPED.contains(player.getUUID()))) {
+         event.setDamageMultiplier(0.0F);
       }
    }
 
    @SubscribeEvent
    public static void onLogout(net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent event) {
       AIR_STEPPED.remove(event.getEntity().getUUID());
+      AIR_JUMPED.remove(event.getEntity().getUUID());
       PLUNGING.remove(event.getEntity().getUUID());
    }
 

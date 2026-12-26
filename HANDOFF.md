@@ -16,6 +16,8 @@
 
 **One big update (owner, 2026-12-24): the Citadel and the descent are locked, the rest of the 2.56.0 tests is skipped ("Yes, test the newest"), one round (T15 to T20, then T21 for the thicker flowers and T23 for the mends of T18; T24 for the three bosses that lost hardly any health) ran on the newest version; INSTALLED 2026-12-25 on the owner's yes; Solo Leveling 2.68.5 and Hollow Crown 0.19.2 (shown as Kingswake; story, names and quest book in `docs/STORY.md`) with Silent Gear Expansion 2.6.1 (monsters by region, start 30,000 out) is on `claude/floor-plans`, T15 to T18, T20, T21, T23 and T24 passed (T18 and T24 on 2026-12-25), T19 far better with one fault left (P19); only T22 (server start) is open and it does not hold up the install. See section P of `docs/CHECKLIST.md`.**
 
+**Built, NOT installed (2026-12-25): Solo Leveling 2.73.0**, no fall damage after a double jump (`Combat.onFall`). Waits for the owner's yes. Silent Gear Expansion 2.7.0 (staffs cast Spell Book spells, its own repository, branch `staff-spells`) has the owner's yes and goes in once the game is closed.
+
 **Installed 2026-12-25 14:03 on the owner's yes ("Yes, install both"): Solo Leveling 2.72.0, the enchanting table without a limit, and the new mod Iron Bookshelves 1.21.1-1.4.13** (`docs/ENCHANTMENTS.md`; backup `backups/before-sl-2.72.0-20261225-1403`; 2.71.0 is `.jar.disabled`; 235 active jars). Never run in a game.
 
 **Installed 2026-12-25 13:57 on the owner's yes: Solo Leveling 2.71.0, enchantments without a limit on the anvil** (backup `backups/before-sl-2.71.0-20261225-1357`; 2.70.0 is `.jar.disabled`) (`docs/ENCHANTMENTS.md`), with Quark's Ancient Tomes and Matrix Enchanting off (`pack/config/quark-common.toml`, installed together). Never run in a game.

@@ -2,6 +2,9 @@
 
 Newest entry first. One entry per clean-up or milestone: what was true on GitHub at that moment. The running state is in HANDOFF.md; this file is the history.
 
+## 2026-12-25: no fall damage after a double jump (Solo Leveling 2.73.0)
+Owner: "remove the fall damage from double jumps too". The landing after an air step, or after the jump of the Air Jump enchantment, costs no fall damage from any height, until the hunter touches ground, water or a ladder. The Dragonlord set keeps its own rule (none up to 16 blocks). Built, not installed, not run in a game.
+
 ## 2026-12-25: the enchanting table without a limit (Solo Leveling 2.72.0, Iron Bookshelves)
 Every shelf counts, and strong offers roll past the maximum, about one level per 10. Built and worked out against the pack's enchantments. Installed 14:03, not run in a game.
 
