@@ -1,0 +1,14 @@
+{
+  "gated1.name": "The Kiln Village",
+  "gated1.lord": "The Potter",
+  "gated1.open": "The clay in the gate is drying.",
+  "gated1.home": "The Potter goes back to the wheel.",
+  "gated1.likeness": "The Potter is making you.",
+  "gated1.china": "The kilns give back china.",
+  "gated1.rain": "At last it rains.",
+  "entity.solo_leveling.gd1_neighbour": "Neighbour",
+  "entity.solo_leveling.gd1_crock": "Crock",
+  "entity.solo_leveling.gd1_carrier": "The Water Carrier",
+  "entity.solo_leveling.gd1_likeness": "Likeness",
+  "entity.solo_leveling.gd1_potter": "The Potter"
+}
