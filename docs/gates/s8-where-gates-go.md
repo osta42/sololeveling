@@ -127,9 +127,9 @@ Doors leave one second less between their blows, the violet is wine-red, the gue
 | 9.5 | The great ring in the north breaks and sinks. It is nearly dark and quite still |
 | 11 | Somebody knocks. Three times |
 | 12 | **Your door** stands behind the arch. A line of gold under it. It opens: daylight over the whole floor |
-| 14.5 | The chest rises in the light |
+| 16 | The chest rises in the light |
 ## 13. The hidden thing: the smallest door
-In the side way, behind the largest thing in it, stands an ordinary little door of planks, just higher than a child, with a mat before it and a lantern beside it. It leads nowhere. Knock (touch it): after two seconds somebody knocks back, and it gives one piece of the gate's own spoils (`stage.find`). At the ending, when all is dark, that same knock comes first.
+In the side way, alone at its far edge at (62, -4, -13) or (-62, -4, -13), stands an ordinary little door of planks, just higher than a child, with a mat before it and a lantern beside it. It leads nowhere. Knock (touch it): after two seconds somebody knocks back, and it gives one piece of the gate's own spoils (`stage.find`). At the ending, when all is dark, that same knock comes first.
 ## 14. Gate stone and sound
 **Stone:** `deepslate_bricks`, `cracked_deepslate_bricks`, `amethyst_block`; doors of four kinds of wood lean against it. It leaks violet dust. **Sound:** hinges, bolts and knocks from the game's own doors, low; each rule brings the sound of its place. No music.
 ## 15. Choices made
@@ -142,3 +142,22 @@ In the side way, behind the largest thing in it, stands an ordinary little door 
 | Rules from e1, e2, e6, a2, d6, s3, s1, s6 | Others of the 25 | They read at once without a word, and none needs its own terrain |
 | His ground breaks away in the third phase | A stronger third phase | "The place ends round them", and it is the ending begun early |
 | No text at all | Names of rules on the screen | "Nobody explains it" |
+
+## 16. As built
+Files: `GateS8`, `GateS8Place` (blocks), `GateS8Bodies` and `GateS8Shapes` (carvings), `GateS8Folk` (six creatures), `GateS8Ostiary`, `GateS8Run` (the eight rules), and `client/GateS8Art` with `client/GateS8Moves`. What is kept per stage is in one `StageMap`.
+
+**Size:** about 49,000 blocks of 250,000; 4,187 boxes of 24,000. The ways, all groups and all waves can be walked to in both arrangements and all three clears. The Lord's ground is reached once the bridge of doors is down.
+
+Where it differs from the plan above:
+| Thing | As built | Why |
+|---|---|---|
+| Blows from outside | While he stands on his own ground he takes 0.3 times what comes from more than 32 away from its middle | Nobody shoots him from the Crossing |
+| A hunt | He goes between the pieces after 20 seconds without a hunter on his; from the second phase on he fights at home | He is never stuck across a gap |
+| Through | The thrust lands 14 ticks after he comes out | A fair warning |
+| The Lamp | One round of the beam takes about 8.6 seconds; 7.6 in a red gate | It finds, stands, then burns |
+| Hands on a great door | A gold ring of light hangs in the open doorway: hit or use it | One sees where to push |
+| Your door | Stands open behind the hunters when they come in, shuts for nobody, and is the thing to defend in a hold | It is the door the ending brings back |
+| The ending | 16 seconds | The doors need time to slam one by one |
+| Guest in a red gate | Ender Golem from Cataclysm; without that mod a Portcullis and a Knocker | They wait in the side way |
+
+**Only a game can show:** how hard the eight rules are together with him, whether six blows on a door are the right number, the bridge coming down leaf by leaf, whether the third phase leaves enough floor, and how removing a far piece at once feels on a slow PC.

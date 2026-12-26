@@ -1,0 +1,68 @@
+# Where Gates Go
+act hasp CLAMP 10 16
+act hasp SNAP 10
+act hasp OPEN 20
+act draught UNDER 14 flag=0
+act draught UNDER 39 43
+act draught RAKE 10 13
+act draught OPEN 20
+act doorbearer SHOVE 16 21
+act doorbearer COMEIN 12 24 40 flag=0
+act doorbearer OPEN 20
+act casement LOOK 24
+act casement ELSEWHERE 20
+act casement SHUT 11 15
+act casement OPEN 20
+act portcullis CHARGE 22
+act portcullis CHARGE 34 38 flag=0
+act portcullis DROP 20 27
+act portcullis HOOK 13 18
+act portcullis OPEN 20
+act knocker KNOCKS 14 55 59
+act knocker COMEIN 20
+act knocker CLAP 13 17
+act knocker OPEN 20
+act ostiary SWEEP 18 23 40 44
+act ostiary LOCK 22 29 42
+act ostiary JAWS 18 29
+act ostiary THROUGH 10 46 51 form=2
+act ostiary REAP 16 24
+act ostiary OPEN 20 flag=0
+act ostiary OPEN 20 flag=3
+act ostiary OPEN 20 flag=4
+act ostiary OPEN 20
+prop door0 0 1 3 50 at 30
+prop door1 1 at 30
+prop door2 1 at 30
+prop door3 1 at 30
+prop door4 1 at 30
+prop door5 1 at 30
+prop door6 1 at 30
+prop door7 1 at 30
+prop beam 180180 at 20
+prop kite 0 at 12 28
+prop bud 0 1 at 20
+prop shears 0 at 16 31
+prop horses 0 at 40
+prop sea 6 at 70
+prop fall 0 at 14 26
+prop sword 20 at 6 16
+prop jaws 0 at 14 24
+prop pane 0 at 20
+prop rise 0 at 50 80
+prop chunk 0 at 20
+prop yours 0 1 2 10 at 30
+prop little 0 2 at 20
+prop ring 0 1 at 60
+prop grip 0 at 10
+view lampsky 0 0 -11 180 -10 mood=10
+view fieldsky 0 0 -11 180 -10 mood=11
+view windsky 0 0 -11 180 -10 mood=12
+view blossomsky 0 0 -11 180 -10 mood=13
+view ridesky 0 0 -11 180 -10 mood=14
+view seasky 0 0 -11 180 -10 mood=15
+view anvilsky 0 0 -11 180 -10 mood=16
+view swordsky 0 0 -11 180 -10 mood=17
+view endsky 0 0 -11 180 -10 mood=1
+view daysky 0 0 -28 180 0 mood=3 hall=255
+view entered 0 -12 86 180 0

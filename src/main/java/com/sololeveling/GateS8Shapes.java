@@ -370,8 +370,9 @@ final class GateS8Shapes {
       s.box(2.38, 3.3, .48, 3.02, 3.42, 1.12, IRON);
       // the light it throws before it
       s.bone("floor", "root", v(0, 0, 0));
-      for (int i = 0; i < 6; i++) {
-         s.box(-1.8 - i * .5, .015 + i * .004, .7 + i * 1.7, 1.8 + i * .5, .03 + i * .004, 2.4 + i * 1.7, mat(Sculpt.GLOW, 1.5 - i * .22, 0, 0xffd8a0));
+      for (int i = 0; i < 8; i++) {
+         double z = .72 + i * .62, w = 1.75 + i * .1;
+         s.box(-w, .015, z, w, .03, z + .5 - i * .055, mat(Sculpt.GLOW, 1.2 - i * .1, 0, i < 3 ? 0xe8b878 : i < 6 ? 0xb88c70 : 0x86686c));
       }
    }
 

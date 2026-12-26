@@ -145,7 +145,7 @@ public final class GateS8 extends GatePlan {
    public List<View> views() {
       int low = GateS8Place.LOW, mid = GateS8Place.MID, high = GateS8Place.HIGH;
       return List.of(new View("landing", 0, low, 87, 180, -8), new View("field", -5, low, 67, 200, -6), new View("fieldback", -4, low, 50, 320, -4), new View("street", -39, mid, 44, 95, -8), new View("blossom", 45, mid, 52, 230, -10),
-         new View("wave", -52, high, 13, 160, -8), new View("hour", 50, high, 12, 215, -8), new View("crossing", 0, high, 31, 180, -10), new View("bridge", 0, high, 14, 180, -8), new View("doors", 0, 0, -11, 180, -10), new View("heart", 0, 0, -30, 135, -10),
+         new View("wave", -52, high, 13, 160, -8), new View("hour", 47, high, 13, 215, -8), new View("crossing", 0, high, 31, 180, -10), new View("bridge", 0, high, 14, 180, -8), new View("doors", 0, 0, -11, 180, -10), new View("heart", 0, 0, -30, 135, -10),
          new View("heartback", 0, 0, -46, 0, -6), new View("little", 61, high, -10, 200, 12), new View("above", 34, 40, 96, 160, 26),
          new View("clamp", 0, 0, -20, 180, 4, 16, "hasp", GateS8Folk.Hasp.CLAMP), new View("behind", 0, 0, -20, 180, 2, 38, "draught", GateS8Folk.Draught.UNDER), new View("comein", 0, 0, -18, 180, 0, 26, "doorbearer", GateS8Folk.Doorbearer.COMEIN),
          new View("look", 0, 0, -18, 180, 0, 22, "casement", GateS8Folk.Casement.LOOK), new View("charge", 0, 0, -16, 180, 0, 28, "portcullis", GateS8Folk.Portcullis.CHARGE), new View("knocks", 0, 0, -18, 180, -2, 32, "knocker", GateS8Folk.Knocker.KNOCKS),
@@ -201,7 +201,7 @@ public final class GateS8 extends GatePlan {
    private static void second(GateStage stage, int group, int s) {
       int y = GateS8Place.MID;
       put(stage, group, DRAUGHT.get(), false, y, s * 53, 36, s * 47, 48, s * 45, 41, s * 56, 41);
-      put(stage, group, CASEMENT.get(), false, y, s * 57, 45, s * 51, 28);
+      put(stage, group, CASEMENT.get(), false, y, s * 52, 46, s * 51, 28);
       put(stage, group, DOORBEARER.get(), false, y, s * 45, 45, s * 50, 33);
    }
 
