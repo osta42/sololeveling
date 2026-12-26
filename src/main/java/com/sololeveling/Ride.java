@@ -230,8 +230,8 @@ public final class Ride {
       Party.Group party = Party.of(asker);
       boolean leads = party == null || Party.head(party) == asker;
       List<ServerPlayer> going = new ArrayList<>();
-      for (net.minecraft.world.entity.player.Player other : asker.level().players()) {
-         if (other instanceof ServerPlayer player && Floors.floor(player) == Floors.floor(asker) && !player.isSpectator() && !travelling(player)
+      for (ServerPlayer player : Floors.hunters(Floors.floor(asker))) {
+         if (player.isAlive() && !player.isSpectator() && !travelling(player)
             && (player == asker || (leads || Party.of(player) != party) && player.distanceToSqr(car.getX(), car.getY(), car.getZ() - 2.4) < 3.4 * 3.4)) {
             going.add(player);
          }

@@ -1316,6 +1316,12 @@ public final class Floors {
       }
    }
 
+   /** The hunters who are fighting on or have cleared this floor, without the fallen. */
+   static List<ServerPlayer> hunters(int floor) {
+      Instance instance = INSTANCES.get(floor);
+      return instance == null ? List.of() : List.copyOf(instance.hunters.values());
+   }
+
    static boolean built(int floor) {
       return BUILT.containsKey(floor);
    }
