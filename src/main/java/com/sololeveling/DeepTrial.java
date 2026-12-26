@@ -122,12 +122,32 @@ public final class DeepTrial {
       if (view.act() < 0) {
          return;
       }
-      double a = Math.toRadians(view.yaw());
+      // a wall close in front: turn until nine blocks ahead are clear
+      float yaw = view.yaw();
+      net.minecraft.world.phys.Vec3 eye = player.getEyePosition();
+      for (int turn : new int[] {0, 45, -45, 90, -90, 135, -135, 180}) {
+         double way = Math.toRadians(view.yaw() + turn);
+         if (player.serverLevel().clip(new net.minecraft.world.level.ClipContext(eye, eye.add(-Math.sin(way) * 9.0, 0, Math.cos(way) * 9.0),
+            net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE, player)).getType() == net.minecraft.world.phys.HitResult.Type.MISS) {
+            yaw = view.yaw() + turn;
+            break;
+         }
+      }
+      if (yaw != view.yaw()) {
+         look(player, Halls.FLOORS + plan.floor, view.x(), view.y(), view.z(), yaw, view.pitch());
+         LOG.info(P + "{} on floor {}: turned from a wall, {} to {}", view.name(), plan.floor, view.yaw(), yaw);
+      }
+      double a = Math.toRadians(yaw);
+      for (net.minecraft.world.entity.Mob mob : Floors.mobs(player)) {
+         // nobody else stands in the picture: the others wait behind the camera
+         mob.setInvulnerable(true);
+         mob.moveTo(player.getX() + Math.sin(a) * 14.0, player.getY(), player.getZ() - Math.cos(a) * 14.0, yaw + 180.0F, 0.0F);
+      }
       for (net.minecraft.world.entity.Mob mob : Floors.mobs(player)) {
          if (mob instanceof FloorMob one && one.getType().builtInRegistryHolder().key().location().getPath().endsWith("_" + view.creature().replaceFirst("^f\\d+_", ""))) {
-            one.moveTo(player.getX() - Math.sin(a) * 6.0, player.getY(), player.getZ() + Math.cos(a) * 6.0, view.yaw() + 180.0F, 0.0F);
-            one.yBodyRot = view.yaw() + 180.0F;
-            one.setYHeadRot(view.yaw() + 180.0F);
+            one.moveTo(player.getX() - Math.sin(a) * 6.0, player.getY(), player.getZ() + Math.cos(a) * 6.0, yaw + 180.0F, 0.0F);
+            one.yBodyRot = yaw + 180.0F;
+            one.setYHeadRot(yaw + 180.0F);
             one.show(view.act());
             return;
          }
