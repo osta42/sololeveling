@@ -14,10 +14,12 @@ final class GateB7Shapes {
    /** Rows of lamps from the stern (0) to the bow: they go out one after another. */
    static final int GROUPS = 12;
    private static final Mat BULB = mat(Sculpt.GLOW, 4.2, 0, 0xffd894), WARM = mat(Sculpt.GLOW, 2.4, 0, 0xffb45a), WHEELR = mat(Sculpt.PLANK, 0, .25, 0x9c2828, 0x8a2122, 0xac302f), WHEELD = mat(Sculpt.PLANK, 0, .25, 0x5e2024, 0x521b1f, 0x6a252a),
-      WHITEW = mat(Sculpt.PLANK, 0, .15, 0xc8bfae, 0xbbb1a0, 0xd4ccbc), DECK = mat(Sculpt.PLANK, 0, .2, 0x6a5040, 0x5d4537, 0x765a48), FOAM = mat(Sculpt.CLOTH, .12, .2, 0x9ab4c4, 0x88a4b4), DEEP = mat(Sculpt.CRYSTAL, .02, .8, 0x14264a, 0x122242, 0x172b52),
+      WHITEW = mat(Sculpt.PLANK, 0, .15, 0xc8bfae, 0xbbb1a0, 0xd4ccbc), DECK = mat(Sculpt.PLANK, 0, .2, 0x6a5040, 0x5d4537, 0x765a48), FOAM = mat(Sculpt.CLOTH, .12, .2, 0x9ab4c4, 0x88a4b4), DEEP = mat(Sculpt.CRYSTAL, .02, .8, 0x1c3a7c, 0x193472, 0x204088),
       BOTTLE = mat(Sculpt.CRYSTAL, .5, 1, 0x3a8a54, 0x327a4a), AMBER = mat(Sculpt.CRYSTAL, .7, 1, 0xd08a30, 0xc07c28), ROSE = mat(Sculpt.CRYSTAL, .5, 1, 0xb84a5a, 0xa8404e), ROPE = mat(Sculpt.CLOTH, 0, 0, 0xa08860, 0x927a54),
       HILL = mat(Sculpt.CLOTH, 0, 0, 0x18283c, 0x152436, 0x1b2d42), TREE = mat(Sculpt.CLOTH, 0, 0, 0x101e2c, 0x0e1a27, 0x132332), STONE = mat(Sculpt.BRICK, 0, 0, 0x3a4458, 0x343d50, 0x414c62), LITW = mat(Sculpt.GLOW, 2.2, 0, 0xffc878),
       SMOKE = mat(Sculpt.CLOTH, .02, 0, 0x343c50, 0x3c4458), LITR = mat(Sculpt.GLOW, 1.7, 0, 0xff3a34), LITB = mat(Sculpt.GLOW, 1.5, 0, 0xa878ff), LITG = mat(Sculpt.GLOW, 1.0, 0, 0x3fc98a), WOOL = mat(Sculpt.CLOTH, 0, 0, 0x6a7a9a, 0x5e6d8c), BREAD = mat(Sculpt.CLOTH, 0, 0, 0xb88448, 0xa8763e);
+
+   private static final Mat CURTAIN = mat(Sculpt.GLOW, 1.5, 0, 0xffa648), FELTR = mat(Sculpt.CLOTH, 0, 0, 0x8a2020, 0x811d1e, 0x922423), FELTB = mat(Sculpt.CLOTH, 0, 0, 0x111217, 0x0f1014, 0x14151a);
 
    private GateB7Shapes() {
    }
@@ -108,6 +110,7 @@ final class GateB7Shapes {
       }
       root(s);
       gilt(s);
+      curtains(s);
       sign(s);
       chimneys(s);
       saloon(s);
@@ -120,6 +123,42 @@ final class GateB7Shapes {
          s.tube(v(side * 6, .3, 52), v(side * 9.6, -1, 29.6), 1.4, .16, ROPE);
          bulb(s, side * 12.6, GateB7Place.AXLE + 1.7, GateB7Place.WZ, .26);
       }
+   }
+
+   /** Drawn curtains with the light behind them, in every window; they belong to the rows of lamps, and go out with them. */
+   private static void curtains(SculptProps s) {
+      for (int up = 0; up < 2; up++) {
+         double y = 1 + up * 8;
+         for (int z = -14; z <= 21; z += 5) {
+            s.bone("l" + group(z), "root", v(0, 0, 0));
+            for (int side = -1; side <= 1; side += 2) {
+               double x = side * 17;
+               s.box(x - .06, y, z - .5, x + .06, y + 3.5, z - .08, CURTAIN);
+               s.box(x - .06, y, z + 1.08, x + .06, y + 3.5, z + 1.5, CURTAIN);
+               s.box(x - .08, y + 3.1, z - .5, x + .08, y + 4, z + 1.5, CURTAIN);
+            }
+         }
+         s.bone("l" + group(24), "root", v(0, 0, 0));
+         for (int x : new int[] {-13, -8, 7, 12}) {
+            s.box(x - .5, y, 23.94, x - .08, y + 3.5, 24.06, CURTAIN);
+            s.box(x + 1.08, y, 23.94, x + 1.5, y + 3.5, 24.06, CURTAIN);
+            s.box(x - .5, y + 3.1, 23.92, x + 1.5, y + 4, 24.08, CURTAIN);
+         }
+      }
+      for (int i = 0; i < 24; i++) {
+         double w = i * 15 + 7.5;
+         // not where the two doors may be
+         if (Math.abs(w - 180) < 8 || Math.abs(w - 90) < 8 || Math.abs(w - 270) < 8) {
+            continue;
+         }
+         double a = Math.toRadians(w), c = Math.sin(a), q = -Math.cos(a), r = 17.5, cz = GateB7Place.CZ;
+         s.bone("l" + group(cz + q * r), "root", v(0, 0, 0));
+         for (int k = -1; k <= 1; k += 2) {
+            s.bar(v(c * r - q * .85 * k, 3, cz + q * r + c * .85 * k), v(c * r - q * .85 * k, 10.6, cz + q * r + c * .85 * k), v(q, 0, -c), .42, .1, CURTAIN);
+         }
+         s.bar(v(c * r, 9.7, cz + q * r), v(c * r, 11, cz + q * r), v(q, 0, -c), 2.1, .14, CURTAIN);
+      }
+      root(s);
    }
 
    private static void gilt(SculptProps s) {
@@ -187,33 +226,34 @@ final class GateB7Shapes {
 
    /** On the roof's edge over the stern: a wheel between four cards, and bulbs that run round. */
    private static void sign(SculptProps s) {
-      double z = 25;
-      s.box(-10.6, 16, z - .4, 10.6, 23.4, z + .2, BLACK);
-      s.box(-10.9, 15.7, z - .5, 10.9, 16.1, z + .4, GILT);
-      s.box(-10.9, 23.3, z - .5, 10.9, 23.7, z + .4, GILT);
+      double z = 25, up = 7.6;
+      s.box(-10.6, 16 + up, z - .4, 10.6, 23.4 + up, z + .2, BLACK);
+      s.box(-10.9, 15.7 + up, z - .5, 10.9, 16.1 + up, z + .4, GILT);
+      s.box(-10.9, 23.3 + up, z - .5, 10.9, 23.7 + up, z + .4, GILT);
       for (int side = -1; side <= 1; side += 2) {
-         s.box(side * 10.7 - .25, 15.7, z - .5, side * 10.7 + .25, 23.7, z + .4, GILT);
-         s.limb(v(side * 8, 14.8, z - 3), v(side * 8, 20.4, z - .4), .4, IRON);
-         s.limb(v(side * 8, 14.8, z - .2), v(side * 8, 16, z - .2), .6, IRON);
+         s.box(side * 10.7 - .25, 15.7 + up, z - .5, side * 10.7 + .25, 23.7 + up, z + .4, GILT);
+         s.limb(v(side * 8, 14.8, z - 6), v(side * 8, 20.4 + up, z - .4), .4, IRON);
+         s.limb(v(side * 8, 14.8, z - .2), v(side * 8, 16 + up, z - .2), .6, IRON);
       }
       for (int i = 0; i < 56; i++) {
          double q = i * 1.0, x = q < 20 ? -10 + q : q < 28 ? 10 : q < 48 ? 10 - (q - 28) : -10, y = q < 20 ? 23 : q < 28 ? 23 - (q - 20) * .8 : q < 48 ? 16.6 : 16.6 + (q - 48) * .8;
+         y += up;
          s.bone("s" + i % 3, "root", v(0, 0, 0));
          s.box(x - .2, y - .2, z + .2, x + .2, y + .2, z + .6, BULB);
       }
-      s.bone("signwheel", "root", v(0, 19.8, z + .3));
+      s.bone("signwheel", "root", v(0, (19.8 + up), z + .3));
       for (int i = 0; i < 12; i++) {
          double a = Math.PI * 2 * (i + .5) / 12, c = Math.cos(a), q = Math.sin(a);
-         s.bar(v(c * .8, 19.8 + q * .8, z + .35), v(c * 2.4, 19.8 + q * 2.4, z + .35), v(-q, c, 0), 1.0, .2, i % 2 == 0 ? HOT : INK);
+         s.bar(v(c * .8, (19.8 + up) + q * .8, z + .35), v(c * 2.4, (19.8 + up) + q * 2.4, z + .35), v(-q, c, 0), 1.0, .2, i % 2 == 0 ? HOT : INK);
       }
-      s.disc(v(0, 19.8, z + .45), v(0, 0, 1), .7, .3, 6, GILT);
+      s.disc(v(0, (19.8 + up), z + .45), v(0, 0, 1), .7, .3, 6, GILT);
       s.bone("signlit", "root", v(0, 0, 0));
-      s.ring(v(0, 19.8, z + .45), v(0, 0, 1), 2.6, .22, .2, 24, WARM, 0);
+      s.ring(v(0, (19.8 + up), z + .45), v(0, 0, 1), 2.6, .22, .2, 24, WARM, 0);
       for (int side = -1; side <= 1; side += 2) {
          for (int k = 0; k < 2; k++) {
             double x = side * (4.6 + k * 2.7), lean = side * (.3 + k * .3);
-            s.bar(v(x - lean, 18, z + .3), v(x + lean, 21.6, z + .3), v(1, 0, 0), 2.2, .14, k == 0 ? CARD : WARM);
-            s.bar(v(x - lean * .3, 19.2, z + .42), v(x + lean * .3, 20.4, z + .42), v(1, 0, 0), .9, .12, k == 0 ? RED : INK);
+            s.bar(v(x - lean, 18 + up, z + .3), v(x + lean, 21.6 + up, z + .3), v(1, 0, 0), 2.2, .14, k == 0 ? CARD : WARM);
+            s.bar(v(x - lean * .3, 19.2 + up, z + .42), v(x + lean * .3, 20.4 + up, z + .42), v(1, 0, 0), .9, .12, k == 0 ? RED : INK);
          }
       }
       root(s);
@@ -322,8 +362,18 @@ final class GateB7Shapes {
       double cz = GateB7Place.CZ;
       for (int i = 0; i < 12; i++) {
          double a = Math.toRadians(i * 30), c = Math.sin(a), q = -Math.cos(a);
+         // the felt is cut straight on both sides of the line, where blocks can only make steps
+         for (int k = -1; k <= 1; k += 2) {
+            double ox = -q * k * .46, oz = c * k * .46;
+            s.bar(v(c * 3 + ox, .012, cz + q * 3 + oz), v(c * 13.3 + ox, .012, cz + q * 13.3 + oz), v(q, 0, -c), .92, .024, (i % 2 == 0) == (k > 0) ? FELTR : FELTB);
+         }
          s.bar(v(c * 3, .03, cz + q * 3), v(c * 13.4, .03, cz + q * 13.4), v(q, 0, -c), .14, .06, GILT);
          double m = Math.toRadians(i * 30 + 15), mc = Math.sin(m), mq = -Math.cos(m);
+         for (int k = 0; k < 7; k++) {
+            double r = 6.1 + k * 1.1, half = r * Math.tan(Math.toRadians(15)) - .7;
+            s.bar(v(mc * r - mq * half, .008, cz + mq * r + mc * half), v(mc * r + mq * half, .008, cz + mq * r - mc * half), v(mc, 0, mq), 1.12, .016, i % 2 == 0 ? FELTR : FELTB);
+         }
+         s.bar(v(mc * 3, .006, cz + mq * 3), v(mc * 5.7, .006, cz + mq * 5.7), v(mq, 0, -mc), 1.5, .012, i % 2 == 0 ? FELTR : FELTB);
          s.disc(v(mc * 11.6, .03, cz + mq * 11.6), v(0, 1, 0), .62, .06, 6, i % 2 == 0 ? CARD : GILT);
          s.disc(v(mc * 11.6, .05, cz + mq * 11.6), v(0, 1, 0), .4, .06, 5, i % 2 == 0 ? RED : INK);
          // panels: a gilt arch round each window, a lamp on each rib
@@ -665,8 +715,9 @@ final class GateB7Shapes {
 
    private static void ball(SculptProps s) {
       s.bone("ball", "root", v(0, 0, 0));
-      s.disc(v(0, .5, -15.05), v(0, 1, 0), .44, .5, 6, WHITE);
-      s.disc(v(0, .5, -15.05), v(0, 1, 0), .3, .84, 5, WHITE);
+      s.disc(v(0, .55, -15.05), v(0, 1, 0), .5, .36, 6, WHITE);
+      s.disc(v(0, .55, -15.05), v(0, 1, 0), .4, .7, 6, WHITE);
+      s.disc(v(0, .55, -15.05), v(0, 1, 0), .22, .96, 5, WHITE);
    }
 
    private static void tower(SculptProps s) {

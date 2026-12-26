@@ -144,9 +144,18 @@ final class GateB7Bodies {
       s.bone("head", "body", v(0, 32.4, .4));
       die(s, 0, 32.4, .4, 4.4);
       if (lady) {
-         s.bone("hat", "head", v(0, 36.8, .4));
-         s.limb(v(2, 36.8, -1), v(5.4, 43, -4), .7, SHIRT);
-         s.bar(v(3, 38, -2), v(6, 44.6, -5), v(1, 0, 1), 2.6, .5, SHIRT);
+         // a small hat over the die: it keeps its place while the die rolls under it
+         s.bone("hat", "body", v(0, 32.4, .4));
+         s.disc(v(1, 37.6, .2), v(.24, 1, 0), 4.6, .7, 8, WINE);
+         s.disc(v(1.2, 38.7, .2), v(.24, 1, 0), 2.8, 2, 7, PLUM);
+         s.ring(v(1.1, 38.2, .2), v(.24, 1, 0), 2.9, .5, .7, 10, GILT, 0);
+         double[] last = v(3.4, 38.2, -.6);
+         for (int i = 1; i <= 5; i++) {
+            // a plume that hangs over behind
+            double[] to = v(3.4 + i * .55, 38.2 + 4.6 * Math.sin(i * .52), -.6 - i * 1.5);
+            s.bar(last, to, v(1, 0, 0), 1 + 1.1 * Math.sin(i * .6), .5, i % 2 == 0 ? RED : WINE);
+            last = to;
+         }
       }
       for (int k = -1; k <= 1; k += 2) {
          s.bone("arm" + side(k), "body", v(k * 5.6, 24, 0));

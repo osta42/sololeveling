@@ -216,7 +216,7 @@ final class GateB7Place {
          return Blocks.STRIPPED_BIRCH_LOG.defaultBlockState();
       }
       if (windows && (k == 2 || k == 3) && h >= 1 && h <= 4) {
-         return Blocks.YELLOW_STAINED_GLASS.defaultBlockState();
+         return Blocks.ORANGE_STAINED_GLASS.defaultBlockState();
       }
       if (windows && (k == 2 || k == 3) && h == 5) {
          return Blocks.MANGROVE_PLANKS.defaultBlockState();
@@ -515,7 +515,7 @@ final class GateB7Place {
             }
             int k = Math.floorMod(x == x0 || x == x1 ? z - z0 : x - x0, step);
             for (int y = y0; y <= y1; y++) {
-               c.set(x, y, z, k == 0 ? Blocks.STRIPPED_BIRCH_LOG : k != 1 && y > y0 && y < y1 ? Blocks.YELLOW_STAINED_GLASS : Blocks.BIRCH_PLANKS);
+               c.set(x, y, z, k == 0 ? Blocks.STRIPPED_BIRCH_LOG : k != 1 && y > y0 && y < y1 ? Blocks.ORANGE_STAINED_GLASS : Blocks.BIRCH_PLANKS);
             }
          }
       }
@@ -590,7 +590,7 @@ final class GateB7Place {
             if (d >= HALL) {
                boolean rib = k < 1.8 || k > 13.2;
                for (int y = 0; y <= 14; y++) {
-                  c.set(x, y, z, rib ? Blocks.STRIPPED_DARK_OAK_LOG : y == 0 || y == 1 ? Blocks.MANGROVE_PLANKS : y == 2 || y == 11 ? Blocks.DARK_OAK_PLANKS : y < 11 ? k > 4 && k < 11 ? Blocks.YELLOW_STAINED_GLASS : Blocks.BIRCH_PLANKS
+                  c.set(x, y, z, rib ? Blocks.STRIPPED_DARK_OAK_LOG : y == 0 || y == 1 ? Blocks.MANGROVE_PLANKS : y == 2 || y == 11 ? Blocks.DARK_OAK_PLANKS : y < 11 ? k > 4 && k < 11 ? Blocks.ORANGE_STAINED_GLASS : Blocks.BIRCH_PLANKS
                      : y == 14 ? Blocks.DARK_OAK_PLANKS : Blocks.DARK_PRISMARINE);
                }
                c.set(x, -1, z, Blocks.DARK_OAK_PLANKS);
