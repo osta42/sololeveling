@@ -74,7 +74,7 @@ public final class Guardian {
 
    /** A creature that was after a friend turns on the Guardian who struck it. */
    static void turn(ServerPlayer player, LivingEntity struck) {
-      if (struck instanceof Mob mob && mob.isAlive() && mob.getTarget() instanceof ServerPlayer friend && friend != player && ClassKit.together(player, friend)) {
+      if (struck instanceof Mob mob && mob.isAlive() && mob.getTarget() instanceof ServerPlayer friend && friend != player && Party.sameParty(player, friend)) {
          mob.setTarget(player);
       }
    }

@@ -58,6 +58,14 @@ neoForge {
             systemProperty 'sololeveling.magesim', project.file('docs/balance/spells.md').absolutePath
             loadedMods = [mods.solo_leveling]
         }
+        // a minute of fighting by a level 100 Blade Dancer, Berserker and Guardian (ClassSim); report in docs/balance/classes.md
+        classServer {
+            type = 'gameTestServer'
+            gameDirectory = project.file('run/classes')
+            systemProperty 'sololeveling.selftest', 'true'
+            systemProperty 'sololeveling.classsim', project.file('docs/balance/classes.md').absolutePath
+            loadedMods = [mods.solo_leveling]
+        }
         // dev tool: builds the Spire's eight landscapes (SpireLandscapes) and saves them into src/main/resources as templates
         landscapesServer {
             type = 'gameTestServer'

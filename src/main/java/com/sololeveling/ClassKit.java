@@ -240,11 +240,6 @@ public final class ClassKit {
       return found;
    }
 
-   static boolean together(ServerPlayer a, ServerPlayer b) {
-      Party.Group group = Party.of(a);
-      return group != null && group.members.contains(b.getUUID());
-   }
-
    /** A circle of light on the ground. */
    static void circle(ServerLevel world, Vec3 at, double radius, int points, double turn, int colour) {
       for (int i = 0; i < points; i++) {

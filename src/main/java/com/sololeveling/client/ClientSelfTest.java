@@ -226,6 +226,14 @@ public class ClientSelfTest {
                   this.check(job.key() + ".desc fits the window", Language.getInstance().has("title.solo_leveling." + job.id()) && width <= StatusScreen.W - 32, width);
                }
             }
+            for (com.sololeveling.Jobs.Job job : com.sololeveling.Jobs.Job.values()) {
+               if (com.sololeveling.ClassKit.gauged(job)) {
+                  String key = com.sololeveling.ClassKit.key(job), line = "gui." + key.replace("skill.solo_leveling", "solo_leveling.skill");
+                  this.check("lang has " + key, Language.getInstance().has(key) && Language.getInstance().has(key + ".desc") && Language.getInstance().has(line), "");
+                  int width = mc.font.width(net.minecraft.network.chat.Component.translatable(key + ".desc"));
+                  this.check(key + ".desc fits the window", width <= StatusScreen.W - 24, width);
+               }
+            }
             for (com.sololeveling.Quests.Task task : com.sololeveling.Quests.Task.values()) {
                this.check("lang has " + task.key(), Language.getInstance().has(task.key()) && Language.getInstance().has(task.key() + ".name"), "");
             }

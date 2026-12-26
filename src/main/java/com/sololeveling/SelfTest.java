@@ -106,6 +106,13 @@ public final class SelfTest {
          new MageSim(level, java.nio.file.Path.of(mage), () -> finished = true).start();
          return;
       }
+      String classes = System.getProperty("sololeveling.classsim", "");
+      if (!classes.isEmpty()) {
+         // the close fighters' measuring run (runClassServer)
+         this.balanceRunning = true;
+         new ClassSim(level, java.nio.file.Path.of(classes), () -> finished = true).start();
+         return;
+      }
       String landscapes = System.getProperty("sololeveling.landscapes", "");
       if (!landscapes.isEmpty()) {
          // the landscape builder's run (runLandscapesServer): build and save the Spire's landscapes, nothing else
@@ -382,7 +389,7 @@ public final class SelfTest {
       var rage = new net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent(cow,
          new net.neoforged.neoforge.common.damagesource.DamageContainer(level.damageSources().playerAttack(player), 10.0F));
       Jobs.onHit(rage);
-      this.check("Berserker rage at half health (" + rage.getAmount() + ")", Math.abs(rage.getAmount() - 11.25F) < 0.01F);
+      this.check("Berserker rage at half health (" + rage.getAmount() + ")", Math.abs(rage.getAmount() - 10.0F * ClassNumbers.BERSERKER * 1.25F) < 0.01F);
       player.setHealth(player.getMaxHealth());
       cow.discard();
       float manaBefore = Sys.maxMana(data);
@@ -953,9 +960,9 @@ public final class SelfTest {
       boolean jobsHaveSkills = true;
       for (Jobs.Job job : Jobs.Job.values()) {
          long count = java.util.Arrays.stream(all).filter(s -> s.source == Skills.Source.JOB && s.job == job).count();
-         jobsHaveSkills &= job == Jobs.Job.NONE ? count == 0 : count >= 2 && count <= (job == Jobs.Job.MAGE ? 5 : 3);
+         jobsHaveSkills &= count == (job == Jobs.Job.NONE ? 0 : job == Jobs.Job.RANGER ? 2 : 5);
       }
-      this.check("every job has two or three skills of its own, the Mage five", jobsHaveSkills);
+      this.check("every job has five skills of its own, the Ranger two", jobsHaveSkills);
       this.check("four boss skills", java.util.Arrays.stream(all).filter(s -> s.source == Skills.Source.BOSS).count() == 4);
       Sys.setLevel(player, 39);
       this.check("level 39: no Riftstep", !Skills.unlocked(data, Skills.Skill.RIFTSTEP) && !Skills.cast(player, Skills.Skill.RIFTSTEP));
@@ -1086,7 +1093,7 @@ public final class SelfTest {
       this.check("too weak to pay: no oath, nothing taken", !Skills.cast(player, Skills.Skill.BLOOD_OATH) && player.getHealth() == 3.0F);
       MoreSkills.reset();
       this.check("Ruinous Blow is heavier the closer to death", MoreSkills.ruinDamage(10.0F, 1, 0.5F) > MoreSkills.ruinDamage(10.0F, 1, 0.0F)
-         && Math.abs(MoreSkills.ruinDamage(10.0F, 1, 0.5F) - 79.5F) < 1.0E-4);
+         && Math.abs(MoreSkills.ruinDamage(10.0F, 1, 0.5F) - 92.5F) < 1.0E-4);
       player.setHealth(player.getMaxHealth());
       reset.get();
       var anvil = cowAt.apply(0.0, 2.5);
@@ -1132,6 +1139,8 @@ public final class SelfTest {
          && chilled.getEffect(slow).getAmplifier() >= 5 && chilled.getTicksFrozen() > 0);
       reset.get();
       new SelfTestMage(level, player, data, this::check).run();
+      reset.get();
+      new SelfTestClasses(level, player, data, this::check).run();
       reset.get();
 
       // ---- Ranger
