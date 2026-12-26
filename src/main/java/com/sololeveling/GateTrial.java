@@ -212,6 +212,9 @@ public final class GateTrial {
          down = ticks;
       }
       if (stage.won) {
+         if (ticks % 30 == 0) {
+            LOG.info(P + "{}: t{} ending, mood {}, the hunter at {}", what, ticks, stage.mood(), place(stage, player));
+         }
          return false;
       }
       if (stage.lord() != null && !rose) {
@@ -301,7 +304,7 @@ public final class GateTrial {
       return BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType()).getPath();
    }
 
-   private static String place(GateStage stage, Mob mob) {
+   private static String place(GateStage stage, net.minecraft.world.entity.Entity mob) {
       return Math.round(stage.x(mob.getX())) + " " + Math.round(stage.y(mob.getY())) + " " + Math.round(stage.z(mob.getZ()));
    }
 }

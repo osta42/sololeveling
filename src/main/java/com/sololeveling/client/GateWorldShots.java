@@ -170,6 +170,9 @@ public final class GateWorldShots {
             // the ending is what the gate is for: a picture every second and a half of it
             if (this.t % (this.ending ? 30 : 240) == 0) {
                this.shoot(mc, step.name + (this.ending ? "-ending-" : "-") + this.t);
+               if (this.ending && mc.player != null) {
+                  LOG.info("[solo_leveling gateworlds] {}-ending-{}: the client's hunter at {}, looking {} {}", step.name, this.t, mc.player.position(), mc.player.getYRot(), mc.player.getXRot());
+               }
             }
             if (this.over) {
                LOG.info(GateTrial.P + "{} lowest {} fps", step.name, this.low);

@@ -138,3 +138,9 @@ Mended: in d7 a Razor walked into the gully round the bar, where a hunter is set
 
 One FAULT, caught by the safety net, only in c5's pictures: the Ropewalker climbing with no rope chosen. Mended. "The Heron Twins has fallen" is now "Defeated: The Heron Twins", for every Lord.
 The picture tool: grass and leaves have their colour again, and one that runs out of memory ends instead of keeping the turn from the others.
+
+## Game 7 (16:05 to 16:18, 3e4181f): s2 and s3 fought and WON; ALL 25 of 25, no error, closed cleanly
+| Gate | Lord | Lowest fps | Loot | Seen |
+|---|---|---|---|---|
+| s2 | 41 s | 48 | 2 runes, scroll, ingot, 2 echo shards, enchanted apple, totem | right; the storm moves again and the ship sails out at the end. `s2-0-hulk` and `s2-1-hulk` look into a post and a bulkhead, camera only |
+| s3 | 46 s | 41 | 2 runes, scroll, ingot, 2 echo shards, enchanted apple, totem | the fight is right. **The ending is not seen as planned:** from second 11 the hunter should stand on the beach in the morning, the pictures show dark water until the chest is there. Being measured |

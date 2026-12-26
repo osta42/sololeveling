@@ -228,13 +228,13 @@ final class BlockMesh {
       }
    }
 
-private static void green(int colour, String... blocks) {
-   for (String block : blocks) {
-      colours.register((state, level, pos, index) -> colour, net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(ResourceLocation.withDefaultNamespace(block)));
+   private static void green(int colour, String... blocks) {
+      for (String block : blocks) {
+         colours.register((state, level, pos, index) -> colour, net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(ResourceLocation.withDefaultNamespace(block)));
+      }
    }
-}
 
-private static int tint(BlockState state, StageLevel level, BlockPos pos, int index) {
+   private static int tint(BlockState state, StageLevel level, BlockPos pos, int index) {
       if (colours == null) {
          try {
             colours = net.minecraft.client.color.block.BlockColors.createDefault();
