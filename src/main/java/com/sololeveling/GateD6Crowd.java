@@ -192,7 +192,7 @@ public final class GateD6Crowd {
          }
       }
 
-      /** Onto the rail nearest to its prey: it goes there, and then waits for a hoop to hold them, three seconds at most. True once it has begun. */
+      /** Onto the rail nearest to its prey: it goes there, and then waits for a hoop to hold them, three seconds at most. False only if the rail is not free. */
       private boolean onto(GateD6Ride ride, ServerPlayer hunter) {
          double r = ride.out(hunter.getX(), hunter.getZ()), mine = ride.out(this.getX(), this.getZ());
          int want = GateD6Deck.rail(r, -1);
@@ -202,14 +202,14 @@ public final class GateD6Crowd {
                this.getNavigation().moveTo(to.x, to.y, to.z, 1.1);
             }
             this.waited++;
-            return false;
+            return true;
          }
          boolean held = hunter.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED) < 0.01;
          boolean throwers = this.stage != null && !this.level().getEntitiesOfClass(Hoopla.class, this.getBoundingBox().inflate(26.0), h -> h.isAlive() && !h.asleep()).isEmpty();
          if (this.waited++ < 60 && throwers && !held && !this.aimed) {
             this.getNavigation().stop();
             this.face(hunter.getX(), hunter.getZ(), 10.0F);
-            return false;
+            return true;
          }
          if (ride.lit(want) || ride.braked()) {
             return false;
@@ -405,13 +405,16 @@ public final class GateD6Crowd {
             }
             return;
          }
+         if (ride.braked()) {
+            // the brake holds it as well: it stands, and hurts nobody
+            this.setDeltaMovement(Vec3.ZERO);
+            ride.light(this.rail, 40);
+            return;
+         }
          // over the still ground the pace is its own, whatever the floor does under it
          this.angle += this.way * PACE / r;
          this.gone += PACE;
          Vec3 to = ride.place(this.angle, r);
-         if (ride.braked() && this.age % 2 == 0) {
-            this.angle -= this.way * PACE / r;
-         }
          this.setPos(to.x, to.y, to.z);
          this.setDeltaMovement(Vec3.ZERO);
          float yaw = (float)Math.toDegrees(Math.atan2(Math.cos(this.angle) * this.way, -Math.sin(this.angle) * this.way)) - 90.0F;
@@ -439,6 +442,14 @@ public final class GateD6Crowd {
          if (hunter != null) {
             Vec3 way = this.position().subtract(hunter.position()).normalize().scale(8.0);
             this.getNavigation().moveTo(this.getX() + way.x, this.getY(), this.getZ() + way.z, 1.15);
+         }
+      }
+
+      @Override
+      public void die(DamageSource source) {
+         super.die(source);
+         if (!this.level().isClientSide) {
+            this.stop();
          }
       }
 
@@ -491,6 +502,12 @@ public final class GateD6Crowd {
       }
 
       @Override
+      protected void always(ServerLevel level) {
+         super.always(level);
+         this.tattoo--;
+      }
+
+      @Override
       protected boolean kicks() {
          // it has a kick of its own
          return false;
@@ -498,8 +515,8 @@ public final class GateD6Crowd {
 
       @Override
       protected void fight(ServerLevel level, ServerPlayer hunter, double distance) {
-         if (this.gap <= 0 && distance < 5.0 && --this.tattoo <= 0) {
-            this.tattoo = 90;
+         if (this.gap <= 0 && distance < 8.5 && this.tattoo <= 0) {
+            this.tattoo = 240;
             this.act(TATTOO);
             return;
          }

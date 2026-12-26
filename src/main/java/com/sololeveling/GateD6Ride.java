@@ -76,6 +76,9 @@ final class GateD6Ride {
    void still() {
       this.wants[0] = this.wants[1] = this.wants[2] = GateD6Deck.STILL;
       this.brake = 0;
+      this.trios.stream().filter(t -> t.age < GateD6Deck.GO + GateD6Deck.runs(t.ride)).forEach(this::halt);
+      this.trios.clear();
+      java.util.Arrays.fill(this.lit, 0);
    }
 
    /** How far a deck has turned in all, in degrees. */
@@ -241,7 +244,13 @@ final class GateD6Ride {
       this.lit[rail] = Math.max(this.lit[rail], ticks);
    }
 
+   /** Its rider is done with a rail. It stays lit while three horses are still to come along it. */
    void dark(int rail) {
+      for (Trio trio : this.trios) {
+         if (GateD6Deck.rail(trio.ride) == rail && trio.age < GateD6Deck.GO + GateD6Deck.runs(trio.ride)) {
+            return;
+         }
+      }
       this.lit[rail] = 0;
    }
 
@@ -278,6 +287,14 @@ final class GateD6Ride {
       return !this.trios.isEmpty();
    }
 
+   private void halt(Trio trio) {
+      int rail = GateD6Deck.rail(trio.ride);
+      trio.ride = GateD6Deck.ride(rail, GateD6Deck.back(trio.ride), GateD6Deck.at(trio.ride, 0, trio.age), true);
+      trio.drawn.state(trio.ride);
+      trio.drawn.passing(GateD6Deck.UP);
+      this.lit[rail] = 0;
+   }
+
    private void trot() {
       for (Iterator<Trio> it = this.trios.iterator(); it.hasNext();) {
          Trio trio = it.next();
@@ -285,14 +302,16 @@ final class GateD6Ride {
          double runs = GateD6Deck.runs(trio.ride), r = GateD6Deck.RAILS[GateD6Deck.rail(trio.ride)];
          if (this.brake > 0 && !GateD6Deck.halted(trio.ride) && t < GateD6Deck.GO + runs) {
             // the brake: they stop where they are and go back up
-            trio.ride = GateD6Deck.ride(GateD6Deck.rail(trio.ride), GateD6Deck.back(trio.ride), GateD6Deck.at(trio.ride, 0, t), true);
-            trio.drawn.state(trio.ride);
-            trio.drawn.passing(GateD6Deck.UP);
-            this.dark(GateD6Deck.rail(trio.ride));
+            this.halt(trio);
             it.remove();
             continue;
          }
-         if (t > GateD6Deck.GO + runs || !trio.by.isAlive()) {
+         if (!trio.by.isAlive() && t < GateD6Deck.GO + runs) {
+            this.halt(trio);
+            it.remove();
+            continue;
+         }
+         if (t > GateD6Deck.GO + runs) {
             it.remove();
             continue;
          }

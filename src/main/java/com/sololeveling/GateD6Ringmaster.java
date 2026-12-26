@@ -163,6 +163,18 @@ public final class GateD6Ringmaster extends GateLord implements GateD6Ride.Loose
       } else {
          this.away = 0;
       }
+      if (hunt && this.second() && ride.out(hunter.getX(), hunter.getZ()) > 24.0) {
+         // he does not leave his carousel a second time: they have to come to him
+         Vec3 home = this.stage.world(0, 1, -4);
+         if (this.distanceToSqr(home) > 9.0) {
+            if (this.tickCount % 20 == 0) {
+               this.getNavigation().moveTo(home.x, home.y, home.z, 1.2);
+            }
+         } else {
+            this.face(hunter.getX(), hunter.getZ(), 6.0F);
+         }
+         return;
+      }
       // a lit rail under him: he steps off it, if he is let
       int under = ride.under(this.getX(), this.getZ(), 1.7);
       if (under >= 0 && ride.deck(this.getX(), this.getY(), this.getZ()) > 0) {
@@ -350,7 +362,7 @@ public final class GateD6Ringmaster extends GateLord implements GateD6Ride.Loose
             this.flag(8 + i, LASTS[i] == this.spent);
          }
       }
-      if (act != LAP && this.flag(RUNS)) {
+      if (act != LAP && this.act() == LAP) {
          this.flag(RUNS, false);
          if (this.ride() != null) {
             this.ride().dark(this.rail);
@@ -537,9 +549,14 @@ public final class GateD6Ringmaster extends GateLord implements GateD6Ride.Loose
          this.flag(RUNS, true);
          this.sound(SoundEvents.HORSE_GALLOP, 2.0F, 0.5F);
       }
-      double pace = ride.braked() ? GALLOP * 0.4 : GALLOP;
-      this.angle += this.way * pace / r;
-      this.gone += pace;
+      ride.light(this.rail, 20);
+      if (ride.braked()) {
+         // the brake holds him as well
+         this.setDeltaMovement(Vec3.ZERO);
+         return;
+      }
+      this.angle += this.way * GALLOP / r;
+      this.gone += GALLOP;
       Vec3 to = ride.place(this.angle, r);
       this.setPos(to.x, to.y, to.z);
       this.setDeltaMovement(Vec3.ZERO);
@@ -595,6 +612,15 @@ public final class GateD6Ringmaster extends GateLord implements GateD6Ride.Loose
          }
          default -> {
          }
+      }
+   }
+
+   @Override
+   public void die(DamageSource source) {
+      super.die(source);
+      if (!this.level().isClientSide) {
+         // off his horse, and the rail goes dark
+         this.act(REST);
       }
    }
 

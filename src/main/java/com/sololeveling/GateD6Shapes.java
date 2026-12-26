@@ -11,6 +11,7 @@ import java.util.List;
 
 /** What is drawn at the Iron Carousel over its real blocks (docs/gates/d6-iron-carousel.md, section 6): the decks and the roof that turn, everything that hangs, moves or shines. */
 public final class GateD6Shapes extends GateD6Bodies {
+   private static final Mat REDBULB = mat(GLOW, 2.1, 0, 0xff4a34);
    private static final Mat DROP = mat(GLOW, .5, 0, 0x7fa4b6);
    /** The horses under the roof: twelve outside, four inside. */
    public static final int HORSES = 16;
@@ -82,7 +83,32 @@ public final class GateD6Shapes extends GateD6Bodies {
       wheel();
       switchback();
       rain();
+      reds();
       bone("root", "", null);
+   }
+
+  /** Every group of bulbs once more in red, for the red gate: the art shows the one or the other. */
+   private void reds() {
+      for (Sculpt.Bone bone : java.util.List.copyOf(this.to.bones)) {
+         if (bone.boxes.isEmpty() || !bone.name.matches("b[adefrt]|b[elsw]\\d+|s\\d")) {
+            continue;
+         }
+         Sculpt.Bone twin = new Sculpt.Bone("red_" + bone.name, bone.parent, bone.x, bone.y, bone.z);
+         for (Sculpt.Box box : bone.boxes) {
+            Sculpt.Box one = new Sculpt.Box();
+            System.arraycopy(box.r, 0, one.r, 0, 9);
+            one.cx = box.cx;
+            one.cy = box.cy;
+            one.cz = box.cz;
+            one.hx = box.hx;
+            one.hy = box.hy;
+            one.hz = box.hz;
+            one.id = box.id;
+            one.m = box.m.glow >= 0.5 ? REDBULB : box.m;
+            twin.boxes.add(one);
+         }
+         this.to.bones.add(twin);
+      }
    }
 
    /** Rings of boards between brass rails, over the still iron. */

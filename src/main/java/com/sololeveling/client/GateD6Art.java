@@ -251,7 +251,7 @@ final class GateD6Art extends FloorArt {
       float little = gears ? (float)GateD6Deck.shown(0, partial) : clock * 0.55F, inner = gears ? (float)GateD6Deck.shown(1, partial) : clock * 0.14F, outer = gears ? (float)GateD6Deck.shown(2, partial) : clock * 0.14F;
       p.hide("deck0" + (1 - arr));
       if (arr == 1) {
-         p.hide("st1").hide("st2").hide("bs1").hide("bs2").hide("w2").hide("w3");
+         p.hide("st1").hide("st2").hide("w2").hide("w3");
       }
       p.turn("deck0" + arr, 0, little, 0).turn("deck1", 0, inner, 0).turn("deck2", 0, outer, 0).turn("roof", 0, outer, 0);
       // the horses rise and fall with the turning, so they slow with it; at the end they sink and stand
@@ -274,38 +274,31 @@ final class GateD6Art extends FloorArt {
          p.turn("w" + i, 4 * sin(clock * 0.04F + i * 1.3F) * wind, 0, 0);
       }
       bulbs(p, clock, ending, since);
+      if (arr == 1) {
+         glow(p, "bs1", 3, false);
+         glow(p, "bs2", 3, false);
+      }
       rain(prop, p, clock, arr);
    }
 
+   /** One group of bulbs: 0 lit, 1 out, 3 not there. In a red gate its red twin is seen in its place. */
+   private static void glow(DeepArt.Pose p, String group, int mode, boolean red) {
+      p.mode(group, red ? 3 : mode).mode("red_" + group, red ? mode : 3);
+   }
+
    private static void bulbs(DeepArt.Pose p, float clock, boolean ending, float since) {
-      if (ending) {
-         for (String one : CHASE) {
-            p.mode(one, since > GateD6.out(one) ? 1 : 0);
-         }
-         for (String one : FAIR) {
-            p.mode(one, since > GateD6.out(one) ? 1 : 0);
-         }
-         for (int i = 0; i < 16; i++) {
-            p.mode("bw" + i, since > GateD6.out("bw" + i) ? 1 : 0);
-         }
-         return;
-      }
+      boolean red = red(), dark = dark() && !ending;
       int run = (int)(clock / 7) % 3;
-      p.mode(CHASE[run], 1);
-      if (dark()) {
-         // two in three are dead, and the rest cannot be relied on
-         p.mode(CHASE[(run + 1) % 3], 1);
-         for (int i = 0; i < FAIR.length; i++) {
-            float at = (clock * 0.7F + i * 37) % 90;
-            if (i % 3 != 0 || at < 5 || at > 9 && at < 12) {
-               p.mode(FAIR[i], 1);
-            }
-         }
-         for (int i = 0; i < 16; i++) {
-            if (i % 3 != 0) {
-               p.mode("bw" + i, 1);
-            }
-         }
+      for (int i = 0; i < 3; i++) {
+         glow(p, CHASE[i], ending ? since > GateD6.out(CHASE[i]) ? 1 : 0 : i == run || dark && i == (run + 1) % 3 ? 1 : 0, red);
+      }
+      for (int i = 0; i < FAIR.length; i++) {
+         // in the dark two in three are dead, and the rest cannot be relied on
+         float at = (clock * 0.7F + i * 37) % 90;
+         glow(p, FAIR[i], ending ? since > GateD6.out(FAIR[i]) ? 1 : 0 : dark && (i % 3 != 0 || at < 5 || at > 9 && at < 12) ? 1 : 0, red);
+      }
+      for (int i = 0; i < 16; i++) {
+         glow(p, "bw" + i, ending ? since > GateD6.out("bw" + i) ? 1 : 0 : dark && i % 3 != 0 ? 1 : 0, red);
       }
    }
 

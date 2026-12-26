@@ -4,7 +4,7 @@ Rank D. Lord: the Ringmaster. 80 x 80 x 40 blocks. Planned 2026-12-26. Drawing: 
 **How to read the numbers.** Places are (x, y, z) from the middle: x grows east, z grows south, y 0 is where hunters' feet are at the entrance. 20 ticks are one second. Health "1.0" is an ordinary monster of the gate's level. "Share" is what a blow is given as `power(share)`. Reach is in blocks from the creature's middle. "Deg" is degrees the floor turns in a tick.
 
 ## 0. What was built, and where it differs (2026-12-26)
-**Built whole**, and compiled: both arrangements, the turning floor, the three creatures, the Ringmaster with his five attacks, purge and hunt, darkness and double elites, the red gate, the ending, the brass ring, the stone, the waltz, 23 views. **It has not run in a game yet.** Checked without one: the base's own `FloorCheck` over both arrangements (no fault; 18,070 and 18,306 blocks; 12,452 boxes), the ground under every creature for parties of one to four, every shape in its poses, and the views, drawn with the gate's own art, light and sky. The colours of a red gate and of darkness were not drawn.
+**Built whole**, and compiled: both arrangements, the turning floor, the three creatures, the Ringmaster with his five attacks, purge and hunt, darkness and double elites, the red gate, the ending, the brass ring, the stone, the waltz, 23 views. **It has not run in a game yet.** Checked without one: the base's own `FloorCheck` over both arrangements (no fault; 18,070 and 18,306 blocks; 13,383 boxes), the ground under every creature for parties of one to four, every shape in its poses, and the views, drawn with the gate's own art, light and sky. The red gate and darkness were drawn too. A second reading of the code found eight faults, most about which rider a lit rail belongs to; all are mended.
 
 Where it differs from the plan below:
 - **18,000 blocks, not 45,000.** The room is mostly air and the carousel is hollow.
@@ -15,6 +15,7 @@ Where it differs from the plan below:
 - **The curtain of drips** off the roof's edge is left out. So is the paint falling off a dying Galloper: it goes stiff and tips over.
 - **He cracks no whip on his way** down the avenue in a hunt: he is heard by his iron steps. He whistles once he has come near a hunter.
 - **Strips and rings of a creature's own attacks** are bones of its own shape, as are the long poles of sleepers and the Ringmaster's mount.
+- **In a red gate** the strings, the carousel and the big wheel burn red; the lamps on the horses, the high striker, the Queue Gate and the lever stay gold.
 - **The switchback's bulbs** go out all at once, not one by one.
 
 Only a game can show: whether the ride is smooth on a slow or distant server (the arithmetic says it is); how `Floor03Belts.shift` and a dash or a throw go together on a deck; whether creatures find their way on a floor that carries them; how loud the waltz is beside the rain; whether 1.2 of a rail charge is fair at rank D.
