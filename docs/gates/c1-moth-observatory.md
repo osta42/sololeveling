@@ -148,6 +148,8 @@ Built whole: both arrangements, five creatures, the Lord with three phases, purg
 
 Files: `GateC1` (the gate and its ending), `GateC1Place` (blocks), `GateC1Shapes` and `GateC1Bodies` (carving), `GateC1Glass` (the light that turns), `GateC1Fight` (one gate's state), `GateC1Creature`, `GateC1Flight` (moth, page, clerk, swaddler), `GateC1Astronomer`, `client/GateC1Art`.
 
+Strength (owner, 2026-12-26: never beyond the Citadel): the base holds every creature here to 16,800 health for one hunter as it is put down; nothing in c1 raises health or attack afterwards, and all loot, the hidden find too, comes from the base. What makes the Astronomer last is his veil, which the glass takes off.
+
 What differs from the plan above:
 - The light and its moths are part of `glass` and `finder`; there is no `lane`, `lanelet` or `flock`. The great wheel is felt by ten unseen grips (`grip`) round the pier, so that a hunter by the pier can strike past it.
 - The **Circle** is drawn round the foot of the standing leg, 1.7 blocks before him to his right, not round his own middle: ring, blow and picture agree there. The dividers grow while they draw.
