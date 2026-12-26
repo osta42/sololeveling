@@ -298,3 +298,13 @@ The pools (hers and yours), larders that become traps, cells that sink, combs th
 5. **She is not killed in sight:** she falls asleep in amber. **The young queen is never hurt** and cannot be struck.
 6. **Frostmaw as the red guest,** because winter is trying to get in. **Names are placeholders:** Usher, Cupbearer, Chandler, Sealer; Quessith from the rulebook.
 7. **Warnings white and red, not orange,** because everything else here is orange.
+## 18. As built (2026-12-26), where it differs from the plan. Compiled, never run
+- **The Queen is drawn at 1.2,** hitbox 2.6 x 7.4; Reap 6.4, Sting 11.9, Descent mark 3.2, Kept 9 long. Circles at 6.4.
+- **Blocks 58,000 / 55,000, 16,000 boxes.** One shape `hall` for both arrangements; its art hides the other's bones (`a0_`, `a1_`). Extra shapes: comblet, piece, film, waxwall, lake, pale, day, young.
+- **The chest after a hold is on the Doorstep (0, 0, 54):** `chest(clear)` is not told the arrangement, and no other floor near both cells is in both.
+- **Nothing is flown by the game:** she is put where she should be each tick (`travel` is empty), and `always` brings her back to her height after any broken-off move.
+- **Whoever shoots at her from over the lake gets a Decree,** also in phase one. New; the plan had no answer.
+- **The breach of the red gate is a bank of snow against the wall,** not a hole: rims are drawn there and would have hung in the air.
+- **A hold has no sinking cells and no falling combs** at half health. In a hunt she starts awake in the Court.
+- **Hatches and Lid are barriers** drawn over by the shape `lid`. A small wax lump of the Sealer's Drip does not stay.
+- Moods: 0 amber, 1 winter, 2 hush, 3 last audience, 4 three minutes left.

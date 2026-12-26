@@ -14,11 +14,11 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
 /** What all courtiers of the Amber Court share: honey holds them as it holds hunters, and what is stuck is struck a quarter harder. */
-abstract class GateB1Courtier extends FloorMob {
+public abstract class GateB1Courtier extends FloorMob {
    /** Warnings are red with a white ring where the blow is full: everything else here is gold. */
    static final int RED = 0xFF3B1E, WHITE = 0xFFF4E8, GOLD = 0xFFCF70;
    /** Off balance, for its art: a parried or spent creature stands open. */
-   static final int OPEN = 40;
+   public static final int OPEN = 40;
    /** The art's flag for one that comes down out of a cell of the wall. */
    static final int DROPS = 0;
    private int stuck, open;
