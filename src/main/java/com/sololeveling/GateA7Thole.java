@@ -309,6 +309,11 @@ public class GateA7Thole extends GateLord {
       }
       double hx = this.stage.x(hunter.getX()), hz = this.stage.z(hunter.getZ());
       if (!this.hunts() && (hz < -24.5 || hz > 36 || Math.abs(hx) > 16)) {
+         if (this.gap <= 0 && this.ready(RAIN) && distance < 60) {
+            // from the stern or the boards nobody shoots at him for nothing: his irons come down there too
+            this.start(RAIN, 110);
+            return;
+         }
          // nobody is on his deck: he goes back to the line, and looks along it
          this.glide(5 * this.m(), 2, .14);
          this.face(this.stage.world(12 * this.m(), 0, 0).x, this.stage.world(0, 0, 0).z, 3);

@@ -16,7 +16,7 @@ final class GateA7Shapes {
       OILC = mat(Sculpt.CLOTH, .012, .7, 0x1d2129, 0x171a21, 0x262b35), OILE = mat(Sculpt.CLOTH, .02, .4, 0x323844, 0x2a303a), BEARD = mat(Sculpt.CLOTH, .05, .1, 0xd6d2c4, 0xc4bfb0, 0xe4e0d4), HANDC = mat(Sculpt.ROCK, 0, .1, 0x9a7f6a, 0x8b715e), HOTG = mat(Sculpt.GLOW, 3.4, 0, 0x5affb0),
       EYED = mat(Sculpt.ROCK, 0, 1, 0x07080c), EYEW = mat(Sculpt.GLOW, 1.2, 0, 0xf0e4c4), GLASSG = mat(Sculpt.CRYSTAL, .1, .8, 0x9cc8b8, 0x86b4a4), CORKM = mat(Sculpt.CLOTH, 0, 0, 0xb08a5c);
    private static final Sculpt.Mat SKINT = mat(Sculpt.ROCK, .20, .5, 0x24427c, 0x1e3a72, 0x2c4c8a), SKINM = mat(Sculpt.ROCK, .24, .5, 0x3566a8, 0x2e5c9c, 0x3f74b6), BELLY = mat(Sculpt.ROCK, .26, .3, 0xb4d2e8, 0xa6c6e0, 0xc4def0), PLEAT = mat(Sculpt.ROCK, .16, .2, 0x4f7cb0, 0x4570a4),
-      CLOUDD = mat(Sculpt.CLOTH, .03, 0, 0x26324f, 0x242f4b), CLOUDL = mat(Sculpt.CLOTH, .04, 0, 0x303f64, 0x2d3b5f), CLOUD = mat(Sculpt.CLOTH, .06, 0, 0x3c4f78, 0x394b73), CLOUDT = mat(Sculpt.CLOTH, .09, 0, 0x4d678f, 0x496289);
+      CLOUDD = mat(Sculpt.CLOTH, .03, 0, 0x26324f, 0x242f4b), CLOUDL = mat(Sculpt.CLOTH, .04, 0, 0x303f64, 0x2d3b5f), CLOUD = mat(Sculpt.CLOTH, .06, 0, 0x3c4f78, 0x394b73), CLOUDT = mat(Sculpt.CLOTH, .09, 0, 0x465e88, 0x435a83);
    /** From the foot of a billow to its crown. */
    private static final Sculpt.Mat[] BILLOW = {CLOUDD, CLOUDL, CLOUD, CLOUDT};
    static final int HEAPS = 84, FAR = 7, LINKS = 44, STRANDS = 26;
@@ -327,11 +327,11 @@ final class GateA7Shapes {
          s.bone("h" + i, "sea", v(h[0], -9, h[1]));
          for (int j = 0; j < 6; j++) {
             // billows: round, one shouldering the next, paler towards the crown
-            double r = h[2] * (.26 + .32 * hash(i, j, 43)), a = j * 1.05 + hash(i, j, 45) * 6.3, o = j == 0 ? 0 : h[2] * (.45 + .4 * hash(i, j, 46)), x = h[0] + Math.cos(a) * o, z = h[1] + Math.sin(a) * o;
+            double r = h[2] * (.18 + .36 * hash(i, j, 43)), a = j * 1.05 + hash(i, j, 45) * 6.3, o = j == 0 ? 0 : h[2] * (.45 + .4 * hash(i, j, 46)), x = h[0] + Math.cos(a) * o, z = h[1] + Math.sin(a) * o;
             double top = -7.6 + 1.5 * hash(i, j, 47) + (h[3] > 130 ? 6 * hash(i, 2, 48) * hash(i, j, 49) : 0), foot = -10.6;
             for (int l = 0; l < 4; l++) {
-               double t = (l + 1) / 4.0, y = foot + (top - foot) * Math.sin(t * Math.PI / 2), turn = a + l * .5;
-               s.disc(v(x + .06 * r * Math.cos(turn), y - .9, z + .06 * r * Math.sin(turn)), v(0, 1, 0), r * (1.12 - .62 * t * t), 1.8, 4, BILLOW[l]);
+               double y = foot + (top - foot) * new double[]{.42, .72, .9, 1}[l], turn = a + l * .5;
+               s.disc(v(x + .12 * r * Math.cos(turn), y - .9, z + .12 * r * Math.sin(turn)), v(0, 1, 0), r * new double[]{1.16, 1, .74, .36}[l], 1.8, 4, BILLOW[l]);
             }
          }
       }

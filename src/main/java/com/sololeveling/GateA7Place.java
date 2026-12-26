@@ -33,7 +33,7 @@ final class GateA7Place {
    /** The bridges: x, z, feet, in turn; mirrored in the second arrangement. */
    static final double[][][] BRIDGES = {
       {{-7, 68, -2, -28, 62, -1, -44, 57, 1.5, -50, 52, 2}, {-50, 19, 2, -50, -3, 0}, {-50, -37, 0, -45, -49, 0, -31, -59, 0, -16, -62, 0}, {7, 68, -2, 26, 60, 0, 42, 50, 3, 49, 42, 3},
-         {50, 10, 3, 52, -6, -4, 53, -20, -4, 46, -42, -4, 36, -52, -1.5, 24, -61, 0}},
+         {50, 10, 3, 52, -10, -4, 53, -20, -4, 46, -42, -4, 36, -52, -1.5, 24, -61, 0}},
       {{-7, 68, -2, -28, 62, -1, -44, 57, 1.5, -50, 52, 2}, {-50, 19, 2, -50, -3, 0}, {-50, -37, 0, -45, -49, 0, -31, -59, 0, -16, -62, 0}, {7, 68, -2, 27, 57, -4, 46, 36, -4, 53, 10, -4, 50, -12, 3},
          {50, -44, 3, 38, -56, 1, 24, -61, 0}}
    };
@@ -154,7 +154,7 @@ final class GateA7Place {
       if (d == 4) {
          return Blocks.STRIPPED_DARK_OAK_LOG;
       }
-      double h = hash(x + z * 3, y, 11);
+      double h = hash(Math.floorDiv(z + y * 7, 5) * 2 + (x < 0 ? 1 : 0), y, 11);
       return y < -7 ? h < .5 ? Blocks.POLISHED_BASALT : Blocks.BLACKSTONE : h < .24 ? Blocks.POLISHED_BLACKSTONE : h < .40 ? Blocks.BLACK_TERRACOTTA : Blocks.BLACK_CONCRETE;
    }
 
@@ -594,7 +594,7 @@ final class GateA7Place {
                   int whole = (int)Math.floor(Math.round((y0 + dy * t) * 2) / 2.0);
                   boolean half = Math.round((y0 + dy * t) * 2) / 2.0 - whole > .4;
                   if (pass == 0 && off <= 2.05) {
-                     for (int y = whole + (half ? 1 : 0); y <= whole + 4; y++) {
+                     for (int y = whole; y <= whole + 5; y++) {
                         this.air(x, y, z);
                      }
                      Block plank = Math.floorMod((int)(far + .3), 5) == 0 ? Blocks.DARK_OAK_PLANKS : Blocks.SPRUCE_PLANKS;

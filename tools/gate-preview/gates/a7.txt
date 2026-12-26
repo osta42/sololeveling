@@ -1,0 +1,8 @@
+prop pin 0 1 2 3 at 2 20
+prop brow 0 2 at 6 20
+prop iron 205 400 at 2 20 60
+prop cask 100 300 at 10 22
+prop anchor 0 50 95 at 20
+prop bottle 0 1 at 6 40
+view tight 0 1.5 24 180 -20 mood=1
+view sings 0 1.5 24 180 -20 mood=2

@@ -243,7 +243,7 @@ public final class GateA7 extends GatePlan {
    public List<View> views() {
       return List.of(new View("tender", 2, -1.5, 75, 172, -8), new View("first", -46, 3, 50, 150, -2), new View("pin", -53, 3, 41, 158, 6), new View("second", -46, 1, -6, 165, -4), new View("third", 20, 1, -58, 75, -4),
          new View("quiet", 50, 4, 38, 180, 2), new View("boats", 53, -3, 6, 195, -10), new View("last", 0, 1, -56, 0, -6), new View("deck", 0, 1.5, 24, 180, -10), new View("mother", -6, 1, 10, 235, -24),
-         new View("over", 66, 58, 82, 142, 32), new View("under", -30, -6, 58, 205, -12),
+         new View("over", 66, 58, 82, 142, 32), new View("under", -20, -6, 48, 215, -14),
          new View("slicker", 0, .5, 10, 180, -8, 13, "slicker", GateA7Creatures.Slicker.GAFF), new View("lampwing", 0, .5, 10, 180, -14, 12, "lampwing", GateA7Creatures.Lampwing.SWOOP), new View("bight", 0, .5, 10, 180, -2, 11, "bight", GateA7Creatures.Bight.LASH),
          new View("cooper", 0, .5, 11, 180, -10, 20, "cooper", GateA7Elites.Cooper.HOOP), new View("figurehead", 0, .5, 11, 180, -10, 24, "figurehead", GateA7Elites.Figurehead.SONG),
          new View("gaff", 0, .5, 11, 180, -12, 14, "thole", GateA7Thole.GAFF), new View("iron", 0, .5, 11, 180, -12, 26, "thole", GateA7Thole.IRON), new View("rain", 0, .5, 11, 180, -14, 20, "thole", GateA7Thole.RAIN),
