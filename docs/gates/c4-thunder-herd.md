@@ -52,10 +52,10 @@ Real blocks: ground, grass, roads, hills, tents, wagons' loads, pens, stones, tr
 - Roads: dirt path, packed mud, coarse and rooted dirt, gravel-coloured tuff where hooves have gone deepest. No block on them, so the way is always free.
 - Tents: white and light grey wool, orange bands, stripped spruce, brown carpet. Pens: spruce fences and gates, hay. Stones: andesite, tuff, stone, cobbled deepslate, with lightning rods and weathered copper.
 - Carved on top: the storm wall with the running herd in it, the first of the herd, the herd on the roads, prints, bells with rags, wagon wheels, everything alive.
-- Light: a last yellow strip under the storm, violet-grey above. Lightning far off, now and then. The ground stays bright.
+- Light: a last yellow strip under the storm, violet-grey above. Lightning far off, now and then, behind the cloud. The ground stays bright.
 - Accent: amber, the lamps in the tents and the bells.
 
-About 45,000 blocks of 120,000.
+About 34,000 blocks of 120,000.
 
 **Most of the herd is drawn.** All that runs in the storm wall is one thing with many bones; the herd on a road is two things of seven beasts each. They have no minds, no paths and no health. Never more than two roads run at once in the first two phases, so at most ten carved things move besides the creatures.
 
@@ -79,7 +79,7 @@ They work together: rods fill the grass, dogs push off the grass, and the road d
 ## The Lord: the Drover
 Five and a half blocks tall. **Outline:** a black felt cloak hung from a yoke wider than any man, so he is a square with a hat; a hat of wet wool like a hill; a pole twice his height with a loop of rope at its end. Two amber eyes, a beard of rain. In his left hand a whip that is a length of lightning. In the second phase the cloak stands open, and inside there are ribs and a storm.
 
-He walks slowly, never runs, and is always turning the hunter so that a road lies behind them. Whoever strikes a bell has his attention at once.
+He walks slowly and never runs. Whoever strikes a bell has his attention at once.
 
 | Attack | Warning | What | Answer |
 |---|---|---|---|
@@ -104,17 +104,17 @@ Strength: the ceiling of rank C, 16,800 health for one hunter, held by the base.
 
 Twists work as the base has them. Darkness: only strip, lamps and prints are bright. Time limit: with three minutes left the strip in the west grows thin.
 
-## The ending: the herd runs on (14 seconds)
+## The ending: the herd runs on (14.5 seconds)
 | Second | What |
 |---|---|
 | 0 | He kneels. The cloak sinks: there is nothing in it. A small storm goes up out of the hat |
-| 3 | On all roads prints begin to burn, gold this time, all to the north |
-| 4 | The herd comes, from the south, past the hunters on both sides, and touches nobody. It does not turn at the storm wall. It runs up over the hills and into the sky |
-| 5 to 9 | The ring in the storm breaks open in the north and runs out through the gap. The first of the herd turns away, and goes, and grows small. The wall sinks |
-| 8 | The calf comes last, as fast as it can. On the last hill it stops and looks back. Then it goes too |
-| 9 to 14 | Behind the storm there was an evening. The first stars, a green strip, wet grass turning green |
+| 2.8 | On the two roads from south to north prints begin to burn, gold this time |
+| 4 | The ring in the storm breaks open in the north, one beast after another runs out through the gap, the wall sinks |
+| 4.6 to 10 | The herd comes from the south, past the hunters on both sides, four times seven on each road, and touches nobody. It does not turn at the storm wall. It runs up over the hills and into the sky. The first of the herd turns away, and goes, and grows small |
+| 8 | The calf gets up from its wagon and follows, as fast as it can. On the last hill it stops and looks back. Then it goes too |
+| 9 to 14 | Behind the storm there was an evening: the first stars, a clear sky, and the grass turns green, tile by tile, from the north |
 
-The chest rises where he fell his first blow: in the middle of his ground (in a hold, beside the wagon).
+The chest rises on the grass in the middle of his ground (in a hold, beside the wagon).
 
 ## To find
 **The calf.** It lies under a tipped wagon off the way. It breathes; there is a small light there, and now and then a small thunder. Touch it and it gets up, shakes itself, and stands by the wagon and watches you for the rest of the fight. It gives one piece from the gate's own table.
@@ -129,3 +129,26 @@ Few words: names, "The herd hears you." when the first bell is struck, "It was o
 4. Roads are fixed and flat. A hunter learns six places, not a new one each time.
 5. The bells come back after 24 seconds, so the herd is used often but not without end.
 6. The Drover is on foot and rides only for a moment: a1 has the horseman.
+
+## As built
+Files: `GateC4` (the gate, its waves, the ending), `GateC4Place` (blocks, both arrangements), `GateC4Fight` (the herd's runs, bells, warnings), `GateC4Creature`, `GateC4Folk`, `GateC4Drover`, `GateC4Bodies` and `GateC4Shapes` (carvings), `client/GateC4Art`, the biomes `gate_c4` and `gate_c4_rain`, the words in `assets/gatec4`.
+
+| | Built | Allowed |
+|---|---|---|
+| Blocks | 34,000 | 120,000 |
+| Boxes in all carvings | 7,400 (3,700 of them the storm, its herd and the first of them: one thing) | 24,000 |
+| Creatures | 15 for one hunter, never more than `most()` awake | 15 |
+| Carved things standing | 14 in a purge, and at most 9 more while three roads run in a red gate | |
+
+**How a run is made.** `GateC4Fight.run(road, way, warn, his)` puts down one `prints` (its state is the length of the warning) and, when that is over, two `herd`. Nothing of it moves on the server: the art shifts the beasts by the time since they were put down, and the server asks the same sum (`over`) who stands under them. So what is seen and what hurts are one thing, for 1 creature's worth of work.
+
+**Changed from the plan while building**
+- The middle bell of his ground stands at (-7, -16), not in the middle: he and the chest need the grass there. The chest rises at (4, -14).
+- A bell's warning is 14 ticks before they leave the storm, about 2.5 seconds before they reach the middle. The Drover's own calls give 46, a road by itself 58.
+- He knows the roads he has called himself and steps aside from those in every phase. Only the bells he does not look at until the second.
+- Leaping into the saddle he takes the place just before the herd's first beast. Out in the storm nobody can hurt him; he is gone for about three seconds.
+- When both areas are quiet the herd runs once over the middle of his ground, and he stands there when the dust is down.
+- The hold's wagon has no body: hunters can walk through it.
+- The gold prints of the ending burn only on the two roads that lead north.
+
+**Numbers for play to settle:** 17% health for a hunter under the herd, 50% for dogs and hands, 15% for a Thunderhead, 4% for the Drover; bells silent for 480 ticks; 400 to 480 ticks between runs by itself.

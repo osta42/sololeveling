@@ -205,8 +205,7 @@ final class GateC4Fight {
             this.stage.level.playSound(null, one.getX(), one.getY(), one.getZ(), SoundEvents.RAVAGER_ATTACK, net.minecraft.sounds.SoundSource.HOSTILE, 1.4F, 0.7F);
          }
       }
-      for (Mob2 one : this.creatures()) {
-         FloorMob mob = one.mob;
+      for (FloorMob mob : this.creatures()) {
          double x = this.stage.x(mob.getX()), z = this.stage.z(mob.getZ());
          if (this.stage.y(mob.getY()) > 3 || !this.over(run, head, x, z, 0.2) || !run.felt.add(mob)) {
             continue;
@@ -226,14 +225,15 @@ final class GateC4Fight {
       }
    }
 
-   private record Mob2(FloorMob mob) {
-   }
-
-   private List<Mob2> creatures() {
-      List<Mob2> all = new ArrayList<>();
+   private List<FloorMob> creatures() {
+      List<FloorMob> all = new ArrayList<>();
+      // a Lord is in no group
+      if (this.stage.lord() instanceof GateC4Drover he && he.isAlive()) {
+         all.add(he);
+      }
       for (int group : new int[] {0, 1, 2, this.stage.waveGroup(), this.stage.waveGroup() - 1}) {
          for (FloorMob one : this.stage.group(group)) {
-            all.add(new Mob2(one));
+            all.add(one);
          }
       }
       return all;
@@ -366,7 +366,7 @@ final class GateC4Fight {
          double q = n * 2.39996, r = a.r() * (from + (n * 0.137) % (0.95 - from)), x = a.x() + Math.cos(q) * r, z = a.z() + Math.sin(q) * r;
          if (this.place.on(x, z, 0.8 + wide * 0.4) < 0 && this.taken.stream().noneMatch(o -> Math.hypot(o[0] - x, o[1] - z) < 2 + wide * 0.6) && GateC4Place.clear(this.stage, x, z, wide, wide + 2)) {
             this.taken.add(new double[] {x, z});
-            if (this.taken.size() > 20) {
+            if (this.taken.size() > 8) {
                this.taken.remove(0);
             }
             return new double[] {x, z};

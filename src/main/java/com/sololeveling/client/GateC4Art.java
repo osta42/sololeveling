@@ -113,7 +113,7 @@ final class GateC4Art extends FloorArt {
             float back = hold(t, 0, 10, 13, 16), on = hold(t, 13, 16, 22, 36);
             turn = -36 * back + 40 * on;
             armR = -6 + 30 * back - 46 * on;
-            goad = 72 * Math.max(back, on);
+            goad = Math.max(72 * back, 108 * on);
             bow = 5 - 4 * back + 16 * on;
          }
          case FloorMob.REEL, GateC4Creature.OPEN -> {
@@ -344,6 +344,11 @@ final class GateC4Art extends FloorArt {
          float high = Math.max(0.06F, 1 - 0.94F * gone);
          p.size("chest", 1 + 0.25F * gone, high, 1 + 0.35F * gone).move("chest", 0, -1.3F * gone, 0);
          p.turn("pole", 0, 0, 80 * gone);
+         float legs = Math.max(0.02F, 1 - gone);
+         p.size("legR", legs, legs, legs).size("legL", legs, legs, legs);
+         if (gone > 0.96F) {
+            p.hide("hips");
+         }
       }
       if (mob.flag(GateC4Drover.AWAY)) {
          stack.scale(0.001F, 0.001F, 0.001F);
@@ -554,7 +559,8 @@ final class GateC4Art extends FloorArt {
             if (since > 2 && since < 3.4F) {
                p.hide("bolt");
             }
-            p.size("bolt", Math.max(0.05F, k), 1, Math.max(0.05F, k)).size("foot", 0.6F + since * 0.12F, 1, 0.6F + since * 0.12F);
+            k = Math.max(0.02F, k);
+            p.size("bolt", Math.max(0.05F, k), 1, Math.max(0.05F, k)).size("foot", 0.6F + 0.12F * Math.min(8, since), k, 0.6F + 0.12F * Math.min(8, since));
          }
          case "calf" -> calf(p, stack, age, state, since);
          default -> {
@@ -655,7 +661,7 @@ final class GateC4Art extends FloorArt {
          // ragged cloud over it, one thin sheet on another, each lower than the last
          for (int i = 0; i < 9; i++) {
             float k = i / 8.0F;
-            sky.bank(90, 46 - 35 * k, 5 - 2.4 * k, (int)(a * 0.2F) << 24 | blend(shade(top, 0.92F), shade(blend(mid, high, 0.5F), 0.94F), k), (i % 2 == 0 ? 1 : -1) * (0.5 + 0.4 * k), 3 + i * 5);
+            sky.bank(90, 46 - 35 * k, 5 - 2.4 * k, (int)(a * 0.2F) << 24 | blend(shade(top, 0.8F), shade(blend(mid, high, 0.5F), 0.94F), k), (i % 2 == 0 ? 1 : -1) * (0.5 + 0.4 * k), 3 + i * 5);
          }
          // and streaks of lit cloud under the lid
          for (int i = 0; i < 4; i++) {

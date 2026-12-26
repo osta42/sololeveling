@@ -24,3 +24,6 @@ prop calf 0 1 2 at 20 60 110
 prop rod 0 1 at 2 8 40
 prop bolt 0 at 1 4 7
 prop hall 0 at 20
+view evening 0 0 -6 180 -6 mood=3
+view opens 0 0 -6 180 -6 mood=2
+view calf -38.5 0.2 -21.5 215 14

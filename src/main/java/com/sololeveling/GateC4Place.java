@@ -315,7 +315,7 @@ final class GateC4Place {
    private void yard(FloorCanvas c) {
       int x = (int)this.camp.x, z = (int)this.camp.z;
       boolean one = this.arrangement == 1;
-      int fx = one ? x + 1 : x + 1, fz = one ? z + 7 : z - 3;
+      int fx = one ? x + 1 : x - 6, fz = one ? z + 7 : z;
       c.set(fx, 0, fz, Blocks.CAMPFIRE.defaultBlockState().setValue(CampfireBlock.SIGNAL_FIRE, false));
       int[][] seats = {{2, 0}, {-2, 1}, {0, 2}};
       for (int[] s : seats) {
