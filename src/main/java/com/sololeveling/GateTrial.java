@@ -76,6 +76,88 @@ public final class GateTrial {
       LOG.info(P + "{}: opened {}", what, SealedGates.open(player, site));
    }
 
+   // ---------------------------------------------------------------- in a world saved by an earlier version
+
+   private static SealedGates.Site goal;
+   private static int goalX, goalZ;
+
+   /** To a gate the world already had: one from before the 48 places. */
+   public static void toOld(ServerPlayer player) {
+      Map<String, Integer> all = new TreeMap<>();
+      goal = null;
+      for (SealedGates.Site site : SealedGates.sites(player.getServer())) {
+         all.merge("state " + site.state + (site.roll.world() == 0 ? " old" : " of the 48"), 1, Integer::sum);
+         if (site.roll.world() == 0 && site.state <= SealedGates.OPEN
+            && (goal == null || player.distanceToSqr(site.x, player.getY(), site.z) < player.distanceToSqr(goal.x, player.getY(), goal.z))) {
+            goal = site;
+         }
+      }
+      LOG.info(P + "the world's own gates: {}", all);
+      if (goal == null) {
+         LOG.info(P + "none of them can be entered: an old one is placed");
+         BlockPos at = player.blockPosition().offset(24, 0, 24);
+         player.serverLevel().getChunk(at);
+         at = player.serverLevel().getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, at);
+         goal = SealedGates.placeAt(player.serverLevel(), at, Rank.D,
+            new GateRoll.Roll(GateRoll.Environment.BARROW, GateRoll.Clear.PURGE, GateRoll.Twist.NONE, false));
+      }
+      go(player, goal.x, goal.z);
+   }
+
+   /** To land nobody has seen, where the world's own dice put a gate. */
+   public static void toNew(ServerPlayer player) {
+      goal = null;
+      long seed = player.serverLevel().getSeed();
+      for (int i = 0; i < 40000; i++) {
+         int x = 420 + i % 200, z = 420 + i / 200;
+         if (SealedGates.holdsGate(seed, x, z)) {
+            goalX = x * 16 + 8;
+            goalZ = z * 16 + 8;
+            LOG.info(P + "the dice put a gate at {} {}", goalX, goalZ);
+            go(player, goalX, goalZ);
+            return;
+         }
+      }
+      LOG.error(P + "no gate in 40000 chunks");
+   }
+
+   private static void go(ServerPlayer player, int x, int z) {
+      goalX = x;
+      goalZ = z;
+      Sys.setLevel(player, 160);
+      Sys.data(player).num("sgate.ban", 0);
+      player.setGameMode(GameType.CREATIVE);
+      player.getAbilities().flying = true;
+      player.onUpdateAbilities();
+      player.teleportTo(player.getServer().overworld(), x - 13.0, 150.0, z - 13.0, Set.of(), -45.0F, 20.0F);
+   }
+
+   /** Its stones stand; the hunter is set before them. */
+   public static boolean built(ServerPlayer player) {
+      if (goal == null) {
+         goal = SealedGates.sites(player.getServer()).stream().filter(s -> s.x == goalX && s.z == goalZ).findFirst().orElse(null);
+      }
+      if (goal == null || goal.state != SealedGates.OPEN) {
+         return false;
+      }
+      what = "rank " + goal.rank + " " + goal.roll;
+      LOG.info(P + "stones at {} {} {}: {}", goal.x, goal.y, goal.z, what);
+      player.teleportTo(player.serverLevel(), goal.x - 10.0, goal.y + 5.0, goal.z - 10.0, Set.of(), -45.0F, 12.0F);
+      return true;
+   }
+
+   public static void enter(ServerPlayer player) {
+      LOG.info(P + "{}: opened {}", what, SealedGates.open(player, goal));
+   }
+
+   public static boolean stands(ServerPlayer player) {
+      boolean in = SealedGates.runState(player) == SealedGates.ACTIVE;
+      if (in) {
+         LOG.info(P + "{}: entered, {} creatures, one of the 48: {}", what, SealedGates.mobsOf(player).size(), SealedGates.stageOf(player) != null);
+      }
+      return in;
+   }
+
    /** The hunter stands in it and its fight has begun. */
    public static boolean in(ServerPlayer player) {
       return SealedGates.runState(player) == SealedGates.ACTIVE && SealedGates.stageOf(player) != null;

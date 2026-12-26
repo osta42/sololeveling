@@ -9,6 +9,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.function.Consumer;
+import java.util.function.Predicate;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.screens.LevelLoadingScreen;
@@ -34,19 +35,33 @@ import org.slf4j.Logger;
 public final class GateWorldShots {
    private static final Logger LOG = LogUtils.getLogger();
    private static final List<String> ONLY = Arrays.asList(System.getProperty("sololeveling.gateworlds.only", "").split(","));
+   /** A saved world to open instead of a fresh flat one: then an old gate is entered, and one the world makes itself is found and won. */
+   private static final String WORLD = System.getProperty("sololeveling.gateworlds.world", "");
    private static final int SETTLE = 160, OPENING = 20 * 120;
 
    private enum Kind { DO, OPEN, VIEW, FIGHT }
 
-   private record Step(Kind kind, String name, int after, Consumer<ServerPlayer> act) {
+   private record Step(Kind kind, String name, int after, Consumer<ServerPlayer> act, Predicate<ServerPlayer> ready) {
+      Step(Kind kind, String name, int after, Consumer<ServerPlayer> act) {
+         this(kind, name, after, act, GateTrial::in);
+      }
    }
 
    private final List<Step> steps = new ArrayList<>();
    private boolean started, done;
-   private int title, ticks, i, t, last, low;
+   private int waited, title, ticks, i, t, last, low;
    private volatile boolean in, over, ending;
 
    public GateWorldShots() {
+      if (!WORLD.isEmpty()) {
+         this.steps.add(new Step(Kind.DO, "leave", 40, GateTrial::leave));
+         this.steps.add(new Step(Kind.OPEN, "old-stones", SETTLE, GateTrial::toOld, GateTrial::built));
+         this.steps.add(new Step(Kind.OPEN, "old", SETTLE, GateTrial::enter, GateTrial::stands));
+         this.steps.add(new Step(Kind.DO, "leave", 40, GateTrial::leave));
+         this.steps.add(new Step(Kind.OPEN, "new-stones", SETTLE, GateTrial::toNew, GateTrial::built));
+         this.steps.add(new Step(Kind.OPEN, "new", SETTLE, GateTrial::enter, GateTrial::stands));
+         this.steps.add(new Step(Kind.FIGHT, "new", 0, GateTrial::fight));
+      }
       for (GatePlan plan : GatePlan.gates()) {
          List<GateRoll.Clear> clears = GateRoll.clears(plan.rank);
          for (int a = 0; a < 2; a++) {
@@ -102,6 +117,10 @@ public final class GateWorldShots {
             this.started = true;
             mc.options.pauseOnLostFocus = false;
             mc.getWindow().setWindowed(1600, 900);
+            if (!WORLD.isEmpty()) {
+               mc.createWorldOpenFlows().openWorld(WORLD, () -> mc.setScreen(new TitleScreen()));
+               return;
+            }
             LevelSettings settings = new LevelSettings("sl-gateworlds", GameType.CREATIVE, false, Difficulty.NORMAL, true, new GameRules(), WorldDataConfiguration.DEFAULT);
             mc.createWorldOpenFlows().createFreshLevel("sl-gateworlds-" + System.currentTimeMillis(), settings, new WorldOptions(1L, false, false),
                registries -> registries.lookupOrThrow(Registries.WORLD_PRESET).getOrThrow(WorldPresets.FLAT).value().createWorldDimensions(), new TitleScreen());
@@ -109,10 +128,16 @@ public final class GateWorldShots {
          return;
       }
       if (this.done || mc.level == null || mc.player == null || mc.getSingleplayerServer() == null || mc.screen instanceof LevelLoadingScreen) {
+         // a question before a saved world opens: its first button goes on
+         if (!this.done && !WORLD.isEmpty() && ++this.waited % 200 == 0 && mc.level == null && mc.screen != null && mc.getSingleplayerServer() == null) {
+            LOG.info(GateTrial.P + "waits at {}", mc.screen.getClass().getSimpleName());
+            mc.screen.children().stream().filter(net.minecraft.client.gui.components.Button.class::isInstance)
+               .map(net.minecraft.client.gui.components.Button.class::cast).findFirst().ifPresent(net.minecraft.client.gui.components.Button::onPress);
+         }
          return;
       }
       if (++this.ticks < 100) {
-         mc.options.renderDistance().set(16);
+         mc.options.renderDistance().set(WORLD.isEmpty() ? 16 : 8);
          return;
       }
       if (this.i >= this.steps.size()) {
@@ -139,7 +164,7 @@ public final class GateWorldShots {
          }
          case OPEN -> {
             if (this.last == 0) {
-               this.server(mc, player -> this.in = GateTrial.in(player));
+               this.server(mc, player -> this.in = this.in || step.ready.test(player));
                if (this.in) {
                   this.last = this.t;
                   LOG.info(GateTrial.P + "{} stands after {} ticks", step.name, this.t);
