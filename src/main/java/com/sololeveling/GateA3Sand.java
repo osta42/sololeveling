@@ -188,8 +188,7 @@ public final class GateA3Sand {
    }
 
    void tick(GateStage stage) {
-      this.run(stage);
-      this.sweep(stage);
+      this.sweep(stage, this.run(stage));
       if (this.silent || this.hall == null) {
          return;
       }
@@ -232,7 +231,8 @@ public final class GateA3Sand {
       }
    }
 
-   private void run(GateStage stage) {
+   /** Changes what is planned; gives how many blocks more may be changed in this tick. */
+   private int run(GateStage stage) {
       int left = RATE;
       while (left > 0 && !this.queue.isEmpty()) {
          Change c = this.queue.poll();
@@ -240,6 +240,7 @@ public final class GateA3Sand {
             left--;
          }
       }
+      return left;
    }
 
    /** Sets a block if it is not so already. */
@@ -254,8 +255,8 @@ public final class GateA3Sand {
    }
 
    /** Everything over the Great Dial goes while nobody is there to see it: whole layers, from the top down. */
-   private void sweep(GateStage stage) {
-      int left = RATE, look = SCAN;
+   private void sweep(GateStage stage, int left) {
+      int look = SCAN;
       while (this.sweepY != Integer.MIN_VALUE && left > 0 && look > 0) {
          int x = this.sweepAt % 89 - 44, z = this.sweepAt / 89 - 44, y = this.sweepY;
          look--;
@@ -286,7 +287,7 @@ public final class GateA3Sand {
          }
       }
       if (this.swept && this.state >= BARE && !stage.won && this.sweepY == Integer.MIN_VALUE) {
-         this.mend(stage);
+         this.mend(stage, Math.min(40, left));
       }
    }
 
@@ -307,8 +308,7 @@ public final class GateA3Sand {
    }
 
    /** Holes in the Great Dial close again when nobody stands near them. */
-   private void mend(GateStage stage) {
-      int left = 40;
+   private void mend(GateStage stage, int left) {
       for (int i = 0; i < 400 && left > 0; i++) {
          this.mendAt = (this.mendAt + 1) % (89 * 89);
          int x = this.mendAt % 89 - 44, z = this.mendAt / 89 - 44;
@@ -430,7 +430,12 @@ public final class GateA3Sand {
          for (int group = 0; group <= 7; group++) {
             stage.group(group).forEach(mob -> {
                if (mob instanceof GateA3Creature one) {
-                  one.sink();
+                  if (up && one.group() == 7 && stage.arrangement == 1) {
+                     // the crown of the hill goes, and whoever stood on it
+                     one.discard();
+                  } else {
+                     one.sink();
+                  }
                }
             });
          }

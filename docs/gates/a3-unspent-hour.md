@@ -1,6 +1,6 @@
 # Gate a3: The Unspent Hour
 
-Rank A. Lord: Meridian, the Hourkeeper. 160 blocks across. Planned 2026-12-26; nothing built. Drawing: `a3-unspent-hour.svg` / `.png`. Look: scene `7-unspent-hour` in `tools/GateConcept.java`, picture `docs/shots/gates/worlds/7-unspent-hour.png`. Everything here is Claude's default, for the owner to change (section 17).
+Rank A. Lord: Meridian, the Hourkeeper. 160 blocks across. Planned and built 2026-12-26: compiled, never run in a game. **Where the build differs from this plan: section 18.** Drawing: `a3-unspent-hour.svg` / `.png`. Look: scene `7-unspent-hour` in `tools/GateConcept.java`, picture `docs/shots/gates/worlds/7-unspent-hour.png`. Everything here is Claude's default, for the owner to change (section 17).
 
 **How to read the numbers.** Places are (x, z) from the middle of the glass: x grows east, z grows south, r is the distance from the middle. y 0 is where feet stand. 20 ticks are one second. Health and power are multiples of an ordinary monster of the gate's level (power 1.0 is that creature's usual blow). "Ring 2.4" is the size seen on the ground, splash not counted: use `markExactly`.
 ## 1. In one paragraph
@@ -297,3 +297,30 @@ No music in phase 1. From the first turn on, one low note under the tick, a half
 8. **No new phase in a red gate,** as three is the limit: he turns it a third time instead.
 9. **He is not cruel.** He holds on to one good hour. At the end the sun is allowed to set.
 10. Names (Minute, Drift, Gnomon, Old Pendulum, the Unwinder, Meridian's attacks) are placeholders.
+## 18. As built
+All of the plan is built, in `GateA3*.java`, `client/GateA3Art.java` and `assets/gatea3/`. About 121,000 blocks in either arrangement. Where the two differ, this section is right.
+
+**The base has grown since the plan,** so these ways round were not needed: `fallBelow(stage)`, `safe`, `back` and `fallCost()` do the neck; `GateSky.roll` turns the sky for real, so sun and colours are not mixed by hand; `watchers()` takes fallen hunters across too; `drift` lets the leak fall up; the sand is `STILL_SAND` and its slab, which look like the game's own.
+
+**Place**
+- Colonnade, clock and terraces stand in the same places in both arrangements. What changes: the stair from the Sill, the groups, the side way, how far the drifts bury things, and the hidden thing.
+- The hill is r 35 at its foot. The Bowl's standing pillars are at r 40, clear of the widest crater.
+- The hall's prop carries the state, the sand left above (100 to 112) and the game tick on which bronze moves, so that all clients tick together.
+- Numerals of the Great Dial lie flat, drawn; everything else walked on is blocks. Where the clock leans in phase 3 there are barriers.
+- Sweep, crater, heaps and mending share one allowance: 150 changed blocks a tick together.
+
+**Fight**
+- "Rest" in the tables of attacks is the wait before *that* attack comes again. Between any two attacks there is a short pause of 14 to 60 ticks besides.
+- In a hold our creatures go to the anchor by their own rule, on the tick; the base's pull is switched off. Waves come out of the ground 16 from the middle of the court, not 26, so that all stand on paving inside the ring wall.
+- Meridian rises at (0, 40) in purge and hunt, where the mask lies, and at (0, 27) in a hold.
+- When the glass turns, what a creature was about to do is called off. Raised Minutes and the two climbers are gone for good, and so is group 7 on the crown, since the crown goes too.
+- If the lower bulb is not swept when phase 3 begins, he holds the turn, unhurt, until it is (30 seconds at most).
+- A crash or a fall in phase 2 costs the usual tenth.
+- The time limit's shadow is a disc, `noon`, that goes once round the ring way.
+
+**Left out, or not possible from here**
+- The guest of a red gate keeps its own boss bar. A Minute that rose again may still give what a Minute gives.
+- If he is killed by a command in the Bowl, the glass goes back first and the ending is 116 ticks late; the chest rises before the last grain has fallen, because `endingTicks()` cannot depend on the fight.
+- Shadows of the ribs do not go round the floor in the ending. In a hold, the two climbing Minutes come only if the party is three or more, as elsewhere, and count for nothing.
+
+**Seen without a game** (pictures drawn by a small program from the real shapes, poses and blocks): Sill, court, all areas, the roll of the desert, the Bowl, the bare dial, the ending; every creature in most of its attacks. **Not seen by anyone yet:** the crossing itself, the shroud from inside, all numbers, sounds, frame rate, and every point of section 16.

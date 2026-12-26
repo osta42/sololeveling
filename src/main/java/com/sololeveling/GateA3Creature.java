@@ -208,6 +208,8 @@ public abstract class GateA3Creature extends FloorMob {
       if (!this.asleep()) {
          Holds.drop(this);
          this.clearFloor();
+         // whatever it was about to do is not done
+         this.act(REEL);
          this.sinking = 12;
          this.flag(UNDER, true);
       }

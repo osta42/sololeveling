@@ -288,6 +288,11 @@ final class GateA3Shapes {
    }
 
    /** One numeral, its middle at a place, written along {@code right} and {@code up} on a face that looks to {@code n}. */
+   /** A stroke that lies on a face looking {@code n}: broad along the face, thin away from it. */
+   private static void flat(Sculpt s, double[] a, double[] b, double[] n, double wide, double thick, Sculpt.Mat m) {
+      s.bar(a, b, Sculpt.cross(n, Sculpt.sub(b, a)), wide, thick, m);
+   }
+
    private static void roman(Sculpt s, int number, double[] at, double[] right, double[] up, double[] n, double high, double thick, Sculpt.Mat m) {
       String text = new String[]{"", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"}[number];
       double wide = 0;
@@ -299,18 +304,18 @@ final class GateA3Shapes {
          double w = c == 'I' ? .3 : .62, mid = x + w / 2, k = c == 'I' ? 0 : .2;
          double[] a = on(at, right, up, mid * high, -.5 * high), b = on(at, right, up, mid * high, .5 * high);
          if (c == 'I') {
-            s.bar(a, b, n, thick, .12, m);
+            flat(s, a, b, n, thick, .12, m);
          } else if (c == 'V') {
-            s.bar(a, on(at, right, up, (mid - k) * high, .5 * high), n, thick, .12, m);
-            s.bar(a, on(at, right, up, (mid + k) * high, .5 * high), n, thick * .7, .12, m);
+            flat(s, a, on(at, right, up, (mid - k) * high, .5 * high), n, thick, .12, m);
+            flat(s, a, on(at, right, up, (mid + k) * high, .5 * high), n, thick * .7, .12, m);
          } else {
-            s.bar(on(at, right, up, (mid + k) * high, -.5 * high), on(at, right, up, (mid - k) * high, .5 * high), n, thick, .12, m);
-            s.bar(on(at, right, up, (mid - k) * high, -.5 * high), on(at, right, up, (mid + k) * high, .5 * high), n, thick * .7, .14, m);
+            flat(s, on(at, right, up, (mid + k) * high, -.5 * high), on(at, right, up, (mid - k) * high, .5 * high), n, thick, .12, m);
+            flat(s, on(at, right, up, (mid - k) * high, -.5 * high), on(at, right, up, (mid + k) * high, .5 * high), n, thick * .7, .14, m);
          }
          x += w;
       }
       for (int side = -1; side <= 1; side += 2) {
-         s.bar(on(at, right, up, -wide * .5 * high, side * .52 * high), on(at, right, up, wide * .5 * high, side * .52 * high), n, thick * .55, .12, m);
+         flat(s, on(at, right, up, -wide * .5 * high, side * .52 * high), on(at, right, up, wide * .5 * high, side * .52 * high), n, thick * .55, .12, m);
       }
    }
 

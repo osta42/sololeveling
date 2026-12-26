@@ -408,7 +408,7 @@ public final class GateA3 extends GatePlan {
       if (stage.clear == GateRoll.Clear.HOLD) {
          stage.lord(meridian.get(), 0, 0, 27, 0);
       } else {
-         stage.lord(meridian.get(), 0, 0, stage.clear == GateRoll.Clear.HUNT ? 40 : 48, 0);
+         stage.lord(meridian.get(), 0, 0, 40, 0);
       }
    }
 

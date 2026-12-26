@@ -369,7 +369,7 @@ final class GateA3Art extends FloorArt {
    /** Under the sand while it hides; out of it as it wakes. */
    private static void rise(FloorMob mob, PoseStack stack, float high, int act, float t, float ticks) {
       if (mob.flag(GateA3Creature.UNDER)) {
-         stack.translate(0, -high, 0);
+         stack.translate(0, -high * (act == FloorMob.REEL ? ramp(t, 0, 11) : 1), 0);
       } else if (act == FloorMob.WAKE && mob.group() == 0 && t < ticks) {
          stack.translate(0, -high * (1 - ramp(t, 0, ticks)), 0);
       }
@@ -421,7 +421,9 @@ final class GateA3Art extends FloorArt {
    private void drift(FloorMob mob, DeepArt.Pose p, PoseStack stack, float age, int act, float t, float walk, float step, float dying) {
       boolean under = mob.flag(GateA3Creature.UNDER);
       float down = under && act != Drift.RISE ? 1 : 0, fill = 1;
-      if (act == FloorMob.WAKE) {
+      if (under && act == FloorMob.REEL) {
+         down = ramp(t, 0, 11);
+      } else if (act == FloorMob.WAKE) {
          down = 1 - ramp(t, 2, 16);
       } else if (act == Drift.DIVE) {
          down = ramp(t, 0, 10);
@@ -458,6 +460,9 @@ final class GateA3Art extends FloorArt {
          case Drift.FLAT -> {
             float f = ramp(t, 0, 5) * (1 - ramp(t, 22, 30));
             p.turn("body", -80 * f, 0, 0).move("body", 0, -15 * U * f, -4 * U * f);
+            if (f > .4F) {
+               p.hide("sand");
+            }
          }
          case FloorMob.REEL -> p.turn("body", -16 * hold(t, 0, 3, 8, 15), 0, 0);
          default -> {
@@ -534,7 +539,7 @@ final class GateA3Art extends FloorArt {
          }
          case Gnomon.LIES -> {
             float f = 1 - ramp(t, 38, 50);
-            p.turn("foot", 88 * f, 0, 0).move("foot", 0, 5 * U * f, 0).turn("plate", 0, 5 * f * sin(age * .8F), 0);
+            p.turn("foot", 98 * f, 0, 0).move("foot", 0, 13 * U * f, 0).turn("plate", 0, 5 * f * sin(age * .8F), 0);
          }
          case FloorMob.REEL -> p.turn("stem", -14 * hold(t, 0, 3, 8, 15), 0, 0);
          default -> {
@@ -584,7 +589,7 @@ final class GateA3Art extends FloorArt {
          // less, and less, and it hangs straight down; only then the legs fold
          swing = 34 * (float)Math.cos((n * 20 + b) / 20 * Math.PI) * (1 - ramp(dying, 0, .75F));
          float fold = ramp(dying, .74F, 1);
-         p.move("body", 0, -40 * U * fold, 0);
+         p.move("body", 0, -40 * U * fold, 0).move("rod", 0, 40 * U * fold, 0);
          for (int k = 0; k < 4; k++) {
             int sx = k % 2 == 0 ? -1 : 1, sz = k < 2 ? 1 : -1;
             p.turn(LEGS[k], -34 * sz * fold, 0, 40 * sx * fold).turn(LEGS[k] + "low", 0, 0, -30 * sx * fold);
