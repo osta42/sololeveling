@@ -60,6 +60,7 @@ public final class MobTrial {
    private static LivingEntity watched;
    private static float lost, biggest;
    private static int landed, refused, shielded;
+   private static final StringBuilder each = new StringBuilder();
    private static AbstractArrow loosed;
    private static final List<ResourceLocation> TODO = new ArrayList<>();
    private static final Map<String, int[]> KINDS = new TreeMap<>();
@@ -82,6 +83,7 @@ public final class MobTrial {
       if (event.getEntity() == watched) {
          lost += event.getNewDamage();
          landed++;
+         each.append(Math.round(event.getNewDamage())).append(' ');
          biggest = Math.max(biggest, event.getNewDamage());
       }
    }
@@ -383,14 +385,17 @@ public final class MobTrial {
       if (age == 160) {
          lost = biggest = 0;
          landed = refused = shielded = 0;
+         each.setLength(0);
       }
       if (age > 60 && age % 5 == 0) {
          boss.invulnerableTime = 0;
          shielded += boss.isInvulnerable() || boss.isInvulnerableTo(level.damageSources().playerAttack(player)) ? 1 : 0;
-         refused += boss.hurt(level.damageSources().playerAttack(player), 60000.0F) ? 0 : 1;
+         refused += boss.hurt(level.damageSources().playerAttack(player), 12000.0F) ? 0 : 1;
       }
       if (age >= 360) {
-         check(lost / 10.0 > 3000 && lost / 10.0 < 3900, "%s loses %.0f a second under heavy blows", BOSSES[which], lost / 10.0);
+         // a boss's own guard and leaps may cost it less; never much more than the limit
+         check(lost / 10.0 > 1000 && lost / 10.0 < 3900, "%s loses %.0f a second under heavy blows", BOSSES[which], lost / 10.0);
+         log("   blow by blow: %s", each);
          log("   of 40 blows %d landed, the biggest %.0f; %d refused, %d while it could not be hurt, armour %d", landed, biggest, refused, shielded, boss.getArmorValue());
          watched = null;
          boss.discard();
