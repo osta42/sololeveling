@@ -1,0 +1,13 @@
+{
+  "gates2.name": "The Stilled Storm",
+  "gates2.lord": "Ysveld, the Drowned Helmsman",
+  "gates2.early": "The spray lifts you, and sets you down outside. He is not ready for you.",
+  "gates2.open": "The breaker lets go. The way to the foot of the wave is open.",
+  "entity.solo_leveling.gs2_stillhand": "Stillhand",
+  "entity.solo_leveling.gs2_spindrift": "Spindrift",
+  "entity.solo_leveling.gs2_leadsman": "Leadsman",
+  "entity.solo_leveling.gs2_bulkhead": "Bulkhead",
+  "entity.solo_leveling.gs2_prow": "The Prow",
+  "entity.solo_leveling.gs2_trawl": "The Trawl",
+  "entity.solo_leveling.gs2_ysveld": "Ysveld, the Drowned Helmsman"
+}
