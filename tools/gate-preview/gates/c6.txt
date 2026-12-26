@@ -1,0 +1,32 @@
+# What the preview cannot find out by itself. Every line is optional; README.md explains them.
+act clapper SNAP 10 16 20
+act clapper DOUBLE 14 30 36
+act cymbalist PLATE 13 21 40
+act cymbalist CLASH 13 19
+act thudder STAMP 13 19
+act thudder ROLL 12 24 30
+act thudder OPEN 20
+act drummer DOWNBEAT 12 19 24
+act drummer SWEEPS 14 20 48 56
+act drummer LEAP 30 45 56
+act drummer STICKS 12 19 32
+act drummer ROLL 14 20 36
+act drummer LOST 30 flag=3 flag=4 flag=5 flag=6
+act drummer OPEN 20 form=2
+prop ring 14 at 6 16
+prop ring_gold 14 at 10
+prop wall 24 at 16
+prop answer 0 at 40
+prop skin 0 1 2 at 18
+prop tassel 0 at 10
+prop drum 0 1 at 18
+prop old 20 8 0 at 18
+prop rattle 0 1 at 5
+prop bulge 0 at 2
+prop plate 2834 at 6
+prop plate -1 at 6
+prop sticks 0 at 10
+prop hall 0 at 20
+view answers 0 14 -14 180 -10 mood=3
+view morning 0 14 -14 180 -10 mood=4
+view toy -40 0 12 130 6
