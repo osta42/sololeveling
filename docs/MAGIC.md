@@ -8,7 +8,8 @@ The direction is the owner's. Everything below is a builder's pick (worked out b
 Each step lands and is tested on its own.
 1. **Staff and spells**, with the Mage (docs/SKILLS.md, checklist O22).
 2. **Armour runes.**
-3. **Holy.**
+3. **Archer rune**, and **holy**, whichever is easier first.
+4. **Rogue and warrior runes**, last.
 
 ## 1. Staff
 - The Silent Gear staff is the only casting weapon for spells. Its materials set the element: Inferno fire, Abyss arcane, Storm lightning and some arcane, Tide frost, Equilibrium all. Off-element spells work at half power (as since sgexpansion 2.7.0).
@@ -17,27 +18,53 @@ Each step lands and is tested on its own.
 - Lantern Focus boosts its element; Void Tome holds one charged spell. Right-click bolt, number keys spells, R the Art.
 - Lightning: Wizards has no lightning spells, so about four original ones.
 
-## 2. Spell runes (instead of robes)
-**Owner, 2026-12-26:** first "i was thinkning we can take the attributes and apply them to certain metals and then with smithing armor pieces can get those attributes", then "so like maybe we can take the attributes and put them into runes and so we can get the paladin and mage stuff with silent gear". So no separate cloth robe set, no spell coating and no holy metal: runes for the sockets Silent Gear pieces already have. The idea is the owner's; the numbers and rules are builder's picks.
+## 2. Job runes (instead of robes)
+**Owner, 2026-12-26:** "so like maybe we can take the attributes and put them into runes and so we can get the paladin and mage stuff with silent gear" (first idea, the same day: the attributes on metals, given to armour by smithing). Asked whether four matching runes should give the set bonuses: "Yes, add them". Archers: "isnt there content for archers too? do the same". Rogue and Warrior gear: "Yes, them too". Numbers: "nah just leave the numbers ra for now ill tune them later dont worry about that" ("ra" read as "raw").
 
-- Five new runes: fire, frost, arcane, lightning, holy.
-- **In armour:** the matching robe's bonuses, spell power (up to about +35% a piece) and the second bonus below; lightning has haste.
-- **At most one spell rune a piece**, whatever its element, so four pieces stop at about +140%. The other sockets stay for normal runes.
-- A spell rune costs the piece about a third of its armour, so the Mage stays glass; holy costs none, for Guardians.
-- **In a staff:** that element's spells work at full power beside the staff's own. A holy rune makes it a healing staff.
-- **Strength from metals:** a rune is made of a rune slate, the Runes mod's matching stones and a branch metal, which sets its tier. Three tiers, the best from Skyforged, Null Matter, Emberheart or Leviathan. Holy has no branch: a fitting existing metal for each tier.
-- **Swapping:** another spell rune at the anvil replaces the old one, which is lost.
-- Second bonuses, as Armory's top robes have them (`config/armory_rpgs/equipment_v3.json`, chest pieces; +35% base spell power a piece):
+So no cloth robe set, no spell coating and no holy metal: runes for the sockets Silent Gear pieces already have. The rest is builder's picks, with the mods' own values and nothing lowered to make up for them.
 
-| Element | Set and second bonus |
-|---|---|
-| Arcane | Astral haste 3%, Tempest crit damage 8% |
-| Fire | Scarlet crit chance 3%, Smouldering haste 3% |
-| Frost | Rimeweave crit chance 3%, Glacier crit damage 8% |
-| Holy | Absolution crit chance 3%, Avatar haste 5% |
+Rules
+- **One job rune a piece** (spell, holy, archer, rogue or warrior). The other sockets stay for normal runes.
+- Two versions of each, one per Armory set; three tiers, the table is the top one, the low ones near the mods' lesser gear.
+- **Set bonuses:** worn armour only, and only the same version: one set of four or two of two. Old Armory pieces do not add their own set bonus on top.
+- **Armour loss:** about a third of the piece for spell runes and the healers' holy ones; none for plate, archer, rogue and warrior.
+- **Made of** a rune slate, a branch metal for the tier (best from Skyforged, Null Matter, Emberheart or Leviathan; for holy a fitting existing metal) and the Runes mod's matching stones, or a fitting ingredient for the archer, rogue and warrior ones.
+- **Swapping:** another job rune at the anvil replaces the old one, which is lost.
+- Our versions get original names in the game; the set names below are for reference only.
+- All magic numbers stand together in one place in the code, so the owner can tune them.
 
-- The Mage's 5,000 to 10,000 is WITH four matching runes.
-- **Sockets today** (sgexpansion `Endgame`): nine runes, 1 socket, 2 from Silent Gear rarity 60, 3 from 100 (iron 20, diamond 70, Skyforged 115), each kind once a piece, five levels at an anvil. A piece stores its runes by id only, so the three tiers need ids of their own or a second component. No code takes a rune out again: swapping is new.
+| Version | Per piece at the top | 2 matching | 4 matching |
+|---|---|---|---|
+| Arcane, Astral | arcane +35%, haste 3% | arcane +10% | improved_arcane_beam |
+| Arcane, Tempest | arcane +35%, crit damage 8% | haste 5% | improved_arcane_barrage |
+| Fire, Scarlet | fire +35%, crit chance 3% | fire +10% | improved_meteor |
+| Fire, Smouldering | fire +35%, haste 3% | crit chance 5% | improved_firestorm |
+| Frost, Glacier | frost +35%, crit damage 8% | frost +10% | improved_frost_shield |
+| Frost, Rimeweave | frost +35%, crit chance 3% | crit damage 10% | improved_ice_lance |
+| Lightning, haste | lightning +35%, haste 3% | our own | improves one of our lightning spells |
+| Lightning, crit | lightning +35%, crit | our own | improves another of them |
+| Holy healer, Avatar | healing +35%, haste 5% | healing +10% | improved_circle_of_healing |
+| Holy healer, Absolution | healing +35%, crit chance 3% | haste 5% | improved_penance |
+| Holy plate, Justicar | healing +1.5, toughness 1 | healing +2 | improved_divine_protection |
+| Holy plate, Lightbringer | healing +1.25, toughness 1, attack damage 3% | attack damage 5% | improved_judgement |
+| Archer, Strider | ranged damage +10%, haste 5% | ranged damage +5% | improved_barrage |
+| Archer, Riftstalker | ranged damage +10%, dodge 4% | ranged haste +5% | improved_spirit_wolf |
+| Rogue, Deathmantle | dodge 5%, attack speed 5%, damage 6% | attack speed 5% | improved_shadow_step |
+| Rogue, Slayer | dodge 5%, attack speed 5%, damage 6% | damage 5% | improved_bear_trap |
+| Warrior, Destroyer | damage 6%, toughness 1, knockback resistance 0.1 | damage 5% | improved_charge |
+| Warrior, Onslaught | damage 6%, toughness 1, attack speed 4% | attack speed 5% | improved_shout |
+
+Deathmantle's own two-piece bonus is movement speed; the owner took walking speed out on 2026-12-24 ("lets remove the player swiftness"), hence attack speed.
+
+In a weapon a rune opens skills, learned once from scrolls, slotted by grade and paid with mana:
+- **Staff:** a spell rune makes that element work at full power beside the staff's own; a holy one makes it a healing staff.
+- **Bow, crossbow:** the archer skills (Barrage, Magic Arrow, Power Shot, Rain of Arrows, Entangling Roots, Spirit Wolf Pack). They count as bow damage: full for a Ranger, 40% for others, never the spells' x2 as well as the bow's x3.
+- **Light blades** (dagger, twinblades, sword, katana, rapier): the rogue skills (Slice & Dice, Shock Powder, Shadowstep, Vanish, Bear Trap, Mutilate).
+- **Heavy weapons** (greatsword, axes, warhammer, mace, glaive): the warrior skills (Shattering Throw, Throw Net, Charge, Demoralizing Shout, Last Stand, Mortal Strike), or holy, not both. Both kinds count as melee in `Jobs.styleFactor`.
+
+To check when built: ranged haste from runes comes on top of the Ranger's 30% and Perception (1.75 times already), so very fast draws must still work; Auto-Fire Hook on Silent Gear bows.
+
+**Sockets today** (sgexpansion `Endgame`): nine runes, 1 socket, 2 from Silent Gear rarity 60, 3 from 100 (iron 20, diamond 70, Skyforged 115), each kind once a piece, five levels at an anvil. A piece stores its runes by id only, so tiers need ids of their own or a second component. No code takes a rune out again: swapping is new.
 
 ## 3. Holy
 - The holy rune is the way in; healing moves from Tide to holy.
@@ -45,12 +72,12 @@ Each step lands and is tested on its own.
 - Guardians already count holy at full strength (`Jobs.styleFactor`), so they become the pack's paladin.
 
 ## Looks
-Wizards, Paladins and Armory are "All Rights Reserved": **never copy their models or textures into our jars.** The mods stay installed; a piece with a spell rune shows the matching robe or Paladin model from there, simpler ones at the low tiers, Armory's at the top. Each player can switch that off and keep the armour's own look.
+Wizards, Paladins, Archers, Rogues and Armory are "All Rights Reserved": **never copy their models or textures into our jars.** The mods stay installed; a piece with a job rune shows the matching model from there, simpler ones at the low tiers, Armory's at the top. Each player can switch that off and keep the armour's own look.
 
 ## Old items
-- Their staffs, wands, books, robes, plate and weapons leave crafting, loot and trades. Owned ones keep working and can be converted into the matching rune. Nothing is deleted from an inventory.
+- The staffs, wands, books, manuals, robes, plate, armour, bows and weapons of those mods leave crafting, loot and trades. Owned ones keep working and can be converted into the matching rune. Nothing is deleted from an inventory.
 - Quests that ask for wands, runes or the binding table are mended (`pack/config/ftbquests`, jobs chapter).
-- Jewelry, Relics, Archers and Rogues gear and the skill trees stay.
+- Jewelry, Relics, quivers and the skill trees stay.
 
 ## What the installed mods allow (read from their files 2026-12-26, not yet seen in a game)
 - **A staff can hold its own spells: yes.** Spell Engine 1.10.9 keeps an item's spells in a data component on the stack (`SpellDataComponents.SPELL_CONTAINER`: access, pool, slot, most spells, list of ids), with public `addSpell` and `removeSpell`. The main hand is one of the places it collects spells from.

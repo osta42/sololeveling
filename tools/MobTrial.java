@@ -291,7 +291,7 @@ public final class MobTrial {
             full = r[1];
          } else if (turn == 1) {
             check(r[1] > full * 1.12, "Power counts on a full draw: average %.0f, without it %.0f", r[1], full);
-            check(r[0] >= 900 && r[2] <= 2100, "the owner's setup does 1,000 to 2,000 a full draw: %.0f to %.0f", r[0], r[2]);
+            check(r[1] >= 1000 && r[1] <= 2000, "the owner's setup does 1,000 to 2,000 a full draw on average: %.0f (%.0f to %.0f with crits)", r[1], r[0], r[2]);
             full = r[1];
          } else if (turn == 3) {
             check(r[1] < full, "a quick shot with Power 10 is weaker than a full draw: %.0f", r[1]);
