@@ -228,3 +228,13 @@ Waits on the owner's word: the install. For later, not in this update: half pay 
 - [ ] **O20. Ranger buff** (owner, 2026-12-26: "the other classes need to be mega buffed. starting with archer", "1-2k per hit" with a Skyforged bow, Power 10 and 100 Perception). Built in 2.76.0, compiled only: x3 bow damage, Power fixed, arrows build the combo, full draws break posture, critical damage from Perception, Quarry Mark to 50%, 30% faster draw. Numbers and choices: `docs/SKILLS.md`, "Ranger". The other classes are still to come.
 - [ ] **O21. Bosses may lose 3,500 a second** (owner, 2026-12-26: "the boss damage limit per second needs to go to 3.5k"). Built in 2.76.0 for the Citadel's six and the descent's two, compiled only (`docs/GEAR.md`). Open for the owner: more boss health? And the seven Cataclysm bosses outside the Citadel, still at 12 to 20 a second? The seven Cataclysm bosses outside the Citadel have the same limit since the owner's "Yes, raise them too" (2026-12-26); their mod's own 12 to 25 is lifted in `pack/config/cataclysm-common.toml`, which must be installed with the jar.
 - [ ] **O23. One magic system under Silent Gear** (owner, 2026-12-26): staff and spells first, then spell runes for armour (the owner's idea, instead of robes) with set bonuses, then archer and holy, then rogue and warrior. Numbers raw, the owner tunes them later. Direction the owner's, details builder's picks: `docs/MAGIC.md`. Not an install yes.
+
+## Q. The 48 gates (owner, 2026-12-26: "overhaul gates like we did with the floors"; "maybe 8 gates per rank")
+Rules and all choices: `docs/gates/README.md`. How to build one: `docs/gates/BUILDING.md`. Pictures: `docs/shots/gates/worlds/`. Branch `claude/gate-worlds`.
+- [x] **Q1. The rulebook:** 48 places, eight a rank, 38 new Lords and 10 of the pack, how a gate scales. Defaults are Claude's, for the owner to change.
+- [x] **Q2. Eight drawn:** b1, b2, a1, a2, a3, s1, s2, s3.
+- [~] **Q3. The shared base:** written and compiled 2026-12-26, never run (test T35).
+- [ ] **Q4. Batch 1 planned**, one session for each of the eight.
+- [ ] **Q5. Batch 1 built.**
+- [ ] **Q6. The owner looks at batch 1**, before the other 40.
+- [ ] **Q7. Batches 2 to 6:** e1 to e8, d1 to d8, c1 to c8, then b3 to b8, a4 to a8 and s4 to s8 in two batches.

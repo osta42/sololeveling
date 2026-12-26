@@ -1,0 +1,61 @@
+# Building a gate
+
+For a session that builds one of the 48 gates. Read first: `README.md` here (the rules), the gate's own plan, `docs/floors/BUILDING.md` (canvas, shapes, creatures, props: all of it holds for gates), `docs/MOB-BUILD.md` (the combat). `GateSample.java` is the smallest whole gate, `client/GateSampleArt.java` its art.
+
+**State, 2026-12-26: the base compiles. It has not been run in a game.**
+
+## Files of a gate (for b1)
+| File | What |
+|---|---|
+| `src/main/java/com/sololeveling/GateB1.java`, `GateB1*.java` | the gate, its creatures, its Lord |
+| `src/main/java/com/sololeveling/client/GateB1Art.java` | how its shapes move, its fog, light and sky |
+| `src/main/resources/assets/gateb1/lang/en_us.json`, `sounds/`, `sounds.json` | words and sounds |
+
+They stand beside the floors' classes and not in packages of their own, because the floor code they use is private to its package. A gate is found by its id: with the class there, it is in the game; nothing is to be registered elsewhere. Touch no other file. If the base lacks something, write it down for the lead instead of changing it.
+
+Words needed: `gateb1.name`, `gateb1.lord`, `entity.solo_leveling.gb1_<name>` for each creature.
+
+## `GatePlan`
+`super("b1", 0xE8A83A)`: id and colour (its name, its rift). As for a floor: `room`, `entry`, `heart`, `shape`, `shapes`, `views`, `register`, `attributes`, `enemies`, `fallBelow`, `fallCost`, `safe`, `sight`. Besides:
+
+| Method | What |
+|---|---|
+| `build(canvas, arrangement)` | the blocks, for arrangement 0 and 1. `room`, `entry`, `heart` and `chest` are the same for both. **Leave the way to the Lord open here**: close it in `begin`, or the walking check fails |
+| `areas()` | how many groups stand before the Lord: groups 1 to this |
+| `begin(stage)` | things and creatures. In a hold only the things |
+| `opened(stage)` | purge: all groups are down, open the way |
+| `lord(stage)` | raise the Lord: `stage.lord(TYPE.get(), x, y, z, yaw)`, or `stage.lord("mod:boss", ...)` for one of the pack |
+| `wave(stage, wave, waves)` | hold: its creatures, in `stage.waveGroup()`, then `rouse()` them |
+| `anchor(arrangement)` | hold: the block defended. The plan draws the thing itself |
+| `turned(stage, phase)` | the Lord has begun this phase |
+| `ending(stage, t)`, `endingTicks()` | the end of the place, tick by tick; 200 ticks unless you say so |
+| `chest()` | where the chest rises. Needs a floor after the ending |
+| `lordReach()` | purge: how near the heart hunters come before the Lord rises |
+| `stone()`, `leak()` | the ring in the world: its blocks, and the particles that drift out |
+| `ambushes()` | hunt: false if the Lord finds hunters its own way |
+
+Creature types: `FloorMob.type("gb1", "drone", Drone::new, wide, high)`. Shapes are called `gb1/name`.
+
+The base does by itself: the entrance panel, the seal, death and the wipe, the twists, the bar, the hunt's ambush, the hold's anchor and wave clock, XP, chest, exit. During the ending nothing can hurt a hunter, the gate's creatures are gone and `stage.won` is true.
+
+## `GateStage`
+All of `FloorStage`, and: `clear`, `twist`, `red`, `arrangement`, `party`; `count(n)` (n for one hunter, a third more for each other); `elites(n)` (doubled by the twist); `most()` and `awake()` (never more than `most()` awake: 6 for one hunter); `pack("mod:creature", ...)` for one of the pack, **null when its mod is missing: always have something of ours to take its place**; `lord()`; `find(hunter)` for the hidden thing.
+
+Monster levels are set by the base: the land's level, 6 more for the Lord. A Lord has 60% more health for each hunter after the first. Whatever falls out of the place is put back.
+
+## `GateLord`
+A `FloorMob` with a bar and phases that no blow can skip. `strike(level, act)` is one tick of an attack (acts from `FIRST` = 10; 99 is taken), `turning(level, phase)` one tick of the turn to a new phase, during which nothing hurts it. `form()` is the phase, for the art as well. Numbers: `GateLord.lord(Rank.B, damage, speed).build()`. Health by rank, in ordinary monsters of its level: 10, 14, 22, 32, 45, 60. **These are guesses until played.**
+
+## Art and sky
+`GateB1Art extends FloorArt`: `pose` for creatures and for things, `fog`, `fogNear`, `fogFar`, `light`. A gate also has `sky(GateSky)`: `dome` (colours from straight down to straight up; of five the third is the horizon), `disc` (sun, moon, black sun), `stars`, `bank` (clouds, far hills), from the farthest to the nearest. Make `fog()` the colour of the horizon. There is no daylight in the gates' dimension: an open gate gets its brightness from `light`.
+
+## Checks
+- `bash tools/floor-compile.sh`, never gradle by hand: other sessions compile here too.
+- The self-test looks at both arrangements of every gate (`FloorCheck`): same blocks twice, inside the room, block limit of the rank, a way to heart and anchor, a floor under the chest, creatures not in walls.
+- `/system gateplace <player> b1 [clear twist arrangement red]` puts its stone before you. Clear 0 purge, 1 hunt, 2 hold; twist 0 none to 5.
+- No game, no self-test and no picture run without the lead's word (`docs/TEST-QUEUE.md`).
+
+## How it is saved
+`GateRoll.Roll.pack()`: bits 0 to 10 as before, bits 11 to 16 the gate's number (e1 = 1 to s8 = 48, 0 = one of the four old environments), bit 17 the arrangement. Gates found before this version read as 0 and stay what they were. A saved gate whose class is missing falls back to its old environment. **Never change a gate's id.**
+
+A new gate takes none of the places of the seven nearest gates of its rank. A rank with fewer than four gates of its own still rolls the old environments too (1 built: 1 in 4 is new; 2: half; 3: three in four).

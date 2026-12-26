@@ -138,6 +138,8 @@ Rank limits the roll (E is always a purge with no twist); pairs that make no sen
 **Not decided:** the spoils (waiting for the final mod list), rarity by rank.
 
 ### Sealed gates as built (branch `claude/sealed-gates-f48349`, 2026-12-18)
+
+**2026-12-26: the four environments are being replaced by 48 places, eight for each rank: `docs/gates/README.md`.** The rules on this page (entry, seal, death, wipe, ban, tally, spoils) stay.
 The owner decided on 2026-12-18 to build the sealed gates now **beside** the timed rift (`Gates.java` is untouched and keeps its `gate.` keys; sealed gates use `sgate.`). Quiz answers the same day, all the recommended choice:
 - **Gate sites by land level:** a gate stone is placed in newly generated overworld chunks; its rank is the hunter rank of the land's level (`Rank.of(Rings.zoneLevel(distance))`), higher ranks rarer; none in the fog or within 200 blocks of it. Found like raids: a System message with the coordinates when a hunter comes within 40 blocks (plus a warning when it is above their rank).
 - **Clears: purge, hunt, hold** (descent and hoard later).

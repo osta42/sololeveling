@@ -64,6 +64,8 @@ public class BossConcept {
    double[] ambient = {.02, .02, .03}, fog = {.01, .01, .02}, sky = {0, 0, 0};
    double fogDepth = 70, exposure = 1, gloss = .12;
    boolean stars;
+   /** An open sky: its colour in a direction, or null for the plain one. */
+   java.util.function.UnaryOperator<double[]> heaven;
    double[] eye, look;
    double fov = 50;
 
@@ -391,7 +393,8 @@ public class BossConcept {
       boolean hit = trace(px, py, pz, dx, dy, dz, 400, false, h);
       double far = hit ? h.t : 400, r = 0, g = 0, b = 0;
       if (!hit) {
-         r = sky[0]; g = sky[1]; b = sky[2];
+         double[] up = heaven == null ? sky : heaven.apply(new double[] {dx, dy, dz});
+         r = up[0]; g = up[1]; b = up[2];
          if (stars) {
             double glow = Math.pow(Math.max(0, -dy + .15), 2) * 1.4;
             r += .13 * glow; g += .035 * glow; b += .3 * glow;
@@ -448,7 +451,7 @@ public class BossConcept {
          }
       }
       double keep = Math.exp(-Math.min(far, 200) / fogDepth);
-      if (hit || !stars) { r = r * keep + fog[0] * (1 - keep); g = g * keep + fog[1] * (1 - keep); b = b * keep + fog[2] * (1 - keep); }
+      if (hit || !stars && heaven == null) { r = r * keep + fog[0] * (1 - keep); g = g * keep + fog[1] * (1 - keep); b = b * keep + fog[2] * (1 - keep); }
       if (depth == 0) for (Light l : lights) {
          if (!l.beam) continue;
          int steps = 8;
