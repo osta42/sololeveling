@@ -110,6 +110,12 @@ final class Floor06Art extends FloorArt {
          wheel(p, state, since);
          return;
       }
+      if (shape.equals("disc")) {
+         // a thrown wheel: its state is how steeply it flies
+         float far = since * Turncock.FLIES;
+         p.move("disc", 0, far * (state - 1000) / 200.0F, far).turn("disc", 7, since * 49, 0);
+         return;
+      }
       if (!shape.equals("hall")) {
          return;
       }
@@ -281,7 +287,7 @@ final class Floor06Art extends FloorArt {
       // a jolt passes; staggered, which lasts longer, it hangs there
       float reel = act == FloorMob.REEL ? (float)Math.exp(-t / 9) * (1 - ramp(t, 8, 14)) + 0.32F * ramp(t, 14, 20) : 0;
       switch (shape) {
-         case "spigot" -> spigot(mob, p, partial, age, act, t, w, up, reel, dying);
+         case "spigot" -> spigot(mob, p, partial, age, act, t, w, up, reel, walk, dying);
          case "turncock" -> turncock(mob, p, partial, age, act, t, w, up, reel, walk, step, dying);
          case "bellows" -> bellows(mob, p, partial, age, act, t, w, up, reel, walk, step, dying);
          case "governor" -> governor(mob, p, partial, age, act, t, w, up, reel, walk, dying);
@@ -311,8 +317,8 @@ final class Floor06Art extends FloorArt {
 
    // ---------------------------------------------------------------- the Spigot
 
-   private static void spigot(FloorMob mob, DeepArt.Pose p, float partial, float age, int act, float t, float w, float up, float reel, float dying) {
-      float s = since(partial), beat = period(), open = open(mob, partial) * up;
+   private static void spigot(FloorMob mob, DeepArt.Pose p, float partial, float age, int act, float t, float w, float up, float reel, float walk, float dying) {
+      float s = since(partial), beat = period(), open = open(mob, partial) * up, run = 0;
       boolean air = !mob.onGround() && dying == 0;
       // it gathers itself just before the lub, and gives when it lands
       float crouch = 0.85F * (1 - up), reach = air ? 1 : 0, spin = age * 0.8F * up, nose = 0, swell = 1 + 0.015F * sin(age * 0.13F), pitch = 0, roll = 0, tall = 1;
@@ -333,6 +339,26 @@ final class Floor06Art extends FloorArt {
          crouch += 0.35F * draw + 0.3F * kick;
          swell += 0.1F * draw - 0.09F * kick + 0.012F * draw * sin(t * 2.6F);
          spin += 200 * ramp(t, 0, w);
+      } else if (act == Spigot.JET) {
+         // it plants its feet, swells, then leans against its own jet for as long as that lasts
+         float draw = ramp(t, 0, w * 0.7F), blow = hold(t, w - 1, w + 1, w + Spigot.SWEEP - 1, w + Spigot.SWEEP + 7), end = 1 - ramp(t, w - 1, w + 2);
+         nose = -30 * draw * end - 13 * blow;
+         pitch = 8 * draw * end - 13 * blow + 2 * blow * sin(t * 3.4F);
+         roll = 3 * blow * sin(t * 2.6F);
+         crouch += 0.55F * draw * (1 - ramp(t, w + Spigot.SWEEP, w + Spigot.SWEEP + 8));
+         swell += 0.15F * draw * end - 0.1F * blow * ramp(t, w, w + Spigot.SWEEP);
+         spin += 420 * ramp(t, 0, w + Spigot.SWEEP);
+         open = Math.max(open, blow);
+      } else if (act == Spigot.SCUTTLE) {
+         // low and quick on all three, hat whirling
+         run = ramp(t, 0, 4) * Math.max(0.35F, walk);
+         crouch = 0.5F * ramp(t, 0, 4);
+         reach = 0;
+         pitch = 11 * run + 3 * sin(t * 2.2F);
+         roll = 7 * run * sin(t * 1.5F);
+         nose = 16 * run;
+         spin += 31 * t;
+         p.move("root", 0, 0.05F * run * Math.abs(sin(t * 1.5F)), 0);
       } else if (act == Spigot.BURST) {
          float grow = ramp(t, 0, w), late = t / w;
          crouch += 0.9F * ramp(t, 0, 7);
@@ -379,6 +405,9 @@ final class Floor06Art extends FloorArt {
          float bend = -38 * crouch + 26 * reach;
          tip(p, "leg" + i, a, bend);
          tip(p, "shin" + i, a, 34 * crouch - 6 * reach);
+         if (run > 0) {
+            p.turn("leg" + i, 34 * run * sin(t * 1.5F + i * 2.1F), 0, 0).turn("shin" + i, -20 * run * Math.max(0, Mth.cos(t * 1.5F + i * 2.1F)), 0, 0);
+         }
       }
       p.turn("tap", nose, 0, 0).turn("wheel", 0, spin, 0);
       valves(p, open, 3, 3, 0.07F);
@@ -452,6 +481,29 @@ final class Floor06Art extends FloorArt {
          key = Mth.lerp(on, key, 3);
          tap = 0.03F * on * Math.abs(heave);
          spin = 150 * Mth.floor(t / 7) * on + 150 * ramp(t % 7, 0, 4) * on;
+      } else if (act == Turncock.HURL) {
+         // over the shoulder to its own tank, a wrench, the arm swung wide behind, and the whole body lets it go
+         float tear = w * 0.4F, grab = ramp(t, 0, tear * 0.7F) * (1 - ramp(t, tear, tear + 5)), pull = hold(t, tear * 0.6F, tear * 0.85F, tear - 1, tear + 2);
+         float wind = ramp(t, tear, w - 4), let = ramp(t, w - 3, w + 1), rest = ramp(t, w + 6, w + 16), on = wind * (1 - rest);
+         armL += -158 * grab + 12 * pull + (14 - 24 * let) * on;
+         outL += -16 * grab + (84 - 14 * let) * on;
+         foreL += -62 * grab - 14 * pull + (-26 * (1 - let) + 8 * let) * on;
+         twist = 14 * grab + (62 * wind - 118 * let) * (1 - rest);
+         bend += 13 * grab - 10 * pull + (-5 * wind + 19 * let) * (1 - rest);
+         armR += -14 * on;
+         fwd = (-0.12F * wind + 0.26F * let) * (1 - rest);
+         down += 0.1F * on;
+         look = -twist * 0.75F;
+         nod += -8 * pull;
+         tap = 0;
+      }
+      // the wheel is on its tank, or in its hand between the wrench and the throw
+      boolean bare = mob.flag(Floor06Machines.GAPING), carried = act == Turncock.HURL && t >= w * 0.4F && t < w && dying == 0;
+      if (bare || carried) {
+         p.hide("spare");
+      }
+      if (!carried) {
+         p.hide("held");
       }
       if (reel > 0) {
          bend -= 38 * reel;
@@ -527,7 +579,7 @@ final class Floor06Art extends FloorArt {
 
    private static void bellows(FloorMob mob, DeepArt.Pose p, float partial, float age, int act, float t, float w, float up, float reel, float walk, float step, float dying) {
       // it breathes with the pumps: thin on the lub, wide on the dub; asleep hardly at all
-      float air = -lean(partial) * (0.1F + 0.3F * up) - 0.45F * (1 - up), jaw = 0, mouth = 1, droop = 9 * (1 - up), pitch = 0, rise = -0.17F * (1 - up), fwd = 0, shake = 0, sway = 2.4F * sin(step) * walk;
+      float air = -lean(partial) * (0.1F + 0.3F * up) - 0.45F * (1 - up), jaw = 0, mouth = 1, droop = 9 * (1 - up), pitch = 0, rise = -0.17F * (1 - up), fwd = 0, shake = 0, tuck = 0, sway = 2.4F * sin(step) * walk;
       if (act == FloorMob.WAKE) {
          air = -0.45F + 1.5F * hold(t, 4, 20, 22, 30);
          shake = 0.5F * hold(t, 6, 10, 18, 26);
@@ -545,6 +597,27 @@ final class Floor06Art extends FloorArt {
          fwd = (-0.16F * wide + 0.62F * shut) * (1 - rest);
          pitch = (-5 * wide + 11 * shut) * (1 - rest);
          rise += 0.07F * wide * (1 - shut);
+      } else if (act == Bellows.GULP) {
+         // the throat gapes and drags the air in; it snaps shut and chews; then everything comes out at once
+         float beat = Math.clamp(period(), 20, 40), go = w + beat;
+         float in = ramp(t, 0, w - 2), snap = ramp(t, w - 1, w + 1), out = ramp(t, go - 1, go + 1.5F), rest = ramp(t, go + 5, go + 14), full = snap * (1 - out);
+         air = Mth.lerp(rest, Mth.lerp(ramp(t, 0, 5), air, 0) + 1.35F * in - 2.2F * out + 0.16F * full * sin(t * 1.3F), air);
+         mouth = 1 + 0.42F * in * (1 - snap) - 0.16F * full + 0.5F * hold(t, go - 1, go + 1, go + 3, go + 10);
+         droop = -10 * in * (1 - snap) + full * (-14 + 6 * sin(t * 1.3F));
+         pitch = 6 * in * (1 - snap) - 10 * full + 12 * out * (1 - rest);
+         fwd = 0.16F * in * (1 - snap) - 0.12F * full - 0.32F * hold(t, go - 1, go + 1, go + 3, go + 11);
+         shake = 0.9F * in * (1 - snap) + 0.5F * full;
+         sway = 3.5F * full * sin(t * 0.65F);
+      } else if (act == Bellows.LEAP) {
+         float in = ramp(t, 0, w - 2), off = ramp(t, w - 1, w + 2), land = w + Bellows.FLIGHT, down = ramp(t, land - 1, land + 1), rest = ramp(t, land + 6, land + 16), fly = off * (1 - down);
+         air = Mth.lerp(rest, 1.3F * in - 2.1F * off + 1.5F * ramp(t, w + 6, land - 2) - 1.5F * down, air);
+         rise += (-0.36F * in * (1 - off) - 0.42F * down) * (1 - rest);
+         tuck = fly;
+         pitch = -7 * in * (1 - off) - 17 * hold(t, w - 1, w + 2, w + 7, w + 14) + 13 * hold(t, w + 9, w + 16, land, land + 8);
+         droop = 14 * in * (1 - off) + 30 * hold(t, w - 1, w + 1, w + 6, w + 12) + 18 * down * (1 - rest);
+         mouth = 1 + 0.3F * hold(t, w - 1, w + 1, w + 4, w + 10);
+         shake = 0.7F * in * (1 - off);
+         jaw = 8 * down * (1 - rest);
       } else if (act == Bellows.CHOKE) {
          // it has swallowed its own breath
          float cough = hold(t % 14, 0, 2, 3, 9), end = ramp(t, 50, 60);
@@ -599,7 +672,9 @@ final class Floor06Art extends FloorArt {
             String leg = "leg" + side + (f < 0 ? "B" : "F");
             float go = sin(step + (k == f ? 0 : Mth.PI)) * walk, lift = Math.max(0, Mth.cos(step + (k == f ? 0 : Mth.PI))) * walk;
             // the hips go down with the body: the knees go out before and behind
-            float bend = Math.min(70, squat * 105);
+            float bend = Math.min(70, squat * 105 + 38 * tuck);
+            go *= 1 - tuck;
+            lift *= 1 - tuck;
             p.turn(leg, -f * bend - 20 * go - 12 * lift * f, -k * jaw, 0).turn(leg + "s", f * bend * 1.35F + 17 * go + 9 * lift * f, 0, 0).move(leg, -k * Math.clamp(spread, -0.12F, 0.12F), 0.05F * lift, 0);
          }
       }
@@ -607,7 +682,7 @@ final class Floor06Art extends FloorArt {
       if (up < 0.4F || dying > 0.5F) {
          p.mode("glow", 1).mode("body", 1);
       } else {
-         float flare = act == Bellows.BLAST ? 1 + 0.5F * ramp(t, 0, w) * (1 - ramp(t, w, w + 5)) : 1 + 0.06F * sin(age * 0.2F);
+         float flare = act == Bellows.BLAST || act == Bellows.GULP ? 1 + 0.5F * ramp(t, 0, w) * (1 - ramp(t, w, w + 5)) : 1 + 0.06F * sin(age * 0.2F);
          p.size("glow", flare, flare, 1);
       }
       for (int k = -1; k <= 1; k += 2) {
@@ -628,6 +703,10 @@ final class Floor06Art extends FloorArt {
       float spin = 120 * turns(partial), out = 46 + 7 * step + 3 * hold(s, 0, 3, 4, 14), crown = 0, longer = 1 + 0.03F * step, lean = 0, tilt = 0, bob = 0.03F * sin(age * 0.11F) * up, press = 0, beat = 1;
       float reach = (float)Governor.reach(step) - 0.55F;
       float[] one = null;
+      // the less is left of it, the faster it runs: its arms fly wider and the mast shivers
+      float haste = act == FloorMob.SLEEP || act == FloorMob.WAKE || dying > 0 ? 0 : 1 - Math.clamp(mob.getHealth() / mob.getMaxHealth(), 0, 1);
+      out += 8 * haste;
+      tilt += 1.3F * haste * sin(age * 1.9F);
       if (act == FloorMob.WAKE) {
          out += 34 * hold(t, 4, 18, 22, 34);
          spin += 120 * ramp(t, 0, 34);
@@ -639,8 +718,17 @@ final class Floor06Art extends FloorArt {
          crown = (0.25F * lift - 2.5F * fall) * (1 - rest);
          longer = Mth.lerp(fall * (1 - rest), longer, (reach - 0.34F) / 3.0F);
          spin += 960 * ramp(t, w * 0.1F, w + 14);
-         tilt = 1.5F * on * sin(t * 1.9F);
+         tilt += 1.5F * on * sin(t * 1.9F);
          beat = 1 + 0.2F * lift * (1 - rest);
+      } else if (act == Governor.FLY) {
+         // the rods draw in with a rattle, level at a hunter's chest; then they shoot out, turning, and come home
+         int flight = Governor.flight(period());
+         float draw = ramp(t, 0, w * 0.6F), fall = ramp(t, w * 0.35F, w - 3), rest = ramp(t, w + flight, w + flight + 10), away = Math.clamp(t - w, 0, flight);
+         out = Mth.lerp(draw * (1 - rest), out, 90);
+         crown = -2.5F * fall * (1 - rest);
+         longer = Mth.lerp(draw * (1 - rest), longer, ((float)Governor.out(away, flight) - 0.34F) / 3.0F);
+         tilt += 2.4F * draw * (1 - ramp(t, w, w + 3)) * sin(t * 2.3F) + 3 * hold(t, w - 1, w + 1, w + 3, w + 9);
+         beat = 1 + 0.25F * draw * (1 - rest);
       } else if (act == Governor.DROP) {
          float fold = ramp(t, 0, w * 0.55F), slam = ramp(t, w - 2, w + 0.5F), stuck = w + Math.max(24, period()), rest = ramp(t, stuck - 8, stuck);
          out = Mth.lerp(fold * (1 - rest), out, 5 + 9 * slam);

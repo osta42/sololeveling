@@ -90,7 +90,8 @@ public final class Floor06Pump {
       return LIGHT[this.step];
    }
 
-   private long in() {
+   /** Ticks since the last lub. */
+   long in() {
       return Math.floorMod(this.now() - this.began, (long)this.period());
    }
 
@@ -106,6 +107,17 @@ public final class Floor06Pump {
    /** Whether a wind-up of this many ticks begun now ends on a lub. */
    boolean fits(int ticks) {
       return Math.floorMod(this.in() + ticks, (long)this.period()) == 0;
+   }
+
+   /** How much of this beat is over, from 0 at its lub. */
+   float part() {
+      return (float)this.in() / this.period();
+   }
+
+   /** Ticks since the last stroke of either kind. */
+   long stroke() {
+      long in = this.in();
+      return in >= DUB[this.step] ? in - DUB[this.step] : in;
    }
 
    /** Valves stand open. */

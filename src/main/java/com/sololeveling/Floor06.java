@@ -674,7 +674,7 @@ public final class Floor06 extends FloorPlan {
 
    @Override
    public List<String> shapes() {
-      return List.of("hall", "spigot", "turncock", "bellows", "governor", "wheel");
+      return List.of("hall", "spigot", "turncock", "bellows", "governor", "wheel", "disc");
    }
 
    @Override
@@ -686,6 +686,7 @@ public final class Floor06 extends FloorPlan {
          case "bellows" -> Floor06Shapes.bellows(s);
          case "governor" -> Floor06Shapes.governor(s);
          case "wheel" -> Floor06Shapes.wheel(s);
+         case "disc" -> Floor06Shapes.disc(s);
          default -> {
          }
       }
@@ -726,7 +727,11 @@ public final class Floor06 extends FloorPlan {
          new View("bellows-draw", 0, 0.5, 14, 180, 0, 21, "bellows", a), new View("bellows-blast", 0, 0.5, 14, 180, 0, 27, "bellows", a),
          new View("bellows-clap", 0, 0.5, 14, 180, 0, 20, "bellows", a + 1), new View("governor-round", 0, 3.5, -22, 180, -4, 19, "governor", a),
          new View("governor-round-blow", 0, 3.5, -22, 180, -4, 27, "governor", a), new View("governor-drop", 0, 3.5, -22, 180, -4, 20, "governor", a + 1),
-         new View("governor-open", 0, 3.5, -22, 180, -4, 26, "governor", a + 2));
+         new View("governor-open", 0, 3.5, -22, 180, -4, 26, "governor", a + 2),
+         new View("spigot-jet", 0, 0.5, 14, 180, 8, 32, "spigot", a + 2), new View("spigot-scuttle", 0, 0.5, 14, 180, 8, 10, "spigot", a + 3),
+         new View("turncock-tear", 0, 0.5, 14, 180, 4, 10, "turncock", a + 3), new View("turncock-throw", 0, 0.5, 14, 180, 4, 25, "turncock", a + 3),
+         new View("bellows-gulp", 0, 0.5, 14, 180, 0, 21, "bellows", a + 3), new View("bellows-leap", 0, 0.5, 14, 180, 0, 20, "bellows", a + 4),
+         new View("governor-fly", 0, 3.5, -20, 180, -4, 36, "governor", a + 3));
    }
 
    // ---------------------------------------------------------------- the fight
