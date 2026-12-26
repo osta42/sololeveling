@@ -34,4 +34,7 @@ while :; do
 done
 case "$*" in *Client*) powershell -NoProfile -ExecutionPolicy Bypass -File "$here/move-window.ps1" -Seconds 900 >/dev/null 2>&1 & mover=$! ;; esac
 gradle="$(ls -d "$HOME"/.gradle/wrapper/dists/gradle-9.2.1-bin/*/gradle-9.2.1/bin/gradle | head -1)"
-"$gradle" --offline "$@"
+# a game that stands still must not hold its slot for hours, as two did on 2026-12-26: LIMIT=3h for a run that needs longer
+timeout "${LIMIT:-60m}" "$gradle" --offline "$@"
+code=$?; [ $code -eq 124 ] && echo "FAIL the game was still running after ${LIMIT:-60m} and was closed"
+exit $code
