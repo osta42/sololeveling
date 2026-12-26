@@ -290,3 +290,32 @@ The way through the court is 4 wide and free of them, so nobody must walk throug
 11. **Yellow warnings instead of orange,** since the room itself is red. Only on this floor.
 12. **No lava, no molten metal, no gold.** Kept for floor 16.
 13. **The tunnel has no monsters.** It is a way round the fires for who wants one, and the floor's quietest place.
+
+## 12. Mob overhaul (2026-12-25)
+Compiled only: not tried in the game, no pictures taken. Every choice is Claude's default, for the owner to change. Numbers are ticks (20 a second) and shares of the creature's usual blow. Where this differs from section 6, this counts.
+
+**All four.** Old pushes use the shared throw-back; fans (Stoke, Sift, Breath) throw too. Between attacks Clinkers, Rakers and Palls go sideways round their hunter with their face to them, back off if too near, and turn about before a wall or a stair.
+
+| Creature | New | Warning | What it does | Answer |
+|---|---|---|---|---|
+| Clinker | **Bursts when it dies**, if a hunter is within 5 | 16, swells, flickers yellow, a rising tick, yellow ring | 0.8 in 2.7 blocks, and Burn | Step away from what you have killed |
+| Clinker | **Bounces off walls** | the Roll's own 16; the lane is drawn round the corners too | The Roll springs off up to two walls, seven blocks more each time, 0.5 after the first. It can hit again after each wall. With bricks between, it looks for a way round off a wall | Leave the whole drawn way; or parry, as before |
+| Raker | **Embers** | 22 and the flight (6 to 11); yellow rings from tick 10 | Rakes them together at its feet and flings five over 108 degrees, up to 12 away: 0.55 in 1.5 blocks each, and Burn | Stand between two rings, or behind bricks |
+| Raker | **Vault** | 10, crouches | When you are on its side of a living lane and close, it goes over the lane on its own rake: the fire lies between you again. No damage | Follow behind the fire. If the lane burns under it, it lands glowing |
+| Pall | **Wrap** | 18, opens like a cloak, a yellow lane | 0.5 and Rot, 3.8 far; holds you 36 ticks (0.15 every 12, Rot again), then lets you out 4 blocks off | Parry before it closes; a friend's hit cuts you out |
+| Pall | **Drifts to whoever is alone** | - | After every attack it picks the hunter farthest from their friends | Stay together |
+| The Tally | **Names you** | 30, holds a tag up to its light; a ring closes round you | 0.5, up to 28 away; for 6 s every creature's blow costs you a fifth more. A small ring hangs over your head | Parry: the tag goes back, its arm scatters and it glows for 3 s. Or put bricks between |
+| The Tally | **Smoke** | 24, a yellow ring where it will stand | Folds into smoke and comes up 3.4 blocks behind you: 0.6 in 2.3 blocks | Leave the ring, then strike |
+
+**Choices**
+1. **Heavy blows lowered,** since the base numbers rose: Sleeve 1.4 to 1.3, Breath 1.8 to 1.5, Total 2.6 to 1.6. Nothing here is above 1.6.
+2. **The Wrap keeps the fire's rule.** It never begins on ground that is about to burn, and lets go when the hush there has 16 ticks left. A Pall that glows is baked stiff and cannot wrap; one that is heated while holding lets go.
+3. **A Pall that loses its hunter hangs in rags for 30 ticks,** and blows count in full, as after a parried Hem.
+4. **Count is shared out:** in a party every second tag falls where somebody else stands.
+5. **The Tally does not kick backward** while it reads or during Breath: its back is the right place then.
+6. **The Tally keeps to its court** when it steps through smoke, never onto the stairs or the hearth. Below half it does so more often (160 instead of 260 ticks).
+7. **The number ends with the Tally.** One hunter is not named again while they still carry it.
+8. **A Raker vaults only where there is room** on the far kerb, and not over the Heap.
+9. A Clinker that dies with nobody near falls apart as before.
+
+**To look at first when playing:** whether the Clinker follows its drawn way round corners; whether the Raker lands on the far kerb and its rake looks right in the air; whether the held hunter sits inside the Pall's cloth; whether the Tally's folding into smoke is hidden enough.

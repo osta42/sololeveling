@@ -234,7 +234,7 @@ final class Floor14Art extends FloorArt {
 
    static void creature(DeepArt.Pose p, String shape, float age, int act, float t, float walk, float step, float dying, boolean hot, boolean half) {
       switch (shape) {
-         case "clinker" -> clinker(p, age, act, t, walk, step, dying, hot);
+         case "clinker" -> clinker(p, age, act, t, walk, step, dying, hot, half);
          case "raker" -> raker(p, age, act, t, walk, step, dying, hot);
          case "pall", "pallhot" -> pall(p, age, act, t, walk, step, dying, hot);
          case "tally" -> tally(p, age, act, t, walk, step, dying, hot, half);
@@ -243,7 +243,7 @@ final class Floor14Art extends FloorArt {
       }
    }
 
-   private static void clinker(DeepArt.Pose p, float age, int act, float t, float walk, float step, float dying, boolean hot) {
+   private static void clinker(DeepArt.Pose p, float age, int act, float t, float walk, float step, float dying, boolean hot, boolean bursts) {
       // 0 dark, 1 cherry, 2 orange, 3 yellow
       int heat = hot ? 2 : act == DeepBoss.SLEEP ? 1 : 1;
       float roll = 0, lift = 0, side = 0;
@@ -268,6 +268,15 @@ final class Floor14Art extends FloorArt {
                roll = -30 + Math.min(t - 16, 13) * 43 - 9 * hold(t, 29, 31, 31, 34);
                lift = t < 29 ? 0.12F * Math.abs(sin((t - 16) * 0.75F)) : 0;
             }
+         }
+         case Clinker.BOUNCE -> {
+            // flat against the bricks, off them spinning askew, then over and over
+            float flat = hold(t, 0, 1, 2, 5), hop = hold(t, 2, 6, 6, 11);
+            p.size("body", 1 + 0.16F * flat, 1 + 0.16F * flat, 1 - 0.32F * flat);
+            roll = 49 + Math.clamp(t - 2, 0, 13) * 47 - 9 * hold(t, 15, 17, 17, 20);
+            lift = 0.42F * hop + (t > 11 && t < 15 ? 0.1F * Math.abs(sin(t)) : 0);
+            side = 38 * hold(t, 2, 6, 8, 14) * sin(t * 0.9F);
+            heat = hot || t < 9 ? 2 : 1;
          }
          case Clinker.LIES -> {
             roll = -400 * (1 - ramp(t, 0, 9)) * (t < 9 ? 1 : 0) + 180;
@@ -297,11 +306,26 @@ final class Floor14Art extends FloorArt {
          }
       }
       p.turn("body", roll, 0, side).move("body", 0, lift, 0);
+      // it dies in 46 ticks; with a hunter near, the first 16 of them it swells
+      float ticks = dying * 46;
+      boolean swelling = bursts && dying > 0 && ticks < 16;
+      if (swelling) {
+         float d = ramp(ticks, 0, 15), quake = d * sin(ticks * 3.3F);
+         heat = ticks > 11 || sin(ticks * ticks * 0.09F) > 0 ? 3 : 2;
+         p.size("body", 1 + 0.2F * d, 1 + 0.26F * d, 1 + 0.2F * d).move("body", 0.03F * quake, 0.1F * d, 0).turn("body", 0, 0, 5 * quake);
+         for (int i = 0; i < 4; i++) {
+            float o = 0.17F * d;
+            p.move("p" + i, (i & 1) == 0 ? -o : o, o * 0.5F, i < 2 ? o : -o);
+         }
+         dying = 0;
+      } else if (dying > 0) {
+         dying = Math.clamp(bursts ? (ticks - 15) / 31 : ticks / 34, 0.001F, 1.0F);
+      }
       if (dying > 0) {
          heat = dying < 0.22F ? 3 : dying < 0.45F ? 2 : dying < 0.75F ? 1 : 0;
          float out = ramp(dying, 0, 0.4F), down = ramp(dying, 0.12F, 0.5F);
          for (int i = 0; i < 4; i++) {
-            float x = (i & 1) == 0 ? -1 : 1, z = i < 2 ? 1 : -1;
+            float x = ((i & 1) == 0 ? -1 : 1) * (bursts ? 1.7F : 1), z = (i < 2 ? 1 : -1) * (bursts ? 1.7F : 1);
             p.move("p" + i, x * 0.5F * out, 0.2F * hold(dying, 0, 0.15F, 0.2F, 0.4F) - 0.2F * down, z * 0.45F * out).turn("p" + i, z * 50 * out, 20 * i * out, -x * 62 * out);
          }
          p.hide("core0").hide("core1").hide("core2");
@@ -352,6 +376,24 @@ final class Floor14Art extends FloorArt {
             p.turn("cowl", 0, -26 * sin(jerk * 1.9F) + 34 * hold(t, 0, 3, 12, 16), 0);
             p.turn("body", -4 * back + 12 * cut, 74 * back - 62 * cut, 0).turn("rake", -30 * back - 22 * cut, 6 * back - 34 * cut, 0).move("rake", 0, 0.2F * back + 0.12F * cut, 0.25F * cut);
             p.turn("armL", -16 * back - 26 * cut, 0, 0).turn("armR", -20 * back - 30 * cut, 0, 10 * back).turn("legL", -14 * back + 16 * cut, 0, 0).turn("legR", 16 * back - 18 * cut, 0, 0).turn("apron", 0, 0, -10 * back + 14 * cut);
+         }
+         case Raker.EMBERS -> {
+            // three short pulls draw them together at its side; then the long rake goes round, low to high
+            float reach = hold(t, 0, 4, 18, 22), pull = reach * (0.5F + 0.5F * sin(t * 1.05F - 1.6F)), wind = hold(t, 14, 20, 21, 23), fling = hold(t, 21, 25, 29, 45);
+            p.turn("body", 17 * reach + 7 * pull - 6 * fling, -20 * reach - 44 * wind + 58 * fling, 4 * reach - 9 * fling);
+            p.turn("rake", 6 * reach + 7 * pull - 50 * fling, 24 * reach + 10 * wind - 38 * fling, 0).move("rake", 0, -0.12F * reach + 0.35F * fling, 0.55F * reach - 0.5F * pull + 0.35F * fling);
+            p.turn("armL", -16 * reach + 14 * pull - 40 * fling, 0, 0).turn("armR", -26 * reach + 22 * pull - 46 * fling, 0, 14 * fling).turn("foreL", -10 * reach + 8 * pull, 0, 0).turn("foreR", -12 * reach + 10 * pull - 8 * fling, 0, 0);
+            p.turn("legL", -20 * reach + 6 * fling, 0, 0).turn("legR", 18 * reach - 20 * fling, 0, 0).turn("shinR", 12 * reach, 0, 0).turn("apron", 6 * pull, 0, -12 * wind + 18 * fling);
+            p.turn("neck", 12 * reach - 10 * fling, 0, 0).turn("cowl", 0, -26 * sin(jerk * 1.9F) + 40 * wind - 34 * fling, 0).move("root", 0, -0.08F * reach, 0.25F * fling);
+         }
+         case Raker.VAULT -> {
+            // the rake is set down ahead; over it goes on the pole, legs to the side, and comes down on both feet
+            float crouch = hold(t, 0, 7, 8, 11), air = hold(t, 9, 14, 20, 25), land = hold(t, 24, 26, 28, 38);
+            p.turn("body", 26 * crouch - 12 * air + 30 * land, 14 * air, -48 * air).move("root", 0, -0.34F * crouch + 0.2F * air - 0.3F * land, 0);
+            p.turn("rake", 34 * crouch + 46 * air - 14 * land, 0, 34 * air).move("rake", 0, -0.1F * crouch - 0.5F * air, 0.4F * crouch + 0.1F * air);
+            p.turn("armL", -26 * crouch - 34 * air - 18 * land, 0, -14 * air).turn("armR", -32 * crouch - 44 * air - 14 * land, 0, 10 * air).turn("foreL", -14 * crouch, 0, 0).turn("foreR", -14 * crouch, 0, 0);
+            p.turn("legL", -52 * crouch - 34 * air - 46 * land, 0, 26 * air).turn("legR", -40 * crouch - 58 * air - 24 * land, 0, 34 * air).turn("shinL", 74 * crouch + 40 * air + 66 * land, 0, 0).turn("shinR", 66 * crouch + 24 * air + 58 * land, 0, 0);
+            p.turn("apron", -30 * air + 10 * land, 0, 16 * air).turn("cowl", 0, 200 * ramp(t, 11, 26) - 200 * ramp(t, 28, 38), 0).turn("neck", -14 * crouch + 10 * land, 0, 0);
          }
          case Raker.STOKE -> {
             float dig = hold(t, 0, 5, 20, 24), lean = hold(t, 4, 20, 22, 24), fling = hold(t, 22, 26, 29, 41);
@@ -425,6 +467,26 @@ final class Floor14Art extends FloorArt {
             tilt = -16 * d + 14 * hold(t, 24, 28, 32, 44);
             high = 1 + 0.12F * d - 0.12F * hold(t, 24, 28, 32, 42);
          }
+         case Pall.WRAP -> {
+            // it rises and opens like a cloak held out for somebody, leans over them, and closes
+            float up = ramp(t, 0, 13), over = hold(t, 13, 18, 22, 35), d = up * (1 - ramp(t, 17, 20));
+            front = 54 * d;
+            open = 12 * d - 10 * over;
+            tilt = -20 * d + 26 * over;
+            high = 1 + 0.2F * d - 0.08F * over;
+            wide = 1 + 0.12F * d - 0.08F * over;
+            p.turn("sheet", -9 * d + 20 * over, 0, 3 * sin(t * 0.9F) * d).move("root", 0, 0.16F * d, 0.25F * over);
+         }
+         case Pall.HELD -> {
+            // drawn tight round somebody, who struggles
+            float shut = ramp(t, 0, 5), fight = shut * (0.6F + 0.4F * sin(t * 0.23F));
+            open = -9 * shut + 4 * Math.max(0, sin(t * 0.8F)) * fight;
+            front = -12 * shut;
+            tilt = 16 * shut + 5 * sin(t * 0.55F) * fight;
+            wide = 1 - 0.1F * shut + 0.07F * sin(t * 1.1F) * fight;
+            high = 1 - 0.04F * shut + 0.03F * sin(t * 0.7F) * fight;
+            p.turn("sheet", 5 * sin(t * 0.62F) * fight, 0, 7 * sin(t * 0.83F) * fight);
+         }
          case Pall.LOOSE, DeepBoss.REEL -> {
             float d = hold(t, 0, 4, 22, 34);
             open = (30 + 7 * sin(t * 0.7F)) * d;
@@ -447,7 +509,7 @@ final class Floor14Art extends FloorArt {
          flare(p, "f" + i, way, 2.2F * wave * loose + open + front * edge);
          flare(p, "g" + i, way, 5 * sin(age * 0.08F + i * 1.7F - 0.9F) * loose + 0.5F * open + front * 0.4F * edge);
          p.turn("g" + i, 9 * walk, 0, 0);
-         if (act == Pall.FOLD && edge > 0) {
+         if ((act == Pall.FOLD || act == Pall.WRAP) && edge > 0) {
             // like a coat held out: the two edges also go to the sides
             p.turn("f" + i, 0, 0, (i < 4 ? 1 : -1) * front * 0.55F * edge);
          }
@@ -526,6 +588,35 @@ final class Floor14Art extends FloorArt {
             or = 14 * in + 22 * out;
             back = 36 * out + 40 * spent;
             heat = t > 6 ? 2 : heat;
+         }
+         case Tally.NAME -> {
+            // it plucks one tag from its breast, holds it up to its own light to read, and throws it
+            float pluck = hold(t, 0, 7, 9, 13), read = hold(t, 9, 15, 24, 28), cast = hold(t, 27, 30, 34, 47);
+            ar = -58 * pluck - 118 * read - 84 * cast;
+            fr = -70 * pluck - 44 * read + 4 * cast;
+            or = -22 * pluck - 8 * read + 6 * cast;
+            al = 14 * read - 22 * cast;
+            yaw = -8 * pluck + 30 * read - 34 * cast;
+            body = 4 * pluck - 10 * read + 18 * cast;
+            hood = 14 * pluck - 20 * read + 8 * cast;
+            stir = 1 - 0.8F * read;
+            ring = 14 * cast;
+            lift += 10 * cast;
+            heat = read > 0.4F ? 2 : heat;
+         }
+         case Tally.SMOKE -> {
+            // the coat folds in upon itself and is gone in the smoke; there it fills again from below
+            float gone = t < 24 ? ramp(t, 5, 22) : 1 - ramp(t, 24, 37), whirl = t < 24 ? ramp(t, 2, 24) : ramp(t, 24, 38) - 1;
+            p.size("root", 1 - 0.72F * gone, 1 - 0.93F * gone, 1 - 0.72F * gone);
+            yaw = 170 * whirl;
+            body = 26 * gone;
+            hood = 26 * gone;
+            al = -30 * gone;
+            ar = -30 * gone;
+            ol = 16 * gone;
+            or = -16 * gone;
+            lift += 34 * hold(t, 2, 14, 30, 42);
+            heat = t > 3 && t < 34 ? 2 : heat;
          }
          case Tally.TOTAL -> {
             float up = ramp(t, 0, 24) * (1 - ramp(t, 33, 40)), burst = hold(t, 31, 34, 37, 52);
