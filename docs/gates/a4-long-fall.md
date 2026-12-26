@@ -198,7 +198,7 @@ Always one. **Darkness:** section 5; blue and orange lines burn brighter. **Doub
 | 3 | **True as a Plumb.** The bob goes round him on its line, twice; then out, at the farthest hunter | 1 2 3 | Bob lifts and hums, 24 ticks; ring drawn at 6.2 and 10.8 | band r 6.2 to 10.8, 44 ticks; then ring 2.4 | 0.8; 1.0 | 130 | Go in to him or out; jump does not help | Each pass, yes: the line winds round him, 45 ticks open | Dent 1, the last |
 | 4 | **Colonnade.** Columns come down on their marks, and stay | 1 2 | He taps the floor; one ring 2.0 under each hunter, three more round about, 28 ticks | rings | 1.1 | 200 | Leave the ring. **They are cover** for 16 s: Rule a Line and the bob stop at them. Set Square breaks one, and is stuck 25 ticks longer | No | - |
 | 5 | **Strike Out.** He crosses out a sector and it goes (section 4) | 1 2 3 | Turns to it, square held out, hatch drawn, 60 ticks. **He looks away for 45 ticks: open** | the sector | 0 | 300 | Walk off it | - | - |
-| 6 | **Elevation.** A whole wall, 27 long and 6 high, is stood up at the rim and slides across | 2 3 | Wall sails in, 40 ticks; two blue lanes 3.6 wide show where its doorways will pass | the whole floor, 110 ticks | 1.1, once | 260 | Stand in a doorway's lane | No. **He pushes it with both hands: open, 25% more, from behind** | - |
+| 6 | **Elevation.** A whole wall, 41 long and 6 high, is stood up at the rim and slides across | 2 3 | Wall sails in, 40 ticks; two blue lanes 3.6 wide show where its doorways will pass | the whole floor, 110 ticks | 1.1, once | 260 | Stand in a doorway's lane | No. **He pushes it with both hands: open, 25% more, from behind** | - |
 | 7 | **Roll Up.** A sheet of his coat closes round one hunter, and he holds them rolled like a plan | 3 | Sheet spread wide, two orange lines, 22 ticks | lane 7 x 2.6 | 0.5; held 34 ticks; thrown 7, 0.8 | 220 | Step aside, or parry the first. **A friend's blow opens it: 60 ticks open** | The first, yes | Unmoored 1 |
 | 8 | **Let Go.** He cuts the line that comes down from the sky. The floor drops faster than the hunters: everyone floats | 3 | Line shown, bright, 40 ticks; snip. Lifted 6 high, sinking for 70 ticks. Blue rings 2.6 on the core, one for each hunter and one more | all of r 28 but the blue rings | 1.3 | 520 | Steer down into a blue ring. **Then he kneels, holding the ends: 80 ticks, 30% more** | No | - |
 
@@ -212,9 +212,9 @@ Attacks 1, 2, 3, 5, 6, 7, 8. Sectors are gone; shards take their place, four or 
 ### The turn to a phase
 120 ticks (`turns()`), nothing hurts anybody. 0: he stops, looks up. 8 to 40: the wind lifts everyone off the sectors and sets them on the core. 20: the cloud closes, sight 12. 30 to 100: all sectors that change go, others come, behind the white, 130 blocks a tick. 100: the cloud opens on another weather.
 ### The red gate
-No new phase. 1. Two sectors that are neighbours go at once. 2. Let Go comes twice, one after the other, with fewer rings the second time. 3. Rule a Line has a third stroke. 4. **The guest** stands in the Belfry: Kobolediator in arrangement 0, the Regalhart in 1. If its mod is missing, a second Winding Stair or Old Scaffold with 1.5 times the health.
+No new phase. 1. Two sectors that are neighbours go at once. 2. Let Go comes twice, one after the other, with fewer rings the second time. 3. Rule a Line has a third stroke. 4. **The guest** stands in the Belfry: Kobolediator in arrangement 0, the Regalhart in 1. If its mod is missing, a second Winding Stair or Old Scaffold (as strong as the first: section 18).
 ## 12. The ending
-320 ticks (`endingTicks`).
+340 ticks (`endingTicks`).
 
 | Second | Seen | Heard |
 |---|---|---|
@@ -263,3 +263,32 @@ A child's drawing: a house, a sun, and a crooked tower with smoke coming out. It
 8. **He is not cruel.** As long as it falls it is not broken.
 9. **He has no helpers.**
 10. Names (Ostrand, Foldling, Lintel, Hod, Old Scaffold, the Winding Stair, the attacks) are placeholders.
+## 18. As built (2026-12-26)
+Where this differs from the sections above, this holds. The whole gate is written and compiles. **It has never run in a game.**
+
+**Looked at without a game** (a small ray-tracer in a scratch folder, which reads the gate's own code; it is not in the repository):
+- Both arrangements walked from the entry: core, all three rooms, Belfry and Spire are reached. 37,961 and 37,737 blocks.
+- Every place where a group stands has floor under and room over each kind of creature, the Scaffold too.
+- The hall, all carved shapes, the main poses of every creature and Ostrand, the clear, storm, land and landed weathers. Corrected after looking: the gangway went under the floor, gaps between the hills, too little rushing past close by, the square too short for its marks.
+- Reach of the square, the bob's round and the gangway compared with what the code strikes.
+- Changes of ground counted: the largest turn is about 12,600 blocks, 55 ticks of the 66 there are behind the white.
+
+| Section | Planned | Built |
+|---|---|---|
+| 2 | Clouds 90 to 210 off, wrecks 45 to 80 | Clouds 138 to 230, wrecks 90 to 130, so that neither passes through the storeys or the rooms |
+| 2 | Small things out to 70 | A box of 58 blocks that goes with whoever looks: more of them close by |
+| 4 | 130 changes a tick at most | 130; behind the white of a turn 230; at the landing about 190 |
+| 4 | Sectors of 700 to 1,000 blocks | Shard 681, flat 1,326, raised 1,964. A raised one takes about 15 ticks to be taken up |
+| 5 | Rain in the storm | Left out. The white streaks are all that shows the wind |
+| 5 | Red gate: red paper and white drawing lines | Only the sky, the clouds and the light are red; paper and lines stay blue |
+| 6 | `wreck` as an entity of its own | Drawn by the hall: ten fewer entities |
+| 11 | Wall 27 long | 41 long, doorways 10 to either side of its middle; it covers the whole floor |
+| 11 | Let Go: silence for 2 seconds | Left out |
+| 11 | Red gate: the stand-in guest has 1.5 times the health | The same health: the base's ceiling for the rank |
+| 12 | 320 ticks | 340 |
+| 12 | A blackbird; moss and ivy on the ruins | The game has no blackbird: soft high parrot calls. No moss or ivy |
+| 15 | About 25,000 blocks for the land | About 11,800 columns of grass, with earth under steps, behind the white; hills drawn from r 64 |
+
+**Only a game can show:** the exchange of real blocks and body (flash, light, shaders); frame rate; whether the rush tires the eyes; steering in Let Go; how the creatures find their way over steps and gangways; the hunt; the guests; the loudness of the wind; the balance of everything.
+
+**The base lacks:** a body that draws real blocks (`client/GateA4Blocks` does it here, about 130 lines, and nothing in it belongs to this gate but the list of cells); a sound that goes on and can be faded (the wind is renewed every 9 seconds and stopped by packet); `FloorArt.sky`, `fog` and `light` are not given the stage's state, so the height of the land is learned from the hall's own number.

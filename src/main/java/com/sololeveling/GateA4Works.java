@@ -132,7 +132,7 @@ final class GateA4Works {
             hunter.playNotifySound(SoundEvents.ELYTRA_FLYING, SoundSource.AMBIENT, stage.mood() == GateA4Air.STORM ? 0.17F : 0.10F, 0.6F);
          }
       }
-      float bank = GateA4Air.bank(stage.mood(), stage.level.getGameTime());
+      float bank = GateA4Air.bank(stage.mood(), stage.level.getGameTime() % 1100L);
       if (bank == 0) {
          for (ServerPlayer hunter : stage.watchers()) {
             hunter.playNotifySound(SoundEvents.BREEZE_IDLE_AIR, SoundSource.AMBIENT, 0.7F, 0.5F);
@@ -290,6 +290,9 @@ final class GateA4Works {
          this.kind[sector] = -1;
          FloorProp body = this.body(stage, was * 6 + sector, OVER, 0, 0);
          stage.after(4, () -> {
+            if (now != this.era) {
+               return;
+            }
             this.takeSector(stage, sector);
             this.queue.add(new Change(0, 0, 0, null, () -> {
                this.busy[sector] = 0;
@@ -537,6 +540,7 @@ final class GateA4Works {
       }
       c.gone = true;
       this.columns.remove(c);
+      int now = this.era;
       if (c.stands) {
          if (!broken) {
             FloorProp body = this.body(stage, GateA4Pieces.COLUMN, OVER, c.x, c.z);
@@ -550,6 +554,10 @@ final class GateA4Works {
             Fx.shards(stage.level, at.x, at.y, at.z, 30, 1.2, .5, WHITE);
          }
          stage.after(broken ? 1 : 4, () -> {
+            if (now != this.era) {
+               // the piece it stood on has been changed meanwhile, and the column with it
+               return;
+            }
             for (GateA4Pieces.Cell cell : GateA4Pieces.cells(GateA4Pieces.COLUMN)) {
                this.queue.addFirst(new Change(c.x + cell.x(), cell.y(), c.z + cell.z(), AIR, null));
             }

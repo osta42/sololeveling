@@ -210,7 +210,7 @@ final class GateA4Poses {
    // ---------------------------------------------------------------- Old Scaffold
 
    private static void scaffold(int id, DeepArt.Pose p, float age, int act, float t, float walk, float step, float dying) {
-      float drop = 0, fold = 0, bridge = 0, shake = 0;
+      float drop = 0, fold = 0, bridge = 0, shake = 0, level = 0;
       for (int k = 0; k < 4; k++) {
          int sx = k % 2 == 0 ? -1 : 1, sz = k < 2 ? 1 : -1;
          float s = sin(step * .8F + (k == 0 || k == 3 ? 0 : Mth.PI)), lift = Math.max(0, Mth.cos(step * .8F + (k == 0 || k == 3 ? 0 : Mth.PI))) * walk;
@@ -236,6 +236,7 @@ final class GateA4Poses {
          case OldScaffold.GANGWAY -> {
             float up = hold(t, 0, 17, 22, 26);
             bridge = ramp(t, 21, 26) * (1 - ramp(t, 34, 46));
+            level = 5 * hold(t, 22, 26, 28, 40) - 7 * up;
             p.turn("body", -7 * up + 5 * hold(t, 22, 26, 28, 40), 0, 0);
             if (t < 22) {
                p.turn("bridge", -7 * up + 1.4F * sin(age * 2.2F) * up, 0, 0);
@@ -272,7 +273,7 @@ final class GateA4Poses {
          p.move("body", 0, -14 * U * hold(t, 4, 18, 22, 25), 0);
       }
       // the gangway: folded up in two; down, it opens over the whole lane
-      p.turn("bridge", 90 * bridge + 6 * bridge, 0, 0).turn("fold", 176 * (1 - bridge), 0, 0).move("bridge", 0, -46 * U * bridge, 0);
+      p.turn("bridge", (90 - level) * bridge, 0, 0).turn("fold", 176 * (1 - bridge), 0, 0).move("bridge", 0, -42 * U * bridge, 0);
       if (dying > 0) {
          float first = ramp(dying, 0, .3F), all = ramp(dying, .3F, .75F), last = ramp(dying, .7F, 1);
          p.turn("body", 12 * first, 0, -10 * first).move("body", 0, -46 * U * all, 0);
@@ -397,7 +398,7 @@ final class GateA4Poses {
             qY = -20 * in;
             fX = -18 * in;
             bodyX = 12 * in;
-            long_ = 1 + .45F * in;
+            long_ = 1 + .66F * in;
             edge = in > .5F;
             spread = 16 * in;
          }
@@ -409,7 +410,7 @@ final class GateA4Poses {
             fX = -20 * up;
             bodyX = -14 * up + 30 * down;
             bodyY = -14 * down;
-            long_ = 1 + .55F * Math.max(up * .4F, down);
+            long_ = 1 + .95F * Math.max(up * .3F, down);
             edge = t > 6 && t < 28;
             spread = 26 * up - 14 * down;
             headX = 14 * down;
