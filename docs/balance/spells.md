@@ -11,7 +11,7 @@ Written by `gradle --offline -PwithSpells runMageServer` (MageSim). A level 100 
 | paladins:divine_protection | holy | cast | 0.0 s | 30 s | 150 | 122.1 | 0 | **0** | 0 | 10000 | nothing landed here |
 | paladins:flash_heal | holy | cast | 0.5 s | 6 s | 0 | 122.1 | 0 | **0** | 0 | 4375 | nothing landed here |
 | paladins:heal | holy | cast | 1.0 s | 4 s | 0 | 122.1 | 0 | **0** | 0 | 3750 | nothing landed here |
-| paladins:holy_beam | holy | held | 5.0 s | 10 s | 125 | 122.1 | 41 | **15799** | 8967 | 7500 | +20% |
+| paladins:holy_beam | holy | held | 5.0 s | 10 s | 125 | 122.1 | 45 | **15833** | 8987 | 7500 | +20% |
 | paladins:holy_shock | holy | cast | 1.5 s | 3 s | 62 | 122.1 | 5 | **6061** | 3440 | 3438 | +0% |
 | paladins:immolation | holy | cast | 0.0 s | 12 s | 110 | 122.1 | 5 | **15209** | 8632 | 6000 | +44% |
 | paladins:judgement | other | cast | 0.5 s | 15 s | 125 | 0.0 | 5 | **118** | 0 | 7500 | -100% |
@@ -20,17 +20,17 @@ Written by `gradle --offline -PwithSpells runMageServer` (MageSim). A level 100 
 | paladins:lightwell_heal | holy | cast | 0.0 s | 2 s | 0 | 122.1 | 0 | **0** | 0 | 2969 | nothing landed here |
 | paladins:penance | holy | held | 1.5 s | 12 s | 118 | 122.1 | 9 | **13485** | 7654 | 6750 | +13% |
 | sgexpansion:forked_arc | lightning | cast | 1.0 s | 9 s | 100 | 85.1 | 1 | **6143** | 5000 | 5000 | +0% |
-| sgexpansion:skybreak | lightning | held | 5.0 s | 24 s | 150 | 85.1 | 15 | **10118** | 8235 | 10000 | -18% |
+| sgexpansion:skybreak | lightning | held | 5.0 s | 24 s | 150 | 85.1 | 13 | **10090** | 8213 | 10000 | -18% |
 | sgexpansion:static_dart | lightning | cast | 1.0 s | 0 s | 40 | 85.1 | 1 | **2457** | 2000 | 2000 | +0% |
 | sgexpansion:thunderclap | lightning | cast | 0.8 s | 10 s | 100 | 85.1 | 1 | **6143** | 5000 | 5000 | +0% |
-| wizards:arcane_barrage | arcane | cast | 0.0 s | 24 s | 150 | 85.1 | 10 | **4672** | 3803 | 10000 | -62% |
-| wizards:arcane_beam | arcane | held | 5.0 s | 10 s | 125 | 85.1 | 37 | **9378** | 7634 | 7500 | +2% |
+| wizards:arcane_barrage | arcane | cast | 0.0 s | 24 s | 150 | 85.1 | 10 | **4449** | 3621 | 10000 | -64% |
+| wizards:arcane_beam | arcane | held | 5.0 s | 10 s | 125 | 85.1 | 31 | **9297** | 7567 | 7500 | +1% |
 | wizards:arcane_blast | arcane | cast | 1.5 s | 0 s | 40 | 97.9 | 1 | **3072** | 2174 | 2500 | -13% |
-| wizards:arcane_blink | arcane | cast | 0.0 s | 12 s | 110 | 97.9 | 0 | **0** | 0 | 6000 | nothing landed here |
-| wizards:arcane_bolt | arcane | cast | 1.0 s | 0 s | 40 | 97.9 | 1 | **2826** | 2000 | 2000 | +0% |
-| wizards:arcane_evocation | arcane | held | 5.0 s | 45 s | 150 | 97.9 | 0 | **0** | 0 | 10000 | nothing landed here |
-| wizards:arcane_explosion | arcane | cast | 1.5 s | 10 s | 100 | 97.9 | 1 | **7065** | 5000 | 5000 | +0% |
-| wizards:arcane_missile | arcane | held | 4.0 s | 2 s | 85 | 97.9 | 15 | **6222** | 4404 | 4375 | +1% |
+| wizards:arcane_blink | arcane | cast | 0.0 s | 12 s | 110 | 85.1 | 0 | **0** | 0 | 6000 | nothing landed here |
+| wizards:arcane_bolt | arcane | cast | 1.0 s | 0 s | 40 | 85.1 | 1 | **2457** | 2000 | 2000 | +0% |
+| wizards:arcane_evocation | arcane | held | 5.0 s | 45 s | 150 | 85.1 | 0 | **0** | 0 | 10000 | nothing landed here |
+| wizards:arcane_explosion | arcane | cast | 1.5 s | 10 s | 100 | 85.1 | 1 | **6143** | 5000 | 5000 | +0% |
+| wizards:arcane_missile | arcane | held | 4.0 s | 2 s | 85 | 85.1 | 20 | **5484** | 4464 | 4375 | +2% |
 | wizards:fire_blast | fire | cast | 1.5 s | 0 s | 40 | 76.6 | 6 | **2767** | 2505 | 2500 | +0% |
 | wizards:fire_breath | fire | held | 5.0 s | 10 s | 125 | 76.6 | 35 | **10353** | 9371 | 7500 | +25% |
 | wizards:fire_hydra | fire | cast | 0.0 s | 30 s | 150 | 76.6 | 62 | **9320** | 8436 | 10000 | -16% |
@@ -40,7 +40,7 @@ Written by `gradle --offline -PwithSpells runMageServer` (MageSim). A level 100 
 | wizards:fire_storm | fire | held | 5.0 s | 20 s | 150 | 76.6 | 21 | **14928** | 13512 | 10000 | +35% |
 | wizards:fire_wall | fire | cast | 0.0 s | 24 s | 150 | 76.6 | 15 | **9985** | 9038 | 10000 | -10% |
 | wizards:fireball | fire | cast | 1.5 s | 0 s | 40 | 76.6 | 6 | **2850** | 2580 | 2500 | +3% |
-| wizards:frost_blizzard | frost | held | 8.0 s | 16 s | 150 | 101.6 | 31 | **20676** | 14097 | 10000 | +41% |
+| wizards:frost_blizzard | frost | held | 8.0 s | 16 s | 150 | 101.6 | 26 | **17072** | 11640 | 10000 | +16% |
 | wizards:frost_elemental | frost | cast | 0.0 s | 30 s | 150 | 101.6 | 31 | **2245** | 1531 | 10000 | -85% |
 | wizards:frost_lance | frost | cast | 1.5 s | 8 s | 100 | 101.6 | 1 | **7766** | 5295 | 5000 | +6% |
 | wizards:frost_nova | frost | cast | 0.5 s | 10 s | 100 | 101.6 | 1 | **9498** | 6476 | 5000 | +30% |
@@ -48,6 +48,23 @@ Written by `gradle --offline -PwithSpells runMageServer` (MageSim). A level 100 
 | wizards:frost_shield | frost | cast | 0.0 s | 30 s | 150 | 101.6 | 0 | **0** | 0 | 10000 | nothing landed here |
 | wizards:frost_spikes | frost | cast | 0.0 s | 8 s | 100 | 101.6 | 1 | **8199** | 5591 | 5000 | +12% |
 | wizards:frostbolt | frost | cast | 1.1 s | 0 s | 40 | 101.6 | 1 | **3307** | 2255 | 2100 | +7% |
+
+## Cooldown spells outside 5,000 to 10,000
+
+The owner tunes these while playing. Everything is in `src/main/java/com/sololeveling/MageNumbers.java`: `SHORT` and `LONG` move all cooldown spells, `QUICK` and `QUICK_SLOW` the quick ones. For one spell alone, set its line in `LANDED` (add one if it has none): half the number there makes the spell twice as strong. `BENCH` stands for 69.3 spell power; a staff with more hits harder in proportion. Judgement is a blow with a weapon, not magic: its damage follows the weapon in hand.
+
+| Spell | Measured | Aim |
+|---|---|---|
+| paladins:holy_beam | 15833 | 7500 |
+| paladins:immolation | 15209 | 6000 |
+| paladins:judgement | 118 | 7500 |
+| paladins:penance | 13485 | 6750 |
+| sgexpansion:skybreak | 10090 | 10000 |
+| wizards:arcane_barrage | 4449 | 10000 |
+| wizards:fire_breath | 10353 | 7500 |
+| wizards:fire_storm | 14928 | 10000 |
+| wizards:frost_blizzard | 17072 | 10000 |
+| wizards:frost_elemental | 2245 | 10000 |
 
 ## Rules checked on real spells
 
@@ -71,7 +88,7 @@ Written by `gradle --offline -PwithSpells runMageServer` (MageSim). A level 100 
 |---|---|---|---|---|---|
 | arcane_lance | 28 | 85.1 | **9656** | 8000 | +21% |
 | rimebind | 32 | 85.1 | **6040** | 5000 | +21% |
-| ember_field | 56 | 85.1 | **7290** | 6000 | +21% |
+| ember_field | 56 | 85.1 | **7358** | 6000 | +23% |
 | last_word | 1375 | 85.1 | **18138** | 15000 | +21% |
 
 ## Element marks (quick spells, Equilibrium staff)
@@ -82,5 +99,5 @@ Written by `gradle --offline -PwithSpells runMageServer` (MageSim). A level 100 
 | fire then lightning | overload | 3737 | 2240 | 0 |  |
 | frost then lightning | conduct | 3737 | 1493 | 1495 |  |
 | arcane then fire | wildfire | 4111 | 1026 | 0 | marked |
-| arcane then frost | shatter | 3737 | 2802 | 0 |  |
+| arcane then frost | shatter | 3737 | 2801 | 0 |  |
 | arcane then lightning | siphon | 3737 | 933 | 0 |  |

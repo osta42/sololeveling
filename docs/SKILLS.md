@@ -110,6 +110,10 @@ The owner: "we need to full flesh the mage system"; "insane damage such as 5=10k
 **Still glass:** 20% less health, 25% more from blows up close.
 The Veil and Echo Edge still answer a spell as they did.
 
+**Measured** (2026-12-26, real spells from a real staff in a small test world; the test staff hits 21% harder than the bench the skill numbers above stand for): Arcane Lance 9,656, Rimebind 6,040, Ember Field 7,290, Last Word 18,138. The four lightning spells: Static Dart 2,457, Forked Arc 6,143, Thunderclap 6,143, Skybreak 10,090. All 34 spells: `docs/balance/spells.md`.
+**Outside 5,000 to 10,000, left for the owner to tune:** much above it Blizzard 17,072, Holy Beam 15,833, Immolation 15,209, Fire Storm 14,928, Penance 13,485; a hair above it Fire Breath 10,353, Skybreak 10,090. Below it Arcane Barrage 4,449, Frost Elemental 2,245 (its summon hits seldom), Judgement 118 (a blow with the weapon in hand, not magic; no fault of the Mage). To change one spell, set its line in `MageNumbers.LANDED`: half the number makes it twice as strong. `SHORT` and `LONG` there move all cooldown spells.
+**Not checked:** the Mage in the whole pack, with shaders, or in real play; that is the owner's to feel.
+
 ## The six skills that already existed (levels 5 to 30)
 
 | Skill | Source | Unlock | Mana | Cooldown | Effect |
