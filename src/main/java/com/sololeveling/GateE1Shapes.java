@@ -15,7 +15,7 @@ final class GateE1Shapes extends Sculpt {
       ROPEL = mat(CLOTH, L, .05, 0xb89a68, 0xa68a5a, 0xc8aa78), GREENP = mat(PLANK, L, .2, 0x3f7a5a, 0x366c4f, 0x4a8a67), WHITEP = mat(PLANK, L, .2, 0xe4e0d0, 0xd6d2c2), WOODL = mat(PLANK, L, .1, 0x8a6840, 0x7a5c38, 0x9a764a), SLICKER = mat(CLOTH, L, .4, 0xe0b030, 0xcc9e28, 0xeec040),
       BOOT = mat(CLOTH, L, .3, 0x30261e, 0x281f18);
    private static final Mat FOG = mat(CLOTH, .1, .1, 0x40515f, 0x384856, 0x4a5c6a);
-   private static final Mat GLASSL = mat(GLOW, 2.6, 0, 0xffe2a0), GLASSD = mat(GLOW, 1.3, 0, 0xf0b860), WHITEF = mat(GLOW, 9, 0, 0xfff2cc), FLAMEO = mat(GLOW, 4.5, 0, 0xff9a2c), FLAMEY = mat(GLOW, 7, 0, 0xffd060), HOLLOW = mat(GLOW, 5, 0, 0xffb040),
+   private static final Mat GLASSL = mat(GLOW, 2.6, 0, 0xffe2a0), GLASSD = mat(GLOW, 1.3, 0, 0xf0b860), WHITEF = mat(GLOW, 9, 0, 0xfff2cc), FLAMEO = mat(GLOW, 4.5, 0, 0xffae3c), FLAMEY = mat(GLOW, 7, 0, 0xffd060), HOLLOW = mat(GLOW, 5, 0, 0xffb040),
       PALEEYE = mat(GLOW, 3, 0, 0xc4e8ff), REDG = mat(GLOW, 4, 0, 0xff5048), REDD = mat(GLOW, 2, 0, 0xc82838), ICEF = mat(GLOW, 7, 0, 0xbfe4ff);
    private static final Mat LAMPB = mat(METAL, .02, 1, 0xc99a44, 0xb88a38, 0xdaac54), VERD = mat(METAL, 0, .5, 0x4f8a78, 0x457a6a, 0x5c9c88), DULL = mat(PANE, .2, 0, 0x40505c, 0x4a5c68, 0x384650), MASTM = mat(PLANK, 0, 0, 0x2a2018, 0x231a13, 0x32271d),
       RAGS = mat(STAINED, 0, 0, 0x39424c, 0x313942, 0x424c57), SAIL = mat(STAINED, 0, 0, 0xefe6d2, 0xe4dac4, 0xf6efdf), HULL = mat(PLANK, 0, .1, 0x3a2a1c, 0x302216, 0x453324), HULLW = mat(PLANK, 0, .1, 0xd8d0bc, 0xcac2ae), GULL = mat(CLOTH, .1, 0, 0xf2f2ee, 0xe6e6e2), GREY = mat(CLOTH, .1, 0, 0x8a9098),
@@ -135,7 +135,7 @@ final class GateE1Shapes extends Sculpt {
       s.shard(v(-1.6, 63, 0), v(-3.6, 72, 1), 1.8, FLAMEO);
       s.shard(v(1.8, 63, 0), v(3.8, 74, -1), 1.8, FLAMEO);
       s.bone("core", "flame", v(0, 62, 0));
-      s.shard(v(.2, 62.6, .4), v(1, 77, .4), 3.6, FLAMEY);
+      s.shard(v(.2, 62.6, .4), v(1, 79, .4), 4.6, FLAMEY);
       s.shard(v(0, 63, .6), v(.4, 71, .8), 2.2, WHITEF);
       // the white flame of a red gate
       s.bone("white", "head", v(0, 62, 0));
@@ -237,6 +237,7 @@ final class GateE1Shapes extends Sculpt {
       s.disc(v(0, 36.4, 0), v(0, 1, .1), 3.7, 2.8, 6, FELT);
       s.ring(v(0, 35.6, 0), v(0, 1, .1), 3.8, .5, .8, 10, KERCHIEF, 0);
       for (int q = -1; q <= 1; q += 2) {
+         s.bone("head", "body", null);
          s.box(q * 1.4 - .65, 32.4, 2.6, q * 1.4 + .65, 33.6, 3.2, eye);
          String side = q > 0 ? "R" : "L";
          s.bone("leg" + side, "root", v(q * 2.2, 15, 0));
@@ -321,6 +322,7 @@ final class GateE1Shapes extends Sculpt {
       s.disc(v(0, 35.4, -.2), v(0, 1, .15), 3.6, 3, 6, SLICKER);
       s.bar(v(0, 33.4, -4), v(0, 27, -7), v(1, 0, 0), 7, .8, SLICKER);
       for (int q = -1; q <= 1; q += 2) {
+         s.bone("head", "man", null);
          s.box(q * 1.4 - .6, 31.4, 2.6, q * 1.4 + .6, 32.6, 3.2, eye);
          String side = q > 0 ? "R" : "L";
          s.bone("arm" + side, "man", v(q * 5.6, 26, 0));

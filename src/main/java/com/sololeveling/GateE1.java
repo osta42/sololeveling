@@ -148,10 +148,10 @@ public final class GateE1 extends GatePlan {
 
    @Override
    public List<View> views() {
-      return List.of(new View("entry", 0, 0.5, 21, 180, -8), new View("gallery", 22, 0.5, 4, 150, 2), new View("over", 26, 18, 26, 135, 28), new View("stairs", 3, 0.5, -23, -10, -10),
-         new View("deck", 0, 4.5, -14, 0, -14), new View("fog", 24, 0.5, -8, 240, 6), new View("ledge", 24.5, 0.5, 7, 250, 26),
-         new View("hand", 6, 0.5, 21, 150, 4, 14, "deckhand", GateE1Deckhand.HAND), new View("line", -6, 0.5, 21, 210, 4, 16, "deckhand", GateE1Deckhand.LINE),
-         new View("rower", 14, 0.5, 16, 130, 4, 24, "rower", GateE1Rower.AGROUND), new View("oar", 14, 0.5, 16, 130, 4, 12, "rower", GateE1Rower.OAR),
+      return List.of(new View("entry", 0, 0.5, 24, 180, -14), new View("gallery", 22, 0.5, 4, 150, 2), new View("over", 26, 18, 26, 135, 28), new View("stairs", 3, 0.5, -23, -10, -10),
+         new View("deck", -11, 4.5, -6, 242, -6), new View("fog", 24, 0.5, -8, 240, 6), new View("ledge", 24.5, 0.5, 7, 250, 26),
+         new View("hand", 14, 0.5, 16, 233, 4, 14, "deckhand", GateE1Deckhand.HAND), new View("line", -14, 0.5, 16, 127, 4, 16, "deckhand", GateE1Deckhand.LINE),
+         new View("rower", 20, 0.5, -6, 171, 4, 24, "rower", GateE1Rower.AGROUND), new View("oar", 20, 0.5, -6, 171, 4, 12, "rower", GateE1Rower.OAR),
          new View("pole", 9, 4.5, -10, 90, -8, 16, "wick", GateE1Wick.POLE), new View("snuff", 9, 4.5, -10, 90, -8, 20, "wick", GateE1Wick.SNUFF),
          new View("glass", 9, 4.5, -10, 90, -12, 60, "wick", GateE1Wick.GLASS));
    }

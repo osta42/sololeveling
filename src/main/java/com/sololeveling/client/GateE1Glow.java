@@ -17,6 +17,13 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.block.AbstractCandleBlock;
+import net.minecraft.world.level.block.ChainBlock;
+import net.minecraft.world.level.block.FenceBlock;
+import net.minecraft.world.level.block.IronBarsBlock;
+import net.minecraft.world.level.block.LadderBlock;
+import net.minecraft.world.level.block.LanternBlock;
+import net.minecraft.world.level.block.PipeBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -34,6 +41,7 @@ final class GateE1Glow {
    private final float[][] faces = new float[WIDE * 2 + 1][];
    private int next;
    private BlockPos scanned = BlockPos.ZERO;
+   private int whose = -1;
 
    /** An area on the ground with straight or round edges: every place on the inner side of all its lines (a x + b z + c >= 0). */
    private record Area(List<double[]> lines, double low, double high, double x0, double z0, double x1, double z1) {
@@ -118,8 +126,9 @@ final class GateE1Glow {
    // ---------------------------------------------------------------- the faces of the blocks
 
    /** Looks at a few slices of the place again, so that what hunters dig is seen; at first at all of them. */
-   void look(BlockGetter level, BlockPos middle) {
-      if (!middle.equals(this.scanned)) {
+   void look(BlockGetter level, BlockPos middle, int lamp) {
+      if (lamp != this.whose || !middle.equals(this.scanned)) {
+         this.whose = lamp;
          java.util.Arrays.fill(this.faces, null);
          this.scanned = middle.immutable();
       }
@@ -132,6 +141,27 @@ final class GateE1Glow {
             this.faces[i] = this.slice(level, i - WIDE);
          }
       }
+   }
+
+   /** What of a block the light falls on. A fence's own outline has no gaps, and bars, chains and things that shine themselves are left as they are. */
+   private static List<AABB> boxes(BlockGetter level, BlockPos at, BlockState state) {
+      if (state.getBlock() instanceof FenceBlock) {
+         List<AABB> all = new ArrayList<>();
+         all.add(new AABB(0.375, 0.0, 0.375, 0.625, 1.0, 0.625));
+         for (double y = 0.375; y < 1.0; y += 0.375) {
+            for (Direction side : Direction.Plane.HORIZONTAL) {
+               if (state.getValue(PipeBlock.PROPERTY_BY_DIRECTION.get(side))) {
+                  double x = side.getStepX(), z = side.getStepZ();
+                  all.add(new AABB(x < 0 ? 0.0 : x > 0 ? 0.625 : 0.4375, y, z < 0 ? 0.0 : z > 0 ? 0.625 : 0.4375, x > 0 ? 1.0 : x < 0 ? 0.375 : 0.5625, y + 0.1875, z > 0 ? 1.0 : z < 0 ? 0.375 : 0.5625));
+               }
+            }
+         }
+         return all;
+      }
+      if (state.getBlock() instanceof IronBarsBlock || state.getBlock() instanceof ChainBlock || state.getBlock() instanceof AbstractCandleBlock || state.getBlock() instanceof LanternBlock || state.getBlock() instanceof LadderBlock) {
+         return List.of();
+      }
+      return state.getShape(level, at).toAabbs();
    }
 
    private float[] slice(BlockGetter level, int x) {
@@ -148,7 +178,7 @@ final class GateE1Glow {
             if (state.isAir()) {
                continue;
             }
-            for (AABB box : state.getShape(level, at).toAabbs()) {
+            for (AABB box : boxes(level, at, state)) {
                for (Direction side : Direction.values()) {
                   boolean out0 = side.getAxisDirection() == Direction.AxisDirection.POSITIVE;
                   double edge = out0 ? box.max(side.getAxis()) : box.min(side.getAxis());
@@ -377,7 +407,7 @@ final class GateE1Glow {
 
    private void ground() {
       double red = this.red();
-      // the stones in their own colours, three times as bright: what is there is multiplied, twice over
+      // the stones in their own colours, nearly three times as bright: what is there is multiplied, twice over
       VertexConsumer out = this.sink.begin(true, MULTIPLIES, false, true);
       double lr = 1.0, lg = 0.82 - 0.5 * red, lb = 0.5 - 0.26 * red;
       List<Area> arms = new ArrayList<>();
@@ -387,7 +417,7 @@ final class GateE1Glow {
             Area area = this.arm(arm, half);
             arms.add(area);
             this.lay(out, area, 0.0, 2, (x, y, z, nx, ny, nz) -> {
-               double r = Math.max(1.0, Math.hypot(x, z)), to = -(x * nx + z * nz) / r, k = (0.62 + 0.38 * Math.exp(-r / 22.0)) * (ny > 0.5F ? 1.0 : to > 0.0 ? 1.0 : 0.55);
+               double r = Math.max(1.0, Math.hypot(x, z)), to = -(x * nx + z * nz) / r, k = (0.50 + 0.26 * Math.exp(-r / 22.0)) * (ny > 0.5F ? 1.0 : to > 0.0 ? 1.0 : 0.55);
                return rgb(lr * k, lg * k, lb * k);
             });
          }
@@ -400,7 +430,7 @@ final class GateE1Glow {
          Area area = new Area(lines, y - 1.2, y + 2.9, x - ring.r, z - ring.r, x + ring.r, z + ring.r);
          round.add(area);
          this.lay(out, area, 0.0, 2, (px, py, pz, nx, ny, nz) -> {
-            double d = Math.hypot(px - x, pz - z), k = ring.power * (0.95 - 0.35 * d / ring.r);
+            double d = Math.hypot(px - x, pz - z), k = ring.power * (0.78 - 0.25 * d / ring.r);
             return rgb(k, k * 0.78, k * 0.42);
          });
       }
@@ -455,10 +485,10 @@ final class GateE1Glow {
                double r0 = OUTWARD[i], r1 = OUTWARD[i + 1], f0 = Math.exp(-r0 / 58.0) * strong, f1 = Math.exp(-r1 / 58.0) * strong;
                double foot0 = this.foot(r0 + 0.01, sin, cos), foot1 = this.foot(r1 - 0.01, sin, cos), mid = 15.0, wide0 = 3.0 + r0 * 0.05, wide1 = 3.0 + r1 * 0.05;
                // a wall on each edge, from the stones up; between them only a breath of it
-               double wall = edge ? 0.34 : 0.05;
+               double wall = edge ? 0.24 : 0.014;
                this.sheet(out, sin, cos, r0, r1, foot0, foot1, mid - wide0, mid - wide1, warm, wall * f0, wall * f1, wall * 0.45 * f0, wall * 0.45 * f1);
                // the beam itself, at the height of the lens
-               double core = (edge ? 0.16 : 0.26) * (1.0 - 0.45 * Math.abs(at));
+               double core = (edge ? 0.12 : 0.15) * (1.0 - 0.45 * Math.abs(at));
                this.sheet(out, sin, cos, r0, r1, mid - wide0, mid - wide1, mid, mid, hot, wall * 0.45 * f0, wall * 0.45 * f1, core * f0, core * f1);
                this.sheet(out, sin, cos, r0, r1, mid, mid, mid + wide0, mid + wide1, hot, core * f0, core * f1, 0, 0);
             }
@@ -543,7 +573,7 @@ final class GateE1Glow {
       // where an arm crosses it the fog glows, with the same edges
       VertexConsumer out = this.sink.begin(false, ADDS, false, false);
       double red = this.red();
-      int warm = GateSky.mix(0xFFFFB858, 0xFFFF4838, red) & 0xFFFFFF;
+      int warm = GateSky.mix(0xFFFFA444, 0xFFFF4838, red) & 0xFFFFFF;
       for (int arm = 0; arm < GateE1Light.arms(this.state); arm++) {
          double half = GateE1Light.half(this.state, this.since, arm), middle = GateE1Light.angle(this.state, this.since) + arm * 180.0;
          if (half <= 0.05) {
@@ -564,7 +594,7 @@ final class GateE1Glow {
    }
 
    private void glow(VertexConsumer out, double a, double r, double low, double left, int colour) {
-      double x = Math.sin(a) * r, z = Math.cos(a) * r, c = this.cloud(x, z, 1.8, 7), k = left * Math.exp(-Math.max(0.0, r - 26.0) / 70.0) * (0.3 + 0.5 * c);
+      double x = Math.sin(a) * r, z = Math.cos(a) * r, c = this.cloud(x, z, 1.8, 7), k = left * Math.exp(-Math.max(0.0, r - 26.0) / 70.0) * (0.10 + 0.34 * c);
       this.point(out, x, this.fog(x, z) + 1.3 - low, z, byteOf(k) << 24 | colour);
    }
 

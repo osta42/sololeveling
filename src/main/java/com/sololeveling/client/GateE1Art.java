@@ -166,13 +166,14 @@ final class GateE1Art extends FloorArt {
       if (dying > 0.0F) {
          // straightens once, then goes down like a candle
          float stands = hold(dying, 0, 0.1F, 0.16F, 0.3F), melts = ramp(dying, 0.16F, 0.9F), falls = ramp(dying, 0.1F, 0.36F);
-         p.turn("chest", -10 * stands + 16 * melts, 0, 0).turn("head", -16 * stands + 20 * melts, 0, 0).size("body", 1 + 0.45F * melts, 1 - 0.9F * melts, 1 + 0.45F * melts).size("pool", 1 + 1.1F * melts, 1 + melts, 1 + 1.1F * melts);
+         p.turn("chest", -10 * stands + 9 * Mth.sin(melts * 3.14F), 0, 0).turn("head", -16 * stands + 12 * Mth.sin(melts * 3.14F), 0, 0).size("body", 1 + 0.45F * melts, 1 - 0.9F * melts, 1 + 0.45F * melts).size("pool", 1 + 1.1F * melts, 1 + melts, 1 + 1.1F * melts);
          p.turn("armL", 0, 0, -20 * stands).turn("armR", -20 * falls, 0, 0).turn("pole", 0, 0, 0).size("head", 1 / (1 + 0.45F * melts), 1 + 2.2F * melts, 1 / (1 + 0.45F * melts));
          p.turn("pole", 84 * falls, 0, 14 * falls).move("pole", 0.4F * falls, -1.2F * falls, 0);
          if (dying > 0.42F) {
             p.hide("pole");
          }
-         p.size("flame", 1 - 0.75F * melts, 1 - 0.55F * melts, 1 - 0.75F * melts).size("white", 1 - 0.75F * melts, 1 - 0.55F * melts, 1 - 0.75F * melts);
+         float small = ramp(dying, 0.82F, 0.94F), high = (1 + 0.75F * melts) * (1 - 0.7F * small), wide = 1 - 0.35F * melts - 0.3F * small;
+         p.size("flame", wide, high, wide).size("white", wide, high, wide);
          if (dying > 0.94F) {
             p.hide("flame").hide("white");
          }
@@ -196,8 +197,8 @@ final class GateE1Art extends FloorArt {
          }
          case GateE1Wick.SNUFF -> {
             float up = hold(t, 0, 14, 20, 24), down = hold(t, 20.5F, 24, 58, 68), tug = down * hold(t, 30, 32, 60, 62) * sin(t * 0.8F);
-            p.turn("chest", -18 * up + 30 * down - 5 * tug, 0, 0).turn("head", 24 * up - 22 * down, 0, 0).turn("armR", -108 * up - 34 * down - 6 * tug, 0, 0).turn("foreR", 10 * up, 0, 0).turn("pole", 92 * up + 128 * down, 0, 0).move("pole", 0, 0.5F * up - 0.1F * down, 0.3F * down)
-               .turn("bell", 14 * up - 128 * down, 0, 8 * tug).turn("armL", -100 * up - 60 * down - 6 * tug, 0, 12 * up).turn("foreL", -20 * up - 20 * down, 0, 0);
+            p.turn("chest", -18 * up + 30 * down - 5 * tug, 0, 0).turn("head", 24 * up - 22 * down, 0, 0).turn("armR", -108 * up - 34 * down - 6 * tug, 0, 0).turn("foreR", 10 * up, 0, 0).turn("pole", 92 * up + 98 * down, 0, 0).move("pole", 0, 0.5F * up - 0.1F * down, 0.3F * down)
+               .turn("bell", 14 * up - 96 * down, 0, 8 * tug).turn("armL", -100 * up - 60 * down - 6 * tug, 0, 12 * up).turn("foreL", -20 * up - 20 * down, 0, 0);
          }
          case GateE1Wick.GLASS -> {
             float reach = ramp(t, 0, 14), pulls = ramp(t, 20, 38), sweep = ramp(t, GateE1Wick.HOOKS, GateE1Wick.HOOKS + GateE1Wick.SWEEPS), shake = sin(t * 1.9F) * (1 + pulls);
@@ -245,7 +246,7 @@ final class GateE1Art extends FloorArt {
             }
             if (told) {
                this.glow.lamp(prop.position(), state, since, prop.level().getGameTime() % 1000000L + partial, mood(), moodSince());
-               this.glow.look(prop.level(), BlockPos.containing(prop.getX(), prop.getY() - 9.5, prop.getZ()));
+               this.glow.look(prop.level(), BlockPos.containing(prop.getX(), prop.getY() - 9.5, prop.getZ()), prop.getId());
                this.lanes(prop, partial);
             }
          }
@@ -405,7 +406,7 @@ final class GateE1Art extends FloorArt {
    void light(float lit, float sky, Vector3f colours) {
       float day = day(), red = mood() == GateE1.RED ? 1.0F : 0.0F;
       // moonlight on fog, never black; then the morning, warm
-      float r = Mth.lerp(day, 0.40F + 0.08F * red, 1.0F), g = Mth.lerp(day, 0.48F - 0.04F * red, 0.93F), b = Mth.lerp(day, 0.62F - 0.06F * red, 0.86F);
+      float r = Mth.lerp(day, 0.27F + 0.07F * red, 1.0F), g = Mth.lerp(day, 0.335F - 0.03F * red, 0.93F), b = Mth.lerp(day, 0.46F - 0.05F * red, 0.86F);
       colours.set(r + (0.78F - 0.6F * day) * lit, g + (0.52F - 0.4F * day) * lit, b + (0.12F - 0.08F * day) * lit);
    }
 }
