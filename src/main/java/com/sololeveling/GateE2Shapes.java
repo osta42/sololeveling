@@ -13,9 +13,9 @@ final class GateE2Shapes {
 
    static final Mat STRAW = mat(Sculpt.CLOTH, 0, .1, 0xc79a48, 0xb48838, 0xd8ac5a), DULL = mat(Sculpt.CLOTH, 0, .05, 0x8a6830, 0x785a28, 0x9a763a), EAR = mat(Sculpt.CLOTH, .04, .2, 0xe0b04c, 0xd09c3c, 0xeec468), STALK = mat(Sculpt.CLOTH, 0, .1, 0xb98a3a, 0xa87a30, 0xc99a48),
       COAT = mat(Sculpt.CLOTH, 0, .05, 0x3c3a40, 0x333136, 0x47444c), DARK = mat(Sculpt.CLOTH, 0, .05, 0x2a282e, 0x232126, 0x332f38), RED = mat(Sculpt.CLOTH, 0, .05, 0x7a4638, 0x6b3c30, 0x8a5142), BLUE = mat(Sculpt.CLOTH, 0, .05, 0x4c5a6e, 0x424f61, 0x57677d),
-      CORD = mat(Sculpt.CLOTH, 0, .05, 0x5c4a30, 0x4e3e28), POLE = mat(Sculpt.PLANK, 0, .1, 0x5a4630, 0x4c3b28, 0x68523a), WICKER = mat(Sculpt.PLANK, 0, .1, 0x7a5a30, 0x684c28, 0x8c6a3a), SACK = mat(Sculpt.STAINED, 0, .05, 0xb8a486, 0xa8957a, 0xc6b496),
+      CORD = mat(Sculpt.CLOTH, 0, .05, 0x5c4a30, 0x4e3e28), POLE = mat(Sculpt.PLANK, 0, .1, 0x5a4630, 0x4c3b28, 0x68523a), WICKER = mat(Sculpt.PLANK, 0, .1, 0x7a5a30, 0x684c28, 0x8c6a3a), SACK = mat(Sculpt.CLOTH, 0, .05, 0xb8a486, 0xa8957a, 0xc6b496),
       BLADE = mat(Sculpt.METAL, 0, 1, 0xa8a49a, 0x98948a, 0xbab6aa), RUST = mat(Sculpt.METAL, 0, .5, 0x7a4c30, 0x6a4028, 0x8a5838), CROW = mat(Sculpt.CLOTH, 0, .5, 0x1c1b22, 0x141318, 0x26252e), BEAK = mat(Sculpt.CLOTH, 0, .3, 0x3a3630), INK = mat(Sculpt.CLOTH, 0, 0, 0x120e0a, 0x0c0906),
-      EYE = mat(Sculpt.GLOW, 4, 0, 0xffc864), WINDOW = mat(Sculpt.GLOW, 3, 0, 0xffb850, 0xffd078), CANVAS = mat(Sculpt.STAINED, 0, .05, 0xc6b496, 0xb4a284, 0xd4c4a8), NEARH = mat(Sculpt.ROCK, 0, 0, 0xb08434, 0xa0762c, 0xbe923e), MIDH = mat(Sculpt.ROCK, 0, 0, 0xb8883a, 0xaa7c30, 0xc49446),
+      EYE = mat(Sculpt.GLOW, 4, 0, 0xffc864), WINDOW = mat(Sculpt.GLOW, 3, 0, 0xffb850, 0xffd078), CANVAS = mat(Sculpt.CLOTH, 0, .05, 0xc6b496, 0xb4a284, 0xd4c4a8), NEARH = mat(Sculpt.ROCK, 0, 0, 0xb08434, 0xa0762c, 0xbe923e), MIDH = mat(Sculpt.ROCK, 0, 0, 0xb8883a, 0xaa7c30, 0xc49446),
       FARH = mat(Sculpt.ROCK, 0, 0, 0xc09448, 0xb4883e, 0xcc9e52), TREES = mat(Sculpt.ROCK, 0, 0, 0x5c4a2c, 0x4e3e26, 0x6a5634), ROOF = mat(Sculpt.PLANK, 0, 0, 0x5a4034, 0x4c362c, 0x684a3c), LIME = mat(Sculpt.CLOTH, 0, 0, 0xb8a084, 0xac9478);
 
    private GateE2Shapes() {

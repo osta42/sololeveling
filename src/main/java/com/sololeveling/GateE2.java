@@ -143,7 +143,7 @@ public final class GateE2 extends GatePlan {
 
    @Override
    public List<View> views() {
-      return List.of(new View("way", 0, 0.5, 25, 180, -12), new View("lane", -5, 0.5, 17.3, 140, -8), new View("wheat", -8, 0.5, 20, 120, -6), new View("glade", -10, 0.5, 14, 175, -8), new View("gap", 0, 0.5, 5, 180, -12),
+      return List.of(new View("way", 0, 0.5, 25, 180, -12), new View("lane", -5, 0.5, 17.3, 140, -8), new View("wheat", -8, 0.5, 20, 120, -6), new View("glade", -10, 0.5, 14, 175, -8), new View("gap", 0, 0.5, 3.4, 180, -12),
          new View("floor", 0, 0.5, -4, 180, -16), new View("back", 0, 0.5, -20, 0, -6), new View("side", 9, 0.5, -13, 80, -10), new View("above", 0, 26, 36, 180, 34),
          new View("mawkin", 0, 0.5, -8, 180, -2, 12, "mawkin", GateE2Folk.Mawkin.RAKE), new View("stook", 0, 0.5, -8, 180, 0, 12, "stook", GateE2Folk.Stook.CHAFF),
          new View("reap", 0, 0.5, -6, 180, -8, 18, "straw", GateE2Straw.REAP), new View("row", 0, 0.5, -6, 180, -8, 17, "straw", GateE2Straw.ROW), new View("stand", 0, 0.5, -6, 180, -8, 34, "straw", GateE2Straw.STAND));

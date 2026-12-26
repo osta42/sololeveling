@@ -238,7 +238,7 @@ public final class GateE2Straw extends GateLord {
       this.face(to.x, to.z, 30);
       if (this.age == 4) {
          double speed = Math.min(0.52, Math.max(0, d - 2.4) * 0.17);
-         this.setDeltaMovement((to.x - this.getX()) / Math.max(0.1, d) * speed, 0.36, (to.z - this.getZ()) / Math.max(0.1, d) * speed);
+         this.setDeltaMovement((to.x - this.getX()) / Math.max(0.1, d) * speed, 0.44, (to.z - this.getZ()) / Math.max(0.1, d) * speed);
          this.hasImpulse = true;
          this.sound(SoundEvents.FENCE_GATE_OPEN, 1.2F, 0.5F);
       } else if (this.age > 4 && this.unseen == 0 && flat(this.getX(), this.getZ(), hunter) <= LENGTH) {

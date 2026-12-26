@@ -159,14 +159,21 @@ final class GateE2Art extends FloorArt {
 
    // ---------------------------------------------------------------- Old Straw
 
+   /** On his post, as a thing and not yet as a creature. */
+   private static final int HANGS = -1;
+
    private static void straw(DeepArt.Pose p, int act, float t, int form, boolean sunk, boolean both, float dying) {
       float up = 0, bend = 3, turn = 0, tilt = 0, headX = 6, headY = 0, headZ = 7, flare = 0, eyes = 1, hatUp = 0, hatBack = 0;
       float downL = 14, foreL = 0, downR = 8, foreR = 0, elbowL = 12, elbowR = 6, handL = 0;
       float sx = 0, sy = 0, sz = 0;
       switch (act) {
-         case FloorMob.SLEEP -> {
+         case HANGS, FloorMob.SLEEP -> {
             downL = downR = 0;
             headX = 24;
+            if (act == FloorMob.SLEEP) {
+               up = GateE2.HANG;
+               p.move("root", 0, 0, -1.9F);
+            }
          }
          case FloorMob.WAKE -> {
             // he lets go, drops, and stands up
@@ -217,7 +224,7 @@ final class GateE2Art extends FloorArt {
             bend = 24 + 10 * cut;
             downR = 44;
             sx = -90;
-            sz = -118;
+            sz = -76;
             headY = 60 * wind;
             foreL = 66;
             downL = 40;
@@ -326,7 +333,7 @@ final class GateE2Art extends FloorArt {
          case "hall" -> hall(p, age, state, since);
          case "fall0" -> this.fall(prop, p, 0, state, since);
          case "fall1" -> this.fall(prop, p, 1, state, since);
-         case "straw" -> straw(p, FloorMob.SLEEP, 0, 1, false, false, 0);
+         case "straw" -> straw(p, HANGS, 0, 1, false, false, 0);
          case "hurdle" -> {
             float k = state == 0 ? 0 : Math.min(1, since / 9);
             p.turn("leaf", -88 * k * k + 5 * hold(since, 9, 11, 11, 14) * state, 0, 0).move("leaf", 0, 0.12F * k, 0);
