@@ -143,9 +143,9 @@ public final class GateB2Crowd {
 
    /** A customer. Its calm face is before; it can only strike with the red one, and must turn its head right round first. */
    public static final class Reveller extends Guest {
-      static final int CUT = FIRST, BEHIND = FIRST + 1, STAB = FIRST + 2, DAZED = FIRST + 3;
+      public static final int CUT = FIRST, BEHIND = FIRST + 1, STAB = FIRST + 2, DAZED = FIRST + 3;
       /** The red mask is split; it presses; its white mask weeps (a red gate). */
-      static final int SPLIT = 0, PRESS = 1, WEEPS = 2;
+      public static final int SPLIT = 0, PRESS = 1, WEEPS = 2;
       private int behindAgain = 60;
 
       public Reveller(EntityType<? extends Reveller> type, Level level) {
@@ -331,9 +331,9 @@ public final class GateB2Crowd {
 
    /** Two great lit lanterns on a pole. When both are thrown it squats and lights new ones; any blow puts those out. */
    public static final class Seller extends Guest {
-      static final int THROW = FIRST, POLE = FIRST + 1, KINDLE = FIRST + 2;
+      public static final int THROW = FIRST, POLE = FIRST + 1, KINDLE = FIRST + 2;
       /** The lantern on its right is gone, the one on its left; it will burst when it dies. */
-      static final int RIGHT = 0, LEFT = 1, BURSTS = 2;
+      public static final int RIGHT = 0, LEFT = 1, BURSTS = 2;
       private int thrown, retreat, dark;
       private Hurled lantern;
       private double tx, ty, tz;
@@ -540,9 +540,9 @@ public final class GateB2Crowd {
 
    /** An acrobat whose road is the washing lines. Whatever ends its time in the air, it comes down and can be struck. */
    public static final class Tumbler extends Guest {
-      static final int HOP = FIRST, HANG = FIRST + 1, SWING = FIRST + 2, DROP = FIRST + 3, SNAP = FIRST + 4, FALLEN = FIRST + 5, TANGLED = FIRST + 6;
+      public static final int HOP = FIRST, HANG = FIRST + 1, SWING = FIRST + 2, DROP = FIRST + 3, SNAP = FIRST + 4, FALLEN = FIRST + 5, TANGLED = FIRST + 6;
       /** It dropped from the line, not from the ground. */
-      static final int HIGH = 0;
+      public static final int HIGH = 0;
       private double[] line;
       private double fx, fy, fz, tx, ty, tz;
       private float lane;
@@ -873,9 +873,9 @@ public final class GateB2Crowd {
 
    /** Broad as a door, behind a folding screen of four painted panels. Blows on the screen tear them out one by one. */
    public static final class Doorkeeper extends Guest {
-      static final int SWEEP = FIRST, FOLD = FIRST + 1, FLAT = FIRST + 2, OPENED = FIRST + 3;
+      public static final int SWEEP = FIRST, FOLD = FIRST + 1, FLAT = FIRST + 2, OPENED = FIRST + 3;
       /** The screen is up; somebody is inside it. */
-      static final int UP = 0, FULL = 1;
+      public static final int UP = 0, FULL = 1;
       private static final int PANELS = 4;
       private float stopped;
       private int guard = 80, opened;

@@ -26,6 +26,15 @@ public final class GateB2Shapes {
    static final double[][] STRINGS = {{61, 14, 3, 2.6}, {56, 16, -4, 3}, {50, 13.5, 2, 2.6}, {38, 15, -3, 3}, {29, 14, 4, 2.4}, {19, 15, -2, 2.6}, {11, 13.5, 3, 2.4}, {3, 14.5, -4, 3.4}, {-6, 14, 3, 3.6}, {-16, 15, -2, 2.6}, {-22, 14, 3, 2.4},
       {-31, 14.5, 4, 3}, {-37, 16, -3, 3.4}, {-45, 13.5, 3, 3}, {-53, 16, -4, 3.4}, {-59, 14, 2, 3}};
    static final int ON_STRING = 7, SKIES = 6;
+
+   public static int strings() {
+      return STRINGS.length;
+   }
+
+   public static int skies() {
+      return SKIES;
+   }
+
    /** The strings that can be cut down: where the cleat is, and the line they fall on. */
    static final double[][] CLEATS = {{-13, 0, 31, 33}, {13, 0, 47, 44}, {-21, 8, 4, 0}, {21, 8, -11, -9}, {-19, 14, -34, -34}, {19, 14, -38, -41}, {-19, 14, -52, -49}, {19, 14, -56, -56}};
    /** The Tumblers' roads: line after line, from where to where, eight over the ground. x and z as for a yard on the east. */

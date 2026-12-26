@@ -881,10 +881,11 @@ public final class GateB2 extends GatePlan {
          if (night.carp != null) {
             night.carp.state(1);
          }
-         for (int i = 0; i < 8; i++) {
-            if (night.strings[i].state() == 0) {
-               night.strings[i].state(3);
-            }
+      }
+      for (int i = 0; i < 8; i++) {
+         // the strings nobody cut go out with those beside them
+         if (night.strings[i].state() == 0 && t >= 20 + 160 * Math.pow((GateB2Shapes.CLEATS[i][3] + 64) / 128, 1 / 2.2)) {
+            night.strings[i].state(3);
          }
       }
       // one small breath for each, where it goes out

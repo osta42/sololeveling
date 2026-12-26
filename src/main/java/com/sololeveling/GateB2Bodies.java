@@ -86,6 +86,10 @@ public final class GateB2Bodies {
          s.box(e * 1.8 - .4, 29.2, 3.5, e * 1.8 + .4, 29.9, 3.75, BLUSH);
       }
       s.box(-.6, 28.1, 3.6, .6, 28.6, 3.9, SILKR);
+      s.bone("tears", "white", v(0, 30, 3.6));
+      for (int e = -1; e <= 1; e += 2) {
+         s.box(e * 1.4 - .22, 27.6, 3.6, e * 1.4 + .22, 30.7, 4, INK);
+      }
       // the other one, in two halves
       for (int e = -1; e <= 1; e += 2) {
          s.bone(e < 0 ? "redL" : "redR", "head", v(e * 1, 30, -2.6));
@@ -470,9 +474,9 @@ public final class GateB2Bodies {
    }
 
    private static void tassel(SculptProps s, double x, double y) {
-      s.disc(v(x, y, 7), v(0, 1, 0), .9, 1.2, 4, GOLDM);
-      s.box(x - .9, y - 8, 6.1, x + .9, y - .6, 7.9, GOLDCLOTH);
-      s.box(x - 1.1, y - 9, 5.9, x + 1.1, y - 7.6, 8.1, GOLDM);
+      s.disc(v(x, y, .6), v(0, 1, 0), .9, 1.2, 4, GOLDM);
+      s.box(x - .9, y - 8, -.3, x + .9, y - .6, 1.5, GOLDCLOTH);
+      s.box(x - 1.1, y - 9, -.5, x + 1.1, y - 7.6, 1.7, GOLDM);
    }
 
    /** The Thief alone in the air, as the two are that are not her: no gold on it. */
@@ -642,10 +646,11 @@ public final class GateB2Bodies {
          s.bone("g" + k, "head", v(0, 72.6, 6.4));
          face(s, 0, 72.8, 6.4, k, true);
       }
-      // only the true one has this, when nothing of her is seen but a mask
-      s.bone("tassel", "head", v(0, 72.6, 6.4));
+      // all that is seen of her when she is nobody: only the true mask has gold on it
+      s.bone("lone", "root", v(0, 42, 0));
+      face(s, 0, 42.2, 0, 3, false);
       for (int e = -1; e <= 1; e += 2) {
-         tassel(s, e * 4.2, 73);
+         tassel(s, e * 4.8, 42);
       }
       // what is left when the face has gone
       s.bone("hood", "head", v(0, 72, 0));
