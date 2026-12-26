@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # T33 and T34 in the whole pack (see MobTrial.java): the numbers, then two of every creature with a job. Run it in the background.
-#   bash tools/mob-trial.sh "<the shared pack folder>" [numbers|bosses]     numbers: without the creatures; bosses: only what they lose a second
+#   bash tools/mob-trial.sh "<the shared pack folder>" [numbers|bosses|creatures<n>]     numbers: without the creatures; bosses: only what they lose a second; creatures120: only the creatures, from the 121st on
 # The jar with the trial in it is only for this run: never install or commit it.
 cd "$(git rev-parse --show-toplevel)"; mkdir -p run/trial hollowcrown/run
 # a light game runs from this folder's own classes: building the trial here would put it into that game (happened 2026-12-26)
