@@ -63,6 +63,17 @@ public final class GateC2Carver extends GateLord {
       return GateC2Fight.of(this.stage);
    }
 
+   /** Whose figures he works on: his own in the Workshop, those about the spring, or, while he is loose in the village, any. */
+   private int his() {
+      if (this.stage instanceof GateStage gate) {
+         if (gate.clear == GateRoll.Clear.HOLD) {
+            return 1;
+         }
+         return gate.clear == GateRoll.Clear.HUNT && this.phase() < 2 ? -1 : 0;
+      }
+      return -1;
+   }
+
    private int strokes() {
       return this.phase() >= 2 ? 3 : 2;
    }
@@ -136,14 +147,14 @@ public final class GateC2Carver extends GateLord {
       // the floor always has another block for him
       if (now > this.grows && this.act() != EMPTY) {
          this.grows = now + 500;
-         if (house.figures().stream().filter(f -> f.far(this) < 34).count() < 3) {
-            house.grows(this, 30, 0);
+         if (house.figures().stream().filter(f -> f.far(this) < 34 && (this.his() < 0 || f.place.group == this.his())).count() < 3) {
+            house.grows(this, 30, 0, this.his());
          }
       }
       // in a red gate the spare hands do not wait for him
       if (this.phase() >= 3 && now > this.alone && this.act() != CARVE && this.act() != KNEEL) {
          this.alone = now + 120;
-         GateC2Fight.Figure near = house.full() ? null : house.best(this, 9, -1);
+         GateC2Fight.Figure near = house.full() ? null : house.best(this, 9, this.his());
          if (near != null) {
             house.works(near);
             this.throwChips(level, near);
@@ -180,7 +191,7 @@ public final class GateC2Carver extends GateLord {
          this.carve = now + 100;
       }
       if (house != null && now > this.carve && !house.full()) {
-         GateC2Fight.Figure best = house.best(this, 34, -1);
+         GateC2Fight.Figure best = house.best(this, 34, this.his());
          if (best == null) {
             if (this.empties < this.phase()) {
                this.empties = this.phase();
@@ -196,7 +207,7 @@ public final class GateC2Carver extends GateLord {
                this.other = null;
                if (this.phase() >= 2) {
                   for (GateC2Fight.Figure one : house.figures()) {
-                     if (one != best && one.far(this) < 20 && (this.other == null || one.far(this) < this.other.far(this))) {
+                     if (one != best && (this.his() < 0 || one.place.group == this.his()) && one.far(this) < 20 && (this.other == null || one.far(this) < this.other.far(this))) {
                         this.other = one;
                      }
                   }
@@ -258,7 +269,7 @@ public final class GateC2Carver extends GateLord {
             }
             if (this.age >= (act == KNEEL ? 60 : act == EMPTY ? 100 : 40)) {
                if (act == EMPTY && this.house() != null) {
-                  this.house().grows(this, 30, 0);
+                  this.house().grows(this, 30, 0, this.his());
                }
                this.done(16);
             }

@@ -12,7 +12,7 @@ import java.util.List;
 final class GateC2Shapes {
    static final Mat SALT = mat(Sculpt.ROCK, .10, .4, 0xf2ded4, 0xe8d2c8, 0xfaeae2), SALTR = mat(Sculpt.ROCK, .06, .4, 0xe8b4a8, 0xdea89c, 0xf0c2b6), SALTD = mat(Sculpt.ROCK, .02, .3, 0xb87870, 0xac6c66, 0xc4867e), RAW = mat(Sculpt.ROCK, 0, .15, 0x7e3e42, 0x70363a, 0x8c4a4c),
       RAWD = mat(Sculpt.ROCK, 0, .1, 0x5e2c32, 0x54262c, 0x68343a), GLOW = mat(Sculpt.GLOW, 1.7, 0, 0xffa088, 0xff927c, 0xffb098), HOT = mat(Sculpt.GLOW, 3, 0, 0xffe0c8), EYES = mat(Sculpt.GLOW, 2, 0, 0xff5c44), LINE = mat(Sculpt.ROCK, 0, 0, 0x5e2c32),
-      WATER = mat(Sculpt.GLOW, .5, .9, 0x9fdcea, 0x8cd0e2, 0xb4e6f0), WATERD = mat(Sculpt.GLOW, .3, .9, 0x6fb8d0, 0x60a8c4), CRYSTAL = mat(Sculpt.CRYSTAL, .25, 1, 0xf0a8a0, 0xe89890, 0xf8bcb2), CRYSTALL = mat(Sculpt.CRYSTAL, .5, 1, 0xffd4c8, 0xffc4b8),
+      WET = mat(Sculpt.CRYSTAL, .35, 1, 0xe2f0f2, 0xd2e6ea), WATER = mat(Sculpt.GLOW, .5, .9, 0x9fdcea, 0x8cd0e2, 0xb4e6f0), WATERD = mat(Sculpt.GLOW, .3, .9, 0x6fb8d0, 0x60a8c4), CRYSTAL = mat(Sculpt.CRYSTAL, .25, 1, 0xf0a8a0, 0xe89890, 0xf8bcb2), CRYSTALL = mat(Sculpt.CRYSTAL, .5, 1, 0xffd4c8, 0xffc4b8),
       WOOD = mat(Sculpt.PLANK, 0, .1, 0x8a6238, 0x7a5630, 0x9a7044), WOODD = mat(Sculpt.PLANK, 0, .1, 0x5c3f28, 0x503622, 0x68482e), WOODL = mat(Sculpt.PLANK, 0, .1, 0xb88a54, 0xa87c4a, 0xc89a62);
 
    private GateC2Shapes() {
@@ -349,16 +349,23 @@ final class GateC2Shapes {
       for (int i = 0; i < STRIPS; i++) {
          double x = -23 + 46.0 * i / (STRIPS - 1) + hash(i, 1, 44) - .5, top = 21 + 8 * hash(i, 2, 44), z = 1.35 + .1 * (i % 3);
          s.bone("w" + i, "root", v(x, top, z));
-         double w = .22 + .5 * hash(i, 3, 44);
-         for (int k = 0; k < 5; k++) {
-            double y1 = top * (1 - k / 5.0), y0 = top * (1 - (k + 1) / 5.0), off = .25 * Math.sin(k * 1.9 + i);
-            s.box(x - w + off, y0, z - .06, x + w + off, y1 + .02, z + .06, k % 2 == 0 ? WATER : WATERD);
+         for (int n = 0; n < 4; n++) {
+            // rivulets that wander, thin as they start and broader below
+            double px = x + 1.7 * (hash(i, n, 45) - .5), py = top * (n == 0 ? 1 : .55 + .42 * hash(i, n, 46)), wide = .05 + .09 * hash(i, n, 47);
+            Mat a = n == 0 ? WATER : n == 1 ? WATERD : WET;
+            int parts = 5;
+            for (int k = 0; k < parts; k++) {
+               double nx = px + .5 * (hash(i * 5 + n, k, 48) - .5), ny = k == parts - 1 ? 0 : py - py / (parts - k) * (.7 + .6 * hash(i * 5 + n, k, 49));
+               s.bar(v(px, py + .05, z + n * .02), v(nx, ny, z + n * .02), v(1, 0, 0), wide * (1 + .25 * k), .05, a);
+               px = nx;
+               py = ny;
+            }
          }
       }
       for (int d = -1; d <= 1; d += 2) {
          s.bone("g" + (d < 0 ? "R" : "L"), "root", v(d * 13.5 - .5, 0, 2));
          for (int k = 0; k < 14; k++) {
-            s.box(d * 13 - .5, .01, 2 + k * 2, d * 13 + .5, .07, 4 + k * 2, k % 2 == 0 ? WATER : WATERD);
+            s.box(d * 13 - .5, .01, 2 + k * 2, d * 13 + .5, .07, 4 + k * 2, WATER);
          }
       }
    }

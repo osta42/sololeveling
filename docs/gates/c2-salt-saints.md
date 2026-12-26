@@ -63,7 +63,6 @@ Ground, walls, roof, pillars, houses and the great face are real blocks.
 | `crystals` | what closes the way to him (purge) |
 | `spring` | a stone basin with sweet water: what a hold defends |
 | `portrait` | the hidden thing |
-| `icicles` | hanging salt of the Workshop's roof |
 | `baker`, `washer`, `porter`, `chipling`, `hand`, `likeness`, `carver` | creatures |
 
 ## Creatures
@@ -144,3 +143,20 @@ The descent has a hall of statues. Here nobody stands on a foot in a row: they a
 
 ## Checks without a game
 Both arrangements: count, walk to heart, anchor, all groups and his room; large creatures fit; all shapes at every stage and in each attack; all views; the wall before and after the ending.
+
+## As built
+Files: `GateC2.java`, `GateC2Place` (blocks), `GateC2Shapes` and `GateC2Bodies` (carved pieces), `GateC2Fight` (figures, stages, manners), `GateC2Creature`, `GateC2Folk`, `GateC2Carver`, `client/GateC2Art`, `assets/gatec2/`. About 31,000 blocks and 3,400 boxes.
+
+What differs from the plan above:
+- No `icicles` piece: the teeth in the Workshop's roof are blocks.
+- The end of the way under the gallery's rail is one fence high, so that the face is seen from the first step.
+- In a purge, and in a hunt from his second phase on, the Carver works only on the figures of the Workshop; in a hold only on those about the spring. He does not walk off through the village in the middle of the fight.
+- If fewer than three blocks stand near him, a new raw one pushes up about every 25 seconds, so there is always work for him and always a choice for hunters.
+- In a hold, each wave may bring up to two new blocks about the spring; from the fourth wave on they begin one stage farther.
+- While he dies the mallet falls and stays lying; the wiping hand is his bare right one, over his own smooth face, and not over a neighbour's.
+- The unfinished figures sink with the street people when the salt weeps.
+- Nobody digs in the walls, the floor or the Workshop: the salt is a thin shell. What stands in the streets may be taken apart.
+
+Checked without a game: both arrangements in all three clears (blocks, limits, way to heart, anchor, chest and every creature, large bodies), every shape and stage, every creature's attacks, all views, the red light (by a switch, for the picture only), and the end wall before and after the weeping.
+
+Only a game can show: whether four strokes are the right time to choose in; whether five blows are too many while he turns; how the warnings read on rose floors; the pace of the three clears; how the face washes away row by row; sounds and their loudness.

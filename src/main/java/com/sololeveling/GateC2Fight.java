@@ -200,11 +200,11 @@ final class GateC2Fight {
    }
 
    /** The empty place nearest to him with nobody on it: a new block pushes up there. */
-   boolean grows(FloorMob mob, double reach, int stage) {
+   boolean grows(FloorMob mob, double reach, int stage, int group) {
       Place best = null;
       for (Place one : this.places) {
          Vec3 at = this.stage.world(one.x, one.y, one.z);
-         if (one.figure == null && !this.stage.near(one.x, one.z, 2.5) && at.distanceTo(mob.position()) < reach && at.distanceTo(mob.position()) > 2.5
+         if (one.figure == null && (group < 0 || one.group == group) && !this.stage.near(one.x, one.z, 2.5) && at.distanceTo(mob.position()) < reach && at.distanceTo(mob.position()) > 2.5
             && (best == null || at.distanceTo(mob.position()) < this.stage.world(best.x, best.y, best.z).distanceTo(mob.position()))) {
             best = one;
          }
