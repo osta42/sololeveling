@@ -52,7 +52,7 @@ For all three:
 
 | Skill | Level | Mana | Cooldown | What it does (L: skill level) | On the bench |
 |---|---|---|---|---|---|
-| Gatebreaker | 55 | 30 | 12 s | shoulder first, 5 blocks: (7 + 0.4 x L) x POWER to all in front, 40% of their posture (bosses 20%) | 2,800 |
+| Gatebreaker | 55 | 30 | 12 s | shoulder first, 5 blocks: (4 + 0.2 x L) x POWER to all in front, 40% of their posture (bosses 20%) | 1,550 |
 | Sanctum | 70 | 50 | 40 s | 10 s of hallowed ground, 7 blocks round: each second heals the party in it 2% + 0.1% x L and burns foes for (1 + 0.04 x L) x POWER | 3,600 in all, 30% health |
 | Oathwall | 100 | 70 | 150 s | for 8 s + 0.4 s x L the party within 16 blocks takes 80% less; a third of what is held off reaches the Guardian, who takes half of everything. Then it bursts, 8 blocks round, for (10 + 0.5 x L) x POWER, up to three times that by what was held | 3,900 to 11,600 |
 
@@ -66,13 +66,13 @@ For all three:
 | Unbowed | 100 | 60 | 150 s | for 8 s + 0.4 s x L no blow takes the last of the health and Fury stays full; at its end heals 30% | no damage |
 
 ### Blade Dancer: never where the blow lands
-- **Flow** (gauge): +6 for a blow, +25 for a blow slipped by a dodge, Quickstep or Mirrorstep, or parried. A slipped blow also takes 2 s off the dancer's own cooldowns. At full Flow one creature's blow in five misses by itself.
+- **Flow** (gauge): +6 for a blow, +25 for a blow slipped by a dodge, Quickstep or Mirrorstep, or parried. A slipped blow also takes 1 s off the dancer's own cooldowns. At full Flow one creature's blow in five misses by itself.
 - Flow and Fury drain away 5 s after the last blow; Resolve after 10 s.
 
 | Skill | Level | Mana | Cooldown | What it does | On the bench |
 |---|---|---|---|---|---|
-| Slipstream | 55 | 30 | 30 s | for 8 s + 0.4 s x L dodges cost no stamina and cut what they pass: (2 + 0.1 x L) x POWER | 770 a dodge |
-| Razor Waltz | 70 | 45 | 26 s | 4 s of blades whirling round the dancer, 4.5 blocks: 16 cuts of (0.8 + 0.04 x L) x POWER | 5,000 |
+| Slipstream | 55 | 30 | 30 s | for 8 s + 0.4 s x L dodges cost no stamina and cut what they pass: (0.3 + 0.02 x L) x POWER | 130 a dodge |
+| Razor Waltz | 70 | 45 | 26 s | 4 s of blades whirling round the dancer, 4.5 blocks: 16 cuts of (0.3 + 0.02 x L) x POWER | 2,100 |
 | Last Dance | 100 | 60 | 120 s | on one creature within 8 blocks, unhurtable: 12 cuts of (1 + 0.05 x L) and a last of (10 + 0.8 x L) x POWER. Half as strong without Flow; spends it all | 4,600 to 9,300 |
 
 ### Choices the owner may want to change
@@ -83,4 +83,18 @@ For all three:
 - Names: Resolve, Fury, Flow, Gatebreaker, Sanctum, Oathwall, Warpath, Red Harvest, Unbowed, Slipstream, Razor Waltz, Last Dance.
 
 ## 3. Measured, before and after
-Being measured (`gradle --offline runClassServer`, report in `docs/balance/classes.md`).
+2026-12-26, `gradle --offline runClassServer`, the same run on 2.76.0 (054be6b) and on this branch: `docs/balance/classes-before.md`, `docs/balance/classes.md`. Damage a second at level 100 on the bench, every job skill used the moment it is ready.
+
+| | One creature: 2.76.0 | now | | Five creatures: 2.76.0 | now | Biggest hit: 2.76.0 | now | Against three, stands: 2.76.0 | now |
+|---|---|---|---|---|---|---|---|---|---|
+| Blade Dancer | 1,414 | 1,811 | +28% | 1,634 | 3,147 | 1,900 | 3,908 | 12 s | 15 s |
+| Berserker, unhurt | 1,433 | 1,896 | +32% | 1,435 | 3,524 | 3,090 | 3,863 | 30 s | the whole minute |
+| Berserker at a tenth of their health | 1,594 | 2,169 | +36% | 1,594 | 4,161 | 7,192 | 7,192 | | |
+| Guardian | 1,010 | 1,378 | +36% | 1,010 | 3,118 | 552 | 3,338 (6,753 behind a full Oathwall) | 30 s | the whole minute |
+
+- **A plain swing is unchanged** (411, 497, 401 against 416, 495, 394: chance in the combo). All that is added comes from the new skills.
+- **Toned down after the first measurement:** the Blade Dancer did 2,723 on one and 7,499 on five, the Guardian 1,487 and 3,832. Slipstream is at a sixth, Razor Waltz and Gatebreaker at about half of the first plan, a slipped blow brings skills back 1 s sooner (was 2). Meant: about a third more on one creature.
+- **Bosses lose 3,500 a second at most:** on this bench no class reaches that against one creature. The owner's own gear hits about twice as hard as the bench, so there it may.
+- **Too kind:** mana was free. A hunter without Intelligence has 300 and gains about 360 a minute; the Blade Dancer's minute asks 770, the others 455 to 490. Real fights come out lower.
+- **Not in it:** a second weapon, enchantments, critical strikes, several creatures struck by one swing, staggers, food and potions. The Mage and the Ranger need the pack's mods and are not on this bench: their own measurements stand in section 1.
+- **Only a game with people can show:** how the effects, icons and gauge bar look, how Warpath and Slipstream feel, the Guardian's cover with real friends. The party rules are checked with pretend hunters only.

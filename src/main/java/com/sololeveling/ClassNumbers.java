@@ -33,7 +33,7 @@ public final class ClassNumbers {
    /** Full Flow: this chance that a creature's blow misses. */
    public static final float FLOW_MISS = 0.2F;
    /** What a slipped blow takes off the dancer's own cooldowns, in ticks. */
-   public static final int SLIP_TICKS = 40;
+   public static final int SLIP_TICKS = 20;
 
    // ---------------------------------------------------------------- Guardian (L is the skill's level)
 
@@ -48,7 +48,7 @@ public final class ClassNumbers {
    public static final float GATE_POSTURE = 0.4F, GATE_POSTURE_BOSS = 0.2F;
 
    public static float gate(int level) {
-      return 7.0F + 0.4F * level;
+      return 4.0F + 0.2F * level;
    }
 
    public static final double SANCTUM_RADIUS = 7.0;
@@ -113,7 +113,7 @@ public final class ClassNumbers {
 
    /** One dodge in the Slipstream, and how far it cuts. */
    public static float slipstream(int level) {
-      return 2.0F + 0.1F * level;
+      return 0.3F + 0.02F * level;
    }
 
    public static final double SLIPSTREAM_LENGTH = 4.5;
@@ -122,7 +122,7 @@ public final class ClassNumbers {
    public static final int WALTZ_CUTS = 16, WALTZ_EVERY = 5;
 
    public static float waltz(int level) {
-      return 0.8F + 0.04F * level;
+      return 0.3F + 0.02F * level;
    }
 
    public static final double DANCE_RANGE = 8.0;

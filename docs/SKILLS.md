@@ -117,18 +117,18 @@ The Veil and Echo Edge still answer a spell as they did.
 ## The three who fight up close (2026-12-26, checklist O25, branch `claude/classes-buff-8b5fa2`)
 Owner: "i want teh classes to all be up to standard", then "variety change is good, buit the stat buffs need to be reverted": new skills and gauges, nothing old made stronger. Every number is in `ClassNumbers.java`; why, and what it comes to beside the Mage and the Ranger: `docs/CLASSES.md`. L is the skill's level.
 
-Each has a gauge beside the mana bar, always on. **Resolve** (Guardian): blows taken, parried and dealt; up to 20% less damage taken, and when full the next Aegis or Gatebreaker is half as strong again. **Fury** (Berserker): blows dealt and health lost; up to 2% health a blow. **Flow** (Blade Dancer): blows dealt, and far more for one slipped or parried; a slipped blow takes 2 s off their skills, and at full Flow one creature's blow in five misses.
+Each has a gauge beside the mana bar, always on. **Resolve** (Guardian): blows taken, parried and dealt; up to 20% less damage taken, and when full the next Aegis or Gatebreaker is half as strong again. **Fury** (Berserker): blows dealt and health lost; up to 2% health a blow. **Flow** (Blade Dancer): blows dealt, and far more for one slipped or parried; a slipped blow takes 1 s off their skills, and at full Flow one creature's blow in five misses.
 
 | Skill | Job | Unlock | Mana | Cooldown | Effect |
 |---|---|---|---|---|---|
-| Gatebreaker | Guardian | 55 | 30 | 12 s | All in front within 5 blocks: POWER x (7 + 0.4 x L), thrown back, 40% of their posture (bosses 20%, not thrown). Costs nothing if nobody is there. |
+| Gatebreaker | Guardian | 55 | 30 | 12 s | All in front within 5 blocks: POWER x (4 + 0.2 x L), thrown back, 40% of their posture (bosses 20%, not thrown). Costs nothing if nobody is there. |
 | Sanctum | Guardian | 70 | 50 | 40 s | 10 s of ground, 7 blocks round: each second heals the party on it 2% + 0.1% x L and burns foes for POWER x (1 + 0.04 x L), slowing them. |
 | Oathwall | Guardian | 100 | 70 | 150 s | 8 s + 0.4 s x L: party members within 16 blocks take 80% less, a third of that reaches the Guardian, who takes half of everything. Then a burst, 8 blocks round: POWER x (10 + 0.5 x L), up to three times that for what was held. |
 | Warpath | Berserker | 55 | 35 | 18 s | A charge of 10 + 0.4 x L blocks that carries off what it meets (not bosses) and slams it down: POWER x (6 + 0.4 x L). +10 Fury each. |
 | Red Harvest | Berserker | 70 | 45 | 28 s | Three sweeps of 3, 4.5 and 6 blocks: POWER x (4 + 0.2 x L) each; 4% health for each creature cut, 20% a sweep at most. |
 | Unbowed | Berserker | 100 | 60 | 150 s | 8 s + 0.4 s x L: no blow takes the last point of health and Fury stays full. 30% health at the end. The void still kills. |
-| Slipstream | Blade Dancer | 55 | 30 | 30 s | 8 s + 0.4 s x L: dodges cost no stamina and cut what they pass, 4.5 blocks: POWER x (2 + 0.1 x L). |
-| Razor Waltz | Blade Dancer | 70 | 45 | 26 s | 4 s of blades round the dancer, 4.5 blocks: 16 cuts of POWER x (0.8 + 0.04 x L). |
+| Slipstream | Blade Dancer | 55 | 30 | 30 s | 8 s + 0.4 s x L: dodges cost no stamina and cut what they pass, 4.5 blocks: POWER x (0.3 + 0.02 x L). |
+| Razor Waltz | Blade Dancer | 70 | 45 | 26 s | 4 s of blades round the dancer, 4.5 blocks: 16 cuts of POWER x (0.3 + 0.02 x L). |
 | Last Dance | Blade Dancer | 100 | 60 | 120 s | One creature within 8 blocks, the dancer unhurtable: 12 cuts of POWER x (1 + 0.05 x L) and a last of POWER x (10 + 0.8 x L). Half as strong without Flow; spends all of it. Goes on to the next foe if the first falls. |
 
 Also: Bulwark Cry strikes back at whoever strikes the Guardian (POWER x 1.5, twice a second at most for one creature). Sanctum, Red Harvest, Oathwall, Razor Waltz and Last Dance's search for a new foe leave villagers and animals alone.

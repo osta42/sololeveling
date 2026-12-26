@@ -2,6 +2,9 @@
 
 Newest entry first. One entry per clean-up or milestone: what was true on GitHub at that moment. The running state is in HANDOFF.md; this file is the history.
 
+## 2026-12-26: Guardian, Berserker and Blade Dancer get skills and gauges, no stat buffs (O25), not installed
+Built first with blows x1.4 to x2.1 from paper sums; the owner: "variety change is good, buit the stat buffs need to be reverted". Taken out the same day. Measuring then showed that the new skills alone doubled the Blade Dancer, so they were cut to about a third more on one creature. Server self-test 976/1, the one being a guard that fails until `claude/support-mage` is merged in. `docs/CLASSES.md`.
+
 ## 2026-12-26, 12:22: 2.76.0 and the expansion 2.8.0 installed
 All of T35 passed: self-tests 930/0 and 381/0, two players 170/0, floors 10 and 20, the Citadel, 13 bosses, 406 creatures (the last 67 twice). Two lessons. A creature removed while it possesses a hunter leaves them unhurtable (Alex's Caves' Watcher), which made 67 creatures look harmless. Legendary Monsters' full bosses ignore a refill of their health between blows, so a long trial kills them.
 

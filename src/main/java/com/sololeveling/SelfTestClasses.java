@@ -332,7 +332,7 @@ final class SelfTestClasses {
       this.data.time("cd.ribbon_cut", this.now() + 100L);
       BladeDancer.slipped(this.player);
       BladeDancer.slipped(this.player);
-      this.check.accept("a slipped blow builds Flow and brings the skills back two seconds sooner, once for a crowd", near(this.gauge(), ClassNumbers.FLOW_SLIP)
+      this.check.accept("a slipped blow builds Flow and brings the skills back a second sooner, once for a crowd", near(this.gauge(), ClassNumbers.FLOW_SLIP)
          && Skills.cooldownLeft(this.data, Skill.RIBBON_CUT, this.now()) == 100L - ClassNumbers.SLIP_TICKS);
       this.clear();
       Skills.IFRAMES.put(this.player.getUUID(), this.now() + 5L);
@@ -369,7 +369,7 @@ final class SelfTestClasses {
       BladeDancer.advance(began + ClassNumbers.WALTZ_EVERY);
       float each = lost(foe);
       for (int t = ClassNumbers.WALTZ_EVERY + 1; t <= 200; t++) {
-         foe.setHealth(1000.0F);
+         foe.setHealth(foe.getMaxHealth());
          BladeDancer.advance(began + t);
       }
       this.check.accept("a Razor Waltz cuts all round and ends (" + each + ")", waltz && each > 0.0F && lost(far) == 0.0F && BladeDancer.WALTZES.isEmpty());
@@ -389,7 +389,7 @@ final class SelfTestClasses {
       float last = 0.0F;
       began = this.now();
       for (int t = 1; t <= 60; t++) {
-         foe.setHealth(1000.0F);
+         foe.setHealth(foe.getMaxHealth());
          BladeDancer.advance(began + t);
          if (lost(foe) > 0.0F) {
             cuts++;
