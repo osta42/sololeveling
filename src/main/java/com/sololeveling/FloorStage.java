@@ -238,19 +238,35 @@ public class FloorStage {
       }
       for (ServerPlayer player : this.everyone()) {
          double y = this.y(player.getY());
-         if (y < this.plan.fallBelow()) {
+         if (y < this.bottom()) {
             this.lift(player);
-         } else if (this.age % 5 == 0 && player.onGround() && this.plan.safe(this.x(player.getX()), y, this.z(player.getZ()))) {
+         } else if (this.age % 5 == 0 && player.onGround() && this.safe(this.x(player.getX()), y, this.z(player.getZ()))) {
             this.ground.put(player.getUUID(), player.position());
          }
       }
       this.plan.tick(this);
    }
 
+   int bottom() {
+      return this.plan.fallBelow();
+   }
+
+   boolean safe(double x, double y, double z) {
+      return this.plan.safe(x, y, z);
+   }
+
+   /** Where one who fell is set down if the ground they last stood on is no more. */
+   BlockPos back() {
+      return this.plan.entry();
+   }
+
    /** One who fell is set back where they last stood. */
    private void lift(ServerPlayer player) {
-      BlockPos entry = this.plan.entry();
-      Vec3 at = this.ground.getOrDefault(player.getUUID(), this.world(entry.getX(), entry.getY(), entry.getZ()));
+      BlockPos back = this.back();
+      Vec3 at = this.ground.get(player.getUUID());
+      if (at == null || !this.safe(this.x(at.x), this.y(at.y), this.z(at.z))) {
+         at = this.world(back.getX(), back.getY(), back.getZ());
+      }
       player.fallDistance = 0.0F;
       player.setDeltaMovement(Vec3.ZERO);
       player.teleportTo(this.level, at.x, at.y, at.z, player.getYRot(), player.getXRot());
