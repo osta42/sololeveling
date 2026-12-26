@@ -271,6 +271,11 @@ The owner: "from my testing its very probable to be doing north of 800 plus per 
 - No boss mod's own cap holds these eight below it: Ignis and Maledictus are off in `pack/config`, Legendary Monsters' are lifted by our mixins. No config changes.
 - **Not touched, owner's call:** seven Cataclysm bosses outside the Citadel still have the mod's own limits of 12 to 20 a second (Ender Guardian, Netherite Monstrosity, Harbinger, Leviathan, Ancient Remnant, Scylla, Clawdian).
 
+### A Mage's magic has no limit a second (2026-12-26, with the Support Mage, not installed)
+The owner: "remove the damage boss cap for mage damage". `CitadelSpoils.onBossHurt` leaves out what `Jobs.mageDamage` names: spells, the staff and skills of a Mage, on both paths. It holds for all 15 bosses that had the 3,500 (the Citadel's six, the seven Cataclysm bosses outside, the descent's two).
+- Builder's picks: a Mage's sword or bow still counts against the limit, and a Mage's magic uses up nothing of what the rest of the party may do in that second.
+- Other jobs keep 3,500 a second. Boss health is unchanged. A blow that a boss's own phase makes weaker (the First Patient risen, a shield) stays weaker: that is the fight, not a limit.
+
 ## Silent Gear Expansion trimmed (2026-12-24, Silent Gear Expansion 2.6.0 and Solo Leveling 2.63.0)
 The owner: "I think we need to trim the content down, I like the new gears but I don't really like the bosses".
 - **Out: the five bosses** (Tempest Herald, Hollow Sovereign, Forgemaster Ignis, Leviathan, the Equilibrium). They never stood in the world: a crafted sigil called each. The sigils have no recipe and are hidden; the bosses' advancements, guide page and places in the boss ladder are gone. The code is still there, so they can come back.

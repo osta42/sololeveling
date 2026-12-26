@@ -311,6 +311,11 @@ public final class Jobs {
       return Style.MELEE;
    }
 
+   /** Whether a Mage's magic did this: a spell, their staff or one of their skills, on either path. A sword in a Mage's hand is not. */
+   static boolean mageDamage(DamageSource source) {
+      return source.getEntity() instanceof ServerPlayer player && of(Sys.data(player)) == Job.MAGE && (Mastery.skillDamage || style(player, source) == Style.MAGIC);
+   }
+
    private static boolean bow(Mastery.Weapon weapon) {
       return weapon == Mastery.Weapon.BOW || weapon == Mastery.Weapon.CROSSBOW;
    }

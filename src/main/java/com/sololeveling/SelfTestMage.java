@@ -234,6 +234,21 @@ final class SelfTestMage {
       return new net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent(victim, new DamageContainer(source, 100.0F));
    }
 
+   /** What lands of twelve blows of 5,000 in one second on a boss with a limit. */
+   private float burst(boolean skill) {
+      var boss = Deep.SURGEON.get().create(this.level);
+      float landed = 0.0F;
+      Mastery.skillDamage = skill;
+      for (int i = 0; i < 12; i++) {
+         var blow = new LivingDamageEvent.Pre(boss, new DamageContainer(this.level.damageSources().playerAttack(this.player), 5000.0F));
+         CitadelSpoils.onBossHurt(blow);
+         landed += blow.getNewDamage();
+      }
+      Mastery.skillDamage = false;
+      boss.discard();
+      return landed;
+   }
+
    /** The Support Mage: the path, heals, shields, hymns, cleansing, and the skill under which nobody falls. */
    private void support() {
       this.clear();
@@ -289,6 +304,15 @@ final class SelfTestMage {
          Jobs.onHit(struck);
          Mastery.skillDamage = false;
          this.check.accept("a support does half the damage (" + struck.getAmount() + ")", near(struck.getAmount(), 50.0F));
+
+         // a boss's limit a second holds everybody but a Mage's magic
+         float magic = this.burst(true), sword = this.burst(false);
+         this.check.accept("a boss's limit a second does not hold a Mage's magic (" + magic + " of 60000 landed), but a blow of theirs with a sword (" + sword + ")",
+            near(magic, 60000.0F) && sword < 15000.0F);
+         Mastery.skillDamage = true;
+         boolean mage = Jobs.mageDamage(this.level.damageSources().playerAttack(this.player)) && !Jobs.mageDamage(this.level.damageSources().playerAttack(friend));
+         Mastery.skillDamage = false;
+         this.check.accept("a Mage's skills are their magic, another job's are not", mage);
 
          // the healing spells
          float bench = MageNumbers.HEAL_POWER * 0.5F;

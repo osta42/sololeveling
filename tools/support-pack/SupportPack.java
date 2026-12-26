@@ -38,7 +38,6 @@ import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.common.damagesource.DamageContainer;
-import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingHealEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
@@ -62,9 +61,15 @@ public final class SupportPack {
 
    /** A second hunter in the world who is a real player to the server and to the screen, without a game of their own. */
    private static final class Friend extends ServerPlayer {
+      /** Nobody reads at the other end: emptied every tick. */
+      private final io.netty.channel.embedded.EmbeddedChannel wire;
+
       Friend(ServerLevel level) {
          super(level.getServer(), level, new GameProfile(UUID.nameUUIDFromBytes("sl-support-friend".getBytes()), "Tamsin"), ClientInformation.createDefault());
-         this.connection = new FakePlayer(level, new GameProfile(UUID.nameUUIDFromBytes("sl-support-line".getBytes()), "Line")).connection;
+         net.minecraft.network.Connection line = new net.minecraft.network.Connection(net.minecraft.network.protocol.PacketFlow.SERVERBOUND);
+         this.wire = new io.netty.channel.embedded.EmbeddedChannel(line);
+         net.neoforged.neoforge.network.registration.NetworkRegistry.configureMockConnection(line);
+         new net.minecraft.server.network.ServerGamePacketListenerImpl(level.getServer(), line, this, net.minecraft.server.network.CommonListenerCookie.createInitial(this.getGameProfile(), false));
       }
 
       @Override
@@ -94,6 +99,18 @@ public final class SupportPack {
 
    // ---------------------------------------------------------------- the friend
 
+   /** The server's own list: the one it hands out cannot be changed. */
+   @SuppressWarnings("unchecked")
+   private static List<ServerPlayer> all(PlayerList list) {
+      try {
+         var f = PlayerList.class.getDeclaredField("players");
+         f.setAccessible(true);
+         return (List<ServerPlayer>)f.get(list);
+      } catch (ReflectiveOperationException e) {
+         throw new IllegalStateException(e);
+      }
+   }
+
    @SuppressWarnings("unchecked")
    private static Map<UUID, ServerPlayer> byId(PlayerList list) {
       try {
@@ -110,7 +127,7 @@ public final class SupportPack {
          return;
       }
       Party.leave(friend);
-      friend.server.getPlayerList().getPlayers().remove(friend);
+      all(friend.server.getPlayerList()).remove(friend);
       byId(friend.server.getPlayerList()).remove(friend.getUUID());
       friend.serverLevel().removePlayerImmediately(friend, Entity.RemovalReason.DISCARDED);
       friend = null;
@@ -125,7 +142,7 @@ public final class SupportPack {
       f.moveTo(host.getX() + dx, host.getY(), host.getZ() + dz, host.getYRot() + 180.0F, 0.0F);
       f.setYHeadRot(f.getYRot());
       MinecraftServer server = host.server;
-      server.getPlayerList().getPlayers().add(f);
+      all(server.getPlayerList()).add(f);
       byId(server.getPlayerList()).put(f.getUUID(), f);
       host.connection.send(ClientboundPlayerInfoUpdatePacket.createPlayerInitializing(List.of(f)));
       level.addNewPlayer(f);
@@ -244,6 +261,14 @@ public final class SupportPack {
    }
 
    private static float manaWas;
+   private static boolean watched;
+
+   @SubscribeEvent(priority = EventPriority.LOWEST, receiveCanceled = true)
+   public static void incoming(net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent event) {
+      if (watched) {
+         log("the blow comes in: %.1f, called off %s", event.getAmount(), event.isCanceled());
+      }
+   }
 
    public static void shellScene(ServerPlayer host) {
       scene(host);
@@ -254,7 +279,10 @@ public final class SupportPack {
    public static void strikeHost(ServerPlayer host) {
       host.invulnerableTime = 0;
       manaWas = Sys.data(host).mana;
+      watched = true;
+      log("before the blow: mode %s, invulnerable %s, to this %s, changing world %s, difficulty %s", host.gameMode.getGameModeForPlayer(), host.getAbilities().invulnerable, host.isInvulnerableTo(host.damageSources().generic()), host.isChangingDimension(), host.level().getDifficulty());
       boolean landed = host.hurt(host.damageSources().generic(), 40.0F);
+      watched = false;
       float paid = manaWas - Sys.data(host).mana;
       check(landed && paid > 0.0F, "the Mana Shell takes its part of a blow (%.1f mana, health %.1f of %.1f)", paid, host.getHealth(), host.getMaxHealth());
    }
@@ -524,6 +552,14 @@ public final class SupportPack {
       }
    }
 
+   // ---------------------------------------------------------------- 5. no limit a second for a Mage's magic
+
+   public static void caps(ServerPlayer host) {
+      meet(host, 3.0, 0.0);
+      CapTrial.who(host, friend);
+      part();
+   }
+
    // ---------------------------------------------------------------- what is written down
 
    @SubscribeEvent
@@ -531,6 +567,8 @@ public final class SupportPack {
       if (ON && friend != null && !friend.isRemoved()) {
          // what a player's own connection does each tick
          friend.doTick();
+         friend.wire.runPendingTasks();
+         friend.wire.releaseOutbound();
       }
    }
 

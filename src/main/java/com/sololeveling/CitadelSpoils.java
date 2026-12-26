@@ -536,10 +536,11 @@ public final class CitadelSpoils {
 
    private static final java.util.Map<Mob, Pace> PACES = new java.util.WeakHashMap<>();
 
-   /** After armour and everything else, so the limit is on what the boss really loses. */
+   /** After armour and everything else, so the limit is on what the boss really loses. A Mage's magic has no limit and uses up nobody else's (owner, 2026-12-26: "remove the damage boss cap for mage damage"). */
    @net.neoforged.bus.api.SubscribeEvent(priority = net.neoforged.bus.api.EventPriority.LOWEST)
    public static void onBossHurt(net.neoforged.neoforge.event.entity.living.LivingDamageEvent.Pre event) {
-      if (event.getEntity() instanceof Mob boss && (boss instanceof DeepBoss || PACED.contains(BuiltInRegistries.ENTITY_TYPE.getKey(boss.getType()))) && !event.getSource().is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+      if (event.getEntity() instanceof Mob boss && (boss instanceof DeepBoss || PACED.contains(BuiltInRegistries.ENTITY_TYPE.getKey(boss.getType()))) && !event.getSource().is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)
+         && !Jobs.mageDamage(event.getSource())) {
          event.setNewDamage(PACES.computeIfAbsent(boss, b -> new Pace(b instanceof HeadSurgeon || b instanceof FirstPatient ? DEEP_SECOND : A_SECOND)).lands(event.getNewDamage(), boss.level().getGameTime()));
       }
    }

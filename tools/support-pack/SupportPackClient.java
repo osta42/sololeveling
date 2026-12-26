@@ -1,5 +1,6 @@
 package com.sololeveling.client;
 
+import com.sololeveling.CapTrial;
 import com.sololeveling.Skills;
 import com.sololeveling.SupportPack;
 import java.lang.reflect.Method;
@@ -54,6 +55,10 @@ public final class SupportPackClient {
 
    private static void steps() {
       Minecraft mc = Minecraft.getInstance();
+      if (System.getProperty("sololeveling.supportpack.part", "main").equals("caps")) {
+         caps();
+         return;
+      }
       add("old", SupportPack::old, null, 20, new int[0], null);
       for (int path : new int[] {1, 0}) {
          add("path-" + path, SupportPackClient::home, i -> {
@@ -109,6 +114,28 @@ public final class SupportPackClient {
       }, null, 240, new int[0], null);
       add("boss", SupportPack::bossFriend, null, 0, new int[0], null);
       add("away", SupportPack::leave, null, 60, new int[0], null);
+   }
+
+   /** The limit on the bosses: who it holds, then whole fights. */
+   private static void caps() {
+      add("who", p -> {
+         home(p);
+         SupportPack.caps(p);
+      }, null, 10, new int[0], null);
+      for (boolean burst : new boolean[] {true, false}) {
+         for (String boss : new String[] {"floor 10", "floor 20", "cataclysm:maledictus", "legendary_monsters:posessed_paladin", "cataclysm:scylla"}) {
+            int floor = boss.startsWith("floor") ? Integer.parseInt(boss.substring(6)) : 0;
+            if (!burst && (boss.contains("paladin") || boss.contains("scylla"))) {
+               continue;
+            }
+            add("go", p -> {
+               home(p);
+               CapTrial.go(p, floor);
+            }, null, floor > 0 ? 240 : 40, new int[0], null);
+            add("cap-" + (burst ? "burst-" : "solo-") + boss.replaceAll("[^a-z0-9]", "_"), p -> CapTrial.begin(p, boss, burst), null, 0, new int[0], null);
+            add("away", SupportPack::leave, null, 40, new int[0], null);
+         }
+      }
    }
 
    private static void spell(String name, int path, String id, int runes, boolean attack) {
@@ -207,19 +234,20 @@ public final class SupportPackClient {
          mc.options.setCameraType(CameraType.FIRST_PERSON);
          mc.resizeDisplay();
          won = false;
-         fight = step.name.equals("boss");
+         fight = step.name.equals("boss") || step.name.startsWith("cap-");
          SupportPack.log("---- %s", step.name);
          server(step.begin);
       }
       t++;
       if (fight) {
-         Vec3 to = SupportPack.aim().subtract(mc.player.getEyePosition());
+         boolean cap = step.name.startsWith("cap-");
+         Vec3 to = (cap ? CapTrial.aim() : SupportPack.aim()).subtract(mc.player.getEyePosition());
          mc.player.setYRot((float)Math.toDegrees(Math.atan2(to.z, to.x)) - 90.0F);
          mc.player.setXRot((float)-Math.toDegrees(Math.atan2(to.y, Math.sqrt(to.x * to.x + to.z * to.z))));
-         server(p -> won = won || SupportPack.fight(p));
-         key(SupportPack.heal);
+         server(p -> won = won || (cap ? CapTrial.step(p) : SupportPack.fight(p)));
+         key(!cap && SupportPack.heal);
          if (t % 160 == 0) {
-            shoot(mc, String.format("boss-%02d", t / 160));
+            shoot(mc, String.format("%s-%02d", step.name, t / 160));
          }
          if (won) {
             key(false);
