@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:iron_golem",
+    "minecraft:snow_golem",
+    { "id": "mutantmonsters:mutant_snow_golem", "required": false },
+    { "id": "legendary_monsters:mossy_golem", "required": false }
+  ]
+}

@@ -274,14 +274,16 @@ public final class Mobs {
          return;
       }
       Events.Category category = Events.category(mob);
-      if (category == Events.Category.NONE) {
+      boolean guard = category == Events.Category.NONE && Guards.is(mob);
+      if (category == Events.Category.NONE && !guard) {
          return;
       }
       Player near = level.getNearestPlayer(mob, 128.0);
       int playerLevel = near instanceof ServerPlayer player ? Sys.data(player).level : 1;
       double distance = Rings.ENABLED ? Rings.distance(level, mob.getX(), mob.getZ()) : -1.0;
       int base = levelFor(playerLevel, distance, level.dimension() == Level.NETHER, level.dimension() == Level.END, category);
-      setLevel(mob, rollLevel(base, mob.getRandom().nextFloat(), mob.getRandom().nextFloat()));
+      // a guard has just the land's level: nobody builds a golem to have it roll badly
+      setLevel(mob, guard ? base : rollLevel(base, mob.getRandom().nextFloat(), mob.getRandom().nextFloat()));
    }
 
    /** The level to show for anything alive: a creature's own, or a hunter's. */

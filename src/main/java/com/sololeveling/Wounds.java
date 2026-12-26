@@ -201,7 +201,7 @@ public final class Wounds {
    @SubscribeEvent
    public static void onStruck(LivingDamageEvent.Post event) {
       if (!ticking && event.getEntity() instanceof ServerPlayer player && event.getNewDamage() > 0.0F && event.getSource().getEntity() instanceof Mob mob && event.getSource().getDirectEntity() == mob
-         && !(mob instanceof DeepBoss) && !Mobs.spared(mob) && Mobs.level(mob) >= Fight.FROM && mob.getRandom().nextFloat() < 0.3F) {
+         && !(mob instanceof DeepBoss) && !Mobs.spared(mob) && !Guards.is(mob) && Mobs.level(mob) >= Fight.FROM && mob.getRandom().nextFloat() < 0.3F) {
          add(player, of(mob), mob, 1);
       }
    }

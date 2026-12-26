@@ -434,6 +434,10 @@ public final class SelfTest {
          Math.abs(Mobs.healthFactor(50, false) - 2.0 * (1.0 + 0.12 * 49)) < 1.0E-9 && Math.abs(Mobs.healthFactor(75, false) / 19.76 - 2.05) < 1.0E-6 && Mobs.healthFactor(75, true) == Mobs.healthFactor(75, false)
          && Math.abs(Mobs.healthFactor(100, true) / 25.76 - 3.1) < 1.0E-6 && Math.abs(Mobs.healthFactor(200, true) / 49.76 - 7.3) < 1.0E-6
          && Math.abs(Mobs.monsterDamage(50) - Mobs.damageBonus(50)) < 1.0E-9 && Math.abs((1.0 + Mobs.monsterDamage(100)) / (1.0 + Mobs.damageBonus(100)) - 1.24) < 1.0E-6);
+      var golem = net.minecraft.world.entity.EntityType.IRON_GOLEM.create(level);
+      Mobs.setLevel(golem, 50);
+      this.check("a golem is a guard: it grows with its level, but pays nothing", Guards.is(golem) && !Guards.is(summoned) && Events.category(golem) == Events.Category.NONE
+         && Math.abs(golem.getMaxHealth() - 100.0 * Mobs.healthFactor(50, false)) < 0.1);
       this.check("every 25 levels is a jump", Mobs.healthFactor(75, false) / Mobs.healthFactor(74, false) > 1.6 && Mobs.healthFactor(100, false) / Mobs.healthFactor(99, false) > 1.3);
       this.check("defence: none at 49, a tenth at 50, a fifth at 100, never past 40%", Mobs.defence(49) == 0.0 && Mobs.defence(50) == 0.10
          && Math.abs(Mobs.defence(100) - 0.20) < 1.0E-9 && Mobs.defence(999) == 0.40);
