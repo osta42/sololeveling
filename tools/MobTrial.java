@@ -369,6 +369,9 @@ public final class MobTrial {
          hunter.moveTo(ground.getX() + 0.5, Y + 1, ground.getZ() + 0.5, 0, 4);
          watched = husk;
          lost = 0;
+         if (i % 50 == 49) {
+            hunter.getInventory().add(new ItemStack(Items.ARROW, 64));
+         }
          loosed = null;
          bow.getItem().releaseUsing(bow, level, hunter, 72000 - (quick ? 7 : 60));
          if (loosed != null) {
@@ -421,6 +424,16 @@ public final class MobTrial {
       int age = t - from;
       hold(player, level);
       boss.setHealth(boss.getMaxHealth());
+      if (BOSSES[which].endsWith("leviathan")) {
+         // it breaks blocks and leaps: the tank is mended and it stays in the middle, or nothing can hurt it
+         if (age % 10 == 0) {
+            tank(level, true);
+         }
+         boss.setPos(ground.getX() + 0.5, Y + 3, ground.getZ() + 11.5);
+         if (age == 200) {
+            log("   the Leviathan's eyes are in %s, invulnerable %s", boss.getEyeInFluidType(), boss.isInvulnerable());
+         }
+      }
       if (age == 160) {
          lost = biggest = 0;
          landed = refused = shielded = 0;
@@ -438,6 +451,7 @@ public final class MobTrial {
          log("   of 40 blows %d landed, the biggest %.0f; %d refused, %d while it could not be hurt, armour %d", landed, biggest, refused, shielded, boss.getArmorValue());
          watched = null;
          boss.discard();
+         log("   it stood at %.1f %.1f %.1f, in water %s, the arena's middle %s", boss.getX(), boss.getY(), boss.getZ(), boss.isInWater(), ground);
          sweep(level, player);
          if (BOSSES[which].endsWith("leviathan")) {
             tank(level, false);
@@ -464,7 +478,58 @@ public final class MobTrial {
       }
    }
 
+   private static double lastX, lastY, lastZ;
+   private static int stuck, knocked;
+
+   /** Moves start from a distance, a boss's only at whoever is behind it: a hunter who stands still never sees them. */
+   private static void step(ServerPlayer player, ServerLevel level, Mob a, Mob b) {
+      Mob mob = a.isAlive() ? a : b;
+      if (acts > 0 || over > 0 || !mob.isAlive() || level.getBlockState(ground).is(Blocks.WATER)) {
+         return;
+      }
+      if (MobJobs.of(mob) == MobJobs.Kind.BOSS) {
+         if (t > 60 && Math.abs(mob.getY() - Y - 1) < 3.0) {
+            double yaw = Math.toRadians(mob.yBodyRot), far = Math.min(mob.getBbWidth(), 8.0F) * 0.5 + 1.8;
+            player.teleportTo(level, mob.getX() + Math.sin(yaw) * far, Y + 1, mob.getZ() - Math.cos(yaw) * far, 0, 0);
+         }
+         return;
+      }
+      if (t % 100 != 99) {
+         return;
+      }
+      double best = -1, x = 0, z = 0;
+      for (int i = 0; i < 16; i++) {
+         double px = mob.getX() + Math.cos(i * Math.PI / 8) * 7.5, pz = mob.getZ() + Math.sin(i * Math.PI / 8) * 7.5, d = b.isAlive() ? b.distanceToSqr(px, mob.getY(), pz) : 1;
+         if (Math.abs(px - ground.getX()) < 19 && Math.abs(pz - ground.getZ()) < 19 && d > best) {
+            best = d;
+            x = px;
+            z = pz;
+         }
+      }
+      if (best >= 0) {
+         player.teleportTo(level, x, Y + 1, z, 0, 0);
+      }
+   }
+
+   /** The hunter in a block: Born in Chaos's Christmas hammer knocks its victim 0.3 blocks down, through stone too. Put back, or every fight after this one is void. */
+   private static void wall(ServerPlayer player, ServerLevel level) {
+      lastX = player.getX();
+      lastY = player.getY();
+      lastZ = player.getZ();
+      stuck = player.isInWall() ? stuck + 1 : 0;
+      if (stuck == 1) {
+         log("   the hunter is in a block at %.2f %.2f %.2f, effects %s", lastX, lastY, lastZ, player.getActiveEffects());
+      }
+      if (stuck > 20) {
+         stuck = 0;
+         knocked++;
+         player.stopRiding();
+         player.teleportTo(level, ground.getX() + 0.5, level.getBlockState(ground).is(Blocks.WATER) ? Y - 1 : Y + 1, ground.getZ() + 0.5, 0, 0);
+      }
+   }
+
    private static void hold(ServerPlayer player, ServerLevel level) {
+      wall(player, level);
       player.setHealth(player.getMaxHealth());
       player.getFoodData().setFoodLevel(20);
       player.clearFire();
@@ -483,6 +548,7 @@ public final class MobTrial {
    private static void jobs(ServerPlayer player, ServerLevel level) {
       if (PAIR.isEmpty()) {
          if (index >= TODO.size()) {
+            log("the Christmas hammer put the hunter into the floor %d times, and they were put back", knocked);
             KINDS.forEach((k, v) -> log("job %s: %d of %d creatures made its move, %d never", k, v[1], v[0], v[0] - v[1]));
             step = 9;
             return;
@@ -493,6 +559,8 @@ public final class MobTrial {
             arena(level, water);
             player.teleportTo(level, ground.getX() + 0.5, water ? Y - 1 : Y + 1, ground.getZ() + 0.5, 0, 0);
          }
+         // each pair meets the hunter at the same place, wherever the last one pushed them
+         player.teleportTo(level, ground.getX() + 0.5, water ? Y - 1 : Y + 1, ground.getZ() + 0.5, 0, 0);
          for (int i = 0; i < 2; i++) {
             Mob mob = (Mob)type.create(level);
             mob.moveTo(ground.getX() + (i == 0 ? 7.5 : -6.5), water ? Y - 3 : Y + 1.0, ground.getZ() + 7.5, 0, 0);
@@ -513,6 +581,7 @@ public final class MobTrial {
       }
       hold(player, level);
       Mob a = PAIR.get(0), b = PAIR.get(1);
+      step(player, level, a, b);
       for (Mob mob : PAIR) {
          if (mob.isAlive() && t % 10 == 0 && over == 0 && mob.getTarget() != player) {
             mob.setTarget(player);
