@@ -1366,7 +1366,8 @@ public final class SelfTest {
    /** The quest book's milestones (docs/QUESTS.md): every one has its advancement, and they read the hunter's progress. */
    private void milestones(ServerLevel level, FakePlayer player, PlayerData data) {
       // the old class gear (docs/MAGIC.md): the switch is off in a new install, and the list is whole; against the real mods: runOldGearServer
-      this.check("the old class gear is in circulation until its switch is on", !OldGear.on() && OldGear.conversions().isEmpty());
+      this.check("the old class gear is in circulation until its switch is on", !OldGear.on()
+         && OldGear.conversions().isEmpty() != (OldGear.runesExist() && net.neoforged.fml.ModList.get().isLoaded("wizards")));
       this.check("279 old pieces are listed", OldGear.PIECES.size() == 279 && OldGear.PIECES.values().stream().allMatch(p -> OldGear.LOOT.containsKey(p.group()) && OldGear.WARES.containsKey(p.group())));
       this.check("a job rune is known by its name", OldGear.isJobRune(OldGear.rune("holy_guard", 3)) && !OldGear.isJobRune(net.minecraft.resources.ResourceLocation.parse("sgexpansion:rune_slate")));
       long missing = Milestones.ALL.stream().filter(m -> level.getServer().getAdvancements().get(Milestones.id(m)) == null).count();
@@ -1488,7 +1489,9 @@ public final class SelfTest {
          && level.getBlockState(refineryAt).getLightEmission(level, refineryAt) == 7
          && level.getServer().getRecipeManager().byKey(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(SoloLeveling.MODID, "refinery")).isPresent());
       level.setBlock(refineryAt, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
-      this.check("without Silent Gear a boss drops no graded material", GearGrades.graded(Rank.S, Rank.S, seeded).isEmpty());
+      boolean gear = net.neoforged.fml.ModList.get().isLoaded("sgexpansion");
+      this.check(gear ? "with the gear mod a boss drops graded material" : "without Silent Gear a boss drops no graded material",
+         GearGrades.graded(Rank.S, Rank.S, seeded).isEmpty() != gear);
       this.recipeListeners(level);
       this.citadel(level);
    }

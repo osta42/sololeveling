@@ -258,8 +258,11 @@ final class Floor14Fight {
       return lane >= 0 && lane < 6 && this.alive[lane];
    }
 
-   /** Ticks until this lane burns if it is drawing breath, 0 while it burns, else -1. */
+   /** Ticks until this lane burns if it is drawing breath, 0 while it burns, else -1; so also between the lanes (lane -1). */
    int until(int lane) {
+      if (lane < 0) {
+         return -1;
+      }
       int t = this.at[lane];
       return t < 0 ? -1 : Math.max(0, this.draw[lane] - t);
    }

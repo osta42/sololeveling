@@ -28,11 +28,11 @@ if [ "$part" = light ]; then
   game sl-server-spells '(PASSED|FAILED): ' -PwithSpells runSelftestServer
   game sl-old-gear 'old gear\] RESULT' -PwithOldGear runOldGearServer
   game sl-gear-check 'RESULT|(PASSED|FAILED): ' -PwithOldGear runGearCheckServer
-  for o in plain withSpells withLooks noCurios withSpellEngine; do
+  for o in plain withSpells withLooks noCurios; do
     game "sgx-server-$o" 'SUMMARY|RESULT' -p "$sgx" $([ $o = plain ] || echo "-P$o") runSelftestServer
   done
   game sl-client 'SUMMARY' runSelftestClient -PwithTooltips -PwithJei -PwithPuffish
-  game sgx-client 'SUMMARY|RESULT' -p "$sgx" -PwithJei -PwithSpellEngine runSelftestClient
+  game sgx-client 'SUMMARY|RESULT' -p "$sgx" -PwithJei -PwithSpells runSelftestClient
   game sgx-looks 'runelooktest\] RESULT' -p "$sgx" -PwithLooks -PwithPunchy runRuneLookClient
   game sl-floors 'RESULT (NOT )?WON' runDeepClient -Ponly=f02-fight,f12-fight
 else
