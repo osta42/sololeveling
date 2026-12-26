@@ -549,12 +549,16 @@ abstract class GateS6Beaten extends FloorMob {
       /** Alone before the stair: it waits until the others are down, or until it is struck. */
       @Override
       protected double senses() {
-         return this.stage != null && this.group() < 100 && this.stage.group(this.group()).size() > 1 ? 0.0 : super.senses();
+         return this.waits() ? 0.0 : super.senses();
+      }
+
+      private boolean waits() {
+         return this.stage != null && this.group() < 100 && this.stage.group(this.group()).stream().anyMatch(other -> !(other instanceof Quick));
       }
 
       @Override
       public void rouse() {
-         if (this.asleep() && this.group() < 100 && this.senses() == 0.0 && this.getHealth() >= this.getMaxHealth() && this.stage.group(this.group()).size() > 1 && !this.hit()) {
+         if (this.asleep() && !this.blow && this.waits()) {
             return;
          }
          super.rouse();
@@ -562,9 +566,7 @@ abstract class GateS6Beaten extends FloorMob {
 
       private boolean blow;
 
-      private boolean hit() {
-         return this.blow;
-      }
+
 
       @Override
       public boolean hurt(DamageSource source, float amount) {

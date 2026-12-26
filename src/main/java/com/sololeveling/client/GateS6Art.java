@@ -246,6 +246,8 @@ final class GateS6Art extends FloorArt {
       int tails = switch (shape) {
          case "magpie" -> 14;
          case "sunderer" -> 15;
+         case "novice" -> 6;
+         case "answerer" -> 8;
          default -> 9;
       };
       // the coats stand to the east in a wind that has stopped; woken, they fall
@@ -571,7 +573,7 @@ final class GateS6Art extends FloorArt {
          }
          if (down > 0) {
             // outwards, away from him
-            float out = 80 * down * down;
+            float out = GateS6.lies(i) * down * down;
             p.turn(NEAR[i], out * (float)w[2] / far, 0, -out * (float)w[0] / far).move(NEAR[i], 0, 0.06F * down, 0);
          }
          if (under > 0) {

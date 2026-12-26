@@ -177,6 +177,25 @@ public final class GateS6 extends GatePlan {
       return GateS6Hill.swords()[i];
    }
 
+   private static float[] lies;
+
+   /** How far over a sword near the Round falls when it falls outwards, in degrees: until it lies on the hill as that rises or drops there. */
+   public static float lies(int i) {
+      if (lies == null) {
+         float[] all = new float[GateS6Hill.NEAR];
+         for (int k = 0; k < all.length; k++) {
+            double[] w = sword(k);
+            double far = Math.hypot(w[0], w[2]), x = w[0] / far, z = w[2] / far, up = -9;
+            for (double d = 0.8; d <= 2.8; d += 0.5) {
+               up = Math.max(up, Math.toDegrees(Math.atan2(GateS6Hill.foot(w[0] + x * d, w[2] + z * d) + 0.12 - w[1], d)));
+            }
+            all[k] = (float)Math.clamp(90.0 - up, 24.0, 100.0);
+         }
+         lies = all;
+      }
+      return lies[i];
+   }
+
    public static int companySize() {
       return GateS6Shapes.COMPANY;
    }
@@ -267,7 +286,11 @@ public final class GateS6 extends GatePlan {
       }
    }
 
+   /** The way up: the crossed swords at the foot of the stair, and the wall of swords round the Round, which nobody climbs through before that. */
    private void stair(GateS6Run run, boolean shut) {
+      for (int[] at : GateS6Spots.wall()) {
+         run.barrier(at[0], -2, at[1], at[0], 6, at[1], shut);
+      }
       run.barrier(-6, GateS6Hill.SHOULDER, 29, 6, GateS6Hill.SHOULDER + 4, 29, shut);
    }
 

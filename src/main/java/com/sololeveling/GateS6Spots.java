@@ -37,7 +37,7 @@ final class GateS6Spots {
          new Spot(LENDER, 2, new double[][] {{61, 38, 60}, {54, 37, 40}, {62, 50, 90}, {46, 34, 30}}), new Spot(NOVICE, 2, new double[][] {{42, 47, 90}, {44, 42, 80}, {46, 54, 110}, {40, 44, 60}})},
       // the Split Rocks
       {new Spot(SUNDERER, 1, new double[][] {{57, 5, 0}, {58, 9, 0}}), new Spot(ANSWERER, 3, new double[][] {{61, 9, 0}, {53, 10, 0}, {57, 0, 0}, {66, 5, 40}, {50, 5, -40}, {57, 13, 0}}),
-         new Spot(LENDER, 2, new double[][] {{57, -5, 0}, {70, 7, 60}, {54, -8, 0}, {71, -2, 50}}), new Spot(MAGPIE, 2, new double[][] {{61, 17, 0}, {56, 17, 0}, {48, 9, -60}, {69, 10, 60}})}
+         new Spot(LENDER, 2, new double[][] {{57, -5, 0}, {70, 7, 60}, {54, -8, 0}, {71, -2, 50}}), new Spot(MAGPIE, 2, new double[][] {{61, 17, 0}, {56, 17, 0}, {48, 9, -60}, {71, 6, 60}})}
    };
 
    static Spot[] of(int group, int arrangement) {
@@ -49,6 +49,20 @@ final class GateS6Spots {
       return arrangement == 0
          ? new double[][] {{-13, 62}, {13, 62}, {-9, 70}, {9, 70}, {-13, 65}, {13, 65}, {-4, 71}, {4, 71}, {-12, 59}, {12, 59}, {-8, 66}, {8, 66}}
          : new double[][] {{39, 46}, {61, 46}, {46, 56}, {54, 56}, {47, 34}, {55, 34}, {38, 50}, {62, 49}, {41, 54}, {61, 36}, {44, 36}, {62, 43}};
+   }
+
+   /** The ring the wall of swords stands on: {x, z}. */
+   static List<int[]> wall() {
+      List<int[]> out = new ArrayList<>();
+      for (int x = -23; x <= 23; x++) {
+         for (int z = -23; z <= 23; z++) {
+            double r = Math.hypot(x, z);
+            if (r >= 21.2 && r < 22.7) {
+               out.add(new int[] {x, z});
+            }
+         }
+      }
+      return out;
    }
 
    /** Where the chest stands beside the stone of a hold. */

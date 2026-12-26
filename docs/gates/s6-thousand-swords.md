@@ -74,12 +74,12 @@ One hill under the open sky. The way in is at the south foot. The Round lies two
 | `flung`: a thrown sword, turning | 1.6 | many | Flies | 14 |
 | `pale`: the echo's blade (red gate) | 3 | many | Appears, cuts, goes | 12 |
 | `hedge`: crossed swords across the stair | 7 x 3 | 1 | Bursts open: every sword falls outwards | 160 |
-| `company`: twelve of the beaten, standing by their swords | | 6 | Bow | 900 |
+| `company`: seventy of the beaten, standing by their swords | | 1 | Come up, bow, sink | 826 |
 | `own`: his sword, black with a white edge | 1.7 | 1 | Stands in the empty place | 14 |
 | `candles`: a hold's anchor, a stone with a slot and forty candles | 3 across | 1 | Candles go out as its strength goes | 190 |
 | `first`: a child's wooden sword, a small cairn, two cups | 1 | 1 | Nothing | 30 |
 
-About 15,000 of 24,000 boxes. `reach`: `giants` and `near` 200, `company` 60, the rest 40 or less.
+About 12,000 of 24,000 boxes as built (hall 8,174, near 1,208, company 826, thole 304). `reach`: `giants` and `near` 200, `company` 60, the rest 40 or less.
 ## 6. Creatures: the Beaten
 30 for one hunter. All extend `Beaten extends FloorMob` (`GateS6Beaten.java`). They are clothes with nobody in them: a hood or hat with dark inside, hands of wrapped linen, and across the body **one cut that glows pale gold: the blow that beat them.** Each kind comes from another land and has the knot of that land on its sword.
 
@@ -260,6 +260,7 @@ Off every way, above the place the hunters did not go through, behind a hump of 
 | `GateS6Hill` | The ground, both ways, where every sword stands |
 | `GateS6Shapes`, `GateS6Bodies` | What is carved: swords, grass, trees; the figures |
 | `GateS6Forms` | **Every attack as a table**: when each blow lands, how far, how wide, how strong, and the poses between. Server and art read the same table, so a blow lands when it is seen to |
+| `GateS6Spots` | Where every creature stands, as a table |
 | `GateS6Beaten` | The six creatures and what they share |
 | `GateS6Thole` | The Lord |
 | `GateS6Run` | What is kept for one fight: stands, thrown swords, echoes, hedge |
@@ -282,3 +283,24 @@ Off every way, above the place the hunters did not go through, behind a hump of 
 | 999 real carved swords | Fewer and a painted slope | It is the name of the place |
 | Mantle on the left shoulder | A cape | Outline: lopsided at first, thin afterwards |
 | He may be struck at any time, also in a chain | Guarding all the time | Hunters of this pack play fast; only Guard stops blows |
+
+## 18. As built, 2026-12-26
+Built whole; it compiles. Not yet seen in a game. What differs from the sections above:
+
+| Section | Built | Why |
+|---|---|---|
+| 8, hunt | Group 3 is not there; only groups 1 and 4 stand asleep | His second phase is fought on the high flank: eight sleepers there would be woken by every wide blow |
+| 8, hunt | He comes from the Mere or the Grove (the fifth point of the way) | Near enough to be met within a minute |
+| 8, purge | Until the way opens an unseen wall stands in the ring of swords round the Round, and the ground between 18 and 34 blocks from its middle cannot be dug | The bare hill can be climbed from any side: the stair alone would have shut nothing |
+| 10, all openings | Hits do 1.25 times also while he stands open in the thousand, on his knee, and for the finder of the first sword | One rule |
+| 10, the thousand | Swords appear 8 to 10 blocks off, in front of the hunter they are for | A blow that can be parried must be seen |
+| 10, quiet cut | In the Round the line stops 18 blocks from the middle | He would end inside the wall of swords |
+| 11, red | The guest is there only in a purge | In a hunt and a hold nobody goes to the side way |
+| 12, stands | A taken stand has a sword again after 25 seconds | He must not run out by himself |
+| 12, circles | He circles at about 6 blocks; there is no circle at 12 | He walks straight to a sword |
+| 9, courtesy | He waits a second after a stagger; there is no special case for hunters on the ground | Gates have no such state |
+| 13, ending | He is played by the shape `vigil` from the last blow on; the lights are particles, the stars belong to the sky | |
+
+**Checked without a game:** every place where a creature stands, in both arrangements, for up to four hunters (reached on foot, nobody in a wall); the way up; that the Round cannot be reached while it is shut; every stance and form drawn and looked at; the art class itself run on stand-ins: coats blow east whichever way he looks, thrown swords, the echo, falling swords, the rise, the turns, the ending.
+
+**Only a game can show:** whether the timing is fair to parry, his health against real gear, how the sky and the light look, whether the flight of a thrown sword is smooth, sounds, how he finds his way over the hill in a hunt, frame rate with 999 swords, and the sums in a party.
