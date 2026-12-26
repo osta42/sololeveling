@@ -176,7 +176,7 @@ public final class GateE5Shapes {
          s.limb(v(e[0], 1, e[1]), v(e[0] * .5, 52, e[1] * .5), .2, STRING);
       }
       // the paper moon, on a string of its own
-      s.blocksAt(-15, 20, -31, 14);
+      s.blocksAt(-17, 24, -31, 14);
       s.bone("moon", "root", v(0, 8, 0));
       s.disc(v(0, 0, 0), v(0, 0, 1), 6.2, .5, 16, PAPER);
       s.ring(v(0, 0, .1), v(0, 0, 1), 6.2, .4, .8, 36, PAPERD, 0);
@@ -201,7 +201,7 @@ public final class GateE5Shapes {
       // stars and clouds of paper
       for (int i = 0, n = 0; n < STARS; i++) {
          double x = (hash(i, 1, 51) - .5) * 58, z = -14 - 24 * hash(i, 2, 51), y = 17 + 15 * hash(i, 3, 51), r = .55 + .6 * hash(i, 4, 51);
-         if (Math.abs(x) < 13 && y < 23 || Math.hypot(x + 15, y - 20) < 8.5) {
+         if (Math.abs(x) < 13 && y < 23 || Math.hypot(x + 17, y - 24) < 8.5) {
             continue;
          }
          s.blocksAt(x, y, z, 30 * (hash(i, 5, 51) - .5));

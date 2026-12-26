@@ -112,9 +112,9 @@ public final class GateE5 extends GatePlan {
    @Override
    public List<View> views() {
       double low = GateE5Place.LOW + 0.5;
-      return List.of(new View("entry", 0, 0.5, 24, 180, -12), new View("hollow", 0, 6, 20, 180, 14), new View("benches", 0, low, 13, 180, -6), new View("benches-near", -1, low + 0.5, 3, 40, 6),
+      return List.of(new View("entry", 0, 0.5, 24, 180, -12), new View("hollow", 0, 6, 20, 180, 14), new View("benches", 0, low, 13, 180, -6), new View("benches-near", -1.5, low + 0.5, 2, 32, 4),
          new View("ring", 0, low, 3, 180, -16), new View("cart", 0, low + 0.6, -11, 180, -10), new View("weights", 0, low, 2, 180, -40), new View("wheel", -14, low, -13, 215, -6),
-         new View("behind", 9, low, -31, 80, 4), new View("child", 3, low, -32, 0, 10), new View("back-at-the-way", 0, low + 1, -15, 0, -8), new View("side", 20, 3, 2, 125, 2), new View("above", 0, 26, 14, 180, 52),
+         new View("behind", 10, low + 2, -30, 84, 10), new View("child", 3, low + 1, -31.5, 0, 14), new View("back-at-the-way", 0, low + 1, -15, 0, -8), new View("side", 20, 3, 2, 125, 2), new View("above", 0, 26, 14, 180, 52),
          new View("caper", 0, low, 0, 180, -6, 6, "caper", FloorMob.REST), new View("caper-swing", 0, low, 0, 180, -14, 15, "caper", GateE5Hung.Caper.SWING),
          new View("caper-slaps", 0, low, 0, 180, -4, 13, "caper", GateE5Hung.Caper.SLAPS), new View("caper-tangled", 0, low, 0, 180, -4, 14, "caper", GateE5Hung.TANGLED),
          new View("major", 0, low, 0, 180, -6, 6, "major", FloorMob.REST), new View("major-sabre", 0, low, 0, 180, -6, 12, "major", GateE5Hung.Major.SABRE),

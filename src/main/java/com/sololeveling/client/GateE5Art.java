@@ -172,6 +172,10 @@ final class GateE5Art extends FloorArt {
       sinks(p, "moon", t, 44, 128, 36);
       for (int i = 0; i < GateE5Shapes.STARS; i++) {
          sinks(p, "star" + i, t, 30 + i * 13 % 40, 100 + i * 13 % 40, 40);
+         if (t < 140) {
+            // back over the wood first, so that none comes down before the curtain
+            p.move("star" + i, 0, 0, -22 * ramp(t, 8, 62 + i * 13 % 40));
+         }
       }
       for (int i = 0; i < GateE5Shapes.CLOUDS; i++) {
          sinks(p, "cloud" + i, t, 40 + i * 6, 124 + i * 5, 36);

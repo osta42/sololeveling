@@ -127,7 +127,7 @@ final class GateE5Moves {
          heap(l, dying);
       } else if (!resting(l, act, t, clock, sits, age)) {
          steps(l, clock, walk, step, 0.16F);
-         float idle = act == FloorMob.REST ? 1 : 0;
+         float idle = act == FloorMob.REST ? ramp(t, 0, 6) : 1 - ramp(t, 0, 5);
          l.turn("head", 0, 10 * sin(clock * 0.05F) * idle, 12 * sin(clock * 0.083F) * idle);
          l.turn("armR", (-24 - 14 * sin(clock * 0.11F)) * idle, 0, (24 + 8 * sin(clock * 0.09F)) * idle).turn("foreR", -58 * idle, 0, 0);
          if (cut) {
@@ -150,7 +150,7 @@ final class GateE5Moves {
             case GateE5Hung.Caper.SLAPS -> {
                float one = hold(t, 2, 9, 11, 14), two = hold(t, 11, 14, 20, 27), three = hold(t, 14, 17, 18, 21), four = hold(t, 18, 21, 24, 30);
                l.turn("body", 0, 40 * one - 42 * two + 26 * three, 0).turn("body", 12 * two, 0, 0);
-               l.turn("armR", -92 * one - 78 * two, -62 * one * 0 + 0, 74 * one - 26 * two).turn("foreR", -40 * one, 0, 0);
+               l.turn("armR", -92 * one - 78 * two, 0, 74 * one - 26 * two).turn("foreR", -40 * one, 0, 0);
                l.turn("armL", -88 * three - 80 * four, 0, -78 * three + 28 * four).turn("foreL", -36 * three, 0, 0);
                l.turn("legL", -20 * one, 0, 0).turn("legR", -26 * two, 0, 0).turn("shinR", 20 * two, 0, 0);
             }
@@ -176,9 +176,8 @@ final class GateE5Moves {
             float aside = blow * hold(t, 0, 7, 24, 36);
             l.turn("armL", -34 + 22 * aside - 16 * roll, 34 - 50 * aside, -6 * aside).turn("foreL", -8 - 12 * roll, 10, 0);
          }
-         if (blow == 0 && roll == 0) {
-            l.turn("armR", -30 + 4 * sin(clock * 0.06F) - 12 * walk * sin(step * 6.2832F), 0, 10).turn("foreR", -34, 0, 0).turn("sabre", -24, 0, 0);
-         }
+         float ready = act == FloorMob.REST ? ramp(t, 0, 6) : 1 - ramp(t, 0, 5);
+         l.turn("armR", (-30 + 4 * sin(clock * 0.06F) - 12 * walk * sin(step * 6.2832F)) * ready, 0, 10 * ready).turn("foreR", -34 * ready, 0, 0).turn("sabre", -24 * ready, 0, 0);
          switch (act) {
             case FloorMob.REEL -> l.turn("body", -14 * hold(t, 0, 4, 9, 15), 0, 0).turn("head", -16 * hold(t, 0, 4, 9, 15), 0, 0);
             case GateE5Hung.TANGLED -> tangled(l, t);
@@ -256,9 +255,6 @@ final class GateE5Moves {
          l.turn("chest", 5, 0, (cut[2] ? 7 : 0) - (cut[3] ? 7 : 0));
       }
       l.turn("lowR", -4 + 4 * sin(clock * 0.05F), 0, 0).turn("lowL", -6 * sin(clock * 0.06F), 0, 0);
-      for (int i = 0; i < 4; i++) {
-         l.turn("finger" + i, 9 * sin(clock * 0.13F + i * 1.3F), 0, 0);
-      }
 
       if (dying > 0) {
          // she puts it all down: four hands in her lap, the head on her breast
@@ -353,6 +349,9 @@ final class GateE5Moves {
          }
       }
       p.turn("jaw", jaw, 0, 0);
+      for (int i = 0; i < 4; i++) {
+         l.upright("finger" + i, 9 * sin(clock * 0.13F + i * 1.3F), "hover", "chest", "lowL", "lowfL");
+      }
       boolean gone = dying > 0;
       for (int i = 0; i < 4; i++) {
          String bone = (i < 2 ? "hold" : "back") + (i % 2 == 0 ? "L" : "R");

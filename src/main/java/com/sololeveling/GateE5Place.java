@@ -78,6 +78,8 @@ final class GateE5Place {
    static void build(FloorCanvas c, int arrangement) {
       ground(c, arrangement);
       wood(c);
+      // no branch hangs where the lift comes down
+      c.clear(-4, 2, 20, 4, 7, 28);
       cart(c);
       if (arrangement == 0) {
          benches(c);
