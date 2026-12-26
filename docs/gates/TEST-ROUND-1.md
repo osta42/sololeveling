@@ -76,3 +76,12 @@ Every gate Lord and every new gate creature has the limit of 3,500 a second, bec
 
 ## Going on, 14:20
 The self-test ran through all 25 gates: 1,182 passed, 3 failed. a2's koi in a tree (mended), and s3's Lord "in a wall" twice: he waits inside the rock on purpose, so the check now leaves out what has no body yet. Afterwards the server ran out of memory while saving: all gates of one run stand in one tick and no chunk is let go. So the self-test runs in parts: `-Pgates=b1,b2` or `-Pgates=none`; before an install, all parts together must cover every gate. The quick pass runs through `tools/gate-round.sh`, one game after another; results in `run/round1/summary.log`.
+
+## Game 1 (14:19 to 14:32, 55fe2f8): b2, a1, a2 fought and WON; with b1 that is 4 of 25
+| Gate | Lord | Lowest fps | Loot | Seen |
+|---|---|---|---|---|
+| b2 | 34 s | 27 | rune, scroll, 5 diamonds, 2 scrap | morning comes over the market at the end; right |
+| a1 | 44 s | 18 (one moment; views 34 and up) | 2 runes, 6 diamonds, ingot, totem | right |
+| a2 | 44 s | 33 | 2 runes, 8 diamonds, ingot, totem | the tree turns green at the end; right |
+
+Other programs ran beside it, so the frame rates are low estimates. Mended after it: a world hunt could open inside a gate (`Hunts`; the floors were already left out), the chest's title was too long for its window, the trial left its question on the screen. **Open:** the game ended with exit code -1073740791 after everything was saved ("All dimensions are saved"): watch whether it comes again.
