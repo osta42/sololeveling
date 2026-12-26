@@ -82,7 +82,7 @@ Still so, plan round it: carved shapes are solid, never clear; `Fight.hurl` thro
 The kick at hunters behind a creature, and bursts set with `mark`, now use `throwing()` too. In a hold, creatures without gravity steer to the anchor through the air. `most()` is still only counted: wake your groups with it in mind. A pack guest keeps its own bar; it is one creature with one bar.
 
 ## What the first eight taught
-- **Look at it before a game does.** Every builder who drew their shapes, poses and views outside the game found real faults: weapons floating out of hands, a helm dropping through the chest, a wing folded outwards, a mask awake too early. Compile the art and shape classes against small stand-ins in your scratch folder and draw pictures of every creature at rest, in each attack (warning, blow, way back), dying, and of the place from each of your `views()`. If `tools/gate-preview/` is in the branch, use that.
+- **Look at it before a game does.** Every builder who drew their shapes, poses and views outside the game found real faults: weapons floating out of hands, a helm dropping through the chest, a wing folded outwards, a mask awake too early. Compile the art and shape classes against small stand-ins in your scratch folder and draw pictures of every creature at rest, in each attack (warning, blow, way back), dying, and of the place from each of your `views()`. If `tools/gate-preview/` is in the branch, use that. **One preview at a time on this PC:** `bash tools/preview-turn.sh java -Xmx1500m ...` waits its turn; never start a drawing or walking program without it.
 - **Walk it on paper.** Run a small search over your `build` blocks: entry to heart, to every group and to the anchor, in both arrangements, with no jump; large creatures fit where they stand and along their way; nothing stands in a wall; block count within the limit.
 - `views()`: the entry, each area, the heart, the side way, then the Lord and each creature in its main attacks (`creature` is the name without the code). The camera run takes these; without them nobody sees your gate.
 - Limit how many are awake yourself: wake groups with `most()` in mind.
@@ -91,6 +91,7 @@ The kick at hunters behind a creature, and bursts set with `mark`, now use `thro
 - What is kept about a stage goes in a `WeakHashMap`, and is dropped in `ended(stage)`.
 - Ids of the game's or another mod's things: look them up in the jar, do not guess.
 - Colour of warnings: they must stand out from the gate's own accent colour. If they do not, choose another for the whole gate and say so in the plan.
+- **Strength has a ceiling** (owner, 2026-12-26: gates must not "outclass the citadel in loot power or difficulty"). When a creature is put down, `GateLords.limit` holds it to a share of the Citadel's weakest boss, by rank: 8,400 health at E, 12,600, 16,800, 23,100, 29,400 and 37,800 at S, for one hunter. So Lords of the higher ranks have the ceiling's health, whatever number you give: make a fight long by what happens in it. Never raise health or attack after a creature is down: that goes past the limit. Chests and finds come from `GateSpoils` only: no graded metal, no finished gear, nothing of your own.
 
 ## Checks
 - `bash tools/floor-compile.sh`, never gradle by hand: other sessions compile here too.
