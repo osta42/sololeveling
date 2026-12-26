@@ -837,7 +837,7 @@
 <text x="511.0" y="1073.0" font-family="Segoe UI,sans-serif" font-size="13.0" fill="#ffffff" text-anchor="middle">1</text>
 <text x="530.0" y="1073.0" font-family="Segoe UI,sans-serif" font-size="14.0" fill="#d5d3de" text-anchor="start">Creatures, in the order met</text>
 <path d="M502.0 1093.0a9.0 9.0 0 1 0 18.0 0a9.0 9.0 0 1 0 -18.0 0Z" fill="none" stroke="#ff4552" stroke-width="3.5" stroke-linejoin="round"/>
-<text x="530.0" y="1098.0" font-family="Segoe UI,sans-serif" font-size="14.0" fill="#d5d3de" text-anchor="start">Thole</text>
+<text x="530.0" y="1098.0" font-family="Segoe UI,sans-serif" font-size="14.0" fill="#d5d3de" text-anchor="start">Skerrow</text>
 <path d="M502.0 1118.0a9.0 9.0 0 1 0 18.0 0a9.0 9.0 0 1 0 -18.0 0Z" fill="#0c2a1c" stroke="#46f0a4" stroke-width="3.0" stroke-linejoin="round"/>
 <text x="530.0" y="1123.0" font-family="Segoe UI,sans-serif" font-size="14.0" fill="#d5d3de" text-anchor="start">A green pin: three blows free that whale</text>
 <path d="M511.0 1133.0L513.6 1139.4L520.5 1139.9L515.3 1144.4L516.9 1151.1L511.0 1147.5L505.1 1151.1L506.7 1144.4L501.5 1139.9L508.4 1139.4Z" fill="#9a6bff" stroke="#ffffff" stroke-width="1.0" stroke-linejoin="round"/>
@@ -1096,7 +1096,7 @@
 <text x="68.0" y="1574.0" font-family="Segoe UI,sans-serif" font-size="12.0" fill="#c8d4f0" text-anchor="start" stroke="#0c0d14" stroke-width="4" paint-order="stroke" stroke-linejoin="round">cloud, y -7</text>
 <text x="60.0" y="1660.0" font-family="Segoe UI,sans-serif" font-size="13.0" fill="#8c8a98" text-anchor="start">West</text>
 <text x="860.0" y="1660.0" font-family="Segoe UI,sans-serif" font-size="13.0" fill="#8c8a98" text-anchor="end">East</text>
-<text x="900.0" y="1200.0" font-family="Georgia,serif" font-size="20.0" fill="#f2f0f7" text-anchor="start">The deck in Thole's three phases</text>
+<text x="900.0" y="1200.0" font-family="Georgia,serif" font-size="20.0" fill="#f2f0f7" text-anchor="start">The deck in Skerrow's three phases</text>
 <path d="M952.0 1246.0L1068.0 1246.0L1068.0 1486.0L1058.0 1514.0L1038.0 1534.0L1010.0 1542.0L982.0 1534.0L962.0 1514.0L952.0 1486.0Z" fill="#0c0b10" stroke="#3a3440" stroke-width="2.0" stroke-linejoin="round"/>
 <path d="M956.0 1292.0L1064.0 1292.0L1064.0 1488.0L956.0 1488.0Z" fill="#6b5138"/>
 <path d="M956.0 1250.0L1064.0 1250.0L1064.0 1290.0L956.0 1290.0Z" fill="#8a6d48"/>
@@ -1215,7 +1215,7 @@
 <path d="M1415.1 1790.4a1.4 1.4 0 1 0 2.7 0a1.4 1.4 0 1 0 -2.7 0Z" fill="#bfffe0"/>
 <path d="M1498.0 1806.0a20.0 20.0 0 1 0 40.0 0a20.0 20.0 0 1 0 -40.0 0Z" fill="none" stroke="#46f0a4" stroke-width="3.0" stroke-linejoin="round"/>
 <path d="M1542.0 1766.0L1551.0 1766.0L1551.0 1806.0L1542.0 1806.0Z" fill="#1a1d24" stroke="#46f0a4" stroke-width="1.0" stroke-linejoin="round"/>
-<text x="1344.0" y="1728.0" font-family="Segoe UI,sans-serif" font-size="14.5" fill="#f2f0f7" text-anchor="start" stroke="#0c0d14" stroke-width="4" paint-order="stroke" stroke-linejoin="round">5  Once more, against Thole</text>
+<text x="1344.0" y="1728.0" font-family="Segoe UI,sans-serif" font-size="14.5" fill="#f2f0f7" text-anchor="start" stroke="#0c0d14" stroke-width="4" paint-order="stroke" stroke-linejoin="round">5  Once more, against Skerrow</text>
 <text x="1344.0" y="1848.0" font-family="Segoe UI,sans-serif" font-size="11.5" fill="#c9c7d4" text-anchor="start">brow at the rail, green ring: he is on his knee, 100 ticks</text>
 <text x="60.0" y="1920.0" font-family="Georgia,serif" font-size="20.0" fill="#f2f0f7" text-anchor="start">The crew beside a hunter</text>
 <path d="M60.0 2225.0L1640.0 2225.0" fill="none" stroke="#8c8a98" stroke-width="1.5" stroke-linejoin="round"/>
@@ -1299,7 +1299,7 @@
 <text x="730.0" y="2267.0" font-family="Segoe UI,sans-serif" font-size="12.0" fill="#a5a3b2" text-anchor="middle">elite, 4.8</text>
 <text x="960.0" y="2249.0" font-family="Georgia,serif" font-size="14.5" fill="#f2f0f7" text-anchor="middle">The Figurehead</text>
 <text x="960.0" y="2267.0" font-family="Segoe UI,sans-serif" font-size="12.0" fill="#a5a3b2" text-anchor="middle">elite, 4.4</text>
-<text x="1330.0" y="2249.0" font-family="Georgia,serif" font-size="14.5" fill="#f2f0f7" text-anchor="middle">Thole, the Harpooner</text>
+<text x="1330.0" y="2249.0" font-family="Georgia,serif" font-size="14.5" fill="#f2f0f7" text-anchor="middle">Skerrow, the Harpooner</text>
 <text x="1330.0" y="2267.0" font-family="Segoe UI,sans-serif" font-size="12.0" fill="#a5a3b2" text-anchor="middle">8.4 to the crown of his hat; the chain is the Mother's</text>
 <text x="60.0" y="2290.0" font-family="Segoe UI,sans-serif" font-size="14.0" fill="#d5d3de" text-anchor="start">The rule: green helps, orange strikes. Whales cannot be hurt by anything. Text in docs/gates/a7-sky-whalers.md.</text>
 </svg>

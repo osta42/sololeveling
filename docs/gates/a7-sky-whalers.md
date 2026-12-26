@@ -1,10 +1,10 @@
 # Gate a7: The Sky Whalers
 
-Rank A. Lord: Thole, the Harpooner. 160 blocks across. Planned 2026-12-26. **Where the build differs from this plan: section 18.** Drawing: `a7-sky-whalers.svg` / `.png`. Look: `tools/GateConceptA7.java`, picture `docs/shots/gates/worlds/a7-sky-whalers.png`. Everything here is Claude's default, for the owner to change (section 17).
+Rank A. Lord: Skerrow, the Harpooner. 160 blocks across. Planned 2026-12-26. **Where the build differs from this plan: section 18.** Drawing: `a7-sky-whalers.svg` / `.png`. Look: `tools/GateConceptA7.java`, picture `docs/shots/gates/worlds/a7-sky-whalers.png`. Everything here is Claude's default, for the owner to change (section 17).
 
 **How to read the numbers.** Places are (x, z) from the middle of the Longreach's deck: x grows east, z south. y 0 is where feet stand there. 20 ticks are one second. Health and power are multiples of an ordinary monster of the gate's level (power 1.0 is that creature's usual blow).
 ## 1. In one paragraph
-Night. The hunters stand on a small flat boat, and it lies still, though what it floats on is cloud. Black ships lie on that cloud with their sails rolled up and yellow lamps along their sides. Over them the northern lights hang in curtains, green below and violet above. And something is singing, very low and very slowly. Then the dark behind the largest ship moves, and it is a whale. She is ninety blocks long. A chain runs from the band round her body to a windlass on the ship. This fleet went out for one night, long ago, to catch the lights. It found that the lights are what the whales sing. So it tied up four of them and has bottled their songs ever since, and the whales can no longer sing the morning up. That is why the night does not end. One goes from deck to deck over boarding bridges. On each ship one whale lies on a chain, and the chain hangs on one green pin. Three blows, and the pin is out. She goes over the ship once, and nobody of the crew keeps his feet. Later, when Thole stands on his deck with the great chain round his waist, the freed ones come alongside, one after another, and wait for a hand. When he falls, he does what he never did: he lets go of the line. Then they sing, all four. They rise through their own light and go; and it gets light.
+Night. The hunters stand on a small flat boat, and it lies still, though what it floats on is cloud. Black ships lie on that cloud with their sails rolled up and yellow lamps along their sides. Over them the northern lights hang in curtains, green below and violet above. And something is singing, very low and very slowly. Then the dark behind the largest ship moves, and it is a whale. She is ninety blocks long. A chain runs from the band round her body to a windlass on the ship. This fleet went out for one night, long ago, to catch the lights. It found that the lights are what the whales sing. So it tied up four of them and has bottled their songs ever since, and the whales can no longer sing the morning up. That is why the night does not end. One goes from deck to deck over boarding bridges. On each ship one whale lies on a chain, and the chain hangs on one green pin. Three blows, and the pin is out. She goes over the ship once, and nobody of the crew keeps his feet. Later, when Skerrow stands on his deck with the great chain round his waist, the freed ones come alongside, one after another, and wait for a hand. When he falls, he does what he never did: he lets go of the line. Then they sing, all four. They rise through their own light and go; and it gets light.
 
 **Told by things only.** The place says it four times: the bottled lights on the Stillroom's racks fade to nothing where no whale is near; the ship's log lies open at "one night"; the whale-lamps burn green when a whale is near; and in the side way stands one small bottle that nobody ever sold (section 13).
 ## 2. The heart: the whales
@@ -23,9 +23,9 @@ Look: a long dark blue body, pale pleated belly, wings longer than a whale's of 
 2. **The chain runs out** (30 ticks): the windlass spins, sparks, roar. The band springs open and drops into the cloud.
 3. **She goes over** (from tick 34). She dips, comes up and passes over that ship from side to side, close enough to feel. At tick 70 the wind of her tail comes down: **every creature awake on that ship is thrown down and stands open for 90 ticks** and takes a quarter more; marks and things in the air are gone. Hunters only feel the wind. So the pin is worth keeping until a group is awake.
 4. **She stays.** She circles the fleet, far out, singing. **From now on whoever falls from that ship or the next is brought up by her:** set down where they left the deck, without the usual loss.
-5. **She comes back once,** in the fight with Thole (section 11): she rises beside the Longreach, her brow at the rail, a green ring on the planks before it. **Lay a hand on it** (use, or strike: it counts as a touch) and she goes over the deck. Thole goes down on a knee for 100 ticks. If nobody comes within 20 seconds she sinks again and comes back 30 seconds later, as often as needed. Each freed whale helps once: 0 to 3 times in the fight.
+5. **She comes back once,** in the fight with Skerrow (section 11): she rises beside the Longreach, her brow at the rail, a green ring on the planks before it. **Lay a hand on it** (use, or strike: it counts as a touch) and she goes over the deck. Skerrow goes down on a knee for 100 ticks. If nobody comes within 20 seconds she sinks again and comes back 30 seconds later, as often as needed. Each freed whale helps once: 0 to 3 times in the fight.
 
-Nobody has to. With no whale freed the gate can be won; it is longer and harder. When Thole falls, every pin that is still in springs out by itself.
+Nobody has to. With no whale freed the gate can be won; it is longer and harder. When Skerrow falls, every pin that is still in springs out by itself.
 ### The song
 Always there, never a tune that ends. One voice begins, another answers from where that whale is, 6 to 11 seconds apart. The aurora brightens with each call. It is made of the game's own sounds, very low (section 14). In phase 3 the Mother sings, and one hears that all before was only breathing.
 ## 3. The place: a fleet on the cloud
@@ -165,12 +165,12 @@ Slots: 1 (-50, 36), 2 (-50, -20), 3 (4, -62), the last lying from west to east.
 | 7:20 | **6:** the Figurehead, 2 Slickers, 1 Bight | slot 3, by the Last Boards | group 5 down to one, or within 10 | She stands where the boards are missing |
 | +1:30 | **7:** 2 Slickers, 2 Bights, 1 Lampwing | the Quiet One | within 11 | No lamp but theirs |
 | 9:00 | - | - | all six down | **`opened`:** the Last Boards are laid |
-| 9:20 | **Thole** | (0, 4) | a hunter within 26 of the heart, so on the quarterdeck stairs | He has had his back to them the whole time. He turns round |
+| 9:20 | **Skerrow** | (0, 4) | a hunter within 26 of the heart, so on the quarterdeck stairs | He has had his back to them the whole time. He turns round |
 | 16:00 | - | - | he falls | section 12 |
 
 For a party `count` on groups 1, 3 and 5. If nothing has been awake for 25 seconds and somebody has left the Tender, the nearest group that counts wakes.
 ## 9. Hunt and hold
-**Hunt** (groups 1, 3, 5, 6; the Last Boards are laid from the beginning). Thole stands on the Longreach, looks across, throws an iron with a line and hauls himself over the rail. `ambushes()` is false. Every 18 to 24 seconds an iron comes down 7 blocks beside a hunter, on deck wide enough (orange ring 2.2, 26 ticks, power 0.6 to whoever stands in it); 20 ticks later he comes in over the side on the line. He leaves the same way after 25 seconds, or when he has lost a tenth of his health in one visit. From phase 2 he stays on the Longreach. A freed whale's pass on a ship brings him down like the crew.
+**Hunt** (groups 1, 3, 5, 6; the Last Boards are laid from the beginning). Skerrow stands on the Longreach, looks across, throws an iron with a line and hauls himself over the rail. `ambushes()` is false. Every 18 to 24 seconds an iron comes down 7 blocks beside a hunter, on deck wide enough (orange ring 2.2, 26 ticks, power 0.6 to whoever stands in it); 20 ticks later he comes in over the side on the line. He leaves the same way after 25 seconds, or when he has lost a tenth of his health in one visit. From phase 2 he stays on the Longreach. A freed whale's pass on a ship brings him down like the crew.
 
 **Hold** (5 waves, 6 in a red gate). `anchor()` (0, 0, 6): **the Capstan.** The Mother's chain goes through it, and hunters have jammed its brake open: as long as it turns, chain runs out. The crew wants to stop it. Real blocks (`stripped_dark_oak_log`, `dark_oak_trapdoor`), bars drawn, turning slowly. In a hold the three kin are chained **at the Longreach itself**, two to port and one to starboard, their pins at the rail: hunters choose the wave to spend each on. Creatures come over the bulwark, 30 ticks of warning, first from two sides, then from four.
 
@@ -180,10 +180,10 @@ For a party `count` on groups 1, 3 and 5. If nothing has been awake for 25 secon
 | 2 | 2 Bights, 2 Lampwings | 5 | the Cooper, 1 Bight, 2 Lampwings |
 | 3 | 2 Slickers, 1 Bight, 2 Lampwings | 6, red | the Figurehead, 2 Slickers |
 
-Then the chain's end is there, and Thole has hold of the last link. He turns to the Capstan only if nobody has been within 14 of him for 8 seconds.
+Then the chain's end is there, and Skerrow has hold of the last link. He turns to the Capstan only if nobody has been within 14 of him for 8 seconds.
 ## 10. Twists
 Always one. **Darkness:** section 5. **Double elites:** a second Cooper and a second Figurehead, each waiting for the first to go down. **No natural healing:** as it is. **Time limit** (not in a hold): the curtains of light go out one after the other as the time runs out. **Burst on death:** the base's blast; Lampwings go at once.
-## 11. Thole, the Harpooner
+## 11. Skerrow, the Harpooner
 **Look: the drawn figure** (`thole()` in the concept), 8.4 blocks to the crown of his hat. Wide apart on two sea boots, as on a deck that heels. A stiff black oilskin like a bell, torn at the hem. Rope wound round his chest, many turns. A cape, a wide hat, under it two green eyes and a beard that is half hair, half rope's ends with iron rings in it. On his back seven irons in a fan. Right hand: the great iron, eight blocks. **Left hand: a fist that has closed round the line so long ago that rope and hand are one.** From an iron ring at his belt the Mother's chain goes across the deck to the windlass. From 40 blocks: a hat, a fan of spears, a chain. Hitbox 2.0 x 7.4.
 
 **Manner.** Patient. He watches the line more than the hunters, gives it slack, takes it in, talks to it under his breath. He is not cruel; he said he would hold on till morning. `GateLord.lord(Rank.A, 1.6, 0.25)`; his health is the ceiling of rank A, so the fight is long by what happens in it. Bar green. He walks the main deck only (|x| up to 11, z -21 to 21), 5 to 8 off, a quarter round after each attack, never the same three times. `throwing()` 5.
@@ -227,14 +227,14 @@ One small bottle on the shelf in the Quiet One's cabin, with a light in it no bi
 `stone()`: `BLACK_TERRACOTTA`, `DARK_OAK_PLANKS`, `VERDANT_FROGLIGHT`. Colour `0x46F0A4`. `leak()`: `GLOW`; `drift`: threads of green and violet that rise along the ring like a curtain, and every 12 seconds a call, very soft. `dress`: a chain from its top to the ground, a lantern beside its foot.
 
 **The song** (`GateA7Song`): each call is two or three of the game's sounds at once, from where that whale is: `ambient.underwater.loop.additions.rare`, `entity.elder_guardian.ambient`, `entity.dolphin.ambient_water`, `block.conduit.ambient`, all at pitch 0.5 to 0.8, the Mother with `block.beacon.ambient` 0.5. Loudness by distance, never above 0.6 of a creature's blow.
-**Others** (pitch): pin `block.amethyst_block.hit` 0.8, 1.0, 1.3; chain runs out `block.chain.fall`, `item.trident.riptide_3` 0.6; pass `entity.phantom.flap` 0.5, `item.elytra.flying`; boards `block.wood.place` 0.8; Slicker `item.armor.equip_leather` 0.7; Lampwing `block.lantern.hit` 1.3; Bight `block.wool.step`, `entity.leash_knot.place` 0.7; Cooper `block.barrel.close` 0.6; Figurehead `block.wood.break` 0.6, `entity.allay.ambient_without_item` 0.5. Thole: 1 `item.trident.throw` 0.6; 2 `item.trident.riptide_1` 0.7, `item.trident.hit_ground`; 4 `block.chain.place` 0.5; 5 `block.wood.break` 0.5, `block.barrel.open` 0.5; 7 `entity.leash_knot.place` 0.6; 8 `item.trident.return` 0.5.
+**Others** (pitch): pin `block.amethyst_block.hit` 0.8, 1.0, 1.3; chain runs out `block.chain.fall`, `item.trident.riptide_3` 0.6; pass `entity.phantom.flap` 0.5, `item.elytra.flying`; boards `block.wood.place` 0.8; Slicker `item.armor.equip_leather` 0.7; Lampwing `block.lantern.hit` 1.3; Bight `block.wool.step`, `entity.leash_knot.place` 0.7; Cooper `block.barrel.close` 0.6; Figurehead `block.wood.break` 0.6, `entity.allay.ambient_without_item` 0.5. Skerrow: 1 `item.trident.throw` 0.6; 2 `item.trident.riptide_1` 0.7, `item.trident.hit_ground`; 4 `block.chain.place` 0.5; 5 `block.wood.break` 0.5, `block.barrel.open` 0.5; 7 `entity.leash_knot.place` 0.6; 8 `item.trident.return` 0.5.
 ## 15. For the builder
 - **Blocks, about 45,000** of 200,000. In a fight only the Last Boards change (90).
 - **Files.** `GateA7` (plan, groups, waves, clears, ending), `GateA7Place` (canvas, ships, bridges, both arrangements), `GateA7Whales` (server: pins, what each whale does, who is thrown down; the brow), `GateA7Paths` (where a whale is at a moment: shared with the art), `GateA7Song`, `GateA7Shapes`, `GateA7Bodies`, `GateA7Creature`, `GateA7Creatures`, `GateA7Elites`, `GateA7Thole`, `client/GateA7Art`, `client/GateA7Poses`, `assets/gatea7/`.
 - **How whales move.** The base sends a thing's place only every second. So `mother` and `kin` stand at the heart and never move; their state says what they do, and the art draws them where `GateA7Paths` says, from state and time. The server asks the same class where the brow is and when the wind comes down.
-- **Order.** 1 sea, sky, whales. 2 ships and bridges. 3 Thole. 4 crew. 5 pins and passes. 6 ending. 7 clears, twists, red.
+- **Order.** 1 sea, sky, whales. 2 ships and bridges. 3 Skerrow. 4 crew. 5 pins and passes. 6 ending. 7 clears, twists, red.
 - **If time is short,** leave out Hand over Hand, then the far ships, never the ending.
-- **Hard parts.** (a) Whales must not pass through masts: every path is checked against the ships. (b) The deck must be readable at night. (c) The chain between Thole and the windlass is drawn from him to a place that stands still. (d) Leaning the sky must not make anyone ill: one number.
+- **Hard parts.** (a) Whales must not pass through masts: every path is checked against the ships. (b) The deck must be readable at night. (c) The chain between Skerrow and the windlass is drawn from him to a place that stands still. (d) Leaning the sky must not make anyone ill: one number.
 ## 16. To check, and what the base lacks
 1. Do creatures cross the bridges? Do the wide ones (Cooper 2.4 on 4)?
 2. Is the green pin understood without a word? If not: a line of text at the first.
@@ -247,13 +247,13 @@ One small bottle on the shelf in the Quiet One's cabin, with a light in it no bi
 ## 17. Choices made
 1. **The whales hold the light, not oil.** A whaling fleet without killing: it bottles songs. No blood is needed to say what is wrong here.
 2. **A whale is not a creature** in the game's sense, so nothing can ever hurt one, not even by mistake.
-3. **Freeing is optional and pays twice:** at once on that ship, and once more against Thole.
+3. **Freeing is optional and pays twice:** at once on that ship, and once more against Skerrow.
 4. **One pin, one colour, three blows.** No bar to fill, no key to find.
 5. **All ships are still, all ways are boards.** "On ropes" in the overview became: the ropes hold the boards. A way that must always work is walked.
 6. **The Longreach pitches in the sky, not in the blocks.**
 7. **He is dragged, not beaten, by her going:** she does not attack him. He could let go.
 8. **He lets go at the end by himself.**
-9. Names (Thole, the ships, Slicker, Lampwing, Bight, the Cooper, the Figurehead, the attacks) are placeholders. A thole is the pin an oar works against.
+9. Names (Skerrow, the ships, Slicker, Lampwing, Bight, the Cooper, the Figurehead, the attacks) are placeholders. A thole is the pin an oar works against.
 ## 18. As built
 2026-12-26, branch `claude/gate-a7`. Everything in sections 2 to 14 is there unless it is named here. No game has run it yet.
 

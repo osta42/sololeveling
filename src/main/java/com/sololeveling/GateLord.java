@@ -60,6 +60,9 @@ public abstract class GateLord extends FloorMob {
          this.strike(level, act);
          return;
       }
+      if (this.age < 1) {
+         return; // the tick the turn is called: a gate sets it up at 1, and one that reads that before has nothing to read
+      }
       this.turning(level, this.phase());
       if (this.age >= this.turns()) {
          this.done(20);
