@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "part=foot": [ { "model": "gatee2:block/foot_a", "y": 0 }, { "model": "gatee2:block/foot_b", "y": 0 }, { "model": "gatee2:block/foot_a", "y": 90 }, { "model": "gatee2:block/foot_b", "y": 90 }, { "model": "gatee2:block/foot_a", "y": 180 }, { "model": "gatee2:block/foot_b", "y": 180 }, { "model": "gatee2:block/foot_a", "y": 270 }, { "model": "gatee2:block/foot_b", "y": 270 } ],
+    "part=stem": [ { "model": "gatee2:block/stem_a", "y": 0 }, { "model": "gatee2:block/stem_b", "y": 0 }, { "model": "gatee2:block/stem_a", "y": 90 }, { "model": "gatee2:block/stem_b", "y": 90 }, { "model": "gatee2:block/stem_a", "y": 180 }, { "model": "gatee2:block/stem_b", "y": 180 }, { "model": "gatee2:block/stem_a", "y": 270 }, { "model": "gatee2:block/stem_b", "y": 270 } ],
+    "part=ear": [ { "model": "gatee2:block/ear_a", "y": 0 }, { "model": "gatee2:block/ear_b", "y": 0 }, { "model": "gatee2:block/ear_a", "y": 90 }, { "model": "gatee2:block/ear_b", "y": 90 }, { "model": "gatee2:block/ear_a", "y": 180 }, { "model": "gatee2:block/ear_b", "y": 180 }, { "model": "gatee2:block/ear_a", "y": 270 }, { "model": "gatee2:block/ear_b", "y": 270 } ],
+    "part=bent": [ { "model": "gatee2:block/bent_a", "y": 0 }, { "model": "gatee2:block/bent_b", "y": 0 }, { "model": "gatee2:block/bent_a", "y": 90 }, { "model": "gatee2:block/bent_b", "y": 90 }, { "model": "gatee2:block/bent_a", "y": 180 }, { "model": "gatee2:block/bent_b", "y": 180 }, { "model": "gatee2:block/bent_a", "y": 270 }, { "model": "gatee2:block/bent_b", "y": 270 } ],
+    "part=young": { "model": "gatee2:block/young" },
+    "part=stubble": [ { "model": "gatee2:block/stubble" }, { "model": "gatee2:block/stubble", "y": 90 } ]
+  }
+}

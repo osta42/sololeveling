@@ -1,0 +1,16 @@
+{
+  "gatee2.name": "The Unreaped Field",
+  "gatee2.lord": "Old Straw",
+  "gatee2.moved": "Something moved.",
+  "gatee2.intime": "You looked in time.",
+  "gatee2.dust": "Chaff in your eyes.",
+  "gatee2.open": "The hurdle is down.",
+  "gatee2.letsgo": "Old Straw lets go.",
+  "gatee2.stand": "Stand!",
+  "gatee2.doll": "The last sheaf. Somebody plaited it, and never brought it in.",
+  "gatee2.in": "It is in.",
+  "entity.solo_leveling.ge2_mawkin": "Mawkin",
+  "entity.solo_leveling.ge2_stook": "Stook",
+  "entity.solo_leveling.ge2_straw": "Old Straw",
+  "block.solo_leveling.e2_wheat": "Unreaped Wheat"
+}
