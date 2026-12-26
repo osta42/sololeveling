@@ -118,7 +118,7 @@ Built 2026-12-26 on `claude/old-gear-62e4d7`. **Switched off, not installed.** O
 
 No old piece becomes a lightning rune: those mods have no lightning gear.
 
-**Quests** (jobs chapter; ids and everybody's progress unchanged): a Silent Gear staff, a job rune, a learned spell, a Silent Gear bow, a warhammer. No other quest or loot table in the pack names an old item (all jars searched). The learned spell reads the list Silent Gear Expansion keeps on the player (`sgexpansion:known_spells`, branch `unified-magic`); the hunter's saved number `spell.learned` counts too.
+**Quests** (jobs chapter; ids and everybody's progress unchanged): a Silent Gear staff, a job rune, a learned spell, a Silent Gear bow, a warhammer. No other quest or loot table in the pack names an old item (all jars searched). The learned spell reads the list Silent Gear Expansion keeps on the player (`sgexpansion:known_spells`, branch `unified-magic`); the hunter's saved number `spell.learned` counts too (kept by `Spells.onTick` on `claude/mage-final-f731a1`: how many spells they know).
 
 **The check:** `gradle --offline -PwithOldGear runOldGearServer`, no window, with the pack's jars of those mods in `libs/oldgear` and a Silent Gear Expansion that has the runes. It looks at the world with the switch off, on and off again: every recipe, every loot table rolled 40 times, 30 villagers of every trade and level, the item list, and every way to a rune in a crafting grid.
 
