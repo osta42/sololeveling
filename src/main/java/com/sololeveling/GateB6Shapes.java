@@ -361,10 +361,10 @@ public final class GateB6Shapes extends GateB6Bodies {
       for (int s = -1; s <= 1; s += 2) {
          for (int k = 0; k < 3; k++) {
             double x = s * (98 + 34 * hash(i, k * s, 31)), z = 4 + 32 * hash(i, k * s, 32), h = 18 + 30 * hash(i, k * s, 33);
-            hill(x, z, 13 + h * .32, h, i * 7 + k * 3 + s, false);
+            down(x, z, 14 + h * .36, h, i * 7 + k * 3 + s + 1);
          }
          double x = s * (164 + 34 * hash(i, s, 35));
-         hill(x, 20, 34, 58 + 34 * hash(i, s, 36), i * 11 + s, true);
+         hill(x, 20, 34, 58 + 34 * hash(i, s, 36), i * 11 + s);
       }
    }
 
@@ -402,25 +402,37 @@ public final class GateB6Shapes extends GateB6Bodies {
       limb(v(tx, LAND + 9, tz), v(tx, LAND + 11.6, tz), 1.1, ROOFR);
    }
 
-   /** A hill in rough courses, each a little smaller and turned against the last. */
-   private void hill(double x, double z, double r, double h, int seed, boolean far) {
-      int n = far ? 11 : 12;
+   /** A near hill in terraces, one on another, all lying the same way: turf below, darker above, trees standing on its steps. */
+   private void down(double x, double z, double r, double h, int seed) {
+      int n = 10;
+      double lx = (hash(seed, 1, 63) - .5) * r * .5, lz = (hash(seed, 1, 64) - .5) * r * .4;
+      for (int k = 0; k < n; k++) {
+         double t = k / (double)n, q = r * (Math.pow(1 - t, .75) * .92 + .08) * (.95 + .1 * hash(seed, k, 61)), cx = x + lx * t, cz = z + lz * t, y0 = LAND - 1 + h * t - .4, y1 = LAND - 1 + h * (t + 1.0 / n);
+         Mat m = t < .35 ? FIELDS[k + seed & 1] : t < .6 ? FIELDS[3] : HILLG;
+         // three across one another make it round; each a hair lower, so that their tops do not flicker
+         box(cx - q, y0, cz - q * .42, cx + q, y1, cz + q * .42, m);
+         box(cx - q * .74, y0, cz - q * .72, cx + q * .74, y1 - .12, cz + q * .72, m);
+         box(cx - q * .42, y0, cz - q * .95, cx + q * .42, y1 - .24, cz + q * .95, m);
+         for (int f = 0; f < 4; f++) {
+            double g = hash(seed * 5 + f, k, 66) * 6.283, a = .78 * q, tx = cx + Math.cos(g) * a, tz = cz + Math.sin(g) * a * .9, s = 1.0 + 1.3 * hash(seed, k * 3 + f, 67);
+            box(tx - s, y1 - .6, tz - s, tx + s, y1 + s * 2.1, tz + s, LEAFC[(k + f) % 3]);
+         }
+      }
+   }
+
+   /** A mountain far off, in rough courses, each a little smaller and turned against the last. */
+   private void hill(double x, double z, double r, double h, int seed) {
+      int n = 11;
       for (int k = 0; k < n; k++) {
          double t = k / (double)n, q = r * (Math.pow(1 - t, .8) * .95 + .05) * (.92 + .16 * hash(seed, k, 61)), turn = (hash(seed, k, 62) - .5) * 1.5;
          double[] c = v(x + (hash(seed, k, 63) - .5) * r * .3, 0, z + (hash(seed, k, 64) - .5) * r * .3);
-         Mat m = far ? t > .66 ? SNOW : t > .3 ? HILLB : HILLG : t < .45 ? LEAFC[k + seed & 1] : t < .9 ? HILLG : HIDEG[0];
+         Mat m = t > .66 ? SNOW : t > .3 ? HILLB : HILLG;
          bar(v(c[0], LAND - 1 + h * t, c[2]), v(c[0], LAND - 1 + h * (t + 1.08 / n), c[2]), v(Math.cos(turn), 0, Math.sin(turn)), q * 2, q * 1.8, m);
          if (k < n - 1) {
             // the same again across its corners: rounder
             bar(v(c[0], LAND - 1 + h * t, c[2]), v(c[0], LAND - 1 + h * (t + .9 / n), c[2]), v(Math.cos(turn + .785), 0, Math.sin(turn + .785)), q * 1.9, q * 1.8, m);
          }
-         if (!far) {
-            for (int f = 0; f < 5; f++) {
-               double g = hash(seed * 5 + f, k, 66) * 6.283, x1 = c[0] + Math.cos(g) * q * .9, z1 = c[2] + Math.sin(g) * q * .85, y1 = LAND - 1 + h * (t + .7 / n), s = 1.2 + 2 * hash(seed, k * 3 + f, 67);
-               box(x1 - s, y1, z1 - s, x1 + s, y1 + s * 1.9, z1 + s, LEAFC[(k + f) % 3]);
-            }
-         }
-         if (far && k > 0 && k < n - 1) {
+         if (k > 0 && k < n - 1) {
             double g = hash(seed, k, 65) * 6.283;
             bar(v(c[0] + Math.cos(g) * q * .8, LAND - 1 + h * (t - .06), c[2] + Math.sin(g) * q * .8), v(c[0] + Math.cos(g) * q * .7, LAND - 1 + h * (t + .8 / n), c[2] + Math.sin(g) * q * .7), v(Math.cos(g + 1), 0, Math.sin(g + 1)), q * .9, q * .8, m);
          }

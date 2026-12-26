@@ -3,6 +3,23 @@ Rank B. Lord: the Goad. 128 x 134 x 118 blocks. Planned 2026-12-26. Drawing: `b6
 
 **How to read the numbers.** Places are (x, y, z) from the middle: x grows east, z grows south, y 0 is where feet are on the back. 20 ticks are one second. Health "1.0" is an ordinary monster of the gate's level. "Share" is what a blow is given as in the code (`power(share)`).
 
+## 0. What was built, and where it differs (2026-12-26)
+**Built whole:** both arrangements, the walk, the four spurs and the hand, three creatures and the Farrier, the Goad with all his attacks, purge, hunt and hold, darkness and double elites, the red gate, the ending, the splinter, the stone, the tune, 27 views. **It has not run in a game yet.** Checked without one: the base's own `FloorCheck` over both arrangements and all three clears (no fault; about 47,000 blocks; 11,131 boxes), the way on foot to every creature, every shape in its poses, and the views, drawn with the gate's own art, light and sky.
+
+Where it differs from the first plan (the text below agrees with this):
+- **The Flinch** has its strips 32 degrees apart, so that there is room to stand between two of them near him. The bursts run out at 1.5 blocks a tick; the single long one at 2.6.
+- **The Haul** is shown for 34 ticks; the stones roll at 0.75 blocks a tick. In the second half a second set comes from the other side.
+- **A boulder breaks on a spur** that is still in, on the hawthorn and on anything a hunter has built.
+- **Before he shows himself** the spurs do not give. They sit as fast as he does.
+- **The hand** needs him on the shoulders. In a hunt it waits until he comes back there.
+- **Whoever falls on to the round of its side,** where there is no way up, is set back like any other who falls.
+- **In the ending** the head comes round over its right shoulder, looks at the hunters where the fight was, and stays turned to them as it lies down. The lids shut at 316.
+- **The giant's body, the land and the far hills are carved shapes,** since they move. Everything a hunter can stand on is real blocks.
+
+**Strength and loot** (owner, 2026-12-26: never above the Citadel). Everything here is put down by the base, which holds it to the ceiling of rank B: 23,100 health for one hunter. Nothing raises health or attack afterwards. What the splinter and the chest give is `GateSpoils`' business.
+
+Only a game can show: whether the steps are felt without troubling anybody (sound from the side the foot comes down on, half a degree of rocking); whether the land below stays drawn at every view distance and with shaders; the hand closing on him, on a slow line too; whether four spurs are too quick for a party of four; whether the tune stays in step with the feet.
+
 ## 1. In one paragraph
 A cool morning, high over fields and rivers. The hill under your feet has standing stones for a spine, two empty crofts, an orchard, and baskets as big as barns at its sides. Then the ground takes a step. It is the back of a giant that has walked for an age. In the nape of its neck sits the one who drives it: the Goad, who has been there so long that he has grown in. **The giant is never the enemy.** The hunters pull out the spurs he has driven into it, and it reaches back over its own shoulder to help. When he is gone it takes two more steps, looks round to see who was so kind, sits down in the evening, and sleeps.
 
@@ -162,4 +179,4 @@ On the flank nobody needs to visit, a splinter of the harness as long as an arm 
 `mossy_cobblestone`, `moss_block`, `stripped_dark_oak_log`. Every few seconds a far thud. Leaks petals.
 
 ## 15. Limits
-About 60,000 of 160,000 blocks, under 9,000 of 24,000 boxes. No jump is needed anywhere. The ground may be dug, but not the girth, the panniers or the shoulders.
+About 47,000 of 160,000 blocks, about 11,100 of 24,000 boxes. No jump is needed anywhere. The ground may be dug, but not the girth, the panniers or the shoulders.
