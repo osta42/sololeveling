@@ -65,6 +65,13 @@ public final class MageStage {
       player.setHealth(player.getMaxHealth());
    }
 
+   /** Onto the support's path, half hurt. */
+   public static void support(ServerPlayer player) {
+      Support.reset();
+      Support.choose(player, 1);
+      player.setHealth(player.getMaxHealth() * 0.5F);
+   }
+
    public static void mana(ServerPlayer player, float share) {
       PlayerData data = Sys.data(player);
       data.mana = Sys.maxMana(data) * share;

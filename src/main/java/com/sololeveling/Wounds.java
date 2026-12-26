@@ -98,6 +98,11 @@ public final class Wounds {
       return wound == null ? 0 : wound.left;
    }
 
+   /** Lets go of held feet at the next tick. */
+   static void free(ServerPlayer player) {
+      ROOTED.computeIfPresent(player.getUUID(), (id, left) -> 1);
+   }
+
    public static void heal(ServerPlayer player) {
       ALL.remove(player.getUUID());
    }

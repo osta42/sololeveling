@@ -124,7 +124,21 @@ public final class Skills {
       /** Mage: the ground burns, and sets off the marks of what stands on it. */
       EMBER_FIELD(Jobs.Job.MAGE, 70, 70, 600, 0xFFFF8A3C),
       /** Mage: all the mana there is, on one creature. */
-      LAST_WORD(Jobs.Job.MAGE, 100, 0, 2400, 0xFFFFF4D8);
+      LAST_WORD(Jobs.Job.MAGE, 100, 0, 2400, 0xFFFFF4D8),
+
+      // ---- the Support Mage (2026-12-26), see Support
+      /** Heals one friend by a share of their health. */
+      MENDING_LIGHT(Jobs.Job.MAGE, 40, 120, 0xFF9CF5B4),
+      /** A strong shield on one friend. */
+      WARDING_SHELL(Jobs.Job.MAGE, 45, 300, 0xFF8FD0FF),
+      /** One of three hymns for the party: harder blows, lighter wounds, or quicker hands. */
+      BATTLE_HYMN(Jobs.Job.MAGE, 20, 40, 0xFFFFC86A),
+      /** Takes wounds, harmful effects and fire off the party. */
+      CLEAR_WATERS(Jobs.Job.MAGE, 60, 50, 400, 0xFF7FF0E4),
+      /** A smaller shield on the whole party. */
+      AUREOLE(Jobs.Job.MAGE, 70, 80, 600, 0xFFFFE9A8),
+      /** For some seconds no blow can fell the party. */
+      NONE_SHALL_FALL(Jobs.Job.MAGE, 100, 150, 3600, 0xFFFFF8E0);
 
       public final int unlockLevel;
       public final int mana;
@@ -216,7 +230,7 @@ public final class Skills {
       return switch (skill.source) {
          case GENERAL -> data.level >= skill.unlockLevel;
          // those that come with the job stay with it whatever an operator makes of the level
-         case JOB -> Jobs.of(data) == skill.job && (skill.unlockLevel <= Jobs.JOB_LEVEL || data.level >= skill.unlockLevel);
+         case JOB -> Jobs.of(data) == skill.job && Support.open(data, skill) && (skill.unlockLevel <= Jobs.JOB_LEVEL || data.level >= skill.unlockLevel);
          case BOSS -> learned(data, skill);
       };
    }

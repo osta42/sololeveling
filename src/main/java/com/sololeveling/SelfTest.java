@@ -2783,7 +2783,7 @@ int levelWas = data.level;
       data.extra = new net.minecraft.nbt.CompoundTag();
    }
 
-   private static FakePlayer hunter(ServerLevel level, String name, FakePlayer beside, java.util.Map<java.util.UUID, net.minecraft.server.level.ServerPlayer> all) {
+   static FakePlayer hunter(ServerLevel level, String name, FakePlayer beside, java.util.Map<java.util.UUID, net.minecraft.server.level.ServerPlayer> all) {
       FakePlayer hunter = FakePlayerFactory.get(level, new com.mojang.authlib.GameProfile(java.util.UUID.nameUUIDFromBytes(("sl-test-" + name).getBytes()), name));
       hunter.setData(SoloLeveling.DATA, new PlayerData());
       hunter.setPos(beside.getX() + 2.0, beside.getY(), beside.getZ());

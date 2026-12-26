@@ -449,6 +449,7 @@ public final class MoreSkills {
          case OVERCHANNEL -> Mage.overchannel(player, level);
          case EMBER_FIELD -> Mage.emberField(player, level);
          case LAST_WORD -> Mage.lastWord(player, level);
+         case MENDING_LIGHT, WARDING_SHELL, BATTLE_HYMN, CLEAR_WATERS, AUREOLE, NONE_SHALL_FALL -> Support.cast(player, data, skill, level);
          default -> false;
       };
    }
@@ -1151,6 +1152,11 @@ public final class MoreSkills {
    /** Undying Ember: the blow that would kill leaves the hunter standing instead. */
    @SubscribeEvent(priority = EventPriority.HIGHEST)
    public static void onDeath(LivingDeathEvent event) {
+      if (event.getEntity() instanceof ServerPlayer held && Support.unbroken(held) && !event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+         event.setCanceled(true);
+         Support.stand(held);
+         return;
+      }
       if (event.getEntity() instanceof ServerPlayer player && ember(player) && !event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
          int level = levelOf(EMBER, player);
          EMBER.remove(player.getUUID());

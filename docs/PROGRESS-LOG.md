@@ -2,6 +2,9 @@
 
 Newest entry first. One entry per clean-up or milestone: what was true on GitHub at that moment. The running state is in HANDOFF.md; this file is the history.
 
+## 2026-12-26: a Mage chooses attack or support (branch support-mage, not tested, not installed)
+Owner: "let's have an attack mage and support mage". Six new skills, healing by share of the target's health, shields, one hymn for the party. `docs/SKILLS.md`.
+
 ## 2026-12-26: every creature hits 20% harder
 Owner: "Upgrade the damage more it's still too low, 20 percent increase across all". One number, `Mobs.HARDER`, on top of the mob overhaul. Not installed, not played.
 
