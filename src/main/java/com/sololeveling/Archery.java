@@ -4,8 +4,14 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.entity.EquipmentSlotGroup;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.item.BowItem;
 import net.minecraft.world.item.CrossbowItem;
+import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModList;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.ItemAttributeModifierEvent;
 
 /**
  * What an enchantment such as Power adds to a hunter's arrow (owner, 2026-12-26: "i need to be doing around 1-2k per hit",
@@ -15,11 +21,32 @@ import net.neoforged.fml.ModList;
  * any other shot Power was multiplied by the arrow's speed, which that mod raises with Perception (about 17 times at 100)
  * while taking the same off the arrow's own damage only. Here Power counts on every shot, at the speed the bow alone gives.
  */
+@EventBusSubscriber(modid = SoloLeveling.MODID)
 public final class Archery {
    private static final ResourceLocation VELOCITY = ResourceLocation.parse("ranged_weapon:velocity");
    private static final boolean RANGED = ModList.get() != null && ModList.get().isLoaded("ranged_weapon_api");
 
+   private static final ResourceLocation DAMAGE = ResourceLocation.parse("ranged_weapon:damage"), DAMAGE_ID = ResourceLocation.parse("ranged_weapon:base_damage");
+
    private Archery() {
+   }
+
+   /**
+    * Silent Gear's bows work out their arrows themselves and lack the ranged damage every other bow has. Ranged Weapon API then
+    * leaves the arrow's damage alone while Perception makes it some 17 times as fast, and a full draw did 2,400 to 7,800; and the
+    * Ranger's own skills, which grow with that number, had none (measured 2026-12-26). They get the plain bow's here.
+    */
+   @SubscribeEvent
+   public static void ranged(ItemAttributeModifierEvent event) {
+      boolean crossbow = event.getItemStack().getItem() instanceof CrossbowItem;
+      if (!RANGED || !crossbow && !(event.getItemStack().getItem() instanceof BowItem)) {
+         return;
+      }
+      BuiltInRegistries.ATTRIBUTE.getHolder(DAMAGE).ifPresent(damage -> {
+         if (event.getModifiers().stream().noneMatch(entry -> entry.attribute().is(DAMAGE))) {
+            event.addModifier(damage, new AttributeModifier(DAMAGE_ID, crossbow ? 9.0 : 6.0, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND);
+         }
+      });
    }
 
    /** The arrow's blow with the enchantments counted once. {@code enchanted} is its base damage with them. */

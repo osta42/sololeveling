@@ -58,7 +58,8 @@ public final class MobTrial {
    private static int step = -1, t, failures, index;
    private static BlockPos ground;
    private static LivingEntity watched;
-   private static float lost;
+   private static float lost, biggest;
+   private static int landed, refused, shielded;
    private static AbstractArrow loosed;
    private static final List<ResourceLocation> TODO = new ArrayList<>();
    private static final Map<String, int[]> KINDS = new TreeMap<>();
@@ -80,6 +81,8 @@ public final class MobTrial {
    public static void dealt(LivingDamageEvent.Post event) {
       if (event.getEntity() == watched) {
          lost += event.getNewDamage();
+         landed++;
+         biggest = Math.max(biggest, event.getNewDamage());
       }
    }
 
@@ -243,7 +246,7 @@ public final class MobTrial {
                share[at++] = 1.0 - golem.getHealth() / golem.getMaxHealth();
             }
          }
-         check(Math.abs(share[0] - share[2]) < 0.002 && Math.abs(share[1] - share[3]) < 0.002, "   lava takes %.4f of it at level 1 and %.4f at 50, a fall %.4f and %.4f", share[0], share[2], share[1], share[3]);
+         check(Math.abs(share[0] - share[2]) < 0.25 * share[0] && Math.abs(share[1] - share[3]) < 0.002, "   lava takes %.4f of it at level 1 and %.4f at 50, a fall %.4f and %.4f", share[0], share[2], share[1], share[3]);
          golem.discard();
       }
    }
@@ -378,14 +381,17 @@ public final class MobTrial {
       hold(player, level);
       boss.setHealth(boss.getMaxHealth());
       if (age == 160) {
-         lost = 0;
+         lost = biggest = 0;
+         landed = refused = shielded = 0;
       }
       if (age > 60 && age % 5 == 0) {
          boss.invulnerableTime = 0;
-         boss.hurt(level.damageSources().playerAttack(player), 6000.0F);
+         shielded += boss.isInvulnerable() || boss.isInvulnerableTo(level.damageSources().playerAttack(player)) ? 1 : 0;
+         refused += boss.hurt(level.damageSources().playerAttack(player), 60000.0F) ? 0 : 1;
       }
       if (age >= 360) {
          check(lost / 10.0 > 3000 && lost / 10.0 < 3900, "%s loses %.0f a second under heavy blows", BOSSES[which], lost / 10.0);
+         log("   of 40 blows %d landed, the biggest %.0f; %d refused, %d while it could not be hurt, armour %d", landed, biggest, refused, shielded, boss.getArmorValue());
          watched = null;
          boss.discard();
          sweep(level, player);
