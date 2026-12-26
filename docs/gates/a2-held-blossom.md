@@ -1,6 +1,6 @@
 # Gate a2: The Held Blossom
 
-Rank A. Lord: Orrin, the Last Gardener. 160 x 160 blocks of isles in the sky, 110 high. Planned 2026-12-26; nothing built. Drawing: `a2-held-blossom.svg` / `.png`. The place, the Lord, "he prunes the isle" and "the petals land" come from `README.md`; the look and his outline from scene 5 of `tools/GateConcept.java`. Everything else is Claude's default, for the owner to change (section 16).
+Rank A. Lord: Orrin, the Last Gardener. 160 x 160 blocks of isles in the sky, 110 high. Planned and built 2026-12-26; compiled, never yet run in a game. Where the build differs from the plan: section 17. Drawing: `a2-held-blossom.svg` / `.png`. The place, the Lord, "he prunes the isle" and "the petals land" come from `README.md`; the look and his outline from scene 5 of `tools/GateConcept.java`. Everything else is Claude's default, for the owner to change (section 16).
 
 **How to read the numbers.** Places are (x, z) from the middle: x east, z south. y is where feet stand. 20 ticks are one second. Health and power are multiples: 1.0 is an ordinary monster of the level, and an attack's **share** is what goes into `power(share)`. "Ring 2.0" means `mark` with 2.0, so it is 2.7 wide in the game (`WIDER`), and that is what is drawn.
 
@@ -295,3 +295,19 @@ After it the gate stays as it is, a blue summer evening, until the party leaves.
 6. **Creatures:** gardeners of grafted wood, koi in the air, a watering can that brings the dead back, a clipped boar, a tree off a wall. No bees, no moths, no glasshouse: they belong to other gates and to floor 8.
 7. **He falls without a word,** and a tree in leaf stands there. **The sun sets and the crown turns green.** The gate ends not in loss but in summer. The darker way: leave the tree bare.
 8. **Red** is crimson petals and Regalhart, and no fourth phase. All names are placeholders.
+
+## 17. As built (2026-12-26)
+Everything in sections 2 to 15 is there but for what is listed here. Measured without a game: 117,495 and 116,869 blocks; 20,128 carved boxes over all shapes. Both arrangements can be walked without a jump, and there is one connected way for a body 3 wide and 9 high (Orrin), 3 high (Topiary) and 5 high (Espalier).
+
+**Left out.** Koi do not swim up the falls. A shoot does not burst under Burst on Death. No crickets in the ending: the game has no such sound (the bird is `entity.parrot.ambient`).
+
+**Different.**
+- **Place.** Pavement and lawn mix in patches, not in lines. Sixteen pillars, with arches between whole ones. The nursery has six beds of 9 x 5; its seedlings are carved. The still pool is `clear_ice`. The crown has two low boughs more and a middle. Two trees moved, D (-46, 0) and E (55, 2), and some creatures: Grafters B (-34, 37), C (44, 40), (44, 30), (54, 30), D (-53, 1), G (6, 19); second Topiary D (-61, -5), E (58, -10); second Espalier E (60, -21), D (-68, 5).
+- **Drifts** hang at y +1.3, low enough for a sword. A drift waits up to 60 ticks longer for Orrin when he is on his way.
+- **Red** has shapes of its own (`petalsred`, `driftred`), not a hall state. **Darkness** makes only the drifts glow, not roads or warnings.
+- **The art** learns the ending and the time limit from the stage's `mood`, the red from the roll, the cuts from the hall's state.
+- **Pieces** come back from the grid, not from a map of blocks taken: what hunters dug out of them is whole again.
+- **Orrin** hunts them on whichever isle they are, but not on the entry lawn: then he waits on G. When Hold begins he waits on no isle and comes at once from the south. Phases that end while he is in the air turn when he has landed. His kick (the base's) still throws 7 blocks.
+- **The Topiary** can be parried in its charge for the same 60 ticks as against a wall.
+
+**Only a game can tell:** how it looks with real light, whether drifts are easy to strike, whether creatures find their way over the roads (their floor is barrier blocks), whether 34 x 36 is ground enough in phase 3, the frame rate when a piece goes and when the crown turns green, whether the Regalhart stays on its isle and hides its bar, and all numbers.
