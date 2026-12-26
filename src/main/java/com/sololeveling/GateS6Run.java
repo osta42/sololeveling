@@ -137,7 +137,7 @@ final class GateS6Run {
    }
 
    final GateStage stage;
-   FloorProp vigil, hedge, near, giants, hall, company, own, candles;
+   FloorProp vigil, hedge, near, giants, hall, company, own, candles, fallen;
    final List<Stand> stands = new ArrayList<>();
    private final List<Flight> flights = new ArrayList<>();
    private final List<Flight> coming = new ArrayList<>();
@@ -148,7 +148,8 @@ final class GateS6Run {
    ServerPlayer turned;
    /** Swords of the thousand sent back to him so far. */
    int sent;
-   boolean guest;
+   /** Where he stood when he stopped. */
+   double endX, endY, endZ;
    int clock;
 
    private GateS6Run(GateStage stage) {
@@ -253,7 +254,7 @@ final class GateS6Run {
    private void homeward(FloorMob by, Vec3 from, Vec3 to, double back, Runnable returned) {
       Vec3 way = to.subtract(from);
       double speed = 1.6;
-      Flight f = new Flight(by, from, way, speed, Math.max(1.0, way.length() - 0.4), 0.0F, back, returned, this.drawn(from, way, speed, true));
+      Flight f = new Flight(by, from, way, speed, Math.max(1.0, way.length() - 0.4), 0.0F, back, returned, this.drawn(from, way, speed, false));
       f.home = true;
       this.coming.add(f);
    }

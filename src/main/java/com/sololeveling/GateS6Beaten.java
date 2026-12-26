@@ -36,6 +36,10 @@ abstract class GateS6Beaten extends FloorMob {
       super(type, level, bar);
    }
 
+   final void kneels(boolean kneels) {
+      this.flag(KNEELS, kneels);
+   }
+
    /** What it does next, a hunter this far off: one of its attacks, or 0 to come nearer. */
    abstract int choose(ServerPlayer hunter, double distance);
 

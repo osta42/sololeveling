@@ -17,7 +17,7 @@ public final class GateS6Rig {
 
    /** A stance. */
    public static final class Key {
-      static final int YAW = 0, TWIST = 1, LEAN = 2, SIDE = 3, CROUCH = 4, FWD = 5, FOOT_R = 6, FOOT_L = 7, SPREAD = 8, LIFT_R = 9, LIFT_L = 10, RP = 11, RD = 14, LP = 17, LD = 20, GRIP = 23, FLAT = 24, NOD = 25, LOOK = 26, TURN = 27, COUNT = 28;
+      public static final int YAW = 0, TWIST = 1, LEAN = 2, SIDE = 3, CROUCH = 4, FWD = 5, FOOT_R = 6, FOOT_L = 7, SPREAD = 8, LIFT_R = 9, LIFT_L = 10, RP = 11, RD = 14, LP = 17, LD = 20, GRIP = 23, FLAT = 24, NOD = 25, LOOK = 26, TURN = 27, COUNT = 28;
       public final float[] k = new float[COUNT];
 
       public Key() {
