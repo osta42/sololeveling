@@ -269,7 +269,7 @@ final class GateD5Art extends FloorArt {
             wide = (state == 2 ? 2 : 0.6F) + far * k;
             up = (state == 2 ? 16 : 12) * k * k + 1.2F * k + (g % 3) * 2 * k;
          }
-         p.turn(b, 0, t * (state == 0 ? 15 : 6) + g * 51, 0).size(b, wide, 1, wide).move(b, state == 0 ? 0 : 3 * t / end, up, 0);
+         p.turn(b, 0, t * (state == 0 ? 15 : 6) + g * 51, 0).size(b, wide / 5, Math.min(1, wide / 3), wide / 5).move(b, state == 0 ? 0 : 3 * t / end, up, 0);
          beat(p, b, clock * 0.9F + g * 1.4F, 1);
       }
    }

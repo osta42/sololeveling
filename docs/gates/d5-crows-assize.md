@@ -195,3 +195,16 @@ All from the game, with pitch: caws from `PARROT_HURT` and `PARROT_IMITATE_VEX`,
 5. **No hold,** by the rank's rule. A hold would suit the dock.
 6. **The white crow** changes only who leaves last.
 7. **The colour:** winter grey with one band of brass. The other way: dusk, with lanterns on the posts.
+
+## 15. As built
+What the code does where it differs from, or adds to, the plan above.
+- **Moods** have seven numbers: 0 sitting, 1 named, 2 risen, 3 risen with one named, 4 hush, 5 leaving, 6 empty.
+- **A hunt** has seven creatures (three Pleaders and a Tipstaff below; two and one above), an open court and an empty bench. The Judge sentences only once he has risen; until then he hunts with Order, Overruled and Adjourned. When the base puts him near a hunter he comes from above.
+- **"All rise"** happens at half health in every gate. In a red gate it is the change of phase, in others it is his own turn, during which he cannot be hurt.
+- **Quills** are five rows, not three. Each feather is marked in red first and stays in the ground for two seconds.
+- **The Jury** is one creature, drops nothing and counts for nothing. The named hunter's blows do 15 percent to it, everybody else's all. It is out for 12 seconds at most.
+- **The wall of crows** starts to push at 14.3 blocks from the middle, 1.3 seconds after it is seen to rise. Only hunters on the level of the court are pushed.
+- **What shines** flashes for 5 seconds and is dull for 40. There are four: bell, mirror and key in the court, one more mirror below on the cairn.
+- **At most two officers attack at the same time,** and one more for each further hunter. Pleaders sent by three knocks do not wait for that.
+- **If nobody comes to them for 35 seconds,** a group wakes and comes.
+- Two of the finest twig pieces are drawn as one, to stay under the count of shapes: 20,166 of 24,000. 34,162 blocks of 90,000.

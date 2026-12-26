@@ -116,7 +116,7 @@ final class GateD5Shapes {
          double y = .4 + g * .55;
          layer(s, "p" + g, "root", y);
          for (int i = 0; i < 8; i++) {
-            double a = 360.0 * (i + .7 * hash(g, i, 34)) / 8, r = .7 + 1.0 * hash(g, i, 35), q = Math.toRadians(a);
+            double a = 360.0 * (i + .7 * hash(g, i, 34)) / 8, r = 3.6 + 4.4 * hash(g, i, 35), q = Math.toRadians(a);
             flyer(s, "p" + g, Math.sin(q) * r, y, Math.cos(q) * r, a + 90, .8 + .4 * hash(g, i, 36));
          }
       }
@@ -267,12 +267,12 @@ final class GateD5Shapes {
             continue;
          }
          double l = .55 + .5 * hash(i, 4, 91);
-         for (int q = 0; q < 4; q++) {
-            double ox = (hash(i, q, 92) - .5) * .7, oz = (hash(i, q, 93) - .5) * .7, h = l * (.8 + .4 * hash(i, q, 94));
+         for (int q = 0; q < 6; q++) {
+            double ox = (hash(i, q, 92) - .5) * .8, oz = (hash(i, q, 93) - .5) * .8, h = l * (.8 + .4 * hash(i, q, 94));
             s.bone("g" + g, "root", null);
-            s.bar(v(ox, -.08, oz), v(ox + .2 * h, h * .56, oz), v(0, 0, 1), .10, .05, STRAWD);
+            s.bar(v(ox, -.08, oz), v(ox + .14 * h, h * .6, oz), v(0, 0, 1), .05, .04, STRAWD);
             s.bone("t" + g, "g" + g, null);
-            s.bar(v(ox + .18 * h, h * .52, oz), v(ox + .72 * h, h * .88, oz + .06), v(0, 0, 1), .085, .045, q % 2 == 0 ? STRAWG : STRAWD);
+            s.bar(v(ox + .125 * h, h * .56, oz), v(ox + .56 * h, h * 1.02, oz + .06), v(0, 0, 1), .04, .035, q % 2 == 0 ? STRAWG : STRAWD);
          }
       }
       // pages under stones, and against whatever stopped them

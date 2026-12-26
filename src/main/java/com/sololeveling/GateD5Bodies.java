@@ -128,6 +128,7 @@ final class GateD5Bodies {
       }
       // the crook, upright in the right hand; made along y so that the art can lay it forward
       s.bone("crook", "foreR", v(-7, 21.4, 9));
+      s.bone("staff", "crook", v(-7, 21.4, 9));
       s.limb(v(-7, 1.4, 9), v(-7, 44, 9), 1.1, HURDLE);
       s.box(-7.9, 0, 8.1, -6.1, 3.4, 9.9, SHINY);
       s.shard(v(-7, 1, 9), v(-7, -2.4, 9), 1.4, SHINY);

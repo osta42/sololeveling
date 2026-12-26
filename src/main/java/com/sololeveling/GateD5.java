@@ -679,6 +679,13 @@ public final class GateD5 extends GatePlan {
          }
          stage.sound(SoundEvents.PHANTOM_FLAP, 0, 5, -14, 2.0F, 1.3F);
       }
+      if (t == 288) {
+         // a lark, far up
+         for (int i = 0; i < 4; i++) {
+            int n = i;
+            stage.after(1 + i * 3, () -> stage.sound(SoundEvents.PARROT_AMBIENT, 12, 30, 10, 3.0F, 1.7F + 0.1F * n));
+         }
+      }
       if (t == 279) {
          stage.sound(SoundEvents.PHANTOM_FLAP, 0, 7, -10, 1.6F, 1.35F);
       }

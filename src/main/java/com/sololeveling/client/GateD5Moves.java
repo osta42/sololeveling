@@ -68,8 +68,8 @@ final class GateD5Moves {
          case Tipstaff.CROOK -> {
             float wind = hold(t, 0, 11, 13, 16), cast = ramp(t, 13, 16) * (1 - ramp(t, 27, 36)), pull = caught ? ramp(t, 17, 24) : 0;
             // back over the shoulder, then laid out along the ground at breast height; the hook looks forward
-            armR = 34 * wind - 74 * cast + 60 * pull * cast;
-            foreR = -20 * wind + 26 * cast - 26 * pull;
+            armR = 34 * wind - 26 * cast + 30 * pull * cast;
+            foreR = -20 * wind + 10 * cast - 10 * pull;
             crook = -52 * wind + 92 * cast - 10 * pull;
             crookOut = 1.05F * cast - 0.9F * pull;
             lean = -14 * wind + 24 * cast - 26 * pull;
@@ -83,9 +83,9 @@ final class GateD5Moves {
             float wind = hold(t, 0, 7, 9, 12), jab = hold(t, 9, 12, 16, 26);
             // turned over: the brass tip goes in front
             crook = -86 * Math.max(wind, jab);
-            armR = 30 * wind - 58 * jab;
-            foreR = -40 * wind + 34 * jab;
-            crookOut = 0.35F * wind + 0.9F * jab;
+            armR = 30 * wind - 22 * jab;
+            foreR = -40 * wind + 10 * jab;
+            crookOut = 0.35F * wind - 0.8F * jab;
             lean = -10 * wind + 26 * jab;
             turn = -26 * wind + 22 * jab;
             look = 0;
@@ -121,7 +121,7 @@ final class GateD5Moves {
       }
       p.move("body", 0, bob, 0).turn("body", lean, turn, 2.5F * leg).turn("neck", neck - lean * 0.5F, 0, 0).turn("head", head - lean * 0.3F, look - turn * 0.6F, tilt).turn("jaw", jaw, 0, 0);
       p.turn("legL", 34 * leg - 8, 0, 0).turn("legR", -34 * leg - 8, 0, 0).turn("shinL", 8 + 34 * Math.max(0, -leg), 0, 0).turn("shinR", 8 + 34 * Math.max(0, leg), 0, 0);
-      p.turn("armR", armR - lean, armRy, 0).turn("foreR", foreR, 0, 0).turn("crook", crook - (armR + foreR), 0, 0).move("crook", 0, 0, crookOut);
+      p.turn("armR", armR - lean, armRy, 0).turn("foreR", foreR, 0, 0).turn("crook", crook - (armR + foreR), 0, 0).move("staff", 0, crookOut, 0);
       p.turn("armL", armL + 18 * leg, 0, 0).turn("foreL", foreL, 0, 0).turn("coat", coat * 0.5F, 0, 2 * sin(age * 0.09F)).turn("bells", 10 * sin(age * 0.2F) * (0.3F + walk), 0, 12 * leg);
       if (dying > 0) {
          // it folds up like an umbrella: the coat is left, then the wind has that
@@ -267,7 +267,7 @@ final class GateD5Moves {
       for (int i = 0; i < 12; i++) {
          String b = "c" + i;
          float lap = age * (0.17F + 0.02F * (i % 3)) * fast + i * 2.399F, r = (0.7F + 0.32F * (i % 4) + 0.18F * sin(age * 0.13F + i)) * wide * away;
-         float y = 0.35F + 0.19F * i % 1.9F + 0.3F * sin(age * 0.11F + i * 2.1F) + 2 * dying;
+         float y = 0.65F + 0.19F * i % 1.9F + 0.3F * sin(age * 0.11F + i * 2.1F) + 2 * dying;
          p.move(b, r * sin(lap), y, r * (float)Math.cos(lap)).turn(b, 10 * sin(age * 0.2F + i), (float)Math.toDegrees(lap) + 90 - 16, -18);
          float beat = age * 1.05F + i * 1.7F;
          p.turn(b + "L", 0, 0, 12 + 46 * sin(beat)).turn(b + "R", 0, 0, -12 - 46 * sin(beat));
@@ -276,7 +276,7 @@ final class GateD5Moves {
          }
       }
       for (int g = 0; g < 5; g++) {
-         p.turn("v" + g, 0, age * (7 + g) * fast + g * 60, 0).size("v" + g, wide * away, 1, wide * away).move("v" + g, 0, 0.25F * sin(age * 0.1F + g) + 2.4F * dying, 0);
+         p.turn("v" + g, 0, age * (7 + g) * fast + g * 60, 0).size("v" + g, wide * away, 1, wide * away).move("v" + g, 0, 0.3F + 0.25F * sin(age * 0.1F + g) + 2.4F * dying, 0);
          GateD5Art.beat(p, "v" + g, age * 0.95F + g * 1.3F, 1);
          if (dying > 0.6F + 0.06F * g) {
             p.hide("v" + g);
@@ -290,8 +290,8 @@ final class GateD5Moves {
       boolean up = mob.flag(GateD5Judge.UP);
       float leg = sin(step * ROUND * 0.8F) * walk, breath = sin(age * 0.055F), bob = 0.07F * Math.abs(leg), gust = 0.5F + 0.5F * sin(age * 0.055F);
       float peer = Math.floorMod((int)(age / 46), 4) == 1 ? 1 : Math.floorMod((int)(age / 46), 4) == 3 ? -1 : 0;
-      float lean = 5 + 4 * walk, turn = 0, side = 2.4F * leg, neck = 2 * breath, head = 0, look = 18 * peer * (1 - walk), tilt = 7 * peer * (1 - walk), jaw = 0, wig = 0, wigY = 0, flare = 0.03F * gust;
-      float armR = 0, armRz = 0, foreR = 0, maul = -10, armL = 0, armLz = 0, foreL = 0, page = 0, down = 0;
+      float lean = 5 + 4 * walk, turn = 0, side = 2.4F * leg, neck = 2 * breath, head = 0, look = 18 * peer * (1 - walk), tilt = 7 * peer * (1 - walk), jaw = 0, wig = 0, wigY = 0, flare = 0.03F * gust, tail = 0;
+      float armR = 0, armRz = 0, foreR = 0, maul = 0, armL = 0, armLz = 0, foreL = 0, page = 0, down = 0;
       switch (act) {
          case FloorMob.WAKE -> {
             if (mob.flag(GateD5Judge.BENCH)) {
@@ -321,10 +321,10 @@ final class GateD5Moves {
          case GateD5Judge.ORDER -> {
             boolean spent = mob.flag(GateD5Judge.SPENT);
             float wind = hold(t, 0, 15, 18, 22), blow = ramp(t, 18, 22) * (1 - ramp(t, 38, 48));
-            armR = -128 * wind - 34 * blow;
-            foreR = -14 * wind + 18 * blow;
-            maul = -10 - 24 * wind + 82 * blow;
-            lean = -16 * wind + 34 * blow;
+            armR = -128 * wind - 4 * blow;
+            foreR = -14 * wind + 22 * blow;
+            maul = -66 * wind + 122 * blow;
+            lean = -16 * wind + 40 * blow;
             turn = -14 * wind + 12 * blow;
             neck = 10 * wind - 14 * blow;
             jaw = 24 * hold(t, 18, 22, 26, 32);
@@ -343,7 +343,7 @@ final class GateD5Moves {
             turn = 26 * w1 - 40 * a - 26 * w2 + 40 * b;
             armRz = -92 * w2 - 48 * b;
             armR = 26 * w2 - 62 * b;
-            maul = -10 - 40 * (w2 + b);
+            maul = -50 * (w2 + b);
             lean = 5 + 12 * (a + b);
             jaw = 16 * (a + b);
             flare += 0.12F * (a + b);
@@ -366,12 +366,12 @@ final class GateD5Moves {
             float read = hold(t, 0, 6, 11, 15), point = hold(t, 12, 17, 32, 42), lift = hold(t, 26, 35, 36, 40), hit = hold(t, 36, 40, 43, 52);
             foreL = -30 * read;
             neck = 18 * read - 16 * point;
-            armL = -58 * point;
+            armL = -36 * point;
             armLz = 14 * point;
             page = 50 * point;
             jaw = 30 * hold(t, 14, 18, 22, 28);
             armR = -56 * lift + 8 * hit;
-            maul = -10 - 6 * lift;
+            maul = -14 * lift;
             lean = 5 - 8 * point + 10 * hit;
             look = 0;
             tilt = 0;
@@ -385,7 +385,7 @@ final class GateD5Moves {
             turn = 9 * sin(t * 1.9F) * shake;
             flare += (0.34F + 0.08F * sin(t * 1.9F)) * k;
             jaw = 22 * k;
-            maul = -44 * k - 10;
+            maul = -50 * k;
          }
          case GateD5Judge.RISE, GateD5Judge.TURN -> {
             for (int i = 0; i < 3; i++) {
@@ -415,7 +415,7 @@ final class GateD5Moves {
             armLz = (40 + 34 * sin(t * 0.47F)) * k;
             armRz = (-26 - 26 * sin(t * 0.39F)) * k;
             armR = (-20 + 26 * sin(t * 0.43F)) * k;
-            maul = -10 - 20 * k;
+            maul = -30 * k;
             neck = 14 * sin(t * 0.5F) * k;
             wig = 34 * k;
             wigY = -0.16F * k;
@@ -433,11 +433,11 @@ final class GateD5Moves {
                lean = 82 + 4 * pull;
                neck = 34;
                head = 26;
-               down = 1.55F;
+               down = 1.1F;
                armLz = 40 + 22 * sin(t * 0.7F);
                armRz = -40 - 22 * sin(t * 0.7F + 1);
                armR = 40;
-               maul = -60;
+               maul = 70;
                wig = 10;
                flare += 0.14F;
                page = 60;
@@ -467,18 +467,19 @@ final class GateD5Moves {
       p.turn("wig", wig, wig * 0.7F, wig * 0.5F).move("wig", 0, wigY, 0.02F * wig).move("specs", 0, -0.004F * wig, 0);
       float legs = up ? 30 : act == GateD5Judge.OPEN && mob.flag(GateD5Judge.STUCK) ? -14 : 0;
       p.turn("legL", 30 * leg + legs, 0, 0).turn("legR", -30 * leg + legs, 0, 0);
-      p.turn("armR", armR - lean * 0.6F, 0, armRz).turn("foreR", foreR, 0, 0).turn("maul", maul - (armR - lean * 0.6F + foreR) * (act == FloorMob.REST ? 1 : 0.25F), 0, 0);
+      p.turn("armR", armR - lean * 0.6F, 0, armRz).turn("foreR", foreR, 0, 0).turn("maul", maul - (armR + lean * 0.4F + foreR), 0, 0);
       p.turn("armL", armL - lean * 0.4F + 6 * leg, 0, armLz).turn("foreL", foreL, 0, 0);
       // the robe: every row a little later than the one above it, and the wind in all of them
       for (int r = 0; r < 8; r++) {
          float w = flare * (0.4F + 0.12F * r), late = age * 0.09F - r * 0.45F;
          p.size("row" + r, 1 + w, 1 - 0.35F * w, 1 + w).turn("row" + r, -1.2F * r * walk + 1.2F * sin(late), 0, -(0.8F + 1.6F * gust) * 0.35F * r * 0.5F + 0.8F * sin(late + 1));
       }
+      tail = Math.clamp((Math.abs(armL) + Math.abs(armLz)) / 50 + (up ? 1 : 0) + Math.max(0, -lean) / 18, 0, 1);
       // the page trails and lifts
       p.turn("page", -(armL + foreL - lean * 0.4F) - lean + page, 0, -armLz * 0.8F);
       for (int i = 0; i < 7; i++) {
          float w = sin(age * 0.11F - i * 0.7F);
-         p.turn("page" + i, (i == 0 ? 0 : 3.4F * w) + (i > 3 ? 1.6F * w - 5 * walk : 0) + (up ? -9 : 0), 0, 2 * sin(age * 0.07F - i * 0.5F));
+         p.turn("page" + i, (i == 0 ? 0 : 3.4F * w) + (i > 3 ? 1.6F * w - 5 * walk : 0) + (up ? -9 : 0) + (i == 4 ? 30 * tail : i == 5 ? 34 * tail : 0), 0, 2 * sin(age * 0.07F - i * 0.5F));
       }
       if (dying > 0) {
          dies(p, dying);
