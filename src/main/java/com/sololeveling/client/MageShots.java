@@ -80,7 +80,13 @@ public final class MageShots {
          MageStage.hunter(p, SKY, "wizards:arcane_bolt", "sgexpansion:static_dart", "wizards:arcane_beam");
          MageStage.creature(p, 0.0, 7.0, null);
          MageStage.mana(p, 0.01F);
-      }, t -> key(0, t >= 5 && t < 10), 12));
+      }, t -> {
+         if (t % 5 == 0) {
+            // it comes back by itself
+            mc.getSingleplayerServer().execute(() -> MageStage.mana(mc.getSingleplayerServer().getPlayerList().getPlayers().getFirst(), 0.01F));
+         }
+         key(0, t >= 20 && t < 26);
+      }, 25, 32));
       this.cast("dart", true, SKY, "sgexpansion:static_dart", null, 14, 22, 25);
       this.cast("arc", true, SKY, "sgexpansion:forked_arc", null, 14, 22, 25);
       this.cast("thunderclap", true, SKY, "sgexpansion:thunderclap", null, 12, 18, 22);
@@ -201,7 +207,7 @@ public final class MageShots {
             try {
                ServerPlayer player = mc.getSingleplayerServer().getPlayerList().getPlayers().getFirst();
                player.setGameMode(GameType.SURVIVAL);
-               player.serverLevel().setDayTime(12900);
+               player.serverLevel().setDayTime(6000);
                player.server.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, player.server);
                player.server.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false, player.server);
                player.teleportTo(player.serverLevel(), 0.5, -60.0, 0.5, Set.of(), 0.0F, 6.0F);

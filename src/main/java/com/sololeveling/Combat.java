@@ -190,6 +190,11 @@ public final class Combat {
          if (Spells.now() != null) {
             if (Mage.is(player)) {
                // a cast, however many blows it is, takes a fifth of the posture at most
+               Posture held = POSTURE.get(event.getEntity().getUUID());
+               if (held != null) {
+                  // blows past that share take no more, but it does not drain away under a beam either
+                  held.lastHit = event.getEntity().level().getGameTime();
+               }
                addPosture(event.getEntity(), Spells.posture(event.getEntity(), event.getNewDamage() * GearGrades.postureFactor(player)), player);
                return;
             }

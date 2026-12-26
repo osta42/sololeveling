@@ -34,6 +34,13 @@ public final class MageStage {
       data.extra = new CompoundTag();
       Sys.setLevel(player, 100);
       data.stats[Stat.INTELLIGENCE.ordinal()] = 100;
+      // a level only counts for the points spent
+      for (Stat stat : new Stat[]{Stat.VITALITY, Stat.STRENGTH, Stat.AGILITY, Stat.PERCEPTION}) {
+         while (Sys.spent(data) < Sys.pointsAt(100) && data.stats[stat.ordinal()] < Stat.MAX_RANK) {
+            data.stats[stat.ordinal()]++;
+         }
+      }
+      data.points = 0;
       Jobs.grant(player, Jobs.Job.MAGE);
       Sys.applyAttributes(player);
       ItemStack rod = GearBalance.craft(level, "a rod", GearBalance.item("silentgear:rod_blueprint"), new ItemStack(Items.IRON_INGOT), new ItemStack(Items.IRON_INGOT));

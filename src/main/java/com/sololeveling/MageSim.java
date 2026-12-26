@@ -11,6 +11,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
@@ -24,7 +25,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.monster.Zombie;
+import net.minecraft.world.entity.monster.Vindicator;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -53,7 +54,7 @@ final class MageSim {
    private final Path out;
    private final Runnable done;
    private final FakePlayer player;
-   private final List<Zombie> dummies = new ArrayList<>();
+   private final List<Vindicator> dummies = new ArrayList<>();
    private final Map<Integer, Double> taken = new HashMap<>();
    private final Map<Integer, Integer> blows = new HashMap<>();
    private final List<Runnable> steps = new ArrayList<>();
@@ -85,6 +86,9 @@ final class MageSim {
          }
       }
       this.level.setDayTime(18000L);
+      // a summon looks for its caster among the players of its world
+      this.level.players().add(this.player);
+      this.level.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DOMOBSPAWNING).set(false, this.level.getServer());
       METALS.forEach((element, metal) -> this.staves.put(element, this.staff(metal)));
       for (Spells.Spell spell : Spells.all()) {
          if (spell.pays()) {
@@ -128,7 +132,7 @@ final class MageSim {
    }
 
    private void onDamage(LivingDamageEvent.Post event) {
-      if (event.getEntity() instanceof Zombie z && this.dummies.contains(z)) {
+      if (event.getEntity() instanceof Vindicator z && this.dummies.contains(z)) {
          this.taken.merge(z.getId(), (double)event.getNewDamage(), Double::sum);
          this.blows.merge(z.getId(), 1, Integer::sum);
          z.setHealth(z.getMaxHealth());
@@ -150,6 +154,12 @@ final class MageSim {
       Sys.setLevel(this.player, 100);
       java.util.Arrays.fill(data.stats, 0);
       data.stats[Stat.INTELLIGENCE.ordinal()] = 100;
+      // a hunter's level only counts for the points spent, so the rest goes where it does nothing for spells
+      for (Stat stat : new Stat[]{Stat.VITALITY, Stat.STRENGTH, Stat.AGILITY, Stat.PERCEPTION}) {
+         while (Sys.spent(data) < Sys.pointsAt(100) && data.stats[stat.ordinal()] < Stat.MAX_RANK) {
+            data.stats[stat.ordinal()]++;
+         }
+      }
       data.points = 0;
       Jobs.grant(this.player, Jobs.Job.MAGE);
       ItemStack old = this.player.getMainHandItem();
@@ -159,7 +169,7 @@ final class MageSim {
             instance.removeModifier(modifier.id());
          }
       });
-      ItemStack staff = this.staves.get(element).copy();
+      ItemStack staff = this.staves.getOrDefault(element, this.staves.get(Element.HOLY)).copy();
       this.player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, staff);
       // a fake hunter never ticks, so the staff's own modifiers are put on by hand
       staff.forEachModifier(net.minecraft.world.entity.EquipmentSlot.MAINHAND, (attribute, modifier) -> {
@@ -176,13 +186,25 @@ final class MageSim {
       this.player.moveTo(CHUNK * 16 + 8.5, FLOOR_Y + 1.0, CHUNK * 16 + 8.5, 0.0F, 6.0F);
       this.player.setYHeadRot(0.0F);
       this.player.setDeltaMovement(Vec3.ZERO);
+      this.rested();
       return data;
    }
 
-   private Zombie dummy(double dx, double dz) {
-      Zombie z = EntityType.HUSK.create(this.level);
+   /** A fake hunter never ticks, so its spells would never be ready again; and quick spells share one cooldown. */
+   private void rested() {
+      try {
+         Object cooldowns = Class.forName("net.spell_engine.internals.casting.SpellCaster$Player").getMethod("getCooldownManager").invoke(this.player);
+         Field entries = cooldowns.getClass().getDeclaredField("entries");
+         entries.setAccessible(true);
+         ((Map<?, ?>)entries.get(cooldowns)).clear();
+      } catch (ReflectiveOperationException e) {
+         throw new IllegalStateException(e);
+      }
+   }
+
+   private Vindicator dummy(double dx, double dz) {
+      Vindicator z = EntityType.VINDICATOR.create(this.level);
       z.setPos(this.player.getX() + dx, this.player.getY(), this.player.getZ() + dz);
-      z.setBaby(false);
       z.setNoAi(true);
       z.setPersistenceRequired();
       this.level.addFreshEntity(z);
@@ -211,7 +233,7 @@ final class MageSim {
 
    private void measure(Spells.Spell spell) {
       ResourceLocation id = ResourceLocation.parse(spell.id());
-      int watch = Math.round(Math.max(3.0F, spell.landed() > 5.0F && !spell.channel() ? 14.0F : 5.0F) * 20.0F);
+      int watch = Math.round(Math.max(3.0F, Set.of("wizards:frost_elemental", "wizards:fire_hydra", "wizards:arcane_barrage").contains(spell.id()) ? 34.0F : 5.0F) * 20.0F);
       this.steps.add(() -> {
          this.clear();
          this.hunter(spell.element());
@@ -274,10 +296,13 @@ final class MageSim {
    }
 
    private void perform(ResourceLocation id, String action, float progress) {
+      this.perform(id, action, progress, this.dummies.get(0));
+   }
+
+   private void perform(ResourceLocation id, String action, float progress, Entity target) {
       try {
          Class<?> found = Class.forName("net.spell_engine.internals.target.SpellTarget$SearchResult");
          Class<?> actions = Class.forName("net.spell_engine.internals.casting.SpellCast$Action");
-         Zombie target = this.dummies.get(0);
          Object at = found.getConstructor(List.class, Vec3.class).newInstance(List.of(target), target.position());
          for (Method m : Class.forName("net.spell_engine.internals.SpellExecution").getMethods()) {
             if (m.getName().equals("performSpell")) {
@@ -298,7 +323,7 @@ final class MageSim {
          PlayerData data = this.hunter(Element.ARCANE);
          data.num("skill." + skill.id() + ".lvl", Skills.MAX_LEVEL - 1);
          MoreSkills.reset();
-         Zombie z = this.dummy(0.0, 4.0);
+         Vindicator z = this.dummy(0.0, 4.0);
          this.player.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, z.getBoundingBox().getCenter());
          this.player.setYHeadRot(this.player.getYRot());
          this.manaBefore = data.mana;
@@ -356,6 +381,25 @@ final class MageSim {
          data.mana = Sys.maxMana(data);
          this.wait = 60;
       });
+      for (String heal : List.of("paladins:heal", "paladins:flash_heal")) {
+         this.steps.add(() -> {
+            this.clear();
+            PlayerData data = this.hunter(Element.HOLY);
+            this.dummy(0.0, 3.0);
+            ResourceLocation id = ResourceLocation.parse(heal);
+            this.hold(id);
+            this.player.setHealth(1.0F);
+            float mana = data.mana;
+            this.perform(id, "RELEASE", 1.0F, this.player);
+            this.rule(heal + " heals its caster and costs mana", this.player.getHealth() > 1.0F && data.mana < mana, "health " + this.player.getHealth() + ", mana paid " + (mana - data.mana));
+         });
+      }
+      this.steps.add(() -> {
+         this.clear();
+         this.hunter(Element.ARCANE);
+         this.dummy(0.0, 3.0);
+         this.hold(bolt, beam);
+      });
       // the combo runs out
       this.steps.add(() -> this.wait = 200);
       Spells.Spell held = Spells.get(beam);
@@ -365,7 +409,7 @@ final class MageSim {
          this.steps.add(() -> {
             float posture = Combat.posture(this.dummies.get(0)), most = Combat.maxPosture(this.dummies.get(0));
             this.rule("a beam of " + held.ticks() + " ticks is one step of the combo", Mastery.combo(this.player) == 1, Mastery.combo(this.player));
-            this.rule("and takes a fifth of the posture at most", posture > 0.0F && posture <= most * MageNumbers.POSTURE + 0.01F, posture + " of " + most);
+            this.rule("and takes a fifth of the posture, which stays while it lands", Math.abs(posture - most * MageNumbers.POSTURE) < 0.01F, posture + " of " + most);
             this.kept = false;
          });
       }
@@ -408,7 +452,7 @@ final class MageSim {
 
    private void write() {
       StringBuilder s = new StringBuilder("# The Mage's damage, measured\n\nWritten by `gradle --offline -PwithSpells runMageServer` (MageSim). A level 100 Mage, 100 Intelligence, no robes, "
-         + "no runes, no critical hits, no combo, a plain staff of the spell's own element (Skyforged, Emberheart, Leviathan, Equilibrium for holy), one level 100 husk 3 blocks away. "
+         + "no runes, no critical hits, no combo, a plain staff of the spell's own element (Skyforged, Emberheart, Leviathan, Equilibrium for holy), every stat point spent, one level 100 vindicator 3 blocks away. "
          + "\"Measured\" is the whole cast on that one creature. \"On the bench\" is the same with the bench's 69.3 spell power, to compare with the aim in MageNumbers.\n\n"
          + "| Spell | School | Kind | Time | Cooldown | Mana paid | Spell power | Hits | Measured | On the bench | Aim | Off by |\n|---|---|---|---|---|---|---|---|---|---|---|---|\n");
       this.lines.forEach(l -> s.append(l).append('\n'));
