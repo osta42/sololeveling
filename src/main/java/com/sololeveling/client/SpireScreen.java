@@ -533,8 +533,7 @@ public class SpireScreen extends Screen {
          // no button: who chooses, with the gold mark of a leader
          g.fillGradient(x, by, x + w, by + bh, 0xFF2A2410, 0xFF14100A);
          g.renderOutline(x, by, w, bh, Ui.alpha(Ui.GOLD, 0x70 + Math.round(0x50 * pulse())));
-         Component line = Component.translatable("gui.solo_leveling.spire.choosing",
-            this.font.plainSubstrByWidth(this.menu.chooser(), w - 28 - this.font.width(Component.translatable("gui.solo_leveling.spire.choosing", ""))));
+         Component line = Component.translatable("gui.solo_leveling.spire.choosing", this.font.plainSubstrByWidth(this.menu.chooser(), w - 17));
          int lineW = this.font.width(line) + 9;
          PartyClient.leaderMark(g, x + (w - lineW) / 2, by + 6);
          Ui.text(g, this.font, line, x + (w - lineW) / 2 + 9, by + 6, Ui.GOLD);
