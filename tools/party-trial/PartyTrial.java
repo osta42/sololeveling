@@ -715,6 +715,28 @@ public final class PartyTrial {
       check(until(5, () -> is("host", "raid", Raids.INSIDE) && is("guest", "raid", Raids.INSIDE)), "ready: both are in");
    }
 
+   /** The bar over whoever is looked at: a party member's own level and rank, nothing for a stranger. For the eye, in pictures. */
+   private static void names() {
+      home(true);
+      go(() -> {
+         Sys.setLevel(player("host"), 45);
+         Sys.setLevel(player("guest"), 85);
+         player("host").teleportTo(server.overworld(), 0.5, 101, 2.0, Set.of(), 180.0F, 5.0F);
+         player("guest").teleportTo(server.overworld(), 0.5, 101, -0.6, Set.of(), 0.0F, 5.0F);
+      });
+      sleep(3);
+      LOG.info("[party trial] Rowan is level 45, rank {}; Tamsin level 85, rank {}", on(() -> Sys.rank(Sys.data(player("host"))).name()), on(() -> Sys.rank(Sys.data(player("guest"))).name()));
+      shot("9-name-party");
+      go(() -> Party.leave(player("guest")));
+      sleep(2);
+      check(is("guest", "party", 0), "out of the party they are strangers");
+      shot("9-name-stranger");
+      go(() -> {
+         Sys.setLevel(player("host"), 60);
+         Sys.setLevel(player("guest"), 60);
+      });
+   }
+
    private static void closeGates() {
       go(() -> {
          for (Object run : List.copyOf((List<?>)field(SealedGates.class, "RUNS"))) {
@@ -811,6 +833,7 @@ public final class PartyTrial {
             part("troubles", PartyTrial::troubles);
             part("raids", PartyTrial::raids);
             part("gates", PartyTrial::gates);
+            part("names", PartyTrial::names);
             part("boss", PartyTrial::boss);
          }
       } catch (Throwable e) {
