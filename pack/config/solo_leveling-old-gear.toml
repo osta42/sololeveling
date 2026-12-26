@@ -1,4 +1,4 @@
 #Takes the old class gear (Wizards, Paladins, Archers, Rogues, Armory, spell books) out of crafting, loot and trades,
 #and lets hunters craft an old piece into the matching rune. Nothing anybody owns is removed.
 #Leave it off until the runes and the staff spells are installed. Restart after changing it.
-retire = false
+retire = true
