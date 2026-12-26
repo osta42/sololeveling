@@ -562,7 +562,7 @@ public final class Floor01 extends FloorPlan {
 
    @Override
    public List<String> shapes() {
-      return List.of("hall", "bell", "board", "ticket", "doors", "waiting1", "waiting2", "waiting3", "waiting4", "clerk", "porter", "runaway", "lane", "stamp", "ink", "slips");
+      return List.of("hall", "bell", "board", "ticket", "doors", "waiting1", "waiting2", "waiting3", "waiting4", "clerk", "porter", "runaway", "lane", "stamp", "ink", "slips", "page");
    }
 
    @Override
@@ -581,7 +581,10 @@ public final class Floor01 extends FloorPlan {
          new View("clerk-stamp", 0, 0.2, -24, 180, 0, 26, "clerk", Floor01Mobs.STAMP), new View("clerk-slips", 0, 0.2, -24, 180, 0, 19, "clerk", Floor01Mobs.SLIPS),
          new View("clerk-hand", 0, 0.2, -24, 180, 0, 11, "clerk", Floor01Mobs.HAND), new View("porter-run", 10, 0.2, -24, 180, 0, 20, "porter", Floor01Mobs.RUN),
          new View("porter-shoulder", 10, 0.2, -24, 180, 0, 15, "porter", Floor01Mobs.SHOULDER), new View("porter-push", 10, 0.2, -24, 180, 0, 24, "porter", Floor01Mobs.PUSH),
-         new View("porter-crash", 10, 0.2, -24, 180, 0, 12, "porter", Floor01Mobs.CRASH), new View("porter-belt", 10, 0.2, -24, 180, 0, 18, "porter", Floor01Mobs.BELT));
+         new View("porter-crash", 10, 0.2, -24, 180, 0, 12, "porter", Floor01Mobs.CRASH), new View("porter-belt", 10, 0.2, -24, 180, 0, 18, "porter", Floor01Mobs.BELT),
+         new View("waiting-grasp", 0, 0.2, -24, 180, 2, 15, "waiting", Floor01Mobs.GRASP), new View("waiting-verdict", 0, 0.2, -24, 180, 2, 28, "waiting", Floor01Mobs.VERDICT),
+         new View("clerk-page", 0, 0.2, -24, 180, 0, 20, "clerk", Floor01Mobs.PAGE), new View("porter-lift", 10, 0.2, -24, 180, 0, 17, "porter", Floor01Mobs.LIFT),
+         new View("porter-heave", 10, 0.2, -24, 180, 0, 4, "porter", Floor01Mobs.HEAVE), new View("porter-veer", 10, 0.2, -24, 180, 0, 8, "porter", Floor01Mobs.VEER));
    }
 
    // ---------------------------------------------------------------- its creatures
@@ -840,7 +843,7 @@ public final class Floor01 extends FloorPlan {
 
    static void spill(FloorStage stage, double x, double z) {
       fight(stage).ink.add(new Ink(x, z, stage.age + 80));
-      stage.prop("ink", x, 0.02, z, 0, 0).passing(84);
+      stage.prop("ink", x, 0.02, z, 0, 0).size((float)DeepBoss.WIDER).passing(84);
    }
 
    private void inks(FloorStage stage, Fight f) {
@@ -850,7 +853,7 @@ public final class Floor01 extends FloorPlan {
       }
       for (Ink i : f.ink) {
          for (ServerPlayer player : stage.hunters()) {
-            if (Math.abs(stage.x(player.getX()) - i.x) < 1.7 && Math.abs(stage.z(player.getZ()) - i.z) < 1.7 && stage.y(player.getY()) < 3.6) {
+            if (Math.abs(stage.x(player.getX()) - i.x) < 1.7 * DeepBoss.WIDER && Math.abs(stage.z(player.getZ()) - i.z) < 1.7 * DeepBoss.WIDER && stage.y(player.getY()) < 3.6) {
                player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 12, 0, false, false, true));
             }
          }

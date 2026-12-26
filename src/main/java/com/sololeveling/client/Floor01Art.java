@@ -140,6 +140,31 @@ final class Floor01Art extends FloorArt {
             // while it lies, only its fingers work
             p.turn("handR", 12 * flat * sin(t * 0.7F), 0, 0).turn("handL", 9 * flat * sin(t * 0.5F + 2), 0, 0);
          }
+         case Floor01Mobs.GRASP -> {
+            // arms spread as wide as they go, then shut like a gate
+            float wide = hold(t, 0, 11, 16, 20), shut = hold(t, 17, 20, 26, 40), shake = wide * 3 * sin(t * 1.9F);
+            p.turn("body", -10 * wide + 26 * shut, shake * 0.4F, 0).turn("head", -10 * wide - 18 * shut, 0, -9 * wide).move("all", 0, -0.05F * wide - 0.1F * shut, -0.1F * wide + 0.14F * shut);
+            for (int side = -1; side <= 1; side += 2) {
+               String q = side < 0 ? "R" : "L";
+               p.turn("arm" + q, -28 * wide - 86 * shut, side * -20 * shut, side * (72 * wide - 4 * shut) + shake).turn("fore" + q, -30 * wide - 16 * shut, 0, side * -12 * shut).turn("hand" + q, -24 * wide + 22 * shut, 0, 0);
+            }
+            p.turn("legL", -30 * shut, 0, 0).turn("shinL", 26 * shut, 0, 0).turn("legR", 20 * shut, 0, 0);
+         }
+         case Floor01Mobs.HOLD, Floor01Mobs.GRIP -> {
+            // both hands round one arm, all its weight hung back from it
+            float on = ramp(t, act == Floor01Mobs.HOLD ? 0 : 5, act == Floor01Mobs.HOLD ? 5 : 13), tug = on * sin(t * 0.55F + own), shake = on * 1.6F * sin(t * 2.1F + own);
+            p.turn("body", -13 * on + 5 * tug, 8 * on + shake, 0).turn("head", 12 * on - 4 * tug, -8 * on, 16 * on).move("all", 0, -0.13F * on, -0.1F * on + 0.03F * tug);
+            p.turn("armR", -72 * on + 5 * tug, 14 * on, shake).turn("armL", -64 * on + 5 * tug, -16 * on, shake).turn("foreR", -14 * on - 6 * tug, 0, 0).turn("foreL", -22 * on - 6 * tug, 0, 0).turn("handR", 24 * on, 0, 0).turn("handL", 24 * on, 0, 0);
+            p.turn("legL", -32 * on, 0, 0).turn("shinL", 22 * on, 0, 0).turn("legR", -12 * on, 0, 0).turn("shinR", 34 * on, 0, 0);
+         }
+         case Floor01Mobs.VERDICT -> {
+            // it comes up at its leisure, one hand laid on its breast; the other goes up, stays there, and falls
+            float calm = hold(t, 2, 10, 26, 33), high = hold(t, 14, 24, 31, 34), hit = hold(t, 31, 34, 39, 54), shake = hold(t, 24, 27, 30, 32) * 3 * sin(t * 2.6F);
+            p.turn("body", -12 * high + 32 * hit, -24 * high + 30 * hit, shake * 0.4F).turn("head", 10 * high - 14 * hit, 20 * high - 22 * hit, -10 * high).move("all", 0, 0.04F * high - 0.12F * hit, -0.08F * high + 0.18F * hit);
+            p.turn("armR", -152 * high - 48 * hit, 0, -10 * high + 14 * hit + shake).turn("foreR", -26 * high + 6 * hit, 0, 0).turn("handR", -20 * high + 34 * hit, 0, 0);
+            p.turn("armL", -26 * calm + 34 * hit, 0, 0).turn("foreL", -74 * calm, 0, -40 * calm).turn("handL", 0, 0, -10 * calm);
+            p.turn("legL", -30 * hit, 0, 0).turn("shinL", 24 * hit, 0, 0).turn("legR", 8 * high + 14 * hit, 0, 0);
+         }
          case FloorMob.REEL -> {
             float hit = reel(t);
             p.turn("body", -26 * hit, 16 * hit, 6 * hit).turn("head", -22 * hit, 0, -18 * hit).turn("armR", -40 * hit, 0, -34 * hit).turn("armL", -30 * hit, 0, 40 * hit).turn("legL", 22 * hit, 0, 0).turn("shinL", 14 * hit, 0, 0)
@@ -213,6 +238,18 @@ final class Floor01Art extends FloorArt {
                p.hide("page");
             }
          }
+         case Floor01Mobs.PAGE -> {
+            // the stamp comes down on the page; the other hand rips it out, holds it up, and sends it across the floor
+            float up = hold(t, 0, 5, 7, 9), down = hold(t, 7, 9, 13, 18), rip = hold(t, 10, 14, 15, 18), high = hold(t, 14, 19, 21, 24), cast = hold(t, 21, 24, 29, 42), jolt = t > 9 ? (1 - ramp(t, 9, 18)) * sin((t - 9) * 1.7F) : 0;
+            p.turn("armR", -124 * up + 29 * down, -14 * down, 10 * up - 95 * down).turn("foreR", -22 * up - 110 * down, 15 * down, -10 * down).turn("handR", 20 * up + 39 * down, 0, 40 * down);
+            p.turn("armL", -14 * rip - 130 * high - 36 * cast, 20 * rip + 14 * cast, 10 * rip + 16 * high).turn("foreL", -20 * rip + 26 * high + 34 * cast, 0, 0).turn("handL", -30 * high + 40 * cast, 0, 18 * rip * sin(t * 2.2F));
+            p.turn("body", 10 * up + 8 * down - 10 * high + 24 * cast, -8 * rip + 14 * high - 22 * cast, 0).turn("head", 8 * down - 16 * high - 12 * cast, 10 * cast, 8 * high);
+            p.turn("ledger", 8 * down + 9 * jolt + 6 * rip, 0, 6 * rip * sin(t * 1.8F)).turn("page", 0, 0, 86 * ramp(t, 10, 15));
+            p.turn("legL", -22 * cast, 0, 0).turn("shinL", 16 * cast, 0, 0).turn("legR", 14 * cast, 0, 0).move("all", 0, -0.05F * cast, 0.1F * cast);
+            if (t > 15 && t < 38) {
+               p.hide("page");
+            }
+         }
          case Floor01Mobs.HAND -> {
             float back = hold(t, 0, 7, 11, 15), hit = hold(t, 12, 15, 18, 28);
             p.turn("armR", 46 * back - 88 * hit, 0, -14 * back + 8 * hit).turn("foreR", -86 * back + 40 * hit, 0, 0).turn("handR", 18 * back - 52 * hit, 0, 0);
@@ -252,6 +289,11 @@ final class Floor01Art extends FloorArt {
    }
 
    static void porter(boolean pushes, DeepArt.Pose p, float age, int act, float t, float walk, float step, float dying) {
+      if (act == Floor01Mobs.ROLL) {
+         // the second half of a turned run goes on where a run's warning ends
+         act = Floor01Mobs.RUN;
+         t += 36;
+      }
       boolean dead = dying > 0, asleep = act == FloorMob.SLEEP && !dead, waking = act == FloorMob.WAKE;
       float slump = asleep ? 1 : waking ? 1 - ramp(t, 6, 30) : 0;
       if (!pushes) {
@@ -318,6 +360,34 @@ final class Floor01Art extends FloorArt {
                p.turn("lantern", 26 + 12 * sin(t * 1.9F), 0, 14 * sin(t * 1.3F)).move("trolley", 0, 0.025F * Math.abs(sin(t * 2.1F)), 0).turn("trolley", 0, 1.2F * sin(t * 1.7F), 0.8F * sin(t * 2.3F));
                p.turn("armR", -12, 0, 0).turn("armL", -12, 0, 0).turn("apron", 26, 0, 0);
             }
+         }
+         case Floor01Mobs.VEER -> {
+            // heels in, the whole thing slews round before him; then he sets himself again
+            float skid = hold(t, 0, 3, 8, 16), slew = hold(t, 2, 7, 10, 16), set = ramp(t, 14, 22), paw = set * sin(t * 0.7F);
+            p.turn("body", -24 * skid + 22 * set, 16 * slew, 9 * slew).turn("head", 10 * skid - 14 * set, -20 * slew, 0).move("all", 0, -0.16F * skid - 0.14F * set, -0.12F * skid);
+            p.turn("legR", -40 * skid + 18 * set + 14 * paw, 0, 0).turn("legL", -30 * skid - 26 * set, 0, 0).turn("shinR", 12 * skid + 12 * set, 0, 0).turn("shinL", 8 * skid + 34 * set, 0, 0);
+            p.turn("armR", -20 * skid + 8 * set, 0, 0).turn("armL", -14 * skid + 8 * set, 0, 0).turn("foreR", 14 * skid - 20 * set, 0, 0).turn("foreL", 14 * skid - 20 * set, 0, 0);
+            p.turn("trolley", 0, 26 * slew, -9 * slew).move("trolley", 0.25F * slew, 0.12F * slew, -0.16F * set + 0.06F * paw).turn("lantern", -46 * skid + 16 * paw, 0, 34 * slew * sin(t * 0.9F));
+         }
+         case Floor01Mobs.LIFT, Floor01Mobs.CARRY, Floor01Mobs.HEAVE -> {
+            // the trolley is shoved out of the way with a hip; both hands are wanted
+            boolean lift = act == Floor01Mobs.LIFT, carry = act == Floor01Mobs.CARRY;
+            float aside = lift ? hold(t, 0, 9, 32, 44) : carry ? 1 : 1 - ramp(t, 6, 16), wide = lift ? hold(t, 2, 14, 19, 23) : 0, shut = lift ? hold(t, 20, 23, 28, 44) : 0;
+            float up = carry ? ramp(t, 0, 9) : 0, first = carry ? 1 - up : 0, wind = carry ? ramp(t, 26, 35) : 0, away = act == Floor01Mobs.HEAVE ? hold(t, -4, 0, 5, 16) : 0, strain = up * (1 - wind) * sin(t * 1.7F);
+            p.turn("trolley", 0, 62 * aside, 0).move("trolley", 1.5F * aside, 0, -0.5F * aside).turn("lantern", 18 * aside * sin(t * 0.5F), 0, 0);
+            shut += first;
+            // off the bar first: what the hands do at rest is taken back
+            float off = pushes ? aside : 0;
+            p.turn("armR", 9 * off, 0, -11 * off).turn("armL", 9 * off, 0, 11 * off).turn("foreR", 20 * off, 0, -4 * off).turn("foreL", 20 * off, 0, 4 * off);
+            float arms = -24 * wide - 58 * shut - 98 * up - 34 * wind - 74 * away;
+            bent += arms;
+            for (int side = -1; side <= 1; side += 2) {
+               String q = side < 0 ? "R" : "L";
+               p.turn("arm" + q, arms + strain, side * -10 * (shut + up), side * (54 * wide - 6 * shut - 10 * up + 8 * away)).turn("fore" + q, -30 * wide - 18 * shut + 8 * up - 22 * wind + 10 * away, 0, 0).turn("hand" + q, -16 * up + 20 * away, 0, 0);
+            }
+            p.turn("body", 16 * wide + 24 * shut - 9 * up - 13 * wind + 34 * away, 0, strain).turn("head", -10 * wide - 12 * shut - 8 * up - 14 * away, 0, 0).move("all", 0, -0.2F * wide - 0.16F * shut - 0.04F * up - 0.1F * wind - 0.1F * away, 0.1F * shut - 0.12F * wind + 0.24F * away);
+            p.turn("legL", -20 * wide - 30 * shut - 10 * up - 8 * wind - 38 * away, 0, 0).turn("shinL", 34 * wide + 34 * shut + 14 * up + 16 * wind + 28 * away, 0, 0);
+            p.turn("legR", -16 * wide + 14 * shut + 8 * up + 10 * wind + 30 * away, 0, 0).turn("shinR", 34 * wide + 12 * shut + 6 * up + 12 * wind, 0, 0);
          }
          case Floor01Mobs.CRASH -> {
             // it stops, he does not: over the bar, then on one knee until the hall stops turning
@@ -455,6 +525,7 @@ final class Floor01Art extends FloorArt {
                }
             }
          }
+         case "page" -> page(p, since);
          case "runaway" -> {
             float far = state / 10.0F, on = Math.min(since * Floor01Mobs.PUSH_SPEED, far), after = since - far / Floor01Mobs.PUSH_SPEED, shock = after > 0 ? 1 - ramp(after, 0, 18) : 0;
             p.move("trolley", 0, 0.3F * shock * Math.abs(sin(after * 0.42F)), on).turn("trolley", 13 * shock * Math.abs(sin(after * 0.42F)), after > 0 ? 6 * ramp(after, 0, 5) : 1.4F * sin(since * 1.7F), 0);
@@ -529,6 +600,30 @@ final class Floor01Art extends FloorArt {
             if (n != shows) {
                p.hide("leaf" + i + "n" + n);
             }
+         }
+      }
+   }
+
+   /** It sails down and lies; the ring closes on it; then, beat by beat, paper stands up all over it and snaps flat again. */
+   private static void page(DeepArt.Pose p, float since) {
+      float down = ramp(since, 0, 12), gone = ramp(since, Floor01Mobs.PAGE_LIES - 10, Floor01Mobs.PAGE_LIES - 3), size = Math.max(0.02F, (0.35F + 0.65F * down) * (1 - gone)), ring = Math.max(0.02F, ramp(since, 2, 10) * (1 - gone));
+      p.move("sheet", 0.5F * (1 - down) * sin(since * 0.5F), 2.4F * (1 - down) * (1 - down), 0).turn("sheet", 24 * (1 - down) * sin(since * 0.7F), 70 * (1 - down), 20 * (1 - down) * sin(since * 0.6F + 1)).size("sheet", size, 1, size);
+      p.size("ring", ring, 1, ring);
+      // the last six ticks before each cut are the warning: the paper bristles
+      float to = Floor01Mobs.PAGE_LAID - since;
+      while (to < -5) {
+         to += Floor01Mobs.PAGE_BEAT;
+      }
+      boolean cuts = since < Floor01Mobs.PAGE_LIES - 6 && down >= 1;
+      float rise = !cuts ? 0 : to > 0 ? 0.35F * (1 - ramp(to, 0, 7)) : hold(-to, 0, 1, 2, 5);
+      if (cuts && to > 0 && to < 7 && ((int)to & 1) == 0) {
+         p.mode("ring", 1);
+      }
+      for (int i = 0; i < 10; i++) {
+         if (rise < 0.03F) {
+            p.hide("blade" + i);
+         } else {
+            p.size("blade" + i, 1, rise, 1).turn("blade" + i, 0, 12 * rise * sin(since * 2 + i), 5 * sin(since * 1.7F + i * 2));
          }
       }
    }

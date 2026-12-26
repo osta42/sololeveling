@@ -301,3 +301,28 @@ Code: `Floor01.java` (room, fight), `Floor01Mobs.java`, `Floor01Shapes.java`, `c
 - When nothing has moved for 25 seconds, the next group comes by itself.
 
 **Not seen in the game yet:** the fight itself (timing, path finding, damage, the last wave through the east doors), the sound, the light and fog, the glint under the seats at a distance, shaders, frame rate.
+
+## 13. Mob overhaul (2026-12-25)
+Built after `docs/MOB-OVERHAUL.md`, section 4. Compiled only: nobody has seen it in the game. Every number below is a choice the owner can change.
+
+**The Waiting**
+- *New attack, three together.* One spreads its arms (gold flash on both hands at tick 12) and shuts them at tick 19. A parry or a step back ends it. If it catches, a second one takes the other arm and a third walks up beside the hunter, raises one hand (flash at tick 26) and brings it down 34 ticks after the catch: 1.5 of a usual blow, thrown three blocks, one stack of Rot.
+- It needs three Waiting awake close together. A friend's hit on the first, or staggering or felling either of the two who hold, frees the hunter. Alone, a hunter can still parry the catch and the last blow. After a try, landed or not, those near by leave it for about 11 seconds.
+- *New movement.* Those after the same hunter share the sides out, a third of a circle apart, and come in from there facing the hunter. Two strike at once, the rest go slowly round at 4.7 blocks. After its blow each steps back into the ring for nearly two seconds. If a bench or wall is in the way it finds a path.
+- Falling upon someone now throws them back too.
+
+**The Clerk**
+- *New attack, the page.* It stamps its ledger, rips the page out and sends it across the floor: a form with a red ring, 2.7 blocks to the edge. After 24 ticks, and every 16 ticks after that for five times, paper stands up all over it and cuts whoever moved less than about a block since the last time: 0.35 of a blow and one stack of Bleed. Keep walking and it does nothing. One page a clerk, gone when the clerk falls.
+- *New movement.* When someone comes within 8 blocks it goes to the nearest place behind a pillar or the desk where they cannot see it, never past them, and stamps from there. With no such place it steps backwards, still facing them. It can be cornered as before, and still never leaves its part of the hall.
+- The great stamp's square is a third wider, 4 blocks, drawn so, with the shared splash 1.5 blocks beyond; so is its ink. It throws people out from its middle. Half of the stamps go to whoever stands furthest off.
+- The slips push a block back.
+
+**The Porter**
+- *New attack, picked up and thrown.* He shoves the trolley aside with his hip and spreads his arms (flash at tick 14, catch at tick 21, can be parried). He lifts the hunter over his head for 36 ticks and turns: to another hunter within 15 blocks if one is in the open, else to the longest clear lane. He throws them ten blocks, then runs the trolley after them if the way is clear, with the usual orange lane and its full 28 ticks of warning. A friend's hit frees the hunter. At most once in 14 seconds. He does it without the trolley as well, then with no run after it.
+- *New movement.* Once in each run, if the hunter has stepped out of the lane, he locks the wheels, swings round and shows a second lane for 22 ticks, then goes again. Meeting a pillar on the second leg still stuns him. If there is no room to turn, he runs on as before.
+- **Lowered:** the shares of his heaviest blows were set for the old, small attack number and would now have killed outright. Trolley run 3.0 to 1.8, belt 2.0 to 1.5, last push 2.0 to 1.6.
+- Lanes keep their width, 3 blocks: they are not circles, and the drawing already shows what is hit.
+
+All old pushes go through `Fight.throwBack`. The trolley throws people on along its lane and out to the side they stood on.
+
+**Not checked:** all of it in the game, above all whether three Waiting find their places between the benches, how the clerk's hiding places work out, how a carried hunter looks above the trolley, and the poses.

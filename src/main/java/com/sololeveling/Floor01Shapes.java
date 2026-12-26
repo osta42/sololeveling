@@ -35,6 +35,7 @@ final class Floor01Shapes {
          case "stamp" -> stamp(s);
          case "ink" -> ink(s);
          case "slips" -> slips(s);
+         case "page" -> page(s);
          default -> {
          }
       }
@@ -1423,6 +1424,39 @@ final class Floor01Shapes {
       for (double[] l : lines) {
          double x0 = x + l[0] * w, z0 = l[1] * h, x1 = x + l[2] * w, z1 = l[3] * h;
          s.bar(v(x0, y, z0), v(x1, y, z1), v(-(z1 - z0), 0, x1 - x0), t, .012, INK);
+      }
+   }
+
+   /** A form as long as a man, pressed on the floor; round it the ring it cuts in, and the blades of paper that stand up out of it. */
+   private static void page(SculptProps s) {
+      s.blocksAt(0, 0, 0, 0);
+      double r = Floor01Mobs.PAGE_WIDE;
+      s.bone("sheet", "root", v(0, .04, 0));
+      s.bar(v(0, .05, -1.75), v(0, .05, 1.75), v(1, 0, 0), 2.5, .02, OLDPAPER);
+      s.bar(v(0, .064, -1.68), v(0, .064, 1.68), v(1, 0, 0), 2.36, .012, PAPER);
+      s.box(-1.0, .07, -1.5, 1.0, .08, -1.28, INK);
+      for (int i = 0; i < 9; i++) {
+         double z = -1.05 + i * .24;
+         s.box(-1.0, .07, z, -.35 + 1.3 * hash(i, 1, 95), .078, z + .06, INK);
+      }
+      // the box to be signed, still empty, and the red stamp across it
+      for (int side = -1; side <= 1; side += 2) {
+         s.box(side * .95 - .03, .07, 1.15, side * .95 + .03, .08, 1.55, GARTER);
+         s.box(-.95, .07, 1.35 + side * .2 - .03, .95, .08, 1.35 + side * .2 + .03, GARTER);
+      }
+      s.bar(v(-.7, .085, .75), v(.75, .085, .25), v(.3, 0, 1), .34, .012, RED2DIM);
+      s.bar(v(-.6, .094, .72), v(.65, .094, .28), v(.3, 0, 1), .12, .01, RED2);
+      s.bone("ring", "root", v(0, 0, 0));
+      int n = 28;
+      for (int i = 0; i < n; i++) {
+         double a = Math.PI * 2 * i / n, b = Math.PI * 2 * (i + (i % 2 == 0 ? .96 : .7)) / n;
+         s.bar(v(Math.cos(a) * r, .035, Math.sin(a) * r), v(Math.cos(b) * r, .035, Math.sin(b) * r), v(Math.cos(a), 0, Math.sin(a)), .13, .03, i % 2 == 0 ? RED2 : RED2DIM);
+      }
+      for (int i = 0; i < 10; i++) {
+         double a = Math.PI * 2 * i / 10 + .2, d = i % 2 == 0 ? r * .82 : r * .5, x = Math.cos(a) * d, z = Math.sin(a) * d;
+         s.bone("blade" + i, "root", v(x, 0, z));
+         s.bar(v(x - Math.sin(a) * .3, 0, z + Math.cos(a) * .3), v(x + Math.sin(a) * .05, .85 + .3 * hash(i, 2, 95), z - Math.cos(a) * .05), v(Math.cos(a), 0, Math.sin(a)), .03, .34, PAPER);
+         s.bar(v(x - Math.sin(a) * .1, 0, z + Math.cos(a) * .1), v(x + Math.sin(a) * .08, .95 + .3 * hash(i, 2, 95), z - Math.cos(a) * .08), v(Math.cos(a), 0, Math.sin(a)), .035, .07, RED2DIM);
       }
    }
 
