@@ -130,6 +130,8 @@ public final class Spells {
    }
 
    private static Map<String, Spell> table = Map.of();
+   /** Spells that strike around their caster and need no target. */
+   private static java.util.Set<String> areas = java.util.Set.of();
    /** A summoned caster's kind, and the spell that summons it. */
    private static Map<String, String> summoners = Map.of();
    private static final Map<UUID, Map<String, Cast>> CASTS = new HashMap<>();
@@ -145,6 +147,10 @@ public final class Spells {
 
    public static Spell get(ResourceLocation id) {
       return table.get(id.toString());
+   }
+
+   static java.util.Collection<Spell> all() {
+      return table.values().stream().sorted(java.util.Comparator.comparing(Spell::id)).toList();
    }
 
    static Strike now() {
@@ -246,9 +252,13 @@ public final class Spells {
    static void load(Map<String, JsonObject> files) {
       Map<String, Spell> spells = new HashMap<>();
       Map<String, String> summons = new HashMap<>();
+      java.util.Set<String> around = new java.util.HashSet<>();
       files.forEach((id, file) -> {
          try {
             spells.put(id, read(id, file));
+            if (GsonHelper.getAsString(child(file, "target"), "type", "").equals("AREA")) {
+               around.add(id);
+            }
             for (JsonElement impact : list(file, "impacts")) {
                JsonObject summon = child(child(impact.getAsJsonObject(), "action"), "summon");
                if (summon.has("entity_type_id")) {
@@ -260,6 +270,7 @@ public final class Spells {
          }
       });
       table = Map.copyOf(spells);
+      areas = java.util.Set.copyOf(around);
       summoners = Map.copyOf(summons);
    }
 
@@ -381,10 +392,13 @@ public final class Spells {
       return spell.channel ? mana(data, spell) / (float)spell.ticks : mana(data, spell);
    }
 
-   /** A spell has gone off (or a held one ticked): pay for it. */
-   public static void pay(ServerPlayer player, Holder<?> holder) {
+   /**
+    * A spell has gone off (or a held one ticked): pay for it. {@code done} is false for one that found nothing to aim at; but
+    * Spell Engine says so of every spell around the caster too, and those always go off.
+    */
+   public static void pay(ServerPlayer player, Holder<?> holder, boolean done) {
       Spell spell = holder.unwrapKey().map(key -> get(key.location())).orElse(null);
-      if (spell == null || player.getAbilities().instabuild) {
+      if (spell == null || !done && !areas.contains(spell.id) || player.getAbilities().instabuild) {
          return;
       }
       PlayerData data = Sys.data(player);

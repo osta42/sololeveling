@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
  * A spell goes off. Reached once for a spell that is cast and once a tick for a held one, only when nothing refused it; not at
- * the end of a held one. Before: a cast begins or goes on. After: it is paid for, if it found something to do.
+ * the end of a held one. Before: a cast begins or goes on. After: it is paid for, unless it had nothing to aim at.
  */
 @Pseudo
 @Mixin(targets = "net.spell_engine.internals.SpellExecution", remap = false)
@@ -30,8 +30,8 @@ public abstract class SpellExecutionMixin {
 
    @ModifyExpressionValue(method = "performSpell", at = @At(value = "INVOKE", target = DELIVER, remap = false), remap = false)
    private static boolean sololeveling$pay(boolean done, @Local(argsOnly = true) Player player, @Local(argsOnly = true) Holder<?> spell) {
-      if (done && player instanceof ServerPlayer hunter) {
-         Spells.pay(hunter, spell);
+      if (player instanceof ServerPlayer hunter) {
+         Spells.pay(hunter, spell, done);
       }
       return done;
    }

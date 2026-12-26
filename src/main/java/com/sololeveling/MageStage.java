@@ -1,0 +1,107 @@
+package com.sololeveling;
+
+import java.lang.reflect.Method;
+import java.util.List;
+import net.minecraft.core.Holder;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.monster.Zombie;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+
+/** Sets the scene for the Mage's picture run (client/MageShots): the hunter, a staff with spells, creatures. Test runs only. */
+public final class MageStage {
+   private MageStage() {
+   }
+
+   /** A level 100 Mage with a staff of this metal holding these spells, full of mana, and an empty field. */
+   public static void hunter(ServerPlayer player, String metal, String... spells) {
+      ServerLevel level = player.serverLevel();
+      Mage.reset();
+      level.getEntities((Entity)null, player.getBoundingBox().inflate(48.0), e -> !(e instanceof Player)).forEach(Entity::discard);
+      PlayerData data = Sys.data(player);
+      data.extra = new CompoundTag();
+      Sys.setLevel(player, 100);
+      data.stats[Stat.INTELLIGENCE.ordinal()] = 100;
+      Jobs.grant(player, Jobs.Job.MAGE);
+      Sys.applyAttributes(player);
+      ItemStack rod = GearBalance.craft(level, "a rod", GearBalance.item("silentgear:rod_blueprint"), new ItemStack(Items.IRON_INGOT), new ItemStack(Items.IRON_INGOT));
+      ItemStack staff = GearBalance.craft(level, "a staff", GearBalance.item("sgexpansion:staff_blueprint"), GearBalance.item(metal), GearBalance.item(metal), rod);
+      try {
+         Class<?> magic = Class.forName("com.sgexpansion.StaffMagic");
+         Method learn = magic.getDeclaredMethod("learn", Player.class, ResourceLocation.class);
+         learn.setAccessible(true);
+         Method write = Class.forName("com.sgexpansion.SpellEngineLink").getDeclaredMethod("write", ItemStack.class, List.class, int.class);
+         write.setAccessible(true);
+         List<ResourceLocation> ids = java.util.Arrays.stream(spells).map(ResourceLocation::parse).toList();
+         for (ResourceLocation id : ids) {
+            learn.invoke(null, player, id);
+         }
+         write.invoke(null, staff, ids.subList(0, Math.min(3, ids.size())), 3);
+      } catch (ReflectiveOperationException e) {
+         throw new IllegalStateException(e);
+      }
+      player.getInventory().selected = 0;
+      player.setItemInHand(InteractionHand.MAIN_HAND, staff);
+      mana(player, 1.0F);
+      player.setHealth(player.getMaxHealth());
+   }
+
+   public static void mana(ServerPlayer player, float share) {
+      PlayerData data = Sys.data(player);
+      data.mana = Sys.maxMana(data) * share;
+      player.syncData(SoloLeveling.DATA);
+   }
+
+   /** A creature that stands still and outlasts anything. {@code mark} is an element's name, or null. */
+   public static void creature(ServerPlayer player, double dx, double dz, String mark) {
+      ServerLevel level = player.serverLevel();
+      Zombie z = EntityType.HUSK.create(level);
+      z.moveTo(player.getX() + dx, player.getY(), player.getZ() + dz, 180.0F, 0.0F);
+      z.setYHeadRot(180.0F);
+      z.setBaby(false);
+      z.setNoAi(true);
+      level.addFreshEntity(z);
+      Mobs.setLevel(z, 100);
+      z.getAttribute(Attributes.MAX_HEALTH).addPermanentModifier(new AttributeModifier(
+         ResourceLocation.fromNamespaceAndPath(SoloLeveling.MODID, "balance_tank"), 100.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+      z.setHealth(z.getMaxHealth());
+      if (mark != null) {
+         Mage.mark(z, Spells.Element.valueOf(mark));
+      }
+   }
+
+   public static void skill(ServerPlayer player, Skills.Skill skill) {
+      Sys.data(player).time("cd." + skill.id(), 0L);
+      Skills.cast(player, skill);
+      player.syncData(SoloLeveling.DATA);
+   }
+
+   /** A scroll of a spell in the hand. */
+   public static void scroll(ServerPlayer player, String spell) {
+      try {
+         @SuppressWarnings("unchecked")
+         ResourceKey<Registry<Object>> key = (ResourceKey<Registry<Object>>)Class.forName("net.spell_engine.api.spell.registry.SpellRegistry").getField("KEY").get(null);
+         Holder<?> holder = player.level().registryAccess().registryOrThrow(key).getHolder(ResourceLocation.parse(spell)).orElseThrow();
+         for (Method m : Class.forName("com.sgexpansion.SpellEngineLink").getDeclaredMethods()) {
+            if (m.getName().equals("scrollOf")) {
+               m.setAccessible(true);
+               player.setItemInHand(InteractionHand.MAIN_HAND, (ItemStack)m.invoke(null, player.level(), holder));
+            }
+         }
+      } catch (ReflectiveOperationException e) {
+         throw new IllegalStateException(e);
+      }
+   }
+}

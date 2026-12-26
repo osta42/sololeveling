@@ -140,11 +140,11 @@ public final class GearBalance {
 
    // ---- crafting, as a hunter does it
 
-   private static ItemStack item(String id) {
+   static ItemStack item(String id) {
       return new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.parse(id)));
    }
 
-   private static ItemStack craft(ServerLevel level, String what, ItemStack... in) {
+   static ItemStack craft(ServerLevel level, String what, ItemStack... in) {
       List<ItemStack> grid = new ArrayList<>();
       for (ItemStack stack : in) {
          grid.add(stack.copyWithCount(1));

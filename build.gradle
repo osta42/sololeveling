@@ -28,6 +28,15 @@ neoForge {
             systemProperty 'sololeveling.balance', project.file('docs/balance/measured.md').absolutePath
             loadedMods = [mods.solo_leveling]
         }
+        // every spell of the spell mods cast by a level 100 Mage, its damage and mana (MageSim); report in docs/balance/spells.md
+        //   gradle --offline -PwithSpells runMageServer
+        mageServer {
+            type = 'gameTestServer'
+            gameDirectory = project.file('run/mage')
+            systemProperty 'sololeveling.selftest', 'true'
+            systemProperty 'sololeveling.magesim', project.file('docs/balance/spells.md').absolutePath
+            loadedMods = [mods.solo_leveling]
+        }
         // dev tool: builds the Spire's eight landscapes (SpireLandscapes) and saves them into src/main/resources as templates
         landscapesServer {
             type = 'gameTestServer'
@@ -95,6 +104,15 @@ neoForge {
             systemProperty 'sololeveling.questshots', 'true'
             jvmArgument '-Xmx4G'
         }
+        // the Mage in pictures: spells from a staff, element marks, the new skills, the screens; run/mageshots/screenshots/mage-*.png
+        //   gradle --offline -PwithSpells runMageShotsClient
+        mageShotsClient {
+            client()
+            gameDirectory = project.file('run/mageshots')
+            systemProperty 'sololeveling.mageshots', 'true'
+            loadedMods = [mods.solo_leveling]
+            jvmArgument '-Xmx4G'
+        }
         gateShotsClient {
             client()
             gameDirectory = project.file('run/gates')
@@ -109,6 +127,13 @@ dependencies {
     if (project.hasProperty('withJobs')) {
         runtimeOnly files('libs/jobsplus-neoforge-21.2.5.jar', 'libs/knot-neoforge-core-21.2.10.jar', 'libs/yamlconfig-neoforge-21.1.0.jar',
             'libs/arc-neoforge-21.2.7.jar', 'libs/itemrestrictions-neoforge-21.1.0.jar', 'libs/uilib-neoforge-21.1.2.jar')
+    }
+}
+// -PwithSpells runs with Spell Engine, Wizards, Paladins, Silent Gear and its expansion with what they need (copied into libs/spells/ from the pack,
+// not committed), for runMageServer and the self-test's checks on real spells
+dependencies {
+    if (project.hasProperty('withSpells')) {
+        runtimeOnly fileTree('libs/spells') { include '*.jar' }
     }
 }
 // -PwithPuffish runs with Puffish Skills (copied into libs/ from the pack, not committed); the self-test's stand-in trees then test the link for real

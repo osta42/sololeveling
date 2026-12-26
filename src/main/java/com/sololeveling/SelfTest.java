@@ -89,6 +89,13 @@ public final class SelfTest {
          new BalanceSim(level, java.nio.file.Path.of(balance), () -> finished = true).start();
          return;
       }
+      String mage = System.getProperty("sololeveling.magesim", "");
+      if (!mage.isEmpty()) {
+         // the Mage's measuring run (runMageServer)
+         this.balanceRunning = true;
+         new MageSim(level, java.nio.file.Path.of(mage), () -> finished = true).start();
+         return;
+      }
       String landscapes = System.getProperty("sololeveling.landscapes", "");
       if (!landscapes.isEmpty()) {
          // the landscape builder's run (runLandscapesServer): build and save the Spire's landscapes, nothing else
@@ -1112,6 +1119,9 @@ public final class SelfTest {
       var slow = net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN;
       this.check("Rimebind locks the creatures around in frost", Skills.cast(player, Skills.Skill.RIMEBIND) && chilled.hasEffect(slow)
          && chilled.getEffect(slow).getAmplifier() >= 5 && chilled.getTicksFrozen() > 0);
+      reset.get();
+      new SelfTestMage(level, player, data, this::check).run();
+      reset.get();
 
       // ---- Ranger
       // a Skyforged bow, Power X, 100 Perception: arrow 24, Power 5, speed 3.3, and 17.67 times that with the arrow's own damage divided by it

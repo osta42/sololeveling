@@ -95,7 +95,7 @@ public final class Mastery {
       return 3 + level(data, weapon) / 2 + Jobs.comboBonus(data);
    }
 
-   private static final java.util.regex.Pattern STAVES = java.util.regex.Pattern.compile("(^|_)(staff|wand|scepter|sceptre|crozier)(_|$)");
+   static final java.util.regex.Pattern STAVES = java.util.regex.Pattern.compile("(^|_)(staff|wand|scepter|sceptre|crozier)(_|$)");
 
    /** The kind of weapon an item is, or null. Modded weapons are recognised by their id, so no mod has to be present. */
    public static Weapon of(ItemStack stack) {

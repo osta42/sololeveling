@@ -1212,6 +1212,12 @@ public final class MoreSkills {
          return;
       }
       boolean raid = raidBoss(dead);
+      if (raid && dead.getRandom().nextFloat() < SpellLoot.RAID_BOSS.chance()) {
+         net.minecraft.world.item.ItemStack spell = SpellLoot.scroll((ServerLevel)dead.level(), SpellLoot.RAID_BOSS, dead.getRandom());
+         if (!spell.isEmpty()) {
+            event.getDrops().add(new ItemEntity(dead.level(), dead.getX(), dead.getY() + 0.5, dead.getZ(), spell));
+         }
+      }
       boolean spire = !raid && spireBoss(dead);
       if (!raid && !spire || dead.getRandom().nextFloat() >= (raid ? RAID_SCROLL_CHANCE : SPIRE_SCROLL_CHANCE)) {
          return;
