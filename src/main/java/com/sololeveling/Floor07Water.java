@@ -337,6 +337,7 @@ public final class Floor07Water {
       FIELDS.clear();
       Floor07Beast.FALLS.clear();
       Floor07Halter.TIES.clear();
+      Floor07Halter.FREED.clear();
    }
 
    // ---------------------------------------------------------------- hunters in the water

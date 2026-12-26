@@ -182,6 +182,17 @@ final class Floor07Art extends FloorArt {
             }
             p.turn("fl0", -9 * lean - 6 * out, 0, 0).turn("fr0", -9 * lean - 6 * out, 0, 0);
          }
+         case Floor07Coacher.PLUNGE -> {
+            // gathers itself on its haunches, leaps, and goes in nose first, the tail last
+            float sit = hold(t, 0, 6, 7, 10), leap = hold(t, 7, 11, 11.5F, 15), in = ramp(t, 10, 18);
+            p.turn("body", -20 * sit, 0, 0).turn("all", -16 * leap + 52 * in, 0, 0).move("all", 0, -0.3F * sit + 0.95F * leap - 3.6F * in, -0.3F * sit + 0.9F * leap + 1.5F * in);
+            p.turn("n0", 26 * sit - 14 * leap + 20 * in, 0, 0).turn("n1", 14 * sit - 8 * leap + 14 * in, 0, 0).turn("head", 14 * sit + 18 * in, 0, 0).turn("jaw", 12 * leap, 0, 0);
+            fold(p, "", "fl", 0.75F * sit + 0.9F * in);
+            fold(p, "", "fr", 0.6F * sit + 0.8F * in);
+            for (String l : new String[] {"hl", "hr"}) {
+               p.turn(l + "0", -30 * sit + 58 * Math.max(leap, in), 0, 0).turn(l + "1", 44 * sit + 14 * in, 0, 0).turn(l + "2", -16 * sit + 34 * Math.max(leap, in), 0, 0);
+            }
+         }
          default -> {
          }
       }
@@ -293,6 +304,43 @@ final class Floor07Art extends FloorArt {
             }
             both(p, 5 * k, 0, 0, -0.35F * k + 0.8F * push);
          }
+         case Floor07Wheeler.CATCH -> {
+            // the pole sinks into the water, the haunches gather, then both step in under it
+            float low = ramp(t, 0, 16), in = ramp(t, 21, 25), off = 1 - ramp(t, 32, 46), back = low * (1 - in);
+            p.turn("pole", (17 * low - 12 * in) * off, 0, 0);
+            both(p, (5 * back + 3 * in) * off, 0, -0.22F * back * off, (-0.55F * back + 0.55F * in) * off);
+            for (String b : new String[] {"a", "b"}) {
+               float s = b.equals("a") ? 1 : -1;
+               p.turn(b + "n0", (-18 * back + 8 * in) * off, s * 9 * low * off, 0).turn(b + "n1", (-10 * back + 6 * in) * off, 0, 0).turn(b + "head", (24 * back - 4 * in) * off, 0, 0).turn(b + "jaw", 14 * in * off, 0, 0);
+               p.turn(b + "hl0", -14 * back * off, 0, 0).turn(b + "hr0", -14 * back * off, 0, 0).turn(b + "fl0", (12 * back - 30 * in) * off, 0, 0).turn(b + "fr0", (12 * back - 18 * in) * off, 0, 0).turn(b + "fl1", 30 * in * off, 0, 0);
+            }
+         }
+         case Floor07Wheeler.HANG -> {
+            // up with whoever hangs there, a dip to swing, and the fling
+            float hung = Floor07Wheeler.HUNG, up = ramp(t, 0, 7), dip = hold(t, hung - 10, hung - 3, hung - 2, hung + 2), fling = hold(t, hung - 2, hung + 2, hung + 5, hung + 17), off = 1 - ramp(t, hung + 4, hung + 17), shake = sin(age * 0.8F) * 3 * up * off;
+            p.turn("pole", -36 * up * off + 22 * dip - 34 * fling + shake, shake * 0.8F, 0);
+            both(p, -5 * up * off + 7 * dip - 9 * fling, 0, 0.1F * fling, -0.15F * up * off - 0.3F * dip + 0.4F * fling);
+            for (String b : new String[] {"a", "b"}) {
+               float s = b.equals("a") ? 1 : -1;
+               p.turn(b + "n0", 14 * up * off + 14 * dip - 26 * fling, s * 15 * up * off, 0).turn(b + "n1", 8 * dip - 16 * fling, s * 7 * up * off, 0).turn(b + "head", -10 * up * off - 12 * fling, -s * 12 * up * off, shake * s).turn(b + "jaw", 18 * fling, 0, 0);
+               fold(p, b, "fl", 0.35F * fling);
+               fold(p, b, "fr", 0.28F * fling);
+            }
+         }
+         case Floor07Wheeler.RUN -> {
+            // paws the bed, heads go down, and then eight legs at full stretch
+            float low = ramp(t, 0, 18), at = Floor07Wheeler.RUN_AT, go = ramp(t, at - 2, at + 4), paw = hold(t, 2, 6, 16, 22) * Math.max(0, sin(t * 0.75F));
+            both(p, 4 * low + 2 * go, sin(t * 0.45F) * 3 * go, -0.18F * low + 0.14F * go * Math.abs(sin(t * 0.45F)), -0.4F * low + 0.5F * go);
+            for (String b : new String[] {"a", "b"}) {
+               p.turn(b + "n0", 30 * low, 0, 0).turn(b + "n1", 16 * low - 10 * go, 0, 0).turn(b + "n2", -8 * go, 0, 0).turn(b + "head", -26 * low - 6 * go, 0, 0).turn(b + "jaw", 10 * go, 0, 0);
+               for (int i = 0; i < 4; i++) {
+                  String l = b + new String[] {"fl", "fr", "hl", "hr"}[i];
+                  float phase = t * 0.9F + (i < 2 ? 0 : 2.3F) + (i % 2) * 0.6F + (b.equals("a") ? 0 : 0.5F), lift = Math.max(0, Mth.cos(phase));
+                  p.turn(l + "0", -sin(phase) * 26 * go - lift * 10 * go, 0, 0).turn(l + "1", (i < 2 ? 44 : -30) * lift * go, 0, 0);
+               }
+            }
+            p.turn("afl0", -34 * paw, 0, 0).turn("afl1", 52 * paw, 0, 0).turn("bfr0", -30 * paw, 0, 0).turn("bfr1", 46 * paw, 0, 0).turn("pole", 5 * low, 0, 0);
+         }
          case Floor07Wheeler.STUCK -> {
             float k = hold(t, 0, 8, 40, 50), pull = sin(age * 0.24F) * 10 * k;
             p.turn("an0", 8 * k, 34 * k + pull, 0).turn("an1", 0, 22 * k, 0).turn("ahead", 0, 18 * k, 16 * k).turn("bn0", 8 * k, -34 * k + pull, 0).turn("bn1", 0, -22 * k, 0).turn("bhead", 0, -18 * k, -16 * k);
@@ -312,6 +360,17 @@ final class Floor07Art extends FloorArt {
 
    /** The wave: drawn back, stood up, and let go. */
    private static void wave(DeepArt.Pose p, int act, float t, float age) {
+      if (act == Floor07Wheeler.RUN) {
+         // the same water thrown aside instead: a wedge at its breast, running with it
+         float grow = ramp(t, 6, Floor07Wheeler.RUN_AT), go = ramp(t, Floor07Wheeler.RUN_AT - 2, Floor07Wheeler.RUN_AT + 5);
+         for (int i = 0; i < 9; i++) {
+            int out = i - 4;
+            float a = Math.abs(out);
+            p.move("w" + i, -out * 0.7F * (1 - go), 0.36F, 2.0F - a * 0.55F).turn("w" + i, 0, 29 * Math.signum(out) * go, 0)
+               .size("w" + i, 1.14F, Math.max(0.03F, (0.16F * grow + (1.15F - 0.13F * a) * go) * (1 + 0.14F * sin(age * 0.7F + i * 1.3F))), 0.7F + 0.6F * go);
+         }
+         return;
+      }
       float far = 2 + Math.max(0, t - Floor07Wheeler.WAVE_AT) * (float)Floor07Wheeler.WAVE_PACE;
       if (act != Floor07Wheeler.WAVE || far > Floor07Wheeler.WAVE_FAR + 2 || t < 4) {
          p.hide("wave");
@@ -382,6 +441,25 @@ final class Floor07Art extends FloorArt {
                p.turn("f" + i, -Mth.sin(a) * (52 * back - 34 * out), Mth.cos(a) * (52 * back - 34 * out), 0);
             }
          }
+         case Floor07Halter.PAIR -> {
+            // rises tall, both cheeks wide, the head swings from one to the other, and it lashes out at both
+            float tall = hold(t, 0, 10, 18, 22), out = hold(t, 19, 23, 27, 38), look = sin(t * 0.6F) * 26 * hold(t, 0, 5, 14, 19);
+            open = 1.3F * tall;
+            p.turn("u0", -16 * tall + 12 * out, 0, 0).turn("u1", 8 * tall + 20 * out, 0, 0).turn("u2", -14 * tall + 16 * out, 0, 0).turn("u3", -12 * tall, look * 0.4F, 0).turn("head", 22 * tall - 18 * out, look, look * 0.4F).move("all", 0, 0.22F * tall, 0.3F * out);
+            for (int i = 0; i < 9; i++) {
+               float a = TAU * i / 9;
+               p.turn("f" + i, -Mth.sin(a) * 40 * tall, Mth.cos(a) * 40 * tall, 0);
+            }
+         }
+         case Floor07Halter.LEASH -> {
+            // lies along its way like an eel, the strap over its shoulder
+            float in = ramp(t, 0, 8), beat = sin(age * 0.32F);
+            open = 0.3F;
+            p.turn("u0", 14 * in, 0, 0).turn("u1", 16 * in, 9 * beat * in, 0).turn("u2", 8 * in, 11 * beat * in, 0).turn("head", -26 * in, -12 * beat * in, 8 * beat * in);
+            for (int i = 0; i < 8; i++) {
+               p.turn("d" + i, 0, sin(age * 0.32F - i * 0.75F) * 13 * in, 0);
+            }
+         }
          case Floor07Halter.HOLD -> {
             float pull = sin(age * 0.5F) * 5;
             open = 0.2F;
@@ -398,7 +476,42 @@ final class Floor07Art extends FloorArt {
       float a = yaw * (float)(Math.PI / 180), fx = -Mth.sin(a), fz = Mth.cos(a);
       double x = fx * 0.9, y = 1.45, z = fz * 0.9, tx, ty, tz;
       float sag = 0;
-      Entity held = mob.holds();
+      Entity held = mob.holds(), second = mob.second();
+      boolean pairs = held != null && second != null && (act == Floor07Halter.LEASH || act == Floor07Halter.PAIR && t > 10);
+      if (!pairs) {
+         p.hide("noose2");
+         for (int i = 0; i < 14; i++) {
+            p.hide("q" + i);
+         }
+      } else {
+         double[] a1 = about(mob, held, partial), b1 = about(mob, second, partial);
+         float tight = 1 - 0.18F * ramp(t, 0, 5) + 0.04F * sin(age * 0.6F);
+         if (act == Floor07Halter.PAIR) {
+            // two loops go out together, and come back empty if they caught nobody
+            float out = hold(t, 19, 22, 24, 36), up = 1 - ramp(t, 19, 22);
+            for (double[] to : new double[][] {a1, b1}) {
+               to[0] = x + (to[0] - x) * out;
+               to[1] = y + 0.7 * up + (to[1] - y) * out;
+               to[2] = z + (to[2] - z) * out;
+            }
+            float apart = 0.6F * (1 - out);
+            a1[0] += fz * apart;
+            a1[2] -= fx * apart;
+            b1[0] -= fz * apart;
+            b1[2] += fx * apart;
+            run(p, "k", x, y, z, a1, 0.3F * out * (1 - out), age);
+            run(p, "q", x, y, z, b1, 0.3F * out * (1 - out), age);
+            tight = 1;
+         } else {
+            // one strap between the two, and its own to the middle of that
+            float slack = 0.4F * (float)Math.max(0, 1 - Math.hypot(b1[0] - a1[0], b1[2] - a1[2]) / 3.6);
+            run(p, "k", a1[0], a1[1], a1[2], b1, slack, age);
+            run(p, "q", x, y, z, new double[] {(a1[0] + b1[0]) / 2, (a1[1] + b1[1]) / 2 - slack, (a1[2] + b1[2]) / 2}, 0.2F, age);
+         }
+         p.move("noose", (float)a1[0], (float)a1[1], (float)a1[2]).turn("noose", sin(age * 0.3F) * 5, age * 1.5F, 0).size("noose", tight, 1, tight);
+         p.move("noose2", (float)b1[0], (float)b1[1], (float)b1[2]).turn("noose2", sin(age * 0.3F + 1) * 5, -age * 1.5F, 0).size("noose2", tight, 1, tight);
+         return;
+      }
       if (act == Floor07Halter.HOLD && held != null) {
          tx = Mth.lerp(partial, held.xOld, held.getX()) - Mth.lerp(partial, mob.xOld, mob.getX());
          ty = Mth.lerp(partial, held.yOld, held.getY()) - Mth.lerp(partial, mob.yOld, mob.getY()) + 1.05;
@@ -420,12 +533,23 @@ final class Floor07Art extends FloorArt {
          }
          return;
       }
-      double ox = x, oy = y, oz = z;
+      run(p, "k", x, y, z, new double[] {tx, ty, tz}, sag, age);
+   }
+
+   /** Where a hunter's middle is from the halter's feet. */
+   private static double[] about(Floor07Halter mob, Entity who, float partial) {
+      return new double[] {Mth.lerp(partial, who.xOld, who.getX()) - Mth.lerp(partial, mob.xOld, mob.getX()), Mth.lerp(partial, who.yOld, who.getY()) - Mth.lerp(partial, mob.yOld, mob.getY()) + 1.05,
+         Mth.lerp(partial, who.zOld, who.getZ()) - Mth.lerp(partial, mob.zOld, mob.getZ())};
+   }
+
+   /** Fourteen lengths of strap from one place to another. */
+   private static void run(DeepArt.Pose p, String links, double x, double y, double z, double[] to, float sag, float age) {
+      double ox = x, oy = y, oz = z, tx = to[0], ty = to[1], tz = to[2];
       for (int i = 0; i < 14; i++) {
          float u = (i + 1) / 14.0F;
          double nx = x + (tx - x) * u, nz = z + (tz - z) * u, ny = y + (ty - y) * u - sag * 4 * u * (1 - u) + 0.03 * sin(age * 0.8F + i);
          double dx = nx - ox, dy = ny - oy, dz = nz - oz, flat = Math.hypot(dx, dz), len = Math.sqrt(flat * flat + dy * dy);
-         p.move("k" + i, (float)(ox + dx / 2), (float)(oy + dy / 2), (float)(oz + dz / 2)).turn("k" + i, 0, heading(dx, dz), (float)Math.toDegrees(Math.atan2(dy, flat))).size("k" + i, (float)(len / 0.45), 1, 1);
+         p.move(links + i, (float)(ox + dx / 2), (float)(oy + dy / 2), (float)(oz + dz / 2)).turn(links + i, 0, heading(dx, dz), (float)Math.toDegrees(Math.atan2(dy, flat))).size(links + i, (float)(len / 0.45), 1, 1);
          ox = nx;
          oy = ny;
          oz = nz;
@@ -484,6 +608,30 @@ final class Floor07Art extends FloorArt {
                flare *= 1 + 1.4F * up;
                lower += 14 * up;
             }
+            case Floor07Stilt.STRIDE -> {
+               // stands up on its toes, one leg over, then the other
+               float tall = hold(t, 0, 9, 30, 42), first = hold(t, 5, 13, 14, 19), after = hold(t, 19, 26, 27, 32), look = hold(t, 6, 14, 24, 34);
+               crouch = crouch * (1 - tall);
+               drop = -0.25F * tall;
+               j[0] += 10 * look;
+               j[1] += 30 * look;
+               j[2] += 20 * look;
+               j[4] += 34 * look;
+               p.turn("legL0", -78 * first, 0, 7 * first).turn("legL1", 64 * first, 0, 0).turn("legL2", 20 * first, 0, 0);
+               p.turn("legR0", -78 * after + 24 * first, 0, -7 * after).turn("legR1", 64 * after, 0, 0).turn("legR2", 20 * after - 18 * first, 0, 0).turn("legL0", 24 * after, 0, 0).turn("legL2", -18 * after, 0, 0);
+               p.turn("all", 0, 0, 4 * after - 4 * first);
+            }
+            case Floor07Stilt.RAKE -> {
+               // a leg drawn far back, and through the fire in one long sweep
+               float back = hold(t, 2, 14, 17, 20), through = hold(t, 17, 21, 25, 38), lean = hold(t, 2, 12, 24, 38);
+               p.turn("legR0", 38 * back - 66 * through, 0, -14 * back + 10 * through).turn("legR1", 26 * back + 10 * through, 0, 0).turn("legR2", -20 * back + 34 * through, 0, 0);
+               p.turn("all", 0, 12 * back - 12 * through, 5 * lean);
+               j[0] += 12 * back - 14 * through;
+               j[1] += 10 * back - 18 * through;
+               j[2] += 8 * lean;
+               side += 16 * lean;
+               flare *= 1 + 0.5F * through;
+            }
             case Floor07Stilt.STAB -> {
                float back = hold(t, 0, 13, 13.5F, 16), down = hold(t, 14, 16, 38, 48), tug = hold(t, 20, 24, 34, 38) * sin(t * 0.9F);
                j[0] += -12 * back + 40 * down + 4 * tug;
@@ -538,7 +686,7 @@ final class Floor07Art extends FloorArt {
       double cx = mob.ringX(partial), cz = mob.ringZ(partial);
       boolean under = mob.under();
       float wide = mob.ringRadius(), wake = act == FloorMob.WAKE ? ramp(t, 0, 4) : act == FloorMob.SLEEP ? 0 : 1;
-      boolean crest = under && wake > 0 && (act == FloorMob.WAKE || act == Floor07Beast.UNDER || act == Floor07Beast.RING || act == Floor07Beast.SHORE && t < 14);
+      boolean crest = under && wake > 0 && (act == FloorMob.WAKE || act == Floor07Beast.UNDER || act == Floor07Beast.BEHIND || act == Floor07Beast.RING || act == Floor07Beast.SHORE && t < 14);
       float yawing = yaw * (float)(Math.PI / 180);
       for (int k = 0; k < crests; k++) {
          String b = "crest" + k;
@@ -602,7 +750,7 @@ final class Floor07Art extends FloorArt {
             continue;
          }
          float a = TAU * i / hot + (falling ? t * 0.02F : 0), end = falling ? mob.fallTicks() : 20;
-         float r = falling ? wide + (mob.fallsTo() - wide) * ramp(t, 1, end * 0.7F) : 1.6F, beat = 1 + 0.35F * sin(t * (0.5F + 0.9F * t / end));
+         float r = falling ? wide + (mob.fallsTo() - wide) * ramp(t, 1, end * 0.7F) : (float)Floor07Beast.SHORE_WIDE, beat = 1 + 0.35F * sin(t * (0.5F + 0.9F * t / end));
          lay(p, b, level, mx, my, mz, cx, cz, a, r, r * TAU / hot / 1.16F, FACE + 0.02F, (0.6F + 0.4F * ramp(t, 0, 4)) * beat + 0.5F * ramp(t, end * 0.7F, end), falling ? 1 : 0.7F * ramp(t, 0, 5));
       }
       for (int i = 0; i < 14; i++) {
@@ -628,7 +776,7 @@ final class Floor07Art extends FloorArt {
          case "six" -> six(prop, p, partial, age, since);
          case "prints" -> prints(prop, p, since);
          case "oil" -> {
-            float up = ramp(since, 0, 7) * (1 - ramp(since, 92, 104));
+            float out = state == 1 ? 64 : 104, up = ramp(since, 0, 7) * (1 - ramp(since, out - 12, out));
             p.size("pool", 0.3F + 0.7F * up, 1, 0.3F + 0.7F * up);
             for (int i = 0; i < 18; i++) {
                p.size("fire" + i, 0.7F + 0.3F * up, Math.max(0.02F, up * (0.8F + 0.35F * sin(age * 0.7F + i * 2.1F) + 0.2F * sin(age * 1.7F + i))), 0.7F + 0.3F * up).turn("fire" + i, sin(age * 0.4F + i) * 9, 0, sin(age * 0.33F + i * 1.7F) * 9);
