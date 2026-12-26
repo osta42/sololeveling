@@ -140,6 +140,15 @@ final class Floor16Fight {
       this.stage.paid();
    }
 
+   /** A mould has had a hunter in it: a Sprue in their shape steps out, half cast and half as strong. */
+   void copy(Floor16Mobs.Mould mould) {
+      Vec3 out = mould.ahead(1.7);
+      Floor16Mobs.Sprue twin = this.stage.add(0, Floor16.sprue.get(), this.stage.x(out.x), this.stage.y(mould.getY()), this.stage.z(out.z), mould.getYRot());
+      if (twin != null) {
+         twin.copied();
+      }
+   }
+
    // ---------------------------------------------------------------- every tick
 
    void tick() {
@@ -196,9 +205,8 @@ final class Floor16Fight {
             if (share > 0) {
                s.hurt(player, share);
             }
-            double k = 1.1 / Math.max(0.6, d);
-            player.setDeltaMovement(x * k, 0.45, z * k);
-            player.hurtMarked = true;
+            Vec3 mid = s.world(0, 0, 0);
+            Fight.throwBack(player, mid.x, mid.z, 7.0, 0.45);
          }
       }
    }
@@ -351,7 +359,10 @@ final class Floor16Fight {
             }
             float before = Combat.posture(one.from);
             boolean held = Combat.staggered(one.from);
-            if (!player.hurt(one.from.damageSources().mobAttack(one.from), one.from.power(one.power)) && (Combat.posture(one.from) > before || !held && Combat.staggered(one.from))) {
+            if (Fight.hurt(player, one.from.damageSources().mobAttack(one.from), one.from.power(one.power))) {
+               // along its way, not away from who sent it
+               Fight.throwBack(player, player.getX() - one.dx, player.getZ() - one.dz, Fight.blocks(one.from) * 0.8, 0.36);
+            } else if (Combat.posture(one.from) > before || !held && Combat.staggered(one.from)) {
                // turned aside: it falls where it is
                this.shots.remove(one);
                one.prop.state(1 + (int)(p * 10));
