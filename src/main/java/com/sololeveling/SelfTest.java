@@ -3897,6 +3897,13 @@ int levelWas = data.level;
          Camps.reset();
          // open ground for the elite and one guard: the land differs from run to run, and what stands on it may take either place
          java.util.List<double[]> clear = new java.util.ArrayList<>();
+         // on steep or wooded land there may be none: then two places are levelled (three checks failed on such land, 2026-12-26)
+         for (int[] at : new int[][] {{14, 2}, {11, 2}}) {
+            for (int y = Math.max(gy, Spire.surface(level, at[0], at[1])) + 24; y > gy; y--) {
+               level.setBlock(new net.minecraft.core.BlockPos(at[0], y, at[1]), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
+            }
+            level.setBlock(new net.minecraft.core.BlockPos(at[0], gy, at[1]), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 2);
+         }
          for (int x = 14; x > 1 && clear.size() < 2; x -= 3) {
             for (int z = 2; z < 15; z++) {
                if (Spire.surface(level, x, z) == gy + 1) {
