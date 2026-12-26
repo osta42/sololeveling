@@ -100,16 +100,16 @@ public final class Floor11 extends FloorPlan {
       all.add(new View("moment_7", 0.32, 0.6, 20.5, 180, -4, 142, null, -1));
       all.add(new View("moment_11", 0.33, 0.6, 20.5, 180, -4, 226, null, -1));
       all.add(new View("rack", -20.31, 1.2, 0.5, 200, 2, 52, null, -1));
-      for (int act : new int[] {FloorMob.SLEEP, FloorMob.WAKE, FloorMob.REST, FloorMob.REEL, 10, 11, 12, 13, 14}) {
-         all.add(new View("standee_" + act, -20, 0.5, 20, 180, 6, act == 12 ? 26 : act == 11 ? 17 : 13, "standee", act));
+      for (int act : new int[] {FloorMob.SLEEP, FloorMob.WAKE, FloorMob.REST, FloorMob.REEL, 10, 11, 12, 13, 14, 15, 16, 17, 18}) {
+         all.add(new View("standee_" + act, -20, 0.5, 20, 180, 6, act == 12 ? 26 : act == 11 || act == 17 ? 17 : act == 18 ? 3 : 13, "standee", act));
       }
-      for (int act : new int[] {FloorMob.SLEEP, FloorMob.REST, 10, 11, 12, 13}) {
-         all.add(new View("fanwing_" + act, 20, 0.5, 20, 180, 10, act == 10 ? 13 : act == 11 ? 21 : 12, "fanwing", act));
+      for (int act : new int[] {FloorMob.SLEEP, FloorMob.REST, 10, 11, 12, 13, 14}) {
+         all.add(new View("fanwing_" + act, 20, 0.5, 20, 180, 10, act == 10 ? 13 : act == 11 ? 21 : act == 14 ? 28 : 12, "fanwing", act));
       }
-      for (int act : new int[] {FloorMob.SLEEP, FloorMob.WAKE, FloorMob.REST, 10, 11, 12, 13}) {
-         all.add(new View("slump_" + act, -20, 0.8, 21, 180, 6, act == 11 ? 29 : act == 12 ? 24 : 18, "slump", act));
+      for (int act : new int[] {FloorMob.SLEEP, FloorMob.WAKE, FloorMob.REST, 10, 11, 12, 13, 14, 15}) {
+         all.add(new View("slump_" + act, -20, 0.8, 21, 180, 6, act == 11 ? 29 : act == 12 ? 24 : act == 14 ? 26 : 18, "slump", act));
       }
-      for (int act : new int[] {FloorMob.WAKE, FloorMob.REST, 10, 11, 12, 13, 14, 15, 16}) {
+      for (int act : new int[] {FloorMob.WAKE, FloorMob.REST, 10, 11, 12, 13, 14, 15, 16, 18, 19, 20, 21, 22}) {
          all.add(new View("understudy_" + act, 0, 0.5, -43, 180, 4, act == 11 ? 18 : act == 12 ? 26 : act == 10 ? 13 : 20, "understudy", act));
       }
       all.add(new View("office", -22, 0.5, 70, 90, -4));
@@ -190,6 +190,8 @@ public final class Floor11 extends FloorPlan {
       private final Rack[] racks = new Rack[Floor11Aisles.ROLLING.length];
       private final Map<UUID, Integer> rime = new HashMap<>();
       private final Map<UUID, Long> stared = new HashMap<>();
+      /** By hunter: the gesture the Understudy would play to show what last struck them here. */
+      private final Map<UUID, Integer> learned = new HashMap<>();
       private final RandomSource random = RandomSource.create();
       private Floor11Crowd.Understudy actor;
       /** Ticks of the moment, or -1; and whether the way into the House is cut. */
@@ -446,6 +448,79 @@ public final class Floor11 extends FloorPlan {
 
       double haste(Floor11Mob mob, ServerPlayer hunter) {
          return mob instanceof Floor11Crowd.Fanwing || this.stared.getOrDefault(hunter.getUUID(), 0L) < this.stage.level.getGameTime() ? 1.0 : 1.33;
+      }
+
+      /** They have just been struck like this: somebody has watched. */
+      void learn(ServerPlayer hunter, int gesture) {
+         this.learned.put(hunter.getUUID(), gesture);
+      }
+
+      /** What last struck this hunter, or 0. */
+      int learned(ServerPlayer hunter) {
+         return this.learned.getOrDefault(hunter.getUUID(), 0);
+      }
+
+      void forget(ServerPlayer hunter) {
+         this.learned.remove(hunter.getUUID());
+      }
+
+      /** Whether another may strike at this hunter now: no more than so many of those on foot at once. */
+      boolean turn(Floor11Mob mob, ServerPlayer hunter, int most) {
+         int busy = 0;
+         for (int group = 1; group <= 7; group++) {
+            for (FloorMob one : this.stage.group(group)) {
+               if (one != mob && one.isAlive() && one.act() >= FloorMob.FIRST && !(one instanceof Floor11Crowd.Fanwing) && one.distanceToSqr(hunter) < 36.0
+                  && !(one instanceof Floor11Crowd.Standee && one.act() == Floor11Crowd.Standee.STATUE)) {
+                  busy++;
+               }
+            }
+         }
+         return busy < most;
+      }
+
+      private boolean ice(int x, int z) {
+         BlockState state = this.stage.level.getBlockState(this.stage.middle.offset(x, 2, z));
+         return state == Floor11Aisles.ice() || state.is(Blocks.PACKED_ICE) || state.is(Blocks.SNOW_BLOCK) || state.is(Blocks.BARRIER);
+      }
+
+      /**
+       * A place with its back to a rack or a row of the House, between these distances of another and in the open from it: x,
+       * z, and the step into the ice. Null if there is none. Never through the arch.
+       */
+      int[] nook(double x, double z, double from, double to) {
+         for (int i = 0; i < 80; i++) {
+            double a = this.random.nextDouble() * Math.PI * 2, r = from + (to - from) * this.random.nextDouble();
+            int cx = (int)Math.round(x + Math.cos(a) * r), cz = (int)Math.round(z + Math.sin(a) * r);
+            if (!this.grid.free(cx, cz) || cz < -39 != z < -39) {
+               continue;
+            }
+            for (net.minecraft.core.Direction side : net.minecraft.core.Direction.Plane.HORIZONTAL) {
+               int dx = side.getStepX(), dz = side.getStepZ();
+               if (!this.grid.free(cx + dx, cz + dz) && this.ice(cx + dx, cz + dz) && this.grid.clear(x, z, cx, cz, 0.42)) {
+                  return new int[] {cx, cz, dx, dz};
+               }
+            }
+         }
+         return null;
+      }
+
+      /** Thrown slush lies here for five seconds: rime for whoever stands in it. */
+      void slush(double x, double z, double radius) {
+         for (int t = 1; t <= 96; t += 5) {
+            boolean bites = t % 10 == 1;
+            this.stage.after(t, () -> {
+               Vec3 at = this.stage.world(x, 0.1, z);
+               DeepBoss.circle(this.stage.level, at.x, at.y + 0.05, at.z, radius, 0xB9E6FF, 16);
+               this.stage.level.sendParticles(ParticleTypes.ITEM_SNOWBALL, at.x, at.y, at.z, 10, radius * 0.45, 0.02, radius * 0.45, 0.0);
+               if (bites) {
+                  for (ServerPlayer player : this.stage.hunters()) {
+                     if (Math.hypot(this.stage.x(player.getX()) - x, this.stage.z(player.getZ()) - z) < radius && this.stage.y(player.getY()) < 1.2) {
+                        this.rime(player, 1);
+                     }
+                  }
+               }
+            });
+         }
       }
 
       /** Others are awake beside this one. */

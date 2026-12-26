@@ -324,3 +324,28 @@ Until then the figure on the trolley is like all others: leaning, eyes down, no 
 11. **The level is flat:** nothing to fall from. No icicles, no ice under foot, no lake; those are left to floor 12.
 12. **Light stays between 8 and 10,** because ice melts above that. The room is bright by its walls, not its lamps.
 13. **The clear walls vanish at the win,** so the way back is straight.
+
+## Mob overhaul (2026-12-25)
+Built from section 4 of `docs/MOB-OVERHAUL.md`. Compiled only; not seen in the game. Where this section and section 6 differ, this one is right.
+
+**All.** Blows throw back by the creature's size (`Fight.throwBack`). At most two of those on foot strike at one hunter at a time; the others go round. Lanes strike exactly where they are drawn.
+
+- **Standee.** *Icicle stab* (0.7, 16 ticks, can be parried, one Frost): breaks an icicle from its own rail; it still has it when the rail is broken. *Statue, then rush:* from 5 to 11 blocks away it freezes in the pose of the kept and takes half damage. It goes when the hunter looks away or comes within 3, at the latest after 2.6 seconds. Then the ice cracks off it, a lane of up to 10 blocks shows for 13 ticks, and it runs (1.1, can be parried). A parry, or running into ice, leaves it dazed. It comes on from one side, not straight, and steps back after a blow. Shove throws farthest. Drop went from 1.6 to 1.5.
+- **Fanwing.** *Ice block:* a block grows in its chains, it flies over a hunter, the ring is fixed at tick 18 and the block lands about 26 ticks later (1.1, Frost if it strikes someone squarely). Shooting it down before then stops it. *Never the same side twice:* it takes one of eight sides round the hunter and flies there before a dive; the last two are not used again, or only the last one where an aisle leaves no other.
+- **Slump.** *Scoop:* a great handful of slush at whoever stands farthest back, 5 to 17 away (1.2, ring 2.3, 31 ticks; Frost if it strikes squarely). The slush lies for five seconds and gives rime. *Slide:* the floor is level, so it makes its own slope: it sits back, falls on its faces and slides up to 12 blocks on its own water (1.4, warned 23 ticks, cannot be parried). Never into an aisle of 3. Afterwards it lies open, as after Lean. Lean went from 2.3 to 1.6.
+- **The Understudy.** *Shows what last struck you:* the floor remembers, for each hunter, the last attack of any creature here that hurt them. Snow drifts from the hunter to the Understudy's hands, then they do it with tools of ice. Each is used up once shown.
+
+| What struck you | What they do | Damage | Warning | Parry |
+|---|---|---|---|---|
+| Shove, Sweep, Hands | Rail: sweep of 4.6, 220 degrees | 1.2 | 24 ticks | Yes |
+| Drop, Lean, Slide | Fall: lane 6 x 2.4 | 1.5 | 22 | No |
+| Stab, rush, Stoop | Thrust: a run of up to 7, one Frost | 0.9 | 14 | Yes |
+| Ice block | A block over every hunter; for one alone a second beside them | 1.1 | 30 | Only if it strikes squarely |
+| Slush, Scoop, Fan | A handful of snow, thrown | 1.0 | 25 | Only if it strikes squarely |
+| Their own Scalpel, Saw, Hook, Needle | The same again, at once | as before | as before | as before |
+
+  *Slips into the ice:* the House has no racks, so the rows serve. They go to an ice front within 9 blocks, step back into it, and a second later come out of another near a hunter. Knocks, fog and a pale ring show where. They cannot be struck meanwhile. It works at the racks too. Between gestures they circle with exact steps. Closing went from 2.2 to 1.6; its ring is a third wider (8 blocks), so the warning is 36 ticks, not 30. The first Scalpel cut hardly pushes, so that the second can still land.
+
+**Left as they were:** the Hook's pull, the rime, the draught, the grates, the rolling racks. Rime (from the floor) and Frost (from blows) are counted apart.
+
+**To look at first in the game:** the Fanwing's block and the Slump's handful in their hands, the Understudy's rail over their head, and whether two Standees going round a hunter look right in an aisle of 7.
