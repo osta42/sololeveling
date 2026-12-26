@@ -260,11 +260,11 @@ public final class Affixes {
             }
          }
       }
-      for (Iterator<Blast> it = BLASTS.iterator(); it.hasNext();) {
-         Blast blast = it.next();
+      // a copy: a blast that kills another volatile creature adds the next one while this runs
+      for (Blast blast : List.copyOf(BLASTS)) {
          long left = blast.when() - blast.level().getGameTime();
          if (left <= 0L) {
-            it.remove();
+            BLASTS.remove(blast);
             blast.level().explode(null, blast.at().x, blast.at().y, blast.at().z, VOLATILE_POWER, Level.ExplosionInteraction.NONE);
          } else if (left % 5L == 0L) {
             ((net.minecraft.server.level.ServerLevel) blast.level()).sendParticles(ParticleTypes.FLAME, blast.at().x, blast.at().y, blast.at().z, 10, 0.3, 0.3, 0.3, 0.03);

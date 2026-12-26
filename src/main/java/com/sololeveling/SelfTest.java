@@ -1371,6 +1371,37 @@ public final class SelfTest {
       this.check("an affixed kill pays 4% of a level per affix", Affixes.killBonus(50, 2) == Math.round(Sys.rewardBasis(50) * (double)Affixes.KILL_SHARE * 2)
          && Affixes.killBonus(50, 0) == 0L);
       husk.discard();
+      // 2026-12-26: a blast that killed another volatile creature stopped the whole game
+      var sky = player.position().add(0.0, 60.0, 0.0);
+      var pair = new net.minecraft.world.entity.monster.Husk[2];
+      for (int i = 0; i < 2; i++) {
+         pair[i] = EntityType.HUSK.create(level);
+         pair[i].moveTo(sky.x + i, sky.y, sky.z);
+         pair[i].setNoAi(true);
+         pair[i].setNoGravity(true);
+         level.addFreshEntity(pair[i]);
+         Affixes.apply(pair[i], Affixes.Affix.VOLATILE.bit());
+         pair[i].setHealth(1.0F);
+      }
+      pair[0].hurt(level.damageSources().genericKill(), Float.MAX_VALUE);
+      var clock = (net.minecraft.world.level.storage.ServerLevelData)level.getLevelData();
+      long now = level.getGameTime();
+      var tick = new net.neoforged.neoforge.event.tick.ServerTickEvent.Post(() -> true, level.getServer());
+      String fault = "";
+      try {
+         clock.setGameTime(now + 200L);
+         Affixes.onServerTick(tick);
+         clock.setGameTime(now + 400L);
+         Affixes.onServerTick(tick);
+      } catch (RuntimeException e) {
+         fault = e.toString();
+      } finally {
+         clock.setGameTime(now);
+      }
+      this.check("a volatile creature's blast may kill another one without stopping the game " + fault,
+         fault.isEmpty() && pair[0].isDeadOrDying() && pair[1].isDeadOrDying());
+      pair[0].discard();
+      pair[1].discard();
    }
 
    /** The quest book's milestones (docs/QUESTS.md): every one has its advancement, and they read the hunter's progress. */
