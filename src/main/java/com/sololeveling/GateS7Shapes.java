@@ -28,7 +28,7 @@ public final class GateS7Shapes {
    }
 
    static List<String> all() {
-      return List.of("hall", "bird", "spire", "blaze", "sparks", "mark", "lane", "strip", "quill", "ashes", "brand", "sapling", "linden", "cinderane", "firedog", "flueswift", "pailman", "firehook", "inglenook", "weathercock");
+      return List.of("hall", "bird", "spire", "blaze", "sparks", "mark", "lane", "strip", "quill", "beam", "ashes", "brand", "sapling", "linden", "cinderane", "firedog", "flueswift", "pailman", "firehook", "inglenook", "weathercock");
    }
 
    static void make(String name, SculptProps s) {
@@ -42,6 +42,7 @@ public final class GateS7Shapes {
          case "lane" -> lane(s);
          case "strip" -> strip(s);
          case "quill" -> quill(s);
+         case "beam" -> beam(s);
          case "ashes" -> ashes(s);
          case "brand" -> brand(s);
          case "sapling" -> sapling(s);
@@ -119,7 +120,7 @@ public final class GateS7Shapes {
          s.bone("m" + i, "root", v(from[i][0], from[i][1], from[i][2]));
          double big = i % 3 == 0 ? 1.25 : 1;
          for (int k = 0; k < 13; k++) {
-            double t = k / 12.0, r = (2.2 + 9.5 * Math.pow(t, .8)) * big, x = from[i][0] + 30 * t * t * big + (hash(i, k, 64) - .5) * r * .9, y = from[i][1] + 5 + 68 * t * big, z = from[i][2] - 22 * t * t + (hash(i, k, 65) - .5) * r * .9;
+            double t = Math.pow(k / 12.0, 1.35), r = (2.2 + 9.5 * Math.pow(t, .8)) * big, x = from[i][0] + 30 * t * t * big + (hash(i, k, 64) - .5) * r * .9, foot = Math.abs(from[i][0]) > 55 ? -24 : from[i][1] - 3, y = foot + (from[i][1] + 73 * big - foot) * t, z = from[i][2] - 22 * t * t + (hash(i, k, 65) - .5) * r * .9;
             puff(s, x, y, z, r, i * 20 + k, k < 2 ? SMOKEH : k < 5 ? SMOKEL : SMOKE, k < 1 ? SMOKEH : k < 4 ? SMOKEL : SMOKE);
          }
       }
@@ -136,7 +137,7 @@ public final class GateS7Shapes {
       }
       // sparks, each where it was
       for (int i = 0; i < 420; i++) {
-         double z = 100 - 160 * hash(i, 1, 67), x = (hash(i, 2, 67) - .5) * (z > 62 ? 44 : z > 44 || z < 16 && z > -10 ? 16 : z < -10 ? 48 : 100), y = GateS7Ground.level((int)z) + 1.2 + 10 * Math.pow(hash(i, 3, 67), 1.4), r = .035 + .05 * hash(i, 4, 67);
+         double z = 100 - 160 * hash(i, 1, 67), x = (hash(i, 2, 67) - .5) * (z > 62 ? 44 : z > 44 || z < 16 && z > -10 ? 16 : z < -10 ? 48 : 100), y = GateS7Ground.level((int)z) + 1.2 + 10 * Math.pow(hash(i, 3, 67), 1.4), r = .02 + .035 * hash(i, 4, 67);
          s.box(x - r, y - r, z - r, x + r, y + r, z + r, i % 5 == 0 ? CORE : SPARK);
       }
       // cloth over the dyers' yard, blown out and gone no further
@@ -282,7 +283,7 @@ public final class GateS7Shapes {
       s.blocksAt(0, 0, 0, 0);
       s.bone("up", "root", v(0, 0, 0));
       for (int i = 0; i < 26; i++) {
-         double a = i * 2.4, r = 1.9 * Math.sqrt(hash(i, 1, 77)), y = .3 + 3.6 * hash(i, 2, 77), q = .05 + .07 * hash(i, 3, 77);
+         double a = i * 2.4, r = 1.9 * Math.sqrt(hash(i, 1, 77)), y = .3 + 3.6 * hash(i, 2, 77), q = .03 + .045 * hash(i, 3, 77);
          s.box(Math.cos(a) * r - q, y - q, Math.sin(a) * r - q, Math.cos(a) * r + q, y + q, Math.sin(a) * r + q, i % 3 == 0 ? WARNW : WARN);
       }
       s.bone("rim", "root", v(0, 0, 0));
@@ -356,6 +357,20 @@ public final class GateS7Shapes {
       s.ring(v(0, .06, 0), Y, .8, .1, .05, 14, WARN, .2);
    }
 
+   /** What a Firehook pulls down on someone: a burning beam with a piece of roof on it. */
+   private static void beam(SculptProps s) {
+      s.blocksAt(0, 0, 0, 0);
+      s.bone("b", "root", v(0, .4, 0));
+      s.bar(v(-2.3, .5, 0), v(2.3, .6, 0), Z, .7, .7, CHAR);
+      s.bar(v(-.4, .5, -1.7), v(.3, .4, 1.8), X, .6, .5, COAL);
+      s.bar(v(.2, .8, -.9), v(1.6, .9, .8), v(1, 0, 1), 1.2, .16, SLATE);
+      s.bar(v(-1.6, .9, .7), v(-.4, .9, -.6), v(1, 0, -1), 1.1, .16, SLATE);
+      for (int i = 0; i < 6; i++) {
+         tongue(s, v(-2 + i * .8, .7, (i % 2 - .5) * .4), .9 + .7 * hash(i, 1, 98), .1, -.3, .42, i, i % 2 == 0 ? DEEP : MID, BRIGHT);
+         s.box(-2 + i * .75, .3, .34, -1.6 + i * .75, .6, .4, CRACK);
+      }
+   }
+
    private static void ashes(SculptProps s) {
       s.blocksAt(0, 0, 0, 0);
       s.bone("heap", "root", v(0, 0, 0));
@@ -368,14 +383,21 @@ public final class GateS7Shapes {
          double a = i * 2.1, r = .5 + 2 * hash(i, 1, 84);
          s.shard(v(Math.cos(a) * r, 1.9 - r * .62, Math.sin(a) * r), v(Math.cos(a) * r * 1.4, 2.5 - r * .62, Math.sin(a) * r * 1.4), .24, CRACK);
       }
-      s.box(-.5, 1.6, -.5, .5, 2.5, .5, WHITE);
+      orb(s, v(0, 2, 0), .6, WHITE, BRIGHT);
+   }
+
+   /** Something round that glows, with a darker band. */
+   private static void orb(SculptProps s, double[] at, double r, Sculpt.Mat in, Sculpt.Mat band) {
+      s.disc(at, Y, r * .62, r * 1.9, 8, in);
+      s.disc(at, Y, r * .88, r * 1.3, 8, in);
+      s.disc(at, Y, r, r * .6, 8, band);
    }
 
    /** The spark he hangs over one hunter. */
    private static void brand(SculptProps s) {
       s.blocksAt(0, 0, 0, 0);
       s.bone("orb", "root", v(0, 3, 0));
-      s.box(-.18, 2.82, -.18, .18, 3.18, .18, WARNW);
+      orb(s, v(0, 3, 0), .22, WARNW, WARNW);
       for (int i = 0; i < 6; i++) {
          double a = i * Math.PI / 3;
          s.shard(v(Math.cos(a) * .24, 3, Math.sin(a) * .24), v(Math.cos(a) * .7, 3 + (i % 2 - .5) * .5, Math.sin(a) * .7), .14, WARN);
@@ -419,11 +441,12 @@ public final class GateS7Shapes {
          s.limb(v(.15, 2.5, 0), e, .28, BARK);
       }
       s.bone("crown", "trunk", v(0, 3, 0));
-      for (int i = 0; i < 30; i++) {
+      for (int i = 0; i < 170; i++) {
+         // small leaves in five round clumps, each leaf lying the way the clump is round there
          double[] at = b[i % 5];
-         double a = i * 2.4, r = .4 + .8 * hash(i, 1, 85);
-         double[] p = plus(at, Math.cos(a) * r, (hash(i, 2, 85) - .4) * 1.4, Math.sin(a) * r);
-         s.bar(plus(p, -.5, 0, 0), plus(p, .5, .2, 0), Z, .9, .5, i % 3 == 0 ? LEAFL : LEAF);
+         double a = i * 2.4, up = 1 - 2 * ((i / 5 + .5) / 34), r = Math.sqrt(1 - up * up), q = 1.15 + .3 * hash(i, 1, 85), l = .3 + .16 * hash(i, 2, 85);
+         double[] p = plus(at, Math.cos(a) * r * q, up * q * .85 + .3, Math.sin(a) * r * q), way = v(-Math.sin(a), 0, Math.cos(a)), down = v(Math.cos(a) * (.3 + Math.max(0, up)), -r, Math.sin(a) * (.3 + Math.max(0, up)));
+         s.bar(plus(p, -down[0] * l, -down[1] * l, -down[2] * l), plus(p, down[0] * l, down[1] * l, down[2] * l), way, .62, .16, up > .35 || i % 4 == 0 ? LEAFL : LEAF);
       }
    }
 
@@ -445,7 +468,7 @@ public final class GateS7Shapes {
          }
       }
       s.bone("heart", "body", v(0, 4.9, .3));
-      s.box(-.55, 4.3, -.3, .55, 5.4, .9, WHITE);
+      orb(s, v(0, 4.85, .3), .62, WHITE, CORE);
       for (int i = 0; i < 8; i++) {
          double a = i * Math.PI / 4;
          s.shard(v(Math.cos(a) * .4, 4.9 + Math.sin(a) * .4, .3), v(Math.cos(a) * 1.05, 4.9 + Math.sin(a) * 1.05, .3), .36, BRIGHT);
@@ -680,8 +703,9 @@ public final class GateS7Shapes {
       s.bone("head", "body", v(0, 9, 5));
       s.bar(v(0, 9.6, 4.6), v(0, 9.4, 9.2), X, 4, 3.6, CHAR);
       s.shard(v(0, 9, 8.8), v(0, 8.4, 11.6), 1.8, BRASS);
+      s.box(-2.3, 9.8, 6.8, -1.7, 10.7, 8, CORE);
+      s.box(1.7, 9.8, 6.8, 2.3, 10.7, 8, CORE);
       for (int k = -1; k <= 1; k += 2) {
-         s.box(k * 2 - .3, 9.8, 6.8, k * 2 + .3, 10.7, 8, CORE);
          String w = k < 0 ? "R" : "L";
          s.bone("wing" + w, "body", v(k * 2.2, 9, 2));
          s.bar(v(k * 2, 9, 2), v(k * 9, 9.6, 3.4), Z, 3.6, 1, CHAR);
@@ -772,9 +796,11 @@ public final class GateS7Shapes {
          s.box(x - .4, y, 2.4, x + .5, y + 1.5, 3.3, CRACK);
       }
       for (int k = -1; k <= 1; k += 2) {
-         String w = k < 0 ? "R" : "L";
          s.shard(v(k * 10.4, 34.4, 0), v(k * 14, 36.4, -.6), 4, CHAR);
          s.box(k * 10.8 - .3, 33, -1.6, k * 10.8 + .3, 35.8, 1.6, CRACK);
+      }
+      for (int k = -1; k <= 1; k += 2) {
+         String w = k < 0 ? "R" : "L";
          s.bone("leg" + w, "body", v(k * 2, 17, 0));
          s.bar(v(k * 1.6, 18, 0), v(k * 6, 8.6, 1.2), Z, 4, 3.8, CHAR);
          s.bone("shin" + w, "leg" + w, v(k * 6, 8.6, 1.2));

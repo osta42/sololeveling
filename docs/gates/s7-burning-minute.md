@@ -57,12 +57,12 @@ What the fire made while it had the time, of what was in the houses. Never more 
 
 | Creature | Health, damage, speed | Job | Attacks (tick of the blow, power) |
 |---|---|---|---|
-| **Firedog**: the iron hound a log lies on in the hearth, its log burning on its back | 0.8, 0.8, 0.32 | leap, flank | **Leap** along a lane of 7 (18, 1.0, burns); lands on its nose, open 24. **Snap** (12, 0.6) |
-| **Flueswift**: a bird of soot, the rim of a chimney pot round its neck | 0.7, 0.8 | fly | **Trail**: flies a line over its hunter and leaves sparks along it, which all catch fire at once (lane 12 long, 34, 0.8). **Peck** (22, 0.9, ring 1.4), then sticks, open 24 |
+| **Firedog**: the iron hound a log lies on in the hearth, its log burning on its back | 0.8, 0.8, 0.32 | leap, flank | **Leap** along a lane of 7 (14 to 21, 1.0, burns); lands on its nose, open 24. **Snap** (12, 0.6) |
+| **Flueswift**: a bird of soot, the rim of a chimney pot round its neck | 0.7, 0.8 | fly | **Trail**: flies a line over its hunter and leaves sparks along it, which all catch fire at once (lane 12 long, 38, 0.8). **Peck** (22, 0.9, ring 1.4), then sticks, open 24 |
 | **Pailman**: what is left of the bucket line; leather, a yoke, a cap and no face | 1.2, 0.9, 0.25 | shoot, guard | **Throw**: a pailful of water like glass (18, 0.6, ring 1.5, cold). **Yoke**: turns round with both pails out (20, 1.0, ring 3), then dizzy, open 26 |
 | **Firehook**: roof beams that got up, with the long hook that pulls burning houses down | 1.6, 1.0, 0.24 | pull, burst | **Hook**: 7 long, pulls (18, 0.6). **Pull down**: hooks something out of the air above; it lands on a ring of 2.6 (32, 1.3); the hook is stuck, open 28 |
 | **Inglenook** (elite): a tiled hearth, whole, that has had enough of its house | 6.5, 1.2, 0.20 | breath, charge | Closed, blows from the front do half. **Draught**: both doors open, fire over 100 degrees, 9 long (26 to 50, 0.35 every 6 ticks, burns), then the fire is bare, open 40. **Poker** (15, 0.9). **Moving out**: a lane of 12 (24, 1.3), stops with a crash, open 34 |
-| **Weathercock** (elite): copper, off some roof, still on its spindle | 6, 1.2, 0.27 | spin, call the wind | **Points**: its arrow swings round and stands: that is the way the fire goes. A lane of 16 burns (30, 1.3); it hangs over, open 36. **Whirl**: spins three times across the ground (22, 30, 38, 0.7 each, ring 3.6). **Peck** twice (13, 22, 0.7) |
+| **Weathercock** (elite): copper, off some roof, still on its spindle | 6, 1.2, 0.27 | spin, call the wind | **Points**: its arrow swings round and stands: that is the way the fire goes. A lane of 16 burns (32, 1.3); it hangs over, open 36. **Whirl**: spins three times across the ground (22, 30, 38, 0.7 each, ring 3.6). **Peck** twice (13, 22, 0.7) |
 
 | Group | Who |
 |---|---|
@@ -80,7 +80,7 @@ The Phoenix. Thirteen high with his crest, twenty-two across. In his first life 
 | **Beak**: head back, then down and out 8 | all | 20 | 1.0 | parry, or in under him |
 | **Talon**: hops onto a ring of 3.6 | all | 24 | 1.3, bleeds | out of the ring; one foot is stuck, open 34 |
 | **Wings**: the right, then the left, 160 degrees, reach 8.5 | all | 18, 34 | 0.8, 1.0 | parry; stand on the side of the wing that has just gone |
-| **Held breath**: breathes over 110 degrees, and it hangs there as sparks. A second later it is fire, all of it | all | 52 | 1.3, burns | get out, or stand behind a flame of glass |
+| **Held breath**: breathes over 110 degrees, and it hangs there as sparks. A second later it is fire, all of it | all | 60 | 1.3, burns | get out, or stand behind a flame of glass; open 30 |
 | **Quills**: three feathers go up for each hunter and come down standing; then they fly back to him, through whoever is between | all | rings 1.5 at 26; lanes at 60 | 0.6; 0.8 | step, then look where the feathers stand |
 | **Drag**: runs across the square with his wings on the ground, a lane of 24 by 6 | all | 30 | 1.4 | aside. If fire of glass is in his way he breaks it and himself on it: open 60 instead of 36 |
 | **Stoop**: up out of sight, a ring follows one hunter, then stands | 2, 3 | 56 | 1.5, ring 5 | out of the ring; his wings are stuck, open 50 |
@@ -133,3 +133,17 @@ Whether it is clear without a word that the second moves with his death; how the
 4. No people are seen, dead or alive. Only what they were doing: the bucket line, the cloths, the horn on the Watch.
 5. Warnings are violet instead of red, since red is lost in a fire.
 6. The city is not saved. It gets to the end of its minute and what comes after it.
+
+## 14. As built, and what differs from the plan
+- **Stoop** also comes in his first life, but only at hunters who are off the square or more than 26 blocks away: that is how he finds them in a hunt.
+- **Where he dies:** he slides to the nearest place where neither the next flame nor the top of the Watch comes to stand in him. Hunters who stand there are set down beside it, towards the middle.
+- **Flames of glass on the square give cover** against Held breath, Backdraught and the Inglenook's Draught. A drag that breaks one takes that cover away for the rest of this life.
+- **Backdraught** has two rings: the outer one fills, the inner one stands still and is where it does not burn. Crouching holds against the pull.
+- **The Firehook's beam** is a thing of its own (`beam`), seen as it falls.
+- **The lanes** begin right at the street, four blocks from its middle, for the street leans to the west.
+- **The stump of the Watch** has a black door in the ash field: no fire is left in it.
+- **The second lime tree** in the ending is there only if somebody found the seedling.
+
+Built, from the game's own code: `docs/shots/gates/worlds/s7-burning-minute-built.png` (the first view), `s7-square-built.png`, `s7-cinderane-built.png`, `s7-tower-down-built.png` (his third life), `s7-ending-built.png` (drawn just before the door of the stump was made black).
+
+Checked without a game (`tools/gate-preview`, `gates/s7.txt`): 59,361 blocks of 250,000; 7,238 boxes of 24,000; both arrangements and every clear can be walked, and every group and wave is reached once the ways are open; no creature stands in a wall. The fallen Watch and the whole ending were drawn in a test build as well.

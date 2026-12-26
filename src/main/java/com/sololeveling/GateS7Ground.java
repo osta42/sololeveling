@@ -72,7 +72,7 @@ public final class GateS7Ground {
       if (z >= 16 && z <= 44 && side >= 16 && side <= 52) {
          return !(side > 46 && (z < 20 || z > 40));
       }
-      if (side >= 7 && side <= 16 && (z >= 36 && z <= 41 || z >= 16 && z <= 21)) {
+      if (side >= 4 && side <= 16 && (z >= 36 && z <= 41 || z >= 16 && z <= 21)) {
          return true;
       }
       return z > -13 && z < 62 && Math.abs(x - axis(z)) <= 7.5;
@@ -176,7 +176,7 @@ public final class GateS7Ground {
 
    private static boolean lane(int x, int z) {
       int side = Math.abs(x);
-      return side >= 7 && side <= 17 && z >= 14 && z <= 43;
+      return side >= 4 && side <= 17 && z >= 14 && z <= 43;
    }
 
    private static boolean tower(int x, int z) {
@@ -431,11 +431,11 @@ public final class GateS7Ground {
          for (int x = X0; x <= X1; x++) {
             for (int z = Z0; z <= Z1; z++) {
                int u = Math.floorMod(x + shift(row(z)), 9), w = Math.floorMod(z + 3, 9);
-               if (far(x, z) == far && u >= 3 && u <= 5 && w >= 3 && w <= 5 && house(x, z) && burns(x, z) && all.size() < most) {
-                  int seed = Math.abs(lot(x, z) * 31 + row(z) * 7);
+               if (far(x, z) == far && u >= 1 && u <= 7 && w >= 1 && w <= 7 && house(x, z) && burns(x, z) && all.size() < most) {
+                  int seed = Math.abs(lot(x, z) * 31 + row(z) * 7 + x * 3 + z);
                   int fx = x, fz = z;
-                  if (all.stream().noneMatch(f -> Math.hypot(f.x - fx, f.z - fz) < 6)) {
-                     all.add(new Flame(x, roof(x, z) - 1.5, z, 6 + 6 * hash(seed, 3, 3), seed));
+                  if (all.stream().noneMatch(f -> Math.hypot(f.x - fx, f.z - fz) < 5)) {
+                     all.add(new Flame(x, roof(x, z) - 2.6, z, 5.5 + 6 * hash(seed, 3, 3), seed));
                   }
                }
             }
