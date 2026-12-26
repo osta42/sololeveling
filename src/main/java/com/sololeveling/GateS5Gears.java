@@ -17,7 +17,7 @@ import net.minecraft.world.phys.Vec3;
  * goes, which have locked on to the next, who is carried, and what lands on ground that travels.
  */
 final class GateS5Gears {
-   private static final Map<GateStage, GateS5Gears> ALL = new WeakHashMap<>();
+   private static final Map<GateStage, GateS5Gears> ALL = new StageMap<>();
    /** The still table, where a creature may stand as on a world. */
    static final int TABLE = 5;
    static final int WARN = 0xFF3B5C;

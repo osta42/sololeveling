@@ -21,7 +21,7 @@ final class GateC2Fight {
    static final int WARN = 0x2EE6D6, WHITE = 0xFFFFFF, DUST = 0xF2DED4, ROSE = 0xFFA088;
    /** Blows that break a figure, by its stage. */
    private static final int[] BLOWS = {5, 5, 4, 3};
-   private static final Map<GateStage, GateC2Fight> ALL = new WeakHashMap<>();
+   private static final Map<GateStage, GateC2Fight> ALL = new StageMap<>();
 
    /** A place where a figure stands, may stand again, or has stood. */
    static final class Place {

@@ -26,7 +26,7 @@ final class Floor02Fight {
    static final int SHUT = 0, OPEN = 1, FALLEN = 2, HAND = 3, DARK = 4;
    /** The great curtains: open, shut, shut with her shadow passing. */
    static final int DRAWN = 0, RUN = 1, SHADOW = 2;
-   private static final Map<FloorStage, Floor02Fight> ALL = new HashMap<>();
+   private static final Map<FloorStage, Floor02Fight> ALL = new StageMap<>();
    /** Ticks into the moment at which each lamp goes, from bay 14 south to bay 9 and then from 2 north; the kept one is left out. */
    private static final int[] NORTH = {20, 44, 66, 86, 104, 120};
    private static final int PATIENCE = 1800;

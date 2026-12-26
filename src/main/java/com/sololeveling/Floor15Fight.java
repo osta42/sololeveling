@@ -19,7 +19,7 @@ import net.minecraft.world.phys.Vec3;
 
 /** One fight in the Bleeding Pens: who wakes when, the gates, the taps, the chains, the sky (docs/floors/15-bleeding-pens.md, 7 and 8). */
 final class Floor15Fight {
-   private static final Map<FloorStage, Floor15Fight> ALL = new WeakHashMap<>();
+   private static final Map<FloorStage, Floor15Fight> ALL = new StageMap<>();
    /** What a chain is told, on top of its number times {@link #CHAINS}: its glass is dark; it has come off its drum. */
    static final int DRY = 1, OFF = 2, CHAINS = 4;
    /** What a bollard is told. */

@@ -106,3 +106,6 @@ Only once the owner allows a run. `gradle --offline runGateWorldsClient -Ponly=b
 `GateRoll.Roll.pack()`: bits 0 to 10 as before, bits 11 to 16 the gate's number (e1 = 1 to s8 = 48, 0 = one of the four old environments), bit 17 the arrangement. Gates found before this version read as 0 and stay what they were. A saved gate whose class is missing falls back to its old environment. **Never change a gate's id.**
 
 A new gate takes none of the places of the seven nearest gates of its rank. A rank with fewer than four gates of its own still rolls the old environments too (1 built: 1 in 4 is new; 2: half; 3: three in four).
+
+## Notes for each fight: `StageMap`, never `WeakHashMap`
+What a gate keeps for a fight in progress belongs in `new StageMap<GateStage, ...>()`. A `WeakHashMap` whose value knows its stage never lets go of it, so every gate ever cleared stayed in memory (found 2026-12-26 in many gates and in floors 2, 5, 8 and 15 to 19). The shared base forgets a finished fight when the next one begins; the self-test checks it ("no finished gate is kept in memory").

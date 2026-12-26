@@ -44,6 +44,7 @@ public class FloorStage {
    }
 
    FloorStage(ServerLevel level, FloorPlan plan, BlockPos middle, List<Mob> mobs, Supplier<List<ServerPlayer>> players) {
+      StageMap.sweep(level);
       this.level = level;
       this.plan = plan;
       this.middle = middle;
@@ -285,6 +286,7 @@ public class FloorStage {
 
    /** The floor is over: its things go. */
    void end() {
+      StageMap.over(this);
       this.later.clear();
       for (FloorProp prop : this.props) {
          prop.discard();

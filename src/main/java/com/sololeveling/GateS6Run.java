@@ -26,7 +26,7 @@ import net.minecraft.world.phys.Vec3;
 final class GateS6Run {
    /** The gate's two colours of light: now he, now you. */
    static final int CRIMSON = 0xFF2A3C, GOLD = 0xFFE9B0;
-   private static final Map<GateStage, GateS6Run> ALL = new HashMap<>();
+   private static final Map<GateStage, GateS6Run> ALL = new StageMap<>();
 
    /** A sword in the Round. */
    static final class Stand {

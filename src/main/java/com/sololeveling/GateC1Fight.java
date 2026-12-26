@@ -16,7 +16,7 @@ import net.minecraft.world.phys.Vec3;
 final class GateC1Fight {
    /** Warnings are coral red with a white line: nothing else here is red. */
    static final int RED = 0xFF4A3C, WHITE = 0xFFFFFF, PALE = 0xD8E6FF;
-   private static final Map<GateStage, GateC1Fight> ALL = new WeakHashMap<>();
+   private static final Map<GateStage, GateC1Fight> ALL = new StageMap<>();
 
    final GateStage stage;
    final GateC1Place place;

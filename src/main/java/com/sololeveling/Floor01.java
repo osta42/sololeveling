@@ -622,7 +622,7 @@ public final class Floor01 extends FloorPlan {
       int most, quiet, tone;
    }
 
-   private static final Map<FloorStage, Fight> FIGHTS = new WeakHashMap<>();
+   private static final Map<FloorStage, Fight> FIGHTS = new StageMap<>();
 
    static Fight fight(FloorStage stage) {
       return FIGHTS.computeIfAbsent(stage, s -> new Fight());

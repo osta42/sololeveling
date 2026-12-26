@@ -63,7 +63,7 @@ public final class GateC5 extends GatePlan {
       float lordYaw;
    }
 
-   private final Map<GateStage, Afternoon> afternoons = new WeakHashMap<>();
+   private final Map<GateStage, Afternoon> afternoons = new StageMap<>();
 
    public GateC5() {
       super("c5", 0xEBA22C);

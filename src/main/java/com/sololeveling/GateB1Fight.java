@@ -14,7 +14,7 @@ import net.minecraft.world.phys.Vec3;
 
 /** What one fight in the Amber Court has besides its creatures: the honey, the larders, whose turn it is, what stands in the way. */
 final class GateB1Fight {
-   private static final Map<GateStage, GateB1Fight> ALL = new HashMap<>();
+   private static final Map<GateStage, GateB1Fight> ALL = new StageMap<>();
    /** What a larder shows: 0 to 5 cracks, burst, drunk empty, and that broken too. */
    static final int BURST = 6, DRUNK = 7, GONE = 8;
 

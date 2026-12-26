@@ -24,7 +24,7 @@ import net.minecraft.world.phys.Vec3;
  * a stage that is over can be forgotten.
  */
 final class GateS2Fight {
-   private static final Map<GateStage, GateS2Fight> ALL = new WeakHashMap<>();
+   private static final Map<GateStage, GateS2Fight> ALL = new StageMap<>();
    static final int ORANGE = 0xFF7A1E, AURORA = 0x5FE3C0;
    /** What the wave, the hall, the ship and the bolt are told when the storm goes on for good. */
    static final int ENDS = 256;

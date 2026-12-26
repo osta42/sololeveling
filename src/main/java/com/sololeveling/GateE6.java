@@ -38,7 +38,7 @@ public final class GateE6 extends GatePlan {
    private static DeferredHolder<EntityType<?>, EntityType<GateE6Beast.Sailhare>> sailhare;
    private static DeferredHolder<EntityType<?>, EntityType<GateE6Beast.Thistleback>> thistleback;
    private static DeferredHolder<EntityType<?>, EntityType<GateE6Maker>> maker;
-   private static final Map<GateStage, Hill> HILLS = new WeakHashMap<>();
+   private static final Map<GateStage, Hill> HILLS = new StageMap<>();
 
    public GateE6() {
       super("e6", 0x5AB4F0);

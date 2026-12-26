@@ -2399,6 +2399,8 @@ public final class SelfTest {
       }) && GateRoll.Roll.unpack(0x7FF).world() == 0);
       // all gates in one run fill the memory: the whole of it is one tick, and no chunk is let go (-Pgates=b1,b2 or -Pgates=none)
       java.util.List<String> chosen = java.util.List.of(System.getProperty("sololeveling.selftest.gates", "").split(","));
+      StageMap.sweep(level);
+      int kept = StageMap.kept();
       for (GatePlan plan : GatePlan.gates()) {
          if (!chosen.contains("") && !chosen.contains(plan.id)) {
             continue;
@@ -2441,6 +2443,8 @@ public final class SelfTest {
             }
          }
       }
+      StageMap.sweep(level);
+      this.check("no finished gate is kept in memory (" + StageMap.kept() + " kept, " + kept + " before)", StageMap.kept() <= kept);
       player.setPos(home.x, home.y, home.z);
       data.num("sgate.in", 0);
       data.num("sgate.state", 0);

@@ -17,7 +17,7 @@ import net.minecraft.world.phys.Vec3;
 
 /** What one fight in the Kiln Village has besides its creatures: the kilns, the clay in the gate, the crowd, and the rain. */
 final class GateD1Fight {
-   private static final Map<GateStage, GateD1Fight> ALL = new WeakHashMap<>();
+   private static final Map<GateStage, GateD1Fight> ALL = new StageMap<>();
    /** What the Potter makes during the fight: in no area, and gone with the Potter. */
    static final int RAISED = 9;
    /** Moods the art knows: as it was; the fires are out; it rains; the cloud opens. */

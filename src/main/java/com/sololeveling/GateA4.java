@@ -46,7 +46,7 @@ public final class GateA4 extends GatePlan {
       boolean opened, laid, bumped, model;
    }
 
-   private static final Map<GateStage, Run> RUNS = new WeakHashMap<>();
+   private static final Map<GateStage, Run> RUNS = new StageMap<>();
 
    public GateA4() {
       super("a4", 0x6FD0FF);

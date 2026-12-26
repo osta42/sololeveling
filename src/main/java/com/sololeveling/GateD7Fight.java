@@ -12,7 +12,7 @@ import net.minecraft.world.phys.Vec3;
 
 /** What runs over the bar beside the creatures: the waves, and what grows from the King's spat (docs/gates/d7-low-tide-court.md, section 8). */
 final class GateD7Fight {
-   private static final Map<GateStage, GateD7Fight> ALL = new WeakHashMap<>();
+   private static final Map<GateStage, GateD7Fight> ALL = new StageMap<>();
    static final int GROWS = 240, MOST = 14;
    static final double SHARP = 1.05;
 

@@ -49,7 +49,7 @@ public final class GateA3 extends GatePlan {
       final FloorMob[][] elites = new FloorMob[2][2];
    }
 
-   private static final Map<GateStage, Run> RUNS = new WeakHashMap<>();
+   private static final Map<GateStage, Run> RUNS = new StageMap<>();
 
    public GateA3() {
       super("a3", 0xFFDC98);

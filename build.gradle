@@ -12,6 +12,8 @@ neoForge {
         hollow_crown { sourceSet project(':hollowcrown').sourceSets.main } // only loaded by spireClient
     }
     runs {
+        // a test game that is out of memory stops at once instead of holding its slot (2026-12-26)
+        configureEach { jvmArgument "-XX:+ExitOnOutOfMemoryError" }
         // starts a server, runs com.sololeveling.SelfTest, prints the result and stops
         selftestServer {
             type = 'gameTestServer' // a game-test server needs no EULA file

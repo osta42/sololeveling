@@ -38,7 +38,7 @@ public final class GateC7 extends GatePlan {
    static DeferredHolder<EntityType<?>, EntityType<GateC7Folk.Corkscrew>> CORKSCREW;
    static DeferredHolder<EntityType<?>, EntityType<GateC7Crumb>> CRUMB;
 
-   private static final Map<GateStage, Table> TABLES = new WeakHashMap<>();
+   private static final Map<GateStage, Table> TABLES = new StageMap<>();
    private static final double WAKES = 13;
 
    public GateC7() {

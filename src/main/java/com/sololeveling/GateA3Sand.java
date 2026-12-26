@@ -36,7 +36,7 @@ public final class GateA3Sand {
    static final int BRONZE = 0xFF7A1E, SAND = 0xFFF0C0, DARK = 0x6A4A20;
    private static final int RATE = 150, SCAN = 8000;
    private static final int SET = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS;
-   private static final Map<GateStage, GateA3Sand> ALL = new WeakHashMap<>();
+   private static final Map<GateStage, GateA3Sand> ALL = new StageMap<>();
 
    private record Change(int x, int y, int z, BlockState to) {
    }

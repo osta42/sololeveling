@@ -37,7 +37,7 @@ final class Floor05Room {
    static final int WARNS = 24, RUNS = 8, STANDS = 100, RATTLES = 14, SHUTS = 10;
    static final double EDGE = Floor05Tower.FRONT - 0.25;
    static final int FILED = 100, TAGGED = 240;
-   private static final Map<FloorStage, Floor05Room> ROOMS = new HashMap<>();
+   private static final Map<FloorStage, Floor05Room> ROOMS = new StageMap<>();
 
    /** A drawer on its way across the floor. */
    private final class Lane {

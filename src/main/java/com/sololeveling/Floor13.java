@@ -37,7 +37,7 @@ public final class Floor13 extends FloorPlan {
    /** The unseen lights that wait for the moment, in the order they come on. Filled as the floor is built. */
    private static volatile List<Floor13Ground.Lamp> row = List.of();
 
-   private final Map<FloorStage, Fight> fights = new WeakHashMap<>();
+   private final Map<FloorStage, Fight> fights = new StageMap<>();
 
    public Floor13() {
       super(13);

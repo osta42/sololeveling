@@ -37,7 +37,7 @@ public final class GateE5 extends GatePlan {
    private static DeferredHolder<EntityType<?>, EntityType<GateE5Hung.Caper>> caper;
    private static DeferredHolder<EntityType<?>, EntityType<GateE5Hung.Major>> major;
    private static DeferredHolder<EntityType<?>, EntityType<GateE5Mother>> mother;
-   private static final Map<GateStage, Show> SHOWS = new WeakHashMap<>();
+   private static final Map<GateStage, Show> SHOWS = new StageMap<>();
 
    public GateE5() {
       super("e5", 0x3FB8A8);

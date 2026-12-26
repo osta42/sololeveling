@@ -12,7 +12,7 @@ import net.minecraft.world.phys.Vec3;
 
 /** The great lamp and the storm lamps of one fight in The Last Lamp: where the light is now, asked by everything that can only be hurt in it. */
 final class GateE1Lamp {
-   private static final Map<FloorStage, GateE1Lamp> ALL = new WeakHashMap<>();
+   private static final Map<FloorStage, GateE1Lamp> ALL = new StageMap<>();
    /** Ticks a storm lamp burns, and then must cool. */
    static final int BURNS = 280, COOLS = 320;
    /** What a storm lamp's shape is told. */

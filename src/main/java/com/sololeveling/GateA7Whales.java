@@ -17,7 +17,7 @@ import net.minecraft.world.phys.Vec3;
 final class GateA7Whales {
    static final int HOLD = 3, OPENS = 90, KNEELS = 100;
    private static final int BLOWS = 3, BETWEEN = 45 * 20, SOON = 30 * 20;
-   private static final Map<GateStage, GateA7Whales> ALL = new WeakHashMap<>();
+   private static final Map<GateStage, GateA7Whales> ALL = new StageMap<>();
 
    FloorProp hall, line;
    private final FloorProp[] body = new FloorProp[4], chain = new FloorProp[4], pin = new FloorProp[4];

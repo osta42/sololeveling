@@ -43,7 +43,7 @@ public final class Floor18 extends FloorPlan {
    private static final int LANDS = 380;
    private final Map<UUID, int[]> roofs = new HashMap<>();
    private final Map<UUID, Integer> yards = new HashMap<>();
-   private final Map<FloorStage, City> cities = new WeakHashMap<>();
+   private final Map<FloorStage, City> cities = new StageMap<>();
 
    /** What one fight remembers. */
    private static final class City {

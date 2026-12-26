@@ -61,7 +61,7 @@ public final class GateB2 extends GatePlan {
       List<GateB2Shapes.Lit> dark;
    }
 
-   private final Map<GateStage, Night> nights = new WeakHashMap<>();
+   private final Map<GateStage, Night> nights = new StageMap<>();
 
    public GateB2() {
       super("b2", 0xFF5A2A);

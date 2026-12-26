@@ -19,7 +19,7 @@ public final class Floor16 extends FloorPlan {
    static DeferredHolder<EntityType<?>, EntityType<Floor16Mobs.Sprue>> sprue;
    static DeferredHolder<EntityType<?>, EntityType<Floor16Mobs.Mould>> mould;
    static DeferredHolder<EntityType<?>, EntityType<Floor16Mobs.Refused>> refused;
-   private static final Map<FloorStage, Floor16Fight> FIGHTS = new WeakHashMap<>();
+   private static final Map<FloorStage, Floor16Fight> FIGHTS = new StageMap<>();
 
    public Floor16() {
       super(16);

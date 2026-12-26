@@ -28,7 +28,7 @@ public final class GateA2 extends GatePlan {
    /** How it looks ({@link GateStage#mood}): held, held while the sun is sinking under a time limit, and the ending. */
    public static final int HELD = 0, SINKING = 1, ENDING = 2;
    private static final BlockState[] STATES = new BlockState[31];
-   private final Map<GateStage, GateA2Run> runs = new HashMap<>();
+   private final Map<GateStage, GateA2Run> runs = new StageMap<>();
 
    public GateA2() {
       super("a2", 0xF4A8C4);

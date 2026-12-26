@@ -19,7 +19,7 @@ import net.minecraft.world.phys.Vec3;
 
 /** What one fight in the Unreaped Field has besides its creatures: its wheat, who sees what, whose turn it is, and the harvest. */
 final class GateE2Fight {
-   private static final Map<GateStage, GateE2Fight> ALL = new WeakHashMap<>();
+   private static final Map<GateStage, GateE2Fight> ALL = new StageMap<>();
    /** Mawkins Old Straw has set out: in no area, and gone with him. */
    static final int RAISED = 9;
    /** Moods the art knows: evening; the harvest and the sunset after it. */

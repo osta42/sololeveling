@@ -24,7 +24,7 @@ final class GateB3Fight {
    static final int WARN = 0xFF4A2E, WHITE = 0xFFFFFF, FOAM = 0xE8FBF2, PALE = 0xBFE6D8, DARK = 0x376163;
    /** Below this height above the water a hunter can be reached from under it. */
    static final double REACH = 0.45;
-   private static final Map<GateStage, GateB3Fight> ALL = new WeakHashMap<>();
+   private static final Map<GateStage, GateB3Fight> ALL = new StageMap<>();
 
    /** The last ring a hunter made. */
    private static final class Step {

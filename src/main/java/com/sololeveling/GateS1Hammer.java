@@ -35,7 +35,7 @@ final class GateS1Hammer {
    /** Half of what it strikes. */
    static final double HALF = 10.0;
    static final int MOST_DENTS = 6, MOST_RIVETS = 12;
-   private static final Map<GateStage, GateS1Hammer> ALL = new WeakHashMap<>();
+   private static final Map<GateStage, GateS1Hammer> ALL = new StageMap<>();
 
    private static final class Shot {
       GateS1Riveter by;

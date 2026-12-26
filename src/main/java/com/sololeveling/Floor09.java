@@ -30,7 +30,7 @@ import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
  * {@link Floor09Mobs}; here is the fight.
  */
 public final class Floor09 extends FloorPlan {
-   private static final Map<FloorStage, Fight> FIGHTS = new WeakHashMap<>();
+   private static final Map<FloorStage, Fight> FIGHTS = new StageMap<>();
    /** Where the white lamp's light falls once all is done: places left empty by the plan. */
    private static final int[][] WHITE = {{0, 7, -43}, {-3, 6, -39}, {3, 6, -39}, {0, 6, -35}, {0, 3, -27}, {0, 3, -20}, {0, 3, -12}};
 

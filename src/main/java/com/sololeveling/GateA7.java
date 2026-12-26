@@ -53,7 +53,7 @@ public final class GateA7 extends GatePlan {
       boolean opened, coat;
    }
 
-   private static final Map<GateStage, Run> RUNS = new WeakHashMap<>();
+   private static final Map<GateStage, Run> RUNS = new StageMap<>();
 
    public GateA7() {
       super("a7", 0x46F0A4);

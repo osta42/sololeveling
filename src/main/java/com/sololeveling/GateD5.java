@@ -41,7 +41,7 @@ public final class GateD5 extends GatePlan {
    static DeferredHolder<EntityType<?>, EntityType<GateD5Jury>> JURY;
    static DeferredHolder<EntityType<?>, EntityType<GateD5Judge>> JUDGE;
 
-   private static final Map<GateStage, Court> COURTS = new WeakHashMap<>();
+   private static final Map<GateStage, Court> COURTS = new StageMap<>();
    private static final double WAKES = 13;
 
    public GateD5() {

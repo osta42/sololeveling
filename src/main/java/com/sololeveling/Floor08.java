@@ -48,7 +48,7 @@ public final class Floor08 extends FloorPlan {
    private static DeferredHolder<EntityType<?>, EntityType<Espalier>> espalier;
    private static DeferredHolder<EntityType<?>, EntityType<Heliotrope>> heliotrope;
    private static DeferredHolder<EntityType<?>, EntityType<Cloche>> cloche;
-   private static final Map<FloorStage, Garden> GARDENS = new WeakHashMap<>();
+   private static final Map<FloorStage, Garden> GARDENS = new StageMap<>();
 
    public Floor08() {
       super(8);

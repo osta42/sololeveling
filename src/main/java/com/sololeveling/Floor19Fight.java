@@ -40,7 +40,7 @@ final class Floor19Fight {
    /** The lamps in the order in which they go out at the end; one that is out already is only passed over. */
    static final int[] ORDER = {0, 1, 2, 4, 5, 7, 8, 9, 10};
    private static final int[] LINES = {0, 86, 64, 34, -4};
-   private static final Map<FloorStage, Floor19Fight> ALL = new HashMap<>();
+   private static final Map<FloorStage, Floor19Fight> ALL = new StageMap<>();
    /** The desk bell of floor 1: the same two sounds, under this floor's own name. */
    private static final SoundEvent BELL = SoundEvent.createFixedRangeEvent(ResourceLocation.fromNamespaceAndPath("floor19", "desk_bell"), 160.0F);
    private static final SoundEvent BELL_TAIL = SoundEvent.createFixedRangeEvent(ResourceLocation.fromNamespaceAndPath("floor19", "desk_bell_tail"), 160.0F);

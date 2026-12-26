@@ -21,7 +21,7 @@ public final class Floor17 extends FloorPlan {
    static DeferredHolder<EntityType<?>, EntityType<Cadet>> CADET;
    static DeferredHolder<EntityType<?>, EntityType<Pretender>> PRETENDER;
    static DeferredHolder<EntityType<?>, EntityType<Ninth>> NINTH;
-   private static final Map<FloorStage, Floor17Fight> FIGHTS = new WeakHashMap<>();
+   private static final Map<FloorStage, Floor17Fight> FIGHTS = new StageMap<>();
 
    public Floor17() {
       super(17);

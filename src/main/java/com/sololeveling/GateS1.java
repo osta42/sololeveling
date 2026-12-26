@@ -56,7 +56,7 @@ public final class GateS1 extends GatePlan {
       int drum, quiet;
    }
 
-   private static final Map<GateStage, Fittings> FITTINGS = new WeakHashMap<>();
+   private static final Map<GateStage, Fittings> FITTINGS = new StageMap<>();
 
    private static Fittings of(GateStage stage) {
       return FITTINGS.computeIfAbsent(stage, s -> new Fittings());

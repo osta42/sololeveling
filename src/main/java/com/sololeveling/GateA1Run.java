@@ -19,7 +19,7 @@ import net.minecraft.world.phys.Vec3;
 
 /** One party's time in gate a1: what stands on the field, and what the field itself does (the hedges, the standards, the Last Charge, the Square). */
 final class GateA1Run {
-   private static final Map<GateStage, GateA1Run> ALL = new HashMap<>();
+   private static final Map<GateStage, GateA1Run> ALL = new StageMap<>();
    final GateStage stage;
    private long seen;
 

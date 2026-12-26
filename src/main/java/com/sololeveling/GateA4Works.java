@@ -37,7 +37,7 @@ final class GateA4Works {
    private static final int RATE = 130, HURRY = 230, SAIL = 50;
    private static final int SET = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS;
    private static final BlockState AIR = Blocks.AIR.defaultBlockState();
-   private static final Map<GateStage, GateA4Works> ALL = new WeakHashMap<>();
+   private static final Map<GateStage, GateA4Works> ALL = new StageMap<>();
 
    private record Change(int x, int y, int z, BlockState to, Runnable then) {
    }

@@ -46,7 +46,7 @@ public final class GateS5 extends GatePlan {
       boolean loose;
    }
 
-   private static final Map<GateStage, Run> RUNS = new WeakHashMap<>();
+   private static final Map<GateStage, Run> RUNS = new StageMap<>();
 
    public GateS5() {
       super("s5", 0x5FD8A4);

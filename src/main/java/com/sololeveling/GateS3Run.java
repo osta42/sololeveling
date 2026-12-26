@@ -21,7 +21,7 @@ import net.minecraft.world.phys.Vec3;
 
 /** One party's sea (docs/gates/s3-parted-sea.md, section 3): how wide each part is held, what its skin does, the Breath, the lamp in the wall, the valve, and the lanes of everything that comes out of it. */
 final class GateS3Run {
-   private static final Map<FloorStage, GateS3Run> ALL = new WeakHashMap<>();
+   private static final Map<FloorStage, GateS3Run> ALL = new StageMap<>();
    static final int ORANGE = 0xFF7A1E, FOAM = 0xD0F4EC;
    final GateStage stage;
    final int a;

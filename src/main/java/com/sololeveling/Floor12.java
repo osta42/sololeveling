@@ -35,7 +35,7 @@ public final class Floor12 extends FloorPlan {
    private static DeferredHolder<EntityType<?>, EntityType<Floor12Pendant>> pendant;
    private static DeferredHolder<EntityType<?>, EntityType<Floor12Burden>> burden;
    private static DeferredHolder<EntityType<?>, EntityType<Floor12Tender>> tender;
-   private static final Map<FloorStage, Fight> FIGHTS = Collections.synchronizedMap(new WeakHashMap<>());
+   private static final Map<FloorStage, Fight> FIGHTS = Collections.synchronizedMap(new StageMap<>());
    /** Pictures are being taken: the first fight then has one of each creature standing by, since some come only later. */
    private static boolean posing = Boolean.getBoolean("sololeveling.deepshots") && System.getProperty("sololeveling.deepshots.only", "").matches(".*f12(-views)?(,.*)?$");
 
