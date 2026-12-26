@@ -133,7 +133,7 @@ This combat has been compiled but never run in a game (2026-12-26), so the gates
 ## Look
 - One great thing seen from the entrance. Three depths: near, the fight, far. Edges and ceilings are designed: an open gate has a sky of its own.
 - One accent colour of light for each gate, and the ground stays readable in the dark and with shaders.
-- Blocks for structure, carved models (`shape`) for figures, cloth, chains, wings and machinery. No plain cube shapes standing in for objects. `docs/floors/BUILDING.md` holds here too.
+- **Owner's rule (2026-12-26, their words): "im hoping they use actualy minecraft blocksa s well as the custom stuff".** Ground, walls, buildings and landscape are built mainly from real Minecraft blocks. Carved models (`shape`) come on top, for what blocks cannot show: figures, cloth, chains, wings, machinery, and what must move. No plain cube shapes standing in for objects. `docs/floors/BUILDING.md` holds here too.
 - A Lord is known by its outline from 40 blocks.
 - **The gate stone shows its gate:** the ring in the world is dressed in the gate's own materials, leaks a little of it (sand, petals, snow, lantern light), and grows with rank, from 5 blocks tall at E to 16 at S.
 - Original only: no name, place, character or creature from another work.
