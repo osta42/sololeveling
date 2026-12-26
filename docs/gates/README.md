@@ -117,6 +117,8 @@ A gate belongs to one rank. A higher rank is a larger, longer, stranger place, n
 
 38 Lords are new, 10 come from the pack. **Guests for red gates** of rank B and up, from the pack: Ferrous Wroughtnaut and Frostmaw (Mowzie's Mobs), Coralssus and Kobolediator (Cataclysm), Regalhart and Solscarab Maximus (Threateningly Mobs). Names were read from the pack's jars on 2026-12-26; none has been tried in a gate. **To check for each P and guest before building on it:** can it be spawned by code, does it stay in its place, does it break blocks, does its own bar hide (one bar per boss), what does it drop.
 
+**Ids, read from the pack's jars on 2026-12-26** (that they exist, not how they behave in our places: nobody has tried that yet). Lords: d2 `threateningly_mobs:tide_specter`, d3 `legendary_monsters:warped_fungussus`, d4 `threateningly_mobs:dracoscorpius`, d8 `legendary_monsters:cloud_golem` (its name in the game is Cumulonimbus), c3 `legendary_monsters:posessed_paladin` (spelled so), b4 `legendary_monsters:overgrown_colossus`, b5 `threateningly_mobs:moon_priest`, b8 `threateningly_mobs:basalt_wyvern`, a5 `threateningly_mobs:the_earthloong`, a8 `cataclysm:ancient_remnant`. Guests: `mowziesmobs:ferrous_wroughtnaut`, `mowziesmobs:frostmaw`, `cataclysm:coralssus`, `cataclysm:kobolediator`, `threateningly_mobs:the_regalhart`, `threateningly_mobs:solscarab_maximus`. If one cannot be spawned, sized or moved in its place, make an original Lord and write that down.
+
 Kept clear of the descent on purpose: no wards, theatres, cages, morgues, glasshouses, ice mazes, dragon skeletons, molten gold, statue halls or upside-down cities.
 
 ## The new mob combat: a requirement
