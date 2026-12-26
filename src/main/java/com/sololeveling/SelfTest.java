@@ -82,6 +82,16 @@ public final class SelfTest {
    }
 
    private void run(ServerLevel level) {
+      if (Boolean.getBoolean("sololeveling.gearcheck")) {
+         GearCheck.run(level); // Silent Gear beside the class mods (runGearCheckServer), nothing else
+         return;
+      }
+      if (Boolean.getBoolean("sololeveling.oldgear")) {
+         // the check of the retired class gear against the real mods (runOldGearServer), nothing else
+         this.balanceRunning = true;
+         OldGearCheck.start(level.getServer(), () -> finished = true);
+         return;
+      }
       String balance = System.getProperty("sololeveling.balance", "");
       if (!balance.isEmpty()) {
          // the balance pass's measuring run (runBalanceServer): fights over many ticks, then writes its report
@@ -1355,8 +1365,12 @@ public final class SelfTest {
 
    /** The quest book's milestones (docs/QUESTS.md): every one has its advancement, and they read the hunter's progress. */
    private void milestones(ServerLevel level, FakePlayer player, PlayerData data) {
+      // the old class gear (docs/MAGIC.md): the switch is off in a new install, and the list is whole; against the real mods: runOldGearServer
+      this.check("the old class gear is in circulation until its switch is on", !OldGear.on() && OldGear.conversions().isEmpty());
+      this.check("279 old pieces are listed", OldGear.PIECES.size() == 279 && OldGear.PIECES.values().stream().allMatch(p -> OldGear.LOOT.containsKey(p.group()) && OldGear.WARES.containsKey(p.group())));
+      this.check("a job rune is known by its name", OldGear.isJobRune(OldGear.rune("holy_guard", 3)) && !OldGear.isJobRune(net.minecraft.resources.ResourceLocation.parse("sgexpansion:rune_slate")));
       long missing = Milestones.ALL.stream().filter(m -> level.getServer().getAdvancements().get(Milestones.id(m)) == null).count();
-      this.check("every milestone has its advancement (" + Milestones.ALL.size() + ")", missing == 0 && Milestones.ALL.size() == 104);
+      this.check("every milestone has its advancement (" + Milestones.ALL.size() + ")", missing == 0 && Milestones.ALL.size() == 106);
       int was = data.level;
       data.level = 7;
       java.util.function.Function<String, Boolean> at = id -> Milestones.ALL.stream().filter(m -> m.id().equals(id)).findFirst().orElseThrow().reached().test(player);
@@ -1377,6 +1391,10 @@ public final class SelfTest {
       this.check("no skill is usable at level 4, the first one at level 5 counts as learned for the book", !at.apply("skill_learned"));
       data.level = 5;
       this.check("a general skill unlocked by level counts as a skill learned", at.apply("skill_learned"));
+      boolean noSpell = !at.apply("spell_learned");
+      data.num("spell.learned", 1);
+      this.check("a learned staff spell counts for the book, none does not", noSpell && at.apply("spell_learned"));
+      data.num("spell.learned", 0);
       this.check("the king's bell grows louder inwards and downwards, and is silent on the last floor", KingsBell.land(0, false) > KingsBell.land(1500, false)
          && KingsBell.land(1500, false) > KingsBell.land(3000, false) && KingsBell.land(3000, false) > KingsBell.FAR && KingsBell.land(500, true) > KingsBell.land(500, false)
          && KingsBell.floor(19) > KingsBell.floor(1) && KingsBell.floor(19) <= 1.0F && KingsBell.floor(20) == 0.0F);

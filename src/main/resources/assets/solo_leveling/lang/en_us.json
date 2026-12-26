@@ -960,5 +960,10 @@
   "system.solo_leveling.tree_point.detail": "%s to spend in the skill tree",
   "system.solo_leveling.advancement.heading.task": "SYSTEM  -  ACHIEVEMENT",
   "system.solo_leveling.advancement.heading.goal": "SYSTEM  -  GOAL REACHED",
-  "system.solo_leveling.advancement.heading.challenge": "SYSTEM  -  CHALLENGE COMPLETE"
+  "system.solo_leveling.advancement.heading.challenge": "SYSTEM  -  CHALLENGE COMPLETE",
+  "tooltip.solo_leveling.old_gear": "Old gear: works as before, but no more of it is made",
+  "tooltip.solo_leveling.old_gear.alone": "Alone in a crafting grid it becomes %s",
+  "tooltip.solo_leveling.old_gear.with": "In a crafting grid with %s it becomes %s",
+  "tooltip.solo_leveling.old_gear.lost": "That uses the piece up, with its name, trim and wear. Enchantments come back as a book",
+  "tooltip.solo_leveling.old_gear.hook": "First put it in the grid alone to take the Auto-Fire Hook off"
 }

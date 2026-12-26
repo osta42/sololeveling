@@ -28,6 +28,27 @@ neoForge {
             systemProperty 'sololeveling.balance', project.file('docs/balance/measured.md').absolutePath
             loadedMods = [mods.solo_leveling]
         }
+        // the old class gear out of crafting, loot and trades (OldGearCheck, docs/MAGIC.md), against the real mods copied into libs/oldgear (not committed):
+        //   gradle --offline -PwithOldGear runOldGearServer      ("[old gear] RESULT" in the log)
+        oldGearServer {
+            type = "gameTestServer"
+            gameDirectory = project.file("run/oldgear")
+            systemProperty "sololeveling.selftest", "true"
+            systemProperty "sololeveling.oldgear", "true"
+            systemProperty "neoforge.enabledGameTestNamespaces", "solo_leveling" // not Silent Gear's own tests
+            loadedMods = [mods.solo_leveling]
+            jvmArgument "-Xmx3G"
+        }
+        // red card and Sharpness on Silent Gear (GearCheck), against the same jars; -PwithOldGear=silent: Silent Gear alone, =expansion: with ours
+        gearCheckServer {
+            type = "gameTestServer"
+            gameDirectory = project.file("run/oldgear")
+            systemProperty "sololeveling.selftest", "true"
+            systemProperty "sololeveling.gearcheck", "true"
+            systemProperty "neoforge.enabledGameTestNamespaces", "solo_leveling"
+            loadedMods = [mods.solo_leveling]
+            jvmArgument "-Xmx3G"
+        }
         // dev tool: builds the Spire's eight landscapes (SpireLandscapes) and saves them into src/main/resources as templates
         landscapesServer {
             type = 'gameTestServer'
@@ -109,6 +130,13 @@ dependencies {
     if (project.hasProperty('withJobs')) {
         runtimeOnly files('libs/jobsplus-neoforge-21.2.5.jar', 'libs/knot-neoforge-core-21.2.10.jar', 'libs/yamlconfig-neoforge-21.1.0.jar',
             'libs/arc-neoforge-21.2.7.jar', 'libs/itemrestrictions-neoforge-21.1.0.jar', 'libs/uilib-neoforge-21.1.2.jar')
+    }
+}
+// -PwithOldGear runs with Wizards, Paladins, Archers, Rogues, Armory and what they need, for runOldGearServer
+dependencies {
+    if (project.hasProperty("withOldGear")) {
+        def jars = [silent: ["silent-gear-1*.jar", "silent-lib-*.jar"], expansion: ["silent-*.jar"]][project.property("withOldGear")] ?: ["*.jar"]
+        runtimeOnly fileTree("libs/oldgear") { include jars }
     }
 }
 // -PwithPuffish runs with Puffish Skills (copied into libs/ from the pack, not committed); the self-test's stand-in trees then test the link for real
