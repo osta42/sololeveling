@@ -209,6 +209,13 @@ public final class GateStage extends FloorStage {
       return mob;
    }
 
+   /** Killing this one pays no XP and counts for nothing: a creature raised a second time, or one called without end. */
+   public static void worthless(Mob mob) {
+      mob.addTag(WORTHLESS);
+   }
+
+   static final String WORTHLESS = "sl_worthless";
+
    // ---------------------------------------------------------------- the Lord
 
    /** The Lord rises here, awake: a creature of ours. */
@@ -286,7 +293,12 @@ public final class GateStage extends FloorStage {
       }
       BlockPos anchor = this.gate.anchor(this.arrangement);
       Vec3 at = this.world(anchor.getX(), anchor.getY(), anchor.getZ());
-      if (mob.distanceToSqr(at) > 4.0 && (mob.tickCount % 10 == 0 || mob.getNavigation().isDone())) {
+      if (mob.isNoGravity()) {
+         // what flies has no path over the ground: it steers straight for a point above the anchor
+         if (mob.distanceToSqr(at.x, at.y + 2.0, at.z) > 6.0) {
+            mob.getMoveControl().setWantedPosition(at.x, at.y + 2.0, at.z, 1.1);
+         }
+      } else if (mob.distanceToSqr(at) > 4.0 && (mob.tickCount % 10 == 0 || mob.getNavigation().isDone())) {
          mob.getNavigation().moveTo(at.x, at.y, at.z, 1.1);
       }
       return true;

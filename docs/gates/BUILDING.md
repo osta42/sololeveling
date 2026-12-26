@@ -71,6 +71,16 @@ Use these instead of a plan's way round.
 
 Still so, plan round it: carved shapes are solid, never clear; `Fight.hurl` throws blocks only; `most()` is counted, not enforced; the ending begins on the tick the Lord dies, while its death plays (`stage.lord().isRemoved()` tells when the body is gone); a red gate of rank A or S gains no phase.
 
+## Added after batch 1 was built (2026-12-26)
+| Want | Use |
+|---|---|
+| The chest by arrangement too | `chest(clear, arrangement)` |
+| An ending whose length depends on the fight | `endingTicks(stage)` |
+| To forget what you kept about a fight | `ended(stage)`, called once, won or lost |
+| A creature that pays no XP (raised again, called without end) | `GateStage.worthless(mob)` |
+
+The kick at hunters behind a creature, and bursts set with `mark`, now use `throwing()` too. In a hold, creatures without gravity steer to the anchor through the air. `most()` is still only counted: wake your groups with it in mind. A pack guest keeps its own bar; it is one creature with one bar.
+
 ## Checks
 - `bash tools/floor-compile.sh`, never gradle by hand: other sessions compile here too.
 - The self-test looks at both arrangements of every gate (`FloorCheck`): same blocks twice, inside the room, block limit of the rank, a way to heart and anchor, a floor under the chest, creatures not in walls.

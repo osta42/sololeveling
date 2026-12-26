@@ -323,7 +323,7 @@ public abstract class DeepBoss extends Monster {
          for (ServerPlayer player : this.hunters(reach + 3.0)) {
             if (flat(this.getX(), this.getZ(), player) <= reach + 0.4 && this.off(player) > 100.0F && Math.abs(player.getY() - this.getY()) < 3.0
                && Fight.hurt(player, this.damageSources().mobAttack(this), this.power(0.7F))) {
-               Fight.throwBack(player, this.getX(), this.getZ(), Fight.blocks(this), 0.4);
+               Fight.throwBack(player, this.getX(), this.getZ(), this.throwing(), 0.4);
             }
          }
       }
@@ -450,7 +450,7 @@ public abstract class DeepBoss extends Monster {
             m.then.run();
          }
          if (m.power > 0.0F) {
-            Fight.burst(this, m.x, m.y, m.z, m.radius, this.power(m.power), Fight.blocks(this));
+            Fight.burst(this, m.x, m.y, m.z, m.radius, this.power(m.power), this.throwing());
          }
       }
    }

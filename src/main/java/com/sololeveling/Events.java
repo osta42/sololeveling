@@ -75,7 +75,7 @@ public final class Events {
       if (dead instanceof Player || !(dead.level() instanceof net.minecraft.server.level.ServerLevel world)) {
          return;
       }
-      if (!(event.getSource().getEntity() instanceof ServerPlayer killer)) {
+      if (!(event.getSource().getEntity() instanceof ServerPlayer killer) || dead.getTags().contains(GateStage.WORTHLESS)) {
          return;
       }
       Category category = category(dead);

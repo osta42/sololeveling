@@ -1090,7 +1090,7 @@ public final class SealedGates {
          if (run.ending >= 0) {
             // the place ends; nobody can be hurt or lost in it any more
             run.stage.gate.ending(run.stage, run.ending++);
-            if (run.ending >= run.stage.gate.endingTicks()) {
+            if (run.ending >= run.stage.gate.endingTicks(run.stage)) {
                clear(run);
             }
             return;
@@ -1624,6 +1624,7 @@ public final class SealedGates {
          GateLords.clearTemps(run.lord, run.level, true);
       }
       if (run.stage != null) {
+         run.stage.gate.ended(run.stage);
          run.stage.end();
       }
       for (Mob mob : run.mobs) {

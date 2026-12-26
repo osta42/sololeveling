@@ -145,6 +145,15 @@ public abstract class GatePlan extends FloorPlan {
       return this.chest();
    }
 
+   /** The same for one arrangement too. */
+   public BlockPos chest(GateRoll.Clear clear, int arrangement) {
+      return this.chest(clear);
+   }
+
+   /** The fight is over, won or lost, and the place is about to be wiped: forget what was kept about this stage. */
+   protected void ended(GateStage stage) {
+   }
+
    /** Lower than this and a hunter has fallen, as the fight now stands. */
    protected int fallBelow(GateStage stage) {
       return this.fallBelow();
@@ -230,6 +239,11 @@ public abstract class GatePlan extends FloorPlan {
    /** How long the ending plays before the chest rises. */
    public int endingTicks() {
       return 200;
+   }
+
+   /** The same as this fight stands: asked every tick of the ending, so it may differ by phase or twist. */
+   public int endingTicks(GateStage stage) {
+      return this.endingTicks();
    }
 
    /** In a hunt, whether a Lord that has lost its prey may come out of the dark beside a hunter. False if it finds its own way. */
