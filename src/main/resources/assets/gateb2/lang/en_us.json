@@ -1,0 +1,14 @@
+{
+  "gateb2.name": "The Lantern Night",
+  "gateb2.lord": "Madam Nine, the Mask Broker",
+  "gateb2.mask.1": "She has lost the Hostess.",
+  "gateb2.mask.2": "She has lost the Drunkard.",
+  "gateb2.mask.3": "She has lost the Landlord.",
+  "gateb2.mask.4": "She has lost the Thief.",
+  "gateb2.bench": "One mask fewer.",
+  "entity.solo_leveling.gb2_reveller": "Reveller",
+  "entity.solo_leveling.gb2_seller": "Yoke Seller",
+  "entity.solo_leveling.gb2_tumbler": "Sash Tumbler",
+  "entity.solo_leveling.gb2_doorkeeper": "The Doorkeeper",
+  "entity.solo_leveling.gb2_nine": "Madam Nine"
+}
