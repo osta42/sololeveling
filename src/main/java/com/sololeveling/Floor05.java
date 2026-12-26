@@ -101,7 +101,7 @@ public final class Floor05 extends FloorPlan {
    /** Bodies fall from the wall to a place far from it, long drawers cross the floor and tags fly by themselves. */
    @Override
    public double reach(String shape) {
-      return shape.equals("drop") ? 48.0 : shape.startsWith("tag_") ? 34.0 : shape.equals("long") ? 28.0 : super.reach(shape);
+      return shape.equals("drop") ? 48.0 : shape.startsWith("tag_") ? 34.0 : shape.equals("long") ? 28.0 : shape.equals("disc") ? 22.0 : super.reach(shape);
    }
 
    @Override
@@ -164,7 +164,7 @@ public final class Floor05 extends FloorPlan {
 
    @Override
    public List<String> shapes() {
-      return List.of("hall", "tray", "drawn", "vigil", "loaded", "unloaded", "cabinet", "long", "shove", "drop", "fallen", "ladder", "lid", "tag_2_0", "tag_48113_0", "tag_48114_0", "tag_48115_0");
+      return List.of("hall", "tray", "drawn", "vigil", "loaded", "unloaded", "cabinet", "long", "shove", "drop", "disc", "fallen", "ladder", "lid", "tag_2_0", "tag_48113_0", "tag_48114_0", "tag_48115_0");
    }
 
    @Override
@@ -188,6 +188,13 @@ public final class Floor05 extends FloorPlan {
       all.add(new View("moment-drawers", 0, 0.5, 26, 180, -26, 92, "mortician", Floor05Mortician.MOMENT));
       all.add(new View("tray-shove", 0, 0.5, 20, 180, 0, 15, "traybearer", Floor05Dead.Traybearer.SHOVE));
       all.add(new View("tray-fall", 0, 0.5, 20, 180, 0, 18, "traybearer", Floor05Dead.Traybearer.FALL));
+      all.add(new View("tray-disc", 0, 0.5, 20, 180, 0, 17, "traybearer", Floor05Dead.Traybearer.DISC));
+      all.add(new View("tray-brace", 0, 0.5, 20, 180, 0, 20, "traybearer", Floor05Dead.Traybearer.BRACE));
+      all.add(new View("drawn-spring", 0, 0.5, 20, 180, 4, 11, "drawn", Floor05Dead.Drawn.SPRING));
+      all.add(new View("drawn-pounce", 0, 0.5, 20, 180, 4, 15, "drawn", Floor05Dead.Drawn.POUNCE));
+      all.add(new View("vigil-spill", 0, 0.5, 20, 180, 0, 12, "vigil", Floor05Dead.Vigil.SPILL));
+      all.add(new View("mortician-lift", 0, 0.5, 16, 180, -8, 18, "mortician", Floor05Mortician.LIFT));
+      all.add(new View("mortician-cross", 0, 0.5, 16, 180, -8, 66, "mortician", Floor05Mortician.CROSS));
       all.add(new View("drawn-rake", 0, 0.5, 20, 180, 4, 12, "drawn", Floor05Dead.Drawn.RAKE));
       all.add(new View("drawn-drop", 0, 0.5, 20, 180, 4, 17, "drawn", Floor05Dead.Drawn.DROP));
       all.add(new View("vigil-wax", 0, 0.5, 20, 180, 0, 16, "vigil", Floor05Dead.Vigil.WAX));

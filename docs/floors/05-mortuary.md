@@ -310,3 +310,28 @@ Files: `Floor05` (plan, blocks, views, events), `Floor05Tower` (all measures and
 **The tag for floors 8, 11 and 14:** `Floor05.toeTag(s, x, y, z, size, number, mark)` with `Floor05.PLANTED`, `FROZEN`, `BURNED` or `KEPT`. It hangs from the point given, faces +z, and `size` is its height in the shape's units.
 
 **Checked without the game:** both ways down lead to the slab, each alone; the shut gate closes the walk; the car's place is free; all nine stand in free air within reach; every cell is closed on six sides; most poses of each figure were looked at as drawings. **Not checked:** anything that needs the game: the fight itself, frame rate, light with and without shaders, sound, two or more hunters.
+
+## Mob overhaul (2026-12-25)
+Built on Solo Leveling 2.76.0; compiled, never played or looked at. Where a number here differs from section 6, this one counts. All choices are Claude's, for the owner to change.
+
+- **Traybearer.**
+  - *Thrown tray* (new): wound up 20 ticks beside its body, then flat over the floor like a disc, 15 blocks or to the first wall, and back to its hands on its cord. It strikes on both ways (0.9 out, 0.5 home). It throws at whoever stands 5.5 to 15 blocks off, every 10 s at most. Parried, the tray falls and it stands open as after a parried shove. It has no cover while the tray is away.
+  - *Brace* (new): three blows on the tray within 3 s and it sets the edge on the floor. For 26 ticks almost nothing passes from the front (a twentieth); then it heaves at whoever is still there (0.8). Go round, step back or parry. Every 10 s at most.
+  - *Movement:* after a blow it backs away behind its tray, then steps sideways, never turning its back. If a Vigil is near, it stands between the Vigil and the hunter instead of coming on.
+- **Drawn.**
+  - *Rake:* the second blow leaves one Rot.
+  - *Movement:* after two blows it climbs back up and goes 12 to 20 degrees round the wall before it drops again. Where it cannot climb (washing floor, passage, those called from drawers) it springs back 5 blocks and circles at 6.5.
+  - *Pounce* (new): from there it leaps onto a marked circle (1.4, a third wider as all circles, 0.9), 19 ticks of warning. Only through free air and in sight.
+- **Vigil.**
+  - *Wax hardens:* each wax that lands is a coat for 10 s, seen dripping from the hunter and counted in words. The third sets: rooted for 1.5 s, and the count begins again. The splash round the circle gives no coat.
+  - *Spill* (new): takes turns with the one large pool. The bowl swings left, right and forward; three small circles (1.4, 0.5 each) before, on and behind the hunter, at 16, 24 and 32 ticks.
+  - *Hush* now reaches 8 blocks, as drawn, with a splash beyond.
+  - *Movement:* stays 4 blocks behind the nearest of its own, on the far side from the hunter. Alone, or with a hunter within 6, it backs away as before.
+- **The Mortician.**
+  - *Lift* (new, both phases): lane 6.4 long, 22 ticks of warning, 0.5. The hook takes one hunter for 34 ticks while they turn to the nearest drawer, then flings them at it. Within 13 blocks of the wall that drawer opens as they fly. Further off they are thrown 9 blocks and a long drawer is called to where they come down, with its usual warning. Another hunter about that way is aimed at instead (shared rule). A parry stops it; a friend's blow frees the hunter and makes the Mortician stumble. Every 11 s at most, and not within 0.9 blocks.
+  - *Cross* (new, both phases): back into the wall, load and all, and out of a drawer behind the hunter who stands farthest off. The rattle and the orange front tell where; stepping out strikes 6 blocks along a marked lane (0.6). When a hunter is more than 11 away or someone has kept close for a while; every 13 s at most, and never straight after a Slip.
+  - *Far attacks:* the long drawer and Slip go to whoever stands farthest off, unless a tagged hunter is there.
+  - *Movement:* in phase two they circle at 5 blocks between attacks, changing direction.
+  - They answer whoever stays behind them, in phase two as well, but not while they lie on their load, hold somebody or are in the wall.
+- **Throws.** All old pushes use the shared throw-back. On the walk the garrison's throws still go along it, never over the rail. Kept as they were: the drawers that push watchers off the walk above, and the drawer that carries a hunter home to the wall, since that is a pull.
+- **Left as it was:** the width of drawer lanes (only circles grew), and the heavy blows' numbers.

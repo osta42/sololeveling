@@ -42,11 +42,11 @@ final class Floor05Art extends FloorArt {
    @Override
    void pose(FloorMob mob, String shape, DeepArt.Pose p, PoseStack stack, float partial, float age, int act, float t, float walk, float step, float dying) {
       switch (shape) {
-         case "tray" -> tray(p, stack, age, act, t, walk, step, dying, mob.flag(0));
+         case "tray" -> tray(p, stack, age, act, t, walk, step, dying, mob.flag(0), mob.flag(1));
          case "drawn" -> drawn(p, stack, age, act, t, walk, step, dying, mob.flag(0));
          case "vigil" -> vigil(p, stack, age, act, t, walk, step, dying);
-         case "loaded" -> loaded(p, stack, age, act, t, walk, step, dying, mob.level().getGameTime() % 120 + partial);
-         case "unloaded" -> unloaded(p, stack, age, act, t, walk, step, dying, mob.flag(0));
+         case "loaded" -> loaded(p, stack, age, act, t, walk, step, dying, mob.level().getGameTime() % 120 + partial, mob.flag(0), mob.flag(2));
+         case "unloaded" -> unloaded(p, stack, age, act, t, walk, step, dying, mob.flag(0), mob.flag(2));
          default -> {
          }
       }
@@ -59,6 +59,7 @@ final class Floor05Art extends FloorArt {
          case "long" -> drawer(p, stack, age, state, since);
          case "shove" -> shove(p, age, state, since);
          case "drop" -> drop(p, stack, state, since);
+         case "disc" -> disc(p, stack, state, since);
          case "fallen" -> fallen(p, age, since);
          case "cabinet" -> cabinet(p, stack, age, state, since);
          case "lid" -> p.turn("lid", state == 0 ? 0 : -9 * knock(since), state == 0 ? 0 : 3 * knock(since) * sin(since * 3), 0);
@@ -76,8 +77,8 @@ final class Floor05Art extends FloorArt {
 
    // ---------------------------------------------------------------- Traybearer
 
-   static void tray(DeepArt.Pose p, PoseStack stack, float age, int act, float t, float walk, float step, float dying, boolean dropped) {
-      float swing = sin(step) * walk, flat = 0, breath = sin(age * 0.07F), lean = 4 + 3 * walk + breath, sway = 3 * swing, own = 0, up = 0, out = 0;
+   static void tray(DeepArt.Pose p, PoseStack stack, float age, int act, float t, float walk, float step, float dying, boolean dropped, boolean gone) {
+      float swing = sin(step) * walk, flat = 0, breath = sin(age * 0.07F), lean = 4 + 3 * walk + breath, sway = 3 * swing, own = 0, up = 0, out = 0, level = 0, aside = 0;
       p.turn("legL", 34 * swing, 0, 0).turn("legR", -34 * swing, 0, 0);
       p.turn("body", 0, 5 * swing, 0).turn("head", 6 - 2 * breath, -4 * swing, 0);
       p.turn("rag", -8 * walk + 4 * sin(age * 0.09F), 0, 0).turn("tail", 5 * sin(age * 0.11F) - 12 * walk, 0, 0);
@@ -104,6 +105,35 @@ final class Floor05Art extends FloorArt {
          lean += -9 * up + 26 * flat;
          p.turn("armL", -104 * up - 30 * flat, 0, 0).turn("armR", -104 * up - 30 * flat, 0, 0);
          p.turn("head", -18 * up + 18 * flat, 0, 0).turn("legL", 12 * flat, 0, 0).turn("legR", -14 * flat, 0, 0);
+      } else if (act == FIRST + 2) {
+         // wound up like a spring, the tray laid flat beside it; then it is a door no more
+         float wind = hold(t, 1, 14, 18, 21), go = ramp(t, 18, 21.5F), wait = ramp(t, 24, 32);
+         level = ramp(t, 3, 13);
+         aside = wind;
+         lean += 10 * wind + 16 * go - 6 * wait;
+         p.turn("body", 0, 62 * wind - 48 * go + 34 * wait, 0).turn("head", 0, -50 * wind + 40 * go - 30 * wait, 0);
+         p.turn("armR", -14 * wind - 62 * go + 22 * wait + 4 * wait * sin(t * 0.7F), 0, 34 * wind + 18 * go).turn("armL", -30 * wind + 34 * go - 40 * wait, 0, -8 * wind);
+         p.turn("legR", 22 * wind - 26 * go, 0, 0).turn("legL", -16 * wind + 22 * go, 0, 0);
+         stack.translate(0, -0.05F * wind, -0.12F * wind + 0.16F * go);
+      } else if (act == FIRST + 3) {
+         // its edge on the floor, its shoulder behind it; then all of it at once
+         float down = hold(t, 0, 7, 23, 26), heave = hold(t, 23.5F, 26, 29, 39), shake = down * sin(t * 2.7F);
+         lean += 17 * down - 7 * hold(t, 19, 23, 24, 26) + 15 * heave;
+         own = -15 * down - 8 * heave;
+         sway += 1.6F * shake;
+         out = -0.10F * down + 0.62F * heave;
+         up = -0.05F * down + 0.10F * heave;
+         p.turn("legL", -26 * down + 30 * heave, 0, 0).turn("legR", 32 * down - 34 * heave, 0, 0).turn("head", 14 * down - 20 * heave, 0, 6 * shake);
+         p.turn("armL", -8 * down - 34 * heave, 0, 0).turn("armR", -8 * down - 34 * heave, 0, 0);
+         stack.translate(0, -0.07F * down, -0.10F * down + 0.18F * heave);
+      } else if (act == FIRST + 4) {
+         // it has come home, and nearly takes the catcher with it
+         float hit = 1 - ramp(t, 1, 11), knee = hold(t, 0, 3, 5, 11);
+         lean += -19 * hit;
+         out = -0.16F * hit;
+         sway += 5 * hit * sin(t * 1.3F);
+         p.turn("armL", 16 * hit, 0, 0).turn("armR", 16 * hit, 0, 0).turn("legL", 22 * knee, 0, 0).turn("legR", -18 * knee, 0, 0).turn("head", 14 * hit, 0, 0);
+         stack.translate(0, 0, -0.16F * hit);
       } else if (dropped) {
          flat = 1;
          lean += 22 + 4 * sin(age * 0.3F);
@@ -124,6 +154,13 @@ final class Floor05Art extends FloorArt {
       float hold = 1 - flat, a = (float)Math.toRadians(lean), c = (float)Math.cos(a) - 1, s = sin(a);
       p.turn("tray", (lean + own - 26 * up) * hold + 90 * flat, 0, sway * hold + 5 * flat);
       p.move("tray", 0.1F * flat, (0.25F * c - 0.69F * s + 1.15F * up + 0.03F * Math.abs(swing)) * hold - 1.13F * flat, (0.25F * s + 0.69F * c + out - 0.35F * up) * hold + 1.35F * flat);
+      if (level > 0) {
+         // round to its right hand, and over on its face
+         p.turn("tray", 78 * level, 0, 0).move("tray", 0.72F * aside, -0.18F * level, -0.55F * aside);
+      }
+      if (gone || act == FIRST + 2 && t > 21) {
+         p.hide("tray");
+      }
    }
 
    // ---------------------------------------------------------------- Drawn
@@ -178,6 +215,24 @@ final class Floor05Art extends FloorArt {
             float k = sin(t * 0.8F + side) * over;
             p.turn("arm" + n, 14 * k, 0, -side * 58 * over).turn("fore" + n, 22 * k, 0, side * 40 * over).turn("leg" + n, -18 * k, 0, -side * 56 * over).turn("shin" + n, 20 * k, 0, side * 38 * over);
          }
+      } else if (act == FIRST + 4) {
+         // back, away, and down on all fours again
+         float gather = hold(t, 0, 5, 6, 8), fly = hold(t, 6, 9, 13, 16.5F), land = hold(t, 15, 17, 19, 26);
+         p.move("body", 0, -0.24F * gather + 0.05F * fly - 0.2F * land, 0.14F * gather).turn("body", 13 * gather - 24 * fly + 9 * land, 0, 0).turn("head", -20 * gather + 30 * fly, 0, 0);
+         for (int side = -1; side <= 1; side += 2) {
+            String n = side < 0 ? "L" : "R";
+            p.turn("arm" + n, -12 * gather - 34 * fly, side * 16 * fly, side * 14 * land - side * 10 * gather).turn("fore" + n, -26 * fly, 0, side * 10 * land);
+            p.turn("leg" + n, 20 * gather + 36 * fly, 0, side * 14 * land).turn("shin" + n, 24 * fly - 10 * gather, 0, 0);
+         }
+      } else if (act == FIRST + 5) {
+         // low behind, the head from side to side, and then long in the air
+         float gather = hold(t, 0, 7, 10.5F, 12), fly = hold(t, 11, 13, 17, 20), claw = hold(t, 14, 17, 20, 22), land = hold(t, 19, 21, 23, 31), rock = gather * sin(t * 1.9F);
+         p.move("body", 0.04F * rock, -0.26F * gather - 0.24F * land, -0.2F * gather).turn("body", -9 * gather + 8 * fly + 24 * claw, 5 * rock, 0).turn("head", -26 * gather - 14 * fly, 20 * rock, 0);
+         for (int side = -1; side <= 1; side += 2) {
+            String n = side < 0 ? "L" : "R";
+            p.turn("arm" + n, 16 * gather - 58 * fly + 52 * claw, -side * 10 * gather, side * 18 * fly - side * 14 * claw + side * 12 * land).turn("fore" + n, -34 * fly + 30 * claw, 0, side * 12 * land);
+            p.turn("leg" + n, -18 * gather + 44 * fly, side * 8 * rock, side * 14 * land).turn("shin" + n, 16 * gather + 26 * fly, 0, 0);
+         }
       } else if (act == REEL) {
          p.turn("body", 5 * sin(t * 1.7F), 0, 9 * sin(t * 1.1F)).turn("head", 26, 0, 20 * sin(t * 1.3F));
       }
@@ -223,6 +278,15 @@ final class Floor05Art extends FloorArt {
             p.turn("hem" + i, -sin(a) * 34 * out + sin(a) * 6 * in, 0, (float)Math.cos(a) * 34 * out - (float)Math.cos(a) * 6 * in);
          }
          p.turn("head", -18 * out + 12 * in, 0, 0);
+      } else if (act == FIRST + 2) {
+         // the bowl goes left, right and forward, and spills each time
+         float left = hold(t, 1, 11, 13, 18), right = hold(t, 13, 19, 21, 26), fore = hold(t, 21, 27, 30, 42), lit = hold(t, 9, 12, 13, 16) + hold(t, 17, 20, 21, 24) + hold(t, 25, 28, 30, 36);
+         bow = 5 * (left + right) + 20 * fore;
+         flame *= 1 + 0.7F * lit;
+         p.turn("pole", 12 * (left + right) + 26 * fore, 0, 36 * left - 36 * right).turn("body", 0, -16 * left + 16 * right, 7 * left - 7 * right).turn("head", 10 * fore, 14 * left - 14 * right, 0);
+         for (int i = 0; i < 4; i++) {
+            p.turn("hem" + i, 6 * fore, 0, -9 * left + 9 * right);
+         }
       } else if (act == REEL) {
          bow = -14;
          flame *= 0.6F + 0.3F * sin(t * 2.3F);
@@ -255,7 +319,12 @@ final class Floor05Art extends FloorArt {
       p.move("mallet", -0.5F * held, (43 / 16.0F + ny - 25 / 16.0F) * held, (5 / 16.0F + nz - 6 / 16.0F + 0.2F) * held).turn("mallet", (turn - 74) * held, 0, 0);
    }
 
-   static void loaded(DeepArt.Pose p, PoseStack stack, float age, int act, float t, float walk, float step, float dying, float beat) {
+   static void loaded(DeepArt.Pose p, PoseStack stack, float age, int act, float t, float walk, float step, float dying, float beat, boolean inside, boolean holding) {
+      if (inside) {
+         // in the wall, load and all
+         stack.scale(0.0001F, 0.0001F, 0.0001F);
+         return;
+      }
       float swing = sin(step) * walk, breath = sin(age * 0.05F), armR = 0, foreR = 0, hook = 0, held = 0, armL = 0;
       p.turn("legL", 24 * swing, 0, 0).turn("legR", -24 * swing, 0, 0).turn("shinL", 12 * Math.max(0, -swing), 0, 0).turn("shinR", 12 * Math.max(0, swing), 0, 0);
       p.turn("body", 3 + breath, 0, 5 * swing).turn("cabinet", 0, 0, -3 * sin(step - 0.6F) * walk).turn("head", -3 - breath, 4 * sin(age * 0.023F), 0);
@@ -315,6 +384,25 @@ final class Floor05Art extends FloorArt {
          armL = armL * (1 - ramp(t, 6, 10)) + 48 * back - 104 * out;
          p.turn("body", 6 - 6 * back + 12 * out, -22 * back + 26 * out, 0);
          ring = up + out;
+      } else if (act == FIRST + 9) {
+         // the hook goes in low, comes up with somebody on it, and goes over like a sling
+         float back = hold(t, 1, 15, 19, 22), thrust = hold(t, 19, 22, 24, 31), up = holding ? ramp(t, 23, 32) : t > 48 ? 1 - ramp(t, 55, 59) : 0, wind = hold(t, 47, 54, 55, 58), cast = hold(t, 55, 59, 65, 78), load = up * sin(t * 0.45F);
+         armR = 26 * back - 52 * thrust - 36 * up + 10 * wind - 66 * cast;
+         hook = -30 * back + 100 * thrust + 54 * up - 12 * wind + 98 * cast + 2.5F * load;
+         armL = -18 * back + 20 * thrust - 66 * up + 40 * cast;
+         p.turn("body", 11 * back + 12 * thrust - 9 * up - 6 * wind + 17 * cast, 30 * back - 14 * thrust + 12 * cast, 2 * load).turn("head", -8 * back - 16 * up, -22 * back + 10 * thrust, 0).turn("cabinet", 0, 0, -3 * load);
+         p.turn("legR", 20 * back - 22 * thrust + 8 * up - 14 * cast, 0, 0).turn("legL", -14 * back + 20 * thrust - 10 * up + 16 * cast, 0, 0);
+         ring = back * 0.5F + thrust + cast + 0.4F * up;
+      } else if (act == FIRST + 10) {
+         // cabinet first into the wall, as a drawer goes home; and out of it like one that is pulled
+         float go = ramp(t, 0, 7) * (1 - ramp(t, 17, 18)), come = hold(t, 57, 59, 68, 79);
+         stack.translate(0, 0.10F * go, 0);
+         p.turn("body", -13 * go + 20 * come, 0, 0).turn("head", 10 * go - 14 * come, 0, 0);
+         p.turn("legL", -30 * go + 26 * come + 6 * go * sin(t * 1.6F), 0, 0).turn("legR", -30 * go - 28 * come - 6 * go * sin(t * 1.6F), 0, 0);
+         armL = -34 * go - 78 * come;
+         armR = -30 * go - 60 * come;
+         hook = 10 * go + 26 * come;
+         ring = go + come;
       } else if (act == REEL) {
          float w = sin(t * 0.33F);
          p.turn("body", -11 + 4 * sin(t * 0.8F), 0, 8 * w).turn("head", -14, 18 * w, 12 * w).turn("legL", -9, 0, 0).turn("legR", 12, 0, 0);
@@ -356,7 +444,7 @@ final class Floor05Art extends FloorArt {
 
    // ---------------------------------------------------------------- the Mortician, unloaded
 
-   static void unloaded(DeepArt.Pose p, PoseStack stack, float age, int act, float t, float walk, float step, float dying, boolean inside) {
+   static void unloaded(DeepArt.Pose p, PoseStack stack, float age, int act, float t, float walk, float step, float dying, boolean inside, boolean holding) {
       if (inside) {
          // in the wall, and nowhere to be seen
          stack.scale(0.0001F, 0.0001F, 0.0001F);
@@ -439,6 +527,34 @@ final class Floor05Art extends FloorArt {
          }
          slot = 1 + hold(t, 114, 118, 124, 136);
          trail = hold(t, 30, 40, 50, 70);
+      } else if (act == FIRST + 9) {
+         float back = hold(t, 1, 15, 19, 22), thrust = hold(t, 19, 22, 24, 31), up = holding ? ramp(t, 23, 32) : t > 48 ? 1 - ramp(t, 55, 59) : 0, wind = hold(t, 47, 54, 55, 58), cast = hold(t, 55, 59, 65, 78), load = up * sin(t * 0.45F);
+         armR = 34 * back - 58 * thrust - 27 * up + 14 * wind - 84 * cast;
+         foreR = -26 * back;
+         hook = -20 * back + 98 * thrust + 45 * up - 16 * wind + 100 * cast + 2.5F * load;
+         armL = -38 * back + 26 * thrust - 20 * up - 30 * wind + 44 * cast;
+         foreL = -40 * up;
+         out = 6 * up;
+         lean += 18 * back + 20 * thrust - 11 * up - 8 * wind + 26 * cast;
+         p.turn("body", 0, 38 * back - 20 * thrust + 14 * cast, 3 * load).turn("head", -14 * up, -30 * back + 16 * thrust, 5 * load).turn("legR", 24 * back - 26 * thrust - 16 * cast, 0, 0).turn("legL", -18 * back + 24 * thrust + 20 * cast, 0, 0);
+         slot = 1 + 0.35F * up + 0.4F * cast;
+         trail = thrust + cast;
+      } else if (act == FIRST + 10) {
+         // straight as a candle, as if the floor moved and not they
+         float go = ramp(t, 0, 8) * (1 - ramp(t, 16, 18)), come = hold(t, 57, 59, 68, 79);
+         lean += -7 * go - 5 * come;
+         armL = -12 * go + 20 * come;
+         armR = -12 * go - 34 * come;
+         foreL = -70 * go;
+         foreR = -70 * go;
+         out = 3 * go + 30 * come;
+         hook = 14 * come;
+         p.turn("head", 16 * go - 8 * come, 18 * come * sin(t * 0.2F), 0);
+         slot = 1 - 0.6F * go + 0.6F * come;
+         trail = -1.2F * go + 2 * come;
+         if (t > 16 && t < 58) {
+            p.hide("hook");
+         }
       } else if (act == REEL) {
          float w = sin(t * 0.36F);
          lean = -13 + 5 * w;
@@ -606,6 +722,14 @@ final class Floor05Art extends FloorArt {
       if (!living && gone > 0) {
          stack.translate(0, -0.95F * gone, 0);
       }
+   }
+
+   /** The Traybearer's tray on its way: out at 1.1 blocks a tick, home at 1. The state tells how steeply. */
+   static void disc(DeepArt.Pose p, PoseStack stack, int state, float since) {
+      boolean home = state > 6000;
+      float slope = (state - (home ? 11000 : 1000)) / 100.0F, flat = (home ? 1.0F : 1.1F) / (float)Math.sqrt(1 + slope * slope);
+      stack.translate(0, slope * flat * since, flat * since);
+      p.turn("disc", 5 * sin(since * 1.1F), (home ? -31 : 43) * since, 4 * sin(since * 0.9F)).turn("cord", 6 * sin(since * 1.3F), (home ? 180 : 0) + 9 * sin(since * 0.8F), 0);
    }
 
    static void fallen(DeepArt.Pose p, float age, float since) {
