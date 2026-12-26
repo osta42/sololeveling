@@ -69,7 +69,7 @@ public final class Floor19 extends FloorPlan {
 
    @Override
    public List<String> shapes() {
-      return List.of("hall", "bell", "board", "visitor", "feeder", "bearer", "shade", "runners", "home", "arc", "line", "beam", "ring", "petals", "drop", "wet", "bunch");
+      return List.of("hall", "bell", "board", "visitor", "feeder", "bearer", "shade", "runners", "home", "arc", "line", "beam", "ring", "petals", "drop", "wet", "bunch", "hose", "twin");
    }
 
    @Override
@@ -125,6 +125,7 @@ public final class Floor19 extends FloorPlan {
       all.add(new View("visitor-cane", 0, 0.5, 86, 180, 4, 12, "visitor", Floor19Mobs.Visitor.CANE));
       all.add(new View("visitor-across", 1, 0.5, 48, 180, 4, 17, "visitor", Floor19Mobs.Visitor.ACROSS));
       all.add(new View("visitor-flowers", 0, 0.5, 86, 180, 6, 20, "visitor", Floor19Mobs.Visitor.FLOWERS));
+      all.add(new View("visitor-thrust", 0, 0.5, 86, 180, 4, 31, "visitor", Floor19Mobs.Visitor.THRUST));
       all.add(new View("visitor-drops", 0, 0.5, 86, 180, 4, 22, "visitor", Floor19Mobs.Visitor.DROP));
    }
 
@@ -132,6 +133,7 @@ public final class Floor19 extends FloorPlan {
       all.add(new View("feeder", 0, 0.5, 86, 180, 0, 60, "feeder", FloorMob.REST));
       all.add(new View("feeder-drops", 0, 0.5, 86, 180, 2, 24, "feeder", Floor19Mobs.Feeder.DROPS));
       all.add(new View("feeder-needle", 1.4, 0.5, 86, 190, 2, 14, "feeder", Floor19Mobs.Feeder.NEEDLE));
+      all.add(new View("feeder-drip", 1.4, 0.5, 86, 190, 2, 20, "feeder", Floor19Mobs.Feeder.DRIP));
    }
 
    private static void bearer(List<View> all) {
@@ -140,6 +142,7 @@ public final class Floor19 extends FloorPlan {
       all.add(new View("bearer-sets-down", 0, 0.5, 86, 180, -2, 21, "bearer", Floor19Mobs.Bearer.SET));
       all.add(new View("bearer-strap", 0, 0.5, 86, 180, -2, 17, "bearer", Floor19Mobs.Bearer.STRAP));
       all.add(new View("bearer-takes-up", 0, 0.5, 86, 180, 0, 18, "bearer", Floor19Mobs.Bearer.TAKE));
+      all.add(new View("bearer-lowers", 0, 0.5, 86, 180, 0, 20, "bearer", Floor19Mobs.Bearer.CHARGE));
    }
 
    private static void shade(List<View> all) {
@@ -147,6 +150,8 @@ public final class Floor19 extends FloorPlan {
       all.add(new View("shade-dark", -14, 0.5, -66, 180, -8, 60, "shade", FloorMob.REST));
       all.add(new View("shade-cleave", -14, 0.5, -66, 180, -8, 22, "shade", Floor19Mobs.Shade.CLEAVE));
       all.add(new View("shade-sweep-line", -14, 0.5, -66, 180, -8, 14, "shade", Floor19Mobs.Shade.SWEEP));
+      all.add(new View("shade-two-sides", -14, 0.5, -66, 180, -8, 18, "shade", Floor19Mobs.Shade.TWIN));
+      all.add(new View("shade-behind", -14, 0.5, -66, 180, -8, 18, "shade", Floor19Mobs.Shade.BACKSTAB));
       all.add(new View("shade-lunge", -14, 0.5, -66, 180, -6, 18, "shade", Floor19Mobs.Shade.LUNGE));
       all.add(new View("shade-laid-down", -14, 0.5, -66, 180, 8, 7, "shade", Floor19Mobs.Shade.LAID));
       all.add(new View("shade-rises", -14, 0.5, -66, 180, 0, 18, "shade", Floor19Mobs.Shade.RISE));

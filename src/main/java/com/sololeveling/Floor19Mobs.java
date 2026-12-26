@@ -30,7 +30,7 @@ public final class Floor19Mobs {
    abstract static class Adrift extends FloorMob {
       /** It has come into a lamp's ground: it stops, then drops to its knees. */
       public static final int DROP = 40;
-      private final int[] cool = new int[8];
+      private final int[] cool = new int[12];
       private final List<FloorProp> shown = new ArrayList<>();
       private int heavy, stuck, inLight;
       private double wasX, wasZ;
@@ -39,6 +39,7 @@ public final class Floor19Mobs {
       protected Vec3 own, foot;
       /** Somebody turned the last blow aside. */
       protected boolean parried;
+      private int side = 1;
 
       Adrift(EntityType<? extends FloorMob> type, Level level) {
          super(type, level);
@@ -90,7 +91,14 @@ public final class Floor19Mobs {
          return prop;
       }
 
-      private void unwarn() {
+      /** Something it draws that goes with it when the attack is broken off. */
+      final FloorProp show(String shape, Vec3 at, float yaw, int state, int ticks) {
+         FloorProp prop = FloorProp.place((ServerLevel)this.level(), "f19/" + shape, at.x, at.y, at.z, yaw, 1.0F, state).passing(ticks);
+         this.shown.add(prop);
+         return prop;
+      }
+
+      final void unwarn() {
          this.shown.forEach(FloorProp::discard);
          this.shown.clear();
       }
@@ -108,6 +116,11 @@ public final class Floor19Mobs {
          this.act(act);
       }
 
+      /** It may come again, whether or not it has caught its breath: for what follows straight on another. */
+      final boolean rested(int act) {
+         return this.cool[act - FIRST] <= 0;
+      }
+
       protected int rest(int ticks) {
          return ticks;
       }
@@ -117,10 +130,49 @@ public final class Floor19Mobs {
          this.parried = true;
       }
 
-      private void push(ServerPlayer player, double x, double z, double how) {
-         player.knockback(this.ribbon(player) ? how * 0.3 : how, x, z);
+      /**
+       * Throws a hunter back from a point, a share of this creature's usual distance: hardly at all on a ribbon, and no farther
+       * than there is ground. Away from lamps one falls slowly and flies half as far again.
+       */
+      final void push(ServerPlayer player, double fromX, double fromZ, double share) {
+         if (share <= 0) {
+            return;
+         }
+         double blocks = Fight.blocks(this) * share, x = player.getX() - fromX, z = player.getZ() - fromZ, l = Math.hypot(x, z);
+         if (this.ribbon(player)) {
+            blocks *= 0.3;
+         } else if (l > 0.05) {
+            double far = player.hasEffect(MobEffects.SLOW_FALLING) ? 1.6 : 1.0;
+            while (blocks > 1.0 && this.floor(player.getX() + x / l * blocks * far, player.getZ() + z / l * blocks * far) == null) {
+               blocks -= 0.5;
+            }
+         }
+         Fight.throwBack(player, fromX, fromZ, blocks, 0.35);
       }
 
+      /**
+       * Something lands: the full blow in the inner half, three fifths to the edge, a quarter in the splash ({@link Fight#burst}), but
+       * nobody is thrown over an edge. What runs through the floor ({@code low}) misses whoever is in the air. Returns who stood inside.
+       */
+      final List<ServerPlayer> burst(Vec3 at, double radius, float power, boolean low) {
+         List<ServerPlayer> hit = new ArrayList<>();
+         for (ServerPlayer player : this.hunters(60.0)) {
+            double d = flat(at.x, at.z, player), up = player.getY() - at.y;
+            if (d > radius + Fight.SPLASH || up < -1.5 || up > (low ? 0.8 : 3.2)) {
+               continue;
+            }
+            float share = d <= radius * 0.5 ? 1.0F : d <= radius + 0.3 ? Fight.EDGE_SHARE : Fight.SPLASH_SHARE;
+            if (this.burnt(player, power * share)) {
+               this.push(player, at.x, at.z, share == 1.0F ? 1.0 : share == Fight.EDGE_SHARE ? 0.7 : 0.35);
+               if (share != Fight.SPLASH_SHARE) {
+                  hit.add(player);
+               }
+            }
+         }
+         return hit;
+      }
+
+      /** {@code push}: how far it throws, as a share of the usual. */
       final List<ServerPlayer> strike(double reach, float arc, float power, double push) {
          List<ServerPlayer> hit = new ArrayList<>();
          this.parried = false;
@@ -128,8 +180,8 @@ public final class Floor19Mobs {
             if (flat(this.getX(), this.getZ(), player) > reach + 0.3 || this.off(player) > arc / 2.0F || Math.abs(player.getY() - this.getY()) > 3.2) {
                continue;
             }
-            if (player.hurt(this.damageSources().mobAttack(this), this.power(power))) {
-               this.push(player, this.getX() - player.getX(), this.getZ() - player.getZ(), push);
+            if (Fight.hurt(player, this.damageSources().mobAttack(this), this.power(power))) {
+               this.push(player, this.getX(), this.getZ(), push);
                hit.add(player);
             }
          }
@@ -137,7 +189,7 @@ public final class Floor19Mobs {
       }
 
       /** A straight blow, {@code wide} across. */
-      final List<ServerPlayer> thrust(double reach, double wide, float power) {
+      final List<ServerPlayer> thrust(double reach, double wide, float power, double push) {
          List<ServerPlayer> hit = new ArrayList<>();
          this.parried = false;
          double a = Math.toRadians(this.getYRot()), dx = -Math.sin(a), dz = Math.cos(a);
@@ -146,8 +198,8 @@ public final class Floor19Mobs {
             if (along < 0.2 || along > reach + 0.3 || off > wide / 2 + 0.3 || Math.abs(player.getY() - this.getY()) > 3.2) {
                continue;
             }
-            if (player.hurt(this.damageSources().mobAttack(this), this.power(power))) {
-               this.push(player, -dx, -dz, 0.4);
+            if (Fight.hurt(player, this.damageSources().mobAttack(this), this.power(power))) {
+               this.push(player, player.getX() - dx, player.getZ() - dz, push);
                hit.add(player);
             }
          }
@@ -162,19 +214,88 @@ public final class Floor19Mobs {
             this.setPos(to.x, this.getY(), to.z);
          }
          this.setDeltaMovement(0, Math.min(0, this.getDeltaMovement().y), 0);
+         this.parried = false;
+         this.brush(half, power, struck, 1.0);
+         return goes && !this.parried;
+      }
+
+      /** Strikes whoever it touches as it rushes by, each once. It stops at the first who parries. Returns whom it hurt. */
+      final List<ServerPlayer> brush(double half, float power, Set<UUID> struck, double push) {
+         List<ServerPlayer> hit = new ArrayList<>();
          for (ServerPlayer player : this.hunters(half + 3.0)) {
             if (flat(this.getX(), this.getZ(), player) <= half + 0.5 && Math.abs(player.getY() - this.getY()) < 3.0 && struck.add(player.getUUID())) {
-               this.parried = false;
-               if (player.hurt(this.damageSources().mobAttack(this), this.power(power))) {
-                  Vec3 back = this.ahead(-1.0).subtract(this.position());
-                  this.push(player, back.x, back.z, 0.4);
+               if (Fight.hurt(player, this.damageSources().mobAttack(this), this.power(power))) {
+                  Vec3 back = this.ahead(-1.0);
+                  this.push(player, back.x, back.z, push);
+                  hit.add(player);
                }
                if (this.parried) {
-                  return false;
+                  break;
                }
             }
          }
+         return hit;
+      }
+
+      // ------------------------------------------------------------- walking otherwise than straight on
+
+      /** Whether it lets itself stand here. */
+      protected boolean may(double x, double z) {
+         return true;
+      }
+
+      /** One tick of a step this way without turning round: only over whole ground, never on a ribbon. */
+      final boolean drift(double dx, double dz, double step) {
+         double l = Math.hypot(dx, dz);
+         if (l < 0.01 || this.stage == null) {
+            return false;
+         }
+         double nx = this.getX() + dx / l * (step + 0.8), nz = this.getZ() + dz / l * (step + 0.8);
+         if (!this.free(nx, nz) || Floor19Map.ribbon(this.stage.z(nz)) || !this.may(nx, nz)) {
+            return false;
+         }
+         this.getNavigation().stop();
+         if (this.hurtTime < 5) {
+            // a blow that pushes it is felt first
+            this.setDeltaMovement(dx / l * step, this.getDeltaMovement().y, dz / l * step);
+         }
+         return true;
+      }
+
+      /** Circles a hunter between these two distances and keeps its face to them; the other way round if something is in the way. */
+      final boolean orbit(ServerPlayer hunter, double near, double far, double step) {
+         double x = this.getX() - hunter.getX(), z = this.getZ() - hunter.getZ(), l = Math.hypot(x, z);
+         if (l < 0.1 || l > far + 5.0 || Math.abs(hunter.getY() - this.getY()) > 2.5) {
+            return false;
+         }
+         if (this.tickCount % 50 == 0 && this.random.nextInt(3) == 0) {
+            this.side = -this.side;
+         }
+         x /= l;
+         z /= l;
+         double in = l < near ? 1.2 : l > far ? -1.2 : 0.0;
+         boolean goes = this.drift(-z * this.side + x * in, x * this.side + z * in, step);
+         if (!goes) {
+            this.side = -this.side;
+            goes = this.drift(-z * this.side + x * in, x * this.side + z * in, step) || in != 0.0 && this.drift(x * in, z * in, step);
+         }
+         if (goes) {
+            this.face(hunter.getX(), hunter.getZ(), 14.0F);
+         }
          return goes;
+      }
+
+      /** Another of its group is at this hunter's throat already: it waits its turn. */
+      final boolean taken(ServerPlayer hunter) {
+         if (this.stage == null || this.group() == 0) {
+            return false;
+         }
+         for (FloorMob other : this.stage.group(this.group())) {
+            if (other != this && other.isAlive() && other instanceof Visitor visitor && visitor.presses() && visitor.nearest() == hunter) {
+               return true;
+            }
+         }
+         return false;
       }
 
       final void turnTo(float speed) {
@@ -208,7 +329,7 @@ public final class Floor19Mobs {
          }
          this.heavy--;
          this.shown.removeIf(FloorProp::isRemoved);
-         if (this.act() == REEL || this.act() == DROP) {
+         if (this.act() == REEL || this.act() == DROP || this.act() == REST) {
             this.unwarn();
          }
          if (this.stage == null) {
@@ -359,9 +480,16 @@ public final class Floor19Mobs {
    // ================================================================ the Visitor
 
    public static final class Visitor extends Adrift {
-      public static final int CANE = FIRST, ACROSS = FIRST + 1, FLOWERS = FIRST + 2;
+      public static final int CANE = FIRST, ACROSS = FIRST + 1, FLOWERS = FIRST + 2, THRUST = FIRST + 3, YIELD = FIRST + 4;
       private final Set<UUID> struck = new HashSet<>();
+      private static final float FLOWERS_WIDE = (float)WIDER;
       private Vec3 ring;
+
+      /** It is busy with somebody at arm's length. */
+      boolean presses() {
+         int act = this.act();
+         return act == CANE || act == THRUST || act == ACROSS || act == YIELD;
+      }
 
       public Visitor(EntityType<? extends Visitor> type, Level level) {
          super(type, level);
@@ -404,12 +532,24 @@ public final class Floor19Mobs {
 
       @Override
       protected void fight(ServerLevel level, ServerPlayer hunter, double distance) {
-         this.stalk(hunter, 2.2, this.pace());
-         if (distance < 2.8 && this.ready(CANE)) {
+         boolean waits = this.taken(hunter), even = Math.abs(hunter.getY() - this.getY()) < 2.5;
+         if (waits || this.gap > 0) {
+            // round them, just out of reach, until it is its turn
+            if (!this.orbit(hunter, waits ? 4.2 : 3.2, waits ? 6.5 : 4.6, 0.13 * this.pace())) {
+               this.stalk(hunter, waits ? 4.5 : 3.0, this.pace());
+            }
+         } else {
+            this.stalk(hunter, 2.2, this.pace());
+         }
+         if (!waits && distance < 2.8 && this.hurtTime > 0 && this.ready(YIELD)) {
+            this.begin(YIELD, 120);
+         } else if (!waits && distance > 1.6 && distance < 4.0 && even && this.ready(THRUST)) {
+            this.begin(THRUST, 130);
+         } else if (!waits && distance < 2.8 && this.ready(CANE)) {
             this.begin(CANE, 45);
-         } else if (!this.lit() && distance > 4.0 && distance < 7.0 && this.ready(ACROSS) && Math.abs(hunter.getY() - this.getY()) < 2.5 && this.free(hunter.getX(), hunter.getZ())) {
+         } else if (!waits && !this.lit() && distance > 4.0 && distance < 7.0 && this.ready(ACROSS) && even && this.free(hunter.getX(), hunter.getZ())) {
             this.begin(ACROSS, 130);
-         } else if (distance > 2.0 && distance < 8.0 && this.ready(FLOWERS) && this.floor(hunter.getX(), hunter.getZ()) != null) {
+         } else if (distance > (waits ? 2.0 : 4.0) && distance < 9.0 && this.ready(FLOWERS) && this.floor(hunter.getX(), hunter.getZ()) != null) {
             this.begin(FLOWERS, 160);
          }
       }
@@ -431,10 +571,62 @@ public final class Floor19Mobs {
                }
                if (this.age == 15) {
                   this.sound(SoundEvents.PLAYER_ATTACK_SWEEP, 1.0F, 1.3F);
-                  this.strike(2.8, 110.0F, 1.0F, 0.4);
+                  this.strike(2.8, 110.0F, 1.0F, 1.0);
                }
                if (this.age >= 28) {
-                  this.done(14);
+                  if (!this.parried && this.rested(YIELD)) {
+                     this.begin(YIELD, 120);
+                  } else {
+                     this.done(14);
+                  }
+               }
+            }
+            case THRUST -> {
+               // the arm lies: it starts, stops, and comes when one has stopped waiting. The line on the floor does not lie
+               if (this.age == 1) {
+                  this.sound(SoundEvents.ARMOR_EQUIP_LEATHER.value(), 1.2F, 1.1F);
+               }
+               if (this.age < 9) {
+                  this.turnTo(14.0F);
+               }
+               if (this.age == 9) {
+                  this.warn("line", this.position(), this.getYRot(), 4.4F, Floor19Shapes.AMBER_LINE, 22);
+                  this.sound(SoundEvents.STONE_BUTTON_CLICK_ON, 1.2F, 0.8F);
+               }
+               if (this.age == 16) {
+                  this.sound(SoundEvents.PLAYER_ATTACK_WEAK, 1.2F, 1.5F);
+               }
+               if (this.age == 31) {
+                  this.sound(SoundEvents.TRIDENT_THROW.value(), 1.0F, 1.3F);
+                  for (ServerPlayer player : this.thrust(4.4, 0.8, 1.1F, 0.7)) {
+                     Wounds.add(player, Wounds.Kind.BLEED, this, 1);
+                  }
+               }
+               if (this.age >= 46) {
+                  this.done(18);
+               }
+            }
+            case YIELD -> {
+               ServerPlayer hunter = this.nearest();
+               if (this.age == 1) {
+                  this.sound(SoundEvents.PHANTOM_FLAP, 0.7F, 1.2F);
+               }
+               if (hunter == null) {
+                  this.done(10);
+                  return;
+               }
+               this.face(hunter.getX(), hunter.getZ(), 20.0F);
+               double distance = flat(this.getX(), this.getZ(), hunter);
+               if (this.age <= 13 && distance < 5.6) {
+                  this.drift(this.getX() - hunter.getX(), this.getZ() - hunter.getZ(), 0.3);
+               }
+               if (this.age >= 16) {
+                  // and then comes through them, under a lamp as well
+                  if (distance > 2.5 && distance < 7.0 && this.rested(ACROSS) && Math.abs(hunter.getY() - this.getY()) < 2.5 && this.free(hunter.getX(), hunter.getZ())) {
+                     this.begin(ACROSS, 130);
+                  } else {
+                     this.done(6);
+                  }
                }
             }
             case ACROSS -> {
@@ -447,7 +639,7 @@ public final class Floor19Mobs {
                if (this.age == 21) {
                   this.sound(SoundEvents.ENDER_DRAGON_FLAP, 0.7F, 1.4F);
                }
-               if (this.age > 20 && this.age <= 26 && !this.glide(1.0, 0.7, 1.3F, this.struck) && this.age < 26) {
+               if (this.age > 20 && this.age <= 26 && !this.glide(1.0, 0.7, 1.2F, this.struck) && this.age < 26) {
                   this.done(30);
                   return;
                }
@@ -458,8 +650,8 @@ public final class Floor19Mobs {
             case FLOWERS -> {
                if (this.age == 1) {
                   this.ring = this.aim(this.nearest(), 4.0);
-                  this.warn("ring", this.ring, 0, 1.0F, Floor19Shapes.WHITE_LINE, 24);
-                  this.warn("petals", this.ring, 0, 1.0F, 0, 34);
+                  this.warn("ring", this.ring, 0, FLOWERS_WIDE, Floor19Shapes.WHITE_LINE, 24);
+                  this.warn("petals", this.ring, 0, FLOWERS_WIDE, 0, 34);
                   this.sound(SoundEvents.AZALEA_LEAVES_BREAK, 1.3F, 1.2F);
                }
                if (this.age < 20) {
@@ -468,10 +660,8 @@ public final class Floor19Mobs {
                if (this.age == 25) {
                   level.playSound(null, this.ring.x, this.ring.y, this.ring.z, SoundEvents.CHERRY_LEAVES_FALL, this.getSoundSource(), 2.0F, 0.7F);
                   level.sendParticles(ParticleTypes.WHITE_ASH, this.ring.x, this.ring.y + 0.4, this.ring.z, 30, 0.5, 0.3, 0.5, 0.02);
-                  for (ServerPlayer player : this.hunters(40.0)) {
-                     if (flat(this.ring.x, this.ring.z, player) <= 1.3 && Math.abs(player.getY() - this.ring.y) < 2.4 && this.burnt(player, 0.8F)) {
-                        player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 1));
-                     }
+                  for (ServerPlayer player : this.burst(this.ring, FLOWERS_WIDE, 0.8F, false)) {
+                     player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 1));
                   }
                }
                if (this.age >= 36) {
@@ -501,12 +691,22 @@ public final class Floor19Mobs {
    // ================================================================ the Feeder
 
    public static final class Feeder extends Adrift {
-      public static final int DROPS = FIRST, NEEDLE = FIRST + 1;
+      public static final int DROPS = FIRST, NEEDLE = FIRST + 1, DRIP = FIRST + 2, ROLL = FIRST + 3;
+      /** A drop's ring, and how long somebody hangs on the drip at most. */
+      private static final double DROP_WIDE = 0.8 * WIDER;
+      private static final int DRIPS = 60;
       /** Flags from here on: a bottle that is broken. */
       public static final int BROKEN = 1;
+      /** The flag of one whose tube is in somebody. */
+      public static final int DRINKS = 5;
       private static final double TETHER = 12;
       private final Vec3[] at = new Vec3[4];
       private int falling;
+      private double shot, rollX, rollZ;
+      /** Who hangs on its drip, and what is drawn between the two. */
+      private ServerPlayer drip;
+      private FloorProp hose;
+      private boolean torn;
 
       public Feeder(EntityType<? extends Feeder> type, Level level) {
          super(type, level);
@@ -545,9 +745,18 @@ public final class Floor19Mobs {
       @Override
       protected void always(ServerLevel level) {
          super.always(level);
+         if (this.act() != DRIP && this.flag(DRINKS)) {
+            // broken off by a stagger
+            this.loose();
+         }
          if (this.act() == REST && this.tickCount % 9 == 0 && this.getDeltaMovement().horizontalDistanceSqr() > 0.0006) {
             this.sound(SoundEvents.ITEM_FRAME_ROTATE_ITEM, 0.6F, 1.6F);
          }
+      }
+
+      @Override
+      protected boolean may(double x, double z) {
+         return this.within(x, z);
       }
 
       private boolean within(double x, double z) {
@@ -557,7 +766,9 @@ public final class Floor19Mobs {
       @Override
       protected void fight(ServerLevel level, ServerPlayer hunter, double distance) {
          this.face(hunter.getX(), hunter.getZ(), 9.0F);
-         if (this.tickCount % 8 == 0 || this.getNavigation().isDone()) {
+         if (this.orbit(hunter, 8.0, 12.0, 0.11 * this.pace())) {
+            this.face(hunter.getX(), hunter.getZ(), 9.0F);
+         } else if (this.tickCount % 8 == 0 || this.getNavigation().isDone()) {
             double x = hunter.getX() - this.getX(), z = hunter.getZ() - this.getZ(), l = Math.max(0.1, Math.hypot(x, z));
             if (distance < 8.0) {
                // straight back, or past one side if there is nothing behind it
@@ -579,8 +790,13 @@ public final class Floor19Mobs {
                this.getNavigation().stop();
             }
          }
-         if (distance > 1.5 && distance < 5.0 && this.ready(NEEDLE)) {
+         if (distance < 4.5 && this.rested(ROLL) && this.gap < 10 && this.behind(hunter)) {
+            this.begin(ROLL, 110);
+         } else if (distance > 1.5 && distance < 5.0 && this.ready(NEEDLE)) {
             this.begin(NEEDLE, 50);
+         } else if (distance > 4.0 && distance < 9.5 && this.ready(DRIP) && this.whole() > 0 && Math.abs(hunter.getY() - this.getY()) < 2.5) {
+            this.shot = Math.min(10.0, distance + 1.5);
+            this.begin(DRIP, 200);
          } else if (distance < 20.0 && distance > 3.0 && this.ready(DROPS) && this.whole() > 0 && this.floor(hunter.getX(), hunter.getZ()) != null) {
             this.begin(DROPS, 110);
          }
@@ -593,6 +809,30 @@ public final class Floor19Mobs {
          }
          switch (act) {
             case DROPS -> this.drops(level);
+            case DRIP -> this.drip(level);
+            case ROLL -> {
+               // it kicks off and rolls away backwards, all its glass ringing, and spills where it stood
+               ServerPlayer hunter = this.nearest();
+               if (hunter != null) {
+                  this.face(hunter.getX(), hunter.getZ(), 20.0F);
+               }
+               if (this.age == 1) {
+                  this.sound(SoundEvents.CHAIN_STEP, 1.4F, 1.6F);
+                  this.sound(SoundEvents.GLASS_HIT, 1.4F, 1.3F);
+                  if (this.fight() != null) {
+                     this.fight().wet(this.position());
+                  }
+               }
+               if (this.age > 3 && this.age <= 17) {
+                  if (this.age % 4 == 0) {
+                     this.sound(SoundEvents.ITEM_FRAME_ROTATE_ITEM, 1.0F, 1.8F);
+                  }
+                  this.drift(this.rollX, this.rollZ, 0.42);
+               }
+               if (this.age >= 24) {
+                  this.done(4);
+               }
+            }
             case NEEDLE -> {
                if (this.age == 1) {
                   this.turnTo(180.0F);
@@ -605,7 +845,7 @@ public final class Floor19Mobs {
                   // too near and it goes over their shoulder
                   boolean close = this.hunters(1.9).stream().anyMatch(p -> flat(this.getX(), this.getZ(), p) < 1.5);
                   if (!close) {
-                     this.thrust(5.0, 0.8, 0.9F);
+                     this.thrust(5.0, 0.8, 0.9F, 1.0);
                   }
                   if (this.parried) {
                      this.smash(level);
@@ -617,6 +857,121 @@ public final class Floor19Mobs {
             }
             default -> this.done(10);
          }
+      }
+
+      /** Room to roll away from this hunter: straight back, or past one side. */
+      private boolean behind(ServerPlayer hunter) {
+         double x = this.getX() - hunter.getX(), z = this.getZ() - hunter.getZ(), l = Math.hypot(x, z);
+         if (l < 0.1) {
+            return false;
+         }
+         for (float turn : new float[] {0, 35, -35, 70, -70}) {
+            double c = Math.cos(Math.toRadians(turn)), s = Math.sin(Math.toRadians(turn)), dx = (x * c - z * s) / l, dz = (x * s + z * c) / l;
+            if (this.within(this.getX() + dx * 4.5, this.getZ() + dz * 4.5) && this.free(this.getX() + dx * 4.5, this.getZ() + dz * 4.5)) {
+               this.rollX = dx;
+               this.rollZ = dz;
+               return true;
+            }
+         }
+         return false;
+      }
+
+      /** A tube shot out flat. In whomever it stays, it slows them and drinks: it heals, and in the end a broken bottle is whole again. */
+      private void drip(ServerLevel level) {
+         if (this.age == 1) {
+            this.drip = null;
+            this.torn = false;
+            this.turnTo(180.0F);
+            this.warn("line", this.position(), this.getYRot(), (float)this.shot, Floor19Shapes.AMBER_LINE, 22);
+            this.sound(SoundEvents.CHAIN_PLACE, 1.4F, 1.3F);
+            this.sound(SoundEvents.BOTTLE_FILL, 1.2F, 0.6F);
+         }
+         if (this.age < 23) {
+            return;
+         }
+         if (this.age == 23) {
+            this.sound(SoundEvents.TRIDENT_THROW.value(), 1.0F, 1.3F);
+            List<ServerPlayer> hit = this.thrust(this.shot, this.shot * 0.14, 0.5F, 0.0);
+            if (this.parried) {
+               this.smash(level);
+            }
+            if (this.parried || hit.isEmpty()) {
+               this.drip = null;
+            } else {
+               this.drip = hit.get(0);
+               for (ServerPlayer player : hit) {
+                  // the first in its way
+                  if (this.distanceToSqr(player) < this.distanceToSqr(this.drip)) {
+                     this.drip = player;
+                  }
+               }
+               this.torn = false;
+               this.flag(DRINKS, true);
+               this.unwarn();
+               this.sound(SoundEvents.HONEY_DRINK, 1.4F, 0.6F);
+               this.hose = this.show("hose", this.position(), this.getYRot(), 8, DRIPS + 6);
+            }
+            return;
+         }
+         if (this.drip == null) {
+            if (this.age >= 40) {
+               this.done(24);
+            }
+            return;
+         }
+         double far = this.distanceTo(this.drip);
+         if (!this.drip.isAlive() || this.drip.isSpectator() || this.drip.isCreative() || this.drip.hasDisconnected() || this.drip.level() != level || far > 12.0 || this.torn) {
+            this.sound(SoundEvents.LEASH_KNOT_BREAK, 1.8F, 1.2F);
+            Fx.shards(level, this.getX(), this.getY() + 1.8, this.getZ(), 14, 0.4, 0.3, 0xA66BF2);
+            this.loose();
+            this.done(34);
+            return;
+         }
+         this.face(this.drip.getX(), this.drip.getZ(), 20.0F);
+         if (this.hose != null && !this.hose.isRemoved()) {
+            double x = this.drip.getX() - this.getX(), z = this.drip.getZ() - this.getZ();
+            this.hose.moveTo(this.getX(), this.getY(), this.getZ(), (float)Math.toDegrees(Mth.atan2(z, x)) - 90.0F, 0.0F);
+            // its length in eighths, and above that how much higher they stand than it
+            this.hose.state((int)Math.clamp(Math.hypot(x, z) * 8, 4, 127) | (int)Math.clamp((this.drip.getY() - this.getY()) * 8 + 32, 0, 63) << 7);
+         }
+         int on = this.age - 23;
+         if (on % 12 == 0) {
+            this.drip.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 14, 1, true, false, false));
+            if (this.burnt(this.drip, 0.15F)) {
+               this.heal(this.getMaxHealth() * 0.02F);
+            }
+            this.sound(SoundEvents.HONEY_DRINK, 1.0F, 0.8F + on * 0.008F);
+         }
+         if (on >= DRIPS) {
+            for (int i = 3; i >= 0; i--) {
+               if (this.flag(BROKEN + i)) {
+                  this.flag(BROKEN + i, false);
+                  this.sound(SoundEvents.BOTTLE_FILL, 1.6F, 1.2F);
+                  break;
+               }
+            }
+            this.loose();
+            this.done(24);
+         }
+      }
+
+      private void loose() {
+         this.drip = null;
+         this.flag(DRINKS, false);
+         if (this.hose != null) {
+            this.hose.discard();
+            this.hose = null;
+         }
+      }
+
+      @Override
+      public boolean hurt(DamageSource source, float amount) {
+         boolean hurt = super.hurt(source, amount);
+         if (hurt && !this.level().isClientSide && this.drip != null && source.getEntity() instanceof ServerPlayer) {
+            // any blow on it tears the tube out
+            this.torn = true;
+         }
+         return hurt;
       }
 
       /** A parry goes up the tube and one bottle bursts. */
@@ -637,7 +992,7 @@ public final class Floor19Mobs {
             Vec3 first = this.aim(this.nearest(), 6.0);
             for (int i = 0; i < 4; i++) {
                double a = this.random.nextDouble() * 0.8 + i * 2.1;
-               this.at[i] = i == 0 ? first : new Vec3(first.x + Math.cos(a) * 1.75, first.y, first.z + Math.sin(a) * 1.75);
+               this.at[i] = i == 0 ? first : new Vec3(first.x + Math.cos(a) * 2.3, first.y, first.z + Math.sin(a) * 2.3);
             }
          }
          this.turnTo(5.0F);
@@ -647,18 +1002,13 @@ public final class Floor19Mobs {
             if (this.age == from) {
                this.sound(SoundEvents.NOTE_BLOCK_HAT.value(), 1.0F, 1.2F + i * 0.2F);
                this.sound(SoundEvents.AMETHYST_BLOCK_CHIME, 1.4F, 1.0F + i * 0.15F);
-               this.warn("ring", to, 0, 0.8F, Floor19Shapes.WHITE_LINE, 26);
+               this.warn("ring", to, 0, (float)DROP_WIDE, Floor19Shapes.WHITE_LINE, 26);
                this.warn("drop", to, 0, 1.0F, 0, 40);
             }
             if (this.age == from + 26) {
                level.playSound(null, to.x, to.y, to.z, SoundEvents.POINTED_DRIPSTONE_DRIP_WATER, this.getSoundSource(), 2.0F, 0.6F);
                level.playSound(null, to.x, to.y, to.z, SoundEvents.GENERIC_SPLASH, this.getSoundSource(), 0.6F, 1.5F);
-               for (ServerPlayer player : this.hunters(40.0)) {
-                  if (flat(to.x, to.z, player) <= 1.05 && player.getY() - to.y < 2.4 && player.getY() - to.y > -2) {
-                     player.invulnerableTime = Math.min(player.invulnerableTime, 10);
-                     this.burnt(player, 1.2F);
-                  }
-               }
+               this.burst(to, DROP_WIDE, 0.8F, false);
                if (this.fight() != null) {
                   this.fight().wet(to);
                }
@@ -689,7 +1039,14 @@ public final class Floor19Mobs {
    // ================================================================ the Bearer
 
    public static final class Bearer extends Adrift {
-      public static final int SET = FIRST, STRAP = FIRST + 1, TAKE = FIRST + 2;
+      public static final int SET = FIRST, STRAP = FIRST + 1, TAKE = FIRST + 2, CARRY = FIRST + 3, CHARGE = FIRST + 4;
+      /** Ticks he holds on, and how far he runs with somebody. */
+      private static final int HOLD = 40;
+      private static final double RUN = 11.0, SET_WIDE = 3.0 * WIDER;
+      private final Set<UUID> struck = new HashSet<>();
+      private float way;
+      private double left;
+      private int let;
       private float looked;
       private boolean looks;
 
@@ -724,7 +1081,7 @@ public final class Floor19Mobs {
          super.always(level);
          // he turns slowly, whatever his feet want
          if (this.looks && this.act() != SLEEP) {
-            float yaw = Mth.approachDegrees(this.looked, this.getYRot(), 5.0F);
+            float yaw = Mth.approachDegrees(this.looked, this.getYRot(), this.act() == CARRY ? 10.0F : 5.0F);
             this.setYRot(yaw);
             this.yBodyRot = yaw;
             this.setYHeadRot(yaw);
@@ -750,8 +1107,25 @@ public final class Floor19Mobs {
 
       @Override
       protected void fight(ServerLevel level, ServerPlayer hunter, double distance) {
-         this.stalk(hunter, 2.4, this.pace());
+         if (this.gap > 0 && distance < 5.0) {
+            // his back is what they want: he goes round with them
+            if (!this.orbit(hunter, 2.6, 4.0, 0.09 * this.pace())) {
+               this.stalk(hunter, 2.4, this.pace());
+            }
+         } else {
+            this.stalk(hunter, 2.4, this.pace());
+         }
          boolean before = this.off(hunter) < 40.0F;
+         if (distance > 5.5 && distance < 12.0 && this.off(hunter) < 50.0F && this.ready(CHARGE) && Math.abs(hunter.getY() - this.getY()) < 2.0) {
+            float to = this.towards(hunter.getX() - this.getX(), hunter.getZ() - this.getZ());
+            double run = this.run(to, distance + 2.0);
+            if (run > distance - 1.0) {
+               this.way = to;
+               this.left = run;
+               this.begin(CHARGE, 200);
+               return;
+            }
+         }
          if (distance < 2.5 && before && this.ready(TAKE) && !this.ribbon(hunter) && !Floor19Map.ribbon(this.fz())) {
             this.begin(TAKE, 180);
          } else if (distance < 3.2 && this.ready(SET)) {
@@ -769,7 +1143,7 @@ public final class Floor19Mobs {
          switch (act) {
             case SET -> {
                if (this.age == 1) {
-                  this.warn("ring", this.position(), 0, 3.0F, Floor19Shapes.WHITE_LINE, 24);
+                  this.warn("ring", this.position(), 0, (float)SET_WIDE, Floor19Shapes.WHITE_LINE, 24);
                   this.sound(SoundEvents.ARMOR_EQUIP_LEATHER.value(), 2.0F, 0.5F);
                }
                if (this.age == 10) {
@@ -778,14 +1152,10 @@ public final class Floor19Mobs {
                if (this.age == 25) {
                   this.sound(SoundEvents.ANVIL_LAND, 1.0F, 0.5F);
                   this.sound(SoundEvents.GENERIC_EXPLODE.value(), 0.6F, 0.8F);
-                  level.sendParticles(ParticleTypes.POOF, this.getX(), this.getY() + 0.2, this.getZ(), 30, 1.4, 0.1, 1.4, 0.04);
+                  level.sendParticles(ParticleTypes.POOF, this.getX(), this.getY() + 0.2, this.getZ(), 40, 1.9, 0.1, 1.9, 0.04);
                   Fx.ring(level, this.getX(), this.getY() + 0.2, this.getZ(), 0xFFFFFF);
-                  for (ServerPlayer player : this.hunters(8.0)) {
-                     // it runs through the floor: whoever is in the air is not there
-                     if (flat(this.getX(), this.getZ(), player) <= 3.3 && player.getY() - this.getY() < 0.8 && player.getY() - this.getY() > -1.5) {
-                        this.burnt(player, 2.0F);
-                     }
-                  }
+                  // it runs through the floor: whoever is in the air is not there
+                  this.burst(this.position(), SET_WIDE, 1.5F, true);
                }
                if (this.age >= 44) {
                   this.done(16);
@@ -801,7 +1171,7 @@ public final class Floor19Mobs {
                if (this.age == 21) {
                   this.sound(SoundEvents.LEASH_KNOT_BREAK, 2.0F, 0.6F);
                   this.sound(SoundEvents.PLAYER_ATTACK_SWEEP, 1.6F, 0.6F);
-                  this.strike(5.0, 180.0F, 1.6F, 0.4);
+                  this.strike(5.0, 180.0F, 1.2F, 1.0);
                }
                if (this.age >= 36) {
                   this.done(16);
@@ -814,27 +1184,198 @@ public final class Floor19Mobs {
                }
                if (this.age == 23) {
                   this.sound(SoundEvents.ARMOR_EQUIP_LEATHER.value(), 2.0F, 0.8F);
-                  for (ServerPlayer player : this.strike(2.5, 100.0F, 1.2F, 0.0)) {
-                     if (!this.ribbon(player)) {
-                        this.carry(player);
-                     }
+                  this.seize(this.strike(2.5, 100.0F, 0.8F, 0.0));
+                  if (this.act() != TAKE) {
+                     return;
                   }
                }
                if (this.age >= 44) {
                   this.done(20);
                }
             }
+            case CARRY -> this.carry(level);
+            case CHARGE -> {
+               if (this.age == 1) {
+                  this.struck.clear();
+                  this.warn("beam", this.position(), this.way, (float)Math.max(4.0, this.left), Floor19Shapes.AMBER_LINE, 24);
+                  this.sound(SoundEvents.RAVAGER_AMBIENT, 1.2F, 0.6F);
+               }
+               if (this.age <= 24) {
+                  this.setYRot(Mth.approachDegrees(this.getYRot(), this.way, 5.0F));
+                  if (this.age % 8 == 0) {
+                     this.sound(SoundEvents.RAVAGER_STEP, 1.2F, 0.6F);
+                  }
+                  return;
+               }
+               if (this.left > 0.0) {
+                  this.parried = false;
+                  boolean goes = this.rush(0.5);
+                  List<ServerPlayer> hit = this.brush(1.0, 0.9F, this.struck, 0.0);
+                  if (this.parried) {
+                     // turned aside at full run: he stands there with his back open
+                     this.done(44);
+                     return;
+                  }
+                  if (!hit.isEmpty()) {
+                     this.seize(hit);
+                     if (this.act() != CHARGE) {
+                        return;
+                     }
+                  }
+                  if (!goes) {
+                     this.left = 0.0;
+                  }
+                  if (this.left <= 0.0) {
+                     this.age = 100;
+                  }
+               } else if (this.age >= 116) {
+                  this.done(24);
+               }
+            }
             default -> this.done(10);
          }
       }
 
-      /** Eight blocks north and back towards the runner: where everybody is taken. The runner is whole, so there is always ground. */
-      private void carry(ServerPlayer player) {
-         double x = this.stage == null ? 0 : -this.stage.x(player.getX());
-         player.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 30, 0, true, false, false));
-         player.setDeltaMovement(Mth.clamp(x * 0.09, -0.8, 0.8), 0.52, -0.72);
-         player.hurtMarked = true;
-         player.fallDistance = 0;
+      // ------------------------------------------------------------- the run
+
+      private float towards(double x, double z) {
+         return (float)Math.toDegrees(Mth.atan2(z, x)) - 90.0F;
+      }
+
+      /** How far he can run this way: whole ground, room for his shoulders, and never on to a ribbon. */
+      private double run(float yaw, double most) {
+         if (this.stage == null || Floor19Map.ribbon(this.fz())) {
+            return 0.0;
+         }
+         double a = Math.toRadians(yaw), dx = -Math.sin(a), dz = Math.cos(a), far = 0.0;
+         while (far + 0.5 <= most) {
+            double x = this.getX() + dx * (far + 1.3), z = this.getZ() + dz * (far + 1.3);
+            if (Floor19Map.ribbon(this.stage.z(z)) || !this.free(x, z) || !this.stands(x + dz * 0.8, z - dx * 0.8) || !this.stands(x - dz * 0.8, z + dx * 0.8)) {
+               break;
+            }
+            far += 0.5;
+         }
+         return far;
+      }
+
+      private boolean stands(double x, double z) {
+         Vec3 at = this.floor(x, z);
+         return at != null && Math.abs(at.y - this.getY()) < 0.7 && !Floor19Map.filled((int)Math.floor(this.stage.x(x) + 0.5), (int)Math.floor(this.stage.z(z) + 0.5));
+      }
+
+      /** One tick at a run, where he looks. */
+      private boolean rush(double step) {
+         Vec3 to = this.ahead(step + 0.8);
+         boolean goes = this.free(to.x, to.z) && !Floor19Map.ribbon(this.stage.z(to.z)) && !this.horizontalCollision;
+         Vec3 way = this.ahead(1.0).subtract(this.position());
+         this.setDeltaMovement(goes ? way.x * step : 0.0, this.getDeltaMovement().y, goes ? way.z * step : 0.0);
+         this.left -= step;
+         if (goes && this.age % 5 == 0) {
+            this.sound(SoundEvents.RAVAGER_STEP, 1.6F, 0.7F);
+         }
+         return goes;
+      }
+
+      /** Takes hold of the first of these who can be held; whoever cannot is thrown as by any blow. */
+      private void seize(List<ServerPlayer> hit) {
+         for (ServerPlayer player : hit) {
+            if (Holds.of(this) == null && !this.ribbon(player) && Holds.seize(this, player, HOLD, 1.6, 1.3, this::letGo)) {
+               this.flee(player);
+               this.let = 0;
+               this.struck.clear();
+               this.struck.add(player.getUUID());
+               this.unwarn();
+               this.act(CARRY);
+               this.sound(SoundEvents.ARMOR_EQUIP_LEATHER.value(), 2.0F, 0.6F);
+               this.warn("beam", this.position(), this.way, (float)Math.max(3.0, this.left), Floor19Shapes.AMBER_LINE, 14);
+            } else {
+               this.push(player, this.getX(), this.getZ(), 1.0);
+            }
+         }
+      }
+
+      /** Where he runs to: away from the others; with nobody else about, north, where everybody is taken. */
+      private void flee(ServerPlayer player) {
+         double ax = 0.0, az = 0.0;
+         int others = 0;
+         for (ServerPlayer other : this.hunters(40.0)) {
+            if (other != player) {
+               ax += this.getX() - other.getX();
+               az += this.getZ() - other.getZ();
+               others++;
+            }
+         }
+         double l = Math.hypot(ax, az);
+         if (others == 0 || l < 0.1) {
+            ax = 0.0;
+            az = -1.0;
+            l = 1.0;
+         }
+         double best = -100.0;
+         for (int i = 0; i < 24; i++) {
+            float yaw = i * 15.0F - 180.0F;
+            double a = Math.toRadians(yaw), run = this.run(yaw, RUN), worth = run + 6.0 * (-Math.sin(a) * ax + Math.cos(a) * az) / l - Math.abs(Mth.wrapDegrees(yaw - this.getYRot())) / 60.0;
+            if (worth > best) {
+               best = worth;
+               this.way = yaw;
+               this.left = run;
+            }
+         }
+      }
+
+      /** He turns, runs with them over whoever stands in his way, and throws them. Freed by a friend's blow, a parry or a stagger. */
+      private void carry(ServerLevel level) {
+         if (this.let > 0) {
+            if (this.age >= this.let + 16) {
+               this.done(24);
+            }
+            return;
+         }
+         if (Holds.of(this) == null || this.age > HOLD + 10) {
+            Holds.drop(this);
+            this.sound(SoundEvents.LEASH_KNOT_BREAK, 1.6F, 0.7F);
+            this.done(34);
+            return;
+         }
+         if (this.age <= 14) {
+            this.setYRot(Mth.approachDegrees(this.getYRot(), this.way, 10.0F));
+         } else if (this.left > 0.0 && this.age < HOLD - 4 && Math.abs(Mth.wrapDegrees(this.getYRot() - this.way)) < 25.0F) {
+            this.parried = false;
+            if (!this.rush(0.5)) {
+               this.left = 0.0;
+            }
+            this.brush(1.0, 1.0F, this.struck, 1.0);
+            if (this.parried) {
+               // somebody stood in his way and turned him aside
+               Holds.drop(this);
+               this.done(44);
+            }
+         } else if (Math.abs(Mth.wrapDegrees(this.getYRot() - this.way)) >= 25.0F) {
+            this.setYRot(Mth.approachDegrees(this.getYRot(), this.way, 10.0F));
+         }
+      }
+
+      /** The throw: as far ahead as there is ground, or on to a friend of theirs who stands that way. */
+      private void letGo(ServerPlayer player) {
+         if (this.act() != CARRY) {
+            return;
+         }
+         this.let = Math.max(1, this.age);
+         this.sound(SoundEvents.PLAYER_ATTACK_KNOCKBACK, 1.8F, 0.5F);
+         this.burnt(player, 0.5F);
+         double far = 8.0;
+         for (; far > 1.5; far -= 1.0) {
+            Vec3 to = this.ahead(far);
+            if (this.floor(to.x, to.z) != null) {
+               break;
+            }
+         }
+         Holds.toss(this, player, far, this.power(0.6F));
+         if (player.hasEffect(MobEffects.SLOW_FALLING)) {
+            // out of the lamps one stays in the air far longer
+            player.setDeltaMovement(player.getDeltaMovement().multiply(0.6, 1.0, 0.6));
+            player.hurtMarked = true;
+         }
       }
 
       @Override
@@ -852,12 +1393,15 @@ public final class Floor19Mobs {
    // ================================================================ the Shade
 
    public static final class Shade extends Adrift {
-      public static final int CLEAVE = FIRST, SWEEP = FIRST + 1, LUNGE = FIRST + 2, LAID = FIRST + 3, RISE = FIRST + 4, OUT = FIRST + 5, LEAVE = FIRST + 6;
+      public static final int CLEAVE = FIRST, SWEEP = FIRST + 1, LUNGE = FIRST + 2, LAID = FIRST + 3, RISE = FIRST + 4, OUT = FIRST + 5, LEAVE = FIRST + 6, TWIN = FIRST + 7, BEHIND = FIRST + 8, BACKSTAB = FIRST + 9;
+      private static final double RISE_WIDE = 2.4 * WIDER;
       private static final double[][] DARK = {{-13, -60}, {13, -60}, {-13, -72}, {13, -72}, {-13, -86}, {13, -86}};
       private final Set<UUID> struck = new HashSet<>();
       private boolean asked;
       private double[] goal;
       private double slid;
+      private Vec3 other;
+      private float otherYaw;
 
       public Shade(EntityType<? extends Shade> type, Level level) {
          super(type, level);
@@ -889,7 +1433,7 @@ public final class Floor19Mobs {
       }
 
       private boolean down() {
-         return this.act() == LAID || this.act() == LEAVE;
+         return this.act() == LAID || this.act() == LEAVE || this.act() == BEHIND;
       }
 
       @Override
@@ -915,8 +1459,17 @@ public final class Floor19Mobs {
             this.leave();
             return;
          }
-         this.stalk(hunter, 2.6, 1.0);
-         if (distance < this.reach(3.4, 5.0) && this.ready(SWEEP)) {
+         // round them between two blows, in the dark if he can
+         if (this.gap <= 0 || distance > 9.0 || !this.orbit(hunter, 3.6, 6.0, 0.15)) {
+            this.stalk(hunter, 2.6, 1.0);
+         }
+         ServerPlayer back = this.ready(BEHIND) ? this.standsBack() : null;
+         if (back != null) {
+            this.prey(back);
+            this.begin(BEHIND, 220);
+         } else if (distance < 6.0 && this.ready(TWIN) && this.across(hunter)) {
+            this.begin(TWIN, 170);
+         } else if (distance < this.reach(3.4, 5.0) && this.ready(SWEEP)) {
             this.begin(SWEEP, 60);
          } else if (distance < this.reach(4.0, 6.0) && this.ready(CLEAVE)) {
             this.begin(CLEAVE, 70);
@@ -926,6 +1479,57 @@ public final class Floor19Mobs {
             this.slid = 0;
             this.begin(LAID, 160);
          }
+      }
+
+      /** Whoever keeps farthest out of it, if that is far enough and he can come up behind them. */
+      private ServerPlayer standsBack() {
+         ServerPlayer best = null;
+         double far = 8.0;
+         for (ServerPlayer player : this.hunters(45.0)) {
+            double d = flat(this.getX(), this.getZ(), player);
+            if (d > far && Math.abs(player.getY() - this.getY()) < 3.0 && this.behind(player) != null) {
+               best = player;
+               far = d;
+            }
+         }
+         return best;
+      }
+
+      /** Ground of the last floor on which he can stand up. */
+      private boolean good(double x, double z) {
+         if (this.stage == null) {
+            return false;
+         }
+         int px = (int)Math.floor(this.stage.x(x) + 0.5), pz = (int)Math.floor(this.stage.z(z) + 0.5);
+         return Floor19Map.piece(px, pz) == Floor19Map.LAST && this.floor(x, z) != null && !Floor19Map.filled(px, pz);
+      }
+
+      /** A place at this hunter's back, or as near to it as there is ground; null if there is none. */
+      private Vec3 behind(ServerPlayer player) {
+         for (float turn : new float[] {180, 145, -145, 110, -110}) {
+            double a = Math.toRadians(player.getYRot() + turn), x = player.getX() - Math.sin(a) * 2.8, z = player.getZ() + Math.cos(a) * 2.8;
+            if (this.good(x, z)) {
+               return this.floor(x, z);
+            }
+         }
+         return null;
+      }
+
+      /** Finds the place across from him where his second half stands up. */
+      private boolean across(ServerPlayer hunter) {
+         double x = hunter.getX() - this.getX(), z = hunter.getZ() - this.getZ(), l = Math.hypot(x, z);
+         if (l < 0.1) {
+            return false;
+         }
+         for (float turn : new float[] {0, 35, -35, 70, -70}) {
+            double c = Math.cos(Math.toRadians(turn)), s = Math.sin(Math.toRadians(turn)), tx = hunter.getX() + (x * c - z * s) / l * 2.6, tz = hunter.getZ() + (x * s + z * c) / l * 2.6;
+            if (this.good(tx, tz)) {
+               this.other = this.floor(tx, tz);
+               this.otherYaw = (float)Math.toDegrees(Mth.atan2(hunter.getZ() - tz, hunter.getX() - tx)) - 90.0F;
+               return true;
+            }
+         }
+         return false;
       }
 
       /** To the nearest dark place of the last floor. */
@@ -975,10 +1579,78 @@ public final class Floor19Mobs {
                   double reach = this.reach(4, 6);
                   this.sound(SoundEvents.PLAYER_ATTACK_STRONG, 1.8F, 0.5F);
                   this.sound(SoundEvents.TRIDENT_HIT_GROUND, 1.4F, 0.6F);
-                  this.thrust(reach, reach * 0.27, 2.2F);
+                  this.thrust(reach, reach * 0.27, 1.6F, 1.0);
                }
                if (this.age >= 46) {
                   this.done(14);
+               }
+            }
+            case TWIN -> {
+               if (this.age == 1) {
+                  this.turnTo(180.0F);
+                  this.slid = this.reach(3.4, 5.0);
+                  if (this.other == null) {
+                     this.other = this.ahead(5.2);
+                     this.otherYaw = this.getYRot() + 180.0F;
+                  }
+                  this.warn("arc", this.position(), this.getYRot(), (float)this.slid, Floor19Shapes.AMBER_LINE, 26);
+                  if (this.other != null) {
+                     this.warn("arc", this.other, this.otherYaw, (float)this.slid, Floor19Shapes.WHITE_LINE, 26);
+                     this.show("twin", this.other, this.otherYaw, this.lit() ? 1 : 0, 46);
+                     level.playSound(null, this.other.x, this.other.y + 1.0, this.other.z, SoundEvents.WOOL_BREAK, this.getSoundSource(), 2.0F, 0.4F);
+                  }
+                  this.sound(SoundEvents.WOOL_BREAK, 1.6F, 0.6F);
+               }
+               if (this.age == 16) {
+                  this.sound(SoundEvents.PLAYER_BREATH, 1.8F, 0.4F);
+               }
+               if (this.age == 27) {
+                  this.twin(level);
+                  if (this.act() != TWIN) {
+                     return;
+                  }
+               }
+               if (this.age >= 46) {
+                  this.done(18);
+               }
+            }
+            case BEHIND -> {
+               if (this.age == 1) {
+                  this.sound(SoundEvents.WOOL_FALL, 1.2F, 0.4F);
+               }
+               if (this.age < 14) {
+                  return;
+               }
+               ServerPlayer hunter = this.nearest();
+               Vec3 to = hunter == null ? null : this.behind(hunter);
+               if (to == null) {
+                  // nowhere to come up but here
+                  this.act(RISE);
+                  return;
+               }
+               level.sendParticles(ParticleTypes.REVERSE_PORTAL, this.getX(), this.getY() + 0.2, this.getZ(), 16, 0.6, 0.05, 0.6, 0.02);
+               this.getNavigation().stop();
+               this.setDeltaMovement(Vec3.ZERO);
+               this.teleportTo(to.x, to.y, to.z);
+               this.face(hunter.getX(), hunter.getZ(), 180.0F);
+               this.act(BACKSTAB);
+            }
+            case BACKSTAB -> {
+               if (this.age == 1) {
+                  this.slid = this.reach(4.0, 5.0);
+                  this.warn("beam", this.position(), this.getYRot(), (float)this.slid, Floor19Shapes.AMBER_LINE, 22);
+                  // the one thing they get to hear of him
+                  this.sound(SoundEvents.WOOL_BREAK, 2.4F, 0.5F);
+                  this.sound(SoundEvents.PLAYER_BREATH, 2.4F, 0.5F);
+               }
+               if (this.age == 23) {
+                  this.sound(SoundEvents.PLAYER_ATTACK_STRONG, 1.8F, 0.7F);
+                  for (ServerPlayer player : this.thrust(this.slid, this.slid * 0.27, 1.2F, 1.0)) {
+                     Wounds.add(player, Wounds.Kind.UNMOORED, this, 1);
+                  }
+               }
+               if (this.age >= 42) {
+                  this.done(16);
                }
             }
             case SWEEP -> {
@@ -989,7 +1661,7 @@ public final class Floor19Mobs {
                }
                if (this.age == 23) {
                   this.sound(SoundEvents.PLAYER_ATTACK_SWEEP, 1.8F, 0.5F);
-                  this.strike(this.reach(3.4, 5), 180.0F, 1.6F, 0.6);
+                  this.strike(this.reach(3.4, 5), 180.0F, 1.1F, 1.0);
                }
                if (this.age >= 38) {
                   this.done(14);
@@ -1008,7 +1680,7 @@ public final class Floor19Mobs {
                }
                if (this.age > 22 && this.age <= 28) {
                   // the point goes before him, so his feet stop short of the line's end
-                  if (!this.glide((this.slid - 1.6) / 6, 0.9, 1.8F, this.struck) && this.parried) {
+                  if (!this.glide((this.slid - 1.6) / 6, 0.9, 1.3F, this.struck) && this.parried) {
                      this.done(34);
                      return;
                   }
@@ -1031,16 +1703,12 @@ public final class Floor19Mobs {
             }
             case RISE -> {
                if (this.age == 1) {
-                  this.warn("ring", this.position(), 0, 2.4F, Floor19Shapes.WHITE_LINE, 20);
+                  this.warn("ring", this.position(), 0, (float)RISE_WIDE, Floor19Shapes.WHITE_LINE, 20);
                   this.sound(SoundEvents.WOOL_BREAK, 1.2F, 0.5F);
                }
                if (this.age == 21) {
                   this.sound(SoundEvents.PLAYER_ATTACK_SWEEP, 1.8F, 0.4F);
-                  for (ServerPlayer player : this.hunters(8.0)) {
-                     if (flat(this.getX(), this.getZ(), player) <= 2.7 && Math.abs(player.getY() - this.getY()) < 3.0) {
-                        this.burnt(player, 1.4F);
-                     }
-                  }
+                  this.burst(this.position(), RISE_WIDE, 1.3F, false);
                }
                if (this.age >= 34) {
                   this.done(16);
@@ -1075,9 +1743,40 @@ public final class Floor19Mobs {
          }
       }
 
+      /** Both cut in the same tick, before anyone is thrown. Turn the king's own blow aside, and the other half tears. */
+      private void twin(ServerLevel level) {
+         this.sound(SoundEvents.PLAYER_ATTACK_SWEEP, 1.8F, 0.5F);
+         List<ServerPlayer> hit = this.strike(this.slid, 180.0F, 0.8F, 0.0);
+         if (this.parried) {
+            this.unwarn();
+            this.sound(SoundEvents.WOOL_BREAK, 2.4F, 0.9F);
+            if (this.other != null) {
+               Fx.shards(level, this.other.x, this.other.y + 1.6, this.other.z, 30, 0.6, 0.35, 0xC4ADF2);
+            }
+            this.done(44);
+         } else if (this.other != null) {
+            level.playSound(null, this.other.x, this.other.y + 1.0, this.other.z, SoundEvents.PLAYER_ATTACK_SWEEP, this.getSoundSource(), 1.8F, 0.6F);
+            double a = Math.toRadians(this.otherYaw), dx = -Math.sin(a), dz = Math.cos(a);
+            for (ServerPlayer player : this.hunters(16.0)) {
+               double x = player.getX() - this.other.x, z = player.getZ() - this.other.z;
+               if (Math.hypot(x, z) > this.slid + 0.3 || x * dx + z * dz < 0 || Math.abs(player.getY() - this.other.y) > 3.2) {
+                  continue;
+               }
+               // two blades, two wounds: the first does not cover for the second
+               player.invulnerableTime = Math.min(player.invulnerableTime, 10);
+               if (this.burnt(player, 0.8F) && !hit.contains(player)) {
+                  this.push(player, this.other.x, this.other.z, 1.0);
+               }
+            }
+         }
+         for (ServerPlayer player : hit) {
+            this.push(player, this.getX(), this.getZ(), 0.8);
+         }
+      }
+
       @Override
       protected boolean canReel() {
-         return super.canReel() && this.act() != LEAVE && this.act() != LAID && this.act() != RISE;
+         return super.canReel() && this.act() != LEAVE && this.act() != LAID && this.act() != RISE && this.act() != BEHIND;
       }
 
       @Override

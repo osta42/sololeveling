@@ -92,6 +92,8 @@ final class Floor19Art extends FloorArt {
                p.hide("man");
             }
          }
+         case "twin" -> shade(p, age, Shade.TWIN, since, 0, 0, 0, state == 1 ? 0 : 1, true);
+         case "hose" -> hose(p, age, state);
          case "arc", "line", "beam", "ring" -> warning(shape, p, state, since);
          case "petals" -> {
             for (int i = 0; i < 14; i++) {
@@ -126,6 +128,20 @@ final class Floor19Art extends FloorArt {
          default -> {
          }
       }
+   }
+
+   /** Drawn out to whoever hangs on it; its length in eighths of a block, and above that how much higher they stand. */
+   private static void hose(DeepArt.Pose p, float age, int state) {
+      float far = Math.max(0.5F, (state & 127) / 8F), high = (state >> 7) / 8F - 4, pulse = 0.05F * sin(age * 0.8F);
+      if (state >> 7 == 0) {
+         high = 0;
+      }
+      p.turn("hose", -(float)Math.toDegrees(Math.atan2(high, far)), 0, 0).size("hose", 1 + pulse, 1, far);
+      for (int i = 0; i < 4; i++) {
+         float k = 1 - (age * 0.045F + i * 0.25F) % 1;
+         p.move("gulp" + i, 0, 2 - 0.875F * k - 1.125F * k * (1 - k) + high * k, far * k).size("gulp" + i, 0.8F + 0.5F * k, 0.8F + 0.5F * k, 1.2F);
+      }
+      p.move("needle", 0, 1.125F + high, far).turn("needle", 30, 0, 0);
    }
 
    /** The colour in the state's lowest bits, its length above them: the edge is there at once, the inside fills. */
@@ -419,13 +435,14 @@ final class Floor19Art extends FloorArt {
                   p.hide("juice" + i).hide("bead" + i);
                }
             }
-            feeder(p, at, act, t, walk, step, dying, up);
+            feeder(p, at, act, t, walk, step, dying, up, e.to(1, mob.flag(Feeder.DRINKS), 7));
          }
          case "bearer" -> {
             hang(p, act, t, up, at, dying);
-            bearer(p, at, act, t, walk, step, dying);
+            // both may be broken off at any tick: he straightens up by himself
+            bearer(p, at, act, t, walk, step, dying, e.to(1, act == Bearer.CARRY && t < 40, 6), e.to(2, act == Bearer.CHARGE && t >= 24 && t < 48 && walk > 0.15F, 5));
          }
-         case "shade" -> shade(p, at, act, t, walk, step, dying, up);
+         case "shade" -> shade(p, at, act, t, walk, step, dying, up, false);
          default -> {
          }
       }
@@ -450,7 +467,7 @@ final class Floor19Art extends FloorArt {
 
    private static void visitor(DeepArt.Pose p, float age, int act, float t, float walk, float step, float dying, float up) {
       float a = sin(step), idle = sin(age * 0.05F), feet = walk * (1 - up);
-      if (act != Visitor.CANE || dying > 0) {
+      if (act != Visitor.CANE && act != Visitor.THRUST || dying > 0) {
          p.hide("knob");
       }
       for (int i = 0; i < 10; i++) {
@@ -503,6 +520,31 @@ final class Floor19Art extends FloorArt {
             float flash = hold(t, 5, 9, 14, 17) * (1.2F + 0.3F * sin(t * 1.6F));
             p.size("knob", Math.max(0.01F, flash), Math.max(0.01F, flash), Math.max(0.01F, flash));
          }
+         case Visitor.THRUST -> {
+            // drawn back at the hip, a false start, a wait, and then it comes
+            float back = hold(t, 0, 8, 29, 31), lie = hold(t, 14, 16.5F, 17.5F, 21), out = ramp(t, 29, 31.5F) * (1 - ramp(t, 36, 46)), still = hold(t, 20, 23, 28, 30), draw = back * (1 - 0.45F * lie);
+            p.turn("hips", 0, 0, 0).move("hips", 0, -0.09F * back - 0.12F * out, -0.16F * draw + 0.42F * out);
+            p.turn("body", 8 * back + 16 * out, -38 * draw + 44 * out, 0).turn("head", -6 * back - 10 * out, 34 * draw - 40 * out, 7 * still);
+            p.turn("armR", 42 * draw - 88 * out, 34 * draw - 40 * out, 10 * back).turn("foreR", -98 * draw - 2 * out, 0, 0).turn("cane", -34 * draw + 2 * out, 0, 0);
+            p.turn("armL", 18 * back + 34 * out, 0, -12 * back - 22 * out);
+            p.turn("legL", -16 * back - 30 * out, 0, 0).turn("shinL", 18 * back + 26 * out, 0, 0).turn("legR", 14 * back + 30 * out, 0, 0).turn("shinR", 10 * back, 0, 0);
+            for (int i = 0; i < 10; i++) {
+               p.turn("tail" + i, 26 * out * (sin(PI * 2 * (i + 0.5F) / 10) < 0 ? 1 : 0.2F), 0, 0);
+            }
+            // once for the lie, and brighter for the truth
+            float flash = 0.7F * lie + hold(t, 24, 28, 31, 34) * (1.3F + 0.3F * sin(t * 1.7F));
+            p.size("knob", Math.max(0.01F, flash), Math.max(0.01F, flash), Math.max(0.01F, flash));
+         }
+         case Visitor.YIELD -> {
+            // it gives way like somebody in a doorway: a hand to the hat, the coat swept in before it
+            float give = hold(t, 0, 4, 12, 17), skip = sin(t * 0.9F) * give;
+            p.move("hips", 0, 0.05F * Math.abs(skip), 0).turn("hips", -10 * give, 0, 0).turn("body", -8 * give, 12 * give, 0).turn("head", 20 * give, -10 * give, 6 * give);
+            p.turn("armL", 20 * give, 0, -34 * give).turn("armR", -112 * give, -18 * give, 10 * give).turn("foreR", -58 * give, 0, 0).turn("cane", 118 * give, 0, 24 * give);
+            p.turn("legL", 26 * skip, 0, 0).turn("legR", -26 * skip, 0, 0).turn("shinL", 16 * give, 0, 0).turn("shinR", 16 * give, 0, 0);
+            for (int i = 0; i < 10; i++) {
+               p.turn("tail" + i, -30 * give * (sin(PI * 2 * (i + 0.5F) / 10) > 0 ? 1 : 0.35F), 0, 0);
+            }
+         }
          case Visitor.ACROSS -> {
             float lean = hold(t, 0, 14, 19, 21), go = ramp(t, 20, 22) * (1 - ramp(t, 27, 36));
             p.turn("hips", -22 * lean + 40 * go, 0, 0).move("hips", 0, 0, -0.25F * lean).turn("head", 14 * lean - 26 * go, 0, 0);
@@ -553,7 +595,7 @@ final class Floor19Art extends FloorArt {
       }
    }
 
-   private static void feeder(DeepArt.Pose p, float age, int act, float t, float walk, float step, float dying, float up) {
+   private static void feeder(DeepArt.Pose p, float age, int act, float t, float walk, float step, float dying, float up, float drinks) {
       for (int i = 0; i < 5; i++) {
          p.turn("wheel" + i, 0, 25 * sin(age * 0.04F + i * 2) * up, 0);
       }
@@ -588,7 +630,36 @@ final class Floor19Art extends FloorArt {
          p.size("all", 1, 1, Math.max(0.02F, gone));
          return;
       }
+      if (drinks > 0) {
+         // it leans back on the tube, and its bottles fill in gulps
+         p.turn("pole", -9 * drinks + 2.5F * sin(age * 0.8F) * drinks, 0, 0).turn("top", -6 * drinks, 0, 0);
+         p.turn("tube1", -74 * drinks, 6 * drinks, 0).turn("tube1b", 8 * drinks, 0, 0).turn("tube1c", 34 * drinks, 0, 0).turn("tube2", -30 * drinks, 0, 26 * drinks);
+         for (int i = 0; i < 4; i++) {
+            float gulp = 0.5F + 0.5F * sin(age * 0.52F - i * 0.8F);
+            p.size("juice" + i, 1 + 0.12F * gulp * drinks, 1 + 0.1F * gulp * drinks, 1 + 0.12F * gulp * drinks).turn("bottle" + i, 5 * sin(age * 0.8F + i) * drinks, 0, 0);
+         }
+      }
       switch (act) {
+         case Feeder.DRIP -> {
+            // one tube winds itself up behind the pole and is shot out flat
+            float coil = hold(t, 0, 14, 21, 23), out = ramp(t, 21, 23.5F) * (1 - ramp(t, 27, 38)) * (1 - drinks), shiver = 3 * sin(t * 2.1F) * hold(t, 8, 14, 20, 22);
+            p.turn("pole", 10 * coil + 14 * out, 24 * coil - 14 * out, 0).turn("top", shiver * 0.5F, 0, shiver);
+            p.turn("tube1", 58 * coil - 84 * out, 12 * out, -14 * coil).turn("tube1b", -118 * coil - 6 * out, 0, 0).turn("tube1c", 96 * coil + 10 * out, 0, 0).size("tube1", 1, 1 + 1.6F * out, 1);
+            p.size("juice1", 1 + 0.2F * coil, 1 - 0.35F * coil, 1 + 0.2F * coil).turn("bottle1", 16 * coil - 22 * out, 0, 0);
+            p.turn("tube0", -16 * coil, 0, -34 * coil).turn("tube2", 10 * coil, 0, 16 * coil).turn("tube3", -16 * coil, 0, 34 * coil);
+         }
+         case Feeder.ROLL -> {
+            float kick = hold(t, 0, 2, 3, 6), go = hold(t, 3, 6, 15, 23), rattle = sin(t * 1.8F) * hold(t, 2, 5, 17, 24);
+            p.turn("pole", 16 * kick - 20 * go + 13 * hold(t, 15, 18, 19, 24), 0, 4 * rattle).turn("top", 8 * go, 0, 6 * rattle);
+            for (int i = 0; i < 4; i++) {
+               float side = i < 2 ? -1 : 1;
+               // its tubes stay behind for a moment, spread as if to keep somebody off
+               p.turn("tube" + i, 24 * kick - 58 * go, 0, side * 24 * go).turn("tube" + i + "b", -18 * go, 0, 0).turn("bottle" + i, 18 * rattle * (i % 2 == 0 ? 1 : -1), 0, 9 * rattle);
+            }
+            for (int i = 0; i < 5; i++) {
+               p.turn("wheel" + i, 0, 50 * sin(t * 1.3F + i * 2) * go, 0);
+            }
+         }
          case FloorMob.SLEEP -> {
             for (int i = 0; i < 4; i++) {
                p.turn("tube" + i + "c", -16, 0, 0).size("juice" + i, 1, 0.8F, 1);
@@ -645,7 +716,7 @@ final class Floor19Art extends FloorArt {
       }
    }
 
-   private static void bearer(DeepArt.Pose p, float age, int act, float t, float walk, float step, float dying) {
+   private static void bearer(DeepArt.Pose p, float age, int act, float t, float walk, float step, float dying, float holds, float runs) {
       float a = sin(step * 0.8F), idle = sin(age * 0.045F);
       boolean swings = act == Bearer.STRAP && dying <= 0;
       if (!swings) {
@@ -675,7 +746,35 @@ final class Floor19Art extends FloorArt {
          p.move("body", 0, 1.1F * go, -3.4F * go * go).turn("body", -12 * go, 0, 0).size("body", 1 - 0.55F * go, 1 - 0.55F * go, 1 - 0.55F * go);
          return;
       }
+      if (holds > 0) {
+         // both arms before him, and whoever it is on them, held away from his chest
+         float heave = 3 * sin(age * 0.5F) * holds;
+         p.turn("body", -9 * holds + 12 * holds * walk, 0, heave * 0.4F).turn("head", -8 * holds, 0, 0);
+         p.turn("armL", -58 * holds + heave, 0, 7 * holds).turn("armR", -58 * holds - heave, 0, -7 * holds).turn("foreL", -30 * holds, 0, 0).turn("foreR", -30 * holds, 0, 0).turn("handL", -24 * holds, 0, 0).turn("handR", -24 * holds, 0, 0);
+         p.turn("legL", -20 * a * walk * holds, 0, 0).turn("legR", 20 * a * walk * holds, 0, 0).turn("chair", 6 * sin(step * 1.6F) * walk * holds, 0, 5 * a * walk * holds);
+      }
+      if (runs > 0) {
+         // head down, one shoulder first, and the empty chair leaping behind it
+         p.turn("body", 30 * runs, -20 * runs, 0).turn("head", -14 * runs, 18 * runs, 0).move("hips", 0, 0.1F * Math.abs(a) * runs - 0.12F * runs, 0);
+         p.turn("legL", -24 * a * runs, 0, 0).turn("legR", 24 * a * runs, 0, 0).turn("shinL", 26 * Math.max(0, a) * runs, 0, 0).turn("shinR", 26 * Math.max(0, -a) * runs, 0, 0);
+         p.turn("armL", (-46 + 18 * a) * runs, 0, -20 * runs).turn("armR", (-46 - 18 * a) * runs, 0, 20 * runs).turn("foreL", -42 * runs, 0, 0).turn("foreR", -42 * runs, 0, 0);
+         p.turn("chair", -12 * runs + 9 * sin(step * 1.6F) * runs, 0, 6 * a * runs).turn("skirt", 30 * runs, 0, 0).turn("rug", 24 * runs, 0, 0);
+      }
       switch (act) {
+         case Bearer.CARRY -> {
+            // swung back over one shoulder, then thrown from both hands
+            float back = hold(t, 31, 38, 39.5F, 41.5F), let = ramp(t, 39.5F, 42.5F) * (1 - ramp(t, 47, 56));
+            p.turn("body", -20 * back + 34 * let, 24 * back - 14 * let, 0).turn("head", 10 * back - 12 * let, -14 * back, 0).move("hips", 0, -0.12F * back - 0.2F * let, -0.1F * back + 0.3F * let);
+            p.turn("armL", -34 * back - 96 * let, 0, -10 * let).turn("armR", -34 * back - 96 * let, 0, 10 * let).turn("foreL", -26 * back - 6 * let, 0, 0).turn("foreR", -26 * back - 6 * let, 0, 0);
+            p.turn("legL", -34 * let, 0, 0).turn("shinL", 34 * let, 0, 0).turn("legR", 24 * let, 0, 0).turn("chair", 14 * back - 20 * let, 0, 0);
+         }
+         case Bearer.CHARGE -> {
+            // he sets one shoulder, and his foot scrapes three times
+            float low = hold(t, 0, 12, 22, 25), scrape = Math.max(0, sin(t * 0.8F)) * hold(t, 2, 6, 20, 23);
+            p.move("hips", 0, -0.3F * low, -0.18F * low).turn("body", 26 * low, -26 * low, 0).turn("head", -16 * low, 24 * low, 0);
+            p.turn("legL", -36 * low, 0, 0).turn("shinL", 44 * low, 0, 0).turn("legR", 6 * low + 30 * scrape, 0, 0).turn("shinR", 26 * low + 20 * scrape, 0, 0).turn("apron", -20 * low, 0, 0);
+            p.turn("armL", -30 * low, 0, -16 * low).turn("armR", 26 * low, 0, 18 * low).turn("foreL", -66 * low, 0, 0).turn("foreR", -40 * low, 0, 0).turn("chair", 10 * low, 0, 4 * sin(t * 1.6F) * low);
+         }
          case FloorMob.SLEEP -> p.turn("head", 18, 0, 0).turn("body", 5, 0, 0).turn("armL", 34, 0, -8).turn("armR", 34, 0, 8).turn("foreL", 14, 0, 0).turn("foreR", 14, 0, 0);
          case FloorMob.WAKE -> {
             float lift = hold(t, 0, 10, 17, 28), let = 1 - ramp(t, 2, 14);
@@ -721,11 +820,11 @@ final class Floor19Art extends FloorArt {
       }
    }
 
-   private static void shade(DeepArt.Pose p, float age, int act, float t, float walk, float step, float dying, float up) {
+   private static void shade(DeepArt.Pose p, float age, int act, float t, float walk, float step, float dying, float up, boolean second) {
       // 5.7 as he is carved: 5.6 in the dark, 3.2 under a lamp
       float tall = 0.56F + 0.42F * up, a = sin(step * 0.7F), idle = sin(age * 0.045F);
-      boolean lies = act == Shade.LAID || act == Shade.LEAVE;
-      if (act != Shade.CLEAVE && act != Shade.SWEEP && act != Shade.LUNGE || dying > 0) {
+      boolean lies = act == Shade.LAID || act == Shade.LEAVE || act == Shade.BEHIND;
+      if (act != Shade.CLEAVE && act != Shade.SWEEP && act != Shade.LUNGE && act != Shade.TWIN && act != Shade.BACKSTAB || second || dying > 0) {
          p.hide("edge");
       }
       p.move("flat", 0, 0, -1.4F);
@@ -748,7 +847,7 @@ final class Floor19Art extends FloorArt {
       p.turn("crown", 0, 0, 1.4F * sin(age * 0.031F)).turn("head", 0, 0, 3 * sin(age * 0.027F)).turn("body", 0, 0, 1.4F * idle);
       p.turn("legL", -24 * a * walk, 0, 0).turn("legR", 24 * a * walk, 0, 0).turn("shinL", 18 * Math.max(0, a) * walk, 0, 0).turn("shinR", 18 * Math.max(0, -a) * walk, 0, 0);
       p.turn("armL", 14 * a * walk, 0, -3 + 2 * idle).turn("armR", -8 * a * walk, 0, 5 + 2 * idle);
-      if (!lies && act != Shade.RISE && act != FloorMob.WAKE) {
+      if (!lies && !second && act != Shade.RISE && act != Shade.BACKSTAB && act != FloorMob.WAKE) {
          p.hide("flat");
       }
       float line = 0, high = 1, wide = 1;
@@ -792,6 +891,50 @@ final class Floor19Art extends FloorArt {
             p.turn("legL", -30 * draw - 44 * go, 0, 0).turn("legR", 20 * draw + 46 * go, 0, 0).turn("shinR", 24 * go, 0, 0).turn("armL", 30 * go, 0, -40 * go).turn("head", 8 * draw - 30 * go, 0, 0).move("all", 0, -0.2F * draw - 0.3F * go, -0.3F * draw);
             for (int i = 0; i < 7; i++) {
                p.turn("rag" + i, 48 * go, 0, 0);
+            }
+         }
+         case Shade.TWIN -> {
+            // he tears in two: the other half stands up across from him, and both blades come round low
+            float tear = hold(t, 0, 3, 9, 13), wait = hold(t, 5, 15, 24, 26), go = ramp(t, 25, 28.5F) * (1 - ramp(t, 34, 45));
+            wide = 1 + (second ? 0 : 0.4F * tear * Math.abs(sin(t * 1.5F))) - 0.25F * wait;
+            p.move("all", second ? 0 : 0.16F * sin(t * 2.3F) * tear, 0, -0.25F * wait + 0.4F * go);
+            p.turn("body", 8 * wait + 14 * go, 34 * wait - 46 * go, 6 * wait).turn("head", 4 * go, -26 * wait + 30 * go, -10 * wait);
+            p.turn("armR", 30 * wait - 74 * go, (62 - 132 * ramp(t, 25, 29)) * Math.max(go, 0.6F * wait), 44 * wait + 10 * go).turn("foreR", -18 * wait, 0, 0).turn("blade", -16 * wait - 8 * go, 0, 0);
+            p.turn("armL", 0, 0, -58 * wait - 20 * go).turn("legL", -26 * go, 0, 0).turn("legR", 28 * go, 0, 0);
+            for (int i = 0; i < 7; i++) {
+               p.turn("rag" + i, 20 * go, 0, (i - 3) * 5 * tear);
+            }
+            if (second) {
+               float rise = ramp(t, 2, 13), sink = ramp(t, 35, 45);
+               high = Math.max(0.01F, rise * (1 - sink));
+               p.size("flat", 1.2F * hold(t, 0, 3, 8, 13) + 1.2F * hold(t, 36, 41, 43, 46) + 0.01F, 1, 1.2F * hold(t, 0, 3, 8, 13) + 1.2F * hold(t, 36, 41, 43, 46) + 0.01F);
+            }
+         }
+         case Shade.BEHIND -> {
+            // down flat, and the shadow closes like water
+            float fall = Math.clamp(t / 7, 0, 1), shut = Math.max(0.01F, 1.6F * (1 - ramp(t, 7, 13)));
+            p.turn("all", 88 * fall * fall, 0, 0);
+            if (fall >= 1) {
+               p.hide("all").size("flat", shut, 1, shut);
+            } else {
+               p.hide("flat");
+            }
+         }
+         case Shade.BACKSTAB -> {
+            // nothing for a moment, a pool, and then he grows out of it, blade first
+            float rise = ramp(t, 5, 15), back = hold(t, 5, 14, 21, 23.5F), cut = ramp(t, 21, 24) * (1 - ramp(t, 30, 42)), pool = Math.max(0.01F, 1.5F * hold(t, 3, 6, 9, 16));
+            high = Math.max(0.01F, rise * (1 + 0.12F * hold(t, 12, 16, 20, 23)));
+            wide = Math.max(0.05F, (0.4F + 0.6F * ramp(t, 12, 20)) * ramp(t, 3, 6));
+            p.size("flat", pool, 1, pool);
+            if (t > 16) {
+               p.hide("flat");
+            }
+            // from over the left shoulder down across
+            p.turn("armR", -168 * back - 40 * cut, 0, -52 * back + 34 * cut).turn("foreR", -30 * back, 0, -14 * back).turn("blade", -8 * back - 14 * cut, 0, 0);
+            p.turn("body", -8 * back + 34 * cut, 26 * back - 30 * cut, -6 * back).turn("head", 12 * back - 18 * cut, 0, 10 * back).turn("armL", -40 * back + 60 * cut, 0, -18 * back - 20 * cut);
+            p.turn("legL", -34 * cut, 0, 0).turn("legR", 30 * cut, 0, 0).move("all", 0, 0, 0.45F * cut);
+            for (int i = 0; i < 7; i++) {
+               p.turn("rag" + i, -14 * back + 34 * cut, 0, 0);
             }
          }
          case Shade.LAID, Shade.LEAVE -> {
