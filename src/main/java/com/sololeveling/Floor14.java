@@ -562,9 +562,9 @@ public final class Floor14 extends FloorPlan {
          new View("lane-burning", SEE_BURN[0], 0, SEE_BURN[1], 20, 8, 62, null, -1), new View("lane-along", -36, 0.5, 27, -80, 4, 60, null, -1),
          new View("under-the-grate", -33, -7, 24, 0, -30, 60, null, -1), new View("tunnel-sleepers", -31.5, -7, 2, 60, 22, 40, null, -1), new View("heap", 15, 0.5, 9, 128, -4),
          new View("furnace", 33, 0.5, 18, -90, -6)));
-      Object[][] acts = {{"clinker", Floor14Mobs.Clinker.ROLL, 12}, {"clinker", Floor14Mobs.Clinker.CRACK, 20}, {"clinker", Floor14Mobs.HEAT, 10}, {"raker", Floor14Mobs.Raker.HAUL, 12},
-         {"raker", Floor14Mobs.Raker.HAUL, 21}, {"raker", Floor14Mobs.Raker.BACKHAND, 12}, {"raker", Floor14Mobs.Raker.BACKHAND, 16}, {"raker", Floor14Mobs.Raker.STOKE, 22}, {"raker", Floor14Mobs.HEAT, 10},
-         {"pall", Floor14Mobs.Pall.HEM, 12}, {"pall", Floor14Mobs.Pall.SIFT, 18}, {"pall", Floor14Mobs.Pall.FOLD, 24}, {"pall", Floor14Mobs.HEAT, 10}};
+      Object[][] acts = {{"clinker", Floor14Mobs.Clinker.ROLL, 12}, {"clinker", Floor14Mobs.Clinker.CRACK, 20}, {"clinker", Floor14Mobs.Clinker.BOUNCE, 5}, {"clinker", Floor14Mobs.HEAT, 10}, {"raker", Floor14Mobs.Raker.HAUL, 12},
+         {"raker", Floor14Mobs.Raker.HAUL, 21}, {"raker", Floor14Mobs.Raker.BACKHAND, 12}, {"raker", Floor14Mobs.Raker.BACKHAND, 16}, {"raker", Floor14Mobs.Raker.STOKE, 22}, {"raker", Floor14Mobs.Raker.EMBERS, 16}, {"raker", Floor14Mobs.Raker.EMBERS, 25}, {"raker", Floor14Mobs.Raker.VAULT, 17}, {"raker", Floor14Mobs.HEAT, 10},
+         {"pall", Floor14Mobs.Pall.HEM, 12}, {"pall", Floor14Mobs.Pall.SIFT, 18}, {"pall", Floor14Mobs.Pall.FOLD, 24}, {"pall", Floor14Mobs.Pall.WRAP, 13}, {"pall", Floor14Mobs.Pall.WRAP, 19}, {"pall", Floor14Mobs.HEAT, 10}};
       for (Object[] a : acts) {
          all.add(new View(a[0] + "-" + a[1] + "-" + a[2], 9, 0, 24, 90, 4, (int)a[2], (String)a[0], (int)a[1]));
       }
@@ -572,7 +572,7 @@ public final class Floor14 extends FloorPlan {
       all.add(new View("moment-all", SEE_MOMENT[0], 0, SEE_MOMENT[1], 180, -16, 66, null, -1));
       all.add(new View("moment-rises", SEE_MOMENT[0], 0, SEE_MOMENT[1], 180, -4, 96, null, -1));
       Object[][] tally = {{Floor14Mobs.Tally.SLEEVE, 15}, {Floor14Mobs.Tally.SLEEVE, 20}, {Floor14Mobs.Tally.COUNT, 14}, {Floor14Mobs.Tally.BREATH, 26}, {Floor14Mobs.Tally.BREATH, 32},
-         {Floor14Mobs.Tally.TOTAL, 30}, {Floor14Mobs.Tally.READ, 30}};
+         {Floor14Mobs.Tally.TOTAL, 30}, {Floor14Mobs.Tally.READ, 30}, {Floor14Mobs.Tally.NAME, 22}, {Floor14Mobs.Tally.NAME, 31}, {Floor14Mobs.Tally.SMOKE, 14}};
       for (Object[] a : tally) {
          all.add(new View("tally-" + a[0] + "-" + a[1], 4, 0, -44, 180, -6, (int)a[1], "tally", (int)a[0]));
       }
