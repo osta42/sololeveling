@@ -114,7 +114,7 @@ The Veil and Echo Edge still answer a spell as they did.
 **Outside 5,000 to 10,000, left for the owner to tune:** much above it Blizzard 17,072, Holy Beam 15,833, Immolation 15,209, Fire Storm 14,928, Penance 13,485; a hair above it Fire Breath 10,353, Skybreak 10,090. Below it Arcane Barrage 4,449, Frost Elemental 2,245 (its summon hits seldom), Judgement 118 (a blow with the weapon in hand, not magic; no fault of the Mage). To change one spell, set its line in `MageNumbers.LANDED`: half the number makes it twice as strong. `SHORT` and `LONG` there move all cooldown spells.
 **Not checked:** the Mage in the whole pack, with shaders, or in real play; that is the owner's to feel.
 
-## The Support Mage (built 2026-12-26, not tested in a game, not installed)
+## The Support Mage (built and tested 2026-12-26, not installed)
 
 Owner: "let's have an attack mage and support mage that can give buffs and shield and healing. While the attack mage is obv attacking", then "Agreed, I like it. Build it". The two paths are the owner's; the numbers and names are a builder's picks, all in `MageNumbers`. The code is `Support.java`. Apples stay as they are (owner: "Nah leave the apples").
 
@@ -132,7 +132,7 @@ Owner: "let's have an attack mage and support mage that can give buffs and shiel
 | Aureole | 70 | 64 | 30 s | Shield of 12% + 0.8% x L on the party within 16 blocks for 10 s |
 | None Shall Fall | 100 | 120 | 180 s | Heals the party within 24 blocks 30% + 2% x L; for 5 s + 0.3 s x L no blow takes them below 1 health |
 
-- **Whom a skill for one friend goes to:** the hunter looked at; else the most hurt of the party in sight; sneaking, oneself.
+- **Whom a skill for one friend goes to:** the hunter looked at, anywhere from feet to face (in the party or not); else the most hurt of the party in sight; sneaking, oneself.
 - **Paladins' healing spells** in a support's hands: Heal 15%, Flash Heal 35%, Circle of Healing 20%, Holy Shock 12%, Lightwell 5% a time; never less than the spell itself gives.
 - **Staff, runes and Intelligence** make a share x0.5 (no power) to x1.75; x1 at 122 power.
 - **Oneself:** half of every heal and shield.
@@ -140,7 +140,7 @@ Owner: "let's have an attack mage and support mage that can give buffs and shiel
 - **No adding up:** the bigger shield stands; two hymns of one kind count once, two different ones both work.
 - **Learning:** healing and shielding train the staff. Level XP comes from the party's kills, which are split evenly already; a support without a party gets none for healing.
 
-**Open:** the balance is untried; the self-tests and pictures (`runMageShotsClient`) are written and compile, but have not been run.
+**Tested 2026-12-26:** self-test 951 passed, 0 failed; two connected players 49 passed, 0 failed (`bash tools/party-trial.sh support`); every picture looked at; the damage spells do what they did. Found and mended: a friend within about 4 blocks who was looked at in the face was not the one meant. **Open:** the balance in real play, and the whole pack.
 
 ## The six skills that already existed (levels 5 to 30)
 

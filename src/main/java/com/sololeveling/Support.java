@@ -220,11 +220,14 @@ public final class Support {
       ServerPlayer aimed = null;
       double best = MageNumbers.HELP_AIM;
       for (ServerPlayer other : seen) {
-         Vec3 to = other.position().add(0.0, other.getBbHeight() * 0.5, 0.0).subtract(eye);
-         double close = other == player ? -1.0 : to.lengthSqr() < 0.25 ? 1.0 : to.normalize().dot(look);
-         if (close > best) {
-            best = close;
-            aimed = other;
+         // from the feet to the face: close by, looking somebody in the eye is far from their middle
+         for (int part = 0; other != player && part <= 4; part++) {
+            Vec3 to = other.position().add(0.0, other.getBbHeight() * (0.1 + 0.2 * part), 0.0).subtract(eye);
+            double close = to.lengthSqr() < 0.25 ? 1.0 : to.normalize().dot(look);
+            if (close > best) {
+               best = close;
+               aimed = other;
+            }
          }
       }
       if (aimed != null) {

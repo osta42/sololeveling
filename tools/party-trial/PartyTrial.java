@@ -926,6 +926,8 @@ public final class PartyTrial {
          path("host", 1);
 
          // Mending Light: whom it goes to
+         put("host", 60, -60, 0);
+         sleep(1);
          health("host", 0.2F);
          health("guest", 0.5F);
          int level = on(() -> Skills.level(Sys.data(player("host")), Skills.Skill.MENDING_LIGHT));
@@ -935,6 +937,15 @@ public final class PartyTrial {
             share("guest"), 0.5 + mends, share("host"));
          check(until(3, () -> near(shown("guest", "health"), share("guest") * on(() -> player("guest").getMaxHealth()), 0.6)), "the friend's own screen shows the health");
          shot("10-support-mending");
+         go(() -> {
+            player("guest").teleportTo(server.overworld(), 60, -60, -2.5, Set.of(), 0, 0);
+            player("host").teleportTo(server.overworld(), 60, -60, 0, Set.of(), 180, 0);
+         });
+         sleep(1);
+         health("host", 0.2F);
+         health("guest", 0.5F);
+         check(cast("host", Skills.Skill.MENDING_LIGHT) && near(share("guest"), 0.5 + mends, 0.02), "a friend two steps away, looked in the eye, is the one meant (%.3f)", share("guest"));
+         put("host", 60, -60, 0);
          put("guest", 60, -60, 6);
          sleep(1);
          health("host", 0.9F);
@@ -1086,6 +1097,7 @@ public final class PartyTrial {
          // somebody who is not in the party
          go(() -> Party.leave(player("guest")));
          put("guest", 60, -60, -6);
+         put("host", 60, -60, 0);
          sleep(2);
          health("host", 1.0F);
          health("guest", 0.4F);
