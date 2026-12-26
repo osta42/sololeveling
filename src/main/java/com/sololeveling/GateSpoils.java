@@ -18,10 +18,17 @@ import net.minecraft.world.item.Items;
  * mod is loaded, so the tables are safe in any game.
  */
 public final class GateSpoils {
-   /** Skill Runes in the chest, by rank E to S. */
-   static final int[] RUNES = {1, 1, 2, 2, 3, 4};
+   /**
+    * Skill Runes in the chest, by rank E to S; a red gate one more, never past {@link #MOST_RUNES}. Lowered with the scrolls on
+    * the owner's word (2026-12-26: "loot corresponding to the rank, and don't outclass the citadel in loot power"): rank S gave 4
+    * runes and a scroll in 60 of 100, a boss of the Citadel 2 and 50.
+    */
+   static final int[] RUNES = {1, 1, 1, 1, 2, 2};
+   static final int MOST_RUNES = 2;
    /** Chance of a Skill Scroll, by rank. */
-   static final float[] SCROLL = {0.0F, 0.0F, 0.15F, 0.25F, 0.4F, 0.6F};
+   static final float[] SCROLL = {0.0F, 0.0F, 0.1F, 0.15F, 0.25F, 0.35F};
+   /** What a red gate adds to that chance. */
+   static final float RED_SCROLL = 0.1F;
    /** Picks from the table, by tier. */
    static final int[] PICKS = {2, 2, 3, 3, 4, 4, 5};
 
@@ -52,6 +59,10 @@ public final class GateSpoils {
    private GateSpoils() {
    }
 
+   static int runes(Rank rank, boolean red) {
+      return Math.min(MOST_RUNES, RUNES[rank.ordinal()] + (red ? 1 : 0));
+   }
+
    public static int tier(Rank rank, boolean red) {
       return Math.min(TIERS.size() - 1, rank.ordinal() + (red ? 1 : 0));
    }
@@ -59,9 +70,9 @@ public final class GateSpoils {
    /** One hunter's chest for a gate of this rank. */
    public static SimpleContainer roll(Rank rank, boolean red, RandomSource random) {
       List<ItemStack> items = new ArrayList<>();
-      items.add(new ItemStack(ModItems.SKILL_RUNE.get(), RUNES[rank.ordinal()] + (red ? 1 : 0)));
+      items.add(new ItemStack(ModItems.SKILL_RUNE.get(), runes(rank, red)));
       items.add(new ItemStack(ModItems.REWARD_BOX.get()));
-      if (random.nextFloat() < SCROLL[rank.ordinal()] + (red ? 0.15F : 0.0F)) {
+      if (random.nextFloat() < SCROLL[rank.ordinal()] + (red ? RED_SCROLL : 0.0F)) {
          List<Skills.Skill> boss = new ArrayList<>();
          for (Skills.Skill skill : Skills.Skill.values()) {
             if (skill.source == Skills.Source.BOSS) {
