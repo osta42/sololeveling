@@ -90,6 +90,39 @@ public final class GateLords {
       }
    }
 
+   private static final ResourceLocation LIMIT = ResourceLocation.fromNamespaceAndPath(SoloLeveling.MODID, "gate_limit");
+   /**
+    * The most health and attack anything in a gate has for one hunter, as shares of the Citadel's weakest boss, the Gate Warden,
+    * by rank E to S (owner, 2026-12-26: "don't outclass the citadel in loot power or difficulty"). Level growth alone gave the
+    * Lords of rank S 58,000 to 103,000 health, twice what Maledictus has. A party adds to it, as it does in the Citadel.
+    */
+   static final double[] MOST = {0.2, 0.3, 0.4, 0.55, 0.7, 0.9};
+
+   static double mostHealth(Rank rank) {
+      return CitadelSpoils.BOSS_HEALTH[0] * MOST[rank.ordinal()];
+   }
+
+   static double mostAttack(Rank rank) {
+      return CitadelSpoils.BOSS_BLOW[0] * MOST[rank.ordinal()];
+   }
+
+   /** Holds a creature that has its level to what a gate of this rank may have. */
+   static void limit(Mob mob, Rank rank) {
+      limit(mob, Attributes.MAX_HEALTH, mostHealth(rank));
+      limit(mob, Attributes.ATTACK_DAMAGE, mostAttack(rank));
+      mob.setHealth(mob.getMaxHealth());
+   }
+
+   private static void limit(Mob mob, net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute> attribute, double most) {
+      AttributeInstance instance = mob.getAttribute(attribute);
+      if (instance != null) {
+         instance.removeModifier(LIMIT);
+         if (instance.getValue() > most) {
+            instance.addPermanentModifier(new AttributeModifier(LIMIT, most / instance.getValue() - 1.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+         }
+      }
+   }
+
    private GateLords() {
    }
 
@@ -176,7 +209,7 @@ public final class GateLords {
       if (knock != null) {
          knock.setBaseValue(Math.max(knock.getBaseValue(), 0.8));
       }
-      mob.setHealth(mob.getMaxHealth());
+      limit(mob, rank);
       if (red) {
          Affixes.apply(mob, Affixes.pick(1, level.getRandom()));
       }

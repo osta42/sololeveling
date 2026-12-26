@@ -91,6 +91,7 @@ The kick at hunters behind a creature, and bursts set with `mark`, now use `thro
 - What is kept about a stage goes in a `WeakHashMap`, and is dropped in `ended(stage)`.
 - Ids of the game's or another mod's things: look them up in the jar, do not guess.
 - Colour of warnings: they must stand out from the gate's own accent colour. If they do not, choose another for the whole gate and say so in the plan.
+- **Strength has a ceiling** (owner, 2026-12-26: gates must not "outclass the citadel in loot power or difficulty"). When a creature is put down, `GateLords.limit` holds it to a share of the Citadel's weakest boss, by rank: 8,400 health at E, 12,600, 16,800, 23,100, 29,400 and 37,800 at S, for one hunter. So Lords of the higher ranks have the ceiling's health, whatever number you give: make a fight long by what happens in it. Never raise health or attack after a creature is down: that goes past the limit. Chests and finds come from `GateSpoils` only: no graded metal, no finished gear, nothing of your own.
 
 ## Checks
 - `bash tools/floor-compile.sh`, never gradle by hand: other sessions compile here too.
