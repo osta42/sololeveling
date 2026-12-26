@@ -106,8 +106,8 @@ final class Floor12Art extends FloorArt {
       float own = mob.getId() * 1.7F;
       switch (shape) {
          case "skimmer" -> skimmer(own, p, age, act, t, dying);
-         case "pendant" -> pendant(own, p, age, act, t, walk, step, dying);
-         case "burden" -> burden(mob.form(), own, p, age, act, t, walk, step, dying);
+         case "pendant" -> pendant(own, (float)(mob.getPosition(partial).y - Floor12Ice.WORLD_Y), p, age, act, t, walk, step, dying);
+         case "burden" -> burden(mob.form(), act == Floor12Burden.SHOVE && mob.flag(Floor12Burden.LOW), own, p, age, act, t, walk, step, dying);
          case "tender" -> {
             if (mob instanceof Floor12Tender she) {
                float yaw = Mth.rotLerp(partial, she.yBodyRotO, she.yBodyRot);
@@ -128,6 +128,12 @@ final class Floor12Art extends FloorArt {
       boolean dead = dying > 0, glide = act == Floor12Skimmer.GLIDE && !dead;
       float low = act == FloorMob.SLEEP && !dead ? 1 : act == FloorMob.WAKE ? 1 - ramp(t, 4, 18) : act == Floor12Mob.KNEEL ? 0.8F * hold(t, 0, 2, 28, 40) : 0;
       float wind = glide ? hold(t, 0, 10, 13, 15) : 0, run = glide ? hold(t, 13, 16, 30, 36) : 0;
+      if (act == Floor12Skimmer.EIGHT && !dead) {
+         // it leans into each loop: one way, then for the long middle of the figure the other
+         wind = hold(t, 0, 10, 13, 15);
+         run = 0.8F * hold(t, 13, 18, 84, 91);
+         p.turn("root", 0, 0, 17 * hold(t, 14, 20, 80, 90) * Mth.cos(Mth.TWO_PI * Math.clamp((t - Floor12Skimmer.WIND) / Floor12Skimmer.ROUND, 0, 1)));
+      }
       float hop = act == Floor12Skimmer.HOP ? hold(t, 0, 4, 5, 8) - 0.8F * hold(t, 6, 9, 13, 20) : 0;
       float y = 0.9F - 0.58F * low - 0.22F * wind - 0.34F * run - 0.3F * hop + 0.03F * sin(age * 0.09F + own) * (1 - low), tilt = 9 * wind - 7 * run, back = 0;
       float[][] feet = new float[4][];
@@ -149,6 +155,30 @@ final class Floor12Art extends FloorArt {
          feet[1][2] += 0.1F * up + 1.0F * cut;
          tilt -= 13 * up - 10 * cut;
          back = -0.2F * up + 0.25F * cut;
+      }
+      if (act == Floor12Skimmer.SPRAY && !dead) {
+         // skates set across, all its weight on the hind ones; then it whips round and the front ones shave the ice off
+         float set = hold(t, 0, 10, 12, 15), whip = hold(t, 12, 15.5F, 19, 29), turned = -58 * set + 46 * whip;
+         p.turn("root", 0, turned, 0).turn("fan", 0, -turned, 0);
+         y += -0.34F * set - 0.12F * whip;
+         back = -0.3F * set + 0.2F * whip;
+         tilt = -16 * set + 13 * whip;
+         for (int i = 0; i < 4; i++) {
+            float e = (i & 1) == 0 ? -1 : 1;
+            if (i < 2) {
+               feet[i][1] += 0.55F * set + 0.12F * whip;
+               feet[i][2] += 0.35F * whip;
+            } else {
+               feet[i][0] += e * 0.4F * set;
+               feet[i][2] -= 0.35F * set;
+            }
+         }
+      }
+      if (act == Floor12Skimmer.SPRAY && !dead && t < Floor12Skimmer.SPRAYS + 1) {
+         float s = ramp(t, 0, 8);
+         p.size("fan", 0.35F + 0.65F * s, 1, 0.35F + 0.65F * s);
+      } else {
+         p.hide("fan");
       }
       float over = 0;
       if (act == Floor12Skimmer.FLIPPED && !dead) {
@@ -197,9 +227,9 @@ final class Floor12Art extends FloorArt {
       }
    }
 
-   private static void pendant(float own, DeepArt.Pose p, float age, int act, float t, float walk, float step, float dying) {
+   private static void pendant(float own, float high, DeepArt.Pose p, float age, int act, float t, float walk, float step, float dying) {
       boolean dead = dying > 0;
-      float open = 1, lift = 0.45F, x = 0, z = 0, lean = 0, roll = 0, spread = 0, shake = 0;
+      float open = 1, lift = 0.45F, x = 0, z = 0, lean = 0, roll = 0, spread = 0, shake = 0, thread = 0, thin = 1, burst = 0;
       if (dead) {
          open = 1 - ramp(dying, 0, 0.3F);
          lift = 0.45F * open;
@@ -209,6 +239,7 @@ final class Floor12Art extends FloorArt {
                open = 0;
                lift = 0;
                if (act == Floor12Pendant.FALL && t < 18) {
+                  thread = 1;
                   x = 0.05F * sin(t * 2.6F);
                   roll = 2 * sin(t * 2.1F);
                }
@@ -237,6 +268,27 @@ final class Floor12Art extends FloorArt {
                roll = 5 * shake * sin(t * 2.3F);
                lift += 0.3F * shake - 0.25F * hold(t, 23, 26, 28, 36);
             }
+            case Floor12Pendant.SHATTER -> {
+               // it draws its legs in and rings; what bursts off lies about on the ice, and creeps home to a thin core
+               float drawn = hold(t, 0, 16, 22, 26), gone = ramp(t, 24, 26) * (1 - ramp(t, 50, Floor12Pendant.WHOLE));
+               shake = 0.8F * hold(t, 4, 20, 23, 25);
+               spread = -0.62F * drawn + 0.35F * gone;
+               lift += -0.28F * drawn + 0.35F * hold(t, 22, 25, 26, 32) - 0.2F * gone;
+               x = 0.05F * shake * sin(t * 3.1F);
+               roll = 3 * shake * sin(t * 2.7F) + 3 * gone * sin(t * 0.35F);
+               thin = 1 + 0.12F * drawn - 0.46F * gone;
+               burst = ramp(t, 24, 30) * (1 - ramp(t, 48, Floor12Pendant.WHOLE));
+            }
+            case Floor12Pendant.CLIMB -> {
+               // a crouch, a spring; then it hangs with its legs drawn up, and its point trails after the swing
+               float crouch = hold(t, 0, 10, 12, 15), swing = Math.clamp((t - Floor12Pendant.TOP) / (Floor12Pendant.OVER - Floor12Pendant.TOP), 0, 1);
+               thread = ramp(t, 6, 13);
+               open = 1 - 0.6F * ramp(t, 15, 24) - 0.4F * ramp(t, 40, 52);
+               lift = 0.45F * (1 - ramp(t, 15, 24)) - 0.38F * crouch;
+               spread = 0.35F * crouch;
+               lean = 20 * sin(Mth.TWO_PI * swing);
+               roll = 3 * hold(t, 16, 22, 48, 54) * sin(t * 0.4F);
+            }
             case FloorMob.REEL -> {
                float hit = reel(t);
                lean = 22 * hit;
@@ -263,10 +315,27 @@ final class Floor12Art extends FloorArt {
       roll += sway * (1.5F * sin(age * 0.06F + own) + 4 * walk * sin(step));
       lift += sway * 0.05F * sin(age * 0.08F + own);
       p.move("cone", x, lift, z).turn("cone", lean + 5 * walk * sway, 0, roll);
+      if (thin != 1) {
+         p.size("cone", thin, 1, thin);
+      }
+      if (thread > 0.01F && !dead) {
+         p.move("thread", x, lift, z).size("thread", 1, Math.max(0.05F, (26 - high) * thread), 1);
+      } else {
+         p.hide("thread");
+      }
       p.size("tip", 1 + 0.8F * (act == Floor12Pendant.LANCE && !dead ? hold(t, 2, 12, 17, 24) : 0), 1, 1 + 0.8F * (act == Floor12Pendant.LANCE && !dead ? hold(t, 2, 12, 17, 24) : 0));
       for (int i = 0; i < 10; i++) {
          float swing = shake * 20 * sin(t * 2.6F + i * 1.7F) + 3 * sin(age * 0.1F + i) + 9 * walk * sin(step * 2 + i);
          p.turn("d" + i, swing - lean * 0.6F, 0, swing * 0.5F);
+         if (thin != 1) {
+            p.size("d" + i, 1 / thin, 1, 1 / thin);
+         }
+         if (burst > 0) {
+            // flung out flat, a hop, and there it lies
+            double a = Math.PI * 2 * i / 10;
+            float far = (2.5F + 0.9F * noise(i, 17)) * burst / thin, fall = 2.85F + lift;
+            p.move("d" + i, far * Mth.cos((float)a), -fall * burst + 0.9F * hold(t, 24, 27, 27, 31), far * sin((float)a)).turn("d" + i, 78 * burst * sin((float)a), 0, -78 * burst * Mth.cos((float)a));
+         }
          if (act == Floor12Pendant.SHED && !dead && t > 24 && (i & 1) == 0) {
             float grow = ramp(t, 31, 40);
             p.size("d" + i, Math.max(0.01F, grow), Math.max(0.01F, grow), Math.max(0.01F, grow));
@@ -305,9 +374,9 @@ final class Floor12Art extends FloorArt {
       }
    }
 
-   private static void burden(int form, float own, DeepArt.Pose p, float age, int act, float t, float walk, float step, float dying) {
+   private static void burden(int form, boolean low, float own, DeepArt.Pose p, float age, int act, float t, float walk, float step, float dying) {
       boolean dead = dying > 0;
-      float stoop = 0, by = 0, bz = 0, tip = 0, lean = 0, side = 0, flare = 0, wide = 0, shut = 0, out = 0, root = 0;
+      float stoop = 0, by = 0, bz = 0, tip = 0, lean = 0, side = 0, flare = 0, wide = 0, shut = 0, out = 0, root = 0, reach = 0, clasp = 0, lifted = 0, sprung = 0;
       float[] sway = {sin(step), sin(step + Mth.HALF_PI)};
       if (dead) {
          // with care, in front of it; then it lies down beside it
@@ -342,12 +411,49 @@ final class Floor12Art extends FloorArt {
                stoop = 0.15F * shut;
             }
             case Floor12Burden.SHOVE -> {
-               float down = hold(t, 0, 11, 36, 52), press = hold(t, 10, 20, 34, 42);
+               float down = low ? 1 - ramp(t, 36, 52) : hold(t, 0, 11, 36, 52), press = hold(t, 10, 20, 34, 42);
                by = -2.16F * down;
                bz = 2.55F * down;
                stoop = 0.35F * down;
-               lean = 26 * press;
+               lean = Math.max(low ? 13 * (1 - ramp(t, 34, 46)) : 0, 26 * press);
                root = 0.25F * press;
+            }
+            case Floor12Burden.GRAB -> {
+               // low, both tongs open before it; they snap to, and if nobody is in them it looks for a moment
+               reach = hold(t, 0, 14, 18, 21);
+               clasp = hold(t, 18, 21, 28, 41);
+               lean = 13 * reach + 8 * clasp;
+               stoop = 0.34F * Math.max(reach, clasp);
+               tip = -5 * reach;
+               bz = -0.2F * Math.max(reach, clasp);
+            }
+            case Floor12Burden.CARRY -> {
+               // up they go, held out before it, the block tipped back to keep the balance
+               lifted = ramp(t, 0, 10);
+               clasp = 1;
+               lean = 8 - 17 * lifted;
+               stoop = 0.34F * (1 - lifted) - 0.12F * lifted;
+               tip = -11 * lifted;
+               bz = -0.2F - 0.15F * lifted;
+               side = 2.5F * lifted * sin(t * 0.5F);
+            }
+            case Floor12Burden.LET -> {
+               float back = ramp(t, 9, 23);
+               lifted = clasp = 1 - ramp(t, 0, 4);
+               sprung = 1 - back;
+               lean = -9 * (1 - ramp(t, 0, 5)) + 9 * hold(t, 2, 6, 10, 22);
+               stoop = -0.12F * (1 - back);
+               tip = -11 * (1 - back);
+               bz = -0.35F * (1 - back);
+            }
+            case Floor12Burden.SHIELD, Floor12Burden.LIFT -> {
+               float down = act == Floor12Burden.SHIELD ? ramp(t, 0, 14) : 1 - ramp(t, 2, 17), heave = act == Floor12Burden.SHIELD ? ramp(t, 14, 20) : 0;
+               by = -2.16F * down;
+               bz = 2.55F * down;
+               stoop = 0.35F * down;
+               lean = 13 * down + 2.5F * heave * sin(t * 0.3F);
+               root = 0.12F * down;
+               side = 2 * heave * sin(t * 0.15F);
             }
             case Floor12Burden.STUN -> {
                float down = 1 - ramp(t, 42, 58);
@@ -402,7 +508,7 @@ final class Floor12Art extends FloorArt {
       for (int i = 0; i < 4; i++) {
          float e = (i & 1) == 0 ? -1 : 1, off = i == 0 || i == 3 ? 0 : 0.5F;
          float[] gait = foot(step / Mth.TWO_PI + off);
-         float go = act == FloorMob.REST && !dead ? walk : 0, press = act == Floor12Burden.SHOVE && !dead ? hold(t, 10, 20, 34, 42) : 0;
+         float go = (act == FloorMob.REST || act == Floor12Burden.SHIELD || act == Floor12Burden.CARRY) && !dead ? walk : 0, press = act == Floor12Burden.SHOVE && !dead ? hold(t, 10, 20, 34, 42) : 0;
          p.move("g" + i, 0.3F * out, 0.24F * gait[1] * go, 0.4F * gait[0] * go - 0.3F * press).turn("g" + i, -12 * gait[1] * go + 24 * press, 0, e * (14 * Math.max(0, stoop)) + 50 * out * e);
          p.size("g" + i, 1, 1 - 0.55F * Math.clamp(stoop, 0, 1), 1);
          if (act == Floor12Mob.DUNK && !dead) {
@@ -419,6 +525,20 @@ final class Floor12Art extends FloorArt {
          float yaw = -e * 90, pitch = 8, jaw = 14 + 34 * wide - 6 * shut;
          yaw = Mth.lerp(wide, yaw, e * 30);
          yaw = Mth.lerp(shut, yaw, -e * 24);
+         if (sprung > 0) {
+            hand = mix(hand, at(e * 2.5, 2.8, 2.0), sprung);
+            yaw = Mth.lerp(sprung, yaw, e * 12);
+            jaw += 30 * sprung * (1 - clasp);
+         }
+         if (reach > 0) {
+            hand = mix(hand, at(e * 2.5, 1.25, 1.9), reach);
+            yaw = Mth.lerp(reach, yaw, -e * 8);
+            jaw += 34 * reach;
+         }
+         if (clasp > 0) {
+            hand = mix(hand, at(e * 1.2, 1.2 + 1.95 * lifted, 2.15), clasp);
+            yaw = Mth.lerp(clasp, yaw, -e * 42);
+         }
          if (act == Floor12Mob.DUNK && !dead) {
             // it hangs by its tongs on the edge
             hand = at(e * 1.5, 2.62 + 0.04 * sin(t * 0.4F + e), 1.9);
@@ -455,7 +575,7 @@ final class Floor12Art extends FloorArt {
       }
       float breath = sin(age * 0.055F);
       int reaches = aim[0] >= 0 ? 1 : -1;
-      boolean hand = act == Floor12Tender.HAND && !dead, smooth = act == Floor12Tender.SMOOTH && !dead, take = act == Floor12Tender.TAKE && !dead, held = act == Floor12Tender.HELD && !dead;
+      boolean hand = act == Floor12Tender.HAND && !dead, smooth = act == Floor12Tender.SMOOTH && !dead, take = act == Floor12Tender.TAKE && !dead, slab = act == Floor12Tender.SLAB && !dead, held = act == Floor12Tender.HELD && !dead;
       int sweeps = left ? 1 : -1;
       float high = hand ? hold(t, 0, 11, 15, 20) : 0, down = hand ? hold(t, 15, 20, 38, 46) : 0, laid = smooth ? hold(t, 0, 12, 30, 41) : 0, sweep = smooth ? ramp(t, 22, 28) : 0;
       if (hand) {
@@ -464,6 +584,10 @@ final class Floor12Art extends FloorArt {
       } else if (smooth) {
          twist = sweeps * (34 - 68 * sweep) * laid;
          bow = 12 * laid;
+      } else if (slab) {
+         // down to the rim, up over her cap, back, and all of her goes with the throw
+         bow = 20 * hold(t, 0, 6, 8, 17) - 15 * hold(t, 12, 23, 25, 28) + 24 * hold(t, 25, 29.5F, 34, 48);
+         nod = 9 * hold(t, 0, 6, 8, 15) - 6 * hold(t, 14, 22, 25, 28);
       } else if (take) {
          bow = 14 * ramp(t, 0, 12);
          nod = 8 * ramp(t, 0, 12);
@@ -485,6 +609,19 @@ final class Floor12Art extends FloorArt {
       p.turn("neck", -bow * 0.3F, 0, 0).turn("head", nod - bow * 0.4F + 1.5F * breath, -twist * 0.6F + 5 * sin(age * 0.027F), 7 * sin(age * 0.019F) + 4);
       // how far the shoulders have come with the body
       float fz = (float)Math.sin(Math.toRadians(bow)) * 2.2F, fy = y - (1 - (float)Math.cos(Math.toRadians(bow))) * 2.4F, a = (float)Math.toRadians(twist);
+      float[] grip = null;
+      if (slab) {
+         grip = mix(at(1.05, 0.1, 2.3), at(1.05, 6.7, 0.2), ramp(t, 8, 20));
+         grip[2] += 1.3F * hold(t, 8, 13, 14, 20);
+         grip = mix(grip, at(1.25, 4.3, 3.7), ramp(t, 25, 29));
+      }
+      if (slab && t > 6 && t < Floor12Tender.THROWS) {
+         float s = ramp(t, 6, 8);
+         put(p, "slab", at(0, grip[1] + 0.34, grip[2] + 0.45), -12 * hold(t, 12, 23, 25, 28), 0, 3 * sin(t * 0.8F));
+         p.size("slab", s, s, s);
+      } else {
+         p.hide("slab");
+      }
       for (int e = -1; e <= 1; e += 2) {
          String q = e < 0 ? "R" : "L";
          for (int i = 0; i < 4; i++) {
@@ -525,6 +662,14 @@ final class Floor12Art extends FloorArt {
                   turned = 180 * slides;
                   curl = -8 + 84 * shut;
                   yawed = (float)Math.atan2(aim[0], aim[2]) * DEG;
+               } else if (slab) {
+                  float on = hold(t, 0, 6, 34, 49), over = ramp(t, 9, 19) * (1 - ramp(t, 26, 30));
+                  end = mix(end, at(e * grip[0], grip[1], grip[2]), on);
+                  yawed = e * 14.0F * (1 - on) - e * 10 * on;
+                  // under it the palms are turned up; they follow the throw through, open
+                  turned = 180 * hold(t, 8, 15, 27, 32);
+                  pitch = -18 * over + 12 * hold(t, 26, 30, 34, 46);
+                  curl = 10 + 16 * hold(t, 4, 7, 26, 28) - 14 * hold(t, 27, 30, 34, 46);
                } else if (held) {
                   end[0] += e * 0.5F;
                   end[2] += 0.5F;
@@ -579,7 +724,7 @@ final class Floor12Art extends FloorArt {
       float[] at(float far);
    }
 
-   private static void length(DeepArt.Pose p, Along her, float age, float roll, float face) {
+   private static void length(DeepArt.Pose p, Along her, float age, float roll, float face, float rush) {
       float[][] at = new float[15][];
       for (int i = 0; i < 15; i++) {
          at[i] = her.at(i * 2);
@@ -588,7 +733,7 @@ final class Floor12Art extends FloorArt {
          float[] a = i < 0 ? at[0] : at[i], b = i < 0 ? at[1] : at[i + 1];
          float x = a[0] - b[0], y = a[1] - b[1], z = a[2] - b[2];
          String bone = i < 0 ? "head" : "b" + i;
-         float wave = 0.16F * sin(age * 0.12F - i * 0.7F) * (i + 1) / 7;
+         float wave = (0.16F + 0.14F * rush) * sin(age * 0.12F - i * 0.7F) * (i + 1) / 7;
          float[] mid = i < 0 ? a : mix(a, b, 0.5F);
          p.move(bone, mid[0], mid[1] + wave, mid[2] - (i < 0 ? 0 : -1 - i * 2)).turn(bone, -(float)Math.atan2(y, Math.hypot(x, z)) * DEG + (i < 0 ? face : 0), (float)Math.atan2(x, z) * DEG, i < 0 ? 0 : roll);
       }
@@ -596,7 +741,7 @@ final class Floor12Art extends FloorArt {
          for (int e = -1; e <= 1; e += 2) {
             String q = (e < 0 ? "R" : "L") + i;
             float swing = sin(age * 0.11F - i * 0.8F + (e < 0 ? 0.5F : 0));
-            p.turn("a" + q, 0, e * (22 + 16 * swing), e * (-14 + 10 * swing)).turn("d" + q, 0, e * (18 + 20 * sin(age * 0.11F - i * 0.8F - 0.9F)), e * -16).turn("p" + q, 0, e * 14 * swing, e * 12 * swing);
+            p.turn("a" + q, 0, e * (22 + 16 * swing * (1 - 0.6F * rush) + 40 * rush), e * (-14 + 10 * swing)).turn("d" + q, 0, e * (18 + 20 * sin(age * 0.11F - i * 0.8F - 0.9F) * (1 - 0.6F * rush)), e * -16).turn("p" + q, 0, e * 14 * swing, e * 12 * swing);
          }
       }
    }
@@ -609,7 +754,7 @@ final class Floor12Art extends FloorArt {
       length(p, far -> {
          Vec3 at = she.behind(far, partial).subtract(here);
          return own(at.x, at.y, at.z, yaw);
-      }, age, 0, -62 * still);
+      }, age, 0, -62 * still, she.flag(Floor12Tender.RUSH) ? ramp(t, 60, 72) : 0);
       if (!knocks) {
          p.hide("ku").hide("kf").hide("kw");
          return;
@@ -735,7 +880,7 @@ final class Floor12Art extends FloorArt {
             }
             p.turn("tip", 0, 0, 0);
          }
-         case "burden" -> burden(state, 0, p, age, FloorMob.REST, 0, 0, 0, 1);
+         case "burden" -> burden(state, false, 0, p, age, FloorMob.REST, 0, 0, 0, 1);
          case "print" -> {
             float s = ramp(age, 0, 3);
             p.size("root", s, 1, s);
@@ -768,7 +913,7 @@ final class Floor12Art extends FloorArt {
             }
             sum[1] = -5.2F + 0.35F * sin((on - far) * 0.12F);
             return sum;
-         }, age, 0, 0);
+         }, age, 0, 0, 0);
          return;
       }
       int from = state - Floor12.SINKS;
@@ -782,7 +927,7 @@ final class Floor12Art extends FloorArt {
          float[] one = mix(hangs, there, down);
          one[0] += 0.8F * sin(age * 0.03F + far * 0.15F) * (1 - down);
          return one;
-      }, age * (1 - 0.85F * ramp(age, 150, 220)), 180 * turn, -78 * turn);
+      }, age * (1 - 0.85F * ramp(age, 150, 220)), 180 * turn, -78 * turn, 0);
    }
 
    /** A pane of ice in one of its steps, along its true edge ({@link Floor12Ice#sides}). */

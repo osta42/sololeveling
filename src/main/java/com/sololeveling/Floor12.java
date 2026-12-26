@@ -145,13 +145,14 @@ public final class Floor12 extends FloorPlan {
       return List.of(new View("lift", 0, 1.5, 70, 180, -4), new View("fall", 0, 1, -30, 180, -24), new View("ward", 0, 0.5, 24, 180, 88, 80, null, -1), new View("aisle", 0, 0.5, 14, 180, 42),
          new View("quay", 60, 1.5, 30, 118, 6), new View("high", 34, 34, 46, 145, 38), new View("stair", -25, 0.5, 18, 100, 2), new View("barge", 27, 1, 30, 232, 8), new View("under", 4, -6, 34, 175, 18),
          new View("panes", 13, 3.2, 34, 180, 34, 90, null, -1),
-         new View("glide", 0, 0.5, 6, 180, 14, 24, "skimmer", Floor12Skimmer.GLIDE), new View("nick", 0, 0.5, 6, 180, 14, 11, "skimmer", Floor12Skimmer.NICK), new View("flipped", 0, 0.5, 6, 180, 14, 20, "skimmer", Floor12Skimmer.FLIPPED),
+         new View("glide", 0, 0.5, 6, 180, 14, 24, "skimmer", Floor12Skimmer.GLIDE), new View("nick", 0, 0.5, 6, 180, 14, 11, "skimmer", Floor12Skimmer.NICK), new View("flipped", 0, 0.5, 6, 180, 14, 20, "skimmer", Floor12Skimmer.FLIPPED), new View("spray", 0, 0.5, 6, 180, 14, 13, "skimmer", Floor12Skimmer.SPRAY),
+         new View("eight", 0, 0.5, 6, 180, 14, 44, "skimmer", Floor12Skimmer.EIGHT),
          new View("drop", -20, 0.5, 8, 180, -12, 23, "pendant", Floor12Pendant.FALL), new View("stuck", -20, 0.5, 8, 180, 4, 14, "pendant", Floor12Pendant.STUCK), new View("lance", -20, 0.5, 8, 180, 4, 15, "pendant", Floor12Pendant.LANCE),
-         new View("shed", -20, 0.5, 8, 180, 0, 18, "pendant", Floor12Pendant.SHED),
+         new View("shed", -20, 0.5, 8, 180, 0, 18, "pendant", Floor12Pendant.SHED), new View("shatter", -20, 0.5, 8, 180, 4, 32, "pendant", Floor12Pendant.SHATTER), new View("climb", -20, 0.5, 8, 180, -14, 42, "pendant", Floor12Pendant.CLIMB),
          new View("setdown", 20, 0.5, 14, 180, -4, 22, "burden", Floor12Burden.SET), new View("set", 20, 0.5, 14, 180, 0, 32, "burden", Floor12Burden.SET), new View("tongs", 20, 0.5, 14, 180, 0, 16, "burden", Floor12Burden.TONGS),
-         new View("shove", 20, 0.5, 16, 180, 6, 19, "burden", Floor12Burden.SHOVE), new View("hangs", 20, 1.5, 14, 180, 22, 30, "burden", Floor12Mob.DUNK),
+         new View("shove", 20, 0.5, 16, 180, 6, 19, "burden", Floor12Burden.SHOVE), new View("grab", 20, 0.5, 14, 180, 0, 17, "burden", Floor12Burden.GRAB), new View("shield", 20, 0.5, 16, 180, 6, 24, "burden", Floor12Burden.SHIELD), new View("hangs", 20, 1.5, 14, 180, 22, 30, "burden", Floor12Mob.DUNK),
          new View("swims", -8, 1, -4, 215, 50, 30, "tender", Floor12Tender.SWIM), new View("knock", 0, 1.5, -8, 180, 40, 40, "tender", Floor12Tender.KNOCK), new View("rise", 0, 0.5, -6, 180, -8, 12, "tender", Floor12Tender.RISE),
-         new View("reach", 0, 0.5, -6, 180, -10, 17, "tender", Floor12Tender.HAND), new View("smooth", 0, 0.5, -6, 180, -6, 20, "tender", Floor12Tender.SMOOTH), new View("take", 0, 0.5, -6, 180, -4, 17, "tender", Floor12Tender.TAKE),
+         new View("reach", 0, 0.5, -6, 180, -10, 17, "tender", Floor12Tender.HAND), new View("smooth", 0, 0.5, -6, 180, -6, 20, "tender", Floor12Tender.SMOOTH), new View("slab", 0, 0.5, -6, 180, -12, 23, "tender", Floor12Tender.SLAB), new View("take", 0, 0.5, -6, 180, -4, 17, "tender", Floor12Tender.TAKE),
          new View("held", 0, 0.5, -6, 180, -8, 20, "tender", Floor12Tender.HELD), new View("folds", 0, 0.5, -6, 180, -2, 9, "tender", Floor12Tender.FOLD));
    }
 

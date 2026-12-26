@@ -108,6 +108,17 @@ final class Floor12Shapes {
       for (int i = 0; i < 12; i++) {
          s.box(-.05, .02, 1 + i * .8, .05, .045, 1.56 + i * .8, WHITE);
       }
+      // what its spray will reach: 4.4 out, fifty-five degrees to each side
+      s.bone("fan", "root", v(0, 0, 0));
+      for (int i = -5; i < 5; i++) {
+         double a = Math.toRadians(i * 11), b = Math.toRadians(i * 11 + 11);
+         s.bar(v(Math.sin(a) * 4.4, .03, Math.cos(a) * 4.4), v(Math.sin(b) * 4.4, .03, Math.cos(b) * 4.4), v(0, 1, 0), .02, .1, WHITE);
+         s.bar(v(Math.sin(a) * 2.6, .03, Math.cos(a) * 2.6), v(Math.sin(b) * 2.6, .03, Math.cos(b) * 2.6), v(0, 1, 0), .02, .05, FAINT);
+      }
+      for (int e = -1; e <= 1; e += 2) {
+         double a = Math.toRadians(55) * e;
+         s.bar(v(Math.sin(a) * 1.2, .03, Math.cos(a) * 1.2), v(Math.sin(a) * 4.4, .03, Math.cos(a) * 4.4), v(0, 0, 1), .1, .02, WHITE);
+      }
    }
 
    private static void line(SculptProps s) {
@@ -164,6 +175,10 @@ final class Floor12Shapes {
          s.shard(v(0, 8.6, 0), v(0, 3.3, 0), .5, CLEAR);
          s.shard(v(.2, 8.6, .1), v(.3, 5.4, .1), .3, RIME);
       } else {
+         // the thread it goes up by, one block of it
+         s.bone("thread", "root", v(0, 3.9, 0));
+         s.box(-.045, 3.9, -.045, .045, 4.9, .045, CLEAR);
+         s.box(-.015, 3.9, -.07, .015, 4.9, .07, THREAD);
          // the two halves it splits into
          for (int e = -1; e <= 1; e += 2) {
             s.bone(e < 0 ? "halfL" : "halfR", "root", v(0, 0, 0));
@@ -392,6 +407,16 @@ final class Floor12Shapes {
          arm(s, "R" + i, i == 0 ? 1 : .55);
          arm(s, "L" + i, i == 0 ? 1 : .55);
       }
+      // the slab she breaks from the rim: lake ice, dark within, rimed where it broke
+      s.bone("slab", "root", v(0, 0, 0));
+      s.box(-1.2, -.24, -.8, 1.2, .24, .8, DARK);
+      s.box(-1, -.29, -.95, .9, .2, .95, CLEAR);
+      s.box(-.9, .2, -.7, 1.05, .32, .66, SNOW);
+      s.bar(v(-1.3, 0, -.5), v(-1.15, .02, .7), v(0, 1, 0), .34, .26, RIME);
+      s.bar(v(1.32, 0, -.65), v(1.12, 0, .5), v(0, 1, 0), .3, .3, RIME);
+      s.shard(v(.5, 0, .85), v(.8, -.04, 1.35), .3, RIME);
+      s.shard(v(-.5, 0, -.85), v(-.75, .05, -1.3), .32, CLEAR);
+      s.bar(v(-.8, .33, -.4), v(.6, .33, .5), v(0, 1, 0), .02, .06, WHITE);
       // a pale fan before the sweep: 3 to 9 out, a hundred degrees to each side
       s.bone("fan", "root", v(0, 0, 0));
       for (int i = -10; i < 10; i++) {

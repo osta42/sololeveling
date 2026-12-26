@@ -20,23 +20,29 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * The nurse who still tends the empty beds: twenty-six blocks long, under the ice. She swims below, knocks three times at
- * the pane under a hunter, comes up through it and leans on the ice, and goes down again.
+ * the pane under a hunter, comes up through it and leans on the ice, and goes down again. Whoever stands back has a slab of
+ * ice thrown at them, and is the one she swims to next.
  */
 public final class Floor12Tender extends Floor12Mob {
-   public static final int COMES = FIRST, SWIM = FIRST + 1, WAIT = FIRST + 2, KNOCK = FIRST + 3, RISE = FIRST + 4, HAND = FIRST + 5, SMOOTH = FIRST + 6, TAKE = FIRST + 7, FOLD = FIRST + 8, HELD = FIRST + 9;
+   public static final int COMES = FIRST, SWIM = FIRST + 1, WAIT = FIRST + 2, KNOCK = FIRST + 3, RISE = FIRST + 4, HAND = FIRST + 5, SMOOTH = FIRST + 6, TAKE = FIRST + 7, FOLD = FIRST + 8, HELD = FIRST + 9, SLAB = FIRST + 10;
    /** Forms: out of the ice, and under it. */
    public static final int UP = 1, BELOW = 2;
    /** The ticks she strikes the ice at. */
    public static final int[] KNOCKS = {20, 32, 44};
    /** Flags for her art: the sweep goes to her left; she holds someone by the hand. */
-   public static final int LEFT = 0, HOLDS = 1;
+   public static final int LEFT = 0, HOLDS = 1, RUSH = 2;
+   /** The slab leaves her hands at. */
+   public static final int THROWS = 28;
+   private static final double SLAB_WIDE = 2.4;
    static final double DEPTH = -5.2;
    private static final EntityDataAccessor<Float> AIM_X = SynchedEntityData.defineId(Floor12Tender.class, EntityDataSerializers.FLOAT), AIM_Z = SynchedEntityData.defineId(Floor12Tender.class, EntityDataSerializers.FLOAT);
-   private int pane = -1, second = -1, smooths = 60, takes = 120, up, swum, wait;
+   private int pane = -1, second = -1, smooths = 60, takes = 120, slabs = 50, up, swum, wait;
    private float cameUp, before;
    private double bx, bz;
    private boolean parriedOnce;
    private ServerPlayer taken;
+   /** Whom she swims to. */
+   private ServerPlayer quarry;
    /** Client only: where her head has been, newest first at {@link #head}. */
    private final double[][] trail = new double[96][];
    private int head = -1;
@@ -168,6 +174,12 @@ public final class Floor12Tender extends Floor12Mob {
       return !this.below() && super.isPickable();
    }
 
+   /** Under the ice, or on her way through it, she strikes at nobody behind her. */
+   @Override
+   protected boolean kicks() {
+      return super.kicks() && !this.below() && this.act() != RISE && this.act() != FOLD;
+   }
+
    /** She knows the room: nothing it does hurts her. */
    @Override
    public boolean canBeAffected(MobEffectInstance effect) {
@@ -178,6 +190,9 @@ public final class Floor12Tender extends Floor12Mob {
    protected void act(int act) {
       if (this.taken != null && act != TAKE) {
          this.letGo();
+      }
+      if (act != SWIM) {
+         this.flag(RUSH, false);
       }
       super.act(act);
    }
@@ -211,12 +226,37 @@ public final class Floor12Tender extends Floor12Mob {
       }
       this.smooths--;
       this.takes--;
+      this.slabs--;
       if (this.up > 0) {
          this.up--;
       }
    }
 
+   private boolean onIce(ServerPlayer one) {
+      return Floor12Ice.kind(this.stage.x(one.getX()), this.stage.z(one.getZ())) != Floor12Ice.LAND;
+   }
+
+   /** The one who stands farthest from her within fifty blocks, and not the same as last time if there is another. */
+   private ServerPlayer farthest() {
+      ServerPlayer best = null;
+      double most = -1;
+      java.util.List<ServerPlayer> all = this.hunters(50);
+      all.removeIf(one -> !this.onIce(one));
+      for (ServerPlayer one : all) {
+         double d = flat(this.getX(), this.getZ(), one);
+         if (d > most && (one != this.quarry || all.size() == 1)) {
+            most = d;
+            best = one;
+         }
+      }
+      return best;
+   }
+
    private ServerPlayer prey() {
+      ServerPlayer mine = this.quarry;
+      if (mine != null && Fight.fair(mine) && !mine.hasDisconnected() && mine.level() == this.level() && this.onIce(mine) && mine.distanceToSqr(this) < 160 * 160) {
+         return mine;
+      }
       ServerPlayer best = null;
       double least = 1e9;
       for (ServerPlayer one : this.hunters(160)) {
@@ -244,6 +284,12 @@ public final class Floor12Tender extends Floor12Mob {
          this.act(FOLD);
          return;
       }
+      ServerPlayer far = this.gap > 0 || this.slabs > 0 ? null : this.standsBack();
+      if (far != null) {
+         this.prey(far);
+         this.act(SLAB);
+         return;
+      }
       if (distance > 11.5) {
          this.up -= 3;
          return;
@@ -260,7 +306,22 @@ public final class Floor12Tender extends Floor12Mob {
       }
    }
 
+   /** Someone who thinks they are out of her reach. */
+   private ServerPlayer standsBack() {
+      ServerPlayer best = null;
+      double most = 9.8;
+      for (ServerPlayer one : this.hunters(32)) {
+         double d = flat(this.getX(), this.getZ(), one);
+         if (d > most && this.onIce(one)) {
+            most = d;
+            best = one;
+         }
+      }
+      return best;
+   }
+
    private void swim() {
+      this.quarry = this.farthest();
       this.swum = 0;
       this.bx = this.getX();
       this.bz = this.getZ();
@@ -274,7 +335,7 @@ public final class Floor12Tender extends Floor12Mob {
       double sx = this.fx() - Floor12Ice.STAIR_X, sz = this.fz() - Floor12Ice.STAIR_Z, s = Math.hypot(sx, sz);
       double push = s < 9 ? (9 - s) * 0.5 : 0;
       if (d > 0.05) {
-         this.face(this.getX() + dx / d + sx / Math.max(s, 0.1) * push, this.getZ() + dz / d + sz / Math.max(s, 0.1) * push, d < 6 ? 20 : 7);
+         this.face(this.getX() + dx / d + sx / Math.max(s, 0.1) * push, this.getZ() + dz / d + sz / Math.max(s, 0.1) * push, this.swum > 240 ? 180 : (float)Math.max(d < 6 ? 20 : 7, Math.toDegrees(speed / (0.4 * Math.max(d, 1)))));
       }
       double go = Math.min(speed, d);
       Vec3 on = this.ahead(go);
@@ -345,6 +406,7 @@ public final class Floor12Tender extends Floor12Mob {
          }
          case HAND -> this.hand(level, hunter);
          case SMOOTH -> this.smooth(level, hunter);
+         case SLAB -> this.slab(hunter);
          case TAKE -> this.take(level, hunter);
          case HELD -> {
             if (this.age >= 60) {
@@ -393,7 +455,13 @@ public final class Floor12Tender extends Floor12Mob {
          return;
       }
       this.swum++;
-      double speed = 0.45 + Math.max(0, this.swum - 70) * 0.02;
+      // once she has made up her mind she lays her arms back and shoots along under the sheet of ice
+      boolean rush = this.swum >= 60 && this.pane >= 0;
+      this.flag(RUSH, rush);
+      double speed = rush ? Math.min(1.15, 0.6 + (this.swum - 60) * 0.03) : 0.45;
+      if (this.swum % 3 == 0 && Floor12Ice.lake(this.fx(), this.fz())) {
+         circle((ServerLevel)this.level(), this.getX(), this.wy(0.12), this.getZ(), rush ? 1.7 : 1.1, 0xDCECF6, rush ? 12 : 7);
+      }
       if (this.swum < 60 || this.pane < 0) {
          double hx = this.stage.x(hunter.getX()), hz = this.stage.z(hunter.getZ());
          // not straight there: her whole length passes before the lamps
@@ -481,6 +549,7 @@ public final class Floor12Tender extends Floor12Mob {
          if (hunter != null) {
             this.face(hunter.getX(), hunter.getZ(), 360);
          }
+         this.slabs = Math.max(this.slabs, 40);
          this.up = 260;
          this.cameUp = this.getHealth();
          this.act(RISE);
@@ -521,7 +590,7 @@ public final class Floor12Tender extends Floor12Mob {
          this.aim(this.bx, this.bz);
          this.sound(SoundEvents.WET_SPONGE_STEP, 1.6F, 0.6F);
          double x = this.bx, z = this.bz;
-         this.mark(x, this.groundAt(x, z), z, 2.0, 20, 1.6F, ORANGE, () -> this.lands(x, z));
+         this.mark(x, this.groundAt(x, z), z, 2.0, 20, 1.4F, ORANGE, () -> this.lands(x, z));
       }
       this.face(this.bx, this.bz, 5);
       if (this.age >= 46) {
@@ -546,6 +615,50 @@ public final class Floor12Tender extends Floor12Mob {
       }).passing(ticks);
    }
 
+   /** She breaks a slab from the rim of her hole, lifts it over her cap with both hands, and throws it. */
+   private void slab(ServerPlayer hunter) {
+      if (this.age == 1) {
+         this.slabs = 130;
+         this.bx = this.bz = Double.NaN;
+         this.sound(SoundEvents.WET_SPONGE_STEP, 1.8F, 0.5F);
+      }
+      if (this.age == 7) {
+         this.sound(SoundEvents.GLASS_BREAK, 1.8F, 0.5F);
+         this.sound(SoundEvents.GLASS_HIT, 2.0F, 0.5F);
+      }
+      if (this.age < 14) {
+         if (hunter != null) {
+            this.face(hunter.getX(), hunter.getZ(), 9);
+         }
+         return;
+      }
+      if (this.age == 14) {
+         Vec3 there = hunter == null ? this.ahead(13) : hunter.position();
+         double dx = there.x - this.getX(), dz = there.z - this.getZ(), d = Math.max(0.1, Math.hypot(dx, dz)), far = Math.clamp(d, 5, 32);
+         this.bx = this.getX() + dx / d * far;
+         this.bz = this.getZ() + dz / d * far;
+         int flies = (int)Math.ceil(Math.max(6, (far - 2.2) / 1.1));
+         this.markExactly(this.bx, this.groundAt(this.bx, this.bz), this.bz, SLAB_WIDE, THROWS - 14 + flies, 0, ORANGE, null);
+      }
+      if (this.age <= THROWS && !Double.isNaN(this.bx)) {
+         this.face(this.bx, this.bz, 9);
+      }
+      if (this.age == THROWS && !Double.isNaN(this.bx)) {
+         this.sound(SoundEvents.TRIDENT_THROW.value(), 1.8F, 0.5F);
+         Vec3 from = this.ahead(2.2);
+         Hurled thrown = Fight.hurl(this, new Vec3(from.x, this.wy(6.2), from.z), new Vec3(this.bx, this.groundAt(this.bx, this.bz), this.bz), FloorBlocks.PALE_ICE.get().defaultBlockState(), 2.2F, this.power(1.3F), SLAB_WIDE,
+            Wounds.Kind.FROST);
+         thrown.landed = at -> {
+            if (this.stage != null) {
+               this.ice().crack(Floor12Ice.pane(this.stage.x(at.x), this.stage.z(at.z)));
+            }
+         };
+      }
+      if (this.age >= 50) {
+         this.done(26);
+      }
+   }
+
    private void smooth(ServerLevel level, ServerPlayer hunter) {
       if (this.age == 1) {
          this.smooths = 130;
@@ -565,7 +678,7 @@ public final class Floor12Tender extends Floor12Mob {
             double d = flat(this.getX(), this.getZ(), one);
             Vec3 b = this.before(one);
             double a = Math.toDegrees(Math.atan2(b.z, b.x));
-            if (d > 3.0 && d <= 9.3 && Math.abs(a) <= 100 && Math.abs(a - at) <= 24 && Math.abs(one.getY() - this.wy(0)) < 1.8 && this.blow(one, 1.8F, 3) == 2 && this.caught()) {
+            if (d > 3.0 && d <= 9.3 && Math.abs(a) <= 100 && Math.abs(a - at) <= 24 && Math.abs(one.getY() - this.wy(0)) < 1.8 && this.blow(one, 1.4F, Fight.blocks(this)) == 2 && this.caught()) {
                return;
             }
          }
