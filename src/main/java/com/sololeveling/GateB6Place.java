@@ -535,7 +535,7 @@ final class GateB6Place {
    }
 
    private static void trees(FloorCanvas c) {
-      hawthorn(c, TREE_X, 0, TREE_Z, 5, true);
+      hawthorn(c, TREE_X, 0, TREE_Z, 7, true);
       for (int[] t : new int[][] {{-33, -22}, {-37, -31}, {-28, -36}, {34, -20}, {38, -29}, {29, -36}, {30, 0}, {-30, -1}, {8, 22}, {21, 36}, {9, 33}, {28, 26}, {-21, 41}, {21, 45}, {-17, 47}, {26, -3}}) {
          int y = top(t[0], t[1]);
          if (y > -3 && c.empty(t[0], y, t[1])) {
