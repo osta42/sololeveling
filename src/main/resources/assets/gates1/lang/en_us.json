@@ -1,0 +1,14 @@
+{
+  "gates1.name": "The Giant's Anvil",
+  "gates1.lord": "Brazhal, the Unfinished Smith",
+  "gates1.guest": "The First Striker",
+  "gates1.valve": "The furnace burns lower.",
+  "gates1.vice": "The hammer hangs heavier.",
+  "entity.solo_leveling.gs1_clinker": "Clinker",
+  "entity.solo_leveling.gs1_nipper": "Nipper",
+  "entity.solo_leveling.gs1_riveter": "Riveter",
+  "entity.solo_leveling.gs1_wheeze": "Wheeze",
+  "entity.solo_leveling.gs1_striker": "Striker",
+  "entity.solo_leveling.gs1_chainhand": "Chainhand",
+  "entity.solo_leveling.gs1_brazhal": "Brazhal, the Unfinished Smith"
+}
