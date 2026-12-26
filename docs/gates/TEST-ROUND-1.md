@@ -115,3 +115,15 @@ Mended: one of the old world gates could open inside a sealed gate (seen in d6),
 | s6 | 40 s | 31 | 2 runes, ingot, enchanted apple, totem | right; night and stars at the end |
 
 One FAULT, caught by the new safety net, only in a4's pictures: the Architect's strike with no part of the floor chosen. Mended. A world gate inside a4 was seen once more: this game was started before that mend.
+
+## Game 5 (15:28 to 15:44, 19ffa64): e2, e6, d5, d7 fought and WON; 19 of 25, no error, closed cleanly
+| Gate | Lord | Lowest fps | Loot | Seen |
+|---|---|---|---|---|
+| e2 | 40 s | 48 | rune, 4 emeralds, 12 lapis | right; night falls over the field. The wheat costs little here |
+| e6 | 25 s | 39 | rune, 6 lapis, 3 bottles | right; the kites come down |
+| d5 | 33 s | 28 | rune, 7 emeralds, 2 diamonds | right; the crows leave |
+| d7 | 38 s | 43 | rune, 7 emeralds, 2 diamonds | won, but slowly: see below |
+
+No world gate opened inside a sealed one any more.
+
+Mended: in d7 a Razor walked into the gully round the bar, where a hunter is set back at once. A gate with creatures left there could not be won. The net for creatures that fall out only reached 4 blocks below the line for hunters; now, in every gate, one that stands anywhere below that line is brought back to where it began. The self-test checks it for each gate (`GateStage.strayed`). To be played again in d7.

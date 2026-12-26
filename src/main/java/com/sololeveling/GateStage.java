@@ -311,7 +311,7 @@ public final class GateStage extends FloorStage {
          this.spots.keySet().removeIf(mob -> !mob.isAlive());
          // whatever has fallen out of the place comes back to where it stood: a gate must always be winnable
          this.spots.forEach((mob, at) -> {
-            if (this.y(mob.getY()) < this.bottom() - 4) {
+            if (this.strayed(mob, at)) {
                mob.setDeltaMovement(Vec3.ZERO);
                mob.fallDistance = 0.0F;
                mob.teleportTo(at.x, at.y, at.z);
@@ -322,5 +322,15 @@ public final class GateStage extends FloorStage {
          BlockPos heart = this.gate.heart();
          Floors.hold(this.level, this.middle.offset(heart));
       }
+   }
+
+   /** Out of the place, or stood where a hunter is set back at once and so could never get at it (a gully, a moat). */
+   boolean strayed(Mob mob, Vec3 at) {
+      double y = this.y(mob.getY());
+      if (y < this.bottom() - 4) {
+         return true;
+      }
+      return y < this.bottom() && this.y(at.y) >= this.bottom() && mob.onGround() && !mob.isNoGravity() && !mob.noPhysics
+         && !(mob instanceof FloorMob one && one.act() > FloorMob.SLEEP);
    }
 }

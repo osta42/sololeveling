@@ -197,7 +197,7 @@ public final class GateD7Razor extends FloorMob {
 
    @Override
    public boolean hurt(DamageSource source, float amount) {
-      // asleep under the sand nothing reaches it, and a blow on the sand does not wake it
+      // asleep under the sand nothing reaches it, but a blow on the sand wakes it
       if (!this.level().isClientSide && this.asleep() && source.getEntity() != null) {
          this.rouse();
          return false;

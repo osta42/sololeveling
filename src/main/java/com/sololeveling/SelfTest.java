@@ -2422,6 +2422,19 @@ public final class SelfTest {
                boolean met = false, rose = false;
                if (in) {
                   look.creatures(stage, SealedGates.mobsOf(player));
+                  // one that stands in the gully is brought back: nobody could reach it there
+                  for (net.minecraft.world.entity.Mob one : SealedGates.mobsOf(player)) {
+                     net.minecraft.world.phys.Vec3 at = one.position();
+                     if (one.isNoGravity() || one.noPhysics || stage.y(at.y) < stage.bottom() || one instanceof FloorMob f && f.act() > FloorMob.SLEEP) {
+                        continue;
+                     }
+                     one.setPos(at.x, stage.world(0, stage.bottom() - 2, 0).y, at.z);
+                     one.setOnGround(true);
+                     boolean away = stage.strayed(one, at);
+                     one.setPos(at.x, at.y, at.z);
+                     this.check(what + ", a creature below the line is brought back, one in its place is not", away && !stage.strayed(one, at));
+                     break;
+                  }
                   for (int i = 0; i < 1200 && SealedGates.runState(player) == SealedGates.ACTIVE; i++) {
                      java.util.List<net.minecraft.world.entity.Mob> mobs = SealedGates.mobsOf(player);
                      met |= !mobs.isEmpty();
