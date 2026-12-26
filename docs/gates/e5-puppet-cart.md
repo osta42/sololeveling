@@ -115,6 +115,7 @@ Five blocks tall: teal and birch planks, stripped spruce. Golden sparks drift ou
 - Blocks: about 35,000 (limit 60,000). Carved boxes: 3,191 (limit 24,000). Things standing about: 9; players: 8.
 - Awake at once: 6 for one hunter.
 - Five minutes for one hunter of the level.
+- Never past the Citadel (owner, 2026-12-26): the base holds the Lord, the players and the Encore's Capers to rank E's ceiling (8,400 health for one hunter). Nothing here heals or grows stronger later. The chest and the hidden thing come from `GateSpoils` only.
 - `fallBelow` -8: there is nowhere to fall.
 
 ## 12. Choices made by Claude, for the owner to change
