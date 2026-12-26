@@ -678,7 +678,7 @@ final class GateC5Moves {
       s.gL = 8;
       s.by = (-104 * back + 92 * go * (1 - ramp(t, 20, 27))) * (1 - end);
       s.bx = 4 - 6 * back + 12 * hold(t, 14, 18, 20, 26) - 16 * up + 26 * down * (1 - end);
-      s.rz = (6 + 92 * up - 15 * down * (1 - up)) * held;
+      s.rz = (6 + 92 * up - 1 * down * (1 - up)) * held;
       s.py = (2 + 18 * up - 7 * down * (1 - up)) * held;
       s.lL = -26 * go * (1 - end);
       s.lR = 20 * go * (1 - end);

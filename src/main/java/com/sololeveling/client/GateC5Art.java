@@ -29,8 +29,8 @@ final class GateC5Art extends FloorArt {
       return roll != null && roll.twist() == GateRoll.Twist.DARKNESS;
    }
 
-   // from straight up to straight down
-   private static final int[] NOON = {0x2F7FC4, 0x62AEDD, 0xCDE6E8, 0xD9B58C, 0x7A8C52}, COPPER = {0x5A1E1C, 0x9C3A24, 0xE08A44, 0x9A4A2C, 0x3C2420}, STORM = {0x8C5E34, 0xA87440, 0xB9854E, 0x9A6A3C, 0x6A4A2C}, DUSK = {0x24365E, 0x5C5A86, 0xF0A468, 0xB4705A, 0x3A4A38};
+   // from straight down to straight up
+   private static final int[] NOON = {0x7A8C52, 0xD9B58C, 0xE3E6D6, 0x7CBBE0, 0x3585C8}, COPPER = {0x3C2420, 0x9A4A2C, 0xE08A44, 0x9C3A24, 0x5A1E1C}, STORM = {0x6A4A2C, 0x9A6A3C, 0xB9854E, 0xA87440, 0x8C5E34}, DUSK = {0x3A4A38, 0xB4705A, 0xF0A468, 0x5C5A86, 0x24365E};
 
    private static int[] air() {
       return dark() ? STORM : red() ? COPPER : NOON;
@@ -53,7 +53,7 @@ final class GateC5Art extends FloorArt {
          sky.disc(28, 62 - 20 * k, 5.4, GateSky.mix(0xFF000000 | sun, 0x00FFC890, ramp(k, 0, 0.6F)), 15, GateSky.mix(0x90000000 | sun, 0x00FFB070, ramp(k, 0, 0.6F)));
          sky.disc(181, 5.5, 6.4, GateSky.mix(0x00FFD090, 0xFFFFD090, ramp(k, 0.4F, 1)), 30, GateSky.mix(0x00FF9A58, 0xA0FF9A58, ramp(k, 0.4F, 1)));
       }
-      int high = dark() ? 0x90A87440 : red() ? 0x70D07848 : 0x66FFFFFF, low = dark() ? 0xD0A06C3C : red() ? 0x90A04A2C : 0x90F4E8D8;
+      int high = dark() ? 0x90A87440 : red() ? 0x70D07848 : 0x5CFFFFFF, low = dark() ? 0xD0A06C3C : red() ? 0x90A04A2C : 0x90F4E8D8;
       sky.bank(38, 50, 10, GateSky.mix(high, 0x70E89A80, k), 0.35, 5);
       sky.bank(17, 24, 8, GateSky.mix(low, 0x90F4B088, k), 0.5, 12);
       sky.bank(-12, 3.5, 4, GateSky.mix(dark() ? 0xF09A6A3C : red() ? 0xC08A3C28 : 0xC0D8A47C, 0xC0A0685C, k), 0, 3);

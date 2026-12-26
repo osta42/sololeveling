@@ -170,7 +170,7 @@ public final class GateC5 extends GatePlan {
    @Override
    public List<View> views() {
       return List.of(new View("entry", 0, 0.1, 41, 180, -4), new View("court", 9, 0.1, 23, 130, -4), new View("west", -35, 0.1, 20, 180, -6), new View("east", 35, 0.1, 36, 180, -6), new View("across", -32.6, 0.1, -13, -120, -4),
-         new View("square", 5, 0.1, -15.6, 165, -18), new View("knot", 0, 0.1, -8, 180, -52), new View("down", 11, 0.1, -9, -150, 42), new View("north", 0, 0.1, -31, 180, -4), new View("back", 0, 0.1, -30, 0, -6), new View("high", 26, 27, 30, 142, 26),
+         new View("square", 3.2, 0.1, -11, 172, -10), new View("knot", 0, 0.1, -8, 180, -52), new View("down", 10.6, 0.1, -8.4, -52, 40), new View("north", 0, 0.1, -31, 180, -4), new View("back", 0, 0.1, -30, 0, -6), new View("high", 26, 27, 30, 142, 26),
          new View("slap", 0, 0.1, -8, 180, 0, 12, "wash0", GateC5Crowd.Washing.SLAP), new View("wrap", 0, 0.1, -8, 180, 0, 16, "wash1", GateC5Crowd.Washing.WRAP), new View("grapnel", 0, 0.1, -8, 180, 0, 16, "rigger", GateC5Crowd.Rigger.GRAPNEL),
          new View("weight", 0, 0.1, -8, 180, 0, 15, "ballast", GateC5Crowd.Ballast.WEIGHT), new View("toll", 0, 0.1, -8, 180, 0, 24, "foreman", GateC5Crowd.Ballast.TOLL), new View("sweep", 0, 0.1, -8, 180, -8, 14, "ropewalker", GateC5Ropewalker.SWEEP),
          new View("chop", 0, 0.1, -8, 180, -8, 30, "ropewalker", GateC5Ropewalker.SWEEP), new View("vault", 0, 0.1, -8, 180, -8, 12, "ropewalker", GateC5Ropewalker.VAULT), new View("noose", 0, 0.1, -8, 180, -8, 19, "ropewalker", GateC5Ropewalker.NOOSE),
@@ -292,7 +292,7 @@ public final class GateC5 extends GatePlan {
       return switch (group) {
          case 1 -> List.of(new Spot('W', 37.4, 1.5, 22, 0), new Spot('W', 37.4, 1.5, 30, 0), new Spot('W', 37.4, 1.5, 12.4, 0), new Spot('R', 37, 0, 26, 0), new Spot('R', 33.4, 0, 33.4, 0));
          case 2 -> List.of(new Spot('W', 0.4, 0.75, 20.8, -90), new Spot('W', 10, 0.75, 20.1, -90), new Spot('R', 11.4, 0, 16.6, -90), new Spot('R', 7.6, 0, 23.4, -110), new Spot('B', 3.4, 0, 17.8, -90));
-         default -> List.of(new Spot('W', -3.4, 0.75, 15.4, -90), new Spot('W', -4.6, 0.75, 11.5, -90), new Spot('R', -9, 0, 17.8, -90), new Spot('B', -4.4, 0, 18, -80), new Spot('B', -8.2, 0, 13.6, -80));
+         default -> List.of(new Spot('W', -3.4, 0.75, 15.4, -90), new Spot('W', -4.6, 0.75, 11.5, -90), new Spot('R', -9, 0, 17.8, -90), new Spot('B', -4.4, 0, 18, -80), new Spot('B', -6.8, 0, 18.2, -80));
       };
    }
 

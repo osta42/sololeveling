@@ -3,6 +3,26 @@ Rank C. Lord: the Ropewalker. 100 x 100 x 87 blocks. Planned 2026-12-26. Drawing
 
 **How to read the numbers.** Places are (x, y, z) from the middle: x grows east, z grows south, y 0 is where hunters' feet are at the entrance. 20 ticks are one second. Health "1.0" is an ordinary monster of the gate's level. "Share" is what a blow is given as in the code (`power(share)`).
 
+## 0. What was built, and where it differs (2026-12-26)
+**Built whole**, and compiled: both arrangements, the square and its eight leaves, the three creatures and the Foreman, the Ropewalker with all his attacks, purge, hunt and hold, darkness and double elites, the red gate, the ending, the two tins, the stone, the tune, 23 views. **It has not run in a game yet.** Checked without one: the base's own `FloorCheck` over both arrangements (no fault; 42,025 and 41,949 blocks; 8,568 boxes), the ground under every creature for parties of one to four, every shape in its poses, and the views, drawn with the gate's own art, light and sky. A second reading of the code found eleven faults; all are mended.
+
+Where it differs from the plan below:
+- **The leaf the bridge comes to is never cut** (the western one in arrangement 0, the southern one in 1): whoever is set back or comes late always has a way on to the square. So he has seven leaves to choose from.
+- **Heart and chest** stand at (2, 0, -15), clear of the pins; the anchor of a hold at (0, 0, -17), beside the Windlass.
+- **A leaf takes with it what somebody has built on it.** Blocks placed on a leaf break and drop when it falls, so building is no way round him.
+- **Pulled down with a leaf,** he is out of the fight for 76 ticks and then stands open for 80, not 90.
+- **Coming down on a rope** has 34 ticks of warning, not 24, and leaves him open for 34. He does it in every clear, not only in a hunt, when nobody has stood on the square for three seconds: nobody can shoot him from the street unanswered.
+- **In a hunt, after half his strength,** he keeps to the square. He only goes after those who stay away from it for twelve seconds, and comes back after one attack.
+- **The noose** draws in whoever is caught far out, then swings them round. He throws them where there is ground: across the middle of the square, or along the street.
+- **Being struck off his rope.** An archer does it with a thirtieth of his whole health: he falls flat for 60 ticks. The pin gives 80.
+- **Washing on both streets** hangs on lines of its own, seven of them, for the sleepers to hide in.
+- **Creatures** that come only with a second, third or fourth hunter have places of their own; beyond four, places are used twice.
+- **In the ending** the drawn bridges between the houses are taken in before the houses go down.
+
+**Strength and loot** (owner, 2026-12-26: never above the Citadel). Everything here is put down by the base, which holds it to the ceiling of rank C: 16,800 health for one hunter. Nothing raises health or attack afterwards. The tins and the chest give what `GateSpoils` gives and nothing else.
+
+Only a game can show: whether creatures walk the hung bridges and the streets without sticking; how it feels when a leaf goes (blocks change in one tick, the drawn leaf takes over); whether the skipping rope is fair on a slow line, since the server judges the jump; whether the tune carries over the wind; whether 70 ticks of sawing is long enough to reach a pin across the square; the colour of the valley's grass, which the game tints and the pictures here do not.
+
 ## 1. In one paragraph
 A deep red canyon on a bright afternoon. Homes with blue doors sit in its cliffs, and more homes hang between them on ropes: porches, flower pots, washing on every line, swifts everywhere. Nobody is there. They were all to be let down to the river one day, and went; the man who kept the ropes would not let go. The hunter crosses a hung yard full of washing that fights, walks along a street in the cliff, and comes to a round square that hangs from one great knot. There the Ropewalker cuts the square away under them, leaf by leaf. When he falls, the ropes run out at last, and the houses go down, slowly, to the grass.
 
@@ -154,6 +174,6 @@ Two tins on one long string, a children's telephone. One is on a post in the Was
 `orange_terracotta`, `stripped_spruce_log`, `bamboo_mosaic`, with a washing line across it. Swifts call. Leaks marigold petals of dust (`WAX_ON`).
 
 ## 14. Limits
-- Blocks: about 70,000 of 120,000. Boxes: about 12,000 of 24,000. No jump is needed except the skipping rope, which is his attack.
+- Blocks: 42,000 of 120,000. Boxes: 8,600 of 24,000. No jump is needed except the skipping rope, which is his attack.
 - Nothing may be dug: all of it hangs on something.
 - The way is 5 wide everywhere, for the Ballast and for four hunters.
