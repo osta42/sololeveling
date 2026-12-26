@@ -143,7 +143,10 @@ final class GateC2Art extends FloorArt {
          }
       }
       stand(p, trade, w);
-      p.turn("legR", swing, 0, 0).turn("legL", -swing, 0, 0).turn("skirt", 2 * walk, 0, 3 * walk * sin(step * 6.2832F));
+      p.turn("legR", swing, 0, 0).turn("legL", -swing, 0, 0);
+      if (trade.equals("washer")) {
+         p.turn("skirt", 2 * walk, 0, 3 * walk * sin(step * 6.2832F));
+      }
       stack.translate(0, 0.04F * walk * Math.abs(sin(step * 6.2832F)), 0);
       if (!face) {
          p.hide("face").mode("glow", 1);
@@ -412,8 +415,8 @@ final class GateC2Art extends FloorArt {
             head = 4 + 22 * k;
             armR = -6 - 34 * k;
             armL = -10 - 34 * k;
-            mallet = 38 - 4 * k;
-            chisel = 26 + 6 * k;
+            mallet = 38 - 42 * k;
+            chisel = 26 - 14 * k;
          }
          case GateC2Carver.EMPTY -> {
             float k = hold(t, 0, 14, 84, 100);
@@ -464,9 +467,8 @@ final class GateC2Art extends FloorArt {
          work = 0;
          look = 14 * wipe * sin(age * 0.3F);
          wood = dying > 0.44F;
-         float drop = ramp(dying, 0, 0.1F);
-         p.move("mallet", 0, -1.1F * drop, 0);
-         mallet = 20;
+         float drop = ramp(dying, 0.02F, 0.1F);
+         p.hide("mallet").move("fallen", 0, 1.1F * (1 - drop) - 0.7F * gone, 0).turn("fallen", -50 * (1 - drop), 0, 0);
          float s = 1 - 0.75F * gone;
          p.size("chest", 1 + 0.2F * gone, s, 1 + 0.2F * gone).size("hips", 1, 1 - 0.6F * gone, 1);
          stack.translate(0, -0.7F * gone, 0);
@@ -485,6 +487,9 @@ final class GateC2Art extends FloorArt {
       }
       if (!wood) {
          p.hide("face");
+      }
+      if (dying <= 0) {
+         p.hide("fallen");
       }
       for (String side : SIDES) {
          // folded flat on his back, or spread and busy
@@ -522,7 +527,7 @@ final class GateC2Art extends FloorArt {
          }
          case "spring" -> {
             float full = state / 20.0F, j = (0.35F + 0.65F * full) * (1 + 0.08F * sin(age * 0.6F));
-            p.size("jet", j, j, j).turn("jet", 0, age * 1.5F, 0).move("water", 0, -0.3F * (1 - full), 0);
+            p.size("jet", j, j, j).turn("jet", 0, age * 1.5F, 0).move("water", 0, -0.06F * (1 - full), 0);
             p.size("crust", 1, Math.max(0.02F, 1.2F * (1 - full)), 1);
             if (full > 0.95F) {
                p.hide("crust");
@@ -594,7 +599,7 @@ final class GateC2Art extends FloorArt {
             p.hide(bone);
          }
       } else if (stage == 1) {
-         for (String bone : new String[] {"tool", "legR", "legL", "skirt", "hips", "glow"}) {
+         for (String bone : new String[] {"tool", "legR", "legL", "skirt", "glow"}) {
             p.hide(bone);
          }
       } else if (stage == 2) {

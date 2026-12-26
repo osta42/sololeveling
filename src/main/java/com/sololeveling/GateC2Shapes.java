@@ -119,7 +119,7 @@ final class GateC2Shapes {
       tub(s, 10.8, 6, 9);
       s.bar(v(0, 7, 13), v(0, 16, 9), v(1, 0, 0), 6, .8, SALTD);
       s.bar(v(-3, 13.4, 9.6), v(3.4, 9, 11), v(0, 0, 1), 3, .8, SALT);
-      s.at(12, 0, 4, 60, .62);
+      s.at(12 / 16.0, 0, 4 / 16.0, 60, .62);
       person(s, 5, v(4, 14, 7), v(-3, 14, 7), false, 1, SALT, SALTR);
       s.at(0, 0, 0, 0, 1);
       for (int i = 0; i < 3; i++) {
@@ -152,7 +152,7 @@ final class GateC2Shapes {
       s.bone("all", "root", v(0, 0, 0));
       int[][] seats = {{-50, 1, 0}, {-20, 1, 3}, {14, 1, 2}, {-34, -1, 4}, {32, -1, 5}, {4, -1, 1}};
       for (int[] p : seats) {
-         s.at(p[0], 0, p[1] * 32, p[1] > 0 ? 180 : 0, 1.05);
+         s.at(p[0] / 16.0, 0, p[1] * .92, p[1] > 0 ? 180 : 0, 1.05);
          boolean toast = p[2] == 2;
          person(s, p[2], v(4, toast ? 27 : 17, 8), v(-3, 17, 9), true, 1.6, p[2] % 2 == 0 ? SALT : SALTR, p[2] % 2 == 0 ? SALTR : SALT);
          if (toast) {
@@ -185,10 +185,10 @@ final class GateC2Shapes {
       s.box(-6, 0, 11, 6, 9, 21, SALTD);
       s.box(-1, 9, 14, 0, 10, 15, SALT);
       s.box(2, 9, 17, 3, 10, 18, SALT);
-      s.at(0, 0, 32, 180, 1);
+      s.at(0, 0, 2, 180, 1);
       person(s, 3, v(3, 14, 9), v(-2, 11, 10), true, 1.8, SALT, SALTR);
       s.box(-4, 0, -4, 4, 5.6, 3, SALTD);
-      s.at(-15, 0, 18, 80, 1);
+      s.at(-15 / 16.0, 0, 18 / 16.0, 80, 1);
       person(s, 2, v(3, 16, 4), v(-3, 16, 4), false, 1.6, SALT, SALTR);
    }
 
@@ -198,7 +198,7 @@ final class GateC2Shapes {
       person(s, 5, v(5, 18, 3), v(-3, 15, 9), false, 2.4, SALT, SALTR);
       s.limb(v(-3, 15, 9), v(-1, 10, 15), .8, SALTD);
       s.ring(v(0, 8, 19), v(1, 0, .2), 8, 1.1, 1, 14, SALTR, 0);
-      s.at(-10, 0, -9, 14, .62);
+      s.at(-10 / 16.0, 0, -9 / 16.0, 14, .62);
       person(s, 2, v(8, 24, 4), v(-7, 24, 5), false, 3, SALTR, SALT);
    }
 
@@ -299,7 +299,7 @@ final class GateC2Shapes {
       s.bone("water", "root", v(0, .1, 0));
       for (int i = 0; i < 6; i++) {
          double x = -1 + i * .4, h = Math.sqrt(1.1 - x * x);
-         s.box(x - .2, .1, -h, x + .2, .68 + .02 * (i % 2), h, i % 2 == 0 ? WATER : WATERD);
+         s.box(x - .2, .5, -h, x + .2, .68 + .02 * (i % 2), h, i % 2 == 0 ? WATER : WATERD);
       }
       s.bone("jet", "root", v(0, .66, 0));
       s.shard(v(0, .6, 0), v(0, 1.7, 0), .3, WATER);

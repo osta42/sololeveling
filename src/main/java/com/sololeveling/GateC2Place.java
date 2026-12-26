@@ -442,7 +442,6 @@ final class GateC2Place {
             } else if (d < 7.7 && z < 41 && Double.isNaN(this.ground(x, z))) {
                c.set(x, 9, z, Blocks.SPRUCE_LOG);
                c.set(x, 10, z, Blocks.CHERRY_FENCE);
-               c.set(x, 11, z, Blocks.CHERRY_FENCE);
             }
          }
       }

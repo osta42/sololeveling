@@ -359,7 +359,19 @@ final class GateC2Bodies {
       s.limb(v(13, 23.4, -14), v(13, 23.4, -11.6), 4.4, BRASS);
       s.limb(v(13, 23.4, 3), v(13, 23.4, 27), 2.4, IRON);
       s.bar(v(13, 23.4, 26), v(13, 23.4, 36), v(1, 0, 0), 5.6, 1, EDGE);
+      // it falls from his hand, and lies there
+      s.bone("fallen", "root", v(-20, 9, 12));
+      s.limb(v(-20, 9.6, -14), v(-20, 9.6, 16), 2.2, HAFT);
+      s.limb(v(-30, 9.6, 16), v(-10, 9.6, 16), 9.6, HAFT);
+      for (int d = -1; d <= 1; d += 2) {
+         s.limb(v(-20 + d * 6.6, 9.6, 16), v(-20 + d * 8.6, 9.6, 16), 10.6, IRON);
+      }
       // two spare hands on a frame at his back
+      s.bone("frame", "chest", v(0, 50, -7));
+      for (int x = -6; x <= 6; x += 12) {
+         s.box(x - 1, 42, -8.4, x + 1, 58, -6, HAFT);
+      }
+      s.box(-8, 50, -8.6, 8, 52, -7, HAFT);
       for (int d = -1; d <= 1; d += 2) {
          s.bone("x" + side(d), "chest", v(d * 5, 48, -7));
          s.limb(v(d * 5, 46, -7), v(d * 10, 70, -12), 1.8, HAFT);
@@ -376,9 +388,5 @@ final class GateC2Bodies {
          s.limb(v(hx - d * 2.4, hy - 1, hz), v(hx - d * 4.6, hy + 1.4, hz + 2.6), 1.4, SALT);
          s.limb(v(hx + d * .4, hy + 2, hz + 3), v(hx - d * .2, hy - 3, hz + 13), 1.1, IRON);
       }
-      for (int x = -6; x <= 6; x += 12) {
-         s.box(x - 1, 42, -8.4, x + 1, 58, -6, HAFT);
-      }
-      s.box(-8, 50, -8.6, 8, 52, -7, HAFT);
    }
 }
