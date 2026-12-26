@@ -5,31 +5,12 @@ package com.sololeveling;
  * classes need to be mega buffed", "i want teh classes to all be up to standard"). All of them are a builder's picks; the
  * sums behind them, and the bench they are worked out on, are in docs/CLASSES.md.
  *
- * <p>POWER is {@link Jobs#power}: attack damage times the class's own multiplier. On the bench one point of it is 3.1 damage.
+ * <p>Only the new skills and the gauges: the owner had every stat buff taken out again (2026-12-26: "variety change is good, buit the stat
+ * buffs need to be reverted"). POWER is {@link Jobs#power}, plain attack damage. On the bench one point of it is 3.1 damage.
  */
 public final class ClassNumbers {
    private ClassNumbers() {
    }
-
-   // ---------------------------------------------------------------- blows
-
-   /** What each class makes of a blow, a skill of blows and a Weapon Art. */
-   public static float BLADE_DANCER = 1.5F, BERSERKER = 1.7F, GUARDIAN = 1.0F;
-   /** A Berserker's slow weapons (axes, hammers, maces, great blades) on top of that: x2.1 in all. */
-   public static float HEAVY = 1.235F;
-   /** A Guardian's blows grow by this share of their full health over their attack damage, so Vitality hits too; */
-   public static float WEIGHT = 0.08F;
-
-   /** Blows as they were in 2.76.0, for the measuring run: the skills and gauges alone. */
-   static void plainBlows() {
-      BLADE_DANCER = BERSERKER = GUARDIAN = HEAVY = 1.0F;
-      WEIGHT = 0.0F;
-   }
-
-   /** this much more at most, for someone with a bare hand and all the health in the world. */
-   public static final float WEIGHT_MOST = 2.0F;
-   /** A Berserker's extra damage with no health left. */
-   public static final float BRINK = 0.5F;
 
    // ---------------------------------------------------------------- the gauges, 0 to 100
 
@@ -44,13 +25,13 @@ public final class ClassNumbers {
 
    /** Fury for a blow dealt and for a whole bar of health lost. */
    public static final float FURY_BLOW = 4.0F, FURY_HURT = 300.0F;
-   /** Full Fury: this much more damage, and this share of full health back for each blow. */
-   public static final float FURY_DAMAGE = 0.3F, FURY_HEAL = 0.02F;
+   /** Full Fury: this share of full health back for each blow. */
+   public static final float FURY_HEAL = 0.02F;
 
    /** Flow for a blow dealt and for one slipped or parried. */
    public static final float FLOW_BLOW = 6.0F, FLOW_SLIP = 25.0F;
-   /** Full Flow: this much more damage, and this chance that a creature's blow misses. */
-   public static final float FLOW_DAMAGE = 0.2F, FLOW_MISS = 0.2F;
+   /** Full Flow: this chance that a creature's blow misses. */
+   public static final float FLOW_MISS = 0.2F;
    /** What a slipped blow takes off the dancer's own cooldowns, in ticks. */
    public static final int SLIP_TICKS = 40;
 
@@ -97,9 +78,6 @@ public final class ClassNumbers {
    }
 
    // ---------------------------------------------------------------- Berserker
-
-   /** Blood Oath gives back this share of full health a blow at most. */
-   public static final float OATH_MOST = 0.08F;
 
    public static final double WARPATH_SPEED = 1.1;
    public static final float WARPATH_FURY = 10.0F;

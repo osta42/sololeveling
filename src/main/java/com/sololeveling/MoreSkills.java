@@ -107,9 +107,9 @@ public final class MoreSkills {
       return 6.0 + 0.3 * level;
    }
 
-   /** Ribbon Cut's share of {@link Jobs#power}. */
+   /** Ribbon Cut's share of the main hand's attack damage. */
    public static float ribbonShare(int level) {
-      return 4.5F + 0.35F * level;
+      return 2.5F + 0.15F * level;
    }
 
    public static int mirrorTicks(int level) {
@@ -117,7 +117,7 @@ public final class MoreSkills {
    }
 
    public static float mirrorShare(int level) {
-      return 7.0F + 0.5F * level;
+      return 3.0F + 0.2F * level;
    }
 
    /** Share of current health Blood Oath costs. */
@@ -135,7 +135,7 @@ public final class MoreSkills {
 
    /** Ruinous Blow: heavier by the share of health the hunter is missing. */
    public static float ruinDamage(float attack, int level, float missing) {
-      return attack * (7.0F + 0.4F * level) * (1.0F + 0.5F * Math.clamp(missing, 0.0F, 1.0F));
+      return attack * (5.0F + 0.3F * level) * (1.0F + Math.clamp(missing, 0.0F, 1.0F));
    }
 
    public static final double LANCE_RANGE = 20.0;
@@ -176,9 +176,9 @@ public final class MoreSkills {
       return 200 + 10 * level;
    }
 
-   /** Aegis: a shield of 15% and 1.5% a level of the caster's full health, as an Absorption amplifier (4 health a step). */
+   /** Aegis: a shield of 10% and 1.5% a level of the caster's full health, as an Absorption amplifier (4 health a step). */
    public static int aegisAmplifier(int level, float health) {
-      return Math.max(0, Math.round(health * (0.15F + 0.015F * level) / 4.0F) - 1);
+      return Math.max(0, Math.round(health * (0.10F + 0.015F * level) / 4.0F) - 1);
    }
 
    public static double roarRange(int level) {
@@ -646,7 +646,7 @@ public final class MoreSkills {
       if (end == null) {
          return -1;
       }
-      float damage = attack(player) * ribbonShare(level);
+      float damage = Skills.handDamage(player, InteractionHand.MAIN_HAND) * ribbonShare(level);
       int hit = 0;
       for (LivingEntity target : foes(player, new AABB(a, end).inflate(1.5, 1.5, 1.5))) {
          if (toSegment(middle(target), a.add(0.0, 0.9, 0.0), end.add(0.0, 0.9, 0.0)) <= 1.3 + target.getBbWidth() * 0.5) {
@@ -697,7 +697,7 @@ public final class MoreSkills {
          place(player, behind, (float)(Math.toDegrees(Math.atan2(-to.x, to.z))));
       }
       Skills.IFRAMES.put(player.getUUID(), player.level().getGameTime() + 6L);
-      float damage = attack(player) * mirrorShare(level);
+      float damage = Skills.handDamage(player, InteractionHand.MAIN_HAND) * mirrorShare(level);
       attacker.invulnerableTime = 0;
       Skills.hurt(player, attacker, damage, Skill.MIRRORSTEP);
       Combat.addPosture(attacker, damage * 1.5F, player);
@@ -1140,7 +1140,7 @@ public final class MoreSkills {
       LivingEntity target = event.getEntity();
       boolean melee = event.getSource().getDirectEntity() == player && !Mastery.skillDamage;
       if (melee && oath(player)) {
-         player.heal(Math.min(event.getNewDamage() * OATH_LEECH, player.getMaxHealth() * ClassNumbers.OATH_MOST));
+         player.heal(event.getNewDamage() * OATH_LEECH);
       }
       if (melee && echoing(player)) {
          ECHOES.add(new Echo(player, target, event.getNewDamage() * echoShare(levelOf(ECHO, player)), player.level().getGameTime() + ECHO_DELAY));

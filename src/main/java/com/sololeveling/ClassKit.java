@@ -7,14 +7,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.AABB;
@@ -26,7 +24,7 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 /**
  * What the Guardian, the Berserker and the Blade Dancer share: the gauge each of them fills in a fight (Resolve, Fury,
- * Flow), what it does to their blows, and a few helpers. Numbers: {@link ClassNumbers}. Plan: docs/CLASSES.md.
+ * Flow), and a few helpers. Numbers: {@link ClassNumbers}. Plan: docs/CLASSES.md.
  *
  * <p>The gauge is kept in tenths under "gauge" in the player's data, so the hunter's own client can draw it.
  */
@@ -90,38 +88,6 @@ public final class ClassKit {
    }
 
    // ---------------------------------------------------------------- blows
-
-   /** Slow weapons, a Berserker's own. */
-   static boolean heavy(Player player) {
-      Mastery.Weapon weapon = Mastery.of(player.getMainHandItem());
-      if (weapon == Mastery.Weapon.AXE || weapon == Mastery.Weapon.BLUNT) {
-         return true;
-      }
-      String path = BuiltInRegistries.ITEM.getKey(player.getMainHandItem().getItem()).getPath();
-      return weapon != null && weapon.melee() && (path.contains("greatsword") || path.contains("great_sword") || path.contains("claymore") || path.contains("double_axe"));
-   }
-
-   /** What the hunter's own body and weapon add to the class's multiplier. */
-   static float hand(ServerPlayer player, Jobs.Job job) {
-      return switch (job) {
-         case BERSERKER -> heavy(player) ? ClassNumbers.HEAVY : 1.0F;
-         case GUARDIAN -> weight(player.getMaxHealth(), (float)player.getAttributeValue(Attributes.ATTACK_DAMAGE));
-         default -> 1.0F;
-      };
-   }
-
-   static float weight(float health, float attack) {
-      return 1.0F + Math.min(ClassNumbers.WEIGHT_MOST, ClassNumbers.WEIGHT * health / Math.max(1.0F, attack));
-   }
-
-   /** What Flow, Fury and wounds make of everything the hunter strikes with, skills too. */
-   static float dealt(ServerPlayer player, PlayerData data, Jobs.Job job) {
-      return switch (job) {
-         case BLADE_DANCER -> 1.0F + ClassNumbers.FLOW_DAMAGE * share(data);
-         case BERSERKER -> (1.0F + ClassNumbers.FURY_DAMAGE * share(data)) * (1.0F + ClassNumbers.BRINK * missing(player));
-         default -> 1.0F;
-      };
-   }
 
    static float missing(LivingEntity entity) {
       return 1.0F - Math.clamp(entity.getHealth() / entity.getMaxHealth(), 0.0F, 1.0F);

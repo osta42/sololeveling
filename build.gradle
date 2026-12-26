@@ -63,9 +63,7 @@ neoForge {
             type = 'gameTestServer'
             gameDirectory = project.file('run/classes')
             systemProperty 'sololeveling.selftest', 'true'
-            // -PplainBlows: without the stronger blows, the new skills and gauges alone
-            systemProperty 'sololeveling.classsim', project.file(project.hasProperty('plainBlows') ? 'docs/balance/classes-plain.md' : 'docs/balance/classes.md').absolutePath
-            if (project.hasProperty('plainBlows')) systemProperty 'sololeveling.classsim.plain', 'true'
+            systemProperty 'sololeveling.classsim', project.file('docs/balance/classes.md').absolutePath
             loadedMods = [mods.solo_leveling]
         }
         // dev tool: builds the Spire's eight landscapes (SpireLandscapes) and saves them into src/main/resources as templates

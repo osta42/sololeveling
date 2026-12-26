@@ -47,10 +47,10 @@ public final class Jobs {
       RANGER(0xFF8CE06A, List.of(
          new Stat.Bonus("ranged_weapon:haste", 0.30, Operation.ADD_MULTIPLIED_BASE),
          new Stat.Bonus("minecraft:generic.movement_speed", 0.10, Operation.ADD_MULTIPLIED_BASE))),
-      /** The wall: armour, a quarter more health, and blows with that health's weight behind them. */
+      /** Armour and health. */
       GUARDIAN(0xFFFFD866, List.of(
          new Stat.Bonus("minecraft:generic.armor", 6.0, Operation.ADD_VALUE),
-         new Stat.Bonus("minecraft:generic.max_health", 0.25, Operation.ADD_MULTIPLIED_TOTAL),
+         new Stat.Bonus("minecraft:generic.max_health", 8.0, Operation.ADD_VALUE),
          new Stat.Bonus("minecraft:generic.knockback_resistance", 0.2, Operation.ADD_VALUE)));
 
       public final int color;
@@ -291,19 +291,7 @@ public final class Jobs {
       if (own != style) {
          return holy && job == Job.GUARDIAN ? 1.0F : OFF_STYLE;
       }
-      return switch (job) {
-         case RANGER -> RANGER_BOW;
-         case BLADE_DANCER -> ClassNumbers.BLADE_DANCER;
-         case BERSERKER -> ClassNumbers.BERSERKER;
-         case GUARDIAN -> ClassNumbers.GUARDIAN;
-         default -> 1.0F;
-      };
-   }
-
-   /** What a hunter's job, body and weapon make of a blow by hand. */
-   static float meleeFactor(ServerPlayer player) {
-      Job job = of(Sys.data(player));
-      return styleFactor(job, Style.MELEE, false) * ClassKit.hand(player, job);
+      return job == Job.RANGER ? RANGER_BOW : 1.0F;
    }
 
    /** The style of a blow a hunter landed. */
@@ -348,7 +336,7 @@ public final class Jobs {
       return switch (own) {
          case MAGIC -> StaffPower.of(player);
          case BOW -> bowPower(player);
-         case MELEE -> blade * meleeFactor(player);
+         case MELEE -> blade;
       };
    }
 
@@ -375,15 +363,14 @@ public final class Jobs {
          } else if (style == Style.MAGIC) {
             // a Silent Gear staff knows nothing of Intelligence
             factor *= StaffPower.factor(job, data.rank(Stat.INTELLIGENCE)) * (job == Job.MAGE ? MageNumbers.STAFF_BOLT : 1.0F);
-         } else if (style == Style.MELEE) {
-            factor *= ClassKit.hand(player, job);
          }
          event.setAmount(event.getAmount() * factor);
       } else if (Mage.overchannels(Skills.striking) && Mage.overchannelled(data)) {
          event.setAmount(event.getAmount() * MageNumbers.OVERCHANNEL_DAMAGE);
       }
-      if (source.getDirectEntity() == player) {
-         event.setAmount(event.getAmount() * ClassKit.dealt(player, data, job));
+      if (job == Job.BERSERKER && source.getDirectEntity() == player) {
+         float missing = 1.0F - Math.clamp(player.getHealth() / player.getMaxHealth(), 0.0F, 1.0F);
+         event.setAmount(event.getAmount() * (1.0F + 0.25F * missing));
       }
    }
 

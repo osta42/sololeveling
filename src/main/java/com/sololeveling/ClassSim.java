@@ -92,9 +92,6 @@ final class ClassSim {
          this.fights.add(new Fight("Berserker", Jobs.Job.BERSERKER, -1.0F, foes));
          this.fights.add(new Fight("Guardian", Jobs.Job.GUARDIAN, -1.0F, foes));
       }
-      if (Boolean.getBoolean("sololeveling.classsim.plain")) {
-         ClassNumbers.plainBlows(); // new
-      }
       NeoForge.EVENT_BUS.addListener(LivingDamageEvent.Post.class, this::onDamage);
       NeoForge.EVENT_BUS.addListener(ServerTickEvent.Post.class, this::onTick);
       this.level.getServer().tickRateManager().requestGameToSprint(200_000);

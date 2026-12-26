@@ -696,7 +696,7 @@ public final class Skills {
       burst[2]--;
       burst[3]++;
       // cuts of the blades themselves, so they follow the job as plain blows do
-      float damage = handDamage(player, hand) * tempestShare(level) * Jobs.meleeFactor(player);
+      float damage = handDamage(player, hand) * tempestShare(level) * Jobs.styleFactor(Jobs.of(Sys.data(player)), Jobs.Style.MELEE, false);
       Vec3 dir = flatLook(player);
       int hit = 0;
       for (LivingEntity target : world.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(TEMPEST_REACH, 1.5, TEMPEST_REACH),

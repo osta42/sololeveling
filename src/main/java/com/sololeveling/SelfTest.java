@@ -389,7 +389,7 @@ public final class SelfTest {
       var rage = new net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent(cow,
          new net.neoforged.neoforge.common.damagesource.DamageContainer(level.damageSources().playerAttack(player), 10.0F));
       Jobs.onHit(rage);
-      this.check("Berserker rage at half health (" + rage.getAmount() + ")", Math.abs(rage.getAmount() - 10.0F * ClassNumbers.BERSERKER * 1.25F) < 0.01F);
+      this.check("Berserker rage at half health (" + rage.getAmount() + ")", Math.abs(rage.getAmount() - 11.25F) < 0.01F);
       player.setHealth(player.getMaxHealth());
       cow.discard();
       float manaBefore = Sys.maxMana(data);
@@ -1093,7 +1093,7 @@ public final class SelfTest {
       this.check("too weak to pay: no oath, nothing taken", !Skills.cast(player, Skills.Skill.BLOOD_OATH) && player.getHealth() == 3.0F);
       MoreSkills.reset();
       this.check("Ruinous Blow is heavier the closer to death", MoreSkills.ruinDamage(10.0F, 1, 0.5F) > MoreSkills.ruinDamage(10.0F, 1, 0.0F)
-         && Math.abs(MoreSkills.ruinDamage(10.0F, 1, 0.5F) - 92.5F) < 1.0E-4);
+         && Math.abs(MoreSkills.ruinDamage(10.0F, 1, 0.5F) - 79.5F) < 1.0E-4);
       player.setHealth(player.getMaxHealth());
       reset.get();
       var anvil = cowAt.apply(0.0, 2.5);

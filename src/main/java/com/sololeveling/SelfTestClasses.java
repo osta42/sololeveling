@@ -150,13 +150,11 @@ final class SelfTestClasses {
    }
 
    private void guardian() {
-      this.job(Jobs.Job.NONE);
-      float plain = this.player.getMaxHealth();
       this.job(Jobs.Job.GUARDIAN);
-      this.check.accept("a Guardian has a quarter more health (" + plain + " to " + this.player.getMaxHealth() + ")", near(this.player.getMaxHealth(), plain * 1.25F));
-      this.check.accept("a Guardian's health is behind their blows, up to a limit (" + ClassKit.weight(412.0F, 83.3F) + ")", near(ClassKit.weight(412.0F, 83.3F), 1.396) && ClassKit.weight(5000.0F, 1.0F) == 3.0F);
       Zombie front = this.zombie(0.0, 3.0), beside = this.zombie(2.0, 3.0), behind = this.zombie(0.0, -3.0);
-      this.check.accept("and the swing shows it", near(this.swing(front), 10.0F * ClassKit.hand(this.player, Jobs.Job.GUARDIAN)) && this.swing(front) > 10.0F);
+      ClassKit.feed(this.player, 100.0F);
+      this.check.accept("a Guardian's swing is a plain one, with full Resolve too (owner, 2026-12-26: no stat buffs)", near(this.swing(front), 10.0));
+      ClassKit.set(this.player, 0.0F);
       boolean cast = this.cast(Skill.GATEBREAKER);
       float once = lost(front);
       this.check.accept("Gatebreaker strikes all in front, none behind (" + once + ")", cast && once > 0.0F && lost(beside) > 0.0F && lost(behind) == 0.0F);
@@ -268,10 +266,10 @@ final class SelfTestClasses {
       this.player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_AXE));
       float axe = this.swing(foe);
       this.player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_SWORD));
-      this.check.accept("a Berserker's sword is 1.7 times a sword, an axe 2.1 (" + sword + ", " + axe + ")", near(sword, 17.0) && near(axe, 21.0));
       ClassKit.feed(this.player, 100.0F);
+      this.check.accept("a Berserker's swing is a plain one, sword or axe, with full Fury too (" + sword + ", " + axe + ")", near(sword, 10.0) && near(axe, 10.0) && near(this.swing(foe), 10.0));
       this.player.setHealth(0.001F);
-      this.check.accept("at the brink with full Fury all of it nearly doubles (" + this.swing(foe) + ")", near(this.swing(foe), 17.0 * 1.3 * 1.5));
+      this.check.accept("and up to a quarter more near death, as ever (" + this.swing(foe) + ")", near(this.swing(foe), 12.5));
       this.player.setHealth(10.0F);
       foe.invulnerableTime = 0;
       foe.hurt(this.level.damageSources().playerAttack(this.player), 5.0F);
@@ -326,7 +324,10 @@ final class SelfTestClasses {
    private void dancer() {
       this.job(Jobs.Job.BLADE_DANCER);
       Zombie foe = this.zombie(0.0, 2.0);
-      this.check.accept("a Blade Dancer's blow is half as strong again (" + this.swing(foe) + ")", near(this.swing(foe), 15.0));
+      ClassKit.feed(this.player, 100.0F);
+      this.check.accept("a Blade Dancer's swing is a plain one, with full Flow too (" + this.swing(foe) + ")", near(this.swing(foe), 10.0));
+      this.clear();
+      foe = this.zombie(0.0, 2.0);
       // a slipped blow
       this.data.time("cd.ribbon_cut", this.now() + 100L);
       BladeDancer.slipped(this.player);
@@ -349,7 +350,6 @@ final class SelfTestClasses {
          missed += blow.isCanceled() ? 1 : 0;
       }
       this.check.accept("at full Flow about one blow in five misses (" + missed + " of 1000)", missed > 140 && missed < 260);
-      this.check.accept("and every blow is a fifth stronger", near(this.swing(foe), 18.0));
 
       // Slipstream
       this.clear();
