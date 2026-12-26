@@ -12,7 +12,7 @@ import java.util.List;
 /** What is carved on the steppe and is nobody: the storm with the herd in it, the herd on a road, its prints, bells, wagons, rods. The bodies are in {@link GateC4Bodies}. */
 final class GateC4Shapes {
    static final Mat PRINT = mat(Sculpt.GLOW, 2.4, 0, 0xb45cff, 0xa24cf4), PRINTW = mat(Sculpt.GLOW, 3, 0, 0xf2e4ff), GOLD = mat(Sculpt.GLOW, 2.2, 0, 0xffc860, 0xf4b84c), GOLDW = mat(Sculpt.GLOW, 2.8, 0, 0xfff0c8), RAG = mat(Sculpt.CLOTH, .03, 0, 0x3f6f9c, 0x35608a, 0x4b7dab), RAGR = mat(Sculpt.CLOTH, .03, 0, 0xa8402e, 0x943624, 0xba4e3a), RAGW = mat(Sculpt.CLOTH, .03, 0, 0xd8ccb0, 0xc8bca0),
-      WOOD = mat(Sculpt.PLANK, 0, .1, 0x7a5c3a, 0x6c5032, 0x886842), WOODD = mat(Sculpt.PLANK, 0, .1, 0x4e3a28, 0x443222, 0x5a4430), TARP = mat(Sculpt.CLOTH, 0, .05, 0xcabfa4, 0xbab096, 0xd8ceb4), DUSTY = mat(Sculpt.CLOTH, .04, 0, 0x9a8058, 0x8c734e, 0xa88e64), LAMP = mat(Sculpt.GLOW, 3.4, 0, 0xffc060);
+      WOOD = mat(Sculpt.PLANK, 0, .1, 0x7a5c3a, 0x6c5032, 0x886842), WOODD = mat(Sculpt.PLANK, 0, .1, 0x4e3a28, 0x443222, 0x5a4430), TARP = mat(Sculpt.CLOTH, 0, .05, 0xcabfa4, 0xbab096, 0xd8ceb4), LAMP = mat(Sculpt.GLOW, 3.4, 0, 0xffc060);
    /** Beasts in one lot of the herd, in the ring about the steppe; steps in a row of prints, and how long the row is. */
    static final int LOT = 7, RING = 26, STEPS = 54;
    static final double ROW = 113;
@@ -101,11 +101,6 @@ final class GateC4Shapes {
       for (int i = 0; i < LOT; i++) {
          s.at(at[i][0], 0, at[i][1], 0, 1.16 + .24 * hash(i, 1, 34));
          GateC4Bodies.beast(s, "" + i, 500 + i * 9);
-      }
-      s.blocksAt(0, 0, 0, 0);
-      for (int i = 0; i < 6; i++) {
-         s.bone("dust" + i, "root", v((i % 3 - 1) * 1.9, .4, -3 - i * 3.4));
-         lump(s, (i % 3 - 1) * 1.9, .5, -3 - i * 3.4, .6 + .4 * hash(i, 2, 34), 60 + i, DUSTY);
       }
       s.at(0, 0, 0, 0, 1);
    }

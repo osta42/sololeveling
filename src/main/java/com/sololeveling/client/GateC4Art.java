@@ -428,14 +428,6 @@ final class GateC4Art extends FloorArt {
          gallop(p, "" + i, beat, 1);
          p.move("trunk" + i, 0.22F * sin(age * 0.09F + i * 1.7F), 0.24F * Math.abs(sin(beat * TURN)), 0.5F * sin(age * 0.06F + i * 2.1F));
       }
-      for (int i = 0; i < 6; i++) {
-         float k = (age * 0.09F + i * 0.31F) % 1, g = 0.6F + 1.5F * k;
-         if (up > 0.5F || far < 6) {
-            p.hide("dust" + i);
-         } else {
-            p.move("dust" + i, 0, 1.1F * k, -3.4F * k).size("dust" + i, g, g * (1 - 0.6F * k), g);
-         }
-      }
       if (state == 2) {
          float gone = 1 - ramp(since, 92, 117);
          if (gone < 1) {
