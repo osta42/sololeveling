@@ -72,6 +72,13 @@ public final class GateS1Brazhal extends GateLord {
       return 7.0;
    }
 
+   /** While he is open he does not kick whoever stands behind him: that is where they should be. */
+   @Override
+   protected boolean kicks() {
+      int act = this.act();
+      return super.kicks() && !this.flag(HOT) && act != CRUSHED && act != FETCH && act != REBOUND && act != STRIDE && act != TURN;
+   }
+
    @Override
    protected int turns() {
       return this.phase() >= 3 ? 100 : 50;
