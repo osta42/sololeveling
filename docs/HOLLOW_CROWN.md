@@ -788,3 +788,14 @@ These were filled in by Claude where the owner's answers left a gap or pulled tw
 - Checked 2026-12-16: Hollow Crown's build limit (y 736) holds with Tectonic 3.0.28 loaded, and Tectonic's terrain still stops at y 320.
 - The mountains are far taller than normal terrain, so chunks in the range will be heavier to store and draw. To be measured.
 - Distant Horizons 3.4.1 checked on 2026-12-16: it draws the range to y 500 and shows the whole crown from the palace, but only with its `generatorPlan` set to `CHUNKS_ONLY`; its default first pass shows the seed's land inside the region. Details in HANDOFF.md.
+
+## The lift and the party (2026-12-25, Solo Leveling 2.75.0)
+The owner: "thre party leader will say yes and then the others ready up and everyone is taken to the elvator and then to the next floor".
+
+- After a clear only the party's leader is asked whether to go on. If the leader is not on that floor, the first of the party there is asked. The others read who decides.
+- On a yes the whole party gets a ready check (30 seconds). When all are ready, everyone is put into the car, wherever they were, and rides down together. The floor stays open meanwhile.
+- One no, or no answer, stops it, and the leader is asked again.
+- The first ride from the basement works the same way: only the leader starts it, and everyone who is ready is put into the car.
+- A party member who comes to a floor by a command counts as on it: experience, chest and ride.
+- Builder's choices: a yes also brings a hunter in from outside Kingswake (the rule that a summon does not is unchanged); a fallen, watching or gate-bound hunter is left behind and the party is told; hunters without a party choose for themselves as before.
+- Whoever is left in the floors' space when a floor closes goes back to the hall instead of falling.

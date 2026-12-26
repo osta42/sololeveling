@@ -128,6 +128,8 @@ public final class Floors {
       boolean fell;
       int state = FIGHT;
       long until;
+      /** Everyone is being sent back: nobody is asked any more. */
+      boolean closing;
 
       Instance(int floor, Pocket.Slot slot) {
          this.floor = floor;
@@ -659,19 +661,121 @@ public final class Floors {
          }
          return;
       }
+      ServerPlayer head = Party.lookup.apply(group.leader);
+      if (head != null && head != player && !head.hasDisconnected()) {
+         // the leader chooses for the party (owner, 2026-12-25)
+         player.sendSystemMessage(Component.translatable(Party.Result.NOT_LEADER.key()));
+         return;
+      }
       Party.readyCheck(player, Party.FLOOR, floor, 0, () -> {
-         if (car) {
-            // whoever stands in the car when its gate shuts goes along
-            Ride.call(server, player, floor);
+         if (car && !Ride.free()) {
+            Ride.call(server, player, floor); // says that it is on its way
             return;
          }
-         Spire.State now = Spire.state(server.overworld());
          for (ServerPlayer member : Party.online(group)) {
-            if (member == player || now.complete() && inHall(member, now) && member.isAlive() && !member.isSpectator()) {
+            if (!canCome(member)) {
+               leftBehind(group, member);
+               continue;
+            }
+            leave(member);
+            if (!car) {
                start(member, floor);
+            } else if (!Ride.aboard(member)) {
+               member.stopRiding();
+               move(member, server.overworld(), 0.5, hallY(Spire.state(server.overworld())), 1.5, 180.0F);
             }
          }
+         if (car) {
+            Ride.call(server, player, floor);
+         }
       });
+   }
+
+   /** Whether a party member who said yes can be taken along from where they are. */
+   private static boolean canCome(ServerPlayer member) {
+      return member.isAlive() && !member.isSpectator() && !Party.spectating(member) && !SealedGates.inside(member);
+   }
+
+   private static void leftBehind(Party.Group group, ServerPlayer member) {
+      for (ServerPlayer other : Party.online(group)) {
+         other.sendSystemMessage(Component.translatable("spire.solo_leveling.party.left", member.getDisplayName()).withColor(0xFFD866));
+      }
+   }
+
+   /** Counts a hunter among those on a floor, without moving them. */
+   private static void admit(Instance instance, ServerPlayer player) {
+      instance.hunters.put(player.getUUID(), player);
+      IN.put(player.getUUID(), instance.floor);
+   }
+
+   /**
+    * Who answers "go on?" for this hunter: their party's leader if they are on the floor, else the first of the party
+    * there; a hunter without a party answers alone.
+    */
+   private static ServerPlayer decider(Instance instance, ServerPlayer player) {
+      Party.Group group = Party.of(player);
+      if (group == null) {
+         return player;
+      }
+      ServerPlayer leader = instance.hunters.get(group.leader);
+      if (leader != null) {
+         return leader;
+      }
+      for (ServerPlayer hunter : instance.hunters.values()) {
+         if (Party.of(hunter) == group) {
+            return hunter;
+         }
+      }
+      return player;
+   }
+
+   /** Asks everyone who has a say, and is not being asked already, whether to go on. */
+   private static void ask(Instance instance, long now) {
+      int floor = instance.floor;
+      if (instance.state != CLEARED || instance.closing || floor >= FLOORS || INSTANCES.get(floor) != instance) {
+         return;
+      }
+      if (instance.until - now < 60L) {
+         return; // the floor is about to close
+      }
+      int rest = (int)(instance.until - 20L - now), next = floor + 1;
+      for (ServerPlayer player : List.copyOf(instance.hunters.values())) {
+         Party.Group group = Party.of(player);
+         if (ASKED.containsKey(player.getUUID()) || Ride.travelling(player) || decider(instance, player) != player || group != null && group.check != null) {
+            continue;
+         }
+         ASKED.put(player.getUUID(), Party.prompt(player, Party.PROMPT_FLOOR, Party.FLOOR, next, 0, rest, Integer.toString(next), (asked, yes) -> answer(asked, floor, yes)));
+      }
+   }
+
+   /** The whole party is ready: all of it goes into the car on this floor, wherever they were, and down. */
+   private static void together(ServerPlayer leader, int floor) {
+      Instance instance = INSTANCES.get(floor);
+      Party.Group group = Party.of(leader);
+      ServerLevel level = Pocket.level(leader.getServer());
+      if (instance == null || instance.state != CLEARED || floor(leader) != floor || group == null || level == null) {
+         return;
+      }
+      BlockPos entry = instance.slot.entry();
+      List<ServerPlayer> going = new ArrayList<>();
+      for (ServerPlayer member : Party.online(group)) {
+         if (floor(member) != floor) {
+            if (!canCome(member)) {
+               leftBehind(group, member);
+               continue;
+            }
+            leave(member);
+            member.stopRiding();
+            admit(instance, member);
+            move(member, level, entry.getX() + 0.5, entry.getY(), entry.getZ() + 0.5, 180.0F);
+         }
+         going.add(member);
+      }
+      for (ServerPlayer member : going) {
+         if (!Ride.deeper(member, floor + 1)) {
+            onward(member, floor + 1);
+         }
+      }
    }
 
    // ---------------------------------------------------------------- coming out
@@ -712,6 +816,9 @@ public final class Floors {
             // the last hunter standing has gone: the floor is lost for those who were watching
             fail(instance, player.getServer());
          }
+      } else if (Pocket.level(player.getServer()) != null) {
+         // the one who had the say may have gone: the next of the party is asked
+         ask(instance, Pocket.level(player.getServer()).getGameTime());
       }
    }
 
@@ -963,11 +1070,11 @@ public final class Floors {
                // the ending: a plain message in the System's box
                PacketDistributor.sendToPlayer(player, new Net.SystemMessage(Net.SystemMessage.SPIRE_DONE, FLOORS, 0));
             }
-         } else {
-            int next = floor + 1;
-            ASKED.put(player.getUUID(), Party.prompt(player, Party.PROMPT_FLOOR, Party.FLOOR, next, 0, rest, Integer.toString(next), (asked, yes) -> answer(asked, floor, yes)));
+         } else if (decider(instance, player) != player) {
+            player.sendSystemMessage(Component.translatable("spire.solo_leveling.party.wait", decider(instance, player).getDisplayName()).withColor(0x9FD8FF));
          }
       }
+      ask(instance, level.getGameTime());
       BlockPos centre = instance.slot.centre();
       level.sendParticles(ParticleTypes.END_ROD, centre.getX() + 0.5, centre.getY() + 1.5, centre.getZ() + 0.5, 50, 0.6, 1.2, 0.6, 0.08);
       if (floor >= FLOORS && worldFirst) {
@@ -985,6 +1092,26 @@ public final class Floors {
    private static void answer(ServerPlayer player, int floor, boolean yes) {
       Instance instance = INSTANCES.get(floor);
       if (instance == null || instance.state != CLEARED || floor(player) != floor) {
+         return;
+      }
+      ASKED.remove(player.getUUID());
+      Party.Group group = Party.of(player);
+      if (yes && group != null && Party.online(group).size() > 1) {
+         Runnable again = () -> {
+            ServerLevel level = Pocket.level(player.getServer());
+            if (level != null) {
+               ask(instance, level.getGameTime());
+            }
+         };
+         // the floor stays open while the party answers and the car goes down
+         ServerLevel pocket = Pocket.level(player.getServer());
+         if (pocket != null) {
+            instance.until = Math.max(instance.until, pocket.getGameTime() + Party.READY_TICKS + 400L);
+            publish(instance);
+         }
+         if (!Party.readyCheck(player, Party.FLOOR, floor + 1, 0, () -> together(player, floor), again)) {
+            player.getServer().execute(again);
+         }
          return;
       }
       if (yes && Ride.deeper(player, floor + 1)) {
@@ -1027,8 +1154,20 @@ public final class Floors {
       if (INSTANCES.get(instance.floor) != instance) {
          return;
       }
+      if (!instance.closing) {
+         // a party member who came by a command or a teleport is on the floor like everyone else
+         for (ServerPlayer player : List.copyOf(level.players())) {
+            if (!IN.containsKey(player.getUUID()) && player.isAlive() && !player.isSpectator() && box.isInside(player.blockPosition())
+               && instance.hunters.values().stream().anyMatch(hunter -> Party.sameParty(hunter, player))) {
+               admit(instance, player);
+               player.sendSystemMessage(Component.translatable("spire.solo_leveling.enter", instance.floor).withColor(0xAA55FF));
+               publish(instance);
+            }
+         }
+      }
       if (instance.state == CLEARED) {
          if (level.getGameTime() >= instance.until) {
+            instance.closing = true;
             for (ServerPlayer player : instance.everyone()) {
                eject(player, "hall");
             }
@@ -1208,8 +1347,27 @@ public final class Floors {
             }
          }
       }
+      if (server.getTickCount() % 20 == 0) {
+         strays(server);
+      }
       if (server.getTickCount() % 100 == 0 && !EMPTY.isEmpty()) {
          wipeEmpty(server, false);
+      }
+   }
+
+   /** Whoever is left in the pocket space with no floor being fought or rested on round them goes back to the hall, before the void has them. */
+   private static void strays(MinecraftServer server) {
+      ServerLevel level = Pocket.level(server);
+      if (level == null) {
+         return;
+      }
+      for (ServerPlayer player : List.copyOf(level.players())) {
+         if (player instanceof net.neoforged.neoforge.common.util.FakePlayer || player.isCreative() || player.isSpectator() || !player.isAlive()
+            || IN.containsKey(player.getUUID()) || INSTANCES.containsKey(Pocket.floorAt(level, player.getBlockX())) && player.getY() > level.getMinBuildHeight()) {
+            continue;
+         }
+         player.removeEffect(net.minecraft.world.effect.MobEffects.LEVITATION);
+         toHall(player);
       }
    }
 

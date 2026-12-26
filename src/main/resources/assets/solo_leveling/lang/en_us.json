@@ -309,6 +309,8 @@
   "command.solo_leveling.reward": "%s earned %s XP",
   "command.solo_leveling.spire": "The Spire has been raised at 0, 0.",
   "command.solo_leveling.spire.stands": "The Spire already stands",
+  "spire.solo_leveling.party.wait": "[System] %s decides when your party goes on.",
+  "spire.solo_leveling.party.left": "[System] %s can't come along right now.",
   "ride.solo_leveling.closing": "The gate is closing. Down to floor %s.",
   "ride.solo_leveling.busy": "The lift is on its way.",
   "spire.solo_leveling.enter": "[System] The lift stands ready. Floor %s awaits.",

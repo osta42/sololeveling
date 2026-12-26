@@ -2,6 +2,10 @@
 
 Newest entry first. One entry per clean-up or milestone: what was true on GitHub at that moment. The running state is in HANDOFF.md; this file is the history.
 
+## 2026-12-25: the party lift (Solo Leveling 2.75.0), and why the mobs feel soft
+Owner: "elevator not tping people in party", then "thre party leader will say yes and then the others ready up and everyone is taken to the elvator and then to the next floor". Built, compiled, not installed, not run. The cause: only the hunter who pressed yes rode, and whoever came by /tp counted for nothing. bete was left on floor 10 when it closed and fell into the void.
+Owner, the same evening: mobs and bosses hit too softly, push too little, areas feel off, the boss follows one player. Causes and the plan: `docs/MOB-OVERHAUL.md`. Nothing of it is built.
+
 ## 2026-12-25: no fall damage after a double jump (Solo Leveling 2.73.0)
 Owner: "remove the fall damage from double jumps too". The landing after an air step, or after the jump of the Air Jump enchantment, costs no fall damage from any height, until the hunter touches ground, water or a ladder. The Dragonlord set keeps its own rule (none up to 16 blocks). Built, not installed, not run in a game.
 

@@ -57,6 +57,11 @@ public final class Ride {
       return new ArrayList<>(overworld.getPlayers(Ride::aboard));
    }
 
+   /** Whether the car stands still and may be called. */
+   static boolean free() {
+      return state == IDLE;
+   }
+
    /** Rings the bell for a floor. False if the car is already on its way. */
    static boolean call(MinecraftServer server, ServerPlayer asker, int to) {
       if (state != IDLE) {
@@ -157,7 +162,7 @@ public final class Ride {
 
    private static final List<Trip> TRIPS = new ArrayList<>();
 
-   private static boolean travelling(ServerPlayer player) {
+   static boolean travelling(ServerPlayer player) {
       return TRIPS.stream().anyMatch(trip -> trip.player == player);
    }
 

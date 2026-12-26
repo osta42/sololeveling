@@ -220,3 +220,7 @@ The owner: "I think that the descent and citadel for the timing being can be cal
 Waits on the owner's word: the install. For later, not in this update: half pay for replayed floors, a name for the descent, floor 14's missing hint, floors 9 and 14 dark with shaders (O5).
 
 **Order (changed by the owner, 2026-12-24: "Yes, test the newest"):** the rest of the 2.56.0 queue is skipped; this branch is in `claude/floor-plans` and gets one round, T15 to T20; the owner says yes; one install with a backup, both mods and `pack/config` together.
+
+**Owner's three main issues (2026-12-25):**
+- [ ] **O17. The lift takes the whole party.** Built as 2.75.0, `docs/HOLLOW_CROWN.md`, "The lift and the party". Not installed, not played.
+- [ ] **O18. Harder and more varied mobs, better movement, throwing, targets for the whole party.** Plan in `docs/MOB-OVERHAUL.md`; waits for the owner's word before anything is built.

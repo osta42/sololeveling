@@ -110,6 +110,9 @@ public final class Party {
       final int a;
       final int b;
       final Runnable go;
+      /** Runs instead of {@link #go} when somebody says no or does not answer. */
+      Runnable refused = () -> {
+      };
       final Map<UUID, Integer> answers = new LinkedHashMap<>();
       final List<Integer> prompts = new ArrayList<>();
 
@@ -382,6 +385,12 @@ public final class Party {
     * a hunter alone (no party, or nobody else here) goes at once. Returns false only when a check is already running.
     */
    public static boolean readyCheck(ServerPlayer starter, int purpose, int a, int b, Runnable go) {
+      return readyCheck(starter, purpose, a, b, go, () -> {
+      });
+   }
+
+   /** As above; {@code refused} runs if somebody says no or lets the time run out. */
+   public static boolean readyCheck(ServerPlayer starter, int purpose, int a, int b, Runnable go, Runnable refused) {
       Group group = of(starter);
       List<ServerPlayer> others = new ArrayList<>();
       if (group != null) {
@@ -400,6 +409,7 @@ public final class Party {
          return false;
       }
       Check check = new Check(purpose, a, b, go);
+      check.refused = refused;
       group.check = check;
       check.answers.put(starter.getUUID(), YES);
       String who = starter.getGameProfile().getName();
@@ -436,6 +446,7 @@ public final class Party {
          endCheck(group);
          tell(group, Component.translatable("party.solo_leveling.ready.no", group.names.getOrDefault(refused, "?")));
          push(group);
+         check.refused.run();
       } else if (!waiting) {
          endCheck(group);
          tell(group, Component.translatable("party.solo_leveling.ready.yes"));
