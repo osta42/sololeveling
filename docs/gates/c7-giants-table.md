@@ -1,5 +1,5 @@
 # Gate c7: The Giant's Table
-Rank C. Two tables pushed together, 97 x 118 blocks, a candle 50 high. Lord: **Crumb, the Rat King**. Planned 2026-12-26. Drawing: [c7-giants-table.svg](c7-giants-table.svg) ([picture](c7-giants-table.png)). Look: `docs/shots/gates/worlds/c7-giants-table.png`. Everything here is Claude's default, for the owner to change (section 14).
+Rank C. Two tables pushed together, 97 x 118 blocks, a candle 50 high. Lord: **Crumb, the Rat King**. Planned and built 2026-12-26; section 15 says where the building differs from the plan. Drawing: [c7-giants-table.svg](c7-giants-table.svg) ([picture](c7-giants-table.png)). Look: `docs/shots/gates/worlds/c7-giants-table.png`. Everything here is Claude's default, for the owner to change (section 14).
 
 **How to read the numbers.** Places are (x, z) from the middle, or (x, y, z): x east, z south, y 0 is where feet stand on the cloth. 20 ticks are one second. Health "1.0" is an ordinary monster of the gate's level. Power is the share given to `power(...)`.
 
@@ -244,3 +244,25 @@ Background: small feet, now here, now there (every 5 to 9 seconds, at the edge o
 8. Warnings are plum, not yellow or orange: those would be lost in the candle light.
 9. What is defended in a hold is a slice of cake.
 10. No guest and no side way, as the rank has none; the board or the cake that is not on the way can be visited, but nobody waits there.
+
+## 15. As built: what differs from the plan above
+Where this section and an earlier one disagree, this one is right.
+
+- **Places.** The candle stands at z -54 and the far table goes to z -63. The board is z 9 to 39, the slices stand at z 36, 29, 22 and 15 and are 2 thick, their doors begin at x 19, 26, 19 and 26. The cheese is at (35, 48), the little table in it at (32, 47); salt and pepper at z 47 and 49; the tilting spoon at z -36. About 77,000 blocks of 120,000.
+- **Groups.** Everybody stands on open ground: a few places moved by some blocks, and in arrangement 1 those of the bread stand in the rooms at x 21 to 28.
+- **Every creature opens after a parry** of its own attack, for 30 to 60 ticks. The Straw's peas can be parried as anything thrown, but do not open it.
+- **The Corkscrew's Bottle** can be stopped by nothing; it lands where the hunter stood when it leapt (tick 6), not where they are.
+- **The Lord's turn** takes 70 ticks, not 50, since he has to reach the candle. In a hold he stays by the plate. His court runs off as two Nibblers for one hunter, not five.
+- **Fork:** the second thrust comes 14 after the first, as planned, but only the second opens him.
+- **Three bites** is also used now and then in phase 3.
+- **Sugar lumps cannot be parried.** They land on rings, and a ring in the base cannot be parried. Dodge them, or strike the spoon.
+- **Cold tallow is no cover.** The gobs lie flat and vanish; a carved thing in the base has no body.
+- **Tallow** is only used on the dish or, by the run, at the candle; not in a hold.
+- **The tilting spoon** has a red bow on its raised end, so that one sees where to strike. The bow is its own shape (`grip`), as is a lump of sugar (`lump`), and the red gate's flame (`redflame`).
+- **Hunt:** if nobody crosses, the Lord comes over by the base's own rule. At the turn he goes home to the dish.
+- **At the seal** the first breath comes after 300 ticks, later ones after 360.
+- **The rattle** repeats every 13 seconds until somebody comes to the cover.
+- **Sleeping creatures cannot be struck** (the base): a group wakes when a hunter is within 13, not by an arrow.
+- **The bread** in arrangement 0: the fallen slices lie shingled on the board. Sugar is snow and smooth quartz, bread is the inside of a mushroom block.
+- **In the dark**: his two eyes are a bone of their own (`stare`).
+- **The ending:** the small eyes at the edge of the light are drawn by the hall; the window's light comes from second 11.8. All that still lives is gone as the ending begins.

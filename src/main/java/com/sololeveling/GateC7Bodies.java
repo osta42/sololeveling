@@ -553,6 +553,11 @@ final class GateC7Bodies {
       for (int d = -1; d <= 1; d += 2) {
          s.box(d * 4.7 - .75, 47.95, 9.6, d * 4.7 + .75, 49.45, 10.7, EYER);
       }
+      // what is seen of him when he is not there
+      s.bone("stare", "root", v(0, 22, 20));
+      for (int d = -1; d <= 1; d += 2) {
+         s.box(d * 4.7 - 1, 21, 19, d * 4.7 + 1, 23.2, 20.2, EYER);
+      }
       // the crown: somebody's ring
       s.bone("crown", "head", v(0, 52.4, 2));
       double[] c = v(0, 53.4, 2), n = norm(v(.12, 1, .16));

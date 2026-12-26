@@ -115,11 +115,11 @@ public final class GateC7 extends GatePlan {
 
    @Override
    public List<View> views() {
-      return List.of(new View("cup", 0, 0, 48, 180, -6), new View("table", 0, 0, 36, 180, -10), new View("cake", -8, 0, 33, 122, -8), new View("icing", -27, 10, 33, 185, 4), new View("bread", 7, 0, 27, 250, -4),
-         new View("rooms", 21, 2, 38, 192, -2), new View("crack", -40, 0, 7, 212, 2), new View("dish", 0, 0, -10, 180, -22), new View("behind", 7, 0, -45, 10, 0), new View("glass", 22, 0, -30, 230, -14),
+      return List.of(new View("cup", 0, 0, 48, 180, -6), new View("table", 0, 0, 36, 180, -10), new View("cake", -7, 0, 29, 122, -10), new View("icing", -22, 10, 20, 112, -4), new View("bread", 13, 0, 24, 268, -8),
+         new View("rooms", 22, 2, 34, 205, -4), new View("crack", -40, 0, 7, 212, 2), new View("dish", 0, 0, -10, 180, -22), new View("behind", 7, 0, -45, 10, 0), new View("glass", 22, 0, -30, 230, -14),
          new View("guest", 33, 0, 50, 165, 8), new View("above", 0, 60, 60, 180, 48),
-         new View("nip", 0, 0, 16, 180, 6, 8, "nibbler", GateC7Folk.Nibbler.NIP), new View("pin", 0, 0, 16, 180, 0, 11, "thimble", GateC7Folk.Thimble.PIN), new View("button", 0, 0, 16, 180, 0, 11, "thimble", GateC7Folk.Thimble.BUTTON),
-         new View("podful", 0, 0, 16, 180, 0, 18, "straw", GateC7Folk.Straw.PODFUL), new View("bite", 0, 0, 16, 180, 0, 8, "underling", GateC7Folk.Underling.BITE), new View("drill", 0, 0, 16, 180, -4, 16, "corkscrew", GateC7Folk.Corkscrew.DRILL),
+         new View("nip", 13, 0, -10, 200, 6, 8, "nibbler", GateC7Folk.Nibbler.NIP), new View("pin", 13, 0, -10, 200, 0, 11, "thimble", GateC7Folk.Thimble.PIN), new View("button", 13, 0, -10, 200, 0, 11, "thimble", GateC7Folk.Thimble.BUTTON),
+         new View("podful", 13, 0, -10, 200, 0, 18, "straw", GateC7Folk.Straw.PODFUL), new View("bite", 13, 0, -10, 200, 0, 8, "underling", GateC7Folk.Underling.BITE), new View("drill", 13, 0, -10, 200, -4, 16, "corkscrew", GateC7Folk.Corkscrew.DRILL),
          new View("fork", 0, 0, -8, 180, -8, 14, "crumb", GateC7Crumb.FORK), new View("knot", 0, 0, -8, 180, -6, 20, "crumb", GateC7Crumb.KNOT), new View("tallow", 0, 0, -8, 180, -10, 12, "crumb", GateC7Crumb.TALLOW));
    }
 
@@ -439,7 +439,7 @@ public final class GateC7 extends GatePlan {
          nibblers(stage, 2, at(-26, 10, 17), at(-24, 10, 28));
          some(stage, 2, THIMBLE.get(), 270, at(-28, 10, 19), at(-28, 10, 25));
          some(stage, 2, STRAW.get(), 270, at(-34, 10, 14), at(-33, 10, 29));
-         some(stage, 2, UNDERLING.get(), 270, at(-35, 10, 21));
+         some(stage, 2, UNDERLING.get(), 270, at(-32, 10, 22));
          elites(stage, 2, -30, 10, 13, 300, 5, 1);
       } else {
          nibblers(stage, 1, at(-6, 0, 12), at(-5, 0, 32), at(6, 0, 28), at(9, 0, 16));
@@ -448,7 +448,7 @@ public final class GateC7 extends GatePlan {
          some(stage, 1, UNDERLING.get(), 0, at(10, 0, 24));
          nibblers(stage, 2, at(21, 2, 33), at(27, 2, 33));
          some(stage, 2, THIMBLE.get(), 0, at(26, 2, 26));
-         some(stage, 2, STRAW.get(), 0, at(23, 2, 12), at(28, 2, 12));
+         some(stage, 2, STRAW.get(), 0, at(27, 2, 12), at(29, 2, 11));
          some(stage, 2, UNDERLING.get(), 0, at(15, 0, 21));
          elites(stage, 2, 23, 2, 19, 0, 5, 0);
       }
@@ -462,7 +462,7 @@ public final class GateC7 extends GatePlan {
       Table t = of(stage);
       int g = stage.waveGroup();
       boolean up = stage.arrangement == 0;
-      double ax = up ? -12 : 14, az = up ? 34 : 33, bx = up ? -8 : 10, bz = 7, s = up ? 1 : -1;
+      double ax = up ? -12 : 14, az = up ? 32 : 33, bx = up ? -8 : 10, bz = 7, s = up ? 1 : -1;
       float yaw = up ? 270 : 90;
       switch (wave) {
          case 1 -> {

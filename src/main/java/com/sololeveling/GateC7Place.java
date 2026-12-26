@@ -463,14 +463,14 @@ final class GateC7Place {
             }
          }
       } else {
-         // the slices have toppled one over another, off the board's south edge
+         // the slices have toppled one over another: each leans on the one before it
          for (int i = 0; i < 3; i++) {
             int z0 = 34 - i * 6;
             for (int k = 0; k <= 9; k++) {
                for (int x = -6; x <= 6; x++) {
                   double w = 6.4 * Math.sqrt(Math.max(0, 1 - Math.pow((k - 4.5) / 6.4, 4)));
                   if (Math.abs(x) <= w) {
-                     int y = 2 + i, z = z0 - k + 3;
+                     int y = i > 0 && k < 4 ? 3 : 2, z = z0 - k + 3;
                      if (z > BZ0 + 2 && z < BZ1 - 1) {
                         c.set(25 + x, y, z, Math.abs(x) > w - 1.2 || k == 0 || k == 9 ? Blocks.BROWN_MUSHROOM_BLOCK.defaultBlockState() : crumbs(25 + x, y, z));
                      }
@@ -483,7 +483,7 @@ final class GateC7Place {
 
    private static BlockState crumbs(int x, int y, int z) {
       double h = chance(x, y, z);
-      return h > 0.93 ? Blocks.CUT_SANDSTONE.defaultBlockState() : CRUMB;
+      return h > 0.96 ? Blocks.BROWN_MUSHROOM_BLOCK.defaultBlockState() : CRUMB;
    }
 
    private static void crumb(FloorCanvas c, int x, int y, int z, int high) {
@@ -578,7 +578,7 @@ final class GateC7Place {
       }
       // sugar: cover, and steps
       int[][] sugar = arr == 0 ? new int[][] {{-10, 14, 3}, {8, 22, 3}, {-11, 27, 3}, {6, 11, 3}, {12, 28, 4}, {11, 32, 3}}
-         : new int[][] {{-10, 20, 3}, {8, 11, 3}, {-11, 31, 4}, {11, 34, 3}, {-3, 9, 3}};
+         : new int[][] {{-10, 20, 3}, {8, 11, 3}, {-11, 31, 4}, {9, 36, 3}, {-3, 9, 3}};
       for (int[] s : sugar) {
          sugar(c, s[0], 0, s[1], s[2]);
       }
@@ -588,7 +588,7 @@ final class GateC7Place {
       sugar(c, arr == 0 ? 29 : -29, 0, -45, 3);
       sugar(c, arr == 0 ? 27 : -27, 4, -42, 3);
       // peas that rolled
-      int[][] peas = {{-3, 13}, {12, 16}, {-13, 36}, {14, 6}, {-8, 6}, {24, -14}, {-23, -19}, {41, -30}, {-42, -28}, {-20, -46}, {21, -50}};
+      int[][] peas = {{13, 45}, {12, 16}, {-13, 36}, {14, 6}, {-18, 6}, {24, -14}, {-23, -19}, {41, -30}, {-42, -28}, {-20, -46}, {21, -50}};
       for (int[] p : peas) {
          pearl(c, p[0], 0, p[1], Blocks.LIME_CONCRETE, Blocks.LIME_TERRACOTTA);
       }
@@ -652,7 +652,7 @@ final class GateC7Place {
                if (edges == 3 && chance(x0 + x, y0 + y, z0 + z) > 0.5) {
                   continue;
                }
-               c.set(x0 + x, y0 + y, z0 + z, chance(x0 + x, y0 + y, z0 + z) > 0.8 ? Blocks.QUARTZ_BLOCK : Blocks.CALCITE);
+               c.set(x0 + x, y0 + y, z0 + z, chance(x0 + x, y0 + y, z0 + z) > 0.85 ? Blocks.SMOOTH_QUARTZ : Blocks.SNOW_BLOCK);
             }
          }
       }

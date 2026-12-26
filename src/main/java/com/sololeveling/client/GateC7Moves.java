@@ -465,7 +465,7 @@ final class GateC7Moves {
       p.turn("legL", 38 * leg - legs - lean * 0.45F, 0, 0).turn("legR", -38 * leg - legs * 0.6F - lean * 0.45F, 0, 0);
       p.turn("shinL", legs * 1.4F + 26 * Math.max(0, -leg), 0, 0).turn("shinR", legs + 26 * Math.max(0, leg), 0, 0);
       p.turn("armR", armR - 8 * leg, 0, 0).turn("foreR", foreR, 0, 0).turn("lance", lance, 0, 0).turn("armL", armL + 22 * leg, 0, 0).turn("foreL", foreL, 0, 0).turn("cape", cape, 0, 0);
-      p.turn("tail", 0, 12 * sin(age * 0.08F), 0);
+      tail(p, age, 0, 12);
       if (dying > 0) {
          // to its knees, and over; the shell goes last
          float k = ramp(dying, 0, 0.3F), l = ramp(dying, 0.35F, 0.6F);
@@ -492,7 +492,7 @@ final class GateC7Moves {
       float four = !on4 ? 0 : turning ? ramp(t, 20, 27) : act == GateC7Crumb.SCURRY || act == GateC7Crumb.BITES || act == GateC7Crumb.SCRUFF || act == GateC7Crumb.NIGHT ? mob.form() == 2 ? 1 : ramp(t, 0, 7) : 1;
       float leg = sin(step * ROUND) * walk, breath = sin(age * 0.07F), bob = Math.abs(leg) * 0.08F;
       float lean = 5 * walk, turn = 0, side = 0, head = 2 * breath, look = 4 * sin(age * 0.031F), jaw = 0, back = 0, down = 0, hipY = 0, legs = 0;
-      float armR = 0, foreR = 0, handR = 0, armRy = 0, armRz = 0, fork = -58, armL = 0, foreL = 0, armLz = 0, cape = 5 + 16 * walk, sweep = 0, tailUp = 0, dizzy = 0;
+      float armR = 0, foreR = 0, handR = 0, armRy = 0, armRz = 0, fork = -58, armL = 0, armLy = 0, foreL = 0, armLz = 0, cape = 5 + 16 * walk, sweep = 0, tailUp = 0, dizzy = 0;
       if (runs) {
          leg = sin(age * 1.35F);
          bob = 0.12F * Math.abs(leg);
@@ -514,8 +514,9 @@ final class GateC7Moves {
             } else {
                // he sits and eats, and has seen you
                float k = 1 - ramp(t, 28, 42);
-               armL = -78 * k;
-               foreL = -62 * k + 10 * sin(t * 0.9F) * k;
+               armL = -34 * k;
+               armLy = -14 * k;
+               foreL = -52 * k + 10 * sin(t * 0.9F) * k;
                jaw = (12 + 12 * sin(t * 0.9F)) * k;
                head = 12 * k;
                down = 0.5F * k;
@@ -663,9 +664,11 @@ final class GateC7Moves {
          }
          case GateC7Rat.COWER -> {
             float k = hold(t, 0, 4, 34, 40), shake = 2 * sin(t * 2.4F) * k;
-            armL = -124 * k + shake;
-            foreL = -40 * k;
-            armR = four > 0 ? -124 * k + shake : -30 * k;
+            armL = -96 * k + shake;
+            armLy = -14 * k;
+            foreL = -30 * k;
+            armR = four > 0 ? -96 * k + shake : -30 * k;
+            armRy = four > 0 ? 14 * k : 0;
             head = 24 * k;
             lean = 8 * k;
             back = 60 * k;
@@ -723,7 +726,7 @@ final class GateC7Moves {
       p.turn("legL", gait * leg - legs - lean * 0.4F - pitch + 8 * four, 0, 0).turn("legR", -gait * (four > 0.5F && runs ? -run2 : leg) - legs - lean * 0.4F - pitch + 8 * four, 0, 0);
       p.turn("shinL", legs * 0.9F + 10 * four, 0, 0).turn("shinR", legs * 0.9F + 10 * four, 0, 0);
       float fore = -72 * four;
-      p.turn("armL", armL + fore + 5 * breath * (1 - four) - (22 + 16 * four) * leg, 0, armLz).turn("foreL", foreL + 58 * four, 0, 0);
+      p.turn("armL", armL + fore + 5 * breath * (1 - four) - (22 + 16 * four) * leg, armLy, armLz).turn("foreL", foreL + 58 * four, 0, 0);
       p.turn("armR", armR + fore + (10 + 28 * four) * (four > 0.5F && runs ? -run2 : leg), armRy, armRz).turn("foreR", foreR + 58 * four, 0, 0).turn("handR", handR, 0, 0);
       if (four > 0.5F && !mob.flag(GateC7Crumb.NOFORK)) {
          // laid along his flank
@@ -748,13 +751,10 @@ final class GateC7Moves {
       }
       ears(p, age, back);
       if (gone) {
-         // two eyes in the dark
-         for (String bone : new String[] {"hips", "torso", "belly", "head", "jaw", "crown", "earL", "earR", "eye", "legL", "legR", "shinL", "shinR", "footL", "footR", "armL", "armR", "foreL", "foreR", "handL", "handR", "fork", "tail0", "tail1", "tail2", "tail3", "knot", "c0", "c1", "c2", "c3", "c4"}) {
-            p.mode(bone, 3);
-         }
-         for (int k = 0; k < 7; k++) {
-            p.mode("m" + k, 3).mode("m" + k + "b", 3);
-         }
+         // two eyes in the dark, which blink once
+         p.hide("hips").size("stare", 1, t > 7 && t < 9.5F ? 0.1F : 1, 1);
+      } else {
+         p.hide("stare");
       }
       if (dying > 0) {
          // he sits down, tired; he shrinks out of the ring until a mouse sits there, and then not

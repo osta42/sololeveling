@@ -292,9 +292,10 @@ final class GateC7Art extends FloorArt {
       if (state >= 100 || state == 0) {
          // out of the dark over the candle: seen in the last twelve ticks
          float left = Math.max(0, state - 100 - since);
-         p.hide("pat").hide("hot").move("drop", 0, left * (1.6F + left * 0.03F), 0).turn("drop", 0, since * 9, 0).size("drop", 1, 1.15F + 0.1F * sin(since), 1);
+         p.hide("pat").hide("hot").size("drop", 1.7F, 2 + 0.2F * sin(since), 1.7F).move("drop", 0, left * (1.6F + left * 0.03F), 0).turn("drop", 0, since * 9, 0);
       } else {
-         p.hide("drop").size("pat", 0.4F + 0.6F * ramp(since, 0, 4), 1, 0.4F + 0.6F * ramp(since, 0, 4));
+         float wide = 0.7F + 1.1F * ramp(since, 0, 4);
+         p.hide("drop").size("pat", wide, 0.9F, wide);
          p.size("hot", 1.02F, state == 1 ? 1.02F : 0.5F, 1.02F);
          if (state == 2) {
             p.hide("hot");
