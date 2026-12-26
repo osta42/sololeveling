@@ -45,8 +45,8 @@ Rules
 | Fire, Smouldering | fire +35%, haste 3% | crit chance 5% | improved_firestorm |
 | Frost, Glacier | frost +35%, crit damage 8% | frost +10% | improved_frost_shield |
 | Frost, Rimeweave | frost +35%, crit chance 3% | crit damage 10% | improved_ice_lance |
-| Lightning, haste | lightning +35%, haste 3% | our own | improves one of our lightning spells |
-| Lightning, crit | lightning +35%, crit | our own | improves another of them |
+| Lightning, haste | lightning +35%, haste 3% | lightning +10% | Branching Arc: Forked Arc leaps to two more foes, 6 instead of 4 |
+| Lightning, crit | lightning +35%, crit | crit damage 10% | Heavy Thunder: Thunderclap's critical strikes do 25% more of its damage, as Rimeweave does for Ice Lance |
 | Holy healer, Avatar | healing +35%, haste 5% | healing +10% | improved_circle_of_healing |
 | Holy healer, Absolution | healing +35%, crit chance 3% | haste 5% | improved_penance |
 | Holy plate, Justicar | healing +1.5, toughness 1 | healing +2 | improved_divine_protection |

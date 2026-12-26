@@ -2,6 +2,9 @@
 
 Newest entry first. One entry per clean-up or milestone: what was true on GitHub at that moment. The running state is in HANDOFF.md; this file is the history.
 
+## 2026-12-26: the Mage is whole (O22), not installed
+Owner: "we need to full flesh the mage system". Built, measured with real spells from a real staff and seen in a small test game. The measuring run found three faults that the self-tests could not: spells around the caster were free, a long beam let the posture it had taken drain away, and lightning bolts had a black box behind them. `docs/SKILLS.md`, `docs/MAGIC.md`, `docs/balance/spells.md`.
+
 ## 2026-12-26: first real-game check of 2.76.0 finds the Skyforged bow far too strong
 Self-tests 819/0 and 338/0 (nine checks followed the doubled health). In the whole pack a Ranger's full draw with a Skyforged bow and Power 10 did 2,449 to 7,850, not the 980 to 1,430 worked out: Silent Gear's bows lack `ranged_weapon:damage`, so Ranged Weapon API raised the arrow's speed with Perception but never took that off its damage, and the skills that grow with the bow had nothing. `Archery.ranged` gives such bows the plain 6 (crossbows 9). Doubled health, Saint's Dragons, golems and the draw time (1.75 times) hold in the game. The same day the owner chose runes for the one magic system (docs/MAGIC.md).
 

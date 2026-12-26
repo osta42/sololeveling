@@ -181,6 +181,7 @@ final class MageSim {
       Sys.applyAttributes(this.player);
       // no critical hits
       BuiltInRegistries.ATTRIBUTE.getHolder(ResourceLocation.parse("spell_power:critical_chance")).map(this.player::getAttribute).ifPresent(a -> a.setBaseValue(0.0));
+      this.player.removeAllEffects();
       data.mana = Sys.maxMana(data);
       this.player.setHealth(this.player.getMaxHealth());
       this.player.moveTo(CHUNK * 16 + 8.5, FLOOR_Y + 1.0, CHUNK * 16 + 8.5, 0.0F, 6.0F);
@@ -247,6 +248,9 @@ final class MageSim {
          double hurt = this.taken.values().stream().mapToDouble(d -> d).sum();
          int hits = this.blows.values().stream().mapToInt(i -> i).sum();
          double power = this.power(spell.element());
+         if (hurt > 0.0 && spell.cooldown() >= MageNumbers.SHORT_FROM && (hurt < MageNumbers.SHORT || hurt > MageNumbers.LONG)) {
+            this.outside.add(String.format(Locale.ROOT, "| %s | %.0f | %.0f |", spell.id(), hurt, spell.aim()));
+         }
          double bench = power <= 0.0 ? 0.0 : hurt * 69.3 / power;
          this.lines.add(String.format(Locale.ROOT, "| %s | %s | %s | %.1f s | %.0f s | %.0f | %.1f | %d | **%.0f** | %.0f | %.0f | %s |", spell.id(), spell.element().name().toLowerCase(Locale.ROOT),
             spell.channel() ? "held" : "cast", spell.cast(), spell.cooldown(), this.manaBefore - Sys.data(this.player).mana, power, hits, hurt, bench, spell.aim(),
@@ -338,6 +342,8 @@ final class MageSim {
       });
    }
 
+   /** Cooldown spells (8 s and more) that landed for less than 5,000 or more than 10,000. */
+   private final List<String> outside = new ArrayList<>();
    private final List<String> rules = new ArrayList<>();
 
    private void rule(String name, boolean ok, Object got) {
@@ -456,6 +462,11 @@ final class MageSim {
          + "\"Measured\" is the whole cast on that one creature. \"On the bench\" is the same with the bench's 69.3 spell power, to compare with the aim in MageNumbers.\n\n"
          + "| Spell | School | Kind | Time | Cooldown | Mana paid | Spell power | Hits | Measured | On the bench | Aim | Off by |\n|---|---|---|---|---|---|---|---|---|---|---|---|\n");
       this.lines.forEach(l -> s.append(l).append('\n'));
+      s.append("\n## Cooldown spells outside 5,000 to 10,000\n\nThe owner tunes these while playing. Everything is in `src/main/java/com/sololeveling/MageNumbers.java`: `SHORT` and `LONG` move all cooldown spells, "
+         + "`QUICK` and `QUICK_SLOW` the quick ones. For one spell alone, set its line in `LANDED` (add one if it has none): half the number there makes the spell twice as strong. "
+         + "`BENCH` stands for 69.3 spell power; a staff with more hits harder in proportion. Judgement is a blow with a weapon, not magic: its damage follows the weapon in hand.\n\n"
+         + "| Spell | Measured | Aim |\n|---|---|---|\n");
+      this.outside.forEach(l -> s.append(l).append('\n'));
       s.append("\n## Rules checked on real spells\n\n| Rule | Holds | Seen |\n|---|---|---|\n");
       this.rules.forEach(l -> s.append(l).append('\n'));
       s.append("\n## The Mage's skills (skill level 10, Skyforged staff)\n\n| Skill | Mana paid | Staff power | Measured | Aim | Off by |\n|---|---|---|---|---|---|\n");
