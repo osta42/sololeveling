@@ -1405,6 +1405,22 @@ public final class SelfTest {
       data.num("spell.learned", 1);
       this.check("a learned staff spell counts for the book, none does not", noSpell && at.apply("spell_learned"));
       data.num("spell.learned", 0);
+      if (net.neoforged.fml.ModList.get().isLoaded("sgexpansion") && net.neoforged.fml.ModList.get().isLoaded("spell_engine")) {
+         // for real: a scroll of the gear mod, read with a right-click
+         var handWas = player.getMainHandItem();
+         boolean before = at.apply("spell_learned"), scroll = false;
+         try {
+            var found = (net.minecraft.world.item.ItemStack) Class.forName("com.sgexpansion.api.SpellScrolls")
+               .getMethod("random", ServerLevel.class, int.class, int.class, net.minecraft.util.RandomSource.class).invoke(null, level, 0, 4, level.random);
+            scroll = !found.isEmpty();
+            player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, found);
+            net.neoforged.neoforge.common.CommonHooks.onItemRightClick(player, net.minecraft.world.InteractionHand.MAIN_HAND);
+         } catch (ReflectiveOperationException e) {
+            LOG.error("no spell scroll to read", e);
+         }
+         this.check("a spell scroll that is read counts for the book (scroll " + scroll + ")", !before && scroll && at.apply("spell_learned"));
+         player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, handWas);
+      }
       this.check("the king's bell grows louder inwards and downwards, and is silent on the last floor", KingsBell.land(0, false) > KingsBell.land(1500, false)
          && KingsBell.land(1500, false) > KingsBell.land(3000, false) && KingsBell.land(3000, false) > KingsBell.FAR && KingsBell.land(500, true) > KingsBell.land(500, false)
          && KingsBell.floor(19) > KingsBell.floor(1) && KingsBell.floor(19) <= 1.0F && KingsBell.floor(20) == 0.0F);

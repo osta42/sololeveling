@@ -918,7 +918,7 @@ public final class BossTrial {
                go(3);
             }
          }
-         case 3 -> { // the floor is won, the car goes on to the next, and from there back up
+         case 3 -> { // the floor is won, the car goes on to floor 11, and from there back up
             if (t == 1) {
                player.setGameMode(GameType.CREATIVE);
             }
@@ -951,16 +951,16 @@ public final class BossTrial {
             if (t == 100) {
                check(floors("cleared", player) >= 1, "floor 1 is won (%d)", floors("cleared", player));
                shoot("floor-won");
-               var ride = Class.forName("com.sololeveling.Ride").getDeclaredMethod("deeper", ServerPlayer.class, int.class);
+               var ride = Class.forName("com.sololeveling.Ride").getDeclaredMethod("deeper", List.class, int.class, BlockPos.class);
                ride.setAccessible(true);
-               check((boolean) ride.invoke(null, player, 2), "the car takes them on to floor 2");
+               check((boolean) ride.invoke(null, List.of(player), 11, null), "the car takes them on, to floor 11");
             }
             if (t == 160) {
                shoot("deeper");
             }
             if (t == 480) {
-               check(floors("floor", player) == 2 && car(player) != null, "on floor 2 (%d), in its car", floors("floor", player));
-               shoot("floor2");
+               check(floors("floor", player) == 11 && car(player) != null, "on floor 11 (%d), in its car", floors("floor", player));
+               shoot("floor11");
             }
             if (t == 510) {
                Entity c = car(player);
