@@ -878,6 +878,8 @@ final class GateS2Fight {
          double a = lee ? Math.toRadians(i % 2 == 0 ? 15 + i * 6 : 165 - i * 6) : i * 2.1;
          GateS2Mob one = this.put(GateS2Ground.STILLHAND, 0, lee ? Math.round(Math.cos(a) * 26) : x + Math.cos(a) * 5, lee ? Math.round(GateS2Ground.LEE_Z + Math.sin(a) * 26) : z + Math.sin(a) * 5, !lee);
          if (one != null) {
+            one.rouse();
+            one.act(GateS2Crew.Stillhand.SALUTE);
             this.flurry(one.position());
          }
       }

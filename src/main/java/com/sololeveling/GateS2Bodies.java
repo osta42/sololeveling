@@ -202,6 +202,15 @@ final class GateS2Bodies {
       s.limb(v(0, 15, 0), v(0, 160, 0), .9, ROPE);
    }
 
+   /** One of the Trawl's glass floats, thrown. */
+   static void floats(SculptProps s) {
+      s.bone("float", "root", v(0, 0, 0));
+      s.disc(v(0, 0, 0), v(0, 1, 0), 4.6, 6, 7, FLOAT);
+      s.disc(v(0, 0, 0), v(0, 1, 0), 3, 9, 6, FLOAT);
+      s.ring(v(0, 0, 0), v(1, 0, 0), 5, .8, .8, 9, ROPE, 0);
+      s.ring(v(0, 0, 0), v(0, 0, 1), 5, .8, .8, 9, ROPE, 0);
+   }
+
    static void bulkhead(SculptProps s) {
       s.bone("body", "root", v(0, 20, 0));
       // the sea it keeps, upright behind the door

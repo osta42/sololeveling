@@ -10,7 +10,7 @@ import static com.sololeveling.Sculpt.v;
 import com.sololeveling.Sculpt.Mat;
 
 /** What is carved in the Stilled Storm: the wave, the sea beyond the walls, the ships and the things that move over the ice. The creatures are in {@link GateS2Bodies}. Plain Java. */
-final class GateS2Shapes {
+public final class GateS2Shapes {
    static final Mat ICE = mat(Sculpt.CRYSTAL, .1, 0, 0x6fb4dc, 0x5aa0d0, 0x8cc8e8, 0x4a8cc0), PALEICE = mat(Sculpt.CRYSTAL, .16, 0, 0xb4def4, 0xa0d0ec, 0xcdeaf8), SNOW = mat(Sculpt.ROCK, .1, 0, 0xd4dfe9, 0xc6d3e0, 0xe2eaf2),
       DEEPICE = mat(Sculpt.TILE, .03, 0, 0x2e6690, 0x28597f, 0x3674a2), BOLT = mat(Sculpt.GLOW, 6, 0, 0xd0f0ff), BOLTEDGE = mat(Sculpt.GLOW, 4, 0, 0x7cc4f4), LAMPC = mat(Sculpt.GLOW, 5, 0, 0xffd98a),
       HULL = mat(Sculpt.PLANK, 0, 0, 0x4c3a2c, 0x403024, 0x5a4636), HULLDARK = mat(Sculpt.PLANK, 0, 0, 0x2f241d, 0x281e18, 0x392c23), SAIL = mat(Sculpt.CLOTH, 0, 0, 0xa9b4bc, 0x98a4ad, 0xbac4cb), CANVAS = mat(Sculpt.CLOTH, 0, 0, 0xc6ccc8, 0xb7beba, 0xd3d8d4),
@@ -65,9 +65,9 @@ final class GateS2Shapes {
    // ---------------------------------------------------------------- the wave
 
    /** Staves: this many to each side of the middle, ten blocks wide. Beyond a hundred blocks the wave runs out into the sea. */
-   static final int STAVES = 15;
+   public static final int STAVES = 15;
    static final int[] JOINTS = {0, 9, 16, 21};
-   static final String[] PARTS = {"foot", "belly", "crest", "lip"};
+   public static final String[] PARTS = {"foot", "belly", "crest", "lip"};
 
    /** The line a column of the wave follows, from its foot (0) to its lip (26): z and y in the gate. */
    static double[] line(double x, int k) {
@@ -147,7 +147,7 @@ final class GateS2Shapes {
    // ---------------------------------------------------------------- the hall: all that stands still
 
    /** Hanging drops are in this many bones, the far sea in this many strips of forty blocks. */
-   static final int DROPS = 12, FAR = 8;
+   public static final int DROPS = 12, FAR = 8;
 
    static void hall(SculptProps s) {
       s.blocksAt(0, 0, 0, 0);
@@ -220,7 +220,7 @@ final class GateS2Shapes {
    }
 
    /** Up to 26 blocks the waterspout is real ice; its open top is carved in three rings, which turn a little with every heartbeat. */
-   static final int SPOUT = 3;
+   public static final int SPOUT = 3;
 
    private static void spout(SculptProps s) {
       for (int ring = 0; ring < SPOUT; ring++) {
@@ -490,7 +490,7 @@ final class GateS2Shapes {
    // ---------------------------------------------------------------- the lightning
 
    /** Joints of the bolt from the top: seen at first 9, one more with each heartbeat, all at the end. */
-   static final int BOLTS = 28;
+   public static final int BOLTS = 28;
 
    private static double[] joint(int k) {
       double t = k / (double)BOLTS, q = k == BOLTS ? 0 : 1;
@@ -545,7 +545,7 @@ final class GateS2Shapes {
       }
    }
 
-   static final int SURGE = 24;
+   public static final int SURGE = 24;
 
    /** The water when it comes: pieces ten wide, their front at z 0. */
    static void surge(SculptProps s) {
@@ -560,7 +560,7 @@ final class GateS2Shapes {
       }
    }
 
-   static final int CALM = 46;
+   public static final int CALM = 46;
 
    /** The open sea of the morning, in strips ten deep from z -230; a round hole for the floe. */
    static void calm(SculptProps s) {

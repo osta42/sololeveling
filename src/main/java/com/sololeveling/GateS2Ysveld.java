@@ -683,13 +683,7 @@ public final class GateS2Ysveld extends GateLord {
    /** Adds to a hunter's own speed on their own machine, whatever it is: the game has only this one message that does so. It shows as a puff of blown snow. */
    private static void slide(ServerPlayer player, double push) {
       player.connection.send(new ClientboundExplodePacket(player.getX(), player.getY() + 0.1, player.getZ(), 0.1F, List.of(), new Vec3(push, 0, 0), Explosion.BlockInteraction.KEEP, ParticleTypes.SNOWFLAKE,
-         ParticleTypes.SNOWFLAKE, SoundEvents.EMPTY));
-   }
-
-   /** Where the wheel is on its bow, from his feet: ahead and to the side. Its art follows the same line. */
-   public static double[] bow(double t, int side) {
-      double a = Math.PI * 2 * Math.clamp(t, 0, 1);
-      return new double[]{7 - 7 * Math.cos(a), side * 5.5 * Math.sin(a)};
+         ParticleTypes.SNOWFLAKE, net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.wrapAsHolder(SoundEvents.EMPTY)));
    }
 
    private void wheel(ServerLevel level, ServerPlayer hunter) {
@@ -706,7 +700,7 @@ public final class GateS2Ysveld extends GateLord {
       if (this.age < 26) {
          if (this.age >= 12 && this.age % 4 == 1) {
             for (int i = 0; i <= 22; i++) {
-               Vec3 p = this.along(yaw, bow(i / 22.0, side));
+               Vec3 p = this.along(yaw, GateS2Path.bow(i / 22.0, side));
                GateS2Mob.ring(this.gate(), p.x, p.y + 0.2, p.z, 1.0, 2);
             }
          }
@@ -718,7 +712,7 @@ public final class GateS2Ysveld extends GateLord {
          this.sound(SoundEvents.WOODEN_TRAPDOOR_CLOSE, 2.4F, 0.6F);
       }
       double t = (this.age - 26) / 60.0;
-      Vec3 at = this.along(yaw, bow(t, side));
+      Vec3 at = this.along(yaw, GateS2Path.bow(t, side));
       if (this.age % 8 == 0) {
          level.playSound(null, at.x, at.y, at.z, SoundEvents.WOODEN_TRAPDOOR_CLOSE, net.minecraft.sounds.SoundSource.HOSTILE, 1.2F, 0.8F);
       }
