@@ -175,7 +175,7 @@ final class GateE3Art extends FloorArt {
                // nose first; then its feet kick in the air
                float turned = 128 * Math.max(falls * (t < 31 ? 1 : 0), stuck);
                float struggles = stuck * ramp(t, 34, 40);
-               p.turn("root", turned + 5 * struggles * sin(t * 0.7F), 0, 7 * struggles * sin(t * 0.43F)).move("root", 0, 1.32F * turned / 128, -0.55F * turned / 128);
+               p.turn("root", turned + 5 * struggles * sin(t * 0.7F), 0, 7 * struggles * sin(t * 0.43F)).move("root", 0, 1.2F * turned / 128, -0.55F * turned / 128);
                p.turn("legL", -70 * fly + 34 * struggles * sin(t * 0.8F), 0, 0).turn("legR", -70 * fly + 34 * struggles * sin(t * 0.8F + 2), 0, 0).turn("neck", -34 * Math.max(falls * (t < 31 ? 1 : 0), stuck), 0, 0);
                p.turn("armL", -40 * struggles, 0, 20 * struggles * sin(t * 0.6F)).turn("armR", -40 * struggles, 0, -20 * struggles * sin(t * 0.6F + 1));
                beat += 22 * struggles * sin(t * 0.9F);
@@ -461,9 +461,16 @@ final class GateE3Art extends FloorArt {
       sky.dome(air, air, air, GateSky.mix(0xFFB2C6BC, 0xFFB4D8EC, clear), GateSky.mix(0xFF9DB4AC, 0xFF86C0E4, clear), GateSky.mix(0xFF8CA49E, 0xFF5CA6D8, clear), GateSky.mix(0xFF809891, 0xFF4890C8, clear));
       // where the sun would be, a pale place; then the sun
       sky.disc(206, 34, 2.4 + 1.2 * clear, (int)(70 + 185 * clear) << 24 | 0xFFF8DC, 20, (int)(80 + 60 * clear) << 24 | 0xFFF2CC);
-      sky.bank(-6, 13, 5.0, GateSky.mix(0x9ACFDCD2, 0x30FFFFFF, clear), 0.05, 4);
-      sky.bank(14, 30, 6.0, GateSky.mix(0x5CE2EBE2, 0x3CFFFFFF, clear), 0.08, 9);
-      sky.bank(34, 52, 8.0, GateSky.mix(0x486F877F, 0x18FFFFFF, clear), 0.06, 14);
+      soft(sky, -6, 10, 4.0, GateSky.mix(0x1ECFDCD2, 0x0AFFFFFF, clear), 0.05, 4);
+      soft(sky, 13, 20, 5.0, GateSky.mix(0x12E2EBE2, 0x10FFFFFF, clear), 0.08, 9);
+      soft(sky, 27, 35, 6.0, GateSky.mix(0x0E748B84, 0x07FFFFFF, clear), 0.06, 14);
+   }
+
+   /** A bank without an edge: the same one eight times, each a little further out. */
+   private static void soft(GateSky sky, double foot, double top, double ragged, int colour, double drift, int seed) {
+      for (int i = 0; i < 8; i++) {
+         sky.bank(foot + (foot < 0 ? 0 : i * 0.9), top + (7 - i) * 1.5, ragged, colour, drift, seed);
+      }
    }
 
    @Override

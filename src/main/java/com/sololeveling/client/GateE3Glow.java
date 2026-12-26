@@ -501,7 +501,7 @@ final class GateE3Glow {
          for (int way = -1; way <= 1; way += 2) {
             for (int x = EDGE; x < END; ) {
                int step = x < 90 ? 2 : x < 150 ? 4 : 8, to = x + step, high = step == 2 ? 3 : 6;
-               double top = this.rim(side, way, x);
+               double top = this.rim(side, way, x), top1 = this.rim(side, way, to), brow = GateE3Bridge.cliff(side, way * x, -1), brow1 = GateE3Bridge.cliff(side, way * to, -1);
                for (int y = -49; y < top; y += high) {
                   double y1 = Math.min(top, y + high), z = GateE3Bridge.cliff(side, way * x, y), h = GateE3Bridge.grain(x, y, side), band = Math.sin(y * 0.7 + 0.8 * Math.sin(x * 0.09));
                   int c = h > 0.9 ? 0xFF5F7A48 : band > 0.55 ? 0xFF7A7C76 : h > 0.6 ? 0xFF85867F : 0xFF74756F;
@@ -509,10 +509,21 @@ final class GateE3Glow {
                   this.wall(c, way * x, way * to, y, y1, z, z);
                   double z1 = GateE3Bridge.cliff(side, way * to, y), zu = GateE3Bridge.cliff(side, way * x, y + high);
                   this.wall(GateSky.mix(0xFF000000, c, 0.82), way * to, way * to, y, y1, z, z1);
-                  boolean rim = y1 >= top;
-                  double deep = rim ? z + side * 26 : zu, up = rim ? y1 + 20.0 : y1;
-                  this.quad(rim ? 0xFF56703F : 0xFF6F7F58, way * x, y1, z, way * x, up, deep, way * to, up, deep, way * to, y1, z);
+                  if (y1 < top) {
+                     this.quad(0xFF6F7F58, way * x, y1, z, way * x, y1, zu, way * to, y1, zu, way * to, y1, z);
+                  }
                }
+               // behind the steps, so that no light comes through between two of them
+               double deepest = -1.0E9;
+               for (int y = -49; y < 0; y += 3) {
+                  deepest = Math.max(deepest, side * GateE3Bridge.cliff(side, way * x, y));
+               }
+               this.wall(0xFF50524E, way * x, way * to, -49, top - 0.7, side * (deepest + 1.2), side * (deepest + 1.2));
+               // the land behind: one unbroken slope, its foot sunk a little into the cliff's top
+               double lip = -side * 1.6;
+               int turf = GateSky.mix(0xFF000000, 0xFF56703F, 0.92 + 0.08 * GateE3Bridge.grain(x, 3, side));
+               this.quad(turf, way * x, top - 0.6, brow + lip, way * x, top + 1.2, brow + side * 3, way * to, top1 + 1.2, brow1 + side * 3, way * to, top1 - 0.6, brow1 + lip);
+               this.quad(turf, way * x, top + 1.2, brow + side * 3, way * x, top + 21, brow + side * 29, way * to, top1 + 21, brow1 + side * 29, way * to, top1 + 1.2, brow1 + side * 3);
                for (int n = 0; n < 3; n++) {
                   double h = GateE3Bridge.grain(x, n, 77 + side);
                   if (h > 0.45) {

@@ -163,10 +163,10 @@ public final class GateE3 extends GatePlan {
    @Override
    public List<View> views() {
       return List.of(new View("entry", 0, 0.2, 35, 180, -2), new View("bridge", 0, 0.2, 18, 180, -6), new View("side", 40, 4, 8, 118, 8), new View("over", 30, 26, 24, 140, 30), new View("bar", 1.5, 0.2, -7, 176, -2),
-         new View("square", 0, 0.2, -14.5, 180, -14), new View("back", 0, 0.2, -30, 0, 0), new View("gorge", 4.5, 0.6, 6, 262, 6), new View("room", -3.4, -5, -1, 270, 6), new View("stair", 0, 1.5, 3, 125, 26),
+         new View("square", 4.5, 0.2, -16, 160, -14), new View("back", 0, 0.2, -30, 0, 0), new View("gorge", 4.5, 0.9, 8, 262, 6), new View("room", -3.4, -5, -1, 270, 6), new View("stair", 0, 1.5, 3, 125, 26),
          new View("bowl", 3, 0.5, -2, 180, 8, 12, "sett", GateE3Sett.BOWL), new View("buffet", 3, 0.5, -2, 180, 6, 14, "gutterling", GateE3Gutterling.BUFFET),
-         new View("shove", 0, 0.5, -14, 180, 0, 18, "toll", GateE3Toll.SHOVE), new View("owed", 0, 0.5, -14, 180, 0, 22, "toll", GateE3Toll.OWED), new View("under", 0, 0.5, -14, 180, 6, 16, "toll", GateE3Toll.UNDER),
-         new View("stuck", 0, 0.5, -14, 180, 0, 50, "toll", GateE3Toll.RISE));
+         new View("shove", 0, 0.5, -19, 180, 0, 18, "toll", GateE3Toll.SHOVE), new View("owed", 0, 0.5, -19, 180, 0, 22, "toll", GateE3Toll.OWED), new View("under", 0, 0.5, -19, 180, 6, 16, "toll", GateE3Toll.UNDER),
+         new View("stuck", 0, 0.5, -19, 180, 0, 50, "toll", GateE3Toll.RISE));
    }
 
    // ---------------------------------------------------------------- creatures
@@ -305,6 +305,7 @@ public final class GateE3 extends GatePlan {
    @Override
    protected void tick(GateStage stage) {
       GateE3Fight.of(stage).tick();
+      this.ledges(stage);
       if (stage.won) {
          // for as long as the gate stays open nobody is left where there is no more way
          int gone = stage.memory.getOrDefault("gone", 0);
@@ -327,6 +328,17 @@ public final class GateE3 extends GatePlan {
       }
       if (stage.clear != GateRoll.Clear.HOLD && stage.age % 5 == 0) {
          this.rouse(stage);
+      }
+   }
+
+   /** Whoever comes down on a ledge of the cliffs or on a pier's foot could not get up again: the mist takes them, and gives them back. */
+   private void ledges(GateStage stage) {
+      for (ServerPlayer hunter : stage.hunters()) {
+         double x = stage.x(hunter.getX()), y = stage.y(hunter.getY()), z = stage.z(hunter.getZ());
+         boolean keepers = y > -5.6 && Math.abs(z - GateE3Bridge.PIERS[1]) < 1.9 && Math.abs(x) < 8.2;
+         if (y < -1.6 && y > this.fallBelow() && !keepers && hunter.onGround() && !hunter.isCreative()) {
+            hunter.teleportTo(hunter.getX(), stage.world(0, this.fallBelow() - 1.5, 0).y, hunter.getZ());
+         }
       }
    }
 
