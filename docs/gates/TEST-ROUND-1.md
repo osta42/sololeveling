@@ -85,3 +85,12 @@ The self-test ran through all 25 gates: 1,182 passed, 3 failed. a2's koi in a tr
 | a2 | 44 s | 33 | 2 runes, 8 diamonds, ingot, totem | the tree turns green at the end; right |
 
 Other programs ran beside it, so the frame rates are low estimates. Mended after it: a world hunt could open inside a gate (`Hunts`; the floors were already left out), the chest's title was too long for its window, the trial left its question on the screen. **Open:** the game ended with exit code -1073740791 after everything was saved ("All dimensions are saved"): watch whether it comes again.
+
+## Game 2 (14:33 to 14:45, 7928e83): a3 and s1 fought and WON, s2 crashed; 6 of 25
+| Gate | Lord | Lowest fps | Loot | Seen |
+|---|---|---|---|---|
+| a3 | 55 s | 42 | 2 runes, 8 diamonds, ingot, totem | evening comes at the end; right. Once no blow counted on Meridian for a while (change of phase), then the fight went on |
+| s1 | 40 s | 57 | 2 runes, scroll, 2 ingots, enchanted apple, totem | right, but dark; the picture `horn` looks into the furnace leg (only the camera) |
+| s2 | not fought | | | the pictures are right; crash in the view of Ysveld's throw: no target set. In a fight one always is |
+
+Mended: Ysveld always has a target; and for all gates and floors, a mistake in a creature's attack now ends that attack and is logged as FAULT instead of stopping the server (`FloorMob.playing`). The self-test wants none. s2 and s3 are fought after game 6. The odd exit code of game 1 did not come again here (this one ended by the crash).

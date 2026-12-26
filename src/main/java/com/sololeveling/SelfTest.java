@@ -2445,6 +2445,7 @@ public final class SelfTest {
       }
       StageMap.sweep(level);
       this.check("no finished gate is kept in memory (" + StageMap.kept() + " kept, " + kept + " before)", StageMap.kept() <= kept);
+      this.check("no creature's attack broke off by a mistake (" + FloorMob.faults + ")", FloorMob.faults == 0);
       player.setPos(home.x, home.y, home.z);
       data.num("sgate.in", 0);
       data.num("sgate.state", 0);

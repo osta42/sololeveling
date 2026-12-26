@@ -89,6 +89,9 @@ public abstract class FloorMob extends DeepBoss {
    /** One tick of an attack: {@link #age} is how far it has come. End it with {@link #done}. */
    protected abstract void attack(ServerLevel level, int act);
 
+   /** How many attacks broke off by a mistake in them since the server started; the self-test wants none. */
+   static int faults;
+
    /** Awake, nothing going on, and a hunter to fight: walk ({@link #stalk}) or, once {@link #gap} is 0, begin something. */
    protected abstract void fight(ServerLevel level, ServerPlayer hunter, double distance);
 
@@ -137,7 +140,14 @@ public abstract class FloorMob extends DeepBoss {
             this.done(5);
          }
       } else {
-         this.attack(level, act);
+         try {
+            this.attack(level, act);
+         } catch (RuntimeException fault) {
+            // one creature's mistake must not take the hunters' world down with it: its attack ends here, and the tests count it
+            faults++;
+            org.slf4j.LoggerFactory.getLogger(FloorMob.class).error("[solo_leveling] FAULT {} act {} age {}", this.getType().builtInRegistryHolder().key().location(), act, this.age, fault);
+            this.done(20);
+         }
       }
    }
 

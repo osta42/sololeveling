@@ -418,6 +418,9 @@ public final class GateS2Ysveld extends GateLord {
    @Override
    protected void strike(ServerLevel level, int act) {
       ServerPlayer hunter = this.nearest();
+      if (this.aim == null) {
+         this.aim = hunter != null ? hunter.position() : this.ahead(6.0);
+      }
       switch (act) {
          case BROADSIDE -> this.broadside(level, hunter);
          case STOCK -> {
