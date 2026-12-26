@@ -358,6 +358,9 @@ public final class Floors {
    static void move(ServerPlayer player, ServerLevel level, double x, double y, double z, float yaw) {
       if (player instanceof net.neoforged.neoforge.common.util.FakePlayer) {
          // a fake player has no connection to be teleported through
+         if (player.level() != level) {
+            player.setServerLevel(level);
+         }
          player.setPos(x, y, z);
       } else {
          player.teleportTo(level, x, y, z, java.util.Set.of(), yaw, 0.0F);

@@ -1606,6 +1606,14 @@ public final class SealedGates {
    // ---------------------------------------------------------------- tests and the command
 
    /** Runs one gate's next steps now (tests): finishes the build, then this many ticks. */
+   /** Closes the player's run without a result and leaves the gate open (tests). */
+   static void endNow(ServerPlayer player) {
+      Run run = inRun(player.getUUID());
+      if (run != null) {
+         end(run, false);
+      }
+   }
+
    static void stepNow(ServerPlayer player, int ticks) {
       for (Run run : List.copyOf(RUNS)) {
          if (run.finder.equals(player.getUUID()) || run.hunters.containsKey(player.getUUID())) {

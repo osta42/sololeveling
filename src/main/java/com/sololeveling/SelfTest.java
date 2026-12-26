@@ -1817,13 +1817,47 @@ public final class SelfTest {
       Party.lookup = all::get;
       FakePlayer head = hunter(level, "GateAsh", player, all);
       FakePlayer member = hunter(level, "GateBryn", player, all);
+      FakePlayer third = hunter(level, "GateCole", player, all);
+      FakePlayer fourth = hunter(level, "GateDrew", player, all);
       Party.create(head);
       Party.join(member, Party.of(head));
+      Party.join(third, Party.of(head));
+      Party.join(fourth, Party.of(head));
       SealedGates.ask(member, site);
       Party.answer(member, Party.promptOf(member.getUUID()), true);
       boolean waits = Party.promptOf(head.getUUID()) != 0 && !site.busy;
       Party.answer(head, Party.promptOf(head.getUUID()), false);
       this.check("a member's yes at a sealed gate asks the leader; a refusal leaves the gate as it was", waits && !site.busy && site.state == SealedGates.OPEN && SealedGates.runState(member) == 0);
+      SealedGates.ask(third, site);
+      Party.answer(third, Party.promptOf(third.getUUID()), true);
+      int late = Party.promptOf(head.getUUID());
+      site.state = SealedGates.LOST;
+      Party.answer(head, late, true);
+      this.check("the gate is gone when the leader's yes comes: nothing opens", late != 0 && !site.busy && SealedGates.runState(third) == 0 && Party.of(head).request == 0
+         && Party.promptOf(member.getUUID()) == 0);
+      site.state = SealedGates.OPEN;
+      SealedGates.ask(fourth, site);
+      Party.answer(fourth, Party.promptOf(fourth.getUUID()), true);
+      Party.answer(head, Party.promptOf(head.getUUID()), true);
+      this.check("the leader agrees: the gate opens, and only the others are asked", site.busy && SealedGates.runState(fourth) == SealedGates.OPENING
+         && Party.promptOf(head.getUUID()) == 0 && Party.promptOf(member.getUUID()) != 0 && Party.promptOf(third.getUUID()) != 0);
+      Party.answer(member, Party.promptOf(member.getUUID()), true);
+      SealedGates.stepNow(fourth, 1);
+      boolean held = SealedGates.runState(fourth) == SealedGates.OPENING;
+      Party.answer(third, Party.promptOf(third.getUUID()), false);
+      SealedGates.stepNow(fourth, 1);
+      GateSpace.Layout shared = SealedGates.layoutOf(fourth);
+      boolean together = shared != null;
+      for (FakePlayer hunter : new FakePlayer[] {head, member, fourth}) {
+         together &= shared != null && SealedGates.runState(hunter) == SealedGates.ACTIVE && SealedGates.inside(hunter) && shared.inside(hunter.blockPosition());
+      }
+      this.check("it waits for every answer, then all who agreed are taken in together", held && together);
+      this.check("whoever said no stays outside", SealedGates.runState(third) == 0 && !SealedGates.inside(third));
+      SealedGates.endNow(fourth);
+      this.check("the shared gate is closed again for the next check", !site.busy && site.state == SealedGates.OPEN && SealedGates.runState(head) == 0);
+      for (FakePlayer hunter : new FakePlayer[] {head, member, third, fourth}) {
+         hunter.setData(SoloLeveling.DATA, new PlayerData());
+      }
       Party.reset();
       Party.lookup = lookupWas;
       SealedGates.ask(player, site);
@@ -2794,10 +2828,16 @@ int levelWas = data.level;
       }
       boolean apart = lead.distanceTo(b) > 0.9F && b.distanceTo(c) > 0.9F && lead.distanceTo(c) > 0.9F && c.distanceTo(d) > 0.9F;
       boolean called = Ride.call(server, lead, 1, java.util.List.of(lead, b, c, d));
-      c.setPos(500.5, hall, 0.5);
+      ServerLevel nether = server.getLevel(net.minecraft.world.level.Level.NETHER);
+      this.check("the test world has a second dimension", nether != null);
+      if (nether != null) {
+         c.setServerLevel(nether);
+      }
+      c.setPos(500.5, 80.0, 0.5);
       for (int i = 0; i < 20; i++) {
          Ride.tick(server);
       }
+      this.check("one of the party is in another dimension while the gate shuts", nether != null && c.level() == nether && !Ride.aboard(c));
       b.setPos(14.5, hall, 0.5);
       for (int i = 0; i < Ride.BOARDING; i++) {
          Ride.tick(server);
@@ -3723,6 +3763,7 @@ int levelWas = data.level;
          hunter.setData(SoloLeveling.DATA, new PlayerData());
       }
       Party.Group group = Party.of(a);
+      Party.cancel(Party.promptOf(c.getUUID())); // the summons to the raid above
       Raids.offer(b, info);
       Raids.offer(c, info);
       boolean sent = Raids.request(b);
