@@ -1,0 +1,50 @@
+# Gate test round 1: 17 gates, for the testing PC (DESKTOP-9HF0M4U)
+
+Owner, 2026-12-26: "Run the tests in the stringer PC" (the stronger PC, this one), and "let's run more tests in one instance to optimize the process in those batches". So: several gates in each game start, on this PC, never on eddiespc. How this PC works is in `docs/TEST-PC.md` on `claude/floor-plans`; its rules hold here (muted, never the owner's own pack or running game, no downloads without the owner's yes, describe faults and don't mend them).
+
+**What is tested:** Solo Leveling alone, no whole pack. Branch `claude/gates-40`: e1 e5 d1 d6 c1 c2 c7 b1 b2 a1 a2 a3 a4 s1 s2 s3 s6. Nothing here has ever run in a game. The code compiles.
+
+## Start
+1. `git status` first: if there is uncommitted work, stop and tell the owner. Then `git fetch` and `git switch claude/gates-40` (or `git switch -c claude/gates-40 origin/claude/gates-40`), and `git merge --ff-only origin/claude/gates-40`. Write down the commit; stay on it for a whole step.
+2. This PC needs its own Java setting for certificates only if something is downloaded (notes on `test-results`). Nothing should be.
+
+Two games at most at a time: `test-game.sh` sees to that. Start each line in the background; start both of a pair together. Each game is quiet, closes by itself, and leaves pictures in `run/gateworlds-<first part of its list>/screenshots/`.
+
+## Step 1. Self-tests (both together)
+```
+bash hollowcrown/tools/test-game.sh runSelftestServer
+bash hollowcrown/tools/test-game.sh runSelftestClient -PwithTooltips -PwithJei -PwithPuffish
+```
+Name every FAIL line. Go on to step 2 even if something fails, unless the game does not start at all.
+
+## Step 2. Quick pass: every place seen, every gate fought once (four games, two at a time)
+```
+bash hollowcrown/tools/test-game.sh runGateWorldsClient -Ponly=b1-views,b1-purge,b2-views,b2-purge,a1-views,a1-purge,a2-views,a2-purge
+bash hollowcrown/tools/test-game.sh runGateWorldsClient -Ponly=a3-views,a3-purge,s1-views,s1-purge,s2-views,s2-purge,s3-views,s3-purge
+bash hollowcrown/tools/test-game.sh runGateWorldsClient -Ponly=e1-views,e1-purge,e5-views,e5-purge,d1-views,d1-purge,d6-views,d6-purge
+bash hollowcrown/tools/test-game.sh runGateWorldsClient -Ponly=c1-views,c1-purge,c2-views,c2-purge,c7-views,c7-purge,a4-views,a4-purge,s6-views,s6-purge
+```
+**Push the results of each game as soon as it ends**, so eddiespc mends while the next one runs.
+
+## Step 3. The rest (after step 2; leave out a gate whose purge failed until it is mended)
+```
+bash hollowcrown/tools/test-game.sh runGateWorldsClient -Ponly=b1-hunt,b1-hold,b1-red,b1-strong,b1-limit,b2-hunt,b2-hold,b2-red,b2-strong,b2-limit,a1-hunt,a1-hold,a1-red,a1-strong,a1-limit,a2-hunt,a2-hold,a2-red,a2-strong,a2-limit
+bash hollowcrown/tools/test-game.sh runGateWorldsClient -Ponly=a3-hunt,a3-hold,a3-red,a3-strong,a3-limit,s1-hunt,s1-hold,s1-red,s1-strong,s1-limit,s2-hunt,s2-hold,s2-red,s2-strong,s2-limit,s3-hunt,s3-hold,s3-red,s3-strong,s3-limit
+bash hollowcrown/tools/test-game.sh runGateWorldsClient -Ponly=e1-red,e1-strong,e1-limit,e5-red,e5-strong,e5-limit,d1-hunt,d1-red,d1-strong,d1-limit,d6-hunt,d6-red,d6-strong,d6-limit
+bash hollowcrown/tools/test-game.sh runGateWorldsClient -Ponly=c1-hunt,c1-hold,c1-red,c1-strong,c1-limit,c2-hunt,c2-hold,c2-red,c2-strong,c2-limit,c7-hunt,c7-hold,c7-red,c7-strong,c7-limit,a4-hunt,a4-hold,a4-red,a4-strong,a4-limit,s6-hunt,s6-hold,s6-red,s6-strong,s6-limit
+```
+A game that crashes or hangs costs only itself: note the gate and part it was in, and start its list again from the next part. A fight is given up after 15 minutes.
+
+## What passing means
+- Each fight writes `RESULT WON`; the OUT line shows the hunter home and the chest's loot; no creature is `left for now`; no error in the log from Solo Leveling.
+- **Somebody has looked at every picture**, beside the gate's concept picture (`docs/shots/gates/worlds/<id>-*.png`): anything missing, black, floating, buried, flickering or out of place; does it look as good as its concept?
+- Write down for each gate: lowest fps, seconds the Lord lasted (LORD lines of `strong` and `limit`), the loot, and errors.
+
+## Look at these on purpose (found by the offline preview, not seen in a game)
+- **b1**, arrangement 0: large creatures from the west rooms (cupbearer, chandler, sealer) stop near (-40, 5, -7) and don't reach the heart?
+- **a3**, purge: does the pendulum stop at (0, 2, -48) and never leave its area?
+- **s1**: does something fill most of the `horn` view?
+- **d6**: is the hunter carried round on the turning floor without jitter? **a4**: do the moving pieces and the sky draw at all? **e1**: is the light one sees the area where things can be hurt?
+
+## Results
+`docs/test-results/<date>-gates-<step><which>.md` on the branch `test-results`, as always, with for each gate two or three of its best pictures and every picture that shows a fault (JPG, small). The owner wants to see them. First line: the commit tested and what failed.
