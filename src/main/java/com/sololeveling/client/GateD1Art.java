@@ -373,7 +373,7 @@ final class GateD1Art extends FloorArt {
             float back = 180 * (1 - ramp(t, 24, 42));
             spin = back;
             look = -back * ramp(t, 4, 20);
-            wire = t > 46;
+            wire = t > 51;
             up = -24 * hold(t, 40, 48, 52, 60);
             inL = 40 * hold(t, 34, 44, 46, 51);
             p.turn("thinL", 0, 0, -14 * hold(t, 24, 34, 48, 58));
@@ -494,7 +494,9 @@ final class GateD1Art extends FloorArt {
          bend = 14 * k;
          head = 22 * k;
       }
-      if (!wire) {
+      if (wire) {
+         p.turn("wire", up, 0, 0);
+      } else {
          p.hide("wire");
       }
       p.turn("lean", leanX, spin % 360, leanZ).turn("body", bend, turn, 0).turn("head", head - bend * 0.5F, look, 0);

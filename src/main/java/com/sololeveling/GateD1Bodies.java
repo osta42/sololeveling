@@ -548,7 +548,8 @@ final class GateD1Bodies {
          }
       }
       // between the two hands, when both are before it
-      s.bone("wire", "body", v(0, 21, 25));
+      // it hangs from the line of the shoulders, so it goes up and down with the arms
+      s.bone("wire", "body", v(0, 48, 0));
       s.limb(v(-26, 21, 27), v(26, 21, 27), .6, WIRE);
       for (int k = -1; k <= 1; k += 2) {
          s.limb(v(k * 26, 18, 27), v(k * 26, 24, 27), 1.7, DARKW);

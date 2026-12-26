@@ -133,7 +133,7 @@ public final class GateD1 extends GatePlan {
 
    @Override
    public List<View> views() {
-      return List.of(new View("cut", 0, 0.5, 38, 180, -8), new View("lane", -4, 0.5, 28, 145, -8), new View("kiln", -8, 0.5, 14, 110, -10), new View("gate", 0, 0.5, 13, 180, -6),
+      return List.of(new View("cut", 0, 0.5, 38, 180, -8), new View("lane", 13, 0.5, 30.5, 104, -8), new View("kiln", 0, 0.5, -7, 104, -14), new View("gate", 0, 0.5, 13, 180, -6),
          new View("yard", 0, 0.5, 0, 180, -14), new View("crowd", 6, 0.5, -12, 225, -10), new View("back", 0, 0.5, -30, 0, -8), new View("above", 0, 24, 38, 180, 32),
          new View("neighbour", 0, 0.5, -8, 180, -2, 14, "neighbour", GateD1Folk.Neighbour.SLAP), new View("crock", 0, 0.5, -8, 180, -2, 14, "crock", GateD1Folk.Crock.SLIP),
          new View("carrier", 0, 0.5, -8, 180, -6, 16, "carrier", GateD1Folk.Carrier.YOKE), new View("likeness", 0, 0.5, -8, 180, -2, 10, "likeness", GateD1Folk.Likeness.CUT),
@@ -193,7 +193,7 @@ public final class GateD1 extends GatePlan {
          }
       });
       List<double[]> used = new ArrayList<>();
-      double[][] at = stage.arrangement == 0 ? new double[][] {{-10, 17}, {2, 9}} : new double[][] {{-15, 18}, {15, 18}};
+      double[][] at = stage.arrangement == 0 ? new double[][] {{-10, 17}, {2, 9}} : new double[][] {{-17, 18}, {17, 18}};
       boolean carriers = stage.elites(0) > 0;
       if (hunt) {
          this.put(stage, f, used, 1, at[0], stage.count(2), stage.count(1), carriers);

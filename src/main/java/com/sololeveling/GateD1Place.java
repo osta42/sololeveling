@@ -103,14 +103,14 @@ final class GateD1Place {
       } else {
          this.kilns.add(new Kiln(-18, -20, 5, 22, Direction.EAST, true));
          this.kilns.add(new Kiln(17, -8, 5, 21, Direction.WEST, true));
-         this.kilns.add(new Kiln(-6, 17, 5, 21, Direction.WEST, false));
-         this.kilns.add(new Kiln(6, 17, 5, 19, Direction.EAST, false));
+         this.kilns.add(new Kiln(-8, 17, 5, 21, Direction.WEST, false));
+         this.kilns.add(new Kiln(8, 17, 5, 19, Direction.EAST, false));
          this.houses.add(new House(-29, 23, -20, 30, Direction.EAST, false));
-         this.houses.add(new House(-29, 4, -21, 11, Direction.SOUTH, false));
+         this.houses.add(new House(-29, 4, -22, 11, Direction.SOUTH, false));
          this.houses.add(new House(20, 23, 29, 30, Direction.WEST, true));
-         this.houses.add(new House(21, 4, 29, 11, Direction.SOUTH, false));
-         this.houses.add(new House(-17, 4, -9, 9, Direction.SOUTH, false));
-         this.houses.add(new House(9, 4, 17, 9, Direction.SOUTH, false));
+         this.houses.add(new House(22, 4, 29, 11, Direction.SOUTH, false));
+         this.houses.add(new House(-16, 4, -9, 9, Direction.SOUTH, false));
+         this.houses.add(new House(9, 4, 16, 9, Direction.SOUTH, false));
       }
       FloorCanvas own = new FloorCanvas();
       this.build(own);
@@ -147,6 +147,10 @@ final class GateD1Place {
       if (z >= -4 && z <= 2) {
          // the wall between lanes and Yard
          return d < 3.4 ? 6 : 9;
+      }
+      if (z >= 40) {
+         // behind the way in the land goes up at once: nothing is to be seen past it
+         return 6 + 3 * Math.min(2, z - 40);
       }
       double n = z < -4 ? 0.3 * (Sculpt.hash(x / 3, 1, z / 3) - 0.5) : 2.6 * (noise(x, z, 6, 5) - 0.5);
       int most = 12 + 3 * (int)Math.floor(2.4 * noise(x, z, 13, 9));

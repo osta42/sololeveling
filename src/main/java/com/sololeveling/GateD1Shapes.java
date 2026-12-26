@@ -273,7 +273,7 @@ final class GateD1Shapes {
       place.build(c);
       // ware: on the ground by the walls, where no block stands
       int pots = 0;
-      for (int i = 0; i < 1500 && pots < 90; i++) {
+      for (int i = 0; i < 1500 && pots < 64; i++) {
          double x = (Sculpt.hash(i, 1, 200 + place.arrangement) - .5) * 58, z = 32 - Sculpt.hash(i, 2, 200) * 68;
          int bx = (int)Math.round(x), bz = (int)Math.round(z);
          if (GateD1Place.away(bx, bz) > 0 || !c.empty(bx, 0, bz) || c.empty(bx, -1, bz) || place.heat(x, z) != null || Math.abs(x) < 5 && z > 24 || Math.abs(x) < 4 && z < 6 && z > -4) {
@@ -352,7 +352,7 @@ final class GateD1Shapes {
          case 2 -> new double[][] {{4, 0}, {9, 4}, {11, 9}, {10.4, 10.4}};
          default -> new double[][] {{5.4, 0}, {6, 10}, {4, 17}, {3, 24}, {4.4, 26}};
       };
-      GateD1Bodies.turned(s, 0, 0, p, 7, 1.6, a, b);
+      GateD1Bodies.turned(s, 0, 0, p, 6, 1.6, a, b);
       s.disc(v(0, .8, 0), v(0, 1, 0), p[0][0] + .6, 1.6, 4, b);
       s.disc(v(0, p[p.length - 1][1] - 3, 0), v(0, 1, 0), p[p.length - 2][0] * .8, .8, 4, GateD1Bodies.INK);
       if (kind == 0) {
