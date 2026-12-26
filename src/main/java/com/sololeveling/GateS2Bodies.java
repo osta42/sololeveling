@@ -119,6 +119,11 @@ final class GateS2Bodies {
          }
       }
       s.bone("heap", "root", v(0, 0, 0));
+      for (int i = 0; i < 16; i++) {
+         // a drift, blown up from one side
+         double a = i * 2.4, r = 1.7 * Math.sqrt(i), h = Math.max(1.4, 6.6 - r * .8 + 1.6 * hash(i, 3, 4)), w = 2.2 + hash(i, 4, 4);
+         s.bar(v(Math.cos(a) * r, 0, Math.sin(a) * r), v(Math.cos(a) * r * .8 + .8, h, Math.sin(a) * r * .8), v(Math.cos(a), 0, Math.sin(a)), w * 1.5, w, i % 5 == 0 ? PALEICE : SNOW);
+      }
       for (int i = 0; i < 11; i++) {
          double a = i * 2.4, r = 2 + 6 * hash(i, 1, 4);
          s.shard(v(Math.cos(a) * r, 0, Math.sin(a) * r), v(Math.cos(a) * (r + 3), 2 + 3 * hash(i, 2, 4), Math.sin(a) * (r + 3)), 1.2, i % 3 == 0 ? ICE : PALEICE);
@@ -337,6 +342,7 @@ final class GateS2Bodies {
       s.shard(v(0, 42, 45), v(0, 36, 45), 2.4, PALEICE);
       s.bone("head", "", null);
       for (int k = -1; k <= 1; k += 2) {
+         s.bone("head", "", null);
          double[] last = v(k * 5, 55, 33);
          for (int i = 1; i <= 9; i++) {
             double a = i * .56, r = 9.4 - i * .5;

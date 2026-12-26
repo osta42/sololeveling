@@ -59,10 +59,12 @@ No slippery ice where anyone walks: `packed_ice` and `blue_ice` only from the se
 | Under it | `blue_ice` and `packed_ice`, half and half by `hash`; two deep, more where a neighbour is lower |
 | The Whirl | the same, arms edged with `snow_block`, middle `BLACK_ICE` over `blue_concrete` |
 | The Lee | top `CLEAR_ICE`, 1 in 4 `snow_block` in drifts; the lead cells `CLEAR_ICE` always; under all of it `BLACK_ICE` at y -2 and `blue_concrete` at -3, never removed |
-| The Patience | deck and hold floor `dark_oak_planks`, `spruce_planks`; hull `WALL` behind the drawn planks, one thick |
+| The Patience | deck and hold floor `dark_oak_planks`, `spruce_planks`; hull of real `dark_oak_planks`, `spruce_planks` and dark oak logs, fences for rails; carved only: rigging, guns, hammocks, splinters, icicles (owner's rule on real blocks) |
+| Waterspout | its column real snow, pale, packed and blue ice in winding streaks, y 1 to 26, radius 3.4 to 4.6; three carved rings turn above it |
 | Spout stair | `PALE_ICE`, 3 wide, radius 5 to 8, y 1 to 22 in two and a half turns, a ledge 5 x 5 on top |
-| Masts | `stripped_dark_oak_log` 1 thick to y 3, drawn above |
+| Masts | real dark oak logs 9 to 11 high; carved: tops, yards, shrouds, sails, and the trunk only while a mast falls |
 | Behind the wave | `WALL`, one thick, 7 south of the wave's foot, from the ice up to y 24 |
+| The wave's foot | real ice and snow up to about 32 high on the side one sees, where it does not move; the carved part grows out of it |
 ## 5. Light, sky, air
 - **Accent: aurora green `#5fe3c0`** (also the gate's colour). The only warm light is the ship's lamp, `#ffd98a`, and his buttons. Warnings are orange `#ff7a1e`; nothing else on the ground is orange.
 - Unseen light 12 at y 5 over every way and area, every 7 blocks; 15 round the rim of the Lee, 9 above the ground. No lamp is ever put out during the fight.
@@ -70,7 +72,7 @@ No slippery ice where anyone walks: `packed_ice` and `blue_ice` only from the se
 - `fog` `#1c4256`, near 70, far 300. `light`: red .42 + .55 lit, green .52 + .50 lit, blue .62 + .42 lit.
 - Particles, at most 80 near a hunter: `snowflake`, spawned with no speed, so they hang.
 ## 6. The wave: exactly how it moves
-- **It is one carved shape, `wave`, and no blocks.** Blocks would cost about 40,000 and could not lean. The renderer draws shapes solid, without see-through, so light in it is made with paint: every fifth column a pale stripe with a weak glow (.25), and the part round the ship brighter.
+- **Its foot is real ice and snow blocks, and what moves is one carved shape, `wave`.** All of it in blocks would cost about 40,000 and could not lean. The renderer draws shapes solid, without see-through, so light in it is made with paint: every fifth column a pale stripe with a weak glow (.25), and the part round the ship brighter.
 
 **Making.** 20 upright **staves** side by side, each 10 wide, from x -100 to 100, overlapping by .4. In each stave 5 columns of 26 flat bars, 2 deep, plus 15 `shard`s of foam on the lip: 145 boxes, 2,900 in all. A column follows this line, `t = x / 100`, `k` 0 to 26, `a = 1.3 pi k / 26`, `c = max(0, k - 9) / 17`, `H = 62 (1 - .42 t²)`:
 - `y = -4 + H sin(min(pi/2, .62 a))` up to k 15, then `-4 + H (1 - .34 ((k - 16) / 10)^1.7)`
@@ -296,3 +298,39 @@ At most 14 things and 7 creatures in view, 12 moving. `reach`: wave, surge, calm
 10. **In a hold hunters begin in the Lee.** The long way is skipped.
 11. **In a hunt he travels under the ice,** and the last phase is always at the foot of the wave.
 12. **The ship sails off without him,** with his hat on the wheel. Darker choice: she goes down at last, with him, as she should have.
+
+## 17. As built (2026-12-26): where the gate differs from the plan above
+Where this section and an earlier one disagree, this one is right. Nothing here has been seen in the game yet: the place, shapes and poses were looked at with a small painter outside it.
+
+**From the owner's rule on real blocks**
+- **The Patience** is planks, logs and fences; carving is only for icicles, shrouds, guns, hammocks and splinters. As she is made of blocks she does not tilt when she settles: her hammocks swing and snow falls instead. In arrangement 1 only what stands out of the ice is laid.
+- **The wave's foot** is ice and snow, about 32 high, on its near side only. Its back is never seen and lies outside the room, so nothing is built there.
+- **The masts** are real logs. When one falls its logs go at tick 10 and the carved trunk takes their place; the blow is at tick 30.
+- **The spout** is real ice to y 26 and turns only above that.
+- Blocks: 142,305 in arrangement 0 and 141,600 in arrangement 1 (limit 250,000).
+
+**Place**
+- The Constancy is .9 of her size, at (-31, 16, -88), turned 82, rolled 24, pitch -9. Worked out for every hour of the clock: the lip never comes nearer than 2.6 blocks.
+- The ice teeth in the Lee stand at (14, -19), (-14, -19), (14, -50), (-14, -50).
+- One mouth for each arrangement: east in 0, west in 1.
+- The wave runs on to x 150 on both sides, and a far frozen sea is drawn round the room to 230.
+- `digs` keeps the floor of the Lee whole: his leads and the ending depend on it.
+- Footprints are left as steam, not as blocks. The hanging drops are turned cubes.
+
+**Fight**
+- No `storm` prop: the clock is `stage.mood`, 0 to 8, and 20 in the ending. Sky, fog and light read it.
+- Spindrifts begin 3.5 above the ground.
+- Hold: creatures come from (-24, -22), (24, -22) and (0, -60).
+- Whoever comes into the Lee early is washed out to the mouth, unhurt.
+- A swell's gap always lies free at the Lamp.
+- Under the twist without healing, frost shows near the Lamp instead of its warmth.
+- Hard Over pushes hunters with the push of an explosion, the only one the client obeys while walking.
+
+**Ending**
+- The white flash is fog, sky and light together, from tick 48 for about 25 ticks: the base has no flash for the whole screen.
+- The frozen sea is taken away two sections a tick, three once the front is past z 100.
+- He falls in this order: anchor set down, hat off, a hand over his eyes towards the ship, a nod, and he is water. His coat, hat and buttons stay on a pool that dries before the end.
+
+**Red gate and darkness:** the aurora is red and violet and the fog takes some of that colour; under the Darkness twist there is no aurora.
+
+**Sizes made:** about 20,000 boxes of the 24,000, wave 5,770, hall 4,376, calm 2,336, surge 936, Constancy 920, Ysveld 713. The highest picture is the wave's, 5,911 of 16,384.

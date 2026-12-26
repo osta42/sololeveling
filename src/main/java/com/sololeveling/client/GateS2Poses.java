@@ -456,6 +456,7 @@ final class GateS2Poses {
          case FIRST -> {
             float w = ramp(t, 0, 10), s = snap(t, 12, 15), back = ramp(t, 18, 26), out = w * (1 - s);
             p.turn("body", -10 * out + 24 * s * (1 - back), -38 * out + 40 * s * (1 - back), 0).turn("armR", -126 * out - 46 * s * (1 - back), 0, -22 * out).turn("foreR", -36 * out + 20 * s * (1 - back), 0, 0);
+            p.turn("hook", 62 * s * (1 - back), 0, 0);
             p.turn("armL", -46 * out + 30 * s * (1 - back), 0, 18 * out).turn("legL", -26 * s * (1 - back), 0, 0).turn("legR", 20 * s * (1 - back), 0, 0).turn("head", 0, 30 * out - 24 * s * (1 - back), 0);
          }
          case FIRST + 1 -> {
@@ -780,7 +781,8 @@ final class GateS2Poses {
                // twice round at his side
                p.turn("anchor", 90 * w - 31 * t, 0, 0);
             } else {
-               p.turn("anchor", -84 * k, 0, 0).move("anchor", 0, 0, far * 1.02F);
+               float down = (float)Math.toRadians(70 * w * k - 12);
+               p.turn("anchor", -84 * k, 0, 0).move("anchor", 0, -far * sin(down), far * cos(down));
                if (far > 0.4F) {
                   p.mode("cast", 0).size("cast", 1, 1, far).turn("cast", 70 * w * k - 12, 0, 0);
                }
@@ -857,7 +859,7 @@ final class GateS2Poses {
             float k = 1 - ramp(t, 60, 69), pull = sin(t * 0.4F);
             p.turn("armL", (-76 + 10 * pull) * k, -36 * k, 0).turn("armR", (-76 - 10 * pull) * k, 36 * k, 0).turn("foreL", -34 * k, 0, 0).turn("foreR", -34 * k, 0, 0).turn("chest", 14 * k, 7 * pull * k, 0).turn("head", 10 * k, -9 * pull * k, 0);
             if (t < 62) {
-               p.hide("anchor").mode("cast", 0).turn("cast", 60, 0, 0).size("cast", 1, 1, 14);
+               p.hide("anchor").mode("cast", 0).turn("cast", 82, 0, 0).size("cast", 1, 1, 14);
             }
          }
          case 28 -> p.turn("head", -14, 0, 0);
