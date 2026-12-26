@@ -37,6 +37,9 @@ public final class Deep {
       for (FloorPlan plan : FloorPlan.all()) {
          plan.register();
       }
+      for (GatePlan plan : GatePlan.gates()) {
+         plan.register();
+      }
       TYPES.register(modBus);
       modBus.addListener(EntityAttributeCreationEvent.class, event -> {
          // at their floors' levels (148 and 200): about 72,000 and 100,000 health, heaviest blows about 112 and 131 before armour,
@@ -45,6 +48,9 @@ public final class Deep {
          event.put(SURGEON.get(), boss(440.6, 14.22, 0.27));
          event.put(PATIENT.get(), boss(275.3, 11.34, 0.25));
          for (FloorPlan plan : FloorPlan.all()) {
+            plan.attributes(event);
+         }
+         for (GatePlan plan : GatePlan.gates()) {
             plan.attributes(event);
          }
       });

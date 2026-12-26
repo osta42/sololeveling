@@ -80,15 +80,78 @@ public final class GateRoll {
       }
    }
 
-   public record Roll(Environment environment, Clear clear, Twist twist, boolean red) {
+   /**
+    * A gate's roll. {@code world} is one of the 48 places ({@link GatePlan#index}), or 0 for the four first environments:
+    * all gates found before 2026-12-26. The environment stays as what stands in if that place is not in the game.
+    */
+   public record Roll(Environment environment, Clear clear, Twist twist, boolean red, int world, int arrangement) {
+      /** The bits {@link #pack} uses. */
+      public static final int BITS = 18;
+
+      public Roll(Environment environment, Clear clear, Twist twist, boolean red) {
+         this(environment, clear, twist, red, 0, 0);
+      }
+
+      /** The same roll in one of the 48 places. */
+      public Roll in(int world, int arrangement) {
+         return new Roll(this.environment, this.clear, this.twist, this.red, world, arrangement);
+      }
+
+      /** Its place, or null for one of the four environments. */
+      public GatePlan plan() {
+         return GatePlan.at(this.world);
+      }
+
+      public net.minecraft.network.chat.Component place() {
+         GatePlan plan = this.plan();
+         return plan != null ? plan.title() : net.minecraft.network.chat.Component.translatable("sgate.solo_leveling.env." + this.environment.key);
+      }
+
+      public net.minecraft.network.chat.Component lord() {
+         GatePlan plan = this.plan();
+         return plan != null ? plan.lordTitle() : GateLords.Lord.of(this.environment).title();
+      }
+
+      public int lordColor() {
+         GatePlan plan = this.plan();
+         return plan != null ? plan.color : GateLords.Lord.of(this.environment).color;
+      }
+
+      public int phases(Rank rank) {
+         GatePlan plan = this.plan();
+         return plan != null ? plan.phases(this.red) : GateLords.phases(rank, this.red);
+      }
+
       /** The roll in one int, for saving and for the entrance panel. */
       public int pack() {
-         return this.environment.ordinal() | this.clear.ordinal() << 3 | this.twist.ordinal() << 6 | (this.red ? 1 : 0) << 10;
+         return this.environment.ordinal() | this.clear.ordinal() << 3 | this.twist.ordinal() << 6 | (this.red ? 1 : 0) << 10 | (this.world & 63) << 11
+            | (this.arrangement & 1) << 17;
       }
 
       public static Roll unpack(int packed) {
-         return new Roll(Environment.at(packed & 7), Clear.at(packed >> 3 & 7), Twist.at(packed >> 6 & 15), (packed >> 10 & 1) == 1);
+         return new Roll(Environment.at(packed & 7), Clear.at(packed >> 3 & 7), Twist.at(packed >> 6 & 15), (packed >> 10 & 1) == 1, packed >> 11 & 63, packed >> 17 & 1);
       }
+   }
+
+   /** With fewer places than this of its own, a rank still rolls the four environments too. */
+   static final int ENOUGH = 4;
+
+   /**
+    * One of the 48 places for a new gate of this rank, or 0 for an environment. {@code near} are the places of the gates of
+    * its rank, nearest first: none of the nearest seven is taken again while another is free.
+    */
+   static int world(Rank rank, List<Integer> near, RandomSource random) {
+      List<Integer> free = new ArrayList<>(GatePlan.of(rank).stream().map(p -> p.index).toList());
+      if (free.isEmpty() || free.size() < ENOUGH && random.nextInt(ENOUGH) >= free.size()) {
+         return 0;
+      }
+      for (int other : near.subList(0, Math.min(GatePlan.EACH - 1, near.size()))) {
+         if (free.size() == 1) {
+            break;
+         }
+         free.remove((Integer)other);
+      }
+      return free.get(random.nextInt(free.size()));
    }
 
    /** The clear conditions a gate of this rank can have. */

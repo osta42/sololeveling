@@ -276,7 +276,13 @@ public final class SealedGates {
       int land = Rings.zoneLevel(distance);
       Rank rank = rankAt(distance);
       RandomSource random = RandomSource.create(level.getSeed() ^ chunkX * 341873128712L ^ chunkZ * 132897987541L);
-      add(store, x, z, rank, land, GateRoll.roll(rank, random));
+      add(store, x, z, rank, land, GateRoll.roll(rank, random).in(GateRoll.world(rank, near(store, x, z, rank), random), random.nextInt(2)));
+   }
+
+   /** The places of the gates of this rank, the nearest first. */
+   private static List<Integer> near(Store store, int x, int z, Rank rank) {
+      return store.sites.values().stream().filter(s -> s.rank == rank && s.roll.world() > 0).sorted(java.util.Comparator.comparingDouble(s -> Math.hypot(s.x - x, s.z - z)))
+         .map(s -> s.roll.world()).toList();
    }
 
    static Site add(Store store, int x, int z, Rank rank, int land, GateRoll.Roll roll) {
@@ -343,6 +349,11 @@ public final class SealedGates {
 
    /** The gate stone: rubble, a cracked standing ring facing east and west, two broken obelisks, shards of crystal. */
    static void raise(ServerLevel level, Site site) {
+      if (site.roll.plan() != null) {
+         GateStone.raise(level, site, site.roll.plan());
+         site.state = OPEN;
+         return;
+      }
       int x = site.x;
       int y = site.y;
       int z = site.z;
@@ -402,6 +413,10 @@ public final class SealedGates {
       if (site.y == Integer.MIN_VALUE || !level.isLoaded(new BlockPos(site.x, site.y, site.z))) {
          return;
       }
+      if (site.roll.plan() != null) {
+         GateStone.darken(level, site);
+         return;
+      }
       BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
       for (int dx = -6; dx <= 6; dx++) {
          for (int dz = -6; dz <= 6; dz++) {
@@ -422,6 +437,10 @@ public final class SealedGates {
 
    /** The rift in the ring, turning in the rank's colour (red for a red gate). */
    private static void draw(ServerLevel level, Site site, long now) {
+      if (site.roll.plan() != null) {
+         GateStone.draw(level, site, site.roll.plan(), now);
+         return;
+      }
       Vec3 c = site.centre();
       int color = (site.roll.red() ? 0xFFFF3030 : site.rank.color) & 0xFFFFFF;
       DustParticleOptions dust = new DustParticleOptions(Vec3.fromRGB24(color).toVector3f(), 1.3F);
@@ -506,6 +525,21 @@ public final class SealedGates {
       int wavePause;
       int nextAmbush;
       int published = -1;
+      /** One of the 48 places: its fight. Null in the four environments. */
+      GateStage stage;
+      /** Its groups that are down, a bit for each. */
+      int down;
+      /** Ticks since its Lord fell: the place is ending. -1 before. */
+      int ending = -1;
+
+      /** What stands before the Lord, and how much of that is clear. */
+      int parts() {
+         return this.stage != null ? this.stage.gate.areas() : this.layout().rooms.size();
+      }
+
+      int partsDone() {
+         return this.stage != null ? Integer.bitCount(this.down) : (int)this.rooms.stream().filter(r -> r.cleared).count();
+      }
 
       Run(Site site, int slot, ServerLevel level, GateSpace.Work work, UUID finder) {
          this.site = site;
@@ -594,7 +628,7 @@ public final class SealedGates {
 
    /** The entrance panel's second number: rank, roll and land level packed. */
    public static int packInfo(Site site) {
-      return site.rank.ordinal() | site.roll.pack() << 3 | Math.clamp(site.land, 0, 1023) << 14;
+      return site.rank.ordinal() | site.roll.pack() << 3 | Math.clamp(site.land, 0, 1023) << 3 + GateRoll.Roll.BITS;
    }
 
    public static Rank packedRank(int b) {
@@ -602,11 +636,11 @@ public final class SealedGates {
    }
 
    public static GateRoll.Roll packedRoll(int b) {
-      return GateRoll.Roll.unpack(b >> 3 & 0x7FF);
+      return GateRoll.Roll.unpack(b >> 3 & (1 << GateRoll.Roll.BITS) - 1);
    }
 
    public static int packedLand(int b) {
-      return b >> 14 & 1023;
+      return b >> 3 + GateRoll.Roll.BITS & 1023;
    }
 
    /** The hunter stands in the ring: the System shows the gate and asks. */
@@ -713,11 +747,14 @@ public final class SealedGates {
          data.extra.put("sgate.snap", hunter.snap);
          data.num("sgate.in", 1);
          player.stopRiding();
-         int dz = index % 2 == 0 ? index : -index;
-         Party.accept(player, run.level, layout.entry.getX() + 0.5, layout.entry.getY(), layout.entry.getZ() + 0.5 + dz);
-         player.setYRot(-90.0F);
+         int side = index % 2 == 0 ? index : -index;
+         boolean north = run.roll().plan() != null;
+         // the 48 places are entered from the south, the four environments from the west
+         side = north ? Math.clamp(side, -3, 3) : side;
+         Party.accept(player, run.level, layout.entry.getX() + 0.5 + (north ? side : 0), layout.entry.getY(), layout.entry.getZ() + 0.5 + (north ? 0 : side));
+         player.setYRot(north ? 180.0F : -90.0F);
          player.sendSystemMessage(Component.translatable("sgate.solo_leveling.entered", run.rank().name(),
-            Component.translatable("sgate.solo_leveling.env." + run.roll().environment().key),
+            run.roll().place(),
             Component.translatable("sgate.solo_leveling.clear." + run.roll().clear().name().toLowerCase(java.util.Locale.ROOT)))
             .withColor(run.rank().color & 0xFFFFFF));
          index++;
@@ -728,6 +765,10 @@ public final class SealedGates {
       }
       for (GateSpace.Room room : layout.rooms) {
          run.rooms.add(new RoomState(room));
+      }
+      if (run.work instanceof GateLaying laid) {
+         run.stage = new GateStage(run.level, laid.plan, laid.middle, run.mobs, () -> living(run), run.roll(), run.hunters.size(), mob -> settle(run, mob));
+         laid.plan.begin(run.stage);
       }
       if (run.roll().twist() == GateRoll.Twist.TIME_LIMIT) {
          run.until = run.level.getGameTime() + 20L * 60L * TIME_LIMIT[run.rank().ordinal()];
@@ -869,6 +910,15 @@ public final class SealedGates {
       return mob;
    }
 
+   /** A creature one of the 48 places puts down: the gate's level, the Lord a little over it. */
+   private static void settle(Run run, Mob mob) {
+      int level = run.mobLevel() + (mob == run.stage.lord ? LORD_LEVELS : 0);
+      mob.finalizeSpawn(run.level, run.level.getCurrentDifficultyAt(mob.blockPosition()), MobSpawnType.EVENT, null);
+      prepare(run, mob, level);
+      run.level.addFreshEntity(mob);
+      Mobs.setLevel(mob, level);
+   }
+
    /** What every gate creature has: the gate's tag, no drops of gear, a long reach for hunters, fire resistance in the forge. */
    private static void prepare(Run run, Mob mob, int level) {
       mob.getPersistentData().putBoolean(TAG, true);
@@ -936,7 +986,39 @@ public final class SealedGates {
       publishAll(run);
    }
 
+   /** The Lord of one of the 48 places. */
+   private static void raiseLord(Run run) {
+      GatePlan plan = run.stage.gate;
+      plan.lord(run.stage);
+      Mob mob = run.stage.lord;
+      if (mob == null) {
+         GateSpace.log("The gate {} has no Lord in this game: it is cleared without one", plan.id);
+         run.lordDead = true;
+         return;
+      }
+      mob.getPersistentData().putBoolean(GateLords.TAG, true);
+      run.lord = new GateLords.Brain(mob, GateLords.Lord.of(run.roll().environment()), plan.phases(run.roll().red()), run.mobLevel() + LORD_LEVELS);
+      if (!(mob instanceof GateLord)) {
+         // a boss of the pack: the System's bar stands for its own
+         run.bar = new ServerBossEvent(plan.lordTitle().copy().withColor(plan.color & 0xFFFFFF), BossEvent.BossBarColor.WHITE, barOverlay(run.lord.phases));
+      }
+      for (Hunter hunter : run.hunters.values()) {
+         ServerPlayer p = online(run.level.getServer(), hunter.id);
+         if (p != null) {
+            if (run.bar != null) {
+               run.bar.addPlayer(p);
+            }
+            Sys.overlay(p, Component.translatable("sgate.solo_leveling.lord.rises", plan.lordTitle()).withColor(plan.color & 0xFFFFFF));
+         }
+      }
+      publishAll(run);
+   }
+
    private static void raiseLord(Run run, BlockPos at) {
+      if (run.stage != null) {
+         raiseLord(run);
+         return;
+      }
       GateLords.Lord kind = GateLords.Lord.of(run.roll().environment());
       GateLords.Brain brain = GateLords.spawn(run.level, kind, at, run.mobLevel() + LORD_LEVELS, run.rank(), run.roll().red(), TAG);
       if (brain == null) {
@@ -986,7 +1068,22 @@ public final class SealedGates {
       GateSpace.Layout layout = run.layout();
       run.tick++;
       List<ServerPlayer> alive = living(run);
-      if (run.lord != null && !run.lordDead) {
+      if (run.stage != null) {
+         run.stage.tick();
+         if (run.ending >= 0) {
+            // the place ends; nobody can be hurt or lost in it any more
+            run.stage.gate.ending(run.stage, run.ending++);
+            if (run.ending >= run.stage.gate.endingTicks()) {
+               clear(run);
+            }
+            return;
+         }
+         stageLord(run);
+         if (run.lordDead) {
+            fallen(run);
+            return;
+         }
+      } else if (run.lord != null && !run.lordDead) {
          if (run.lord.mob.isAlive()) {
             boolean turned = GateLords.tick(run.lord, alive, mob -> minion(run, mob));
             if (turned && run.roll().clear() == GateRoll.Clear.HUNT) {
@@ -1050,7 +1147,7 @@ public final class SealedGates {
          clear(run);
          return;
       }
-      int done = (int)run.rooms.stream().filter(r -> r.cleared).count();
+      int done = run.partsDone();
       int code = java.util.Objects.hash(run.mobs.size(), done, run.sealOpen, run.anchor, run.wave, run.lord == null ? 0 : run.lord.phase, run.lord != null);
       if (code != run.published) {
          run.published = code;
@@ -1058,7 +1155,71 @@ public final class SealedGates {
       }
    }
 
+   /** The phases of a Lord of the 48 places. Ours count their own; a boss of the pack turns as its health goes. */
+   private static void stageLord(Run run) {
+      if (run.lord == null || run.lordDead) {
+         return;
+      }
+      if (!run.lord.mob.isAlive()) {
+         run.lordDead = true;
+      } else if (run.lord.mob instanceof GateLord lord) {
+         run.lord.phase = lord.phase();
+      } else if (run.lord.phase < run.lord.phases && run.lord.progress() < GateLords.threshold(run.lord.phase + 1, run.lord.phases)) {
+         run.lord.phase++;
+         run.stage.gate.turned(run.stage, run.lord.phase);
+      }
+   }
+
+   /** The Lord of one of the 48 places is down: its creatures crumble and the place begins to end. */
+   private static void fallen(Run run) {
+      run.ending = 0;
+      run.until = 0L;
+      run.stage.won = true;
+      run.bursts.clear();
+      if (run.bar != null) {
+         run.bar.removeAllPlayers();
+         run.bar = null;
+      }
+      for (Mob mob : run.mobs) {
+         if (mob.isAlive()) {
+            run.level.sendParticles(ParticleTypes.POOF, mob.getX(), mob.getY() + 0.8, mob.getZ(), 8, 0.3, 0.5, 0.3, 0.02);
+            mob.discard();
+         }
+      }
+      run.mobs.clear();
+      publishAll(run);
+   }
+
+   /** The groups of one of the 48 places: which are down, and once all are, the way to the Lord. */
+   private static void groups(Run run, List<ServerPlayer> alive) {
+      GatePlan plan = run.stage.gate;
+      for (int group = 1; group <= plan.areas(); group++) {
+         if ((run.down & 1 << group) == 0 && run.stage.over(group)) {
+            run.down |= 1 << group;
+            for (ServerPlayer p : alive) {
+               Sys.overlay(p, Component.translatable("sgate.solo_leveling.room.cleared", run.partsDone(), run.parts()));
+               p.playNotifySound(SoundEvents.UI_TOAST_IN, SoundSource.PLAYERS, 1.0F, 0.8F);
+            }
+            plan.cleared(run.stage, group);
+         }
+      }
+      if (run.roll().clear() != GateRoll.Clear.PURGE) {
+         return;
+      }
+      if (!run.sealOpen && run.partsDone() >= run.parts()) {
+         openSeal(run, alive);
+         plan.opened(run.stage);
+      }
+      if (run.sealOpen && run.lord == null && !run.lordDead && run.stage.near(plan.heart().getX(), plan.heart().getZ(), plan.lordReach())) {
+         raiseLord(run);
+      }
+   }
+
    private static void wakeNear(Run run, List<ServerPlayer> alive) {
+      if (run.stage != null) {
+         groups(run, alive);
+         return;
+      }
       for (int i = 0; i < run.rooms.size(); i++) {
          RoomState room = run.rooms.get(i);
          room.mobs.removeIf(mob -> !mob.isAlive());
@@ -1083,6 +1244,9 @@ public final class SealedGates {
    private static void purge(Run run, List<ServerPlayer> alive) {
       wakeNear(run, alive);
       GateSpace.Layout layout = run.layout();
+      if (run.stage != null) {
+         return;
+      }
       if (!run.sealOpen && run.rooms.stream().allMatch(r -> r.cleared)) {
          openSeal(run, alive);
       }
@@ -1119,7 +1283,7 @@ public final class SealedGates {
 
    private static void hunt(Run run, List<ServerPlayer> alive) {
       wakeNear(run, alive);
-      if (run.lord == null || run.lordDead || !run.lord.mob.isAlive() || run.tick < run.nextAmbush) {
+      if (run.lord == null || run.lordDead || !run.lord.mob.isAlive() || run.tick < run.nextAmbush || run.stage != null && !run.stage.gate.ambushes()) {
          return;
       }
       Mob lord = run.lord.mob;
@@ -1137,7 +1301,7 @@ public final class SealedGates {
          run.level.sendParticles(ParticleTypes.SQUID_INK, spot.getX() + 0.5, spot.getY() + 1.0, spot.getZ() + 0.5, 40, 0.6, 1.0, 0.6, 0.05);
          run.level.playSound(null, spot, SoundEvents.WARDEN_EMERGE, SoundSource.HOSTILE, 1.5F, 1.2F);
          for (ServerPlayer p : alive) {
-            Sys.overlay(p, Component.translatable("sgate.solo_leveling.hunt.ambush", run.lord.lord.title()).withColor(0xFFFF5555));
+            Sys.overlay(p, Component.translatable("sgate.solo_leveling.hunt.ambush", run.roll().lord()).withColor(0xFFFF5555));
          }
       }
       run.nextAmbush = run.tick + 20 * AMBUSH_SECONDS;
@@ -1198,7 +1362,7 @@ public final class SealedGates {
       for (Mob mob : run.mobs) {
          if (mob.distanceToSqr(at) < 9.0) {
             drained += run.lord != null && mob == run.lord.mob ? 5 : mob.hasCustomName() ? 3 : 2;
-         } else if (mob.getTarget() == null || mob.distanceToSqr(mob.getTarget()) > 12.0 * 12.0) {
+         } else if (run.stage == null && (mob.getTarget() == null || mob.distanceToSqr(mob.getTarget()) > 12.0 * 12.0)) {
             mob.getNavigation().moveTo(at.x, at.y, at.z, 1.1);
          }
       }
@@ -1223,6 +1387,16 @@ public final class SealedGates {
       }
       if (run.wavePause > 0) {
          run.wavePause -= 10;
+         return;
+      }
+      if (run.stage != null) {
+         if (run.wave >= run.waves) {
+            raiseLord(run);
+            return;
+         }
+         run.stage.wave(++run.wave);
+         run.stage.gate.wave(run.stage, run.wave, run.waves);
+         waveCalled(run, alive, anchor);
          return;
       }
       if (run.wave >= run.waves) {
@@ -1254,6 +1428,10 @@ public final class SealedGates {
             run.mobs.add(mob);
          }
       }
+      waveCalled(run, alive, anchor);
+   }
+
+   private static void waveCalled(Run run, List<ServerPlayer> alive, BlockPos anchor) {
       run.wavePause = 20 * 6;
       run.level.playSound(null, anchor, SoundEvents.RAID_HORN.value(), SoundSource.HOSTILE, 12.0F, 0.8F + 0.06F * run.wave);
       for (ServerPlayer p : alive) {
@@ -1415,6 +1593,9 @@ public final class SealedGates {
       if (run.lord != null) {
          GateLords.clearTemps(run.lord, run.level, true);
       }
+      if (run.stage != null) {
+         run.stage.end();
+      }
       for (Mob mob : run.mobs) {
          mob.discard();
       }
@@ -1442,13 +1623,13 @@ public final class SealedGates {
       data.num("sgate.state", state);
       data.num("sgate.rank", run.rank().ordinal());
       data.num("sgate.roll", run.roll().pack());
-      data.num("sgate.rooms", run.layout().rooms.size());
-      data.num("sgate.done", (int)run.rooms.stream().filter(r -> r.cleared).count());
+      data.num("sgate.rooms", run.parts());
+      data.num("sgate.done", run.partsDone());
       data.num("sgate.left", run.mobs.size());
       data.num("sgate.seal", run.sealOpen ? 1 : 0);
       data.num("sgate.lord", run.lord == null ? 0 : run.lordDead || !run.lord.mob.isAlive() ? 2 : 1);
       data.num("sgate.phase", run.lord == null ? 0 : run.lord.phase);
-      data.num("sgate.phases", GateLords.phases(run.rank(), run.roll().red()));
+      data.num("sgate.phases", run.roll().phases(run.rank()));
       data.num("sgate.wave", run.wave);
       data.num("sgate.waves", run.waves);
       data.num("sgate.anchor", run.anchor);
@@ -1555,7 +1736,7 @@ public final class SealedGates {
       Component twist = roll.twist() == GateRoll.Twist.NONE ? Component.translatable("sgate.solo_leveling.twist.none")
          : Component.translatable("sgate.solo_leveling.twist." + roll.twist().name().toLowerCase(java.util.Locale.ROOT));
       player.sendSystemMessage(Component.translatable(roll.red() ? "sgate.solo_leveling.found.red" : "sgate.solo_leveling.found", site.rank.name(),
-         Component.translatable("sgate.solo_leveling.env." + roll.environment().key),
+         roll.place(),
          Component.translatable("sgate.solo_leveling.clear." + roll.clear().name().toLowerCase(java.util.Locale.ROOT)), twist, site.x, site.y, site.z)
          .withColor((roll.red() ? 0xFFFF4040 : site.rank.color) & 0xFFFFFF));
       if (site.rank.ordinal() > Rank.of(Sys.data(player).level).ordinal()) {
@@ -1587,6 +1768,9 @@ public final class SealedGates {
       if (run.state == ACTIVE) {
          fight(run);
          return;
+      }
+      if (run.stage != null) {
+         run.stage.tick();
       }
       if (run.tick++ % 10 == 0) {
          exit(run);
@@ -1625,6 +1809,11 @@ public final class SealedGates {
    public static GateSpace.Layout layoutOf(ServerPlayer player) {
       Run run = inRun(player.getUUID());
       return run == null ? null : run.layout();
+   }
+
+   static GateStage stageOf(ServerPlayer player) {
+      Run run = inRun(player.getUUID());
+      return run == null ? null : run.stage;
    }
 
    static List<Mob> mobsOf(ServerPlayer player) {
@@ -1702,7 +1891,36 @@ public final class SealedGates {
       return brain == null ? null : brain.mob;
    }
 
+   /** /system gateplace target id [clear twist arrangement red]: one of the 48 places, its stone five blocks ahead, open now. */
+   private static int placeWorld(com.mojang.brigadier.context.CommandContext<net.minecraft.commands.CommandSourceStack> c, int clear, int twist, int arrangement, int red)
+      throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+      ServerPlayer player = EntityArgument.getPlayer(c, "target");
+      GatePlan plan = GatePlan.of(com.mojang.brigadier.arguments.StringArgumentType.getString(c, "id"));
+      if (plan == null) {
+         c.getSource().sendFailure(Component.literal("Built: " + String.join(" ", GatePlan.gates().stream().map(p -> p.id).toList())));
+         return 0;
+      }
+      GateRoll.Roll rolled = GateRoll.roll(plan.rank, player.getRandom());
+      GateRoll.Roll roll = new GateRoll.Roll(rolled.environment(), clear < 0 ? rolled.clear() : GateRoll.Clear.at(clear), twist < 0 ? rolled.twist() : GateRoll.Twist.at(twist), red == 1,
+         plan.index, arrangement < 0 ? player.getRandom().nextInt(2) : arrangement);
+      BlockPos at = player.blockPosition().relative(player.getDirection(), 14);
+      at = new BlockPos(at.getX(), player.serverLevel().getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, at.getX(), at.getZ()), at.getZ());
+      Site site = placeAt(player.serverLevel(), at, plan.rank, roll);
+      c.getSource().sendSuccess(() -> Component.translatable("sgate.solo_leveling.command", plan.rank.name(), site.x, site.y, site.z), true);
+      return 1;
+   }
+
    public static void commands(RegisterCommandsEvent event) {
+      var number = com.mojang.brigadier.arguments.IntegerArgumentType.integer(0, 9);
+      event.getDispatcher().register(Commands.literal("system").requires(s -> s.hasPermission(2))
+         .then(Commands.literal("gateplace").then(Commands.argument("target", EntityArgument.player())
+            .then(Commands.argument("id", com.mojang.brigadier.arguments.StringArgumentType.word())
+               .suggests((c, b) -> net.minecraft.commands.SharedSuggestionProvider.suggest(GatePlan.gates().stream().map(p -> p.id), b))
+               .executes(c -> placeWorld(c, -1, -1, -1, 0))
+               .then(Commands.argument("clear", number).then(Commands.argument("twist", number).then(Commands.argument("arrangement", number).then(Commands.argument("red", number)
+                  .executes(c -> placeWorld(c, com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(c, "clear"),
+                     com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(c, "twist"), com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(c, "arrangement") & 1,
+                     com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(c, "red")))))))))));
       event.getDispatcher().register(Commands.literal("system").requires(s -> s.hasPermission(2))
          .then(Commands.literal("sealedgate").then(Commands.argument("target", EntityArgument.player())
             .then(Commands.argument("rank", com.mojang.brigadier.arguments.IntegerArgumentType.integer(0, Rank.values().length - 1))
@@ -1889,11 +2107,19 @@ public final class SealedGates {
       REFS.clear();
       NEW_CHUNKS.clear();
       GateSpace.reset();
+      GateLaying.reset();
    }
 
    /** Ordinary hits from the gate's creatures and Lord are held to 60% of a hunter's health; a Lord's warned attacks are not. */
    @SubscribeEvent
    public static void onDamage(LivingDamageEvent.Pre event) {
+      if (event.getEntity() instanceof ServerPlayer hunter) {
+         Run ends = inRun(hunter.getUUID());
+         if (ends != null && ends.ending >= 0) {
+            event.setNewDamage(0.0F);
+            return;
+         }
+      }
       if (windup || !(event.getEntity() instanceof ServerPlayer player) || !(event.getSource().getEntity() instanceof LivingEntity attacker) || attacker instanceof Player) {
          return;
       }
@@ -1974,7 +2200,7 @@ public final class SealedGates {
          SimpleContainer mine = run.chests.get(player.getUUID());
          if (mine != null) {
             player.openMenu(new SimpleMenuProvider((id, inventory, p) -> ChestMenu.threeRows(id, inventory, mine),
-               Component.translatable("sgate.solo_leveling.chest", GateLords.Lord.of(run.roll().environment()).title())));
+               Component.translatable("sgate.solo_leveling.chest", run.roll().lord())));
          }
       }
    }

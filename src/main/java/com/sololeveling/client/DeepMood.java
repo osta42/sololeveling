@@ -111,6 +111,10 @@ final class DeepMood extends DimensionSpecialEffects.OverworldEffects {
    public boolean renderSky(ClientLevel level, int ticks, float partial, Matrix4f view, Camera camera, Matrix4f projection, boolean foggy, Runnable fog) {
       int kind = kind();
       Minecraft mc = Minecraft.getInstance();
+      if (FloorArt.gate() != null) {
+         GateSky.draw(FloorArt.here(), view, ticks + partial);
+         return true;
+      }
       if (FloorArt.here() != null) {
          kind = com.sololeveling.FloorPlan.voidAt(Pocket.floorAt(level, mc.player.getBlockX())) ? HallProp.VOID : HallProp.THEATRE;
       }

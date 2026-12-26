@@ -23,10 +23,29 @@ final class FloorCheck {
    private final Set<Long> walked = new HashSet<>();
    final List<String> faults = new ArrayList<>();
 
+   /** The most blocks a gate may be, by rank (docs/gates/README.md, "How a gate scales"). */
+   static final int[] GATE_BLOCKS = {60_000, 90_000, 120_000, 160_000, 200_000, 250_000};
+
    FloorCheck(FloorPlan plan) {
+      this(plan, Halls.draw(Halls.FLOORS + plan.floor), Halls.draw(Halls.FLOORS + plan.floor));
+   }
+
+   /** One of a gate's two arrangements. */
+   FloorCheck(GatePlan plan, int arrangement) {
+      this(plan, GateLaying.draw(plan, arrangement), GateLaying.draw(plan, arrangement));
+      if (this.blocks.size() > GATE_BLOCKS[plan.rank.ordinal()]) {
+         this.faults.add(this.blocks.size() + " blocks, more than " + GATE_BLOCKS[plan.rank.ordinal()] + " for rank " + plan.rank);
+      }
+      if (this.body(plan.chest().below()).isEmpty()) {
+         this.faults.add("its chest has no floor");
+      }
+      if (GateRoll.clears(plan.rank).contains(GateRoll.Clear.HOLD) && !this.reached(plan.anchor(arrangement), 3)) {
+         this.faults.add("what a hold defends cannot be walked to");
+      }
+   }
+
+   private FloorCheck(FloorPlan plan, Halls.Plan laid, Halls.Plan again) {
       this.plan = plan;
-      Halls.Plan laid = Halls.draw(Halls.FLOORS + plan.floor);
-      Halls.Plan again = Halls.draw(Halls.FLOORS + plan.floor);
       if (!java.util.Arrays.equals(laid.at(), again.at()) || !java.util.Arrays.equals(laid.states(), again.states())) {
          this.faults.add("two buildings of it differ");
       }

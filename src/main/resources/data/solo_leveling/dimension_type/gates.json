@@ -13,7 +13,7 @@
   "logical_height": 384,
   "min_y": -64,
   "height": 384,
-  "effects": "minecraft:overworld",
+  "effects": "solo_leveling:spire",
   "infiniburn": "#minecraft:infiniburn_overworld",
   "monster_spawn_light_level": 0,
   "monster_spawn_block_light_limit": 0

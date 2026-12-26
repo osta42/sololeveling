@@ -1,0 +1,231 @@
+package com.sololeveling;
+
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.function.Consumer;
+import java.util.function.Supplier;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.Vec3;
+
+/** One party's time in one of the 48 gates: a floor's stage, and what a gate has besides (its roll, its Lord, its size of party). */
+public final class GateStage extends FloorStage {
+   private static final int WAVES = 100;
+   public final GatePlan gate;
+   public final GateRoll.Clear clear;
+   public final GateRoll.Twist twist;
+   public final boolean red;
+   /** 0 or 1: which of its two arrangements this is. */
+   public final int arrangement;
+   /** Hunters who came in. */
+   public final int party;
+   private final List<Mob> creatures;
+   private final Consumer<Mob> settler;
+   private final Set<Integer> placed = new HashSet<>();
+   private final Map<Mob, Vec3> spots = new HashMap<>();
+   private int wave;
+   private boolean found;
+   Mob lord;
+
+   GateStage(ServerLevel level, GatePlan plan, BlockPos middle, List<Mob> mobs, Supplier<List<ServerPlayer>> players, GateRoll.Roll roll, int party, Consumer<Mob> settler) {
+      super(level, plan, middle, mobs, players);
+      this.gate = plan;
+      this.clear = roll.clear();
+      this.twist = roll.twist();
+      this.red = roll.red();
+      this.arrangement = roll.arrangement();
+      this.party = Math.max(1, party);
+      this.creatures = mobs;
+      this.settler = settler;
+   }
+
+   // ---------------------------------------------------------------- how many
+
+   /** So many for one hunter, and a third again for each hunter more. */
+   public int count(int alone) {
+      return (int)Math.round(alone * (1.0 + (this.party - 1) / 3.0));
+   }
+
+   /** So many elites, or twice that (two at least) under the twist of double elites. */
+   public int elites(int usual) {
+      return this.twist == GateRoll.Twist.DOUBLE_ELITES ? Math.max(2, usual * 2) : usual;
+   }
+
+   /** The most that should be awake together: six for one hunter, two more for each hunter more. */
+   public int most() {
+      return 4 + 2 * this.party;
+   }
+
+   public int awake() {
+      return (int)this.creatures.stream().filter(m -> m.isAlive() && !(m instanceof FloorMob one && one.asleep())).count();
+   }
+
+   // ---------------------------------------------------------------- creatures
+
+   @Override
+   public <T extends FloorMob> T add(int group, EntityType<T> type, double x, double y, double z, float yaw) {
+      T mob = super.add(group, type, x, y, z, yaw);
+      if (mob != null) {
+         this.placed.add(group);
+         this.spots.put(mob, mob.position());
+      }
+      return mob;
+   }
+
+   @Override
+   void settle(Mob mob) {
+      this.settler.accept(mob);
+   }
+
+   /** This group has been put down and none of it is left. */
+   boolean over(int group) {
+      return this.placed.contains(group) && this.down(group);
+   }
+
+   /** The group of the wave that is coming now. */
+   public int waveGroup() {
+      return WAVES + this.wave;
+   }
+
+   void wave(int wave) {
+      this.wave = wave;
+   }
+
+   /**
+    * One of the pack's own creatures, by its id: {@code cataclysm:coralssus}. Null if its mod is not in this game, so there
+    * must always be something of ours to take its place.
+    */
+   public Mob pack(String id, double x, double y, double z, float yaw) {
+      ResourceLocation key = ResourceLocation.tryParse(id);
+      if (key == null || !BuiltInRegistries.ENTITY_TYPE.containsKey(key)) {
+         return null;
+      }
+      Entity made = BuiltInRegistries.ENTITY_TYPE.get(key).create(this.level);
+      if (!(made instanceof Mob mob)) {
+         if (made != null) {
+            made.discard();
+         }
+         return null;
+      }
+      Vec3 at = this.world(x, y, z);
+      mob.moveTo(at.x, at.y, at.z, yaw, 0.0F);
+      mob.yBodyRot = mob.yHeadRot = yaw;
+      this.settle(mob);
+      this.creatures.add(mob);
+      this.spots.put(mob, mob.position());
+      return mob;
+   }
+
+   // ---------------------------------------------------------------- the Lord
+
+   /** The Lord rises here, awake: a creature of ours. */
+   public <T extends GateLord> T lord(EntityType<T> type, double x, double y, double z, float yaw) {
+      T mob = type.create(this.level);
+      if (mob == null) {
+         return null;
+      }
+      this.lord = mob;
+      mob.phases(this.gate.phases(this.red));
+      mob.join(this, 0);
+      Vec3 at = this.world(x, y, z);
+      mob.moveTo(at.x, at.y, at.z, yaw, 0.0F);
+      mob.yBodyRot = mob.yHeadRot = yaw;
+      this.settle(mob);
+      this.hardy(mob);
+      this.creatures.add(mob);
+      this.spots.put(mob, mob.position());
+      mob.rouse();
+      return mob;
+   }
+
+   /** The Lord rises here: a boss of the pack, by its id. Null if its mod is not in this game. */
+   public Mob lord(String id, double x, double y, double z, float yaw) {
+      Mob mob = this.pack(id, x, y, z, yaw);
+      if (mob != null) {
+         this.lord = mob;
+         mob.setCustomName(this.gate.lordTitle().copy().withColor(this.gate.color & 0xFFFFFF));
+         this.hardy(mob);
+      }
+      return mob;
+   }
+
+   /** The Lord, or null before it has risen. */
+   public Mob lord() {
+      return this.lord;
+   }
+
+   /** A Lord has six tenths more health for each hunter after the first. */
+   private void hardy(Mob mob) {
+      var health = mob.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH);
+      if (health != null && this.party > 1) {
+         health.addOrReplacePermanentModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(ResourceLocation.fromNamespaceAndPath(SoloLeveling.MODID, "gate_party"),
+            0.6 * (this.party - 1), net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+      }
+      mob.setHealth(mob.getMaxHealth());
+   }
+
+   // ---------------------------------------------------------------- the gate
+
+   /** The gate's one hidden thing has been found: the first time, one piece of the gate's own spoils for the finder. */
+   public void find(ServerPlayer finder) {
+      if (this.found) {
+         return;
+      }
+      this.found = true;
+      var spoils = GateSpoils.roll(this.gate.rank, this.red, this.level.getRandom());
+      for (int i = 0; i < spoils.getContainerSize(); i++) {
+         ItemStack stack = spoils.getItem(i);
+         if (!stack.isEmpty()) {
+            if (!finder.getInventory().add(stack)) {
+               finder.drop(stack, false);
+            }
+            break;
+         }
+      }
+      this.level.playSound(null, finder.blockPosition(), net.minecraft.sounds.SoundEvents.AMETHYST_BLOCK_CHIME, net.minecraft.sounds.SoundSource.PLAYERS, 1.2F, 0.8F);
+   }
+
+   /** In a hold, creatures with no hunter near go for what is defended. */
+   @Override
+   boolean draws(FloorMob mob, ServerPlayer hunter) {
+      if (this.clear != GateRoll.Clear.HOLD || mob == this.lord || mob.distanceToSqr(hunter) < 10.0 * 10.0) {
+         return false;
+      }
+      BlockPos anchor = this.gate.anchor(this.arrangement);
+      Vec3 at = this.world(anchor.getX(), anchor.getY(), anchor.getZ());
+      if (mob.distanceToSqr(at) > 4.0 && (mob.tickCount % 10 == 0 || mob.getNavigation().isDone())) {
+         mob.getNavigation().moveTo(at.x, at.y, at.z, 1.1);
+      }
+      return true;
+   }
+
+   @Override
+   void tick() {
+      super.tick();
+      if (this.age % 20 == 0) {
+         this.spots.keySet().removeIf(mob -> !mob.isAlive());
+         // whatever has fallen out of the place comes back to where it stood: a gate must always be winnable
+         this.spots.forEach((mob, at) -> {
+            if (this.y(mob.getY()) < this.gate.fallBelow() - 4) {
+               mob.setDeltaMovement(Vec3.ZERO);
+               mob.fallDistance = 0.0F;
+               mob.teleportTo(at.x, at.y, at.z);
+            }
+         });
+      }
+      if (this.age % 40 == 1) {
+         BlockPos heart = this.gate.heart();
+         Floors.hold(this.level, this.middle.offset(heart));
+      }
+   }
+}

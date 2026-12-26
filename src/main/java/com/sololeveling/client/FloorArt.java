@@ -3,6 +3,11 @@ package com.sololeveling.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.sololeveling.FloorMob;
 import com.sololeveling.FloorPlan;
+import com.sololeveling.GatePlan;
+import com.sololeveling.GateRoll;
+import com.sololeveling.GateSpace;
+import com.sololeveling.PlayerData;
+import com.sololeveling.Sys;
 import com.sololeveling.FloorProp;
 import com.sololeveling.Pocket;
 import java.util.HashMap;
@@ -34,6 +39,41 @@ abstract class FloorArt {
       }
    }
 
+   static {
+      for (GatePlan plan : GatePlan.gates()) {
+         try {
+            var make = Class.forName("com.sololeveling.client.Gate" + plan.id.toUpperCase(java.util.Locale.ROOT) + "Art").getDeclaredConstructor();
+            make.setAccessible(true);
+            ARTS.put(plan.floor, (FloorArt)make.newInstance());
+         } catch (ClassNotFoundException none) {
+            ARTS.put(plan.floor, plan instanceof com.sololeveling.GateSample ? new GateSampleArt() : PLAIN);
+         } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("The art of gate " + plan.id + " cannot be made", e);
+         }
+      }
+   }
+
+   /** The art of a floor or gate, or null. */
+   static FloorArt of(FloorPlan plan) {
+      return plan == null ? null : ARTS.get(plan.floor);
+   }
+
+   /** The gate shown whole for pictures, with no fight in it; null in play. */
+   static volatile GatePlan shown;
+
+   /** The gate the camera's owner is in, or null. */
+   static GatePlan gate() {
+      Minecraft mc = Minecraft.getInstance();
+      if (mc.level == null || mc.player == null || !GateSpace.is(mc.level)) {
+         return null;
+      }
+      if (shown != null) {
+         return shown;
+      }
+      PlayerData data = Sys.data(mc.player);
+      return data.num("sgate.state") == 0 ? null : GateRoll.Roll.unpack(data.num("sgate.roll")).plan();
+   }
+
    /** The art of a floor that has a plan, or null. */
    static FloorArt of(int floor) {
       return ARTS.get(floor);
@@ -42,7 +82,10 @@ abstract class FloorArt {
    /** The art of the floor the camera's owner is on, or null. */
    static FloorArt here() {
       Minecraft mc = Minecraft.getInstance();
-      return mc.level == null || mc.player == null || !Pocket.is(mc.level) ? null : of(Pocket.floorAt(mc.level, mc.player.getBlockX()));
+      if (mc.level == null || mc.player == null) {
+         return null;
+      }
+      return GateSpace.is(mc.level) ? of(gate()) : Pocket.is(mc.level) ? of(Pocket.floorAt(mc.level, mc.player.getBlockX())) : null;
    }
 
    // ---------------------------------------------------------------- how things move
@@ -60,6 +103,10 @@ abstract class FloorArt {
    }
 
    // ---------------------------------------------------------------- its air
+
+   /** A gate's sky, drawn anew each frame: {@link GateSky} has a dome of colours, stars, suns and cloud. Black if it draws none. */
+   void sky(GateSky sky) {
+   }
 
    /** The colour far things fade into. */
    int fog() {

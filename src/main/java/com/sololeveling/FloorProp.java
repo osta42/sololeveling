@@ -64,9 +64,10 @@ public class FloorProp extends Entity {
       return this.shape().endsWith("/hall");
    }
 
-   public int floor() {
+   /** The floor or gate it belongs to, or null. */
+   public FloorPlan plan() {
       String shape = this.shape();
-      return shape.length() < 4 ? 0 : Integer.parseInt(shape.substring(1, 3));
+      return shape.length() < 4 ? null : FloorPlan.byCode(shape.substring(0, 3));
    }
 
    public int state() {
@@ -121,7 +122,7 @@ public class FloorProp extends Entity {
    }
 
    private double reach() {
-      FloorPlan plan = FloorPlan.of(this.floor());
+      FloorPlan plan = this.plan();
       String shape = this.shape();
       return plan == null ? 24.0 : plan.reach(shape.substring(shape.indexOf('/') + 1));
    }

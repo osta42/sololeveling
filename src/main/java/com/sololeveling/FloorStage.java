@@ -19,7 +19,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.phys.Vec3;
 
 /** One fight on a floor ({@link FloorPlan}): who is on it, what stands in it, and what is still to come. Places are the floor's own. */
-public final class FloorStage {
+public class FloorStage {
    public final ServerLevel level;
    public final FloorPlan plan;
    /** The block the floor's places are counted from. */
@@ -65,13 +65,23 @@ public final class FloorStage {
       mob.join(this, group);
       mob.moveTo(this.middle.getX() + 0.5 + x, this.middle.getY() + y, this.middle.getZ() + 0.5 + z, yaw, 0.0F);
       mob.yBodyRot = mob.yHeadRot = yaw;
-      Floors.settle(this.level, mob, this.plan.floor);
+      this.settle(mob);
       this.mobs.add(mob);
       this.put++;
       if (group == 0) {
          mob.rouse();
       }
       return mob;
+   }
+
+   /** Puts a creature into the world at the level it is to have here. */
+   void settle(Mob mob) {
+      Floors.settle(this.level, mob, this.plan.floor);
+   }
+
+   /** Something here matters more to this creature now than the hunter it could fight, and it has been sent there. */
+   boolean draws(FloorMob mob, ServerPlayer hunter) {
+      return false;
    }
 
    /** Everyone of a group still standing. */
@@ -209,7 +219,7 @@ public final class FloorStage {
    /** A line in the middle of everyone's screen: {@code floorNN.key} in {@code assets/floorNN/lang}. */
    public void say(String key) {
       for (ServerPlayer player : this.everyone()) {
-         player.displayClientMessage(Component.translatable("floor" + FloorPlan.two(this.plan.floor) + "." + key), true);
+         player.displayClientMessage(Component.translatable(this.plan.words() + "." + key), true);
       }
    }
 

@@ -40,6 +40,30 @@ public abstract class FloorPlan {
       this.floor = floor;
    }
 
+   /** Three letters that name its shapes and creatures: {@code f07}, or {@code gb1} for a gate. */
+   public String code() {
+      return "f" + two(this.floor);
+   }
+
+   /** Where its words are kept: {@code floor07}, or {@code gateb1} for a gate. */
+   public String words() {
+      return "floor" + two(this.floor);
+   }
+
+   /** The plan these three letters stand for, floor or gate, or null. */
+   public static FloorPlan byCode(String code) {
+      if (code.length() != 3) {
+         return null;
+      }
+      if (code.charAt(0) == 'g') {
+         return GatePlan.of(code.substring(1));
+      }
+      if (code.charAt(0) != 'f' || !Character.isDigit(code.charAt(1)) || !Character.isDigit(code.charAt(2))) {
+         return null;
+      }
+      return of(Integer.parseInt(code.substring(1)));
+   }
+
    /** The plan of a floor, or null. */
    public static FloorPlan of(int floor) {
       return aside ? null : PLANS.get(floor);
@@ -130,15 +154,15 @@ public abstract class FloorPlan {
    }
 
    protected final String full(String shape) {
-      return "f" + two(this.floor) + "/" + shape;
+      return this.code() + "/" + shape;
    }
 
    /** The shape with this full name, or null if it is no floor's. */
    static SculptProps make(String name) {
-      if (name.length() < 5 || name.charAt(0) != 'f' || name.charAt(3) != '/') {
+      if (name.length() < 5 || name.charAt(3) != '/') {
          return null;
       }
-      FloorPlan plan = of(Integer.parseInt(name.substring(1, 3)));
+      FloorPlan plan = byCode(name.substring(0, 3));
       if (plan == null) {
          return null;
       }

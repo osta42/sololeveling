@@ -53,7 +53,7 @@ final class FloorRender {
       public void render(FloorMob mob, float yaw, float partial, PoseStack stack, MultiBufferSource buffers, int light) {
          String name = mob.fullShape();
          DeepArt.Shape shape = DeepArt.shape(name);
-         FloorArt art = FloorArt.of(Integer.parseInt(name.substring(1, 3)));
+         FloorArt art = FloorArt.of(com.sololeveling.FloorPlan.byCode(name.substring(0, 3)));
          if (shape != null && art != null) {
             stack.pushPose();
             stack.mulPose(Axis.YP.rotationDegrees(-Mth.rotLerp(partial, mob.yBodyRotO, mob.yBodyRot)));
@@ -97,7 +97,7 @@ final class FloorRender {
       @Override
       public void render(FloorProp prop, float yaw, float partial, PoseStack stack, MultiBufferSource buffers, int light) {
          String name = prop.shape();
-         FloorArt art = name.isEmpty() ? null : FloorArt.of(prop.floor());
+         FloorArt art = name.isEmpty() ? null : FloorArt.of(prop.plan());
          DeepArt.Shape shape = art == null ? null : DeepArt.shape(name);
          if (shape == null) {
             return;
@@ -123,7 +123,7 @@ final class FloorRender {
       }
 
       private DeepArt.Light lights(FloorProp prop, DeepArt.Shape shape) {
-         Seen seen = this.halls.computeIfAbsent(prop.floor(), k -> new Seen());
+         Seen seen = this.halls.computeIfAbsent(prop.plan().floor, k -> new Seen());
          int n = shape.skin.parts.size();
          long now = prop.level().getGameTime();
          if (seen.light == null || seen.light.length != n || now - seen.looked > 40 || now < seen.looked) {

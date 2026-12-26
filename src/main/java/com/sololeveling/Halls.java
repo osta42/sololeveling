@@ -65,6 +65,11 @@ public final class Halls {
          case VOID -> shape.unmoored();
          default -> FloorPlan.of(hall - FLOORS).build((FloorCanvas)shape);
       }
+      return turn(shape);
+   }
+
+   /** What has been drawn, as blocks in the order they are laid. */
+   static Plan turn(SculptHalls shape) {
       long[] keys = new long[shape.blocks.size()];
       int n = 0;
       for (long key : shape.blocks.keySet()) {

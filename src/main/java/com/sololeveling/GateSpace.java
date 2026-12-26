@@ -258,7 +258,7 @@ public final class GateSpace {
    }
 
    /** A gate being built: the plan, and how far the placing has got. */
-   public static final class Work {
+   public static class Work {
       final ServerLevel level;
       final Layout layout;
       final Grid grid;
@@ -349,6 +349,9 @@ public final class GateSpace {
 
    /** Plans a gate at this slot: carves it, dresses it and returns the work of placing it. */
    public static Work plan(ServerLevel level, int slot, GateRoll.Roll roll, Rank rank, long seed) {
+      if (roll.plan() != null) {
+         return new GateLaying(level, roll.plan(), new BlockPos(originX(level, slot), Y, 0), roll);
+      }
       GateRoll.Environment env = roll.environment();
       RandomSource random = RandomSource.create(seed);
       Layout layout = new Layout(env);

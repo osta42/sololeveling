@@ -40,7 +40,12 @@ public abstract class FloorMob extends DeepBoss {
 
    /** Registers a creature of a floor: {@code fNN_name}, its body in blocks. Its name for players: {@code entity.solo_leveling.fNN_name}. */
    protected static <T extends FloorMob> DeferredHolder<EntityType<?>, EntityType<T>> type(int floor, String name, EntityType.EntityFactory<T> make, float wide, float high) {
-      String id = "f" + FloorPlan.two(floor) + "_" + name;
+      return type("f" + FloorPlan.two(floor), name, make, wide, high);
+   }
+
+   /** As above, for a gate: its three letters, {@code gb1}. */
+   protected static <T extends FloorMob> DeferredHolder<EntityType<?>, EntityType<T>> type(String code, String name, EntityType.EntityFactory<T> make, float wide, float high) {
+      String id = code + "_" + name;
       Supplier<EntityType<T>> built = () -> EntityType.Builder.of(make, MobCategory.MONSTER).sized(wide, high).eyeHeight(high * 0.85F).clientTrackingRange(12).updateInterval(1).fireImmune().build(id);
       DeferredHolder<EntityType<?>, EntityType<T>> holder = Deep.TYPES.register(id, built);
       Deep.CREATURES.add(holder);
@@ -141,6 +146,9 @@ public abstract class FloorMob extends DeepBoss {
       ServerPlayer hunter = this.nearest();
       if (hunter == null) {
          this.getNavigation().stop();
+         return;
+      }
+      if (this.stage != null && this.stage.draws(this, hunter)) {
          return;
       }
       this.fight(level, hunter, flat(this.getX(), this.getZ(), hunter));

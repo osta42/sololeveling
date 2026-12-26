@@ -52,9 +52,9 @@ final class GateHud {
       Rank rank = SealedGates.packedRank(b);
       GateRoll.Roll roll = SealedGates.packedRoll(b);
       int land = SealedGates.packedLand(b);
-      GateLords.Lord lord = GateLords.Lord.of(roll.environment());
+      Component lord = roll.lord();
       int color = roll.red() ? PartyClient.RED : rank.color;
-      int w = Math.max(PANEL_W, font.width(lord.title()) + 120);
+      int w = Math.max(PANEL_W, font.width(lord) + 120);
       int h = PANEL_H;
       int x = g.guiWidth() - Math.round((w + 8) * in);
       int y = g.guiHeight() / 2 - h / 2 + 3; // the top edge stays where it was before the panel grew, clear of a System box
@@ -70,7 +70,7 @@ final class GateHud {
       g.fill(bx, by, bx + badge, by + badge, Ui.alpha(color, 0x30));
       g.renderOutline(bx, by, badge, badge, color);
       Ui.textScaled(g, font, Component.literal(rank.name()), bx + badge / 2.0F, by + 5.0F, 2.0F, color);
-      Ui.text(g, font, env(roll.environment()).copy().withStyle(s -> s.withBold(true)), bx + badge + 8, by + 3, Ui.TEXT);
+      Ui.text(g, font, roll.place().copy().withStyle(s -> s.withBold(true)), bx + badge + 8, by + 3, Ui.TEXT);
       Component sub = roll.red() ? Component.translatable("prompt.solo_leveling.gate.red") : Component.translatable("prompt.solo_leveling.gate.title", rank.name(), "");
       Ui.text(g, font, sub, bx + badge + 8, by + 15, roll.red() ? PartyClient.RED : Ui.DIM);
       Ui.divider(g, x + 9, x + w - 8, y + 50);
@@ -78,8 +78,8 @@ final class GateHud {
       int row = y + 55;
       row(g, font, x, w, row, "prompt.solo_leveling.gate.clear", clear(roll.clear()), Ui.TEXT);
       row(g, font, x, w, row + 10, "prompt.solo_leveling.gate.twist", twist(roll.twist()), roll.twist() == GateRoll.Twist.NONE ? Ui.DIM : Ui.GOLD);
-      row(g, font, x, w, row + 20, "prompt.solo_leveling.gate.lord", lord.title(), lord.color);
-      row(g, font, x, w, row + 30, "prompt.solo_leveling.gate.phases.label", Component.translatable("prompt.solo_leveling.gate.phases", GateLords.phases(rank, roll.red())),
+      row(g, font, x, w, row + 20, "prompt.solo_leveling.gate.lord", lord, roll.lordColor());
+      row(g, font, x, w, row + 30, "prompt.solo_leveling.gate.phases.label", Component.translatable("prompt.solo_leveling.gate.phases", roll.phases(rank)),
          Ui.TEXT);
       Component level = Component.translatable("hud.solo_leveling.level", Math.max(land, rank.level));
       row(g, font, x, w, row + 40, "prompt.solo_leveling.gate.level", level, Ui.TEXT);
@@ -149,10 +149,10 @@ final class GateHud {
       Font font = mc.font;
       Rank rank = PartyClient.rank(data.num("sgate.rank"));
       GateRoll.Roll roll = GateRoll.Roll.unpack(data.num("sgate.roll"));
-      GateLords.Lord lord = GateLords.Lord.of(roll.environment());
+      Component lord = roll.lord();
       int color = roll.red() ? PartyClient.RED : rank.color;
       Component title = Component.translatable("hud.solo_leveling.sgate", rank.name());
-      Component sub = env(roll.environment()).copy().append("  ").append(clear(roll.clear()));
+      Component sub = roll.place().copy().append("  ").append(clear(roll.clear()));
       long until = data.time("sgate.until");
       Component clock = null;
       if (until > 0L && state == SealedGates.ACTIVE) {
@@ -169,9 +169,9 @@ final class GateHud {
          line = Component.translatable("hud.solo_leveling.sgate.cleared");
          lineColor = Ui.GOLD;
       } else if (data.num("sgate.lord") == 1) {
-         line = roll.clear() == GateRoll.Clear.HUNT ? Component.translatable("hud.solo_leveling.sgate.hunted", lord.title())
-            : Component.translatable("hud.solo_leveling.sgate.lord", lord.title());
-         lineColor = lord.color;
+         line = roll.clear() == GateRoll.Clear.HUNT ? Component.translatable("hud.solo_leveling.sgate.hunted", lord)
+            : Component.translatable("hud.solo_leveling.sgate.lord", lord);
+         lineColor = roll.lordColor();
       } else if (roll.clear() == GateRoll.Clear.HOLD) {
          line = Component.translatable("hud.solo_leveling.sgate.wave", data.num("sgate.wave"), data.num("sgate.waves")).copy().append("  ")
             .append(Component.translatable("hud.solo_leveling.sgate.left", data.num("sgate.left")));

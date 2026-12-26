@@ -29,6 +29,9 @@ public final class FarSight {
          FloorPlan plan = FloorPlan.of(Sys.data(mc.player).num("spire.now"));
          wants = plan == null ? 0 : plan.sight();
       }
+      if (FloorArt.gate() != null) {
+         wants = FloorArt.gate().sight();
+      }
       if (wants != asked) {
          asked = wants;
          // the server sends each hunter as much land as their game has asked for

@@ -1870,6 +1870,7 @@ public final class SelfTest {
       this.check("everyone agrees: all go home and the gate is over", SealedGates.runState(player) == 0 && data.num("sgate.in") == 0 && !SealedGates.inside(player)
          && player.position().distanceTo(home) < 4.0 && data.num("sgate.state") == 0);
       GateSpace.wipeNow(level, layout.box);
+      this.plannedGates(level, player, data, home);
       // a hunt that wipes: the Lord is loose from the start; a fall rewinds, bars the tier and adds to the tally
       player.setPos(home.x, home.y, home.z);
       net.minecraft.core.BlockPos at2 = player.blockPosition().offset(-12, 0, 0);
@@ -2219,6 +2220,59 @@ public final class SelfTest {
          LOG.info("[sololeveling selftest] sheet | {} | {} | {} | {} | {} | {} | {}%", floor, name, n, Mobs.level(mob), Math.round(full),
             String.format(java.util.Locale.ROOT, "%.1f", mob.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE)), Math.round(Mobs.defence(Mobs.level(mob)) * 100.0));
       });
+   }
+
+   /** Every one of the 48 gates that is built (docs/gates), in both arrangements and each clear its rank can roll: its blocks, its creatures, its Lord, its ending. */
+   private void plannedGates(ServerLevel level, FakePlayer player, PlayerData data, net.minecraft.world.phys.Vec3 home) {
+      this.check("a roll of the 48 gates packs and unpacks, also beside rank and land; an old roll has no place", java.util.stream.IntStream.rangeClosed(0, 48).allMatch(w -> {
+         GateRoll.Roll roll = new GateRoll.Roll(GateRoll.Environment.HIVE, GateRoll.Clear.HOLD, GateRoll.Twist.BURST_ON_DEATH, true, w, w & 1);
+         SealedGates.Site site = new SealedGates.Site(1, 0, 0, Rank.S, 1000, roll, 0);
+         int b = SealedGates.packInfo(site);
+         return GateRoll.Roll.unpack(roll.pack()).equals(roll) && SealedGates.packedRoll(b).equals(roll) && SealedGates.packedRank(b) == Rank.S && SealedGates.packedLand(b) == 1000;
+      }) && GateRoll.Roll.unpack(0x7FF).world() == 0);
+      for (GatePlan plan : GatePlan.gates()) {
+         int turn = 0;
+         for (GateRoll.Clear clear : GateRoll.clears(plan.rank)) {
+            for (int arrangement = 0; arrangement < 2; arrangement++) {
+               String what = "gate " + plan.id + ", " + clear + ", arrangement " + arrangement;
+               FloorCheck look = new FloorCheck(plan, arrangement);
+               player.setPos(home.x, home.y, home.z);
+               data.num("sgate.ban", 0);
+               SealedGates.Site site = SealedGates.placeAt(level, player.blockPosition().offset(24 + 24 * turn++, 0, 24), plan.rank,
+                  new GateRoll.Roll(GateRoll.Environment.BARROW, clear, GateRoll.Twist.NONE, false, plan.index, arrangement));
+               boolean open = SealedGates.open(player, site);
+               SealedGates.stepNow(player, 1);
+               GateSpace.Layout layout = SealedGates.layoutOf(player);
+               GateStage stage = SealedGates.stageOf(player);
+               boolean in = open && stage != null && SealedGates.runState(player) == SealedGates.ACTIVE;
+               boolean met = false, rose = false;
+               if (in) {
+                  look.creatures(stage, SealedGates.mobsOf(player));
+                  for (int i = 0; i < 1200 && SealedGates.runState(player) == SealedGates.ACTIVE; i++) {
+                     java.util.List<net.minecraft.world.entity.Mob> mobs = SealedGates.mobsOf(player);
+                     met |= !mobs.isEmpty();
+                     rose |= stage.lord() != null;
+                     mobs.forEach(net.minecraft.world.entity.Entity::discard);
+                     net.minecraft.world.phys.Vec3 heart = stage.world(plan.heart().getX(), plan.heart().getY(), plan.heart().getZ());
+                     player.setPos(heart.x, heart.y, heart.z);
+                     player.setHealth(player.getMaxHealth());
+                     SealedGates.stepNow(player, 10);
+                  }
+               }
+               this.check(what + ", keeps to the rules (" + look.count() + " blocks) " + look.faults, in && look.faults.isEmpty());
+               this.check(what + ", has creatures and a Lord, ends and is cleared", met && rose && site.state == SealedGates.CLEARED && layout != null
+                  && level.getBlockState(layout.chest).is(net.minecraft.world.level.block.Blocks.CHEST));
+               SealedGates.dropAll();
+               if (layout != null) {
+                  GateSpace.wipeNow(level, layout.box);
+               }
+            }
+         }
+      }
+      player.setPos(home.x, home.y, home.z);
+      data.num("sgate.in", 0);
+      data.num("sgate.state", 0);
+      data.extra.remove("sgate.snap");
    }
 
    /** Every floor with a plan of its own (docs/floors): its blocks, its creatures, and a fight won. */
