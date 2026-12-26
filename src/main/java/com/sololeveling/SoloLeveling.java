@@ -56,6 +56,7 @@ public class SoloLeveling {
          }
       });
       container.registerConfig(net.neoforged.fml.config.ModConfig.Type.SERVER, Realms.SPEC);
+      container.registerConfig(net.neoforged.fml.config.ModConfig.Type.COMMON, MobRules.SPEC, "solo_leveling-mobs.toml");
       NeoForge.EVENT_BUS.register(Realms.class);
       ATTACHMENTS.register(modBus);
       Deep.init(modBus);

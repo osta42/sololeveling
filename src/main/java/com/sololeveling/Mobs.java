@@ -77,6 +77,8 @@ public final class Mobs {
    /** A creature above the hunter's level hits this much harder for each level above, up to {@link #GAP_DAMAGE_MAX} times. */
    public static final double GAP_DAMAGE_PER_LEVEL = 0.05;
    public static final double GAP_DAMAGE_MAX = 2.0;
+   /** What creatures from level {@link #HARD_FROM} on hit harder by in the open world, camps, dungeons and gates (owner, 2026-12-25). */
+   public static final double LAND_DAMAGE = 1.35;
    private static final ResourceLocation MODIFIER = ResourceLocation.fromNamespaceAndPath(SoloLeveling.MODID, "mob_level");
 
    /** 0 = no level. Saved with the creature and sent to every client that sees it. */
@@ -232,7 +234,10 @@ public final class Mobs {
       if (source instanceof ServerPlayer hunter && !(victim instanceof Player)) {
          event.setAmount((float)(event.getAmount() * hunterDamage(Sys.data(hunter))));
       } else if (victim instanceof ServerPlayer hunter && source instanceof Mob mob) {
-         event.setAmount((float)(CitadelSpoils.blow(mob, event.getSource(), event.getAmount()) * gapDamage(level(mob), Sys.data(hunter).level)));
+         float blow = Wounds.ticking ? event.getAmount() : CitadelSpoils.blow(mob, event.getSource(), event.getAmount());
+         // everywhere but in the Citadel and the descent, which have numbers of their own
+         double harder = level(mob) >= HARD_FROM && !CitadelSpoils.ours(mob) ? LAND_DAMAGE : 1.0;
+         event.setAmount((float)(blow * harder * gapDamage(level(mob), Sys.data(hunter).level)));
       }
       if (source != null && !(victim instanceof Player) && level(victim) >= HARD_FROM
          && !event.getSource().is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) {

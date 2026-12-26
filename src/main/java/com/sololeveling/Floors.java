@@ -1201,6 +1201,7 @@ public final class Floors {
          return;
       }
       for (Mob mob : instance.mobs) {
+         Fight.company(mob, instance.hunters.size() + instance.fallen.size());
          if (mob.getTarget() == null || !mob.getTarget().isAlive() || mob.getTarget().isSpectator()) {
             ServerPlayer nearest = null;
             for (ServerPlayer player : instance.hunters.values()) {

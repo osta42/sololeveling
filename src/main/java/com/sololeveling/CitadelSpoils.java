@@ -239,9 +239,9 @@ public final class CitadelSpoils {
     */
    static final double[] BOSS_HEALTH = {21000.0, 21000.0, 22000.0, 23000.0, 24000.0, 25000.0};
    /** And the least attack of each, before armour (both raised on the owner's word, 2026-12-24: "upscale all the damage they do and upscale the health more", then "between 21-25k is enogh for citadel"; 12,000 to 16,000 and 90 before). */
-   static final double[] BOSS_BLOW = {150.0, 150.0, 150.0, 155.0, 165.0, 180.0};
+   static final double[] BOSS_BLOW = {270.0, 275.0, 280.0, 290.0, 300.0, 320.0};
    /** A fixed blow never does more than this share of the attack: the Abomination's slam would nearly kill a hunter in graded gear at once. */
-   static final double HEAVIEST = 1.2;
+   static final double HEAVIEST = 1.6;
    /** What a boss's blow that goes past armour does at most, as a share of its attack: the Apostle's thrown dagger. */
    static final double PAST_ARMOUR = 0.25;
    /**
@@ -340,7 +340,8 @@ public final class CitadelSpoils {
     * 71), the floor's leader the Mutant Enderman and the crab (11,980, 77). An elite has its own numbers.
     */
    enum FloorRank {
-      SMALL(2050.0, 52.0), SOLDIER(3300.0, 55.0), HEAVY(9900.0, 75.0), LEADER(13200.0, 80.0);
+      // the blows since 2.76.0 (docs/MOB-OVERHAUL.md): hunters have 350 health and more by now
+      SMALL(2050.0, 60.0), SOLDIER(3300.0, 95.0), HEAVY(9900.0, 170.0), LEADER(13200.0, 210.0);
 
       final double health, attack;
 
@@ -380,12 +381,14 @@ public final class CitadelSpoils {
     * Maledictus' attack. What {@link Mobs#gapDamage} adds for a boss above the hunter counts, or a first descent would double it.
     */
    static double deepBlow(boolean last, int level, int hunter) {
-      return (last ? 160.0 : 155.0) * past(1.0 + Mobs.monsterDamage(hunter), 1.0 + Mobs.monsterDamage(TOP_LEVEL)) / Mobs.gapDamage(level, hunter);
+      return (last ? 385.0 : 360.0) * past(1.0 + Mobs.monsterDamage(hunter), 1.0 + Mobs.monsterDamage(TOP_LEVEL)) / Mobs.gapDamage(level, hunter);
    }
 
    /** A creature of the descent's floors gets the health and attack of its rank. Called once it has its level. */
    static void deadly(Mob mob, int floor, int hunter) {
       int level = Mobs.level(mob);
+      // three fifths harder by floor 10 and nine tenths by the last, with what the gap in levels adds counted in
+      double grown = (floor <= 10 ? 1.0 + 0.6 * (floor - 1) / 9.0 : 1.6 + 0.03 * (floor - 10)) / Mobs.gapDamage(level, hunter);
       FloorRank rank = mob instanceof FloorMob ? FloorRank.of(mob.getAttributeBaseValue(Attributes.MAX_HEALTH) / 20.0) : null;
       if (rank == null) {
          // the floors' creatures grow with the hunter from level 101 on, whatever the floor's own level: so do the elites and
@@ -401,11 +404,11 @@ public final class CitadelSpoils {
             atLeast(mob, Attributes.MAX_HEALTH, 400.0 * Mobs.healthFactor(Math.max(TOP_LEVEL + 1, hunter), false));
             mob.setHealth(mob.getMaxHealth());
          }
-         atLeast(mob, Attributes.ATTACK_DAMAGE, leastBlow(level));
+         atLeast(mob, Attributes.ATTACK_DAMAGE, mob instanceof FloorMob ? ELITE_BLOW * grown : leastBlow(level));
          return;
       }
       atLeast(mob, Attributes.MAX_HEALTH, rank.health * deeper(floor, hunter));
-      atLeast(mob, Attributes.ATTACK_DAMAGE, rank.attack + leastBlow(level) - LEAST_BLOW);
+      atLeast(mob, Attributes.ATTACK_DAMAGE, rank.attack * grown);
       mob.setHealth(mob.getMaxHealth());
    }
 
@@ -419,7 +422,9 @@ public final class CitadelSpoils {
             source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_ARMOR)) : amount;
       }
       if (mob instanceof FloorMob) {
-         return floorBlow(amount, leastBlow(Mobs.level(mob)), mob.getAttributeValue(Attributes.ATTACK_DAMAGE), mob.getAttribute(Attributes.ATTACK_DAMAGE).hasModifier(RAISED), source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_ARMOR));
+         // an area's edge and splash are meant to be light
+         boolean area = source.getDirectEntity() == null || source.getDirectEntity() instanceof Hurled;
+         return floorBlow(amount, area ? 0.0 : Math.min(leastBlow(Mobs.level(mob)), mob.getAttributeValue(Attributes.ATTACK_DAMAGE)), mob.getAttributeValue(Attributes.ATTACK_DAMAGE), mob.getAttribute(Attributes.ATTACK_DAMAGE).hasModifier(RAISED), source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_ARMOR));
       }
       // burning and poison only tick
       if (mob instanceof DeepBoss || !Floors.isFloorMob(mob) && mob.getTags().stream().noneMatch(tag -> tag.startsWith(ROOM_TAG))
@@ -427,7 +432,23 @@ public final class CitadelSpoils {
          || source.is(net.minecraft.world.damagesource.DamageTypes.INDIRECT_MAGIC) || source.is(net.minecraft.world.damagesource.DamageTypes.WITHER)) {
          return amount;
       }
-      return Math.max(amount, (float)leastBlow(Mobs.level(mob)));
+      if (source.getDirectEntity() == null || source.getDirectEntity() instanceof Hurled) {
+         return amount; // an area or a thrown thing: already worked out
+      }
+      return Math.max(amount, (float)roomBlow(mob));
+   }
+
+   /** An elite's usual blow on floor 1's scale. */
+   static final double ELITE_BLOW = 240.0;
+
+   /** What a blow of one of the Citadel's room monsters does before armour: that of floor 1's rank with as much health. Floors' guests keep the least. */
+   static double roomBlow(Mob mob) {
+      if (mob.getTags().stream().noneMatch(tag -> tag.startsWith(ROOM_TAG))) {
+         return leastBlow(Mobs.level(mob));
+      }
+      double health = mob.getAttributeBaseValue(Attributes.MAX_HEALTH) * (1.0 + ROOM_HEALTH) * Mobs.healthFactor(TOP_LEVEL, false);
+      FloorRank rank = health < 2400.0 ? FloorRank.SMALL : health < 6000.0 ? FloorRank.SOLDIER : health < 11000.0 ? FloorRank.HEAVY : FloorRank.LEADER;
+      return rank.attack;
    }
 
    /** A floor creature's blow: at least {@link #leastBlow} unless it is a mere touch. What goes past armour counts as if its attack were 25, however far it was raised. */
@@ -437,7 +458,7 @@ public final class CitadelSpoils {
       }
       if (lifted && amount > attack) {
          // only part of what a heavy blow adds counts: an ordinary creature does not reach the descent's bosses
-         return (float)(attack + (amount - attack) * (attack > least * 1.2 ? 0.125 : 0.5));
+         return (float)(attack + (amount - attack) * 0.3);
       }
       return amount >= attack * TOUCH ? Math.max(amount, (float)least) : amount;
    }
@@ -476,20 +497,31 @@ public final class CitadelSpoils {
     * damage limit but keep a damage per second limit"): it lands whole, but counts against the seconds after it.
     */
    static final float A_SECOND = 1250.0F;
+   /** And from the descent's own two (owner, 2026-12-25: floor 10 was over in 42 seconds). */
+   static final float DEEP_SECOND = 600.0F;
    static final java.util.Set<ResourceLocation> PACED = java.util.Set.of(ResourceLocation.parse("cataclysm:ignis"), ResourceLocation.parse("cataclysm:maledictus"),
       ResourceLocation.parse("legendary_monsters:posessed_paladin"), ResourceLocation.parse("legendary_monsters:withered_abomination"),
       ResourceLocation.parse("legendary_monsters:cloud_golem"), ResourceLocation.parse("legendary_monsters:the_obliterator"));
 
    /** What a boss lost lately and has not made up for: it drains by {@link #A_SECOND} every second. */
    static final class Pace {
+      private final float second;
       private long at;
       private float owed;
 
+      Pace() {
+         this(A_SECOND);
+      }
+
+      Pace(float second) {
+         this.second = second;
+      }
+
       /** What lands of a blow: all of it while no more than a second's worth is owed, less and less up to two, then nothing. */
       float lands(float blow, long now) {
-         this.owed = Math.max(0.0F, this.owed - Math.max(0L, now - this.at) * A_SECOND / 20.0F);
+         this.owed = Math.max(0.0F, this.owed - Math.max(0L, now - this.at) * this.second / 20.0F);
          this.at = now;
-         float left = Math.max(0.0F, blow) * Math.clamp(2.0F - this.owed / A_SECOND, 0.0F, 1.0F);
+         float left = Math.max(0.0F, blow) * Math.clamp(2.0F - this.owed / this.second, 0.0F, 1.0F);
          this.owed += left;
          return left;
       }
@@ -501,14 +533,14 @@ public final class CitadelSpoils {
    @net.neoforged.bus.api.SubscribeEvent(priority = net.neoforged.bus.api.EventPriority.LOWEST)
    public static void onBossHurt(net.neoforged.neoforge.event.entity.living.LivingDamageEvent.Pre event) {
       if (event.getEntity() instanceof Mob boss && (boss instanceof DeepBoss || PACED.contains(BuiltInRegistries.ENTITY_TYPE.getKey(boss.getType()))) && !event.getSource().is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) {
-         event.setNewDamage(PACES.computeIfAbsent(boss, b -> new Pace()).lands(event.getNewDamage(), boss.level().getGameTime()));
+         event.setNewDamage(PACES.computeIfAbsent(boss, b -> new Pace(b instanceof HeadSurgeon || b instanceof FirstPatient ? DEEP_SECOND : A_SECOND)).lands(event.getNewDamage(), boss.level().getGameTime()));
       }
    }
 
    // ---- armour against the Citadel and the descent (owner, 2026-12-24: a geared hunter "needs to feel some pressure" until the Citadel's loot)
 
    /** The most armour and Protection together stop of a blow there, in gear up to grade B, in A and in S. */
-   static final double STOPS_B = 0.70, STOPS_A = 0.80, STOPS_S = 0.90;
+   static final double STOPS_B = 0.65, STOPS_A = 0.72, STOPS_S = 0.80;
 
    /** What one piece in an armour slot is good for; an ungraded or missing piece counts as B. */
    static double stops(Rank grade) {
@@ -532,7 +564,7 @@ public final class CitadelSpoils {
    }
 
    /** One of the Citadel's own creatures or bosses, or anything on a floor of the descent. */
-   private static boolean ours(Mob mob) {
+   static boolean ours(Mob mob) {
       return mob instanceof DeepBoss || Floors.isFloorMob(mob) || mob.getTags().stream().anyMatch(tag -> tag.startsWith(ROOM_TAG) || tag.startsWith(BOSS_TAG));
    }
 
@@ -543,7 +575,7 @@ public final class CitadelSpoils {
          var blow = event.getContainer();
          event.setNewDamage(lands(event.getNewDamage(), blow.getReduction(net.neoforged.neoforge.common.damagesource.DamageContainer.Reduction.ARMOR),
             blow.getReduction(net.neoforged.neoforge.common.damagesource.DamageContainer.Reduction.MOB_EFFECTS),
-            blow.getReduction(net.neoforged.neoforge.common.damagesource.DamageContainer.Reduction.ENCHANTMENTS), stops(hunter)));
+            blow.getReduction(net.neoforged.neoforge.common.damagesource.DamageContainer.Reduction.ENCHANTMENTS), stops(hunter) - (Wounds.stacks(hunter, Wounds.Kind.DENT) > 0 ? 0.1 : 0.0)));
       }
    }
 

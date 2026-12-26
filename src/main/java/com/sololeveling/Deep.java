@@ -24,6 +24,9 @@ public final class Deep {
    /** What stands on the other floors, whatever its shape. */
    public static final DeferredHolder<EntityType<?>, EntityType<FloorProp>> THING = TYPES.register("floor_prop",
       () -> EntityType.Builder.<FloorProp>of(FloorProp::new, MobCategory.MISC).sized(0.5F, 0.5F).clientTrackingRange(32).updateInterval(20).fireImmune().noSummon().build("floor_prop"));
+   /** A block a creature threw. */
+   public static final DeferredHolder<EntityType<?>, EntityType<Hurled>> HURLED = TYPES.register("hurled",
+      () -> EntityType.Builder.<Hurled>of(Hurled::new, MobCategory.MISC).sized(0.8F, 0.8F).clientTrackingRange(8).updateInterval(2).fireImmune().noSummon().build("hurled"));
    /** The creatures of the floors, each registered by its own floor. */
    public static final java.util.List<DeferredHolder<EntityType<?>, ? extends EntityType<? extends FloorMob>>> CREATURES = new java.util.ArrayList<>();
 

@@ -5,7 +5,6 @@ import java.util.Iterator;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleOptions;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -20,7 +19,6 @@ import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Monster;
@@ -117,6 +115,9 @@ public abstract class DeepBoss extends Monster {
       this.entityData.set(ACT, act);
       this.entityData.set(BEGAN, (int)this.level().getGameTime());
       this.age = 0;
+      if (act == REST) {
+         this.again = true;
+      }
       if (act != REST) {
          this.getNavigation().stop();
       }
@@ -171,6 +172,7 @@ public abstract class DeepBoss extends Monster {
       if (this.isRemoved() || this.act() == SLEEP) {
          return;
       }
+      this.kick(level);
       if (Combat.staggered(this) && this.canReel()) {
          if (this.act() != REEL) {
             this.act(REEL);
@@ -252,7 +254,82 @@ public abstract class DeepBoss extends Monster {
       return all;
    }
 
+   private ServerPlayer prey;
+   private int preyFor;
+   private boolean again = true;
+
+   /**
+    * Whom it fights now ({@link Threat}): chosen anew after every attack, and every five seconds while it only walks. The name
+    * is from when it was always the nearest; for that ask {@link #closest}.
+    */
    protected ServerPlayer nearest() {
+      if (!MobRules.targets() || this.act() == SLEEP || this.act() == WAKE) {
+         return this.closest();
+      }
+      boolean gone = this.prey == null || !this.prey.isAlive() || this.prey.isSpectator() || this.prey.isCreative() || this.prey.hasDisconnected() || this.prey.level() != this.level()
+         || this.prey.distanceToSqr(this) > 120.0 * 120.0;
+      if (gone || this.act() == REST && (this.again || this.tickCount - this.preyFor > 100)) {
+         List<ServerPlayer> all = this.hunters(this.reaches());
+         this.prey = all.isEmpty() ? this.closest() : Threat.choose(this, all);
+         this.preyFor = this.tickCount;
+         this.again = false;
+      }
+      return this.prey;
+   }
+
+   /** How far off it still chooses hunters, while any is nearer than that. */
+   protected double reaches() {
+      return this instanceof FloorMob ? 28.0 : 60.0;
+   }
+
+   /** Fights this one from now on, until its next choice. */
+   protected void prey(ServerPlayer hunter) {
+      this.prey = hunter;
+      this.preyFor = this.tickCount;
+      this.again = false;
+   }
+
+   private int behind;
+
+   /** Whether it answers a hunter who stays behind it. Heavy ones and bosses do. */
+   protected boolean kicks() {
+      return this.getBbWidth() >= 1.6F;
+   }
+
+   /** Two seconds behind a heavy one: it is heard and seen to notice, then it strikes back. */
+   private void kick(ServerLevel level) {
+      if (!this.kicks() || this.act() == WAKE || this.act() == REEL) {
+         this.behind = 0;
+         return;
+      }
+      double reach = this.getBbWidth() * 0.5 + 2.6;
+      boolean there = this.hunters(reach + 3.0).stream().anyMatch(p -> flat(this.getX(), this.getZ(), p) <= reach && this.off(p) > 115.0F && Math.abs(p.getY() - this.getY()) < 3.0);
+      if (this.behind < 28 && !there) {
+         this.behind = Math.max(0, this.behind - 2);
+         return;
+      }
+      this.behind++;
+      Vec3 back = this.ahead(-reach * 0.55);
+      if (this.behind == 28) {
+         this.sound(net.minecraft.sounds.SoundEvents.RAVAGER_STEP, 1.6F, 0.6F);
+      }
+      if (this.behind >= 28 && this.behind % 3 == 0) {
+         circle(level, back.x, this.getY() + 0.15, back.z, reach * 0.6, 0xFF7A2A, 14);
+      }
+      if (this.behind >= 42) {
+         this.behind = -30;
+         this.sound(net.minecraft.sounds.SoundEvents.PLAYER_ATTACK_KNOCKBACK, 1.6F, 0.6F);
+         Fx.shards(level, back.x, this.getY() + 0.6, back.z, 16, 0.8, 0.35, 0xFF7A2A);
+         for (ServerPlayer player : this.hunters(reach + 3.0)) {
+            if (flat(this.getX(), this.getZ(), player) <= reach + 0.4 && this.off(player) > 100.0F && Math.abs(player.getY() - this.getY()) < 3.0
+               && Fight.hurt(player, this.damageSources().mobAttack(this), this.power(0.7F))) {
+               Fight.throwBack(player, this.getX(), this.getZ(), Fight.blocks(this), 0.4);
+            }
+         }
+      }
+   }
+
+   protected ServerPlayer closest() {
       ServerPlayer best = null;
       for (ServerPlayer player : this.hunters(120.0)) {
          if (best == null || player.distanceToSqr(this) < best.distanceToSqr(this)) {
@@ -295,8 +372,8 @@ public abstract class DeepBoss extends Monster {
       int hit = 0;
       for (ServerPlayer player : this.hunters(reach + 4.0)) {
          if (flat(this.getX(), this.getZ(), player) <= reach + 0.4 && this.off(player) <= arc / 2.0F && Math.abs(player.getY() - this.getY()) < 5.0) {
-            if (player.hurt(this.damageSources().mobAttack(this), this.power(power))) {
-               player.knockback(0.6, this.getX() - player.getX(), this.getZ() - player.getZ());
+            if (Fight.hurt(player, this.damageSources().mobAttack(this), this.power(power))) {
+               Fight.throwBack(player, this.getX(), this.getZ(), Fight.blocks(this) * Math.clamp(power, 0.6, 1.2), 0.36);
                hit++;
             }
          }
@@ -310,13 +387,21 @@ public abstract class DeepBoss extends Monster {
 
    /** What no weapon turns aside: it has no body to parry. */
    protected boolean burnt(ServerPlayer player, float power) {
-      return player.hurt(new DamageSource(this.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(DamageTypes.MOB_ATTACK), null, this), this.power(power));
+      return Fight.hurt(player, Fight.area(this), this.power(power));
    }
 
    // ---------------------------------------------------------------- the floor
 
-   /** Warns of something landing here after this many ticks, then lands it. */
+   /** An area is this much wider than its number says: what is drawn for it by hand should be too. */
+   public static final double WIDER = 1.33;
+
+   /** Warns of something landing here after this many ticks, then lands it: {@link #WIDER}, and with a splash round it. */
    protected void mark(double x, double y, double z, double radius, int ticks, float power, int colour, Runnable then) {
+      this.markExactly(x, y, z, radius * WIDER, ticks, power, colour, then);
+   }
+
+   /** As {@link #mark}, just as wide as it says. */
+   protected void markExactly(double x, double y, double z, double radius, int ticks, float power, int colour, Runnable then) {
       Mark m = new Mark();
       m.x = x;
       m.y = y;
@@ -359,11 +444,8 @@ public abstract class DeepBoss extends Monster {
          if (m.then != null) {
             m.then.run();
          }
-         for (ServerPlayer player : this.hunters(200.0)) {
-            if (flat(m.x, m.z, player) <= m.radius + 0.3 && player.getY() > m.y - 1.5 && player.getY() < m.y + 3.5 && this.burnt(player, m.power)) {
-               player.setDeltaMovement(player.getDeltaMovement().add((player.getX() - m.x) * 0.12, 0.55, (player.getZ() - m.z) * 0.12));
-               player.hurtMarked = true;
-            }
+         if (m.power > 0.0F) {
+            Fight.burst(this, m.x, m.y, m.z, m.radius, this.power(m.power), Fight.blocks(this));
          }
       }
    }
@@ -383,6 +465,9 @@ public abstract class DeepBoss extends Monster {
       }
    }
 
+   /** What a burning floor does each time, as a share of the attack: many small ones. */
+   protected static final float PATCH = 0.12F;
+
    private void burn(ServerLevel level) {
       for (Iterator<Patch> it = this.patches.iterator(); it.hasNext();) {
          Patch p = it.next();
@@ -397,7 +482,7 @@ public abstract class DeepBoss extends Monster {
          if (p.left % 12 == 0) {
             for (ServerPlayer player : this.hunters(120.0)) {
                if (flat(p.x, p.z, player) <= p.radius && Math.abs(player.getY() - p.y) < 1.6) {
-                  this.burnt(player, 0.28F);
+                  this.burnt(player, PATCH);
                }
             }
          }

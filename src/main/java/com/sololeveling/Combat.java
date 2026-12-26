@@ -309,7 +309,7 @@ public final class Combat {
       PlayerData data = Sys.data(player);
       long now = player.level().getGameTime();
       float stamina = stamina(data, now);
-      int cost = dodgeCost(data);
+      int cost = dodgeCost(data) * (Wounds.stacks(player, Wounds.Kind.UNMOORED) > 0 ? 2 : 1);
       if (!player.onGround() || player.isPassenger() || stamina < cost || now - data.time("stamina.t") < DODGE_GAP && data.time("stamina.t") > 0L) {
          return false;
       }
