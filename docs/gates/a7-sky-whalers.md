@@ -254,3 +254,29 @@ One small bottle on the shelf in the Quiet One's cabin, with a light in it no bi
 7. **He is dragged, not beaten, by her going:** she does not attack him. He could let go.
 8. **He lets go at the end by himself.**
 9. Names (Thole, the ships, Slicker, Lampwing, Bight, the Cooper, the Figurehead, the attacks) are placeholders. A thole is the pin an oar works against.
+## 18. As built
+2026-12-26, branch `claude/gate-a7`. Everything in sections 2 to 14 is there unless it is named here. No game has run it yet.
+
+**In numbers:** about 23,600 blocks; 14,100 boxes in 17 shapes (11 things, 6 creatures); 24 creatures and 5 on the Quiet One; the Lord's eight attacks and three phases; purge, hunt and hold in both arrangements. The strength is the base's: health and attack are held to rank A's ceiling when a creature is put down, and nothing here raises them later. Loot is `GateSpoils` only.
+
+**Checked without a game** (`tools/gate-preview/run.sh a7`, its own lines in `tools/gate-preview/gates/a7.txt`, and small programs that are not kept):
+- Each of the ten bridges by itself, both ways, for bodies 0.8, 1.2, 1.6 and 2.4 wide, no step above 0.6: all 80 pass. The first try had a whole block's step at the stern of the ship in slot 2, which only showed when a bridge was walked alone.
+- Every group can be walked to; the heart too once the Last Boards are laid.
+- Pins, chains, wind, both turns, the Mother's going and the whole ending, tick by tick, in 36 rolls (3 clears, 3 twists, red or not, 2 arrangements), with nobody in the gate: no error, every lamp and bottle dark at the end.
+- All poses, things and views looked at.
+
+**Different from the plan:**
+1. The Tender lies two blocks lower (feet -2), so that hulls and whales tower over whoever comes in.
+2. The wind of a freed whale comes 96 ticks after the third blow, not 70: she needs the time to get round the masts.
+3. **Down by the Head:** four of eight lanes in each run. The middle lane has the masts in it and is always free.
+4. **A hunter on the quarterdeck, the bow or the boards** is out of his reach, but no longer for nothing: Rain of Irons comes down there too, in every phase.
+5. A hunter can jump the rope before the Last Boards and balance over on the two beams early. Nothing is there yet: he rises only when all six groups are down.
+6. A Lampwing or a Slicker that comes over the side in phase 2 pays nothing.
+7. Hulls are black concrete, polished blackstone and black terracotta in long runs, with one dark oak wale.
+8. The hall's state also tells the art which arrangement it is (2000) and how much time is left (1000 to 1255).
+
+**Left out:** the cloud stays blue in the morning (a shape's colours cannot change); on a rack and a post a dark bottle and a dead lamp are other blocks (tinted glass, a chain).
+
+**Only a game can show:** the fights and whether warnings are long enough; whether creatures really follow over the bridges; being towed; the hunter's health given back after a fall from a freed ship; the song, and whether it tires; the sky under a shader pack; the red gate's wine-dark sky, darkness and the curtains of the time limit (the preview has no roll); the frame rate with four whales and a sea of 9,500 boxes; the guests, which need their mods.
+
+**What the base lacks:** as in section 16; and the preview cannot be told a roll (red, twist, time left), so those skies cannot be looked at.

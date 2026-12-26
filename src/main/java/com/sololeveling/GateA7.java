@@ -662,6 +662,14 @@ public final class GateA7 extends GatePlan {
             stage.level.sendParticles(ParticleTypes.CLOUD, at.x, at.y + 5, at.z, 16, 1, 1.6, 1, .03);
          }
       }
+      if (t >= GateA7Paths.SING && t < GateA7Paths.SING + 60) {
+         // the bottles on the racks: their songs are out
+         dark(stage, (t - GateA7Paths.SING) * 1.8, Blocks.VERDANT_FROGLIGHT, Blocks.PEARLESCENT_FROGLIGHT);
+      }
+      if (t >= GateA7Paths.DARK && t < GateA7Paths.DARK + 60) {
+         // and the lamps of the ships, from the far ones to the near
+         dark(stage, 106 - (t - GateA7Paths.DARK) * 1.8, Blocks.LANTERN, Blocks.SHROOMLIGHT);
+      }
       int sung = t - GateA7Paths.SING;
       if (sung >= 0 && sung % 7 == 0 && sung / 7 < 24) {
          GateA7Song.end(stage, whales, sung / 7);
@@ -669,6 +677,27 @@ public final class GateA7 extends GatePlan {
       if (t > GateA7Paths.DARK + 10 && t % 36 == 0) {
          for (ServerPlayer hunter : stage.watchers()) {
             hunter.playNotifySound(SoundEvents.WATER_AMBIENT, SoundSource.AMBIENT, .22F, 1.5F);
+         }
+      }
+   }
+
+   /** Puts out what shines in a ring round the heart, two blocks wide. */
+   private static void dark(GateStage stage, double r, Block one, Block other) {
+      int most = (int)Math.min(82, r + 2);
+      BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+      for (int x = -most; x <= most; x++) {
+         for (int z = -most; z <= most; z++) {
+            double d = Math.hypot(x, z);
+            if (d < r || d >= r + 1.8) {
+               continue;
+            }
+            for (int y = -9; y <= 14; y++) {
+               pos.setWithOffset(stage.middle, x, y, z);
+               Block block = stage.level.getBlockState(pos).getBlock();
+               if (block == one || block == other) {
+                  stage.level.setBlock(pos, (block == Blocks.LANTERN ? Blocks.CHAIN : block == Blocks.SHROOMLIGHT ? Blocks.POLISHED_BLACKSTONE : Blocks.TINTED_GLASS).defaultBlockState(), FLAGS);
+               }
+            }
          }
       }
    }

@@ -6,3 +6,5 @@ prop anchor 0 50 95 at 20
 prop bottle 0 1 at 6 40
 view tight 0 1.5 24 180 -20 mood=1
 view sings 0 1.5 24 180 -20 mood=2
+view morning 0 1.5 24 180 -14 mood=3
+view dawnover -10 14 60 170 6 mood=3
