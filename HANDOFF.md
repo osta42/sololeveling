@@ -1,6 +1,6 @@
 # Handoff: read this first
 
-**Two PCs (2026-12-24):** `eddiespc` codes and compiles, another PC (`DESKTOP-9HF0M4U`) runs every test. **Start no test game or self-test on eddiespc** (owner): add it to the queue. Run `hostname` to know which you are on, then read `docs/TEST-PC.md`; waiting tests are in `docs/TEST-QUEUE.md`.
+**Two PCs (2026-12-24):** `eddiespc` codes and compiles; since 2026-12-26 tests run on it as well as on the other PC (`DESKTOP-9HF0M4U`) (owner: "sync with the test pc we will run them on both"). On eddiespc only through `hollowcrown/tools/test-game.sh`, muted, on the second monitor, **never while the owner plays**, and after asking the lead session, as memory is tight. Run `hostname` to know which you are on, then read `docs/TEST-PC.md`; waiting tests are in `docs/TEST-QUEUE.md`.
 
 **Rewritten from scratch on 2026-12-18** from the repository itself, because the old file had drifted out of step with the code. The old one is `docs/archive/HANDOFF-2026-12-17.md`: go there for the long per-feature notes (every default, constant and test count). The audit behind this rewrite is in `docs/PROGRESS-LOG.md`.
 

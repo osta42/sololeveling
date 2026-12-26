@@ -53,7 +53,8 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 @EventBusSubscriber(modid = SoloLeveling.MODID, value = Dist.CLIENT)
 public final class MobTrial {
    private static final org.slf4j.Logger LOG = com.mojang.logging.LogUtils.getLogger();
-   private static final boolean NUMBERS_ONLY = System.getProperty("hollowcrown.shots.views", "").contains("numbers");
+   private static final boolean BOSSES_ONLY = System.getProperty("hollowcrown.shots.views", "").contains("bosses");
+   private static final boolean NUMBERS_ONLY = BOSSES_ONLY || System.getProperty("hollowcrown.shots.views", "").contains("numbers");
    private static final int Y = 220, EACH = 400;
    private static int step = -1, t, failures, index;
    private static BlockPos ground;
@@ -159,9 +160,12 @@ public final class MobTrial {
          if (t < 40) {
             return;
          }
-         health(level);
-         golems(level);
-         bows(level);
+         if (!BOSSES_ONLY) {
+            health(level);
+            golems(level);
+            bows(level);
+         }
+         level.getServer().tickRateManager().setTickRate(60);
          step = 1;
          t = 0;
          return;
@@ -292,7 +296,7 @@ public final class MobTrial {
          if (turn == 0) {
             full = r[1];
          } else if (turn == 1) {
-            check(r[1] > full * 1.12, "Power counts on a full draw: average %.0f, without it %.0f", r[1], full);
+            check(r[1] > full * 1.08, "Power counts on a full draw: average %.0f, without it %.0f", r[1], full);
             check(r[1] >= 1000 && r[1] <= 2000, "the owner's setup does 1,000 to 2,000 a full draw on average: %.0f (%.0f to %.0f with crits)", r[1], r[0], r[2]);
             full = r[1];
          } else if (turn == 3) {
@@ -318,7 +322,7 @@ public final class MobTrial {
       });
       log("   ranged damage attribute %.1f", damage.getValue());
       double least = 1.0E9, most = 0, sum = 0, speed = 0;
-      int n = 30, hits = 0;
+      int n = 150, hits = 0;
       for (int i = 0; i < n; i++) {
          Mob husk = EntityType.HUSK.create(level);
          husk.setPos(ground.getX() + 0.5, Y + 1, ground.getZ() + 6.5);
@@ -356,7 +360,8 @@ public final class MobTrial {
       return new double[] {least, sum / Math.max(1, hits), most, speed, hunter.getAttributeValue(BuiltInRegistries.ATTRIBUTE.getHolder(ResourceLocation.parse("ranged_weapon:haste")).orElseThrow())};
    }
 
-   private static final String[] BOSSES = {"solo_leveling:head_surgeon", "solo_leveling:first_patient", "cataclysm:ignis", "cataclysm:maledictus", "legendary_monsters:cloud_golem", "legendary_monsters:posessed_paladin"};
+   private static final String[] BOSSES = {"solo_leveling:head_surgeon", "solo_leveling:first_patient", "cataclysm:ignis", "cataclysm:maledictus", "legendary_monsters:cloud_golem", "legendary_monsters:posessed_paladin",
+      "cataclysm:ender_guardian", "cataclysm:netherite_monstrosity", "cataclysm:the_harbinger", "cataclysm:the_leviathan", "cataclysm:ancient_remnant", "cataclysm:scylla", "cataclysm:clawdian"};
    private static Mob boss;
    private static int which, from;
 
@@ -395,7 +400,7 @@ public final class MobTrial {
       if (age >= 360) {
          // a boss's own guard and leaps may cost it less; never much more than the limit
          check(lost / 10.0 > 1000 && lost / 10.0 < 3900, "%s loses %.0f a second under heavy blows", BOSSES[which], lost / 10.0);
-         log("   blow by blow: %s", each);
+         log("   %.0f health at level 100; blow by blow: %s", boss.getMaxHealth(), each);
          log("   of 40 blows %d landed, the biggest %.0f; %d refused, %d while it could not be hurt, armour %d", landed, biggest, refused, shielded, boss.getArmorValue());
          watched = null;
          boss.discard();

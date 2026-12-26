@@ -503,7 +503,11 @@ public final class CitadelSpoils {
    static final float DEEP_SECOND = 3500.0F;
    static final java.util.Set<ResourceLocation> PACED = java.util.Set.of(ResourceLocation.parse("cataclysm:ignis"), ResourceLocation.parse("cataclysm:maledictus"),
       ResourceLocation.parse("legendary_monsters:posessed_paladin"), ResourceLocation.parse("legendary_monsters:withered_abomination"),
-      ResourceLocation.parse("legendary_monsters:cloud_golem"), ResourceLocation.parse("legendary_monsters:the_obliterator"));
+      ResourceLocation.parse("legendary_monsters:cloud_golem"), ResourceLocation.parse("legendary_monsters:the_obliterator"),
+      // the seven Cataclysm bosses outside the Citadel (owner, 2026-12-26: "Yes, raise them too"); their own caps of 12 to 25 are lifted in pack/config
+      ResourceLocation.parse("cataclysm:ender_guardian"), ResourceLocation.parse("cataclysm:netherite_monstrosity"), ResourceLocation.parse("cataclysm:the_harbinger"),
+      ResourceLocation.parse("cataclysm:the_leviathan"), ResourceLocation.parse("cataclysm:ancient_remnant"), ResourceLocation.parse("cataclysm:scylla"),
+      ResourceLocation.parse("cataclysm:clawdian"));
 
    /** What a boss lost lately and has not made up for: it drains by {@link #A_SECOND} every second. */
    static final class Pace {

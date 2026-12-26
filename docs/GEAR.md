@@ -229,7 +229,8 @@ For Maledictus the number is his attack; his own mod may add to it for single mo
 ## Damage limits at 1,250, the descent's bosses too (2026-12-24, Solo Leveling 2.54.0)
 The owner: "make the damage limit 1250 so if players get that strong it's fair to kill fast and then apply that to the descent bosses".
 
-- **Ignis and Maledictus:** 1,250 a blow and 1,250 a second (`pack/config/cataclysm-common.toml`; both were 500).
+- **Ignis and Maledictus:** then 1,250 a blow and 1,250 a second, now 3,500 a second (`pack/config/cataclysm-common.toml`; both were 500).
+- **The seven outside the Citadel** (Ender Guardian, Netherite Monstrosity, Harbinger, Leviathan, Ancient Remnant, Scylla, Clawdian): 3,500 a second as well (owner, 2026-12-26: "Yes, raise them too"). Their mod let 20 to 25 a blow and 12 to 20 a second through.
 - **The Head Surgeon and the First Patient:** the same two limits, in the mod (`DeepBoss.LIMIT`), on what is really lost after armour and defence. They had none.
 - **The Paladin and the Abomination:** 1,000 a blow, none a second. Legendary Monsters takes no more than 1,000 there; a higher number is put back to its default of 21 at the start.
 - The Wroughtnaut, the Frostmaw and the Apostle have none that the pack sets.
