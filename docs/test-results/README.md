@@ -22,6 +22,7 @@ Written by the testing PC on the branch `test-results` only (docs/TEST-PC.md). O
 ## Results
 | Date | Test | Commit | Result |
 |---|---|---|---|
+| 2026-12-26 | [T29, T31, T32, the mob round](2026-12-26-t29-t31-t32-mob-round-DESKTOP-9HF0M4U.md) | e4720df | **Interim, still running. Floor 14 crashes the game** (Floor14Fight.until, index -1). Self-tests **819/0** and **338/0**; lift, deep and the Citadel's six PASSED |
 | 2026-12-25 | [T26, one boss, one boss bar](2026-12-25-t26-boss-bars-2.69.2.md) | 10bdebe | **NOT PASSED on 2.69.2**: the Paladin and the Frostmaw have their mod's bar and our target frame over it; the other four have one bar. 2.69.3 not run. Two bosses at once and the Paladin's last phase still open; tests ended by the owner |
 | 2026-12-25 | [T28, the keys once more](2026-12-25-t28-keys-2.69.2.md) | 10bdebe | Keys passed on 2.69.2: 171 of 171, H opens the Hunter Board, no Punchy key lost, also when killed while loading. Four menu and tooltip keys on R and Left Alt keep a red mark. Self-tests **813/0** and **338/0** |
 | 2026-12-25 | [T25, the pack's default keys](2026-12-25-t25-keys-2.69.0.md) | c4f4def | **NOT PASSED, do not install yet**: ten Punchy keys are added too late and never get the list's values, so H opens no Hunter Board (also on 2.68.5); the first start removes saved Punchy keys from `options.txt`; red marks on R, G, H, Left Alt. Dragon, Ctrl, weapon art, Curios, sword and `[` all right; self-tests **813/0** and **337/0** |
