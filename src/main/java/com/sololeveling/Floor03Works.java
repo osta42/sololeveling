@@ -287,6 +287,16 @@ final class Floor03Works {
       return this.stage.age - this.thrown.getOrDefault(at.getUUID(), -100) > 44;
    }
 
+   /** Something is on its way to this hunter: the next waits. */
+   void threw(ServerPlayer at) {
+      this.thrown.put(at.getUUID(), this.stage.age);
+   }
+
+   /** Steel that has just come down here, glowing where it lies. */
+   FloorProp lies(Vec3 at) {
+      return this.stage.prop("rivet", this.stage.x(at.x), this.stage.y(at.y), this.stage.z(at.z), 0.0F, 1).size(1.5F).passing(64);
+   }
+
    /** A rivet in the air, landing after so many ticks: drawn from its thrower to its place. */
    FloorProp rivet(Vec3 from, Vec3 to, int ticks, ServerPlayer at) {
       this.thrown.put(at.getUUID(), this.stage.age);
@@ -307,7 +317,7 @@ final class Floor03Works {
       // other hands are no safer from it
       for (int g = 0; g <= 5; g++) {
          for (FloorMob mob : this.stage.group(g)) {
-            if (mob != from && !mob.asleep() && mob.distanceToSqr(at) < 1.7 * 1.7) {
+            if (mob != from && !mob.asleep() && mob.distanceToSqr(at) < 2.1 * 2.1) {
                this.stage.hurt(mob, 0.05F);
             }
          }
@@ -326,6 +336,9 @@ final class Floor03Works {
             spot.x += (Floor03Belts.gone(belt, this.now) - Floor03Belts.gone(belt, this.before)) * Floor03Belts.WAY[belt];
          }
          Vec3 at = this.stage.world(spot.x, spot.y, spot.z);
+         if (belt >= 0 && spot.drawn != null && !spot.drawn.isRemoved()) {
+            spot.drawn.setPos(at.x, at.y, at.z);
+         }
          if (spot.left % 5 == 0) {
             this.stage.level.sendParticles(ParticleTypes.FLAME, at.x, at.y + 0.15, at.z, 4, 0.5, 0.05, 0.5, 0.01);
             this.stage.level.sendParticles(ParticleTypes.SMOKE, at.x, at.y + 0.3, at.z, 2, 0.4, 0.1, 0.4, 0.01);

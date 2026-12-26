@@ -240,6 +240,15 @@ final class Floor03Shapes {
             s.bone("hot", "foreL", v(palm[0], palm[1] - .8, palm[2] + 9));
             s.limb(v(palm[0], palm[1] - 2.4, palm[2] + 8.8), v(palm[0], palm[1] + 1.4, palm[2] + 8.8), 1.5, HOT);
             s.disc(v(palm[0], palm[1] + 1.8, palm[2] + 8.8), v(0, 1, 0), 1.6, .9, 3, HOTTER);
+            // a casting straight off the belt, its crust still on it
+            double cx = palm[0], cy = palm[1] - .8, cz = palm[2] + 12.5;
+            s.bone("cast", "foreL", v(cx, cy, cz - 3.5));
+            s.box(cx - 5.2, cy - 3, cz - 3.4, cx + 5.2, cy + 3, cz + 3.4, HOT);
+            s.box(cx - 3.4, cy - 4.2, cz - 2.4, cx + 3.4, cy + 4.2, cz + 2.4, HOTTER);
+            s.box(cx - 6.1, cy - 3.5, cz - 3.9, cx - 3.8, cy + 3.5, cz + 3.9, SCALE);
+            s.box(cx + 3.8, cy - 3.5, cz - 3.9, cx + 6.1, cy + 3.5, cz + 3.9, SCALE);
+            s.disc(v(cx, cy, cz + 3.6), v(0, 0, 1), 2.4, 1.2, 5, SCALE);
+            s.disc(v(cx, cy, cz + 4), v(0, 0, 1), 1.3, 1, 4, HOTTER);
          }
       }
    }

@@ -279,3 +279,17 @@ The code: `Floor03.java` (blocks, views), `Floor03Belts.java` (the clock, belts,
 | Twelve arc lamps in straight rows | The middle ones stand 8 to 15 blocks aside | They hung before the Fitting Form, seen from the lift |
 | Items on belts are put down on the lane | Left out | The base has no hook for dropped items |
 | A press's push to the side | The same rule eases everyone out while the head is down, by 0.28 blocks a tick | No second push needed |
+
+## Mob overhaul (2026-12-25)
+Built from `docs/MOB-OVERHAUL.md`, floor 3. **Compiled, never run.** Where this differs from section 6, this is newer. Every choice is Claude's, for the owner to change.
+
+- **Caliper, new attack: scissor cut.** Snips at the air three times (16 ticks), leaps feet first with both legs wide and shuts them. From 2.2 to 5.2 blocks away, 0.6, one Bleed, can be parried, every 6.5 seconds. It stands open for a second afterwards.
+- **Caliper, new movement: springs aside** three blocks after every prick, to a random free side (never into a wall or off a ledge). After a cut or a span it does not spring: that is the time to strike.
+- **Journeyman, new attack: hot casting.** Stoops, hooks a glowing casting out of the steel, turns once round with it and lets go at tick 32. Only within 8 blocks of a belt's middle, at whoever stands farthest back (6 to 22 blocks, in sight). The ring shows from tick 20, 2.4 wide, and stays till it lands. 1.3 and Burn; it can be parried in the air; housings stop it. Where it lands the floor stays hot for 3 seconds. Every 10 seconds.
+- **Journeyman, new movement: a belt between you.** With a hunter in its lane within 12 blocks it makes for a door in the next belt, if it can be there first, and crosses. On the far side it keeps level with you and throws. Caught on the way it hammers. It tries for 7.5 seconds at most, then not again for 12, so it can be cornered. It does not avoid presses: chasing it under one is a way to win.
+- **Walking Press, new attack: clamp, then stamp.** Rears with its forelegs wide (22 ticks, amber ring), closes them on what stands before it: 0.5, can be parried. One hunter is held for 30 ticks under a red ring 2.4 wide, then the ram falls for 1.5 and throws everyone near. A friend's blow or a stagger frees them. Afterwards the ram is stuck for 24 ticks and it takes half as much again. If it closes on nothing it stands open.
+- **Walking Press, new movement: short hop.** Squats 20 ticks with a ring where it will land, hops up to 4.6 blocks and lands at tick 33: 1.3 in the ring (2.4, drawn a third wider), and whoever stands on the floor within 7.5 blocks stumbles for a second. Jump as it lands to avoid that. Only within its lane and never onto a belt.
+- **Old blows:** prick, span, hammer and shunt now throw with `Fight.throwBack` (span 4 blocks, shunt 5, the others by size). A hot spot's tick is 0.15 instead of 0.25. A rivet hurts other hands as wide as its ring. The rivet's picture now rides the belt together with its heat.
+- The presses' orange squares and the belts are unchanged: they are the room's, not a creature's.
+- **To look at when playing:** whether the Journeyman's crossings feel clever or like running away; how the held hunter sits between the press's forelegs; which way the spring leans; the casting's full turn.
+- Picture views were added for all five new moves (`caliper-cut`, `caliper-spring`, `journeyman-cast`, `press-clamp`, `press-hop`).

@@ -694,6 +694,11 @@ public final class Floor03 extends FloorPlan {
       all.add(new View("press-stamp", -40, 1.0, -31, -90, -4, 24, "press", Floor03Mob.WalkingPress.STAMP));
       all.add(new View("press-stuck", -40, 1.0, -31, -90, -4, 38, "press", Floor03Mob.WalkingPress.STAMP));
       all.add(new View("press-shunt", -40, 1.0, -31, -90, -4, 20, "press", Floor03Mob.WalkingPress.SHUNT));
+      all.add(new View("caliper-cut", -40, 0.5, -31, -90, 2, 20, "caliper", Floor03Mob.Caliper.CUT));
+      all.add(new View("caliper-spring", -40, 0.5, -31, -90, 2, 5, "caliper", Floor03Mob.Caliper.SPRING));
+      all.add(new View("journeyman-cast", -40, 0.5, -31, -90, 2, 14, "journeyman", Floor03Mob.Journeyman.CAST));
+      all.add(new View("press-clamp", -40, 1.0, -31, -90, -4, 20, "press", Floor03Mob.WalkingPress.CLAMP));
+      all.add(new View("press-hop", -40, 1.0, -31, -90, -4, 27, "press", Floor03Mob.WalkingPress.HOP));
       // the last, since from then on the floor is awake: the arm opens its hand
       all.add(new View("moment-open", 28, 1.2, -14, 170, 4, 62, null, -1));
       all.add(new View("moment-point", 24, 2.5, -12, 195, -4, 60, null, -1));
