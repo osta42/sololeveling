@@ -42,6 +42,7 @@
   "party.solo_leveling.ready.asked": "[System] %s started a ready check.",
   "party.solo_leveling.ready.no": "[System] %s is not ready.",
   "party.solo_leveling.ready.yes": "[System] Everyone is ready.",
+  "party.solo_leveling.ready.gone": "[System] The ready check is off: %s has gone.",
   "party.solo_leveling.summon.crown": "[System] %s called the party, but nothing moves a hunter into or out of Kingswake.",
   "party.solo_leveling.watching.over": "[System] The fight is over. You stand where you were.",
   "party.solo_leveling.absent": "[System] %s has been away too long and left the party.",

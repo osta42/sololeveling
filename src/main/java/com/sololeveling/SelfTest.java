@@ -3597,6 +3597,12 @@ int levelWas = data.level;
          Party.onTick(null);
       }
       this.check("no answer in time counts as no", !went[0] && Party.readyState(group, c.getUUID()) == 0 && Party.promptOf(c.getUUID()) == 0);
+      boolean[] off = {false};
+      Party.readyCheck(d, Party.FLOOR, 7, 0, () -> went[0] = true, () -> off[0] = true);
+      Party.answer(b, Party.promptOf(b.getUUID()), true);
+      Party.leave(d);
+      this.check("whoever started the check leaves: it is off and nobody is asked any more", !went[0] && off[0] && group.check == null && Party.promptOf(c.getUUID()) == 0
+         && Party.promptOf(a.getUUID()) == 0 && group.size() == 3 && Party.join(d, group) == Party.Result.OK);
 
       // ---- summon
       Party.crown = true;
@@ -3897,6 +3903,13 @@ int levelWas = data.level;
          Camps.reset();
          // open ground for the elite and one guard: the land differs from run to run, and what stands on it may take either place
          java.util.List<double[]> clear = new java.util.ArrayList<>();
+         // on steep or wooded land there may be none: then two places are levelled (three checks failed on such land, 2026-12-26)
+         for (int[] at : new int[][] {{14, 2}, {11, 2}}) {
+            for (int y = Math.max(gy, Spire.surface(level, at[0], at[1])) + 24; y > gy; y--) {
+               level.setBlock(new net.minecraft.core.BlockPos(at[0], y, at[1]), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
+            }
+            level.setBlock(new net.minecraft.core.BlockPos(at[0], gy, at[1]), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 2);
+         }
          for (int x = 14; x > 1 && clear.size() < 2; x -= 3) {
             for (int z = 2; z < 15; z++) {
                if (Spire.surface(level, x, z) == gy + 1) {
@@ -3975,6 +3988,9 @@ int levelWas = data.level;
       this.check("the wither and the dragon are bosses and come out of no pool", Families.boss(net.minecraft.world.entity.EntityType.WITHER)
          && Families.boss(net.minecraft.world.entity.EntityType.ENDER_DRAGON));
       this.check("a mob the file does not sort has no family", Families.of(net.minecraft.world.entity.EntityType.COW) == null && Families.of(net.minecraft.world.entity.EntityType.ARMOR_STAND) == null);
+      var watcher = net.minecraft.resources.ResourceLocation.parse("alexscaves:watcher");
+      this.check("the Watcher comes out of no pool: taken away while it possesses a hunter, it leaves them unhurtable", Families.ids().contains(watcher)
+         && java.util.Arrays.stream(Families.Family.values()).flatMap(f -> Families.pool(f).stream()).noneMatch(t -> watcher.equals(net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(t))));
       this.check("family numbers: 1 to 8, and 0 is none", Families.Family.at(0) == null && Families.Family.at(1) == Families.Family.UNDEAD && Families.Family.at(8) == Families.Family.VOID
          && Families.Family.at(9) == null);
    }

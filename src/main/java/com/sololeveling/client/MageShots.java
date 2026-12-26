@@ -43,6 +43,7 @@ import org.slf4j.Logger;
 public final class MageShots {
    private static final Logger LOG = LogUtils.getLogger();
    private static final String P = "[solo_leveling mageshots] ", WORLD = "sl-mageshots";
+   private static final double SPOT = 20000.5;
    private static final String SKY = "sgexpansion:skyforged_alloy_ingot", ALL = "sgexpansion:equilibrium_alloy_ingot";
 
    /** One scene: set up on the server, then {@code play} runs on the client each tick from 0, and pictures are taken at {@code shots}. */
@@ -218,7 +219,17 @@ public final class MageShots {
          }
          return;
       }
-      if (++this.worldTicks < 60) {
+      if (mc.screen != null && mc.screen.getClass().getName().startsWith("punchy")) {
+         mc.setScreen(null); // Punchy Moves offers its animation pack over the first pictures
+      }
+      if (this.worldTicks == 0) {
+         // far from the middle of the world, where the Hollow Crown builds its Citadel in the whole pack
+         mc.getSingleplayerServer().execute(() -> {
+            ServerPlayer player = mc.getSingleplayerServer().getPlayerList().getPlayers().getFirst();
+            player.teleportTo(player.serverLevel(), SPOT, -60.0, 0.5, Set.of(), 0.0F, 6.0F);
+         });
+      }
+      if (++this.worldTicks < 200) {
          return;
       }
       if (this.index >= this.views.size()) {
@@ -232,6 +243,7 @@ public final class MageShots {
          this.ready.set(false);
          mc.setScreen(null);
          mc.gui.getChat().clearMessages(true);
+         mc.getToasts().clear();
          mc.options.renderDistance().set(8);
          mc.options.guiScale().set(3);
          mc.options.setCameraType(view.behind ? CameraType.THIRD_PERSON_BACK : CameraType.FIRST_PERSON);
@@ -243,7 +255,7 @@ public final class MageShots {
                player.serverLevel().setDayTime(6000);
                player.server.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, player.server);
                player.server.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false, player.server);
-               player.teleportTo(player.serverLevel(), 0.5, -60.0, 0.5, Set.of(), 0.0F, 6.0F);
+               player.teleportTo(player.serverLevel(), SPOT, -60.0, 0.5, Set.of(), 0.0F, 6.0F);
                view.setUp.accept(player);
                LOG.info(P + "view {}", view.name);
             } catch (RuntimeException e) {

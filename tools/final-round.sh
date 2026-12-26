@@ -16,7 +16,8 @@ game() {
   local name="$1" want="$2" log="$out/$1.log"; shift 2
   bash hollowcrown/tools/test-game.sh "$@" > "$log" 2>&1; local code=$?
   grep -aE "$want" "$log" | sed 's/^\[[^]]*\] \[[^]]*\] \[[^]]*\]: //' | cut -c1-200 | sort | uniq | tail -14
-  if [ $code -ne 0 ] || ! grep -qaE "$want" "$log" || grep -qaE '\bFAIL\b|NOT WON|[^0-9][1-9][0-9]* failed|crash report|Game crashed' "$log"; then
+  # Silent Gear loads one broken trait on purpose in its own tests: that one line is no failure
+  if [ $code -ne 0 ] || ! grep -qaE "$want" "$log" || grep -avF "1 failed to load: [silentgear:invalid_trait_for_testing]" "$log" | grep -qaE '\bFAIL\b|NOT WON|[^0-9][1-9][0-9]* failed|crash report|Game crashed'; then
     bad="$bad $name"; echo "NOT PASSED: $name (exit $code)"; grep -aE '\bFAIL\b|[^0-9][1-9][0-9]* failed|crash report|Caused by' "$log" | cut -c1-220 | head -12
   else echo "passed: $name"; fi
 }

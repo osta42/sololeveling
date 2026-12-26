@@ -148,6 +148,9 @@ public final class Party {
       };
       final Map<UUID, Integer> answers = new LinkedHashMap<>();
       final List<Integer> prompts = new ArrayList<>();
+      /** Who started it, and the leader who approved it or null: without them there is nothing left to be ready for. */
+      UUID starter;
+      UUID agreed;
 
       Check(int purpose, int a, int b, Runnable go) {
          this.purpose = purpose;
@@ -450,6 +453,7 @@ public final class Party {
    }
 
    private static void remove(Group group, UUID member) {
+      starterGone(group, member);
       group.members.remove(member);
       group.names.remove(member);
       group.lastSeen.remove(member);
@@ -577,6 +581,8 @@ public final class Party {
       }
       Check check = new Check(purpose, a, b, go);
       check.refused = refused;
+      check.starter = starter.getUUID();
+      check.agreed = agreed;
       group.check = check;
       group.joins.forEach(Party::hold);
       check.answers.put(starter.getUUID(), YES);
@@ -672,6 +678,19 @@ public final class Party {
       } else {
          push(group);
       }
+   }
+
+   /** Whoever started the check or approved it has gone: it ends, and nobody is taken along to something they had asked for. */
+   private static boolean starterGone(Group group, UUID who) {
+      Check check = group.check;
+      if (check == null || !who.equals(check.starter) && !who.equals(check.agreed)) {
+         return false;
+      }
+      endCheck(group);
+      tell(group, Component.translatable("party.solo_leveling.ready.gone", group.names.getOrDefault(who, "?")));
+      push(group);
+      check.refused.run();
+      return true;
    }
 
    private static void endCheck(Group group) {
@@ -1072,7 +1091,7 @@ public final class Party {
          return;
       }
       // someone who has gone is not waited for
-      if (group.check != null && group.check.answers.getOrDefault(id, 0) == WAITING) {
+      if (!starterGone(group, id) && group.check != null && group.check.answers.getOrDefault(id, 0) == WAITING) {
          group.check.answers.remove(id);
          settle(group);
       }

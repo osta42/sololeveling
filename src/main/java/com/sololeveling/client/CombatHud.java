@@ -149,9 +149,15 @@ final class CombatHud {
       g.fillGradient(x, y, x + FRAME_W, y + FRAME_H, 0xC00A1C36, 0xC0030A16);
       g.renderOutline(x, y, FRAME_W, FRAME_H, staggered ? Ui.GOLD : 0x902FA8E0);
       int level = Mobs.shownLevel(entity);
+      Rank rank = Rank.of(level);
+      if (entity instanceof net.minecraft.world.entity.player.Player && entity != mc.player) {
+         // this client only knows the levels of its own party: nothing is shown for anyone else
+         var member = PartyClient.state.members().stream().filter(m -> m.id().equals(entity.getUUID())).findFirst().orElse(null);
+         level = member == null ? 0 : member.level();
+         rank = member == null ? rank : PartyClient.rank(member.rank());
+      }
       int right = x + FRAME_W - 6;
       if (level > 0) {
-         Rank rank = Rank.of(level);
          Component letter = Component.literal(rank.name());
          int badgeW = font.width(letter) + 6;
          g.fill(right - badgeW, y + 4, right, y + 15, Ui.alpha(rank.color, 0x30));

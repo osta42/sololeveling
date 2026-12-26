@@ -66,6 +66,19 @@ neoForge {
             systemProperty 'sololeveling.landscapes', project.file('src/main/resources/data/solo_leveling/structure/spire').absolutePath
             loadedMods = [mods.solo_leveling]
         }
+        // two connected players (tools/party-trial.sh): one game hosts a flat world for this computer only, the other joins it
+        ['Host', 'Guest'].each { who ->
+            "party${who}Client" {
+                client()
+                gameDirectory = project.file('run/party-' + who.toLowerCase())
+                programArguments.addAll '--username', who == 'Host' ? 'Rowan' : 'Tamsin'
+                systemProperty 'sololeveling.partytrial', who.toLowerCase()
+                systemProperty 'sololeveling.partytrial.bus', project.file('run/party-bus').absolutePath
+                systemProperty 'sololeveling.partytrial.only', (project.findProperty('only') ?: '').toString()
+                loadedMods = [mods.solo_leveling]
+                jvmArgument who == 'Host' ? '-Xmx3G' : '-Xmx2G'
+            }
+        }
         // opens a flat test world, screenshots the status window and quits; run with --offline
         selftestClient {
             client()
