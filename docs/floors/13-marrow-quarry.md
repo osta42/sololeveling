@@ -320,3 +320,19 @@ It does nothing else, and it is not explained.
 10. **The ways cross 230 blocks.** It is one of the three widest floors; for a shorter one, let group 5 stand in the hip.
 11. **The roof is the folded wings,** never pointed out. White carbide light, and violet only where something is cut.
 12. **No tags, no human dead,** and no people shown. A chair, a cup and a jacket are all there is of the masters.
+
+## Mob overhaul (2026-12-25)
+Built after `docs/MOB-OVERHAUL.md`, section 4. **Compiled only: not tested and not seen in the game.** Where this section and section 6 differ, this one holds. All choices are Claude's, for the owner to change.
+
+**All four.** Old pushes go through `Fight.throwBack`. No blow is above 1.6, fury included (it is cut off there). Rings drawn by hand follow the wider areas. When a drake falls while a Hewer is under the ground, the Hewer cries as soon as it is up again.
+
+- **Gnawer.** *New movement:* it looks for a wall three high and four long within 8 blocks, runs up it and along it on its side (at most 40 ticks), stops head down for 14 ticks (lamp dips twice, gold lane), and leaps up to 9 blocks at its hunter. In open ground without a wall it fights as before. *New attack:* while it hangs on, one Bleed a second, three at most. A parry in the leap puts it on its back, as with Latch.
+- **Hewer.** *New attack, Hurl:* one claw into the ground, prises out a lump of bone and throws it from 5.5 to 20 blocks, also up at the gallery. The place is fixed and ringed 11 ticks before it leaves; 1.0, 1.8 round; can be parried. About every 9 seconds. *New movement, Dig:* from 6.5 to 26 blocks off it digs itself in and cannot be hurt; a ridge of dust with an orange light runs to its hunter; it comes up 2.5 beside or behind them after a ring of 14 ticks (0.9). About every 14 seconds. If there is no room it comes up where it went down. It also works its way round after a blow, and circles for at most 2 seconds when another big one is busy with the same hunter.
+- **Hauler.** *New attack, Cast:* it throws its weight into the yoke, the sled bucks, and what lies on it flies over its back at a hunter 7 to 24 off: first three lumps (1.2, 2.0 round), then the sawn block (1.5, 2.8 round). Then the sled is empty. The ring lies for 12 ticks and the flight. What it has not thrown is still on the sled when the trace breaks. *New movement, Wheel:* below 92% health, with a hunter within 7.5 before it, it turns its back in 16 ticks and swings the sled between them (14 ticks of warning, 0.7, throws 4). For 2 seconds it crouches behind the sled: blows over the sled do a quarter. Go round to its flank. Then the sled comes round as a Sweep. A parry stops it as it stops a Sweep.
+- **The Glut.** *New attack, Gulp:* mouth far open, 20 ticks, gold lane 4.8 long; 0.6 and swallows one hunter for 2.2 seconds (0.15 three times), turns to a friend and spits them that way (0.8 to both if they meet; ahead if nobody is there). A parry, or a friend's blow while it is full, makes it choke for 44 ticks: it takes half as much again. Every 13 to 16 seconds. *New movement, Roll:* it turns its side to a hunter 4.6 to 11 off, 26 ticks, orange track 6 wide; rolls 9 blocks like a cask (1.1), comes up on its side and drops on its belly (ring 14 ticks, 1.2, 2.8 round), then lies open for 28 ticks. Every 11 seconds.
+
+**Numbers changed.** Pick 1.1 to 1.0. Split 1.6 to 1.4. Sweep 1.9 to 1.5. Trample 1.5 to 1.3, the sled behind it 1.0 to 0.8. Sit 1.8 to 1.5. Butt 1.2 to 1.0. Belly 2.6 to 1.6. Spill 1.5 to 1.2, its pools 0.3 to 0.15; the fan is 64 degrees and 10.4 long instead of 50 and 9.
+
+**Put right on the way.** In Sweep the Hauler looked over the wrong shoulder; it now looks to the side the sled comes from, as section 6 says.
+
+**To look at when playing:** whether Gnawers find walls often enough (few stand near group 1); the Hewer going into and out of slopes; the Glut's roll seen from close by; the view from inside the Glut.

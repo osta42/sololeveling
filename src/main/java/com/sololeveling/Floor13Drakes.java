@@ -268,9 +268,24 @@ final class Floor13Drakes {
             s.bar(m, Sculpt.mix(m, t, .62), X, .12, .17, IVORY);
             s.bar(Sculpt.mix(m, t, .5), t, X, .07, .09, EDGE);
          }
+         // what it breaks out of the ground to throw: only seen while it has it
+         s.bone("rock" + side, "fore" + side, v(pa[0], .42, pa[2] + .72));
+         lump(s, pa[0], .42, pa[2] + .72, .86, k);
+         s.bone("fore" + side, "", null);
          leg(s, "thigh" + side, "shin" + side, "body", v(k * .34, 1.0, -1.05), v(k * .52, .7, -.72), v(k * .5, .1, -1.12), new double[] {.46, .32, .26}, 3, .14, HIDE);
       }
       tail(s, .92, -1.5, .46, 1.35, HIDE, DUST);
+   }
+
+   /** A broken lump of the great bone, violet where it broke. */
+   private static void lump(SculptProps s, double x, double y, double z, double size, int salt) {
+      double h = size / 2, t = .12 * salt * size;
+      s.bar(v(x - h * .9, y - t, z), v(x + h * .9, y + t, z), Z, size * .8, size * .74, Floor13Bones.BODY);
+      s.bar(v(x - h * .5, y + h * .3, z - h * .2), v(x + h * .62, y + h * .42 + t, z + h * .1), Z, size * .6, size * .4, Floor13Bones.TOP);
+      s.bar(v(x - h * .4 * salt, y - h * .4, z - h * .7), v(x + h * .3, y + h * .1, z + h * .84), X, size * .56, size * .5, Floor13Bones.OLD);
+      s.shard(v(x + h * .5, y + h * .2, z + h * .3), v(x + h * 1.2, y + h * .8, z + h * .5 * salt), size * .3, IVORY);
+      s.shard(v(x - h * .5, y - h * .1, z + h * .2), v(x - h * 1.15, y + h * .3, z - h * .5 * salt), size * .3, CLAW);
+      s.disc(v(x + h * .1, y - t, z + h * .9), Z, size * .24, size * .06, 6, SWOLLEN);
    }
 
    // ---------------------------------------------------------------- the Hauler: a bridge with legs
@@ -355,12 +370,20 @@ final class Floor13Drakes {
       for (int i = 0; i < 5; i++) {
          s.box(-1.24, .24, -1.24 + i * .52, 1.24, .4 + .03 * (i & 1), -.84 + i * .52, i % 2 == 0 ? Sculpt.SPRUCE : Sculpt.OAK);
       }
+      // each thing on it is a part of its own: a Hauler throws them, one after the other
+      s.bone("cargo", "sled", v(0, .4, -.1));
       Floor13Works.sawn(s, 0, .4, -.1, 2, 2, 2.8, 0, true);
       for (int i = -1; i <= 1; i += 2) {
          double z = -.1 + i * .74;
          Floor13Works.chain(s, v(-1.1, .4, z), v(-1.04, 2.46, z), .14);
          Floor13Works.chain(s, v(-1.04, 2.48, z), v(1.04, 2.48, z), .14);
          Floor13Works.chain(s, v(1.04, 2.46, z), v(1.1, .4, z), .14);
+      }
+      double[][] lumps = {{-.42, 2.8, -.12, .78}, {.46, 2.76, .1, .66}, {.05, 2.78, -1.12, .72}};
+      for (int i = 0; i < lumps.length; i++) {
+         double[] l = lumps[i];
+         s.bone("cut" + i, "sled", v(l[0], l[1], l[2]));
+         lump(s, l[0], l[1], l[2], l[3], i % 2 == 0 ? 1 : -1);
       }
    }
 
