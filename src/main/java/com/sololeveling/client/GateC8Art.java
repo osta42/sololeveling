@@ -291,7 +291,7 @@ final class GateC8Art extends FloorArt {
             p.hide(b);
             continue;
          }
-         float z = -76 + 175 * far * fast, y = 1.5F + (15 + 22 * (1 - fast)) * (float)Math.sqrt(k) + 1.5F * sin(i * 2.3F), size = (1.7F + 6.4F * k) * hold(k, 0, 0.03F, 0.80F, 1.0F);
+         float z = -76 + 175 * far * fast, y = 1.5F + (15 + 22 * (1 - fast)) * (float)Math.pow(k, 0.72) + 1.5F * sin(i * 2.3F), size = (2.2F + 5.9F * k) * hold(k, 0, 0.012F, 0.80F, 1.0F);
          p.move(b, (3 + 9 * k) * fast * sin(i * 1.7F + 0.6F) * 0.6F + 7 * k, y, z).size(b, size, size * 0.8F, size * (1 + 0.5F * fast)).turn(b, 0, i * 57 + 40 * k, 0);
       }
       for (int i = 0; i < 12; i++) {
