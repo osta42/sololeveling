@@ -200,7 +200,7 @@ final class GateD6Art extends FloorArt {
          case "striker" -> {
             float up = state == 1 ? Math.min(ramp(since, 0, 12), 1 - ramp(since, 430, 500)) : 0;
             p.move("weight", 0, 5.1F * up, 0).move("pad", 0, state == 1 ? -0.12F * hold(since, 0, 1, 3, 9) : 0, 0).turn("bell", 0, 0, state == 1 ? 16 * hold(since, 11, 12, 16, 60) * sin(since * 0.9F) : 0);
-            if (state == 1 && since > 60) {
+            if (state == 1 && since > 60 || dry(0, 1) > 0 && moodSince() > 134) {
                p.mode("bulbs", 1);
             }
          }
@@ -258,6 +258,9 @@ final class GateD6Art extends FloorArt {
       for (int k = 0; k < GateD6Shapes.HORSES; k++) {
          float high = (float)GateD6Shapes.horse(k)[2], sunk = ending ? ramp(since, GateD6.sinks(k), GateD6.sinks(k) + 46) : 0, by = 0.55F * sin(outer * 0.11F + k * 1.7F) * (1 - sunk) - (high - 0.15F) * sunk;
          p.move("h" + k, 0, by, 0).size("q" + k, 1, (11.3F - high - by - 1.6F) / (11.3F - high - 1.6F), 1);
+         if (sunk > 0.98F) {
+            p.mode("h" + k, 1);
+         }
       }
       // the great wheel, the engine
       float gone = ending ? since < 240 ? since * since / 480 : since - 120 : 0, wheel = (clock - gone) * 0.11F;

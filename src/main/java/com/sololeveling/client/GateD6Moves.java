@@ -264,7 +264,7 @@ final class GateD6Moves {
             armR = 60 * back - 78 * out;
             foreR = -60 * back + 6 * out;
             lean = -8 * back + 18 * out;
-            p.turn("body", 0, -40 * back + 34 * out, 0).turn("cane", -46 * out, 0, 0);
+            p.turn("body", 0, -40 * back + 34 * out, 0).turn("cane", -46 * out, 0, 0).move("cane", 0, -0.95F * out, 0);
          }
          case Hoopla.REFILL -> {
             float k = hold(t, 0, 6, 44, 50);

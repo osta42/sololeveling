@@ -281,7 +281,7 @@ class GateD6Bodies {
          bone("leg" + k, "body", v(s * 2.8, 14, 0)); limb(v(s * 2.8, 14, 0), v(s * 3.4, 7.4, .6), 2.2, CAST); bone("shin" + k, "leg" + k, v(s * 3.4, 7.4, .6)); limb(v(s * 3.4, 7.8, .6), v(s * 3.6, 1.4, 0), 1.9, CAST); disc(v(s * 3.4, 7.4, .6), v(1, 0, 0), 1.4, 2.2, 4, GILT); bar(v(s * 3.6, .9, -2), v(s * 3.8, .9, 4), v(1, 0, 0), 3, 1.8, PLUM);
          bone("arm" + k, "body", v(s * 5.4, 27, 0)); disc(v(s * 5.2, 27, 0), v(1, 0, 0), 2, 2.4, 5, GILT); limb(v(s * 5.6, 27, 0), v(s * 8.6, 18, .6), 2, CAST); bone("fore" + k, "arm" + k, v(s * 8.6, 18, .6)); limb(v(s * 8.6, 18.4, .6), v(s * 9, 8.6, 1.6), 1.7, CAST); disc(v(s * 8.6, 18, .6), v(1, 0, 0), 1.3, 2, 4, GILT); bar(v(s * 9, 10, 1.4), v(s * 9, 7, 1.8), v(1, 0, 0), 3.4, 3.2, CREAM); for (int i = 0; i < 3; i++) limb(v(s * (8 + i), 7.4, 2.4), v(s * (8 + i), 5, 3), .8, CREAM);
       }
-      bone("cane", "foreR", v(-9, 7.4, 2)); limb(v(-9, 9, 2), v(-9, -13, 2.4), 1, BOARD); limb(v(-9, -13, 2.4), v(-9, -15.4, 4.4), 1, BOARD); limb(v(-9, -15.4, 4.4), v(-9, -14, 7), 1, BOARD); limb(v(-9, -14, 7), v(-9, -11.4, 7), .9, GILT);
+      bone("cane", "foreR", v(-9, 7.4, 2)); limb(v(-9, 24, 2), v(-9, 2.8, 2.4), 1, BOARD); limb(v(-9, 2.8, 2.4), v(-9, .6, 4.4), 1, BOARD); limb(v(-9, .6, 4.4), v(-9, 1.8, 7), 1, BOARD); limb(v(-9, 1.8, 7), v(-9, 4.2, 7), .9, GILT); box(-9.8, 23, 1.2, -8.2, 24.8, 2.8, GILT);
       bone("root", "", null);
    }
 }

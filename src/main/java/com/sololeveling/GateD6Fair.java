@@ -308,9 +308,16 @@ final class GateD6Fair {
                }
             }
          }
-         // its own slide, bent off and hanging along its flank
-         if (x % 5 != 0) {
-            c.set(x, 1 + Math.floorMod(x, 3), SLIP_Z + 5, slab(Blocks.SMOOTH_QUARTZ_SLAB, (x & 1) == 0));
+      }
+      // its own slide still winds round it
+      for (int i = 0; i <= 420; i++) {
+         double t = i / 420.0, angle = 0.4 + t * Math.PI * 7.0, along = -9.0 + 22.0 * t;
+         for (double out : new double[] {4.7, 5.2}) {
+            double y = 3.2 + Math.cos(angle) * out;
+            int x = (int)Math.round(along), at = (int)Math.floor(y), z = SLIP_Z + (int)Math.round(Math.sin(angle) * out);
+            if (at >= 0 && c.empty(x, at, z)) {
+               c.set(x, at, z, Blocks.SMOOTH_QUARTZ);
+            }
          }
       }
    }

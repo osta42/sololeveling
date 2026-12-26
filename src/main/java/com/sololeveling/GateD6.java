@@ -146,7 +146,7 @@ public final class GateD6 extends GatePlan {
    @Override
    public List<View> views() {
       return List.of(new View("entry", 0, 0.6, 34, 180, -8), new View("roundabout", 5, 0.6, 31, 150, 0), new View("dodgems", -21, 0.6, 24, 90, 4), new View("tent", 17.5, 0.6, 30.5, -135, -8), new View("slip", 6, 0.6, 31, 130, -14),
-         new View("gate", 0, 0.6, 17, 180, -10), new View("rim", 0, 1.6, 8, 180, -12), new View("deck", 9, 1.6, -4, 150, -14), new View("under", 0, 1.6, -4, 180, -40), new View("engine", -25, 1.6, -6, 125, -2), new View("winter", 27, 1.6, -4, -140, 4),
+         new View("gate", 0, 0.6, 16, 180, -10), new View("rim", 0, 1.6, 8, 180, -12), new View("deck", 9, 1.6, -4, 150, -14), new View("under", 0, 1.6, -4, 180, -40), new View("engine", -25, 1.6, -6, 125, -2), new View("winter", 27, 1.6, -4, -140, 4),
          new View("back", 0, 1.6, -30, 0, -10), new View("high", 34, 26, 36, 140, 30), new View("charge", 0, 1.6, 2, 180, 0, 20, "galloper", GateD6Crowd.Galloper.STRAIGHT), new View("stamp", 0, 1.6, 2, 180, 0, 12, "galloper", GateD6Crowd.Galloper.STAMP),
          new View("tattoo", 0, 1.6, 2, 180, 0, 18, "drumhorse", GateD6Crowd.Galloper.TATTOO), new View("hoopla", 0, 1.6, 2, 180, 0, 16, "hoopla", GateD6Crowd.Hoopla.THROW), new View("crook", 0, 1.6, 2, 180, 0, 11, "hoopla", GateD6Crowd.Hoopla.CROOK),
          new View("crack", 0, 1.6, 4, 180, -8, 12, "ringmaster", GateD6Ringmaster.CRACK), new View("wheel", 0, 1.6, 4, 180, -8, 22, "ringmaster", GateD6Ringmaster.WHEEL), new View("aboard", 0, 1.6, 4, 180, -8, 14, "ringmaster", GateD6Ringmaster.ABOARD),
@@ -231,7 +231,7 @@ public final class GateD6 extends GatePlan {
       return switch (group) {
          case 1 -> List.of(new Spot('G', 1, 28.8, 0), new Spot('H', -5, 29.5, -30));
          case 2 -> List.of(new Spot('G', 28.8, 23, 180), new Spot('G', 21.2, 23, 0), new Spot('H', 25, 30, 130), new Spot('H', 31.6, 25.5, 90));
-         default -> List.of(new Spot('G', -2, 13.6, -60), new Spot('G', 2, 13.6, -60), new Spot('G', 9.5, 14, -90), new Spot('H', 0, 16.3, -60));
+         default -> List.of(new Spot('G', -2, 13.6, -60), new Spot('G', 2, 13.6, -60), new Spot('G', 9.5, 14, -90), new Spot('H', -3.5, 15.6, -60));
       };
    }
 
@@ -244,26 +244,43 @@ public final class GateD6 extends GatePlan {
       };
    }
 
-   /** Puts a group in its place. A larger party gets more of each kind: on a round floor across from the first, else a step behind. */
-   private void place(GateStage stage, int group) {
-      List<Spot> all = spots(stage.arrangement, group);
+   /** Where those stand who come only with a second, third or fourth hunter. */
+   private static List<Spot> more(int arrangement, int group) {
+      if (arrangement == 0) {
+         return switch (group) {
+            case 1 -> List.of(new Spot('G', 0.6, 25.8, 90), new Spot('G', -0.6, 18.2, -90), new Spot('H', 6.2, 30, 40));
+            case 2 -> List.of(new Spot('G', -29, 27.5, -90), new Spot('H', -35, 29.5, -90), new Spot('H', -23.5, 24, -120));
+            default -> List.of(new Spot('G', -15.5, 14.5, -30), new Spot('G', 10.2, 13.8, 20), new Spot('G', 0, 16.6, 0), new Spot('H', 9.6, 18, 20));
+         };
+      }
+      return switch (group) {
+         case 1 -> List.of(new Spot('G', 3.6, 30.8, 0), new Spot('H', 5.8, 29, 30));
+         case 2 -> List.of(new Spot('G', 25, 26.8, 90), new Spot('G', 25, 19.2, -90), new Spot('H', 18.4, 27, -120), new Spot('H', 31, 19, 60));
+         default -> List.of(new Spot('G', -12.5, 13.8, -60), new Spot('G', 6.9, 13.4, -90), new Spot('G', 13, 14, -90), new Spot('H', -14.4, 16.2, -60));
+      };
+   }
+
+   /** A group for a party of this size. Beyond four hunters the places are used again: they push each other apart as they wake. */
+   static List<Spot> all(int arrangement, int group, java.util.function.IntUnaryOperator count) {
+      List<Spot> out = new ArrayList<>();
       for (char kind : new char[] {'G', 'H'}) {
-         List<Spot> mine = all.stream().filter(s -> s.kind() == kind).toList();
-         int n = stage.count(mine.size());
+         List<Spot> mine = new ArrayList<>(spots(arrangement, group));
+         mine.removeIf(s -> s.kind() != kind);
+         int n = count.applyAsInt(mine.size());
+         more(arrangement, group).stream().filter(s -> s.kind() == kind).forEach(mine::add);
          for (int i = 0; i < n; i++) {
-            Spot s = mine.get(i % mine.size());
-            double x = s.x(), z = s.z();
-            if (i >= mine.size()) {
-               // on a round floor the next stands across from the first, else a step behind
-               double[] area = area(stage.arrangement, group);
-               double back = 1.9 * (i / mine.size());
-               z += stage.arrangement == 0 && group == 1 ? (i % 2 == 0 ? 3.6 : -3.6) : z + back > area[1] + 6 ? -back : back;
-               x += stage.arrangement == 0 && group == 1 && kind == 'G' ? -Math.signum(x) * 3.0 : 0;
-            }
-            boolean elite = kind == 'G' && i == 0 && group > 1 && stage.elites(0) > 0;
-            EntityType<? extends FloorMob> who = elite ? drumhorse.get() : kind(kind);
-            stage.add(group, who, x, 0, z, s.yaw());
+            out.add(mine.get(i % mine.size()));
          }
+      }
+      return out;
+   }
+
+   private void place(GateStage stage, int group) {
+      boolean elite = group > 1 && stage.elites(0) > 0;
+      for (Spot s : all(stage.arrangement, group, stage::count)) {
+         EntityType<? extends FloorMob> who = elite && s.kind() == 'G' ? drumhorse.get() : kind(s.kind());
+         elite &= s.kind() != 'G';
+         stage.add(group, who, s.x(), 0, s.z(), s.yaw());
       }
    }
 

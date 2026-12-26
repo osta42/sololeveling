@@ -11,7 +11,7 @@ import java.util.List;
 
 /** What is drawn at the Iron Carousel over its real blocks (docs/gates/d6-iron-carousel.md, section 6): the decks and the roof that turn, everything that hangs, moves or shines. */
 public final class GateD6Shapes extends GateD6Bodies {
-   private static final Mat DROP = mat(GLOW, .5, 0, 0x9cc4d4);
+   private static final Mat DROP = mat(GLOW, .5, 0, 0x7fa4b6);
    /** The horses under the roof: twelve outside, four inside. */
    public static final int HORSES = 16;
    /** Cells of rain to a side, how wide each is, and after how many blocks its streaks begin again. */
@@ -149,7 +149,7 @@ public final class GateD6Shapes extends GateD6Bodies {
       // the inside of the roof, dark, so that no sky is seen through it
       for (int k = 0; k < 12; k++) {
          double a = Math.PI * 2 * k / 12, c = Math.cos(a), s = Math.sin(a);
-         bar(v(c * 4.6, 12.3, s * 4.6), v(c * 20.6, 12, s * 20.6), v(-s, 0, c), 6.6, .1, k % 2 == 0 ? PETROLD : PLUM);
+         bar(v(c * 4.6, 12.3 + k % 2 * .13, s * 4.6), v(c * 20.6, 12 + k % 2 * .13, s * 20.6), v(-s, 0, c), 6.6, .1, k % 2 == 0 ? PETROLD : PLUM);
       }
       // three rounds of bulbs at the edge that run after each other, then the ribs, then the lantern on top
       for (int g = 0; g < 3; g++) {
@@ -499,10 +499,10 @@ public final class GateD6Shapes extends GateD6Bodies {
       for (int k = 0; k < CELLS * CELLS; k++) {
          bone("r" + k, "root", v(0, 0, 0));
          for (int i = 0; i < 7; i++) {
-            double x = (hash(i, 1, 71) - .5) * CELL, z = (hash(i, 3, 71) - .5) * CELL, l = .5 + .6 * hash(i, 4, 71);
+            double x = (hash(i, 1, 71) - .5) * CELL, z = (hash(i, 3, 71) - .5) * CELL, l = .4 + .45 * hash(i, 4, 71);
             for (int up = 0; up < 2; up++) {
                double y = FALL * (hash(i, 2, 71) + up);
-               limb(v(x, y, z), v(x + .07 * l, y + l, z), .02, DROP);
+               limb(v(x, y, z), v(x + .07 * l, y + l, z), .011, DROP);
             }
          }
       }
