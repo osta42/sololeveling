@@ -1775,6 +1775,29 @@ public final class SelfTest {
       }
       this.check("the Lord's chest: runes by rank, a Reward Box and treasure from the tier (" + runes + ", " + other + ")", runes == GateSpoils.RUNES[Rank.A.ordinal()]
          && boxes == 1 && other >= 3 && GateSpoils.tier(Rank.S, true) == 6 && GateSpoils.tier(Rank.E, false) == 0);
+      // never past the Citadel (owner, 2026-12-26)
+      boolean poorer = true;
+      for (Rank rank : Rank.values()) {
+         poorer &= GateSpoils.runes(rank, true) <= CitadelSpoils.BOSS.runes() && GateSpoils.SCROLL[rank.ordinal()] + GateSpoils.RED_SCROLL < CitadelSpoils.BOSS.scroll();
+      }
+      this.check("no gate's chest holds more runes or surer scrolls than a boss of the Citadel", poorer);
+      StringBuilder over = new StringBuilder();
+      int lords = 0;
+      for (var holder : Deep.CREATURES) {
+         if (holder.get().create(level) instanceof GateLord lord) {
+            lords++;
+            for (Rank rank : Rank.values()) {
+               Mobs.setLevel(lord, Rings.CENTRE_LEVEL + SealedGates.LORD_LEVELS);
+               GateLords.limit(lord, rank);
+               if (lord.getMaxHealth() > GateLords.mostHealth(rank) + 1.0 || lord.getMaxHealth() >= CitadelSpoils.BOSS_HEALTH[0]
+                  || lord.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE) >= CitadelSpoils.BOSS_BLOW[0]) {
+                  over.append(lord.getType()).append(rank).append(' ');
+               }
+            }
+            lord.discard();
+         }
+      }
+      this.check("no Lord of the " + lords + " new ones is stronger than the Citadel's weakest boss (" + over + ")", lords >= 8 && over.isEmpty());
       this.check("teleport items and linked storage are stopped inside, buckets are not", SealedGates.blockedInside(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.ENDER_PEARL))
          && !SealedGates.blockedInside(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.WATER_BUCKET))
          && !SealedGates.blockedInside(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_SWORD)));
