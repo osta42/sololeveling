@@ -43,6 +43,8 @@ if [ ! -f "$out/tool.ok" ] || [ "$out/mod.ok" -nt "$out/tool.ok" ] || [ -n "$(fi
   if ! javac -proc:none -nowarn -XDignore.symbol.file -encoding UTF-8 -cp "$out/mod;$cp" -d "$out/tool" "@$out/tool.txt" > "$out/tool.log" 2>&1; then grep -A4 "error:" "$out/tool.log" | head -60; exit 1; fi
   touch "$out/tool.ok"
 fi
-cd "$out"
-exec java -Xmx3g -Djava.awt.headless=true $PREVIEW_JAVA -XX:+UseParallelGC --add-opens java.base/java.lang=ALL-UNNAMED --add-opens java.base/java.util=ALL-UNNAMED \
+# one drawing at a time over all sessions on this PC; memory: PREVIEW_MEM=3g bash ... (the default is 1500m)
+echo "drawing, when it is this one's turn ..."
+cd "$root/tools"   # the turn script looks for the repository from here; the program itself runs in $out, where its logs go
+exec bash "$root/tools/preview-turn.sh" env -C "$out" java -Xmx"${PREVIEW_MEM:-1500m}" -Djava.awt.headless=true $PREVIEW_JAVA -XX:+UseParallelGC --add-opens java.base/java.lang=ALL-UNNAMED --add-opens java.base/java.util=ALL-UNNAMED \
   -cp "$out/tool;$out/mod;$root/src/main/resources;$here;$cp" com.sololeveling.client.Preview "$root" "$here" "$@"

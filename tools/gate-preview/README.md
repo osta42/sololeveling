@@ -2,7 +2,7 @@
 
     bash tools/gate-preview/run.sh <id> [what] [textfile]
 
-`what`: `all` (default), `check`, `views`, `creatures`, `props`, or names of single views, creatures or shapes; commas between several (`check,views`, `queen,court`). It compiles this checkout itself when something changed: no gradle, no game, no download. A first run takes about two minutes, later ones about one, `check` alone or one creature much less. It needs a checkout on this PC where `tools/floor-compile.sh` has run once.
+`what`: `all` (default), `check`, `views`, `creatures`, `props`, or names of single views, creatures or shapes; commas between several (`check,views`, `queen,court`). It compiles this checkout itself when something changed: no gradle, no game, no download. A first run takes about two minutes, later ones about one, `check` alone or one creature much less. Only one drawing runs at a time on this PC (`tools/preview-turn.sh`), so it may wait for another session. It gets 1500 MB; for more, put `PREVIEW_MEM=3g` before the command. It needs a checkout on this PC where `tools/floor-compile.sh` has run once.
 
 Everything goes to `build/gate-preview/<id>/` (git-ignored):
 - `views-sheet*.png`, and each view large as `view-<arrangement>-<name>.png`. Creature views are drawn in arrangement 0 only.
