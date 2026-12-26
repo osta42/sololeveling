@@ -64,12 +64,12 @@ public final class GateS5Orbit {
    }
 
    /** The angle this long after the state was set. */
-   static double angle(int state, float size, double since) {
+   public static double angle(int state, float size, double since) {
       double at = (state & 0x7FFF) * 360.0 / 32768.0, from = size - 10.0, to = speed(state), s = Math.max(0.0, since);
       return s < EASE ? at + from * s + (to - from) * s * s / (2.0 * EASE) : at + (from + to) * EASE / 2.0 + to * (s - EASE);
    }
 
-   static double pace(int state, float size, double since) {
+   public static double pace(int state, float size, double since) {
       return Mth.lerp(Mth.clamp(since / EASE, 0.0, 1.0), size - 10.0, speed(state));
    }
 
