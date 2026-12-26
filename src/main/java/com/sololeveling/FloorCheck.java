@@ -162,7 +162,8 @@ final class FloorCheck {
          if (!stage.level.noBlockCollision(mob, mob.getBoundingBox().deflate(0.05))) {
             this.faults.add(what + " stands in a wall");
          }
-         if (!this.reached(at, 3)) {
+         // what flies, swims or hides under the floor comes to the hunter by itself
+         if (!mob.isNoGravity() && !mob.noPhysics && !this.reached(at, 3)) {
             this.faults.add(what + " cannot be walked to");
          }
       }

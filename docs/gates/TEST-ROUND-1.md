@@ -56,3 +56,10 @@ The seconds a Lord lasts are only measured: the owner decides about numbers. Not
 
 ## Results
 `docs/test-results/<date>-gates-<step><which>.md` on the branch `test-results`, as always, with for each gate two or three of its best pictures and every picture that shows a fault (JPG, small). The owner wants to see them. First line: the commit tested and what failed.
+
+## Where round 1 stands (2026-12-26, 13:05)
+Stopped at 12:57 for the Mage's whole-pack run (owner: "also push teh mage change asap"); it goes on when that session says it is done.
+- **b1 purge WON** (39 fps at the lowest, 34 blows taken, chest with loot, hunter home). Its views and the views of b2 look right in both arrangements. The Lord's 33 seconds say little: outside the pack no creature can have more than 1,024 health.
+- **Mended in the shared code, not yet run:** the hunter arrived with their face to the wall; a creature whose spot is taken now begins in the nearest free air (b2, two revellers; a2, a koi); the line on the screen after the Lord's fall; the check no longer asks for a footpath to what flies, swims or hides (a2, e1, b3).
+- **To do:** the self-test from the start (it had reached a2), then the first game again from `b2-purge` on, then the other five of step 2.
+- **Wanted next (owner):** a first version to play "when credits are used and tests are not running". It is built once step 2 is through; an install needs the owner's yes.

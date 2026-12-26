@@ -944,6 +944,7 @@
   "hud.solo_leveling.sgate.seal": "Seal broken: find the Lord",
   "hud.solo_leveling.sgate.lord": "%s",
   "hud.solo_leveling.sgate.hunted": "Hunted by %s",
+  "hud.solo_leveling.sgate.down": "%s has fallen",
   "hud.solo_leveling.sgate.wave": "Wave %s / %s",
   "hud.solo_leveling.sgate.anchor": "Anchor",
   "hud.solo_leveling.sgate.left": "%s left",

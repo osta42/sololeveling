@@ -778,6 +778,10 @@ public final class SealedGates {
          side = north ? Math.clamp(side, -3, 3) : side;
          Party.accept(player, run.level, layout.entry.getX() + 0.5 + (north ? side : 0), layout.entry.getY(), layout.entry.getZ() + 0.5 + (north ? 0 : side));
          player.setYRot(north ? 180.0F : -90.0F);
+         if (player.connection != null && player.level() == run.level) {
+            // told to the hunter's own game too, or they arrive with their face to the wall behind them
+            player.connection.teleport(player.getX(), player.getY(), player.getZ(), player.getYRot(), 0.0F);
+         }
          player.sendSystemMessage(Component.translatable("sgate.solo_leveling.entered", run.rank().name(),
             run.roll().place(),
             Component.translatable("sgate.solo_leveling.clear." + run.roll().clear().name().toLowerCase(java.util.Locale.ROOT)))
@@ -936,11 +940,33 @@ public final class SealedGates {
       return mob;
    }
 
+   /** A creature whose spot is taken by a stall or a branch begins in the nearest free air, three blocks away at most. */
+   private static void clear(ServerLevel level, Mob mob) {
+      if (mob.noPhysics || level.noBlockCollision(mob, mob.getBoundingBox().deflate(0.05))) {
+         return;
+      }
+      for (int r = 1; r <= 3; r++) {
+         for (int up = 0; up <= 1; up++) {
+            for (int k = 0; k < 8; k++) {
+               double x = Math.round(Math.cos(k * Math.PI / 4.0) * r), z = Math.round(Math.sin(k * Math.PI / 4.0) * r);
+               var box = mob.getBoundingBox().move(x, up, z);
+               if (level.noBlockCollision(mob, box.deflate(0.05)) && (mob.isNoGravity() || !level.noBlockCollision(mob, box.move(0.0, -1.0, 0.0)))) {
+                  mob.setPos(mob.getX() + x, mob.getY() + up, mob.getZ() + z);
+                  return;
+               }
+            }
+         }
+      }
+   }
+
    /** A creature one of the 48 places puts down: the gate's level, the Lord a little over it. */
    private static void settle(Run run, Mob mob) {
       int level = run.mobLevel() + (mob == run.stage.lord ? LORD_LEVELS : 0);
       mob.finalizeSpawn(run.level, run.level.getCurrentDifficultyAt(mob.blockPosition()), MobSpawnType.EVENT, null);
       prepare(run, mob, level);
+      if (mob != run.stage.lord) {
+         clear(run.level, mob);
+      }
       run.level.addFreshEntity(mob);
       Mobs.setLevel(mob, level);
       GateLords.limit(mob, run.rank());

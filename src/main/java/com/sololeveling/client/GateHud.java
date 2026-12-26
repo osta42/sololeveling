@@ -172,6 +172,9 @@ final class GateHud {
          line = roll.clear() == GateRoll.Clear.HUNT ? Component.translatable("hud.solo_leveling.sgate.hunted", lord)
             : Component.translatable("hud.solo_leveling.sgate.lord", lord);
          lineColor = roll.lordColor();
+      } else if (data.num("sgate.lord") == 2) {
+         line = Component.translatable("hud.solo_leveling.sgate.down", lord);
+         lineColor = Ui.GOLD;
       } else if (roll.clear() == GateRoll.Clear.HOLD) {
          line = Component.translatable("hud.solo_leveling.sgate.wave", data.num("sgate.wave"), data.num("sgate.waves")).copy().append("  ")
             .append(Component.translatable("hud.solo_leveling.sgate.left", data.num("sgate.left")));
