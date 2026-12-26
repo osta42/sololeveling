@@ -124,6 +124,11 @@ public final class DeepTrial {
       }
       double a = Math.toRadians(view.yaw());
       for (net.minecraft.world.entity.Mob mob : Floors.mobs(player)) {
+         // nobody else stands in the picture: the others wait behind the camera
+         mob.setInvulnerable(true);
+         mob.moveTo(player.getX() + Math.sin(a) * 14.0, player.getY(), player.getZ() - Math.cos(a) * 14.0, view.yaw() + 180.0F, 0.0F);
+      }
+      for (net.minecraft.world.entity.Mob mob : Floors.mobs(player)) {
          if (mob instanceof FloorMob one && one.getType().builtInRegistryHolder().key().location().getPath().endsWith("_" + view.creature().replaceFirst("^f\\d+_", ""))) {
             one.moveTo(player.getX() - Math.sin(a) * 6.0, player.getY(), player.getZ() + Math.cos(a) * 6.0, view.yaw() + 180.0F, 0.0F);
             one.yBodyRot = view.yaw() + 180.0F;
