@@ -39,7 +39,7 @@ final class GateLaying extends GateSpace.Work {
       layout.entry = middle.offset(plan.entry());
       layout.rift = layout.entry;
       layout.lordSpot = middle.offset(plan.heart());
-      layout.chest = middle.offset(plan.chest());
+      layout.chest = middle.offset(plan.chest(roll.clear()));
       layout.anchor = roll.clear() == GateRoll.Clear.HOLD ? middle.offset(plan.anchor(roll.arrangement())) : null;
       return layout;
    }

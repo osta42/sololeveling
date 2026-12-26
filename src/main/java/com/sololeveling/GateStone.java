@@ -83,6 +83,7 @@ final class GateStone {
             level.setBlock(pos.set(site.x + 1, site.y + dy, site.z + side * (reach - 1)), of(plan, dy == height - 1 ? 1.0 : GateSpace.hash(seed, side, dy, 4)), 2);
          }
       }
+      plan.dress(level, new BlockPos(site.x, site.y, site.z), ring);
    }
 
    /** Cleared or lost: the light goes out of its foot, and the crown of the ring falls. */
@@ -122,6 +123,7 @@ final class GateStone {
       if (plan.leak() != null) {
          level.sendParticles(plan.leak(), x, y, z, 3 + site.rank.ordinal(), 0.5, ring * 0.5, ring * 0.5, 0.05);
       }
+      plan.drift(level, new Vec3(x, y, z), ring, now);
       if (now % 100L == 0L) {
          level.playSound(null, x, y, z, SoundEvents.PORTAL_AMBIENT, SoundSource.HOSTILE, 0.4F + 0.1F * site.rank.ordinal(), site.roll.red() ? 0.5F : 0.75F);
       }

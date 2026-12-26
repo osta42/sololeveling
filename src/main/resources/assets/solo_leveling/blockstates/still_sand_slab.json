@@ -1,0 +1,5 @@
+{ "variants": {
+  "type=bottom": { "model": "solo_leveling:block/still_sand_slab" },
+  "type=top": { "model": "solo_leveling:block/still_sand_slab_top" },
+  "type=double": { "model": "minecraft:block/sand" }
+} }
