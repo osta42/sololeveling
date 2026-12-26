@@ -26,8 +26,8 @@ import net.minecraft.world.phys.Vec3;
 public final class GateS3Fathom extends GateLord {
    public static final int THRUST = 10, ROUND = 11, BOOT = 12, CAST = 13, HAUL = 14, HOLD = 15, LURE = 16, SNAP = 17, INTO = 18, WALL = 19, THROUGH = 20, DRAW = 21, CLOAK = 22, CRUSH = 23, WAVE = 24, CHOKE = 25, KNEEL = 26,
       LURK = 27, EMERGE = 28, GAZE = 29;
-   /** Flags: his net is thrown, he is behind the skin, his spear is off its hand, he came in a hold or a hunt (a shorter entrance), the blow was parried. */
-   public static final int BARE = 0, WALLED = 1, THROWN = 2, SHORT = 3, FOILED = 4;
+   /** Flags: his net is thrown, he is behind the skin, his spear is off its hand, he came in a hold or a hunt (a shorter entrance), the blow was parried, he looks back to the shore. */
+   public static final int BARE = 0, WALLED = 1, THROWN = 2, SHORT = 3, FOILED = 4, HEED = 5;
    private static final int ORANGE = GateS3Run.ORANGE, GOLD = 0xFFE6A0;
    private final int[] cool = new int[32];
    private final Set<UUID> struck = new HashSet<>();
@@ -282,6 +282,8 @@ public final class GateS3Fathom extends GateLord {
    private void shut(int part) {
       double z = GateS3Sea.AT[part], y = GateS3Sea.UP[part] + 8;
       this.run().foam(part, GateS3Sea.SHUT, 200);
+      this.flag(HEED, true);
+      this.stage.after(24, () -> this.flag(HEED, false));
       this.stage.sound(SoundEvents.LIGHTNING_BOLT_THUNDER, 0, y, z, 8.0F, 0.5F);
       for (ServerPlayer player : this.stage.everyone()) {
          player.playNotifySound(SoundEvents.BREEZE_SHOOT, net.minecraft.sounds.SoundSource.AMBIENT, 1.0F, 0.4F);

@@ -22,7 +22,7 @@ final class GateS3Art extends FloorArt {
    private final double[] caps = new double[GateS3Sea.SLICES];
    private int arr;
    private double hx, hy, hz;
-   private boolean stands;
+   private boolean stands, child;
 
    GateS3Art() {
       java.util.Arrays.fill(this.caps, GateS3Sea.OPEN);
@@ -153,11 +153,24 @@ final class GateS3Art extends FloorArt {
          p.hide("beyond");
       }
       boolean whole = this.caps[47] < -4 && this.caps[0] < -4;
+      float s = mood() == GateS3.MORNING ? 60 + moodSince() : moodSince();
+      if (!whole || mood() == GateS3.UNDER || s < 116) {
+         p.hide("far0").hide("far1");
+      } else {
+         // 40 blocks off when it is first seen, and on, until it is too small
+         for (int i = 0; i < 2; i++) {
+            float w = (1 - ramp(s, 300, 520)) * ramp(s, 116, 130);
+            p.move("far" + i, 9, 0.12F * sin(age * 0.06F + i * 1.4F), 62 - (s - 116) * 0.34F).size("far" + i, w, w, w);
+         }
+         if (!this.child) {
+            p.hide("far1");
+         }
+      }
       if (!whole || mood() == GateS3.UNDER) {
          p.hide("seam").hide("wash");
          return;
       }
-      float s = mood() == GateS3.MORNING ? 60 + moodSince() : moodSince(), run = ramp(s, 0, 62);
+      float run = ramp(s, 0, 62);
       p.move("seam", 0, 0.5F * hold(s, 20, 56, 60, 76) - 2.4F * ramp(s, 62, 84), -190 * (1 - run));
       p.move("wash", 0, 0, -8.4F + 10.6F * hold(s, 56, 84, 96, 136) + 0.25F * sin(age * 0.05F));
    }
@@ -247,6 +260,7 @@ final class GateS3Art extends FloorArt {
    }
 
    private void lamp(DeepArt.Pose p, float age, int state, float since) {
+      this.child = (state >> 17 & 1) != 0;
       if ((state >> 19 & 1) != 0) {
          p.hide("root");
          return;
@@ -306,6 +320,11 @@ final class GateS3Art extends FloorArt {
       p.size("tube", wide, high, wide).turn("tube", 0, age * 0.6F, 0).move("foam", 0, 66 * (high - 1), 0).turn("foam", 0, -age * 0.9F, 0);
       for (int i = 0; i < 5; i++) {
          p.move("swarm" + i, 0, (8 + i * 12) * (high - 1) + 0.8F * sin(age * 0.05F + i), 0).turn("swarm" + i, 0, age * (3 + i) * (i % 2 == 0 ? 1 : -1), 0);
+      }
+      // it comes up from below, looks, goes up with them for a while, and stays behind
+      p.move("whale", 0, up + 1.2F - 9 * (1 - ramp(since, 22, 40)) - 9 * ramp(since, 58, 74), 0).turn("whale", 0, 40 - since * 0.9F, 0);
+      if (since < 20 || since > 74) {
+         p.hide("whale");
       }
       p.move("gold", 0, up + 1.5F + 0.3F * sin(age * 0.08F), 0).turn("gold", 0, age * 0.7F, 0);
       if ((state & 1) == 0) {
@@ -562,6 +581,10 @@ final class GateS3Art extends FloorArt {
          p.hide("net0").hide("net1").hide("net2").hide("net3");
       }
       p.hide("air");
+      if (mob.flag(GateS3Fathom.HEED)) {
+         // thunder from the shore: he turns his head to it
+         p.turn("helm", 0, Math.clamp(Mth.wrapDegrees(mob.yBodyRot), -75.0F, 75.0F), 0);
+      }
       boolean gone = mob.flag(GateS3Fathom.WALLED) && !(act == GateS3Fathom.THROUGH && t > 8) && !(act == GateS3Fathom.EMERGE && t > 56) || act == GateS3Fathom.LURK || act == GateS3Fathom.WALL;
       if (act == FloorMob.WAKE) {
          float s = t + (mob.flag(GateS3Fathom.SHORT) ? 40 : 0);

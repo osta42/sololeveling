@@ -283,7 +283,7 @@ public final class GateS3 extends GatePlan {
          fish(stage, 3, e(48), e(33));
          ropes(stage, 5, e(12), e(0));
          fish(stage, 5, e(6), e(-3));
-         bells(stage, 7, p(-12, 15, -24), p(-4, 15, -30), p(-14, 15, -34));
+         bells(stage, 7, p(-12, 15, -24), p(-4, 15, -30), p(-11, 15, -34));
          ropes(stage, 7, w(-37), e(-26));
          if (all) {
             fish(stage, 2, e(80), e(68));
@@ -299,7 +299,7 @@ public final class GateS3 extends GatePlan {
          }
       } else {
          fish(stage, 1, w(80), e(76), w(70), e(67));
-         bells(stage, 3, p(-14, 41, 44), p(-4, 41, 38), p(4, 41, 45));
+         bells(stage, 3, p(-10, 41, 46), p(-4, 41, 38), p(0, 41, 46));
          ropes(stage, 3, e(36));
          ropes(stage, 5, e(13), e(8), e(-2));
          fish(stage, 5, e(3), e(-5));

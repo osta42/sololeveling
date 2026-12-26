@@ -1,5 +1,5 @@
 # Gate s3: The Parted Sea
-Rank S. Lord: Old Fathom, the Lamp Below. Planned 2026-12-26; nothing built. Drawing: `s3-parted-sea.svg` / `.png`. Scene it keeps: `docs/shots/gates/worlds/6-parted-sea.png`. Name, Lord, idea and ending come from the rulebook. Everything else is Claude's default, for the owner to change (section 18).<br>
+Rank S. Lord: Old Fathom, the Lamp Below. Planned 2026-12-26; built the same day, compiled, never run in a game. **Where section 19 differs from what stands before it, section 19 is how it is.** Drawing: `s3-parted-sea.svg` / `.png`. Scene it keeps: `docs/shots/gates/worlds/6-parted-sea.png`. Name, Lord, idea and ending come from the rulebook. Everything else is Claude's default, for the owner to change (section 18).<br>
 **How to read the numbers.** Places are (x, y, z) from the middle: x east, z south, y 0 at hunters' feet on the Lord's ground. 20 ticks are one second. "1.0" of health is an ordinary monster of the gate's level. "Share" is what goes into `power(share)`. **W40** means: on the skin of the west wall of water at z 40, 0.8 blocks inside it, feet on the bed; **E40** the same in the east.
 
 ## 1. In one paragraph
@@ -298,3 +298,22 @@ Room: x -60 to 60, y -8 to 90, z -118 to 118. `lordReach()` 18, `enemies()` 30, 
 5. **The pump on the shore** is the heartbeat of the gate, and its silence the start of the ending. **The child's helmet** and the second lamp. Kinder than the rest of the gate; it can be left out without changing the fight.
 6. **Eight groups on four terraces,** the second waking as the first falls. **The road shuts behind the hunters** in the last phase. Nobody can run back to the shore.
 7. **Two elites of very different kinds:** wood and duty, water and flight. Names of all creatures are placeholders. **In a red gate** he gets the second phase's tricks at once, since a fourth phase is not allowed. **No music in the ending.**
+
+## 19. As built (2026-12-26)
+Files: `GateS3` (gate, groups, waves, ending), `GateS3Sea` (the edge), `GateS3Place` (blocks), `GateS3Shapes`, `GateS3Bodies` (models), `GateS3Run` (caps, skin, Breath, lamp, valve, lanes), `GateS3Deep` (six creatures), `GateS3Fathom`, `client/GateS3Art`, `assets/gates3`. Compiled only: nobody has seen it move.
+**Counted by calculation:** 27 shapes, about 13,500 boxes (limit 24,000). The number of blocks was not counted; estimated 95,000 of 250,000.
+### Real blocks (the owner's rule of 2026-12-26)
+Bed, stairs, banks, beach, cliff, Lamp Floor, mooring stones, drowned gate, reef, gallery and **both** ships are blocks. The ship that stands on her bow, the stems of the larger corals and the mooring posts were to be carved and are blocks now. Corals are dead coral with orange and pink terracotta and copper, for living coral dies without water; small dead corals grow on the bed. Carved on top: coral arms, kelp (it sways), masts and sails, two small boats, hose, footprints, rings and lamps, and the sea itself, because it moves.
+### Different from the plan
+1. **The sea** is cut into 48 slices 4.5 long, one bone a side and slice, whole height. So there are 96 moving bones, not 150. The parts' props stand at their own terraces, `seatop`, `deep` and `lamp` at (0, 13, -28): things are drawn only within 200 blocks of their place.
+2. **The sea goes round the ship and the reef** on the west side for z 44 to -34, in place of dry boxes behind the skin. Nothing comes out of the wall there. Fish that cross to that side land on the road; places of section 8 that lay there are in the east wall. In arrangement 1 the same holds for the standing ship, z -38 to -22 in the east.
+3. **Hawser:** only its head can be struck, not its whole length. **Keelback:** its run ends at the sea's edge; it does not go in and come back. **Mantle:** the Barb is two acts, coming near and the blow.
+4. **Broadside** in arrangement 1 comes from the standing ship on T4, from the wall elsewhere.
+5. **Hold:** the guest of a red gate stands in the side way from the start; it does not come with wave 7. The first wave's wait is the base's. A Hawser does not lay itself round the Shot; a Stitchfish does leap to it when nobody is within 10.
+6. **Double elites:** the second ones are added; no Stitchfish are left out for them.
+7. **Small helmet** at (-31, 39, 31) and (-36, 26, 7), guest at (-27, 26, 4) and (-33, 26, 4), because of how ship and gallery came out.
+8. **Lamp:** the server sends from, to, wall, look and time, not a stop's number. The light of the place follows `stage.mood`: 0 day, 1 Crush Depth, 2 dusk, 3 under water, 4 morning.
+9. **The whale of the ending** is seen as a dark flank and one eye on the inside of the `veil`, for the tube is not clear.
+### To see first in a game
+The seams between slices and parts at every cap; whether the skin is where the water looks to be; the ending's lift; his walk in and out of the wall; Coralssus in the hold and the chamber. Section 17 still stands as a whole.
+Looked up in its jar: Coralssus breaks only blocks of its own tag, which is iron bars alone; this gate has none. No bar of its own was found.

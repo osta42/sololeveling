@@ -185,6 +185,17 @@ final class GateS3Shapes {
          s.box(x, 66.02, 90, x + 3.86, 66.16 + .02 * (i & 1), 97.2 + d, SEAL);
          s.box(x, 66.0, 97 + d, x + 3.86, 66.34, 97.9 + d, FOAMS);
       }
+      // his lamp, or two, going north over the water when all is over
+      for (int i = 0; i < 2; i++) {
+         double w = i == 0 ? .75 : .4, x = i * 3.4;
+         s.bone("far" + i, "root", v(x, 65, 0));
+         s.disc(v(x, 65.4, 0), v(0, 1, 0), w, w * 1.7, 6, LUREL);
+         s.disc(v(x, 65.4 + w * 1.1, 0), v(0, 1, 0), w * 1.2, w * .4, 6, COPPERG);
+         for (int k = 0; k < 4; k++) {
+            // what it throws on the water
+            s.box(x - w * (.9 - k * .16), 64.02, 1 + k * 1.5, x + w * (.9 - k * .16), 64.1, 1.7 + k * 1.5, LUREL);
+         }
+      }
       // beyond
       s.bone("beyond", "root", v(0, 0, -118));
       for (int side = -1; side <= 1; side += 2) {
@@ -721,6 +732,13 @@ final class GateS3Shapes {
             s.bar(v(Math.cos(a) * r, y, Math.sin(a) * r), v(Math.cos(a + .28) * r, y + .06, Math.sin(a + .28) * r), v(0, 1, 0), .22, .1, k % 3 == 0 ? BIOL : SHADOW);
          }
       }
+      // the whale, close by: its flank goes past in the clear water, and its eye
+      s.bone("whale", "root", v(0, 0, 0));
+      for (int i = 0; i < 9; i++) {
+         double a = -1.1 + i * .27, high = 2.6 * Math.sin(Math.PI * (i + 1.2) / 11);
+         s.bar(v(Math.cos(a) * 2.25, -high, Math.sin(a) * 2.25), v(Math.cos(a) * 2.25, high * .8, Math.sin(a) * 2.25), v(-Math.sin(a), 0, Math.cos(a)), .66, .3, SHADOW);
+      }
+      s.disc(v(Math.cos(.62) * 2.04, .5, Math.sin(.62) * 2.04), v(Math.cos(.62), 0, Math.sin(.62)), .17, .12, 6, BIOL);
       s.bone("gold", "root", v(0, 0, 0));
       s.disc(v(1.9, 0, -.6), v(0, 1, 0), .32, .5, 6, LUREL);
       s.disc(v(1.9, .32, -.6), v(0, 1, 0), .38, .12, 6, COPPERG);
