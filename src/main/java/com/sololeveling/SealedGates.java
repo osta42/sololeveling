@@ -932,6 +932,7 @@ public final class SealedGates {
       prepare(run, mob, level);
       run.level.addFreshEntity(mob);
       Mobs.setLevel(mob, level);
+      GateLords.limit(mob, run.rank());
    }
 
    /** What every gate creature has: the gate's tag, no drops of gear, a long reach for hunters, fire resistance in the forge. */
