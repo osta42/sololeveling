@@ -199,8 +199,8 @@ public final class Net {
          buf.writeInt(p.a);
          buf.writeInt(p.b);
          buf.writeVarInt(p.ticks);
-         buf.writeUtf(p.who, 64);
-      }, buf -> new Prompt(buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readInt(), buf.readInt(), buf.readVarInt(), buf.readUtf(64)));
+         buf.writeUtf(p.who, 256);
+      }, buf -> new Prompt(buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readInt(), buf.readInt(), buf.readVarInt(), buf.readUtf(256)));
 
       @Override
       public Type<Prompt> type() {

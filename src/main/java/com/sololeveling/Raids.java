@@ -193,8 +193,9 @@ public final class Raids {
    }
 
    /**
-    * The Enter button of the entrance panel. A hunter in a party starts a ready check; when everyone has agreed, every
-    * member who stands at the same entrance goes in. Summoning the members who are elsewhere is the registry's part.
+    * The Enter button of the entrance panel. The leader of a party starts a ready check, another member asks the leader
+    * first; when everyone has agreed, every member who stands at the same entrance goes in. Summoning the members who are
+    * elsewhere is the registry's part.
     */
    public static boolean request(ServerPlayer player) {
       PlayerData data = Sys.data(player);
@@ -206,7 +207,16 @@ public final class Raids {
          return enter(player);
       }
       String id = data.extra.getString("raid.id");
-      return Party.readyCheck(player, Party.RAID, 0, 0, () -> {
+      boolean[] started = {false};
+      boolean asked = Party.approve(player, Party.RAID, data.num("raid.rank"), id,
+         () -> state(Sys.data(player)) == ENTRANCE && Sys.data(player).extra.getString("raid.id").equals(id) && backIn(Sys.data(player)) <= 0,
+         by -> started[0] = begin(player, by, group, id));
+      return asked && (started[0] || group.request != 0);
+   }
+
+   /** The leader has started it, or said yes to {@code player} who asked: the rest of the party gets the ready check. */
+   private static boolean begin(ServerPlayer player, ServerPlayer by, Party.Group group, String id) {
+      return Party.readyCheck(player, by == null ? null : by.getUUID(), Party.RAID, 0, 0, () -> {
          for (ServerPlayer member : Party.online(group)) {
             PlayerData theirs = Sys.data(member);
             if (state(theirs) == ENTRANCE && theirs.extra.getString("raid.id").equals(id)) {
@@ -215,6 +225,7 @@ public final class Raids {
          }
          // the members who are somewhere else are asked whether to come
          Party.summon(player, Party.RAID, 0, 0, member -> state(Sys.data(member)) == INSIDE);
+      }, () -> {
       });
    }
 

@@ -26,7 +26,10 @@ final class SpireMenuShots {
       "gui.solo_leveling.spire.party.solo.hint", "gui.solo_leveling.spire.enter.party", "gui.solo_leveling.spire.asking",
       "gui.solo_leveling.spire.asking.hint", "gui.solo_leveling.spire.level.value",
       "gui.solo_leveling.spire.choosing", "gui.solo_leveling.spire.choosing.hint", "gui.solo_leveling.spire.hint.watch", "prompt.solo_leveling.floor.wait",
-      "spire.solo_leveling.menu.open", "spire.solo_leveling.menu.choose"};
+      "spire.solo_leveling.menu.open", "spire.solo_leveling.menu.choose", "spire.solo_leveling.menu.leader", "spire.solo_leveling.menu.wanted",
+      "prompt.solo_leveling.approve", "prompt.solo_leveling.approve.raid", "prompt.solo_leveling.approve.gate", "prompt.solo_leveling.approve.what",
+      "prompt.solo_leveling.approve.rank", "prompt.solo_leveling.approve.yes", "prompt.solo_leveling.approve.no", "party.solo_leveling.request.asked",
+      "party.solo_leveling.request.busy", "party.solo_leveling.request.no", "party.solo_leveling.request.gone"};
    private static final UUID RHEA = UUID.fromString("0b6a3f0e-0000-4000-8000-000000000002");
    private static final UUID TAMSIN = UUID.fromString("0b6a3f0e-0000-4000-8000-000000000003");
    private static final UUID ODO = UUID.fromString("0b6a3f0e-0000-4000-8000-000000000004");
@@ -161,7 +164,12 @@ final class SpireMenuShots {
             check.accept("the waiting box takes no answer", !PartyClient.answer(true) && PartyClient.asked() != null);
          }
          case 128 -> shoot(mc, "sl-spire-wait-scale3.png");
-         case 132 -> {
+         case 130 -> {
+            PartyClient.clear();
+            PartyClient.onPrompt(new Net.Prompt(9101, Party.PROMPT_APPROVE, Party.RAID, com.sololeveling.Rank.S.ordinal(), 0, 600, "Tamsin_Vale\ncataclysm:burning_arena"));
+         }
+         case 148 -> shoot(mc, "sl-party-request-scale3.png");
+         case 152 -> {
             PartyClient.clear();
             mc.setScreen(null);
             return true;

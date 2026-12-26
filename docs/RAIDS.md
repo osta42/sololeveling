@@ -202,3 +202,14 @@ Read from the jars (names only, not played):
 - Bosses in the Nether and the End.
 - Whether a joining outsider may open the per-player chests.
 - Settled on 2026-12-17: damage cap, live-monster cap, block protection, attrition, the refresh clock, returning after a summon, the first gate environments, the tier ban, what is blocked in a gate, the old timed rift.
+
+## Who may start a raid (2026-12-26, Solo Leveling 2.76.0)
+The owner: "leader only but a member can request a raid with the laeaders approveale then everyoone can ready up kinda thing". The details are defaults the owner can change. The code is `Party.approve`.
+
+- The leader presses Enter: the ready check, as before.
+- Another member presses Enter: the leader gets a box at the edge of the screen ("PARTY REQUEST", who, which raid, its rank), 30 seconds, Allow or Refuse with the same two keys as every question. It is not a screen, so it can come up in a fight, and it can be answered from anywhere.
+- Allow starts the ready check for the rest; the asker and the leader count as ready. Refuse, or no answer, ends it and the asker is told. One request at a time in a party.
+- If the asker has walked away or the raid is gone when the yes comes, both are told and nothing starts.
+- While the leader is out of the game the first member who is in it stands in (`Party.head`); a stand-in who asks needs no approval. Hunters without a party, and a raid the party is already inside: as before.
+- Sealed gates the same way, before the gate is opened, so a refusal does not use it up. Who goes in after the yes has not changed, for both.
+- Camps have not been changed: any member may start one, with a ready check.

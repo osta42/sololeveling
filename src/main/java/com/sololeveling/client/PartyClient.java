@@ -210,6 +210,10 @@ final class PartyClient {
       Font font = mc.font;
       long now = System.currentTimeMillis();
       boolean summon = open.kind() == Party.PROMPT_SUMMON;
+      if (open.kind() == Party.PROMPT_APPROVE) {
+         approve(g, mc.font, open);
+         return;
+      }
       boolean wait = open.kind() == Party.PROMPT_WAIT;
       boolean floor = open.kind() == Party.PROMPT_FLOOR || wait;
       int color = summon || floor ? Ui.GOLD : Ui.CYAN;
@@ -243,6 +247,34 @@ final class PartyClient {
          Component.translatable(floor ? "prompt.solo_leveling.floor.yes" : summon ? "prompt.solo_leveling.go" : "prompt.solo_leveling.yes"), GREEN);
       keycap(g, font, kx + 12, y + 38, SoloLevelingClient.DECLINE.getTranslatedKeyMessage(),
          Component.translatable(floor ? "prompt.solo_leveling.floor.no" : summon ? "prompt.solo_leveling.stay" : "prompt.solo_leveling.no"), RED);
+   }
+
+   /** A member asks this hunter, who leads the party, to start a raid or a gate: who, what and its rank, yes or no. */
+   private static void approve(GuiGraphics g, Font font, Net.Prompt open) {
+      long now = System.currentTimeMillis();
+      float in = Math.clamp((now - promptAt) / 180.0F, 0.0F, 1.0F);
+      in = 1.0F - (1.0F - in) * (1.0F - in);
+      String[] parts = open.who().split("\n", 2);
+      Rank rank = rank(open.a());
+      boolean raid = open.purpose() == Party.RAID;
+      Component question = Component.translatable(raid ? "prompt.solo_leveling.approve.raid" : "prompt.solo_leveling.approve.gate", parts[0]);
+      Component what = raid && parts.length > 1 ? Component.translatable("prompt.solo_leveling.approve.what", com.sololeveling.Raids.title(parts[1]), rank.name())
+         : Component.translatable("prompt.solo_leveling.approve.rank", rank.name());
+      int h = PROMPT_H + 11, w = Math.max(PROMPT_W, Math.max(font.width(question), font.width(what)) + 18);
+      int x = g.guiWidth() - Math.round((w + 8) * in), y = g.guiHeight() / 2 - PROMPT_H - 16;
+      Ui.panel(g, x, y, w, h);
+      g.fill(x, y, x + 2, y + h, Ui.GOLD);
+      leaderMark(g, x + 9, y + 6);
+      Ui.text(g, font, Component.translatable("prompt.solo_leveling.approve"), x + 18, y + 6, Ui.GOLD);
+      long seconds = Math.max(0L, (promptUntil - now + 999L) / 1000L);
+      Ui.textRight(g, font, Component.translatable("prompt.solo_leveling.seconds", seconds), x + w - 8, y + 6, seconds <= 5L ? RED : Ui.DIM);
+      Ui.text(g, font, question, x + 9, y + 19, Ui.TEXT);
+      Ui.text(g, font, what, x + 9, y + 30, rank.color);
+      float left = Math.clamp((promptUntil - now) / (float)Math.max(1L, promptUntil - promptAt), 0.0F, 1.0F);
+      g.fill(x + 9, y + 42, x + w - 8, y + 43, 0xFF12304A);
+      g.fill(x + 9, y + 42, x + 9 + Math.round((w - 17) * left), y + 43, Ui.GOLD);
+      int kx = keycap(g, font, x + 9, y + 49, SoloLevelingClient.ACCEPT.getTranslatedKeyMessage(), Component.translatable("prompt.solo_leveling.approve.yes"), GREEN);
+      keycap(g, font, kx + 12, y + 49, SoloLevelingClient.DECLINE.getTranslatedKeyMessage(), Component.translatable("prompt.solo_leveling.approve.no"), RED);
    }
 
    /** A key's name in a small framed cap with what it does after it. Returns where the next one may start. */

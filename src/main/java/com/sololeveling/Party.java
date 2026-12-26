@@ -72,6 +72,8 @@ public final class Party {
    public static final int PROMPT_FLOOR = 3;
    /** No question: somebody else is being asked whether to go on to floor a, and this hunter waits. (4 camps, 6 gates.) */
    public static final int PROMPT_WAIT = 9;
+   /** A member asks the leader to start something: a = its rank, who = the member's name, a line break, and a raid's id. */
+   public static final int PROMPT_APPROVE = 10;
 
    /** A member's answer in a ready check. */
    public static final int WAITING = 1;
@@ -97,6 +99,8 @@ public final class Party {
       /** Above zero while the party is in a shared fight. Not saved: a restart ends every fight. */
       public int engaged;
       Check check;
+      /** The prompt of a member's request that waits for the leader, or 0. */
+      int request;
 
       Group(int id) {
          this.id = id;
@@ -166,6 +170,19 @@ public final class Party {
 
    public static Group byId(int id) {
       return GROUPS.get(id);
+   }
+
+   /**
+    * Who leads the party right now (owner, 2026-12-26: one party leader system): the leader, or while they are out of the
+    * game a stand-in, the first member who is in it. Null if nobody is.
+    */
+   public static ServerPlayer head(Group group) {
+      ServerPlayer leader = lookup.apply(group.leader);
+      if (leader != null && !leader.hasDisconnected()) {
+         return leader;
+      }
+      List<ServerPlayer> here = online(group);
+      return here.isEmpty() ? null : here.getFirst();
    }
 
    /** The members who are in the game now, in joining order. */
@@ -393,11 +410,16 @@ public final class Party {
 
    /** As above; {@code refused} runs if somebody says no or lets the time run out. */
    public static boolean readyCheck(ServerPlayer starter, int purpose, int a, int b, Runnable go, Runnable refused) {
+      return readyCheck(starter, null, purpose, a, b, go, refused);
+   }
+
+   /** As above; {@code agreed} has said yes already (the leader who approved it) and is not asked again. */
+   static boolean readyCheck(ServerPlayer starter, UUID agreed, int purpose, int a, int b, Runnable go, Runnable refused) {
       Group group = of(starter);
       List<ServerPlayer> others = new ArrayList<>();
       if (group != null) {
          for (ServerPlayer member : online(group)) {
-            if (member != starter) {
+            if (member != starter && !member.getUUID().equals(agreed)) {
                others.add(member);
             }
          }
@@ -414,6 +436,9 @@ public final class Party {
       check.refused = refused;
       group.check = check;
       check.answers.put(starter.getUUID(), YES);
+      if (agreed != null) {
+         check.answers.put(agreed, YES);
+      }
       String who = starter.getGameProfile().getName();
       for (ServerPlayer member : others) {
          check.answers.put(member.getUUID(), WAITING);
@@ -426,6 +451,44 @@ public final class Party {
       }
       tell(group, Component.translatable("party.solo_leveling.ready.asked", starter.getDisplayName()));
       push(group);
+      return true;
+   }
+
+   /**
+    * Only the leader starts a raid or a sealed gate; a member's request needs the leader's yes (owner, 2026-12-26: "leader
+    * only but a member can request a raid with the leader's approval, then everyone can ready up"). The leader answers from
+    * wherever they are, in a box that leaves their screen alone. {@code go} gets the one who approved, or null when the
+    * asker leads or has no party. {@code still} says whether the thing is there to be started when the yes comes.
+    */
+   static boolean approve(ServerPlayer asker, int purpose, int rank, String what, java.util.function.BooleanSupplier still, java.util.function.Consumer<ServerPlayer> go) {
+      Group group = of(asker);
+      ServerPlayer head = group == null ? asker : head(group);
+      if (head == null || head == asker) {
+         go.accept(null);
+         return true;
+      }
+      if (group.check != null || group.request != 0) {
+         tell(asker, Component.translatable(group.check != null ? Result.BUSY.key() : "party.solo_leveling.request.busy"));
+         return false;
+      }
+      String name = asker.getGameProfile().getName();
+      group.request = prompt(head, PROMPT_APPROVE, purpose, rank, 0, READY_TICKS, name + "\n" + what, (player, yes) -> {
+         group.request = 0;
+         boolean here = !asker.hasDisconnected() && of(asker) == group;
+         if (!yes) {
+            if (here) {
+               tell(asker, Component.translatable("party.solo_leveling.request.no", group.names.getOrDefault(head.getUUID(), "?")));
+            }
+         } else if (!here || !still.getAsBoolean()) {
+            tell(player, Component.translatable("party.solo_leveling.request.gone"));
+            if (here) {
+               tell(asker, Component.translatable("party.solo_leveling.request.gone"));
+            }
+         } else {
+            go.accept(player);
+         }
+      });
+      tell(asker, Component.translatable("party.solo_leveling.request.asked", head.getDisplayName()));
       return true;
    }
 

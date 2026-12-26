@@ -795,17 +795,30 @@ The owner: "thre party leader will say yes and then the others ready up and ever
 - After a clear only the party's leader is asked whether to go on. If the leader is not on that floor, the first of the party there is asked. The others read who decides.
 - On a yes the whole party gets a ready check (30 seconds). When all are ready, everyone is put into the car, wherever they were, and rides down together. The floor stays open meanwhile.
 - One no, or no answer, stops it, and the leader is asked again.
-- The first ride from the basement works the same way: only the leader starts it, and everyone who is ready is put into the car.
+- The first ride from the basement works the same way: only the leader starts it, at the lift, and everyone who is ready is put into the car.
 - A party member who comes to a floor by a command counts as on it: experience, chest and ride.
 
 ### The menus show up for the whole party (2026-12-26, Solo Leveling 2.76.0)
 The owner: "okay so the menus need to show up to all party memebrs". The rest below are defaults the owner can change.
 
-- Whoever opens the floor menu at the dais or the car's dial opens it for every member in the game, each with their own first-clear rewards. The code is `FloorMenu`.
-- The leader chooses, from wherever they are, as long as somebody of the party stands at the dais. The others see the same menu read-only: who is choosing, and the leader's pick moving live. While the leader is out of the game, whoever opened it chooses.
+- Opened at the dais or the car's dial, the floor menu opens for every member in the game, each with their own first-clear rewards. The code is `FloorMenu`.
+- **The leader goes to the lift and picks** (owner, same day, see "One leader, one ride" below). The others see the same menu read-only: who is choosing, and the leader's pick moving live. A member who uses the dial while the leader is away opens nothing: they read who picks, and the leader is told that they are wanted (once in ten seconds at most).
 - The choice closes the others' menus and the ready check follows. The leader's stays open to show the answers, as before, and may choose again after a no. The leader closing it closes it for all; anyone else closes only their own.
 - A screen is never taken from somebody who has given or taken a blow in the last 10 seconds, is dead, watching, on a floor, in a raid or a sealed gate, or has another screen open. They get a line in chat, and the ready check as always. If that is the leader, the menu opens for them once they are free.
 - After a clear everyone of the party on that floor sees the "floor cleared" box. Only the one who decides has the keys; the others read "Waiting for <name>".
-- Raids and sealed gates already ask every member who can join, so nothing changed there. A sealed gate leaves out who is watching, in another gate, barred from its rank, or on the other side of the Hollow Crown's edge. Personal screens (status, camp travel, respawn) stay personal.
+- Raids and sealed gates already asked every member who can join; that stays. A sealed gate leaves out who is watching, in another gate, barred from its rank, or on the other side of the Hollow Crown's edge. Personal screens (status, camp travel, respawn) stay personal.
+
+### One leader, one ride (2026-12-26, Solo Leveling 2.76.0)
+The owner: "there is a telport glitch with the lift, we need to sort out a party leader system for coherence and then when he goes to the lift to move floors everyone telerpots with him after the whoke party readys up".
+
+- **One rule for who leads:** `Party.head`. The leader; while they are out of the game, the first member who is in it. The floor menu, the choice of a floor, the box after a clear and the approval of raids and gates all use it. After a clear, if the head is not on that floor, the first of the party there decides.
+- **All who said ready go.** Whoever steps out while the gate shuts, or gets out on the way, is put back into the car. All arrive on the floor in the same tick. Before, only those standing in the car at that moment went, and the others stayed behind without a word.
+- **On to the next floor** the car is looked for once for the whole party, at the floor's way in. All ride, or all are moved at once. Before, each hunter looked for it alone, and one could arrive long before the others.
+- **Each rider has their own place in the car.** Before, everybody was put on one spot and pushed each other out, and the ride pulled them back every tick.
+- Whoever leaves the game or dies on the way drops out, and the ride goes on for the rest. Who can't come (fallen, watching, inside a gate) is named, as before. A hunter without a party who stands in the car still rides along, as before.
+- What the owner saw has not been reproduced: these are the faults found in the code.
+
+### Raids and sealed gates: the leader's yes (2026-12-26)
+The owner: "leader only but a member can request a raid with the laeaders approveale then everyoone can ready up kinda thing". The rules are in `docs/RAIDS.md`.
 - Builder's choices: a yes also brings a hunter in from outside Kingswake (the rule that a summon does not is unchanged); a fallen, watching or gate-bound hunter is left behind and the party is told; hunters without a party choose for themselves as before.
 - Whoever is left in the floors' space when a floor closes goes back to the hall instead of falling.

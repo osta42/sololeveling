@@ -355,7 +355,7 @@ public final class Floors {
          && player.getX() * player.getX() + player.getZ() * player.getZ() <= 12.0 * 12.0;
    }
 
-   private static void move(ServerPlayer player, ServerLevel level, double x, double y, double z, float yaw) {
+   static void move(ServerPlayer player, ServerLevel level, double x, double y, double z, float yaw) {
       if (player instanceof net.neoforged.neoforge.common.util.FakePlayer) {
          // a fake player has no connection to be teleported through
          player.setPos(x, y, z);
@@ -656,15 +656,14 @@ public final class Floors {
    }
 
    /**
-    * The menu's answer: the hunter at the dais asks for a floor. Everything is checked again here. A party's leader may
-    * answer from elsewhere while another member has the menu open at the dais. A party is asked whether it is ready
-    * first; everyone who can come then goes together.
+    * The menu's answer: the hunter at the dais asks for a floor. Everything is checked again here. In a party that is its
+    * leader; the others are asked whether they are ready, and then everyone who can come goes together.
     */
    public static void enter(ServerPlayer player, int floor) {
       MinecraftServer server = player.getServer();
       Spire.State spire = Spire.state(server.overworld());
       FloorMenu.Session menu = FloorMenu.answering(player);
-      if (!spire.complete() || player.isSpectator() || !player.isAlive() || menu == null && !atDais(player)
+      if (!spire.complete() || player.isSpectator() || !player.isAlive() || !atDais(player)
          || player.level().getGameTime() < Sys.data(player).time("spire.rest") || floor < 1 || floor > FLOORS || floor > cleared(server) + 1
          || IN.containsKey(player.getUUID())) {
          return;
@@ -679,8 +678,7 @@ public final class Floors {
          }
          return;
       }
-      ServerPlayer head = Party.lookup.apply(group.leader);
-      if (head != null && head != player && !head.hasDisconnected()) {
+      if (Party.head(group) != player) {
          // the leader chooses for the party (owner, 2026-12-25)
          player.sendSystemMessage(Component.translatable(Party.Result.NOT_LEADER.key()));
          return;
@@ -691,21 +689,28 @@ public final class Floors {
             Ride.call(server, player, floor); // says that it is on its way
             return;
          }
+         List<ServerPlayer> going = new ArrayList<>();
          for (ServerPlayer member : Party.online(group)) {
-            if (!canCome(member)) {
+            if (canCome(member)) {
+               going.add(member);
+            } else {
                leftBehind(group, member);
-               continue;
             }
+         }
+         for (int i = 0; i < going.size(); i++) {
+            ServerPlayer member = going.get(i);
             leave(member);
-            if (!car) {
-               start(member, floor);
-            } else if (!Ride.aboard(member)) {
-               member.stopRiding();
-               move(member, server.overworld(), 0.5, hallY(Spire.state(server.overworld())), 1.5, 180.0F);
+            if (car) {
+               Ride.seat(server.overworld(), member, i);
             }
          }
          if (car) {
-            Ride.call(server, player, floor);
+            Ride.call(server, player, floor, going);
+         } else {
+            for (ServerPlayer member : going) {
+               member.stopRiding();
+               start(member, floor);
+            }
          }
       }, () -> FloorMenu.refused(menu));
       if (asked) {
@@ -714,11 +719,11 @@ public final class Floors {
    }
 
    /** Whether a party member who said yes can be taken along from where they are. */
-   private static boolean canCome(ServerPlayer member) {
+   static boolean canCome(ServerPlayer member) {
       return member.isAlive() && !member.isSpectator() && !Party.spectating(member) && !SealedGates.inside(member);
    }
 
-   private static void leftBehind(Party.Group group, ServerPlayer member) {
+   static void leftBehind(Party.Group group, ServerPlayer member) {
       for (ServerPlayer other : Party.online(group)) {
          other.sendSystemMessage(Component.translatable("spire.solo_leveling.party.left", member.getDisplayName()).withColor(0xFFD866));
       }
@@ -731,7 +736,7 @@ public final class Floors {
    }
 
    /**
-    * Who answers "go on?" for this hunter: their party's leader if they are on the floor, else the first of the party
+    * Who answers "go on?" for this hunter: whoever leads their party now if they are on the floor, else the first of the party
     * there; a hunter without a party answers alone.
     */
    private static ServerPlayer decider(Instance instance, ServerPlayer player) {
@@ -739,9 +744,9 @@ public final class Floors {
       if (group == null) {
          return player;
       }
-      ServerPlayer leader = instance.hunters.get(group.leader);
-      if (leader != null) {
-         return leader;
+      ServerPlayer head = Party.head(group);
+      if (head != null && instance.hunters.get(head.getUUID()) == head) {
+         return head;
       }
       for (ServerPlayer hunter : instance.hunters.values()) {
          if (Party.of(hunter) == group) {
@@ -826,8 +831,8 @@ public final class Floors {
          }
          going.add(member);
       }
-      for (ServerPlayer member : going) {
-         if (!Ride.deeper(member, floor + 1)) {
+      if (!Ride.deeper(going, floor + 1, entry)) {
+         for (ServerPlayer member : going) {
             onward(member, floor + 1);
          }
       }
@@ -1172,7 +1177,7 @@ public final class Floors {
          }
          return;
       }
-      if (yes && Ride.deeper(player, floor + 1)) {
+      if (yes && Ride.deeper(List.of(player), floor + 1, instance.slot.entry())) {
          return;
       }
       leave(player);

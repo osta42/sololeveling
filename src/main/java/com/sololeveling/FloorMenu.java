@@ -18,15 +18,15 @@ import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
  * The floor menu of a party (owner, 2026-12-26: "the menus need to show up to all party members"). Whoever opens it at
- * the dais or the car's dial opens it for every member in the game. The leader chooses; the others watch the leader's
- * choice move. Only the server knows who may choose, and only while somebody of the party really stands at the dais.
+ * the dais or the car's dial opens it for every member in the game. The leader goes there and chooses; the others
+ * watch the leader's choice move. Only the server knows who may choose, and only while they really stand at the dais.
  */
 @EventBusSubscriber(modid = SoloLeveling.MODID)
 public final class FloorMenu {
    /** One party's open menu. */
    static final class Session {
       final Party.Group group;
-      /** Who stands at the dais for it. */
+      /** Who opened it. */
       UUID opener;
       UUID chooser;
       /** The floor the chooser has picked out. */
@@ -44,6 +44,8 @@ public final class FloorMenu {
    }
 
    private static final Map<Integer, Session> OPEN = new HashMap<>();
+   /** When each party's leader was last told that a member waits at the lift. */
+   private static final Map<Integer, Long> WANTED = new HashMap<>();
    /** Whether a hunter stands where the menu is opened. The self-test, which has no hall, sets its own. */
    static Predicate<ServerPlayer> near = Floors::atDais;
    private static int ticks;
@@ -53,6 +55,7 @@ public final class FloorMenu {
 
    static void reset() {
       OPEN.clear();
+      WANTED.clear();
    }
 
    static Session of(Party.Group group) {
@@ -85,20 +88,25 @@ public final class FloorMenu {
          give(session, player, false);
          return;
       }
+      ServerPlayer head = Party.head(group);
+      if (head != player && !near.test(head)) {
+         // the leader goes to the lift and picks (owner, 2026-12-26): here they are told that they are wanted
+         player.sendSystemMessage(Component.translatable("spire.solo_leveling.menu.leader", head.getDisplayName()).withColor(0x9FD8FF));
+         long now = player.getServer().getTickCount();
+         if (now - WANTED.getOrDefault(group.id, -1000L) >= 200L) {
+            WANTED.put(group.id, now);
+            head.sendSystemMessage(Component.translatable("spire.solo_leveling.menu.wanted", player.getDisplayName()).withColor(0xFFD866));
+         }
+         return;
+      }
       session = new Session(group);
       session.opener = player.getUUID();
-      session.chooser = chooser(group, player.getUUID());
+      session.chooser = head.getUUID();
       session.look = Math.min(Floors.cleared(player) + 1, Floors.FLOORS);
       OPEN.put(group.id, session);
       for (ServerPlayer member : Party.online(group)) {
          give(session, member, member != player);
       }
-   }
-
-   /** The leader, or while they are out of the game the one who opened the menu (owner, 2026-12-25: the leader says yes). */
-   private static UUID chooser(Party.Group group, UUID opener) {
-      ServerPlayer leader = Party.lookup.apply(group.leader);
-      return leader != null && !leader.hasDisconnected() ? group.leader : opener;
    }
 
    private static void give(Session session, ServerPlayer member, boolean called) {
@@ -130,20 +138,10 @@ public final class FloorMenu {
       return session != null && !session.asking && session.chooser.equals(player.getUUID()) && session.shown.contains(player.getUUID()) && loose(player) && attended(session) ? session : null;
    }
 
-   /** Somebody of the party is still at the dais. */
+   /** The one who chooses is still at the dais. */
    private static boolean attended(Session session) {
-      ServerPlayer opener = member(session, session.opener);
-      if (opener != null && near.test(opener)) {
-         return true;
-      }
-      for (UUID id : session.shown) {
-         ServerPlayer other = member(session, id);
-         if (other != null && near.test(other)) {
-            session.opener = id;
-            return true;
-         }
-      }
-      return false;
+      ServerPlayer chooser = member(session, session.chooser);
+      return chooser != null && near.test(chooser);
    }
 
    private static ServerPlayer member(Session session, UUID id) {
@@ -230,7 +228,7 @@ public final class FloorMenu {
       }
    }
 
-   /** Once a second: who has left, whether anyone is still at the dais, and who chooses now. */
+   /** Once a second: who has left, who chooses now, and whether they are still at the dais. */
    static void upkeep() {
       for (Session session : new ArrayList<>(OPEN.values())) {
          for (UUID id : List.copyOf(session.shown)) {
@@ -248,11 +246,12 @@ public final class FloorMenu {
             }
             continue;
          }
-         if (Party.online(session.group).size() <= 1 || !attended(session)) {
+         ServerPlayer head = Party.head(session.group);
+         UUID now = head == null ? session.chooser : head.getUUID();
+         if (Party.online(session.group).size() <= 1 || head == null || !near.test(head)) {
             end(session);
             continue;
          }
-         UUID now = chooser(session.group, session.opener);
          if (!now.equals(session.chooser)) {
             session.chooser = now;
             session.told.remove(now);
