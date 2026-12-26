@@ -23,6 +23,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.inventory.InventoryMenu;
+import org.joml.Vector3f;
 
 /** How the descent's bosses and props move. Every attack's shape follows the moment the server says it began. */
 final class DeepRender {
@@ -86,6 +87,12 @@ final class DeepRender {
          this.shadowRadius = 1.4F;
       }
 
+      /** The blade, the hook and the rail go far past him. */
+      @Override
+      public boolean shouldRender(HeadSurgeon boss, net.minecraft.client.renderer.culling.Frustum frustum, double x, double y, double z) {
+         return boss.act() >= HeadSurgeon.ROLL || boss.act() == HeadSurgeon.HOOK || super.shouldRender(boss, frustum, x, y, z);
+      }
+
       @Override
       String shape(HeadSurgeon boss) {
          return "surgeon";
@@ -115,7 +122,10 @@ final class DeepRender {
             p.turn("m" + i + "c", 8 * sin(age * 0.08F + o), 0, 6 * sin(age * 0.06F + o));
          }
          p.turn("blade", 0, 0, age * 9);
-         p.hide("chain");
+         p.hide("chain").hide("claw").hide("roller").hide("rail").hide("trolley");
+         for (int i = 0; i < LINKS; i++) {
+            p.hide("k" + i);
+         }
          switch (act) {
             case DeepBoss.SLEEP, DeepBoss.WAKE -> {
                // bent over the table with his back turned, his arms folded like a dead spider's
@@ -139,7 +149,7 @@ final class DeepRender {
                }
             }
             case HeadSurgeon.SCALPEL -> {
-               float up = hold(t, 0, 8, 8, 12), one = hold(t, 8, 12, 14, 19), two = hold(t, 19, 23, 26, 32);
+               float up = hold(t, 0, 10, 10, 14), one = hold(t, 10, 14, 16, 21), two = hold(t, 21, 25, 28, 34);
                p.turn("armL", -96 * up - 60 * one - 74 * two, 44 * up - 52 * one + 50 * two, 0).turn("foreL", -26 * up + 18 * one, 0, 0);
                p.turn("body", 6 * one + 10 * two, 22 * up - 30 * one + 24 * two, 0);
             }
@@ -150,17 +160,54 @@ final class DeepRender {
                p.turn("blade", 0, 0, t * 55);
             }
             case HeadSurgeon.HOOK -> {
-               float back = hold(t, 0, 14, 16, 18), out = hold(t, 16, 19, 21, 31);
+               float back = hold(t, 0, 15, 18, 20), out = hold(t, 18, 21, 24, 33);
                p.turn("body", -6 * back + 14 * out, -28 * back + 16 * out, 0).turn("m2", -30 * back + 10 * out, 26 * back + 40 * out, 0).turn("m2b", 0, 40 * out, 0);
-               if (out > 0.02F) {
-                  p.move("m2c", 0, -0.4F * out, 12.5F * out);
-                  p.mode("chain", 0).move("chain", 0, -0.2F * out, 0).size("chain", 1, 1, 12.5F * out);
+            }
+            case HeadSurgeon.HAUL -> {
+               // both hands on the chain, and leaning back on it
+               float d = ramp(t, 0, 4), tug = Math.max(0, sin(t * 0.8F)) * d;
+               p.turn("body", 10 * (1 - d) - 16 * d - 7 * tug, 12 * (1 - d), 0).turn("m2", 8 * (1 - d) - 14 * tug, 30 + 6 * tug, 0).turn("m2b", 0, 30, 0);
+               p.turn("armL", (-70 + 22 * tug) * d, 14 * d, 0).turn("foreL", -24 * tug, 0, 0).turn("armR", (-70 - 22 * tug) * d, -14 * d, 0).turn("foreR", -24 * (d - tug), 0, 0);
+               p.turn("legL", -16 * d, 0, 0).turn("legR", 18 * d, 0, 0).turn("head", 8 * d, 0, 0);
+            }
+            case HeadSurgeon.HOLD -> {
+               // up on the hook, looked over, and drawn back
+               float up = ramp(t, 0, 7), back = ramp(t, 13, HeadSurgeon.HELD_FOR - 1);
+               p.turn("body", -16 + 12 * up - 12 * back, -34 * back, 0).turn("m2", -34 * up - 12 * back, 30 - 34 * back, 0).turn("m2b", -10 * up, 30, 0);
+               p.turn("head", -14 * up, 20 * back, 9 * up).turn("armL", -34 * up, 0, -12 * up).turn("armR", -20 * up - 24 * back, 0, 16 * up);
+               p.turn("legL", -16 * back, 0, 0).turn("legR", 18 * back, 0, 0);
+            }
+            case HeadSurgeon.THROW -> {
+               float left = 1 - ramp(t, 0, 3), out = hold(t, 0, 3, 7, 16);
+               p.turn("body", -16 * left + 32 * out, -34 * left + 30 * out, 0).turn("m2", -46 * left + 44 * out, -4 * left + 52 * out, 0).turn("m2b", -10 * left + 12 * out, 30, 0);
+               p.turn("head", 0, 16 * left - 14 * out, 0).turn("armL", 30 * out, 0, -22 * out).turn("armR", -44 * left - 30 * out, 0, 0).turn("legL", -22 * out, 0, 0).turn("legR", 26 * out, 0, 0);
+            }
+            case HeadSurgeon.ROLL -> {
+               // the blade drawn back low, spinning up; let go along the floor; the empty arm held out until it is home
+               float back = hold(t, 0, 16, 21, 25), go = ramp(t, 21, 25), rest = ramp(t, 27, 36);
+               p.turn("body", 10 * back + 26 * go * (1 - 0.7F * rest), -52 * back + 40 * go * (1 - rest), 0);
+               p.turn("m1", 14 * back + 52 * go - 14 * rest, -34 * back + 26 * go, -26 * back - 14 * go).turn("m1b", 34 * back + 16 * go, -20 * back + 20 * go, 0).turn("m1c", 16 * go + 5 * sin(age * 0.5F) * rest, 0, 0);
+               p.turn("armL", 24 * back - 30 * go, 0, -14 * back).turn("legL", -20 * go * (1 - rest), 0, 0).turn("legR", 22 * go * (1 - rest), 0, 0).turn("blade", 0, 0, t * (14 + 2 * Math.min(t, 24)));
+            }
+            case HeadSurgeon.RAIL -> {
+               // two arms up to the carriage, the rest of him hanging
+               float reach = ramp(t, 6, 16), off = ramp(t, 17, 24), land = b.under() ? b.when(partial) : -99, down = ramp(land, -5, 0), up = off * (1 - down);
+               float squat = hold(land, -3, 1, 5, 15), sway = 7 * sin(age * 0.28F) * up;
+               p.turn("body", 16 * up + sway + 34 * squat, 0, 5 * sin(age * 0.19F) * up).turn("skirt", 20 * up + sway, 0, 0).turn("head", -26 * reach * (1 - down) + 14 * squat, 0, 0);
+               p.turn("legL", 24 * up + sway - 44 * squat, 0, 0).turn("legR", 12 * up - sway + 26 * squat, 0, 0);
+               p.turn("armL", 20 * up - 60 * squat, 0, -26 * up).turn("armR", 26 * up - 50 * squat, 0, 26 * up);
+               for (int i = 0; i < 2; i++) {
+                  float s = i == 0 ? 1 : -1, d = reach * (1 - down);
+                  p.turn("m" + i, 12 * d, 0, -s * 24 * d).turn("m" + i + "b", 0, 0, -s * 46 * d);
+               }
+               for (int i = 2; i < 4; i++) {
+                  p.turn("m" + i, 26 * up - 20 * squat, 0, (i == 2 ? 1 : -1) * (14 * up - 26 * squat));
                }
             }
             case HeadSurgeon.NEEDLE -> {
-               float back = hold(t, 0, 11, 13, 15), out = hold(t, 13, 16, 20, 30);
-               p.turn("body", -10 * back + 24 * out, 14 * back - 14 * out, 0).turn("m3", -26 * back + 24 * out, 12 * back - 26 * out, 10 * back).turn("m3b", -20 * back, -30 * out, 0);
-               p.move("m3c", -0.4F * out, 0.2F * back - 0.5F * out, -0.5F * back + 2.4F * out).turn("m3c", 30 * back - 34 * out, 0, 0);
+               float back = hold(t, 0, 16, 19, 21), out = hold(t, 19, 22, 27, 37);
+               p.turn("body", -10 * back + 30 * out, 14 * back - 14 * out, 0).turn("m3", -26 * back + 40 * out, 12 * back - 26 * out, 10 * back).turn("m3b", -20 * back + 10 * out, -30 * out, 0);
+               p.move("m3c", -0.4F * out, 0.2F * back - 0.7F * out, -0.5F * back + 1.6F * out).turn("m3c", 30 * back - 20 * out, 0, 0);
             }
             case HeadSurgeon.LANTERN -> {
                float up = hold(t, 0, 10, 11, 15), out = hold(t, 11, 15, 20, 34);
@@ -194,6 +241,17 @@ final class DeepRender {
                }
             }
          }
+         if (b.deathTime <= 0 && act != DeepBoss.SLEEP && act != DeepBoss.WAKE && act != HeadSurgeon.RAIL) {
+            // the kick for whoever stays behind him: knee up, then the heel straight back
+            float k = b.kicking(partial);
+            if (k >= 0 && k < 26) {
+               float knee = hold(k, 0, 10, 12, 14), heel = hold(k, 12, 14, 16, 25);
+               p.turn("legR", -46 * knee + 82 * heel, 0, 0).turn("body", -6 * knee + 20 * heel, 0, 5 * heel).turn("head", 0, 34 * knee, 0).turn("skirt", 24 * heel, 0, 0);
+            }
+         }
+         if (b.deathTime <= 0) {
+            this.loose(b, p, act, t, partial, age);
+         }
          if (b.deathTime > 0) {
             float d = ramp(b.deathTime + partial, 0, 34);
             stack.translate(0, -0.9 * d, 0);
@@ -203,6 +261,124 @@ final class DeepRender {
                p.turn("m" + i, 40 * d, 0, (i % 2 == 0 ? 1 : -1) * 50 * d);
             }
             p.mode("head", 1).mode("m0c", 1);
+         }
+      }
+
+      private static final int LINKS = 24;
+      /** A link's length, in the shape's blocks. */
+      private static final float LINK = 0.58F;
+
+      /** What leaves him: the flying hook and its chain, the rolling blade, the rail and its carriage. */
+      private void loose(HeadSurgeon b, DeepArt.Pose p, int act, float t, float partial, float age) {
+         DeepArt.Shape shape = DeepArt.shape("surgeon");
+         if (shape == null) {
+            return;
+         }
+         float s = this.scale(b);
+         switch (act) {
+            case HeadSurgeon.HOOK -> {
+               float out = hold(t, 18, 20, 24, 33);
+               if (out > 0.02F && !b.flag(2)) {
+                  Vector3f hand = joint(p, shape.skin, "m2c"), end = new Vector3f(0, 1.1F / s, 21.0F / s);
+                  this.hook(p, hand, new Vector3f(hand).lerp(end, out), true);
+               }
+            }
+            case HeadSurgeon.HAUL, HeadSurgeon.HOLD -> {
+               net.minecraft.world.entity.Entity who = b.hooked();
+               if (who != null && !b.flag(2)) {
+                  Vector3f hand = joint(p, shape.skin, "m2c"), at = this.local(b, partial, who.getPosition(partial).add(0, who.getBbHeight() * 0.72, 0));
+                  this.hook(p, hand, at, act == HeadSurgeon.HAUL);
+               }
+            }
+            case HeadSurgeon.THROW -> {
+               // the hook comes free at the end of the swing and falls back to the arm
+               float out = hold(t, 0, 3, 6, 15);
+               if (!b.flag(2)) {
+                  Vector3f hand = joint(p, shape.skin, "m2c");
+                  this.hook(p, hand, new Vector3f(hand).lerp(new Vector3f(0, 3.2F / s, 5.5F / s), out), false);
+               }
+            }
+            case HeadSurgeon.ROLL -> {
+               if (b.under() && !b.flag(1)) {
+                  net.minecraft.world.phys.Vec3 from = b.from(), way = b.to().subtract(from);
+                  double far = way.horizontalDistance();
+                  float f = Math.clamp(b.when(partial) / HeadSurgeon.rolls(far), 0.0F, 1.0F);
+                  Vector3f at = this.local(b, partial, from.add(way.scale(f)).add(0, 1.5, 0)), end = this.local(b, partial, b.to().add(0, 1.5, 0)), begun = this.local(b, partial, from.add(0, 1.5, 0));
+                  p.hide("blade").mode("roller", 0).move("roller", at.x, at.y, at.z);
+                  // it leans a little, and rolls as far as it goes
+                  p.turn("roller", (float)Math.toDegrees(far * f / 1.45) % 360, (float)Math.toDegrees(Mth.atan2(end.x - begun.x, end.z - begun.z)), 0);
+               }
+            }
+            case HeadSurgeon.RAIL -> {
+               net.minecraft.world.phys.Vec3 from = b.from(), to = b.to();
+               if (from.distanceToSqr(to) < 1) {
+                  return;
+               }
+               float land = b.under() ? b.when(partial) : -99, high = 46 * (1 - ramp(t, 0, 13)) + 46 * ramp(land, 3, 17);
+               net.minecraft.world.phys.Vec3 up = new net.minecraft.world.phys.Vec3(0, HeadSurgeon.RAIL_UP + high, 0);
+               Vector3f a = this.local(b, partial, from.add(up)), z = this.local(b, partial, to.add(up)), mid = new Vector3f(a).lerp(z, 0.5F);
+               float yaw = (float)Math.toDegrees(Mth.atan2(z.x - a.x, z.z - a.z));
+               p.mode("rail", 0).move("rail", mid.x, mid.y, mid.z).turn("rail", 0, yaw, 0);
+               // the carriage runs right over him
+               p.mode("trolley", 0).move("trolley", 0, a.y, 0).turn("trolley", 0, yaw, 0);
+               float down = ramp(t, 10, 16) * (1 - ramp(land, -5, 2));
+               if (down > 0.02F) {
+                  Vector3f eye = new Vector3f(0, a.y - 0.45F, 0), back = joint(p, shape.skin, "m0");
+                  back.x = 0;
+                  this.chain(p, eye, eye.lerp(back, down, new Vector3f()));
+               }
+            }
+            default -> {
+            }
+         }
+      }
+
+      /** A place in the world as the bones count: from his feet, the way he faces, in the shape's blocks. */
+      private Vector3f local(HeadSurgeon b, float partial, net.minecraft.world.phys.Vec3 at) {
+         double x = at.x - Mth.lerp(partial, b.xOld, b.getX()), y = at.y - Mth.lerp(partial, b.yOld, b.getY()), z = at.z - Mth.lerp(partial, b.zOld, b.getZ());
+         double yaw = Math.toRadians(Mth.rotLerp(partial, b.yBodyRotO, b.yBodyRot)), c = Math.cos(yaw), n = Math.sin(yaw);
+         float s = this.scale(b);
+         return new Vector3f((float)(x * c + z * n) / s, (float)y / s, (float)(z * c - x * n) / s);
+      }
+
+      /** Where a bone's joint is as he stands now: the same turns {@link DeepArt} makes. */
+      private static Vector3f joint(DeepArt.Pose p, com.sololeveling.SculptSkin skin, String bone) {
+         int i = skin.index(bone);
+         com.sololeveling.SculptSkin.Part part = skin.parts.get(i);
+         Vector3f at = new Vector3f(part.x() + p.v[i * 9 + 3], part.y() + p.v[i * 9 + 4], part.z() + p.v[i * 9 + 5]);
+         float rad = (float)(Math.PI / 180.0);
+         for (int k = part.parent(); k >= 0; k = skin.parts.get(k).parent()) {
+            com.sololeveling.SculptSkin.Part q = skin.parts.get(k);
+            int v = k * 9;
+            at.sub(q.x(), q.y(), q.z()).rotateZ(p.v[v + 2] * rad).rotateX(p.v[v] * rad).rotateY(p.v[v + 1] * rad).add(q.x() + p.v[v + 3], q.y() + p.v[v + 4], q.z() + p.v[v + 5]);
+         }
+         return at;
+      }
+
+      /** The hook at the end of its chain, instead of the one on the arm. */
+      private void hook(DeepArt.Pose p, Vector3f hand, Vector3f at, boolean straight) {
+         Vector3f way = new Vector3f(at).sub(hand);
+         float flat = (float)Math.hypot(way.x, way.z), yaw = (float)Math.toDegrees(Mth.atan2(way.x, way.z)), pitch = (float)Math.toDegrees(-Mth.atan2(way.y, flat));
+         // its bow is a little over a block long: the chain ends behind it
+         Vector3f ring = way.length() < 1.2F ? new Vector3f(hand) : new Vector3f(way).normalize().mul(-1.1F).add(at);
+         p.hide("m2c").mode("claw", 0).move("claw", ring.x, ring.y, ring.z).turn("claw", straight ? pitch : pitch + 14, yaw, 0);
+         this.chain(p, hand, ring);
+      }
+
+      /** Links from here to there; those not needed are kept out of sight, too small to see. */
+      private void chain(DeepArt.Pose p, Vector3f a, Vector3f b) {
+         Vector3f way = new Vector3f(b).sub(a);
+         float far = way.length(), step = Math.max(LINK, far / LINKS), yaw = (float)Math.toDegrees(Mth.atan2(way.x, way.z)), pitch = (float)Math.toDegrees(-Mth.atan2(way.y, Math.hypot(way.x, way.z)));
+         for (int i = 0; i < LINKS; i++) {
+            float at = (i + 0.5F) * step;
+            String k = "k" + i;
+            p.mode(k, 0);
+            if (far < 0.05F || at > far) {
+               p.move(k, a.x, a.y, a.z).size(k, 0.01F, 0.01F, 0.01F);
+            } else {
+               float f = at / far;
+               p.move(k, a.x + way.x * f, a.y + way.y * f, a.z + way.z * f).turn(k, pitch, yaw, 0).size(k, 1, 1, step / LINK);
+            }
          }
       }
    }

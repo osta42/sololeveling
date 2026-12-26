@@ -93,6 +93,41 @@ public class SculptBodies extends Sculpt {
       limb(v(25.3, 20, 11.9), v(22.9, 9, 19.6), .55, STEEL);
       l = w(v(26, 24, 9));
       light(l[0], l[1], l[2], 0xa050ff, 1.6, .2);
+      if (force != null) {
+         return; // the hall's statues of him: none of what he only throws or hangs from
+      }
+      // loose parts, each made at the origin and put in its place while it is used: a chain of links along z
+      for (int i = 0; i < 24; i++) {
+         bone("k" + i, "root", v(0, 0, 0));
+         if (i % 2 == 0) { box(-1.7, -.4, -5, -.9, .4, 5, IRON); box(.9, -.4, -5, 1.7, .4, 5, IRON); box(-1.7, -.45, -5.6, 1.7, .45, -4.6, STEEL); box(-1.7, -.45, 4.6, 1.7, .45, 5.6, STEEL); }
+         else { box(-.4, -1.7, -5, .4, -.9, 5, IRON); box(-.4, .9, -5, .4, 1.7, 5, IRON); box(-.45, -1.7, -5.6, .45, 1.7, -4.6, STEEL); box(-.45, -1.7, 4.6, .45, 1.7, 5.6, STEEL); }
+      }
+      // the hook when it flies
+      bone("claw", "root", v(0, 0, 0));
+      disc(v(0, 0, 0), v(1, 0, 0), 2, 1.6, 5, OLDBRASS);
+      double[][] claw = {v(0, 0, 0), v(0, .6, 7), v(0, .8, 13), v(0, -2, 18), v(0, -7.5, 19.5), v(0, -12, 16.5), v(0, -13.4, 11)};
+      for (int i = 1; i < claw.length; i++) limb(claw[i - 1], claw[i], 2.6 - i * .3, i == 1 ? IRON : STEEL);
+      limb(claw[6], v(0, -11, 8), .6, STEEL); limb(v(0, -12, 16.5), v(0, -9.4, 13), .7, STEEL); limb(v(0, .7, 5), v(0, .7, 8.5), 3.4, BRASS);
+      // the saw's blade when it rolls: a great bone saw, along z, turning about x
+      bone("roller", "root", v(0, 0, 0));
+      disc(v(0, 0, 0), v(1, 0, 0), 13.4, .8, 12, STEEL); ring(v(0, 0, 0), v(1, 0, 0), 10.6, .8, 1.5, 18, IRON, 0);
+      for (int i = 0; i < 5; i++) { double a = Math.PI * 2 * i / 5; limb(v(0, Math.cos(a) * 3, Math.sin(a) * 3), v(0, Math.cos(a) * 10, Math.sin(a) * 10), 1.5, BONE); }
+      disc(v(0, 0, 0), v(1, 0, 0), 3.8, 2.4, 6, BRASS); disc(v(0, 0, 0), v(1, 0, 0), 1.7, 3.6, 5, IRON);
+      for (int i = 0; i < 24; i++) {
+         double a = Math.PI * 2 * i / 24, c = Math.cos(a), q = Math.sin(a);
+         limb(v(0, c * 12.8, q * 12.8), v(0, c * 15.6 - q * 1.6, q * 15.6 + c * 1.6), 1, STEEL);
+      }
+      // the rail out of the dome, 44 blocks of it, and the carriage that runs on it
+      bone("rail", "root", v(0, 0, 0));
+      for (int i = 0; i < 11; i++) { double z = -220 + i * 40; box(-2.4, -1.4, z, 2.4, -.4, z + 40, STEEL); box(-.6, -.4, z, .6, 2.4, z + 40, IRON); box(-1.8, 2.4, z, 1.8, 3.4, z + 40, OLDBRASS); }
+      for (int i = 0; i < 4; i++) {
+         double z = i < 2 ? -210 + i * 80 : 130 + (i - 2) * 80;
+         box(-3, -2, z - 2.4, 3, 5, z + 2.4, BRASS);
+         for (int j = 0; j < 10; j++) box(-.8, 5 + j * 62, z - .8, .8, 5 + j * 62 + 62, z + .8, IRON);
+      }
+      bone("trolley", "root", v(0, 0, 0));
+      for (int s = -1; s <= 1; s += 2) { for (int e = -1; e <= 1; e += 2) { disc(v(s * 3.2, .4, e * 5), v(1, 0, 0), 2.2, 1, 5, BRASS); } box(s * 4.2 - .5, -5, -7.5, s * 4.2 + .5, 1.4, 7.5, OLDBRASS); }
+      box(-4.6, -6, -6, 4.6, -4.4, 6, IRON); ring(v(0, -7.4, 0), v(0, 0, 1), 1.8, .8, .9, 6, STEEL, 0);
    }
 
    void crown(double y, double z, double r, Mat gem) {
