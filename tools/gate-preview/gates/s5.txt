@@ -1,0 +1,24 @@
+# The worlds of s5 are drawn by the client from its own clock (GateS5Sail): the preview shows only their brass cups.
+act mainspring 13 10 30 46 60 72 84 96
+act mainspring 15 10 17 21 28
+act mainspring 16 20 36 50 66
+act mainspring 17 18 30 40
+act mainspring 18 13 19
+act mainspring 19 14 22 37 43
+act mainspring 20 14 22 30 36
+act mainspring 21 20 34
+act mainspring 22 30 80
+act mainspring 23 28 44
+act mainspring 24 22 45
+act mainspring 25 25 flag=0
+act mainspring 99 20 34
+prop mark 166 at 4 14
+prop lane 142082246 at 6 18
+prop pool 6 14 at 6 20 32
+prop third 0 at 2 20
+prop plates 0 1 at 10 24
+view first 0 9 101 180 0
+view lord 5 2 9 150 -12
+view last 0 1 13 180 -8 mood=3
+view still 20 6 30 150 -4 mood=4
+view red 0 1 13 180 -8 mood=2

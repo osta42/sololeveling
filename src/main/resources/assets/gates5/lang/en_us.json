@@ -1,0 +1,12 @@
+{
+  "gates5.name": "The Orrery",
+  "gates5.lord": "The Mainspring",
+  "entity.solo_leveling.gs5_rowel": "Rowel",
+  "entity.solo_leveling.gs5_oiler": "Oiler",
+  "entity.solo_leveling.gs5_detent": "Detent",
+  "entity.solo_leveling.gs5_stray": "Stray",
+  "entity.solo_leveling.gs5_governor": "Governor",
+  "entity.solo_leveling.gs5_occulter": "Occulter",
+  "entity.solo_leveling.gs5_mainspring": "The Mainspring",
+  "block.solo_leveling.gs5_path": "Orbit"
+}
