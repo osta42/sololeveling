@@ -404,6 +404,18 @@ public final class Floor07Shapes {
       s.ring(v(0, 0, 0), v(0, 1, 0), .5, .05, .14, 12, STRAP, 0);
       s.ring(v(0, .12, 0), v(.15, 1, 0), .47, .04, .06, 12, THREAD, 0);
       s.box(-.12, -.1, .44, .12, .1, .56, GILT);
+      // for two at once: a second noose, and the strap from itself to the middle of theirs
+      s.bone("noose2", "ripple", v(0, 0, 0));
+      s.ring(v(0, 0, 0), v(0, 1, 0), .5, .05, .14, 12, STRAP, 0);
+      s.ring(v(0, .12, 0), v(.15, 1, 0), .47, .04, .06, 12, THREAD, 0);
+      s.box(-.12, -.1, .44, .12, .1, .56, GILT);
+      for (int i = 0; i < 14; i++) {
+         s.bone("q" + i, "ripple", v(0, 0, 0));
+         s.box(-.24, -.06, -.02, .24, .06, .02, i % 2 == 0 ? STRAPUP : STRAP);
+         if (i % 3 == 1) {
+            s.box(-.05, -.09, -.035, .07, .09, .035, GILT);
+         }
+      }
    }
 
    /** A length of glass rope: ribs of clear body round a thread of light. */

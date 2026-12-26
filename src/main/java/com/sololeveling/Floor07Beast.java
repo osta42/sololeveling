@@ -26,8 +26,10 @@ import net.minecraft.world.phys.Vec3;
  * kept here; the client draws the very same ring from the numbers sent (client.Floor07Art).
  */
 public abstract class Floor07Beast extends Floor07Mob {
-   /** What it does under water: coming, ringing, closed, falling in; then up, thrown up by a blow, going under, coming ashore. */
-   public static final int UNDER = 30, RING = 31, CLOSED = 32, FALL = 33, UP = 34, FLUNG = 35, DIVE = 36, SHORE = 37;
+   /** What it does under water: coming, ringing, closed, falling in; then up, thrown up by a blow, going under, coming ashore, going round behind. */
+   public static final int UNDER = 30, RING = 31, CLOSED = 32, FALL = 33, UP = 34, FLUNG = 35, DIVE = 36, SHORE = 37, BEHIND = 38;
+   /** How wide it breaks out at an edge, as drawn and as felt. */
+   public static final double SHORE_WIDE = 1.6 * WIDER;
    public static final int PALE = 0xBFE6CF, ORANGE = 0xFF9A3C;
    private static final EntityDataAccessor<Float> AT_X = SynchedEntityData.defineId(Floor07Beast.class, EntityDataSerializers.FLOAT);
    private static final EntityDataAccessor<Float> AT_Z = SynchedEntityData.defineId(Floor07Beast.class, EntityDataSerializers.FLOAT);
@@ -69,7 +71,23 @@ public abstract class Floor07Beast extends Floor07Mob {
       return true;
    }
 
-   /** How wide the ring falls in, how long that is warned, and what it does. */
+   /** How far out it draws its ring where the water is wide enough. */
+   protected float ringWide() {
+      return 4.5F;
+   }
+
+   /** Under water it is wide, but has nothing to kick with. */
+   @Override
+   protected boolean kicks() {
+      return !this.under() && super.kicks();
+   }
+
+   @Override
+   protected boolean sunk() {
+      return this.under();
+   }
+
+   /** How wide the ring falls in before it is made {@link #WIDER}, how long that is warned, and what it does. */
    protected float fallRadius() {
       return 2.2F;
    }
@@ -111,7 +129,7 @@ public abstract class Floor07Beast extends Floor07Mob {
    }
 
    public static boolean hides(int act) {
-      return act == SLEEP || act == WAKE || act == UNDER || act == RING || act == CLOSED || act == FALL || act == SHORE;
+      return act == SLEEP || act == WAKE || act == UNDER || act == RING || act == CLOSED || act == FALL || act == SHORE || act == BEHIND;
    }
 
    /** Nothing of it can be seen but its ripple. */
@@ -141,7 +159,7 @@ public abstract class Floor07Beast extends Floor07Mob {
       if (before && !this.under()) {
          int[] cell = this.opening();
          if (cell != null) {
-            this.moveTo(this.wx(cell[0]), this.waterY(), this.wz(cell[1]), this.getYRot(), 0.0F);
+            this.set(cell);
          }
       }
       if (before != this.under()) {
@@ -176,7 +194,10 @@ public abstract class Floor07Beast extends Floor07Mob {
    /** The nearest place with room to come up in: from the middle of the pile it is seven blocks to one, so it looks far. */
    private int[] opening() {
       double x = this.fx(this.getX()), z = this.fz(this.getZ());
-      int[] cell = Floor07Water.rising(x, z, 6);
+      int[] cell = this.landing(x, z, 6, true);
+      if (cell == null) {
+         cell = this.landing(x, z, 20, true);
+      }
       return cell != null ? cell : Floor07Water.rising(x, z, 20);
    }
 
@@ -255,7 +276,7 @@ public abstract class Floor07Beast extends Floor07Mob {
 
    @Override
    protected final void attack(ServerLevel level, int act) {
-      if (act < UNDER || act > SHORE) {
+      if (act < UNDER || act > BEHIND) {
          this.blow(level, act);
          return;
       }
@@ -268,7 +289,7 @@ public abstract class Floor07Beast extends Floor07Mob {
             hunter = null;
          }
       }
-      if (act == UNDER || act == RING) {
+      if (act == UNDER || act == RING || act == BEHIND) {
          if (Floor07Water.burning(this.getX(), this.getZ(), level.getGameTime())) {
             this.fling(level);
             return;
@@ -291,9 +312,10 @@ public abstract class Floor07Beast extends Floor07Mob {
          case CLOSED -> this.closed(level, hunter);
          case FALL -> this.fall(level);
          case SHORE -> this.shore(level);
+         case BEHIND -> this.round(level, hunter);
          case UP -> {
             if (this.age == 1) {
-               this.burst(level, this.fallRadius());
+               this.burst(level, this.fallsTo());
             }
             if (this.age >= 16) {
                this.upFor = 0;
@@ -353,8 +375,8 @@ public abstract class Floor07Beast extends Floor07Mob {
       }
       double distance = flat(this.getX(), this.getZ(), hunter), hx = this.fx(hunter.getX()), hz = this.fz(hunter.getZ());
       double x = this.fx(this.getX()), z = this.fz(this.getZ());
-      boolean wide = Floor07Water.ringed(hx, hz, 4.5) > 0.8;
-      float radius = wide ? 4.5F : 2.8F;
+      boolean wide = Floor07Water.ringed(hx, hz, this.ringWide()) > 0.8;
+      float radius = wide ? this.ringWide() : 3.3F;
       boolean water = Floor07Water.ringed(hx, hz, radius) >= 0.5 && Floor07Water.wet((int)Math.round(hx), (int)Math.round(hz));
       int others = this.ringing(hunter);
       double hold = 0.0;
@@ -383,7 +405,7 @@ public abstract class Floor07Beast extends Floor07Mob {
          // no room for its ring: it comes up a little way off, just as clearly warned
          this.entityData.set(AT_X, (float)this.getX());
          this.entityData.set(AT_Z, (float)this.getZ());
-         this.entityData.set(RADIUS, 4.5F);
+         this.entityData.set(RADIUS, this.ringWide());
          this.act(FALL);
          return;
       } else {
@@ -419,7 +441,7 @@ public abstract class Floor07Beast extends Floor07Mob {
    private int ringing(ServerPlayer hunter) {
       int n = 0;
       for (Floor07Beast other : this.level().getEntitiesOfClass(Floor07Beast.class, hunter.getBoundingBox().inflate(14.0))) {
-         if (other != this && other.prey == hunter && (other.act() == RING || other.act() == CLOSED || other.act() == FALL)) {
+         if (other != this && other.prey == hunter && (other.act() == RING || other.act() == CLOSED || other.act() == FALL || other.act() == BEHIND)) {
             n++;
          }
       }
@@ -483,17 +505,67 @@ public abstract class Floor07Beast extends Floor07Mob {
       double in = Math.min(1.0, this.age / (this.fallTicks() * 0.7));
       this.place(this.getX() + (x - this.getX()) * in, this.getZ() + (z - this.getZ()) * in);
       if (this.age >= this.fallTicks()) {
-         boolean hit = false;
-         for (ServerPlayer player : this.hunters(12.0)) {
-            if (flat(x, z, player) <= this.fallRadius() + 0.2 && player.getY() < this.waterY() + 2.6 && this.burnt(player, this.fallPower())) {
-               player.setDeltaMovement((player.getX() - x) * 0.16, 0.62, (player.getZ() - z) * 0.16);
-               player.hurtMarked = true;
-               hit = true;
-            }
-         }
-         this.flag(4, hit);
+         boolean within = this.hunters(14.0).stream().anyMatch(p -> flat(x, z, p) <= this.fallsTo() + 0.3);
+         int hit = Fight.burst(this, x, this.waterY() + 0.4, z, this.fallsTo(), this.power(this.fallPower()), Fight.blocks(this));
+         // the splash beyond the ring is no hit: who got out has won
+         this.flag(4, within && hit > 0);
          this.act(UP);
       }
+   }
+
+   // ---------------------------------------------------------------- round behind
+
+   /** A place in the water at a hunter's back with room to come up in, in the floor's places, or null. */
+   private double[] back(ServerPlayer hunter) {
+      double hx = this.fx(hunter.getX()), hz = this.fz(hunter.getZ()), yaw = Math.toRadians(hunter.getYRot()), away = Math.atan2(-Math.cos(yaw), Math.sin(yaw));
+      for (double turn : new double[] {0.0, 0.6, -0.6, 1.2, -1.2}) {
+         int x = (int)Math.round(hx + Math.cos(away + turn) * 2.5), z = (int)Math.round(hz + Math.sin(away + turn) * 2.5);
+         if (Floor07Water.wet(x, z) && this.fits(x, z)) {
+            return new double[] {x, z};
+         }
+      }
+      return null;
+   }
+
+   /** Whether it can go under here and come up behind this hunter. */
+   protected final boolean mayRound(ServerPlayer hunter) {
+      return !this.ashore() && this.inWater(hunter.getX(), hunter.getZ()) && this.ringing(hunter) < 2 && !Floor07Halter.tied(hunter) && this.back(hunter) != null;
+   }
+
+   /** Its wake runs round the hunter, seen all the way, and the ring falls in at their back. It ends by itself after three seconds and a half. */
+   private void round(ServerLevel level, ServerPlayer hunter) {
+      double[] to = hunter == null || this.age > 70 ? null : this.back(hunter);
+      if (to == null) {
+         this.act(SHORE);
+         return;
+      }
+      if (this.age % 5 == 1) {
+         this.note(this.getX(), this.getZ(), 0.6F + 0.006F * this.age, 1.4F);
+      }
+      double x = this.fx(this.getX()), z = this.fz(this.getZ()), hx = this.fx(hunter.getX()), hz = this.fz(hunter.getZ()), r = Math.hypot(x - hx, z - hz);
+      double a = Math.atan2(z - hz, x - hx), left = Mth.wrapDegrees(Math.toDegrees(Math.atan2(to[1] - hz, to[0] - hx) - a));
+      if (this.age >= 14 && Math.abs(left) < 24.0 && r < 4.5) {
+         long now = level.getGameTime();
+         if (now - FALLS.getOrDefault(hunter.getUUID(), 0L) < 30L || Floor07Halter.tied(hunter)) {
+            return;
+         }
+         FALLS.put(hunter.getUUID(), now);
+         this.entityData.set(AT_X, (float)this.wx(to[0]));
+         this.entityData.set(AT_Z, (float)this.wz(to[1]));
+         this.entityData.set(RADIUS, this.fallsTo() + 1.2F);
+         this.act(FALL);
+         return;
+      }
+      double wide = r + Mth.clamp(3.3 - r, -0.3, 0.3), step = Math.min(Math.toRadians(Math.abs(left)), 0.38 / Math.max(1.5, wide));
+      for (int way = 1; way >= -1; way -= 2) {
+         double b = a + Math.signum(left) * way * step, tx = hx + Math.cos(b) * wide, tz = hz + Math.sin(b) * wide;
+         if (Floor07Water.wet((int)Math.round(tx), (int)Math.round(tz))) {
+            this.place(this.wx(tx), this.wz(tz));
+            return;
+         }
+      }
+      // stone all about: it comes up where it is
+      this.act(SHORE);
    }
 
    /** The hunter is on stone: it comes out at the nearest edge, which glows first. */
@@ -511,12 +583,7 @@ public abstract class Floor07Beast extends Floor07Mob {
       double x = this.entityData.get(AT_X), z = this.entityData.get(AT_Z);
       this.place(this.getX() + (x - this.getX()) * 0.2, this.getZ() + (z - this.getZ()) * 0.2);
       if (this.age >= 21) {
-         for (ServerPlayer player : this.hunters(8.0)) {
-            if (flat(x, z, player) <= 1.7 && this.burnt(player, 0.6F)) {
-               player.setDeltaMovement((player.getX() - x) * 0.2, 0.4, (player.getZ() - z) * 0.2);
-               player.hurtMarked = true;
-            }
-         }
+         Fight.burst(this, x, this.waterY() + 0.4, z, SHORE_WIDE, this.power(0.6F), Fight.blocks(this) * 0.8);
          this.act(UP);
       }
    }
@@ -608,7 +675,8 @@ public abstract class Floor07Beast extends Floor07Mob {
       return Math.max(1, this.entityData.get(LAP));
    }
 
+   /** The ring as it lands, drawn and felt alike. */
    public float fallsTo() {
-      return this.fallRadius();
+      return (float)(this.fallRadius() * WIDER);
    }
 }
