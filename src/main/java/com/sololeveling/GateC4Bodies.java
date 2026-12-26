@@ -22,9 +22,9 @@ final class GateC4Bodies {
          case "heeler" -> heeler(s);
          case "rodbearer" -> rodbearer(s);
          case "thunderhead" -> thunderhead(s);
-         case "drover" -> drover(s);
+         case "drover" -> drover(s, "root");
+         case "rider" -> rider(s);
          case "calf" -> calf(s);
-         case "leader" -> leader(s);
          default -> {
          }
       }
@@ -221,8 +221,8 @@ final class GateC4Bodies {
    }
 
    /** The storm itself, running, with its flank to the hunters: 110 blocks long, 78 high. Whole blocks; its middle is over the origin. */
-   static void leader(SculptProps s) {
-      s.blocksAt(0, 0, 0, 0);
+   static void leader(SculptProps s, double ox, double oy, double oz) {
+      s.blocksAt(ox, oy, oz, 0);
       s.bone("trunk", "root", v(0, 38, 0));
       heap(s, 14, 46, 0, 21, 17, 17, 1);
       heap(s, 8, 58, -3, 14, 10, 12, 2);
@@ -400,9 +400,18 @@ final class GateC4Bodies {
 
    // ---------------------------------------------------------------- the Drover
 
+   /** On the back of the first of them. */
+   private static void rider(SculptProps s) {
+      s.at(0, 0, 0, 0, 1.55);
+      beast(s, "M", 401);
+      s.at(0, 1.6, -.55, 0, 1);
+      drover(s, "trunkM");
+      s.at(0, 0, 0, 0, 1);
+   }
+
    /** 80 high to the crown of his hat, and nothing under his cloak but weather. */
-   private static void drover(SculptProps s) {
-      s.bone("hips", "root", v(0, 32, 0));
+   private static void drover(SculptProps s, String on) {
+      s.bone("hips", on, v(0, 32, 0));
       for (int d = -1; d <= 1; d += 2) {
          String q = side(d);
          s.bone("leg" + q, "hips", v(d * 5, 32, 0));
@@ -528,13 +537,13 @@ final class GateC4Bodies {
       s.ring(v(22, 34, 21), v(1, 0, -.1), 4, .8, .8, 10, SPARK, 0);
       s.bone("whip", "foreL", v(21, 38.6, 18.6));
       s.limb(v(21, 38, 15), v(21, 39, 27), 2, HIDE);
-      String on = "whip";
+      String last = "whip";
       double[] at = v(21, 39, 26);
       for (int i = 0; i < LASH; i++) {
-         s.bone("lash" + i, on, at);
+         s.bone("lash" + i, last, at);
          double[] to = v(21, 39, 26 + (i + 1) * 22);
          crack(s, at, to, 1.7, 1.9 - i * .22, 5, 90 + i, i % 2 == 0 ? VEIN : SPARK);
-         on = "lash" + i;
+         last = "lash" + i;
          at = to;
       }
    }

@@ -1,0 +1,26 @@
+# What the preview cannot find out by itself. Every line is optional; README.md explains them.
+act heeler NIP 6 12 14
+act heeler DRIVE 8 14 20
+act rodbearer PLANT 6 12 18
+act rodbearer GOAD 10 16 24
+act thunderhead CHARGE 8 20 30
+act thunderhead REAR 14 20 26
+act thunderhead OPEN 20
+act drover LASH 11 17 32 40
+act drover NOOSE 14 21
+act drover NOOSE 30 48 58 flag=5
+act drover CALL 12 22
+act drover STRIKES 5 9
+act drover DOWN 30 form=2
+act drover OPEN 20
+act drover RIDE 70 74 80 flag=3 form=2
+prop herd 0 2 at 20 40
+prop prints 50 at 12 30 48 70
+prop prints_gold 40 at 20
+prop bell 0 1 at 3 12 200
+prop lead 20 10 0 at 4 60
+prop wagon 0 1 at 20
+prop calf 0 1 2 at 20 60 110
+prop rod 0 1 at 2 8 40
+prop bolt 0 at 1 4 7
+prop hall 0 at 20

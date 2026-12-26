@@ -208,8 +208,8 @@ public class GateConceptC4 extends GateConcept {
    }
 
    /** The storm itself, running, with its flank to the hunters: 110 blocks long, 78 high. Whole blocks; its middle is over the origin. */
-   void leader() {
-      blocksAt(0, 0, 0, 0);
+   void leader(double ox, double oy, double oz) {
+      blocksAt(ox, oy, oz, 0);
       bone("trunk", "root", v(0, 38, 0));
       heap(14, 46, 0, 21, 17, 17, 1);
       heap(8, 58, -3, 14, 10, 12, 2);
@@ -387,9 +387,18 @@ public class GateConceptC4 extends GateConcept {
 
    // ---------------------------------------------------------------- the Drover
 
+   /** On the back of the first of them. */
+   void rider() {
+      at(0, 0, 0, 0, 1.55);
+      beast("M", 401);
+      at(0, 1.6, -.55, 0, 1);
+      drover("trunkM");
+      at(0, 0, 0, 0, 1);
+   }
+
    /** 80 high to the crown of his hat, and nothing under his cloak but weather. */
-   void drover() {
-      bone("hips", "root", v(0, 32, 0));
+   void drover(String on) {
+      bone("hips", on, v(0, 32, 0));
       for (int d = -1; d <= 1; d += 2) {
          String q = side(d);
          bone("leg" + q, "hips", v(d * 5, 32, 0));
@@ -515,13 +524,13 @@ public class GateConceptC4 extends GateConcept {
       ring(v(22, 34, 21), v(1, 0, -.1), 4, .8, .8, 10, SPARK, 0);
       bone("whip", "foreL", v(21, 38.6, 18.6));
       limb(v(21, 38, 15), v(21, 39, 27), 2, HIDE);
-      String on = "whip";
+      String last = "whip";
       double[] at = v(21, 39, 26);
       for (int i = 0; i < LASH; i++) {
-         bone("lash" + i, on, at);
+         bone("lash" + i, last, at);
          double[] to = v(21, 39, 26 + (i + 1) * 22);
          crack(at, to, 1.7, 1.9 - i * .22, 5, 90 + i, i % 2 == 0 ? VEIN : SPARK);
-         on = "lash" + i;
+         last = "lash" + i;
          at = to;
       }
    }
@@ -563,10 +572,10 @@ public class GateConceptC4 extends GateConcept {
       yurt(-25, -34, 4.2); yurt(-36, -42, 4.8); yurt(-15, -44, 3.6);
       for (int i = 0; i < 11; i++) { double x = 25 + (i * 7) % 24, z = -26 - (i * 13) % 34, y = high((int) x, (int) z), h = 3 + 4 * hash(i, 1, 6); blocksAt(x, y, z, 50 * hash(i, 2, 6)); bar(v(0, -.5, 0), v(.5 * (hash(i, 3, 6) - .5), h, .2), v(1, 0, 0), 1.7 + hash(i, 4, 6), 1.1, STAND); if (i % 3 == 0) crack(v(0, h * .95, .7), v(.2, .4, .8), .4, .1, 6, i, VEIN); }
       for (int s = -1; s <= 1; s += 2) { double x = 11.5, z = 6 + s * 4; blocksAt(x, 0, z, 0); limb(v(0, 0, 0), v(0, 4.4, 0), .28, POLE); for (int k = 0; k < 9; k++) bar(v(0, 4.2 - k * .34, 0), v(1.4 + .5 * hash(k, s + 3, 7), 4.1 - k * .36 + .3 * hash(k, 3, 7), .5 * (hash(k, 4, 7) - .5)), v(0, 1, 0), .3, .05, k % 3 == 0 ? RAGR : k % 3 == 1 ? RAG : PALE); lump(0, .3, 0, .9, 5, STAND); }
-      at(-1.2, 0, 1.5, 22, 1.42); drover();
+      at(-1.2, 0, 1.5, 22, 1.42); drover("root");
       at(6.6, 0, 1.4, -30, 1.3); heeler();
       hunterAt(4.6, 0, 9.6, -20);
-      int from = boxes.size(); leader(); for (int i = from; i < boxes.size(); i++) { Box b = boxes.get(i); b.cx += 14; b.cy += 4; b.cz -= 140; b.lo[0] += 14; b.hi[0] += 14; b.lo[1] += 4; b.hi[1] += 4; b.lo[2] -= 140; b.hi[2] -= 140; }
+      int from = boxes.size(); leader(0, 0, 0); for (int i = from; i < boxes.size(); i++) { Box b = boxes.get(i); b.cx += 14; b.cy += 4; b.cz -= 140; b.lo[0] += 14; b.hi[0] += 14; b.lo[1] += 4; b.hi[1] += 4; b.lo[2] -= 140; b.hi[2] -= 140; }
       double m = 190; sun(-.62 * m, .30 * m, -.42 * m, 0xffb060, 1.5); sun(.5 * m, .55 * m, .7 * m, 0x9aa2cc, .55);
       light(40, 20, -140, 0xc0ccff, 2600, 6);
    }
