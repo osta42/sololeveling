@@ -303,8 +303,8 @@ At most 6 awake for one hunter. The groups are small so that two of them togethe
 
 ## 12. As built: where it leaves the plan (for the owner to change)
 1. Snuffers do not hop between curtains.
-2. The Bedridden back off after a grab instead of going under a bed.
-3. Turners go round cots but do not shove them.
+2. The Bedridden back off after a grab instead of going under a bed. (Changed 2026-12-25: they do crawl under the beds, section 13.)
+3. Turners go round cots but do not shove them. (Changed 2026-12-25: they haul a bed out across the aisle, section 13. The loose cots still stand still.)
 4. A shut curtain only sways when touched; it cannot be drawn open. The great curtains can be walked through.
 5. The nurses' station has a stove, bell posts and keys instead of a glass room, which hid the board from the car.
 6. In the moment the shadows of the two living sleepers (8E and 9W) stay lying down while the others stand up: a clue.
@@ -314,3 +314,35 @@ At most 6 awake for one hunter. The groups are small so that two of them togethe
 10. Toe tags have three digits; the board's small numbers are partly only strokes.
 11. The hall is one model with fine detail hidden beyond 58 blocks, not five models.
 12. Grave Hush here is the floor's own twist: the general one for undead floors stays away. Healing is halved where a lamp is out, and stopped for 5 s by the Sister's wave.
+
+## 13. Mob overhaul (2026-12-25)
+Built from `docs/MOB-OVERHAUL.md` with nobody asked, and compiled only: **no test, no game run and no picture yet.** Every line is a choice the owner may change. "Power" is a share of the creature's usual blow.
+
+**The Bedridden**
+- *Drags and bites.* The ankle grab now holds with the shared grab: 16 ticks of pulling tight, then 24 ticks backwards towards the nearest curtain (4 to 5 blocks), with two bites on the way (power 0.45 each, Rot each). Together that is the old single drag's 0.9.
+- *Ways out.* Parry the grab, dodge, strike it yourself, or have a friend strike it. The shared rule lets nobody be seized twice in 6 seconds; a grab in that time only throws you back 2 blocks.
+- *Under the beds.* It slips in at a curtain, goes flat along the wall under the beds of its side, and comes out within 9 blocks of a hunter, out of their sight if it can. The cloth it comes out of sways about half a second before, and the grab after it has its usual warning. After a grab it leaves the same way. Not in the crossing or the wash, which have no beds. At most once in 10 seconds.
+- *On foot* it goes to a hunter's side instead of straight at them, and circles at 4.6 blocks between grabs.
+
+**The Snuffer**
+- *Low sweep* (power 1.0, reach 4.4, no safe spot close in). A white wall as high as an ankle stands in a half ring for 20 ticks, then the pole goes round. It can only be jumped, or left: no parry. White means "jump", as with the Sister's wave. Below half health the pole comes back once more 14 ticks later. About every 7 seconds.
+- *Steps back* 3 blocks after each thrust, straight or slantwise, where there is room. Circles at 4.6 between attacks.
+- *Snuff* goes to whoever stands back, up to 9 blocks. Its ring and cone are a third wider, as the area now is.
+
+**The Turner** (once his own bed is broken; before that he charges whoever is farthest)
+- *Throws a patient.* With a hunter 6.5 to 20 blocks off he fetches a Bedridden from up to 12 blocks away, lifts it and throws it. Warning: an orange ring from tick 8, let go at tick 26, landing 10 to 22 ticks later. Power 1.3 in 2.1 blocks. The Bedridden then stands beside you. About every 11 seconds.
+- *With no Bedridden near* (always so in the wash) he throws a mattress rolled up in its straps, with the same numbers.
+- *Answer:* strike the patient while he holds it. It drops, and he reels for 26 ticks.
+- *Hauls a bed across.* On an orange line, a bed rolls out through a curtain behind you and across the aisle (22 ticks of warning, power 1.0, throws you along with it). It then stands there for 5 seconds and pushes you off; jump over it. He comes on 1.7 times as fast meanwhile. Where there are no curtains, the bed comes from him and rolls past you. About every 13 seconds.
+- The bed is a copy: no block changes, and the beds and loose cots in the ward stay where they are. It pushes hunters away but is not solid, so shots and monsters pass through.
+- He answers whoever stays behind him, as heavy ones do, though he is narrower than the common rule asks. Not while he charges, throws or reels.
+
+**The Night Sister**
+- *Burning oil.* From 4.5 to 18 blocks: her lamp goes round once and throws burning oil at each hunter in sight, three at most. One hunter alone gets a second pool 3 blocks behind them. Orange rings from tick 5, thrown at tick 20, landing 8 to 22 ticks later. Power 1.0 and Burn in 2 blocks, then the pool burns for 4 seconds. About every 10 seconds.
+- *Swaps with her shadow.* Pressed for more than a second, or with a hunter 9 to 24 blocks away, her shadow stands up across from her for 16 ticks; then she is there and the shadow is left behind, fading. If a hunter is within 3.8 she swings at once, with 20 ticks of warning. About every 9 seconds.
+- *Between blows* she circles at 4.4 instead of standing in front of you.
+- She does not kick back at whoever is behind her: swapping places is her answer.
+
+**All four.** Every old push now uses the shared throw-back. Long shadow and Hush throw people too. If an attack is broken off before it lets fly, its new warnings vanish and nothing lands. (Bed drop and Snuff still land once they have begun, as before.)
+
+**To look at when playing:** whether the low sweep's bar and the pole move together; the Bedridden in the Turner's hands; whether the standing bed's push feels fair; the way a Bedridden takes past the lockers.
