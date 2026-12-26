@@ -439,7 +439,8 @@ final class Floor05Room {
                double ox = this.stage.x(one.getX()), oz = this.stage.z(one.getZ()), or = Math.hypot(ox, oz);
                if (or > 34.5 && or < 41 && Floor05Tower.apart(t, Floor05Tower.angle(ox, oz)) < 8.5 && Math.abs(this.stage.y(one.getY()) - foot) < 2.6 && this.keeper != null && this.keeper.isAlive()) {
                   this.keeper.burnt(one, 0.5F);
-                  Floor05Dead.push(one, -ox / or * 0.95, 0.42, -oz / or * 0.95);
+                  // off the ramp, over its edge
+                  Fight.throwBack(one, one.getX() + ox / or, one.getZ() + oz / or, 6.5, 0.42);
                }
             }
          });
@@ -688,7 +689,9 @@ final class Floor05Room {
                double f = this.forward(l, player), side = this.aside(l, player);
                if (f > tip - 4.5 && f < tip + 0.7 && Math.abs(side) < 1.8 && this.stage.y(player.getY()) < 1.4 && !this.filed(player) && l.struck.add(player.getUUID()) && !l.harmless && this.keeper != null) {
                   if (this.keeper.burnt(player, 1.0F)) {
-                     Floor05Dead.push(player, l.dx * 1.25 - l.dz * Math.signum(side) * 0.3, 0.35, l.dz * 1.25 + l.dx * Math.signum(side) * 0.3);
+                     // carried along before it, and a little out of its way
+                     double out = Math.signum(side) * 0.24;
+                     Fight.throwBack(player, player.getX() - (l.dx - l.dz * out), player.getZ() - (l.dz + l.dx * out), 8.0, 0.35);
                   }
                }
             }
@@ -895,7 +898,7 @@ final class Floor05Room {
                }
                stop = true;
                boolean parried = Floor05Dead.guarding(player);
-               boolean hurt = this.keeper != null && player.hurt(this.level.damageSources().mobAttack(this.keeper), this.keeper.power(0.25F));
+               boolean hurt = this.keeper != null && Fight.hurt(player, this.level.damageSources().mobAttack(this.keeper), this.keeper.power(0.25F));
                if (parried && !hurt && this.keeper != null) {
                   Flying back = new Flying();
                   back.at = player.getEyePosition();

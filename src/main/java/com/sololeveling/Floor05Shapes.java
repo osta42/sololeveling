@@ -34,6 +34,7 @@ final class Floor05Shapes {
          case "long" -> longDrawer(s);
          case "shove" -> shove(s);
          case "drop" -> drop(s);
+         case "disc" -> disc(s);
          case "fallen" -> fallen(s);
          case "ladder" -> {
             s.at(0, 0, 0, 0, 16);
@@ -593,6 +594,29 @@ final class Floor05Shapes {
       s.bar(v(-4, 13, 12), v(-9, 34, 16), v(0, 0, 1), 12, .8, SHEET);
       s.bar(v(4, 13, 2), v(8, 30, 0), v(0, 0, 1), 14, .8, SOILED);
       s.bar(v(0, 10, -16), v(2, 27, -20), v(1, 0, 0), 10, .8, SHEET);
+   }
+
+   /** The Traybearer's tray in the air: flat, its hollow side up, its cord behind it. It turns about its middle. */
+   private static void disc(SculptProps s) {
+      s.at(0, 0, 0, 0, 1);
+      s.bone("disc", "root", v(0, 0, 0));
+      s.box(-9.4, -.4, -16.2, 9.4, .3, 16.2, Sculpt.STEEL);
+      s.box(-6.8, -.7, -12.8, 6.8, -.35, 12.8, Sculpt.STEEL);
+      for (int side = -1; side <= 1; side += 2) {
+         s.box(side * 9.45 - .55, -.8, -16.8, side * 9.45 + .55, 2, 16.8, PEWTER);
+         s.box(-9.4, -.7, side * 16.3 - .55, 9.4, 1.9, side * 16.3 + .55, PEWTER);
+         s.limb(v(side * 9.9, .8, -3), v(side * 11.6, 1, -2.6), .8, Sculpt.OLDBRASS);
+         s.limb(v(side * 11.6, 1, -2.8), v(side * 11.6, 1, 2.8), .9, Sculpt.OLDBRASS);
+         s.limb(v(side * 9.9, .8, 3), v(side * 11.6, 1, 2.6), .8, Sculpt.OLDBRASS);
+         for (int end = -1; end <= 1; end += 2) {
+            s.disc(v(side * 8.2, -.6, end * 14.8), v(0, 1, 0), .8, .9, 4, Sculpt.OLDBRASS);
+         }
+      }
+      s.bar(v(0, -.6, -11.6), v(0, -.6, 11.6), v(1, 0, 0), .8, .5, PEWTER);
+      s.disc(v(0, .1, -10), v(0, 1, 0), 1.3, .7, 5, VOIDS);
+      s.bone("cord", "root", v(0, 0, 0));
+      s.limb(v(0, .4, -2), v(1.2, -1.4, -20), .5, Sculpt.LEATHER);
+      s.limb(v(1.2, -1.4, -20), v(-.8, -3.6, -36), .45, Sculpt.LEATHER);
    }
 
    private static void fallen(SculptProps s) {

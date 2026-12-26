@@ -5,5 +5,7 @@
   "entity.solo_leveling.f05_mortician": "The Mortician",
   "floor05.twist": "Grave Hush",
   "floor05.twist.desc": "Hunters heal only half as much until the Mortician's cabinet is broken.",
-  "floor05.lifted": "The Grave Hush is lifted."
+  "floor05.lifted": "The Grave Hush is lifted.",
+  "floor05.wax": "Wax: %s of %s",
+  "floor05.wax.hard": "The wax sets. You cannot move."
 }

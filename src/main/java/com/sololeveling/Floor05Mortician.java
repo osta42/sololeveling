@@ -22,15 +22,20 @@ import net.minecraft.world.phys.Vec3;
  * standing up. Not cruel: tidy. Hunters are simply not yet filed.
  */
 final class Floor05Mortician extends FloorMob {
-   static final int SWEEP = FIRST, LONG = FIRST + 1, SETDOWN = FIRST + 2, TAG = FIRST + 3, STROKES = FIRST + 4, SLIP = FIRST + 5, EMPTY = FIRST + 6, FILED = FIRST + 7, MOMENT = FIRST + 8;
+   static final int SWEEP = FIRST, LONG = FIRST + 1, SETDOWN = FIRST + 2, TAG = FIRST + 3, STROKES = FIRST + 4, SLIP = FIRST + 5, EMPTY = FIRST + 6, FILED = FIRST + 7, MOMENT = FIRST + 8, LIFT = FIRST + 9, CROSS = FIRST + 10;
    static final int LOADED = 1, UNLOADED = 2;
-   /** Bits: inside the wall; stuck under their own load. */
-   static final int INSIDE = 0, STUCK = 1;
+   /** Bits: inside the wall; stuck under their own load; somebody hangs on the hook. */
+   static final int INSIDE = 0, STUCK = 1, HOLDING = 2;
+   /** Ticks before the hook goes in, how long it holds a hunter, and how far it reaches. */
+   private static final int HOOKS = 22, HOLDS = 34;
+   private static final double HOOK = 6.4;
    /** The tick of the moment at which the load is off. */
    static final int SET = 24;
-   private final int[] again = new int[MOMENT + 1];
+   private final int[] again = new int[CROSS + 1];
    private final Set<UUID> struck = new HashSet<>();
-   private boolean ready;
+   private boolean ready, heaved;
+   /** Ticks somebody has kept close to them. */
+   private int pressed;
    private int filings;
    private double slipTo, bedAt;
    private Vec3 from = Vec3.ZERO, way = Vec3.ZERO;
@@ -79,11 +84,52 @@ final class Floor05Mortician extends FloorMob {
       return all;
    }
 
+   /** Whoever has just been shut in a drawer is dealt with. */
+   @Override
+   protected ServerPlayer nearest() {
+      ServerPlayer hunter = super.nearest();
+      Floor05Room room = this.room();
+      if (hunter != null && room != null && room.filed(hunter)) {
+         this.prey(null);
+         hunter = super.nearest();
+      }
+      return hunter;
+   }
+
+   /** The whole washing floor is theirs. */
+   @Override
+   protected double reaches() {
+      return 60.0;
+   }
+
+   /** Nobody stays behind them, but not while they lie on their load, have somebody on the hook or are in the wall. */
+   @Override
+   protected boolean kicks() {
+      int act = this.act();
+      return act != MOMENT && act != SLIP && act != CROSS && act != LIFT && act != SETDOWN && !this.flag(INSIDE) && !this.flag(STUCK);
+   }
+
+   /** Whoever stands back, for what reaches far: the hunter farthest off, if that is well away; else this one. */
+   private ServerPlayer back(ServerPlayer hunter) {
+      ServerPlayer best = hunter;
+      double far = 9.0;
+      for (ServerPlayer player : this.hunters(44.0)) {
+         double d = flat(this.getX(), this.getZ(), player);
+         if (d > far && Math.abs(player.getY() - this.getY()) < 4.0) {
+            far = d;
+            best = player;
+         }
+      }
+      return best;
+   }
+
    // ---------------------------------------------------------------- when they can be touched
 
    /** Their dead are down, and somebody stands on the washing floor. */
    void begin() {
       this.ready = true;
+      this.again[LIFT] = this.tickCount + 200;
+      this.again[CROSS] = this.tickCount + 300;
       this.rouse();
    }
 
@@ -116,7 +162,7 @@ final class Floor05Mortician extends FloorMob {
 
    @Override
    protected boolean canReel() {
-      return super.canReel() && this.act() != MOMENT && this.act() != SLIP;
+      return super.canReel() && this.act() != MOMENT && this.act() != SLIP && this.act() != CROSS;
    }
 
    @Override
@@ -151,12 +197,14 @@ final class Floor05Mortician extends FloorMob {
    protected void spent(ServerLevel level) {
       this.clearFloor();
       this.flag(STUCK, false);
+      this.letGo();
       this.act(MOMENT);
    }
 
    /** Their own tag has come back at them. */
    void stunned() {
-      if (this.isAlive() && !this.out() && this.act() != SLIP) {
+      if (this.isAlive() && !this.out() && this.act() != SLIP && this.act() != CROSS) {
+         this.letGo();
          this.act(REEL);
          this.age = -26;
          this.sound(SoundEvents.ANVIL_LAND, 1.4F, 1.4F);
@@ -188,14 +236,20 @@ final class Floor05Mortician extends FloorMob {
       if (Math.hypot(x, z) > 34.0) {
          Vec3 home = this.stage.world(x * 0.8, 0, z * 0.8);
          this.getNavigation().moveTo(home.x, home.y, home.z, 1.0);
+      } else if (tall && this.gap > 0 && distance < 7.5) {
+         // the thin one never stands before a hunter: round them, this way and then that
+         Floor05Dead.orbit(this, hunter, 5.0, 1.4, this.tickCount / 90 % 2 == 0 ? 1 : -1);
       } else {
          this.stalk(hunter, tall ? 3.2 : 3.6, tall ? 1.55 : 1.0);
       }
+      this.pressed = distance < 5.5 ? this.pressed + 1 : Math.max(0, this.pressed - 2);
       if (this.gap > 0) {
          return;
       }
       boolean level0 = Math.abs(hunter.getY() - this.getY()) < 3.5;
       int crowd = this.stage.hunters().size();
+      ServerPlayer far = this.back(hunter);
+      boolean aloof = flat(this.getX(), this.getZ(), far) > 11.0 || this.pressed > 90;
       if (tall) {
          float left = this.getHealth() / this.getMaxHealth();
          ServerPlayer wanted = room.wanted(hunter);
@@ -204,11 +258,18 @@ final class Floor05Mortician extends FloorMob {
             this.act(FILED);
          } else if (room.cabinetStands() && this.may(EMPTY, 180)) {
             this.act(EMPTY);
+         } else if (this.hooks(hunter, distance)) {
+            this.act(LIFT);
          } else if (distance < 6.0 && level0 && this.may(STROKES, 60)) {
             this.act(STROKES);
          } else if (this.may(SLIP, 280)) {
+            this.again[CROSS] = Math.max(this.again[CROSS], this.tickCount + 200);
+            this.prey(far);
             this.act(SLIP);
+         } else if (aloof && this.may(CROSS, 260)) {
+            this.cross(far);
          } else if (room.out() < (crowd > 2 ? 3 : 2) && this.may(LONG, 110)) {
+            this.prey(far);
             this.act(LONG);
          } else if (room.tagged() < (crowd > 2 ? 2 : 1) && distance < 20.0 && this.may(TAG, 240)) {
             this.act(TAG);
@@ -217,13 +278,35 @@ final class Floor05Mortician extends FloorMob {
       }
       if (distance < 4.6 && level0 && (this.off(hunter) > 90.0F || this.random.nextInt(3) == 0) && this.may(SETDOWN, 200)) {
          this.act(SETDOWN);
+      } else if (this.hooks(hunter, distance)) {
+         this.act(LIFT);
       } else if (distance < 7.0 && level0 && this.may(SWEEP, 70)) {
          this.act(SWEEP);
       } else if (distance > 5.0 && distance < 20.0 && room.tagged() < (crowd > 2 ? 2 : 1) && this.may(TAG, 240)) {
          this.act(TAG);
+      } else if (aloof && this.may(CROSS, 260)) {
+         this.cross(far);
       } else if (room.out() < 1 && this.may(LONG, 110)) {
+         this.prey(far);
          this.act(LONG);
       }
+   }
+
+   private boolean hooks(ServerPlayer hunter, double distance) {
+      return distance > 1.4 && distance < HOOK && Math.abs(hunter.getY() - this.getY()) < 2.0 && Holds.can(hunter) && this.may(LIFT, 220);
+   }
+
+   /** To the other side of the hall, through the wall: it brings them out behind this hunter. */
+   private void cross(ServerPlayer hunter) {
+      this.pressed = 0;
+      this.again[SLIP] = Math.max(this.again[SLIP], this.tickCount + 200);
+      this.prey(hunter);
+      this.act(CROSS);
+   }
+
+   private void letGo() {
+      Holds.drop(this);
+      this.flag(HOLDING, false);
    }
 
    @Override
@@ -231,6 +314,12 @@ final class Floor05Mortician extends FloorMob {
       super.always(level);
       if (this.flag(STUCK) && this.act() != SETDOWN) {
          this.flag(STUCK, false);
+      }
+      if (this.act() != LIFT && this.flag(HOLDING)) {
+         this.letGo();
+      }
+      if (this.act() != SLIP && this.act() != CROSS && this.act() != MOMENT && (this.flag(INSIDE) || this.isNoGravity())) {
+         this.inside(false);
       }
       if (this.asleep() && level.getGameTime() % 120 == 0) {
          // one tag every six seconds
@@ -253,7 +342,8 @@ final class Floor05Mortician extends FloorMob {
          case SETDOWN -> this.setDown(level);
          case TAG -> this.tag(level, hunter);
          case STROKES -> this.strokes(level, hunter);
-         case SLIP -> this.slip(level, hunter);
+         case SLIP, CROSS -> this.slip(level, hunter);
+         case LIFT -> this.lift(level, hunter);
          case EMPTY -> this.empty(level, hunter);
          case FILED -> this.filing(level, hunter);
          case MOMENT -> this.moment(level);
@@ -274,8 +364,8 @@ final class Floor05Mortician extends FloorMob {
          double d = flat(this.getX(), this.getZ(), player);
          if (d >= near && d <= reach + 0.4 && this.off(player) <= arc / 2.0F && Math.abs(player.getY() - this.getY()) < 4.5) {
             parried |= Floor05Dead.guarding(player);
-            if (player.hurt(this.damageSources().mobAttack(this), this.power(power))) {
-               player.knockback(0.7, this.getX() - player.getX(), this.getZ() - player.getZ());
+            if (Fight.hurt(player, this.damageSources().mobAttack(this), this.power(power))) {
+               Fight.throwBack(player, this.getX(), this.getZ(), Fight.blocks(this) * Math.clamp(power, 0.6, 1.2), 0.36);
             }
          }
       }
@@ -400,6 +490,116 @@ final class Floor05Mortician extends FloorMob {
       }
    }
 
+   // ---------------------------------------------------------------- off the floor, and away
+
+   /** The hook goes in low, comes up with a hunter on it, and they are flung at the nearest drawer: it opens for them. */
+   private void lift(ServerLevel level, ServerPlayer hunter) {
+      if (this.age == 1) {
+         this.heaved = false;
+         this.letGo();
+         this.sound(SoundEvents.CHAIN_PLACE, 1.6F, 0.6F);
+      }
+      if (this.age == 10) {
+         this.sound(SoundEvents.GRINDSTONE_USE, 1.0F, 0.6F);
+      }
+      if (this.age < 17) {
+         this.look(hunter, 8.0F);
+      }
+      Vec3 to = this.ahead(1.0).subtract(this.position());
+      if (this.age >= 3 && this.age < HOOKS && this.age % 3 == 0) {
+         Floor05Dead.lane(level, this.getX(), this.getY(), this.getZ(), to.x, to.z, HOOK, 1.2, Floor05.WARNING);
+      }
+      if (this.age < HOOKS) {
+         return;
+      }
+      if (this.age == HOOKS) {
+         this.sound(SoundEvents.PLAYER_ATTACK_SWEEP, 1.8F, 0.7F);
+         boolean caught = false;
+         for (ServerPlayer player : this.hunters(HOOK + 4.0)) {
+            double dx = player.getX() - this.getX(), dz = player.getZ() - this.getZ(), f = dx * to.x + dz * to.z, side = Math.abs(dx * -to.z + dz * to.x);
+            if (f < 0.9 || f > HOOK + 0.3 || side > 1.45 || Math.abs(player.getY() - this.getY()) > 2.5) {
+               continue;
+            }
+            boolean parried = Floor05Dead.guarding(player);
+            if (Fight.hurt(player, this.damageSources().mobAttack(this), this.power(0.5F))) {
+               if (!caught && player.isAlive() && Holds.seize(this, player, HOLDS, 4.2, 3.0, this::heave)) {
+                  caught = true;
+                  this.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.TRIDENT_HIT, net.minecraft.sounds.SoundSource.HOSTILE, 1.4F, 0.6F);
+               } else {
+                  Fight.throwBack(player, this.getX(), this.getZ(), Fight.blocks(this), 0.36);
+               }
+            } else if (parried) {
+               this.letGo();
+               this.act(REEL);
+               this.age = -16;
+               return;
+            }
+         }
+         if (caught) {
+            this.flag(HOLDING, true);
+            this.bedAt = this.nearestRunner(this.stage == null ? 0 : this.stage.x(this.getX()), this.stage == null ? 0 : this.stage.z(this.getZ()), -999);
+            this.sound(SoundEvents.CHAIN_BREAK, 1.4F, 0.6F);
+         } else {
+            this.sound(SoundEvents.PLAYER_ATTACK_NODAMAGE, 1.6F, 0.5F);
+         }
+         return;
+      }
+      if (this.heaved) {
+         if (this.age >= 80) {
+            this.done(14);
+         }
+         return;
+      }
+      if (!this.flag(HOLDING)) {
+         if (this.age >= 44) {
+            this.done(14);
+         }
+         return;
+      }
+      if (Holds.of(this) == null || this.age > HOOKS + HOLDS + 10) {
+         // a friend's blow, or they got away: the pole swings empty
+         this.letGo();
+         this.act(REEL);
+         return;
+      }
+      if (this.stage != null) {
+         Vec3 wall = this.stage.world(Floor05Tower.x(this.bedAt, 39), 0, Floor05Tower.z(this.bedAt, 39));
+         this.face(wall.x, wall.z, 9.0F);
+      }
+      if (this.age % 9 == 0) {
+         this.sound(SoundEvents.CHAIN_STEP, 1.4F, 0.7F);
+      }
+      if (this.age == HOOKS + 16 && this.stage != null) {
+         this.stage.sound(SoundEvents.IRON_TRAPDOOR_OPEN, Floor05Tower.x(this.bedAt, 39), 1, Floor05Tower.z(this.bedAt, 39), 2.4F, 0.6F);
+      }
+   }
+
+   private void heave(ServerPlayer player) {
+      this.heaved = true;
+      this.flag(HOLDING, false);
+      this.sound(SoundEvents.PLAYER_ATTACK_SWEEP, 2.0F, 0.5F);
+      Floor05Room room = this.room();
+      double wall = 99;
+      if (room != null) {
+         wall = Math.hypot(this.stage.x(this.getX()) - Floor05Tower.x(this.bedAt, 39), this.stage.z(this.getZ()) - Floor05Tower.z(this.bedAt, 39));
+      }
+      Holds.toss(this, player, wall < 13.0 ? wall + 1.0 : 9.0, this.power(0.6F));
+      if (room == null) {
+         return;
+      }
+      if (wall < 13.0) {
+         room.burst(this.bedAt, 2, 0);
+         return;
+      }
+      // too far for the wall: the wall comes to them
+      int most = this.form() == UNLOADED ? 2 : 1;
+      this.stage.after(14, () -> {
+         if (this.isAlive() && this.act() != MOMENT && player.isAlive() && !player.hasDisconnected() && !room.filed(player) && this.stage.hunters().contains(player) && room.out() < most) {
+            room.drawer(player, -1);
+         }
+      });
+   }
+
    // ---------------------------------------------------------------- into one drawer, out of another
 
    private double nearestRunner(double x, double z, double notThis) {
@@ -432,7 +632,10 @@ final class Floor05Mortician extends FloorMob {
 
    private void slip(ServerLevel level, ServerPlayer hunter) {
       Floor05Room room = this.room();
-      if (room == null || hunter == null && this.age < 18) {
+      // crossing they only step out, close to the wall; the other is an attack along a whole lane
+      boolean cross = this.act() == CROSS;
+      int length = cross ? 7 : 12;
+      if (room == null || hunter == null && this.age <= 18) {
          this.inside(false);
          this.done(10);
          return;
@@ -456,7 +659,16 @@ final class Floor05Mortician extends FloorMob {
          if (this.age == 18) {
             this.flag(INSIDE, true);
             ServerPlayer at = room.wanted(hunter);
-            this.slipTo = this.nearestRunner(this.stage.x(at.getX()), this.stage.z(at.getZ()), this.bedAt);
+            double hx = this.stage.x(at.getX()), hz = this.stage.z(at.getZ());
+            if (cross) {
+               // where that hunter has their back
+               hx = this.stage.x(hunter.getX());
+               hz = this.stage.z(hunter.getZ());
+               double dx = hx - this.from.x, dz = hz - this.from.z, l = Math.max(0.2, Math.hypot(dx, dz));
+               hx += dx / l * 40.0;
+               hz += dz / l * 40.0;
+            }
+            this.slipTo = this.nearestRunner(hx, hz, this.bedAt);
             this.way = null;
          }
          return;
@@ -479,12 +691,12 @@ final class Floor05Mortician extends FloorMob {
                }
             }
             this.way = to;
-            this.front = room.glow(this.slipTo, to.x, to.z, 12);
+            this.front = room.glow(this.slipTo, to.x, to.z, length);
             this.struck.clear();
          }
          if (this.age >= 38 && this.age % 3 == 0) {
             Vec3 at = this.stage.world(sx, 0, sz);
-            Floor05Dead.lane(level, at.x, at.y, at.z, this.way.x, this.way.z, 12.0, 1.6, Floor05.WARNING);
+            Floor05Dead.lane(level, at.x, at.y, at.z, this.way.x, this.way.z, length, 1.6, Floor05.WARNING);
          }
          this.place(Floor05Tower.x(t, 41.6), 0, Floor05Tower.z(t, 41.6));
          if (this.way != null) {
@@ -497,7 +709,7 @@ final class Floor05Mortician extends FloorMob {
       if (this.age == 59) {
          this.flag(INSIDE, false);
          if (this.front != null) {
-            this.front.state(Floor05Room.BURST + 120);
+            this.front.state(Floor05Room.BURST + length * 10);
             this.front.passing(44);
             this.front = null;
          }
@@ -505,14 +717,14 @@ final class Floor05Mortician extends FloorMob {
          this.sound(SoundEvents.PLAYER_ATTACK_SWEEP, 2.0F, 0.5F);
       }
       if (this.age <= 68) {
-         double d = 11.0 * (this.age - 58) / 10.0;
+         double d = (length - 1.0) * (this.age - 58) / 10.0;
          this.place(sx + this.way.x * d, 0, sz + this.way.z * d);
          for (ServerPlayer player : this.hunters(6.0)) {
             double px = this.stage.x(player.getX()) - sx, pz = this.stage.z(player.getZ()) - sz, f = px * this.way.x + pz * this.way.z, side = Math.abs(px * -this.way.z + pz * this.way.x);
             if (f > d - 2.0 && f < d + 2.4 && side < 1.8 && Math.abs(player.getY() - this.getY()) < 2.5 && this.struck.add(player.getUUID())) {
                boolean parried = Floor05Dead.guarding(player);
-               if (player.hurt(this.damageSources().mobAttack(this), this.power(1.0F))) {
-                  Floor05Dead.push(player, this.way.x * 0.9, 0.35, this.way.z * 0.9);
+               if (Fight.hurt(player, this.damageSources().mobAttack(this), this.power(cross ? 0.6F : 1.0F))) {
+                  Fight.throwBack(player, player.getX() - this.way.x, player.getZ() - this.way.z, Fight.blocks(this), 0.35);
                } else if (parried) {
                   // hands met by steel: they stop where they are
                   this.inside(false);
@@ -525,8 +737,8 @@ final class Floor05Mortician extends FloorMob {
          return;
       }
       this.inside(false);
-      if (this.age >= 86) {
-         this.done(14);
+      if (this.age >= (cross ? 80 : 86)) {
+         this.done(cross ? 6 : 14);
       }
    }
 
@@ -584,7 +796,7 @@ final class Floor05Mortician extends FloorMob {
          for (ServerPlayer player : this.hunters(6.0)) {
             if (!caught && flat(this.getX(), this.getZ(), player) <= 4.3 && this.off(player) <= 65.0F && Math.abs(player.getY() - this.getY()) < 2.5) {
                boolean parried = Floor05Dead.guarding(player);
-               if (player.hurt(this.damageSources().mobAttack(this), this.power(0.4F)) && player.isAlive() && room != null) {
+               if (Fight.hurt(player, this.damageSources().mobAttack(this), this.power(0.4F)) && player.isAlive() && room != null) {
                   this.bedAt = room.file(player);
                   caught = true;
                } else if (parried) {
@@ -683,6 +895,7 @@ final class Floor05Mortician extends FloorMob {
       super.die(source);
       if (first) {
          this.clearFloor();
+         this.letGo();
          this.inside(false);
          if (this.front != null) {
             this.front.discard();
