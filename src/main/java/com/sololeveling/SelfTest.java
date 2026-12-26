@@ -237,7 +237,7 @@ public final class SelfTest {
       // a fixed level, so the kill never pays enough to level the hunter up mid-check
       Mobs.setLevel(zombie, 2);
       float health = zombie.getMaxHealth();
-      long due = Math.max(1L, Math.round(Events.killXp(Events.Category.MONSTER, health, data.level) * Mobs.xpFactor(Mobs.level(zombie), data.level)));
+      long due = Math.max(1L, Math.round(Events.killXp(Events.Category.MONSTER, (float)(health / Mobs.TOUGHER), data.level) * Mobs.xpFactor(Mobs.level(zombie), data.level)));
       zombie.hurt(level.damageSources().playerAttack(player), 10000.0F);
       this.check("killing a zombie pays its health, by its level (" + data.xp + ")", Mobs.level(zombie) > 0 && data.xp == due);
       this.check("warden is a boss", EntityType.WARDEN.builtInRegistryHolder().is(Events.BOSSES));
@@ -413,26 +413,26 @@ public final class SelfTest {
       this.check("in the open End creatures of other mods stay out, Saint's Dragons and endermen do not", !EndSpawns.allowed(small, false, true)
          && !EndSpawns.allowed(small, false, false) && EndSpawns.allowed(net.minecraft.resources.ResourceLocation.parse("saintsdragons:any"), false, true) && EndSpawns.room(3, 1) && !EndSpawns.room(4, 1) && EndSpawns.room(7, 2) && !EndSpawns.room(4, 0) && EndSpawns.allowed(net.minecraft.world.entity.EntityType.ENDERMAN, true)
          && !EndSpawns.allowed(net.minecraft.world.entity.EntityType.ZOMBIE, true) && EndSpawns.allowed(net.minecraft.world.entity.EntityType.ZOMBIE, false));
-      this.check("a farm's drop leaves an enderman of any level a fortieth of its health", EndSpawns.fall(39.0F, 0) == 39.0F && EndSpawns.fall(39.0F, 1) == 39.0F
+      this.check("a farm's drop leaves an enderman of any level a fortieth of its health", EndSpawns.fall(39.0F, 0) == 39.0F && Math.abs(EndSpawns.fall(39.0F, 1) - 78.0F) < 1.0E-4
          && Math.abs(EndSpawns.fall(39.0F, 55) / (40.0 * Mobs.healthFactor(55, false)) - 39.0 / 40.0) < 1.0E-5);
       var zombie = net.minecraft.world.entity.EntityType.ZOMBIE.create(level);
       zombie.moveTo(player.getX() + 2.0, player.getY(), player.getZ(), 0.0F, 0.0F);
       double health = zombie.getMaxHealth();
       double damage = zombie.getAttributeValue(Attributes.ATTACK_DAMAGE);
       Mobs.setLevel(zombie, 41);
-      this.check("level 41: 5.8 times the health, 2.2 times the damage (" + zombie.getMaxHealth() + ")", Mobs.level(zombie) == 41 && Math.abs(zombie.getMaxHealth() - health * 5.8) < 0.01
+      this.check("level 41: 11.6 times the health, 2.2 times the damage (" + zombie.getMaxHealth() + ")", Mobs.level(zombie) == 41 && Math.abs(zombie.getMaxHealth() - health * 11.6) < 0.01
          && Math.abs(zombie.getAttributeValue(Attributes.ATTACK_DAMAGE) - damage * 2.2) < 0.01 && zombie.getHealth() == zombie.getMaxHealth());
       Mobs.setLevel(zombie, 1);
-      this.check("setting the level again doesn't stack", Math.abs(zombie.getMaxHealth() - health) < 0.01);
+      this.check("setting the level again doesn't stack, and level 1 has twice the game's health", Math.abs(zombie.getMaxHealth() - health * 2.0) < 0.01);
       var summoned = net.minecraft.world.entity.EntityType.ZOMBIE.create(level);
       summoned.moveTo(player.getX() + 3.0, player.getY(), player.getZ(), 0.0F, 0.0F);
       level.addFreshEntity(summoned);
       summoned.addTag("sl_test_moblevel");
       level.getServer().getCommands().performPrefixedCommand(level.getServer().createCommandSourceStack().withSuppressedOutput(), "system moblevel @e[tag=sl_test_moblevel] 51");
-      this.check("/system moblevel sets a creature's level and health (" + summoned.getMaxHealth() + ")", Mobs.level(summoned) == 51 && Math.abs(summoned.getMaxHealth() - health * 7.0 * 1.01) < 0.01);
+      this.check("/system moblevel sets a creature's level and health (" + summoned.getMaxHealth() + ")", Mobs.level(summoned) == 51 && Math.abs(summoned.getMaxHealth() - health * 14.0 * 1.01) < 0.01);
       this.check("the climb gets steep: the same to 50, then 2.05 times the health at 75, 3.1 at 100, 7.3 at 200, bosses the same",
-         Mobs.healthFactor(50, false) == 1.0 + 0.12 * 49 && Math.abs(Mobs.healthFactor(75, false) / 9.88 - 2.05) < 1.0E-6 && Mobs.healthFactor(75, true) == Mobs.healthFactor(75, false)
-         && Math.abs(Mobs.healthFactor(100, true) / 12.88 - 3.1) < 1.0E-6 && Math.abs(Mobs.healthFactor(200, true) / 24.88 - 7.3) < 1.0E-6
+         Math.abs(Mobs.healthFactor(50, false) - 2.0 * (1.0 + 0.12 * 49)) < 1.0E-9 && Math.abs(Mobs.healthFactor(75, false) / 19.76 - 2.05) < 1.0E-6 && Mobs.healthFactor(75, true) == Mobs.healthFactor(75, false)
+         && Math.abs(Mobs.healthFactor(100, true) / 25.76 - 3.1) < 1.0E-6 && Math.abs(Mobs.healthFactor(200, true) / 49.76 - 7.3) < 1.0E-6
          && Math.abs(Mobs.monsterDamage(50) - Mobs.damageBonus(50)) < 1.0E-9 && Math.abs((1.0 + Mobs.monsterDamage(100)) / (1.0 + Mobs.damageBonus(100)) - 1.24) < 1.0E-6);
       this.check("every 25 levels is a jump", Mobs.healthFactor(75, false) / Mobs.healthFactor(74, false) > 1.6 && Mobs.healthFactor(100, false) / Mobs.healthFactor(99, false) > 1.3);
       this.check("defence: none at 49, a tenth at 50, a fifth at 100, never past 40%", Mobs.defence(49) == 0.0 && Mobs.defence(50) == 0.10
@@ -1546,7 +1546,7 @@ public final class SelfTest {
       Mobs.setLevel(surgeon, Floors.mobLevel(10));
       Mobs.setLevel(patient, Floors.mobLevel(20));
       this.check("the descent's bosses outlast Maledictus, the last the most (" + surgeon.getMaxHealth() + ", " + patient.getMaxHealth() + "), or have all the game allows",
-         surgeon.getMaxHealth() >= Math.min(limit, 35500.0) && patient.getMaxHealth() >= Math.min(limit, 49500.0) && patient.getAttributeValue(harm) > surgeon.getAttributeValue(harm));
+         surgeon.getMaxHealth() >= Math.min(limit, 71000.0) && patient.getMaxHealth() >= Math.min(limit, 99000.0) && patient.getAttributeValue(harm) > surgeon.getAttributeValue(harm));
       // at any level a boss keeps more health than any creature under it (owner, 2026-12-24)
       boolean kings = true;
       for (int hunter = 101; hunter <= 400; hunter++) {

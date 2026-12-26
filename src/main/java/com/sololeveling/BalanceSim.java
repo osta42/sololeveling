@@ -347,7 +347,7 @@ final class BalanceSim {
          .append("| Level | XP for the next level | Zombie pays | Zombie kills | Quests | Bosses |\n|---|---|---|---|---|---|\n");
       for (int lv : new int[]{10, 30, 50, 100, 150, 200, 300, 500}) {
          long need = Sys.xpForLevel(lv);
-         long zombie = Events.killXp(Events.Category.MONSTER, (float)(20.0 * Mobs.healthFactor(lv, false)), lv);
+         long zombie = Events.killXp(Events.Category.MONSTER, (float)(20.0 * Mobs.healthFactor(lv, false) / Mobs.TOUGHER), lv);
          long quest = Math.max(50L, Sys.rewardBasis(lv) / 5L);
          long boss = Events.killXp(Events.Category.BOSS, 300.0F, lv);
          s.append(String.format(Locale.ROOT, "| %d | %,d | %d | %,.0f | %,.1f | %,.1f |\n", lv, need, zombie, (double)need / zombie, (double)need / quest, (double)need / boss));

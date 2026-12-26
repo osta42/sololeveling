@@ -237,7 +237,7 @@ public final class CitadelSpoils {
     * the Wroughtnaut has 40, the Apostle 50. Ignis, Maledictus, the Paladin and the Abomination also have a limit on what
     * they can lose, in their mods' settings (14 a second, 21 a blow): the pack has to raise it with this, see docs/GEAR.md.
     */
-   static final double[] BOSS_HEALTH = {21000.0, 21000.0, 22000.0, 23000.0, 24000.0, 25000.0};
+   static final double[] BOSS_HEALTH = {42000.0, 42000.0, 44000.0, 46000.0, 48000.0, 50000.0};
    /** And the least attack of each, before armour (both raised on the owner's word, 2026-12-24: "upscale all the damage they do and upscale the health more", then "between 21-25k is enogh for citadel"; 12,000 to 16,000 and 90 before). */
    static final double[] BOSS_BLOW = {270.0, 275.0, 280.0, 290.0, 300.0, 320.0};
    /** A fixed blow never does more than this share of the attack: the Abomination's slam would nearly kill a hunter in graded gear at once. */
@@ -341,7 +341,8 @@ public final class CitadelSpoils {
     */
    enum FloorRank {
       // the blows since 2.76.0 (docs/MOB-OVERHAUL.md): hunters have 350 health and more by now
-      SMALL(2050.0, 60.0), SOLDIER(3300.0, 95.0), HEAVY(9900.0, 170.0), LEADER(13200.0, 210.0);
+      // and twice the health (owner, 2026-12-26)
+      SMALL(4100.0, 60.0), SOLDIER(6600.0, 95.0), HEAVY(19800.0, 170.0), LEADER(26400.0, 210.0);
 
       final double health, attack;
 
@@ -447,7 +448,7 @@ public final class CitadelSpoils {
       if (mob.getTags().stream().noneMatch(tag -> tag.startsWith(ROOM_TAG))) {
          return leastBlow(Mobs.level(mob));
       }
-      double health = mob.getAttributeBaseValue(Attributes.MAX_HEALTH) * (1.0 + ROOM_HEALTH) * Mobs.healthFactor(TOP_LEVEL, false);
+      double health = mob.getAttributeBaseValue(Attributes.MAX_HEALTH) * (1.0 + ROOM_HEALTH) * Mobs.healthFactor(TOP_LEVEL, false) / Mobs.TOUGHER;
       FloorRank rank = health < 2400.0 ? FloorRank.SMALL : health < 6000.0 ? FloorRank.SOLDIER : health < 11000.0 ? FloorRank.HEAVY : FloorRank.LEADER;
       return rank.attack;
    }

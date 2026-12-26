@@ -36,7 +36,8 @@ Measured against about 370 health and ungraded Skyforged with Protection 10. "La
 - **Citadel bosses** get the same boss numbers as floor 10. **Citadel room monsters** get floor 1's.
 - **Open world, camps, dungeons and gates:** a blow does 35% more from level 50 on. Below level 50 nothing changes, so new hunters are not crushed.
 - **More hunters, more health:** 60% more for bosses and 40% more for other descent and Citadel creatures, for each hunter after the first.
-- **The most a descent boss can lose in a second:** 600 instead of 1,250. Floor 10 then lasts at least 1 minute alone and about 1.5 minutes for two.
+- **Everything has twice the health** (owner, 2026-12-26: "honestly just double the health of EVERYTHING", which replaced "Yes, add 50%" of the same hour). `Mobs.TOUGHER`, for every creature with a level, from level 1 on, and in the written-out numbers of `CitadelSpoils`: floor 1 small 4,100, soldier 6,600, heavy 19,800, leader 26,400; Citadel bosses 42,000 to 50,000; Head Surgeon about 72,000, First Patient about 100,000; an ordinary level 1 zombie 40. The party's share comes on top. A kill pays the XP it paid before (builder's choice: more health should not mean faster levels), and no blow changes.
+- **The most a descent boss can lose in a second:** 600 instead of 1,250. With the doubled health floor 10 lasts at least 2 minutes alone and about 3 for two; floor 20 about 2.8 and 4.5.
 - A hunter who put nothing into Vitality (20 to 60 health) dies to one or two blows down there, as today.
 
 ## 3. Rules every creature follows

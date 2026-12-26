@@ -277,3 +277,5 @@ The owner: "make ember and voidstone the same as stormite" and "up netherite odd
 - **Voidstone:** 6 veins of 4 a chunk (was 4 of 3). **Ember Vein:** 2 veins of 4 (was 3 of 3). Each is about 4 times rarer than diamonds at its best height, as Stormite is (25 and 12 times before; worked out by simulating the veins, in solid host rock). Ember Vein still only stands in basalt and blackstone.
 - **Ancient debris:** twice as common. One large and two small tries a chunk are added to the one and two that Incendium sets. Twice is our pick; the owner gave no number.
 - Only newly generated chunks change. Installed 2026-12-25 13:51; not run in a game.
+
+**2026-12-26, 2.76.0 (not installed):** every creature with a level has twice the health of the tables above, the Citadel's six 42,000 to 50,000 (owner: "honestly just double the health of EVERYTHING"; this goes past their "between 21-25k is enogh" of 2026-12-24). Blows and armour limits changed too: `docs/MOB-OVERHAUL.md`, section 2.

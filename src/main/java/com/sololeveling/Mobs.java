@@ -33,6 +33,11 @@ public final class Mobs {
     * keeps its fight length at every level now that a hunter's damage grows with their level.
     */
    public static final double BOSS_HEALTH_PER_LEVEL = 0.12;
+   /**
+    * Every creature with a level has this many times the health (owner, 2026-12-26: "honestly just double the health of EVERYTHING").
+    * The numbers written out in {@link CitadelSpoils} hold it already. It changes neither what a kill pays nor how hard anything hits.
+    */
+   public static final double TOUGHER = 2.0;
    public static final double DAMAGE_PER_LEVEL = 0.03;
    /** Past level 100 a level adds this much damage instead, so the highest levels are not one-hit kills. */
    public static final double DAMAGE_PER_LEVEL_HIGH = 0.01;
@@ -129,7 +134,7 @@ public final class Mobs {
 
    /** What a creature's own health is multiplied by at this level. */
    public static double healthFactor(int level, boolean boss) {
-      return (1.0 + (boss ? BOSS_HEALTH_PER_LEVEL : HEALTH_PER_LEVEL) * (level - 1)) * hard(level, HARD_HEALTH, JUMP_HEALTH);
+      return TOUGHER * (1.0 + (boss ? BOSS_HEALTH_PER_LEVEL : HEALTH_PER_LEVEL) * (level - 1)) * hard(level, HARD_HEALTH, JUMP_HEALTH);
    }
 
    /** The share of its own damage a creature gains by this level. */

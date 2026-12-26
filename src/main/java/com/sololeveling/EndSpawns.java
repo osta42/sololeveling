@@ -110,7 +110,7 @@ public final class EndSpawns {
 
    /** A fall takes the same share of an enderman's health at any level, so the usual drop still leaves one blow's worth. */
    static float fall(float amount, int level) {
-      return level <= 1 ? amount : (float)(amount * Mobs.healthFactor(level, false));
+      return level < 1 ? amount : (float)(amount * Mobs.healthFactor(level, false));
    }
 
    @SubscribeEvent

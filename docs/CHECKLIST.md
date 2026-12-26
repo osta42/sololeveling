@@ -223,4 +223,4 @@ Waits on the owner's word: the install. For later, not in this update: half pay 
 
 **Owner's three main issues (2026-12-25):**
 - [ ] **O17. The lift takes the whole party.** Built as 2.75.0, `docs/HOLLOW_CROWN.md`, "The lift and the party". Not installed, not played.
-- [ ] **O18. Harder and more varied mobs, better movement, throwing, targets for the whole party.** Plan in `docs/MOB-OVERHAUL.md`; waits for the owner's word before anything is built.
+- [ ] **O18. Harder and more varied mobs, better movement, throwing, targets for the whole party.** Plan in `docs/MOB-OVERHAUL.md`. Being built as 2.76.0 on the owner's word (2026-12-25), merged on their yes (2026-12-26); compiled only, not tested, not installed. Twice the health for everything (owner, 2026-12-26).
