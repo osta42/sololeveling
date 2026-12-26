@@ -63,3 +63,10 @@ Stopped at 12:57 for the Mage's whole-pack run (owner: "also push teh mage chang
 - **Mended in the shared code, not yet run:** the hunter arrived with their face to the wall; a creature whose spot is taken now begins in the nearest free air (b2, two revellers; a2, a koi); the line on the screen after the Lord's fall; the check no longer asks for a footpath to what flies, swims or hides (a2, e1, b3).
 - **To do:** the self-test from the start (it had reached a2), then the first game again from `b2-purge` on, then the other five of step 2.
 - **Wanted next (owner):** a first version to play "when credits are used and tests are not running". It is built once step 2 is through. The owner said to that: "Yes, install it then" (once all 25 pass the quick test; one install, with a backup, while their game is closed).
+
+## Before the first install (agreed with the coordinating session, 2026-12-26)
+The owner's yes covers one install, once all 25 pass the quick test. A gate that cannot be mended is not left out silently: ask the owner first.
+1. **Base:** exactly what is installed at that moment (now 054be6b). The Support Mage only if it is installed by then.
+2. **Step 1 and step 2 pass on the very commit that is installed.** Also seen in a game: a Lord's change of phase, and the question at the entrance.
+3. **A short run in the whole pack copy:** a new gate appears, opens, is won and left; an old world loads and its old gates still work.
+4. `tools/install-update.sh` (first without GO) for the backup and the file check; free disk at least the worlds' size and 5 GB more. The owner's game closed; no other install at the same time. Tell local_d389910e-4882-4e08-b102-bd8cdbbfd5f7 before and after.
