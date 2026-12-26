@@ -311,6 +311,11 @@ final class GateC5Town {
             }
          }
       }
+      for (int[] line : STREET) {
+         for (int y = 0; y < 3; y++) {
+            c.set(line[0] * 31, y, line[1], y == 0 ? Blocks.STRIPPED_SPRUCE_LOG : Blocks.SPRUCE_FENCE);
+         }
+      }
       for (int[] one : CLIFF) {
          int s = one[0], z = one[1], y = one[2], half = one[3], f = front(one);
          home(c, s, f, y, z, half, 4, Math.abs(z * 7 + y), false);
@@ -459,10 +464,13 @@ final class GateC5Town {
    }
 
    /** The two ends of the children's telephone, by arrangement. */
-   static final double[][][] TINS = {{{11.5, 0, 24.5}, {39.5, 0, 12.5}}, {{11.5, 0, 24.5}, {-6.5, 0, 44.5}}};
+   static final double[][][] TINS = {{{11, 0, 24}, {39, 0, 12}}, {{11, 0, 24}, {-7, 0, 44}}};
 
    /** Where washing hangs in the court: the posts of each line. */
    static final int[][] LINES = {{-12, 11, 3, 12}, {-11, 16, 1, 15}, {-4, 21, 11, 20}};
+
+   /** And over the two streets: the side, and where along it. */
+   static final int[][] STREET = {{-1, 9}, {-1, 1}, {-1, -10}, {-1, -16}, {1, 12}, {1, 22}, {1, 30}};
 
    /** One of the two huts on the court: a room of blocks with a roof of tiles. */
    private static void hut(FloorCanvas c, int x0, int z0, int x1, int z1, int seed, Direction door) {

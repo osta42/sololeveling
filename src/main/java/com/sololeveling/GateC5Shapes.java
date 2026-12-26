@@ -351,8 +351,8 @@ public final class GateC5Shapes extends GateC5Bodies {
 
    private void awning(double x, double y, double z, int s, int half, int seed) {
       Mat cloth = seed % 4 == 0 ? MARI : seed % 4 == 1 ? CORAL : seed % 4 == 2 ? SKYC : MARI;
-      for (int q = -half; q < half; q++) {
-         bar(v(x, y, z + q + .5), v(x - s * 1.9, y - .75, z + q + .5), v(0, 0, 1), .98, .07, (q + 20) % 2 == 0 ? LINENW : cloth);
+      for (int q = -half; q <= half; q++) {
+         bar(v(x, y, z + q), v(x - s * 1.9, y - .75, z + q), v(0, 0, 1), .98, .07, (q + 20) % 2 == 0 ? LINENW : cloth);
       }
    }
 
@@ -374,11 +374,11 @@ public final class GateC5Shapes extends GateC5Bodies {
       for (int s = -1; s <= 1; s += 2) {
          int[] all = s < 0 ? GateC5Town.WEST : GateC5Town.EAST;
          for (int i = 0; i < all.length; i++) {
-            awning(s * 41.5 + .5, 9.4, all[i] + .5, s, 3, i + 1);
+            awning(s * 40.5, 9.4, all[i], s, 3, i + 1);
          }
       }
       for (int[] one : GateC5Town.CLIFF) {
-         awning(one[0] * (GateC5Town.front(one) - .4) + .5, one[2] + 3.6, one[1] + .5, one[0], one[3], Math.abs(one[1]));
+         awning(one[0] * (GateC5Town.front(one) - .5), one[2] + 3.6, one[1], one[0], one[3], Math.abs(one[1]));
       }
       homes();
       far();
@@ -485,7 +485,12 @@ public final class GateC5Shapes extends GateC5Bodies {
       for (int i = 0; i < GateC5Town.LINES.length; i++) {
          int[] l = GateC5Town.LINES[i];
          bone("c" + i, "root", v((l[0] + l[2]) / 2.0, 2.9, (l[1] + l[3]) / 2.0));
-         washline(v(l[0] + .5, 2.9, l[1] + .5), v(l[2] + .5, 2.9, l[3] + .5), .25, 9, 20 + i);
+         washline(v(l[0], 2.9, l[1]), v(l[2], 2.9, l[3]), .25, 9, 20 + i);
+      }
+      for (int i = 0; i < GateC5Town.STREET.length; i++) {
+         int s = GateC5Town.STREET[i][0], z = GateC5Town.STREET[i][1];
+         bone("d" + i, "root", v(s * 35, 3.6, z));
+         washline(v(s * 31, 2.9, z), v(s * 39, 4.3, z), .2, 6, 40 + i);
       }
       bone("root", "", null);
    }
