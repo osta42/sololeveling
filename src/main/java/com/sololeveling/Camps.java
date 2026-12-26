@@ -457,7 +457,11 @@ public final class Camps {
       if (!inside(player, site) || secured(level, site) || FIGHTS.containsKey(site.index)) {
          return;
       }
-      Party.readyCheck(player, Party.CAMP, site.index, 0, () -> begin(level, site, player));
+      // a member of a party asks its leader first (owner, 2026-12-26)
+      Party.approve(player, Party.CAMP, landLevel(site), site.name,
+         () -> player.isAlive() && inside(player, site) && !secured(level, site) && !FIGHTS.containsKey(site.index),
+         by -> Party.readyCheck(player, by == null ? null : by.getUUID(), Party.CAMP, site.index, 0, () -> begin(level, site, player), () -> {
+         }));
    }
 
    /** Raises the elite and its garrison and starts the fight. False if the camp is secured or already being fought. */

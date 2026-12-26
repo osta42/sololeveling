@@ -77,6 +77,9 @@ public final class Milestones {
       new Milestone("skill_10", p -> java.util.Arrays.stream(Skills.Skill.values()).anyMatch(s -> Skills.level(d(p), s) >= Skills.MAX_LEVEL)),
       new Milestone("boss_skill", p -> java.util.Arrays.stream(Skills.Skill.values()).anyMatch(s -> s.source == Skills.Source.BOSS && Skills.unlocked(d(p), s))),
       trade(Work.Trade.MINING), trade(Work.Trade.LOGGING), trade(Work.Trade.FARMING), trade(Work.Trade.FISHING), trade(Work.Trade.COOKING), trade(Work.Trade.SMITHING), trade(Work.Trade.TAMING),
+      // magic under Silent Gear (docs/MAGIC.md): a job rune in hand or in a piece, a spell learned from a scroll
+      new Milestone("job_rune", OldGear::hasJobRune),
+      new Milestone("spell_learned", OldGear::hasLearnedSpell),
       new Milestone("graded_material", p -> d(p).num("grade.got") > 0),
       new Milestone("refined", p -> d(p).num("refinery.used") > 0),
       camps(3), camps(10), camps(20),

@@ -626,14 +626,21 @@ public final class SealedGates {
          return;
       }
       Party.prompt(player, PROMPT_GATE, Party.GATE, site.id, packInfo(site), ENTRANCE_TICKS, site.roll.environment().key, (who, yes) -> {
-         if (Boolean.TRUE.equals(yes) && who != null) {
-            open(who, site);
+         if (Boolean.TRUE.equals(yes) && who != null && !site.busy) {
+            // a member asks the party's leader first; a refused request leaves the gate as it was
+            Party.approve(who, Party.GATE, site.rank.ordinal(), "", () -> site.state == OPEN && !site.busy && inRun(who.getUUID()) == null && who.isAlive(),
+               by -> open(who, site, by == null ? null : by.getUUID()));
          }
       });
    }
 
    /** The finder said yes: the gate is built while the party is asked; then those who accept go in. */
    public static boolean open(ServerPlayer finder, Site site) {
+      return open(finder, site, null);
+   }
+
+   /** As above; {@code agreed} is the leader who approved it: they count as ready. */
+   private static boolean open(ServerPlayer finder, Site site, UUID agreed) {
       MinecraftServer server = finder.getServer();
       ServerLevel space = GateSpace.level(server);
       if (site.state != OPEN || site.busy || inRun(finder.getUUID()) != null || space == null || GateRecord.banned(Sys.data(finder), site.rank)) {
@@ -660,6 +667,7 @@ public final class SealedGates {
             if (Party.inCrown(member.level(), member.getX(), member.getZ()) != Party.inCrown(finder.level(), finder.getX(), finder.getZ())) {
                continue;
             }
+            track(member);
             run.asked.add(member.getUUID());
          }
       }
@@ -668,7 +676,10 @@ public final class SealedGates {
       String who = finder.getGameProfile().getName();
       for (UUID id : run.asked) {
          ServerPlayer member = online(server, id);
-         if (member != null) {
+         if (member != null && id.equals(agreed)) {
+            track(member);
+            run.answers.put(id, true);
+         } else if (member != null) {
             track(member);
             Party.prompt(member, Party.PROMPT_READY, Party.GATE, 0, site.rank.ordinal(), Party.READY_TICKS, who, (p, yes) -> {
                if (RUNS.contains(run) && run.state == OPENING) {
@@ -1596,6 +1607,14 @@ public final class SealedGates {
    // ---------------------------------------------------------------- tests and the command
 
    /** Runs one gate's next steps now (tests): finishes the build, then this many ticks. */
+   /** Closes the player's run without a result and leaves the gate open (tests). */
+   static void endNow(ServerPlayer player) {
+      Run run = inRun(player.getUUID());
+      if (run != null) {
+         end(run, false);
+      }
+   }
+
    static void stepNow(ServerPlayer player, int ticks) {
       for (Run run : List.copyOf(RUNS)) {
          if (run.finder.equals(player.getUUID()) || run.hunters.containsKey(player.getUUID())) {

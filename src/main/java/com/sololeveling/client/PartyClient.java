@@ -59,6 +59,9 @@ final class PartyClient {
          }
          return;
       }
+      if (next.kind() == Party.PROMPT_WAIT && asked() != null && prompt.kind() != Party.PROMPT_WAIT) {
+         return; // a question that needs this hunter's own answer comes first
+      }
       prompt = next;
       promptAt = System.currentTimeMillis();
       promptUntil = promptAt + next.ticks() * 50L;
@@ -82,7 +85,7 @@ final class PartyClient {
    /** Answers the question on screen. Returns false when there is none. */
    static boolean answer(boolean yes) {
       Net.Prompt open = asked();
-      if (open == null) {
+      if (open == null || open.kind() == Party.PROMPT_WAIT) {
          return false;
       }
       PacketDistributor.sendToServer(new Net.Action(Actions.PROMPT_ANSWER, open.id(), yes ? 1 : 0));
@@ -207,7 +210,12 @@ final class PartyClient {
       Font font = mc.font;
       long now = System.currentTimeMillis();
       boolean summon = open.kind() == Party.PROMPT_SUMMON;
-      boolean floor = open.kind() == Party.PROMPT_FLOOR;
+      if (open.kind() == Party.PROMPT_APPROVE || open.kind() == Party.PROMPT_JOIN) {
+         approve(g, mc.font, open);
+         return;
+      }
+      boolean wait = open.kind() == Party.PROMPT_WAIT;
+      boolean floor = open.kind() == Party.PROMPT_FLOOR || wait;
       int color = summon || floor ? Ui.GOLD : Ui.CYAN;
       // slides in from the edge
       float in = Math.clamp((now - promptAt) / 180.0F, 0.0F, 1.0F);
@@ -228,10 +236,53 @@ final class PartyClient {
       float left = Math.clamp((promptUntil - now) / (float)Math.max(1L, promptUntil - promptAt), 0.0F, 1.0F);
       g.fill(x + 9, y + 31, x + w - 8, y + 32, 0xFF12304A);
       g.fill(x + 9, y + 31, x + 9 + Math.round((w - 17) * left), y + 32, color);
+      if (wait) {
+         // nothing to press: who is being asked
+         leaderMark(g, x + 9, y + 40);
+         Component line = Component.translatable("prompt.solo_leveling.floor.wait", font.plainSubstrByWidth(open.who(), w - 26 - font.width(Component.translatable("prompt.solo_leveling.floor.wait", ""))));
+         Ui.text(g, font, line, x + 18, y + 40, Ui.TEXT);
+         return;
+      }
       int kx = keycap(g, font, x + 9, y + 38, SoloLevelingClient.ACCEPT.getTranslatedKeyMessage(),
          Component.translatable(floor ? "prompt.solo_leveling.floor.yes" : summon ? "prompt.solo_leveling.go" : "prompt.solo_leveling.yes"), GREEN);
       keycap(g, font, kx + 12, y + 38, SoloLevelingClient.DECLINE.getTranslatedKeyMessage(),
          Component.translatable(floor ? "prompt.solo_leveling.floor.no" : summon ? "prompt.solo_leveling.stay" : "prompt.solo_leveling.no"), RED);
+   }
+
+   /** Someone asks this hunter, who leads the party, to start something or to be let in: who, what and its rank, yes or no. */
+   private static void approve(GuiGraphics g, Font font, Net.Prompt open) {
+      long now = System.currentTimeMillis();
+      float in = Math.clamp((now - promptAt) / 180.0F, 0.0F, 1.0F);
+      in = 1.0F - (1.0F - in) * (1.0F - in);
+      String[] parts = open.who().split("\n", 2);
+      boolean join = open.kind() == Party.PROMPT_JOIN;
+      String key = join ? "join" : open.purpose() == Party.RAID ? "raid" : open.purpose() == Party.CAMP ? "camp" : open.purpose() == Party.FLOOR ? "floor" : "gate";
+      Component question = Component.translatable("prompt.solo_leveling.approve." + key, parts[0]);
+      String id = parts.length > 1 ? parts[1] : "";
+      Rank rank = rank(join ? open.b() : open.a());
+      int tint = key.equals("camp") || key.equals("floor") ? Ui.CYAN : rank.color;
+      Component what = switch (key) {
+         case "join" -> Component.translatable("prompt.solo_leveling.approve.hunter", open.a(), rank.name());
+         case "raid" -> Component.translatable("prompt.solo_leveling.approve.what", com.sololeveling.Raids.title(id), rank.name());
+         case "camp" -> Component.translatable("prompt.solo_leveling.approve.land", com.sololeveling.Camps.title(id), open.a());
+         case "floor" -> Component.translatable("prompt.solo_leveling.approve.next", open.a());
+         default -> Component.translatable("prompt.solo_leveling.approve.rank", rank.name());
+      };
+      int h = PROMPT_H + 11, w = Math.max(PROMPT_W, Math.max(font.width(question), font.width(what)) + 18);
+      int x = g.guiWidth() - Math.round((w + 8) * in), y = g.guiHeight() / 2 - PROMPT_H - 16;
+      Ui.panel(g, x, y, w, h);
+      g.fill(x, y, x + 2, y + h, Ui.GOLD);
+      leaderMark(g, x + 9, y + 6);
+      Ui.text(g, font, Component.translatable("prompt.solo_leveling.approve"), x + 18, y + 6, Ui.GOLD);
+      long seconds = Math.max(0L, (promptUntil - now + 999L) / 1000L);
+      Ui.textRight(g, font, Component.translatable("prompt.solo_leveling.seconds", seconds), x + w - 8, y + 6, seconds <= 5L ? RED : Ui.DIM);
+      Ui.text(g, font, question, x + 9, y + 19, Ui.TEXT);
+      Ui.text(g, font, what, x + 9, y + 30, tint);
+      float left = Math.clamp((promptUntil - now) / (float)Math.max(1L, promptUntil - promptAt), 0.0F, 1.0F);
+      g.fill(x + 9, y + 42, x + w - 8, y + 43, 0xFF12304A);
+      g.fill(x + 9, y + 42, x + 9 + Math.round((w - 17) * left), y + 43, Ui.GOLD);
+      int kx = keycap(g, font, x + 9, y + 49, SoloLevelingClient.ACCEPT.getTranslatedKeyMessage(), Component.translatable("prompt.solo_leveling.approve.yes"), GREEN);
+      keycap(g, font, kx + 12, y + 49, SoloLevelingClient.DECLINE.getTranslatedKeyMessage(), Component.translatable("prompt.solo_leveling.approve.no"), RED);
    }
 
    /** A key's name in a small framed cap with what it does after it. Returns where the next one may start. */

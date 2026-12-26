@@ -57,6 +57,7 @@ public class SoloLeveling {
       });
       container.registerConfig(net.neoforged.fml.config.ModConfig.Type.SERVER, Realms.SPEC);
       container.registerConfig(net.neoforged.fml.config.ModConfig.Type.COMMON, MobRules.SPEC, "solo_leveling-mobs.toml");
+      container.registerConfig(net.neoforged.fml.config.ModConfig.Type.COMMON, OldGear.SPEC, "solo_leveling-old-gear.toml");
       NeoForge.EVENT_BUS.register(Realms.class);
       ATTACHMENTS.register(modBus);
       Deep.init(modBus);
@@ -108,6 +109,7 @@ public class SoloLeveling {
       NeoForge.EVENT_BUS.register(Bosses.class);
       NeoForge.EVENT_BUS.register(Camps.class);
       NeoForge.EVENT_BUS.register(Wards.class);
+      NeoForge.EVENT_BUS.register(OldGear.class);
       Mobs.init();
       Ores.init();
       Hunts.init();
@@ -117,6 +119,7 @@ public class SoloLeveling {
       ModItems.ITEMS.register(modBus);
       SystemLoot.init(modBus);
       Retired.init(modBus);
+      OldGear.init(modBus);
       modBus.addListener(ModItems::creativeTab);
       NeoForge.EVENT_BUS.addListener(RegisterCommandsEvent.class, SoloLeveling::commands);
       NeoForge.EVENT_BUS.addListener(RegisterCommandsEvent.class, Party::commands);

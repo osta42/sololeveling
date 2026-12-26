@@ -48,6 +48,12 @@ public final class Actions {
    public static final int CAMP_RESPAWN = 41;
    /** Swap the skill keys to the other set of four. (60: kept clear of numbers other branches may take.) */
    public static final int SKILL_SET = 60;
+   /** a = the floor the chooser of a party's floor menu has picked out: the others see it. */
+   public static final int SPIRE_LOOK = 61;
+   /** The hunter closed the party's floor menu. */
+   public static final int SPIRE_CLOSE = 62;
+   /** The party's floor menu did not open: the hunter has another screen open. */
+   public static final int SPIRE_BUSY = 63;
 
    private Actions() {
    }
@@ -76,9 +82,12 @@ public final class Actions {
          case AIR_STEP -> Combat.airStep(player, a);
          case PLUNGE -> Combat.plunge(player);
          case SPIRE_ENTER -> Floors.enter(player, a);
+         case SPIRE_LOOK -> FloorMenu.looking(player, a);
+         case SPIRE_CLOSE -> FloorMenu.closed(player);
+         case SPIRE_BUSY -> FloorMenu.busy(player);
          case PARTY_LOOK -> Party.send(player);
          case PARTY_CREATE -> party(player, Party.create(player));
-         case PARTY_JOIN -> party(player, Party.join(player, Party.byId(a)));
+         case PARTY_JOIN -> party(player, Party.request(player, Party.byId(a)));
          case PARTY_LEAVE -> party(player, Party.leave(player));
          case PARTY_KICK -> {
             Party.Group group = Party.of(player);

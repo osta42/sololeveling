@@ -55,7 +55,10 @@ public final class MobTrial {
    private static final org.slf4j.Logger LOG = com.mojang.logging.LogUtils.getLogger();
    private static final boolean BOSSES_ONLY = System.getProperty("hollowcrown.shots.views", "").contains("bosses");
    private static final boolean NUMBERS_ONLY = BOSSES_ONLY || System.getProperty("hollowcrown.shots.views", "").contains("numbers");
-   private static final int Y = 220, EACH = 400;
+   /** "creatures120": only the creatures, from the 121st on. */
+   private static final int FROM = from(System.getProperty("hollowcrown.shots.views", ""));
+   /** A fight: at least LEAST ticks, over once both have shown a move, at EACH if at least one has, at LONG in any case. */
+   private static final int Y = 220, LEAST = 160, EACH = 400, LONG = 700;
    private static int step = -1, t, failures, index;
    private static BlockPos ground;
    private static LivingEntity watched;
@@ -68,7 +71,13 @@ public final class MobTrial {
    private static final List<Mob> PAIR = new ArrayList<>();
    private static int acts, blows, below, y0;
    private static float hurt;
-   private static boolean was0, was1, gravity, physics, unseen;
+   private static boolean was0, was1, did0, did1, gravity, physics, unseen;
+   private static int over;
+
+   private static int from(String views) {
+      java.util.regex.Matcher m = java.util.regex.Pattern.compile("creatures(\\d+)").matcher(views);
+      return m.find() ? Integer.parseInt(m.group(1)) : -1;
+   }
 
    private static void log(String s, Object... a) {
       LOG.info("[mob trial] " + String.format(Locale.ROOT, s, a));
@@ -160,13 +169,13 @@ public final class MobTrial {
          if (t < 40) {
             return;
          }
-         if (!BOSSES_ONLY) {
+         if (!BOSSES_ONLY && FROM < 0) {
             health(level);
             golems(level);
             bows(level);
          }
          level.getServer().tickRateManager().setTickRate(60);
-         step = 1;
+         step = FROM < 0 ? 1 : 2;
          t = 0;
          return;
       }
@@ -179,18 +188,33 @@ public final class MobTrial {
       }
       if (step == 2) {
          for (EntityType<?> type : BuiltInRegistries.ENTITY_TYPE) {
-            if (type.create(level) instanceof Mob mob && MobJobs.of(mob) != null) {
-               TODO.add(BuiltInRegistries.ENTITY_TYPE.getKey(type));
+            try {
+               if (type.create(level) instanceof Mob mob && MobJobs.of(mob) != null) {
+                  TODO.add(BuiltInRegistries.ENTITY_TYPE.getKey(type));
+               }
+            } catch (RuntimeException e) {
+               // some mods' thrown weapons cannot be made on their own: no creature
+               log("not made: %s", BuiltInRegistries.ENTITY_TYPE.getKey(type));
             }
          }
-         log("creatures with a job in this pack: %d", TODO.size());
-         level.getServer().tickRateManager().setTickRate(60);
+         index = Math.max(0, FROM);
+         log("creatures with a job in this pack: %d, starting at %d", TODO.size(), index);
+         level.getServer().tickRateManager().setTickRate(150);
          step = 3;
          t = 0;
          return;
       }
       if (step == 3) {
-         jobs(player, level);
+         try {
+            jobs(player, level);
+         } catch (RuntimeException e) {
+            LOG.error("[mob trial] " + TODO.get(index), e);
+            check(false, "%s broke: left out", TODO.get(index));
+            sweep(level, player);
+            PAIR.clear();
+            index++;
+            t = 0;
+         }
          return;
       }
       finish();
@@ -281,7 +305,10 @@ public final class MobTrial {
       ItemStack sky = bow(level);
       check(!sky.isEmpty(), "the pack crafts a Skyforged bow: %s", sky);
       var power = level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.POWER);
-      double full = 0;
+      // two of the pack's mods replace Power: which one is loaded (owner's pack, 2026-12-26)
+      log("Power as loaded: %s", net.minecraft.world.item.enchantment.Enchantment.DIRECT_CODEC.encodeStart(level.registryAccess().createSerializationContext(com.mojang.serialization.JsonOps.INSTANCE), power.value())
+         .result().map(json -> String.valueOf(json.getAsJsonObject().get("effects"))).orElse("could not be read"));
+      double full = 0, plain = 0, gain = 0, quickPlain = 0;
       for (int turn = 0; turn < 7; turn++) {
          ItemStack held = turn == 4 || turn == 5 ? new ItemStack(Items.BOW) : sky.copy();
          boolean strong = turn != 0 && turn != 2 && turn != 4;
@@ -294,12 +321,16 @@ public final class MobTrial {
          String what = (turn == 4 || turn == 5 ? "plain bow" : "Skyforged bow") + (strong ? ", Power 10" : ", no Power") + (quick ? ", quick shot" : ", full draw") + (turn == 6 ? ", mastery 10" : "");
          log("%s: %.0f to %.0f, average %.0f (arrow speed %.1f, draw attribute %.0f)", what, r[0], r[2], r[1], r[3], r[4]);
          if (turn == 0) {
-            full = r[1];
+            full = plain = r[1];
+         } else if (turn == 2) {
+            quickPlain = r[1];
          } else if (turn == 1) {
+            gain = r[1] / plain;
             check(r[1] > full * 1.08, "Power counts on a full draw: average %.0f, without it %.0f", r[1], full);
             check(r[1] >= 1000 && r[1] <= 2000, "the owner's setup does 1,000 to 2,000 a full draw on average: %.0f (%.0f to %.0f with crits)", r[1], r[0], r[2]);
             full = r[1];
          } else if (turn == 3) {
+            check(Math.abs(r[1] / quickPlain - gain) < 0.2, "Power 10 counts once on either shot: a full draw %.2f times, a quick shot %.2f times", gain, r[1] / quickPlain);
             check(r[1] < full, "a quick shot with Power 10 is weaker than a full draw: %.0f", r[1]);
          }
       }
@@ -313,7 +344,9 @@ public final class MobTrial {
       var damage = hunter.getAttribute(BuiltInRegistries.ATTRIBUTE.getHolder(ResourceLocation.parse("ranged_weapon:damage")).orElseThrow());
       damage.getModifiers().stream().filter(m -> !m.id().getNamespace().equals(SoloLeveling.MODID)).toList().forEach(m -> damage.removeModifier(m.id()));
       hunter.setItemInHand(InteractionHand.MAIN_HAND, bow);
-      hunter.getInventory().add(new ItemStack(Items.ARROW, 64));
+      for (int i = 0; i < 4; i++) {
+         hunter.getInventory().add(new ItemStack(Items.ARROW, 64));
+      }
       bow.forEachModifier(EquipmentSlot.MAINHAND, (attribute, modifier) -> {
          var instance = hunter.getAttribute(attribute);
          if (instance != null) {
@@ -377,6 +410,7 @@ public final class MobTrial {
          }
          boss = made;
          boss.setPos(ground.getX() + 0.5, Y + 1, ground.getZ() + 10.5);
+         tank(level, BOSSES[which].endsWith("leviathan"));
          level.addFreshEntity(boss);
          Mobs.setLevel(boss, 100);
          boss.setTarget(player);
@@ -405,10 +439,29 @@ public final class MobTrial {
          watched = null;
          boss.discard();
          sweep(level, player);
+         if (BOSSES[which].endsWith("leviathan")) {
+            tank(level, false);
+         }
          boss = null;
          which++;
       }
       return false;
+   }
+
+   /** The Leviathan cannot be hurt out of water: a closed tank round it, or the air back. */
+   private static void tank(ServerLevel level, boolean full) {
+      if (!full && !level.getBlockState(ground.offset(0, Y + 1 - ground.getY(), 10)).is(net.minecraft.world.level.block.Blocks.WATER)) {
+         return;
+      }
+      for (int x = -9; x <= 9; x++) {
+         for (int y = 1; y <= 12; y++) {
+            for (int z = 2; z <= 20; z++) {
+               boolean wall = Math.abs(x) == 9 || y == 12 || z == 2 || z == 20;
+               var state = !full ? net.minecraft.world.level.block.Blocks.AIR : wall ? net.minecraft.world.level.block.Blocks.BARRIER : net.minecraft.world.level.block.Blocks.WATER;
+               level.setBlock(new BlockPos(ground.getX() + x, Y + y, ground.getZ() + z), state.defaultBlockState(), 18);
+            }
+         }
+      }
    }
 
    private static void hold(ServerPlayer player, ServerLevel level) {
@@ -453,14 +506,15 @@ public final class MobTrial {
          unseen = PAIR.get(0).isInvisible();
          acts = blows = below = 0;
          hurt = 0;
-         was0 = was1 = false;
+         was0 = was1 = did0 = did1 = false;
+         over = 0;
          t = 0;
          return;
       }
       hold(player, level);
       Mob a = PAIR.get(0), b = PAIR.get(1);
       for (Mob mob : PAIR) {
-         if (mob.isAlive() && t % 10 == 0 && t < EACH && mob.getTarget() != player) {
+         if (mob.isAlive() && t % 10 == 0 && over == 0 && mob.getTarget() != player) {
             mob.setTarget(player);
          }
          if (mob.isAlive() && mob.getY() < Y - 8) {
@@ -471,12 +525,15 @@ public final class MobTrial {
       acts += (n0 && !was0 ? 1 : 0) + (n1 && !was1 ? 1 : 0);
       was0 = n0;
       was1 = n1;
-      if (t == EACH) {
+      did0 |= n0;
+      did1 |= n1;
+      if (over == 0 && (t >= LONG || t >= EACH && acts > 0 || t >= LEAST && did0 && did1 && !n0 && !n1 || !a.isAlive() && !b.isAlive())) {
+         over = t;
          // the fight is over: whatever goes on ends, and it must be itself again
          a.setTarget(null);
          b.setTarget(null);
       }
-      if (t >= EACH + 30) {
+      if (over > 0 && t >= over + 30) {
          ResourceLocation id = TODO.get(index);
          MobJobs.Kind kind = MobJobs.of(a);
          int[] sum = KINDS.computeIfAbsent(kind.name().toLowerCase(Locale.ROOT), k -> new int[2]);
@@ -489,7 +546,7 @@ public final class MobTrial {
                   + (mob.isInWall() ? " in a block" : "");
             }
          }
-         log("%s %s: %d moves, %d blows, %.0f damage%s%s%s", kind.name().toLowerCase(Locale.ROOT), id, acts, blows, hurt, a.isAlive() || b.isAlive() ? "" : ", both gone", below > 0 ? ", fell off" : "", odd.isEmpty() ? "" : ", LEFT:" + odd);
+         log("%d %s %s: %d moves, %d blows, %.0f damage%s%s%s", index, kind.name().toLowerCase(Locale.ROOT), id, acts, blows, hurt, a.isAlive() || b.isAlive() ? "" : ", both gone", below > 0 ? ", fell off" : "", odd.isEmpty() ? "" : ", LEFT:" + odd);
          sweep(level, player);
          player.removeAllEffects();
          PAIR.clear();

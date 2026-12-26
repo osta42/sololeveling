@@ -38,6 +38,11 @@ public final class Ride {
    public static final int SLIDE = 16;
    private static int state = IDLE, floor, left;
    private static List<ServerPlayer> riders = new ArrayList<>();
+   /** The party that agreed to this ride: all of them go, wherever they have got to when the gate shuts. */
+   private static List<ServerPlayer> agreed = new ArrayList<>();
+   private static Party.Group group;
+   /** Whether the world has a lift. The self-test, whose tower has none, sets its own. */
+   static java.util.function.Predicate<ServerLevel> lift = Spire::car;
 
    private Ride() {
    }
@@ -60,6 +65,43 @@ public final class Ride {
    /** Whether the car stands still and may be called. */
    static boolean free() {
       return state == IDLE;
+   }
+
+   /** Each rider's own place in a car, so that they don't push each other: a square round its middle. */
+   private static double[] place(int i) {
+      return new double[] {(i % 2 == 0 ? -0.6 : 0.6) * (1 + i / 4), (i / 2 % 2 == 0 ? -0.6 : 0.6)};
+   }
+
+   /** Puts a hunter into the basement's car, each in their own place. */
+   static void seat(ServerLevel overworld, ServerPlayer player, int i) {
+      double[] at = place(i);
+      player.stopRiding();
+      Floors.move(player, overworld, 0.5 + at[0], y(overworld), 1.5 + at[1], 180.0F);
+   }
+
+   /** Still able to go down: in the game, alive, not watching, not on a floor or in a gate. */
+   private static boolean able(ServerPlayer player) {
+      return !player.hasDisconnected() && Floors.floor(player) == 0 && Floors.canCome(player);
+   }
+
+   /** Brings back whoever of the party has got out of the car. */
+   private static void gather(ServerLevel overworld) {
+      for (int i = 0; i < agreed.size(); i++) {
+         ServerPlayer player = agreed.get(i);
+         if (able(player) && !aboard(player)) {
+            seat(overworld, player, i);
+         }
+      }
+   }
+
+   /** As {@link #call(MinecraftServer, ServerPlayer, int)} for a party that is ready: every one of {@code party} goes. */
+   static boolean call(MinecraftServer server, ServerPlayer asker, int to, List<ServerPlayer> party) {
+      if (!call(server, asker, to)) {
+         return false;
+      }
+      agreed = new ArrayList<>(party);
+      group = Party.of(asker);
+      return true;
    }
 
    /** Rings the bell for a floor. False if the car is already on its way. */
@@ -106,6 +148,8 @@ public final class Ride {
 
    private static void stop(ServerLevel overworld) {
       riders = new ArrayList<>();
+      agreed = new ArrayList<>();
+      group = null;
       state = OPENING;
       left = SLIDE;
       gate(overworld, false);
@@ -129,7 +173,7 @@ public final class Ride {
 
    /** The car stands where hunters come onto a floor, if the world has a lift. Its gate slides open. */
    static void stand(ServerLevel level, int floor, BlockPos at) {
-      if (!Spire.car(level.getServer().overworld())) {
+      if (!lift.test(level.getServer().overworld())) {
          return;
       }
       HallProp car = HallProp.near(level, HallProp.CAR, at, 4.0);
@@ -142,18 +186,18 @@ public final class Ride {
    }
 
    static boolean waits(ServerLevel level, int floor) {
-      return Spire.car(level.getServer().overworld());
+      return lift.test(level.getServer().overworld());
    }
 
-   /** One hunter's ride in a floor's car: up to the basement (0), or on to a deeper floor. */
+   /** One ride in a floor's car, up to the basement (0) or on to a deeper floor. Whoever rides together arrives in the same tick. */
    private static final class Trip {
-      final ServerPlayer player;
+      final List<ServerPlayer> players;
       final int to;
       final BlockPos car;
       int left;
 
-      Trip(ServerPlayer player, int to, BlockPos car, int left) {
-         this.player = player;
+      Trip(List<ServerPlayer> players, int to, BlockPos car, int left) {
+         this.players = new ArrayList<>(players);
          this.to = to;
          this.car = car;
          this.left = left;
@@ -163,16 +207,18 @@ public final class Ride {
    private static final List<Trip> TRIPS = new ArrayList<>();
 
    static boolean travelling(ServerPlayer player) {
-      return TRIPS.stream().anyMatch(trip -> trip.player == player);
+      return TRIPS.stream().anyMatch(trip -> trip.players.contains(player));
    }
 
-   private static void send(ServerPlayer player, HallProp car, int to) {
+   private static void send(List<ServerPlayer> players, HallProp car, int to) {
       int ticks = to == 0 ? 110 : Floors.built(to) || Halls.of(to) == 0 ? AGAIN : 200;
       BlockPos at = car.blockPosition().north(2);
-      TRIPS.add(new Trip(player, to, at, ticks));
-      PacketDistributor.sendToPlayer(player, new Net.LiftRide(to == 0 ? 3 : 2, to == 0 ? Floors.floor(player) : to, ticks, Floors.cleared(player), at.below()));
-      player.level().playSound(null, at, SoundEvents.BELL_BLOCK, SoundSource.BLOCKS, 2.0F, 0.6F);
-      player.level().playSound(null, at, SoundEvents.IRON_DOOR_CLOSE, SoundSource.BLOCKS, 1.5F, 0.6F);
+      TRIPS.add(new Trip(players, to, at, ticks));
+      for (ServerPlayer player : players) {
+         PacketDistributor.sendToPlayer(player, new Net.LiftRide(to == 0 ? 3 : 2, to == 0 ? Floors.floor(player) : to, ticks, Floors.cleared(player), at.below()));
+      }
+      car.level().playSound(null, at, SoundEvents.BELL_BLOCK, SoundSource.BLOCKS, 2.0F, 0.6F);
+      car.level().playSound(null, at, SoundEvents.IRON_DOOR_CLOSE, SoundSource.BLOCKS, 1.5F, 0.6F);
    }
 
    /** The dial of the car on a floor: everyone standing in it goes back up. */
@@ -180,58 +226,88 @@ public final class Ride {
       if (Floors.floor(asker) == 0 || travelling(asker)) {
          return;
       }
-      for (net.minecraft.world.entity.player.Player other : asker.level().players()) {
-         if (other instanceof ServerPlayer player && Floors.floor(player) == Floors.floor(asker) && !player.isSpectator() && !travelling(player)
-            && (player == asker || player.distanceToSqr(car.getX(), car.getY(), car.getZ() - 2.4) < 3.4 * 3.4)) {
-            send(player, car, 0);
+      // the leader takes the party along; any other member goes up alone and moves nobody else of it
+      Party.Group party = Party.of(asker);
+      boolean leads = party == null || Party.head(party) == asker;
+      List<ServerPlayer> going = new ArrayList<>();
+      for (ServerPlayer player : Floors.hunters(Floors.floor(asker))) {
+         if (player.isAlive() && !player.isSpectator() && !travelling(player)
+            && (player == asker || (leads || Party.of(player) != party) && player.distanceToSqr(car.getX(), car.getY(), car.getZ() - 2.4) < 3.4 * 3.4)) {
+            going.add(player);
          }
+      }
+      if (!going.isEmpty()) {
+         send(going, car, 0);
       }
    }
 
-   /** On to the next floor in the car this one was reached by. False where there is none: the hunter is moved at once. */
-   static boolean deeper(ServerPlayer player, int to) {
-      if (to > Floors.FLOORS || player instanceof net.neoforged.neoforge.common.util.FakePlayer || !Spire.car(player.getServer().overworld())) {
+   /**
+    * On to the next floor in the car this one was reached by: all of {@code players} together. The car is looked for once,
+    * at the floor's way in and then near the riders. False where there is none: then all of them are moved at once.
+    */
+   static boolean deeper(List<ServerPlayer> players, int to, BlockPos entry) {
+      if (to > Floors.FLOORS || players.isEmpty() || !lift.test(players.getFirst().getServer().overworld())) {
          return false;
       }
-      HallProp car = null;
-      for (HallProp prop : player.serverLevel().getEntitiesOfClass(HallProp.class, player.getBoundingBox().inflate(120.0))) {
-         if (prop.kind() == HallProp.CAR && (car == null || prop.distanceToSqr(player) < car.distanceToSqr(player))) {
-            car = prop;
+      ServerLevel pocket = Pocket.level(players.getFirst().getServer()), level = pocket == null ? players.getFirst().serverLevel() : pocket;
+      HallProp car = entry == null ? null : HallProp.near(level, HallProp.CAR, entry, 8.0);
+      for (int i = 0; car == null && i < players.size(); i++) {
+         ServerPlayer player = players.get(i);
+         for (HallProp prop : level.getEntitiesOfClass(HallProp.class, player.getBoundingBox().inflate(120.0))) {
+            if (prop.kind() == HallProp.CAR && (car == null || prop.distanceToSqr(player) < car.distanceToSqr(player))) {
+               car = prop;
+            }
          }
       }
-      if (car == null || travelling(player)) {
-         return car != null;
+      if (car == null) {
+         return false;
       }
-      player.teleportTo(player.serverLevel(), car.getX(), car.getY(), car.getZ() - 1.8, 180.0F, 0.0F);
-      send(player, car, to);
+      for (int i = 0; i < players.size(); i++) {
+         ServerPlayer player = players.get(i);
+         TRIPS.forEach(trip -> trip.players.remove(player)); // somebody already on the way up comes along instead
+         player.stopRiding();
+         stay(level, player, car.blockPosition().north(2), i, 180.0F);
+      }
+      send(players, car, to);
       return true;
+   }
+
+   private static void stay(ServerLevel level, ServerPlayer player, BlockPos car, int i, float yaw) {
+      double[] at = place(i);
+      Floors.move(player, level, car.getX() + 0.5 + at[0], car.getY(), car.getZ() + 0.7 + at[1], yaw);
    }
 
    private static void trips(MinecraftServer server) {
       for (Trip trip : List.copyOf(TRIPS)) {
-         ServerPlayer player = trip.player;
-         if (player.hasDisconnected() || !player.isAlive() || Floors.floor(player) == 0) {
+         // whoever has left the game or the floor is no longer in it; the ride goes on for the rest
+         trip.players.removeIf(player -> player.hasDisconnected() || !player.isAlive() || Floors.floor(player) == 0);
+         if (trip.players.isEmpty()) {
             TRIPS.remove(trip);
             continue;
          }
          if (trip.to != 0) {
             lay(server, trip.to, trip.left);
          }
-         if (player.distanceToSqr(trip.car.getX() + 0.5, trip.car.getY(), trip.car.getZ() + 0.5) > 3.0 * 3.0) {
-            // the shaft is only drawn: nobody walks out into it
-            player.teleportTo(player.serverLevel(), trip.car.getX() + 0.5, trip.car.getY(), trip.car.getZ() + 1.4, player.getYRot(), player.getXRot());
+         for (int i = 0; i < trip.players.size(); i++) {
+            ServerPlayer player = trip.players.get(i);
+            if (player.distanceToSqr(trip.car.getX() + 0.5, trip.car.getY(), trip.car.getZ() + 0.5) > 3.0 * 3.0) {
+               // the shaft is only drawn: nobody walks out into it
+               stay(player.serverLevel(), player, trip.car, i, player.getYRot());
+            }
          }
          if (trip.left % 16 == 0) {
-            player.level().playSound(null, trip.car, SoundEvents.CHAIN_STEP, SoundSource.BLOCKS, 1.2F, 0.5F);
+            trip.players.getFirst().level().playSound(null, trip.car, SoundEvents.CHAIN_STEP, SoundSource.BLOCKS, 1.2F, 0.5F);
          }
          if (--trip.left > 0) {
             continue;
          }
          TRIPS.remove(trip);
-         if (trip.to == 0) {
-            Floors.eject(player, "hall");
-         } else {
-            Floors.onward(player, trip.to);
+         for (ServerPlayer player : List.copyOf(trip.players)) {
+            if (trip.to == 0) {
+               Floors.eject(player, "hall");
+            } else {
+               Floors.onward(player, trip.to);
+            }
          }
       }
    }
@@ -247,12 +323,16 @@ public final class Ride {
 
    @SubscribeEvent
    public static void onServerTick(ServerTickEvent.Post event) {
-      trips(event.getServer());
-      ServerLevel overworld = event.getServer().overworld();
+      tick(event.getServer());
+   }
+
+   static void tick(MinecraftServer server) {
+      trips(server);
+      ServerLevel overworld = server.overworld();
       if (state == IDLE) {
          // whoever comes near sees the great dial stand at the world's depth
-         if (event.getServer().getTickCount() % 100 == 0 && Spire.car(overworld)) {
-            tell(overworld, 0, Floors.cleared(event.getServer()), 0);
+         if (server.getTickCount() % 100 == 0 && Spire.car(overworld)) {
+            tell(overworld, 0, Floors.cleared(server), 0);
          }
          return;
       }
@@ -271,7 +351,14 @@ public final class Ride {
          if (left > 0) {
             return;
          }
+         // the party that said yes goes, also whoever has stepped out again; anyone else in the car rides along
+         gather(overworld);
          riders = inside(overworld);
+         for (ServerPlayer player : agreed) {
+            if (able(player) && !riders.contains(player)) {
+               riders.add(player);
+            }
+         }
          if (riders.isEmpty()) {
             stop(overworld);
             return;
@@ -279,11 +366,12 @@ public final class Ride {
          gate(overworld, true);
          sound(overworld, SoundEvents.IRON_DOOR_CLOSE, 1.5F, 0.6F);
          state = MOVING;
-         left = floor <= Floors.cleared(event.getServer()) ? AGAIN : FIRST;
+         left = floor <= Floors.cleared(server) ? AGAIN : FIRST;
          tell(overworld, 2, floor, left);
          return;
       }
-      lay(event.getServer(), floor, left);
+      gather(overworld);
+      lay(server, floor, left);
       if (left % 16 == 0 && left > 10) {
          sound(overworld, SoundEvents.CHAIN_STEP, 1.2F, 0.5F);
       }
@@ -297,10 +385,15 @@ public final class Ride {
          return;
       }
       sound(overworld, SoundEvents.BELL_BLOCK, 1.5F, 0.8F);
-      List<ServerPlayer> arrived = riders.stream().filter(Ride::aboard).toList();
+      List<ServerPlayer> arrived = riders.stream().filter(player -> aboard(player) || agreed.contains(player) && able(player)).toList();
       int to = floor;
       for (ServerPlayer player : arrived) {
          Floors.start(player, to);
+      }
+      for (ServerPlayer player : agreed) {
+         if (group != null && !arrived.contains(player)) {
+            Floors.leftBehind(group, player);
+         }
       }
       stop(overworld);
    }
@@ -310,6 +403,8 @@ public final class Ride {
    public static void onStarted(ServerStartedEvent event) {
       state = IDLE;
       riders = new ArrayList<>();
+      agreed = new ArrayList<>();
+      group = null;
       TRIPS.clear();
       if (Spire.car(event.getServer().overworld())) {
          gate(event.getServer().overworld(), false);

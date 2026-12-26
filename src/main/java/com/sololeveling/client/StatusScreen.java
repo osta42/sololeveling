@@ -1037,8 +1037,8 @@ public class StatusScreen extends Screen {
             Ui.text(g, this.font, Component.translatable("gui.solo_leveling.party.of", n.leader()), x + PAD + 7, ry + 3, n.open() != 0 ? Ui.TEXT : Ui.DIM);
             Ui.textRight(g, this.font, Component.translatable("gui.solo_leveling.party.size", n.size(), Party.MAX_SIZE), right - 116, ry + 3, Ui.TEXT);
             Ui.textRight(g, this.font, Component.translatable("hud.solo_leveling.hunt.distance", n.blocks()), right - 58, ry + 3, Ui.DIM);
-            this.chip(g, right - 48, ry + 1, 48, Component.translatable(n.open() != 0 ? "gui.solo_leveling.party.join" : "gui.solo_leveling.party.closed"), false,
-               n.open() != 0, Ui.CYAN, () -> this.action(Actions.PARTY_JOIN, n.id(), 0));
+            this.chip(g, right - 48, ry + 1, 48, Component.translatable(n.open() == 2 ? "gui.solo_leveling.party.asked" : n.open() != 0 ? "gui.solo_leveling.party.join" : "gui.solo_leveling.party.closed"), false,
+               n.open() == 1, Ui.CYAN, () -> this.action(Actions.PARTY_JOIN, n.id(), 0));
          }
          Ui.text(g, this.font, Component.translatable("gui.solo_leveling.party.hint", (int)Party.JOIN_RANGE), x + PAD, y + H - 31, Ui.FAINT);
          Ui.text(g, this.font, Component.translatable("gui.solo_leveling.party.hint2", Party.MAX_SIZE), x + PAD, y + H - 20, Ui.FAINT);
