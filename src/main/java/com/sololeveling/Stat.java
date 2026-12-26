@@ -29,7 +29,8 @@ public enum Stat {
       new Bonus("ranged_weapon:damage", 0.012, Operation.ADD_MULTIPLIED_BASE),
       new Bonus("ranged_weapon:haste", 0.0045, Operation.ADD_MULTIPLIED_BASE),
       new Bonus("ranged_weapon:velocity", 0.5, Operation.ADD_VALUE),
-      new Bonus("critical_strike:chance", 0.0025, Operation.ADD_MULTIPLIED_BASE)));
+      new Bonus("critical_strike:chance", 0.0025, Operation.ADD_MULTIPLIED_BASE),
+      new Bonus("critical_strike:damage", 0.0075, Operation.ADD_MULTIPLIED_BASE)));
 
    /** Where a stat is full. Past it a rank gives half as much (owner, 2026-12-24: "should we just uncap it like the anime does it"), and only damage, health and mana. */
    public static final int MAX_RANK = 100;

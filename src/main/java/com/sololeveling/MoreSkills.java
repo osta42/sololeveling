@@ -172,7 +172,7 @@ public final class MoreSkills {
    }
 
    public static float markBonus(int level) {
-      return 0.2F + 0.01F * level;
+      return 0.3F + 0.02F * level;
    }
 
    public static int bulwarkTicks(int level) {

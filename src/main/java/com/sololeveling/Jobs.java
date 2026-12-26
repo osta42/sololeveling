@@ -263,7 +263,8 @@ public final class Jobs {
    public static final float SPELL = 2.0F;
    /** On top of that for a Mage. */
    public static final float MAGE_SPELL = 1.75F;
-   public static final float RANGER_BOW = 1.5F;
+   /** A Skyforged bow with Power X and 100 Perception does 1,000 to 2,000 a full draw on a creature of the hunter's level (owner, 2026-12-26). */
+   public static final float RANGER_BOW = 3.0F;
    /** What a creature's blow at arm's length does to a Mage. */
    public static final float MAGE_CLOSE = 1.25F;
 

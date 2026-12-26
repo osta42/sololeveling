@@ -1114,6 +1114,12 @@ public final class SelfTest {
          && chilled.getEffect(slow).getAmplifier() >= 5 && chilled.getTicksFrozen() > 0);
 
       // ---- Ranger
+      // a Skyforged bow, Power X, 100 Perception: arrow 24, Power 5, speed 3.3, and 17.67 times that with the arrow's own damage divided by it
+      double pace = 53.0 / 3.0;
+      this.check("Power counts on a full draw, once, whatever the arrow's speed", Math.abs(Archery.blow((float)(24 * 3.3 * 1.35), 24, 29, 3.3, 1, true) - 29 * 3.3 * 1.35) < 0.01
+         && Math.abs(Archery.blow((float)(24 * 3.3 * 1.35), 24 / pace, 24 / pace + 5, 3.3 * pace, pace, true) - 29 * 3.3 * 1.35) < 0.01);
+      this.check("and once on a quick shot", Math.abs(Archery.blow((float)((24 / pace + 5) * 1.5 * pace), 24 / pace, 24 / pace + 5, 1.5 * pace, pace, false) - 29 * 1.5) < 0.01
+         && Archery.blow(10, 2, 2, 3, 1, true) == 10);
       Jobs.grant(player, Jobs.Job.RANGER);
       reset.get();
       var arrows = MoreSkills.fanfire(player, 1, false);

@@ -58,7 +58,14 @@ The owner: "Magic ... should be pretty strong, like pretty overpowered ... glass
 - **Styles:** a job deals 40% outside its own (`Jobs.OFF_STYLE`): Mage magic, Ranger bows and crossbows, the other three melee. Twin Tempest follows the blades. Holy spells are full for a Guardian too. No job: everything open.
 - **Magic:** spells of the spell mods do x2 for anyone, x1.75 more for a Mage. A Silent Gear staff's bolts now grow with Intelligence and the job, but get no x2: they fire fast and cost no stones.
 - **The Mage is frail:** 20% less health, and a creature's blow up close does 25% more.
-- **Ranger:** bows and crossbows +50% (was +15%).
+- **Ranger (owner, 2026-12-26: "i need to be doing around 1-2k per hit ... with skyforged bow with power ten and 100 of the stat"; 2.76.0, compiled only):** bows and crossbows x3 (`Jobs.RANGER_BOW`, was x1.5).
+  - **Worked out, not measured,** for that bow at level 100, all points spent, on a creature of level 100: arrow 4 x 6 (Perception) + 5 (Power X) = 29, x 3.3 speed x 3.88 level x 0.8 defence x 3 = 891, and the full draw's 1.1 to 1.6 on top: **980 to 1,430, about 1,200**. Bow mastery 10: 1,180 to 1,710. With the longest combo as well: 1,420 to 2,070. Before: 410 to 590. Quarry Mark and critical strikes come on top; the descent's bosses still lose 600 a second at most.
+  - **Power works again (`Archery`, every bow user):** Ranged Weapon API worked out a full draw without it, and on quick shots multiplied it by an arrow speed that Perception raises about 17 times. Now it counts once on every shot. Quick shots with Power are weaker for it.
+  - Arrows build the combo like blows (3% a step, one step a shot; a miss does not end it). Fanfire's arrows use the combo but do not build it.
+  - A full draw counts in full for posture (was half), but takes at most a fifth of a creature's posture (`Combat.ARROW_POSTURE`), any other arrow a tenth: a boss's posture is 600, so one arrow would have staggered it every other shot.
+  - Perception gives +0.75% critical damage a rank, as Strength does. Quarry Mark 30% + 2% x L (50% at 10).
+  - Fanfire on one creature with that bow: about 930 at level 1, 1,640 at level 10, every 8 s. Left as it is.
+  - Left as it is: 100 Perception makes arrows about 17 times as fast (+0.5 `ranged_weapon:velocity` a rank on a base of 3). It no longer changes damage. Owner's call.
 - **Job Change Rune** (owner, 2026-12-24: "We can make a job change rune"; 2.66.0): hold to absorb it, pick another job on the Job page and pass its usual trial (25 kills, 2 elites). The old job, its bonuses and skills stay until then, so nobody is ever without one; the rune is spent when absorbed. One comes from the Citadel's last chests, one from the first clear of descent floors 10 and 20, 10% from a hoard chest, or crafted: 4 Skill Runes, 4 Amethyst Shards, 1 Nether Star. The builder's picks.
 - **Mended:** Echo Edge and Severance counted level and stats twice, about three times what is written here; now a share is a share.
 
@@ -94,8 +101,8 @@ The owner: "Magic ... should be pretty strong, like pretty overpowered ... glass
 | Ruinous Blow | Berserker | job | 30 | 15 s | One blow at the creature in front: ATK x (1.5 + 0.1 x L) x (1 + share of your health missing), and 60% of its posture. |
 | Arcane Lance | Mage | job | 35 | 8 s | A lance of force 20 blocks ahead (stopped by blocks) through every creature on the line: 4.5 + 0.54 x INT + 0.9 x L + 0.8 x STAFF each (trimmed a tenth in the 2026-12-20 balance pass). |
 | Rimebind | Mage | job | 40 | 20 s | Creatures within 5 + 0.2 x L blocks are frozen in place (Slowness VII, Weakness II, frost) for 3 s + 0.25 s x L (bosses: half as long, Slowness III); 2 + 0.2 x INT + 0.3 x STAFF damage. |
-| Fanfire | Ranger | job | 25 | 8 s | A 40-degree fan of 5 arrows (6 at L4, 7 at L7, 8 at L10), 2 + 0.25 x L + 0.08 x Perception base damage each (Perception added in the 2026-12-20 balance pass). Real arrows, so the Ranger's +15% applies. They cannot be picked up. |
-| Quarry Mark | Ranger | job | 20 | 15 s | Mark the creature in sight (up to 32 blocks) for 15 s + 1 s x L: it glows, and takes 20% + 1% x L more from every hunter, the party included. |
+| Fanfire | Ranger | job | 25 | 8 s | A 40-degree fan of 5 arrows (6 at L4, 7 at L7, 8 at L10), 1 + 0.1 x L + 0.16 x BOW base damage each. Real arrows, so the Ranger's x3 applies. They cannot be picked up. |
+| Quarry Mark | Ranger | job | 20 | 15 s | Mark the creature in sight (up to 32 blocks) for 15 s + 1 s x L: it glows, and takes 30% + 2% x L more from every hunter, the party included. |
 | Bulwark Cry | Guardian | job | 30 | 25 s | Hostile creatures within 12 blocks turn on you. For 5 s + 0.25 s x L you take 40% less from creatures and cannot be knocked back. |
 | Aegis | Guardian | job | 40 | 30 s | You and every party member within 12 blocks get Absorption for 10 s + 0.5 s x L (4 health; 8 at L3, 12 at L6, 16 at L9); creatures within 4 blocks are pushed off. |
 

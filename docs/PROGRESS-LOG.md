@@ -2,6 +2,9 @@
 
 Newest entry first. One entry per clean-up or milestone: what was true on GitHub at that moment. The running state is in HANDOFF.md; this file is the history.
 
+## 2026-12-26: Ranger three times as strong, Power mended (into 2.76.0)
+Owner: "1-2k per hit" with a Skyforged bow, Power 10 and 100 Perception. Worked out at 980 to 1,430 a full draw, up to 2,070 with mastery and combo. Power did nothing on full draws in this pack (Ranged Weapon API) and far too much on quick ones; both mended. `docs/SKILLS.md`. Compiled only.
+
 ## 2026-12-26: the mob overhaul is whole (Solo Leveling 2.76.0)
 All 26 branches merged: floors 1 to 9 and 11 to 19, the Head Surgeon, the First Patient, the Citadel's creatures and the jobs for other mods' creatures. With it: twice the health for every hostile creature (owner: "double the health of EVERYTHING"; Saint's Dragons left out), golems and other guards with the land's level, and the last three blows above 1.6 brought down to it (floor 4 Hook, floor 6 Round, floor 9 Rail). Compiled only: no self-test, no game, not installed.
 

@@ -187,13 +187,21 @@ public final class Mastery {
       PlayerData data = Sys.data(player);
       boolean dual = melee && dualWielding(player);
       float multiplier = 1.0F + DAMAGE_PER_LEVEL * level(data, weapon);
-      if (melee) {
+      boolean shot = !melee && (weapon == Weapon.BOW || weapon == Weapon.CROSSBOW);
+      // the arrows of a Fanfire land together, so they use the combo but do not build it
+      boolean fan = shot && event.getSource().getDirectEntity() != null && event.getSource().getDirectEntity().getTags().contains(MoreSkills.FAN);
+      if (fan) {
+         multiplier *= 1.0F + DAMAGE_PER_COMBO * Math.max(0, combo(player) - 1);
+      } else if (melee || shot) {
          long now = player.level().getGameTime();
          long[] combo = COMBOS.computeIfAbsent(player.getUUID(), id -> new long[2]);
          if (now > combo[1]) {
             combo[0] = 0L;
          }
-         combo[0] = Math.min(comboCap(data, weapon), combo[0] + 1L);
+         // one step for a shot, however many it strikes at once
+         if (melee || combo[1] != now + COMBO_TICKS) {
+            combo[0] = Math.min(comboCap(data, weapon), combo[0] + 1L);
+         }
          combo[1] = now + COMBO_TICKS;
          multiplier *= 1.0F + DAMAGE_PER_COMBO * (combo[0] - 1L);
          if (combo[0] >= 2L) {

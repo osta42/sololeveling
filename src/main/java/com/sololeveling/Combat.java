@@ -111,6 +111,8 @@ public final class Combat {
 
    /** The last hit of a Better Combat combo is this much harder on posture. */
    public static final float FINISHER_POSTURE = 1.5F;
+   /** The most of a creature's posture one full draw takes (any other arrow half of it), so a strong bow does not keep a boss staggered. */
+   public static final float ARROW_POSTURE = 0.2F;
 
    public static boolean staggered(LivingEntity entity) {
       Posture posture = POSTURE.get(entity.getUUID());
@@ -185,12 +187,14 @@ public final class Combat {
       }
       if (event.getSource().getEntity() instanceof ServerPlayer player && event.getEntity() != player && event.getNewDamage() > 0.0F) {
          boolean melee = event.getSource().getDirectEntity() == player;
-         float factor = melee ? weaponFactor(Mastery.of(player.getMainHandItem())) : 0.5F;
+         float factor = melee ? weaponFactor(Mastery.of(player.getMainHandItem())) : Archery.fullDraw(event.getSource().getDirectEntity()) ? 1.0F : 0.5F;
+         float most = event.getSource().getDirectEntity() instanceof net.minecraft.world.entity.projectile.AbstractArrow
+            ? maxPosture(event.getEntity()) * ARROW_POSTURE * factor : Float.MAX_VALUE;
          if (melee && BetterCombatLink.finisher(player)) {
             factor *= FINISHER_POSTURE;
          }
          factor *= GearGrades.postureFactor(player);
-         addPosture(event.getEntity(), event.getNewDamage() * factor, player);
+         addPosture(event.getEntity(), Math.min(most, event.getNewDamage() * factor), player);
          if (melee && player.isShiftKeyDown() && player.onGround()) {
             launcher(player, event.getEntity());
          }

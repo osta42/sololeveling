@@ -4,6 +4,7 @@
   "package": "com.sololeveling.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
+    "AbstractArrowMixin",
     "AnvilMenuMixin",
     "BossCapMixin",
     "ChunkMapMixin",
