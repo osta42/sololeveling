@@ -397,6 +397,18 @@ public final class MobTrial {
       return new double[] {least, sum / Math.max(1, hits), most, speed, hunter.getAttributeValue(BuiltInRegistries.ATTRIBUTE.getHolder(ResourceLocation.parse("ranged_weapon:haste")).orElseThrow())};
    }
 
+   private static final Map<String, Integer> WHY = new java.util.TreeMap<>();
+   private static int slept;
+
+   /** What a creature of another mod says about itself. */
+   private static String says(Mob mob, String method) {
+      try {
+         return String.valueOf(mob.getClass().getMethod(method).invoke(mob));
+      } catch (ReflectiveOperationException e) {
+         return "-";
+      }
+   }
+
    private static final String[] BOSSES = {"solo_leveling:head_surgeon", "solo_leveling:first_patient", "cataclysm:ignis", "cataclysm:maledictus", "legendary_monsters:cloud_golem", "legendary_monsters:posessed_paladin",
       "cataclysm:ender_guardian", "cataclysm:netherite_monstrosity", "cataclysm:the_harbinger", "cataclysm:the_leviathan", "cataclysm:ancient_remnant", "cataclysm:scylla", "cataclysm:clawdian"};
    private static Mob boss;
@@ -425,6 +437,16 @@ public final class MobTrial {
       int age = t - from;
       hold(player, level);
       boss.setHealth(boss.getMaxHealth());
+      if (BOSSES[which].startsWith("legendary")) {
+         // these take no blow asleep, or from a hunter four blocks above or below them: wake them and stay at their feet
+         if (age % 40 == 5 || Math.abs(player.getY() - boss.getY()) > 2) {
+            player.teleportTo(level, boss.getX() + 3, boss.getY() + 0.1, boss.getZ(), 90, 0);
+         }
+         if (age < 1200 && says(boss, "isSleep").equals("true")) {
+            from = t - Math.min(age, 60);
+            slept++;
+         }
+      }
       if (BOSSES[which].endsWith("leviathan")) {
          // it breaks blocks and leaps: the tank is mended and it stays in the middle, or nothing can hurt it
          if (age % 10 == 0) {
@@ -443,7 +465,10 @@ public final class MobTrial {
       if (age > 60 && age % 5 == 0) {
          boss.invulnerableTime = 0;
          shielded += boss.isInvulnerable() || boss.isInvulnerableTo(level.damageSources().playerAttack(player)) ? 1 : 0;
-         refused += boss.hurt(level.damageSources().playerAttack(player), 12000.0F) ? 0 : 1;
+         if (!boss.hurt(level.damageSources().playerAttack(player), 12000.0F)) {
+            refused++;
+            WHY.merge("asleep " + says(boss, "isSleep") + ", state " + says(boss, "getAttackState") + ", hunter " + Math.round(player.getY() - boss.getY()) + " higher", 1, Integer::sum);
+         }
       }
       if (age >= 360) {
          // a boss's own guard and leaps may cost it less; never much more than the limit
@@ -453,6 +478,9 @@ public final class MobTrial {
          watched = null;
          boss.discard();
          log("   it stood at %.1f %.1f %.1f, in water %s, the arena's middle %s", boss.getX(), boss.getY(), boss.getZ(), boss.isInWater(), ground);
+         log("   it slept %d ticks; refused when: %s", slept, WHY);
+         slept = 0;
+         WHY.clear();
          sweep(level, player);
          if (BOSSES[which].endsWith("leviathan")) {
             tank(level, false);
