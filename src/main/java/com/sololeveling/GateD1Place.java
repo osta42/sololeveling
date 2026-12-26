@@ -88,7 +88,7 @@ final class GateD1Place {
 
    private GateD1Place(int arrangement) {
       this.arrangement = arrangement;
-      this.kilns.add(new Kiln(0, -37, 8, 36, Direction.SOUTH, true));
+      this.kilns.add(new Kiln(0, -39, 8, 36, Direction.SOUTH, true));
       if (arrangement == 0) {
          this.kilns.add(new Kiln(-17, -8, 5, 21, Direction.EAST, true));
          this.kilns.add(new Kiln(18, -20, 5, 22, Direction.WEST, true));
