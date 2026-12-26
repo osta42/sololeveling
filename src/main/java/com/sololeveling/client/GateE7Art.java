@@ -144,6 +144,9 @@ final class GateE7Art extends FloorArt {
       if (t > GateE7.when(12, -20)) {
          p.hide("runs");
       }
+      if (t > GateE7.when(17, -20)) {
+         p.hide("bottle");
+      }
       for (int i = 0; i < 4; i++) {
          p.hide((t > 6 + i * 5 ? "lp" : "lc") + i);
       }
@@ -160,6 +163,9 @@ final class GateE7Art extends FloorArt {
       } else {
          float k = ramp(t, 60, 90);
          p.size("sun", k, k, k);
+         // it moves over: the tower somebody only thought of is going to stand where it was drawn
+         float over = ramp(t, 78, 126);
+         p.move("suns", -40 * over, 5 * over, 0);
       }
       for (int i = 0; i < GateE7Shapes.CLOUDS; i++) {
          p.move("cloud" + i, 3 * sin(clock * 0.004F + i * 2), 0.8F * sin(clock * 0.011F + i), 0);
@@ -215,7 +221,7 @@ final class GateE7Art extends FloorArt {
             continue;
          }
          float a = 6.2832F * i / GateE7Shapes.WAVE, q = r + 0.25F * sin(i * 2.4F);
-         p.move("w" + i, q * sin(a), 0, q * Mth.cos(a)).turn("w" + i, 0, a * Mth.RAD_TO_DEG, 0).size("w" + i, 0.3F + 6.2832F * r / GateE7Shapes.WAVE, high * (1 + 0.14F * sin(since * 0.7F + i * 1.9F)), 1);
+         p.move("w" + i, q * sin(a), 0, q * Mth.cos(a)).turn("w" + i, 0, a * Mth.RAD_TO_DEG, 0).size("w" + i, 0.3F + 6.2832F * r / GateE7Shapes.WAVE, high * (1.45F + 0.2F * sin(since * 0.7F + i * 1.9F)), 1);
       }
       float film = Math.max(0.02F, r * (1 - ramp(since, 28, 66)));
       p.size("film", film, since > 66 ? 0.1F : 1, film);

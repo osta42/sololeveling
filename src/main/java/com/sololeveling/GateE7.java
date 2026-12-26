@@ -92,7 +92,7 @@ public final class GateE7 extends GatePlan {
 
    @Override
    protected void build(FloorCanvas canvas, int arrangement) {
-      GateE7Place.build(canvas, arrangement, Boolean.getBoolean("e7.colour"));
+      GateE7Place.build(canvas, arrangement, false);
    }
 
    @Override
@@ -123,9 +123,9 @@ public final class GateE7 extends GatePlan {
    @Override
    public List<View> views() {
       double top = GateE7Place.TOP;
-      return List.of(new View("entry", 0, 0, 25, 180, -6), new View("meadow", 4, 0, 15, 200, -6), new View("bridge", 0, 0, 12, 180, -6), new View("cottage", -6, 0, 24, 125, -4), new View("rise", 6, 1, 1, 170, -8),
+      return List.of(new View("entry", 0, 0, 25, 180, -6), new View("meadow", 4, 0, 15, 200, -6), new View("bridge", 0, 0, 12, 180, -6), new View("cottage", -5, 0, 20.5, 112, -4), new View("rise", 6, 1, 1, 170, -8),
          new View("castle", 0, top, -22, 180, -22), new View("bottle", 4, top, -10, 230, -6), new View("arena", 0, top, -4, 180, -6), new View("look-back", 0, top, -16, 0, 2), new View("west", 12, top, -14, 95, -6),
-         new View("child", 17, 0, 21, 310, 2), new View("sky", 0, 0, 10, 215, -34), new View("above", 0, 26, 24, 180, 42),
+         new View("child", 16.5, 0, 25, 272, 0), new View("sky", 0, 0, 10, 215, -34), new View("above", 0, 26, 24, 180, 42),
          new View("scrawl", 0, top, -6, 180, 4, 6, "scrawl", FloorMob.REST), new View("crosshatch", 0, top, -6, 180, 4, 6, "crosshatch", FloorMob.REST), new View("nib", 0, top, -6, 180, 0, 6, "nib", FloorMob.REST),
          new View("blot", 0, top, -5, 180, -8, 8, "blot", FloorMob.REST), new View("blot-stroke", 0, top, -5, 180, -8, 14, "blot", GateE7Blot.STROKE), new View("blot-line", 0, top, -5, 180, -8, 30, "blot", GateE7Blot.LINE),
          new View("blot-spill", 0, top, -5, 180, -8, 30, "blot", GateE7Blot.SPILL), new View("blot-hollow", 0, top, -5, 180, -8, 40, "blot", GateE7Blot.HOLLOW));

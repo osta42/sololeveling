@@ -1,5 +1,5 @@
 # Gate e7: The Blank Page
-Rank E. Lord: The Blot. 63 x 73 x 51 blocks. Planned 2026-12-26. Look: `docs/shots/gates/worlds/e7-blank-page.png` (drawn by `tools/GateConceptE7.java`). Drawing: `e7-blank-page.svg` / `.png`. Place, Lord, twist of the fight and ending come from `README.md`. Everything else is Claude's default, for the owner to change (section 12).
+Rank E. Lord: The Blot. 63 x 73 x 53 blocks. Planned and built 2026-12-26 (section 13). Look: `docs/shots/gates/worlds/e7-blank-page.png` (drawn by `tools/GateConceptE7.java`). Drawing: `e7-blank-page.svg` / `.png`. Place, Lord, twist of the fight and ending come from `README.md`. Everything else is Claude's default, for the owner to change (section 12).
 
 **How to read the numbers.** Places are (x, y, z) from the middle: x grows east, z grows south, y 0 is where hunters' feet are at the entrance. 20 ticks are one second. Health "1.0" is an ordinary monster of the gate's level. "Share" is what a blow is given as `power(share)`.
 
@@ -9,7 +9,7 @@ A picture somebody began and never finished. Hunters stand on white paper, in a 
 **One rule, seen at a glance: wet ink is black and shines; dry ink is a finished drawing, white with thin lines.** What is wet can be cut. What is dry cannot. Ink dries in seconds, on walls and on beasts, and it is made wet again in a pool.
 
 ## 2. The place
-- **The empty corner** (0, 0, 27). Hunters come in where the page is still blank. From here the drawing grows denser with every step north, up to the castle.
+- **The empty corner** (0, 0, 25). Hunters come in where the page is still blank. From here the drawing grows denser with every step north, up to the castle.
 - **The meadow** (y 0). A path of two lines, tufts, pebbles, a cottage with a fence, a well, scribbled trees.
 - **The river.** It is only drawn, and hunters may walk over it. There is a bridge all the same.
 - **The rise** (y 0 to 2, by half steps). Every edge of the ground has its own ink line, so that white on white can be read.
@@ -18,7 +18,7 @@ A picture somebody began and never finished. Hunters stand on white paper, in a 
 - **The castle** (north of z -32). Tower, turret, gate: finished, with bricks, slates and shading. Then the wall goes down in steps, and the right half is only thin guide lines in the air.
 - **Round about:** three rows of drawn hills, clouds in three strokes, birds, a sun as a child draws it.
 
-**Real blocks:** ground, steps, bridge, cottage, trees, well, fence posts, bottle, castle, pools, in smooth quartz, white concrete, wool, snow, calcite and black concrete. **Carved:** every pen line on them (edges, bricks, slates, hatching, tufts, scribble, guide lines), hills, sky drawings, all figures.
+**Real blocks:** ground, steps, bridge, cottage, trees, well, fence posts, bottle, castle, pools, in smooth quartz, quartz bricks, bone, snow, calcite and black concrete. **Carved:** every pen line on them (edges, bricks, slates, hatching, tufts, scribble, guide lines), the bottle's round shell over its blocks, hills, sky drawings, all figures.
 
 **Hand-drawn, not unfinished:** no line is ruled. Each wavers, swells and runs a little past its corner. Shaded sides are hatched. Nothing is left as a bare white cube.
 
@@ -105,13 +105,14 @@ At most three lines stand; the oldest flakes away. If one is in the Blot's own w
 | 0 to 4 | It runs together, smaller and smaller, down to one full stop. The pen falls beside it. All its lines flake away | Drops, then none |
 | 1 to 9 | **Colour runs in from the edges.** First the sky at the horizon, then hills, then ring by ring over the ground: grass, flowers, a red roof, green trees, blue water in the river, which now flows under its bridge. The pen lines stay: it is a painted drawing | A wet brush, the whole time. Then water |
 | 5 to 7 | It reaches the castle, and **the missing half is there** | One page turned |
+| 4 to 6 | The sun turns yellow and moves over, to stand between the two towers: the second is going up where it was drawn | |
 | 9 | It reaches the middle. Where the full stop was, there are flowers | A bird |
 | 9 to 15 | A summer day | |
 
 Then the chest rises in the middle. No block changes where a hunter stands so that it could hold them fast.
 
 ## 9. The thing to find
-In the empty corner, south-east, somebody has drawn a child in five lines: a stick figure with its arm up and nothing in its hand. Touch it: it is given a balloon, **light blue, the only colour in this world before the end**. There is something for you at its feet. At the end it waves. Nobody mentions it.
+In the empty corner, south-east (21, 0, 24.5), somebody has drawn a child in five lines: a stick figure with its arm up and nothing in its hand. Touch it: it is given a balloon, **light blue, the only colour in this world before the end**. There is something for you at its feet. At the end it waves. Nobody mentions it.
 
 ## 10. The gate stone
 Five blocks tall: smooth quartz and white concrete with black concrete. Ink drips from it.
@@ -133,3 +134,21 @@ Five blocks tall: smooth quartz and white concrete with black concrete. Ink drip
 9. Creatures: Scrawl, Crosshatch, Nib, and their names.
 10. The child with the balloon as the hidden thing.
 11. No new sound files: the game's own, at other pitches.
+
+## 13. What was built, and where it differs
+Built 2026-12-26 on `claude/gate-e7`: `GateE7` (the gate, groups, ending), `GateE7Place` (blocks, on paper and in colour), `GateE7Shapes` (carved), `GateE7Ink` (lines, wet and dry, pools, the colour running in), `GateE7Beast` (three creatures), `GateE7Blot` (the Lord), `client/GateE7Art`, `client/GateE7Moves`, `assets/gatee7`.
+
+**As planned:** both arrangements, 8 creatures, all moves, walls that dry and flake, drinking at the pools, the red gate's Overleaf, hunt and hold, the ending with the castle's missing half, the child with the balloon, the gate stone.
+
+**Different from the plan:**
+- The hills lean back like real slopes, and the painted sun is made of slats turned upward. The game shades whatever stands upright, and upright white came out grey.
+- The bottle is round: a carved white shell over the blocks. When colour comes the shell goes, and blue glass is left inside the pen lines.
+- The Blot says its line about drawing only for its first two lines.
+- When the Blot dies, the black of it shrinks to the full stop, not its empty outline.
+- Sides of white blocks are still a shade darker than their tops. That is the game's own shading; the pen lines carry the edges.
+
+**Numbers:** 21,355 and 21,373 blocks of 60,000. 17,383 carved boxes of 24,000. The Blot: damage 1.5, speed 0.24, health at the Lord's measure for rank E (the base holds its ceiling). The Spill runs 11 blocks at half a block a tick and leaves it empty for 4 seconds. The ending lasts 300 ticks.
+
+**Checked without a game:** it compiles; both arrangements walked from the entry to the heart, the chest and every creature, also by a body of the size of the Crosshatch and of the Blot; stances, things and views of both arrangements, night and the coloured ending were drawn and looked at (`docs/shots/gates/e7/`). The preview tool cannot colour grass and leaves; for the pictures of the ending their green was put in by hand. Not checked: creatures laid for two to four hunters.
+
+**Only a game can show:** colour running in while one stands in it, and whether changing so many blocks stutters; whether the Spill leaves time to get behind a dry wall; whether five seconds is the right time for a wet line; how often the beasts really go and drink; whether drawn walls ever shut a hunter in; the sounds; the pace of five minutes.

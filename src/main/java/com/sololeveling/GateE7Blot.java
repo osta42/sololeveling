@@ -23,6 +23,7 @@ public final class GateE7Blot extends GateLord {
    public static final int BREAKS = 34, EMPTY = 80;
    public static final double PACE = 0.5, FAR = 11.0;
    private int sinceSpill, sinceLine = 160, sinceSpatter = 60, sinceBeast = 200, last, stuck;
+   private int drawnLines;
    private double fromX, fromZ;
    private final Set<UUID> hit = new HashSet<>();
 
@@ -257,7 +258,7 @@ public final class GateE7Blot extends GateLord {
             double far = hunter == null ? 6.0 : flat(this.getX(), this.getZ(), hunter);
             drawn |= ink.draw(x, z, a, Math.clamp(far * 0.55, 2.3, 4.6), 5);
          }
-         if (drawn) {
+         if (drawn && ++this.drawnLines <= 2) {
             this.stage.say("line");
          }
       }

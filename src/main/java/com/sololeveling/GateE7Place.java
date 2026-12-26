@@ -27,7 +27,7 @@ final class GateE7Place {
    static final double[][][] POOLS = {{{0, -15, 3.0}, {8, 14, 1.9}, {-13, -7, 1.9}, {13, -9, 1.9}}, {{0, -15, 3.0}, {3, 18, 1.9}, {-13, -9, 1.9}, {12, -7, 1.9}}};
    static final int[][] COTTAGE = {{-17, 16}, {17, 18}}, WELL = {{13, 20}, {-9, 23}};
    static final int[][][] TREES = {{{17, 11}, {21, 1}, {-21, -1}, {22, -11}, {-22, -15}}, {{-19, 18}, {-21, 1}, {20, 2}, {-21, -12}, {22, -12}}};
-   static final int[][][] ROCKS = {{{-7, 20}, {11, 0}}, {{10, 12}, {4, 1}}};
+   static final int[][][] ROCKS = {{{-9, 10}, {11, 0}}, {{10, 12}, {4, 1}}};
    /** Where the bridge stands: its middle. */
    static final int[][] BRIDGE = {{0, 6}, {-11, 8}};
    /** Where the three groups lie: middle x and z. */
@@ -265,7 +265,7 @@ final class GateE7Place {
                if (ew && ns) {
                   b.set(cx + x, y, cz + z, Blocks.QUARTZ_PILLAR, Blocks.SPRUCE_LOG);
                } else {
-                  b.set(cx + x, y, cz + z, Blocks.WHITE_CONCRETE, y == 0 ? Blocks.COBBLESTONE : Blocks.WHITE_TERRACOTTA);
+                  b.set(cx + x, y, cz + z, Blocks.SMOOTH_QUARTZ, y == 0 ? Blocks.COBBLESTONE : Blocks.WHITE_TERRACOTTA);
                }
             }
          }
@@ -282,7 +282,7 @@ final class GateE7Place {
             }
             if (x == -4 || x == 3) {
                for (int z = -(3 - k); z <= 3 - k; z++) {
-                  b.set(cx + x, 4 + k, cz + z, Blocks.WHITE_CONCRETE, Blocks.WHITE_TERRACOTTA);
+                  b.set(cx + x, 4 + k, cz + z, Blocks.SMOOTH_QUARTZ, Blocks.WHITE_TERRACOTTA);
                }
             }
          }
@@ -352,7 +352,7 @@ final class GateE7Place {
                   in |= Math.hypot(Math.hypot(x - c[0], z - c[2]), y - c[1]) < c[3];
                }
                if (in && Math.abs(cx + x) <= 31 && b.c.empty(cx + x, foot + y, cz + z)) {
-                  b.set(cx + x, foot + y, cz + z, Blocks.WHITE_WOOL.defaultBlockState(), Sculpt.hash(cx + x, y, cz + z) > 0.9 ? bloom : leaf);
+                  b.set(cx + x, foot + y, cz + z, Blocks.SNOW_BLOCK.defaultBlockState(), Sculpt.hash(cx + x, y, cz + z) > 0.9 ? bloom : leaf);
                }
             }
          }
@@ -387,13 +387,13 @@ final class GateE7Place {
                if (d > r || y + 5 < TOP) {
                   continue;
                }
-               boolean shell = d > r - 1.0 || x == 22 || x == 14 && d > 1.4, ink = y < 0;
+               boolean shell = d > r - 1.35 || x == 22 || x == 14 && d > 1.4, ink = y < 0;
                if (x == 11 && d < 1.2) {
                   b.set(x, y + 5, z - 20, ink || y == 0 ? Blocks.BLACK_CONCRETE : null, null);
                } else if (ink) {
                   b.set(x, y + 5, z - 20, Blocks.BLACK_CONCRETE, shell ? Blocks.LIGHT_BLUE_STAINED_GLASS : null);
                } else if (shell) {
-                  b.set(x, y + 5, z - 20, x < 14 ? Blocks.SMOOTH_QUARTZ : Blocks.WHITE_STAINED_GLASS, Blocks.LIGHT_BLUE_STAINED_GLASS);
+                  b.set(x, y + 5, z - 20, Blocks.SMOOTH_QUARTZ, Blocks.LIGHT_BLUE_STAINED_GLASS);
                }
             }
          }

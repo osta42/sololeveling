@@ -17,9 +17,12 @@ import java.util.List;
  * (wet: black and shining; dry: a finished drawing), the lines the Blot draws, and the Blot.
  */
 public final class GateE7Shapes {
+   /** The hills' paper, and how far they lean back: only what looks upward is lit white. */
+   private static final Mat PAGE = mat(Sculpt.CLOTH, .22, 0, 0xffffff, 0xfdfbf6);
+   private static final double LEANS = .85;
    static final Mat FILL = mat(Sculpt.CLOTH, .22, 0, 0xf4f0e6, 0xf1ede2, 0xf7f3ea), DRY = mat(Sculpt.CLOTH, 0, 0, 0x26242a, 0x201e24, 0x2c2a30), WET = mat(Sculpt.METAL, 0, 1, 0x0a0a0f, 0x07070b, 0x0f0f15), GLINT = mat(Sculpt.GLOW, 1.0, 0, 0xffffff),
       THIN = mat(Sculpt.CLOTH, .02, 0, 0xa09c9c, 0x989496), STEEL = mat(Sculpt.METAL, .05, 1, 0xc8c8cc, 0xb4b4ba, 0xd8d8dc), CHALK = mat(Sculpt.GLOW, .9, 0, 0xf8f6f0),
-      SKY = mat(Sculpt.CLOTH, .3, .4, 0x5ab4f0, 0x6cc0f6, 0x4ca6e2), LAWN = mat(Sculpt.ROCK, .05, 0, 0x79b254, 0x6fa84c, 0x86be5e), HILL1 = mat(Sculpt.ROCK, .08, 0, 0x5f9e58, 0x569350, 0x6aa862), HILL2 = mat(Sculpt.ROCK, .1, 0, 0x5c9a86, 0x549080, 0x68a692), HILL3 = mat(Sculpt.ROCK, .12, 0, 0x7ba6c8, 0x729cc0, 0x86b0d0), SUN = mat(Sculpt.GLOW, 1.2, 0, 0xffd45a, 0xffdc70);
+      SKY = mat(Sculpt.CLOTH, .3, .4, 0x5ab4f0, 0x6cc0f6, 0x4ca6e2), LAWN = mat(Sculpt.ROCK, .05, 0, 0x79b254, 0x6fa84c, 0x86be5e), HILL1 = mat(Sculpt.ROCK, .08, 0, 0x5f9e58, 0x569350, 0x6aa862), HILL2 = mat(Sculpt.ROCK, .1, 0, 0x5c9a86, 0x549080, 0x68a692), HILL3 = mat(Sculpt.ROCK, .12, 0, 0x7ba6c8, 0x729cc0, 0x86b0d0), SUN = mat(Sculpt.GLOW, 1.2, 0, 0xffee9a, 0xfff4b0);
    /** Rings of hills and pieces in each; birds; clouds; pieces of the Spill; flakes of a line; drips on the Blot. */
    public static final int RINGS = 3, PIECES = 12, BIRDS = 7, CLOUDS = 5, WAVE = 28, FLAKES = 7, DRIPS = 8;
    private static final int EACH = 6;
@@ -106,6 +109,9 @@ public final class GateE7Shapes {
    private static void bricks(SculptProps s, double x0, double x1, double y0, double y1, double z, int n, double w, int seed) {
       for (int i = 0; i < n; i++) {
          double y = y0 + Math.floor(hash(seed, i, 12) * (y1 - y0) / .5) * .5, x = x0 + hash(seed, i, 11) * (x1 - x0 - 1);
+         if (z < GateE7Place.CASTLE + .6 && z > GateE7Place.CASTLE && x > -4.4 && x < 3.5 && y < 10.6) {
+            continue;
+         }
          ink(s, x, y, z, x + .9, y, z, w, i);
          ink(s, x, y, z, x, y + .5, z, w, i + 3);
          if (i % 2 == 0) {
@@ -338,7 +344,7 @@ public final class GateE7Shapes {
             double z = cz + e * (4.53 - k), in = cz + e * (4.03 - k);
             ink(s, cx - 5.55, 4 + k, z, cx + 4.55, 4 + k, z, .1, 10 + k + e);
             for (int q = 0; q < 11; q++) {
-               double x = cx - 5.3 + q * .95 + (k % 2) * .4;
+               double x = cx - 5.35 + q * .89 + (k % 2) * .4;
                ink(s, x, 4.02 + k, z, x, 4.46 + k, z, .05, q * 7 + k);
                ink(s, x + .45, 4.54 + k, in, x + .45, 4.98 + k, in, .05, q * 5 + k);
             }
@@ -446,7 +452,7 @@ public final class GateE7Shapes {
       int q = 0;
       for (double[] c : GateE7Place.crown(cx)) {
          double[] m = v(cx + c[0], y + c[1] + .5, cz + c[2]);
-         double r = c[3] + .3;
+         double r = c[3] + .14;
          scribble(s, m, X, Y, r, .09, cx + q);
          if (q % 2 == 0) {
             scribble(s, m, Z, Y, r, .09, cx + q + 3);
@@ -472,18 +478,60 @@ public final class GateE7Shapes {
       hatch(s, v(cx + 1.56, y + .1, cz + .3), v(0, .7, -.3), v(0, 0, -1.4), 5, .045, cx + 3);
    }
 
+   /** A piece of the bottle's round wall between two places on its axis: white, and black up to where the ink stands in it. */
+   private static void tube(SculptProps s, double x0, double r0, double x1, double r1) {
+      double big = Math.max(r0, r1), low = Math.asin(-.5 / big), step = Math.PI * 2 / 18;
+      for (int i = 0; i < 18; i++) {
+         double a = low + (i + .5) * step;
+         boolean ink = Math.sin(a) * big < -.5;
+         s.bar(v(x0, 5.5 + (r0 - .06) * Math.sin(a), -20 + (r0 - .06) * Math.cos(a)), v(x1, 5.5 + (r1 - .06) * Math.sin(a), -20 + (r1 - .06) * Math.cos(a)), v(0, Math.cos(a), -Math.sin(a)), 2 * big * Math.tan(step / 2) * 1.02, .12, ink ? WET : FILL);
+      }
+   }
+
+   private static void hoop(SculptProps s, double x, double r, double w) {
+      double[] p = null;
+      for (int i = 0; i <= 18; i++) {
+         double a = Math.PI * 2 * i / 18, q = r * (1 + .02 * hash((int)(x * 7), i, 2));
+         double[] o = v(x + .06 * hash((int)(x * 7), i, 5), 5.5 + q * Math.sin(a), -20 + q * Math.cos(a));
+         if (p != null) {
+            s.limb(p, o, w * (.8 + .4 * hash((int)(x * 7), i, 3)), DRY);
+         }
+         p = o;
+      }
+   }
+
    private static void bottle(SculptProps s) {
       double y = 5.5, z = -20;
-      for (double[] r : new double[][]{{10.47, 2.6, .1}, {11.53, 2.6, .1}, {13.5, 2.0, .09}, {13.55, 3.3, .08}, {14.5, 3.95, .1}, {21.5, 3.95, .1}, {22.53, 3.35, .11}}) {
-         round(s, v(r[0], y, z), Z, Y, r[1], 18, r[2], (int)(r[0] * 3), DRY);
+      // while it is paper it is round: white above, and the ink that is left in it below
+      s.bone("bottle", "root", v(16, y, z));
+      tube(s, 10.45, 2.95, 11.55, 2.95);
+      tube(s, 11.55, 2.2, 13.45, 2.2);
+      tube(s, 13.34, 2.3, 13.46, 3.72);
+      tube(s, 13.44, 3.68, 14.55, 4.27);
+      tube(s, 14.5, 4.25, 21.5, 4.25);
+      tube(s, 21.4, 4.25, 22.6, 3.75);
+      s.disc(v(10.46, y, z), X, 2.95, .1, 16, FILL);
+      s.disc(v(10.41, y, z), X, 1.75, .1, 12, WET);
+      s.disc(v(11.54, y, z), X, 2.95, .1, 16, FILL);
+      s.disc(v(22.58, y, z), X, 3.75, .1, 16, FILL);
+      for (int i = 0; i < 2; i++) {
+         double a = -.32 - i * .16;
+         s.limb(v(15.2 + i, y + 4.33 * Math.sin(a), z + 4.33 * Math.cos(a)), v(18.6 - i * .4, y + 4.33 * Math.sin(a), z + 4.33 * Math.cos(a)), .1, GLINT);
       }
-      for (int i = 0; i < 4; i++) {
-         double a = .5 + i * .8;
-         ink(s, 14.5, y + 3.95 * Math.sin(a), z + 3.95 * Math.cos(a), 21.5, y + 3.95 * Math.sin(a), z + 3.95 * Math.cos(a), .07, 80 + i);
+      s.bone("root", "", null);
+      for (double[] r : new double[][]{{10.4, 3.0, .12}, {11.6, 3.0, .1}, {13.35, 2.3, .09}, {14.55, 4.31, .11}, {21.45, 4.31, .11}, {22.62, 3.78, .12}}) {
+         hoop(s, r[0], r[1], r[2]);
+      }
+      hoop(s, 10.36, 1.75, .09);
+      // light on the glass, as one draws it: a few short strokes along it
+      for (int i = 0; i < 5; i++) {
+         double a = 1.0 + (i % 3) * .2, x = new double[]{15, 15.5, 15.2, 18.6, 19}[i];
+         ink(s, x, y + 4.32 * Math.sin(a), z + 4.32 * Math.cos(a), x + 1.1 + .5 * (i % 2), y + 4.32 * Math.sin(a), z + 4.32 * Math.cos(a), .06, 80 + i);
       }
       // its label: a frame, and a line on which there is nothing yet
-      edges(s, 15.5, 4, -16.52, 20.5, 7, -16.44, .08, 85);
-      ink(s, 16.2, 4.8, -16.44, 19.8, 4.8, -16.44, .05, 86);
+      s.box(15.5, 4, -16.5, 20.5, 7, -15.66, FILL);
+      edges(s, 15.5, 4, -16.4, 20.5, 7, -15.64, .09, 85);
+      ink(s, 16.2, 4.8, -15.63, 19.8, 4.8, -15.63, .06, 86);
       // what runs out of it, still
       s.bone("runs", "root", v(10.4, 5, z));
       double[] p = v(10.5, 4.7, z);
@@ -527,6 +575,7 @@ public final class GateE7Shapes {
             ink(s, e * 2.6, 2.6 + k * 1.1, z, e * 3.3, 2.6 + k * 1.1, z, .07, 147 + k);
          }
       }
+      s.disc(v(0, 8, z - .1), Z, 2.5, .1, 10, DRY);
       for (int i = 0; i < 8; i++) {
          double a = Math.PI * i / 8, b = Math.PI * (i + 1) / 8;
          s.limb(v(2.55 * Math.cos(a), 8 + 1.5 * Math.sin(a), z), v(2.55 * Math.cos(b), 8 + 1.5 * Math.sin(b), z), .14, DRY);
@@ -640,7 +689,13 @@ public final class GateE7Shapes {
    /** How high a ring of hills stands at this angle. */
    private static double hill(int ring, double a) {
       double n = GateE7Place.noise(Math.cos(a) * 9 + 40, Math.sin(a) * 9 + 40, 2.4 + ring * .5, 361 + ring), f = GateE7Place.noise(Math.cos(a) * 30 + 90, Math.sin(a) * 30 + 90, 3, 371 + ring);
-      return new double[]{4, 9, 16}[ring] + new double[]{9, 15, 26}[ring] * n + new double[]{2, 4, 7}[ring] * f;
+      return new double[]{5, 13, 24}[ring] + new double[]{12, 21, 36}[ring] * n + new double[]{2, 5, 8}[ring] * f;
+   }
+
+   /** A place on a hill's slope, at this height; {@code out} blocks before it. */
+   private static double[] slope(int ring, double a, double y, double out) {
+      double r = new double[]{66, 92, 126}[ring] + (y + 3) * LEANS - out;
+      return v(Math.cos(a) * r, y, Math.sin(a) * r);
    }
 
    private static void far(SculptProps s) {
@@ -666,25 +721,24 @@ public final class GateE7Shapes {
       s.bone("root", "", null);
       int seed = 0;
       for (int ring = 0; ring < RINGS; ring++) {
-         double r = new double[]{70, 96, 130}[ring], w = new double[]{.32, .34, .36}[ring];
+         double w = new double[]{.32, .34, .36}[ring];
          Mat line = ring < 2 ? DRY : THIN, tint = new Mat[]{HILL1, HILL2, HILL3}[ring];
          int n = PIECES * EACH;
-         double wide = 2 * Math.PI * r / n * 1.04;
+
          for (int i = 0; i < n; i++, seed++) {
-            double a = Math.PI * 2 * i / n, b = Math.PI * 2 * (i + 1) / n, m = (a + b) / 2, h = (hill(ring, a) + hill(ring, b)) / 2, x = Math.cos(m) * r, z = Math.sin(m) * r;
+            double a = Math.PI * 2 * i / n, b = Math.PI * 2 * (i + 1) / n, m = (a + b) / 2, h = (hill(ring, a) + hill(ring, b)) / 2, wide = 2 * Math.PI * Math.hypot(slope(ring, m, h, 0)[0], slope(ring, m, h, 0)[2]) / n * 1.03;
             double[] side = v(-Math.sin(m), 0, Math.cos(m));
             s.bone("hp" + ring + "_" + i / EACH, "root", v(0, -2, 0));
-            s.bar(v(x, -3, z), v(x, h - .15, z), side, wide, .5, FILL);
+            s.bar(slope(ring, m, -3, 0), slope(ring, m, h - .15, 0), side, wide, .4, PAGE);
             s.bone("hc" + ring + "_" + i / EACH, "root", v(0, -2, 0));
-            s.bar(v(x * .996, -3, z * .996), v(x * .996, h - .12, z * .996), side, wide, .5, tint);
+            s.bar(slope(ring, m, -3, .3), slope(ring, m, h - .12, .3), side, wide, .4, tint);
             s.bone("root", "", null);
-            double q = r * .99;
-            s.limb(v(Math.cos(a) * q, hill(ring, a), Math.sin(a) * q), v(Math.cos(b) * q, hill(ring, b), Math.sin(b) * q), w, line);
+            s.limb(slope(ring, a, hill(ring, a), .9), slope(ring, b, hill(ring, b), .9), w, line);
             if (hash(i, ring, 4) > .3) {
                double y = hill(ring, a);
-               stroke(s, v(Math.cos(a) * q, y - .8, Math.sin(a) * q), v(Math.cos(a) * q + side[0] * 1.6, y - 4 - (3 + ring * 2) * hash(i, ring, 5), Math.sin(a) * q + side[2] * 1.6), w * .5, seed, line);
+               stroke(s, slope(ring, a, y - .8, 1), slope(ring, a + .022, y - 4 - (3 + ring * 2) * hash(i, ring, 5), 1.1), w * .5, seed, line);
                if (hash(i, ring, 6) > .5) {
-                  stroke(s, v(Math.cos(a) * q + side[0] * 1.5, y - 1.8, Math.sin(a) * q + side[2] * 1.5), v(Math.cos(a) * q + side[0] * 3, y - 6, Math.sin(a) * q + side[2] * 3), w * .4, seed + 9, line);
+                  stroke(s, slope(ring, a + .022, y - 2.4, 1.1), slope(ring, a + .042, y - 6, 1.2), w * .4, seed + 9, line);
                }
             }
          }
@@ -713,11 +767,13 @@ public final class GateE7Shapes {
          up = v(-up[0], -up[1], -up[2]);
       }
       double[] p = null;
+      s.bone("suns", "root", c);
       for (int i = 0; i < 60; i++) {
          double a = i * .42, r = 9 + .5 * Math.sin(i) - (i > 38 ? (i - 38) * .34 : 0);
          double[] q = add(add(c, across, r * Math.cos(a)), up, r * Math.sin(a));
          if (p != null) {
             s.limb(p, q, .42, DRY);
+            s.limb(add(p, c, -.012), add(q, c, -.012), .16, GLINT);
          }
          p = q;
       }
@@ -725,9 +781,14 @@ public final class GateE7Shapes {
          double a = Math.PI * 2 * i / 16, o = 15 + 3 * (i & 1);
          stroke(s, add(add(c, across, 11.5 * Math.cos(a)), up, 11.5 * Math.sin(a)), add(add(c, across, o * Math.cos(a)), up, o * Math.sin(a)), .5, i, DRY);
       }
-      double[] back = add(c, norm(c), 1.2);
-      s.bone("sun", "root", back);
-      s.disc(back, norm(c), 9, .5, 9, SUN);
+      double[] back = add(c, norm(c), 2.6), leans = norm(v(0, .866, -.5));
+      s.bone("sun", "suns", back);
+      // slats, each turned up to the light: a round face turned to the hunter would look down, and be grey
+      for (int i = 0; i < 14; i++) {
+         double u = -8.4 + i * 1.29, half = Math.sqrt(9.1 * 9.1 - u * u), len = 1.29 / Math.abs(leans[0] * up[0] + leans[1] * up[1] + leans[2] * up[2]) * .53;
+         double[] m = add(back, up, u);
+         s.bar(add(m, leans, -len), add(m, leans, len), across, half * 2, .08, SUN);
+      }
       s.bone("root", "", null);
       double[] bumps = {5, 7, 8, 6, 5};
       for (int i = 0; i < CLOUDS; i++) {
@@ -738,12 +799,14 @@ public final class GateE7Shapes {
          double[] q0 = null;
          for (double bump : bumps) {
             double w = bump * big * .62;
-            s.disc(add(add(add(m, side, x + w), Y, .1), out, .8), out, w * .93, .4, 6, CHALK);
+
             for (int k = 0; k <= 8; k++) {
                double a = Math.PI * (1 - k / 8.0);
                double[] q = add(add(m, side, x + w + w * Math.cos(a)), Y, w * .92 * Math.sin(a));
                if (q0 != null) {
                   s.limb(q0, q, .4, DRY);
+                  // white beside the black: it is this one that shows when the sky has turned to ink
+                  s.limb(add(q0, Y, -.5), add(q, Y, -.5), .26, GLINT);
                }
                q0 = q;
             }
@@ -906,10 +969,10 @@ public final class GateE7Shapes {
       drawn(s, -8.8, 5, 1, 8.8, 22.4, 12, .85, 5);
       for (int e = -1; e <= 1; e += 2) {
          // the hide: strokes one way, and strokes across them
-         hatch(s, v(e * 7.72, 7, -12.4), v(0, 9, 4), v(0, 0, 11), 13, .42, 7);
-         hatch(s, v(e * 7.76, 16, -12.4), v(0, -8.4, 4), v(0, 0, 11), 12, .38, 27);
-         hatch(s, v(e * 8.92, 7, 1.6), v(0, 12, 3), v(0, 0, 7.6), 9, .42, 47);
-         hatch(s, v(e * 8.96, 18.6, 1.6), v(0, -11, 3), v(0, 0, 7.6), 8, .38, 67);
+         hatch(s, v(e * 7.72, 7, -12.4), v(0, 9, 4), v(0, 0, 11), 7, .4, 7);
+         hatch(s, v(e * 7.76, 16, -12.4), v(0, -8.4, 4), v(0, 0, 8), 5, .36, 27);
+         hatch(s, v(e * 8.92, 7, 1.6), v(0, 12, 3), v(0, 0, 7.6), 6, .4, 47);
+         hatch(s, v(e * 8.96, 18.6, 1.6), v(0, -11, 3), v(0, 0, 5), 4, .36, 67);
       }
       hatch(s, v(-6.8, 20.1, -12), v(4, 0, 6), v(9, 0, 0), 8, .4, 87);
       for (int i = 0; i < 9; i++) {
@@ -941,7 +1004,7 @@ public final class GateE7Shapes {
          ink(s, e * 3, 18, 13, e * 6.6, 22, 11.4, .65, 15);
          ink(s, e * 5.4, 18, 13, e * 6.6, 22, 11.4, .65, 16);
          s.disc(v(e * 3, 14.6, 18.8), Z, .95, .5, 5, DRY);
-         ink(s, e * 1.8, 16.8, 18.9, e * 4.6, 15.8, 18.9, .6, 17);
+         ink(s, e * 1.6, 15.7, 18.9, e * 4.6, 17, 18.9, .7, 17);
          s.disc(v(e * 1.2, 9.8, 24.2), Z, .6, .4, 4, DRY);
          hatch(s, v(e * 5.5, 8.6, 11.6), v(0, 5, 2.4), Z4, 6, .36, 18);
       }
@@ -1269,9 +1332,8 @@ public final class GateE7Shapes {
          s.disc(v(Math.cos(a) * r, .6, Math.sin(a) * r), Y, 2 + 2.2 * hash(i, 2, 81), 1.1, 5, WET);
       }
       s.disc(v(0, .5, 0), Y, 14.4, .9, 9, WET);
-      for (int i = 0; i < 4; i++) {
-         s.limb(v(-9 + i * 5, 1.2, 13.4 - Math.abs(i - 1.5)), v(-7.4 + i * 5, 1.2, 13.8 - Math.abs(i - 1.5)), .8, GLINT);
-      }
+      s.limb(v(-9, 1.2, 12.6), v(-5.4, 1.2, 14), .8, GLINT);
+      s.limb(v(-3.6, 1.2, 14.4), v(-2.4, 1.2, 14.5), .8, GLINT);
       for (int i = 0; i < DRIPS; i++) {
          double a = i * .785 + .3, y = 18 + 9 * hash(i, 3, 81), r = wide(y) + .2, far = 5 + 5 * hash(i, 4, 81);
          double[] top = v(Math.cos(a) * r, y, Math.sin(a) * r);
@@ -1282,9 +1344,10 @@ public final class GateE7Shapes {
       // the wet shine, down its right side and a little on its left and back
       for (int b = 0; b < 3; b++) {
          s.bone(of[b] + "W", of[b], at[b]);
-         for (double y = from[b] + 2; y < from[b + 1] - 2; y += 3.4) {
-            for (double a : new double[]{2.55, .42, -1.9}) {
-               if (a < 2 && hash((int)y, 7, 3) > .45) {
+         for (double y = from[b]; y < from[b + 1] - 1.5; y += 2.2) {
+            for (double a : new double[]{2.45, .5, -2.0}) {
+               // three long strokes of light, with a gap and a last short one, as one draws it
+               if (a > 2 ? y < 9 || y > 40 && y < 45 || y > 55 : a > 0 ? y < 20 || y > 28 : y < 14 || y > 34) {
                   continue;
                }
                double r = wide(y) + .1, r2 = wide(y + 2.4) + .1, sw = y > 42 ? (y - 42) * (y - 42) * .012 : 0;

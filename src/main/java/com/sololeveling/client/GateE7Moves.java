@@ -215,8 +215,7 @@ final class GateE7Moves {
       p.size("eyeL", 1, blink, 1).size("eyeR", 1, blink, 1);
       if (dying > 0) {
          // smaller and smaller, down to a full stop
-         p.hide("pen").hide("maw");
-         hollow(p, 0);
+         p.hide("pen").hide("maw").hide("bodyO").hide("midO").hide("tipO");
          float k = ramp(dying, 0.05F, 0.85F), shiver = (1 - k) * 5 * sin(clock * 1.4F), s = Math.max(0.03F, 1 - k);
          l.turn("body", 0, 0, shiver).turn("tip", 40 * k, 0, 0).turn("armL", -50 * k, 0, 24 * k).turn("armR", -50 * k, 0, -24 * k);
          p.size("body", s * (1 + 0.35F * sin(k * 3.14F)), s, s * (1 + 0.35F * sin(k * 3.14F))).size("splash", 1 - 0.7F * k, 1, 1 - 0.7F * k);
