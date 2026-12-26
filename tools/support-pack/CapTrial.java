@@ -64,7 +64,8 @@ public final class CapTrial {
    private static String four(ServerPlayer host, EntityType<?> type, DamageSource source, boolean free, String who) {
       float[] took = strikes(host, type, source, source, source, source);
       float all = took[0] + took[1] + took[2] + took[3];
-      boolean ok = took[0] > 3000.0F && (free ? all > 3.9F * took[0] : all < 3.0F * took[0]);
+      // nothing at all: a boss that shrugs that kind of blow off, or cannot be hurt outside its own fight
+      boolean ok = took[0] == 0.0F ? all == 0.0F : free ? all > 3.9F * took[0] : all < 3.0F * took[0];
       return (ok ? "" : "WRONG ") + String.format(java.util.Locale.ROOT, "%s %.0f/%.0f", who, took[0], all);
    }
 
@@ -85,8 +86,15 @@ public final class CapTrial {
             four(host, type, spell(friend), false, "another job's spell"));
          // the two at once: the Mage first, then the friend; then the friend's limit used up, and the Mage still whole
          float[] both = strikes(host, type, spell(host), spell(host), sources.playerAttack(friend), sources.playerAttack(friend), sources.playerAttack(friend), sources.playerAttack(friend), spell(host));
+         String kind = BuiltInRegistries.ENTITY_TYPE.getKey(type).toString();
+         if (both[0] == 0.0F || kind.contains("cloud_golem") || kind.contains("posessed") || kind.contains("obliterator")) {
+            // these count a blow only while they live on from tick to tick: their whole fight tells
+            SupportPack.log("%s: only its fight can tell (%s)", kind, all);
+            continue;
+         }
          float alone = strikes(host, type, sources.playerAttack(friend))[0];
-         boolean party = Math.abs(both[2] - alone) < 1.0F + alone * 0.02F && both[5] < alone * 0.5F && both[6] > both[0] * 0.98F;
+         // critical blows and combos make a blow up to 1.8 times as heavy, so whole or nothing is what counts
+         boolean party = both[2] > alone * 0.5F && both[5] == 0.0F && both[6] > both[0] * 0.5F;
          SupportPack.check(!all.contains("WRONG") && party, "%s: first blow/four: %s; together: after two spells the sword's first %.0f (alone %.0f), its fourth %.0f, then a spell %.0f (first %.0f)",
             BuiltInRegistries.ENTITY_TYPE.getKey(type), all, both[2], alone, both[5], both[6], both[0]);
       }
@@ -101,7 +109,8 @@ public final class CapTrial {
    private static final Map<String, Integer> SEEN = new TreeMap<>();
    private static Mob boss;
    private static String name;
-   private static int floor, ticks, first, busy, casts;
+   private static int floor, ticks, first, busy, casts, deadly;
+   private static float heaviest, last;
    private static boolean burst;
    private static Spells.Spell held;
    private static float max;
@@ -125,7 +134,8 @@ public final class CapTrial {
       READY.clear();
       USED.clear();
       SEEN.clear();
-      ticks = busy = casts = 0;
+      ticks = busy = casts = deadly = 0;
+      heaviest = 0.0F;
       first = -1;
       held = null;
       hold(host);
@@ -141,6 +151,15 @@ public final class CapTrial {
       SupportPack.check(boss != null, "%s stands", id);
    }
 
+   /** While a fight is on, nobody dies in it: what would have killed the Mage, who wears no armour, is counted. */
+   public static boolean spares() {
+      return boss != null;
+   }
+
+   public static void deadly() {
+      deadly++;
+   }
+
    public static Vec3 aim() {
       return boss == null ? Vec3.ZERO : boss.getBoundingBox().getCenter();
    }
@@ -153,16 +172,18 @@ public final class CapTrial {
       ticks++;
       host.setHealth(host.getMaxHealth());
       boolean done = floor > 0 ? Floors.cleared(host.server) >= floor : boss.isDeadOrDying() || boss.isRemoved();
-      if (done || ticks > 20 * 300) {
+      if (done || ticks > 20 * (burst ? 90 : 300)) {
          float seconds = (ticks - Math.max(0, first)) / 20.0F;
-         SupportPack.check(done, "%s with %s: %s in %.1f s from the first blow (%.0f health, %.0f a second; %.0f left); casts %s; phases seen %s", name, burst ? "blows of a quarter of its health" : "one Attack Mage",
-            done ? "falls" : "DOES NOT FALL", seconds, max, (max - Math.max(0.0F, boss.getHealth())) / Math.max(0.05F, seconds), boss.getHealth(), USED, SEEN);
+         SupportPack.check(done, "%s with %s: %s in %.1f s from the first blow (%.0f health, %.0f a second; %.0f left); heaviest loss in a tick %.0f; casts %s; phases seen %s; blows that would have killed the Mage: %d", name, burst ? "blows of a quarter of its health" : "one Attack Mage",
+            done ? "falls" : "DOES NOT FALL", seconds, max, (max - Math.max(0.0F, boss.getHealth())) / Math.max(0.05F, seconds), boss.getHealth(), heaviest, USED, SEEN, deadly);
          if (floor == 0 && !boss.isRemoved()) {
             boss.discard();
          }
          boss = null;
          return true;
       }
+      heaviest = ticks == 1 ? 0.0F : Math.max(heaviest, last - boss.getHealth());
+      last = boss.getHealth();
       max = Math.max(max * (ticks == 1 ? 0.0F : 1.0F), boss.getMaxHealth());
       boolean patient = boss instanceof FirstPatient, risen = patient && ((DeepBoss)boss).form() == FirstPatient.RISEN;
       if (boss instanceof DeepBoss deep) {

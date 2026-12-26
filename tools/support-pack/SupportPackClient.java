@@ -151,6 +151,9 @@ public final class SupportPackClient {
             }
          }
       }, 512, new int[] {28, 140, 185, 255, 325}, null);
+      if (System.getProperty("sololeveling.supportpack.part", "main").equals("all")) {
+         caps();
+      }
    }
 
    /** The limit on the bosses: who it holds, then whole fights. */
@@ -160,9 +163,10 @@ public final class SupportPackClient {
          SupportPack.caps(p);
       }, null, 10, new int[0], null);
       for (boolean burst : new boolean[] {true, false}) {
-         for (String boss : new String[] {"floor 10", "floor 20", "cataclysm:maledictus", "legendary_monsters:posessed_paladin", "cataclysm:scylla"}) {
+         for (String boss : new String[] {"floor 10", "floor 20", "cataclysm:maledictus", "legendary_monsters:posessed_paladin", "legendary_monsters:cloud_golem",
+            "legendary_monsters:the_obliterator", "cataclysm:scylla", "cataclysm:the_leviathan"}) {
             int floor = boss.startsWith("floor") ? Integer.parseInt(boss.substring(6)) : 0;
-            if (!burst && (boss.contains("paladin") || boss.contains("scylla"))) {
+            if (!burst && floor == 0 && !boss.contains("maledictus")) {
                continue;
             }
             add("go", p -> {
@@ -268,6 +272,11 @@ public final class SupportPackClient {
          return;
       }
       Step step = STEPS.get(at);
+      if (mc.player.isDeadOrDying()) {
+         SupportPack.check(false, "the player died in %s", step.name);
+         quit(mc);
+         return;
+      }
       if (t == 0) {
          mc.setScreen(null);
          mc.gui.getChat().clearMessages(true);

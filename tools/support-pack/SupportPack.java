@@ -700,9 +700,12 @@ public final class SupportPack {
    /** Nobody falls in the trial: it is counted instead. */
    @SubscribeEvent(priority = EventPriority.LOWEST)
    public static void spare(LivingDamageEvent.Pre event) {
-      if (ON && fighting && event.getEntity() instanceof ServerPlayer p) {
+      if (ON && (fighting || CapTrial.spares()) && event.getEntity() instanceof ServerPlayer p) {
          float most = Math.max(0.0F, p.getHealth() - 1.0F) + p.getAbsorptionAmount();
          if (event.getNewDamage() > most) {
+            if (!fighting) {
+               CapTrial.deadly();
+            }
             falls += p == friend && !Support.unbroken(p) ? 1 : 0;
             event.setNewDamage(most);
          }

@@ -3,6 +3,7 @@
 # version before, all six skills on a friend, the Mana Shell, healing spells and holy runes on both paths, a boss fight.
 #   bash tools/support-pack.sh "<the shared pack folder>" "<a world saved by the version before>" [plain|shaders]
 # PART=caps: instead, the limit on the strongest bosses (CapTrial.java): who it holds, whole fights, how long they last.
+# PART=all: both, in one start.
 # The world is copied; the one given is not touched. Run it in the background, in the whole-pack slot.
 # Pictures: <pack>/screenshots/support-plain and support-shaders. Logs: hollowcrown/run/support-pack-*.log
 cd "$(git rev-parse --show-toplevel)" || exit 1
