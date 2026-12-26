@@ -18,6 +18,8 @@ Where it differs from the plan below:
 - **In a red gate** the strings, the carousel and the big wheel burn red; the lamps on the horses, the high striker, the Queue Gate and the lever stay gold.
 - **The switchback's bulbs** go out all at once, not one by one.
 
+**Strength and loot** (owner, 2026-12-26: never above the Citadel). Everything here is put down by the base, which holds it to the ceiling of rank D: 12,600 health for one hunter. Nothing raises health or attack afterwards; his turn at half is a floor under his health, not more of it. The brass ring and the chest give what `GateSpoils` gives and nothing else.
+
 Only a game can show: whether the ride is smooth on a slow or distant server (the arithmetic says it is); how `Floor03Belts.shift` and a dash or a throw go together on a deck; whether creatures find their way on a floor that carries them; how loud the waltz is beside the rain; whether 1.2 of a rail charge is fair at rank D.
 
 ## 1. In one paragraph
