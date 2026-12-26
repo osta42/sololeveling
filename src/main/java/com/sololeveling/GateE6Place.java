@@ -80,7 +80,7 @@ final class GateE6Place {
    /** Where a body this wide stands: on the highest of what is under it. */
    static double stands(double x, double z, double wide) {
       double r = wide * 0.5 + 0.05;
-      return Math.max(Math.max(feet(x - r, z - r), feet(x + r, z - r)), Math.max(feet(x - r, z + r), feet(x + r, z + r)));
+      return Math.max(feet(x, z), Math.max(Math.max(feet(x - r, z - r), feet(x + r, z - r)), Math.max(feet(x - r, z + r), feet(x + r, z + r))));
    }
 
    /** How far this place is from the middle of the path. */

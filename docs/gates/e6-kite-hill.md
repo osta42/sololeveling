@@ -136,3 +136,23 @@ Five blocks tall: white wall, spruce and red, yellow and blue wool. Now and then
 9. The Kitemaker is an old man, worn and bright, not a monster. He sits down at the end; he does not burst.
 10. The child's kite as the hidden thing.
 11. No new sound files: the game's own, at other pitches.
+
+## 13. What was built, and where it differs
+Built 2026-12-26 on `claude/gate-e6`: `GateE6` (the gate and the wind's schedule), `GateE6Wind` (the one sum), `GateE6Place` (blocks), `GateE6Shapes` (carved), `GateE6Beast` (three creatures), `GateE6Maker` (the Lord), `client/GateE6Art`, `client/GateE6Moves`, `client/GateE6Gale` (moves the hunter), `assets/gatee6`.
+
+**As planned:** both arrangements, 9 creatures, all moves, eight winds, stones as shelter, red gate's Gale, hunt and hold, the ending, the child's kite, the gate stone.
+
+**Different from the plan:**
+- He begins no new cut in the last second before a gust, so that he is nearly always free to open his kite for it.
+- Being blown over also costs him 4% of his health, besides the 4.5 seconds on his back.
+- Thistle heads are rose, not purple: warnings stay the only violet.
+- The Thistleback asleep still shows its face low in the bush. Whoever looks closely is warned.
+- Half steps of the slope are mossy cobble slabs under thin carved turf: the game has no slab of grass.
+
+- At the end most of the 34 large kites and three of the flocks come down on the hill; the other flocks lie on the fields round it.
+
+**Numbers:** 22,798 and 22,789 blocks of 60,000. 17,259 carved boxes of 24,000. 226 kites. A gust carries one who stands still in the open about 7 blocks.
+
+**Checked without a game:** both arrangements walked from the entry to the heart, the chest and every creature, also by a body of the size of the Lord and of the Thistleback; the base's own floor check finds no fault; every stance and the views were drawn and looked at (`docs/shots/gates/e6/`). Not checked: creatures laid for two to four hunters (18 for four). They are put down by the same rule as the nine.
+
+**Only a game can show:** how the push feels at different frame rates and with a slow connection; how loud the wind is; how often one hunter really gets round him in time; whether two gusts in a row are too much in a red gate; the pace of five minutes; particles in the front.

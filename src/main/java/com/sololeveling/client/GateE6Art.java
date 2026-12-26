@@ -215,22 +215,33 @@ final class GateE6Art extends FloorArt {
          off = Math.hypot(lx, lz - MIDDLE);
          if (off < 4) {
             lx += 5;
+         } else if (off > 24 && i % 4 != 3) {
+            // most of them come down on the hill itself
+            double near = 13 + i * 7 % 11;
+            lx *= near / off;
+            lz = MIDDLE + (lz - MIDDLE) * near / off;
          }
+         // flat on the grass, its head uphill
+         off = Math.hypot(lx, lz - MIDDLE);
+         float lies = off > 12 && off < 27 ? -68 : -88, round = Mth.wrapDegrees((float)Math.toDegrees(Math.atan2(lx, lz - MIDDLE)) - to - 180);
          float rock = 4 * down * (1 - down), sway = sin(over * 0.13F + i);
          float gx = (float)(lx - k[0]), gz = (float)(lz - k[2]), gy = (float)(GateE6Shapes.ground(lx, lz) + 0.34 + 0.03 * (i % 9) - k[1]);
          p.move(kite, x + (gx - x) * down + 3.2F * rock * sway, y + (gy - y) * down, z + (gz - z) * down + 2 * rock * sin(over * 0.1F + i * 2));
-         p.turn(kite, 58 * down + 30 * rock * sin(over * 0.13F + i + 1.4F), to + 180 + 40 * down * sin(i * 3.1F), 34 * rock * sway);
+         p.turn(kite, lies * down + 30 * rock * sin(over * 0.13F + i + 1.4F), to + 180 + round * down, 34 * rock * sway);
          if (k[6] != 4) {
-            p.turn(tail, -40 * rock, 0, 0);
+            p.turn(tail, -40 * rock, 0, 24 * down * sin(i * 3.1F));
          }
       }
       for (int i = 0; i < FLOCK.length; i++) {
          double[] f = FLOCK[i];
          String bone = "f" + i;
          float starts = GateE6.FIRST_DOWN - 10 + (i * 29 % 100) * 0.9F, down = still ? ramp(over, starts, starts + 88) : 0, rock = 4 * down * (1 - down);
-         float fall = (float)(f[1] - GateE6Shapes.ground(f[0], f[2]) - 1.2) * down;
-         p.move(bone, (1 - down) * (2 + 3 * hard) * sin(clock * 0.02F + i) + 4 * rock * sin(over * 0.09F + i), (1 - down) * 1.6F * sin(clock * 0.027F + i * 2) - fall, 4 * rock * sin(over * 0.07F + i * 2));
-         p.turn(bone, 0, to + 180, 5 * hard * sin(clock * 0.2F + i) + 7 * rock * sin(over * 0.11F + i)).size(bone, 1, 1 - 0.88F * down, 1);
+         // three flocks come down on the top, the others on the fields; all lie flat
+         boolean top = i < 3;
+         double lx = top ? 4.5 * Math.cos(i * 2.1) : f[0], lz = top ? MIDDLE + 4.5 * Math.sin(i * 2.1) : f[2], ly = (top ? 6 : GateE6Shapes.ground(lx, lz)) + 0.3 + 0.05 * i % 0.3;
+         p.move(bone, (float)(lx - f[0]) * down + (1 - down) * (2 + 3 * hard) * sin(clock * 0.02F + i) + 4 * rock * sin(over * 0.09F + i), (float)(ly - f[1]) * down + (1 - down) * 1.6F * sin(clock * 0.027F + i * 2), (float)(lz - f[2]) * down + 4 * rock * sin(over * 0.07F + i * 2));
+         float small = top ? 1 - 0.4F * down : 1;
+         p.turn(bone, -88 * down, to + 180 + 70 * i * down, 5 * hard * (1 - down) * sin(clock * 0.2F + i) + 7 * rock * sin(over * 0.11F + i)).size(bone, small, small, 1 - 0.985F * down);
       }
    }
 
