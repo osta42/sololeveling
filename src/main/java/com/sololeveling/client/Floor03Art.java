@@ -52,7 +52,7 @@ final class Floor03Art extends FloorArt {
    void pose(FloorMob mob, String shape, DeepArt.Pose p, PoseStack stack, float partial, float age, int act, float t, float walk, float step, float dying) {
       float o = mob.getId() * 1.7F;
       switch (shape) {
-         case "caliper" -> caliper(p, age + o, act, t, walk, step, dying, mob.flag(Floor03Mob.CRACKED), mob.flag(Floor03Mob.MEASURING));
+         case "caliper" -> caliper(p, age + o, act, t, walk, step, dying, mob.flag(Floor03Mob.CRACKED), mob.flag(Floor03Mob.MEASURING), mob.flag(Floor03Mob.LEFT));
          case "journeyman" -> {
             FloorProp hall = Floor03Belts.hall();
             double beat = -1.0;
@@ -62,7 +62,7 @@ final class Floor03Art extends FloorArt {
             }
             journeyman(p, age + o, act, t, walk, step, dying, mob.flag(Floor03Mob.CRACKED), beat);
          }
-         case "walkingpress" -> press(p, age + o, act, t, walk, step, dying, mob.flag(Floor03Mob.CRACKED), mob.flag(Floor03Mob.SHUT));
+         case "walkingpress" -> press(p, age + o, act, t, walk, step, dying, mob.flag(Floor03Mob.CRACKED), mob.flag(Floor03Mob.SHUT), mob.flag(Floor03Mob.HOLDS));
          default -> {
          }
       }
@@ -91,7 +91,7 @@ final class Floor03Art extends FloorArt {
 
    // ---------------------------------------------------------------- the Caliper
 
-   static void caliper(DeepArt.Pose p, float age, int act, float t, float walk, float step, float dying, boolean cracked, boolean measuring) {
+   static void caliper(DeepArt.Pose p, float age, int act, float t, float walk, float step, float dying, boolean cracked, boolean measuring, boolean left) {
       if (dying > 0.0F) {
          // the pin flies, the legs part, the dial rolls away
          float go = 1.0F - (1.0F - dying) * (1.0F - dying), fall = Math.min(1.0F, dying * 1.8F);
@@ -148,6 +148,29 @@ final class Floor03Art extends FloorArt {
             lean += 18 * shut * (1 - free) - 8 * two * (1 - shut);
             needle = -60 * one - 60 * two + 240 * shut;
          }
+         case Floor03Mob.Caliper.CUT -> {
+            // snips at the air, crouched; then both legs forward, wide open, and shut on whoever is there
+            float ready = hold(t, 0, 6, 14, 17), snips = Math.abs(sin(t * 0.63F)) * ready;
+            float kick = hold(t, 14, 18.5F, 24, 32), wide = hold(t, 13, 17.5F, 19, 20.5F), shut = hold(t, 19, 20.5F, 25, 34);
+            open += 1.1F * snips + 1.9F * wide - 0.95F * shut;
+            lift -= 0.26F * ready + 0.55F * kick + 0.12F * hold(t, 28, 32, 35, 41);
+            lean += 16 * ready - 14 * kick + 10 * hold(t, 28, 32, 35, 41);
+            p.turn("legL", -14 * ready - 74 * kick, 0, 0).turn("legR", -14 * ready - 74 * kick, 0, 0);
+            p.turn("shinL", 20 * ready - 4 * kick, 0, 0).turn("shinR", 20 * ready - 4 * kick, 0, 0);
+            // the cut lies a little aslant
+            p.turn("body", 0, 0, 14 * kick);
+            needle = 110 * snips - 200 * shut;
+         }
+         case Floor03Mob.Caliper.SPRING -> {
+            // off one point, over, and down on the other
+            float s = left ? 1 : -1, off = hold(t, 0, 2.5F, 7, 11), down = hold(t, 8, 10, 11, 14);
+            open += 0.8F * off + 0.35F * down;
+            lift += 0.05F * off - 0.16F * down;
+            p.turn("body", 0, 0, s * (-20 * off + 9 * down));
+            p.turn(left ? "legR" : "legL", 0, 0, -s * 14 * off);
+            lean -= 8 * off;
+            needle = s * 120 * off;
+         }
          default -> {
          }
       }
@@ -163,7 +186,7 @@ final class Floor03Art extends FloorArt {
    // ---------------------------------------------------------------- the Journeyman
 
    static void journeyman(DeepArt.Pose p, float age, int act, float t, float walk, float step, float dying, boolean cracked, double beat) {
-      p.hide("hot");
+      p.hide("hot").hide("cast");
       if (cracked) {
          p.hide("plate");
       }
@@ -252,6 +275,33 @@ final class Floor03Art extends FloorArt {
                p.size("hot", glow, glow, glow);
             }
          }
+         case Floor03Mob.Journeyman.CAST -> {
+            // stoops and hooks it out, draws it back, goes once round with it, lets go
+            float gone = Floor03Mob.Journeyman.LOOSED, stoop = hold(t, 0, 7, 9, 16), out = hold(t, 12, 19, gone + 2, gone + 14), after = hold(t, gone - 1, gone + 3, gone + 8, gone + 20);
+            float round = Math.clamp((t - 17) / (gone - 17), 0.0F, 1.0F);
+            lean += 40 * stoop - 9 * out + 20 * after;
+            bob -= 0.24F * stoop + 0.07F * out;
+            armL += -44 * stoop - 66 * out - 26 * after;
+            foreL += 10 * stoop + 16 * out + 6 * after;
+            outL += 20 * out;
+            // the other arm holds against it
+            armR += 22 * stoop - 30 * out;
+            outR += 54 * out;
+            foreR -= 20 * out;
+            turn += 26 * hold(t, 11, 17, 17, 24) - 22 * after;
+            p.turn("root", 0, 360 * round * round * (2 - round), 0);
+            for (int side = 0; side < 2; side++) {
+               // small steps to stay under it
+               float s = sin(t * 0.85F + side * 3.14F) * hold(t, 16, 19, gone - 1, gone + 3);
+               p.turn(side == 0 ? "legL" : "legR", -30 * stoop + 20 * s, 0, (side == 0 ? -8 : 8) * out).turn(side == 0 ? "shinL" : "shinR", 44 * stoop + 18 * Math.max(0, s) + 8 * out, 0, 0);
+            }
+            boolean has = t > 7 && t < gone;
+            p.turn("tongA", 0, has ? -14 : 12, 0).turn("tongB", 0, has ? 14 : -12, 0);
+            if (has) {
+               float glow = 1 + 0.03F * sin(t * 1.7F);
+               p.mode("cast", 0).size("cast", glow, glow, glow);
+            }
+         }
          default -> {
          }
       }
@@ -268,7 +318,7 @@ final class Floor03Art extends FloorArt {
 
    // ---------------------------------------------------------------- the Walking Press
 
-   static void press(DeepArt.Pose p, float age, int act, float t, float walk, float step, float dying, boolean cracked, boolean shut) {
+   static void press(DeepArt.Pose p, float age, int act, float t, float walk, float step, float dying, boolean cracked, boolean shut, boolean holds) {
       if (cracked) {
          p.hide("plate");
       }
@@ -352,6 +402,44 @@ final class Floor03Art extends FloorArt {
                leg(legs, q, 12 * brace + 26 * gait - sz * 6 * brace, 0, (sz > 0 ? 8 : -14) * brace + 14 * Math.max(0, gait), 0);
             }
             wheel = age * 5 + t * t * 0.9F;
+         }
+         case Floor03Mob.WalkingPress.CLAMP -> {
+            float shuts = Floor03Mob.WalkingPress.CLOSES, falls = Floor03Mob.WalkingPress.CRUSHES, frees = Floor03Mob.WalkingPress.OPENS;
+            // rears on its hind legs, forelegs wide; they close, and keep closed only if someone is between them
+            float end = holds ? falls + 2 : shuts + 6, raise = hold(t, 1, 17, end, end + 10), grips = hold(t, shuts - 2, shuts + 1, end, end + 8);
+            float lift = holds ? hold(t, shuts + 6, falls - 8, falls - 3, falls) : 0, over = holds ? hold(t, falls - 6, falls - 0.5F, frees, frees + 11) : 0;
+            float hit = holds ? ramp(t, falls - 3, falls) * (1 - ramp(t, frees, frees + 11)) : 0, strain = holds ? hold(t, shuts + 2, shuts + 5, falls - 5, falls - 2) : 0;
+            red = t < end;
+            lean += -11 * raise * (1 - over) + 5 * over + 1.2F * sin(t * 1.1F) * strain;
+            for (int q = 0; q < 4; q++) {
+               float sx = q < 2 ? -1 : 1;
+               if (q % 2 == 0) {
+                  leg(legs, q, -44 * raise + 1.5F * sin(t * 1.4F) * strain, sx * (22 * raise - 25 * grips), 26 * raise, -sx * (6 * raise + 14 * grips));
+               } else {
+                  // the hind feet stay where they are when it leans over them
+                  leg(legs, q, 10 * raise + 20 * over, sx * 5 * raise, 0, -sx * 5 * raise);
+               }
+            }
+            p.move("body", 0, 0, 0.95F * over);
+            ram += 0.42F * lift;
+            down = 0.96F * hit;
+            wheel = age * 5 + (holds ? 420 * ramp(t, shuts, falls) : 0);
+         }
+         case Floor03Mob.WalkingPress.HOP -> {
+            float jumps = Floor03Mob.WalkingPress.JUMPS, lands = Floor03Mob.WalkingPress.DOWN;
+            float squat = hold(t, 1, 15, jumps - 1, jumps + 2), air = hold(t, jumps, jumps + 3, lands - 3, lands), slam = hold(t, lands - 0.5F, lands + 2, lands + 5, lands + 18);
+            red = t < lands;
+            lean += -5 * squat + 7 * air + 3 * slam;
+            crouch(legs, 1.25F * squat + 1.45F * slam);
+            for (int q = 0; q < 4; q++) {
+               // in the air the feet hang back, each its own way
+               float sz = q % 2 == 0 ? 1 : -1;
+               leg(legs, q, (14 + 5 * sin(t * 0.9F + q)) * air, 0, (16 - 6 * sz) * air, 0);
+            }
+            ram += 0.34F * squat + 0.2F * air - 0.12F * slam;
+            p.turn("body", 0, 0, 3.5F * sin((t - lands) * 0.9F) * hold(t, lands, lands + 1, lands + 3, lands + 16));
+            bob += 0.015F * sin(t * 2.8F) * squat;
+            wheel = age * 5 + t * t * 0.4F;
          }
          default -> {
          }
