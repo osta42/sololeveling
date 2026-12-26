@@ -123,7 +123,8 @@ public final class OldGear {
    static final Set<String> MODS = Set.of("wizards", "paladins", "archers", "rogues", "armory_rpgs", "spell_engine");
    private static final ResourceLocation FIRST_RUNE = rune("arcane_beam", 1);
    private static final ResourceLocation AUTO_FIRE = ResourceLocation.fromNamespaceAndPath("archers", "afh"), HOOK = ResourceLocation.fromNamespaceAndPath("archers", "auto_fire_hook"),
-      JOB_RUNE = ResourceLocation.fromNamespaceAndPath("sgexpansion", "job_rune");
+      JOB_RUNE = ResourceLocation.fromNamespaceAndPath("sgexpansion", "job_rune"),
+      KNOWN_SPELLS = ResourceLocation.fromNamespaceAndPath("sgexpansion", "known_spells");
 
    public static final DeferredRegister<RecipeSerializer<?>> SERIALIZERS = DeferredRegister.create(Registries.RECIPE_SERIALIZER, SoloLeveling.MODID);
    static final java.util.function.Supplier<RecipeSerializer<OldGearRecipe>> RECIPE = SERIALIZERS.register("old_gear", OldGearRecipe.Serializer::new);
@@ -467,6 +468,13 @@ public final class OldGear {
          }
       }
       return false;
+   }
+
+   /** Whether the hunter knows a staff spell: Silent Gear Expansion keeps the list on the player. The saved number is a second way in, for other scrolls. */
+   static boolean hasLearnedSpell(ServerPlayer player) {
+      var known = net.neoforged.neoforge.registries.NeoForgeRegistries.ATTACHMENT_TYPES.get(KNOWN_SPELLS);
+      return Sys.data(player).num("spell.learned") > 0
+         || known != null && player.hasData(known) && player.getData(known) instanceof java.util.Collection<?> spells && !spells.isEmpty();
    }
 
    static boolean isJobRune(ResourceLocation item) {

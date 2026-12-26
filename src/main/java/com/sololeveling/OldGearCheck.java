@@ -38,7 +38,7 @@ import org.slf4j.Logger;
 
 /**
  * Whether the old class gear is really gone ({@link OldGear}), against the real mods: run oldGearServer, or -Dsololeveling.oldgear=true
- * on any server. The world is looked at three times: switch off, on, and off again. Off, the old pieces must turn up (so the check can
+ * on any server. The world is looked at with the switch off, on, and off again. Off, the old pieces must turn up (so the check can
  * see them) and the second time must be the same as the first; on, none may be craftable, in loot, for sale or in the item list.
  */
 final class OldGearCheck {
@@ -64,7 +64,13 @@ final class OldGearCheck {
       OldGearCheck check = new OldGearCheck();
       OldGear.forced = false;
       check.list();
-      Look off = check.look(server, "off");
+      check.look(server, "off, first start");
+      // the class mods can only fill their loot lists from the second load on (their log says "needs a game restart"), so that one is compared
+      reload(server, () -> check.compared(server, check.look(server, "off"), done));
+   }
+
+   private void compared(MinecraftServer server, Look off, Runnable done) {
+      OldGearCheck check = this;
       OldGear.forced = true;
       reload(server, () -> {
          Look on = check.look(server, "on");
@@ -81,6 +87,7 @@ final class OldGearCheck {
             check.check("off again: the very same recipes", again.recipes.equals(off.recipes));
             check.check("off again: old pieces crafted as before", again.crafted.equals(off.crafted));
             check.check("off again: the same item list", again.shown.equals(off.shown));
+            check.check("off again: the same old pieces in loot (" + off.looted.size() + ", then " + again.looted.size() + ")", again.looted.equals(off.looted));
             LOG.info("[old gear] RESULT {}: {} passed, {} failed", check.failed == 0 ? "PASSED" : "FAILED", check.passed, check.failed);
             done.run();
          });
@@ -217,7 +224,7 @@ final class OldGearCheck {
 
    private void compare(Look off, Look on) {
       this.check("off: old pieces can be crafted (" + off.crafted.size() + ")", off.crafted.size() > 150);
-      this.check("off: old pieces are in loot (" + off.looted.size() + ")", !off.looted.isEmpty());
+      this.check("off: old pieces are in loot (" + off.looted.size() + ")", off.looted.size() > 100);
       this.check("off: old pieces are for sale (" + off.sold.size() + ")", !off.sold.isEmpty());
       this.check("off: old pieces are in the item list (" + off.shown.size() + ")", !off.shown.isEmpty());
       this.check("on: none can be crafted " + on.crafted, on.crafted.isEmpty());

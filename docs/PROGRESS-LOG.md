@@ -2,6 +2,9 @@
 
 Newest entry first. One entry per clean-up or milestone: what was true on GitHub at that moment. The running state is in HANDOFF.md; this file is the history.
 
+## 2026-12-26: the old class gear can be retired (branch old-gear, not installed, switch off)
+One switch (`config/solo_leveling-old-gear.toml`, `retire`) takes 279 old pieces out of crafting, loot, trades and the item list; owned ones keep working and can be turned into runes in a crafting grid. The jobs chapter of the quest book asks for the new magic, ids unchanged. List, choices, check and open points: `docs/MAGIC.md`, "Old gear".
+
 ## 2026-12-26: first real-game check of 2.76.0 finds the Skyforged bow far too strong
 Self-tests 819/0 and 338/0 (nine checks followed the doubled health). In the whole pack a Ranger's full draw with a Skyforged bow and Power 10 did 2,449 to 7,850, not the 980 to 1,430 worked out: Silent Gear's bows lack `ranged_weapon:damage`, so Ranged Weapon API raised the arrow's speed with Perception but never took that off its damage, and the skills that grow with the bow had nothing. `Archery.ranged` gives such bows the plain 6 (crossbows 9). Doubled health, Saint's Dragons, golems and the draw time (1.75 times) hold in the game. The same day the owner chose runes for the one magic system (docs/MAGIC.md).
 

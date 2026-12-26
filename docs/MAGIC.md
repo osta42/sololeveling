@@ -74,10 +74,61 @@ To check when built: ranged haste from runes comes on top of the Ranger's 30% an
 ## Looks
 Wizards, Paladins, Archers, Rogues and Armory are "All Rights Reserved": **never copy their models or textures into our jars.** The mods stay installed; a piece with a job rune shows the matching model from there, simpler ones at the low tiers, Armory's at the top. Each player can switch that off and keep the armour's own look.
 
-## Old items
-- The staffs, wands, books, manuals, robes, plate, armour, bows and weapons of those mods leave crafting, loot and trades. Owned ones keep working and can be converted into the matching rune. Nothing is deleted from an inventory.
-- Quests that ask for wands, runes or the binding table are mended (`pack/config/ftbquests`, jobs chapter).
-- Jewelry, Relics, quivers and the skill trees stay.
+## Old gear
+Built 2026-12-26 on `claude/old-gear-62e4d7`. **Switched off, not installed.** Owned pieces keep working; nothing is taken from an inventory, a chest or the world. All choices here are builder's picks.
+
+**The switch:** `retire` in `config/solo_leveling-old-gear.toml` (copy in `pack/config`), false. Turn it on only when the runes and the staff spells are installed, then restart. Without the runes in Silent Gear Expansion it does nothing, whatever the file says, and the log says so. The quest book in `pack/config/ftbquests` is already the new one: **install it together with the switch, not before.**
+
+**How it works** (`OldGear`): it acts on what comes out in the end, so the mods' own config files cannot bring a piece back.
+| Where | With the switch on |
+|---|---|
+| Crafting, smithing | the recipes are taken out when the world loads. Melting an old piece into nuggets stays |
+| Chests, creatures, fishing | an old piece becomes its rune (1 in 4), a rune slate (1 in 4), or rune stones, arrows, emeralds and such |
+| Villagers | an offer of tier 2 gear becomes the tier 1 rune for 24 emeralds; the others become slates, stones, arrows, bottles o' enchanting and other wares (`OldGear.WARES`). Villagers from before change when somebody talks to them, and stay changed if the switch goes off again |
+| Spell Binding Table | not craftable. One that stands somewhere still binds spells to a book, but makes no new book |
+| Creative menu, JEI | the pieces are gone; the ways to turn them into runes are shown |
+
+**Retired, 279 items** (`data/solo_leveling/old_gear.json`, written by `java tools/OldGearList.java <mods folder>`, which stops at an item it does not know):
+- Wizards: all wands, staffs and robes. Paladins: all wands, staffs, claymores, great hammers, maces, kite shields, robes and plate. Archers: all bows, crossbows, spears and armour. Rogues: all daggers, sickles, double axes, glaives and armour.
+- Armory: all 16 sets, their eight upgrade crystals and the Smithing Template.
+- The Spell Book, the Spell Binding Table, and the Monk's, Archer's and Arms Workbench. There are no separate class manuals: they are Spell Books.
+- **Stay:** quivers, the Auto-Fire Hook, spell scrolls, rune stones and pouches, Jewelry, Relics, the skill trees. **Arsenal's unique weapons too: not discussed with the owner.**
+- The villagers' houses still come with their workbench, since the villager needs it. Breaking it gives it to whoever breaks it.
+
+**An old piece into a rune:** the player lays it in a crafting grid. The text on the piece names the rune and warns that name, trim and wear are lost. **Enchantments are not lost: they stay in the grid as an enchanted book.** An Auto-Fire Hook comes off first, by laying the bow in the grid alone.
+| Tier | From |
+|---|---|
+| 1 | wood, stone, flint, iron and gold weapons, novice and acolyte wand, wizard staff, composite longbow, first armour sets (Wizard, Paladin, Priest, Archer, Rogue, Warrior) |
+| 2 | the element and holy staffs and wands, diamond and netherite weapons, the other bows, the class sets and their netherite versions |
+| 3 | aether, aeternium, ruby, crystal and smaragdant weapons, and Armory |
+
+| Old piece | Rune |
+|---|---|
+| Arcane, fire, frost robes, staffs, wands | `arcane_beam`, `fire_meteor`, `frost_shield` |
+| Wizard Robe, Wizard Staff, Novice Wand, Aether staff | the player's choice of these three, by the rune stone laid beside it |
+| Priest and Prior robes, holy wands and staffs | `holy_circle` |
+| Paladin and Crusader plate, claymores, hammers, maces, kite shields | `holy_guard` |
+| Archer and Ranger armour, bows, crossbows, spears | `archer_barrage` |
+| Rogue and Assassin armour, daggers, sickles | `rogue_step` |
+| Warrior and Berserker armour, double axes, glaives | `warrior_charge` |
+| Armory | its own version: Astral `arcane_beam`, Tempest `arcane_barrage`, Scarlet `fire_meteor`, Smouldering `fire_storm`, Glacier `frost_shield`, Rimeweave `frost_lance`, Avatar `holy_circle`, Absolution `holy_penance`, Justicar `holy_guard`, Lightbringer `holy_judgement`, Strider `archer_barrage`, Riftstalker `archer_wolf`, Deathmantle `rogue_step`, Slayer `rogue_trap`, Destroyer `warrior_charge`, Onslaught `warrior_shout` |
+| Armory's crystals | a tier 3 rune of one of the two sets each was for, by what lies beside it: arcane, fire, frost or healing stone, arrow (archer), leather (rogue), iron ingot (plate, warrior) |
+| Armory's Smithing Template | 8 diamonds, what a copy cost |
+| Spell Books, tables, workbenches | nothing: they are kept as they are. Spells already in somebody's Spell Books count as learned (default of the lead session; mage-final builds it), so nobody loses a spell |
+
+No old piece becomes a lightning rune: those mods have no lightning gear.
+
+**Quests** (jobs chapter; ids and everybody's progress unchanged): a Silent Gear staff, a job rune, a learned spell, a Silent Gear bow, a warhammer. No other quest or loot table in the pack names an old item (all jars searched). The learned spell reads the list Silent Gear Expansion keeps on the player (`sgexpansion:known_spells`, branch `unified-magic`); the hunter's saved number `spell.learned` counts too.
+
+**The check:** `gradle --offline -PwithOldGear runOldGearServer`, no window, with the pack's jars of those mods in `libs/oldgear` and a Silent Gear Expansion that has the runes. It looks at the world with the switch off, on and off again: every recipe, every loot table rolled 40 times, 30 villagers of every trade and level, the item list, and every way to a rune in a crafting grid. The class mods fill their loot lists only from the second load on, so the world is loaded twice before the comparison.
+
+Result 2026-12-26: a first run passed 22 of 22, but compared loot with an unfinished first load. The corrected check has **not run yet**.
+
+**Open points**
+- The "learn a spell" quest: read against the code of `unified-magic` on 2026-12-26, never run together with it. Once that branch is merged, read a scroll and see the quest tick. If the list is renamed there, change `KNOWN_SPELLS` in `OldGear.java`.
+- Never seen in a game with a window: the text on the pieces, crafting by hand, JEI, a villager's window, the quest pages, the whole pack.
+- The jobs chapter of the quest book and the switch belong together: install and turn on both, or neither.
+- Arsenal's unique weapons are still found and made; the owner has not been asked.
 
 ## What the installed mods allow (read from their files 2026-12-26, not yet seen in a game)
 - **A staff can hold its own spells: yes.** Spell Engine 1.10.9 keeps an item's spells in a data component on the stack (`SpellDataComponents.SPELL_CONTAINER`: access, pool, slot, most spells, list of ids), with public `addSpell` and `removeSpell`. The main hand is one of the places it collects spells from.

@@ -1386,6 +1386,10 @@ public final class SelfTest {
       this.check("no skill is usable at level 4, the first one at level 5 counts as learned for the book", !at.apply("skill_learned"));
       data.level = 5;
       this.check("a general skill unlocked by level counts as a skill learned", at.apply("skill_learned"));
+      boolean noSpell = !at.apply("spell_learned");
+      data.num("spell.learned", 1);
+      this.check("a learned staff spell counts for the book, none does not", noSpell && at.apply("spell_learned"));
+      data.num("spell.learned", 0);
       this.check("the king's bell grows louder inwards and downwards, and is silent on the last floor", KingsBell.land(0, false) > KingsBell.land(1500, false)
          && KingsBell.land(1500, false) > KingsBell.land(3000, false) && KingsBell.land(3000, false) > KingsBell.FAR && KingsBell.land(500, true) > KingsBell.land(500, false)
          && KingsBell.floor(19) > KingsBell.floor(1) && KingsBell.floor(19) <= 1.0F && KingsBell.floor(20) == 0.0F);

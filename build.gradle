@@ -35,6 +35,7 @@ neoForge {
             gameDirectory = project.file("run/oldgear")
             systemProperty "sololeveling.selftest", "true"
             systemProperty "sololeveling.oldgear", "true"
+            systemProperty "neoforge.enabledGameTestNamespaces", "solo_leveling" // not Silent Gear's own tests
             loadedMods = [mods.solo_leveling]
             jvmArgument "-Xmx3G"
         }
