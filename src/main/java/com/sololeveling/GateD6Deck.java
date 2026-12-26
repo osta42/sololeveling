@@ -166,6 +166,20 @@ public final class GateD6Deck {
       return GEARS[deck] == null ? null : GEARS[deck].position();
    }
 
+   /** What the floor alone moved someone on this client in the last tick: take it off, and what is left is their own walking. */
+   public static Vec3 carried(net.minecraft.world.entity.Entity one) {
+      for (int i = 0; i < 3; i += 2) {
+         Vec3 middle = middle(i);
+         if (middle != null && Math.abs(one.getY() - middle.y) < 0.7) {
+            double x = one.xo - middle.x, z = one.zo - middle.z, r = Math.hypot(x, z);
+            if (r < (i == 0 ? EDGE : RIM) + 0.25) {
+               return step(x, z, i == 0 ? pull(r, NOW[0] - BEFORE[0]) : pull(r, NOW[1] - BEFORE[1], NOW[2] - BEFORE[2]));
+            }
+         }
+      }
+      return Vec3.ZERO;
+   }
+
    private static void look(Player player) {
       boolean all = true;
       for (int i = 0; i < 3; i++) {
