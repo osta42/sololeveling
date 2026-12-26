@@ -28,6 +28,8 @@ import net.neoforged.neoforge.event.entity.living.LivingKnockBackEvent;
 
 /** The Guardian's, the Berserker's and the Blade Dancer's part of the self-test (docs/CLASSES.md). A fake hunter neither ticks nor moves, so time is stepped by hand. */
 final class SelfTestClasses {
+   private static final String[] OLD = {"QUICKSTEP", "GRASP", "REND", "DREAD", "VEIL", "TEMPEST", "RIFTSTEP", "SUNDER", "SECOND_WIND", "GRAVEWELL", "SEVERANCE", "ZENITH", "RIBBON_CUT", "MIRRORSTEP",
+      "BLOOD_OATH", "RUIN", "ARCANE_LANCE", "RIMEBIND", "FANFIRE", "QUARRY_MARK", "BULWARK", "AEGIS", "BREAKING_ROAR", "ECHO_EDGE", "UNDYING_EMBER", "CINDERFALL", "OVERCHANNEL", "EMBER_FIELD", "LAST_WORD"};
    private final ServerLevel level;
    private final FakePlayer player;
    private final PlayerData data;
@@ -119,6 +121,15 @@ final class SelfTestClasses {
    }
 
    private void shared() {
+      // skills are saved by their place in the list: a merge that moves one would mix up every hunter's slots
+      List<String> order = java.util.Arrays.stream(Skill.values()).map(Enum::name).toList();
+      List<String> old = List.of(OLD), mage = List.of("MENDING_LIGHT", "WARDING_SHELL", "BATTLE_HYMN", "CLEAR_WATERS", "AUREOLE", "NONE_SHALL_FALL"),
+         close = List.of("GATEBREAKER", "SANCTUM", "OATHWALL", "WARPATH", "RED_HARVEST", "UNBOWED", "SLIPSTREAM", "RAZOR_WALTZ", "LAST_DANCE");
+      this.check.accept("every skill of 2.76.0 stands where it stood", order.size() >= old.size() && order.subList(0, old.size()).equals(old));
+      List<String> whole = new ArrayList<>(old);
+      whole.addAll(mage);
+      whole.addAll(close);
+      this.check.accept("then the Support Mage's six, then these nine (fails until claude/support-mage is merged in: DO NOT INSTALL before that)", order.size() >= whole.size() && order.subList(0, whole.size()).equals(whole));
       boolean levels = true;
       for (Jobs.Job job : new Jobs.Job[]{Jobs.Job.GUARDIAN, Jobs.Job.BERSERKER, Jobs.Job.BLADE_DANCER}) {
          levels &= java.util.Arrays.stream(Skill.values()).filter(s -> s.job == job).map(s -> s.unlockLevel).filter(l -> l > 40).toList().equals(List.of(55, 70, 100));

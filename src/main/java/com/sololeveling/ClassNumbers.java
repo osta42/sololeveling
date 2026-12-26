@@ -14,11 +14,18 @@ public final class ClassNumbers {
    // ---------------------------------------------------------------- blows
 
    /** What each class makes of a blow, a skill of blows and a Weapon Art. */
-   public static final float BLADE_DANCER = 1.5F, BERSERKER = 1.7F, GUARDIAN = 1.0F;
+   public static float BLADE_DANCER = 1.5F, BERSERKER = 1.7F, GUARDIAN = 1.0F;
    /** A Berserker's slow weapons (axes, hammers, maces, great blades) on top of that: x2.1 in all. */
-   public static final float HEAVY = 1.235F;
+   public static float HEAVY = 1.235F;
    /** A Guardian's blows grow by this share of their full health over their attack damage, so Vitality hits too; */
-   public static final float WEIGHT = 0.08F;
+   public static float WEIGHT = 0.08F;
+
+   /** Blows as they were in 2.76.0, for the measuring run: the skills and gauges alone. */
+   static void plainBlows() {
+      BLADE_DANCER = BERSERKER = GUARDIAN = HEAVY = 1.0F;
+      WEIGHT = 0.0F;
+   }
+
    /** this much more at most, for someone with a bare hand and all the health in the world. */
    public static final float WEIGHT_MOST = 2.0F;
    /** A Berserker's extra damage with no health left. */

@@ -37,6 +37,10 @@ final class ClassSim {
 
    /** One minute of one class. {@code health} is the share of health the hunter is held at. */
    private record Fight(String name, Jobs.Job job, float health, int foes) {
+      /** Whether the hunter can fall: then it is the time they stand that counts. */
+      boolean mortal() {
+         return this.health < 0.0F;
+      }
    }
 
    private final ServerLevel level;
@@ -50,6 +54,10 @@ final class ClassSim {
    private int fight = -1;
    private long began;
    private double nextSwing, mana;
+   /** Falls in this minute, the blow before armour and what of it was left at the first one. */
+   private int falls;
+   private float blow, wound;
+   private final StringBuilder stands = new StringBuilder();
 
    ClassSim(ServerLevel level, Path out, Runnable done) {
       this.level = level;
@@ -78,6 +86,14 @@ final class ClassSim {
          this.fights.add(new Fight("Berserker, unhurt", Jobs.Job.BERSERKER, 1.0F, foes));
          this.fights.add(new Fight("Berserker at a tenth of their health", Jobs.Job.BERSERKER, 0.1F, foes));
          this.fights.add(new Fight("Guardian", Jobs.Job.GUARDIAN, 0.8F, foes));
+      }
+      for (int foes : new int[]{1, 3}) {
+         this.fights.add(new Fight("Blade Dancer", Jobs.Job.BLADE_DANCER, -1.0F, foes));
+         this.fights.add(new Fight("Berserker", Jobs.Job.BERSERKER, -1.0F, foes));
+         this.fights.add(new Fight("Guardian", Jobs.Job.GUARDIAN, -1.0F, foes));
+      }
+      if (Boolean.getBoolean("sololeveling.classsim.plain")) {
+         ClassNumbers.plainBlows(); // new
       }
       NeoForge.EVENT_BUS.addListener(LivingDamageEvent.Post.class, this::onDamage);
       NeoForge.EVENT_BUS.addListener(ServerTickEvent.Post.class, this::onTick);
@@ -133,6 +149,19 @@ final class ClassSim {
       this.modifier(Attributes.ATTACK_DAMAGE, SWORD);
       this.modifier(Attributes.ATTACK_SPEED, SPEED);
       data.num(Mastery.Weapon.SWORD.dataKey(), 100 * Mastery.MAX_LEVEL * Mastery.MAX_LEVEL);
+      net.minecraft.world.item.Item[] armour = {net.minecraft.world.item.Items.NETHERITE_HELMET, net.minecraft.world.item.Items.NETHERITE_CHESTPLATE, net.minecraft.world.item.Items.NETHERITE_LEGGINGS,
+         net.minecraft.world.item.Items.NETHERITE_BOOTS};
+      net.minecraft.world.entity.EquipmentSlot[] slots = {net.minecraft.world.entity.EquipmentSlot.HEAD, net.minecraft.world.entity.EquipmentSlot.CHEST, net.minecraft.world.entity.EquipmentSlot.LEGS,
+         net.minecraft.world.entity.EquipmentSlot.FEET};
+      for (int i = 0; i < 4; i++) {
+         this.player.setItemSlot(slots[i], new net.minecraft.world.item.ItemStack(armour[i]));
+         this.player.getItemBySlot(slots[i]).forEachModifier(slots[i], (attribute, modifier) -> {
+            var instance = this.player.getAttribute(attribute);
+            if (instance != null) {
+               instance.addOrUpdateTransientModifier(modifier);
+            }
+         });
+      }
       Jobs.grant(this.player, fight.job());
       for (Skills.Skill skill : Skills.Skill.values()) {
          if (skill.job == fight.job()) {
@@ -141,6 +170,10 @@ final class ClassSim {
       }
       Sys.applyAttributes(this.player);
       this.player.removeAllEffects();
+      this.player.setHealth(this.player.getMaxHealth());
+      this.player.setAbsorptionAmount(0.0F);
+      this.falls = 0;
+      this.wound = 0.0F;
       MoreSkills.reset();
       this.player.moveTo(CHUNK * 16 + 8.5, FLOOR_Y + 1.0, CHUNK * 16 + 8.5, 0.0F, 0.0F);
       this.player.setYHeadRot(0.0F);
@@ -171,38 +204,36 @@ final class ClassSim {
    private void step(Fight fight, long now) {
       PlayerData data = Sys.data(this.player);
       long age = now - this.began;
-      this.player.setHealth(Math.max(1.0F, this.player.getMaxHealth() * fight.health()));
+      if (!fight.mortal()) {
+         this.player.setHealth(Math.max(1.0F, this.player.getMaxHealth() * fight.health()));
+      }
       Vindicator main = this.dummies.get(0);
       this.dummies.forEach(z -> {
          z.setData(Mobs.POSTURE, 0);
          z.setDeltaMovement(Vec3.ZERO);
       });
-      // what a fight brings besides: a blow taken every second, one slipped every four
-      if (age % 20 == 10 && fight.job() == Jobs.Job.GUARDIAN) {
-         Guardian.onStruck(new net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent(this.player,
-            new net.neoforged.neoforge.common.damagesource.DamageContainer(this.level.damageSources().mobAttack(main), 20.0F)));
-         float wound = Guardian.taken(this.player, this.player.getMaxHealth() * 0.05F);
-         ClassKit.feed(this.player, wound / this.player.getMaxHealth() * ClassNumbers.RESOLVE_HURT);
-      }
-      if (fight.job() == Jobs.Job.BLADE_DANCER) {
-         if (age % 80 == 40) {
-            BladeDancer.slipped(this.player);
-            if (MoreSkills.mirror(this.player)) {
-               MoreSkills.answer(this.player, main, Skills.MAX_LEVEL);
-               this.player.moveTo(CHUNK * 16 + 8.5, FLOOR_Y + 1.0, CHUNK * 16 + 8.5, 0.0F, 0.0F);
-               this.player.setYHeadRot(0.0F);
+      // every creature strikes once a second; every fourth blow finds a dodge in its way, whoever is dodging
+      for (int i = 0; i < this.dummies.size(); i++) {
+         if (age % 20 == 10 + 3 * i) {
+            if (age / 20 % 4 == 3) {
+               Skills.IFRAMES.merge(this.player.getUUID(), now + 1L, Math::max);
             }
+            this.struck(this.dummies.get(i));
          }
-         if (age % 20 == 5) {
-            BladeDancer.dodged(this.player, 0.0);
-         }
+      }
+      if (age % 20 == 5) {
+         BladeDancer.dodged(this.player, 0.0); // new
       }
       // one skill at a time, the rarest first; none during the Last Dance
-      if (age % 10 == 0 && !BladeDancer.DANCES.containsKey(this.player.getUUID())) {
+      if (age % 10 == 0 && !this.dancing()) {
          Skills.Skill[] all = Skills.Skill.values();
          for (int i = all.length - 1; i >= 0; i--) {
             if (all[i].job == fight.job() && Skills.cooldownLeft(data, all[i], now) == 0L) {
-               if (all[i] == Skills.Skill.LAST_DANCE && ClassKit.gauge(data) < 100.0F || all[i] == Skills.Skill.BLOOD_OATH && fight.health() < 0.5F) {
+               if (all[i] == Skills.Skill.LAST_DANCE && ClassKit.gauge(data) < 100.0F) continue; // new
+               if (all[i].id().equals("unbowed") && fight.mortal() && this.player.getHealth() > this.player.getMaxHealth() * 0.35F) {
+                  continue; // kept for when it is needed
+               }
+               if (all[i] == Skills.Skill.BLOOD_OATH && !fight.mortal() && fight.health() < 0.5F) {
                   continue;
                }
                data.mana = 10_000.0F;
@@ -215,18 +246,61 @@ final class ClassSim {
             }
          }
       }
-      if (now >= this.nextSwing && !BladeDancer.DANCES.containsKey(this.player.getUUID()) && !Berserker.CHARGES.containsKey(this.player.getUUID())) {
+      if (now >= this.nextSwing && !this.dancing()) {
          this.nextSwing = Math.max(this.nextSwing, now - 1.0) + 20.0 / this.player.getAttributeValue(Attributes.ATTACK_SPEED);
          main.invulnerableTime = 0;
          main.hurt(this.player.damageSources().playerAttack(this.player), (float)this.player.getAttributeValue(Attributes.ATTACK_DAMAGE));
       }
    }
 
+   /** Busy with a skill that leaves no hand free. */
+   private boolean dancing() {
+      if (BladeDancer.DANCES.containsKey(this.player.getUUID()) || Berserker.CHARGES.containsKey(this.player.getUUID())) return true; // new
+      return false;
+   }
+
+   /** One blow of a creature through all the rules but the game's own refusal to hurt a fake hunter. */
+   private void struck(Vindicator from) {
+      var source = this.level.damageSources().mobAttack(from);
+      this.blow = (float)from.getAttributeValue(Attributes.ATTACK_DAMAGE);
+      var container = new net.neoforged.neoforge.common.damagesource.DamageContainer(source, this.blow);
+      if (NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent(this.player, container)).isCanceled()) {
+         // Mirrorstep went behind the creature: back to the mark
+         this.player.moveTo(CHUNK * 16 + 8.5, FLOOR_Y + 1.0, CHUNK * 16 + 8.5, 0.0F, 0.0F);
+         this.player.setYHeadRot(0.0F);
+         return;
+      }
+      container.setNewDamage(net.minecraft.world.damagesource.CombatRules.getDamageAfterAbsorb(this.player, container.getNewDamage(), source, this.player.getArmorValue(),
+         (float)this.player.getAttributeValue(Attributes.ARMOR_TOUGHNESS)));
+      float shield = Math.min(this.player.getAbsorptionAmount(), container.getNewDamage());
+      container.setNewDamage(container.getNewDamage() - shield);
+      NeoForge.EVENT_BUS.post(new LivingDamageEvent.Pre(this.player, container));
+      this.player.setAbsorptionAmount(this.player.getAbsorptionAmount() - shield);
+      float left = container.getNewDamage();
+      if (this.wound == 0.0F) {
+         this.wound = left;
+      }
+      float health = this.player.getHealth() - left;
+      this.player.setHealth(Math.max(0.5F, health));
+      NeoForge.EVENT_BUS.post(new LivingDamageEvent.Post(this.player, container));
+      if (health <= 0.0F) {
+         this.falls++;
+         this.player.setHealth(this.player.getMaxHealth());
+      }
+   }
+
    private void record(Fight fight) {
       double total = this.sums.values().stream().mapToDouble(s -> s[0]).sum();
+      if (fight.mortal()) {
+         this.stands.append(String.format(Locale.ROOT, "| %s | %d | %.0f | %.1f | %.1f | %s | %,.0f |\n", fight.name(), fight.foes(), this.player.getMaxHealth(), this.blow, this.wound,
+            this.falls == 0 ? "the whole minute" : String.format(Locale.ROOT, "%.0f s (%d falls)", 60.0 / this.falls, this.falls), total / 60.0));
+         LOG.info("[classsim] {} against {}: {} falls", fight.name(), fight.foes(), this.falls);
+         return;
+      }
       double[] swing = this.sums.getOrDefault("a swing", new double[]{0.0, 1.0, 0.0});
-      this.rows.append(String.format(Locale.ROOT, "| %s | %d | %.1f | %.2f | %.0f | **%.0f** | %.0f | **%,.0f** | %.0f |\n", fight.name(), fight.foes(), this.player.getAttributeValue(Attributes.ATTACK_DAMAGE),
-         this.player.getAttributeValue(Attributes.ATTACK_SPEED), this.player.getMaxHealth(), swing[0] / Math.max(1.0, swing[1]), swing[2], total, this.mana));
+      double biggest = this.sums.values().stream().mapToDouble(s -> s[2]).max().orElse(0.0);
+      this.rows.append(String.format(Locale.ROOT, "| %s | %d | %.1f | %.2f | **%.0f** | %.0f | **%,.0f** | %,.0f | %.0f |\n", fight.name(), fight.foes(), this.player.getAttributeValue(Attributes.ATTACK_DAMAGE),
+         this.player.getAttributeValue(Attributes.ATTACK_SPEED), swing[0] / Math.max(1.0, swing[1]), biggest, total / 60.0, total, this.mana));
       this.sums.forEach((name, sum) -> this.parts.append(String.format(Locale.ROOT, "| %s, %d | %s | %.0f | %.0f | %.0f | %,.0f | %.0f%% |\n", fight.name(), fight.foes(), name, sum[1], sum[0] / sum[1], sum[2],
          sum[0], 100.0 * sum[0] / total)));
       LOG.info("[classsim] {} on {}: {}", fight.name(), fight.foes(), Math.round(total));
@@ -235,9 +309,11 @@ final class ClassSim {
    private void write() {
       String s = "# The Blade Dancer, the Berserker and the Guardian, measured\n\nWritten by `gradle --offline runClassServer` (ClassSim). The bench of `docs/CLASSES.md`: level 100, the stats that matter at 100, "
          + "a plain Skyforged sword, mastery 10, skill level 10, on level 100 vindicators that cannot die. A minute of swings at full speed, each on one creature (the pack's own swings strike several), and of every job "
-         + "skill the moment it is ready. Assumed: the Blade Dancer slips a blow every four seconds and dodges once a second in the Slipstream; the Guardian is struck once a second for 5% of their health. "
-         + "Mana is given freely and only counted. No staggers, no critical strikes, no enchantments.\n\n"
-         + "| Class | Creatures | Attack damage | Swings a second | Health | A swing | The hardest | In the minute, all creatures | Mana |\n|---|---|---|---|---|---|---|---|---|\n" + this.rows
+         + "skill the moment it is ready. Every creature strikes once a second and every fourth blow is dodged; the Blade Dancer dodges once a second in the Slipstream. "
+         + "Mana is given freely and only counted. Netherite armour. No staggers, no critical strikes, no enchantments, no second weapon.\n\n"
+         + "| Class | Creatures | Attack damage | Swings a second | A swing | The biggest hit | A second, all creatures | In the minute | Mana |\n|---|---|---|---|---|---|---|---|---|\n" + this.rows
+         + "\n## How long they stand\n\nThe same, but the hunter's health is their own, with no food, potions or natural healing. \"Lands\" is the first blow after armour and the class's own guard. A hunter who falls starts again at full health.\n\n"
+         + "| Class | Creatures | Health | A blow | Lands | Stands | Damage a second meanwhile |\n|---|---|---|---|---|---|---|\n" + this.stands
          + "\n## Where it comes from\n\n| Class, creatures | From | Blows | Each | The hardest | In the minute | Share |\n|---|---|---|---|---|---|---|\n" + this.parts;
       try {
          Files.createDirectories(this.out.getParent());
