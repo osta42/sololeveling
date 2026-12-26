@@ -84,6 +84,17 @@ public abstract class GateS2Mob extends FloorMob {
       return 1.0F;
    }
 
+   /** Under the twist of bursting dead, cracks show for a second where it will be. */
+   @Override
+   public void die(DamageSource source) {
+      boolean was = this.isDeadOrDying() && !this.isRemoved() && !this.dead;
+      super.die(source);
+      GateStage stage = this.gate();
+      if (was && stage != null && stage.twist == GateRoll.Twist.BURST_ON_DEATH) {
+         stage.prop("star", stage.x(this.getX()), stage.y(this.getY()), stage.z(this.getZ()), this.random.nextInt(360), 0).passing(24);
+      }
+   }
+
    @Override
    public boolean hurt(DamageSource source, float amount) {
       return super.hurt(source, source.getEntity() instanceof ServerPlayer ? amount * this.open(source) : amount);
