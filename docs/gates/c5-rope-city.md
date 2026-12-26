@@ -4,7 +4,7 @@ Rank C. Lord: the Ropewalker. 100 x 100 x 87 blocks. Planned 2026-12-26. Drawing
 **How to read the numbers.** Places are (x, y, z) from the middle: x grows east, z grows south, y 0 is where hunters' feet are at the entrance. 20 ticks are one second. Health "1.0" is an ordinary monster of the gate's level. "Share" is what a blow is given as in the code (`power(share)`).
 
 ## 0. What was built, and where it differs (2026-12-26)
-**Built whole**, and compiled: both arrangements, the square and its eight leaves, the three creatures and the Foreman, the Ropewalker with all his attacks, purge, hunt and hold, darkness and double elites, the red gate, the ending, the two tins, the stone, the tune, 23 views. **It has not run in a game yet.** Checked without one: the base's own `FloorCheck` over both arrangements (no fault; 42,025 and 41,949 blocks; 8,568 boxes), the ground under every creature for parties of one to four, every shape in its poses, and the views, drawn with the gate's own art, light and sky. A second reading of the code found eleven faults; all are mended.
+**Built whole**, and compiled: both arrangements, the square and its eight leaves, the three creatures and the Foreman, the Ropewalker with all his attacks, purge, hunt and hold, darkness and double elites, the red gate, the ending, the two tins, the stone, the tune, 22 views. **It has not run in a game yet.** Checked without one: the base's own `FloorCheck` over both arrangements (no fault; 42,025 and 41,949 blocks; 8,568 boxes), the ground under every creature for parties of one to four, every shape in its poses, and the views, drawn with the gate's own art, light and sky. A second reading of the code found eleven faults; all are mended.
 
 Where it differs from the plan below:
 - **The leaf the bridge comes to is never cut** (the western one in arrangement 0, the southern one in 1): whoever is set back or comes late always has a way on to the square. So he has seven leaves to choose from.
@@ -15,6 +15,7 @@ Where it differs from the plan below:
 - **In a hunt, after half his strength,** he keeps to the square. He only goes after those who stay away from it for twelve seconds, and comes back after one attack.
 - **The noose** draws in whoever is caught far out, then swings them round. He throws them where there is ground: across the middle of the square, or along the street.
 - **Being struck off his rope.** An archer does it with a thirtieth of his whole health: he falls flat for 60 ticks. The pin gives 80.
+- **A fall ends at the first ledge.** Under the streets are roofs and ledges a hunter could land on and never leave; whoever does is set back at once, for the same tenth.
 - **Washing on both streets** hangs on lines of its own, seven of them, for the sleepers to hide in.
 - **Creatures** that come only with a second, third or fourth hunter have places of their own; beyond four, places are used twice.
 - **In the ending** the drawn bridges between the houses are taken in before the houses go down.

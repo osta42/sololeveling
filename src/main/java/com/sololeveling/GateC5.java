@@ -172,9 +172,9 @@ public final class GateC5 extends GatePlan {
       return List.of(new View("entry", 0, 0.1, 41, 180, -4), new View("court", 9, 0.1, 23, 130, -4), new View("west", -35, 0.1, 20, 180, -6), new View("east", 35, 0.1, 36, 180, -6), new View("across", -32.6, 0.1, -13, -120, -4),
          new View("square", 3.2, 0.1, -11, 172, -10), new View("knot", 0, 0.1, -8, 180, -52), new View("down", 10.6, 0.1, -8.4, -52, 40), new View("north", 0, 0.1, -31, 180, -4), new View("back", 0, 0.1, -30, 0, -6), new View("high", 26, 27, 30, 142, 26),
          new View("slap", 0, 0.1, -8, 180, 0, 12, "wash0", GateC5Crowd.Washing.SLAP), new View("wrap", 0, 0.1, -8, 180, 0, 16, "wash1", GateC5Crowd.Washing.WRAP), new View("grapnel", 0, 0.1, -8, 180, 0, 16, "rigger", GateC5Crowd.Rigger.GRAPNEL),
-         new View("weight", 0, 0.1, -8, 180, 0, 15, "ballast", GateC5Crowd.Ballast.WEIGHT), new View("toll", 0, 0.1, -8, 180, 0, 24, "foreman", GateC5Crowd.Ballast.TOLL), new View("sweep", 0, 0.1, -8, 180, -8, 14, "ropewalker", GateC5Ropewalker.SWEEP),
-         new View("chop", 0, 0.1, -8, 180, -8, 30, "ropewalker", GateC5Ropewalker.SWEEP), new View("vault", 0, 0.1, -8, 180, -8, 12, "ropewalker", GateC5Ropewalker.VAULT), new View("noose", 0, 0.1, -8, 180, -8, 19, "ropewalker", GateC5Ropewalker.NOOSE),
-         new View("cut", 0, 0.1, -8, 180, -8, 60, "ropewalker", GateC5Ropewalker.CUT), new View("spent", 0, 0.1, -8, 180, -8, 20, "ropewalker", GateC5Ropewalker.SPENT));
+         new View("weight", 0, 0.1, -8, 180, 0, 15, "ballast", GateC5Crowd.Ballast.WEIGHT), new View("toll", 0, 0.1, -8, 180, 0, 24, "foreman", GateC5Crowd.Ballast.TOLL), new View("sweep", 6, 0.1, -6, 155, -8, 14, "ropewalker", GateC5Ropewalker.SWEEP),
+         new View("chop", 6, 0.1, -6, 155, -8, 30, "ropewalker", GateC5Ropewalker.SWEEP), new View("vault", 6, 0.1, -6, 155, -8, 12, "ropewalker", GateC5Ropewalker.VAULT), new View("noose", 6, 0.1, -6, 155, -8, 19, "ropewalker", GateC5Ropewalker.NOOSE),
+         new View("cut", 0, 0.1, -8, 180, -8, 60, "ropewalker", GateC5Ropewalker.CUT), new View("spent", 6, 0.1, -6, 155, -8, 20, "ropewalker", GateC5Ropewalker.SPENT));
    }
 
    // ---------------------------------------------------------------- its stone in the world
@@ -499,6 +499,16 @@ public final class GateC5 extends GatePlan {
          return;
       }
       a.square.tick();
+      for (ServerPlayer hunter : stage.hunters()) {
+         double y = stage.y(hunter.getY());
+         if (y < -2.5) {
+            hunter.fallDistance = 0.0F;
+            if (hunter.onGround() && y < -3.5) {
+               // on a roof or a ledge that nobody can walk away from: they fell, and the base sets them back as after any fall
+               hunter.teleportTo(hunter.getX(), stage.world(0, this.fallBelow() - 1.5, 0).y, hunter.getZ());
+            }
+         }
+      }
       if (stage.lord() != null && !stage.lord().isRemoved()) {
          a.lord = stage.lord().position();
          a.lordYaw = stage.lord().yBodyRot;
