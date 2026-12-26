@@ -228,14 +228,24 @@ final class BlockMesh {
       }
    }
 
-   private static int tint(BlockState state, StageLevel level, BlockPos pos, int index) {
+private static void green(int colour, String... blocks) {
+   for (String block : blocks) {
+      colours.register((state, level, pos, index) -> colour, net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(ResourceLocation.withDefaultNamespace(block)));
+   }
+}
+
+private static int tint(BlockState state, StageLevel level, BlockPos pos, int index) {
       if (colours == null) {
          try {
             colours = net.minecraft.client.color.block.BlockColors.createDefault();
          } catch (RuntimeException | LinkageError e) {
-            // the event for other mods' colours cannot be sent here; the game's own were set before it
-            MISSING.add("block colours: " + e);
+            // the event for other mods' colours cannot be sent here, and the game's own are lost with it: green things by hand
             colours = new net.minecraft.client.color.block.BlockColors();
+            green(0x8EB971, "grass_block", "short_grass", "fern", "potted_fern", "tall_grass", "large_fern", "sugar_cane");
+            green(0x71A74D, "oak_leaves", "jungle_leaves", "acacia_leaves", "dark_oak_leaves", "mangrove_leaves", "vine");
+            green(0x619961, "spruce_leaves");
+            green(0x80A755, "birch_leaves");
+            green(0x208030, "lily_pad");
          }
       }
       try {

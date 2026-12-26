@@ -127,3 +127,14 @@ One FAULT, caught by the new safety net, only in a4's pictures: the Architect's 
 No world gate opened inside a sealed one any more.
 
 Mended: in d7 a Razor walked into the gully round the bar, where a hunter is set back at once. A gate with creatures left there could not be won. The net for creatures that fall out only reached 4 blocks below the line for hunters; now, in every gate, one that stands anywhere below that line is brought back to where it began. The self-test checks it for each gate (`GateStage.strayed`). To be played again in d7.
+
+## Game 6 (15:45 to 16:05, 2cef348): c5, b3, a7, s5 fought and WON; 23 of 25, closed cleanly
+| Gate | Lord | Lowest fps | Loot | Seen |
+|---|---|---|---|---|
+| c5 | 30 s | 90 | rune, 2 diamonds, 2 golden apples | right; the bridges draw |
+| b3 | 31 s | 72 | rune, 5 diamonds, scrap, 3 golden apples | right; the reflection in the water is there |
+| a7 | 64 s | 81 | 2 runes, 5 diamonds, ingot, 2 scrap, totem | right; the whale costs little and swims off at the end. A Thole that hid could not be hurt for a while, as meant |
+| s5 | 42 s | 72 | 2 runes, scroll, ingot, 4 echo shards, enchanted apple, totem | right; the worlds ride round; heaviest blow taken 69 |
+
+One FAULT, caught by the safety net, only in c5's pictures: the Ropewalker climbing with no rope chosen. Mended. "The Heron Twins has fallen" is now "Defeated: The Heron Twins", for every Lord.
+The picture tool: grass and leaves have their colour again, and one that runs out of memory ends instead of keeping the turn from the others.

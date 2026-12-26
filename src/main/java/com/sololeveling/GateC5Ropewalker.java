@@ -540,6 +540,7 @@ public final class GateC5Ropewalker extends GateLord {
 
    /** Up the stay of this leaf to its ring. */
    private void climb(GateC5Square square, int age, int ticks) {
+      this.leaf = Math.max(0, this.leaf); // the gate's pictures call this blow with no rope chosen
       Vec3 ring = square.place(this.leaf * 45, GateC5Shapes.PIN + GateC5Shapes.STAY_Z - 0.3, GateC5Shapes.STAY_Y + 0.35);
       if (age == 1) {
          this.from = this.position();
