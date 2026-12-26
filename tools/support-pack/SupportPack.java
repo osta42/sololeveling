@@ -265,6 +265,10 @@ public final class SupportPack {
 
    @SubscribeEvent(priority = EventPriority.LOWEST, receiveCanceled = true)
    public static void incoming(net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent event) {
+      if (watching) {
+         came++;
+         stopped += event.isCanceled() ? 1 : 0;
+      }
       if (watched) {
          log("the blow comes in: %.1f, called off %s", event.getAmount(), event.isCanceled());
       }
@@ -275,6 +279,34 @@ public final class SupportPack {
       put(friend, host.getX() + 12.0, host.getY(), host.getZ(), 90.0F);
       host.setHealth(host.getMaxHealth());
    }
+
+   private static int came, stopped;
+
+   /** Two hundred blows, half from a creature: whatever does not land is counted and named. */
+   public static void many(ServerPlayer host) {
+      Mob mob = net.minecraft.world.entity.EntityType.HUSK.create(host.serverLevel());
+      mob.setPos(host.getX(), host.getY(), host.getZ() + 1.5);
+      int landed = 0, paid = 0;
+      came = stopped = 0;
+      StringBuilder chances = new StringBuilder();
+      BuiltInRegistries.ATTRIBUTE.holders().filter(a -> a.key().location().getPath().matches(".*(evasion|dodge|miss|block_chance|immun).*") && host.getAttribute(a) != null)
+         .forEach(a -> chances.append(a.key().location()).append('=').append(host.getAttributeValue(a)).append(' '));
+      for (int i = 0; i < 200; i++) {
+         host.setHealth(host.getMaxHealth());
+         MageStage.mana(host, 1.0F);
+         host.invulnerableTime = 0;
+         float mana = Sys.data(host).mana;
+         watching = true;
+         boolean hit = host.hurt(i % 2 == 0 ? host.damageSources().generic() : host.damageSources().mobAttack(mob), 40.0F);
+         watching = false;
+         landed += hit ? 1 : 0;
+         paid += Sys.data(host).mana < mana ? 1 : 0;
+      }
+      host.setHealth(host.getMaxHealth());
+      check(paid >= landed && landed > 0, "of 200 blows %d land and the Mana Shell pays for %d; %d reached the damage event, %d were called off there; chances: %s", landed, paid, came, stopped, chances);
+   }
+
+   private static boolean watching;
 
    public static void strikeHost(ServerPlayer host) {
       host.invulnerableTime = 0;
@@ -385,7 +417,9 @@ public final class SupportPack {
       part();
       host.setItemSlot(EquipmentSlot.HEAD, ItemStack.EMPTY);
       MageStage.hunter(host, HOLY, "paladins:heal", "paladins:flash_heal", "paladins:circle_of_healing");
+      Support.reset();
       Support.choose(host, 1);
+      check(Support.is(Sys.data(host)), "a Support Mage goes to the boss");
       if (!Spire.state(host.server.overworld()).complete()) {
          Spire.test(host.server.overworld());
       }
@@ -507,7 +541,7 @@ public final class SupportPack {
          } else if (!risen || boss.act() == FirstPatient.OPEN) {
             boss.invulnerableTime = 0;
             friend.swing(net.minecraft.world.InteractionHand.MAIN_HAND, true);
-            swings += boss.hurt(level.damageSources().playerAttack(friend), bossMax * (risen ? 0.02F : 0.012F)) ? 1 : 0;
+            swings += boss.hurt(level.damageSources().playerAttack(friend), bossMax * (risen ? 0.012F : 0.007F)) ? 1 : 0;
          }
       }
       // the Mage keeps some seven blocks behind the friend, away from the boss
@@ -525,6 +559,9 @@ public final class SupportPack {
       }
       // and helps as a player would, with the mana there is
       float share = friend.getHealth() / friend.getMaxHealth();
+      if (ticks == 20) {
+         log("the friend in the fight: %.0f health, %d armour", friend.getMaxHealth(), friend.getArmorValue());
+      }
       heal = share < 0.9F;
       if (ticks % 5 == 0) {
          if (share < 0.3F && use(host, Skill.NONE_SHALL_FALL) || share < 0.8F && use(host, Skill.MENDING_LIGHT)) {
@@ -558,6 +595,80 @@ public final class SupportPack {
       meet(host, 3.0, 0.0);
       CapTrial.who(host, friend);
       part();
+   }
+
+   // ---------------------------------------------------------------- 6. the expansion's starter kit
+
+   private static float manaThen;
+
+   private static Object magic(String method, Class<?>[] types, Object... with) {
+      try {
+         Method m = Class.forName("com.sgexpansion.StaffMagic").getMethod(method, types);
+         return m.invoke(null, with);
+      } catch (ReflectiveOperationException e) {
+         throw new IllegalStateException(e);
+      }
+   }
+
+   @SuppressWarnings({"unchecked", "rawtypes"})
+   public static void kit(ServerPlayer host) {
+      MageStage.hunter(host, SKY, "sgexpansion:static_dart");
+      host.getInventory().clearContent();
+      try {
+         var known = (java.util.function.Supplier<net.neoforged.neoforge.attachment.AttachmentType>)Class.forName("com.sgexpansion.StaffMagic").getField("KNOWN").get(null);
+         host.setData((net.neoforged.neoforge.attachment.AttachmentType<List<String>>)known.get(), List.<String>of());
+      } catch (ReflectiveOperationException e) {
+         throw new IllegalStateException(e);
+      }
+      host.server.getCommands().performPrefixedCommand(host.createCommandSourceStack().withPermission(2), "sgexpansion kit");
+      List<ItemStack> got = host.getInventory().items.stream().filter(s -> !s.isEmpty()).toList();
+      StringBuilder names = new StringBuilder();
+      int sharp = 0, plates = 0, staffs = 0, scrolls = 0;
+      for (ItemStack stack : got) {
+         Map<String, Integer> has = new TreeMap<>();
+         stack.getEnchantments().entrySet().forEach(e -> has.put(e.getKey().unwrapKey().map(k -> k.location().getPath()).orElse("?"), e.getIntValue()));
+         ResourceLocation spell = (ResourceLocation)magic("onScroll", new Class<?>[] {net.minecraft.world.level.Level.class, ItemStack.class}, host.level(), stack);
+         names.append(stack.getHoverName().getString()).append(' ').append(has.isEmpty() ? "" : has).append(spell == null ? "" : spell).append("; ");
+         sharp += has.getOrDefault("sharpness", 0) == 10 ? 1 : 0;
+         plates += has.getOrDefault("protection", 0) == 10 && has.getOrDefault("unbreaking", 0) == 10 ? 1 : 0;
+         staffs += (Boolean)magic("isStaff", new Class<?>[] {ItemStack.class}, stack) ? 1 : 0;
+         scrolls += spell != null ? 1 : 0;
+      }
+      check(got.size() == 11 && sharp == 1 && plates == 4 && staffs == 1 && scrolls == 5, "/sgexpansion kit gives %d stacks: %s", got.size(), names);
+   }
+
+   /** The staff in the first place of the hotbar, the scrolls after it. */
+   public static void lay(ServerPlayer host) {
+      List<ItemStack> all = new ArrayList<>(host.getInventory().items.stream().filter(s -> !s.isEmpty()).toList());
+      all.sort(java.util.Comparator.comparingInt(s -> (Boolean)magic("isStaff", new Class<?>[] {ItemStack.class}, s) ? 0
+         : magic("onScroll", new Class<?>[] {net.minecraft.world.level.Level.class, ItemStack.class}, host.level(), s) != null ? 1 : 2));
+      host.getInventory().clearContent();
+      for (int i = 0; i < all.size(); i++) {
+         host.getInventory().setItem(i, all.get(i));
+      }
+      host.inventoryMenu.broadcastChanges();
+   }
+
+   public static void read(ServerPlayer host) {
+      var known = (List<?>)magic("known", new Class<?>[] {net.minecraft.world.entity.player.Player.class}, host);
+      var held = (List<?>)magic("spells", new Class<?>[] {ItemStack.class}, host.getInventory().getItem(0));
+      long left = host.getInventory().items.stream().filter(s -> !s.isEmpty()).count();
+      check(known.size() == 5 && left == 6, "five right clicks learn five spells and use up the scrolls: %s, %d stacks left", known, left);
+      check(!held.isEmpty(), "the staff has taken up %s", held);
+      MageStage.creature(host, 0.0, 6.0, null);
+   }
+
+   public static void press(ServerPlayer host) {
+      MageStage.mana(host, 1.0F);
+      manaThen = Sys.data(host).mana;
+   }
+
+   public static void pressed(ServerPlayer host, int slot) {
+      var held = (List<?>)magic("spells", new Class<?>[] {ItemStack.class}, host.getInventory().getItem(0));
+      if (slot < held.size()) {
+         float paid = manaThen - Sys.data(host).mana;
+         check(paid > 0.0F, "the staff casts %s from its key (mana %.0f to %.0f)", held.get(slot), manaThen, Sys.data(host).mana);
+      }
    }
 
    // ---------------------------------------------------------------- what is written down
@@ -606,8 +717,9 @@ public final class SupportPack {
       if (event.getEntity() == friend && fighting) {
          eaten += event.getReduction(DamageContainer.Reduction.ABSORPTION);
       }
-      if (event.getEntity() == foe && struck == 0.0F) {
-         struck = event.getNewDamage();
+      if (event.getEntity() == foe && event.getSource().getEntity() instanceof ServerPlayer) {
+         log("the creature takes %.1f of %s", event.getNewDamage(), event.getSource().getMsgId());
+         struck = Math.max(struck, event.getNewDamage());
       }
    }
 

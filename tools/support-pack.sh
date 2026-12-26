@@ -26,6 +26,11 @@ mv -f "$(ls -t build/libs/solo-leveling-system-*-neoforge-*.jar | grep -v source
 export JAR="$PWD/run/trial/solo-leveling-system-TRIAL-ONLY.jar" _JAVA_OPTIONS="-Dhollowcrown.shots=false -Dsololeveling.supportpack=true -Dsololeveling.supportpack.part=${PART:-main}"
 cp "$iris" "$keep"; cp "$pack/options.txt" "$opts"
 trap 'sources; cp "$keep" "$iris"; cp "$opts" "$pack/options.txt"; rm -rf "${pack:?}/saves/sl-support-old"' EXIT
+# EXPANSION=<jar>: in place of the Silent Gear Expansion in the pack for this run only
+if [ -n "$EXPANSION" ]; then
+  mkdir -p "$pack/expansion-aside"; mv "$pack"/mods/silent-gear-expansion-*.jar "$pack/expansion-aside/"; cp "$EXPANSION" "$pack/mods/"
+  trap 'sources; cp "$keep" "$iris"; cp "$opts" "$pack/options.txt"; rm -rf "${pack:?}/saves/sl-support-old"; rm -f "${pack:?}/mods/$(basename "$EXPANSION")"; mv "$pack"/expansion-aside/*.jar "$pack/mods/"' EXIT
+fi
 bad=0
 for how in ${3:-plain shaders}; do
   on=false; [ "$how" = shaders ] && on=true

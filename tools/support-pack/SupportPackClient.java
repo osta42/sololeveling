@@ -100,6 +100,9 @@ public final class SupportPackClient {
          if (i == 60) {
             server(SupportPack::strikeHost);
          }
+         if (i == 70) {
+            server(SupportPack::many);
+         }
       }, 80, new int[] {62, 65}, null);
       spell("support heal", 1, "paladins:heal", 0, false);
       spell("attacker heal", 0, "paladins:heal", 0, false);
@@ -114,6 +117,40 @@ public final class SupportPackClient {
       }, null, 240, new int[0], null);
       add("boss", SupportPack::bossFriend, null, 0, new int[0], null);
       add("away", SupportPack::leave, null, 60, new int[0], null);
+      add("kit", p -> {
+         home(p);
+         SupportPack.kit(p);
+      }, i -> {
+         if (i == 10) {
+            mc.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player));
+         }
+         if (i == 32) {
+            mc.setScreen(null);
+            server(SupportPack::lay);
+         }
+         if (i >= 45 && i < 95 && (i - 45) % 10 < 5) {
+            mc.player.getInventory().selected = 1 + (i - 45) / 10;
+            if ((i - 45) % 10 == 4) {
+               mc.gameMode.useItem(mc.player, net.minecraft.world.InteractionHand.MAIN_HAND);
+            }
+         }
+         if (i == 100) {
+            mc.player.getInventory().selected = 0;
+         }
+         if (i == 135) {
+            server(SupportPack::read);
+         }
+         int slot = (i - 160) / 70, into = (i - 160) % 70;
+         if (i >= 160 && slot < 5) {
+            if (into == 0) {
+               server(SupportPack::press);
+            }
+            press(slot, into >= 5 && into < 45);
+            if (into == 60) {
+               server(p -> SupportPack.pressed(p, slot));
+            }
+         }
+      }, 512, new int[] {28, 140, 185, 255, 325}, null);
    }
 
    /** The limit on the bosses: who it holds, then whole fights. */
@@ -146,10 +183,14 @@ public final class SupportPackClient {
    }
 
    private static void key(boolean down) {
+      press(0, down);
+   }
+
+   private static void press(int slot, boolean down) {
       try {
          Method m = MageShots.class.getDeclaredMethod("key", int.class, boolean.class);
          m.setAccessible(true);
-         m.invoke(null, 0, down);
+         m.invoke(null, slot, down);
       } catch (ReflectiveOperationException e) {
          throw new IllegalStateException(e);
       }
