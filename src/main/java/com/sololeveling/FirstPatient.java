@@ -3,7 +3,10 @@ package com.sololeveling;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -28,10 +31,14 @@ import net.minecraft.world.phys.Vec3;
  */
 public final class FirstPatient extends DeepBoss {
    public static final int BED = 1, KNIGHT = 2, RISEN = 3;
-   public static final int BURSTS = 10, CROSS = 11, SHELL = 12;
-   public static final int CLEAVE = 20, SWEEP = 21, LUNGE = 22, QUAKE = 23, BEDS = 24, TEAR = 25;
-   public static final int ARISE = 30, VOLLEY = 31, HANDS = 32, CROWN = 33, OPEN = 34;
-   private static final int VIOLET = 0xB070FF;
+   public static final int BURSTS = 10, CROSS = 11, SHELL = 12, HEAVE = 13;
+   public static final int CLEAVE = 20, SWEEP = 21, LUNGE = 22, QUAKE = 23, BEDS = 24, TEAR = 25, HURL = 26, GRASP = 27, LEAP = 28;
+   public static final int ARISE = 30, VOLLEY = 31, HANDS = 32, CROWN = 33, OPEN = 34, ROCKS = 35, CLAP = 36;
+   /** What the client is told: he has one hunter in hand, or two. */
+   public static final int ONE = 9, TWO = 10;
+   /** Violet unmoors whoever it strikes, pink takes hold, amber is something heavy coming down. */
+   private static final int VIOLET = 0xB070FF, PINK = 0xFF80C0, AMBER = 0xFFB060;
+   private static final BlockState[] MASONRY = {Blocks.DEEPSLATE_BRICKS.defaultBlockState(), Blocks.POLISHED_BLACKSTONE_BRICKS.defaultBlockState(), Blocks.TUFF_BRICKS.defaultBlockState(), Blocks.AMETHYST_BLOCK.defaultBlockState()};
    /** The island's edge as it stands, and what it has been worn down to at each step. */
    private static final double[] EDGE = {60.0, 28.0, 22.5, 17.5};
    /** How much of his health each form ends at. */
@@ -41,7 +48,24 @@ public final class FirstPatient extends DeepBoss {
    private int last, step, warn;
    private double ring;
    private boolean dark;
-   private Vec3 aim = Vec3.ZERO;
+   private Vec3 from = Vec3.ZERO, to = Vec3.ZERO;
+   private final List<Grip> grips = new ArrayList<>();
+   private final Map<UUID, Long> freed = new HashMap<>();
+   private final List<Vec3> spots = new ArrayList<>();
+   /** Hunters this grab closed on; blows of theirs since; near attacks since the last far one; the side he steps to. */
+   private int caught, struggle, nears, side = 1;
+   private long graspAt, leapAt;
+
+   /** A hunter in one of his hands. Two at once are more than {@link Holds} knows. */
+   private static final class Grip {
+      final ServerPlayer who;
+      final Vec3 spot;
+
+      Grip(ServerPlayer who, Vec3 spot) {
+         this.who = who;
+         this.spot = spot;
+      }
+   }
 
    public FirstPatient(EntityType<? extends FirstPatient> type, Level level) {
       super(type, level, BossEvent.BossBarColor.PURPLE);
@@ -54,6 +78,12 @@ public final class FirstPatient extends DeepBoss {
          case KNIGHT -> EntityDimensions.fixed(2.0F, 5.0F).withEyeHeight(4.3F);
          default -> EntityDimensions.fixed(3.0F, 4.6F).withEyeHeight(3.6F);
       };
+   }
+
+   /** A place beside him: to his model's right, up, and before him. */
+   private Vec3 by(double side, double up, double front) {
+      double a = Math.toRadians(this.getYRot());
+      return new Vec3(this.getX() + Math.cos(a) * side - Math.sin(a) * front, this.getY() + up, this.getZ() + Math.sin(a) * side + Math.cos(a) * front);
    }
 
    private Vec3 at(double x, double y, double z) {
@@ -74,6 +104,20 @@ public final class FirstPatient extends DeepBoss {
    protected boolean canReel() {
       int act = this.act();
       return super.canReel() && act != SHELL && act != TEAR && act != ARISE && this.form() == KNIGHT || this.form() == BED && act != SLEEP && act != WAKE && act != SHELL;
+   }
+
+   @Override
+   protected boolean kicks() {
+      int act = this.act();
+      return super.kicks() && act != SHELL && act != TEAR && act != ARISE && act != LEAP;
+   }
+
+   /** Turned aside, a lunge is over: it does not strike again on the next step. */
+   @Override
+   protected void parried(ServerPlayer player) {
+      if (this.act() == LUNGE && this.age < 27) {
+         this.age = 27;
+      }
    }
 
    @Override
@@ -108,6 +152,10 @@ public final class FirstPatient extends DeepBoss {
          }
       }
       boolean hurt = super.hurt(source, amount);
+      if (hurt && !this.grips.isEmpty() && source.getEntity() instanceof ServerPlayer hunter && (this.grips.stream().noneMatch(grip -> grip.who == hunter) || ++this.struggle >= 4)) {
+         // a friend's blow opens his hands; so do four of those he holds
+         this.letGo();
+      }
       if (hurt && this.form() == KNIGHT && this.level() instanceof ServerLevel level) {
          // a plate goes at every fifth of the way
          float way = (this.getMaxHealth() * FIRST_END - this.getHealth()) / (this.getMaxHealth() * (FIRST_END - SECOND_END));
@@ -132,6 +180,9 @@ public final class FirstPatient extends DeepBoss {
 
    @Override
    protected void always(ServerLevel level) {
+      if (this.act() != GRASP && this.act() != CLAP) {
+         this.letGo();
+      }
       if (this.act() == SLEEP) {
          if (this.age == 1 && this.inHall()) {
             Vec3 bed = this.at(0, 14, -49);
@@ -263,24 +314,44 @@ public final class FirstPatient extends DeepBoss {
       }
       if (this.form() == BED) {
          if (this.gap <= 0) {
-            this.act(this.pick(new ArrayList<>(List.of(BURSTS, CROSS))));
+            this.act(this.pick(new ArrayList<>(List.of(BURSTS, CROSS, HEAVE))));
          }
          return;
       }
       if (this.form() == RISEN) {
          this.hover(0.12);
          if (this.gap <= 0) {
-            this.act(this.pick(new ArrayList<>(List.of(VOLLEY, HANDS, CROWN))));
+            List<Integer> can = new ArrayList<>(List.of(VOLLEY, HANDS, CROWN, ROCKS));
+            if (this.hunters(120.0).stream().anyMatch(this::canSeize)) {
+               can.add(CLAP);
+            }
+            this.act(this.pick(can));
          }
          return;
+      }
+      if (this.gap <= 0) {
+         ServerPlayer near = this.closest();
+         List<ServerPlayer> back = this.back(9.0, null);
+         if (near != null && !back.isEmpty() && near.distanceTo(this) < 7.5 && this.nears >= 1 && flat(this.getX(), this.getZ(), target) < 9.0) {
+            // one keeps him busy while another stands back: every second attack goes to that one
+            target = back.get(0);
+            this.prey(target);
+         }
       }
       this.face(target.getX(), target.getZ(), 10.0F);
       double d = flat(this.getX(), this.getZ(), target);
       if (this.gap <= 0) {
+         long now = level.getGameTime();
          List<Integer> can = new ArrayList<>();
          if (d < 6.0) {
             can.add(CLEAVE);
             can.add(SWEEP);
+         }
+         if (d < 6.5 && now > this.graspAt && this.canSeize(target)) {
+            can.add(GRASP);
+            if (this.hunters(9.0).size() > 1) {
+               can.add(GRASP);
+            }
          }
          if (d > 5.0 && d < 16.0) {
             can.add(LUNGE);
@@ -288,25 +359,69 @@ public final class FirstPatient extends DeepBoss {
          if (d > 4.0) {
             can.add(QUAKE);
          }
+         if (d > 8.0 && d < 60.0) {
+            can.add(HURL);
+         }
+         if (d > 9.0 && d < 45.0 && now > this.leapAt && this.room(level, target)) {
+            can.add(LEAP);
+            can.add(LEAP);
+         }
          if (this.inHall() && this.flag(0)) {
             can.add(BEDS);
          }
          if (!can.isEmpty()) {
-            this.aim = target.position();
+            this.nears = d < 9.0 ? this.nears + 1 : 0;
+            this.side = this.random.nextBoolean() ? 1 : -1;
             this.act(this.pick(can));
             return;
          }
       }
-      if (d > 3.6) {
+      if (this.gap > 0 && d < 7.5) {
+         this.stalk(level, target, d);
+      } else if (d > 3.6) {
          this.getNavigation().moveTo(target, 1.0);
       } else {
          this.getNavigation().stop();
       }
    }
 
-   /** Drifts towards the place he hangs at, outside the island's north rim. */
+   /** Between blows he goes round whoever he fights, blade to them, and gives a little ground. */
+   private void stalk(ServerLevel level, ServerPlayer target, double d) {
+      this.getNavigation().stop();
+      double x = (target.getX() - this.getX()) / Math.max(d, 0.1), z = (target.getZ() - this.getZ()) / Math.max(d, 0.1), on = d < 4.4 ? -0.1 : d > 6.0 ? 0.07 : 0.0;
+      Vec3 step = new Vec3(-z * this.side * 0.13 + x * on, 0.0, x * this.side * 0.13 + z * on), next = this.position().add(step.normalize().scale(1.8));
+      if (Math.abs(this.ground(level, next.x, next.z, this.getY()) - this.getY()) > 1.2) {
+         this.side = -this.side;
+         return;
+      }
+      this.move(net.minecraft.world.entity.MoverType.SELF, step);
+      if (this.horizontalCollision) {
+         this.side = -this.side;
+      }
+   }
+
+   /** Hunters farther off than this, the farthest first, without the one named. */
+   private List<ServerPlayer> back(double from, ServerPlayer but) {
+      List<ServerPlayer> all = this.hunters(60.0);
+      all.removeIf(player -> player == but || flat(this.getX(), this.getZ(), player) < from);
+      all.sort((a, b) -> Double.compare(b.distanceToSqr(this), a.distanceToSqr(this)));
+      return all;
+   }
+
+   /** The hunters in turn, his chosen one first: the n-th of them, beginning again after the last. */
+   private ServerPlayer turn(double reach, int n) {
+      List<ServerPlayer> all = this.hunters(reach);
+      if (all.isEmpty()) {
+         return null;
+      }
+      return all.get((Math.max(0, all.indexOf(this.nearest())) + n) % all.size());
+   }
+
+   /** Drifts towards the place he hangs at, outside the island's north rim, a little to the side of whoever he means. */
    private void hover(double speed) {
-      this.go(this.at(0, 10.0 + Math.sin(this.tickCount * 0.05) * 0.8, -40), speed);
+      ServerPlayer target = this.act() == REST || this.act() == VOLLEY || this.act() == HANDS ? this.nearest() : null;
+      double x = target == null ? 0.0 : Mth.clamp((target.getX() - this.home.getX()) * 0.4, -9.0, 9.0);
+      this.go(this.at(x, 10.0 + Math.sin(this.tickCount * 0.05) * 0.8, -40), speed);
       this.face(this.home.getX() + 0.5, this.home.getZ() + 0.5, 20.0F);
    }
 
@@ -315,11 +430,322 @@ public final class FirstPatient extends DeepBoss {
       this.setPos(this.position().add(way.scale(speed)));
    }
 
-   private void spike(ServerLevel level, double x, double y, double z, double radius, int ticks) {
-      this.mark(x, y, z, radius, ticks, 0.95F, VIOLET, () -> {
+   /** A violet circle: as {@link #mark}, and whoever it truly hurts is unmoored. */
+   private void violet(ServerLevel level, double x, double y, double z, double radius, int ticks, float share, int colour, Runnable then) {
+      double wide = radius * WIDER;
+      this.markExactly(x, y, z, wide, ticks, 0.0F, colour, () -> {
+         then.run();
+         Map<ServerPlayer, Float> before = new HashMap<>();
+         for (ServerPlayer player : this.hunters(160.0)) {
+            if (flat(x, z, player) <= wide + 0.3) {
+               before.put(player, player.getHealth() + player.getAbsorptionAmount());
+            }
+         }
+         Fight.burst(this, x, y, z, wide, this.power(share), Fight.blocks(this));
+         before.forEach((player, had) -> {
+            if (player.isAlive() && player.getHealth() + player.getAbsorptionAmount() < had) {
+               Wounds.add(player, Wounds.Kind.UNMOORED, this, 1);
+            }
+         });
+      });
+   }
+
+   private void spike(ServerLevel level, double x, double y, double z, double radius, int ticks, float share) {
+      this.violet(level, x, y, z, radius, ticks, share, VIOLET, () -> {
          HallProp.passing(level, HallProp.SPIKE, x, y, z, this.random.nextInt(4), 34);
          level.playSound(null, x, y, z, SoundEvents.AMETHYST_CLUSTER_BREAK, SoundSource.HOSTILE, 2.0F, 0.5F);
       });
+   }
+
+   /** Throws a piece of the room at where a hunter stands now, and shows where it comes down. A great one grows crystal there. */
+   private void heave(ServerLevel level, Vec3 out, ServerPlayer at, int kind, float size, float share, double radius, boolean grows) {
+      Vec3 there = new Vec3(at.getX(), this.ground(level, at.getX(), at.getZ(), at.getY()), at.getZ());
+      // as long as Fight.hurl lets it fly
+      int ticks = (int)Math.ceil(Math.max(6.0, there.subtract(out).horizontalDistance() / 1.1));
+      this.markExactly(there.x, there.y, there.z, radius, ticks, 0.0F, AMBER, null);
+      BlockState what = MASONRY[Math.floorMod(kind, MASONRY.length)];
+      Hurled thing = Fight.hurl(this, out, there, what, size, this.power(share), radius, Wounds.Kind.DENT);
+      if (grows) {
+         thing.landed = spot -> {
+            if (this.isAlive() && !this.isRemoved()) {
+               this.spike(level, spot.x, this.ground(level, spot.x, spot.z, spot.y), spot.z, 1.8, 18, 0.5F);
+            }
+         };
+      }
+      level.sendParticles(new net.minecraft.core.particles.BlockParticleOption(net.minecraft.core.particles.ParticleTypes.BLOCK, what), out.x, out.y, out.z, 24, 0.6, 0.6, 0.6, 0.1);
+      level.playSound(null, out.x, out.y, out.z, SoundEvents.RAVAGER_ATTACK, SoundSource.HOSTILE, 3.0F, 0.5F);
+   }
+
+   // ---------------------------------------------------------------- his hands
+
+   private boolean canSeize(ServerPlayer player) {
+      return Holds.can(player) && this.freed.getOrDefault(player.getUUID(), 0L) <= this.level().getGameTime();
+   }
+
+   private void letGo() {
+      for (Grip grip : this.grips) {
+         this.freed.put(grip.who.getUUID(), this.level().getGameTime() + 120L);
+      }
+      this.grips.clear();
+      if (this.flag(ONE) || this.flag(TWO)) {
+         this.flag(ONE, false);
+         this.flag(TWO, false);
+      }
+   }
+
+   /** Strikes at whoever stands in this circle, and takes hold of the first {@code hands} it lands on; the rest are thrown out. */
+   private void seize(Vec3 at, double radius, int hands, float share) {
+      List<ServerPlayer> in = this.hunters(160.0);
+      in.removeIf(player -> flat(at.x, at.z, player) > radius + 0.3 || Math.abs(player.getY() - at.y) > 3.0 || this.grips.stream().anyMatch(grip -> grip.who == player));
+      in.sort((a, b) -> Double.compare(flat(at.x, at.z, a), flat(at.x, at.z, b)));
+      for (ServerPlayer player : in) {
+         boolean can = this.canSeize(player);
+         if (!Fight.hurt(player, this.damageSources().mobAttack(this), this.power(share)) || !player.isAlive()) {
+            continue;
+         }
+         if (can && hands > 0) {
+            hands--;
+            this.grips.add(new Grip(player, at));
+         } else {
+            Fight.throwBack(player, at.x, at.z, Fight.blocks(this) * 0.7, 0.36);
+         }
+      }
+   }
+
+   private void inHand() {
+      this.caught = this.grips.size();
+      this.struggle = 0;
+      this.flag(ONE, this.caught == 1);
+      this.flag(TWO, this.caught > 1);
+   }
+
+   /** Draws a held hunter to a place. False, and they are free, once they are gone or were taken out of his hand. */
+   private boolean pull(Grip grip, Vec3 to, double pace) {
+      ServerPlayer player = grip.who;
+      Vec3 way = to.subtract(player.position());
+      if (!Fight.fair(player) || player.hasDisconnected() || player.level() != this.level() || way.lengthSqr() > 9.0 * 9.0) {
+         this.freed.put(player.getUUID(), this.level().getGameTime() + 120L);
+         return false;
+      }
+      player.setDeltaMovement(way.scale(pace));
+      player.hurtMarked = true;
+      player.fallDistance = 0.0F;
+      return true;
+   }
+
+   private void grasp(ServerLevel level, int t) {
+      if (t == 4) {
+         this.graspAt = level.getGameTime() + 220L;
+         this.sound(SoundEvents.WARDEN_AMBIENT, 3.0F, 0.6F);
+      }
+      ServerPlayer target = this.nearest();
+      if (t > 3 && t < 10 && target != null && flat(this.getX(), this.getZ(), target) > 3.0) {
+         Vec3 on = this.ahead(0.38);
+         this.move(net.minecraft.world.entity.MoverType.SELF, new Vec3(on.x - this.getX(), 0.0, on.z - this.getZ()));
+      }
+      Vec3 at = this.ahead(2.8);
+      if (t >= 4 && t < 22 && t % 3 == 1) {
+         circle(level, at.x, at.y + 0.15, at.z, 3.5, PINK, 28);
+      }
+      if (t == 22) {
+         this.sound(SoundEvents.RAVAGER_ATTACK, 3.0F, 0.6F);
+         this.caught = 0;
+         this.seize(at, 3.5, 2, 0.5F);
+         this.inHand();
+      }
+      if (t > 22 && t < 46 && this.caught > 0) {
+         int n = this.grips.size();
+         double shut = Mth.clamp((t - 40) / 5.0, 0.0, 1.0);
+         for (int i = n - 1; i >= 0; i--) {
+            double out = this.caught == 1 ? 0.9 : (i == 0 ? 1 : -1) * (2.5 - 2.1 * shut);
+            if (!this.pull(this.grips.get(i), this.by(out, this.caught == 1 ? 2.7 : 2.3, this.caught == 1 ? 2.2 : 1.7 + 0.6 * shut), 0.5)) {
+               this.grips.remove(i);
+            }
+         }
+         if (this.grips.size() < this.caught) {
+            // torn open: he reels, and drops whoever is left
+            this.letGo();
+            this.sound(SoundEvents.AMETHYST_CLUSTER_BREAK, 3.0F, 0.6F);
+            this.gap = 18;
+            this.act(REEL);
+            return;
+         }
+         if (this.caught == 1) {
+            ServerPlayer held = this.grips.get(0).who;
+            this.hunters(18.0).stream().filter(player -> player != held).max((a, b) -> Double.compare(a.distanceToSqr(this), b.distanceToSqr(this))).ifPresent(other -> this.face(other.getX(), other.getZ(), 9.0F));
+         }
+      }
+      if (t == 46 && !this.grips.isEmpty()) {
+         List<Grip> had = List.copyOf(this.grips);
+         this.letGo();
+         Vec3 mid = this.by(0.0, 2.8, 2.3);
+         if (had.size() > 1) {
+            // the two of them, together
+            for (int i = 0; i < 2; i++) {
+               ServerPlayer player = had.get(i).who;
+               this.burnt(player, 1.4F);
+               Vec3 from = this.by(i == 0 ? -3.0 : 3.0, 0.0, 1.4);
+               Fight.throwBack(player, from.x, from.z, Fight.blocks(this), 0.4);
+            }
+            Fx.ring(level, mid.x, mid.y, mid.z, PINK);
+            Fx.shards(level, mid.x, mid.y, mid.z, 60, 0.7, 0.6, PINK);
+            this.sound(SoundEvents.ANVIL_LAND, 2.5F, 0.6F);
+         } else {
+            ServerPlayer held = had.get(0).who;
+            boolean other = this.hunters(18.0).stream().anyMatch(player -> player != held && this.off(player) < 60.0F && this.hasLineOfSight(player));
+            this.sound(SoundEvents.PLAYER_ATTACK_KNOCKBACK, 3.0F, 0.5F);
+            if (other) {
+               Holds.toss(this, held, 14.0, this.power(1.0F));
+            } else {
+               // nobody to throw them at: into the floor
+               this.sound(SoundEvents.ANVIL_LAND, 2.0F, 0.5F);
+               this.burnt(held, 1.2F);
+               Fight.throwBack(held, this.getX(), this.getZ(), Fight.blocks(this), 0.3);
+               Fx.shards(level, mid.x, this.getY() + 0.4, mid.z, 40, 0.9, 0.5, PINK);
+            }
+         }
+      }
+      if (t >= 64) {
+         this.done(18);
+      }
+   }
+
+   /** Two hands out of the island close on two hunters, wherever they stand, and bring them together. */
+   private void clap(ServerLevel level, int t) {
+      double y = this.home.getY();
+      if (t == 2) {
+         this.caught = 0;
+         this.spots.clear();
+         this.sound(SoundEvents.WARDEN_LISTENING_ANGRY, 6.0F, 0.5F);
+      }
+      if (t == 10) {
+         ServerPlayer first = this.turn(120.0, 0);
+         if (first == null) {
+            this.done(10);
+            return;
+         }
+         this.spots.add(new Vec3(first.getX(), y, first.getZ()));
+         this.hunters(120.0).stream().filter(player -> player != first && player.distanceToSqr(first) < 36.0 * 36.0).min((a, b) -> Double.compare(a.distanceToSqr(first), b.distanceToSqr(first)))
+            .ifPresent(player -> this.spots.add(new Vec3(player.getX(), y, player.getZ())));
+         for (Vec3 spot : this.spots) {
+            HallProp.passing(level, HallProp.HAND, spot.x, y, spot.z, 26, 60);
+            this.markExactly(spot.x, y, spot.z, 2.0 * WIDER, 26, 0.0F, PINK, null);
+            level.playSound(null, spot.x, y, spot.z, SoundEvents.WARDEN_DIG, SoundSource.HOSTILE, 3.0F, 0.6F);
+         }
+      }
+      if (t == 36) {
+         this.sound(SoundEvents.RAVAGER_ATTACK, 5.0F, 0.5F);
+         for (Vec3 spot : this.spots) {
+            this.seize(spot, 2.0 * WIDER, 1, 0.5F);
+         }
+         this.inHand();
+         if (this.caught > 1) {
+            this.to = this.grips.get(0).spot.add(this.grips.get(1).spot).scale(0.5);
+         } else if (this.caught == 1) {
+            // one alone is thrown down on another hunter, or back towards the middle
+            Vec3 spot = this.grips.get(0).spot, in = this.at(0, 0, 0).subtract(spot).multiply(1, 0, 1);
+            ServerPlayer held = this.grips.get(0).who;
+            this.to = this.hunters(120.0).stream().filter(player -> player != held && flat(spot.x, spot.z, player) < 34.0).min((a, b) -> Double.compare(flat(spot.x, spot.z, a), flat(spot.x, spot.z, b)))
+               .map(player -> new Vec3(player.getX(), y, player.getZ())).orElse(spot.add(in.lengthSqr() < 1.0 ? new Vec3(0.0, 0.0, 9.0) : in.normalize().scale(9.0)));
+         }
+      }
+      if (this.caught > 0 && t > 36 && t < 68) {
+         if (t % 3 == 0) {
+            circle(level, this.to.x, y + 0.2, this.to.z, 3.5, AMBER, 28);
+         }
+         double way = Mth.clamp((t - 54) / 11.0, 0.0, 1.0);
+         for (int i = this.grips.size() - 1; i >= 0; i--) {
+            Grip grip = this.grips.get(i);
+            Vec3 at = grip.spot.lerp(this.to, way).add(0.0, 1.4 + (this.caught > 1 ? 1.4 * way : 5.0 * way * (1.0 - way) - 1.0 * way), 0.0);
+            Fx.motes(level, grip.who.getX(), grip.who.getY() + 1.0, grip.who.getZ(), 3, 0.3, 0.02, PINK);
+            if (!this.pull(grip, at, 0.7)) {
+               this.grips.remove(i);
+            }
+         }
+         if (t == 54) {
+            this.sound(SoundEvents.TRIDENT_RIPTIDE_3.value(), 5.0F, 0.5F);
+         }
+         if (this.grips.size() < this.caught) {
+            // broken: the strain bares his heart at once
+            this.letGo();
+            this.sound(SoundEvents.AMETHYST_CLUSTER_BREAK, 5.0F, 0.5F);
+            this.act(OPEN);
+            return;
+         }
+      }
+      if (t == 68 && !this.grips.isEmpty()) {
+         List<Grip> had = List.copyOf(this.grips);
+         this.letGo();
+         if (had.size() > 1) {
+            for (Grip grip : had) {
+               this.burnt(grip.who, 1.4F);
+               // back the way each came
+               Vec3 from = this.to.scale(2.0).subtract(grip.spot);
+               Fight.throwBack(grip.who, from.x, from.z, Fight.blocks(this), 0.4);
+            }
+         }
+         Fight.burst(this, this.to.x, y, this.to.z, 3.5, this.power(had.size() > 1 ? 0.9F : 1.2F), Fight.blocks(this));
+         Fx.ring(level, this.to.x, y + 1.6, this.to.z, PINK);
+         Fx.shards(level, this.to.x, y + 1.6, this.to.z, 80, 1.0, 0.7, PINK);
+         level.playSound(null, this.to.x, y, this.to.z, SoundEvents.ANVIL_LAND, SoundSource.HOSTILE, 4.0F, 0.5F);
+      }
+      if (t >= (this.caught > 0 ? 92 : 80)) {
+         this.act(OPEN);
+      }
+   }
+
+   // ---------------------------------------------------------------- the leap
+
+   /** Whether he can come down beside this hunter; if so, {@link #to} is the place. */
+   private boolean room(ServerLevel level, ServerPlayer target) {
+      Vec3 way = target.position().subtract(this.position()).multiply(1, 0, 1), at = target.position().subtract(way.normalize().scale(1.6));
+      at = new Vec3(at.x, this.ground(level, at.x, at.z, target.getY()), at.z);
+      if (Math.abs(at.y - this.getY()) > 14.0 || !level.noCollision(this, this.getDimensions(this.getPose()).makeBoundingBox(at.x, at.y + 0.1, at.z))) {
+         return false;
+      }
+      this.to = at;
+      return true;
+   }
+
+   private void leap(ServerLevel level, int t) {
+      final int off = 16, down = 36;
+      ServerPlayer target = this.nearest();
+      if (t == 2) {
+         this.leapAt = level.getGameTime() + 260L;
+         this.sound(SoundEvents.WARDEN_ANGRY, 4.0F, 0.6F);
+      }
+      if (t < 12 && target != null) {
+         this.room(level, target);
+      }
+      if (t >= 4 && t < down && t % 3 == 0) {
+         circle(level, this.to.x, this.to.y + 0.15, this.to.z, 4.4, AMBER, 34);
+      }
+      if (t == off) {
+         this.from = this.position();
+         this.sound(SoundEvents.ENDER_DRAGON_FLAP, 4.0F, 0.5F);
+         Fx.shards(level, this.getX(), this.getY() + 0.4, this.getZ(), 40, 1.0, 0.5, VIOLET);
+      }
+      if (t >= off && t < down) {
+         double k = (t - off + 1) / (double)(down - off), high = 4.0 + this.from.distanceTo(this.to) * 0.16;
+         Vec3 next = this.from.lerp(this.to, k).add(0.0, 4.0 * high * k * (1.0 - k), 0.0);
+         this.setDeltaMovement(Vec3.ZERO);
+         this.move(net.minecraft.world.entity.MoverType.SELF, next.subtract(this.position()));
+         this.fallDistance = 0.0F;
+         Fx.motes(level, this.getX(), this.getY() + 1.0, this.getZ(), 5, 0.7, 0.02, VIOLET);
+      }
+      if (t == down) {
+         this.sound(SoundEvents.GENERIC_EXPLODE.value(), 3.0F, 0.6F);
+         this.sound(SoundEvents.ANVIL_LAND, 2.5F, 0.4F);
+         if (this.position().distanceTo(this.to) < 4.0) {
+            // only where the ring was: caught on something on the way, he lands on nobody
+            Fight.burst(this, this.to.x, this.to.y, this.to.z, 4.4, this.power(1.6F), Fight.blocks(this));
+            Fx.ring(level, this.to.x, this.to.y + 0.2, this.to.z, AMBER);
+            Fx.shards(level, this.to.x, this.to.y + 0.5, this.to.z, 80, 1.8, 0.6, VIOLET);
+         }
+      }
+      if (t >= 58) {
+         this.done(16);
+      }
    }
 
    /** The height of the floor under a point: the stair counts. */
@@ -339,9 +765,10 @@ public final class FirstPatient extends DeepBoss {
    protected void playing(ServerLevel level, int act) {
       int t = this.age;
       ServerPlayer target = this.nearest();
-      if (target != null && (act == CLEAVE && t < 20 || act == SWEEP && t < 15 || act == LUNGE && t < 17 || act == QUAKE && t < 18)) {
+      if (target != null && (act == CLEAVE && t < 20 || act == SWEEP && t < 15 || act == LUNGE && t < 17 || act == QUAKE && t < 18 || act == GRASP && t < 12)) {
          this.face(target.getX(), target.getZ(), 5.0F);
-         this.aim = target.position();
+      } else if (target != null && (act == HURL && t < 48 || act == LEAP && t < 12)) {
+         this.face(target.getX(), target.getZ(), 14.0F);
       }
       switch (act) {
          case WAKE -> {
@@ -353,10 +780,10 @@ public final class FirstPatient extends DeepBoss {
             if (t == 6 || t == 24 || t == 42) {
                this.sound(SoundEvents.AMETHYST_BLOCK_CHIME, 4.0F, 0.5F);
                for (ServerPlayer player : this.hunters(110.0)) {
-                  this.spike(level, player.getX(), this.ground(level, player.getX(), player.getZ(), player.getY()), player.getZ(), 2.3, 22);
+                  this.spike(level, player.getX(), this.ground(level, player.getX(), player.getZ(), player.getY()), player.getZ(), 2.3, 22, 1.0F);
                   for (int i = 0; i < 3; i++) {
                      double a = this.random.nextDouble() * 6.283, r = 4.0 + this.random.nextDouble() * 5.0, x = player.getX() + Math.cos(a) * r, z = player.getZ() + Math.sin(a) * r;
-                     this.spike(level, x, this.ground(level, x, z, player.getY()), z, 2.0, 26);
+                     this.spike(level, x, this.ground(level, x, z, player.getY()), z, 2.0, 26, 0.6F);
                   }
                }
             }
@@ -372,15 +799,35 @@ public final class FirstPatient extends DeepBoss {
                   double far = way.length() + 8.0;
                   for (double s = 5.0; s < far; s += 3.4) {
                      double x = this.getX() + dir.x * s, z = this.getZ() + dir.z * s;
-                     this.spike(level, x, this.ground(level, x, z, Math.max(this.getY(), player.getY())), z, 1.9, 18 + (int)(s * 0.8));
+                     this.spike(level, x, this.ground(level, x, z, Math.max(this.getY(), player.getY())), z, 1.9, 18 + (int)(s * 0.8), 0.8F);
                   }
                   for (int i = -2; i <= 2; i++) {
                      double x = player.getX() - dir.z * i * 3.4, z = player.getZ() + dir.x * i * 3.4;
-                     this.spike(level, x, this.ground(level, x, z, player.getY()), z, 1.8, 62);
+                     this.spike(level, x, this.ground(level, x, z, player.getY()), z, 1.8, 62, 0.8F);
                   }
                }
             }
             if (t >= 84) {
+               this.done(24 + 6 * (4 - this.feeds.size()));
+            }
+         }
+         case HEAVE -> {
+            // four pieces of the ward come up beside the bed, and go to the hunters in turn
+            if (t == 2 || t == 14) {
+               this.sound(SoundEvents.WARDEN_DIG, 5.0F, 0.6F);
+               this.sound(SoundEvents.AMETHYST_BLOCK_RESONATE, 4.0F, 0.7F);
+            }
+            for (int i = 0; i < 4; i++) {
+               Vec3 piece = this.by((i % 2 == 0 ? -1 : 1) * (i < 2 ? 4.3 : 6.0), i < 2 ? 6.6 : 8.4, i < 2 ? -2.6 : -3.8);
+               if (t < 30 + i * 8 && t > 6 && t % 5 == i) {
+                  Fx.motes(level, piece.x, piece.y - 1.0, piece.z, 8, 0.7, 0.03, VIOLET);
+               }
+               ServerPlayer at = t == 30 + i * 8 ? this.turn(95.0, i) : null;
+               if (at != null) {
+                  this.heave(level, piece, at, i, 1.9F, 0.9F, 2.6, false);
+               }
+            }
+            if (t >= 76) {
                this.done(24 + 6 * (4 - this.feeds.size()));
             }
          }
@@ -391,10 +838,15 @@ public final class FirstPatient extends DeepBoss {
             }
             if (t == 24) {
                this.sound(SoundEvents.ANVIL_LAND, 2.0F, 0.5F);
-               this.swing(6.6, 80.0F, 1.35F);
+               this.swing(6.6, 80.0F, 1.5F);
                Vec3 at = this.ahead(4.5);
                Fx.ring(level, at.x, at.y + 0.2, at.z, VIOLET);
                Fx.shards(level, at.x, at.y + 0.5, at.z, 40, 0.9, 0.5, VIOLET);
+               // the cut runs on through the floor
+               for (int i = 0; i < 3; i++) {
+                  Vec3 on = this.ahead(8.0 + i * 3.6);
+                  this.spike(level, on.x, this.ground(level, on.x, on.z, this.getY()), on.z, 1.7, 14 + i * 4, 0.6F);
+               }
             }
             if (t >= 46) {
                this.done(18);
@@ -432,11 +884,16 @@ public final class FirstPatient extends DeepBoss {
          case QUAKE -> {
             if (t == 22) {
                this.sound(SoundEvents.ANVIL_LAND, 2.0F, 0.4F);
-               for (int i = -1; i <= 1; i++) {
-                  double a = Math.toRadians(this.getYRot() + i * 24), dx = -Math.sin(a), dz = Math.cos(a);
-                  for (int s = 0; s < 7; s++) {
-                     double x = this.getX() + dx * (3.5 + s * 3.0), z = this.getZ() + dz * (3.5 + s * 3.0);
-                     this.spike(level, x, this.ground(level, x, z, this.getY()), z, 1.7, 8 + s * 4);
+               // a line at every hunter, and one to either side of whoever he looks at
+               for (int i = -1; i <= 1; i += 2) {
+                  double a = Math.toRadians(this.getYRot() + i * 24);
+                  this.line(level, -Math.sin(a), Math.cos(a), 7);
+               }
+               for (ServerPlayer player : this.hunters(45.0)) {
+                  Vec3 way = player.position().subtract(this.position()).multiply(1, 0, 1);
+                  if (way.lengthSqr() > 0.01) {
+                     Vec3 dir = way.normalize();
+                     this.line(level, dir.x, dir.z, Math.max(6, (int)Math.ceil(way.length() / 3.0) + 1));
                   }
                }
             }
@@ -452,11 +909,40 @@ public final class FirstPatient extends DeepBoss {
                this.done(16);
             }
          }
+         case HURL -> {
+            // twice he digs a slab out of the floor: one for whoever he chose, one for the next that stands back
+            if (t == 9 || t == 35) {
+               this.sound(SoundEvents.WARDEN_DIG, 4.0F, 0.6F);
+               Vec3 dug = this.by(1.4, 0.3, 1.6);
+               level.sendParticles(new net.minecraft.core.particles.BlockParticleOption(net.minecraft.core.particles.ParticleTypes.BLOCK, MASONRY[0]), dug.x, dug.y, dug.z, 40, 0.7, 0.2, 0.7, 0.15);
+            }
+            if (t == 27) {
+               List<ServerPlayer> back = this.back(5.0, target);
+               if (!back.isEmpty()) {
+                  this.prey(back.get(0));
+               }
+            }
+            if ((t == 24 || t == 50) && target != null) {
+               this.heave(level, this.by(0.9, 6.0, 1.4), target, t == 24 ? 0 : 1, 1.8F, 1.3F, 3.0, true);
+               int n = 0;
+               for (ServerPlayer other : this.back(6.0, target)) {
+                  if (n++ < 3) {
+                     // splinters of it for the others
+                     this.heave(level, this.by(0.9, 6.0, 1.4), other, n + 1, 0.9F, 0.6F, 1.8, false);
+                  }
+               }
+            }
+            if (t >= 68) {
+               this.done(16);
+            }
+         }
+         case GRASP -> this.grasp(level, t);
+         case LEAP -> this.leap(level, t);
          case TEAR -> this.tear(level, t);
          case ARISE -> {
             this.hover(0.05);
             if (t >= 80) {
-               this.act(this.pick(new ArrayList<>(List.of(VOLLEY, HANDS))));
+               this.act(this.pick(new ArrayList<>(List.of(VOLLEY, HANDS, ROCKS))));
             }
          }
          case VOLLEY -> {
@@ -469,9 +955,11 @@ public final class FirstPatient extends DeepBoss {
                   double a = this.random.nextDouble() * 6.283, r = Math.sqrt(this.random.nextDouble()) * Math.min(30.0, EDGE[this.step]);
                   spots.add(this.at(Math.cos(a) * r, 0, Math.sin(a) * r));
                }
-               for (Vec3 spot : spots) {
+               int aimed = spots.size() - 9;
+               for (int i = 0; i < spots.size(); i++) {
+                  Vec3 spot = spots.get(i);
                   double y = this.home.getY();
-                  this.mark(spot.x, y, spot.z, 2.2, 24, 0.8F, 0xD0A8FF, () -> {
+                  this.violet(level, spot.x, y, spot.z, 2.2, 24, i < aimed ? 1.0F : 0.7F, 0xD0A8FF, () -> {
                      HallProp.passing(level, HallProp.SPIKE, spot.x, y, spot.z, 4, 26);
                      level.playSound(null, spot.x, y, spot.z, SoundEvents.AMETHYST_CLUSTER_BREAK, SoundSource.HOSTILE, 1.5F, 0.8F);
                   });
@@ -488,10 +976,10 @@ public final class FirstPatient extends DeepBoss {
                   Vec3 spot = player.position();
                   double y = this.home.getY();
                   HallProp.passing(level, HallProp.HAND, spot.x, y, spot.z, 26, 60);
-                  this.mark(spot.x, y, spot.z, 2.0, 26, 0.55F, 0xFF80C0, () -> {
+                  this.mark(spot.x, y, spot.z, 2.0, 26, 0.6F, PINK, () -> {
                      this.sound(SoundEvents.RAVAGER_ATTACK, 3.0F, 0.5F);
                      for (ServerPlayer caught : this.hunters(160.0)) {
-                        if (flat(spot.x, spot.z, caught) < 2.0 && caught.getY() < y + 3.0) {
+                        if (flat(spot.x, spot.z, caught) < 2.0 * WIDER && caught.getY() < y + 3.0) {
                            caught.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.LEVITATION, 26, 3, false, false));
                            caught.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.SLOW_FALLING, 70, 0, false, false));
                         }
@@ -523,13 +1011,35 @@ public final class FirstPatient extends DeepBoss {
                }
                for (ServerPlayer player : this.hunters(140.0)) {
                   if (Math.abs(flat(x, z, player) - this.ring) < 0.95 && player.getY() < this.home.getY() + 0.7 && player.getY() > this.home.getY() - 2) {
-                     this.burnt(player, 0.7F);
+                     if (this.burnt(player, 0.9F)) {
+                        Fight.throwBack(player, x, z, 4.0, 0.36);
+                     }
                   }
                }
             }
             if (t >= 164) {
                this.act(OPEN);
             }
+         }
+         case ROCKS -> {
+            // a piece of the broken hall in each of his four hands
+            this.hover(0.12);
+            if (t == 4 || t == 18) {
+               this.sound(SoundEvents.WARDEN_DIG, 6.0F, 0.4F);
+            }
+            for (int i = 0; i < 4; i++) {
+               ServerPlayer at = t == 34 + i * 10 ? this.turn(120.0, i) : null;
+               if (at != null) {
+                  this.heave(level, this.by((i % 2 == 0 ? -1 : 1) * (i < 2 ? 6.5 : 4.5), i < 2 ? 11.0 : 6.0, 5.0), at, i, 2.8F, 1.2F, 3.6, true);
+               }
+            }
+            if (t >= 92) {
+               this.act(OPEN);
+            }
+         }
+         case CLAP -> {
+            this.hover(0.12);
+            this.clap(level, t);
          }
          case OPEN -> {
             // spent, he falls across the rim with his heart bare
@@ -549,6 +1059,14 @@ public final class FirstPatient extends DeepBoss {
             }
          }
          default -> this.done(10);
+      }
+   }
+
+   /** Crystal running along the floor from him. */
+   private void line(ServerLevel level, double dx, double dz, int steps) {
+      for (int s = 0; s < steps; s++) {
+         double x = this.getX() + dx * (3.5 + s * 3.0), z = this.getZ() + dz * (3.5 + s * 3.0);
+         this.spike(level, x, this.ground(level, x, z, this.getY()), z, 1.7, 12 + s * 4, 0.8F);
       }
    }
 
@@ -622,7 +1140,7 @@ public final class FirstPatient extends DeepBoss {
             fallen |= 1 << best;
             int bed = best;
             Vec3 at = this.at(-0.5 - 13 + 26 * Sculpt.hash(bed, 1, 21), 0, -0.5 + 36 - 62 * (bed + Sculpt.hash(bed, 2, 21)) / 22);
-            this.mark(at.x, at.y, at.z, 2.6, 26 + n * 8, 1.1F, 0xC02030, () -> {
+            this.mark(at.x, at.y, at.z, 2.6, 26 + n * 8, 1.2F, 0xC02030, () -> {
                level.playSound(null, at.x, at.y, at.z, SoundEvents.ANVIL_LAND, SoundSource.HOSTILE, 2.0F, 0.5F);
                level.sendParticles(net.minecraft.core.particles.ParticleTypes.POOF, at.x, at.y + 0.5, at.z, 20, 1.0, 0.3, 1.0, 0.05);
             });
