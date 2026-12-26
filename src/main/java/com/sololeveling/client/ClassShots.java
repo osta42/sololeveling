@@ -204,6 +204,12 @@ public final class ClassShots {
          }
       }
       if (t > view.shots[view.shots.length - 1] + 5) {
+         if (view.behind) {
+            onServer(p -> LOG.info(P + "{}: {}", view.name, ClassStage.toll(p, 3)));
+         }
+         if (this.index == this.views.size() - 1) {
+            onServer(p -> LOG.info(P + "descent bosses: {}", ClassStage.deepBosses(p)));
+         }
          this.tick = 0;
          this.index++;
       }

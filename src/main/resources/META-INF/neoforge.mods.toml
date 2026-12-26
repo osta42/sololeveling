@@ -4,7 +4,7 @@ license="All rights reserved"
 
 [[mods]]
 modId="solo_leveling"
-version="2.77.0"
+version="2.77.1"
 displayName="Solo Leveling System"
 description="A hunter's System: levels, ranks, five stats, mana, quests and skills. Built for the custom Silent Gear pack."
 

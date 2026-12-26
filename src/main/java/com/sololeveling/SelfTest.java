@@ -1659,7 +1659,7 @@ public final class SelfTest {
       Mobs.setLevel(surgeon, Floors.mobLevel(10));
       Mobs.setLevel(patient, Floors.mobLevel(20));
       this.check("the descent's bosses outlast Maledictus, the last the most (" + surgeon.getMaxHealth() + ", " + patient.getMaxHealth() + "), or have all the game allows",
-         surgeon.getMaxHealth() >= Math.min(limit, 71000.0) && patient.getMaxHealth() >= Math.min(limit, 99000.0) && patient.getAttributeValue(harm) > surgeon.getAttributeValue(harm));
+         surgeon.getMaxHealth() >= Math.min(limit, 142000.0) && patient.getMaxHealth() >= Math.min(limit, 198000.0) && patient.getAttributeValue(harm) > surgeon.getAttributeValue(harm));
       // at any level a boss keeps more health than any creature under it (owner, 2026-12-24)
       boolean kings = true;
       for (int hunter = 101; hunter <= 400; hunter++) {

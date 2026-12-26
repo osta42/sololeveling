@@ -267,7 +267,7 @@ The owner: "remove the damage limit but keep a damage per second limit". On Igni
 ## 3,500 a second (2026-12-26, Solo Leveling 2.76.0)
 The owner: "from my testing its very probable to be doing north of 800 plus per swing and with dual wileding and max agi its very high dps so i also think the boss damage limit per second needs to go to 3.5k". Both limits are 3,500 now (`CitadelSpoils.A_SECOND`, was 1,250, and `DEEP_SECOND`, was 600). Compiled only.
 - 800 and more a swing is what the owner saw in play. Where the sums here or BalanceSim say much less for Skyforged with high stats, the owner's number counts.
-- Boss health is unchanged. At the limit the Surgeon's 72,000 lasts about 21 s and the Patient's 100,000 about 29 s. The owner has been told and has not decided on more health.
+- Boss health was unchanged at first: at the limit the Surgeon's 72,000 lasted about 21 s and the Patient's 100,000 about 29 s. **Doubled in 2.77.1** (owner, 2026-12-26: "the descent bosses could take another health double"): about 144,000 and 200,000 on a first descent, 41 s and 57 s at the limit; for any hunter 2.24 and 2.4 times what Maledictus has. Attack, the elites and the Citadel are as they were (`Deep`, `CitadelSpoils.deepHealth`).
 - No boss mod's own cap holds these eight below it: Ignis and Maledictus are off in `pack/config`, Legendary Monsters' are lifted by our mixins. No config changes.
 - **Not touched, owner's call:** seven Cataclysm bosses outside the Citadel still have the mod's own limits of 12 to 20 a second (Ender Guardian, Netherite Monstrosity, Harbinger, Leviathan, Ancient Remnant, Scylla, Clawdian).
 

@@ -65,6 +65,28 @@ public final class ClassStage {
       }
    }
 
+   /** What the creatures on the field have lost and how many are gone, for the log of a run in the whole pack. */
+   public static String toll(ServerPlayer player, int stood) {
+      float lost = 0.0F;
+      int left = 0;
+      for (net.minecraft.world.entity.Mob mob : player.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.Mob.class, player.getBoundingBox().inflate(40.0))) {
+         lost += mob.getMaxHealth() - mob.getHealth();
+         left++;
+      }
+      return String.format(java.util.Locale.ROOT, "%d of %d creatures left, they lost %.0f", left, stood, lost);
+   }
+
+   /** The health of the descent's two bosses at their floors' levels, with whatever other mods do to it. */
+   public static String deepBosses(ServerPlayer player) {
+      StringBuilder s = new StringBuilder();
+      for (int floor : new int[]{10, 20}) {
+         net.minecraft.world.entity.Mob boss = (floor == 10 ? Deep.SURGEON : Deep.PATIENT).get().create(player.serverLevel());
+         Mobs.setLevel(boss, Floors.mobLevel(floor));
+         s.append(String.format(java.util.Locale.ROOT, "floor %d: %.0f health; ", floor, boss.getMaxHealth()));
+      }
+      return s.toString();
+   }
+
    public static void dodge(ServerPlayer player) {
       Combat.dodge(player, 0);
    }
