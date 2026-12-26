@@ -168,7 +168,7 @@ All heads follow the hunters but one. In one cottage the door stands open (arran
 **Sounds**, all the game's own, pitched: wheel `GRINDSTONE_USE` low; wet `MUD_STEP`, `SLIME_BLOCK_BREAK`, `HONEY_BLOCK_SLIDE`; drying `FIRE_EXTINGUISH`; baked `DECORATED_POT_STEP`, `DECORATED_POT_SHATTER`; wire `AMETHYST_BLOCK_RESONATE`; kiln `BLAZE_SHOOT` low, `CAMPFIRE_CRACKLE`; rain `WEATHER_RAIN`. Quiet otherwise: no music, fires and dripping.
 
 ## 14. Building notes
-Order: `GateD1Place` (blocks, both arrangements, kiln and crowd places), `GateD1Shapes`, `GateD1Bodies`, `GateD1Clay` (the rule, shared by all creatures), `GateD1Folk`, `GateD1Potter`, `GateD1Fight` (kilns, clears, ending), `GateD1`, `client/GateD1Art`. About 45,000 blocks, 4,500 boxes.
+Order: `GateD1Place` (blocks, both arrangements, kiln and crowd places), `GateD1Shapes`, `GateD1Bodies`, `GateD1Clay` (the rule, shared by all creatures), `GateD1Folk`, `GateD1Potter`, `GateD1Fight` (kilns, clears, ending), `GateD1`, `client/GateD1Art`. As built: about 26,000 blocks, 15,800 boxes.
 Hard parts: a Lord that glides but keeps to the ground (it walks by the game's own way-finding and only looks as if it ran on a wheel); heat that is counted by place, not by blocks; the crowd as one prop.
 
 ## 15. What only a game can show
@@ -182,3 +182,16 @@ Whether orange tile reads as heat at once; whether 3 s of baking feels right; wh
 - A third body (the Likeness) and the Carrier exist beside the two kinds: one only in the Lord's turn, the other only with its twist.
 - The Potter's work is good at the end only once, and it is a copy of you.
 - No water is laid: rain is drawn, puddles are clay.
+
+## 17. As built, where it differs from the plan
+Checked on 2026-12-26 without a game: both arrangements walked, and the place, creatures and poses drawn outside the game from the gate's own code and looked at.
+
+- **Kilns.** The Mother Kiln stands at (0, -39), two blocks further back, so the Yard is wider before it. All other kilns look straight east or west, never slantwise: brick steps look clean that way. First arrangement: (-17, -8) and (18, -20) in the Yard, (-21, 18) and (12, 9) in the lanes. Second: (-18, -20) and (17, -8), then (-8, 17) and (8, 17), the Round. The drawing in section 3 shows the old places.
+- **The Round** has its two kilns 16 apart, not 12, so that the Potter can pass between them in a hunt.
+- **Behind the way in** the land goes up at once (6, 9, 12 high), so nothing is seen past the rim.
+- **Sizes.** About 26,000 blocks (90,000 allowed) and 15,800 boxes for everything carved (24,000 allowed).
+- **Heat.** A kiln still dries what stands on its tiles while its own fire is low after a breath. Dry times on the tiles: neighbour and Likeness 3 s, crock 4 s, Water Carrier 5 s, Potter 3.5 s.
+- **Shed** reaches 5.0 blocks, not 4.2: the Potter's own body takes up two of them.
+- **The chest** stands four blocks south of the wheel, because the wheel stays where the Potter went into it. The last bowl stands beside the wheel.
+- **A stagger** always ends the puddle and the kneading.
+- Nothing of the plan is left out.

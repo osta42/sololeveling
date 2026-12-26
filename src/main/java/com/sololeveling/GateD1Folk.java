@@ -230,6 +230,15 @@ public abstract class GateD1Folk extends FloorMob implements GateD1Clay.Of {
          return this.flag(RISES) ? 26 : 20;
       }
 
+      /** Whatever takes it out of the ground early, a stagger too, it is a neighbour again and no puddle. */
+      @Override
+      protected void act(int act) {
+         if (act != SINK && act != RISE && this.flag(PUDDLE)) {
+            this.flag(PUDDLE, false);
+         }
+         super.act(act);
+      }
+
       @Override
       protected void fight(ServerLevel level, ServerPlayer hunter, double distance) {
          boolean fired = this.clay.fired(), ready = this.gap <= 0 && this.may();

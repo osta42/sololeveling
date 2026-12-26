@@ -201,6 +201,15 @@ public final class GateD1Potter extends GateLord implements GateD1Clay.Of {
       this.parried = true;
    }
 
+   /** Staggered with somebody on the wheel: the hands are empty then. */
+   @Override
+   protected void act(int act) {
+      if (act != KNEAD && this.flag(HOLDS)) {
+         this.flag(HOLDS, false);
+      }
+      super.act(act);
+   }
+
    private void opened(int ticks, boolean giddy) {
       this.parried = false;
       this.open = ticks;
