@@ -19,11 +19,11 @@ Before the Lord has risen it is still him, seen for the length of one run: he bu
 
 One act, taught in the first clearing with three small creatures, and the key to the last fight. Nobody has to use it. Without it the gate can be won; it is longer.
 ## 3. The place
-`room()` x -82..82, y -8..62, z -82..82. `entry()` (0, 8, 73). `heart()`, `chest()` (0, 0, 8). `fallBelow()` -6. `sight()` 14. Blocks may not be dug.
+`room()` x -82..82, y -8..62, z -82..82. `entry()` (0, 12, 73). `heart()`, `chest()` (0, 0, 8). `fallBelow()` -6. `sight()` 14. Blocks may not be dug.
 
 | Mark | Area | Where (arrangement 0; 1) | Free ground | Purpose |
 |---|---|---|---|---|
-| T | **The Terrace** | (0, 73) | 27 x 16, y 8 | Arrival. Pale stone, a balustrade, urns, a shut iron garden gate behind. Eye 9.6 up, hedges 7: one looks over all of it to the great needle. Stairs 7 wide down to the maze |
+| T | **The Terrace** | (0, 73) | 27 x 12, y 12 | Arrival. Pale stone, a maze laid into the floor, a balustrade, urns, a shut iron garden gate behind. Eye 13.6 up, hedges 7: one looks over all of it to the great needle. Stairs 7 wide down to the maze |
 | A | **The Button Court** | (-40, 35); (40, 35) | 27 x 17 | Round flower beds shaped like buttons with four holes, a dry basin |
 | B | **The Toy Lawn** | (-45, -20); (45, -30) | 17 x 27 | Wooden blocks as large as sheds, skittles: cover |
 | C | **The Patchwork** | (0, -45); (-45, -30) | 27 x 17; 17 x 27 | The ground is a quilt of moss, wool and leaves in dull colours, sewn at the edges |
@@ -159,3 +159,28 @@ Sounds are the game's own: hedges `block.azalea_leaves.place`, `block.grass.brea
 5. Lanes 7 wide: he must fit, and a fight must.
 6. No topiary beasts: gate a2 has them.
 7. Red belongs to the thread alone; warnings are yellow; no blood, no red cloth on anybody.
+## 18. As built
+2026-12-26, branch `claude/gate-a6`. Everything in sections 2 to 14 is there unless it is named here. No game has run it yet.
+
+**In numbers:** about 87,000 blocks; 8,200 boxes in 17 shapes (11 things, 6 creatures); 31 creatures in a purge, 25 in a hunt, 24 in five waves of a hold; the Lord's eight attacks and three phases; purge, hunt and hold in both arrangements. The strength is the base's: health and attack are held to rank A's ceiling when a creature is put down, and nothing here raises them later. Loot is `GateSpoils` only.
+
+**Checked without a game** (`tools/gate-preview/run.sh a6`, its own lines in `tools/gate-preview/gates/a6.txt`, and small programs that are not kept):
+- **The shifts:** both arrangements, 40 mazes each, 20 minutes each, 2,640 shifts with 13,200 hedges risen, while a hunter walks about and the Bull goes from place to place. After every single one each cell could still be reached; nobody was shut in; a body as wide as his went 4,668 ways without once standing in a hedge or being stuck. (The rules of `mayRise` and `towards` were written out again for this, on the game's own `GateA6Maze`.)
+- That check found one fault, now mended: the corner cells of the eight-sided heart have their middles inside a hedge. No way leads through them any more, and one who stands there is met further in (`GateA6Hedges.mid`).
+- Every group can be walked to in every clear and arrangement, and the heart as soon as its gate has sunk.
+- Tick by tick in all 72 rolls (3 clears, 6 twists, red or not, 2 arrangements), with nobody in the gate: six shifts, after each the drawing and the blocks agree; a thread laid in the first clearing, his coming, run and going (purge and hold); his eleven other acts one after another; the whole ending. No error, no hedge or unseen block left standing, the garden gate open. It found one fault, now mended: with the way out of the heart open, a charge could carry him out through it; he now stops there. His hits, and the creatures' thinking, need a hunter, so they have not been run.
+- All poses, things and views looked at; red gate and darkness too, by setting them by hand for one drawing.
+
+**Different from the plan:**
+1. **The terrace is four blocks higher** (feet 12, stairs of twelve), because from 8 one saw only the first hedge. Into its floor a maze is laid as a child would draw it.
+2. The thread overhead is a lighter red than the one on the ground, and thicker (0.6): seen from below it was nearly brown.
+3. In darkness one sees to 130 blocks, not 26: the thread has to be seen from the needle before.
+4. There is no `GateA6Trail`; way, ball, laid thread and stones are all in `GateA6Thread`.
+5. The four stones of the heart, the wooden blocks of the Toy Lawn and the stones of the clearings stay standing in the meadow at the end. Needles, buttons, skittles and washing go down with the hedges.
+6. The Bull hunts by the drawing of the maze, and so do the small ones as soon as they cannot see a hunter.
+7. In the last fight a charge ends where the heart ends, also in its open gate.
+8. The hall's state also tells the art which arrangement it is (2000) and how much time is left (1000 to 1255).
+
+**Only a game can show:** whether it is understood that walking over the ball takes the thread, and whether warnings are long enough; how a hedge looks that sinks layer by layer; the frame rate over so many leaves, from the terrace above all; whether he feels heavy round the corners; the ending from inside; the sky under a shader pack; the guests, which need their mods.
+
+**What the base lacks:** as in section 16. And the preview draws hedges, grass and ferns grey: `BlockMesh.tint` puts an empty `BlockColors` in place of the game's when `createDefault` fails, which it does here every time. With spruce `0x619961` and grass `0x8EB971` registered by hand (tried, not committed: the tool is shared) the pictures are right.

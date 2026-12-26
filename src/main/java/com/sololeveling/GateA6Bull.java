@@ -571,7 +571,10 @@ public class GateA6Bull extends GateLord {
       for (int s = -1; s <= 1; s++) {
          hedge |= hedges.solid(x + d.x * 3.6 - d.z * s * 1.2, z + d.z * 3.6 + d.x * s * 1.2);
       }
-      if (stone != null || needle || hedge || gone > LONG || this.age > SETS_OFF + 34) {
+      // the way out may stand open: in the last fight he does not run through it
+      boolean out = !this.hunts() && !heart(x + d.x * 2, z + d.z * 2) && heart(this.fromX, this.fromZ);
+      if (stone != null || needle || hedge || gone > LONG || this.age > SETS_OFF + 34 || out) {
+         this.setDeltaMovement(Vec3.ZERO);
          this.leaves(gate, this.fromX, this.fromZ, x + d.x * 3, z + d.z * 3);
          if (stone != null) {
             GateA6Thread.of(gate).breaks(stone);
