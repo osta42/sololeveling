@@ -308,3 +308,6 @@ The pools (hers and yours), larders that become traps, cells that sink, combs th
 - **A hold has no sinking cells and no falling combs** at half health. In a hunt she starts awake in the Court.
 - **Hatches and Lid are barriers** drawn over by the shape `lid`. A small wax lump of the Sealer's Drip does not stay.
 - Moods: 0 amber, 1 winter, 2 hush, 3 last audience, 4 three minutes left.
+- **The time-limit lake** climbs 1.5 blocks as drawn (to about y -5.5) and does no harm; hunters who fall are taken out at y -5.
+- **Red gate:** if Mowzie's Frostmaw is not in the pack, the Sealer keeps its house and nobody takes the Frostmaw's place.
+- **Poses were drawn outside the game** (Queen in every move but Sup, Decree and the shafts; courtiers, Sealer's death, the ending's pieces): wings, arms and blades go the right way. Timing, sky, fog, light and sound have not been seen or heard.

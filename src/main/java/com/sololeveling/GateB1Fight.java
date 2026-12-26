@@ -104,8 +104,8 @@ final class GateB1Fight {
    final Map<GateB1Place.Hall, FloorProp> hatches = new HashMap<>();
    /** Who found the crooked one, and she sits on their shoulder. */
    ServerPlayer finder;
-   /** Groups that have been called, a bit each; how often the tap was struck; places used up in each hall. */
-   int called, taps;
+   /** Groups that have been called, a bit each; places used up in each hall. */
+   int called;
    final Map<Object, Integer> used = new HashMap<>();
    Vec3 sealer = Vec3.ZERO, grave = Vec3.ZERO;
    private GateB1Court.Usher first, second;

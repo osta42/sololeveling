@@ -170,7 +170,7 @@ final class GateB1Art extends FloorArt {
       float melt = ramp(dying, 0, 0.6F);
       p.turn("body", lean, side * 0.5F, 0).turn("armR", arm, side * 0.5F, 0).turn("armL", left, 0, 0);
       p.size("robe", 1 + 0.35F * melt, 1 - 0.93F * melt, 1 + 0.35F * melt).move("body", 0, -1.75F * melt, 0).size("body", 1 + 0.2F * melt, 1 - 0.9F * melt, 1 + 0.2F * melt);
-      p.turn("old", 82 * ramp(dying, 0.75F, 1), 0, 0).move("old", 0, -1.1F * ramp(dying, 0.75F, 1), 0);
+      p.turn("old", 82 * ramp(dying, 0.75F, 1), 0, 0).move("old", 0, -0.75F * ramp(dying, 0.75F, 1), 0);
       if (dying == 0) {
          p.hide("old");
       }
@@ -218,15 +218,15 @@ final class GateB1Art extends FloorArt {
             armX = 18;
          }
          case GateB1Queen.KEPT -> {
-            armL = -45 * hold(t, 0, 18, 26, 32);
-            armR = 45 * hold(t, 0, 18, 26, 32);
+            armL = 50 * ramp(t, 0, 18) - 80 * ramp(t, 26, 31);
+            armR = -50 * ramp(t, 0, 18) + 80 * ramp(t, 26, 31);
             armX = -40;
             hands = -60 * ramp(t, 0, 18);
          }
          case GateB1Queen.HOLDS -> {
             armX = -50;
-            armL = 25;
-            armR = -25;
+            armL = -30;
+            armR = 30;
             hands = -50;
          }
          case GateB1Queen.MIRED -> {
@@ -281,7 +281,7 @@ final class GateB1Art extends FloorArt {
          p.turn("ab" + i, tail + 15 * down + 1.6F * sin(age * 0.07F - i * 0.7F), 0, 0);
       }
       for (int i = 0; i < 4; i++) {
-         float z = spread * (1 - i * 0.25F) + beat * sin(age * (0.9F + beat * 0.05F) + i * 0.8F) - fold * (55 - i * 16), y = -78 * fold;
+         float z = spread * (1 - i * 0.25F) + beat * sin(age * (0.9F + beat * 0.05F) + i * 0.8F) - fold * (92 - i * 22), y = -112 * fold;
          p.turn("wL" + i, 0, y, z).turn("wR" + i, 0, -y, -z);
       }
       p.turn("armL", armX, armL, 0).turn("armR", armX, armR, 0);
@@ -301,7 +301,7 @@ final class GateB1Art extends FloorArt {
             float open = state >= 2 ? ramp(since, 0, 14) : 0, drawn = state == 3 ? ramp(since, 0, 18) : 0;
             float fold = state == 0 ? 1 : drawn, live = state == 0 ? clock * 0.5F : 0;
             // from slack, as she died, to asleep once more
-            figure(p, stack, live, fold, state == 0 ? 0 : -30 * (1 - drawn), 0, 0, 0, state == 0 ? 0 : 25 * (1 - drawn), 0, 0, 0, state == 0 ? 28 : state == 1 ? 24 : 24 - 44 * (state == 2 ? open : 1 - drawn) + 0 * drawn, state >= 2 ? -35 * (state == 2 ? open : 1) : 0);
+            figure(p, stack, live, fold, state == 0 ? 0 : -30 * (1 - drawn), 0, 0, 0, state == 0 ? 0 : 25 * (1 - drawn), 0, 0, 0, state == 0 ? 28 : state == 1 ? 24 : 24 - 44 * (state == 2 ? open : 1 - drawn), state >= 2 ? -35 * (state == 2 ? open : 1) : 0);
             p.hide("drop").mode("eyeL", state == 2 ? 0 : 1).mode("eyeR", state == 2 ? 0 : 1);
          }
          case "comb", "comblet" -> {
