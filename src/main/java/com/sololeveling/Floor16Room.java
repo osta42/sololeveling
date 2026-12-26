@@ -435,6 +435,13 @@ final class Floor16Room {
          return true;
       }
 
+      /** Free all round and on the hall's own ground, y 0; the rivers' beds count. True while the floor has not been read. */
+      static boolean free(double x, double z) {
+         byte[] g = ground;
+         int cx = (int)Math.round(x), cz = (int)Math.round(z);
+         return g == null || wide(g, cx, cz) && g[cell(cx, cz)] == 0;
+      }
+
       private static boolean gold(int x, int z) {
          return Floor16Gold.river(x, z, Floor16Gold.HALF + 1.0) && !bridge(x, z);
       }

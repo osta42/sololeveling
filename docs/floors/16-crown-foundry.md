@@ -2,7 +2,7 @@
 
 Flame, level 179, 130 x 130 x 70 blocks. Planned 2026-12-24, nothing built. Drawing: [16-crown-foundry.svg](16-crown-foundry.svg) ([picture](16-crown-foundry.png)). The owner accepted the name, idea and size. Everything else is Claude's default, for the owner to change (section 11).
 
-**How to read the numbers.** Places are (x, z) from the middle: x grows east, z grows south. y 0 is where feet stand. 20 ticks are one second. "1.0" is an ordinary monster of level 179: about **2,810 health and a blow of 23** before armour (20 health and 3 damage before levels, from `Mobs`). The limit for a blow is 60, half of the king's 121. The heaviest here is 2.4, or 55.
+**How to read the numbers.** Places are (x, z) from the middle: x grows east, z grows south. y 0 is where feet stand. 20 ticks are one second. "1.0" is an ordinary monster of level 179: about **2,810 health and a blow of 23** before armour (20 health and 3 damage before levels, from `Mobs`). The limit for a blow is 60, half of the king's 121. The heaviest here is 1.6 since the mob overhaul (section 6).
 
 ## 1. In one paragraph
 The gate opens on a small dark room with nine plaster heads on its shelves. Each has a gold line drawn round the brow. Beyond the steps a straight river of molten gold leads the eye to an anvil, and over the anvil hangs a hammer as big as a house. It falls. The blow rings, and the light goes out of the gold: a dull skin runs outward from the anvil along every river, and for three seconds the gold is a road. Then it cracks, glows and flows again. Under that hammer lies one crown. A crane picks it up, sets it on a plaster cast of a king's head, where it fits, and throws it away. It flies across the hall onto a hill of crowns. Every eight seconds, another. Things made of the same gold get up and fight, and the hammer stops them too, in the middle of a stride. Then, at the foot of the great heap, the hammer does not fall. In the silence one crown rolls down and lies still. A second rolls down and settles exactly on the first. Then a third, a tenth, a thirtieth: a pillar as straight as a rule. They are all the same size. The pillar bends, and turns its empty crown to look at you.
@@ -165,7 +165,7 @@ It has three rods to throw. Each one leaves a stump, and after the third it can 
 
 | Attack | Warning | Reach | Damage | Rest | Answer | Parry |
 |---|---|---|---|---|---|---|
-| Clap | Both halves swing wide, 26 ticks, hinges scream, white flash at 16 | 3.4, 130 degrees | 1.9 | 70 ticks | Parry: it jams open for 40 ticks and takes half as much again. Or step behind it | Yes |
+| Clap | Both halves swing wide, 26 ticks, hinges scream, white flash at 16 | 3.4, 130 degrees | 1.5 | 70 ticks | Parry: it jams open for 40 ticks and takes half as much again. Or step behind it | Yes |
 | Pour | Leans forward, 26 ticks; three blue rings in a row | 9 long, each ring 1.5 | 1.2 once; the spots burn 3 seconds | 130 ticks | Leave the line | No |
 
 - **It casts, once.** At the first blow of the hammer after it has been awake for 10 seconds, or is below 70%, it stands still, shut, and the line of light climbs from its foot to its top until the next blow. Then it opens and **a Sprue steps out**.
@@ -180,10 +180,30 @@ It has three rods to throw. Each one leaves a stump, and after the third it can 
 |---|---|---|---|---|---|---|
 | Long arm | The arm draws together, short and thick, 20 ticks, white flash at 12 | 7.5 long, 1.8 wide: the stack flies apart along a chain of air and back | 1.4 | 45 ticks | Parry, or side step | Yes |
 | Hoops | Takes three crowns off its hip, 24 ticks; three blue lanes, a fan | 16 long, each 1.1 wide, rolling | 0.8 each | 110 ticks | Stand between two lanes; a parried hoop falls flat | Yes |
-| Downfall | Both arms straight up, 32 ticks, a rising chinking; blue ring | 3.6 all round | 2.4 (55) | 140 ticks | Out of the ring. Its arms lie in loose rings for 36 ticks: strike | No |
+| Downfall | Both arms straight up, 32 ticks, a rising chinking; blue ring | 3.6 all round (now 4.8) | 1.6 | 140 ticks | Out of the ring. Its arms lie in loose rings for 36 ticks: strike | No |
 
 **At 60% and at 30%** the arm last used falls apart for good: rings roll off, that arm is short from then on, and Long arm and Downfall reach 1.5 less. No new attack comes.
 **Dies.** See section 8, the end. No bar: it is a heavy at 3.0, like the Graft on 9 and the Glut on 13.
+
+### Mob overhaul (2026-12-25)
+Built from `docs/MOB-OVERHAUL.md`, compiled, not tried in the game. Where this and the tables above differ, this counts. Numbers are shares of the creature's usual blow.
+
+| Creature | New attacks | New movement |
+|---|---|---|
+| Dross | **Smear:** digs its hands in for 19 ticks (a blue lane shows the way), then slides flat past the hunter, up to 9 blocks. What it slides over burns 3 seconds. Being run over: 0.6 and one Burn. A parry stops it dead | Two streams: each second one goes round the other way. Backs off after a blow. Slop goes to whoever stands furthest off |
+| Sprue | **Own arm:** levers its left arm off with its spear and throws it, end over end, at whoever stands furthest off (5.5 to 16). Blue ring for 20 ticks, 1.0, one Dent. The arm grows again after 6.5 seconds; until then it breaks off no rods | Keeps 5 blocks off between blows and circles. If another is attacking the same hunter it waits its turn, going round behind them, for 2 seconds at most |
+| | **Guard and riposte:** spear across for 44 ticks. A blow from the front does a quarter, and it steps in under it: 14 ticks, 4 long, 1.0 | |
+| The Mould | **Snatch:** opens wide for 25 ticks, hops forward and shuts on a hunter (0.5). They are held 1.5 seconds while its line of light climbs, then thrown at a friend (0.8, one Burn). **A Sprue in the hunter's shape** steps out after them. A parry, or a friend's blow, jams it open for 40 ticks | **Topple:** rocks back, falls on its face over 5 blocks (28 ticks, blue lane, 1.5), lies there open to blows (a quarter more), then draws its foot up to its head: 3.4 blocks nearer |
+| The Refused | **Anvils:** draws an anvil out of its own trunk and throws it, 20 ticks of blue ring at least, 1.3 and one Dent. One for each arm it still has, and one if both are gone; the second goes to another hunter | **Scatter:** its stack comes apart, the crowns roll over the floor to a dry place beside whoever stands furthest off (7 to 20), and come down together there: ring 2.2, 25 ticks, 1.2. It cannot be struck for the second they are rolling, nor staggered while it scatters |
+
+**Choices made**
+1. Clap went from 1.9 to 1.5 and gives a Dent; Downfall from 2.4 to 1.6. The base numbers rose, and more would kill outright.
+2. The Sprue in a hunter's shape is a square, blind, smaller one without a crown, at half health. Each Mould makes one at most, besides its one casting by the hammer. It is not on the count of 14.
+3. Rings are a third wider everywhere, so the puddles and the burning spots of Slop and Pour are too. Lanes are as wide as they are drawn.
+4. The rolled hoop and the thrown rod push along their way. The hammer throws 7 blocks out from the anvil. Drag still pulls.
+5. The anvil that flies is the game's own anvil, one and a half times its size; the one in its hands is carved.
+6. The Refused is narrower than the rule for turning blows asks, but gives them all the same.
+7. No creature leaps, circles or gathers where it could not stand: walls, heaps, steps and the machines are left out by the floor's own map of squares.
 
 ## 7. The fight, minute by minute
 14 monsters: 16.5 ordinary monsters' worth of health. One hunter of the floor's level: about 5 minutes. At most 6 awake at once; one more for each further hunter, to 9.

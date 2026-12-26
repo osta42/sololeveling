@@ -12,7 +12,7 @@ public final class Floor16Shapes extends Sculpt {
    static final Mat BRIGHT = mat(METAL, .3, .9, 0xf2b93e, 0xe3a835, 0xffca58), CRUST = mat(ROCK, 0, .1, 0x2b221d, 0x352920, 0x211a16), CLAY = mat(ROCK, 0, .05, 0x8c4d37, 0x7e4431, 0x9a5841), CLAYIN = mat(ROCK, 0, .05, 0x5c3022, 0x50291d),
       PLASTER = mat(CLOTH, 0, .1, 0xd6d0c2, 0xcac3b4, 0xe0dbce), WAX = mat(CLOTH, .05, .3, 0xd9b45c, 0xcaa44c, 0xe4c372), SHADE = mat(CLOTH, 0, 0, 0x6e675c), VOIDB = mat(CLOTH, 0, 0, 0x07060a), HOOPG = mat(METAL, 0, .9, 0xc99a35, 0xb98b2d, 0xdcae4c);
 
-   static final List<String> ALL = List.of("hall", "hammer", "wheel", "crane", "crown", "pillar", "last", "rod", "hoop", "puddle", "remains", "spill", "dross", "dross_set", "sprue", "sprue_set", "mould", "refused");
+   static final List<String> ALL = List.of("hall", "hammer", "wheel", "crane", "crown", "pillar", "last", "rod", "arm", "hoop", "puddle", "remains", "spill", "flock", "dross", "dross_set", "sprue", "sprue_set", "mould", "refused");
 
    /** The hammer: its axle's place, the arm to its head, how far it is lowered and raised, in degrees. */
    public static final double AXLE_Y = 18, AXLE_Z = -36, ARM = 36, DOWN = 15.7;
@@ -22,6 +22,8 @@ public final class Floor16Shapes extends Sculpt {
    /** The pillar of the moment: crowns in it, and how much higher each sits. */
    public static final int STACK = 30;
    public static final double PITCH = .3;
+   /** Ticks a Sprue's thrown arm is in the air. */
+   public static final int ARM_FLIES = 20;
 
    private Floor16Shapes() {
    }
@@ -58,6 +60,10 @@ public final class Floor16Shapes extends Sculpt {
             s.limb(v(0, 22, -11), v(0, 22, -26), .5, GLEAM);
             s.limb(v(.7, 22.5, -13), v(.7, 22.5, -20), .3, HEART);
          }
+         case "arm" -> {
+            s.bone("arm", "root", v(0, 0, 0));
+            torn(s, v(0, 0, 0), BRIGHT, HOOPG, HEART);
+         }
          case "hoop" -> {
             s.bone("hoop", "root", v(0, 8.4, 0));
             Floor16Crown.stamp(s, crown(Floor16Crown.PLAIN, true, GOLD), v(-.2, 8.4 / 16, 0), v(1, 0, 0), 0, 1);
@@ -74,7 +80,7 @@ public final class Floor16Shapes extends Sculpt {
             s.bone("crown", "root", v(0, 1, 0));
             Floor16Crown.draw(s, v(0, .6, 0), Floor16Crown.RADIUS, Floor16Crown.THORNED, true);
          }
-         case "spill" -> {
+         case "spill", "flock" -> {
             for (int i = 0; i < 18; i++) {
                s.bone("q" + i, "root", v(0, 0, 0));
                Floor16Crown.drawFar(s, v(0, -3, 0), Floor16Crown.RADIUS, 1 + i % 6);
@@ -129,6 +135,24 @@ public final class Floor16Shapes extends Sculpt {
       s.limb(mix(a, b, .5), mix(a, b, .93), 1.02, m);
       s.disc(mix(a, b, .53), d, .86, .7, 3, m);
       s.shard(mix(a, b, .9), v(b[0] + d[0], b[1] + d[1] + .3, b[2] + d[2]), .74, hot);
+   }
+
+   /** An arm off its shoulder, lying along z with its hand to the front: the stump still glows. */
+   private static void torn(SculptProps s, double[] at, Mat m, Mat d, Mat hot) {
+      double[] sh = v(at[0], at[1], at[2] - 7), el = v(at[0] + 2.4, at[1] + 1.6, at[2]), hd = v(at[0], at[1], at[2] + 7);
+      s.disc(sh, v(.3, .2, 1), 1.7, 2, 4, d);
+      s.shard(sh, v(sh[0] - .8, sh[1] + .6, sh[2] - 4), 1.8, hot);
+      s.shard(sh, v(sh[0] + 1.2, sh[1] - .8, sh[2] - 2.6), 1.2, hot);
+      s.limb(sh, el, 1.8, m);
+      s.limb(mix(sh, el, .2), mix(sh, el, .7), 2.1, m);
+      s.disc(el, v(1, 0, 0), 1.2, 1.7, 3, d);
+      s.limb(el, hd, 1.4, m);
+      s.disc(hd, v(0, 0, 1), 1.2, 1.5, 3, m);
+      for (int f = -1; f <= 1; f++) {
+         s.shard(hd, v(hd[0] + f * 1.8, hd[1] + .4 * f, hd[2] + 4), .8, m);
+      }
+      // the rod that stood out at its elbow
+      rod(s, el, v(el[0] + 5.6, el[1] + 3.4, el[2] - 5), m, hot);
    }
 
    /** A flat run of metal with a ragged edge, about its middle. */
@@ -768,6 +792,25 @@ public final class Floor16Shapes extends Sculpt {
       s.shard(v(7.6, 16.6, 4), v(8.8, 19.8, 6.8), .8, m);
       s.shard(v(7.6, 16.4, 12), v(6.4, 13.8, 14.4), .7, m);
       flash(s, "flash", "spear", v(7.6, 16.3, 22), 5);
+      s.bone("torn", "spear", v(7.6, 16.3, 21));
+      torn(s, v(7.6, 16.3, 21), m, d, g);
+      // one cast round a hunter: a square head and coat in place of the oval, two blind slits, no mouth
+      s.bone("twin", "head", v(0, 34.4, .2));
+      s.box(-4, 33.8, -3.7, 4, 41.8, 4.3, m);
+      s.box(-4.3, 39.4, -4, 4.3, 42.2, 2.6, d);
+      s.box(-4.3, 36.6, -4, 4.3, 39.4, -1, d);
+      for (int k = -1; k <= 1; k += 2) {
+         s.box(k * 2 - .9, 37.2, 4.1, k * 2 + .9, 38, 4.5, g);
+      }
+      s.box(-.2, 33.6, 4.1, .2, 36.4, 4.7, g);
+      s.bone("twinbody", "chest", v(0, 23.5, 0));
+      s.box(-4.1, 23.4, -3.5, 4.1, 32.4, 4.1, m);
+      s.box(-4.4, 30.2, -3.8, 4.4, 32.8, 4.4, d);
+      s.box(-4.4, 23, -3.8, 4.4, 24.6, 4.4, d);
+      s.box(-.22, 24.8, 3.9, .22, 30, 4.6, g);
+      for (int k = -1; k <= 1; k += 2) {
+         s.box(k * 6.4 - 2.4, 28.8, -2.4, k * 6.4 + 2.4, 33, 2.4, d);
+      }
       s.bone("held", "foreL", v(-7.6, 16.6, 2.6));
       rod(s, v(-7.6, 16.6, -9), v(-7.6, 16.6, 14), m, g);
       s.bone("pool", "root", v(0, 0, 0));
@@ -915,6 +958,17 @@ public final class Floor16Shapes extends Sculpt {
          }
          flash(s, "flash" + w, "a" + w + "9", v(x, 9, 0), 8);
       }
+      // the anvil it draws out from between its columns
+      s.bone("anvil", "chest", v(0, 52, 6));
+      s.box(-9, 40, -3, 9, 45, 15, IRON);
+      s.box(-7.4, 45, -1.4, 7.4, 47, 13.4, IRON);
+      s.box(-3.4, 47, 0, 3.4, 55, 12, IRON);
+      s.box(-7.5, 55, -5, 7.5, 64, 17, IRON);
+      s.box(-5.4, 57, -8.4, 5.4, 63.4, -5, IRON);
+      s.shard(v(0, 60.4, 17), v(0, 62.6, 25), 5.4, IRON);
+      s.box(-7.8, 56.6, -4, 7.8, 57.8, 16, OLDBRASS);
+      s.box(-4.6, 63.9, 0, 4.2, 64.3, 9, SETG);
+      s.box(-2, 64.1, 3, 5.4, 64.5, 6, GOLD);
       for (int i = 0; i < 3; i++) {
          double x = (i - 1) * 8.4;
          s.bone("hip" + i, "body", v(x, 36, 8));

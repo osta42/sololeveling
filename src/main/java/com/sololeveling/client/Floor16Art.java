@@ -208,6 +208,27 @@ final class Floor16Art extends FloorArt {
                p.hide("trail").move("rod", 0.4F * f, -1.3F * f * f - 0.3F * ramp(since, 20, 34), (state - 1) / 10.0F - 0.5F * f).turn("rod", 6 * f, 200 * f * (2 - f), 0);
             }
          }
+         case "arm" -> {
+            // end over end through the air, then on its hand in the floor until it sinks
+            float far = state % 1000 / 10.0F, rise = (state / 1000 - 100) / 10.0F, fly = Floor16Shapes.ARM_FLIES, u = Math.min(1, since / fly), late = Math.max(0, since - fly);
+            float sink = ramp(late, 34, 54), shake = 9 * (float)Math.exp(-late / 4) * sin(late * 1.7F);
+            p.move("arm", 0, 2.1F * (1 - u) + (rise + 0.55F) * u + 4 * (1.2F + far * 0.09F) * u * (1 - u) - 1.4F * sink, far * u);
+            p.turn("arm", u < 1 ? 70 - 720 * (1 - u) : 70 + shake, 0, u < 1 ? 0 : shake * 0.5F);
+         }
+         case "flock" -> {
+            // all its crowns, on their rims, to where it gathers
+            float far = state / 10.0F;
+            for (int i = 0; i < 18; i++) {
+               float u = Math.clamp((since - i * 0.35F) / (19 + 3 * hash(i, 11)), 0.0F, 1.0F), wide = (hash(i, 12) - 0.5F) * 4.4F;
+               if (u <= 0 && since > 4 || u >= 1) {
+                  p.hide("q" + i);
+                  continue;
+               }
+               float on = u * u * (3 - 2 * u), dx = wide * Mth.cos(u * Mth.PI) * Mth.PI;
+               float y = (0.2F + i * 0.1F) * (1 - ramp(u, 0, 0.3F)) + 0.3F * Math.abs(sin(u * 9 + i)) * (1 - u) + (0.3F + i * 0.12F) * ramp(u, 0.86F, 1);
+               this.roll(p, "q" + i, wide * sin(u * Mth.PI), y, far * on, dx, Math.max(0.1F, far), far * on, 0, 7 * sin(u * 16 + i));
+            }
+         }
          case "hoop" -> {
             float z = state == 0 ? Math.min(16, since * 0.8F) : (state - 1) / 10.0F, f = state == 0 ? 0 : ramp(since, 0, 9);
             p.move("hoop", 0, 0.12F * Math.abs(sin(z * 2.2F)) * (1 - f) - 0.42F * f - 0.7F * ramp(state == 0 ? 0 : since, 22, 36), z).turn("hoop", z * 109, 0, 88 * f);
@@ -447,7 +468,7 @@ final class Floor16Art extends FloorArt {
    private void dross(Dross mob, DeepArt.Pose p, float age, int act, float t, float walk, float step, float dying) {
       boolean set = act == Floor16Mobs.SET, asleep = act == FloorMob.SLEEP;
       float sunk = ease(mob, age, mob.flag(Dross.SWIMS) && dying == 0 ? 1 : 0, 0.12F), breath = set || dying > 0 ? 0 : sin(age * 0.09F);
-      float rise = act == Dross.SLOP || act == Dross.DRAG ? hold(t, 0, 8, 22, 28) : act == FloorMob.REEL ? 0.6F : 0;
+      float rise = act == Dross.SMEAR ? hold(t, 0, 5, 44, 52) : act == Dross.SLOP || act == Dross.DRAG ? hold(t, 0, 8, 22, 28) : act == FloorMob.REEL ? 0.6F : 0;
       p.move("root", 0, -sunk * (set ? 0.4F : asleep ? 0.74F : 0.62F * (1 - rise)), 0);
       if (asleep && sunk < 0.5F) {
          p.size("root", 1.06F, 0.62F, 1.06F);
@@ -504,6 +525,17 @@ final class Floor16Art extends FloorArt {
                p.turn("arm" + side, -40 * up + 24 * heave, k * 40 * up, 0).turn("fore" + side, -35 * up, 0, 0);
             }
          }
+         case Dross.SMEAR -> {
+            // it digs both hands in and gathers itself behind them, then lets the ground go under it
+            float dig = ramp(t, 0, 13) * (1 - ramp(t, 17, 20)), run = ramp(t, 17, 20.5F) * (1 - ramp(t, 37, 48)), swim = sin(t * 1.1F) * run, brake = hold(t, 37, 41, 43, 52);
+            p.turn("body", 9 * dig - 3 * run - 9 * brake, 9 * swim, 6 * swim).move("body", 0, -0.1F * dig - 0.17F * run, -0.5F * dig + 0.15F * run);
+            p.size("body", 1 + 0.1F * dig - 0.12F * run, 1 + 0.12F * dig - 0.26F * run, 1 - 0.16F * dig + 0.3F * run);
+            p.turn("tail", 12 * dig, -26 * swim + 5 * sin(t * 1.6F) * dig, 0).size("tail", 1, 1, 1 + 0.8F * run);
+            for (String side : new String[] {"L", "R"}) {
+               float k = side.equals("L") ? -1 : 1;
+               p.turn("arm" + side, -14 * dig + 12 * run + 14 * brake, k * (-14 * dig + 122 * run - 40 * brake), 0).turn("fore" + side, -20 * dig + 14 * run, 0, 0).size("fore" + side, 1, 1, 1 + 0.45F * dig).turn("hand" + side, 26 * dig, 0, 0);
+            }
+         }
          case Dross.DRAG -> {
             float back = ramp(t, 0, 10) * (1 - ramp(t, 12, 14)), out = ramp(t, 12, 14.5F) * (1 - ramp(t, 17, 26));
             p.turn("body", 10 * back - 12 * out, 0, 0).move("body", 0, 0, -0.35F * back + 0.4F * out);
@@ -518,7 +550,7 @@ final class Floor16Art extends FloorArt {
       }
    }
 
-   private static final String[] SPRUE = {"body", "chest", "head", "armL", "foreL", "armR", "foreR", "legL", "shinL", "legR", "shinR", "rod0", "rod1", "rod2", "spear"};
+   private static final String[] SPRUE = {"body", "chest", "head", "armL", "foreL", "armR", "foreR", "legL", "shinL", "legR", "shinR", "rod0", "rod1", "rod2", "spear", "twin", "twinbody"};
 
    private void sprue(Sprue mob, DeepArt.Pose p, float age, int act, float t, float walk, float step, float dying) {
       for (int i = 0; i < 3; i++) {
@@ -526,10 +558,27 @@ final class Floor16Art extends FloorArt {
             p.hide("rod" + i);
          }
       }
+      boolean twin = mob.form() == Sprue.TWIN;
+      if (twin) {
+         p.hide("crown").hide("rod0").hide("rod1").hide("rod2");
+      } else {
+         p.hide("twin").hide("twinbody");
+      }
+      // the arm it threw is gone, and runs out of the shoulder again thin and soft
+      float arm = ease(mob, age, mob.flag(Sprue.ARMLESS) ? 0 : 1, 0.028F);
+      if (mob.flag(Sprue.ARMLESS)) {
+         p.hide("armL");
+      } else if (arm < 1) {
+         float thick = Math.max(0.15F, arm * arm), late = 1 - arm;
+         p.size("armL", thick, Math.max(0.1F, ramp(arm, 0, 0.7F)), thick).turn("armL", 0, 0, -10 * late * sin(age * 0.5F)).turn("foreL", 14 * late * sin(age * 0.7F), 0, 0);
+      }
+      if (act != Sprue.ARM || t < 11 || t >= 18 || dying > 0) {
+         p.hide("torn");
+      }
       if (act != Sprue.BREAK || t < 8 || t >= 22 || dying > 0) {
          p.hide("held");
       }
-      if (act != Sprue.THRUST && act != Sprue.BROAD || dying > 0) {
+      if (act != Sprue.THRUST && act != Sprue.BROAD && act != Sprue.RIPOSTE || dying > 0) {
          p.hide("flash");
       }
       if (act == Floor16Mobs.SET) {
@@ -612,6 +661,40 @@ final class Floor16Art extends FloorArt {
             p.move("spear", 0, 0, 0.55F * out - 0.1F * back);
             flash(p, "flash", t, 9, 16);
          }
+         case Sprue.ARM -> {
+            // the spear goes in under its own left shoulder, and it leans on it until the arm comes off
+            float lever = ramp(t, 0, 7) * (1 - ramp(t, 10.5F, 13)), snap = hold(t, 10, 11.2F, 12, 16), draw = ramp(t, 11, 15) * (1 - ramp(t, 15.5F, 18.5F)), cast = ramp(t, 15.5F, 18.5F) * (1 - ramp(t, 24, 36));
+            float all = Math.min(1, lever + draw + cast);
+            ar = -14 * (1 - all) - 58 * lever - 158 * draw - 72 * cast;
+            fr = -34 * (1 - all) - 74 * lever - 40 * draw - 6 * cast;
+            point = 16 * (1 - all) - 30 * lever - 118 * draw + 14 * cast;
+            p.turn("armR", 0, 44 * lever, 0).turn("spear", 0, 38 * lever, 0);
+            p.turn("chest", 10 * lever - 14 * draw + 26 * cast, 30 * lever - 34 * draw + 30 * cast, 9 * lever * (1 + 0.3F * sin(t * 2.6F)) - 14 * snap).turn("head", 12 * lever - 8 * cast, -34 * lever + 26 * draw - 24 * cast, -14 * snap);
+            p.turn("armL", -12 * lever, 0, -34 * lever).turn("body", -4 * draw + 12 * cast, 0, 0).move("root", 0, -0.08F * lever - 0.1F * cast, 0);
+            p.turn("legL", -12 * lever - 26 * draw - 34 * cast, 0, 0).turn("shinL", 14 * lever + 30 * draw + 24 * cast, 0, 0).turn("legR", 12 * lever + 14 * draw + 26 * cast, 0, 0);
+         }
+         case Sprue.GUARD -> {
+            // knees bent, the spear across it in both hands
+            float k = hold(t, 0, 6, 36, 44), sway = sin(t * 0.22F) * k;
+            ar = -14 * (1 - k) - 66 * k;
+            fr = -34 * (1 - k) - 52 * k;
+            point = 16 * (1 - k) - 24 * k;
+            p.turn("armR", 0, 26 * k, 0).turn("spear", 0, 62 * k, 0).turn("armL", -58 * k, -14 * k, 0).turn("foreL", -44 * k, 0, 0);
+            p.turn("chest", 7 * k, 16 * k + 4 * sway, 0).turn("head", 6 * k, -16 * k - 4 * sway, 0).move("root", 0.03F * sway, -0.16F * k, 0);
+            p.turn("legL", -34 * k, 0, -7 * k).turn("shinL", 42 * k, 0, 0).turn("legR", 6 * k, 0, 9 * k).turn("shinR", 26 * k, 0, 0);
+         }
+         case Sprue.RIPOSTE -> {
+            // out of the guard the spear drops low behind it, and it steps in under the blow
+            float g = 1 - ramp(t, 0, 6), back = ramp(t, 1, 8) * (1 - ramp(t, 11, 13.6F)), out = ramp(t, 11, 13.6F) * (1 - ramp(t, 19, 30)), rest_ = 1 - Math.min(1, g + back + out);
+            ar = -14 * rest_ - 66 * g + 64 * back - 98 * out;
+            fr = -34 * rest_ - 52 * g - 46 * back - 4 * out;
+            point = 16 * rest_ - 24 * g + 30 * back - 10 * out;
+            p.turn("armR", 0, 26 * g, 0).turn("spear", 0, 62 * g, 360 * ramp(t, 2, 11)).move("spear", 0, 0, 0.6F * out);
+            p.turn("chest", 7 * g + 20 * back + 12 * out, 16 * g + 34 * back - 38 * out, 0).turn("head", -14 * back - 10 * out, -16 * g - 30 * back + 34 * out, 0).turn("body", 6 * back + 12 * out, 0, 0);
+            p.move("root", 0, -0.16F * g - 0.24F * back - 0.3F * out, 0).turn("armL", -58 * g - 40 * back + 62 * out, 0, -30 * out).turn("foreL", -44 * g - 20 * back, 0, 0);
+            p.turn("legL", -34 * g - 46 * back - 62 * out, 0, 0).turn("shinL", 42 * g + 66 * back + 52 * out, 0, 0).turn("legR", 6 * g + 20 * back + 48 * out, 0, 0).turn("shinR", 26 * g + 30 * back + 6 * out, 0, 0);
+            flash(p, "flash", t, 5, 13);
+         }
          case Sprue.BROAD -> {
             // it turns its back half round, all its spikes out, and comes about
             float spin = go(t, 1, 14, 0, -125) + go(t, 15.5F, 20.5F, 0, 275) + go(t, 24, 34, 0, -150), wide = hold(t, 2, 12, 22, 32);
@@ -635,7 +718,7 @@ final class Floor16Art extends FloorArt {
 
    private void mould(Mould mob, DeepArt.Pose p, float age, int act, float t, float walk, float step, float dying) {
       float open = 0, lit = 10, lean = 0;
-      if (act != Mould.CLAP || dying > 0) {
+      if (act != Mould.CLAP && act != Mould.SNATCH || dying > 0) {
          p.hide("flashL").hide("flashR");
       }
       if (act != Mould.SPOILT) {
@@ -686,6 +769,35 @@ final class Floor16Art extends FloorArt {
             p.move("root", 0, 0.12F * hold(t, 22, 24, 24, 26), 0.35F * hop);
             flash(p, "flashL", t, 16, 25);
             flash(p, "flashR", t, 16, 25);
+         }
+         case Mould.SNATCH -> {
+            // it opens like a pair of arms, comes on, and shuts; and if somebody is in it the light climbs
+            float wide = ramp(t, 0, 17), shut = ramp(t, 23, 25.5F), in = ramp(t, 27, 53);
+            boolean full = mob.flag(Mould.FULL);
+            open = 96 * wide * (1 - shut * shut) + 5 * hold(t, 25, 26.5F, 27, 31);
+            lean = 6 * wide * (1 - shut) + 9 * hold(t, 24, 26, 27, 34);
+            lit = full ? 10 * in : 10;
+            float rattle = full ? 1 : 0;
+            p.turn("root", 0, rattle * 2.2F * sin(t * 1.9F), rattle * 3.2F * sin(t * 1.3F)).move("root", 0, 0.16F * hold(t, 20, 22, 23, 25), 0);
+            if (t < 24) {
+               p.turn("root", 0, 2.5F * wide * sin(t * 0.9F), 0);
+            }
+            flash(p, "flashL", t, 13, 24);
+            flash(p, "flashR", t, 13, 24);
+         }
+         case Mould.SPEWS -> {
+            open = 104 * ramp(t, 0, 4) * (1 - ramp(t, 28, 42)) + 7 * hold(t, 3, 5, 6, 14) * sin(t * 1.6F);
+            lean = -10 * hold(t, 0, 3, 6, 14) + 5 * hold(t, 11, 15, 18, 26);
+         }
+         case Mould.TOPPLE -> {
+            // it rocks back on its heel, hangs, and goes over on its face; then it draws its foot up to its head
+            float back = ramp(t, 0, 17) * (1 - ramp(t, 19, 23)), over = ramp(t, 19, 28), up = ramp(t, 44, 63);
+            over = over * over * over * (1 - up);
+            float jolt = 5 * hold(t, 28, 30, 30, 34);
+            lean = -15 * back + 88 * over - jolt;
+            open = 2 + 9 * hold(t, 27, 29, 31, 40);
+            p.turn("root", 0, 0, 2.2F * back * sin(t * 1.2F) + 5 * hold(t, 46, 50, 56, 62) * sin(t * 0.6F));
+            p.move("body", 0, 0, 0.6F * (1 - Mth.cos(lean * Mth.DEG_TO_RAD)));
          }
          case Mould.JAMMED -> {
             open = 58 + 9 * Math.abs(sin(t * 0.8F)) * (1 - ramp(t, 30, 38)) - 57 * ramp(t, 34, 40);
@@ -748,6 +860,9 @@ final class Floor16Art extends FloorArt {
       }
       if (act != Refused.LONG || dying > 0) {
          p.hide("flashL").hide("flashR");
+      }
+      if (act != Refused.ANVILS || dying > 0) {
+         p.hide("anvil");
       }
       // how far apart the crowns of each arm hang, and how loosely
       float sl = 0.006F * sin(age * 0.1F), sr = 0.006F * sin(age * 0.1F + 1), loose = 0;
@@ -851,6 +966,54 @@ final class Floor16Art extends FloorArt {
                chest = -7 * draw + 12 * out;
                flash(p, "flash" + side, t, 12, 19);
                p.hide("flash" + (left ? "R" : "L"));
+            }
+            case Refused.ANVILS -> {
+               // both arms go into its own trunk, and come out with an anvil
+               boolean second = mob.flag(Refused.TWICE) && t > 30;
+               float n = second ? t - 30 : t, turn = second ? -1 : 1;
+               float take = hold(n, 0, 7, 9, 16), up = ramp(n, 10, 21) * (1 - ramp(n, 25, 28.5F)), cast = ramp(n, 25, 28.5F) * (1 - ramp(n, 34, 47));
+               if (second) {
+                  // still low from the first
+                  cast = Math.max(cast, 1 - ramp(n, 0, 7));
+               }
+               al = ar = -62 * take - 170 * up - 58 * cast;
+               fl = fr = -14 - 56 * take - 12 * up + 6 * cast;
+               yl = 34 * take + 9 * up;
+               yr = -34 * take - 9 * up;
+               zl = -5 + 9 * up - 10 * cast;
+               zr = 5 - 9 * up + 10 * cast;
+               sl = sr = 0.045F * up + 0.05F * cast;
+               chest = 12 * take - 17 * up + 30 * cast;
+               p.move("colL", -0.16F * take, 0, 0).move("colR", 0.16F * take, 0, 0);
+               p.turn("body", -5 * up + 14 * cast, turn * (16 * up - 20 * cast), 0).turn("neck", -8 * up - 16 * cast, 0, 0);
+               p.turn("legL", -10 * up - 26 * cast, 0, 0).turn("shinL", 14 * up + 26 * cast, 0, 0).turn("legR", 8 * up + 20 * cast, 0, 0);
+               if (n < 8 || n >= 28) {
+                  p.hide("anvil");
+               } else {
+                  float k = 0.4F + 0.6F * ramp(n, 8, 15), sag = 0.06F * sin(n * 1.4F) * hold(n, 18, 20, 23, 25);
+                  p.size("anvil", k, k, k).move("anvil", 0, 2.75F * ramp(n, 10, 21) + sag, 0.5F * hold(n, 8, 12, 13, 20) + 1.5F * ramp(n, 25, 28)).turn("anvil", 55 * ramp(n, 25, 28), 0, turn * 8 * sin(n * 0.5F));
+               }
+            }
+            case Refused.SCATTER -> {
+               if (t >= 20 && t < 38) {
+                  p.hide("root");
+                  return;
+               }
+               // it lets go of itself from the feet up; and is put together again as quickly, from the feet too
+               float f = t < 30 ? ramp(t, 3, 19) : 1 - ramp(t, 38, 47), legs = ramp(f, 0, 0.55F), trunk = ramp(f, 0.3F, 0.8F), top = ramp(f, 0.5F, 1), hum = hold(t, 0, 3, 14, 19) + hold(t, 45, 47, 48, 60);
+               p.size("legL", 1, 1 - 0.95F * legs, 1).size("legR", 1, 1 - 0.95F * legs, 1).move("legL", -0.3F * legs, -1.95F * legs, 0).move("legR", 0.3F * legs, -1.95F * legs, 0);
+               p.move("body", 0, -1.95F * legs, 0).size("body", 1 + 0.12F * trunk, 1 - 0.55F * trunk, 1 + 0.12F * trunk);
+               p.size("colL", 1, 1 - 0.8F * top, 1).size("colR", 1, 1 - 0.8F * top, 1).move("neck", 0, -0.9F * top, 0).turn("head", 24 * top, 200 * top, 0);
+               p.turn("body", 0, 60 * f, 0).move("root", 0.03F * hum * sin(t * 3.1F), 0, 0.03F * hum * sin(t * 2.7F));
+               float slam = hold(t, 45, 47, 50, 66);
+               al = ar = -34 * hum * (1 - f) - 40 * slam;
+               zl = -5 - 62 * f - 20 * slam;
+               zr = 5 + 62 * f + 20 * slam;
+               fl = fr = -14 - 20 * f;
+               sl = sr = -0.12F * f + 0.03F * slam;
+               loose = 0.6F * f + 0.2F * slam;
+               chest = 22 * slam;
+               p.move("root", 0, -0.3F * slam, 0).turn("legL", -26 * slam, 0, -8 * slam).turn("legR", -26 * slam, 0, 8 * slam).turn("shinL", 48 * slam, 0, 0).turn("shinR", 48 * slam, 0, 0);
             }
             case Refused.HOOPS -> {
                float take = hold(t, 0, 8, 10, 16), draw = ramp(t, 10, 19) * (1 - ramp(t, 22, 24.5F)), cast = ramp(t, 22, 24.5F) * (1 - ramp(t, 30, 42));
