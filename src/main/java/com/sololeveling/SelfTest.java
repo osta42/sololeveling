@@ -82,6 +82,10 @@ public final class SelfTest {
    }
 
    private void run(ServerLevel level) {
+      if (Boolean.getBoolean("sololeveling.gearcheck")) {
+         GearCheck.run(level); // Silent Gear beside the class mods (runGearCheckServer), nothing else
+         return;
+      }
       if (Boolean.getBoolean("sololeveling.oldgear")) {
          // the check of the retired class gear against the real mods (runOldGearServer), nothing else
          this.balanceRunning = true;

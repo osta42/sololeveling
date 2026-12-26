@@ -65,7 +65,7 @@ final class OldGearCheck {
       OldGear.forced = false;
       check.list();
       check.look(server, "off, first start");
-      // the class mods can only fill their loot lists from the second load on (their log says "needs a game restart"), so that one is compared
+      // the class mods leave their loot lists unfinished in the very first start of an install (their log says "needs a game restart"), so that one is compared
       reload(server, () -> check.compared(server, check.look(server, "off"), done));
    }
 

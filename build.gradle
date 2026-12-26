@@ -39,6 +39,16 @@ neoForge {
             loadedMods = [mods.solo_leveling]
             jvmArgument "-Xmx3G"
         }
+        // red card and Sharpness on Silent Gear (GearCheck), against the same jars; -PwithOldGear=silent: Silent Gear alone, =expansion: with ours
+        gearCheckServer {
+            type = "gameTestServer"
+            gameDirectory = project.file("run/oldgear")
+            systemProperty "sololeveling.selftest", "true"
+            systemProperty "sololeveling.gearcheck", "true"
+            systemProperty "neoforge.enabledGameTestNamespaces", "solo_leveling"
+            loadedMods = [mods.solo_leveling]
+            jvmArgument "-Xmx3G"
+        }
         // dev tool: builds the Spire's eight landscapes (SpireLandscapes) and saves them into src/main/resources as templates
         landscapesServer {
             type = 'gameTestServer'
@@ -125,7 +135,8 @@ dependencies {
 // -PwithOldGear runs with Wizards, Paladins, Archers, Rogues, Armory and what they need, for runOldGearServer
 dependencies {
     if (project.hasProperty("withOldGear")) {
-        runtimeOnly fileTree("libs/oldgear") { include "*.jar" }
+        def jars = [silent: ["silent-gear-1*.jar", "silent-lib-*.jar"], expansion: ["silent-*.jar"]][project.property("withOldGear")] ?: ["*.jar"]
+        runtimeOnly fileTree("libs/oldgear") { include jars }
     }
 }
 // -PwithPuffish runs with Puffish Skills (copied into libs/ from the pack, not committed); the self-test's stand-in trees then test the link for real

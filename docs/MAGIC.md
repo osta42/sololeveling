@@ -120,9 +120,9 @@ No old piece becomes a lightning rune: those mods have no lightning gear.
 
 **Quests** (jobs chapter; ids and everybody's progress unchanged): a Silent Gear staff, a job rune, a learned spell, a Silent Gear bow, a warhammer. No other quest or loot table in the pack names an old item (all jars searched). The learned spell reads the list Silent Gear Expansion keeps on the player (`sgexpansion:known_spells`, branch `unified-magic`); the hunter's saved number `spell.learned` counts too.
 
-**The check:** `gradle --offline -PwithOldGear runOldGearServer`, no window, with the pack's jars of those mods in `libs/oldgear` and a Silent Gear Expansion that has the runes. It looks at the world with the switch off, on and off again: every recipe, every loot table rolled 40 times, 30 villagers of every trade and level, the item list, and every way to a rune in a crafting grid. The class mods fill their loot lists only from the second load on, so the world is loaded twice before the comparison.
+**The check:** `gradle --offline -PwithOldGear runOldGearServer`, no window, with the pack's jars of those mods in `libs/oldgear` and a Silent Gear Expansion that has the runes. It looks at the world with the switch off, on and off again: every recipe, every loot table rolled 40 times, 30 villagers of every trade and level, the item list, and every way to a rune in a crafting grid.
 
-Result 2026-12-26: a first run passed 22 of 22, but compared loot with an unfinished first load. The corrected check has **not run yet**.
+Result 2026-12-26: **passed, 23 of 23**; the self-test passed 823 of 823. (In the very first start of a new install the class mods leave their loot lists unfinished until a reload or restart, so the check loads the world twice before it compares.)
 
 **Open points**
 - The "learn a spell" quest: read against the code of `unified-magic` on 2026-12-26, never run together with it. Once that branch is merged, read a scroll and see the quest tick. If the list is renamed there, change `KNOWN_SPELLS` in `OldGear.java`.
