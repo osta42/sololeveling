@@ -114,7 +114,7 @@ Built 2026-12-26 on `claude/old-gear-62e4d7`. **Switched off, not installed.** O
 | Armory | its own version: Astral `arcane_beam`, Tempest `arcane_barrage`, Scarlet `fire_meteor`, Smouldering `fire_storm`, Glacier `frost_shield`, Rimeweave `frost_lance`, Avatar `holy_circle`, Absolution `holy_penance`, Justicar `holy_guard`, Lightbringer `holy_judgement`, Strider `archer_barrage`, Riftstalker `archer_wolf`, Deathmantle `rogue_step`, Slayer `rogue_trap`, Destroyer `warrior_charge`, Onslaught `warrior_shout` |
 | Armory's crystals | a tier 3 rune of one of the two sets each was for, by what lies beside it: arcane, fire, frost or healing stone, arrow (archer), leather (rogue), iron ingot (plate, warrior) |
 | Armory's Smithing Template | 8 diamonds, what a copy cost |
-| Spell Books, tables, workbenches | nothing: they are kept as they are. Spells already in somebody's Spell Books count as learned (default of the lead session; mage-final builds it), so nobody loses a spell |
+| Spell Books, tables, workbenches | nothing: they are kept as they are. Spells already in somebody's Spell Books count as learned (default of the lead session; built on `unified-magic`: a book is read once its owner carries or wears it, not in a chest, and is not used up), so nobody loses a spell |
 
 No old piece becomes a lightning rune: those mods have no lightning gear.
 
