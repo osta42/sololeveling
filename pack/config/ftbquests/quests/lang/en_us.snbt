@@ -289,9 +289,9 @@
 	quest.2137A0F2E22D13DB.quest_subtitle: "Put a point into any stat"
 	quest.2137A0F2E22D13DB.title: "Spend Your Points"
 	quest.228B6E84D0E57A65.quest_desc: [
-		"Makes spell books and fills them, for levels and lapis. Wear a book in its slot and cast with the number keys while you hold a wand or staff."
+		"Spells are learned from scrolls, once and for good. Pick some for your staff and cast them with the number keys. They cost mana, not stones."
 	]
-	quest.228B6E84D0E57A65.quest_subtitle: "Make a Spell Binding Table"
+	quest.228B6E84D0E57A65.quest_subtitle: "Learn a spell"
 	quest.228B6E84D0E57A65.title: "Magic, Step Three"
 	quest.242E2B2C05B040AA.quest_desc: [
 	]
@@ -596,9 +596,9 @@
 	quest.4969212B83CF1A42.quest_subtitle: "Reach level 5 in this trade"
 	quest.4969212B83CF1A42.title: "Farmer"
 	quest.49BD60B9507653F9.quest_desc: [
-		"Daggers, sickles, glaives and double axes. A claymore or a great hammer comes from the Monk's Workbench instead."
+		"Greatswords, battleaxes, warhammers and glaives hit slowly and hard. A warrior's rune, or a holy one, opens skills in them; light blades take a rogue's."
 	]
-	quest.49BD60B9507653F9.quest_subtitle: "Make an Arms Workbench"
+	quest.49BD60B9507653F9.quest_subtitle: "Make a warhammer"
 	quest.49BD60B9507653F9.title: "Heavier Things"
 	quest.4D044949B5963E8B.quest_desc: [
 		"One of the rare lands of this world."
@@ -749,9 +749,9 @@
 	quest.5992CB4EE8095288.quest_subtitle: "Make a knife"
 	quest.5992CB4EE8095288.title: "A Kitchen Knife"
 	quest.5A1FE9AEE1E3E6AC.quest_desc: [
-		"Shortbows, longbows, rapid and heavy crossbows, quivers, and archery spells such as Power Shot, Barrage and Rain of Arrows."
+		"Good materials make it draw faster and hit harder. An archer's rune in it opens skills such as Power Shot, Barrage and Rain of Arrows."
 	]
-	quest.5A1FE9AEE1E3E6AC.quest_subtitle: "Make an Archer's Workbench"
+	quest.5A1FE9AEE1E3E6AC.quest_subtitle: "Make a Silent Gear bow"
 	quest.5A1FE9AEE1E3E6AC.title: "Better Bows"
 	quest.5AF5AC3F8F549813.quest_desc: [
 		"Undead, beasts, constructs, drakes, frost, flame, forest and void: you have faced them all."
@@ -1019,20 +1019,21 @@
 	quest.76DB825CD9909737.quest_subtitle: "Grade a material"
 	quest.76DB825CD9909737.title: "Material Grader"
 	quest.76DC584E3F4EEC52.quest_desc: [
-		"Spells burn rune stones the way a bow burns arrows. A cobblestone and a coal make two fire stones; a snowball makes frost, an amethyst shard arcane."
+		"Job runes hold what robes and plate used to: fire, frost, holy, the bow, the blade. Set one into a piece of Silent Gear at an anvil. Two or four of the same kind, worn together, do more."
+		"Have an old robe or wand left? Hold it: the text says which rune it can become."
 	]
-	quest.76DC584E3F4EEC52.quest_subtitle: "Make fire stones"
-	quest.76DC584E3F4EEC52.title: "Magic, Step One"
+	quest.76DC584E3F4EEC52.quest_subtitle: "Get a job rune"
+	quest.76DC584E3F4EEC52.title: "Magic, Step Two"
 	quest.777303962D4E4A30.quest_desc: [
 		"The land stops at 100. You do not have to: the System counts to 999."
 	]
 	quest.777303962D4E4A30.quest_subtitle: "Reach level 100"
 	quest.777303962D4E4A30.title: "One Hundred"
 	quest.786BC7AD1152FDF2.quest_desc: [
-		"Hold it, hold right-click, let go. Any novice wand will do; the better ones belong to a school."
+		"A Silent Gear staff is the one weapon spells are cast with. Its materials decide the element: Inferno burns, Tide freezes, Storm strikes, Abyss is arcane."
 	]
-	quest.786BC7AD1152FDF2.quest_subtitle: "Make a wand"
-	quest.786BC7AD1152FDF2.title: "Magic, Step Two"
+	quest.786BC7AD1152FDF2.quest_subtitle: "Make a staff"
+	quest.786BC7AD1152FDF2.title: "Magic, Step One"
 	quest.78FF05558ED3224D.quest_desc: [
 		"High in the keep. Bring something against wither."
 	]
