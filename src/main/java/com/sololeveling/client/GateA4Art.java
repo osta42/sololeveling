@@ -89,8 +89,8 @@ final class GateA4Art extends FloorArt {
 
    // ---------------------------------------------------------------- the fall
 
-   private void hall(FloorProp prop, DeepArt.Pose p, PoseStack stack, float partial, float age, int state) {
-      int mood = mood(), weather = weather();
+   private void hall(FloorProp prop, DeepArt.Pose p, PoseStack stack, float age, int state) {
+      int mood = mood();
       float since = moodSince(), rush = GateA4Air.rush(mood, since), dt = this.before < 0 ? 0 : Math.clamp(age - this.before, 0, 5);
       if (age < this.before) {
          this.left = 1;
@@ -98,17 +98,38 @@ final class GateA4Art extends FloorArt {
       this.before = age;
       this.rise += rush * dt;
       this.left += (state / 255F - this.left) * Math.min(1, dt * .03F);
-      boolean down = weather == GateA4Air.DOWN;
       Vec3 eye = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
       float ex = (float)(eye.x - prop.getX()), ey = (float)(eye.y - prop.getY()), ez = (float)(eye.z - prop.getZ());
       Level level = prop.level();
+      GateRoll.Roll roll = roll();
+      this.fall(p, (x, z) -> open(prop, level, x, z), age, mood, since, rush, ex, ey, ez, roll != null && roll.arrangement() == 1, timed());
+      if (GateA4Air.weather(mood, since) != GateA4Air.DOWN && !DeepBake.shadowPass()) {
+         this.wrecks(stack);
+      }
+   }
+
+   /** Where nothing at all is built: only there may anything rise. */
+   interface Open {
+      boolean at(float x, float z);
+   }
+
+   /** For pictures drawn without a game: so far has it fallen, so much land is left (1 all, 0 none). */
+   GateA4Art at(float rise, float left) {
+      this.rise = rise;
+      this.left = left;
+      return this;
+   }
+
+   void fall(DeepArt.Pose p, Open open, float age, int mood, float since, float rush, float ex, float ey, float ez, boolean second, boolean timed) {
+      int weather = GateA4Air.weather(mood, since);
+      boolean down = weather == GateA4Air.DOWN;
       this.storeys(p, age, down);
       this.clouds(p, down, weather);
-      this.small(prop, p, level, ex, ey, ez, down, age);
-      this.air(prop, p, level, ex, ey, ez, rush, down);
-      this.cloth(p, age, rush, down);
+      this.small(p, open, ex, ey, ez, down, age);
+      this.air(p, open, ex, ey, ez, rush, down);
+      this.cloth(p, age, rush, down, second, mood, since);
       // the land under the clouds, and the land one stands on
-      if ((weather == GateA4Air.LAND || timed()) && !down) {
+      if ((weather == GateA4Air.LAND || timed) && !down) {
          p.move("land", 0, -GateA4Air.depth(this.left), 0).turn("land", 0, 24, 0);
       } else {
          p.hide("land");
@@ -127,9 +148,6 @@ final class GateA4Art extends FloorArt {
          if (y > .05F) {
             p.turn("down" + i, 26 * sin(t * .09F + i), t * 1.4F, 24 * sin(t * .07F + i));
          }
-      }
-      if (!down && !DeepBake.shadowPass()) {
-         this.wrecks(prop, stack);
       }
    }
 
@@ -170,8 +188,8 @@ final class GateA4Art extends FloorArt {
       return level.getHeight(Heightmap.Types.WORLD_SURFACE, bx, bz) <= level.getMinBuildHeight() + 1;
    }
 
-   private void small(FloorProp prop, DeepArt.Pose p, Level level, float ex, float ey, float ez, boolean down, float age) {
-      float box = 104, high = 96;
+   private void small(DeepArt.Pose p, Open open, float ex, float ey, float ez, boolean down, float age) {
+      float box = 58, high = 58;
       for (int i = 0; i < SMALL; i++) {
          String bone = "sm" + i;
          if (down) {
@@ -183,7 +201,7 @@ final class GateA4Art extends FloorArt {
          x += 1.3F * sin(this.rise * .013F + i);
          z += 1.3F * sin(this.rise * .011F + i * 2);
          float dx = Math.abs(x - ex), dz = Math.abs(z - ez), size = (1 - ramp(Math.max(dx, dz), box / 2 - 9, box / 2)) * (1 - ramp(Math.abs(y - ey), high / 2 - 8, high / 2));
-         if (size < .02F || dx * dx + dz * dz < 4 || !open(prop, level, x, z)) {
+         if (size < .02F || dx * dx + dz * dz < 4 || !open.at(x, z)) {
             p.hide(bone);
             continue;
          }
@@ -192,13 +210,13 @@ final class GateA4Art extends FloorArt {
       }
    }
 
-   private void air(FloorProp prop, DeepArt.Pose p, Level level, float ex, float ey, float ez, float rush, boolean down) {
+   private void air(DeepArt.Pose p, Open open, float ex, float ey, float ez, float rush, boolean down) {
       float box = 46, high = 44;
       for (int i = 0; i < AIR; i++) {
          String bone = "air" + i;
          float x = ex + wrap(hash(i, 15) * box - ex, box) - box / 2, z = ez + wrap(hash(i, 16) * box - ez, box) - box / 2, y = ey + wrap(hash(i, 17) * high + this.rise * (2.1F + .6F * hash(i, 18)) - ey, high) - high / 2;
          float dx = x - ex, dz = z - ez, d = Mth.sqrt(dx * dx + dz * dz);
-         if (down || rush < .08F || d < 3.5F || !open(prop, level, x, z)) {
+         if (down || rush < .08F || d < 3.5F || !open.at(x, z)) {
             p.hide(bone);
             continue;
          }
@@ -207,27 +225,31 @@ final class GateA4Art extends FloorArt {
       }
    }
 
-   private void wrecks(FloorProp prop, PoseStack stack) {
+   /** Where a wreck is when so much has fallen past: x, y, z, how large. */
+   static float[] wreck(int i, float rise) {
+      float a = (i + .6F * hash(i, 21)) * Mth.TWO_PI / WRECKS, r = 90 + 40 * hash(i, 22), s = wrap(hash(i, 23) + rise * (.35F + .35F * hash(i, 24)) / 230, 1);
+      return new float[]{Mth.cos(a) * r, -95 + 230 * s, Mth.sin(a) * r, ramp(s, 0, .07F) * (1 - ramp(s, .92F, 1))};
+   }
+
+   private void wrecks(PoseStack stack) {
       int sky = LightTexture.pack(0, 15);
       for (int i = 0; i < WRECKS; i++) {
-         float a = (i + .6F * hash(i, 21)) * Mth.TWO_PI / WRECKS, r = 90 + 40 * hash(i, 22), s = wrap(hash(i, 23) + this.rise * (.35F + .35F * hash(i, 24)) / 230, 1), size = ramp(s, 0, .07F) * (1 - ramp(s, .92F, 1));
-         if (size < .02F) {
+         float[] w = wreck(i, this.rise);
+         if (w[3] < .02F) {
             continue;
          }
          stack.pushPose();
-         stack.translate(Mth.cos(a) * r, -95 + 230 * s, Mth.sin(a) * r);
+         stack.translate(w[0], w[1], w[2]);
          stack.mulPose(Axis.YP.rotationDegrees(this.rise * (i % 2 == 0 ? .23F : -.19F) + i * 50));
          stack.mulPose(Axis.XP.rotationDegrees(18 + 14 * sin(this.rise * .006F + i)));
-         float big = size * (1 + .5F * hash(i, 25));
+         float big = w[3] * (1 + .5F * hash(i, 25));
          stack.scale(big, big, big);
          GateA4Blocks.draw(GateA4Pieces.WRECK + i, stack, sky);
          stack.popPose();
       }
    }
 
-   private void cloth(DeepArt.Pose p, float age, float rush, boolean down) {
-      GateRoll.Roll roll = roll();
-      boolean second = shown != null ? shownArrangement() : roll != null && roll.arrangement() == 1;
+   private void cloth(DeepArt.Pose p, float age, float rush, boolean down, boolean second, int mood, float since) {
       String on = second ? "b" : "a", off = second ? "a" : "b";
       for (String bone : new String[]{"bell", "rope", "jet", "falls", "tip"}) {
          p.hide(off + bone);
@@ -252,7 +274,7 @@ final class GateA4Art extends FloorArt {
             p.turn(on + bone, (j == 0 ? hang : 0) + (5 + j * 8) * up * sin(w), 0, (3 + j * 5) * up * sin(w * .8F));
          }
       }
-      p.turn(on + "bell", 2.4F * sin(age * .021F) + (mood() == GateA4Air.DOWN && moodSince() > GateA4Air.BUMP ? 22 * sin((moodSince() - GateA4Air.BUMP) * .2F) * (float)Math.exp(-(moodSince() - GateA4Air.BUMP) * .02F) : 0), 0, 1.7F * sin(age * .017F));
+      p.turn(on + "bell", 2.4F * sin(age * .021F) + (mood == GateA4Air.DOWN && since > GateA4Air.BUMP ? 22 * sin((since - GateA4Air.BUMP) * .2F) * (float)Math.exp(-(since - GateA4Air.BUMP) * .02F) : 0), 0, 1.7F * sin(age * .017F));
       p.turn(on + "rope", hang + 3 * up * sin(age * .2F), 0, 4 * up * sin(age * .17F));
       p.turn(on + "vane", 0, age * 9 * up, 0);
       for (int i = 0; i < DROPS; i++) {
@@ -271,11 +293,6 @@ final class GateA4Art extends FloorArt {
       }
    }
 
-   /** For pictures: which arrangement is shown whole. */
-   private static boolean shownArrangement() {
-      return false;
-   }
-
    // ---------------------------------------------------------------- things
 
    private static int light(FloorProp prop) {
@@ -286,7 +303,7 @@ final class GateA4Art extends FloorArt {
    @Override
    void pose(FloorProp prop, String shape, DeepArt.Pose p, PoseStack stack, float partial, float age, int state, float since) {
       switch (shape) {
-         case "hall" -> this.hall(prop, p, stack, partial, age, state);
+         case "hall" -> this.hall(prop, p, stack, age, state);
          case "piece" -> {
             p.hide("dot");
             piece(prop, stack, age, state / 100, state % 100, since);

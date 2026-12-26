@@ -84,7 +84,7 @@ final class GateA4Shapes {
       for (int i = 0; i < AIR; i++) {
          s.bone("air" + i, "root", v(0, 0, 0));
          double l = 1.6 + 3.4 * hash(i, 4, 61);
-         s.box(-.012, -l, -.012, .012, l, .012, STREAK);
+         s.box(-.02, -l, -.02, .02, l, .02, STREAK);
       }
       plan(s);
       for (int arr = 0; arr < 2; arr++) {
@@ -160,7 +160,7 @@ final class GateA4Shapes {
    }
 
    private static void small(SculptProps s, int i) {
-      double f = .7 + .7 * hash(i, 4, 51);
+      double f = 1 + .9 * hash(i, 4, 51);
       if (i == 7) {
          // a chair
          s.box(-.4, 0, -.4, .4, .1, .4, DARKW);
@@ -379,12 +379,12 @@ final class GateA4Shapes {
 
    private static void hills(SculptProps s) {
       s.bone("hills", "root", v(0, 0, 0));
-      double[] rings = {73, 80, 88, 97, 108, 121, 137, 157, 182, 214, 254, 304, 366};
+      double[] rings = {64, 72, 80, 88, 97, 108, 121, 137, 157, 182, 214, 254, 304, 366};
       int n = 52;
       for (int i = 0; i + 1 < rings.length; i++) {
          for (int k = 0; k < n; k++) {
             double a = Math.PI * 2 * (k + (i & 1) * .5) / n, r = (rings[i] + rings[i + 1]) / 2, c = Math.cos(a), z = Math.sin(a), h = hill(c * r, z * r);
-            s.bar(v(c * rings[i] * .995, h - 5, z * rings[i] * .995), v(c * rings[i + 1], h - 5, z * rings[i + 1]), v(-z, 0, c), 2 * Math.PI * rings[i + 1] / n * 1.02, 10, hash(i, k, 94) < .68 ? MEAD : i > 6 && hash(i, k, 95) < .5 ? WOOD : MEADL);
+            s.bar(v(c * rings[i] * .995, h - 6 - r * .06, z * rings[i] * .995), v(c * rings[i + 1], h - 6 - r * .06, z * rings[i + 1]), v(-z, 0, c), 2 * Math.PI * rings[i + 1] / n * 1.02, 12 + r * .12, hash(i, k, 94) < .68 ? MEAD : i > 6 && hash(i, k, 95) < .5 ? WOOD : MEADL);
          }
       }
       for (int k = 0; k < 90; k++) {

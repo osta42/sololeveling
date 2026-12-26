@@ -293,12 +293,12 @@ final class GateA4Bodies {
 
    private static void gangway(SculptProps s, double y, double z, double l) {
       for (int d = -1; d <= 1; d += 2) {
-         s.box(d * 14 - 1.4, y, z, d * 14 + 1.4, y + l, z + 1.6, DARKW);
-         s.box(d * 5 - 1, y, z, d * 5 + 1, y + l, z + 1.4, DARKW);
+         s.box(d * 11.4 - 1.2, y, z, d * 11.4 + 1.2, y + l, z + 1.6, DARKW);
+         s.box(d * 4 - 1, y, z, d * 4 + 1, y + l, z + 1.4, DARKW);
       }
       for (int k = 0; k * 5.2 < l - 2; k++) {
-         if (hash(k, (int)y, 6) > .08) {
-            s.box(-16 + hash(k, 1, 5) * 1.4, y + k * 5.2 + .3, z + 1.4, 16 - hash(k, 2, 5) * 1.4, y + k * 5.2 + 4.8, z + 2.8, hash(k, 3, 5) < .3 ? FLOORW : LATH);
+         if (hash(k, (int)y, 6) > .12) {
+            s.box(-13 + hash(k, 1, 5) * 1.6, y + k * 5.2 + .3, z + 1.4, 13 - hash(k, 2, 5) * 1.6, y + k * 5.2 + 4.8, z + 2.8, hash(k, 3, 5) < .3 ? FLOORW : LATH);
          }
       }
    }
@@ -524,7 +524,7 @@ final class GateA4Bodies {
       s.bone("draft", "root", v(0, 0, 0));
       draft(s);
       s.bone("inks", "root", v(0, 0, 0));
-      s.disc(v(0, .03, 0), v(0, 1, 0), .5, .04, 6, INKC);
+      s.disc(v(0, .03, 0), v(0, 1, 0), .26, .04, 6, INKC);
    }
 
    /** Himself in blue lines, before he is there. */
