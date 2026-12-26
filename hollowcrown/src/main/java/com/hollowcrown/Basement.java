@@ -365,16 +365,10 @@ public final class Basement {
             && Clears.of((ServerLevel) level).basement > 0;
    }
 
-   @SubscribeEvent
-   public static void onBreak(BlockEvent.BreakEvent event) {
-      if (!event.getPlayer().isCreative() && event.getLevel() instanceof Level level && covers(level, event.getPos())) {
-         event.setCanceled(true);
-      }
-   }
-
+   /** Players may build and dig here (owner, 2026-12-25); Solo Leveling keeps the dial itself (Ride). */
    @SubscribeEvent
    public static void onPlace(BlockEvent.EntityPlaceEvent event) {
-      if (!(event.getEntity() instanceof Player player && player.isCreative()) && event.getLevel() instanceof Level level && covers(level, event.getPos())) {
+      if (!(event.getEntity() instanceof Player) && event.getLevel() instanceof Level level && covers(level, event.getPos())) {
          event.setCanceled(true);
       }
    }

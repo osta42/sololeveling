@@ -1765,8 +1765,8 @@ public final class SelfTest {
       }
       this.check("the Lord's chest: runes by rank, a Reward Box and treasure from the tier (" + runes + ", " + other + ")", runes == GateSpoils.RUNES[Rank.A.ordinal()]
          && boxes == 1 && other >= 3 && GateSpoils.tier(Rank.S, true) == 6 && GateSpoils.tier(Rank.E, false) == 0);
-      this.check("teleport items, linked storage and buckets are stopped inside", SealedGates.blockedInside(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.ENDER_PEARL))
-         && SealedGates.blockedInside(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.WATER_BUCKET))
+      this.check("teleport items and linked storage are stopped inside, buckets are not", SealedGates.blockedInside(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.ENDER_PEARL))
+         && !SealedGates.blockedInside(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.WATER_BUCKET))
          && !SealedGates.blockedInside(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_SWORD)));
       // the four environments, built whole
       for (GateRoll.Environment env : GateRoll.Environment.values()) {
@@ -3265,22 +3265,22 @@ int levelWas = data.level;
          // ---- protection
          net.minecraft.core.BlockPos post = new net.minecraft.core.BlockPos(8, gy + 2, 8);
          net.minecraft.core.BlockPos table = new net.minecraft.core.BlockPos(13, gy + 1, 8);
-         this.check("a held camp cannot be broken or built on", !Wards.mayBreak(level, new net.minecraft.core.BlockPos(300, mouth.y(), 8), player)
-            && !Wards.mayPlace(level, new net.minecraft.core.BlockPos(301, mouth.y() + 1, 8), player));
-         this.check("a secured camp's own blocks stay", !Wards.mayBreak(level, post, player) && !Wards.mayPlace(level, table, null));
+         this.check("a held camp can be dug and built on", Wards.mayBreak(level, new net.minecraft.core.BlockPos(300, mouth.y(), 8), player)
+            && Wards.mayPlace(level, new net.minecraft.core.BlockPos(301, mouth.y() + 1, 8), player));
+         this.check("a camp's post stays, and only players place there", !Wards.mayBreak(level, post, player) && !Wards.mayPlace(level, table, null));
          boolean mayPlace = Wards.mayPlace(level, table, player);
          Wards.remember(level, table);
          boolean mayBreakOwn = Wards.mayBreak(level, table, player);
          Wards.forget(level, table);
-         this.check("in a secured camp a player may place their own blocks and break them again", mayPlace && mayBreakOwn && !Wards.mayBreak(level, table, player));
+         this.check("in a secured camp a player may place their own blocks and break them again", mayPlace && mayBreakOwn && Wards.mayBreak(level, table, player));
          this.check("outside the camps nothing is stopped", Wards.mayBreak(level, new net.minecraft.core.BlockPos(100, gy, 100), player)
             && Wards.mayPlace(level, new net.minecraft.core.BlockPos(100, gy + 1, 100), null));
          java.util.List<net.minecraft.core.BlockPos> blast = new java.util.ArrayList<>(java.util.List.of(post, new net.minecraft.core.BlockPos(100, gy, 100)));
          blast.removeIf(pos -> Wards.guarded(level, pos));
          this.check("an explosion leaves a camp whole", blast.size() == 1 && blast.getFirst().getX() == 100);
          Wards.palaceReach = 322;
-         this.check("the palace cannot be broken or built on, to its outworks", !Wards.mayBreak(level, new net.minecraft.core.BlockPos(150, gy, 60), player)
-            && !Wards.mayPlace(level, new net.minecraft.core.BlockPos(0, gy + 1, 321), player) && Wards.mayBreak(level, new net.minecraft.core.BlockPos(0, gy, 340), player));
+         this.check("players may dig and build at the palace, nobody else", Wards.mayBreak(level, new net.minecraft.core.BlockPos(150, gy, 60), player)
+            && !Wards.mayPlace(level, new net.minecraft.core.BlockPos(0, gy + 1, 321), null) && Wards.mayPlace(level, new net.minecraft.core.BlockPos(0, gy + 1, 321), player) && Wards.mayBreak(level, new net.minecraft.core.BlockPos(0, gy, 340), player));
          Wards.palaceReach = 0;
 
          // ---- travel

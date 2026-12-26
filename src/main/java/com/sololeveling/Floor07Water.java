@@ -11,11 +11,8 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.BucketItem;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 /**
@@ -365,25 +362,6 @@ public final class Floor07Water {
          } else {
             attribute.removeModifier(modifier.id());
          }
-      }
-   }
-
-   private static boolean pail(Player player, net.minecraft.world.item.ItemStack held) {
-      return held.getItem() instanceof BucketItem && !player.isCreative() && player instanceof ServerPlayer hunter && Floors.floor(hunter) == 7;
-   }
-
-   /** The water is not to be carried off, and none poured in. */
-   @SubscribeEvent
-   public static void onPail(PlayerInteractEvent.RightClickItem event) {
-      if (pail(event.getEntity(), event.getItemStack())) {
-         event.setCanceled(true);
-      }
-   }
-
-   @SubscribeEvent
-   public static void onPail(PlayerInteractEvent.RightClickBlock event) {
-      if (pail(event.getEntity(), event.getItemStack())) {
-         event.setCanceled(true);
       }
    }
 

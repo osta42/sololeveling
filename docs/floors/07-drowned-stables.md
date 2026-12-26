@@ -294,3 +294,12 @@ The violet star on the drawing is at (0, -28), where the six meet.
 10. **The Stilt breaks the rule of ripples** on purpose: once the hunter trusts the water, one thing stands above it.
 11. **At the moment nothing strikes.** Six lines circle and vanish. The harm comes only after the chains.
 12. **Colour:** drowned silver-green, for lamps under water and ripples only.
+
+## 12. Changed after the owner played it (2026-12-25)
+The owner: "floor 7 the mobs get stuck undergorund and dont sghow". Found by reading the code, not seen in a game:
+- **Stuck in the Pile.** 13 water cells under the middle of the coach wreck had no place to come up within 6 blocks, so a beast there came up inside the wreck. It now looks up to 20 blocks away; all 6,970 water cells have a way up (checked on the map).
+- **Under too long.** With no survival hunter near, or none it could reach, a beast stayed under for ever. It now shows itself after 8 seconds of coming (2 seconds with nobody to come for).
+- **Diving again.** One dive each, not three.
+- **Sleeping unseen.** Groups 2 to 4 also wake by themselves 8 seconds after the group before is beaten.
+- **Ripples that vanished.** Ripple and ring were cut off when the small body under water was out of sight; the drawing box is now 7 blocks wider.
+- Buckets work here (building everywhere, same day).

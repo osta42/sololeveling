@@ -323,16 +323,10 @@ public final class Spire {
       }
    }
 
-   @SubscribeEvent
-   public static void onBreak(BlockEvent.BreakEvent event) {
-      if (!event.getPlayer().isCreative() && event.getLevel() instanceof Level level && covers(level, event.getPos())) {
-         event.setCanceled(true);
-      }
-   }
-
+   /** Players may build and dig here (owner, 2026-12-25); nothing else may put a block down. */
    @SubscribeEvent
    public static void onPlace(BlockEvent.EntityPlaceEvent event) {
-      if (event.getEntity() instanceof net.minecraft.world.entity.player.Player player && player.isCreative()) {
+      if (event.getEntity() instanceof net.minecraft.world.entity.player.Player) {
          return;
       }
       if (event.getLevel() instanceof Level level && covers(level, event.getPos())) {

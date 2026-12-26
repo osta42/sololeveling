@@ -233,6 +233,15 @@ public final class CitadelLoot {
       }
    }
 
+   /** Building is free everywhere else, but nothing goes against the sealed chest: a hopper would empty it. */
+   @SubscribeEvent(priority = EventPriority.HIGHEST)
+   public static void onPlace(BlockEvent.EntityPlaceEvent event) {
+      if (event.getEntity() instanceof Player player && event.getLevel() instanceof Level level && sealed(level, event.getPos(), player)) {
+         event.setCanceled(true);
+         tell(player);
+      }
+   }
+
    private static void tell(Player player) {
       player.displayClientMessage(Component.literal("Sealed while Maledictus holds the throne."), true);
    }

@@ -133,7 +133,12 @@ Camp and Spire rules were worked out with the owner on 2026-12-16 and 17 and rep
 
 Building shelters and fighting positions along the way is wanted. Roads and trails are not protected.
 
-**Rough draft (owner, 2026-12-17): protection only.** Built: the Spire (its own rule in `Spire.java`), the palace to its outworks (322 blocks from 0,0) and each camp (12 blocks round its post) cannot be broken or built on, and explosions leave them whole. The mountain and valley rows above are NOT built for the draft: mountains, valley, beds, Nether portals, ender pearls, the no-fly zone and the palace gates are as they were.
+**Building everywhere (owner, 2026-12-25: "allow building GLOBALLY AND IN DUNGEONS AND DESCENT"). This replaces the table above and the draft below for players.** Survival players may place, break, use buckets and pistons at the Citadel, the camps, the basement, in sealed gates and on the descent's floors. Kept on purpose, Claude's picks:
+- Cannot be broken: the lift's dial, a camp's post, the outermost blocks of a floor and its lowest two layers, a gate's seal, anchor and Lord's chest, another hunter's reward chest, and Maledictus' sealed chest until he is beaten (nothing may be placed against it either).
+- Explosions and monsters still break nothing at the Citadel, the camps, in gates and at a floor's edge.
+- Floors and gates are wiped when they end or stand empty: what is built or stored there goes with them.
+
+**Rough draft (owner, 2026-12-17; replaced for players on 2026-12-25): protection only.** Built: the Spire (its own rule in `Spire.java`), the palace to its outworks (322 blocks from 0,0) and each camp (12 blocks round its post) cannot be broken or built on, and explosions leave them whole. The mountain and valley rows above are NOT built for the draft: mountains, valley, beds, Nether portals, ender pearls, the no-fly zone and the palace gates are as they were.
 
 ## The Spire
 **The tower**

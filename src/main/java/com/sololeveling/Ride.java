@@ -311,6 +311,14 @@ public final class Ride {
       }
    }
 
+   /** Without the dial there is no way down: it alone cannot be broken. */
+   @SubscribeEvent
+   public static void onBreak(net.neoforged.neoforge.event.level.BlockEvent.BreakEvent event) {
+      if (!event.getPlayer().isCreative() && BuiltInRegistries.BLOCK.getKey(event.getState().getBlock()).equals(DIAL)) {
+         event.setCanceled(true);
+      }
+   }
+
    /** The dial in the car opens the floor menu. */
    @SubscribeEvent
    public static void onUse(PlayerInteractEvent.RightClickBlock event) {

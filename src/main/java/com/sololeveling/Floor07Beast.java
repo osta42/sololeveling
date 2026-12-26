@@ -40,6 +40,9 @@ public abstract class Floor07Beast extends Floor07Mob {
    protected int lap = 56;
    private ServerPlayer prey;
    private int dives, upFor, alone, broken, wait;
+   /** Ticks it has been making for a hunter unseen. It never stays under longer than {@link #LONGEST}. */
+   private int below;
+   private static final int LONGEST = 160, MOST_DIVES = 1;
    private boolean halfDive, wasUnder;
    private double sx, sz;
    private boolean placed;
@@ -136,7 +139,7 @@ public abstract class Floor07Beast extends Floor07Mob {
          this.home = this.blockPosition();
       }
       if (before && !this.under()) {
-         int[] cell = Floor07Water.rising(this.fx(this.getX()), this.fz(this.getZ()), 6);
+         int[] cell = this.opening();
          if (cell != null) {
             this.moveTo(this.wx(cell[0]), this.waterY(), this.wz(cell[1]), this.getYRot(), 0.0F);
          }
@@ -168,6 +171,19 @@ public abstract class Floor07Beast extends Floor07Mob {
    void join(FloorStage stage, int group) {
       super.join(stage, group);
       this.sync();
+   }
+
+   /** The nearest place with room to come up in: from the middle of the pile it is seven blocks to one, so it looks far. */
+   private int[] opening() {
+      double x = this.fx(this.getX()), z = this.fz(this.getZ());
+      int[] cell = Floor07Water.rising(x, z, 6);
+      return cell != null ? cell : Floor07Water.rising(x, z, 20);
+   }
+
+   /** Its ripple and ring reach far beyond its body, and are drawn with it: they must not vanish when the body is out of sight. */
+   @Override
+   public net.minecraft.world.phys.AABB getBoundingBoxForCulling() {
+      return super.getBoundingBoxForCulling().inflate(this.under() ? 7.0 : 3.0, 2.0, this.under() ? 7.0 : 3.0);
    }
 
    /** Just woken it is still under, and comes from there. */
@@ -227,7 +243,7 @@ public abstract class Floor07Beast extends Floor07Mob {
       this.upFor++;
       this.alone = distance > 16.0 ? this.alone + 1 : 0;
       boolean half = !this.halfDive && this.getHealth() < this.getMaxHealth() * 0.5F && this.upFor > 180;
-      if (this.dives < 3 && !this.ashore() && (half || distance > 12.0 && this.upFor > 60) || this.alone > 800 && !this.ashore()) {
+      if (this.dives < MOST_DIVES && !this.ashore() && (half || distance > 12.0 && this.upFor > 60) || this.alone > 800 && !this.ashore()) {
          this.halfDive |= half;
          this.dives++;
          this.alone = 0;
@@ -259,6 +275,16 @@ public abstract class Floor07Beast extends Floor07Mob {
          }
       }
       this.prey = hunter;
+      if (act == UNDER) {
+         // nobody to come for, or too long on the way: it shows itself where it is
+         if (++this.below > LONGEST || hunter == null && this.age > 40) {
+            this.below = 0;
+            this.act(SHORE);
+            return;
+         }
+      } else if (act == UP || act == FLUNG) {
+         this.below = 0;
+      }
       switch (act) {
          case UNDER -> this.come(level, hunter);
          case RING -> this.ring(level, hunter);
@@ -473,7 +499,7 @@ public abstract class Floor07Beast extends Floor07Mob {
    /** The hunter is on stone: it comes out at the nearest edge, which glows first. */
    private void shore(ServerLevel level) {
       if (this.age == 1) {
-         int[] cell = Floor07Water.rising(this.fx(this.getX()), this.fz(this.getZ()), 6);
+         int[] cell = this.opening();
          double x = cell == null ? this.getX() : this.wx(cell[0]), z = cell == null ? this.getZ() : this.wz(cell[1]);
          this.entityData.set(AT_X, (float)x);
          this.entityData.set(AT_Z, (float)z);

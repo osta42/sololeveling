@@ -77,7 +77,7 @@ public final class Pocket {
       TEMPLATE,
       /** Another mod's arena structure. */
       STRUCTURE,
-      /** One of the descent's great halls: nothing in it can be broken or built on. */
+      /** One of the descent's great halls: hunters may build and dig in it, but not through its outermost blocks. */
       HALL
    }
 
@@ -88,15 +88,12 @@ public final class Pocket {
          if (!this.box.isInside(pos)) {
             return true;
          }
-         if (this.kind == Kind.HALL) {
-            return true;
-         }
          if (this.kind == Kind.STRUCTURE) {
             return false;
          }
          boolean shell = pos.getX() == this.box.minX() || pos.getX() == this.box.maxX() || pos.getZ() == this.box.minZ() || pos.getZ() == this.box.maxZ()
             || pos.getY() == this.box.minY() || pos.getY() == this.box.maxY();
-         return shell || this.kind == Kind.BOX && pos.getY() <= this.box.minY() + 1;
+         return shell || (this.kind == Kind.BOX || this.kind == Kind.HALL) && pos.getY() <= this.box.minY() + 1;
       }
    }
 

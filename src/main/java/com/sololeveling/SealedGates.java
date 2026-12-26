@@ -1916,16 +1916,28 @@ public final class SealedGates {
 
    @SubscribeEvent
    public static void onBreak(BlockEvent.BreakEvent event) {
-      if (event.getPlayer() instanceof ServerPlayer player && !player.isCreative() && (inRun(player.getUUID()) != null || GateSpace.is(player.level()))) {
-         event.setCanceled(true);
+      if (event.getPlayer() instanceof ServerPlayer player && !player.isCreative()) {
+         Run run = inRun(player.getUUID());
+         if (run == null ? GateSpace.is(player.level()) : !mayBreak(run.layout(), event.getPos())) {
+            event.setCanceled(true);
+         }
       }
    }
 
    @SubscribeEvent
    public static void onPlace(BlockEvent.EntityPlaceEvent event) {
-      if (event.getEntity() instanceof ServerPlayer player && !player.isCreative() && (inRun(player.getUUID()) != null || GateSpace.is(player.level()))) {
-         event.setCanceled(true);
+      if (event.getEntity() instanceof ServerPlayer player && !player.isCreative()) {
+         Run run = inRun(player.getUUID());
+         // outside the gate's own box a block would never be wiped again
+         if (run == null ? GateSpace.is(player.level()) : !run.layout().inside(event.getPos())) {
+            event.setCanceled(true);
+         }
       }
+   }
+
+   /** Hunters may build and dig in a gate (owner, 2026-12-25), but not take what its fight hangs on: the seal, the anchor, the Lord's chest. */
+   static boolean mayBreak(GateSpace.Layout layout, BlockPos pos) {
+      return layout.inside(pos) && !pos.equals(layout.chest) && !layout.seal.contains(pos) && (layout.anchor == null || pos.distManhattan(layout.anchor) > 3);
    }
 
    @SubscribeEvent
@@ -1975,10 +1987,10 @@ public final class SealedGates {
       }
    }
 
-   /** Teleport items, linked storage and buckets: anything that moves the hunter, their chests or the gate's ground. */
+   /** Teleport items and linked storage: anything that moves the hunter or their chests. */
    static boolean blockedInside(ItemStack stack) {
       String path = BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath();
-      return path.equals("ender_pearl") || path.equals("chorus_fruit") || path.equals("ender_chest") || path.endsWith("bucket")
+      return path.equals("ender_pearl") || path.equals("chorus_fruit") || path.equals("ender_chest")
          || path.contains("backpack") || path.contains("teleport") || path.contains("waystone") || path.contains("recall") || path.contains("warp");
    }
 

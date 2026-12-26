@@ -617,13 +617,13 @@ public final class Floor07 extends FloorPlan {
          stage.wake(1);
          stage.after(30, () -> stage.say("water"));
       }
-      if (stage.memory.containsKey("woke1") && !stage.memory.containsKey("woke2") && stage.down(1) && stage.past(24) && once(stage, "woke2")) {
+      if (next(stage, 2, stage.down(1), stage.past(24))) {
          stage.wake(2);
       }
-      if (stage.memory.containsKey("woke2") && !stage.memory.containsKey("woke3") && stage.group(2).size() <= 1 && stage.past(12) && once(stage, "woke3")) {
+      if (next(stage, 3, stage.group(2).size() <= 1, stage.past(12))) {
          stage.wake(3);
       }
-      if (stage.memory.containsKey("woke3") && !stage.memory.containsKey("woke4") && stage.group(3).size() <= 1 && stage.past(-8) && once(stage, "woke4")) {
+      if (next(stage, 4, stage.group(3).size() <= 1, stage.past(-8))) {
          stage.wake(4);
       }
       if (stage.memory.containsKey("moment")) {
@@ -645,6 +645,15 @@ public final class Floor07 extends FloorPlan {
             snap(stage, -31);
          }
       }
+   }
+
+   /** The next group wakes when a hunter comes far enough, or by itself 8 seconds after the one before it is beaten: nobody has to look for it. */
+   private static boolean next(FloorStage stage, int group, boolean beaten, boolean near) {
+      if (!beaten || !stage.memory.containsKey("woke" + (group - 1)) || stage.memory.containsKey("woke" + group)) {
+         return false;
+      }
+      int rest = stage.memory.merge("rest" + group, 1, Integer::sum);
+      return (near || rest > 160) && once(stage, "woke" + group);
    }
 
    /** Someone of it was struck, and all of it is awake. */
