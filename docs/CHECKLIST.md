@@ -235,6 +235,6 @@ Rules and all choices: `docs/gates/README.md`. How to build one: `docs/gates/BUI
 - [x] **Q2. Eight drawn:** b1, b2, a1, a2, a3, s1, s2, s3.
 - [~] **Q3. The shared base:** written and compiled 2026-12-26, never run (test T35).
 - [x] **Q4. Batch 1 planned** 2026-12-26, each on its own branch (`claude/gate-<id>-plan-...`), not merged. The gaps they found in the base are closed (`docs/gates/BUILDING.md`).
-- [~] **Q5. Batch 1 built**, each in the session that planned it.
-- [ ] **Q6. The owner looks at batch 1**, before the other 40.
-- [ ] **Q7. Batches 2 to 6:** e1 to e8, d1 to d8, c1 to c8, then b3 to b8, a4 to a8 and s4 to s8 in two batches.
+- [x] **Q5. Batch 1 built** 2026-12-26 and merged by the Mage session on the owner's word: `claude/gates-merged`. They compile together. Their game run (T36) is that session's.
+- [ ] **Q6. The owner looks at batch 1**, in game pictures, while the other 40 are under way.
+- [~] **Q7. The other 40** (owner, 2026-12-26: "Yes start them all", "Use as many sessions as you need", not all at once), on `claude/gates-40`, one session a gate. First: e1, e5, d1, d6, c1, c7, a4, s6. New ones pause if the weekly usage nears 80%.

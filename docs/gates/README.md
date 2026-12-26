@@ -164,7 +164,7 @@ As for a floor (`docs/floors/README.md`, "What a plan contains", with the same d
 ## Order of work
 1. **The base** (lead, `claude/gate-worlds`): gates on the descent's room, stage and creature code; the wider save (48 gates and two arrangements, old gates still open); rank table; ending; gate stone; `BUILDING.md`.
 2. **Batch 1, the eight drawn gates:** b1, b2, a1, a2, a3, s1, s2, s3. Planned while the base is made, then built.
-3. **The owner looks at batch 1** before the other 40 are built, so that a wrong turn is made once and not 48 times.
-4. **Batches 2 to 6**, eight gates each, E upward: e1 to e8, d1 to d8, c1 to c8, then the rest of B, A and S (16 gates, in two batches). Until a rank has four gates of its own it rolls the four old environments too.
+3. **The eight run in a game** while the other 40 are begun (owner, 2026-12-26: "Yes start them all"; before that the plan was to wait).
+4. **The other 40**, on `claude/gates-40`, one session for each gate, which plans and builds it; about eight sessions at a time, new ones as others finish. First e1, e5, d1, d6, c1, c7, a4, s6. Gates with a Lord of the pack come after the first of those Lords has been tried. Until a rank has four gates of its own it rolls the four old environments too.
 
-Planning sessions write only their own three files, and never this one, `HANDOFF.md`, `docs/CHECKLIST.md` or `docs/PROGRESS-LOG.md`. No session starts a game, installs anything or merges.
+Gate sessions write only their own files (and their concept picture: `tools/GateConcept<ID>.java`, `docs/shots/gates/worlds/<id>-<slug>.png`), and never this one, `HANDOFF.md`, `docs/CHECKLIST.md` or `docs/PROGRESS-LOG.md`. No session starts a game, installs anything or merges.
