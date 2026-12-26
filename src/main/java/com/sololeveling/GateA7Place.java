@@ -151,19 +151,29 @@ final class GateA7Place {
    }
 
    private static Block side(int x, int d, int z, int y) {
-      if (d == 1 || d == 4) {
+      if (d == 4) {
          return Blocks.STRIPPED_DARK_OAK_LOG;
       }
       double h = hash(x + z * 3, y, 11);
-      return y < -7 ? h < .5 ? Blocks.POLISHED_BASALT : Blocks.BLACKSTONE : h < .16 ? Blocks.BLACKSTONE : h < .3 ? Blocks.DARK_OAK_PLANKS : Blocks.BLACK_TERRACOTTA;
+      return y < -7 ? h < .5 ? Blocks.POLISHED_BASALT : Blocks.BLACKSTONE : h < .24 ? Blocks.POLISHED_BLACKSTONE : h < .40 ? Blocks.BLACK_TERRACOTTA : Blocks.BLACK_CONCRETE;
    }
 
    private static Block deck(int x, int z, boolean frost) {
       if (frost) {
-         double h = hash(Math.floorDiv(x, 2), 5, Math.floorDiv(z, 2)) * .6 + hash(x, 6, z) * .4;
-         return h < .22 ? Blocks.PACKED_ICE : h < .42 ? Blocks.SNOW_BLOCK : Math.floorMod(x, 5) == 0 ? Blocks.DARK_OAK_PLANKS : Blocks.SPRUCE_PLANKS;
+         double snow = lies(x, z, 5) + .10 * hash(x, 6, z);
+         return snow > .66 ? Blocks.SNOW_BLOCK : lies(x, z, 15) > .74 ? Blocks.PACKED_ICE : Math.floorMod(x, 5) == 0 ? Blocks.DARK_OAK_PLANKS : Blocks.SPRUCE_PLANKS;
       }
       return Math.floorMod(x, 6) == 3 ? Blocks.DARK_OAK_PLANKS : hash(x, 7, Math.floorDiv(z + x * 3, 5)) < .13 ? Blocks.STRIPPED_SPRUCE_LOG : Blocks.SPRUCE_PLANKS;
+   }
+
+   /** Where the snow has drifted to: whole patches with soft edges, not single squares. */
+   private static double lies(int x, int z, int seed) {
+      double fx = x / 4.5 + 40, fz = z / 6.0 + 40;
+      int ix = (int)Math.floor(fx), iz = (int)Math.floor(fz);
+      double u = fx - ix, w = fz - iz;
+      u = u * u * (3 - 2 * u);
+      w = w * w * (3 - 2 * w);
+      return (hash(ix, seed, iz) * (1 - u) + hash(ix + 1, seed, iz) * u) * (1 - w) + (hash(ix, seed, iz + 1) * (1 - u) + hash(ix + 1, seed, iz + 1) * u) * w;
    }
 
    private BlockState plank(int x, int z, boolean frost) {
@@ -415,7 +425,7 @@ final class GateA7Place {
                   this.set(x, y, z, y == 1 && (x + z & 3) == 1 && x != 2 ? Blocks.LIGHT_BLUE_STAINED_GLASS : hash(x, y, z) < .25 ? Blocks.STRIPPED_DARK_OAK_LOG : Blocks.DARK_OAK_PLANKS);
                }
             }
-            this.set(x, 4, z, hash(x, 9, z) < .6 ? Blocks.SNOW_BLOCK : Blocks.DARK_OAK_PLANKS);
+            this.set(x, 4, z, x == 6 || x == 2 && z < 1 ? Blocks.DARK_OAK_PLANKS : Blocks.SNOW_BLOCK);
          }
       }
       this.set(5, 0, 2, Blocks.CHISELED_BOOKSHELF.defaultBlockState());
@@ -423,8 +433,8 @@ final class GateA7Place {
       this.set(5, 0, -3, Blocks.BLUE_ICE);
       for (int z = -15; z <= 15; z++) {
          for (int x = -7; x <= 7; x++) {
-            if (this.empty(x, 0, z) && !this.empty(x, -1, z) && Math.abs(x) > 2 && hash(x, 10, z) < .34) {
-               this.set(x, 0, z, Blocks.SNOW.defaultBlockState().setValue(SnowLayerBlock.LAYERS, 1 + (int)(hash(x, 12, z) * 3)));
+            if (this.empty(x, 0, z) && !this.empty(x, -1, z) && Math.abs(x) > 2 && lies(x, z, 5) + .02 * Math.abs(x) > .62) {
+               this.set(x, 0, z, Blocks.SNOW.defaultBlockState().setValue(SnowLayerBlock.LAYERS, Math.clamp((int)((lies(x, z, 5) + .02 * Math.abs(x) - .56) * 14), 1, 3)));
             }
          }
       }

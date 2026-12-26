@@ -40,9 +40,12 @@ final class GateA7Art extends FloorArt {
       return roll != null && roll.twist() == GateRoll.Twist.DARKNESS;
    }
 
+   /** Which arrangement the hall was put down in: pictures have no roll to ask. */
+   private static boolean mirrored;
+
    private static boolean second() {
       GateRoll.Roll roll = roll();
-      return roll != null && roll.arrangement() == 1;
+      return roll == null ? mirrored : roll.arrangement() == 1;
    }
 
    private static double clock() {
@@ -69,6 +72,8 @@ final class GateA7Art extends FloorArt {
 
    private void hall(FloorProp prop, DeepArt.Pose p, float age, int state) {
       this.heart = prop.position();
+      mirrored = state >= 2000;
+      state %= 2000;
       this.left = state >= 1000 ? (state - 1000) / 255F : 1;
       float dt = this.was < 0 || age < this.was ? 0 : Math.min(5, age - this.was);
       this.was = age;
@@ -341,7 +346,7 @@ final class GateA7Art extends FloorArt {
 
    // ---------------------------------------------------------------- its air
 
-   private static final int[] NIGHT = {0x10182E, 0x16233F, 0x1B2C4C, 0x0E1832, 0x060A1A}, WINE = {0x24101C, 0x35162A, 0x451C34, 0x240E22, 0x10060F}, DAY = {0xC9CFDC, 0xE9DDD6, 0xF6D9C6, 0xA9C4DC, 0x6F98C2};
+   private static final int[] NIGHT = {0x0B1226, 0x111D36, 0x17294A, 0x0A132A, 0x040713}, WINE = {0x24101C, 0x35162A, 0x451C34, 0x240E22, 0x10060F}, DAY = {0xC9CFDC, 0xE9DDD6, 0xF6D9C6, 0xA9C4DC, 0x6F98C2};
 
    private static int fade(int colour, float share) {
       return (int)(255 * Math.clamp(share, 0, 1)) << 24 | colour & 0xFFFFFF;
@@ -371,12 +376,12 @@ final class GateA7Art extends FloorArt {
          sky.disc(118, 2 + 5 * day, 2.3, fade(0xFFF2DC, day), 14, fade(0xFFC9A0, day * .6F));
       }
       if (day < .9F) {
-         sky.stars(700, fade(0xDCE8FF, 1 - day), .30);
+         sky.stars(900, fade(0xE4EEFF, 1 - day), .36);
       }
       if (lights < .02F) {
          return;
       }
-      int foot = red ? 0xFF4A56 : 0x3CF0A0, top = red ? 0xFF8FB4 : 0x8A5CFF, thread = 0xFF7FC8;
+      int foot = red ? 0xFF4A56 : 0x3CF0A0, top = red ? 0xFF8FB4 : 0xA45CFF, thread = 0xFF7FC8;
       if (dark) {
          // one thin band, low in the north
          sky.curtain(120, 240, 7, 15, fade(foot, .4F * voice * lights), 3, .3, 3);
@@ -394,18 +399,18 @@ final class GateA7Art extends FloorArt {
             continue;
          }
          double low = h[2] - 9 * in, high = h[3] + (tight ? 7 : 0) + 14 * in, wide = 26 * in;
-         float green = tight ? .24F : .50F, violet = tight ? .46F : .34F;
+         float green = tight ? .42F : .88F, violet = tight ? .92F : .70F;
          sky.curtain(h[0] - 3 - wide, h[1] + 3 + wide, low + 9, high + 17, fade(top, violet * on), h[4], .24 + .05 * i, 11 + i);
          sky.curtain(h[0] - wide, h[1] + wide, low, high, fade(foot, green * on), h[4], .24 + .05 * i, 11 + i);
          if (mood == SINGS || in > .1F) {
-            sky.curtain(h[0] + 6, h[1] - 6, low + 4, low + 13, fade(thread, .26F * on), h[4] + 1, .3 + .05 * i, 31 + i);
+            sky.curtain(h[0] + 6, h[1] - 6, low + 4, low + 13, fade(thread, .45F * on), h[4] + 1, .3 + .05 * i, 31 + i);
          }
       }
    }
 
    @Override
    int fog() {
-      return GateSky.mix(red() ? 0x3A1629 : 0x18274A, 0xEBDCD6, morning()) & 0xFFFFFF;
+      return GateSky.mix(red() ? 0x3A1629 : 0x14223F, 0xEBDCD6, morning()) & 0xFFFFFF;
    }
 
    @Override

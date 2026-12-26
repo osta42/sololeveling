@@ -45,7 +45,7 @@ final class GateA7Whales {
    }
 
    void begin(GateStage stage) {
-      this.hall = stage.prop("hall", 0, 0, 0, 0, 0);
+      this.hall = stage.prop("hall", 0, 0, 0, 0, stage.arrangement * 2000);
       boolean hold = stage.clear == GateRoll.Clear.HOLD;
       for (int w = 0; w < 4; w++) {
          if (w < 3) {

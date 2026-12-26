@@ -505,7 +505,7 @@ public final class GateA7 extends GatePlan {
          for (int i = 0; i < many; i++, k++) {
             // over the bulwark: first at both sides, then from bow and stern too
             int side = k % sides;
-            double along = (k / sides - 1) * 4 + 6 + (kind >= 3 ? 1 : 0), x = side == 0 ? -11 : side == 1 ? 11 : along - 6, z = side < 2 ? along + (side == 1 && Math.abs(along) < 5.5 ? 6 : 0) : side == 2 ? -20 : 25;
+            double along = (k / sides - 1) * 4 + 6 + (kind >= 3 ? 1 : 0), x = side == 0 ? -11 : side == 1 ? 11 : along - 6, z = side < 2 ? along + (side == (stage.arrangement == 1 ? 0 : 1) && Math.abs(along) < 5.5 ? 6 : 0) : side == 2 ? -20 : 25;
             Vec3 at = stage.world(x, 0, z);
             for (int t = 0; t < 30; t += 4) {
                stage.after(1 + t, () -> stage.level.sendParticles(ParticleTypes.CLOUD, at.x, at.y + .3, at.z, 5, .6, .1, .6, .04));
@@ -552,8 +552,9 @@ public final class GateA7 extends GatePlan {
          if (stage.timeLeft() >= 0) {
             // the curtains go out one after another as the time does
             int left = Math.clamp((long)(stage.timeLeft() * 255.0 / (20 * 60 * 19)), 0, 255);
-            if (whales.hall.state() != 1000 + left) {
-               whales.hall.state(1000 + left);
+            int state = stage.arrangement * 2000 + 1000 + left;
+            if (whales.hall.state() != state) {
+               whales.hall.state(state);
             }
          }
       }

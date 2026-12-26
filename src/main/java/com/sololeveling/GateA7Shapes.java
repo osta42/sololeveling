@@ -15,8 +15,10 @@ final class GateA7Shapes {
       GREENL = mat(Sculpt.GLOW, 2.2, 0, 0x46f0a4), STARG = mat(Sculpt.GLOW, 3.2, 0, 0x9dffd0), VIOL = mat(Sculpt.GLOW, 1.8, 0, 0xb48cff), AMBER = mat(Sculpt.GLOW, 4.4, 0, 0xffc46a), WOODC = mat(Sculpt.PLANK, 0, .2, 0x6a4c30, 0x5e4229, 0x775738), WOODD = mat(Sculpt.PLANK, 0, .2, 0x4a3422, 0x402c1c),
       OILC = mat(Sculpt.CLOTH, .012, .7, 0x1d2129, 0x171a21, 0x262b35), OILE = mat(Sculpt.CLOTH, .02, .4, 0x323844, 0x2a303a), BEARD = mat(Sculpt.CLOTH, .05, .1, 0xd6d2c4, 0xc4bfb0, 0xe4e0d4), HANDC = mat(Sculpt.ROCK, 0, .1, 0x9a7f6a, 0x8b715e), HOTG = mat(Sculpt.GLOW, 3.4, 0, 0x5affb0),
       EYED = mat(Sculpt.ROCK, 0, 1, 0x07080c), EYEW = mat(Sculpt.GLOW, 1.2, 0, 0xf0e4c4), GLASSG = mat(Sculpt.CRYSTAL, .1, .8, 0x9cc8b8, 0x86b4a4), CORKM = mat(Sculpt.CLOTH, 0, 0, 0xb08a5c);
-   private static final Sculpt.Mat SKINT = mat(Sculpt.ROCK, .10, .5, 0x1d2c4e, 0x18264a, 0x243659), SKINM = mat(Sculpt.ROCK, .10, .5, 0x2c4470, 0x263c66, 0x34507e), BELLY = mat(Sculpt.ROCK, .14, .3, 0x9db4cc, 0x90a8c2, 0xaac0d6), PLEAT = mat(Sculpt.ROCK, .08, .2, 0x4f6a90, 0x465f84),
-      CLOUD = mat(Sculpt.CLOTH, .06, 0, 0x3a4a72, 0x33426a, 0x42537c), CLOUDT = mat(Sculpt.CLOTH, .10, 0, 0x5a7a96, 0x527090, 0x64869e), CLOUDD = mat(Sculpt.CLOTH, .03, 0, 0x26324f, 0x212c48);
+   private static final Sculpt.Mat SKINT = mat(Sculpt.ROCK, .20, .5, 0x24427c, 0x1e3a72, 0x2c4c8a), SKINM = mat(Sculpt.ROCK, .24, .5, 0x3566a8, 0x2e5c9c, 0x3f74b6), BELLY = mat(Sculpt.ROCK, .26, .3, 0xb4d2e8, 0xa6c6e0, 0xc4def0), PLEAT = mat(Sculpt.ROCK, .16, .2, 0x4f7cb0, 0x4570a4),
+      CLOUDD = mat(Sculpt.CLOTH, .03, 0, 0x26324f, 0x242f4b), CLOUDL = mat(Sculpt.CLOTH, .04, 0, 0x303f64, 0x2d3b5f), CLOUD = mat(Sculpt.CLOTH, .06, 0, 0x3c4f78, 0x394b73), CLOUDT = mat(Sculpt.CLOTH, .09, 0, 0x4d678f, 0x496289);
+   /** From the foot of a billow to its crown. */
+   private static final Sculpt.Mat[] BILLOW = {CLOUDD, CLOUDL, CLOUD, CLOUDT};
    static final int HEAPS = 84, FAR = 7, LINKS = 44, STRANDS = 26;
    /** Ships far out: x, z, how they lie, how large. */
    static final double[][] FLEET = {{118, -96, 40, 1.1}, {-128, 74, -30, 1.2}, {146, 60, 100, 1}, {-36, -152, 75, 1.1}, {74, -168, 20, 1.2}, {-158, -66, 5, 1}, {60, 150, 60, 1.1}};
@@ -323,11 +325,13 @@ final class GateA7Shapes {
       for (int i = 0; i < HEAPS; i++) {
          double[] h = heap(i);
          s.bone("h" + i, "sea", v(h[0], -9, h[1]));
-         for (int j = 0; j < 7; j++) {
-            double w = h[2] * (.34 + .4 * hash(i, j, 43)), d = w * (.5 + .4 * hash(i, j, 44)), ox = (hash(i, j, 45) - .5) * h[2] * 1.3, oz = (hash(i, j, 46) - .5) * h[2] * .9, top = -7.7 + 1.5 * hash(i, j, 47) + (h[3] > 130 ? 5 * hash(i, 2, 48) * hash(i, j, 49) : 0);
-            s.box(h[0] + ox - w, -11, h[1] + oz - d, h[0] + ox + w, top, h[1] + oz + d, j == 6 ? CLOUDD : CLOUD);
-            if (j % 2 == 0) {
-               s.box(h[0] + ox - w * .8, top, h[1] + oz - d * .7, h[0] + ox + w * .7, top + .35, h[1] + oz + d * .75, CLOUDT);
+         for (int j = 0; j < 6; j++) {
+            // billows: round, one shouldering the next, paler towards the crown
+            double r = h[2] * (.26 + .32 * hash(i, j, 43)), a = j * 1.05 + hash(i, j, 45) * 6.3, o = j == 0 ? 0 : h[2] * (.45 + .4 * hash(i, j, 46)), x = h[0] + Math.cos(a) * o, z = h[1] + Math.sin(a) * o;
+            double top = -7.6 + 1.5 * hash(i, j, 47) + (h[3] > 130 ? 6 * hash(i, 2, 48) * hash(i, j, 49) : 0), foot = -10.6;
+            for (int l = 0; l < 4; l++) {
+               double t = (l + 1) / 4.0, y = foot + (top - foot) * Math.sin(t * Math.PI / 2), turn = a + l * .5;
+               s.disc(v(x + .06 * r * Math.cos(turn), y - .9, z + .06 * r * Math.sin(turn)), v(0, 1, 0), r * (1.12 - .62 * t * t), 1.8, 4, BILLOW[l]);
             }
          }
       }
