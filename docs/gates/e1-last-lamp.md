@@ -172,3 +172,26 @@ A gap in the rail, on the side where nobody has to go. Five steps lead down outs
 8. The sun rises where the lamp last pointed.
 9. The hidden thing is a boat he never used.
 10. A second phase for red gates, though rank E does not roll them now.
+
+## 14. What was built, and where it differs
+Built whole, 2026-12-26: `GateE1*.java`, `client/GateE1Art.java`, `client/GateE1Glow.java`, `assets/gatee1/`.
+
+**Size:** 21,500 blocks (of 60,000), 5,145 boxes (of 24,000).
+
+**Differs from the plan**
+- **Gratings** are real iron bars that break away row by row. There is no carved `gate`.
+- **Rail lights** are candles, so that they can go out one after another in the ending. The posts are blackstone walls.
+- **Light on the stones** is about two and a half times as bright as beside it, not three: white walls burnt out.
+- **Burning oil** hurts within 2.2 blocks and lights 3.2.
+- **The last turn** of the lamp takes 62 ticks and its going out 28 (planned 50 and 40): it must reach the east from any angle.
+- **If Wick is torn from the chain** by anything, the light opens on him for 2 seconds and turns on.
+- Iron bars, chains, candles and lanterns are not brightened by the beam: their outlines are not their pictures.
+- The hold and the hunt are never rolled at rank E. A trial that asks for them gets simple waves of Deckhands, and Wick on open stairs.
+
+**Checked without a game** (a copy of the preview tool of `claude/gate-preview`, with the light added)
+- Both arrangements: FloorCheck without a fault; heart, chest and all eight creatures reached on foot; nobody hangs in a block; from every angle round the tower a Rower has a free lane.
+- The light: 19,045 places on both floors in 40 states of the lamp. The light drawn and the light counted were the same at every one.
+- Begin, opening, Lord, red phase and ending ran without an error in all three clears, plain and red: every candle goes out, and the lamp stops within a degree of east.
+- All views, creatures, things and poses drawn and looked at.
+
+**Only a game can show:** the fight and its numbers and length; the climb over the rail and the ram in motion; the light under shader packs, and its cost in frames; how the fog meets water and particles; sounds; whether the crimson is read in time inside the amber.
