@@ -92,17 +92,47 @@ public abstract class Floor12Mob extends FloorMob {
       return Sys.data(hunter).time("parry.cd") == hunter.level().getGameTime() + 5L && Sys.data(hunter).time("parry.until") == 0L;
    }
 
+   /** Whom it has struck in this attack may be struck again. */
+   protected final void again() {
+      this.struck.clear();
+   }
+
+   /** Not while it hangs in the water or kneels beside it. */
+   @Override
+   protected boolean kicks() {
+      return super.kicks() && this.act() != DUNK && this.act() != KNEEL;
+   }
+
+   /** Something of the ice lands here now, this wide just as said, and leaves frost on whoever it caught within. */
+   protected final void frostBurst(double x, double y, double z, double radius, float power) {
+      Fight.burst(this, x, y, z, radius, this.power(power), Fight.blocks(this));
+      for (ServerPlayer hunter : this.hunters(radius + 14)) {
+         if (flat(x, z, hunter) <= radius + 0.3 && hunter.getLastHurtByMob() == this && hunter.tickCount == hunter.getLastHurtByMobTimestamp()) {
+            Wounds.add(hunter, Wounds.Kind.FROST, this, 1);
+         }
+      }
+   }
+
+   /** Goes round a hunter at about this distance, the way {@code side} says (1 or -1). False if there is no ground for it. */
+   protected final boolean circleRound(ServerPlayer hunter, double radius, double speed, int side, float turn, int how) {
+      double hx = this.stage.x(hunter.getX()), hz = this.stage.z(hunter.getZ()), x = this.fx(), z = this.fz(), a = Math.atan2(z - hz, x - hx) + side * 0.5;
+      double tx = hx + Math.cos(a) * radius, tz = hz + Math.sin(a) * radius;
+      if (!this.ice().straight(x, z, tx, tz, how) || !this.ice().may(tx, tz, how)) {
+         return false;
+      }
+      this.go(this.wx(tx), this.wz(tz), speed);
+      this.face(hunter.getX(), hunter.getZ(), turn);
+      return true;
+   }
+
    /** One blow of a limb at one hunter, once in an attack. 0 missed, 1 struck, 2 parried. It throws them back this many blocks. */
    protected int blow(ServerPlayer hunter, float power, double push) {
       if (!this.struck.add(hunter.getUUID())) {
          return 0;
       }
-      if (hunter.hurt(this.damageSources().mobAttack(this), this.power(power))) {
+      if (Fight.hurt(hunter, this.damageSources().mobAttack(this), this.power(power))) {
          if (push > 0) {
-            Vec3 away = hunter.position().subtract(this.position()).multiply(1, 0, 1);
-            away = away.lengthSqr() < 0.01 ? this.ahead(1).subtract(this.position()) : away.normalize();
-            hunter.setDeltaMovement(away.x * push * 0.21, 0.28, away.z * push * 0.21);
-            hunter.hurtMarked = true;
+            Fight.throwBack(hunter, this.getX(), this.getZ(), push, 0.35);
          }
          return 1;
       }
@@ -269,9 +299,14 @@ public abstract class Floor12Mob extends FloorMob {
       return 1.0F;
    }
 
+   /** The same, for a blow from where this one comes. */
+   protected float open(DamageSource source) {
+      return this.open();
+   }
+
    @Override
    public boolean hurt(DamageSource source, float amount) {
-      return super.hurt(source, source.getEntity() instanceof ServerPlayer ? amount * this.open() : amount);
+      return super.hurt(source, source.getEntity() instanceof ServerPlayer ? amount * this.open(source) : amount);
    }
 
    // ---------------------------------------------------------------- the end of one

@@ -136,6 +136,8 @@ The Stair Head's shaft goes down to the lake's bed. Its windows are lit all the 
 **Ends of floor 11's threads.** Its drain comes out in the vault over (40, -27): the longest icicle hangs there, and it drips all the time, one clear drop into the old cuts. Its violet main at (40, -62) passes down inside the rock behind the wall and is not seen here.
 
 ## 6. Creatures
+**Newer than the tables below: section 12, the mob overhaul (new attacks, movement and damage shares).**
+
 Four kinds, 12 in all: six Skimmers, three Pendants, two Burdens, the Tender. None of them is a frozen patient or a person in ice: those belong to floor 11.
 
 **Numbers.** 1.0 at level 158 is 20 health and 3 damage before levels: about **2,100 health and a blow of 20.4** before armour. Level 150 is a step in `Mobs`, so this is a third more health than on floor 9. The limit for a blow is 60, half of the First Patient's 121. The heaviest here is 2.4 (49). The numbers in brackets are before armour.
@@ -302,3 +304,28 @@ Room: x -78..78, y -18..52, z -79..79. `entry()` is (0, 1, 70), `heart()` is (0,
 11. **The lamps never go out,** also after the win. She is seen lying in the aisle as long as hunters stay.
 12. **No background sound at all.** If it feels like a fault and not like silence, add one very low note.
 13. **The turned-down bed** under whoever falls is a small thing, never pointed out.
+
+## 12. Mob overhaul (2026-12-25)
+Built, compiled, **not tested**: no game was run. Shares are of the creature's usual blow; no single blow is above 1.6. Pushes go through `Fight.throwBack`.
+
+| Creature | New attack | New movement | Shares now |
+|---|---|---|---|
+| Skimmer | **Spray:** where a glide ends within 4.4 of a hunter it sets its skates across (14 ticks, a pale fan on the ice) and shaves ice over 110 degrees. Frost, cannot be parried | **Figure of eight:** a ring marks the middle, where the hunter stands. It goes twice through it, 76 ticks in all, and cuts both strokes. Where they cross on black ice, the pane goes. Parry it and it spins off | Glide and eight 0.6, nick 0.5, spray 0.5 |
+| Pendant | **Shatter:** legs drawn in, a rising chime, a ring 4 wide, 24 ticks; then shards fly all round. Frost, cracks the pane. For the next 2 s only a thin core stands there (a quarter more damage) until the shards creep home | **Climb:** up a thread of ice to 8.5 over the lake, one swing across to over a hunter, and the old fall again with its own ring and 26 ticks. Every 17 to 23 s. Between its blows it circles at 5.6 blocks | Fall 1.5, lance 1.1, shed 0.7 each, shatter 1.2 |
+| Burden | **Tongs take hold:** both open low before it, ring, 20 ticks. Parry stops it. It lifts the hunter, turns and walks to the nearest thin ice, whose edge goes orange for its 30 ticks, and lets go over the hole after 40. A friend's blow frees them. With no thin ice near, they are dropped hard on the ice | **Load as a shield:** the block goes down before it and it comes on behind, slow to turn, up to 6 s. From the front (55 degrees to each side) it takes a quarter of the damage. Near enough, it goes straight over into the shove | Set down 1.6, tongs 1.2, shove 1.5, hold 0.5, then 0.5 into the hole or 1.0 on the ice |
+| The Tender | **Slab:** at whoever stands more than 9.8 away (up to 32). She breaks it from the rim, lifts it over her cap with both hands, throws at 28 ticks; the ring lies there from tick 14 until it lands. Frost on a direct hit, cracks the pane | **Under the sheet to the far hunter:** each dive picks the farthest within 50 blocks, not the same one twice if there is another. She lays her arms back and shoots along; a pale ring on the ice over her shows where she is | Hand 1.4, smooth 1.4, take 0.5, breaking through 0.8, slab 1.3 |
+
+**Choices (Claude's, for the owner to change)**
+1. The eight cuts only the two strokes through its middle, not its loops, so the pane under the hunter is the one that goes.
+2. The Pendant may now fall again and again; before it fell once. It cannot be staggered on its thread, but it can be shot there. It climbs only where nothing taller than the ice stands in the way.
+3. The Burden's drop keeps the floor's rule that orange always burns for 30 ticks. The fall costs its usual tenth of health on top.
+4. Shed's five rings are wider now, so they lie farther apart (3.7) and there is still room between them.
+5. The Tender's leading by the hand stays as it was: a slow pull, ended by hurting her.
+
+**Never stuck or unseen**
+- Any act that breaks off the Pendant's climb or fall gives it back its weight and its body, death too. If the ice under its new place has gone, it comes down on the nearest that holds.
+- The Burden never stands on the pane it opens. Stagger, water, death or a friend's blow open the tongs.
+- The shared kick is off while a creature hangs in the water or kneels, while the Burden grabs or carries, and while the Tender is below, rising or folding.
+- The Tender turns tighter the faster she swims, and after 12 s turns at once, so she cannot circle a hole for ever.
+
+**To look at in play:** which way the Skimmer leans in its loops; whether the thread of the Pendant looks right under the high vault; whether the Burden's tongs close round the hunter; whether the thrown slab leaves from the Tender's hands. New pictures for `views()`: spray, eight, shatter, climb, grab, shield, slab.
