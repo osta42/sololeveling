@@ -344,7 +344,7 @@ public final class MobTrial {
       var damage = hunter.getAttribute(BuiltInRegistries.ATTRIBUTE.getHolder(ResourceLocation.parse("ranged_weapon:damage")).orElseThrow());
       damage.getModifiers().stream().filter(m -> !m.id().getNamespace().equals(SoloLeveling.MODID)).toList().forEach(m -> damage.removeModifier(m.id()));
       hunter.setItemInHand(InteractionHand.MAIN_HAND, bow);
-      for (int i = 0; i < 4; i++) {
+      for (int i = 0; i < 11; i++) {
          hunter.getInventory().add(new ItemStack(Items.ARROW, 64));
       }
       bow.forEachModifier(EquipmentSlot.MAINHAND, (attribute, modifier) -> {
@@ -355,7 +355,7 @@ public final class MobTrial {
       });
       log("   ranged damage attribute %.1f", damage.getValue());
       double least = 1.0E9, most = 0, sum = 0, speed = 0;
-      int n = 150, hits = 0;
+      int n = 600, hits = 0; // crits spread the numbers wide: with 150 the averages were off by a tenth and more
       for (int i = 0; i < n; i++) {
          Mob husk = EntityType.HUSK.create(level);
          husk.setPos(ground.getX() + 0.5, Y + 1, ground.getZ() + 6.5);

@@ -951,6 +951,8 @@ public final class BossTrial {
             if (t == 100) {
                check(floors("cleared", player) >= 1, "floor 1 is won (%d)", floors("cleared", player));
                shoot("floor-won");
+               // the car only goes to a floor that is open: floor 11 is once the first ten are won
+               Class.forName("com.sololeveling.Floors").getMethod("setCleared", net.minecraft.server.MinecraftServer.class, int.class).invoke(null, player.getServer(), 10);
                var ride = Class.forName("com.sololeveling.Ride").getDeclaredMethod("deeper", List.class, int.class, BlockPos.class);
                ride.setAccessible(true);
                check((boolean) ride.invoke(null, List.of(player), 11, null), "the car takes them on, to floor 11");
