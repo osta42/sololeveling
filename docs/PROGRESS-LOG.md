@@ -2,7 +2,11 @@
 
 Newest entry first. One entry per clean-up or milestone: what was true on GitHub at that moment. The running state is in HANDOFF.md; this file is the history.
 
-## 2026-12-26: a Mage chooses attack or support (branch support-mage, tested, not installed)
+## 2026-12-26, 13:58: 2.77.0 and the expansion 2.8.1 installed
+
+The Support Mage, no boss limit for a Mage's magic, and the starter kit command, on the owner's yes. Both jars compared with the tested ones; 236 active jars; 15 worlds backed up. Not checked: shaders (owner's choice), two real PCs, a person playing.
+
+## 2026-12-26: a Mage chooses attack or support (branch support-mage, installed 13:58)
 Owner: "let's have an attack mage and support mage". Six new skills, healing by share of the target's health, shields, one hymn for the party. `docs/SKILLS.md`. Two real players found what stand-ins could not: close by, looking a friend in the face missed them.
 ## 2026-12-26, 12:22: 2.76.0 and the expansion 2.8.0 installed
 All of T35 passed: self-tests 930/0 and 381/0, two players 170/0, floors 10 and 20, the Citadel, 13 bosses, 406 creatures (the last 67 twice). Two lessons. A creature removed while it possesses a hunter leaves them unhurtable (Alex's Caves' Watcher), which made 67 creatures look harmless. Legendary Monsters' full bosses ignore a refill of their health between blows, so a long trial kills them.
