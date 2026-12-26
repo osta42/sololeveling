@@ -107,7 +107,7 @@ final class GateA6Poses {
          float f = ramp(dying, 0, .4F), g = ramp(dying, .4F, 1);
          bodyX += 78 * f;
          headX += 30 * f;
-         p.size("body", 1 + .15F * g, 1, 1 - .8F * g).move("body", 0, -8 * U * f, 0).turn("legL", -60 * f, 0, 16 * f).turn("legR", -70 * f, 0, -20 * f).size("legL", 1, 1 - .6F * g, 1 - .6F * g).size("legR", 1, 1 - .6F * g, 1 - .6F * g);
+         p.size("body", 1 + .15F * g, 1, 1 - .8F * g).move("body", 0, -8 * U * f, 0).turn("legL", -80 * f, 0, 16 * f).turn("legR", -84 * f, 0, -20 * f).move("legL", 0, -8 * U * f, 0).move("legR", 0, -8 * U * f, 0).size("legL", 1, 1 - .6F * g, 1 - .6F * g).size("legR", 1, 1 - .6F * g, 1 - .6F * g);
       }
       if (sit > 0) {
          p.move("root", 0, -8 * U * sit, 0).turn("legL", -84 * sit, 14 * sit, 0).turn("legR", -80 * sit, -20 * sit, 0);
@@ -180,7 +180,7 @@ final class GateA6Poses {
          bodyX = 0;
       }
       if (low > 0) {
-         float d = 13 * U * low;
+         float d = 4 * U * low;
          if (act == FloorMob.SLEEP || act == FloorMob.WAKE) {
             // points down
             bodyX += 82 * low;
@@ -515,6 +515,7 @@ final class GateA6Poses {
             neckY = 28 * in * sin(r);
             headZ = 14 * in * cos(r);
             bodyY = 5 * in * sin(r + 2);
+            lead = false;
             loop = t > 14 && t < GateA6Bull.RING1 + 3 * GateA6Bull.RINGS + 4;
             int k = t < GateA6Bull.RING1 ? 0 : 1 + (int)((t - GateA6Bull.RING1) / GateA6Bull.RINGS);
             double[] band = GateA6Bull.band(k), was = GateA6Bull.band(Math.max(0, k - 1));
@@ -535,9 +536,9 @@ final class GateA6Poses {
          case GateA6Bull.BOUND -> {
             float f = ramp(t, 0, 8) * (1 - ramp(t, 126, 140));
             kneel = .8F * f;
-            neckX = 10 + 14 * f;
+            neckX = 10 - 8 * f;
             neckY = 15 * f * sin(age * .3F);
-            headX = 4 + 9 * f;
+            headX = 4 + 4 * f;
             jaw = 14 * f * Math.max(0, sin(age * .3F));
             loop = f > .1F;
             round = 2.5F + .1F * sin(age * .9F);
@@ -547,8 +548,8 @@ final class GateA6Poses {
          case GateA6Bull.OPEN -> {
             float f = ramp(t, 0, 7) * (1 - ramp(t, 36, 46));
             kneel = f;
-            neckX = 10 + 8 * f;
-            headX = 4 + 16 * f;
+            neckX = 10 - 12 * f;
+            headX = 4 + 6 * f;
             neckY = 14 * f * sin(age * .16F);
             headZ = 8 * f * sin(age * .13F);
          }
@@ -581,8 +582,8 @@ final class GateA6Poses {
          // he noses for it, and does not find it; and he lies down like a calf
          float seek = hold(dying, 0, .1F, .26F, .36F), lie = ramp(dying, .3F, .62F), small = ramp(dying, .84F, 1);
          kneel = 0;
-         neckX = 10 + 26 * seek + 18 * lie;
-         headX = 4 + 18 * seek + 6 * lie;
+         neckX = 10 + 26 * seek - 22 * lie;
+         headX = 4 + 18 * seek - 6 * lie;
          neckY = 24 * seek * sin(age * .16F) + 34 * lie;
          headZ = 12 * lie;
          down = 29 * U * lie;

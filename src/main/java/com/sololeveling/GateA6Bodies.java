@@ -76,8 +76,8 @@ final class GateA6Bodies {
          s.limb(v(-2 + i, 20 - .3 * Math.sin(i * 1.6), 4.3), v(-1.5 + i, 20.4 - .3 * Math.sin(i * 1.6), 4.4), .4, WITHYD);
       }
       s.bone("hair", "head", v(0, 25, 0));
-      for (int i = 0; i < 26; i++) {
-         double a = i * 2.4, r = 1 + 3.6 * hash(i, 1, 8), x = Math.cos(a) * r, z = Math.sin(a) * r;
+      for (int i = 0; i < 40; i++) {
+         double a = i * 2.4, r = i < 14 ? 1.4 + 2 * hash(i, 1, 8) : 3.7 + .7 * hash(i, 1, 8), x = Math.cos(a) * r, z = Math.sin(a) * r;
          boolean face = z > 1.4 && Math.abs(x) < 3.4;
          s.tube(v(x * .5, 26.4, z * .5), v(x * 1.5, face ? 24.4 : 17.4 + 4 * hash(i, 2, 8), z * 1.5 + (face ? 1.4 : 0)), -1.1, .9, HAIRW);
       }

@@ -10,7 +10,7 @@ import static com.sololeveling.Sculpt.v;
 /** What blocks cannot show in gate a6: needles as tall as towers and the thread between them, the maze beyond the maze, stones, ball and thread. In blocks; whoever walks is in {@link GateA6Bodies}. */
 final class GateA6Shapes {
    static final Sculpt.Mat LEAF = mat(Sculpt.CLOTH, .03, .05, 0x2c4a33, 0x26422d, 0x35553a), LEAFL = mat(Sculpt.CLOTH, .035, .05, 0x48693f, 0x3f5f39, 0x527547), LEAFD = mat(Sculpt.CLOTH, .02, .05, 0x1f3627, 0x1a2f22, 0x263f2e), GRASSM = mat(Sculpt.CLOTH, .03, 0, 0x5b7348, 0x536a42, 0x647d50),
-      STONE = mat(Sculpt.ROCK, 0, .1, 0xa9a69a, 0x9b988c, 0xb6b3a7), STONED = mat(Sculpt.ROCK, 0, .1, 0x7f7c72, 0x757268), MOSSM = mat(Sculpt.CLOTH, .01, 0, 0x5f7a3e, 0x546d37), RED = mat(Sculpt.GLOW, 2.2, 0, 0xe0182c), REDC = mat(Sculpt.CLOTH, .25, .1, 0xc41a2a, 0xa81424, 0xd82838),
+      STONE = mat(Sculpt.ROCK, 0, .1, 0xa9a69a, 0x9b988c, 0xb6b3a7), STONED = mat(Sculpt.ROCK, 0, .1, 0x7f7c72, 0x757268), MOSSM = mat(Sculpt.CLOTH, .01, 0, 0x5f7a3e, 0x546d37), RED = mat(Sculpt.GLOW, 2.2, 0, 0xe0182c), HANG = mat(Sculpt.GLOW, 3.0, 0, 0xff3848), REDC = mat(Sculpt.CLOTH, .25, .1, 0xc41a2a, 0xa81424, 0xd82838),
       NEEDLE = mat(Sculpt.METAL, .04, 1, 0xc9ced2, 0xb8bec4, 0xdadee2), NEEDLED = mat(Sculpt.METAL, 0, .5, 0x8a7c70, 0x7a6c60, 0x968a7e), WOODL = mat(Sculpt.PLANK, .01, .3, 0xd0b98c, 0xc0a97e, 0xdcc69a), WOODD = mat(Sculpt.PLANK, 0, .2, 0x7a5a38, 0x6c4f30, 0x876542),
       BUTTONW = mat(Sculpt.PLANK, .01, .5, 0xc8b490, 0xbca884, 0xd2c09c), BUTTONG = mat(Sculpt.ROCK, .01, .6, 0x5e6e74, 0x54646a, 0x68787e), LINEN = mat(Sculpt.CLOTH, .03, .05, 0xd8d0bc, 0xcac2ae, 0xe2dac8), LINEND = mat(Sculpt.CLOTH, .02, .05, 0x8f9a94, 0x848f89, 0x9aa59f), PEGM = mat(Sculpt.PLANK, 0, .1, 0x9a7c54, 0x8a6e4a), DARKM = mat(Sculpt.ROCK, 0, .2, 0x0c0a0c), HOTM = mat(Sculpt.GLOW, 3.0, 0, 0xffd040);
    /** Hedges out there: in how many groups they sink, from near to far. */
@@ -195,7 +195,7 @@ final class GateA6Shapes {
          s.bar(e0, o, Sculpt.cross(d, side), .8 * w, .45 * w, NEEDLE);
          s.bar(o, e1, Sculpt.cross(d, side), .8 * w, .45 * w, NEEDLE);
       }
-      s.disc(b, d, .6 * w, .9 * w, 5, NEEDLE);
+      s.disc(mix(a, b, .985), d, .62 * w, h * .05, 5, NEEDLE);
       // where it is stuck in the ground
       for (int i = 0; i < 7; i++) {
          double q = i * .9;
@@ -214,7 +214,7 @@ final class GateA6Shapes {
          double[] p = mix(a, b, t);
          p[1] -= sag * 4 * t * (1 - t);
          double[] d = norm(sub(p, last));
-         s.limb(last, v(p[0] + d[0] * .1, p[1] + d[1] * .1, p[2] + d[2] * .1), thick, RED);
+         s.limb(last, v(p[0] + d[0] * .1, p[1] + d[1] * .1, p[2] + d[2] * .1), thick, HANG);
          last = p;
       }
    }
@@ -233,7 +233,7 @@ final class GateA6Shapes {
       s.box(66.5, -1.4, -66.5, far, -.04, 57.5, GRASSM);
       beyond(s);
       s.bone("n0", "root", v(-20, 0, 70));
-      double[] t0 = needle(s, -20, 70, 31, 1.5, -1);
+      double[] t0 = needle(s, -20, 70, 34, 1.5, -1);
       s.bone("n5", "root", v(0, 0, 0));
       double[] t5 = needle(s, 0, 0, 35, 0, 0);
       for (int arrangement = 0; arrangement < 2; arrangement++) {
@@ -250,7 +250,7 @@ final class GateA6Shapes {
             eyes[part] = needle(s, x, z, 25 + part, x > 0 ? -1.4 : 1.4, .6);
          }
          for (int i = 0; i < 4; i++) {
-            hangs(s, on + "t" + i, on, eyes[i], eyes[i + 1], 3 + i, .52);
+            hangs(s, on + "t" + i, on, eyes[i], eyes[i + 1], 3 + i, .62);
          }
          // its end hangs down from the great needle, to him
          hangs(s, on + "t4", on, t5, arrangement == 0 ? v(1.4, 8, 8) : v(8, 8, 1.4), 1, .4);

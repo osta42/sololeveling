@@ -82,7 +82,7 @@ public final class GateA6 extends GatePlan {
 
    @Override
    public BlockPos entry() {
-      return new BlockPos(0, 8, 73);
+      return new BlockPos(0, GateA6Place.UP, 73);
    }
 
    @Override
@@ -199,8 +199,8 @@ public final class GateA6 extends GatePlan {
 
    @Override
    public List<View> views() {
-      return List.of(new View("terrace", 0, 8, 73, 180, 4), new View("stairs", 0, 1, 56, 180, -8), new View("first", -30, 0, 40, 100, -4), new View("second", -40, 0, -10, 150, -6), new View("third", 9, 0, -41, 105, -6),
-         new View("blind", 45, 0, 1, 170, -4), new View("lane", -40, 0, 14, 180, -16), new View("heart", 0, 0, 20, 180, -16), new View("over", 60, 56, 78, 142, 38), new View("needle", -14, 0, 14, 225, -30),
+      return List.of(new View("terrace", 0, GateA6Place.UP, 73, 180, 8), new View("stairs", 0, 1, 56, 180, -8), new View("first", -41, 0, 29, 82, -4), new View("second", -41, 0, -18, 170, -6), new View("third", 4, 0, -49, 80, -6),
+         new View("blind", 50, 0, 2, 178, -4), new View("lane", -30, 0, 23, 180, -12), new View("heart", 0, 0, 20, 180, -16), new View("over", 60, 56, 78, 142, 38), new View("needle", -14, 0, 14, 225, -30),
          new View("moppet", 0, 0, 17, 180, -4, 14, "moppet", GateA6Creatures.Moppet.POUNCE), new View("snips", 0, 0, 17, 180, -6, 14, "snips", GateA6Creatures.Snips.CUT), new View("pincushion", 0, 0, 17, 180, -2, 17, "pincushion", GateA6Creatures.Pincushion.VOLLEY),
          new View("pleacher", 0, 0, 18, 180, -10, 20, "pleacher", GateA6Elites.Pleacher.BILL), new View("distaff", 0, 0, 18, 180, -10, 22, "distaff", GateA6Elites.Distaff.WHIRL),
          new View("horns", 0, 0, 20, 180, -8, 15, "bull", GateA6Bull.HORNS), new View("charge", 0, 0, 20, 180, -8, 30, "bull", GateA6Bull.CHARGE), new View("stamp", 0, 0, 20, 180, -8, 22, "bull", GateA6Bull.STAMP),
@@ -627,13 +627,13 @@ public final class GateA6 extends GatePlan {
       }
       GateA6Hedges.of(stage).ending(t);
       if (t == 60) {
-         // the needle's foot, the stones: nothing to walk into is left
+         // the needle's foot goes with the needle. The stones stay: they were here before the maze
          for (int x = -11; x <= 11; x++) {
             for (int z = -11; z <= 11; z++) {
                for (int y = 0; y < 12; y++) {
                   BlockPos pos = stage.middle.offset(x, y, z);
                   Block block = stage.level.getBlockState(pos).getBlock();
-                  if (block == Blocks.BARRIER || block == Blocks.ANDESITE) {
+                  if (block == Blocks.BARRIER) {
                      stage.level.setBlock(pos, Blocks.AIR.defaultBlockState(), GateA6Hedges.FLAGS);
                   }
                }
@@ -654,12 +654,12 @@ public final class GateA6 extends GatePlan {
       }
       if (t == OPENS) {
          for (int x = -2; x <= 2; x++) {
-            for (int y = 8; y < 13; y++) {
+            for (int y = GateA6Place.UP; y < GateA6Place.UP + 5; y++) {
                stage.level.setBlock(stage.middle.offset(x, y, 81), Blocks.AIR.defaultBlockState(), GateA6Hedges.FLAGS);
             }
          }
-         stage.sound(SoundEvents.FENCE_GATE_OPEN, 0, 9, 78, 5, .5F);
-         stage.sound(SoundEvents.CHAIN_FALL, 0, 9, 78, 4, .6F);
+         stage.sound(SoundEvents.FENCE_GATE_OPEN, 0, 13, 78, 5, .5F);
+         stage.sound(SoundEvents.CHAIN_FALL, 0, 13, 78, 4, .6F);
       }
       if (t >= MIST && t % 46 == 0) {
          for (ServerPlayer hunter : stage.watchers()) {

@@ -7,7 +7,4 @@ prop root 0 1 2 at 8 24
 prop ground 0 50 90 at 20
 prop toy 0 1 at 40
 prop wheel 0 1 at 4 20 50
-view hedgesin 0 1 21 180 -10 mood=1
-view apart 0 1 21 180 -10 mood=2
-view evening 0 1 21 180 -8 mood=3
 view eveningover 10 16 66 170 8 mood=3

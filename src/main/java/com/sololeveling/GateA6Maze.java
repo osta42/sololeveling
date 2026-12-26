@@ -200,6 +200,11 @@ public final class GateA6Maze {
 
    // ---------------------------------------------------------------- ways
 
+   /** The corners of the eight-sided heart are half hedge: one can stand there, but no way leads through. */
+   public static boolean corner(int cell) {
+      return Math.abs(x(cell)) == 20 && Math.abs(z(cell)) == 20;
+   }
+
    /** For every cell its next one towards this goal, -1 where there is no way, itself at the goal. */
    private int[] towards(int goal, int without) {
       int[] next = new int[CELLS];
@@ -209,6 +214,9 @@ public final class GateA6Maze {
       todo.add(goal);
       while (!todo.isEmpty()) {
          int c = todo.poll();
+         if (c != goal && corner(c)) {
+            continue;
+         }
          for (int w = 0; w < 4; w++) {
             int e = edge(c, w);
             if (e < 0 || e == without || !this.open[e]) {

@@ -21,7 +21,9 @@ final class GateA6Place {
    /** Hedges that can stand in the heart: x0, z0, x1, z1; north, east, south, west. */
    static final int[][] WINGS = {{-1, -19, 1, -8}, {8, -1, 19, 1}, {-1, 8, 1, 19}, {-19, -1, -8, 1}};
    /** How far north the stairs come down, and where the terrace begins. */
-   static final int STAIR = 57, TERRACE = 65;
+   static final int STAIR = 57, TERRACE = 69;
+   /** Where the feet stand on the terrace. */
+   static final int UP = 12;
    /** Wooden blocks on the Toy Lawn: along, across, half a side, which wood. Skittles: along, across. */
    private static final int[][] TOYS = {{-1, -5, 2, 0}, {2, 5, 1, 1}, {-11, -1, 1, 2}, {11, 1, 1, 0}};
    static final double[][] SKITTLES = {{-3, 5}, {-4.5, 6.4}, {-5, 4.2}, {5, -6}, {6.6, -6.8}};
@@ -307,7 +309,7 @@ final class GateA6Place {
          }
       }
       int[] p = this.at(GateA6Maze.FIRST, 0, -6);
-      this.c.set(p[0], 0, p[1], Blocks.CHISELED_SANDSTONE);
+      this.c.set(p[0], 0, p[1], Blocks.CUT_SANDSTONE);
       this.c.set(p[0], 1, p[1], Blocks.SANDSTONE_WALL);
    }
 
@@ -372,23 +374,30 @@ final class GateA6Place {
 
    // ---------------------------------------------------------------- the terrace
 
+   /** What is laid into the terrace floor: a maze as a child would draw it, ring in ring, and one way through. */
+   private static Block inlay(int x, int z) {
+      int r = Math.max(Math.abs(x) - 6, Math.abs(z));
+      boolean way = r % 2 == 1 && !(r % 4 == 1 ? x == -3 && z < 0 : x == 3 && z > 0);
+      return way ? hash(x, z, 59) > .85 ? Blocks.MOSS_BLOCK : Blocks.TUFF : hash(x, z, 11) > .84 ? Blocks.CALCITE : Blocks.SMOOTH_SANDSTONE;
+   }
+
    private void terrace() {
       for (int x = -14; x <= 14; x++) {
          for (int z = TERRACE; z <= 81; z++) {
             boolean rim = Math.abs(x) == 14 || z == TERRACE || z == 81;
-            for (int y = -3; y < 7; y++) {
+            for (int y = -3; y < UP - 1; y++) {
                if (rim) {
-                  this.c.set(x, y, z, hash(x * 7 + y, z, 53) > .8 ? Blocks.MOSSY_STONE_BRICKS : y == 6 ? Blocks.CUT_SANDSTONE : Blocks.STONE_BRICKS);
+                  this.c.set(x, y, z, hash(x * 7 + y, z, 53) > .8 ? Blocks.MOSSY_STONE_BRICKS : y == UP - 2 ? Blocks.CUT_SANDSTONE : Blocks.STONE_BRICKS);
                }
             }
-            this.c.set(x, 7, z, (Math.floorMod(x, 4) == 0 || Math.floorMod(z, 4) == 1) && !rim ? Blocks.CUT_SANDSTONE : Blocks.SMOOTH_SANDSTONE);
+            this.c.set(x, UP - 1, z, rim ? Blocks.CUT_SANDSTONE : inlay(x, z - 75));
             if (rim && !(z == TERRACE && Math.abs(x) <= 3) && z < 81) {
-               this.c.set(x, 8, z, Math.abs(x) % 5 == 4 || Math.abs(x) == 14 && z % 5 == 0 ? Blocks.CHISELED_SANDSTONE : Blocks.SANDSTONE_WALL);
+               this.c.set(x, UP, z, Math.abs(x) % 5 == 4 || Math.abs(x) == 14 && z % 5 == 0 ? Blocks.CUT_SANDSTONE : Blocks.SANDSTONE_WALL);
             }
          }
       }
       // the stairs, seven wide, between two low walls
-      for (int k = 0; k < 8; k++) {
+      for (int k = 0; k < UP; k++) {
          int z = STAIR + k;
          for (int x = -4; x <= 4; x++) {
             boolean side = Math.abs(x) == 4;
@@ -402,35 +411,35 @@ final class GateA6Place {
          }
       }
       // urns with something green in them
-      for (int[] u : new int[][]{{-5, 67}, {5, 67}, {-12, 67}, {12, 67}, {-12, 78}, {12, 78}}) {
-         this.c.set(u[0], 8, u[1], Blocks.CHISELED_SANDSTONE);
-         this.c.set(u[0], 9, u[1], leaf(u[0], 2, u[1]));
+      for (int[] u : new int[][]{{-5, 71}, {5, 71}, {-12, 71}, {12, 71}, {-12, 78}, {12, 78}}) {
+         this.c.set(u[0], UP, u[1], Blocks.CUT_SANDSTONE);
+         this.c.set(u[0], UP + 1, u[1], leaf(u[0], 2, u[1]));
       }
       // the garden gate, shut
       for (int x = -14; x <= 14; x++) {
          int d = Math.abs(x);
          if (d <= 2) {
-            for (int y = 8; y < 13 - d / 2; y++) {
+            for (int y = UP; y < UP + 5 - d / 2; y++) {
                this.c.set(x, y, 81, Blocks.IRON_BARS);
             }
          } else {
-            for (int y = 8; y < (d <= 4 ? 15 : 12); y++) {
-               this.c.set(x, y, 81, d <= 4 ? hash(x, y, 57) > .8 ? Blocks.CHISELED_SANDSTONE : Blocks.CUT_SANDSTONE : hash(x * 5 + y, 81, 53) > .75 ? Blocks.MOSSY_STONE_BRICKS : Blocks.STONE_BRICKS);
+            for (int y = UP; y < UP + (d <= 4 ? 7 : 4); y++) {
+               this.c.set(x, y, 81, d <= 4 ? hash(x, y, 57) > .8 ? Blocks.CUT_SANDSTONE : Blocks.CUT_SANDSTONE : hash(x * 5 + y, 81, 53) > .75 ? Blocks.MOSSY_STONE_BRICKS : Blocks.STONE_BRICKS);
             }
          }
       }
       for (int s = -1; s <= 1; s += 2) {
          for (int dx = 3; dx <= 4; dx++) {
-            this.c.set(s * dx, 15, 81, Blocks.SMOOTH_SANDSTONE_SLAB);
+            this.c.set(s * dx, UP + 7, 81, Blocks.SMOOTH_SANDSTONE_SLAB);
          }
          for (int dx = 5; dx <= 14; dx++) {
-            this.c.set(s * dx, 12, 81, leaf(dx, 3, 81));
+            this.c.set(s * dx, UP + 4, 81, leaf(dx, 3, 81));
          }
       }
       // a bench of stone on each side
       for (int s = -1; s <= 1; s += 2) {
-         for (int z = 71; z <= 74; z++) {
-            this.c.set(s * 11, 8, z, Blocks.SMOOTH_SANDSTONE_SLAB);
+         for (int z = 74; z <= 77; z++) {
+            this.c.set(s * 11, UP, z, Blocks.SMOOTH_SANDSTONE_SLAB);
          }
       }
    }

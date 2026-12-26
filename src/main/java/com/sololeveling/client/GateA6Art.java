@@ -149,7 +149,7 @@ final class GateA6Art extends FloorArt {
                p.hide("stone");
                for (int i = 0; i < 9; i++) {
                   float t = Math.min(1, since / 13), a = i * 2.4F, h = 1.6F + 3 * hash(i, 1);
-                  p.move("r" + i, -Mth.cos(a) * (1 - t) * .9F, 4 * h * t * (1 - t) + (1 - t) * 2.4F, -Mth.sin(a) * (1 - t) * .9F).turn("r" + i, 260 * (1 - t) * (hash(i, 2) - .5F), 200 * (1 - t), 140 * (1 - t));
+                  p.move("r" + i, -Mth.cos(a) * (1 - t) * .9F, 2 * h * t * (1 - t) + (1 - t) * 1.9F, -Mth.sin(a) * (1 - t) * .9F).turn("r" + i, 260 * (1 - t) * (hash(i, 2) - .5F), 200 * (1 - t), 140 * (1 - t));
                }
             }
          }
@@ -270,12 +270,12 @@ final class GateA6Art extends FloorArt {
 
    @Override
    float fogNear() {
-      return dark() ? 10 : 52 + 60 * evening();
+      return dark() ? 18 : 52 + 60 * evening();
    }
 
    @Override
    float fogFar() {
-      return (dark() ? 90 : 215) + 160 * evening();
+      return (dark() ? 130 : 215) + 160 * evening();
    }
 
    /** The same light everywhere, without shadows; a little less of it under the hedges. */

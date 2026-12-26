@@ -358,18 +358,14 @@ public final class GateA6Thread {
       Trail trail = this.trail;
       if (trail != null) {
          this.lay(trail);
-         Mobs: {
-            if (trail.done() && trail.length() < 8) {
-               // not worth following: it can be tried again at once
-               this.clear();
-               if (trail.part < 5 && this.balls[trail.part] != null) {
-                  this.balls[trail.part].back = stage.age + 60;
-               }
-               break Mobs;
+         if (trail.done() && trail.length() < 8) {
+            // not worth following: it can be tried again at once
+            this.clear();
+            if (trail.part < 5 && this.balls[trail.part] != null) {
+               this.balls[trail.part].back = stage.age + 60;
             }
-            if (this.round == null && !this.hisOwn() && (trail.done() || trail.length() >= 36)) {
-               GateA6.comes(stage, this);
-            }
+         } else if (this.round == null && !this.hisOwn() && (trail.done() || trail.length() >= 36)) {
+            GateA6.comes(stage, this);
          }
       }
       if (this.round != null && this.round.isRemoved()) {

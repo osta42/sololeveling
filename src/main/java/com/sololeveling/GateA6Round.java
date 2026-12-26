@@ -83,7 +83,7 @@ public class GateA6Round extends GateA6Creature {
          }
       }
       for (int c : best) {
-         this.path.add(new double[]{GateA6Maze.x(c), GateA6Maze.z(c)});
+         this.path.add(GateA6Hedges.mid(c));
       }
       if (!this.path.isEmpty()) {
          this.path.remove(this.path.size() - 1);

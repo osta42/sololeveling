@@ -389,6 +389,12 @@ final class GateA6Hedges {
       return GateA6Place.isHedge(this.stage.level.getBlockState(at).getBlock());
    }
 
+   /** Where one stands in the middle of a cell. The heart has eight sides: its corner cells are half hedge, and their free part is nearer in. */
+   static double[] mid(int cell) {
+      double x = GateA6Maze.x(cell), z = GateA6Maze.z(cell);
+      return GateA6Maze.corner(cell) ? new double[]{x * .7, z * .7} : new double[]{x, z};
+   }
+
    /** Where to go now to get from one place to another: straight there if one can, else to the next cell of the way. */
    double[] towards(double x, double z, double tx, double tz, double wide) {
       if (this.clear(x, z, tx, tz, wide)) {
@@ -396,18 +402,18 @@ final class GateA6Hedges {
       }
       List<Integer> way = this.maze.way(GateA6Maze.at(x, z), GateA6Maze.at(tx, tz));
       if (way.isEmpty()) {
-         return new double[]{GateA6Maze.x(GateA6Maze.at(x, z)), GateA6Maze.z(GateA6Maze.at(x, z))};
+         return mid(GateA6Maze.at(x, z));
       }
       // the farthest of the next ones that is in plain sight; its own cell's middle always is
       for (int k = Math.min(3, way.size() - 1); k > 0; k--) {
-         double cx = GateA6Maze.x(way.get(k)), cz = GateA6Maze.z(way.get(k));
+         double cx = mid(way.get(k))[0], cz = mid(way.get(k))[1];
          if (this.clear(x, z, cx, cz, wide)) {
             return new double[]{cx, cz};
          }
       }
-      double cx = GateA6Maze.x(way.get(0)), cz = GateA6Maze.z(way.get(0));
+      double cx = mid(way.get(0))[0], cz = mid(way.get(0))[1];
       if (Math.hypot(cx - x, cz - z) < .8 && way.size() > 1) {
-         return new double[]{GateA6Maze.x(way.get(1)), GateA6Maze.z(way.get(1))};
+         return mid(way.get(1));
       }
       return new double[]{cx, cz};
    }
@@ -441,7 +447,7 @@ final class GateA6Hedges {
                }
                pos.setWithOffset(stage.middle, x, y, z);
                Block block = stage.level.getBlockState(pos).getBlock();
-               if (GateA6Place.isHedge(block) || block == Blocks.SPRUCE_LOG) {
+               if (GateA6Place.isHedge(block) || block == Blocks.SPRUCE_LOG || block == Blocks.BARRIER) {
                   stage.level.setBlock(pos, Blocks.AIR.defaultBlockState(), FLAGS);
                   if (y == 2 && stage.level.random.nextInt(5) == 0) {
                      stage.level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.SPRUCE_LEAVES.defaultBlockState()), pos.getX() + .5, pos.getY(), pos.getZ() + .5, 5, .5, .5, .5, .05);
