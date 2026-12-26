@@ -289,6 +289,8 @@ Where this differs from the sections above, this holds. The whole gate is writte
 | 12 | A blackbird; moss and ivy on the ruins | The game has no blackbird: soft high parrot calls. No moss or ivy |
 | 15 | About 25,000 blocks for the land | About 11,800 columns of grass, with earth under steps, behind the white; hills drawn from r 64 |
 
+**Strength and spoils** (owner, 2026-12-26: never stronger or richer than the Citadel): health and attack are what the base allows when a creature is put down, and nothing here raises either afterwards. Ostrand is made long by columns, walls and ground that goes. Everything given comes from `GateSpoils`.
+
 **Never drawn yet, not even outside a game:** pieces on their way (`GateA4Blocks`), the sky with its banks, lightning and veil, the darkness twist and the red sky; the pictures used the same colours, not that code.
 
 **Only a game can show:** the exchange of real blocks and body (flash, light, shaders); frame rate; whether the rush tires the eyes; steering in Let Go; how the creatures find their way over steps and gangways; the hunt; the guests; the loudness of the wind; the balance of everything.
