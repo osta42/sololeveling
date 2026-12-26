@@ -37,6 +37,11 @@ final class Floor02Shapes {
          case "cone" -> cone(s);
          case "wreck" -> wreck(s);
          case "bedfall" -> bedfall(s);
+         case "low" -> low(s);
+         case "bundle" -> bundle(s);
+         case "oil" -> oil(s);
+         case "cot" -> cot(s);
+         case "shade" -> shade(s);
          default -> {
          }
       }
@@ -360,6 +365,28 @@ final class Floor02Shapes {
          s.limb(v(x, 62, z), v(x + (i & 1), 74 - i, z), 1.7, Sculpt.IRON);
       }
       s.bar(v(8.4, 63, 4), v(10, 52, 6), v(0, 0, 1), 12, .8, SHEET);
+      // the mattress he rolls up and throws, when no patient is at hand
+      s.bone("roll", "body", v(0, 66, 4));
+      rolled(s, 66, 4);
+   }
+
+   /** A mattress rolled up tight and buckled, its middle here, lying across. */
+   private static void rolled(SculptProps s, double y, double z) {
+      s.limb(v(-14, y, z), v(14, y, z), 11, Sculpt.LINEN);
+      for (int i = 0; i < 8; i++) {
+         double a = Math.PI * 2 * i / 8, c = Math.cos(a) * 6.2, q = Math.sin(a) * 6.2;
+         s.bar(v(-14.6 + (i & 1), y + c, z + q), v(14.6 - (i & 1), y + c, z + q), v(0, -q, c), 5.2, 1.4, (i & 1) == 0 ? Sculpt.LINEN : SHEET);
+      }
+      for (int e = -1; e <= 1; e += 2) {
+         // the turns of the roll, seen from its end
+         s.ring(v(e * 14.8, y, z), v(1, 0, 0), 4.6, 1, 1.2, 10, Sculpt.BANDAGE, 0);
+         s.ring(v(e * 15, y, z), v(1, 0, 0), 2.2, .9, 1.2, 8, SHEET, 0);
+         s.ring(v(e * 8, y, z), v(1, 0, 0), 7.4, .9, 2.2, 12, Sculpt.LEATHER, 0);
+         s.box(e * 8 - 1.5, y - 1.6, z + 7, e * 8 + 1.5, y + 1.6, z + 8.6, Sculpt.OLDBRASS);
+         s.bar(v(e * 8, y - 1, z + 7.8), v(e * 9.4, y - 9, z + 9), v(1, 0, 0), 1.8, .6, Sculpt.LEATHER);
+      }
+      s.ring(v(0, y, z), v(1, 0, 0), 7.3, .9, 2, 12, Sculpt.LEATHER, 0);
+      s.bar(v(-4, y - 5, z - 5), v(-7, y - 14, z - 7), v(1, 0, 0), 9, .8, SHEET);
    }
 
    private static void tagOnBelt(SculptProps s) {
@@ -761,6 +788,93 @@ final class Floor02Shapes {
       // it was empty all along: the straps still hold the sheet to a man's shape
       s.limb(v(-3, 7.4, 2), v(4, 7.8, 9), 5, SHEET);
       s.disc(v(-5, 7.8, 0), v(0, 1, 0), 3, 3, 5, SHEET);
+   }
+
+   /** The pole's way at the height of an ankle: a low white wall in half a ring, 1 block from its middle, and the bar that goes round in it. Its art undoes its size for the height. */
+   private static void low(SculptProps s) {
+      s.bone("wall", "root", v(0, 0, 0));
+      for (int i = 0; i < 20; i++) {
+         double a = Math.PI * i / 20, b = Math.PI * (i + 1) / 20, h = 3.6 + (i & 1) * 1.6;
+         s.bar(v(Math.cos(a) * 16, h / 2, Math.sin(a) * 16), v(Math.cos(b) * 16, h / 2, Math.sin(b) * 16), v(0, 1, 0), h, .14, WHITELINE);
+         if (i % 2 == 0) {
+            s.bar(v(Math.cos(a) * 13.6, .7, Math.sin(a) * 13.6), v(Math.cos(a) * 15.4, .7, Math.sin(a) * 15.4), v(0, 1, 0), .5, .2, WHITELINE);
+         }
+      }
+      s.bone("bar", "root", v(0, 0, 0));
+      s.bar(v(0, 3.4, 2), v(0, 3.4, 16), v(0, 1, 0), 1.4, .3, WHITELINE);
+      for (int i = 0; i < 4; i++) {
+         s.bar(v(-.4, 1 + i * 1.3, 5 + i), v(-1.6 - i * .5, 1 + i * 1.3, 15.6), v(0, 1, 0), .5, .12, WHITELINE);
+      }
+   }
+
+   /** The rolled mattress in the air, then burst open on the floor. */
+   private static void bundle(SculptProps s) {
+      s.bone("roll", "root", v(0, 8, 0));
+      rolled(s, 8, 0);
+      s.bone("burst", "root", v(0, 0, 0));
+      s.bar(v(-15, 1.6, -9), v(13, 2.6, 7), v(0, 0, 1), 22, 2.6, Sculpt.LINEN);
+      s.bar(v(-6, 3.4, -12), v(15, 1.8, -4), v(0, 0, 1), 13, 1.6, SHEET);
+      for (int i = 0; i < 9; i++) {
+         double a = i * .7, r = 15 + 12 * Sculpt.hash(i, 1, 51);
+         s.bar(v(Math.cos(a) * r, .7, Math.sin(a) * r), v(Math.cos(a) * (r + 5), 1 + (i & 1), Math.sin(a) * (r + 4)), v(-Math.sin(a), 0, Math.cos(a)), 3.4, 1, i % 3 == 0 ? Sculpt.BANDAGE : SHEET);
+      }
+      s.bar(v(-10, 3.6, 5), v(9, 4.4, 9), v(0, 0, 1), 2, .7, Sculpt.LEATHER);
+      s.box(8, 3.4, 7.6, 11, 5, 10.6, Sculpt.OLDBRASS);
+   }
+
+   /** Burning oil: the drop in the air with its tail, then the pool, two blocks from its middle to its edge, and its flames. */
+   private static void oil(SculptProps s) {
+      s.bone("drop", "root", v(0, 0, 0));
+      s.disc(v(0, 0, 0), v(0, 1, 0), 2.6, 3.4, 6, Sculpt.CANDLE);
+      s.disc(v(0, 0, 0), v(1, 0, 0), 1.7, 4.4, 5, Sculpt.LAMP);
+      for (int i = 0; i < 6; i++) {
+         double x = (Sculpt.hash(i, 1, 52) - .5) * 6, y = (Sculpt.hash(i, 2, 52) - .5) * 5, z = -3 - i * 2.4, r = 1.6 - i * .2;
+         s.box(x - r, y - r, z - r, x + r, y + r, z + r, i % 2 == 0 ? Sculpt.CANDLE : Sculpt.AMBER);
+      }
+      s.bone("pool", "root", v(0, 0, 0));
+      Sculpt.Mat oil = Sculpt.mat(Sculpt.METAL, .15, .8, 0x3A2410, 0x31200E, 0x452B12);
+      s.disc(v(0, .5, 0), v(0, 1, 0), 25, .5, 12, oil);
+      for (int i = 0; i < 14; i++) {
+         double a = Math.PI * 2 * i / 14, r = 24 + 7 * Sculpt.hash(i, 1, 53), w = 4 + 4 * Sculpt.hash(i, 2, 53);
+         s.disc(v(Math.cos(a) * r * .86, .45 + (i & 1) * .12, Math.sin(a) * r * .86), v(0, 1, 0), w, .4, 5, oil);
+         s.bar(v(Math.cos(a) * (r - 3), .9, Math.sin(a) * (r - 3)), v(Math.cos(a + .36) * (r - 3), .9, Math.sin(a + .36) * (r - 3)), v(0, 1, 0), .4, 1, Sculpt.CANDLE);
+      }
+      for (int i = 0; i < 12; i++) {
+         double a = i * 2.4, r = 5 + 21 * Math.sqrt((i + .5) / 12), x = Math.cos(a) * r, z = Math.sin(a) * r, h = 6 + 6 * Sculpt.hash(i, 3, 53);
+         s.bone("f" + i, "root", v(x, .6, z));
+         double[] side = v(Math.cos(a * 1.7), 0, Math.sin(a * 1.7));
+         s.bar(v(x, .6, z), v(x + .4, h * .6, z), side, 3.6, 1.2, Sculpt.CANDLE);
+         s.bar(v(x + .3, h * .5, z), v(x - .5, h, z + .4), side, 1.9, .9, Sculpt.AMBER);
+         s.bar(v(x, .6, z), v(x, h * .4, z), v(-side[2], 0, side[0]), 2.6, 1.3, Sculpt.LAMP);
+      }
+   }
+
+   /** One of the ward's beds on its wheels, the strap he hauls it by before it. */
+   private static void cot(SculptProps s) {
+      s.bone("cot", "root", v(0, 0, 0));
+      s.bed(0, 0, 0, 180, false);
+      s.at(0, 0, 0, 0, 1);
+      for (int i = 0; i < 4; i++) {
+         s.disc(v((i & 1) * 16.6 - 8.3, 1.7, (i >> 1) * 32 - 16), v(1, 0, 0), 2.2, 1.2, 5, Sculpt.IRON);
+      }
+      for (int i = 0; i < 3; i++) {
+         s.bar(v(-9, 13.4, -8 + i * 8), v(9, 13.6, -8 + i * 8), v(0, 0, 1), 1.9, .7, Sculpt.LEATHER);
+         s.box(-1.2, 13.2, -9 + i * 8, 1.2, 14.8, -7 + i * 8, Sculpt.OLDBRASS);
+      }
+      s.bar(v(-6, 10, 16.4), v(0, 3, 24), v(0, 1, 0), 1.6, .6, Sculpt.LEATHER);
+      s.bar(v(6, 10, 16.4), v(0, 3, 24), v(0, 1, 0), 1.6, .6, Sculpt.LEATHER);
+   }
+
+   /** Her shadow standing by itself, as large as she is, on a stain in the floor. */
+   private static void shade(SculptProps s) {
+      s.bone("shade", "root", v(0, 0, 0));
+      woman(s, 0, 0, 0, 1);
+      s.bone("stain", "root", v(0, 0, 0));
+      s.disc(v(0, .5, 0), v(0, 1, 0), 11, .5, 10, HOLLOW);
+      for (int i = 0; i < 9; i++) {
+         double a = Math.PI * 2 * i / 9, r = 11 + 4 * Sculpt.hash(i, 1, 54);
+         s.bar(v(Math.cos(a) * 8, .4, Math.sin(a) * 8), v(Math.cos(a) * r, .4, Math.sin(a) * r), v(-Math.sin(a), 0, Math.cos(a)), 4, .5, HOLLOW);
+      }
    }
 
    /** The bed as it comes down on someone. */

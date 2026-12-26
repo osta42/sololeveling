@@ -117,6 +117,52 @@ final class Floor02Art extends FloorArt {
                p.move("bed", 0, 11 * (1 - fall * fall) - 1.3F * gone, 0).turn("bed", 40 * (1 - fall) + 5 * rock, 60 * (1 - fall), -22 * (1 - fall) - 4 * rock);
             }
          }
+         case "low" -> {
+            // its height is its own, whatever its size: an ankle's. The bar goes round when the pole does
+            boolean twice = (state & 1) != 0;
+            float in = ramp(since, 0, 6), h = 1 / Math.max(0.1F, prop.size()), way = 180 * (ramp(since, 19, 27) - (twice ? ramp(since, 33, 41) : 0));
+            float beat = 1 + 0.35F * hold(since, 13, 18, 20, 24) + (twice ? 0.35F * hold(since, 28, 32, 34, 38) : 0);
+            p.size("wall", in, h * beat, in).size("bar", in, h, 0.3F + 0.7F * in).turn("bar", 0, -90 + way, 0);
+         }
+         case "bundle" -> {
+            float far = (state & 511) / 10.0F, ticks = Math.max(1, state >> 9 & 63), up = (state >> 15) / 8.0F - 6, f = Math.clamp(since / ticks, 0, 1);
+            if (f < 1) {
+               p.hide("burst");
+               p.move("roll", 0, 3.4F * (1 - f) + up * f + 4 * f * (1 - f) * (1 + 0.1F * far), 0.8F * (1 - f) + far * f).turn("roll", since * 31, 9 * sin(since * 0.6F), 0);
+            } else {
+               float open = ramp(since, ticks, ticks + 5), gone = ramp(since, ticks + 44, ticks + 58), s = (0.4F + 0.6F * open) * (1 - 0.9F * gone);
+               p.hide("roll").move("burst", 0, up, far).size("burst", s, Math.max(0.05F, (1.8F - 0.8F * open) * (1 - gone)), s);
+            }
+         }
+         case "oil" -> {
+            float far = (state & 511) / 10.0F, ticks = Math.max(1, state >> 9 & 63), up = (state >> 15) / 8.0F - 6, f = Math.clamp(since / ticks, 0, 1);
+            if (f < 1) {
+               p.hide("pool");
+               for (int i = 0; i < 12; i++) {
+                  p.hide("f" + i);
+               }
+               float wob = 1 + 0.2F * sin(since * 1.7F);
+               p.move("drop", 0, 1.5F * (1 - f) + up * f + 4 * f * (1 - f) * (0.8F + 0.06F * far), 0.7F * (1 - f) + far * f).turn("drop", -40 + 90 * f, 0, since * 24).size("drop", wob, 2 - wob, 1.2F);
+            } else {
+               p.hide("drop");
+               float out = ramp(since, ticks, ticks + 6), gone = ramp(since, ticks + 72, ticks + 90), s = 0.15F + 0.85F * out;
+               p.move("pool", 0, up, far).size("pool", s * (1 - 0.4F * gone), 1, s * (1 - 0.4F * gone));
+               for (int i = 0; i < 12; i++) {
+                  float lick = 0.75F + 0.35F * sin(since * 0.55F + i * 2.1F) + 0.2F * sin(since * 0.93F + i), grow = ramp(since, ticks + i * 0.4F, ticks + 6 + i * 0.4F) * (1 - ramp(since, ticks + 58 + i * 2, ticks + 70 + i * 1.6F));
+                  p.move("f" + i, 0, up, far).size("f" + i, 0.4F + 0.6F * grow, Math.max(0.02F, lick * grow), 0.4F + 0.6F * grow).turn("f" + i, 6 * sin(since * 0.31F + i), 0, 9 * sin(since * 0.37F + i * 1.3F));
+               }
+            }
+         }
+         case "cot" -> {
+            float far = (state & 511) / 10.0F, ticks = Math.max(1, state >> 9 & 63), f = Math.clamp((since - 21) / ticks, 0, 1), go = 1 - (1 - f) * (1 - f);
+            float pull = ramp(since, 6, 20) * (1 - ramp(since, 21, 25)), stop = hold(since, 21 + ticks - 2, 21 + ticks, 21 + ticks + 1, 21 + ticks + 9), gone = ramp(since, ticks + 118, ticks + 131), shake = f > 0 && f < 1 ? sin(since * 2.3F) : 0;
+            p.move("cot", 0.02F * sin(since * 1.9F) * pull, 0.03F * Math.abs(shake) - 1.2F * gone, far * go + 0.12F * pull).turn("cot", 7 * stop - 4 * ramp(since, 21, 23) * (1 - f), 2.2F * shake + 1.2F * sin(since * 1.7F) * pull, 1.5F * shake);
+         }
+         case "shade" -> {
+            // it stands up out of the floor (0), or is what is left where she was (1)
+            float s = state == 0 ? ramp(since, 1, 13) : 1 - ramp(since, 3, 22), thin = state == 0 ? 1 : 0.4F + 0.6F * s;
+            p.size("shade", thin, Math.max(0.02F, s), 1).turn("shade", 0, 0, 2.5F * sin(since * 0.6F) * (1.2F - s)).size("stain", 0.3F + 0.7F * s, 1, 0.3F + 0.7F * s);
+         }
          default -> {
          }
       }
@@ -318,7 +364,7 @@ final class Floor02Art extends FloorArt {
    void pose(FloorMob mob, String shape, DeepArt.Pose p, PoseStack stack, float partial, float age, int act, float t, float walk, float step, float dying) {
       switch (shape) {
          case "bedridden" -> bedridden(p, age + mob.getId() * 3, act, t, walk, step * 1.7F, dying);
-         case "snuffer" -> snuffer(p, age + mob.getId() * 3, act, t, walk, step, dying);
+         case "snuffer" -> snuffer(mob.flag(Snuffer.TWICE), p, age + mob.getId() * 3, act, t, walk, step, dying);
          case "turner" -> turner(mob.form(), mob.flag(Turner.LOAD), p, age, act, t, walk, step, dying);
          case "sister" -> sister(mob.flag(Sister.GONE), mob.flag(Sister.OUT), p, age, act, t, walk, dying);
          default -> {
@@ -385,7 +431,7 @@ final class Floor02Art extends FloorArt {
             p.turn("head", -26 * back + 6 * out, 0, 0);
          }
          case Bedridden.HOLD -> {
-            float pull = ramp(t, 0, 20), shake = sin(t * 1.9F) * 3 * pull;
+            float pull = ramp(t, 0, 16), shake = sin(t * 1.9F) * 3 * pull;
             p.turn("body", -9 * pull, shake, 0).move("body", 0, -0.05F, 0.35F - 0.5F * pull);
             for (String s : new String[] {"L", "R"}) {
                p.turn("arm" + s, -52 + 26 * pull, s.equals("L") ? 24 : -24, 0).turn("fore" + s, -44 + 14 * pull, 0, 0);
@@ -393,8 +439,49 @@ final class Floor02Art extends FloorArt {
             p.turn("head", -30 * pull, shake * 2, 0).size("tail0", 1 - 0.3F * pull, 1, 1 + 0.25F * pull);
          }
          case Bedridden.DRAG -> {
-            float back = hold(t, 0, 4, 8, 14);
-            p.turn("body", -24 * back, 0, 0).move("body", 0, 0.15F * back, -0.6F * back).turn("armL", 34 * back, 0, 0).turn("armR", 34 * back, 0, 0);
+            // backwards on heels and elbows, both hands shut; the head goes up, and down on the leg
+            float on = 1 - ramp(t, 23, 30), go = sin(t * 0.85F), bite = hold(t, 2, 6, 7, 9) + hold(t, 13, 17, 18, 20), snap = hold(t, 7, 9, 10, 14) + hold(t, 18, 20, 21, 25);
+            p.turn("body", (-9 - 9 * bite + 13 * snap) * on, 5 * go * on, 3 * go * on).move("body", 0, (0.05F * bite - 0.1F * snap) * on, (-0.15F + 0.3F * snap) * on);
+            for (String s : new String[] {"L", "R"}) {
+               float e = s.equals("L") ? 1 : -1;
+               p.turn("arm" + s, -26 * on, 24 * e * on, 0).turn("fore" + s, -30 * on, 0, 0);
+               p.turn("leg" + s, 30 * e * go * on, 0, 0).turn("shin" + s, 18 * Math.max(0, -e * go) * on, 0, 0);
+            }
+            p.turn("head", (-38 * bite + 34 * snap) * on, 12 * sin(t * 2.1F) * snap, 14 * sin(t * 1.6F) * snap).size("tail0", 1, 1, 1 + 0.2F * on);
+         }
+         case Bedridden.CRAWL -> {
+            // flat as a cloth, elbows and knees out to the sides, fast
+            float flat = ramp(t, 0, 7), g = sin(t * 0.95F), h = sin(t * 0.95F + 1.6F);
+            p.size("body", 1 + 0.12F * flat, 1 - 0.42F * flat, 1 + 0.1F * flat).move("body", 0, -0.2F * flat, 0).turn("body", 0, 9 * g * flat, 5 * g * flat);
+            p.turn("head", -14 * flat, -10 * g * flat, 0);
+            for (String s : new String[] {"L", "R"}) {
+               float e = s.equals("L") ? 1 : -1;
+               p.turn("arm" + s, 34 * e * g * flat, 0, 16 * e * flat).turn("fore" + s, -22 * Math.max(0, e * h) * flat, 0, 10 * e * flat);
+               p.turn("leg" + s, -30 * e * g * flat, 0, 14 * e * flat).turn("shin" + s, 20 * Math.max(0, -e * h) * flat, 0, 0);
+            }
+            for (int n = 0; n < 3; n++) {
+               p.turn("tail" + n, 4 * flat, 12 * sin(t * 0.95F - n * 1.1F) * flat, 0);
+            }
+         }
+         case Bedridden.CARRIED -> {
+            // hauled up by its sheet: it folds, and kicks
+            float up = ramp(t, 0, 10), k = sin(t * 1.2F), q = sin(t * 0.9F + 1);
+            p.turn("body", -16 * up, 0, 16 * k * up).turn("head", 34 * up + 10 * q * up, 18 * k * up, 0);
+            p.turn("armL", 44 * up + 22 * k * up, -20 * up, 0).turn("armR", 44 * up - 22 * k * up, 20 * up, 0).turn("foreL", 40 * up, 0, 0).turn("foreR", 30 * up, 0, 0);
+            p.turn("legL", -30 * up - 26 * q * up, 0, 0).turn("legR", -30 * up + 26 * q * up, 0, 0).turn("shinL", 34 * up, 0, 0).turn("shinR", 34 * up, 0, 0);
+            for (int n = 0; n < 3; n++) {
+               p.turn("tail" + n, -26 * up + 5 * k, 6 * q, 0);
+            }
+         }
+         case Bedridden.FLOWN -> {
+            // over and over, then all its fingers forward
+            float reach = ramp(t, 5, 10), k = sin(t * 0.8F);
+            p.turn("body", 360 * ramp(t, 0, 9), 0, 12 * k * (1 - reach)).turn("head", -26 * reach, 0, 0);
+            p.turn("armL", -62 * reach, -16 * reach, 0).turn("armR", -62 * reach, 16 * reach, 0).turn("foreL", -40 * reach, 0, 0).turn("foreR", -40 * reach, 0, 0);
+            p.turn("legL", 46 * reach, 0, 0).turn("legR", 46 * reach, 0, 0);
+            for (int n = 0; n < 3; n++) {
+               p.turn("tail" + n, 14 + 8 * sin(t * 1.1F - n), 9 * k, 0).size("tail" + n, 1, 1, 1.15F);
+            }
          }
          case Bedridden.TANGLED -> {
             // rolled in its own curtain, all limbs caught
@@ -411,7 +498,7 @@ final class Floor02Art extends FloorArt {
       }
    }
 
-   private static void snuffer(DeepArt.Pose p, float age, int act, float t, float walk, float step, float dying) {
+   private static void snuffer(boolean twice, DeepArt.Pose p, float age, int act, float t, float walk, float step, float dying) {
       float a = sin(step), idle = sin(age * 0.06F);
       p.move("body", 0, 0.02F * idle + 0.03F * Math.abs(a) * walk, 0).turn("body", 3 + 5 * walk, 3 * a * walk, 2.4F * a * walk);
       p.turn("front", -4 * walk - 5 * a * walk + 1.2F * idle, 0, 0).turn("back", 9 * walk - 4 * a * walk - idle, 0, 0);
@@ -447,11 +534,26 @@ final class Floor02Art extends FloorArt {
             p.turn("body", -20 * r, 14 * sin(t * 0.4F) * r, 7 * r).turn("head", 18 * sin(t * 0.7F) * r, 0, 22 * r).turn("armR", -20 * r, 0, 50 * r).turn("armL", -30 * r, 0, -48 * r).turn("pole", -24 * r, 0, -30 * r);
          }
          case Snuffer.THRUST -> {
-            float level = hold(t, 0, 8, 20, 28), back = hold(t, 5, 12, 14, 16), out = hold(t, 14, 16, 18, 25);
+            float level = hold(t, 0, 8, 19, 26), back = hold(t, 5, 12, 14, 16), out = hold(t, 14, 16, 18, 25);
             p.turn("body", -7 * back + 17 * out, -22 * back + 14 * out, 0).move("body", 0, 0, -0.25F * back + 0.75F * out);
             p.turn("armR", 26 * back - 50 * out, 0, 0).turn("foreR", -10 * back - 14 * out, 0, 0).turn("armL", -52 * level, 26 * level, 0).turn("foreL", -24 * level, 0, 0);
             p.turn("pole", 90 * level - 26 * back + 47 * out, 8 * back, 0).move("pole", 0, 0, -0.5F * back + 0.9F * out).turn("tip", 172 * ramp(t, 8, 12) * level, 0, 0);
             p.turn("head", 8 * out, 18 * back - 10 * out, 0);
+         }
+         case Snuffer.STEP -> {
+            // a glide back: the gown blows forward, the pole comes up between it and them
+            float go = hold(t, 0, 3, 7, 14), land = hold(t, 7, 9, 10, 14);
+            p.turn("body", 15 * go - 7 * land, 0, 0).move("body", 0, 0.14F * go - 0.12F * land, 0).turn("front", -20 * go, 0, 0).turn("back", -13 * go, 0, 0);
+            p.turn("armR", -34 * go, 14 * go, 0).turn("pole", 26 * go, 0, 18 * go).turn("armL", -18 * go, 0, -30 * go).turn("head", -12 * go + 6 * land, 0, 0).turn("tip", 30 * sin(t * 0.7F) * go, 0, 0);
+         }
+         case Snuffer.LOW -> {
+            // it bows, lays the pole along the floor behind it, and swings it round with its whole body
+            float end = twice ? 54 : 40, low = hold(t, 2, 14, end - 11, end), out = 1 - ramp(t, end - 11, end);
+            float y = (-95 * ramp(t, 3, 16) + 190 * ramp(t, 19, 27) - (twice ? 190 * ramp(t, 33, 41) : 0)) * out;
+            float rush = hold(t, 19, 22, 25, 30) + (twice ? hold(t, 33, 36, 39, 44) : 0);
+            p.turn("body", 24 * low, 0.72F * y, 0).move("body", 0, -0.2F * low, 0).turn("head", -16 * low, -0.4F * y, 0);
+            p.turn("armR", -26 * low, 0.28F * y, 12 * low).turn("foreR", -8 * low, 0, 0).turn("pole", 112 * low, 0, 0).move("pole", 0, 0, 0.35F * low + 0.35F * rush).turn("tip", -100 * low, 0, 0);
+            p.turn("armL", -30 * low, 0, -40 * low).turn("front", 16 * low - 10 * rush, 0, 0).turn("back", -8 * low + 16 * rush, 0, 0);
          }
          case Snuffer.HOOK -> {
             float level = hold(t, 0, 10, 26, 34), wind = hold(t, 3, 15, 18, 20), go = ramp(t, 18, 23) * (1 - ramp(t, 27, 34));
@@ -477,7 +579,7 @@ final class Floor02Art extends FloorArt {
 
    private static void turner(int form, boolean load, DeepArt.Pose p, float age, int act, float t, float walk, float step, float dying) {
       boolean bed = form == 1 && dying <= 0;
-      if (act >= Turner.SWEEP && act <= Turner.DROP) {
+      if (act >= Turner.SWEEP && act <= Turner.DROP || act == Turner.HURL || act == Turner.SHOVE) {
          bed = false;
       }
       float idle = sin(age * 0.05F), a = sin(step * 0.8F);
@@ -488,8 +590,11 @@ final class Floor02Art extends FloorArt {
          // one wheel is bent: the bed shivers with it
          p.move("bed", 0, 0.012F * sin(step * 3) * walk, 0).turn("bed", 0, 0.8F * sin(step * 1.6F) * walk, 0).turn("bedlamp", 9 * a * walk + 3 * idle, 0, 5 * sin(step * 1.3F) * walk);
       }
-      if (!load) {
+      if (!load || act == Turner.HURL) {
          p.hide("load");
+      }
+      if (!load || act != Turner.HURL) {
+         p.hide("roll");
       }
       p.move("hips", 0, -0.03F * (1 + idle) + 0.05F * Math.abs(a) * walk, 0).turn("hips", 0, 5 * a * walk, 3 * a * walk);
       p.turn("body", 1.6F * idle, -6 * a * walk, -2 * a * walk).turn("head", 3 * idle + 8, 9 * sin(age * 0.029F), 4 * sin(age * 0.037F)).turn("apron", -4 * walk + 5 * a * walk, 0, 0);
@@ -550,6 +655,26 @@ final class Floor02Art extends FloorArt {
             p.turn("legL", -30 * low, 0, 0).turn("legR", -30 * low, 0, 0).turn("shinL", 34 * low, 0, 0).turn("shinR", 34 * low, 0, 0);
             p.turn("armL", -34 * low - 176 * over, 16 * low, 8 * over).turn("armR", -34 * low - 176 * over, -16 * low, -8 * over).turn("foreL", -20 * low, 0, 0).turn("foreR", -20 * low, 0, 0);
          }
+         case Turner.HURL -> {
+            // down for it, up over his head, far back, and away
+            float low = hold(t, 0, 5, 7, 13), up = hold(t, 5, 13, 23, 27), back = hold(t, 16, 22, 23, 26), away = hold(t, 23, 27, 33, 48);
+            p.hide("iron");
+            p.move("hips", 0, -0.28F * low - 0.1F * away, 0.3F * away).turn("body", 32 * low - 8 * up - 16 * back + 34 * away, 0, 0).turn("head", -20 * low - 14 * up - 12 * away, 0, 0);
+            p.turn("armL", -30 * low - 146 * up - 62 * away, 12 * low, 6 * up).turn("armR", -30 * low - 146 * up - 62 * away, -12 * low, -6 * up).turn("foreL", -14 * low + 30 * back, 0, 0).turn("foreR", -14 * low + 30 * back, 0, 0);
+            p.turn("legL", -28 * low - 12 * back - 34 * away, 0, 0).turn("legR", -28 * low + 14 * back + 26 * away, 0, 0).turn("shinL", 34 * low + 14 * away, 0, 0).turn("shinR", 34 * low + 10 * away, 0, 0);
+            p.move("roll", 0, -2.6F * (1 - ramp(t, 4, 13)) + 0.1F * sin(t * 0.7F), 1.2F * (1 - ramp(t, 4, 13)) - 0.5F * back).turn("roll", 9 * sin(t * 0.5F), 4 * sin(t * 0.4F), 0);
+            if (t < 4) {
+               p.hide("roll");
+            }
+         }
+         case Turner.SHOVE -> {
+            // a strap in his left hand: he leans into it until the bed gives
+            float take = hold(t, 0, 8, 19, 23), lean = hold(t, 8, 19, 20, 23), yank = hold(t, 20, 25, 28, 36), strain = sin(t * 1.4F) * 2 * lean;
+            p.move("hips", 0, -0.12F * lean, -0.3F * lean).turn("hips", 0, 14 * take - 30 * yank, 0);
+            p.turn("body", 16 * take - 26 * lean + 10 * yank, 16 * take - 46 * yank + strain, 0).turn("head", -8 * take, -16 * take + 40 * yank, 0);
+            p.turn("armL", -78 * take - 40 * yank, -10 * take - 40 * yank, -8 * take).turn("foreL", 14 * take - 58 * yank - 16 * lean, 0, 0).turn("armR", 14 * take - 20 * yank, 0, 22 * take);
+            p.turn("legL", -30 * lean - 10 * yank, 0, 0).turn("shinL", 10 * lean, 0, 0).turn("legR", 24 * lean - 16 * yank, 0, 0).turn("shinR", 12 * lean, 0, 0).turn("apron", 10 * lean, 0, 0);
+         }
          case Turner.DROP -> {
             float up = hold(t, 0, 12, 20, 25), away = hold(t, 21, 26, 34, 46);
             p.hide("iron");
@@ -606,6 +731,26 @@ final class Floor02Art extends FloorArt {
             p.turn("body", 6 * go, -50 * back + 58 * go, 0).turn("dress", 0, 20 * back - 30 * go, 0).turn("head", 0, 46 * back - 34 * go, 0);
             p.turn("armR", -58 * back - 72 * go, -36 * back + 40 * go, 40 * back).turn("foreR", 10 * back + 16 * go, 0, 0).turn("lamp", -34 * back + 72 * go, 0, 0).size("light", big, big, big);
             p.turn("armL", -26 * back, 0, -24 * go).turn("wingL", 0, -12 * go, 0).turn("wingR", 0, 12 * back, 0);
+         }
+         case Sister.OIL -> {
+            // the lamp goes round once, low to high, and lets its oil fly
+            float dip = hold(t, 0, 7, 9, 14), high = hold(t, 8, 16, 18, 21), cast = hold(t, 17, 21, 24, 38), big = 1 + 0.3F * dip + 0.8F * high;
+            p.turn("body", 10 * dip - 14 * high + 18 * cast, -18 * dip - 24 * high + 26 * cast, 0).turn("dress", -8 * dip + 8 * high - 12 * cast, 0, 0).turn("head", 6 * dip - 8 * high, 16 * dip + 20 * high - 20 * cast, 0);
+            p.turn("armR", 26 * dip - 128 * high - 74 * cast, -10 * high, 14 * high).turn("foreR", 8 * dip + 26 * high + 12 * cast, 0, 0).turn("lamp", -20 * dip + 40 * high + 96 * cast, 0, 0).size("light", big, big, big);
+            p.turn("armL", -34 * high - 12 * cast, 0, -34 * high - 20 * cast).turn("wingL", 0, -10 * high + 12 * cast, 0).turn("wingR", 0, 10 * high - 12 * cast, 0);
+            if (t > 21 && t < 34) {
+               // hardly any left in it
+               p.size("light", 0.55F, 0.55F, 0.55F);
+            }
+         }
+         case Sister.SWAP -> {
+            // she goes flat and dark, and is whole again where the shadow stood
+            float thin = hold(t, 3, 14, 17, 23), open = hold(t, 16, 20, 21, 26);
+            p.size("body", 1 - 0.88F * thin, 1 + 0.1F * thin, 1 - 0.3F * thin).turn("body", 0, 60 * thin, 0);
+            p.turn("wingL", 0, 46 * thin - 22 * open, 0).turn("wingR", 0, -46 * thin + 22 * open, 0).turn("head", 16 * thin - 10 * open, 0, 0).turn("armL", -20 * thin, 0, 14 * thin).turn("armR", 10 * thin - 34 * open, 0, -10 * thin);
+            if (t > 6 && t < 18) {
+               p.mode("light", 1);
+            }
          }
          case Sister.SHADOW -> {
             // the lamp low behind, one hand before it with its fingers wide

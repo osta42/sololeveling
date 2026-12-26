@@ -46,7 +46,7 @@ public final class Floor02 extends FloorPlan {
 
    @Override
    public List<String> shapes() {
-      return List.of("hall", "bedridden", "snuffer", "turner", "sister", "front", "great", "board", "arc", "line", "ring", "lane", "hatch", "hush", "cone", "wreck", "bedfall");
+      return List.of("hall", "bedridden", "snuffer", "turner", "sister", "front", "great", "board", "arc", "line", "ring", "lane", "hatch", "hush", "cone", "wreck", "bedfall", "low", "bundle", "oil", "cot", "shade");
    }
 
    @Override
@@ -69,16 +69,20 @@ public final class Floor02 extends FloorPlan {
       all.add(new View("sit-up", 0, 0.5, 50, 180, 2, 24, "bedridden", FloorMob.WAKE));
       all.add(new View("grab", 0, 0.5, 58, 180, 12, 13, "bedridden", Floor02Mobs.Bedridden.GRAB));
       all.add(new View("tangled", 0, 0.5, 58, 180, 12, 14, "bedridden", Floor02Mobs.Bedridden.TANGLED));
+      all.add(new View("crawl", 0, 0.5, 58, 180, 12, 20, "bedridden", Floor02Mobs.Bedridden.CRAWL));
       all.add(new View("station", 0, 0.5, 40, 180, -2, 80, null, -1));
       all.add(new View("crossing-arm", 5, 0.5, 34, 250, -8));
       all.add(new View("thrust", 9, 0.5, 40, 180, 0, 13, "snuffer", Floor02Mobs.Snuffer.THRUST));
       all.add(new View("hook", 9, 0.5, 40, 180, 0, 16, "snuffer", Floor02Mobs.Snuffer.HOOK));
       all.add(new View("snuff", 9, 0.5, 40, 180, 4, 22, "snuffer", Floor02Mobs.Snuffer.SNUFF));
       all.add(new View("douse", 0, 0.5, 62, 180, -14, 22, "snuffer", Floor02Mobs.Snuffer.DOUSE));
+      all.add(new View("low-sweep", 9, 0.5, 40, 180, 6, 23, "snuffer", Floor02Mobs.Snuffer.LOW));
       all.add(new View("charge", 1.5, 0.5, 18, 180, 4, 22, "turner", Floor02Mobs.Turner.CHARGE));
       all.add(new View("sweep", 0, 0.5, 18, 180, 0, 18, "turner", Floor02Mobs.Turner.SWEEP));
       all.add(new View("turn-over", 0, 0.5, 18, 180, 2, 20, "turner", Floor02Mobs.Turner.TURN));
       all.add(new View("bed-drop", 0, 0.5, 18, 180, -4, 24, "turner", Floor02Mobs.Turner.DROP));
+      all.add(new View("hurl", 0, 0.5, 18, 180, -4, 22, "turner", Floor02Mobs.Turner.HURL));
+      all.add(new View("shove", 0, 0.5, 18, 180, 2, 26, "turner", Floor02Mobs.Turner.SHOVE));
       all.add(new View("wash", 0, -1.5, -23, 180, -2, 80, null, -1));
       all.add(new View("wash-side", -16, -1.5, -38, 330, 4));
       all.add(new View("missing-bed", 2, 0.5, -73, 90, 4));
@@ -87,6 +91,8 @@ public final class Floor02 extends FloorPlan {
       all.add(new View("long-shadow", 0, 0.5, -48, 180, 0, 22, "sister", Floor02Mobs.Sister.SHADOW));
       all.add(new View("hush", 0, 0.5, -48, 180, 4, 34, "sister", Floor02Mobs.Sister.HUSH));
       all.add(new View("rounds", 0, 0.5, -48, 180, 0, 40, "sister", Floor02Mobs.Sister.ROUND));
+      all.add(new View("oil", 0, 0.5, -48, 180, 4, 34, "sister", Floor02Mobs.Sister.OIL));
+      all.add(new View("swap", 0, 0.5, -48, 180, 0, 14, "sister", Floor02Mobs.Sister.SWAP));
       all.add(new View("above", 0, 14, 10, 180, 24));
       // the moment begins when someone who only looks stands in bay 8
       all.add(new View("moment-0", 0, 0.5, 2, 180, -4, 30, null, -1));
