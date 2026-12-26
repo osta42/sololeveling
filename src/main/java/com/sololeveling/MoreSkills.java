@@ -140,16 +140,6 @@ public final class MoreSkills {
 
    public static final double LANCE_RANGE = 20.0;
 
-   /** The Mage's own blow: mostly the staff's (owner, 2026-12-24: "make the mage skills count staff power", "they just do tons of damage"). */
-   public static float lanceDamage(int intelligence, int level, float staff) {
-      return 4.5F + 1.2F * intelligence + 0.9F * level + 5.4F * staff;
-   }
-
-   /** Rimebind holds more than it hurts: a smaller share of the staff. */
-   public static float rimeDamage(int intelligence, float staff) {
-      return 2.0F + 0.5F * intelligence + 2.6F * staff;
-   }
-
    public static double rimeRadius(int level) {
       return 5.0 + 0.2 * level;
    }
@@ -405,6 +395,22 @@ public final class MoreSkills {
       }
    }
 
+   /** The same in a colour of its own, for what is no skill (an element mark set off). */
+   static void settle(ServerPlayer player, LivingEntity target, float amount, int colour) {
+      settled = amount;
+      settledOn = target;
+      Mastery.skillDamage = true;
+      Feedback.skillColour = colour & 0xFFFFFF;
+      try {
+         target.hurt(player.damageSources().playerAttack(player), amount);
+      } finally {
+         settled = -1.0F;
+         settledOn = null;
+         Mastery.skillDamage = false;
+         Feedback.skillColour = 0;
+      }
+   }
+
    @SubscribeEvent(priority = EventPriority.LOWEST)
    public static void onSettled(LivingIncomingDamageEvent event) {
       if (settled >= 0.0F && event.getEntity() == settledOn) {
@@ -440,6 +446,9 @@ public final class MoreSkills {
          case ECHO_EDGE -> echoCast(player, level);
          case UNDYING_EMBER -> emberCast(player, level);
          case CINDERFALL -> cinderfall(player, level);
+         case OVERCHANNEL -> Mage.overchannel(player, level);
+         case EMBER_FIELD -> Mage.emberField(player, level);
+         case LAST_WORD -> Mage.lastWord(player, level);
          default -> false;
       };
    }
@@ -753,12 +762,12 @@ public final class MoreSkills {
       Vec3 eye = player.getEyePosition();
       Vec3 look = player.getLookAngle();
       Vec3 end = eye.add(look.scale(clearAhead(player, eye, look, LANCE_RANGE)));
-      float damage = lanceDamage(intelligence(player), level, StaffPower.of(player));
+      float damage = MageNumbers.lance(intelligence(player), level, StaffPower.of(player));
+      Spells.Cast cast = new Spells.Cast(player.level().getGameTime());
       int hit = 0;
       for (LivingEntity target : foes(player, new AABB(eye, end).inflate(1.5))) {
          if (toSegment(middle(target), eye, end) <= 0.8 + target.getBbWidth() * 0.5 && player.hasLineOfSight(target)) {
-            target.invulnerableTime = 0;
-            Skills.hurt(player, target, damage, Skill.ARCANE_LANCE);
+            Mage.lance(player, target, damage, cast);
             hit++;
          }
       }
@@ -787,7 +796,8 @@ public final class MoreSkills {
       ServerLevel world = world(player);
       double radius = rimeRadius(level);
       int ticks = rimeTicks(level);
-      float damage = rimeDamage(intelligence(player), StaffPower.of(player));
+      float damage = MageNumbers.rime(intelligence(player), level, StaffPower.of(player));
+      Spells.Cast cast = new Spells.Cast(player.level().getGameTime());
       for (LivingEntity target : foes(player, player.getBoundingBox().inflate(radius, 2.0, radius))) {
          if (target.distanceTo(player) > radius) {
             continue;
@@ -796,8 +806,7 @@ public final class MoreSkills {
          target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, hold, boss(target) ? 2 : 6), player);
          target.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, hold, 1), player);
          target.setTicksFrozen(Math.max(target.getTicksFrozen(), target.getTicksRequiredToFreeze() + 2 * hold));
-         target.invulnerableTime = 0;
-         Skills.hurt(player, target, damage, Skill.RIMEBIND);
+         Mage.rime(player, target, damage, cast);
          world.sendParticles(ParticleTypes.SNOWFLAKE, target.getX(), target.getY() + target.getBbHeight() * 0.5, target.getZ(), 12, 0.3, 0.4, 0.3, 0.02);
          Fx.shards(world, target.getX(), target.getY() + target.getBbHeight() * 0.5, target.getZ(), 10, 0.3, 0.1, Skill.RIMEBIND.color);
       }

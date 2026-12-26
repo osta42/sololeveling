@@ -66,6 +66,8 @@ public class SoloLeveling {
       NeoForge.EVENT_BUS.register(Mastery.class);
       NeoForge.EVENT_BUS.register(Skills.class);
       NeoForge.EVENT_BUS.register(MoreSkills.class);
+      NeoForge.EVENT_BUS.register(Mage.class);
+      NeoForge.EVENT_BUS.register(Spells.class);
       NeoForge.EVENT_BUS.register(Passives.class);
       NeoForge.EVENT_BUS.register(ModItems.class);
       NeoForge.EVENT_BUS.register(Quests.class);
@@ -123,6 +125,7 @@ public class SoloLeveling {
       NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.event.AddReloadListenerEvent.class, Families::onReload);
       NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.event.AddReloadListenerEvent.class, RaidRegistry::onReload);
       NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.event.AddReloadListenerEvent.class, BossCombat::onReload);
+      NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.event.AddReloadListenerEvent.class, Spells::onReload);
       if (Boolean.getBoolean("sololeveling.selftest")) {
          NeoForge.EVENT_BUS.register(new SelfTest());
          modBus.addListener(net.neoforged.neoforge.event.RegisterGameTestsEvent.class, event -> {

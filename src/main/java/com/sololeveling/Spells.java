@@ -11,19 +11,24 @@ import java.util.UUID;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimplePreparableReloadListener;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.OwnableEntity;
+import net.minecraft.world.entity.player.Player;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.AddReloadListenerEvent;
+import net.neoforged.neoforge.event.OnDatapackSyncEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
 import org.slf4j.Logger;
 
 /**
@@ -61,15 +66,15 @@ public final class Spells {
 
       /** Whether it leaves a mark and sets others off. */
       boolean marks() {
-         return this == ARCANE || this == FIRE || this == FROST;
+         return this == ARCANE || this == FIRE || this == FROST || this == LIGHTNING;
       }
    }
 
    /**
     * One spell. {@code cast} and {@code cooldown} are in seconds; {@code landed} is how many times the caster's power one
-    * whole cast does to one target; {@code hits} in how many blows.
+    * whole cast does to one target; {@code hits} in how many blows; {@code pays} whether it costs mana.
     */
-   public record Spell(String id, Element element, boolean active, boolean channel, float cast, float cooldown, float landed, int hits, int ticks) {
+   public record Spell(String id, Element element, boolean active, boolean channel, float cast, float cooldown, float landed, int hits, int ticks, boolean pays) {
       /** Cooldown, and the seconds of a held spell. */
       public float wait_() {
          return this.cooldown + (this.channel ? this.cast : 0.0F);
@@ -93,6 +98,14 @@ public final class Spells {
       public float factor() {
          return !this.active || this.landed <= 0.0F ? MageNumbers.FLOOR
             : Math.max(MageNumbers.FLOOR, this.aim() / (MageNumbers.BENCH * this.landed));
+      }
+
+      /** Its mana before the job's discount and Overchannel. */
+      public int mana() {
+         float wait = this.wait_();
+         return !this.pays ? 0 : Math.round(wait <= 0.0F ? MageNumbers.MANA_QUICK : wait < MageNumbers.SHORT_FROM
+            ? lerp(wait, 0.0F, MageNumbers.SHORT_FROM, MageNumbers.MANA_QUICK, MageNumbers.MANA_SHORT)
+            : lerp(wait, MageNumbers.SHORT_TO, MageNumbers.LONG_FROM, MageNumbers.MANA_SHORT, MageNumbers.MANA_LONG));
       }
 
       private static float lerp(float at, float from, float to, float low, float high) {
@@ -120,7 +133,12 @@ public final class Spells {
    /** A summoned caster's kind, and the spell that summons it. */
    private static Map<String, String> summoners = Map.of();
    private static final Map<UUID, Map<String, Cast>> CASTS = new HashMap<>();
+   /** When each hunter last cast anything. */
+   private static final Map<UUID, Long> LAST = new HashMap<>();
    private static Strike now;
+   /** What each spell costs, sent by the server: a client does not read the spells' files. */
+   private static Map<String, Integer> costs = Map.of();
+   private static long toldAt;
 
    private Spells() {
    }
@@ -131,6 +149,17 @@ public final class Spells {
 
    static Strike now() {
       return now;
+   }
+
+   /** While {@code blow} lands, {@link #now} is this spell and cast. */
+   static void during(Spell spell, Cast cast, Runnable blow) {
+      Strike outer = now;
+      now = new Strike(spell, cast);
+      try {
+         blow.run();
+      } finally {
+         now = outer;
+      }
    }
 
    /** What a Mage's spell that strikes now is multiplied by. */
@@ -152,6 +181,7 @@ public final class Spells {
       }
       long time = player.level().getGameTime();
       Map<String, Cast> mine = CASTS.computeIfAbsent(player.getUUID(), u -> new HashMap<>());
+      LAST.put(player.getUUID(), time);
       Cast last = mine.get(spell.id);
       if (last != null && spell.channel && time - last.at <= SAME_CAST) {
          last.at = time;
@@ -271,11 +301,160 @@ public final class Spells {
       blows = Math.max(1, blows);
       // a held spell's coefficient is a second's worth
       float landed = MageNumbers.LANDED.getOrDefault(id, once * blows * (channel ? seconds : 1.0F));
-      return new Spell(id, Element.of(GsonHelper.getAsString(file, "school", "")), active, channel, seconds, cooldown, landed, blows * ticks, ticks);
+      Element element = Element.of(GsonHelper.getAsString(file, "school", ""));
+      // every spell of magic, and any other that asked for a rune
+      boolean pays = active && (element != Element.OTHER || rune(GsonHelper.getAsString(child(child(file, "cost"), "item"), "id", "")));
+      return new Spell(id, element, active, channel, seconds, cooldown, landed, blows * ticks, ticks, pays);
+   }
+
+   // ---------------------------------------------------------------- mana
+
+   /** A rune stone: what the spell mods ask for a spell, and mana stands for here. Arrows and the like stay. */
+   public static boolean rune(String item) {
+      return item.contains("rune");
+   }
+
+   /** What a spell costs this hunter now. */
+   static int mana(PlayerData data, Spell spell) {
+      return cost(data, spell.mana());
+   }
+
+   private static int cost(PlayerData data, int base) {
+      return Math.round(base * Jobs.manaCostFactor(data)) * (Mage.overchannelled(data) ? MageNumbers.OVERCHANNEL_MANA : 1);
+   }
+
+   /** The same by its id, on either side; 0 for a spell that costs none. */
+   public static int mana(Player player, ResourceLocation id) {
+      Spell spell = player instanceof ServerPlayer ? get(id) : null;
+      return cost(Sys.data(player), player instanceof ServerPlayer ? spell == null ? 0 : spell.mana() : costs.getOrDefault(id.toString(), 0));
+   }
+
+   static Map<String, Integer> costTable() {
+      Map<String, Integer> all = new HashMap<>();
+      table.values().stream().filter(s -> s.mana() > 0).forEach(s -> all.put(s.id, s.mana()));
+      return all;
+   }
+
+   /** On the client: the server's list. */
+   static void costTable(Map<String, Integer> all) {
+      costs = Map.copyOf(all);
+   }
+
+   /**
+    * Whether a cast is refused for want of mana. Asked on both sides when it begins, and on the server again on every tick of
+    * a held spell, which pays as it goes: one that has run dry is let go of, as if the hunter had.
+    */
+   public static boolean refused(Player player, ResourceLocation id) {
+      int cost = player.getAbilities().instabuild || ending ? 0 : mana(player, id);
+      if (cost <= 0) {
+         return false;
+      }
+      PlayerData data = Sys.data(player);
+      if (!(player instanceof ServerPlayer hunter)) {
+         if (data.mana >= cost) {
+            return false;
+         }
+         long time = System.currentTimeMillis();
+         if (time - toldAt > 600L) {
+            toldAt = time;
+            Sys.overlay(player, Component.translatable("spell.solo_leveling.no_mana", Component.translatable(nameKey(id)), cost, (int)data.mana).withColor(0xFF8C9C));
+            player.playSound(SoundEvents.NOTE_BLOCK_BASS.value(), 0.6F, 0.6F);
+         }
+         return true;
+      }
+      long time = player.level().getGameTime();
+      Spell spell = get(id);
+      Cast last = CASTS.getOrDefault(player.getUUID(), Map.of()).get(spell.id);
+      if (spell.channel && last != null && time - last.at <= SAME_CAST) {
+         if (data.mana >= share(data, spell)) {
+            return false;
+         }
+         Sys.overlay(player, Component.translatable("spell.solo_leveling.dry").withColor(0xFF8C9C));
+         letGo(hunter, id);
+         return true;
+      }
+      // everything comes at once under Overchannel: not a dozen in one breath
+      return data.mana < cost || Mage.overchannelled(data) && !spell.channel && time - LAST.getOrDefault(player.getUUID(), -100L) < MageNumbers.OVERCHANNEL_GAP;
+   }
+
+   private static float share(PlayerData data, Spell spell) {
+      return spell.channel ? mana(data, spell) / (float)spell.ticks : mana(data, spell);
+   }
+
+   /** A spell has gone off (or a held one ticked): pay for it. */
+   public static void pay(ServerPlayer player, Holder<?> holder) {
+      Spell spell = holder.unwrapKey().map(key -> get(key.location())).orElse(null);
+      if (spell == null || player.getAbilities().instabuild) {
+         return;
+      }
+      PlayerData data = Sys.data(player);
+      float cost = share(data, spell);
+      if (cost > 0.0F) {
+         data.mana = Math.max(0.0F, data.mana - cost);
+         player.syncData(SoloLeveling.DATA);
+      }
+   }
+
+   public static String nameKey(ResourceLocation id) {
+      return "spell." + id.getNamespace() + "." + id.getPath() + ".name";
+   }
+
+   private static boolean ending;
+
+   /** Ends a held spell the way letting go of the key does, so that its cooldown begins. */
+   private static void letGo(ServerPlayer player, ResourceLocation id) {
+      ending = true;
+      try {
+         Object interactor = player.getClass().getMethod("getInteractor").invoke(player);
+         Object aimed = interactor.getClass().getMethod("latestSnapshot", ResourceLocation.class).invoke(interactor, id);
+         if (aimed == null) {
+            interactor.getClass().getMethod("requestClear").invoke(interactor);
+         } else {
+            interactor.getClass().getMethod("requestEnd", ResourceLocation.class, aimed.getClass()).invoke(interactor, id, aimed);
+         }
+      } catch (ReflectiveOperationException | LinkageError e) {
+         LOG.warn("Could not end the held spell {}", id, e);
+      } finally {
+         ending = false;
+      }
+   }
+
+   private static Object none;
+
+   /** Spell Engine's "no cast", which says nothing to the hunter: we have. */
+   public static Object noCast() {
+      if (none == null) {
+         try {
+            none = Class.forName("net.spell_engine.internals.casting.SpellCast$Attempt").getMethod("none").invoke(null);
+         } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("Spell Engine has no empty attempt", e);
+         }
+      }
+      return none;
+   }
+
+   // ---------------------------------------------------------------- posture
+
+   /** The part of a blow's posture this cast may still take from the target: a fifth of it in all, a tenth for a quick spell. */
+   static float posture(LivingEntity target, float amount) {
+      Strike strike = now;
+      boolean quick = strike.spell == null || strike.spell.quick();
+      float most = Combat.maxPosture(target) * (quick ? MageNumbers.POSTURE_QUICK : MageNumbers.POSTURE);
+      float before = strike.cast.posture.getOrDefault(target.getUUID(), 0.0F);
+      float now = Math.clamp(amount, 0.0F, Math.max(0.0F, most - before));
+      strike.cast.posture.put(target.getUUID(), before + now);
+      return now;
+   }
+
+   @SubscribeEvent
+   public static void onDatapack(OnDatapackSyncEvent event) {
+      Net.SpellCosts all = new Net.SpellCosts(costTable());
+      event.getRelevantPlayers().forEach(player -> PacketDistributor.sendToPlayer(player, all));
    }
 
    @SubscribeEvent
    public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
       CASTS.remove(event.getEntity().getUUID());
+      LAST.remove(event.getEntity().getUUID());
    }
 }

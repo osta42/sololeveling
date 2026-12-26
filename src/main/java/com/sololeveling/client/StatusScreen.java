@@ -376,7 +376,7 @@ public class StatusScreen extends Screen {
       int right = x + W - PAD;
       int cy = y + TOP;
       Mastery.Weapon[] weapons = Mastery.Weapon.values();
-      int pitch = 22;
+      int pitch = 19;
       for (int i = 0; i < weapons.length; i++) {
          Mastery.Weapon weapon = weapons[i];
          int ry = cy + i * pitch;
@@ -512,7 +512,7 @@ public class StatusScreen extends Screen {
       JOB,
       SKILL,
       /** Mistward: a passive skill with no slot (the Hollow Crown fog wall). */
-      MISTWARD
+      MISTWARD, SHELL
    }
 
    /** One line of the skills list. {@code job} is set on JOB lines. */
@@ -585,6 +585,9 @@ public class StatusScreen extends Screen {
                rows.add(SkillRow.skill(skill));
             }
          }
+         if (job == Jobs.Job.MAGE) {
+            rows.add(new SkillRow(RowKind.SHELL, null, job, null, 0, SKILL_ROW));
+         }
       }
       rows.add(new SkillRow(RowKind.HEADING, null, null, Component.translatable("gui.solo_leveling.skills.general"), Ui.CYAN, SKILL_HEADING));
       boolean mistward = false;
@@ -614,7 +617,7 @@ public class StatusScreen extends Screen {
    private static Component lockedLine(PlayerData data, Skills.Skill skill) {
       return switch (skill.source) {
          case GENERAL -> Component.translatable("gui.solo_leveling.skill.locked", skill.unlockLevel);
-         case JOB -> Jobs.of(data) == Jobs.Job.NONE
+         case JOB -> Jobs.of(data) == skill.job ? Component.translatable("gui.solo_leveling.skill.locked", skill.unlockLevel) : Jobs.of(data) == Jobs.Job.NONE
             ? Component.translatable("gui.solo_leveling.skill.locked.job.trial", Component.translatable(skill.job.key()), Jobs.JOB_LEVEL)
             : Component.translatable("gui.solo_leveling.skill.locked.job.other", Component.translatable(skill.job.key()));
          case BOSS -> Component.translatable(com.sololeveling.MoreSkills.scrollPool(true, false).contains(skill) ? "gui.solo_leveling.skill.sealed.raid"
@@ -644,7 +647,7 @@ public class StatusScreen extends Screen {
       for (SkillRow row : rows) {
          int top = rowY;
          rowY += row.height();
-         if (row.kind() == RowKind.SKILL || row.kind() == RowKind.MISTWARD) {
+         if (row.kind() == RowKind.SKILL || row.kind() == RowKind.MISTWARD || row.kind() == RowKind.SHELL) {
             index++;
          }
          if (rowY < listTop || top > listBottom) {
@@ -680,27 +683,32 @@ public class StatusScreen extends Screen {
                }
                continue;
             }
-            case MISTWARD -> {
+            case MISTWARD, SHELL -> {
                int sy = top + 1;
-               boolean earned = com.sololeveling.Mistward.earned(data);
+               // the two that are always on: Mistward, and the Mage's Mana Shell
+               boolean shell = row.kind() == RowKind.SHELL;
+               boolean earned = shell ? com.sololeveling.Mage.shell(data) : com.sololeveling.Mistward.earned(data);
+               int tint = shell ? 0xFF000000 | com.sololeveling.Mage.SHELL_COLOR : MISTWARD_COLOR;
+               String own = shell ? "skill.solo_leveling.mana_shell" : "skill.solo_leveling.mistward";
                boolean rowHover = this.forcedHover == index || mouseInList && this.over(x + PAD - 3, sy - 1, edge + 3, sy + SKILL_ROW - 3);
                if (rowHover) {
                   g.fill(x + PAD - 3, sy - 2, edge + 3, sy + SKILL_ROW - 3, 0x204FD8FF);
-                  hover = Component.translatable("skill.solo_leveling.mistward.desc");
-                  hoverColor = MISTWARD_COLOR;
+                  hover = Component.translatable(own + ".desc");
+                  hoverColor = tint;
                }
-               this.skillIcon(g, x + PAD, sy, earned ? Icons.MISTWARD : Icons.LOCK, MISTWARD_COLOR, earned);
+               this.skillIcon(g, x + PAD, sy, earned ? shell ? Icons.MANA_SHELL : Icons.MISTWARD : Icons.LOCK, tint, earned);
                int tx = x + PAD + 26;
-               Ui.text(g, this.font, Component.translatable("skill.solo_leveling.mistward"), tx, sy + 1, earned ? Ui.TEXT : Ui.DIM);
-               Ui.text(g, this.font, earned ? Component.translatable("gui.solo_leveling.skill.mistward")
-                  : Component.translatable("gui.solo_leveling.skill.locked", com.sololeveling.Mistward.LEVEL), tx, sy + 11, earned ? Ui.DIM : Ui.FAINT);
+               Ui.text(g, this.font, Component.translatable(own), tx, sy + 1, earned ? Ui.TEXT : Ui.DIM);
+               Ui.text(g, this.font, earned ? Component.translatable(shell ? "gui.solo_leveling.skill.mana_shell" : "gui.solo_leveling.skill.mistward")
+                  : shell && Jobs.of(data) != Jobs.Job.MAGE ? Component.translatable("gui.solo_leveling.skill.locked.job.other", Component.translatable(Jobs.Job.MAGE.key()))
+                  : Component.translatable("gui.solo_leveling.skill.locked", shell ? com.sololeveling.MageNumbers.SHELL_LEVEL : com.sololeveling.Mistward.LEVEL), tx, sy + 11, earned ? Ui.DIM : Ui.FAINT);
                // in place of slot chips: it is always on
                Component passive = Component.translatable("gui.solo_leveling.skill.passive");
                int pw = this.font.width(passive) + 12;
                int px = edge - pw;
-               g.fill(px, sy + 5, px + pw, sy + 16, Ui.alpha(MISTWARD_COLOR, earned ? 0x30 : 0x10));
-               g.renderOutline(px, sy + 5, pw, 11, earned ? Ui.alpha(MISTWARD_COLOR, 0xC0) : 0xFF2A4258);
-               Ui.textCentered(g, this.font, passive, px + pw / 2 + 1, sy + 7, earned ? MISTWARD_COLOR : 0xFF3A566E);
+               g.fill(px, sy + 5, px + pw, sy + 16, Ui.alpha(tint, earned ? 0x30 : 0x10));
+               g.renderOutline(px, sy + 5, pw, 11, earned ? Ui.alpha(tint, 0xC0) : 0xFF2A4258);
+               Ui.textCentered(g, this.font, passive, px + pw / 2 + 1, sy + 7, earned ? tint : 0xFF3A566E);
                continue;
             }
             case SKILL -> {
@@ -727,11 +735,11 @@ public class StatusScreen extends Screen {
          Ui.text(g, this.font, Component.translatable("hud.solo_leveling.level", level), tx + this.font.width(name) + 6, sy + 1, maxed ? Ui.GOLD : Ui.CYAN);
          Component second;
          if (maxed) {
-            second = Component.translatable(healthPaid(skill) ? "gui.solo_leveling.skill.cost.health" : "gui.solo_leveling.skill.cost", Skills.manaCost(data, skill), trim(skill.cooldown / 20.0));
+            second = Component.translatable(paidIn("cost", skill), Skills.manaCost(data, skill), trim(skill.cooldown / 20.0));
          } else if (level >= Skills.USE_CAP) {
             second = Component.translatable("gui.solo_leveling.skill.needs_rune");
          } else {
-            second = Component.translatable(healthPaid(skill) ? "gui.solo_leveling.skill.uses.health" : "gui.solo_leveling.skill.uses", Skills.manaCost(data, skill), trim(skill.cooldown / 20.0), Skills.uses(data, skill),
+            second = Component.translatable(paidIn("uses", skill), Skills.manaCost(data, skill), trim(skill.cooldown / 20.0), Skills.uses(data, skill),
                Skills.usesFor(level));
          }
          Ui.text(g, this.font, second, tx, sy + 11, Ui.DIM);
@@ -1388,8 +1396,8 @@ public class StatusScreen extends Screen {
       return super.keyPressed(key, scan, mods);
    }
 
-   /** Blood Oath is paid in health, not mana: its row says so instead of "0 MP". */
-   private static boolean healthPaid(Skills.Skill skill) {
-      return skill == Skills.Skill.BLOOD_OATH;
+   /** Blood Oath is paid in health and Last Word in all the mana there is: their rows say so instead of "0 MP". */
+   private static String paidIn(String line, Skills.Skill skill) {
+      return "gui.solo_leveling.skill." + line + (skill == Skills.Skill.BLOOD_OATH ? ".health" : skill == Skills.Skill.LAST_WORD ? ".all" : "");
    }
 }

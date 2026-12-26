@@ -262,7 +262,7 @@ public final class Jobs {
    public static final float OFF_STYLE = 0.4F;
    /** The spell mods' damage for anyone: a cast takes time and a rune stone, a swing neither. */
    public static final float SPELL = 2.0F;
-   /** On top of that for a Mage. */
+   /** On top of that for a Mage, at least: how much more is each spell's own, see {@link Spells.Spell#factor}. */
    public static final float MAGE_SPELL = 1.75F;
    /** A Skyforged bow with Power X and 100 Perception does 1,000 to 2,000 a full draw on a creature of the hunter's level (owner, 2026-12-26). */
    public static final float RANGER_BOW = 3.0F;
@@ -299,6 +299,9 @@ public final class Jobs {
          return Style.MAGIC;
       }
       Mastery.Weapon main = Mastery.of(player.getMainHandItem());
+      if (main == Mastery.Weapon.STAFF) {
+         main = null;
+      }
       if (bow(main) || source.is(DamageTypeTags.IS_PROJECTILE) && (main == null || bow(Mastery.of(player.getOffhandItem())))) {
          return Style.BOW;
       }
@@ -355,12 +358,14 @@ public final class Jobs {
          boolean spell = source.is(SPELLS);
          float factor = styleFactor(job, style, spell && source.is(HEALING));
          if (spell) {
-            factor *= SPELL * (job == Job.MAGE ? MAGE_SPELL : 1.0F);
+            factor *= SPELL * (job == Job.MAGE ? Spells.mageFactor() * (Mage.overchannelled(data) ? MageNumbers.OVERCHANNEL_DAMAGE : 1.0F) : 1.0F);
          } else if (style == Style.MAGIC) {
             // a Silent Gear staff knows nothing of Intelligence
-            factor *= StaffPower.factor(job, data.rank(Stat.INTELLIGENCE));
+            factor *= StaffPower.factor(job, data.rank(Stat.INTELLIGENCE)) * (job == Job.MAGE ? MageNumbers.STAFF_BOLT : 1.0F);
          }
          event.setAmount(event.getAmount() * factor);
+      } else if (Mage.overchannels(Skills.striking) && Mage.overchannelled(data)) {
+         event.setAmount(event.getAmount() * MageNumbers.OVERCHANNEL_DAMAGE);
       }
       if (job == Job.BERSERKER && source.getDirectEntity() == player) {
          float missing = 1.0F - Math.clamp(player.getHealth() / player.getMaxHealth(), 0.0F, 1.0F);

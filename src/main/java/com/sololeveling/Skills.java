@@ -116,7 +116,15 @@ public final class Skills {
       /** Spire guardians: a ward against the next blow that would kill. */
       UNDYING_EMBER(Source.BOSS, 60, 3600, 0xFFFF7A3A),
       /** Spire guardians: a burning star falls on the point in sight. */
-      CINDERFALL(Source.BOSS, 55, 500, 0xFFFF5A2A);
+      CINDERFALL(Source.BOSS, 55, 500, 0xFFFF5A2A),
+
+      // ---- the Mage's later skills (2026-12-26). Skills are saved by their place in this list, so new ones stand at its end
+      /** Mage: for a while spells come at once, half as strong again, at twice the mana. */
+      OVERCHANNEL(Jobs.Job.MAGE, 55, 40, 1200, 0xFFD08CFF),
+      /** Mage: the ground burns, and sets off the marks of what stands on it. */
+      EMBER_FIELD(Jobs.Job.MAGE, 70, 70, 600, 0xFFFF8A3C),
+      /** Mage: all the mana there is, on one creature. */
+      LAST_WORD(Jobs.Job.MAGE, 100, 0, 2400, 0xFFFFF4D8);
 
       public final int unlockLevel;
       public final int mana;
@@ -132,6 +140,10 @@ public final class Skills {
 
       Skill(Jobs.Job job, int mana, int cooldown, int color) {
          this(Source.JOB, job, Jobs.JOB_LEVEL, mana, cooldown, color);
+      }
+
+      Skill(Jobs.Job job, int unlockLevel, int mana, int cooldown, int color) {
+         this(Source.JOB, job, unlockLevel, mana, cooldown, color);
       }
 
       Skill(Source source, int mana, int cooldown, int color) {
@@ -203,7 +215,8 @@ public final class Skills {
    public static boolean unlocked(PlayerData data, Skill skill) {
       return switch (skill.source) {
          case GENERAL -> data.level >= skill.unlockLevel;
-         case JOB -> Jobs.of(data) == skill.job;
+         // those that come with the job stay with it whatever an operator makes of the level
+         case JOB -> Jobs.of(data) == skill.job && (skill.unlockLevel <= Jobs.JOB_LEVEL || data.level >= skill.unlockLevel);
          case BOSS -> learned(data, skill);
       };
    }
@@ -254,7 +267,12 @@ public final class Skills {
    }
 
    public static int manaCost(PlayerData data, Skill skill) {
-      return Math.round(skill.mana * Jobs.manaCostFactor(data));
+      return Math.round(skill.mana * Jobs.manaCostFactor(data)) * (Mage.overchannels(skill) && Mage.overchannelled(data) ? MageNumbers.OVERCHANNEL_MANA : 1);
+   }
+
+   /** Whether the mana is there; Last Word asks for a share of all of it. */
+   public static boolean affords(PlayerData data, Skill skill) {
+      return data.mana >= manaCost(data, skill) && (skill != Skill.LAST_WORD || Mage.canSpeak(data));
    }
 
    /** Puts every unlocked skill that has no slot into a free one. Called when levels are gained and at login. */
@@ -386,13 +404,19 @@ public final class Skills {
       player.level().playSound(null, player.getX(), player.getY(), player.getZ(), sound, SoundSource.PLAYERS, volume, pitch);
    }
 
+   /** The skill whose blow lands right now, or null. */
+   static Skill striking;
+
    /** Skill damage: credited to the player, but it neither trains a weapon nor builds a combo. */
    static void hurt(ServerPlayer player, LivingEntity target, float amount, Skill skill) {
+      Skill outer = striking;
+      striking = skill;
       Mastery.skillDamage = true;
       Feedback.skillColour = skill.color & 0xFFFFFF;
       try {
          target.hurt(player.damageSources().playerAttack(player), amount);
       } finally {
+         striking = outer;
          Mastery.skillDamage = false;
          Feedback.skillColour = 0;
       }

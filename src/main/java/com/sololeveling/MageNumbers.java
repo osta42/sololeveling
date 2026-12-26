@@ -71,10 +71,15 @@ public final class MageNumbers {
       return 20.0F + 3.0F * intelligence + 10.0F * level + 63.7F * staff;
    }
 
+   /** Mana, before the Mage's 20% discount: 40 for a quick spell, 100 for one of 8 to 10 seconds, 150 for one of 20 and more. */
+   public static final float MANA_QUICK = 50.0F, MANA_SHORT = 125.0F, MANA_LONG = 187.5F;
+
    public static final double EMBER_RANGE = 24.0;
    public static final double EMBER_RADIUS = 4.5;
    public static final int EMBER_TICKS = 160, EMBER_EVERY = 10;
    public static final double WORD_RANGE = 28.0;
+   /** From the word to the blow, in ticks. */
+   public static final int WORD_DELAY = 14;
    /** Last Word needs at least this share of full mana. */
    public static final float WORD_LEAST = 0.1F;
 
@@ -85,6 +90,8 @@ public final class MageNumbers {
 
    public static final float OVERCHANNEL_DAMAGE = 1.5F;
    public static final int OVERCHANNEL_MANA = 2;
+   /** The least time between two instant spells, in ticks. */
+   public static final int OVERCHANNEL_GAP = 8;
    /** A held beam cannot be instant: it runs this much faster and does the same in all. */
    public static final float OVERCHANNEL_HASTE = 2.0F;
 
@@ -106,6 +113,14 @@ public final class MageNumbers {
    public static final float SPREAD_SHARE = 0.25F;
    public static final double SPREAD_RADIUS = 7.0;
    public static final int SPREAD_MOST = 6;
+   /** Lightning and frost: this share on the target and on each of so many others the charge runs on to. */
+   public static final float CONDUCT_SHARE = 0.4F;
+   public static final int CONDUCT_LEAPS = 3;
+   public static final double CONDUCT_RADIUS = 6.0;
+   /** Lightning and fire: this share, and the target is thrown. */
+   public static final float OVERLOAD_SHARE = 0.6F;
+   /** Lightning and arcane: this share, and this much of the spell's mana back. */
+   public static final float SIPHON_SHARE = 0.25F, SIPHON_MANA = 0.5F;
    /** A spell of many hits sets a mark off with one of them, which counts as this many at most. */
    public static final int MARK_HITS = 5;
    /** Ember Field sets a creature's mark off this often at most, in ticks. */

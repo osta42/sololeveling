@@ -935,9 +935,9 @@ public final class SelfTest {
       boolean jobsHaveSkills = true;
       for (Jobs.Job job : Jobs.Job.values()) {
          long count = java.util.Arrays.stream(all).filter(s -> s.source == Skills.Source.JOB && s.job == job).count();
-         jobsHaveSkills &= job == Jobs.Job.NONE ? count == 0 : count >= 2 && count <= 3;
+         jobsHaveSkills &= job == Jobs.Job.NONE ? count == 0 : count >= 2 && count <= (job == Jobs.Job.MAGE ? 5 : 3);
       }
-      this.check("every job has two or three skills of its own", jobsHaveSkills);
+      this.check("every job has two or three skills of its own, the Mage five", jobsHaveSkills);
       this.check("four boss skills", java.util.Arrays.stream(all).filter(s -> s.source == Skills.Source.BOSS).count() == 4);
       Sys.setLevel(player, 39);
       this.check("level 39: no Riftstep", !Skills.unlocked(data, Skills.Skill.RIFTSTEP) && !Skills.cast(player, Skills.Skill.RIFTSTEP));
@@ -1101,8 +1101,8 @@ public final class SelfTest {
       Jobs.onHit(caught);
       this.check("a blow up close hurts a Mage more (" + caught.getAmount() + ")", Math.abs(caught.getAmount() - 12.5F) < 1.0E-3);
       player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, inHand);
-      this.check("a staff's power adds to the Mage's skills", Math.abs(MoreSkills.lanceDamage(100, 10, 100.0F) - MoreSkills.lanceDamage(100, 10, 0.0F) - 540.0F) < 1.0E-3
-         && Math.abs(MoreSkills.rimeDamage(100, 100.0F) - MoreSkills.rimeDamage(100, 0.0F) - 260.0F) < 1.0E-3);
+      this.check("a staff's power adds to the Mage's skills", Math.abs(MageNumbers.lance(100, 10, 100.0F) - MageNumbers.lance(100, 10, 0.0F) - 3360.0F) < 1.0E-3
+         && Math.abs(MageNumbers.rime(100, 10, 100.0F) - MageNumbers.rime(100, 10, 0.0F) - 2130.0F) < 1.0E-3);
       this.check("Intelligence and the job raise a staff's power (" + StaffPower.factor(Jobs.Job.MAGE, 100) + ")",
          Math.abs(StaffPower.factor(Jobs.Job.MAGE, 100) - 6.6F) < 1.0E-3 && StaffPower.factor(Jobs.Job.NONE, 0) == 1.0F);
       this.check("Arcane Lance goes through every creature on its line", MoreSkills.lance(player, 1, false) == 2);

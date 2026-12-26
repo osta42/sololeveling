@@ -50,6 +50,10 @@ public final class Feedback {
          } else if (Mastery.skillDamage) {
             kind = Net.Hit.SKILL;
             colour = skillColour == 0 ? 0x4FD8FF : skillColour;
+         } else if (Spells.now() != null && Spells.now().spell() != null) {
+            // a spell's number is in its element's colour
+            kind = Net.Hit.SKILL;
+            colour = Spells.now().spell().element().color;
          } else if (event.getSource().getDirectEntity() == player && CRITS.getOrDefault(player.getUUID(), -1L) == player.level().getGameTime()) {
             kind = Net.Hit.CRIT;
          } else {

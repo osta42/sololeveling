@@ -16,6 +16,11 @@
     "RecipeUnlockedTriggerMixin",
     "SimpleCriterionTriggerMixin",
     "SmithingTransformRecipeMixin",
+    "SpellAmmoMixin",
+    "SpellCastingMixin",
+    "SpellExecutionMixin",
+    "SpellImpactsMixin",
+    "SpellParametersMixin",
     "TagLoaderMixin"
   ],
   "client": [
@@ -29,6 +34,7 @@
     "OptionsMixin",
     "SaintBarMixin",
     "SlotHighlightMixin",
+    "SpellTooltipMixin",
     "SpriteContentsMixin",
     "TextureImageMixin",
     "ToastInstanceMixin"
