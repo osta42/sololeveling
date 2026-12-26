@@ -940,13 +940,13 @@ public final class SealedGates {
       return mob;
    }
 
-   /** A creature whose spot is taken by a stall or a branch begins in the nearest free air, three blocks away at most. */
+   /** A creature whose spot is taken by a stall or a branch begins in the nearest free air, three blocks away at most; one that flies, six. */
    private static void clear(ServerLevel level, Mob mob) {
       if (mob.noPhysics || level.noBlockCollision(mob, mob.getBoundingBox().deflate(0.05))) {
          return;
       }
-      for (int r = 1; r <= 3; r++) {
-         for (int up = 0; up <= 1; up++) {
+      for (int r = 1; r <= (mob.isNoGravity() ? 6 : 3); r++) {
+         for (int up = 0; up <= (mob.isNoGravity() ? 5 : 1); up++) {
             for (int k = 0; k < 8; k++) {
                double x = Math.round(Math.cos(k * Math.PI / 4.0) * r), z = Math.round(Math.sin(k * Math.PI / 4.0) * r);
                var box = mob.getBoundingBox().move(x, up, z);
