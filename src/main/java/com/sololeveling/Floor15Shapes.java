@@ -698,11 +698,13 @@ final class Floor15Shapes {
       s.box(-.14, .07, 1.3, .14, .082, 2.0, SHADE);
       s.box(-.24, .076, 1.9, .24, .088, 2.4, SHADE);
       s.bone(p + "round", "root", v(0, 0, 0));
-      s.ring(v(0, .1, 0), UP, 6, .22, .06, 40, DANGER, 0);
-      s.ring(v(0, .09, 0), UP, 4.4, .1, .05, 32, DANGER, .25);
+      double r = Floor15Mother.STOOP_RING;
+      s.ring(v(0, .1, 0), UP, r, .22, .06, 46, DANGER, 0);
+      // inside this one it is the whole blow
+      s.ring(v(0, .09, 0), UP, r * .5, .1, .05, 32, DANGER, .25);
       for (int i = 0; i < 12; i++) {
          double a = Math.PI * i / 6;
-         s.bar(v(Math.cos(a) * 5, .08, Math.sin(a) * 5), v(Math.cos(a) * 5.9, .08, Math.sin(a) * 5.9), UP, .05, .3, DANGER);
+         s.bar(v(Math.cos(a) * (r - 1.2), .08, Math.sin(a) * (r - 1.2)), v(Math.cos(a) * (r - .1), .08, Math.sin(a) * (r - .1)), UP, .05, .3, DANGER);
       }
    }
 

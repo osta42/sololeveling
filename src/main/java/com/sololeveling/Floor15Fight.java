@@ -154,8 +154,9 @@ final class Floor15Fight {
       }
       this.eyas(1, -20, 42, -90, 7);
       this.eyas(1, -17, 43.5, -60, 8);
+      // three together, since three pull a hunter down
+      this.eyas(1, -22, 44.5, -110, 9);
       this.grown(2, Floor15.tapped.get(), -51, 8, 0, -55, 8, 90);
-      this.eyas(2, -50, 3, 0, 9);
       this.grown(3, Floor15.beater.get(), 0, -65, 90, 0, -71, 0);
       this.grown(3, Floor15.tapped.get(), 12, -67, 90, 14, -71, 0);
       this.grown(4, Floor15.tapped.get(), 51, -10, 0, 55, -10, -90);
@@ -303,7 +304,7 @@ final class Floor15Fight {
             } else if (this.hot[i] % 20 == 0 && this.mother != null && this.mother.isAlive()) {
                for (ServerPlayer player : s.hunters()) {
                   if (Math.hypot(player.getX() - this.bollards[i].getX(), player.getZ() - this.bollards[i].getZ()) < 3.0) {
-                     this.mother.burnt(player, 0.28F);
+                     this.mother.burnt(player, 0.15F);
                   }
                }
             }
