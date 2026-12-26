@@ -255,7 +255,7 @@ final class GateB6Place {
          double w = 19 - Math.abs(x);
          int high = (int)Math.round(3 + 4 * Math.sqrt(Math.max(0, 1 - x * x / 361.0)));
          for (int z = -51; z <= -49; z++) {
-            for (int y = Math.min(0, top(x, z)) - (w < 5 ? 3 : 0); y <= high - (z == -50 ? 0 : 1); y++) {
+            for (int y = Math.max(-6, Math.min(0, top(x, z)) - (w < 5 ? 3 : 0)); y <= high - (z == -50 ? 0 : 1); y++) {
                c.set(x, y, z, y >= high - 1 ? Blocks.DARK_OAK_PLANKS : Math.floorMod(x, 6) == 0 ? Blocks.CUT_COPPER : z == -49 && y == 2 ? Blocks.BLACK_TERRACOTTA : h(x, y, 19) > 0.5 ? Blocks.BROWN_TERRACOTTA : Blocks.BROWN_WOOL);
             }
          }

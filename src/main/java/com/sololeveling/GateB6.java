@@ -184,8 +184,8 @@ public final class GateB6 extends GatePlan {
 
    @Override
    public List<View> views() {
-      return List.of(new View("entry", 0, 5.1, 52, 180, -2), new View("crofts", -10, 0.1, 40, 150, 2), new View("orchard", 9, 0.1, 40, -150, 2), new View("gap", 13, 0.1, 14.5, 90, 0), new View("flank", 12, 0.1, 6, -130, 6),
-         new View("rim", 42.5, 2.1, -14, -100, 14), new View("sideway", 30, 0.1, 12, -90, 2), new View("pannier", 41, 0.1, 18, -145, 6), new View("girth", 0, 0.1, 2, 180, -4), new View("shoulders", 0, 0.1, -11, 180, -12),
+      return List.of(new View("entry", 0, 5.1, 52, 180, -2), new View("crofts", -14, 0.1, 31, 165, 2), new View("orchard", 16, 0.1, 29, -165, 2), new View("gap", 13, 0.1, 14.5, 90, 0), new View("flank", 12, 0.1, 6, -130, 6),
+         new View("rim", 42.5, 2.1, -14, -100, 14), new View("sideway", 30, 0.1, 12, -90, 2), new View("pannier", 41, 0.1, 18, -145, 6), new View("girth", 6, 0.1, 5, 162, -4), new View("shoulders", 0, 0.1, -11, 180, -12),
          new View("tree", 6, 0.1, -16, 135, -4), new View("nape", 7, 0.1, -36, 165, -30), new View("back", 0, 0.1, -40, 0, -4), new View("head", 14, 0.1, -36, 170, -18), new View("high", 34, 30, 34, 142, 30), new View("legs", 62, -8, 10, 110, 14),
          new View("roll", 0, 0.1, -16, 180, 2, 12, "burr", GateB6Crowd.Burr.ROLL), new View("stab", 0, 0.1, -16, 180, 0, 14, "gadfly", GateB6Crowd.Gadfly.STAB), new View("hobble", 0, 0.1, -16, 180, 0, 16, "hobbler", GateB6Crowd.Hobbler.HOBBLE),
          new View("nails", 0, 0.1, -16, 180, 0, 18, "farrier", GateB6Crowd.Farrier.NAILS), new View("prick", 4, 0.1, -16, 170, -8, 14, "goad", GateB6Goad.PRICK), new View("lash", 4, 0.1, -16, 170, -8, 15, "goad", GateB6Goad.LASH),

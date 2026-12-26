@@ -70,7 +70,7 @@ final class GateB6Art extends FloorArt {
    @Override
    float fogNear() {
       float k = late(0, 140);
-      return dark() ? 10.0F + 50.0F * k : 60.0F;
+      return dark() ? 10.0F + 50.0F * k : 95.0F;
    }
 
    @Override
@@ -236,12 +236,12 @@ final class GateB6Art extends FloorArt {
    }
 
    /** The rotation of {@link DeepArt.Pose#turn}: about z, then x, then y. Rows of a matrix; angles in radians. */
-   private static double[][] turned(double x, double y, double z) {
+   static double[][] turned(double x, double y, double z) {
       double a = Math.cos(x), b = Math.sin(x), c = Math.cos(y), d = Math.sin(y), e = Math.cos(z), f = Math.sin(z);
       return new double[][] {{c * e + d * b * f, -c * f + d * b * e, d * a}, {a * f, a * e, -b}, {-d * e + c * b * f, d * f + c * b * e, c * a}};
    }
 
-   private static double[][] times(double[][] a, double[][] b) {
+   static double[][] times(double[][] a, double[][] b) {
       double[][] r = new double[3][3];
       for (int i = 0; i < 3; i++) {
          for (int k = 0; k < 3; k++) {
@@ -255,15 +255,15 @@ final class GateB6Art extends FloorArt {
       return new double[] {dot(a[0], v), dot(a[1], v), dot(a[2], v)};
    }
 
-   private static double[][] flipped(double[][] a) {
+   static double[][] flipped(double[][] a) {
       return new double[][] {{a[0][0], a[1][0], a[2][0]}, {a[0][1], a[1][1], a[2][1]}, {a[0][2], a[1][2], a[2][2]}};
    }
 
-   private static double[] angles(double[][] r) {
+   static double[] angles(double[][] r) {
       return new double[] {Math.asin(Math.clamp(-r[1][2], -1.0, 1.0)), Math.atan2(r[0][2], r[2][2]), Math.atan2(r[1][0], r[1][1])};
    }
 
-   private static void turn(DeepArt.Pose p, String bone, double[] a) {
+   static void turn(DeepArt.Pose p, String bone, double[] a) {
       p.turn(bone, (float)Math.toDegrees(a[0]), (float)Math.toDegrees(a[1]), (float)Math.toDegrees(a[2]));
    }
 
@@ -328,21 +328,21 @@ final class GateB6Art extends FloorArt {
       float nod = 1.6F * sin((float)(walked % GateB6Shapes.STRIDE) * 6.2832F / (2 * GateB6Shapes.STEP)) * stride, calm = sin(clock * 0.021F);
       // every now and then it looks back over its shoulder at who is there, as far as the reins allow
       float at = clock % 900, side = (int)(clock / 900) % 2 == 0 ? 1 : -1, look = hold(at, 520, 590, 700, 770) * side;
-      float neckX = nod * 0.5F - 2, neckY = look * (free ? 28 : 17), headX = -nod * 0.6F + 2 * calm, headY = look * (free ? 52 : 36), headZ = look * 6, lids = Math.max(blink(clock, 173, 31), blink(clock, 173, 41));
+      float neckX = nod * 0.5F - 2, neckY = look * (free ? 30 : 22), headX = -nod * 0.6F + 2 * calm, headY = look * (free ? 76 : 58), headZ = look * 6, lids = Math.max(blink(clock, 173, 31), blink(clock, 173, 41));
       if (ending) {
-         float turn = ramp(since, 62, 128) * (1 - 0.35F * ramp(since, 236, 330)), sunk = ramp(since, 236, 330);
+         float turn = ramp(since, 62, 128) * (1 - 0.06F * ramp(since, 236, 330)), sunk = ramp(since, 236, 330);
          neckX = nod * 0.5F * (1 - turn) + 9 * sunk;
-         neckY = 32 * turn;
+         neckY = -40 * turn;
          headX = 4 * turn + 6 * sunk + 1.2F * calm;
-         headY = 74 * turn;
-         headZ = 7 * turn - 5 * sunk;
+         headY = -92 * turn;
+         headZ = -7 * turn + 5 * sunk;
          lids = Math.max(Math.max(blink(since, 1000, 140), blink(since, 1000, 176)), 0.35F * ramp(since, 230, 262) + 0.65F * ramp(since, 284, 316));
       }
       p.turn("neck", neckX, neckY, 0).turn("skull", headX, headY, headZ);
       float ear = 7 * swing(clock) * stride + 3 * calm + 16 * hold(clock % 260, 200, 204, 206, 214);
       p.turn("earR", 0, 0, ear).turn("earL", 0, 0, -ear).turn("jaw", 1.5F + 1.5F * calm + (ending ? 10 * hold(since, 78, 92, 104, 122) : 0), 0, 0);
       if (lids > 0.01F) {
-         p.size("lidR", 1, 1 + 1.75F * lids, 1.05F).size("lidL", 1, 1 + 1.75F * lids, 1.05F);
+         p.size("lidR", 1, 1 + 1.75F * lids, 1.05F).size("lidL", 1, 1 + 1.75F * lids, 1.05F).move("lidR", 0, 0, -1.5F * lids).move("lidL", 0, 0, -1.5F * lids);
       }
       if (free) {
          p.hide("reinR").hide("reinL").hide("seatR").hide("seatL");

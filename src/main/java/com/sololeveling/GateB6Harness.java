@@ -256,6 +256,10 @@ public final class GateB6Harness {
                stop = true;
             }
          }
+         for (int i = 0; i < 4; i++) {
+            // iron as thick as a man: one may stand behind it
+            stop |= this.out[i] == 0 && Math.hypot(SITES[i][0] - r.x, SITES[i][1] - r.z) < 1.5;
+         }
          BlockPos on = BlockPos.containing(at.x + r.dir * 1.0, at.y + 0.6, at.z);
          if (stop || !this.stage.level.getBlockState(on).getCollisionShape(this.stage.level, on).isEmpty()) {
             Fx.shards(this.stage.level, at.x, at.y + 1.0, at.z, 34, 0.9, 0.4, 0x8A8A78);

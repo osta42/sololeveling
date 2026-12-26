@@ -404,13 +404,23 @@ public final class GateB6Shapes extends GateB6Bodies {
 
    /** A hill in rough courses, each a little smaller and turned against the last. */
    private void hill(double x, double z, double r, double h, int seed, boolean far) {
-      int n = far ? 9 : 7;
+      int n = far ? 11 : 12;
       for (int k = 0; k < n; k++) {
          double t = k / (double)n, q = r * (Math.pow(1 - t, .8) * .95 + .05) * (.92 + .16 * hash(seed, k, 61)), turn = (hash(seed, k, 62) - .5) * 1.5;
          double[] c = v(x + (hash(seed, k, 63) - .5) * r * .3, 0, z + (hash(seed, k, 64) - .5) * r * .3);
-         Mat m = far ? t > .66 ? SNOW : t > .3 ? HILLB : HILLG : t < .4 ? LEAFC[(k + seed & 1)] : t < .75 ? HILLG : HIDEG[0];
+         Mat m = far ? t > .66 ? SNOW : t > .3 ? HILLB : HILLG : t < .45 ? LEAFC[k + seed & 1] : t < .9 ? HILLG : HIDEG[0];
          bar(v(c[0], LAND - 1 + h * t, c[2]), v(c[0], LAND - 1 + h * (t + 1.08 / n), c[2]), v(Math.cos(turn), 0, Math.sin(turn)), q * 2, q * 1.8, m);
-         if (k > 0 && k < n - 1) {
+         if (k < n - 1) {
+            // the same again across its corners: rounder
+            bar(v(c[0], LAND - 1 + h * t, c[2]), v(c[0], LAND - 1 + h * (t + .9 / n), c[2]), v(Math.cos(turn + .785), 0, Math.sin(turn + .785)), q * 1.9, q * 1.8, m);
+         }
+         if (!far) {
+            for (int f = 0; f < 5; f++) {
+               double g = hash(seed * 5 + f, k, 66) * 6.283, x1 = c[0] + Math.cos(g) * q * .9, z1 = c[2] + Math.sin(g) * q * .85, y1 = LAND - 1 + h * (t + .7 / n), s = 1.2 + 2 * hash(seed, k * 3 + f, 67);
+               box(x1 - s, y1, z1 - s, x1 + s, y1 + s * 1.9, z1 + s, LEAFC[(k + f) % 3]);
+            }
+         }
+         if (far && k > 0 && k < n - 1) {
             double g = hash(seed, k, 65) * 6.283;
             bar(v(c[0] + Math.cos(g) * q * .8, LAND - 1 + h * (t - .06), c[2] + Math.sin(g) * q * .8), v(c[0] + Math.cos(g) * q * .7, LAND - 1 + h * (t + .8 / n), c[2] + Math.sin(g) * q * .7), v(Math.cos(g + 1), 0, Math.sin(g + 1)), q * .9, q * .8, m);
          }
@@ -466,14 +476,20 @@ public final class GateB6Shapes extends GateB6Bodies {
          double[] p = mix(a, b, i / 6.0), q = mix(a, b, (i + 1.2) / 6.0);
          double w = 26 - i * 1.1;
          bar(p, q, v(1, 0, 0), w, w * .86, HIDEG[i % 3]);
-         bar(v(p[0] - 5 + 2 * hash(i, 1, 1), p[1] + w * .36, p[2] + w * .2), v(q[0] + 4, q[1] + w * .36, q[2] + w * .2), v(1, 0, 0), w * .72, w * .16, MOSSG[i % 3]);
+         // its back is overgrown, in humps
+         for (int k = 0; k < 9; k++) {
+            double x = (k - 4) * w * .115 + (hash(i, k, 72) - .5) * 1.4, t = (hash(i, k, 73) - .5) * .5, l = .5 + .35 * hash(i, k, 74), drop = Math.abs(k - 4) * Math.abs(k - 4) * .16;
+            double[] m = mix(p, q, t), n = mix(p, q, t + l);
+            double up = w * .35 + 1.1 * hash(i, k, 75) - drop;
+            bar(v(x, m[1] + up, m[2] + w * .19), v(x + (hash(i, k, 76) - .5) * 2, n[1] + up + .5, n[2] + w * .19), v(1, 0, (hash(i, k, 77) - .5) * .6), 3.4 + 1.4 * hash(i, k, 78), 2.4, hash(i, k, 79) > .8 ? HIDEG[k % 3] : MOSSG[(i + k) % 3]);
+         }
          for (int s = -1; s <= 1; s += 2) {
             bar(v(p[0] + s * w * .48, p[1] - 2, p[2]), v(q[0] + s * w * .47, q[1] - 2, q[2]), v(0, 1, .4), w * .5, 3, HIDEG[(i + 1) % 3]);
          }
       }
-      for (int i = 0; i < 26; i++) {
-         double t = hash(i, 2, 71), x = (hash(i, 3, 71) - .5) * 17, y = -8 + 19 * t + 11.4, z = -50 - 32 * t + 6;
-         limb(v(x, y - 1, z), v(x * 1.1, y + 1.6 + hash(i, 4, 71), z + 1.2), .8, MOSSG[i % 3]);
+      for (int i = 0; i < 60; i++) {
+         double t = hash(i, 2, 71), x = (hash(i, 3, 71) - .5) * 19, y = -8 + 19 * t + 11 - x * x * .03, z = -50 - 32 * t + 6;
+         limb(v(x, y - 1, z), v(x * 1.1, y + 1 + 1.2 * hash(i, 4, 71), z + .8), .35, i % 9 == 0 ? FLOWERW : MOSSG[i % 3]);
       }
       at(SKULL[0], SKULL[1] + 4, SKULL[2] - 14 * HEAD, 180, 16 * HEAD);
       this.pivoted = true;

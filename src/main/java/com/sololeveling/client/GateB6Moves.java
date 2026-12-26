@@ -409,7 +409,7 @@ final class GateB6Moves {
       }
 
       // ---- and what he does. The goad and the lash are told how they lie in the world; the hands make up the rest.
-      float hx = 0, hy = 0, bx = 9 + 6 * walk + breath, by = -8 + 3 * slow, bz = 0, head = 6, headY = -12 + 5 * slow, aR = -62, zR = -16, fR = -34, goad = -54 + 3 * breath, goadY = 0, slide = 0, aL = -34, zL = 30, fL = -52, whip = 0, whipY = 0, flat = 0, tails = 6 * walk;
+      float hx = 0, hy = 0, bx = 9 + 6 * walk + breath, by = -8 + 3 * slow, bz = 0, head = 6, headY = -12 + 5 * slow, aR = -62, zR = -16, fR = -34, goad = -54 + 3 * breath, slide = 0, aL = -34, zL = 30, fL = -52, whip = 0, whipY = 0, flat = 0, tails = 6 * walk;
       if (dying > 0) {
          // the leather comes down with nobody in it, and the roots dry up
          float k = ramp(dying, 0, 0.35F), down = ramp(dying, 0.25F, 0.75F);
@@ -418,9 +418,6 @@ final class GateB6Moves {
          }
          p.move("hips", 0, 0.3F * k - 1.75F * down, 0).turn("body", -14 * k + 52 * down, 0, 12 * down).size("body", 1 + 0.12F * down, 1 - 0.4F * down, 1 - 0.3F * down).turn("head", -26 * k + 60 * down, 0, 0).turn("yoke", 0, 0, 14 * down);
          p.turn("armR", -100 * k + 60 * down, 0, -50 * k + 10 * down).turn("armL", -100 * k + 60 * down, 0, 50 * k - 10 * down).turn("goad", 60, 0, 0);
-         for (int i = 0; i < 9; i++) {
-            p.turn("tail" + i, 0, 0, 0);
-         }
          for (int i = 0; i < 8; i++) {
             p.turn("lash" + i, i == 0 ? 60 : 4, 0, 0);
          }
@@ -467,14 +464,13 @@ final class GateB6Moves {
             boolean two = t > GateB6Goad.ONE + 3;
             float at = two ? GateB6Goad.TWO : GateB6Goad.ONE, back = two ? hold(t, GateB6Goad.ONE + 3, GateB6Goad.TWO - 5, GateB6Goad.TWO - 3, GateB6Goad.TWO) : hold(t, 0, 9, GateB6Goad.ONE - 3, GateB6Goad.ONE), on = hold(t, at - 3, at, at + (two ? 7 : 2), at + (two ? 19 : 6)), any = two ? 1 - ramp(t, at + 8, at + 20) : ramp(t, 0, 7);
             goad = mix(-54, 6, any);
-            aR = mix(-62, -34, any) + 58 * back - 48 * on;
-            fR = mix(-34, -44, any) - 50 * back + 40 * on;
+            aR = mix(-62, -34, any) + 58 * back - 24 * on;
+            fR = mix(-34, -44, any) - 50 * back + 32 * on;
             slide = -1.0F * back + 3.0F * on;
             by = -8 - 34 * back + 38 * on;
             bx = 9 + 14 * on;
             aL = -34 - 24 * back + 30 * on;
             zR = -10;
-            goadY = -by * any;
          }
          case GateB6Goad.LASH -> {
             float back = hold(t, 0, 12, GateB6Goad.LASHES - 4, GateB6Goad.LASHES - 1), on = hold(t, GateB6Goad.LASHES - 4, GateB6Goad.LASHES + 3, GateB6Goad.LASHES + 9, GateB6Goad.LASHES + 19);
@@ -534,7 +530,7 @@ final class GateB6Moves {
             bx = 9 - 6 * whirl + 12 * out;
             flat = whirl;
             whipY = 6 * whirl;
-            p.turn("lash0", 0, t * 46 * whirl, 0);
+            p.turn("handL", 0, t * 46 * whirl, 0);
             if (caught && t > rings) {
                float lift = hold(t, rings, rings + 9, rings + GateB6Goad.STAMPS - 3, rings + GateB6Goad.STAMPS), on = hold(t, rings + GateB6Goad.STAMPS - 3, rings + GateB6Goad.STAMPS, rings + GateB6Goad.STAMPS + 6, rings + GateB6Goad.STAMPS + 16);
                goad = mix(-54, -90, Math.max(lift, on));
@@ -553,7 +549,6 @@ final class GateB6Moves {
             zR = -16 + 4 * low;
             slide = -0.8F * low + 2.0F * go;
             by = -8 - 18 * low + 26 * go;
-            goadY = -by * low;
             up += -0.22F * low;
             tails = 12 + 28 * go;
             head = 6 - 14 * low - 10 * go;
@@ -627,16 +622,32 @@ final class GateB6Moves {
       }
       p.move("hips", 0, up, 0).turn("hips", hx, hy, 0).turn("body", bx, by, bz).turn("yoke", -2 * breath, 0, 2 * slow).turn("head", head - bx * 0.4F, headY - by * 0.6F, 0).turn("plume", -10 - 14 * walk + 6 * breath, 0, 4 * slow);
       p.turn("armR", aR, 0, zR).turn("foreR", fR, 0, 0).turn("armL", aL, 0, zL).turn("foreL", fL, 0, 0);
-      p.turn("goad", goad - bx - aR - fR, goadY, 0).move("goad", 0, 0, slide).turn("bell", -goad + 12 * sin(age * 0.3F) * (0.2F + walk), 0, 0);
+      // the hands make up the difference to how they are to lie
+      float headed = act == GateB6Goad.CHARGE || act == GateB6Goad.PRICK ? 7 : by * 0.5F;
+      GateB6Art.turn(p, "goad", lies(goad, headed, hx, hy, bx, by, bz, aR, zR, fR));
+      p.move("goad", 0, 0, slide).turn("bell", -goad + 12 * sin(age * 0.3F) * (0.2F + walk), 0, 0);
       for (int i = 0; i < 9; i++) {
          p.turn("tail" + i, -tails * 0.4F + 2 * sin(age * 0.07F + i), 0, 0);
       }
       // the long rein: heaped before him, unless he uses it
-      float held = -(bx + aL + fL);
+      double[] held = lies(0, by, hx, hy, bx, by, bz, aL, zL, fL);
+      if (flat > 0) {
+         p.turn("lash0", (float)Math.toDegrees(held[0]) * flat, (float)Math.toDegrees(held[1]) * flat, (float)Math.toDegrees(held[2]) * flat);
+      }
       for (int i = 0; i < 8; i++) {
-         float rest = (i == 0 ? LASHED[0] + (bx - 9) * 0 : LASHED[i]) + 2 * sin(age * 0.06F + i), use = i == 0 ? held - 4 : 1;
+         float rest = (i == 0 ? LASHED[0] + (bx - 9) * 0 : LASHED[i]) + 2 * sin(age * 0.06F + i), use = i == 0 ? 0 : 1;
          p.turn("lash" + i, mix(rest, use, flat), mix(ASIDE[i] * 0.6F, whipY, flat), 0);
       }
+   }
+
+   /** How a thing must be turned in his hand to lie at this pitch and heading, whatever his arm does. */
+   private static double[] lies(float pitch, float heading, float hx, float hy, float bx, float by, float bz, float arm, float out, float fore) {
+      double[][] on = GateB6Art.times(turned(hx, hy, 0), GateB6Art.times(turned(bx, by, bz), GateB6Art.times(turned(arm, 0, out), turned(fore, 0, 0))));
+      return GateB6Art.angles(GateB6Art.times(GateB6Art.flipped(on), turned(pitch, heading, 0)));
+   }
+
+   private static double[][] turned(float x, float y, float z) {
+      return GateB6Art.turned(Math.toRadians(x), Math.toRadians(y), Math.toRadians(z));
    }
 
    /** One of his six roots: lifted by its far end, swept round him, bent at its knee. In degrees. */
