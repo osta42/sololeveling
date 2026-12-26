@@ -1,0 +1,11 @@
+{
+  "gatec5.name": "Rope City",
+  "gatec5.lord": "The Ropewalker",
+  "gatec5.pin": "The rope he stands on is made fast to a pin.",
+  "gatec5.tin": "A tin on a string. It hums. The string goes somewhere.",
+  "entity.solo_leveling.gc5_washing": "Washing",
+  "entity.solo_leveling.gc5_rigger": "Rigger",
+  "entity.solo_leveling.gc5_ballast": "Ballast",
+  "entity.solo_leveling.gc5_foreman": "The Foreman",
+  "entity.solo_leveling.gc5_ropewalker": "The Ropewalker"
+}
