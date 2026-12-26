@@ -317,9 +317,9 @@ final class GateE6Place {
    private static void tree(FloorCanvas c, int x, int z) {
       int y = halves(x, z) / 2;
       BlockState bark = Blocks.OAK_WOOD.defaultBlockState(), lying = Blocks.OAK_WOOD.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.X);
-      int[][] trunk = {{0, -1, 0}, {0, 0, 0}, {0, 1, 0}, {0, 2, 0}, {1, 3, 0}, {1, 4, 0}, {2, 4, 0}, {3, 5, 0}, {4, 5, 1}, {2, 5, -1}, {3, 6, -2}};
+      int[][] trunk = {{0, -1, 0}, {0, 0, 0}, {0, 1, 0}, {0, 2, 0}, {1, 2, 0}, {1, 3, 0}, {2, 3, 0}, {2, 4, 0}, {3, 4, 0}, {3, 5, 0}, {4, 5, 0}, {4, 5, 1}, {2, 5, 0}, {2, 5, -1}, {3, 6, 0}, {2, 6, -1}};
       for (int[] t : trunk) {
-         c.set(x + t[0], y + t[1], z + t[2], t[1] < 4 ? bark : lying);
+         c.set(x + t[0], y + t[1], z + t[2], t[1] < 3 ? bark : lying);
       }
       double[][] crowns = {{4.2, 6.2, 0.6, 2.5}, {2.6, 6.6, -1.8, 2.0}, {6.6, 6.4, 0.2, 1.8}};
       for (double[] k : crowns) {

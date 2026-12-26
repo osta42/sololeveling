@@ -100,7 +100,8 @@ public final class GateE6Maker extends GateLord {
          this.act(OPENS);
          return;
       }
-      if (this.gap <= 0) {
+      // he feels one coming, and begins nothing new
+      if (this.gap <= 0 && (hill == null || hill.gust || hill.rest > 24)) {
          if (this.phase() >= 2 && this.sinceCall > 440 && this.stage != null && this.stage.group(GateE6.LOOSE).size() < 2) {
             this.sinceCall = 0;
             this.loose();
@@ -402,6 +403,13 @@ public final class GateE6Maker extends GateLord {
             }
          }
       }
+   }
+
+   @Override
+   public void die(DamageSource source) {
+      // struck down in the air he must still land on the hill
+      this.noPhysics = false;
+      super.die(source);
    }
 
    @Override

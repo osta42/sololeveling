@@ -154,6 +154,11 @@ final class GateE6Art extends FloorArt {
       boolean still = GateE6Wind.what(state) == GateE6Wind.STILL, gust = GateE6Wind.what(state) == GateE6Wind.GUST;
       float to = GateE6Gale.points(), pull = GateE6Gale.strength(), over = still ? since : 0;
       p.hide("stones" + (1 - arrangement)).hide("turf" + (1 - arrangement));
+      for (int i = 0; i < 6; i++) {
+         for (int k = 0; k < GateE6Shapes.RIBBONS; k++) {
+            p.hide("r" + (1 - arrangement) + "_" + i + "_" + k).hide("r" + (1 - arrangement) + "_" + i + "_" + k + "b");
+         }
+      }
       p.turn("cap", 0, to + 180, 0).turn("sails", 0, 0, -GateE6Gale.sails());
       kites(p, clock, to, pull, over, still);
       double wx = GateE6Wind.wx(way), wz = GateE6Wind.wz(way);
@@ -193,7 +198,9 @@ final class GateE6Art extends FloorArt {
          float whips = (4 + 16 * hard) * sin(clock * (0.22F + 0.3F * hard) + i);
          if (down <= 0) {
             p.move(kite, x, y, z).turn(kite, 9 * hard + 3 * sin(clock * 0.06F + i), to + 180, whips * 0.5F);
-            p.turn(tail, whips * 0.4F, whips, 0);
+            if (k[6] != 4) {
+               p.turn(tail, whips * 0.4F, whips, 0);
+            }
             // the line is one block long: it is turned to the kite and drawn out to it
             p.turn(line, (float)Math.toDegrees(Math.acos(y / far)), (float)Math.toDegrees(Math.atan2(x, z)), 0).size(line, 1, far, 1);
             continue;
@@ -213,7 +220,9 @@ final class GateE6Art extends FloorArt {
          float gx = (float)(lx - k[0]), gz = (float)(lz - k[2]), gy = (float)(GateE6Shapes.ground(lx, lz) + 0.34 + 0.03 * (i % 9) - k[1]);
          p.move(kite, x + (gx - x) * down + 3.2F * rock * sway, y + (gy - y) * down, z + (gz - z) * down + 2 * rock * sin(over * 0.1F + i * 2));
          p.turn(kite, 58 * down + 30 * rock * sin(over * 0.13F + i + 1.4F), to + 180 + 40 * down * sin(i * 3.1F), 34 * rock * sway);
-         p.turn(tail, -40 * rock, 0, 0);
+         if (k[6] != 4) {
+            p.turn(tail, -40 * rock, 0, 0);
+         }
       }
       for (int i = 0; i < FLOCK.length; i++) {
          double[] f = FLOCK[i];

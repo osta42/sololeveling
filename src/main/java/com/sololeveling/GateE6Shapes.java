@@ -18,10 +18,10 @@ public final class GateE6Shapes {
       SKIN = mat(Sculpt.CLOTH, .02, .1, 0xb87850, 0xa96c46, 0xc6865e), BEARD = mat(Sculpt.CLOTH, .08, .1, 0xf6f4ee, 0xe6e4de), LEATH = mat(Sculpt.CLOTH, 0, .15, 0x7a4a2a, 0x6c4024, 0x885634), BRASS = mat(Sculpt.METAL, .06, .9, 0xe0ac44, 0xcc9a38),
       LENS = mat(Sculpt.CRYSTAL, .3, 1, 0x8fd8f4, 0xa8e4fa), DARK = mat(Sculpt.CLOTH, 0, .1, 0x33281f, 0x2a2019), KNIFE = mat(Sculpt.METAL, .1, 1, 0xc4ccd6, 0xb4bcc8, 0xd6dee6), INK = mat(Sculpt.CLOTH, 0, .1, 0x1c1a22, 0x16141a),
       TIMBER = mat(Sculpt.PLANK, 0, .1, 0x7a5232, 0x6c472a, 0x885e3c), SHING = mat(Sculpt.PLANK, 0, .1, 0xb84e36, 0xa8442e, 0xc65a40), SHIND = mat(Sculpt.PLANK, 0, .1, 0x9c3e2a, 0x8e3624, 0xa84832),
-      TURF = mat(Sculpt.ROCK, 0, .02, 0x7ba85f, 0x719c56, 0x86b469), BLADE = mat(Sculpt.CLOTH, 0, .03, 0x74b048, 0x68a23e, 0x82be54), SILV = mat(Sculpt.CLOTH, .04, .05, 0xd4e8a8, 0xc6dc98, 0xe2f2bc), WIND = mat(Sculpt.GLOW, .9, 0, 0xffffff, 0xf0faff), CLOUD = mat(Sculpt.CLOTH, .4, 0, 0xffffff, 0xf2f7fc),
+      TURF = mat(Sculpt.ROCK, 0, .03, 0x678f4e, 0x5e8446, 0x719a57), BLADE = mat(Sculpt.CLOTH, 0, .03, 0x74b048, 0x68a23e, 0x82be54), SILV = mat(Sculpt.CLOTH, .04, .05, 0xd4e8a8, 0xc6dc98, 0xe2f2bc), WIND = mat(Sculpt.GLOW, .9, 0, 0xffffff, 0xf0faff), CLOUD = mat(Sculpt.CLOTH, .8, 0, 0xffffff, 0xf2f7fc),
       MEAD = mat(Sculpt.ROCK, 0, .02, 0x74b356, 0x6ba84e, 0x7fbe60), MEADL = mat(Sculpt.ROCK, 0, .02, 0x9ccc66, 0x92c25c, 0xa8d672), CORN = mat(Sculpt.ROCK, 0, .02, 0xe6cc5e, 0xdac050, 0xf0d86c), HEDGE = mat(Sculpt.ROCK, 0, .02, 0x3f7e40, 0x387438, 0x4a8a48), RIVER = mat(Sculpt.CRYSTAL, .2, .8, 0x5fb4e4, 0x6fc0ec), CHALK = mat(Sculpt.BRICK, 0, .05, 0xf0e8d8, 0xe4dbc8),
       FUR = mat(Sculpt.CLOTH, 0, .05, 0xc89a64, 0xba8c58, 0xd6a872), FURL = mat(Sculpt.CLOTH, .02, .05, 0xf2e4c8, 0xe6d6b8, 0xfaf0d8), FURD = mat(Sculpt.CLOTH, 0, .05, 0x7c5a3a, 0x6e4e32), BADG = mat(Sculpt.CLOTH, 0, .05, 0x5a6258, 0x4e564c, 0x687064), BADD = mat(Sculpt.CLOTH, 0, .05, 0x2c302e, 0x262a28),
-      STALK = mat(Sculpt.CLOTH, 0, .05, 0x5c8a4a, 0x527e42), THIS = mat(Sculpt.CLOTH, .08, .1, 0xc45ad0, 0xb44cc2, 0xd46ce0), CLOCK = mat(Sculpt.CLOTH, .25, .05, 0xffffff, 0xf2f2ee), CLAW = mat(Sculpt.CLOTH, 0, .3, 0xe0d4b8, 0xd2c4a6), STONE = mat(Sculpt.ROCK, 0, .08, 0xb4b6b2, 0xa6a8a4, 0xc4c6c0);
+      STALK = mat(Sculpt.CLOTH, 0, .05, 0x5c8a4a, 0x527e42), THIS = mat(Sculpt.CLOTH, .08, .1, 0xe0588c, 0xcc4478, 0xf07aa4), CLOCK = mat(Sculpt.CLOTH, .25, .05, 0xffffff, 0xf2f2ee), CLAW = mat(Sculpt.CLOTH, 0, .3, 0xe0d4b8, 0xd2c4a6), STONE = mat(Sculpt.ROCK, 0, .08, 0xb4b6b2, 0xa6a8a4, 0xc4c6c0);
    private static final Mat[] GAY = {RED, YEL, BLU, WHI, TUR, ORA};
    /** Kites on lines, flocks behind them and kites in each, clumps of grass, streaks, pieces of the front, clouds, tails of the coat, ribbons on a stone. */
    public static final int KITES = 34, FLOCKS = 32, IN_FLOCK = 6, GRASS = 260, STREAKS = 48, FRONT = 24, CLOUDS = 14, TAILS = 9, RIBBONS = 4;
@@ -249,6 +249,7 @@ public final class GateE6Shapes {
       for (int a = 0; a < 2; a++) {
          s.bone("stones" + a, "root", v(0, 0, 0));
          for (int i = 0; i < GateE6Place.STONES[a].length; i++) {
+            s.bone("stones" + a, "root", v(0, 0, 0));
             band(s, a, i);
          }
       }
@@ -463,8 +464,10 @@ public final class GateE6Shapes {
          s.bone("c" + i, "root", v(c[0], c[1], c[2]));
          double big = 9 + 10 * hash(i, 3, 221);
          for (int k = 0; k < 7; k++) {
-            double x = c[0] + (hash(i, k, 264) - .5) * big * 2.6, z = c[2] + (hash(i, k, 265) - .5) * big * 1.5, r = big * (.35 + .35 * hash(i, k, 266)), h = 2.4 + 3.4 * hash(i, k, 267);
-            s.box(x - r, c[1] - 1.2 + k * .013, z - r * .7, x + r, c[1] + h, z + r * .7, CLOUD);
+            double x = c[0] + (hash(i, k, 264) - .5) * big * 2.6, z = c[2] + (hash(i, k, 265) - .5) * big * 1.5, r = big * (.35 + .35 * hash(i, k, 266)), h = 2.4 + 3.4 * hash(i, k, 267), d = k * .013;
+            s.box(x - r, c[1] - .6 + d, z - r * .7, x + r, c[1] + h * .55 + d, z + r * .7, CLOUD);
+            s.box(x - r * .74, c[1] - 1.4 - d, z - r * .5, x + r * .78, c[1] + h + d, z + r * .48, CLOUD);
+            s.box(x - r * .5, c[1] + d, z - r * .3, x + r * .44, c[1] + h * 1.5 + d, z + r * .3, CLOUD);
          }
       }
       s.bone("root", "", null);
@@ -554,6 +557,7 @@ public final class GateE6Shapes {
       s.box(-.8, 18.6, 15.2, .8, 19.8, 16.2, DARK);
       s.box(-.9, 14.2, 14, .9, 15.8, 15.2, CLAW);
       for (int e = -1; e <= 1; e += 2) {
+         s.bone("head", "body", v(0, 16.4, 6.4));
          s.box(e > 0 ? 3.4 : -4.1, 19, 9, e > 0 ? 4.1 : -3.4, 21.6, 11.4, INK);
          s.box(e > 0 ? 3.9 : -4.3, 20.4, 9.6, e > 0 ? 4.3 : -3.9, 21.2, 10.4, WHI);
          for (int k = 0; k < 3; k++) {
@@ -614,6 +618,7 @@ public final class GateE6Shapes {
       s.box(-5.4, 6, 7, 5.4, 15, 14, WHI);
       s.box(-3.2, 5.4, 13, 3.2, 10.6, 19, WHI);
       for (int e = -1; e <= 1; e += 2) {
+         s.bone("head", "body", v(0, 11, 8));
          s.box(e > 0 ? 1.7 : -4.3, 10, 7.4, e > 0 ? 4.3 : -1.7, 15.3, 14.4, BADD);
          s.box(e > 0 ? 1.4 : -3.4, 9, 13, e > 0 ? 3.4 : -1.4, 10.9, 17, BADD);
          s.disc(v(e * 3.2, 12.4, 14.5), v(0, 0, 1), .9, .4, 4, ORA);
@@ -630,6 +635,7 @@ public final class GateE6Shapes {
             }
          }
       }
+      s.bone("head", "body", v(0, 11, 8));
       s.box(-1.5, 8.6, 18.4, 1.5, 10.9, 19.8, INK);
       s.bone("jaw", "head", v(0, 6.4, 11));
       s.box(-2.8, 3.8, 11, 2.8, 5.6, 18, BADG);
