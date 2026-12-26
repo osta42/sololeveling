@@ -372,6 +372,7 @@ public final class MobTrial {
          if (i % 50 == 49) {
             hunter.getInventory().add(new ItemStack(Items.ARROW, 64));
          }
+         bow.setDamageValue(0); // a plain bow breaks after 384 shots
          loosed = null;
          bow.getItem().releaseUsing(bow, level, hunter, 72000 - (quick ? 7 : 60));
          if (loosed != null) {
