@@ -182,6 +182,13 @@ final class GateA1Art extends FloorArt {
       p.turn(what, raised - up, aside, 0);
    }
 
+   /** As above, and slid through the hand along its own length, so that it never leaves the fist. */
+   private static void held(DeepArt.Pose p, String what, float raised, float up, float aside, float slid) {
+      held(p, what, raised, up, aside);
+      float a = (raised - up) * 0.017453F, b = aside * 0.017453F, flat = sin(a + 1.5708F) * slid;
+      p.move(what, sin(b) * flat, -sin(a) * slid, sin(b + 1.5708F) * flat);
+   }
+
    private static void standfast(DeepArt.Pose p, float age, int act, float t, float walk, float step, float dying, float frozen, float clock, boolean pair) {
       stride(p, age, walk, step, 24);
       float push = 0, dip = 0, pull = 0, stab = 0, k = 0, up = 8, high = 0, low = 0;
@@ -211,13 +218,12 @@ final class GateA1Art extends FloorArt {
       float d = ramp(dying, 0, 0.45F), sit = ramp(dying, 0.5F, 0.95F);
       kneel(p, Math.max(k, d), 0.57F);
       p.turn("body", 11 * stab + 16 * push - 5 * pull + 6 * k + 16 * d + 14 * sit, -14 * pull + 16 * stab, 0).turn("head", -8 * k + 26 * d, 0, 8 * sit);
-      float left = 34 + 12 * push + 30 * low * 0 + 22 * high * 0, fore = 46 - 10 * push - 8 * dip;
+      float left = 34 + 12 * push, fore = 46 - 10 * push - 8 * dip;
       arm(p, "L", left, fore, -10);
-      p.turn("shield", left + fore + 12 * dip - 10 * high + 24 * d, 0, 0).move("shield", -0.2F + 0.1F * stab, -0.34F - 0.16F * dip - 0.1F * low + 0.22F * high * 0, 0.22F * push + 0.04F * sin(step * 2) * walk);
+      p.turn("shield", left + fore + 12 * dip - 10 * high + 24 * d, 0, 0).move("shield", -0.2F + 0.1F * stab, -0.34F - 0.16F * dip - 0.1F * low, 0.22F * push + 0.04F * sin(step * 2) * walk);
       float upper = -16 - 26 * pull + 74 * stab + 60 * high + 10 * k, f = 62 - 44 * stab - 10 * k;
       arm(p, "R", upper * (1 - d), f * (1 - 0.5F * d), 6);
-      held(p, "pike", upper * (1 - d) + f * (1 - 0.5F * d), up * (1 - stab) + 26 * high - 8 * low + 12 * k + 40 * d - 6 * stab, 3);
-      p.move("pike", 0, 0.05F * high, -0.9F * pull * frozen - 0.55F * pull - (frozen > 0 && pair ? 1.7F * frozen : 0));
+      held(p, "pike", upper * (1 - d) + f * (1 - 0.5F * d), up * (1 - stab) + 26 * high - 8 * low + 12 * k + 40 * d - 6 * stab, 3, -0.35F * pull - (pair ? 1.1F * frozen : 0));
    }
 
    private static void unhorser(DeepArt.Pose p, float age, int act, float t, float walk, float step, float dying, float frozen, float clock, boolean pair, boolean second) {
@@ -259,8 +265,7 @@ final class GateA1Art extends FloorArt {
       arm(p, "R", upper * (1 - d), fore * (1 - 0.6F * d), 8);
       arm(p, "L", (52 + 10 * hook + 20 * plant + 30 * high) * (1 - d), 30 + 10 * drag, -18 * (1 - whirl));
       float raised = upper * (1 - d) + fore * (1 - 0.6F * d);
-      held(p, "pole", raised, 26 - 48 * hook - 44 * drag - 74 * plant + 10 * fly + 34 * high - 40 * low - 60 * whirl - 60 * thrown, 26 - 26 * drag - 26 * hook - 18 * high);
-      p.move("pole", 0, 0, -0.5F * frozen * (pair ? 1 : 0) - 0.7F * drag + 0.3F * hook);
+      held(p, "pole", raised, 26 - 48 * hook - 44 * drag - 74 * plant + 10 * fly + 34 * high - 40 * low - 60 * whirl - 60 * thrown, 26 - 26 * drag - 26 * hook - 18 * high, -0.5F * frozen * (pair ? 1 : 0) - 0.7F * drag + 0.3F * hook);
       // the rope: over his head, then out along the lane
       if (whirl > 0.02F || thrown > 0.02F) {
          float turn = t < 18 ? t * 48 : 0, l = t < 18 ? 0.62F : 0.6F + 4.4F * thrown;
@@ -273,23 +278,25 @@ final class GateA1Art extends FloorArt {
 
    private static void fletcher(DeepArt.Pose p, float age, int act, float t, float walk, float step, float dying, float frozen, float clock) {
       stride(p, age, walk, step, 24);
-      float aim = 0.12F, draw = 0, sky = 0, call = 0;
+      float aim = 0.12F, draw = 0, hand = 0, sky = 0, call = 0;
       boolean nock = false;
       if (frozen > 0) {
          // he draws, holds, and lets the string down again, for ever
          aim = 0.12F + 0.88F * frozen * hold(clock, 4, 18, 52, 68);
-         draw = frozen * hold(clock, 14, 32, 44, 58);
+         hand = draw = frozen * hold(clock, 14, 32, 44, 58);
          nock = true;
       }
       switch (act) {
          case GateA1Soldier.Fletcher.LOOSE -> {
             aim = 0.12F + 0.88F * hold(t, 0, 5, 18, 24);
             draw = ramp(t, 3, 11) * (1 - along(t, 14, 14.8F));
+            hand = hold(t, 3, 11, 16, 23);
             nock = t < 14;
          }
          case GateA1Soldier.Fletcher.RAIN -> {
             aim = 0.12F + 0.88F * hold(t, 0, 7, 30, 40);
             draw = ramp(t, 6, 19) * (1 - along(t, 24, 24.8F));
+            hand = hold(t, 6, 19, 26, 37);
             sky = hold(t, 2, 14, 28, 38);
             nock = t < 24;
          }
@@ -297,14 +304,16 @@ final class GateA1Art extends FloorArt {
          default -> {
          }
       }
-      float d = ramp(dying, 0, 0.8F), turn = 42 * aim, lift = 88 + 46 * sky;
+      float d = ramp(dying, 0, 0.8F), turn = 70 * aim, lift = 88 + 24 * sky;
       sink(p, 0.7F * d);
       p.turn("legL", -10 * aim - 60 * d, 0, 6 * aim).turn("shinL", 110 * d, 0, 0).turn("legR", 8 * aim - 30 * d, 0, -4 * aim).turn("shinR", 118 * d, 0, 0);
-      p.turn("body", 40 * d - 10 * sky, -turn + 24 * call, 0).turn("head", 20 * d - 24 * sky, turn - 20 * call, 0);
+      p.turn("body", 40 * d, -turn + 24 * call, 22 * sky).turn("head", 20 * d - 24 * sky, turn - 20 * call, 0);
       p.turn("armL", -lift * aim * (1 - d), turn, 6).turn("foreL", -6 * (1 - aim), 0, 0);
-      p.turn("bow", (lift * aim * (1 - d) + 6 * (1 - aim)) - 46 * sky * aim * (1 - d) - 34 * (1 - aim), 0, 0);
-      // the right hand goes to the string and back to his cheek
-      p.turn("armR", -(82 + 40 * sky) * aim - 84 * call + 10 * draw, 58 * aim - 26 * draw, -20 * draw - 10 * call).turn("foreR", -14 - 78 * draw - 4 * call, 0, 0);
+      p.turn("bow", (lift * aim * (1 - d) + 6 * (1 - aim)) - 24 * sky * aim * (1 - d) - 34 * (1 - aim), 0, 0);
+      // the right hand goes to the string and back to his cheek, the elbow behind it; let go, it stays there a moment
+      float high = hand * sky;
+      p.turn("armR", (-86 + 11 * hand + 23 * high) * aim - 84 * call, (47 + 18 * hand + 29 * high) * aim, (52 - 49 * hand - 18 * high) * aim - 10 * call);
+      p.turn("foreR", -3 - 11 * (1 - aim) - (55 * hand + 25 * high) * aim - 4 * call, 0, (70 * hand - 29 * high) * aim);
       float angle = 23.7F * draw;
       p.turn("stringA", angle, 0, 0).size("stringA", 1, 1 + 0.09F * draw, 1).turn("stringB", -angle, 0, 0).size("stringB", 1, 1 + 0.09F * draw, 1);
       if (nock) {
@@ -420,7 +429,7 @@ final class GateA1Art extends FloorArt {
       p.turn("cloak", 10 + 44 * run + 5 * sin(age * 0.2F), 0, 0).turn("head", -8 * low + 26 * lie, 0, 0).turn("body", 2 * sin(age * 0.06F), 0, 0);
       float upper = 6 + 14 * low, fore = 66 - 26 * low;
       arm(p, "R", upper, fore, 12);
-      held(p, "lance", upper + fore, 58 * (1 - low) - 5 * low - 40 * lie + 6 * frozen, 0);
+      held(p, "lance", upper + fore, 58 * (1 - low) + 5 * low - 40 * lie + 6 * frozen, 0);
       arm(p, "L", 30 + 110 * back + 24 * cut, 48 - 30 * cut, 12 + 34 * back + 46 * cut);
       if (back + cut > 0.02F) {
          held(p, "sabre", 78 + 110 * back - 6 * cut, 40 * back - 4 * cut, 40 * cut);
@@ -622,11 +631,12 @@ final class GateA1Art extends FloorArt {
       p.turn("rider", 0, net.minecraft.util.Mth.wrapDegrees(yaw) * south, 0);
       float read = order ? hold(t, 66, 74, 86, 92) : 0, tuck = order ? hold(t, 86, 92, 95, 100) : 0;
       float salute = order ? hold(t, 98, 106, 120, 130) : hold(t, 66, 76, 98, 110);
-      float off = hold(t, 176, 184, 190, 199), settle = ramp(t, 199, 212);
-      float upper = 14 + 48 * still * hand + 10 * (1 - still) * hand + 128 * salute + 118 * off + 30 * read, fore = 40 * hand + 96 * salute + 48 * off * 0.5F + 50 * read + 8;
-      p.turn("armR", -upper * (1 - settle), 0, -6 - 12 * salute).turn("foreR", -fore * (1 - 0.7F * settle), 0, 0);
-      float l = 8 + 118 * off + 38 * read + 34 * tuck, f = 12 + 24 * off + 62 * read + 86 * tuck;
-      p.turn("armL", -l * (1 - settle), 0, 6 - 20 * tuck).turn("foreL", -f * (1 - 0.7F * settle), 0, 0);
+      // both hands go to the helm, lift it off, and carry it down to his knee
+      float off = ramp(t, 174, 184), lifts = ramp(t, 182, 190), settle = ramp(t, 198, 212), own = 1 - off;
+      float upper = 14 + 48 * still * hand + 10 * (1 - still) * hand + 128 * salute + 30 * read, fore = 40 * hand + 96 * salute + 50 * read + 8;
+      p.turn("armR", -upper * own + (-109 + 116 * settle) * off, (7 + 25 * settle) * off, (-6 - 12 * salute) * own + (28 - 15 * settle) * off).turn("foreR", -fore * own - (80 + 29 * settle) * off, 0, (6 + 8 * settle) * off);
+      float l = 8 + 38 * read + 34 * tuck, f = 12 + 62 * read + 86 * tuck;
+      p.turn("armL", -l * own + (-109 + 128 * settle) * off, (-7 - 15 * settle) * off, (6 - 20 * tuck) * own - (28 - 28 * settle) * off).turn("foreL", -f * own - (80 + 45 * settle) * off, 0, -(6 + 7 * settle) * off);
       p.turn("chest", 18 * still * 0.6F + 26 * settle, 0, 5 * settle).turn("helm", -7 * hold(t, 24, 44, 66, 90) + 24 * read - 12 * hold(t, 126, 150, 172, 178), 0, 0);
       if (hand > 0) {
          p.turn("standard", (upper + fore) + 40 * still * 0.7F + 4, 0, 0);
@@ -649,10 +659,11 @@ final class GateA1Art extends FloorArt {
          p.hide("order");
       }
       // there is nobody in it
-      p.move("helm", 0, 1.1F * off - 2.9F * settle, 0.5F * off + 1.5F * settle).turn("helm", 14 * settle, 0, 16 * settle);
-      if (t > 180 && t < 226) {
-         float glow = ramp(t, 180, 188) * (1 - ramp(t, 206, 226));
-         p.size("within", 0.3F + 0.7F * glow, 1 + 9 * glow, 0.3F + 0.7F * glow);
+      float round = settle * (1 - settle) * 4;
+      p.move("helm", 0.22F * settle, 1.0F * lifts - 2.35F * settle, 0.4F * lifts + 0.28F * settle + 0.9F * round).turn("helm", -8 * settle, 0, 9 * settle);
+      if (t > 182 && t < 214) {
+         float glow = ramp(t, 182, 190) * (1 - ramp(t, 197, 214));
+         p.size("within", 0.12F + 0.33F * glow, 1 + 15 * glow, 0.12F + 0.33F * glow);
       } else {
          p.hide("within");
       }

@@ -297,3 +297,26 @@ Touch the tube (`stage.prop(..., 1.2, 1.2, ...)`): the seal cracks, his hand let
 6. **Straw-yellow warnings** instead of orange, for this gate alone. 176 blocks long instead of 160, a tenth over, so the hill has room.
 7. **No fourth phase in a red gate:** the horse gets up instead. Guest: Ferrous Wroughtnaut; Kobolediator would fit too.
 8. **Health** of the creatures 27.6 in all and 45 for the Lord is meant for about 16 minutes. A guess until played.
+
+## 17. As built: where it differs from the plan
+
+Built 2026-12-26 in `GateA1*.java`, `client/GateA1Art.java` and `assets/gatea1/`. It compiles; **it has never been run in a game**. The figures were drawn outside the game with the build's own shapes and poses: `a1-last-charge-figures.png` (every frame of a pose is one of the build's).
+
+| Planned | Built | Why |
+|---|---|---|
+| The Marshal strikes down into the ditch and through the engine's skin | He lifts his hand and the ranks loose three marked volleys at whoever hides there, at most every 150 ticks | One answer for every hiding place, and it can be read from inside |
+| The Square's men step off the bank | They rise out of the mud round him; props do not stop them. Six blows from outside open one side | They come from the ground wherever he stands, also in the Camp and the Crossing |
+| The ranks turn their heads to the hunter and lie down at the end | They lift their spears in groups, flinch when he reels, and sink into the ground at the end | 1,152 boxes in 8 bones; a bone for each head is too many |
+| Unhorsers may run up a wall and vault from there | They vault, from the ground only | Left out: a move of its own for two places |
+| A hold's waves are put down 18 blocks outside their gate | North at z 15 to 17; west and east ten blocks outside, behind the banks | What the ground there allows |
+| After a hold the chest rises on the Killing Ground | It stands in the Camp (0, 0, 41) | The base can do that now, and the beacon is there |
+| Risen soldiers have 0.4 health | 0.33 of a Standfast (1.2), which comes to 0.4 | The same number, said in the code's terms |
+| Group 2 wakes by nearness | It also waits until group 1 is down, unless it is struck | Keeps to six awake for one hunter |
+| Six leaning spears and a torn banner on the gate stone, if the base gets ornaments | Blocks only | Left out; the base now has `dress` and `drift` for it |
+| Drums and horn from the game "until there is a file" | So it is, for every sound | No sound files were made or downloaded |
+
+**The ending** is tied to one clock (`GateA1.DAWN`, `LIGHT_FROM`, `LIGHT_RUNS`): the gold line, the falling banners and the light all read it.
+
+**Carved boxes, counted:** the standing scenery 11,745 (spears, tents, stakes, wheels), ranks 1,152, banners 1,068, the wave 600, the Press 490, the Marshal mounted 385 and on foot 187, a Lancer 341, the foot soldiers 137 to 212. Ground, banks, walls, wagon road and engine skin are blocks of the game. **Blocks were not counted.**
+
+**To look at first in a game:** the hall's 11,745 boxes against the frame rate; the wave over the north bank; both arrangements walked; the purge's shut gates; that the red gate's guest stays in its fort.
