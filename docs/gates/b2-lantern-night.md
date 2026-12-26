@@ -1,7 +1,34 @@
 # Gate b2: The Lantern Night
-Rank B. Lord: Madam Nine, the Mask Broker. 130 x 130 x 70 blocks. Planned 2026-12-26; nothing built. Drawing: `b2-lantern-night.svg` / `.png`. The look is that of `docs/shots/gates/worlds/8-lantern-night.png`. The idea and the ending come from `README.md`. Everything else is Claude's default, for the owner to change (section 15).
+Rank B. Lord: Madam Nine, the Mask Broker. 130 x 130 x 70 blocks. Planned 2026-12-26 and built the same day, not yet seen in a game. Where the build differs from this plan, section 0 is right and the rest is not. Drawing: `b2-lantern-night.svg` / `.png`. The look is that of `docs/shots/gates/worlds/8-lantern-night.png`. The idea and the ending come from `README.md`. Everything else is Claude's default, for the owner to change (section 15).
 
 **How to read the numbers.** Places are (x, y, z) from the middle: x grows east, z grows south, y 0 is where hunters' feet are at the entrance. 20 ticks are one second. Health "1.0" is an ordinary monster of the gate's level. "Share" is what a blow is given as `power(share)`; each creature's own damage number comes on top. Reach is in blocks from the creature's middle.
+## 0. What was built, and where it differs
+Files: `GateB2.java` (clears, twists, red gate, ending, hidden stall), `GateB2Street.java` (blocks), `GateB2Shapes.java` (lanterns, masks, props), `GateB2Bodies.java` (bodies), `GateB2Crowd.java` (the four creatures), `GateB2Nine.java` (the Lord), `client/GateB2Art.java` (sky, light, props, ending), `client/GateB2Moves.java` (every stance), `assets/gateb2/lang/en_us.json` (words). Ground, houses, roofs and stairs are Minecraft blocks; lanterns, masks, awnings and the Great Mask are carved.
+
+All of these are Claude's choices, for the owner to change.
+
+| Planned | Built | Why |
+|---|---|---|
+| About 100,000 blocks | 57,840 and 60,895 (limit 160,000); the hall has 11,045 carved boxes | Fewer middle houses, hollow behind the fronts |
+| House fronts nearer the street | Fronts at x 14, street floor to x 13 | Room for the stalls |
+| Tea houses as whole houses | Two small wings with a passage each | The terrace stays open |
+| Stalls | At z 58, 43, 27 in the west and 59, 43, 27 in the east. In a hunt the big masks stand beside the stalls. Groups, cleats and lamps are where `GateB2Street.spots`, `GateB2Shapes.CLEATS` and `GateB2Street.lamp` put them | Clear ways between them |
+| Lantern strings over the whole street | They leave the middle free | They hid the Great Mask from the entrance |
+| Great Mask lit by lanterns | It shines a little by itself | It has to be read from the Foot Gate |
+| Tumblers on lines only | Also on the loft beams at y 21 | Roads between the lines |
+| Mist near 60, far 190 | Near 80, far 250 | The mask must be seen from below |
+| Ending from her death | 380 ticks in all: the first 60 wait for her death to play, and the times in section 11 count from there | The base starts the ending while she still falls |
+| Shop shutters come down in the ending, and open in a hold | Heard, with a puff of dust, not drawn. The shutter over the steps is drawn | Too many moving parts for what they show |
+| Chest of a hold by the lamp | At (0, 0, 29), near both | The base does not tell `chest` which arrangement it is |
+| Paper streamers as carved things | Particles of paper and dye | Cheaper, and they blow away |
+| Darkness | The strings are dark and beat once in 4 seconds | As planned, drawn by the art |
+| Time limit | One group of sky lanterns after another goes out over 17 minutes, counted from when the hunter first sees the gate | The art is not told the time that is left |
+| Guest | A Wroughtnaut (Mowzie's Mobs). Without that mod, one more Doorkeeper | |
+
+Looked at outside the game, in a small picture maker with stand-ins: both arrangements, most stances of all five, the Great Mask awake, blowing, cracked and open, and the morning. The place was walked by a check: way in free, heart reached, both arrangements the same twice.
+
+Not checked, because it needs a game: how the fights feel, whether each blow lands when its picture does, all sounds, how the light mixes with shaders, speed with the whole hall in view, two hunters or more, and the change of the shutters' walls while somebody stands in them.
+
 ## 1. In one paragraph
 A market street climbs a hill at night, under a thousand red lanterns. The rain has just stopped and the paving shines. Every shop is lit, every stall sells masks, and at the very top a white mask as high as a house looks down between two red posts. It was a festival for one night. People hired a face, and in the morning they were to give it back. Madam Nine liked the takings, so she has not let it be morning. The customers still stand at the stalls. They turn round, and it is only the mask that turns. The hunter fights uphill past fire-carrying sellers, acrobats on the washing lines and a doorkeeper behind a painted screen. A row of shutters rolls up. In the last court a robe stands on a stand, very tall, with a parasol over it and eight masks behind it, and then it breathes in. Each mask is a way of fighting. Whoever strikes at the right moment breaks the mask, and she can never fight that way again. When she falls the lanterns go out, one by one, from the top of the hill to the bottom. The great mask opens along its crack like a pair of doors. Behind it is an ordinary morning.
 ## 2. The place

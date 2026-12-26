@@ -112,9 +112,8 @@ final class GateB2Moves {
       if (dying > 0) {
          // the robe sinks straight down; two masks clap together and drop
          float k = ramp(dying, 0.1F, 0.75F), low = 1 - 0.93F * k, wide = 1 + 0.35F * k;
-         p.move("body", 0, -0.98F * k, 0).size("body", wide, low, wide).size("head", 1 / wide, 1 / low, 1 / wide);
+         p.move("body", 0, -0.98F * k, 0).size("body", wide, low, wide).size("head", 1 / wide, (1 - 0.8F * ramp(dying, 0.62F, 0.95F)) / low, 1 / wide);
          p.move("white", 0, 0, -0.17F * ramp(dying, 0.35F, 0.6F)).move("redL", 0, 0, 0.17F * ramp(dying, 0.35F, 0.6F)).move("redR", 0, 0, 0.17F * ramp(dying, 0.35F, 0.6F));
-         p.turn("head", -88 * ramp(dying, 0.6F, 0.95F), 0, 0);
       }
    }
 
@@ -388,7 +387,7 @@ final class GateB2Moves {
    /** What the art knows of her at this moment. {@code cracks} are 0 to 4 for each of the eight masks. */
    record Nine(int phase, int worn, int how, boolean full, boolean bare, int[] cracks) {
       boolean awake(int mask) {
-         return mask < 4 || this.phase > 1;
+         return this.phase > (mask < 4 ? 0 : 1);
       }
    }
 
@@ -402,7 +401,7 @@ final class GateB2Moves {
    /** Her robe on its stand, before she is in it: {@code breath} 0 to 1 how far it stands out. */
    static void robe(DeepArt.Pose p, float age) {
       hem(p, age * 0.4F, 0, 0, -3, 0.4F);
-      masks(p, new Nine(1, 0, 0, false, false, new int[8]), 0, 0, false, 0);
+      masks(p, new Nine(0, 0, 0, false, false, new int[8]), 0, 0, false, 0);
       p.hide("head").hide("lone").hide("gourd").hide("plates").hide("blank").hide("handL").move("parasol", 0.2F, 0.1F, 0.1F).turn("parasol", 7, 0, 9);
       p.turn("armR", 12, 0, 8).turn("armL", 12, 0, -8);
       ribs(p, 0, 0);

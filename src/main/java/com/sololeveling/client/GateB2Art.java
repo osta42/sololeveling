@@ -216,11 +216,11 @@ final class GateB2Art extends FloorArt {
          List<GateB2Shapes.Lit> dark = DARK.get(arr);
          for (int i = 0; i < dark.size(); i++) {
             if (since > GateB2.out(i, dark.size())) {
-               p.mode(dark.get(i).bone(), 2);
+               p.mode(dark.get(i).bone(), 1);
             }
          }
          if (since > 60) {
-            p.mode("market", 2).mode("gate", 2);
+            p.mode("market", 1).mode("gate", 1);
          }
          if (since > 170) {
             p.mode("hillLights", 2);
@@ -352,7 +352,7 @@ final class GateB2Art extends FloorArt {
       for (int k = 0; k < 13; k++) {
          p.turn("l" + k, 5 * sin(clock * 0.07F + k) * (1 - fall) + 60 * fall * (k % 2 == 0 ? 1 : -1), 0, 4 * sin(clock * 0.06F + k * 2) + 30 * fall * sin(k * 2.0F));
          if (out >= 0 && since > out + (k * 5 % 13) * 3) {
-            p.mode("l" + k, 2);
+            p.mode("l" + k, 1);
          }
       }
    }
@@ -366,10 +366,10 @@ final class GateB2Art extends FloorArt {
       if (state == 1 && since > 130) {
          for (int k = 0; k < 9; k++) {
             if (since > 134 + k * 3) {
-               p.mode("seg" + k, 2);
+               p.mode("seg" + k, 1);
             }
          }
-         p.mode("head", 2);
+         p.mode("head", 1);
       }
    }
 
