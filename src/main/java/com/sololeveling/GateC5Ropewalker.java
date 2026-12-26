@@ -29,7 +29,7 @@ public final class GateC5Ropewalker extends GateLord {
    private float struck;
    private boolean shot;
    private ServerPlayer pulled;
-   private Vec3 from, to;
+   private Vec3 from, to, aim;
    private final List<Integer> leaves = new ArrayList<>();
 
    public GateC5Ropewalker(EntityType<? extends GateC5Ropewalker> type, Level level) {
@@ -80,7 +80,7 @@ public final class GateC5Ropewalker extends GateLord {
 
    @Override
    protected boolean untouched(DamageSource source) {
-      return this.act() == FALLEN && this.age < CLIMBS - 8 || super.untouched(source);
+      return this.act() == FALLEN && this.age < CLIMBS - 8 && source.getEntity() != null || super.untouched(source);
    }
 
    @Override
@@ -208,7 +208,7 @@ public final class GateC5Ropewalker extends GateLord {
          return;
       }
       int under = square.leaf(this.getX(), this.getZ()), act = this.act();
-      if (under >= 0 && square.state(under) == GateC5Square.DOWN && !this.noPhysics && act != FALLEN && act != TURN && Math.abs(this.stage.y(this.getY())) < 1.5) {
+      if (under >= 0 && (square.state(under) == GateC5Square.DOWN || square.state(under) == GateC5Square.HAULED) && !this.noPhysics && act != FALLEN && act != TURN && Math.abs(this.stage.y(this.getY())) < 1.5) {
          // the leaf he has frayed himself, and he is on it
          this.leaf = under;
          this.act(FALLEN);
@@ -234,7 +234,13 @@ public final class GateC5Ropewalker extends GateLord {
       boolean on = square.leaf(hunter.getX(), hunter.getZ()) > -2 && Math.abs(gate.y(hunter.getY())) < 3.0, mine = square.leaf(this.getX(), this.getZ()) > -2;
       this.away = on && mine ? 0 : this.away + 1;
       // he does not wait for those who stay out of his reach: there is a rope over every place in this city
-      if (this.gap <= 0 && (distance > 17.0 || !this.hasLineOfSight(hunter)) && this.away > 60 && GateC5Crowd.ground(level, hunter.getX(), hunter.getY(), hunter.getZ())) {
+      boolean stays = this.second() && gate.clear == GateRoll.Clear.HUNT;
+      if (stays && !mine && this.gap <= 0 && this.last != RIDE) {
+         // home: from half on the square is his ground, and he only leaves it for those who will not come
+         this.begin(RIDE);
+         return;
+      }
+      if (this.gap <= 0 && (distance > 17.0 || !this.hasLineOfSight(hunter)) && this.away > (stays ? 240 : 60) && GateC5Crowd.ground(level, hunter.getX(), hunter.getY(), hunter.getZ())) {
          this.away = 0;
          this.begin(RIDE);
          return;
@@ -297,10 +303,11 @@ public final class GateC5Ropewalker extends GateLord {
       if (first < 0) {
          return false;
       }
+      int room = Math.min(3, square.room());
       this.leaves.add(first);
       for (int by : new int[] {3, 5, 2, 6, 4}) {
          int next = first + by & 7;
-         if (this.leaves.size() < 3 && square.may(next) && this.leaves.stream().noneMatch(l -> Math.abs(l - next) == 1 || Math.abs(l - next) == 7)) {
+         if (this.leaves.size() < room && square.may(next) && this.leaves.stream().noneMatch(l -> Math.abs(l - next) == 1 || Math.abs(l - next) == 7)) {
             this.leaves.add(next);
          }
       }
@@ -315,8 +322,9 @@ public final class GateC5Ropewalker extends GateLord {
    }
 
    /** Through the air from one place to another: {@code k} from 0 to 1. */
-   private void sail(double k, double high) {
-      Vec3 at = this.from.lerp(this.to, Math.clamp(k, 0.0, 1.0));
+   private void sail(double part, double high) {
+      double k = Math.clamp(part, 0.0, 1.0);
+      Vec3 at = this.from.lerp(this.to, k);
       this.setPos(at.x, at.y + 4.0 * high * k * (1.0 - k), at.z);
       this.setDeltaMovement(Vec3.ZERO);
       this.fallDistance = 0.0F;
@@ -475,13 +483,15 @@ public final class GateC5Ropewalker extends GateLord {
          if (this.flag(HOLDS) && Holds.of(this) != null) {
             // round his head, and in the end toward the middle: never over the rim
             GateC5Square square = this.square();
-            if (this.age < this.held + SWINGS - 12 || square == null || square.out(this.getX(), this.getZ()) < 4.0) {
+            if (this.age < this.held + SWINGS - 12 || square == null) {
                this.setYRot(this.getYRot() + 11.0F);
                this.yBodyRot = this.getYRot();
                this.setYHeadRot(this.getYRot());
             } else {
-               Vec3 middle = square.place(0, 0, 0);
-               this.face(middle.x, middle.z, 30.0F);
+               if (this.aim == null) {
+                  this.aim = this.clearing(square);
+               }
+               this.face(this.aim.x, this.aim.z, 30.0F);
             }
          } else if (this.flag(HOLDS)) {
             // a friend cut them loose
@@ -492,15 +502,37 @@ public final class GateC5Ropewalker extends GateLord {
       }
    }
 
+   private double throwsTo() {
+      return 7.0;
+   }
+
+   /** Somewhere to throw them that has ground under it and will keep it: across the middle, or along the street. */
+   private Vec3 clearing(GateC5Square square) {
+      double out = square.out(this.getX(), this.getZ());
+      if (out > 3.5 && out < 13.0) {
+         return square.place(0, 0, 0);
+      }
+      for (int i = 0; i < 12; i++) {
+         double a = Math.toRadians(this.getYRot() + i * 30), x = this.getX() - Math.sin(a) * this.throwsTo(), z = this.getZ() + Math.cos(a) * this.throwsTo();
+         int leaf = square.leaf(x, z);
+         if (GateC5Crowd.ground(this.level(), x, this.getY(), z) && (leaf < 0 || square.state(leaf) == GateC5Square.WHOLE)) {
+            return new Vec3(x, this.getY(), z);
+         }
+      }
+      return this.ahead(3.0);
+   }
+
    private boolean takes(ServerPlayer one) {
       if (!Holds.seize(this, one, SWINGS, 3.6, 1.7, held -> {
          this.flag(HOLDS, false);
-         Holds.toss(this, held, 7.0, this.power(0.7F));
+         Vec3 lands = this.ahead(this.throwsTo());
+         Holds.toss(this, held, GateC5Crowd.ground(this.level(), lands.x, lands.y, lands.z) ? this.throwsTo() : 1.0, this.power(0.7F));
          this.sound(SoundEvents.PLAYER_ATTACK_KNOCKBACK, 1.6F, 0.6F);
       })) {
          return false;
       }
       this.held = this.age;
+      this.aim = null;
       this.flag(HOLDS, true);
       this.sound(SoundEvents.LEASH_KNOT_PLACE, 2.0F, 0.6F);
       return true;
@@ -652,6 +684,9 @@ public final class GateC5Ropewalker extends GateLord {
 
    /** Down with the leaf he frayed; and up again by its rope, out of breath. */
    private void fallen() {
+      if (this.age == 0) {
+         return;
+      }
       GateC5Square square = this.square();
       if (square == null) {
          this.done(20);
@@ -698,7 +733,9 @@ public final class GateC5Ropewalker extends GateLord {
             return;
          }
          this.from = this.position();
-         this.to = hunter.position();
+         GateC5Square square = this.square();
+         boolean home = square != null && this.second() && this.gate().clear == GateRoll.Clear.HUNT && square.leaf(this.getX(), this.getZ()) == -2;
+         this.to = home ? square.place(square.round(hunter.getX(), hunter.getZ()), 4.2, 0) : hunter.position();
          this.sound(SoundEvents.CROSSBOW_SHOOT, 2.0F, 0.5F);
          this.markExactly(this.to.x, this.to.y, this.to.z, 2.2, RIDES, 0.9F, GateC5Square.VIOLET, null);
          this.loose();
@@ -730,7 +767,8 @@ public final class GateC5Ropewalker extends GateLord {
    @Override
    protected void turning(ServerLevel level, int phase) {
       GateC5Square square = this.square();
-      if (square == null) {
+      if (square == null || this.age == 0) {
+         // it is called once in the tick it begins, before anything of it is set up
          return;
       }
       if (this.age == 1) {

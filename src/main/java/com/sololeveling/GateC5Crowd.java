@@ -58,6 +58,12 @@ public final class GateC5Crowd {
          return super.hurt(source, !this.level().isClientSide && source.getEntity() != null && this.open() ? amount * 1.4F : amount);
       }
 
+      @Override
+      public void die(DamageSource source) {
+         this.noPhysics = false;
+         super.die(source);
+      }
+
       /** A blow at all before it, with a wound for whom it hits. */
       protected void strikes(double reach, float arc, float share, Wounds.Kind wound) {
          for (ServerPlayer player : this.hunters(reach + 3.0)) {

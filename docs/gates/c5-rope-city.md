@@ -18,7 +18,7 @@ The canyon runs north and south. Its walls stand 34 to 42 from the middle and go
 | E | **The Square** | round (0, -19): middle to 6.6, eight leaves to 16.4 | 0 | The Lord's ground |
 | F | The hung houses | sixteen, from y -18 to y 26 | - | Drawn, out of reach; they go down in the ending |
 
-`heart()` (0, 0, -14), `chest()` the same: on the middle, which never falls. `anchor()` (0, 0, -19): the Windlass, a great drum in the middle of the square. `lordReach()` 15. `fallBelow()` -14.
+`heart()` (2, 0, -15), `chest()` the same: on the middle, which never falls, between two pins. `anchor()` (0, 0, -17), before the Windlass, a great drum in the middle of the square. `lordReach()` 13. `fallBelow()` -14.
 
 - **From the entrance.** *Near:* the winch house, jars, a bridge of planks going out over nothing. *The fight:* the court with its lines of washing, and behind it the square under the Great Knot, 60 blocks off. *Far:* house after house on ropes, one over another, down the canyon into gold haze. *Below:* fields, a river, trees as small as moss.
 - **Edges.** Rock on both sides and behind; to the north the canyon goes on as drawn rock into the haze.
@@ -65,7 +65,7 @@ The canyon runs north and south. Its walls stand 34 to 42 from the middle and go
 | Shape | What |
 |---|---|
 | `hall` | the Great Knot, all ropes, the hung houses and their bridges, washing on lines, awnings, swifts, the far canyon |
-| `leaf`, `pin` | eight of each; `span` the last bridge, plank by plank; `skip` the turning rope; `windlass`; `tin`; `hat` what is left of him |
+| `leaf` | eight, each with its pin, its stay and the drawn boards; `span0`, `span1` the last bridge; `windlass` with the turning rope; `tin`; `hat` what is left of him |
 | `wash0` to `wash2`, `rigger`, `ballast`, `foreman`, `ropewalker` | who is here |
 
 ## 7. Creatures
@@ -123,8 +123,8 @@ A Ballast a third larger with a bell for a hat, bar white. Rings it (24 ticks): 
 - **Death.** He comes undone. The knot goes slack, the hat sinks, he runs down into a heap. The hat stays.
 
 ## 9. The fight, clear by clear
-- **Purge.** Three groups, then the last bridge, which hangs from the square's edge, is hauled up plank by plank. He comes when a hunter is within 15 of the heart.
-- **Hunt.** He is loose from the start and walks the whole city, coming down on a rope beside whoever is alone (a ring, 24 ticks). Away from the square he only sweeps, vaults and throws the noose. At half he goes back to the square and stays there. All bridges stand.
+- **Purge.** Three groups, then the last bridge, which hangs from the square's edge, is hauled up plank by plank. He comes when a hunter is within 13 of the heart.
+- **Hunt.** He is loose from the start and walks the whole city, coming down on a rope beside whoever is alone (a ring, 34 ticks). Away from the square he only sweeps, vaults and throws the noose. At half he goes back to the square and stays there. All bridges stand.
 - **Hold.** On the square, round the Windlass, which holds the whole city up. Waves come over the edges: Washing from the air, Riggers down the stays, Ballasts let down on ropes, each to a leaf. The leaves are not cut before he comes.
 
 | Wave | 1 | 2 | 3 | 4 | 5 | 6 and on |

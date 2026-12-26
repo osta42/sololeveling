@@ -1,9 +1,9 @@
 package com.sololeveling;
 
 import java.util.ArrayList;
-import java.util.HashSet;
+import java.util.HashMap;
 import java.util.List;
-import java.util.Set;
+import java.util.Map;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
@@ -37,7 +37,9 @@ public final class GateC5Square {
    private final FloorProp[] props = new FloorProp[8];
    private final List<List<Was>> gone = new ArrayList<>();
    private final FloorProp windlass;
-   private final Set<UUID> tripped = new HashSet<>();
+   private final Map<UUID, Integer> tripped = new HashMap<>();
+   /** Where round the square each hunter was a tick ago. */
+   private final Map<UUID, Double> stood = new HashMap<>();
    private GateC5Ropewalker sweeper;
    private int skip = -1;
 
@@ -104,6 +106,11 @@ public final class GateC5Square {
    /** How many leaves may be down or condemned at once. */
    private int most() {
       return this.stage.lord() instanceof GateLord lord ? Math.min(4, 1 + Math.max(1, lord.phase())) : 2;
+   }
+
+   /** How many more may go now. */
+   int room() {
+      return this.most() - this.busy();
    }
 
    private int busy() {
@@ -174,6 +181,12 @@ public final class GateC5Square {
             this.stage.level.setBlock(at, Blocks.AIR.defaultBlockState(), SETTLED);
          }
       }
+      for (GateC5Town.Cell cell : GateC5Town.leafCells(leaf, this.stage.arrangement)) {
+         // what somebody has built on it goes with it
+         for (int y = 0; cell.y() == -1 && y < 5; y++) {
+            this.clear(this.stage.middle.offset(cell.x(), y - 1, cell.z()));
+         }
+      }
       this.set(leaf, DOWN, LIES);
       Vec3 at = this.place(leaf * 45, 11.0, 0), ring = this.place(leaf * 45, 10.0, GateC5Shapes.STAY_Y);
       Fx.shards(this.stage.level, ring.x, ring.y, ring.z, 26, 0.3, 0.5, HEMP);
@@ -183,8 +196,16 @@ public final class GateC5Square {
       this.stage.level.playSound(null, at.x, at.y, at.z, SoundEvents.WOODEN_TRAPDOOR_OPEN, net.minecraft.sounds.SoundSource.HOSTILE, 3.0F, 0.5F);
    }
 
+   private void clear(BlockPos at) {
+      BlockState now = this.stage.level.getBlockState(at);
+      if (!now.isAir() && !now.is(Blocks.LIGHT)) {
+         this.stage.level.destroyBlock(at, true);
+      }
+   }
+
    private void back(int leaf) {
       for (Was was : this.gone.get(leaf)) {
+         this.clear(was.at);
          if (this.stage.level.getBlockState(was.at).isAir()) {
             this.stage.level.setBlock(was.at, was.state, SETTLED);
          }
@@ -234,6 +255,8 @@ public final class GateC5Square {
    void skip(GateC5Ropewalker lord, double from) {
       this.sweeper = lord;
       this.skip = 0;
+      this.tripped.clear();
+      this.stood.clear();
       this.windlass.state(1 | (this.stage.level.random.nextBoolean() ? 2 : 0) | (int)Math.floorMod(Math.round(from / 5.0), 72L) << 2);
    }
 
@@ -256,15 +279,14 @@ public final class GateC5Square {
          Vec3 at = this.place(now, 9.0, 0.5);
          this.stage.level.playSound(null, at.x, at.y, at.z, SoundEvents.PLAYER_ATTACK_SWEEP, net.minecraft.sounds.SoundSource.HOSTILE, 1.6F, 0.5F);
       }
-      if ((this.skip - LAID) % ROUND == 1) {
-         this.tripped.clear();
-      }
       if (now != was && this.sweeper != null) {
          for (ServerPlayer hunter : this.stage.hunters()) {
             double r = this.out(hunter.getX(), hunter.getZ()), y = this.stage.y(hunter.getY()), at = this.round(hunter.getX(), hunter.getZ());
-            double before = net.minecraft.util.Mth.wrapDegrees(at - was), after = net.minecraft.util.Mth.wrapDegrees(at - now);
-            boolean crossed = Math.abs(before) < 60.0 && (now > was ? before >= 0.0 && after < 0.0 : before <= 0.0 && after > 0.0);
-            if (crossed && r > 1.9 && r < 16.8 && y > -0.6 && y < SHIN && this.tripped.add(hunter.getUUID())) {
+            Double stood = this.stood.put(hunter.getUUID(), at);
+            double before = net.minecraft.util.Mth.wrapDegrees((stood == null ? at : stood) - was), after = net.minecraft.util.Mth.wrapDegrees(at - now);
+            boolean crossed = Math.abs(before) < 60.0 && Math.abs(after) < 60.0 && (now > was ? before >= 0.0 && after < 0.0 : before <= 0.0 && after > 0.0);
+            if (crossed && r > 1.9 && r < 16.8 && y > -0.6 && y < SHIN && this.skip - this.tripped.getOrDefault(hunter.getUUID(), -99) > 25) {
+               this.tripped.put(hunter.getUUID(), this.skip);
                this.sweeper.trips(hunter);
             }
          }
