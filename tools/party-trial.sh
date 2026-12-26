@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# Two connected players go through everything a party does together: joining, the lift, creatures, deeper floors, raids, gates,
+# the floor 10 boss, and what goes wrong on the way. One test game hosts a world for this computer only; the other joins it.
+#   bash tools/party-trial.sh [join,lift,creatures,deeper,troubles,raids,gates,boss]
+# Pictures: run/party-host/screenshots, run/party-guest/screenshots. Takes both test slots.
+cd "$(git rev-parse --show-toplevel)"
+S=src/main/java/com/sololeveling
+clean() { rm -f $S/PartyTrial.java $S/client/PartyTrialClient.java; rm -f build/classes/java/main/com/sololeveling/PartyTrial*.class build/classes/java/main/com/sololeveling/client/PartyTrial*.class; }
+trap clean EXIT
+cp tools/party-trial/PartyTrial.java $S/; cp tools/party-trial/PartyTrialClient.java $S/client/
+rm -rf run/party-bus run/party-host/screenshots run/party-guest/screenshots run/party-host/saves; mkdir -p run/party-bus
+gradle="$(ls -d "$HOME"/.gradle/wrapper/dists/gradle-9.2.1-bin/*/gradle-9.2.1/bin/gradle | head -1)"
+"$gradle" --offline -q classes > run/party-build.log 2>&1 || { tail -30 run/party-build.log; echo "FAIL it does not build"; exit 1; }
+bash hollowcrown/tools/test-game.sh runPartyHostClient ${1:+-Ponly=$1} > run/party-host.log 2>&1 & host=$!
+until grep -q 'Setting user\|BUILD' run/party-host.log; do sleep 2; kill -0 $host 2>/dev/null || break; done
+bash hollowcrown/tools/test-game.sh runPartyGuestClient > run/party-guest.log 2>&1 & guest=$!
+wait $host; sleep 20
+kill -0 $guest 2>/dev/null && { touch run/party-bus/guest.cmd.9999; echo "the guest's game is still up"; }
+wait $guest
+grep -a '\[party trial\]' run/party-host.log | sed 's/^.*\[party trial\] //' | cut -c1-900
+grep -aE 'crash report|Game crashed|TRIAL ERROR' run/party-host.log run/party-guest.log | head
+grep -qa 'RESULT PASSED' run/party-host.log && echo "PASSED: party trial" || echo "FAIL: party trial"
