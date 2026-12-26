@@ -44,17 +44,17 @@ The owner: "Magic ... should be pretty strong, like pretty overpowered ... glass
 | Rending Leap | 4 + 3 x POWER + 0.6 x L | 411 |
 | Sundering Line | 3 + 3.7 x POWER + 0.5 x L | 493 |
 | Gravewell | 4 + 3.5 x INT + L + 2.5 x STAFF | 974, Mage 1,283 |
-| Ribbon Cut | 250% + 15% x L of the main hand | 507 |
-| Mirrorstep | 300% + 20% x L of the main hand | 633 |
-| Ruinous Blow | ATK x (5 + 0.3 x L) x (1 + missing health) | 1,033 |
+| Ribbon Cut (new 2026-12-26) | POWER x (4.5 + 0.35 x L) | see "The three who fight up close" |
+| Mirrorstep (new 2026-12-26) | POWER x (7 + 0.5 x L) | same |
+| Ruinous Blow (new 2026-12-26) | POWER x (7 + 0.4 x L) x (1 + half the share of health missing) | same |
 | Arcane Lance | 4.5 + 1.2 x INT + 0.9 x L + 5.4 x STAFF | 1,100 |
 | Rimebind | 2 + 0.5 x INT + 2.6 x STAFF | 496 |
 | Fanfire | each arrow 1 + 0.1 x L + 0.16 x BOW, before its speed; all arrows count on one target | about 120 an arrow |
 | Breaking Roar | 4.5 + 3.5 x POWER + 1.5 x L | 504 |
 | Cinderfall | 8 + 7.3 x POWER + 1.2 x L | 987 |
-| Aegis | shield of 10% + 1.5% x L of the caster's health | 64 of 258 |
+| Aegis (new 2026-12-26) | shield of 15% + 1.5% x L of the caster's health, half as much again with full Resolve | 30% at skill level 10 |
 
-- **POWER** is the weapon of the hunter's own style: blade for the melee jobs, STAFF for a Mage, BOW (a full draw, Perception in it) for a Ranger; the best in hand without a job. Code: `Jobs.power`.
+- **POWER** is the weapon of the hunter's own style: blade for the melee jobs (since 2026-12-26 with the job's own multiplier in it), STAFF for a Mage, BOW (a full draw, Perception in it) for a Ranger; the best in hand without a job. Code: `Jobs.power`.
 - **Styles:** a job deals 40% outside its own (`Jobs.OFF_STYLE`): Mage magic, Ranger bows and crossbows, the other three melee. Twin Tempest follows the blades. Holy spells are full for a Guardian too. No job: everything open.
 - **Magic:** spells of the spell mods do x2 for anyone, x1.75 more for a Mage. A Silent Gear staff's bolts now grow with Intelligence and the job, but get no x2: they fire fast and cost no stones.
 - **The Mage is frail:** 20% less health, and a creature's blow up close does 25% more.
@@ -113,6 +113,25 @@ The Veil and Echo Edge still answer a spell as they did.
 **Measured** (2026-12-26, real spells from a real staff in a small test world; the test staff hits 21% harder than the bench the skill numbers above stand for): Arcane Lance 9,656, Rimebind 6,040, Ember Field 7,290, Last Word 18,138. The four lightning spells: Static Dart 2,457, Forked Arc 6,143, Thunderclap 6,143, Skybreak 10,090. All 34 spells: `docs/balance/spells.md`.
 **Outside 5,000 to 10,000, left for the owner to tune:** much above it Blizzard 17,072, Holy Beam 15,833, Immolation 15,209, Fire Storm 14,928, Penance 13,485; a hair above it Fire Breath 10,353, Skybreak 10,090. Below it Arcane Barrage 4,449, Frost Elemental 2,245 (its summon hits seldom), Judgement 118 (a blow with the weapon in hand, not magic; no fault of the Mage). To change one spell, set its line in `MageNumbers.LANDED`: half the number makes it twice as strong. `SHORT` and `LONG` there move all cooldown spells.
 **Not checked:** the Mage in the whole pack, with shaders, or in real play; that is the owner's to feel.
+
+## The three who fight up close (2026-12-26, checklist O25, branch `claude/classes-buff-8b5fa2`)
+Owner: "the other classes need to be mega buffed", "i want teh classes to all be up to standard". Every number is in `ClassNumbers.java`; why, and what it comes to beside the Mage and the Ranger: `docs/CLASSES.md`. L is the skill's level.
+
+Each has a gauge beside the mana bar, always on. **Resolve** (Guardian): blows taken, parried and dealt; up to 20% less damage taken, and when full the next Aegis or Gatebreaker is half as strong again. **Fury** (Berserker): blows dealt and health lost; up to 30% more damage and 2% health a blow. **Flow** (Blade Dancer): blows dealt, and far more for one slipped or parried; up to 20% more damage, a slipped blow takes 2 s off their skills, and at full Flow one creature's blow in five misses.
+
+| Skill | Job | Unlock | Mana | Cooldown | Effect |
+|---|---|---|---|---|---|
+| Gatebreaker | Guardian | 55 | 30 | 12 s | All in front within 5 blocks: POWER x (7 + 0.4 x L), thrown back, 40% of their posture (bosses 20%, not thrown). Costs nothing if nobody is there. |
+| Sanctum | Guardian | 70 | 50 | 40 s | 10 s of ground, 7 blocks round: each second heals the party on it 2% + 0.1% x L and burns foes for POWER x (1 + 0.04 x L), slowing them. |
+| Oathwall | Guardian | 100 | 70 | 150 s | 8 s + 0.4 s x L: party members within 16 blocks take 80% less, a third of that reaches the Guardian, who takes half of everything. Then a burst, 8 blocks round: POWER x (10 + 0.5 x L), up to three times that for what was held. |
+| Warpath | Berserker | 55 | 35 | 18 s | A charge of 10 + 0.4 x L blocks that carries off what it meets (not bosses) and slams it down: POWER x (6 + 0.4 x L). +10 Fury each. |
+| Red Harvest | Berserker | 70 | 45 | 28 s | Three sweeps of 3, 4.5 and 6 blocks: POWER x (4 + 0.2 x L) each; 4% health for each creature cut, 20% a sweep at most. |
+| Unbowed | Berserker | 100 | 60 | 150 s | 8 s + 0.4 s x L: no blow takes the last point of health and Fury stays full. 30% health at the end. The void still kills. |
+| Slipstream | Blade Dancer | 55 | 30 | 30 s | 8 s + 0.4 s x L: dodges cost no stamina and cut what they pass, 4.5 blocks: POWER x (2 + 0.1 x L). |
+| Razor Waltz | Blade Dancer | 70 | 45 | 26 s | 4 s of blades round the dancer, 4.5 blocks: 16 cuts of POWER x (0.8 + 0.04 x L). |
+| Last Dance | Blade Dancer | 100 | 60 | 120 s | One creature within 8 blocks, the dancer unhurtable: 12 cuts of POWER x (1 + 0.05 x L) and a last of POWER x (10 + 0.8 x L). Half as strong without Flow; spends all of it. Goes on to the next foe if the first falls. |
+
+Also: Bulwark Cry strikes back at whoever strikes the Guardian (POWER x 1.5, twice a second at most for one creature). Blood Oath gives back 8% of full health a blow at most. Sanctum, Red Harvest, Oathwall, Razor Waltz and Last Dance's search for a new foe leave villagers and animals alone.
 
 ## The six skills that already existed (levels 5 to 30)
 
