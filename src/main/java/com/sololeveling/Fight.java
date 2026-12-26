@@ -223,7 +223,10 @@ public final class Fight {
    public static Hurled hurl(Mob mob, Vec3 from, Vec3 to, BlockState what, float size, float amount, double radius, Wounds.Kind wound) {
       Hurled thing = new Hurled(mob, what, size, amount, radius, wound);
       thing.setPos(from);
-      thing.setDeltaMovement(arc(from, to, 1.1, Hurled.GRAVITY));
+      // the air takes a hundredth of its speed each tick
+      Vec3 way = to.subtract(from);
+      double ticks = Math.ceil(Math.max(6.0, way.horizontalDistance() / 1.1)), sum = (1.0 - Math.pow(0.99, ticks)) / 0.01;
+      thing.setDeltaMovement(way.x / sum, (way.y + Hurled.GRAVITY * (ticks - sum) / 0.01) / sum, way.z / sum);
       mob.level().addFreshEntity(thing);
       return thing;
    }

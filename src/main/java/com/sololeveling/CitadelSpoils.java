@@ -418,7 +418,8 @@ public final class CitadelSpoils {
          return amount;
       }
       if (boss(mob)) {
-         return fixedBlows(mob) ? raised(amount, mob.getAttributeValue(Attributes.ATTACK_DAMAGE), mob.getAttributeBaseValue(Attributes.ATTACK_DAMAGE),
+         // an area or a thrown thing of ours is worked out already: a light splash is not one of that mod's fixed numbers
+         return fixedBlows(mob) && source.getDirectEntity() != null && !(source.getDirectEntity() instanceof Hurled) ? raised(amount, mob.getAttributeValue(Attributes.ATTACK_DAMAGE), mob.getAttributeBaseValue(Attributes.ATTACK_DAMAGE),
             source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_ARMOR)) : amount;
       }
       if (mob instanceof FloorMob) {
