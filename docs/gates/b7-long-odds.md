@@ -204,6 +204,7 @@ Everything of sections 1 to 12 is built. No game has been run. What came out oth
 - **He catches himself by the Boot in two ways only:** he runs into one of his own towers, or his rake is parried. He never simply stands.
 - **While he collects, folds up or changes phase the cards rest.** One thing at a time to read.
 - **The house collects only when he is in the hall.** In a hunt he waits with it until he is back.
+- How many waves a hold has, the base decides (five in the offline check); a sixth is ready.
 - Paying costs half a share, never more than leaves one heart, and not again within 3 seconds.
 - Each card has its own sign and colour, and shows in four ways: the great cards at the north wall, the card over his head (hung lower and beside him where the ceiling is low), a line of text, and a sound. The boot is white, the wheel red, the eye blue, the coin amber.
 - The sign with the wheel and four cards stands 7 blocks higher than in the concept, on struts: from the raft the paddle wheel would hide it.
