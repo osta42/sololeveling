@@ -182,8 +182,8 @@ So there is always a safe side, it is always smaller, and the hunter can read it
 | Time | What happens |
 |---|---|
 | 0:00 | The sky, the drake, the lights. At the rail she opens one eye, and shuts it |
-| 0:20 | **Group 1**, 2 Eyas, under the balcony at (-20, 42). They hide behind each other. Wakes at 12 blocks |
-| 0:50 | West mews. Hung drakes turn their heads away. **Group 2** at (-51, 8): a Tapped, its post at (-55, 8) before the open pen W4, and an Eyas behind it. Room to learn the tap. Wakes at 14 |
+| 0:20 | **Group 1**, 3 Eyas (2 before the mob overhaul), under the balcony at (-20, 42). They hide behind each other. Wakes at 12 blocks |
+| 0:50 | West mews. Hung drakes turn their heads away. **Group 2** at (-51, 8): a Tapped, its post at (-55, 8) before the open pen W4, alone since the mob overhaul. Room to learn the tap. Wakes at 14 |
 | 1:40 | Brood room, warm and still. The canvas mother nods. The back of the cradles, four empty, numbered 7 to 10. **Group 3** at (0, -65): the Beater, post (0, -71), and a Tapped, post (14, -71). Wakes as soon as a hunter is in the room |
 | 2:30 | **Group 4**, a Tapped and an Eyas from the east mews (51, -10), post (55, -10), come in by the east door when one of group 3 is left. Whoever took the east way meets 4 first and 2 comes |
 | 3:10 | All eight down: the north gates rise. She lies with her chin in the worn bowl, facing the glass, so facing the hunter who comes out beside it |
@@ -268,3 +268,45 @@ Falling plaster hurts nobody: it is light, and drawn. The slabs vanish into dust
 10. **The thread to 4:** the broken claw, leading with the left, the leaf outline, and claw marks 2.5 times as large. Never said aloud.
 11. **One egg rocks at the end.** Nothing follows from it unless the owner wants it to.
 12. **Her violet falls straight down** to the king; only the others' goes up in casks to floor 6.
+
+## 12. Mob overhaul (2026-12-25)
+Follows `docs/MOB-OVERHAUL.md`. Built and compiled; **not played, not tested, no pictures taken**. Where this section and section 6 differ, this one counts. Code: `Floor15Mobs`, `Floor15Mother`, poses in `Floor15Rig`.
+
+**Eyas**
+- **Pull down** (new): every young one near a hunter (two to four) runs to its own side of them, low, for 20 ticks behind a gold ring, then all spring. Each bite that lands (0.5) makes it cling. When at least two cling, one holds the hunter to the ground: 34 ticks with three, 24 with two. Then all tear at once: 1.4 and two Bleed with three, 1.0 and one Bleed with two. A parry sends that one rolling on its back. A friend's blow on the holder frees the hunter. **Alone, strike them:** a clinging one that is hit falls off, and one by itself cannot hold anybody.
+- **Up and back** (new): it springs onto a ledge 1 to 3 blocks up, or, where there is none, hangs on a wall by its hind claws, screams, and comes down inside a gold ring (0.9, can be parried). The mews have few ledges, so it is mostly walls. Blocks that players put down count as ledges.
+- The Eyas numbered 9 moved from group 2 to **group 1**, so three meet the hunter at the start. There are still four, and nine to put down in all.
+- Hop reaches 2.1 round instead of 1.6; the ring is drawn as wide.
+
+**Tapped**
+- **Spill** (new): it throws its neck and the blood at its collar flies: three orange rings, 16 ticks (0.6), then violet pools that burn for 4 seconds (0.15 every 12 ticks, one Burn). Only on the line or furious. A torn collar also drips a small pool every 2 seconds as it walks.
+- **A drake whose tap was shut neither spills nor drips.** The kindness pays a little more.
+- **Swing** (new), on the line only: it leans on the glass and runs a bow round its post through where the hunter stood (1.2, can be parried: it ploughs in). Both edges of its path are drawn in gold for 16 ticks. It does not begin if a wall is in the way. It throws hunters outwards from the post.
+- After a blow it draws off and goes round the hunter at 5.6 blocks, the other way each time. Hook leaves Bleed.
+
+**Beater**
+- **Snatch** (new), loose only: rears with both forefeet open for 22 ticks behind a gold fan, 5.2 long. If it lands (0.6), it carries the hunter up for 2 seconds, about 8 blocks or as high as the vault allows, over another hunter if one is within 14. Then it lets go. The hunter lands for 1.2, and whoever is within 2.4 is hurt too; an orange ring shows where. A parry, a friend's blow or a stagger prevents it. A second jump just above the floor breaks the fall.
+- **Over your head** (new): crouches 16 ticks, flies over the hunter and comes down behind them in an orange ring 3.4 wide (0.9), already turning. On the line too, if the line is long enough. Not where the roof is too low.
+- Between blows it goes round at 6.8 blocks.
+
+**The Broodmother**
+- **Lash** (new): whoever stays behind her for 2 seconds gets the tail low along the stone, from one side to the other (0.8, after 25 ticks) and back (0.9, 18 ticks later). 17 long, 170 degrees; both can be parried. It takes the place of the general kick. The old Tail stays, and now answers anyone behind her, not only the nearest.
+- **Turning round** (new): she looks over her shoulder at the hunter she has left alone longest (more than 10 seconds), then whips round to them in about a second, and her next attack is theirs. Alone, she does it to a hunter at her back who is too far for the tail, or while the tail rests. The turn itself hurts nobody.
+- She fights the hunter chosen for each attack, no longer always the nearest. **Stoop** goes to whoever stands farthest off, unless they stand before the eggs.
+- Bite leaves Bleed, Fire leaves Burn.
+
+**Numbers**, since every creature's usual blow rose:
+
+| Attack | Was | Now |
+|---|---|---|
+| Beater, Fall | 2.6 | 1.6 |
+| Beater, Downbeat | 1.9 | 1.5 |
+| Tapped, Skim | 1.6 | 1.4 |
+| Tapped, Hook | 1.3 | 1.2 |
+| Burning ground, hot bollard | 0.28 | 0.15 |
+
+- Fury still adds a quarter, but no single blow goes above 1.6.
+- Fall and Stoop are true areas now: a third wider (6 and 8 blocks), the whole blow only in the inner half, a splash outside. Their rings are drawn that wide. Fans, strips and lanes keep their size: they show exactly what hits.
+- All pushes use `Fight.throwBack`. The wind of both Gales stays its own push, and so does easing hunters out from under her.
+
+**To look at when playing:** whether a hunter hangs well under the Beater's claws; whether the young sit right on a wall and not in it; whether the Tapped finds room for its swing; whether the Broodmother's quick turn is too quick for someone alone.

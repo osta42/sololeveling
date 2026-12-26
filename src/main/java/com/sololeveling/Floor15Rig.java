@@ -513,6 +513,34 @@ public final class Floor15Rig {
             s.neckY = 46 * up + 30 * cut;
             s.crouch = 0.12F * (up + cut);
          }
+         case Floor15Mother.LASH -> {
+            // drawn far round to one side, along the stone to the other, and back again
+            float warn = hold(t, 0, 18, 22, 27), low = hold(t, 20, 25, 46, 58), over = hold(t, 0, 16, 50, 64);
+            float side = -1 * ramp(t, 0, 18) + 2 * ramp(t, 22, 29) - 2 * ramp(t, 40, 47) + ramp(t, 50, 64);
+            s.tailX = 30 * warn - 16 * low + 10 * hold(t, 30, 35, 38, 42);
+            s.tailY = 92 * side + 5 * sin(t * 2.6F) * warn;
+            s.tailCurl = 34 * side - 60 * (hold(t, 21, 24, 25, 30) - hold(t, 39, 42, 43, 48));
+            s.bodyY = -12 * side;
+            s.bodyZ = 4 * side;
+            s.neckY = 52 * over;
+            s.headY = 22 * over;
+            s.crouch = 0.24F * Math.max(warn, low);
+            s.jaw = 12 * low;
+         }
+         case Floor15Mother.WHIRL -> {
+            // first the head finds them over her shoulder, then the rest of her comes after it
+            float look = hold(t, 0, 12, 16, 30), go = hold(t, 13, 18, 32, 42), left = has(told, Floor15Mother.LEFT) ? 1 : -1;
+            s.neckY = s.neckY * (1 - look) + left * 96 * look;
+            s.headY = left * 36 * look;
+            neck(s, HIGH, 0.45F * look);
+            s.crouch = 0.16F * look + 0.1F * go;
+            s.bodyUp += 0.35F * go;
+            s.bodyZ = -left * 6 * go;
+            s.tailY -= left * 40 * look;
+            s.tailCurl = -left * 46 * go;
+            s.wings(0.02F + 0.24F * go, 10 * go);
+            s.jaw = 16 * go;
+         }
          case Floor15Mother.CHAINS -> {
             float up = hold(t, 0, 18, 23, 26), down = hold(t, 23, 26, 32, 46);
             s.bodyX = -13 * up + 4 * down;
@@ -774,6 +802,38 @@ public final class Floor15Rig {
             s.tailX = 14 * go;
             s.walk = 0;
          }
+         case Floor15Mobs.LEAK -> {
+            // the neck goes back and shivers; then it is thrown across, and what runs from the collar flies
+            float back = hold(t, 0, 12, 22, 26), fling = hold(t, 21, 25, 34, 46), over = ramp(t, 23, 33);
+            s.neck(-34, -30, 14, 34, back);
+            s.neck(52, 20, 10, -8, 0.8F * fling);
+            s.neckY = 9 * sin(t * 1.9F) * back + (-52 + 104 * over) * fling;
+            s.headX = -12 * back + 6 * fling;
+            s.headZ = 16 * sin(t * 1.4F) * back - 24 * fling;
+            s.jaw = 12 * back + 28 * fling;
+            s.bodyX = -7 * back + 6 * fling;
+            s.open[0] = s.open[1] = 0.22F * back;
+            s.raise[0] += 34 * back;
+            s.raise[1] += 34 * back;
+            s.throat = Math.max(s.throat, 0.9F * ramp(t, 4, 18) * (1 - ramp(t, 34, 46)));
+         }
+         case Floor15Mobs.SWING -> {
+            // it leans on its line: the collar is drawn towards the post, the body hangs outwards from it
+            float in = has(told, Floor15Mobs.SIDE) ? 1 : -1, set = hold(t, 0, 12, 16, 20), go = hold(t, 16, 21, 42, 53);
+            s.neck(22, 6, 0, -4, 0.5F * set + go);
+            s.neckY = in * (30 * set + 46 * go);
+            s.headY = -in * 34 * go;
+            s.headX = 0;
+            s.bodyZ = -in * (7 * set + 24 * go);
+            s.crouch = 0.35F * set;
+            s.jaw = 18 * go;
+            s.wings(0.3F * set + 0.82F * go, 26 * set + 10 * go + 5 * sin(t * 0.9F) * go);
+            s.reach[0] = s.reach[1] = 0;
+            s.leg(2, 40 * go, 20 * go, 24 * go, 0);
+            s.leg(3, 40 * go, 20 * go, 24 * go, 0);
+            s.tailY = -in * 34 * go;
+            s.walk *= 1 - go;
+         }
          case Floor15Mobs.PLOUGH -> {
             float d = hold(t, 0, 3, 32, 42);
             s.crouch = 0.95F * d;
@@ -911,6 +971,54 @@ public final class Floor15Rig {
             s.neck(30, 10, 0, 0, back);
             s.jaw = 20 * back;
          }
+         case Floor15Mobs.SNATCH -> {
+            float rear = hold(t, 0, 16, 20, 23), grab = hold(t, 20, 23, 28, 44);
+            s.bodyX = -24 * rear + 12 * grab;
+            s.bodyUp += 0.6F * rear;
+            // both forefeet up and open, then down and shut
+            s.leg(0, -62 * rear - 46 * grab, 34 * rear + 8 * grab, -34 * rear + 30 * grab, 20 * rear - 6 * grab);
+            s.leg(1, -62 * rear - 46 * grab, 34 * rear + 8 * grab, -34 * rear + 30 * grab, 20 * rear - 6 * grab);
+            s.wings(0.12F + 0.4F * rear + 0.2F * grab, 42 * rear - 12 * grab);
+            s.neck(-16, -6, 6, 0, rear);
+            s.neck(44, 12, 4, 0, 0.8F * grab);
+            s.neckY *= 1 - Math.max(rear, grab);
+            s.jaw = 20 * rear + 10 * grab;
+         }
+         case Floor15Mobs.CARRY -> {
+            float air = ramp(t, 0, 6), opens = ramp(t, 37, 42);
+            flight(s, air, t, 0.62F);
+            for (int i = 0; i < 2; i++) {
+               // over the flight's own: these two hang down before it and hold
+               s.leg(i, -92 * air, -34 * air, -10 * air, (4 + 16 * opens) * air);
+            }
+            s.neck(40, 14, 4, 0, 0.8F * air);
+            s.neckY = 6 * sin(t * 0.2F) * air;
+            s.headX = 34 * air;
+            s.jaw = 8 + 10 * opens;
+         }
+         case Floor15Mobs.SETTLE -> {
+            float air = 1 - ramp(t, 20, 28), land = hold(t, 22, 27, 29, 38);
+            flight(s, air, t, 0.62F);
+            for (int i = 0; i < 2; i++) {
+               s.leg(i, -60 * air, -20 * air, 0, 14 * (1 - ramp(t, 0, 12)));
+            }
+            s.neck(34, 10, 0, 0, 0.7F * Math.max(air, land));
+            s.headX = 20 * air + 8;
+            s.crouch = 0.5F * land;
+            s.wings(Math.max(air, 0.5F * land), 30 * sin(t * 0.62F) * air - 12 * land);
+         }
+         case Floor15Mobs.OVER -> {
+            float set = hold(t, 0, 12, 15, 19), air = hold(t, 15, 20, 38, 44), land = hold(t, 40, 43, 47, 56);
+            flight(s, air, t, 0.8F);
+            s.crouch = 0.65F * set + 0.6F * land;
+            s.wings(Math.max(0.12F, Math.max(0.6F * set, Math.max(air, 0.8F * land))), 56 * set + 32 * sin(t * 0.8F) * air - 14 * land);
+            s.bodyX = -6 * set;
+            s.wholeX = -20 * hold(t, 16, 20, 24, 31) + 14 * hold(t, 30, 35, 38, 42);
+            s.neck(34, 12, 0, 0, 0.6F * air + 0.7F * land);
+            s.neckY *= 1 - Math.max(set, air);
+            s.headX = 26 * air;
+            s.jaw = 16 * set + 10 * air;
+         }
          case Floor15Mobs.GALE -> {
             float rear = hold(t, 0, 22, 66, 74), beat = hold(t, 25, 29, 66, 72), pant = hold(t, 72, 80, 100, 110);
             s.bodyX = -20 * rear + 6 * pant;
@@ -943,7 +1051,7 @@ public final class Floor15Rig {
    }
 
    /** {@code lift}: how far a sleeping one has raised its head, at the end. */
-   public static Stance eyas(int act, float t, float age, float walk, float step, float lift) {
+   public static Stance eyas(int act, float t, float age, float walk, float step, float lift, int told) {
       Stance s = new Stance();
       float breath = sin(age * 0.11F);
       s.walk = walk * 1.5F;
@@ -984,6 +1092,69 @@ public final class Floor15Rig {
             s.wholeZ = 176 * roll;
             s.wholeUp = 1.12F * roll;
             s.jaw = 20 * (air + 0.6F * roll);
+         }
+         case Floor15Mobs.PULL -> {
+            float low = hold(t, 2, 12, 18, 21), air = hold(t, 19, 22, 27, 32);
+            s.crouch = 0.55F * low;
+            s.bodyZ += 4 * sin(t * 2.3F) * low;
+            s.neck(38, 12, 0, 0, low);
+            s.neck(14, -10, 0, 0, air);
+            s.headX = 2 - 10 * air;
+            s.headY = 0;
+            s.headZ = 0;
+            s.bodyX = -14 * air;
+            s.jaw = 16 * low + 36 * air;
+            for (int i = 0; i < 4; i++) {
+               s.leg(i, (i < 2 ? -56 : 42) * air, 0, 0, i < 2 ? 12 * air : 0);
+            }
+         }
+         case Floor15Mobs.LATCH -> {
+            // teeth shut, feet braced, all of it pulling backwards
+            float d = ramp(t, 0, 4), tug = sin(t * 0.9F);
+            s.walk = 0;
+            s.crouch = (0.38F + 0.1F * tug) * d;
+            s.bodyX = (-9 + 5 * tug) * d;
+            s.bodyY = 9 * sin(t * 0.55F) * d;
+            s.neck(12, -14, 0, 0, d);
+            s.neckY = 14 * sin(t * 1.1F) * d;
+            s.headX = -14 * d;
+            s.headY = 0;
+            s.headZ = 26 * sin(t * 1.1F + 0.6F) * d;
+            s.jaw = 9 * d;
+            for (int i = 0; i < 4; i++) {
+               s.leg(i, -26 * d, 0, 0, 8 * d);
+            }
+            s.tailX = 26 * d;
+            s.tailY = 40 * sin(t * 0.8F) * d;
+         }
+         case Floor15Mobs.ROLL -> {
+            float roll = ramp(t, 0, 7) * (1 - ramp(t, 23, 31));
+            s.walk = 0;
+            for (int i = 0; i < 4; i++) {
+               s.leg(i, 30 * roll * sin(t * 0.6F + i * 1.6F), 0, 0, 0);
+            }
+            s.wholeZ = -176 * roll;
+            s.wholeUp = 1.12F * roll;
+            s.neck(-14, 0, 0, 0, roll);
+            s.jaw = 14 * roll;
+         }
+         case Floor15Mobs.PERCH -> {
+            boolean wall = has(told, Floor15Mobs.SIDE);
+            float set = hold(t, 0, 6, 8, 11), up = hold(t, 8, 11, 16, 20), sit = hold(t, 16, 21, 34, 38), down = hold(t, 35, 38, 44, 47), land = hold(t, 45, 48, 52, 62), air = Math.max(up, down);
+            s.crouch = 0.8F * set + (wall ? 0.2F : 0.65F) * sit + 0.8F * land;
+            s.bodyX = -16 * up + 10 * down;
+            // against a wall it hangs upright by its hind claws, chest out
+            s.wholeX = wall ? -46 * sit : 0;
+            s.bodyZ = 6 * sin(t * 2.4F) * hold(t, 24, 28, 34, 37);
+            s.neck(26, 14, 0, 0, sit + 0.5F * down);
+            s.headX = 22 * sit;
+            s.headY *= 1 - sit;
+            s.jaw = (10 + 10 * sin(t * 1.3F)) * hold(t, 23, 25, 30, 34) + 28 * down;
+            for (int i = 0; i < 4; i++) {
+               s.leg(i, (i < 2 ? -50 : 40) * air + (wall ? i < 2 ? -30 : -34 : 0) * sit, (wall && i > 1 ? 30 : 0) * sit, 0, (wall ? 16 : 0) * sit);
+            }
+            s.tailX = 14 - (wall ? 40 : 0) * sit;
+            s.walk = 0;
          }
          case Floor15Mobs.CALL -> {
             float d = hold(t, 0, 8, 22, 30);

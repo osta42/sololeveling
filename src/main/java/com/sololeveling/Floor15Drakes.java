@@ -540,6 +540,7 @@ final class Floor15Drakes {
       this.fan("wrake", 0, 11, 0, 120, FAIR);
       this.fan("wbite", 4, 16, 0, 30, FAIR);
       this.fan("wtail", 0, 15, 180, 130, FAIR);
+      this.fan("wlash", 0, 17, 180, 170, FAIR);
       this.fan("wfire", 14, 26, 0, 44, DANGER);
       this.fan("wfire2", 14, 14, 0, 44, DANGER);
       this.fan("wgale", 0, 20, 0, 90, DANGER);
@@ -617,7 +618,9 @@ final class Floor15Drakes {
       }
       this.fan("whalfl", 0, 7, 90, 180, DANGER);
       this.fan("whalfr", 0, 7, -90, 180, DANGER);
-      this.fan("wdrop", 0, 4.5, 0, 360, DANGER);
+      // an area: a third wider than its number (DeepBoss.WIDER)
+      this.fan("wdrop", 0, 5.98, 0, 360, DANGER);
+      this.fan("wclaw", 0, 5.2, 0, 80, FAIR);
       this.fan("wgale", 0, 14, 0, 70, DANGER);
       this.dust();
    }
@@ -679,8 +682,8 @@ final class Floor15Drakes {
          Floor15Shapes.number(this.s, 0, .74, .875, .16, i, Floor15Shapes.SHADE);
       }
       this.s.bone("whop", "root", v(0, 0, 0));
-      this.s.ring(v(0, .07, 0), UP, 1.6, .1, .05, 22, FAIR, 0);
-      this.s.ring(v(0, .066, 0), UP, 1.1, .05, .04, 18, FAIR, .3);
+      this.s.ring(v(0, .07, 0), UP, 2.1, .1, .05, 26, FAIR, 0);
+      this.s.ring(v(0, .066, 0), UP, 1.45, .05, .04, 20, FAIR, .3);
    }
 
    private void hung() {

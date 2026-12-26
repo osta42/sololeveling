@@ -86,6 +86,7 @@ final class Floor15Art extends FloorArt {
             sign(p, "whalfl", act == Floor15Mobs.DOWNBEAT && left && t < 25, t);
             sign(p, "whalfr", act == Floor15Mobs.DOWNBEAT && !left && t < 25, t);
             sign(p, "wdrop", act == Floor15Mobs.DROP && t < 31, t);
+            sign(p, "wclaw", act == Floor15Mobs.SNATCH && t < 23, t);
             sign(p, "wgale", act == Floor15Mobs.GALE && t < 68, t);
             if (act == Floor15Mobs.DROP) {
                // it leaves the ground, its warning does not
@@ -94,7 +95,7 @@ final class Floor15Art extends FloorArt {
             dust(p, act == Floor15Mobs.FALL ? t - 24 : -1, 16, 2.0F);
          }
          case "eyas" -> {
-            Floor15Rig.emit(Floor15Rig.EYAS, Floor15Rig.eyas(act, t, age, walk, step, 0), new Bones(p));
+            Floor15Rig.emit(Floor15Rig.EYAS, Floor15Rig.eyas(act, t, age, walk, step, 0, told(mob)), new Bones(p));
             tag(p, mob.form());
             sign(p, "whop", act == Floor15Mobs.HOP && t < 27, t);
             p.move("whop", 0, -lift(mob, partial), 3.6F * (1 - Math.clamp((t - 18) / 8, 0.0F, 1.0F)));
@@ -178,6 +179,7 @@ final class Floor15Art extends FloorArt {
       sign(p, "wrake", act == Floor15Mother.RAKE && t < 33, t);
       sign(p, "wbite", act == Floor15Mother.BITE && t < 24, t);
       sign(p, "wtail", act == Floor15Mother.TAIL && t < 22, t);
+      sign(p, "wlash", act == Floor15Mother.LASH && t < 44, t);
       boolean last = mob.flag(Floor15Mother.LAST), fire = act == Floor15Mother.FIRE;
       sign(p, "wfire", fire && !last && t > 4 && t < 80, t - 4);
       sign(p, "wfire2", fire && last && t > 4 && t < 80, t - 4);
@@ -247,7 +249,7 @@ final class Floor15Art extends FloorArt {
             Stance s = Floor15Rig.mother(Floor15Mother.FALL, Floor15Rig.END + since, 5, 0, 0, 0, 0, 0);
             Floor15Rig.emit(Floor15Rig.MOTHER, s, new Bones(p));
             inside(p, s, 4);
-            for (String sign : new String[] {"wrake", "wbite", "wtail", "wfire", "wfire2", "wgale", "wc0", "wc1", "wc2", "wc3", "wc4", "sdark", "sround"}) {
+            for (String sign : new String[] {"wrake", "wbite", "wtail", "wlash", "wfire", "wfire2", "wgale", "wc0", "wc1", "wc2", "wc3", "wc4", "sdark", "sround"}) {
                show(p, sign, false);
             }
             for (int i = 0; i < 24; i++) {
@@ -257,7 +259,7 @@ final class Floor15Art extends FloorArt {
          }
          case "eyas" -> {
             float lift = state >= 16 ? ramp(since, 10, 50) : 0;
-            Floor15Rig.emit(Floor15Rig.EYAS, Floor15Rig.eyas(Floor15Mobs.FALL, 100, age, 0, 0, lift), new Bones(p));
+            Floor15Rig.emit(Floor15Rig.EYAS, Floor15Rig.eyas(Floor15Mobs.FALL, 100, age, 0, 0, lift, 0), new Bones(p));
             tag(p, state & 15);
             show(p, "whop", false);
             young(p);
