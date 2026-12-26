@@ -442,7 +442,7 @@ public final class MobTrial {
          if (age % 40 == 5 || Math.abs(player.getY() - boss.getY()) > 2) {
             player.teleportTo(level, boss.getX() + 3, boss.getY() + 0.1, boss.getZ(), 90, 0);
          }
-         if (age < 1200 && says(boss, "isSleep").equals("true")) {
+         if (slept < 1200 && says(boss, "isSleep").equals("true")) {
             from = t - Math.min(age, 60);
             slept++;
          }
@@ -472,7 +472,8 @@ public final class MobTrial {
       }
       if (age >= 360) {
          // a boss's own guard and leaps may cost it less; never much more than the limit
-         check(lost / 10.0 > 1000 && lost / 10.0 < 3900, "%s loses %.0f a second under heavy blows", BOSSES[which], lost / 10.0);
+         // one blow lands whole however heavy (owner) and is made up for in the seconds after
+         check(lost / 10.0 > 1000 && lost / 10.0 < 3900 + Math.max(0, biggest - 3500) / 10.0, "%s loses %.0f a second under heavy blows", BOSSES[which], lost / 10.0);
          log("   %.0f health at level 100; blow by blow: %s", boss.getMaxHealth(), each);
          log("   of 40 blows %d landed, the biggest %.0f; %d refused, %d while it could not be hurt, armour %d", landed, biggest, refused, shielded, boss.getArmorValue());
          watched = null;
