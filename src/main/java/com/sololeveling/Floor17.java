@@ -61,6 +61,7 @@ public final class Floor17 extends FloorPlan {
       return shape.startsWith("cloth") ? 40 : switch (shape) {
          case "chain" -> 100;
          case "beam" -> 50;
+         case "wreath" -> 24;
          default -> shape.startsWith("crown") ? 30 : 16;
       };
    }
@@ -72,7 +73,7 @@ public final class Floor17 extends FloorPlan {
 
    @Override
    public List<String> shapes() {
-      return List.of("hall", "robe", "page1", "page2", "page3", "page4", "cadet1", "cadet2", "cadet3", "pretender", "ninth", "crown1", "crown2", "crown3", "crown4", "cloth1", "cloth2", "cloth3", "cloth4", "chain", "lid", "beam", "quill", "candle");
+      return List.of("hall", "robe", "page1", "page2", "page3", "page4", "cadet1", "cadet2", "cadet3", "pretender", "ninth", "crown1", "crown2", "crown3", "crown4", "cloth1", "cloth2", "cloth3", "cloth4", "chain", "lid", "beam", "quill", "candle", "wreath");
    }
 
    @Override
@@ -130,6 +131,12 @@ public final class Floor17 extends FloorPlan {
          new View("court", 0, 8.1, -50, 180, -14),
          new View("page_pluck", -4, 0, 60, 180, 4, 9, "f17_page", Page.PLUCK),
          new View("page_flit", -4, 0, 60, 180, 0, 15, "f17_page", Page.FLIT),
+         new View("page_snatch", -4, 0, 60, 180, 2, 13, "f17_page", Page.SNATCH),
+         new View("cadet_salute", -4, 0, 60, 180, 0, 9, "f17_cadet", Cadet.SALUTE),
+         new View("cadet_triple", -4, 0, 60, 180, 0, 43, "f17_cadet", Cadet.TRIPLE),
+         new View("pretender_ask", 0, 6, -24, 180, -6, 18, "f17_pretender", Pretender.ASK),
+         new View("ninth_throw", 0, 8, -51, 180, -10, 34, "f17_ninth", Ninth.THROW),
+         new View("ninth_order", 0, 8, -51, 180, -10, 22, "f17_ninth", Ninth.ORDER),
          new View("cadet_bow", -4, 0, 60, 180, 0, 11, "f17_cadet", Cadet.BOW),
          new View("cadet_lunge", -4, 0, 60, 160, 0, 20, "f17_cadet", Cadet.BOW),
          new View("cadet_guard", -4, 0, 60, 180, 0, 24, "f17_cadet", Cadet.GUARD),

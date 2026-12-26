@@ -293,3 +293,28 @@ The king is his own heir. Floor 20 needs no change: there he wears this crown, w
 11. **A grey cloth falls over the statue of each dead heir.** None for the Ninth.
 12. **Dusk rose** is the light, from windows seen only on the way home. No violet but dry stains.
 13. **One straight hall** with two side walks, 160 blocks long, no traps in the room. The room's part is its slope and its thrones.
+
+## Mob overhaul (2026-12-25)
+Built from `docs/MOB-OVERHAUL.md`, section 4. Compiled only: nothing here has been seen or played yet. All numbers and choices are Claude's defaults, for the owner to change.
+
+**Page (thief).**
+- *Snatch,* new: sways low from foot to foot for 16 ticks (gold lane, glint), then darts 7 blocks past the hunter. 0.5, can be parried (then it lies tangled for 30 ticks). If it lands, the Page takes the hunter's longest passing good effect, shows it as a knot of light, and carries it to its heir. Endless effects are never taken. A hunter with none is slowed for 3 s, and the heir gets quickness instead.
+- *Present,* new: it kneels 16 ticks and hands it over. The heir has the effect for up to 10 s, at level II at most, and rests a quarter less meanwhile. **Any blow of a hunter on the Page before that sends the effect back.** With no heir left it keeps it.
+- Moves in a zigzag and round the far side of the candle stands. It now also steals while no crown is worn; Flit still needs the crown.
+
+**Cadet (duellist).**
+- *Three cuts,* new: at 16, 27 and 50 ticks. The first two are 0.55. Then the blade goes up and waits, glints at 41, and falls: 1.3 and Bleed. Only a parry of the third leaves him open.
+- *Salute,* new: blade to the brow, 20 ticks with a gold lane, then almost 9 blocks in 7 ticks. 1.1, can be parried. This gives heirs I and II, who have no Descend, an answer to distance.
+- Circles at 5.8 blocks, and gives ground when it is not his turn and the hunter is within 3.4.
+
+**Pretender (heavy).**
+- *May I,* new: one hand held out, 22 ticks, glint at 15. 0.6, can be parried (dizzy 40 ticks). Whoever is taken is swung round for 2 s, faster and faster, and let go: at another hunter if one is within 15 blocks, else 10 blocks away. 0.9 for both if they meet. Others within 3.2 of the pair are swept away (0.5, ring on the floor). A friend's blow or a stagger ends it.
+- Dances: three beats to one side, three to the other, never straight.
+- Curtsey went from 2.0 to 1.5. The hem now runs out about 1.7 times as wide, since its disc is a third wider (5.9 blocks).
+
+**The Ninth (leader).**
+- *His crown,* new. He was given none (section 6), so he makes one of his own scales: his choice of blow does not contradict the story. 24 ticks with the whole loop drawn in gold, thrown at whoever keeps farthest back (5.5 to 16 blocks, also up on the plinth), 18 ticks out on one side and 18 home on the other. 0.9 each way and Dent. A parry strikes it down and leaves him open 34 ticks. Walls shorten the loop.
+- *Order,* new. The nine heirs are dead before he wakes, so there was nobody to order. **Two Pages who hid behind the last plinth come out,** three if there are three hunters or more, twice in a fight at most. He points, gold rings show under the hunters, and each Page keeps to a hunter of its own for 12 s, the farthest first. They steal for him, and fall to leaf when he dies. The floor therefore has up to 4 (6) more small ones than the 14 of section 7.
+- Audience went from 2.4 to 1.5: full in the inner half, 60% to the edge, a splash outside. The ring is **not** a third wider, because the train that draws it is no longer than that. Gilding throws back 3.
+
+**All.** No blow is above 1.6, a crown's fury included. Old pushes use `Fight.throwBack`; Pluck still pulls. The train's push in Audience stays as it was, for it is a wall and no blow.
