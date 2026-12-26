@@ -84,7 +84,7 @@ public final class PartyTrial {
          }
          if (watching) {
             for (Mob mob : mobs(p)) {
-               if (mob.getTarget() instanceof ServerPlayer at) {
+               if (prey(mob) instanceof ServerPlayer at) {
                   TARGETS.computeIfAbsent(mob.getUUID(), id -> new HashSet<>()).add(at.getUUID());
                }
             }
@@ -236,6 +236,38 @@ public final class PartyTrial {
       }
    }
 
+   /** Whom it fights: the descent's own creatures keep that to themselves. */
+   private static ServerPlayer prey(Mob mob) {
+      if (mob instanceof DeepBoss) {
+         if (mob instanceof FloorMob floor && floor.asleep()) {
+            return null;
+         }
+         try {
+            var f = DeepBoss.class.getDeclaredField("prey");
+            f.setAccessible(true);
+            return (ServerPlayer)f.get(mob);
+         } catch (ReflectiveOperationException e) {
+            throw new RuntimeException(e);
+         }
+      }
+      return mob.getTarget() instanceof ServerPlayer at ? at : null;
+   }
+
+   private static boolean won(int floor) {
+      return on(() -> {
+         Object instance = ((Map<?, ?>)field(Floors.class, "INSTANCES")).get(floor);
+         try {
+            var f = instance == null ? null : instance.getClass().getDeclaredField("state");
+            if (f != null) {
+               f.setAccessible(true);
+            }
+            return f != null && f.getInt(instance) == 2;
+         } catch (ReflectiveOperationException e) {
+            throw new RuntimeException(e);
+         }
+      });
+   }
+
    private static List<Mob> mobs(ServerPlayer p) {
       return p.serverLevel().getEntitiesOfClass(Mob.class, p.getBoundingBox().inflate(120.0), m -> m instanceof Enemy && m.isAlive());
    }
@@ -320,20 +352,24 @@ public final class PartyTrial {
       int[] ticks = on(() -> new int[] {CAME.get(player("host").getUUID())[1], CAME.get(player("guest").getUUID())[1]});
       check(Math.abs(ticks[0] - ticks[1]) <= 1, "they arrive in the same moment (ticks %d and %d)", ticks[0], ticks[1]);
       for (String who : List.of("host", "guest")) {
-         String at = on(() -> {
+         String[] at = {""};
+         // the land round them is there a moment after they are
+         until(10, () -> (at[0] = on(() -> {
             ServerPlayer p = player(who);
             HallProp car = HallProp.near(p.serverLevel(), HallProp.CAR, p.blockPosition(), 8.0);
             return car == null ? "no car" : Math.sqrt(p.distanceToSqr(car.getX(), p.getY(), car.getZ() - 2.4)) < 3.4 && Math.abs(p.getY() - car.getY()) < 1.5 ? "" : p.position() + " car " + car.position();
-         });
-         check(at.isEmpty(), "%s stands in the floor's car %s", who, at);
+         })).isEmpty());
+         check(at[0].isEmpty(), "%s stands in the floor's car %s", who, at[0]);
       }
+      double apart = on(() -> (double)player("host").distanceTo(player("guest")));
+      check(apart > 0.6, "side by side, not in each other (%.2f apart)", apart);
       check(until(15, () -> !see("host", "dim").equals("overworld") && see("host", "dim").equals(see("guest", "dim")) && is("host", "screen", "") && is("guest", "screen", "")),
          "both screens show the floor (%s, %s)", see("host", "dim"), see("guest", "dim"));
       check(until(10, () -> is("host", "sees", 2) && is("guest", "sees", 2)), "they see each other there");
    }
 
    private static void win(int floor) {
-      for (int i = 0; i < 90 && on(() -> Floors.cleared(server)) < floor; i++) {
+      for (int i = 0; i < 90 && !won(floor); i++) {
          go(() -> {
             for (Mob mob : mobs(player("guest").serverLevel().players().isEmpty() ? player("host") : Floors.floor(player("guest")) == floor ? player("guest") : player("host"))) {
                mob.invulnerableTime = 0;
@@ -342,7 +378,7 @@ public final class PartyTrial {
          });
          sleep(1);
       }
-      check(on(() -> Floors.cleared(server)) >= floor, "floor %d is won", floor);
+      check(won(floor), "floor %d is won", floor);
    }
 
    // ---------------------------------------------------------------- the parts
@@ -446,11 +482,16 @@ public final class PartyTrial {
          return right + "/" + all;
       });
       check(health.split("/")[0].equals(health.split("/")[1]), "creatures have 40%% more health for two hunters (%s)", health);
-      // the two stand on either side of them
+      // the two stand on either side of one, and it and those near it wake
       go(() -> {
          TARGETS.clear();
          STRUCK.clear();
-         Mob mob = mobs(player("host")).getFirst();
+         Mob mob = mobs(player("host")).stream().max(java.util.Comparator.comparingLong(m -> mobs(player("host")).stream().filter(o -> o.distanceToSqr(m) < 400).count())).orElseThrow();
+         for (Mob other : mobs(player("host"))) {
+            if (other instanceof FloorMob floor && other.distanceToSqr(mob) < 400) {
+               floor.rouse();
+            }
+         }
          for (String who : List.of("host", "guest")) {
             double side = who.equals("host") ? -3 : 3;
             BlockPos at = BlockPos.containing(mob.getX() + side, mob.getY(), mob.getZ());
@@ -503,18 +544,22 @@ public final class PartyTrial {
       check(until(8, () -> is("host", "rider", true) && is("guest", "rider", true)), "both ride on in the car");
       arrived(2, 40);
       shot("4-floor-2");
-      // the leader goes up; the member wins the floor and asks for the next one
+      // on floor 1 again the leader goes up early; the member wins the floor and asks for the next one
+      home(true);
+      ask(1, null);
+      tell("guest", "yes");
+      arrived(1, 40);
       go(() -> Floors.withdraw(player("host")));
       sleep(2);
-      win(2);
+      win(1);
       check(until(10, () -> is("guest", "prompt", Party.PROMPT_FLOOR)), "with the leader gone up, the member on the floor is asked");
       tell("guest", "yes");
       check(until(5, () -> is("host", "prompt", Party.PROMPT_APPROVE) && is("host", "purpose", Party.FLOOR)), "their yes goes to the leader as a request");
       sleep(2);
-      check(floor("guest") == 2 && floor("host") == 0, "nobody goes before the leader's yes");
+      check(floor("guest") == 1 && floor("host") == 0, "nobody goes before the leader's yes");
       shot("4-floor-approve");
       tell("host", "yes");
-      arrived(3, 60);
+      arrived(2, 60);
       // and back up together
       go(() -> {
          ServerPlayer host = player("host");
@@ -675,6 +720,8 @@ public final class PartyTrial {
          for (Object run : List.copyOf((List<?>)field(SealedGates.class, "RUNS"))) {
             call(SealedGates.class, "end", run, true);
          }
+         call(SealedGates.class, "unpublish", player("host"));
+         call(SealedGates.class, "unpublish", player("guest"));
       });
    }
 

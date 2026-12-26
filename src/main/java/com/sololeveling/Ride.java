@@ -68,7 +68,7 @@ public final class Ride {
    }
 
    /** Each rider's own place in a car, so that they don't push each other: a square round its middle. */
-   private static double[] place(int i) {
+   static double[] place(int i) {
       return new double[] {(i % 2 == 0 ? -0.6 : 0.6) * (1 + i / 4), (i / 2 % 2 == 0 ? -0.6 : 0.6)};
    }
 

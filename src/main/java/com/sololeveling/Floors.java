@@ -605,7 +605,9 @@ public final class Floors {
       IN.put(player.getUUID(), floor);
       BlockPos entry = instance.slot.entry();
       Ride.stand(pocket, floor, entry);
-      move(player, pocket, entry.getX() + 0.5, entry.getY(), entry.getZ() + 0.5, 180.0F);
+      // a party that arrives together stands side by side in the car, not in each other
+      double[] at = instance.hunters.size() > 1 && Ride.waits(pocket, floor) ? Ride.place(instance.hunters.size() - 1) : new double[] {0.0, 0.0};
+      move(player, pocket, entry.getX() + 0.5 + at[0], entry.getY(), entry.getZ() + 0.5 + at[1], 180.0F);
       pocket.playSound(null, entry, SoundEvents.PLAYER_TELEPORT, SoundSource.PLAYERS, 1.0F, 0.7F);
       player.sendSystemMessage(Component.translatable("spire.solo_leveling.enter", floor).withColor(0xAA55FF));
       Sys.overlay(player, Component.translatable(titleKey(floor), floor, FLOORS));
