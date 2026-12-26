@@ -466,6 +466,37 @@ public final class Spells {
       event.getRelevantPlayers().forEach(player -> PacketDistributor.sendToPlayer(player, all));
    }
 
+   private static java.lang.reflect.Method known;
+   private static boolean lookedForKnown;
+
+   /** How many staff spells a hunter knows, kept as {@code spell.learned} for quests; the gear mod holds the list itself. */
+   @SubscribeEvent
+   public static void onTick(net.neoforged.neoforge.event.tick.PlayerTickEvent.Post event) {
+      if (!(event.getEntity() instanceof ServerPlayer player) || player.tickCount % 20 != 0) {
+         return;
+      }
+      if (!lookedForKnown) {
+         lookedForKnown = true;
+         try {
+            known = Class.forName("com.sgexpansion.StaffMagic").getMethod("known", Player.class);
+         } catch (ReflectiveOperationException | LinkageError e) {
+            known = null;
+         }
+      }
+      if (known == null) {
+         return;
+      }
+      try {
+         int count = ((java.util.List<?>)known.invoke(null, player)).size();
+         if (Sys.data(player).num("spell.learned") != count) {
+            Sys.data(player).num("spell.learned", count);
+            player.syncData(SoloLeveling.DATA);
+         }
+      } catch (ReflectiveOperationException e) {
+         known = null;
+      }
+   }
+
    @SubscribeEvent
    public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
       CASTS.remove(event.getEntity().getUUID());
