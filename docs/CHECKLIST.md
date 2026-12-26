@@ -234,7 +234,7 @@ Rules and all choices: `docs/gates/README.md`. How to build one: `docs/gates/BUI
 - [x] **Q1. The rulebook:** 48 places, eight a rank, 38 new Lords and 10 of the pack, how a gate scales. Defaults are Claude's, for the owner to change.
 - [x] **Q2. Eight drawn:** b1, b2, a1, a2, a3, s1, s2, s3.
 - [~] **Q3. The shared base:** written and compiled 2026-12-26, never run (test T35).
-- [ ] **Q4. Batch 1 planned**, one session for each of the eight.
-- [ ] **Q5. Batch 1 built.**
+- [x] **Q4. Batch 1 planned** 2026-12-26, each on its own branch (`claude/gate-<id>-plan-...`), not merged. The gaps they found in the base are closed (`docs/gates/BUILDING.md`).
+- [~] **Q5. Batch 1 built**, each in the session that planned it.
 - [ ] **Q6. The owner looks at batch 1**, before the other 40.
 - [ ] **Q7. Batches 2 to 6:** e1 to e8, d1 to d8, c1 to c8, then b3 to b8, a4 to a8 and s4 to s8 in two batches.
