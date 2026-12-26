@@ -74,6 +74,15 @@ final class Floor11Art extends FloorArt {
       if (broken) {
          p.hide("barL").hide("barR");
       }
+      if (act != Standee.STAB || dying > 0) {
+         p.hide("spike");
+      }
+      if (act == Standee.STATUE && dying == 0) {
+         // one of the kept again: not a breath, not a sway. Just before it goes, the ice on it ticks
+         float in = ramp(t, 0, 5), tick = t > 14 ? 0.9F * Math.max(0, sin(t * 0.8F) - 0.86F) / 0.14F : 0;
+         p.turn("body", 4 + 5 * in, 0, tick).turn("head", 17 * in, 2 * tick, 0).turn("reach", -9 * in, 0, 0).turn("legL", -2 * in, 0, 0).turn("legR", 2 * in, 0, 0);
+         return;
+      }
       if (act == FloorMob.SLEEP && dying == 0) {
          // both hands on a rail that is not there, eyes lowered
          p.hide("bar").turn("body", 9, 0, 0).turn("head", 17, 0, 0).turn("reach", -9, 0, 0);
@@ -128,6 +137,32 @@ final class Floor11Art extends FloorArt {
             p.turn("head", -10 * lift - 16 * down * (1 - home), 0, 0).turn("legL", -20 * down * (1 - home), 0, 0).turn("legR", 24 * down * (1 - home) + 8 * lift, 0, 0);
             p.move("body", 0, -0.16F * down * (1 - home), 0);
          }
+         case Standee.STAB -> {
+            // the right hand breaks an icicle off, is drawn back past the hip, and drives it in
+            float snap = hold(t, 0, 3, 4, 7), back = hold(t, 3, 11, 13.5F, 15.5F), out = hold(t, 13.5F, 15.8F, 19, 30), held = ramp(t, 2, 4) * (1 - ramp(t, 24, 31));
+            p.turn("body", 8 * snap - 5 * back + 21 * out, 38 * back - 34 * out, 3 * back).turn("head", 4 * snap - 8 * out, -32 * back + 28 * out, 0);
+            p.turn("armR", 14 * snap + 26 * back - 16 * out, -8 * out, 10 * snap).move("armR", 0.05F * snap, -0.08F * snap - 0.04F * back, -0.42F * back + 0.44F * out);
+            p.turn("spike", -24 * back + 4 * out, 0, 0).turn("armL", 12 * out, 0, 0).move("reach", 0, 0, -0.06F * out);
+            p.turn("bar", 0, 9 * back - 10 * out, 5 * (back + out)).turn("legR", 20 * back - 30 * out, 0, 0).turn("legL", -14 * back + 26 * out, 0, 0);
+            if (held < 0.05F) {
+               p.hide("spike");
+            } else {
+               p.size("spike", held, held, held);
+            }
+         }
+         case Standee.RUSH -> {
+            // the ice cracks off it, it drops its weight, and runs behind the rail
+            float free = 1 - ramp(t, 1, 5), shake = hold(t, 1, 4, 6, 10) * sin(t * 2.9F), crouch = hold(t, 5, 13, 16, 18.5F), go = ramp(t, 16, 19), run = sin(t * 1.15F);
+            p.turn("body", 5 * free - 9 * crouch + 23 * go, 0, 3 * shake + 3 * run * go).turn("head", 17 * free - 18 * go + 6 * crouch, 6 * shake, 5 * shake);
+            p.turn("reach", -9 * free + 9 * crouch - 16 * go, 0, 0).move("reach", 0, 0, -0.22F * crouch + 0.2F * go).move("root", 0, -0.1F * crouch + 0.05F * go * Math.abs(run), 0);
+            p.turn("legL", -18 * crouch + 44 * run * go, 0, 0).turn("legR", 26 * crouch - 44 * run * go, 0, 0).turn("skirt", 20 * go, 0, 6 * run * go);
+         }
+         case Standee.SKID -> {
+            // heels first, the rail runs on without it
+            float in = 1 - ramp(t, 0, 3), stop = hold(t, 0, 4, 7, 16);
+            p.turn("body", 23 * in - 15 * stop, 0, 4 * stop * sin(t * 0.9F)).turn("head", -18 * in + 12 * stop, 0, 0).turn("reach", -16 * in - 22 * stop, 0, 0).move("reach", 0, 0, 0.2F * in + 0.16F * stop);
+            p.turn("legL", -34 * stop, 0, 0).turn("legR", 20 * stop, 0, 0).turn("skirt", 20 * in - 16 * stop, 0, 0).move("root", 0, -0.08F * stop, 0);
+         }
          case Standee.STUCK -> {
             // caught half round in the ice, it tugs
             float tug = Math.max(0, sin(t * 0.52F)), out = ramp(t, 42, 50), a = 1 - out;
@@ -152,6 +187,9 @@ final class Floor11Art extends FloorArt {
    }
 
    private static void fanwing(FloorMob mob, DeepArt.Pose p, float age, int act, float t, float walk, float dying) {
+      if (act != Fanwing.LOAD || dying > 0 || t < 1 || t >= 38) {
+         p.hide("load");
+      }
       if (act == FloorMob.SLEEP && dying == 0) {
          // hung by its chains, head down, wings folded round it
          p.turn("body", 180, 0, 0).move("body", 0, 0.72F, 0);
@@ -225,6 +263,20 @@ final class Floor11Art extends FloorArt {
             pitch = 6 * in;
             p.size("body", 1 + 0.12F * in, 1 + 0.12F * in, 1 + 0.42F * in).turn("screw", 0, 0, 300 * ramp(t, 2, 14)).turn("feelL", 40 * in, 0, 0).turn("feelR", 40 * in, 0, 0);
          }
+         case Fanwing.LOAD -> {
+            // it grows heavy: wide slow strokes, body dragged down; then it springs up without it
+            float in = hold(t, 0, 8, 37, 40), grown = ramp(t, 1, 15), free = hold(t, 37.5F, 40, 43, 55), stroke = sin(t * 0.75F);
+            base = lerp(in, base, 20 + 38 * stroke);
+            half = lerp(in, half, 58);
+            sweep = lerp(in, sweep, 4 + 12 * sin(t * 0.75F - 1));
+            base += 34 * free;
+            pitch = pitch * (1 - in) - 9 * in - 24 * free;
+            roll = roll * (1 - in) + 5 * in * sin(t * 0.31F);
+            legs = lerp(in, legs, 4) + 34 * free;
+            lift += in * (0.09F * sin(t * 0.75F - 1) - 0.1F * grown) + 0.32F * free;
+            float strain = hold(t, 27, 33, 36, 38) * sin(t * 2.7F);
+            p.size("load", grown, 0.3F + 0.7F * grown, grown).turn("load", 9 * in, 0, -6 * in * sin(t * 0.31F - 0.7F) + 2.5F * strain);
+         }
          case Fanwing.FOLDED -> {
             float down = hold(t, 0, 5, 50, 60), buzz = sin(age * 3.1F) * Math.max(0, sin(age * 0.35F));
             base = lerp(down, base, -20 + 7 * buzz);
@@ -262,6 +314,9 @@ final class Floor11Art extends FloorArt {
       }
       if (!mob.flag(Slump.SOFT) || dying > 0) {
          p.hide("drip");
+      }
+      if (act != Slump.SCOOP || dying > 0 || t < 9 || t >= 31) {
+         p.hide("ball");
       }
       if (dying > 0) {
          // three clean pieces, and in each stands somebody, apart at last
@@ -333,6 +388,27 @@ final class Floor11Art extends FloorArt {
             a1 = -40 * back + 6 * over;
             a2 = -30 * back;
          }
+         case Slump.SCOOP -> {
+            // down on that side, a great handful, up over the heads, and over arm
+            float down = hold(t, 1, 9, 12, 18), up = hold(t, 13, 25, 27.5F, 31), over = hold(t, 28, 31.5F, 36, 50), full = ramp(t, 9, 15), weigh = up * sin(t * 0.9F);
+            p.turn("hill", 13 * down - 12 * up + 21 * over, -16 * down + 20 * up - 24 * over, -11 * down + 7 * up - 5 * over + 1.2F * weigh);
+            a0 = a0 * (1 - Math.max(down, Math.max(up, over))) + 40 * down - 128 * up - 14 * over;
+            f0 = 26 * down - 24 * up + 10 * over;
+            a1 += -34 * up + 26 * over;
+            a2 += 16 * down - 28 * up + 20 * over;
+            f1 = 14 * up;
+            p.size("ball", 0.3F + 0.7F * full, 0.3F + 0.7F * full, 0.3F + 0.7F * full);
+         }
+         case Slump.SLIDE -> {
+            // it sits back, lets go, and rides on its faces, all hands before it
+            float back = ramp(t, 4, 20) * (1 - ramp(t, 22, 27)), over = ramp(t, 22, 28), creak = hold(t, 9, 16, 20, 23) * sin(t * 1.8F), ride = ramp(t, 27, 30);
+            p.turn("root", -19 * back + 62 * over, 0, 1.4F * creak + 4 * ride * sin(t * 0.55F)).move("root", 0, 0.35F * over + 0.05F * ride * Math.abs(sin(t * 0.8F)), 0);
+            p.size("hill", 1 + 0.06F * back, 1 - 0.1F * back, 1 + 0.06F * back);
+            a0 = 34 * back - 34 * over - 26 * ride * Math.max(0, sin(t * 0.5F));
+            a1 = 30 * back - 38 * over - 26 * ride * Math.max(0, sin(t * 0.5F + 2));
+            a2 = 24 * back - 24 * over;
+            f0 = f1 = -20 * over + 14 * back;
+         }
          case Slump.LYING -> {
             // on its faces, all backs
             float up = ramp(t, 36, 50), settle = ramp(t, 0, 3), a = 1 - up;
@@ -403,9 +479,17 @@ final class Floor11Art extends FloorArt {
       l.put(p, 0, age);
    }
 
+   private static final String[] TOOLS = {"scalpel", "saw", "hook", "needle", "rail", "spike", "ball"};
+
+   private static void empty(DeepArt.Pose p) {
+      for (String tool : TOOLS) {
+         p.hide(tool);
+      }
+   }
+
    private static void understudy(FloorMob mob, DeepArt.Pose p, float partial, float age, int act, float t, float walk, float step, float dying) {
       if (dying > 0) {
-         p.hide("scalpel").hide("saw").hide("hook").hide("needle");
+         empty(p);
          // away from the hunter, to those who have watched
          float d = dying * mob.deathLasts(), body = Mth.rotLerp(partial, mob.yBodyRotO, mob.yBodyRot);
          p.turn("root", 0, -Mth.wrapDegrees(180 - body) * ramp(d, 4, 18), 0);
@@ -417,13 +501,19 @@ final class Floor11Art extends FloorArt {
          if (mob.flag(Understudy.AWAY)) {
             p.hide("root");
          }
-         p.hide("scalpel").hide("saw").hide("hook").hide("needle");
+         empty(p);
          Limbs l = new Limbs();
          l.headX = 16 + 1.5F * sin(age * 0.03F);
          l.bodyX = 5;
          l.arm(0, 1, 36, 4, 34, 30);
          l.arm(1, 1, 36 + 3 * sin(age * 0.05F), 4, 34, 30 + 5 * sin(age * 0.05F));
          l.put(p, 0, age);
+         return;
+      }
+      if (mob.flag(Understudy.AWAY)) {
+         // in the ice
+         p.hide("root");
+         empty(p);
          return;
       }
       Limbs l = new Limbs();
@@ -509,7 +599,7 @@ final class Floor11Art extends FloorArt {
          }
          case Understudy.CLOSING -> {
             // both hands flat on a table that is not there
-            float down = ramp(t, 1, 11) * (1 - ramp(t, 60, 72)), spent = hold(t, 31, 38, 58, 70), press = hold(t, 26, 30, 32, 36);
+            float down = ramp(t, 1, 11) * (1 - ramp(t, 66, 78)), spent = hold(t, 37, 44, 64, 76), press = hold(t, 32, 36, 38, 42);
             l.bodyX += 34 * down + 10 * spent + 7 * press;
             l.headX += 10 * down + 18 * spent;
             l.arm(0, down, 66 - 10 * press, 14, 8, 60);
@@ -519,6 +609,103 @@ final class Floor11Art extends FloorArt {
             l.kneeL += 14 * down;
             l.kneeR += 10 * down;
             l.drop = 0.1F * down + 0.03F * spent * (1 + sin(t * 0.35F));
+         }
+         case Understudy.SLIP -> {
+            // arms crossed on the breast, a step back, and the ice closes; the same way out
+            float in = t < 20 ? ramp(t, 1, 12) : 1 - ramp(t, 34, 44), thin = in * in, reach = t < 20 ? 0 : hold(t, 34, 38, 41, 46);
+            l.arm(0, in, 52, -34, 112, 10);
+            l.arm(1, in, 52, -34, 112, 10);
+            l.arm(1, reach, 78, 12, 14, 0);
+            l.headX += 10 * in - 6 * reach;
+            l.bodyX += -6 * in + 9 * reach;
+            l.legL += 16 * hold(in, 0, 0.45F, 0.55F, 1);
+            l.legR += -14 * hold(in, 0, 0.45F, 0.55F, 1);
+            p.move("root", 0, 0, -0.85F * in).size("root", 1 - 0.25F * thin, 1, 1 - 0.8F * thin);
+         }
+         case Understudy.RAIL -> {
+            // both hands on a rail, as the others hold it, and all the way round
+            tool = "rail";
+            grown = ramp(t, 2, 11) * (1 - ramp(t, 34, 37));
+            float hold = hold(t, 1, 8, 34, 42), back = ramp(t, 6, 18), over = ramp(t, 21, 26), home = ramp(t, 30, 42), turn = (82 * back - 196 * over) * (1 - home), low = back * (1 - over);
+            l.arm(0, hold, 80, 4, 4, -10);
+            l.arm(1, hold, 80, 4, 4, -10);
+            l.bodyY += turn;
+            l.headY -= turn * 0.45F;
+            l.bodyX += (7 * low + 10 * over) * (1 - home);
+            l.legL += (-18 * low + 16 * over) * (1 - home);
+            l.legR += (18 * low - 20 * over) * (1 - home);
+            l.drop = 0.08F * Math.max(low, over * (1 - home));
+            p.turn("rail", 10, 0, 6 * low);
+         }
+         case Understudy.FELL -> {
+            // high over the head, up on their toes; then all of it comes down
+            tool = "rail";
+            grown = ramp(t, 2, 11) * (t < 28 ? 1 : 0);
+            float up = ramp(t, 3, 19) * (1 - ramp(t, 25.5F, 28)), down = hold(t, 25.5F, 28, 34, 46), rise = hold(t, 14, 22, 25, 27), tremble = hold(t, 15, 21, 25, 27) * sin(t * 2.4F);
+            float arms = 16 + 156 * up + 24 * down;
+            l.arm(0, Math.max(up, down), arms, 4, 4, -10);
+            l.arm(1, Math.max(up, down), arms, 4, 4, -10);
+            l.bodyX += -13 * up + 46 * down;
+            l.headX += -14 * up - 12 * down;
+            l.bodyZ += tremble;
+            l.legL += 6 * up - 32 * down;
+            l.legR += -4 * up + 26 * down;
+            l.kneeL += 26 * down;
+            l.drop = 0.16F * down - 0.06F * rise;
+            p.turn("rail", 90 - lerp(up, 60, 172), 0, 0);
+         }
+         case Understudy.THRUST -> {
+            // sideways to them, the point level with the eye; then the whole body behind it
+            tool = "spike";
+            grown = ramp(t, 2, 12) * (1 - ramp(t, 34, 37));
+            float back = hold(t, 2, 15, 19.5F, 21.5F), out = hold(t, 19.5F, 21.8F, 30, 42);
+            l.arm(1, back, 58, 26, 92, 48);
+            l.arm(1, out, 92, -4, 2, -86);
+            l.arm(0, back, 84, 0, 6, 0);
+            l.arm(0, out, -58, 26, 10, 0);
+            l.bodyY += 58 * back - 34 * out;
+            l.headY -= 52 * back - 28 * out;
+            l.bodyX += 4 * back + 30 * out;
+            l.headX -= 16 * out;
+            l.legL += -22 * back - 46 * out;
+            l.legR += 20 * back + 44 * out;
+            l.kneeL += 26 * back + 34 * out;
+            l.kneeR += 16 * back;
+            l.drop = 0.1F * back + 0.17F * out;
+         }
+         case Understudy.BLOCKS -> {
+            // a hand counts off a place for each; both go up to what hangs there, and are opened
+            float point = hold(t, 2, 8, 12, 17), up = hold(t, 12, 22, 31, 34), open = hold(t, 31.5F, 34, 42, 54), pull = hold(t, 24, 30, 31.5F, 33);
+            l.arm(1, point, 82, 10 + 16 * sin(t * 0.9F), 8, 0);
+            l.arm(0, up, 158 - 14 * pull, 16, 22 + 22 * pull, 0);
+            l.arm(1, up, 158 - 14 * pull, 16, 22 + 22 * pull, 0);
+            l.arm(0, open, 34, 58, 10, 40);
+            l.arm(1, open, 34, 58, 10, 40);
+            l.headX += -30 * up + 14 * open;
+            l.bodyX += -9 * up + 12 * open;
+            l.legL -= 10 * open;
+            l.legR += 12 * open;
+            l.drop = -0.05F * up + 0.07F * open;
+         }
+         case Understudy.THROW -> {
+            // stooped to the boards for what is not there, wound up, thrown over the shoulder
+            tool = "ball";
+            grown = t < 27 ? ramp(t, 4, 13) : 0;
+            float stoop = hold(t, 0, 7, 9, 16), back = hold(t, 10, 21, 24.5F, 27), out = hold(t, 24.5F, 27.5F, 32, 44);
+            l.arm(1, stoop, 40, 10, 8, 20);
+            l.arm(1, back, 136, 38, 64, -10);
+            l.arm(1, out, 62, -22, 10, -20);
+            l.arm(0, back, 84, 6, 8, 0);
+            l.arm(0, out, -34, 22, 24, 0);
+            l.bodyX += 44 * stoop - 10 * back + 26 * out;
+            l.headX -= 24 * stoop + 10 * out;
+            l.bodyY += 40 * back - 36 * out;
+            l.headY -= 34 * back - 28 * out;
+            l.legL += -30 * stoop - 24 * back - 20 * out;
+            l.legR += 22 * stoop + 16 * back + 26 * out;
+            l.kneeL += 40 * stoop + 18 * back + 14 * out;
+            l.kneeR += 26 * stoop;
+            l.drop = 0.2F * stoop + 0.05F * out;
          }
          case Understudy.PAUSE -> {
             // what comes next? A finger taps it out
@@ -555,7 +742,7 @@ final class Floor11Art extends FloorArt {
          default -> {
          }
       }
-      for (String one : new String[] {"scalpel", "saw", "hook", "needle"}) {
+      for (String one : TOOLS) {
          if (!one.equals(tool) || grown < 0.05F) {
             p.hide(one);
          } else {
@@ -622,7 +809,8 @@ final class Floor11Art extends FloorArt {
             if (burst < 0.03F) {
                p.hide("burst");
             } else {
-               p.size("burst", 0.5F + 0.5F * burst, burst, 0.5F + 0.5F * burst);
+               // as wide as what it strikes
+               p.size("burst", 0.8F + 0.8F * burst, 1.2F * burst, 0.8F + 0.8F * burst);
             }
          }
          default -> {

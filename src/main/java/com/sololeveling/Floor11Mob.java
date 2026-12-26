@@ -18,6 +18,8 @@ public abstract class Floor11Mob extends FloorMob {
    private double wasX, wasZ;
    /** The last {@link #cut} was turned aside. */
    protected boolean parried;
+   /** Whom the last {@link #cut} hurt. */
+   protected final java.util.List<ServerPlayer> landed = new java.util.ArrayList<>();
 
    protected Floor11Mob(EntityType<? extends Floor11Mob> type, Level level) {
       super(type, level);
@@ -133,23 +135,95 @@ public abstract class Floor11Mob extends FloorMob {
       this.act(act);
    }
 
-   /** A blow that can be parried, between two distances. */
+   /** Not again before this many ticks. */
+   protected void rest(int act, int cooldown) {
+      this.cool[act] = cooldown;
+   }
+
+   /** A blow that can be parried, between two distances; it throws as far as this creature does. */
    protected int cut(double from, double reach, float arc, float power) {
+      return this.cut(from, reach, arc, power, Fight.blocks(this) * Math.clamp(power, 0.6, 1.2));
+   }
+
+   protected int cut(double from, double reach, float arc, float power, double blocks) {
       int hit = 0;
       this.parried = false;
+      this.landed.clear();
       for (ServerPlayer player : this.hunters(reach + 4.0)) {
          double d = flat(this.getX(), this.getZ(), player);
          if (d >= from && d <= reach + 0.4 && this.off(player) <= arc / 2.0F && Math.abs(player.getY() - this.getY()) < 3.5 && this.hasLineOfSight(player)) {
-            float posture = Combat.posture(this);
-            if (player.hurt(this.damageSources().mobAttack(this), this.power(power))) {
-               player.knockback(0.6, this.getX() - player.getX(), this.getZ() - player.getZ());
+            if (this.blow(player, power)) {
+               Fight.throwBack(player, this.getX(), this.getZ(), blocks, 0.34);
+               this.landed.add(player);
                hit++;
-            } else if (Combat.posture(this) > posture + 0.1F || Combat.staggered(this)) {
-               this.parried = true;
             }
          }
       }
       return hit;
+   }
+
+   /** Strikes this one hunter, who may parry it ({@link #parried}). */
+   protected boolean blow(ServerPlayer player, float power) {
+      float posture = Combat.posture(this);
+      if (Fight.hurt(player, this.damageSources().mobAttack(this), this.power(power))) {
+         return true;
+      }
+      this.parried |= Combat.posture(this) > posture + 0.1F || Combat.staggered(this);
+      return false;
+   }
+
+   /** How far it can go along this line before something stands in the way, no farther than this. */
+   protected double run(float yaw, double most) {
+      Floor11.Fight cold = this.cold();
+      if (cold == null) {
+         return 0;
+      }
+      double a = Math.toRadians(yaw), ax = -Math.sin(a), az = Math.cos(a), half = this.wide() ? 1.25 : 0.45, x = this.fx(), z = this.fz(), far = 0;
+      for (double d = 0.5; d <= most + 0.01; d += 0.5) {
+         double px = x + ax * d, pz = z + az * d;
+         if (!cold.grid.clear(px, pz, px, pz, half) || this.wide() && cold.grid.narrow((int)Math.round(px), (int)Math.round(pz))) {
+            break;
+         }
+         far = d;
+      }
+      return far;
+   }
+
+   /** Along where it looks, this many blocks a tick, whatever the floor says. */
+   protected void dash(double speed) {
+      double a = Math.toRadians(this.getYRot());
+      this.setDeltaMovement(-Math.sin(a) * speed, Math.min(0, this.getDeltaMovement().y), Math.cos(a) * speed);
+      this.hasImpulse = true;
+   }
+
+   /** Goes a little without turning: sideways or back, its eyes on them. In the floor's own places. False if there is no room. */
+   protected boolean drift(double x, double z, double speed) {
+      Floor11.Fight cold = this.cold();
+      double dx = x - this.fx(), dz = z - this.fz(), d = Math.hypot(dx, dz);
+      if (cold == null || !this.onGround()) {
+         return cold != null;
+      }
+      if (d < 0.15) {
+         return true;
+      }
+      dx /= d;
+      dz /= d;
+      if (!cold.grid.clear(this.fx() + dx * 0.4, this.fz() + dz * 0.4, this.fx() + dx, this.fz() + dz, this.wide() ? 1.2 : 0.4)) {
+         return false;
+      }
+      double v = Math.min(speed, d);
+      this.setDeltaMovement(dx * v, this.getDeltaMovement().y, dz * v);
+      return true;
+   }
+
+   /** Round a hunter at this distance, facing them; {@code way} 1 or -1, or 0 to go straight back to that distance. False if something is in the way. */
+   protected boolean wheel(ServerPlayer hunter, double radius, int way, double speed) {
+      if (this.stage == null) {
+         return false;
+      }
+      double hx = this.stage.x(hunter.getX()), hz = this.stage.z(hunter.getZ()), a = Math.atan2(this.fz() - hz, this.fx() - hx) + way * 0.4;
+      this.face(hunter.getX(), hunter.getZ(), 14.0F);
+      return this.drift(hx + Math.cos(a) * radius, hz + Math.sin(a) * radius, speed);
    }
 
    /** Warns of a lane on the floor before it, for this many ticks. */

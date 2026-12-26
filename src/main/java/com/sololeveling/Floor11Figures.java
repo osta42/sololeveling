@@ -312,6 +312,7 @@ final class Floor11Figures {
       s.bone("reach", "body", v(0, 26.2, 1.6));
       for (int q = -1; q <= 1; q += 2) {
          double[] sh = v(q * 5.4, 26, 1.6), el = v(q * 6.8, 20.8, 3.8), wr = v(q * 5.6, 20, 9.2);
+         s.bone(q < 0 ? "armL" : "armR", "reach", sh);
          s.limb(sh, el, 2.8, cloth);
          s.limb(mix(sh, el, .8), mix(el, wr, .3), 3.2, cloth);
          s.limb(el, wr, gown ? 2 : 2.4, gown ? GLOVE : cloth);
@@ -322,6 +323,12 @@ final class Floor11Figures {
             s.bar(v(q * 5.6 - 1.05 + f * .7, 21.6, 12.6), v(q * 5.6 - 1.05 + f * .7, 19.6, 12.6), v(1, 0, 0), .6, .7, GLOVE);
          }
       }
+      // an icicle out of the rail, in the right hand for the stab alone
+      s.bone("spike", "armR", v(5.6, 20.6, 9));
+      s.limb(v(5.6, 20.6, 6.4), v(5.6, 20.5, 12), 1.5, DEEPICE);
+      s.shard(v(5.6, 20.5, 11), v(5.7, 20, 27), 1.9, ICE);
+      s.shard(v(5.2, 20.9, 11.4), v(4.6, 22, 17), .9, FROST);
+      s.bone("armL", "", null);
       s.shard(v(-5.6, 26.4, .8), v(-8.6, 20.4, 2.4), 2.8, ICE);
       s.shard(v(-6.8, 21.6, 3), v(-8, 19.6, 9), 1.9, ICE);
       s.bone("bar", "reach", v(0, 20.4, 11.2));
@@ -388,6 +395,17 @@ final class Floor11Figures {
          }
          s.disc(v(x, -.3, z), v(0, 0, 1), .55, .3, 3, Sculpt.BRASS);
       }
+      // the block that grows in its chains, to be dropped
+      s.bone("load", "body", v(0, 1, 0));
+      s.box(-5.4, -10, -5.4, 5.4, .6, 5.4, ICE);
+      s.box(-4.4, -10.7, -4.6, 4.8, 1.1, 4.4, DEEPICE);
+      s.box(-5.9, -7.4, -4, 5.9, -3, 4.6, ICE);
+      for (int i = 0; i < 4; i++) {
+         double x = (i & 1) == 0 ? -3.6 : 3.4, z = i < 2 ? -3.2 : 3.6;
+         s.shard(v(x, -9.6, z), v(x * 1.1, -14 - 2 * hash(i, 4, 51), z), 2, i % 2 == 0 ? ICE : FROST);
+      }
+      s.bar(v(-5.6, .9, 0), v(5.6, .9, 0), v(0, 0, 1), 1.2, .6, RIME);
+      s.bar(v(0, 1, -5.6), v(0, 1, 5.6), v(1, 0, 0), 1.2, .6, RIME);
       for (int side = 0; side < 2; side++) {
          double q = side == 0 ? -1 : 1;
          String w = side == 0 ? "wL" : "wR";
@@ -486,6 +504,14 @@ final class Floor11Figures {
          double a = i * 2.39996, up = i / 18.0, r = 21 - up * 14, y = 5 + up * 40;
          s.shard(v(Math.cos(a) * r * .8 - up * 7, y, Math.sin(a) * r * .66), v(Math.cos(a) * (r + 9) - up * 9, y + 9 + 5 * hash(i, 5, 34), Math.sin(a) * (r + 7) * .8), 3.6, ICE);
       }
+      // the handful it throws
+      s.bone("ball", "fore0", v(25, 18, 24));
+      s.box(18.6, 11.8, 17.6, 31.4, 24.4, 30.4, RIME);
+      s.box(17.2, 13.6, 19.4, 32.8, 22.6, 28.6, FROST);
+      s.box(20.4, 10.4, 19.6, 29.6, 25.8, 28.4, FROST);
+      s.box(20.2, 13.8, 16.2, 29.8, 22.4, 31.8, RIME);
+      s.shard(v(21, 22, 26), v(17.4, 28, 29), 2.4, ICE);
+      s.shard(v(29, 14, 28), v(33.6, 10.6, 32), 2.2, DEEPICE);
       // over a warm grate: it runs
       s.bone("drip", "hill", v(0, 0, 0));
       for (int i = 0; i < 14; i++) {
@@ -634,6 +660,28 @@ final class Floor11Figures {
          last = hook[i];
       }
       s.shard(hook[4], v(-7, 9.6, 15.4), 1.1, ICE);
+      // what they have only seen here: the rail of the others, in both hands
+      s.bone("rail", "body", v(0, 31.4, 0));
+      s.bar(v(-20, 31.2, 13.4), v(20, 31.2, 13.4), v(0, 1, 0), 2.6, 2.4, ICE);
+      s.bar(v(-15, 31.4, 13.6), v(14, 31, 13.2), v(0, 1, 1), 2.6, 2.6, DEEPICE);
+      for (int q = -1; q <= 1; q += 2) {
+         s.shard(v(q * 18, 31.2, 13.4), v(q * 26, 31.6, 13.2), 2.6, ICE);
+      }
+      for (int i = 0; i < 6; i++) {
+         double x = -16 + i * 6.2 + hash(i, 1, 52);
+         s.shard(v(x, 30.4, 13.4), v(x + .3, 26 + 1.6 * hash(i, 2, 52), 13.5), 1.1, i % 2 == 0 ? ICE : FROST);
+      }
+      // a long icicle
+      s.bone("spike", "handR", v(7, 15, 3));
+      s.limb(v(7, 15.4, .6), v(7, 14.4, 7), 1.7, DEEPICE);
+      s.disc(v(7, 14.4, 6.6), v(0, -.1, 1), 1.7, .7, 5, FROST);
+      s.shard(v(7, 14.4, 6.8), v(7, 12, 30), 2.1, ICE);
+      // a handful of snow
+      s.bone("ball", "handR", v(7, 14, 4));
+      s.box(3.6, 9.6, 1.6, 10.4, 16, 8.4, RIME);
+      s.box(2.8, 10.6, 2.6, 11.2, 15, 7.4, FROST);
+      s.box(4.6, 8.8, 2.6, 9.4, 16.8, 7.4, FROST);
+      s.shard(v(9, 11, 7), v(11.6, 9.4, 9.6), 1.4, ICE);
       // the needle: held like a pen, thumb on its head
       s.bone("needle", "handR", v(7, 15, 3));
       s.limb(v(7, 15.4, 2), v(7, 9, 2.4), 2, DEEPICE);
