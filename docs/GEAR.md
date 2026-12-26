@@ -275,6 +275,9 @@ The owner: "from my testing its very probable to be doing north of 800 plus per 
 The owner: "remove the damage boss cap for mage damage". `CitadelSpoils.onBossHurt` leaves out what `Jobs.mageDamage` names: spells, the staff and skills of a Mage, on both paths. It holds for all 15 bosses that had the 3,500 (the Citadel's six, the seven Cataclysm bosses outside, the descent's two).
 - Builder's picks: a Mage's sword or bow still counts against the limit, and a Mage's magic uses up nothing of what the rest of the party may do in that second.
 - Other jobs keep 3,500 a second. Boss health is unchanged. A blow that a boss's own phase makes weaker (the First Patient risen, a shield) stays weaker: that is the fight, not a limit.
+- **Tested 2026-12-26 in the whole pack** (`PART=all` and `PART=rest bash tools/support-pack.sh`): spells of a Mage land whole one after the other on all 13 bosses of other mods; swords, bows, tridents, a Mage's own plain blow and another job's spells stay held; a friend's blow right after a Mage's spells lands, and the other way round. The Surgeon, the Patient (through all three forms) and Maledictus die as they should when single spells take a quarter of their health.
+- **How long a boss lasts against one Attack Mage** of level 100, 100 Intelligence, frost staff, no armour, no runes: floor 10 (71,944 health) 15 s, floor 20 (100,002) 60 s, mostly waiting for the Patient to open, Maledictus at his castle health (50,000) 12 s. The first two would have killed that Mage 2 and 11 times; the trial only counted it. Not tuned.
+- A thing to know when testing: the Leviathan cannot be hurt out of water (his mod's rule, `ImmuneOutofWater`).
 
 ## Silent Gear Expansion trimmed (2026-12-24, Silent Gear Expansion 2.6.0 and Solo Leveling 2.63.0)
 The owner: "I think we need to trim the content down, I like the new gears but I don't really like the bosses".

@@ -102,6 +102,71 @@ public final class CapTrial {
 
    // ---------------------------------------------------------------- whole fights
 
+   // ---------------------------------------------------------------- blows in turn on a boss that lives and moves
+
+   private static ServerPlayer mate;
+   private static float spells, swords, mark;
+
+   public static void beginTurns(ServerPlayer host, String id, ServerPlayer friend) {
+      name = id;
+      floor = 0;
+      ticks = 0;
+      mate = friend;
+      spells = swords = 0.0F;
+      Jobs.grant(friend, Jobs.Job.BLADE_DANCER);
+      ServerLevel level = host.serverLevel();
+      boolean sea = id.contains("leviathan");
+      if (sea) {
+         // he cannot be hurt out of the water: his own mod's rule
+         for (var pos : net.minecraft.core.BlockPos.betweenClosed(host.blockPosition().offset(-9, 0, 8), host.blockPosition().offset(9, 14, 32))) {
+            boolean wall = Math.abs(pos.getX() - host.getBlockX()) == 9 || pos.getZ() - host.getBlockZ() == 8 || pos.getZ() - host.getBlockZ() == 32;
+            level.setBlock(pos, (wall ? net.minecraft.world.level.block.Blocks.GLASS : net.minecraft.world.level.block.Blocks.WATER).defaultBlockState(), 2);
+         }
+      }
+      boss = (Mob)BuiltInRegistries.ENTITY_TYPE.get(ResourceLocation.parse(id)).create(level);
+      boss.moveTo(host.getX(), host.getY() + (sea ? 4.0 : 0.0), host.getZ() + (sea ? 20.0 : 12.0), 180.0F, 0.0F);
+      level.addFreshEntity(boss);
+   }
+
+   /** Ten spells of a Mage half a second apart, ten seconds of rest, ten blows of a sword. */
+   public static boolean turns(ServerPlayer host) {
+      if (boss == null) {
+         return true;
+      }
+      ticks++;
+      host.setHealth(host.getMaxHealth());
+      if (ticks == 40) {
+         boss.getAttribute(Attributes.MAX_HEALTH).setBaseValue(400000.0);
+         boss.setHealth(boss.getMaxHealth());
+      }
+      if (ticks < 60 || ticks % 10 != 0) {
+         return false;
+      }
+      if (ticks == 60) {
+         mark = boss.getHealth();
+      }
+      if (ticks == 170) {
+         spells = mark - boss.getHealth();
+      }
+      if (ticks == 370) {
+         mark = boss.getHealth();
+      }
+      boolean magic = ticks < 160;
+      if (magic || ticks >= 370 && ticks < 470) {
+         boss.invulnerableTime = 0;
+         boss.hurt(magic ? spell(host) : host.damageSources().playerAttack(mate), 4000.0F);
+      }
+      if (ticks < 480) {
+         return false;
+      }
+      swords = mark - boss.getHealth();
+      // five seconds at the limit are some 17,500, and the first blows whole
+      SupportPack.check(spells > 60000.0F && swords > 3000.0F && swords < 40000.0F, "%s: ten blows in five seconds: a Mage's spells take %.0f, a sword %.0f", name, spells, swords);
+      boss.discard();
+      boss = null;
+      return true;
+   }
+
    private static final String[] SPELLS = {"wizards:frost_blizzard", "wizards:frost_nova", "wizards:frost_spikes", "wizards:frost_lance", "wizards:frost_shard"};
    private static final Skills.Skill[] SKILLS = {Skills.Skill.LAST_WORD, Skills.Skill.ARCANE_LANCE, Skills.Skill.RIMEBIND, Skills.Skill.EMBER_FIELD};
    private static final Map<String, Integer> READY = new HashMap<>();
@@ -147,6 +212,11 @@ public final class CapTrial {
          boss.moveTo(host.getX(), host.getY(), host.getZ() + 12.0, 180.0F, 0.0F);
          net.neoforged.neoforge.event.EventHooks.finalizeMobSpawn(boss, host.serverLevel(), host.serverLevel().getCurrentDifficultyAt(boss.blockPosition()), MobSpawnType.COMMAND, null);
          host.serverLevel().addFreshEntity(boss);
+         if (id.contains("maledictus")) {
+            // what he has in the castle for a hunter of level 100
+            boss.getAttribute(Attributes.MAX_HEALTH).setBaseValue(boss.getAttributeBaseValue(Attributes.MAX_HEALTH) * CitadelSpoils.BOSS_HEALTH[5] / boss.getMaxHealth());
+            boss.setHealth(boss.getMaxHealth());
+         }
       }
       SupportPack.check(boss != null, "%s stands", id);
    }

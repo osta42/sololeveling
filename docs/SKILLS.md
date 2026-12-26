@@ -140,7 +140,13 @@ Owner: "let's have an attack mage and support mage that can give buffs and shiel
 - **No adding up:** the bigger shield stands; two hymns of one kind count once, two different ones both work.
 - **Learning:** healing and shielding train the staff. Level XP comes from the party's kills, which are split evenly already; a support without a party gets none for healing.
 
-**Tested 2026-12-26:** self-test 951 passed, 0 failed; two connected players 49 passed, 0 failed (`bash tools/party-trial.sh support`); every picture looked at; the damage spells do what they did. Found and mended: a friend within about 4 blocks who was looked at in the face was not the one meant. **Open:** the balance in real play, and the whole pack.
+**Tested 2026-12-26:** self-test 951 passed, 0 failed; two connected players 49 passed, 0 failed (`bash tools/party-trial.sh support`); every picture looked at; the damage spells do what they did. Found and mended: a friend within about 4 blocks who was looked at in the face was not the one meant.
+
+**Tested in the whole pack 2026-12-26** (without shaders; the owner: "nah dont worry about shaders just core functions is enough"; Silent Gear Expansion 2.8.1): a Mage saved by 2.76.0 keeps level, skills and slots; both cards work; all six skills reach a friend. The spell Heal on a friend with 330 health: Attack Mage 30.5, support 61, with a holy rune in the staff 61, with four more on the armour 152.6 (the rune in the staff alone adds nothing). The owner: "i think the healing is pervectly fine too": **not to be tuned.**
+- **A fight on floor 10** with a melee friend (115,110 health, won in 35 s): the boss dealt the friend 898 in 5 blows, the support gave back 572 (64%): None Shall Fall 106, Mending Light 127, Warding Shell 175, Aureole 42, the staff's Heal 122.
+- **A blow the Mana Shell did not pay for** was a dodged one: 88 Agility gives 22% (`spell_engine:evasion_chance`). Of 200 blows 149 landed, and the shell paid for 149.
+- **Mended:** the Attack Mage's card named Overchannel twice.
+- **Not checked:** shaders; two real players in the whole pack (the friend was a stand-in); a person playing it.
 
 ## The six skills that already existed (levels 5 to 30)
 

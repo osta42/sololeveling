@@ -146,11 +146,28 @@ public final class SupportPackClient {
                server(SupportPack::press);
             }
             press(slot, into >= 5 && into < 45);
+            server(SupportPack::lowest);
             if (into == 60) {
                server(p -> SupportPack.pressed(p, slot));
             }
          }
       }, 512, new int[] {28, 140, 185, 255, 325}, null);
+      if (System.getProperty("sololeveling.supportpack.part", "main").equals("rest")) {
+         STEPS.removeIf(s -> !s.name.equals("kit"));
+         for (String boss : new String[] {"legendary_monsters:posessed_paladin", "legendary_monsters:cloud_golem", "legendary_monsters:the_obliterator", "cataclysm:the_leviathan"}) {
+            add("cap-turns-" + boss.replaceAll("[^a-z0-9]", "_"), p -> {
+               home(p);
+               SupportPack.turns(p, boss);
+            }, null, 0, new int[0], null);
+            add("away", SupportPack::leave, null, 20, new int[0], null);
+         }
+         add("go", p -> {
+            home(p);
+            p.teleportTo(p.server.overworld(), SPOT + 200.0, -60.0, 0.5, java.util.Set.of(), 0.0F, 6.0F);
+            CapTrial.go(p, 0);
+         }, null, 60, new int[0], null);
+         add("cap-solo-maledictus", p -> CapTrial.begin(p, "cataclysm:maledictus", false), null, 0, new int[0], null);
+      }
       if (System.getProperty("sololeveling.supportpack.part", "main").equals("all")) {
          caps();
       }
@@ -294,7 +311,8 @@ public final class SupportPackClient {
          Vec3 to = (cap ? CapTrial.aim() : SupportPack.aim()).subtract(mc.player.getEyePosition());
          mc.player.setYRot((float)Math.toDegrees(Math.atan2(to.z, to.x)) - 90.0F);
          mc.player.setXRot((float)-Math.toDegrees(Math.atan2(to.y, Math.sqrt(to.x * to.x + to.z * to.z))));
-         server(p -> won = won || (cap ? CapTrial.step(p) : SupportPack.fight(p)));
+         boolean turns = step.name.startsWith("cap-turns");
+         server(p -> won = won || (turns ? CapTrial.turns(p) : cap ? CapTrial.step(p) : SupportPack.fight(p)));
          key(!cap && SupportPack.heal);
          if (t % 160 == 0) {
             shoot(mc, String.format("%s-%02d", step.name, t / 160));

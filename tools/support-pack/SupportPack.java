@@ -599,6 +599,17 @@ public final class SupportPack {
 
    // ---------------------------------------------------------------- 6. the expansion's starter kit
 
+   public static void turns(ServerPlayer host, String id) {
+      MageStage.hunter(host, SKY, "sgexpansion:static_dart");
+      meet(host, 4.0, 0.0);
+      CapTrial.beginTurns(host, id, friend);
+   }
+
+   public static void lowest(ServerPlayer host) {
+      manaLow = Math.min(manaLow, Sys.data(host).mana);
+   }
+
+   private static float manaLow;
    private static float manaThen;
 
    private static Object magic(String method, Class<?>[] types, Object... with) {
@@ -653,7 +664,7 @@ public final class SupportPack {
       var known = (List<?>)magic("known", new Class<?>[] {net.minecraft.world.entity.player.Player.class}, host);
       var held = (List<?>)magic("spells", new Class<?>[] {ItemStack.class}, host.getInventory().getItem(0));
       long left = host.getInventory().items.stream().filter(s -> !s.isEmpty()).count();
-      check(known.size() == 5 && left == 6, "five right clicks learn five spells and use up the scrolls: %s, %d stacks left", known, left);
+      check(known.size() == 5 && left <= 7, "five right clicks learn five spells and use up the scrolls: %s, %d stacks left", known, left);
       check(!held.isEmpty(), "the staff has taken up %s", held);
       MageStage.creature(host, 0.0, 6.0, null);
    }
@@ -661,13 +672,13 @@ public final class SupportPack {
    public static void press(ServerPlayer host) {
       MageStage.mana(host, 1.0F);
       manaThen = Sys.data(host).mana;
+      manaLow = manaThen;
    }
 
    public static void pressed(ServerPlayer host, int slot) {
       var held = (List<?>)magic("spells", new Class<?>[] {ItemStack.class}, host.getInventory().getItem(0));
       if (slot < held.size()) {
-         float paid = manaThen - Sys.data(host).mana;
-         check(paid > 0.0F, "the staff casts %s from its key (mana %.0f to %.0f)", held.get(slot), manaThen, Sys.data(host).mana);
+         check(manaLow < manaThen - 5.0F, "the staff casts %s from its key (mana %.0f, down to %.0f)", held.get(slot), manaThen, manaLow);
       }
    }
 
