@@ -194,4 +194,6 @@ Checked on 2026-12-26 without a game: both arrangements walked, and the place, c
 - **Shed** reaches 5.0 blocks, not 4.2: the Potter's own body takes up two of them.
 - **The chest** stands four blocks south of the wheel, because the wheel stays where the Potter went into it. The last bowl stands beside the wheel.
 - **A stagger** always ends the puddle and the kneading.
-- Nothing of the plan is left out.
+- **Hunt:** 4 neighbours and 2 crocks are about, not 3 and 3: two throwers at a time are enough while the Potter hunts.
+- **Chime:** the inner disc has radius 4.3, not 3.2, again for the size of the body. The ring from 5 to 9 is as planned.
+- No clear, twist, creature or attack of the plan is left out.
