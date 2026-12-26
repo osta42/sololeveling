@@ -290,7 +290,10 @@ public final class GateTrial {
       } else if (tick == 80) {
          player.closeContainer();
       } else if (tick == 100) {
-         home = Party.answer(player, Party.promptOf(player.getUUID()), true) ? "asked" : "NOBODY ASKED";
+         int asked = Party.promptOf(player.getUUID());
+         home = Party.answer(player, asked, true) ? "asked" : "NOBODY ASKED";
+         // the hunter's own game closes the question when they press the key; here nobody presses one
+         net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(player, new Net.Prompt(asked, Party.PROMPT_CLOSE, 0, 0, 0, 0, ""));
       }
    }
 

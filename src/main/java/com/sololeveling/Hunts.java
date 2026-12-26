@@ -245,7 +245,7 @@ public final class Hunts {
       }
       clear(player);
       PlayerData data = Sys.data(player);
-      if (data.level < MIN_LEVEL || level.getDifficulty() == Difficulty.PEACEFUL || player.isSpectator() || player.isCreative() || !player.isAlive() || Floors.floor(player) != 0) {
+      if (data.level < MIN_LEVEL || level.getDifficulty() == Difficulty.PEACEFUL || player.isSpectator() || player.isCreative() || !player.isAlive() || Floors.floor(player) != 0 || GateSpace.is(level)) {
          return;
       }
       long next = data.time("hunt.next");

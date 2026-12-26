@@ -953,7 +953,7 @@
   "sgate.solo_leveling.wiped.e": "[System] You are returned to the moment you entered. Gates lost: %2$s.",
   "sgate.solo_leveling.cleared": "[System] RANK %s SEALED GATE CLEARED. +%s XP. The Lord's chest holds your share.",
   "sgate.solo_leveling.cleared.chest": "Open the Lord's chest",
-  "sgate.solo_leveling.chest": "%s: spoils",
+  "sgate.solo_leveling.chest": "The Lord's spoils",
   "sgate.solo_leveling.blocked": "The gate holds it still",
   "sgate.solo_leveling.command": "Sealed gate, rank %s, at %s %s %s",
   "prompt.solo_leveling.gate": "SYSTEM  -  SEALED GATE",
