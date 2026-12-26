@@ -63,6 +63,9 @@ final class Floor17Fight {
    private final Map<UUID, Integer> gilded = new HashMap<>();
    private FloorProp chain, lid, beam, robe;
    private Ninth ninth;
+   /** The Pages who hid behind the last plinth, and how often he has called for them. */
+   private final java.util.List<Heir> hidden = new java.util.ArrayList<>();
+   private int called;
    private int quiet, eighth, moment = -1, end = -1, more;
 
    Floor17Fight(FloorStage stage) {
@@ -177,7 +180,7 @@ final class Floor17Fight {
 
    /** Struck from behind in its sleep: half its health, once for each pair, and only if nobody of it is awake. */
    void ambush(Heir heir) {
-      if (heir instanceof Ninth) {
+      if (heir instanceof Ninth || heir.serves) {
          return;
       }
       Pair p = this.pairs[heir.pair];
@@ -205,6 +208,9 @@ final class Floor17Fight {
 
    /** The heir a Page stands behind. */
    Heir master(Heir page) {
+      if (page.serves) {
+         return this.ninth.isAlive() ? this.ninth : null;
+      }
       Heir best = null;
       for (Heir h : this.pairs[page.pair].heirs) {
          if (h != null && h.isAlive() && (best == null || h.distanceToSqr(page) < best.distanceToSqr(page))) {
@@ -217,6 +223,17 @@ final class Floor17Fight {
    /** One of them is down. */
    void fell(Heir heir) {
       if (heir instanceof Ninth) {
+         // they do not outlive him
+         this.stage.after(16, () -> {
+            for (Heir page : this.hidden) {
+               if (page.isAlive()) {
+                  page.roomHurt(page.getMaxHealth() * 4);
+               }
+            }
+         });
+         return;
+      }
+      if (heir.serves) {
          return;
       }
       Pair p = this.pairs[heir.pair];
@@ -300,6 +317,55 @@ final class Floor17Fight {
          && !this.stage.level.getBlockState(BlockPos.containing(at.x, at.y - 0.3, at.z)).getCollisionShape(this.stage.level, BlockPos.containing(at.x, at.y - 0.3, at.z)).isEmpty();
    }
 
+   /** A place in the world where one of them can stand. */
+   boolean roomy(Vec3 at) {
+      return this.free(this.stage.x(at.x), this.stage.z(at.z));
+   }
+
+   // ---------------------------------------------------------------- the Ninth's orders
+
+   private java.util.List<Heir> attending() {
+      return this.hidden.stream().filter(Heir::isAlive).toList();
+   }
+
+   /** Whether an order of his would come to anything: somebody is there, or may still be called. Twice in a fight, no more. */
+   boolean obeyed() {
+      return this.called < 2 || !this.attending().isEmpty();
+   }
+
+   /** Out from behind the last plinth, if nobody is there: two, and a third for a party. */
+   void attend() {
+      if (this.called >= 2 || !this.attending().isEmpty()) {
+         return;
+      }
+      this.called++;
+      int many = this.stage.hunters().size() >= 3 ? 3 : 2;
+      double[][] at = {{-7.6, -90}, {7.6, -90}, {0, -93}};
+      for (int i = 0; i < many; i++) {
+         double g = Floor17Room.ground(at[i][0], at[i][1]);
+         Heir page = this.stage.add(NINTH, Floor17.PAGE.get(), at[i][0], g, at[i][1], 0);
+         if (page != null) {
+            page.serves = true;
+            page.is(i, -1);
+            page.rouse();
+            this.hidden.add(page);
+         }
+      }
+   }
+
+   /** Each to a hunter of its own, the farthest first. */
+   void split() {
+      java.util.List<ServerPlayer> hunters = new java.util.ArrayList<>(this.stage.hunters());
+      if (hunters.isEmpty()) {
+         return;
+      }
+      hunters.sort(java.util.Comparator.comparingDouble(p -> -p.distanceToSqr(this.ninth)));
+      int i = 0;
+      for (Heir page : this.attending()) {
+         page.told(hunters.get(i++ % hunters.size()), 240);
+      }
+   }
+
    private void crown(Pair p) {
       if (p.crown == ROLLS && this.stage.age - p.since >= ROLLING) {
          p.crown = LIES;
@@ -344,7 +410,7 @@ final class Floor17Fight {
 
    /** What this one has to do about a crown: true while it is busy with that. */
    boolean errand(Heir h) {
-      if (h instanceof Ninth) {
+      if (h instanceof Ninth || h.serves) {
          return false;
       }
       Pair p = this.pairs[h.pair];

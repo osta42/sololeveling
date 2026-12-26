@@ -93,7 +93,7 @@ final class Floor17Art extends FloorArt {
       age += mob.getId() * 7;
       boolean crowned = mob.flag(Floor17Mobs.CROWN), carries = mob.flag(Floor17Mobs.CARRY);
       if (mob instanceof Page) {
-         page(p, age, act, t, walk, step, dying, crowned, carries);
+         page(p, age, act, t, walk, step, dying, crowned, carries, mob.flag(Floor17Mobs.LOOT));
       } else if (mob instanceof Cadet) {
          cadet(p, age, act, t, walk, step, dying, crowned);
       } else if (mob instanceof Pretender) {
@@ -104,12 +104,18 @@ final class Floor17Art extends FloorArt {
       }
    }
 
-   static void page(DeepArt.Pose p, float age, int act, float t, float walk, float step, float dying, boolean crowned, boolean carries) {
+   static void page(DeepArt.Pose p, float age, int act, float t, float walk, float step, float dying, boolean crowned, boolean carries, boolean loot) {
+      if (loot) {
+         float s = 1 + 0.12F * sin(age * 0.35F);
+         p.size("prize", s, s, s).turn("prize", 0, age * 5, 0);
+      } else {
+         p.hide("prize");
+      }
       if (!crowned && !carries) {
          p.hide("crown");
       }
       float breath = sin(age * 0.09F), pitchR = 6, pitchL = 6, rollR = -8, rollL = 8, foreR = -24, foreL = -24, spread = 10 + 3 * breath, back = 34, wide = 0, eyes = 0, lean = 0, nod = 0, sink = 0;
-      flash(p, act == Page.PLUCK ? t : act == Page.FLIT ? t - 5 : -1, 7, 12);
+      flash(p, act == Page.PLUCK ? t : act == Page.FLIT ? t - 5 : act == Page.SNATCH ? t - 3 : -1, 7, 12);
       float blink = age % 73 < 4 ? 1 : 0;
       if (act == FloorMob.SLEEP) {
          // curled up on the step of the throne
@@ -170,6 +176,35 @@ final class Floor17Art extends FloorArt {
          nod = -50 * fly * (1 - end);
          spread = 10 + 30 * k;
          p.turn("legL", 50 * fly * (1 - end), 0, 0).turn("legR", 50 * fly * (1 - end), 0, 0);
+      } else if (act == Page.SNATCH) {
+         // low, from one foot to the other, its eyes on what it wants; then past them with both sleeves out
+         float k = ramp(t, 0, 9), dash = ramp(t, 15, 18), out = ramp(t, 24, 32), low = k * (1 - dash), run = dash * (1 - out);
+         float sway = sin(t * 0.85F) * low;
+         sink = 2.3F * low + 0.8F * run;
+         lean = 30 * low + 58 * run;
+         nod = -26 * low - 40 * run;
+         pitchR = go(low, 0, 1, 6, -62) - 104 * run;
+         pitchL = go(low, 0, 1, 6, -62) - 104 * run;
+         foreR = foreL = -24 - 56 * low + 16 * run;
+         rollR = -8 + 22 * low - 22 * run + 40 * run * ramp(t, 19, 23);
+         rollL = 8 - 22 * low + 22 * run - 40 * run * ramp(t, 19, 23);
+         spread = 10 + 8 * low + 30 * run;
+         back = 34 + 30 * run;
+         p.turn("body", 0, 16 * sway, 9 * sway).turn("head", 0, -12 * sway, 0);
+         p.turn("legL", 52 * run * sin(t * 1.3F), 0, 0).turn("legR", -52 * run * sin(t * 1.3F), 0, 0).turn("shinL", 26 * run, 0, 0).turn("shinR", 26 * run, 0, 0);
+      } else if (act == Floor17Mobs.PRESENT) {
+         // down on its knees, its brow to the floor, and what it brings held over its head
+         float k = ramp(t, 0, 6) * (1 - ramp(t, 14, 16));
+         sink = 4.2F * k;
+         lean = 34 * k;
+         nod = 34 * k;
+         pitchR = pitchL = 6 - 150 * k;
+         rollR = -8 + 16 * k;
+         rollL = 8 - 16 * k;
+         foreR = foreL = -24 + 14 * k;
+         spread = 4;
+         back = 60;
+         p.move("prize", 0, 0.62F * k, 0.24F * k);
       } else if (act == Floor17Mobs.LIFT) {
          // both arms round it, and it is heavy
          float k = ramp(t, 0, 8), up = ramp(t, 18, 29);
@@ -202,7 +237,9 @@ final class Floor17Art extends FloorArt {
          pitchR += 26 * walk - s * 10 * walk;
          pitchL += 26 * walk + s * 10 * walk;
          p.move("body", 0, Math.abs(c) * 0.05F * walk, 0).move("chest", 0, 0, 0);
-         if (carries) {
+         // it never runs straight
+         p.turn("body", 0, 0, 13 * walk * sin(age * 0.26F));
+         if (carries || loot) {
             pitchR = pitchL = -58;
             foreR = foreL = -30;
             lean += 10;
@@ -245,7 +282,7 @@ final class Floor17Art extends FloorArt {
       // the needle points at the floor before it, the left hand is behind the back
       float armX = -10, armY = 0, armZ = -7, foreX = -24, handX = -20, leftX = 44, leftZ = -22, leftF = -62;
       float hipL = 0, hipR = 0, kneeL = 0, kneeR = 0, footL = 0, footR = 0;
-      flash(p, act == Cadet.BOW ? t : act == Cadet.AGAIN ? t + 4 : act == Cadet.DESCEND ? t - 6 : -1, 11, 17);
+      flash(p, act == Cadet.BOW ? t : act == Cadet.AGAIN ? t + 4 : act == Cadet.DESCEND ? t - 6 : act == Cadet.SALUTE ? t - 2 : act == Cadet.TRIPLE ? t < 20 ? t + 2 : t - 30 : -1, 11, 17);
       if (act == FloorMob.SLEEP || act == FloorMob.WAKE) {
          // on the throne: upright, knees together, the blade across them, chin on the breast
          float k = act == FloorMob.SLEEP ? 1 : 1 - ramp(t, 8, 22), up = 1 - k;
@@ -323,6 +360,50 @@ final class Floor17Art extends FloorArt {
          sink = 1.4F * bow + 4.6F * thrust;
          spread = 9 + 30 * bow * ramp(t, 4, 9) + 16 * thrust;
          back = 44 - 16 * bow;
+      } else if (act == Cadet.SALUTE) {
+         // the blade to the brow, swept down and out, drawn back; and then he is where the hunter was
+         float up = hold(t, 0, 6, 10, 14), nod = hold(t, 5, 8, 10, 13), sweep = hold(t, 10, 13, 14, 17), coil = hold(t, 13, 17, 18, 20), thrust = hold(t, 18, 20, 27, 38);
+         armX = armX - 54 * up - 20 * sweep + 82 * coil - 76 * thrust;
+         armZ = armZ + 27 * up - 64 * sweep - 8 * coil + 8 * thrust;
+         foreX = foreX - 68 * up + 10 * sweep + 6 * coil + 20 * thrust;
+         handX = handX - 2 * up + 30 * sweep + 20 * coil + 8 * thrust;
+         body = 26 * coil + 34 * thrust;
+         chest = -7 * up + 16 * coil + 12 * thrust;
+         neck = 12 * nod - 34 * thrust;
+         head = 16 * nod - 10 * thrust;
+         // the other hand flies up behind him, as a fencer's does
+         leftX = go(thrust, 0, 1, leftX, 74);
+         leftZ = go(thrust, 0, 1, leftZ, 30);
+         leftF = go(thrust, 0, 1, leftF, -34);
+         hipL = -22 * coil - 72 * thrust;
+         kneeL = 34 * coil + 30 * thrust;
+         footL = 26 * thrust;
+         hipR = 12 * coil + 62 * thrust;
+         kneeR = 14 * coil - 6 * thrust;
+         sink = 2.6F * coil + 6.2F * thrust;
+         spread = 9 + 26 * up + 30 * thrust;
+         back = 44 - 26 * up + 14 * thrust;
+      } else if (act == Cadet.TRIPLE) {
+         // across, back again, and then the blade goes up and stays there
+         float w1 = hold(t, 0, 9, 14, 16), c1 = hold(t, 14, 16, 21, 25), c2 = hold(t, 25, 27, 31, 37), high = hold(t, 31, 39, 48, 50), down = hold(t, 48, 50, 55, 64), ready = hold(t, 0, 7, 55, 64);
+         float still = high * (1 - ramp(t, 47, 49)), twist = -40 * w1 + 44 * c1 - 40 * c2 - 14 * high + 10 * down;
+         armX = go(ready, 0, 1, armX, -66) - 104 * high + 10 * down;
+         armZ = go(ready, 0, 1, armZ, 0) - 60 * w1 + 36 * c1 - 58 * c2 + 10 * high + 8 * down;
+         foreX = go(ready, 0, 1, foreX, -8) - 26 * w1 - 34 * high;
+         handX = go(ready, 0, 1, handX, 0) - 16 * high - 14 * down;
+         leftX = go(ready, 0, 1, leftX, 30) + 16 * high;
+         body = 8 * w1 + 14 * c1 + 14 * c2 - 6 * high + 40 * down;
+         chest = 6 * c1 + 6 * c2 - 10 * high + 18 * down;
+         neck = -8 * c1 - 8 * c2 + 8 * high - 30 * down;
+         head = 0.4F * sin(t * 2.1F) * still;
+         hipL = -20 * w1 - 40 * c1 + 24 * c2 - 14 * high - 56 * down;
+         kneeL = 18 * w1 + 26 * c1 + 10 * c2 + 40 * down;
+         hipR = 14 * w1 + 28 * c1 - 38 * c2 + 12 * high + 40 * down;
+         kneeR = 8 * c1 + 26 * c2;
+         sink = 1.2F * w1 + 2.6F * c1 + 2.6F * c2 + 5.4F * down;
+         spread = 9 + 14 * (c1 + c2) + 38 * high + 10 * down;
+         back = 44 - 32 * high;
+         p.turn("body", 0, twist * 0.4F, 0).turn("chest", 0, twist * 0.6F, 0).turn("neck", 0, -twist * 0.6F, 0);
       } else if (act == Cadet.GUARD) {
          float k = ramp(t, 2, 11) * (1 - ramp(t, 48, 52));
          // the blade stands before the face, and the face behind it does not open its eyes
@@ -465,7 +546,7 @@ final class Floor17Art extends FloorArt {
       // arms folded before the breast
       float arm = -34, roll = 16, fore = -74, armL = -30, rollL = -16, foreL = -80, sit = 0;
       p.hide("legs");
-      flash(p, act == Pretender.FAN ? t - 4 : act == Pretender.WALTZ ? t - 9 : -1, 9, 15);
+      flash(p, act == Pretender.FAN ? t - 4 : act == Pretender.WALTZ ? t - 9 : act == Pretender.ASK ? t - 6 : -1, 9, 15);
       if (act == FloorMob.SLEEP || act == FloorMob.WAKE) {
          // the bell is let down round the seat, the neck laid back over one shoulder like a swan's
          float k = act == FloorMob.SLEEP ? 1 : 1 - ramp(t, 8, 30);
@@ -521,9 +602,50 @@ final class Floor17Art extends FloorArt {
          spread = 5 + 9 * j;
          back = 58 - 20 * j;
          wide = 0.3F * j;
+      } else if (act == Pretender.ASK) {
+         // one long hand held out, palm up, the other behind its back: may I
+         float j = ramp(t, 0, 12) * (1 - ramp(t, 27, 36)), close = hold(t, 20, 22, 26, 32);
+         arm = go(j, 0, 1, arm, -80) + 14 * close;
+         roll = go(j, 0, 1, roll, 4);
+         fore = go(j, 0, 1, fore, -10) - 58 * close;
+         armL = go(j, 0, 1, armL, 40);
+         rollL = go(j, 0, 1, rollL, -10);
+         foreL = go(j, 0, 1, foreL, -72);
+         lean = 16 * j + 8 * hold(t, 18, 21, 24, 32);
+         n1 = go(j, 0, 1, n1, 26);
+         n2 = go(j, 0, 1, n2, 18);
+         n3 = go(j, 0, 1, n3, -18);
+         head = 6 + 18 * hold(t, 3, 8, 12, 17);
+         sink = 3 * j;
+         flat = 5 * j;
+         spread = 5 + 8 * j;
+         back = 58 - 24 * j;
+         p.turn("handR", -30 * j + 74 * close, 70 * j, 0);
+      } else if (act == Pretender.SPIN) {
+         // the whole creature turns; it leans away from whom it holds, and the gown stands out like a wheel
+         float k = ramp(t, 0, 6), fast = ramp(t, 4, 30), loose = ramp(t, 39, 42), out = ramp(t, 46, 54), j = k * (1 - out);
+         arm = go(j, 0, 1, arm, -84) + 20 * loose * (1 - out);
+         roll = go(j, 0, 1, roll, 0) - 66 * loose * (1 - out);
+         fore = go(j, 0, 1, fore, -8);
+         armL = go(j, 0, 1, armL, -36);
+         rollL = go(j, 0, 1, rollL, 84);
+         foreL = go(j, 0, 1, foreL, -12);
+         lean = -18 * fast * (1 - loose) + 20 * loose * (1 - out);
+         n1 = go(j, 0, 1, n1, -24) + 30 * loose * (1 - out);
+         n2 = go(j, 0, 1, n2, -14);
+         n3 = go(j, 0, 1, n3, 30);
+         head = 10 * j;
+         flat = 24 * fast * (1 - out);
+         spread = 5 + 13 * j;
+         back = 58 - 30 * j;
+         wide = 0.7F * fast * (1 - out);
+         p.turn("body", 0, 0, 7 * j).turn("handR", go(loose, 0, 1, 44, -20) * j, 70 * j, 0);
       } else if (act == Pretender.CURTSEY) {
          float down = ramp(t, 0, 24), hit = ramp(t, 26, 28), up = ramp(t, 70, 78), j = down * (1 - up);
          sink = 25 * j;
+         // the hem runs out as far as the ring on the floor
+         float hem = 1 + (0.4F * down + 0.3F * hit) * (1 - up);
+         p.size("hips", hem, 1, hem);
          flat = (54 * down + 14 * hit) * (1 - up);
          lean = 26 * j - 12 * hit * (1 - up);
          n1 = go(j, 0, 1, n1, 34);
@@ -558,7 +680,16 @@ final class Floor17Art extends FloorArt {
          spread = 5 + 13 * s;
          back = 58 - 46 * s;
       } else {
+         // a step to this side, a step to that, one sleeve lifted
+         float sway = sin(age * 0.0873F) * walk, a = Math.max(0, sway), b = Math.max(0, -sway);
          lean = 7 * walk + 2 * breath;
+         p.turn("body", 0, 0, 11 * sway).turn("hips", 0, 0, -5 * sway);
+         arm = go(a, 0, 1, arm, -40);
+         roll = go(a, 0, 1, roll, -58);
+         fore = go(a, 0, 1, fore, -30);
+         armL = go(b, 0, 1, armL, -40);
+         rollL = go(b, 0, 1, rollL, 58);
+         foreL = go(b, 0, 1, foreL, -30);
          spin = 0;
          n1 += 4 * sin(age * 0.05F + 1);
          n3 += -4 * walk;
@@ -612,7 +743,14 @@ final class Floor17Art extends FloorArt {
    static void ninth(DeepArt.Pose p, float age, int act, float t, float walk, float dying) {
       float breath = sin(age * 0.045F), body = 0, belly = 4, chest = 2 * breath, neck = -4, neck2 = 6, head = 4, spread = 8 + breath, back = 52, turn = 0;
       float armR = -8, rollR = -10, foreR = -40, handR = 0, finR = 14, armL = -8, rollL = 10, foreL = -40, handL = 0, finL = 14, down = 0;
-      flash(p, act == Ninth.HAND ? t : -1, 11, 17);
+      flash(p, act == Ninth.HAND ? t : act == Ninth.THROW ? t - 5 : -1, 11, 17);
+      // his own crown: gathered out of the train, thrown, caught, and put back where it came from
+      float made = act == Ninth.THROW ? t < 24 ? ramp(t, 5, 13) : t < 60 ? 0 : 1 - ramp(t, 64, 71) : 0;
+      if (made <= 0.02F || dying > 0) {
+         p.hide("wreath");
+      } else {
+         p.size("wreath", made, made, made);
+      }
       if (act == FloorMob.SLEEP || act == FloorMob.WAKE && t < 50) {
          // a carved garland
          down = act == FloorMob.SLEEP ? 1 : 1 - ramp(t, 30, 49);
@@ -667,6 +805,37 @@ final class Floor17Art extends FloorArt {
          neck2 = 6 - 10 * blow * (1 - out);
          spread = 8 + 14 * up * (1 - out);
          back = 52 - 26 * up * (1 - out);
+      } else if (act == Ninth.THROW) {
+         float gather = hold(t, 0, 6, 9, 14), draw = hold(t, 9, 19, 22, 25), fling = hold(t, 22, 25, 31, 40), wait = hold(t, 33, 44, 57, 61), caught = hold(t, 58, 61, 64, 72);
+         armR = -8 + 46 * gather - 54 * draw - 80 * fling - 90 * wait - 30 * caught;
+         rollR = -10 - 12 * gather - 72 * draw + 38 * fling - 14 * wait - 40 * caught;
+         foreR = -40 + 30 * gather - 12 * draw + 34 * fling + 26 * wait - 20 * caught;
+         handR = 20 * draw - 34 * fling - 20 * wait + 24 * caught;
+         finR = 14 + 40 * Math.max(Math.max(gather, draw), caught) - 22 * Math.max(fling, wait);
+         turn = -26 * gather - 52 * draw + 58 * fling - 10 * wait - 34 * caught;
+         belly = 4 + 12 * gather - 8 * draw + 18 * fling - 4 * wait - 8 * caught;
+         chest = 10 * gather - 10 * draw + 14 * fling;
+         neck = -4 + 8 * gather - 6 * wait;
+         head = 4 - 8 * wait;
+         armL = -8 - 40 * draw + 30 * fling;
+         rollL = 10 + 34 * draw + 20 * fling;
+         spread = 8 + 18 * Math.max(draw, wait);
+         back = 52 - 26 * draw;
+      } else if (act == Ninth.ORDER) {
+         // both hands rise and part: you there, and you there. Then a nod
+         float lift = hold(t, 0, 7, 10, 15), part = hold(t, 9, 14, 31, 40), nod = hold(t, 27, 30, 32, 38);
+         armR = -8 - 96 * lift - 34 * part;
+         armL = -8 - 96 * lift - 34 * part;
+         rollR = -10 + 8 * lift - 66 * part;
+         rollL = 10 - 8 * lift + 66 * part;
+         foreR = foreL = -40 - 20 * lift + 34 * part;
+         finR = finL = 14 - 18 * part;
+         belly = 4 - 8 * lift - 4 * part + 8 * nod;
+         chest = -8 * Math.max(lift, part);
+         neck = -4 - 8 * part + 22 * nod;
+         head = 4 + 14 * nod;
+         spread = 8 + 22 * Math.max(lift, part);
+         back = 52 - 36 * Math.max(lift, part);
       } else if (act == Ninth.GILDING) {
          float in = ramp(t, 0, 22) * (1 - ramp(t, 26, 28)), breathOut = hold(t, 26, 28, 38, 46);
          belly = 4 - 18 * in + 22 * breathOut;
@@ -870,6 +1039,7 @@ final class Floor17Art extends FloorArt {
          case "lid" -> lid(p, state, since);
          case "beam" -> beam(p, age, state, since);
          case "quill" -> quill(p, state, since);
+         case "wreath" -> wreath(p, state, since);
          default -> {
             if (shape.startsWith("crown")) {
                crown(p, state, since, prop.getX(), prop.getZ());
@@ -972,6 +1142,22 @@ final class Floor17Art extends FloorArt {
          float s = 1 - ramp(t, 40, 50);
          p.turn("quill", 5 * sin(t * 1.9F) * (float)Math.exp(-(t - reach / 1.6F) / 6), 0, 0).size("quill", s, s, s);
       }
+   }
+
+   /** The Ninth's own crown: on its loop ({@link Floor17Mobs#flight}), or struck down and spinning on its rim. */
+   static void wreath(DeepArt.Pose p, int state, float t) {
+      if (state >= Floor17Mobs.FALLEN) {
+         float high = (state & 255) / 8.0F, k = Math.min(1, t / 8), wobble = (float)Math.exp(-Math.max(0, t - 8) / 6), s = 1 - ramp(t, 32, 43);
+         p.move("wreath", 0, high * (1 - k * k) + 0.1F + 0.25F * wobble * k, 0).turn("wreath", 34 * k * wobble * sin(t * 1.3F), 420 * (1 - (float)Math.exp(-t / 9)), 34 * k * wobble * sin(t * 1.3F + 1.6F)).size("wreath", s, s, s);
+         return;
+      }
+      float reach = (state & 127) / 4.0F, rise = ((state >> 8 & 127) - 64) / 4.0F;
+      double[] f = Floor17Mobs.flight(t, reach);
+      float side = sin(t * Mth.TWO_PI / Floor17Mobs.FLIGHT);
+      p.move("wreath", (float)f[1], reach <= 0 ? 0 : (float)(rise * f[0] / reach), (float)f[0]).turn("wreath", 0, t * 47, 0);
+      // it leans into its curve
+      float lean = -16 * side;
+      p.size("wreath", 1.15F, 1.15F, 1.15F).turn("wreath", 0, 0, lean);
    }
 
    static void crown(DeepArt.Pose p, int state, float t, double wx, double wz) {

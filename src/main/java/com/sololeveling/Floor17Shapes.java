@@ -47,6 +47,10 @@ public final class Floor17Shapes {
          case "lid" -> own.lid();
          case "beam" -> own.beam();
          case "quill" -> own.quill();
+         case "wreath" -> {
+            s.bone("wreath", "root", null);
+            own.wreath(0, 0, 0, false);
+         }
          case "candle" -> own.candle();
          default -> {
          }
@@ -189,6 +193,14 @@ public final class Floor17Shapes {
       // a yoke: it is as wide as this child is
       s.bone("crown", "chest", v(0, 13.4, 0));
       Floor16Crown.draw(s, v(0, 12.2, .2), Floor16Crown.RADIUS, KINDS[pair], false);
+      // what it has taken from a hunter: a knot of light in the end of a sleeve
+      s.bone("prize", "chest", v(0, 11, 4.6));
+      s.shard(v(0, 11, 4.6), v(0, 13.2, 4.6), 1.7, GLINT);
+      s.shard(v(0, 11, 4.6), v(0, 8.8, 4.6), 1.7, GLINT);
+      for (int i = 0; i < 5; i++) {
+         double a = PI * 2 * i / 5, c = Math.sin(a), n = Math.cos(a);
+         s.bar(v(c * 1.7, 9, 4.6 + n * 1.7), v(c * 1.1, 11.4, 4.6 + n * 1.1), v(n, 0, -c), 1.3, .3, (i & 1) == 0 ? WING : LEAF);
+      }
       this.glint("glint", "chest", 0, 9.5, 8, 4.6);
    }
 
@@ -548,6 +560,9 @@ public final class Floor17Shapes {
          s.limb(v(q * 9.3, 24.4, 1.5), v(q * 9, 22.6, 2.6), .7, PERSON);
          s.limb(v(q * 9, 22.7, 2.6), v(q * 8.9, 21.1, 2.9), .6, PERSON);
       }
+      // held by its rim, only while he throws it
+      s.bone("wreath", "handR", v(-9.6, 20, 0));
+      this.wreath(-9.6, 11.4, 0, true);
       this.glint("glint", "handR", -9.6, 22, 2, 6.5);
       // his train: a robe of coins without an end. Each piece lies at the root and is put in its place by the art
       for (int i = 0; i < TRAIN; i++) {
@@ -689,6 +704,24 @@ public final class Floor17Shapes {
             s.bar(v(Math.cos(a) * r, y, Math.sin(a) * r), v(Math.cos(a) * r + .02, y + w * 1.4, Math.sin(a) * r), v(1, 0, 0), w, w, Floor17Fittings.DUSK);
          }
       }
+   }
+
+   /** The crown he made himself, of his own scales: a ring of coins with twelve points that cut. Upright in his hand, flat in the air. */
+   private void wreath(double x, double y, double z, boolean upright) {
+      double[] axis = upright ? v(1, 0, 0) : v(0, 1, 0);
+      s.ring(v(x, y, z), axis, 8.2, .9, 2, 14, HIDED, 0);
+      for (int i = 0; i < 12; i++) {
+         double a = PI * 2 * i / 12, b = a + PI / 7;
+         double[] in = this.round(x, y, z, a, 7.7, 0, upright), out = this.round(x, y, z, b, 9.6, .5, upright), tip = this.round(x, y, z, b + .16, i % 3 == 0 ? 14.4 : 12.2, i % 3 == 0 ? 2.6 : 1.4, upright);
+         // coins, each over the next one's edge, and every one drawn out to a point
+         s.bar(in, out, axis, 1, 4.2, i % 3 == 0 ? LEAF : SCALE);
+         s.shard(out, tip, i % 3 == 0 ? 2 : 1.5, i % 3 == 0 ? LEAF : SCALE);
+      }
+      s.ring(v(x, y, z), axis, 7.3, .4, 2.6, 14, LEAF, 0);
+   }
+
+   private double[] round(double x, double y, double z, double a, double r, double up, boolean upright) {
+      return upright ? v(x + up, y + Math.cos(a) * r, z + Math.sin(a) * r) : v(x + Math.sin(a) * r, y + up, z + Math.cos(a) * r);
    }
 
    /** One quill of a Pretender's fan, its point to +z, its middle at 0. */

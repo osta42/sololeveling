@@ -3,6 +3,8 @@
   "entity.solo_leveling.f17_cadet": "Cadet",
   "entity.solo_leveling.f17_pretender": "Pretender",
   "entity.solo_leveling.f17_ninth": "The Ninth",
+  "floor17.stolen": "The Page has your %s. Strike it before it reaches its heir.",
+  "floor17.returned": "What was taken comes back to you.",
   "floor17.twist": "Hoard Fury",
   "floor17.twist.desc": "One crown for two. Its wearer is furious."
 }
