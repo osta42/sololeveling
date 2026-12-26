@@ -121,4 +121,18 @@ public final class GateE3Bridge {
       t = Math.clamp(t, 0.0, 1.0);
       return t * t * (3.0 - 2.0 * t);
    }
+
+   /** Where the cliffs' faces stand, for what is drawn beyond the blocks: as a place on z, south (1) or north (-1). */
+   public static double cliff(int side, int x, int y) {
+      return side * GateE3Place.face(side, x, Math.min(-1, y));
+   }
+
+   /** The height of the land at the cliff's edge. */
+   public static double rim(int side, int x) {
+      return GateE3Place.land(side, x, side * (int)Math.floor(GateE3Place.face(side, x, -1)));
+   }
+
+   public static double grain(int x, int y, int seed) {
+      return Sculpt.hash(x, y, seed);
+   }
 }

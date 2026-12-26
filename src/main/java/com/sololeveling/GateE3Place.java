@@ -40,6 +40,9 @@ final class GateE3Place {
       p.booth();
       p.bank();
       p.moss();
+      // the cart is carved; this is what holds one back
+      int cx = arrangement == 0 ? -3 : 3, cz = arrangement == 0 ? 20 : -8;
+      c.fill(cx, 0, cz - 1, cx, 0, cz + 1, Blocks.BARRIER);
    }
 
    private static double hash(int x, int y, int z) {
@@ -49,7 +52,7 @@ final class GateE3Place {
    // ---------------------------------------------------------------- the gorge
 
    /** Where the cliff's face stands: south (1) or north (-1), as its distance from the middle. It leans out towards the river. */
-   private static double face(int side, int x, int y) {
+   static double face(int side, int x, int y) {
       double depth = Math.min(1.0, -y / 48.0), rough = 4.6 * Sculpt.blob(x + 200, y + 100, 31 + side) - 2.3 + 1.6 * Math.sin(x * 0.21 + side) * (0.4 + depth), ledge = 1.3 * Math.sin(y * 0.55 + x * 0.05);
       double z = (side > 0 ? 30.0 : 38.0) - 8.0 * depth * depth + rough + ledge * depth;
       // it keeps clear of the bridge's own foot, and of the square
@@ -65,7 +68,7 @@ final class GateE3Place {
    }
 
    /** The height of the land behind the edge. */
-   private static double land(int side, int x, int z) {
+   static double land(int side, int x, int z) {
       double back = side > 0 ? z - 39 : -z - 43, off = Math.abs(x) - (side > 0 ? 8.0 : 13.0), n = Sculpt.blob(x + 90, z + 90, 17 + side) - 0.45;
       double h = Math.max(0.0, back) * (side > 0 ? 0.85 : 1.05) + Math.max(0.0, off) * 0.34 + n * Math.min(5.0, Math.max(0.0, Math.max(off, back)) * 0.8);
       // the road goes on through it
