@@ -171,7 +171,7 @@ public class SculptBodies extends Sculpt {
       box(-4.4, 27, -17, 4.4, 43, -12, LINEN); box(-6.4, 40, -17.4, 6.4, 44, -11.6, ROYAL); box(-7.6, 43, -18, 7.6, 45, -12, HAIR); bar(v(-4.8, 44, -11.6), v(-3, 28, -9), v(1, 0, 0), 3, .8, ROYAL); bar(v(4.8, 44, -11.6), v(3, 28, -9), v(1, 0, 0), 3, .8, ROYAL);
       box(-2, 36, -12, 2, 41, -11, PALECRY);
       box(-1.4, 44, -15.6, 1.4, 47, -12.6, SKIN);
-      for (int s = -1; s <= 1; s += 2) { limb(v(s * 7, 42, -14.5), v(s * 12, 34, -10), 2.8, ROYAL); limb(v(s * 12, 34, -10), v(s * 14.6, 33.8, 2), 1.8, SKIN); for (int i = 0; i < 4; i++) limb(v(s * 14.6 + (i - 1.5) * .8, 33.8, 2), v(s * 14.8 + (i - 1.5) * 1.1, 32, 7), .6, SKIN); }
+      for (int s = -1; s <= 1; s += 2) { bone("hand" + (s < 0 ? "L" : "R"), "king", v(s * 7, 42, -14.5)); limb(v(s * 7, 42, -14.5), v(s * 12, 34, -10), 2.8, ROYAL); limb(v(s * 12, 34, -10), v(s * 14.6, 33.8, 2), 1.8, SKIN); for (int i = 0; i < 4; i++) limb(v(s * 14.6 + (i - 1.5) * .8, 33.8, 2), v(s * 14.8 + (i - 1.5) * 1.1, 32, 7), .6, SKIN); }
       bone("head", "king", v(0, 46, -14)); kingHead(46.5, -14, false); crown(54.4, -14, 4, AMETHYST);
       bone("poles", "root", v(0, 0, 0));
       for (int s = -1; s <= 1; s += 2) for (int j = 0; j < 2; j++) {
@@ -181,6 +181,27 @@ public class SculptBodies extends Sculpt {
             box(x + q * 3.4 - 1.9, h - 12, z - 1.9, x + q * 3.4 + 1.9, h - 3, z + 1.9, VIAL); box(x + q * 3.4 - 2.3, h - 3.4, z - 2.3, x + q * 3.4 + 2.3, h - 1, z + 2.3, BRASS);
             tube(v(x + q * 3.4, h - 12, z), v(s * (4 + q), 39 - q * 6 + j * 3, -11.4), 12 + 4 * q + j * 5, .8, TUBE);
          }
+      }
+      // pieces of the ward he lifts out of the floor, under it until then
+      for (int i = 0; i < 4; i++) {
+         double[] c = v((i % 2 == 0 ? -1 : 1) * (i < 2 ? 36 : 50), -14, i < 2 ? 7.6 : -2.5);
+         bone("rubble" + i, "root", c); piece(c, 8, i);
+      }
+   }
+
+   /** A lump of the hall's masonry, broken all round, with crystal through it. */
+   private void piece(double[] c, double r, int seed) {
+      Mat[] made = {DEEP, BLACK, TUFF, DTILE};
+      Mat m = made[seed & 3], other = made[seed + 1 & 3];
+      box(c[0] - r * .82, c[1] - r * .7, c[2] - r * .8, c[0] + r * .82, c[1] + r * .7, c[2] + r * .8, m);
+      for (int i = 0; i < 7; i++) {
+         double x = c[0] + r * (hash(i, seed, 61) * 1.3 - .65), y = c[1] + r * (hash(i, seed, 62) * 1.3 - .65), z = c[2] + r * (hash(i, seed, 63) * 1.3 - .65), q = r * (.3 + .18 * hash(i, seed, 64));
+         box(x - q, y - q * .8, z - q, x + q, y + q * .8, z + q, i % 3 == 0 ? other : m);
+      }
+      box(c[0] - r * .86, c[1] + r * .1, c[2] - r * .84, c[0] + r * .86, c[1] + r * .24, c[2] + r * .84, other);
+      for (int i = 0; i < 4; i++) {
+         double a = Math.PI * 2 * i / 4 + seed, u = hash(i, seed, 65) - .4;
+         shard(v(c[0] + Math.cos(a) * r * .4, c[1] + u * r * .5, c[2] + Math.sin(a) * r * .4), v(c[0] + Math.cos(a) * r * 1.25, c[1] + u * r * 1.5, c[2] + Math.sin(a) * r * 1.25), r * .34, i % 2 == 0 ? AMETHYST : PALECRY);
       }
    }
 
@@ -221,6 +242,11 @@ public class SculptBodies extends Sculpt {
       for (int s = -1; s <= 1; s++) tube(v(s * 4, 50, -4.6), v(s * 12 + 2, 1, -26 + s * 3), -6, 1, TUBE);
       double[] l = w(v(0, 48, 12));
       light(l[0], l[1], l[2], 0xb070ff, 7 * unit * 16, .3);
+      if (force != null) {
+         return; // the hall's statues of him carry nothing
+      }
+      // the slab he digs out of the floor, at the end of his right hand
+      bone("slab", "foreR", v(19, 22, 14)); piece(v(19, 22, 14), 11, 0);
    }
 
    void risen() {
@@ -266,6 +292,9 @@ public class SculptBodies extends Sculpt {
          double[] a = v(s * 10, i < 2 ? 81 : 73, 1);
          bone("arm" + i, "body", a); limb(a, el[i], i < 2 ? 4.4 : 3.2, i < 2 ? IRON : SKIN); bone("fore" + i, "arm" + i, el[i]); limb(el[i], hd[i], i < 2 ? 3.2 : 2.2, SKIN); shard(mix(el[i], hd[i], .3), v(el[i][0] + s * 5, el[i][1] + 8, el[i][2] - 9), 4, AMETHYST);
          for (int f = 0; f < 5; f++) { double q = (f - 2) * 1.9; double[] k = v(hd[i][0] + q, hd[i][1] + (i == 0 ? 5 : -3.4), hd[i][2] + 2.4); limb(hd[i], k, 1.3, SKIN); shard(k, v(k[0] + q * .7, k[1] + (i == 0 ? 7 : -5.6), k[2] + 3.4), 1.3, PALECRY); }
+         // what he tears off the rim to throw
+         double[] held = v(hd[i][0], hd[i][1] + (i == 0 ? 10 : -9), hd[i][2] + 6);
+         bone("rock" + i, "fore" + i, held); piece(held, 7, i);
       }
       double[] l = w(v(0, 65, 14));
       light(l[0], l[1], l[2], 0xc080ff, 22, .5);

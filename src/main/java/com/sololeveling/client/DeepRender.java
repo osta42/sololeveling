@@ -429,8 +429,26 @@ final class DeepRender {
          float breath = sin(age * 0.05F);
          p.turn("king", 0.8F * breath, 0, 0);
          p.turn("head", act == DeepBoss.SLEEP ? 24 + breath : 8 + 2 * breath, act == DeepBoss.SLEEP ? 0 : 8 * sin(age * 0.021F), act == DeepBoss.SLEEP ? 10 : 3 * breath);
+         for (int i = 0; i < 4; i++) {
+            if (act != FirstPatient.HEAVE || t >= 30 + i * 8) {
+               p.hide("rubble" + i);
+            } else {
+               // up beside the bed, turning, and a jerk back before each goes
+               float up = ramp(t, 2 + i * 3, 25 + i * 4), back = ramp(t, 25 + i * 8, 30 + i * 8);
+               p.move("rubble" + i, 0, (i < 2 ? 4.3F : 5.3F) * up + 0.08F * sin(age * 0.2F + i * 2), -0.7F * back).turn("rubble" + i, 24 * up * sin(age * 0.05F + i), 80 * up + age * 1.6F, 14 * sin(age * 0.07F + i * 2) * up);
+            }
+         }
+         if (act == FirstPatient.HEAVE) {
+            float d = hold(t, 0, 22, 58, 75), flick = 0;
+            for (int i = 0; i < 4; i++) {
+               flick += hold(t, 27 + i * 8, 30 + i * 8, 31 + i * 8, 35 + i * 8);
+            }
+            p.turn("handL", (-86 + 34 * flick) * d, 0, -26 * d).turn("handR", (-86 + 34 * flick) * d, 0, 26 * d);
+            p.turn("head", (-20 + 16 * flick) * d, 0, 0).turn("king", (-6 + 9 * flick) * d, 0, 1.4F * sin(age * 1.7F) * d);
+         }
          if (act == FirstPatient.BURSTS || act == FirstPatient.CROSS) {
             float d = hold(t, 0, 8, 46, 66);
+            p.turn("handL", -30 * d, 0, -8 * d).turn("handR", -30 * d, 0, 8 * d);
             p.turn("head", -26 * d, 0, 0).turn("king", -4 * d, 0, 1.2F * sin(age * 1.4F) * d);
          } else if (act == FirstPatient.SHELL) {
             float d = ramp(t, 0, 40);
@@ -478,6 +496,31 @@ final class DeepRender {
                float up = hold(t, 0, 9, 11, 16), down = hold(t, 11, 16, 34, 52);
                p.turn("body", -8 * up, -14 * up, 0).turn("armR", -160 * up - 40 * down, 0, 14 * up).turn("head", -22 * up, 0, 0);
             }
+            case FirstPatient.HURL -> {
+               for (int k = 0; k < 2; k++) {
+                  float u = t - 26 * k, dig = hold(u, 0, 8, 11, 17), up = hold(u, 11, 19, 21, 24), out = hold(u, 21, 25, 28, k == 0 ? 35 : 41);
+                  stack.translate(0, -0.85 * dig, 0);
+                  p.turn("legL", -58 * dig - 26 * out, 0, 0).turn("shinL", 86 * dig + 20 * out, 0, 0).turn("legR", 10 * dig + 16 * out, 0, 0).turn("shinR", 70 * dig, 0, 0);
+                  p.turn("body", 38 * dig - 16 * up + 30 * out, -16 * dig - 22 * up + 24 * out, 0).turn("cape", -14 * up + 28 * out, 0, 0);
+                  p.turn("armR", -34 * dig - 162 * up - 64 * out, 0, 8 * up).turn("foreR", 10 * dig - 16 * up - 6 * out, 0, 0).turn("armL", 18 * dig - 34 * up + 30 * out, 0, -14 * up).turn("head", -20 * dig, 0, 0);
+               }
+            }
+            case FirstPatient.GRASP -> {
+               boolean one = b.flag(FirstPatient.ONE), two = b.flag(FirstPatient.TWO);
+               float wide = hold(t, 0, 14, 18, 22), shut = hold(t, 18, 22, 46, 62), held = ramp(t, 22, 27) * (1 - ramp(t, 45, 47));
+               // two are held out to either side, then brought together
+               float apart = two ? ramp(t, 22, 27) * (1 - ramp(t, 40, 45)) : 0, clash = hold(t, 43, 46, 50, 62), up = one ? held : 0;
+               p.turn("body", -12 * wide + 16 * shut + 10 * clash - 20 * up, -12 * up, 0).turn("legL", -20 * shut, 0, 0).turn("legR", 16 * shut, 0, 0).turn("cape", 16 * shut - 8 * wide, 0, 0).turn("head", -6 * wide + 6 * clash, 0, 0);
+               p.turn("armR", -58 * wide - 82 * shut - 40 * up, 0, 56 * wide - 10 * shut + 40 * apart).turn("foreR", -24 * wide - 14 * shut + 10 * clash, 0, 0);
+               p.turn("armL", -50 * wide - 74 * shut + 70 * up, 0, -52 * wide + 10 * shut - 40 * apart).turn("foreL", -14 * wide - 10 * shut, 0, 0);
+            }
+            case FirstPatient.LEAP -> {
+               float low = hold(t, 0, 12, 14, 18), air = hold(t, 14, 19, 31, 36), land = hold(t, 32, 37, 45, 57);
+               stack.translate(0, -0.95 * low - 0.8 * land, 0);
+               p.turn("legL", -60 * low - 52 * air - 60 * land, 0, 0).turn("shinL", 88 * low + 64 * air + 84 * land, 0, 0).turn("legR", -8 * low + 24 * air + 10 * land, 0, 0).turn("shinR", 76 * low + 46 * air + 70 * land, 0, 0);
+               p.turn("body", 34 * low - 10 * air + 36 * land, 0, 0).turn("head", -26 * low + 12 * air, 0, 0).turn("cape", 10 * low + 52 * air - 14 * land, 0, 4 * sin(age * 0.9F) * air);
+               p.turn("armL", 34 * low - 166 * air - 58 * land, 0, 10 * air).turn("foreL", -22 * air - 8 * land, 0, 0).turn("armR", 34 * low - 40 * air + 20 * land, 0, 30 * air + 24 * land);
+            }
             case FirstPatient.TEAR -> {
                float d = ramp(t, 0, 24), up = ramp(t, 84, 124);
                stack.translate(0, -0.85 * d + 2.6 * up, 0);
@@ -490,6 +533,9 @@ final class DeepRender {
             if (b.flag(i)) {
                p.hide("plate" + i);
             }
+         }
+         if (act != FirstPatient.HURL || !(t >= 9 && t < 24 || t >= 35 && t < 50)) {
+            p.hide("slab");
          }
       }
 
@@ -543,7 +589,35 @@ final class DeepRender {
                p.turn("halo", 0, 0, t * t * 0.05F).size("halo", 1 + 0.35F * d, 1 + 0.35F * d, 1).move("halo", 0, 0.8F * d, 0.6F * d);
                p.turn("arm0", -50 * d, 0, -40 * d).turn("arm1", -50 * d, 0, 40 * d).turn("head", -18 * d, 0, 0);
             }
+            case FirstPatient.ROCKS -> {
+               float lean = hold(t, 0, 14, 16, 26);
+               p.turn("body", 14 * lean, 0, 0).turn("head", 12 * lean, 0, 0);
+               for (int i = 0; i < 4; i++) {
+                  // down for a piece, up with it, and over the top, one hand after the other
+                  float s = i % 2 == 0 ? -1 : 1, go = 34 + i * 10, up = hold(t, 16, 28, go - 3, go), out = hold(t, go - 3, go + 1, go + 4, go + 14);
+                  p.turn("arm" + i, 46 * lean - 58 * up + 34 * out, s * -22 * out, s * 12 * up).turn("fore" + i, 20 * lean - 44 * up + 36 * out, 0, 0);
+                  p.turn("body", 5 * out, s * -9 * out, 0);
+               }
+            }
+            case FirstPatient.CLAP -> {
+               // the hands on the island do as his own do: out, shut, together
+               float wide = hold(t, 0, 24, 52, 62), shut = hold(t, 34, 38, 66, 80), clash = hold(t, 53, 66, 70, 79);
+               p.turn("body", -8 * wide + 14 * clash, 0, 0).turn("head", 10 * wide, 0, 0);
+               for (int i = 0; i < 2; i++) {
+                  float s = i == 0 ? -1 : 1;
+                  p.turn("arm" + i, -26 * wide - 34 * clash, s * 30 * wide - s * 62 * clash, s * 14 * wide).turn("fore" + i, 14 * wide - 34 * shut, 0, 0);
+                  p.turn("arm" + (i + 2), 16 * wide, s * 12 * wide, 0);
+               }
+               for (int k = 0; k < 3; k++) {
+                  p.turn("wingL" + k, 0, 24 * clash - 14 * wide, 0).turn("wingR" + k, 0, -24 * clash + 14 * wide, 0);
+               }
+            }
             default -> {
+            }
+         }
+         for (int i = 0; i < 4; i++) {
+            if (act != FirstPatient.ROCKS || t < 14 || t >= 34 + i * 10) {
+               p.hide("rock" + i);
             }
          }
          if (b.deathTime > 0) {
