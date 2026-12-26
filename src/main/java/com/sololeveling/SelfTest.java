@@ -1402,6 +1402,19 @@ public final class SelfTest {
          fault.isEmpty() && pair[0].isDeadOrDying() && pair[1].isDeadOrDying());
       pair[0].discard();
       pair[1].discard();
+      // the owner's 20% more (2026-12-26), through the real event: a young creature, one of level 50 outside, and a wound's tick counted once
+      var beast = EntityType.HUSK.create(level);
+      beast.moveTo(player.getX() + 2.0, player.getY(), player.getZ());
+      double[] took = new double[3];
+      for (int i = 0; i < 3; i++) {
+         Mobs.setLevel(beast, i == 0 ? 1 : 50);
+         var hit = new net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent(player,
+            new net.neoforged.neoforge.common.damagesource.DamageContainer(i == 2 ? Fight.area(beast) : level.damageSources().mobAttack(beast), 10.0F));
+         Mobs.onLevelledDamage(hit);
+         took[i] = hit.getAmount() / Mobs.gapDamage(Mobs.level(beast), data.level);
+      }
+      this.check("every creature hits a fifth harder, and from level 50 on outside the Citadel with the 35% on top (" + java.util.Arrays.toString(took) + ")",
+         Mobs.HARDER == 1.2 && Math.abs(took[0] - 12.0) < 0.01 && Math.abs(took[1] - 16.2) < 0.01 && Math.abs(took[2] - 16.2) < 0.01);
    }
 
    /** The quest book's milestones (docs/QUESTS.md): every one has its advancement, and they read the hunter's progress. */

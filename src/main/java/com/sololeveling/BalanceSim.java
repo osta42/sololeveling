@@ -219,7 +219,7 @@ final class BalanceSim {
    private double above(int lv, int mobLevel) {
       double blow = 3.0 * (1.0 + Mobs.monsterDamage(Math.min(Mobs.MAX_LEVEL, mobLevel)));
       double taken = CombatRules.getDamageAfterAbsorb(this.player, (float)blow, this.level.damageSources().generic(), this.player.getArmorValue(),
-         (float)this.player.getAttributeValue(Attributes.ARMOR_TOUGHNESS)) * Mobs.gapDamage(mobLevel, lv);
+         (float)this.player.getAttributeValue(Attributes.ARMOR_TOUGHNESS)) * (float)Mobs.HARDER * Mobs.gapDamage(mobLevel, lv);
       return this.player.getMaxHealth() / Math.max(0.01, taken);
    }
 

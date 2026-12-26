@@ -269,7 +269,7 @@ public final class GearBalance {
          int surgeLevel = Math.min(Mobs.MAX_LEVEL, Math.round(lv * 1.5F + 5.0F));
          double surgeBlow = 3.0 * (1.0 + Mobs.monsterDamage(surgeLevel));
          double surgeTaken = CombatRules.getDamageAfterAbsorb(player, (float)surgeBlow, level.damageSources().generic(), player.getArmorValue(),
-            (float)player.getAttributeValue(Attributes.ARMOR_TOUGHNESS)) * Mobs.gapDamage(surgeLevel, lv);
+            (float)player.getAttributeValue(Attributes.ARMOR_TOUGHNESS)) * (float)Mobs.HARDER * Mobs.gapDamage(surgeLevel, lv);
          int n = sets.size();
          weapon += sword / n;
          hit += dealt / swings / n;

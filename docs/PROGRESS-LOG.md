@@ -2,6 +2,9 @@
 
 Newest entry first. One entry per clean-up or milestone: what was true on GitHub at that moment. The running state is in HANDOFF.md; this file is the history.
 
+## 2026-12-26: every creature hits 20% harder
+Owner: "Upgrade the damage more it's still too low, 20 percent increase across all". One number, `Mobs.HARDER`, on top of the mob overhaul. Not installed, not played.
+
 ## 2026-12-26: the Mage is whole (O22), not installed
 Owner: "we need to full flesh the mage system". Built, measured with real spells from a real staff and seen in a small test game. The measuring run found three faults that the self-tests could not: spells around the caster were free, a long beam let the posture it had taken drain away, and lightning bolts had a black box behind them. `docs/SKILLS.md`, `docs/MAGIC.md`, `docs/balance/spells.md`.
 
