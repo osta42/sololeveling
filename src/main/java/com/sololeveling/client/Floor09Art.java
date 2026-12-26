@@ -74,6 +74,26 @@ final class Floor09Art extends FloorArt {
             arms = mix(arms, -78, k);
             up = -5 * k + (t > 20 && t < 48 ? .35F * sin(t * 1.4F) : 0);
          }
+         case Floor09Mobs.Kneeler.LIFT -> {
+            // down over its own hands, then up with all of its length behind them
+            float wind = ramp(t, 0, 10), hit = ramp(t, 12, 16), back = ramp(t, 23, 34), k = 1 - back;
+            up = (-3.6F * wind * (1 - hit) + 8 * hit) * k;
+            torso = mix(mix(mix(torso, 60, wind), -24, hit), torso, back);
+            hood = mix(mix(mix(hood, 24, wind), -26, hit), hood, back);
+            arms = mix(mix(mix(arms, 36, wind), -118, hit), arms, back);
+            twist = (18 * wind - 30 * hit) * k + twist * back;
+            side = side * back + (t < 12 ? 1.4F * sin(t * 2.1F) * wind : 0);
+         }
+         case Floor09Mobs.Kneeler.SLIDE -> {
+            // rocks back on its heels, then lies into it with its hands before it like a prow
+            float wind = ramp(t, 0, 11), go = ramp(t, 13, 17), back = ramp(t, 24, 32), k = 1 - back;
+            up = (1.6F * wind * (1 - go) - 3 * go) * k;
+            torso = mix(mix(mix(torso, -26, wind), 58, go), torso, back);
+            hood = mix(mix(mix(hood, 16, wind), -42, go), hood, back);
+            arms = mix(mix(mix(arms, 40, wind), -58, go), arms, back) + (t > 16 && t < 25 ? 2 * sin(t * 2.6F) : 0);
+            side = side * back + 3 * sin(t * 1.7F) * go * k;
+            twist *= back;
+         }
          case FloorMob.REEL -> {
             float k = hold(t, 0, 4, 30, 44);
             torso -= 30 * k;
@@ -132,6 +152,17 @@ final class Floor09Art extends FloorArt {
             x = 36 * draw * (1 - go) - 26 * go * (1 - far) - 30 * far * (1 - home) + 24 * home * (1 - end);
             curl = mix(curl, 0, go * (1 - end));
          }
+         case Floor09Mobs.Censer.WHEEL -> {
+            // drawn up and out, then round: it always leans in to where its cord hangs
+            float draw = ramp(t, 0, 18), go = ramp(t, 20, 25), end = ramp(t, 49, 61), k = 1 - end;
+            up += (12 * draw * (1 - go) + 4 * go) * k;
+            back = -14 * draw * (1 - go);
+            x = mix(x, 24 * draw + 18 * go, k);
+            z = z * end + 12 * go * k;
+            shake = 3 * hold(t, 4, 12, 18, 22);
+            spin = 300 * ramp(t, 19, 60);
+            curl = mix(curl, -.25F, go * k);
+         }
          case Floor09Mobs.Censer.SMOKE -> {
             shake = 9 * hold(t, 0, 5, 15, 18);
             float puff = hold(t, 14, 17, 18, 28);
@@ -176,6 +207,8 @@ final class Floor09Art extends FloorArt {
    private static void verger(DeepArt.Pose p, PoseStack stack, float age, int act, float t, float walk, float step, float dying) {
       float breath = sin(age * .05F), gait = sin(step * 1.3F) * walk;
       float bodyY = 0, bodyX = 3 * walk, bodyZ = 2.4F * gait, head = 3 + 2 * breath, armX = -4 * walk * Math.max(0, gait), fore = 0, armZ = 0, left = 6 * gait, rodY = 3 * Math.max(0, gait) * walk, up = Math.abs(gait) * .8F, chest = breath, armY = 0;
+      float grip = 0, along = 0;
+      boolean holds = false;
       switch (act) {
          case FloorMob.SLEEP, FloorMob.WAKE -> {
             float k = act == FloorMob.SLEEP ? 1 : 1 - ramp(t, 6, 34);
@@ -210,13 +243,40 @@ final class Floor09Art extends FloorArt {
             up -= 2 * wind * k;
          }
          case Floor09Mobs.Verger.RAIL -> {
-            float lift = ramp(t, 0, 8) * (1 - ramp(t, 9, 11)), held = hold(t, 9, 11, 46, 56);
+            float lift = ramp(t, 0, 8) * (1 - ramp(t, 9, 11)), held = hold(t, 9, 11, 25, 32);
             rodY = 13 * lift;
             armX -= 26 * lift;
             chest += 10 * held;
             head += 12 * held;
-            left -= 60 * hold(t, 4, 12, 46, 54);
+            left -= 60 * hold(t, 4, 12, 25, 32);
             up -= 1.6F * held - .2F * sin(t * 1.7F) * held;
+         }
+         case Floor09Mobs.Verger.PACE -> {
+            // round behind its rail with long steps, its free hand over the roots, the rod knocking as it goes
+            float k = ramp(t, 0, 8), knock = Math.max(0, sin((t - 4) * (float)Math.PI * 2 / 13 + 1.6F));
+            left -= 58 * k + 6 * sin(age * .35F) * k;
+            armZ += 9 * k;
+            rodY += 6 * knock * k;
+            armX -= 10 * knock * k;
+            bodyX += 7 * k;
+            head += 9 * k;
+            bodyZ += 3.4F * sin(t * (float)Math.PI / 13) * k;
+         }
+         case Floor09Mobs.Verger.PEW -> {
+            // down to the boards, out with it, over its head, and away
+            float reach = ramp(t, 0, 8), pull = ramp(t, 8, 15), lift = ramp(t, 14, 21), cast = ramp(t, 23, 28), end = ramp(t, 35, 46), k = 1 - end;
+            left = mix(mix(mix(mix(left, -64, reach), -176, lift), -58, cast), left, end);
+            chest += (34 * reach * (1 - lift) - 14 * lift * (1 - cast) + 30 * cast) * k;
+            head += (12 * reach * (1 - lift) - 16 * lift * (1 - cast)) * k;
+            bodyX += (8 * reach * (1 - lift) - 8 * lift * (1 - cast) + 14 * cast) * k;
+            bodyY += (22 * lift * (1 - cast) - 34 * cast) * k;
+            up += (-3 * reach * (1 - lift) + 1.5F * lift * (1 - cast)) * k;
+            chest += t > 8 && t < 14 ? 2.4F * sin(t * 2.7F) : 0;
+            armX -= 12 * lift * k;
+            holds = t > 7 && t < 27;
+            // out of the floor, then turned end on, so that it clears its head
+            grip = -26 * (1 - pull);
+            along = 90 * lift;
          }
          case FloorMob.REEL -> {
             float k = hold(t, 0, 5, 36, 50);
@@ -259,6 +319,11 @@ final class Floor09Art extends FloorArt {
       p.turn("body", bodyX, bodyY, bodyZ).move("body", 0, up * U, 0).turn("chest", chest, armY, 0).turn("head", head, -bodyY * .4F, 0);
       p.turn("armR", armX - chest, 0, armZ).turn("foreR", fore - bodyX, 0, -bodyZ).move("rod", 0, rodY * U, 0).turn("armL", left, 0, -5 - 2 * breath);
       p.turn("train", -bodyX * .6F, -5 * gait, 0);
+      if (holds) {
+         p.move("grip", 0, grip * U, 0).turn("grip", -(left + chest + bodyX), 0, 0).turn("pew", 0, along, 0);
+      } else {
+         p.hide("grip").hide("pew");
+      }
    }
 
    /** {@code arms}: a bit for each arm that is off, and three more for the one coming off now. */
@@ -318,6 +383,50 @@ final class Floor09Art extends FloorArt {
             red2 += -26 * k + (t > 12 && t < 38 ? 5 * sin(t * 1.3F) : 0);
             redY = 18 * k;
             head -= 18 * k;
+         }
+         case Floor09Mobs.Graft.GRASP -> {
+            // the claw is drawn back and opens; then all of it goes forward
+            float wind = ramp(t, 0, 14), go = ramp(t, 17, 20), end = ramp(t, 30, 42), k = 1 - end;
+            red = mix(mix(mix(red, 44, wind), -66, go), red, end);
+            red2 = mix(mix(mix(red2, -62, wind), -14, go), red2, end) + (t > 6 && t < 17 ? 4 * sin(t * 1.8F) : 0);
+            redY = (26 * wind - 38 * go) * k;
+            body += (-9 * wind + 27 * go) * k;
+            bodyY += (-22 * wind + 40 * go) * k;
+            up -= 3 * wind * k;
+            head += (6 * wind - 14 * go) * k;
+            pale += 18 * wind * k;
+         }
+         case Floor09Mobs.Graft.CLUTCH -> {
+            // held up before it; the black arm comes across, takes hold, winds back and throws
+            boolean strong = (arms & 2) == 0;
+            float lift = ramp(t, 0, 7), take = ramp(t, 5, 12), wind = ramp(t, 13, 23), cast = ramp(t, 25, 29), end = ramp(t, 34, 46), k = 1 - end;
+            float squeeze = t < 26 ? 2.5F * sin(t * 1.6F) : 0, away = strong ? ramp(t, 13, 20) : 0;
+            red = mix(mix(mix(-66, -88, lift), strong ? -30 : -112, strong ? away : wind), strong ? 10 : -46, cast) * k + red * end;
+            red2 = (mix(-14, 12, lift) + squeeze) * k + red2 * end;
+            redY = mix(-12, strong ? 10 : -12, away) * k;
+            if (strong) {
+               black = mix(mix(mix(black, -78, take), -128, wind), -52, cast) * k + black * end;
+               black2 = mix(mix(mix(black2, -34, take), -46, wind), 0, cast) * k + black2 * end;
+            }
+            body += (18 - 34 * wind + 46 * cast) * k;
+            bodyY += (18 - 10 * lift + (strong ? 1 : -1) * (-26 * wind + 56 * cast)) * k;
+            up += (-3 + 5 * lift - 5 * cast) * k;
+            head += (-8 - 6 * lift + 10 * cast) * k;
+         }
+         case Floor09Mobs.Graft.VAULT -> {
+            // the pale arm goes down before it like a pole; it swings over it, and comes down on both legs
+            float plant = ramp(t, 0, 11), crouch = ramp(t, 8, 17), leap = ramp(t, 19, 23), fold = hold(t, 20, 26, 31, 36), land = ramp(t, 34, 37), end = ramp(t, 43, 54), k = 1 - end;
+            pale = mix(mix(mix(mix(pale, -96, plant), -38, crouch), 74, ramp(t, 19, 29)), 26, land) * k + pale * end;
+            pale2 = mix(mix(pale2, 4, plant), -30, land) * k + pale2 * end;
+            pale3 = mix(pale3, 0, plant) * k + pale3 * end;
+            stretch = 1 + (.55F * plant * (1 - ramp(t, 24, 32))) * k;
+            body += (16 * crouch * (1 - leap) + 24 * leap * (1 - land) + 34 * land) * k;
+            bodyY += -14 * crouch * (1 - land) * k;
+            up += (-6 * crouch * (1 - leap) - 7 * land) * k;
+            black = mix(mix(black, -118, leap), -30, land) * k + black * end;
+            red += (34 * leap * (1 - land) - 20 * land) * k;
+            head -= (20 * leap * (1 - land) + 12 * land) * k;
+            legs = legs * end + 34 * fold + 8 * land * k;
          }
          case Floor09Mobs.Graft.TEAR -> {
             float pull = hold(t, 0, 8, 10, 16), reel = hold(t, 9, 13, 22, 34);
@@ -411,6 +520,35 @@ final class Floor09Art extends FloorArt {
                double a = Math.PI * 2 * (i + .5) / 20 + Math.PI / 2;
                float up = ramp(t, (i % 4) * 1.2F, 6 + (i % 4) * 1.2F), in = 44 * ramp(t, 17, 24) + 3 * sin(t * .8F + i), down = ramp(t, 32, 46);
                p.size("p" + i, 1, Math.max(.02F, up), 1).turn("p" + i, (float)-Math.sin(a) * in, 0, (float)Math.cos(a) * in).move("p" + i, 0, -2.4F * down, 0);
+            }
+         }
+         case "coal" -> {
+            // shaken out: it falls for as long as its ring warns, and burns down where it lies
+            float k = Math.clamp(t / 14, 0, 1), out = ramp(t, 66, 84), land = hold(t, 13, 15, 15, 21);
+            p.move("coal", 0, 1.7F * (1 - k * k) - .12F * out, 0).turn("coal", (1 - k) * 260, 0, (1 - k) * 140);
+            p.size("coal", 1 + .35F * land, (1 - .3F * land) * (1 - .5F * out), 1 + .35F * land);
+            for (int i = 0; i < 3; i++) {
+               float f = 1 + .25F * sin(age * .6F + i * 2.3F) + .12F * sin(age * 1.4F + i), high = f * (1 - out);
+               if (high < .05F) {
+                  p.hide("lick" + i);
+               } else {
+                  p.size("lick" + i, 1, high, 1);
+               }
+            }
+            if (t > 76) {
+               p.mode("coal", 1);
+            }
+         }
+         case "pew" -> {
+            // thrown by a Verger: its state says how far, how many ticks and how deep (Floor09Mobs.Verger.pew)
+            float far = (state & 1023) / 8.0F, fly = Math.max(1, state >> 10 & 63), deep = (state >> 16 & 511) / 8.0F - 32, k = Math.clamp(t / fly, 0, 1), s = t - fly;
+            float arch = .6F + .12F * far, sink = 1.1F * ramp(s, 22, 42);
+            p.move("all", 0, deep * k + arch * 4 * k * (1 - k) - sink, far * k).turn("all", -360 * k, 90 * (1 - ramp(k, .05F, .7F)), 0);
+            if (s > 0) {
+               // it breaks in the middle and lies there
+               float open = ramp(s, 0, 5), hop = hold(s, 0, 3, 3, 8);
+               p.move("a", -.3F * open, .35F * hop - .16F * open, .1F * open).turn("a", 0, -14 * open, 13 * open + 8 * hop);
+               p.move("b", .3F * open, .25F * hop - .16F * open, -.15F * open).turn("b", 9 * open, 19 * open, -13 * open - 6 * hop);
             }
          }
          case "spike" -> {

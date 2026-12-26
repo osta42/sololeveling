@@ -142,7 +142,7 @@ public final class Floor09 extends FloorPlan {
 
    @Override
    public List<String> shapes() {
-      return List.of("hall", "altar", "glow", "burl", "knot", "drop", "splash", "fence", "spike", "kneeler", "censer", "verger", "graft");
+      return List.of("hall", "altar", "glow", "burl", "knot", "drop", "splash", "fence", "spike", "coal", "pew", "kneeler", "censer", "verger", "graft");
    }
 
    @Override
@@ -157,9 +157,10 @@ public final class Floor09 extends FloorPlan {
       // the moment and the end are played by the hall and the altar themselves: look at them as they go
       all.add(new View("moment", -8, .5, -20, 185, -20, 130, "kneeler", Floor09Mobs.SHOW_MOMENT));
       all.add(new View("end", 3, 4.5, -36, 175, 0, 160, "kneeler", Floor09Mobs.SHOW_END));
-      String[] who = {"kneeler", "kneeler", "censer", "censer", "verger", "verger", "verger", "graft", "graft", "graft"};
-      int[] act = {Floor09Mobs.Kneeler.HANDS, Floor09Mobs.Kneeler.BOW, Floor09Mobs.Censer.SWING, Floor09Mobs.Censer.SMOKE, Floor09Mobs.Verger.ROD, Floor09Mobs.Verger.RAIL, Floor09Mobs.Verger.THRUST, Floor09Mobs.Graft.PALE, Floor09Mobs.Graft.BLACK, Floor09Mobs.Graft.RED};
-      int[] after = {13, 26, 16, 24, 20, 44, 18, 14, 28, 26};
+      String[] who = {"kneeler", "kneeler", "censer", "censer", "verger", "verger", "verger", "graft", "graft", "graft", "kneeler", "kneeler", "censer", "verger", "graft"};
+      int[] act = {Floor09Mobs.Kneeler.HANDS, Floor09Mobs.Kneeler.BOW, Floor09Mobs.Censer.SWING, Floor09Mobs.Censer.SMOKE, Floor09Mobs.Verger.ROD, Floor09Mobs.Verger.RAIL, Floor09Mobs.Verger.THRUST, Floor09Mobs.Graft.PALE, Floor09Mobs.Graft.BLACK, Floor09Mobs.Graft.RED,
+         Floor09Mobs.Kneeler.LIFT, Floor09Mobs.Kneeler.SLIDE, Floor09Mobs.Censer.WHEEL, Floor09Mobs.Verger.PEW, Floor09Mobs.Graft.GRASP};
+      int[] after = {13, 26, 16, 24, 20, 44, 18, 14, 28, 26, 16, 18, 18, 22, 21};
       for (int i = 0; i < who.length; i++) {
          all.add(new View(who[i] + "-" + act[i], 0, .5, -10, 180, -6, after[i], who[i], act[i]));
       }
