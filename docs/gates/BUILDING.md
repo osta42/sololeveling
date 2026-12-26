@@ -49,6 +49,28 @@ A `FloorMob` with a bar and phases that no blow can skip. `strike(level, act)` i
 ## Art and sky
 `GateB1Art extends FloorArt`: `pose` for creatures and for things, `fog`, `fogNear`, `fogFar`, `light`. A gate also has `sky(GateSky)`: `dome` (colours from straight down to straight up; of five the third is the horizon), `disc` (sun, moon, black sun), `stars`, `bank` (clouds, far hills), from the farthest to the nearest. Make `fog()` the colour of the horizon. There is no daylight in the gates' dimension: an open gate gets its brightness from `light`.
 
+## Added after the first eight plans (2026-12-26)
+Use these instead of a plan's way round.
+
+| Want | Use |
+|---|---|
+| Light, sky and fog that follow the fight | `stage.mood(n)`, any number of your own; in the art `mood()`, `moodSince()`, `roll()` (arrangement, twist, red), `phase()` |
+| The chest where the fight ended | `chest(clear)` |
+| Ground that changes | `fallBelow(stage)`, `safe(stage, x, y, z)`, `back(stage)` (where one who fell, or got out of the room, is set down) |
+| Blocks that may not be dug | `digs(stage, place)` |
+| A hold far from the way in | the first wave waits until a hunter is within 24 of the anchor, 60 seconds at most |
+| The anchor's strength, the time left | `stage.anchor()` 100 to 0, `stage.timeLeft()` in ticks or -1 |
+| A hold's creatures left alone for a while | `stage.drawn = false` |
+| A guest in the side way of a hold | whoever stands there before wave 1 does not hold the waves up |
+| A Lord who draws back in a hunt | in `turned`, `stage.move(stage.lord(), x, y, z)`. The base does not do it for you |
+| Moving the whole party | `stage.watchers()`: the fallen who only watch are in it, in `everyone()` they are not |
+| A shorter throw | override `throwing()`, in blocks (a Lord's is 7) |
+| Things hung on the world's stone, or a drift of its own | `dress(level, foot, ring)`, `drift(level, at, ring, now)` |
+| A sky that rolls, an aurora | `GateSky.roll(degrees)`, `GateSky.curtain(...)` |
+| Sand with nothing under it | `FloorBlocks.STILL_SAND`, `STILL_SAND_SLAB` |
+
+Still so, plan round it: carved shapes are solid, never clear; `Fight.hurl` throws blocks only; `most()` is counted, not enforced; the ending begins on the tick the Lord dies, while its death plays (`stage.lord().isRemoved()` tells when the body is gone); a red gate of rank A or S gains no phase.
+
 ## Checks
 - `bash tools/floor-compile.sh`, never gradle by hand: other sessions compile here too.
 - The self-test looks at both arrangements of every gate (`FloorCheck`): same blocks twice, inside the room, block limit of the rank, a way to heart and anchor, a floor under the chest, creatures not in walls.

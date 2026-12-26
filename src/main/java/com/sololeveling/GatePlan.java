@@ -140,6 +140,39 @@ public abstract class GatePlan extends FloorPlan {
       return this.heart();
    }
 
+   /** The same for one way of clearing it: a hold is won at its anchor, which may be far from the heart. */
+   public BlockPos chest(GateRoll.Clear clear) {
+      return this.chest();
+   }
+
+   /** Lower than this and a hunter has fallen, as the fight now stands. */
+   protected int fallBelow(GateStage stage) {
+      return this.fallBelow();
+   }
+
+   /** False for ground a hunter who fell should not be set back on, as the fight now stands (cut away, flooded). */
+   protected boolean safe(GateStage stage, double x, double y, double z) {
+      return this.safe(x, y, z);
+   }
+
+   /** Where a hunter is put who has got out of the room, as the fight now stands. */
+   protected BlockPos back(GateStage stage) {
+      return this.entry();
+   }
+
+   /** False for a block hunters may not dig: what the fight hangs on. */
+   protected boolean digs(GateStage stage, BlockPos place) {
+      return true;
+   }
+
+   /** The stone stands: hang things on it, in blocks. {@code foot} is the ring's middle at the ground; it stands along z, {@code ring} is its radius. */
+   protected void dress(net.minecraft.server.level.ServerLevel level, BlockPos foot, double ring) {
+   }
+
+   /** Four or five times a second while hunters are near an open stone: more than {@link #leak} can do. {@code at} is the middle of the ring. */
+   protected void drift(net.minecraft.server.level.ServerLevel level, net.minecraft.world.phys.Vec3 at, double ring, long now) {
+   }
+
    /** How near the heart hunters must come, once the way is open, for the Lord to rise. */
    public double lordReach() {
       return 18.0;
