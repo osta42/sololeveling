@@ -282,3 +282,31 @@ Room: x -90..90, y -20..68, z -90..90. `entry()` (0, 6, 76), `heart()` (-9, 0, -
 11. **The nineteenth light comes on at the end:** a hint to go on, not a word about what is there.
 12. **A fall costs 10%** and takes 2.5 seconds, so that one sees the depth once.
 13. **The canal has no water.** Boats float on the sky.
+
+## Mob overhaul (2026-12-25)
+Built after `docs/MOB-OVERHAUL.md`, section 4. Compiled only, not tried in the game. Where this differs from section 6, this counts. Everything here is Claude's choice, for the owner to change.
+
+**For all four**
+- Blows throw hunters back by the creature's size (`Fight.throwBack`). A blow that lifts throws only half as far, because one flies so long up there.
+- Between two blows they walk round the hunter instead of standing before them, and turn back where the street ends.
+- They look exactly where they are turned (own body control), so a swing hits what it is seen to hit.
+- Heaviest blows brought down to what the new numbers allow: Shutters 1.4 to 1.2, Slates 0.8 to 0.7, Sit down 2.2 to 1.6, Crook 1.6 to 1.3, Lamp down 1.8 to 1.4, Rounds 2.4 to 1.6.
+
+| Creature | New attack | Warning | Damage | Answer |
+|---|---|---|---|---|
+| Passer-by | **Trip:** sweeps the umbrella at the ankles, and the hunter falls **up**, about seven blocks, then down again. Unmoored | On one knee, low orange arc, 17 ticks | 0.6 | Leap over it, or parry |
+| Passer-by | **Drop:** kicks off from its wall or ceiling, umbrella first | Ring of 2.4, 23 ticks | 0.7 | Leave the ring, or parry: it goes adrift |
+| Vane | **Gust:** a lane 16 long and 3.4 wide; everyone in it is blown 6 blocks down it. It picks the line with the most hunters | Turns its broad side, orange lane, 22 ticks | 0.5 | Step aside, or stand behind a corner. No parry |
+| Gable | **Chimneys:** kicks off its two front legs, one after the other; the second goes to whoever stands farthest back. New ones grow. Dent | Ring of 2.2 where each will land, 20 ticks and the flight | 1.0 each | Leave the ring, or parry the chimney |
+| Gable | **Drop** from a roof | Ring of 3.5, 34 ticks | 1.5 | Leave the ring. Then its door hangs open for 40 ticks |
+| Night Watch | **Hook:** the crook goes out 6.4 and closes round the first neck in the lane. He swings that hunter round him for 36 ticks into everybody else, then throws them at one of them | Pole drawn back level, orange lane, 22 ticks | 0.6 caught, 0.7 whoever is struck, 0.8 thrown into someone | Parry: he drops his guard. A friend's blow frees the one who hangs |
+
+**Movement**
+- **Passer-by, walks and ceilings.** From 3.5 to 11 blocks off it may step up the front of a house and stroll along it four blocks up. Where no house is near it goes over the hunter's head on **a ceiling only a Passer-by knows of**, upside down, one hand on its hat. Either way it ends in the Drop. Every 12 seconds at most.
+- **Vane, with the wind.** One wind blows over the city and turns by 137 degrees every 9 seconds, with a squeak and streaks of mist. Every Vane hangs upwind of its hunter and swings round with it. Near house fronts it keeps closer to the hunter instead of pressing into the wall.
+- **Gable, from roof to roof.** Crouches, leaps on a ridge within 16 of its hunter, once more to another if there is one, then drops. Eaves do not catch it on the way, and nothing staggers it in the air. It comes down only on open paving, never on the dome, a stall or the canal. If something leaves it on a roof, it drops by itself after about a second. Every 18 seconds at most.
+- **Night Watch, from lamp to lamp.** When somebody stands more than 7 away, his lamp goes out and he with it, and he steps out of a street lamp near that hunter, behind them if there is one. That lamp flares for 18 ticks before. Every 12 seconds at most.
+- The Night Watch answers whoever stays behind him, though he is thin.
+- Also: Point makes hunters **bleed**; All is well leaves them **Unmoored**; Wheel is a third wider, its ring with it.
+
+**To look at first in the game:** the crook and the hunter who hangs in it (they should meet, about 4.3 ahead and 1.5 up); a Passer-by's feet on a wall; the Gable's landing on ridges beside a chimney; how long the fall up feels.

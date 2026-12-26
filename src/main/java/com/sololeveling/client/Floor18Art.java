@@ -316,7 +316,7 @@ final class Floor18Art extends FloorArt {
    /** Any of the four, from numbers alone. */
    static void figure(String shape, DeepArt.Pose p, PoseStack stack, float age, int act, float t, float walk, float step, float dying, int flags) {
       if (shape.startsWith("passer")) {
-         passer(p, stack, age, act, t, walk, step, dying, flags != 0);
+         passer(p, stack, age, act, t, walk, step, dying, flags);
       } else if (shape.equals("vane")) {
          vane(p, stack, age, act, t, dying);
       } else if (shape.equals("gable")) {
@@ -326,7 +326,16 @@ final class Floor18Art extends FloorArt {
       }
    }
 
-   private static void passer(DeepArt.Pose p, PoseStack stack, float age, int act, float t, float walk, float step, float dying, boolean up) {
+   private static void passer(DeepArt.Pose p, PoseStack stack, float age, int act, float t, float walk, float step, float dying, int flags) {
+      boolean up = (flags & 1) != 0;
+      if (dying == 0 && (act == Floor18Passer.STROLL || act == Floor18Passer.DROP)) {
+         // its feet are on a wall, or on a ceiling: it turns about its own middle, and rights itself as it falls
+         float k = act == Floor18Passer.STROLL ? ramp(t, 3, 14) : 1 - ramp(t, 15, 22);
+         float over = (flags & 1 << Floor18Passer.CEILING) != 0 ? 180 : (flags & 1 << Floor18Passer.WALL_LEFT) != 0 ? 90 : (flags & 1 << Floor18Passer.WALL_RIGHT) != 0 ? -90 : 0;
+         stack.translate(0, 1.1F, 0);
+         stack.mulPose(Axis.ZP.rotationDegrees(over * k));
+         stack.translate(0, -1.1F, 0);
+      }
       p.move("body", 0, 0.05F * sin(age * 0.08F) + 0.05F * walk * Math.abs(sin(step)), 0);
       for (int i = 0; i < 4; i++) {
          p.turn("hem" + i, 3 * sin(age * 0.07F + i * 1.6F) + 9 * walk * (1 + 0.4F * sin(step * 2 + i)), 0, 3 * sin(age * 0.06F + i));
@@ -379,6 +388,39 @@ final class Floor18Art extends FloorArt {
             float w = 0.15F + 0.95F * hold(t, 17, 20, 28, 33);
             p.size("canopy", w, 1.4F - 0.4F * w, w);
          }
+      } else if (act == Floor18Passer.TRIP) {
+         // down on one knee, the umbrella far back and low, then round at the ankles and up
+         float low = hold(t, 0, 11, 24, 31), back = hold(t, 2, 12, 16, 18), round = hold(t, 16, 19, 23, 31), flick = hold(t, 19, 23, 25, 31);
+         p.move("body", 0, -0.36F * low, 0).turn("body", 26 * low - 14 * flick, 66 * back - 58 * round, 0).turn("head", -16 * low, -52 * back + 40 * round, 0);
+         p.turn("armR", -30 * back - 44 * round - 40 * flick, 0, 30 * back).turn("foreR", -26 * back - 6 * round - 24 * flick, 0, 0).turn("umbrella", -22 * back - 26 * round - 38 * flick, 0, 0);
+         p.turn("armL", -22 * low, 0, -58 * low + 20 * flick).turn("foreL", -24 * low, 0, 0).move("hat", 0, 0.16F * flick, 0).turn("hat", -10 * flick, 0, 0);
+         for (int i = 0; i < 4; i++) {
+            p.turn("hem" + i, -14 * low, 0, 12 * round * sin(t * 0.9F + i));
+         }
+         if (t > 5 && t < 20) {
+            p.mode("tip", 0);
+         }
+      } else if (act == Floor18Passer.STROLL) {
+         // a stroll as on any pavement: cane, step, cane, one hand at the hat
+         float k = hold(t, 12, 16, 41, 45), rise = hold(t, 0, 4, 9, 14), q = t * 0.5F;
+         p.move("body", 0, 0.09F * k * Math.abs(sin(q)) - 0.12F * rise, 0).turn("body", 8 * k - 10 * rise, 4 * k * sin(q), 0).turn("head", 14 * k, 0, 0);
+         p.turn("armR", (-34 + 26 * sin(q)) * k, 0, 6 * k).turn("foreR", -24 * k, 0, 0).turn("umbrella", (30 - 20 * sin(q)) * k, 0, 0);
+         p.turn("armL", -128 * k - 50 * rise, 0, 12 * k - 40 * rise).turn("foreL", -40 * k, 0, 32 * k).turn("hat", 6 * k * sin(q * 2), 0, 0);
+         for (int i = 0; i < 4; i++) {
+            p.turn("hem" + i, 12 * k * (1 + 0.5F * sin(q * 2 + i)) + 18 * rise, 0, 0);
+         }
+      } else if (act == Floor18Passer.DROP) {
+         // gathers itself, kicks off, comes down behind the point of its umbrella
+         float down = hold(t, 0, 11, 15, 17), fall = hold(t, 15, 18, 23, 25), hit = hold(t, 22, 25, 29, 39);
+         p.move("body", 0, -0.34F * down - 0.3F * hit, 0).turn("body", 30 * down + 14 * fall + 28 * hit, 0, 0).turn("head", -22 * down, 0, 0);
+         p.turn("armR", -40 * down - 58 * fall - 34 * hit, 0, 0).turn("foreR", -56 * down - 10 * fall - 22 * hit, 0, 0).turn("umbrella", 26 * down + 44 * fall + 22 * hit, 0, 0);
+         p.turn("armL", 20 * down - 150 * fall - 20 * hit, 0, -40 * down - 14 * fall - 60 * hit).move("hat", 0, 0.2F * fall, 0);
+         for (int i = 0; i < 4; i++) {
+            p.turn("hem" + i, -30 * fall + 16 * hit, 0, 8 * fall * sin(t * 1.3F + i));
+         }
+         if (t < 26) {
+            p.mode("tip", 0);
+         }
       } else if (act == FloorMob.REEL || act == Floor18.ADRIFT) {
          // no hold on anything
          float k = ramp(t, 0, 8);
@@ -421,6 +463,13 @@ final class Floor18Art extends FloorArt {
          case Floor18Vane.WHEEL -> {
             float flat = hold(t, 0, 8, 28, 34), turned = t < 17 ? t * t * 1.9F : 549 + (Math.min(t, 28) - 17) * 62 + Math.max(0, t - 28) * 20;
             p.turn("spin", 0, turned, 0).turn("bird", 0, 0, 84 * flat).turn("neck", 30 * flat, 0, 0).turn("rod", 0, 0, 40 * flat);
+         }
+         case Floor18Vane.GUST -> {
+            // its broad side to the lane, leaning back into the wind; then the wind goes through it
+            float broad = hold(t, 0, 9, 38, 48), lean = hold(t, 6, 20, 22, 25), blow = hold(t, 22, 25, 34, 42), beat = sin(t * 1.5F);
+            p.turn("spin", 0, 90 * broad + 5 * sin(t * 1.9F) * blow, -30 * lean + 36 * blow + 4 * beat * blow).move("spin", 0, 0, -0.35F * lean + 0.3F * blow);
+            p.turn("wingL", 0, -58 * broad - 16 * beat * broad, 10 * blow).turn("wingR", 0, 58 * broad + 16 * beat * broad, -10 * blow);
+            p.turn("tail", 26 * lean - 14 * blow + 6 * beat * blow, 0, 0).turn("neck", -14 * lean + 30 * blow, 0, 0).turn("rod", 0, 0, -20 * blow + 8 * beat * blow);
          }
          case Floor18Vane.LOW -> {
             float k = hold(t, 0, 10, 44, 52);
@@ -502,6 +551,39 @@ final class Floor18Art extends FloorArt {
             for (int i = 0; i < 4; i++) {
                p.move("leg" + i, 0, 0.35F * air, 0).turn("leg" + i, i < 2 ? -18 * air : 18 * air, 0, 0).size("leg" + i, 1, 1 - 0.3F * crouch, 1);
             }
+         }
+         case Floor18Gable.CHIMNEY -> {
+            // a leg goes back, kicks its chimney off, and another grows out of the roof
+            for (int i = 0; i < 2; i++) {
+               float q = t - i * Floor18Gable.SECOND, back = hold(q, 0, 14, 17, 20), kick = hold(q, 17, 20, 21, 24), side = i == 0 ? 1 : -1;
+               if (q <= 0) {
+                  continue;
+               }
+               p.turn("house", -9 * back + 13 * hold(q, 17, 21, 24, 34), 0, side * (6 * back + 4 * kick)).move("house", side * 0.12F * back, 0.06F * back, 0);
+               p.turn("leg" + i, 38 * back - 100 * kick, 0, 0).move("leg" + i, 0, 0.35F * back + 0.5F * kick, -0.1F * back + 0.4F * kick);
+               if (q > Floor18Gable.THROWN - 1) {
+                  float grown = Math.max(0.03F, ramp(q, Floor18Gable.THROWN + 6, Floor18Gable.THROWN + 18));
+                  p.size("leg" + i, 0.7F + 0.3F * grown, grown, 0.7F + 0.3F * grown);
+                  if (q < Floor18Gable.THROWN + 6) {
+                     p.hide("leg" + i);
+                  }
+               }
+               p.move("pot" + i, 0, 0.14F * Math.abs(sin(q * 1.4F)) * back, 0);
+            }
+            open = 120;
+         }
+         case Floor18Gable.UP, Floor18Gable.HOP, Floor18Gable.DROP -> {
+            int c = act == Floor18Gable.HOP ? Floor18Gable.SHORT : Floor18Gable.CROUCH, end = c + Floor18Gable.AIR;
+            float crouch = hold(t, 0, c - 5, c - 1, c + 2), air = hold(t, c, c + 4, end - 4, end), hit = ramp(t, end - 1, end + 1);
+            open = act == Floor18Gable.DROP ? 142 * (1 - ramp(t, 0, 5)) : 142 - 100 * crouch;
+            p.move("house", 0, -0.45F * crouch + 0.15F * air - 0.5F * hit, 0).turn("house", 8 * crouch + (act == Floor18Gable.DROP ? 12 : -10) * air, 0, 2.5F * sin(t * 1.7F) * crouch + 4 * sin(t * 0.5F) * air);
+            for (int i = 0; i < 4; i++) {
+               p.move("leg" + i, 0, 0.3F * air, 0).turn("leg" + i, (i < 2 ? -26 : 26) * air + 7 * sin(t * 0.8F + i * 1.6F) * air, 0, (i % 2 == 0 ? -9 : 9) * air).size("leg" + i, 1, 1 - 0.3F * crouch, 1);
+            }
+            for (int i = 0; i < 3; i++) {
+               p.move("pot" + i, 0, 0.3F * air + 0.1F * Math.abs(sin(t * 1.5F + i)) * crouch, 0);
+            }
+            p.turn("sign", 40 * air, 0, 0);
          }
          case Floor18Gable.OPEN -> {
             float k = hold(t, 0, 5, 33, 40);
@@ -607,6 +689,37 @@ final class Floor18Art extends FloorArt {
             }
             slack = -5 * pull + 20 * drop;
             flare = t > 10;
+         }
+         case Floor18Watch.HOOK -> {
+            // the pole goes down level at his side and back; then out, all its length
+            float back = hold(t, 0, 17, 21, 23), out = hold(t, 21, 24, 32, 46);
+            p.turn("body", 4 * back + 16 * out, 34 * back - 14 * out, 0).move("body", 0, -0.18F * back, -0.25F * back + 0.4F * out).turn("head", -6 * out, -28 * back + 12 * out, 0);
+            p.turn("armR", 34 * back - 74 * out, 0, 10 * back).turn("foreR", -58 * back - 12 * out, 0, 0).turn("pole", 110 * back + 158 * out, 0, 0);
+            p.turn("legL", -30 * back - 34 * out, 0, 0).turn("shinL", 26 * back + 14 * out, 0, 0).turn("legR", 18 * back + 26 * out, 0, 0).turn("cape", 20 * out, 0, 0);
+            flare = t > 5 && t < 27;
+         }
+         case Floor18Watch.SWUNG -> {
+            // somebody hangs in the crook: he leans away from the weight and goes round with it, then lets go
+            float k = 1 - ramp(t, Floor18Watch.HOLD + 6, Floor18Watch.HOLD + 18), pull = ramp(t, 0, 6) * (1 - ramp(t, Floor18Watch.HOLD - 2, Floor18Watch.HOLD + 2)), go = hold(t, Floor18Watch.HOLD - 2, Floor18Watch.HOLD + 2, Floor18Watch.HOLD + 6, Floor18Watch.HOLD + 18);
+            p.turn("body", 10 * k - 24 * pull + 14 * go, -12 * k, 5 * sin(t * 0.35F) * pull).turn("head", 14 * pull, 0, 0);
+            p.turn("armR", -76 * k + 14 * pull - 34 * go, 0, 0).turn("foreR", -12 * k, 0, 0).turn("pole", 168 * k + 6 * pull + 20 * go, 0, 0);
+            p.turn("legL", 30 * pull * sin(t * 0.6F), 0, 0).turn("legR", -30 * pull * sin(t * 0.6F), 0, 0).turn("shinL", 18 * pull, 0, 0).turn("shinR", 18 * pull, 0, 0).turn("cape", 42 * pull, 0, 0);
+            for (int i = 0; i < 4; i++) {
+               p.turn("skirt" + i, -14 * pull, 0, 14 * pull).size("skirt" + i, 1 + 0.22F * pull, 1 - 0.06F * pull, 1 + 0.22F * pull);
+            }
+            slack = 22 * pull;
+            flare = t < Floor18Watch.HOLD + 4;
+         }
+         case Floor18Watch.STEP -> {
+            // his lamp goes out and he with it, thin as a wick; at the other lamp he is lit again
+            float bow = hold(t, 0, 10, 24, 34), thin = hold(t, 12, 18, 21, 28), side = Math.max(0.04F, 1 - 0.96F * thin);
+            p.size("body", side, 1 + 0.12F * thin, side);
+            p.turn("head", 34 * bow, 0, 0).turn("body", 8 * bow, 0, 0).turn("armR", -48 * bow, 0, -10 * bow).turn("foreR", -26 * bow, 0, 0).turn("pole", 64 * bow, 0, 0).turn("cape", 14 * bow, 0, 0);
+            slack = 10 * bow;
+            if (t > 6 && t < 21) {
+               p.mode("lamp", 1);
+            }
+            flare = t >= 21 && t < 31;
          }
          case Floor18Watch.SLACK -> {
             float k = 1 - ramp(t, held <= 3 ? 20 : 34, held <= 3 ? 30 : 45);
