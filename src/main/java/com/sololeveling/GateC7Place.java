@@ -75,6 +75,9 @@ final class GateC7Place {
       "...##...",
    };
 
+   /** The five on the cake: the north-west corner of each, two across. */
+   static final int[][] CANDLES = {{-28, 30}, {-37, 25}, {-38, 17}, {-32, 16}, {-23, 13}};
+
    private GateC7Place() {
    }
 
@@ -390,9 +393,8 @@ final class GateC7Place {
          }
          berry(c, x, CAKEH, z);
       }
-      int[][] candles = {{-28, 30}, {-37, 25}, {-38, 17}, {-32, 16}, {-23, 13}};
-      for (int k = 0; k < candles.length; k++) {
-         int x = candles[k][0], z = candles[k][1];
+      for (int k = 0; k < CANDLES.length; k++) {
+         int x = CANDLES[k][0], z = CANDLES[k][1];
          for (int y = CAKEH; y < CAKEH + 8; y++) {
             for (int i = 0; i < 4; i++) {
                int turn = new int[] {0, 1, 3, 2}[i];

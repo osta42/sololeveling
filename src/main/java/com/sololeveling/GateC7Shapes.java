@@ -43,6 +43,8 @@ final class GateC7Shapes {
             GateC7Bodies.fork(s, 0, 0, true);
          }
          case "gob" -> gob(s);
+         case "lump" -> lump(s);
+         case "grip" -> grip(s);
          case "setting" -> setting(s);
          default -> GateC7Bodies.carve(name, s);
       }
@@ -90,7 +92,7 @@ final class GateC7Shapes {
          s.box(x * 1.03 - .75, top - len - .9, z - .75, x * 1.03 + .75, top - len + .7, z + .75, IVORY);
       }
       // the cake's own five candles
-      int[][] small = {{-28, 30}, {-37, 25}, {-38, 17}, {-32, 16}, {-23, 13}};
+      int[][] small = GateC7Place.CANDLES;
       for (int i = 0; i < 5; i++) {
          double x = small[i][0] + .5, z = small[i][1] + .5;
          s.bone("lit" + i, "root", v(x, 18.4, z));
@@ -390,6 +392,35 @@ final class GateC7Shapes {
       s.bone("hot", "pat", v(0, 0, 0));
       s.box(-.92, .05, -.92, .92, .5, .92, IVORYH);
       s.box(-.57, .5, -.52, .52, .97, .52, IVORYH);
+   }
+
+   /** A lump of sugar, thrown; and what is left of it. */
+   private static void lump(SculptProps s) {
+      Mat sugar = mat(Sculpt.ROCK, .06, .5, 0xf4f0ea, 0xe6e0d8, 0xfcf8f2);
+      s.blocksAt(0, 0, 0, 0);
+      s.bone("drop", "root", v(0, .8, 0));
+      s.box(-.8, 0, -.8, .8, 1.6, .8, sugar);
+      s.box(-.86, .3, -.5, .86, 1.2, .6, sugar);
+      s.bone("bits", "root", v(0, 0, 0));
+      for (int k = 0; k < 8; k++) {
+         double a = k * .785, r = .5 + 1.1 * hash(k, 1, 9), q = .16 + .22 * hash(k, 2, 9);
+         s.blocksAt(Math.cos(a) * r, 0, Math.sin(a) * r, 90 * hash(k, 3, 9));
+         s.box(-q, 0, -q, q, q * 1.5, q, sugar);
+      }
+      s.blocksAt(0, 0, 0, 0);
+   }
+
+   /** A bow on the end of the tilting spoon: there is something to pull there. Its place is the end when the spoon lies level. */
+   private static void grip(SculptProps s) {
+      s.blocksAt(0, 0, 0, 0);
+      s.bone("bow", "root", v(0, 1.8, 0));
+      s.box(-.85, 1.5, -.3, .85, 2, .3, REDL);
+      for (int d = -1; d <= 1; d += 2) {
+         s.bar(v(d * .1, 2.1, 0), v(d * 1.1, 2.7, 0), v(0, 0, 1), .6, .28, REDL);
+         s.bar(v(d * 1.1, 2.7, 0), v(d * .95, 2, .1), v(0, 0, 1), .6, .2, REDL);
+         s.bar(v(d * .3, 1.6, .3), v(d * .8, .5, .5), v(1, 0, 0), .4, .12, REDL);
+      }
+      s.box(-.25, 1.95, -.34, .25, 2.4, .34, GOLDM);
    }
 
    // ---------------------------------------------------------------- a table for a guest

@@ -110,6 +110,21 @@ final class GateC7Art extends FloorArt {
             p.turn("fork", 5 * sin(since * 1.9F) * Math.max(0, 1 - since / 50), 0, 4 * sin(since * 2.3F) * Math.max(0, 1 - since / 50));
          }
          case "gob" -> gob(p, state, since);
+         case "lump" -> {
+            if (state >= 100) {
+               float k = Math.min(1, since / (state - 100)), up = 20 * (1 - k) * (0.35F + k);
+               p.hide("bits").move("drop", 0, up, 0).turn("drop", since * 11, since * 7, 0);
+            } else {
+               p.hide("drop");
+               float k = ramp(since, 0, 5);
+               p.size("bits", 0.3F + 0.7F * k, 1, 0.3F + 0.7F * k);
+            }
+         }
+         case "grip" -> {
+            // it rides on the end of the spoon, which turns about its nut 6.2 blocks to the north
+            float a = tilt(state, since) * 0.0174533F;
+            p.move("bow", 0, 6.2F * sin(-a) * -1 * -1, 6.2F * (sin(1.5708F - a) - 1)).turn("bow", tilt(state, since), 0, 5 * sin(clock * 0.07F));
+         }
          case "setting" -> {
             p.size("light", 1, 0.9F + 0.2F * sin(clock * 0.37F), 1);
             if (state == 1) {
@@ -238,21 +253,27 @@ final class GateC7Art extends FloorArt {
       }
    }
 
-   /** 0 its bowl lies down; 1 he sits in it (the handle stands up); 2 struck: the bowl flies up. */
+   /** 0 its bowl lies down and its handle stands up; 1 he sits in it; 2 struck: the bowl flies up; 3 it comes down again. */
    private static void seesaw(DeepArt.Pose p, int state, float since) {
-      float down = 15;
-      p.turn("spoon", switch (state) {
+      p.turn("spoon", tilt(state, since), 0, 0);
+   }
+
+   private static float tilt(int state, float since) {
+      float down = -15;
+      return switch (state) {
          case 1 -> down + 1.5F * sin(since * 0.8F) * Math.max(0, 1 - since / 12);
          case 2 -> down - 2 * down * ramp(since, 0, 4) + 3 * sin(since * 0.9F) * Math.max(0, 1 - since / 24);
          case 3 -> -down + 2 * down * ramp(since, 0, 16);
          default -> down;
-      }, 0, 0);
+      };
    }
 
    /** 0 lies; 1 rolls round the dish (the server moves it), 2 settles. */
    private static void ring(DeepArt.Pose p, int state, float since) {
       if (state == 1) {
-         p.turn("ring", 14, 0, -since * 15);
+         // round and inwards to where it will lie
+         float k = Math.min(1, since / 52), r = 9 * (1 - k) * (1 - 0.3F * k), a = since * 0.17F + 0.8F;
+         p.move("ring", r * sin(a + 1.5708F), 0, r * sin(a)).turn("ring", 14, -a * 57.2958F - 90, since * 24);
       } else if (state == 2) {
          // it lies down as a coin does: lower and lower, faster and faster
          float k = Math.min(1, since / 46), tilt = 76 * k * k + 14, spin = since * 9 + since * since * 0.5F;
@@ -268,8 +289,10 @@ final class GateC7Art extends FloorArt {
 
    /** 0 falls, 1 lies and glows, 2 cold. */
    private static void gob(DeepArt.Pose p, int state, float since) {
-      if (state == 0) {
-         p.hide("pat").hide("hot").turn("drop", 0, since * 9, 0).size("drop", 1, 1.15F + 0.1F * sin(since), 1);
+      if (state >= 100 || state == 0) {
+         // out of the dark over the candle: seen in the last twelve ticks
+         float left = Math.max(0, state - 100 - since);
+         p.hide("pat").hide("hot").move("drop", 0, left * (1.6F + left * 0.03F), 0).turn("drop", 0, since * 9, 0).size("drop", 1, 1.15F + 0.1F * sin(since), 1);
       } else {
          p.hide("drop").size("pat", 0.4F + 0.6F * ramp(since, 0, 4), 1, 0.4F + 0.6F * ramp(since, 0, 4));
          p.size("hot", 1.02F, state == 1 ? 1.02F : 0.5F, 1.02F);
