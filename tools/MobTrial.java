@@ -179,8 +179,13 @@ public final class MobTrial {
       }
       if (step == 2) {
          for (EntityType<?> type : BuiltInRegistries.ENTITY_TYPE) {
-            if (type.create(level) instanceof Mob mob && MobJobs.of(mob) != null) {
-               TODO.add(BuiltInRegistries.ENTITY_TYPE.getKey(type));
+            try {
+               if (type.create(level) instanceof Mob mob && MobJobs.of(mob) != null) {
+                  TODO.add(BuiltInRegistries.ENTITY_TYPE.getKey(type));
+               }
+            } catch (RuntimeException e) {
+               // some mods' thrown weapons cannot be made on their own: no creature
+               log("not made: %s", BuiltInRegistries.ENTITY_TYPE.getKey(type));
             }
          }
          log("creatures with a job in this pack: %d", TODO.size());
@@ -190,7 +195,16 @@ public final class MobTrial {
          return;
       }
       if (step == 3) {
-         jobs(player, level);
+         try {
+            jobs(player, level);
+         } catch (RuntimeException e) {
+            LOG.error("[mob trial] " + TODO.get(index), e);
+            check(false, "%s broke: left out", TODO.get(index));
+            sweep(level, player);
+            PAIR.clear();
+            index++;
+            t = 0;
+         }
          return;
       }
       finish();
