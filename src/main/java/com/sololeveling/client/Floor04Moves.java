@@ -40,7 +40,8 @@ final class Floor04Moves {
       }
    }
 
-   static void shorn(DeepArt.Pose p, float age, int act, float t, float walk, float step, float dying) {
+   /** {@code latched}: its teeth are in someone. */
+   static void shorn(DeepArt.Pose p, float age, boolean latched, int act, float t, float walk, float step, float dying) {
       float breath = sin(age * .21), quick = ramp(walk, .55F, .95F), trot = walk * (1 - quick);
       // always a little low in front, the head under the shoulders
       p.turn("neck", 20 + breath * 1.4F, sin(age * .043) * 5 * (1 - walk), 0).turn("head", -14 - breath, 0, sin(age * .031) * 4);
@@ -108,6 +109,19 @@ final class Floor04Moves {
             p.turn("neck", 34 * e - 20 * e * tear, 16 * e * tear * sin(t * 1.3), 0).turn("head", 16 * e, 0, 24 * e * tear * sin(t * 1.3)).turn("jaw", 12 * e + 14 * e * Math.abs(sin(t * .7)), 0, 0);
             p.turn("foreL", -14 * e, 0, 0).turn("tail", 18 * e, 0, 0).turn("waist", -3 * e * tear, 0, 0);
          }
+         case FIRST + 4 -> { // rends: teeth in at 14, shakes at 20 and 26, off at 30
+            float coil = hold(t, 0, 10, 12, 14), bite = latched ? hold(t, 12, 14, 28, 31) : hold(t, 12, 14, 17, 25), off = latched ? hold(t, 29, 31, 34, 40) : 0;
+            float tug = latched ? hold(t, 16, 19, 20.5F, 23) - hold(t, 22, 25, 26.5F, 29) : 0, pull = Math.abs(tug);
+            fold(p, .1F * coil + .3F * bite + .2F * off, .42F * coil + .2F * pull + .3F * hold(t, 28, 30, 31, 34) * (latched ? 1 : 0));
+            p.move("root", 0, 0, -.28F * coil + .32F * bite - .16F * pull).turn("neck", -24 * coil + 14 * bite - 12 * pull, -10 * coil + 34 * tug, 0).move("neck", 0, 0, .14F * bite);
+            p.turn("head", 18 * coil - 8 * bite, 12 * tug, 20 * coil * sin(t * .9F) * .3F + 46 * tug).turn("jaw", 46 * hold(t, 4, 11, 13, 14.2F) + (latched ? 9 * bite : 0) + 26 * off, 0, 0);
+            p.turn("body", -4 * pull, -8 * tug, 0).turn("waist", 6 * coil, -16 * tug, 5 * tug).turn("tail", 26 * coil - 18 * bite, -26 * tug, 0);
+            p.size("mane", 1, 1 + .45F * Math.max(coil, bite), 1).size("mane2", 1, 1 + .45F * Math.max(coil, bite), 1);
+            for (String k : new String[] {"L", "R"}) {
+               // braced: the forelegs stand out before it, the hind ones dig in
+               p.turn("fore" + k, -34 * bite + 30 * off, 0, k.equals("L") ? -9 * bite : 9 * bite).turn("hind" + k, 16 * pull - 34 * off, 0, 0).turn("ear" + k, -48 * Math.max(coil, bite), 0, 0);
+            }
+         }
          default -> {
          }
       }
@@ -138,6 +152,9 @@ final class Floor04Moves {
       if (act == FIRST + 1) {
          // lets go: over in the fall, so that it lands on its hands
          hang = 1 - ramp(t, 14, 21);
+      } else if (act == FIRST + 6) {
+         // up from the ground: over on the way, hands to the chain
+         hang = ramp(t, 14, 25);
       }
       if (dying > 0) {
          hang *= 1 - ramp(dying, .05F, .3F);
@@ -216,6 +233,35 @@ final class Floor04Moves {
             p.turn("body", 16 * e, 0, 0).move("root", 0, -.1F * e, 0).turn("neck", 26 * e - 18 * e * tear, 0, 0).turn("head", 8 * e, 0, 22 * e * tear * sin(t * 1.4)).turn("jaw", 18 * e * Math.abs(sin(t * .6)), 0, 0);
             p.turn("armL", 0, 0, -12 * e).turn("armR", 0, 0, 12 * e).turn("earL", 30 * e, 0, 0).turn("earR", 30 * e, 0, 0);
          }
+         case FIRST + 5 -> { // shrieks at one: drawn back to 20, thrown forward from 22
+            float in = hold(t, 0, 17, 20, 22.5F), out = hold(t, 20.5F, 23, 31, 40), shake = out * sin(t * 4.3);
+            p.turn("neck", 30 * in - 26 * out, 0, 2 * shake).move("neck", 0, 0, -.08F * in + .2F * out).turn("head", -22 * in + 6 * out, 0, 5 * shake).turn("jaw", 10 * in + 68 * out + 4 * shake, 0, 0);
+            p.size("drum", 1 + .2F * in - .22F * out, 1 + .5F * in - .4F * out, 1 + .3F * in - .2F * out).turn("body", 9 * in - 11 * out, 0, 0).turn("hips", -12 * in + 16 * out, 0, 0);
+            // both ears close to a horn about the mouth
+            p.turn("earL", 24 * in + 10 * out, -20 * in + 58 * out, 6 * shake).turn("earR", 24 * in + 10 * out, 20 * in - 58 * out, -6 * shake).size("earL", 1, 1 + .2F * out, 1).size("earR", 1, 1 + .2F * out, 1);
+            p.turn("armR", 0, 16 * out, 0).turn("armL", 0, -16 * out, 0).turn("wrap", 70 * out, 0, 0);
+         }
+         case FIRST + 6 -> { // climbs: gathers to 13, leaps, takes the chain
+            float low = hold(t, 0, 9, 12, 15), leap = hold(t, 13, 16, 19, 25), take = hold(t, 20, 24, 26, 30);
+            p.move("root", 0, -.26F * low, 0).turn("body", -14 * low + 24 * leap, 0, 0).turn("neck", -34 * low - 20 * leap, 0, 0).turn("jaw", 18 * leap, 0, 0);
+            for (int side = -1; side <= 1; side += 2) {
+               String k = side < 0 ? "L" : "R";
+               p.turn("arm" + k, -20 * leap, 0, side * (30 * low + 52 * leap)).turn("fore" + k, 0, 0, side * (-32 * low + 46 * leap)).turn("leg" + k, 26 * leap, 0, side * (30 * low - 24 * leap)).turn("shin" + k, 20 * leap, 0, side * (-32 * low + 20 * leap));
+               p.turn("ear" + k, 34 * leap, 0, 0).turn("hand" + k, 30 * take, 0, 0);
+            }
+            p.turn("hips", 22 * take, 0, 12 * take * sin(t * .8));
+         }
+         case FIRST + 7 -> { // along the track, hand over hand, trailing behind its chain
+            float on = ramp(t, 0, 6), reach = sin(t * .62);
+            p.turn("body", 20 * on, 12 * on * reach, 0).turn("hips", 18 * on + 6 * on * sin(t * .62 - .9), 0, 11 * on * reach).turn("neck", -22 * on, -8 * on * reach, 0).turn("jaw", 12 * on, 0, 0);
+            for (int side = -1; side <= 1; side += 2) {
+               String k = side < 0 ? "L" : "R";
+               float mine = Math.max(0, side * reach) * on, rest = Math.max(0, -side * reach) * on;
+               p.turn("arm" + k, -26 * mine + 14 * rest, 0, side * -16 * mine).turn("fore" + k, -30 * mine + 10 * rest, 0, side * 12 * mine).turn("hand" + k, 24 * mine, 0, 0);
+               p.turn("leg" + k, 16 * rest - 8 * mine, 0, side * 14 * rest).turn("ear" + k, 40 * on + 5 * sin(t * 1.3 + side), 0, 0);
+            }
+            p.turn("wrap", 40 * on, 0, 0);
+         }
          default -> {
          }
       }
@@ -248,15 +294,16 @@ final class Floor04Moves {
       }
    }
 
-   static void yoked(DeepArt.Pose p, float age, boolean meal, boolean right, int act, float t, float walk, float step, float dying) {
+   /** {@code held}: it has caught someone on its bars. */
+   static void yoked(DeepArt.Pose p, float age, boolean meal, boolean right, boolean held, int act, float t, float walk, float step, float dying) {
       float breath = sin(age * .1);
       double g = step * .62;
       p.size("rump", 1 + .012F * breath, 1 + .016F * breath, 1).turn("neck", 9 + 2.2F * breath, sin(age * .03) * 7 * (1 - walk), 0).turn("head", 2 - breath, 0, 2 * sin(age * .041));
       p.turn("jaw", 4 + 3 * sin(age * .1 - .6), 0, 0).turn("ring", 9 * sin(age * .13) + 24 * walk * sin(g * 2), 0, 0).turn("tail", 5 * sin(age * .07), 0, 16 * sin(age * .055));
       // the frame is heavier than its wearer: it comes after every step, and drags the shoulder round
       p.turn("yoke", 1.2F * breath + 3 * walk * sin(g * 2 - .8), 0, 1.4F * sin(age * .035) + 3.4F * walk * sin(g - .9));
-      boolean charge = act == FIRST && t > 30;
-      float run = charge ? ramp(t, 30, 34) : 0, go = walk * (1 - run);
+      float off = act == FIRST ? 30 : 14;
+      float run = (act == FIRST || act == FIRST + 7) && t > off ? ramp(t, off, off + 4) : 0, go = walk * (1 - run);
       for (int side = 0; side < 2; side++) {
          String k = side == 0 ? "L" : "R";
          double a = g + Math.PI * side, b = a + Math.PI * .55;
@@ -328,6 +375,40 @@ final class Floor04Moves {
             p.move("root", 0, 0, .1F * s - .22F * haul).turn("hindL", 12 * haul, 0, 0).turn("hindR", 20 * haul, 0, 0).turn("foreL", -22 * haul, 0, 0).turn("foreR", -14 * haul, 0, 0).turn("tail", 0, 0, 40 * haul);
          }
          case FIRST + 4 -> eats(p, t, hold(t, 0, 7, 33, 40));
+         case FIRST + 5 -> { // toss: bars under at 19, up at 22; with a load on them it throws it over at 43
+            float down = hold(t, 0, 13, 18.5F, 22), up = held ? hold(t, 19, 23.5F, 36, 41) : hold(t, 19, 23, 26, 37);
+            float dip = held ? hold(t, 34, 39, 40.5F, 43) : 0, over = held ? hold(t, 40.5F, 44, 48, 61) : 0, heave = held ? up * sin(t * .8) : 0;
+            kneel(p, .4F * down + .2F * dip + .14F * hold(t, 47, 51, 54, 61) * (held ? 1 : 0), .1F * over);
+            // round its hind feet, as when it rears
+            float rear = 7 * up + 19 * over;
+            p.turn("root", -rear, 0, 0).move("root", 0, .026F * rear, -.006F * rear);
+            p.turn("neck", 26 * down - 34 * up + 12 * dip - 52 * over, 5 * heave, 0).turn("head", 16 * down - 14 * up - 22 * over, 0, 7 * heave).turn("jaw", 10 * down + 16 * up + 30 * over, 0, 0);
+            p.turn("yoke", 9 * down - 9 * up + 5 * dip - 14 * over + 2 * heave, 0, 3 * heave).turn("body", 3 * down, 0, 3 * heave).turn("tail", 26 * over, 0, 20 * up * sin(t * .5));
+            for (String k : new String[] {"L", "R"}) {
+               p.turn("hind" + k, rear, 0, 0).turn("fore" + k, .6F * rear - 40 * over, 0, 0).turn("shin" + k, 62 * over, 0, 0);
+            }
+         }
+         case FIRST + 6 -> { // wheels: slides, sits back, throws its front across, and is set by 20
+            int side = right ? -1 : 1;
+            float slide = hold(t, 0, 3, 5, 9), about = hold(t, 3, 8, 13, 19), set = ramp(t, 14, 20), beat = Math.abs(sin(t * .55)) * about;
+            kneel(p, .13F * set + .1F * slide, .34F * about + .3F * slide);
+            p.move("root", 0, .05F * beat, -.1F * slide).turn("body", 0, side * 9 * about, side * 9 * about).turn("rump", 0, side * -20 * about, side * -6 * about);
+            p.turn("neck", -20 * slide + 20 * set, side * 34 * about, 0).turn("head", 12 * set, side * 14 * about, side * 8 * about).turn("jaw", 26 * hold(t, 8, 11, 15, 20), 0, 0);
+            // the frame swings on after the turn is done
+            p.turn("yoke", 7 * slide, side * -7 * about, side * (-11 * about + 6 * hold(t, 13, 16, 17, 20)));
+            for (int i = 0; i < 2; i++) {
+               String k = i == 0 ? "L" : "R";
+               float step2 = Math.max(0, sin(t * 1.1 + Math.PI * i)) * about;
+               p.turn("fore" + k, -30 * slide - 26 * step2, 0, side * 14 * step2).turn("shin" + k, 48 * step2, 0, 0);
+            }
+            p.turn("tail", 0, side * 30 * about, 0);
+         }
+         case FIRST + 7 -> { // gathers itself a second time, already set
+            float set = 1 - ramp(t, 13, 18), dig = hold(t, 2, 6, 7, 11);
+            kneel(p, .13F * set + .08F * hold(t, 6, 12, 13, 16), 0);
+            p.turn("neck", 20 * set, 0, 0).turn("head", 12 * set, 0, 0).move("root", 0, 0, -.2F * hold(t, 4, 12, 14, 17));
+            p.turn("foreL", -30 * dig, 0, 0).turn("shinL", 42 * dig, 0, 0).turn("jaw", 14 * set, 0, 0).turn("tail", 0, 0, 26 * set * sin(t * .7)).turn("yoke", 0, 0, 4 * set * sin(t * .8) * ramp(t, 0, 3));
+         }
          default -> {
          }
       }

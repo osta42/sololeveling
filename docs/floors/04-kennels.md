@@ -255,3 +255,25 @@ Code: `Floor04` (the hall in blocks, views), `Floor04Ground` (all measures), `Fl
 9. **Left out:** the rose edge on the screen at the great cage (the fog there turns rose instead), heat haze, flies round the wheel, and the wheel's creak at each eighth of a turn (it creaks every 11 s).
 10. **Eyes far down both arcs** at second 9 of the moment are the two Shorn of group 3 themselves.
 11. **Hunting Ground** keeps its name in the menu, with this floor's own line. The family's general speed is not laid here; only the faster run of a beast nobody looks at (a fifth faster).
+
+## 13. Mob overhaul (2026-12-25)
+Follows `docs/MOB-OVERHAUL.md`. Built and compiled; **not played or tested**. Every number here can be changed in `Floor04Beasts`. No attack numbers were raised.
+
+**The Shorn**
+- **Rend** (new): low and jaws open for 14 ticks behind a short red line, then it bites (0.6, Bleed, Slowness II for 16 ticks) and shakes twice, at 20 and 26. The first shake adds Bleed; the second only if another Shorn is within 6 blocks of the hunter. Getting 3.4 blocks away ends it, and a parry stops the bite. Used when the pack is near, and every other time by one alone.
+- **Snap** leaves Bleed only when another Shorn is near: one alone bruises, two wound.
+- **Movement:** of those after one hunter, half come from the front and half run a bow round to the back. One alone changes sides after each attack. Those waiting their turn stay on their half. After a snap, hamstring or rend it backs off to 5.5 blocks for about a second.
+
+**The Hark**
+- **Shriek** (new): a cone 12 long and 42 degrees wide at one hunter, drawn on the floor for 22 ticks. Little damage (0.5), but the hunter's view jumps a few degrees to and fro for 2 seconds. Walls and posts stop it, bars do not. Losing a tenth of its health during the warning stops it, as with the cry.
+- **Climb** (new): from the ground it leaps to the nearest chain track (14 ticks of crouching first), runs along it hand over hand for at most 3 seconds, and drops. Two times in three it lands 4.5 blocks away on the side the hunter is not facing, else over their head. About every 11 seconds. It can do this below half health too.
+- After a rake it backs off a little.
+- It cannot climb out of the pit: there is no track down there. The track is also missing at the lift and before the great cage.
+
+**The Yoked**
+- **Toss** (new): bars go down for 22 ticks behind a yellow line, then it hooks one hunter (0.6), holds them on its bars for a second and throws them 7 blocks over its back (0.8 to whoever they hit). A parry, a friend's blow or a stagger prevents it. It may charge them straight after.
+- **Wheel and second charge** (new): a charge that hits no wall ends in a turn on its haunches (20 ticks, the new line drawn from tick 12), then a second run after 14 more ticks. It picks a hunter the first run missed, if there is a clear way to one. After two runs it rests as before. Running into iron still catches it for 3 seconds, on either run.
+
+**Shared:** the leap, cry, hook and charge now throw with `Fight.throwBack`. The drop and the stamp use `mark`, which draws its own wider ring. The cry's ring and the wheel's falling meat keep their size, because what is drawn is exactly what hits.
+
+**To look at when playing:** whether the shaking view is unpleasant; whether the hunter sits well on the Yoked's bars; whether a lone Shorn runs round too much.

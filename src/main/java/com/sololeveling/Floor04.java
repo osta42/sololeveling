@@ -615,6 +615,8 @@ public final class Floor04 extends FloorPlan {
          new View("hark-cry", 0, 0.5, 28, 90, 0, 22, "hark", Floor04Beasts.Hark.CRY), new View("hark-listen", 0, 0.5, 28, 90, 0, 30, "hark", Floor04Beasts.Hark.LISTEN),
          new View("hark-rake", 0, 0.5, 28, 90, 4, 12, "hark", Floor04Beasts.Hark.RAKE), new View("yoked", 0, 0.5, 28, 90, 0, 40, "yoked", 0),
          new View("yoked-charge", 0, 0.5, 28, 90, 0, 24, "yoked", Floor04Beasts.Yoked.CHARGE), new View("yoked-hook", 0, 0.5, 28, 90, 0, 19, "yoked", Floor04Beasts.Yoked.HOOK),
-         new View("yoked-stamp", 0, 0.5, 28, 90, 0, 18, "yoked", Floor04Beasts.Yoked.STAMP), new View("yoked-stuck", 0, 0.5, 28, 90, 0, 20, "yoked", Floor04Beasts.Yoked.STUCK));
+         new View("yoked-stamp", 0, 0.5, 28, 90, 0, 18, "yoked", Floor04Beasts.Yoked.STAMP), new View("yoked-stuck", 0, 0.5, 28, 90, 0, 20, "yoked", Floor04Beasts.Yoked.STUCK),
+         new View("shorn-rend", 0, 0.5, 28, 90, 2, 13, "shorn", Floor04Beasts.Shorn.REND), new View("hark-shriek", 0, 0.5, 28, 90, 0, 24, "hark", Floor04Beasts.Hark.SHRIEK),
+         new View("yoked-toss", 0, 0.5, 28, 90, 0, 24, "yoked", Floor04Beasts.Yoked.TOSS), new View("yoked-wheel", 0, 0.5, 28, 90, 0, 10, "yoked", Floor04Beasts.Yoked.WHEEL));
    }
 }
