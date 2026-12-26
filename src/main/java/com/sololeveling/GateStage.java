@@ -33,12 +33,21 @@ public final class GateStage extends FloorStage {
    private final Consumer<Mob> settler;
    private final Set<Integer> placed = new HashSet<>();
    private final Map<Mob, Vec3> spots = new HashMap<>();
+   private final Set<Mob> guests = new HashSet<>();
+   private final Supplier<List<ServerPlayer>> inside;
    private int wave;
+   private int mood, moodAt;
    private boolean found;
+   /** In a hold: whether creatures with no hunter near go for the anchor. False while it is out of their reach. */
+   public boolean drawn = true;
+   /** Kept by the gate's rules: what is left of the anchor, 100 to 0, and ticks left of the time limit, -1 for none. */
+   int anchor = 100, timeLeft = -1;
    Mob lord;
 
-   GateStage(ServerLevel level, GatePlan plan, BlockPos middle, List<Mob> mobs, Supplier<List<ServerPlayer>> players, GateRoll.Roll roll, int party, Consumer<Mob> settler) {
+   GateStage(ServerLevel level, GatePlan plan, BlockPos middle, List<Mob> mobs, Supplier<List<ServerPlayer>> players, Supplier<List<ServerPlayer>> inside, GateRoll.Roll roll,
+      int party, Consumer<Mob> settler) {
       super(level, plan, middle, mobs, players);
+      this.inside = inside;
       this.gate = plan;
       this.clear = roll.clear();
       this.twist = roll.twist();
@@ -47,6 +56,63 @@ public final class GateStage extends FloorStage {
       this.party = Math.max(1, party);
       this.creatures = mobs;
       this.settler = settler;
+   }
+
+   // ---------------------------------------------------------------- what the client is told
+
+   /**
+    * How the place looks from now on: any number of the gate's own. Its art sees it, with the ticks since it changed, in
+    * sky, fog and light ({@code FloorArt.mood()}, {@code moodSince}). 0 at first.
+    */
+   public void mood(int mood) {
+      if (mood != this.mood) {
+         this.mood = mood;
+         this.moodAt = (int)this.level.getGameTime();
+         for (ServerPlayer player : this.watchers()) {
+            this.tell(player);
+         }
+      }
+   }
+
+   public int mood() {
+      return this.mood;
+   }
+
+   void tell(ServerPlayer player) {
+      PlayerData data = Sys.data(player);
+      data.num("sgate.mood", this.mood);
+      data.num("sgate.moodat", this.moodAt);
+      player.syncData(SoloLeveling.DATA);
+   }
+
+   /** Everyone inside, the fallen who only watch too: {@link #everyone} are those on their feet. Move both when the place moves its hunters. */
+   public List<ServerPlayer> watchers() {
+      return this.inside.get();
+   }
+
+   /** What is left of the anchor of a hold, 100 to 0. */
+   public int anchor() {
+      return this.anchor;
+   }
+
+   /** Ticks left under the twist of a time limit, or -1. */
+   public int timeLeft() {
+      return this.timeLeft;
+   }
+
+   @Override
+   int bottom() {
+      return this.gate.fallBelow(this);
+   }
+
+   @Override
+   boolean safe(double x, double y, double z) {
+      return this.gate.safe(this, x, y, z);
+   }
+
+   @Override
+   BlockPos back() {
+      return this.gate.back(this);
    }
 
    // ---------------------------------------------------------------- how many
@@ -98,7 +164,24 @@ public final class GateStage extends FloorStage {
    }
 
    void wave(int wave) {
+      if (this.wave == 0) {
+         // whoever stood here before the first wave (a guest in the side way) is no part of any
+         this.guests.addAll(this.creatures);
+      }
       this.wave = wave;
+   }
+
+   /** Nothing of the last wave is left. Before the first: always. */
+   boolean waveOver() {
+      return this.wave == 0 || this.creatures.stream().noneMatch(m -> m.isAlive() && !this.guests.contains(m));
+   }
+
+   /** Puts a creature somewhere else at once (a Lord drawing back in a hunt); if it later falls out of the place it comes back to there. */
+   public void move(Mob mob, double x, double y, double z) {
+      Vec3 at = this.world(x, y, z);
+      mob.getNavigation().stop();
+      mob.teleportTo(at.x, at.y, at.z);
+      this.spots.put(mob, at);
    }
 
    /**
@@ -198,7 +281,7 @@ public final class GateStage extends FloorStage {
    /** In a hold, creatures with no hunter near go for what is defended. */
    @Override
    boolean draws(FloorMob mob, ServerPlayer hunter) {
-      if (this.clear != GateRoll.Clear.HOLD || mob == this.lord || mob.distanceToSqr(hunter) < 10.0 * 10.0) {
+      if (!this.drawn || this.clear != GateRoll.Clear.HOLD || mob == this.lord || mob.distanceToSqr(hunter) < 10.0 * 10.0) {
          return false;
       }
       BlockPos anchor = this.gate.anchor(this.arrangement);
@@ -216,7 +299,7 @@ public final class GateStage extends FloorStage {
          this.spots.keySet().removeIf(mob -> !mob.isAlive());
          // whatever has fallen out of the place comes back to where it stood: a gate must always be winnable
          this.spots.forEach((mob, at) -> {
-            if (this.y(mob.getY()) < this.gate.fallBelow() - 4) {
+            if (this.y(mob.getY()) < this.bottom() - 4) {
                mob.setDeltaMovement(Vec3.ZERO);
                mob.fallDistance = 0.0F;
                mob.teleportTo(at.x, at.y, at.z);
