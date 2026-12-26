@@ -61,6 +61,34 @@ abstract class FloorArt {
    /** The gate shown whole for pictures, with no fight in it; null in play. */
    static volatile GatePlan shown;
 
+   /** What the gate says of itself now ({@code GateStage.mood}): 0 at first. For sky, fog and light. */
+   static int mood() {
+      Minecraft mc = Minecraft.getInstance();
+      return mc.player == null || shown != null ? shownMood : Sys.data(mc.player).num("sgate.mood");
+   }
+
+   /** Ticks since the mood changed. */
+   static float moodSince() {
+      Minecraft mc = Minecraft.getInstance();
+      return mc.player == null || mc.level == null || shown != null ? 1000.0F : Math.max(0.0F,
+         (int)mc.level.getGameTime() - Sys.data(mc.player).num("sgate.moodat") + mc.getTimer().getGameTimeDeltaPartialTick(false));
+   }
+
+   /** For pictures: the mood {@link #shown} is seen in. */
+   static volatile int shownMood;
+
+   /** How the gate was rolled: its arrangement, twist, whether it is red. Null outside one. */
+   static GateRoll.Roll roll() {
+      Minecraft mc = Minecraft.getInstance();
+      return gate() == null || shown != null || mc.player == null ? null : GateRoll.Roll.unpack(Sys.data(mc.player).num("sgate.roll"));
+   }
+
+   /** The Lord's phase now, 0 before it has risen. */
+   static int phase() {
+      Minecraft mc = Minecraft.getInstance();
+      return gate() == null || shown != null || mc.player == null ? 0 : Sys.data(mc.player).num("sgate.phase");
+   }
+
    /** The gate the camera's owner is in, or null. */
    static GatePlan gate() {
       Minecraft mc = Minecraft.getInstance();

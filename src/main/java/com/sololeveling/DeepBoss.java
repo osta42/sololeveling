@@ -373,12 +373,17 @@ public abstract class DeepBoss extends Monster {
       for (ServerPlayer player : this.hunters(reach + 4.0)) {
          if (flat(this.getX(), this.getZ(), player) <= reach + 0.4 && this.off(player) <= arc / 2.0F && Math.abs(player.getY() - this.getY()) < 5.0) {
             if (Fight.hurt(player, this.damageSources().mobAttack(this), this.power(power))) {
-               Fight.throwBack(player, this.getX(), this.getZ(), Fight.blocks(this) * Math.clamp(power, 0.6, 1.2), 0.36);
+               Fight.throwBack(player, this.getX(), this.getZ(), this.throwing() * Math.clamp(power, 0.6, 1.2), 0.36);
                hit++;
             }
          }
       }
       return hit;
+   }
+
+   /** How many blocks a usual blow of it throws a hunter ({@link Fight#blocks}). */
+   protected double throwing() {
+      return Fight.blocks(this);
    }
 
    protected float power(float share) {
