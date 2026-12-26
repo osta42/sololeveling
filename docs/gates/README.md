@@ -29,6 +29,7 @@ A gate belongs to one rank. A higher rank is a larger, longer, stranger place, n
 
 - **Monster levels** are the land's, held to the gate's rank, as today. Health, damage and party size follow the System's own rules (`Mobs`, `Fight`): a plan gives multiples of an ordinary monster of the level, never fixed numbers.
 - At most 6 creatures awake at once for one hunter, at any rank.
+- **Never past the Citadel** (owner, 2026-12-26: "make sure the gates hold loot corresponding to the rank, and don't outclass the citadel in loot power or difficulty"). Shares are Claude's. For one hunter nothing in a gate has more than this share of the Gate Warden's 42,000 health and 270 attack: E 20%, D 30%, C 40%, B 55%, A 70%, S 90% (`GateLords.MOST`, `limit`, done by the base for every creature). A chest holds at most 2 runes and a scroll in 45 of 100 (a red S gate), a boss of the Citadel 2 and 50; no graded metal and no finished gear (`GateSpoils`). Self-tests watch both.
 - **Red gates** (5%): the Lord gains a phase (three at most) and spoils go one tier up. In a red gate of rank B or more a **guest** from the pack stands in the side way (list below).
 - Rank, place, clear, twist and Lord are shown before entering. No gate lies about its rank.
 - XP, the chest, the ban and the tally stay as they are.
@@ -117,6 +118,8 @@ A gate belongs to one rank. A higher rank is a larger, longer, stranger place, n
 
 38 Lords are new, 10 come from the pack. **Guests for red gates** of rank B and up, from the pack: Ferrous Wroughtnaut and Frostmaw (Mowzie's Mobs), Coralssus and Kobolediator (Cataclysm), Regalhart and Solscarab Maximus (Threateningly Mobs). Names were read from the pack's jars on 2026-12-26; none has been tried in a gate. **To check for each P and guest before building on it:** can it be spawned by code, does it stay in its place, does it break blocks, does its own bar hide (one bar per boss), what does it drop.
 
+**Ids, read from the pack's jars on 2026-12-26** (that they exist, not how they behave in our places: nobody has tried that yet). Lords: d2 `threateningly_mobs:tide_specter`, d3 `legendary_monsters:warped_fungussus`, d4 `threateningly_mobs:dracoscorpius`, d8 `legendary_monsters:cloud_golem` (its name in the game is Cumulonimbus), c3 `legendary_monsters:posessed_paladin` (spelled so), b4 `legendary_monsters:overgrown_colossus`, b5 `threateningly_mobs:moon_priest`, b8 `threateningly_mobs:basalt_wyvern`, a5 `threateningly_mobs:the_earthloong`, a8 `cataclysm:ancient_remnant`. Guests: `mowziesmobs:ferrous_wroughtnaut`, `mowziesmobs:frostmaw`, `cataclysm:coralssus`, `cataclysm:kobolediator`, `threateningly_mobs:the_regalhart`, `threateningly_mobs:solscarab_maximus`. If one cannot be spawned, sized or moved in its place, make an original Lord and write that down.
+
 Kept clear of the descent on purpose: no wards, theatres, cages, morgues, glasshouses, ice mazes, dragon skeletons, molten gold, statue halls or upside-down cities.
 
 ## The new mob combat: a requirement
@@ -162,7 +165,7 @@ As for a floor (`docs/floors/README.md`, "What a plan contains", with the same d
 ## Order of work
 1. **The base** (lead, `claude/gate-worlds`): gates on the descent's room, stage and creature code; the wider save (48 gates and two arrangements, old gates still open); rank table; ending; gate stone; `BUILDING.md`.
 2. **Batch 1, the eight drawn gates:** b1, b2, a1, a2, a3, s1, s2, s3. Planned while the base is made, then built.
-3. **The owner looks at batch 1** before the other 40 are built, so that a wrong turn is made once and not 48 times.
-4. **Batches 2 to 6**, eight gates each, E upward: e1 to e8, d1 to d8, c1 to c8, then the rest of B, A and S (16 gates, in two batches). Until a rank has four gates of its own it rolls the four old environments too.
+3. **The eight run in a game** while the other 40 are begun (owner, 2026-12-26: "Yes start them all"; before that the plan was to wait).
+4. **The other 40**, on `claude/gates-40`, one session for each gate, which plans and builds it; about eight sessions at a time, new ones as others finish. First e1, e5, d1, d6, c1, c7, a4, s6. Gates with a Lord of the pack come after the first of those Lords has been tried. Until a rank has four gates of its own it rolls the four old environments too.
 
-Planning sessions write only their own three files, and never this one, `HANDOFF.md`, `docs/CHECKLIST.md` or `docs/PROGRESS-LOG.md`. No session starts a game, installs anything or merges.
+Gate sessions write only their own files (and their concept picture: `tools/GateConcept<ID>.java`, `docs/shots/gates/worlds/<id>-<slug>.png`), and never this one, `HANDOFF.md`, `docs/CHECKLIST.md` or `docs/PROGRESS-LOG.md`. No session starts a game, installs anything or merges.
