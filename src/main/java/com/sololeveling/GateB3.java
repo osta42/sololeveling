@@ -462,7 +462,7 @@ public final class GateB3 extends GatePlan {
          stage.sound(SoundEvents.AMETHYST_BLOCK_RESONATE, cx, 1, cz, 5.0F, 1.0F);
       }
       if (t > from && t <= from + 110) {
-         double a = reach(t - 1 - from), b = reach(t - from);
+         double a = reach(t - 1 - from), b = t == from + 110 ? 200 : reach(t - from);
          GateB3Place.bed(stage, cx, cz, a, b);
          if (t % 10 == 0) {
             stage.sound(SoundEvents.WATER_AMBIENT, cx, 1, cz, 3.0F, 1.0F);

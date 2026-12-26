@@ -165,3 +165,24 @@ Limits: 160,000 blocks (aim 100,000), 28,000 boxes in all shapes, 45 carved mode
 
 ## Choices made
 The water is the game's own. Hunters have no reflection. Nothing is closed in a purge. The one below cannot be struck through the surface. A jump over the wave is the only jump in the gate, and it can also be outrun or stood out on a rock.
+
+## As built
+Files: `GateB3.java`, `GateB3Place` (blocks), `GateB3Shapes` and `GateB3Bodies` (carved pieces), `GateB3Fight` (rings, rocks, turns), `GateB3Creature`, `GateB3Folk`, `GateB3Heron` (the one above, and the life of both), `GateB3Below`, `client/GateB3Art`, `assets/gateb3/`, and the biome `gate_b3`. About 43,000 blocks.
+
+What differs from the plan above:
+- **The water has its own colour** (0xB2D6C8) from a biome of ours. The gates' dimension has the void's biome, whose water is plain blue. The gate paints its biome on the water's layer when it begins and paints the void back when it ends.
+- Decks are birch, walls calcite and roofs deep slate tile. Falling blocks in the lake bed are smooth sandstone and tuff, since sand would drop.
+- **Stealing along with bent knees makes no ring.** Whoever sneaks can move unheard: a fourth answer to the one below, and a slow one.
+- The one below has no life of its own. Blows on it go to the one above, who carries the bar. When the two change sides, the creatures stay what they are and exchange plumage, and after a Crossing their places too, so that nobody can tell.
+- When the bill strikes its own twin, 3.5% of their life goes and the other is down for 3 seconds. After that the one below takes care for 18 seconds before it stabs near its twin again.
+- With more hunters it takes more blows on the bill: two more for each.
+- The bill can be led only while the one above stands: not while it leaps, runs or changes sides.
+- In a hunt the one below only circles under its sleeping twin until that one wakes.
+- A wake stops at a rock, a post or a bank.
+- In a hold the Twins come by the lamp, where there are no rocks, and they go for the hunters, no longer for the lamp.
+- At the ending the lake bed is laid in five and a half seconds, and no small fish are put in.
+- Nobody digs in the lake, the hills or anything near the bridge; what stands in the south of the lake may be taken apart.
+
+Checked without a game: both arrangements in all three clears (blocks, limits, way to heart, anchor, chest and every creature), every shape and stage, every creature's attacks, all views in both arrangements, and by a switch for the picture only the red light and the lake after the first ripple. The game's own path rules take a barrier with water in it for solid ground, so creatures can walk on the lake.
+
+Only a game can show: how the water moves and looks from close by, and under a shader; whether the biome's colour is there at once or only after the first moments; whether the rings are plain enough to teach the rule; whether five blows on the bill are right for one hunter; how two rows of warnings read together in a Crossing; the frame rate while the lake bed is laid; sounds and their loudness.
