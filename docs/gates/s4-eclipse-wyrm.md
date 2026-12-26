@@ -143,3 +143,7 @@ How the slide feels, whether the head on its long neck can be reached by those w
 - **The lantern** lies at (-96, 29), two blocks in from the tip of the wing.
 - **The slide and both pulls** (Swallow, Noonleech's Draw) are done by each hunter's own game. Crouching holds against all three.
 - **The sky** goes from one mood to the next by itself over one to four seconds, except into totality, which is quick.
+
+Built, from the game's own code: `docs/shots/gates/worlds/s4-eclipse-wyrm-built.png`, `s4-umbral-built.png`.
+
+Checked without a game (`tools/gate-preview`, `gates/s4.txt`): at most 38,144 blocks of 250,000 before his own back is laid; 14,650 boxes of 24,000; both arrangements and every clear can be walked and every group and wave is reached once the ways are open; no creature stands in a wall. His back was put into a test build as well: from the wing one walks onto it without a jump.

@@ -67,7 +67,8 @@ final class GateS4Art extends FloorArt {
       breathe(sky.time);
       boolean red = red();
       int edge = red ? 0xC8402C : 0xE89A62, low = red ? 0x5A2028 : 0x74505A;
-      sky.roll(tilt());
+      // the sky's line in the north goes down when the nose goes up
+      sky.roll(-tilt());
       sky.dome(air(0x2A2436, 0x241E30, 0x040308, 0x0E0B14, 0xB8D4F0), air(low, blend(low, 0x3A2C40, 0.3F), 0x08060E, 0x2A1C28, 0xD8E8F8), air(edge, blend(edge, 0x9A5A4A, 0.35F), 0x181222, red ? 0x8A2A20 : 0x9A5640, 0xF2F4F6),
          air(0x4C3F6C, 0x403660, 0x0C0916, 0x2A2042, 0x86BCF0), air(0x12142C, 0x0F1026, 0x050409, 0x090817, 0x3F86DC));
       float day = AIR[4], night = 1 - day;
@@ -328,7 +329,7 @@ final class GateS4Art extends FloorArt {
          }
          case "lantern" -> {
             float k = state == 0 ? 0 : ease(since / 38);
-            p.turn("scale", 0, 0, state == 0 ? 0 : 38 * ramp(since, 0, 12)).move("lamp", 0, 0.70F * k + 0.5F * sin(k * Mth.PI), -0.44F * k).turn("lamp", k == 1 ? 7 * sin(age * 0.1F) : 0, 0, 0);
+            p.turn("scale", 0, 0, state == 0 ? 0 : 20 * ramp(since, 0, 12)).move("lamp", 0, 0.52F * k + 0.5F * sin(k * Mth.PI), -0.44F * k).turn("lamp", k == 1 ? 7 * sin(age * 0.1F) : 0, 0, 0);
             p.size("flame", 1 + 0.08F * sin(age * 0.5F), (1 + 0.15F * sin(age * 0.37F)) * (1 + 0.3F * k), 1 + 0.08F * sin(age * 0.6F));
          }
          case "ember" -> {

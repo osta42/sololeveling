@@ -11,8 +11,7 @@ act umbral 99 26
 prop mark 24 at 4 20
 prop lane 288227418 at 6 14
 prop row 0 2 at 12 27 40
-prop coil 0 at 6 20 44
-prop coil 1 at 8
+prop coil 0 1 at 8 20 44
 prop lash 22 at 8 20 26
 prop glow 0 at 20
 prop wing 0 1 at 10 40
@@ -20,8 +19,9 @@ prop tail 0 1 at 10 40
 prop him 0 at 40 100
 prop veil 0 1 at 14
 prop lantern 0 1 at 20 60
-view climb -35 0.6 103 180 -2 mood=10
-view dive -35 0.6 103 180 -2 mood=20
+view back2 88 1.5 22 180 -4 mood=3
+view heads -8 8 -20 150 0
+view tail 0 14 90 215 14
 view up 36 0.6 2 180 -6 mood=1
 view total 36 0.6 2 180 -6 mood=2
 view last 40 0.6 -10 250 -2 mood=3

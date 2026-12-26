@@ -323,7 +323,9 @@ public final class GateS4 extends GatePlan {
                   var body = stage.level.getBlockState(stage.middle.offset(by)).getCollisionShape(stage.level, stage.middle.offset(by));
                   y = body.isEmpty() ? y : Math.max(y, by.getY() + body.max(net.minecraft.core.Direction.Axis.Y));
                }
-               all.add(new double[]{at.getX(), y, at.getZ()});
+               if (y - ground(stage, at.getX(), at.getZ()) < 0.75) {
+                  all.add(new double[]{at.getX(), y, at.getZ()});
+               }
             }
          }
       }

@@ -117,6 +117,16 @@ public final class GateS4Shapes {
             s.bar(v(q[0] + k * w * .5, q[1] - w * .1, q[2]), v(e[0] + k * w * .47, e[1] - w * .1, e[2] + .6), Y, .5, w * .44, b);
          }
       }
+      // scales that climb from the back to the neck, so that it does not begin with a wall
+      s.bone("n" + who + "0", "root", null);
+      for (int i = 0; i < 6; i++) {
+         double t = i / 5.0, up = o[1] + 2.4 + 4.4 * t, back = z + 6.6 - 6.4 * t, w = 12.4 + 1.4 * t;
+         s.bar(v(x, up - .9, back + 1.6), v(x, up + .5, back - 1.5), X, w, .8, i % 2 == 0 ? b : a);
+         for (int k = -1; k <= 1; k += 2) {
+            s.bar(v(x + k * w * .47, up - 2.6, back + .8), v(x + k * w * .47, up - 2.6, back - 1.4), X, 1, 4.6, i % 2 == 0 ? a : b);
+            s.shard(v(x + k * w * .36, up, back), v(x + k * w * .5, up + 1.6 + t, back + 2.2), 1, horn);
+         }
+      }
       double[] h = plus(o, nape(side, 1));
       s.bone("h" + who, "n" + who + (NECKS - 1), h);
       Function<double[], double[]> at = p -> v(h[0] + p[0], h[1] + p[1], h[2] + p[2]);
@@ -328,13 +338,13 @@ public final class GateS4Shapes {
    private static void lane(SculptProps s) {
       s.blocksAt(0, 0, 0, 0);
       s.bone("sides", "root", v(0, 0, 0));
-      s.box(-.5, 0, 0, -.475, .05, 1, WARN);
-      s.box(.475, 0, 0, .5, .05, 1, WARN);
-      s.box(-.5, 0, .992, .5, .05, 1, WARN);
+      s.box(-.5, 0, 0, -.45, .06, 1, WARN);
+      s.box(.45, 0, 0, .5, .06, 1, WARN);
+      s.box(-.5, 0, .985, .5, .06, 1, WARN);
       for (int i = 0; i < 5; i++) {
          s.bone("c" + i, "root", v(0, 0, 0));
-         s.bar(v(-.36, .03, 0), v(0, .03, .05), Y, .03, .02, WARN);
-         s.bar(v(.36, .03, 0), v(0, .03, .05), Y, .03, .02, WARN);
+         s.bar(v(-.36, .03, 0), v(.01, .03, .07), Y, .07, .03, WARN);
+         s.bar(v(.36, .03, 0), v(-.01, .03, .07), Y, .07, .03, WARN);
       }
    }
 
@@ -361,9 +371,9 @@ public final class GateS4Shapes {
       s.disc(v(0, .03, 0), Y, 2.3, .05, 16, DAY);
       s.ring(v(0, .05, 0), Y, 2.5, .16, .1, 28, LIGHT, 0);
       s.bone("rays", "root", v(0, 0, 0));
-      for (int i = 0; i < 16; i++) {
-         double a = Math.PI * 2 * i / 16, h = 3 + 4 * hash(i, 1, 62);
-         s.bar(v(Math.cos(a) * 2.4, 0, Math.sin(a) * 2.4), v(Math.cos(a) * 2.5, h, Math.sin(a) * 2.5), v(-Math.sin(a), 0, Math.cos(a)), .12, .05, LIGHT);
+      for (int i = 0; i < 40; i++) {
+         double a = Math.PI * 2 * i / 40, h = 1 + 4.5 * hash(i, 1, 62) * hash(i, 2, 62);
+         s.bar(v(Math.cos(a) * 2.4, 0, Math.sin(a) * 2.4), v(Math.cos(a) * 2.5, h, Math.sin(a) * 2.5), v(-Math.sin(a), 0, Math.cos(a)), .09, .04, i % 2 == 0 ? LIGHT : DAY);
       }
       s.bone("orb", "root", v(0, 5.4, 0));
       s.disc(v(0, 5.4, 0), Y, .42, .6, 6, LIGHT);
@@ -408,18 +418,18 @@ public final class GateS4Shapes {
       s.limb(v(0, 0, -10), v(0, 26, -12), 1.8, PF);
       s.limb(v(0, 26, -12), v(0, 28, -5), 1.4, PF);
       s.limb(v(0, 28, -5), v(0, 25, -3), 1, PF);
-      s.bone("lamp", "root", v(0, 0, 4));
-      s.disc(v(0, 1.2, 4), Y, 3.6, 1.6, 6, Sculpt.OLDBRASS);
-      s.disc(v(0, 9.4, 4), Y, 3.4, 1.4, 6, Sculpt.OLDBRASS);
-      s.disc(v(0, 11, 4), Y, 2, 2, 6, Sculpt.BRASS);
+      s.bone("lamp", "root", v(0, 3, 4));
+      s.disc(v(0, 4.8, 4), Y, 3.6, 1.6, 6, Sculpt.OLDBRASS);
+      s.disc(v(0, 13, 4), Y, 3.4, 1.4, 6, Sculpt.OLDBRASS);
+      s.disc(v(0, 14.6, 4), Y, 2, 2, 6, Sculpt.BRASS);
       for (int i = 0; i < 4; i++) {
          double a = Math.PI * (i / 2.0 + .25);
-         s.limb(v(Math.cos(a) * 2.9, 1, 4 + Math.sin(a) * 2.9), v(Math.cos(a) * 2.7, 9.4, 4 + Math.sin(a) * 2.7), .7, Sculpt.BRASS);
+         s.limb(v(Math.cos(a) * 2.9, 4.6, 4 + Math.sin(a) * 2.9), v(Math.cos(a) * 2.7, 13, 4 + Math.sin(a) * 2.7), .7, Sculpt.BRASS);
       }
-      s.ring(v(0, 13.6, 4), X, 1.7, .5, .6, 8, Sculpt.BRASS, 0);
-      s.bone("flame", "lamp", v(0, 2, 4));
-      s.disc(v(0, 4, 4), Y, 1.5, 3, 5, FIRE);
-      s.shard(v(0, 4, 4), v(0, 9, 4), 2, LIGHT);
+      s.ring(v(0, 17.2, 4), X, 1.7, .5, .6, 8, Sculpt.BRASS, 0);
+      s.bone("flame", "lamp", v(0, 5.6, 4));
+      s.disc(v(0, 7.6, 4), Y, 1.5, 3, 5, FIRE);
+      s.shard(v(0, 7.6, 4), v(0, 12.6, 4), 2, LIGHT);
    }
 
    /** An ember of day in a bowl of scales. */
@@ -438,7 +448,7 @@ public final class GateS4Shapes {
       s.disc(v(0, 13, 0), Z, 5, 7, 8, DAY);
       s.bone("rays", "root", v(0, 13, 0));
       for (int i = 0; i < 12; i++) {
-         double a = Math.PI * i / 6;
+         double a = Math.PI * i / 11;
          s.shard(v(Math.cos(a) * 7, 13 + Math.sin(a) * 7, 0), v(Math.cos(a) * (12 + i % 2 * 5), 13 + Math.sin(a) * (12 + i % 2 * 5), 0), 1.6, CORONA);
       }
    }
