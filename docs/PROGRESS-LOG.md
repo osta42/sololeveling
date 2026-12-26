@@ -2,6 +2,9 @@
 
 Newest entry first. One entry per clean-up or milestone: what was true on GitHub at that moment. The running state is in HANDOFF.md; this file is the history.
 
+## 2026-12-26, 12:22: 2.76.0 and the expansion 2.8.0 installed
+All of T35 passed: self-tests 930/0 and 381/0, two players 170/0, floors 10 and 20, the Citadel, 13 bosses, 406 creatures (the last 67 twice). Two lessons. A creature removed while it possesses a hunter leaves them unhurtable (Alex's Caves' Watcher), which made 67 creatures look harmless. Legendary Monsters' full bosses ignore a refill of their health between blows, so a long trial kills them.
+
 ## 2026-12-26: every creature hits 20% harder
 Owner: "Upgrade the damage more it's still too low, 20 percent increase across all". One number, `Mobs.HARDER`, on top of the mob overhaul. Not installed, not played.
 
