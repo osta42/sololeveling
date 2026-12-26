@@ -289,6 +289,8 @@ Where this differs from the sections above, this holds. The whole gate is writte
 | 12 | A blackbird; moss and ivy on the ruins | The game has no blackbird: soft high parrot calls. No moss or ivy |
 | 15 | About 25,000 blocks for the land | About 11,800 columns of grass, with earth under steps, behind the white; hills drawn from r 64 |
 
+**Never drawn yet, not even outside a game:** pieces on their way (`GateA4Blocks`), the sky with its banks, lightning and veil, the darkness twist and the red sky; the pictures used the same colours, not that code.
+
 **Only a game can show:** the exchange of real blocks and body (flash, light, shaders); frame rate; whether the rush tires the eyes; steering in Let Go; how the creatures find their way over steps and gangways; the hunt; the guests; the loudness of the wind; the balance of everything.
 
-**The base lacks:** a body that draws real blocks (`client/GateA4Blocks` does it here, about 130 lines, and nothing in it belongs to this gate but the list of cells); a sound that goes on and can be faded (the wind is renewed every 9 seconds and stopped by packet); `FloorArt.sky`, `fog` and `light` are not given the stage's state, so the height of the land is learned from the hall's own number.
+**The base lacks:** a body that draws real blocks (`client/GateA4Blocks` does it here, about 110 lines, and nothing in it belongs to this gate but the list of cells); a sound that goes on and can be faded (the wind is renewed every 9 seconds and stopped by packet); `FloorArt.sky`, `fog` and `light` are not given the stage's state, so the height of the land is learned from the hall's own number.
