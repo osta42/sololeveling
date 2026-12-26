@@ -1,0 +1,4 @@
+# What the preview cannot find out by itself. Every line is optional; README.md explains them.
+prop cover 0 1 at 2 20 60
+prop fall 0 at 2 12 40
+prop noon 0 at 2 20 200
