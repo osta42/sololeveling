@@ -8,7 +8,7 @@ Hunters step out on a road between two rows of tall plates, and the road is the 
 **Told by things only.** Harness rings with no rider, grass that took years, a lantern still burning under a scale.
 ## 2. The flight
 **Nobody stands on anything that moves.** All three backs, the wings and the tail are real blocks that lie still. The flight is in everything else:
-- **Cloud:** 60 heaps of it run past from north to south, slow far below, fast close by. Now and then a mountain top stands out of it and goes past too.
+- **Cloud:** 90 heaps of it run past from north to south, slow far below, fast close by. Now and then a mountain top stands out of it and goes past too.
 - **The dragons:** necks, heads and tail ends sway, eyes blink, the free wing beats.
 - **Wind:** streaks of it run south past every hunter. It sounds.
 - **Climb and dive.** Now and then the pale one or the dark one climbs or dives. The whole sky tips and the cloud with it, and everyone slides: south in a climb, north in a dive. **Crouch, and you hold on to the scales.** Warned for 30 ticks by a call and the sky already tipping; 70 ticks long. The slide is gentle, about 2 blocks a second, and each hunter's own game does it, so it does not jerk. On the way in it happens every 40 seconds or so; in the second and third phase the Lord makes it happen.
@@ -88,7 +88,7 @@ A wyrm without wings: he flies because what he has eaten weighs nothing. Black, 
 | **Climb, Dive** | 2, 3 | 30 | none | crouch |
 | **Head-fall**: on his own back: the head comes down in a lane 4 wide, 14 long, from above | 3 | 26 | 1.5 | aside; it lies there, open 50 |
 | **Shudder**: his scales stand up in rows that run from the neck to the tail | 3 | 24, each row 5 later | 0.8 | go through the gaps between rows; each row leaves a third free |
-| **Sweep**: the head goes across the back, low | 3 | 24 | 1.1 | parry, or behind a fin |
+| **Sweep** (Rake, as he does it with the head alone): the head goes across the back, low, and back | 3 | 24 | 1.1 | parry, or behind a fin |
 
 Parries as for every creature. He throws a hunter 5 blocks: his ground is 32 wide.
 ### Phase 1: the dark one's back (100% to 67%)
@@ -104,7 +104,7 @@ The horizon is blood red. **Totality leaves two lights**, one of them goes out h
 ## 9. The clears
 - **Purge:** as above. The veil, a curtain of shadow across the dark one's back at z 4, goes when all four groups are down; the Lord comes when hunters are past it.
 - **Hunt:** both ways over and the veil are open, groups 1 and 4 sleep. He finds hunters himself: Plunge brings him up on whichever back they are on. At a third of his health he goes to where his own back is.
-- **Hold:** the ways are open and hunters go to the dark one's back. What is defended is an ember of day in a bowl of scales. The waves come up over the flanks and down from the sky. Umbral flies by between waves and is not fought.
+- **Hold:** the ways are open and hunters go to the dark one's back. What is defended is an ember of day in a bowl of scales. The waves come up over the flanks and down from the sky. When the last wave is down he comes himself, as in every hold.
 
 Twists: the base does them. Double elites: two of each.
 ## 10. The ending: daylight (280 ticks)
@@ -118,7 +118,7 @@ Twists: the base does them. Double elites: two of each.
 | 240 | They bank a little, towards where evening will be |
 | 280 | The chest, on the dark one's back |
 
-After a hold he has not been there; the black goes off the sun by itself and he falls past, small and far away.
+After a hold it is the same: he has come and has been beaten there too.
 ## 11. The thing to find
 Under a loose scale at the tip of the pale one's west wing: a rider's lantern, still alight. Touch it and it goes to a hook on her last bone, where riders used to hang it when they were home. Once, from the gate's own spoils.
 ## 12. Sound
@@ -134,3 +134,12 @@ How the slide feels, whether the head on its long neck can be reached by those w
 4. Crouching to hold on. It costs a hunter speed for three seconds.
 5. Nobody is ever carried over by the gate: every way over is walked.
 6. The dragons are not hurt and not freed. They only get their sun back.
+
+## 16. As built, and what differs from the plan
+- **Ten attacks**, the most a Lord may have: Sweep is what Rake becomes when only his head is there.
+- **The ways over** are drawn first, coming down for 60 ticks, then laid as blocks. Whoever stands where they are laid is lifted on top.
+- **His back** takes 100 ticks to come up and is laid the same way.
+- **The horns of crystal** are left out where the wing comes to lie, so that nobody lands between them.
+- **The lantern** lies at (-96, 29), two blocks in from the tip of the wing.
+- **The slide and both pulls** (Swallow, Noonleech's Draw) are done by each hunter's own game. Crouching holds against all three.
+- **The sky** goes from one mood to the next by itself over one to four seconds, except into totality, which is quick.

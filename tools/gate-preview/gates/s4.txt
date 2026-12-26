@@ -1,0 +1,29 @@
+# The neck of his third phase finds his head in the level: with none there it hangs over the dark one's east wing.
+act umbral 10 12 20 30
+act umbral 11 14 18 34
+act umbral 12 20 28
+act umbral 13 20 30 52
+act umbral 14 12 flag=1
+act umbral 16 40 flag=1
+act umbral 17 40 72
+act umbral 20 20 flag=0
+act umbral 99 26
+prop mark 24 at 4 20
+prop lane 288227418 at 6 14
+prop row 0 2 at 12 27 40
+prop coil 0 at 6 20 44
+prop coil 1 at 8
+prop lash 22 at 8 20 26
+prop glow 0 at 20
+prop wing 0 1 at 10 40
+prop tail 0 1 at 10 40
+prop him 0 at 40 100
+prop veil 0 1 at 14
+prop lantern 0 1 at 20 60
+view climb -35 0.6 103 180 -2 mood=10
+view dive -35 0.6 103 180 -2 mood=20
+view up 36 0.6 2 180 -6 mood=1
+view total 36 0.6 2 180 -6 mood=2
+view last 40 0.6 -10 250 -2 mood=3
+view day 36 0.6 2 180 -6 mood=4
+view daypale -36 1 80 180 -2 mood=4
