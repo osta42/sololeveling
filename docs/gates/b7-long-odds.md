@@ -195,3 +195,24 @@ Words: names of gate, Lord and creatures; "The Boot: keep moving." "The Wheel: n
 
 ## 16. For whoever builds it
 `GateB7` (the gate), `GateB7Place` (blocks), `GateB7Table` (one fight: cards, piles, ball, coin, towers, ending), `GateB7Folk` (punter, stake, sleight), `GateB7Boss` (Pit Boss), `GateB7Croupier`, `GateB7Bodies`, `GateB7Shapes`, `client/GateB7Art`.
+
+`GateB7Shapes` carves the fittings, `GateB7Bodies` the creatures and the signs. Pictures: `bash tools/gate-preview/run.sh b7`; what it should show is in `tools/gate-preview/gates/b7.txt`.
+
+## 17. As built, 2026-12-26
+Everything of sections 1 to 12 is built. No game has been run. What came out otherwise:
+- **The green round the fields belongs to nobody, so it is lit with either colour.** Without that the rim and the middle would always be safe and the Wheel no rule.
+- **He catches himself by the Boot in two ways only:** he runs into one of his own towers, or his rake is parried. He never simply stands.
+- **While he collects, folds up or changes phase the cards rest.** One thing at a time to read.
+- **The house collects only when he is in the hall.** In a hunt he waits with it until he is back.
+- Paying costs half a share, never more than leaves one heart, and not again within 3 seconds.
+- Each card has its own sign and colour, and shows in four ways: the great cards at the north wall, the card over his head (hung lower and beside him where the ceiling is low), a line of text, and a sound. The boot is white, the wheel red, the eye blue, the coin amber.
+- The sign with the wheel and four cards stands 7 blocks higher than in the concept, on struts: from the raft the paddle wheel would hide it.
+- The windows are orange glass with drawn curtains, light behind them. They go out with the lamps, from the stern to the bow.
+- The hall's felt is real wool with thin carved felt on it, so that the fields have straight edges.
+- The punter's hat stays where it is while the die rolls under it.
+- The wall of chips is as wide as the round hall is where it stands: it grows toward the middle.
+- In the second arrangement a hunt has him in the cabinets upstairs. He is too tall for the stairs; he fights there until his second phase, and then stands at his table.
+
+Offline: both arrangements, all three clears: heart, chest, anchor and every creature reached on foot. In a purge the hall is shut until the second fight is won. Blocks about 51,000 of 160,000, carved about 9,000 of 24,000.
+
+**Only a game can show:** whether the rule is read in time in the middle of a fight, and whether 40 ticks before it holds are enough; whether two cards at once are too much for one hunter; how often he catches himself; whether the grace of the first breach is noticed; the draw-in near a rail; the ending's timing; how bright the lit fields are with shaders; the smoke, foam and banks in motion.

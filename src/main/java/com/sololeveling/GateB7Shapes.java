@@ -91,7 +91,7 @@ final class GateB7Shapes {
       for (int i = -10; i < 10; i++) {
          for (int k = -10; k < 10; k++) {
             double x = i * 21, z = k * 21;
-            if (Math.abs(x + 10.5) > 74 || Math.abs(z + 10.5) > 74) {
+            if (Math.abs(x + 10.5) > 73 || Math.abs(z + 10.5) > 73) {
                s.part(x, -5.5, z, x + 21, -5.12, z + 21, DEEP);
             }
          }

@@ -630,7 +630,7 @@ final class GateB7Art extends FloorArt {
          deals = false;
       }
       p.turn("body", bend, turn, tilt).turn("head", nod - bend * 0.5F, -turn * 0.55F, 0);
-      p.turn("armR", armR, 0, outR).turn("foreR", elbowR, 0, 0).turn("handR", pole - armR - elbowR - bend, swing, -outR * 1.5F);
+      p.turn("armR", armR, 0, outR).turn("foreR", elbowR, 0, 0).turn("handR", pole - armR - elbowR - bend, swing, -Math.min(45, outR * 1.5F) * (1 - 0.66F * ramp(Math.abs(pole), 25, 70)));
       p.turn("armL", armL, 0, outL).turn("foreL", elbowL, 0, 0).turn("handL", 10 * sin(age * 0.08F), 0, 0);
       for (int i = 0; i < 9; i++) {
          // fanned out behind his head, or folded into one

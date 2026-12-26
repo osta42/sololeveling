@@ -309,7 +309,7 @@ final class GateB7Table {
       this.stage.level.playSound(null, at.x, at.y, at.z, SoundEvents.NOTE_BLOCK_DIDGERIDOO.value(), net.minecraft.sounds.SoundSource.HOSTILE, 1.4F, 0.6F);
       if (!this.collect) {
          this.house++;
-         this.theirs.state(this.house);
+         this.theirs.state(Math.min(this.house, 7));
          if (this.house >= this.full(true)) {
             this.collect = true;
          }
