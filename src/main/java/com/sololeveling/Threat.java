@@ -107,7 +107,7 @@ public final class Threat {
    /** Creatures of other mods: they fight one of the party already, and look round every few seconds. Nobody outside the party is drawn in. */
    @SubscribeEvent
    public static void onTick(EntityTickEvent.Post event) {
-      if (!(event.getEntity() instanceof Mob mob) || mob instanceof DeepBoss || !(mob.level() instanceof ServerLevel level) || (mob.tickCount + mob.getId()) % 60 != 0
+      if (!(event.getEntity() instanceof Mob mob) || mob instanceof DeepBoss || Mobs.spared(mob) || !(mob.level() instanceof ServerLevel level) || (mob.tickCount + mob.getId()) % 60 != 0
          || !MobRules.targets() || !(mob.getTarget() instanceof ServerPlayer now)) {
          return;
       }

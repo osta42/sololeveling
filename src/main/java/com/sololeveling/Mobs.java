@@ -117,12 +117,22 @@ public final class Mobs {
       return Math.clamp((land > 0 ? land : nearestPlayerLevel) + zone + bonus, 1, MAX_LEVEL);
    }
 
+   /** Saint's Dragons stay out of the mob overhaul (owner, 2026-12-26: "nah ignore saitns dragons"). */
+   static boolean spared(Entity entity) {
+      return net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).getNamespace().equals("saintsdragons");
+   }
+
+   /** How many times the health this creature has through {@link #TOUGHER}. */
+   static double tougher(Entity entity) {
+      return level(entity) > 0 && !spared(entity) ? TOUGHER : 1.0;
+   }
+
    /** Gives the creature its level and the health and damage that go with it. */
    public static void setLevel(Mob mob, int level) {
       level = Math.clamp(level, 1, MAX_LEVEL);
       mob.setData(LEVEL, level);
       boolean boss = Events.category(mob) == Events.Category.BOSS;
-      scale(mob, Attributes.MAX_HEALTH, healthFactor(level, boss) - 1.0);
+      scale(mob, Attributes.MAX_HEALTH, healthFactor(level, boss) / TOUGHER * tougher(mob) - 1.0);
       scale(mob, Attributes.ATTACK_DAMAGE, monsterDamage(level));
       mob.setHealth(mob.getMaxHealth());
    }
@@ -241,7 +251,7 @@ public final class Mobs {
       } else if (victim instanceof ServerPlayer hunter && source instanceof Mob mob) {
          float blow = Wounds.ticking ? event.getAmount() : CitadelSpoils.blow(mob, event.getSource(), event.getAmount());
          // everywhere but in the Citadel and the descent, which have numbers of their own
-         double harder = level(mob) >= HARD_FROM && !CitadelSpoils.ours(mob) ? LAND_DAMAGE : 1.0;
+         double harder = level(mob) >= HARD_FROM && !CitadelSpoils.ours(mob) && !spared(mob) ? LAND_DAMAGE : 1.0;
          event.setAmount((float)(blow * harder * gapDamage(level(mob), Sys.data(hunter).level)));
       }
       if (source != null && !(victim instanceof Player) && level(victim) >= HARD_FROM

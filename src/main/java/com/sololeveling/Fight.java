@@ -166,7 +166,7 @@ public final class Fight {
    /** A small hit no longer swallows a big one: another creature's blow always counts, up to three in half a second. */
    @SubscribeEvent(priority = EventPriority.LOWEST)
    public static void onIncoming(LivingIncomingDamageEvent event) {
-      if (Wounds.ticking || !(event.getEntity() instanceof ServerPlayer player) || !(event.getSource().getEntity() instanceof Mob mob) || !MobRules.hitsCount() || !ours(mob) && Mobs.level(mob) < FROM) {
+      if (Wounds.ticking || !(event.getEntity() instanceof ServerPlayer player) || !(event.getSource().getEntity() instanceof Mob mob) || !MobRules.hitsCount() || Mobs.spared(mob) || !ours(mob) && Mobs.level(mob) < FROM) {
          return;
       }
       Taken t = taken(player);
@@ -197,7 +197,7 @@ public final class Fight {
          event.setCanceled(true);
          return;
       }
-      if (!MobRules.throwBack() || !(player.getLastHurtByMob() instanceof Mob mob) || player.tickCount - player.getLastHurtByMobTimestamp() > 1 || !ours(mob) && Mobs.level(mob) < FROM) {
+      if (!MobRules.throwBack() || !(player.getLastHurtByMob() instanceof Mob mob) || player.tickCount - player.getLastHurtByMobTimestamp() > 1 || Mobs.spared(mob) || !ours(mob) && Mobs.level(mob) < FROM) {
          return;
       }
       double resist = Math.min(resist(player), 0.95), least = blocks(mob) * 0.15 * (ours(mob) ? 1.0 : 0.8);
