@@ -104,8 +104,8 @@ public final class GateD7King extends GateLord {
 
    @Override
    protected boolean canReel() {
-      // the shut shell feels nothing
-      return super.canReel() && this.open() && this.act() != WAVE && this.act() != CALL && this.act() != RISE;
+      // the shut shell feels nothing; and while the anchor is out of his hand he has to get it back
+      return super.canReel() && this.open() && this.act() != ANCHOR && this.act() != WAVE && this.act() != CALL && this.act() != RISE;
    }
 
    private GateD7Fight fight() {
@@ -252,7 +252,11 @@ public final class GateD7King extends GateLord {
          this.under = new Vec3(this.getX() + x / d * reach, this.stage.middle.getY(), this.getZ() + z / d * reach);
          // the thing itself is there from now on; its art flies it and draws the chain back to his hand
          float yaw = (float)Math.toDegrees(Math.atan2(x, -z));
-         this.stage.prop("anchor", this.stage.x(this.under.x), 0, this.stage.z(this.under.z), yaw, (int)Math.round(reach * 16)).passing(ANCHOR_ENDS - 8 - 6);
+         FloorProp thrown = this.stage.prop("anchor", this.stage.x(this.under.x), 0, this.stage.z(this.under.z), yaw, (int)Math.round(reach * 16));
+         thrown.passing(ANCHOR_ENDS - 8 - 6);
+         if (this.fight() != null) {
+            this.fight().anchor = thrown;
+         }
       }
       if (this.under == null) {
          return;

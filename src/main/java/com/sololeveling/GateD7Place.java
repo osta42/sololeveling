@@ -111,7 +111,7 @@ final class GateD7Place {
                this.c.set(x, -7, z, Blocks.SANDSTONE);
             } else if (far < 56.5 + 2.5 * hash(x / 3, 2, z / 3)) {
                double rib = Math.sin((z + 2.6 * Math.sin(x * 0.13)) * 0.9);
-               this.c.set(x, -2, z, rib < -0.55 ? Blocks.PACKED_MUD : rib < -0.2 ? Blocks.SANDSTONE : FloorBlocks.STILL_SAND.get());
+               this.c.set(x, -2, z, rib < -0.55 ? Blocks.SMOOTH_SANDSTONE : rib < -0.2 ? Blocks.SANDSTONE : FloorBlocks.STILL_SAND.get());
                if (in > GULLY - 2.0) {
                   for (int y = -6; y <= -3; y++) {
                      this.c.set(x, y, z, Blocks.SANDSTONE);

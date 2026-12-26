@@ -21,8 +21,8 @@ public final class GateD7 extends GatePlan {
    static DeferredHolder<EntityType<?>, EntityType<GateD7Razor>> razor;
    static DeferredHolder<EntityType<?>, EntityType<GateD7King>> king;
    /** Where the creatures lie, for each arrangement; more than one hunter needs. */
-   static final double[][][] BELLS = {{{-6, 19}, {13, 14.5}, {-14, 2.5}, {12, 1}, {0, 3}, {-22, 17}, {24, 0}}, {{-12, 12}, {8.5, 18.5}, {24, 13}, {9.5, 5.5}, {1, 3}, {-20, 5}, {20, 1}}},
-      RAZORS = {{{5, 20}, {-12, 18.5}, {17, 18}, {-6, 0.5}, {6, -0.5}, {20, 0.5}, {-20, 1}, {1, 13}, {-19, 19}, {25, 11}, {-3, 23}, {10, 6}}, {{4, 14}, {-2, 20}, {17, 20}, {13.5, 7}, {24, 5}, {-1, 7}, {-20, 12}, {3, 1}, {26, 19}, {-5, 1}, {17, 13.6}, {-18, 0}}};
+   static final double[][][] BELLS = {{{-6, 21}, {13, 14.5}, {-14, 3}, {12, 3}, {0, 3}, {-22, 17}, {24, 0}}, {{24, 13}, {8, 18}, {-12, 13}, {9.5, 5.5}, {1, 3}, {-19, 5}, {20, 1}}},
+      RAZORS = {{{5, 20}, {-12, 18.5}, {17, 18}, {-6, 0.5}, {6, -0.5}, {20, 0.5}, {-20, 1}, {1, 13}, {-19, 19}, {21, 14}, {-3, 23}, {10, 4}}, {{4, 14}, {-2, 20}, {17, 20}, {13.5, 7}, {23, 5}, {-2, 7}, {-20, 12}, {3, 1}, {23, 17}, {-5, 1}, {17, 13.6}, {-18, 0}}};
    /** Where he sits until he is called. */
    static final double SITS = -31.6;
 

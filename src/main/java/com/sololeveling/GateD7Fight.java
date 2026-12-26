@@ -31,6 +31,9 @@ final class GateD7Fight {
    private final List<Wave> waves = new ArrayList<>();
    private final List<Cone> cones = new ArrayList<>();
 
+   /** The King's anchor while it is out of his hand. */
+   FloorProp anchor;
+
    private GateD7Fight(GateStage stage) {
       this.stage = new java.lang.ref.WeakReference<>(stage);
    }
@@ -94,6 +97,10 @@ final class GateD7Fight {
       GateD7King king = this.king(stage);
       if (king == null || stage.won) {
          this.waves.clear();
+         if (this.anchor != null) {
+            this.anchor.discard();
+            this.anchor = null;
+         }
          for (Cone cone : this.cones) {
             cone.prop.discard();
          }

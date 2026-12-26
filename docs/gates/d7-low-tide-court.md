@@ -24,8 +24,7 @@ It is the clock of this gate, and it is only seen: until the end it slows and hu
 | At first | Pools and a wet shine in the low places. The sea is a white line far out |
 | Half of the creatures down | The runnels round the bar begin to move. A foam line creeps over the outer flats |
 | He rises | The shine is a third of the way to the court |
-| While he is hurt | It comes on with every tenth of his health: at half it is between the thrones |
-| Below half | Low waves run over the bar when he calls them |
+| Below half | It is between the thrones, and low waves run over the bar when he calls them |
 | He falls | It comes in |
 
 ## 4. Layout
@@ -69,7 +68,6 @@ Ground, wrecks, dunes and plinths are Minecraft blocks.
 |---|---|---|
 | `hall` | 1,900 | Ships aground (at the end they right themselves and float), gulls, the stern's carving, weed, shells |
 | `king` | 1,500 | Eight plates, twelve feathers, fan, mantle, arms, anchor |
-| `seated` | the same | He in the doorway, before he rises |
 | `seat0` to `seat3` | 60 to 150 | |
 | `bell`, `herald` | 170 | Crab and bell |
 | `razor` | 70 | Two blades and what is between them |
@@ -148,3 +146,18 @@ Behind the last seat somebody small once held a court of their own: a castle of 
 7. Violet for warnings.
 8. Nine seats, a tenth in the stern and an eleventh of sand.
 
+## 14. What was built, and where it differs
+Built 2026-12-26: `GateD7.java` (the gate, who wakes when, the ending), `GateD7Place` (blocks), `GateD7Shapes` (carving), `GateD7Tide` (the sums server and client share), `GateD7King`, `GateD7Bell`, `GateD7Razor`, `GateD7Fight` (waves and cones), `client/GateD7Art` (poses, sky), `client/GateD7Glow` (water and warnings), `assets/gated7/`. Both arrangements, Purge and Hunt, all three twists, the red gate, the ending and the hidden castle are in.
+
+| Planned | Built |
+|---|---|
+| A shape `seated` of its own | He in the doorway is the same shape `king`, put up as a thing. A blow on it rings |
+| The tide follows his health tenth by tenth | It comes on in steps, each over eight seconds: at the start, half of the creatures down, he rises, he is below half, the end |
+| The Razor's spurt: 18 ticks of warning | 30 from the moment the sand breaks: 10 to come up, 20 with the lane drawn |
+| He may be staggered whenever he is open | Not while his anchor is out of his hand, nor while he calls a wave: the anchor would have been in two places |
+| In a red gate a second wave from the west | So built; its lee is drawn as well, on the east side of everything |
+| Below half he may call a wave whenever | Every 25 seconds, in a red gate every 21 |
+
+- **Who has jumped the gully** is set back on the edge of the bar with a splash, unhurt.
+- **In a Hunt** he starts in the court itself, wakes nobody at first beyond two, and goes faster when he is far from everybody; he does not appear beside hunters out of nothing, because he is as slow as a rock and hunters should see him come.
+- **To change by hand:** ticks and distances of every blow stand as constants at the top of each creature; how long he is open in `GateD7King.open`; the wave in `GateD7Tide` (`RUN`, `TALL`, `LEE`).

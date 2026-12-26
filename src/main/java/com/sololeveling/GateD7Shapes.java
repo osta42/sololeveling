@@ -372,16 +372,27 @@ final class GateD7Shapes extends Sculpt {
    private static void wave(Sculpt s) {
       s.blocksAt(0, 0, 0, 0);
       for (int i = 0; i < WAVES; i++) {
-         double x = (i - WAVES / 2 + .5) * 3, k = .85 + .3 * hash(i, 1, 25);
-         s.bone("w" + i, "root", v(x, 0, 0));
-         s.bar(v(x, -.3, -3.4), v(x, .72 * k, -.6), v(1, 0, 0), 3.02, .24, SEAW);
-         s.bar(v(x, .7 * k, -.9), v(x, 1.02 * k, .1), v(1, 0, 0), 3.02, .26, SEAW);
-         s.bar(v(x, 1.05 * k, -.2), v(x, .84 * k, .66), v(1, 0, 0), 3.0, .22, FOAMW);
-         s.bar(v(x, .0, -.2), v(x, .9 * k, .2), v(1, 0, 0), 3.0, .3, SEAW);
-         for (int j = 0; j < 5; j++) {
-            double px = x - 1.3 + j * .65, r = .16 + .2 * hash(i, j, 26);
-            s.disc(v(px, r * .7, .5 + .4 * hash(i, j, 27)), v(0, 1, 0), r, r * 1.3, 4, FOAMW);
-            s.disc(v(px, 1.0 * k + .06, -.1 + .5 * hash(i, j, 28)), v(0, 1, 0), r * .9, r, 4, FOAMW);
+         s.bone("w" + i, "root", v((i - WAVES / 2 + .5) * 3, 0, 0));
+         for (int j = 0; j < 3; j++) {
+            int n = i * 3 + j;
+            double x = (n - WAVES * 1.5 + .5), k = 1 + .13 * Math.sin(n * .7) + .09 * Math.sin(n * 1.9 + 1), g = .16 * Math.sin(n * .9 + 2), w = 1.04;
+            // the back, long and smooth; the face, hollow under the lip
+            double[][] line = {{-.25, -4.2}, {.16, -2.6}, {.56 * k, -1.3}, {.92 * k, -.35}, {1.06 * k, .28}, {.94 * k, .74}};
+            for (int m = 0; m + 1 < line.length; m++) {
+               s.bar(v(x, line[m][0], line[m][1] + g), v(x, line[m + 1][0], line[m + 1][1] + g), v(1, 0, 0), w, .2, m < 3 ? SEAW : m == 3 && hash(n, 1, 25) > .5 ? SEAW : FOAMW);
+            }
+            s.bar(v(x, -.1, .1 + g), v(x, .5 * k, -.12 + g), v(1, 0, 0), w, .2, SEAW);
+            s.bar(v(x, .45 * k, -.12 + g), v(x, .98 * k, .22 + g), v(1, 0, 0), w, .2, SEAW);
+            // the lip breaks up as it falls, and boils along the sand
+            for (int q = 0; q < 2; q++) {
+               double px = x - .5 + hash(n, q, 26), r = .11 + .16 * hash(n, q, 27);
+               s.shard(v(px, .98 * k, .6 + g), v(px + .2 * (hash(n, q, 28) - .5), .42 + .3 * hash(n, q, 29), 1.02 + g + .2 * hash(n, q, 30)), r * 1.5, FOAMW);
+               px = x - .5 + hash(n, q, 31);
+               s.disc(v(px, r * .5, .45 + g + .75 * hash(n, q, 32)), v(hash(n, q, 33) - .5, 1, hash(n, q, 34) - .5), r * 1.5, r * 1.3, 5, FOAMW);
+            }
+            if (hash(n, 5, 25) > .35) {
+               s.bar(v(x, .3 * k, -2.1 - hash(n, 6, 25)), v(x + .3, .5 * k, -1.4), v(1, 0, 0), .3 + .4 * hash(n, 7, 25), .14, FOAMW);
+            }
          }
       }
    }
@@ -459,14 +470,7 @@ final class GateD7Shapes extends Sculpt {
          S.bar(v(-8 + i * 2.4, 23.2, -35.5), v(-7.8 + i * 2.4, 20.4 - 2.4 * hash(i, 1, 63), -35.4), v(1, 0, 0), 2.1, .1, RAGF);
       }
       S.bone("still", "root", null);
-      // ribs the last wave left in the sand, weed and shells
-      for (int i = 0; i < 190; i++) {
-         double px = -34 + 68 * hash(i, 1, 90), pz = -38 + 66 * hash(i, 2, 90), l = 1 + 2.2 * hash(i, 3, 90);
-         if (GateD7Place.inside(px, pz) < 4 || GateD7Tide.wet(px, pz)) {
-            continue;
-         }
-         S.bar(v(px - l, .01, pz + .4 * hash(i, 5, 90)), v(px + l, .01, pz), v(0, 0, 1), .3, .07, SANDC);
-      }
+      // what the last tide left: weed, shells, pebbles
       for (int i = 0; i < 230; i++) {
          double px = -33 + 66 * hash(i, 1, 93), pz = -38 + 66 * hash(i, 2, 93), k = .12 + .2 * hash(i, 3, 93);
          if (GateD7Place.inside(px, pz) < 2 || GateD7Tide.wet(px, pz)) {
@@ -480,7 +484,7 @@ final class GateD7Shapes extends Sculpt {
             }
             case 1 -> S.disc(v(px, .05, pz), v(.3, 1, .2), k * .7, .1, 5, SHELLB);
             case 2 -> S.disc(v(px, .05, pz), v(-.2, 1, .3), k * .6, .1, 5, SHELLA);
-            default -> S.disc(v(px, .07, pz), v(0, 1, 0), k * .8, .2, 5, STONE_S);
+            default -> S.disc(v(px, .03, pz), v(.1, 1, 0), k * .5, .12, 6, STONE_S);
          }
       }
    }

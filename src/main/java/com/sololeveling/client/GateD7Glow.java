@@ -606,7 +606,7 @@ final class GateD7Glow {
                this.colours[i * side + k] = 0;
                continue;
             }
-            double n = this.soft(x, z * 1.7, 0.25, 9), want = 0.25 + 0.75 * Math.min(1.0, e / 21.0) + 0.42 * (n - 0.5), has = 0.42 + 0.85 * this.tide, wet = GateD7Tide.smooth((has - want) / 0.13);
+            double n = this.soft(x, z * 1.7, 0.25, 9), want = 0.25 + 0.75 * Math.min(1.0, e / 21.0) + 0.42 * (n - 0.5), has = 0.66 + 0.68 * this.tide, wet = GateD7Tide.smooth((has - want) / 0.13);
             double line = Math.clamp(1.0 - Math.abs(has - want - 0.02) / 0.035, 0.0, 1.0) * (0.25 + 0.6 * this.tide), covered = 0.0;
             if (in) {
                double front = this.comes + 2.2 * Math.sin(x * 0.19) + 1.1 * Math.sin(x * 0.53 + this.time * 0.03);
@@ -618,8 +618,8 @@ final class GateD7Glow {
             }
             int sky = this.shine(x, y, z, 0.16);
             // damp sand is darker, then the sky lies on it
-            double k0 = (sky >>> 24) / 255.0, a = wet * Math.max(0.30 + 0.62 * k0, covered * (0.45 + 0.5 * k0));
-            int body = GateSky.mix(GateSky.mix(0xFF9C7F58, SHALLOW, covered * 0.9), sky | 0xFF000000, Math.min(1.0, k0 * 1.12));
+            double k0 = (sky >>> 24) / 255.0, a = wet * Math.max(0.40 + 0.58 * k0, covered * (0.45 + 0.5 * k0));
+            int body = GateSky.mix(GateSky.mix(0xFF947850, SHALLOW, covered * 0.9), sky | 0xFF000000, Math.min(1.0, k0 * 1.12));
             body = GateSky.mix(body, 0xFFFFFFFF, line);
             this.colours[i * side + k] = byteOf(Math.max(a, line * 0.9) * Math.clamp((e + 1.5) / 1.5, 0.0, 1.0)) << 24 | body & 0xFFFFFF;
          }
