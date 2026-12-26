@@ -28,8 +28,24 @@ abstract class Floor18Sleeper extends FloorMob {
    /** The blow just struck was turned aside by a hunter. */
    protected boolean parried;
 
+   /** Which way round a hunter it walks. */
+   private int side = 1;
+
    Floor18Sleeper(EntityType<? extends Floor18Sleeper> type, Level level) {
       super(type, level);
+      this.side = this.getId() % 2 == 0 ? 1 : -1;
+   }
+
+   /** It looks where it was turned, at once: a body that lags behind the head would miss what it swings at. */
+   @Override
+   protected net.minecraft.world.entity.ai.control.BodyRotationControl createBodyControl() {
+      return new net.minecraft.world.entity.ai.control.BodyRotationControl(this) {
+         @Override
+         public void clientTick() {
+            Floor18Sleeper.this.yBodyRot = Floor18Sleeper.this.getYRot();
+            Floor18Sleeper.this.yHeadRot = Floor18Sleeper.this.getYRot();
+         }
+      };
    }
 
    /** The heavy ones do not float: they have their own way of losing their guard. */
@@ -173,6 +189,11 @@ abstract class Floor18Sleeper extends FloorMob {
 
    /** A blow with a weapon or a limb, from {@code inner} out to {@code reach}: true for {@link #parried}, and lifting whoever it lands on if they stand on the ground. */
    protected int strike(double inner, double reach, float arc, float power, double low, double high, boolean lifts) {
+      return this.strike(inner, reach, arc, power, low, high, lifts, null);
+   }
+
+   /** As above; {@code then} is asked about everyone it lands on. */
+   protected int strike(double inner, double reach, float arc, float power, double low, double high, boolean lifts, java.util.function.Consumer<ServerPlayer> then) {
       int hit = 0;
       this.parried = false;
       for (ServerPlayer player : this.hunters(reach + 5.0)) {
@@ -182,11 +203,16 @@ abstract class Floor18Sleeper extends FloorMob {
          }
          PlayerData data = Sys.data(player);
          boolean ready = data.time("parry.until") >= this.level().getGameTime(), stood = player.onGround();
-         if (player.hurt(this.damageSources().mobAttack(this), this.power(power))) {
+         if (Fight.hurt(player, this.damageSources().mobAttack(this), this.power(power))) {
             hit++;
-            player.knockback(0.5, this.getX() - player.getX(), this.getZ() - player.getZ());
+            double blocks = Fight.blocks(this) * Math.clamp(power, 0.6, 1.2);
             if (lifts && stood) {
-               lift(player);
+               lift(player, this.getX(), this.getZ(), blocks * 0.5);
+            } else {
+               Fight.throwBack(player, this.getX(), this.getZ(), blocks, 0.36);
+            }
+            if (then != null) {
+               then.accept(player);
             }
          } else if (ready && data.time("parry.until") == 0L) {
             this.parried = true;
@@ -195,11 +221,9 @@ abstract class Floor18Sleeper extends FloorMob {
       return hit;
    }
 
-   /** The ground lets go of a hunter: four blocks up, and about two seconds to come down. Never one who is in the air already. */
-   static void lift(ServerPlayer player) {
-      Vec3 v = player.getDeltaMovement();
-      player.setDeltaMovement(v.x, 0.9, v.z);
-      player.hurtMarked = true;
+   /** The ground lets go of a hunter: four blocks up, about two seconds to come down, and this far away from a point. Never one who is in the air already. */
+   static void lift(ServerPlayer player, double fromX, double fromZ, double blocks) {
+      Fight.throwBack(player, fromX, fromZ, blocks, 0.9);
       player.fallDistance = 0.0F;
       player.serverLevel().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.AMETHYST_BLOCK_CHIME, net.minecraft.sounds.SoundSource.HOSTILE, 1.0F, 1.6F);
    }
@@ -220,6 +244,49 @@ abstract class Floor18Sleeper extends FloorMob {
    }
 
    // ---------------------------------------------------------------- ways
+
+   /** The ground, or the roof, under a place near this height. */
+   protected static double under(ServerLevel level, double x, double y, double z) {
+      net.minecraft.core.BlockPos.MutableBlockPos at = new net.minecraft.core.BlockPos.MutableBlockPos();
+      for (int i = 3; i >= -8; i--) {
+         at.set((int)Math.floor(x), (int)Math.floor(y) + i, (int)Math.floor(z));
+         var body = level.getBlockState(at).getCollisionShape(level, at);
+         if (!body.isEmpty() && !level.getBlockState(at).is(net.minecraft.world.level.block.Blocks.BARRIER)) {
+            return at.getY() + body.max(net.minecraft.core.Direction.Axis.Y);
+         }
+      }
+      return y;
+   }
+
+   /** Its body has room here. */
+   protected boolean fits(Vec3 at) {
+      return this.level().noCollision(this, this.getType().getDimensions().makeBoundingBox(at));
+   }
+
+   /** The first thing in the way between two points, or null. */
+   protected Vec3 wall(Vec3 from, Vec3 to) {
+      var hit = this.level().clip(new net.minecraft.world.level.ClipContext(from, to, net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE, this));
+      return hit.getType() == net.minecraft.world.phys.HitResult.Type.MISS ? null : hit.getLocation();
+   }
+
+   /** Between blows it walks round a hunter at this distance, as far as the street allows, and the other way when it does not. */
+   protected void pace(ServerPlayer hunter, double radius, double speed) {
+      if (this.stage == null || this.tickCount % 8 != 0 && !this.getNavigation().isDone()) {
+         return;
+      }
+      double x = this.stage.x(this.getX()), z = this.stage.z(this.getZ()), hx = this.stage.x(hunter.getX()), hz = this.stage.z(hunter.getZ()), at = Math.atan2(z - hz, x - hx);
+      for (int i = 0; i < 2; i++) {
+         double a = at + this.side * 0.75, tx = hx + Math.cos(a) * radius, tz = hz + Math.sin(a) * radius;
+         if (Floor18City.get().clear(x, z, tx, tz)) {
+            Vec3 to = this.stage.world(tx, Floor18City.level((int)Math.round(tx), (int)Math.round(tz)), tz);
+            this.getNavigation().moveTo(to.x, to.y, to.z, speed);
+            return;
+         }
+         this.side = -this.side;
+      }
+      this.getNavigation().stop();
+      this.face(hunter.getX(), hunter.getZ(), 14.0F);
+   }
 
    /** Comes on by the streets until it is this near, then turns to face them. */
    @Override

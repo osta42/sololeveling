@@ -169,8 +169,8 @@ public final class Floor18 extends FloorPlan {
       // the house that is the wrong way up, in its row, before it is asked to move
       all.add(new View("gable-asleep", -46.5, 0.3, -31, 118, -12));
       double x = -44, z = -6;
-      String[] p = {"greet", "thrust", "after-you", "adrift"}, v = {"point", "wheel", "low", "spun", "caught"}, g = {"shutters", "slates", "sit", "open", "tipped"}, w = {"crook", "lamp", "well", "rounds", "slack", "guard"};
-      int[] pa = {Floor18Passer.GREET, Floor18Passer.THRUST, Floor18Passer.AFTER_YOU, Floor18Sleeper.ADRIFT}, pt = {16, 12, 17, 20}, vt = {5, 15, 30, 12, 10}, gt = {18, 14, 9, 12, 25}, wt = {21, 20, 22, 20, 20, 16};
+      String[] p = {"greet", "thrust", "after-you", "adrift", "trip"}, v = {"point", "wheel", "low", "spun", "caught", "gust"}, g = {"shutters", "slates", "sit", "open", "tipped", "chimney"}, w = {"crook", "lamp", "well", "rounds", "slack", "guard", "hook"};
+      int[] pa = {Floor18Passer.GREET, Floor18Passer.THRUST, Floor18Passer.AFTER_YOU, Floor18Sleeper.ADRIFT, Floor18Passer.TRIP}, pt = {16, 12, 17, 20, 15}, vt = {5, 15, 30, 12, 10, 26}, gt = {18, 14, 9, 12, 25, 18}, wt = {21, 20, 22, 20, 20, 16, 24};
       for (int i = 0; i < p.length; i++) {
          all.add(new View("passer-" + p[i], x, 0.3, z, 90, 0, pt[i], "passer", pa[i]));
       }
