@@ -1450,8 +1450,8 @@ public final class SelfTest {
 
    /** The Citadel's endgame chests and its monsters' levels (docs/GEAR.md). The dev run has no Silent Gear, so only the odds are checked here. */
    private void citadel(ServerLevel level) {
-      this.check("armour stops at most 70% of a Citadel blow in B gear, 80% in A, 90% in S", Math.abs(CitadelSpoils.lands(4.0F, 40.0F, 0.0F, 6.0F, CitadelSpoils.stops(Rank.B)) - 15.0F) < 0.01F
-         && Math.abs(CitadelSpoils.lands(4.0F, 40.0F, 0.0F, 6.0F, CitadelSpoils.stops(Rank.A)) - 10.0F) < 0.01F && Math.abs(CitadelSpoils.lands(4.0F, 40.0F, 0.0F, 6.0F, CitadelSpoils.stops(Rank.S)) - 5.0F) < 0.01F
+      this.check("armour stops at most 65% of a Citadel blow in B gear, 72% in A, 80% in S", Math.abs(CitadelSpoils.lands(4.0F, 40.0F, 0.0F, 6.0F, CitadelSpoils.stops(Rank.B)) - 17.5F) < 0.01F
+         && Math.abs(CitadelSpoils.lands(4.0F, 40.0F, 0.0F, 6.0F, CitadelSpoils.stops(Rank.A)) - 14.0F) < 0.01F && Math.abs(CitadelSpoils.lands(4.0F, 40.0F, 0.0F, 6.0F, CitadelSpoils.stops(Rank.S)) - 10.0F) < 0.01F
          && CitadelSpoils.stops((Rank)null) == CitadelSpoils.STOPS_B);
       this.check("a blow armour hardly stops stays as it is, and Resistance still counts", CitadelSpoils.lands(30.0F, 20.0F, 0.0F, 0.0F, 0.7) == 30.0F
          && Math.abs(CitadelSpoils.lands(2.0F, 40.0F, 5.0F, 3.0F, 0.7) - 7.5F) < 0.01F);
@@ -1517,18 +1517,18 @@ public final class SelfTest {
       }
       this.check("the Gate Warden's attack is at least " + CitadelSpoils.BOSS_BLOW[0] + " (" + warden.getAttributeValue(harm) + "), and each boss is at least the one before it",
          climbs && warden.getAttributeValue(harm) >= CitadelSpoils.BOSS_BLOW[0] - 0.01);
-      this.check("a castle guard's blow does at least 50, burning does not, and a monster outside keeps its own", CitadelSpoils.blow(guard, claw, 14.0F) == 50.0F && CitadelSpoils.blow(guard, claw, 77.0F) == 77.0F
+      this.check("a castle guard's blow does what floor 1's of its health do, burning does not, and a monster outside keeps its own", CitadelSpoils.blow(guard, claw, 14.0F) == (float)CitadelSpoils.roomBlow(guard) && CitadelSpoils.roomBlow(guard) >= 60.0 && CitadelSpoils.blow(guard, claw, 377.0F) == 377.0F
          && CitadelSpoils.blow(guard, level.damageSources().onFire(), 1.0F) == 1.0F && CitadelSpoils.blow(plain, level.damageSources().mobAttack(plain), 3.0F) == 3.0F);
       this.check("a boss whose mod writes fixed blows hits with its attack (knife 14 of 11, dagger past armour), and a blow that already does is left",
-         Math.abs(CitadelSpoils.raised(14.0F, 155.0, 11.0, false) - 186.0F) < 0.1F && Math.abs(CitadelSpoils.raised(4.0F, 155.0, 11.0, true) - 38.75F) < 0.01F && CitadelSpoils.raised(155.0F, 155.0, 11.0, false) == 155.0F);
+         Math.abs(CitadelSpoils.raised(14.0F, 155.0, 11.0, false) - 197.3F) < 0.1F && Math.abs(CitadelSpoils.raised(4.0F, 155.0, 11.0, true) - 38.75F) < 0.01F && CitadelSpoils.raised(155.0F, 155.0, 11.0, false) == 155.0F);
       CitadelSpoils.deadly(plain, 1, 100);
       // against the castle's own at level 100: draugr 1,920, Haunted Guard 2,990, Mutant Zombie 8,980 and 71, crab 11,980 and 77
       double room = Mobs.healthFactor(100, false) * (1.0 + CitadelSpoils.ROOM_HEALTH);
-      double[] twins = {32.0, 50.0, 150.0, 200.0}, claws = {50.0, 50.0, 71.0, 77.0};
+      double[] twins = {32.0, 50.0, 150.0, 200.0}, claws = {60.0, 95.0, 170.0, 210.0};
       boolean above = true;
       for (CitadelSpoils.FloorRank rank : CitadelSpoils.FloorRank.values()) {
          double more = rank.health / (twins[rank.ordinal()] * room);
-         above &= more > 1.0 && more < 1.15 && rank.attack > claws[rank.ordinal()] && rank.attack < claws[rank.ordinal()] * 1.15;
+         above &= more > 1.0 && more < 1.15 && rank.attack == claws[rank.ordinal()];
       }
       this.check("floor 1 is a little stronger than the castle, rank for rank", above && CitadelSpoils.FloorRank.of(0.5) == CitadelSpoils.FloorRank.SMALL && CitadelSpoils.FloorRank.of(3.0) == CitadelSpoils.FloorRank.LEADER && CitadelSpoils.FloorRank.of(12.7) == null);
       boolean climbs2 = true;
@@ -1537,7 +1537,7 @@ public final class SelfTest {
       }
       this.check("every floor is stronger than the one above it", climbs2);
       this.check("a floor creature's attack is at least 50, a real blow too, a touch stays light", plain.getAttributeValue(harm) >= 49.99 && CitadelSpoils.floorBlow(30.0F, 50.0, 50.0, true, false) == 50.0F
-         && CitadelSpoils.floorBlow(12.5F, 50.0, 50.0, true, false) == 12.5F && CitadelSpoils.floorBlow(90.0F, 50.0, 50.0, true, false) == 70.0F && CitadelSpoils.floorBlow(144.0F, 50.0, 80.0, true, false) == 88.0F && CitadelSpoils.floorBlow(50.0F, 50.0, 50.0, true, true) == 25.0F
+         && CitadelSpoils.floorBlow(12.5F, 50.0, 50.0, true, false) == 12.5F && CitadelSpoils.floorBlow(90.0F, 50.0, 50.0, true, false) == 62.0F && Math.abs(CitadelSpoils.floorBlow(144.0F, 50.0, 80.0, true, false) - 99.2F) < 0.01F && CitadelSpoils.floorBlow(50.0F, 50.0, 50.0, true, true) == 25.0F
          && Math.abs(CitadelSpoils.floorBlow(73.75F, 73.75, 73.75, true, true) - 25.0F) < 0.01F);
       this.check("a floor has its own level, or the hunter's if that is higher, and the last floors hit harder than the first", Floors.mobLevel(1, 90) == 101 && Floors.mobLevel(1, 130) == 130
          && Floors.mobLevel(20, 130) == 200 && CitadelSpoils.leastBlow(90) == 50.0 && CitadelSpoils.leastBlow(195) > 70.0);
