@@ -706,7 +706,10 @@ public final class GateE8Shapes {
          if (x > -33 && x < 32 && z > -44 && z < 33) {
             continue;
          }
-         double y = x < -31 ? 7.4 + (-31 - x) * .28 : z < 0 ? 7 + (-42 - z) * .28 : 1.6 + (z - 31) * .19, h = 27 + 12 * hash(i, 2, 51);
+         double y = x < -31 ? 7.4 + (-31 - x) * .28 : z < 0 ? 7 + (-42 - z) * .28 : 1.6 + (z - 31) * .19, h = 27 + 12 * hash(i, 2, 51), sun = Math.toDegrees(Math.atan2(-x, z - GateE8Place.MIDDLE));
+         if (Math.abs(sun - 120) < 15) {
+            h *= .34; // the sun looks in over these
+         }
          fir(s, x, y - 1, z, h, i % 3 == 0 ? FAR1 : i % 3 == 1 ? FAR2 : TURF, i);
       }
       // the open side: hills, each row paler than the last

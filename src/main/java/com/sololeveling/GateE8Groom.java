@@ -351,7 +351,7 @@ public final class GateE8Groom extends GateLord {
       this.sound(SoundEvents.NOTE_BLOCK_BASEDRUM.value(), 2.0F, 0.6F);
    }
 
-   /** Fan before the face, looking at the hunter: all three alike. */
+   /** Fan wide open, looking at the hunter: all three alike. */
    void stands(FloorMob one) {
       one.getNavigation().stop();
       ServerPlayer hunter = one.closest();

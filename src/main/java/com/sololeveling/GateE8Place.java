@@ -27,7 +27,7 @@ final class GateE8Place {
    static final double[][][] TREES = {{{-9, 16, 1.8, 30}, {10, 14, 1.8, 28}, {-15, 3, 1.9, 32}, {15, 1, 1.7, 29}, {-15, -8, 1.8, 33}, {10, 26, 1.7, 30}, {-11, 25, 1.7, 31}},
       {{-6, 15, 1.8, 30}, {18, 14, 1.8, 29}, {-4, 1, 1.7, 30}, {17, -1, 1.7, 30}, {-15, -7, 1.9, 33}, {11, 26, 1.7, 30}, {-11, 25, 1.7, 31}}};
    /** Those that are always there. */
-   static final double[][] OUT = {{-25, -2, 1.9, 35}, {-26, 10, 1.8, 33}, {-23, 20, 1.8, 32}, {22, 20, 1.6, 28}, {-18, -23, 1.9, 35}, {-25, -14, 1.8, 36}, {15, -27, 1.7, 31}, {-10, -34, 1.9, 36}, {13, -36, 1.8, 34}, {-20, -34, 1.8, 36}, {-28, -26, 1.7, 36}, {-2, -39, 1.8, 36}, {0, 34, 1.7, 30}};
+   static final double[][] OUT = {{-25, -2, 1.9, 35}, {-26, 10, 1.8, 33}, {-23, 20, 1.8, 32}, {22, 20, 1.6, 28}, {-14, -29, 1.9, 35}, {-25, -14, 1.8, 36}, {15, -27, 1.7, 31}, {-10, -34, 1.9, 36}, {13, -36, 1.8, 34}, {-21, -36, 1.8, 36}, {-28, -34, 1.7, 36}, {-2, -39, 1.8, 36}, {0, 34, 1.7, 30}};
    static final int[] BRIDGE = {0, 11};
    /** Umbrellas stuck in the ground round the floor: x, z, how high, how wide. */
    static final double[][] UMBRELLAS = {{-9.4, -4.6, 3.9, 1.7}, {11.2, -9.6, 3.5, 1.5}, {-12.0, -17.6, 3.6, 1.6}, {9.6, -22.6, 4.2, 1.8}};
@@ -45,7 +45,7 @@ final class GateE8Place {
    // ---------------------------------------------------------------- the lie of the land
 
    static boolean inside(double x, double z) {
-      double dx = Math.abs(x + 1.5) - 14.5, dz = z > 0 ? z - 21.5 : -23.0 - z;
+      double dx = Math.abs(x + 1.5) - 14.5, dz = z > 0 ? z - 22.5 : -23.0 - z;
       return dx <= 0 ? dz < 6.5 : dz <= 0 ? dx < 6.5 : Math.hypot(dx, dz) < 6.5;
    }
 
@@ -159,7 +159,7 @@ final class GateE8Place {
             double far = Math.hypot(x, z - MIDDLE), way = path(x, z, arrangement) + 0.5 * noise(x, z, 2, 7), h = Sculpt.hash(x, 4, z);
             Block on;
             if (far < FLOOR) {
-               on = far > FLOOR - 1.2 ? h > 0.6 ? Blocks.MOSSY_COBBLESTONE : h > 0.25 ? Blocks.COBBLESTONE : Blocks.ANDESITE : h > 0.93 ? Blocks.CUT_SANDSTONE : Math.floorMod(x + z, 2) == 0 ? Blocks.SMOOTH_SANDSTONE : Blocks.SANDSTONE;
+               on = far > FLOOR - 1.2 ? h > 0.6 ? Blocks.MOSSY_COBBLESTONE : h > 0.25 ? Blocks.COBBLESTONE : Blocks.ANDESITE : h > 0.95 ? Blocks.MOSSY_COBBLESTONE : Math.floorMod(x + z, 2) == 0 ? Blocks.SMOOTH_SANDSTONE : Blocks.POLISHED_DIORITE;
             } else if (way < 2.0) {
                on = h > 0.86 ? Blocks.MOSS_BLOCK : h > 0.55 ? Blocks.PACKED_MUD : h > 0.3 ? Blocks.SMOOTH_SANDSTONE : Blocks.MUD_BRICKS;
             } else {
@@ -264,7 +264,7 @@ final class GateE8Place {
                   double d = Math.sqrt(i * i + j * j * 1.9 + k * k);
                   int bx = (int)Math.round(x + to[0]) + i, by = (int)Math.round(y + to[1]) + j, bz = (int)Math.round(z + to[2]) + k;
                   if (d < to[3] + 0.4 * Sculpt.hash(bx, by, bz) && d > to[3] - 2.2) {
-                     leaves(c, bx, by, bz, Sculpt.hash(bx, by + 9, bz) > 0.42 ? Blocks.FLOWERING_AZALEA_LEAVES : Blocks.AZALEA_LEAVES);
+                     leaves(c, bx, by, bz, noise(bx + by * 0.7, bz + by * 1.3, 1.7, 31) > 0.56 ? Blocks.CHERRY_LEAVES : Sculpt.hash(bx, by + 9, bz) > 0.42 ? Blocks.FLOWERING_AZALEA_LEAVES : Blocks.AZALEA_LEAVES);
                   }
                }
             }

@@ -97,7 +97,7 @@ final class GateE8Moves {
       gait(p, "", asleep > 0 ? 0.2F : Math.max(idle, 0.3F), clock, walk * 0.8F, step);
       boolean guards = act == FloorMob.REST || act == GateE8Guest.Rainkeeper.SHOVE;
       // over her while she waits, before her when she fights
-      float down = guards ? act == FloorMob.REST ? ramp(t, 0, 6) : 1 : act == FloorMob.WAKE ? ramp(t, 12, 22) : 0, arm = mix(4, -46, down), umb = mix(-6, 100, down), side = mix(0, 26, down), spin = 0;
+      float down = guards ? 1 : act == FloorMob.WAKE ? ramp(t, 12, 22) : act == FloorMob.REEL ? 0.7F : 0, arm = mix(4, -46, down), umb = mix(-6, 100, down), side = mix(0, 26, down), spin = 0;
       float held = 0;
       if (act == GateE8Guest.Rainkeeper.SHOVE) {
          float back = hold(t, 0, 9, 11, 13), push = hold(t, 11, 14, 18, 30);
@@ -263,13 +263,13 @@ final class GateE8Moves {
             }
          }
          case GateE8Groom.THREE -> {
-            // the fan before the face, only the hat over it
+            // the fan wide open beside the hat, all three alike
             float k = ramp(t, 0, 5);
-            armX = mix(armX, -62, k);
-            armY = 34 * k;
+            armX = mix(armX, -52, k);
+            armY = 22 * k;
             armZ = mix(armZ, 0, k);
-            foreX = mix(foreX, -34, k);
-            fanX = mix(fanX, 92, k);
+            foreX = mix(foreX, -40, k);
+            fanX = mix(fanX, 86, k);
             fanZ = mix(fanZ, -4, k);
             leftX = mix(leftX, -10, k);
             p.turn("head", 7 * k, 0, 0);
@@ -282,9 +282,9 @@ final class GateE8Moves {
             armX = mix(armX, -12, k);
             armZ = mix(armZ, -26, k);
             fanX = mix(fanX, 128, k);
-            leftX = mix(leftX, -96, k);
-            leftFore = mix(leftFore, -56, k);
-            leftZ = mix(leftZ, -10, k);
+            leftX = mix(leftX, -34, k);
+            leftFore = mix(leftFore, -12, k);
+            leftZ = mix(leftZ, 16, k);
             p.turn("body", -22 * jolt + (13 + 2 * sin(t * 0.2F)) * k, 0, 7 * k).turn("head", 8 * k, 0, -8 * k);
          }
          case GateLord.TURN -> {

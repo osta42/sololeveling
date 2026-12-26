@@ -57,7 +57,7 @@ public final class GateE8 extends GatePlan {
 
    @Override
    public BoundingBox room() {
-      return new BoundingBox(-31, -14, -42, 31, 44, 31);
+      return new BoundingBox(-31, -22, -42, 31, 54, 31);
    }
 
    @Override
@@ -128,9 +128,9 @@ public final class GateE8 extends GatePlan {
    @Override
    public List<View> views() {
       double top = GateE8Place.TOP;
-      return List.of(new View("entry", 0, 0, 25, 180, -6), new View("rope", 1, 0, 19, 185, -14), new View("bridge", -4, 0, 13, 205, 2), new View("rise", 6, top, -2.6, 165, -6), new View("arena", 0, top, -4, 180, -4),
-         new View("arena-above", 1, top + 7, -1.5, 180, 24), new View("litter", -1.4, top, -19.5, 160, -4), new View("tree", 0, top, -15, 194, -16), new View("open", 6, top, -14, 270, -2), new View("sun", 4, top, -12, 118, -16), new View("look-back", 0, top, -12, 0, 0),
-         new View("brook", -12, 0, 10.5, 250, 6), new View("odd", -12, 0, 17.5, 128, 8), new View("bow", 0, top, -12, 296, -10), new View("above", 0, 30, 30, 180, 40),
+      return List.of(new View("entry", 0, 0, 25, 180, -6), new View("rope", 2.6, 0, 20, 185, -10), new View("bridge", -4, 0, 13, 205, 2), new View("rise", 6, top, -2.6, 165, -6), new View("arena", 0, top, -4, 180, -4),
+         new View("arena-above", 4.5, top + 6, -2.5, 172, 20), new View("litter", -1.4, top, -19.5, 160, -4), new View("tree", 0, top, -15, 194, -16), new View("open", 6, top, -14, 270, -2), new View("sun", 5, top, -13, 119, -16), new View("look-back", 0, top, -21.5, 0, 0),
+         new View("brook", -12, 0, 10.5, 250, 6), new View("odd", -12, 0, 17.5, 128, 8), new View("bow", 6, top, -17, 300, -12), new View("above", 0, 30, 30, 180, 40),
          new View("linkboy", 0, top, -6, 180, 4, 6, "linkboy", FloorMob.REST), new View("rainkeeper", 0, top, -6, 180, 4, 6, "rainkeeper", FloorMob.REST), new View("dowry", 0, top, -6, 180, 4, 6, "dowry", FloorMob.REST),
          new View("groom", 0, top, -5, 180, 0, 8, "groom", FloorMob.REST), new View("groom-turns", 0, top, -5, 180, 0, 13, "groom", GateE8Groom.TURNS), new View("groom-gust", 0, top, -5, 180, 0, 22, "groom", GateE8Groom.GUST),
          new View("groom-three", 0, top, -5, 180, 6, 30, "groom", GateE8Groom.THREE), new View("groom-caught", 0, top, -5, 180, 6, 30, "groom", GateE8Groom.CAUGHT));

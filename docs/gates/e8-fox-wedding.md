@@ -66,7 +66,7 @@ One phase (a red gate: two).
 | **Blue Fire** | 16 ticks, one hand up | Five flames fall out of the trees one after another on red rings where hunters stand. 0.6. Keep moving |
 | **Three Grooms** | 20 ticks, he whirls behind his fan; wet leaves | See below |
 
-**Three Grooms.** Three of him stand round the floor, all alike, fan before the face, and do not move for four seconds. Two throw the shadow of a fox. One throws a man's.
+**Three Grooms.** Three of him stand round the floor, all alike, fan wide open, and do not move for four seconds. Two throw the shadow of a fox. One throws a man's.
 - **Strike the right one:** the other two fall apart into leaves, his hat slips, and he stands caught for 4 seconds. Every blow counts half again as much.
 - **Strike a wrong one:** it bursts into leaves, and a blue flame springs up where it stood (a red ring, 16 ticks, 0.6). The choice goes on.
 - **Strike none:** all three come at the hunter with the closed fan, one after another. Each can be parried. Then the two are gone.
@@ -97,7 +97,7 @@ Then the chest rises in the middle. Nothing is explained.
 
 ## 8. The thing to find
 Stone foxes sit by the road, each with its long shadow. **One of them throws the shadow of a man.** Touch it: a blue flame lights between its paws, and there is something for you. Whoever has seen it knows what to look for later. Nobody mentions it.
-- Arrangement 0: (-17, 0, 13), west of the brook. Arrangement 1: (-12, 0, 15).
+- Arrangement 0: (-17, 0, 13), west of the brook. Arrangement 1: (-13, 0, 14.6).
 
 ## 9. The gate stone
 Five blocks tall: dark spruce and mossy cobbles, with straw. Rain drips from its ring.
@@ -123,3 +123,25 @@ Every shadow in the wood is a fox's but two: a stone one by the road and the Gro
 10. The rain stops by hanging in the air.
 11. Creatures: Linkboy, Rainkeeper, Dowry, and their names.
 12. No new sound files: the game's own, at other pitches.
+
+## 13. What was built, and where it differs
+Built 2026-12-26 on `claude/gate-e8`: `GateE8` (the gate, groups, ending), `GateE8Place` (blocks), `GateE8Shapes` (carved), `GateE8Guest` (Linkboy, Rainkeeper, Dowry), `GateE8Groom` (the Lord), `GateE8Double` (the two who are not him), `client/GateE8Art`, `client/GateE8Moves`, `assets/gatee8`.
+
+**As planned:** both arrangements, 8 creatures, all moves, the umbrella that folds, the chest that stands open, Three Grooms, the red gate's Second Cup, hunt and hold, the ending with the two shadows and the rain that hangs, the stone fox with a man's shadow, the gate stone.
+
+**Different from the plan:**
+- The wedding tree is half in cherry blossom: azalea flowers alone looked green from the floor.
+- The dancing floor is laid like a board, pale stone and pale sand, so that shadows and steps can be read on it.
+- The three Grooms hold the fan wide open beside the hat, not before the face: from in front it looked better, and nobody needs the face to choose.
+- The Skipping Fire measures its three hops by how far the hunter is (4.5 to 8 blocks in all).
+- The Dowry's three flames fall where hunters stand; they do not hop.
+- For the first three times a line says that there are three of him and to look at the ground, and that he is caught.
+- In the ending the blind goes up at 4 s, the rain hangs at 5 s, the two leave at 5 s, the sky clears from 7 s, the foxes run from 8 s. At the end drops go out a twelfth at a time.
+- The far trees in front of the sun are low, so that it looks in on the floor.
+- There is no edge to fall from: an unseen wall runs round the place.
+
+**Numbers:** 31,684 and 31,624 blocks of 60,000. 7,838 carved boxes of 24,000. The Groom: damage 1.5, speed 0.25, health at the Lord's measure for rank E (the base holds its ceiling). The Gust runs 9 blocks at 0.6 a tick. The ending lasts 260 ticks.
+
+**Checked without a game:** it compiles; both arrangements walked from the entry to the heart, the chest and every creature, also by a body of the size of the Dowry and of the Groom; stances, things and views of both arrangements, the Second Cup, the hanging rain and the clear sky with its rainbow were drawn and looked at (`docs/shots/gates/e8/`). The preview tool cannot colour grass and spruce; for the pictures their green was put in by hand. Not checked: creatures laid for two to four hunters.
+
+**Only a game can show:** whether three Grooms can be told apart in time by their shadows, also where rain and fire are in the way (they have never been seen together in one picture); whether four seconds is right; whether the Rainkeeper's shield is a nuisance or a pleasure; whether the Gust leaves time to step aside; whether the rain costs frames; the shadows' walk in the ending; the sounds; the pace of five minutes.

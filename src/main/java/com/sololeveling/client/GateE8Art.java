@@ -45,7 +45,7 @@ final class GateE8Art extends FloorArt {
       }
       sky.dome(now);
       // the sun, in the west-north-west: everything's shadow says so
-      sky.disc(120, 27, 4.6, GateSky.mix(0xFFFFFBE8, 0xFFFFE2A0, low), 40, GateSky.mix(GateSky.mix(0xB0FFE9A8, 0xC0FFB860, low), 0x60FFF6D8, after));
+      sky.disc(116.5, 27, 4.6, GateSky.mix(0xFFFFFBE8, 0xFFFFE2A0, low), 40, GateSky.mix(GateSky.mix(0xB0FFE9A8, 0xC0FFB860, low), 0x60FFF6D8, after));
       sky.bank(-14, 8, 5, GateSky.mix(GateSky.mix(0x90FFF0C4, 0xA0E8A868, low), 0x60FFFFFF, after), 0.12, 4);
       sky.bank(-14, 4.5, 3, GateSky.mix(GateSky.mix(0xC0E8DCA4, 0xC0C89860, low), 0xB0BCD8C8, after), 0.05, 9);
       if (after > 0.01F) {
@@ -85,7 +85,7 @@ final class GateE8Art extends FloorArt {
    @Override
    void pose(FloorMob mob, String shape, DeepArt.Pose p, PoseStack stack, float partial, float age, int act, float t, float walk, float step, float dying) {
       float clock = age + mob.getId() * 17;
-      p.turn("shadow", 0, AWAY + Mth.rotLerp(partial, mob.yBodyRotO, mob.yBodyRot), 0);
+      p.turn("shadow", 0, AWAY + (mob.tickCount == 0 ? mob.yBodyRot : Mth.rotLerp(partial, mob.yBodyRotO, mob.yBodyRot)), 0);
       if (mob instanceof GateE8Guest.Linkboy) {
          GateE8Moves.linkboy(p, act, t, clock, walk, step, dying);
       } else if (mob instanceof GateE8Guest.Rainkeeper) {
