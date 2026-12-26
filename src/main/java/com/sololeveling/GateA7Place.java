@@ -40,7 +40,7 @@ final class GateA7Place {
    /** The boats, moored nose to tail under the side way: x, z, and how they are turned. */
    private static final double[][][] BOATS = {{{52, -8, .1}, {53, -21, 0}, {49, -34, -.35}, {42, -46, -.75}}, {{29, 55, .9}, {39, 44, .75}, {48, 30, .3}, {52, 15, .15}}};
    /** The Last Boards: rows from the ship in slot 3 up to the Longreach's stern. */
-   static final int ROWS = 18, FIRST_ROW = -53;
+   static final int ROWS = 17, FIRST_ROW = -53;
 
    private final FloorCanvas c;
    private final int arrangement;

@@ -97,7 +97,7 @@ public final class GateA7 extends GatePlan {
       // the way to the Lord is open as long as nobody has shut it
       for (int row = 0; row < GateA7Place.ROWS; row++) {
          for (GateA7Place.Row block : GateA7Place.row(row)) {
-            canvas.exact(block.at().getX(), block.at().getY(), block.at().getZ(), block.state());
+            canvas.set(block.at().getX(), block.at().getY(), block.at().getZ(), block.state());
          }
       }
    }
@@ -140,7 +140,7 @@ public final class GateA7 extends GatePlan {
          player.setHealth(Math.min(player.getMaxHealth(), before));
       }
       gate.level.sendParticles(ParticleTypes.GLOW, player.getX(), player.getY() + 1, player.getZ(), 26, .6, .9, .6, .05);
-      gate.level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.DOLPHIN_BLOW_HOLE, SoundSource.NEUTRAL, 1.4F, .5F);
+      gate.level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PUFFER_FISH_BLOW_OUT, SoundSource.NEUTRAL, 1.4F, .5F);
    }
 
    private static boolean kept(GateStage stage, GateA7Whales whales, double x, double z) {
@@ -388,7 +388,8 @@ public final class GateA7 extends GatePlan {
          run.guestAt = guest.position();
          return;
       }
-      this.put(stage, SIDE, stage.arrangement == 0 ? figurehead.get() : cooper.get(), 0, 0, 10);
+      EntityType<? extends GateA7Creature> own = stage.arrangement == 0 ? figurehead.get() : cooper.get();
+      this.put(stage, SIDE, own, 0, 0, 10);
    }
 
    private static final int FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
@@ -474,7 +475,8 @@ public final class GateA7 extends GatePlan {
    static void over(GateStage stage) {
       for (int k = 0; k < 3; k++) {
          double x = k == 2 ? 0 : k == 0 ? -12 : 12, z = k == 2 ? 22 : 9;
-         GateA7Creature one = stage.add(OVER, k == 2 ? lampwing.get() : slicker.get(), x, 0, z, k == 0 ? -90 : 90);
+         EntityType<? extends GateA7Creature> type = k == 2 ? lampwing.get() : slicker.get();
+         GateA7Creature one = stage.add(OVER, type, x, 0, z, k == 0 ? -90 : 90);
          if (one != null) {
             one.sensing(0);
             GateStage.worthless(one);
@@ -655,7 +657,7 @@ public final class GateA7 extends GatePlan {
          // three breaths, close by
          for (int w = 0; w < 4; w++) {
             Vec3 at = whales.place(stage, w);
-            stage.level.playSound(null, at.x, at.y, at.z, SoundEvents.DOLPHIN_BLOW_HOLE, SoundSource.NEUTRAL, 2.4F, .5F);
+            stage.level.playSound(null, at.x, at.y, at.z, SoundEvents.PUFFER_FISH_BLOW_OUT, SoundSource.NEUTRAL, 2.4F, .5F);
             stage.level.sendParticles(ParticleTypes.CLOUD, at.x, at.y + 5, at.z, 16, 1, 1.6, 1, .03);
          }
       }

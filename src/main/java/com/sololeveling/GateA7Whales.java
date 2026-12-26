@@ -208,7 +208,7 @@ final class GateA7Whales {
                this.brow = stage.prop("brow", side(stage, at[0]), at[1], at[2], 0, 0, 2.6F, 2.6F, (prop, hunter) -> this.touch(stage, whale, hunter));
                stage.sound(SoundEvents.CONDUIT_ACTIVATE, side(stage, at[0]), 1, at[2], 2.4F, .7F);
             } else if (t > GateA7Paths.COMES && t % 60 == 10) {
-               stage.sound(SoundEvents.DOLPHIN_BLOW_HOLE, side(stage, GateA7Paths.brow(this.spot[this.visitor])[0]), 1, GateA7Paths.brow(this.spot[this.visitor])[2], 1.6F, .5F);
+               stage.sound(SoundEvents.PUFFER_FISH_BLOW_OUT, side(stage, GateA7Paths.brow(this.spot[this.visitor])[0]), 1, GateA7Paths.brow(this.spot[this.visitor])[2], 1.6F, .5F);
             }
             if (t > GateA7Paths.COMES + GateA7Paths.WAITS) {
                this.gone();
