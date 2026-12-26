@@ -95,6 +95,17 @@ neoForge {
             systemProperty 'sololeveling.questshots', 'true'
             jvmArgument '-Xmx4G'
         }
+        // The 48 gates in pictures (both arrangements) and fought through: run/gateworlds-b1/screenshots/gate-*.png
+        //   gradle --offline runGateWorldsClient -Ponly=b1      (b1-views, b1-purge, b1-hunt, b1-hold, b1-red: a part)
+        gateWorldsClient {
+            client()
+            gameDirectory = project.file('run/gateworlds' + (project.hasProperty('only') ? '-' + project.property('only').toString().split(',')[0] : ''))
+            systemProperty 'sololeveling.gateworlds', 'true'
+            systemProperty 'sololeveling.samplefloor', project.hasProperty('sample').toString()
+            systemProperty 'sololeveling.gateworlds.only', (project.findProperty('only') ?: '').toString()
+            loadedMods = [mods.solo_leveling]
+            jvmArgument '-Xmx4G'
+        }
         gateShotsClient {
             client()
             gameDirectory = project.file('run/gates')

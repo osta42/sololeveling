@@ -1,0 +1,194 @@
+package com.sololeveling.client;
+
+import com.mojang.logging.LogUtils;
+import com.sololeveling.FloorPlan;
+import com.sololeveling.GatePlan;
+import com.sololeveling.GateRoll;
+import com.sololeveling.GateTrial;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.function.Consumer;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.Screenshot;
+import net.minecraft.client.gui.screens.LevelLoadingScreen;
+import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.Difficulty;
+import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.LevelSettings;
+import net.minecraft.world.level.WorldDataConfiguration;
+import net.minecraft.world.level.levelgen.WorldOptions;
+import net.minecraft.world.level.levelgen.presets.WorldPresets;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import org.slf4j.Logger;
+
+/**
+ * The 48 gates in pictures and fought to the end: gradle --offline runGateWorldsClient -Ponly=b1. All of a gate, or
+ * b1-views, b1-purge, b1-hunt, b1-hold, b1-red for a part; several with commas. Saves
+ * run/gateworlds-b1/screenshots/gate-*.png, writes a RESULT line for each fight, and quits.
+ */
+public final class GateWorldShots {
+   private static final Logger LOG = LogUtils.getLogger();
+   private static final List<String> ONLY = Arrays.asList(System.getProperty("sololeveling.gateworlds.only", "").split(","));
+   private static final int SETTLE = 160, OPENING = 20 * 120;
+
+   private enum Kind { DO, OPEN, VIEW, FIGHT }
+
+   private record Step(Kind kind, String name, int after, Consumer<ServerPlayer> act) {
+   }
+
+   private final List<Step> steps = new ArrayList<>();
+   private boolean started, done;
+   private int title, ticks, i, t, last, low;
+   private volatile boolean in, over, ending;
+
+   public GateWorldShots() {
+      for (GatePlan plan : GatePlan.gates()) {
+         List<GateRoll.Clear> clears = GateRoll.clears(plan.rank);
+         for (int a = 0; a < 2; a++) {
+            if (this.asked(plan, "views")) {
+               this.open(plan, "views-" + a, GateRoll.Clear.PURGE, a, false);
+               for (FloorPlan.View view : plan.views()) {
+                  // the creatures look the same in both arrangements: once is enough
+                  if (a == 0 || view.act() < 0) {
+                     this.steps.add(new Step(Kind.VIEW, plan.id + "-" + a + "-" + view.name(), view.after(), player -> GateTrial.view(player, plan, view)));
+                  }
+               }
+            }
+         }
+         this.fight(plan, "purge", clears, GateRoll.Clear.PURGE, 0, false);
+         this.fight(plan, "hunt", clears, GateRoll.Clear.HUNT, 1, false);
+         this.fight(plan, "hold", clears, GateRoll.Clear.HOLD, 0, false);
+         this.fight(plan, "red", clears, GateRoll.Clear.PURGE, 1, true);
+      }
+      this.steps.add(new Step(Kind.DO, "leave", 40, GateTrial::leave));
+   }
+
+   private boolean asked(GatePlan plan, String part) {
+      return ONLY.contains(plan.id) || ONLY.contains(plan.id + "-" + part);
+   }
+
+   private void open(GatePlan plan, String name, GateRoll.Clear clear, int arrangement, boolean red) {
+      this.steps.add(new Step(Kind.DO, "leave", 40, GateTrial::leave));
+      this.steps.add(new Step(Kind.OPEN, plan.id + "-" + name, SETTLE, player -> GateTrial.open(player, plan, clear, GateRoll.Twist.NONE, arrangement, red)));
+   }
+
+   private void fight(GatePlan plan, String name, List<GateRoll.Clear> clears, GateRoll.Clear clear, int arrangement, boolean red) {
+      if (clears.contains(clear) && this.asked(plan, name)) {
+         this.open(plan, name, clear, arrangement, red);
+         this.steps.add(new Step(Kind.FIGHT, plan.id + "-" + name, 0, GateTrial::fight));
+      }
+   }
+
+   @SubscribeEvent
+   public void onTick(ClientTickEvent.Post event) {
+      Minecraft mc = Minecraft.getInstance();
+      if (!this.started) {
+         if (mc.getOverlay() == null && mc.level == null && ++this.title == 60) {
+            this.started = true;
+            mc.options.pauseOnLostFocus = false;
+            mc.getWindow().setWindowed(1600, 900);
+            LevelSettings settings = new LevelSettings("sl-gateworlds", GameType.CREATIVE, false, Difficulty.NORMAL, true, new GameRules(), WorldDataConfiguration.DEFAULT);
+            mc.createWorldOpenFlows().createFreshLevel("sl-gateworlds-" + System.currentTimeMillis(), settings, new WorldOptions(1L, false, false),
+               registries -> registries.lookupOrThrow(Registries.WORLD_PRESET).getOrThrow(WorldPresets.FLAT).value().createWorldDimensions(), new TitleScreen());
+         }
+         return;
+      }
+      if (this.done || mc.level == null || mc.player == null || mc.getSingleplayerServer() == null || mc.screen instanceof LevelLoadingScreen) {
+         return;
+      }
+      if (++this.ticks < 100) {
+         mc.options.renderDistance().set(16);
+         return;
+      }
+      if (this.i >= this.steps.size()) {
+         this.done = true;
+         LOG.info(GateTrial.P + "done");
+         mc.stop();
+         return;
+      }
+      Step step = this.steps.get(this.i);
+      if (this.t++ == 0) {
+         mc.setScreen(null);
+         mc.options.hideGui = step.kind != Kind.FIGHT;
+         this.in = this.over = this.ending = false;
+         this.last = 0;
+         this.low = Integer.MAX_VALUE;
+         this.server(mc, step.act);
+         return;
+      }
+      switch (step.kind) {
+         case DO -> {
+            if (this.t > step.after) {
+               this.next();
+            }
+         }
+         case OPEN -> {
+            if (this.last == 0) {
+               this.server(mc, player -> this.in = GateTrial.in(player));
+               if (this.in) {
+                  this.last = this.t;
+                  LOG.info(GateTrial.P + "{} stands after {} ticks", step.name, this.t);
+               } else if (this.t > OPENING) {
+                  LOG.error(GateTrial.P + "{} did not open", step.name);
+                  this.next();
+               }
+            } else if (this.t > this.last + step.after) {
+               mc.setScreen(null);
+               this.shoot(mc, step.name + "-in");
+               this.next();
+            }
+         }
+         case VIEW -> {
+            if (this.t > step.after) {
+               this.shoot(mc, step.name);
+               this.next();
+            }
+         }
+         case FIGHT -> {
+            this.low = this.t > 60 ? Math.min(this.low, mc.getFps()) : this.low;
+            this.server(mc, player -> {
+               if (!this.over && GateTrial.step(player)) {
+                  this.over = true;
+               }
+               this.ending = GateTrial.ending(player);
+            });
+            // the ending is what the gate is for: a picture every second and a half of it
+            if (this.t % (this.ending ? 30 : 240) == 0) {
+               this.shoot(mc, step.name + (this.ending ? "-ending-" : "-") + this.t);
+            }
+            if (this.over) {
+               LOG.info(GateTrial.P + "{} lowest {} fps", step.name, this.low);
+               this.next();
+            }
+         }
+      }
+   }
+
+   private void server(Minecraft mc, Consumer<ServerPlayer> act) {
+      var server = mc.getSingleplayerServer();
+      server.execute(() -> {
+         try {
+            act.accept(server.getPlayerList().getPlayers().getFirst());
+         } catch (RuntimeException e) {
+            LOG.error(GateTrial.P + "failed at step " + this.i, e);
+            this.over = true;
+         }
+      });
+   }
+
+   private void next() {
+      this.i++;
+      this.t = 0;
+   }
+
+   private void shoot(Minecraft mc, String name) {
+      LOG.info(GateTrial.P + "{} at {} fps", name, mc.getFps());
+      Screenshot.grab(mc.gameDirectory, "gate-" + name + ".png", mc.getMainRenderTarget(), msg -> {
+      });
+   }
+}

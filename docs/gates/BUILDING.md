@@ -87,6 +87,9 @@ The kick at hunters behind a creature, and bursts set with `mark`, now use `thro
 - `/system gateplace <player> b1 [clear twist arrangement red]` puts its stone before you. Clear 0 purge, 1 hunt, 2 hold; twist 0 none to 5.
 - No game, no self-test and no picture run without the lead's word (`docs/TEST-QUEUE.md`).
 
+## Pictures and fights in a game
+Only once the owner allows a run. `gradle --offline runGateWorldsClient -Ponly=b1` opens a real gate, takes every one of its `views()` in both arrangements, then fights it through by itself: purge (arrangement 0), hunt (1), hold (0) and a red purge (1), each with pictures of the fight and of the ending every second and a half. Parts: `b1-views`, `b1-purge`, `b1-hunt`, `b1-hold`, `b1-red`. The hunter cannot fall, so it shows that a gate can be won and what every attack looks like, not how hard it is. Pictures are in `run/gateworlds-b1/screenshots/`; in the log, look for `gateworlds` lines: `RESULT WON`, `left for now` (no blow counts on that creature), `lowest N fps`. Pack guests are not in this game, so their stand-ins fight.
+
 ## How it is saved
 `GateRoll.Roll.pack()`: bits 0 to 10 as before, bits 11 to 16 the gate's number (e1 = 1 to s8 = 48, 0 = one of the four old environments), bit 17 the arrangement. Gates found before this version read as 0 and stay what they were. A saved gate whose class is missing falls back to its old environment. **Never change a gate's id.**
 
