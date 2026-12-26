@@ -339,3 +339,31 @@ Four kinds: wood that has taken the shape of worship. Bark brown outside, hollow
 
 **Checked without the game:** it compiles; every creature's place is free, on solid ground, and joined to the nave, the altar, the crossing and the lift for a body of its size; all ten drops land on open floor; most poses, all attacks and every death were looked at in an offline picture.
 **Not checked:** see "To check in the batch" in section 10; also the speed, shaders, sounds, the feel of each warning, how hard the fight is, whether the Graft lies down exactly where the thing on the table appears, and a party.
+
+## 13. Mob overhaul (2026-12-25)
+Compiled only: not tried in the game, no pictures taken. Every choice is Claude's default, for the owner to change. Numbers are ticks (20 a second) and shares of the creature's usual blow.
+
+**All four.** Between attacks they no longer stand still or walk straight in: they go sideways round their hunter with their face to them, back off if too near, and never step off a ledge or into a wall. Every old push now uses the shared throw-back.
+
+| Creature | New | Warning | What it does | Answer |
+|---|---|---|---|---|
+| Kneeler | **Lift** | 15, sinks over its hands, gold ring and flash | 1.1 in front, 3.2 far, and throws you about 3 blocks up | Parry, or step to its side |
+| Kneeler | **Slide** | 15, rocks back, gold lane | Up to 7 blocks on its knees; a shove of 0.6, and then the Lift if you are still in reach | Parry stops it; or leave the lane |
+| Censer | **Full circle** | 22, two gold rings show the inner and the outer edge of its way | Once round, 0.8; a ring 2.6 to 4.2 out, two blocks wide | Stand in the middle or well outside; a parry winds it up in its cord |
+| Censer | **Coals** | 14 each, orange ring | 4 fall on each Swing and each circle: 0.3, then 3 s of fire that gives Burn | Do not follow its way |
+| Verger | **Pew** | 27 and the flight (12 to 22), orange ring | Pulls a pew out of the floor and throws it at whoever stands back 6.5 to 18 away: 1.4 in 2.5 blocks, 1.1 on the way | Leave the ring; parry it if you stand in its way |
+| Verger | **Pace** | - | Once the Rail is planted it walks round outside it with long steps, and meets whoever comes out with the Rod | Come out on the side it has left |
+| Graft | **Grasp**, red arm | 20, claw drawn back, gold lane | 0.6 and Bleed, 4.8 far, and holds you 1.4 s; the **black arm** takes you over and throws you 10 blocks, at a friend if one is that way: 0.9, and 0.8 if you hit somebody | Parry before it closes; a friend's hit frees you |
+| Graft | **Vault**, pale arm | 20 and 16 in the air, orange ring | Over its planted arm onto whoever stands back 6.5 to 14 away: 1.3 in 2.9 blocks | Leave the ring, then strike: it needs 18 to stand up |
+
+**Choices**
+1. **The pew is not one of the nave's.** Those stay where they are; it pulls a new one out of the roots. It is carved, not a block, and its flight is worked out beforehand, so what is seen and what is struck are the same. A post in the way breaks it.
+2. **Who does what follows from the arms.** Without the pale arm there is no Vault. Without the black arm the red one throws by itself, 6 blocks and weaker. Without the red arm there is no Grasp. The order pale, black, red stays; the red arm grasps who is near and goes under the floor for who is not.
+3. **Kneelers take turns:** two strike at a time, the others go round. They still wait for a Verger.
+4. **The Rail goes on without the Verger,** once it is up. Staggering it before that stops the Rail. Its ring is a third wider now, 4.7 out, and closes as an area: full in the inner half, 0.6 to the edge, a splash outside.
+5. **The Verger answers from behind** like the other heavies, though it is slender.
+6. **The Censer's circle needs free floor** all the way round and somewhere to hang from. In the aisles and below it only swings and smokes. A Swing now ends at a ledge.
+7. Wider to match: the Censer's smoke (3.3), the Bow's lane and all root spikes. The green rain is the room's, not a creature's, and stays as it was.
+8. If a Verger dies while its pew is in the air, the pew lands and hurts nobody. Coals of a dead Censer glow on for a moment and hurt nobody.
+
+**To look at first when playing:** whether the pew sits well in its hand and clears its head; whether the held hunter hangs at the red claw; the Slide between pews; how high the Lift throws; whether the Graft's Vault comes down where its ring is.

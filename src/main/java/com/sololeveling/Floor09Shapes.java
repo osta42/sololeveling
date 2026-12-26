@@ -10,7 +10,7 @@ final class Floor09Shapes {
       GALL = Sculpt.mat(Sculpt.ROCK, 0, .2, 0xa9702f, 0x945f26, 0xba8240, 0x855220), LEAF = Sculpt.mat(Sculpt.CLOTH, 0, .1, 0xa8431f, 0xbe5a2c, 0x86301a, 0xc9743a), GREY = Sculpt.mat(Sculpt.CLOTH, 0, .05, 0x77736e, 0x6a6662, 0x85817b),
       SAP = Sculpt.mat(Sculpt.GLOW, 1.5, 0, 0x40d08c), SAPLOW = Sculpt.mat(Sculpt.GLOW, .3, 0, 0x2a8a5e), SAPEYE = Sculpt.mat(Sculpt.GLOW, 4, 0, 0x9affcf), SAPPOOL = Sculpt.mat(Sculpt.GLOW, .7, 0, 0x2f9c69),
       WAX = Sculpt.mat(Sculpt.CLOTH, .1, .2, 0xd8cdb0, 0xc9bd9e, 0xe5dcc3), FLAME = Sculpt.mat(Sculpt.GLOW, 6, 0, 0xffc060), FLAMEIN = Sculpt.mat(Sculpt.GLOW, 6, 0, 0xfff0c0), BLUE = Sculpt.mat(Sculpt.GLOW, 4, 0, 0x5a78ff),
-      HOLLOW = Sculpt.mat(Sculpt.CLOTH, 0, 0, 0x0b0a08, 0x0e0c0a), WHITE = Sculpt.mat(Sculpt.GLOW, 8, 0, 0xf4f8ff), WARN = Sculpt.mat(Sculpt.GLOW, 4, 0, 0xffb040);
+      HOLLOW = Sculpt.mat(Sculpt.CLOTH, 0, 0, 0x0b0a08, 0x0e0c0a), WHITE = Sculpt.mat(Sculpt.GLOW, 8, 0, 0xf4f8ff), WARN = Sculpt.mat(Sculpt.GLOW, 4, 0, 0xffb040), EMBER = Sculpt.mat(Sculpt.GLOW, 4, 0, 0xff6a20);
 
    private Floor09Shapes() {
    }
@@ -28,6 +28,11 @@ final class Floor09Shapes {
          case "splash" -> pool(s, 24, 5);
          case "fence" -> fence(s);
          case "spike" -> spike(s);
+         case "coal" -> coal(s);
+         case "pew" -> {
+            s.bone("all", "root", v(0, 0, 0));
+            pew(s, "a", "b", "all", 0, 0, 0);
+         }
          case "altar" -> Floor09Hall.altar(s);
          case "glow" -> Floor09Hall.glow(s);
          case "hall" -> Floor09Hall.hall(s);
@@ -274,6 +279,9 @@ final class Floor09Shapes {
       for (int i = 0; i < 4; i++) {
          s.shard(v(-12.6 + i * .9, 30, 5 + i * .4), v(-13 + i * 1.3, 23.6 - (i % 2), 7.2 + i * .5), 1.3, PEEL);
       }
+      // the pew it pulls out of the floor: "grip" keeps it level, whatever the arm does
+      s.bone("grip", "armL", v(-12, 25, 7));
+      pew(s, "pew", "pew", "grip", -12, 23, 9);
       s.bone("armR", "chest", v(9.4, 44.4, 0));
       root(s, 4.6, 3.8, BARK, v(9.2, 44.6, 0), v(12.8, 38.4, .6), v(13, 33, 3.6));
       s.bone("foreR", "armR", v(13, 33, 3.6));
@@ -517,6 +525,50 @@ final class Floor09Shapes {
          root(s, 5.6, 1.4, i % 3 == 0 ? PEEL : BARK, v(c * 57, -3, q * 57), v(c * 60, l * .4, q * 60), v(c * 55, l * .8, q * 55), v(c * 46, l * 1.1, q * 46));
          root(s, 2.4, .6, ROOT, v(c * 58, 4, q * 58), v(c * 60 - q * 7, l * .45, q * 60 + c * 7), v(c * 57 - q * 13, l * .6, q * 57 + c * 13));
          s.shard(v(c * 55, 0, q * 55), v(c * 47, 13, q * 47), 3, FOLD);
+      }
+   }
+
+   /** A short pew, as the nave's are: seat, rails and curled ends all of one root. In two halves, since it breaks. */
+   private static void pew(SculptProps s, String left, String right, String parent, double x, double y, double z) {
+      for (int half = 0; half < 2; half++) {
+         int q = half == 0 ? -1 : 1;
+         s.bone(half == 0 ? left : right, parent, half == 1 && left.equals(right) ? null : v(x, y, z));
+         for (int i = 0; i < 2; i++) {
+            double a = x + q * i * 12.4, b = x + q * (i * 12.4 + 13), j = 1.2 * (h(i, half + 95) - .5);
+            s.bar(v(a, y + j, z - 1), v(b, y, z - 1), v(0, 0, 1), 14, 2.4, i % 2 == 0 ? BARK : PEEL);
+            s.limb(v(a, y - .6, z - 8.2), v(b, y - .6 + j, z - 8.2), 3.6, PEEL);
+            s.limb(v(a, y + 13.4 + j, z + 7.4), v(b, y + 13, z + 7.4), 4, i % 2 == 0 ? PEEL : BARK);
+            s.limb(v(a, y + 7, z + 6.8), v(b, y + 7.4 + j, z + 6.8), 2.6, BARK);
+            root(s, 3.6, 2, ROOT, v(a + q * 6, y - 7, z + 5.4), v(a + q * 8, y + 2, z + 6), v(a + q * 11, y + 13, z + 7.4));
+            root(s, 4, 2.4, FOLD, v(a + q * 7, y, z - 5), v(a + q * 6, y - 4, z - 7), v(a + q * 8, y - 8, z - 8.6));
+            // torn out: what held it still hangs from it
+            root(s, 1.8, .4, ROOT, v(a + q * 4, y - 2, z), v(a + q * (6 + 3 * h(i, half + 97)), y - 8, z + 2), v(a + q * (3 + 5 * h(i, half + 98)), y - 12, z - 1));
+         }
+         double[][] c = new double[7][];
+         for (int k = 0; k < 7; k++) {
+            double a = -1.9 + k * .86, r = 11.6 - k * 1.3;
+            c[k] = v(x + q * (25.6 + .3 * k), y + 7.6 - Math.cos(a) * r, z - .4 + Math.sin(a) * r);
+         }
+         root(s, 5.6, 2.4, PEEL, c);
+         // the break shows pale
+         s.shard(v(x, y + 1, z - 4), v(x - q * 4, y + 2, z - 2), 3, RINGS);
+         s.shard(v(x, y, z + 2), v(x - q * 3, y + .6, z + 4), 2.6, RINGS);
+      }
+   }
+
+   /** Embers out of a Censer: a few dark lumps with fire in their cracks. */
+   private static void coal(SculptProps s) {
+      s.bone("coal", "root", v(0, 0, 0));
+      for (int i = 0; i < 6; i++) {
+         double a = i * 2.4, l = i == 0 ? 0 : 3 + 6.4 * h(i, 101), x = Math.cos(a) * l, z = Math.sin(a) * l, w = 2.2 + 1.8 * h(i, 102);
+         s.disc(v(x, w * .5, z), v(.3 * (h(i, 103) - .5), 1, .3 * (h(i, 104) - .5)), w, w * .9, 5, EMBER);
+         s.shard(v(x - w * .8, w * .3, z - w * .4), v(x + w * .7, w * 1.25, z + w * .5), w * 1.1, HOLLOW);
+         s.shard(v(x + w * .6, w * .2, z - w * .8), v(x - w * .3, w * 1.1, z + w * .9), w * .7, FOLD);
+         if (i % 2 == 0) {
+            s.bone("lick" + i / 2, "coal", v(x, w, z));
+            flame(s, x, w, z, 1.9 + h(i, 105), FLAME);
+            s.bone("coal", "root", null);
+         }
       }
    }
 

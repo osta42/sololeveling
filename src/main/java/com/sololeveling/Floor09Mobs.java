@@ -1,6 +1,9 @@
 package com.sololeveling;
 
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.Iterator;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
@@ -15,6 +18,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
@@ -26,7 +30,7 @@ public final class Floor09Mobs {
    static DeferredHolder<EntityType<?>, EntityType<Censer>> censer;
    static DeferredHolder<EntityType<?>, EntityType<Verger>> verger;
    static DeferredHolder<EntityType<?>, EntityType<Graft>> graft;
-   static final int GOLD = 0xFFC850, ORANGE = 0xFF8A30, SAP = 0x40D08C;
+   static final int GOLD = 0xFFC850, ORANGE = 0xFF8A30, SAP = 0x40D08C, EMBER = 0xFF6A20;
    /** Pictures only: the creature steps aside and lets the room play. */
    static final int SHOW_MOMENT = 90, SHOW_END = 91;
 
@@ -54,6 +58,8 @@ public final class Floor09Mobs {
       private boolean drinking, full;
       private int seeking, stuck;
       private Vec3 stood = Vec3.ZERO;
+      /** Which way round a hunter it goes: 1 is to its own left. */
+      protected int side = this.random.nextBoolean() ? 1 : -1;
 
       protected Root(EntityType<? extends Root> type, Level level) {
          super(type, level);
@@ -238,6 +244,78 @@ public final class Floor09Mobs {
          this.sound(SoundEvents.MANGROVE_ROOTS_BREAK, 1.2F, .7F);
       }
 
+      // ------------------------------------------------------------- where it goes
+
+      /** Whether its body fits there, over nothing higher than {@code step}, with ground close beneath. */
+      protected final boolean footing(double x, double y, double z, double step) {
+         AABB box = this.getDimensions(this.getPose()).makeBoundingBox(x, y, z).deflate(.08, 0, .08);
+         return this.level().noCollision(this, box.move(0, step, 0)) && !this.level().noCollision(this, new AABB(box.minX, y - 1.2, box.minZ, box.maxX, y + step, box.maxZ));
+      }
+
+      /** The floor under a point, no more than four blocks down; else the point's own height. */
+      protected final double ground(double x, double y, double z) {
+         HitResult hit = this.level().clip(new ClipContext(new Vec3(x, y + .6, z), new Vec3(x, y - 4, z), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
+         return hit.getType() == HitResult.Type.MISS ? y : hit.getLocation().y;
+      }
+
+      /** One tick of going sideways round a hunter with its face to them, about this far off. It never steps off a ledge or into a wall. */
+      protected final void around(ServerPlayer hunter, double keep, double speed, float turns) {
+         double far = flat(this.getX(), this.getZ(), hunter);
+         if (far > keep + 4 || Math.abs(hunter.getY() - this.getY()) > 2.5 || !this.hasLineOfSight(hunter)) {
+            this.stalk(hunter, keep, 1.0);
+            return;
+         }
+         this.getNavigation().stop();
+         this.face(hunter.getX(), hunter.getZ(), turns);
+         if ((this.tickCount + this.getId() * 37) % 110 == 0) {
+            this.side = -this.side;
+         }
+         this.sidle(far > keep + .8 ? .6F : far < keep - .8 ? -.7F : 0, .85F, speed);
+      }
+
+      /** Steps sideways (and on or back) without turning; 1 is its walking speed. */
+      protected final void sidle(float on, float sideways, double speed) {
+         Vec3 to = this.ahead(1).subtract(this.position());
+         double reach = this.getBbWidth() * .5 + .5;
+         if (!this.footing(this.getX() + to.z * this.side * reach, this.getY(), this.getZ() - to.x * this.side * reach, .6)) {
+            this.side = -this.side;
+            if (!this.footing(this.getX() + to.z * this.side * reach, this.getY(), this.getZ() - to.x * this.side * reach, .6)) {
+               sideways = 0;
+            }
+         }
+         if (on != 0 && !this.footing(this.getX() + to.x * Math.signum(on) * reach, this.getY(), this.getZ() + to.z * Math.signum(on) * reach, .6)) {
+            on = 0;
+         }
+         // the game walks sideways at a quarter of its pace: made up for here
+         double pace = this.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED);
+         float push = (float)(4 * pace * speed);
+         if (on == 0 && sideways == 0) {
+            return;
+         }
+         if (push <= 1) {
+            this.getMoveControl().strafe(on * push, sideways * this.side * push);
+         } else {
+            // quicker than the game lets anything sidestep
+            double x = to.x * on + to.z * this.side * sideways, z = to.z * on - to.x * this.side * sideways, v = pace * pace * 2.16 * speed / Math.hypot(x, z);
+            this.setDeltaMovement(x * v, this.getDeltaMovement().y, z * v);
+            this.hasImpulse = true;
+         }
+      }
+
+      /** The hunter who stands back the farthest between these distances, in sight, or null. */
+      protected final ServerPlayer back(double near, double far) {
+         ServerPlayer best = null;
+         double most = near;
+         for (ServerPlayer player : this.hunters(far + 4)) {
+            double d = flat(this.getX(), this.getZ(), player);
+            if (d >= most && d <= far && Math.abs(player.getY() - this.getY()) < 5 && this.hasLineOfSight(player)) {
+               best = player;
+               most = d;
+            }
+         }
+         return best;
+      }
+
       // ------------------------------------------------------------- blows
 
       /** The gold flash that says: now. */
@@ -267,16 +345,17 @@ public final class Floor09Mobs {
          int hit = 0;
          for (ServerPlayer player : this.hunters(length + 4)) {
             double x = player.getX() - this.getX(), z = player.getZ() - this.getZ(), d = x * on.x + z * on.z, q = Math.abs(-x * on.z + z * on.x);
-            if (d >= from && d <= length + .4 && q <= wide / 2 + .4 && Math.abs(player.getY() - this.getY()) < 4 && this.blow(player, power, .5)) {
+            if (d >= from && d <= length + .4 && q <= wide / 2 + .4 && Math.abs(player.getY() - this.getY()) < 4 && this.blow(player, power, 1)) {
                hit++;
             }
          }
          return hit;
       }
 
+      /** A blow of its own body. {@code push} is a share of how far its kind throws a hunter. */
       protected final boolean blow(ServerPlayer player, float power, double push) {
-         if (player.hurt(this.damageSources().mobAttack(this), this.power(power))) {
-            player.knockback(push, this.getX() - player.getX(), this.getZ() - player.getZ());
+         if (Fight.hurt(player, this.damageSources().mobAttack(this), this.power(power))) {
+            Fight.throwBack(player, this.getX(), this.getZ(), Fight.blocks(this) * push, .35);
             return true;
          }
          return false;
@@ -293,8 +372,10 @@ public final class Floor09Mobs {
    // ---------------------------------------------------------------- the Kneeler
 
    public static final class Kneeler extends Root {
-      public static final int HANDS = FIRST, BOW = FIRST + 1;
-      private int bows = 60;
+      public static final int HANDS = FIRST, BOW = FIRST + 1, LIFT = FIRST + 2, SLIDE = FIRST + 3;
+      private int bows = 60, slides = 20, lifts;
+      private Vec3 way = Vec3.ZERO;
+      private boolean met;
 
       public Kneeler(EntityType<? extends Kneeler> type, Level level) {
          super(type, level);
@@ -324,6 +405,8 @@ public final class Floor09Mobs {
       protected void always(ServerLevel level) {
          super.always(level);
          this.bows = Math.max(0, this.bows - 1);
+         this.slides = Math.max(0, this.slides - 1);
+         this.lifts = Math.max(0, this.lifts - 1);
          if (this.act() == WAKE && this.age % 8 == 0) {
             this.dirt(level, 5);
             this.sound(SoundEvents.WOOD_STEP, .8F, .5F);
@@ -346,15 +429,125 @@ public final class Floor09Mobs {
 
       @Override
       protected void brawl(ServerLevel level, ServerPlayer hunter, double distance) {
-         this.stalk(hunter, this.waits() ? 4.6 : 2.1, 1.0);
-         if (this.gap > 0 || Math.abs(hunter.getY() - this.getY()) > 2.5) {
+         boolean waits = this.waits() || this.crowded();
+         if (this.gap > 0 || waits) {
+            // it has had its turn: back, and round them on its knees
+            this.around(hunter, waits ? 5.2 : 4.2, 1.0, 14);
+            return;
+         }
+         if (Math.abs(hunter.getY() - this.getY()) > 2.5) {
+            this.stalk(hunter, 2.1, 1.0);
             return;
          }
          if (distance < 2.7) {
-            this.act(HANDS);
-         } else if (distance > 3.4 && distance < 8.6 && this.bows == 0 && this.onGround()) {
+            this.act(this.lifts == 0 && this.random.nextInt(5) < 2 ? LIFT : HANDS);
+         } else if (distance > 3.4 && distance < 8.6 && this.onGround() && this.hasLineOfSight(hunter) && (this.bows == 0 || this.slides == 0)) {
             this.face(hunter.getX(), hunter.getZ(), 180);
-            this.act(BOW);
+            this.act(this.slides == 0 && (this.bows > 0 || this.random.nextBoolean()) ? SLIDE : BOW);
+         } else {
+            this.stalk(hunter, 2.1, 1.0);
+         }
+      }
+
+      /** Two at a time; the others wait their turn. */
+      private boolean crowded() {
+         return this.level().getEntitiesOfClass(Kneeler.class, this.getBoundingBox().inflate(9), k -> k != this && k.isAlive() && k.act() >= FIRST && k.act() <= SLIDE).size() >= 2;
+      }
+
+      /** Its slide meets a blade: it stops there. */
+      @Override
+      protected void parried(ServerPlayer player) {
+         super.parried(player);
+         if (this.act() == SLIDE) {
+            this.way = Vec3.ZERO;
+            this.setDeltaMovement(this.getDeltaMovement().scale(-.4));
+         }
+      }
+
+      /** Down on its knees and forward over the boards; whoever it reaches, it rises under. */
+      private void slide(ServerLevel level, ServerPlayer hunter) {
+         if (this.age == 1) {
+            this.slides = 150;
+            this.way = Vec3.ZERO;
+            this.met = false;
+            this.sound(SoundEvents.MANGROVE_ROOTS_STEP, 1.6F, .45F);
+         }
+         if (this.age < 11 && hunter != null) {
+            this.face(hunter.getX(), hunter.getZ(), 14);
+         }
+         if (this.age < 15) {
+            this.lane(level, 7.4, 1.6, GOLD);
+         }
+         if (this.age == 8) {
+            this.flash(level, 1.6);
+         }
+         if (this.age == 15) {
+            this.way = this.ahead(1).subtract(this.position()).scale(.72);
+            this.sound(SoundEvents.ROOTS_BREAK, 1.8F, .5F);
+            this.sound(SoundEvents.PLAYER_ATTACK_SWEEP, 1, .6F);
+         }
+         if (this.age >= 15 && this.age < 25 && this.way.lengthSqr() > 0) {
+            if (!this.footing(this.getX() + this.way.x, this.getY(), this.getZ() + this.way.z, .6)) {
+               this.way = Vec3.ZERO;
+               this.setDeltaMovement(0, this.getDeltaMovement().y, 0);
+            } else {
+               this.setDeltaMovement(this.way.x, Math.min(0, this.getDeltaMovement().y), this.way.z);
+               this.hasImpulse = true;
+               this.dirt(level, 3);
+               for (ServerPlayer player : this.hunters(4)) {
+                  if (!this.met && this.getBoundingBox().inflate(.4).intersects(player.getBoundingBox())) {
+                     this.met = true;
+                     // only a shove: what follows is the blow
+                     this.blow(player, .6F, .3);
+                     this.way = Vec3.ZERO;
+                     this.prey(player);
+                  }
+               }
+            }
+         } else if (this.age >= 25) {
+            this.setDeltaMovement(this.getDeltaMovement().multiply(.5, 1, .5));
+         }
+         if (this.age >= 32) {
+            if (hunter != null && flat(this.getX(), this.getZ(), hunter) < 3 && Math.abs(hunter.getY() - this.getY()) < 2.5 && this.lifts == 0) {
+               this.act(LIFT);
+            } else {
+               this.done(26);
+            }
+         }
+      }
+
+      /** From the floor up, with both hands: it carries a hunter off their feet. */
+      private void lift(ServerLevel level, ServerPlayer hunter) {
+         if (this.age == 1) {
+            this.lifts = 130;
+            this.sound(SoundEvents.MANGROVE_ROOTS_PLACE, 1.3F, .7F);
+         }
+         if (this.age < 11 && hunter != null) {
+            this.face(hunter.getX(), hunter.getZ(), 9);
+         }
+         if (this.age < 15 && this.age % 3 == 0) {
+            Vec3 at = this.ahead(1.4);
+            circle(level, at.x, at.y + .12, at.z, 1.3, GOLD, 12);
+         }
+         if (this.age == 9) {
+            this.flash(level, .8);
+         }
+         if (this.age == 15) {
+            this.sound(SoundEvents.PLAYER_ATTACK_KNOCKBACK, 1.4F, .6F);
+            this.sound(SoundEvents.MANGROVE_ROOTS_BREAK, 1.2F, .8F);
+            Vec3 at = this.ahead(1.5);
+            for (int i = 0; i < 5; i++) {
+               Fx.shards(level, at.x, at.y + .3 + i * .55, at.z, 4, .3, .2, 0xA06040);
+            }
+            for (ServerPlayer player : this.hunters(7)) {
+               if (flat(this.getX(), this.getZ(), player) <= 3.2 && this.off(player) <= 42 && Math.abs(player.getY() - this.getY()) < 3
+                  && Fight.hurt(player, this.damageSources().mobAttack(this), this.power(1.1F))) {
+                  Fight.throwBack(player, this.getX(), this.getZ(), 1, .78);
+               }
+            }
+         }
+         if (this.age >= 34) {
+            this.done(44);
          }
       }
 
@@ -387,15 +580,21 @@ public final class Floor09Mobs {
                for (int i = 0; i < 3; i++) {
                   Vec3 at = this.ahead(2.4 + i * 2.9);
                   double y = this.getY();
-                  this.mark(at.x, y, at.z, 1.0, 22 + i * 4, 1.3F, ORANGE, () -> this.spike(at.x, y, at.z, 1.0F));
+                  this.mark(at.x, y, at.z, 1.0, 22 + i * 4, 1.3F, ORANGE, () -> this.spike(at.x, y, at.z, (float)WIDER));
                }
             }
             if (this.age < 22) {
-               this.lane(level, 9, 1.6, ORANGE);
+               this.lane(level, 9, 2 * WIDER, ORANGE);
             }
             if (this.age >= 58) {
                this.done(24);
             }
+         } else if (act == SLIDE) {
+            this.slide(level, hunter);
+         } else if (act == LIFT) {
+            this.lift(level, hunter);
+         } else {
+            this.done(20);
          }
       }
    }
@@ -403,10 +602,20 @@ public final class Floor09Mobs {
    // ---------------------------------------------------------------- the Censer
 
    public static final class Censer extends Root {
-      public static final int SWING = FIRST, SMOKE = FIRST + 1;
+      public static final int SWING = FIRST, SMOKE = FIRST + 1, WHEEL = FIRST + 2;
+      /** How wide its smoke lies, and a coal burns. */
+      private static final double CLOUD = 2.5 * WIDER, COAL = .9;
+      /** Ticks one turn round its circle takes, and when it begins. */
+      private static final int TURN = 28, FROM = 22;
       /** Its cord has nowhere to hang from: it goes on its fingers. */
       public static final int WALKS = 1;
-      private int smokes = 60, hits;
+      private int smokes = 60, wheels = 40;
+      private Vec3 middle = Vec3.ZERO;
+      private double round, start;
+      private int turning = 1;
+      private boolean turned;
+      /** What fell out of it and still burns: x, y, z and the ticks left. */
+      private final List<double[]> coals = new ArrayList<>();
       private Vec3 way = Vec3.ZERO, cloud;
       private int cloudLeft;
       private final Set<UUID> touched = new HashSet<>();
@@ -439,6 +648,8 @@ public final class Floor09Mobs {
       protected void always(ServerLevel level) {
          super.always(level);
          this.smokes = Math.max(0, this.smokes - 1);
+         this.wheels = Math.max(0, this.wheels - 1);
+         this.embers(level);
          if (this.stage != null && this.tickCount % 10 == 0) {
             double x = Math.abs(this.stage.x(this.getX())), y = this.stage.y(this.getY()), z = this.stage.z(this.getZ());
             boolean walks = z > 39 || y < -1 || x > 19 && z > -13;
@@ -448,16 +659,127 @@ public final class Floor09Mobs {
          }
          if (this.cloud != null && this.cloudLeft-- > 0) {
             if (this.cloudLeft % 3 == 0) {
-               level.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, this.cloud.x, this.cloud.y + .5, this.cloud.z, 3, 1.1, .4, 1.1, .004);
-               circle(level, this.cloud.x, this.cloud.y + .15, this.cloud.z, 2.5, SAP, 9);
+               level.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, this.cloud.x, this.cloud.y + .5, this.cloud.z, 4, 1.4, .4, 1.4, .004);
+               circle(level, this.cloud.x, this.cloud.y + .15, this.cloud.z, CLOUD, SAP, 13);
             }
             if (this.cloudLeft % 10 == 0) {
                for (ServerPlayer player : this.hunters(60)) {
-                  if (flat(this.cloud.x, this.cloud.z, player) < 2.6 && Math.abs(player.getY() - this.cloud.y) < 2.5) {
+                  if (flat(this.cloud.x, this.cloud.z, player) < CLOUD && Math.abs(player.getY() - this.cloud.y) < 2.5) {
                      this.burnt(player, .25F);
                   }
                }
             }
+         }
+      }
+
+      /** A coal shaken out of it: it falls, and then burns where it lies. */
+      private void coal() {
+         double x = this.getX(), z = this.getZ(), y = this.ground(x, this.getY(), z);
+         if (this.stage != null) {
+            this.stage.prop("coal", this.stage.x(x), this.stage.y(y), this.stage.z(z), this.random.nextInt(360), 0).passing(86);
+         }
+         this.mark(x, y, z, COAL, 14, .3F, ORANGE, () -> {
+            this.coals.add(new double[] {x, y, z, 60});
+            this.level().playSound(null, x, y, z, SoundEvents.FIRECHARGE_USE, net.minecraft.sounds.SoundSource.HOSTILE, .6F, 1.3F);
+         });
+      }
+
+      private void embers(ServerLevel level) {
+         for (Iterator<double[]> it = this.coals.iterator(); it.hasNext();) {
+            double[] c = it.next();
+            if (--c[3] <= 0) {
+               it.remove();
+               continue;
+            }
+            if (c[3] % 5 == 0) {
+               level.sendParticles(ParticleTypes.FLAME, c[0], c[1] + .15, c[2], 3, .45, .05, .45, .01);
+               circle(level, c[0], c[1] + .1, c[2], COAL * WIDER, EMBER, 7);
+            }
+            if (c[3] % 12 == 0) {
+               for (ServerPlayer player : this.hunters(60)) {
+                  if (flat(c[0], c[2], player) < COAL * WIDER + .1 && Math.abs(player.getY() - c[1]) < 1.5 && this.burnt(player, .15F)) {
+                     Wounds.add(player, Wounds.Kind.BURN, this, 1);
+                  }
+               }
+            }
+         }
+      }
+
+      /** Its cord hangs over a point between it and them: is the whole ring round that point free? */
+      private boolean wheels(ServerPlayer hunter, double distance) {
+         double r = Math.clamp(distance / 2, 2.6, 4.2);
+         Vec3 to = hunter.position().subtract(this.position()).multiply(1, 0, 1).normalize();
+         this.middle = this.position().add(to.scale(r));
+         this.round = r;
+         this.start = Math.atan2(-to.z, -to.x);
+         this.turning = this.random.nextBoolean() ? 1 : -1;
+         for (int i = 0; i < 14; i++) {
+            double a = Math.PI * 2 * i / 14;
+            if (!this.footing(this.middle.x + Math.cos(a) * r, this.getY(), this.middle.z + Math.sin(a) * r, .1)) {
+               return false;
+            }
+         }
+         return true;
+      }
+
+      /** Turned aside: it winds itself up in its own cord. */
+      @Override
+      protected void parried(ServerPlayer player) {
+         super.parried(player);
+         if (this.act() == SWING || this.act() == WHEEL) {
+            Combat.addPosture(this, Combat.maxPosture(this) * .7F, player);
+            this.setDeltaMovement(this.getDeltaMovement().scale(-.4));
+            this.way = Vec3.ZERO;
+            this.turned = true;
+         }
+      }
+
+      /** Once round in a full circle, as far out as its cord lets it. Safe is the middle, or well outside. */
+      private void wheel(ServerLevel level) {
+         if (this.age == 1) {
+            this.wheels = 190;
+            this.turned = false;
+            this.touched.clear();
+            this.sound(SoundEvents.CHAIN_STEP, 1.8F, .4F);
+         }
+         if (this.age % 7 == 0 && this.age < FROM + TURN) {
+            this.sound(SoundEvents.CHAIN_STEP, 1.2F, .5F + this.age * .006F);
+         }
+         this.face(this.middle.x, this.middle.z, 40);
+         if (this.age < FROM + TURN && this.age % 3 == 0 && !this.turned) {
+            // the two edges of the ring it sweeps
+            circle(level, this.middle.x, this.middle.y + .12, this.middle.z, this.round - 1, GOLD, (int)(this.round * 4));
+            circle(level, this.middle.x, this.middle.y + .12, this.middle.z, this.round + 1, GOLD, (int)(this.round * 7));
+         }
+         if (this.age == 12) {
+            this.flash(level, 1.5);
+         }
+         if (this.age >= FROM && this.age < FROM + TURN && !this.turned) {
+            double a = this.start + this.turning * Math.PI * 2 * (this.age - FROM + 1) / TURN;
+            Vec3 way = new Vec3(this.middle.x + Math.cos(a) * this.round - this.getX(), 0, this.middle.z + Math.sin(a) * this.round - this.getZ());
+            if (way.lengthSqr() > 2.2 * 2.2) {
+               // something held it up
+               this.turned = true;
+            } else {
+               this.setDeltaMovement(way.x, Math.min(0, this.getDeltaMovement().y), way.z);
+               this.hasImpulse = true;
+            }
+            if ((this.age - FROM) % 7 == 4) {
+               this.coal();
+            }
+            if ((this.age - FROM) % 9 == 0) {
+               this.sound(SoundEvents.PLAYER_ATTACK_SWEEP, 1.2F, .5F);
+            }
+            for (ServerPlayer player : this.hunters(3)) {
+               if (!this.turned && this.getBoundingBox().inflate(.45).intersects(player.getBoundingBox()) && this.touched.add(player.getUUID())) {
+                  this.blow(player, .8F, 1);
+               }
+            }
+         } else if (this.age >= FROM) {
+            this.setDeltaMovement(this.getDeltaMovement().multiply(.5, 1, .5));
+         }
+         if (this.age >= FROM + TURN + 12) {
+            this.done(80);
          }
       }
 
@@ -468,17 +790,16 @@ public final class Floor09Mobs {
             this.act(SMOKE);
             return;
          }
-         if (distance < 4.4 && this.gap > 0) {
-            if (this.tickCount % 10 == 0) {
-               Vec3 away = this.position().subtract(hunter.position()).multiply(1, 0, 1).normalize().scale(4);
-               this.getNavigation().moveTo(this.getX() + away.x, this.getY(), this.getZ() + away.z, speed);
-            }
+         if (distance < 10) {
+            this.around(hunter, 6, speed, 12);
          } else {
             this.stalk(hunter, 6, speed);
          }
          if (this.gap <= 0 && distance < 9 && Math.abs(hunter.getY() - this.getY()) < 2.5) {
-            boolean other = this.level().getEntitiesOfClass(Censer.class, this.getBoundingBox().inflate(16), c -> c != this && c.isAlive() && c.act() == SWING).size() > 0;
-            if (!other) {
+            boolean other = this.level().getEntitiesOfClass(Censer.class, this.getBoundingBox().inflate(16), c -> c != this && c.isAlive() && (c.act() == SWING || c.act() == WHEEL)).size() > 0;
+            if (!other && this.wheels == 0 && !this.flag(WALKS) && distance > 3 && this.onGround() && this.wheels(hunter, distance)) {
+               this.act(WHEEL);
+            } else if (!other) {
                this.act(SWING);
             } else if (this.smokes == 0 && distance < 5) {
                this.act(SMOKE);
@@ -493,7 +814,6 @@ public final class Floor09Mobs {
             if (this.age == 1) {
                this.sound(SoundEvents.CHAIN_STEP, 1.6F, .45F);
                this.touched.clear();
-               this.hits = 0;
             }
             if (this.age <= 14 && hunter != null) {
                this.face(hunter.getX(), hunter.getZ(), 12);
@@ -509,20 +829,20 @@ public final class Floor09Mobs {
                this.touched.clear();
                this.sound(SoundEvents.PLAYER_ATTACK_SWEEP, 1.4F, .55F);
             }
+            if (this.age == 22 || this.age == 27 || this.age == 46 || this.age == 51) {
+               this.coal();
+            }
             boolean flies = this.age >= 19 && this.age < 29 || this.age >= 43 && this.age < 53;
+            if (flies && !this.footing(this.getX() + this.way.x, this.getY(), this.getZ() + this.way.z, 1.05)) {
+               // no further than the floor goes
+               this.way = Vec3.ZERO;
+            }
             if (flies) {
                this.setDeltaMovement(this.way.x, Math.min(0, this.getDeltaMovement().y), this.way.z);
                this.hasImpulse = true;
                for (ServerPlayer player : this.hunters(3)) {
                   if (this.getBoundingBox().inflate(.45).intersects(player.getBoundingBox()) && this.touched.add(player.getUUID())) {
-                     if (this.blow(player, .7F, .7)) {
-                        this.hits++;
-                     } else {
-                        // turned aside: it winds itself up in its own cord
-                        Combat.addPosture(this, Combat.maxPosture(this) * .7F, player);
-                        this.setDeltaMovement(this.getDeltaMovement().scale(-.4));
-                        this.way = Vec3.ZERO;
-                     }
+                     this.blow(player, .7F, 1);
                   }
                }
             } else {
@@ -537,7 +857,7 @@ public final class Floor09Mobs {
             }
             if (this.age < 16) {
                if (this.age % 3 == 0) {
-                  circle(level, this.getX(), this.getY() + .15, this.getZ(), 2.5, ORANGE, 14);
+                  circle(level, this.getX(), this.getY() + .15, this.getZ(), CLOUD, ORANGE, 18);
                }
             }
             if (this.age == 16) {
@@ -550,6 +870,10 @@ public final class Floor09Mobs {
             if (this.age >= 28) {
                this.done(30);
             }
+         } else if (act == WHEEL) {
+            this.wheel(level);
+         } else {
+            this.done(20);
          }
       }
 
@@ -566,8 +890,15 @@ public final class Floor09Mobs {
    // ---------------------------------------------------------------- the Verger
 
    public static final class Verger extends Root {
-      public static final int ROD = FIRST, RAIL = FIRST + 1, THRUST = FIRST + 2;
-      private int rails = 50;
+      public static final int ROD = FIRST, RAIL = FIRST + 1, THRUST = FIRST + 2, PEW = FIRST + 3, PACE = FIRST + 4;
+      /** How far out its rail stands: the fence is carved for 3.5. */
+      private static final double RAILS = 3.5 * WIDER, SHATTER = 1.9 * WIDER;
+      private int rails = 50, pews = 70, railed;
+      private Vec3 aim = Vec3.ZERO, from;
+      private int flown, flight;
+      private double arch;
+      private FloorProp pew;
+      private final Set<UUID> struck = new HashSet<>();
       private Vec3 ring = Vec3.ZERO;
       private double open;
 
@@ -599,6 +930,13 @@ public final class Floor09Mobs {
       protected void always(ServerLevel level) {
          super.always(level);
          this.rails = Math.max(0, this.rails - 1);
+         this.pews = Math.max(0, this.pews - 1);
+         if (this.railed > 0) {
+            this.rail(level);
+         }
+         if (this.from != null) {
+            this.fly(level);
+         }
          // heard before it is seen
          if (this.act() == REST && this.tickCount % 26 == 0 && this.getDeltaMovement().horizontalDistanceSqr() > .001) {
             this.sound(SoundEvents.NETHER_WOOD_HIT, 1.8F, .6F);
@@ -614,11 +952,22 @@ public final class Floor09Mobs {
 
       @Override
       protected void brawl(ServerLevel level, ServerPlayer hunter, double distance) {
-         this.stalk(hunter, 3.4, 1.0);
-         if (this.gap > 0 || Math.abs(hunter.getY() - this.getY()) > 2.5) {
+         if (this.gap > 0) {
+            // after a blow it gives ground, and its rod is between you
+            this.around(hunter, 5.4, 1.0, 10);
             return;
          }
-         if (this.rails == 0 && distance > 2.5 && distance < 13 && hunter.onGround()) {
+         ServerPlayer far = this.pews == 0 && this.from == null && this.onGround() ? this.back(6.5, 18) : null;
+         if (far != null) {
+            this.prey(far);
+            this.act(PEW);
+            return;
+         }
+         this.stalk(hunter, 3.4, 1.0);
+         if (Math.abs(hunter.getY() - this.getY()) > 2.5) {
+            return;
+         }
+         if (this.rails == 0 && this.railed == 0 && distance > RAILS && distance < 13 && hunter.onGround()) {
             this.act(RAIL);
          } else if (distance < 4.9) {
             this.act(ROD);
@@ -647,7 +996,7 @@ public final class Floor09Mobs {
                      double d = flat(this.getX(), this.getZ(), player);
                      // against the robe the rod passes behind them
                      if (d > 1.7 && d <= 5.4 && this.off(player) <= 70 && Math.abs(player.getY() - this.getY()) < 4) {
-                        this.blow(player, 1.6F, 1.5);
+                        this.blow(player, 1.6F, 1.2);
                      }
                   }
                   for (int i = -3; i <= 3; i++) {
@@ -681,62 +1030,195 @@ public final class Floor09Mobs {
                   this.done(60);
                }
             }
-            case RAIL -> this.rail(level, hunter);
+            case RAIL -> {
+               if (this.age == 1) {
+                  if (hunter == null) {
+                     this.done(20);
+                     return;
+                  }
+                  this.rails = 190;
+                  this.railed = 1;
+                  this.ring = hunter.position();
+                  this.open = Math.atan2(this.getZ() - this.ring.z, this.getX() - this.ring.x);
+                  this.sound(SoundEvents.NETHER_WOOD_HIT, 2.4F, .4F);
+               }
+               this.face(this.ring.x, this.ring.z, 10);
+               if (this.age >= 32) {
+                  this.act(PACE);
+               }
+            }
+            case PACE -> this.pace(hunter);
+            case PEW -> this.pew(level, hunter);
             default -> this.done(20);
          }
       }
 
-      private void rail(ServerLevel level, ServerPlayer hunter) {
-         if (this.age == 1) {
-            if (hunter == null) {
-               this.done(20);
-               return;
-            }
-            this.rails = 170;
-            this.ring = hunter.position();
-            this.open = Math.atan2(this.getZ() - this.ring.z, this.getX() - this.ring.x);
-            this.sound(SoundEvents.NETHER_WOOD_HIT, 2.4F, .4F);
+      /** The roots stand by themselves: it leaves its place and walks round behind them, and meets whoever comes out. */
+      private void pace(ServerPlayer hunter) {
+         double far = Math.hypot(this.getX() - this.ring.x, this.getZ() - this.ring.z), keep = RAILS + 1.8;
+         this.face(this.ring.x, this.ring.z, 12);
+         if (this.age % 13 == 4) {
+            this.sound(SoundEvents.NETHER_WOOD_HIT, 1.8F, .55F);
          }
-         this.face(this.ring.x, this.ring.z, 10);
-         if (this.age < 26 && this.age % 3 == 1) {
-            for (int i = 0; i < 26; i++) {
-               double a = Math.PI * 2 * i / 26;
+         this.sidle(far > keep + .5 ? .5F : far < keep - .5 ? -.7F : 0, 1, 2.6);
+         boolean out = this.age > 8 && hunter != null && flat(this.ring.x, this.ring.z, hunter) > RAILS && flat(this.getX(), this.getZ(), hunter) < 5;
+         if (out) {
+            this.act(ROD);
+         } else if (this.age >= 40 || this.railed == 0) {
+            this.done(16);
+         }
+      }
+
+      // ------------------------------------------------------------- the pew
+
+      /** What it holds in its left hand, in the world. */
+      private Vec3 hand(double ahead, double up) {
+         Vec3 on = this.ahead(1).subtract(this.position());
+         return this.position().add(on.x * ahead + on.z * -.78, up, on.z * ahead - on.x * -.78);
+      }
+
+      /** It pulls a pew out of the roots in the floor and throws it at whoever stands back. The nave's own pews stay where they are. */
+      private void pew(ServerLevel level, ServerPlayer hunter) {
+         if (this.age == 1) {
+            this.pews = 230;
+            this.sound(SoundEvents.MANGROVE_ROOTS_BREAK, 2, .45F);
+         }
+         if (this.age < 18 && hunter != null) {
+            this.face(hunter.getX(), hunter.getZ(), 9);
+            this.aim = new Vec3(hunter.getX(), this.ground(hunter.getX(), hunter.getY(), hunter.getZ()), hunter.getZ());
+         }
+         if (this.age == 1 && hunter == null) {
+            this.done(20);
+            return;
+         }
+         if (this.age > 4 && this.age < 15 && this.age % 2 == 0) {
+            Vec3 at = this.hand(1.3, .2);
+            level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.MANGROVE_ROOTS.defaultBlockState()), at.x, at.y, at.z, 10, .9, .1, .4, .1);
+         }
+         if (this.age == 13) {
+            this.sound(SoundEvents.WOOD_BREAK, 2, .5F);
+         }
+         if (this.age == 18) {
+            this.flash(level, 4);
+         }
+         if (this.age >= 15 && this.age < 27 && this.age % 3 == 0) {
+            circle(level, this.aim.x, this.aim.y + .15, this.aim.z, SHATTER, ORANGE, 22);
+         }
+         if (this.age == 27) {
+            this.sound(SoundEvents.PLAYER_ATTACK_SWEEP, 2, .4F);
+            this.from = this.hand(1, 4.1);
+            // the middle of a pew that has come to rest is half a block up
+            Vec3 way = this.aim.add(0, .5, 0).subtract(this.from);
+            double d = Math.min(way.horizontalDistance(), 60);
+            this.flight = (int)Math.clamp(Math.round(d / .85), 12, 22);
+            this.flown = 0;
+            this.arch = .6 + .12 * d;
+            this.struck.clear();
+            this.pew = null;
+            if (this.stage != null) {
+               // everything its art needs to fly it: how far, how long, how deep
+               int say = (int)Math.round(d * 8) | this.flight << 10 | (int)Math.round((Math.clamp(way.y, -30, 30) + 32) * 8) << 16;
+               this.pew = this.stage.prop("pew", this.stage.x(this.from.x), this.stage.y(this.from.y), this.stage.z(this.from.z), (float)Math.toDegrees(Math.atan2(way.z, way.x)) - 90, say).passing(this.flight + 44);
+            }
+         }
+         if (this.age >= 46) {
+            this.done(50);
+         }
+      }
+
+      private Vec3 flying(int at) {
+         double k = at / (double)this.flight;
+         Vec3 way = this.aim.add(0, .5, 0).subtract(this.from);
+         return this.from.add(way.x * k, way.y * k + this.arch * 4 * k * (1 - k), way.z * k);
+      }
+
+      /** The pew in the air: its flight is known beforehand, so what is seen and what is struck are one. */
+      private void fly(ServerLevel level) {
+         Vec3 was = this.flying(this.flown), at = this.flying(++this.flown);
+         if (this.flown % 3 == 0) {
+            circle(level, this.aim.x, this.aim.y + .15, this.aim.z, SHATTER, ORANGE, 22);
+         }
+         if (this.flown >= this.flight) {
+            this.burst(level, at);
+            Fight.burst(this, this.aim.x, this.aim.y, this.aim.z, SHATTER, this.power(1.4F), Fight.blocks(this));
+            this.from = null;
+            return;
+         }
+         if (this.flown < this.flight - 1 && level.clip(new ClipContext(was, at, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this)).getType() != HitResult.Type.MISS) {
+            // against a post
+            this.burst(level, was);
+            if (this.pew != null) {
+               this.pew.discard();
+            }
+            this.from = null;
+            return;
+         }
+         for (ServerPlayer player : this.hunters(40)) {
+            // whoever stands in its way
+            if (this.flown < this.flight - 2 && flat(at.x, at.z, player) < 1.5 && at.y > player.getY() - .5 && at.y < player.getY() + 2.3 && this.struck.add(player.getUUID())
+               && Fight.hurt(player, this.damageSources().mobAttack(this), this.power(1.1F))) {
+               Fight.throwBack(player, this.from.x, this.from.z, Fight.blocks(this), .4);
+            }
+         }
+      }
+
+      private void burst(ServerLevel level, Vec3 at) {
+         level.playSound(null, at.x, at.y, at.z, SoundEvents.WOOD_BREAK, net.minecraft.sounds.SoundSource.HOSTILE, 2.4F, .5F);
+         level.playSound(null, at.x, at.y, at.z, SoundEvents.MANGROVE_ROOTS_BREAK, net.minecraft.sounds.SoundSource.HOSTILE, 2, .6F);
+         level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.MANGROVE_WOOD.defaultBlockState()), at.x, at.y + .3, at.z, 50, 1.3, .4, 1.3, .2);
+         Fx.shards(level, at.x, at.y + .4, at.z, 26, 1.1, .5, 0x9A5340);
+      }
+
+      // ------------------------------------------------------------- the rail
+
+      /** From its planting to its closing, whatever the Verger does meanwhile. */
+      private void rail(ServerLevel level) {
+         int age = this.railed++;
+         if (age < 26 && this.act() != RAIL) {
+            // broken off before it took root
+            this.railed = 0;
+            return;
+         }
+         if (age < 26 && age % 3 == 1) {
+            for (int i = 0; i < 34; i++) {
+               double a = Math.PI * 2 * i / 34;
                if (Math.abs(net.minecraft.util.Mth.wrapDegrees(Math.toDegrees(a - this.open))) > 21) {
-                  Fx.motes(level, this.ring.x + Math.cos(a) * 3.5, this.ring.y + .15, this.ring.z + Math.sin(a) * 3.5, 1, .03, 0, ORANGE);
+                  Fx.motes(level, this.ring.x + Math.cos(a) * RAILS, this.ring.y + .15, this.ring.z + Math.sin(a) * RAILS, 1, .03, 0, ORANGE);
                }
             }
          }
-         if (this.age == 26) {
+         if (age == 26) {
             level.playSound(null, this.ring.x, this.ring.y, this.ring.z, SoundEvents.MANGROVE_ROOTS_PLACE, net.minecraft.sounds.SoundSource.HOSTILE, 2, .5F);
             if (this.stage != null) {
-               this.stage.prop("fence", this.stage.x(this.ring.x), this.stage.y(this.ring.y), this.stage.z(this.ring.z), (float)Math.toDegrees(this.open) - 90, 0).passing(48);
+               this.stage.prop("fence", this.stage.x(this.ring.x), this.stage.y(this.ring.y), this.stage.z(this.ring.z), (float)Math.toDegrees(this.open) - 90, 0).size((float)WIDER).passing(48);
             }
          }
-         if (this.age > 26 && this.age < 50 && this.age % 3 == 0) {
-            circle(level, this.ring.x, this.ring.y + .15, this.ring.z, 3.4 * (50 - this.age) / 24.0, ORANGE, 14);
+         if (age > 26 && age < 50 && age % 3 == 0) {
+            circle(level, this.ring.x, this.ring.y + .15, this.ring.z, RAILS * (50 - age) / 24.0, ORANGE, 18);
          }
-         if (this.age > 28 && this.age < 50 && this.age % 6 == 0) {
+         if (age > 28 && age < 50 && age % 6 == 0) {
             // through the roots it hurts, through the gap it does not
             for (ServerPlayer player : this.hunters(30)) {
                double d = flat(this.ring.x, this.ring.z, player), a = Math.atan2(player.getZ() - this.ring.z, player.getX() - this.ring.x);
-               if (d > 3 && d < 4 && Math.abs(player.getY() - this.ring.y) < 1.8 && Math.abs(net.minecraft.util.Mth.wrapDegrees(Math.toDegrees(a - this.open))) > 26 && this.burnt(player, .4F)) {
+               if (d > RAILS - .5 && d < RAILS + .5 && Math.abs(player.getY() - this.ring.y) < 1.8 && Math.abs(net.minecraft.util.Mth.wrapDegrees(Math.toDegrees(a - this.open))) > 26 && this.burnt(player, .4F)) {
+                  // back in: this one pulls
                   player.setDeltaMovement((this.ring.x - player.getX()) * .12, .15, (this.ring.z - player.getZ()) * .12);
                   player.hurtMarked = true;
                }
             }
          }
-         if (this.age == 50) {
+         if (age >= 50) {
+            this.railed = 0;
             level.playSound(null, this.ring.x, this.ring.y, this.ring.z, SoundEvents.WOOD_BREAK, net.minecraft.sounds.SoundSource.HOSTILE, 2, .5F);
-            Fx.shards(level, this.ring.x, this.ring.y + .8, this.ring.z, 36, 1.4, .4, 0x9A5340);
-            for (ServerPlayer player : this.hunters(40)) {
-               if (flat(this.ring.x, this.ring.z, player) < 3.4 && Math.abs(player.getY() - this.ring.y) < 2.5) {
-                  this.burnt(player, 1.8F);
-               }
-            }
+            Fx.shards(level, this.ring.x, this.ring.y + .8, this.ring.z, 46, 1.9, .4, 0x9A5340);
+            Fight.burst(this, this.ring.x, this.ring.y, this.ring.z, RAILS, this.power(1.8F), Fight.blocks(this));
          }
-         if (this.age >= 58) {
-            this.done(40);
-         }
+      }
+
+      /** Heavy, though it is slender: it answers whoever stays behind it. */
+      @Override
+      protected boolean kicks() {
+         return true;
       }
 
       @Override
@@ -754,7 +1236,13 @@ public final class Floor09Mobs {
    // ---------------------------------------------------------------- the Graft
 
    public static final class Graft extends Root {
-      public static final int PALE = FIRST, BLACK = FIRST + 1, RED = FIRST + 2, TEAR = FIRST + 3, WALK = FIRST + 4, LIE = FIRST + 5;
+      public static final int PALE = FIRST, BLACK = FIRST + 1, RED = FIRST + 2, TEAR = FIRST + 3, WALK = FIRST + 4, LIE = FIRST + 5, GRASP = FIRST + 6, CLUTCH = FIRST + 7, VAULT = FIRST + 8;
+      /** Its vault: it leaves the floor, comes down, and is as wide as this. */
+      private static final int LEAVES = 20, LANDS = 36;
+      private static final double CRUSH = 2.2 * WIDER;
+      private int vaults = 60;
+      private Vec3 up = Vec3.ZERO, down = Vec3.ZERO;
+      private boolean thrown, landed;
       private static final float[] ENDS = {.72F, .44F, .16F, .16F};
       private int turn, knocks, last = -1, walked;
 
@@ -801,7 +1289,13 @@ public final class Floor09Mobs {
 
       @Override
       protected boolean canReel() {
-         return super.canReel() && this.act() < TEAR;
+         return super.canReel() && (this.act() < TEAR || this.act() >= GRASP && this.act() <= VAULT);
+      }
+
+      @Override
+      protected void always(ServerLevel level) {
+         super.always(level);
+         this.vaults = Math.max(0, this.vaults - 1);
       }
 
       @Override
@@ -828,6 +1322,7 @@ public final class Floor09Mobs {
                // the arm that struck last
                int arm = this.last >= 0 && !this.flag(this.last) ? this.last : !this.flag(0) ? 0 : !this.flag(1) ? 1 : 2;
                this.clearFloor();
+               Holds.drop(this);
                this.flag(3, false);
                this.flag(4, false);
                this.flag(5, false);
@@ -849,6 +1344,20 @@ public final class Floor09Mobs {
          while (this.flag(this.turn)) {
             this.turn = (this.turn + 1) % 3;
          }
+         if (this.gap > 0) {
+            // its next arm swings round to the front while it goes sideways
+            this.around(hunter, 4.8, 1.0, 5);
+            return;
+         }
+         if (this.vaults == 0 && !this.flag(0) && this.onGround()) {
+            ServerPlayer far = this.back(6.5, 14);
+            if (far != null && this.vaults(far)) {
+               this.prey(far);
+               this.last = 0;
+               this.act(VAULT);
+               return;
+            }
+         }
          double reach = this.turn == 0 ? 7.2 : this.turn == 1 ? 5.4 : 15;
          if (flat(this.getX(), this.getZ(), hunter) > Math.min(reach, 5) - .6) {
             this.stalk(hunter, Math.min(reach, 5) - 1, 1.0);
@@ -860,7 +1369,8 @@ public final class Floor09Mobs {
          }
          if (this.gap <= 0 && distance < reach && this.off(hunter) < 24 && Math.abs(hunter.getY() - this.getY()) < 2.5) {
             this.last = this.turn;
-            this.act(PALE + this.turn);
+            // the red arm takes who is near, and goes under the floor for who is not
+            this.act(this.turn == 2 && distance < 4.6 && this.hunters(8).stream().anyMatch(Holds::can) ? GRASP : PALE + this.turn);
             this.turn = (this.turn + 1) % 3;
          }
       }
@@ -922,7 +1432,7 @@ public final class Floor09Mobs {
                   for (int i = 0; i < 3; i++) {
                      double x = hunter.getX() + run.x * i * 9, y = hunter.getY(), z = hunter.getZ() + run.z * i * 9;
                      if (i == 0 || far >= .02) {
-                        this.mark(x, y, z, 1.6, 22 + i * 5, 1.3F, ORANGE, () -> this.spike(x, y, z, 1.35F));
+                        this.mark(x, y, z, 1.6, 22 + i * 5, 1.3F, ORANGE, () -> this.spike(x, y, z, 1.7F));
                      }
                   }
                }
@@ -930,6 +1440,9 @@ public final class Floor09Mobs {
                   this.rest(50);
                }
             }
+            case GRASP -> this.grasp(level, hunter);
+            case CLUTCH -> this.clutch(level);
+            case VAULT -> this.vault(level);
             case TEAR -> {
                if (this.age == 1) {
                   this.sound(SoundEvents.AXE_STRIP, 2.4F, .5F);
@@ -947,6 +1460,153 @@ public final class Floor09Mobs {
             case WALK -> this.walk(level);
             case LIE -> this.lie();
             default -> this.done(20);
+         }
+      }
+
+      /** The red claw opens, and closes on who stands before it. A parry turns it away. */
+      private void grasp(ServerLevel level, ServerPlayer hunter) {
+         if (this.age == 1) {
+            this.sound(SoundEvents.MANGROVE_ROOTS_BREAK, 1.8F, .5F);
+         }
+         if (this.age < 15 && hunter != null) {
+            this.face(hunter.getX(), hunter.getZ(), 5);
+         }
+         if (this.age < 20) {
+            this.lane(level, 4.6, 2.2, GOLD);
+         }
+         if (this.age == 12) {
+            this.flash(level, 2);
+         }
+         if (this.age == 20) {
+            this.sound(SoundEvents.PLAYER_ATTACK_STRONG, 1.6F, .5F);
+            ServerPlayer caught = null;
+            for (ServerPlayer player : this.hunters(9)) {
+               if (flat(this.getX(), this.getZ(), player) <= 4.8 && this.off(player) <= 28 && Math.abs(player.getY() - this.getY()) < 3
+                  && Fight.hurt(player, this.damageSources().mobAttack(this), this.power(.6F))) {
+                  Wounds.add(player, Wounds.Kind.BLEED, this, 1);
+                  if (caught == null && Holds.can(player)) {
+                     caught = player;
+                  } else {
+                     Fight.throwBack(player, this.getX(), this.getZ(), 3, .35);
+                  }
+               }
+            }
+            if (caught != null) {
+               this.thrown = false;
+               if (Holds.seize(this, caught, 28, 2.5, 1.2, this::hurlAway)) {
+                  this.sound(SoundEvents.ROOTED_DIRT_BREAK, 2, .7F);
+                  this.act(CLUTCH);
+                  return;
+               }
+            }
+         }
+         if (this.age >= 42) {
+            this.rest(40);
+         }
+      }
+
+      /** The black arm has them now: away, at a friend if one is that way. With the black arm gone the red one does what it can. */
+      private void hurlAway(ServerPlayer player) {
+         this.thrown = true;
+         boolean black = !this.flag(1);
+         this.sound(SoundEvents.PLAYER_ATTACK_KNOCKBACK, 2, .45F);
+         Fight.hurt(player, Fight.area(this), this.power(black ? .9F : .5F));
+         Holds.toss(this, player, black ? 10 : 6, this.power(black ? .8F : .5F));
+      }
+
+      private void clutch(ServerLevel level) {
+         ServerPlayer held = Holds.of(this);
+         if (held == null && !this.thrown && this.age < 30) {
+            // a friend cut them loose
+            this.sound(SoundEvents.ROOTS_BREAK, 1.6F, .7F);
+            this.rest(50);
+            return;
+         }
+         if (held != null) {
+            if (this.age % 8 == 2) {
+               this.sound(SoundEvents.WOOD_STEP, 1.4F, .5F);
+               Fx.shards(level, held.getX(), held.getY() + 1, held.getZ(), 6, .4, .15, SAP);
+            }
+            if (this.age == 9 && !this.flag(1)) {
+               this.sound(SoundEvents.WOOD_PLACE, 2, .4F);
+            }
+            ServerPlayer other = this.hunters(16).stream().filter(p -> p != held && this.hasLineOfSight(p)).min(java.util.Comparator.comparingDouble(this::off)).orElse(null);
+            if (other != null) {
+               this.face(other.getX(), other.getZ(), 5);
+            }
+         }
+         if (this.age >= 46) {
+            this.rest(46);
+         }
+      }
+
+      // ------------------------------------------------------------- the vault
+
+      private static final double HIGH = 3;
+
+      private Vec3 over(double k) {
+         return new Vec3(this.up.x + (this.down.x - this.up.x) * k, this.up.y + (this.down.y - this.up.y) * k + HIGH * 4 * k * (1 - k), this.up.z + (this.down.z - this.up.z) * k);
+      }
+
+      /** Finds where it would come down beside them, and whether the way through the air is free. */
+      private boolean vaults(ServerPlayer hunter) {
+         this.up = this.position();
+         double y = this.ground(hunter.getX(), hunter.getY(), hunter.getZ());
+         this.down = new Vec3(hunter.getX(), y, hunter.getZ());
+         if (!this.footing(this.down.x, y, this.down.z, .1)) {
+            return false;
+         }
+         for (int i = 1; i < 8; i++) {
+            Vec3 at = this.over(i / 8.0);
+            if (!this.level().noCollision(this, this.getDimensions(this.getPose()).makeBoundingBox(at).deflate(.1).move(0, .15, 0))) {
+               return false;
+            }
+         }
+         return true;
+      }
+
+      /** It plants the pale arm like a pole and goes over it, down onto whoever stood back. */
+      private void vault(ServerLevel level) {
+         if (this.age == 1) {
+            this.vaults = 190;
+            this.landed = false;
+            this.sound(SoundEvents.AXE_STRIP, 1.8F, .45F);
+         }
+         if (this.age < LEAVES) {
+            this.face(this.down.x, this.down.z, 9);
+         }
+         if (!this.landed && this.age % 3 == 1) {
+            circle(level, this.down.x, this.down.y + .15, this.down.z, CRUSH, ORANGE, 24);
+         }
+         if (this.age == 9) {
+            this.flash(level, 1);
+            this.sound(SoundEvents.WOOD_PLACE, 2, .4F);
+         }
+         if (this.age == LEAVES) {
+            // it may have been pushed while it drew breath
+            this.up = this.position();
+            this.sound(SoundEvents.PLAYER_ATTACK_SWEEP, 1.8F, .4F);
+            this.dirt(level, 24);
+         }
+         if (this.age >= LEAVES && this.age < LANDS) {
+            Vec3 way = this.over((this.age - LEAVES + 1) / (double)(LANDS - LEAVES)).subtract(this.position());
+            // a step at a time, so that nothing it is stuck behind throws it
+            this.setDeltaMovement(way.length() > 2.4 ? way.normalize().scale(2.4) : way);
+            this.hasImpulse = true;
+            this.fallDistance = 0;
+         } else if (this.age >= LANDS && !this.landed && (this.onGround() || this.age > LANDS + 12)) {
+            this.landed = true;
+            this.setDeltaMovement(Vec3.ZERO);
+            this.sound(SoundEvents.WOOD_BREAK, 2.4F, .4F);
+            this.sound(SoundEvents.GENERIC_EXPLODE.value(), .6F, .8F);
+            this.dirt(level, 50);
+            Fx.ring(level, this.getX(), this.getY() + .2, this.getZ(), ORANGE);
+            Fight.burst(this, this.getX(), this.getY(), this.getZ(), CRUSH, this.power(1.3F), Fight.blocks(this));
+         } else if (this.age == LANDS) {
+            this.setDeltaMovement(0, Math.min(0, this.getDeltaMovement().y), 0);
+         }
+         if (this.landed && this.age >= LANDS + 18) {
+            this.rest(30);
          }
       }
 
