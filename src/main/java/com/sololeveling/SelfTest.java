@@ -3988,6 +3988,9 @@ int levelWas = data.level;
       this.check("the wither and the dragon are bosses and come out of no pool", Families.boss(net.minecraft.world.entity.EntityType.WITHER)
          && Families.boss(net.minecraft.world.entity.EntityType.ENDER_DRAGON));
       this.check("a mob the file does not sort has no family", Families.of(net.minecraft.world.entity.EntityType.COW) == null && Families.of(net.minecraft.world.entity.EntityType.ARMOR_STAND) == null);
+      var watcher = net.minecraft.resources.ResourceLocation.parse("alexscaves:watcher");
+      this.check("the Watcher comes out of no pool: taken away while it possesses a hunter, it leaves them unhurtable", Families.ids().contains(watcher)
+         && java.util.Arrays.stream(Families.Family.values()).flatMap(f -> Families.pool(f).stream()).noneMatch(t -> watcher.equals(net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(t))));
       this.check("family numbers: 1 to 8, and 0 is none", Families.Family.at(0) == null && Families.Family.at(1) == Families.Family.UNDEAD && Families.Family.at(8) == Families.Family.VOID
          && Families.Family.at(9) == null);
    }

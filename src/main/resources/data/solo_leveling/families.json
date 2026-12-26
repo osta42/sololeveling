@@ -356,7 +356,6 @@
     "void": [
       "alexscaves:forsaken",
       "alexscaves:underzealot",
-      "alexscaves:watcher",
       "alexsmobs:enderiophage",
       "alexsmobs:farseer",
       "alexsmobs:mimicube",
@@ -466,6 +465,7 @@
     "alexscaves:gingerbread_man",
     "alexscaves:gumbeeper",
     "alexscaves:licowitch",
+    "alexscaves:watcher",
     "alexsmobs:guster",
     "bloxysstructures:bloxy",
     "enderzoology:wither_witch",
