@@ -23,6 +23,24 @@ final class Floor06Shapes {
       s.disc(c, UP, r * .5, r * 1.84, 4, m);
    }
 
+   /** A small red valve wheel: its middle, the way its axle points, and one way across it. */
+   private static void valve(Sculpt s, double[] c, double[] axle, double[] a, double r) {
+      double[] b = v(axle[1] * a[2] - axle[2] * a[1], axle[2] * a[0] - axle[0] * a[2], axle[0] * a[1] - axle[1] * a[0]);
+      s.ring(c, axle, r, 1.2, 1.3, 12, REDP, 0);
+      for (int k = -1; k <= 1; k += 2) {
+         double q = k * r * .95;
+         s.limb(c, v(c[0] + a[0] * q, c[1] + a[1] * q, c[2] + a[2] * q), 1, REDP);
+         s.limb(c, v(c[0] + b[0] * q, c[1] + b[1] * q, c[2] + b[2] * q), .9, REDP);
+      }
+      s.disc(c, axle, 1.7, 2, 5, BRASS);
+   }
+
+   /** The wheel a Turncock has thrown, lying flat round its own middle. */
+   static void disc(SculptProps s) {
+      s.bone("disc", "root", v(0, 0, 0));
+      valve(s, v(0, 0, 0), UP, v(1, 0, 0), 7);
+   }
+
    // ---------------------------------------------------------------- the Spigot: a hopping jar, 1.4 high
 
    static void spigot(SculptProps s) {
@@ -134,6 +152,11 @@ final class Floor06Shapes {
       s.disc(v(0, 34, -5.8), UP, 1.4, 1, 4, OLDBRASS);
       s.bone("seam0", "body", v(0, 33, -5.8));
       s.disc(v(0, 33.5, -5.8), UP, 1.1, 1.6, 4, SEAM);
+      // the wheel of that tank, which it tears off to throw, and the bare axle it leaves
+      s.limb(v(0, 27.2, -8.8), v(0, 27.2, -11.4), 1, STEEL);
+      s.bone("spare", "body", v(0, 27.2, -10.8));
+      valve(s, v(0, 27.2, -10.8), v(0, 0, 1), v(1, 0, 0), 6);
+      s.bone("body", "root", v(0, 16, 0));
       s.limb(v(-5.2, 21, 5.4), v(-3.2, 29.6, 5.2), .4, SEAM);
       s.limb(v(5.2, 21, 5.4), v(3.2, 29.6, 5.2), .4, SEAM);
       // a round helmet with one lit port
@@ -175,6 +198,8 @@ final class Floor06Shapes {
             s.limb(v(ha[0] - k * 1.4, ha[1] + 1 - i * 1.2, ha[2] + 1.2), v(ha[0] + k * 1.3, ha[1] + 1 - i * 1.2, ha[2] + 3), 1, LEATHER);
          }
       }
+      s.bone("held", "foreL", v(8.8, 16, 8.6));
+      valve(s, v(9, 12.4, 12), v(1, 0, 0), v(0, 1, 0), 6);
       // the key: three blocks of iron, a T above, a socket below
       s.bone("key", "foreR", v(-8.6, 17, 9));
       s.limb(v(-8.6, 3, 9), v(-8.6, 45, 9), 1.5, STEEL);
