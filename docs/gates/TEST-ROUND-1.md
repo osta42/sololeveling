@@ -144,3 +144,7 @@ The picture tool: grass and leaves have their colour again, and one that runs ou
 |---|---|---|---|---|
 | s2 | 41 s | 48 | 2 runes, scroll, ingot, 2 echo shards, enchanted apple, totem | right; the storm moves again and the ship sails out at the end. `s2-0-hulk` and `s2-1-hulk` look into a post and a bulkhead, camera only |
 | s3 | 46 s | 41 | 2 runes, scroll, ingot, 2 echo shards, enchanted apple, totem | the fight is right. **The ending is not seen as planned:** from second 11 the hunter should stand on the beach in the morning, the pictures show dark water until the chest is there. Being measured |
+
+## Games 8 and 9 (16:20 to 16:31, d0f147e): d7 and s3 again, both WON
+- **d7:** no creature was in the gully any more; one Razor stayed under the sand for ten seconds, as meant. Lowest 40 fps.
+- **s3, the ending:** a real fault. The water lifts the hunter as planned, but the last terrace that Old Fathom shuts carries whoever is off the floor back down, 370 ticks after it is called. Won before that, the hunter stood on the sea's floor in the closed water (-1 0 -58) instead of on the beach. Mended: neither timer does anything once the gate is won. All delayed steps of all 25 gates were looked through: no other moves a hunter after the win.
