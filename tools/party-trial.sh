@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Two connected players go through everything a party does together: joining, the lift, creatures, deeper floors, raids, gates,
 # the floor 10 boss, and what goes wrong on the way. One test game hosts a world for this computer only; the other joins it.
-#   bash tools/party-trial.sh [join,lift,creatures,deeper,troubles,raids,gates,boss]
+#   bash tools/party-trial.sh [join,lift,creatures,deeper,troubles,raids,gates,names,boss,support]
 # Pictures: run/party-host/screenshots, run/party-guest/screenshots. Takes one test slot and 9 GB.
 cd "$(git rev-parse --show-toplevel)"
 S=src/main/java/com/sololeveling

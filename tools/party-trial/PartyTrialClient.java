@@ -180,6 +180,13 @@ public final class PartyTrialClient {
          s.put("rider", "" + lift("rider"));
          s.put("raid", "" + com.sololeveling.Raids.state(com.sololeveling.Sys.data(mc.player)));
          s.put("gate", "" + com.sololeveling.Sys.data(mc.player).num("sgate.state"));
+         com.sololeveling.PlayerData own = com.sololeveling.Sys.data(mc.player);
+         s.put("health", "" + mc.player.getHealth());
+         s.put("absorb", "" + mc.player.getAbsorptionAmount());
+         s.put("path", "" + own.num("mage.path"));
+         s.put("hymns", "" + own.num("hymn.on"));
+         s.put("unbroken", "" + com.sololeveling.Support.unbrokenLeft(own, mc.level.getGameTime()));
+         s.put("slots", java.util.stream.IntStream.range(0, com.sololeveling.Skills.SLOTS).mapToObj(i -> "" + com.sololeveling.Skills.slot(own, i)).collect(Collectors.joining(" ")));
       }
       s.put("chat", String.join(" // ", List.copyOf(CHAT)));
       try {
