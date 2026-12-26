@@ -13,7 +13,7 @@ final class GateD1Shapes {
    static final List<String> NAMES;
 
    static {
-      List<String> all = new ArrayList<>(List.of("potter_china", "hall0", "hall1", "crowd0", "crowd1", "damper", "flame", "greatflame", "thumb", "plug", "rain", "wetbowl", "sitter"));
+      List<String> all = new ArrayList<>(List.of("potter_china", "hall", "crowd0", "crowd1", "damper", "flame", "greatflame", "thumb", "plug", "rain", "wetbowl", "sitter"));
       for (String body : List.of("neighbour", "crock", "carrier", "likeness", "potter")) {
          all.add(body);
          all.add(body + "_dry");
@@ -38,8 +38,10 @@ final class GateD1Shapes {
          case "likeness" -> GateD1Bodies.likeness(s, clay);
          case "potter" -> GateD1Bodies.potter(s, clay);
          case "sitter" -> sitter(s);
-         case "hall0" -> hall(s, 0);
-         case "hall1" -> hall(s, 1);
+         case "hall" -> {
+            hall(s, 0);
+            hall(s, 1);
+         }
          case "crowd0" -> crowd(s, 0);
          case "crowd1" -> crowd(s, 1);
          case "damper" -> damper(s);
@@ -67,13 +69,14 @@ final class GateD1Shapes {
    /** Everyone on the steps: bones p0.. (whole) and h0.. (heads), in the order of {@link GateD1Place#crowd}. */
    private static void crowd(SculptProps s, int arrangement) {
       int i = 0;
+      double cz = GateD1Place.CZ;
       for (GateD1Place.Waiter w : GateD1Place.of(arrangement).crowd()) {
          Clay c = w.baked() ? GateD1Bodies.FIRED : Sculpt.hash(i, 7, 7) < .2 ? GateD1Bodies.DRY : GateD1Bodies.WET;
-         s.at(w.x(), w.y(), w.z(), w.yaw(), w.tall());
+         s.at(w.x(), w.y(), w.z() - cz, w.yaw(), w.tall());
          double lean = (Sculpt.hash(i, 2, 1) - .5) * 3, arms = 3 * Sculpt.hash(i, 4, 1);
          boolean child = Sculpt.hash(i, 9, 1) < .16;
          if (child) {
-            s.at(w.x(), w.y(), w.z(), w.yaw(), w.tall() * .68);
+            s.at(w.x(), w.y(), w.z() - cz, w.yaw(), w.tall() * .68);
          }
          s.bone("p" + i, "root", v(0, 0, 0));
          s.bar(v(0, 0, 0), v(lean * .3, 13, 0), v(1, 0, 0), 9, 6.4, c.b());
@@ -219,13 +222,19 @@ final class GateD1Shapes {
 
    // ---------------------------------------------------------------- what stands about
 
+   /** Fittings of one part of the village share a bone, so each part has its own light: {@code a0_x_z}, the arrangement first. */
+   private static void cell(SculptProps s, GateD1Place place, double x, double z) {
+      s.bone("a" + place.arrangement + "_" + Math.floorDiv((int)Math.floor(x), 10) + "_" + Math.floorDiv((int)Math.floor(z), 10), "root", v(0, 0, 0));
+   }
+
    /** All that is carved and never moves: arches and hoops of the kilns, ware, the laid wheel, wet places. */
    private static void hall(SculptProps s, int arrangement) {
       GateD1Place place = GateD1Place.of(arrangement);
       for (GateD1Place.Kiln k : place.kilns) {
          double[] t = v(k.to().getStepX(), 0, k.to().getStepZ());
          double turn = Math.toDegrees(Math.atan2(t[0], t[2])), half = k.half() + .5, f = k.r() + 1.62, h = k.mouth();
-         s.bone("k" + place.kilns.indexOf(k), "root", v(0, 0, 0));
+         s.blocksAt(0, 0, 0, 0);
+         s.bone("a" + arrangement + "k" + place.kilns.indexOf(k), "root", v(k.outX(k.r() + 1, 0), 2, k.outZ(k.r() + 1, 0)));
          s.blocksAt(k.x(), 0, k.z(), turn);
          // an arch of brick over the mouth, black with smoke above
          for (int i = 0; i < 11; i++) {
@@ -256,7 +265,6 @@ final class GateD1Shapes {
          }
          s.blocksAt(0, 0, 0, 0);
       }
-      s.bone("still", "root", v(0, 0, 0));
       still(s, place);
    }
 
@@ -277,6 +285,7 @@ final class GateD1Shapes {
             wall |= !c.empty(bx + dx, 0, bz + dz) && !c.empty(bx + dx, 1, bz + dz) && Math.hypot(x + dx * .55 - (bx + dx * .55), z + dz * .55 - (bz + dz * .55)) < .6;
          }
          if (wall) {
+            cell(s, place, bx, bz);
             pot(s, bx + (x - bx) * .3, 0, bz + (z - bz) * .3, .5 + .32 * Sculpt.hash(i, 3, 200), i);
             pots++;
          }
@@ -286,6 +295,7 @@ final class GateD1Shapes {
          for (int z = 3; z <= 31; z++) {
             var top = c.exact(x, 2, z);
             if (top != null && top.is(net.minecraft.world.level.block.Blocks.SPRUCE_SLAB) && c.empty(x, 3, z)) {
+               cell(s, place, x, z);
                pot(s, x - .22, 2.5, z + .1, .44 + .2 * Sculpt.hash(x, z, 5), x * 31 + z);
                pot(s, x + .26, 2.5, z - .12, .34 + .2 * Sculpt.hash(x, z, 6), x * 17 + z * 3);
             }
@@ -297,11 +307,13 @@ final class GateD1Shapes {
          for (int z = -36; z <= 31; z += 1) {
             var ground = c.exact(x, -1, z);
             if (ground != null && ground.is(net.minecraft.world.level.block.Blocks.CLAY) && c.empty(x, 0, z) && Sculpt.hash(x, 6, z) < .22) {
+               cell(s, place, x, z);
                s.disc(v(x, .01, z), v(0, 1, 0), .5 + .4 * Sculpt.hash(x, 7, z), .05, 6, MUDDY);
             }
          }
       }
       // the wheel laid in the middle of the Yard: rings of the lathe, cut in the stone
+      cell(s, place, 0, GateD1Place.CZ);
       for (int i = 0; i < 4; i++) {
          s.ring(v(0, .015, GateD1Place.CZ), v(0, 1, 0), 1.3 + i * .85, .1, .05, 26, i == 3 ? GateD1Bodies.OLDIRON : GateD1Bodies.STONEW, 0);
       }
@@ -309,6 +321,8 @@ final class GateD1Shapes {
       for (GateD1Place.House h : place.houses) {
          double mx = (h.x0() + h.x1()) / 2, mz = (h.z0() + h.z1()) / 2, dx = h.door().getStepX(), dz = h.door().getStepZ();
          double x = dx == 0 ? mx : dx > 0 ? h.x1() + .62 : h.x0() - .62, z = dz == 0 ? mz : dz > 0 ? h.z1() + .62 : h.z0() - .62;
+         s.blocksAt(0, 0, 0, 0);
+         cell(s, place, x, z);
          s.blocksAt(x, 0, z, Math.toDegrees(Math.atan2(dx, dz)));
          double shift = h.open() ? .5 : 0;
          if (dx != 0) {

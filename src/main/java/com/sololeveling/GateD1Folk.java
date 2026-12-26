@@ -19,11 +19,11 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
 /** The people of the Kiln Village (docs/gates/d1-kiln-village.md, section 6): neighbours, crocks, the Water Carrier and the Likeness. */
-abstract class GateD1Folk extends FloorMob implements GateD1Clay.Of {
+public abstract class GateD1Folk extends FloorMob implements GateD1Clay.Of {
    /** Stands open; is being baked and cannot help it. */
    public static final int OPEN = 40, SET = 41;
    /** The art's flags: comes up out of the ground as it wakes; is a puddle now. */
-   static final int RISES = 2, PUDDLE = 3;
+   public static final int RISES = 2, PUDDLE = 3;
    final GateD1Clay clay;
    private int open;
    protected boolean parried;
@@ -211,8 +211,8 @@ abstract class GateD1Folk extends FloorMob implements GateD1Clay.Of {
 
    // ---------------------------------------------------------------- the neighbour
 
-   static final class Neighbour extends GateD1Folk {
-      static final int SLAP = FIRST, CLING = 11, SINK = 12, CUT = 13, RUSH = 14, RISE = 15;
+   public static final class Neighbour extends GateD1Folk {
+      public static final int SLAP = FIRST, CLING = 11, SINK = 12, CUT = 13, RUSH = 14, RISE = 15;
       private final Set<UUID> struck = new HashSet<>();
       private int sinks, clings;
 
@@ -432,8 +432,8 @@ abstract class GateD1Folk extends FloorMob implements GateD1Clay.Of {
 
    // ---------------------------------------------------------------- the crock
 
-   static final class Crock extends GateD1Folk {
-      static final int SLIP = FIRST, COALS = 11, ROLL = 12;
+   public static final class Crock extends GateD1Folk {
+      public static final int SLIP = FIRST, COALS = 11, ROLL = 12;
       private final Set<UUID> struck = new HashSet<>();
       private int rolls = 80;
       private Vec3 aim = Vec3.ZERO;
@@ -577,8 +577,8 @@ abstract class GateD1Folk extends FloorMob implements GateD1Clay.Of {
 
    // ---------------------------------------------------------------- the Water Carrier
 
-   static final class Carrier extends GateD1Folk {
-      static final int YOKE = FIRST, SLOSH = 11;
+   public static final class Carrier extends GateD1Folk {
+      public static final int YOKE = FIRST, SLOSH = 11;
       private int sloshes;
 
       Carrier(EntityType<? extends Carrier> type, Level level) {
@@ -707,8 +707,8 @@ abstract class GateD1Folk extends FloorMob implements GateD1Clay.Of {
    // ---------------------------------------------------------------- the Likeness
 
    /** A hunter in clay, made for one of them: it fights as they do, and no one else. */
-   static final class Likeness extends GateD1Folk {
-      static final int CUT = FIRST, THREE = 11, DODGE = 12;
+   public static final class Likeness extends GateD1Folk {
+      public static final int CUT = FIRST, THREE = 11, DODGE = 12;
       private ServerPlayer of;
       private int dodges;
 
