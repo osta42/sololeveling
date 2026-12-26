@@ -103,7 +103,7 @@ Parries as for every creature. Thrown back: 4.5 on the table, 2.8 on worlds.
 ### Phase 1: the table (100% to 67%)
 He gets up and jerks the line apart: all worlds go their own ways again. Fight on the table, the horns are cover.
 ### Phase 2: the worlds (67% to 33%)
-The table's outer plates shake for 5 seconds and fall; a hub of 7 stays. World 4 passes all round it. He leaps to where hunters are, also to other worlds. **When worlds 3 and 4 come in line** (every 48 seconds) the one he stands on begins to shake. After 5 seconds it falls out of the machine for 20 seconds. Cross over, or fall.
+The table's outer plates shake for 5 seconds and fall; a hub of 7 stays, and a spoke out to each horn. World 4 passes all round it. He leaps to where hunters are, also to other worlds. **When worlds 3 and 4 come in line** (every 48 seconds) the one he stands on begins to shake. After 5 seconds it falls out of the machine for 20 seconds. Cross over, or fall.
 ### Phase 3: the line (33% to 0)
 The plates come back up. The worlds are going into line, one at each quarter of what health is left to him: 1, 2, 3, 4. The light beats slower. Pieces of the machine come down on the table (rings of 2, 26 ticks, 0.7).
 ### Party of four
@@ -116,15 +116,15 @@ Chain, Lash and Hook are for one hunter, the last blow of a chain may turn to th
 - **Hold:** the line is there at the start and hunters walk to the table. What is defended is the arbor, a brass spindle with a flame, in its middle. When the first wave begins the line breaks. Waves come in on world 4 and leap over.
 
 Twists: the base does them. Double elites: two Governors, two Occulters.
-## 10. The ending: the worlds stop in line (240 ticks)
+## 10. The ending: the worlds stop in line (300 ticks)
 | Tick | |
 |---|---|
 | 0 | The key stops. No sound at all |
 | 20 | He sits down, slowly. The ribbon slides out of the barrel and lies still |
 | 40 | The worlds come round, softly, all to the south |
-| 170 | They touch, one after another: four low notes, from the outermost in. A road from the table to the quay |
-| 200 | The wheels below come to rest. The mist sinks, the sky goes pale blue, and the sun shines down the line |
-| 240 | The chest, on the table |
+| 220 to 262 | They touch, one after another: four low notes, from the outermost in. A road from the table to the quay |
+| 60 to 280 | The wheels below come to rest. The mist sinks, the sky goes pale blue, and the sun shines down the line |
+| 300 | The chest, on the table |
 ## 11. What is drawn and what it costs
 About 95,000 blocks, most of them the unseen path. Worlds: about 9,000 faces altogether, sent each frame. Carved: about 6,000 boxes. `sight()` 14.
 ## 12. Sounds
@@ -148,3 +148,13 @@ Nothing here has been in a game. The new thing is the path block. If it fails, h
 No way for ground to move (d6 found the same); `FloorStage` keeps the last safe ground as a fixed place; marks are drawn at fixed places.
 ## 16. Every choice made here, for the owner
 The story, all names; worlds never turn; four worlds and what they are; the order and speeds; won worlds lock on; the comet as the side way; green with no stars; blued steel for the Lord; clicks tell the length of a chain; six creatures; the table falls in phase 2; worlds fall when they meet; the red gate's second turn; the ending goes south, back to the quay.
+## 17. As built, and what differs from the plan
+- **The ending** takes 300 ticks, not 240: the worlds need longer to come round softly enough that nobody is flung.
+- **The table in phase 2** keeps a spoke to each horn beside its hub, so the horns never stand on nothing.
+- **Falling in**: a won world never goes faster than one block a tick, measured 0.98 at most.
+- **The worlds lock on in his last phase** at three quarters of what health is left; the fourth is his end.
+- **The Governor's balls** run out on steel rods when they go past the length of its arms.
+- **The sun** is shroomlight and ochre froglight only: with pale froglight it looked like the moon.
+- **The comet** passes low: its underside is drawn at height 4 and the highest peak is 7. It can brush a hilltop. Its body begins at 7.
+
+Checked without a game, with the real code (`tools/gate-preview`, `gates/s5.txt`): 139,421 blocks at most of 250,000; about 6,600 boxes of 24,000; both arrangements and every clear can be walked, all groups reached; every pose and thing looked at. The machine was run for 9,000 ticks in both arrangements: every world locks on with its ground touching the next, all four end at 90 degrees exactly, and in some 9,800 tries of standing somewhere on a moving world nobody stood on air and one was caught at an edge. The worlds in those pictures are drawn by the preview, not by `GateS5Sail`: that class has only been compiled.
