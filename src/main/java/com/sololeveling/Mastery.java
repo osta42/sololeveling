@@ -43,7 +43,9 @@ public final class Mastery {
    private static final ResourceLocation DUAL_SPEED = ResourceLocation.fromNamespaceAndPath(SoloLeveling.MODID, "mastery/dual_wield");
 
    public enum Weapon {
-      SWORD, AXE, POLEARM, BLUNT, DAGGER, BOW, CROSSBOW, DUAL;
+      SWORD, AXE, POLEARM, BLUNT, DAGGER, BOW, CROSSBOW, DUAL,
+      /** Staves, wands and the like: trained by the spells cast from them. Saved and sent by its place, so it stands at the end. */
+      STAFF;
 
       public String key() {
          return "mastery.solo_leveling." + this.name().toLowerCase(Locale.ROOT);
@@ -54,7 +56,7 @@ public final class Mastery {
       }
 
       public boolean melee() {
-         return this != BOW && this != CROSSBOW && this != DUAL;
+         return this != BOW && this != CROSSBOW && this != DUAL && this != STAFF;
       }
    }
 
@@ -93,13 +95,17 @@ public final class Mastery {
       return 3 + level(data, weapon) / 2 + Jobs.comboBonus(data);
    }
 
+   static final java.util.regex.Pattern STAVES = java.util.regex.Pattern.compile("(^|_)(staff|wand|scepter|sceptre|crozier)(_|$)");
+
    /** The kind of weapon an item is, or null. Modded weapons are recognised by their id, so no mod has to be present. */
    public static Weapon of(ItemStack stack) {
       if (stack.isEmpty()) {
          return null;
       }
       String path = BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath();
-      if (stack.getItem() instanceof CrossbowItem || path.contains("crossbow")) {
+      if (STAVES.matcher(path).find()) {
+         return Weapon.STAFF;
+      } else if (stack.getItem() instanceof CrossbowItem || path.contains("crossbow")) {
          return Weapon.CROSSBOW;
       } else if (stack.getItem() instanceof BowItem || path.endsWith("bow") || path.contains("slingshot")) {
          return Weapon.BOW;
@@ -165,6 +171,18 @@ public final class Mastery {
       if (skillDamage || !(event.getSource().getEntity() instanceof ServerPlayer player) || event.getEntity() == player || event.getAmount() <= 0.0F) {
          return;
       }
+      Weapon held = of(player.getMainHandItem());
+      Spells.Strike spell = Spells.now();
+      if (spell != null && (held == Weapon.STAFF || Mage.is(player)) || held == Weapon.STAFF && event.getSource().is(net.minecraft.world.damagesource.DamageTypes.INDIRECT_MAGIC)) {
+         if (held == Weapon.STAFF) {
+            onSpell(event, player, spell);
+         }
+         return;
+      }
+      if (held == Weapon.STAFF && event.getSource().getDirectEntity() == player) {
+         // a knock with the wood teaches no magic
+         return;
+      }
       boolean melee = event.getSource().getDirectEntity() == player;
       Weapon weapon;
       if (melee) {
@@ -215,6 +233,40 @@ public final class Mastery {
       }
       event.setAmount(amount * multiplier);
       player.syncData(SoloLeveling.DATA);
+   }
+
+   /**
+    * A spell cast from a staff (or, without a spell, the staff's own bolt). One cast is one step of the combo and one lesson,
+    * however often it lands; what a passive throws in uses the combo and builds none.
+    */
+   private static void onSpell(LivingIncomingDamageEvent event, ServerPlayer player, Spells.Strike strike) {
+      PlayerData data = Sys.data(player);
+      long now = player.level().getGameTime();
+      long[] combo = COMBOS.computeIfAbsent(player.getUUID(), id -> new long[2]);
+      boolean cast = strike == null || strike.spell() != null && strike.spell().active();
+      boolean fresh = cast && (strike == null || !strike.cast().counted);
+      if (now > combo[1]) {
+         combo[0] = 0L;
+      }
+      float multiplier = 1.0F + DAMAGE_PER_LEVEL * level(data, Weapon.STAFF);
+      if (fresh) {
+         combo[0] = Math.min(comboCap(data, Weapon.STAFF), combo[0] + 1L);
+         if (strike != null) {
+            strike.cast().counted = true;
+         }
+         train(player, Weapon.STAFF, event.getAmount());
+      }
+      if (cast) {
+         // a held spell keeps the combo alive while it lands
+         combo[1] = now + COMBO_TICKS;
+      }
+      if (fresh && combo[0] >= 2L) {
+         PacketDistributor.sendToPlayer(player, new Net.SystemMessage(Net.SystemMessage.COMBO, (int)combo[0], COMBO_TICKS));
+      }
+      event.setAmount(event.getAmount() * multiplier * (1.0F + DAMAGE_PER_COMBO * Math.max(0L, combo[0] - 1L)));
+      if (fresh) {
+         player.syncData(SoloLeveling.DATA);
+      }
    }
 
    /** The attack speed bonus for what is in the hands now: Dual Wield levels, plus the Twinblades' own. */

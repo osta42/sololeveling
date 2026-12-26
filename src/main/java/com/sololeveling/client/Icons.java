@@ -283,6 +283,62 @@ final class Icons {
       "...#.##.#...",
       "..#..##..#..",
       ".....##....."};
+   /** A crown of light over an open hand of power. */
+   private static final String[] OVERCHANNEL = {
+      ".....##.....",
+      "#....##....#",
+      ".#..####..#.",
+      "...##..##...",
+      "..##.##.##..",
+      "###.####.###",
+      "###.####.###",
+      "..##.##.##..",
+      "...##..##...",
+      ".#..####..#.",
+      "#....##....#",
+      ".....##....."};
+   /** Flames standing on a circle of ground. */
+   private static final String[] EMBER_FIELD = {
+      ".....#......",
+      ".....##.....",
+      "..#..##...#.",
+      "..#.####..#.",
+      ".##.####.##.",
+      ".###.#######",
+      "####..######",
+      ".##....####.",
+      "............",
+      "..########..",
+      "##........##",
+      "..########.."};
+   /** One mark, and everything drawn into it. */
+   private static final String[] LAST_WORD = {
+      "#....##....#",
+      ".#...##...#.",
+      ".....##.....",
+      ".....##.....",
+      "#....##....#",
+      "##...##...##",
+      "#....##....#",
+      ".....##.....",
+      "............",
+      ".....##.....",
+      ".#...##...#.",
+      "#..........#"};
+   /** A drop of mana behind a shell. */
+   static final String[] MANA_SHELL = {
+      "...######...",
+      ".##......##.",
+      ".#...##...#.",
+      "#....##....#",
+      "#...####...#",
+      "#..######..#",
+      "#..######..#",
+      "#..#####...#",
+      ".#..####..#.",
+      ".##......##.",
+      "...##..##...",
+      ".....##....."};
    /** Three arrows fanning out. */
    private static final String[] FANFIRE = {
       "##...##...##",
@@ -456,6 +512,9 @@ final class Icons {
          case ECHO_EDGE -> ECHO_EDGE;
          case UNDYING_EMBER -> UNDYING_EMBER;
          case CINDERFALL -> CINDERFALL;
+         case OVERCHANNEL -> OVERCHANNEL;
+         case EMBER_FIELD -> EMBER_FIELD;
+         case LAST_WORD -> LAST_WORD;
       };
    }
 

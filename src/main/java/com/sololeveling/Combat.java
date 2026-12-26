@@ -187,6 +187,16 @@ public final class Combat {
       }
       if (event.getSource().getEntity() instanceof ServerPlayer player && event.getEntity() != player && event.getNewDamage() > 0.0F) {
          boolean melee = event.getSource().getDirectEntity() == player;
+         if (Spells.now() != null) {
+            if (Mage.is(player)) {
+               // a cast, however many blows it is, takes a fifth of the posture at most
+               addPosture(event.getEntity(), Spells.posture(event.getEntity(), event.getNewDamage() * GearGrades.postureFactor(player)), player);
+               return;
+            }
+            // a spell seems a blow by hand to the game: it is no combo's last one and throws nothing up
+            addPosture(event.getEntity(), event.getNewDamage() * weaponFactor(Mastery.of(player.getMainHandItem())) * GearGrades.postureFactor(player), player);
+            return;
+         }
          float factor = melee ? weaponFactor(Mastery.of(player.getMainHandItem())) : Archery.fullDraw(event.getSource().getDirectEntity()) ? 1.0F : 0.5F;
          float most = event.getSource().getDirectEntity() instanceof net.minecraft.world.entity.projectile.AbstractArrow
             ? maxPosture(event.getEntity()) * ARROW_POSTURE * factor : Float.MAX_VALUE;
