@@ -33,6 +33,10 @@ final class GateS2Sea {
          case GateS2Ground.OAK -> c.set(x, y, z, Blocks.DARK_OAK_PLANKS);
          case GateS2Ground.SPRUCE -> c.set(x, y, z, Blocks.SPRUCE_PLANKS);
          case GateS2Ground.LOG -> c.set(x, y, z, Blocks.STRIPPED_DARK_OAK_LOG);
+         case GateS2Ground.BARK -> c.set(x, y, z, Blocks.DARK_OAK_LOG);
+         case GateS2Ground.BEAM -> c.set(x, y, z, Blocks.DARK_OAK_LOG.defaultBlockState().setValue(net.minecraft.world.level.block.RotatedPillarBlock.AXIS, net.minecraft.core.Direction.Axis.X));
+         case GateS2Ground.FENCE -> c.set(x, y, z, Blocks.DARK_OAK_FENCE);
+         case GateS2Ground.FALLEN -> c.set(x, y, z, Blocks.SNOW);
          case GateS2Ground.LIGHT -> c.set(x, y, z, Sculpt.UNSEEN);
          default -> c.set(x, y, z, Sculpt.WALL);
       }
@@ -70,7 +74,7 @@ final class GateS2Sea {
 
    private static Set<Block> own() {
       return Set.of(FloorBlocks.CLEAR_ICE.get(), FloorBlocks.PALE_ICE.get(), FloorBlocks.BLACK_ICE.get(), Blocks.SNOW_BLOCK, Blocks.BLUE_ICE, Blocks.PACKED_ICE, Blocks.BLUE_CONCRETE,
-         Blocks.DARK_OAK_PLANKS, Blocks.SPRUCE_PLANKS, Blocks.STRIPPED_DARK_OAK_LOG, Blocks.BARRIER, Blocks.WATER, Blocks.SNOW);
+         Blocks.DARK_OAK_PLANKS, Blocks.SPRUCE_PLANKS, Blocks.STRIPPED_DARK_OAK_LOG, Blocks.DARK_OAK_LOG, Blocks.DARK_OAK_FENCE, Blocks.BARRIER, Blocks.WATER, Blocks.SNOW);
    }
 
    // ---------------------------------------------------------------- the end of the sea

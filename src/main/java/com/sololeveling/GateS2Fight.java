@@ -511,7 +511,7 @@ final class GateS2Fight {
          }
          if (s.age % 3 == 0) {
             for (Mob mob : stage.level.getEntitiesOfClass(Mob.class, new AABB(stage.world(-29, -1, s.z - 1), stage.world(29, 2, s.z + 1)))) {
-               if (mob instanceof GateS2Mob one && !(mob instanceof GateS2Ysveld) && !s.struck.contains(mob.getUUID()) && this.rolls(s, stage.x(mob.getX()), stage.z(mob.getZ())) && one.onGround()) {
+               if (mob instanceof GateS2Mob one && !s.struck.contains(mob.getUUID()) && this.rolls(s, stage.x(mob.getX()), stage.z(mob.getZ())) && one.onGround()) {
                   s.struck.add(mob.getUUID());
                   mob.setDeltaMovement(0, 0.45, 0.5);
                   mob.hasImpulse = true;
@@ -605,10 +605,13 @@ final class GateS2Fight {
             stage.after(1 + k * 4, () -> GateS2Mob.lane(stage, stage.world(m[0], 0.15, m[1]), stage.world(m[0] + ax * 12, 0.15, m[1] + az * 12), 1.0, 1.4));
          }
          this.sound(SoundEvents.WOOD_BREAK, m[0], 2, m[1], 2.0F, 0.5F);
-         stage.after(30, () -> {
-            for (int y = 0; y < 3; y++) {
+         // its logs give way to the carved trunk the moment it begins to lean
+         stage.after(10, () -> {
+            for (int y = 0; y < GateS2Ground.trunk(n); y++) {
                GateS2Sea.drop(stage.level, stage.middle.offset(m[0], y, m[1]));
             }
+         });
+         stage.after(30, () -> {
             this.sound(SoundEvents.ANVIL_LAND, m[0] + ax * 6, 0, m[1] + az * 6, 1.4F, 0.5F);
             Vec3 foot = stage.world(m[0], 0, m[1]);
             for (ServerPlayer player : stage.hunters()) {
@@ -704,7 +707,7 @@ final class GateS2Fight {
       if (this.balls > 0 && stage.age >= this.balls && stage.near(GateS2Ground.HULK_X, GateS2Ground.HULK_Z, 17)) {
          this.balls = this.warned ? 0 : stage.age + 340;
          this.warned = true;
-         double v = (stage.level.random.nextInt(3) - 1) * 3.0, ax = GateS2Ground.AX, az = GateS2Ground.AZ;
+         double v = (stage.level.random.nextBoolean() ? 3.0 : -3.0), ax = GateS2Ground.AX, az = GateS2Ground.AZ;
          double fx = GateS2Ground.HULK_X + ax * 17 + az * v, fz = GateS2Ground.HULK_Z + az * 17 - ax * v;
          for (int i = 0; i < 4; i++) {
             stage.after(1 + i * 4, () -> GateS2Mob.lane(stage, stage.world(fx, 1.15, fz), stage.world(fx - ax * 34, 1.15, fz - az * 34), 0.9, 1.4));
@@ -1018,7 +1021,7 @@ final class GateS2Fight {
          this.everywhere(SoundEvents.PARROT_AMBIENT, 0.25F, 1.7F);
       }
       if (t == 340 && this.foundBoat) {
-         stage.prop("boat", -12, -0.9, -70, 90, 2);
+         stage.prop("boat", -12, -0.9, -70, -90, 2);
       }
       if (t == 400) {
          this.sound(SoundEvents.POINTED_DRIPSTONE_DRIP_WATER, 0, 0, -34, 2.0F, 0.6F);

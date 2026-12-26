@@ -134,7 +134,7 @@ final class GateS2Shapes {
                s.shard(p, v(p[0] + (hash(col, q, 12) - .5) * 4, p[1] - l * (q == 2 ? -.3 : 1), p[2] + 1.5 + 5 * hash(col, q, 13)), 1 + Math.floor(hash(col, q, 14) * 3) * .4, q == 1 ? SNOW : PALEICE);
             }
          }
-         s.bone("crest" + stave, "belly" + stave, null);
+         s.bone("spume" + stave, "crest" + stave, on(mid, JOINTS[2]));
          for (int q = 0; q < (far ? 2 : 6); q++) {
             double x = mid - 5 + 10 * hash(stave, q, 21), l = step(2 + 7 * hash(stave, q, 22), 1);
             double[] p = on(x, 14 + q % 4);
@@ -219,23 +219,25 @@ final class GateS2Shapes {
       }
    }
 
-   /** The waterspout over the Hanging Rain, in six rings that turn a little with every heartbeat. */
+   /** Up to 26 blocks the waterspout is real ice; its open top is carved in three rings, which turn a little with every heartbeat. */
+   static final int SPOUT = 3;
+
    private static void spout(SculptProps s) {
-      for (int ring = 0; ring < 6; ring++) {
-         double y0 = ring * 7.6, y1 = y0 + 8;
+      for (int ring = 0; ring < SPOUT; ring++) {
+         double y0 = 25.6 + ring * 6.4, y1 = y0 + 6.8;
          s.bone("spout" + ring, "root", v(GateS2Ground.RAIN_X, 0, GateS2Ground.RAIN_Z));
          for (int i = 0; i < 18; i++) {
             double a = Math.PI * 2 * i / 18 + ring * .7, b = a + .55, r0 = girth(y0), r1 = girth(y1);
             s.bar(v(GateS2Ground.RAIN_X + Math.cos(a) * r0, y0, GateS2Ground.RAIN_Z + Math.sin(a) * r0), v(GateS2Ground.RAIN_X + Math.cos(b) * r1, y1, GateS2Ground.RAIN_Z + Math.sin(b) * r1),
                v(-Math.sin(a), 0, Math.cos(a)), 2 * Math.PI * Math.max(r0, r1) / 18 + .25, .6, i % 5 == 0 ? PALEICE : WATER[2 + (i + ring) % 3]);
             if (i % 2 == 0) {
-               double h = 1 + 5 * hash(i, ring, 51), r = girth(y0 + h) + .3;
+               double h = 1 + 4 * hash(i, ring, 51), r = girth(y0 + h) + .3;
                double[] p = v(GateS2Ground.RAIN_X + Math.cos(a + .2) * r, y0 + h, GateS2Ground.RAIN_Z + Math.sin(a + .2) * r);
                s.shard(p, v(p[0] - Math.sin(a) * 1.6 + Math.cos(a) * .7, p[1] + 1.5, p[2] + Math.cos(a) * 1.6 + Math.sin(a) * .7), .5, FOAM);
             }
          }
       }
-      s.bone("spout5", "root", null);
+      s.bone("spout" + (SPOUT - 1), "root", null);
       for (int i = 0; i < 26; i++) {
          double a = Math.PI * 2 * i / 26, r = 10 + 5 * hash(i, 1, 52);
          s.shard(v(GateS2Ground.RAIN_X + Math.cos(a) * 7, 44, GateS2Ground.RAIN_Z + Math.sin(a) * 7), v(GateS2Ground.RAIN_X + Math.cos(a + .5) * r, 46 + 4 * hash(i, 2, 52), GateS2Ground.RAIN_Z + Math.sin(a + .5) * r), 1.6, i % 3 == 0 ? FOAM : ICE);
@@ -243,7 +245,7 @@ final class GateS2Shapes {
    }
 
    private static double girth(double y) {
-      return y < 27 ? 3.35 - .7 * Math.sin(y / 27 * Math.PI) : 3.35 + Math.pow((y - 27) / 19, 2) * 5.5;
+      return 4.35 + Math.pow(Math.max(0, y - 25.6) / 19, 2) * 4.6;
    }
 
    private static void wreckage(SculptProps s) {
@@ -382,58 +384,35 @@ final class GateS2Shapes {
       s.box(1.3, 12.3, -14.6, 1.7, 12.7, -14.4, Sculpt.GOLD);
    }
 
-   /** The Patience: a hull broken off at both ends, seen from inside and out. Its floor is y 0, its deck overhead y 9, its long axis z. */
+   /** What blocks cannot show of the Patience: icicles, splintered masts, torn shrouds, her guns and hammocks. Its floor is y 0, its deck overhead y 9, its long axis z. */
    static void patience(SculptProps s) {
       s.blocksAt(0, 0, 0, 0);
       s.bone("hulk", "root", v(0, 0, 0));
-      for (int i = -19; i <= 19; i++) {
-         double z = i, end = Math.abs(i) / 19.0;
+      for (int i = -17; i <= 17; i++) {
          for (int k = -1; k <= 1; k += 2) {
-            for (int row = 0; row < 6; row++) {
-               // planks are gone at the ends, and here and there the sky looks in
-               if (end > .82 && hash(i, row + k, 5) < (end - .74) * 3.4 || hash(i, row * 3 + k, 6) < .05) {
-                  continue;
-               }
-               double y0 = -1.4 + row * 1.9, y1 = y0 + 1.86, x0 = side(y0), x1 = side(y1);
-               s.bar(v(k * x0, y0, z), v(k * x1, y1, z), v(0, 0, 1), 1.02, .3, (row + (i + 19) / 5) % 3 == 0 ? HULLDARK : HULL);
-            }
-            if (i % 3 == 0) {
-               for (int row = 0; row < 4; row++) {
-                  double y0 = -1 + row * 2.8, y1 = y0 + 2.9;
-                  s.bar(v(k * (side(y0) - .35), y0, z), v(k * (side(y1) - .35), y1, z), v(0, 0, 1), .5, .5, HULLDARK);
-               }
-               s.limb(v(k * 5.2, 7.6, z), v(k * 3.4, 9.1, z), .36, HULLDARK);
-            }
             if (i % 2 == 0) {
-               s.shard(v(k * (side(5) + .2), 5.4 + 2 * hash(i, k + 1, 8), z), v(k * (side(3) + .25), 2.6 + 2 * hash(i, k + 1, 8), z), .34, PALEICE);
-               s.shard(v(k * 4.9, 9.1, z + .4), v(k * 4.9, 7.6 + hash(i, k + 1, 9), z + .4), .22, PALEICE);
+               s.shard(v(k * 6.9, 9.6, i), v(k * 7.1, 7.2 + 1.6 * hash(i, k + 1, 8), i), .34, PALEICE);
+            } else if (hash(i, k + 1, 9) > .4) {
+               s.shard(v(k * 5.2, 8.9, i + .4), v(k * 5.2, 7.2 + hash(i, k + 1, 10), i + .4), .22, PALEICE);
             }
-         }
-         if (end < .9 || hash(i, 1, 10) > .5) {
-            for (int k = 0; k < 4; k++) {
-               if (hash(i, k, 11) > .07) {
-                  s.box(-5.9 + k * 2.95, 9.1, z - .51, -5.9 + (k + 1) * 2.95, 9.4, z + .51, (k + i / 4) % 3 == 0 ? HULLDARK : HULL);
-               }
-            }
-         }
-         if (i % 3 == 0) {
-            s.box(-5.6, 8.6, z - .25, 5.6, 9.1, z + .25, HULLDARK);
-         }
-      }
-      // on deck: rails, stumps of two masts, snow
-      for (int k = -1; k <= 1; k += 2) {
-         for (int i = -17; i <= 17; i += 2) {
-            if (hash(i, k + 1, 12) > .25) {
-               s.limb(v(k * 5.9, 9.4, i), v(k * 5.9, 10.7, i), .22, HULL);
-               s.box(k * 5.9 - .2, 10.6, i - 1.02, k * 5.9 + .2, 10.9, i + 1.02, hash(i, k + 1, 13) > .5 ? SNOW : HULL);
+            if (i % 4 == 0) {
+               // knees under the deck beams
+               s.limb(v(k * 6, 6.6, i), v(k * 4.2, 8.2, i), .34, HULLDARK);
             }
          }
       }
       for (int m = -1; m <= 1; m += 2) {
-         s.limb(v(0, 9.2, m * 8), v(.5 * m, 13.4 + m, m * 8 + .7), 1.1, HULL);
-         s.shard(v(.5 * m, 13.2 + m, m * 8 + .7), v(.9 * m, 15.6 + m, m * 8 + 1), .8, HULLDARK);
-         s.limb(v(0, 0, m * 8), v(0, 9.2, m * 8), .9, HULLDARK);
-         s.ring(v(0, 2, m * 8), v(0, 1, 0), .62, .12, .24, 8, OLDIRON, 0);
+         double top = 12 + m;
+         for (int q = 0; q < 5; q++) {
+            double a = Math.PI * 2 * q / 5;
+            s.shard(v(Math.cos(a) * .3, top - .2, m * 8 + Math.sin(a) * .3), v(Math.cos(a) * .55, top + 1 + 1.6 * hash(q, m + 1, 12), m * 8 + Math.sin(a) * .55), .36, HULLDARK);
+         }
+         s.ring(v(0, 2, m * 8), v(0, 1, 0), .82, .12, .24, 8, OLDIRON, 0);
+         for (int k = -1; k <= 1; k += 2) {
+            s.limb(v(k * 6.6, 10.4, m * 8 - 1.4), v(k * .4, top, m * 8), .1, INK);
+            s.limb(v(k * 6.6, 10.4, m * 8 + 1.4), v(k * .4, top, m * 8), .1, INK);
+            s.limb(v(k * 4.7, 10.4 + (top - 10.4) * .3, m * 8 - 1), v(k * 4.7, 10.4 + (top - 10.4) * .3, m * 8 + 1), .08, INK);
+         }
       }
       // what she carried: guns at their ports, hammocks, a table laid
       for (int k = -1; k <= 1; k += 2) {
@@ -447,6 +426,7 @@ final class GateS2Shapes {
                s.disc(v(k * 4.6 + .5 * w, .24, z - .5), v(0, 0, 1), .26, .12, 4, HULLDARK);
             }
          }
+         s.bone("cloth", "hulk", v(0, 6.6, 0));
          for (int i = 0; i < 4; i++) {
             double z = -13.5 + i * 8;
             for (int q = 0; q < 6; q++) {
@@ -454,16 +434,13 @@ final class GateS2Shapes {
                s.bar(v(k * 3.7, 6.6 - 4.4 * t * (1 - t), z - 1.6 + 3.2 * t), v(k * 3.7, 6.6 - 4.4 * t1 * (1 - t1), z - 1.6 + 3.2 * t1), v(1, 0, 0), q == 0 || q == 5 ? .2 : .85, .1, SAIL);
             }
          }
+         s.bone("hulk", "", null);
       }
       // aurora light comes through her broken deck
       for (int i = 0; i < 5; i++) {
          double z = -12 + i * 6;
          s.shard(v(1.5 - i % 3, 9.1, z), v(1.6 - i % 3, 6.4 + hash(i, 4, 4), z), .5, WATER[5]);
       }
-   }
-
-   private static double side(double y) {
-      return y < 2 ? 5.1 + .35 * Math.max(0, y) : 5.8 + .3 * Math.sin((y - 2) / 7 * Math.PI);
    }
 
    /** Seven masts of a fleet under the ice; each on three bones, so that it can fall any way. */
@@ -477,8 +454,11 @@ final class GateS2Shapes {
          s.bone("tip" + i, "way" + i, foot);
          s.bone("mast" + i, "tip" + i, foot);
          s.blocksAt(x, 0, z, turn);
-         s.limb(v(0, 0, 0), v(0, h * .6, 0), 1.06, HULL);
-         s.limb(v(0, h * .55, 0), v(0, h, 0), .7, HULL);
+         // while it stands its trunk is real logs; this one is only seen when it falls
+         s.bone("trunk" + i, "mast" + i, foot);
+         s.limb(v(0, 0, 0), v(0, GateS2Ground.trunk(i), 0), 1, HULL);
+         s.bone("mast" + i, "", null);
+         s.limb(v(0, GateS2Ground.trunk(i) - .1, 0), v(0, h, 0), .7, HULL);
          for (int k = 0; k < 3; k++) {
             s.disc(v(0, 1.4 + k * h * .28, 0), v(0, 1, 0), .66, .24, 4, OLDIRON);
          }

@@ -5,7 +5,7 @@ package com.sololeveling;
  * and where its creatures wait. Nothing of the game is used here, so the whole place can be laid and walked outside it.
  */
 final class GateS2Ground {
-   static final int CLEAR = 1, PALE = 2, SNOW = 3, BLUE = 4, PACKED = 5, BLACK = 6, DEEP = 7, OAK = 8, SPRUCE = 9, WALL = 10, LIGHT = 11, LOG = 12;
+   static final int CLEAR = 1, PALE = 2, SNOW = 3, BLUE = 4, PACKED = 5, BLACK = 6, DEEP = 7, OAK = 8, SPRUCE = 9, WALL = 10, LIGHT = 11, LOG = 12, BARK = 13, BEAM = 14, FENCE = 15, FALLEN = 16;
    /** The Lee's middle and its half width. */
    static final double LEE_Z = -34, LEE = 30;
    static final int STILLHAND = 0, SPINDRIFT = 1, LEADSMAN = 2, BULKHEAD = 3, PROW = 4, TRAWL = 5;
@@ -275,16 +275,57 @@ final class GateS2Ground {
             }
          }
       }
-      for (int[] m : MASTS) {
-         for (int y = 0; y < 3; y++) {
+      for (int k = 0; k < MASTS.length; k++) {
+         int[] m = MASTS[k];
+         for (int y = 0; y < trunk(k); y++) {
             to.set(m[0], y, m[1], LOG);
          }
       }
       spout(to);
-      if (arrangement == 0) {
-         hulk(to);
-      }
+      root(to, arrangement);
+      hulk(to, arrangement);
       lights(to, arrangement);
+   }
+
+   /** How high a mast stands in real logs; its top, its yard and its rags are carved. */
+   static int trunk(int mast) {
+      return 9 + mast % 3;
+   }
+
+   /** How high the ice at the great wave's foot stands here: the carved wave grows out of it. */
+   private static int heap(int x, int z, int arrangement) {
+      double d = z - foot(x);
+      if (Math.abs(x) > 100 || d < -1.5 || d > 7.5) {
+         return -99;
+      }
+      double t = Math.min(1, (8 - d) / 4.6), high = 32 - 12 * Math.pow(x / 100.0, 2) + 13 * (noise(x, 5, 7, 31) - .5) + 5 * (noise(x, z, 2.6, 32) - .5);
+      // behind the ship it stays lower, so that her sides stand out
+      if (x > -56 && x < -6) {
+         high = Math.min(high, 23);
+      }
+      int ground = height(x, z, arrangement);
+      return (int)Math.round(ground + Math.max(0, high - ground) * Math.pow(t, 1.25));
+   }
+
+   /** The foot and lower back of the great wave: real ice and snow, frozen in steps and pillars. */
+   private static void root(Lay to, int arrangement) {
+      for (int x = -100; x <= 100; x++) {
+         int from = (int)Math.ceil(foot(x) - 1), to1 = (int)Math.floor(foot(x) + 7);
+         for (int z = from; z <= to1; z++) {
+            int y = heap(x, z, arrangement), low = Math.max(height(x, z, arrangement), Math.min(y - 2, Math.min(heap(x, z + 1, arrangement), Math.min(heap(x - 1, z, arrangement), heap(x + 1, z, arrangement)))));
+            boolean vein = Math.floorMod(x, 10) == 4 || noise(x, 7, 1.7, 33) > .84;
+            for (int i = low; i < y; i++) {
+               if (to.empty(x, i, z) || i > height(x, z, arrangement)) {
+                  boolean top = i == y - 1;
+                  to.set(x, i, z, top && noise(x, z, 3, 34) > .4 ? SNOW : vein || top ? PALE : noise(x, i, 4, 35) > .5 + (i - 12) * .015 ? BLUE : PACKED);
+               }
+            }
+         }
+         if (Math.floorMod(x, 8) == 0) {
+            int z = (int)Math.floor(foot(x) + 8);
+            to.set(x, height(x, z, arrangement) + 8, z, LIGHT);
+         }
+      }
    }
 
    /** The stair of ice round the spout, two and a half turns up to a ledge. */
@@ -293,8 +334,12 @@ final class GateS2Ground {
          for (int dz = -9; dz <= 9; dz++) {
             double r = Math.hypot(dx, dz);
             if (r >= 3.4 && r < 4.6) {
+               // a stopped waterspout: its streaks wind up it like the stair
+               double turn = Math.atan2(dz, dx) / Math.PI / 2;
                for (int y = 1; y <= 26; y++) {
-                  to.set(RAIN_X + dx, y, RAIN_Z + dz, WALL);
+                  double streak = turn * 5 - y * .14 + .5 * noise(dx + 20, y, 5, 36);
+                  streak -= Math.floor(streak);
+                  to.set(RAIN_X + dx, y, RAIN_Z + dz, streak < .2 ? SNOW : streak < .42 ? PALE : streak < .72 ? PACKED : BLUE);
                }
             }
             if (r < 4.6 || r > 8.2) {
@@ -316,29 +361,64 @@ final class GateS2Ground {
       }
    }
 
-   /** The Patience: a floor of planks, and what cannot be walked through behind her drawn sides. */
-   private static void hulk(Lay to) {
-      for (int x = -72; x <= -32; x++) {
-         for (int z = 14; z <= 62; z++) {
-            double dx = x - HULK_X, dz = z - HULK_Z, u = dx * AX + dz * AZ, v = -dx * AZ + dz * AX;
-            if (Math.abs(u) > 20 || Math.abs(v) > 6.8) {
+   /** How wide the Patience is at this height above the ice, inside, to one side. */
+   private static double beam(int y) {
+      return 5.7 + .75 * Math.sin(Math.min(1, (y - 1) / 9.0) * Math.PI);
+   }
+
+   /** The Patience, plank by plank: hull, deck, beams, ribs, rails and the stumps of her masts. In the other arrangement the sea has her up to the deck. */
+   private static void hulk(Lay to, int arrangement) {
+      for (int x = -76; x <= -28; x++) {
+         for (int z = 12; z <= 64; z++) {
+            double dx = x - HULK_X, dz = z - HULK_Z, u = dx * AX + dz * AZ, v = -dx * AZ + dz * AX, end = Math.abs(u) / 18.5;
+            if (Math.abs(u) > 20 || Math.abs(v) > 9) {
                continue;
             }
-            if (Math.abs(v) <= 5.2 && Math.abs(u) + 3 * hash(x, 3, z) < 20 && height(x, z, 0) == 1) {
-               to.set(x, 0, z, Math.floorMod((int)Math.floor(v + 40), 3) == 0 ? SPRUCE : OAK);
+            int ground = height(x, z, arrangement), row = Math.floorMod((int)Math.floor(v + 40), 3), rib = Math.floorMod((int)Math.floor(u + 40), 4);
+            if (arrangement == 0 && Math.abs(v) <= 5.2 && Math.abs(u) + 3 * hash(x, 3, z) < 20 && ground == 1) {
+               to.set(x, 0, z, row == 0 ? SPRUCE : OAK);
             }
-            if (Math.abs(u) <= 18) {
-               if (Math.abs(v) > 5.7) {
-                  for (int y = 1; y <= 10; y++) {
-                     if (to.empty(x, y, z)) {
-                        to.set(x, y, z, WALL);
-                     }
-                  }
-               } else if (to.empty(x, 10, z)) {
-                  to.set(x, 10, z, WALL);
+            if (end > 1) {
+               continue;
+            }
+            for (int y = 1; y <= 10; y++) {
+               double w = beam(y), off = Math.abs(v) - w;
+               // torn open at both ends, and higher up a plank is missing here and there
+               boolean torn = end > .78 && y > 3 && hash(x / 2 + y, 7, z / 2) < (end - .7) * 2.6 || y > 4 && y < 9 && hash(x, y, z) < .05;
+               if (off > 0 && off <= 1.05 && !torn) {
+                  put(to, x, y, z, ground, y == 4 || y == 8 ? SPRUCE : hash(x + y, 9, z) > .86 ? SPRUCE : OAK);
+               } else if (off > 1.05 && off <= 1.95 && rib == 0 && y < 10 && !torn) {
+                  put(to, x, y, z, ground, BARK);
                }
             }
+            if (Math.abs(v) <= beam(10)) {
+               if (end < .84 || hash(x, 11, z) > .5) {
+                  if (hash(x, 12, z) > .04) {
+                     put(to, x, 10, z, ground, row == 0 ? SPRUCE : OAK);
+                  }
+               }
+               if (rib == 0 && end < .9) {
+                  put(to, x, 9, z, ground, BEAM);
+               }
+               if (hash(x / 2, 13, z / 2) > .6 && end < .8) {
+                  put(to, x, 11, z, ground, FALLEN);
+               }
+            } else if (Math.abs(v) <= beam(10) + 1.05 && end < .92 && hash(x / 3, 14, z / 3) > .25) {
+               put(to, x, 11, z, ground, FENCE);
+            }
          }
+      }
+      for (int k = -1; k <= 1; k += 2) {
+         int x = (int)Math.round(HULK_X + AX * 8 * k), z = (int)Math.round(HULK_Z + AZ * 8 * k);
+         for (int y = 1; y < 14 + k; y++) {
+            put(to, x, y, z, height(x, z, arrangement), BARK);
+         }
+      }
+   }
+
+   private static void put(Lay to, int x, int y, int z, int ground, int kind) {
+      if (y >= ground) {
+         to.set(x, y, z, kind);
       }
    }
 
