@@ -1211,7 +1211,7 @@ public final class Floor09Mobs {
             this.railed = 0;
             level.playSound(null, this.ring.x, this.ring.y, this.ring.z, SoundEvents.WOOD_BREAK, net.minecraft.sounds.SoundSource.HOSTILE, 2, .5F);
             Fx.shards(level, this.ring.x, this.ring.y + .8, this.ring.z, 46, 1.9, .4, 0x9A5340);
-            Fight.burst(this, this.ring.x, this.ring.y, this.ring.z, RAILS, this.power(1.8F), Fight.blocks(this));
+            Fight.burst(this, this.ring.x, this.ring.y, this.ring.z, RAILS, this.power(1.6F), Fight.blocks(this));
          }
       }
 

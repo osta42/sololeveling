@@ -140,7 +140,7 @@ Three kinds, 14 in all: nine Shorn, three Harks, two Yoked. At level 117 an ordi
 | Attack | Warning | Reach | Damage | Cooldown | Answer | Parry |
 |---|---|---|---|---|---|---|
 | Charge | Paws three times, bars scrape sparks, a bellow, 30 ticks; a line on the floor | 18 long, 3 wide | 2.5 (40), thrown 5 | 9 s | Step aside, best with iron behind you | No, too heavy |
-| Hook | Head goes down and to one side, iron groans, 20 ticks | Half circle in front, 4 | 1.8 (28) | 4 s | Parry, or go the way its head went | Yes |
+| Hook | Head goes down and to one side, iron groans, 20 ticks | Half circle in front, 4 | 1.6 | 4 s | Parry, or go the way its head went | Yes |
 | Stamp | Rears, 22 ticks; a ring on the floor | Circle of 5 | 1.2 (19) | 11 s | Get out of the ring | No |
 
 **Numbers.** Health 2.5 (about 2,440). Body 2.4 wide, 2.8 high. Walks 3.2 blocks a second, charges 11. Step height 1.2.

@@ -169,7 +169,7 @@ Four kinds, all driven by pressure and valves. No blades, saws, arms or belts: t
 
 | Attack | Warning | Reach | Damage | Rest | Answer | Parry |
 |---|---|---|---|---|---|---|
-| Round | **Arms rise**, a rising whirr, a gold ring on the floor at the balls' path (heavy) | from 1.8 out to the step's width plus 1 | 1.8, pushes 3 | 3 beats | **Go in**: against the spindle is safe. Or stand clear, or parry | Yes |
+| Round | **Arms rise**, a rising whirr, a gold ring on the floor at the balls' path (heavy) | from 1.8 out to the step's width plus 1 | 1.6, pushes 3 | 3 beats | **Go in**: against the spindle is safe. Or stand clear, or parry | Yes |
 | Drop | **Arms fold**, the whirr sinks, an orange disc at its foot (heavy) | 3.2 round | 2.6 | 4 beats | **Go out.** Then hit it: its balls stick for one beat | No (from above) |
 | Open the Main | Once, at half health: stops, one arm on the wheel of the Main's collar, two beats | the eight vents of the North Deck: four, then the other four on the next beat | the vent's | once | Stand on the ones that just blew | No |
 

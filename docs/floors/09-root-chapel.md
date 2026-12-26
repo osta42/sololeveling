@@ -163,7 +163,7 @@ Four kinds: wood that has taken the shape of worship. Bark brown outside, hollow
 | Attack | Warning | Reach | Damage | Rest | Answer | Parry |
 |---|---|---|---|---|---|---|
 | Rod | Swung back low, candles stream sideways, 24 ticks, gold flash at 14 | 5, 140 degrees | 1.6, pushes 3 | 60 ticks | Parry, or stand inside, against the robe | Yes |
-| Rail | Plants the rod, 26 ticks; an orange ring 3.5 out round the hunter, **with a gap 2.4 wide toward the Verger** | the ring grows up as a fence of roots, closes in 24 ticks later | 1.8 when it closes | 170 ticks | Run at it, through the gap. Late: the fence breaks after two blows | No |
+| Rail | Plants the rod, 26 ticks; an orange ring 3.5 out round the hunter, **with a gap 2.4 wide toward the Verger** | the ring grows up as a fence of roots, closes in 24 ticks later | 1.6 when it closes | 170 ticks | Run at it, through the gap. Late: the fence breaks after two blows | No |
 | Thrust | Rod levelled, candles forward, 20 ticks, a gold lane | 7 long, 1.2 wide | 1.2 | 60 ticks | Side step, or parry | Yes |
 
 - **Takes root.** When it drinks (below 40%) it plants itself in the pool. 5% of its health in damage tears it loose and staggers it for 2 seconds. This is the best time to hit it.

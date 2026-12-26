@@ -1286,7 +1286,7 @@ final class Floor04Beasts {
                      float angle = Mth.wrapDegrees(to - this.getYRot());
                      // the head went down on one side and comes up across: beside where it went down is free
                      if (flat(this.getX(), this.getZ(), player) <= 4.4 && Math.abs(angle) <= 90 && !(angle * this.side > 42) && Math.abs(player.getY() - this.getY()) < 3
-                        && Fight.hurt(player, this.damageSources().mobAttack(this), this.power(1.8F))) {
+                        && Fight.hurt(player, this.damageSources().mobAttack(this), this.power(1.6F))) {
                         Fight.throwBack(player, this.getX(), this.getZ(), Fight.blocks(this), .4);
                      }
                   }

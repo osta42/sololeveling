@@ -1465,7 +1465,7 @@ public final class Floor06Machines {
                }
                for (ServerPlayer player : this.hunters(reach + 3.0)) {
                   double d = flat(this.getX(), this.getZ(), player);
-                  if (d >= 1.8 && d <= reach + 0.3 && Math.abs(player.getY() - this.getY()) < 3.0 && Fight.hurt(player, this.damageSources().mobAttack(this), this.power(1.8F))) {
+                  if (d >= 1.8 && d <= reach + 0.3 && Math.abs(player.getY() - this.getY()) < 3.0 && Fight.hurt(player, this.damageSources().mobAttack(this), this.power(1.6F))) {
                      Fight.throwBack(player, this.getX(), this.getZ(), Fight.blocks(this), 0.36);
                   }
                }
