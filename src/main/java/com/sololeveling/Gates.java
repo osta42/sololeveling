@@ -427,7 +427,7 @@ public final class Gates {
       ServerLevel level = (net.minecraft.server.level.ServerLevel) player.level();
       PlayerData data = Sys.data(player);
       if (data.level < MIN_LEVEL || level.getDifficulty() == Difficulty.PEACEFUL || player.isSpectator() || player.isCreative() || !player.isAlive()
-         || Trials.active(player) || Floors.floor(player) != 0) {
+         || Trials.active(player) || Floors.floor(player) != 0 || GateSpace.is(level)) {
          return;
       }
       long now = level.getGameTime();

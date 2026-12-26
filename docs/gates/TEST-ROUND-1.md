@@ -94,3 +94,13 @@ Other programs ran beside it, so the frame rates are low estimates. Mended after
 | s2 | not fought | | | the pictures are right; crash in the view of Ysveld's throw: no target set. In a fight one always is |
 
 Mended: Ysveld always has a target; and for all gates and floors, a mistake in a creature's attack now ends that attack and is logged as FAULT instead of stopping the server (`FloorMob.playing`). The self-test wants none. s2 and s3 are fought after game 6. The odd exit code of game 1 did not come again here (this one ended by the crash).
+
+## Game 3 (14:46 to 15:02, eecfa93): e1, e5, d1, d6 fought and WON; 10 of 25, no error, closed cleanly
+| Gate | Lord | Lowest fps | Loot | Seen |
+|---|---|---|---|---|
+| e1 | 67 s | 25 (one moment) | rune, 6 iron, 4 emeralds | the beam, the red glass and the dawn at the end; right. A deckhand in the dark cannot be hurt, as meant |
+| e5 | 30 s | 74 | rune, lapis, bottles | right; the whale comes down and the curtain closes |
+| d1 | 52 s | 40 | rune, diamond, bottles | right; "At last it rains." |
+| d6 | 31 s | 52 | rune, gold, bottles | right; whether the turning floor jitters only a person can tell |
+
+Mended: one of the old world gates could open inside a sealed gate (seen in d6), as the hunts could.
