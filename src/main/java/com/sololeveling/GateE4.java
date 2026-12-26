@@ -214,7 +214,13 @@ public final class GateE4 extends GatePlan {
    private FloorMob put(GateStage stage, int group, int where, int kind, int n) {
       double way = stage.arrangement == 0 ? 1.0 : -1.0;
       double[] middle = GROUPS[where], spot = SPOTS[n % SPOTS.length];
-      double x = way * (middle[0] + spot[0]), z = middle[1] + spot[1], y = GateE4Well.ground(stage.arrangement, Math.round(x), Math.round(z));
+      double x = way * (middle[0] + spot[0]), z = middle[1] + spot[1], y = 0;
+      // no shoulder in the slope beside it
+      for (double dx = -0.5; dx <= 0.5; dx += 0.5) {
+         for (double dz = -0.5; dz <= 0.5; dz += 0.5) {
+            y = Math.max(y, GateE4Well.ground(stage.arrangement, Math.round(x + dx), Math.round(z + dz)));
+         }
+      }
       float yaw = (float)Math.toDegrees(Math.atan2(-x, z)) + 180.0F;
       return switch (kind) {
          case 0 -> stage.add(group, tuppence.get(), x, y, z, (float)(Sculpt.hash(n, where, 3) * 360));

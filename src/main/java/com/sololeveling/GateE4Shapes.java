@@ -156,7 +156,19 @@ final class GateE4Shapes extends Sculpt {
 
       // the inside: dark, with silk round it, and what it had last
       S.disc(v(0, 25, 6), v(0, .2, 1), 18, 5, 7, THROAT);
-      S.ring(v(0, 25, 8), v(0, .2, 1), 18.6, 5, 5, 14, SILKD, 0);
+      for (int i = 0; i < 14; i++) {
+         double a = Math.PI * 2 * i / 14, b = Math.PI * 2 * (i + 1) / 14, low = Math.sin((a + b) / 2);
+         S.bar(v(Math.cos(a) * 18.6, 25 + Math.sin(a) * 18.2, 8 - 3.6 * Math.sin(a)), v(Math.cos(b) * 18.6, 25 + Math.sin(b) * 18.2, 8 - 3.6 * Math.sin(b)), v(0, 0, 1), 5, 5, low < -.3 ? HIDED : SILKD);
+      }
+      // under the lining, for when the pouch hangs away from it
+      for (int i = 0; i < 9; i++) {
+         double a = Math.PI * (1.02 + i * .1067), b = a + Math.PI * .1067;
+         S.bar(v(Math.cos(a) * 21.6, 25 + Math.sin(a) * 21.4, 8.6), v(Math.cos(b) * 21.6, 25 + Math.sin(b) * 21.4, 8.6), v(0, 0, 1), 9, 2, i % 3 == 1 ? HIDE : HIDED);
+         if (i > 0 && i < 8) {
+            double m = (a + b) / 2;
+            S.bar(v(Math.cos(m) * 22, 25 + Math.sin(m) * 21.8, 11), v(Math.cos(m) * 15, 25 + Math.sin(m) * 14.6, 13.6), v(-Math.sin(m), Math.cos(m), 0), 7.6, 2, i % 3 == 0 ? HIDE : HIDED);
+         }
+      }
       S.ring(v(0, 24, 9.4), v(0, .2, 1), 13, 3.4, 3, 12, SILK, 0);
       for (int i = 0; i < 7; i++) small(S, v(-9 + i * 3, 15.6 + 2 * hash(i, 1, 3), 11 + 2 * hash(i, 2, 3)), v(hash(i, 3, 3) - .5, 1, hash(i, 4, 3) - .5), 3.4, 1.2, metal(hash(i, 5, 3)));
       // the upper lip and its brass
