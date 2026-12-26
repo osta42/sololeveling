@@ -3597,6 +3597,12 @@ int levelWas = data.level;
          Party.onTick(null);
       }
       this.check("no answer in time counts as no", !went[0] && Party.readyState(group, c.getUUID()) == 0 && Party.promptOf(c.getUUID()) == 0);
+      boolean[] off = {false};
+      Party.readyCheck(d, Party.FLOOR, 7, 0, () -> went[0] = true, () -> off[0] = true);
+      Party.answer(b, Party.promptOf(b.getUUID()), true);
+      Party.leave(d);
+      this.check("whoever started the check leaves: it is off and nobody is asked any more", !went[0] && off[0] && group.check == null && Party.promptOf(c.getUUID()) == 0
+         && Party.promptOf(a.getUUID()) == 0 && group.size() == 3 && Party.join(d, group) == Party.Result.OK);
 
       // ---- summon
       Party.crown = true;
