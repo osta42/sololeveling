@@ -204,3 +204,28 @@ Read from the jars (names only, not played):
 - Bosses in the Nether and the End.
 - Whether a joining outsider may open the per-player chests.
 - Settled on 2026-12-17: damage cap, live-monster cap, block protection, attrition, the refresh clock, returning after a summon, the first gate environments, the tier ban, what is blocked in a gate, the old timed rift.
+
+## Who may start what a party does (2026-12-26, Solo Leveling 2.76.0)
+The owner: "leader only but a member can request a raid with the laeaders approveale then everyoone can ready up kinda thing". The details are defaults the owner can change. The code is `Party.approve`.
+
+- The leader presses Enter: the ready check, as before.
+- Another member presses Enter: the leader gets a box at the edge of the screen ("PARTY REQUEST", who, which raid, its rank), 30 seconds, Allow or Refuse with the same two keys as every question. It is not a screen, so it can come up in a fight, and it can be answered from anywhere.
+- Allow starts the ready check for the rest; the asker and the leader count as ready. Refuse, or no answer, ends it and the asker is told. One request at a time in a party.
+- If the asker has walked away or the raid is gone when the yes comes, both are told and nothing starts.
+- While the leader is out of the game the first member who is in it stands in (`Party.head`); a stand-in who asks needs no approval. Hunters without a party, and a raid the party is already inside: as before.
+- Sealed gates the same way, before the gate is opened, so a refusal does not use it up. Who goes in after the yes has not changed, for both.
+- **Everything a party starts together** (owner, later the same day: "leader needs to apporve all parrty activiteis"):
+  - Camps: a member's yes at a camp asks the leader first. If the camp is secured or being fought over when the yes comes, or the asker has left it, nothing starts and both are told. Travel between camps and the choice of where to respawn stay personal.
+  - The next floor: while the leader is in the game but not on that floor, the first member there is asked, and their yes becomes a request to the leader. A no, or no answer, asks the member again. The floor stays open long enough for both questions. Everyone who is ready goes, the leader included.
+  - The dial in a floor's car: the leader takes the party members who stand in the car back up; another member goes up alone.
+  - Not changed: the ready check button on the party page (it starts nothing), leaving a party, own trials, and leaving a cleared gate, where the System asks every hunter.
+
+## Who joins a party (2026-12-26)
+The owner: "Yes, approve joins". The details are defaults the owner can change. The code is `Party.request`.
+
+- Join on the party page, or `/party join`, asks the leader: a box with the hunter's name, level and rank, 30 seconds, Allow or Refuse. The page shows ASKED meanwhile. No answer is a no.
+- When the yes comes everything is checked again: the party is there, not full, not fighting, the hunter is in no other party. They must stand within 24 blocks of a member to ask, and within 48 when the yes comes.
+- One open request per hunter; 20 seconds before they may ask again after a no. Several who ask are put to the leader one after the other; a request nobody gets to lapses after two minutes.
+- A request to join gives way to every other question the leader gets and to a running ready check, and comes back afterwards.
+- While the leader is out of the game the stand-in answers. With nobody of the party in the game the request is refused.
+- Members who come back after a disconnect or a restart are still members and need no approval. Leaving and removing somebody are as before.

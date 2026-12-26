@@ -70,6 +70,16 @@ public final class Party {
    public static final int PROMPT_SUMMON = 2;
    /** After a Spire floor is cleared: on to the next floor (a = its number), or back to the hall. */
    public static final int PROMPT_FLOOR = 3;
+   /** No question: somebody else is being asked whether to go on to floor a, and this hunter waits. (4 camps, 6 gates.) */
+   public static final int PROMPT_WAIT = 9;
+   /** A member asks the leader to start something: a = its rank, who = the member's name, a line break, and a raid's id. */
+   public static final int PROMPT_APPROVE = 10;
+   /** A hunter asks the leader to be let into the party: a = their level, b = their rank, who = their name. */
+   public static final int PROMPT_JOIN = 11;
+   /** A request to join lapses after this long, and after a no the hunter may ask again after this long. */
+   static final int JOIN_WAIT = 20 * 120, JOIN_AGAIN = 20 * 20;
+   /** When a refused hunter may ask again. */
+   private static final Map<UUID, Long> REFUSED = new HashMap<>();
 
    /** A member's answer in a ready check. */
    public static final int WAITING = 1;
@@ -77,7 +87,7 @@ public final class Party {
    public static final int NO = 3;
 
    public enum Result {
-      OK, IN_PARTY, NO_PARTY, FULL, TOO_FAR, FIGHTING, NOT_LEADER, NOT_MEMBER, BUSY;
+      OK, IN_PARTY, NO_PARTY, FULL, TOO_FAR, FIGHTING, NOT_LEADER, NOT_MEMBER, BUSY, ASKED, REFUSED, NOBODY;
 
       public String key() {
          return "party.solo_leveling.result." + this.name().toLowerCase(java.util.Locale.ROOT);
@@ -95,6 +105,11 @@ public final class Party {
       /** Above zero while the party is in a shared fight. Not saved: a restart ends every fight. */
       public int engaged;
       Check check;
+      /** The prompt of a member's request that waits for the leader, or 0, and who asked. */
+      int request;
+      UUID asker;
+      /** Hunters who asked to join, in the order they asked. The leader sees one at a time. */
+      final List<Join> joins = new ArrayList<>();
 
       Group(int id) {
          this.id = id;
@@ -102,6 +117,24 @@ public final class Party {
 
       public int size() {
          return this.members.size();
+      }
+   }
+
+   /** One hunter's request to join. Its box gives way to any other question the leader gets, and comes back after it. */
+   static final class Join {
+      final UUID asker;
+      final String name;
+      /** When it lapses even if the leader never had a quiet moment for it. */
+      final long until;
+      /** Ticks its box still has, the box, and whose screen it is on. */
+      int left = READY_TICKS;
+      int prompt;
+      UUID shownTo;
+
+      Join(ServerPlayer asker) {
+         this.asker = asker.getUUID();
+         this.name = asker.getGameProfile().getName();
+         this.until = ticks + JOIN_WAIT;
       }
    }
 
@@ -115,6 +148,9 @@ public final class Party {
       };
       final Map<UUID, Integer> answers = new LinkedHashMap<>();
       final List<Integer> prompts = new ArrayList<>();
+      /** Who started it, and the leader who approved it or null: without them there is nothing left to be ready for. */
+      UUID starter;
+      UUID agreed;
 
       Check(int purpose, int a, int b, Runnable go) {
          this.purpose = purpose;
@@ -166,6 +202,19 @@ public final class Party {
       return GROUPS.get(id);
    }
 
+   /**
+    * Who leads the party right now (owner, 2026-12-26: one party leader system): the leader, or while they are out of the
+    * game a stand-in, the first member who is in it. Null if nobody is.
+    */
+   public static ServerPlayer head(Group group) {
+      ServerPlayer leader = lookup.apply(group.leader);
+      if (leader != null && !leader.hasDisconnected()) {
+         return leader;
+      }
+      List<ServerPlayer> here = online(group);
+      return here.isEmpty() ? null : here.getFirst();
+   }
+
    /** The members who are in the game now, in joining order. */
    public static List<ServerPlayer> online(Group group) {
       List<ServerPlayer> list = new ArrayList<>();
@@ -206,8 +255,8 @@ public final class Party {
       return Result.OK;
    }
 
-   /** Joins an open party. The hunter must stand within {@link #JOIN_RANGE} of one of its members. */
-   public static Result join(ServerPlayer player, Group group) {
+   /** Whether this hunter could be let in now, standing within {@code range} of a member. */
+   private static Result joinable(ServerPlayer player, Group group, double range) {
       if (group == null || !GROUPS.containsKey(group.id)) {
          return Result.NO_PARTY;
       }
@@ -220,8 +269,121 @@ public final class Party {
       if (group.size() >= MAX_SIZE) {
          return Result.FULL;
       }
-      if (distanceTo(player, group) > JOIN_RANGE) {
-         return Result.TOO_FAR;
+      return distanceTo(player, group) > range ? Result.TOO_FAR : Result.OK;
+   }
+
+   /**
+    * Asks to be let into an open party: its leader, or the stand-in, says yes or no (owner, 2026-12-26: "Yes, approve
+    * joins"). The hunter must stand within {@link #JOIN_RANGE} of a member, and within twice that when the yes comes.
+    */
+   public static Result request(ServerPlayer player, Group group) {
+      if (of(player) == null && group != null && GROUPS.containsKey(group.id) && head(group) == null) {
+         return Result.NOBODY;
+      }
+      Result result = joinable(player, group, JOIN_RANGE);
+      if (result != Result.OK) {
+         return result;
+      }
+      if (GROUPS.values().stream().anyMatch(other -> other.joins.stream().anyMatch(join -> join.asker.equals(player.getUUID())))) {
+         return Result.ASKED;
+      }
+      if (REFUSED.getOrDefault(player.getUUID(), 0L) > ticks) {
+         return Result.REFUSED;
+      }
+      group.joins.add(new Join(player));
+      tell(player, Component.translatable("party.solo_leveling.join.asked", head(group).getDisplayName()));
+      joins(group);
+      return Result.OK;
+   }
+
+   /** Takes a request's box off the leader's screen; it comes back when they have nothing else to answer. */
+   private static void hold(Join join) {
+      Pending pending = PROMPTS.get(join.prompt);
+      if (pending != null) {
+         join.left = (int)Math.max(100L, pending.until() - ticks);
+         cancel(join.prompt);
+      }
+      join.prompt = 0;
+      join.shownTo = null;
+   }
+
+   /** Any other question to this hunter comes before a request to join. */
+   private static void makeWay(UUID target) {
+      for (Group group : GROUPS.values()) {
+         for (Join join : group.joins) {
+            if (target.equals(join.shownTo)) {
+               hold(join);
+            }
+         }
+      }
+   }
+
+   /** Moves a party's requests to join along: who has gone, whose time is up, and the next box for the leader. */
+   private static void joins(Group group) {
+      for (Join join : List.copyOf(group.joins)) {
+         ServerPlayer asker = lookup.apply(join.asker);
+         if (asker == null || asker.hasDisconnected() || of(asker) != null) {
+            hold(join);
+            group.joins.remove(join);
+         } else if (ticks >= join.until || head(group) == null) {
+            hold(join);
+            group.joins.remove(join);
+            tell(asker, Component.translatable(head(group) == null ? Result.NOBODY.key() : "party.solo_leveling.join.late"));
+         }
+      }
+      if (group.joins.isEmpty()) {
+         return;
+      }
+      ServerPlayer head = head(group);
+      Join join = group.joins.getFirst();
+      if (join.prompt != 0 && (group.check != null || !head.getUUID().equals(join.shownTo))) {
+         hold(join);
+      }
+      // not during a ready check: whoever came in then would be taken along without having been asked
+      if (join.prompt != 0 || group.check != null || promptOf(head.getUUID()) != 0) {
+         return;
+      }
+      PlayerData data = Sys.data(lookup.apply(join.asker));
+      int id = prompt(head, PROMPT_JOIN, GENERAL, data.level, Sys.rank(data).ordinal(), join.left, join.name, (player, yes) -> letIn(group, join, player, yes));
+      join.prompt = id;
+      join.shownTo = head.getUUID();
+   }
+
+   /** The leader's answer to a request to join; everything is checked again, a little more walking allowed. */
+   private static void letIn(Group group, Join join, ServerPlayer head, boolean yes) {
+      group.joins.remove(join);
+      join.prompt = 0;
+      ServerPlayer asker = lookup.apply(join.asker);
+      boolean here = asker != null && !asker.hasDisconnected();
+      if (!yes) {
+         REFUSED.values().removeIf(until -> until <= ticks);
+         REFUSED.put(join.asker, ticks + JOIN_AGAIN);
+         if (here) {
+            tell(asker, Component.translatable("party.solo_leveling.join.no"));
+         }
+         return;
+      }
+      Result result = here ? joinable(asker, group, JOIN_RANGE * 2.0) : Result.TOO_FAR;
+      if (result == Result.OK) {
+         result = join(asker, group, JOIN_RANGE * 2.0);
+      }
+      if (result != Result.OK) {
+         tell(head, Component.translatable("party.solo_leveling.join.failed", join.name));
+         if (here) {
+            tell(asker, Component.translatable(result.key()));
+         }
+      }
+   }
+
+   /** Joins a party at once, without asking (after the leader's yes, and in tests). */
+   static Result join(ServerPlayer player, Group group) {
+      return join(player, group, JOIN_RANGE);
+   }
+
+   private static Result join(ServerPlayer player, Group group, double range) {
+      Result result = joinable(player, group, range);
+      if (result != Result.OK) {
+         return result;
       }
       add(group, player);
       tell(group, Component.translatable("party.solo_leveling.joined", player.getDisplayName(), group.size(), MAX_SIZE));
@@ -291,6 +453,7 @@ public final class Party {
    }
 
    private static void remove(Group group, UUID member) {
+      starterGone(group, member);
       group.members.remove(member);
       group.names.remove(member);
       group.lastSeen.remove(member);
@@ -340,6 +503,9 @@ public final class Party {
     * when the time is up. Returns the prompt's id.
     */
    public static int prompt(ServerPlayer target, int kind, int purpose, int a, int b, int forTicks, String who, BiConsumer<ServerPlayer, Boolean> handler) {
+      if (kind != PROMPT_JOIN) {
+         makeWay(target.getUUID());
+      }
       int id = nextPrompt++;
       PROMPTS.put(id, new Pending(id, target.getUUID(), ticks + forTicks, handler));
       PacketDistributor.sendToPlayer(target, new Net.Prompt(id, kind, purpose, a, b, forTicks, who));
@@ -391,11 +557,16 @@ public final class Party {
 
    /** As above; {@code refused} runs if somebody says no or lets the time run out. */
    public static boolean readyCheck(ServerPlayer starter, int purpose, int a, int b, Runnable go, Runnable refused) {
+      return readyCheck(starter, null, purpose, a, b, go, refused);
+   }
+
+   /** As above; {@code agreed} has said yes already (the leader who approved it) and is not asked again. */
+   static boolean readyCheck(ServerPlayer starter, UUID agreed, int purpose, int a, int b, Runnable go, Runnable refused) {
       Group group = of(starter);
       List<ServerPlayer> others = new ArrayList<>();
       if (group != null) {
          for (ServerPlayer member : online(group)) {
-            if (member != starter) {
+            if (member != starter && !member.getUUID().equals(agreed)) {
                others.add(member);
             }
          }
@@ -410,8 +581,14 @@ public final class Party {
       }
       Check check = new Check(purpose, a, b, go);
       check.refused = refused;
+      check.starter = starter.getUUID();
+      check.agreed = agreed;
       group.check = check;
+      group.joins.forEach(Party::hold);
       check.answers.put(starter.getUUID(), YES);
+      if (agreed != null) {
+         check.answers.put(agreed, YES);
+      }
       String who = starter.getGameProfile().getName();
       for (ServerPlayer member : others) {
          check.answers.put(member.getUUID(), WAITING);
@@ -424,6 +601,52 @@ public final class Party {
       }
       tell(group, Component.translatable("party.solo_leveling.ready.asked", starter.getDisplayName()));
       push(group);
+      return true;
+   }
+
+   /**
+    * Only the leader starts what a party does together: a raid, a sealed gate, a camp, the next floor. A member's request
+    * needs the leader's yes (owner, 2026-12-26: "leader needs to approve all party activities"). The leader answers from
+    * wherever they are, in a box that leaves their screen alone. {@code go} gets the one who approved, or null when the
+    * asker leads or has no party. {@code still} says whether the thing is there to be started when the yes comes.
+    */
+   static boolean approve(ServerPlayer asker, int purpose, int rank, String what, java.util.function.BooleanSupplier still, java.util.function.Consumer<ServerPlayer> go) {
+      return approve(asker, purpose, rank, what, still, go, () -> {
+      });
+   }
+
+   /** As above; {@code refused} runs when the leader says no or does not answer. */
+   static boolean approve(ServerPlayer asker, int purpose, int rank, String what, java.util.function.BooleanSupplier still, java.util.function.Consumer<ServerPlayer> go, Runnable refused) {
+      Group group = of(asker);
+      ServerPlayer head = group == null ? asker : head(group);
+      if (head == null || head == asker) {
+         go.accept(null);
+         return true;
+      }
+      if (group.check != null || group.request != 0) {
+         tell(asker, Component.translatable(group.check != null ? Result.BUSY.key() : "party.solo_leveling.request.busy"));
+         return false;
+      }
+      String name = asker.getGameProfile().getName();
+      group.asker = asker.getUUID();
+      group.request = prompt(head, PROMPT_APPROVE, purpose, rank, 0, READY_TICKS, name + "\n" + what, (player, yes) -> {
+         group.request = 0;
+         boolean here = !asker.hasDisconnected() && of(asker) == group;
+         if (!yes) {
+            if (here) {
+               tell(asker, Component.translatable("party.solo_leveling.request.no", group.names.getOrDefault(head.getUUID(), "?")));
+            }
+            refused.run();
+         } else if (!here || !still.getAsBoolean()) {
+            tell(player, Component.translatable("party.solo_leveling.request.gone"));
+            if (here) {
+               tell(asker, Component.translatable("party.solo_leveling.request.gone"));
+            }
+         } else {
+            go.accept(player);
+         }
+      });
+      tell(asker, Component.translatable("party.solo_leveling.request.asked", head.getDisplayName()));
       return true;
    }
 
@@ -455,6 +678,19 @@ public final class Party {
       } else {
          push(group);
       }
+   }
+
+   /** Whoever started the check or approved it has gone: it ends, and nobody is taken along to something they had asked for. */
+   private static boolean starterGone(Group group, UUID who) {
+      Check check = group.check;
+      if (check == null || !who.equals(check.starter) && !who.equals(check.agreed)) {
+         return false;
+      }
+      endCheck(group);
+      tell(group, Component.translatable("party.solo_leveling.ready.gone", group.names.getOrDefault(who, "?")));
+      push(group);
+      check.refused.run();
+      return true;
    }
 
    private static void endCheck(Group group) {
@@ -730,7 +966,7 @@ public final class Party {
             double blocks = distanceTo(viewer, other);
             if (blocks <= JOIN_RANGE) {
                near.add(new Net.PartyState.Near(other.id, other.names.getOrDefault(other.leader, "?"), other.size(), (int)Math.round(blocks),
-                  other.engaged > 0 || other.size() >= MAX_SIZE ? 0 : 1));
+                  other.joins.stream().anyMatch(join -> join.asker.equals(viewer.getUUID())) ? 2 : other.engaged > 0 || other.size() >= MAX_SIZE ? 0 : 1));
             }
          }
       }
@@ -747,7 +983,7 @@ public final class Party {
          .then(net.minecraft.commands.Commands.literal("create").executes(c -> said(c.getSource().getPlayerOrException(), create(c.getSource().getPlayerOrException()))))
          .then(net.minecraft.commands.Commands.literal("join").then(net.minecraft.commands.Commands.argument("hunter", net.minecraft.commands.arguments.EntityArgument.player()).executes(c -> {
             ServerPlayer player = c.getSource().getPlayerOrException();
-            return said(player, join(player, of(net.minecraft.commands.arguments.EntityArgument.getPlayer(c, "hunter"))));
+            return said(player, request(player, of(net.minecraft.commands.arguments.EntityArgument.getPlayer(c, "hunter"))));
          })))
          .then(net.minecraft.commands.Commands.literal("leave").executes(c -> said(c.getSource().getPlayerOrException(), leave(c.getSource().getPlayerOrException()))))
          .then(net.minecraft.commands.Commands.literal("kick").then(net.minecraft.commands.Commands.argument("hunter", net.minecraft.commands.arguments.EntityArgument.player()).executes(c -> {
@@ -792,6 +1028,11 @@ public final class Party {
                }
                pending.handler().accept(target, false);
             }
+         }
+      }
+      for (Group group : List.copyOf(GROUPS.values())) {
+         if (!group.joins.isEmpty()) {
+            joins(group);
          }
       }
       if (ticks % 20L == 0L && !GROUPS.isEmpty()) {
@@ -850,7 +1091,7 @@ public final class Party {
          return;
       }
       // someone who has gone is not waited for
-      if (group.check != null && group.check.answers.getOrDefault(id, 0) == WAITING) {
+      if (!starterGone(group, id) && group.check != null && group.check.answers.getOrDefault(id, 0) == WAITING) {
          group.check.answers.remove(id);
          settle(group);
       }
@@ -937,6 +1178,7 @@ public final class Party {
       GROUPS.clear();
       OF.clear();
       PROMPTS.clear();
+      REFUSED.clear();
       DAMAGE.clear();
       nextGroup = 1;
    }

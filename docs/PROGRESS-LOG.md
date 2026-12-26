@@ -5,6 +5,15 @@ Newest entry first. One entry per clean-up or milestone: what was true on GitHub
 ## 2026-12-26: 48 gates designed, their base compiled (branch `claude/gate-worlds`)
 The owner asked for the gates to be overhauled as the floors were, then for more than eight of them, "maybe 8 gates per rank". Written: the rulebook, eight pictures, the shared base (`GatePlan`, `GateStage`, `GateLord`, `GateLaying`, `GateStone`, `client/GateSky`) and a sample gate. The save holds the place in unused bits, so gates already found stay as they are. Nothing run in a game.
 
+## 2026-12-26: every creature hits 20% harder
+Owner: "Upgrade the damage more it's still too low, 20 percent increase across all". One number, `Mobs.HARDER`, on top of the mob overhaul. Not installed, not played.
+
+## 2026-12-26: the Mage is whole (O22), not installed
+Owner: "we need to full flesh the mage system". Built, measured with real spells from a real staff and seen in a small test game. The measuring run found three faults that the self-tests could not: spells around the caster were free, a long beam let the posture it had taken drain away, and lightning bolts had a black box behind them. `docs/SKILLS.md`, `docs/MAGIC.md`, `docs/balance/spells.md`.
+
+## 2026-12-26: the old class gear can be retired (branch old-gear, not installed, switch off)
+One switch (`config/solo_leveling-old-gear.toml`, `retire`) takes 279 old pieces out of crafting, loot, trades and the item list; owned ones keep working and can be turned into runes in a crafting grid. The jobs chapter of the quest book asks for the new magic, ids unchanged. List, choices, check and open points: `docs/MAGIC.md`, "Old gear". Checked without a window: 23 of 23, self-test 823 of 823. Silent Gear beside the class mods: the red card failure was luck in its own test, and Sharpness V adds 40% to its weapons.
+
 ## 2026-12-26: first real-game check of 2.76.0 finds the Skyforged bow far too strong
 Self-tests 819/0 and 338/0 (nine checks followed the doubled health). In the whole pack a Ranger's full draw with a Skyforged bow and Power 10 did 2,449 to 7,850, not the 980 to 1,430 worked out: Silent Gear's bows lack `ranged_weapon:damage`, so Ranged Weapon API raised the arrow's speed with Perception but never took that off its damage, and the skills that grow with the bow had nothing. `Archery.ranged` gives such bows the plain 6 (crossbows 9). Doubled health, Saint's Dragons, golems and the draw time (1.75 times) hold in the game. The same day the owner chose runes for the one magic system (docs/MAGIC.md).
 

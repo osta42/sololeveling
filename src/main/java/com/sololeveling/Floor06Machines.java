@@ -1102,7 +1102,10 @@ public final class Floor06Machines {
             }
             return;
          }
-         if (t < FLIGHT) {
+         if (this.to == null) {
+            // a leap forced without a place to land (the picture run): nothing to steer to
+            this.rest(2);
+         } else if (t < FLIGHT) {
             this.steer(FLIGHT - t);
          } else if (t == FLIGHT) {
             this.setDeltaMovement(0.0, Math.min(0.0, this.getDeltaMovement().y), 0.0);

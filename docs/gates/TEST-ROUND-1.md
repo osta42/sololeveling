@@ -2,7 +2,7 @@
 
 Owner, 2026-12-26: "Run the tests in the stringer PC" (the stronger PC, this one), and "let's run more tests in one instance to optimize the process in those batches". So: several gates in each game start, on this PC, never on eddiespc. How this PC works is in `docs/TEST-PC.md` on `claude/floor-plans`; its rules hold here (muted, never the owner's own pack or running game, no downloads without the owner's yes, describe faults and don't mend them).
 
-**What is tested:** Solo Leveling alone, no whole pack. Branch `claude/gates-40`: e1 e2 e5 e6, d1 d5 d6 d7, c1 c2 c5 c7, b1 b2 b3, a1 a2 a3 a4 a7, s1 s2 s3 s5 s6. Nothing here has ever run in a game. The code compiles.
+**What is tested:** the version installed in the owner's pack (2.76.0, 054be6b) with the gates added; Solo Leveling alone, no whole pack. Branch `claude/gates-40`: e1 e2 e5 e6, d1 d5 d6 d7, c1 c2 c5 c7, b1 b2 b3, a1 a2 a3 a4 a7, s1 s2 s3 s5 s6. Nothing here has ever run in a game. The code compiles.
 
 ## Start
 1. `git status` first: if there is uncommitted work, stop and tell the owner. Then `git fetch` and `git switch claude/gates-40` (or `git switch -c claude/gates-40 origin/claude/gates-40`), and `git merge --ff-only origin/claude/gates-40`. Write down the commit; stay on it for a whole step.

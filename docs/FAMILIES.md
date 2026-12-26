@@ -17,8 +17,8 @@ This is a first draft. To correct it, tell Claude which mob should move, or edit
 | frost | 16 |
 | flame | 26 |
 | forest | 21 |
-| void | 28 |
-| unsorted | 42 |
+| void | 27 |
+| unsorted | 43 |
 | **all mobs** | **411** |
 
 81 of these are marked as bosses (47 bosses, 34 mini-bosses). They come from 22 mods, vanilla included.
@@ -141,7 +141,7 @@ A name with (boss) or (mini) is on the bosses list.
 | Legendary Monsters | Chorusent, Chorusling, Shulker Mimic (mini), Wandering Eye |
 | Grimoire of Gaia | Behender, Ender Eye |
 | Alex's Mobs | Enderiophage, Farseer, Mimicube, Murmur, Skreecher, Void Worm (boss) |
-| Alex's Caves | Forsaken (boss), Underzealot, Watcher |
+| Alex's Caves | Forsaken (boss), Underzealot |
 | Mutant Monsters | Mutant Enderman (mini) |
 | Ender Zoology | Enderminy |
 | Bloxy's Structures | Prince Of Darkness (boss), Quantum Guardian, Quantum Mage, Void Walker |
@@ -153,6 +153,7 @@ These fit no family. Camps and gates will not use them.
 
 | Mod | Mob | Why |
 |---|---|---|
+| Alex's Caves | Watcher | possesses hunters; must not be removed by a camp or floor |
 | Minecraft | Breeze | wind elemental, no wind family |
 | Minecraft | Evoker | illager, human enemy |
 | Minecraft | Illusioner | illager, human enemy |
@@ -214,10 +215,10 @@ These mobs could go two ways. This is what was chosen. Each rule is easy to flip
 12. **Haunted armour is undead.** The Collapsed Kingdom set in Legendary Monsters (Haunted Guard, Haunted Knight, Possessed Paladin, the knights and the Fractured) is undead. Ferrous Wroughtnaut and Armor of Desert are constructs.
 13. **Dinosaurs are beasts.** Luxtructosaurus breathes lava and Tremorzilla is a giant reptile, but both are beasts, not flame or drakes. Skeletosaurus and Ancient Remnant are bone dinosaurs, so undead.
 14. **Wind and storm mobs are unsorted.** Breeze, Guster, Hovering Hurricane, Stratling and Tempest Herald have no family. A ninth family would be needed for them.
-15. **Candy mobs are mostly unsorted.** Caniac, Gingerbread Man, Gumbeeper and Licowitch are unsorted. Caramel Cube and Gum Worm are beasts, as a slime and a worm.
+15. **Candy mobs are mostly unsorted.** Caniac, Gingerbread Man, Gumbeeper and Licowitch are unsorted. Caramel Cube and Gum Worm are beasts, as a slime and a worm. **The Watcher is unsorted (2026-12-26):** if a camp or floor removes it while it possesses a hunter, that hunter cannot be hurt any more.
 16. **All illagers are unsorted, even themed ones.** Iceologer, Firecaller and Necromancer stay with the humans. The Corrupted illagers of The Graveyard and the Surrendered are undead.
 17. **The Umvuthana tribe is unsorted.** Umvuthi uses sun fire, so flame is the other option.
-18. **Deep dark and cave horrors are void.** Warden, Skreecher, Murmur, Farseer, Watcher, Underzealot and Forsaken are void. Mimicube is void because it lives in End cities.
+18. **Deep dark and cave horrors are void.** Warden, Skreecher, Murmur, Farseer, Underzealot and Forsaken are void. Mimicube is void because it lives in End cities.
 19. **Small single calls.** Slime, Gelatinous Slime and Sludge Girl are beasts. Bone Serpent is undead, not flame. Wicked (the candle ghost) is undead, not flame. Gaia Mimic is beasts and Deathword (the cursed book) is constructs. Regalhart is forest. Shadow Spider is beasts, not void. Nine Tails and Kobold are beasts. Anubis is undead. Night Lich is undead, not frost. Krampus and his henchman are frost. Bluff (the rock creature) is constructs.
 20. **The bosses list holds mini-bosses too.** The four mutants, Elder Guardian and the structure mini-bosses are on it, so they stay out of ordinary garrisons. Say so if mini-bosses should be allowed in garrisons.
 

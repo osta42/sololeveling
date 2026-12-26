@@ -140,11 +140,11 @@ public final class GearBalance {
 
    // ---- crafting, as a hunter does it
 
-   private static ItemStack item(String id) {
+   static ItemStack item(String id) {
       return new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.parse(id)));
    }
 
-   private static ItemStack craft(ServerLevel level, String what, ItemStack... in) {
+   static ItemStack craft(ServerLevel level, String what, ItemStack... in) {
       List<ItemStack> grid = new ArrayList<>();
       for (ItemStack stack : in) {
          grid.add(stack.copyWithCount(1));
@@ -269,7 +269,7 @@ public final class GearBalance {
          int surgeLevel = Math.min(Mobs.MAX_LEVEL, Math.round(lv * 1.5F + 5.0F));
          double surgeBlow = 3.0 * (1.0 + Mobs.monsterDamage(surgeLevel));
          double surgeTaken = CombatRules.getDamageAfterAbsorb(player, (float)surgeBlow, level.damageSources().generic(), player.getArmorValue(),
-            (float)player.getAttributeValue(Attributes.ARMOR_TOUGHNESS)) * Mobs.gapDamage(surgeLevel, lv);
+            (float)player.getAttributeValue(Attributes.ARMOR_TOUGHNESS)) * (float)Mobs.HARDER * Mobs.gapDamage(surgeLevel, lv);
          int n = sets.size();
          weapon += sword / n;
          hit += dealt / swings / n;

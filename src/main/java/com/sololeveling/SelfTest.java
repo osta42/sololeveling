@@ -82,11 +82,28 @@ public final class SelfTest {
    }
 
    private void run(ServerLevel level) {
+      if (Boolean.getBoolean("sololeveling.gearcheck")) {
+         GearCheck.run(level); // Silent Gear beside the class mods (runGearCheckServer), nothing else
+         return;
+      }
+      if (Boolean.getBoolean("sololeveling.oldgear")) {
+         // the check of the retired class gear against the real mods (runOldGearServer), nothing else
+         this.balanceRunning = true;
+         OldGearCheck.start(level.getServer(), () -> finished = true);
+         return;
+      }
       String balance = System.getProperty("sololeveling.balance", "");
       if (!balance.isEmpty()) {
          // the balance pass's measuring run (runBalanceServer): fights over many ticks, then writes its report
          this.balanceRunning = true;
          new BalanceSim(level, java.nio.file.Path.of(balance), () -> finished = true).start();
+         return;
+      }
+      String mage = System.getProperty("sololeveling.magesim", "");
+      if (!mage.isEmpty()) {
+         // the Mage's measuring run (runMageServer)
+         this.balanceRunning = true;
+         new MageSim(level, java.nio.file.Path.of(mage), () -> finished = true).start();
          return;
       }
       String landscapes = System.getProperty("sololeveling.landscapes", "");
@@ -262,6 +279,7 @@ public final class SelfTest {
       this.floors(level, player, data);
       FloorPlan.aside = false;
       this.party(level, player, data);
+      this.partyJoin(level, player);
       this.families();
       this.camps(level, player);
       this.raids(level, player, data);
@@ -935,9 +953,9 @@ public final class SelfTest {
       boolean jobsHaveSkills = true;
       for (Jobs.Job job : Jobs.Job.values()) {
          long count = java.util.Arrays.stream(all).filter(s -> s.source == Skills.Source.JOB && s.job == job).count();
-         jobsHaveSkills &= job == Jobs.Job.NONE ? count == 0 : count >= 2 && count <= 3;
+         jobsHaveSkills &= job == Jobs.Job.NONE ? count == 0 : count >= 2 && count <= (job == Jobs.Job.MAGE ? 5 : 3);
       }
-      this.check("every job has two or three skills of its own", jobsHaveSkills);
+      this.check("every job has two or three skills of its own, the Mage five", jobsHaveSkills);
       this.check("four boss skills", java.util.Arrays.stream(all).filter(s -> s.source == Skills.Source.BOSS).count() == 4);
       Sys.setLevel(player, 39);
       this.check("level 39: no Riftstep", !Skills.unlocked(data, Skills.Skill.RIFTSTEP) && !Skills.cast(player, Skills.Skill.RIFTSTEP));
@@ -1101,8 +1119,8 @@ public final class SelfTest {
       Jobs.onHit(caught);
       this.check("a blow up close hurts a Mage more (" + caught.getAmount() + ")", Math.abs(caught.getAmount() - 12.5F) < 1.0E-3);
       player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, inHand);
-      this.check("a staff's power adds to the Mage's skills", Math.abs(MoreSkills.lanceDamage(100, 10, 100.0F) - MoreSkills.lanceDamage(100, 10, 0.0F) - 540.0F) < 1.0E-3
-         && Math.abs(MoreSkills.rimeDamage(100, 100.0F) - MoreSkills.rimeDamage(100, 0.0F) - 260.0F) < 1.0E-3);
+      this.check("a staff's power adds to the Mage's skills", Math.abs(MageNumbers.lance(100, 10, 100.0F) - MageNumbers.lance(100, 10, 0.0F) - 3360.0F) < 1.0E-3
+         && Math.abs(MageNumbers.rime(100, 10, 100.0F) - MageNumbers.rime(100, 10, 0.0F) - 2130.0F) < 1.0E-3);
       this.check("Intelligence and the job raise a staff's power (" + StaffPower.factor(Jobs.Job.MAGE, 100) + ")",
          Math.abs(StaffPower.factor(Jobs.Job.MAGE, 100) - 6.6F) < 1.0E-3 && StaffPower.factor(Jobs.Job.NONE, 0) == 1.0F);
       this.check("Arcane Lance goes through every creature on its line", MoreSkills.lance(player, 1, false) == 2);
@@ -1112,6 +1130,9 @@ public final class SelfTest {
       var slow = net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN;
       this.check("Rimebind locks the creatures around in frost", Skills.cast(player, Skills.Skill.RIMEBIND) && chilled.hasEffect(slow)
          && chilled.getEffect(slow).getAmplifier() >= 5 && chilled.getTicksFrozen() > 0);
+      reset.get();
+      new SelfTestMage(level, player, data, this::check).run();
+      reset.get();
 
       // ---- Ranger
       // a Skyforged bow, Power X, 100 Perception: arrow 24, Power 5, speed 3.3, and 17.67 times that with the arrow's own damage divided by it
@@ -1350,12 +1371,61 @@ public final class SelfTest {
       this.check("an affixed kill pays 4% of a level per affix", Affixes.killBonus(50, 2) == Math.round(Sys.rewardBasis(50) * (double)Affixes.KILL_SHARE * 2)
          && Affixes.killBonus(50, 0) == 0L);
       husk.discard();
+      // 2026-12-26: a blast that killed another volatile creature stopped the whole game
+      var sky = player.position().add(0.0, 60.0, 0.0);
+      var pair = new net.minecraft.world.entity.monster.Husk[2];
+      for (int i = 0; i < 2; i++) {
+         pair[i] = EntityType.HUSK.create(level);
+         pair[i].moveTo(sky.x + i, sky.y, sky.z);
+         pair[i].setNoAi(true);
+         pair[i].setNoGravity(true);
+         level.addFreshEntity(pair[i]);
+         Affixes.apply(pair[i], Affixes.Affix.VOLATILE.bit());
+         pair[i].setHealth(1.0F);
+      }
+      pair[0].hurt(level.damageSources().genericKill(), Float.MAX_VALUE);
+      var clock = (net.minecraft.world.level.storage.ServerLevelData)level.getLevelData();
+      long now = level.getGameTime();
+      var tick = new net.neoforged.neoforge.event.tick.ServerTickEvent.Post(() -> true, level.getServer());
+      String fault = "";
+      try {
+         clock.setGameTime(now + 200L);
+         Affixes.onServerTick(tick);
+         clock.setGameTime(now + 400L);
+         Affixes.onServerTick(tick);
+      } catch (RuntimeException e) {
+         fault = e.toString();
+      } finally {
+         clock.setGameTime(now);
+      }
+      this.check("a volatile creature's blast may kill another one without stopping the game " + fault,
+         fault.isEmpty() && pair[0].isDeadOrDying() && pair[1].isDeadOrDying());
+      pair[0].discard();
+      pair[1].discard();
+      // the owner's 20% more (2026-12-26), through the real event: a young creature, one of level 50 outside, and a wound's tick counted once
+      var beast = EntityType.HUSK.create(level);
+      beast.moveTo(player.getX() + 2.0, player.getY(), player.getZ());
+      double[] took = new double[3];
+      for (int i = 0; i < 3; i++) {
+         Mobs.setLevel(beast, i == 0 ? 1 : 50);
+         var hit = new net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent(player,
+            new net.neoforged.neoforge.common.damagesource.DamageContainer(i == 2 ? Fight.area(beast) : level.damageSources().mobAttack(beast), 10.0F));
+         Mobs.onLevelledDamage(hit);
+         took[i] = hit.getAmount() / Mobs.gapDamage(Mobs.level(beast), data.level);
+      }
+      this.check("every creature hits a fifth harder, and from level 50 on outside the Citadel with the 35% on top (" + java.util.Arrays.toString(took) + ")",
+         Mobs.HARDER == 1.2 && Math.abs(took[0] - 12.0) < 0.01 && Math.abs(took[1] - 16.2) < 0.01 && Math.abs(took[2] - 16.2) < 0.01);
    }
 
    /** The quest book's milestones (docs/QUESTS.md): every one has its advancement, and they read the hunter's progress. */
    private void milestones(ServerLevel level, FakePlayer player, PlayerData data) {
+      // the old class gear (docs/MAGIC.md): the switch is off in a new install, and the list is whole; against the real mods: runOldGearServer
+      this.check("the old class gear is in circulation until its switch is on", !OldGear.on()
+         && OldGear.conversions().isEmpty() != (OldGear.runesExist() && net.neoforged.fml.ModList.get().isLoaded("wizards")));
+      this.check("279 old pieces are listed", OldGear.PIECES.size() == 279 && OldGear.PIECES.values().stream().allMatch(p -> OldGear.LOOT.containsKey(p.group()) && OldGear.WARES.containsKey(p.group())));
+      this.check("a job rune is known by its name", OldGear.isJobRune(OldGear.rune("holy_guard", 3)) && !OldGear.isJobRune(net.minecraft.resources.ResourceLocation.parse("sgexpansion:rune_slate")));
       long missing = Milestones.ALL.stream().filter(m -> level.getServer().getAdvancements().get(Milestones.id(m)) == null).count();
-      this.check("every milestone has its advancement (" + Milestones.ALL.size() + ")", missing == 0 && Milestones.ALL.size() == 104);
+      this.check("every milestone has its advancement (" + Milestones.ALL.size() + ")", missing == 0 && Milestones.ALL.size() == 106);
       int was = data.level;
       data.level = 7;
       java.util.function.Function<String, Boolean> at = id -> Milestones.ALL.stream().filter(m -> m.id().equals(id)).findFirst().orElseThrow().reached().test(player);
@@ -1376,6 +1446,26 @@ public final class SelfTest {
       this.check("no skill is usable at level 4, the first one at level 5 counts as learned for the book", !at.apply("skill_learned"));
       data.level = 5;
       this.check("a general skill unlocked by level counts as a skill learned", at.apply("skill_learned"));
+      boolean noSpell = !at.apply("spell_learned");
+      data.num("spell.learned", 1);
+      this.check("a learned staff spell counts for the book, none does not", noSpell && at.apply("spell_learned"));
+      data.num("spell.learned", 0);
+      if (net.neoforged.fml.ModList.get().isLoaded("sgexpansion") && net.neoforged.fml.ModList.get().isLoaded("spell_engine")) {
+         // for real: a scroll of the gear mod, read with a right-click
+         var handWas = player.getMainHandItem();
+         boolean before = at.apply("spell_learned"), scroll = false;
+         try {
+            var found = (net.minecraft.world.item.ItemStack) Class.forName("com.sgexpansion.api.SpellScrolls")
+               .getMethod("random", ServerLevel.class, int.class, int.class, net.minecraft.util.RandomSource.class).invoke(null, level, 0, 4, level.random);
+            scroll = !found.isEmpty();
+            player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, found);
+            net.neoforged.neoforge.common.CommonHooks.onItemRightClick(player, net.minecraft.world.InteractionHand.MAIN_HAND);
+         } catch (ReflectiveOperationException e) {
+            LOG.error("no spell scroll to read", e);
+         }
+         this.check("a spell scroll that is read counts for the book (scroll " + scroll + ")", !before && scroll && at.apply("spell_learned"));
+         player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, handWas);
+      }
       this.check("the king's bell grows louder inwards and downwards, and is silent on the last floor", KingsBell.land(0, false) > KingsBell.land(1500, false)
          && KingsBell.land(1500, false) > KingsBell.land(3000, false) && KingsBell.land(3000, false) > KingsBell.FAR && KingsBell.land(500, true) > KingsBell.land(500, false)
          && KingsBell.floor(19) > KingsBell.floor(1) && KingsBell.floor(19) <= 1.0F && KingsBell.floor(20) == 0.0F);
@@ -1453,7 +1543,9 @@ public final class SelfTest {
          && level.getBlockState(refineryAt).getLightEmission(level, refineryAt) == 7
          && level.getServer().getRecipeManager().byKey(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(SoloLeveling.MODID, "refinery")).isPresent());
       level.setBlock(refineryAt, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
-      this.check("without Silent Gear a boss drops no graded material", GearGrades.graded(Rank.S, Rank.S, seeded).isEmpty());
+      boolean gear = net.neoforged.fml.ModList.get().isLoaded("sgexpansion");
+      this.check(gear ? "with the gear mod a boss drops graded material" : "without Silent Gear a boss drops no graded material",
+         GearGrades.graded(Rank.S, Rank.S, seeded).isEmpty() != gear);
       this.recipeListeners(level);
       this.citadel(level);
    }
@@ -1833,6 +1925,56 @@ public final class SelfTest {
       net.minecraft.core.BlockPos at = player.blockPosition().offset(10, 0, 0);
       SealedGates.Site site = SealedGates.placeAt(level, at, Rank.C, new GateRoll.Roll(GateRoll.Environment.BARROW, GateRoll.Clear.PURGE, GateRoll.Twist.NONE, false));
       this.check("a gate stone stands open with crying obsidian at its foot", site.state == SealedGates.OPEN && level.getBlockState(at.below()).is(net.minecraft.world.level.block.Blocks.CRYING_OBSIDIAN));
+      // a member of a party asks the leader before the gate is opened (owner, 2026-12-26)
+      Party.reset();
+      java.util.Map<java.util.UUID, net.minecraft.server.level.ServerPlayer> all = new java.util.HashMap<>();
+      var lookupWas = Party.lookup;
+      Party.lookup = all::get;
+      FakePlayer head = hunter(level, "GateAsh", player, all);
+      FakePlayer member = hunter(level, "GateBryn", player, all);
+      FakePlayer third = hunter(level, "GateCole", player, all);
+      FakePlayer fourth = hunter(level, "GateDrew", player, all);
+      Party.create(head);
+      Party.join(member, Party.of(head));
+      Party.join(third, Party.of(head));
+      Party.join(fourth, Party.of(head));
+      SealedGates.ask(member, site);
+      Party.answer(member, Party.promptOf(member.getUUID()), true);
+      boolean waits = Party.promptOf(head.getUUID()) != 0 && !site.busy;
+      Party.answer(head, Party.promptOf(head.getUUID()), false);
+      this.check("a member's yes at a sealed gate asks the leader; a refusal leaves the gate as it was", waits && !site.busy && site.state == SealedGates.OPEN && SealedGates.runState(member) == 0);
+      SealedGates.ask(third, site);
+      Party.answer(third, Party.promptOf(third.getUUID()), true);
+      int late = Party.promptOf(head.getUUID());
+      site.state = SealedGates.LOST;
+      Party.answer(head, late, true);
+      this.check("the gate is gone when the leader's yes comes: nothing opens", late != 0 && !site.busy && SealedGates.runState(third) == 0 && Party.of(head).request == 0
+         && Party.promptOf(member.getUUID()) == 0);
+      site.state = SealedGates.OPEN;
+      SealedGates.ask(fourth, site);
+      Party.answer(fourth, Party.promptOf(fourth.getUUID()), true);
+      Party.answer(head, Party.promptOf(head.getUUID()), true);
+      this.check("the leader agrees: the gate opens, and only the others are asked", site.busy && SealedGates.runState(fourth) == SealedGates.OPENING
+         && Party.promptOf(head.getUUID()) == 0 && Party.promptOf(member.getUUID()) != 0 && Party.promptOf(third.getUUID()) != 0);
+      Party.answer(member, Party.promptOf(member.getUUID()), true);
+      SealedGates.stepNow(fourth, 1);
+      boolean held = SealedGates.runState(fourth) == SealedGates.OPENING;
+      Party.answer(third, Party.promptOf(third.getUUID()), false);
+      SealedGates.stepNow(fourth, 1);
+      GateSpace.Layout shared = SealedGates.layoutOf(fourth);
+      boolean together = shared != null;
+      for (FakePlayer hunter : new FakePlayer[] {head, member, fourth}) {
+         together &= shared != null && SealedGates.runState(hunter) == SealedGates.ACTIVE && SealedGates.inside(hunter) && shared.inside(hunter.blockPosition());
+      }
+      this.check("it waits for every answer, then all who agreed are taken in together", held && together);
+      this.check("whoever said no stays outside", SealedGates.runState(third) == 0 && !SealedGates.inside(third));
+      SealedGates.endNow(fourth);
+      this.check("the shared gate is closed again for the next check", !site.busy && site.state == SealedGates.OPEN && SealedGates.runState(head) == 0);
+      for (FakePlayer hunter : new FakePlayer[] {head, member, third, fourth}) {
+         hunter.setData(SoloLeveling.DATA, new PlayerData());
+      }
+      Party.reset();
+      Party.lookup = lookupWas;
       SealedGates.ask(player, site);
       int asked = Party.promptOf(player.getUUID());
       this.check("stepping into the ring shows the entrance panel", asked != 0);
@@ -2412,6 +2554,7 @@ public final class SelfTest {
       net.minecraft.core.BlockPos middle = first.getCenter();
       this.check("an empty floor's place is wiped", Floors.slot(1) == null && Floors.slot(2) == null
          && level.getBlockState(new net.minecraft.core.BlockPos(middle.getX(), Pocket.Y, middle.getZ())).isAir());
+      this.partyMenu(server, level, player, data, hall);
       Floors.setCleared(server, 9);
       data.time("spire.rest", 0L);
       player.setPos(0.5, hall, 0.5);
@@ -2724,6 +2867,385 @@ int levelWas = data.level;
       hunter.setHealth(hunter.getMaxHealth());
       all.put(hunter.getUUID(), hunter);
       return hunter;
+   }
+
+   /** The floor menu and the "go on?" box of a party: everyone sees them, one hunter answers (owner, 2026-12-26). */
+   private void partyMenu(net.minecraft.server.MinecraftServer server, ServerLevel level, FakePlayer lead, PlayerData data, double hall) {
+      Party.reset();
+      FloorMenu.reset();
+      java.util.Map<java.util.UUID, net.minecraft.server.level.ServerPlayer> all = new java.util.HashMap<>();
+      var lookupWas = Party.lookup;
+      Party.lookup = all::get;
+      try {
+         data.time("spire.rest", 0L);
+         lead.setPos(0.5, hall, 0.5);
+         all.put(lead.getUUID(), lead);
+         ServerLevel overworld = server.overworld();
+         FakePlayer b = hunter(overworld, "MenuBryn", lead, all);
+         FakePlayer c = hunter(overworld, "MenuCole", lead, all);
+         for (FakePlayer hunter : new FakePlayer[] {b, c}) {
+            Sys.setLevel(hunter, 120);
+            hunter.setPos(0.5, hall, 1.5);
+         }
+         boolean made = Party.create(lead) == Party.Result.OK;
+         Party.Group group = Party.of(lead);
+         made &= Party.join(b, group) == Party.Result.OK && Party.join(c, group) == Party.Result.OK;
+
+         // ---- the leader goes there and picks
+         lead.setPos(400.5, hall, 0.5);
+         Floors.showMenu(b);
+         Floors.enter(b, 1);
+         Floors.enter(lead, 1);
+         this.check("while the leader is away a member opens nothing, and nobody can choose", FloorMenu.of(group) == null && group.check == null);
+         lead.setPos(0.5, hall, 0.5);
+         Floors.showMenu(b);
+         FloorMenu.Session menu = FloorMenu.of(group);
+         this.check("a member opens the floor menu: all three have it, and the leader chooses", made && menu != null && menu.shown.size() == 3 && menu.chooser.equals(lead.getUUID()));
+         FloorMenu.looking(b, 1);
+         int looked = menu == null ? 0 : menu.look;
+         FloorMenu.looking(lead, 1);
+         this.check("only the leader's pick moves the others' view", looked == 2 && menu != null && menu.look == 1);
+         Floors.enter(b, 1);
+         Floors.enter(c, 1);
+         this.check("nobody else can choose, whatever their game sends", group.check == null && FloorMenu.answering(b) == null);
+         FloorMenu.closed(c);
+         this.check("closing it closes only one's own view", menu != null && menu.shown.size() == 2 && FloorMenu.of(group) == menu);
+         Floors.enter(lead, 1);
+         this.check("the leader picks, and the others are asked", group.check != null && menu != null && menu.asking && menu.shown.size() == 1
+            && Party.promptOf(b.getUUID()) != 0 && Party.promptOf(c.getUUID()) != 0);
+         Party.answer(b, Party.promptOf(b.getUUID()), false);
+         this.check("one is not ready: the leader still has the menu and may choose again", group.check == null && FloorMenu.of(group) == menu && FloorMenu.answering(lead) == menu);
+         FloorMenu.closed(lead);
+         this.check("the leader closes it for everyone", FloorMenu.of(group) == null);
+         lead.setPos(20.5, hall, 0.5);
+         Floors.enter(lead, 1);
+         this.check("a choice made away from the dais is refused", group.check == null && Floors.floor(lead) == 0);
+         lead.setPos(0.5, hall, 0.5);
+
+         // ---- who is not disturbed
+         var zombie = EntityType.ZOMBIE.create(level);
+         c.setLastHurtByMob(zombie);
+         Floors.showMenu(b);
+         menu = FloorMenu.of(group);
+         this.check("a member in a fight keeps their screen and is told in chat", menu != null && !menu.shown.contains(c.getUUID()) && menu.told.contains(c.getUUID()) && menu.shown.size() == 2);
+         c.setLastHurtByMob(null);
+         FloorMenu.busy(lead);
+         boolean kept = menu != null && !menu.shown.contains(lead.getUUID()) && menu.told.contains(lead.getUUID()) && FloorMenu.answering(lead) == null;
+         FloorMenu.upkeep();
+         this.check("a leader with another screen open is told, and gets the menu when that is over", kept && menu.shown.contains(lead.getUUID()) && FloorMenu.answering(lead) == menu);
+         all.remove(lead.getUUID());
+         FloorMenu.upkeep();
+         this.check("the leader leaves the game: the first member in it stands in", Party.head(group) == b && menu != null && menu.chooser.equals(b.getUUID()) && FloorMenu.answering(b) == menu);
+         all.put(lead.getUUID(), lead);
+         FloorMenu.upkeep();
+         this.check("the leader is back and chooses again", menu != null && menu.chooser.equals(lead.getUUID()) && FloorMenu.answering(b) == null);
+         lead.setPos(60.5, hall, 0.5);
+         FloorMenu.upkeep();
+         this.check("the leader has left the dais: the menu closes", FloorMenu.of(group) == null);
+
+         // ---- after a clear
+         b.setPos(0.5, hall, 1.5);
+         lead.setPos(0.5, hall, 0.5);
+         Floors.setCleared(server, 0);
+         boolean on = Floors.start(lead, 1) && Floors.start(b, 1) && Floors.start(c, 1);
+         for (net.minecraft.world.entity.Mob mob : Floors.mobs(lead)) {
+            mob.discard();
+         }
+         Floors.stepNow(lead);
+         this.check("after a clear the others see who is being asked", on && Floors.waitsFor(lead.getUUID()) == null && lead.getUUID().equals(Floors.waitsFor(b.getUUID()))
+            && lead.getUUID().equals(Floors.waitsFor(c.getUUID())) && Party.promptOf(lead.getUUID()) != 0);
+         Party.answer(b, Party.promptOf(b.getUUID()), true);
+         this.check("a waiting member's answer decides nothing", group.check == null && Floors.floor(b) == 1 && Floors.floor(lead) == 1);
+         Party.answer(lead, Party.promptOf(lead.getUUID()), true);
+         this.check("the leader says yes: the waiting boxes go and the ready check comes", group.check != null && Floors.waitsFor(c.getUUID()) == null && Party.promptOf(c.getUUID()) != 0);
+         Party.answer(c, Party.promptOf(c.getUUID()), false);
+         this.check("one no: the leader is asked again, and the others see it again", group.check == null && lead.getUUID().equals(Floors.waitsFor(c.getUUID())) && Party.promptOf(lead.getUUID()) != 0);
+         Floors.withdraw(lead);
+         this.check("the leader goes: the box no longer names them", !lead.getUUID().equals(Floors.waitsFor(b.getUUID())) && !lead.getUUID().equals(Floors.waitsFor(c.getUUID())));
+         boolean member = Party.promptOf(b.getUUID()) != 0;
+         Party.answer(b, Party.promptOf(b.getUUID()), true);
+         this.check("the leader is elsewhere: a member's yes to the next floor asks the leader", member && Party.promptOf(lead.getUUID()) != 0 && group.check == null && Floors.floor(b) == 1);
+         Party.answer(lead, Party.promptOf(lead.getUUID()), false);
+         this.check("the leader refuses: the member is asked again", group.check == null && Floors.floor(b) == 1 && Party.promptOf(b.getUUID()) != 0);
+         all.remove(lead.getUUID());
+         Party.answer(b, Party.promptOf(b.getUUID()), true);
+         this.check("the leader is out of the game: the stand-in's yes is enough", group.check != null && Party.promptOf(c.getUUID()) != 0);
+         Party.answer(c, Party.promptOf(c.getUUID()), false);
+         all.put(lead.getUUID(), lead);
+         Party.answer(b, Party.promptOf(b.getUUID()), true);
+         Party.answer(lead, Party.promptOf(lead.getUUID()), true);
+         this.check("the leader agrees: the rest get the ready check", group.check != null && Party.promptOf(c.getUUID()) != 0 && Party.promptOf(lead.getUUID()) == 0);
+         Party.answer(c, Party.promptOf(c.getUUID()), true);
+         this.check("everyone is ready: the leader is fetched and all go on to floor 2", Floors.floor(lead) == 2 && Floors.floor(b) == 2 && Floors.floor(c) == 2);
+         Floors.withdraw(lead);
+         Floors.withdraw(b);
+         Floors.withdraw(c);
+         this.check("nobody waits after leaving the floor", Floors.waitsFor(b.getUUID()) == null && Floors.waitsFor(c.getUUID()) == null);
+         Floors.wipeEmpty(server, true);
+         this.partyLift(server, level, lead, b, c, all, hall);
+      } finally {
+         Ride.lift = Spire::car;
+         Floors.withdraw(lead);
+         Floors.wipeEmpty(server, true);
+         FloorMenu.reset();
+         Party.reset();
+         Party.lookup = lookupWas;
+      }
+   }
+
+   /** The lift takes a party that is ready as one: all of it arrives, in the same tick (owner, 2026-12-26). */
+   private void partyLift(net.minecraft.server.MinecraftServer server, ServerLevel level, FakePlayer lead, FakePlayer b, FakePlayer c,
+      java.util.Map<java.util.UUID, net.minecraft.server.level.ServerPlayer> all, double hall) {
+      Party.Group group = Party.of(lead);
+      FakePlayer d = hunter(server.overworld(), "MenuDrew", lead, all);
+      Sys.setLevel(d, 120);
+      d.setPos(0.5, hall, 1.5);
+      boolean four = Party.join(d, group) == Party.Result.OK;
+      FakePlayer[] rest = {lead, b, c};
+      for (int i = 0; i < 20 && !Ride.free(); i++) {
+         Ride.tick(server);
+      }
+      Ride.lift = world -> true;
+
+      // ---- the first ride: one steps out while the gate shuts, one is far away
+      for (int i = 0; i < 4; i++) {
+         Ride.seat(server.overworld(), i < 3 ? rest[i] : d, i);
+      }
+      boolean apart = lead.distanceTo(b) > 0.9F && b.distanceTo(c) > 0.9F && lead.distanceTo(c) > 0.9F && c.distanceTo(d) > 0.9F;
+      boolean called = Ride.call(server, lead, 1, java.util.List.of(lead, b, c, d));
+      ServerLevel nether = server.getLevel(net.minecraft.world.level.Level.NETHER);
+      this.check("the test world has a second dimension", nether != null);
+      if (nether != null) {
+         c.setServerLevel(nether);
+      }
+      c.setPos(500.5, 80.0, 0.5);
+      for (int i = 0; i < 20; i++) {
+         Ride.tick(server);
+      }
+      this.check("one of the party is in another dimension while the gate shuts", nether != null && c.level() == nether && !Ride.aboard(c));
+      b.setPos(14.5, hall, 0.5);
+      for (int i = 0; i < Ride.BOARDING; i++) {
+         Ride.tick(server);
+      }
+      this.check("each rider has their own place in the car", four && apart);
+      this.check("whoever said yes and got out is back in the car when it goes", called && Ride.aboard(b) && Ride.aboard(c) && Floors.floor(b) == 0);
+      b.setPos(14.5, hall, 0.5);
+      Ride.tick(server);
+      this.check("and nobody walks out of it on the way", Ride.aboard(b));
+      int ticks = 0;
+      while (ticks++ < Ride.FIRST + 5 && Floors.floor(lead) == 0 && Floors.floor(b) == 0 && Floors.floor(c) == 0 && Floors.floor(d) == 0) {
+         Ride.tick(server);
+      }
+      this.check("the whole party arrives on the floor in the same tick", Floors.floor(lead) == 1 && Floors.floor(b) == 1 && Floors.floor(c) == 1 && Floors.floor(d) == 1);
+
+      // ---- on to the next floor: one leaves the game on the way
+      for (net.minecraft.world.entity.Mob mob : Floors.mobs(lead)) {
+         mob.discard();
+      }
+      Floors.stepNow(lead);
+      Party.answer(lead, Party.promptOf(lead.getUUID()), true);
+      for (FakePlayer member : new FakePlayer[] {b, c, d}) {
+         Party.answer(member, Party.promptOf(member.getUUID()), true);
+      }
+      boolean riding = Ride.travelling(lead) && Ride.travelling(b) && Ride.travelling(c) && Ride.travelling(d);
+      this.check("everyone is ready: the whole party is in the car, each in their own place", riding && lead.distanceTo(b) > 0.9F && b.distanceTo(c) > 0.9F && c.distanceTo(d) > 0.9F && lead.distanceTo(d) < 3.0F);
+      Ride.tick(server);
+      b.setPos(b.getX() + 40.0, b.getY(), b.getZ());
+      Ride.tick(server);
+      this.check("whoever is pushed out is put back", b.distanceTo(lead) < 3.0F);
+      d.disconnect();
+      all.remove(d.getUUID());
+      Floors.withdraw(d);
+      ticks = 0;
+      while (ticks++ < 260 && Floors.floor(lead) == 1 && Floors.floor(b) == 1 && Floors.floor(c) == 1) {
+         Ride.tick(server);
+      }
+      this.check("one leaves the game on the way: the others still arrive together on floor 2", Floors.floor(lead) == 2 && Floors.floor(b) == 2 && Floors.floor(c) == 2 && Floors.floor(d) == 0
+         && !Ride.travelling(lead));
+      HallProp dial = null;
+      for (HallProp prop : lead.serverLevel().getEntitiesOfClass(HallProp.class, lead.getBoundingBox().inflate(120.0))) {
+         dial = prop.kind() == HallProp.CAR && (dial == null || prop.distanceToSqr(lead) < dial.distanceToSqr(lead)) ? prop : dial;
+      }
+      this.check("the floor has a car with a dial", dial != null);
+      if (dial != null) {
+         for (FakePlayer member : rest) {
+            member.setPos(dial.getX(), dial.getY(), dial.getZ() - 2.4);
+         }
+         Ride.up(b, dial);
+         boolean alone = Ride.travelling(b) && !Ride.travelling(lead) && !Ride.travelling(c);
+         Ride.up(lead, dial);
+         this.check("up again: a member goes alone, the leader takes the others along", alone && Ride.travelling(lead) && Ride.travelling(c));
+      }
+      for (FakePlayer member : rest) {
+         Floors.withdraw(member);
+      }
+      Ride.tick(server);
+      for (int i = 0; i < 20 && !Ride.free(); i++) {
+         Ride.tick(server);
+      }
+   }
+
+   private static void wait(int ticks) {
+      for (int i = 0; i < ticks; i++) {
+         Party.onTick(null);
+      }
+   }
+
+   /** The leader says who joins the party (owner, 2026-12-26: "Yes, approve joins"). */
+   private void partyJoin(ServerLevel level, FakePlayer player) {
+      Party.reset();
+      java.util.Map<java.util.UUID, net.minecraft.server.level.ServerPlayer> all = new java.util.HashMap<>();
+      var lookupWas = Party.lookup;
+      Party.lookup = all::get;
+      try {
+         FakePlayer a = hunter(level, "JoinAsh", player, all);
+         FakePlayer b = hunter(level, "JoinBryn", player, all);
+         FakePlayer x = hunter(level, "JoinXan", player, all);
+         FakePlayer y = hunter(level, "JoinYlva", player, all);
+         Party.create(a);
+         Party.Group group = Party.of(a);
+         Party.join(b, group);
+         this.check("a request to join asks the leader and lets nobody in yet", Party.request(x, group) == Party.Result.OK && Party.of(x) == null
+            && Party.promptOf(a.getUUID()) != 0 && Party.promptOf(b.getUUID()) == 0 && Party.state(x, true).near().getFirst().open() == 2);
+         this.check("one open request per hunter", Party.request(x, group) == Party.Result.ASKED && group.joins.size() == 1);
+         Party.answer(a, Party.promptOf(a.getUUID()), false);
+         this.check("refused: not in the party, and a moment to wait before asking again", Party.of(x) == null && group.joins.isEmpty() && Party.request(x, group) == Party.Result.REFUSED);
+         wait(Party.JOIN_AGAIN);
+         boolean again = Party.request(x, group) == Party.Result.OK;
+         Party.answer(a, Party.promptOf(a.getUUID()), true);
+         this.check("allowed: the hunter is in the party", again && Party.of(x) == group && group.size() == 3);
+         Party.leave(x);
+         Party.request(x, group);
+         wait(Party.READY_TICKS + 1);
+         this.check("no answer in time is a no", Party.of(x) == null && group.joins.isEmpty() && Party.promptOf(a.getUUID()) == 0);
+         wait(Party.JOIN_AGAIN);
+
+         Party.request(x, group);
+         Party.request(y, group);
+         int first = Party.promptOf(a.getUUID());
+         Party.answer(a, first, true);
+         wait(1);
+         boolean next = Party.of(x) == group && Party.of(y) == null && Party.promptOf(a.getUUID()) != 0;
+         Party.answer(a, Party.promptOf(a.getUUID()), true);
+         this.check("two ask at once: the leader answers one after the other", next && Party.of(y) == group && group.size() == 4);
+         Party.leave(x);
+         Party.leave(y);
+
+         Party.request(x, group);
+         Party.engage(group);
+         Party.answer(a, Party.promptOf(a.getUUID()), true);
+         this.check("the party is fighting when the yes comes: not let in", Party.of(x) == null && group.joins.isEmpty());
+         Party.release(group);
+         Party.request(x, group);
+         java.util.List<FakePlayer> crowd = new java.util.ArrayList<>();
+         while (group.size() < Party.MAX_SIZE) {
+            FakePlayer more = hunter(level, "JoinMore" + crowd.size(), player, all);
+            crowd.add(more);
+            if (Party.join(more, group) != Party.Result.OK) {
+               break;
+            }
+         }
+         Party.answer(a, Party.promptOf(a.getUUID()), true);
+         this.check("the party is full when the yes comes: not let in", group.size() == Party.MAX_SIZE && Party.of(x) == null);
+         crowd.forEach(Party::leave);
+
+         net.minecraft.world.phys.Vec3 home = x.position();
+         Party.request(x, group);
+         x.setPos(home.x + Party.JOIN_RANGE * 1.5, home.y, home.z);
+         Party.answer(a, Party.promptOf(a.getUUID()), true);
+         boolean near = Party.of(x) == group;
+         Party.leave(x);
+         x.setPos(home);
+         Party.request(x, group);
+         x.setPos(home.x + Party.JOIN_RANGE * 3.0, home.y, home.z);
+         Party.answer(a, Party.promptOf(a.getUUID()), true);
+         this.check("a few steps away while waiting is fine, far away is not", near && Party.of(x) == null);
+         x.setPos(home);
+
+         Party.request(x, group);
+         boolean shown = Party.promptOf(a.getUUID()) != 0;
+         Party.readyCheck(a, Party.GENERAL, 0, 0, () -> {
+         });
+         wait(5);
+         this.check("a ready check comes first: the request steps back", shown && group.check != null && Party.promptOf(a.getUUID()) == 0 && group.joins.size() == 1);
+         Party.answer(b, Party.promptOf(b.getUUID()), true);
+         wait(1);
+         int back = Party.promptOf(a.getUUID());
+         boolean sent = Party.approve(b, Party.RAID, 0, "minecraft:x", () -> true, by -> {
+         });
+         int raid = Party.promptOf(a.getUUID());
+         this.check("it comes back afterwards, and gives way to a member's raid request", group.check == null && back != 0 && sent && raid != 0 && raid != back && group.request == raid);
+         Party.answer(a, raid, false);
+         wait(1);
+         Party.answer(a, Party.promptOf(a.getUUID()), true);
+         this.check("and can still be allowed then", Party.of(x) == group);
+         Party.leave(x);
+
+         all.remove(a.getUUID());
+         Party.request(x, group);
+         boolean standIn = Party.promptOf(b.getUUID()) != 0;
+         Party.answer(b, Party.promptOf(b.getUUID()), true);
+         this.check("the leader is out of the game: the stand-in answers", standIn && Party.of(x) == group);
+         Party.leave(x);
+         all.remove(b.getUUID());
+         this.check("nobody of the party is in the game: refused with a reason", Party.request(x, group) == Party.Result.NOBODY && group.joins.isEmpty());
+         all.put(a.getUUID(), a);
+         all.put(b.getUUID(), b);
+         Party.request(y, group);
+         all.remove(y.getUUID());
+         wait(1);
+         this.check("the asker leaves the game: the request is gone", group.joins.isEmpty() && Party.promptOf(a.getUUID()) == 0);
+      } finally {
+         Party.reset();
+         Party.lookup = lookupWas;
+      }
+   }
+
+   /** A camp needs the leader's yes too (owner, 2026-12-26: "leader needs to approve all party activities"). */
+   private void partyCamp(ServerLevel level, FakePlayer player, Camps.Site site, int y) {
+      java.util.Map<java.util.UUID, net.minecraft.server.level.ServerPlayer> all = new java.util.HashMap<>();
+      var lookupWas = Party.lookup;
+      Party.lookup = all::get;
+      try {
+         FakePlayer a = hunter(level, "CampAsh", player, all);
+         FakePlayer b = hunter(level, "CampBryn", player, all);
+         FakePlayer c = hunter(level, "CampCole", player, all);
+         for (FakePlayer hunter : new FakePlayer[] {a, b, c}) {
+            hunter.setPos(site.x() + 3.5, y, site.z() + 3.5);
+         }
+         Party.create(a);
+         Party.Group group = Party.of(a);
+         Party.join(b, group);
+         Party.join(c, group);
+         a.setPos(site.x() + 500.5, y, site.z() + 3.5);
+         Camps.accept(level, b, site);
+         this.check("a member's yes at a camp asks the leader, wherever they are", Party.promptOf(a.getUUID()) != 0 && Party.promptOf(c.getUUID()) == 0 && group.check == null && Camps.FIGHTS.isEmpty());
+         Party.answer(a, Party.promptOf(a.getUUID()), false);
+         this.check("the leader refuses: no camp", group.check == null && group.request == 0 && Camps.FIGHTS.isEmpty());
+         Camps.accept(level, b, site);
+         wait(Party.READY_TICKS + 1);
+         this.check("no answer about a camp is a no", group.check == null && group.request == 0 && Camps.FIGHTS.isEmpty());
+         Camps.accept(level, b, site);
+         Camps.FIGHTS.put(site.index(), new Camps.Fight(site));
+         Party.answer(a, Party.promptOf(a.getUUID()), true);
+         this.check("the camp is being fought over when the yes comes: nothing starts", group.check == null && group.request == 0);
+         Camps.FIGHTS.remove(site.index());
+         Camps.accept(level, b, site);
+         Party.answer(a, Party.promptOf(a.getUUID()), true);
+         this.check("the leader agrees: the others get the ready check", group.check != null && Party.promptOf(c.getUUID()) != 0 && Party.promptOf(a.getUUID()) == 0);
+         Party.answer(c, Party.promptOf(c.getUUID()), false);
+         a.setPos(site.x() + 3.5, y, site.z() + 3.5);
+         Camps.accept(level, a, site);
+         this.check("the leader's own yes goes straight to the ready check", group.check != null && group.request == 0 && Party.promptOf(b.getUUID()) != 0);
+         Party.answer(b, Party.promptOf(b.getUUID()), false);
+         all.remove(a.getUUID());
+         Camps.accept(level, b, site);
+         this.check("the leader is out of the game: the stand-in starts it", group.check != null && group.request == 0 && Party.promptOf(c.getUUID()) != 0);
+         Party.answer(c, Party.promptOf(c.getUUID()), false);
+      } finally {
+         Party.reset();
+         Party.lookup = lookupWas;
+      }
    }
 
    /** The raid registry: the list, levels, walking in, the raid's monsters, clearing, the refresh, saving. */
@@ -3152,6 +3674,12 @@ int levelWas = data.level;
          Party.onTick(null);
       }
       this.check("no answer in time counts as no", !went[0] && Party.readyState(group, c.getUUID()) == 0 && Party.promptOf(c.getUUID()) == 0);
+      boolean[] off = {false};
+      Party.readyCheck(d, Party.FLOOR, 7, 0, () -> went[0] = true, () -> off[0] = true);
+      Party.answer(b, Party.promptOf(b.getUUID()), true);
+      Party.leave(d);
+      this.check("whoever started the check leaves: it is off and nobody is asked any more", !went[0] && off[0] && group.check == null && Party.promptOf(c.getUUID()) == 0
+         && Party.promptOf(a.getUUID()) == 0 && group.size() == 3 && Party.join(d, group) == Party.Result.OK);
 
       // ---- summon
       Party.crown = true;
@@ -3253,6 +3781,7 @@ int levelWas = data.level;
                level.getChunk(cx, cz); // the System asks only once the camp's land is loaded
             }
          }
+         this.partyCamp(level, player, gate, gy + 1);
          player.setPos(8.5, gy + 1, 30.5);
          Camps.tick(level);
          int asked = Party.promptOf(player.getUUID());
@@ -3451,6 +3980,13 @@ int levelWas = data.level;
          Camps.reset();
          // open ground for the elite and one guard: the land differs from run to run, and what stands on it may take either place
          java.util.List<double[]> clear = new java.util.ArrayList<>();
+         // on steep or wooded land there may be none: then two places are levelled (three checks failed on such land, 2026-12-26)
+         for (int[] at : new int[][] {{14, 2}, {11, 2}}) {
+            for (int y = Math.max(gy, Spire.surface(level, at[0], at[1])) + 24; y > gy; y--) {
+               level.setBlock(new net.minecraft.core.BlockPos(at[0], y, at[1]), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
+            }
+            level.setBlock(new net.minecraft.core.BlockPos(at[0], gy, at[1]), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 2);
+         }
          for (int x = 14; x > 1 && clear.size() < 2; x -= 3) {
             for (int z = 2; z < 15; z++) {
                if (Spire.surface(level, x, z) == gy + 1) {
@@ -3529,6 +4065,9 @@ int levelWas = data.level;
       this.check("the wither and the dragon are bosses and come out of no pool", Families.boss(net.minecraft.world.entity.EntityType.WITHER)
          && Families.boss(net.minecraft.world.entity.EntityType.ENDER_DRAGON));
       this.check("a mob the file does not sort has no family", Families.of(net.minecraft.world.entity.EntityType.COW) == null && Families.of(net.minecraft.world.entity.EntityType.ARMOR_STAND) == null);
+      var watcher = net.minecraft.resources.ResourceLocation.parse("alexscaves:watcher");
+      this.check("the Watcher comes out of no pool: taken away while it possesses a hunter, it leaves them unhurtable", Families.ids().contains(watcher)
+         && java.util.Arrays.stream(Families.Family.values()).flatMap(f -> Families.pool(f).stream()).noneMatch(t -> watcher.equals(net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(t))));
       this.check("family numbers: 1 to 8, and 0 is none", Families.Family.at(0) == null && Families.Family.at(1) == Families.Family.UNDEAD && Families.Family.at(8) == Families.Family.VOID
          && Families.Family.at(9) == null);
    }
@@ -3599,6 +4138,50 @@ int levelWas = data.level;
       Party.answer(c, Party.promptOf(c.getUUID()), true);
       this.check("everyone at the entrance goes in together; a member elsewhere does not", Raids.state(Sys.data(a)) == Raids.INSIDE && Raids.state(Sys.data(b)) == Raids.INSIDE
          && Raids.state(Sys.data(c)) == Raids.NONE);
+      // another member asks the leader first (owner, 2026-12-26)
+      for (FakePlayer hunter : new FakePlayer[] {a, b, c}) {
+         hunter.setData(SoloLeveling.DATA, new PlayerData());
+      }
+      Party.Group group = Party.of(a);
+      Party.cancel(Party.promptOf(c.getUUID())); // the summons to the raid above
+      Raids.offer(b, info);
+      Raids.offer(c, info);
+      boolean sent = Raids.request(b);
+      this.check("a member's Enter asks the leader, nobody else", sent && Party.promptOf(a.getUUID()) != 0 && Party.promptOf(c.getUUID()) == 0 && group.check == null
+         && Raids.state(Sys.data(b)) == Raids.ENTRANCE);
+      int first = Party.promptOf(a.getUUID());
+      this.check("one request at a time", !Raids.request(c) && Party.promptOf(a.getUUID()) == first && !Party.answer(c, first, true));
+      Party.answer(a, first, false);
+      this.check("the leader refuses: nothing starts", group.check == null && group.request == 0 && Raids.state(Sys.data(b)) == Raids.ENTRANCE);
+      var zombie = EntityType.ZOMBIE.create(level);
+      a.setLastHurtByMob(zombie);
+      Raids.request(b);
+      this.check("a leader in a fight can still answer", Party.promptOf(a.getUUID()) != 0);
+      a.setLastHurtByMob(null);
+      Party.answer(a, Party.promptOf(a.getUUID()), true);
+      this.check("the leader agrees: only the others get the ready check", group.check != null && Party.promptOf(c.getUUID()) != 0 && Party.promptOf(a.getUUID()) == 0
+         && Party.readyState(group, a.getUUID()) == Party.YES && Party.readyState(group, b.getUUID()) == Party.YES);
+      Party.answer(c, Party.promptOf(c.getUUID()), true);
+      this.check("everyone is ready: those at the entrance go in", Raids.state(Sys.data(b)) == Raids.INSIDE && Raids.state(Sys.data(c)) == Raids.INSIDE);
+      b.setData(SoloLeveling.DATA, new PlayerData());
+      Party.reset();
+      Party.create(a);
+      group = Party.of(a);
+      Party.join(b, group);
+      Raids.offer(b, info);
+      Raids.request(b);
+      for (int i = 0; i <= Party.READY_TICKS; i++) {
+         Party.onTick(null);
+      }
+      this.check("no answer in time is a no", group.request == 0 && group.check == null && Raids.state(Sys.data(b)) == Raids.ENTRANCE);
+      Raids.request(b);
+      Raids.withdraw(b);
+      Party.answer(a, Party.promptOf(a.getUUID()), true);
+      this.check("the asker has walked away: a late yes starts nothing", group.check == null && Raids.state(Sys.data(b)) == Raids.NONE);
+      all.remove(a.getUUID());
+      Raids.offer(b, info);
+      Raids.request(b);
+      this.check("the leader is out of the game: the stand-in needs nobody's approval", Raids.state(Sys.data(b)) == Raids.INSIDE);
       Party.reset();
       Party.lookup = lookupWas;
       for (String key : new java.util.ArrayList<>(data.extra.getAllKeys())) {

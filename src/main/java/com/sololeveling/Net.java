@@ -128,7 +128,15 @@ public final class Net {
     * first-clear reward this hunter has had (bit n-1 for floor n); mates = the hunter's party in joining order, empty
     * when alone.
     */
-   public record SpireMenu(int cleared, long mine, java.util.List<Mate> mates) implements CustomPacketPayload {
+   public record SpireMenu(int cleared, long mine, java.util.List<Mate> mates, String chooser, boolean called, int look) implements CustomPacketPayload {
+      /** {@code chooser}: who chooses, or empty when this hunter does. {@code called}: another member opened it. {@code look}: the floor picked out, or 0. */
+      public SpireMenu {
+      }
+
+      public SpireMenu(int cleared, long mine, java.util.List<Mate> mates) {
+         this(cleared, mine, mates, "", false, 0);
+      }
+
       public static final int LEADER = 1;
       public static final int ONLINE = 2;
       /** In the hall, near enough the dais to go along. */
@@ -149,7 +157,8 @@ public final class Net {
       public static final Type<SpireMenu> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(SoloLeveling.MODID, "spire_menu"));
       public static final StreamCodec<RegistryFriendlyByteBuf, SpireMenu> STREAM_CODEC = StreamCodec.composite(
          ByteBufCodecs.VAR_INT, SpireMenu::cleared, ByteBufCodecs.VAR_LONG, SpireMenu::mine,
-         Mate.STREAM_CODEC.apply(ByteBufCodecs.list(Party.MAX_SIZE)), SpireMenu::mates, SpireMenu::new
+         Mate.STREAM_CODEC.apply(ByteBufCodecs.list(Party.MAX_SIZE)), SpireMenu::mates, ByteBufCodecs.STRING_UTF8, SpireMenu::chooser,
+         ByteBufCodecs.BOOL, SpireMenu::called, ByteBufCodecs.VAR_INT, SpireMenu::look, SpireMenu::new
       );
 
       /** Whether this hunter has had their own first-clear reward for a floor. */
@@ -162,6 +171,20 @@ public final class Net {
          return TYPE;
       }
    }
+
+   /** Server to client: the floor the party's chooser has picked out in the open floor menu, or 0 to close it. */
+   public record SpireLook(int floor) implements CustomPacketPayload {
+      public static final Type<SpireLook> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(SoloLeveling.MODID, "spire_look"));
+      public static final StreamCodec<RegistryFriendlyByteBuf, SpireLook> STREAM_CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, SpireLook::floor, SpireLook::new);
+
+      @Override
+      public Type<SpireLook> type() {
+         return TYPE;
+      }
+   }
+
+   public static java.util.function.Consumer<SpireLook> clientLook = look -> {
+   };
 
    /**
     * Server to client: a yes or no question from the System (a ready check, a summon), or with kind
@@ -176,8 +199,8 @@ public final class Net {
          buf.writeInt(p.a);
          buf.writeInt(p.b);
          buf.writeVarInt(p.ticks);
-         buf.writeUtf(p.who, 64);
-      }, buf -> new Prompt(buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readInt(), buf.readInt(), buf.readVarInt(), buf.readUtf(64)));
+         buf.writeUtf(p.who, 256);
+      }, buf -> new Prompt(buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readInt(), buf.readInt(), buf.readVarInt(), buf.readUtf(256)));
 
       @Override
       public Type<Prompt> type() {
@@ -434,6 +457,19 @@ public final class Net {
    public static java.util.function.Consumer<Toll> clientToll = toll -> {
    };
 
+   /** Server to client: what each spell of the spell mods costs in mana, before the hunter's own discounts. */
+   public record SpellCosts(java.util.Map<String, Integer> costs) implements CustomPacketPayload {
+      public static final Type<SpellCosts> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(SoloLeveling.MODID, "spell_costs"));
+      public static final StreamCodec<RegistryFriendlyByteBuf, SpellCosts> STREAM_CODEC = StreamCodec.composite(
+         ByteBufCodecs.map(java.util.HashMap::new, ByteBufCodecs.STRING_UTF8, ByteBufCodecs.VAR_INT), SpellCosts::costs, SpellCosts::new
+      );
+
+      @Override
+      public Type<SpellCosts> type() {
+         return TYPE;
+      }
+   }
+
    static void register(RegisterPayloadHandlersEvent event) {
       var registrar = event.registrar("1");
       registrar.playToServer(Allocate.TYPE, Allocate.STREAM_CODEC, (payload, context) -> {
@@ -449,6 +485,7 @@ public final class Net {
       });
       registrar.playToClient(SystemMessage.TYPE, SystemMessage.STREAM_CODEC, (payload, context) -> client.accept(payload));
       registrar.playToClient(SpireMenu.TYPE, SpireMenu.STREAM_CODEC, (payload, context) -> clientMenu.accept(payload));
+      registrar.playToClient(SpireLook.TYPE, SpireLook.STREAM_CODEC, (payload, context) -> clientLook.accept(payload));
       registrar.playToClient(Prompt.TYPE, Prompt.STREAM_CODEC, (payload, context) -> clientPrompt.accept(payload));
       registrar.playToClient(PartyState.TYPE, PartyState.STREAM_CODEC, (payload, context) -> clientParty.accept(payload));
       registrar.playToClient(CampMap.TYPE, CampMap.STREAM_CODEC, (payload, context) -> clientCampMap.accept(payload));
@@ -457,5 +494,6 @@ public final class Net {
       registrar.playToClient(Hit.TYPE, Hit.STREAM_CODEC, (payload, context) -> clientHit.accept(payload));
       registrar.playToClient(LiftRide.TYPE, LiftRide.STREAM_CODEC, (payload, context) -> clientLift.accept(payload));
       registrar.playToClient(Toll.TYPE, Toll.STREAM_CODEC, (payload, context) -> clientToll.accept(payload));
+      registrar.playToClient(SpellCosts.TYPE, SpellCosts.STREAM_CODEC, (payload, context) -> Spells.costTable(payload.costs()));
    }
 }

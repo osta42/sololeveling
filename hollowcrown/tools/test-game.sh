@@ -26,7 +26,8 @@ fi
 back() { [ -n "$JAR" ] && rm -f "$pack/$(basename "$JAR")" && mv "$pack"/../jar-aside/*.jar "$pack/" 2>/dev/null; }
 # wait for free memory too (the owner may be playing): 14 GB for the whole pack, 6 GB for a light game, however long that takes
 # what counts is what can still be claimed (commit), not only free RAM: on 2026-12-26 it was down to 0.5 GB with 4 GB of RAM free
-need=6; case "$*" in *Pack*) need=14 ;; esac
+# NEED=11: start the pack with less when nothing else will be started beside it (it takes about 10)
+need=${NEED:-6}; case "$*" in *Pack*) need=${NEED:-14} ;; esac
 while :; do
   free=$(powershell -NoProfile -c "[int][math]::Floor((Get-CimInstance Win32_OperatingSystem).FreeVirtualMemory/1MB)" 2>/dev/null | tr -d '\r')
   [ "${free:-99}" -ge $need ] && break

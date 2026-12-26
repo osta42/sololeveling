@@ -109,7 +109,8 @@ public final class GateLords {
    /** Holds a creature that has its level to what a gate of this rank may have. */
    static void limit(Mob mob, Rank rank) {
       limit(mob, Attributes.MAX_HEALTH, mostHealth(rank));
-      limit(mob, Attributes.ATTACK_DAMAGE, mostAttack(rank));
+      // a borrowed creature hits a third harder outside the Citadel (Mobs.LAND_DAMAGE): counted in, so it stays under the limit too
+      limit(mob, Attributes.ATTACK_DAMAGE, mostAttack(rank) / Math.max(1.0, Mobs.harder(mob) / Mobs.HARDER));
       mob.setHealth(mob.getMaxHealth());
    }
 

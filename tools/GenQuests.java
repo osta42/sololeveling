@@ -448,25 +448,27 @@ public class GenQuests {
          "Before 40 you can use everything at full strength. Try a bow, a wand and a big axe before you decide."))
          .task(milestone("job_chosen")).icon("minecraft:book").pay(25).at(5, 0));
       String[][] jobs = {
-         {"blade_dancer", "Blade Dancer", "rogues:iron_dagger", "Fast blades and long combos. Ribbon Cut goes through people; Mirrorstep makes them miss."},
-         {"berserker", "Berserker", "rogues:iron_double_axe", "Hits harder the closer it is to dying. Ruinous Blow is best saved for when things look bad."},
-         {"mage", "Mage", "wizards:wand_novice", "The hardest hits in the game and the least health to take one. Keep things away from you, or freeze them with Rimebind."},
+         {"blade_dancer", "Blade Dancer", "silentgear:dagger", "Fast blades and long combos. Ribbon Cut goes through people; Mirrorstep makes them miss."},
+         {"berserker", "Berserker", "sgexpansion:battleaxe", "Hits harder the closer it is to dying. Ruinous Blow is best saved for when things look bad."},
+         {"mage", "Mage", "sgexpansion:staff", "The hardest hits in the game and the least health to take one. Keep things away from you, or freeze them with Rimebind."},
          {"ranger", "Ranger", "minecraft:bow", "Bows and crossbows, half as strong again. Fanfire looses a whole fan of arrows at once; up close, all of them hit."},
          {"guardian", "Guardian", "minecraft:shield", "Armour, health, and shields for the whole party. Holy spells count as its own style, so a paladin works."}};
       for (int i = 0; i < jobs.length; i++) {
          c.add(new Quest("jo_" + jobs[i][0], jobs[i][1], "Become a " + jobs[i][1], jobs[i][3])
             .task(milestone("job_" + jobs[i][0])).icon(jobs[i][2]).optional().after("ga_job").pay(20).at(i * 2.5, 2.5));
       }
-      c.add(new Quest("jo_stones", "Magic, Step One", "Make fire stones", "Spells burn rune stones the way a bow burns arrows. A cobblestone and a coal make two fire stones; a snowball makes frost, an amethyst shard arcane.")
-         .task(item("runes:fire_stone", 1)).icon("runes:fire_stone").pay(10).at(0, 5));
-      c.add(new Quest("jo_wand", "Magic, Step Two", "Make a wand", "Hold it, hold right-click, let go. Any novice wand will do; the better ones belong to a school.")
-         .task(item("wizards:wand_novice", 1)).icon("wizards:wand_novice").pay(10).at(2.5, 5));
-      c.add(new Quest("jo_binding", "Magic, Step Three", "Make a Spell Binding Table", "Makes spell books and fills them, for levels and lapis. Wear a book in its slot and cast with the number keys while you hold a wand or staff.")
-         .task(item("spell_engine:spell_binding", 1)).icon("spell_engine:spell_binding").pay(10).at(5, 5));
-      c.add(new Quest("jo_archer", "Better Bows", "Make an Archer's Workbench", "Shortbows, longbows, rapid and heavy crossbows, quivers, and archery spells such as Power Shot, Barrage and Rain of Arrows.")
-         .task(item("archers:archers_workbench", 1)).icon("archers:archers_workbench").pay(10).at(7.5, 5));
-      c.add(new Quest("jo_arms", "Heavier Things", "Make an Arms Workbench", "Daggers, sickles, glaives and double axes. A claymore or a great hammer comes from the Monk's Workbench instead.")
-         .task(item("rogues:arms_workbench", 1)).icon("rogues:arms_workbench").pay(10).at(10, 5));
+      // owner, 2026-12-26: magic goes through Silent Gear (docs/MAGIC.md). The keys, and with them the ids and everybody's progress, are the old ones
+      c.add(new Quest("jo_wand", "Magic, Step One", "Make a staff", "A Silent Gear staff is the one weapon spells are cast with. Its materials decide the element: Inferno burns, Tide freezes, Storm strikes, Abyss is arcane.")
+         .task(item("sgexpansion:staff", 1)).icon("sgexpansion:staff").pay(10).at(0, 5));
+      c.add(new Quest("jo_stones", "Magic, Step Two", "Get a job rune", "Job runes hold what robes and plate used to: fire, frost, holy, the bow, the blade. Set one into a piece of Silent Gear at an anvil. Two or four of the same kind, worn together, do more.",
+         "Have an old robe or wand left? Hold it: the text says which rune it can become.")
+         .task(milestone("job_rune")).icon("sgexpansion:rune_slate").pay(10).at(2.5, 5));
+      c.add(new Quest("jo_binding", "Magic, Step Three", "Learn a spell", "Spells are learned from scrolls, once and for good. Pick some for your staff and cast them with the number keys. They cost mana, not stones.")
+         .task(milestone("spell_learned")).icon("spell_engine:spell_scroll").pay(10).at(5, 5));
+      c.add(new Quest("jo_archer", "Better Bows", "Make a Silent Gear bow", "Good materials make it draw faster and hit harder. An archer's rune in it opens skills such as Power Shot, Barrage and Rain of Arrows.")
+         .task(item("silentgear:bow", 1)).icon("silentgear:bow").pay(10).at(7.5, 5));
+      c.add(new Quest("jo_arms", "Heavier Things", "Make a warhammer", "Greatswords, battleaxes, warhammers and glaives hit slowly and hard. A warrior's rune, or a holy one, opens skills in them; light blades take a rogue's.")
+         .task(item("sgexpansion:warhammer", 1)).icon("sgexpansion:warhammer").pay(10).at(10, 5));
       book.add(c);
 
       c = new Chapter("arms", "Arms of a Hunter", "Silent Gear, grades and the Refinery.", "silentgear:sword").group(HUNTER);
