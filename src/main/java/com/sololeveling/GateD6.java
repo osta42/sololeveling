@@ -250,13 +250,13 @@ public final class GateD6 extends GatePlan {
          return switch (group) {
             case 1 -> List.of(new Spot('G', 0.6, 25.8, 90), new Spot('G', -0.6, 18.2, -90), new Spot('H', 6.2, 30, 40));
             case 2 -> List.of(new Spot('G', -29, 27.5, -90), new Spot('H', -35, 29.5, -90), new Spot('H', -23.5, 24, -120));
-            default -> List.of(new Spot('G', -15.5, 14.5, -30), new Spot('G', 10.2, 13.8, 20), new Spot('G', 0, 16.6, 0), new Spot('H', 9.6, 18, 20));
+            default -> List.of(new Spot('G', -15.5, 14.5, -30), new Spot('G', -3.6, 16.9, -10), new Spot('G', 0, 16.6, 0), new Spot('H', 3.4, 16.9, 10));
          };
       }
       return switch (group) {
          case 1 -> List.of(new Spot('G', 3.6, 30.8, 0), new Spot('H', 5.8, 29, 30));
          case 2 -> List.of(new Spot('G', 25, 26.8, 90), new Spot('G', 25, 19.2, -90), new Spot('H', 18.4, 27, -120), new Spot('H', 31, 19, 60));
-         default -> List.of(new Spot('G', -12.5, 13.8, -60), new Spot('G', 6.9, 13.4, -90), new Spot('G', 13, 14, -90), new Spot('H', -14.4, 16.2, -60));
+         default -> List.of(new Spot('G', -12.5, 13.8, -60), new Spot('G', 12.4, 16.3, -90), new Spot('G', 13, 14, -90), new Spot('H', -15, 16, -60));
       };
    }
 
