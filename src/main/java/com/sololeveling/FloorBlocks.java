@@ -19,6 +19,12 @@ public final class FloorBlocks {
    /** Clear, pale blue: what is kept in it can be seen. */
    public static final DeferredBlock<TransparentBlock> CLEAR_ICE = clear("clear_ice", MapColor.ICE);
 
+   /** Sand that stays where it is laid, whole and as a slab: for dunes with nothing under them. */
+   public static final DeferredBlock<net.minecraft.world.level.block.Block> STILL_SAND = Refinery.BLOCKS.register("still_sand",
+      () -> new net.minecraft.world.level.block.Block(BlockBehaviour.Properties.of().mapColor(MapColor.SAND).strength(0.6F).sound(SoundType.SAND).noLootTable()));
+   public static final DeferredBlock<net.minecraft.world.level.block.SlabBlock> STILL_SAND_SLAB = Refinery.BLOCKS.register("still_sand_slab",
+      () -> new net.minecraft.world.level.block.SlabBlock(BlockBehaviour.Properties.of().mapColor(MapColor.SAND).strength(0.6F).sound(SoundType.SAND).noLootTable()));
+
    private FloorBlocks() {
    }
 

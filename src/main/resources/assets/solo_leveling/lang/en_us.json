@@ -523,6 +523,8 @@
   "system.solo_leveling.passive": "%s is now level %s.",
   "block.solo_leveling.refinery": "System Refinery",
   "block.solo_leveling.black_ice": "Black Ice",
+  "block.solo_leveling.still_sand": "Still Sand",
+  "block.solo_leveling.still_sand_slab": "Still Sand Slab",
   "block.solo_leveling.pale_ice": "Pale Ice",
   "block.solo_leveling.clear_ice": "Clear Ice",
   "refinery.solo_leveling.hold": "Hold a Silent Gear material to refine it.",
