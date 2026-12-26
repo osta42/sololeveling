@@ -119,6 +119,8 @@ public final class SealedGates {
    public static final int ELITE_LEVELS = 3;
    public static final double ELITE_HEALTH = 2.5;
    public static final int LORD_LEVELS = 6;
+   /** Seconds the first wave of a hold in one of the 48 places waits for hunters to reach the anchor. */
+   public static final int FIRST_WAVE = 60;
    /** Seconds between a hunting Lord's ambushes. */
    public static final int AMBUSH_SECONDS = 35;
    /** XP a clear pays in all, in levels' worth at the gate's level, split between those inside. */
@@ -624,6 +626,18 @@ public final class SealedGates {
       return out;
    }
 
+   /** Everyone of the party in the gate, the fallen too. */
+   private static List<ServerPlayer> within(Run run) {
+      List<ServerPlayer> out = new ArrayList<>();
+      for (Hunter hunter : run.hunters.values()) {
+         ServerPlayer p = online(run.level.getServer(), hunter.id);
+         if (p != null && p.level() == run.level) {
+            out.add(p);
+         }
+      }
+      return out;
+   }
+
    // ---------------------------------------------------------------- the entrance
 
    /** The entrance panel's second number: rank, roll and land level packed. */
@@ -767,7 +781,8 @@ public final class SealedGates {
          run.rooms.add(new RoomState(room));
       }
       if (run.work instanceof GateLaying laid) {
-         run.stage = new GateStage(run.level, laid.plan, laid.middle, run.mobs, () -> living(run), run.roll(), run.hunters.size(), mob -> settle(run, mob));
+         run.stage = new GateStage(run.level, laid.plan, laid.middle, run.mobs, () -> living(run), () -> within(run), run.roll(), run.hunters.size(), mob -> settle(run, mob));
+         within(run).forEach(run.stage::tell);
          laid.plan.begin(run.stage);
       }
       if (run.roll().twist() == GateRoll.Twist.TIME_LIMIT) {
@@ -1069,6 +1084,8 @@ public final class SealedGates {
       run.tick++;
       List<ServerPlayer> alive = living(run);
       if (run.stage != null) {
+         run.stage.anchor = run.anchor;
+         run.stage.timeLeft = run.until > 0L ? (int)Math.max(0L, run.until - run.level.getGameTime()) : -1;
          run.stage.tick();
          if (run.ending >= 0) {
             // the place ends; nobody can be hurt or lost in it any more
@@ -1116,7 +1133,12 @@ public final class SealedGates {
       for (ServerPlayer p : alive) {
          if (!layout.box.inflatedBy(2).isInside(p.blockPosition())) {
             // the gate is sealed: nobody walks, falls or drifts out of it
-            p.teleportTo(run.level, layout.entry.getX() + 0.5, layout.entry.getY(), layout.entry.getZ() + 0.5, p.getYRot(), p.getXRot());
+            Vec3 back = Vec3.atBottomCenterOf(layout.entry);
+            if (run.stage != null) {
+               BlockPos at = run.stage.back();
+               back = run.stage.world(at.getX(), at.getY(), at.getZ());
+            }
+            p.teleportTo(run.level, back.x, back.y, back.z, p.getYRot(), p.getXRot());
          }
       }
       twists(run, alive);
@@ -1361,7 +1383,8 @@ public final class SealedGates {
       int drained = 0;
       for (Mob mob : run.mobs) {
          if (mob.distanceToSqr(at) < 9.0) {
-            drained += run.lord != null && mob == run.lord.mob ? 5 : mob.hasCustomName() ? 3 : 2;
+            // the Lord of a place of ours fights round the anchor for minutes: it wears it down, it does not break it in seconds
+            drained += run.lord != null && mob == run.lord.mob ? run.stage != null ? 1 : 5 : mob.hasCustomName() ? 3 : 2;
          } else if (run.stage == null && (mob.getTarget() == null || mob.distanceToSqr(mob.getTarget()) > 12.0 * 12.0)) {
             mob.getNavigation().moveTo(at.x, at.y, at.z, 1.1);
          }
@@ -1381,9 +1404,16 @@ public final class SealedGates {
       if (run.lord != null) {
          return;
       }
-      boolean waveDone = run.mobs.isEmpty();
+      boolean waveDone = run.stage != null ? run.stage.waveOver() : run.mobs.isEmpty();
       if (!waveDone) {
          return;
+      }
+      if (run.stage != null && run.wave == 0 && run.tick < 20 * FIRST_WAVE) {
+         BlockPos place = run.stage.gate.anchor(run.stage.arrangement);
+         if (!run.stage.near(place.getX(), place.getZ(), 24.0)) {
+            // it may stand far from the way in: the first wave waits for the hunters, though not for ever
+            return;
+         }
       }
       if (run.wavePause > 0) {
          run.wavePause -= 10;
@@ -2144,7 +2174,8 @@ public final class SealedGates {
    public static void onBreak(BlockEvent.BreakEvent event) {
       if (event.getPlayer() instanceof ServerPlayer player && !player.isCreative()) {
          Run run = inRun(player.getUUID());
-         if (run == null ? GateSpace.is(player.level()) : !mayBreak(run.layout(), event.getPos())) {
+         if (run == null ? GateSpace.is(player.level()) : !mayBreak(run.layout(), event.getPos())
+            || run.stage != null && !run.stage.gate.digs(run.stage, event.getPos().subtract(run.stage.middle))) {
             event.setCanceled(true);
          }
       }
