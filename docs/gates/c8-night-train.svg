@@ -1,0 +1,562 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='1720' height='1740' viewBox='0 0 1720 1740' font-family='Segoe UI, sans-serif'><rect width='1720' height='1740' fill='#0c0d14'/>
+<text x='60' y='60' font-family='Georgia' font-size='40' fill='#fff'>Gate c8: The Night Train</text>
+<text x='60' y='90' font-size='16' fill='#9b98a8' text-anchor='start'>Rank C. A train 190 blocks long and 15 wide. Lord: The Conductor. Plan 7.6 pixels to a block. The engine (north) is on the left; the train is drawn lying down.</text>
+<text x='90' y='134' font-family='Georgia' font-size='22' fill='#fff'>Arrangement 0: Through the carriages</text>
+<rect x='90.0' y='149.6' width='1474.4' height='197.6' fill='#111a2c' />
+<rect x='105.2' y='215.0' width='12.2' height='66.9' fill='#2a2f3a' />
+<rect x='135.6' y='215.0' width='12.2' height='66.9' fill='#2a2f3a' />
+<rect x='166.0' y='215.0' width='12.2' height='66.9' fill='#2a2f3a' />
+<rect x='196.4' y='215.0' width='12.2' height='66.9' fill='#2a2f3a' />
+<rect x='226.8' y='215.0' width='12.2' height='66.9' fill='#2a2f3a' />
+<rect x='257.2' y='215.0' width='12.2' height='66.9' fill='#2a2f3a' />
+<rect x='287.6' y='215.0' width='12.2' height='66.9' fill='#2a2f3a' />
+<rect x='318.0' y='215.0' width='12.2' height='66.9' fill='#2a2f3a' />
+<rect x='348.4' y='215.0' width='12.2' height='66.9' fill='#2a2f3a' />
+<rect x='378.8' y='215.0' width='12.2' height='66.9' fill='#2a2f3a' />
+<rect x='409.2' y='215.0' width='12.2' height='66.9' fill='#2a2f3a' />
+<rect x='439.6' y='215.0' width='12.2' height='66.9' fill='#2a2f3a' />
+<rect x='470.0' y='215.0' width='12.2' height='66.9' fill='#2a2f3a' />
+<rect x='500.4' y='215.0' width='12.2' height='66.9' fill='#2a2f3a' />
+<rect x='530.8' y='215.0' width='12.2' height='66.9' fill='#2a2f3a' />
+<rect x='561.2' y='215.0' width='12.2' height='66.9' fill='#2a2f3a' />
+<rect x='591.6' y='215.0' width='12.2' height='66.9' fill='#2a2f3a' />
+<rect x='622.0' y='215.0' width='12.2' height='66.9' fill='#2a2f3a' />
+<rect x='652.4' y='215.0' width='12.2' height='66.9' fill='#2a2f3a' />
+<rect x='682.8' y='215.0' width='12.2' height='66.9' fill='#2a2f3a' />
+<rect x='713.2' y='215.0' width='12.2' height='66.9' fill='#2a2f3a' />
+<rect x='743.6' y='215.0' width='12.2' height='66.9' fill='#2a2f3a' />
+<rect x='774.0' y='215.0' width='12.2' height='66.9' fill='#2a2f3a' />
+<rect x='804.4' y='215.0' width='12.2' height='66.9' fill='#2a2f3a' />
+<rect x='834.8' y='215.0' width='12.2' height='66.9' fill='#2a2f3a' />
+<rect x='865.2' y='215.0' width='12.2' height='66.9' fill='#2a2f3a' />
+<rect x='895.6' y='215.0' width='12.2' height='66.9' fill='#2a2f3a' />
+<rect x='926.0' y='215.0' width='12.2' height='66.9' fill='#2a2f3a' />
+<rect x='956.4' y='215.0' width='12.2' height='66.9' fill='#2a2f3a' />
+<rect x='986.8' y='215.0' width='12.2' height='66.9' fill='#2a2f3a' />
+<rect x='1017.2' y='215.0' width='12.2' height='66.9' fill='#2a2f3a' />
+<rect x='1047.6' y='215.0' width='12.2' height='66.9' fill='#2a2f3a' />
+<rect x='1078.0' y='215.0' width='12.2' height='66.9' fill='#2a2f3a' />
+<rect x='1108.4' y='215.0' width='12.2' height='66.9' fill='#2a2f3a' />
+<rect x='1138.8' y='215.0' width='12.2' height='66.9' fill='#2a2f3a' />
+<rect x='1169.2' y='215.0' width='12.2' height='66.9' fill='#2a2f3a' />
+<rect x='1199.6' y='215.0' width='12.2' height='66.9' fill='#2a2f3a' />
+<rect x='1230.0' y='215.0' width='12.2' height='66.9' fill='#2a2f3a' />
+<rect x='1260.4' y='215.0' width='12.2' height='66.9' fill='#2a2f3a' />
+<rect x='1290.8' y='215.0' width='12.2' height='66.9' fill='#2a2f3a' />
+<rect x='1321.2' y='215.0' width='12.2' height='66.9' fill='#2a2f3a' />
+<rect x='1351.6' y='215.0' width='12.2' height='66.9' fill='#2a2f3a' />
+<rect x='1382.0' y='215.0' width='12.2' height='66.9' fill='#2a2f3a' />
+<rect x='1412.4' y='215.0' width='12.2' height='66.9' fill='#2a2f3a' />
+<rect x='1442.8' y='215.0' width='12.2' height='66.9' fill='#2a2f3a' />
+<rect x='1473.2' y='215.0' width='12.2' height='66.9' fill='#2a2f3a' />
+<rect x='1503.6' y='215.0' width='12.2' height='66.9' fill='#2a2f3a' />
+<rect x='1534.0' y='215.0' width='12.2' height='66.9' fill='#2a2f3a' />
+<rect x='90.0' y='226.4' width='1474.4' height='3.8' fill='#8a909c' />
+<rect x='90.0' y='266.6' width='1474.4' height='3.8' fill='#8a909c' />
+<rect x='605.3' y='221.8' width='18.2' height='53.2' fill='#1c1d22' />
+<rect x='894.1' y='221.8' width='18.2' height='53.2' fill='#1c1d22' />
+<rect x='1106.9' y='221.8' width='18.2' height='53.2' fill='#1c1d22' />
+<rect x='1319.7' y='221.8' width='18.2' height='53.2' fill='#1c1d22' />
+<rect x='1336.4' y='191.4' width='205.2' height='114.0' fill='#3a3f4a' stroke='#c67350' stroke-width='3'/>
+<rect x='1336.4' y='221.8' width='68.4' height='53.2' fill='#6b5130' />
+<rect x='1336.4' y='221.8' width='1.5' height='53.2' fill='#2a1d10' />
+<rect x='1344.0' y='221.8' width='1.5' height='53.2' fill='#2a1d10' />
+<rect x='1351.6' y='221.8' width='1.5' height='53.2' fill='#2a1d10' />
+<rect x='1359.2' y='221.8' width='1.5' height='53.2' fill='#2a1d10' />
+<rect x='1366.8' y='221.8' width='1.5' height='53.2' fill='#2a1d10' />
+<rect x='1374.4' y='221.8' width='1.5' height='53.2' fill='#2a1d10' />
+<rect x='1382.0' y='221.8' width='1.5' height='53.2' fill='#2a1d10' />
+<rect x='1389.6' y='221.8' width='1.5' height='53.2' fill='#2a1d10' />
+<rect x='1397.2' y='221.8' width='1.5' height='53.2' fill='#2a1d10' />
+<rect x='1123.6' y='191.4' width='197.6' height='114.0' fill='#6b5130' stroke='#c67350' stroke-width='3'/>
+<rect x='910.8' y='191.4' width='197.6' height='114.0' fill='#5a3a28' stroke='#c67350' stroke-width='3'/>
+<rect x='622.0' y='191.4' width='273.6' height='114.0' fill='#5b2a24' stroke='#c67350' stroke-width='3'/>
+<rect x='454.8' y='191.4' width='152.0' height='114.0' fill='#26272c' stroke='#c67350' stroke-width='3'/>
+<rect x='378.8' y='195.2' width='68.4' height='106.4' fill='#33302f' stroke='#c67350'/>
+<rect x='135.6' y='207.4' width='243.2' height='82.1' fill='#20242c' stroke='#c67350' stroke-width='2'/>
+<circle cx='173.6' cy='248.4' r='15.2' fill='#0c0d10' stroke='#c67350'/>
+<circle cx='272.4' cy='248.4' r='15.2' fill='#c67350' />
+<rect x='375.8' y='230.2' width='7.6' height='36.5' fill='#ff8a30' />
+<rect x='454.8' y='271.2' width='144.4' height='30.4' fill='#121316' />
+<rect x='454.8' y='195.2' width='144.4' height='30.4' fill='#121316' />
+<rect x='1138.8' y='271.2' width='10.6' height='25.8' fill='#a07c48' />
+<rect x='1138.8' y='199.8' width='10.6' height='25.8' fill='#a07c48' />
+<rect x='1169.2' y='271.2' width='10.6' height='25.8' fill='#a07c48' />
+<rect x='1169.2' y='199.8' width='10.6' height='25.8' fill='#a07c48' />
+<rect x='1199.6' y='271.2' width='10.6' height='25.8' fill='#a07c48' />
+<rect x='1199.6' y='199.8' width='10.6' height='25.8' fill='#a07c48' />
+<rect x='1230.0' y='271.2' width='10.6' height='25.8' fill='#a07c48' />
+<rect x='1230.0' y='199.8' width='10.6' height='25.8' fill='#a07c48' />
+<rect x='1260.4' y='271.2' width='10.6' height='25.8' fill='#a07c48' />
+<rect x='1260.4' y='199.8' width='10.6' height='25.8' fill='#a07c48' />
+<rect x='1290.8' y='271.2' width='10.6' height='25.8' fill='#a07c48' />
+<rect x='1290.8' y='199.8' width='10.6' height='25.8' fill='#a07c48' />
+<rect x='933.6' y='275.8' width='18.2' height='18.2' fill='#e8e2d6' />
+<rect x='923.0' y='275.8' width='9.1' height='18.2' fill='#7c2a24' />
+<rect x='953.4' y='275.8' width='9.1' height='18.2' fill='#7c2a24' />
+<rect x='933.6' y='202.8' width='18.2' height='18.2' fill='#e8e2d6' />
+<rect x='923.0' y='202.8' width='9.1' height='18.2' fill='#7c2a24' />
+<rect x='953.4' y='202.8' width='9.1' height='18.2' fill='#7c2a24' />
+<rect x='979.2' y='275.8' width='18.2' height='18.2' fill='#e8e2d6' />
+<rect x='968.6' y='275.8' width='9.1' height='18.2' fill='#7c2a24' />
+<rect x='999.0' y='275.8' width='9.1' height='18.2' fill='#7c2a24' />
+<rect x='979.2' y='202.8' width='18.2' height='18.2' fill='#e8e2d6' />
+<rect x='968.6' y='202.8' width='9.1' height='18.2' fill='#7c2a24' />
+<rect x='999.0' y='202.8' width='9.1' height='18.2' fill='#7c2a24' />
+<rect x='1024.8' y='275.8' width='18.2' height='18.2' fill='#e8e2d6' />
+<rect x='1014.2' y='275.8' width='9.1' height='18.2' fill='#7c2a24' />
+<rect x='1044.6' y='275.8' width='9.1' height='18.2' fill='#7c2a24' />
+<rect x='1024.8' y='202.8' width='18.2' height='18.2' fill='#e8e2d6' />
+<rect x='1014.2' y='202.8' width='9.1' height='18.2' fill='#7c2a24' />
+<rect x='1044.6' y='202.8' width='9.1' height='18.2' fill='#7c2a24' />
+<rect x='1070.4' y='275.8' width='18.2' height='18.2' fill='#e8e2d6' />
+<rect x='1059.8' y='275.8' width='9.1' height='18.2' fill='#7c2a24' />
+<rect x='1090.2' y='275.8' width='9.1' height='18.2' fill='#7c2a24' />
+<rect x='1070.4' y='202.8' width='18.2' height='18.2' fill='#e8e2d6' />
+<rect x='1059.8' y='202.8' width='9.1' height='18.2' fill='#7c2a24' />
+<rect x='1090.2' y='202.8' width='9.1' height='18.2' fill='#7c2a24' />
+<rect x='644.8' y='282.6' width='19.8' height='16.0' fill='#a8423a' />
+<rect x='644.8' y='198.2' width='19.8' height='16.0' fill='#a8423a' />
+<rect x='713.2' y='282.6' width='19.8' height='16.0' fill='#a8423a' />
+<rect x='713.2' y='198.2' width='19.8' height='16.0' fill='#a8423a' />
+<rect x='781.6' y='282.6' width='19.8' height='16.0' fill='#a8423a' />
+<rect x='781.6' y='198.2' width='19.8' height='16.0' fill='#a8423a' />
+<rect x='850.0' y='282.6' width='19.8' height='16.0' fill='#a8423a' />
+<rect x='850.0' y='198.2' width='19.8' height='16.0' fill='#a8423a' />
+<rect x='629.6' y='230.9' width='258.4' height='35.0' fill='none' stroke='#ff3428' stroke-width='2' stroke-dasharray='4 6'/>
+<circle cx='827.2' cy='296.3' r='6.1' fill='#ff3428' stroke='#fff' stroke-width='2'/>
+<circle cx='690.4' cy='200.5' r='6.1' fill='#ff3428' stroke='#fff' stroke-width='2'/>
+<circle cx='956.4' cy='296.3' r='6.1' fill='#ff3428' stroke='#fff' stroke-width='2'/>
+<polyline points='1465.6,248.4 1404.8,248.4 1336.4,248.4 1123.6,248.4 910.8,248.4 774.0,248.4' fill='none' stroke='#000' stroke-width='6' />
+<polyline points='1465.6,248.4 1404.8,248.4 1336.4,248.4 1123.6,248.4 910.8,248.4 774.0,248.4' fill='none' stroke='#ffc832' stroke-width='3.4' stroke-dasharray='11 6'/>
+<rect x='1455.0' y='237.8' width='21.3' height='21.3' fill='#f0c050' stroke='#000'/>
+<circle cx='1214.8' cy='256.0' r='14.4' fill='#d8283a' stroke='#fff'/>
+<text x='1214.8' y='261' font-size='14' fill='#fff' text-anchor='middle'>1</text>
+<circle cx='994.4' cy='240.8' r='14.4' fill='#d8283a' stroke='#fff'/>
+<text x='994.4' y='245.8' font-size='14' fill='#fff' text-anchor='middle'>2</text>
+<path transform='translate(644.8 248.4) scale(1.1)' d='M0 -12 L3.5 -4 L12 -4 L5 2 L8 11 L0 5.6 L-8 11 L-5 2 L-12 -4 L-3.5 -4 Z' fill='#9a5cff' stroke='#fff'/>
+<rect transform='translate(1496.0 278.8) rotate(45)' x='-6' y='-6' width='12' height='12' fill='#5fd8ff' stroke='#000'/>
+<circle cx='758.8' cy='248.4' r='8.4' fill='#ffbe5c' stroke='#000'/>
+<circle cx='812.0' cy='248.4' r='6.1' fill='#ffbe5c' stroke='#ff3428' stroke-width='3'/>
+<text x='1480.8' y='213.44' font-size='13' fill='#fff' stroke='#0c0d14' stroke-width='3' paint-order='stroke' text-anchor='middle'>the van (roof, 9)</text>
+<text x='1503.6' y='298.56' font-size='11' fill='#fff' stroke='#0c0d14' stroke-width='3' paint-order='stroke' text-anchor='middle'>guard's room below</text>
+<text x='1222.4' y='176.96' font-size='13' fill='#fff' stroke='#0c0d14' stroke-width='3' paint-order='stroke' text-anchor='middle'>third class</text>
+<text x='1009.6' y='176.96' font-size='13' fill='#fff' stroke='#0c0d14' stroke-width='3' paint-order='stroke' text-anchor='middle'>dining car</text>
+<text x='758.8' y='176.96' font-size='13' fill='#fff' stroke='#0c0d14' stroke-width='3' paint-order='stroke' text-anchor='middle'>the saloon</text>
+<text x='758.8' y='278.8' font-size='11' fill='#fff' stroke='#0c0d14' stroke-width='3' paint-order='stroke' text-anchor='middle'>heart and chest</text>
+<text x='827.2' y='231.68' font-size='11' fill='#fff' stroke='#0c0d14' stroke-width='3' paint-order='stroke' text-anchor='middle'>tail lamp (hold)</text>
+<text x='530.8' y='248.4' font-size='13' fill='#fff' stroke='#0c0d14' stroke-width='3' paint-order='stroke' text-anchor='middle'>tender</text>
+<text x='413.76' y='176.96' font-size='13' fill='#fff' stroke='#0c0d14' stroke-width='3' paint-order='stroke' text-anchor='middle'>cab</text>
+<text x='257.2' y='307.68' font-size='13' fill='#fff' stroke='#0c0d14' stroke-width='3' paint-order='stroke' text-anchor='middle'>engine</text>
+<text x='120.4' y='363.2' font-size='11' fill='#9b98a8' text-anchor='middle'>-80</text>
+<text x='272.4' y='363.2' font-size='11' fill='#9b98a8' text-anchor='middle'>-60</text>
+<text x='424.4' y='363.2' font-size='11' fill='#9b98a8' text-anchor='middle'>-40</text>
+<text x='576.4' y='363.2' font-size='11' fill='#9b98a8' text-anchor='middle'>-20</text>
+<text x='728.4' y='363.2' font-size='11' fill='#9b98a8' text-anchor='middle'>0</text>
+<text x='880.4' y='363.2' font-size='11' fill='#9b98a8' text-anchor='middle'>20</text>
+<text x='1032.4' y='363.2' font-size='11' fill='#9b98a8' text-anchor='middle'>40</text>
+<text x='1184.4' y='363.2' font-size='11' fill='#9b98a8' text-anchor='middle'>60</text>
+<text x='1336.4' y='363.2' font-size='11' fill='#9b98a8' text-anchor='middle'>80</text>
+<text x='1488.4' y='363.2' font-size='11' fill='#9b98a8' text-anchor='middle'>100</text>
+<text x='90' y='410' font-family='Georgia' font-size='22' fill='#fff'>Arrangement 1: Over the roofs</text>
+<rect x='90.0' y='425.6' width='1474.4' height='197.6' fill='#111a2c' />
+<rect x='105.2' y='491.0' width='12.2' height='66.9' fill='#2a2f3a' />
+<rect x='135.6' y='491.0' width='12.2' height='66.9' fill='#2a2f3a' />
+<rect x='166.0' y='491.0' width='12.2' height='66.9' fill='#2a2f3a' />
+<rect x='196.4' y='491.0' width='12.2' height='66.9' fill='#2a2f3a' />
+<rect x='226.8' y='491.0' width='12.2' height='66.9' fill='#2a2f3a' />
+<rect x='257.2' y='491.0' width='12.2' height='66.9' fill='#2a2f3a' />
+<rect x='287.6' y='491.0' width='12.2' height='66.9' fill='#2a2f3a' />
+<rect x='318.0' y='491.0' width='12.2' height='66.9' fill='#2a2f3a' />
+<rect x='348.4' y='491.0' width='12.2' height='66.9' fill='#2a2f3a' />
+<rect x='378.8' y='491.0' width='12.2' height='66.9' fill='#2a2f3a' />
+<rect x='409.2' y='491.0' width='12.2' height='66.9' fill='#2a2f3a' />
+<rect x='439.6' y='491.0' width='12.2' height='66.9' fill='#2a2f3a' />
+<rect x='470.0' y='491.0' width='12.2' height='66.9' fill='#2a2f3a' />
+<rect x='500.4' y='491.0' width='12.2' height='66.9' fill='#2a2f3a' />
+<rect x='530.8' y='491.0' width='12.2' height='66.9' fill='#2a2f3a' />
+<rect x='561.2' y='491.0' width='12.2' height='66.9' fill='#2a2f3a' />
+<rect x='591.6' y='491.0' width='12.2' height='66.9' fill='#2a2f3a' />
+<rect x='622.0' y='491.0' width='12.2' height='66.9' fill='#2a2f3a' />
+<rect x='652.4' y='491.0' width='12.2' height='66.9' fill='#2a2f3a' />
+<rect x='682.8' y='491.0' width='12.2' height='66.9' fill='#2a2f3a' />
+<rect x='713.2' y='491.0' width='12.2' height='66.9' fill='#2a2f3a' />
+<rect x='743.6' y='491.0' width='12.2' height='66.9' fill='#2a2f3a' />
+<rect x='774.0' y='491.0' width='12.2' height='66.9' fill='#2a2f3a' />
+<rect x='804.4' y='491.0' width='12.2' height='66.9' fill='#2a2f3a' />
+<rect x='834.8' y='491.0' width='12.2' height='66.9' fill='#2a2f3a' />
+<rect x='865.2' y='491.0' width='12.2' height='66.9' fill='#2a2f3a' />
+<rect x='895.6' y='491.0' width='12.2' height='66.9' fill='#2a2f3a' />
+<rect x='926.0' y='491.0' width='12.2' height='66.9' fill='#2a2f3a' />
+<rect x='956.4' y='491.0' width='12.2' height='66.9' fill='#2a2f3a' />
+<rect x='986.8' y='491.0' width='12.2' height='66.9' fill='#2a2f3a' />
+<rect x='1017.2' y='491.0' width='12.2' height='66.9' fill='#2a2f3a' />
+<rect x='1047.6' y='491.0' width='12.2' height='66.9' fill='#2a2f3a' />
+<rect x='1078.0' y='491.0' width='12.2' height='66.9' fill='#2a2f3a' />
+<rect x='1108.4' y='491.0' width='12.2' height='66.9' fill='#2a2f3a' />
+<rect x='1138.8' y='491.0' width='12.2' height='66.9' fill='#2a2f3a' />
+<rect x='1169.2' y='491.0' width='12.2' height='66.9' fill='#2a2f3a' />
+<rect x='1199.6' y='491.0' width='12.2' height='66.9' fill='#2a2f3a' />
+<rect x='1230.0' y='491.0' width='12.2' height='66.9' fill='#2a2f3a' />
+<rect x='1260.4' y='491.0' width='12.2' height='66.9' fill='#2a2f3a' />
+<rect x='1290.8' y='491.0' width='12.2' height='66.9' fill='#2a2f3a' />
+<rect x='1321.2' y='491.0' width='12.2' height='66.9' fill='#2a2f3a' />
+<rect x='1351.6' y='491.0' width='12.2' height='66.9' fill='#2a2f3a' />
+<rect x='1382.0' y='491.0' width='12.2' height='66.9' fill='#2a2f3a' />
+<rect x='1412.4' y='491.0' width='12.2' height='66.9' fill='#2a2f3a' />
+<rect x='1442.8' y='491.0' width='12.2' height='66.9' fill='#2a2f3a' />
+<rect x='1473.2' y='491.0' width='12.2' height='66.9' fill='#2a2f3a' />
+<rect x='1503.6' y='491.0' width='12.2' height='66.9' fill='#2a2f3a' />
+<rect x='1534.0' y='491.0' width='12.2' height='66.9' fill='#2a2f3a' />
+<rect x='90.0' y='502.4' width='1474.4' height='3.8' fill='#8a909c' />
+<rect x='90.0' y='542.6' width='1474.4' height='3.8' fill='#8a909c' />
+<rect x='605.3' y='497.8' width='18.2' height='53.2' fill='#1c1d22' />
+<rect x='894.1' y='497.8' width='18.2' height='53.2' fill='#1c1d22' />
+<rect x='1106.9' y='497.8' width='18.2' height='53.2' fill='#1c1d22' />
+<rect x='1319.7' y='497.8' width='18.2' height='53.2' fill='#1c1d22' />
+<rect x='1336.4' y='467.4' width='205.2' height='114.0' fill='#3a3f4a' stroke='#c67350' stroke-width='3'/>
+<rect x='1336.4' y='497.8' width='68.4' height='53.2' fill='#6b5130' />
+<rect x='1336.4' y='497.8' width='1.5' height='53.2' fill='#2a1d10' />
+<rect x='1344.0' y='497.8' width='1.5' height='53.2' fill='#2a1d10' />
+<rect x='1351.6' y='497.8' width='1.5' height='53.2' fill='#2a1d10' />
+<rect x='1359.2' y='497.8' width='1.5' height='53.2' fill='#2a1d10' />
+<rect x='1366.8' y='497.8' width='1.5' height='53.2' fill='#2a1d10' />
+<rect x='1374.4' y='497.8' width='1.5' height='53.2' fill='#2a1d10' />
+<rect x='1382.0' y='497.8' width='1.5' height='53.2' fill='#2a1d10' />
+<rect x='1389.6' y='497.8' width='1.5' height='53.2' fill='#2a1d10' />
+<rect x='1397.2' y='497.8' width='1.5' height='53.2' fill='#2a1d10' />
+<rect x='1123.6' y='467.4' width='197.6' height='114.0' fill='#3a3f4a' stroke='#c67350' stroke-width='3'/>
+<rect x='910.8' y='467.4' width='197.6' height='114.0' fill='#54483a' stroke='#c67350' stroke-width='3'/>
+<rect x='622.0' y='467.4' width='273.6' height='114.0' fill='#5b2a24' stroke='#c67350' stroke-width='3'/>
+<rect x='454.8' y='467.4' width='152.0' height='114.0' fill='#26272c' stroke='#c67350' stroke-width='3'/>
+<rect x='378.8' y='471.2' width='68.4' height='106.4' fill='#33302f' stroke='#c67350'/>
+<rect x='135.6' y='483.4' width='243.2' height='82.1' fill='#20242c' stroke='#c67350' stroke-width='2'/>
+<circle cx='173.6' cy='524.4' r='15.2' fill='#0c0d10' stroke='#c67350'/>
+<circle cx='272.4' cy='524.4' r='15.2' fill='#c67350' />
+<rect x='375.8' y='506.2' width='7.6' height='36.5' fill='#ff8a30' />
+<rect x='454.8' y='547.2' width='144.4' height='30.4' fill='#121316' />
+<rect x='454.8' y='471.2' width='144.4' height='30.4' fill='#121316' />
+<rect x='1275.6' y='486.4' width='15.2' height='15.2' fill='#c67350' />
+<rect x='1230.0' y='554.8' width='15.2' height='15.2' fill='#c67350' />
+<rect x='1184.4' y='486.4' width='15.2' height='15.2' fill='#c67350' />
+<rect x='1146.4' y='554.8' width='15.2' height='15.2' fill='#c67350' />
+<rect x='1040.0' y='497.8' width='68.4' height='53.2' fill='#8a6a40' />
+<rect x='1040.0' y='497.8' width='1.5' height='53.2' fill='#2a1d10' />
+<rect x='1047.6' y='497.8' width='1.5' height='53.2' fill='#2a1d10' />
+<rect x='1055.2' y='497.8' width='1.5' height='53.2' fill='#2a1d10' />
+<rect x='1062.8' y='497.8' width='1.5' height='53.2' fill='#2a1d10' />
+<rect x='1070.4' y='497.8' width='1.5' height='53.2' fill='#2a1d10' />
+<rect x='1078.0' y='497.8' width='1.5' height='53.2' fill='#2a1d10' />
+<rect x='1085.6' y='497.8' width='1.5' height='53.2' fill='#2a1d10' />
+<rect x='1093.2' y='497.8' width='1.5' height='53.2' fill='#2a1d10' />
+<rect x='1100.8' y='497.8' width='1.5' height='53.2' fill='#2a1d10' />
+<rect x='926.0' y='471.2' width='30.4' height='22.8' fill='#a6854f' stroke='#222'/>
+<rect x='964.0' y='544.2' width='38.0' height='25.8' fill='#a6854f' stroke='#222'/>
+<rect x='1002.0' y='474.2' width='30.4' height='22.8' fill='#a6854f' stroke='#222'/>
+<rect x='1040.0' y='554.8' width='38.0' height='19.8' fill='#a6854f' stroke='#222'/>
+<rect x='1047.6' y='472.7' width='30.4' height='21.3' fill='#a6854f' stroke='#222'/>
+<rect x='1321.2' y='471.2' width='22.8' height='22.8' fill='#c0a060' />
+<rect x='644.8' y='558.6' width='19.8' height='16.0' fill='#a8423a' />
+<rect x='644.8' y='474.2' width='19.8' height='16.0' fill='#a8423a' />
+<rect x='713.2' y='558.6' width='19.8' height='16.0' fill='#a8423a' />
+<rect x='713.2' y='474.2' width='19.8' height='16.0' fill='#a8423a' />
+<rect x='781.6' y='558.6' width='19.8' height='16.0' fill='#a8423a' />
+<rect x='781.6' y='474.2' width='19.8' height='16.0' fill='#a8423a' />
+<rect x='850.0' y='558.6' width='19.8' height='16.0' fill='#a8423a' />
+<rect x='850.0' y='474.2' width='19.8' height='16.0' fill='#a8423a' />
+<rect x='629.6' y='506.9' width='258.4' height='35.0' fill='none' stroke='#ff3428' stroke-width='2' stroke-dasharray='4 6'/>
+<circle cx='827.2' cy='572.3' r='6.1' fill='#ff3428' stroke='#fff' stroke-width='2'/>
+<circle cx='690.4' cy='476.5' r='6.1' fill='#ff3428' stroke='#fff' stroke-width='2'/>
+<circle cx='956.4' cy='572.3' r='6.1' fill='#ff3428' stroke='#fff' stroke-width='2'/>
+<polyline points='1465.6,524.4 1412.4,516.8 1397.2,483.4 1336.4,483.4 1306.0,509.2 1123.6,524.4 1040.0,524.4 910.8,524.4 774.0,524.4' fill='none' stroke='#000' stroke-width='6' />
+<polyline points='1465.6,524.4 1412.4,516.8 1397.2,483.4 1336.4,483.4 1306.0,509.2 1123.6,524.4 1040.0,524.4 910.8,524.4 774.0,524.4' fill='none' stroke='#ffc832' stroke-width='3.4' stroke-dasharray='11 6'/>
+<rect x='1455.0' y='513.8' width='21.3' height='21.3' fill='#f0c050' stroke='#000'/>
+<circle cx='1214.8' cy='532.0' r='14.4' fill='#d8283a' stroke='#fff'/>
+<text x='1214.8' y='537' font-size='14' fill='#fff' text-anchor='middle'>1</text>
+<circle cx='994.4' cy='516.8' r='14.4' fill='#d8283a' stroke='#fff'/>
+<text x='994.4' y='521.8' font-size='14' fill='#fff' text-anchor='middle'>2</text>
+<path transform='translate(644.8 524.4) scale(1.1)' d='M0 -12 L3.5 -4 L12 -4 L5 2 L8 11 L0 5.6 L-8 11 L-5 2 L-12 -4 L-3.5 -4 Z' fill='#9a5cff' stroke='#fff'/>
+<rect transform='translate(1496.0 554.8) rotate(45)' x='-6' y='-6' width='12' height='12' fill='#5fd8ff' stroke='#000'/>
+<circle cx='758.8' cy='524.4' r='8.4' fill='#ffbe5c' stroke='#000'/>
+<circle cx='812.0' cy='524.4' r='6.1' fill='#ffbe5c' stroke='#ff3428' stroke-width='3'/>
+<text x='1480.8' y='489.44' font-size='13' fill='#fff' stroke='#0c0d14' stroke-width='3' paint-order='stroke' text-anchor='middle'>the van (roof, 9)</text>
+<text x='1503.6' y='574.56' font-size='11' fill='#fff' stroke='#0c0d14' stroke-width='3' paint-order='stroke' text-anchor='middle'>guard's room below</text>
+<text x='1222.4' y='452.96' font-size='13' fill='#fff' stroke='#0c0d14' stroke-width='3' paint-order='stroke' text-anchor='middle'>mail car: over its roof, 9</text>
+<text x='1009.6' y='452.96' font-size='13' fill='#fff' stroke='#0c0d14' stroke-width='3' paint-order='stroke' text-anchor='middle'>goods wagon, open</text>
+<text x='758.8' y='452.96' font-size='13' fill='#fff' stroke='#0c0d14' stroke-width='3' paint-order='stroke' text-anchor='middle'>the saloon</text>
+<text x='758.8' y='554.8' font-size='11' fill='#fff' stroke='#0c0d14' stroke-width='3' paint-order='stroke' text-anchor='middle'>heart and chest</text>
+<text x='827.2' y='507.68' font-size='11' fill='#fff' stroke='#0c0d14' stroke-width='3' paint-order='stroke' text-anchor='middle'>tail lamp (hold)</text>
+<text x='530.8' y='524.4' font-size='13' fill='#fff' stroke='#0c0d14' stroke-width='3' paint-order='stroke' text-anchor='middle'>tender</text>
+<text x='413.76' y='452.96' font-size='13' fill='#fff' stroke='#0c0d14' stroke-width='3' paint-order='stroke' text-anchor='middle'>cab</text>
+<text x='257.2' y='583.68' font-size='13' fill='#fff' stroke='#0c0d14' stroke-width='3' paint-order='stroke' text-anchor='middle'>engine</text>
+<text x='120.4' y='639.2' font-size='11' fill='#9b98a8' text-anchor='middle'>-80</text>
+<text x='272.4' y='639.2' font-size='11' fill='#9b98a8' text-anchor='middle'>-60</text>
+<text x='424.4' y='639.2' font-size='11' fill='#9b98a8' text-anchor='middle'>-40</text>
+<text x='576.4' y='639.2' font-size='11' fill='#9b98a8' text-anchor='middle'>-20</text>
+<text x='728.4' y='639.2' font-size='11' fill='#9b98a8' text-anchor='middle'>0</text>
+<text x='880.4' y='639.2' font-size='11' fill='#9b98a8' text-anchor='middle'>20</text>
+<text x='1032.4' y='639.2' font-size='11' fill='#9b98a8' text-anchor='middle'>40</text>
+<text x='1184.4' y='639.2' font-size='11' fill='#9b98a8' text-anchor='middle'>60</text>
+<text x='1336.4' y='639.2' font-size='11' fill='#9b98a8' text-anchor='middle'>80</text>
+<text x='1488.4' y='639.2' font-size='11' fill='#9b98a8' text-anchor='middle'>100</text>
+<text x='90' y='700' font-family='Georgia' font-size='20' fill='#fff'>Marks</text>
+<g transform='translate(100 734)'><rect x='0' y='-12' width='16' height='16' fill='#f0c050'/></g>
+<text x='136' y='734' font-size='14' fill='#d5d3de' text-anchor='start'>Way in</text>
+<g transform='translate(490 734)'><line x1='-4' x2='22' y1='-4' y2='-4' stroke='#ffc832' stroke-width='3.4' stroke-dasharray='9 5'/></g>
+<text x='526' y='734' font-size='14' fill='#d5d3de' text-anchor='start'>Main way</text>
+<g transform='translate(880 734)'><circle cx='8' cy='-5' r='10' fill='#d8283a' stroke='#fff'/></g>
+<text x='916' y='734' font-size='14' fill='#d5d3de' text-anchor='start'>Creature group</text>
+<g transform='translate(1270 734)'><path transform='translate(8 -5)' d='M0 -12 L3.5 -4 L12 -4 L5 2 L8 11 L0 5.6 L-8 11 L-5 2 L-12 -4 L-3.5 -4 Z' fill='#9a5cff'/></g>
+<text x='1306' y='734' font-size='14' fill='#d5d3de' text-anchor='start'>The moment: he comes in</text>
+<g transform='translate(100 766)'><circle cx='8' cy='-5' r='6' fill='#ff3428' stroke='#fff' stroke-width='2'/></g>
+<text x='136' y='766' font-size='14' fill='#d5d3de' text-anchor='start'>Red cord: the brake</text>
+<g transform='translate(490 766)'><rect transform='translate(8 -5) rotate(45)' x='-6' y='-6' width='12' height='12' fill='#5fd8ff'/></g>
+<text x='526' y='766' font-size='14' fill='#d5d3de' text-anchor='start'>The hidden thing</text>
+<g transform='translate(880 766)'><line x1='-4' x2='22' y1='-4' y2='-4' stroke='#ff3428' stroke-width='2' stroke-dasharray='4 6'/></g>
+<text x='916' y='766' font-size='14' fill='#d5d3de' text-anchor='start'>The lane he runs</text>
+<text x='60' y='830' font-family='Georgia' font-size='22' fill='#fff'>From the side, looking east</text>
+<rect x='90.0' y='850.0' width='1474.4' height='330.0' fill='#16203a'/>
+<circle cx='454.8' cy='892.0' r='17' fill='#dfe4ee'/>
+<rect x='90.0' y='1138.0' width='1474.4' height='38.0' fill='#5a6070' />
+<rect x='1336.4' y='1031.6' width='205.2' height='76.0' fill='#24545a' stroke='#c67350' stroke-width='2'/>
+<rect x='1347.0' y='1054.4' width='21.3' height='22.8' fill='#ffbe5c' />
+<rect x='1377.4' y='1054.4' width='21.3' height='22.8' fill='#ffbe5c' />
+<rect x='1407.8' y='1054.4' width='21.3' height='22.8' fill='#ffbe5c' />
+<rect x='1438.2' y='1054.4' width='21.3' height='22.8' fill='#ffbe5c' />
+<rect x='1468.6' y='1054.4' width='21.3' height='22.8' fill='#ffbe5c' />
+<rect x='1499.0' y='1054.4' width='21.3' height='22.8' fill='#ffbe5c' />
+<rect x='1351.6' y='1110.6' width='38.0' height='24.3' fill='#1c1d22' />
+<rect x='1488.4' y='1110.6' width='38.0' height='24.3' fill='#1c1d22' />
+<rect x='1123.6' y='1031.6' width='197.6' height='76.0' fill='#24545a' stroke='#c67350' stroke-width='2'/>
+<rect x='1134.2' y='1054.4' width='21.3' height='22.8' fill='#ffbe5c' />
+<rect x='1164.6' y='1054.4' width='21.3' height='22.8' fill='#ffbe5c' />
+<rect x='1195.0' y='1054.4' width='21.3' height='22.8' fill='#ffbe5c' />
+<rect x='1225.4' y='1054.4' width='21.3' height='22.8' fill='#ffbe5c' />
+<rect x='1255.8' y='1054.4' width='21.3' height='22.8' fill='#ffbe5c' />
+<rect x='1286.2' y='1054.4' width='21.3' height='22.8' fill='#ffbe5c' />
+<rect x='1138.8' y='1110.6' width='38.0' height='24.3' fill='#1c1d22' />
+<rect x='1268.0' y='1110.6' width='38.0' height='24.3' fill='#1c1d22' />
+<rect x='910.8' y='1031.6' width='197.6' height='76.0' fill='#24545a' stroke='#c67350' stroke-width='2'/>
+<rect x='921.4' y='1054.4' width='21.3' height='22.8' fill='#ffbe5c' />
+<rect x='951.8' y='1054.4' width='21.3' height='22.8' fill='#ffbe5c' />
+<rect x='982.2' y='1054.4' width='21.3' height='22.8' fill='#ffbe5c' />
+<rect x='1012.6' y='1054.4' width='21.3' height='22.8' fill='#ffbe5c' />
+<rect x='1043.0' y='1054.4' width='21.3' height='22.8' fill='#ffbe5c' />
+<rect x='1073.4' y='1054.4' width='21.3' height='22.8' fill='#ffbe5c' />
+<rect x='926.0' y='1110.6' width='38.0' height='24.3' fill='#1c1d22' />
+<rect x='1055.2' y='1110.6' width='38.0' height='24.3' fill='#1c1d22' />
+<rect x='622.0' y='1031.6' width='273.6' height='76.0' fill='#24545a' stroke='#c67350' stroke-width='2'/>
+<rect x='632.6' y='1054.4' width='21.3' height='22.8' fill='#ffbe5c' />
+<rect x='663.0' y='1054.4' width='21.3' height='22.8' fill='#ffbe5c' />
+<rect x='693.4' y='1054.4' width='21.3' height='22.8' fill='#ffbe5c' />
+<rect x='723.8' y='1054.4' width='21.3' height='22.8' fill='#ffbe5c' />
+<rect x='754.2' y='1054.4' width='21.3' height='22.8' fill='#ffbe5c' />
+<rect x='784.6' y='1054.4' width='21.3' height='22.8' fill='#ffbe5c' />
+<rect x='815.0' y='1054.4' width='21.3' height='22.8' fill='#ffbe5c' />
+<rect x='845.4' y='1054.4' width='21.3' height='22.8' fill='#ffbe5c' />
+<rect x='875.8' y='1054.4' width='21.3' height='22.8' fill='#ffbe5c' />
+<rect x='637.2' y='1110.6' width='38.0' height='24.3' fill='#1c1d22' />
+<rect x='842.4' y='1110.6' width='38.0' height='24.3' fill='#1c1d22' />
+<rect x='454.8' y='1062.0' width='144.4' height='45.6' fill='#24545a' />
+<rect x='378.8' y='1016.4' width='68.4' height='91.2' fill='#24545a' stroke='#c67350'/>
+<rect x='135.6' y='1008.8' width='243.2' height='83.6' fill='#20242c' stroke='#c67350'/>
+<rect x='158.4' y='948.0' width='30.4' height='60.8' fill='#20242c' stroke='#c67350'/>
+<rect x='261.0' y='986.0' width='22.8' height='22.8' fill='#c67350' />
+<circle cx='173.6' cy='1110.6' r='26.6' fill='none' stroke='#c67350' stroke-width='4'/>
+<circle cx='234.4' cy='1110.6' r='26.6' fill='none' stroke='#c67350' stroke-width='4'/>
+<circle cx='295.2' cy='1110.6' r='26.6' fill='none' stroke='#c67350' stroke-width='4'/>
+<circle cx='356.0' cy='1110.6' r='26.6' fill='none' stroke='#c67350' stroke-width='4'/>
+<circle cx='173.6' cy='940.4' r='8.0' fill='#8d98b0' fill-opacity='.5'/>
+<circle cx='192.6' cy='915.5' r='8.4' fill='#8d98b0' fill-opacity='.5'/>
+<circle cx='211.6' cy='937.0' r='8.7' fill='#8d98b0' fill-opacity='.5'/>
+<circle cx='230.6' cy='919.8' r='9.1' fill='#8d98b0' fill-opacity='.5'/>
+<circle cx='249.6' cy='903.9' r='9.5' fill='#8d98b0' fill-opacity='.5'/>
+<circle cx='268.6' cy='927.4' r='9.8' fill='#8d98b0' fill-opacity='.5'/>
+<circle cx='287.6' cy='911.0' r='10.2' fill='#8d98b0' fill-opacity='.5'/>
+<circle cx='306.6' cy='896.4' r='10.6' fill='#8d98b0' fill-opacity='.5'/>
+<circle cx='325.6' cy='920.6' r='10.9' fill='#8d98b0' fill-opacity='.5'/>
+<circle cx='344.6' cy='904.3' r='11.3' fill='#8d98b0' fill-opacity='.5'/>
+<circle cx='363.6' cy='890.5' r='11.7' fill='#8d98b0' fill-opacity='.5'/>
+<circle cx='382.6' cy='915.0' r='12.0' fill='#8d98b0' fill-opacity='.5'/>
+<circle cx='401.6' cy='898.6' r='12.4' fill='#8d98b0' fill-opacity='.5'/>
+<circle cx='420.6' cy='885.4' r='12.8' fill='#8d98b0' fill-opacity='.5'/>
+<circle cx='439.6' cy='910.1' r='13.1' fill='#8d98b0' fill-opacity='.5'/>
+<circle cx='458.6' cy='893.5' r='13.5' fill='#8d98b0' fill-opacity='.5'/>
+<circle cx='477.6' cy='880.9' r='13.9' fill='#8d98b0' fill-opacity='.5'/>
+<circle cx='496.6' cy='905.7' r='14.2' fill='#8d98b0' fill-opacity='.5'/>
+<circle cx='515.6' cy='888.9' r='14.6' fill='#8d98b0' fill-opacity='.5'/>
+<circle cx='534.6' cy='876.8' r='15.0' fill='#8d98b0' fill-opacity='.5'/>
+<circle cx='553.6' cy='901.7' r='15.3' fill='#8d98b0' fill-opacity='.5'/>
+<circle cx='572.6' cy='884.7' r='15.7' fill='#8d98b0' fill-opacity='.5'/>
+<circle cx='591.6' cy='873.0' r='16.1' fill='#8d98b0' fill-opacity='.5'/>
+<circle cx='610.6' cy='898.0' r='16.4' fill='#8d98b0' fill-opacity='.5'/>
+<circle cx='629.6' cy='880.7' r='16.8' fill='#8d98b0' fill-opacity='.5'/>
+<circle cx='648.6' cy='869.6' r='17.2' fill='#8d98b0' fill-opacity='.5'/>
+<circle cx='667.6' cy='894.5' r='17.5' fill='#8d98b0' fill-opacity='.5'/>
+<circle cx='686.6' cy='876.9' r='17.9' fill='#8d98b0' fill-opacity='.5'/>
+<circle cx='705.6' cy='866.3' r='18.3' fill='#8d98b0' fill-opacity='.5'/>
+<circle cx='724.6' cy='891.2' r='18.6' fill='#8d98b0' fill-opacity='.5'/>
+<circle cx='743.6' cy='873.4' r='19.0' fill='#8d98b0' fill-opacity='.5'/>
+<circle cx='762.6' cy='863.2' r='19.4' fill='#8d98b0' fill-opacity='.5'/>
+<circle cx='781.6' cy='888.1' r='19.7' fill='#8d98b0' fill-opacity='.5'/>
+<circle cx='800.6' cy='870.0' r='20.1' fill='#8d98b0' fill-opacity='.5'/>
+<circle cx='819.6' cy='860.3' r='20.5' fill='#8d98b0' fill-opacity='.5'/>
+<circle cx='838.6' cy='885.1' r='20.8' fill='#8d98b0' fill-opacity='.5'/>
+<circle cx='857.6' cy='866.7' r='21.2' fill='#8d98b0' fill-opacity='.5'/>
+<circle cx='876.6' cy='857.5' r='21.6' fill='#8d98b0' fill-opacity='.5'/>
+<circle cx='895.6' cy='882.3' r='21.9' fill='#8d98b0' fill-opacity='.5'/>
+<circle cx='914.6' cy='863.6' r='22.3' fill='#8d98b0' fill-opacity='.5'/>
+<circle cx='933.6' cy='854.8' r='22.7' fill='#8d98b0' fill-opacity='.5'/>
+<circle cx='952.6' cy='879.6' r='23.0' fill='#8d98b0' fill-opacity='.5'/>
+<circle cx='971.6' cy='860.6' r='23.4' fill='#8d98b0' fill-opacity='.5'/>
+<circle cx='990.6' cy='852.2' r='23.8' fill='#8d98b0' fill-opacity='.5'/>
+<circle cx='1009.6' cy='876.9' r='24.1' fill='#8d98b0' fill-opacity='.5'/>
+<circle cx='1028.6' cy='857.6' r='24.5' fill='#8d98b0' fill-opacity='.5'/>
+<circle cx='1047.6' cy='849.8' r='24.9' fill='#8d98b0' fill-opacity='.5'/>
+<circle cx='1066.6' cy='874.4' r='25.2' fill='#8d98b0' fill-opacity='.5'/>
+<circle cx='1085.6' cy='854.8' r='25.6' fill='#8d98b0' fill-opacity='.5'/>
+<circle cx='1104.6' cy='847.4' r='26.0' fill='#8d98b0' fill-opacity='.5'/>
+<circle cx='1123.6' cy='871.9' r='26.3' fill='#8d98b0' fill-opacity='.5'/>
+<circle cx='1142.6' cy='852.0' r='26.7' fill='#8d98b0' fill-opacity='.5'/>
+<circle cx='1161.6' cy='845.1' r='27.1' fill='#8d98b0' fill-opacity='.5'/>
+<circle cx='1180.6' cy='869.5' r='27.4' fill='#8d98b0' fill-opacity='.5'/>
+<circle cx='1199.6' cy='849.3' r='27.8' fill='#8d98b0' fill-opacity='.5'/>
+<circle cx='1218.6' cy='842.8' r='28.2' fill='#8d98b0' fill-opacity='.5'/>
+<circle cx='1237.6' cy='867.2' r='28.5' fill='#8d98b0' fill-opacity='.5'/>
+<circle cx='1256.6' cy='846.7' r='28.9' fill='#8d98b0' fill-opacity='.5'/>
+<circle cx='1275.6' cy='840.7' r='29.3' fill='#8d98b0' fill-opacity='.5'/>
+<circle cx='1294.6' cy='864.9' r='29.6' fill='#8d98b0' fill-opacity='.5'/>
+<circle cx='1313.6' cy='844.2' r='30.0' fill='#8d98b0' fill-opacity='.5'/>
+<rect x='641.8' y='1062.0' width='6.1' height='38.0' fill='#0c0d14' />
+<rect x='641.8' y='1063.5' width='6.1' height='4.6' fill='#fff' />
+<rect x='1463.3' y='1017.9' width='4.6' height='13.7' fill='#fff' />
+<text x='1465.6' y='1008.8' font-size='13' fill='#fff' stroke='#0c0d14' stroke-width='3' paint-order='stroke' text-anchor='middle'>hunters arrive, 9</text>
+<text x='758.8' y='1122.8' font-size='13' fill='#fff' stroke='#0c0d14' stroke-width='3' paint-order='stroke' text-anchor='middle'>floor 0, roof 9</text>
+<text x='644.8' y='1049.84' font-size='13' fill='#fff' stroke='#0c0d14' stroke-width='3' paint-order='stroke' text-anchor='middle'>he, 5.1</text>
+<text x='1184.4' y='1160.8' font-size='13' fill='#fff' stroke='#0c0d14' stroke-width='3' paint-order='stroke' text-anchor='middle'>rails -5: set back at -7</text>
+<text x='60' y='1220' font-family='Georgia' font-size='22' fill='#fff'>How a carriage is left behind, and the red cord</text>
+<rect x='60' y='1240' width='380' height='150' fill='#111a2c' stroke='#333'/>
+<rect x='80' y='1310' width='130' height='40' fill='#24545a' stroke='#c67350'/>
+<rect x='290' y='1310' width='120' height='40' fill='#24545a' stroke='#c67350'/>
+<circle cx='170' cy='1336' r='7' fill='#fff'/>
+<circle cx='150' cy='1336' r='7' fill='#fff'/>
+<path d='M160 0 h50 m-12 -8 l12 8 l-12 8' transform='translate(60 1330)' stroke='#ffc832' stroke-width='3' fill='none'/>
+<text x='250' y='1264' font-size='15' fill='#fff' stroke='#0c0d14' stroke-width='3' paint-order='stroke' text-anchor='middle'>All are out of it, all in it is down</text>
+<text x='72' y='1374' font-size='12.5' fill='#d5d3de' text-anchor='start'>A whistle, then a clank. It drifts away with its windows lit.</text>
+<rect x='460' y='1240' width='380' height='150' fill='#111a2c' stroke='#333'/>
+<rect x='480' y='1310' width='150' height='40' fill='#24545a' stroke='#c67350'/>
+<rect x='640' y='1310' width='150' height='40' fill='#24545a' stroke='#c67350'/>
+<circle cx='560' cy='1336' r='7' fill='#fff'/>
+<circle cx='750' cy='1336' r='7' fill='#fff'/>
+<path d='M744 1324 q-70 -50 -140 4 m2 -14 l-2 14 l14 -2' stroke='#5fd8ff' stroke-width='3' fill='none'/>
+<text x='650' y='1264' font-size='15' fill='#fff' stroke='#0c0d14' stroke-width='3' paint-order='stroke' text-anchor='middle'>Somebody stays behind</text>
+<text x='472' y='1374' font-size='12.5' fill='#d5d3de' text-anchor='start'>A bell and six seconds. Whoever is still there is set forward, unhurt.</text>
+<rect x='860' y='1240' width='380' height='150' fill='#111a2c' stroke='#333'/>
+<rect x='880' y='1310' width='330' height='40' fill='#5b2a24' stroke='#c67350'/>
+<rect x='990' y='1338' width='70' height='9' fill='#0c0d14' stroke='#fff'/><circle cx='1160' cy='1320' r='6' fill='#ff3428' stroke='#fff'/>
+<circle cx='1160' cy='1340' r='7' fill='#fff'/>
+<text x='1050' y='1264' font-size='15' fill='#fff' stroke='#0c0d14' stroke-width='3' paint-order='stroke' text-anchor='middle'>He runs, and the cord is pulled</text>
+<text x='872' y='1374' font-size='12.5' fill='#d5d3de' text-anchor='start'>The train brakes. He falls full length: open for five seconds.</text>
+<rect x='1260' y='1240' width='380' height='150' fill='#111a2c' stroke='#333'/>
+<rect x='1280' y='1336' width='330' height='14' fill='#5b2a24'/><rect x='1350' y='1280' width='8' height='70' fill='#3a3d44'/><rect x='1340' y='1312' width='28' height='8' fill='#ff3428'/><path d='M1372 1316 h60 m-12 -8 l12 8 l-12 8' stroke='#ff3428' stroke-width='3' fill='none'/>
+<circle cx='1510' cy='1330' r='7' fill='#fff'/>
+<text x='1450' y='1264' font-size='15' fill='#fff' stroke='#0c0d14' stroke-width='3' paint-order='stroke' text-anchor='middle'>Low bridge</text>
+<text x='1272' y='1374' font-size='12.5' fill='#d5d3de' text-anchor='start'>Lamps come nearer, a bell. Crouch. It strikes him too, if he lies open.</text>
+<text x='60' y='1450' font-family='Georgia' font-size='22' fill='#fff'>The ending: it pulls into a station, 20 seconds</text>
+<rect x='60' y='1470' width='246' height='150' fill='#16203a' stroke='#3a3a3a'/>
+<rect x='60' y='1586' width='246' height='34' fill='#5a6070'/>
+<rect x='76' y='1556' width='70' height='26' fill='#24545a' stroke='#c67350'/>
+<rect x='82' y='1562' width='10' height='9' fill='#ffbe5c'/>
+<rect x='97' y='1562' width='10' height='9' fill='#ffbe5c'/>
+<rect x='112' y='1562' width='10' height='9' fill='#ffbe5c'/>
+<rect x='127' y='1562' width='10' height='9' fill='#ffbe5c'/>
+<text x='60' y='1644' font-size='15' fill='#fff' text-anchor='start'>0.0</text>
+<text x='60' y='1664' font-size='13' fill='#d5d3de' text-anchor='start'>His watch goes. He sits down</text>
+<rect x='328' y='1470' width='246' height='150' fill='#2c3658' stroke='#3a3a3a'/>
+<rect x='328' y='1586' width='246' height='34' fill='#5a6070'/>
+<rect x='344' y='1556' width='70' height='26' fill='#24545a' stroke='#c67350'/>
+<rect x='350' y='1562' width='10' height='9' fill='#ffbe5c'/>
+<rect x='365' y='1562' width='10' height='9' fill='#ffbe5c'/>
+<rect x='380' y='1562' width='10' height='9' fill='#ffbe5c'/>
+<rect x='395' y='1562' width='10' height='9' fill='#ffbe5c'/>
+<path d='M438 1526 h-60' stroke='#aab' stroke-width='2'/>
+<path d='M460 1532 h-46' stroke='#aab' stroke-width='2'/>
+<path d='M482 1538 h-32' stroke='#aab' stroke-width='2'/>
+<path d='M504 1544 h-18' stroke='#aab' stroke-width='2'/>
+<text x='328' y='1644' font-size='15' fill='#fff' text-anchor='start'>1.5</text>
+<text x='328' y='1664' font-size='13' fill='#d5d3de' text-anchor='start'>The brakes go on by themselves</text>
+<rect x='596' y='1470' width='246' height='150' fill='#6b6488' stroke='#3a3a3a'/>
+<rect x='596' y='1586' width='246' height='34' fill='#5a6070'/>
+<rect x='612' y='1556' width='70' height='26' fill='#24545a' stroke='#c67350'/>
+<rect x='618' y='1562' width='10' height='9' fill='#ffbe5c'/>
+<rect x='633' y='1562' width='10' height='9' fill='#ffbe5c'/>
+<rect x='648' y='1562' width='10' height='9' fill='#ffbe5c'/>
+<rect x='663' y='1562' width='10' height='9' fill='#ffbe5c'/>
+<text x='596' y='1644' font-size='15' fill='#fff' text-anchor='start'>5.0</text>
+<text x='596' y='1664' font-size='13' fill='#d5d3de' text-anchor='start'>Fields, first light</text>
+<rect x='864' y='1470' width='246' height='150' fill='#b58a86' stroke='#3a3a3a'/>
+<rect x='864' y='1586' width='246' height='34' fill='#5a6070'/>
+<path d='M884 1586 v-50 q35 -46 70 0 v50' stroke='#20242c' stroke-width='4' fill='none'/>
+<path d='M954 1586 v-50 q35 -46 70 0 v50' stroke='#20242c' stroke-width='4' fill='none'/>
+<path d='M1024 1586 v-50 q35 -46 70 0 v50' stroke='#20242c' stroke-width='4' fill='none'/>
+<rect x='880' y='1556' width='70' height='26' fill='#24545a' stroke='#c67350'/>
+<rect x='886' y='1562' width='10' height='9' fill='#ffbe5c'/>
+<rect x='901' y='1562' width='10' height='9' fill='#ffbe5c'/>
+<rect x='916' y='1562' width='10' height='9' fill='#ffbe5c'/>
+<rect x='931' y='1562' width='10' height='9' fill='#ffbe5c'/>
+<text x='864' y='1644' font-size='15' fill='#fff' text-anchor='start'>8.0</text>
+<text x='864' y='1664' font-size='13' fill='#d5d3de' text-anchor='start'>The glass hall comes over them</text>
+<rect x='1132' y='1470' width='246' height='150' fill='#d8a888' stroke='#3a3a3a'/>
+<rect x='1132' y='1586' width='246' height='34' fill='#5a6070'/>
+<path d='M1152 1586 v-50 q35 -46 70 0 v50' stroke='#20242c' stroke-width='4' fill='none'/>
+<path d='M1222 1586 v-50 q35 -46 70 0 v50' stroke='#20242c' stroke-width='4' fill='none'/>
+<path d='M1292 1586 v-50 q35 -46 70 0 v50' stroke='#20242c' stroke-width='4' fill='none'/>
+<rect x='1148' y='1556' width='70' height='26' fill='#24545a' stroke='#c67350'/>
+<rect x='1154' y='1562' width='10' height='9' fill='#ffbe5c'/>
+<rect x='1169' y='1562' width='10' height='9' fill='#ffbe5c'/>
+<rect x='1184' y='1562' width='10' height='9' fill='#ffbe5c'/>
+<rect x='1199' y='1562' width='10' height='9' fill='#ffbe5c'/>
+<rect x='1224' y='1556' width='70' height='26' fill='#24545a' stroke='#c67350'/>
+<rect x='1230' y='1562' width='10' height='9' fill='#ffbe5c'/>
+<rect x='1245' y='1562' width='10' height='9' fill='#ffbe5c'/>
+<rect x='1260' y='1562' width='10' height='9' fill='#ffbe5c'/>
+<rect x='1275' y='1562' width='10' height='9' fill='#ffbe5c'/>
+<rect x='1300' y='1556' width='70' height='26' fill='#24545a' stroke='#c67350'/>
+<rect x='1306' y='1562' width='10' height='9' fill='#ffbe5c'/>
+<rect x='1321' y='1562' width='10' height='9' fill='#ffbe5c'/>
+<rect x='1336' y='1562' width='10' height='9' fill='#ffbe5c'/>
+<rect x='1351' y='1562' width='10' height='9' fill='#ffbe5c'/>
+<text x='1132' y='1644' font-size='15' fill='#fff' text-anchor='start'>14.0</text>
+<text x='1132' y='1664' font-size='13' fill='#d5d3de' text-anchor='start'>The lost carriages come after</text>
+<rect x='1400' y='1470' width='246' height='150' fill='#f0cc9c' stroke='#3a3a3a'/>
+<rect x='1400' y='1586' width='246' height='34' fill='#5a6070'/>
+<path d='M1420 1586 v-50 q35 -46 70 0 v50' stroke='#20242c' stroke-width='4' fill='none'/>
+<path d='M1490 1586 v-50 q35 -46 70 0 v50' stroke='#20242c' stroke-width='4' fill='none'/>
+<path d='M1560 1586 v-50 q35 -46 70 0 v50' stroke='#20242c' stroke-width='4' fill='none'/>
+<rect x='1416' y='1556' width='70' height='26' fill='#24545a' stroke='#c67350'/>
+<rect x='1422' y='1562' width='10' height='9' fill='#ffbe5c'/>
+<rect x='1437' y='1562' width='10' height='9' fill='#ffbe5c'/>
+<rect x='1452' y='1562' width='10' height='9' fill='#ffbe5c'/>
+<rect x='1467' y='1562' width='10' height='9' fill='#ffbe5c'/>
+<rect x='1492' y='1556' width='70' height='26' fill='#24545a' stroke='#c67350'/>
+<rect x='1498' y='1562' width='10' height='9' fill='#ffbe5c'/>
+<rect x='1513' y='1562' width='10' height='9' fill='#ffbe5c'/>
+<rect x='1528' y='1562' width='10' height='9' fill='#ffbe5c'/>
+<rect x='1543' y='1562' width='10' height='9' fill='#ffbe5c'/>
+<rect x='1568' y='1556' width='70' height='26' fill='#24545a' stroke='#c67350'/>
+<rect x='1574' y='1562' width='10' height='9' fill='#ffbe5c'/>
+<rect x='1589' y='1562' width='10' height='9' fill='#ffbe5c'/>
+<rect x='1604' y='1562' width='10' height='9' fill='#ffbe5c'/>
+<rect x='1619' y='1562' width='10' height='9' fill='#ffbe5c'/>
+<circle cx='1430' cy='1598' r='5' fill='#fff4dc'/>
+<circle cx='1454' cy='1598' r='5' fill='#fff4dc'/>
+<circle cx='1478' cy='1598' r='5' fill='#fff4dc'/>
+<circle cx='1502' cy='1598' r='5' fill='#fff4dc'/>
+<circle cx='1526' cy='1598' r='5' fill='#fff4dc'/>
+<circle cx='1550' cy='1598' r='5' fill='#fff4dc'/>
+<circle cx='1574' cy='1598' r='5' fill='#fff4dc'/>
+<circle cx='1598' cy='1598' r='5' fill='#fff4dc'/>
+<text x='1400' y='1644' font-size='15' fill='#fff' text-anchor='start'>15.5</text>
+<text x='1400' y='1664' font-size='13' fill='#d5d3de' text-anchor='start'>The sleepers get out and go home</text>
+<text x='60' y='1700' font-size='13' fill='#9b98a8' text-anchor='start'>Text in docs/gates/c8-night-train.md. Look taken from docs/shots/gates/worlds/c8-night-train.png. Everything here is Claude's default, for the owner to change.</text>
+</svg>
