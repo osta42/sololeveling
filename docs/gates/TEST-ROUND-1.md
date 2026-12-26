@@ -104,3 +104,14 @@ Mended: Ysveld always has a target; and for all gates and floors, a mistake in a
 | d6 | 31 s | 52 | rune, gold, bottles | right; whether the turning floor jitters only a person can tell |
 
 Mended: one of the old world gates could open inside a sealed gate (seen in d6), as the hunts could.
+
+## Game 4 (15:02 to 15:27, eecfa93): c1, c2, c7, a4, s6 fought and WON; 15 of 25, closed cleanly
+| Gate | Lord | Lowest fps | Loot | Seen |
+|---|---|---|---|---|
+| c1 | 52 s | 76 | rune, 3 diamonds, golden apple | right |
+| c2 | 32 s | 77 | rune, 3 diamonds, golden apple | right; water runs down the stone at the end |
+| c7 | 33 s | 70 | rune, 4 diamonds, golden apple | right; the hall does not look off by half a block |
+| a4 | 45 s | 58 | 2 runes, 5 diamonds, ingot, totem | moving pieces and sky draw; heaviest blow taken 59 |
+| s6 | 40 s | 31 | 2 runes, ingot, enchanted apple, totem | right; night and stars at the end |
+
+One FAULT, caught by the new safety net, only in a4's pictures: the Architect's strike with no part of the floor chosen. Mended. A world gate inside a4 was seen once more: this game was started before that mend.

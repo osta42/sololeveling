@@ -608,6 +608,7 @@ public class GateA4Ostrand extends GateLord {
 
    private void crossOut(ServerLevel level, GateStage gate) {
       this.still();
+      this.sector = Math.max(0, this.sector); // the gate's pictures call this blow with no part chosen
       GateA4Works works = GateA4Works.of(gate);
       double[] at = GateA4Pieces.middle(Math.max(0, this.sector), 20);
       Vec3 to = gate.world(at[0], 0, at[1]);
