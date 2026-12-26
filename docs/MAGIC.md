@@ -124,6 +124,11 @@ No old piece becomes a lightning rune: those mods have no lightning gear.
 
 Result 2026-12-26: **passed, 23 of 23**; the self-test passed 823 of 823. (In the very first start of a new install the class mods leave their loot lists unfinished until a reload or restart, so the check loads the world twice before it compares.)
 
+**Gear questions** (2026-12-26; `gradle --offline -PwithOldGear runGearCheckServer`, also `=silent` and `=expansion`; Solo Leveling is in all three; 9 of 9 each)
+- **Red card: no mod is at fault.** It is luck in Silent Gear's own test `redcardgearbreakspermanently`: iron and the wooden rod cancel wear at random, so a hit counts 59.5% of the time, and the test allows ten hits for three points. That fails about once in 75 runs. Measured on 5,000 pickaxes a run: 1.40% with Silent Gear, 1.24% with our expansion, 1.16% with the class mods, 1.34% expected; every one of the 15,000 broke in the end.
+- **Sharpness V works on Silent Gear:** with the class mods a full hit takes 40% more with a sword and 43% more with a dagger (knife, katana, axe 40 to 43%). It is a share of the attack damage there (Rogues & Warriors), a flat bonus without them.
+- Not checked: Power in the whole pack. Ranged Weapon API and Universal Enchants both replace it (8% a level, or a small flat bonus); which one wins there was not looked at.
+
 **Open points**
 - The "learn a spell" quest: read against the code of `unified-magic` on 2026-12-26, never run together with it. Once that branch is merged, read a scroll and see the quest tick. If the list is renamed there, change `KNOWN_SPELLS` in `OldGear.java`.
 - Never seen in a game with a window: the text on the pieces, crafting by hand, JEI, a villager's window, the quest pages, the whole pack.
