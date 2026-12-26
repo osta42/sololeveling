@@ -351,7 +351,7 @@ final class GateS6Hill {
          default:
             // drifts of pale straw dust, going over into bare earth without a hard edge
             double bare = .62 * hump(x, z, 13, 5) + .38 * n + .16 * (q - .5);
-            return bare < .47 ? FloorBlocks.STILL_SAND.get() : bare < .56 ? Blocks.SMOOTH_SANDSTONE : bare < .63 ? Blocks.DRIPSTONE_BLOCK : bare < .72 ? Blocks.PACKED_MUD : Blocks.COARSE_DIRT;
+            return bare < .54 ? FloorBlocks.STILL_SAND.get() : bare < .63 ? Blocks.SMOOTH_SANDSTONE : bare < .69 ? Blocks.DRIPSTONE_BLOCK : bare < .77 ? Blocks.PACKED_MUD : Blocks.COARSE_DIRT;
       }
    }
 

@@ -229,7 +229,7 @@ He has no helpers, so he needs an honest answer to four. It is this:
 
 **Red gate: the echo.** Rank S has three phases already, so red adds no phase. The sun is red, and the last blow of every chain is struck a second time, 14 ticks later, in the same place, by a pale blade that nobody holds: whoever he beat last. It can be parried like the first, at 0.6 of its power. It never follows the last lesson. And the guest: `cataclysm:kobolediator`, who still fights in the side way (Old School or Split Rocks); without that mod a Sunderer and a Quick.
 ## 12. How the place joins the fight
-- **Stands** (rule 3). Nine at radius 16.5: three long, two twin, two great, two needle. They stand between hunters and the low wall, so whoever goes for one is near the edge of the fight.
+- **Stands** (rule 3). Nine at radius 16.5: three long, two twin, two great, two needle. They stand in a ring just inside the wall, so whoever goes for one leaves the middle and turns their back for a moment.
 - **The two trodden rings** are true: he circles at 6 blocks when he looks for an opening, and at 12 when he goes for a sword.
 - **The swords fall.** In phase 3 the 132 round the Round fall outwards, ring by ring, 40 ticks long. For the first time one sees over them.
 - **The wind.** Nothing moves for a quarter of an hour. Then everything does. Before Own A's last blow it stops again for 20 ticks: that is the warning.
