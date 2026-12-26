@@ -10,7 +10,7 @@ act drummer DOWNBEAT 12 19 24
 act drummer SWEEPS 14 20 48 56
 act drummer LEAP 30 45 56
 act drummer STICKS 12 19 32
-act drummer ROLL 14 20 36
+act drummer ROLL 14 19 36
 act drummer LOST 30 flag=3 flag=4 flag=5 flag=6
 act drummer OPEN 20 form=2
 prop ring 14 at 6 16

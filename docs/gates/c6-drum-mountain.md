@@ -38,9 +38,9 @@ So a hunter who listens knows when to step aside and when to strike.
 
 | | Arrangement 0: Up the West | Arrangement 1: Through the Fields |
 |---|---|---|
-| First group | first terrace, west (-28, 3) | the valley's fields, east (30, 27) |
-| Second group | second terrace, east (23, -14) | first terrace, west (-28, 3) |
-| Stairs | (14, valley), (-20, first terrace), (0, second) | (20, valley), (-20, first terrace), (0, second) |
+| First group | first terrace, west (-30, 5) | the valley's fields, east (31, 28) |
+| Second group | second terrace, east (23, -15) | first terrace, west (-30, 5) |
+| Stairs | (14, valley), (-28, first terrace), (0, second) | (20, valley), (-28, first terrace), (0, second) |
 | Great drums | two on the first terrace, two on the second | one more in the valley beside the fields |
 
 Rock closes both ends of every terrace. North of the skin the mountain falls into the mist; an unseen wall stands on its rim there. Falling down a step costs nothing but the way back.
@@ -117,3 +117,14 @@ Few words: names, "The mountain answers." when the first great drum is answered,
 3. Rings are jumped and never as high as the walls of the Long Roll, so the two cannot be mixed up.
 4. Cyan warns, gold helps, because everything here is red, green or ivory.
 5. The drums, dress and signs are made up; nothing is taken from a real shrine or people.
+
+## As built
+What differs from the plan above, or was settled while building:
+- **The west stair** stands at x -28, not -20. Beside the great drum there was no room for a Thudder or the Drummer; now every large creature can walk between the entry and the skin in both arrangements (walk check).
+- **Two blows to a beat** is for one hunter; each further hunter allows one more.
+- **The answer window** is five ticks to either side of the off beat. An answer strikes one and a half times as hard and lights a plate.
+- **Four plates:** he loses the beat for four and a half seconds and takes a quarter more.
+- **Long Roll:** the gap in each wall is 80 degrees wide and moves 50 degrees from one wall to the next, so it is walked, not run.
+- **The mist** is made of flat boards of pale stuff. They are made for the view from the steps; from straight above they look like slabs, and no hunter stands there.
+- **Plates that are not lit are dull**, lit ones bright gold with a pale middle, so four can be counted from twenty blocks.
+- **Size:** about 41,000 of 120,000 blocks and 7,000 of 24,000 boxes.

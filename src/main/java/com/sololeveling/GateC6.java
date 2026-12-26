@@ -223,8 +223,8 @@ public final class GateC6 extends GatePlan {
 
    @Override
    public List<View> views() {
-      return List.of(new View("arrive", 0, 0, 42, 180, -8), new View("fields", 0, 0, 32, 250, 2), new View("terrace", -8, 4, 16, 110, 0), new View("terracetwo", 26, 4, 8, 60, 0), new View("house", -11, 4, 15.5, 160, -8), new View("upper", 0, 9, 1, 100, 0),
-         new View("uppertwo", 6, 9, 0, 235, 0), new View("stairs", 0, 9, 2, 180, -14), new View("skin", 0, 14, -11, 180, 0), new View("rim", -13, 14, -17, 215, 0), new View("back", 0, 14, -42, 0, 6), new View("high", 0, 70, 50, 180, 50), new View("valley", 30, 0, 36, 160, -4),
+      return List.of(new View("arrive", 0, 0, 42, 180, -8), new View("fields", 0, 0, 32, 250, 2), new View("terrace", -8, 4, 16, 110, 0), new View("terracetwo", 28, 4, 4, 200, 0), new View("house", -11, 4, 15.5, 160, -8), new View("upper", 0, 9, 1, 100, 0),
+         new View("uppertwo", 6, 9, 0, 235, 0), new View("stairs", 0, 9, 2, 180, -14), new View("skin", 0, 14, -11, 180, 0), new View("rim", -8, 14, -13, 215, 0), new View("back", 0, 14, -42, 0, 6), new View("high", 0, 70, 50, 180, 50), new View("valley", 30, 0, 36, 160, -4),
          new View("snap", 0, 14, -22, 180, 14, 12, "clapper", GateC6Folk.Clapper.SNAP), new View("plate", 0, 14, -20, 180, 4, 14, "cymbalist", GateC6Folk.Cymbalist.PLATE), new View("clash", 0, 14, -21, 180, 6, 19, "cymbalist", GateC6Folk.Cymbalist.CLASH),
          new View("stamp", 0, 14, -20, 180, 6, 19, "thudder", GateC6Folk.Thudder.STAMP), new View("roll", 0, 14, -19, 180, 4, 24, "thudder", GateC6Folk.Thudder.ROLL),
          new View("downbeat", 0, 14, -17, 180, -4, 14, "drummer", GateC6Drummer.DOWNBEAT), new View("sweeps", 0, 14, -18, 180, -4, 19, "drummer", GateC6Drummer.SWEEPS), new View("sticks", 0, 14, -17, 180, -2, 20, "drummer", GateC6Drummer.STICKS),

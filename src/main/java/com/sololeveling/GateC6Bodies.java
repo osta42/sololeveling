@@ -10,7 +10,7 @@ import com.sololeveling.Sculpt.Mat;
 /** The Drummer and those who keep time with him. Sixteenths of a block, feet at 0, faces to the south. */
 final class GateC6Bodies {
    static final Mat LACQ = mat(Sculpt.PLANK, .02, .35, 0xa62a20, 0x942319, 0xb8342a), LACQD = mat(Sculpt.PLANK, 0, .3, 0x561712, 0x48120e, 0x641c16), HIDE = mat(Sculpt.CLOTH, .03, .15, 0xe2d0a6, 0xd6c398, 0xecdcb6), HIDED = mat(Sculpt.CLOTH, 0, .1, 0xb89c6c, 0xa98e60, 0xc6aa7a), INK = mat(Sculpt.CLOTH, 0, .1, 0x2a2024, 0x22191d), WOOD = mat(Sculpt.PLANK, 0, .15, 0x5a3f2c, 0x4e3626, 0x684a34), WOODD = mat(Sculpt.PLANK, 0, .1, 0x33241b, 0x2a1d16, 0x3e2d22), PALEW = mat(Sculpt.PLANK, 0, .2, 0xb48a56, 0xa57c4a, 0xc49a64),
-      ROPE = mat(Sculpt.CLOTH, 0, .1, 0xd6c79c, 0xc6b68a, 0xe2d5ae), BRASS = mat(Sculpt.METAL, .06, .9, 0xc99a44, 0xb6893a, 0xdcae56), IRON = mat(Sculpt.METAL, 0, .7, 0x4a4a50, 0x3e3e44, 0x585860), INDIGO = mat(Sculpt.CLOTH, 0, .05, 0x2c3c64, 0x243254, 0x364874), INDIGOD = mat(Sculpt.CLOTH, 0, .05, 0x1a2340, 0x151c34, 0x212b4c), LINEN = mat(Sculpt.CLOTH, .02, .05, 0xe8e2d2, 0xd8d1c0, 0xf2eee2), PAPER = mat(Sculpt.CLOTH, .05, 0, 0xf4eedc, 0xe6dfcb), PAPERR = mat(Sculpt.CLOTH, .03, 0, 0xc23a2c, 0xaf3024),
+      ROPE = mat(Sculpt.CLOTH, 0, .1, 0xd6c79c, 0xc6b68a, 0xe2d5ae), BRASS = mat(Sculpt.METAL, .06, .9, 0xc99a44, 0xb6893a, 0xdcae56), DULL = mat(Sculpt.METAL, 0, .5, 0x6e5230, 0x614728, 0x7c5e38), IRON = mat(Sculpt.METAL, 0, .7, 0x4a4a50, 0x3e3e44, 0x585860), INDIGO = mat(Sculpt.CLOTH, 0, .05, 0x2c3c64, 0x243254, 0x364874), INDIGOD = mat(Sculpt.CLOTH, 0, .05, 0x1a2340, 0x151c34, 0x212b4c), LINEN = mat(Sculpt.CLOTH, .02, .05, 0xe8e2d2, 0xd8d1c0, 0xf2eee2), PAPER = mat(Sculpt.CLOTH, .05, 0, 0xf4eedc, 0xe6dfcb), PAPERR = mat(Sculpt.CLOTH, .03, 0, 0xc23a2c, 0xaf3024),
       FLESH = mat(Sculpt.CLOTH, 0, .2, 0x8c5a3e, 0x7e4f36, 0x9a6648), FLESHD = mat(Sculpt.CLOTH, 0, .1, 0x643e2c, 0x583626, 0x704834), HAIR = mat(Sculpt.CLOTH, 0, .4, 0x1d1a1e, 0x161317, 0x28242a), STRAW = mat(Sculpt.CLOTH, 0, .1, 0xc6a45e, 0xb59452, 0xd6b46e), STRAWD = mat(Sculpt.CLOTH, 0, .1, 0x8e7240, 0x806636, 0x9c804c), VOID = mat(Sculpt.CLOTH, 0, 0, 0x0e0c10, 0x0a080c), GOLD = mat(Sculpt.GLOW, 3.4, 0, 0xffcc66, 0xffc050), EYE = mat(Sculpt.GLOW, 4, 0, 0xffd98a);
 
    private GateC6Bodies() {
@@ -335,12 +335,12 @@ final class GateC6Bodies {
       for (int i = 0; i < 4; i++) {
          double q = Math.PI * (.14 + .24 * i), x = Math.cos(q) * 25, y = 62 + Math.sin(q) * 25;
          s.bone("pip" + i, "hoop", v(x, y, -14));
-         s.disc(v(x, y, -13), v(0, 0, 1), 5, .9, 6, BRASS);
+         s.disc(v(x, y, -13), v(0, 0, 1), 5, .9, 6, DULL);
          s.ring(v(x, y, -12.8), v(0, 0, 1), 5, .7, 1.4, 14, IRON, 0);
-         s.disc(v(x, y, -12.2), v(0, 0, 1), 1.7, 1.2, 4, HIDED);
+         s.disc(v(x, y, -12.2), v(0, 0, 1), 1.7, 1.2, 4, DULL);
          s.bone("lit" + i, "pip" + i, v(x, y, -13));
-         s.ring(v(x, y, -12.2), v(0, 0, 1), 3.5, 1, .8, 14, GOLD, 0);
-         s.disc(v(x, y, -11.8), v(0, 0, 1), 1.6, .9, 4, GOLD);
+         s.ring(v(x, y, -12.2), v(0, 0, 1), 5.4, 1.4, 1.8, 16, GOLD, 0);
+         s.disc(v(x, y, -12.3), v(0, 0, 1), 4.4, 1.2, 6, EYE);
       }
       head(s);
       for (int d = -1; d <= 1; d += 2) {

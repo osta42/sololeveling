@@ -54,11 +54,11 @@ final class GateC6Place {
       Area west = new Area(-30, 5, 8, FIRST);
       this.first = one ? new Area(31, 28, 8.5, VALLEY) : west;
       this.second = one ? west : new Area(23.5, -15, 6, SECOND);
-      this.stairs = new Stair[] {one ? new Stair(20, 16, FIRST, 4) : new Stair(14, 19, FIRST, 4), new Stair(-24, -7, SECOND, 5), new Stair(0, -8, TOP, 5)};
+      this.stairs = new Stair[] {one ? new Stair(20, 16, FIRST, 4) : new Stair(14, 19, FIRST, 4), new Stair(-28, -10, SECOND, 5), new Stair(0, -8, TOP, 5)};
       House a = new House(-13, 7, FIRST), b = new House(14, 7, FIRST), c = new House(-14, -7, SECOND), d = new House(14, -7, SECOND);
       this.houses = one ? new House[] {a, b, c, d, new House(34, 15, VALLEY)} : new House[] {a, b, c, d};
       this.toy = one ? new int[] {40, -14} : new int[] {-44, 10};
-      double[][] up = {{-24, 9}, {-24, -1}, {-24, -9}, {-15, 0}, {0, 1}, {0, -3}};
+      double[][] up = {{-28, 9}, {-28, -4}, {-28, -13}, {-22, -7}, {-15, 0}, {0, 1}, {0, -3}};
       double[][] way = one ? new double[][] {{0, 44}, {10, 36}, {20, 28}, {20, 19}, {20, 14}, {13, 14.5}, {-12, 14.5}} : new double[][] {{0, 44}, {8, 34}, {14, 28}, {14, 22}, {14, 17}, {5, 15.5}, {-12, 14}};
       this.path = new double[way.length + up.length][];
       System.arraycopy(way, 0, this.path, 0, way.length);
@@ -126,7 +126,7 @@ final class GateC6Place {
       if (d <= SKIN) {
          return TOP - 1;
       }
-      if (Math.abs(x) > 52.5 + 2.5 * noise(x, z, 6, 2) || z > 47.5 + 3 * noise(x, z, 6, 3) || z < -59) {
+      if (Math.abs(x) > 52.5 + 2.5 * noise(x, z, 6, 2) || z > 47.5 + 3 * noise(x, z, 6, 3) || z < -59 || d > 78 + 6 * noise(x, z, 8, 8)) {
          return NONE;
       }
       if (a > 130 + 14 * noise(x, z, 9, 4)) {
@@ -143,7 +143,7 @@ final class GateC6Place {
       int top = this.step(d, 2.6 * (noise(x, z, 9, 1) - 0.5) * this.loose(x, z));
       double rock = (a - 106 - 6 * noise(x, z, 5, 5)) * d * 0.0175;
       if (rock > 0) {
-         top += (int)Math.min(10 + 6 * noise(x, z, 4, 6), 1 + rock * (0.9 + 0.7 * noise(x, z, 3, 7)));
+         top += (int)Math.min((d < 27 ? 7 : 15) + 9 * noise(x, z, 5, 6), 1 + rock * (1.2 + 0.9 * noise(x, z, 3, 7)));
       }
       return top;
    }
@@ -266,7 +266,7 @@ final class GateC6Place {
                c.set(x, top - 1, z, Blocks.MUD);
                c.set(x, top, z, Blocks.WATER);
             } else if (rock) {
-               c.set(x, top, z, hash(x, z, 10) > 0.62 ? Blocks.MOSS_BLOCK : this.stone(x, top, z));
+               c.set(x, top, z, hash(x, z, 10) > 0.45 ? Blocks.GRASS_BLOCK : this.stone(x, top, z));
             } else {
                c.set(x, top, z, this.turf(x, z, open));
             }
@@ -285,12 +285,12 @@ final class GateC6Place {
          return h > 0.8 ? Blocks.COBBLESTONE : h > 0.55 ? Blocks.TUFF : h > 0.42 ? Blocks.MOSSY_COBBLESTONE : n > 0.6 ? Blocks.STONE : Blocks.ANDESITE;
       }
       if (open || w < 2.5 && h > 0.6) {
-         return h > 0.5 ? Blocks.MOSSY_COBBLESTONE : Blocks.MOSS_BLOCK;
+         return h > 0.5 ? Blocks.MOSSY_COBBLESTONE : Blocks.GRASS_BLOCK;
       }
       if (this.edge(x, z, this.top(x, z))) {
          return h > 0.55 ? Blocks.MOSSY_STONE_BRICKS : Blocks.STONE_BRICKS;
       }
-      return n > 0.74 ? Blocks.MOSS_BLOCK : n < 0.16 && h > 0.5 ? Blocks.ROOTED_DIRT : Blocks.GRASS_BLOCK;
+      return n < 0.16 && h > 0.5 ? Blocks.ROOTED_DIRT : Blocks.GRASS_BLOCK;
    }
 
    private Block wall(int x, int y, int z) {
@@ -511,7 +511,7 @@ final class GateC6Place {
       }
       c.set(x, y - 1, z, Blocks.STONE_BRICKS);
       c.set(x, y, z, Blocks.STONE_BRICK_WALL);
-      c.set(x, y + 1, z, Blocks.LANTERN);
+      c.set(x, y + 1, z, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
       c.set(x, y + 2, z, slab(Blocks.DEEPSLATE_TILE_SLAB, false));
    }
 
@@ -542,9 +542,7 @@ final class GateC6Place {
                double k = hash(x, z, 29);
                c.set(x, y, z, k > 0.95 ? Blocks.AZURE_BLUET : k > 0.7 ? Blocks.FERN : Blocks.SHORT_GRASS);
             } else if (!fight && h > 0.985) {
-               c.set(x, y, z, hash(x, z, 30) > 0.5 ? Blocks.MOSS_CARPET : Blocks.AZALEA);
-            } else if (!fight && n > 0.55 && h > 0.6 && h < 0.72) {
-               c.set(x, y, z, Blocks.MOSS_CARPET);
+               c.set(x, y, z, Blocks.AZURE_BLUET);
             }
          }
       }

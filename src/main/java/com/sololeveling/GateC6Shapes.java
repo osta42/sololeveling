@@ -48,22 +48,28 @@ final class GateC6Shapes {
 
    // ---------------------------------------------------------------- far off
 
-   /** A heap of mist: flat boards one over the other. */
+   /** A heap of mist, as clouds are here: flat, one on another, never slanting. */
    private static void mist(SculptProps s, double x, double y, double z, double r, int seed, Mat m) {
-      double a = hash(seed, 1, 71) * 1.2 - .6, c = Math.cos(a), w = Math.sin(a);
-      s.bar(v(x - c * r, y, z + w * r), v(x + c * r, y + .1 * r, z - w * r), v(0, 1, 0), r * .42, r * 1.3, m);
-      s.bar(v(x - c * r * .62, y + r * .24, z + w * r * .8), v(x + c * r * .5, y + r * .28, z - w * r * .8), v(0, 1, 0), r * .44, r * .9, m);
+      for (int k = 0; k < 4; k++) {
+         double w = r * (k == 0 ? 1 : .34 + .34 * hash(seed, k, 71)), l = r * (k == 0 ? .7 : .3 + .3 * hash(seed, k, 76)), px = x + (k == 0 ? 0 : (hash(seed, k, 77) - .5) * r * 1.5), pz = z + (k == 0 ? 0 : (hash(seed, k, 78) - .5) * r * 1.1), h = r * (.10 + .08 * hash(seed, k, 79));
+         double low = y + (k == 0 ? 0 : k == 3 ? -h : r * .1);
+         s.box(px - w, low, pz - l, px + w, low + h * 1.6, pz + l, m);
+      }
    }
 
+   /** Ridges, not cones: tall narrow blocks of rock leaning on each other, green on what is flat. */
    private static void mountain(SculptProps s, double x, double y, double z, double h, double wide, int seed, double thick) {
-      int rows = 13;
-      for (int i = 0; i < rows; i++) {
-         double t = i / (double)rows, r = wide * Math.pow(1 - t, 1.2) + 2.4;
-         for (int k = 0; k < 7; k++) {
-            double q = Math.PI * 2 * k / 7 + .5 * hash(i, k, seed), rr = r * (.8 + .4 * hash(k, i / 3, seed + 1)), b = r * .46 + 1.6;
-            Mat m = hash(i, k, seed + 2) > .66 ? FARG : t < .35 ? FARD : FAR;
-            s.box(x + Math.cos(q) * rr * .7 - b, y + t * h, z + Math.sin(q) * rr * .7 * thick - b * thick, x + Math.cos(q) * rr * .7 + b, y + (t + 1.1 / rows) * h, z + Math.sin(q) * rr * .7 * thick + b * thick, m);
+      int n = 64;
+      for (int i = 0; i < n; i++) {
+         double q = 2.39996 * i + seed, t = Math.sqrt(i / (double)n), rr = wide * t, px = Math.cos(q) * rr, pz = Math.sin(q) * rr * thick;
+         double ridge = 1 - .55 * Math.abs(Math.sin(q * 1.5 + seed)) * t, top = h * Math.pow(1 - t * .92, 1.25) * (.72 + .5 * hash(i, 1, seed)) * ridge + 6, b = wide * (.10 + .07 * hash(i, 2, seed));
+         if (i == 0) {
+            top = h;
          }
+         Mat m = hash(i, 3, seed) > .5 ? FAR : FARD;
+         s.box(x + px - b, y, z + pz - b * thick, x + px + b, y + top, z + pz + b * thick, m);
+         s.box(x + px - b * 1.04, y + top - 1.6, z + pz - b * 1.04 * thick, x + px + b * 1.04, y + top + .8, z + pz + b * 1.04 * thick, FARG);
+         s.box(x + px - b * .66, y + top, z + pz - b * .6 * thick, x + px + b * .5, y + top + 3 + 4 * hash(i, 4, seed), z + pz + b * .7 * thick, hash(i, 5, seed) > .4 ? FARG : m);
       }
    }
 
@@ -109,9 +115,9 @@ final class GateC6Shapes {
       // the sea of mist, in three layers that drift against each other
       for (int layer = 0; layer < 3; layer++) {
          s.bone("mist" + layer, "root", v(0, 0, mid));
-         int n = 96;
+         int n = 150;
          for (int i = 0; i < n; i++) {
-            double t = Math.pow(hash(i, layer, 72), 1.4), a = 2.39996 * i + layer, r = 66 + layer * 14 + 90 * t, size = 7 + 8 * hash(i, layer, 73) + 8 * t;
+            double t = Math.pow(hash(i, layer, 72), 1.4), a = 2.39996 * i + layer, r = 66 + layer * 14 + 90 * t, size = 6 + 7 * hash(i, layer, 73) + 8 * t;
             double px = Math.sin(a) * r, pz = mid + Math.cos(a) * r * (Math.cos(a) > 0 ? 1.28 : .72);
             if (Math.abs(px) < 58 + size && pz > -52 - size && pz < 54 + size) {
                continue;
@@ -161,19 +167,18 @@ final class GateC6Shapes {
    private static void answer(SculptProps s) {
       for (int i = 0; i < ANSWER; i++) {
          s.bone("s" + i, "root", v(0, 0, 0));
-         s.bar(v(-8, 0, 0), v(8, 0, 0), v(0, 1, 0), 9, 2.2, GOLD);
-         s.bar(v(-8, 5, 0), v(8, 5, 0), v(0, 1, 0), 2, 2.8, GOLDW);
+         s.bar(v(-8, 0, 0), v(8, 0, 0), v(0, 1, 0), 16, 4, GOLD);
+         s.bar(v(-8, 9, 0), v(8, 9, 0), v(0, 1, 0), 3, 5, GOLDW);
          s.bar(v(-8, -4, -5), v(8, -4, -5), v(0, 1, 0), 2, 9, GOLDD);
       }
    }
 
    private static void bulge(SculptProps s) {
       s.bone("dome", "root", v(0, 0, 0));
-      for (int i = 0; i < 4; i++) {
-         s.disc(v(0, 2 + i * 4.4, 0), v(0, 1, 0), 28 - i * 5.6 - i * i * .9, 5, 9, GateC6Bodies.HIDE);
+      for (int i = 0; i < 6; i++) {
+         s.disc(v(0, 1 + i * 1.9, 0), v(0, 1, 0), 28 * Math.sqrt(1 - i / 6.3), 2.1, 12, GateC6Bodies.HIDE);
       }
       s.ring(v(0, 2.6, 0), v(0, 1, 0), 29, 2.4, 2.4, 26, CYAN, 0);
-      s.ring(v(0, 12, 0), v(0, 1, 0), 19, 1.2, 1.4, 20, GateC6Bodies.HIDED, 0);
    }
 
    // ---------------------------------------------------------------- drums
@@ -260,7 +265,7 @@ final class GateC6Shapes {
       for (int i = 0; i < 4; i++) {
          s.bone("tear" + i, "drum", v(0, 22, 9));
          for (int k = 0; k + 1 < lines[i].length; k++) {
-            s.bar(v(lines[i][k][0], lines[i][k][1], 11.2), v(lines[i][k + 1][0], lines[i][k + 1][1], 11.2), v(0, 0, 1), .9, 1.8 + i * .4, GateC6Bodies.VOID);
+            s.bar(v(lines[i][k][0], lines[i][k][1], 11.2), v(lines[i][k + 1][0], lines[i][k + 1][1], 11.2), v(0, 0, 1), .8, .9 + i * .25, GateC6Bodies.VOID);
          }
       }
       for (int i = 0; i < 4; i++) {

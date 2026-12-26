@@ -211,9 +211,10 @@ final class GateC6Art extends FloorArt {
             if (t > h + GateC6Folk.Thudder.ROLLS) {
                roll = 0;
             }
-            a = -30 * lie;
-            b = -44 * lie;
-            c = -60 * lie;
+            // the stick lies on its own skin, so nothing stands out as it turns
+            a = 14 * lie;
+            b = 14 * lie;
+            c = 26 * lie;
             side = 0;
             up = 0;
          }
@@ -248,7 +249,7 @@ final class GateC6Art extends FloorArt {
 
    private static final class Stance {
       float bow, turn, lean, head, look, sink, legR, legL, shinR, shinL, hit;
-      final float[] arm = {0, 0}, wide = {6, 6}, fore = {-14, -14}, stick = {0, 0};
+      final float[] arm = {0, 0}, wide = {6, 6}, fore = {-14, -14}, stick = {0, 0}, in = {0, 0};
    }
 
    /** One beater up over the head and down before him: {@code up} and {@code on} as {@link #hold} gives them. */
@@ -380,7 +381,7 @@ final class GateC6Art extends FloorArt {
             for (int i = 0; i < 2; i++) {
                s.arm[i] = -10 - 6 * k + 5 * sin(age * 0.13F + i * 2) * k;
                s.fore[i] = -14 + 12 * k;
-               s.stick[i] = 40 * k;
+               s.stick[i] = 20 * k;
                s.wide[i] = 6 + 8 * k;
             }
             s.hit = 0;
@@ -408,9 +409,9 @@ final class GateC6Art extends FloorArt {
          s.bow = 4 + 26 * k - 8 * hears;
          s.arm[0] = -10 - 26 * k;
          s.fore[0] = -14 + 10 * k;
-         s.stick[0] = 60 * k;
+         s.stick[0] = 34 * k;
          s.arm[1] = -10 + 2 * k;
-         s.stick[1] = 60 * k;
+         s.stick[1] = 26 * k;
          s.head = 26 * k - 48 * hears;
          up = 0;
          if (gone > 0) {
@@ -424,7 +425,7 @@ final class GateC6Art extends FloorArt {
       p.turn("legR", s.legR, -s.turn * 0.7F, 0).turn("legL", s.legL, -s.turn * 0.7F, 0).turn("shinR", s.shinR, 0, 0).turn("shinL", s.shinL, 0, 0);
       for (int i = 0; i < 2; i++) {
          String q = SIDES[i];
-         p.turn("arm" + q, s.arm[i], 0, i == 0 ? s.wide[i] : -s.wide[i]).turn("fore" + q, s.fore[i], 0, 0).turn("stick" + q, s.stick[i], 0, 0);
+         p.turn("arm" + q, s.arm[i], 0, i == 0 ? s.wide[i] : -s.wide[i]).turn("fore" + q, s.fore[i], 0, 0).turn("stick" + q, s.stick[i], i == 0 ? -s.in[i] : s.in[i], 0);
       }
       float throb = s.hit * (float)Math.cos(beats(age) < 0 ? 0 : (beats(age) - Math.floor(beats(age))) * 40);
       p.move("skin", 0, 0, 0.09F * throb).move("yoke", 0, 0.03F * s.hit, 0).turn("hoop", 2 * throb, 0, 1.5F * sin(age * 0.04F));
@@ -443,10 +444,11 @@ final class GateC6Art extends FloorArt {
 
    /** One beater out to the side, and onto the skin of his own chest. */
    private static void chest(Stance s, int i, float back, float on) {
-      s.arm[i] += -34 * back - 44 * on;
+      s.arm[i] += -34 * back - 30 * on;
       s.wide[i] += 44 * back - 12 * on;
-      s.fore[i] += -30 * back - 56 * on;
-      s.stick[i] += -20 * on;
+      s.fore[i] += -30 * back - 34 * on;
+      s.stick[i] += 62 * on;
+      s.in[i] += 78 * on;
    }
 
    // ---------------------------------------------------------------- rings
