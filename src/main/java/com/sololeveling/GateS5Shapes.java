@@ -522,6 +522,10 @@ final class GateS5Shapes {
          String n = k < 0 ? "R" : "L";
          s.bone("arm" + n, "spin", v(k * 3.6, 45, 0));
          s.bar(v(k * 3.6, 45, 0), v(k * 3.6, 20, 0), Z, 1.8, 1.5, BRASSB);
+         // what lets the ball out further than its arm is long
+         s.bone("link" + n, "spin", v(k * 3.6, 45, 0));
+         s.bar(v(k * 3.6, 45, 0), v(k * 3.6, 29, 0), Z, 1, 1, Sculpt.STEEL);
+         s.bone("arm" + n, "spin", v(k * 3.6, 45, 0));
          s.disc(v(k * 3.6, 17, 0), Y, 5, 5, 8, Sculpt.IRON);
          s.disc(v(k * 3.6, 17, 0), X, 4.6, 5.4, 8, Sculpt.IRON);
          s.disc(v(k * 3.6, 17, 0), Z, 4.6, 5.4, 8, Sculpt.IRON);
@@ -648,6 +652,7 @@ final class GateS5Shapes {
       }
       s.bone("body", "hip", null);
       for (int k = -1; k <= 1; k += 2) {
+         s.bone(k < 0 ? "mantleR" : "mantleL", "body", v(k * 22, cy + 16, -4));
          for (int l = 0; l < 4; l++) {
             s.bar(v(k * (17 + l * 2), cy + 27 + l * 1.8 - (l == 3 ? 3 : 0), -13 + l * 2), v(k * (39 + l), cy + 14 - l * 3, -9 + l * 2), Z, 17 - l * 2.6, 2, l % 2 == 0 ? BLUED : TEMPER);
          }

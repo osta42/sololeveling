@@ -15,7 +15,7 @@ import org.joml.Vector3f;
 
 /** How gate s5 moves, and its air. The worlds themselves are drawn by {@link GateS5Sail}. */
 final class GateS5Art extends FloorArt {
-   private static final int SLEEP = FloorMob.SLEEP, WAKE = FloorMob.WAKE, REEL = FloorMob.REEL, TURN = 99;
+   private static final int SLEEP = FloorMob.SLEEP, WAKE = FloorMob.WAKE, REEL = FloorMob.REEL, TURN = 99, LEAP = 19;
 
    // ---------------------------------------------------------------- its air
 
@@ -51,7 +51,7 @@ final class GateS5Art extends FloorArt {
    void sky(GateSky sky) {
       float dark = dark(), still = still(), beat = beat();
       boolean red = red();
-      int[] calm = red ? new int[]{0x0A0504, 0x3A1A10, 0xC07048, 0x4E2018, 0x180A08} : new int[]{0x04130F, 0x1C5A48, 0x8FD6A8, 0x1C6E5A, 0x06261E};
+      int[] calm = red ? new int[]{0x0A0504, 0x3A1A10, 0xC07048, 0x4E2018, 0x180A08} : new int[]{0x04130F, 0x17503F, 0x6FBF94, 0x145847, 0x041C16};
       int[] deep = red ? new int[]{0x080303, 0x2C100C, 0x96452C, 0x36120E, 0x100505} : new int[]{0x030D0B, 0x113E34, 0x4FA07E, 0x10483C, 0x031612};
       int[] end = {0x4E8E94, 0x9CD0CC, 0xE8F4E4, 0xA4D4E0, 0x5C9CC4};
       int[] now = new int[5];
@@ -75,7 +75,7 @@ final class GateS5Art extends FloorArt {
 
    @Override
    int fog() {
-      int c = red() ? blend(0x7A3C28, 0x4A1E16, dark()) : blend(0x4A9478, 0x235E4C, dark());
+      int c = red() ? blend(0x7A3C28, 0x4A1E16, dark()) : blend(0x357A62, 0x1C5142, dark());
       return blend(c, 0xBCDCD8, still());
    }
 
@@ -92,7 +92,7 @@ final class GateS5Art extends FloorArt {
    @Override
    void light(float lit, float sky, Vector3f colours) {
       float d = 1 - 0.14F * dark() + 0.10F * beat();
-      colours.set((0.34F + 0.80F * lit) * d, (0.42F + 0.70F * lit) * d, (0.40F + 0.50F * lit) * d);
+      colours.set((0.32F + 0.66F * lit) * d, (0.40F + 0.57F * lit) * d, (0.38F + 0.42F * lit) * d);
       if (red()) {
          colours.mul(1.10F, 0.84F, 0.80F);
       }
@@ -362,6 +362,13 @@ final class GateS5Art extends FloorArt {
       if (act == REEL) {
          p.turn("body", -9, 0, 8 * sin(age * 0.9F)).turn("neck", -20, 0, 0);
       }
+      if (act == LEAP) {
+         float low = hold(t, 0, 6, 7, 10) + hold(t, 22, 25, 27, 34), air = hold(t, 8, 11, 20, 24);
+         p.move("root", 0, -0.12F * low, 0).turn("body", 10 * low - 14 * air, 0, 0);
+         for (int i = 0; i < 4; i++) {
+            p.turn("leg" + i, (i < 2 ? -62 : 62) * air, 0, 0).turn("shin" + i, (i < 2 ? 40 : -40) * air, 0, 0);
+         }
+      }
       if (dying > 0) {
          // the wheel comes off and runs down
          p.turn("body", 0, 0, 70 * ramp(dying, 0, 0.5F)).move("body", 0, -0.55F * ramp(dying, 0, 0.5F), 0);
@@ -401,6 +408,7 @@ final class GateS5Art extends FloorArt {
          p.turn("body", 18, 0, 0).turn("head", 24 + 4 * sin(age * 0.3F), 0, 0);
       }
       reel(p, act, age);
+      leap(p, act, t);
       topple(p, dying);
    }
 
@@ -410,7 +418,16 @@ final class GateS5Art extends FloorArt {
       }
    }
 
-   private static void topple(DeepArt.Pose p, float dying) {
+/** Over to the next world, or back to its own: down, off, down again. */
+private static void leap(DeepArt.Pose p, int act, float t) {
+   if (act == LEAP) {
+      float low = hold(t, 0, 6, 7, 10) + hold(t, 22, 25, 27, 34), air = hold(t, 8, 11, 20, 24);
+      p.move("body", 0, -0.22F * low, 0).turn("body", 22 * low + 8 * air, 0, 0).turn("legR", -52 * air - 16 * low, 0, 0).turn("legL", 34 * air - 16 * low, 0, 0);
+      p.turn("armR", 40 * low - 46 * air, 0, -26 * air).turn("armL", 40 * low - 46 * air, 0, 26 * air);
+   }
+}
+
+private static void topple(DeepArt.Pose p, float dying) {
       if (dying > 0) {
          float d = ramp(dying, 0, 0.6F);
          p.turn("root", -84 * d * d, 0, 0).move("root", 0, 0.2F * d, 0).turn("armR", -50 * d, 0, 0).turn("armL", -50 * d, 0, 0);
@@ -434,14 +451,14 @@ final class GateS5Art extends FloorArt {
       } else if (act == 11) {
          float back = hold(t, 0, 12, 14, 18), reach = hold(t, 14, 18, 19, 27);
          guard = 1 - ramp(t, 0, 8) + ramp(t, 27, 34);
-         p.turn("armR", 30 * back - 84 * reach, 0, 0).turn("armL", 30 * back - 84 * reach, 0, 0).turn("palR", -50 * back + 30 * reach, 0, 0).turn("palL", -50 * back + 30 * reach, 0, 0).turn("body", -10 * back + 24 * reach, 0, 0)
-            .move("palR", 0, -1.7F * reach, 0).move("palL", 0, -1.7F * reach, 0);
+         p.turn("armR", 30 * back - 84 * reach, 0, 0).turn("armL", 30 * back - 84 * reach, 0, 0).turn("palR", -50 * back + 30 * reach, 0, 0).turn("palL", -50 * back + 30 * reach, 0, 0).turn("body", -10 * back + 24 * reach, 0, 0).move("root", 0, -0.1F * reach, 0.95F * reach - 0.2F * back).turn("legL", -34 * reach, 0, 0).turn("legR", 30 * reach, 0, 0);
       }
       p.turn("armR", -34 * guard, 22 * guard, 0).turn("armL", -34 * guard, -22 * guard, 0).turn("palR", -52 * guard, 0, 20 * guard).turn("palL", -52 * guard, 0, -20 * guard);
       if (open) {
          p.turn("body", 16, 0, 0).turn("armR", 16, 0, -8).turn("armL", 16, 0, 8).turn("head", 24, 0, 0);
       }
       reel(p, act, age);
+      leap(p, act, t);
       topple(p, dying);
    }
 
@@ -472,6 +489,7 @@ final class GateS5Art extends FloorArt {
 
    private static void governor(DeepArt.Pose p, float age, int act, float t, float walk, float step, boolean open, float dying) {
       float up = up(act, t, 22), fast = 2.2F * up, lift = 14 * up, spin = age * 2.2F * up;
+      boolean link = false;
       if (act == 10) {
          // turned faster and faster: the angle is the sum of it
          float s = Math.max(0, Math.min(t, 88) - 4), after = Math.max(0, t - 88);
@@ -481,14 +499,18 @@ final class GateS5Art extends FloorArt {
          float out = wide * (1 - ramp(t, 88, 100));
          lift = 14 + 80 * Math.min(1, out / 2.4F);
          float reach = Math.max(0, out - 2.3F);
-         p.move("armR", -reach, 0, 0).move("armL", reach, 0, 0);
+         p.move("armR", -reach, 0, 0).move("armL", reach, 0, 0).size("linkR", 1, (reach + 0.1F) / 1.25F, 1).size("linkL", 1, (reach + 0.1F) / 1.25F, 1);
+         link = reach > 0.02F;
       } else if (act == 11) {
          float raise = hold(t, 0, 12, 18, 22), fall = hold(t, 18, 22, 28, 46);
          lift += 120 * raise + 20 * fall;
          p.turn("spin", 74 * fall - 16 * raise, 0, 0);
          spin = 90;
       }
-      p.turn("spin", 0, spin % 360, 0).turn("armR", 0, 0, -lift).turn("armL", 0, 0, lift).move("collar", 0, 0.012F * Math.min(90, lift), 0);
+      p.turn("spin", 0, spin % 360, 0).turn("armR", 0, 0, -lift).turn("armL", 0, 0, lift).turn("linkR", 0, 0, -lift).turn("linkL", 0, 0, lift).move("collar", 0, 0.012F * Math.min(90, lift), 0);
+      if (!link) {
+         p.hide("linkR").hide("linkL");
+      }
       for (int i = 0; i < 3; i++) {
          float s = walk * sin(step * 6.2832F + i * 2.1F);
          p.move("leg" + i, 0, 0.16F * Math.max(0, s), 0).turn("leg" + i, 9 * s, 0, 0);
@@ -496,6 +518,13 @@ final class GateS5Art extends FloorArt {
       p.move("body", 0, -0.45F * (1 - up) + 0.03F * sin(age * 0.1F), 0);
       if (open) {
          p.turn("body", 13, 0, 5 * sin(age * 0.2F));
+      }
+      if (act == LEAP) {
+         float low = hold(t, 0, 6, 7, 10) + hold(t, 22, 25, 27, 34), air = hold(t, 8, 11, 20, 24);
+         p.move("body", 0, -0.3F * low, 0).turn("body", 12 * air, 0, 0);
+         for (int i = 0; i < 3; i++) {
+            p.move("leg" + i, 0, -0.12F * air, 0);
+         }
       }
       if (act == REEL) {
          p.turn("body", -12, 0, 9 * sin(age * 0.8F));
@@ -511,7 +540,7 @@ final class GateS5Art extends FloorArt {
       float up = up(act, t, 22), down = 1 - up;
       legs(p, walk, step, 24);
       p.move("body", 0, -0.5F * down + 0.02F * sin(age * 0.06F), 0).turn("body", 5 + 20 * down, 0, 2.4F * walk * sin(step * 6.2832F)).turn("legR", -60 * down, 0, 0).turn("legL", -60 * down, 0, 0).turn("head", 10 * down, 7 * sin(age * 0.04F), 0);
-      p.turn("armR", -34, 0, 0).turn("armL", -34, 0, 0).move("disc", 0, 0.03F * sin(age * 0.06F) - 0.35F * down, 0).turn("disc", 8 * down, 0, age * 0.8F);
+      p.turn("armR", -34, 0, 0).turn("armL", -34, 0, 0).move("disc", 0, 0.03F * sin(age * 0.06F) - 0.35F * down, 0.55F).turn("disc", 8 * down, 0, age * 0.8F);
       if (act == 10) {
          float back = hold(t, 0, 13, 15, 18);
          p.turn("body", -8 * back, 46 * back, 0).move("disc", -1.1F * back, 0.5F * back, -0.9F * back).turn("disc", 0, 46 * back, 0);
@@ -529,6 +558,7 @@ final class GateS5Art extends FloorArt {
          p.turn("body", 9, 0, 0).turn("head", 14, 0, 0);
       }
       reel(p, act, age);
+      leap(p, act, t);
       topple(p, dying);
    }
 
@@ -550,21 +580,28 @@ final class GateS5Art extends FloorArt {
       p.size("coilB", 1 - 0.16F * wound, 1 - 0.16F * wound, 1 + (wound < 0 ? -1.3F * wound : 0)).turn("coil", 0, 0, 50 * wound).turn("coilB", 0, 0, 28 * wound);
    }
 
-   private static void ribbon(DeepArt.Pose p, float length, boolean tip) {
+   private static void ribbon(DeepArt.Pose p, float length, int side, float low, boolean tip) {
       if (length < 0.4F) {
          p.hide("long").hide("tip");
          return;
       }
-      p.size("long", 1, 1, length);
-      if (tip) {
-         p.move("tip", 0, 0, length);
-      } else {
-         p.hide("tip");
-      }
+// from the hand of that side down to the ground before him; level and low if from neither
+float yaw = -8.4F * side, down = side == 0 ? 0 : 10.5F, x = 2.2F * side, y = low + (side == 0 ? 0 : 2.6F);
+p.size("long", 1, 1, length).move("long", x, y, side == 0 ? 0 : 1).turn("long", down, yaw, 0);
+if (side > 0) {
+   p.hide("whip");
+}
+if (tip) {
+   float c = Mth.cos(down * Mth.DEG_TO_RAD);
+   p.move("tip", x + sin(yaw * Mth.DEG_TO_RAD) * c * length, y - sin(down * Mth.DEG_TO_RAD) * length, 1 + Mth.cos(yaw * Mth.DEG_TO_RAD) * c * length);
+} else {
+   p.hide("tip");
+}
    }
 
    private static void lord(DeepArt.Pose p, float age, int act, float t, float walk, float step, boolean open, float dying, boolean twice) {
-      float swing = walk * sin(step * 6.2832F * 0.6F), lift = walk * Mth.cos(step * 6.2832F * 0.6F), long_ = 0, key = age * 0.4F;
+      int hand = 0;
+      float low = 0, swing = walk * sin(step * 6.2832F * 0.6F), lift = walk * Mth.cos(step * 6.2832F * 0.6F), long_ = 0, key = age * 0.4F;
       boolean tip = false, flare = open;
       p.turn("thighR", 26 * swing, 0, 0).turn("thighL", -26 * swing, 0, 0).turn("shinR", 16 * Math.max(0, lift), 0, 0).turn("shinL", 16 * Math.max(0, -lift), 0, 0).move("hip", 0, 0.10F * Math.abs(swing) + 0.03F * sin(age * 0.06F), 0);
       p.turn("body", 1.5F * sin(age * 0.06F), 6 * swing, 2 * swing).turn("head", 2 * sin(age * 0.05F), 5 * sin(age * 0.037F), 0).turn("crest", -age * 0.3F % 360, 0, 0).turn("whip", age * 0.5F % 360, 0, 0);
@@ -609,6 +646,8 @@ final class GateS5Art extends FloorArt {
          p.turn("body", -10 * back + 16 * out, 34 * back - 26 * out, 0).turn("armL", 60 * back - 70 * out, 0, 26 * back).turn("foreL", 20 * back - 30 * out, 0, 0).turn("whip", 200 * back, 0, 0);
          crouch(p, 0.5F * out);
          long_ = 15 * out;
+         hand = 1;
+         low = 0.95F * 0.5F * out;
          wound = back - out;
       } else if (act == GateS5Spring.HOOK) {
          float back = hold(t, 0, 14, 19, 22), out = hold(t, 19, 22, 24, 32), cutBack = hold(t, 28, 37, 38, 42), cut = hold(t, 38, 42, 46, 56);
@@ -618,6 +657,8 @@ final class GateS5Art extends FloorArt {
             p.size("hookR", 0.2F, 0.2F, 0.2F);
          }
          long_ = 16 * out;
+         hand = -1;
+         low = 0.95F * 0.5F * out;
          tip = true;
       } else if (act == GateS5Spring.SWEEP) {
          float down = hold(t, 2, 26, 128, 140), wind = hold(t, 4, 30, 33, 37);
@@ -630,6 +671,8 @@ final class GateS5Art extends FloorArt {
          if (round >= 0) {
             p.turn("root", 0, (float)-round, 0);
             long_ = 16;
+            low = 0.95F * 0.95F * down;
+            p.hide("whip");
          }
          wound = wind;
       } else if (act == GateS5Spring.SPRING) {
@@ -645,7 +688,7 @@ final class GateS5Art extends FloorArt {
          if (open) {
             roll = 0;
          }
-         for (String b : new String[]{"thighR", "thighL", "armR", "armL", "head", "key"}) {
+         for (String b : new String[]{"thighR", "thighL", "armR", "armL", "head", "key", "mantleR", "mantleL"}) {
             p.size(b, small, small, small);
          }
          // on its rim: the barrel stands across, and goes round about its own middle
@@ -703,7 +746,7 @@ final class GateS5Art extends FloorArt {
       }
       coil(p, wound);
       p.turn("key", 0, 0, key % 360);
-      ribbon(p, long_, tip);
+      ribbon(p, long_, hand, low, tip);
       if (flare) {
          float beat = 0.8F + 0.25F * sin(age * 0.5F);
          p.size("flare", beat, beat, 1);

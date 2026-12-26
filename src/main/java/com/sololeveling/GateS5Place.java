@@ -121,7 +121,7 @@ final class GateS5Place {
                double d = Math.sqrt(x * x + y * y + z * z);
                if (d < 8.35 && d > 6.7) {
                   double n = GateS5Worlds.soft(x + y * 0.8 + 40, z - y * 0.8 + 40, 2.6, 71);
-                  c.set(x, SUN + y, z, n > 0.7 ? Blocks.SHROOMLIGHT : n < 0.25 ? Blocks.PEARLESCENT_FROGLIGHT : Blocks.OCHRE_FROGLIGHT);
+                  c.set(x, SUN + y, z, n > 0.42 ? Blocks.SHROOMLIGHT : Blocks.OCHRE_FROGLIGHT);
                }
             }
          }
