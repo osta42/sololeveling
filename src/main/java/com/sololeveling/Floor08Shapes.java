@@ -47,6 +47,7 @@ final class Floor08Shapes {
          case "gate_wide" -> this.gate(7);
          case "gate_small" -> this.gate(3);
          case "grasp" -> this.grasp();
+         case "hedge" -> this.hedge();
          case "cutting" -> this.cutting();
          case "espalier" -> this.espalier();
          case "heliotrope" -> this.heliotrope();
@@ -992,6 +993,38 @@ final class Floor08Shapes {
       s.bone("root", "", null);
    }
 
+   /** Five columns of trained stems and leaves round blocks of leaves, on two brass rods; each comes up and goes alone. */
+   private void hedge() {
+      SculptProps s = this.s;
+      s.at(0, 0, 0, 0, 1);
+      for (int i = 0; i < 5; i++) {
+         double x = (i - 2) * 16;
+         s.bone("cell" + i, "root", v(x, 0, 0));
+         for (int k = -1; k <= 1; k += 2) {
+            // stems that cross on each face, out of a foot of earth
+            s.limb(v(x - k * 5, -1, k * 7), v(x + k * 2, 24, k * 8.8), 1.5, ROOTD);
+            s.limb(v(x + k * 2, 23, k * 8.8), v(x - k * 3, 47, k * 8.4), 1.1, CANE);
+            s.limb(v(x + k * 6, -1, k * 7.4), v(x - k * 4, 38, k * 9), 1, STEM);
+            s.disc(v(x + k * 3, .5, k * 7), UP, 4.6, 1.6, 4, SOIL);
+            s.limb(v(x - 8, 15, k * 9.2), v(x + 8, 15, k * 9.2), .6, OLDBRASS);
+            s.limb(v(x - 8, 34, k * 9.2), v(x + 8, 34, k * 9.2), .6, OLDBRASS);
+            s.box(x + k * 2.2 - .8, 13.6, k * 9 - .8, x + k * 2.2 + .8, 16.4, k * 9 + .8, LINEN);
+            for (int n = 0; n < 9; n++) {
+               double lx = x + (hash(i, n, 11 + k) * 2 - 1) * 6.4, ly = 2 + n * 4.8 + 2 * hash(i, n, 14 + k);
+               this.leaf(v(lx, ly, k * 7.6), hash(i, n, 17 + k) - .5, .45, k * .9, 6.4 + 2 * hash(i, n, 20 + k), 4.6, n % 3 == 0 ? LEAFY : n % 3 == 1 ? LEAF : LEAFD);
+            }
+         }
+         for (int n = 0; n < 4; n++) {
+            this.leaf(v(x - 6 + n * 4, 46.5, (n % 2 == 0 ? 1 : -1) * 3.5), n - 1.5, 1.6, n % 2 == 0 ? 1 : -1, 6.5, 3.6, n % 2 == 0 ? LEAFY : LEAF);
+         }
+         if (i % 2 == 0) {
+            s.disc(v(x + 1, 28, 11), v(0, .2, 1), 1.6, 1, 4, ROSE);
+            s.disc(v(x - 3, 40, -11), v(0, .2, -1), 1.6, 1, 4, ROSE);
+         }
+      }
+      s.bone("root", "", null);
+   }
+
    // ---------------------------------------------------------------- those who were planted
 
    /** A forearm far too large in a clay pot; it walks on its fingers and drags the pot. */
@@ -1030,6 +1063,14 @@ final class Floor08Shapes {
          double[] p = mix(mouth, elbow, .2 + .1 * i);
          double side = (i & 1) == 0 ? 1 : -1;
          this.leaf(add(p, side * 2, 1, 0), side, .9 - .1 * i, -.3 + .2 * hash(i, 2, 2), 6.5 - .3 * i, 3, i % 3 == 0 ? LEAFY : i % 3 == 1 ? LEAF : LEAFD);
+      }
+      // out of its sleeve when it is about to throw them
+      s.bone("barbs", "fore", mix(mouth, elbow, .5));
+      for (int i = 0; i < 10; i++) {
+         double a = i * 2.4;
+         double[] p = mix(mouth, elbow, .15 + .085 * i), d = norm(v(Math.cos(a), .55 + .3 * Math.sin(a), .25));
+         s.limb(p, along(p, d, 5.6), 1.1, STEM);
+         s.limb(along(p, d, 5.2), along(p, d, 8.6), .55, CREAM);
       }
       s.bone("wrist", "fore", elbow);
       s.limb(elbow, wrist, 4.1, PALLID);

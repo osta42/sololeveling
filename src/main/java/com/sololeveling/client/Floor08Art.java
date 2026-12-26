@@ -300,6 +300,23 @@ final class Floor08Art extends FloorArt {
                }
             }
          }
+         case "hedge" -> {
+            int phase = state >> 5;
+            for (int i = 0; i < 5; i++) {
+               if ((state >> i & 1) == 0) {
+                  p.hide("cell" + i);
+                  continue;
+               }
+               float late = Math.abs(i - 2) * 1.5F, high = phase == 0 ? ramp(since, late, 9 + late) + 0.08F * hold(since, 7 + late, 10 + late, 11 + late, 15) : phase == 1 ? 1 : 1 - ramp(since, 1 + late * 0.5F, 14);
+               if (high < 0.03F) {
+                  p.hide("cell" + i);
+                  continue;
+               }
+               float thin = 0.8F + 0.2F * Math.min(1, high);
+               p.size("cell" + i, 1, high, thin);
+               p.turn("cell" + i, 0.8F * sin(age * 0.06F + i) + (phase == 0 ? 2.5F * sin(since * 1.7F + i) * hold(since, 0, 3, 10, 16) : 0), 0, 0);
+            }
+         }
          case "grasp" -> {
             float up = hold(since, 14, 23, 56, 72), curl = hold(since, 21, 27, 50, 56);
             p.move("arm", 0, -0.95F + 0.95F * up, 0);
@@ -338,7 +355,7 @@ final class Floor08Art extends FloorArt {
    }
 
    private void cutting(FloorMob mob, DeepArt.Pose p, PoseStack stack, float age, int act, float t, float walk, float step, float dying, float droop) {
-      float in = 0, bunch = 0, open = 0, rear = 0, shake = 0;
+      float in = 0, bunch = 0, open = 0, rear = 0, shake = 0, barbs = 0, under = 0;
       switch (act) {
          case FloorMob.SLEEP -> in = 1;
          case FloorMob.WAKE -> {
@@ -360,8 +377,37 @@ final class Floor08Art extends FloorArt {
             in = hold(t, 0, 9, 36, 47);
             shake = hold(t, 8, 12, 17, 19);
             if (t > 18 && t < 36) {
+               // into the bend, as a rider leans
+               about(stack, 0, 0, Axis.ZP, (mob.flag(Cutting.BENT) ? -17 : 17) * hold(t, 18, 21, 32, 36));
                about(stack, 0.45F, -0.3F, Axis.XP, (t - 18) * 40);
             }
+         }
+         case Cutting.THORNS -> {
+            // draws itself together until the thorns stand, then flings the hand open
+            float draw = hold(t, 0, 13, 15, 17);
+            bunch = draw + 0.3F * hold(t, 24, 27, 29, 36);
+            rear = -30 * draw + 24 * hold(t, 15, 18, 23, 34);
+            open = 1.25F * hold(t, 16, 18, 24, 33);
+            shake = 0.45F * hold(t, 6, 13, 15, 17);
+            barbs = t < 17.5F ? ramp(t, 2, 13) : 0;
+         }
+         case Cutting.DIVE -> {
+            // the pot goes down first, and pulls the arm after it
+            under = ramp(t, 3, 17);
+            shake = hold(t, 0, 4, 12, 17);
+            bunch = hold(t, 0, 5, 8, 14);
+            open = ramp(t, 11, 17);
+         }
+         case Cutting.LURK -> {
+            under = 1;
+            open = 1 + 0.1F * sin(age * 0.05F);
+         }
+         case Cutting.SPRING -> {
+            under = 1 - ramp(t, 11, 15);
+            bunch = hold(t, 0, 5, 10, 13);
+            open = 1 - bunch - ramp(t, 20, 30);
+            shake = hold(t, 0, 5, 10, 14);
+            stack.translate(0, 0.9F * hold(t, 12, 16, 17, 23), 0);
          }
          case Cutting.BACK -> {
             float over = hold(t, 0, 6, 32, 39);
@@ -375,6 +421,17 @@ final class Floor08Art extends FloorArt {
       if (dying > 0) {
          in = 0;
          open = 1 - ramp(dying, 0.12F, 0.45F);
+      }
+      if (under > 0 && dying <= 0) {
+         // upright in the soil: only the tips of the fingers look out
+         stack.translate(0, -1.3F * under, 0);
+         stack.mulPose(Axis.XP.rotationDegrees(-80 * under));
+      }
+      open = Math.max(0, open);
+      if (barbs < 0.03F) {
+         p.hide("barbs");
+      } else {
+         p.size("barbs", barbs, barbs, barbs);
       }
       float alive = 1 - in;
       p.turn("pot", -66 * in + 3 * walk * sin(step * 2), 5 * walk * sin(step), 5 * shake * sin(age * 2.4F) + 4 * walk * sin(step));
@@ -418,7 +475,8 @@ final class Floor08Art extends FloorArt {
    private void espalier(FloorMob mob, DeepArt.Pose p, PoseStack stack, float age, int act, float t, float walk, float step, float dying, float droop) {
       // how far each side is swung forward, in degrees; back is less than 0
       float[] fold = {8 + 3 * sin(age * 0.06F), 8 + 3 * sin(age * 0.06F + 1.2F)};
-      float twist = 0, bend = 4 * droop, head = 6 + 8 * droop, stamp = 0;
+      float twist = 0, bend = 4 * droop, head = 6 + 8 * droop, stamp = 0, lift = 0, dig = 0, pull = 0, stretch = 0;
+      int to = mob.flag(Espalier.HAULR) ? 1 : 0;
       switch (act) {
          case FloorMob.SLEEP -> {
             fold[0] = fold[1] = 0;
@@ -461,6 +519,25 @@ final class Floor08Art extends FloorArt {
             fold[0] += -24 * hold(t, 6, 10, 28, 39);
             fold[1] += -24 * hold(t, 6, 10, 28, 39);
          }
+         case Espalier.HEDGE -> {
+            // all six arms up, then into the ground; when it tears them out, the hedge stands
+            lift = hold(t, 0, 9, 10, 13);
+            dig = hold(t, 10, 14, 28, 33);
+            float heave = hold(t, 27, 31, 34, 44);
+            bend += -12 * lift + 26 * dig - 12 * heave + 1.2F * sin(t * 1.5F) * hold(t, 14, 17, 26, 28);
+            head += -12 * lift + 20 * dig - 16 * heave;
+            fold[0] += 30 * dig + 12 * heave;
+            fold[1] += 30 * dig + 12 * heave;
+            lift += 0.8F * heave;
+         }
+         case Espalier.HAUL -> {
+            // one side reaches far out, then hand over hand; the other trails
+            stretch = hold(t, 0, 8, 26, 37);
+            pull = hold(t, 9, 12, 25, 30);
+            fold[to] += -8 * stretch;
+            fold[1 - to] += -30 * pull;
+            twist = (to == 0 ? -1 : 1) * 9 * pull;
+         }
          default -> {
          }
       }
@@ -468,7 +545,10 @@ final class Floor08Art extends FloorArt {
       p.turn("legL", swing, 0, 0);
       p.turn("legR", -swing - 58 * stamp, 0, 0);
       p.move("trunk", 0, 0.03F * walk * Math.abs(sin(step)), 0);
-      p.turn("trunk", bend, twist + 5 * walk * sin(step), 1.2F * sin(age * 0.04F));
+      int way = to == 0 ? -1 : 1;
+      p.turn("legL", 0, 0, -way * 24 * pull);
+      p.turn("legR", 0, 0, -way * 24 * pull);
+      p.turn("trunk", bend, twist + 5 * walk * sin(step), 1.2F * sin(age * 0.04F) - way * (15 * pull + 6 * stretch));
       p.turn("head", head, 10 * sin(age * 0.03F), 4 * sin(age * 0.045F));
       for (int s = 0; s < 2; s++) {
          String q = s == 0 ? "L" : "R";
@@ -479,6 +559,10 @@ final class Floor08Art extends FloorArt {
             // bottom to top; once their ties are gone they hang. In death they go from the top down
             float loose = Math.max(torn, dying <= 0 ? 0 : ramp(dying, 0.05F + (2 - i) * 0.12F, 0.22F + (2 - i) * 0.12F));
             float dangle = loose * 5 * sin(age * 0.16F + i + s);
+            float hand = s == to ? sin(t * 0.85F + i * 2.1F) * pull : 0;
+            p.turn("arm" + i + q, 14 * dig, 0, out * ((26 + 6 * i) * lift - (34 + 16 * i) * dig + (s == to ? 7 * stretch + 13 * hand : 0)));
+            p.turn("fore" + i + q, 0, 0, -out * (26 * dig - 14 * lift + 20 * Math.max(0, -hand)));
+            p.move("arm" + i + q, s == to ? out * (0.16F * stretch + 0.16F * hand) : 0, 0, 0);
             p.turn("arm" + i + q, 8 * loose, 0, -out * ((58 + 8 * i) * loose - 3 * sin(age * 0.07F + i)) + dangle);
             p.turn("fore" + i + q, -22 * loose, 0, -out * (16 * loose + 3 * droop) + dangle);
             if (loose > 0.15F) {
@@ -498,7 +582,7 @@ final class Floor08Art extends FloorArt {
    private void heliotrope(FloorMob mob, DeepArt.Pose p, PoseStack stack, float age, int act, float t, float walk, float step, float dying, float droop) {
       boolean spent = mob.flag(Heliotrope.EMPTY) || act == FloorMob.SLEEP;
       float empty = this.ease(mob, 1, spent || dying > 0 ? 1 : 0, age, 22), tipped = this.ease(mob, 2, mob.flag(Heliotrope.TIPPED) ? 1 : 0, age, 8);
-      float n0 = 24 * empty, n1 = 46 * empty, n2 = 30 * empty, dish = 6 * droop - 62 * tipped, wide = 1, lean = 0;
+      float n0 = 24 * empty, n1 = 46 * empty, n2 = 30 * empty, dish = 6 * droop - 62 * tipped, wide = 1, lean = 0, scurry = 0, spin = 0;
       switch (act) {
          case FloorMob.REEL -> {
             lean = -14 * ramp(t, 0, 5);
@@ -511,6 +595,27 @@ final class Floor08Art extends FloorArt {
             dish += 14 * aim - 26 * kick;
             wide = 1 + 0.16F * aim + 0.12F * kick;
          }
+         case Heliotrope.BEAM -> {
+            // the petals open as far as they go, and the whole stalk trembles behind the light
+            float aim = hold(t, 0, 17, 60, 73), burn = hold(t, 19, 22, 58, 63), kick = hold(t, 18, 21, 23, 30);
+            n0 += -20 * aim + 1.4F * sin(age * 1.3F) * burn;
+            n1 += 18 * aim;
+            n2 += 8 * aim;
+            dish += 12 * aim - 16 * kick + 1.2F * sin(age * 1.7F) * burn;
+            wide = 1 + 0.3F * aim + 0.05F * sin(age * 0.9F) * burn;
+            lean = -7 * aim + 4 * burn;
+            // once round while it burns
+            spin = 28 * aim + 9 * Math.clamp(t - 20, 0.0F, 40.0F);
+         }
+         case Heliotrope.GLIDE -> {
+            // gathers its skirt and runs on its roots, the head held still
+            float up = hold(t, 0, 5, 7, 10);
+            scurry = hold(t, 4, 7, 23, 31);
+            lean = -5 * up + 13 * scurry;
+            n0 += 10 * up - 18 * scurry;
+            n1 += 9 * scurry;
+            dish += 5 * scurry;
+         }
          case Heliotrope.BOW -> {
             float up = hold(t, 0, 11, 12, 15), down = hold(t, 12, 15, 19, 28);
             n0 += -34 * up + 58 * down;
@@ -522,13 +627,13 @@ final class Floor08Art extends FloorArt {
          }
       }
       p.turn("body", lean + 2 * droop, 0, 1.6F * sin(age * 0.05F));
-      p.move("body", 0, 0.04F * walk * Math.abs(sin(step)), 0);
+      p.move("body", 0, 0.04F * walk * Math.abs(sin(step)) + 0.1F * scurry + 0.04F * scurry * sin(t * 1.9F), 0);
       p.turn("neck0", n0 + 1.6F * sin(age * 0.043F), 0, 2.4F * sin(age * 0.037F));
       p.turn("neck1", n1 + 2 * sin(age * 0.051F + 1), 0, 2 * sin(age * 0.041F + 2));
       p.turn("neck2", n2, 0, 0);
       p.turn("dish", dish - 40 * empty, 6 * sin(age * 0.03F) * (1 - empty), 0);
       for (int i = 0; i < 11; i++) {
-         float a = 6.283F * i / 11, up = Math.max(0, sin(step * 1.3F + i * 2.1F)) * 24 * walk + 2 * sin(age * 0.06F + i);
+         float a = 6.283F * i / 11, up = Math.max(0, sin(step * 1.3F + i * 2.1F)) * 24 * walk * (1 - scurry) + 2 * sin(age * 0.06F + i) + 38 * scurry * Math.max(0, sin(t * 1.5F + i * 2.1F));
          p.turn("skirt" + i, -sin(a) * up, 0, Mth.cos(a) * up);
       }
       for (int s = 0; s < 2; s++) {
@@ -548,6 +653,9 @@ final class Floor08Art extends FloorArt {
             }
          }
       }
+      if (spin != 0) {
+         p.turn("lens", 0, 0, spin);
+      }
       p.hide(empty > 0.6F ? "lens" : "dull");
       if (dying > 0) {
          p.turn("neck0", 22 * dying, 0, 0);
@@ -559,7 +667,7 @@ final class Floor08Art extends FloorArt {
    private void cloche(FloorMob mob, DeepArt.Pose p, PoseStack stack, float age, int act, float t, float walk, float step, float dying, float droop) {
       boolean broken = mob.form() > 1;
       float curl = broken ? act == Cloche.BREAK ? 1 - ramp(t, 8, 26) : 0 : 1;
-      float high = 0.04F * sin(age * 0.05F), splay = 0, press = 0, tip = 0, spine = 0, face = 0, armX = 0, fore = 0, lash = 0, strike = 0, rock = 0;
+      float high = 0.04F * sin(age * 0.05F), splay = 0, press = 0, tip = 0, spine = 0, face = 0, armX = 0, fore = 0, lash = 0, strike = 0, rock = 0, rolled = 0, spin = 0;
       boolean eyes = broken;
       switch (act) {
          case FloorMob.SLEEP -> {
@@ -590,6 +698,38 @@ final class Floor08Art extends FloorArt {
             high = -0.5F * k;
             splay = 26 * k;
             rock = 3.4F * hold(t, 3, 8, 30, 38);
+         }
+         case Cloche.TRAP -> {
+            // down on its roots, a spring; then over them with an open mouth
+            float low = hold(t, 0, 14, 19, 23), air = hold(t, 21, 25, 32, 36), land = ramp(t, 35, 37);
+            high = -0.42F * low - 0.5F * land;
+            splay = 24 * low + 26 * land;
+            press = 74 * air;
+            tip = 9 * low - 30 * hold(t, 20, 24, 27, 35);
+            rock = 1.4F * hold(t, 4, 12, 17, 21);
+            armX = -40 * air;
+         }
+         case Cloche.TRAPPED -> {
+            // shut over somebody; at the end the rim comes up and tips them out
+            float shut = 1 - ramp(t, 32, 39), up = hold(t, 32, 39, 42, 55);
+            high = -0.5F * shut + 0.35F * up;
+            splay = 26 * shut;
+            tip = -42 * hold(t, 34, 40, 43, 55);
+            rock = 4.2F * hold(t, 1, 4, 29, 34) * (0.5F + 0.5F * sin(age * 0.33F));
+            // it has woken for a moment, and looks at who is in there with it
+            face = 14 * hold(t, 4, 12, 28, 34);
+            eyes = t > 6 && t < 34;
+         }
+         case Cloche.ROLL -> {
+            rock = 3 * hold(t, 0, 4, 7, 10);
+            high = -0.3F * hold(t, 0, 5, 7, 12);
+            rolled = ramp(t, 7, 20);
+            spin = 15 * Math.max(0, t - 21);
+         }
+         case Cloche.BUMP -> {
+            rolled = 1 - ramp(t, 12, 26);
+            spin = 9 * sin(t * 0.55F) * (1 - ramp(t, 2, 14));
+            rock = 4 * hold(t, 22, 26, 27, 34);
          }
          case Cloche.LASH -> {
             lash = hold(t, 0, 15, 17, 20);
@@ -631,6 +771,15 @@ final class Floor08Art extends FloorArt {
          high -= 0.6F * ramp(dying, 0, 0.4F);
          splay += 26 * ramp(dying, 0, 0.4F);
          eyes = dying < 0.2F && broken;
+      }
+      if (rolled > 0 && dying <= 0) {
+         // on its side, the knob out to one side, turning about its own middle
+         stack.translate(0, 1.72F * rolled, 0);
+         stack.mulPose(Axis.XP.rotationDegrees(spin));
+         stack.mulPose(Axis.ZP.rotationDegrees(86 * rolled));
+         stack.translate(0, -1.95F * rolled, 0);
+         press = Math.max(press, 80 * rolled);
+         walk *= 1 - rolled;
       }
       stack.translate(0, high + 0.05F * walk * Math.abs(sin(step)), 0);
       p.turn("bell", tip, 0, rock * sin(age * 0.8F) + 2.2F * walk * sin(step));

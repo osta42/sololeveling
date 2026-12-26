@@ -103,7 +103,7 @@ public final class Floor08 extends FloorPlan {
 
    @Override
    public List<String> shapes() {
-      return List.of("hall", "lamp", "wander", "ball", "cord", "winch", "blind", "gate_wide", "gate_small", "grasp", "cutting", "espalier", "heliotrope", "cloche");
+      return List.of("hall", "lamp", "wander", "ball", "cord", "winch", "blind", "gate_wide", "gate_small", "grasp", "hedge", "cutting", "espalier", "heliotrope", "cloche");
    }
 
    @Override
@@ -116,7 +116,8 @@ public final class Floor08 extends FloorPlan {
       List<View> all = new ArrayList<>(List.of(new View("lift", 0, 0.5, 62, 180, -6), new View("seedhouse", -12, 0.5, 47, 215, -4), new View("eastlamp", 13, 0.5, 45, 235, -14), new View("rootheap", 0, 0.5, 33, 180, -14),
          new View("trellis", 53, 3.5, 13, 180, 0), new View("great", 28, 3.5, -12, 90, -12), new View("sun", 14, 3.5, 4, 138, -48), new View("well", 11, 3.5, -5, 122, 14), new View("bed", 10.5, 4.6, 3, 128, 34),
          new View("high", 24, 24, 12, 135, 28), new View("shade", -42, 0.5, 0, 125, 2), new View("harvest", 30, 6.5, -58, 90, -8), new View("still", 1.5, 6.5, -61, 172, 4), new View("winch", 28, 3.5, -16, 230, 8)));
-      String[][] who = {{"cutting", "Clutch", "Tumble", "Back"}, {"espalier", "RakeL", "RakeR", "Shut", "Runner"}, {"heliotrope", "Glass", "Bow"}, {"cloche", "Set", "Lash", "Hot", "Out", "Sit", "Break", "Stuck"}};
+      String[][] who = {{"cutting", "Clutch", "Tumble", "Back", "Thorns", "Dive", "Lurk", "Spring"}, {"espalier", "RakeL", "RakeR", "Shut", "Runner", "Hedge", "Haul"}, {"heliotrope", "Glass", "Bow", "Beam", "Glide"},
+         {"cloche", "Set", "Lash", "Hot", "Out", "Sit", "Break", "Stuck", "Trap", "Trapped", "Roll", "Bump"}};
       for (String[] one : who) {
          for (int i = 1; i < one.length; i++) {
             all.add(new View(one[0] + one[i], 20, 3.5, -12, 90, 6, i == 3 && one[0].equals("cloche") ? 20 : 15, one[0], FloorMob.FIRST + i - 1));
@@ -173,6 +174,18 @@ public final class Floor08 extends FloorPlan {
    private record Change(BlockPos at, BlockState to) {
    }
 
+   /** What an Espalier's hedge is made of inside. The house itself has none, so one left over from a fight broken off is found again. */
+   private static final BlockState HEDGE = Blocks.DARK_OAK_LEAVES.defaultBlockState().setValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT, true).setValue(net.minecraft.world.level.block.LeavesBlock.DISTANCE, 1);
+   /** Ticks a hedge stands. */
+   private static final int STANDS = 120;
+
+   /** Five columns of leaves, three high, that a hunter can cut through. */
+   private static final class Hedge {
+      final BlockPos[] foot = new BlockPos[5];
+      FloorProp prop;
+      int mask, born;
+   }
+
    private static final class Still {
       Vec3 at = Vec3.ZERO;
       int ticks;
@@ -193,6 +206,7 @@ public final class Floor08 extends FloorPlan {
       final Map<Bed, Integer> asked = new HashMap<>();
       final Map<UUID, Integer> strays = new HashMap<>();
       final List<BlockPos> carried = new ArrayList<>();
+      final List<Hedge> hedges = new ArrayList<>();
       FloorProp hall, ball;
       boolean day = true;
       /** When the sunset began, 0 before it; when somebody first stood in the Great House. */
@@ -256,6 +270,90 @@ public final class Floor08 extends FloorPlan {
          return true;
       }
 
+      private static boolean empty(FloorStage stage, BlockPos at) {
+         return stage.level.getBlockState(at).isAir() && stage.level.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, new net.minecraft.world.phys.AABB(at)).isEmpty();
+      }
+
+      /** Grows a hedge here, along x or along z. False if there is no room for one, or three stand already. */
+      boolean hedge(Vec3 at, boolean alongX) {
+         int x = (int)Math.round(this.stage.x(at.x)), z = (int)Math.round(this.stage.z(at.z));
+         double base = Floor08House.ground(x, z);
+         if (this.hedges.size() >= 3 || this.stage.won || Double.isNaN(base) || base != Math.rint(base) || Math.abs(base - this.stage.y(at.y)) > 1.1) {
+            return false;
+         }
+         Hedge hedge = new Hedge();
+         for (int i = 0; i < 5; i++) {
+            int cx = alongX ? x + i - 2 : x, cz = alongX ? z : z + i - 2;
+            hedge.foot[i] = this.stage.middle.offset(cx, (int)base, cz);
+            if (Floor08House.ground(cx, cz) == base && Math.hypot(cx, cz - Floor08House.GZ) > 9.0 && empty(this.stage, hedge.foot[i]) && empty(this.stage, hedge.foot[i].above())) {
+               hedge.mask |= 1 << i;
+            }
+         }
+         if (Integer.bitCount(hedge.mask) < 3) {
+            return false;
+         }
+         hedge.born = this.stage.age;
+         hedge.prop = this.stage.prop("hedge", x, base, z, alongX ? 0.0F : 90.0F, hedge.mask);
+         this.hedges.add(hedge);
+         return true;
+      }
+
+      /** Hedges come up row by row, are cut down column by column, and wither from the top. */
+      void hedges() {
+         for (java.util.Iterator<Hedge> it = this.hedges.iterator(); it.hasNext();) {
+            Hedge h = it.next();
+            int t = this.stage.age - h.born;
+            if (this.stage.won && t < STANDS) {
+               h.born = this.stage.age - STANDS;
+               t = STANDS;
+            }
+            if (t == 2 || t == 5 || t == 8) {
+               for (int i = 0; i < 5; i++) {
+                  BlockPos at = h.foot[i].above((t - 2) / 3);
+                  if ((h.mask >> i & 1) != 0 && empty(this.stage, at)) {
+                     this.stage.level.setBlock(at, HEDGE, FLAGS);
+                  }
+               }
+            } else if (t == 16) {
+               h.prop.state(h.mask | 32);
+            } else if (t > 16 && t < STANDS && t % 4 == 0) {
+               int left = h.mask;
+               for (int i = 0; i < 5; i++) {
+                  if ((left >> i & 1) != 0 && !this.leaves(h.foot[i]) && !this.leaves(h.foot[i].above())) {
+                     left &= ~(1 << i);
+                     this.fell(h.foot[i].above(2));
+                  }
+               }
+               if (left != h.mask) {
+                  h.mask = left;
+                  h.prop.state(left | 32);
+               }
+            } else if (t == STANDS || t == STANDS + 4 || t == STANDS + 8) {
+               if (t == STANDS) {
+                  h.prop.state(h.mask | 64);
+                  h.prop.passing(18);
+                  this.stage.level.playSound(null, h.foot[2], SoundEvents.AZALEA_LEAVES_BREAK, net.minecraft.sounds.SoundSource.HOSTILE, 1.4F, 0.5F);
+               }
+               for (BlockPos foot : h.foot) {
+                  this.fell(foot.above(2 - (t - STANDS) / 4));
+               }
+               if (t == STANDS + 8) {
+                  it.remove();
+               }
+            }
+         }
+      }
+
+      private boolean leaves(BlockPos at) {
+         return this.stage.level.getBlockState(at).is(HEDGE.getBlock());
+      }
+
+      private void fell(BlockPos at) {
+         if (this.leaves(at)) {
+            this.stage.level.setBlock(at, Blocks.AIR.defaultBlockState(), FLAGS);
+         }
+      }
+
       void change(BlockPos at, int light) {
          this.changes.add(new Change(at, Floor08House.light(light)));
       }
@@ -313,6 +411,12 @@ public final class Floor08 extends FloorPlan {
       }
       for (BlockPos p : Floor08House.MOON) {
          g.set(p, Floor08House.light(0));
+      }
+      // a hedge of a fight that was broken off
+      for (BlockPos p : BlockPos.betweenClosed(stage.middle.offset(-69, 0, -69), stage.middle.offset(69, 9, 69))) {
+         if (stage.level.getBlockState(p) == HEDGE) {
+            stage.level.setBlock(p, Blocks.AIR.defaultBlockState(), FLAGS);
+         }
       }
       for (int x = -44; x <= 44; x++) {
          for (int y = 9; y <= 10; y++) {
@@ -428,6 +532,7 @@ public final class Floor08 extends FloorPlan {
          return;
       }
       g.work(3);
+      g.hedges();
       this.lamps(g);
       if (stage.won) {
          this.dawning(g);
