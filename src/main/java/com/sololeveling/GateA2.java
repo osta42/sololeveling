@@ -2,7 +2,7 @@ package com.sololeveling;
 
 import java.util.List;
 import java.util.Map;
-import java.util.WeakHashMap;
+import java.util.HashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -28,7 +28,7 @@ public final class GateA2 extends GatePlan {
    /** How it looks ({@link GateStage#mood}): held, held while the sun is sinking under a time limit, and the ending. */
    public static final int HELD = 0, SINKING = 1, ENDING = 2;
    private static final BlockState[] STATES = new BlockState[31];
-   private final Map<GateStage, GateA2Run> runs = new WeakHashMap<>();
+   private final Map<GateStage, GateA2Run> runs = new HashMap<>();
 
    public GateA2() {
       super("a2", 0xF4A8C4);
@@ -281,6 +281,9 @@ public final class GateA2 extends GatePlan {
 
    @Override
    protected void begin(GateStage stage) {
+      // those that are over: each holds a whole stage
+      long now = stage.level.getGameTime();
+      this.runs.values().removeIf(run -> run.stage != stage && (run.stage.level != stage.level || Math.abs(now - run.ticked) > 1200));
       this.run(stage).begin();
    }
 

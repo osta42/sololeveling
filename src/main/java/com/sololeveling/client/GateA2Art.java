@@ -49,6 +49,8 @@ final class GateA2Art extends FloorArt {
             if (dying > 0) {
                float at = dying * mob.deathLasts();
                GateA2Moves.orrin(p, age, GateA2Moves.FALLEN, at, phase, red(), 0, 0, ramp(at, 56, 70));
+            } else if (home && ((GateA2Orrin)mob).tends()) {
+               GateA2Moves.orrin(p, age, GateA2Moves.TEND, t, 1, red(), 0, 0, 0);
             } else if (home) {
                GateA2Moves.orrin(p, age, GateA2Moves.WALK, t, 1, red(), 0.6F, age * 0.05F, 0);
             } else {

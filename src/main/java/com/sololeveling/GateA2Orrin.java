@@ -453,7 +453,7 @@ public final class GateA2Orrin extends GateLord implements GateA2Run.Keeper {
    }
 
    private void tend(ServerPlayer hunter) {
-      if (this.age % 80 == 40 && this.run() != null) {
+      if (this.age % 80 == 13 && this.run() != null) {
          this.run().snip();
       }
       if (this.stage != null && (this.run().stage.age >= 400 || hunter != null && flat(this.getX(), this.getZ(), hunter) < 14)) {
@@ -720,14 +720,24 @@ public final class GateA2Orrin extends GateLord implements GateA2Run.Keeper {
       if (isle == GateA2Garden.F) {
          return this.stage.world(0, 12, -24);
       }
+      if (this.lands != null && this.landsOn == isle && this.age % 20 != 1) {
+         return this.lands;
+      }
+      this.landsOn = isle;
       double hx = hunter == null ? m[0] : this.stage.x(hunter.getX()), hz = hunter == null ? m[1] : this.stage.z(hunter.getZ());
       for (double part : new double[] {0.55, 0.3, 0.1, 0}) {
-         double x = m[0] + (hx - m[0]) * part, z = m[1] + (hz - m[1]) * part, y = this.run().ground(x, m[3], z);
-         if (y != -99 && y < m[3] + 1.6) {
-            return this.stage.world(x, y, z);
+         for (int i = 0; i < 17; i++) {
+            // there, or round it, wherever there is room for one so tall
+            double r = i == 0 ? 0 : i < 9 ? 3 : 6, x = m[0] + (hx - m[0]) * part + Math.cos(i * 0.785) * r, z = m[1] + (hz - m[1]) * part + Math.sin(i * 0.785) * r, y = this.run().ground(x, m[3], z);
+            if (y != -99 && y < m[3] + 1.6 && Math.hypot(x - m[0], z - m[1]) < m[2] - 2) {
+               Vec3 at = this.stage.world(x, y, z);
+               if (this.level().noCollision(this, this.getDimensions(this.getPose()).makeBoundingBox(at).deflate(0.05).move(0, 0.1, 0))) {
+                  return this.lands = at;
+               }
+            }
          }
       }
-      return this.stage.world(m[0] + 4, m[3], m[1] + 4);
+      return this.lands = this.stage.world(m[0] + 4, m[3], m[1] + 4);
    }
 
    private void walk(ServerLevel level, ServerPlayer hunter) {
@@ -756,7 +766,8 @@ public final class GateA2Orrin extends GateLord implements GateA2Run.Keeper {
       }
    }
 
-   private int bound = -1;
+   private int bound = -1, landsOn = -1;
+   private Vec3 lands;
 
    /** One tick of the way over the sky to a place on the ground. True once he stands there. */
    private boolean over(ServerLevel level, Vec3 to, double speed) {
@@ -1059,11 +1070,17 @@ public final class GateA2Orrin extends GateLord implements GateA2Run.Keeper {
       return this.flag(1);
    }
 
+   /** In a hunt: he is home and prunes until they come. */
+   public boolean tends() {
+      return this.flag(2);
+   }
+
    /** In a hunt he turns his back and walks home, and prunes until they come. */
    private void homewards(ServerLevel level) {
       Vec3 home = this.stage.world(0, 12, -42);
       if (this.age == 1) {
          this.stands = false;
+         this.flag(2, false);
       }
       if (!this.stands) {
          this.stands = this.over(level, home, 0.6);
@@ -1072,11 +1089,12 @@ public final class GateA2Orrin extends GateLord implements GateA2Run.Keeper {
             this.setNoGravity(false);
             this.stands = true;
          }
+         this.flag(2, this.stands);
          return;
       }
       this.setNoGravity(false);
       this.setDeltaMovement(0, Math.min(0, this.getDeltaMovement().y), 0);
-      if (this.age % 80 == 0) {
+      if (this.age % 80 == 13) {
          this.run().snip();
       }
       if (this.stage.near(0, -30, 20)) {

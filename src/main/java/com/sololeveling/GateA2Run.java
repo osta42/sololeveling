@@ -92,10 +92,13 @@ final class GateA2Run {
    private int quiet, roadState, waveSleeps;
    /** Where he knelt, in the stage's own counting. */
    private double kneltX, kneltZ;
+   /** The game's time when it last lived: long ago means that it is over. */
+   long ticked;
 
    GateA2Run(GateStage stage) {
       this.stage = stage;
       this.garden = GateA2Garden.get(stage.arrangement);
+      this.ticked = stage.level.getGameTime();
       for (int i = 0; i < this.garden.roads.size(); i++) {
          GateA2Garden.Road road = this.garden.roads.get(i);
          if (road.to == GateA2Garden.F) {
@@ -341,7 +344,7 @@ final class GateA2Run {
    private void espaliers(int group, int isle) {
       for (int i = 0; i < this.stage.elites(1); i++) {
          if (isle == GateA2Garden.E) {
-            this.add(group, GateA2Mobs.ESPALIER.get(), 68.4, 9, i == 0 ? -14.5 : -20, 90);
+            this.add(group, GateA2Mobs.ESPALIER.get(), i == 0 ? 68.4 : 60, 9, i == 0 ? -14.5 : -21, 90);
          } else {
             this.add(group, GateA2Mobs.ESPALIER.get(), -68.2, 9, i == 0 ? 0 : 5, -90);
          }
@@ -351,9 +354,9 @@ final class GateA2Run {
    private void topiaries(int group, int isle, int count) {
       for (int i = 0; i < count; i++) {
          if (isle == GateA2Garden.D) {
-            this.add(group, GateA2Mobs.TOPIARY.get(), i == 0 ? -62 : -61, 9, i == 0 ? -10 : -3, -60);
+            this.add(group, GateA2Mobs.TOPIARY.get(), i == 0 ? -62 : -61, 9, i == 0 ? -10 : -5, -60);
          } else {
-            this.add(group, GateA2Mobs.TOPIARY.get(), i == 0 ? 62 : 58, 9, i == 0 ? -16 : -19, 40);
+            this.add(group, GateA2Mobs.TOPIARY.get(), i == 0 ? 62 : 58, 9, i == 0 ? -16 : -10, 40);
          }
       }
    }
@@ -546,6 +549,7 @@ final class GateA2Run {
 
    void tick() {
       GateStage s = this.stage;
+      this.ticked = s.level.getGameTime();
       this.work();
       if (this.hall == null || s.won) {
          return;
