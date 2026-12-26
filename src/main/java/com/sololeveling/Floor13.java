@@ -174,7 +174,10 @@ public final class Floor13 extends FloorPlan {
          new View("cry", 4, 0.5, 60, 180, 2, 20, "hewer", Floor13Mobs.Drake.CRY), new View("pick", 4, 0.5, 60, 180, 0, 13, "hewer", Floor13Mobs.Hewer.PICK), new View("split", 4, 0.5, 60, 180, 0, 20, "hewer", Floor13Mobs.Hewer.SPLIT),
          new View("throat", 4, 0.5, 60, 180, 0, 20, "hewer", Floor13Mobs.Hewer.THROAT), new View("sweep", 0, 0.5, 60, 180, 0, 26, "hauler", Floor13Mobs.Hauler.SWEEP), new View("swept", 0, 0.5, 60, 180, 0, 33, "hauler", Floor13Mobs.Hauler.SWEEP),
          new View("trample", 0, 0.5, 60, 180, 0, 20, "hauler", Floor13Mobs.Hauler.TRAMPLE), new View("sit", 0, 0.5, 60, 180, 0, 20, "hauler", Floor13Mobs.Hauler.SIT), new View("butt", 0, 0.5, 60, 180, 0, 14, "glut", Floor13Mobs.Glut.BUTT),
-         new View("spill", 0, 0.5, 60, 180, 0, 20, "glut", Floor13Mobs.Glut.SPILL), new View("belly", 0, 0.5, 60, 180, 0, 26, "glut", Floor13Mobs.Glut.BELLY));
+         new View("spill", 0, 0.5, 60, 180, 0, 20, "glut", Floor13Mobs.Glut.SPILL), new View("belly", 0, 0.5, 60, 180, 0, 26, "glut", Floor13Mobs.Glut.BELLY),
+         new View("hurl", 4, 0.5, 60, 180, 0, 22, "hewer", Floor13Mobs.Hewer.HURL), new View("dig", 4, 0.5, 60, 180, 0, 14, "hewer", Floor13Mobs.Hewer.DIG), new View("rise", 4, 0.5, 60, 180, 0, 17, "hewer", Floor13Mobs.Hewer.RISE),
+         new View("cast", 0, 0.5, 60, 180, 0, 31, "hauler", Floor13Mobs.Hauler.CAST), new View("wheel", 0, 0.5, 60, 180, 0, 24, "hauler", Floor13Mobs.Hauler.WHEEL), new View("gulp", 0, 0.5, 60, 180, 0, 17, "glut", Floor13Mobs.Glut.GULP),
+         new View("choke", 0, 0.5, 60, 180, 0, 16, "glut", Floor13Mobs.Glut.CHOKE), new View("roll", 0, 0.5, 60, 180, 0, 33, "glut", Floor13Mobs.Glut.ROLL), new View("pounce", 4, 0.5, 60, 180, 0, 10, "gnawer", Floor13Mobs.Gnawer.POUNCE));
    }
 
    // ---------------------------------------------------------------- its creatures

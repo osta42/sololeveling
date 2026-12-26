@@ -116,6 +116,8 @@ final class Floor13Art extends FloorArt {
             p.turn("lever", 62.0F * f + (state == 0 ? 0.0F : 4.0F * sin(t * 1.2F) * (1.0F - ramp(t, 5.0F, 22.0F))), 0.0F, 0.0F);
             p.turn("pawl", state == 0 ? 0.0F : -28.0F * f + 9.0F * sin(t * 2.6F) * (1.0F - ramp(t, 16.0F, 22.0F)), 0.0F, 0.0F);
          }
+         // left behind with what was still on it
+         case "sled" -> cargo(p, state);
          case "scale" -> p.turn("pointer", 0.0F, 0.0F, -46.0F + 1.2F * sin(age * 0.05F) + 0.5F * sin(age * 0.17F));
          default -> {
          }
@@ -291,12 +293,28 @@ final class Floor13Art extends FloorArt {
       }
       creature(shape, p, age, act, t, walk, step, dying, side, furious);
       if (mob instanceof Floor13Mobs.Hauler hauler) {
-         sled(p, hauler.loose(), Mth.rotLerp(partial, hauler.sledTurnO, hauler.sledTurn), (float)hauler.sledFar());
+         float buck = act == Floor13Mobs.Hauler.CAST && dying <= 0.0F ? hold(t, 27.0F, 30.5F, 32.0F, 42.0F) : 0.0F, dip = act == Floor13Mobs.Hauler.CAST && dying <= 0.0F ? hold(t, 12.0F, 24.0F, 27.0F, 30.0F) : 0.0F;
+         sled(p, hauler.loose(), Mth.rotLerp(partial, hauler.sledTurnO, hauler.sledTurn), (float)hauler.sledFar(), 27.0F * buck - 5.0F * dip, 0.62F * buck + 0.12F * dip);
+         cargo(p, hauler.loose() ? Floor13Mobs.Hauler.LOAD : hauler.form() - 1);
       }
    }
 
    /** The sled behind its Hauler: turned so many degrees from straight behind, and so far off; the traces run to it. */
    static void sled(DeepArt.Pose p, boolean loose, float turn, float far) {
+      sled(p, loose, turn, far, 0.0F, 0.0F);
+   }
+
+   /** What a Hauler has thrown is no longer on its sled: the three lumps first, and then the sawn block. */
+   private static void cargo(DeepArt.Pose p, int gone) {
+      for (int i = 0; i < Floor13Mobs.Hauler.LOAD; i++) {
+         if (i < gone) {
+            p.hide(i == 3 ? "cargo" : "cut" + i);
+         }
+      }
+   }
+
+   /** The same, its nose thrown up by so many degrees and all of it lifted so far. */
+   private static void sled(DeepArt.Pose p, boolean loose, float turn, float far, float nose, float lift) {
       if (loose) {
          p.hide("sled");
          for (int k = -1; k <= 1; k += 2) {
@@ -305,13 +323,15 @@ final class Floor13Art extends FloorArt {
          return;
       }
       float a = turn * Mth.DEG_TO_RAD, x = sin(a) * far, z = -Mth.cos(a) * far;
-      p.move("sled", x, 0.0F, z).turn("sled", 0.0F, -turn, 0.0F);
+      p.move("sled", x, 0.0F, z).turn("sled", -nose, -turn, 0.0F);
+      p.move("sled", 0.0F, lift, 0.0F);
+      float high = 0.52F * Mth.cos(nose * Mth.DEG_TO_RAD) + 1.6F * sin(nose * Mth.DEG_TO_RAD) + lift, out = 1.6F * Mth.cos(nose * Mth.DEG_TO_RAD) - 0.52F * sin(nose * Mth.DEG_TO_RAD);
       for (int k = -1; k <= 1; k += 2) {
          // from the ring at the hip to the runner's nose
          float[] ring = ring(p, k);
-         float ox = ring[0], oy = ring[1], oz = ring[2], nx = k * 1.02F, nz = 1.6F;
+         float ox = ring[0], oy = ring[1], oz = ring[2], nx = k * 1.02F, nz = out;
          float tx = x + nx * Mth.cos(a) - nz * sin(a), tz = z + nz * Mth.cos(a) + nx * sin(a);
-         float dx = tx - ox, dy = 0.52F - oy, dz = tz - oz, flat = Mth.sqrt(dx * dx + dz * dz), all = Mth.sqrt(flat * flat + dy * dy);
+         float dx = tx - ox, dy = high - oy, dz = tz - oz, flat = Mth.sqrt(dx * dx + dz * dz), all = Mth.sqrt(flat * flat + dy * dy);
          hang(p, k, (float)Math.toDegrees(Mth.atan2(dy, flat)), (float)Math.toDegrees(Mth.atan2(-dx, -dz)), all);
       }
    }
@@ -347,12 +367,12 @@ final class Floor13Art extends FloorArt {
          walks(p, age, act, walk, step, heavy);
       }
       switch (shape) {
-         case "gnawer" -> gnawer(p, age, act, t, walk, dying);
+         case "gnawer" -> gnawer(p, age, act, t, walk, dying, side);
          case "hewer" -> hewer(p, age, act, t, walk, dying, side);
          case "hauler" -> hauler(p, age, act, t, dying, side);
          default -> {
             if (glut) {
-               glut(p, age, act, t, dying);
+               glut(p, age, act, t, dying, side);
             }
          }
       }
@@ -396,7 +416,7 @@ final class Floor13Art extends FloorArt {
       p.turn("thighL", thigh, 0.0F, out).turn("thighR", thigh, 0.0F, -out).turn("shinL", shin, 0.0F, 0.0F).turn("shinR", shin, 0.0F, 0.0F);
    }
 
-   private static void gnawer(DeepArt.Pose p, float age, int act, float t, float walk, float dying) {
+   private static void gnawer(DeepArt.Pose p, float age, int act, float t, float walk, float dying, int side) {
       if (dying > 0.0F) {
          // rolls up, nose to tail, and is still
          float f = ramp(dying, 0.0F, 0.75F);
@@ -443,12 +463,39 @@ final class Floor13Art extends FloorArt {
             p.turn("body", 0.0F, 0.0F, 180.0F * over).move("body", 0.0F, -0.2F * over + 0.6F * hold(t, 0.0F, 3.0F, 3.0F, 6.0F), 0.0F).turn("neck", -16.0F * over, 12.0F * kick, 0.0F).turn("jaw", 18.0F * over, 0.0F, 0.0F);
             p.turn("armL", -40.0F * kick, 0.0F, -24.0F * over).turn("armR", 40.0F * kick, 0.0F, 24.0F * over).turn("thighL", 38.0F * kick, 0.0F, -20.0F * over).turn("thighR", -38.0F * kick, 0.0F, 20.0F * over).turn("tail0", 0.0F, 26.0F * kick, 0.0F);
          }
+         case Floor13Mobs.Gnawer.WALL -> {
+            // up the wall and along it, flat to it as a lizard is; the wall is on its left if side is 1
+            float roll = ramp(t, 0.0F, 6.0F), up = hold(t, 0.0F, 3.0F, 6.0F, 11.0F), q = t * 1.15F;
+            p.turn("body", -38.0F * up, 6.0F * sin(q), side * 90.0F * roll).move("body", side * 0.06F * roll, 0.0F, 0.0F).turn("chest", 0.0F, -11.0F * sin(q), 0.0F).turn("neck", -8.0F * roll, 5.0F * sin(q), 0.0F).turn("jaw", 12.0F * roll, 0.0F, 0.0F);
+            for (int i = 0; i < 4; i++) {
+               boolean front = i < 2, left = i % 2 == 0;
+               float a = q + (front == left ? 0.0F : Mth.PI);
+               p.turn((front ? "arm" : "thigh") + (left ? "L" : "R"), -30.0F * sin(a) * roll, 0.0F, (left ? 1.0F : -1.0F) * (14.0F + 8.0F * Mth.cos(a)) * roll).turn((front ? "fore" : "shin") + (left ? "L" : "R"), 18.0F * sin(a) * roll, 0.0F, 0.0F);
+            }
+            p.turn("tail0", 0.0F, 12.0F * sin(q - 0.8F), 0.0F).turn("tail1", 0.0F, 16.0F * sin(q - 1.6F), 0.0F).turn("tail2", 0.0F, 18.0F * sin(q - 2.4F), 0.0F);
+         }
+         case Floor13Mobs.Gnawer.POUNCE -> {
+            // head down on the wall, its face lifted to the hunter; it draws itself in, and lets go
+            float turn = ramp(t, 0.0F, 7.0F), on = 1.0F - ramp(t, 13.0F, 16.0F), draw = hold(t, 7.0F, 11.0F, 13.0F, 15.0F), fly = hold(t, 14.0F, 17.0F, 28.0F, 36.0F);
+            p.turn("body", 74.0F * turn * on - 10.0F * fly, 0.0F, side * 90.0F * (1.0F - turn)).move("body", 0.0F, 0.12F * turn * on, 0.30F * turn * on - 0.10F * draw);
+            p.turn("chest", -14.0F * turn * on - 16.0F * fly, 0.0F, 0.0F).turn("neck", -26.0F * turn * on, 0.0F, 0.0F).turn("head", -26.0F * turn * on, 5.0F * sin(t * 1.7F) * draw, 0.0F).turn("jaw", 12.0F * turn * on + 34.0F * fly, 0.0F, 0.0F);
+            legs(p, 16.0F * draw - 62.0F * fly, 20.0F * draw - 10.0F * fly, -18.0F * draw + 62.0F * fly, 26.0F * draw, 26.0F * turn * on);
+            p.turn("tail0", -10.0F * draw - 8.0F * fly, 14.0F * sin(t * 0.8F) * on, 0.0F).turn("tail1", 0.0F, 18.0F * sin(t * 0.8F - 0.8F) * on, 0.0F);
+            float dip = hold(t, 2.0F, 4.0F, 4.0F, 7.0F) + hold(t, 8.0F, 10.0F, 10.0F, 13.0F);
+            p.size("lamp", 1.0F, 1.0F - 0.85F * dip, 1.0F);
+         }
          default -> p.turn("head", 0.0F, 7.0F * sin(age * 0.13F) * (1.0F - walk), 0.0F);
       }
    }
 
    private static void hewer(DeepArt.Pose p, float age, int act, float t, float walk, float dying, int side) {
       String mine = side > 0 ? "L" : "R", other = side > 0 ? "R" : "L";
+      if (act != Floor13Mobs.Hewer.HURL || dying > 0.0F || t < 11.0F || t >= 27.0F) {
+         p.hide("rockL").hide("rockR");
+      } else {
+         float s = 0.35F + 0.65F * ramp(t, 11.0F, 17.0F);
+         p.hide("rock" + other).size("rock" + mine, s, s, s);
+      }
       if (dying > 0.0F) {
          // lays its head down upon its claws, the plate last, with a knock
          float f = ramp(dying, 0.0F, 0.5F), g = ramp(dying, 0.45F, 0.72F), knock = hold(dying, 0.72F, 0.76F, 0.76F, 0.84F);
@@ -492,6 +539,40 @@ final class Floor13Art extends FloorArt {
             p.move("body", 0.0F, -0.22F * hit + 0.05F * pull, -0.2F * up + 0.32F * hit - 0.09F * pull).turn("chest", 13.0F * hit - 5.0F * pull, 0.0F, 0.0F).turn("neck", -10.0F * up + 6.0F * hit, 0.0F, 0.0F).turn("head", -10.0F * pull, 0.0F, 5.0F * pull);
             p.turn("thighL", 9.0F * pull, 0.0F, 0.0F).turn("thighR", -9.0F * pull, 0.0F, 0.0F);
          }
+         case Floor13Mobs.Hewer.HURL -> {
+            // one claw into the ground, a wrench, and a lump comes up on it; then high, and over the shoulder
+            float lift = hold(t, 0.0F, 6.0F, 7.0F, 10.0F), dig = hold(t, 7.0F, 10.0F, 13.0F, 19.0F), pry = hold(t, 11.0F, 13.0F, 14.0F, 18.0F) * sin(t * 2.0F), high = hold(t, 14.0F, 21.0F, 24.0F, 27.5F), cast = hold(t, 24.5F, 27.5F, 31.0F, 42.0F);
+            rear(p, 0.5F * lift + 1.05F * high + 0.15F * cast);
+            p.turn("arm" + mine, -74.0F * lift + 6.0F * dig - 132.0F * high - 34.0F * cast, 0.0F, side * (10.0F * lift + 18.0F * high)).turn("fore" + mine, -26.0F * lift + 16.0F * dig - 44.0F * high + 10.0F * cast + 6.0F * pry, 0.0F, 0.0F);
+            p.turn("arm" + other, -16.0F * high + 12.0F * cast, 0.0F, -side * (12.0F * dig + 16.0F * high)).turn("fore" + other, -20.0F * high, 0.0F, 0.0F);
+            p.turn("chest", 13.0F * dig + 16.0F * cast - 6.0F * high, side * (-8.0F * dig + 20.0F * high - 26.0F * cast), side * 4.0F * pry).turn("neck", 12.0F * dig + 8.0F * cast, 0.0F, 0.0F).turn("head", -7.0F * pry, 0.0F, side * -6.0F * high);
+            p.move("body", 0.0F, -0.24F * dig, 0.16F * dig - 0.30F * high + 0.45F * cast).turn("jaw", 12.0F * cast, 0.0F, 0.0F).turn("tail0", 0.0F, side * (-14.0F * high + 18.0F * cast), 0.0F);
+         }
+         case Floor13Mobs.Hewer.DIG -> {
+            if (t >= 22.0F) {
+               under(p);
+               return;
+            }
+            // up, and down head first; the claws go like two picks, and the ground closes over it
+            float up = hold(t, 0.0F, 5.0F, 6.0F, 9.0F), in = ramp(t, 6.0F, 11.0F), down = ramp(t, 8.0F, 21.0F), q = t * 1.5F;
+            rear(p, 0.8F * up);
+            p.turn("body", 46.0F * in, 5.0F * sin(q) * in, 0.0F).move("root", 0.0F, -3.7F * down * down, 0.5F * in);
+            p.turn("armL", -96.0F * up + (-46.0F + 40.0F * sin(q)) * in, 0.0F, 16.0F * in).turn("foreL", -24.0F * up - 18.0F * sin(q) * in, 0.0F, 0.0F).turn("armR", -96.0F * up + (-46.0F - 40.0F * sin(q)) * in, 0.0F, -16.0F * in).turn("foreR", -24.0F * up + 18.0F * sin(q) * in, 0.0F, 0.0F);
+            p.turn("neck", 10.0F * in, 0.0F, 0.0F).turn("head", 12.0F * in, 0.0F, 6.0F * sin(q) * in).turn("thighL", 22.0F * in + 14.0F * sin(q) * in, 0.0F, 0.0F).turn("thighR", 22.0F * in - 14.0F * sin(q) * in, 0.0F, 0.0F);
+            p.turn("tail0", -20.0F * in, 10.0F * sin(q) * in, 0.0F).turn("tail1", -10.0F * in, 14.0F * sin(q - 0.8F) * in, 0.0F);
+         }
+         case Floor13Mobs.Hewer.RISE -> {
+            if (t < 13.0F) {
+               under(p);
+               return;
+            }
+            // plate first, straight up, both claws thrown wide, and down on all four
+            float out = ramp(t, 13.0F, 17.0F), high = hold(t, 13.0F, 15.0F, 18.0F, 24.0F), land = hold(t, 20.0F, 23.0F, 24.0F, 28.0F);
+            rear(p, 1.25F * high);
+            p.move("root", 0.0F, -3.4F * (1.0F - out) + 0.35F * high, 0.0F).turn("neck", -20.0F * high + 10.0F * land, 0.0F, 0.0F).turn("jaw", 24.0F * high, 0.0F, 0.0F).move("body", 0.0F, -0.2F * land, 0.0F);
+            p.turn("armL", -84.0F * high + 8.0F * land, 0.0F, 40.0F * high).turn("armR", -84.0F * high + 8.0F * land, 0.0F, -40.0F * high).turn("foreL", -22.0F * high - 10.0F * land, 0.0F, 0.0F).turn("foreR", -22.0F * high - 10.0F * land, 0.0F, 0.0F);
+            p.turn("head", 6.0F * land, 0.0F, 9.0F * sin(t * 1.4F) * land);
+         }
          case Floor13Mobs.Hewer.THROAT -> {
             // the plate is thrown up and the throat is bare
             float up = hold(t, 0.0F, 4.0F, 33.0F, 40.0F), sway = sin(t * 0.4F) * up;
@@ -502,6 +583,11 @@ final class Floor13Art extends FloorArt {
          default -> {
          }
       }
+   }
+
+   /** Beneath the ground: nothing of it is seen. */
+   private static void under(DeepArt.Pose p) {
+      p.move("root", 0.0F, -5.0F, 0.0F).size("root", 0.01F, 0.01F, 0.01F);
    }
 
    /** Up on the hind legs: 1 is as high as it goes. */
@@ -532,7 +618,7 @@ final class Floor13Art extends FloorArt {
          case Floor13Mobs.Hauler.SWEEP -> {
             // it looks over the shoulder the sled will come by, sets its feet, and throws its hips
             float look = hold(t, 0.0F, 10.0F, 25.0F, 30.0F), pull = hold(t, 14.0F, 26.0F, 27.0F, 30.0F), hurl = hold(t, 26.0F, 32.0F, 37.0F, 48.0F);
-            p.turn("neck", -4.0F * look, side * -38.0F * look + side * 26.0F * hurl, 0.0F).turn("head", 0.0F, side * -30.0F * look + side * 12.0F * hurl, 0.0F);
+            p.turn("neck", -4.0F * look, side * 38.0F * look - side * 26.0F * hurl, 0.0F).turn("head", 0.0F, side * 30.0F * look - side * 12.0F * hurl, 0.0F);
             p.move("body", side * -0.12F * pull + side * 0.24F * hurl, -0.24F * look, 0.12F * pull).turn("body", 0.0F, side * 13.0F * pull - side * 22.0F * hurl, side * -5.0F * pull + side * 9.0F * hurl).turn("chest", 0.0F, side * -6.0F * pull + side * 11.0F * hurl, 0.0F);
             legs(p, 9.0F * look, -12.0F * look, -9.0F * look, 13.0F * look, 9.0F * look);
             p.turn("tail0", 0.0F, side * 30.0F * hurl, 0.0F);
@@ -550,6 +636,23 @@ final class Floor13Art extends FloorArt {
             p.turn("body", -27.0F * up + 3.0F * down, 0.0F, 0.0F).move("body", 0.0F, 0.42F * up - 0.62F * down, -0.2F * up).turn("neck", 11.0F * up + 14.0F * down, 0.0F, 0.0F).turn("jaw", 14.0F * up, 0.0F, 0.0F);
             legs(p, -40.0F * up + 34.0F * down, 46.0F * up - 74.0F * down, 24.0F * up - 32.0F * down, 6.0F * up + 58.0F * down, 6.0F * up + 9.0F * down);
          }
+         case Floor13Mobs.Hauler.CAST -> {
+            // it leans back until the traces hang, and throws its whole weight into the yoke: the sled bucks behind it
+            float back = hold(t, 2.0F, 20.0F, 26.0F, 29.0F), jerk = hold(t, 27.0F, 30.0F, 33.0F, 45.0F), w = sin(t * 0.9F) * hold(t, 14.0F, 18.0F, 24.0F, 28.0F);
+            p.move("body", 0.0F, -0.30F * back - 0.16F * jerk, -0.55F * back + 0.62F * jerk).turn("body", -7.0F * back + 11.0F * jerk, 0.0F, 1.6F * w).turn("chest", -4.0F * back + 6.0F * jerk, 0.0F, 0.0F);
+            p.turn("neck", -15.0F * back + 25.0F * jerk, 0.0F, 0.0F).turn("head", -8.0F * back + 12.0F * jerk, 0.0F, 0.0F).turn("jaw", 16.0F * jerk, 0.0F, 0.0F);
+            legs(p, -22.0F * back + 26.0F * jerk, 10.0F * back - 24.0F * jerk, -20.0F * back + 24.0F * jerk, 30.0F * back - 8.0F * jerk, 7.0F * back);
+            p.turn("tail0", -9.0F * back + 15.0F * jerk, 0.0F, 0.0F);
+         }
+         case Floor13Mobs.Hauler.WHEEL -> {
+            // round on its forefeet, leaning into the turn; then it crouches behind what it pulls and looks back over it
+            float set = hold(t, 0.0F, 9.0F, 13.0F, 17.0F), round = hold(t, 12.0F, 17.0F, 29.0F, 35.0F), low = hold(t, 30.0F, 38.0F, 64.0F, 72.0F), beat = sin(t * 1.0F) * round, peek = sin(t * 0.11F);
+            p.move("body", side * 0.16F * round, -0.20F * set - 0.10F * round - 0.42F * low, 0.0F).turn("body", 3.0F * beat, side * -9.0F * round, side * 8.0F * round).turn("chest", 0.0F, side * -8.0F * round, 0.0F);
+            p.turn("neck", 6.0F * low, side * 34.0F * set - side * 24.0F * round + side * 44.0F * low, 0.0F).turn("head", -6.0F * low, side * 26.0F * set - side * 10.0F * round + side * (34.0F + 6.0F * peek) * low, 0.0F);
+            legs(p, 24.0F * low, -46.0F * low, -22.0F * low, 42.0F * low, 8.0F * set + 8.0F * low);
+            p.turn("armL", -16.0F * beat, 0.0F, 9.0F * round).turn("armR", 16.0F * beat, 0.0F, -9.0F * round).turn("foreL", 14.0F * Math.max(0.0F, beat), 0.0F, 0.0F).turn("foreR", 14.0F * Math.max(0.0F, -beat), 0.0F, 0.0F);
+            p.turn("thighL", 18.0F * beat, 0.0F, 0.0F).turn("thighR", -18.0F * beat, 0.0F, 0.0F);
+         }
          case Floor13Mobs.Hauler.JOLT -> {
             float r = hold(t, 0.0F, 4.0F, 28.0F, 40.0F);
             p.turn("body", 5.0F * r, 0.0F, side * 10.0F * r + 2.0F * sin(t * 0.5F) * r).move("body", side * -0.18F * r, -0.4F * r, 0.15F * r).turn("neck", 13.0F * r, 14.0F * sin(t * 0.3F) * r, 0.0F).turn("head", 9.0F * r, 0.0F, 9.0F * r).turn("jaw", 13.0F * r, 0.0F, 0.0F);
@@ -560,7 +663,7 @@ final class Floor13Art extends FloorArt {
       }
    }
 
-   private static void glut(DeepArt.Pose p, float age, int act, float t, float dying) {
+   private static void glut(DeepArt.Pose p, float age, int act, float t, float dying, int side) {
       // light that runs through it: bone by bone from the rump (0) to the throat (7)
       float[] shine = new float[8];
       float beat = age * 0.05F % 14.0F;
@@ -621,6 +724,60 @@ final class Floor13Art extends FloorArt {
             p.turn("body", -30.0F * up, 0.0F, 0.0F).move("body", 0.0F, 0.55F * up - 0.72F * flat, -0.3F * up).turn("neck", 14.0F * up + 12.0F * flat, 0.0F, 0.0F).turn("head", 11.0F * up + 6.0F * flat, 0.0F, 0.0F);
             p.size("body", 1.0F + 0.10F * flat, 1.0F - 0.13F * flat, 1.0F + 0.04F * flat);
             legs(p, -44.0F * up - 26.0F * flat, 32.0F * up + 9.0F * flat, 26.0F * up + 18.0F * flat, 4.0F * up, 8.0F * up + 34.0F * flat);
+         }
+         case Floor13Mobs.Glut.GULP -> {
+            // the mouth opens far too wide, the neck draws in, and all of it goes forward at once; its light goes out meanwhile
+            float open = hold(t, 0.0F, 13.0F, 19.0F, 21.0F), snap = hold(t, 17.5F, 20.0F, 22.0F, 35.0F), shake = sin(t * 2.2F) * open;
+            java.util.Arrays.fill(shine, 0.0F);
+            shine[7] = 0.9F * open;
+            p.turn("neck", -20.0F * open + 13.0F * snap, 0.0F, 1.5F * shake).turn("head", -26.0F * open + 6.0F * snap, 0.0F, 0.0F).turn("jaw", 58.0F * open + 6.0F * snap, 0.0F, 0.0F);
+            p.move("neck", 0.0F, 0.0F, -0.32F * open + 0.45F * snap).move("head", 0.0F, 0.0F, -0.30F * open + 0.75F * snap).size("head", 1.0F + 0.35F * open, 1.0F + 0.35F * open, 1.0F);
+            p.move("body", 0.0F, -0.12F * open, -0.35F * open + 0.75F * snap).turn("chest", -7.0F * open + 8.0F * snap, 0.0F, 0.0F).size("body", 1.0F - 0.05F * open, 1.0F - 0.05F * open, 1.0F);
+            legs(p, -14.0F * open + 20.0F * snap, 6.0F * open, 12.0F * open - 22.0F * snap, 0.0F, 8.0F * open);
+         }
+         case Floor13Mobs.Glut.FULL -> {
+            // a swelling goes down the neck; then the belly is full and kicks, and at the end it all comes up again
+            float down = hold(t, 0.0F, 3.0F, 6.0F, 11.0F), full = ramp(t, 5.0F, 12.0F), up = ramp(t, 32.0F, 43.0F), kick = sin(t * 1.3F) * full, q = Math.abs(sin(t * 0.55F));
+            for (int i = 0; i < 8; i++) {
+               float at = t < 12.0F ? 7.0F - t * 0.4F : t < 32.0F ? 2.6F : 2.6F + (t - 32.0F) * 0.42F;
+               shine[i] = Math.max(0.0F, 1.25F - Math.abs(at - i) * 0.6F) * (0.65F + 0.35F * q);
+            }
+            p.size("neck", 1.0F + 0.32F * down + 0.28F * up, 1.0F + 0.32F * down + 0.28F * up, 1.0F).size("body", 1.0F + 0.13F * full + 0.03F * kick, 1.0F + 0.09F * full - 0.03F * kick, 1.0F + 0.04F * full);
+            p.turn("neck", -22.0F * down - 26.0F * up, 5.0F * kick, 0.0F).turn("head", -12.0F * down - 14.0F * up, 0.0F, 4.0F * kick).turn("jaw", 6.0F * full + 14.0F * up, 0.0F, 0.0F);
+            p.turn("body", -5.0F * up, 0.0F, 3.0F * kick).move("body", 0.05F * kick, -0.10F * full + 0.08F * q * full, -0.35F * up);
+            legs(p, 10.0F * full, -12.0F * full, -10.0F * full, 14.0F * full, 14.0F * full);
+            p.turn("tail0", 0.0F, 14.0F * kick, 0.0F);
+         }
+         case Floor13Mobs.Glut.SPIT -> {
+            float out = 1.0F - ramp(t, 6.0F, 22.0F), go = ramp(t, 0.0F, 2.0F) * out;
+            shine[7] = out;
+            shine[6] = 0.6F * out;
+            p.turn("neck", 20.0F * go, 0.0F, 0.0F).turn("head", -12.0F * go, 0.0F, 0.0F).turn("jaw", 52.0F * go, 0.0F, 0.0F).move("neck", 0.0F, 0.0F, 0.3F * go).move("head", 0.0F, 0.0F, 0.35F * go).move("body", 0.0F, -0.1F * go, 0.5F * go);
+            p.size("neck", 1.0F + 0.2F * go, 1.0F + 0.2F * go, 1.0F).size("body", 1.0F - 0.08F * go, 1.0F - 0.05F * go, 1.0F).size("drip", 1.0F + 2.0F * out, 1.0F + 2.6F * out, 1.0F + 2.0F * out);
+            legs(p, 16.0F * go, 0.0F, -18.0F * go, 0.0F, 6.0F * go);
+         }
+         case Floor13Mobs.Glut.CHOKE -> {
+            // it hangs its head and coughs, and its light stutters
+            float low = hold(t, 0.0F, 5.0F, 34.0F, 44.0F), cough = low * Math.max(0.0F, sin(t * 0.7F)), w = sin(t * 2.6F) * low;
+            for (int i = 0; i < 8; i++) {
+               shine[i] = i > 4 ? cough : 0.0F;
+            }
+            p.turn("neck", 22.0F * low - 20.0F * cough, 4.0F * w, 0.0F).turn("head", 16.0F * low - 22.0F * cough, 0.0F, 5.0F * w).turn("jaw", 20.0F * low + 26.0F * cough, 0.0F, 0.0F);
+            p.move("body", 0.0F, -0.34F * low + 0.12F * cough, -0.2F * low - 0.15F * cough).turn("body", 4.0F * low - 5.0F * cough, 0.0F, 1.5F * w).turn("chest", 5.0F * low - 9.0F * cough, 0.0F, 0.0F);
+            legs(p, 26.0F * low, -34.0F * low, -18.0F * low, 30.0F * low, 14.0F * low);
+            p.size("drip", 1.0F + low, 1.0F + 1.8F * low, 1.0F + low);
+         }
+         case Floor13Mobs.Glut.ROLL -> {
+            // it draws in its feet and rocks away, goes over and over like a cask, comes up on its side and drops on its belly
+            float tuck = hold(t, 8.0F, 20.0F, 44.0F, 54.0F), rock = hold(t, 12.0F, 21.0F, 24.0F, 28.0F), over = ramp(t, 26.0F, 45.0F), tip = hold(t, 45.0F, 51.0F, 55.0F, 60.0F), flat = hold(t, 57.0F, 60.0F, 78.0F, 88.0F);
+            float round = -360.0F * over * side, hump = t > 26.0F && t < 45.0F ? (1.0F - Mth.cos(over * Mth.TWO_PI)) * 0.5F : 0.0F;
+            for (int i = 0; i < 8; i++) {
+               shine[i] = t < 60.0F ? 0.75F * tuck * Math.abs(sin(t * 0.3F + i * 0.8F)) : 0.0F;
+            }
+            p.turn("body", 0.0F, 0.0F, round + side * 17.0F * rock - side * 34.0F * tip).move("body", 0.0F, -0.5F * tuck + 0.75F * hump + 0.40F * tip - 0.66F * flat, 0.0F);
+            p.turn("neck", 16.0F * tuck + 10.0F * flat, 0.0F, 0.0F).turn("head", 18.0F * tuck + 5.0F * flat, 0.0F, 0.0F).move("head", 0.0F, 0.0F, -0.35F * tuck).turn("tail0", 12.0F * tuck, 24.0F * tuck, 0.0F).turn("tail1", 0.0F, 34.0F * tuck, 0.0F).turn("tail2", 0.0F, 30.0F * tuck, 0.0F);
+            p.size("body", 1.0F + 0.10F * flat, 1.0F - 0.13F * flat, 1.0F + 0.03F * flat);
+            legs(p, 48.0F * tuck - 22.0F * flat, -70.0F * tuck + 8.0F * flat, -44.0F * tuck + 16.0F * flat, 72.0F * tuck, -8.0F * tuck + 32.0F * flat);
          }
          case Floor13Mobs.Glut.SEAM -> {
             float r = 1.0F - ramp(t, 6.0F, 24.0F), w = sin(t * 1.1F) * r;
