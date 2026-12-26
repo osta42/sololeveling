@@ -282,9 +282,9 @@ final class GateE2Fight {
          }
       }
       if (t == 60) {
-         s.prop("coat", 0, 6.35, GateE2Place.CZ - 7.1, 0, 0);
+         s.prop("coat", 0, GateE2Place.HANG, GateE2Place.CZ - 8 + GateE2Place.BEFORE, 0, 0);
          if (this.found) {
-            s.prop("doll", 3, 7.2, GateE2Place.CZ - 7.2, 0, 2);
+            s.prop("doll", 1.5, GateE2Place.HANG + 1.6, GateE2Place.CZ - 7, 0, 2);
          }
          s.sound(SoundEvents.ARMOR_EQUIP_LEATHER.value(), 0, 7, GateE2Place.CZ - 7, 2.0F, 0.6F);
       }

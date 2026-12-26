@@ -26,6 +26,8 @@ final class GateE2Place {
    static final int ROOM = 33, NORTH = -39, SOUTH = 34;
    /** Half the width of a lane. */
    static final double LANE = 1.9;
+   /** How high Old Straw's foot hangs on the great post, and how far before its middle. */
+   static final double HANG = 9.2, BEFORE = 0.9;
    /** The mill on its knoll: its middle, and how high its ground is. */
    static final int MX = -15, MZ = -33, MY = 4, SAILS = 13;
 
@@ -63,7 +65,7 @@ final class GateE2Place {
          this.lanes = new double[][][] {{{0, 27}, {0, 19}, {-10, 14}, {-10, 6}, {0, 2.5}, {0, -3}}, {{0, 19}, {13, 16}, {16, 6}, {8, 2.5}, {0, 2.5}}, {{-10, 14}, {-20, 12}, {-20, -6}, {-19, -16}}, {{16, 6}, {20.5, -4}, {19, -17}}};
          this.glades = new double[][] {{-10, 10, 4.6}, {14.5, 11, 4.4}, {-19, -17, 3.6}, {19, -18, 3.6}};
          this.doll = new double[] {19.5, 21.5};
-         this.lamps = new double[][] {{-3, 21.5}, {-7, 5}, {3.6, 0.6}, {17.2, 14.6}, {-22.6, 9.4}, {23, -4}};
+         this.lamps = new double[][] {{-5, 19.6}, {-7, 5}, {3.6, 0.6}, {17.2, 14.6}, {-22.6, 9.4}, {23, -4}};
          this.decoys.add(new Decoy(-4.6, 11.6, 150));
          this.decoys.add(new Decoy(6.5, 21, 200));
          this.decoys.add(new Decoy(-20, -19.4, 0));
@@ -78,7 +80,7 @@ final class GateE2Place {
          this.lanes = new double[][][] {{{0, 27}, {0, 20}}, round, {{0, 3}, {0, -3}}, {{-9.5, 11.5}, {-20, 15}, {-20.5, -2}, {-18, -17}}, {{9.5, 11.5}, {20.5, 9}, {20, -8}, {18, -17}}};
          this.glades = new double[][] {{-20, 14, 4.2}, {20, 8, 4.2}, {-18.5, -18, 3.4}, {18.5, -18, 3.4}, {0, 11.5, 3.4}};
          this.doll = new double[] {-19.5, 23};
-         this.lamps = new double[][] {{3, 21.8}, {-3.4, 0.8}, {-12.6, 14.6}, {12.6, 8.4}, {-23.2, -2}, {23, -6}};
+         this.lamps = new double[][] {{5, 21}, {-3.4, 0.8}, {-12.6, 14.6}, {12.6, 8.4}, {-23.2, -2}, {23, -6}};
          this.decoys.add(new Decoy(4.2, 17, 190));
          this.decoys.add(new Decoy(-15.6, 9.6, 60));
          this.decoys.add(new Decoy(16, 14.8, 200));
@@ -267,14 +269,16 @@ final class GateE2Place {
          }
          // the track the ox went round and round on
          if (r > 5.4 && r < 7.2) {
-            return p < 0.4 ? Blocks.PACKED_MUD : p < 0.7 ? Blocks.DIRT_PATH : Blocks.SMOOTH_SANDSTONE;
+            return p < 0.55 ? Blocks.PACKED_MUD : p < 0.85 ? Blocks.COARSE_DIRT : Blocks.ROOTED_DIRT;
          }
-         return ((int)Math.floor((turn + Math.PI) / (Math.PI / 8)) + (r > 7.2 ? 1 : 0) & 1) == 0 ? p < 0.2 ? Blocks.CUT_SANDSTONE : Blocks.SMOOTH_SANDSTONE : p < 0.25 ? Blocks.PACKED_MUD : Blocks.MUD_BRICKS;
+         // twelve spokes of pale stone in beaten clay
+         double off = Math.abs(((turn + Math.PI) / (Math.PI / 6) + 0.5) % 1 - 0.5) * (Math.PI / 6) * r;
+         return off < 0.55 ? p < 0.3 ? Blocks.CUT_SANDSTONE : Blocks.SANDSTONE : p < 0.18 ? Blocks.PACKED_MUD : p < 0.24 ? Blocks.BROWN_TERRACOTTA : Blocks.MUD_BRICKS;
       }
       double lane = this.lane(x, z);
       if (lane < 0.2) {
          // two ruts and trodden straw: a lane is paler than anything beside it
-         return lane > -1.5 && lane < -0.8 && p < 0.8 ? Blocks.PACKED_MUD : p < 0.62 ? Blocks.DIRT_PATH : p < 0.8 ? Blocks.COARSE_DIRT : Blocks.PACKED_MUD;
+         return lane > -1.4 && lane < -0.7 && p < 0.7 ? Blocks.COARSE_DIRT : p < 0.7 ? Blocks.PACKED_MUD : p < 0.9 ? Blocks.ROOTED_DIRT : Blocks.COARSE_DIRT;
       }
       return ((x + 100) % 3 == 0) ? Blocks.COARSE_DIRT : p < 0.75 ? Blocks.DIRT : Blocks.ROOTED_DIRT;
    }
@@ -326,15 +330,9 @@ final class GateE2Place {
             this.c.set(x, 0, CZ - 8 + z, x == 0 && z == 0 ? Blocks.STONE_BRICKS.defaultBlockState() : slab(Blocks.STONE_BRICK_SLAB));
          }
       }
-      this.c.fill(0, 1, CZ - 8, 0, 11, CZ - 8, Blocks.STRIPPED_SPRUCE_LOG);
-      for (int x = -4; x <= 4; x++) {
-         if (x != 0) {
-            this.c.set(x, 9, CZ - 8, Blocks.STRIPPED_SPRUCE_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.X));
-         }
-      }
-      for (int side = -1; side <= 1; side += 2) {
-         this.c.set(side * 3, 8, CZ - 8, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
-      }
+      // no arms of its own: his are wide enough to be seen from the way in
+      this.c.fill(0, 1, CZ - 8, 0, 13, CZ - 8, Blocks.STRIPPED_SPRUCE_LOG);
+      this.c.set(0, 14, CZ - 8, Blocks.SPRUCE_FENCE);
       // sheaves by the wall: nine, and room for a thousand
       double[][] hay = {{-8.4, 4}, {-9.2, 0}, {8.6, 3}, {9.2, -1}};
       for (double[] h : hay) {

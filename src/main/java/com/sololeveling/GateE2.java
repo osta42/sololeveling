@@ -121,6 +121,9 @@ public final class GateE2 extends GatePlan {
    /** For the art: how many straw figures an arrangement has, and the middle of the threshing floor. */
    public static final int FIGURES = 5, FLOOR_Z = GateE2Place.CZ;
 
+   /** For the art: how high he hangs before he lets go. */
+   public static final float HANG = (float)GateE2Place.HANG;
+
    // ---------------------------------------------------------------- its shapes
 
    @Override
@@ -140,7 +143,7 @@ public final class GateE2 extends GatePlan {
 
    @Override
    public List<View> views() {
-      return List.of(new View("way", 0, 0.5, 25, 180, -12), new View("lane", 0, 0.5, 18, 200, -8), new View("wheat", -8, 0.5, 20, 120, -6), new View("glade", -10, 0.5, 14, 175, -8), new View("gap", 0, 0.5, 5, 180, -12),
+      return List.of(new View("way", 0, 0.5, 25, 180, -12), new View("lane", -5, 0.5, 17.3, 140, -8), new View("wheat", -8, 0.5, 20, 120, -6), new View("glade", -10, 0.5, 14, 175, -8), new View("gap", 0, 0.5, 5, 180, -12),
          new View("floor", 0, 0.5, -4, 180, -16), new View("back", 0, 0.5, -20, 0, -6), new View("side", 9, 0.5, -13, 80, -10), new View("above", 0, 26, 36, 180, 34),
          new View("mawkin", 0, 0.5, -8, 180, -2, 12, "mawkin", GateE2Folk.Mawkin.RAKE), new View("stook", 0, 0.5, -8, 180, 0, 12, "stook", GateE2Folk.Stook.CHAFF),
          new View("reap", 0, 0.5, -6, 180, -8, 18, "straw", GateE2Straw.REAP), new View("row", 0, 0.5, -6, 180, -8, 17, "straw", GateE2Straw.ROW), new View("stand", 0, 0.5, -6, 180, -8, 34, "straw", GateE2Straw.STAND));
@@ -181,7 +184,7 @@ public final class GateE2 extends GatePlan {
       GateE2Place place = f.place;
       f.hall = stage.prop("hall", 0, 0, 0, 0, stage.arrangement);
       f.shut();
-      f.hung = stage.prop("straw", 0, 6.35, GateE2Place.CZ - 7.1, 0, 1);
+      f.hung = stage.prop("straw", 0, GateE2Place.HANG, GateE2Place.CZ - 8 + GateE2Place.BEFORE, 0, 1);
       f.doll = stage.prop("doll", place.doll[0], 0, place.doll[1], 180, 0, 0.9F, 1.2F, f::find);
       List<double[]> used = new ArrayList<>();
       this.put(stage, place, used, MAWKIN.get(), GateE2Place.MAWKINS[stage.arrangement], stage.count(5), 0.5);
