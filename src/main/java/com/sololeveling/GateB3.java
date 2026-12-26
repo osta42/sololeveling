@@ -168,7 +168,7 @@ public final class GateB3 extends GatePlan {
          new View("snap", 0, 0, -12, 180, 14, 13, "slip", GateB3Folk.Slip.SNAP), new View("rise", 0, 0, -12, 180, 14, 20, "slip", GateB3Folk.Slip.RISE), new View("cast", 0, 0, -10, 180, 4, 21, "fisher", GateB3Folk.Fisher.CAST), new View("pole", 0, 0, -12, 180, 4, 14, "fisher", GateB3Folk.Fisher.POLE),
          new View("dart", 0, 0, -12, 180, 4, 13, "darter", GateB3Folk.Darter.DART), new View("reap", 0, 0, -11, 180, 0, 16, "double", GateB3Folk.Two.REAP), new View("over", 0, 0, -9, 180, 0, 22, "double", GateB3Folk.Two.OVER),
          new View("stitch", 0, 0, -8, 180, -4, 14, "heron", GateB3Heron.STITCH), new View("fan", 0, 0, -8, 180, -4, 21, "heron", GateB3Heron.FAN), new View("stoop", 0, 0, -6, 180, -6, 36, "heron", GateB3Heron.STOOP), new View("changes", 0, 0, -8, 180, -4, 10, "heron", GateB3Heron.CHANGE),
-         new View("pierced", 0, 0, -8, 180, -4, 24, "heron", GateB3Heron.DOWN), new View("walks", 0, 0, -12, 180, 26, 24, "below", GateB3Below.WALKS), new View("spear", 0, 0, -12, 180, 26, 24, "below", GateB3Below.SPEAR));
+         new View("pierced", 0, 0, -8, 180, -4, 24, "heron", GateB3Heron.DOWN));
    }
 
    // ---------------------------------------------------------------- creatures

@@ -439,7 +439,7 @@ final class GateB3Art extends FloorArt {
          case FloorMob.WAKE -> head = 16 * (1 - ramp(t, 4, 14));
          case GateB3Folk.Fisher.CAST -> {
             float back = hold(t, 0, 12, 17, 20), on = hold(t, 17, 20, 38, 50);
-            turn = -34 * back + 14 * on;
+            turn = -34 * back + 8 * on;
             armR = -26 - 92 * back - 34 * on;
             rod = -58 - 78 * back + 46 * on;
             bow = 2 - 10 * back + 12 * on;
@@ -474,7 +474,7 @@ final class GateB3Art extends FloorArt {
       p.turn("legR", swing, 0, 0).turn("legL", -swing, 0, 0);
       if (line > 0.02F) {
          // from the tip of the rod down to a hunter's chest, ten blocks from the feet
-         p.hide("hang").turn("cast", 7.5F * line, 0, 0).size("cast", 1, 1, 0.7F * line).move("barb", 0, -0.92F * line * line, 6.95F * line);
+         p.hide("hang").turn("cast", 7.5F * line, 0, 0).size("cast", 1, 1, 0.75F * line).move("barb", 0, -0.98F * line, 7.43F * line);
       } else {
          p.hide("cast").hide("barb");
       }
