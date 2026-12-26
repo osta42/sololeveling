@@ -63,7 +63,7 @@ final class GateE1Art extends FloorArt {
          float t = rower.acting(partial);
          if (rower.act() == GateE1Rower.RAM && t >= 5 && t < GateE1Rower.WARNS + 1 && rower.isAlive()) {
             double long_ = GateE1Light.lane(rower.getX() - lamp.getX(), rower.getZ() - lamp.getZ(), rower.getYRot());
-            this.glow.lane(rower.getX(), lamp.getY() - 10.0, rower.getZ(), rower.getYRot(), 2.0, long_ + 2.2, GateE1Light.LANE, t / GateE1Rower.WARNS);
+            this.glow.lane(rower.getX(), lamp.getY() - 10.0, rower.getZ(), rower.getYRot(), 2.0, long_ + 2.6, GateE1Light.LANE, t / GateE1Rower.WARNS);
          }
       }
    }
@@ -276,7 +276,7 @@ final class GateE1Art extends FloorArt {
             if (told && state == 1) {
                this.glow.circle(prop.getX(), prop.getY(), prop.getZ(), GateE1Light.BELL, since / GateE1Wick.BELL);
             } else if (told) {
-               this.glow.sector(prop.getX(), prop.getY() + 1.6, prop.getZ(), -prop.getYRot(), GateE1Light.GLASS, 27.0, 0.6F * Math.min(1.0F, since / GateE1Wick.HOOKS));
+               this.glow.sector(prop.getX(), prop.getY() - 1.0, prop.getY() + 5.5, prop.getZ(), -prop.getYRot(), GateE1Light.GLASS, 27.0, 0.6F * Math.min(1.0F, since / GateE1Wick.HOOKS));
             }
          }
          case "night" -> {

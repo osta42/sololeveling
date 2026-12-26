@@ -84,12 +84,17 @@ final class GateE1Glow {
    }
 
    void sector(double x, double y, double z, double angle, double half, double reach, float grown) {
+      this.sector(x, y - 1.3, y + 1.6, z, angle, half, reach, grown);
+   }
+
+   /** Between these two heights: the Burning Glass is told on the deck and on the gallery at once. */
+   void sector(double x, double low, double high, double z, double angle, double half, double reach, float grown) {
       List<double[]> lines = new ArrayList<>();
       double a = Math.toRadians(angle - half), b = Math.toRadians(angle + half);
       lines.add(through(x, z, Math.cos(a), -Math.sin(a)));
       lines.add(through(x, z, -Math.cos(b), Math.sin(b)));
       round(lines, x, z, reach, angle, half);
-      this.warnings.add(new Warning(new Area(lines, y - 1.3, y + 1.6, x - reach, z - reach, x + reach, z + reach), grown));
+      this.warnings.add(new Warning(new Area(lines, low, high, x - reach, z - reach, x + reach, z + reach), grown));
    }
 
    void circle(double x, double y, double z, double r, float grown) {

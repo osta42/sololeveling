@@ -11,7 +11,7 @@ public final class GateE1Light {
    /** Turning; growing thin before the Burning Glass; burning; running free and stopping at the end; going out; dark. */
    public static final int TURN = 0, WARN = 1, BURN = 2, LAST = 3, GOING = 4, OUT = 5;
    /** Ticks: how long it takes to grow thin, to stop, to go out. */
-   public static final int THIN = 20, STOPS = 50, GOES = 40;
+   public static final int THIN = 20, STOPS = 62, GOES = 28;
    /** The gallery's rail, the deck's edge, and between what the gallery can be crossed. */
    public static final double RAIL = 26.3, DECK = 16.4;
    /** A Rower's lane: how far from the middle it begins, half its width, its greatest length. */

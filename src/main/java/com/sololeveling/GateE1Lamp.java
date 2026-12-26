@@ -174,6 +174,12 @@ final class GateE1Lamp {
       return GateE1Light.mode(this.beam.state()) == GateE1Light.BURN && Math.hypot(x, z) < 27.0 && GateE1Light.lit(this.beam.state(), this.beam.since(0.0F), x, z, 0.3);
    }
 
+   /** The chain is still drawn, whoever holds it. */
+   boolean drawn() {
+      int mode = GateE1Light.mode(this.beam.state());
+      return mode == GateE1Light.WARN || mode == GateE1Light.BURN;
+   }
+
    /** Opens wide on this place and stands still so long; then it turns again. */
    void rest(double x, double z, int ticks) {
       this.beam.state(GateE1Light.pack(Math.toDegrees(Math.atan2(x, z)), 0.0, GateE1Light.HALF, true, GateE1Light.TURN));

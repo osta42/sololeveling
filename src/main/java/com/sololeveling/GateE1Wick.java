@@ -56,6 +56,11 @@ public final class GateE1Wick extends GateLord {
       if (lit != this.flag(LIT)) {
          this.flag(LIT, lit);
       }
+      if (this.act() != GLASS && lamp.drawn() && !this.stage.won) {
+         // something tore him from the chain
+         lamp.rest(this.stage.x(this.getX()), this.stage.z(this.getZ()), 40);
+         this.glassAt = Math.max(this.glassAt, 300);
+      }
       this.glassAt--;
       this.oilAt--;
       if (!this.quick && this.getHealth() < this.getMaxHealth() * 0.5F && this.act() != GLASS) {
