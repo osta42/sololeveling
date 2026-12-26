@@ -667,6 +667,7 @@ public final class SealedGates {
             if (Party.inCrown(member.level(), member.getX(), member.getZ()) != Party.inCrown(finder.level(), finder.getX(), finder.getZ())) {
                continue;
             }
+            track(member);
             run.asked.add(member.getUUID());
          }
       }

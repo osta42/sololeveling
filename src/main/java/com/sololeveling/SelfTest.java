@@ -262,6 +262,7 @@ public final class SelfTest {
       this.floors(level, player, data);
       FloorPlan.aside = false;
       this.party(level, player, data);
+      this.partyJoin(level, player);
       this.families();
       this.camps(level, player);
       this.raids(level, player, data);
@@ -2793,6 +2794,22 @@ int levelWas = data.level;
          this.check("one no: the leader is asked again, and the others see it again", group.check == null && lead.getUUID().equals(Floors.waitsFor(c.getUUID())) && Party.promptOf(lead.getUUID()) != 0);
          Floors.withdraw(lead);
          this.check("the leader goes: the box no longer names them", !lead.getUUID().equals(Floors.waitsFor(b.getUUID())) && !lead.getUUID().equals(Floors.waitsFor(c.getUUID())));
+         boolean member = Party.promptOf(b.getUUID()) != 0;
+         Party.answer(b, Party.promptOf(b.getUUID()), true);
+         this.check("the leader is elsewhere: a member's yes to the next floor asks the leader", member && Party.promptOf(lead.getUUID()) != 0 && group.check == null && Floors.floor(b) == 1);
+         Party.answer(lead, Party.promptOf(lead.getUUID()), false);
+         this.check("the leader refuses: the member is asked again", group.check == null && Floors.floor(b) == 1 && Party.promptOf(b.getUUID()) != 0);
+         all.remove(lead.getUUID());
+         Party.answer(b, Party.promptOf(b.getUUID()), true);
+         this.check("the leader is out of the game: the stand-in's yes is enough", group.check != null && Party.promptOf(c.getUUID()) != 0);
+         Party.answer(c, Party.promptOf(c.getUUID()), false);
+         all.put(lead.getUUID(), lead);
+         Party.answer(b, Party.promptOf(b.getUUID()), true);
+         Party.answer(lead, Party.promptOf(lead.getUUID()), true);
+         this.check("the leader agrees: the rest get the ready check", group.check != null && Party.promptOf(c.getUUID()) != 0 && Party.promptOf(lead.getUUID()) == 0);
+         Party.answer(c, Party.promptOf(c.getUUID()), true);
+         this.check("everyone is ready: the leader is fetched and all go on to floor 2", Floors.floor(lead) == 2 && Floors.floor(b) == 2 && Floors.floor(c) == 2);
+         Floors.withdraw(lead);
          Floors.withdraw(b);
          Floors.withdraw(c);
          this.check("nobody waits after leaving the floor", Floors.waitsFor(b.getUUID()) == null && Floors.waitsFor(c.getUUID()) == null);
@@ -2877,11 +2894,189 @@ int levelWas = data.level;
       }
       this.check("one leaves the game on the way: the others still arrive together on floor 2", Floors.floor(lead) == 2 && Floors.floor(b) == 2 && Floors.floor(c) == 2 && Floors.floor(d) == 0
          && !Ride.travelling(lead));
+      HallProp dial = null;
+      for (HallProp prop : lead.serverLevel().getEntitiesOfClass(HallProp.class, lead.getBoundingBox().inflate(120.0))) {
+         dial = prop.kind() == HallProp.CAR && (dial == null || prop.distanceToSqr(lead) < dial.distanceToSqr(lead)) ? prop : dial;
+      }
+      this.check("the floor has a car with a dial", dial != null);
+      if (dial != null) {
+         for (FakePlayer member : rest) {
+            member.setPos(dial.getX(), dial.getY(), dial.getZ() - 2.4);
+         }
+         Ride.up(b, dial);
+         boolean alone = Ride.travelling(b) && !Ride.travelling(lead) && !Ride.travelling(c);
+         Ride.up(lead, dial);
+         this.check("up again: a member goes alone, the leader takes the others along", alone && Ride.travelling(lead) && Ride.travelling(c));
+      }
       for (FakePlayer member : rest) {
          Floors.withdraw(member);
       }
+      Ride.tick(server);
       for (int i = 0; i < 20 && !Ride.free(); i++) {
          Ride.tick(server);
+      }
+   }
+
+   private static void wait(int ticks) {
+      for (int i = 0; i < ticks; i++) {
+         Party.onTick(null);
+      }
+   }
+
+   /** The leader says who joins the party (owner, 2026-12-26: "Yes, approve joins"). */
+   private void partyJoin(ServerLevel level, FakePlayer player) {
+      Party.reset();
+      java.util.Map<java.util.UUID, net.minecraft.server.level.ServerPlayer> all = new java.util.HashMap<>();
+      var lookupWas = Party.lookup;
+      Party.lookup = all::get;
+      try {
+         FakePlayer a = hunter(level, "JoinAsh", player, all);
+         FakePlayer b = hunter(level, "JoinBryn", player, all);
+         FakePlayer x = hunter(level, "JoinXan", player, all);
+         FakePlayer y = hunter(level, "JoinYlva", player, all);
+         Party.create(a);
+         Party.Group group = Party.of(a);
+         Party.join(b, group);
+         this.check("a request to join asks the leader and lets nobody in yet", Party.request(x, group) == Party.Result.OK && Party.of(x) == null
+            && Party.promptOf(a.getUUID()) != 0 && Party.promptOf(b.getUUID()) == 0 && Party.state(x, true).near().getFirst().open() == 2);
+         this.check("one open request per hunter", Party.request(x, group) == Party.Result.ASKED && group.joins.size() == 1);
+         Party.answer(a, Party.promptOf(a.getUUID()), false);
+         this.check("refused: not in the party, and a moment to wait before asking again", Party.of(x) == null && group.joins.isEmpty() && Party.request(x, group) == Party.Result.REFUSED);
+         wait(Party.JOIN_AGAIN);
+         boolean again = Party.request(x, group) == Party.Result.OK;
+         Party.answer(a, Party.promptOf(a.getUUID()), true);
+         this.check("allowed: the hunter is in the party", again && Party.of(x) == group && group.size() == 3);
+         Party.leave(x);
+         Party.request(x, group);
+         wait(Party.READY_TICKS + 1);
+         this.check("no answer in time is a no", Party.of(x) == null && group.joins.isEmpty() && Party.promptOf(a.getUUID()) == 0);
+         wait(Party.JOIN_AGAIN);
+
+         Party.request(x, group);
+         Party.request(y, group);
+         int first = Party.promptOf(a.getUUID());
+         Party.answer(a, first, true);
+         wait(1);
+         boolean next = Party.of(x) == group && Party.of(y) == null && Party.promptOf(a.getUUID()) != 0;
+         Party.answer(a, Party.promptOf(a.getUUID()), true);
+         this.check("two ask at once: the leader answers one after the other", next && Party.of(y) == group && group.size() == 4);
+         Party.leave(x);
+         Party.leave(y);
+
+         Party.request(x, group);
+         Party.engage(group);
+         Party.answer(a, Party.promptOf(a.getUUID()), true);
+         this.check("the party is fighting when the yes comes: not let in", Party.of(x) == null && group.joins.isEmpty());
+         Party.release(group);
+         Party.request(x, group);
+         java.util.List<FakePlayer> crowd = new java.util.ArrayList<>();
+         while (group.size() < Party.MAX_SIZE) {
+            FakePlayer more = hunter(level, "JoinMore" + crowd.size(), player, all);
+            crowd.add(more);
+            if (Party.join(more, group) != Party.Result.OK) {
+               break;
+            }
+         }
+         Party.answer(a, Party.promptOf(a.getUUID()), true);
+         this.check("the party is full when the yes comes: not let in", group.size() == Party.MAX_SIZE && Party.of(x) == null);
+         crowd.forEach(Party::leave);
+
+         net.minecraft.world.phys.Vec3 home = x.position();
+         Party.request(x, group);
+         x.setPos(home.x + Party.JOIN_RANGE * 1.5, home.y, home.z);
+         Party.answer(a, Party.promptOf(a.getUUID()), true);
+         boolean near = Party.of(x) == group;
+         Party.leave(x);
+         x.setPos(home);
+         Party.request(x, group);
+         x.setPos(home.x + Party.JOIN_RANGE * 3.0, home.y, home.z);
+         Party.answer(a, Party.promptOf(a.getUUID()), true);
+         this.check("a few steps away while waiting is fine, far away is not", near && Party.of(x) == null);
+         x.setPos(home);
+
+         Party.request(x, group);
+         boolean shown = Party.promptOf(a.getUUID()) != 0;
+         Party.readyCheck(a, Party.GENERAL, 0, 0, () -> {
+         });
+         wait(5);
+         this.check("a ready check comes first: the request steps back", shown && group.check != null && Party.promptOf(a.getUUID()) == 0 && group.joins.size() == 1);
+         Party.answer(b, Party.promptOf(b.getUUID()), true);
+         wait(1);
+         int back = Party.promptOf(a.getUUID());
+         boolean sent = Party.approve(b, Party.RAID, 0, "minecraft:x", () -> true, by -> {
+         });
+         int raid = Party.promptOf(a.getUUID());
+         this.check("it comes back afterwards, and gives way to a member's raid request", group.check == null && back != 0 && sent && raid != 0 && raid != back && group.request == raid);
+         Party.answer(a, raid, false);
+         wait(1);
+         Party.answer(a, Party.promptOf(a.getUUID()), true);
+         this.check("and can still be allowed then", Party.of(x) == group);
+         Party.leave(x);
+
+         all.remove(a.getUUID());
+         Party.request(x, group);
+         boolean standIn = Party.promptOf(b.getUUID()) != 0;
+         Party.answer(b, Party.promptOf(b.getUUID()), true);
+         this.check("the leader is out of the game: the stand-in answers", standIn && Party.of(x) == group);
+         Party.leave(x);
+         all.remove(b.getUUID());
+         this.check("nobody of the party is in the game: refused with a reason", Party.request(x, group) == Party.Result.NOBODY && group.joins.isEmpty());
+         all.put(a.getUUID(), a);
+         all.put(b.getUUID(), b);
+         Party.request(y, group);
+         all.remove(y.getUUID());
+         wait(1);
+         this.check("the asker leaves the game: the request is gone", group.joins.isEmpty() && Party.promptOf(a.getUUID()) == 0);
+      } finally {
+         Party.reset();
+         Party.lookup = lookupWas;
+      }
+   }
+
+   /** A camp needs the leader's yes too (owner, 2026-12-26: "leader needs to approve all party activities"). */
+   private void partyCamp(ServerLevel level, FakePlayer player, Camps.Site site, int y) {
+      java.util.Map<java.util.UUID, net.minecraft.server.level.ServerPlayer> all = new java.util.HashMap<>();
+      var lookupWas = Party.lookup;
+      Party.lookup = all::get;
+      try {
+         FakePlayer a = hunter(level, "CampAsh", player, all);
+         FakePlayer b = hunter(level, "CampBryn", player, all);
+         FakePlayer c = hunter(level, "CampCole", player, all);
+         for (FakePlayer hunter : new FakePlayer[] {a, b, c}) {
+            hunter.setPos(site.x() + 3.5, y, site.z() + 3.5);
+         }
+         Party.create(a);
+         Party.Group group = Party.of(a);
+         Party.join(b, group);
+         Party.join(c, group);
+         a.setPos(site.x() + 500.5, y, site.z() + 3.5);
+         Camps.accept(level, b, site);
+         this.check("a member's yes at a camp asks the leader, wherever they are", Party.promptOf(a.getUUID()) != 0 && Party.promptOf(c.getUUID()) == 0 && group.check == null && Camps.FIGHTS.isEmpty());
+         Party.answer(a, Party.promptOf(a.getUUID()), false);
+         this.check("the leader refuses: no camp", group.check == null && group.request == 0 && Camps.FIGHTS.isEmpty());
+         Camps.accept(level, b, site);
+         wait(Party.READY_TICKS + 1);
+         this.check("no answer about a camp is a no", group.check == null && group.request == 0 && Camps.FIGHTS.isEmpty());
+         Camps.accept(level, b, site);
+         Camps.FIGHTS.put(site.index(), new Camps.Fight(site));
+         Party.answer(a, Party.promptOf(a.getUUID()), true);
+         this.check("the camp is being fought over when the yes comes: nothing starts", group.check == null && group.request == 0);
+         Camps.FIGHTS.remove(site.index());
+         Camps.accept(level, b, site);
+         Party.answer(a, Party.promptOf(a.getUUID()), true);
+         this.check("the leader agrees: the others get the ready check", group.check != null && Party.promptOf(c.getUUID()) != 0 && Party.promptOf(a.getUUID()) == 0);
+         Party.answer(c, Party.promptOf(c.getUUID()), false);
+         a.setPos(site.x() + 3.5, y, site.z() + 3.5);
+         Camps.accept(level, a, site);
+         this.check("the leader's own yes goes straight to the ready check", group.check != null && group.request == 0 && Party.promptOf(b.getUUID()) != 0);
+         Party.answer(b, Party.promptOf(b.getUUID()), false);
+         all.remove(a.getUUID());
+         Camps.accept(level, b, site);
+         this.check("the leader is out of the game: the stand-in starts it", group.check != null && group.request == 0 && Party.promptOf(c.getUUID()) != 0);
+         Party.answer(c, Party.promptOf(c.getUUID()), false);
+      } finally {
+         Party.reset();
+         Party.lookup = lookupWas;
       }
    }
 
@@ -3412,6 +3607,7 @@ int levelWas = data.level;
                level.getChunk(cx, cz); // the System asks only once the camp's land is loaded
             }
          }
+         this.partyCamp(level, player, gate, gy + 1);
          player.setPos(8.5, gy + 1, 30.5);
          Camps.tick(level);
          int asked = Party.promptOf(player.getUUID());

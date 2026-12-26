@@ -29,7 +29,11 @@ final class SpireMenuShots {
       "spire.solo_leveling.menu.open", "spire.solo_leveling.menu.choose", "spire.solo_leveling.menu.leader", "spire.solo_leveling.menu.wanted",
       "prompt.solo_leveling.approve", "prompt.solo_leveling.approve.raid", "prompt.solo_leveling.approve.gate", "prompt.solo_leveling.approve.what",
       "prompt.solo_leveling.approve.rank", "prompt.solo_leveling.approve.yes", "prompt.solo_leveling.approve.no", "party.solo_leveling.request.asked",
-      "party.solo_leveling.request.busy", "party.solo_leveling.request.no", "party.solo_leveling.request.gone"};
+      "party.solo_leveling.request.busy", "party.solo_leveling.request.no", "party.solo_leveling.request.gone",
+      "prompt.solo_leveling.approve.camp", "prompt.solo_leveling.approve.floor", "prompt.solo_leveling.approve.join", "prompt.solo_leveling.approve.land",
+      "prompt.solo_leveling.approve.next", "prompt.solo_leveling.approve.hunter", "gui.solo_leveling.party.asked", "party.solo_leveling.result.asked",
+      "party.solo_leveling.result.refused", "party.solo_leveling.result.nobody", "party.solo_leveling.join.asked", "party.solo_leveling.join.no",
+      "party.solo_leveling.join.late", "party.solo_leveling.join.failed"};
    private static final UUID RHEA = UUID.fromString("0b6a3f0e-0000-4000-8000-000000000002");
    private static final UUID TAMSIN = UUID.fromString("0b6a3f0e-0000-4000-8000-000000000003");
    private static final UUID ODO = UUID.fromString("0b6a3f0e-0000-4000-8000-000000000004");
@@ -169,7 +173,17 @@ final class SpireMenuShots {
             PartyClient.onPrompt(new Net.Prompt(9101, Party.PROMPT_APPROVE, Party.RAID, com.sololeveling.Rank.S.ordinal(), 0, 600, "Tamsin_Vale\ncataclysm:burning_arena"));
          }
          case 148 -> shoot(mc, "sl-party-request-scale3.png");
-         case 152 -> {
+         case 150 -> {
+            PartyClient.clear();
+            PartyClient.onPrompt(new Net.Prompt(9102, Party.PROMPT_JOIN, Party.GENERAL, 118, com.sololeveling.Rank.S.ordinal(), 600, "Tamsin_Vale"));
+         }
+         case 168 -> shoot(mc, "sl-party-join-scale3.png");
+         case 170 -> {
+            PartyClient.clear();
+            PartyClient.onPrompt(new Net.Prompt(9103, Party.PROMPT_APPROVE, Party.CAMP, 84, 0, 600, "Tamsin_Vale\nember-frost-edge"));
+         }
+         case 188 -> shoot(mc, "sl-party-camp-scale3.png");
+         case 192 -> {
             PartyClient.clear();
             mc.setScreen(null);
             return true;

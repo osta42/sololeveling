@@ -740,7 +740,7 @@ public final class Floors {
 
    /**
     * Who answers "go on?" for this hunter: whoever leads their party now if they are on the floor, else the first of the party
-    * there; a hunter without a party answers alone.
+    * there, whose yes the leader must approve; a hunter without a party answers alone.
     */
    private static ServerPlayer decider(Instance instance, ServerPlayer player) {
       Party.Group group = Party.of(player);
@@ -771,7 +771,8 @@ public final class Floors {
       int rest = (int)(instance.until - 20L - now), next = floor + 1;
       for (ServerPlayer player : List.copyOf(instance.hunters.values())) {
          Party.Group group = Party.of(player);
-         if (ASKED.containsKey(player.getUUID()) || Ride.travelling(player) || decider(instance, player) != player || group != null && group.check != null) {
+         if (ASKED.containsKey(player.getUUID()) || Ride.travelling(player) || decider(instance, player) != player
+            || group != null && (group.check != null || group.request != 0 && player.getUUID().equals(group.asker))) {
             continue;
          }
          ASKED.put(player.getUUID(), Party.prompt(player, Party.PROMPT_FLOOR, Party.FLOOR, next, 0, rest, Integer.toString(next), (asked, yes) -> answer(asked, floor, yes)));
@@ -1172,10 +1173,17 @@ public final class Floors {
          // the floor stays open while the party answers and the car goes down
          ServerLevel pocket = Pocket.level(player.getServer());
          if (pocket != null) {
-            instance.until = Math.max(instance.until, pocket.getGameTime() + Party.READY_TICKS + 400L);
+            instance.until = Math.max(instance.until, pocket.getGameTime() + 2L * Party.READY_TICKS + 400L);
             publish(instance);
          }
-         if (!Party.readyCheck(player, Party.FLOOR, floor + 1, 0, () -> together(player, floor), again)) {
+         // a leader who is not on this floor says yes first (owner, 2026-12-26)
+         boolean asked = Party.approve(player, Party.FLOOR, floor + 1, "", () -> INSTANCES.get(floor) == instance && instance.state == CLEARED && !instance.closing && floor(player) == floor,
+            by -> {
+               if (!Party.readyCheck(player, by == null ? null : by.getUUID(), Party.FLOOR, floor + 1, 0, () -> together(player, floor), again)) {
+                  player.getServer().execute(again);
+               }
+            }, again);
+         if (!asked) {
             player.getServer().execute(again);
          }
          return;

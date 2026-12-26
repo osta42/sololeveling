@@ -87,7 +87,7 @@ public final class Actions {
          case SPIRE_BUSY -> FloorMenu.busy(player);
          case PARTY_LOOK -> Party.send(player);
          case PARTY_CREATE -> party(player, Party.create(player));
-         case PARTY_JOIN -> party(player, Party.join(player, Party.byId(a)));
+         case PARTY_JOIN -> party(player, Party.request(player, Party.byId(a)));
          case PARTY_LEAVE -> party(player, Party.leave(player));
          case PARTY_KICK -> {
             Party.Group group = Party.of(player);

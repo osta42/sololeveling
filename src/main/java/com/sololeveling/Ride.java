@@ -226,10 +226,13 @@ public final class Ride {
       if (Floors.floor(asker) == 0 || travelling(asker)) {
          return;
       }
+      // the leader takes the party along; any other member goes up alone and moves nobody else of it
+      Party.Group party = Party.of(asker);
+      boolean leads = party == null || Party.head(party) == asker;
       List<ServerPlayer> going = new ArrayList<>();
       for (net.minecraft.world.entity.player.Player other : asker.level().players()) {
          if (other instanceof ServerPlayer player && Floors.floor(player) == Floors.floor(asker) && !player.isSpectator() && !travelling(player)
-            && (player == asker || player.distanceToSqr(car.getX(), car.getY(), car.getZ() - 2.4) < 3.4 * 3.4)) {
+            && (player == asker || (leads || Party.of(player) != party) && player.distanceToSqr(car.getX(), car.getY(), car.getZ() - 2.4) < 3.4 * 3.4)) {
             going.add(player);
          }
       }

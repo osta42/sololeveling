@@ -811,7 +811,7 @@ The owner: "okay so the menus need to show up to all party memebrs". The rest be
 ### One leader, one ride (2026-12-26, Solo Leveling 2.76.0)
 The owner: "there is a telport glitch with the lift, we need to sort out a party leader system for coherence and then when he goes to the lift to move floors everyone telerpots with him after the whoke party readys up".
 
-- **One rule for who leads:** `Party.head`. The leader; while they are out of the game, the first member who is in it. The floor menu, the choice of a floor, the box after a clear and the approval of raids and gates all use it. After a clear, if the head is not on that floor, the first of the party there decides.
+- **One rule for who leads:** `Party.head`. The leader; while they are out of the game, the first member who is in it. The floor menu, the choice of a floor, the box after a clear and the approval of raids and gates all use it. After a clear, if the head is not on that floor, the first of the party there is asked, and the head must agree ("leader needs to apporve all parrty activiteis").
 - **All who said ready go.** Whoever steps out while the gate shuts, or gets out on the way, is put back into the car. All arrive on the floor in the same tick. Before, only those standing in the car at that moment went, and the others stayed behind without a word.
 - **On to the next floor** the car is looked for once for the whole party, at the floor's way in. All ride, or all are moved at once. Before, each hunter looked for it alone, and one could arrive long before the others.
 - **Each rider has their own place in the car.** Before, everybody was put on one spot and pushed each other out, and the ride pulled them back every tick.

@@ -210,7 +210,7 @@ final class PartyClient {
       Font font = mc.font;
       long now = System.currentTimeMillis();
       boolean summon = open.kind() == Party.PROMPT_SUMMON;
-      if (open.kind() == Party.PROMPT_APPROVE) {
+      if (open.kind() == Party.PROMPT_APPROVE || open.kind() == Party.PROMPT_JOIN) {
          approve(g, mc.font, open);
          return;
       }
@@ -249,17 +249,25 @@ final class PartyClient {
          Component.translatable(floor ? "prompt.solo_leveling.floor.no" : summon ? "prompt.solo_leveling.stay" : "prompt.solo_leveling.no"), RED);
    }
 
-   /** A member asks this hunter, who leads the party, to start a raid or a gate: who, what and its rank, yes or no. */
+   /** Someone asks this hunter, who leads the party, to start something or to be let in: who, what and its rank, yes or no. */
    private static void approve(GuiGraphics g, Font font, Net.Prompt open) {
       long now = System.currentTimeMillis();
       float in = Math.clamp((now - promptAt) / 180.0F, 0.0F, 1.0F);
       in = 1.0F - (1.0F - in) * (1.0F - in);
       String[] parts = open.who().split("\n", 2);
-      Rank rank = rank(open.a());
-      boolean raid = open.purpose() == Party.RAID;
-      Component question = Component.translatable(raid ? "prompt.solo_leveling.approve.raid" : "prompt.solo_leveling.approve.gate", parts[0]);
-      Component what = raid && parts.length > 1 ? Component.translatable("prompt.solo_leveling.approve.what", com.sololeveling.Raids.title(parts[1]), rank.name())
-         : Component.translatable("prompt.solo_leveling.approve.rank", rank.name());
+      boolean join = open.kind() == Party.PROMPT_JOIN;
+      String key = join ? "join" : open.purpose() == Party.RAID ? "raid" : open.purpose() == Party.CAMP ? "camp" : open.purpose() == Party.FLOOR ? "floor" : "gate";
+      Component question = Component.translatable("prompt.solo_leveling.approve." + key, parts[0]);
+      String id = parts.length > 1 ? parts[1] : "";
+      Rank rank = rank(join ? open.b() : open.a());
+      int tint = key.equals("camp") || key.equals("floor") ? Ui.CYAN : rank.color;
+      Component what = switch (key) {
+         case "join" -> Component.translatable("prompt.solo_leveling.approve.hunter", open.a(), rank.name());
+         case "raid" -> Component.translatable("prompt.solo_leveling.approve.what", com.sololeveling.Raids.title(id), rank.name());
+         case "camp" -> Component.translatable("prompt.solo_leveling.approve.land", com.sololeveling.Camps.title(id), open.a());
+         case "floor" -> Component.translatable("prompt.solo_leveling.approve.next", open.a());
+         default -> Component.translatable("prompt.solo_leveling.approve.rank", rank.name());
+      };
       int h = PROMPT_H + 11, w = Math.max(PROMPT_W, Math.max(font.width(question), font.width(what)) + 18);
       int x = g.guiWidth() - Math.round((w + 8) * in), y = g.guiHeight() / 2 - PROMPT_H - 16;
       Ui.panel(g, x, y, w, h);
@@ -269,7 +277,7 @@ final class PartyClient {
       long seconds = Math.max(0L, (promptUntil - now + 999L) / 1000L);
       Ui.textRight(g, font, Component.translatable("prompt.solo_leveling.seconds", seconds), x + w - 8, y + 6, seconds <= 5L ? RED : Ui.DIM);
       Ui.text(g, font, question, x + 9, y + 19, Ui.TEXT);
-      Ui.text(g, font, what, x + 9, y + 30, rank.color);
+      Ui.text(g, font, what, x + 9, y + 30, tint);
       float left = Math.clamp((promptUntil - now) / (float)Math.max(1L, promptUntil - promptAt), 0.0F, 1.0F);
       g.fill(x + 9, y + 42, x + w - 8, y + 43, 0xFF12304A);
       g.fill(x + 9, y + 42, x + 9 + Math.round((w - 17) * left), y + 43, Ui.GOLD);
