@@ -37,6 +37,10 @@ public final class GateTrial {
    private static int ticks, hits, taken, act, form, struck, ended, stones;
    private static float health, heaviest;
    private static boolean listening, fighting, rose;
+   /** What a blow on the Lord does and how many ticks lie between two; 0 takes a small share of its health instead. */
+   private static float blow;
+   private static int each = 7, up, down;
+   private static String chest = "", home = "";
 
    private GateTrial() {
    }
@@ -143,7 +147,18 @@ public final class GateTrial {
       }
    }
 
+   /** As {@link #fight(ServerPlayer)}, with the blows of a strong hunter: how long the Lord lasts is what is asked. */
+   public static void fight(ServerPlayer player, float damage, int ticksEach) {
+      fight(player);
+      blow = damage;
+      each = ticksEach;
+   }
+
    public static void fight(ServerPlayer player) {
+      blow = 0.0F;
+      each = 7;
+      up = down = 0;
+      chest = home = "not reached";
       if (!listening) {
          listening = true;
          net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST, GateTrial::blow);
@@ -171,12 +186,20 @@ public final class GateTrial {
       int state = SealedGates.runState(player);
       ticks++;
       if (stage == null || state != SealedGates.ACTIVE || ticks > LONGEST) {
-         // a moment for the chest's picture
-         if (state == SealedGates.EXITING && ended++ < 60) {
+         // the chest is opened as a hunter would, then the way out is taken
+         if (state == SealedGates.EXITING && ended++ < 400) {
+            out(player, ended);
             return false;
          }
-         LOG.info(P + "RESULT {} {} after {} ticks: {} blows struck, {} taken (the heaviest {}); Lord rose {}; seen {}", what, state == SealedGates.EXITING ? "WON" : "NOT WON",
+         if (ended > 0) {
+            home = player.level() == player.getServer().overworld() && SealedGates.stageOf(player) == null ? "home" : "NOT HOME, in " + player.level().dimension().location();
+         }
+         LOG.info(P + "RESULT {} {} after {} ticks: {} blows struck, {} taken (the heaviest {}); Lord rose {}; seen {}", what, ended > 0 ? "WON" : "NOT WON",
             ticks, hits, taken, heaviest, rose, SEEN);
+         LOG.info(P + "OUT {}: chest {}; way out: {}", what, chest, home);
+         if (up > 0 && down > 0) {
+            LOG.info(P + "LORD {}: {} seconds from rising to falling, blows of {}", what, (down - up) / 20.0F, blow > 0.0F ? blow + " every " + each + " ticks" : "a share of its health");
+         }
          if (ticks > LONGEST && stage != null) {
             LOG.info(P + "{}: left alive {}", what, SealedGates.mobsOf(player).stream().filter(Mob::isAlive).map(m -> name(m) + " at " + place(stage, m)).toList());
          }
@@ -185,11 +208,15 @@ public final class GateTrial {
       }
       player.setHealth(player.getMaxHealth());
       player.addEffect(new MobEffectInstance(MobEffects.SATURATION, 40, 0, false, false));
+      if (up > 0 && down == 0 && (stage.won || !stage.lord().isAlive())) {
+         down = ticks;
+      }
       if (stage.won) {
          return false;
       }
       if (stage.lord() != null && !rose) {
          rose = true;
+         up = ticks;
          LOG.info(P + "{}: t{} the Lord rises with {} health at {}", what, ticks, stage.lord().getHealth(), place(stage, stage.lord()));
       }
       if (foe == null || !foe.isAlive()) {
@@ -224,17 +251,47 @@ public final class GateTrial {
          return false;
       }
       health = foe.getHealth();
-      if (ticks < 60 || ticks % 7 != 0 || foe.deathTime > 0) {
+      if (ticks < 60 || ticks % each != 0 || foe.deathTime > 0) {
          return false;
       }
       double a = ticks * 0.02, r = 2.4 + foe.getBbWidth() * 0.5;
       double x = foe.getX() + Math.sin(a) * r, z = foe.getZ() + Math.cos(a) * r;
       player.teleportTo(player.serverLevel(), x, foe.getY() + 0.1, z, (float)Math.toDegrees(Math.atan2(foe.getZ() - z, foe.getX() - x)) - 90.0F, -12.0F);
       foe.invulnerableTime = 0;
-      if (foe.hurt(player.serverLevel().damageSources().playerAttack(player), foe.getMaxHealth() * (foe == stage.lord() ? 0.012F : 0.08F))) {
+      if (foe.hurt(player.serverLevel().damageSources().playerAttack(player), foe == stage.lord() && blow > 0.0F ? blow : foe.getMaxHealth() * (foe == stage.lord() ? 0.012F : blow > 0.0F ? 0.5F : 0.08F))) {
          hits++;
       }
       return false;
+   }
+
+   /** The chest by a right click, then yes to the question at the way out. */
+   private static void out(ServerPlayer player, int tick) {
+      if (tick == 20) {
+         BlockPos at = SealedGates.chestSpot(player);
+         if (at == null) {
+            chest = "MISSING";
+            return;
+         }
+         player.teleportTo(player.serverLevel(), at.getX() + 0.5, at.getY() + 1.0, at.getZ() + 0.5, player.getYRot(), 60.0F);
+         player.gameMode.useItemOn(player, player.level(), net.minecraft.world.item.ItemStack.EMPTY, net.minecraft.world.InteractionHand.MAIN_HAND,
+            new net.minecraft.world.phys.BlockHitResult(Vec3.atCenterOf(at), net.minecraft.core.Direction.UP, at, false));
+         if (player.containerMenu instanceof net.minecraft.world.inventory.ChestMenu menu) {
+            List<String> held = new ArrayList<>();
+            for (int i = 0; i < menu.getContainer().getContainerSize(); i++) {
+               var stack = menu.getContainer().getItem(i);
+               if (!stack.isEmpty()) {
+                  held.add(stack.getCount() + " " + BuiltInRegistries.ITEM.getKey(stack.getItem()));
+               }
+            }
+            chest = held.isEmpty() ? "EMPTY" : held.toString();
+         } else {
+            chest = "DID NOT OPEN on " + player.level().getBlockState(at);
+         }
+      } else if (tick == 80) {
+         player.closeContainer();
+      } else if (tick == 100) {
+         home = Party.answer(player, Party.promptOf(player.getUUID()), true) ? "asked" : "NOBODY ASKED";
+      }
    }
 
    private static String name(Mob mob) {

@@ -28,7 +28,7 @@ import org.slf4j.Logger;
 
 /**
  * The 48 gates in pictures and fought to the end: gradle --offline runGateWorldsClient -Ponly=b1. All of a gate, or
- * b1-views, b1-purge, b1-hunt, b1-hold, b1-red for a part; several with commas. Saves
+ * b1-views, b1-purge, b1-hunt, b1-hold, b1-red, b1-strong, b1-limit for a part; several with commas. Saves
  * run/gateworlds-b1/screenshots/gate-*.png, writes a RESULT line for each fight, and quits.
  */
 public final class GateWorldShots {
@@ -64,6 +64,9 @@ public final class GateWorldShots {
          this.fight(plan, "hunt", clears, GateRoll.Clear.HUNT, 1, false);
          this.fight(plan, "hold", clears, GateRoll.Clear.HOLD, 0, false);
          this.fight(plan, "red", clears, GateRoll.Clear.PURGE, 1, true);
+         // how long the Lord lasts: 800 a swing, and as much as the limit of a second lets through
+         this.timed(plan, "strong", 0, 800.0F, 7);
+         this.timed(plan, "limit", 1, 2000.0F, 5);
       }
       this.steps.add(new Step(Kind.DO, "leave", 40, GateTrial::leave));
    }
@@ -81,6 +84,13 @@ public final class GateWorldShots {
       if (clears.contains(clear) && this.asked(plan, name)) {
          this.open(plan, name, clear, arrangement, red);
          this.steps.add(new Step(Kind.FIGHT, plan.id + "-" + name, 0, GateTrial::fight));
+      }
+   }
+
+   private void timed(GatePlan plan, String name, int arrangement, float damage, int each) {
+      if (this.asked(plan, name)) {
+         this.open(plan, name, GateRoll.Clear.PURGE, arrangement, false);
+         this.steps.add(new Step(Kind.FIGHT, plan.id + "-" + name, 0, player -> GateTrial.fight(player, damage, each)));
       }
    }
 
