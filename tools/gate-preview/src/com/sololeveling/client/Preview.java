@@ -219,7 +219,7 @@ public final class Preview {
 
    private static void reach(Walk foot, Walk jump, String name, BlockPos to, int near) {
       double x = to.getX() + 0.5, y = to.getY(), z = to.getZ() + 0.5;
-      tell("  " + name + " " + to.toShortString() + ": " + (foot.reached(x, y, z, near) ? "reached on foot" : jump.reached(x, y, z, near) ? "ONLY WITH A JUMP" : "NOT REACHED"));
+      tell("  " + name + " " + to.toShortString() + ": " + (foot.reached(x, y, z, near) ? "reached on foot" : jump.reached(x, y, z, near) ? "ONLY WITH A JUMP, on foot as near as " + foot.closest(to) : "NOT REACHED, as near as " + jump.closest(to)));
    }
 
    /** Whoever is wider than a door: free where it stands, and able to come to the heart. */
@@ -239,7 +239,7 @@ public final class Preview {
    }
 
    private static String yes(Walk walk, BlockPos to, int near) {
-      return walk.reached(to.getX() + 0.5, to.getY(), to.getZ() + 0.5, near) ? "yes" : "no";
+      return walk.reached(to.getX() + 0.5, to.getY(), to.getZ() + 0.5, near) ? "yes" : "no, as near as " + walk.closest(to);
    }
 
    private static String name(Mob mob) {
@@ -372,6 +372,7 @@ public final class Preview {
                tell("view " + view.name() + " of arrangement " + a + ": its camera is inside a block at " + BlockPos.containing(x, y, z).toShortString());
             }
             eye(x, y, z, view.yaw(), view.pitch());
+            blind(s, view, a, x, y, z);
             int fog = art.fog();
             float near = art.fogNear(), far = art.fogFar();
             List<Object[]> sky = sky(s.level.time);
@@ -425,6 +426,35 @@ public final class Preview {
       System.out.println(small.size() + " views drawn");
    }
 
+   /** Says so when a thing stands right before the camera and fills the middle of the picture. */
+   private static void blind(Stage s, FloorPlan.View view, int a, double x, double y, double z) {
+      float[][] any = new float[16][3];
+      var from = new net.minecraft.world.phys.Vec3(x, y, z);
+      var look = net.minecraft.world.phys.Vec3.directionFromRotation(view.pitch(), view.yaw());
+      for (Entity one : s.level.entities) {
+         if (!(one instanceof FloorProp prop) || prop.shape().length() < 5) {
+            continue;
+         }
+         for (Raster.Face f : faces(s, prop, null, any)) {
+            if (hits(f.p(), from, look, 4)) {
+               tell("view " + view.name() + " of arrangement " + a + ": " + prop.shape() + " stands right before its camera");
+               return;
+            }
+         }
+      }
+   }
+
+   private static boolean hits(float[] p, net.minecraft.world.phys.Vec3 from, net.minecraft.world.phys.Vec3 look, double most) {
+      Vector3f o = from.toVector3f(), d = look.toVector3f();
+      for (int i = 1; i < 3; i++) {
+         float t = org.joml.Intersectionf.intersectRayTriangle(o, d, new Vector3f(p[0], p[1], p[2]), new Vector3f(p[i * 3], p[i * 3 + 1], p[i * 3 + 2]), new Vector3f(p[i * 3 + 3], p[i * 3 + 4], p[i * 3 + 5]), 1.0E-6F);
+         if (t >= 0 && t < most) {
+            return true;
+         }
+      }
+      return false;
+   }
+
    /** As the picture run stands it: some blocks before the camera, looking back, so many ticks into its act. */
    private static Mob stand(Stage s, FloorPlan.View view, Map<String, EntityType<? extends FloorMob>> kinds) {
       EntityType<? extends FloorMob> type = kinds.get(view.creature().replaceFirst("^" + plan.code() + "_", ""));
@@ -460,8 +490,8 @@ public final class Preview {
          stack.mulPose(com.mojang.math.Axis.YP.rotationDegrees(-prop.getYRot()));
          stack.scale(prop.size(), prop.size(), prop.size());
          s.guard("art of " + prop.shape(), () -> art.pose(prop, prop.shape().substring(4), p, stack, 0, 200 + s.level.time % 1000, prop.state(), prop.since(0)));
-         int here = Math.max(5, Math.max(mesh.light(prop.getBlockX(), prop.getBlockY(), prop.getBlockZ()), mesh.light(prop.getBlockX(), (int)Math.floor(prop.getY() + 1.2), prop.getBlockZ())));
-         return Skins.faces(skin, p, stack.last().pose(), (x, y, z) -> lit[prop.hall() ? Math.max(6, mesh.light((int)Math.floor(x), (int)Math.floor(y), (int)Math.floor(z))) : here], lit[15], lit[9],
+         int here = mesh == null ? 0 : Math.max(5, Math.max(mesh.light(prop.getBlockX(), prop.getBlockY(), prop.getBlockZ()), mesh.light(prop.getBlockX(), (int)Math.floor(prop.getY() + 1.2), prop.getBlockZ())));
+         return Skins.faces(skin, p, stack.last().pose(), (x, y, z) -> lit[mesh != null && prop.hall() ? Math.max(6, mesh.light((int)Math.floor(x), (int)Math.floor(y), (int)Math.floor(z))) : here], lit[15], lit[9],
             prop.hall());
       }
       if (one instanceof FloorMob mob && !mob.isInvisible()) {

@@ -170,6 +170,18 @@ public final class Walk {
       return true;
    }
 
+   /** The place it reached that is nearest to this one: where its way ends. */
+   public String closest(BlockPos to) {
+      BlockPos best = null;
+      for (long one : this.columns) {
+         BlockPos pos = BlockPos.of(one);
+         if (best == null || pos.distSqr(to) < best.distSqr(to)) {
+            best = pos;
+         }
+      }
+      return best == null ? "nowhere" : "(" + best.toShortString() + ")";
+   }
+
    /** Somewhere this near was reached (height within three). */
    public boolean reached(double x, double y, double z, int near) {
       int bx = (int)Math.floor(x), by = (int)Math.floor(y), bz = (int)Math.floor(z);
