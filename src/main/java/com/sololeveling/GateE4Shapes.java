@@ -200,8 +200,9 @@ final class GateE4Shapes extends Sculpt {
             small(S, add(t, v(0, .55, -.62), 1.6), v(-s * .3, .7, .6), 2.7, 1, i % 3 == 0 ? COPPER : COIN);
          }
       }
-      S.disc(v(0, 8.4, 12), v(0, 1, 0), 15, 2, 6, SILKD);
-      for (int i = 0; i < 9; i++) small(S, v(-10 + 20 * hash(i, 1, 15), 10.2 + hash(i, 2, 15), 9 + 10 * hash(i, 3, 15)), v(.5 * (hash(i, 4, 15) - .5), 1, .5 * (hash(i, 5, 15) - .5)), 3.2, 1.1, metal(hash(i, 6, 15)));
+      S.disc(v(0, 4.4, 8), v(0, 1, 0), 17, 2, 8, HIDED);
+      S.disc(v(0, 8.4, 9), v(0, 1, 0), 11, 2, 6, SILKD);
+      for (int i = 0; i < 9; i++) small(S, v(-10 + 20 * hash(i, 1, 15), 10.2 + hash(i, 2, 15), 6 + 8 * hash(i, 3, 15)), v(.5 * (hash(i, 4, 15) - .5), 1, .5 * (hash(i, 5, 15) - .5)), 3.2, 1.1, metal(hash(i, 6, 15)));
       S.bar(v(-16, 13.4, 23.6), v(-6, 11.8, 27.4), v(0, 1, 0), 1.2, 1, THREAD); S.bar(v(15, 15, 24), v(8, 10, 26), v(0, 1, 0), 1.2, 1, THREAD);
       S.bone("eyeR", "jaw", v(-5.4, 39, 22.4));
       S.limb(v(-3.2, 38.4, 22), v(-5.6, 44, 22.4), 3.4, BRASSD);
@@ -334,8 +335,13 @@ final class GateE4Shapes extends Sculpt {
       S.bone("head", "body", v(0, 25, 0));
       S.disc(v(0, 29.4, 1.2), v(0, 0, 1), 4, 2, 6, DARKS);
       small(S, v(0, 29.2, 2.7), v(0, -.08, 1), 3.4, .8, PALE); S.ring(v(0, 29.2, 2.9), v(0, -.08, 1), 3.2, .6, 1, 12, COIN, 0);
-      S.bar(v(-4.6, 26, .6), v(-4, 33, 1), v(0, 0, 1), 6, 1.6, CLOAK); S.bar(v(4.6, 26, .6), v(4, 33, 1), v(0, 0, 1), 6, 1.6, CLOAK);
-      S.bar(v(0, 33.4, 4.6), v(0, 34.6, -3), v(1, 0, 0), 8.6, 1.6, CLOAKL); S.bar(v(0, 34.4, -2.4), v(0, 25, -4.4), v(1, 0, 0), 8.8, 1.8, CLOAK); S.shard(v(0, 34, -2.6), v(0, 33, -9), 3, CLOAKD);
+      for (int q = -1; q <= 1; q += 2) {
+         S.bar(v(q * 5, 25.4, .2), v(q * 4.7, 31.4, .8), v(0, 0, 1), 6.6, 1.6, CLOAK); S.bar(v(q * 4.8, 30.8, .8), v(q * .2, 36, .2), v(0, 0, 1), 7, 1.7, q > 0 ? CLOAKL : CLOAK);
+         S.bar(v(q * 4.6, 25.6, 4), v(q * 4.4, 31.2, 4.6), v(0, 0, 1), 1.4, 2.2, CLOAKL); S.bar(v(q * 4.6, 30.8, 4.6), v(q * .2, 35.8, 3.9), v(0, 0, 1), 1.4, 2.2, CLOAKL);
+         S.bar(v(q * 2.4, 25, -3.4), v(q * 1.6, 34.4, -2.6), v(1, 0, 0), 5, 1.8, CLOAK);
+      }
+      // its tip hangs down behind
+      S.bar(v(0, 35.4, 0), v(0, 33.6, -5), v(1, 0, 0), 5, 3.4, CLOAK); S.bar(v(0, 34, -4.4), v(0, 29.6, -7), v(1, 0, 0), 3.6, 2.8, CLOAKD); S.bar(v(0, 30.2, -6.8), v(0, 25.4, -7.2), v(1, 0, 0), 2.2, 2, CLOAKD);
       S.box(-4.4, 24.6, -2, 4.4, 26.4, 3.4, CLOAKD);
       for (int q = -1; q <= 1; q += 2) {
          String side = q > 0 ? "L" : "R";
@@ -348,6 +354,8 @@ final class GateE4Shapes extends Sculpt {
       }
       S.bone("coin", "foreR", v(0, 16.6, 11.6));
       struck(S, v(0, 16.6, 11.6), v(0, 1, .2), 3, .9, COIN, COIND);
+      S.bone("drop", null, v(0, 3, 10));
+      struck(S, v(0, 3, 10), v(1, 0, 0), 3, .9, COIN, COIND);
    }
 
    // ---------------------------------------------------------------- the fight's things

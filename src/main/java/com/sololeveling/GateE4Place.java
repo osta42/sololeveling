@@ -191,14 +191,14 @@ final class GateE4Place {
                continue;
             }
             double foot = GateE4Well.ground(this.arr, x * 25.0 / r, z * 25.0 / r);
-            for (int y = (int)foot; y <= foot + 7; y++) {
+            for (int y = (int)foot; y <= foot + 9; y++) {
                double up = y - foot - 3.4;
                boolean open = Math.abs(along) < 3.4 && (up <= 0 || up * up + along * along < 3.4 * 3.4);
                if (open && r < GateE4Well.WIDE + 1.9) {
                   this.c.air(x, y, z);
                } else if (r < GateE4Well.WIDE + 0.75 && Math.abs(along) < 4.6 && (up <= 0 || up * up + along * along < 4.6 * 4.6)) {
                   this.c.set(x, y, z, hash(x, y, z) > 0.5 ? Blocks.POLISHED_TUFF : Blocks.TUFF_BRICKS);
-               } else if (r >= GateE4Well.WIDE + 1.9) {
+               } else if (r >= GateE4Well.WIDE + 1.9 || r >= GateE4Well.wide(y) && this.c.empty(x, y, z)) {
                   this.c.set(x, y, z, hash(x, y, z) > 0.8 ? Blocks.CRACKED_DEEPSLATE_TILES : hash(x, y, z) > 0.12 ? Blocks.DEEPSLATE_TILES : Blocks.MOSSY_COBBLESTONE);
                }
             }
@@ -362,7 +362,7 @@ final class GateE4Place {
                this.c.put(x, y, z, Blocks.DIRT);
             }
             double h = hash(x, 3, z);
-            boolean worn = r < 12.5 && h > 0.45 || Math.abs(x + 1.5 * Math.sin(z * 0.3)) < 1.3 && z < -8 && z > -22 && h > 0.25;
+            boolean worn = r < 11.2 + 2.2 * Sculpt.blob(x + 50, z + 20, 4) || Math.abs(x + 1.5 * Math.sin(z * 0.3)) < 1.3 && z < -8 && z > -22 && h > 0.25;
             this.c.set(x, top - 1, z, worn ? Blocks.DIRT_PATH : Blocks.GRASS_BLOCK);
             if (worn || r < 10.5 || Math.abs(x) < 3 && z > -17 && z < -11) {
                continue;
