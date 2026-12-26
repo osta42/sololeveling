@@ -112,7 +112,7 @@ Behind the cart, on the back step, a small puppet sits alone. It has no strings.
 Five blocks tall: teal and birch planks, stripped spruce. Golden sparks drift out of it.
 
 ## 11. Numbers
-- Blocks: about 25,000 (limit 60,000). Carved models in view: 20 at most, 8 moving.
+- Blocks: about 35,000 (limit 60,000). Carved boxes: 3,191 (limit 24,000). Things standing about: 9; players: 8.
 - Awake at once: 6 for one hunter.
 - Five minutes for one hunter of the level.
 - `fallBelow` -8: there is nowhere to fall.
@@ -129,3 +129,20 @@ Five blocks tall: teal and birch planks, stripped spruce. Golden sparks drift ou
 9. The names Caper and Drum Major.
 10. The puppet that cut its own strings, as the hidden thing.
 11. No new sound files: the game's own, at other pitches.
+
+## 13. What was built (2026-12-26), and where it differs
+All of sections 2 to 10 is built: `GateE5*.java`, `client/GateE5Art.java`, `client/GateE5Moves.java`, `assets/gatee5/`. Not played by anyone yet.
+
+**Pictures from the preview tool, not the game:** `docs/shots/gates/e5/`.
+
+Differences from the plan above:
+- The paper moon hangs four blocks higher, so the cart's roof does not hide it from the ring.
+- At the end the stars are drawn back over the wood before they sink. Otherwise they came down in front of the closing curtain.
+- Branches are cut away over the entrance, where the lift comes down.
+- The caught hunter frees themself by striking a leash that hangs over them. It is a thing of its own, since a held hunter cannot strike the Lord's string over their own head.
+- Which of the Lord's strings goes first depends on the side she is struck from: her hands first, then her back.
+- The strings glow gold, as planned. How bright that is in the dark only the game shows: the preview draws glow as plain colour.
+
+**Checked without a game:** both arrangements pass the project's `FloorCheck`. Entry to heart, chest and all 8 players can be walked without a jump. The Lord and her players fit wherever they must go. The small puppet behind the cart can be reached round both sides. Every pose, state and view was drawn and looked at. In the picture of the ending the players and weights still stand there: the preview changes only the hall.
+
+**For the first game to show:** how easily a string is hit with a sword and with a bow; whether 16 s is right for the weights; whether the noose moves smoothly; how loud the music box is; the length of the fight.
