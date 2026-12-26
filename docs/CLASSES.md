@@ -61,7 +61,7 @@ For all three:
 
 | Skill | Level | Mana | Cooldown | What it does | On the bench |
 |---|---|---|---|---|---|
-| Warpath | 55 | 35 | 18 s | charges 10 + 0.4 x L blocks, carrying off what is in the way, and slams it down: (6 + 0.4 x L) x POWER; +10 Fury each | 2,600 |
+| Warpath | 55 | 35 | 18 s | charges 10 + 0.4 x L blocks, pushing what is in the way along in front, and slams it down: (6 + 0.4 x L) x POWER; +10 Fury each | 2,600 |
 | Red Harvest | 70 | 45 | 28 s | three sweeps, wider each time (3, 4.5 and 6 blocks): (4 + 0.2 x L) x POWER each; every creature struck heals 4%, 20% a sweep at most | 4,700 |
 | Unbowed | 100 | 60 | 150 s | for 8 s + 0.4 s x L no blow takes the last of the health and Fury stays full; at its end heals 30% | no damage |
 
@@ -97,4 +97,5 @@ For all three:
 - **Bosses lose 3,500 a second at most:** on this bench no class reaches that against one creature. The owner's own gear hits about twice as hard as the bench, so there it may.
 - **Too kind:** mana was free. A hunter without Intelligence has 300 and gains about 360 a minute; the Blade Dancer's minute asks 770, the others 455 to 490. Real fights come out lower.
 - **Not in it:** a second weapon, enchantments, critical strikes, several creatures struck by one swing, staggers, food and potions. The Mage and the Ranger need the pack's mods and are not on this bench: their own measurements stand in section 1.
-- **Only a game with people can show:** how the effects, icons and gauge bar look, how Warpath and Slipstream feel, the Guardian's cover with real friends. The party rules are checked with pretend hunters only.
+- **Seen in a game window (2026-12-26, `gradle --offline runClassShotsClient`):** all nine skills, the gauges and the skill pages. Changed after looking: Warpath's vanilla puffs, its carried creature now goes in front of the hunter, the gauges' lines fit beside PASSIVE.
+- **Only a game with people can show:** how Warpath and Slipstream feel, the Guardian's cover with real friends. The party rules are checked with pretend hunters only.

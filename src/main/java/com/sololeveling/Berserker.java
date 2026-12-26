@@ -45,6 +45,13 @@ public final class Berserker {
    record Harvest(ServerPlayer owner, long began, int level) {
    }
 
+   /** Creatures are drawn about this many ticks late: the carried are held so far ahead, so that they are seen in front. */
+   private static final double CARRY_LEAD = 6.0;
+   /** How far ahead of the hunter a creature is taken along, in blocks. */
+   private static final double CARRY_GRAB = 3.0;
+   /** How much faster or slower than the hunter the carried may move, in blocks a tick. */
+   private static final double CARRY_PULL = 1.4;
+
    static final Map<UUID, Charge> CHARGES = new HashMap<>();
    static final Map<UUID, Harvest> HARVESTS = new HashMap<>();
    /** Hunters no blow can fell: the tick it ends. */
@@ -82,7 +89,12 @@ public final class Berserker {
       }
       Skills.launch(player, new Vec3(charge.dir.x * ClassNumbers.WARPATH_SPEED, Math.min(0.0, player.getDeltaMovement().y), charge.dir.z * ClassNumbers.WARPATH_SPEED));
       Vec3 front = at.add(charge.dir.scale(1.3));
-      for (LivingEntity target : MoreSkills.foes(player, player.getBoundingBox().move(charge.dir.scale(1.0)).inflate(0.8, 0.5, 0.8))) {
+      // where the hunter will be when the creature's place is drawn, but never past the end of the charge, where it is slammed down
+      double reach = Math.min(at.subtract(charge.from).horizontalDistance() + CARRY_LEAD * ClassNumbers.WARPATH_SPEED, ClassNumbers.warpathLength(charge.level)) + 1.3;
+      Vec3 ahead = charge.from.add(charge.dir.scale(reach));
+      // taken a little before they are touched, for the same lateness as below; never past the end of the charge
+      double grab = Math.clamp(ClassNumbers.warpathLength(charge.level) - at.subtract(charge.from).horizontalDistance(), 0.0, CARRY_GRAB);
+      for (LivingEntity target : MoreSkills.foes(player, player.getBoundingBox().move(charge.dir.scale(1.0)).expandTowards(charge.dir.scale(grab)).inflate(0.8, 0.5, 0.8))) {
          if (!charge.carried.contains(target)) {
             charge.carried.add(target);
             ClassKit.feed(player, ClassNumbers.WARPATH_FURY);
@@ -92,7 +104,8 @@ public final class Berserker {
       }
       for (LivingEntity target : charge.carried) {
          if (target.isAlive() && !ClassKit.boss(target)) {
-            Vec3 pull = front.subtract(target.position()).multiply(1.0, 0.0, 1.0).scale(0.4);
+            Vec3 pull = ahead.subtract(target.position()).multiply(1.0, 0.0, 1.0).scale(0.5);
+            pull = pull.length() > CARRY_PULL ? pull.normalize().scale(CARRY_PULL) : pull;
             target.setDeltaMovement(charge.dir.x * ClassNumbers.WARPATH_SPEED + pull.x, 0.08, charge.dir.z * ClassNumbers.WARPATH_SPEED + pull.z);
             target.hurtMarked = true;
          }
