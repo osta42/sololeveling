@@ -1,0 +1,42 @@
+act tipstaff CROOK 8 13 17
+act tipstaff CROOK 22 flag=0
+act tipstaff TIP 8 13 18
+act tipstaff KNOCKS 20 24 42
+act tipstaff OPEN 20
+act pleader STOOP 10 flag=0
+act pleader STOOP 18 flag=0 flag=1
+act pleader DOWN 4 20
+act pleader PECK 9 12
+act pleader OBJECTION 11 15
+act pleader SHINY 20 flag=2
+act pleader OPEN 20
+act jury AFTER 10 40
+act judge ORDER 15 23 34
+act judge WINGS 10 14 19 24
+act judge ADJOURN 14 33 flag=2
+act judge SENTENCE 9 20 35 41
+act judge QUILLS 10 14
+act judge RISE 22 25 50
+act judge BLINDED 20 50
+act judge OPEN 14 24 flag=0
+act judge OPEN 6 20 flag=1
+prop cordon 0 at 4 60
+prop spout 0 at 10 22 38
+prop spout 1 at 10 24
+prop spout 2 at 24
+prop jurybox 0 1 at 2 40
+prop heap 0 at 40
+prop bell 0 1 2 at 12
+prop mirror 0 1 2 at 12
+prop key 0 1 2 at 12
+prop gate 0 1 at 60
+prop hoard 0 1 at 60
+prop last 0 1 2 3 at 10 24
+prop relics 0 at 4 60
+prop stream 1 at 60 150
+view jurybox 8 0 0 270 -6
+view named 0 0 9 180 -30 mood=1
+view risen 0 0 9 180 -20 mood=2
+view leaving 0 0 9 180 -30 mood=5
+view empty 0 0 9 180 -20 mood=6
+view west 0 0 0 90 -10 mood=6
