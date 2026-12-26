@@ -76,6 +76,12 @@ public final class GateD7Tide {
       return 0.03 + 0.3 * smooth((t - 90.0) / 130.0);
    }
 
+   /** Where a gull was carved: its art flies it from there. */
+   public static double[] gull(int n) {
+      double a = Math.PI * 2 * Sculpt.hash(n, 1, 29), r = 12 + 18 * Sculpt.hash(n, 2, 29);
+      return new double[]{Math.cos(a) * r, 13 + 9 * Sculpt.hash(n, 3, 29), GateD7Place.COURT + Math.sin(a) * r};
+   }
+
    // ---------------------------------------------------------------- the wave
 
    /** Where a wave's front is after so many ticks, along the way it runs. */

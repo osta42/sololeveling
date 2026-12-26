@@ -399,8 +399,8 @@ final class GateD7Shapes extends Sculpt {
    }
 
    private static void gull(Sculpt S, int n) {
-      double a = Math.PI * 2 * hash(n, 1, 29), r = 12 + 18 * hash(n, 2, 29);
-      S.at(Math.cos(a) * r, 13 + 9 * hash(n, 3, 29), GateD7Place.COURT + Math.sin(a) * r, 0, 1.1);
+      double[] at = GateD7Tide.gull(n);
+      S.at(at[0], at[1], at[2], 0, 1.1);
       S.bone("gull" + n, "root", v(0, 0, 0));
       S.limb(v(0, 0, -4), v(0, .6, 4), 3, GULLW); S.disc(v(0, 1.4, 5.4), v(0, 0, 1), 1.5, 2.6, 4, GULLW); S.limb(v(0, 1.2, 6.4), v(0, .8, 8.4), .7, LIP); S.bar(v(0, 0, -4), v(0, .2, -8), v(1, 0, 0), 2.6, .5, GULLW);
       for (int s = -1; s <= 1; s += 2) {

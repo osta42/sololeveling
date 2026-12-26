@@ -252,7 +252,7 @@ public final class GateD7 extends GatePlan {
       int all = stage.count(2 + wave);
       for (int i = 0; i < all; i++) {
          double[] at = this.spot(i % 3 == 0 ? BELLS[stage.arrangement] : RAZORS[stage.arrangement], i + wave * 2);
-         FloorMob one = stage.add(stage.waveGroup(), i % 3 == 0 ? bell.get() : razor.get(), at[0], 0, at[1], 180);
+         FloorMob one = i % 3 == 0 ? stage.add(stage.waveGroup(), bell.get(), at[0], 0, at[1], 180) : stage.add(stage.waveGroup(), razor.get(), at[0], 0, at[1], 180);
          if (one != null) {
             one.rouse();
          }

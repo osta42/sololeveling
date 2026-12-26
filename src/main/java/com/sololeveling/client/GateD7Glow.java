@@ -644,6 +644,8 @@ final class GateD7Glow {
 
    /** The quiet water behind something, while a wave is on its way. */
    void quiet(double x, double z, double half, double deep, boolean west, float shown) {
+      x += this.ox;
+      z += this.oz;
       List<double[]> lines = new ArrayList<>();
       double x0 = west ? x : x - half, x1 = west ? x + deep : x + half, z0 = west ? z - half : z, z1 = west ? z + half : z + deep;
       lines.add(new double[]{1, 0, -x0});
