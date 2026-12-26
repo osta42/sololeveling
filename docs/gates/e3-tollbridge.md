@@ -3,6 +3,10 @@ Rank E. Lord: The Toll. 88 x 60 x 106 blocks, of which hunters use a bridge 41 l
 
 **How to read the numbers.** Places are (x, y, z) from the middle: x grows east, z grows south, y 0 is where hunters' feet are on the bridge. 20 ticks are one second. Health "1.0" is an ordinary monster of the gate's level. "Share" is what a blow is given as `power(share)`.
 
+![The Tollbridge](../shots/gates/worlds/e3-tollbridge.png)
+
+![Drawing](e3-tollbridge.png)
+
 ## 1. In one paragraph
 A gorge full of pale green mist, and one stone bridge over it, straight ahead of you. It has rained; the paving shines. Stone beasts sit on the posts of the parapet. At the far end is a square, and behind it a gate tower with an open stone hand over its door. Somebody very large leans on the toll bar, chin on arms, and has done so for so long that the bridge has grown over him to the ribs. He has two coins where his eyes should be. The paving gets up and rolls at you. The beasts leave their posts. They are not very strong. But it is a bridge, and they push. When it is quiet the bar goes up, and the keeper wants what is owed. When he falls, nobody has to hold the bridge up any more. It lets go, arch by arch, from the side you came from up to the stones just behind you. The mist goes down after it. There was a green valley there all along, and the sun is on the river.
 
@@ -51,17 +55,18 @@ Nearly everything is Minecraft blocks.
 - **Accent:** vermilion, `0xE2492F`: the bar, the banners, the band on his arm. **Warnings: coin gold, `0xFFC83C`.** Where gold lies on the paving, something is due there.
 
 ## 5. Carved shapes
-| Shape | Boxes, about | Moves |
+| Shape | Boxes | Moves |
 |---|---|---|
-| `hall` | 1,500 | The stone hand and banners on the tower, vines, the cart, the shelf in the keeper's room, broken bridges far off, birds |
-| `toll` | 700 | The Lord; also as a thing, leaning on the bar before he fights |
-| `sett` | 220 | |
-| `gutterling` | 230 | |
-| `bar` | 40 | The toll bar: goes up |
-| `wall` | 40 | A piece of parapet that leans out and falls |
-| `arch` | 450 | An arch as it falls, in fifteen lumps |
-| `horse` | 40 | The thing to find |
-| `coins` | 20 | What is left of him |
+| `hall` | 679 | The stone hand and banners on the tower, vines, the cart, the shelf in the keeper's room, broken bridges far off, birds |
+| `toll` | 356 | The Lord; also as a thing, leaning on the bar before he fights |
+| `sett` | 115 | |
+| `gutterling` | 105 | |
+| `bar` | 33 | The toll bar: goes up |
+| `wall` | 24 | A piece of parapet that leans out and falls |
+| `arch` | 426 | An arch as it falls, in fifteen lumps |
+| `horse` | 27 | The thing to find |
+| `coins` | 28 | What is left of him |
+| `spot` | 14 | A coin on the paving, in the middle of a ring that is due |
 
 Mist, river, far cliffs and warnings are drawn by this gate's own art, as in e1 and d7. No shared file is changed for it.
 
@@ -94,7 +99,7 @@ It pounces every second time at least, so it always comes down. **Together:** on
 **Look:** a troll of masonry, 3.8 blocks from the paving to the lamp on his back, and nobody knows how much more below. He stands in the bridge to the ribs and wades in it as in water: the setts part before him and close behind. Arms as long as he is, with hands like doors. His back has become a piece of bridge, with a bit of parapet, a crooked lamp and a small pine. Two gold coins for eyes. A mouth like the slot of a money box. On a chain round his neck the toll box; round his right arm the vermilion and white of a broken bar. From 40 blocks: the arch of his back, the lamp, the two gold points.
 **Numbers:** health of a rank E Lord (10), damage 1.5, speed 0.2, thrown distance 5.
 
-**Before:** he leans on the bar. When the eighth creature is down he lifts his arms, and the bar goes up. When a hunter comes near he straightens.
+**Before:** he leans on the bar. When the eighth creature is down he lifts his arms, the bar goes up, and he sinks into the paving. When a hunter steps onto the square he comes up in the middle of it. Nobody passes the bar while it is down.
 
 | Attack | Warning | What | Share | Parry | Answer |
 |---|---|---|---|---|---|
@@ -103,7 +108,7 @@ It pounces every second time at least, so it always comes down. **Together:** on
 | Under the Arch | 20 ticks: he sinks; then a heap of moving setts, never faster than a hunter walks quickly | He goes to the hunter who is farthest off, stops, and comes up there after 26 ticks in a ring 2.6 wide | 1.1 | no | Run from the heap; when the ring lies still, leave it. He is stuck in his own hole for 60 ticks: the great opening |
 
 - **For a party:** Under the Arch goes to whoever is farthest off. That one leads him away from the broken edge, and the others stand ready. One hunter alone simply walks him to a good place.
-- **He has a turn at half health** though rank E asks for none: he knocks twice on the paving, and from then on Move Along may come twice, there and back, the second after 20 ticks.
+- **He has a turn at half health** though rank E asks for none: he knocks twice on the paving, and from then on Move Along may come twice: the second from the other hand, aimed anew, after 20 ticks.
 - **Dying:** he stops. He looks at his hands. Then he comes apart into setts from the lamp down, quite gently, and his two coins roll in a ring and lie still.
 
 **Red gate (a second phase):** he strikes the square, and every piece of parapet still standing there falls at once. (A rank E gate never rolls red today; the phase is there if the owner changes that, and for the test run.)
@@ -116,8 +121,8 @@ Rank E can roll only the purge, and no twist.
 | 0:00 | The bank. Wind, water far below. Nothing until somebody walks onto the bridge |
 | 0:10 | A heap of setts gets up. On a post something opens its eyes |
 | 0:20 | The first push: "Crouch to hold your footing." |
-| 2:15 | The eighth is down. He lifts his arms, the bar goes up |
-| 2:30 | He straightens |
+| 2:15 | The eighth is down. He lifts his arms, the bar goes up, he sinks into the road |
+| 2:30 | He comes up in the middle of the square |
 | 4:50 | He comes apart |
 
 Hunters who dig: the floor of the bridge, posts, parapet and tower cannot be dug.
@@ -146,7 +151,7 @@ In the floor of one refuge some stones are missing, and there are steps. They le
 - **The gate stone:** a ring of stone brick, 5 blocks tall, with a red and white bar leaning against it. Mist runs out along the ground.
 
 ## 12. Building notes
-- Blocks: about 45,000 (limit 60,000). No falling blocks, no fluids: the river is drawn.
+- Blocks: 52,778 and 52,566 (limit 60,000). Boxes: 1,807 (limit 24,000). No falling blocks, no fluids: the river is drawn.
 - Order: sums and place; walk check; shapes; creatures; the Toll; mist and warnings; ending.
 - Hard parts: which piece of parapet holds whom; the leap from post to post; nobody left behind in the ending.
 
@@ -160,3 +165,21 @@ In the floor of one refuge some stones are missing, and there are steps. They le
 7. The square stays. Who is behind is carried over.
 8. The light is a grey-green morning after rain, so that e1's night, e2's evening and d7's bright beach are not repeated.
 9. No line is spoken.
+
+## 14. What was built, and where it differs from the first plan
+Built 2026-12-26 in `GateE3*.java` and `client/GateE3Art.java`, `client/GateE3Glow.java`. No shared file was changed.
+- **He sinks and comes up again** instead of straightening at the bar: so the fight begins in the middle of the square, not at its edge.
+- **A Sett can go over the edge.** Rolled or thrown through a gap in the parapet, it is gone and counts as down.
+- **Ledges.** The gorge's walls lean in lower down. Whoever lands on a ledge there, or on a pier's foot, is handed on to the mist and set back like anyone who fell.
+- **Red gates and waves** cannot be rolled at rank E. Both are written all the same, for the test run.
+- **In the ending** the cart, the shelf, the horse and the bar go with the arch they stood on, and the stumps of the piers are full of rubble.
+
+**Checked without the game:** it compiles; heart, chest and every creature can be walked to in both arrangements, for one to four hunters; every picture of `tools/gate-preview` was looked at, and the valley once more with the arches gone.
+
+**Only a game can show:**
+1. Whether a push is felt as strong but fair, and whether crouching is found in time.
+2. Whether a piece of parapet always holds the first one pushed against it (it is a matter of a few hundredths of a block at speed).
+3. The Gutterlings' flight from post to post, and the Toll wading round the hole in the second arrangement.
+4. Being carried to the square in the ending, with several hunters, and after leaving the game and coming back.
+5. The mist and the warnings with shaders on.
+6. How long it takes: 4 to 5 minutes is a guess.

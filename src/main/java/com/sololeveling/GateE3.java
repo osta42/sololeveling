@@ -203,14 +203,14 @@ public final class GateE3 extends GatePlan {
    protected void begin(GateStage stage) {
       stage.prop("hall", 0, 0, 0, 0, stage.arrangement);
       int side = GateE3Bridge.stair(stage.arrangement);
-      stage.prop("horse", side * 0.1, -4.5, GateE3Bridge.PIERS[1] - 1, side * 24, 0, 0.8F, 0.9F, (horse, hunter) -> {
+      stage.memory.put("horse", stage.prop("horse", side * 0.1, -4.5, GateE3Bridge.PIERS[1] - 1, side * 24, 0, 0.8F, 0.9F, (horse, hunter) -> {
          if (horse.state() == 0) {
             horse.state(1);
             stage.sound(SoundEvents.WOOD_HIT, 0, -4.5, -2, 0.8F, 1.6F);
             stage.sound(SoundEvents.NOTE_BLOCK_XYLOPHONE.value(), 0, -4.5, -2, 0.8F, 1.3F);
             stage.find(hunter);
          }
-      });
+      }).getId());
       stage.memory.put("bar", stage.prop("bar", 6, 0, BAR + 0.75, 0, 0).getId());
       stage.memory.put("leans", stage.prop("toll", 0, 0, LEANS, 0, 0, 2.6F, 3.4F, (prop, hunter) -> {
          stage.sound(SoundEvents.SHIELD_BLOCK, 0, 2, LEANS, 1.0F, 0.6F);
@@ -434,6 +434,11 @@ public final class GateE3 extends GatePlan {
          // the lumps are drawn before the blocks go
          if (t == goes + 1) {
             GateE3Fight.letGo(stage, from, to);
+            // what stood on it goes with it; the cart and the shelf are the art's business
+            FloorProp stood = i == 0 ? null : this.thing(stage, i == 1 ? "horse" : "bar");
+            if (stood != null) {
+               stood.discard();
+            }
          }
          if (t > goes && t < goes + 16 && t % 2 == 0) {
             Vec3 at = stage.world(0, -4 - (t - goes) * 0.4, mid);

@@ -183,6 +183,23 @@ final class GateE3Fight {
             }
          }
       }
+      // what is left of a pier is full of rubble, not hollow
+      for (int pier : GateE3Bridge.PIERS) {
+         if (pier > from || pier < to) {
+            continue;
+         }
+         for (int x = -7; x <= 7; x++) {
+            for (int z = pier - 1; z <= pier + 1; z++) {
+               double h = Sculpt.hash(x, 517, z);
+               for (int y = -18; y <= (h > 0.7 ? -15 : h > 0.2 ? -16 : -17); y++) {
+                  at.set(stage.middle.getX() + x, stage.middle.getY() + y, stage.middle.getZ() + z);
+                  if (stage.level.getBlockState(at).isAir()) {
+                     stage.level.setBlock(at, (Sculpt.hash(x, y, z + 40) > 0.6 ? Blocks.MOSSY_COBBLESTONE : Sculpt.hash(x, y, z + 90) > 0.5 ? Blocks.COBBLESTONE : Blocks.ANDESITE).defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+                  }
+               }
+            }
+         }
+      }
    }
 
    /** Sets everyone who is south of this line down on the square, unhurt. */

@@ -410,6 +410,16 @@ final class GateE3Art extends FloorArt {
    private void hall(DeepArt.Pose p, float age, int arrangement, float ends) {
       p.hide("cart" + (1 - arrangement)).hide("shelf" + (1 - arrangement));
       p.turn("wheel" + arrangement, age * 0.5F + 12 * sin(age * 0.021F), 0, 0);
+      // the cart goes down with its arch, and the shelf with the pier's head
+      float drops = ends - GateE3Bridge.LETS_GO[arrangement == 0 ? 0 : 2] - 5;
+      if (drops > 60) {
+         p.hide("cart" + arrangement);
+      } else if (ends >= 0 && drops > 0) {
+         p.move("cart" + arrangement, 0, -0.024F * drops * drops, 0).turn("cart" + arrangement, 1.9F * drops, 0, 1.2F * drops);
+      }
+      if (ends > GateE3Bridge.LETS_GO[1]) {
+         p.hide("shelf" + arrangement);
+      }
       for (int i = 0; i < 4; i++) {
          float wind = 1 + 0.6F * sin(age * 0.013F + i);
          p.turn("rag" + i, wind * (3 + 3 * sin(age * 0.06F + i * 1.7F)), 0, 0);
