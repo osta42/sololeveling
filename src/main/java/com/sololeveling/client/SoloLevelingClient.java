@@ -141,6 +141,19 @@ public class SoloLevelingClient {
          Minecraft mc = Minecraft.getInstance();
          if (mc.player != null && (mc.screen == null || mc.screen instanceof SpireScreen)) {
             mc.setScreen(new SpireScreen(menu));
+         } else if (mc.player != null && !menu.mates().isEmpty()) {
+            // whatever is on screen stays: the server says it in chat instead
+            net.neoforged.neoforge.network.PacketDistributor.sendToServer(new Net.Action(com.sololeveling.Actions.SPIRE_BUSY, 0, 0));
+         }
+      };
+      Net.clientLook = look -> {
+         Minecraft mc = Minecraft.getInstance();
+         if (mc.screen instanceof SpireScreen screen) {
+            if (look.floor() <= 0) {
+               mc.setScreen(null);
+            } else {
+               screen.follow(look.floor());
+            }
          }
       };
       NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, event -> {

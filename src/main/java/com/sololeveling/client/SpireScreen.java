@@ -76,7 +76,27 @@ public class SpireScreen extends Screen {
       super(Component.translatable("gui.solo_leveling.spire.title"));
       this.menu = menu;
       this.cleared = Math.clamp(menu.cleared(), 0, Floors.FLOORS);
-      this.selected = this.next();
+      this.selected = menu.look() > 0 ? Math.clamp(menu.look(), 1, Floors.FLOORS) : this.next();
+   }
+
+   /** True when another member of the party chooses and this hunter only looks on. */
+   private boolean watching() {
+      return !this.menu.chooser().isEmpty();
+   }
+
+   /** The chooser has picked out another floor. */
+   void follow(int floor) {
+      if (this.watching()) {
+         this.selected = Math.clamp(floor, 1, Floors.FLOORS);
+      }
+   }
+
+   @Override
+   public void onClose() {
+      if (this.party()) {
+         PacketDistributor.sendToServer(new Net.Action(Actions.SPIRE_CLOSE, 0, 0));
+      }
+      super.onClose();
    }
 
    /** The highest floor the hunter may enter. */
@@ -134,9 +154,12 @@ public class SpireScreen extends Screen {
 
    private void select(int floor) {
       int to = Math.clamp(floor, 1, Floors.FLOORS);
-      if (to != this.selected) {
+      if (to != this.selected && !this.watching()) {
          this.selected = to;
          this.click(1.4F);
+         if (this.party()) {
+            PacketDistributor.sendToServer(new Net.Action(Actions.SPIRE_LOOK, to, 0));
+         }
       }
    }
 
@@ -204,7 +227,7 @@ public class SpireScreen extends Screen {
       this.party(g, player, x + PAD, top + gridH + 21, GRID_W, bottom - (top + gridH + 21));
       int dx = x + PAD + GRID_W + 14;
       this.detail(g, player, dx, top, x + W - PAD - dx, bottom - top);
-      Ui.textCentered(g, this.font, Component.translatable("gui.solo_leveling.spire.hint"), x + W / 2, y + H - 13, Ui.FAINT);
+      Ui.textCentered(g, this.font, Component.translatable(this.watching() ? "gui.solo_leveling.spire.hint.watch" : "gui.solo_leveling.spire.hint"), x + W / 2, y + H - 13, Ui.FAINT);
       if (unfolding) {
          g.disableScissor();
       }
@@ -506,6 +529,18 @@ public class SpireScreen extends Screen {
       int bh = 20;
       int by = y + h - bh - 11;
       boolean asking = this.asking();
+      if (this.watching()) {
+         // no button: who chooses, with the gold mark of a leader
+         g.fillGradient(x, by, x + w, by + bh, 0xFF2A2410, 0xFF14100A);
+         g.renderOutline(x, by, w, bh, Ui.alpha(Ui.GOLD, 0x70 + Math.round(0x50 * pulse())));
+         Component line = Component.translatable("gui.solo_leveling.spire.choosing",
+            this.font.plainSubstrByWidth(this.menu.chooser(), w - 28 - this.font.width(Component.translatable("gui.solo_leveling.spire.choosing", ""))));
+         int lineW = this.font.width(line) + 9;
+         PartyClient.leaderMark(g, x + (w - lineW) / 2, by + 6);
+         Ui.text(g, this.font, line, x + (w - lineW) / 2 + 9, by + 6, Ui.GOLD);
+         Ui.textCentered(g, this.font, Component.translatable("gui.solo_leveling.spire.choosing.hint"), x + w / 2, by + bh + 3, Ui.FAINT);
+         return;
+      }
       if (asking) {
          float p = pulse();
          g.fillGradient(x, by, x + w, by + bh, 0xFF0F3A58, 0xFF08243A);
@@ -540,7 +575,7 @@ public class SpireScreen extends Screen {
     * party it stays open to show the ready check, and closes when the floor takes them (or Esc).
     */
    private void ascend() {
-      if (!this.open(this.selected) || this.asking()) {
+      if (this.watching() || !this.open(this.selected) || this.asking()) {
          return;
       }
       this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.BEACON_ACTIVATE, 1.3F));

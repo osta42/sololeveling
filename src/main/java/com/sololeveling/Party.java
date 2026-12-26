@@ -70,6 +70,8 @@ public final class Party {
    public static final int PROMPT_SUMMON = 2;
    /** After a Spire floor is cleared: on to the next floor (a = its number), or back to the hall. */
    public static final int PROMPT_FLOOR = 3;
+   /** No question: somebody else is being asked whether to go on to floor a, and this hunter waits. (4 camps, 6 gates.) */
+   public static final int PROMPT_WAIT = 9;
 
    /** A member's answer in a ready check. */
    public static final int WAITING = 1;

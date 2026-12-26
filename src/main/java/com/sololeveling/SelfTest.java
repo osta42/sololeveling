@@ -2335,6 +2335,7 @@ public final class SelfTest {
       net.minecraft.core.BlockPos middle = first.getCenter();
       this.check("an empty floor's place is wiped", Floors.slot(1) == null && Floors.slot(2) == null
          && level.getBlockState(new net.minecraft.core.BlockPos(middle.getX(), Pocket.Y, middle.getZ())).isAir());
+      this.partyMenu(server, level, player, data, hall);
       Floors.setCleared(server, 9);
       data.time("spire.rest", 0L);
       player.setPos(0.5, hall, 0.5);
@@ -2647,6 +2648,104 @@ int levelWas = data.level;
       hunter.setHealth(hunter.getMaxHealth());
       all.put(hunter.getUUID(), hunter);
       return hunter;
+   }
+
+   /** The floor menu and the "go on?" box of a party: everyone sees them, one hunter answers (owner, 2026-12-26). */
+   private void partyMenu(net.minecraft.server.MinecraftServer server, ServerLevel level, FakePlayer lead, PlayerData data, double hall) {
+      Party.reset();
+      FloorMenu.reset();
+      java.util.Map<java.util.UUID, net.minecraft.server.level.ServerPlayer> all = new java.util.HashMap<>();
+      var lookupWas = Party.lookup;
+      Party.lookup = all::get;
+      try {
+         data.time("spire.rest", 0L);
+         lead.setPos(0.5, hall, 0.5);
+         all.put(lead.getUUID(), lead);
+         ServerLevel overworld = server.overworld();
+         FakePlayer b = hunter(overworld, "MenuBryn", lead, all);
+         FakePlayer c = hunter(overworld, "MenuCole", lead, all);
+         for (FakePlayer hunter : new FakePlayer[] {b, c}) {
+            Sys.setLevel(hunter, 120);
+            hunter.setPos(0.5, hall, 1.5);
+         }
+         boolean made = Party.create(lead) == Party.Result.OK;
+         Party.Group group = Party.of(lead);
+         made &= Party.join(b, group) == Party.Result.OK && Party.join(c, group) == Party.Result.OK;
+
+         // ---- the leader is far away, a member opens it at the dais
+         lead.setPos(400.5, hall, 0.5);
+         Floors.showMenu(b);
+         FloorMenu.Session menu = FloorMenu.of(group);
+         this.check("a member opens the floor menu: all three have it, and the leader chooses", made && menu != null && menu.shown.size() == 3 && menu.chooser.equals(lead.getUUID()));
+         FloorMenu.looking(b, 1);
+         int looked = menu == null ? 0 : menu.look;
+         FloorMenu.looking(lead, 1);
+         this.check("only the leader's pick moves the others' view", looked == 2 && menu != null && menu.look == 1);
+         Floors.enter(b, 1);
+         Floors.enter(c, 1);
+         this.check("nobody else can choose, whatever their game sends", group.check == null && FloorMenu.answering(b) == null);
+         FloorMenu.closed(c);
+         this.check("closing it closes only one's own view", menu != null && menu.shown.size() == 2 && FloorMenu.of(group) == menu);
+         Floors.enter(lead, 1);
+         this.check("the leader's choice counts from afar, and the others are asked", group.check != null && menu != null && menu.asking && menu.shown.size() == 1
+            && Party.promptOf(b.getUUID()) != 0 && Party.promptOf(c.getUUID()) != 0);
+         Party.answer(b, Party.promptOf(b.getUUID()), false);
+         this.check("one is not ready: the leader still has the menu and may choose again", group.check == null && FloorMenu.of(group) == menu && FloorMenu.answering(lead) == menu);
+         FloorMenu.closed(lead);
+         this.check("the leader closes it for everyone", FloorMenu.of(group) == null);
+         Floors.enter(lead, 1);
+         this.check("a choice without an open menu at the dais is refused", group.check == null && Floors.floor(lead) == 0);
+
+         // ---- who is not disturbed
+         var zombie = EntityType.ZOMBIE.create(level);
+         c.setLastHurtByMob(zombie);
+         Floors.showMenu(b);
+         menu = FloorMenu.of(group);
+         this.check("a member in a fight keeps their screen and is told in chat", menu != null && !menu.shown.contains(c.getUUID()) && menu.told.contains(c.getUUID()) && menu.shown.size() == 2);
+         c.setLastHurtByMob(null);
+         FloorMenu.busy(lead);
+         boolean kept = menu != null && !menu.shown.contains(lead.getUUID()) && menu.told.contains(lead.getUUID()) && FloorMenu.answering(lead) == null;
+         FloorMenu.upkeep();
+         this.check("a leader with another screen open is told, and gets the menu when that is over", kept && menu.shown.contains(lead.getUUID()) && FloorMenu.answering(lead) == menu);
+         all.remove(lead.getUUID());
+         FloorMenu.upkeep();
+         this.check("the leader leaves the game: whoever opened it chooses", menu != null && menu.chooser.equals(b.getUUID()) && FloorMenu.answering(b) == menu);
+         all.put(lead.getUUID(), lead);
+         FloorMenu.upkeep();
+         this.check("the leader is back and chooses again", menu != null && menu.chooser.equals(lead.getUUID()) && FloorMenu.answering(b) == null);
+         b.setPos(60.5, hall, 0.5);
+         FloorMenu.upkeep();
+         this.check("everyone has left the dais: the menu closes", FloorMenu.of(group) == null);
+
+         // ---- after a clear
+         b.setPos(0.5, hall, 1.5);
+         lead.setPos(0.5, hall, 0.5);
+         Floors.setCleared(server, 0);
+         boolean on = Floors.start(lead, 1) && Floors.start(b, 1) && Floors.start(c, 1);
+         for (net.minecraft.world.entity.Mob mob : Floors.mobs(lead)) {
+            mob.discard();
+         }
+         Floors.stepNow(lead);
+         this.check("after a clear the others see who is being asked", on && Floors.waitsFor(lead.getUUID()) == null && lead.getUUID().equals(Floors.waitsFor(b.getUUID()))
+            && lead.getUUID().equals(Floors.waitsFor(c.getUUID())) && Party.promptOf(lead.getUUID()) != 0);
+         Party.answer(b, Party.promptOf(b.getUUID()), true);
+         this.check("a waiting member's answer decides nothing", group.check == null && Floors.floor(b) == 1 && Floors.floor(lead) == 1);
+         Party.answer(lead, Party.promptOf(lead.getUUID()), true);
+         this.check("the leader says yes: the waiting boxes go and the ready check comes", group.check != null && Floors.waitsFor(c.getUUID()) == null && Party.promptOf(c.getUUID()) != 0);
+         Party.answer(c, Party.promptOf(c.getUUID()), false);
+         this.check("one no: the leader is asked again, and the others see it again", group.check == null && lead.getUUID().equals(Floors.waitsFor(c.getUUID())) && Party.promptOf(lead.getUUID()) != 0);
+         Floors.withdraw(lead);
+         this.check("the leader goes: the box no longer names them", !lead.getUUID().equals(Floors.waitsFor(b.getUUID())) && !lead.getUUID().equals(Floors.waitsFor(c.getUUID())));
+         Floors.withdraw(b);
+         Floors.withdraw(c);
+         this.check("nobody waits after leaving the floor", Floors.waitsFor(b.getUUID()) == null && Floors.waitsFor(c.getUUID()) == null);
+      } finally {
+         Floors.withdraw(lead);
+         Floors.wipeEmpty(server, true);
+         FloorMenu.reset();
+         Party.reset();
+         Party.lookup = lookupWas;
+      }
    }
 
    /** The raid registry: the list, levels, walking in, the raid's monsters, clearing, the refresh, saving. */

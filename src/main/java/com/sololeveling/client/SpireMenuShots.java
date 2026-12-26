@@ -24,7 +24,9 @@ final class SpireMenuShots {
       "gui.solo_leveling.spire.party.going", "gui.solo_leveling.spire.party.checking", "gui.solo_leveling.spire.party.hall",
       "gui.solo_leveling.spire.party.away", "gui.solo_leveling.spire.party.offline", "gui.solo_leveling.spire.party.solo",
       "gui.solo_leveling.spire.party.solo.hint", "gui.solo_leveling.spire.enter.party", "gui.solo_leveling.spire.asking",
-      "gui.solo_leveling.spire.asking.hint", "gui.solo_leveling.spire.level.value"};
+      "gui.solo_leveling.spire.asking.hint", "gui.solo_leveling.spire.level.value",
+      "gui.solo_leveling.spire.choosing", "gui.solo_leveling.spire.choosing.hint", "gui.solo_leveling.spire.hint.watch", "prompt.solo_leveling.floor.wait",
+      "spire.solo_leveling.menu.open", "spire.solo_leveling.menu.choose"};
    private static final UUID RHEA = UUID.fromString("0b6a3f0e-0000-4000-8000-000000000002");
    private static final UUID TAMSIN = UUID.fromString("0b6a3f0e-0000-4000-8000-000000000003");
    private static final UUID ODO = UUID.fromString("0b6a3f0e-0000-4000-8000-000000000004");
@@ -134,7 +136,33 @@ final class SpireMenuShots {
          case 64 -> shoot(mc, "sl-spire-menu-scale2.png");
          case 66 -> open(mc, new Net.SpireMenu(Floors.FLOORS, upTo(Floors.FLOORS - 1), List.of()), Floors.FLOORS);
          case 86 -> shoot(mc, "sl-spire-menu-done-scale2.png");
+         case 88 -> {
+            // the party's leader chooses, this hunter looks on
+            scale(mc, 3);
+            PartyClient.state = state(mc, false);
+            Net.SpireMenu menu = party(mc, 14, upTo(12));
+            open(mc, new Net.SpireMenu(menu.cleared(), menu.mine(), menu.mates(), "Tamsin_Vale", true, 15), 0);
+         }
          case 90 -> {
+            if (mc.screen instanceof SpireScreen s) {
+               s.keyPressed(org.lwjgl.glfw.GLFW.GLFW_KEY_LEFT, 0, 0);
+               boolean still = s.selected == 15;
+               Net.clientLook.accept(new Net.SpireLook(9));
+               check.accept("the read-only menu ignores this hunter's keys and follows the leader's pick", still && s.selected == 9);
+            } else {
+               check.accept("the read-only menu is open", false);
+            }
+         }
+         case 108 -> shoot(mc, "sl-spire-menu-watch-scale3.png");
+         case 110 -> {
+            Net.clientLook.accept(new Net.SpireLook(0));
+            check.accept("it closes when the choice is made", mc.screen == null);
+            PartyClient.onPrompt(new Net.Prompt(9100, Party.PROMPT_WAIT, Party.FLOOR, 15, 0, 1200, "Tamsin_Vale"));
+            check.accept("the waiting box takes no answer", !PartyClient.answer(true) && PartyClient.asked() != null);
+         }
+         case 128 -> shoot(mc, "sl-spire-wait-scale3.png");
+         case 132 -> {
+            PartyClient.clear();
             mc.setScreen(null);
             return true;
          }

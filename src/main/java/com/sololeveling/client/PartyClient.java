@@ -59,6 +59,9 @@ final class PartyClient {
          }
          return;
       }
+      if (next.kind() == Party.PROMPT_WAIT && asked() != null && prompt.kind() != Party.PROMPT_WAIT) {
+         return; // a question that needs this hunter's own answer comes first
+      }
       prompt = next;
       promptAt = System.currentTimeMillis();
       promptUntil = promptAt + next.ticks() * 50L;
@@ -82,7 +85,7 @@ final class PartyClient {
    /** Answers the question on screen. Returns false when there is none. */
    static boolean answer(boolean yes) {
       Net.Prompt open = asked();
-      if (open == null) {
+      if (open == null || open.kind() == Party.PROMPT_WAIT) {
          return false;
       }
       PacketDistributor.sendToServer(new Net.Action(Actions.PROMPT_ANSWER, open.id(), yes ? 1 : 0));
@@ -207,7 +210,8 @@ final class PartyClient {
       Font font = mc.font;
       long now = System.currentTimeMillis();
       boolean summon = open.kind() == Party.PROMPT_SUMMON;
-      boolean floor = open.kind() == Party.PROMPT_FLOOR;
+      boolean wait = open.kind() == Party.PROMPT_WAIT;
+      boolean floor = open.kind() == Party.PROMPT_FLOOR || wait;
       int color = summon || floor ? Ui.GOLD : Ui.CYAN;
       // slides in from the edge
       float in = Math.clamp((now - promptAt) / 180.0F, 0.0F, 1.0F);
@@ -228,6 +232,13 @@ final class PartyClient {
       float left = Math.clamp((promptUntil - now) / (float)Math.max(1L, promptUntil - promptAt), 0.0F, 1.0F);
       g.fill(x + 9, y + 31, x + w - 8, y + 32, 0xFF12304A);
       g.fill(x + 9, y + 31, x + 9 + Math.round((w - 17) * left), y + 32, color);
+      if (wait) {
+         // nothing to press: who is being asked
+         leaderMark(g, x + 9, y + 40);
+         Component line = Component.translatable("prompt.solo_leveling.floor.wait", font.plainSubstrByWidth(open.who(), w - 26 - font.width(Component.translatable("prompt.solo_leveling.floor.wait", ""))));
+         Ui.text(g, font, line, x + 18, y + 40, Ui.TEXT);
+         return;
+      }
       int kx = keycap(g, font, x + 9, y + 38, SoloLevelingClient.ACCEPT.getTranslatedKeyMessage(),
          Component.translatable(floor ? "prompt.solo_leveling.floor.yes" : summon ? "prompt.solo_leveling.go" : "prompt.solo_leveling.yes"), GREEN);
       keycap(g, font, kx + 12, y + 38, SoloLevelingClient.DECLINE.getTranslatedKeyMessage(),

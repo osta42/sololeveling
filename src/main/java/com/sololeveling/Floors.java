@@ -148,6 +148,11 @@ public final class Floors {
    private static final Map<UUID, Integer> IN = new HashMap<>();
    /** The "go on?" on a hunter's screen: it goes when they leave the floor any other way. */
    private static final Map<UUID, Integer> ASKED = new HashMap<>();
+   /** The boxes of those who wait while their party's decider is asked: the box, and whom it names. */
+   private static final Map<UUID, Waiting> WAITING = new HashMap<>();
+
+   private record Waiting(int prompt, UUID decider) {
+   }
    /** Floors whose place is built. */
    private static final Map<Integer, Pocket.Slot> BUILT = new HashMap<>();
    /** Built floors with nobody on them, and the game time they emptied. */
@@ -614,8 +619,20 @@ public final class Floors {
 
    /** Shows the player the floor menu. */
    public static void showMenu(ServerPlayer player) {
+      FloorMenu.open(player);
+   }
+
+   /** The menu for one hunter: {@code chooser} is empty when it is theirs to answer, {@code called} when somebody else opened it. */
+   static void sendMenu(ServerPlayer player, String chooser, boolean called, int look) {
       player.syncData(SoloLeveling.DATA);
-      PacketDistributor.sendToPlayer(player, menu(player));
+      Net.SpireMenu menu = menu(player);
+      PacketDistributor.sendToPlayer(player, new Net.SpireMenu(menu.cleared(), menu.mine(), menu.mates(), chooser, called, look));
+   }
+
+   /** In the hall, at the dais or in the car standing there. */
+   static boolean atDais(ServerPlayer player) {
+      return player.level().dimension() == Level.OVERWORLD && Math.abs(player.getY() - hallY(Spire.state(player.getServer().overworld()))) <= 2.5
+         && player.getX() * player.getX() + player.getZ() * player.getZ() <= 8.0 * 8.0;
    }
 
    /**
@@ -639,14 +656,15 @@ public final class Floors {
    }
 
    /**
-    * The menu's answer: the hunter at the dais asks for a floor. Everything is checked again here. A party is asked
-    * whether it is ready first; its members in the hall then go together.
+    * The menu's answer: the hunter at the dais asks for a floor. Everything is checked again here. A party's leader may
+    * answer from elsewhere while another member has the menu open at the dais. A party is asked whether it is ready
+    * first; everyone who can come then goes together.
     */
    public static void enter(ServerPlayer player, int floor) {
       MinecraftServer server = player.getServer();
       Spire.State spire = Spire.state(server.overworld());
-      if (!spire.complete() || player.isSpectator() || !player.isAlive() || player.level().dimension() != Level.OVERWORLD
-         || Math.abs(player.getY() - hallY(spire)) > 2.5 || player.getX() * player.getX() + player.getZ() * player.getZ() > 8.0 * 8.0
+      FloorMenu.Session menu = FloorMenu.answering(player);
+      if (!spire.complete() || player.isSpectator() || !player.isAlive() || menu == null && !atDais(player)
          || player.level().getGameTime() < Sys.data(player).time("spire.rest") || floor < 1 || floor > FLOORS || floor > cleared(server) + 1
          || IN.containsKey(player.getUUID())) {
          return;
@@ -667,7 +685,8 @@ public final class Floors {
          player.sendSystemMessage(Component.translatable(Party.Result.NOT_LEADER.key()));
          return;
       }
-      Party.readyCheck(player, Party.FLOOR, floor, 0, () -> {
+      boolean asked = Party.readyCheck(player, Party.FLOOR, floor, 0, () -> {
+         FloorMenu.end(menu);
          if (car && !Ride.free()) {
             Ride.call(server, player, floor); // says that it is on its way
             return;
@@ -688,7 +707,10 @@ public final class Floors {
          if (car) {
             Ride.call(server, player, floor);
          }
-      });
+      }, () -> FloorMenu.refused(menu));
+      if (asked) {
+         FloorMenu.asked(menu);
+      }
    }
 
    /** Whether a party member who said yes can be taken along from where they are. */
@@ -746,6 +768,39 @@ public final class Floors {
          }
          ASKED.put(player.getUUID(), Party.prompt(player, Party.PROMPT_FLOOR, Party.FLOOR, next, 0, rest, Integer.toString(next), (asked, yes) -> answer(asked, floor, yes)));
       }
+      // the rest of the party sees that the question is asked, and to whom (owner, 2026-12-26)
+      for (ServerPlayer player : List.copyOf(instance.hunters.values())) {
+         ServerPlayer decider = decider(instance, player);
+         Waiting old = WAITING.get(player.getUUID());
+         if (decider == player || !ASKED.containsKey(decider.getUUID()) || Ride.travelling(player) || old != null && old.decider().equals(decider.getUUID())) {
+            continue;
+         }
+         unwait(player.getUUID());
+         UUID id = player.getUUID();
+         WAITING.put(id, new Waiting(Party.prompt(player, Party.PROMPT_WAIT, Party.FLOOR, next, 0, rest, decider.getGameProfile().getName(), (asked, yes) -> WAITING.remove(id)), decider.getUUID()));
+      }
+   }
+
+   private static void unwait(UUID player) {
+      Waiting old = WAITING.remove(player);
+      if (old != null) {
+         Party.cancel(old.prompt());
+      }
+   }
+
+   /** Whom this hunter's box says they wait for, or null. */
+   static UUID waitsFor(UUID player) {
+      Waiting waiting = WAITING.get(player);
+      return waiting == null ? null : waiting.decider();
+   }
+
+   /** The decider has answered, or is gone: nobody waits for them any more. */
+   private static void answered(UUID decider) {
+      for (Map.Entry<UUID, Waiting> entry : List.copyOf(WAITING.entrySet())) {
+         if (entry.getValue().decider().equals(decider)) {
+            unwait(entry.getKey());
+         }
+      }
    }
 
    /** The whole party is ready: all of it goes into the car on this floor, wherever they were, and down. */
@@ -796,6 +851,8 @@ public final class Floors {
       if (floor == null) {
          return;
       }
+      unwait(player.getUUID());
+      answered(player.getUUID());
       Integer asked = ASKED.remove(player.getUUID());
       if (asked != null) {
          Party.cancel(asked);
@@ -1095,6 +1152,7 @@ public final class Floors {
          return;
       }
       ASKED.remove(player.getUUID());
+      answered(player.getUUID());
       Party.Group group = Party.of(player);
       if (yes && group != null && Party.online(group).size() > 1) {
          Runnable again = () -> {
@@ -1381,6 +1439,8 @@ public final class Floors {
       BUILT.clear();
       EMPTY.clear();
       AT_MENU.clear();
+      FloorMenu.reset();
+      WAITING.clear();
       Pocket.reset();
       Halls.reset();
       ServerLevel level = Pocket.level(server);
