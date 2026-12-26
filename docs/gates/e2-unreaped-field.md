@@ -28,7 +28,7 @@ A gold evening, and wheat higher than your head. There is no wind. Nothing moves
 
 **Never impossible to beat**
 - None is out of reach: all stand on level ground, and wheat stops no blow, arrow or spell.
-- If all are looked at, all can be struck. If none is, they come by themselves. Whatever is awake and has not come near for 30 seconds walks straight to a hunter; it does not wait or hide.
+- If all are looked at, all can be struck. If none is, they come by themselves. Whatever is awake goes to the nearest hunter; it does not wait or hide. If it finds no way for ten seconds, it stands somewhere unseen 7 to 11 blocks from them instead.
 - When two or fewer are left, chaff rises over each every three seconds, higher than the wheat, and a crow calls there.
 - Old Straw keeps the rule only with his foot (section 8): his arms work whoever looks.
 
@@ -39,8 +39,8 @@ A gold evening, and wheat higher than your head. There is no wind. Nothing moves
 | B The field | all inside the wall | 50 x 51 | The first fight. Lanes 4 wide, four round glades, wheat between |
 | C The threshing floor | (0, 0, -13) | 23 across | Old Straw's ground. A low wall, one gap in the south, 5 wide |
 | D The last sheaf | in a corner of the south | 4 across | Hidden. No lane goes there |
-| S The great post | (0, 0, -21) | 12 high | Where he hangs. Seen from everywhere |
-| M The mill | (-15, 5, -33) | 17 high, sails 28 across | Outside. The one great thing. It stands still |
+| S The great post | (0, 0, -21) | 14 high | Where he hangs, 9 up, dark against the sky. Seen from everywhere |
+| M The mill | (-15, 4, -33) | 17 high, sails 28 across | Outside. The one great thing. It stands still |
 
 - **Finding the way:** post and mill stand in the north and are higher than all wheat. Lanes are paler than the ground beside them. Where lanes part stands a post with a lantern. And one can simply walk through the wheat: it holds nobody up.
 - **No falls.** All is level. The field's wall is 3 high with briar on it. Who gets over it stands on the terraces outside, and beyond those is set back.
@@ -64,9 +64,9 @@ A gold evening, and wheat higher than your head. There is no wind. Nothing moves
 
 ## 5. Materials, light, colour
 Nearly everything is Minecraft blocks.
-- **Ground:** dirt, coarse and rooted dirt in furrows; lanes of path, packed mud and coarse dirt; stubble, poppies and cornflowers on their edges.
+- **Ground:** dirt, coarse and rooted dirt in furrows; lanes of packed mud, coarse and rooted dirt; stubble, poppies and cornflowers on their edges.
 - **Walls:** cobble, mossy cobble, andesite; oak and flowering azalea leaves as briar.
-- **Threshing floor:** smooth and cut sandstone and mud brick in a wheel of sixteen, a worn ring where the ox went round, stone brick at the edge.
+- **Threshing floor:** mud brick with twelve spokes of sandstone, a worn ring where the ox went round, stone brick in the middle.
 - **Mill:** cobble and stone brick, white clay, calcite; cap of dark oak. The sails are carved.
 - **Things:** ricks of hay, a cart, lantern posts of spruce.
 - **Light:** a sun a hand over the hills in the north, behind the post, so everything on it is dark. Gold haze from 30 blocks. Shadows violet, never black.
@@ -105,7 +105,7 @@ They wake one by one as a hunter comes within 11 blocks, never more than six awa
 |---|---|---|---|---|
 | **Reap** | 22 ticks: the scythe goes back, a blue bow on the ground | Everything from 2 to 5.6 blocks round his front, 230 degrees. Share 1.3. Mows all wheat there | Go in close to the post, or out. Can be parried | 34 open; 60 if parried |
 | **Row** | 18 ticks: he knocks once, a blue line runs out | A line 14 long and 1.4 wide towards a hunter; wheat shoots up along it. Share 0.9. One line for each hunter, at most three | Step aside. Cut the row, or use it to hide | 24 |
-| **Stand!** | 26 ticks: he lifts his hat, two lights open, all sound stops, blue edges show how far he sees | For 40 ticks **he** looks: 110 degrees, 24 blocks. Whoever walks or strikes in his sight is struck once, share 1.1, by crows. Whoever stands still is only another scarecrow | Stand still, or be out of his sight, or behind wheat. One may turn one's head | **50 open**: his head sinks |
+| **Stand!** | 26 ticks: he lifts his hat, two lights open, one low bell, blue edges show how far he sees | For 40 ticks **he** looks: 110 degrees, 24 blocks. Whoever walks or strikes in his sight is struck once, share 1.1, by crows. Whoever stands still is only another scarecrow | Stand still, or be out of his sight, or behind wheat. One may turn one's head | **50 open**: his head sinks |
 
 The third is the rule turned round, and it is what a party does better: those beside and behind him go on fighting. One hunter has the 50 ticks after it.
 
@@ -135,9 +135,9 @@ In a corner no lane leads to, crows circle over one spot of the wheat. There is 
 The chest stands on the threshing floor, before the middle.
 
 ## 12. Sounds and words
-Only the game's own sounds, with other pitch. Setting out: fence gate and ladder, low. Pace: crop. Warning: rope and a wooden snap. Caught: a dry crack. Old Straw: wood on stone, wood block low. Stand!: silence, then one bell. Crows: a parrot, low.
+Only the game's own sounds, with other pitch. Setting out: fence gate and ladder, low. Pace: crop. Warning: rope and a wooden snap. Caught: a dry crack. Old Straw: wood on stone, wood block low. Stand!: one bell, low. Crows: a parrot, low.
 
-Words: name of gate, Lord and creatures; "Something moved."; "You looked in time."; "Chaff in your eyes."; "The hurdle is down."; "Old Straw lets go."; "Stand!"; "It stands up again."; "It is in."
+Words: name of gate, Lord and creatures; "Something moved."; "You looked in time."; "Chaff in your eyes."; "The hurdle is down."; "Old Straw lets go."; "Stand!"; "The last sheaf. Somebody plaited it, and never brought it in."; "It is in."
 
 ## 13. Numbers against the limits of rank E
 | | Limit | Here |
@@ -166,3 +166,13 @@ Words: name of gate, Lord and creatures; "Something moved."; "You looked in time
 
 ## 15. For whoever builds it
 `GateE2` (the gate), `GateE2Place` (ground and lanes), `GateE2Wheat` (the block, cutting and standing up), `GateE2Sight` (the rule), `GateE2Folk` (mawkin, stook), `GateE2Straw` (Lord), `GateE2Fight` (one fight: wheat, eyes, whose turn, ending), `GateE2Shapes` (carving), `client/GateE2Art`. The block's own file has to lie in `assets/solo_leveling/blockstates`; its models and pictures are in `assets/gatee2`, made by `tools/GateE2Pictures.java`.
+
+## 16. As built, 2026-12-26
+All of sections 2 to 12 is in, for both arrangements. What differs from the first plan:
+- The post has no cross-beam of its own; Old Straw's arms are wide enough. He hangs higher, so he is seen from the way in.
+- Nothing is said when cut wheat stands up again. It is seen.
+- Sound cannot be stopped from the server, so "Stand!" has one low bell and no silence.
+- The falling wheat is about 4,000 boxes for each arrangement, not 5,000. All carving together is about 13,100 of 24,000.
+- Shapes, poses, views and walking were checked without a game. How it plays was not.
+
+**To look at first in a game:** the frame rate in the wheat; whether 54 degrees feels right on a wide screen; whether rope, creak and blue ring are enough warning from behind; whether a lone hunter manages five mawkins and three stooks in about two and a half minutes; Old Straw's hops round the hay bales and through the gap; the moment the wheat falls (blocks change to carving in one tick).
