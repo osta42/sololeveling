@@ -19,7 +19,7 @@ final class Floor04Art extends FloorArt {
    @Override
    void pose(FloorMob mob, String shape, DeepArt.Pose p, PoseStack stack, float partial, float age, int act, float t, float walk, float step, float dying) {
       switch (shape) {
-         case "shorn" -> Floor04Moves.shorn(p, age + mob.getId() * 17, act, t, walk, step, dying);
+         case "shorn" -> Floor04Moves.shorn(p, age + mob.getId() * 17, mob.flag(0), act, t, walk, step, dying);
          case "hark" -> {
             boolean down = mob.form() == 2;
             float leash = 1.4F;
@@ -29,7 +29,7 @@ final class Floor04Art extends FloorArt {
             }
             Floor04Moves.hark(p, age + mob.getId() * 17, !down, leash, mob.flag(0), act, t, walk, step, dying);
          }
-         case "yoked" -> Floor04Moves.yoked(p, age, mob.flag(0), mob.flag(1), act, t, walk, step, dying);
+         case "yoked" -> Floor04Moves.yoked(p, age, mob.flag(0), mob.flag(1), mob.flag(2), act, t, walk, step, dying);
          default -> {
          }
       }
