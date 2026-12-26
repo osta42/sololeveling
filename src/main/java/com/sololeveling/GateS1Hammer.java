@@ -255,9 +255,10 @@ final class GateS1Hammer {
             this.stage.sound(SoundEvents.BREEZE_IDLE_AIR, this.x, 10, this.z, 4.0F, 0.5F);
          }
          if (this.held-- == 0) {
+            // it lies before it strikes: if it is he who is under it, it is lifted off him at once
+            this.lies = 0;
             this.strike(1.6F, true);
             this.unshade();
-            this.lies = 0;
          }
       } else if (this.lies >= 0 && ++this.lies > 60) {
          this.lift();
@@ -326,7 +327,7 @@ final class GateS1Hammer {
                Wounds.add(player, Wounds.Kind.DENT, lord, 1);
             }
          }
-         if (lord.standsOnFace() && this.under(s.x(lord.getX()), s.z(lord.getZ()), 0.0)) {
+         if (rings && lord.standsOnFace() && this.under(s.x(lord.getX()), s.z(lord.getZ()), 0.0)) {
             lord.underIt();
          }
       }

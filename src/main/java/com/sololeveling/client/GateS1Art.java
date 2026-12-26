@@ -145,7 +145,7 @@ final class GateS1Art extends FloorArt {
          case "cracks" -> {
             for (int i = 0; i < 9; i++) {
                p.mode("dull" + i, 0);
-               if (state != 0) {
+               if (state == 1 || state == 2 && since <= 12 || mood() >= GateS1.QUENCHES) {
                   p.hide("dull" + i);
                }
                if (state != 1) {
@@ -156,9 +156,6 @@ final class GateS1Art extends FloorArt {
                }
                if (state != 2 || since > 12) {
                   p.hide("burn" + i);
-                  if (state == 2) {
-                     p.mode("dull" + i, 0);
-                  }
                } else {
                   p.size("burn" + i, 1, 1 + 6 * hold(since, 0, 2, 5, 12), 1);
                }
@@ -398,10 +395,15 @@ final class GateS1Art extends FloorArt {
          h.y += (y - h.y) * easy;
          h.tilt += (tilt - h.tilt) * easy;
       }
+      // counted in the world, so that turning the thing itself is never seen
+      float yaw = prop.getYRot() > 90 ? 180 : 0;
+      if (state >= STRAIGHT && state <= LAID) {
+         turn = -yaw;
+      }
       h.turn += (turn - h.turn) * (state >= STRAIGHT && state <= LAID ? 1 - Math.exp(-0.08 * dt) : quick);
       h.side = side;
       double dx = h.x - x, dz = h.z - z;
-      if (Math.abs(Mth.wrapDegrees(prop.getYRot())) > 90) {
+      if (yaw > 0) {
          // the stack is turned already
          dx = -dx;
          dz = -dz;
@@ -409,7 +411,7 @@ final class GateS1Art extends FloorArt {
       boolean hangs = state != FALL && state != LAST && state != LAID && state != ASIDE;
       stack.translate(dx, h.y + (hangs ? 0.35 * Math.sin(slow * 0.022) : 0), dz);
       // the haft stays away to the north-east, up in the smoke
-      p.turn("all", 0, (float)h.turn, (float)h.tilt + (hangs ? 0.5F * sin(slow * 0.017F) : 0));
+      p.turn("all", 0, (float)h.turn + yaw, (float)h.tilt + (hangs ? 0.5F * sin(slow * 0.017F) : 0));
       p.turn("all", (float)h.side, 0, 0);
       boolean struck = state == LAST && since > 9 || state == ASIDE || state == LAID;
       p.hide(struck ? "face" : "cold");

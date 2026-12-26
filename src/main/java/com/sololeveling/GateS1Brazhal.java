@@ -291,6 +291,9 @@ public final class GateS1Brazhal extends GateLord {
       if (this.phase() > 1) {
          return !home && this.goHome();
       }
+      if (this.isInWater() && now >= this.rootedUntil) {
+         return this.goHome();
+      }
       double x = this.stage.x(hunter.getX()), z = this.stage.z(hunter.getZ());
       GateS1Place.Piece his = GateS1Place.piece(this.mx(), this.mz()), theirs = GateS1Place.piece(x, z);
       if (!home && now - this.arrived > 1000) {
@@ -540,6 +543,10 @@ public final class GateS1Brazhal extends GateLord {
             if (this.age == 1) {
                this.hammer().row(this.mx() < 0);
             }
+            if (this.age < 34 && this.age % 5 == 1) {
+               // out of its way himself, to the strip along the nearer edge
+               this.go(this.mx(), this.mz() < -30 ? -44 : -16, 1.6);
+            }
             if (this.age == 34) {
                this.soft(98);
             }
@@ -668,7 +675,7 @@ public final class GateS1Brazhal extends GateLord {
                if (this.act() != FINGERS) {
                   return;
                }
-               if (landed && Holds.can(player) && Holds.seize(this, player, 36, 3.4, 4.2, this::cast)) {
+               if (landed && Holds.can(player) && Holds.seize(this, player, 36, 4.0, 2.6, this::cast)) {
                   this.had = true;
                   this.flag(HOLDS, true);
                   this.soft(44);
@@ -1021,7 +1028,12 @@ public final class GateS1Brazhal extends GateLord {
    }
 
    private boolean wetAround(ServerLevel level) {
-      return !level.getFluidState(this.blockPosition()).isEmpty() || !level.getFluidState(this.blockPosition().below()).isEmpty();
+      for (int down = 0; down <= 3; down++) {
+         if (!level.getFluidState(this.blockPosition().below(down)).isEmpty()) {
+            return true;
+         }
+      }
+      return false;
    }
 
    @Override

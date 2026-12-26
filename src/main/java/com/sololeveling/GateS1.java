@@ -53,7 +53,7 @@ public final class GateS1 extends GatePlan {
    private static final class Fittings {
       FloorProp work, plank, nail, blade, side;
       boolean hornGone, water;
-      int drum;
+      int drum, quiet;
    }
 
    private static final Map<GateStage, Fittings> FITTINGS = new WeakHashMap<>();
@@ -645,6 +645,14 @@ public final class GateS1 extends GatePlan {
          }
          return;
       }
+      if (stage.clear == GateRoll.Clear.PURGE && stage.mood() == WAITS && stage.age % 20 == 0) {
+         // nobody has to look for the last of them: after 25 quiet seconds the nearest group comes
+         f.quiet = stage.awake() == 0 && stage.past(74) ? f.quiet + 1 : 0;
+         if (f.quiet >= 25) {
+            f.quiet = 0;
+            this.nearestComes(stage);
+         }
+      }
       if (stage.age % 97 == 0) {
          stage.sound(SoundEvents.LAVA_AMBIENT, stage.level.random.nextInt(120) - 60, hammer.lakeY() + 20, stage.level.random.nextInt(120) - 60, 6.0F, 0.5F);
       }
@@ -682,6 +690,25 @@ public final class GateS1 extends GatePlan {
                player.playNotifySound(SoundEvents.NOTE_BLOCK_BASEDRUM.value(), SoundSource.HOSTILE, 0.8F, 0.5F);
             }
          }
+      }
+   }
+
+   private void nearestComes(GateStage stage) {
+      FloorMob nearest = null;
+      double least = Double.MAX_VALUE;
+      for (int group = 1; group <= this.areas(); group++) {
+         for (FloorMob mob : stage.group(group)) {
+            for (ServerPlayer player : stage.hunters()) {
+               double far = mob.distanceToSqr(player);
+               if (mob.isAlive() && far < least) {
+                  least = far;
+                  nearest = mob;
+               }
+            }
+         }
+      }
+      if (nearest != null) {
+         nearest.rouse();
       }
    }
 
@@ -726,12 +753,12 @@ public final class GateS1 extends GatePlan {
          case 0 -> f.work = stage.prop("brazhal", x, 0, z, 0, KNEELS | stage.memory.getOrDefault("dents", 0) << 2).size(2.1F);
          case 30 -> stage.sound(SoundEvents.ANVIL_LAND, x, 0, z, 6.0F, 1.6F);
          case 50 -> {
-            hammer.end(x, z, 0, GateS1Hammer.STRAIGHT);
+            hammer.end(x, z, away > 0 ? 0 : 180, GateS1Hammer.STRAIGHT);
             stage.sound(SoundEvents.CHAIN_FALL, x, 30, z, 7.0F, 0.5F);
             stage.sound(SoundEvents.WARDEN_HEARTBEAT, x, 30, z, 7.0F, 0.6F);
          }
          case 70 -> stage.sound(SoundEvents.CHAIN_FALL, x, 30, z, 7.0F, 0.8F);
-         case 104 - GateS1Hammer.FALLS -> hammer.end(x, z, 0, GateS1Hammer.LAST);
+         case 104 - GateS1Hammer.FALLS -> hammer.end(x, z, away > 0 ? 0 : 180, GateS1Hammer.LAST);
          case 104 -> this.finished(stage, f, x, z);
          case 116 -> {
             // his place under the hammer, where nobody sees it
