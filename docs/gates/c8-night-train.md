@@ -98,9 +98,9 @@ Half man, half signal: a post for a spine, a lamp with a red and a green eye for
 **Awake together:** at most six for one hunter. Two attack at the same time, and one more for each further hunter.
 
 ## 7. How a carriage is left behind
-1. The group in it is down, **and every hunter who is here stands in the next vehicle or further on**: then a whistle, a second and a half, a clank, and it drifts away south with its windows lit.
+1. The group in it is down, **and every hunter who is here stands in the next vehicle or further on**: then a whistle and a clank in the same moment, and it drifts away south with its windows lit.
 2. If one is far ahead and somebody stays behind for 20 seconds, a bell rings and everybody reads "The carriage is being uncoupled". Six seconds later **whoever is still in it is set down in the next vehicle**, unhurt. Then it goes. The same holds for the fallen who only watch.
-3. It is asked again on the last tick. **Nobody is ever in a carriage that goes.** Nor is a creature: group 1 must be down first.
+3. It is asked and done in the same tick, so nobody can step back into it. **Nobody is ever in a carriage that goes.** Nor is a creature: group 1 must be down first.
 4. The Lord's turn cuts off all that is still there, by the same rule.
 
 The gone vehicle's blocks are taken away in four ticks while a carved one of the same shape stands in their place and rolls off.
@@ -117,31 +117,34 @@ The gone vehicle's blocks are taken away in four ticks while a carved one of the
 
 | | Attack | Warning | Blow | Power | Answer | Then |
 |---|---|---|---|---|---|---|
-| 1 | **Shunt.** The pole, straight down the car | 20: draws it back along his hip | Lane 9 long, 1.6 wide | 1.2 | Parry: the hook goes into the floor, open 44. Or step aside | 22, open the last 12 |
+| 1 | **Shunt.** The pole, straight down the car | 20: draws it back along his hip | Lane 9 long, 1.6 wide | 1.2 | Parry: the hook goes into the floor, open 44. Or step aside | 22 |
 | 2 | **Tickets, please.** One low sweep, then back | 18, then 13 | Reach 6.4, arc 150 | 0.8, 0.7 | Parry either; or be close to him: the pole does not reach within 1.6 | 20 |
-| 3 | **Punched.** Steps in with the great punch | 20 | Reach 3.6, holds 34, throws 7 | 0.5 + 0.8, Bleed | Parry. Others strike him free. Alone: he is slow, step back | 26 |
+| 3 | **Punched.** Steps in with the great punch | 20 | Reach 4, holds 34, throws 7 | 0.5 + 0.8, Bleed | Parry. Others strike him free. Alone: he is slow, step back | 26 |
 | 4 | **Right away.** He whistles and runs the length of the car | 30; the lane is shown | 4.4 wide, to the end wall | 1.5 | Into a bay. **Or the red cord: he falls, open 100** | Turns round. In his second phase he comes back |
-| 5 | **Low bridge** (second phase). Raises the pole, shouts, and ducks | 60: a bell, and two red lamps come nearer | A beam over the whole car at 1.6 | 1.0 | Crouch. | He stays down 20 after: open |
+| 5 | **Low bridge** (second phase). Raises the pole, shouts, and ducks | 60: a bell, and two red lamps come nearer | A beam over the whole car at 1.6 | 1.0 | Crouch. | He stays down after it: open 28 |
 
-**Openings:** after a parry, after Shunt, after the bridge, and 100 ticks from the cord. In those he takes a quarter more. A cord is dull for 30 seconds.
+**Openings:** after a parry, after the bridge, and 100 ticks from the cord. In those he takes a quarter more. A cord is dull for 30 seconds.
 
 **The turn at half health: "All change."** 110 ticks, untouchable. He goes to the south door, and hooks off whatever is still behind. The whistle; the tunnel. In the dark there is a crash, and when it grows light the saloon has no roof and no windows any more, only its lower walls, and the night is all round.
 
 **Red gate** (a third phase): **Curve**, 24 ticks: the whistle, the lamps lean, and everybody is pushed 4 blocks to one side, him too. The side walls are gone in two places by then.
 **Better with a party:** 3. **None that one hunter cannot handle:** each has its own step.
 
-## 10. The ending: it pulls into a station (400 ticks)
+## 10. The ending: it pulls into a station (440 ticks)
 | Seconds | What is seen | Heard |
 |---|---|---|
-| 0.0 | He stands, looks at his watch, and it is going. He sits down in one of the armchairs like any passenger; the cap comes down over the plate | The tick of a watch |
-| 1.5 | **The brakes go on by themselves.** The poles go by slower. In the east the sky turns grey, then rose | Brakes, long and falling |
-| 5.0 | Fields under thin snow. Then roofs, a signal that shows green | A church bell, far |
-| 8.0 to 12.5 | A glass hall comes over the train, with people-shaped lamps of light under it; the platform slides in alongside, slower, slower | Wheels, single |
-| 12.5 | **It stands.** Steam rolls over the platform | One long breath |
-| 14.0 | Out of the morning come the carriages he left behind, one after another, and touch, gently | Clank. Clank |
-| 15.5 | Doors open. The sleepers get out. They take their hats off, look about them, and go off along the platform into the light | Steps |
-| 18.0 | The name of the station is on the board. It is the one from his face, and it is quite an ordinary one: a sun and no letters | |
-| 20.0 | The chest is up. The way out is open. If the dog was found it sits on the platform and wags its tail | Birds |
+| 0.0 | He stands, looks at his watch, and goes down on his knees. What is still coupled behind is let go, and everybody rides the last stretch in the saloon | The tick of a watch |
+| 2.0 | **The brakes go on by themselves.** The poles go by slower. The sky turns grey, then rose | Brakes, long and falling |
+| 3.0 | He sits in the armchair nearest to where he fell, like any passenger; the cap comes down over the plate | |
+| 6.0 | Fields under thin snow | A church bell, far |
+| 9.0 to 14.5 | A glass hall comes over the train; the platform slides in alongside, slower, slower | Wheels, single |
+| 14.5 | **It stands.** Steam rolls over the platform, and under the steam it becomes real ground. Two doors open in the saloon's side | One long breath |
+| 15.3 | Out of the morning come the carriages he left behind, one after another, and touch, gently. If the dog was found it is on the platform before anybody | Clank. Clank |
+| 17.2 | The sleepers get out, look about them, and go off to the doors of the station | Steps |
+| 20.0 | | Birds |
+| 22.0 | The chest is up in the saloon. The way out is open | |
+
+The board of the station shows a sun and no letters.
 
 ## 11. Stone and leak
 Ring of `polished_blackstone_bricks`, `waxed_cut_copper` and `warped_planks`. A rail runs out of it and stops after three blocks. Two lanterns, one red. Steam (`CLOUD`) and now and then a spark drift out; every half minute a whistle, far away.
@@ -150,7 +153,7 @@ Ring of `polished_blackstone_bricks`, `waxed_cut_copper` and `warped_planks`. A 
 **Under the deck where hunters arrive, the guard's room.** Everybody goes forward; nobody looks behind the stairs. A stove, still warm, a kettle, a lantern, and in a basket **the guard's dog**, asleep. Touch it: it looks up, thumps its tail, and pushes something out of the basket (`find(hunter)`). Later it goes off with the van. But it is on the platform before anybody.
 
 ## 13. Sounds
-All from the game, with pitch: rails from `MINECART_INSIDE` and `NETHERITE_BLOCK_STEP` in twos; whistle from `GOAT_HORN` and `NOTE_BLOCK_FLUTE`; steam `FIRE_EXTINGUISH`; brakes `GRINDSTONE_USE` far down; couplings `ANVIL_LAND` and `CHAIN_PLACE`; the punch `SHEARS`. No sound files of our own.
+All from the game, with pitch: rails from `NETHERITE_BLOCK_STEP` and `CHAIN_STEP` in twos; whistle from `GOAT_HORN` and `NOTE_BLOCK_FLUTE`; steam `FIRE_EXTINGUISH`; brakes `GRINDSTONE_USE` far down; couplings `ANVIL_LAND` and `CHAIN_PLACE`; the punch `SHEEP_SHEAR`. No sound files of our own.
 
 ## 14. Choices the owner may want to change
 1. **The train stands still** and the night moves. The other way, blocks that travel, cannot be done without everybody shaking.
@@ -160,3 +163,19 @@ All from the game, with pitch: rails from `MINECART_INSIDE` and `NETHERITE_BLOCK
 5. **Red and green** bind the creatures as well. An easier way: they bind only hunters' feet for half as long.
 6. **The sleepers** have no faces and cannot be hurt or woken.
 7. **Night teal, copper and lamplight.** The other way: black and gold.
+
+## 15. As built
+Code: `GateC8` (the gate, and `Journey`: what is kept about one fight), `GateC8Place` (blocks), `GateC8Shapes` and `GateC8Bodies` (carved things), `GateC8Folk` (staff), `GateC8Conductor`, `client/GateC8Art` and `client/GateC8Moves`. Pictures without a game: `bash tools/gate-preview/run.sh c8 all`.
+
+**Numbers.** About 12,700 of 120,000 blocks. 11,344 of 24,000 boxes. 15 things at the start. 15 creatures in a purge, 9 in a hunt, 17 over the waves of a hold, for one hunter. (The walk check counts 19 and 10: it tries the twist of double elites.)
+
+Chosen while building:
+1. **Rows of amber lamps under copper lids** run along the roofs to the engine. From the deck, the first view, the lit windows cannot be seen; these can. The moon stands ahead on the left for the same reason.
+2. **Windows are orange glass.** Yellow glass looked green against the blue night.
+3. **The second carriage goes only at his turn.** The van and the first go as soon as the rule of section 7 allows it.
+4. **What falls off comes back to the vehicle where it was last,** never to one that has gone. This holds for hunters, creatures and the Conductor.
+5. **An open end gets a rail across it** after a carriage has gone.
+6. **The red cord wakes nobody.** It throws down only what is awake.
+7. **The platform is real blocks** once the train stands, with walls that nobody sees round it, so a hunter can walk on it.
+
+Not to be seen in the offline pictures: anything that moves, the tunnel's crash, a red gate, and the station with the train in it.

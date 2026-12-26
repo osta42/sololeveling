@@ -425,7 +425,18 @@ public final class GateC8 extends GatePlan {
             return;
          }
          this.setForward(k);
+         this.whistle(0.7F);
          this.gone = k + 1;
+         // whoever falls out comes back to where it last was put: that must not be in here
+         BlockPos next = this.ahead(k + 1);
+         for (FloorMob mob : s.level.getEntitiesOfClass(FloorMob.class, new AABB(s.middle).inflate(120), m -> m.isAlive() && m != s.lord())) {
+            double y = s.y(mob.getY());
+            if (y < -1) {
+               s.move(mob, next.getX(), next.getY(), next.getZ());
+            } else {
+               s.move(mob, s.x(mob.getX()), y, s.z(mob.getZ()));
+            }
+         }
          int kind = k == 0 ? 0 : s.arrangement == 0 ? k == 1 ? 1 : 3 : k == 1 ? 2 : 4;
          s.prop("lost", 0, 0, (CUTS[k] + 2 + ENDS[k]) / 2.0, 0, kind).passing(200);
          this.show();

@@ -193,6 +193,10 @@ public final class GateC8Conductor extends GateLord {
          }
       }
       if (act != WAKE) {
+         if (this.flag(COMES) && this.gate() != null) {
+            // from now on this is his place, not the tender behind the shut door
+            this.gate().move(this, 0, 0, -8);
+         }
          this.flag(COMES, false);
       }
       this.parried = false;
