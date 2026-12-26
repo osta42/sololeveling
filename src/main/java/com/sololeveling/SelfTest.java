@@ -2397,7 +2397,12 @@ public final class SelfTest {
          int b = SealedGates.packInfo(site);
          return GateRoll.Roll.unpack(roll.pack()).equals(roll) && SealedGates.packedRoll(b).equals(roll) && SealedGates.packedRank(b) == Rank.S && SealedGates.packedLand(b) == 1000;
       }) && GateRoll.Roll.unpack(0x7FF).world() == 0);
+      // all gates in one run fill the memory: the whole of it is one tick, and no chunk is let go (-Pgates=b1,b2 or -Pgates=none)
+      java.util.List<String> chosen = java.util.List.of(System.getProperty("sololeveling.selftest.gates", "").split(","));
       for (GatePlan plan : GatePlan.gates()) {
+         if (!chosen.contains("") && !chosen.contains(plan.id)) {
+            continue;
+         }
          int turn = 0;
          for (GateRoll.Clear clear : GateRoll.clears(plan.rank)) {
             for (int arrangement = 0; arrangement < 2; arrangement++) {

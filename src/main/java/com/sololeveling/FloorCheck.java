@@ -159,7 +159,8 @@ final class FloorCheck {
       for (Mob mob : mobs) {
          BlockPos at = BlockPos.containing(stage.x(mob.getX()) + 0.5, stage.y(mob.getY()) + 0.01, stage.z(mob.getZ()) + 0.5);
          String what = mob.getType().builtInRegistryHolder().key().location().getPath() + " at " + at.toShortString();
-         if (!stage.level.noBlockCollision(mob, mob.getBoundingBox().deflate(0.05))) {
+         // what waits inside a wall or under a floor on purpose has no body there yet
+         if (!mob.noPhysics && !stage.level.noBlockCollision(mob, mob.getBoundingBox().deflate(0.05))) {
             this.faults.add(what + " stands in a wall");
          }
          // what flies, swims or hides under the floor comes to the hunter by itself

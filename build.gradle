@@ -17,6 +17,7 @@ neoForge {
             type = 'gameTestServer' // a game-test server needs no EULA file
             gameDirectory = project.file('run/server')
             systemProperty 'sololeveling.selftest', 'true'
+            systemProperty 'sololeveling.selftest.gates', (project.findProperty('gates') ?: '').toString()
             systemProperty 'sololeveling.samplefloor', 'true'
             loadedMods = [mods.solo_leveling]
         }
