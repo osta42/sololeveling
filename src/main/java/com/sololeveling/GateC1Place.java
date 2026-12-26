@@ -511,7 +511,7 @@ final class GateC1Place {
                      c.set(x, y, z, lip ? Blocks.WAXED_EXPOSED_CUT_COPPER : Blocks.WAXED_CUT_COPPER);
                   }
                } else if (r < ROUND + 1.0) {
-                  c.set(x, y, z, lip ? Blocks.WAXED_EXPOSED_CUT_COPPER : n(x, y, z) * 0.5 + 0.5 * soft(x + y, z - y, 5, 44) < 0.25 + up / 130 ? Blocks.BLACK_CONCRETE : Blocks.BLUE_CONCRETE);
+                  c.set(x, y, z, lip ? Blocks.WAXED_EXPOSED_CUT_COPPER : n(x, y, z) * 0.5 + 0.5 * soft(x + y, z - y, 5, 44) < 0.25 + up / 130 ? Blocks.BLUE_WOOL : Blocks.BLUE_CONCRETE);
                } else {
                   c.set(x, y, z, lip || rib ? Blocks.WAXED_WEATHERED_CUT_COPPER : pick(x, y, z, Blocks.WAXED_OXIDIZED_COPPER, Blocks.WAXED_OXIDIZED_COPPER, Blocks.WAXED_OXIDIZED_CUT_COPPER, Blocks.WAXED_WEATHERED_COPPER));
                }

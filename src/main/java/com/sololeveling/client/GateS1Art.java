@@ -48,7 +48,7 @@ final class GateS1Art extends FloorArt {
    void sky(GateSky sky) {
       float q = black(), d = day(), heat = mood() == GateS1.LAST_HEAT ? ramp(moodSince(), 0, 300) : 0.0F;
       boolean red = red();
-      int[] burns = red ? new int[] {0xFF3A1C, 0x8A160C, 0x30080A, 0x160506, 0x060204} : new int[] {0xFF6A1C, 0x8A2C0C, 0x2A0F07, 0x140806, 0x060304};
+      int[] burns = red ? new int[] {0xFF3A1C, 0x8A160C, 0x30080A, 0x160506, 0x060204} : new int[] {0xFF6A1C, 0x9A3610, 0x4A1D0C, 0x260F09, 0x0E0706};
       int[] cold = {0x0C0C0E, 0x15181B, 0x2A2F33, 0x1A1E22, 0x0B0D10}, light = {0x3A4246, 0x5E6A70, 0x8FA0A8, 0xAEBBC1, 0xC9D3D7};
       int[] now = new int[5];
       for (int i = 0; i < 5; i++) {
@@ -68,7 +68,7 @@ final class GateS1Art extends FloorArt {
 
    @Override
    int fog() {
-      int hot = red() ? 0x30080A : 0x2A0F07;
+      int hot = red() ? 0x42100F : 0x4A2210;
       if (mood() == GateS1.LAST_HEAT) {
          hot = GateSky.mix(hot, 0x5A1F0A, ramp(moodSince(), 0, 400));
       }
@@ -81,7 +81,7 @@ final class GateS1Art extends FloorArt {
 
    @Override
    float fogNear() {
-      return 70.0F - 30.0F * black() + 20.0F * day();
+      return 95.0F - 55.0F * black() + 20.0F * day();
    }
 
    @Override
@@ -91,7 +91,7 @@ final class GateS1Art extends FloorArt {
 
    @Override
    void light(float lit, float sky, Vector3f c) {
-      float r = 0.34F + 0.90F * lit, g = 0.24F + 0.72F * lit, b = 0.22F + 0.52F * lit;
+      float r = 0.54F + 0.74F * lit, g = 0.40F + 0.58F * lit, b = 0.35F + 0.41F * lit;
       if (red()) {
          g *= 0.86F;
          b *= 0.88F;

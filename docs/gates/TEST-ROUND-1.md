@@ -148,3 +148,9 @@ The picture tool: grass and leaves have their colour again, and one that runs ou
 ## Games 8 and 9 (16:20 to 16:31, d0f147e): d7 and s3 again, both WON
 - **d7:** no creature was in the gully any more; one Razor stayed under the sand for ten seconds, as meant. Lowest 40 fps.
 - **s3, the ending:** a real fault. The water lifts the hunter as planned, but the last terrace that Old Fathom shuts carries whoever is off the floor back down, 370 ticks after it is called. Won before that, the hunter stood on the sea's floor in the closed water (-1 0 -58) instead of on the beach. Mended: neither timer does anything once the gate is won. All delayed steps of all 25 gates were looked through: no other moves a hunter after the win.
+
+## Game 10 (s3 again with the mend) and what the pictures showed
+- **s3:** WON. The hunter rises with the water and stands on the beach (0 66 112) in the morning, by the chest.
+- **s1, too dark:** its light, fog and sky lifted (drawn pictures only so far, not seen in a game).
+- **c1, black patches in the dome that looked like holes:** now two blues (drawn pictures only so far).
+- **a1, 18 fps once:** the lowest single reading; at the picture moments it ran at 36 to 79 fps. Cause not found; watch it in the next a1 game.
