@@ -100,7 +100,7 @@ final class JobCharge implements MobJobs.Job {
             y -= 0.25;
             down += 0.25;
          }
-         if (down >= 3.5 || !mob.fireImmune() && mob.level().getFluidState(BlockPos.containing(x, y - 0.3, z)).is(FluidTags.LAVA)) {
+         if (down >= 3.5 || !mob.fireImmune() && (mob.level().getFluidState(BlockPos.containing(x, y - 0.3, z)).is(FluidTags.LAVA) || mob.level().getFluidState(BlockPos.containing(x, y + 0.1, z)).is(FluidTags.LAVA))) {
             return new Lane(points, i - 1, false);
          }
          points.add(new Vec3(x, y, z));
