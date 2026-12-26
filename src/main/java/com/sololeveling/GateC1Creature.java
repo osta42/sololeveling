@@ -57,6 +57,7 @@ public abstract class GateC1Creature extends FloorMob {
          GateC1Glass lit = house.lit(this);
          if (lit != null) {
             this.seen = lit;
+            this.clearFloor();
             this.act(GAZE);
             this.sound(SoundEvents.AMETHYST_BLOCK_CHIME, 0.7F, 1.4F);
          }

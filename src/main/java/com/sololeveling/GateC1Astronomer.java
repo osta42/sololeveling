@@ -28,6 +28,8 @@ public final class GateC1Astronomer extends GateLord {
    private static final double NEAR = 3.0, WIDE = 8.0;
    private static final int[] BLOWS = {16, 29, 47};
    private int open, lit, bare;
+   /** Where the dividers stand while they draw their ring. */
+   private double cx, cz;
    private boolean parried;
    private long circle, chart, wings, burning;
    private final List<Vec3> signs = new ArrayList<>();
@@ -275,11 +277,14 @@ public final class GateC1Astronomer extends GateLord {
       boolean twice = this.phase() >= 3;
       if (this.age == 1) {
          this.sound(SoundEvents.ANVIL_LAND, 0.8F, 1.6F);
+         double a = Math.toRadians(this.getYRot());
+         this.cx = this.getX() - Math.sin(a) * 1.12 - Math.cos(a) * 1.3;
+         this.cz = this.getZ() + Math.cos(a) * 1.12 - Math.sin(a) * 1.3;
       }
-      double x = this.getX(), y = this.getY() + 0.15, z = this.getZ();
+      double x = this.cx, y = this.getY() + 0.15, z = this.cz;
       if (this.age <= 36) {
          // the line runs round as the leg does
-         double to = this.age / 36.0;
+         double to = 0.25 + Math.clamp((this.age - 4) / 32.0, 0.0, 1.0);
          for (int i = 0; i < 5; i++) {
             double a = Math.toRadians(this.getYRot()) + Math.PI * 2 * (to - i / 180.0);
             GateC1Fight.dust(level, x - Math.sin(a) * WIDE, y, z + Math.cos(a) * WIDE, GateC1Fight.WHITE, 2.0F);

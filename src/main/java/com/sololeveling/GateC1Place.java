@@ -267,6 +267,24 @@ final class GateC1Place {
       }
    }
 
+   /** A column on a foot; whole, it bears a capital, and broken, a worn top. */
+   private static void column(FloorCanvas c, int x, int y, int z, int high, boolean whole) {
+      c.set(x, y, z, Blocks.CHISELED_QUARTZ_BLOCK);
+      c.fill(x, y + 1, z, x, y + high, z, Blocks.QUARTZ_PILLAR);
+      c.set(x, y + high + 1, z, whole ? Blocks.CHISELED_QUARTZ_BLOCK : Blocks.QUARTZ_SLAB);
+      for (int i = 0; i < 4; i++) {
+         Direction d = Direction.from2DDataValue(i);
+         int px = x + d.getStepX(), pz = z + d.getStepZ();
+         BlockState foot = Blocks.QUARTZ_STAIRS.defaultBlockState().setValue(StairBlock.FACING, d.getOpposite());
+         if (c.empty(px, y, pz) && !c.empty(px, y - 1, pz)) {
+            c.set(px, y, pz, foot);
+         }
+         if (whole && c.empty(px, y + high + 1, pz)) {
+            c.set(px, y + high + 1, pz, foot.setValue(StairBlock.HALF, net.minecraft.world.level.block.state.properties.Half.TOP));
+         }
+      }
+   }
+
    private void landing(FloorCanvas c) {
       Crag l = this.landing;
       this.round(c, l, (x, z) -> {
@@ -275,14 +293,13 @@ final class GateC1Place {
       }, Blocks.DIORITE_WALL);
       // two posts that frame the dome, one broken
       for (int s = -1; s <= 1; s += 2) {
-         int x = 6 * s, z = 37, high = s * this.side > 0 ? 7 : 4;
-         c.fill(x, 0, z, x, high, z, Blocks.QUARTZ_PILLAR);
-         c.set(x, 0, z, Blocks.CHISELED_QUARTZ_BLOCK);
-         if (high == 7) {
-            c.set(x, 8, z, Blocks.CHISELED_QUARTZ_BLOCK);
-            c.set(x, 9, z, Blocks.LANTERN);
-         } else {
-            c.set(x, 5, z, Blocks.QUARTZ_SLAB);
+         int x = 6 * s, z = 37;
+         if (this.mouth(x, z, HALF + 1)) {
+            continue;
+         }
+         column(c, x, 0, z, s * this.side > 0 ? 6 : 3, s * this.side > 0);
+         if (s * this.side > 0) {
+            c.set(x, 8, z, Blocks.LANTERN);
          }
       }
       // the porter's wall behind, with a bench along it
@@ -329,13 +346,7 @@ final class GateC1Place {
          int high = n(i, 7, 3) > 0.42 ? 8 : 2 + (int)(5 * n(i, 8, 3));
          tops[i] = high;
          c.set(x, k.y - 1, z, Blocks.STONE_BRICKS);
-         c.set(x, k.y, z, Blocks.CHISELED_QUARTZ_BLOCK);
-         c.fill(x, k.y + 1, z, x, k.y + high, z, Blocks.QUARTZ_PILLAR);
-         if (high == 8) {
-            c.set(x, k.y + 9, z, Blocks.CHISELED_QUARTZ_BLOCK);
-         } else {
-            c.set(x, k.y + high + 1, z, Blocks.QUARTZ_SLAB);
-         }
+         column(c, x, k.y, z, high, high == 8);
       }
       // the beam that still lies over neighbours that both stand
       for (int i = 0; i < parts; i++) {
@@ -500,7 +511,7 @@ final class GateC1Place {
                      c.set(x, y, z, lip ? Blocks.WAXED_EXPOSED_CUT_COPPER : Blocks.WAXED_CUT_COPPER);
                   }
                } else if (r < ROUND + 1.0) {
-                  c.set(x, y, z, lip ? Blocks.WAXED_EXPOSED_CUT_COPPER : pick(x, y, z, Blocks.BLUE_CONCRETE, Blocks.BLUE_CONCRETE, Blocks.BLUE_TERRACOTTA, Blocks.BLUE_WOOL));
+                  c.set(x, y, z, lip ? Blocks.WAXED_EXPOSED_CUT_COPPER : n(x, y, z) * 0.5 + 0.5 * soft(x + y, z - y, 5, 44) < 0.25 + up / 130 ? Blocks.BLACK_CONCRETE : Blocks.BLUE_CONCRETE);
                } else {
                   c.set(x, y, z, lip || rib ? Blocks.WAXED_WEATHERED_CUT_COPPER : pick(x, y, z, Blocks.WAXED_OXIDIZED_COPPER, Blocks.WAXED_OXIDIZED_COPPER, Blocks.WAXED_OXIDIZED_CUT_COPPER, Blocks.WAXED_WEATHERED_COPPER));
                }

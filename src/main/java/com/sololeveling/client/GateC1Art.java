@@ -87,16 +87,16 @@ final class GateC1Art extends FloorArt {
          }
          case GateC1Flight.Page.POKE -> {
             float back = hold(t, 0, 9, 11, 13), on = hold(t, 11, 13, 17, 28);
-            pole = -92 * Math.max(back, on);
             arm = 30 * back - 34 * on;
             turn = -22 * back + 16 * on;
             bow = -6 * back + 16 * on;
+            pole = 90 * Math.max(back, on) - arm - bow;
          }
          case GateC1Flight.Page.SWEEP -> {
             float back = hold(t, 0, 10, 14, 16), on = hold(t, 14, 17, 20, 34);
-            pole = -84 * Math.max(back, on);
             turn = -58 * back + 62 * on;
             arm = -18 * Math.max(back, on);
+            pole = 84 * Math.max(back, on) - arm;
          }
          case GateC1Flight.Page.LANTERN -> {
             float up = hold(t, 0, 10, 26, 36);
@@ -139,10 +139,10 @@ final class GateC1Art extends FloorArt {
          p.move("body", 0, -0.92F * k, 0);
          bow += 38 * k;
          head += 30 * k;
-         pole -= 70 * k;
+         pole += 46 * k;
          glow *= 1 - k;
       }
-      p.turn("body", bow, turn, 0).turn("head", head - bow * 0.4F, -turn * 0.6F, 0).turn("armR", arm, 0, -out).turn("pole", pole, 0, 0).turn("armL", left, 0, out * 0.6F);
+      p.turn("body", bow, turn, 0).turn("head", head - bow * 0.4F, -turn * 0.6F, 0).turn("armR", arm, 0, -out).turn("pole", pole, 0, out * 0.9F).turn("armL", left, 0, out * 0.6F);
       p.turn("skirt", 0, turn * 0.25F, 2.5F * walk * sin(step * 6.2832F)).turn("door", 0, -door, 0);
       p.turn("cage", -(bow + arm + pole) * 0.8F + 5 * sin(age * 0.11F), 0, 4 * sin(age * 0.09F));
       p.size("glow", glow, glow, glow);
@@ -207,7 +207,8 @@ final class GateC1Art extends FloorArt {
          case FloorMob.SLEEP, FloorMob.WAKE -> {
             float k = act == FloorMob.SLEEP ? 1 : 1 - ramp(t, 16, 44);
             head = -30 * k;
-            leftX = -60 * k;
+            leftX = -34 * k;
+            leftZ = 18 * k;
             if (mob.flag(GateC1Astronomer.DESCENDS) && act == FloorMob.WAKE) {
                float up = 1 - ramp(t, 0, 40);
                stack.translate(0, 16 * up * up, 0);
@@ -218,20 +219,19 @@ final class GateC1Art extends FloorArt {
          case GateC1Astronomer.MEASURE -> {
             shut = true;
             float a = hold(t, 0, 11, 14, 17), b = hold(t, 14, 17, 25, 28), c = hold(t, 27, 30, 33, 38), back = hold(t, 34, 42, 44, 47), on = hold(t, 44, 47, 54, 70);
-            float low = Math.max(Math.max(a, b), Math.max(c, Math.max(back, on)));
-            div = -86 * low;
+            div = (-86 + 14 * on) * hold(t, 0, 11, 54, 70);
             turn = -48 * a + 44 * b - 40 * c - 26 * back + 22 * on;
             armY = -20 * a + 26 * b - 22 * c;
-            armX = 26 * back - 46 * on;
+            armX = 26 * back - 14 * on;
             bow += 12 * Math.max(b, c) - 6 * back + 20 * on;
          }
          case GateC1Astronomer.CIRCLE -> {
             float k = hold(t, 0, 8, 38, 58);
-            leg = -46 * k;
-            reach = 1 + 0.5F * k;
-            divY = -360 * ramp(t, 4, 36);
-            armX = -8 * k;
-            bow += 6 * k;
+            leg = -50 * k;
+            reach = 1 + k;
+            // the dividers grow until the far point runs on the ring that is struck
+            p.size("div", 1, 1 + 0.35F * k, 1).move("div", 0, 0.95F * k, 0);
+            divY = -360 * Math.clamp((t - 4) / 32, 0.0F, 1.0F);
             head = 14 * k;
             leftX = -34 * k;
             leftZ = 30 * k;
@@ -239,8 +239,8 @@ final class GateC1Art extends FloorArt {
          }
          case GateC1Astronomer.CHART -> {
             float k = hold(t, 0, 10, 56, 74);
-            leftX = -96 * k + 10 * k * sin(t * 0.5F);
-            leftZ = 14 * k * sin(t * 0.37F);
+            leftX = -50 * k + 10 * k * sin(t * 0.5F);
+            leftZ = 24 * k + 14 * k * sin(t * 0.37F);
             head = -18 * k;
             rings = 1 + 7 * k;
             eye = 1 + 0.35F * k;
@@ -255,7 +255,8 @@ final class GateC1Art extends FloorArt {
          }
          case GateC1Astronomer.GLASS -> {
             float k = hold(t, 0, 14, 126, 146);
-            leftX = -112 * k;
+            leftX = -54 * k;
+            leftZ = 20 * k;
             armX = -10 * k;
             head = -20 * k;
             rings = 1 + 9 * k;
@@ -287,7 +288,7 @@ final class GateC1Art extends FloorArt {
             head = 20 * down - 26 * up;
             fold = 58 + 14 * down - (58 + 14 * down - 14) * ramp(t, 20, 27);
             beat = 30 * up;
-            leftX = -50 * down - 60 * up;
+            leftX = -45 * down - 40 * up;
             leftZ = 40 * up;
             armZ = -30 * up;
             hover = 0.9F * up + 0.18F * ramp(t, 44, 60);
@@ -301,7 +302,7 @@ final class GateC1Art extends FloorArt {
          // he looks up, once more; then there is only a robe
          float gaze = ramp(dying, 0, 0.2F), gone = ramp(dying, 0.42F, 0.98F);
          head = -34 * gaze + 60 * gone;
-         leftX = -120 * gaze * (1 - gone);
+         leftX = -56 * gaze * (1 - gone);
          bow = 40 * gone;
          armZ = -20 * gaze;
          div = 0;
@@ -316,7 +317,7 @@ final class GateC1Art extends FloorArt {
       }
       stack.translate(0, hover, 0);
       p.turn("hips", 0, turn * 0.4F, 0).turn("chest", bow, turn * 0.6F, 0).turn("head", head - bow * 0.5F, look - turn * 0.5F, 0);
-      p.turn("armR", armX, armY, armZ).turn("foreR", foreX - bow * 0.5F, 0, 0).turn("div", div - armX * 0.6F - bow * 0.4F, divY - (armY + turn) * 0.1F, -armZ * 0.7F);
+      p.turn("armR", armX, armY, armZ).turn("foreR", foreX - bow * 0.5F, 0, 0).turn("div", div - armX - bow * 0.5F, divY - (armY + turn) * 0.1F, -armZ * 0.7F);
       p.turn("leg", 0, 0, shut ? 13 : leg).size("leg", 1, reach, 1);
       if (shut || leg < -4) {
          p.hide("arc");
@@ -330,6 +331,10 @@ final class GateC1Art extends FloorArt {
       }
       for (String side : SIDES) {
          float d = side.equals("L") ? 1 : -1, w = flutter * sin(age * (flutter > 5 ? 0.45F : 0.07F));
+         if (dying > 0.42F) {
+            float left = 1 - 0.55F * ramp(dying, 0.42F, 0.98F);
+            p.size("wingF" + side, 1, left, 1).size("wingB" + side, 1, left, 1);
+         }
          p.turn("wingF" + side, 0, d * (fold + w - beat), -d * fold * 0.12F).turn("wingB" + side, 0, d * (fold * 0.9F + w * 0.7F - beat * 0.8F), 0);
          p.turn("horn" + side, 4 * sin(age * 0.11F + d) + (act == GateC1Astronomer.BLIND ? 24 : 0), 0, d * 3 * sin(age * 0.13F));
       }
@@ -492,10 +497,10 @@ final class GateC1Art extends FloorArt {
       sky.stars(Math.round(260 + 900 * night()), blend(0x70DCE4FF, 0xFFF4F0E0, night()), 0.28 + 0.12 * night());
       double up = 19 - 9 * late() - 34 * shut;
       if (shut < 1) {
-         int face = red ? 0xFFC8583A : blend(0xFFF2F4FF, 0xFFF4CC80, late());
+         int face = red && phase() >= 3 ? 0xFF1C0A10 : red ? 0xFFC8583A : blend(0xFFF2F4FF, 0xFFF4CC80, late());
          sky.disc(180, up, 10.5, face, 15, red ? 0x70C04028 : blend(0x90A0BCFF, 0x90E0A860, late()));
          // her seas
-         int sea = red ? 0xFFA84430 : blend(0xFFD2D8EC, 0xFFDCB068, late());
+         int sea = red && phase() >= 3 ? 0xFF140810 : red ? 0xFFA84430 : blend(0xFFD2D8EC, 0xFFDCB068, late());
          double[][] seas = {{-3.4, 3.6, 2.6}, {0.6, 4.6, 1.9}, {3.6, 1.4, 2.2}, {-5.2, -0.8, 1.7}, {-0.8, 0.4, 1.5}, {2.2, -4.4, 1.3}, {-2.6, -5.2, 0.9}, {5.8, -2.4, 0.8}};
          for (double[] one : seas) {
             sky.disc(180 + one[0] / Math.cos(Math.toRadians(up)), up + one[1], one[2], sea, 0.6, sea & 0xFFFFFF | 0x60000000);

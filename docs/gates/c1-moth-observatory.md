@@ -142,3 +142,20 @@ Stone: calcite, waxed oxidised cut copper, blue stained glass. White ash drifts 
 
 ## Checks without a game
 Two arrangements built twice and compared; count; walk to heart, anchor, both areas, the Bench; creatures not in walls; all shapes drawn at rest and in each attack; views drawn.
+
+## As built (2026-12-26)
+Built whole: both arrangements, five creatures, the Lord with three phases, purge, hunt and hold, every twist of rank C, red gate, ending, hidden thing, stone, words, views. About 63,600 blocks of 120,000; 5,075 boxes of 24,000. For one hunter: 13 creatures in a purge, 7 in a hunt, 15 in the waves of a hold.
+
+Files: `GateC1` (the gate and its ending), `GateC1Place` (blocks), `GateC1Shapes` and `GateC1Bodies` (carving), `GateC1Glass` (the light that turns), `GateC1Fight` (one gate's state), `GateC1Creature`, `GateC1Flight` (moth, page, clerk, swaddler), `GateC1Astronomer`, `client/GateC1Art`.
+
+What differs from the plan above:
+- The light and its moths are part of `glass` and `finder`; there is no `lane`, `lanelet` or `flock`. The great wheel is felt by ten unseen grips (`grip`) round the pier, so that a hunter by the pier can strike past it.
+- The **Circle** is drawn round the foot of the standing leg, 1.7 blocks before him to his right, not round his own middle: ring, blow and picture agree there. The dividers grow while they draw.
+- The **Burning glass** goes round towards the side on which the hunter he fights stands.
+- The dome inside is blue and black concrete, darker towards the crown: blue terracotta and wool were too loud under this light. Lines and stars are unlit until the ending.
+- In a **red gate** the lanterns stay lit: a place is built before it knows that it is red. In its third phase the moon goes black.
+- The Silk House has panes of light blue glass between copper posts instead of iron bars, and azalea leaves.
+
+Checked without a game: walked on foot in both arrangements and all three clears (entry, heart, chest, anchor, every creature); the door of a purge holds until both areas are quiet; the Astronomer and the Clerk fit where they stand; all creatures drawn at rest, walking, waking, in each attack and dying; all things in their states; all views, the shut dome and the red gate (not its black moon).
+
+Only a game can show: how hard it is and how fast the glass fills; whether moths fly well round posts and trees; whether the grips take blows meant for him when he stands at the pier; parries; sounds; how it runs with a party.
