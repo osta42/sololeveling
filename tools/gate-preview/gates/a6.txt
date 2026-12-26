@@ -1,0 +1,13 @@
+prop way 67108864 52430165 at 40
+prop strand 34636833 1108378657 at 12 30
+prop ball 0 at 6 30
+prop stone 0 1 at 30 5 60
+prop line 48 1048 at 4 20
+prop root 0 1 2 at 8 24
+prop ground 0 50 90 at 20
+prop toy 0 1 at 40
+prop wheel 0 1 at 4 20 50
+view hedgesin 0 1 21 180 -10 mood=1
+view apart 0 1 21 180 -10 mood=2
+view evening 0 1 21 180 -8 mood=3
+view eveningover 10 16 66 170 8 mood=3
