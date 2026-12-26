@@ -282,7 +282,19 @@ public final class GateS6Forms {
    /** The thousand: when the first rises, how long each hangs, the time between them at first and at last. */
    public static final int HILL_FROM = 40, HILL_HANG = 20, HILL_SLOW = 24, HILL_FAST = 9;
 
+   /** The numbers of what they do, from {@link FloorMob#FIRST}: the server's and the drawing's. */
+   public static final int GUARD_UP = 10;
+   private static final java.util.Map<String, Form[]> BY = java.util.Map.of("novice", new Form[] {LESSON_ONE, LESSON_TWO}, "magpie", new Form[] {FLURRY, VAULT}, "lender", new Form[] {LOAN, LOANS, PULL_CUT},
+      "answerer", new Form[] {null, RIPOSTE, STEP_CUT, SHIELD_BASH}, "sunderer", new Form[] {HEW, BOTH_WAYS, DRAG}, "quick", new Form[] {DRAW, DRAW_TWICE, RAIN},
+      "thole", new Form[] {TAKE, LONG_A, LONG_B, TWIN_A, TWIN_B, GREAT_A, GREAT_B, NEEDLE_A, NEEDLE_B, LEND, null, ANSWER, ANSWER_THRUST, WHEEL, BARE, OWN_A, OWN_B, OWN_C, LAST_LESSON});
+
    private GateS6Forms() {
+   }
+
+   /** What this creature's attack looks like, or null where it is no form of blows. */
+   public static Form of(String shape, int act) {
+      Form[] all = BY.get(shape);
+      return all == null || act < 10 || act - 10 >= all.length ? null : all[act - 10];
    }
 
    /** When the {@code i}th sword of the thousand comes, counted from the start of the attack. */
