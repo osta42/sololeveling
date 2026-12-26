@@ -45,6 +45,7 @@ public final class Jobs {
          new Stat.Bonus("minecraft:generic.max_health", -0.20, Operation.ADD_MULTIPLIED_TOTAL)))),
       /** Arrows and bolts hit harder; light on the feet. */
       RANGER(0xFF8CE06A, List.of(
+         new Stat.Bonus("ranged_weapon:haste", 0.30, Operation.ADD_MULTIPLIED_BASE),
          new Stat.Bonus("minecraft:generic.movement_speed", 0.10, Operation.ADD_MULTIPLIED_BASE))),
       /** Armour and health. */
       GUARDIAN(0xFFFFD866, List.of(

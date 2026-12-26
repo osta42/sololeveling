@@ -10,7 +10,7 @@ The owner: "can i connect a diff pc to my github and sync it so it runs tests an
 | Pushes | code and docs, after every finished step | only `docs/test-results/`, on the branch `test-results` |
 | Never | starts a test game or a self-test | changes mod code, merges, installs into the owner's pack |
 
-**No tests on eddiespc** (owner, 2026-12-24: "the tests are supposed to run on the otehr poc not this one"). The testing PC has been READY since 14:54 that day. No game, self-test or measuring run starts on eddiespc, by any session or helper; it writes code, compiles, pushes, and adds the check to `docs/TEST-QUEUE.md`. Put this rule in the brief of every session you start. If a check truly cannot run on the testing PC, ask the owner first.
+**Since 2026-12-26 both PCs test** (owner: "sync with the test pc we will run them on both"); `docs/TEST-QUEUE.md` names the PC of each test. Never while the owner plays. Before that: **no tests on eddiespc** (owner, 2026-12-24: "the tests are supposed to run on the otehr poc not this one"). The testing PC has been READY since 14:54 that day. No game, self-test or measuring run starts on eddiespc, by any session or helper; it writes code, compiles, pushes, and adds the check to `docs/TEST-QUEUE.md`. Put this rule in the brief of every session you start. If a check truly cannot run on the testing PC, ask the owner first.
 
 ## Setting up the testing PC (once)
 Needs: Git for Windows, Java 21 (JDK), the pack installed in Modrinth, some 15 GB free, 16 GB of memory or more. Ask the owner before installing anything; they sign in to GitHub themselves.

@@ -2,6 +2,9 @@
 
 Newest entry first. One entry per clean-up or milestone: what was true on GitHub at that moment. The running state is in HANDOFF.md; this file is the history.
 
+## 2026-12-26: bosses may lose 3,500 a second, and the tests may run
+Owner: "the boss damage limit per second needs to go to 3.5k", from 800 and more a swing in play. Rangers draw 30% faster. Then: "queue the tests": the hold on T29 to T33 is off, T34 is new.
+
 ## 2026-12-26: Ranger three times as strong, Power mended (into 2.76.0)
 Owner: "1-2k per hit" with a Skyforged bow, Power 10 and 100 Perception. Worked out at 980 to 1,430 a full draw, up to 2,070 with mastery and combo. Power did nothing on full draws in this pack (Ranged Weapon API) and far too much on quick ones; both mended. `docs/SKILLS.md`. Compiled only.
 

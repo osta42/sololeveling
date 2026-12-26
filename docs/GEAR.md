@@ -263,6 +263,13 @@ The owner: "remove the damage limit but keep a damage per second limit". On Igni
 - Legendary Monsters' settings allow at most 1,000 a blow, so `MiniBossCapMixin` lifts it, for all its mini-bosses.
 - The Paladin and the Abomination had no limit a second before; the other Citadel bosses still have none.
 
+## 3,500 a second (2026-12-26, Solo Leveling 2.76.0)
+The owner: "from my testing its very probable to be doing north of 800 plus per swing and with dual wileding and max agi its very high dps so i also think the boss damage limit per second needs to go to 3.5k". Both limits are 3,500 now (`CitadelSpoils.A_SECOND`, was 1,250, and `DEEP_SECOND`, was 600). Compiled only.
+- 800 and more a swing is what the owner saw in play. Where the sums here or BalanceSim say much less for Skyforged with high stats, the owner's number counts.
+- Boss health is unchanged. At the limit the Surgeon's 72,000 lasts about 21 s and the Patient's 100,000 about 29 s. The owner has been told and has not decided on more health.
+- No boss mod's own cap holds these eight below it: Ignis and Maledictus are off in `pack/config`, Legendary Monsters' are lifted by our mixins. No config changes.
+- **Not touched, owner's call:** seven Cataclysm bosses outside the Citadel still have the mod's own limits of 12 to 20 a second (Ender Guardian, Netherite Monstrosity, Harbinger, Leviathan, Ancient Remnant, Scylla, Clawdian).
+
 ## Silent Gear Expansion trimmed (2026-12-24, Silent Gear Expansion 2.6.0 and Solo Leveling 2.63.0)
 The owner: "I think we need to trim the content down, I like the new gears but I don't really like the bosses".
 - **Out: the five bosses** (Tempest Herald, Hollow Sovereign, Forgemaster Ignis, Leviathan, the Equilibrium). They never stood in the world: a crafted sigil called each. The sigils have no recipe and are hidden; the bosses' advancements, guide page and places in the boss ladder are gone. The code is still there, so they can come back.

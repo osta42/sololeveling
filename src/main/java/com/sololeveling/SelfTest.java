@@ -1569,15 +1569,15 @@ public final class SelfTest {
       this.check("bosses stay above their floors' leaders and the castle's largest guards at every level (the Patient has " + patient.getMaxHealth() + " at 200)", kings
          && patient.getMaxHealth() >= Math.min(limit, CitadelSpoils.deepHealth(true, 200)) - 1.0);
       CitadelSpoils.Pace spent = new CitadelSpoils.Pace();
-      this.check("one blow on a boss has no limit, but uses up the seconds after it", new CitadelSpoils.Pace().lands(5000.0F, 100L) == 5000.0F && spent.lands(5000.0F, 100L) == 5000.0F
+      this.check("one blow on a boss has no limit, but uses up the seconds after it", new CitadelSpoils.Pace().lands(5000.0F, 100L) == 5000.0F && spent.lands(14000.0F, 100L) == 14000.0F
          && spent.lands(700.0F, 120L) == 0.0F && spent.lands(700.0F, 200L) == 700.0F
          && CitadelSpoils.PACED.contains(net.minecraft.resources.ResourceLocation.parse("legendary_monsters:cloud_golem")) && CitadelSpoils.PACED.contains(net.minecraft.resources.ResourceLocation.parse("legendary_monsters:the_obliterator")));
       CitadelSpoils.Pace pace = new CitadelSpoils.Pace();
       double lost = 0.0;
       for (int tick = 0; tick < 1200; tick += 8) {
-         lost += pace.lands(1500.0F, tick);
+         lost += pace.lands(3000.0F, tick);
       }
-      this.check("a minute of heavy blows takes about 1250 a second (" + lost / 60.0 + ")", lost / 60.0 > 1240.0 && lost / 60.0 < 1300.0);
+      this.check("a minute of heavy blows takes about 3500 a second (" + lost / 60.0 + ")", lost / 60.0 > 3450.0 && lost / 60.0 < 3650.0);
       boolean heirs = true;
       for (int hunter = 100; hunter <= 400; hunter++) {
          double health = CitadelSpoils.BOSS_HEALTH[5] * Mobs.healthFactor(hunter, true) / Mobs.healthFactor(100, true);

@@ -498,9 +498,9 @@ public final class CitadelSpoils {
     * What a second of blows may take from the strongest bosses. One blow has no limit of its own (owner, 2026-12-24: "remove the
     * damage limit but keep a damage per second limit"): it lands whole, but counts against the seconds after it.
     */
-   static final float A_SECOND = 1250.0F;
-   /** And from the descent's own two (owner, 2026-12-25: floor 10 was over in 42 seconds). */
-   static final float DEEP_SECOND = 600.0F;
+   static final float A_SECOND = 3500.0F;
+   /** And from the descent's own two. Both 3,500 since the owner measured 800 and more a swing (2026-12-26; were 1,250 and 600). */
+   static final float DEEP_SECOND = 3500.0F;
    static final java.util.Set<ResourceLocation> PACED = java.util.Set.of(ResourceLocation.parse("cataclysm:ignis"), ResourceLocation.parse("cataclysm:maledictus"),
       ResourceLocation.parse("legendary_monsters:posessed_paladin"), ResourceLocation.parse("legendary_monsters:withered_abomination"),
       ResourceLocation.parse("legendary_monsters:cloud_golem"), ResourceLocation.parse("legendary_monsters:the_obliterator"));
