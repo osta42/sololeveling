@@ -70,6 +70,50 @@ The owner: "Magic ... should be pretty strong, like pretty overpowered ... glass
 - **Job Change Rune** (owner, 2026-12-24: "We can make a job change rune"; 2.66.0): hold to absorb it, pick another job on the Job page and pass its usual trial (25 kills, 2 elites). The old job, its bonuses and skills stay until then, so nobody is ever without one; the rune is spent when absorbed. One comes from the Citadel's last chests, one from the first clear of descent floors 10 and 20, 10% from a hoard chest, or crafted: 4 Skill Runes, 4 Amethyst Shards, 1 Nether Star. The builder's picks.
 - **Mended:** Echo Edge and Severance counted level and stats twice, about three times what is written here; now a share is a share.
 
+## The Mage (2026-12-26, checklist O22)
+The owner: "we need to full flesh the mage system"; "insane damage such as 5=10k" is fine for cooldown spells, because a Mage is glass and pays with cooldowns and mana; "just leave the numbers ra for now ill tune them later". The 5,000 to 10,000 is the owner's. Everything else here is a builder's pick. **Every number is in `MageNumbers.java`.** Replaces the Mage's rows in the tables above and below.
+
+**Spell damage** for a level 100 Mage, 100 Intelligence, a plain staff of the spell's element, no robes, runes, critical hits or combo, the whole cast on one creature:
+- No cooldown: 2,000 (a cast of 1 s) to 2,500 (1.5 s). Under 8 s of cooldown: between 2,500 and 5,000.
+- 8 to 10 s of cooldown: 5,000, rising to 10,000 at 20 s and more. The seconds of a held spell count as cooldown.
+- Each spell's own factor is worked out from its file, so spells added later need no line of code. How many stars or summons land is the one thing listed by hand (`MageNumbers.LANDED`). Measured: `docs/balance/spells.md`.
+- Mages only. Other jobs keep x2 and their 40% off-style rule.
+
+**Mana, for every job:** no rune stones any more (arrows still count). A Mage pays 40 for a quick spell, 100 at 8 to 10 s, 150 at 20 s and more; others 50 to 188. A held spell pays as it goes and ends when the mana does. Too little mana: no cast, with a message.
+
+**Staff mastery:** the ninth weapon. One lesson and one combo step a cast, however often it lands. Only a spell from a staff or wand trains it.
+
+**Posture:** a cast takes a fifth of a creature's posture at most, a quick one a tenth.
+
+**Element marks** (a Mage's spells; 8 s). A spell leaves its element on what it hits; another element sets the mark off. Shares are of the spell that sets it off, a held spell counting as five of its hits. What a mark does leaves no mark.
+
+| Pair | Name | What happens |
+|---|---|---|
+| Fire, frost | Burst | Half to the target and everything within 4 blocks |
+| Frost, arcane | Shatter | Three quarters, on the target alone |
+| Arcane, fire | Wildfire | A quarter, and the mark goes over to up to 6 creatures within 7 blocks |
+| Lightning, frost | Conduct | 40% to the target and 3 more, leaping up to 6 blocks |
+| Lightning, fire | Overload | 60%, and the target is thrown (not bosses) |
+| Lightning, arcane | Siphon | A quarter, and half the spell's mana comes back |
+
+**Skills** (damage on the same bench at skill level 10):
+
+| Skill | Level | Mana (Mage) | Cooldown | What it does |
+|---|---|---|---|---|
+| Arcane Lance | job | 28 | 8 s | 10 + 2 x INT + 4 x L + 33.6 x STAFF: 8,000 to each creature on its line; an arcane spell to the marks |
+| Rimebind | job | 32 | 20 s | 2 + INT + 3 x L + 21.3 x STAFF: 5,000; a frost spell |
+| Mana Shell | 40 | always on | | A quarter of every blow is paid with mana, 1 for 1 |
+| Overchannel | 55 | 32 | 60 s | 7 to 10 s: spells come at once and do half as much again, for twice the mana. Held spells run twice as fast. Also Lance, Rimebind and Ember Field; not Last Word |
+| Ember Field | 70 | 56 | 30 s | 8 s of burning ground, 4.5 blocks round: 6,000 in all; sets off marks, leaves none |
+| Last Word | 100 | all of it | 120 s | One creature, up to 28 blocks: 20 + 3 x INT + 10 x L + 63.7 x STAFF: 15,000 from full mana, less in proportion; needs a tenth |
+
+**Still glass:** 20% less health, 25% more from blows up close.
+The Veil and Echo Edge still answer a spell as they did.
+
+**Measured** (2026-12-26, real spells from a real staff in a small test world; the test staff hits 21% harder than the bench the skill numbers above stand for): Arcane Lance 9,656, Rimebind 6,040, Ember Field 7,290, Last Word 18,138. The four lightning spells: Static Dart 2,457, Forked Arc 6,143, Thunderclap 6,143, Skybreak 10,090. All 34 spells: `docs/balance/spells.md`.
+**Outside 5,000 to 10,000, left for the owner to tune:** much above it Blizzard 17,072, Holy Beam 15,833, Immolation 15,209, Fire Storm 14,928, Penance 13,485; a hair above it Fire Breath 10,353, Skybreak 10,090. Below it Arcane Barrage 4,449, Frost Elemental 2,245 (its summon hits seldom), Judgement 118 (a blow with the weapon in hand, not magic; no fault of the Mage). To change one spell, set its line in `MageNumbers.LANDED`: half the number makes it twice as strong. `SHORT` and `LONG` there move all cooldown spells.
+**Not checked:** the Mage in the whole pack, with shaders, or in real play; that is the owner's to feel.
+
 ## The six skills that already existed (levels 5 to 30)
 
 | Skill | Source | Unlock | Mana | Cooldown | Effect |

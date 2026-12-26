@@ -42,7 +42,7 @@ final class SkillBar {
       if (skill == null) {
          return;
       }
-      if (Skills.cooldownLeft(data, skill, mc.level.getGameTime()) > 0L || data.mana < Skills.manaCost(data, skill)) {
+      if (Skills.cooldownLeft(data, skill, mc.level.getGameTime()) > 0L || !Skills.affords(data, skill)) {
          DENIED[slot] = System.currentTimeMillis();
          mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_BASS, 0.6F));
          return;
@@ -147,7 +147,7 @@ final class SkillBar {
          return;
       }
       long left = Skills.cooldownLeft(data, skill, time);
-      boolean ready = left <= 0L && data.mana >= Skills.manaCost(data, skill);
+      boolean ready = left <= 0L && Skills.affords(data, skill);
       g.fill(x + 1, y + 1, x + SLOT - 1, y + SLOT - 1, Ui.alpha(skill.color, ready ? 0x30 : 0x12));
       Icons.draw(g, Icons.of(skill), x + 5, y + 5, ready ? skill.color : Ui.alpha(skill.color, 0x70));
       if (left > 0L) {

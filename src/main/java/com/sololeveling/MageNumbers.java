@@ -1,0 +1,133 @@
+package com.sololeveling;
+
+import java.util.Map;
+
+/**
+ * Every number of the Mage and of the spell mods' spells, in one place to tune (owner, 2026-12-26: "leave the numbers ra
+ * for now ill tune them later"). The 5,000 to 10,000 of a cooldown spell is the owner's; the rest is a builder's pick.
+ * The sums behind them are in docs/SKILLS.md, "The Mage".
+ *
+ * <p>The bench: a level 100 Mage with every point spent, 100 Intelligence and a Skyforged staff, on a level 100 creature,
+ * no robes, no critical hit, no combo. Robes, runes, mastery and combo come on top.
+ */
+public final class MageNumbers {
+   private MageNumbers() {
+   }
+
+   // ---------------------------------------------------------------- what a whole cast does on the bench
+
+   /** Without a cooldown: this at a cast of one second or less, */
+   public static final float QUICK = 2000.0F;
+   /** and this at one and a half or more. */
+   public static final float QUICK_SLOW = 2500.0F;
+   /** With a cooldown: this from {@link #SHORT_FROM} to {@link #SHORT_TO} seconds, */
+   public static final float SHORT = 5000.0F;
+   public static final float SHORT_FROM = 8.0F, SHORT_TO = 10.0F;
+   /** rising to this at {@link #LONG_FROM} seconds and more. The seconds of a held beam count with its cooldown. */
+   public static final float LONG = 10000.0F;
+   public static final float LONG_FROM = 20.0F;
+   /** The least a Mage's spell is multiplied by, whatever the numbers above say: what every one had before. */
+   public static final float FLOOR = Jobs.MAGE_SPELL;
+
+   /** What one point of a spell's coefficient does on the bench before the Mage's own factor: 69.3 power x 2 x 3.88 x 0.8. */
+   public static final float BENCH = 430.2F;
+
+   /**
+    * How many times its power a whole cast lands on one target, for the spells whose own file does not say it (how many
+    * stars or summons land). Any other is worked out from its file, so a new spell needs no line here.
+    */
+   public static final Map<String, Float> LANDED = Map.of(
+      "wizards:fire_meteor", 2.1F,
+      "wizards:frost_blizzard", 6.3F,
+      "wizards:arcane_barrage", 5.4F,
+      "wizards:fire_hydra", 16.6F,
+      "wizards:frost_elemental", 7.5F,
+      "wizards:frost_spikes", 0.5F,
+      "paladins:immolation", 0.8F,
+      "paladins:blessed_strikes", 2.5F);
+
+   /** A Silent Gear staff's bolts in a Mage's hands, over what they were. */
+   public static final float STAFF_BOLT = 2.5F;
+
+   // ---------------------------------------------------------------- the Mage's skills (before level and defence: x3.1 on the bench)
+
+   /** Arcane Lance: 8,000 on the bench at skill level 10. */
+   public static float lance(int intelligence, int level, float staff) {
+      return 10.0F + 2.0F * intelligence + 4.0F * level + 33.6F * staff;
+   }
+
+   /** Rimebind: 5,000. */
+   public static float rime(int intelligence, int level, float staff) {
+      return 2.0F + intelligence + 3.0F * level + 21.3F * staff;
+   }
+
+   /** One tick of Ember Field; 6,000 for a creature that stands in it to the end. */
+   public static float ember(int intelligence, int level, float staff) {
+      return 0.3F * intelligence + 0.5F * level + 1.24F * staff;
+   }
+
+   /** Last Word with full mana: 15,000. Less in proportion with less. */
+   public static float lastWord(int intelligence, int level, float staff) {
+      return 20.0F + 3.0F * intelligence + 10.0F * level + 63.7F * staff;
+   }
+
+   /** Mana, before the Mage's 20% discount: 40 for a quick spell, 100 for one of 8 to 10 seconds, 150 for one of 20 and more. */
+   public static final float MANA_QUICK = 50.0F, MANA_SHORT = 125.0F, MANA_LONG = 187.5F;
+
+   public static final double EMBER_RANGE = 24.0;
+   public static final double EMBER_RADIUS = 4.5;
+   public static final int EMBER_TICKS = 160, EMBER_EVERY = 10;
+   public static final double WORD_RANGE = 28.0;
+   /** From the word to the blow, in ticks. */
+   public static final int WORD_DELAY = 14;
+   /** Last Word needs at least this share of full mana. */
+   public static final float WORD_LEAST = 0.1F;
+
+   /** Overchannel: 10 seconds at skill level 10. */
+   public static int overchannelTicks(int level) {
+      return 140 + 6 * level;
+   }
+
+   public static final float OVERCHANNEL_DAMAGE = 1.5F;
+   public static final int OVERCHANNEL_MANA = 2;
+   /** The least time between two instant spells, in ticks. */
+   public static final int OVERCHANNEL_GAP = 8;
+   /** A held beam cannot be instant: it runs this much faster and does the same in all. */
+   public static final float OVERCHANNEL_HASTE = 2.0F;
+
+   public static final int SHELL_LEVEL = 40;
+   /** Mana Shell: this share of a blow is taken by mana, */
+   public static final float SHELL_SHARE = 0.25F;
+   /** at this much mana for a point of health. */
+   public static final float SHELL_MANA = 1.0F;
+
+   // ---------------------------------------------------------------- element marks
+
+   public static final int MARK_TICKS = 160;
+   /** Fire and frost: this share of the spell's damage to everything round the target. */
+   public static final float BURST_SHARE = 0.5F;
+   public static final double BURST_RADIUS = 4.0;
+   /** Frost and arcane: this share, on the target alone. */
+   public static final float SHATTER_SHARE = 0.75F;
+   /** Arcane and fire: this share on the target, and its mark goes over to what is near. */
+   public static final float SPREAD_SHARE = 0.25F;
+   public static final double SPREAD_RADIUS = 7.0;
+   public static final int SPREAD_MOST = 6;
+   /** Lightning and frost: this share on the target and on each of so many others the charge runs on to. */
+   public static final float CONDUCT_SHARE = 0.4F;
+   public static final int CONDUCT_LEAPS = 3;
+   public static final double CONDUCT_RADIUS = 6.0;
+   /** Lightning and fire: this share, and the target is thrown. */
+   public static final float OVERLOAD_SHARE = 0.6F;
+   /** Lightning and arcane: this share, and this much of the spell's mana back. */
+   public static final float SIPHON_SHARE = 0.25F, SIPHON_MANA = 0.5F;
+   /** A spell of many hits sets a mark off with one of them, which counts as this many at most. */
+   public static final int MARK_HITS = 5;
+   /** Ember Field sets a creature's mark off this often at most, in ticks. */
+   public static final int EMBER_MARK_GAP = 40;
+
+   // ---------------------------------------------------------------- posture
+
+   /** The most of a creature's posture one cast takes: a spell with a cooldown, and one without (or a staff's bolt). */
+   public static final float POSTURE = 0.2F, POSTURE_QUICK = 0.1F;
+}

@@ -2,6 +2,9 @@
 
 Newest entry first. One entry per clean-up or milestone: what was true on GitHub at that moment. The running state is in HANDOFF.md; this file is the history.
 
+## 2026-12-26: the Mage is whole (O22), not installed
+Owner: "we need to full flesh the mage system". Built, measured with real spells from a real staff and seen in a small test game. The measuring run found three faults that the self-tests could not: spells around the caster were free, a long beam let the posture it had taken drain away, and lightning bolts had a black box behind them. `docs/SKILLS.md`, `docs/MAGIC.md`, `docs/balance/spells.md`.
+
 ## 2026-12-26: the old class gear can be retired (branch old-gear, not installed, switch off)
 One switch (`config/solo_leveling-old-gear.toml`, `retire`) takes 279 old pieces out of crafting, loot, trades and the item list; owned ones keep working and can be turned into runes in a crafting grid. The jobs chapter of the quest book asks for the new magic, ids unchanged. List, choices, check and open points: `docs/MAGIC.md`, "Old gear". Checked without a window: 23 of 23, self-test 823 of 823. Silent Gear beside the class mods: the red card failure was luck in its own test, and Sharpness V adds 40% to its weapons.
 

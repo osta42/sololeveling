@@ -159,6 +159,7 @@ public final class CitadelSpoils {
             loot.add(ModItems.SkillScroll.of(skill));
          }
       }
+      SpellLoot.add(loot, level, SpellLoot.odds(tier), random);
       return loot;
    }
 

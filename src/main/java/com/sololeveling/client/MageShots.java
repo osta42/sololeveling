@@ -1,0 +1,262 @@
+package com.sololeveling.client;
+
+import com.mojang.logging.LogUtils;
+import com.sololeveling.MageStage;
+import com.sololeveling.Skills;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Set;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.function.Consumer;
+import java.util.function.IntConsumer;
+import java.util.stream.Stream;
+import net.minecraft.client.CameraType;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.Options;
+import net.minecraft.client.Screenshot;
+import net.minecraft.client.gui.screens.LevelLoadingScreen;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.Difficulty;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.LevelSettings;
+import net.minecraft.world.level.WorldDataConfiguration;
+import net.minecraft.world.level.levelgen.WorldOptions;
+import net.minecraft.world.level.levelgen.presets.WorldPresets;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import org.slf4j.Logger;
+
+/**
+ * The Mage in pictures (gradle --offline -PwithSpells runMageShotsClient): a flat world, spells cast from a staff with the
+ * real keys, each pair of element marks, the new skills and the screens; run/mageshots/screenshots/mage-*.png.
+ */
+public final class MageShots {
+   private static final Logger LOG = LogUtils.getLogger();
+   private static final String P = "[solo_leveling mageshots] ", WORLD = "sl-mageshots";
+   private static final String SKY = "sgexpansion:skyforged_alloy_ingot", ALL = "sgexpansion:equilibrium_alloy_ingot";
+
+   /** One scene: set up on the server, then {@code play} runs on the client each tick from 0, and pictures are taken at {@code shots}. */
+   private record View(String name, boolean behind, Consumer<ServerPlayer> setUp, IntConsumer play, int... shots) {
+   }
+
+   private final List<View> views = new ArrayList<>();
+   private final AtomicBoolean ready = new AtomicBoolean();
+   private boolean worldStarted, done;
+   private int titleTicks, waitTicks, worldTicks, index, tick;
+
+   public MageShots() {
+      Minecraft mc = Minecraft.getInstance();
+      this.views.add(new View("scroll", false, p -> {
+         MageStage.hunter(p, SKY, "wizards:arcane_bolt");
+         MageStage.scroll(p, "sgexpansion:thunderclap");
+      }, t -> {
+         if (t == 20) {
+            mc.gameMode.useItem(mc.player, InteractionHand.MAIN_HAND);
+         }
+      }, 15, 32));
+      this.views.add(new View("choose", false, p -> MageStage.hunter(p, SKY, "wizards:arcane_bolt", "sgexpansion:static_dart", "sgexpansion:skybreak", "wizards:arcane_blast",
+         "wizards:arcane_missile", "wizards:arcane_beam", "wizards:fire_scorch", "wizards:fireball", "wizards:fire_meteor", "wizards:fire_wall", "wizards:frost_shard",
+         "wizards:frost_nova", "wizards:frost_blizzard", "sgexpansion:forked_arc", "sgexpansion:thunderclap", "paladins:heal", "paladins:holy_shock"), t -> {
+            if (t == 0) {
+               try {
+                  mc.setScreen((Screen)Class.forName("com.sgexpansion.client.StaffSpellScreen").getConstructor().newInstance());
+               } catch (ReflectiveOperationException e) {
+                  LOG.error(P + "no spell screen", e);
+               }
+            }
+         }, 15));
+      this.cast("bolt", false, SKY, "wizards:arcane_bolt", null, 12, 24, 30);
+      this.views.add(new View("no-mana", false, p -> {
+         MageStage.hunter(p, SKY, "wizards:arcane_bolt", "sgexpansion:static_dart", "wizards:arcane_beam");
+         MageStage.creature(p, 0.0, 7.0, null);
+         MageStage.mana(p, 0.01F);
+      }, t -> {
+         if (t % 5 == 0) {
+            // it comes back by itself
+            mc.getSingleplayerServer().execute(() -> MageStage.mana(mc.getSingleplayerServer().getPlayerList().getPlayers().getFirst(), 0.01F));
+         }
+         key(0, t >= 20 && t < 26);
+      }, 25, 32));
+      this.cast("dart", true, SKY, "sgexpansion:static_dart", null, 14, 22, 25);
+      this.cast("arc", true, SKY, "sgexpansion:forked_arc", null, 14, 22, 25);
+      this.cast("thunderclap", true, SKY, "sgexpansion:thunderclap", null, 12, 18, 22);
+      this.cast("skybreak", true, SKY, "sgexpansion:skybreak", null, 20, 45, 70);
+      this.cast("burst", false, ALL, "wizards:frost_shard", "FIRE", 10, 26, 29, 33);
+      this.cast("shatter", false, ALL, "wizards:arcane_bolt", "FROST", 26, 29, 33);
+      this.cast("wildfire", false, ALL, "wizards:fire_scorch", "ARCANE", 28, 32, 40);
+      this.cast("conduct", false, ALL, "sgexpansion:static_dart", "FROST", 24, 27, 31);
+      this.cast("overload", false, ALL, "sgexpansion:static_dart", "FIRE", 24, 27, 31);
+      this.cast("siphon", false, ALL, "sgexpansion:static_dart", "ARCANE", 24, 27, 31);
+      this.skill("overchannel", Skills.Skill.OVERCHANNEL, true, 3, 12, 40);
+      this.skill("ember", Skills.Skill.EMBER_FIELD, false, 4, 30, 90);
+      this.skill("word", Skills.Skill.LAST_WORD, false, 6, 13, 17, 21);
+      this.views.add(new View("shell", true, p -> MageStage.hunter(p, SKY, "wizards:arcane_bolt"), t -> {
+         if (t == 5) {
+            mc.getSingleplayerServer().execute(() -> {
+               ServerPlayer p = mc.getSingleplayerServer().getPlayerList().getPlayers().getFirst();
+               p.hurt(p.damageSources().generic(), 12.0F);
+            });
+         }
+      }, 8, 11));
+      this.page("skills", StatusScreen.Page.SKILLS);
+      this.page("mastery", StatusScreen.Page.MASTERY);
+   }
+
+   private void cast(String name, boolean behind, String metal, String spell, String mark, int... shots) {
+      int hold = shots[shots.length - 1] > 50 ? 110 : 21;
+      this.views.add(new View(name, behind, p -> {
+         MageStage.hunter(p, metal, spell);
+         MageStage.creature(p, 0.0, 6.0, mark);
+         MageStage.creature(p, 2.2, 7.0, null);
+         MageStage.creature(p, -2.6, 7.6, null);
+      }, t -> key(0, t < hold), shots));
+   }
+
+   private void skill(String name, Skills.Skill skill, boolean behind, int... shots) {
+      this.views.add(new View(name, behind, p -> {
+         MageStage.hunter(p, SKY, "wizards:arcane_bolt", "sgexpansion:static_dart", "wizards:arcane_beam");
+         MageStage.creature(p, 0.0, 7.0, skill == Skills.Skill.EMBER_FIELD ? "FROST" : null);
+         MageStage.creature(p, 2.2, 8.0, null);
+      }, t -> {
+         Minecraft mc = Minecraft.getInstance();
+         if (t == 0) {
+            mc.getSingleplayerServer().execute(() -> MageStage.skill(mc.getSingleplayerServer().getPlayerList().getPlayers().getFirst(), skill));
+         }
+      }, shots));
+   }
+
+   private void page(String name, StatusScreen.Page page) {
+      this.views.add(new View(name, false, p -> MageStage.hunter(p, SKY, "wizards:arcane_bolt"), t -> {
+         if (t == 0) {
+            Minecraft.getInstance().setScreen(new StatusScreen(page));
+         }
+      }, 20));
+   }
+
+   /** Holds or lets go of the key of a spell on Spell Engine's bar, as a finger would. */
+   private static void key(int slot, boolean down) {
+      try {
+         Class<?> bar = Class.forName("net.spell_engine.client.input.SpellHotbar");
+         List<?> slots = (List<?>)bar.getField("slots").get(bar.getField("INSTANCE").get(null));
+         if (slot >= slots.size()) {
+            if (down) {
+               LOG.warn(P + "the spell bar has no slot {}", slot + 1);
+            }
+            return;
+         }
+         Object s = slots.get(slot);
+         KeyMapping key = (KeyMapping)s.getClass().getMethod("getKeyBinding", Options.class).invoke(s, Minecraft.getInstance().options);
+         key.setDown(down);
+      } catch (ReflectiveOperationException e) {
+         LOG.error(P + "no spell bar", e);
+      }
+   }
+
+   @SubscribeEvent
+   public void onTick(ClientTickEvent.Pre event) {
+      Minecraft mc = Minecraft.getInstance();
+      if (!this.worldStarted) {
+         if (mc.getOverlay() == null && mc.level == null && ++this.titleTicks == 60) {
+            this.worldStarted = true;
+            mc.options.pauseOnLostFocus = false;
+            mc.getWindow().setWindowed(1600, 900);
+            this.startWorld(mc);
+         }
+         return;
+      }
+      if (this.done) {
+         return;
+      }
+      if (mc.level == null || mc.player == null || mc.getSingleplayerServer() == null || mc.screen instanceof LevelLoadingScreen) {
+         if (++this.waitTicks > 20 * 300) {
+            LOG.error(P + "the world did not load");
+            this.done = true;
+            mc.stop();
+         }
+         return;
+      }
+      if (++this.worldTicks < 60) {
+         return;
+      }
+      if (this.index >= this.views.size()) {
+         this.done = true;
+         LOG.info(P + "done");
+         mc.stop();
+         return;
+      }
+      View view = this.views.get(this.index);
+      if (this.tick == 0) {
+         this.ready.set(false);
+         mc.setScreen(null);
+         mc.gui.getChat().clearMessages(true);
+         mc.options.renderDistance().set(8);
+         mc.options.guiScale().set(3);
+         mc.options.setCameraType(view.behind ? CameraType.THIRD_PERSON_BACK : CameraType.FIRST_PERSON);
+         mc.resizeDisplay();
+         mc.getSingleplayerServer().execute(() -> {
+            try {
+               ServerPlayer player = mc.getSingleplayerServer().getPlayerList().getPlayers().getFirst();
+               player.setGameMode(GameType.SURVIVAL);
+               player.serverLevel().setDayTime(6000);
+               player.server.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, player.server);
+               player.server.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false, player.server);
+               player.teleportTo(player.serverLevel(), 0.5, -60.0, 0.5, Set.of(), 0.0F, 6.0F);
+               view.setUp.accept(player);
+               LOG.info(P + "view {}", view.name);
+            } catch (RuntimeException e) {
+               LOG.error(P + "view " + view.name + " failed", e);
+            }
+            this.ready.set(true);
+         });
+         this.tick = -1;
+         return;
+      }
+      if (this.tick == -1) {
+         if (this.ready.get()) {
+            this.tick = 1;
+         }
+         return;
+      }
+      // 50 ticks for the staff to come up, the level-up banner to go and the world to be drawn
+      int t = this.tick++ - 50;
+      if (t < 0) {
+         return;
+      }
+      view.play.accept(t);
+      for (int i = 0; i < view.shots.length; i++) {
+         if (view.shots[i] == t) {
+            String name = String.format("mage-%02d-%s-%d.png", this.index + 1, view.name, i + 1);
+            Screenshot.grab(mc.gameDirectory, name, mc.getMainRenderTarget(), msg -> LOG.info(P + "screenshot {}", name));
+         }
+      }
+      if (t > view.shots[view.shots.length - 1] + 5) {
+         key(0, false);
+         this.tick = 0;
+         this.index++;
+      }
+   }
+
+   private void startWorld(Minecraft mc) {
+      Path saves = mc.gameDirectory.toPath().resolve("saves").resolve(WORLD);
+      if (Files.exists(saves)) {
+         try (Stream<Path> walk = Files.walk(saves)) {
+            walk.sorted(Comparator.reverseOrder()).forEach(p -> p.toFile().delete());
+         } catch (IOException e) {
+            LOG.warn(P + "could not clear the old world", e);
+         }
+      }
+      LevelSettings settings = new LevelSettings(WORLD, GameType.CREATIVE, false, Difficulty.NORMAL, true, new GameRules(), WorldDataConfiguration.DEFAULT);
+      mc.createWorldOpenFlows().createFreshLevel(WORLD, settings, new WorldOptions(1L, false, false),
+         registries -> registries.lookupOrThrow(Registries.WORLD_PRESET).getOrThrow(WorldPresets.FLAT).value().createWorldDimensions(), new TitleScreen());
+   }
+}
