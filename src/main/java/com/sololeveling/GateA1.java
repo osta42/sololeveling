@@ -151,6 +151,34 @@ public final class GateA1 extends GatePlan {
          new View("rear", 0, 0.5, -2, 180, -24, 20, "marshal", GateA1Lord.REAR));
    }
 
+   private static double[][] banners;
+
+   /** Where the banners stand, for the art that lets them drop: x, foot, z, height of the cloth. Null for a number without one. */
+   public static double[][] banners() {
+      if (banners == null) {
+         double[][] all = new double[GateA1Shapes.banners()][];
+         for (int i = 0; i < all.length; i++) {
+            all[i] = GateA1Shapes.banner(i);
+         }
+         banners = all;
+      }
+      return banners;
+   }
+
+   /** The ground, for what gallops over it. */
+   public static double ground(double x, double z) {
+      return GateA1Field.smooth(x, z);
+   }
+
+   /** The wave: where it is so many ticks after it was called, and how far a side of the Square stands from its middle. */
+   public static double front(int field, float since) {
+      return GateA1Run.start(field) + Math.max(0.0F, since - GateA1Run.THUNDER) * GateA1Run.RUNS;
+   }
+
+   public static double half(float since, boolean small) {
+      return GateA1Run.half(since, small);
+   }
+
    // ---------------------------------------------------------------- creatures
 
    @Override
@@ -637,6 +665,8 @@ public final class GateA1 extends GatePlan {
          case 0 -> this.stop(stage, run);
          case 40 -> stage.sound(SoundEvents.GOAT_HORN_SOUND_VARIANTS.get(0).value(), 0, 8, 76, 8.0F, 1.0F);
          case 62 -> {
+            // out of his hand: he looks south by now, and it stands where his right hand was. It falls by its own art, last of all
+            stage.prop("standard_red", run.endX - 1.5, run.marshal == null ? 0 : stage.y(run.marshal.getY()), run.endZ + 1.1, 180, 5);
             stage.sound(SoundEvents.MUD_BREAK, run.endX, 1, run.endZ, 2.0F, 0.5F);
             stage.sound(SoundEvents.ANVIL_PLACE, run.endX, 5, run.endZ, 0.6F, 1.7F);
          }

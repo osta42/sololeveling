@@ -505,7 +505,7 @@ final class GateA1Run {
                }
             } else if (out >= half + 0.7 && out < half + 4.0 && p.swinging && p.swingTime == 1 && ++s.struck[k] >= 6) {
                s.open[k] = true;
-               s.sides[k].state(4);
+               s.sides[k].state(1000 + (int)Math.round(half * 10));
                this.stage.sound(SoundEvents.SHIELD_BREAK, s.x, 1, s.z, 2.0F, 0.7F);
             }
          }
@@ -519,7 +519,7 @@ final class GateA1Run {
       if (this.square != null) {
          for (int k = 0; k < 4; k++) {
             if (!this.square.open[k]) {
-               this.square.sides[k].state(4);
+               this.square.sides[k].state(1000 + (int)Math.round(half(this.square.age, this.square.small) * 10));
             }
             this.square.sides[k].passing(40);
          }
