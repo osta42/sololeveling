@@ -3,6 +3,22 @@ Rank D. Lord: the Ringmaster. 80 x 80 x 40 blocks. Planned 2026-12-26. Drawing: 
 
 **How to read the numbers.** Places are (x, y, z) from the middle: x grows east, z grows south, y 0 is where hunters' feet are at the entrance. 20 ticks are one second. Health "1.0" is an ordinary monster of the gate's level. "Share" is what a blow is given as `power(share)`. Reach is in blocks from the creature's middle. "Deg" is degrees the floor turns in a tick.
 
+## 0. What was built, and where it differs (2026-12-26)
+**Built whole**, and compiled: both arrangements, the turning floor, the three creatures, the Ringmaster with his five attacks, purge and hunt, darkness and double elites, the red gate, the ending, the brass ring, the stone, the waltz, 23 views. **It has not run in a game yet.** Checked without one: the base's own `FloorCheck` over both arrangements (no fault; 18,070 and 18,306 blocks; 12,452 boxes), the ground under every creature for parties of one to four, every shape in its poses, and the views, drawn with the gate's own art, light and sky. The colours of a red gate and of darkness were not drawn.
+
+Where it differs from the plan below:
+- **18,000 blocks, not 45,000.** The room is mostly air and the carousel is hollow.
+- **Stalls:** three in arrangement 0, one in 1. Strings of bulbs hang at z 36, 30, 25, 19 and 13; the third and fourth only in arrangement 0.
+- **The fallen Slip** runs from x -10 to 14, into the tent's wall, with its slide still wound round it. Boards close the gaps beside it, so the tent is the only way.
+- **Group 1 in arrangement 1** stands at (1, 0, 28.8) and (-5, 0, 29.5); group 3's Hoopla Man at (-3.5, 0, 15.6), clear of the slide. Creatures that come with a second, third or fourth hunter have places of their own; beyond four, places are used twice.
+- **Digging:** nothing in this gate can be dug, not only what bears.
+- **The curtain of drips** off the roof's edge is left out. So is the paint falling off a dying Galloper: it goes stiff and tips over.
+- **He cracks no whip on his way** down the avenue in a hunt: he is heard by his iron steps. He whistles once he has come near a hunter.
+- **Strips and rings of a creature's own attacks** are bones of its own shape, as are the long poles of sleepers and the Ringmaster's mount.
+- **The switchback's bulbs** go out all at once, not one by one.
+
+Only a game can show: whether the ride is smooth on a slow or distant server (the arithmetic says it is); how `Floor03Belts.shift` and a dash or a throw go together on a deck; whether creatures find their way on a floor that carries them; how loud the waltz is beside the rain; whether 1.2 of a rail charge is fair at rank D.
+
 ## 1. In one paragraph
 A fairground at night in the rain. Every bulb is lit, the big wheel goes round, prizes stand in rows, and there is nobody. In the middle of it an iron carousel as wide as a town square is still turning, because the last ride was never called in. The hunter comes up a wet avenue of duckboards, learns on a children's roundabout how it is to fight on a floor that moves, and then steps onto the great one. The Ringmaster comes down from the roof on a brass pole. He has a looking glass for a face and a key in his back. The floor turns; his horses ride the brass rails laid in it; at half his strength he throws the lever, the floor goes faster and its inner ring runs the other way. When he falls he has only run down. The music slows with him, the horses sink on their poles and stand, the bulbs go out ring by ring, and it stops raining.
 
@@ -201,4 +217,4 @@ The stone in the world: `stone()` `WAXED_WEATHERED_CUT_COPPER`, `POLISHED_DEEPSL
 - A waltz on the game's own notes, no recorded music.
 
 ## 15. Building notes
-About 45,000 blocks of 90,000. Files: `GateD6` (clears, groups, ending), `GateD6Deck` (the turning floor, both sides), `GateD6Fair` (blocks), `GateD6Shapes`, `GateD6Bodies`, `GateD6Crowd` (Galloper, Drum Horse, Hoopla Man), `GateD6Ringmaster`, `client/GateD6Art`, `client/GateD6Moves`. Order: deck, blocks, shapes, creatures, Lord, ending, art.
+About 18,000 blocks of 90,000. Files: `GateD6` (clears, groups, ending), `GateD6Deck` (the turning floor, both sides), `GateD6Fair` (blocks), `GateD6Shapes`, `GateD6Bodies`, `GateD6Crowd` (Galloper, Drum Horse, Hoopla Man), `GateD6Ringmaster`, `client/GateD6Art`, `client/GateD6Moves`. Order: deck, blocks, shapes, creatures, Lord, ending, art.
