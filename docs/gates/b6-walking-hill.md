@@ -4,7 +4,7 @@ Rank B. Lord: the Goad. 128 x 134 x 118 blocks. Planned 2026-12-26. Drawing: `b6
 **How to read the numbers.** Places are (x, y, z) from the middle: x grows east, z grows south, y 0 is where feet are on the back. 20 ticks are one second. Health "1.0" is an ordinary monster of the gate's level. "Share" is what a blow is given as in the code (`power(share)`).
 
 ## 0. What was built, and where it differs (2026-12-26)
-**Built whole:** both arrangements, the walk, the four spurs and the hand, three creatures and the Farrier, the Goad with all his attacks, purge, hunt and hold, darkness and double elites, the red gate, the ending, the splinter, the stone, the tune, 27 views. **It has not run in a game yet.** Checked without one: the base's own `FloorCheck` over both arrangements and all three clears (no fault; about 47,000 blocks; 11,131 boxes), the way on foot to every creature, every shape in its poses, and the views, drawn with the gate's own art, light and sky.
+**Built whole:** both arrangements, the walk, the four spurs and the hand, three creatures and the Farrier, the Goad with all his attacks, purge, hunt and hold, darkness and double elites, the red gate, the ending, the splinter, the stone, the tune, 27 views. **It has not run in a game yet.** Checked without one: the base's own `FloorCheck` over both arrangements and all three clears (no fault; about 47,000 blocks; 11,203 boxes), the way on foot to every creature, every shape in its poses, and the views, drawn with the gate's own art, light and sky.
 
 Where it differs from the first plan (the text below agrees with this):
 - **The Flinch** has its strips 32 degrees apart, so that there is room to stand between two of them near him. The bursts run out at 1.5 blocks a tick; the single long one at 2.6.
@@ -179,4 +179,4 @@ On the flank nobody needs to visit, a splinter of the harness as long as an arm 
 `mossy_cobblestone`, `moss_block`, `stripped_dark_oak_log`. Every few seconds a far thud. Leaks petals.
 
 ## 15. Limits
-About 47,000 of 160,000 blocks, about 11,100 of 24,000 boxes. No jump is needed anywhere. The ground may be dug, but not the girth, the panniers or the shoulders.
+About 47,000 of 160,000 blocks, about 11,200 of 24,000 boxes. No jump is needed anywhere. The ground may be dug, but not the girth, the panniers or the shoulders.
