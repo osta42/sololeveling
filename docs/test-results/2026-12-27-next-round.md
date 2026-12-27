@@ -1,5 +1,18 @@
-# The next round, after today's build
+# The next round
+**`claude/next-round` bec7ff49, pushed. Passed, with one open snapshot in the valley check.** Today's installed build (d0939d75), the Cistern Deep, the Choir Steps with piece, captain and page, the barrow count. It goes on in `claude/story-ending`; nothing of it is installed. No spoilers in here.
 
+| Test, on this commit | Result |
+|---|---|
+| Waste check | ends without failures now |
+| The Cistern Deep for a hunter who comes after its levers, after a real restart | gate open, hall dry, the lectern reached on foot |
+| Places | 115 passed, 0 failed |
+| Server self-test, `-Pgates=none` | 1184 passed, 0 failed |
+| The Choir Steps, the Westgate | passed |
+| Valley | 1 failed: a stray stood one block inside the Westgate's edge after ten seconds, not outside. Passed twice before; creatures are only removed ten blocks in. Repeated in the ending's round |
+| Quest book pictures | the run ended well; the pictures were not looked at |
+| Whole pack, new world, shader | 13 of 13 pieces; no new error of ours |
+
+## Before: 063e5605
 **`claude/next-round` 063e5605, pushed.** From 306f384c, plus the Cistern Deep (801fd4df). Not for today: today's build stays 306f384c. The start of the whole pack is still to come. Nothing installed, nothing merged into `mc-1.21.1`. Needs a new world. No spoilers in here.
 
 ## The gates, for today's build
