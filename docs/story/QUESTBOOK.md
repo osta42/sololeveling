@@ -6,35 +6,41 @@ Made by `tools/GenQuests.java`. What is true behind it: `LORE.md`. What is found
 - **Nothing is mandatory.** Nothing in the pack asks for a page.
 - Every page pays a share of the hunter's own level (`/system reward`). Anything done early counts.
 - A line between two pages only where the later one cannot be done first.
-- **All 209 pages keep their keys**, so nobody loses progress. Pages may move to another chapter: an id is made from the key, not from the chapter. Chapter file names of today stay too.
+- **All 209 pages keep their keys**, so nobody loses progress. (The world is made new now, so keys could change; there is no reason to.) Pages may move to another chapter: an id is made from the key, not from the chapter. Chapter file names of today stay, except `crown`, whose pages all move.
 - Pages not named below keep text, task, reward and place exactly.
 
 ## 2. What is new
 | | Today | New |
 |---|---|---|
-| Groups | 3 | 5 |
-| Chapters | 15 | 22 |
-| Pages | 209 | 298 |
+| Groups | 3 | 5, the first is **The Story**, alone |
+| Chapters | 15 | 28 |
+| Pages | 209 | 316 |
 | Story | one short grey line on some pages | a grey line on every page of the story, in the voice of the porter's book |
 | Wasteland | none | a chapter for the ash, a chapter for its Lords |
 | The way in | none | a chapter for the sixteen places and the fights of the valley |
 | Lore | none | a reading list and eleven riddles |
 | Secrets | none | a chapter whose pages cannot be seen until they are done |
 
-**The five groups, in this order:** The Bell · The Ash · The Reading Room · The Hunter · Side Books.
+**The five groups, in this order:** The Story · The World · The Reading Room · The Hunter · Side Books.
 
-| Order | File | Title | Group | Pages |
-|---|---|---|---|---|
-| 1 to 6 | `awakening`, `crown`, `kingswake`, `spire`, `patient`, `forever` | as today | The Bell | 9, 11, 14, 16, 14, 12 |
-| 6b | `valley`, right after `kingswake` | The Town That Isn't There | The Bell | 18 |
-| 7 | `vigil` | VII. The Ashen Vigil | The Ash | 17 |
-| 8 | `lords` | VIII. Seven Things Bury a King | The Ash | 10 |
-| 9 | `reading` | The Reading List | The Reading Room | 11 |
-| 10 | `questions` | Eleven Questions | The Reading Room | 13 |
-| 11 | `secrets` | Things Nobody Asked | The Reading Room | 10 |
-| 12 to 15 | `gates`, `jobs`, `arms`, `endgame` | as today | The Hunter | `gates` +5 |
-| 16 | `lands` | Rare Lands | Side Books | 12, moved out of `exploring` |
-| 17 to 21 | `exploring`, `dragonkind`, `smithing`, `work`, `cooking` | as today | Side Books | `exploring` 12 fewer |
+| Group | File | Title | Pages |
+|---|---|---|---|
+| **The Story** | `story1` to `story7` | the seven acts, below | 6, 6, 6, 6, 6, 6, 5 |
+| The World | `vigil` | The Ashen Vigil | 18 |
+| | `lords` | The Lords of the Ash | 8 |
+| | `valley` | The Town That Isn't There | 17 |
+| | `kingswake` | Fires and Lintels | 5 |
+| | `spire` | The Infirmary | 16 |
+| | `patient` | The Patient | 13 |
+| | `gates` | Gates, Raids and Ranks | 17 |
+| The Reading Room | `reading` | The Reading List | 11 |
+| | `questions` | Eleven Questions | 13 |
+| | `secrets` | Things Nobody Asked | 10 |
+| The Hunter | `awakening` | First Steps | 11 |
+| | `jobs`, `arms`, `endgame` | as today | as today: 11, 8, 21 |
+| Side Books | `lands` | Rare Lands | 12 |
+| | `exploring`, `dragonkind`, `smithing`, `work`, `cooking` | as today | 15, 31, 10, 10, 8 |
+| | `forever` | The Forever World | 10 |
 
 The builder counts again: the generator prints the sums, and **this table is corrected to what it prints**, not the other way round.
 
@@ -66,8 +72,125 @@ All grey lines are by one person: **Perrin Dole, night porter.** He is polite, s
 No grey line may answer a riddle. No grey line may say a king's name was lost; only that nobody says it.
 
 ---
-## I. The Bell (`awakening`, 9 pages)
-Layout as today. Only grey lines are added; `aw_start` gets one new white line.
+# THE STORY (group of its own, first in the book)
+On the owner's word, 27 December: "tie the entirty of the world and the centerpiece and stuff together to create an engaging storyline in a seperate story section". **One line, from the first day to the ending, through everything the world has.** 41 pages in seven acts. Guides, dares, collections and side things are never in it; they stand in the other groups.
+
+**How it is made**
+- An act is one line of hexagons, read from left to right, 2.5 apart at y 0, size 1.5; the last of an act is 2.0. Lines join them. A small arrow line in the last page's text names the next act.
+- **Every page has three parts:** what the porter says (light grey), what there is to do (white), and **why one goes on** (white, the last line). That last line is the storyline: each is a question which the next page answers.
+- The book is "flexible", as today: whoever does act IV before act II finds both done. Nothing is mandatory.
+- Pages marked "moved" keep key, icon, reward and today's white text; only the last line is added, and the grey lines from the tables further down. Pages marked `st_` are new. **Where the same deed is also a page in another chapter, the story's page pays 10** and the other keeps its own pay.
+- **No act tells what a later one holds.** Its subtitle is neutral. The pages of acts VI and VII show title and text only once the page before is done, if the mod can hide them (try `hide_details_until_startable`); if not, their titles as written here give nothing away.
+
+## Act I. Somebody Is Ringing (`story1`, 6)
+*It is a long way off. You can hear it all the same.* Icon `minecraft:bell`.
+
+| Key | Title · subtitle | What to do, if new | Task | Why go on |
+|---|---|---|---|---|
+| `aw_start` | A Bell in the Night · Read me first | moved | `awake` | Nobody else here seems to hear it. |
+| `aw_level10` | It Knows Your Name · Reach level 10 | moved | `level_10` | It counts for you, and it is polite. Who taught it to be? |
+| `cr_land10` | The Fallows · Reach land level 10 | moved | `land_10` | The good land stops in an even curve. What stands in the middle of it? |
+| `cr_raid` | Somebody Else's Ruin · Clear a raid | moved | `raid_cleared` | People lived here, and they wrote things down. |
+| `st_page` | In Another Hand · Read a page somebody left | *Do read it. Somebody took the trouble.* / The first raids you clear in each country leave you a page. It stays in your Records. | `lore_1` | They all speak of a king, and not one of them says his name. |
+| `st_gate` | A Place That Won't Close · Clear a gate | *That isn't a door. It's a thing left open.* / Gates find you from level 10 on. Step in, and bring down its Lord. | `gate_cleared` | Something has been taken from that place. By whom, and what for? |
+
+## Act II. The Sickening Road (`story2`, 6)
+*The closer you come, the less there is.* Icon `minecraft:compass`.
+
+| Key | Title · subtitle | What to do, if new | Task | Why go on |
+|---|---|---|---|---|
+| `cr_land30` | The Palereach · Reach land level 30 | moved | `land_30` | First the harvests, then the colour. Somebody is taking it in order. |
+| `st_sealed` | An Evening That Never Ends · Clear a sealed gate | *You were in the audience, in a way.* / Some gates stand out in the world and wait. Behind each ring lies a whole place of its own. | `sealed_gate_cleared` | You let it end. It seemed glad. What else is waiting to? |
+| `cr_land60` | The Feverwold · Reach land level 60 | moved | `land_60` | The hills have a pulse. Whose? |
+| `cr_land85` | The Dirgemoor · Reach land level 85 | new, see II below | `land_85` | A burial went by here, singing. Follow the song. |
+| `cr_level85` | Ready for the Shroud · Reach level 85 | moved | `level_85`, `mistward` | It lets in what is called. You are called. |
+| `cr_fog` | Through the Shroud · Pass the wall of fog | moved | `fog_passed` | It has a hem. Somebody sewed this, and is still on the other side. |
+
+## Act III. The Funeral (`story3`, 6)
+*They were told: one night.* Icon `minecraft:soul_lantern`.
+
+| Key | Title · subtitle | What to do, if new | Task | Why go on |
+|---|---|---|---|---|
+| `va_first` | Ash on Your Boots · See any place in the ash | moved from `vigil` | `places_1` | Thousands came to bury a king. Why did nobody go home? |
+| `va_beacon` | A Light on the Rim · Light a watch lamp | moved from `vigil` | `beacon_1` | From up here you see a road that goes round and round, and never in. |
+| `lo_start` | A Pall, a Stone, a Fire · Beat any Lord of the ash | moved from `lords` | `lord_any` | It was holding something for the funeral. So are the others. |
+| `st_lords3` | Half an Order of Service · Beat three of the six | *Three. The service could nearly begin.* / The Mourners' Ring, the old paved road round the ash, passes near all of them. | `lords_3` | None of them is a thief. They have only waited too long. |
+| `st_lords6` | Everything Is Ready · Beat all six | *Everything is ready, sir. It has been ready for some time.* / Each has ground of its own and a sign that shows from far off. | `lords_6` | On the Vigil Field six lamps are burning now. |
+| `st_cortege` | Set It Down · Meet the Cortege | *Now somebody may say the word.* / With all six lamps lit, ring the hand bell on the Vigil Field at night. | `lord_cortege` | The bier was empty. Then who is ringing, down there in the green? |
+
+## Act IV. Where the Town Was (`story4`, 6)
+*Mind the doorsteps.* Icon `minecraft:oxeye_daisy`.
+
+| Key | Title · subtitle | What to do, if new | Task | Why go on |
+|---|---|---|---|---|
+| `kw_camp` | The First Fire · Secure a camp | moved | `camp_secured` | A safe place, at last, to look at the valley from. |
+| `cr_heart` | The Stillvale · Reach the heart of the world | moved | `land_100` | It is beautiful, and nothing in it has changed for longer than you have been alive. |
+| `ev_first` | Somebody Lived Here · See any place of the old town | moved from `valley` | `vale_first` | Doorsteps, and no houses. Where does one put a whole town? |
+| `st_captain` | Still on Duty · Beat a captain of the four roads | *Nobody ever came to relieve them.* / One on each road: the Westgate, the Sledge Yard, the Physic Garden, the Choir Steps. | `vale_captain` | He was guarding a gate with no wall. Who gave the order? |
+| `st_barrow` | How It Ought to Be · Find the barrow of the old kings | *Those were done properly.* / A long green mound by the Bearers' Road. Go down to the third chamber. | `vale_kings_barrow` | The kings before him lie at rest. One bed is made up, and empty. |
+| `kw_warden` | The Warden of the Road · The warden on the causeway falls | moved | `citadel_warden` | The way in is open. The bell is louder on this side. |
+
+## Act V. Kingswake (`story5`, 6)
+*A castle with its lights on.* Icon `minecraft:candle`.
+
+| Key | Title · subtitle | Task | Why go on |
+|---|---|---|---|
+| `kw_paladin` | The Possessed Paladin · Falls in the courtyard | `citadel_paladin` | He swore nobody would pass until the king walked out. So there is a king. |
+| `kw_aptrgangr` | The Aptrgangr · Falls in the grand hall | `citadel_aptrgangr` | The table is laid. For whom? |
+| `kw_apostle` | The Fractured Apostle · Falls in the library | `citadel_apostle` | One man, two prayers. What would one pray for, here, and not say aloud? |
+| `kw_abomination` | The Withered Abomination · Falls in the chapel | `citadel_abomination` | That was cut out of somebody. |
+| `kw_last` | Maledictus · The one on the throne falls | `citadel_maledictus` | He wore the crown, and nobody ever called him king. |
+| `kw_cleared` | Louder · All six of the Citadel's bosses fall | `citadel_cleared` | You have been up to the roof, and no bell there is ringing. It comes from below. |
+
+All six moved from `kingswake`; a boss beaten in another order lights its page all the same.
+
+## Act VI. The Lift (`story6`, 6)
+*Lower, if you would.* Icon `minecraft:iron_door`.
+
+| Key | Title · subtitle | What to do | Task | Why go on |
+|---|---|---|---|---|
+| `st_floor1` | Good Evening · Clear floor 1 | *There's my chair. You needn't get up.* / A lift stands in the basement of the vault. It goes one way first. | `spire_1` | Who was here at night, all alone, and wrote your number on a ticket? |
+| `st_floor5` | Nobody Unnumbered · Clear floor 5 | *He's very gentle, Ambrose. He measures everyone.* / Down past the wards. | `spire_5` | So many, and each one counted. What could be worth so many? |
+| `st_floor10` | The Best of His Time · Clear floor 10 | *He made a promise. You'll have heard.* / Half of the way. | `spire_10` | He can't stop. Ask why, and not only how. |
+| `st_floor15` | Something Asleep · Clear floor 15 | *They painted her a sky. It was meant kindly, I think.* / The deep floors. Take your time between them. | `spire_15` | Everything here was used for one bed. It can't be far now. |
+| `st_floor19` | Every Bed but One · Clear floor 19 | *I can hear my own bell from here.* / One floor remains. Read what you have, if you like reading, before you ring. | `spire_19` | Someone is ringing, and it was never an alarm. |
+| `st_floor20` | Visiting Hours · Clear floor 20 | *Go in. He has been hoping you would.* / Bring the people you came with. | `spire_20` | |
+
+`spire` and `patient` keep all their own floor pages, as guides to each floor.
+
+## Act VII. Good Night (`story7`, 5)
+*There is no hurry any more.* Icon `minecraft:white_tulip`.
+
+| Key | Title · subtitle | What to do, if new | Task | Why go on |
+|---|---|---|---|---|
+| `sp_quiet` | Good Night · Go up again | moved from `patient`, **title changed** from "The Bell Stops" | `spire_20` | Look at the valley on your way out. |
+| `fw_beacons` | News from Home · Go and see a beacon | see VI below | `beacons_after` | Out in the ash they can hear that it is quiet. One of them had a reason to listen. |
+| `st_kneel` | You May Get Up Now · See Veda after the king is at rest | *I've sent word. This time I think it will be all right.* / She waits on the white flats, north-east. Whoever beat her before finds her letter where she knelt. | `veda_after` | There is one thing left that a king is buried with. |
+| `lo_seventh` | The Seventh Thing · Something nobody holds | moved from `lords` | `king_named` | |
+| `fw_open` size 2 | No More Bells · Finish the story, or don't | moved from `forever` | `spire_20` | It is an ordinary world now. It was left to you. |
+
+- **`veda_after`** is given to whoever stands on her ground after floor 20 is won, fight or no fight. If she stands there at that time she may be fought as ever. The second half of `z2` lies there then, once for each hunter, also for those who had the first.
+- `lo_seventh` is a riddle and may stay open for ever: **`fw_open` does not wait for it.**
+
+**For friends:** one line for a whole FTB team, so a party walks it together. Whoever joins late sees it as far as the team has come, and their own deeds still pay them.
+
+**Texts of the pages that come new or from other chapters of this design**
+| Key | Text (grey, then white) | Icon | Pay |
+|---|---|---|---|
+| `va_first` | *They'll nod to you. Nod back.* / The System names the nearest place you have not seen, with its direction and distance. The Mourners' Ring, an old paved road, leads past most of them. | `minecraft:gray_dye` | 15 |
+| `va_beacon` | *I'd forgotten we had those.* / Four towers stand between the roads. Light the small lamp at the top of one, and the keeper's chart marks everything in its quarter of the ring. If a friend lit it before you, climb up all the same: you get the marks too. | `minecraft:campfire` | 25 |
+| `lo_start` | *Everything was ordered in good time. It was only that nobody needed it.* / Six Lords, each on ground of their own, each with a sign that shows from far off, best at night. They are stronger than the land around them. Each comes back after six days. | `minecraft:candle` | 30 |
+| `ev_first` | *There was a baker on that corner.* / Sixteen places stand along the four roads and away from them. The System names the nearest you have not seen. | `minecraft:cobblestone_stairs` | 15 |
+| `lo_seventh` | *A pall, a stone, a crossing, a fire, tears, a grave. That's six. Count them again.* / Nobody holds the seventh. Everybody you might ask will tell you that they do not say it. When you know what it is, there is a stone that wants it. **If you found it out before your friends did: hush.** | `minecraft:name_tag` | 100 |
+
+Icons of the new ones: `st_page` a written book, `st_gate` an ender eye, `st_sealed` crying obsidian, `st_lords3` and `st_lords6` one and two candles of black, `st_cortege` a soul lantern, `st_captain` an iron helmet, `st_barrow` a moss block, the floors a light blue, white, red, purple and grey bed and last a white tulip, `st_kneel` a white carpet.
+
+---
+# THE REST OF THE BOOK
+**The tables below give every page its grey line, also those that moved into the Story; where a page stands is said by the Story's tables and by the list in section 2.** What is left behind closes up its row.
+
+## I. First Steps (`awakening`, 11 pages)
+Without `aw_start` and `aw_level10`, and with `cr_hunt`, `cr_nether`, `cr_end`, `cr_level50` from `crown`, which ends as a chapter: three rows of four, four and three, 2.5 apart. `aw_start` gets one new white line.
 
 | Page | Grey line |
 |---|---|
@@ -81,9 +204,9 @@ Layout as today. Only grey lines are added; `aw_start` gets one new white line.
 | `aw_streak` Seven Days | *Seven nights running. I've put a star by it.* |
 | `aw_home` Somewhere to Come Back To | *He had a place like this once, with a gate that sticks.* |
 
-New white line in `aw_start`, last: "Six-sided pages are the story, diamonds are things to read, gears are dares. Everything else is simply something to do."
+In `aw_start` the line "The first six chapters are the story" becomes "&lThe Story&r at the top is one long trail from here to the bell. Everything below it is there for when you want it." New white line, last: "Six-sided pages are the story, diamonds are things to read, gears are dares. Everything else is simply something to do."
 
-## II. The Sickening Road (`crown`, 11 pages)
+## II. The lands and the wall (all in the Story now, but for four pages)
 | Page | Grey line |
 |---|---|
 | `cr_land10` The Fallows | *Nobody sows here any more. They were thanked for their contribution.* |
@@ -98,9 +221,10 @@ New white line in `aw_start`, last: "Six-sided pages are the story, diamonds are
 | `cr_end` Outside the World | *You won't hear me out there. I shall keep your place.* |
 | `cr_level50` Halfway to a Hundred | *Half. He has asked twice how you're getting on.* |
 
-**`cr_land85`**, hexagon, subtitle "Reach land level 85", icon `minecraft:soul_lantern`, task `land_85`, 30%, after `cr_land60`. White: "The last country before the wall of fog. Everything here is a match for a hunter in good armour, and it comes in numbers." The story row becomes six pages: x 0, 2, 4, 6, 8, 10.
+**`cr_land85`**, hexagon, subtitle "Reach land level 85", icon `minecraft:soul_lantern`, task `land_85`, 30%, after `cr_land60`. White: "The last country before the wall of fog. Everything here is a match for a hunter in good armour, and it comes in numbers."
 
-## III. Kingswake (`kingswake`, 13 and 1 new)
+## III. Fires and Lintels (`kingswake`, 5 pages)
+Keeps `ex_camps3`, `ex_camps10`, `ex_camps28`, `kw_hoards` and the new `kw_lintels`, in one row; everything else is in acts IV and V.
 | Page | Grey line |
 |---|---|
 | `kw_camp` The First Fire | *They came for a funeral. They were told: one night.* |
@@ -117,9 +241,9 @@ New white line in `aw_start`, last: "Six-sided pages are the story, diamonds are
 | `ex_camps28` | *Every one. I never thought I should write that down.* |
 | `kw_hoards` | *Lost property, some of it. Help yourself.* |
 
-New: **`kw_lintels` House Numbers**, circle, "Read three pieces in the Citadel, then look at its walls", icon `minecraft:chiseled_stone_bricks`, task `lore_house_3`, 15%, at (10.25, 5). Grey: *Good stone. It had been used before.* White: "Books lie open on desks and lecterns all through the castle. Nothing asks you to read them. They are kept in your System's Records once you have."
+New: **`kw_lintels` House Numbers**, circle, "Read three pieces in the Citadel, then look at its walls", icon `minecraft:chiseled_stone_bricks`, task `lore_house_3`, 15%. Grey: *Good stone. It had been used before.* White: "Books lie open on desks and lecterns all through the castle. Nothing asks you to read them. They are kept in your System's Records once you have."
 
-## IV. The Infirmary (`spire`, 15 and 1 new) and V. The Patient (`patient`, 13 and 1 new)
+## IV. The Infirmary (`spire`, 15 and 1 new) and V. The Patient (`patient`, 12 and 1 new)
 Layout stays: floors one under the other, dares to the side. Each floor keeps its one grey line of today, except these, which then fit the voice:
 
 | Page | Grey line |
@@ -133,27 +257,25 @@ Layout stays: floors one under the other, dares to the side. Each floor keeps it
 | `sp_18` | *Every roof is right. I checked, from memory.* |
 | `sp_19` | *Every bed is his. That's my bell on the desk.* |
 | `sp_20` | *He only ever wanted someone to come.* (as today) |
-| `sp_quiet` The Bell Stops | *It is very quiet. I had forgotten what the clock sounds like.* |
+| `sp_quiet` Good Night | *It is very quiet. I had forgotten what the clock sounds like.* |
 
 - `sp_enter` gets a white line at the end: "Something to read lies in your chest the first time you clear a floor."
 - New in `spire`: **`sp_pages1` Ten Pages**, diamond, "Read the pieces of floors 1 to 10", task `lore_floors_10`, 40%, at (5, 11). Grey: *I did say it was a long night.*
 - New in `patient`: **`sp_pages2` Bedside Reading**, diamond, "Read the pieces of floors 11 to 20", task `lore_floors_11` (the second ten; `lore_floors_20` is all twenty), 60% and one Skill Rune, at (5, 8). Grey: *The last one is addressed to you.*
 - `sp_quiet`, white: "The story of the bell is over. Another waits in the ash, and a third in your Records, if you like that kind of thing. The valley will be in flower the next time you walk through it."
 
-## VI. The Forever World (`forever`, 11 and 1 new)
+## VI. The Forever World (`forever`, 10)
 `fw_open`: *Round finished.* All others keep their text and get no grey line: the porter has gone off duty.
-New: **`fw_beacons` News from Home**, circle, "See a beacon burn, after the king is at rest", icon `minecraft:campfire`, task `beacons_after` (within 60 blocks of a burning great basket), 50%, optional, at (5, 7.5). White: "Four towers stand in the ash, and each carries a great fire basket that was never used. Go and look at one now."
+New, in act VII: **`fw_beacons` News from Home**, "See a beacon burn, after the king is at rest", icon `minecraft:campfire`, task `beacons_after` (within 60 blocks of a burning great basket), 50%. White: "Four towers stand in the ash, and each carries a great fire basket that was never used. Go and look at one now."
 
 ---
-## VII. The Ashen Vigil (`vigil`, 17 pages)
-*A funeral is waiting in the ash.* Icon `minecraft:soul_lantern`. Layout: a ring. Four landmarks at the four winds, the new places round the edge as they lie on the map (north is up), four words of help in the middle. So the page is a map, and the picture behind it is the land.
+## The Ashen Vigil (`vigil`, 18 pages)
+*A funeral is waiting in the ash.* Icon `minecraft:soul_lantern`. Layout: a ring. Four landmarks at the four winds, the new places round the edge as they lie on the map (north is up), three pages in the middle. So the page is a map, and the picture behind it is the land.
 
 White texts name what is there and how it is found. **No page needs anything but going there.** Tasks: `place_<name>` = the hunter has come within 60 blocks of its edge (the System's own "seen").
 
 | Key | Title, subtitle | Text (grey, then white) | Icon | Pay | At |
 |---|---|---|---|---|---|
-| `va_first` hexagon | Ash on Your Boots · See any place in the ash | *They'll nod to you. Nod back.* / The System names the nearest place you have not seen, with its direction and distance. Off the roads nothing else will. | `minecraft:gray_dye` | 15 | 0, -1 |
-| `va_beacon` hexagon | A Light on the Rim · Climb a beacon tower and light its watch lamp | *I'd forgotten we had those.* / Four towers stand between the roads. Light the small lamp at the top, and the keeper's chart marks everything in its quarter of the ring. If a friend lit it before you, climb up all the same: you get the marks too. | `minecraft:campfire` | 25 | -1.75, 0.75 |
 | `va_ten` | Ten Graves Wide · See ten places | *You're getting about.* / More than forty places stand out here. Most have a chest, a few have a cellar, and one has a bed. | `minecraft:compass` | 30 | 1.75, 0.75 |
 | `va_all` gear | The Whole Round · See every place in the ash | *All of it. On foot, I suppose.* / Every ruin, ground, tower and cellar inside the wall of fog. | `minecraft:filled_map` | 100, 1 Skill Rune | 0, 2.5 |
 | `va_arch` | Broken Arches · West, by the King's Road | *The gallery. One cushion on the front bench.* / A stair in the second pier goes up to the ledge. | `minecraft:calcite` | 10 | -5.25, 0 |
@@ -168,16 +290,18 @@ White texts name what is there and how it is found. **No page needs anything but
 | `va_mills` | Windmill Row · South | *Fresh bread. Do be careful.* / From the middle mill one can see the next beacon. | `minecraft:hay_block` | 15 | -1.75, 7 |
 | `va_fort` | The Breakers' Fort · East | *Nineteen of them. I did tell them: lower.* / Two great throwers, aimed at the fog from the inside. | `minecraft:spruce_log` | 20 | 5.25, -3.5 |
 | `va_chapel` | The Bone Chapel · North | *One sermon, two hands.* / The way in is the round window in the gable. | `minecraft:bone_block` | 20 | 1.75, -5.25 |
+| `va_ring` | The Mourners' Ring · Walk a mile of it | *Once round, slowly. And then once more.* / A paved road round the whole ash, sunk in places, with benches. It passes near every Lord. | `minecraft:polished_andesite` | 20 | 0, -0.5 |
+| `va_table` | The Black Table · West, the highest thing in the ash | *Good light up there, for sewing.* / A stair winds up past three landings. | `minecraft:black_terracotta` | 25 | -5.25, 1.75 |
+| `va_cut` | The Long Cut · South, a gorge | *We don't talk about the first try.* / Two rope bridges, caves in the walls, and something at the bottom. | `minecraft:chain` | 25 | 1.75, 5.25 |
 | `va_rest` | Two Kind Places · A warm bath, and a bed for the night | *Warm water, and somebody else's soup. I am glad those are left.* / Steam Terraces, west: nothing out here will touch you in the water. Caravanserai, west: a room with a bed and a fire. | `minecraft:white_bed` | 20 | -5.25, -1.75 |
 
 Pages of places that are not built yet are **left out of the file** until their `WasteSite` class is there; the generator holds them in a list with the piece that brings them.
 
-## VIII. Seven Things Bury a King (`lords`, 10 pages)
-*Six of them are out in the ash.* Icon `minecraft:black_banner`. Layout: half a circle of six octagons, open at the bottom; the Cortege, large, in the middle; one page above, two below.
+## The Lords of the Ash (`lords`, 8 pages)
+*Six of them are out in the ash.* Icon `minecraft:black_banner`. Layout: half a circle of six octagons, open at the bottom; the Cortege, large, in the middle; the dare below at (0, 4.5).
 
 | Key | Title, subtitle | Text | Icon | Pay | At |
 |---|---|---|---|---|---|
-| `lo_start` hexagon | A Pall, a Stone, a Fire · Beat any Lord of the ash | *Everything was ordered in good time. It was only that nobody needed it.* / Six Lords, each on ground of their own, each with a sign that shows from far off, best at night. They are stronger than the land around them. Each comes back after six days. | `minecraft:candle` | 30 | 0, -5 |
 | `lo_crake` | Tobit Crake · The grave | *He'll have one ready for you. It is a courtesy.* / Sunken graveyard, east by south. Watch the candles on his hat: the right door glows first. Lure him to a grave that fits. | `minecraft:iron_shovel` | 40 | -4.5, 2 |
 | `lo_vael` | Vael, the Ash Ray · The pall | *Do not bring cheese.* / A fin going round in pale dunes, west. It swims in ash and not in rock: stand on a rock and let it come. | `minecraft:black_wool` | 40 | -4.5, -0.5 |
 | `lo_morrow` | Morrow, the Dry Ferryman · The crossing | *Back shortly.* / A lantern at the height of a roof, south-east. When he calls the river, get up the steps. | `minecraft:lantern` | 40 | -2.25, -2.5 |
@@ -185,20 +309,18 @@ Pages of places that are not built yet are **left out of the file** until their 
 | `lo_ignace` | Ignace, the Pyrekeeper · The fire | *He has put out a great many matches.* / Four fires round a black stack, south-west. Put out the braziers; he has to bend down to light them. | `minecraft:blaze_rod` | 40 | 4.5, -0.5 |
 | `lo_veda` | Veda, the Last Mourner · The tears | *Quietly, please. She's listening for somebody.* / Something tall on the white flats, north-east. Under the veil she hears and does not see. Stand still. | `minecraft:ghast_tear` | 40 | 4.5, 2 |
 | `lo_cortege` size 2 | The Cortege · The bier, and nobody on it | *Lift, they were told. Nobody ever said: down.* / Each Lord who falls lights a lamp on the Vigil Field, south-west. When all six burn, ring the hand bell there at night. | `minecraft:black_banner` | 100, 1 Skill Rune, 2 Reward Boxes | 0, 0.5 |
-| `lo_alone` gear | One Mourner · Beat any Lord of the ash alone | *I'd have come along, but there's the desk.* / Only you inside the ring, from the first blow to the last. | `minecraft:netherite_sword` | 50 | -1.75, 4.5 |
-| `lo_seventh` hexagon | The Seventh Thing · Something nobody holds | *A pall, a stone, a crossing, a fire, tears, a grave. That's six. Count them again.* / Nobody holds the seventh. Everybody you might ask will tell you that they do not say it. When you know what it is, there is a stone that wants it. **If you found it out before your friends did: hush.** | `minecraft:name_tag` | 100 | 1.75, 4.5 |
+| `lo_alone` gear | One Mourner · Beat any Lord of the ash alone | *I'd have come along, but there's the desk.* / Only you inside the ring, from the first blow to the last. | `minecraft:netherite_sword` | 50 | 0, 4.5 |
 
 `lo_seventh`: task `king_named` (this hunter has given the name to the stone at the bottom of the Headstone Quarry). What follows is theirs alone, in Records: the stone's page (`z3`) and under it the porter's line *Thank you. I never could, I'd promised. It is a good name for a country.*
 
 **Directions in this chapter and the one before** ("south-west", "by the King's Road") are the plan's of 27 December. Places may still move: the generator takes the direction from `Waste.site` where it can, and the builder checks each against the finished map.
 
 ---
-## The Town That Isn't There (`valley`, 18 pages)
+## The Town That Isn't There (`valley`, 17 pages)
 *Mind the doorsteps.* Icon `minecraft:chiseled_stone_bricks`. The places and fights are those of `docs/overhaul/VALLEY-JOURNEY.md`. Layout: a map again, north up, the castle's place in the middle; each road has its great place and, outside it, a page for its two smaller ones; the four far places stand in the corners.
 
 | Key | Title, subtitle | Text (grey, then white) | Task | Icon | Pay | At |
 |---|---|---|---|---|---|---|
-| `ev_first` hexagon | Somebody Lived Here · See any place of the old town | *There was a baker on that corner.* / Sixteen places stand along the four roads and away from them. The System names the nearest you have not seen. | `vale_first` | `minecraft:cobblestone_stairs` | 15 | 0, 0 |
 | `ev_westgate` octagon | The Westgate · Beat the Gate Sergeant | *Papers, please. He does mean it.* / King's Road, west. When the portcullis falls between you, the winches on the towers raise it. | `vale_captain_westgate` | `minecraft:iron_bars` | 30 | -3.5, 0 |
 | `ev_sledge` octagon | The Sledge Yard · Beat the Kennel Master | *He was always fond of them. It was people he couldn't do with.* / Bearers' Road, north. A barred pen stays shut. | `vale_captain_sledge_yard` | `minecraft:lead` | 30 | 0, -3.5 |
 | `ev_garden` octagon | The Physic Garden · Beat the Gardener | *I'd not smell those.* / Physic Road, east. It heals from its roots, and there is a brazier at the door. | `vale_captain_physic_garden` | `minecraft:flowering_azalea` | 30 | 3.5, 0 |
@@ -323,7 +445,7 @@ The twelve `ex_land_*` pages move to `lands`: *Twelve places worth the walk.* Ic
 ## 5. The System's Records page
 A new page in the hunter's window (`StatusScreen.Page`, key **K**), in the window's own look: **Records**. Left: the seven sets as a list with "9 of 15". Right: titles of what has been read; a click opens it as a book again. Unread ones show as a thin empty line, so one sees that something is missing and not what. Below: the eleven questions, with their dots, nudges and envelopes (chapter Eleven Questions). Above, once: *Kept at the desk.*
 
-When a piece is read for the first time: one soft page-turn, and for three seconds, small, at the edge of the screen, its title and "Records 24 of 121". No chat line. A setting turns that off.
+When a piece is read for the first time: one soft page-turn, and for three seconds, small, at the edge of the screen, its title and "Records 24 of 124". No chat line. A setting turns that off.
 
 **Easy on the eyes:** the reader has three sizes of text and a plain look (no italics, dark on light), kept as a setting; the game's narrator can read a page aloud; pages turn with mouse, arrow keys and wheel. What is heard is also written: the page-turn, the far bell and the horns have subtitles. All words stand in the language file, so they can be translated.
 
@@ -362,9 +484,9 @@ Shown in Records under "The Season", each only once this hunter has cleared that
 ## 7. Milestones the book needs
 New ones in `Milestones.java` with their advancement files, hidden as today:
 - **Lore:** `lore_1`, `lore_2`, `lore_50`, `lore_all`, `lore_leaves`, `lore_fires`, `lore_ash_15`, `lore_ash`, `lore_house_3`, `lore_house_13`, `lore_house`, `lore_floors_10`, `lore_floors_11`, `lore_floors_20`, `lore_q1` to `lore_q11`.
-- **Valley:** `vale_first`, `vale_all`, `vale_<name>` for the sixteen, `vale_captain_<name>` (4), `vale_pair_<road>` (4), `vale_road`, `vale_roads`, `vale_train`, `vale_hunt`; `lore_town`.
-- **Ash:** `place_<name>` for the 14 places above that name one, `places_1`, `places_10`, `places_all`, `beacon_1`, `beacons_after`, `terraces_and_bed`.
-- **Lords:** `lord_any`, `lord_<name>` (7), `lord_alone`, `king_named`.
+- **Valley:** `vale_first`, `vale_all`, `vale_<name>` for the sixteen, `vale_captain` (any), `vale_captain_<name>` (4), `vale_pair_<road>` (4), `vale_road`, `vale_roads`, `vale_train`, `vale_hunt`; `lore_town`.
+- **Ash:** `place_<name>` for each place above that names one, `ring_mile`, `long_cut`, `black_table`, `places_1`, `places_10`, `places_all`, `beacon_1`, `beacons_after`, `terraces_and_bed`.
+- **Lords:** `lord_any`, `lords_3`, `lords_6`, `lord_<name>` (7), `lord_alone`, `king_named`, `veda_after`.
 - **Gates:** `gate_kinds_8`, `_24`, `_48`, `gate_s`, `gate_found`. For these the clears must be remembered **by gate** from now on; today only their number is kept. Gates cleared before the update count for `ga_gate` and `ga_sealed` as ever, but not for the kinds: say so in the page's text for one version.
 - **Secrets:** the nine `secret_*`.
 - `land_85` exists.

@@ -5,6 +5,9 @@ Newest entry first. One entry per clean-up or milestone: what was true on GitHub
 ## 2026-12-27, night: the story's first five pieces built (branch `claude/story`, not installed)
 Reading pages, Records and envelopes; the second edition of the quest book; the Citadel's 26 pieces, 15 loose leaves, ten pieces at camps and in the ash; eleven questions. Solo Leveling 2.81.0, Hollow Crown 0.19.4. `docs/story/BUILT.md`.
 
+## 2026-12-27, 02:55: the story and the second quest book, written
+In `docs/story/` on `claude/story-lore-82d3de`: 124 written pieces, 316 quest pages with a story section of seven acts, the plan for building them. Made for several players. Nothing built or tested. Spoilers: not for the owner.
+
 ## 2026-12-27, 00:48: 2.79.1 installed, the mended holds
 All 32 holds won by one hunter in the light game; easy in the whole pack, being measured. Backup `before-sl-2.79.1-20261227-0048`.
 
