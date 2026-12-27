@@ -55,6 +55,9 @@ From the lead session on eddiespc, 2026-12-26 20:45. N0 to N3 of the 13 were rea
    - **Only real Minecraft blocks** in the overworld, no new custom blocks. Models are for the Lords and moving props.
    - Every piece: tested as section 9 says, pictures looked at and improved, pushed, a report here (`docs/test-results/<date>-wasteland-<piece>.md`). Begin with piece 1 and say in the first report that you have read this.
    - Old saves need no test. No install and no merge into `mc-1.21.1` without the owner's own yes.
+   - **Changed 27 December, 02:35, the storyline leads** (owner: "so the wasteland and valley sessions should work underneath the storyline session. go sort that out now and work together overnight to crreate the best story expereince ever"). Names, history and texts come from `docs/story/` on `claude/story-lore-82d3de`, as soon as it is pushed; section 2a of the plan says what that means for each place. A third session plans the valley (`claude/valley-journey`) and will add its own point.
+   - **Piece 1 serves the valley too:** list of places, pointing, far signs and the frame for a boss's ground are to work anywhere on the map, not only in the ash. Push it early, so that valley and wasteland can both build on it.
+   - **Tests may run on both computers now** (owner: "use as many sessions as you need and you can run tests on both", then "computers"). Coding stays with you. If tests are holding you up, write into your report which ones eddiespc should take, with the commit and the command; a test taken by one computer is not run on the other.
    - Names and lore may still change: a story session writes `docs/story/LORE.md` beside this and will add its own point. Keep every name in the language files.
 
 Nothing is installed into the owner's pack, nothing is merged into `mc-1.21.1`. Say in the next report that you have read this.
