@@ -159,3 +159,7 @@ The picture tool: grass and leaves have their colour again, and one that runs ou
 - Parts 2 to 6: 991, 1,025, 1,037, 1,036 and 1,035 checks passed. One check failed, in parts 5 and 6: the camp's fire. The camp test stood on what earlier checks had left there; it now clears its own ground. Part 5 again on ca5b82a: 1,037 passed, 0 failed. Part 6 (s1 s2 s3 s5 s6) has not been run again.
 - "Kept in memory", "faults" and "a creature below the line is brought back" passed for all 25.
 - Still to do on the final code (after the melee classes are in): all five parts again, the client self-test, one gate fight, the whole pack.
+
+## The melee classes are in (90ffd44, 18:09, on the owner's word)
+- claude/classes-buff-8b5fa2 at 8a8792a (2.77.1) merged; it compiles. Shared code it changes: a dodge may be free for a Blade Dancer, a parry counts for the class gauge, marks for six new skills, twice the health for the descent's two bosses. Nothing the gates' creatures or Lords use, so the 25 fights stand.
+- To run on this version before the install: the five self-test parts, the client self-test, one gate fight, tools/gate-pack.sh.
