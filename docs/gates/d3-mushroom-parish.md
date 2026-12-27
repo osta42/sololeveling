@@ -68,6 +68,7 @@ Behind a cottage, in a crate, under a patched blanket, sleeps the only one who w
 - Hunters use a place about 47 by 62. The slopes, the church and the great cap round it make the whole 75 by 95, more than the 80 of rank D, but nobody can go there.
 - **Checked with the preview's walk check,** both arrangements, purge and hunt: heart, chest and every creature (11, and 7 in a hunt) can be reached on foot from the entry; a Lord of 1.5 x 3.7 gets from the churchyard to the heart and to the entry. 42,505 of 90,000 blocks at most, 4,841 of 24,000 boxes.
 - **One fault found and mended by it:** a sexton stood in a wall.
+- **Mended after looking at the pictures:** the crook hid the stand-in Lord's face, and a falling chorister's head came through its cap.
 
 ## What only a game can show
 - How the pack's Warped Fungussus moves in the yard, whether gold spores and jets slow and hurt it, whether the turn at half comes, and whether its fall ends the gate. The unseen wall and the church door against it.

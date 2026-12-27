@@ -79,9 +79,9 @@ final class GateD3Art extends FloorArt {
          hop = -0.30F * a;
          head = 24 * b;
          mouth *= 1 - b;
-         p.move("cap", 0, -0.42F * b, 0);
+         p.move("head", 0, -0.30F * b, 0).move("cap", 0, -0.12F * b, 0);
          wide = 1 + 0.12F * b;
-         high = 1 - 0.3F * b;
+         high = 1 - 0.06F * b;
          swing = 0;
          stack.translate(0, -0.12F * ramp(dying, 0.8F, 1), 0);
       }
