@@ -119,3 +119,32 @@ Self-tests on 82ab9bd9, all 23 gates: 1,110 + 1,096 + 1,036 + 1,114 + 1,092 pass
 - **No new errors:** compared with both runs of N5, the only different lines are random ids in messages of other mods.
 - Only one player was in it, so no friend was drawn in the whole pack itself; that was seen in the two-client trial. The rest of the run (the 16 bosses) was still going when this was written.
 - Tested with 2.79.0, not with the 2.78.0 the owner plays with; that pair passed in the two-client trial, without the rest of the pack.
+
+The run ended with **PASSED**: 16 of 16 bosses, no block changed, no new errors to the end, lowest 74 fps, the owner's world unchanged.
+
+# 4: the holds of the 25 older gates, light game, one hunter
+On 82ab9bd9. **Only 17 of the 25 can be a hold** (ranks E and D never roll one). **5 won, 12 lost.** This is so in the installed 2.79.0 as well: until it is mended, a hunter alone will probably lose most holds.
+
+| Won | Left of 100 when the Lord came |
+|---|---|
+| c1 | 80 |
+| b2 | 42 |
+| c5 | 42 |
+| s1 | 40 |
+| a1 | **30** |
+
+| Lost | After (ticks) |
+|---|---|
+| s6 | 457 |
+| b3 | 507 |
+| c7 | 807 |
+| s2 | 1,007 |
+| a2 | 1,087 |
+| c2, s5 | 1,137 |
+| a3 | 1,367 |
+| b1 | 1,607 |
+| a7 | 2,097 |
+| a4 | 2,267 (won once in the whole pack) |
+| s3 | 2,297 |
+
+So many are not faults of single gates: every creature near the anchor took 2 of 100 every ten ticks, also while it fought the hunter. **Being mended for all gates at once** (e69634fa, not yet tested): for one or two hunters a creature takes 1, an elite 2, and all together never more than 2 for each hunter; from three hunters on a creature counts as before. The special case for b4, c4 and a8 is gone again.
