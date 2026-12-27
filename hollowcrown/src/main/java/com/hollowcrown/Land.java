@@ -20,12 +20,12 @@ public final class Land {
       void add(int x, int y, int z, int mat);
    }
 
-   public static final int B_GREYWASTE = 0, B_RANGE = 1, B_VALLEY = 2, B_AMBER = 3, B_CRIMSON = 4, B_MEADOW = 5, B_FOOT = 6;
+   public static final int B_GREYWASTE = 0, B_RANGE = 1, B_VALLEY = 2, B_AMBER = 3, B_CRIMSON = 4, B_MEADOW = 5, B_FOOT = 6, B_SPRING = 7;
    /**
     * The region's biomes, by the numbers above. They carry the colours of grass, leaves, sky and fog. The files of the
     * four old mountain regions (frost, ember, verdant) stay in the mod so worlds made with them still open.
     */
-   public static final String[] BIOMES = {"greywaste", "range", "valley", "valley_amber", "valley_crimson", "meadow", "range_foot"};
+   public static final String[] BIOMES = {"greywaste", "range", "valley", "valley_amber", "valley_crimson", "meadow", "range_foot", "greywaste_spring"};
 
    private Land() {
    }
@@ -99,10 +99,13 @@ public final class Land {
       return last.biome[i] >= 0 ? last.biome[i] : (last.biome[i] = biomeAt(x, z));
    }
 
+   /** The Steam Terraces' middle, as in Places.PLAN: the ash in all but its water, which is clear and pale there. */
+   private static final int SPRING_X = -1960, SPRING_Z = -900, SPRING = 37;
+
    private static int biomeAt(int x, int z) {
       double r = Math.sqrt((double) x * x + (double) z * z);
       if (Range.ash(x, z, r)) {
-         return B_GREYWASTE;
+         return Math.hypot(x - SPRING_X, z - SPRING_Z) < SPRING ? B_SPRING : B_GREYWASTE;
       }
       // the green darkens in two steps from the meadow to the forest
       double dark = Range.dark(x, z);
