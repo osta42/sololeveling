@@ -20,6 +20,7 @@ From the lead session on eddiespc, 2026-12-26 20:45. N0 to N3 of the 13 were rea
 1. Finish N4 of the 13 on bc155497.
 2. **Before N5: pull `claude/gates-next`** (6a7e9f71 or later). On the owner's word the last ten gates are merged there too, 48 in all, it compiles. `docs/gates/TESTS-NEXT.md` has a new part at its top: N0a, N0b, N1 and N3 for the ten (c3 b4 a8 d3 b5 a5 d8 b8 d2 d4).
 3. Then **one N5 for all 23**, alone, with the eight pack Lords each fought in their own gate. If N5 is already running, let it end; it counts for the 13.
-4. When all of it has passed: the rest of `docs/PARTY-PING.md` (the map part starts now, see the top), on a branch of its own (owner). Friends on Xaero's maps first: that is essential to the owner.
+4. **New, 21:45: the holds of the 25 older gates,** right after N5 and before the ping (part of G5 in `TESTS-OTHER-PC.md`). Four of the 23 new gates could not be held by one hunter, and the 25 are in the owner's pack now. Fight `<id>-hold` for e1 e2 e5 e6 d1 d5 d6 d7 c1 c2 c5 c7 b1 b2 b3 a1 a2 a3 a4 a7 s1 s2 s3 s5 s6 (a4's was won in the whole pack; the light game may confirm it), in lanes. Mend on `claude/gates-next` as you did for c3, b4, c4 and a8, and write down what is left of the anchor. Where a hold is won with less than 30 of 100, say so. Hunt and red of the 25 after that, if usage allows (stop at 80 percent of the week and tell the owner).
+5. When all of it has passed: the rest of `docs/PARTY-PING.md` (the map part starts now, see the top), on a branch of its own (owner). Friends on Xaero's maps first: that is essential to the owner.
 
 Nothing is installed into the owner's pack, nothing is merged into `mc-1.21.1`. Say in the next report that you have read this.
