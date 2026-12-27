@@ -251,6 +251,6 @@ Rules and all choices: `docs/gates/README.md`. How to build one: `docs/gates/BUI
 Plan, map and every choice: `docs/overhaul/VALLEY-JOURNEY.md`. This replaces the owner's "no ruins, no landmarks" of 2026-12-23 for the valley. Branch `claude/valley-journey` (plan only).
 - [x] **R1. The plan** 2026-12-27: sixteen places fitted to the land by arithmetic. Not looked at in the game.
 - [ ] **R2. The action** (piece V1): monsters by day, 32 road fights, a road cleared. Needs no new world.
-- [ ] **R3. The places** (V2 to V8): what is left of Evenholm, four captains. Needs a new world.
+- [ ] **R3. The places** (V2 to V8): what is left of Evenholm, four captains. Needs a new world. Owner, 2026-12-27: "Keep it all ruins", no standing houses.
 - [ ] **R3b. Rocks, little ruins, signposts and street lamps** (V9; the owner's ideas, 2026-12-27).
 - [ ] **R4. Finds, events, the quiet after the ending** (V10), then each road walked whole (V11).

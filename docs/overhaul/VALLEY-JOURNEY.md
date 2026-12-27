@@ -269,4 +269,4 @@ No new carved Lords, no new blocks, no new gear, no change to the camps, the Cit
 | Ruins | sixteen places, 52 finds, some 230 little ruins and 240 rocks | only the four great ones |
 | Looking at the castle | lookouts and the causeway's foot are quiet | monsters everywhere |
 | After the ending | quiet by day, monsters at night | nothing changes |
-| The town | Evenholm, carried off to build the Citadel (from the lore) | |
+| The town | Evenholm, carried off to build the Citadel (from the lore). **All ruins, no street of standing houses (owner, 27 December: "Keep it all ruins")** | |
