@@ -145,11 +145,36 @@ With them the mean way to something is 125 blocks instead of 230, and 52 spots i
 | Place | What it is | Why go in | Guards |
 |---|---|---|---|
 | **13. The Hunting Lodge** | the king's lodge deep in the wood, one wing open, trophies, kennels | upper floor, gun room without guns, a cellar. The hunt (4.3) starts here | hounds and their leader |
-| **14. The Stopped Dial** | a sundial 50 across laid in pale stone, its pointer 14 high. **Its shadow is dark stone and always shows the same hour** | four small bells stand round it. Rung in the order the hours run, starting at the hour shown, they open a stair under the pointer | none above; 3 stone guards below |
+| **14. The Stopped Dial** | a sundial 50 across laid in pale stone, its pointer 14 high. **Its shadow is dark stone and always shows the same hour** | four small bells stand round it. Rung in the order the hours run, starting at the hour shown, four in the afternoon, they open a stair under the pointer | none above; 3 stone guards below |
 | **15. The Green Maze** | clipped hedges 4 high, gone wild, 66 across, a summer house in the middle | three rings, two dead ends with chests. From the middle a gate opens straight out | small hunters inside that one hears first |
 | **16. The Night Bridge** | the bridge over the Sallow, five arches, lamps on it, standing in a meadow; below it a ferry stair and a boathouse | walk under it: a door in the third pier. Morrow's first landing | 4, at night 7 |
 
 **How they look.** Pale stone brick, calcite, andesite, mossy brick, dark oak and spruce, slate-grey roofs where any are left. Overgrown by the valley's own plants, vines, moss, roots, flowers in the joints. Old and quiet, not burnt and not black: that is the ash. Every place has one clear outline from the road, one thing to climb, one thing below or hidden, and lamps few and warm.
+
+### 5.1 Room for the story: one written piece in each place
+Words: `docs/story/PIECES.md`, set 7, `e01` to `e16` (story session). **One lectern or wall spot in each, free and reachable on foot, never in a chest, never behind a guard who only rises once.** Where it stands, and what the piece asks of the build:
+
+| Place | Piece and spot | The build must show |
+|---|---|---|
+| Westgate | e01, inside the arch | paper pasted three deep; doorways without doors |
+| Stone Yard | e02, the counting hut | a row of doorsteps set aside behind the hut, worn hollow in the middle |
+| Schoolhouse | e03, the teacher's desk | the town map in the floor, one stone for each house, whole and unlifted |
+| Sledge Yard | e04, the harness room | so a harness room; the winter sledge's empty stand, scraped stone before it |
+| Lantern Tower | e05, the top landing | the stair broken into; the top landing can still be reached |
+| Old Kings' Barrow | e06, cut round the third chamber | all seven things laid out; the last bed made up, no name |
+| Physic Garden | e07, the glasshouse door | the brazier beside it, lit; four root beds |
+| Fever Lodge | e08, the drying loft | the way out through the cellar is a drain |
+| Root Cellars | e09, the second room, on a jar | children's things in the first room, none in the last |
+| Choir Steps | e10, the stage | seven stands for singers, one never used |
+| Weavers' Hall | e11, the upper gallery | black cloth on one loom; dry washing troughs |
+| Flower Market | e12, the middle stall | flowers in bud and in bloom, none faded |
+| Hunting Lodge | e13, the upper floor | few trophies, none large |
+| Stopped Dial | e14, on the step | **the dark stone shadow stands at FOUR IN THE AFTERNOON.** The bell puzzle starts at four |
+| Green Maze | e15, the summer house | a bench and a swing at the wrong turnings, beside the two chests |
+| Night Bridge | e16, the room in the third pier | **all five lamps on the arches lit** |
+
+### 5.2 Milestones for the quest book
+`docs/story/QUESTBOOK.md`, chapter `valley`, 18 pages. Hidden, counted for each hunter, everyone who was there: `vale_first`, `vale_all`, `vale_<name>` for the sixteen; `vale_captain_westgate`, `_sledge_yard`, `_physic_garden`, `_choir_steps`; `vale_pair_king`, `_bearers`, `_physic`, `_mourners` (both smaller places of a road seen); `vale_road` (a road quiet, in at least four of its eight fights), `vale_roads` (each road quiet once); `vale_train`, `vale_hunt`. **`Milestones.java` belongs to the story's builder until `claude/story` is reported finished:** the valley only calls them, and an unknown one must do nothing. V1 calls `vale_road` and `vale_roads`.
 
 ## 6. Small things between
 ### 6.1 Rocks and little ruins in the foliage
@@ -204,7 +229,7 @@ Below the ash's Lords and the Citadel in every line. **For a party (story sessio
 - Captains come back after 3 days (an hour of play). No graded metal, no finished gear, no Skill Scrolls.
 - **Chests in places:** great ones 1 vault, 2 ruin, 2 cache; the others 1 ruin, 1 cache; the Barrow and the Dial 1 vault. Tables `hollow_crown:waste/chests/*` as they are; the finds use `valley/cache`.
 - `SystemLoot` counts any table with "chest" in its path. The builder rolls 1,000 journeys and writes down what one hunter carries home from a whole road, against one floor of the descent. **It must be less than floor 1 gives.**
-- **Lore pieces:** one or two in each of the sixteen places, words by the story session in `docs/story/PIECES.md`. The builder leaves a lectern, a shelf or a frame for each and a plain name in the language file. Fits that suggest themselves: the numbered lintels against the Citadel's (Westgate, Stone Yard), the skipping rhyme (Schoolhouse), the seven things (Barrow), the shroud's pattern (Weavers' Hall), the hour of the first night (Dial).
+- **Written pieces:** section 5.1.
 
 ## 9. Order of building
 **Branch `claude/valley-journey-build`,** cut from the newest `claude/wasteland` once its piece 1 is in, with `claude/valley-journey` merged in. It shares that piece's frame (places found by class name, pointing, operator commands). Same new world, same Hollow Crown version if they end together, else the next one.
@@ -212,8 +237,8 @@ Below the ash's Lords and the Citadel in every line. **For a party (story sessio
 | Piece | What | Needs |
 |---|---|---|
 | **V1. The action** | everyday life, 32 road fights, their return, the cleared road | **nothing: no new land, no new blocks. May start at once, from the newest `claude/gates-next`** |
-| **V2. The frame** | list of places with their footings; captains; six trails; pointing | wasteland piece 1 |
-| **V3. Westgate and Stone Yard** | first great place, shows that it all holds | V2 |
+| **V2. The frame** | section 9.1: rows, captains, marks, trails, and the Stone Yard as sample | wasteland piece 1 |
+| **V3. The Westgate** | first great place, shows that it all holds | V2 |
 | **V4. Choir Steps, Weavers' Hall, Wreath House** | the southern road whole | V3 |
 | **V5. Sledge Yard, Lantern Tower, Old Kings' Barrow** | the northern road | V3 |
 | **V6. Physic Garden, Fever Lodge, Root Cellars** | the eastern road | V3 |
@@ -227,7 +252,7 @@ Below the ash's Lords and the Citadel in every line. **For a party (story sessio
 
 V1 and V2 one session each; V4 to V8 up to three at a time, each in its own worktree and branch. Every piece is finished, tested and pushed before the next, so that work can stop anywhere. **If the week's usage gets short: V1 first.** It gives the most for the least.
 
-**Files.** New: `ValeHostiles`, `ValeRoads`, `ValePlaces`, `ValeSite<Name>`, `ValeEvents`. Touched: `ValleyPaths` (trails), `ValleyWayside` (boards), `Marks`, `Valley.woods` (clearings round places). `WasteHostiles` is a pattern to copy from; its helpers may be opened up, its list and **its saved bits may not be touched. The valley gets a saved number of its own.**
+**Files.** New: `ValeHostiles`, `ValeRoads`, `ValeEvents`, `WasteSite<Name>` for each place. Touched: `ValleyPaths` (trails), `ValleyWayside` (boards), `Marks`, `Valley.woods` (clearings round places). `WasteHostiles` is a pattern to copy from; its helpers may be opened up, its list and **its saved bits may not be touched. The valley gets a saved number of its own.**
 
 **Creatures** (from `families.json`; the builder checks each in the pack and gives each a vanilla stand-in as `WasteHostiles.Who` does):
 - King's: `legendary_monsters:haunted_guard`, `haunted_knight`; `born_in_chaos_v1:skeleton_thrasher`, `door_knight`, `fallen_chaos_knight` (elite)
@@ -259,6 +284,19 @@ V1 and V2 one session each; V4 to V8 up to three at a time, each in its own work
 8. A report on `test-results` after every piece: what passed, what failed, what nobody looked at.
 
 **Limits:** a place at most 80,000 blocks set and 15 flickering lights. **Stop at 92 percent of the week's usage,** all sessions together, nothing new after 88 (owner).
+
+### 9.1 V2, ready to start
+Read on 27 December, 02:45, from the base while it was being written (`claude/wasteland`, not pushed): **check every name below against the pushed code and `HOW-TO-ADD.md` first.** The base already does most of what V2 was for: `Places.PLAN` takes rows anywhere on the map, finds a class `WasteSite<Name>` by its name, and `ValleyFlora` keeps trees off inner places (`Places.nearInner`). So the valley writes no list of its own; section 9's `ValePlaces` and `ValeSite<Name>` are dropped.
+
+What is left, in this order, each step pushed by itself:
+1. **Sixteen rows** in `Places.PLAN` with x, z and reach from section 5. Guard ids: the next free block after the ash's, or the valley's own store if the base has one. A place without a class is not in the game, so the rows alone change nothing. Test: two seeds, `LockCheck` 0 different.
+2. **The ground stays.** A valley place builds footings and does not shape land. If `WasteSite` shapes by default, turn it off for these. The camps and the ground at 280, 0 must keep their heights.
+3. **Captains.** `LordGround.Lord` already takes any creature with health and attack. Missing until proved otherwise: return after 72,000 ticks instead of 144,000, health for a party, a hook for the place's rule. First rule to build and test: the Westgate's portcullis.
+4. **Marks:** the nearest three (Schoolhouse), all sixteen (Lantern Tower), for the hunters there only.
+5. **Six trails and the boards** (sections 6 and 6.3), in `ValleyPaths` and `ValleyWayside`.
+6. **The Stone Yard as sample:** the smallest place by a road, whole, with e02, looked at and mended. It shows that everything above holds. V3 then builds the Westgate.
+
+**For noon on 27 December:** V2 with the Stone Yard is a whole thing. Begin the Westgate only if both are finished and there are three hours left. A place that is not finished stays out by leaving its class out.
 
 ## 10. What the plan leaves out
 No new carved Lords, no new blocks, no new gear, no change to the camps, the Citadel, the land's shape, the mountains or the ending, no quest pages (story session).
