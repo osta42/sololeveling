@@ -24,7 +24,7 @@ final class WasteSiteBeaconNorthWest extends WasteSite {
    private static final Direction N = Direction.NORTH, E = Direction.EAST, S = Direction.SOUTH, W = Direction.WEST;
    private static final Direction.Axis X = Direction.Axis.X, Y = Direction.Axis.Y, Z = Direction.Axis.Z;
    /** The watch room's floor, the roof under the basket, both over the ground; where the lamp stands. */
-   private static final int ROOM = 21, ROOF = 26, LAMP_X = 0, LAMP_Z = 4;
+   static final int ROOM = 21, ROOF = 26, LAMP_X = 0, LAMP_Z = 4;
 
    WasteSiteBeaconNorthWest() {
       super("beacon-north-west");
@@ -305,6 +305,9 @@ final class WasteSiteBeaconNorthWest extends WasteSite {
          return true;
       }
       boolean basket = Math.abs(at.getX() - this.x) <= 2 && Math.abs(at.getZ() - this.z) <= 2 && at.getY() >= g + ROOF + 2 && at.getY() <= g + ROOF + 6;
+      if (basket && GreatFires.free(level, this)) {
+         return false; // it has burned: a fire like any other
+      }
       if (basket) {
          player.displayClientMessage(Component.translatable("waste_beacon_north_west.basket"), true);
       }

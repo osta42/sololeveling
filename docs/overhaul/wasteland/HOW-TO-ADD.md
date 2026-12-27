@@ -120,7 +120,7 @@ Everyone who was there has it, not only whoever struck last. By name, kept throu
 - **A watch lamp:** call `Explored.lampOf(player, this)` for everybody who stands by it burning, not only who lit it (see `gather` in the beacon).
 - **A Lord beaten:** by itself, under the Lord's first word (`cortege`).
 
-To ask, in Solo Leveling: `com.sololeveling.Explored`, which is safe without the Hollow Crown. `seen(player, place)`, `lamp(player, place)`, `beaten(player, lord)`, `allSeen`, `allLamps`, `allBeaten(player)` (count these), `at(player, place)` (stands on its ground now), `places("ash")`, `where(place)`, `loaded(level, place)`. Something new: `Explored.listen((player, what) -> ...)`, once at the mod's start; `what` is `seen/<place>`, `lamp/<place>` or `beaten/<lord>`. In the Hollow Crown the same names are in `com.hollowcrown.Explored`.
+To ask, in Solo Leveling: `com.sololeveling.Explored`, which is safe without the Hollow Crown. `seen(player, place)`, `lamp(player, place)`, `beaten(player, lord)`, `allSeen`, `allLamps`, `allBeaten(player)` (count these), `at(player, place)` (stands on its ground now), `places("ash")`, `where(place)`, `loaded(level, place)`. `fire(player)` (the king is at rest and a beacon's great basket burns within 60 blocks). Something new: `Explored.listen((player, what) -> ...)`, once at the mod's start; `what` is `seen/<place>`, `lamp/<place>` or `beaten/<lord>`. In the Hollow Crown the same names are in `com.hollowcrown.Explored`.
 
 `where("mourners-ring")` is a spot, not a place: the empty lectern beside the bench where the Ring crosses the Mourners' Way, kept free for the story's piece v34. `at(player, "mourners-ring")` is within 8 blocks of it.
 

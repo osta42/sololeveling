@@ -30,6 +30,11 @@ public final class Explored {
       LISTENERS.add(listener);
    }
 
+   /** Is the king at rest, and does a beacon's great basket burn within 60 blocks of this hunter ({@link GreatFires#near})? */
+   public static boolean fire(ServerPlayer player) {
+      return GreatFires.near(player);
+   }
+
    // ---- of the places ----
 
    /** Not a place but a spot of the road round the ash: the empty lectern by the bench at the Mourners' Way. */
