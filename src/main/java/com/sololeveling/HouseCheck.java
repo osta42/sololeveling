@@ -49,6 +49,8 @@ final class HouseCheck {
             server.overworld().setChunkForced(x, z, true);
          }
       }
+      int[] flats = LoreKeep.middle("pale-kneel");
+      server.overworld().setChunkForced(flats[0] - 4 >> 4, flats[1] + 13 >> 4, true);
       for (LoreKeep.Spot s : LANDS) {
          for (int x = -1; x <= 1; x++) {
             for (int z = -1; z <= 1; z++) {

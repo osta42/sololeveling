@@ -56,7 +56,7 @@
 			y: 0.0d
 		}
 		{
-			dependencies: ["62AB36C04D1C4A82" ]
+			dependencies: ["1D0C320D5447FE11" ]
 			icon: { count: 1, id: "minecraft:name_tag" }
 			id: "02F53B96C6D4AB29"
 			hide_until_deps_complete: true
@@ -72,7 +72,7 @@
 			y: 0.0d
 		}
 		{
-			dependencies: ["62AB36C04D1C4A82" ]
+			dependencies: ["1D0C320D5447FE11" ]
 			icon: { count: 1, id: "minecraft:white_tulip" }
 			id: "648A174FC727EBB8"
 			invisible: true

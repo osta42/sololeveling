@@ -172,7 +172,7 @@ All six moved from `kingswake`; a boss beaten in another order lights its page a
 | `fw_open` size 2 | No More Bells · Finish the story, or don't | moved from `forever` | `spire_20` | It is an ordinary world now. It was left to you. |
 
 - **`veda_after`** is given to each hunter who has read `z2` at the Pale Kneel (LORE.md, 27 December): it lies there only once floor 20 is won, always its second half.
-- `lo_seventh` is a riddle and may stay open for ever: **`fw_open` does not wait for it.**  Nor for `fw_beacons`: `fw_open` asks for the last floor only.
+- `lo_seventh` is a riddle and may stay open for ever: **`fw_open` does not wait for it.**  Nor for `fw_beacons` and `st_kneel`: `fw_open` asks for the last floor only.
 
 **For friends:** one line for a whole FTB team, so a party walks it together. Whoever joins late sees it as far as the team has come, and their own deeds still pay them.
 
