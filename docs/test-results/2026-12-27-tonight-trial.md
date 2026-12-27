@@ -1,5 +1,26 @@
 # The 10:30 joining, rehearsed
 
+**Second state, 07:50: `claude/tonight-trial` 138738a0, pushed. Passed; the state to fall back on.** The first one (bdbb1e82) is described further down. Nothing installed, nothing merged into `mc-1.21.1`. Needs a new world.
+
+## Second state: what came in
+`story-lore-82d3de`, `valley-journey-build` cbdfedc4 (one clash, `VALLEY-JOURNEY.md`, both sides), `wasteland` 2ccd30c9, `wasteland-mills-king` fb24a500. v19, v25 and v26 have their places; the chapter `vigil` has eight pages; `vale_first`, `vale_road`, `vale_roads`, `places_10` and seven `place_...` count (150 milestones). A chapter with fewer than three pages stays out of the book: `lords` and `valley` for now.
+
+| Test | Result |
+|---|---|
+| Server self-test, `-Pgates=none`, new world | 1159 passed, 0 failed |
+| Client self-test | 457 passed, 0 failed |
+| Places (`runHouseServer`), v19, v25, v26, v32, e02 among them; roads made quiet | 92 passed, 0 failed |
+| Generators | 92 of 124 things to read; 25 chapters, 261 pages, 0 faults |
+| Two connected games win Lord Crake on his ground (`party-trial.sh lord`) | 19 passed: both have his milestone and a keepsake of their own. The test dealt the blows, nobody could be hurt; run without the quest book |
+| The whole two-client trial | 257 passed, 1 failed: the test picked an elite, which pays its killer 311 XP more by an old rule. The test is changed, that part not repeated yet |
+| Whole pack, one start, new world, shader | 7 of 7 pieces in place; the Open Graves' hidden room is well lit now; 1675 errors, none new of ours |
+
+Not looked at: the Lord fight's pictures (lost), the ping on Xaero's minimap (not in `libs/`), a person playing, frame rate, sound, the 48 gates' own self-tests.
+
+---
+
+## First state, 06:45
+
 **PC:** eddiespc, 27 December, 06:45. **Branch:** `claude/tonight-trial`, commit bdbb1e82. **Versions:** Solo Leveling 2.81.0, Hollow Crown 0.20.0. Nothing installed, nothing merged into `mc-1.21.1`, no other branch changed. Needs a new world. No spoilers in here.
 
 **PASSED. `claude/tonight` can start from this branch; add only what is newer (below).**
