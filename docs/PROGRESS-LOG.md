@@ -2,6 +2,9 @@
 
 Newest entry first. One entry per clean-up or milestone: what was true on GitHub at that moment. The running state is in HANDOFF.md; this file is the history.
 
+## 2026-12-27, 02:45: 2.79.2 installed, fuller gate chests
+Passed in the light game and the whole pack. Holds measured there with an ordinary hunter of the rank: with the old rule C and B were lost, with 2.79.1 won with 33 to 60 of 100 left; two of rank S went from 14 and 20 to about 90. Backup `before-sl-2.79.2-20261227-0245`.
+
 ## 2026-12-27, 00:48: 2.79.1 installed, the mended holds
 All 32 holds won by one hunter in the light game; easy in the whole pack, being measured. Backup `before-sl-2.79.1-20261227-0048`.
 
