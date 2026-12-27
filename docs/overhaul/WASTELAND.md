@@ -1,8 +1,10 @@
-# The wasteland overhaul: seven Lords, fourteen more places, and a way to find them
+# The wasteland overhaul: seven Lords, fourteen more places, and land made for them
 
 **State, 27 December 2026: a plan. Nothing here is built, compiled or tested yet.** Building happens on the testing PC (section 9). Nothing goes into the owner's pack without their own yes.
 
 The owner's words, that night: "we never added wasteland bosses and structures. wanna add more wasteland content"; "i couldnt find nay of that stuff"; "code an entire wasteland overhaul using as many sessions as you need. leaving up to 5-8 percent of usage remaing for the week"; "you can go absoluteley crazy with sessions testing and content but since its the overworld minimal custom blocks or none would be optimal"; "you can do whatver you want, whatever you think is best for the story of the land". Every design choice below is Claude's default. The owner can change any of them (section 11).
+
+**Newest word, 27 December: "nah just go crazy for a new world. dont worry about anythign beforehand".** So this is made for a new world. Nothing has to fit worlds or land that exist already: the ground, the old places and their positions may all change. Laying places into old land, which this plan had before, is dropped.
 
 The land is the Greywaste in the code and the **Ashen Vigil** in the game. Older pages: `OUTER_LANDS_SPEC.md`, `outer/`. Map: `wasteland/map.png`. Sketches of the seven grounds: `wasteland/lords-grounds.png`.
 
@@ -33,19 +35,22 @@ Names, words and history are the story session's to deepen (`docs/STORY.md`, `do
 1. **The System points the way.** In the ash the hunter gets one quiet System line: the nearest place they have not seen, its kind, direction and distance ("A great ruin, 640 blocks north-east"). On first entering, at each outer camp's waygate, and every six minutes at most; never in a fight. With Xaero installed the line ends in the same MARK ON MAP click as raids have (`RaidMarks`). A place counts as seen within 60 blocks of its edge. A setting turns the lines off.
 2. **Every Lord's ground shows from far off,** as the wanderer's plume does: seen to about 340 blocks, stronger at night, one sign each (section 5). Particles only.
 3. **Four beacon towers** to climb and light. Lighting one marks every place in its quarter of the ring for the hunters there, and it burns from then on.
-4. **Signs on the roads** name the new places nearest to them. Only in land not yet generated: old signs stay as they are.
+4. **The Mourners' Ring:** an ancient paved road all the way round the ash, about 17,000 blocks, that joins all 21 new places and crosses the four roads (section 4). Whoever finds it can follow it from Lord to Lord. **Signs** on it and on the four roads name the next places.
 5. `/hollowcrown waste list` and `/hollowcrown waste go <place>` for operators, so that the owner can look at each one at once.
 
-This part also covers the 22 old places, and it works in every world, old or new.
+This part also covers the 22 old places.
 
-## 4. Old worlds
-**Will land already explored show the new places? With plain world generation, no. We therefore lay them in.** "New World (14)" is generated in full, so without this it would never get any of it.
-- **The shape of the land is not touched.** New places are `level = false` and stand on the ground as it is, with footings. So `Terrain.height` stays the same for every column, and no step appears between old and new chunks.
-- **New chunks** get the places as the 22 got theirs (`WastePiece`). Such a chunk is marked (chunk attachment `hollow_crown:waste_built`, holding the plan's number).
-- **Old chunks** have no mark. When a hunter comes within 400 blocks of a place with unmarked chunks, its chunks are held loaded, laid in a few a tick, marked and let go. One place at a time, on the server, never with a hunter within 60 blocks of its edge: then it waits.
-- **Nothing a player made is overwritten.** Before laying, the area and 6 blocks round it are searched for block entities the land did not put there, beds, and more than 12 blocks that the ash never holds by itself. If any are found, the place is left out of that world, it is written to the log, and the System never points there. An operator can still lay it: `/hollowcrown waste lay <place>`.
-- Finds and dead trees that already stand on a new site: the place's own blocks replace them. A chest among them counts as a player's as soon as it has been opened. Better: move the place so that it touches none (section 9, piece 1).
-- Tests run on a **copy** of an old save. An install comes with a backup of all worlds, as always.
+## 4. Made for a new world
+**It needs a new world.** An old one keeps what it has: "New World (14)" is generated in full and would show nothing new, and half-explored ones would show steps where old land meets new. The owner chose this.
+
+Because the land may change, it is shaped for what stands on it, instead of the places being fitted to the land:
+- **Every place shapes its own ground:** bowls for the shoal and the pyre, a real notch between two spines for Cairn, a true river bed for Morrow, a sunken graveyard for Crake, a dead level white plain for Veda. Joined to the land without a step, and shown on the way in.
+- **The Mourners' Ring.** 7 wide, the funeral's own road: worn paving, sunk under drifts in places, milestones, dead lamps with a few still lit, small shrines and resting benches. It bends with the land, bridges the channels, cuts through ridges. Always readable, always walkable, never straight for long.
+- **The Long Cut:** a gorge through the southern ridges, from about 520, 1,880 to 560, 2,600, 40 to 60 wide and up to 45 deep. Two rope bridges, ledges, caves in its walls, a wreck at the bottom, a way down at each end and one in the middle.
+- **The Black Table:** a lone flat mountain in the western ridges (-2,350, 1,000; 110 to each side, about 90 high), the highest thing in the ash. A stair winds up it past three landings; on top a ring of stones, a chest, and the best view of the wasteland there is.
+- **The 22 old places get a second pass:** the four great ones larger and richer (the Broken Arch and the Fallen Bastion above all), each medium one a second thing to find, better chests in the great ones. Their names stay, and the ids of their guards.
+- **Twice as many small finds** between places, and ten new kinds, so that no 300 blocks of walking are empty.
+- **Positions in section 6 are a good start, not a rule.** They were chosen to stay clear of everything. The lead session may move any place if the land gets better by it, as long as the distances hold.
 
 ## 5. The seven Lords
 **How they are made:** as the gates' Lords are. Carved models with their own moves on `GateLord`, `FloorMob` and `Fight`, in Solo Leveling. A model is a creature, not a block: **no new block anywhere.** The Hollow Crown places them by id with a vanilla stand-in, so neither mod needs the other (as `WasteHostiles.Who`).
@@ -155,7 +160,7 @@ Set exactly, by tag, as `CitadelSpoils.level` does for its bosses; a hunter past
 **The end:** the bier is set down on its stand, the lanterns are put out one by one, the ash fall over the field stops for that day. No attack may leave a hunter helpless for more than 3 s.
 
 ## 6. The places
-Middles are fixed except for a move of up to 60 blocks by piece 1 (even ground, no find in the way). All are at least 70 blocks from an old place's build, 110 from a camp's and from each other's, 30 from a road and 45 from the wanderer's round. **Checked by arithmetic on the plan, not in the game.** "Reach" is how far the build goes from the middle, as a circle.
+The middles are where the plan begins (section 4: they may move). All are at least 70 blocks from an old place's build, 110 from a camp's and from each other's, 30 from a road and 45 from the wanderer's round. **Checked by arithmetic on the plan, not in the game.** "Reach" is how far the build goes from the middle, as a circle.
 
 | No. | Place | x, z | Reach | Land |
 |---|---|---|---|---|
@@ -227,7 +232,7 @@ Branch **`claude/wasteland`**, cut from the newest `claude/gates-next` with this
 
 | Piece | What | Its own tests |
 |---|---|---|
-| **1. Base** (alone, first) | list of new places with their marks; builders and Lords found by class name, so that no two sessions share a file; laying into old chunks; the System's pointing, for old places too; far signs; operator commands; the frame for a Lord's ground (rise, bounds, reset, chest, return, party); one small beacon as the first real place | self-test; laid into a **copy** of an old save, then laid again: nothing changes; a hut on the site: untouched; ground heights unchanged; move middles to even, empty ground |
+| **1. Base** (alone, first) | list of new places, each shaping its own ground; builders and Lords found by class name, so that no two sessions share a file; the Mourners' Ring; the System's pointing, for old places too; far signs; operator commands; the frame for a Lord's ground (rise, bounds, reset, chest, return, party); one small beacon as the first real place | self-test; the Ring walked whole on paper; no step in the land; two seeds alike; time per chunk against before |
 | **2. Crake** and `open-graves` | first whole Lord, shows that the frame holds | below |
 | **3. Waiting Town** | largest place | below |
 | **4. Vael**, `rays-shoal` | | |
@@ -241,8 +246,10 @@ Branch **`claude/wasteland`**, cut from the newest `claude/gates-next` with this
 | **12. Morrow**, `dry-quay` | | |
 | **13. Bone Chapel, Breakers' Fort** | | |
 | **14. The Cortege**, `vigil-field` | needs all six | all six lamps, called once, not by day |
-| **15. The three events** | | |
-| **16. Everything together** | whole pack, `HANDOFF.md`, `CHECKLIST.md`, numbers and pictures for the owner | below |
+| **15. The Black Table, the Long Cut** | | |
+| **16. The 22 old places, second pass, and the finds** | | |
+| **17. The three events** | | |
+| **18. Everything together** | whole pack, `HANDOFF.md`, `CHECKLIST.md`, numbers and pictures for the owner | below |
 
 **Sessions.** Piece 1 alone. After it up to four at a time, each in its own worktree and branch (`claude/wasteland-<name>`): two on Lords, two on places. One lead session there merges into `claude/wasteland`. If the week's usage gets short, finish what is begun and do not start another.
 
@@ -254,25 +261,28 @@ Branch **`claude/wasteland`**, cut from the newest `claude/gates-next` with this
 - `GateLords.limit` is not applied out here: the health above must be set after the level, once.
 - `closest()` looks 120 blocks far: bound it to the ground, or a Lord goes after passers-by.
 - `Mobs.onJoin` gives the land's level first.
+- New heights move everything that stands on the old ones: camps, roads, old places and the wanderer's round are checked again after piece 1 (`check-all.sh`).
 - `WastePiece.set` takes a square, the clearances here a circle: build inside the circle.
-- `Waste.near` also moves finds and trees: only in new chunks. Compare both kinds of land.
-- No reading of the world while a chunk is made. Laying in is the only step that may read, and it runs later on the server.
+- `Waste.near` also moves finds and trees.
+- No reading of the world while a chunk is made.
 
 **Tests for each piece**
 1. Server and client self-test: no failures. New checks: chests roll 1,000 times below the limits of section 8; Lords' numbers as in section 5, below the Gate Warden.
 2. Without the game: every chest reached on foot; nothing floats; no way without a way back; roads as before; two seeds alike.
 3. Pictures: from 150 blocks, from the way in, inside, by night, with shaders off and with one shader pack. **Look at them and improve; the first version is not the end.** The owner cares most about how it looks.
 4. A Lord: won alone in ordinary gear of the level and in the best gear, and by two; how long it took; each attack seen; the turn cannot be skipped by a Mage's 10,000 spell; leaves and comes back; killed only once for loot.
-5. Frame rate at the place against the bare ash in the same spot: no more than a tenth less. Laying in: no tick over 50 ms because of it.
-6. An old save: copy, lay, look at the seams, leave, load again.
+5. Frame rate at the place against the bare ash in the same spot: no more than a tenth less. The land itself: no more than a fifth more time per chunk than before.
+6. A new world, made fresh, walked from the fog along the Ring to the first Lord as a player would.
 7. A report on `test-results` after every piece: what passed, what failed, what nobody looked at.
+
+**Room to grow:** when all pieces are done and usage is left, better before more: a second round of pictures and mending for the weakest three places, then further places in the emptiest stretches of the Ring, in the same quality.
 
 **Limits:** a place at most 120,000 blocks set, 20 light sources that flicker; a Lord's model as the rank A gates have it.
 
 **Stop at 92 percent of the week's usage,** all sessions together (owner: 5 to 8 percent must be left; the week ends 30 December, 19:00 on eddiespc's clock). Commit and push after every finished step. Extra paid usage stays off.
 
 ## 10. What the plan leaves out
-No new blocks, no new gear or materials, no change to the 22 old places except that they are pointed out, no change to the fog's rules, the camps, the wanderer or the Citadel, no quest pages (story session).
+No new blocks, no new gear or materials, no change to the fog's rules, the camps, the wanderer or the Citadel, no quest pages (story session).
 
 ## 11. For the owner to change
 | Choice | Now | Instead, for example |
@@ -281,6 +291,7 @@ No new blocks, no new gear or materials, no change to the 22 old places except t
 | Coming back | after 6 days, two hours of play | once only, or a bell to call them as in the Citadel |
 | Strength | 60 to 90 in 100 of the weakest Citadel boss | easier, for one hunter at 85 |
 | Pointing | a line every six minutes at most | only at camps and beacons, or a compass on screen |
-| Old worlds | places are laid into land already made, never over anything built | only in new land |
+| Old worlds | not cared for: a new world is needed (the owner's word) | |
+| The land itself | reshaped round the places, one great road, a gorge, a mountain | the land as it is |
 | Steam Terraces | a safe place that heals | guards there too |
 | Names | placeholders by Claude | the story session may change them |
