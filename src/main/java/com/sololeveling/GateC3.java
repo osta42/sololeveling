@@ -155,7 +155,7 @@ public final class GateC3 extends GatePlan {
    @Override
    public List<View> views() {
       return List.of(new View("trench", 0, 0.5, 43, 180, -10), new View("lines", -14, 0.5, 26, 120, -4), new View("slings", 14, 0.5, 24, 240, -8), new View("mound", -32, 2, 24, 180, -14), new View("walk", -25, 12.5, -11, 270, 2),
-         new View("roof", -8, 12.5, -15, 305, 4), new View("behind", 0, 12.5, -15, 180, 14), new View("stair", 38, 12.5, -17, 128, 16), new View("yard", 0, 0.5, -40, 0, -14), new View("yardside", -28, 1, -34, 300, -8), new View("nowhere", 0, 0.5, -26, 180, 0),
+         new View("roof", -8, 12.5, -15, 305, 4), new View("behind", 0, 12.5, -16, 180, 14), new View("host", 0, 12.5, -9, 0, 4), new View("stair", 38, 12.5, -17, 128, 16), new View("yard", 0, 0.5, -40, 0, -14), new View("yardside", -28, 1, -34, 300, -8), new View("nowhere", 0, 0.5, -26, 180, 0),
          new View("gate", 0, 0.5, 14, 180, -8), new View("table", -34, 12.5, -11, 90, 8), new View("high", 46, 34, 44, 138, 32),
          new View("fell", 0, 0.5, -26, 180, 0, 14, "ladderman", GateC3Men.Ladderman.FELL), new View("vault", 0, 0.5, -26, 180, -6, 22, "ladderman", GateC3Men.Ladderman.VAULT),
          new View("bolt", 0, 0.5, -26, 180, 0, 18, "pavisier", GateC3Men.Pavisier.BOLT), new View("shove", 0, 0.5, -26, 180, 0, 14, "pavisier", GateC3Men.Pavisier.SHOVE),

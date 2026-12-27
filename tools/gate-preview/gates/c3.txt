@@ -23,5 +23,6 @@ prop flag 0 1 at 14 50
 prop fire 0 1 at 80
 prop standard 20 8 at 5
 view dawn 0 0.5 -26 180 -4 mood=3
+view dawnhost 0 12.5 -9 0 4 mood=3
 view dawnwall 0 0.5 -40 0 -12 mood=3
-view held 0 0.5 12 180 -8 clear=2
+view held 0 0.5 24 180 -8

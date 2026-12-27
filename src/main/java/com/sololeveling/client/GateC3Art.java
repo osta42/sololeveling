@@ -174,7 +174,7 @@ final class GateC3Art extends FloorArt {
          case GateC3Castellan.THRUST -> {
             float back = hold(t, 0, 13, 17, 19), on = hold(t, 17, 20, 28, 50), level = Math.max(back, on);
             armR = 40 * back - 58 * on;
-            lance = 90 * level - armR - 12 * on;
+            lance = 90 * level - armR + 7 * on;
             turn = -40 * back + 30 * on;
             bow = -4 * back + 18 * on;
             step2 = 26 * on;
