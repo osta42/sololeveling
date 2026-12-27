@@ -890,7 +890,7 @@ final class GateS2Fight {
       if (wave > 1) {
          this.clock(Math.min(4, wave - 1));
       }
-      int[][] waves = {{0, 0, 0, 1}, {2, 2, 0, 0, 1}, {3, 3, 0, 0, 1}, {4, 0, 0, 1, 1}, {3, 3, 2, 2, 0, 0}, {5, 2, 2, 1, 1, 1}, {4, 5, 0, 0}};
+      int[][] waves = {{0, 0, 0, 1}, {2, 2, 0, 0, 1}, {3, 3, 0, 0, 1}, {4, 0, 0, 1, 1}, {3, 3, 2, 2, 0}, {5, 2, 2, 1, 1}, {4, 5, 0}};
       List<Integer> kinds = new ArrayList<>();
       for (int kind : waves[Math.clamp(wave - 1, 0, waves.length - 1)]) {
          kinds.add(kind);

@@ -285,11 +285,11 @@ public final class GateB3 extends GatePlan {
       // slips, fishers, darters, the Double
       int[] n = switch (wave) {
          case 1 -> new int[] {2, 1, 0, 0};
-         case 2 -> new int[] {2, 1, 2, 0};
-         case 3 -> new int[] {2, 2, 0, 0};
-         case 4 -> new int[] {1, 0, 1, 1 + more};
-         case 5 -> new int[] {2, 2, 2, 0};
-         default -> new int[] {2, 1, 2, 0};
+         case 2 -> new int[] {2, 1, 1, 0};
+         case 3 -> new int[] {2, 1, 0, 0};
+         case 4 -> new int[] {1, 0, 0, 1 + more};
+         case 5 -> new int[] {2, 1, 1, 0};
+         default -> new int[] {2, 1, 1, 0};
       };
       BlockPos lamp = this.anchor(stage.arrangement);
       int[] k = {5 + wave * 3};
