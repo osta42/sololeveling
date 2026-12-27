@@ -10,7 +10,7 @@ rm -rf hollowcrown/build/render-valley
 YLOW=40 YHIGH=145 bash hollowcrown/tools/slot.sh bash hollowcrown/tools/render-valley.sh "$out/none.txt" "$out"
 main=hollowcrown/build/render-valley/classes; [ -e "$main/com/hollowcrown/RenderPlace.class" ] || { echo "the mod did not compile"; exit 1; }
 cp="$main;$(cat hollowcrown/build/blocks-cp.txt)"; t=hollowcrown/tools
-javac -nowarn -Xlint:none -proc:none -encoding UTF-8 -d "$out/classes" -cp "$cp" $t/{UnderView,ReachCheck,PlaceCheck,GiantsCheck,BastionCheck,EdgeCampCheck,RuinCheck,FootCheck,FloraCheck,AshCheck,RoadCheck,RingCheck,StandCheck,GateWalk,BarrowWalk}.java 2>&1 | grep -v '^Note'
+javac -nowarn -Xlint:none -proc:none -encoding UTF-8 -d "$out/classes" -cp "$cp" $t/{UnderView,ReachCheck,PlaceCheck,GiantsCheck,BastionCheck,EdgeCampCheck,RuinCheck,FootCheck,FloraCheck,AshCheck,RoadCheck,RingCheck,StandCheck,GateWalk,BarrowWalk,ChoirWalk}.java 2>&1 | grep -v '^Note'
 [ "${PIPESTATUS[0]}" = 0 ] || exit 1
 go() { # name, class, arguments
   local name=$1 class=$2 code from=$SECONDS; shift 2
@@ -39,8 +39,9 @@ run() {
     land) go land AshCheck;;
     westgate) go westgate GateWalk;; # through the arch, to the winches, down into the cellars and out again
     barrow) go barrow BarrowWalk;; # the same for the Old Kings' Barrow
+    choir) go choir ChoirWalk;; # and for the Choir Steps
     *) echo "no check called $1";;
   esac
 }
-[ $# -gt 0 ] || set -- under roads ring guards edge ruins foot foot-a ruins-a ruins-b landmarks giants bastion plants places land westgate barrow
+[ $# -gt 0 ] || set -- under roads ring guards edge ruins foot foot-a ruins-a ruins-b landmarks giants bastion plants places land westgate barrow choir
 for c in "$@"; do while [ "$(jobs -rp | wc -l)" -ge 3 ]; do sleep 1; done; run "$c" & done; wait

@@ -1,0 +1,11 @@
+{
+  "place.hollow_crown.choir-steps": "The Choir Steps",
+  "lord.hollow_crown.choir-steps": "The Choirmaster",
+  "waste_choir_steps.begin": "Nothing hurts him while his four voices sing. Go to each and strike it.",
+  "waste_choir_steps.closed": "Nothing hurts him yet. Voices still singing: %s.",
+  "waste_choir_steps.silent": "One voice is silent for 40 seconds. Still singing: %s.",
+  "waste_choir_steps.open": "All four are silent. For 40 seconds you can hurt him.",
+  "waste_choir_steps.soon": "The voices sing again in 10 seconds.",
+  "waste_choir_steps.again": "The voices sing again.",
+  "waste_choir_steps.far": "Too far away. Go up to the voice and strike it."
+}

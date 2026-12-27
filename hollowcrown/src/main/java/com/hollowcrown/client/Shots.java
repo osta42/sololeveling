@@ -299,6 +299,12 @@ public final class Shots {
 
    /** Commands run at the start of a scripted view; such a view leaves the hunter where the commands put them. */
    private static final java.util.Map<String, String[]> SCRIPTS = scripts(
+      // the Choirmaster waiting, his voices by day and by night, and one of them from near by (tools/choir-fight-views.txt)
+      "ch-fight-1-waits", new String[]{"difficulty normal", "time set 5000", "gamemode creative @p", "tp @p -113.5 112 750.5 105 14"},
+      "ch-fight-2-sings", new String[]{"damage @e[tag=hc_lord_choir-steps,limit=1] 5 minecraft:player_attack by @p"},
+      "ch-fight-3-night", new String[]{"time set midnight"},
+      "ch-fight-4-near", new String[]{"tp @p -130.5 104 748.5 90 0"},
+      "ch-fight-5-voice", new String[]{"time set 5000", "tp @p -131.5 107 758.5 45 0"},
       "spire-floor-01", new String[]{"difficulty normal", "system spire", "system spire floor @p 0", "system spire enter @p 1"},
       "spire-floor-10", new String[]{"system spire leave @p", "system spire floor @p 9", "system spire enter @p 10"},
       "spire-floor-20", new String[]{"system spire leave @p", "system spire floor @p 19", "system spire enter @p 20"},

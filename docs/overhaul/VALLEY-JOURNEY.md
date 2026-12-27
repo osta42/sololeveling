@@ -430,6 +430,66 @@ In the code: `ValeRules` (every number and creature), `ValeHostiles` (everyday l
 
 **Again on the code merged with the newest `claude/valley-westgate` and `claude/wasteland`, commit 49f87956.** Changed in it: the pall. It was black before a dark wall and not to be recognised; now the black cloth lies over a pale bier three blocks high, its folds hang down over the edge, the wall behind it is pale and a lamp stands beside it. Results: `places land ring roads westgate barrow` all good (11,338 blocks, 22 of 22 on foot, out again from all 4,242 places to stand); against 5a41c91a without the barrow's class 0 locked and 0 castle columns different; seeds 1 and 2 alike at the barrow (697b3a10ec395c58) and at the Westgate (4520ed59fee04b09); the barrow's check, its restart, the Westgate's captain and the frame's check all passed; server 1,070/0 without the gates on a new world, client 424/0; 19 pictures of the front and the third chamber looked at. `-Psites` of `runProofServer` takes one name, not a list: with a list it checks nothing and still ends well.
 
+### 9.5 The Choir Steps, as they are built (branch `claude/valley-choir`, 27 December)
+**What stands** (`ValeSiteChoirSteps` holds guards, music and the captain's rule, `ChoirBuild` every block). A half bowl of twelve curved rows, open to the west: six low ones, a walk, six high ones, and above them a walk of columns with a pointed arch and its bell. Below lies a round floor, then the stage with a panelled front and a broken back wall. The ground here is lowest in the west and rises only four blocks to the east, so the rows stand in a grass bank of their own; nothing of the land was moved. Pale stone (calcite, diorite, andesite, a little quartz), moss, vines, flowers, an old oak where the south-eastern rows have slumped.
+- **Northern wing:** a tower of three floors, the top one open, under what is left of a slate roof. **Southern wing:** a ruin without a roof, a birch in it.
+- **Below the stage:** a vaulted room for costumes and music, a cellar beside it, a stair down from each wing.
+- **Ways in:** a vaulted passage under the high rows from the road (east), a lane on the north side, one on the south side, and round the back wall.
+- **The stage:** seven stands in a row for singers. The middle one is new, pale wood, its candles never lit; the others are worn, one has lost its board. Nothing is written there.
+
+**For `e10`:** an empty lectern on the stage's northern end, 24 west, 2 up, 9 north of the middle (world -152, 104, 733), the reader stands north of it. For `places.json`: `"spot": "choir-steps -24 104 -9 north"`. It is 17 blocks from the captain, who sees 5 far: nobody has to fight to read it.
+
+**The captain, the Choirmaster** (`choirmaster`, the pack's `graveyard:acolyte`, a vindicator where that mod is missing; 12,000 health, 150 attack, back after 72,000 ticks). He stands on a stone in the middle of the floor and hums. The first blow, however hard, only wakes him.
+- **Four voices** (hooded figures that glow through walls) stand on the tower's top, on the highest row in the north-east, on the slumped rows in the south and in the cellar: 13 and 10 and 4 up, 8 down. Each sings one of four parts, notes over its head. While one sings, a blow on him does nothing: a chime, a thread of light from each voice that still sings, and a line with their number.
+- **Three blows from within ten blocks silence a voice,** whatever they are dealt with; faster than 0.4 s apart they count as one. Its part drops out of the music and its spell is gone.
+- **The forty seconds count from the voice silenced last.** So a hunter alone has forty for each part of the round. When they are over, every silent voice sings again.
+- **His spells,** each shown on the ground before it strikes: a high note falls on a hunter (tower), a ring runs out over the floor, jump (north-east), a straight line, step aside (south), a low note that drags at the feet (cellar). They hurt 0.7, 0.5, 0.8 and 0.15 of his attack; armour counts, parrying does not. With all four silent he has none, leaves his stone and fights with his blade.
+- **Nothing of it is a block and nothing is saved:** after a win, a defeat, everybody leaving or a restart there is nothing to put right.
+- **The music** is written for this place: six lines of eight beats and one of silence, half a second to a beat, played with the game's flute, chime, harp and didgeridoo notes from where each voice stands. It follows the game's slider for jukeboxes and note blocks.
+
+**Told to the player** (`assets/waste_choir_steps/lang`), above the hotbar:
+
+| When | Line |
+|---|---|
+| the fight begins | Nothing hurts him while his four voices sing. Go to each and strike it. |
+| a blow on him in vain | Nothing hurts him yet. Voices still singing: 3. |
+| a voice struck from too far | Too far away. Go up to the voice and strike it. |
+| a voice falls silent | One voice is silent for 40 seconds. Still singing: 3. |
+| the last one | All four are silent. For 40 seconds you can hurt him. |
+| ten seconds left | The voices sing again in 10 seconds. |
+| they sing again | The voices sing again. |
+
+**Guards** (ids 19, 20, 21): the plan names none, these are chosen from section 9's southern creatures. Four on the high rows (three wraiths, an acolyte), three by the southern wing and three below the stage (two acolytes and a wraith each). **Restless spirits do not work here:** by day, in dry weather, their own mod takes them away as soon as they stand under open sky. The road fights that use them (SPIRIT in ValeRules) should be looked at for the same.
+
+**Chests:** five: a vault below the stage, a ruin chest on the tower's second floor and one in the southern wing, two small ones in the cellar and in a cupboard of the passage.
+
+**Trails and board.** The board (post by the road near -28, 780) was planned and names the Choir Steps now, not the Weavers' Hall. **Trails were not planned;** two lead there: from that post to the passage, and a few steps from the old side trail in the north to the northern lane (`ValleyPaths.LEADS`).
+
+**Choices made here, to change as you like**
+- The seats look west because the ground is lowest there; the slumped corner with the oak; the tower.
+- Who the captain and the voices are, three blows, ten blocks, five blocks of sight, forty seconds counted from the last voice.
+- Candles burn at the stage's edge, by the middle stair and at three voices' stones, so that the place can be read at night.
+
+**Changed in what others use too**
+- `ValleyPaths.LEADS`: the two trails. `Proof`: the place as a site for comparing seeds. `check-all.sh`: `choir` (`ChoirWalk`). `build.gradle`: `runAshServer -Pchoir` (`ChoirCheck`), again with `-Pkeep` after a restart; the ordinary ash check stays out of the way then. `Shots`: five scripted views of the fight (`tools/choir-fight-views.txt`).
+- The captain's frame, `ValeCaptains` and what the Westgate and the barrow use are untouched.
+
+**Checked on commit f335bd14** (later commits change documents only; the rows marked * ran on 531c7d5a, which differs from it in one number of the captain's walk and in no block)
+
+| Check | Result |
+|---|---|
+| `check-all.sh places land ring roads westgate barrow choir` * | 30,621 blocks, nothing loose, afloat or out of reach; land, ring and roads well; every row, both wings, the room below, the voices and the lectern on foot, each way in alone, and out again from all 9,080 places to stand |
+| A hunter's round (`ChoirWalk`) * | no way between two voices is longer than 105 blocks, 24 s at a walk |
+| `block-check.sh compare` against 5a41c91a * | locked columns 0 different, castle columns 0 different; 6,111 valley columns changed |
+| `runProofServer`, seeds 1 and 2, site `choir-steps` | the same checksum, 00d910943e391f5a |
+| `runAshServer -Pchoir`, then `-Pkeep`, with vanilla stand-ins | all passed, both |
+| the same two with the pack's Graveyard and Born in Chaos in the game | all passed, both |
+| `runSelftestServer -Pgates=none`, new world | 1,070 passed, 0 failed |
+| `runSelftestClient` | 424 passed, 0 failed |
+| Pictures in the game, day and night, five of them of the fight with the pack's creatures | 31, looked at; vanilla look, no shaders |
+
+**Not checked:** a person playing the fight or hearing the music (only that each part is played and falls silent is checked), the lines above the hotbar in a picture, the whole pack at once, Lootr, shader packs, frame rate. The solo win in the check is a simulated hunter who needs the walking times above and strikes for 300 every 0.6 s: 186 s, two rounds. The weakest to look at: from the road, 100 blocks off, trees leave only the arch to be seen; at night the rows are dark.
+
 ## 10. What the plan leaves out
 No new carved Lords, no new blocks, no new gear, no change to the camps, the Citadel, the land's shape, the mountains or the ending, no quest pages (story session).
 
