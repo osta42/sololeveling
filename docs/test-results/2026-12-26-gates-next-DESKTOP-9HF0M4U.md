@@ -188,3 +188,17 @@ The title of fddc9618 says "checked with 1,000 chests a rank". That is wrong: th
 **Hunt and red of the 25 older gates (fb010e3f):** so far all won but three hunts, a4, a7 and s3.
 - a4 and a7: **the test is at fault, not the gates.** Between two visits the Lord is 24 or 26 blocks up, not to be hurt, and comes back only beside a hunter who stands on ground. The test hunter jumped up after him and hung there. It now waits on the ground (bdade3c3); both are being fought again.
 - s3: the Lord stands in the wall and no blow counts for the rest of the time. Being looked into.
+
+# 01:40: 2.79.2, the fuller chests: passed in the light game
+- **Self-test 1,085 passed, 0 failed** (bdade3c3), with 1,000 chests for each rank, red and not. It found no missing item, no empty chest, and no limit broken.
+- **Open chests looked at:** e1 8 stacks, b1 14, s1 18 (with a scroll). Everything has its picture, nothing is crowded.
+- Client self-test once more on fb010e3f: 426 passed, 0 failed.
+- **Not done yet:** the chests in the whole pack, with the other mods' items. That comes with the pack run below; wait for it before installing.
+
+# Hunt and red of the 25 older gates: all red gates won, all hunts won but a7
+- **s3 Hunt had a real fault, in the installed version too.** In the first part of the hunt the Lord came out only for hunters on one of the four terraces. Whoever waited on the last stair, before the shut Weir, where the lamp leads them, would have waited for ever; walking back up helped. He now comes out on the last terrace after ten seconds (f050f38d). WON after it, purge too; self-test of s3, a4, a7 1,084 passed, 0 failed.
+- **a4 Hunt: WON** with the mended test (the test hunter had hung in the air, see above).
+- **a7 Hunt: not won yet.** With the mended test the Lord came back once, then not again: he looked for room exactly 7 blocks from the hunter and found none. He and the Lord of a4 now look nearer and farther after ten seconds (d6c4399b). In play it only happens to a hunter who stands still in a narrow place. Being fought again.
+All of this is in 2.79.2, none of it in the installed 2.79.1.
+
+**Why the holds were easy in the pack:** the test sets its hunter to level 160 for every gate, whatever its rank. `<id>-plain` is new: a hold with a hunter of just the gate's rank and level, a sword and armour crafted the pack's way from a common material of that rank (graded two below it), real swings, time to run between creatures, no skills, no job. It is being measured with both rules.
