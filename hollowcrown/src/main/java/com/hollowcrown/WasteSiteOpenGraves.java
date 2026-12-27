@@ -353,6 +353,8 @@ final class WasteSiteOpenGraves extends WasteSite {
       k.chest(6, b + 1, 18, Direction.WEST, "ruin");
       k.set(5, b + 1, 16, Blocks.LECTERN.defaultBlockState().setValue(LecternBlock.FACING, Direction.SOUTH));
       k.set(3, b + 1, 19, Blocks.CANDLE.defaultBlockState().setValue(CandleBlock.CANDLES, 2).setValue(CandleBlock.LIT, true));
+      // bright enough to find the desk under a shader too
+      k.set(5, b + 3, 17, Blocks.LANTERN.defaultBlockState().setValue(net.minecraft.world.level.block.LanternBlock.HANGING, true));
    }
 
    /** One of the three that fit him: three by five, a kerb, a headboard nobody has written on. */
