@@ -526,7 +526,7 @@ final class WasteHostiles {
       Waste.Site s = c.at();
       int r = s.reach();
       if (!level.hasChunksAt(s.x() - r, s.z() - r, s.x() + r, s.z() + r)) {
-         return List.of();
+         return Places.of(c.site) != null ? named(c) : List.of(); // a large place is seldom loaded whole; its own file names the spots
       }
       List<BlockPos> chests = new ArrayList<>(), found = new ArrayList<>();
       for (BlockPos p : named(c)) {
