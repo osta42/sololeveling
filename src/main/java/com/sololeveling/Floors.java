@@ -1127,6 +1127,9 @@ public final class Floors {
          boolean first = !claimed(data, floor);
          long xp = reward(data.level, floor, first);
          claim(data, floor);
+         if (floor >= FLOORS) {
+            LoreEnd.won(player, instance.hunters.size());
+         }
          trials(data, floor, instance.came, instance.fell, level.getGameTime() - instance.began);
          Sys.addXp(player, xp);
          boolean chest = chest(instance, level, player, index++, first) != null;

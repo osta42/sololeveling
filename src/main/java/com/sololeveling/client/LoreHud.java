@@ -61,7 +61,9 @@ final class LoreHud {
 
    static void onLetter(Net.LoreLetter letter) {
       LETTERS.put(letter.question() + (letter.answer() ? 100 : 0), letter.text());
-      sound(letter.answer() ? 0.8F : 1.0F);
+      if (letter.question() > 0) {
+         sound(letter.answer() ? 0.8F : 1.0F);
+      }
    }
 
    private static void sound(float pitch) {

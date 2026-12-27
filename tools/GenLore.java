@@ -174,7 +174,11 @@ public class GenLore {
       if (asked.size() != QUESTIONS || nudges.size() != QUESTIONS) {
          fault(asked.size() + " questions and " + nudges.size() + " nudges, not " + QUESTIONS);
       }
-      StringBuilder questions = new StringBuilder("{\n  \"questions\": [\n");
+      Matcher stone = Pattern.compile("`lo_seventh`: task `king_named`.*porter's line \\*(.+?)\\*").matcher(Files.readString(BOOK, StandardCharsets.UTF_8));
+      if (!stone.find()) {
+         fault("no porter's line for the king's stone");
+      }
+      StringBuilder questions = new StringBuilder("{\n  \"stone\": " + q(FAULTS.isEmpty() ? stone.group(1) : "") + ",\n  \"questions\": [\n");
       for (String[] row : asked) {
          int n = Integer.parseInt(row[0].replaceAll("\\D", ""));
          Matcher m = Pattern.compile("\\*\\*(.+?)\\*\\* · (.+?) \"(.+)\"").matcher(row[1]);

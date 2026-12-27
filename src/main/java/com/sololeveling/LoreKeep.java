@@ -89,6 +89,7 @@ public final class LoreKeep {
    static final class Kept extends SavedData {
       private static final SavedData.Factory<Kept> TYPE = new SavedData.Factory<>(Kept::new, (tag, registries) -> {
          Kept kept = new Kept();
+         kept.flowers = tag.getInt("flowers");
          CompoundTag at = tag.getCompound("at");
          at.getAllKeys().forEach(id -> kept.at.put(id, BlockPos.of(at.getLong(id))));
          tag.getCompound("carried").getAllKeys().forEach(kept.carried::add);
@@ -97,6 +98,8 @@ public final class LoreKeep {
       });
       final Map<String, BlockPos> at = new HashMap<>();
       final Set<String> carried = new HashSet<>(), gone = new HashSet<>();
+      /** How many have come up before the king's stone (LoreEnd). */
+      int flowers;
 
       static Kept of(ServerLevel level) {
          return level.getServer().overworld().getDataStorage().computeIfAbsent(TYPE, "solo_leveling_lore");
@@ -111,6 +114,7 @@ public final class LoreKeep {
          tag.put("at", at);
          tag.put("carried", carried);
          tag.put("gone", gone);
+         tag.putInt("flowers", this.flowers);
          return tag;
       }
    }
@@ -133,7 +137,7 @@ public final class LoreKeep {
       return !none;
    }
 
-   private static int[] middle(String place) {
+   static int[] middle(String place) {
       try {
          return (int[])Class.forName("com.hollowcrown.CitadelState").getMethod("place", String.class).invoke(null, place);
       } catch (ReflectiveOperationException | LinkageError e) {
@@ -175,7 +179,7 @@ public final class LoreKeep {
       int put = 0;
       for (Spot spot : SPOTS) {
          String id = spot.piece.id();
-         if (spot.pos.distSqr(here) > NEAR * NEAR || kept.gone.contains(id) || kept.carried.contains(id) || !level.isLoaded(spot.pos) || !level.areEntitiesLoaded(ChunkPos.asLong(spot.pos))) {
+         if (spot.pos.distSqr(here) > NEAR * NEAR || kept.gone.contains(id) || kept.carried.contains(id) || !level.isLoaded(spot.pos) || waits(level, spot) || !level.areEntitiesLoaded(ChunkPos.asLong(spot.pos))) {
             continue;
          }
          BlockPos was = kept.at.get(id);
@@ -194,6 +198,11 @@ public final class LoreKeep {
          kept.setDirty();
       }
       return put;
+   }
+
+   /** The last letter waits for the king's rest and for the lectern that stands there only then: it neither brings one nor goes elsewhere. */
+   private static boolean waits(ServerLevel level, Spot spot) {
+      return spot.piece.id().equals("z2") && !(Floors.cleared(level.getServer()) >= Floors.FLOORS && level.getBlockState(spot.pos).is(Blocks.LECTERN));
    }
 
    private static boolean thing(Spot spot) {

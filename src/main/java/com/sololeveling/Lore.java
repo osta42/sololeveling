@@ -85,6 +85,8 @@ public final class Lore {
    public static final Map<String, Piece> PIECES = parse(json("pieces.json"));
    private static final Map<Integer, Piece> BY_NUMBER = new HashMap<>();
    public static final List<Question> QUESTIONS = questions(json("questions.json"), PIECES);
+   /** What the porter adds under the king's stone, for its finder only: letter 0. */
+   static final String STONE = text(json("questions.json"), "stone");
 
    static {
       PIECES.values().forEach(p -> BY_NUMBER.put(p.number(), p));
@@ -176,17 +178,22 @@ public final class Lore {
       return bit(data, READ, piece.number());
    }
 
+   /** Counts among all: the one page that answers a riddle is asked of nobody and told of nowhere (the king's stone, LoreEnd). */
+   private static boolean asked(Piece piece, char set) {
+      return piece.built() && (set == 0 ? !piece.id().equals("z3") : piece.set() == set);
+   }
+
    /** How many pieces of a set (0: of all) this build has. */
    public static int count(char set) {
-      return (int)PIECES.values().stream().filter(p -> p.built() && (set == 0 || p.set() == set)).count();
+      return (int)PIECES.values().stream().filter(p -> asked(p, set)).count();
    }
 
    public static int have(PlayerData data, char set) {
-      return (int)PIECES.values().stream().filter(p -> p.built() && (set == 0 || p.set() == set) && has(data, p)).count();
+      return (int)PIECES.values().stream().filter(p -> asked(p, set) && has(data, p)).count();
    }
 
    public static int reads(PlayerData data, char set) {
-      return (int)PIECES.values().stream().filter(p -> p.built() && (set == 0 || p.set() == set) && read(data, p)).count();
+      return (int)PIECES.values().stream().filter(p -> asked(p, set) && read(data, p)).count();
    }
 
    /** Every piece of the set that this build has is read (0: of all sets). Never true for a set with nothing in it. */
@@ -237,6 +244,9 @@ public final class Lore {
       give(player, piece);
       if (bit(Sys.data(player), READ, piece.number(), true)) {
          sync(player);
+      }
+      if (piece.id().equals("z3")) {
+         send.accept(player, new Net.LoreLetter(0, true, STONE));
       }
       send.accept(player, new Net.LorePage(piece.number()));
    }

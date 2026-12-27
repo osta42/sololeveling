@@ -81,6 +81,18 @@
 			y: 3.5d
 		}
 		{
+			icon: { count: 1, id: "minecraft:polished_deepslate" }
+			id: "1E5B100B23986431"
+			rewards: [
+				{ id: "30AB73E4A594A366", type: "command", command: "/system reward @p 20", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
+			tasks: [
+				{ id: "1D3E4355AE71D84C", type: "advancement", advancement: "solo_leveling:milestone/place_headstone_quarry", criterion: "", icon: { count: 1, id: "minecraft:polished_deepslate" } }
+			]
+			x: 5.25d
+			y: -1.75d
+		}
+		{
 			icon: { count: 1, id: "minecraft:prismarine_bricks" }
 			id: "6D2CB26BECC1D6CA"
 			rewards: [

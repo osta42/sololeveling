@@ -128,6 +128,55 @@ final class HouseCheck {
       this.check("where the ground lies three higher, it lies three higher", at.above(3).equals(kept.at.get(hill.piece().id())) && LoreKeep.lies(level, at.above(3), hill));
    }
 
+   private static net.minecraft.world.item.ItemStack named(String name) {
+      var stack = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.COBBLESTONE);
+      stack.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME, net.minecraft.network.chat.Component.literal(name));
+      return stack;
+   }
+
+   /** The great stone in the quarry: who names it, who does not, and what the others see of it. The word is found by its hash. */
+   private void stone(ServerLevel level, net.minecraft.server.level.ServerPlayer a, net.minecraft.server.level.ServerPlayer b, List<Object> sent) throws java.io.IOException {
+      int[] mid = LoreKeep.middle(LoreEnd.SITE);
+      String words;
+      try (var in = Lore.class.getResourceAsStream("/assets/solo_leveling_lore/lang/en_us.json")) {
+         words = new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+      }
+      String word = java.util.Arrays.stream(words.split("\\P{L}+")).filter(LoreEnd::right).findFirst().orElseThrow();
+      java.util.function.Supplier<Long> flowers = () -> BlockPos.betweenClosedStream(new BlockPos(mid[0] + 18, 57, mid[1] - 5), new BlockPos(mid[0] + 22, 61, mid[1] + 5)).filter(p -> level.getBlockState(p).is(Blocks.LILY_OF_THE_VALLEY)).count();
+      BlockPos low = new BlockPos(mid[0] + 23, 62, mid[1] + 1), side = new BlockPos(mid[0] + 24, 65, mid[1] - 3), top = new BlockPos(mid[0] + 23, 73, mid[1]), sign = new BlockPos(mid[0] + 22, 61, mid[1]), off = new BlockPos(mid[0] + 23, 61, mid[1] + 5);
+      this.check("the great stone stands, all of it takes a name, and nothing beside it", LoreEnd.stone(level, low) && LoreEnd.stone(level, side) && LoreEnd.stone(level, top) && !LoreEnd.stone(level, off) && flowers.get() == 0);
+      var before = level.getBlockState(low);
+      var hand = InteractionHand.MAIN_HAND;
+      Lore.Piece page = Lore.PIECES.get("z3");
+      sent.clear();
+      a.setItemInHand(hand, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.COBBLESTONE));
+      boolean plain = !click(a, low).isCanceled() && sent.isEmpty();
+      a.setItemInHand(hand, named("Nobody"));
+      boolean wrong = click(a, low).isCanceled() && sent.isEmpty() && flowers.get() == 0 && !Lore.has(Sys.data(a), page);
+      click(a, sign);
+      boolean read = sent.size() == 1 && sent.getFirst() instanceof Net.LorePage p && p.piece() == Lore.number("v22");
+      this.check("a thing without a name does nothing, a wrong name nothing to be seen, and the sign is read with it in hand", plain && wrong && read);
+      sent.clear();
+      a.setItemInHand(hand, named(" " + word.toUpperCase(java.util.Locale.ROOT) + "! "));
+      boolean done = click(a, side).isCanceled() && Lore.read(Sys.data(a), page) && reached(a, "king_named") && a.getMainHandItem().getCount() == 1;
+      this.check("the right name: this hunter's page, the thing is not used up", done);
+      this.check("the other hunter has nothing of it, the stone and its sign are as they were, and one flower stands there", !Lore.has(Sys.data(b), page) && !reached(b, "king_named") && level.getBlockState(low).equals(before)
+         && LoreKeep.at(level, sign) == Lore.PIECES.get("v22") && flowers.get() == 1);
+      click(a, low);
+      this.check("a second time by the same hunter brings no second flower", flowers.get() == 1);
+      b.setItemInHand(hand, named(word));
+      this.check("the other can still do it, on the sign too, and there are two", click(b, sign).isCanceled() && reached(b, "king_named") && flowers.get() == 2);
+      for (int i = 0; i < 13; i++) {
+         Lore.forget(b, page);
+         click(b, low);
+      }
+      var kept = LoreKeep.Kept.of(level);
+      var again = kept.save(new net.minecraft.nbt.CompoundTag(), level.registryAccess());
+      this.check("never more than twelve, all on earth, and the world remembers it", flowers.get() == 12 && kept.flowers == 12 && again.getInt("flowers") == 12);
+      a.getInventory().clearContent();
+      b.getInventory().clearContent();
+   }
+
    private static boolean reached(net.minecraft.server.level.ServerPlayer player, String id) {
       return Milestones.ALL.stream().filter(m -> m.id().equals(id)).findFirst().orElseThrow().reached().test(player);
    }
@@ -287,7 +336,7 @@ final class HouseCheck {
       a.setPos(was);
    }
 
-   private void run(ServerLevel level) throws ReflectiveOperationException {
+   private void run(ServerLevel level) throws ReflectiveOperationException, java.io.IOException {
       var sendWas = Lore.send;
       List<Object> sent = new ArrayList<>();
       Lore.send = (to, what) -> sent.add(what);
@@ -387,6 +436,7 @@ final class HouseCheck {
          this.lands(level, b);
          this.lord(a, b, late);
          this.fourth(a, b, sent);
+         this.stone(level, a, b, sent);
 
          long start = System.nanoTime();
          for (int i = 0; i < 200; i++) {

@@ -61,6 +61,7 @@ final class SelfTestLore {
          this.leaves();
          this.two();
          this.letters();
+         this.last();
       } finally {
          Lore.send = sendWas;
          Party.lookup = lookupWas;
@@ -213,6 +214,66 @@ final class SelfTestLore {
       Lore.again(b, Lore.number("f14"));
       this.check.accept("the Records open what is in them and nothing else", this.got(b, Net.LorePage.class) == 1);
       Party.reset();
+   }
+
+   private long pages(ServerPlayer of) {
+      return of.getInventory().items.stream().filter(s -> Lore.of(s) == Lore.PIECES.get("z1")).count();
+   }
+
+   /** The last pages, each hunter's own. The word itself is not written here either: it is found by its hash among the ordinary words. */
+   private void last() throws java.io.IOException {
+      FakePlayer a = SelfTest.hunter(this.level, "LoreElm", this.player, this.all), b = SelfTest.hunter(this.level, "LoreFir", this.player, this.all), old = SelfTest.hunter(this.level, "LoreOak", this.player, this.all);
+      JsonObject words = JsonParser.parseString(resource("/assets/solo_leveling_lore/lang/en_us.json")).getAsJsonObject();
+      Lore.Piece z1 = Lore.PIECES.get("z1"), z2 = Lore.PIECES.get("z2"), z3 = Lore.PIECES.get("z3");
+      String one = words.get(z1.key() + ".text").getAsString(), two = words.get(z2.key() + ".text").getAsString(), three = words.get(z3.key() + ".text").getAsString();
+      boolean never = !LoreEnd.due(a);
+      for (ServerPlayer p : List.of(a, b, old)) {
+         Sys.data(p).time("descent.mine", 1L << Floors.FLOORS - 1);
+      }
+      LoreEnd.won(a, 2);
+      LoreEnd.won(b, 2);
+      boolean early = LoreEnd.due(a) || LoreEnd.due(b) || Lore.has(Sys.data(a), z1);
+      Sys.data(a).time("lore.end.due", this.level.getGameTime());
+      this.check.accept("the page after the last floor comes a minute later, not before and not without the floor", never && !early && LoreEnd.due(a) && Lore.has(Sys.data(a), z1) && this.pages(a) == 1);
+      this.check.accept("once, also after a second win, and the other hunter's has its own time", !LoreEnd.due(a) && this.again(a) && this.pages(a) == 1 && this.pages(b) == 0 && !Lore.has(Sys.data(b), z1));
+      this.check.accept("whoever won it before there was a page gets it now, once", LoreEnd.due(old) && !LoreEnd.due(old) && this.pages(old) == 1);
+      String mine = LoreEnd.words(z1, one, Sys.data(a), "A", null), his = LoreEnd.words(z1, one, Sys.data(old), "A", null);
+      this.check.accept("it counts who was there, in words", mine.contains("\nVisitors: two.\n") && his.contains("\nVisitors: one.\n") && !mine.contains("*") && !his.contains("*"));
+      String letter = LoreEnd.words(z2, two, Sys.data(a), "A", null);
+      this.check.accept("the letter has one half, without its heading", !letter.contains("**") && !letter.contains("---") && !letter.isBlank() && two.endsWith(letter) && letter.length() < two.length() * 2 / 3);
+
+      String word = java.util.Arrays.stream(words.get("lore.solo_leveling.h24.text").getAsString().split("\\P{L}+")).filter(LoreEnd::right).findFirst().orElse("");
+      boolean told = false;
+      for (String file : new String[]{"/assets/solo_leveling_lore/lang/en_us.json", "/assets/solo_leveling/lang/en_us.json", "/data/solo_leveling/lore/questions.json"}) {
+         told |= java.util.Arrays.stream(resource(file).split("\\P{L}+")).anyMatch(w -> !w.isEmpty() && Character.isUpperCase(w.charAt(0)) && LoreEnd.right(w));
+      }
+      this.check.accept("no text gives the name away", !word.isEmpty() && !told);
+      this.check.accept("letters only, no case: three spellings are right", LoreEnd.right(word) && LoreEnd.right("  " + word.toUpperCase(java.util.Locale.ROOT) + " ") && LoreEnd.right("\"" + word.charAt(0) + "." + word.substring(1) + "!\""));
+      this.check.accept("another word, more letters and no letters are wrong", !LoreEnd.right("") && !LoreEnd.right("?!") && !LoreEnd.right(word + "s") && !LoreEnd.right("King " + word) && !LoreEnd.right("king"));
+      this.sent.clear();
+      int before = Lore.have(Sys.data(b), (char)0), all = Lore.count((char)0);
+      boolean wrong = !LoreEnd.call(b, "nobody") && this.sent.isEmpty() && !Lore.has(Sys.data(b), z3);
+      boolean right = LoreEnd.call(b, " " + word + ".");
+      this.check.accept("a wrong name opens nothing, the right one the page, for that hunter alone", wrong && right && Lore.read(Sys.data(b), z3) && !Lore.has(Sys.data(a), z3) && this.got(b, Net.LorePage.class) == 1
+         && this.sent.stream().allMatch(s -> s.to == b));
+      this.check.accept("the porter's line comes with it, before it, and stands in no language file", this.sent.stream().filter(s -> s.what instanceof Net.LoreLetter l && l.question() == 0 && l.answer() && l.text().equals(Lore.STONE)).count() == 1
+         && this.sent.getLast().what instanceof Net.LorePage && Lore.STONE.length() > 20 && !resource("/assets/solo_leveling_lore/lang/en_us.json").contains(Lore.STONE));
+      String page = LoreEnd.words(z3, three, Sys.data(b), "Li$a\\1", Lore.STONE);
+      this.check.accept("the page has the name as a stone has it, and the finder's", page.contains("\n" + word.toUpperCase(java.util.Locale.ROOT) + "\n") && page.contains("Li$a\\1") && !page.contains("(") && page.endsWith("*" + Lore.STONE + "*"));
+      this.check.accept("the Records count neither it nor the lack of it", Lore.have(Sys.data(b), (char)0) == before && Lore.count((char)0) == all && Lore.PIECES.values().stream().filter(Lore.Piece::built).count() == all + 1);
+      this.sent.clear();
+      Lore.again(b, z3.number());
+      Lore.again(a, z3.number());
+      this.check.accept("it can be read again, by its finder only", this.got(b, Net.LorePage.class) == 1 && this.got(b, Net.LoreLetter.class) == 1 && this.sent.stream().allMatch(s -> s.to == b));
+      this.check.accept("every other piece says to everybody what is written", LoreEnd.words(Lore.PIECES.get("f12"), "(the name) *a*", Sys.data(b), "B", "x").equals("(the name) *a*"));
+      for (ServerPlayer p : List.of(a, b, old)) {
+         p.getInventory().clearContent();
+      }
+   }
+
+   private boolean again(ServerPlayer player) {
+      LoreEnd.won(player, 3);
+      return !LoreEnd.due(player);
    }
 
    private void letters() {

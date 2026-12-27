@@ -3,6 +3,7 @@ package com.sololeveling.client;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.sololeveling.Actions;
 import com.sololeveling.Lore;
+import com.sololeveling.LoreEnd;
 import com.sololeveling.Net;
 import com.sololeveling.SoloLeveling;
 import java.util.ArrayList;
@@ -57,7 +58,10 @@ public final class LoreScreen extends Screen {
    }
 
    private String words(int part) {
-      return this.stand != null ? this.stand[part] : LoreText.words(this.piece.key() + (part == 0 ? ".title" : part == 1 ? ".by" : ".text"));
+      String words = this.stand != null ? this.stand[part] : LoreText.words(this.piece.key() + (part == 0 ? ".title" : part == 1 ? ".by" : ".text"));
+      var hunter = net.minecraft.client.Minecraft.getInstance().player;
+      // the last pages say something else to each hunter
+      return this.stand != null || part != 2 || hunter == null ? words : LoreEnd.words(this.piece, words, com.sololeveling.Sys.data(hunter), hunter.getGameProfile().getName(), LoreHud.LETTERS.get(100));
    }
 
    private boolean sign() {
