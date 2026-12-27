@@ -160,6 +160,11 @@ final class WasteRoadside {
             return new int[] {c.x(), c.z()};
          }
       }
+      for (Places.Row p : Places.PLAN) {
+         if (p.name().equals(place)) {
+            return new int[] {p.x(), p.z()};
+         }
+      }
       Waste.Site s = Waste.site(place);
       return new int[] {s.x(), s.z()};
    }

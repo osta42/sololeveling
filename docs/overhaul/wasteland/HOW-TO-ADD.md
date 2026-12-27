@@ -37,10 +37,11 @@ Methods of `WasteSite`:
 - **Marking places for a hunter:** `Pointing.nearest(player, this.area, 3)` (the nearest not yet seen), `Pointing.all(player, this.area)`, `Pointing.quarter(player, this)` (a beacon's; `lampOf` calls it by itself). Each writes one line for each place in chat, with a click for the map.
 - **`companies()`** and `k.guard(company, x, y, z)`: who guards it and where they stand; `guarded(level)`: whether they are about now (night only, for example). Who there is: the constants in `WasteHostiles`, or `WasteHostiles.who(id, standIn)`.
 - `used(level, player, at, state)`: a right click on a block within the reach. Return true if you answered it.
-- `seen(level)`: once a second while a hunter is within 340 blocks, for signs seen from far.
+- `seen(level)`: once a second while a hunter is within 340 blocks.
+- `sign(brush)`: what shows a Lord's ground from far off while the Lord waits. The seven grounds have theirs in `FarSigns` already, others get one column of smoke; draw your own if the ground asks for it.
 - `lord()`: see 2. `ready(level)`: a condition for the Lord to stand there.
 
-**The Mourners' Ring** (`MournersRing`, its line in `RingLine`/`RingPath`) passes every planned place of the ash 10 to 45 blocks from its edge. As soon as your class is there, a signpost stands at the road, the next places' signposts name you, and a trodden trail runs to your edge. The short name on the boards is `sign.hollow_crown.<name>` (there for all 21). The trail comes from the nearest point of the road: a way in on that side is found first. `RingLine.way(x, z)`: blocks to the road.
+**The Mourners' Ring** (`MournersRing`, its line in `RingLine`/`RingPath`) passes every planned place of the ash 10 to 45 blocks from its edge. As soon as your class is there, a signpost stands at the road, the next places' signposts name you, and a trodden trail runs to your edge; if one of the four roads runs within 460 blocks, a signpost there names you too. The short name on the boards is `sign.hollow_crown.<name>` (there for all 21). The trail comes from the nearest point of the road: a way in on that side is found first. `RingLine.way(x, z)`: blocks to the road.
 
 Rules: build **inside the circle** of the reach, at most 120,000 blocks, no reading of the world in `build` or `ground`, and nothing that another place's code must know.
 

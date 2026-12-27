@@ -21,7 +21,7 @@ final class RingSide {
       List<Integer> gate = new ArrayList<>();
       List<String> name = new ArrayList<>();
       for (Places.Row p : Places.PLAN) {
-         if (p.area() == Places.Area.ASH && Places.of(p.name()) != null) {
+         if (p.area() == Places.Area.ASH && stands(p)) {
             int best = 0;
             double least = 1e9;
             for (int i = 0; i < n; i++) {
@@ -58,6 +58,31 @@ final class RingSide {
             post(all, held, i - 16, 'B', 2, List.of()); // the Mourners' Way: the marshal's bench
          }
       }
+      // on the four roads, for every new place not far from one and not already named where the Ring crosses
+      for (int g = 0; g < gate.size(); g++) {
+         Places.Row p = Places.row(name.get(g));
+         double least = 460;
+         int[] on = null;
+         for (int route = 0; route < 4; route++) {
+            for (int r = Region.RANGE_OUTER + 150; r < Region.FOG_WALL - 150; r += 4) {
+               int[] at = Waste.beside(route, r, 0);
+               double d = Math.hypot(at[0] - p.x(), at[1] - p.z());
+               if (d < least) {
+                  least = d;
+                  on = new int[] {route, r};
+               }
+            }
+         }
+         for (int k = 0; on != null && k < 60; k++) {
+            int r = on[1] + (k % 2 == 0 ? 3 : -3) * (k / 2 + 1);
+            int[] at = Waste.beside(on[0], r, k % 4 < 2 ? 5 : -5);
+            if (!Camps.near(at[0], at[1], 14) && !Waste.near(at[0], at[1], 6) && RingLine.way(at[0], at[1]) > 14 && Camps.SIGNS.stream().allMatch(s -> Math.hypot(s.x() - at[0], s.z() - at[1]) > 11)
+                  && all.stream().allMatch(s -> Math.hypot(s.x() - at[0], s.z() - at[1]) > 11)) {
+               all.add(new Camps.Sign(at[0], at[1], on[0], 'S', 0, List.of(p.name(), "citadel")));
+               break;
+            }
+         }
+      }
       double go = 20;
       for (int k = 0; go < n - 20; k++) {
          int i = (int) go;
@@ -72,6 +97,11 @@ final class RingSide {
    }
 
    private RingSide() {
+   }
+
+   /** Only built places are named. The check without the game also looks at the road as it will be with all of them. */
+   static boolean stands(Places.Row p) {
+      return Places.of(p.name()) != null || Boolean.getBoolean("hollowcrown.ringall");
    }
 
    private static double unit(int k, int salt) {

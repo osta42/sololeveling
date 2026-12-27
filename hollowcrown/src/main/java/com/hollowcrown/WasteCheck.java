@@ -405,6 +405,18 @@ public final class WasteCheck {
       if (t == 0) {
          Explored.listen((p, what) -> HEARD.add(what));
          check(!Explored.seen(hunter, site.name) && !Explored.at(hunter, site.name), "a place nobody has been to is not seen");
+         for (String n : List.of("rays-shoal", "cairn-saddle", "dry-quay", "unlit-pyre", "pale-kneel", "open-graves", "vigil-field", site.name)) {
+            Places.Row row = Places.row(n);
+            WasteSite far = new WasteSite(n) {
+               @Override
+               void build(WasteKit k) {
+               }
+            };
+            hunter.moveTo(row.x() + 200, 90, row.z());
+            for (int i = 0; i < 30; i++) { // whatever it draws, it can be drawn
+               far.sign(new FarSigns.Brush(level, hunter, far, i, i % 2 == 0, true));
+            }
+         }
          go(level, site.x + 30, site.z, 5);
       } else if (t == 60) {
          first = f.body;

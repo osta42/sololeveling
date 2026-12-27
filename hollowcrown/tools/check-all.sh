@@ -22,6 +22,7 @@ run() {
   case $1 in
     roads) go roads RoadCheck;;
     ring) go ring RingCheck;; # the Mourners' Ring, walked all the way round
+    ring-all) JAVA_TOOL_OPTIONS=-Dhollowcrown.ringall=true go ring-all RingCheck;; # the same with signs for every planned place
     guards) go guards StandCheck;;
     edge) go edge EdgeCampCheck;;
     ruins) go ruins RuinCheck pass-edge frost-edge ember-edge verdant-edge views="$out/ruin-views.txt";;

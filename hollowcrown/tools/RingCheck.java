@@ -96,7 +96,7 @@ public final class RingCheck {
             }
          }
          for (Camps.Sign s : RingSide.ALL) {
-            int i = RingLine.nearest(s.x(), s.z());
+            int i = s.route() < 0 ? RingLine.nearest(s.x(), s.z()) : 0;
             if (i >= from && i < from + ARC) {
                piece(s);
             }
@@ -109,11 +109,16 @@ public final class RingCheck {
       RingSide.ALL.forEach(s -> kinds.merge(s.kind(), 1, Integer::sum));
       System.out.println(RingSide.ALL.size() + " things beside it: " + kinds);
       for (Places.Row p : Places.PLAN) {
-         if (p.area() == Places.Area.ASH && Places.of(p.name()) != null) {
+         if (p.area() == Places.Area.ASH && RingSide.stands(p)) {
             rule(RingSide.ALL.stream().filter(s -> s.boards().contains(p.name())).count() >= 3, "signs name " + p.name());
          }
       }
-      rule(RingSide.ALL.stream().filter(s -> s.boards().contains("citadel")).count() == 4, "a signpost at each crossing");
+      rule(RingSide.ALL.stream().filter(s -> s.route() < 0 && s.boards().contains("citadel")).count() == 4, "a signpost at each crossing");
+      for (Camps.Sign s : RingSide.ALL) {
+         if (s.route() >= 0) {
+            piece(s);
+         }
+      }
       BlockPos m = WasteRoadside.marshal();
       rule(m != null && at(m.getX(), m.getY(), m.getZ()).is(Blocks.LECTERN) && Terrain.trail(m.getX(), m.getZ()) < 30, "the marshal's lectern stands at " + m);
       System.out.println(bad == 0 ? "ALL GOOD" : bad + " BAD");
