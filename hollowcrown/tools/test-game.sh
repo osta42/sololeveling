@@ -5,7 +5,8 @@
 #   bash hollowcrown/tools/test-game.sh :hollowcrown:runPackShotsClient -Pviews=... "-PpackDir=C:/Users/kitsc/custom mods/sololeveling/hollowcrown/run/pack"
 common="$(git rev-parse --path-format=absolute --git-common-dir)"
 here="$(cd "$(dirname "$0")" && pwd)"
-case "$*" in *Pack*) slots="a" ;; *) slots="b a" ;; esac
+# SLOTS="b c d e": more light games at once, only on the testing PC and only from folders of their own (tools/gates-lanes.sh)
+case "$*" in *Pack*) slots="a" ;; *) slots="${SLOTS:-b a}" ;; esac
 lock=""
 while [ -z "$lock" ]; do
   for s in $slots; do
