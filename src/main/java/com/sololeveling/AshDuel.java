@@ -29,7 +29,7 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
  * one in the best plain gear, and two together. Bare weapon swings only: no skills, no classes, no gear of the pack's other mods.
  * Only for tests: {@code bash hollowcrown/tools/test-game.sh runAshDuelServer -Plord=Crake@open-graves}.
  */
-final class AshDuel {
+public final class AshDuel {
    private static final org.slf4j.Logger LOG = com.mojang.logging.LogUtils.getLogger();
    private static final int LONGEST = 20 * 60 * 12;
 
@@ -158,6 +158,66 @@ final class AshDuel {
 
    private void place(Hunter one, double x, double z) {
       one.moveTo(x, this.floor(x, z), z);
+   }
+
+   // ---------------------------------------------------------------- pictures (client.AshShots)
+
+   private static volatile AshLord posing;
+   private static volatile String shown = "";
+   private static int posed;
+
+   public static boolean posed() {
+      return posing != null;
+   }
+
+   /** Phase and attack of this moment, for the picture's name. */
+   public static String shown() {
+      return shown;
+   }
+
+   /** One tick: the player stands before the Lord as a hunter nothing can hurt; from the middle picture on it is in its second phase, the last quarter is night. */
+   public static void pose(ServerPlayer player, String which, int picture, int all) {
+      if (player == null || !(player.level() instanceof ServerLevel level)) {
+         return;
+      }
+      BlockPos middle = Explored.where(which.split("@")[1]);
+      if (posed++ == 0) {
+         AshLordTest.limit(1000000.0);
+         level.getServer().setDifficulty(net.minecraft.world.Difficulty.NORMAL, true);
+         level.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DOMOBSPAWNING).set(false, level.getServer());
+         player.setGameMode(GameType.SURVIVAL);
+         player.setInvulnerable(true);
+      }
+      if (posing == null) {
+         if (posed % 40 == 1) {
+            player.teleportTo(level, middle.getX() - 16.5, level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, middle.getX() - 17, middle.getZ()), middle.getZ() + 0.5, -90.0F, 5.0F);
+         }
+         posing = level.getEntitiesOfClass(AshLord.class, new AABB(middle).inflate(60.0)).stream().findFirst().orElse(null);
+         return;
+      }
+      if (picture == all / 2 && posing.phase() == 1 && posing.act() != FloorMob.SLEEP) {
+         posing.invulnerableTime = 0;
+         posing.hurt(level.damageSources().playerAttack(player), 1.0E7F);
+      }
+      if (picture >= all * 3 / 4) {
+         level.setDayTime(18000L);
+      }
+      shown = posing.phase() + "-" + posing.act();
+      Vec3 to = posing.position().subtract(player.position());
+      double far = to.horizontalDistance();
+      float yaw = (float)Math.toDegrees(Math.atan2(to.z, to.x)) - 90.0F;
+      // small helpers would fill the picture; and a step back, so that all of the Lord is in it
+      for (FloorMob other : level.getEntitiesOfClass(FloorMob.class, player.getBoundingBox().inflate(5.0), e -> e != posing)) {
+         other.discard();
+      }
+      if (far < 6.5 && posing.act() != FloorMob.SLEEP && player.distanceToSqr(middle.getX(), player.getY(), middle.getZ()) < 900.0) {
+         double x = player.getX() - to.x / Math.max(0.1, far) * 0.3, z = player.getZ() - to.z / Math.max(0.1, far) * 0.3;
+         player.connection.teleport(x, level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int)Math.floor(x), (int)Math.floor(z)), z, yaw, -4.0F);
+      } else if (far > 9.0 && posing.act() == FloorMob.REST) {
+         player.teleportTo(level, player.getX() + to.x / far * 0.25, player.getY(), player.getZ() + to.z / far * 0.25, java.util.Set.of(), yaw, -4.0F);
+      } else if (posed % 5 == 0) {
+         player.connection.teleport(player.getX(), player.getY(), player.getZ(), yaw, far < 6.0 ? -12.0F : -2.0F);
+      }
    }
 
    private String name(int act) {

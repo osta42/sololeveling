@@ -355,12 +355,14 @@ public final class AshLordCrake extends AshPlan {
             return; // down in the passages he finds nobody
          }
          float yaw = (float)Math.toDegrees(net.minecraft.util.Mth.atan2(this.getZ() - z, this.getX() - x)) - 90.0F;
-         double a = Math.toRadians(yaw);
-         Vec3 stone = new Vec3(x + Math.sin(a) * 2.4, 0.0, z - Math.cos(a) * 2.4);
+         // the stone where its hunter sees it: ahead of them, beside the way to him, its face to them
+         double a = Math.toRadians(yaw + (this.random.nextBoolean() ? 38.0 : -38.0));
+         Vec3 stone = new Vec3(x - Math.sin(a) * 3.0, 0.0, z + Math.cos(a) * 3.0);
          stone = new Vec3(stone.x, this.floorAt(stone.x, stone.z), stone.z);
+         float faces = (float)Math.toDegrees(a) + 180.0F;
          FloorProp.place(level, "acr/grave", x, y, z, yaw, 1.0F, 0).passing(OPENS + 60);
-         FloorProp.place(level, "acr/stone", stone.x, stone.y, stone.z, yaw, 1.0F, 0).passing(OPENS + 60);
-         this.name(level, one, stone, yaw);
+         FloorProp.place(level, "acr/stone", stone.x, stone.y, stone.z, faces, 1.0F, 0).passing(OPENS + 60);
+         this.name(level, one, stone, faces);
          this.markExactly(x, y, z, 2.3, OPENS, 0.0F, PALE, () -> this.closes(level, x, y, z));
       }
 

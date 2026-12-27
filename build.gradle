@@ -48,6 +48,19 @@ neoForge {
             systemProperty 'sololeveling.ashduel', (project.findProperty('lord') ?: 'Crake@open-graves').toString()
             jvmArgument '-Xmx4G'
         }
+        // a Lord of the ash fighting on its own ground, in pictures (AshShots): run/ashshots/screenshots/ash-*.png
+        //   gradle --offline runAshShotsClient -Plord=Crake@open-graves -Pviews=hollowcrown/tools/open-graves-stand.txt
+        ashShotsClient {
+            client()
+            gameDirectory = project.file('run/ashshots')
+            systemProperty 'hollowcrown.shots', 'true'
+            systemProperty 'hollowcrown.shots.only', ''
+            systemProperty 'hollowcrown.shots.wait', '9999999'
+            systemProperty 'hollowcrown.shots.views', project.file((project.findProperty('views') ?: 'hollowcrown/tools/open-graves-stand.txt').toString()).absolutePath
+            systemProperty 'hollowcrown.seed', '1'
+            systemProperty 'sololeveling.ashshots', (project.findProperty('lord') ?: 'Crake@open-graves').toString()
+            jvmArgument '-Xmx5G'
+        }
         // the balance pass's measuring run (BalanceSim): fights and skill casts at levels 10 to 300, report in docs/balance/measured.md
         balanceServer {
             type = 'gameTestServer'
@@ -280,7 +293,7 @@ dependencies {
 // the self-test's stand-in trees stay out of the jar
 tasks.named('jar') { exclude 'datapacks/selftest_trees/**' }
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8'; options.compilerArgs += ['-Xmaxerrs', '2000'] }
-tasks.matching { it.name == 'runSpireClient' || it.name == 'runAshServer' || it.name == 'runAshDuelServer' || it.name == 'runPackShotsClient' }.configureEach { dependsOn ':hollowcrown:classes' }
+tasks.matching { it.name == 'runSpireClient' || it.name == 'runAshServer' || it.name == 'runAshDuelServer' || it.name == 'runAshShotsClient' || it.name == 'runPackShotsClient' }.configureEach { dependsOn ':hollowcrown:classes' }
 tasks.matching { it.name == 'runAshServer' }.configureEach { doFirst { project.delete('run/ash/world') } }
 tasks.matching { it.name == 'runAshDuelServer' }.configureEach { doFirst { project.delete('run/ashduel/world') } } // a Lord that fell stays away in an old one
 // test clients play no sound (owner, 2026-12-20): every run*Client starts with the master volume at 0
