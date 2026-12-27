@@ -31,11 +31,12 @@ neoForge {
             systemProperty 'hollowcrown.proof', 'true'
             systemProperty 'hollowcrown.proof.sites', 'none'
             systemProperty 'hollowcrown.seed', '1'
-            systemProperty 'hollowcrown.wastecheck', (!project.hasProperty('westgate') && !project.hasProperty('barrow')).toString()
+            systemProperty 'hollowcrown.wastecheck', (!project.hasProperty('westgate') && !project.hasProperty('barrow') && !project.hasProperty('choir')).toString()
             systemProperty 'hollowcrown.westgatecheck', project.hasProperty('westgate').toString() // -Pwestgate: the Westgate's captain instead (WestgateCheck); then again with -Pkeep: the same world after a restart
             systemProperty 'hollowcrown.westgatecheck.again', project.hasProperty('keep').toString()
             systemProperty 'hollowcrown.barrowcheck', project.hasProperty('barrow').toString() // -Pbarrow: the Old Kings' Barrow instead (BarrowCheck); again with -Pkeep after a restart
-            systemProperty 'hollowcrown.sampleplace', (!project.hasProperty('westgate') && !project.hasProperty('barrow')).toString()
+            systemProperty 'hollowcrown.choircheck', project.hasProperty('choir').toString() // -Pchoir: the Choir Steps instead (ChoirCheck); again with -Pkeep after a restart
+            systemProperty 'hollowcrown.sampleplace', (!project.hasProperty('westgate') && !project.hasProperty('barrow') && !project.hasProperty('choir')).toString()
             systemProperty 'sololeveling.samplefloor', 'true'
             jvmArgument '-Xmx4G'
         }
