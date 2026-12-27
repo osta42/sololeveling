@@ -40,8 +40,6 @@ public final class GateStage extends FloorStage {
    private boolean found;
    /** In a hold: whether creatures with no hunter near go for the anchor. False while it is out of their reach. */
    public boolean drawn = true;
-   /** In a hold: what one creature at the anchor takes from it every ten ticks, of 100. An elite takes one more. */
-   public int wear = 2;
    /** Kept by the gate's rules: what is left of the anchor, 100 to 0, and ticks left of the time limit, -1 for none. */
    int anchor = 100, timeLeft = -1;
    Mob lord;
@@ -122,6 +120,20 @@ public final class GateStage extends FloorStage {
    /** So many for one hunter, and a third again for each hunter more. */
    public int count(int alone) {
       return (int)Math.round(alone * (1.0 + (this.party - 1) / 3.0));
+   }
+
+   /**
+    * In a hold: what one creature at the anchor takes from it every ten ticks, of 100; an elite takes one more. One hunter
+    * alone needs six or seven seconds for a creature while others stand there: measured on 2026-12-26, 12 of the 17 older
+    * holds could not be won at 2 each.
+    */
+   public int wear() {
+      return this.party <= 2 ? 1 : 2;
+   }
+
+   /** However many stand there, no more than this is taken in ten ticks. */
+   public int mostWear() {
+      return 2 * this.party;
    }
 
    /** So many elites, or twice that (two at least) under the twist of double elites. */

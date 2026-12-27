@@ -1422,10 +1422,13 @@ public final class SealedGates {
       for (Mob mob : run.mobs) {
          if (mob.distanceToSqr(at) < 9.0) {
             // the Lord of a place of ours fights round the anchor for minutes: it wears it down, it does not break it in seconds
-            drained += run.lord != null && mob == run.lord.mob ? run.stage != null ? 1 : 5 : (run.stage != null ? run.stage.wear : 2) + (mob.hasCustomName() ? 1 : 0);
+            drained += run.lord != null && mob == run.lord.mob ? run.stage != null ? 1 : 5 : (run.stage != null ? run.stage.wear() : 2) + (mob.hasCustomName() ? 1 : 0);
          } else if (run.stage == null && (mob.getTarget() == null || mob.distanceToSqr(mob.getTarget()) > 12.0 * 12.0)) {
             mob.getNavigation().moveTo(at.x, at.y, at.z, 1.1);
          }
+      }
+      if (run.stage != null) {
+         drained = Math.min(drained, run.stage.mostWear());
       }
       if (drained > 0) {
          run.anchor = Math.max(0, run.anchor - drained);
