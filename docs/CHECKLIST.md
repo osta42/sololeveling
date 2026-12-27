@@ -246,3 +246,11 @@ Rules and all choices: `docs/gates/README.md`. How to build one: `docs/gates/BUI
 - [ ] **Q8. Unopened gates roll again when an update brings new places.** Owner, 2026-12-26, asked because Chunky makes every chunk, and so every gate, at once: "yes". Not urgent: "no server world is being made for a bit". Must be in before the owner generates that world. A gate nobody has opened keeps its spot and rank and rolls its place anew when the list of built places has grown (save the list with the gates); cleared, lost and entered gates stay as they are; a stone that already stands is raised again to match. Try it on a copy of a world first.
 
 - [ ] **Party ping and friend markers** (owner, 2026-12-26: "Yes add both"): a key marks a spot, a creature or a find for the party, seen through walls and offered for Xaero's map; friends far off or behind walls show name, distance and health. Design: `docs/PARTY-PING.md`. After the tests of the 23 new gates.
+
+## R. The way to the castle (owner, 2026-12-27: "lots of mobs and stuff to figh on the way into valley to teh castle"; "building upon the base")
+Plan, map and every choice: `docs/overhaul/VALLEY-JOURNEY.md`. This replaces the owner's "no ruins, no landmarks" of 2026-12-23 for the valley. Branch `claude/valley-journey` (plan only).
+- [x] **R1. The plan** 2026-12-27: sixteen places fitted to the land by arithmetic. Not looked at in the game.
+- [ ] **R2. The action** (piece V1): monsters by day, 32 road fights, a road cleared. Needs no new world.
+- [ ] **R3. The places** (V2 to V8): what is left of Evenholm, four captains. Needs a new world. Owner, 2026-12-27: "Keep it all ruins", no standing houses.
+- [ ] **R3b. Rocks, little ruins, signposts and street lamps** (V9; the owner's ideas, 2026-12-27).
+- [ ] **R4. Finds and events** (V10), then each road walked whole (V11).
