@@ -244,3 +244,5 @@ The hunter: just the gate's level, no job, no skills, half the points in Strengt
 Also seen: a new gate WON, 16 of 16 bosses had their turn and changed no block, own world unchanged, in both runs. Lowest 69 frames a second, but for a2, which fell once to 32 or 33 in each run (all its other readings 114 to 119).
 
 **2.79.2 in the whole pack:** a rank A chest held 16 stacks with the pack's own items in them (metals, gems, runes), looked at, fine.
+
+**03:15, the way home:** with the mended test the ordinary hunter goes home in both gates tried (c3 and s8, light game, 34ba5150). It was only the test. **2.79.2 may be installed, on the owner's yes.** The two holds were won again, 42 and 33 left at the lowest.
