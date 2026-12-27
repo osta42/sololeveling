@@ -123,13 +123,13 @@ public final class Director {
       tell("guest", what);
    }
 
-   /** The game as it is, then the world map zoomed out so far that 1000 blocks fit. */
+   /** The game as it is, then the world map zoomed out so far that the next gate, 1024 blocks away, would fit. */
    private static void shots(String name) {
       sleep(1.5);
       both("shot " + name);
       both("map");
       sleep(1.5);
-      for (; zoomed < 8; zoomed++) { // the map keeps it from one time to the next
+      for (; zoomed < 10; zoomed++) { // the map keeps it from one time to the next
          both("wheel -1");
          sleep(0.3);
       }
@@ -312,6 +312,13 @@ public final class Director {
       shots("3-friend-40");
       put("guest", server.getLevel(Level.NETHER), 0.5, 120, 0.5);
       gone("one goes to the Nether");
+      for (int i = 2; i <= 6; i++) {
+         put("guest", over, 40.5, G, 0.5);
+         seen("overworld", "back from the Nether");
+         sleep(1);
+         put("guest", server.getLevel(Level.NETHER), 0.5, 120, 0.5);
+         gone("trip " + i + " to the Nether");
+      }
       never(5, "one in the overworld, one in the Nether");
       put("guest", over, 400.5, G, 0.5);
       seen("overworld", "back in the same world");
