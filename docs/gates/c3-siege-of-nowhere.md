@@ -79,3 +79,5 @@ The picture `docs/shots/gates/worlds/c3-siege-of-nowhere.png` is the built place
 - **The Lord** comes through the arch into the yard and is fought there, on one level: his own mod seems to let nobody hurt him from more than 4 blocks above or below (read by eddiespc, not tried). In a hold he comes out on the field side.
 
 **What only a game can show:** whether the Possessed Paladin stays in the yard and keeps his hands off the wall (he broke 46 blocks in the pack trial; `GateGuests` should stop it); whether the oil, the ram and the stones hurt him and whether his fall ends the gate about 14 seconds after his death without a wait that feels broken; whether laddermen landing on the wall find their way; the frame rate with the wall in view; sounds.
+
+**His curse is held back.** In the pack trial the paladin left a hunter with a greatest health of 1: his `soul_fracture` takes a fifth for every blow and adds up. In this gate it stops at two fifths (`GateC3.mercy`). To be seen in the whole pack: that the hearts come back when it runs out.

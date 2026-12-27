@@ -4,8 +4,11 @@ import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -397,6 +400,7 @@ public final class GateC3 extends GatePlan {
       if (stage.won) {
          return;
       }
+      mercy(stage);
       if (stage.age % 10 == 0 && stage.clear != GateRoll.Clear.HOLD) {
          f.call(1, 26 * f.place.side, 0, 27, 15);
          f.call(2, 6 * f.place.side, GateC3Place.WALK, -11, 20);
@@ -422,6 +426,24 @@ public final class GateC3 extends GatePlan {
       }
       if (stage.timeLeft() >= 0 && stage.timeLeft() < 20 * 180 && stage.mood() == NIGHT) {
          stage.mood(LATE);
+      }
+   }
+
+   /**
+    * The paladin's blows break the soul: a fifth of the greatest health for each, and after five of them a hunter has one point left,
+    * which no fight with oil and a ram allows. In his own mod it is `soul_fracture`; here it stops at two fifths.
+    */
+   private static void mercy(GateStage stage) {
+      var broken = BuiltInRegistries.MOB_EFFECT.getHolder(ResourceLocation.parse("legendary_monsters:soul_fracture")).orElse(null);
+      if (broken == null) {
+         return;
+      }
+      for (var hunter : stage.hunters()) {
+         MobEffectInstance has = hunter.getEffect(broken);
+         if (has != null && has.getAmplifier() > 1) {
+            hunter.removeEffect(broken);
+            hunter.addEffect(new MobEffectInstance(broken, has.getDuration(), 1, has.isAmbient(), has.isVisible(), has.showIcon()));
+         }
       }
    }
 
