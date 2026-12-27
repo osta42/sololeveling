@@ -44,6 +44,7 @@ key.solo_leveling.accept = key.keyboard.y
 key.solo_leveling.decline = key.keyboard.n
 key.solo_leveling.dodge = key.keyboard.left.alt
 key.solo_leveling.parry = key.mouse.4
+key.solo_leveling.ping = key.keyboard.insert
 key.solo_leveling.skill_1 = key.keyboard.z
 key.solo_leveling.skill_2 = key.keyboard.x
 key.solo_leveling.skill_3 = key.keyboard.c

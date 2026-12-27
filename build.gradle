@@ -5,8 +5,12 @@ base { archivesName = 'solo-leveling-system-1.21.1-neoforge' }
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 evaluationDependsOn(':hollowcrown') // the Spire's screenshot run loads Hollow Crown beside this mod
 
+// Names and signatures of Xaero's Minimap, hand-written, only to compile MinimapPingLink: not in the jar, nothing of Xaero's is used or shipped
+sourceSets { xaero }
+
 neoForge {
     version = '21.1.268'
+    addModdingDependenciesTo(sourceSets.xaero)
     mods {
         solo_leveling { sourceSet sourceSets.main }
         hollow_crown { sourceSet project(':hollowcrown').sourceSets.main } // only loaded by spireClient
@@ -244,6 +248,13 @@ dependencies {
                 'Corgilib-NeoForge-1.21.1-5.0.0.10.jar', 'geckolib-neoforge-1.21.1-4.9.6.jar', 'regions-unexplored-0.6.3-neoforge-21.1.jar']
         }
         runtimeOnly files(jars.collect { 'libs/' + it })
+    }
+}
+dependencies { compileOnly sourceSets.xaero.output }
+// -PwithXaero runs with Xaero's Minimap (copied into libs/ from the pack, not committed), to see the party's pings on it
+dependencies {
+    if (project.hasProperty('withXaero')) {
+        runtimeOnly fileTree('libs') { include 'xaerominimap-*.jar', 'xaerolib-*.jar' }
     }
 }
 // -PwithJei runs with JEI (copied into libs/ from the pack, not committed), to see the System's skin on its windows
