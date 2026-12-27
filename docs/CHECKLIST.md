@@ -253,4 +253,4 @@ Plan, map and every choice: `docs/overhaul/VALLEY-JOURNEY.md`. This replaces the
 - [ ] **R2. The action** (piece V1): monsters by day, 32 road fights, a road cleared. Needs no new world.
 - [ ] **R3. The places** (V2 to V8): what is left of Evenholm, four captains. Needs a new world. Owner, 2026-12-27: "Keep it all ruins", no standing houses.
 - [ ] **R3b. Rocks, little ruins, signposts and street lamps** (V9; the owner's ideas, 2026-12-27).
-- [ ] **R4. Finds, events, the quiet after the ending** (V10), then each road walked whole (V11).
+- [ ] **R4. Finds and events** (V10), then each road walked whole (V11).

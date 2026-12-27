@@ -1,8 +1,10 @@
 # The way to the castle: fights on every road, and the town the castle was built from
 
+**Spoilers: this page gives story away.** The owner wants to play it fresh. In chat, `HANDOFF.md` and `CHECKLIST.md` say only what is planned, built and tested.
+
 **State, 27 December 2026: a plan. Nothing here is built, compiled into the mod or tested.** The testing PC builds the fights (V1); the places may be built on either computer (owner, that night: "Yes, code here too"). Nothing goes into the owner's pack without their own yes.
 
-**The storyline leads** (owner, 27 December). Names, history and every written text come from `docs/story/` on `claude/story-lore-82d3de`; where this plan and the story disagree, the story is right. Two rules of it matter most here: no text tells the king's name, and a ruin speaks through things, not through signs that explain. Checked against `LORE.md` and the valley's pieces in `PIECES.md` as pushed that night.
+**The storyline leads** (owner, 27 December). The story session leads all sessions; place names here stay as they are unless it is told. Names, history and every written text come from `docs/story/` on `claude/story-lore-82d3de`; where this plan and the story disagree, the story is right. Two rules of it matter most here: no text tells the king's name, and a ruin speaks through things, not through signs that explain. Checked against `LORE.md` and the valley's pieces in `PIECES.md` as pushed that night.
 
 The owner's words: "make sure there is lots of mobs and stuff to figh on the way into valley to teh castle. i fdound aside from camps there wasnt alot of abient structuers or things to do and explore. using the new story being written and the new stuff for the greywaste. lets do the saem for the valley. not just chaging everything but building upon the base and applying much needed depth and action on the journey to the castle".
 
@@ -190,7 +192,7 @@ The owner: "sign posts with dorections perhaps? and old street lamps too maybe? 
 The Greywaste's way (`WASTELAND.md`, section 3), with the same code: a quiet System line with the nearest place not yet seen, and MARK ON MAP. Here every four minutes at most. The Schoolhouse's map and the Lantern Tower mark more. No beacons and no pillars of light: the valley is small enough to see things, and the castle is the beacon.
 
 ## 8. Rewards
-Below the ash's Lords and the Citadel in every line. A chest is rolled once for each world, as now; a captain's for each hunter.
+Below the ash's Lords and the Citadel in every line. **For a party (story session, the lead):** every hunter has their own roll of every chest, the events' strongboxes included, and can read every written piece, also whoever comes later. A captain's first win counts for each hunter by themself.
 
 | | Captain, first win | Again | Strongbox (events) |
 |---|---|---|---|
@@ -251,6 +253,7 @@ V1 and V2 one session each; V4 to V8 up to three at a time, each in its own work
 3. V1: one road walked on foot by day in the whole pack: how many fights, how long between them, how long in all, how often killed, in ordinary gear of the level and in the best. **Wanted: never more than 60 s of walking without something happening, and a road in 12 to 18 minutes.** Then the same on the way back within the day.
 4. All eight camps taken with the road fights on.
 5. Pictures of each place: from the road, from the way in, inside, by night, with and without a shader pack. **Look and improve; the first version is not the end.**
+   Two hunters at one chest and one written piece, the second an hour later: both are paid, both can read.
 6. A captain won alone and by two; his rule seen to work; no way to skip it by accident.
 7. Frame rate at each place against the same spot before: no more than a tenth less.
 8. A report on `test-results` after every piece: what passed, what failed, what nobody looked at.
