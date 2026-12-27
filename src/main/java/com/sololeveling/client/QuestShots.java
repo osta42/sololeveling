@@ -57,7 +57,7 @@ public final class QuestShots {
          v.add(new View(view.name() + "-small", view.quest(), false, true));
       }
       // pages open: steps of the story, one with much text, one whose words wait for the page before, one to read
-      for (String page : new String[] {"aw_start", "st_gate", "kw_warden", "re_first", "lo_start", "va_rest", "lo_crake", "lo_vael", "ev_westgate", "ev_first", "st_captain", "fw_beacons"}) {
+      for (String page : new String[] {"aw_start", "st_gate", "kw_warden", "re_first", "lo_start", "va_rest", "lo_crake", "lo_vael", "ev_westgate", "ev_first", "st_captain", "fw_beacons", "va_ten"}) {
          v.add(new View("page-" + page, page, true));
          v.add(new View("page-" + page + "-small", page, true, true));
       }
