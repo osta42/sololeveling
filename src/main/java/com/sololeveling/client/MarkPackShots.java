@@ -65,7 +65,7 @@ final class MarkPackShots {
       mc.options.hideGui = false;
       if (t >= 20 && mc.player != null) {
          mc.player.setYRot(yaw);
-         mc.player.setXRot(t < 200 ? 12.0F : 0.0F);
+         mc.player.setXRot(t < 200 ? 40.0F : 0.0F);
       }
       switch (t) {
          case 10 -> yaw = open(mc);

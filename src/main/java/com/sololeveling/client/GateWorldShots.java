@@ -56,7 +56,7 @@ public final class GateWorldShots {
       if (!WORLD.isEmpty()) {
          this.steps.add(new Step(Kind.DO, "revive", 100, GateTrial::revive));
          this.steps.add(new Step(Kind.DO, "leave", 40, GateTrial::leave));
-         if (ONLY.contains("marks")) {
+         if (ONLY.contains("marks") || ONLY.contains("marks-only")) {
             this.steps.add(new Step(Kind.DO, "settle", SETTLE, player -> player.serverLevel().setDayTime(6000L)));
             this.steps.add(new Step(Kind.MARKS, "marks", 0, player -> {
             }));
@@ -207,6 +207,7 @@ public final class GateWorldShots {
          case MARKS -> {
             if (MarkPackShots.step(mc, this.t, name -> this.shoot(mc, name))) {
                this.next();
+               this.i = ONLY.contains("marks-only") ? this.steps.size() : this.i;
             }
          }
          case GUEST -> {
