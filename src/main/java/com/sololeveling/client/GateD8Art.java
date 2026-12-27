@@ -164,7 +164,15 @@ final class GateD8Art extends FloorArt {
       p.turn("bootL", legL, 0, 0).turn("bootR", legR, 0, 0);
       // the pole lies level, but for when it is carried
       hook = -bow - armR - foreR - 62 * carry;
-      p.turn("hook", hook, 0, 0).move("hook", 0, 0, (float)(Oilskin.FAR - 2.6) * out);
+      // out along itself, not along the arm
+      float far = (float)(Oilskin.FAR - 2.6) * out;
+      p.turn("hook", hook, 0, 0).move("hook", 0, -(float)Math.sin(Math.toRadians(hook)) * far, (float)Math.cos(Math.toRadians(hook)) * far);
+      float line = (16 * far - 18.4F) / 100;
+      if (line > 0.01F) {
+         p.size("line", 1, 1, line);
+      } else {
+         p.hide("line");
+      }
    }
 
    private static void warning(DeepArt.Pose p, PoseStack stack, float age, int act, float t, float walk, float step, float dying) {
@@ -267,7 +275,7 @@ final class GateD8Art extends FloorArt {
          float k = big * (1 + 0.025F * sin(age * 0.07F + i * 1.3F));
          p.size("w_" + HEAPS[i], k, k, k).size("b_" + HEAPS[i], k * 1.02F, k * 1.02F, k * 1.02F).hide((black ? "w_" : "b_") + HEAPS[i]);
       }
-      if (big < 0.45F) {
+      if (big < (act == GateD8Warning.POUR ? 0.75F : 0.45F)) {
          for (int i = 1; i < HEAPS.length; i++) {
             p.hide("w_" + HEAPS[i]).hide("b_" + HEAPS[i]);
          }
@@ -293,12 +301,10 @@ final class GateD8Art extends FloorArt {
    @Override
    void pose(FloorProp prop, String shape, DeepArt.Pose p, PoseStack stack, float partial, float age, int state, float since) {
       switch (shape) {
-         case "sea" -> {
-            for (int i = 0; i < 6; i++) {
-               p.turn("c" + i, 0, 2.6F * sin(age * 0.0016F + i * 1.1F), 0).move("c" + i, 0, 0.5F * sin(age * 0.009F + i), 0);
-            }
+         case "storm" -> {
+            GateD8Clouds.lies(prop.position());
+            storm(p, age, state);
          }
-         case "storm" -> storm(p, age, state, since);
          case "boat" -> boat(prop, p, age, state, since, false);
          case "ferry" -> boat(prop, p, age, state, since, true);
          case "ropes0", "ropes1" -> {
@@ -360,20 +366,7 @@ final class GateD8Art extends FloorArt {
       }
    }
 
-   private static void storm(DeepArt.Pose p, float age, int state, float since) {
-      float black = state == 1 ? ramp(since, 0, 40) : 0, gone = state == 2 ? ramp(since, 0, 150) : 0;
-      p.hide(state == 1 && black > 0.5F ? "white" : "black");
-      String now = state == 1 && black > 0.5F ? "black" : "white";
-      float breath = 1 + 0.012F * sin(age * 0.02F);
-      if (gone > 0) {
-         // it sinks into the sea of cloud it came from, and its anvil drifts off
-         p.size(now, 1 + 0.5F * gone, Math.max(0.02F, 1 - 0.97F * gone), 1 + 0.2F * gone).move(now, 60 * gone, -16 * gone, 0);
-         if (gone >= 1) {
-            p.hide(now);
-         }
-      } else {
-         p.size(now, breath, 1 + 0.03F * black, breath);
-      }
+   private static void storm(DeepArt.Pose p, float age, int state) {
       for (int i = 0; i < 5; i++) {
          // now here, now there
          float beat = (age * 0.021F + i * 0.37F) % 1, on = beat < (state == 1 ? 0.10F : 0.045F) ? 1 : 0;
@@ -487,7 +480,11 @@ final class GateD8Art extends FloorArt {
       sky.bank(15, 16.6, 1.6, blend(0x28FFF0E4, 0x38606888, 0x48FF9C78), 0.08, 9);
       sky.bank(-30, 3.0, 2.6, blend(0x90D8CCD8, 0xA0687090, 0x90F4B49C), 0.06, 5);
       sky.bank(-40, 0.6, 2.0, blend(0xFFDCD2DC, 0xFF6C7494, 0xFFF0C0A8), 0.1, 13);
-      sky.bank(-40, -2.4, 1.6, blend(0xFFE8DEE2, 0xFF7E86A4, 0xFFF8D0B4), 0.14, 21);
+      sky.bank(-60, -3.0, 1.6, blend(0xFFE8DEE2, 0xFF7E86A4, 0xFFF8D0B4), 0.14, 21);
+      sky.bank(-90, -9, 2.2, blend(0xFFDAD4E2, 0xFF747C9C, 0xFFF0C2AC), 0.10, 33);
+      sky.bank(-90, -19, 3.0, blend(0xFFCED0E4, 0xFF6A7294, 0xFFE8B6A8), 0.07, 47);
+      double gone = mood() == GateD8.GOLD ? 1 : mood() == GateD8.CLEARS ? ramp(moodSince(), 0, 150) : 0;
+      GateD8Clouds.draw(sky, blend(0xFFA9AFCE, 0xFF565F82, 0xFFD69E9C), blend(0xFFD6D3E4, 0xFF7780A0, 0xFFF0BEA8), blend(0xFFFBF3F0, 0xFFA0A8C2, 0xFFFFE6C4), blend(0xFFFFE4C8, 0xFFA8A8BC, 0xFFFFDC9C), mood() == GateD8.BLACK ? b : 0, gone);
    }
 
    @Override

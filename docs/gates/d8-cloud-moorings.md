@@ -24,7 +24,7 @@ x east, z south, y 0 the decks. Hunters arrive in the south, look north over ope
 
 Ways: landing, walkway, quay, walkway, deck. Rails on every edge but where a boat lies. Stairs, never a jump. Under everything tall piles go down into the cloud. A fall costs a tenth.
 
-Real blocks: decks, piles, rails, masts, the office, crates, bollards. Carved: boats, ferry, cones, bolt, swell, the sea of cloud, the storm tower, everything alive.
+Real blocks: decks, piles, rails, masts, the office, crates, bollards. Carved: boats, ferry, cones, bolt, swell, everything alive. Painted on the sky, each round from where the hunter stands: the sea of cloud and the storm tower.
 
 ## Creatures: ten, and the Lord
 At most six awake.
@@ -53,3 +53,18 @@ The cones come down the mast. The storm tower tears open and it is evening, gold
 
 ## To find
 On the jetty nobody looks at, a bench, a small suitcase on it and a ticket: "One, single. For yesterday." One piece of the gate's spoils.
+
+## As built (testing PC, 2026-12-26)
+The picture `docs/shots/gates/worlds/d8-cloud-moorings.png` is the built place from the preview tool, not a concept drawn before it.
+
+- **Files:** `GateD8` (what happens when), `GateD8Place` (ground), `GateD8Storm` (lightning, the copper masts, the swell), `GateD8Hands` (fender, oilskin), `GateD8Warning` (stand-in Lord), `GateD8Shapes`, `GateD8Bodies`, `client/GateD8Art`, `client/GateD8Clouds` (the painted cloud).
+- **Checked without a game:** it compiles; walk check for both arrangements, purge and hunt, without a fault: heart, chest and every creature can be walked to, the Lord goes over all of it; 4,786 of 90,000 blocks, 7,946 of 24,000 boxes. Every view, creature and prop was drawn and looked at.
+- **The cloud** was first carved from boxes. However they were laid it looked like stone or paper, so the far cloud is painted with soft rounds, about 160 of them, and those behind the hunter are skipped. The Lord and the swell, which one comes near to, are cut into small upright columns, as blocks are.
+- **The oilskin's boathook** is thrown on a line and comes back.
+
+**What only a game can show:**
+- Whether the painted cloud moves rightly as one walks (the preview has one fixed eye for it), how it looks from the low step and in a fall, and what it costs in frame rate.
+- Whether the pack's Cumulonimbus stays on the deck, and whether standing by a copper mast really earths him; whether his own moves leave time for lightning and swell.
+- Whether lightning on whoever is highest is understood without being told, alone and in a party.
+- Pushes near the edges: how often one falls off, and whether the way back is quick enough.
+- The end: boats clear of the masts and of each other as they turn west; sounds.

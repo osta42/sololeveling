@@ -141,6 +141,9 @@ final class GateD8Bodies {
       s.limb(v(-8.2, 12.6, 27), v(-8.2, 9, 29.4), .9, STEEL);
       s.limb(v(-8.2, 9, 29.4), v(-8.2, 7.6, 27.4), .8, STEEL);
       s.shard(v(-8.2, 7.8, 27.8), v(-8.2, 8.6, 24.6), .8, STEEL);
+      // and the line it is thrown on: a hundred long, drawn as long as needed
+      s.bone("line", "hook", v(-8.2, 12.6, -16));
+      s.limb(v(-8.2, 12.6, -116), v(-8.2, 12.6, -16), .7, GateD8Shapes.ROPE);
    }
 
    // ---------------------------------------------------------------- the Standing Warning
@@ -151,10 +154,7 @@ final class GateD8Bodies {
       for (int black = 0; black < 2; black++) {
          s.bone((black == 0 ? "w_" : "b_") + part, part, pivot);
          Mat low = black == 0 ? GateD8Shapes.GREY : GateD8Shapes.DARK, mid = black == 0 ? GateD8Shapes.PUFFD : GateD8Shapes.DARK, top = black == 0 ? GateD8Shapes.PUFF : GateD8Shapes.GREY;
-         int i = 0;
-         for (double[] h : heaps) {
-            GateD8Shapes.puff(s, h[0], h[1], h[2], h[3], h[4], seed + i++, low, mid, top);
-         }
+         GateD8Shapes.cloud(s, heaps, part.startsWith("arm") || part.startsWith("fore") ? 1.9 : 2.5, seed, low, mid, top);
       }
    }
 

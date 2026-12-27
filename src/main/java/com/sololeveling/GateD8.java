@@ -124,7 +124,7 @@ public final class GateD8 extends GatePlan {
    @Override
    public double reach(String shape) {
       return switch (shape) {
-         case "sea", "storm" -> 600.0;
+         case "storm" -> 600.0;
          case "boat", "ferry" -> 500.0;
          case "ropes0", "ropes1", "cones", "bolt" -> 90.0;
          case "swell" -> 50.0;
@@ -180,7 +180,6 @@ public final class GateD8 extends GatePlan {
       GateD8Storm f = new GateD8Storm(stage);
       GateD8Place p = f.place;
       int s = p.side;
-      stage.prop("sea", 0, 0, 0, 0, 0);
       f.storm = stage.prop("storm", 0, 0, 0, 0, 0);
       f.cones = stage.prop("cones", 0, 0, GateD8Place.SIGNAL_Z, 0, 0);
       f.ropes = stage.prop("ropes" + stage.arrangement, 0, 0, 0, 0, 0);

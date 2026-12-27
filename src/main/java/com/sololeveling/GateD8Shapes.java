@@ -5,6 +5,8 @@ import static com.sololeveling.Sculpt.mat;
 import static com.sololeveling.Sculpt.v;
 
 import com.sololeveling.Sculpt.Mat;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
 /** What is carved in the Cloud Moorings: the sea of cloud, the storm that stands there, boats and what holds them, lightning. Who lives there is in {@link GateD8Bodies}. */
@@ -14,7 +16,7 @@ final class GateD8Shapes {
       HULL = mat(Sculpt.PLANK, .04, .1, 0xa8764a, 0x9a6a42, 0xb68354), HULLD = mat(Sculpt.PLANK, 0, .1, 0x5e4029, 0x523723, 0x6a4a30), RED = mat(Sculpt.PLANK, .05, .15, 0xb8443a, 0xa83c34, 0xc65046), GREEN = mat(Sculpt.PLANK, .05, .15, 0x3f8a78, 0x387c6c, 0x4a9a86), BLUE = mat(Sculpt.PLANK, .05, .15, 0x3e6aa8, 0x366098, 0x4a78b8), CREAM = mat(Sculpt.PLANK, .08, .1, 0xeee2c6, 0xe2d6ba, 0xf6ecd4),
       SAIL = mat(Sculpt.CLOTH, .16, .05, 0xf2e8d2, 0xe8dcc4, 0xf8f0de), ROPE = mat(Sculpt.CLOTH, .04, .05, 0xb09a70, 0xa08c64, 0xc0aa80), CANVAS = mat(Sculpt.CLOTH, 0, .05, 0x15161c, 0x101117, 0x1c1d25), BRASS = mat(Sculpt.METAL, .05, .8, 0xc99a48, 0xb88a3c, 0xdaac58), LAMP = mat(Sculpt.GLOW, 4, 0, 0xffc870), WINDOW = mat(Sculpt.GLOW, 2.4, 0, 0xffd08a),
       MAGENTA = mat(Sculpt.GLOW, 3, 0, 0xff3ca0), BOLT = mat(Sculpt.GLOW, 5, 0, 0xf4f8ff), BOLTB = mat(Sculpt.GLOW, 4, 0, 0xa8d4ff), ICE = mat(Sculpt.CRYSTAL, .5, .9, 0xcfe8f8, 0xb8dcf2, 0xe6f4fc);
-   static final List<String> NAMES = List.of("sea", "storm", "boat", "ferry", "ropes0", "ropes1", "cones", "bolt", "swell", "hail", "case", "fender", "oilskin", "warning");
+   static final List<String> NAMES = List.of("storm", "boat", "ferry", "ropes0", "ropes1", "cones", "bolt", "swell", "hail", "case", "fender", "oilskin", "warning");
    /** How high a bolt comes from. */
    static final double HIGH = 64;
 
@@ -23,7 +25,6 @@ final class GateD8Shapes {
 
    static void carve(String name, SculptProps s) {
       switch (name) {
-         case "sea" -> sea(s);
          case "storm" -> storm(s);
          case "boat" -> boat(s);
          case "ferry" -> ferry(s);
@@ -40,71 +41,51 @@ final class GateD8Shapes {
 
    // ---------------------------------------------------------------- cloud
 
-   /** One heap of cloud: a wide foot, a round middle, a lit crown, and a few smaller heaps on it. */
-   static void puff(SculptProps s, double x, double y, double z, double r, double tall, int seed, Mat foot, Mat body, Mat crown) {
-      Mat[] of = {foot, foot, body, body, crown};
-      double[] at = {-.42, -.08, .28, .60, .86};
-      double up = y + r * .34 * tall, high = r * .66 * tall;
-      for (int i = 0; i < 5; i++) {
-         s.disc(v(x + (i % 2) * r * .03, up + at[i] * high, z), v(0, 1, 0), r * Math.sqrt(1 - at[i] * at[i] * .92), high * .42, 4, of[i]);
+   /** Cloud one can come near to: round heaps ({x, y, z, radius, height to width}) run together and cut into upright columns, white above and grey below. */
+   static void cloud(SculptProps s, double[][] heaps, double cell, int seed, Mat foot, Mat body, Mat crown) {
+      double x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9, low = 1e9, high = -1e9;
+      for (double[] h : heaps) {
+         x0 = Math.min(x0, h[0] - h[3]);
+         x1 = Math.max(x1, h[0] + h[3]);
+         z0 = Math.min(z0, h[2] - h[3]);
+         z1 = Math.max(z1, h[2] + h[3]);
+         low = Math.min(low, h[1] - h[3] * h[4]);
+         high = Math.max(high, h[1] + h[3] * h[4]);
       }
-      // two smaller ones grow out of it
-      for (int k = 0; k < 2; k++) {
-         double a = k * 2.6 + hash(seed, k, 380) * 2.4, q = r * (.46 + .14 * hash(seed, k, 381)), d = r * .66, h = up + high * (.05 + .3 * hash(seed, k, 382));
-         for (int i = 0; i < 3; i++) {
-            double e = -.35 + .55 * i;
-            s.disc(v(x + Math.cos(a) * d, h + e * q * .7 * tall, z + Math.sin(a) * d), v(0, 1, 0), q * Math.sqrt(1 - e * e), q * .46 * tall, 3, i == 0 ? foot : i == 1 ? body : crown);
-         }
-      }
-   }
-
-   /** Under everything: heaps of cloud in the evening light. Bones c0 to c5, each drifts for itself. */
-   private static void sea(SculptProps s) {
-      s.blocksAt(0, 0, 0, 0);
-      for (int k = 0; k < 6; k++) {
-         s.bone("c" + k, "root", v(0, -12, GateD8Place.MID));
-         for (int i = k; i < 114; i += 6) {
-            double a = i * 2.39996, d = 8 + 120 * Math.pow((i + .5) / 114, .62), r = 6.5 + 7.5 * hash(i, 1, 383) + d * .045, x = Math.cos(a) * d, z = -8 + Math.sin(a) * d;
-            // near the decks it lies lower; far off there are hills in it
-            double y = d < 46 ? -14.5 - 1.5 * hash(i, 2, 383) - r * .18 : -13 + (d - 46) * .03 * hash(i, 2, 383);
-            boolean sun = x < -10;
-            puff(s, x, y, z, r, d < 46 ? .75 : .8 + .7 * hash(i, 3, 383), i, PUFFD, hash(i, 4, 383) > .5 ? PUFF : PUFFD, sun ? PUFFW : PUFF);
-         }
-      }
-      // one floor under them all
-      s.bone("floor", "root", v(0, -18, GateD8Place.MID));
-      s.disc(v(0, -19, -8), v(0, 1, 0), 150, 1.2, 9, PUFFD);
-   }
-
-   /** Far in the north: the storm that was warned of. Bones foot, tower, anvil, dark (the same, gone black, over it), f0 to f4 its light. */
-   private static void storm(SculptProps s) {
-      s.blocksAt(-14, -4, -150, 0);
-      for (int turn = 0; turn < 2; turn++) {
-         boolean black = turn == 1;
-         Mat low = black ? DARK : GREY, mid = black ? DARK : PUFFD, lit = black ? GREY : PUFF, sun = black ? GREY : PUFFW;
-         String to = black ? "black" : "white";
-         s.bone(to, "root", v(0, 0, 0));
-         for (int i = 0; i < 15; i++) {
-            double a = i * 2.39996, d = 40 * Math.sqrt((i + .5) / 15);
-            puff(s, Math.cos(a) * d, -8 + 5 * hash(i, 1, 384), Math.sin(a) * d * .6, 14 + 5 * hash(i, 2, 384), .9, i + 200, low, low, mid);
-         }
-         for (int row = 0; row < 6; row++) {
-            for (int i = 0; i < 6; i++) {
-               double a = Math.PI * 2 * i / 6 + row * .9, d = 17 - 1.2 * row + 5 * hash(row, i, 385), x = Math.cos(a) * d + row * 1.4, z = Math.sin(a) * d * .8;
-               puff(s, x, 6 + row * 11 + 4 * hash(row, i, 386), z, 10 + 4 * hash(row, i, 387) - row * .3, 1.1, row * 9 + i + 300, low, x < -3 ? lit : mid, x < -3 ? sun : lit);
+      for (int i = 0; x0 + i * cell < x1; i++) {
+         for (int k = 0; z0 + k * cell < z1; k++) {
+            double x = x0 + (i + .5) * cell, z = z0 + (k + .5) * cell, puffy = 1 + .16 * (hash(i, k, seed) - .5);
+            List<double[]> runs = new ArrayList<>();
+            for (double[] h : heaps) {
+               double q = 1 - ((x - h[0]) * (x - h[0]) + (z - h[2]) * (z - h[2])) / (h[3] * h[3] * puffy);
+               if (q > .04) {
+                  double half = Math.max(cell * .5, h[3] * h[4] * Math.sqrt(q));
+                  runs.add(new double[] {Math.round((h[1] - half) / cell * 2) * cell / 2, Math.round((h[1] + half) / cell * 2) * cell / 2});
+               }
+            }
+            runs.sort(Comparator.comparingDouble(r -> r[0]));
+            for (int r = 0; r < runs.size(); r++) {
+               double a = runs.get(r)[0], b = runs.get(r)[1];
+               while (r + 1 < runs.size() && runs.get(r + 1)[0] <= b) {
+                  b = Math.max(b, runs.get(++r)[1]);
+               }
+               double m0 = low + (high - low) * (.24 + .1 * hash(i, k, seed + 1)), m1 = low + (high - low) * (.5 + .12 * hash(i, k, seed + 2));
+               double from = a;
+               for (int part = 0; part < 3; part++) {
+                  double to = part == 0 ? Math.min(b, m0) : part == 1 ? Math.min(b, m1) : b;
+                  if (to - from > .02 * cell) {
+                     s.box(x - cell / 2, from, z - cell / 2, x + cell / 2, to, z + cell / 2, part == 0 ? foot : part == 1 ? body : crown);
+                     from = to;
+                  }
+               }
             }
          }
-         // its anvil: wide, flat, blown to the east
-         for (int i = 0; i < 20; i++) {
-            double a = i * 2.39996, d = 46 * Math.sqrt((i + .5) / 20), x = 16 + Math.cos(a) * d * 1.25, z = Math.sin(a) * d * .55;
-            puff(s, x, 74 + 3 * hash(i, 3, 384), z, 15 - d * .1 + 4 * hash(i, 4, 384), .42, i + 400, mid, lit, x < 6 ? sun : lit);
-         }
-         // rain under it
-         for (int i = 0; i < 34; i++) {
-            double x = -34 + 68 * hash(i, 5, 384), z = -12 + 24 * hash(i, 6, 384);
-            s.limb(v(x, -8, z), v(x + 5, -40, z), .5, low);
-         }
       }
+   }
+
+   /** Far in the north: the storm that was warned of. Its cloud is painted on the sky (GateD8Clouds); carved are f0 to f4, its lightning. */
+   private static void storm(SculptProps s) {
+      s.blocksAt(-14, -4, -150, 0);
       for (int k = 0; k < 5; k++) {
          double y = 12 + 14 * k, x = -6 + 15 * hash(k, 1, 388) + k * 1.4;
          s.bone("f" + k, "root", v(x, y, 14));
@@ -115,10 +96,6 @@ final class GateD8Shapes {
             px = nx;
             py = ny;
          }
-         for (int i = 0; i < 5; i++) {
-            double a = i * 1.3 + k;
-            s.disc(v(x + Math.cos(a) * 8, y + Math.sin(a) * 6, 15), v(0, 0, 1), 5, 3, 4, FLASH);
-         }
       }
    }
 
@@ -126,10 +103,12 @@ final class GateD8Shapes {
    private static void swell(SculptProps s) {
       s.blocksAt(0, 0, 0, 0);
       s.bone("cloud", "root", v(0, 0, 0));
+      double[][] ring = new double[34][];
       for (int i = 0; i < 34; i++) {
          double a = Math.PI * 2 * i / 34, r = i % 2 == 0 ? 16.6 : 18.8;
-         puff(s, Math.cos(a) * r, -2.4 + .3 * hash(i, 1, 390), Math.sin(a) * r, 2.0 + .5 * hash(i, 2, 390), 1.15, i + 500, GREY, PUFFD, PUFF);
+         ring[i] = new double[] {Math.cos(a) * r, -2.4 + .3 * hash(i, 1, 390), Math.sin(a) * r, 2.0 + .5 * hash(i, 2, 390), 1.15};
       }
+      cloud(s, ring, .8, 500, GREY, PUFFD, PUFF);
       s.bone("rim", "root", v(0, 0, 0));
       for (int i = 0; i < 60; i++) {
          double a = Math.PI * i / 30, b = Math.PI * (i + 1) / 30;
