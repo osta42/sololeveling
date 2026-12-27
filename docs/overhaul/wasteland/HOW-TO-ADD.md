@@ -140,6 +140,8 @@ To ask, in Solo Leveling: `com.sololeveling.Explored`, which is safe without the
 
 ## 6. Choices made here (change them as you like)
 
+- `block-check.sh` against anything saved before `c547892b` shows 50 locked columns on the east road as different (x 2867 to 2873 and nearby, z -94 to -81). Meant: loose ash in the bed of the four roads became solid tuff (`WasteRoads.road`), because it left holes one could not walk out of without a jump. Save a new baseline.
+
 - When a Lord of the ash falls, the System says one line to every hunter it counts for ("Vael may rest."). The frame does this; the short names are `rest.hollow_crown.<place>`, without the title, because of the comma in it. Not for the valley's bosses.
 
 - The Ring is 16,850 blocks long, dark stone with a broken pale line, so it is not taken for one of the four roads. It is laid for all 21 places, built or not; `hollowcrown/tools/RingPlan.java` lays it anew if a place moves. It keeps clear of where the Black Table and the Long Cut will come. Three bridges, where a channel is narrow enough; elsewhere it goes through gently.
