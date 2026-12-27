@@ -2,6 +2,8 @@
 
 **State, 27 December 2026: a plan. Nothing here is built, compiled into the mod or tested.** Building happens on the testing PC (section 9). Nothing goes into the owner's pack without their own yes.
 
+**The storyline leads** (owner, 27 December). Names, history and every written text come from `docs/story/` on `claude/story-lore-82d3de`; where this plan and the story disagree, the story is right. Two rules of it matter most here: no text tells the king's name, and a ruin speaks through things, not through signs that explain. Checked against `LORE.md` and the valley's pieces in `PIECES.md` as pushed that night.
+
 The owner's words: "make sure there is lots of mobs and stuff to figh on the way into valley to teh castle. i fdound aside from camps there wasnt alot of abient structuers or things to do and explore. using the new story being written and the new stuff for the greywaste. lets do the saem for the valley. not just chaging everything but building upon the base and applying much needed depth and action on the journey to the castle".
 
 Every design choice below is Claude's default; section 11 lists the ones the owner may want to change. Map: `valley-journey/map.png`. Sister plan: `WASTELAND.md`. Story: `docs/story/LORE.md` (story session).
@@ -118,7 +120,7 @@ With them the mean way to something is 125 blocks instead of 230, and 52 spots i
 
 **Four great ones, one on each road, each with a captain and a rule of its own.** Captains are creatures of the pack with a name, a size and set strength. What makes the fight is the place.
 
-- **1. The Westgate** (King's Road). Evenholm's west gate: two towers, one taken down to the third course; behind it two streets of footings, doorsteps, a well (dry), a market cross. **Below:** nine cellars joined into a street, 60 long, with three ways down. *Guards:* 4 groups, on the gate, in the market, two below. *Captain, the Gate Sergeant:* he fights in the gateway and calls for the portcullis. It falls between him and whoever hangs back; the two winches on the towers raise it. **Up there one is out of his reach but in the archers'.**
+- **1. The Westgate** (King's Road). Evenholm's west gate: two towers, one taken down to the third course; behind it two streets of footings, doorsteps, the Court with its **pump, the one thing the clerk of works did not take** (piece `h06`), a market cross. The streets are Long Street and Crooked Row, as on floor 18: whoever has walked the painted town below will know the corners. **Below:** nine cellars joined into a street, 60 long, with three ways down. *Guards:* 4 groups, on the gate, in the market, two below. *Captain, the Gate Sergeant:* he fights in the gateway and calls for the portcullis. It falls between him and whoever hangs back; the two winches on the towers raise it. **Up there one is out of his reach but in the archers'.**
 - **4. The Sledge Yard** (Bearers' Road). Great stables of dark timber, half roofed, pens as high as a house, harness for something far too large, a ramp and a loading stage. The king's sledge stood here; its beast now lies on the bridge as the Frostmaw. *Captain, the Kennel Master:* six pens round the ring. He opens one every 20 s. **Bar a pen first (a lever at each) and it stays shut;** bar all six and he comes alone and angry.
 - **7. The Physic Garden** (Physic Road). The house of physicians' walled garden: four terraces, a long glasshouse with most panes gone, beds in rows, all grown wild and over the walls. *Captain, the Gardener:* a huge growth in the glasshouse. It heals from four root beds; **each can be cut or burnt with a torch from the brazier at the door.** Pollen clouds drift slowly and never fill the whole house.
 - **10. The Choir Steps** (Mourners' Way). An open-air singing place cut into the slope: twelve curved rows, a stage, two wings. *Captain, the Choirmaster:* cannot be hurt while his four voices sing, each at a different corner and height. Each voice silenced changes the music and takes one of his spells. **They start again after 40 s,** so a party splits up and one hunter plans a round.
@@ -129,12 +131,12 @@ With them the mean way to something is 125 blocks instead of 230, and 52 spots i
 |---|---|---|---|
 | **2. The Stone Yard** | hundreds of cut stones in stacks, numbered; two cranes; a counting hut. The road runs past | climb the stacks; the hut's chest; a doorway standing alone with its number | 5, an overseer |
 | **3. The Schoolhouse** | two rooms and a bell gable, desks in rows, a map of the town laid in the floor in coloured stone | the map shows where the other places are: it marks the nearest three | 3 |
-| **5. The Lantern Tower** | the town's lantern tower, 26 high, broken at the top, a stair outside and one inside | climb it. Lighting its basket marks all sixteen places for the hunters there. Best view of the castle in the north | climbers; an archer on top |
-| **6. The Old Kings' Barrow** | a long green mound with a stone door; three chambers below | the kings before him, who were allowed to die. **All seven things of a funeral lie here as they should:** what the ash is missing, shown whole | 4 in the last chamber, who do not rise unless something is taken |
+| **5. The Lantern Tower** | the town's lantern tower, 26 high, broken at the top. It was the last to be taken, because the king could see it from his window, and it was never finished. A stair outside and one inside | climb it. Lighting its basket marks all sixteen places for the hunters there. Best view of the castle in the north | climbers; an archer on top |
+| **6. The Old Kings' Barrow** | a long green mound with a stone door; three chambers below | the kings before him, who were allowed to die. **All seven things of a funeral lie here as they should:** what the ash is missing, shown whole. The old kings have their names cut in the stone; the last place is empty and has none | 4 in the last chamber, who do not rise unless something is taken |
 | **8. The Fever Lodge** | a long low house in the wood, beds, a drying loft, a cellar with a second way out | two floors in the dark, close quarters | 6, rising in twos |
 | **9. The Root Cellars** | a door in a bank under great roots; three round rooms | a spiders' den. The way in is narrow, the way out is not | a brood and its mother |
 | **11. The Weavers' Hall** | a hall of twelve looms, tall windows, a dye court with dry vats in every colour | the king's pall was made here. Upper gallery; one loom still has a cloth on it | 5 |
-| **12. The Wreath House** | a round house of flower beds and drying racks. The flowers have never faded | cut one and four of the makers come for it | 0 or 4 |
+| **12. The Flower Market** (`wreath-house`) | a round market of stone stalls, flower beds and drying racks. The flowers have never faded. The wreath that became the Void Blossom was sent from here (piece `h17`) | cut one and four of the makers come for it | 0 or 4 |
 
 **Four far from the roads, for whoever goes looking**
 
@@ -148,6 +150,21 @@ With them the mean way to something is 125 blocks instead of 230, and 52 spots i
 **How they look.** Pale stone brick, calcite, andesite, mossy brick, dark oak and spruce, slate-grey roofs where any are left. Overgrown by the valley's own plants, vines, moss, roots, flowers in the joints. Old and quiet, not burnt and not black: that is the ash. Every place has one clear outline from the road, one thing to climb, one thing below or hidden, and lamps few and warm.
 
 ## 6. Small things between
+### 6.1 Rocks and little ruins in the foliage
+The owner's own idea: "just adding random rock foramtions and little ruins throughout the folaige i think would help for a bit more sense of sotry". It fits the story as it is: a town that was carried off leaves its edges behind.
+
+**Little ruins: about 150 in the valley, 80 in the Wakewood.** 2 to 7 blocks across, no chest, no guard, nothing to read. A corner of wall two courses high, one doorstep, half an arch, a hearth with a birch growing through it, a line of kerbstones, a gatepost, three steps, a paved patch, a broken column, a garden wall under ivy.
+- **They are not scattered evenly. They follow the old streets.** Kerbs and wall stubs near the Westgate lie in the same few directions, thick to the west and south-west, thinner outward. A hunter who notices can walk along a street that is not there. In the north they are kennels and sheds, in the east garden walls, in the south market stalls of stone, in the Wakewood shrines, boundary stones and charcoal burners' huts.
+- Sunk 1 to 2 blocks, moss and roots over them, always half in a bush, fern or tree. From ten blocks off one sees that something is there, not what.
+
+**Rock formations: about 120 in the valley, 120 in the Wakewood.** At least twelve shapes, 4 to 16 across, 2 to 9 high, never the same one twice in sight: leaning slabs, a split boulder one can walk through, stacked tors, a ledge with a dry hollow under it, a ring of fallen blocks, a long low rib, a balanced stone, a small arch.
+- Stone, andesite, tuff and mossy cobble in the valley, the forest's dark slate in the Wakewood, in tilted beds. Fern, moss and flowers grow in the cracks. They grow out of the ground, never lie on it like a dropped ball.
+- More on slopes, ridges and towards the mountains; few in the open meadow; none in the eight views of the castle.
+- **They serve the fights:** cover, a ledge for Watchers, a gap for an Ambush. The 32 road fights choose their spots by them.
+
+Placed by position with their own rule, like the valley's trees, so they cost little. About every ninth ruin or rock has something small: a flower that grows nowhere else, a candle, a nest, a coin pot. All of it Minecraft's own blocks. If the story session wants a kind of ruin gone or changed, that is one line in the list of shapes.
+
+### 6.2 Finds
 - **Forty finds** off the roads, none within 60 blocks of another: a doorstep with nothing behind it, a stair of six steps, a dry well, a numbered lintel in the grass, a row of gateposts, a mossy statue base, a bench round an old tree, a hunter's cold camp, a small grave with a name, a hedge gate. About one in four has a small chest; one in five has two or three creatures at it.
 - **Twelve in the Wakewood** in the same way: hollow stumps with a find, a hanging cage, a charcoal burner's ring, a shrine with a lamp.
 - **Six new side trails** to places 3, 8, 9, 13, 15 and 16, made with the old search and as half lost as the old ones. New boards on the ten signposts for the nearest place.
@@ -183,8 +200,9 @@ Below the ash's Lords and the Citadel in every line. A chest is rolled once for 
 | **V6. Physic Garden, Fever Lodge, Root Cellars** | the eastern road | V3 |
 | **V7. Schoolhouse, Night Bridge, Stopped Dial** | | V3 |
 | **V8. Green Maze, Hunting Lodge** | | V3 |
-| **V9. The finds, the three events, the quiet after the ending** | | V4 to V8 |
-| **V10. Each road walked whole** | as a player, on foot, day and night; numbers and pictures for the owner | all |
+| **V9. Rocks and little ruins** (6.1) | may come right after V2: it changes every step of the way | V2 |
+| **V10. The finds, the three events, the quiet after the ending** | | V4 to V9 |
+| **V11. Each road walked whole** | as a player, on foot, day and night; numbers and pictures for the owner | all |
 
 V1 and V2 one session each; V4 to V8 up to three at a time, each in its own worktree and branch. Every piece is finished, tested and pushed before the next, so that work can stop anywhere. **If the week's usage gets short: V1 first.** It gives the most for the least.
 
@@ -201,6 +219,7 @@ V1 and V2 one session each; V4 to V8 up to three at a time, each in its own work
 - The valley's deep forest ran at **14 frames a second** with shaders, measured while another game was running (`valley-land.md`). More creatures cost more: no more than 20 of ours within 96 blocks of a hunter, places and events together. Measure before and after V1.
 - `Region.RANGE_INNER` and `Valley.locked`: nothing is built on a locked column. The Wakewood gets creatures and finds only, no new ground.
 - The Citadel takes its level from the ground at 280, 0, and the camps read `Terrain`: footings must not change either.
+- Rocks and little ruins keep 5 blocks from any path, 25 from a camp and clear of the places, and are never an unclimbable wall across a trail.
 - Trees come after the land: a place needs its clearing in `Valley.woods`, or an oak stands in the schoolroom.
 - `Bloom` flowers only grass; it must not grow on a place's paving. It also tells the valley that the ending has come.
 - Camps count their own creatures: a patrol must never wander into a camp fight.
@@ -228,7 +247,7 @@ No new carved Lords, no new blocks, no new gear, no change to the camps, the Cit
 | How many fights on a road | eight fixed, a meeting every 40 s besides | six and every 60 s; or ten |
 | How fast they come back | after one day of play, 20 minutes | only once for each hunter, as in the ash |
 | Captains | four, creatures of the pack with a place that makes the fight | carved Lords of our own, as in the ash: about as much work again as all sixteen places |
-| Ruins | sixteen places and 52 finds | only the four great ones |
+| Ruins | sixteen places, 52 finds, some 230 little ruins and 240 rocks | only the four great ones |
 | Looking at the castle | lookouts and the causeway's foot are quiet | monsters everywhere |
 | After the ending | quiet by day, monsters at night | nothing changes |
 | The town | Evenholm, carried off to build the Citadel (from the lore) | |
