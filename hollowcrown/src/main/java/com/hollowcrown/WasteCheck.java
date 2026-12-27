@@ -45,7 +45,7 @@ public final class WasteCheck {
    private static int failed;
 
    /** What is being checked and for how many ticks. */
-   private static int part, t, whole, gone, free;
+   private static int part, t, whole, gone, free, quiet;
    private static double along, far;
    /** When the wait for the land round the hunter began, in milliseconds; 0 while there is none. */
    private static long since;
@@ -143,9 +143,13 @@ public final class WasteCheck {
             company(level, WasteHostiles.COMPANIES.get(part - 1));
          } else if (part == companies + 1) {
             if (t == 0) {
-               check(whole == companies, whole + " of " + companies + " companies whole");
-               check(free == companies, free + " of " + companies + " stood free and stayed where they were put");
-               check(gone == companies, gone + " of " + companies + " died once and stayed gone");
+               int wait = (int) WasteHostiles.COMPANIES.stream().filter(WasteCheck::waits).count(), rise = companies - wait;
+               check(whole == rise, whole + " of " + rise + " companies whole");
+               check(free == rise, free + " of " + rise + " stood free and stayed where they were put");
+               check(gone == rise, gone + " of " + rise + " died once and stayed gone");
+               if (wait > 0) {
+                  check(quiet == wait, quiet + " of " + wait + " that do not rise by themselves stayed down on a visit");
+               }
             }
             kind(level);
          } else if (part <= companies + 7) {
@@ -536,6 +540,12 @@ public final class WasteCheck {
       level.getServer().setDifficulty(d, true);
    }
 
+   /** Whether something must be done at its place before it rises ({@link WasteSite#rises}). */
+   private static boolean waits(WasteHostiles.Company c) {
+      WasteSite place = Places.of(c.site());
+      return place != null && !place.rises();
+   }
+
    private static void company(ServerLevel level, WasteHostiles.Company c) {
       Waste.Site s = c.at();
       if (t == 0) {
@@ -558,6 +568,12 @@ public final class WasteCheck {
          }
          WasteHostiles.visit(level, hunter);
          List<Entity> up = WasteHostiles.standing(level, c);
+         if (waits(c)) {
+            quiet += up.isEmpty() ? 1 : 0;
+            say(c.id() + " " + c.site() + ": does not rise by itself, " + up.size() + " up after a visit" + (c.below() ? " to its chamber (" + room.size() + " floor blocks)" : ""));
+            next();
+            return;
+         }
          boolean ok = up.size() == c.mobs().length;
          whole += ok ? 1 : 0;
          StringBuilder where = new StringBuilder();

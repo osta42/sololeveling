@@ -35,7 +35,7 @@ Methods of `WasteSite`:
 - `held()`: true (as given) flattens the ash's dunes there first.
 - `rank()`: size for the traveller's eye. `kind()`: what the System calls it before it is seen, a word of `kind.hollow_crown.*` (`major`, `medium`, `under`, `rift`, `beacon`, `lord`).
 - **Marking places for a hunter:** `Pointing.nearest(player, this.area, 3)` (the nearest not yet seen), `Pointing.all(player, this.area)`, `Pointing.quarter(player, this)` (a beacon's; `lampOf` calls it by itself). Each writes one line for each place in chat, with a click for the map.
-- **`companies()`** and `k.guard(company, x, y, z)`: who guards it and where they stand; `guarded(level)`: whether they are about now (night only, for example). Who there is: the constants in `WasteHostiles`, or `WasteHostiles.who(id, standIn)`.
+- **`companies()`** and `k.guard(company, x, y, z)`: who guards it and where they stand; `guarded(level)`: whether they are about now (night only, for example); `rises()`: false if something must be done there first, as at the Old Kings' Barrow: call `WasteHostiles.rouse` yourself, and give the place its own check, because `WasteCheck` then only sees that a visit wakes nobody. Who there is: the constants in `WasteHostiles`, or `WasteHostiles.who(id, standIn)`.
 - `used(level, player, at, state)`: a right click on a block within the reach. Return true if you answered it.
 - `gate(dx, y, dz)`: true for the blocks of a gate that something in the place opens; the check on paper then takes it as open.
 - `seen(level)`: once a second while a hunter is within 340 blocks.
