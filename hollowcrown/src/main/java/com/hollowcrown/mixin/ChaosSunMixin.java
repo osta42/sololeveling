@@ -19,6 +19,6 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 abstract class ChaosSunMixin {
    @Redirect(method = "execute", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/LevelAccessor;canSeeSkyFromBelowWater(Lnet/minecraft/core/BlockPos;)Z"), require = 0)
    private static boolean hollowcrown$noSun(LevelAccessor sky, BlockPos at, LevelAccessor world, double x, double y, double z, Entity entity) {
-      return !WasteDaylight.proof(entity) && sky.canSeeSkyFromBelowWater(at);
+      return !WasteDaylight.proof(entity) && !com.hollowcrown.Vale.proof(entity) && sky.canSeeSkyFromBelowWater(at);
    }
 }

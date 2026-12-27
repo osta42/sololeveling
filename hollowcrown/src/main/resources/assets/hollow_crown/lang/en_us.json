@@ -17,5 +17,11 @@
   "biome.hollow_crown.valley": "The Stillvale",
   "biome.hollow_crown.valley_amber": "Amber Stillvale",
   "biome.hollow_crown.valley_crimson": "Crimson Stillvale",
-  "biome.hollow_crown.meadow": "Stillvale Meadow"
+  "biome.hollow_crown.meadow": "Stillvale Meadow",
+  "road.hollow_crown.kings": "King's Road",
+  "road.hollow_crown.bearers": "Bearers' Road",
+  "road.hollow_crown.physic": "Physic Road",
+  "road.hollow_crown.mourners": "Mourners' Way",
+  "road.hollow_crown.won": "%1$s: %2$s of 8 fights won",
+  "road.hollow_crown.cleared": "%s: all 8 fights won"
 }

@@ -285,6 +285,11 @@ final class SystemHud {
             Component.translatable("system.solo_leveling.camp"),
             Component.translatable("system.solo_leveling.camp.detail"),
             SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, 1.0F));
+         case com.sololeveling.ValleyRoads.MESSAGE -> push(new Message(
+            Component.translatable("system.solo_leveling.road.heading"),
+            Component.translatable("system.solo_leveling.road", Component.translatable(com.sololeveling.ValleyRoads.key(message.a()))),
+            Component.translatable("system.solo_leveling.road.detail"),
+            SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, 1.0F));
          case Net.SystemMessage.REALM_SEALED -> {
             String realm = message.a() == 2 ? "deeper_dark" : message.a() == 1 ? "end" : "nether";
             push(new Message(

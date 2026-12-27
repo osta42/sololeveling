@@ -22,6 +22,17 @@ neoForge {
             systemProperty 'hollowcrown.seed', (project.findProperty('seed') ?: '1').toString()
             jvmArgument '-Xmx6G'
         }
+        // The valley's fights checked in a normal world that is kept from run to run (ValeCheck): the second run also finds what
+        // the first has saved. Delete hollowcrown/run/vale to begin anew.   bash hollowcrown/tools/test-game.sh :hollowcrown:runValeServer
+        valeServer {
+            type = 'gameTestServer'
+            gameDirectory = project.file('run/vale')
+            systemProperty 'hollowcrown.proof', 'true'
+            systemProperty 'hollowcrown.proof.sites', 'none'
+            systemProperty 'hollowcrown.valecheck', 'true'
+            systemProperty 'hollowcrown.seed', (project.findProperty('seed') ?: '1').toString()
+            jvmArgument '-Xmx5G'
+        }
         // Screenshot run: a client opens a normal world, flies to fixed views of the region, saves
         // run/shots/screenshots/hc-*.png and quits. The window opens on the primary display.
         //   gradle --offline :hollowcrown:runShotsClient
@@ -67,6 +78,20 @@ neoForge {
             systemProperty 'hollowcrown.shots.wait', '9999999'
             systemProperty 'hollowcrown.shots.views', project.file('tools/waste-check-view.txt').absolutePath
             systemProperty 'hollowcrown.wastecheck', 'true'
+            systemProperty 'hollowcrown.seed', '1'
+            jvmArgument '-Xmx6G'
+        }
+        // The valley's fights with their own creatures (ValeCheck): strengths, a picture of each kind, frames and ticks. The same
+        // jars as above, and a Solo Leveling jar for the levels. Pictures in run/monsters/screenshots/vale-*.png.  -Pfights=7,14
+        //   bash hollowcrown/tools/test-game.sh :hollowcrown:runValeShotsClient
+        valeShotsClient {
+            client()
+            gameDirectory = project.file(project.findProperty('packDir') ?: 'run/monsters')
+            systemProperty 'hollowcrown.shots', 'true'
+            systemProperty 'hollowcrown.shots.wait', '9999999'
+            systemProperty 'hollowcrown.shots.views', project.file('tools/waste-check-view.txt').absolutePath
+            systemProperty 'hollowcrown.valecheck', 'pictures'
+            if (project.hasProperty('fights')) systemProperty 'hollowcrown.vale.fights', project.findProperty('fights').toString()
             systemProperty 'hollowcrown.seed', '1'
             jvmArgument '-Xmx6G'
         }

@@ -112,6 +112,7 @@ public class SoloLeveling {
       NeoForge.EVENT_BUS.register(RaidRegistry.class);
       NeoForge.EVENT_BUS.register(Bosses.class);
       NeoForge.EVENT_BUS.register(Camps.class);
+      NeoForge.EVENT_BUS.register(ValleyRoads.class);
       NeoForge.EVENT_BUS.register(Wards.class);
       NeoForge.EVENT_BUS.register(OldGear.class);
       Mobs.init();
