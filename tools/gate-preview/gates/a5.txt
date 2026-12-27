@@ -1,0 +1,39 @@
+act broom SWEEP 10 16 22
+act broom JAB 11 16
+act broom OPEN 12
+act toller RAM 13 18
+act toller TOLL 18 26
+act toller OPEN 12
+act scaleling SPRING 10 18
+act scaleling NIP 9 13
+act scaleling OPEN 12
+act porter STAFF 17 24
+act porter HEAP 18 28
+act porter DOWN 30
+act castskin LASH 13 20
+act castskin WRAP 18 30
+act castskin RATTLE 24
+act castskin OPEN 12
+act ormoro BITE 14 19
+act ormoro SWEEP 20 28
+act ormoro SLAM 20 30
+act ormoro COIL 22 34
+act ormoro SHED 18
+act ormoro ROAR 24 36
+act ormoro RUSH 22 34
+act ormoro SEIZE 18 26 44
+act ormoro OPEN 20
+prop tail 1 at 24 44 100
+prop ribs 0 1 at 60
+prop fin 0 1 at 6
+prop bell 0 1 at 8
+prop sleeper 0 1 at 30
+prop lamp 20 8 at 5
+prop scale 1 at 20 40
+view eyes 0 -39.5 90 180 -16 mood=1
+view calm 0 -39.5 104 180 -14 mood=3
+view calmtop -16 0.5 -8 330 -10 mood=3
+prop head0 0 1 2 3 at 60
+prop head1 2 at 60
+view head -26 -5 70 200 -22
+view last1 38 -8.5 0 90 -8
