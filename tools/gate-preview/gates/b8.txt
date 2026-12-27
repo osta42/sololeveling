@@ -1,0 +1,33 @@
+act pruner SNIP 11 17
+act pruner LOP 13 21
+act pruner OPEN 12
+act waterer POUR 12 17
+act waterer SPRAY 13 20
+act waterer OPEN 12
+act bulb ROLL 14 30
+act bulb SPIT 12 20
+act bulb OPEN 20
+act gardener RAKE 16 24
+act gardener DIBBLE 8 16
+act gardener HARROW 30
+act bee STING 15 22
+act bee SWIPE 14 20 32
+act bee DROP 18 38
+act bee FAN 12 34
+act bee POLLEN 14
+act bee CHARGE 22 34
+act bee OPEN 20
+view lit 0 0.5 -23 0 -8 mood=1
+prop leaf0 0 1 at 30 54
+prop leaf1 0 at 5
+prop petal 0 1 2 3 at 8 25
+prop bud 0 1 at 60
+prop core 0 1 2 3 at 8 50
+prop flower 0 1 at 60
+prop daisy 0 1 at 24
+prop tree 20 8 at 5
+view flower 34 6 70 154 -12
+view garden1 -33 -13.5 33 110 2
+view morning 0 -19.5 65 180 -24 mood=2
+view morningheart 0 0.5 -23 0 -8 mood=2
+view morninghigh 50 34 56 138 30 mood=2
