@@ -123,7 +123,7 @@ public final class AshLordCrake extends AshPlan {
          for (int i = 0; i < DOORS.length; i++) {
             Vec3 at = this.before(i);
             FloorProp candle = this.prop("candle", DOORS[i][0], DOORS[i][1], 0.0F, 1.0F);
-            candle.moveTo(this.home.getX() + 0.5 + DOORS[i][0] * 0.93, at.y + 4.2, this.home.getZ() + 0.5 + DOORS[i][1] * 0.93, (float)Math.toDegrees(Math.atan2(DOORS[i][0], -DOORS[i][1])), 0.0F);
+            candle.moveTo(this.home.getX() + 0.5 + DOORS[i][0] * 0.93, at.y + 4.0, this.home.getZ() + 0.5 + DOORS[i][1] * 0.93, (float)Math.toDegrees(Math.atan2(DOORS[i][0], -DOORS[i][1])), 0.0F);
             this.candles.add(candle);
          }
       }

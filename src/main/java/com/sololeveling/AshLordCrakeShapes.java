@@ -8,12 +8,12 @@ import static com.sololeveling.Sculpt.v;
 /** What Tobit Crake, his helpers and the things of his fight are made of. Units of 1/16 block, faces to the south. */
 final class AshLordCrakeShapes {
    private static final Sculpt.Mat COATG = mat(Sculpt.CLOTH, 0, .05, 0x3a3228, 0x322b22, 0x443b2f), COATD = mat(Sculpt.CLOTH, 0, .04, 0x26211b, 0x1f1b16, 0x2e2821),
-      SACK = mat(Sculpt.STAINED, 0, .04, 0x7a6a4c, 0x6b5c41, 0x887757), PATCH = mat(Sculpt.STAINED, 0, .04, 0x59503f, 0x4e4637, 0x655b48), ROPE = mat(Sculpt.PLANK, 0, .05, 0x8c7850, 0x7a6845),
+      SACK = mat(Sculpt.CLOTH, 0, .04, 0x7a6a4c, 0x6b5c41, 0x887757), PATCH = mat(Sculpt.CLOTH, 0, .04, 0x59503f, 0x4e4637, 0x655b48), ROPE = mat(Sculpt.PLANK, 0, .05, 0x8c7850, 0x7a6845),
       FLESH = mat(Sculpt.CLOTH, 0, .1, 0x9c8874, 0x8d7a67, 0xaa9681), NAIL = mat(Sculpt.CLOTH, 0, .2, 0x4a4138, 0x40382f), WISP = mat(Sculpt.CLOTH, 0, .15, 0xb9b3a4, 0xa8a293, 0xc7c1b3),
       ASHWOOD = mat(Sculpt.PLANK, 0, .1, 0x7d6748, 0x6f5b3f, 0x8b7352), BLADE = mat(Sculpt.METAL, 0, .7, 0x5b5a58, 0x4f4e4d, 0x686765), EDGE = mat(Sculpt.METAL, 0, 1, 0xa9a7a2, 0x9a9893, 0xb9b7b1),
       WAX = mat(Sculpt.CLOTH, .08, .2, 0xe2d6b8, 0xd4c7a7, 0xeee3c8), FIRE = mat(Sculpt.GLOW, 4.5, 0, 0xffc060), PUPIL = mat(Sculpt.GLOW, 3.5, 0, 0xffd89a),
       SLATE = mat(Sculpt.ROCK, 0, .1, 0x55565c, 0x4a4b51, 0x606168), SLATED = mat(Sculpt.ROCK, 0, .1, 0x3c3d43, 0x34353a, 0x46474d), LOAM = mat(Sculpt.ROCK, 0, .02, 0x4b3a2a, 0x403123, 0x574432),
-      PIT = mat(Sculpt.CLOTH, 0, 0, 0x0b0908, 0x080706), SHROUD = mat(Sculpt.STAINED, 0, .03, 0x9b9282, 0x8a8272, 0xaaa191), BONES = mat(Sculpt.CLOTH, 0, .15, 0xb5a88e, 0xa4987f, 0xc4b79c);
+      PIT = mat(Sculpt.CLOTH, 0, 0, 0x0b0908, 0x080706), SHROUD = mat(Sculpt.CLOTH, 0, .03, 0x9b9282, 0x8a8272, 0xaaa191), BONES = mat(Sculpt.CLOTH, 0, .15, 0xb5a88e, 0xa4987f, 0xc4b79c);
 
    private AshLordCrakeShapes() {
    }

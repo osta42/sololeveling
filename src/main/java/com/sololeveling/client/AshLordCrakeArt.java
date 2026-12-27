@@ -17,7 +17,7 @@ final class AshLordCrakeArt extends FloorArt {
       }
       float beat = sin(age * 0.07F), swing = sin(step * 6.2832F), sway = swing * 26.0F * walk;
       float torso = 2.0F * beat + 6.0F * walk, turn = -swing * 7.0F * walk, head = -3.0F * beat, look = 0.0F, down = 0.0F, lean = 0.0F;
-      float armR = sway * 0.35F, armRz = 0.0F, foreR = 0.0F, spade = 0.0F, spadeZ = 0.0F, armL = -sway * 0.9F, foreL = -8.0F - 10.0F * walk, clod = 0.0F, sink = 0.0F;
+      float armR = sway * 0.35F, armRz = 0.0F, foreR = 0.0F, spade = 0.0F, spadeZ = 0.0F, armL = -sway * 0.9F, foreL = -8.0F - 10.0F * walk, clod = 0.0F, sink = 0.0F, grip = 0.0F;
       if (act == FloorMob.SLEEP || act == FloorMob.WAKE) {
          // sitting against his spade, the hat over his face
          float up = act == FloorMob.SLEEP ? 0.0F : ramp(t, 14, 44), low = 1.0F - up;
@@ -46,6 +46,7 @@ final class AshLordCrakeArt extends FloorArt {
          armL += -50.0F * late - 30.0F * lateHit - 20.0F * two;
          head += 10.0F * late - 16.0F * lateHit;
          lean = 0.14F * lateHit;
+         grip = hold(t, 2, 8, Lord.BLOW3 + 10, Lord.BLOW3 + 22);
          spadeZ = late * 3.0F * sin(age * 2.4F);
       } else if (act == Lord.EARTH) {
          float dig = hold(t, 1, 6, 10, 15), toss = hold(t, 13, Lord.THROWS + 1, Lord.THROWS + 5, Lord.THROWS + 14);
@@ -54,6 +55,7 @@ final class AshLordCrakeArt extends FloorArt {
          spade += -46.0F * dig - 62.0F * toss;
          armL += -40.0F * dig - 70.0F * toss;
          turn += 20.0F * dig - 26.0F * toss;
+         grip = hold(t, 12, 17, Lord.THROWS + 5, Lord.THROWS + 14);
          clod = t > 7 && t < Lord.THROWS ? 1.0F : 0.0F;
       } else if (act == Lord.GRAVE) {
          float point = hold(t, 3, Lord.POINTS, Lord.POINTS + 22, Lord.POINTS + 38);
@@ -79,12 +81,14 @@ final class AshLordCrakeArt extends FloorArt {
          armR += -80.0F * wind - 78.0F * hit;
          spade += -50.0F * wind - 84.0F * hit;
          turn += 58.0F * wind - 54.0F * hit;
+         grip = hold(t, Lord.OUT - 4, Lord.OUT, Lord.OUTBLOW + 10, Lord.OUTBLOW + 24);
          torso += 12.0F * hit;
       } else if (act == Lord.OWN) {
          sink = ramp(t, 6, Lord.SINKS) * (1.0F - ramp(t, Lord.RISES - 2, Lord.RISES + 3));
          float up = hold(t, Lord.RISES - 2, Lord.RISES + 3, Lord.RISES + 10, Lord.RISES + 26), spent = hold(t, Lord.RISES + 14, Lord.RISES + 24, Lord.RISES + 36, Lord.RISES + 44);
          armR -= 170.0F * up;
          spade -= 20.0F * up;
+         grip = up;
          armL -= 120.0F * up;
          torso += -16.0F * up + 26.0F * spent;
          head += 18.0F * spent;
@@ -93,6 +97,7 @@ final class AshLordCrakeArt extends FloorArt {
          torso -= 24.0F * open;
          armR -= 118.0F * open;
          armRz = 40.0F * open;
+         grip = open;
          spade -= 40.0F * open;
          armL -= 44.0F * open;
          down = 0.18F * open;
@@ -130,12 +135,15 @@ final class AshLordCrakeArt extends FloorArt {
          p.turn("leg" + w, s - 46.0F * bend, 0, 0).turn("shin" + w, Math.max(0.0F, -s) * 0.8F + 82.0F * bend, 0, 0);
       }
       p.turn("body", 0, turn * 0.35F, 0).turn("torso", torso, turn * 0.65F, 1.6F * swing * walk).turn("head", head - torso * 0.45F, look - turn * 0.5F, 0);
-      p.turn("armR", armR, 0, armRz).turn("foreR", foreR, 0, 0).turn("spade", spade - armR * 0.12F, 0, spadeZ).turn("armL", armL, 0, 0).turn("foreL", foreL, 0, 0);
+      p.turn("armR", armR, 0, armRz).turn("foreR", foreR, 0, 0).turn("spade", spade - armR * 0.12F, 0, spadeZ).move("spade", 0, -1.7F * grip * (float)Math.cos(Math.toRadians(spade - armR * 0.12F)), -1.7F * grip * (float)Math.sin(Math.toRadians(spade - armR * 0.12F))).turn("armL", armL, 0, 0).turn("foreL", foreL, 0, 0);
       p.turn("sack", 3.0F * sin(step * 12.5664F) * walk + 1.4F * beat, 0, 0).turn("hat", 0, 0, 2.0F * swing * walk);
       if (clod <= 0.0F) {
          p.hide("clod");
       }
       for (int i = 0; i < 13; i++) {
+         if (i == 2 || i == 3) {
+            continue; // left open in front
+         }
          p.turn("k" + i, (4.0F + 12.0F * walk) * sin(age * 0.19F + i * 1.3F), 0, 0);
       }
       boolean dark = act == FloorMob.SLEEP || act == FloorMob.WAKE && t < 18 || dying > 0.55F;
