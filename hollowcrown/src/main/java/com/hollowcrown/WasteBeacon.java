@@ -184,6 +184,9 @@ abstract class WasteBeacon extends WasteSite {
          return true;
       }
       boolean basket = Math.abs(at.getX() - this.x) <= 2 && Math.abs(at.getZ() - this.z) <= 2 && at.getY() >= g + this.roof + 2 && at.getY() <= g + this.roof + 6;
+      if (basket && GreatFires.free(level, this)) {
+         return false; // it has burned: a fire like any other
+      }
       if (basket) {
          player.displayClientMessage(Component.translatable("waste_beacon_north_west.basket"), true);
       }

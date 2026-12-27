@@ -120,9 +120,14 @@ final class AshLordTest {
       FakePlayer friend = FakePlayerFactory.get(level, new com.mojang.authlib.GameProfile(UUID.nameUUIDFromBytes("ash-friend".getBytes()), "AshFriend"));
       friend.setPos(player.getX(), player.getY(), player.getZ() + 1.0);
       level.players().add(friend);
-      step(lord, 21);
+      // the test can hang in the air, 200 blocks over the land: an attack that steps to a place on the floor (Crake's Tomb)
+      // takes the Lord out of sight of its hunters, which cannot happen on a real ground
+      for (int i = 0; i < 21; i++) {
+         lord.setPos(player.getX() + 5.0, player.getY(), player.getZ());
+         step(lord, 1);
+      }
       float two = lord.getMaxHealth();
-      // failed once in ten runs on 2026-12-27 and never when repeated 800 times: if it does again, this says what it saw
+
       String state = "tick " + lord.tickCount + ", act " + lord.act() + ", " + lord.hunters(200.0).size() + " hunters seen of " + level.players().size() + ", it at " + lord.position() + ", removed " + lord.isRemoved()
          + ", hunter at " + player.position() + " alive " + player.isAlive() + ", friend at " + friend.position() + " alive " + friend.isAlive() + " mode " + friend.gameMode.getGameModeForPlayer();
       step(lord, 40);

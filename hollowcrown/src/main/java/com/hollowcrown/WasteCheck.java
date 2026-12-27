@@ -641,6 +641,9 @@ public final class WasteCheck {
          int g = Terrain.height(spring.x, spring.z);
          BlockPos pool = BlockPos.betweenClosedStream(new BlockPos(spring.x - 12, g, spring.z - 12), new BlockPos(spring.x + 8, g + 10, spring.z + 12)).filter(p -> level.getFluidState(p).isSource() && level.getBlockState(p.above()).isAir()).map(BlockPos::immutable).findFirst().orElse(null);
          check(pool != null, "there is water in the terraces: " + pool);
+         var foreign = net.minecraft.util.random.WeightedRandomList.create(new net.minecraft.world.level.biome.MobSpawnSettings.SpawnerData(net.minecraft.world.entity.EntityType.CREEPER, 100, 1, 4));
+         var spawns = net.neoforged.neoforge.event.EventHooks.getPotentialSpawns(level, net.minecraft.world.entity.MobCategory.MONSTER, new BlockPos(spring.x, g + 1, spring.z), foreign);
+         check(Land.biome(spring.x, spring.z) == Land.B_SPRING && spawns.isEmpty(), "another mod's monster does not come to the terraces: " + spawns.unwrap().size());
          if (pool != null) {
             hunter.teleportTo(level, pool.getX() + 0.5, pool.getY() + 0.1, pool.getZ() + 0.5, 0, 0);
          }
@@ -660,7 +663,55 @@ public final class WasteCheck {
          check(now > 0.55 && now < 0.75, "the water heals slowly: " + now + " after five seconds, from a half");
          hunter.setHealth(hunter.getMaxHealth());
          level.setDayTime(6000);
+      } else if (t > 270) {
+         fires(level, (t - 280) / 40, (t - 280) % 40);
+      }
+   }
+
+   /** The four great baskets: dark before the king is at rest, lit once after it, and then left as hunters leave them, also over a restart. */
+   private static void fires(ServerLevel level, int which, int now) {
+      List<WasteSite> all = GreatFires.beacons();
+      Clears clears = Clears.of(level);
+      if (t < 280) {
+         return;
+      }
+      if (which >= all.size()) {
+         clears.rest = false;
          next();
+         return;
+      }
+      WasteSite b = all.get(which);
+      BlockPos top = GreatFires.top(b);
+      var lit = net.minecraft.world.level.block.CampfireBlock.LIT;
+      if (now == 0) {
+         check(all.size() == 4, all.size() + " beacons");
+         clears.rest = false;
+         go(level, b.x + 20, b.z, 3);
+      } else if (now == 25) {
+         var before = level.getBlockState(top);
+         check(before.is(Blocks.CAMPFIRE) && !before.getValue(lit) && !GreatFires.free(level, b) && !Explored.fire(hunter), b.name + ": before, it is laid and dark");
+         clears.rest = true;
+         if (which == 3) {
+            level.setBlockAndUpdate(top, Blocks.STONE.defaultBlockState()); // somebody has built here
+         }
+      } else if (now == 37 && which == 3) {
+         check(level.getBlockState(top).is(Blocks.STONE) && !Explored.fire(hunter), b.name + ": built over, it is left alone");
+      } else if (now == 37) {
+         var after = level.getBlockState(top);
+         boolean burns = after.is(Blocks.CAMPFIRE) && after.getValue(lit) && after.getValue(net.minecraft.world.level.block.CampfireBlock.SIGNAL_FIRE), near = Explored.fire(hunter);
+         hunter.moveTo(b.x + 62, hunter.getY(), b.z);
+         boolean far = Explored.fire(hunter);
+         hunter.moveTo(b.x + 20, hunter.getY(), b.z);
+         clears.rest = false;
+         boolean early = Explored.fire(hunter);
+         clears.rest = true;
+         check(burns && near && !far && !early, b.name + ": after, it burns with a signal's smoke; within 60 blocks " + near + ", beyond " + far + ", without the king's rest " + early);
+         level.setBlockAndUpdate(top, after.setValue(lit, false));
+         GreatFires.look(level);
+         boolean stays = !level.getBlockState(top).getValue(lit);
+         GreatFires.Lit.again(level);
+         GreatFires.look(level);
+         check(stays && GreatFires.free(level, b) && !level.getBlockState(top).getValue(lit) && !Explored.fire(hunter), b.name + ": put out it stays out, also once the world's notes are written and read again");
       }
    }
 
