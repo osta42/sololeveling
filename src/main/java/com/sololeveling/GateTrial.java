@@ -85,6 +85,7 @@ public final class GateTrial {
    public static void toOld(ServerPlayer player) {
       Map<String, Integer> all = new TreeMap<>();
       goal = null;
+      dice = -1;
       for (SealedGates.Site site : SealedGates.sites(player.getServer())) {
          all.merge("state " + site.state + (site.roll.world() == 0 ? " old" : " of the 48"), 1, Integer::sum);
          if (site.roll.world() == 0 && site.state <= SealedGates.OPEN
@@ -104,21 +105,47 @@ public final class GateTrial {
       go(player, goal.x, goal.z);
    }
 
+   /** Which chunk of the search was named last, -1 while an old gate is looked for; how many were tried; since when the ground is there. */
+   private static int dice = -1, tries, waiting;
+   /** Land the world already had when it was opened: no dice are thrown there. */
+   private static final Set<String> KNOWN = new java.util.HashSet<>();
+   private static final int TRIES = 5, PATIENCE = 20 * 30;
+
+   /** A hunter saved dead cannot enter anything. */
+   public static void revive(ServerPlayer player) {
+      if (player.isDeadOrDying()) {
+         LOG.info(P + "the hunter was saved dead: revived");
+         player.connection.player = player.getServer().getPlayerList().respawn(player, false, net.minecraft.world.entity.Entity.RemovalReason.KILLED);
+      }
+   }
+
    /** To land nobody has seen, where the world's own dice put a gate. */
    public static void toNew(ServerPlayer player) {
+      dice = tries = 0;
+      KNOWN.clear();
+      String[] files = player.getServer().getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT).resolve("region").toFile().list();
+      KNOWN.addAll(files == null ? List.of() : List.of(files));
+      nextNew(player);
+   }
+
+   /** The next chunk the dice name. As in play a gate may move off water, stay away where all is water, or yield to one close by. */
+   private static void nextNew(ServerPlayer player) {
       goal = null;
+      waiting = 0;
       long seed = player.serverLevel().getSeed();
-      for (int i = 0; i < 40000; i++) {
-         int x = 420 + i % 200, z = 420 + i / 200;
-         if (SealedGates.holdsGate(seed, x, z)) {
-            goalX = x * 16 + 8;
-            goalZ = z * 16 + 8;
-            LOG.info(P + "the dice put a gate at {} {}", goalX, goalZ);
-            go(player, goalX, goalZ);
+      for (; tries < TRIES && dice < 40000; dice++) {
+         int x = 420 + dice % 200, z = 420 + dice / 200;
+         // only ground that was never made: the dice are thrown when a chunk is new
+         if (SealedGates.holdsGate(seed, x, z) && !KNOWN.contains("r." + (x >> 5) + "." + (z >> 5) + ".mca")) {
+            dice++;
+            tries++;
+            LOG.info(P + "the dice put a gate at {} {} (try {} of {})", x * 16 + 8, z * 16 + 8, tries, TRIES);
+            go(player, x * 16 + 8, z * 16 + 8);
             return;
          }
       }
-      LOG.error(P + "no gate in 40000 chunks");
+      LOG.error(P + "FAULT: no gate of the dice stood after {} tries", tries);
+      dice = -2;
    }
 
    private static void go(ServerPlayer player, int x, int z) {
@@ -134,11 +161,42 @@ public final class GateTrial {
 
    /** Its stones stand; the hunter is set before them. */
    public static boolean built(ServerPlayer player) {
-      if (goal == null) {
-         goal = SealedGates.sites(player.getServer()).stream().filter(s -> s.x == goalX && s.z == goalZ).findFirst().orElse(null);
-      }
-      if (goal == null || goal.state != SealedGates.OPEN) {
+      if (dice == -2) {
          return false;
+      }
+      // off water a gate moves by up to 12 blocks, and is written down anew
+      goal = SealedGates.sites(player.getServer()).stream().filter(s -> Math.abs(s.x - goalX) <= 12 && Math.abs(s.z - goalZ) <= 12)
+         .min(Comparator.comparingInt(s -> Math.abs(s.x - goalX) + Math.abs(s.z - goalZ))).orElse(null);
+      if (goal == null || goal.state != SealedGates.OPEN) {
+         boolean ground = player.serverLevel().getChunkSource().getChunkNow(goalX >> 4, goalZ >> 4) != null;
+         if (ground && waiting == 0) {
+            waiting = player.getServer().getTickCount();
+         }
+         boolean late = waiting > 0 && player.getServer().getTickCount() - waiting > PATIENCE;
+         if (goal != null && goal.state == SealedGates.SKIPPED) {
+            LOG.info(P + "left {} {}: SKIPPED, water at all seven spots", goalX, goalZ);
+         } else if (goal == null && late) {
+            var close = SealedGates.sites(player.getServer()).stream().filter(s -> Math.abs(s.x - goalX) < SealedGates.SPACING && Math.abs(s.z - goalZ) < SealedGates.SPACING).findFirst();
+            if (close.isPresent()) {
+               LOG.info(P + "left {} {}: none recorded, the gate at {} {} (state {}) is closer than {}", goalX, goalZ, close.get().x, close.get().z, close.get().state, SealedGates.SPACING);
+            } else {
+               LOG.error(P + "FAULT: {} {}: none recorded, and no other gate near", goalX, goalZ);
+            }
+         } else {
+            if (late && (player.getServer().getTickCount() - waiting) % 200 == 1) {
+               LOG.error(P + "FAULT: {} {}: recorded and not built, state {}", goalX, goalZ, goal.state);
+            }
+            return false;
+         }
+         if (dice >= 0) {
+            nextNew(player);
+         } else {
+            toOld(player);
+         }
+         return false;
+      }
+      if (goal.x != goalX || goal.z != goalZ) {
+         LOG.info(P + "it moved off water, from {} {}", goalX, goalZ);
       }
       what = "rank " + goal.rank + " " + goal.roll;
       LOG.info(P + "stones at {} {} {}: {}", goal.x, goal.y, goal.z, what);
@@ -146,7 +204,40 @@ public final class GateTrial {
       return true;
    }
 
+   private static Vec3 from;
+   private static int steps;
+
+   /** Into an old gate, from its entrance towards its hall: each room's creatures come when a hunter is near. */
+   public static void walk(ServerPlayer player) {
+      from = player.position();
+      steps = 0;
+      player.getAbilities().flying = true;
+      player.onUpdateAbilities();
+   }
+
+   /** Creatures have come. */
+   public static boolean met(ServerPlayer player) {
+      BlockPos to = SealedGates.chestSpot(player);
+      if (to == null || from == null) {
+         return false;
+      }
+      List<Mob> mobs = SealedGates.mobsOf(player);
+      if (!mobs.isEmpty()) {
+         LOG.info(P + "{}: {} creatures {} blocks from the entrance: {}", what, mobs.size(), Math.round(player.position().distanceTo(from)), mobs.stream().map(GateTrial::name).distinct().toList());
+         return true;
+      }
+      if (steps++ % 10 == 0 && steps < 600) {
+         Vec3 at = from.lerp(Vec3.atBottomCenterOf(to), steps / 600.0);
+         player.teleportTo(player.serverLevel(), at.x, at.y + 1.0, at.z, Set.of(), -90.0F, 5.0F);
+      }
+      return false;
+   }
+
    public static void enter(ServerPlayer player) {
+      if (goal == null || goal.state != SealedGates.OPEN) {
+         LOG.error(P + "FAULT: no open gate to enter");
+         return;
+      }
       LOG.info(P + "{}: opened {}", what, SealedGates.open(player, goal));
    }
 

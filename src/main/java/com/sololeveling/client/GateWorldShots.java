@@ -54,9 +54,11 @@ public final class GateWorldShots {
 
    public GateWorldShots() {
       if (!WORLD.isEmpty()) {
+         this.steps.add(new Step(Kind.DO, "revive", 100, GateTrial::revive));
          this.steps.add(new Step(Kind.DO, "leave", 40, GateTrial::leave));
          this.steps.add(new Step(Kind.OPEN, "old-stones", SETTLE, GateTrial::toOld, GateTrial::built));
          this.steps.add(new Step(Kind.OPEN, "old", SETTLE, GateTrial::enter, GateTrial::stands));
+         this.steps.add(new Step(Kind.OPEN, "old-further", 60, GateTrial::walk, GateTrial::met));
          this.steps.add(new Step(Kind.DO, "leave", 40, GateTrial::leave));
          this.steps.add(new Step(Kind.OPEN, "new-stones", SETTLE, GateTrial::toNew, GateTrial::built));
          this.steps.add(new Step(Kind.OPEN, "new", SETTLE, GateTrial::enter, GateTrial::stands));
@@ -177,7 +179,7 @@ public final class GateWorldShots {
                if (this.in) {
                   this.last = this.t;
                   LOG.info(GateTrial.P + "{} stands after {} ticks", step.name, this.t);
-               } else if (this.t > OPENING) {
+               } else if (this.t > (step.name.equals("new-stones") ? OPENING * 3 : OPENING)) {
                   LOG.error(GateTrial.P + "{} did not open", step.name);
                   this.next();
                }

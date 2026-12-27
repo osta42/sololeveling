@@ -27,6 +27,20 @@ bash tools/gates-lanes.sh        # in the background; the answers: run/lanes/sum
   - s1: is the forge light enough to read, and still a forge?
   - c1: has the dome's inside no more black patches that look like holes?
   - a1: at which moment is the frame rate lowest (it fell to 18 once on eddiespc)?
+### G4, after the runs of 18:51 and 19:03 (read in the code on eddiespc, nothing changed or run there)
+The new gate that "never opened" can be the test's own fault. `GateTrial.toNew` takes the first chunk the dice name and `built` waits for a site at exactly that x and z. By design the mod does something else in three cases:
+1. water at the spot: `SealedGates.build` moves the gate by 8 or 12 blocks, so the site has another x and z and the test never sees it;
+2. water at all seven spots: state `SKIPPED`, no gate;
+3. another gate closer than `SPACING`: `consider` records nothing.
+
+First find out which it was (the site list of the third run: is there a site within 12 blocks, and in which state?). If it is none of these three, it is a fault of the gates: say so at once. Else mend the test on `claude/gates-40`:
+- `built` accepts a site within 12 blocks of the goal; if that site is `SKIPPED`, or none is recorded 30 seconds after the chunk is there, go on to the next chunk the dice name, five at most, and log why each was left;
+- a dead hunter is revived before anything else (run 1);
+- the last line of `tools/gate-pack.sh` must not count "NOT WON" as won.
+
+Only `GateTrial`, `GateWorldShots` and the script may change, so G1 to G3 stand; compile, push, and run G4 again. It passes when a naturally placed gate opens, is entered, is won, gives its chest and the way out. Give the commit: **that one is installed.**
+Also look: does the old gate have creatures further in (0 at the entrance is only a question if none ever come)?
+
 - [ ] **G4. The whole pack:** `bash tools/gate-pack.sh "$(cygpath -m "$PWD/hollowcrown/run/pack")" "<any saved world of an older version>" "$(cygpath -m "$PWD")/build/libs/solo-leveling-system-1.21.1-neoforge-2.78.0.jar"`, about 15 minutes. The world is copied, never changed. No older world there: say so and leave G4 open. Wanted: `PASSED: gates in the whole pack`.
   - Most of it was seen on eddiespc (below). Still open: the bosses `cataclysm:kobolediator`, `threateningly_mobs:the_regalhart` and `threateningly_mobs:solscarab_maximus` (their GUEST lines), and whether the game closes by itself with code 0.
   - The old gate was entered with 0 creatures at that moment. Do creatures come in it a little later (picture `gate-old-in.png`)?

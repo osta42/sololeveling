@@ -21,4 +21,8 @@ bash hollowcrown/tools/test-game.sh :hollowcrown:runPackShotsClient "-PpackDir=$
 mv "$pack"/screenshots/gate-*.png "$to/" 2>/dev/null; echo "== exit $code, pictures: $(ls "$to" | wc -l)"
 grep -a 'solo_leveling gateworlds\]\|FAULT' "$log" | sed 's/.*gateworlds\] //' | cut -c1-300
 grep -aE 'crash report|Game crashed|Mixin apply .*failed|has failed to load|Missing or unsupported' "$log" | cut -c1-220 | sort | uniq -c | head
-[ $code = 0 ] && grep -qa 'RESULT new .*WON\|RESULT .*WON' "$log" && grep -qa 'gateworlds\] rank.*one of the 48: false' "$log" && echo "PASSED: gates in the whole pack" || echo "FAIL: gates in the whole pack"
+# won means the new gate: entered as one of the 48, WON (never "NOT WON"), its chest full, the hunter home, no FAULT of a gate, and all 16 bosses had their turn
+r="$(grep -a 'gateworlds\] RESULT rank' "$log")"; o="$(grep -a 'gateworlds\] OUT rank' "$log")"
+guests="$(grep -a 'gateworlds\] GUEST' "$log" | grep -c 'blocks changed')"; echo "bosses that had their turn: $guests of 16"
+[ $code = 0 ] && grep -q ' WON after' <<< "$r" && ! grep -q 'NOT WON' <<< "$r" && grep -q 'chest \[.*way out: home' <<< "$o" && ! grep -qa 'gateworlds\] FAULT' "$log" \
+  && grep -qa 'gateworlds\] rank.*one of the 48: false' "$log" && grep -qa 'gateworlds\] done' "$log" && [ "$guests" -ge 16 ] && echo "PASSED: gates in the whole pack" || { echo "FAIL: gates in the whole pack"; exit 1; }
