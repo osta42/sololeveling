@@ -245,7 +245,7 @@ Checked on disk 2026-12-21 03:45. Tonight (owner asleep, overnight yes) the lead
 - Never seen in a game: the Corpse mod hand-off in a found dungeon, Lootr on refreshed raids (Cataclysm bosses on Spire floors and a death on a floor were seen 2026-12-21), banding in a real world, any new skill being cast. **All in-game checks are listed in `docs/PLAYTEST.md`.**
 
 ## 7. Next steps (each needs the owner's direction first)
-**The way to the castle (owner, 2026-12-27):** fights by day on all four roads and sixteen places in the Stillvale and Wakewood. Planned, nothing built: `docs/overhaul/VALLEY-JOURNEY.md`, checklist section R.
+**The way to the castle (owner, 2026-12-27):** built and tested, not installed, for a new world: monsters by day, 32 road fights, the Stone Yard, the Westgate, the Old Kings' Barrow, the Choir Steps. Not begun: twelve places, street lamps, little ruins and rocks, the stone train. Nobody has played it; frame rate and the pack's own creatures at the places are open. Plan and notes: `docs/overhaul/VALLEY-JOURNEY.md` (story spoilers), checklist section R.
 
 **Owner, 2026-12-20: "the game feels fine"; the core is done, now the polish and the other mods. Quiz answers, in this order:**
 1. **Done (installed, owner confirmed 2026-12-21).** Saint's Dragons on 1.21.1: port it again from the 1.20.1 source (`../saintsdragons-src`, Forge/Architectury) to NeoForge 1.21.1, using the 26.2 port in `../saintsdragons-neoforge` only as notes. GeckoLib 4.9.6 for 1.21.1 comes from the pack's own mods folder (no download). JEI and Jade compat in (both in the pack); Epic Fight and EMI stay parked (not in the pack). Dragons ported as they are; the riding quiz comes later.

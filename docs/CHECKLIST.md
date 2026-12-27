@@ -255,6 +255,7 @@ Plan, map and every choice: `docs/overhaul/VALLEY-JOURNEY.md`. This replaces the
 - [ ] **R2. The action** (piece V1): monsters by day, 32 road fights, a road cleared. Needs no new world.
 - [~] **R3a. The Westgate** (V3, branch `claude/valley-westgate`, 2026-12-27): the first great place and the first captain, built and tested with stand-ins. What was checked and what was not: `VALLEY-JOURNEY.md` 9.3. Not merged, not installed.
 - [~] **R3c. The Old Kings' Barrow** (branch `claude/valley-barrow`, 2026-12-27): the second great place, built and tested with stand-ins. What was checked and what was not: `VALLEY-JOURNEY.md` 9.4. Not merged, not installed.
+- [~] **R3d. The Choir Steps** (branch `claude/valley-choir`, 2026-12-27): the third great place and the second captain, built and tested with stand-ins and with the pack's own creatures. What was checked and what was not: `VALLEY-JOURNEY.md` 9.5. Not merged, not installed.
 - [ ] **R3. The places** (V2 to V8): what is left of Evenholm, four captains. Needs a new world. Owner, 2026-12-27: "Keep it all ruins", no standing houses.
 - [ ] **R3b. Rocks, little ruins, signposts and street lamps** (V9; the owner's ideas, 2026-12-27).
 - [ ] **R4. Finds and events** (V10), then each road walked whole (V11).

@@ -79,6 +79,9 @@ public final class ValleyPaths {
          new Lead("westgate", PLAIN, -690, 50, -701, 59, -711, 73, -716, 91, -718, 108, -715, 121),
          // the few steps from the road to the barrow's forecourt
          new Lead("kings-barrow", PLAIN, 35, -542, 41, -538, 47, -532, 51, -526, 52, -522),
+         // from the road to the passage under its columns, and a few steps from the old side trail to its northern way in
+         new Lead("choir-steps", PLAIN, -33, 786, -46, 779, -58, 767, -70, 757, -80, 747, -88, 743),
+         new Lead("choir-steps", PLAIN, -139, 697, -143, 701, -146, 706),
          new Lead("schoolhouse", PLAIN, -782, -50, -770, -70, -754, -90, -746, -98),
          new Lead("fever-house", FAINT, 546, -170, 570, -182, 590, -186),
          new Lead("root-cellar", PLAIN, 450, 366, 434, 350, 426, 330, 426, 310, 426, 290, 438, 270, 458, 246),
