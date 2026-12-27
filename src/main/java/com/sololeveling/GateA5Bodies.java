@@ -359,6 +359,7 @@ final class GateA5Bodies {
       s.bar(v(0, 94, 10), v(0, 91.4, 26), v(1, 0, 0), 6, 2.4, COP);
       s.bar(v(0, 87, 26), v(0, 86, 31), v(1, 0, 0), 11, 7, STD);
       for (int d = -1; d <= 1; d += 2) {
+         s.bone("head", "", null);
          s.bar(v(d * 8.6, 95.4, 2), v(d * 6.6, 93.4, 14), v(d * .4, 1, 0), 4.4, 4, STD);
          s.disc(v(d * 9, 91, 8), Sculpt.norm(v(d, .1, .5)), 3, 2, 8, MAW);
          s.disc(v(d * 2.8, 90.4, 30.4), Sculpt.norm(v(d * .4, .5, 1)), 1.3, 1.6, 6, MAW);

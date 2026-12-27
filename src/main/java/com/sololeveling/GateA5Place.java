@@ -213,7 +213,7 @@ final class GateA5Place {
    private static Block scale(int x, int k, int z, double d, double along, int feet) {
       int w = (int)Math.floor(along / 3 + (Math.floorMod(k, 2) == 0 ? 0.5 : 0));
       if (feet - k > 6) {
-         return pick(x, k, z, Blocks.CALCITE, Blocks.SMOOTH_SANDSTONE, Blocks.CALCITE);
+         return pick(x, k, z, Blocks.ANDESITE, Blocks.POLISHED_ANDESITE, Blocks.TUFF_BRICKS);
       }
       return Math.floorMod(w + k, 3) == 0 ? Blocks.DEEPSLATE_TILES : n(w, k, 6) > 0.90 ? Blocks.MOSS_BLOCK : Math.floorMod(w + k, 3) == 1 ? Blocks.TUFF_BRICKS : Blocks.POLISHED_TUFF;
    }

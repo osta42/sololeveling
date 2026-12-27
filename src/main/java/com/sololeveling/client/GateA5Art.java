@@ -544,12 +544,12 @@ final class GateA5Art extends FloorArt {
 
    /** The great head: over the south side at first; at the summit when it breathes; at last away, and shut. */
    private static void head(DeepArt.Pose p, int m, float age, int state, float since) {
-      float wide = 0, yaw = -30, pitch = 24, neck = 0, lift = 0, jaw = 9, roll = 0, breath = sin(age * 0.0393F);
+      float wide = 0, yaw = -30, pitch = 14, neck = 0, lift = 0, jaw = 9, roll = 0, breath = sin(age * 0.0393F);
       switch (state) {
          case GateA5Serpent.WAKES -> {
             wide = ramp(since, 0, 30) * (since > 34 && since < 40 ? 0.1F : 1);
             float up = ramp(since, 10, 60);
-            pitch = 24 - 14 * up;
+            pitch = 14 - 4 * up;
             yaw = -30 + 8 * sin(since * 0.02F) * up;
             jaw = 9 + 14 * hold(since, 20, 40, 60, 90);
             lift = 0.4F * up;

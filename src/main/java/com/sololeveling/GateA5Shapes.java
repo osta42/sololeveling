@@ -101,6 +101,7 @@ final class GateA5Shapes {
       }
       for (int k = -1; k <= 1; k += 2) {
          String side = k < 0 ? "R" : "L";
+         s.bone("skull", "", null);
          s.bar(v(k * 66, 74, 40), v(k * 50, 66, 128), v(k * .4, 1, 0), 26, 24, STD);
          s.disc(v(k * 66, 46, 98), norm(v(k, .1, .55)), 19, 10, 10, MAW);
          s.bar(v(k * 60, 26, 60), v(k * 54, 12, 180), v(0, 1, 0), 20, 12, STL);

@@ -141,16 +141,16 @@ public final class GateA5 extends GatePlan {
    @Override
    public List<View> views() {
       return List.of(new View("arrive", 0, -39.5, 104, 180, -14), new View("road", -40, -39.5, 58, 100, -6), new View("foot", -60, -39.5, 33, 300, -14), new View("bells", -13, -31.5, 45, 270, -2), new View("east", 44, -23.5, 14, 200, 2), new View("eastback", 62, -23.5, -12, 30, 4),
-         new View("north", 14, -15.5, -46, 100, 2), new View("cave", 9, -27.5, 21, 270, 4), new View("laststair", -38, -8.5, 0, 270, -8), new View("summit", -20, 0.5, 0, 270, -14), new View("face", 0, 0.5, -15, 0, -20), new View("rim", 10, 0.5, -12, 215, 8),
+         new View("north", 14, -15.5, -46, 100, 2), new View("cave", 9, -27.5, 21, 270, 4), new View("laststair", -38, -8.5, 0, 270, -8), new View("summit", -20, 0.5, 0, 270, -14), new View("face", 6, 0.5, -17, 8, -20), new View("rim", 10, 0.5, -12, 215, 8),
          new View("high", 60, 34, 84, 145, 32), new View("back", -70, 20, -66, 315, 24),
          new View("broom", 0, 0.5, 10, 180, 0, 16, "broom", GateA5Keepers.Broom.SWEEP), new View("jab", 0, 0.5, 10, 180, 0, 12, "broom", GateA5Keepers.Broom.JAB),
          new View("ram", 0, 0.5, 10, 180, 0, 13, "toller", GateA5Keepers.Toller.RAM), new View("toll", 0, 0.5, 10, 180, 0, 22, "toller", GateA5Keepers.Toller.TOLL),
          new View("spring", 0, 0.5, 10, 180, 0, 12, "scaleling", GateA5Keepers.Scaleling.SPRING), new View("nip", 0, 0.5, 10, 180, 0, 13, "scaleling", GateA5Keepers.Scaleling.NIP),
          new View("staff", 0, 0.5, 11, 180, -6, 16, "porter", GateA5Keepers.Porter.STAFF), new View("heap", 0, 0.5, 11, 180, -6, 14, "porter", GateA5Keepers.Porter.HEAP), new View("down", 0, 0.5, 11, 180, -6, 28, "porter", GateA5Keepers.Porter.DOWN),
          new View("lash", 0, 0.5, 11, 180, -6, 18, "castskin", GateA5Keepers.CastSkin.LASH), new View("wrap", 0, 0.5, 11, 180, -6, 30, "castskin", GateA5Keepers.CastSkin.WRAP), new View("rattle", 0, 0.5, 11, 180, -6, 20, "castskin", GateA5Keepers.CastSkin.RATTLE),
-         new View("bite", 0, 0.5, 13, 180, -12, 18, "ormoro", GateA5Ormoro.BITE), new View("sweep", 0, 0.5, 13, 180, -12, 25, "ormoro", GateA5Ormoro.SWEEP), new View("slam", 0, 0.5, 13, 180, -12, 26, "ormoro", GateA5Ormoro.SLAM),
-         new View("coil", 0, 0.5, 13, 180, -12, 26, "ormoro", GateA5Ormoro.COIL), new View("shed", 0, 0.5, 13, 180, -12, 12, "ormoro", GateA5Ormoro.SHED), new View("roar", 0, 0.5, 13, 180, -12, 34, "ormoro", GateA5Ormoro.ROAR),
-         new View("rush", 0, 0.5, 13, 180, -12, 30, "ormoro", GateA5Ormoro.RUSH), new View("seize", 0, 0.5, 13, 180, -12, 34, "ormoro", GateA5Ormoro.SEIZE));
+         new View("bite", 7, 0.5, 13, 152, -12, 18, "ormoro", GateA5Ormoro.BITE), new View("sweep", 7, 0.5, 13, 152, -12, 25, "ormoro", GateA5Ormoro.SWEEP), new View("slam", 7, 0.5, 13, 152, -12, 26, "ormoro", GateA5Ormoro.SLAM),
+         new View("coil", 7, 0.5, 13, 152, -12, 26, "ormoro", GateA5Ormoro.COIL), new View("shed", 7, 0.5, 13, 152, -12, 12, "ormoro", GateA5Ormoro.SHED), new View("roar", 7, 0.5, 13, 152, -12, 34, "ormoro", GateA5Ormoro.ROAR),
+         new View("rush", 7, 0.5, 13, 152, -12, 30, "ormoro", GateA5Ormoro.RUSH), new View("seize", 7, 0.5, 13, 152, -12, 34, "ormoro", GateA5Ormoro.SEIZE));
    }
 
    // ---------------------------------------------------------------- creatures
@@ -247,7 +247,7 @@ public final class GateA5 extends GatePlan {
       this.put(stage, f, skin + 1, skin, toller.get(), stage.count(hunt ? 0 : 1), 5, k);
       if (!hunt) {
          for (int i = 0; i < stage.elites(1); i++) {
-            int[] p = place.at(house, i == 0 ? 0 : 8, 9), c = place.at(skin, i == 0 ? 3 : -9, 9);
+            int[] p = place.at(house, i == 0 ? 0 : 8, 9), c = place.at(skin, i == 0 ? 4 : -9, i == 0 ? 12 : 10.5);
             stage.add(house + 1, porter.get(), p[0], GateA5Place.floor(house), p[1], GateA5Path.up(GateA5Path.LANDING[house], stage.arrangement) + 180);
             stage.add(skin + 1, castskin.get(), c[0], GateA5Place.floor(skin), c[1], GateA5Path.up(GateA5Path.LANDING[skin], stage.arrangement) + 180);
          }
