@@ -160,6 +160,9 @@ final class AshLordTest {
          chest(level, player, friend, plan, chests.get(0), what, check);
       }
       lord.discard();
+      // the raid's checks count every monster near them, and no tick passes before they do
+      long left = level.getEntitiesOfClass(FloorMob.class, lord.getBoundingBox().inflate(100.0), one -> !one.isRemoved()).size();
+      check.accept(what + " takes all it raised along when it goes (" + left + " left)", left == 0);
       rolls(level, player, plan, what, check);
    }
 
