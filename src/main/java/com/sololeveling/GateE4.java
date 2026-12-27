@@ -144,7 +144,7 @@ public final class GateE4 extends GatePlan {
 
    @Override
    public List<View> views() {
-      return List.of(new View("entry", 0, 2.2, 20, 180, -4), new View("up", 0, 0.2, 9, 180, -74), new View("heap", -4, 0.2, 3, 200, -4), new View("over", 15, 13, 15, 135, 30), new View("back", 0, 0.2, -14, 0, -8),
+      return List.of(new View("entry", 0, 2.2, 20, 180, -4), new View("up", 0, 0.2, 9, 180, -74), new View("heap", -4, 0.2, 3, 200, -4), new View("over", 15, 13, 15, 135, 30), new View("back", 3.5, 0.7, -18, 12, -6),
          new View("wreck", 6, 0.2, -4, 230, -2), new View("wreck1", -5, 0.2, -3, 130, -2), new View("drain", -12, 0.2, 2, 104, -2), new View("drain1", 12, 0.2, 2, 256, -2), new View("meadow", 11, GateE4Well.TOP + 1, 13, 150, 4),
          new View("roll", 3, 0.2, 6, 160, 6, 13, "tuppence", GateE4Tuppence.ROLL), new View("plunge", 3, 0.2, 6, 160, -4, 30, "dipper", GateE4Dipper.PLUNGE), new View("toss", 3, 0.2, 6, 160, 0, 12, "wellwisher", GateE4Wellwisher.TOSS),
          new View("snap", 3, 0.2, 8, 170, -2, 12, "gulp", GateE4Gulp.SNAP), new View("belly", 3, 0.2, 8, 170, -2, 14, "gulp", GateE4Gulp.FLOP), new View("comes", 3, 0.2, 8, 170, 0, 27, "gulp", GateE4Gulp.COMES),

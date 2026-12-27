@@ -4,6 +4,8 @@ Rank E. Purge only, no twist. Lord: **Gulp** (new). Colour of the gate: well wat
 
 ![Concept](../shots/gates/worlds/e4-wishing-well.png)
 
+Plan, section and warnings, drawn from the built numbers: [e4-wishing-well.png](e4-wishing-well.png) ([svg](e4-wishing-well.svg)).
+
 ## 1. In one breath
 You stand at the bottom of a well so deep that the sky is a coin. People have thrown wishes down it for a thousand years, and they lie here, all of them, deep enough to swim in. Something does swim in them. It has the hide of an old purse and the mouth of one too, and it comes up under your feet. When it is dead the rain starts, the well fills, and the water carries you up to the grass.
 
@@ -20,17 +22,17 @@ Counted from the middle of the floor; hunters' feet at y 0, north is -z.
 | What | Where |
 |---|---|
 | Floor of coins | a round, 26 blocks to the wall. Flat within 16; heaps climb against the wall, up to 4 high, in half steps |
-| Landing (the way in) | a worn stone pier at the south wall, 2 high, its middle at (0, 2, 19), broad steps down |
-| The heap | (0, -8), 4.6 wide, 3 high, with two brass balls lying on top of it. It is asleep |
+| Landing (the way in) | a round of worn stone at the south wall, 2 high, its middle at (0, 2, 20), broad half steps down all round |
+| The heap | (0, -8), 4.8 to its edge, 3 high, with two brass balls lying on top of it. It is asleep |
 | Great coins | four, see the arrangements |
-| The belly of the well | walls straight up for 6, then closing like a bell to a shaft 10 wide at y 34. Eight ribs of dark stone run up into it. Between them blind arches, a green line where the water once stood |
-| The shaft | y 34 to 88, 9 to 10 wide: courses of tuff, stone brick and moss, a ring of old carved stone every 18, niches with a candle and somebody's coin in them, ferns, roots |
-| The rim | y 88. A beam and a winch across it, black against the sky. The rope hangs all the way down, a bucket on its end, 13 above the coins |
+| The belly of the well | walls straight up for 6, then closing like a bell to a shaft 19 across at y 30. Eight ribs of dark stone run up into it. Between them blind arches, a green line where the water once stood |
+| The shaft | y 30 to 72, 19 across at the foot and 16 at the mouth: courses of tuff, stone brick and moss, rings of old carved stone at 30, 44 and 58, six niches with a candle and somebody's coin in them, ferns, roots |
+| The rim | y 72. Two posts and a beam across it, black against the sky; in "The roof" the winch is still on it. The rope hangs all the way down, a bucket on its end, 9 above the coins |
 | Up there | a meadow, low hills round it with a few birches, a sky after rain. Nobody sees it before the end |
 
 **Light.** The sky is the only light: a pale shaft of it stands on the heap and moves a little. The coins throw it back, so it is dim but warm below and cold above. Candles in the arches show the wall. The ground is always readable.
 
-**Blocks.** Coins: raw gold, gold, and cut copper in four ages with its slabs for the half steps; small carved coins lie over all of it, flat, tilted, on edge. Wall: tuff bricks, stone bricks (mossy, cracked), deepslate bricks for the ribs, dark prismarine and weathered copper at the water line. About 40,000 blocks; the limit is 60,000.
+**Blocks.** Coins: raw gold, gold, and cut copper in four ages with its slabs for the half steps; small carved coins lie over all of it, flat, tilted, on edge. Wall: tuff bricks, stone bricks (mossy, cracked), deepslate bricks for the ribs, dark prismarine and weathered copper at the water line. 41,922 and 42,092 blocks; the limit is 60,000.
 
 ### Two arrangements
 | | 0, "The winch" | 1, "The roof" |
@@ -63,7 +65,7 @@ Health is the rank's (10 ordinary monsters), damage 1.5. The first half and the 
 
 | Attack | Warning | What it does | Open afterwards |
 |---|---|---|---|
-| **Snap** | 18 ticks, a wedge 4.6 long | bites. 0.9, can be parried: then it holds its jaw for 40 ticks | 20 |
+| **Snap** | 18 ticks, a wedge 4.8 long | bites. 0.9, can be parried: then it holds its jaw for 40 ticks | 20 |
 | **Belly** | 16 ticks crouch, ring 3.2 | hops up to 8 blocks and lands on its belly. 1.2, dents. In the second half coins shaken loose above fall on four places | 26 |
 | **Dive, and up** | it goes in head first; knobs and wave run to the hunter who stands farthest off; it stops, ring 2.7, 24 ticks (20 in the second half) | comes up mouth first. 1.1, throws. Whoever stood in the very middle is swallowed | 44, half out of the coins; **90 if a great coin was in the way**, and a quarter more damage |
 | **Swallowed** | - | held 34 ticks in the purse, then spat out for 0.4. A friend's blow frees at once. It goes nowhere meanwhile | - |
@@ -105,5 +107,21 @@ Whoever goes back into the well floats on top of it: it is full now.
 - The hunters are carried by the water without real water blocks; only the last two blocks at the rim are real.
 - No jumping, no falling: the floor holds everywhere.
 
-## 9. What only a game can show
-Written when it is built.
+## 9. What was built, and where it differs from the first plan
+Built 2026-12-26 in `GateE4*.java`, `client/GateE4Art.java` and `client/GateE4Glow.java`. No shared file was changed. 10,900 carved boxes; the limit is 24,000.
+- **The well is 72 deep**, not 88. The sky is still a coin, and the way up takes 13 seconds instead of dragging on.
+- **Warnings lie on top of the small carved coins**, a hand's breadth over the floor, so that no coin hides them.
+- **Rain, wishes, the shaft of light and the rising water are drawn**, not made of particles or blocks. When the well is full there is one block of real water between the kerbs and something under it that holds.
+- **A rainbow** stands over the hills at the end. The bucket floats up with the water.
+- **Red gates and waves** cannot be rolled at rank E. Both are written all the same, for the test run.
+
+**Checked without the game:** it compiles; heart and every creature can be walked to in both arrangements and nobody begins inside a block, for one to four hunters; every picture of `tools/gate-preview` was looked at, and the ending at ticks 60, 150, 300, 420 and 470. The walk check says the chest (y 72) cannot be reached on foot and that Gulp does not fit where it begins. Both are meant: the water carries everyone up, and the heap is flattened before Gulp comes out of it.
+
+## 10. What only a game can show
+1. **Being carried up**: whether it is smooth for the hunter's own eyes, with several hunters, when someone swims against it, and whether one can always climb out at the rim. The most important one.
+2. Whether the wave of coins can be followed by eye, and whether 24 and 20 ticks are enough to reach a great coin or step aside.
+3. The pull of the breath and of the churn: strong but beatable by running.
+4. Being swallowed: what the camera sees, and that a friend's blow frees at once.
+5. Leaving the game in the middle of the ending and coming back: one is set on top of the water.
+6. The drawn water, the light and the warnings with shaders on.
+7. How long it takes: 4 to 5 minutes is a guess.

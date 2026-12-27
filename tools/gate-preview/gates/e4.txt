@@ -1,0 +1,23 @@
+act tuppence 10 6 13 24
+act tuppence 11 7 11 15
+act tuppence 12 4 16 30
+act dipper 10 12 24 30
+act dipper 11 20 34 45
+act dipper 12 10 30
+act wellwisher 10 8 18
+act wellwisher 11 8 20 40
+act gulp 10 13 19 28
+act gulp 11 12 21 27 34
+act gulp 12 6 13 30 flag=0
+act gulp 13 12 25 28 48
+act gulp 14 16 30
+act gulp 15 30 73
+act gulp 16 14 40 flag=1
+act gulp 18 10 28
+act gulp 19 12 35
+act gulp 20 26 60
+prop knobs 0 1 at 10 50
+prop great 0 1 2 3 at 3 12 40
+prop falls 24 at 10 22 28
+prop whirl 0 at 20
+prop silver 0 1 at 10 60
