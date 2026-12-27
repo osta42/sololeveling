@@ -7,6 +7,7 @@
 | [story/LORE.md](story/LORE.md) | the whole truth: people, timeline, every region, boss, floor and gate, eleven mysteries and their answers. Spoils everything |
 | [story/PIECES.md](story/PIECES.md) | 124 books, letters, signs and songs, word for word, with where each lies |
 | [story/QUESTBOOK.md](story/QUESTBOOK.md) | the quest book, second edition, page by page |
+| [story/NAMES.md](story/NAMES.md) | names and short lines for boss bars, keepsakes and places |
 | [story/BUILDING.md](story/BUILDING.md) | how and in which order it is built and tested |
 
 **Everything below this line, and all four pages above, gives the story away. The owner wants to play it fresh with friends: builders read it, the owner need not, and nobody quotes it to them.**
