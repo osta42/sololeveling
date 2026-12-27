@@ -253,6 +253,7 @@ public final class RoadCheck {
             named.addAll(s.boards());
          }
       }
+      RingSide.ALL.forEach(s -> named.addAll(s.boards()));
       for (Waste.Site s : Waste.SITES) {
          if (!named.contains(s.name())) {
             out.println("no signpost names " + s.name());

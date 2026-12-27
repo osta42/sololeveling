@@ -209,9 +209,13 @@ final class LordGround {
       }
       for (WasteSite site : Places.ALL) {
          if (site.lord() != null) {
-            tick(level, site, fight(site));
+            Fight f = fight(site);
+            tick(level, site, f);
+            if (!f.begun && may(level, site)) {
+               FarSigns.show(level, site);
+            }
          }
-         if (level.getGameTime() % 20 == 7 && (site.lord() == null || FIGHTS.get(site.name).body != null) && !level.getPlayers(p -> !p.isSpectator() && off(site, p) < 340).isEmpty()) {
+         if (level.getGameTime() % 20 == 7 && !level.getPlayers(p -> !p.isSpectator() && off(site, p) < 340).isEmpty()) {
             site.seen(level);
          }
       }

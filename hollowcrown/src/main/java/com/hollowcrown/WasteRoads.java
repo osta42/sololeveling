@@ -139,14 +139,21 @@ final class WasteRoads {
          return new Column(Math.floor(top * 8) / 8, 0);
       }
       // in runs the kerbs still stand half a block proud, so the road's two edges show from far off
-      boolean proud = way > half && ours > 0.5 && Terrain.noise(x / 8.0, z / 8.0, 1305) + 0.3 * (Land.unit(x, z, 1306) - 0.5) > 0.12;
+      boolean proud = way > half && ours > 0.5 && RingLine.way(x, z) > MournersRing.HALF + 2 && Terrain.noise(x / 8.0, z / 8.0, 1305) + 0.3 * (Land.unit(x, z, 1306) - 0.5) > 0.12;
       return new Column(Math.round(2 * top) / 2.0 + (proud ? 0.5 : 0), stone[0]);
    }
 
    /** The y of the highest whole block of the finished ground, the road's shoulders counted. */
    static int ground(int x, int z) {
       Column c = column(x, z);
-      return c == null ? Terrain.height(x, z) : c.y();
+      Integer ring = MournersRing.ground(x, z);
+      return ring != null ? ring : c == null ? Terrain.height(x, z) : c.y();
+   }
+
+   /** Where feet stand on the finished ground here: the road's, or the land's. */
+   static double top(int x, int z) {
+      Column c = column(x, z);
+      return c == null ? Terrain.exact(x, z) + 1 : c.top;
    }
 
    private static BlockState half(int mat) {
@@ -166,6 +173,9 @@ final class WasteRoads {
       }
       int y = c.y(), eighths = (int) Math.round((c.top - Math.floor(c.top)) * 8);
       BlockState own = chunk.getBlockState(new BlockPos(x, land, z));
+      if (own.isAir() || own.getBlock() instanceof SnowLayerBlock) {
+         own = Blocks.TUFF.defaultBlockState(); // loose ash carries nobody: it would be a hole in the road
+      }
       for (int up = land + 1; up < y; up++) {
          Marks.put(chunk, x, up, z, Blocks.TUFF.defaultBlockState());
       }
@@ -229,9 +239,32 @@ final class WasteRoads {
             double[][] p = line(from[0], from[1], x, z, Math.min(9, best / 16), 1.1, false);
             for (int i = 4, n = 0; i < p.length - 2; i += 7 + (n * 5 & 3), n++) {
                int mx = (int) Math.round(p[i][0] + (n % 2 == 0 ? 2 : -2)), mz = (int) Math.round(p[i][1] + (n % 2 == 0 ? -2 : 2));
-               if (!Waste.near(mx, mz, 2) && column(mx, mz) == null) {
+               if (!Waste.near(mx, mz, 2) && column(mx, mz) == null && RingLine.way(mx, mz) > 6) {
                   MARKERS.add(new int[] {mx, mz, n});
                }
+            }
+         }
+      }
+
+      static {
+         // from the Mourners' Ring to the edge of each new place
+         for (WasteSite s : Places.ALL) {
+            if (s.area != Places.Area.ASH) {
+               continue;
+            }
+            double best = s.reach + 50;
+            double[] from = null;
+            for (int i = 0; i < RingLine.length(); i++) {
+               double[] p = RingLine.point(i);
+               double d = Math.hypot(p[0] - s.x, p[1] - s.z);
+               if (d < best) {
+                  best = d;
+                  from = p;
+               }
+            }
+            if (from != null && best > s.reach + 6) {
+               double t = (best - s.reach + 2) / best;
+               line((int) Math.round(from[0]), (int) Math.round(from[1]), (int) Math.round(from[0] + (s.x - from[0]) * t), (int) Math.round(from[1] + (s.z - from[1]) * t), 1.5, 1.6, false);
             }
          }
       }
@@ -275,7 +308,7 @@ final class WasteRoads {
 
    private static void trail(ChunkAccess chunk, Line line, int x, int z) {
       double[] on = on(line, x, z);
-      if (on[0] > line.half + 0.5 * Terrain.noise(x / 7.0, z / 7.0, 1313) || Terrain.trail(x, z) < Land.roadHalf(x, z) + 1 || Waste.near(x, z, 0) || Camps.pad(x, z)
+      if (on[0] > line.half + 0.5 * Terrain.noise(x / 7.0, z / 7.0, 1313) || RingLine.way(x, z) < 5 || Terrain.trail(x, z) < Land.roadHalf(x, z) + 1 || Waste.near(x, z, 0) || Camps.pad(x, z)
             || !Range.ash(x, z, Math.sqrt((double) x * x + (double) z * z))) {
          return;
       }
@@ -306,6 +339,7 @@ final class WasteRoads {
             road(chunk, x0 + (i >> 4), z0 + (i & 15));
          }
       }
+      MournersRing.place(chunk);
       for (Line line : Lines.ALL) {
          if (line.x1 >= x0 && line.x0 <= x0 + 15 && line.z1 >= z0 && line.z0 <= z0 + 15 && on(line, x0 + 8, z0 + 8)[0] < 16) {
             for (int i = 0; i < 256; i++) {

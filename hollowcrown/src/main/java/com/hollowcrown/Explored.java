@@ -32,8 +32,14 @@ public final class Explored {
 
    // ---- of the places ----
 
-   /** The middle of a place, on the land there; null if no such place is built. */
+   /** Not a place but a spot of the road round the ash: the empty lectern by the bench at the Mourners' Way. */
+   public static final String RING = "mourners-ring";
+
+   /** The middle of a place, on the land there; null if no such place is built. For {@link #RING} the lectern itself. */
    public static BlockPos where(String place) {
+      if (place.equals(RING)) {
+         return WasteRoadside.marshal();
+      }
       Waste.Site s = Places.site(place);
       return s == null ? null : new BlockPos(s.x(), Terrain.height(s.x(), s.z()) + 1, s.z());
    }
@@ -46,6 +52,9 @@ public final class Explored {
 
    /** Whether this hunter stands within a place's reach. */
    public static boolean at(ServerPlayer player, String place) {
+      if (place.equals(RING)) {
+         return WasteHostiles.ours(player.serverLevel()) && where(RING).closerToCenterThan(player.position(), 8);
+      }
       Waste.Site s = Places.site(place);
       return s != null && WasteHostiles.ours(player.serverLevel()) && within(player, s, 0);
    }
