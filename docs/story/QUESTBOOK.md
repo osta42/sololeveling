@@ -128,7 +128,7 @@ On the owner's word, 27 December: "tie the entirty of the world and the centerpi
 | `kw_camp` | The First Fire · Secure a camp | moved | `camp_secured` | A safe place, at last, to look at the valley from. |
 | `cr_heart` | The Stillvale · Reach the heart of the world | moved | `land_100` | It is beautiful, and nothing in it has changed for longer than you have been alive. |
 | `ev_first` | Somebody Lived Here · See any place of the old town | moved from `valley` | `vale_first` | Doorsteps, and no houses. Where does one put a whole town? |
-| `st_captain` | Still on Duty · Beat a captain of the four roads | *Nobody ever came to relieve them.* / One on each road: the Westgate, the Sledge Yard, the Physic Garden, the Choir Steps. | `vale_captain` | He was guarding a gate with no wall. Who gave the order? |
+| `st_captain` | Still on Duty · Beat a captain of the four roads | *Nobody ever came to relieve them.* / Captains hold the great places of the old town, beside the roads. Each has a rule of his own; look round before you strike. | `vale_captain` | He was guarding a gate with no wall. Who gave the order? |
 | `st_barrow` | How It Ought to Be · Find the barrow of the old kings | *Those were done properly.* / A long green mound by the Bearers' Road. Go down to the third chamber. | `vale_kings_barrow` | The kings before him lie at rest. One bed is made up, and empty. |
 | `kw_warden` | The Warden of the Road · The warden on the causeway falls | moved | `citadel_warden` | The way in is open. The bell is louder on this side. |
 
@@ -182,7 +182,7 @@ All six moved from `kingswake`; a boss beaten in another order lights its page a
 | `va_first` | *They'll nod to you. Nod back.* / The System names the nearest place you have not seen, with its direction and distance. The Mourners' Ring, an old paved road, leads past most of them. | `minecraft:gray_dye` | 15 |
 | `va_beacon` | *I'd forgotten we had those.* / Four towers stand between the roads. Light the small lamp at the top of one, and the keeper's chart marks everything in its quarter of the ring. If a friend lit it before you, climb up all the same: you get the marks too. | `minecraft:campfire` | 25 |
 | `lo_start` | *Everything was ordered in good time. It was only that nobody needed it.* / The Lords of the ash keep to ground of their own, each with a sign that shows from far off, best at night. They are stronger than the land around them. Each comes back after six days. | `minecraft:candle` | 30 |
-| `ev_first` | *There was a baker on that corner.* / Sixteen places stand along the four roads and away from them. The System names the nearest you have not seen. | `minecraft:cobblestone_stairs` | 15 |
+| `ev_first` | *There was a baker on that corner.* / What is left of the old town stands along the roads and away from them. The System names the nearest you have not seen. | `minecraft:cobblestone_stairs` | 15 |
 | `lo_seventh` | *A pall, a stone, a crossing, a fire, tears, a grave. That's six. Count them again.* / Nobody holds the seventh. Everybody you might ask will tell you that they do not say it. When you know what it is, there is a stone that wants it. **If you found it out before your friends did: hush.** | `minecraft:name_tag` | 100 |
 
 Icons of the new ones: `st_page` a written book, `st_gate` an ender eye, `st_sealed` crying obsidian, `st_lords3` and `st_lords6` one and two candles of black, `st_cortege` a soul lantern, `st_captain` an iron helmet, `st_barrow` a moss block, the floors a light blue, white, red, purple and grey bed and last a white tulip, `st_kneel` a white carpet.
@@ -278,7 +278,7 @@ White texts name what is there and how it is found. **No page needs anything but
 
 | Key | Title, subtitle | Text (grey, then white) | Icon | Pay | At |
 |---|---|---|---|---|---|
-| `va_ten` | Ten Graves Wide · See ten places | *You're getting about.* / More than forty places stand out here. Most have a chest, a few have a cellar, and one has a bed. | `minecraft:compass` | 30 | 1.75, 0.75 |
+| `va_ten` | Ten Graves Wide · See ten places | *You're getting about.* / They stand further apart than one thinks. Most have a chest, a few have a cellar, and one has a bed. | `minecraft:compass` | 30 | 1.75, 0.75 |
 | `va_all` gear | The Whole Round · See every place in the ash | *All of it. On foot, I suppose.* / Every ruin, ground, tower and cellar inside the wall of fog. | `minecraft:filled_map` | 100, 1 Skill Rune | 0, 2.5 |
 | `va_arch` | Broken Arches · West, by the King's Road | *The gallery. One cushion on the front bench.* / A stair in the second pier goes up to the ledge. | `minecraft:calcite` | 10 | -5.25, 0 |
 | `va_tower` | The Sunken Tower · North, by the Bearers' Road | *She rang herself into the ground, that one.* / Go in at the window and down. | `minecraft:bell` | 10 | 0, -5.25 |
