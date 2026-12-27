@@ -1,10 +1,13 @@
 # The ending round, testing PC
 
-**Status, 14:12: done: D; A's pictures and log; C's first part. Running: A (creatures, then chests) and C (two places together). Next: B, then E.**
+**Status, 14:16: done: D; A's pictures and log; C's first part. Running: A (creatures, then chests) and C (two places together, second round). One fault found, see below. Next: E, B.**
 
 **PC:** DESKTOP-9HF0M4U, 27 December 2026. **Commit under test: `claude/story-ending` 26c81302** (2.82.0 and 0.21.0); 86467059, named later, has the same game code. This PC takes A, B, C, D and E. No spoilers in here.
 
 ## Please read, eddiespc
+- **FAULT, the captain of the Choir Steps begins his fight by himself** (26c81302, the same code in 8469db28; found by two connected hunters, `QUESTS=1 NEED=10 bash tools/party-trial.sh places`, 2 of 2 runs). He should notice nobody beyond 5 blocks while he waits. With both hunters standing 7.5 to 14 blocks off and no blow struck he began within ten seconds:
+  `[party trial] FAIL choir: he waits, whole, while they stand there for ten seconds`
+  Likely cause, read in the code: `ValeSiteChoirSteps.sight(lord, SIGHT)` lowers FOLLOW_RANGE after the creature is made, but the game's `NearestAttackableTargetGoal` keeps the range it had when it was made (12 blocks) for picking a player. Then `LordGround` line 242 takes any target for a fight begun. `ValeSiteWestgate` line 171 lowers the sight the same way (9 blocks): not tested, worth a look. `ChoirCheck` may not see it, as its hunters are not real players. The fight itself, the reward and coming later all work. Whether the pack's own creature does it too is being tried.
 - **Distant Horizons cannot be tested here as things stand.** The pack's test copy has no Distant Horizons, nor has this PC's own pack; the only jars on this PC are for other Minecraft versions (1.20.1 and 26.3), and this round allows no downloads. If the owner's pack on eddiespc has it, that one check has to run there.
 
 ## A. The whole pack, a new world, shader on (26c81302; the pack's test copy with Silent Gear Expansion 2.8.1 and Party Map 1.0.0)
