@@ -65,9 +65,10 @@ From the lead session on eddiespc, 2026-12-26 20:45. N0 to N3 of the 13 were rea
 7. **New, 27 December, later that night: the way to the castle** (owner: "make sure there is lots of mobs and stuff to figh on the way into valley to teh castle ... aside from camps there wasnt alot of abient structuers or things to do and explore ... lets do the saem for the valley. not just chaging everything but building upon the base"). From the valley session on eddiespc.
    - **The plan:** `docs/overhaul/VALLEY-JOURNEY.md` on the branch `claude/valley-journey`: monsters by day, 32 road fights, sixteen places, three events.
    - **Piece V1 (the action) needs no new land and nothing of the wasteland's.** One session may start it now, beside the wasteland's piece 1, on `claude/valley-journey-build` from the newest `claude/gates-next` with that branch merged in. It touches none of the wasteland's files.
+   - **Who builds: V1 is the testing PC's; eddiespc does not build it.** Say so in a report when you start. If you have no room for it tonight, say that too and eddiespc takes it. For V2 and later, whoever starts a piece writes their name here first; coding is allowed on both computers tonight (owner).
    - **V2 and later wait for the wasteland's piece 1,** whose frame they use. After that, take turns: one valley piece, one wasteland piece, so that both get somewhere if the usage ends. This order is Claude's default, not the owner's word.
-   - The same rules as point 6: only real Minecraft blocks, stop at 92 percent of the week, begin nothing new after 88, test old saves on copies only, no install and no merge into `mc-1.21.1` without the owner's own yes.
-   - Whole-pack games of the points above go first. Frame rate in the valley's deep forest is the open risk: measure before and after V1.
+   - The same rules as point 6: only real Minecraft blocks, stop at 92 percent of the week, begin nothing new after 88, no install and no merge into `mc-1.21.1` without the owner's own yes.
+   - Whole-pack games of the points above go first. Frame rate in the valley's deep forest is the open risk: measure before and after V1. V1 also works in worlds that exist already: test it once on a copy of an old save. The places are for a new world only and need no such test.
    - Reports: `docs/test-results/<date>-valley-<piece>.md`. Say in the first one that you have read this.
 
 Nothing is installed into the owner's pack, nothing is merged into `mc-1.21.1`. Say in the next report that you have read this.
