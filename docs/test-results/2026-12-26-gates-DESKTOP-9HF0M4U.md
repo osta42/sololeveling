@@ -83,3 +83,28 @@ World 36 "The Long Fall", rank A, HOLD, DOUBLE_ELITES. Stones after 166 ticks, e
 - `posessed_paladin`: fell, but was still lying there when the test stopped waiting. Broke no blocks here. `ancient_remnant` broke 18 slabs and walls.
 
 Pictures: `g4-run3-fight.jpg`, `g4-run3-end.jpg`. The run's world, log and all 76 pictures are kept on this PC in `run/logs-testpc/`.
+
+### Run 4, 19:30 to 19:42, with the mended test: PASSED
+`tools/gate-pack.sh` of `claude/gates-40`, commit **ebd23813** (the mod's jar was built from it), alone on this PC, with a copy of New World (3), the world of run 2. The owner's world is unchanged.
+
+**G4 is passed. The commit to install is ebd23813.** Against c4a82e8f only `GateTrial`, `GateWorldShots` (both only used by this test) and `tools/gate-pack.sh` changed, so G1 to G3 stand. A later commit (e.g. the head of the branch) changes only the script.
+
+**Why run 2 found no gate: the test, not the gates.** `left 9544 6840: SKIPPED, water at all seven spots`. There the mod rightly puts none; the old test waited at that spot. The mended one took the next spot of the dice.
+
+| Asked | Seen |
+|---|---|
+| A gate the world put by itself opens | 8168 106 6856, second spot of the dice, stood after 314 ticks. Rank A, a1 (The Last Charge), purge, burst on death |
+| Entered | yes, 24 creatures, one of the 48 |
+| Won | **WON** after 1,478 ticks; the Lord rose at 726 and fell 18 seconds later (blows of a share of his health) |
+| Chest | reward box, 7 diamonds, 2 skill runes, totem, netherite ingot, 2 scrap |
+| Way out | home |
+| Old gate, creatures further in | **yes: 3 (stray, skeletons) 14 blocks from the entrance.** They wake when a hunter comes near their room, so 0 at the entrance is right |
+| The 16 bosses | all had their turn |
+| End | by itself, code 0, "done" |
+
+- Lowest frame rate in the new gate: 65 (92 in run 3's gate).
+- Not gone after their time: `posessed_paladin` (dead, still falling when the time was up) and `ferrous_wroughtnaut` (never woke, as before). Blocks broken: `posessed_paladin` 65 barriers and some blocks, `ancient_remnant` 15 slabs, `cloud_golem` lit 2 fires.
+- Pictures: `g4-run4.jpg`. `old-stones`, `old-further` and some of the ending are nearly black: the test's camera stands in the ground or looks at it. So the old stones and the creatures in the old gate are known from the log, not seen.
+- The cause of run 1's empty spot (8696 6856) was not looked for; its hunter was saved dead, and the test now revives such a hunter (that part has not been needed in a run yet).
+
+**The script's verdict** now needs: WON and never NOT WON, a full chest, home, no FAULT line, the old gate entered, the run at its end, all 16 bosses. Tried on the logs of all four runs: 1, 2 and 3 fail (3 because it was left after 12 bosses), 4 passes.
