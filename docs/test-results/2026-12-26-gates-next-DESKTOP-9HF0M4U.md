@@ -148,3 +148,25 @@ On 82ab9bd9. **Only 17 of the 25 can be a hold** (ranks E and D never roll one).
 | s3 | 2,297 |
 
 So many are not faults of single gates: every creature near the anchor took 2 of 100 every ten ticks, also while it fought the hunter. **Being mended for all gates at once** (e69634fa, not yet tested): for one or two hunters a creature takes 1, an elite 2, and all together never more than 2 for each hunter; from three hunters on a creature counts as before. The special case for b4, c4 and a8 is gone again.
+
+The client self-test on 82ab9bd9: 426 passed, 0 failed.
+
+## The holds, mended (not in the installed 2.79.0)
+On `claude/gates-next` up to **8c16f8c8**, for every gate:
+- for one or two hunters a creature at the anchor takes 1 of 100 every ten ticks (2 before) and an elite 2 (3 before);
+- all together never take more than 2 for each hunter of the party;
+- for one or two hunters the anchor gets 12 back for each wave beaten;
+- once the Lord is there, no other creature goes for the anchor.
+
+From three hunters on only the upper limit and the last point are new. Smaller waves: c4, b4, a8 (see above), b3, s6, s2. The numbers are my choice, for the owner to change; no fight with a party was tested.
+
+**32 gates have a hold; 31 are won by one hunter now.** Left of the anchor when the Lord came:
+
+| Left | Gates |
+|---|---|
+| 60 and more | c1 100, c3 100, c8 100, a5 100, b6 98, b5 98, c5 85, b8 85, b2 87, s1 99, s3 88, a4 77, b4 77, s7 77, a8 73, b1 72, b7 62 |
+| 30 to 59 | s5 100 (31 at the end: its Lord fights at the anchor), c2 58, c4 52, c6 52, a1 50, c7 50, a3 44, a7 33, a6 30 |
+| **under 30** | s6 26, a2 25, b3 15 and 25, s4 17, s2 18 (won once, lost once) |
+| **lost** | s8, after 1,477 ticks |
+
+s2 and s8 got smaller waves after that and are being fought again. Self-tests with it (8c16f8c8 and 9867e75e): all passed, 0 failed.
