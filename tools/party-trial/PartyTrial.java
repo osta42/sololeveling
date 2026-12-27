@@ -528,6 +528,25 @@ public final class PartyTrial {
       check(until(60, () -> is("host", "sees", 2) && is("guest", "sees", 2)), "they see each other on its ground");
       check(!has("host", "lord_any") && !has("guest", "lord_any"), "neither has beaten one");
       float alone = on(lord::getMaxHealth);
+      // nobody but a hunter wakes it, and either of them does
+      check(on(() -> {
+         var stray = net.minecraft.world.entity.EntityType.HUSK.create(server.overworld());
+         stray.moveTo(lord.getX() + 2, lord.getY(), lord.getZ());
+         stray.addTag("hc_waste_life");
+         return lord.asleep() && !lord.hurt(lord.damageSources().mobAttack(stray), 50.0F) && lord.asleep();
+      }), "a stray creature's blow leaves it asleep");
+      for (String who : new String[] {"guest", "host"}) {
+         check(on(() -> {
+            lord.invulnerableTime = 0;
+            boolean slept = lord.asleep();
+            lord.hurt(lord.damageSources().playerAttack(player(who)), 300.0F);
+            boolean woke = !lord.asleep();
+            if (who.equals("guest")) {
+               lord.act(FloorMob.SLEEP); // and once more for the other
+            }
+            return slept && woke;
+         }), "%s's blow wakes it", who);
+      }
       sleep(4);
       shot("20-lord-before");
       long began = System.currentTimeMillis();
