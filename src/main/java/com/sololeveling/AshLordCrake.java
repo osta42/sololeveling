@@ -139,7 +139,7 @@ public final class AshLordCrake extends AshPlan {
          }
          CompoundTag tag = new CompoundTag();
          text.saveWithoutId(tag);
-         tag.putString("text", Component.Serializer.toJson(hunter.getName(), level.registryAccess()));
+         tag.putString("text", Component.Serializer.toJson(hunter.getName().copy().append("\n").append(Component.translatable("ashcrake.stone")), level.registryAccess()));
          tag.putInt("background", 0);
          tag.putInt("line_width", 60);
          text.load(tag);

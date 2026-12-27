@@ -17,11 +17,12 @@ import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * Tobit Crake's yard (docs/overhaul/WASTELAND.md, 5.6): a sunken graveyard with 44 open graves, three of them his own size,
- * and three tombs whose stairs meet in passages below. DOORS and LARGE are the same numbers as in AshLordCrake.
+ * one deep one beside them that is not empty, and three tombs whose stairs meet in passages below.
+ * DOORS and LARGE are the same numbers as in AshLordCrake. No block in a static field: ground() is asked before there are any.
  */
 final class WasteSiteOpenGraves extends WasteSite {
    private static final int[][] DOORS = {{-20, -13}, {20, -13}, {0, 23}}, LARGE = {{-9, 6}, {9, 6}, {0, -13}};
-   private static final int GRAVES = 44, DEEP = 5, FLAT = 35, DOWN = 7;
+   private static final int GRAVES = 41, DEEP = 5, FLAT = 35, DOWN = 7;
 
    WasteSiteOpenGraves() {
       super("open-graves");
@@ -29,7 +30,7 @@ final class WasteSiteOpenGraves extends WasteSite {
 
    @Override
    double ground(double dx, double dz, double land) {
-      double s = Terrain.smooth(FLAT, this.reach + 2, Math.hypot(dx, dz));
+      double s = Terrain.smooth(FLAT - 1, this.reach + 8, Math.hypot(dx, dz));
       return (Math.floor(this.middle()) - DEEP) * (1 - s) + land * s;
    }
 
@@ -55,7 +56,9 @@ final class WasteSiteOpenGraves extends WasteSite {
 
    // ---------------------------------------------------------------- building
 
-   private static final BlockState TILE = Blocks.DEEPSLATE_TILES.defaultBlockState();
+   private static BlockState tile() {
+      return Blocks.DEEPSLATE_TILES.defaultBlockState();
+   }
 
    @Override
    void build(WasteKit k) {
@@ -77,10 +80,11 @@ final class WasteSiteOpenGraves extends WasteSite {
       for (int[] at : LARGE) {
          this.large(k, at[0], at[1], f);
       }
+      this.best(k, 0, -25, f);
       this.graves(k, earth);
       this.trees(k);
       this.shed(k, f);
-      k.drifts(0.55);
+      k.drifts(0.3);
    }
 
    /** The road through the yard from west to east, worn into the ground, steps where it goes down. */
@@ -138,13 +142,25 @@ final class WasteSiteOpenGraves extends WasteSite {
             }
          }
          if (side < 0) {
-            // the western arch still stands: spades crossed over it, and a lamp
-            for (int z = bend - 4; z <= bend + 4; z++) {
-               int up = 2 - Math.abs(z - bend) / 2;
-               k.set(x, top + 1 + Math.max(0, up), z, stone);
-               k.set(x, top + Math.max(0, up), z, stone);
-               if (Math.abs(z - bend) <= 3) {
-                  k.set(x - 1, top + Math.max(0, up), z, Blocks.IRON_BARS);
+            // the western arch still stands, a lamp under it
+            for (int z = -4; z <= 4; z++) {
+               int w = Math.abs(z);
+               Direction outward = z < 0 ? Direction.NORTH : Direction.SOUTH, inward = outward.getOpposite();
+               for (int a = 0; a <= 1; a++) {
+                  int px = x + a * side, pz = bend + z;
+                  if (w == 3) {
+                     k.set(px, top, pz, WasteKit.under(Blocks.STONE_BRICK_STAIRS, outward));
+                  }
+                  if (w >= 2) {
+                     k.set(px, top + 1, pz, w == 2 ? WasteKit.under(Blocks.STONE_BRICK_STAIRS, outward) : stone.at(px, top + 1, pz));
+                  }
+                  k.set(px, top + 2, pz, w == 4 ? WasteKit.stair(Blocks.STONE_BRICK_STAIRS, inward) : stone.at(px, top + 2, pz));
+                  if (w <= 2) {
+                     k.set(px, top + 3, pz, w == 2 ? WasteKit.stair(Blocks.STONE_BRICK_STAIRS, inward) : Blocks.CHISELED_STONE_BRICKS.defaultBlockState());
+                  }
+                  if (w == 0) {
+                     k.set(px, top + 4, pz, WasteKit.slab(Blocks.STONE_BRICK_SLAB, false));
+                  }
                }
             }
             k.set(x, top + 1, bend, Blocks.CHAIN);
@@ -236,7 +252,7 @@ final class WasteSiteOpenGraves extends WasteSite {
             for (int up = 1; up <= (u >= 2 ? s : 4); up++) {
                put(k, i, u, y + up, v, WasteKit.AIR);
             }
-            put(k, i, u, y, v, s == 0 ? TILE : s == DOWN ? TILE : WasteKit.stair(Blocks.COBBLED_DEEPSLATE_STAIRS, out));
+            put(k, i, u, y, v, s == 0 ? tile() : s == DOWN ? tile() : WasteKit.stair(Blocks.COBBLED_DEEPSLATE_STAIRS, out));
             put(k, i, u, y - 1, v, wall);
          }
          for (int v = -2; v <= 2; v += 4) {
@@ -346,23 +362,64 @@ final class WasteSiteOpenGraves extends WasteSite {
             boolean edge = Math.abs(a) == 2 || Math.abs(b) == 3;
             k.keep(x + a, z + b);
             k.set(x + a, f, z + b, edge ? k.worn(Blocks.POLISHED_DEEPSLATE, Blocks.COBBLED_DEEPSLATE).at(x + a, f, z + b) : WasteKit.AIR);
-            k.set(x + a, f - 1, z + b, edge ? TILE : Blocks.PODZOL.defaultBlockState());
+            k.set(x + a, f - 1, z + b, edge ? tile() : Blocks.PODZOL.defaultBlockState());
             k.set(x + a, f + 1, z + b, WasteKit.AIR);
          }
       }
+      int head = z > 0 ? z + 4 : z - 4; // never on the road
       for (int a = -1; a <= 1; a++) {
-         k.set(x + a, f + 1, z - 4, Blocks.POLISHED_DEEPSLATE);
-         k.set(x + a, f, z - 4, TILE);
-         k.set(x + a, f + 2, z - 4, a == 0 ? Blocks.POLISHED_DEEPSLATE.defaultBlockState() : WasteKit.stair(Blocks.POLISHED_DEEPSLATE_STAIRS, a < 0 ? Direction.EAST : Direction.WEST));
+         k.keep(x + a, head);
+         k.set(x + a, f + 1, head, Blocks.POLISHED_DEEPSLATE);
+         k.set(x + a, f, head, tile());
+         k.set(x + a, f + 2, head, a == 0 ? Blocks.POLISHED_DEEPSLATE.defaultBlockState() : WasteKit.stair(Blocks.POLISHED_DEEPSLATE_STAIRS, a < 0 ? Direction.EAST : Direction.WEST));
+      }
+   }
+
+   /** The best grave of the yard: three deep, sides like a table, candles kept burning, and somebody in it already. */
+   private void best(WasteKit k, int x, int z, int f) {
+      for (int a = -3; a <= 3; a++) {
+         for (int b = -4; b <= 4; b++) {
+            int m = Math.max(Math.abs(a) - 1, Math.abs(b) - 2); // 0 and less inside, 1 the wall, 2 the kerb
+            k.keep(x + a, z + b);
+            k.set(x + a, f + 1, z + b, WasteKit.AIR);
+            if (m <= 0) {
+               k.set(x + a, f - 3, z + b, Blocks.POLISHED_DEEPSLATE);
+               k.clear(x + a, z + b, f - 2, f);
+            } else {
+               for (int y = f - 3; y <= f; y++) {
+                  k.set(x + a, y, z + b, y == f ? Blocks.SMOOTH_STONE : Blocks.POLISHED_DEEPSLATE);
+               }
+            }
+         }
+      }
+      for (int b = -1; b <= 1; b++) {
+         k.set(x, f - 2, z + b, WasteKit.log(Blocks.STRIPPED_DARK_OAK_WOOD, Direction.Axis.Z));
+         k.set(x, f - 1, z + b, Blocks.WHITE_CARPET);
+      }
+      for (int y = f - 2; y <= f; y++) {
+         k.set(x + 1, y, z + 2, WasteKit.ladder(Direction.NORTH));
+      }
+      for (int a = -3; a <= 3; a += 6) {
+         for (int b = -4; b <= 4; b += 4) {
+            k.set(x + a, f + 1, z + b, Blocks.WHITE_CANDLE.defaultBlockState().setValue(CandleBlock.CANDLES, 2 + Math.abs(b) / 4).setValue(CandleBlock.LIT, true));
+         }
+      }
+      // its stone has no name on it either, but this one has been polished
+      for (int a = -1; a <= 1; a++) {
+         k.set(x + a, f + 1, z - 4, Blocks.POLISHED_DIORITE);
+         k.set(x + a, f + 2, z - 4, a == 0 ? Blocks.POLISHED_DIORITE.defaultBlockState() : WasteKit.stair(Blocks.POLISHED_DIORITE_STAIRS, a < 0 ? Direction.EAST : Direction.WEST));
       }
    }
 
    private static boolean free(int x, int z) {
+      if (Math.abs(x) < 6 && z > -32 && z < -18) {
+         return false;
+      }
       if (Math.hypot(x, z) > FLAT - 2 || Math.hypot(x, z) < 6 || Math.abs(z) < 5) {
          return false;
       }
       for (int[] d : LARGE) {
-         if (Math.abs(x - d[0]) < 5 && z > d[1] - 7 && z < d[1] + 5) {
+         if (Math.abs(x - d[0]) < 5 && z > d[1] - 7 && z < d[1] + 7) {
             return false;
          }
       }
@@ -384,7 +441,10 @@ final class WasteSiteOpenGraves extends WasteSite {
       }
       // those nearest the edge stay lawn if there are more than he counts
       all.sort(java.util.Comparator.comparingDouble(p -> Math.hypot(p[0], p[1])));
-      for (int i = 0; i < Math.min(GRAVES, all.size()); i++) {
+      if (all.size() < GRAVES) {
+         throw new IllegalStateException("only " + all.size() + " graves fit");
+      }
+      for (int i = 0; i < GRAVES; i++) {
          int x = all.get(i)[0], z = all.get(i)[1], g = k.g(x, z);
          for (int b = 0; b <= 2; b++) {
             k.set(x, g, z + b, WasteKit.AIR);
@@ -430,11 +490,32 @@ final class WasteSiteOpenGraves extends WasteSite {
          k.beam(x, g - 1, z, x + 1, g + h, z, Blocks.DARK_OAK_LOG);
          k.beam(x + 1, g - 1, z, x + 1, g + 2, z, Blocks.DARK_OAK_LOG);
          for (int i = 0; i < 6; i++) {
-            double a = i * 2.4 + x, y = g + h * (0.45 + 0.1 * i), l = 5.4 - i * 0.6;
-            k.beam(x, y, z, x + Math.cos(a) * l, y + 2.4, z + Math.sin(a) * l, Blocks.DARK_OAK_WOOD);
-            k.beam(x + Math.cos(a) * l, y + 2.4, z + Math.sin(a) * l, x + Math.cos(a + 0.6) * (l + 1.6), y + 4, z + Math.sin(a + 0.6) * (l + 1.6), Blocks.DARK_OAK_FENCE);
+            double a = i * 2.4 + x, l = 5.6 - i * 0.6;
+            this.limb(k, x, g + (int) (h * (0.45 + 0.1 * i)), z, Math.cos(a) * l, 3, Math.sin(a) * l);
          }
       }
+   }
+
+   /** A bare branch, every piece touching the last one, twigs at its end. */
+   private void limb(WasteKit k, int x, int y, int z, double dx, double dy, double dz) {
+      double l = Math.abs(dx) + dy + Math.abs(dz), sx = 0, sy = 0, sz = 0;
+      int n = (int) Math.round(l);
+      for (int i = 1; i <= n; i++) {
+         double t = (double) i / n, ax = Math.abs(dx * t - sx), ay = dy * t - sy, az = Math.abs(dz * t - sz);
+         Direction.Axis axis;
+         if (ay >= ax && ay >= az) {
+            sy++;
+            axis = Direction.Axis.Y;
+         } else if (ax >= az) {
+            sx += Math.signum(dx);
+            axis = Direction.Axis.X;
+         } else {
+            sz += Math.signum(dz);
+            axis = Direction.Axis.Z;
+         }
+         k.set(x + (int) sx, y + (int) sy, z + (int) sz, i > n - 3 ? Blocks.DARK_OAK_FENCE.defaultBlockState() : WasteKit.log(Blocks.DARK_OAK_WOOD, axis));
+      }
+      k.set(x + (int) sx, y + (int) sy + 1, z + (int) sz, Blocks.DARK_OAK_FENCE);
    }
 
    /** Where he keeps his things: a lean-to with a bed too short for him. */

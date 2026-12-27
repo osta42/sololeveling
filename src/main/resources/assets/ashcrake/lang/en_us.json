@@ -1,6 +1,7 @@
 {
   "entity.solo_leveling.acr_lord": "Tobit Crake, the Gravedigger",
-  "entity.solo_leveling.acr_buried": "One of the Buried",
-  "ashcrake.keepsake": "Crake's Spade",
-  "ashcrake.keepsake.line": "Worn bright along one edge."
+  "entity.solo_leveling.acr_buried": "A Lodger",
+  "ashcrake.stone": "TILL FRIDAY",
+  "ashcrake.keepsake": "Crake's Second-best Spade",
+  "ashcrake.keepsake.line": "The best one is lent out."
 }
