@@ -1,5 +1,7 @@
 # The wasteland overhaul: seven Lords, fourteen more places, and land made for them
 
+**SPOILERS: this page is for builders, not for the owner,** who wants to play it fresh with friends ("i dont weant spoilers"). Reports, `HANDOFF.md`, `CHECKLIST.md` and chat say what is built and what is broken, never who somebody really was, what a clue means or how anything ends.
+
 **State, 27 December 2026: a plan. Nothing here is built, compiled or tested yet.** Building happens on the testing PC (section 9). Nothing goes into the owner's pack without their own yes.
 
 The owner's words, that night: "we never added wasteland bosses and structures. wanna add more wasteland content"; "i couldnt find nay of that stuff"; "code an entire wasteland overhaul using as many sessions as you need. leaving up to 5-8 percent of usage remaing for the week"; "you can go absoluteley crazy with sessions testing and content but since its the overworld minimal custom blocks or none would be optimal"; "you can do whatver you want, whatever you think is best for the story of the land". Every design choice below is Claude's default. The owner can change any of them (section 11).
@@ -50,6 +52,8 @@ From the draft of `LORE.md` as it stood on 27 December, 02:26 (not final; read t
 | Steam Terraces | the old healing spring, which nobody thought worth taking | as planned: unguarded, and it heals |
 
 Written pieces stand where the story's own list puts them; each place keeps one lectern, wall or chest free for that.
+
+**For a whole party, always** (story session, which leads tonight): whatever tells a piece of the story works for every hunter, also one who comes later. A book on a lectern can be read and not taken; nothing that tells something lies in a chest that is rolled once for the world; a Lord's keepsake is each hunter's own; a watch lamp that burns already still gives its marks to whoever climbs up later. New names and lines are asked of the story session, not invented.
 
 ## 3. Part one: finding things
 1. **The System points the way.** In the ash the hunter gets one quiet System line: the nearest place they have not seen, its kind, direction and distance ("A great ruin, 640 blocks north-east"). On first entering, at each outer camp's waygate, and every six minutes at most; never in a fight. With Xaero installed the line ends in the same MARK ON MAP click as raids have (`RaidMarks`). A place counts as seen within 60 blocks of its edge. A setting turns the lines off.
