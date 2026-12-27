@@ -11,6 +11,8 @@ Asked for by the owner on 2026-12-26: "there is a player bar and ping that shows
 - The server checks everything: party, world, distance, speed. A ping never shows what the sender cannot see: no ping through a wall, none on an invisible creature.
 
 ## Friends on the map: ESSENTIAL
+**Being tried first, apart from the rest, as an add-on mod with a jar of its own** (2026-12-26, passed on by the coordinating session: "Try the mal thing seperately and then we can merge it", "Make it as an add on"): branch `claude/party-map` from the installed 4f112985, report `docs/test-results/<date>-party-map.md`. Do not build it a second time here; the ping, the friend markers and the head bar below stay part of `claude/party-ping`.
+
 Owner: "friend markers on the map are essential". **The feature is not finished without them,** on the minimap and on the world map, at any distance in the same world, party members only. Build and prove this first.
 
 Seen in the pack's own jars (Xaero's Minimap 26.6.0, World Map 1.47.0; class names and signatures only, not tried): both have a place for other mods' party systems, used for FTB Teams, Argonauts and Open Parties and Claims.
