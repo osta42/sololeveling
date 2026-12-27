@@ -25,6 +25,17 @@ neoForge {
             systemProperty 'hollowcrown.seed', (project.findProperty('seed') ?: '1').toString()
             jvmArgument '-Xmx6G'
         }
+        // The valley's fights checked in a normal world that is kept from run to run (ValeCheck): the second run also finds what
+        // the first has saved. Delete hollowcrown/run/vale to begin anew.   bash hollowcrown/tools/test-game.sh :hollowcrown:runValeServer
+        valeServer {
+            type = 'gameTestServer'
+            gameDirectory = project.file('run/vale')
+            systemProperty 'hollowcrown.proof', 'true'
+            systemProperty 'hollowcrown.proof.sites', 'none'
+            systemProperty 'hollowcrown.valecheck', 'true'
+            systemProperty 'hollowcrown.seed', (project.findProperty('seed') ?: '1').toString()
+            jvmArgument '-Xmx5G'
+        }
         // Screenshot run: a client opens a normal world, flies to fixed views of the region, saves
         // run/shots/screenshots/hc-*.png and quits. The window opens on the primary display.
         //   gradle --offline :hollowcrown:runShotsClient
@@ -72,6 +83,34 @@ neoForge {
             systemProperty 'hollowcrown.wastecheck', 'true'
             systemProperty 'hollowcrown.seed', '1'
             jvmArgument '-Xmx6G'
+        }
+        // The valley's fights with their own creatures (ValeCheck): strengths, a picture of each kind, frames and ticks. The same
+        // jars as above, and a Solo Leveling jar for the levels. Pictures in run/monsters/screenshots/vale-*.png.  -Pfights=7,14
+        //   bash hollowcrown/tools/test-game.sh :hollowcrown:runValeShotsClient
+        valeShotsClient {
+            client()
+            gameDirectory = project.file('run/monsters')
+            systemProperty 'hollowcrown.shots', 'true'
+            systemProperty 'hollowcrown.shots.wait', '9999999'
+            systemProperty 'hollowcrown.shots.views', project.file('tools/waste-check-view.txt').absolutePath
+            systemProperty 'hollowcrown.valecheck', 'pictures'
+            if (project.hasProperty('fights')) systemProperty 'hollowcrown.vale.fights', project.findProperty('fights').toString()
+            systemProperty 'hollowcrown.seed', '1'
+            jvmArgument '-Xmx6G'
+        }
+        // the same in the whole pack:   bash hollowcrown/tools/test-game.sh :hollowcrown:runPackValeClient "-PpackDir=..."
+        // -Psaved=<folder in the pack's saves>: in a copy of a saved world instead of a new one
+        packValeClient {
+            client()
+            if (project.hasProperty('saved')) systemProperty 'hollowcrown.shots.saved', project.findProperty('saved').toString()
+            gameDirectory = project.file(project.findProperty('packDir') ?: 'run/pack')
+            systemProperty 'hollowcrown.shots', 'true'
+            systemProperty 'hollowcrown.shots.wait', '9999999'
+            systemProperty 'hollowcrown.shots.views', project.file('tools/waste-check-view.txt').absolutePath
+            systemProperty 'hollowcrown.valecheck', 'pictures'
+            if (project.hasProperty('fights')) systemProperty 'hollowcrown.vale.fights', project.findProperty('fights').toString()
+            systemProperty 'hollowcrown.seed', '1'
+            jvmArgument '-Xmx8G'
         }
         // The mountains and meadow: views of the four ranges and the valley.s meadows, run/shots/screenshots/hc-mm-*.png.
         //   gradle --offline :hollowcrown:runTerrainShotsClient   (-Ponly=mm-frost: just those views)

@@ -322,6 +322,23 @@ What is left, in this order, each step pushed by itself:
 **What did not fit in 6.3:**
  two posts in the Wakewood on each road stand on locked columns, and with them it would be more than fourteen. They are not built. The three stone posts with street names wait for the Westgate and the lamps.
 
+### V1 as built (27 December 2026)
+In the code: `ValeRules` (every number and creature), `ValeHostiles` (everyday life, quiet places, after the ending), `ValeRoads` (the thirty-two road fights), and in Solo Leveling `ValleyRoads` (the reward). Checked by `ValeCheck`: `bash hollowcrown/tools/test-game.sh :hollowcrown:runValeServer`, with the creatures' own mods and pictures `:hollowcrown:runValeShotsClient`, in the whole pack `:hollowcrown:runPackValeClient`.
+
+- The roads wind: from one fight to the next it is 151 to 528 blocks on foot, 247 on average. The longest stretches have a held camp between.
+- A meeting is never far off: after 50 s by day (31 by night) without one, the next look brings it. Walked at 5 blocks a second without fighting, the four roads take 6.2 to 8.6 minutes and never go a minute with nothing.
+- In a quarrel every blow takes 6 in 100 of the other's life, whoever strikes, so one side has won after about twenty seconds. They turn on a hunter who strikes or comes within 7.
+- **Strength.** Each creature's own health and attack, its weapon counted in, are lifted to its rank's; what is more already stays. The land's level multiplies the whole. At level 97 to 100 in the world:
+
+| Rank | Own health / attack | At level 97 to 100 | Citadel (own health with its half more; least attack) |
+|---|---|---|---|
+| Small | 28 / 6 | 1,600 / 28 | attack 60 |
+| Ordinary | 40 / 9 | 2,300 / 41 | draugr 42 / 95 |
+| Strong | 70 / 12 | 4,000 to 5,600 / 54 to 59 | haunted guard 75 / 95 |
+| Elite | 120 / 15 | 6,800 / 72 | 225 and more / 170 to 210 |
+
+  The ash's everyday creatures have 10 to 50 health of their own and 1 to 10 attack, 23 and 4 on average. The heaviest in its companies (150 to 200) have more than anything here.
+
 ## 10. What the plan leaves out
 No new carved Lords, no new blocks, no new gear, no change to the camps, the Citadel, the land's shape, the mountains or the ending, no quest pages (story session).
 

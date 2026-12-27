@@ -309,6 +309,7 @@ public final class SelfTest {
       this.partyMarks(level, player);
       this.families();
       this.camps(level, player);
+      this.valleyRoads(player);
       this.raids(level, player, data);
       this.registry(level, player, data);
       this.guide(level, player, data);
@@ -4089,6 +4090,16 @@ int levelWas = data.level;
       Party.reset();
       Party.lookup = lookupWas;
       Party.mover = moverWas;
+   }
+
+   /** What a cleared road pays; who is paid for it is Hollow Crown's own check (ValeCheck). */
+   private void valleyRoads(FakePlayer player) {
+      net.minecraft.world.item.Item box = ModItems.REWARD_BOX.get();
+      int before = player.getInventory().countItem(box);
+      ValleyRoads.cleared(player, 2);
+      this.check("a cleared road pays one Reward Box, and its message names the road", player.getInventory().countItem(box) == before + 1 && ValleyRoads.key(2).equals("road.hollow_crown.physic"));
+      player.getInventory().clearOrCountMatchingItems(s -> s.is(box), 1, player.inventoryMenu.getCraftSlots());
+      this.check("a road pays less than a first floor does, box for box and nothing besides", ValleyRoads.BOXES <= CitadelSpoils.FLOOR_1.boxes() && CitadelSpoils.FLOOR_1.stacks() > 0);
    }
 
    /**
