@@ -344,7 +344,7 @@ What is left, in this order, each step pushed by itself:
 - `LordGround`: a Lord's weapon counted only after his attack had been set, so a stand-in with a sword struck for 300 instead of 150.
 - `Affixes`: the Lord of a place can no longer roll Regenerating. As an ordinary creature he could: 180 health a second, more than one hunter does.
 - `Combat`: the Lord of a place stands as firm as a gate's Lord, whatever creature it is. Else he staggered after 400 of posture, at 12,000 health.
-- `SelfTest`: the raid test clears the small magma cubes and slimes that the camp test before it can leave on the same spot. It failed once in six runs that way (six checks at once); the culprits were not seen, the cause is a conclusion. The check now names whom it counts.
+- `SelfTest`: the raid test clears the small magma cubes and slimes that the camp test before it can leave on the same spot. It failed in two of ten runs that way (six checks at once), without any fault in the raids. The check now names whom it counts.
 - `block-check.sh`: starts from empty classes. A place left over from another version was built into the "before" as well and so compared with itself.
 - New hooks: `WasteSite.risen`, `Explored.captain`.
 - `ValleyPaths`: a trail from the King's Road to the front of the gate.
@@ -359,7 +359,7 @@ What is left, in this order, each step pushed by itself:
 - Blocks, against 26f04914: locked columns 0 of 3,057,861 different, castle 0, 4,159 valley columns changed. Two seeds alike.
 - `check-all.sh places land roads westgate`: nothing afloat or out of reach, no slope steeper, roads whole. `westgate` is new (`GateWalk`): straight through the arch both ways, both winches from both sides with the portcullis down, the cellars by each way down alone, out again from every spot one can get to. Nine ledges outside the battlements one leaves only by a fall.
 - `runAshServer -Pwestgate`, again with `-Pkeep` for a restart (`WestgateCheck`): waking, edge, one and two hunters, the fall, one winch, both winches, rising by itself, win, spoils, return, a hunter alone shut out every time, everybody leaving, death, restart, guards. With the game's own creatures as stand-ins.
-- Self-tests: server 1,068/0 without the gates, client 424/0. The frame's own check and a whole duel with the ash's newest Lord passed.
+- Self-tests: server 1,068/0 without the gates, client 424/0. One of sixteen server runs failed at the known rare one of Lord Crake (a second hunter's health); it now recorded why: he stood at height 79 with the hunters at 280, 201 blocks off, and sees 200. The frame's own check and a whole duel with the ash's newest Lord passed.
 - Pictures in the game by day and night (`hollowcrown/tools/gate-views.txt`, `gate-below-views.txt` for those without the game).
 - The nearest road fight of V1 (King's Road, 715) stays at least 61 blocks from the middle.
 

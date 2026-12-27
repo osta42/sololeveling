@@ -3472,7 +3472,10 @@ int levelWas = data.level;
       this.check("walking away forgets the map place", data.extra.getString("raid.mark.dim").isEmpty() && Raids.state(data) == Raids.NONE
          && RaidRegistry.arrive(player, crypt) && data.num("raid.mark.x") == px);
       // the camp test killed a garrison on this spot: its magma cubes and slimes split as they died, and the small ones would count here
-      level.getEntitiesOfClass(net.minecraft.world.entity.monster.Slime.class, net.minecraft.world.phys.AABB.of(box)).forEach(net.minecraft.world.entity.Entity::discard);
+      // (taking away a dying one makes it split there and then, so again until none is left)
+      for (int i = 0; i < 8; i++) {
+         level.getEntitiesOfClass(net.minecraft.world.entity.monster.Slime.class, net.minecraft.world.phys.AABB.of(box).inflate(4)).forEach(net.minecraft.world.entity.Entity::discard);
+      }
       java.util.List<Zombie> zombies = new java.util.ArrayList<>();
       for (int i = 0; i < 3; i++) {
          Zombie zombie = EntityType.ZOMBIE.create(level);
