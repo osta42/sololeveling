@@ -43,7 +43,7 @@ public final class GateA5 extends GatePlan {
 
    @Override
    public BoundingBox room() {
-      return new BoundingBox(-92, -59, -92, 92, 60, 114);
+      return new BoundingBox(-84, -59, -84, 84, 60, 114);
    }
 
    @Override

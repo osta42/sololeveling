@@ -104,13 +104,18 @@ final class GateA5Place {
       this.hollow(c);
    }
 
+   /** How far out the mountain stands: 80, a rank's width, and a little more where the forecourt leans on it. */
+   private static double rim(double x, double z) {
+      return 80 + 8 * Math.clamp((z - 50) / 20, 0, 1) * Math.clamp((44 - Math.abs(x)) / 14, 0, 1);
+   }
+
    private static Block crag(int x, int y, int z) {
       double band = GateA5Path.soft(x + y * 0.5, z - y * 0.3, 7, 9) + 0.16 * (((y % 7) + 7) % 7 < 2 ? 1 : 0);
       return band > 0.74 ? pick(x, y, z, Blocks.ANDESITE, Blocks.STONE) : band > 0.46 ? pick(x, y, z, Blocks.STONE, Blocks.TUFF, Blocks.ANDESITE) : band > 0.26 ? pick(x, y, z, Blocks.TUFF, Blocks.COBBLED_DEEPSLATE) : pick(x, y, z, Blocks.DEEPSLATE, Blocks.COBBLED_DEEPSLATE);
    }
 
    private int top(int x, int z) {
-      return Math.hypot(x, z) > 88 ? -99 : (int)Math.floor(GateA5Path.rock(x, z, this.arrangement));
+      return Math.hypot(x, z) > rim(x, z) ? -99 : (int)Math.floor(GateA5Path.rock(x, z, this.arrangement));
    }
 
    private void mountain(FloorCanvas c) {
