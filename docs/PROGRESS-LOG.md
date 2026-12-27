@@ -2,6 +2,9 @@
 
 Newest entry first. One entry per clean-up or milestone: what was true on GitHub at that moment. The running state is in HANDOFF.md; this file is the history.
 
+## 2026-12-27, 12:01: 2.81.0 and Hollow Crown 0.20.0 installed
+The night's joined work (306f384c): wasteland, valley, story and quest book, party ping. Passed on both PCs (`docs/test-results/2026-12-27-tonight.md`). Needs a new world. Backup `before-sl-2.81.0-hc-0.20.0-20261227-1200`.
+
 ## 2026-12-27, 06:30: everything of the night joined once, as a trial (branch `claude/tonight-trial`, not installed)
 Six branches on `gates-next`, later the Westgate, the barrow, the second Lord, the great baskets and seven more places of the ash; 96 pieces lie in their places. Found on the way: the first Lord's helpers stayed behind when he left (mended by its own session).
 
