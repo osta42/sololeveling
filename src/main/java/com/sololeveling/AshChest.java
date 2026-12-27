@@ -108,10 +108,15 @@ public class AshChest extends Entity {
          } else {
             this.level().playSound(null, this.blockPosition(), SoundEvents.CHEST_OPEN, SoundSource.BLOCKS, 0.7F, 0.9F);
             hunter.openMenu(new SimpleMenuProvider((id, inventory, p) -> ChestMenu.threeRows(id, inventory, mine),
-               Component.translatable("ash.solo_leveling.chest", Component.translatable("entity.solo_leveling." + this.lord + "_lord"))));
+               Component.translatable("ash.solo_leveling.chest", this.shortName())));
          }
       }
       return InteractionResult.sidedSuccess(this.level().isClientSide);
+   }
+
+   /** The Lord's name without the byname after the comma: with it the title runs out of the chest's window. */
+   private String shortName() {
+      return Component.translatable("entity.solo_leveling." + this.lord + "_lord").getString().split(",")[0];
    }
 
    @Override
