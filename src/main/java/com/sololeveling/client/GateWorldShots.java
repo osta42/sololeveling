@@ -39,7 +39,7 @@ public final class GateWorldShots {
    private static final String WORLD = System.getProperty("sololeveling.gateworlds.world", "");
    private static final int SETTLE = 160, OPENING = 20 * 120;
 
-   private enum Kind { DO, OPEN, VIEW, FIGHT }
+   private enum Kind { DO, OPEN, VIEW, FIGHT, GUEST }
 
    private record Step(Kind kind, String name, int after, Consumer<ServerPlayer> act, Predicate<ServerPlayer> ready) {
       Step(Kind kind, String name, int after, Consumer<ServerPlayer> act) {
@@ -61,6 +61,15 @@ public final class GateWorldShots {
          this.steps.add(new Step(Kind.OPEN, "new-stones", SETTLE, GateTrial::toNew, GateTrial::built));
          this.steps.add(new Step(Kind.OPEN, "new", SETTLE, GateTrial::enter, GateTrial::stands));
          this.steps.add(new Step(Kind.FIGHT, "new", 0, GateTrial::fight));
+         // the other mods' bosses, one after another on a bare hill
+         for (GatePlan plan : GatePlan.gates()) {
+            if (plan.id.equals("s6")) {
+               this.open(plan, "guests", GateRoll.Clear.PURGE, 0, false);
+            }
+         }
+         for (String id : com.sololeveling.GuestTrial.ALL) {
+            this.steps.add(new Step(Kind.GUEST, "guest-" + id.substring(id.indexOf(':') + 1), 0, player -> com.sololeveling.GuestTrial.start(player, id)));
+         }
       }
       for (GatePlan plan : GatePlan.gates()) {
          List<GateRoll.Clear> clears = GateRoll.clears(plan.rank);
@@ -149,7 +158,7 @@ public final class GateWorldShots {
       Step step = this.steps.get(this.i);
       if (this.t++ == 0) {
          mc.setScreen(null);
-         mc.options.hideGui = step.kind != Kind.FIGHT;
+         mc.options.hideGui = step.kind != Kind.FIGHT && step.kind != Kind.GUEST;
          this.in = this.over = this.ending = false;
          this.last = 0;
          this.low = Integer.MAX_VALUE;
@@ -181,6 +190,15 @@ public final class GateWorldShots {
          case VIEW -> {
             if (this.t > step.after) {
                this.shoot(mc, step.name);
+               this.next();
+            }
+         }
+         case GUEST -> {
+            this.server(mc, player -> this.over = this.over || com.sololeveling.GuestTrial.step(player));
+            if (this.t == 60 || this.t == 200 || this.t == 360) {
+               this.shoot(mc, step.name + "-" + this.t);
+            }
+            if (this.over) {
                this.next();
             }
          }
