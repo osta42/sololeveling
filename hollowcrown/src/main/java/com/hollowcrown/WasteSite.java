@@ -142,6 +142,11 @@ abstract class WasteSite {
       return false;
    }
 
+   /** Whether a built block is part of a gate that something here opens: PlaceCheck takes it as open. y is the world's. */
+   boolean gate(int dx, int y, int dz) {
+      return false;
+   }
+
    /** Once a second while a hunter is within 340 blocks: what is seen of it from far, in particles. Not for a Lord's ground while its Lord is away. */
    void seen(ServerLevel level) {
    }
