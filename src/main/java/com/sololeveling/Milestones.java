@@ -116,7 +116,7 @@ public final class Milestones {
       new Milestone("beacons_after", Explored::fire),
       new Milestone("places_10", p -> Explored.allSeen(p).stream().filter(Explored.places("ash")::contains).count() >= 10),
       place("broken-arch"), place("sunken-tower"), place("petrified-giants"), place("fallen-bastion"), place("waiting-town"), place("unfinished-king"), place("windmill-row"), place("cistern-deep"), place("headstone-quarry"),
-      new Milestone("king_named", p -> Lore.has(d(p), Lore.PIECES.get("z3"))));
+      new Milestone("king_named", p -> Lore.has(d(p), Lore.PIECES.get("z3"))), new Milestone("veda_after", p -> Lore.read(d(p), Lore.PIECES.get("z2"))));
 
    /** This hunter has seen the place of that name. */
    static Milestone place(String name) {

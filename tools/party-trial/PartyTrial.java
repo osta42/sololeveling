@@ -584,7 +584,7 @@ public final class PartyTrial {
 
    private static void hand(String who, String name) {
       go(() -> {
-         var stack = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.COBBLESTONE, 3);
+         var stack = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.GRAVEL, 3); // a block without an advancement of its own
          stack.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME, Component.literal(name));
          player(who).getInventory().setItem(4, stack);
       });
