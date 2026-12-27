@@ -69,4 +69,18 @@ The last bell. The hands open and let go. The sun lifts, goes west over the dune
 In the side way a clay lamp that was never lit stands among folded sunshades. Whoever lights it: "A lamp, never lit. Someone here had hoped for evening."
 
 ## As built
-_(written when the pictures had been looked at, below)_
+The world picture is made from the preview (arrangement 1, view `high`); there was no concept picture for this gate.
+
+Checked with the preview, 26 December 2026, no game run:
+- compiles; 2,234 boxes of 24,000; 71,865 and 71,862 blocks of 200,000
+- both arrangements, each as PURGE (24 creatures), HUNT (9) and HOLD (25 in waves): heart, anchor and chest are reached on foot, every creature of every group can be walked to, the canopist and the stand-in Lord (3.6 wide) reach both the heart and the entry
+- all 48 views and all sheets of creatures and things looked at. Put right after that: arms that swung inward, the spade's slant in every act, the shut umbrella, the dead scarab in the air, a patchy sun, grey blocks in the teal bands, dark dunes, cameras behind stones
+
+The preview shades things that glow and holds the sun in place in views that only change the mood, so "night" and "setting" still show it there.
+
+Only a game can show:
+- the Ancient Remnant itself: whether its charge into a stone is noticed (by its sudden stop), whether it is then stunned, and whether it fits the doors and the way in (4.35 wide; the walk check used the stand-in, 3.6 wide)
+- what the moving shadows cost in frame rate, as paving is changed block by block
+- whether five seconds of sun before the burning feels fair, and whether shade is easy to read
+- the flare with shaders on, and whether the sun and the hands are still drawn from the far end
+- sounds, particles, and the guest creature

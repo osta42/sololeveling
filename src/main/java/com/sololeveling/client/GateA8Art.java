@@ -132,8 +132,8 @@ final class GateA8Art extends FloorArt {
          }
          p.turn("pole", pole - bow, poleY, 0);
          for (int i = 0; i < 12; i++) {
-            // each rib folds down about the line across it
-            double a = Math.PI * 2 * i / 12;
+            // each cloth folds down about the line across its middle, and its rib goes with it
+            double a = Math.PI * 2 * (i + 0.5) / 12;
             float down = 62 * shut + 2 * sin(age * 0.09F + i * 0.9F);
             fold(p, "c" + i, Math.sin(a), -Math.cos(a), Math.toRadians(down));
          }
@@ -186,13 +186,13 @@ final class GateA8Art extends FloorArt {
       } else if (act == GateA8Mobs.Kin.OPEN || act == FloorMob.REEL) {
          over = act == FloorMob.REEL ? 24 * sin(age * 0.6F) : 176;
          kick = 2.4F;
-         lift = act == FloorMob.REEL ? 0 : 0.55F;
+         lift = act == FloorMob.REEL ? 0 : 0.03F;
          has = false;
          open = act == FloorMob.REEL ? 0 : 26;
       }
       if (dying > 0) {
          over = 178 * ramp(dying, 0, 0.5F);
-         lift = 0.55F * ramp(dying, 0, 0.5F);
+         lift = 0.03F + 0.4F * sin(3.1416F * ramp(dying, 0, 0.5F));
          kick = 2 * (1 - dying);
          open = 40 * dying;
          has = false;
