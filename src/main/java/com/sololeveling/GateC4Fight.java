@@ -374,6 +374,18 @@ final class GateC4Fight {
       return new double[] {a.x(), a.z()};
    }
 
+   /** A place for one who comes for the bell wagon: 14 to 21 blocks from it, so that there is time to meet them, on the flat grass. */
+   double[] away(int[] k, int wide) {
+      GateC4Place.Area ring = new GateC4Place.Area(this.place.first.x(), this.place.first.z(), 22);
+      for (int tries = 0; tries < 40; tries++) {
+         double[] at = this.spot(ring, k, 0.66, wide);
+         if (GateC4Place.far(at[0], at[1]) < GateC4Place.FLAT - 2 && Math.hypot(at[0] - ring.x(), at[1] - ring.z()) > 13) {
+            return at;
+         }
+      }
+      return this.spot(this.place.first, k, 0.55, wide);
+   }
+
    // ---------------------------------------------------------------- lightning
 
    /** Lightning falls here now: only what is seen and heard. */

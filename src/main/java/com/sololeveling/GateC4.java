@@ -261,10 +261,10 @@ public final class GateC4 extends GatePlan {
       int more = stage.elites(1) > 1 ? 1 : 0;
       // heelers, rodbearers, bulls
       int[] n = switch (wave) {
-         case 1 -> new int[] {4, 1, 0};
+         case 1 -> new int[] {3, 1, 0};
          case 2 -> new int[] {2, 2, 0};
          case 3 -> new int[] {3, 0, 1 + more};
-         case 4 -> new int[] {4, 2, 0};
+         case 4 -> new int[] {3, 2, 0};
          case 5 -> new int[] {2, 1, 1 + more};
          default -> new int[] {3, 2, 1};
       };
@@ -274,7 +274,7 @@ public final class GateC4 extends GatePlan {
          int count = kind == 2 ? n[kind] : stage.count(n[kind]);
          EntityType<? extends GateC4Creature> type = kind == 0 ? heeler.get() : kind == 1 ? rodbearer.get() : thunderhead.get();
          for (int i = 0; i < count; i++) {
-            double[] at = f.spot(f.place.first, k, 0.55, kind == 2 ? 2 : 1);
+            double[] at = f.away(k, kind == 2 ? 2 : 1);
             GateC4Creature mob = stage.add(stage.waveGroup(), type, at[0], 0, at[1], GateC4Fight.yaw(lead.getX() - at[0], lead.getZ() - at[1]));
             if (mob != null) {
                mob.rouse();
