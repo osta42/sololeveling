@@ -301,28 +301,28 @@ public final class GateS8 extends GatePlan {
       int y = field ? GateS8Place.LOW : GateS8Place.HIGH, w = field ? -18 : -12, e = field ? 18 : 12, m = field ? 60 : 20, n = field ? 70 : 16, d = field ? -1 : 1;
       stage.drawn = true;
       switch (wave) {
-         case 1 -> put(stage, g, HASP.get(), false, y, w, m, e, m, w + 2, m - 2, e - 2, m + 2, 1, n, -1, n);
+         case 1 -> put(stage, g, HASP.get(), false, y, w, m, e, m, w + 2, m - 2, 1, n);
          case 2 -> {
-            put(stage, g, DOORBEARER.get(), false, y, 0, n, w, m);
-            put(stage, g, DRAUGHT.get(), false, y, e, m, e - 2, m + 2, w + 2, m - 2);
+            put(stage, g, DOORBEARER.get(), false, y, 0, n);
+            put(stage, g, DRAUGHT.get(), false, y, e, m, w + 2, m - 2);
          }
          case 3 -> {
             put(stage, g, PORTCULLIS.get(), true, y, w, m);
-            put(stage, g, HASP.get(), false, y, e, m, e - 2, m + 2, 0, n);
+            put(stage, g, HASP.get(), false, y, e, m, 0, n);
          }
          case 4 -> {
             put(stage, g, CASEMENT.get(), false, y, w, m, e, m);
-            put(stage, g, DRAUGHT.get(), false, y, 1, n, -1, n, e - 2, m + 2);
+            put(stage, g, DRAUGHT.get(), false, y, 1, n);
             put(stage, g, DOORBEARER.get(), false, y, w + 3, m);
          }
          case 5 -> {
             put(stage, g, KNOCKER.get(), true, y, 0, n + d);
-            put(stage, g, DOORBEARER.get(), false, y, w, m, e, m);
+            put(stage, g, DOORBEARER.get(), false, y, w, m);
          }
          default -> {
             put(stage, g, PORTCULLIS.get(), true, y, e, m);
             put(stage, g, CASEMENT.get(), false, y, w, m, 0, n);
-            put(stage, g, HASP.get(), false, y, w + 2, m - 2, e - 3, m + 2, w + 3, m);
+            put(stage, g, HASP.get(), false, y, w + 2, m - 2, e - 3, m + 2);
             if (wave > 6) {
                put(stage, g, KNOCKER.get(), false, y, 0, n + d);
             }
