@@ -1,11 +1,7 @@
 package com.hollowcrown;
 
 import net.minecraft.core.Direction;
-import net.minecraft.core.particles.BlockParticleOption;
-import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.block.Block;
@@ -489,28 +485,19 @@ final class WasteSiteRaysShoal extends WasteSite {
 
    // ---------------------------------------------------------------- seen from far
 
-   /** The plume its fin draws, up to 340 blocks off; higher and thicker by night. */
+   /** The plume its fin draws, where the fin really is; higher by night, with pale sparks in it. */
    @Override
-   void seen(ServerLevel level) {
+   void sign(FarSigns.Brush b) {
       Mob lord = LordGround.fight(this).body;
       if (lord == null || !lord.isAlive()) {
          return;
       }
-      boolean night = level.isNight();
-      ParticleOptions ash = new BlockParticleOption(ParticleTypes.FALLING_DUST, Blocks.WHITE_CONCRETE_POWDER.defaultBlockState());
-      for (ServerPlayer p : level.getPlayers(p -> !p.isSpectator() && Math.hypot(p.getX() - this.x, p.getZ() - this.z) < 340)) {
-         double far = Math.hypot(p.getX() - lord.getX(), p.getZ() - lord.getZ());
-         if (far < 40) {
-            continue; // whoever stands by it sees the fin itself
-         }
-         for (int i = 0; i < (night ? 14 : 9); i++) {
-            double up = level.random.nextDouble();
-            level.sendParticles(p, ParticleTypes.CAMPFIRE_SIGNAL_SMOKE, true, lord.getX() + up * 5, lord.getY() + 1 + up * (night ? 16 : 10), lord.getZ() + up * 2, 0, 0.35, 0.8, 0.1, 0.07);
-         }
-         if (night) {
-            level.sendParticles(p, ParticleTypes.END_ROD, true, lord.getX(), lord.getY() + 3, lord.getZ(), 6, 0.6, 5, 0.6, 0.01);
-         }
-         level.sendParticles(p, ash, true, lord.getX(), lord.getY() + 4, lord.getZ(), 12, 2, 3, 2, 0);
+      double dx = lord.getX() - this.x, dz = lord.getZ() - this.z;
+      for (int i = 0; i < 3; i++) {
+         b.smoke(dx, dz, 0.5 + i * 1.5, b.night() ? 0.06 : 0.04);
+      }
+      if (b.night()) {
+         b.light(ParticleTypes.END_ROD, dx, dz, 3, 3, 0.6, 4);
       }
    }
 }

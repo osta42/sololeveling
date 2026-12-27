@@ -762,7 +762,7 @@ public final class AshLordVael extends AshPlan {
             level.sendParticles(ash(), back.x, this.getY() + 0.3, back.z, 70, 3.5, 0.2, 3.5, 0.15);
             for (ServerPlayer one : this.hunters(FAR + 4)) {
                double d = flat(this.getX(), this.getZ(), one);
-               if (d > NEAR && d < FAR + 0.4 && this.off(one) > 88.0F && Math.abs(one.getY() - this.getY()) < 3.5 && Fight.hurt(one, this.damageSources().mobAttack(this), this.power(0.85F))) {
+               if (d > NEAR && d < FAR + 0.4 && this.off(one) > 88.0F && Math.abs(one.getY() - this.getY()) < 3.5 && Fight.hurt(one, this.damageSources().mobAttack(this), this.power(0.6F))) {
                   Fight.throwBack(one, this.getX(), this.getZ(), this.throwing() * 0.7, 0.35);
                }
             }
