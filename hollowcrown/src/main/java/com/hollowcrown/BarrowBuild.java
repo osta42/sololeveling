@@ -98,7 +98,7 @@ final class BarrowBuild {
       if (t >= 1) {
          return -99;
       }
-      return high(z) * Math.pow(1 - t * t, 1.05) + 0.45 * this.k.noise(x, z, 7, 21);
+      return high(z) * Math.pow(1 - t * t, 1.05) + 0.55 * this.k.noise(x, z, 7, 21) + 0.5 * this.k.noise(x, z, 3.1, 22);
    }
 
    private int crown(int x, int z) {
@@ -254,6 +254,7 @@ final class BarrowBuild {
 
    private void hollow() {
       WasteKit.Stuff rough = this.k.worn(Blocks.STONE, Blocks.ANDESITE, Blocks.TUFF, Blocks.COBBLESTONE, Blocks.MOSSY_COBBLESTONE), earth = this.k.worn(Blocks.PACKED_MUD, Blocks.PACKED_MUD, Blocks.COARSE_DIRT, Blocks.ROOTED_DIRT);
+      WasteKit.Stuff pale = this.k.worn(Blocks.TUFF_BRICKS, Blocks.TUFF_BRICKS, Blocks.POLISHED_TUFF);
       WasteKit.Stuff dark = this.k.worn(Blocks.DEEPSLATE_TILES, Blocks.DEEPSLATE_BRICKS, Blocks.DEEPSLATE_TILES);
       for (int x = -11; x <= 11; x++) {
          for (int z = -21; z <= 25; z++) {
@@ -280,7 +281,7 @@ final class BarrowBuild {
                   this.set(x, h, z, floor ? Math.abs(x) <= 1 ? Blocks.SMOOTH_STONE : (x + z & 1) == 0 ? Blocks.POLISHED_ANDESITE : Blocks.TUFF_BRICKS
                         : h > FLOOR2 + 4 && Math.abs(x) <= 5 && z > -5 && z < 3 ? Blocks.SPRUCE_PLANKS : h == FLOOR2 + 1 ? Blocks.STONE_BRICKS : z <= -5 ? Blocks.STONE_BRICKS : Blocks.CALCITE);
                } else {
-                  this.set(x, h, z, dark);
+                  this.set(x, h, z, z > 5 && h > FLOOR3 && h <= FLOOR3 + 5 ? pale : dark);
                }
             }
          }
@@ -524,7 +525,7 @@ final class BarrowBuild {
       for (int a = 1; a <= 3; a++) {
          for (int b = -1; b <= 1; b++) {
             eight.set(a, 1, b, Blocks.WHITE_WOOL);
-            eight.set(a, 2, b, a == 3 ? WasteKit.slab(Blocks.SMOOTH_QUARTZ_SLAB, false) : (a == 1 ? Blocks.LIGHT_GRAY_CARPET : Blocks.WHITE_CARPET).defaultBlockState());
+            eight.set(a, 2, b, a == 3 && b == 0 ? WasteKit.slab(Blocks.SMOOTH_QUARTZ_SLAB, false) : (a == 1 && b == 0 ? Blocks.GRAY_CARPET : Blocks.WHITE_CARPET).defaultBlockState());
          }
       }
       eight.stone(Blocks.SMOOTH_STONE, Blocks.POLISHED_DIORITE_STAIRS);
@@ -543,12 +544,20 @@ final class BarrowBuild {
       }
       this.set(CHEST[0], CHEST[1] - 1, CHEST[2], Blocks.CHISELED_DEEPSLATE);
       this.k.chest(CHEST[0], this.y0 + CHEST[1], CHEST[2], N, "vault");
-      // the great lamp
-      this.set(0, FLOOR3 + 11, MID, Blocks.CHISELED_STONE_BRICKS);
-      for (int up = 8; up <= 10; up++) {
-         this.set(0, FLOOR3 + up, MID, Blocks.CHAIN.defaultBlockState().setValue(ChainBlock.AXIS, Y));
+      // five lamps on long chains
+      this.lamp(0, FLOOR3 + 7, MID);
+      for (int x = -5; x <= 5; x += 10) {
+         this.lamp(x, FLOOR3 + 5, 10);
+         this.lamp(x, FLOOR3 + 5, 19);
       }
-      this.set(0, FLOOR3 + 7, MID, lantern());
+   }
+
+   /** A lantern at this height on a chain from whatever roof is over it. */
+   private void lamp(int x, int h, int z) {
+      this.set(x, h, z, lantern());
+      for (int up = h + 1; open(x, up, z) && !this.k.solid(x, this.y0 + up, z); up++) {
+         this.set(x, up, z, Blocks.CHAIN.defaultBlockState().setValue(ChainBlock.AXIS, Y));
+      }
    }
 
    /** One, to cover him: black cloth over the bier, down to the floor. */
@@ -558,6 +567,7 @@ final class BarrowBuild {
          this.set(x, FLOOR3 + 2, 8, x == 7 ? Blocks.GRAY_CARPET : Blocks.BLACK_CARPET);
          this.set(x, FLOOR3 + 1, 9, Blocks.BLACK_CARPET);
       }
+      this.set(8, FLOOR3 + 1, 10, candles(Blocks.WHITE_CANDLE, 3, true));
       this.set(5, FLOOR3 + 3, 6, banner(Blocks.BLACK_WALL_BANNER, S));
       this.set(6, FLOOR3 + 3, 6, banner(Blocks.BLACK_WALL_BANNER, S));
    }
@@ -657,8 +667,10 @@ final class BarrowBuild {
 
    /** Lanterns where one goes down; and a faint glow of the game's own unseen light, so that nothing is born in a dark corner here. */
    private void lights() {
-      this.set(0, FLOOR1 + 6, -11, lantern());
-      this.set(0, FLOOR2 + 7, -1, lantern());
+      for (int x = -3; x <= 3; x += 6) {
+         this.lamp(x, FLOOR1 + 4, -11);
+         this.lamp(x, FLOOR2 + 5, -1);
+      }
       for (int[] p : new int[][] {{0, 3, -17}, {7, FLOOR1 + 3, -9}, {-7, FLOOR1 + 3, -9}, {7, FLOOR2 + 3, 1}, {-7, FLOOR2 + 3, 1}, {0, FLOOR3 + 6, 4}, {9, FLOOR3 + 4, 10}, {-9, FLOOR3 + 4, 10}, {9, FLOOR3 + 4, 20}, {-9, FLOOR3 + 4, 20}, {9, FLOOR3 + 4, 15},
             {-9, FLOOR3 + 4, 15}}) {
          if (open(p[0], p[1], p[2])) {

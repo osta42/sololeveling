@@ -67,6 +67,7 @@ public final class Proof {
          new Site("valley", 500, 200, true),
          new Site("westgate", -736, 72, true),
          new Site("stone-yard", -540, -32, true), // the first of the places in the valley, with the road, its trail and its board
+         new Site("kings-barrow", 0, -560, true), // the mound, its trail and the road beside it
          new Site("camp-verdant-mouth", -32, 896, true), // the first built camp (CampBuild)
                   campSite("frost-edge"), campSite("ember-foot"), campSite("pass-frost-edge"), campSite("pass-gate"), // one of each size, the steep ones
          new Site("palace", 150, 150, true),
