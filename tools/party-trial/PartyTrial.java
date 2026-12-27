@@ -559,7 +559,11 @@ public final class PartyTrial {
       for (String who : all) {
          check(until(15, () -> has(who, "lord_any") && has(who, "lord_crake")), "%s has beaten a Lord, and this one", who);
          if (!is(who, "quests", "none")) {
-            check(until(15, () -> done(who, "lo_start")), "%s: the quest page is done in their own book (%s)", who, see(who, "quests"));
+            check(until(15, () -> done(who, "lo_crake")), "%s: his page is done in their own book (%s)", who, see(who, "quests"));
+            // Act III asks for a watch lamp first: a Lord beaten before that must not be lost for its page
+            check(!done(who, "lo_start"), "%s: the page of Act III waits for the one before it", who);
+            go(() -> Milestones.award(player(who), "beacon_1"));
+            check(until(20, () -> done(who, "lo_start")), "%s: once a lamp is lit it is done too (%s)", who, see(who, "quests"));
          }
       }
       AshChest chest = on(() -> server.overworld().getEntitiesOfClass(AshChest.class, new net.minecraft.world.phys.AABB(middle).inflate(90.0)).stream().findFirst().orElse(null));
