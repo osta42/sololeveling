@@ -281,6 +281,10 @@ final class WasteSiteRaysShoal extends WasteSite {
          for (int z = 40; z <= 43; z++) {
             k.foot(x, z, deck, k.worn(Blocks.CUT_SANDSTONE, Blocks.SMOOTH_SANDSTONE, Blocks.SANDSTONE));
             k.clear(x, z, deck + 1, deck + 4);
+            double dust = k.noise(x, z, 5, 19) + 0.12 * (z - 41);
+            if (dust > 0) {
+               k.set(x, deck + 1, z, WasteKit.layers(false, dust > 0.35 ? 2 : 1));
+            }
             k.keep(x, z);
          }
       }
@@ -347,7 +351,7 @@ final class WasteSiteRaysShoal extends WasteSite {
             }
          }
       }
-      // drying poles east of the pier: two lines, one still with a rag on it
+      // drying poles east of the pier: two lines, a chain on the first
       int[][] poles = {{8, 42}, {13, 42}, {18, 41}, {23, 39}};
       int[] tops = new int[4];
       for (int i = 0; i < 4; i++) {
@@ -364,12 +368,6 @@ final class WasteSiteRaysShoal extends WasteSite {
                break;
             }
             k.set(x, y, z, WasteKit.log(Blocks.CHAIN, X));
-            if (x == 10 || x == 11) {
-               k.set(x, y - 1, z, Blocks.LIGHT_GRAY_WOOL);
-               if (x == 10 && y - 3 > k.g(x, z)) {
-                  k.set(x, y - 2, z, Blocks.LIGHT_GRAY_WOOL);
-               }
-            }
          }
       }
    }
@@ -475,7 +473,7 @@ final class WasteSiteRaysShoal extends WasteSite {
       for (int x = -40; x <= 40; x++) {
          for (int z = -40; z <= 40; z++) {
             double d = Math.hypot(x, z);
-            if (d < 34 || d > 38 || k.noise(x, z, 7, 12) < 0.18 || k.chance(x, 15, z) > 0.4 || z > 28 && x > -16 && x < 10) {
+            if (d < 34 || d > 38 || k.noise(x, z, 7, 12) < 0.18 || k.chance(x, 15, z) > 0.4 || z > 28 && x > -16 && x < 10 || x > 28 && Math.abs(z + 14) < 7) {
                continue;
             }
             int g = k.g(x, z);

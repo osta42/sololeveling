@@ -29,6 +29,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
@@ -80,7 +81,7 @@ public final class AshLordVael extends AshPlan {
       public static final int BARE = 0;
       public static final float FIN_GOES = 22, FIN_STOPS = 44, FIN_ENDS = 88;
       public static final float SINKS = 12, LOCKS = 28, LEAPS = 38, LANDS = 58, BREACH_ENDS = 102;
-      public static final float LASH_1 = 18, LASH_2 = 36, LASH_ENDS = 82;
+      public static final float LASH_1 = 24, LASH_2 = 42, LASH_ENDS = 88;
       public static final float PULLS = 20, BITES = 80, UNDERTOW_ENDS = 122;
       public static final float SPIT_1 = 18, SPIT_EACH = 12, SPIT_ENDS = 76;
       public static final float STRANDED_ENDS = 80, JARRED_ENDS = 50;
@@ -523,17 +524,46 @@ public final class AshLordVael extends AshPlan {
          }
       }
 
+      /** The floor with the loose ash that lies on it. */
+      private double ash(double x, double z) {
+         double y = this.floorAt(x, z);
+         BlockState on = this.level().getBlockState(BlockPos.containing(x, y + 0.01, z));
+         return on.hasProperty(BlockStateProperties.LAYERS) ? y + on.getValue(BlockStateProperties.LAYERS) / 8.0 : y;
+      }
+
+      /** Just over the highest ripple it lies across: a warning that the ash hides is none. */
+      private double over(String shape, double x, double z, float yaw, double size, int state) {
+         double low = this.level(x, z), top = this.ash(x, z);
+         if (shape.equals("lane") || shape.equals("high")) {
+            double a = Math.toRadians(yaw), dx = -Math.sin(a), dz = Math.cos(a);
+            for (int i = 0; i <= state; i++) {
+               for (int s = -1; s <= 1; s++) {
+                  double at = this.ash(x + dx * i - dz * s * size, z + dz * i + dx * s * size);
+                  top = at < low + 0.8 ? Math.max(top, at) : top;
+               }
+            }
+         } else {
+            double r = shape.equals("fan") ? FAR : size;
+            for (int i = 0; i < 24; i++) {
+               double a = i * Math.PI / 12, at = this.ash(x + Math.cos(a) * r, z + Math.sin(a) * r);
+               top = at < low + 0.8 ? Math.max(top, at) : top;
+            }
+         }
+         return top + 0.06;
+      }
+
       private FloorProp sign(String shape, double x, double z, float yaw, float size, int state, int ticks) {
-         return FloorProp.place((ServerLevel)this.level(), this.plan().code() + "/" + shape, x, this.level(x, z) + 0.08, z, yaw, size, state).passing(ticks);
+         return FloorProp.place((ServerLevel)this.level(), this.plan().code() + "/" + shape, x, this.over(shape, x, z, yaw, size, state), z, yaw, size, state).passing(ticks);
       }
 
       /** Whoever is beside the way it has just come, each once. */
       private void rams(double x0, double z0, double wide, int height, float power) {
          double dx = this.getX() - x0, dz = this.getZ() - z0, l = Math.max(0.001, dx * dx + dz * dz);
          for (ServerPlayer one : this.hunters(30.0)) {
-            double t = Mth.clamp(((one.getX() - x0) * dx + (one.getZ() - z0) * dz) / l, 0, 1), far = Math.hypot(one.getX() - x0 - dx * t, one.getZ() - z0 - dz * t);
+            double along = ((one.getX() - x0) * dx + (one.getZ() - z0) * dz) / l, step = Math.sqrt(l), t = Mth.clamp(along, 0, 1), far = Math.hypot(one.getX() - x0 - dx * t, one.getZ() - z0 - dz * t);
             double over = one.getY() - this.floorAt(one.getX(), one.getZ());
-            if (far > wide || height == 0 && over > 0.62 || height == 1 && over < 0.5 || Math.abs(one.getY() - this.getY()) > 4 || this.held.containsKey(one.getUUID()) || !this.struck.add(one.getUUID())) {
+            // its front, not all its length: a leap clears it as it passes
+            if (far > wide || (along - t) * step > 1.2 || (t - along) * step > 1.2 || height == 0 && over > 0.62 || height == 1 && over < 0.5 || Math.abs(one.getY() - this.getY()) > 4 || this.held.containsKey(one.getUUID()) || !this.struck.add(one.getUUID())) {
                continue;
             }
             if (Fight.hurt(one, this.damageSources().mobAttack(this), this.power(power))) {
@@ -613,7 +643,7 @@ public final class AshLordVael extends AshPlan {
             this.aim = hunter.position();
          }
          if (this.ring != null && this.age <= LOCKS) {
-            this.ring.setPos(this.aim.x, this.floorAt(this.aim.x, this.aim.z) + 0.08, this.aim.z);
+            this.ring.setPos(this.aim.x, this.over("ring", this.aim.x, this.aim.z, 0, RING, 0), this.aim.z);
          }
          if (this.age <= LANDS && this.age % 8 == 0) {
             this.sound(SoundEvents.SAND_BREAK, 2.0F, 0.4F + this.age * 0.008F);
@@ -714,11 +744,11 @@ public final class AshLordVael extends AshPlan {
             this.sound(SoundEvents.SKELETON_AMBIENT, 2.2F, 0.5F);
          }
          // it turns its back on whom it means
-         if (this.age < LASH_1 - 8 && hunter != null) {
+         if (this.age < LASH_1 - 14 && hunter != null) {
             this.face(this.getX() * 2 - hunter.getX(), this.getZ() * 2 - hunter.getZ(), 26.0F);
          }
-         if (this.at(LASH_1 - 8)) {
-            this.sign("fan", this.getX(), this.getZ(), this.getYRot(), 1.0F, 0, in(LASH_2 - LASH_1 + 10));
+         if (this.at(LASH_1 - 14)) {
+            this.sign("fan", this.getX(), this.getZ(), this.getYRot(), 1.0F, 0, in(LASH_2 - LASH_1 + 16));
          }
          this.high = this.glides() ? 0.3 : 0;
          this.move(this.getX(), this.getZ());
@@ -898,7 +928,7 @@ public final class AshLordVael extends AshPlan {
                this.aim = this.under(hunter);
             }
             if (this.ring != null) {
-               this.ring.setPos(this.aim.x, this.floorAt(this.aim.x, this.aim.z) + 0.08, this.aim.z);
+               this.ring.setPos(this.aim.x, this.over("veil", this.aim.x, this.aim.z, 0, VEIL, 0), this.aim.z);
             }
             this.high = 1.0 + 4.0 * this.age / DROPS;
          } else {
