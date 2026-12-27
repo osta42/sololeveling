@@ -24,3 +24,17 @@ the Waiting Town · the Dry Aqueduct · the Headstone Quarry · the Caravanserai
 
 ## The valley
 the Westgate (**the Gate Sergeant**) · the Stone Yard · the Schoolhouse · the Sledge Yard (**the Kennel Master**) · the Lantern Tower · the Old Kings' Barrow · the Physic Garden (**the Gardener**) · the Fever Lodge · the Root Cellars · the Choir Steps (**the Choirmaster**) · the Weavers' Hall · the Flower Market · the Hunting Lodge · the Stopped Dial · the Green Maze · the Night Bridge.
+
+## The old kings (the barrow, and the Roofless Hall if names are cut there)
+Seven, and an eighth bed made up and without a name. Two in the first chamber, two in the second, three in the third with the empty bed beside the last. Waxed signs or stones, exactly as broken here. They are scenery, not counted as pieces to read. The point of them: every one was let go.
+
+| | Text |
+|---|---|
+| 1 | OSWIN / THE FIRST. / DIED OLD. |
+| 2 | BRANNOC. / DIED AT SEA. / BROUGHT HOME. |
+| 3 | QUEEN EDRITH. / DIED LAUGHING. |
+| 4 | CORVAN. / DIED OF A COLD. |
+| 5 | MERRIT. / DIED YOUNG. / MUCH MISSED. |
+| 6 | QUEEN ISOLDRA. / DIED ASLEEP. |
+| 7 | THEODRIC. / ASKED TO GO. / WENT. |
+| 8 | *(nothing: a smooth stone, a made bed, a folded cloth)* |
