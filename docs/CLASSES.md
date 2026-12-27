@@ -2,7 +2,7 @@
 
 Owner, 2026-12-26: "the other classes need to be mega buffed. starting with archer", then "i want teh classes to all be up to standard mainly the mage". Archer: 1,000 to 2,000 a hit. Mage: cooldown spells of 5,000 to 10,000. Played in parties on a server.
 The classes and their names are the owner's. **Every other choice and number on this page is a builder's pick**, there to be changed. All of them stand in one file: `ClassNumbers.java`.
-Branch `claude/classes-buff-8b5fa2`, cut from the installed 2.76.0. The Mage and the Ranger are not touched.
+Branch `claude/classes-buff-8b5fa2`, cut from the installed 2.76.0. Installed 2026-12-26 in 2.77.1. The Mage and the Ranger are not touched.
 
 ## The bench
 A level 100 hunter, every stat that matters at 100, a plain Skyforged sword (13.9 damage before Strength), skill level 10, on a level 100 creature. No enchantments, runes, grades or critical strikes. Then:
