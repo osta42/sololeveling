@@ -1,0 +1,44 @@
+modLoader="javafml"
+loaderVersion="[1,)"
+license="All rights reserved"
+
+[[mods]]
+modId="party_map"
+version="1.0.0"
+displayName="Solo Leveling: Party Map"
+description="Shows the hunters of your party on Xaero's Minimap and World Map, at any distance in the same world. Only the host or server needs it. Without Xaero's maps it does nothing."
+
+[[dependencies.party_map]]
+modId="neoforge"
+type="required"
+versionRange="[21.1,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.party_map]]
+modId="minecraft"
+type="required"
+versionRange="[1.21.1,1.21.2)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.party_map]]
+modId="solo_leveling"
+type="required"
+versionRange="[2.78.0,)"
+ordering="AFTER"
+side="BOTH"
+
+[[dependencies.party_map]]
+modId="xaerominimap"
+type="optional"
+versionRange="*"
+ordering="AFTER"
+side="BOTH"
+
+[[dependencies.party_map]]
+modId="xaeroworldmap"
+type="optional"
+versionRange="*"
+ordering="AFTER"
+side="BOTH"

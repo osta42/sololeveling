@@ -1,0 +1,9 @@
+modLoader="javafml"
+loaderVersion="[1,)"
+license="All rights reserved"
+
+[[mods]]
+modId="party_map_trial"
+version="1"
+displayName="Party Map trial"
+description="The tests of Solo Leveling: Party Map. Never installed."

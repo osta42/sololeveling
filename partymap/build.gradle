@@ -1,0 +1,65 @@
+plugins { id 'java-library'; id 'net.neoforged.moddev' }
+// Solo Leveling: Party Map. Party members on Xaero's Minimap and World Map, for whoever has those. An add-on: it changes nothing in Solo Leveling.
+version = '1.0.0'
+group = 'com.sololeveling'
+base { archivesName = 'solo-leveling-party-map-1.21.1-neoforge' }
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+sourceSets { trial } // the tests: a mod of their own (party_map_trial), never in the jar
+
+neoForge {
+    version = '21.1.268'
+    addModdingDependenciesTo(sourceSets.trial)
+    mods { party_map_trial { sourceSet sourceSets.trial } }
+    // Every run gets the finished jars (Solo Leveling, this mod, Xaero's) through its own mods folder, just as a player's
+    // game does; tools/party-map-trial.sh puts them there. Only the tests come from source.
+    runs {
+        configureEach {
+            sourceSet = sourceSets.trial
+            loadedMods = [mods.party_map_trial]
+            jvmArgument '-XX:+ExitOnOutOfMemoryError'
+        }
+        checkServer {
+            type = 'gameTestServer' // needs no EULA file
+            gameDirectory = project.file('run/check')
+            systemProperty 'partymap.check', 'true'
+            jvmArgument '-Xmx2G'
+        }
+        ['Host', 'Guest', 'Alone'].each { who ->
+            "map${who}Client" {
+                client()
+                gameDirectory = project.file('run/' + who.toLowerCase())
+                programArguments.addAll '--username', who == 'Guest' ? 'Tamsin' : 'Rowan'
+                systemProperty 'partymap.trial', who.toLowerCase()
+                systemProperty 'partymap.bus', project.file('run/bus').absolutePath
+                jvmArgument who == 'Guest' ? '-Xmx2G' : '-Xmx3G'
+            }
+        }
+    }
+}
+// Xaero's jars are "all rights reserved": they are compiled against where they lie in libs/ (copied from the pack, not
+// committed) and nothing of them goes into this jar. Without them this module is left out of the build.
+def xaero = rootProject.fileTree('libs') { include 'xaerominimap-neoforge-1.21.1-*.jar', 'xaeroworldmap-neoforge-1.21.1-*.jar' }
+def ready = xaero.files.size() == 2
+if (!ready) {
+    logger.lifecycle("partymap is not built: copy xaerominimap and xaeroworldmap from the pack's mods into libs/")
+}
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8'; enabled = ready }
+tasks.named('jar') { enabled = ready }
+dependencies {
+    compileOnly project(':').sourceSets.main.output
+    compileOnly xaero
+    trialCompileOnly project(':').sourceSets.main.output
+    trialCompileOnly sourceSets.main.output
+    trialCompileOnly xaero
+}
+// test clients play no sound (owner, 2026-12-20)
+tasks.matching { it.name.startsWith('run') && it.name.endsWith('Client') }.configureEach {
+    doFirst {
+        def dir = it.hasProperty('gameDirectory') ? it.gameDirectory.get().asFile : workingDir
+        def options = new File(dir, 'options.txt')
+        def lines = options.exists() ? options.readLines('UTF-8').findAll { !it.startsWith('soundCategory_master:') } : []
+        dir.mkdirs()
+        options.write((lines + 'soundCategory_master:0.0').join('\n') + '\n', 'UTF-8')
+    }
+}

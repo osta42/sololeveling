@@ -1,3 +1,4 @@
 pluginManagement { repositories { gradlePluginPortal(); maven { url = 'https://maven.neoforged.net/releases' } } }
 rootProject.name = 'sololeveling'
 include 'hollowcrown' // Hollow Crown: the fixed centre region, its own mod and jar
+include 'partymap' // Solo Leveling: Party Map: party members on Xaero's maps, an add-on mod with its own jar
