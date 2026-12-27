@@ -450,6 +450,8 @@ public final class WasteCheck {
          check(!first.isAlive() && WasteSiteSampleGround.ended == 1 && WasteSiteSampleGround.won, "then it falls, and the place is told that it was won");
          long away = LordGround.away(level, site);
          check(away > 71900 && away <= 72000, "its own return time: " + away);
+         String rests = LordGround.rest("open-graves", hunter.getName()).getString() + "|" + LordGround.rest("vigil-field", hunter.getName()).getString() + "|" + LordGround.rest(site.name, net.minecraft.network.chat.Component.literal("Somebody")).getString();
+         check(rests.equals("[System] Tobit Crake may rest.|[System] The Cortege has set it down.|[System] Somebody may rest."), "the System's line for a fallen Lord: " + rests);
          check(Explored.beaten(hunter, "sample-captain") && Explored.beaten(friend, "sample-captain") && HEARD.contains("beaten/sample-captain"), "both hunters have beaten it, also the one who never struck");
          var items = level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, first.getBoundingBox().inflate(6), e -> e.getTarget() != null);
          check(items.stream().anyMatch(e -> e.getTarget().equals(hunter.getUUID())) && items.stream().anyMatch(e -> e.getTarget().equals(friend.getUUID())), "each has spoils of their own (" + items.size() + " stacks)");

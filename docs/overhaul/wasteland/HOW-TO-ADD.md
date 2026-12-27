@@ -137,6 +137,8 @@ To ask, in Solo Leveling: `com.sololeveling.Explored`, which is safe without the
 
 ## 6. Choices made here (change them as you like)
 
+- When a Lord of the ash falls, the System says one line to every hunter it counts for ("Vael may rest."). The frame does this; the short names are `rest.hollow_crown.<place>`, without the title, because of the comma in it. Not for the valley's bosses.
+
 - The Ring is 16,850 blocks long, dark stone with a broken pale line, so it is not taken for one of the four roads. It is laid for all 21 places, built or not; `hollowcrown/tools/RingPlan.java` lays it anew if a place moves. It keeps clear of where the Black Table and the Long Cut will come. Three bridges, where a channel is narrow enough; elsewhere it goes through gently.
 - What stands beside it (414 things: lamps, few of them lit, milestones, benches, shrines, cairns) is spread by rule, not by hand (`RingSide`).
 
