@@ -154,6 +154,24 @@ Six Lords, six things, each used up by waiting. Names and fights are the wastela
 
 **Other places:** the **Waiting Town** grew out of guests who took rooms for one night. The **Headstone Quarry** kept cutting stones with everything on them but the last date. The **Caravanserai** fed the funeral for thirty years on credit. The **Unfinished King** is the great tomb statue, brought in pieces, never put up, since you cannot raise a tomb to the living. The **Dry Aqueduct** is where the Sallow went. The **Cistern Deep** is where the 61 came out. **Windmill Row** ground flour for the funeral loaves. The **Bone Chapel** is Thwaite's first church. The **Steam Terraces** are the old healing spring, the one thing here that ever cured anybody; nobody guards it because nobody ever thought it was worth taking. The four **beacons** were to carry the news home when the king died. Their great baskets have never been lit. On the night the First Patient rests they burn by themselves.
 
+**More of the ash.**
+- **The Mourners' Ring.** The Regent forbade the crowd to *stand* before the Citadel for more than a night. A procession, though, may pass. So the marshal had them pass: once round, slowly, and then once more. Hodrik Cairn's masons, who had nothing else to do, paved it behind them. After the week of the rams nobody forbade anything, and they knelt down where they were.
+- **The Black Table.** The one place high and flat enough to cut a shroud on. The veil-makers measured it from up there with a thread, Veda holding the end; the ring of stones are their weights.
+- **The Long Cut.** The first try at leading the Sallow away. The river went out by the south in one night, took the hill along and fell down a hole. The aqueduct was the second try.
+- **The last carter.** Bram Oddy, grandson's grandson of the carter at Caravan's End. The family was told to wait one night with the load and has not been told anything since, so they trade what is on it until somebody tells them. He is an ordinary living man, cheerful, and knows everybody. He sells single left gloves; nobody has yet asked for a right one.
+
+**The four captains of the valley.** Working names stay; none has another.
+| Captain | Who |
+|---|---|
+| The Gate Sergeant | Let the families of Evenholm out through his gate, one by one, and was ordered to hold it till the last had gone. The last to go was the wall. |
+| The Kennel Master | Stayed for the hounds. They stayed for him. The man at the harness room (`e04`) was his friend. |
+| The Gardener | Not the gardener: what the gardener was told to water (`e07`). It has learned his walk. |
+| The Choirmaster | Has rehearsed one piece in six parts of seven ever since (`e10`), and cannot stop where it isn't finished. |
+
+What moves on the roads: guards who were never relieved, hounds nobody called off, the sick who were sent to the garden for air, singers waiting for the end of a song. The **stone train** is the last load of the town, still on its way.
+
+**The barrow of the old kings** may show all seven things, names too: a player who works out there *what* the seventh is has earned it, and still does not know *which*.
+
 **Evenholm, in the Stillvale** (`docs/overhaul/VALLEY-JOURNEY.md`, pieces e01 to e16): a town that was carried off. Its people were moved out, 212 families, its stones numbered. The Stopped Dial shows **four in the afternoon**, the hour of the third day at which the girl rode in. The Lantern Tower was left until last because the king could see it, and its keeper waved to him every night. The barrow of the old kings shows a funeral as it ought to be, all seven things in their places.
 
 ## 9. The ending, and after

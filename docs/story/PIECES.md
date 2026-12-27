@@ -1,6 +1,6 @@
 # What a player can find, word for word
 
-The truth behind these is in `LORE.md`. **State: written 27 December 2026, nothing built.** 121 pieces in seven sets.
+The truth behind these is in `LORE.md`. **State: written 27 December 2026, nothing built.** 124 pieces in seven sets.
 
 **Spoilers. The owner wants to play this fresh: do not show it to them, and do not quote it in reports.**
 
@@ -225,7 +225,7 @@ the ringers' fifth man | book | camp verdant-pass-edge ?10
 > We stood there with the ropes in our hands. It isn't ours. It is one bell, a small one by the sound, a table bell, only you hear it in your teeth. And down there in the ash they all knelt again, because what do they know, a bell's a bell.
 
 ---
-## Set 3. The funeral (33): in the ash
+## Set 3. The funeral (36): in the ash
 Stands in the open or in a ruin. Places marked * are the new ones of `WASTELAND.md` and wait for them; the others stand in every world today.
 
 ### v01 | Ash Shrine: scratched on the step
@@ -510,6 +510,30 @@ the under-marshal | book | vigil-field, under the stand for the bier (hidden fin
 > Bearers will not set down for rest, rain, or argument.
 >
 > *A note, pinned:* The marshal who gives the word went to ask what was keeping them. He took the word with him.
+
+### v34 | The Mourners' Ring: the marshal's order *
+the marshal of the funeral | book | mourners-ring, a resting bench where the ring crosses the Mourners' Way
+> The Regent's officer has read us the law. A crowd may not *stand* before the Citadel longer than one night. A procession may pass.
+>
+> So we shall pass.
+>
+> **Once round, slowly, and then once more.** The masons say that if we mean to keep it up they had better pave it.
+
+### v35 | The Black Table: pinned at the corners *
+the Sisters of the Veil | book | black-table, inside the ring of stones at the top
+> The only place high enough to see the whole of it, and flat enough to cut on.
+>
+> These stones are our weights. She stood in the middle with the end of the thread, nine and twenty of us walked outward with the other, and where it ran out we put in a pin.
+>
+> She said, make it wide. *There are people living just behind the pins.*
+
+### v36 | The Long Cut: a mistake *
+Ruan Mossop, water-master | book | long-cut, in the wreck at the bottom
+> First attempt at moving a river. It was to go gently out by the south.
+>
+> It went out by the south in one night. It took the hill along, and my cart, and found a hole at the end and went down it. The masons had a good look at the cut and called it very clean.
+>
+> They have asked me to try again, with arches.
 
 ---
 ## Set 4. The house (26): in the Citadel

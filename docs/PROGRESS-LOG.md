@@ -3,7 +3,7 @@
 Newest entry first. One entry per clean-up or milestone: what was true on GitHub at that moment. The running state is in HANDOFF.md; this file is the history.
 
 ## 2026-12-27, 02:55: the story and the second quest book, written
-In `docs/story/` on `claude/story-lore-82d3de`: 121 written pieces, 298 quest pages, the plan for building them. Made for several players. Nothing built or tested. Spoilers: not for the owner.
+In `docs/story/` on `claude/story-lore-82d3de`: 124 written pieces, 316 quest pages with a story section of seven acts, the plan for building them. Made for several players. Nothing built or tested. Spoilers: not for the owner.
 
 ## 2026-12-27, 00:48: 2.79.1 installed, the mended holds
 All 32 holds won by one hunter in the light game; easy in the whole pack, being measured. Backup `before-sl-2.79.1-20261227-0048`.

@@ -5,7 +5,7 @@
 | Page | What is in it |
 |---|---|
 | [story/LORE.md](story/LORE.md) | the whole truth: people, timeline, every region, boss, floor and gate, eleven mysteries and their answers. Spoils everything |
-| [story/PIECES.md](story/PIECES.md) | 121 books, letters, signs and songs, word for word, with where each lies |
+| [story/PIECES.md](story/PIECES.md) | 124 books, letters, signs and songs, word for word, with where each lies |
 | [story/QUESTBOOK.md](story/QUESTBOOK.md) | the quest book, second edition, page by page |
 | [story/BUILDING.md](story/BUILDING.md) | how and in which order it is built and tested |
 
@@ -20,6 +20,7 @@ What is poured into him he gives away again at night, down the bell-wire, to who
 - **The place tells it first,** as before: a bell, a castle with a hospital under it, a king who will not die, then silence and flowers. A player who reads nothing loses nothing.
 - **Whoever wants more finds it:** pieces to read lie in the lands, the camps, the ash, the Citadel, and in the chest of each floor. Witnesses contradict each other, and a careful reader can work out who is right.
 - No text opens by itself, no speeches, nothing written inside the floors and gates.
+- **The quest book has a section of its own for the story:** seven acts, one line from the first day to the ending, through the lands, gates, the ash and its Lords, the valley, the Citadel and the descent; each page gives the reason for the next (owner, 27 December). Still nothing is mandatory.
 - The quest book's grey lines speak in one voice, that of the night porter. White text is a plain guide.
 - **For several players.** Whatever is read, seen or worked out is each hunter's own; nothing is used up, nobody comes too late, and answers never stand where a friend could stumble over them.
 - The king's name is given nowhere in the game. It is a riddle.
