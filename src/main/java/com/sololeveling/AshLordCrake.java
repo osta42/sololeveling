@@ -110,7 +110,7 @@ public final class AshLordCrake extends AshPlan {
       /** Just before a door, on the side towards the middle: the mausoleum itself has a roof, whose height is not the floor's. */
       private Vec3 before(int door) {
          int[] d = DOORS[door];
-         double far = Math.hypot(d[0], d[1]), share = (far - 2.5) / far;
+         double far = Math.hypot(d[0], d[1]), share = (far - 4.5) / far; // the porch reaches two blocks out
          return this.spot(new int[] {(int)Math.round(d[0] * share), (int)Math.round(d[1] * share)});
       }
 
@@ -222,13 +222,13 @@ public final class AshLordCrake extends AshPlan {
          for (int act = SPADE; act <= OWN; act++) {
             boolean may = this.ready(act) && switch (act) {
                case SPADE -> distance < 5.0;
-               case EARTH -> distance > 4.0 && distance < 14.0;
+               case EARTH -> distance > 2.0 && distance < 14.0;
                case GRAVE -> true;
                case HELPERS -> this.helpers(level) <= 2;
-               case TOMB -> distance > 6.0;
+               case TOMB -> true;
                default -> this.phase() >= 2;
             };
-            double weight = !may ? 0.0 : (act == SPADE ? 3.4 : act == OWN ? 3.0 : act == GRAVE ? 2.4 : 2.0) * (act == this.last ? 0.3 : 1.0) * (0.4 + this.random.nextDouble());
+            double weight = !may ? 0.0 : (act == SPADE ? 3.4 : act == OWN ? 3.0 : act == GRAVE ? 2.4 : act == TOMB && distance < 6.0 ? 1.4 : 2.0) * (act == this.last ? 0.3 : 1.0) * (0.4 + this.random.nextDouble());
             if (weight > best) {
                best = weight;
                next = act;
@@ -287,7 +287,7 @@ public final class AshLordCrake extends AshPlan {
          if (this.age == next) {
             boolean late = this.age == BLOW3;
             this.sound(late ? SoundEvents.MACE_SMASH_GROUND_HEAVY : SoundEvents.PLAYER_ATTACK_SWEEP, late ? 1.6F : 1.8F, late ? 0.8F : 0.6F);
-            this.swing(late ? 5.6 : 4.8, late ? 70.0F : this.age == BLOW1 ? 80.0F : 150.0F, late ? 1.35F : 0.75F);
+            this.swing(late ? 5.6 : 4.8, late ? 70.0F : this.age == BLOW1 ? 80.0F : 150.0F, late ? 1.2F : 0.75F);
             if (late) {
                Vec3 at = this.ahead(3.6);
                this.dig(level, at.x, this.floorAt(at.x, at.z), at.z, 50, 0.9);
@@ -376,7 +376,7 @@ public final class AshLordCrake extends AshPlan {
          // in the second phase the names run together: who stands near takes a part of it off the one below
          near.removeIf(p -> flat(x, z, p) > 7.0);
          List<ServerPlayer> all = this.phase() >= 2 ? near : in;
-         float each = this.phase() >= 2 ? 1.7F / all.size() : 0.8F;
+         float each = this.phase() >= 2 ? 1.2F * (all.size() > 1 ? 1.4F : 1.0F) / all.size() : 0.8F;
          for (ServerPlayer one : all) {
             this.burnt(one, each);
          }

@@ -68,7 +68,7 @@ final class AshLordTest {
    }
 
    /** The most health a creature can have; a number sets it. */
-   private static Double limit(Double to) {
+   static Double limit(Double to) {
       try {
          var field = net.minecraft.world.entity.ai.attributes.RangedAttribute.class.getDeclaredField("maxValue");
          field.setAccessible(true);
@@ -104,6 +104,7 @@ final class AshLordTest {
       check.accept(what + " sleeps (" + lord.act() + ")", lord.asleep());
       boolean hurt = lord.hurt(blow, 500.0F);
       check.accept(what + " is woken by the first blow, which counts, as for a gate's Lord (" + hurt + ", " + lord.getHealth() + " of " + lord.getMaxHealth() + ", act " + lord.act() + ")", hurt && lord.getHealth() < lord.getMaxHealth() && lord.act() == GateLord.WAKE);
+      check.accept(what + " stands as firm as a gate's Lord (" + Combat.maxPosture(lord) + ")", Combat.maxPosture(lord) >= lord.getMaxHealth() * Combat.HARD_POSTURE - 1.0F);
       lord.setHealth(lord.getMaxHealth());
       step(lord, 200);
       check.accept(what + " wakes for a hunter and says that its fight has begun", !lord.asleep() && lord.getPersistentData().getBoolean(AshLord.BEGUN));
