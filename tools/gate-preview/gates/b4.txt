@@ -1,0 +1,38 @@
+act trencherman HACK 8 13 17 28
+act trencherman TURNS 8 14 30
+act trencherman PLATTER 8 14
+act trencherman OPEN 12
+act pricket SPILL 10 17 24
+act pricket FLARE 14 22
+act pricket OPEN 12
+act rambler WHIP 10 15 19 28
+act rambler POUNCE 12 24 34
+act rambler OPEN 12
+act marshal SPIT 14 21 30
+act marshal ROUND 15 23
+act marshal SEAT 15 26
+act marshal OPEN 12
+act seneschal CARVE 14 23 34
+act seneschal SLICE 14 24
+act seneschal SLICE 44 form=2
+act seneschal COVER 11 18
+act seneschal SERVE 16 25
+act seneschal WAX 10 26
+act seneschal TOAST 16 30
+act seneschal OPEN 12 40
+prop thicket 0 at 4 30
+prop thicket 1 at 14
+prop thicket 2 at 60
+prop hedge 0 1 at 12 26
+prop stand 0 at 20
+prop stand 1 at 8 24
+prop stand 2 at 50
+prop taper 20 8 at 5
+prop sitter 0 1 at 80
+prop briar0 0 1 at 120
+prop dish 1 at 5
+prop crown 0 1 at 20
+prop wheel 0 1 at 5
+view rosesopen 0 0.5 51 180 -9 mood=2
+view restcourt 0 0.5 -31 180 -14 mood=3
+view resthall 0 0.5 0 180 -4 mood=3
