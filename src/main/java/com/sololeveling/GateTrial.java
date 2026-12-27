@@ -362,7 +362,7 @@ public final class GateTrial {
    public static void plain(ServerPlayer player, GatePlan plan) {
       PlayerData data = Sys.data(player);
       for (String key : List.copyOf(data.extra.getAllKeys())) {
-         if (!key.startsWith("sgate.")) {
+         if (!key.startsWith("sgate.") && !key.startsWith("summon.")) { // summon: where the way out leads
             data.extra.remove(key);
          }
       }
