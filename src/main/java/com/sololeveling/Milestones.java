@@ -30,6 +30,9 @@ public final class Milestones {
       return Ores.landLevel(player.level(), player.blockPosition());
    }
 
+   /** The Lords of the ash by the names they are remembered by; not the Cortege, which comes after them all, nor the valley's captains. */
+   static final List<String> LORDS = List.of("crake", "vael", "morrow", "cairn", "ignace", "veda");
+
    public static final List<Milestone> ALL = List.of(
       level(5), level(10), level(20), level(30), level(40), level(50), level(60), level(80), level(85), level(100), level(120), level(150),
       new Milestone("stats_spent", p -> Sys.spent(d(p)) > 0),
@@ -95,7 +98,15 @@ public final class Milestones {
       house(3), house(13), new Milestone("lore_house", p -> Lore.all(d(p), 'h')),
       question(1), question(2), question(3), question(4), question(5), question(6), question(7), question(8), question(9), question(10), question(11),
       // the valley's fights (docs/overhaul/VALLEY-JOURNEY.md) know when a road is quiet and award these themselves
-      told("vale_road"), told("vale_roads"));
+      told("vale_road"), told("vale_roads"),
+      // the ash (docs/story/QUESTBOOK.md, Act III): what Hollow Crown remembers for each hunter; everybody who was there when a Lord fell has beaten it
+      new Milestone("places_1", p -> Explored.allSeen(p).stream().anyMatch(Explored.places("ash")::contains)),
+      new Milestone("beacon_1", p -> Explored.allLamps(p).stream().anyMatch(Explored.places("ash")::contains)),
+      new Milestone("lord_any", p -> LORDS.stream().anyMatch(lord -> Explored.beaten(p, lord))), lord("crake"));
+
+   static Milestone lord(String name) {
+      return new Milestone("lord_" + name, p -> Explored.beaten(p, name));
+   }
 
    /** So many pieces read, of whatever set. */
    static Milestone lore(int n) {

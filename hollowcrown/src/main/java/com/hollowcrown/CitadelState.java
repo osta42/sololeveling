@@ -17,19 +17,15 @@ public final class CitadelState {
       return Citadel.ENABLED && level.dimension() == net.minecraft.world.level.Level.OVERWORLD && HollowCrown.owns(level.getChunkSource().getGenerator());
    }
 
-   /** The middle of a camp or of a place in the ash by its name, x and z; null if there is none of that name. */
+   /** The middle of a camp or of a place in the ash or the valley by its name, x and z; null if there is none of that name. */
    public static int[] place(String name) {
       for (Camps.Camp camp : Camps.ALL) {
          if (camp.name().equals(name)) {
             return new int[] {camp.x(), camp.z()};
          }
       }
-      for (Waste.Site site : Waste.SITES) {
-         if (site.name().equals(name)) {
-            return new int[] {site.x(), site.z()};
-         }
-      }
-      return null;
+      Waste.Site site = Places.site(name);
+      return site == null ? null : new int[] {site.x(), site.z()};
    }
 
    /** This hunter has cleared the guarded room of this number (docs/overhaul/enemies.md). */

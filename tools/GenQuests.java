@@ -452,6 +452,7 @@ public class GenQuests {
 
       book.add(table(new Chapter("reading", "The Reading List", "Everything anybody left lying about.", "minecraft:written_book").group(READING), "## The Reading List"));
       book.add(questions());
+      book.add(lords());
 
       // ================================================================ the hunter
 
@@ -762,7 +763,7 @@ public class GenQuests {
 
    static final List<String> FIRST_STEPS = List.of("aw_level5", "aw_stats", "aw_skill", "aw_rank_d", "aw_daily", "aw_streak", "aw_home", "cr_hunt", "cr_nether", "cr_level50", "cr_end");
    /** The chapters after the acts. */
-   static final List<String> ORDER = List.of("kingswake", "spire", "patient", "gates", "reading", "questions", "awakening", "jobs", "arms", "endgame",
+   static final List<String> ORDER = List.of("lords", "kingswake", "spire", "patient", "gates", "reading", "questions", "awakening", "jobs", "arms", "endgame",
       "lands", "exploring", "dragonkind", "smithing", "work", "cooking", "forever");
 
    private static String[] wordsOf(String key) {
@@ -859,6 +860,19 @@ public class GenQuests {
          }
          NEW.add(key);
          c.add(quest);
+      }
+      return c;
+   }
+
+   /** One page for each Lord of the ash; each comes into the file with its Lord, once lord_<name> is a milestone. */
+   static Chapter lords() {
+      Chapter c = table(new Chapter("lords", "The Lords of the Ash", "Six of them are out in the ash.", "minecraft:black_banner").group(WORLD), "## The Lords of the Ash");
+      for (Quest quest : c.quests) {
+         quest.task(milestone(quest.key.replaceFirst("^lo_", "lord_")));
+         if (quest.shape == null) {
+            quest.shape = "octagon";
+            quest.size = Math.max(quest.size, 1.5);
+         }
       }
       return c;
    }

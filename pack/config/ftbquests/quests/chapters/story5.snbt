@@ -5,7 +5,7 @@
 	group: "796016E72337CC72"
 	icon: { count: 1, id: "minecraft:candle" }
 	id: "3D9FE0F82ECBC9C5"
-	order_index: 3
+	order_index: 4
 	quest_links: [ ]
 	quests: [
 		{

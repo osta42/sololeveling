@@ -5,7 +5,7 @@
 	group: "796016E72337CC72"
 	icon: { count: 1, id: "minecraft:oxeye_daisy" }
 	id: "7E47998A8828DA0E"
-	order_index: 2
+	order_index: 3
 	quest_links: [ ]
 	quests: [
 		{

@@ -5,7 +5,7 @@
 	group: "2E46FFD50059AC12"
 	icon: { count: 1, id: "minecraft:filled_map" }
 	id: "22AC0C213E9A8931"
-	order_index: 17
+	order_index: 19
 	quest_links: [ ]
 	quests: [
 		{

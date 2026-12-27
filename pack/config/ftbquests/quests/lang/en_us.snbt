@@ -10,13 +10,17 @@
 	chapter.2A601DAABA650048.chapter_subtitle: ["The old monsters of the world, and where to look for them."]
 	chapter.2A601DAABA650048.title: "The Great Hunts"
 	chapter.2F36045821C9E37B.chapter_subtitle: ["There is no hurry any more."]
-	chapter.2F36045821C9E37B.title: "Act VI. Good Night"
+	chapter.2F36045821C9E37B.title: "Act VII. Good Night"
+	chapter.362A6716EC64482A.chapter_subtitle: ["Six of them are out in the ash."]
+	chapter.362A6716EC64482A.title: "The Lords of the Ash"
 	chapter.3999003614632616.chapter_subtitle: ["Every Silent Gear station and what it is for."]
 	chapter.3999003614632616.title: "The Smithy"
+	chapter.3C506FD2F14D9B7D.chapter_subtitle: ["They were told: one night."]
+	chapter.3C506FD2F14D9B7D.title: "Act III. The Funeral"
 	chapter.3D08575568548189.chapter_subtitle: ["You can level without lifting a sword."]
 	chapter.3D08575568548189.title: "Honest Work"
 	chapter.3D9FE0F82ECBC9C5.chapter_subtitle: ["A castle with its lights on."]
-	chapter.3D9FE0F82ECBC9C5.title: "Act IV. Kingswake"
+	chapter.3D9FE0F82ECBC9C5.title: "Act V. Kingswake"
 	chapter.3FB20E9EB875A98D.chapter_subtitle: ["Further down."]
 	chapter.3FB20E9EB875A98D.title: "The Deep Floors"
 	chapter.403EC343DFFE511A.chapter_subtitle: ["It is a long way off. You can hear it all the same."]
@@ -34,7 +38,7 @@
 	chapter.65361DEE86337904.chapter_subtitle: ["Silent Gear, grades and the Refinery."]
 	chapter.65361DEE86337904.title: "Arms of a Hunter"
 	chapter.6FDDBCEB9DC6BD81.chapter_subtitle: ["Lower, if you would."]
-	chapter.6FDDBCEB9DC6BD81.title: "Act V. The Lift"
+	chapter.6FDDBCEB9DC6BD81.title: "Act VI. The Lift"
 	chapter.7CF82865CCC12693.chapter_subtitle: ["The closer you come, the less there is."]
 	chapter.7CF82865CCC12693.title: "Act II. The Sickening Road"
 	chapter.7D4EF43B6E8FB4C9.chapter_subtitle: ["Good food keeps a hunter on their feet."]
@@ -42,7 +46,7 @@
 	chapter.7E477125B541E37F.chapter_subtitle: ["What the System sends you, and how it ranks you."]
 	chapter.7E477125B541E37F.title: "Gates, Raids and Ranks"
 	chapter.7E47998A8828DA0E.chapter_subtitle: ["Mind the doorsteps."]
-	chapter.7E47998A8828DA0E.title: "Act III. Where the Town Was"
+	chapter.7E47998A8828DA0E.title: "Act IV. Where the Town Was"
 	chapter.7EC74E968B8764EA.chapter_subtitle: ["Everything anybody left lying about."]
 	chapter.7EC74E968B8764EA.title: "The Reading List"
 	chapter_group.2E46FFD50059AC12.title: "Side Books"
@@ -327,6 +331,13 @@
 	]
 	quest.1431720CCF396E36.quest_subtitle: "Make a sword blueprint"
 	quest.1431720CCF396E36.title: "Blueprints"
+	quest.15D77D01B07E0213.quest_desc: [
+		"&7&oHe'll have one ready for you. It is a courtesy."
+		""
+		"Sunken graveyard, east by south. Watch the candles on his hat: the right door glows first. Lure him to a grave that fits."
+	]
+	quest.15D77D01B07E0213.quest_subtitle: "The grave"
+	quest.15D77D01B07E0213.title: "Tobit Crake"
 	quest.161C049524CA73DF.quest_desc: [
 		"Find one in its lands, or take one from a nest."
 	]
@@ -449,6 +460,15 @@
 	]
 	quest.228B6E84D0E57A65.quest_subtitle: "Learn a spell"
 	quest.228B6E84D0E57A65.title: "Magic, Step Three"
+	quest.233445132064DFBC.quest_desc: [
+		"&7&oThey'll nod to you. Nod back."
+		""
+		"The System names the nearest place you have not seen, with its direction and distance. The Mourners' Ring, an old paved road, leads past most of them."
+		""
+		"Thousands came to bury a king. Why did nobody go home?"
+	]
+	quest.233445132064DFBC.quest_subtitle: "See any place in the ash"
+	quest.233445132064DFBC.title: "Ash on Your Boots"
 	quest.242E2B2C05B040AA.quest_desc: [
 	]
 	quest.242E2B2C05B040AA.quest_subtitle: "Make Dragonheart alloy"
@@ -472,7 +492,7 @@
 		""
 		"The way in is open. The bell is louder on this side."
 		""
-		"&7→ Act IV. Kingswake"
+		"&7→ Act V. Kingswake"
 	]
 	quest.25AFEA3EBBD9A239.quest_subtitle: "The warden on the causeway falls"
 	quest.25AFEA3EBBD9A239.title: "The Warden of the Road"
@@ -488,7 +508,7 @@
 		""
 		"You have been up to the roof, and no bell there is ringing. It comes from below."
 		""
-		"&7→ Act V. The Lift"
+		"&7→ Act VI. The Lift"
 	]
 	quest.25E8F402F9E0A322.quest_subtitle: "All six of the Citadel's bosses fall"
 	quest.25E8F402F9E0A322.title: "Louder"
@@ -594,7 +614,7 @@
 		""
 		"Bring the people you came with."
 		""
-		"&7→ Act VI. Good Night"
+		"&7→ Act VII. Good Night"
 	]
 	quest.3578E2A2FA53D64B.quest_subtitle: "Clear floor 20"
 	quest.3578E2A2FA53D64B.title: "Visiting Hours"
@@ -701,6 +721,17 @@
 	]
 	quest.3C22755485EB888D.quest_subtitle: "Make a beacon"
 	quest.3C22755485EB888D.title: "A Light of Your Own"
+	quest.3C2C72FD275A8CD5.quest_desc: [
+		"&7&oEverything was ordered in good time. It was only that nobody needed it."
+		""
+		"Six Lords, each on ground of their own, each with a sign that shows from far off, best at night. They are stronger than the land around them. Each comes back after six days."
+		""
+		"It was holding something for the funeral. So are the others."
+		""
+		"&7→ Act IV. Where the Town Was"
+	]
+	quest.3C2C72FD275A8CD5.quest_subtitle: "Beat any Lord of the ash"
+	quest.3C2C72FD275A8CD5.title: "A Pall, a Stone, a Fire"
 	quest.3C9C679F06B0A91D.quest_desc: [
 		"Armour, health, and shields for the whole party. Holy spells count as its own style, so a paladin works."
 	]
@@ -831,6 +862,15 @@
 	]
 	quest.43C3943F10C7C0D6.quest_subtitle: "Defeat it"
 	quest.43C3943F10C7C0D6.title: "The Night Lich"
+	quest.444A0381207C59D3.quest_desc: [
+		"&7&oI'd forgotten we had those."
+		""
+		"Four towers stand between the roads. Light the small lamp at the top of one, and the keeper's chart marks everything in its quarter of the ring. If a friend lit it before you, climb up all the same: you get the marks too."
+		""
+		"From up here you see a road that goes round and round, and never in."
+	]
+	quest.444A0381207C59D3.quest_subtitle: "Light a watch lamp"
+	quest.444A0381207C59D3.title: "A Light on the Rim"
 	quest.444B090AD831D8D9.quest_desc: [
 		"Fast blades and long combos. Ribbon Cut goes through people; Mirrorstep makes them miss."
 	]
@@ -1094,7 +1134,7 @@
 		""
 		"It has a hem. Somebody sewed this, and is still on the other side."
 		""
-		"&7→ Act III. Where the Town Was"
+		"&7→ Act III. The Funeral"
 	]
 	quest.5C3916CC3954163A.quest_subtitle: "Pass the wall of fog"
 	quest.5C3916CC3954163A.title: "Through the Shroud"
@@ -1640,6 +1680,7 @@
 	reward.2F2747E5B1493305.title: "10% of a level"
 	reward.3025E69FD396FCB1.title: "30% of a level"
 	reward.303C126D2307A4E6.title: "10% of a level"
+	reward.307C478254799DAE.title: "40% of a level"
 	reward.31FEE4D8EDDD6C94.title: "10% of a level"
 	reward.3431948D43D39E69.title: "10% of a level"
 	reward.347746BF70E8AC09.title: "10% of a level"
@@ -1649,6 +1690,7 @@
 	reward.3531B931CCDE27F4.title: "10% of a level"
 	reward.355620B358FB7EC5.title: "25% of a level"
 	reward.355A3B73C9B9F005.title: "10% of a level"
+	reward.35656D8E90E6A616.title: "15% of a level"
 	reward.356867086B6F4A61.title: "15% of a level"
 	reward.358341A04D1E7E12.title: "10% of a level"
 	reward.358F533F0516E54F.title: "20% of a level"
@@ -1677,6 +1719,7 @@
 	reward.3F13764C5D984DDD.title: "A whole level"
 	reward.3F235C8FA294116E.title: "10% of a level"
 	reward.400909E2B9F3E4E5.title: "25% of a level"
+	reward.40102EBB9B7BDE2A.title: "30% of a level"
 	reward.4033B1B92128256D.title: "25% of a level"
 	reward.414B4B1DF91A7577.title: "25% of a level"
 	reward.43E250E65ED346E6.title: "40% of a level"
@@ -1753,6 +1796,7 @@
 	reward.6D486299EEC597A3.title: "A whole level"
 	reward.6E1EADEB4C5B21AD.title: "25% of a level"
 	reward.6E6FB7EEAC35CC4D.title: "30% of a level"
+	reward.6E82E329581BEE16.title: "25% of a level"
 	reward.6FFCCEF04A7BF14D.title: "25% of a level"
 	reward.7087CD7A6B3E2137.title: "25% of a level"
 	reward.7126FDED90A14BF2.title: "10% of a level"

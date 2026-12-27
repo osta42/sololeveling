@@ -99,8 +99,8 @@ final class HouseCheck {
    /** The camps and the ash: each piece by its thing, seen from where one comes, and none lost where the ground lies otherwise. */
    private void lands(ServerLevel level, Player a) {
       LoreKeep.Kept kept = LoreKeep.Kept.of(level);
-      long built = Lore.PIECES.values().stream().filter(p -> p.built() && (p.at().equals("camp") || p.at().equals("ash"))).count();
-      this.check(built + " pieces lie at the camps and in the ash, and each place is known", built > 0 && LANDS.size() == built);
+      long built = Lore.PIECES.values().stream().filter(p -> p.built() && (p.at().equals("camp") || p.at().equals("ash") || p.at().equals("town"))).count();
+      this.check(built + " pieces lie at the camps, in the ash and in the valley, and each place is known", built > 0 && LANDS.size() == built);
       for (LoreKeep.Spot s : LANDS) {
          String id = s.piece().id();
          LoreKeep.near(level, s.pos());
@@ -128,7 +128,25 @@ final class HouseCheck {
       this.check("where the ground lies three higher, it lies three higher", at.above(3).equals(kept.at.get(hill.piece().id())) && LoreKeep.lies(level, at.above(3), hill));
    }
 
-   private void run(ServerLevel level) {
+   private static boolean reached(net.minecraft.server.level.ServerPlayer player, String id) {
+      return Milestones.ALL.stream().filter(m -> m.id().equals(id)).findFirst().orElseThrow().reached().test(player);
+   }
+
+   /** A Lord of the ash counts for everybody Hollow Crown says was there, and for nobody else. */
+   private void lord(net.minecraft.server.level.ServerPlayer a, net.minecraft.server.level.ServerPlayer b, net.minecraft.server.level.ServerPlayer away) throws ReflectiveOperationException {
+      boolean before = reached(a, "lord_any") || reached(a, "lord_crake") || reached(b, "lord_any");
+      var of = Class.forName("com.hollowcrown.Places").getDeclaredMethod("of", String.class);
+      of.setAccessible(true);
+      var beaten = Class.forName("com.hollowcrown.Explored").getDeclaredMethod("beatenBy", net.minecraft.server.level.ServerPlayer.class, Class.forName("com.hollowcrown.WasteSite"), String.class);
+      beaten.setAccessible(true);
+      for (var player : List.of(a, b)) {
+         beaten.invoke(null, player, of.invoke(null, "open-graves"), "crake");
+      }
+      this.check("a Lord beaten counts for the two who were there and not for the third", !before && reached(a, "lord_any") && reached(a, "lord_crake") && reached(b, "lord_any") && reached(b, "lord_crake")
+         && !reached(away, "lord_any") && !reached(away, "lord_crake"));
+   }
+
+   private void run(ServerLevel level) throws ReflectiveOperationException {
       var sendWas = Lore.send;
       List<Object> sent = new ArrayList<>();
       Lore.send = (to, what) -> sent.add(what);
@@ -226,6 +244,7 @@ final class HouseCheck {
             && Lore.leaf(late, Rings.Ring.GREENMARCH) == null);
 
          this.lands(level, b);
+         this.lord(a, b, late);
 
          long start = System.nanoTime();
          for (int i = 0; i < 200; i++) {
