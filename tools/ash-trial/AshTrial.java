@@ -145,6 +145,9 @@ public final class AshTrial {
       add("the Lord comes", () -> lord() != null || ticks > 400);
       once("there", () -> LOG.info(P + "the Lord {} by itself", lord() == null ? "DID NOT COME: TRIAL ERROR" : "is there"));
       wait(60);
+      if (PARTS.contains("sign")) {
+         sign();
+      }
       if (PARTS.contains("place")) {
          place();
       }
@@ -193,6 +196,31 @@ public final class AshTrial {
             shot = name;
          }
          return shot == null;
+      });
+   }
+
+   /** The Lord's sign from far off: only a hunter is sent it, never a spectator. */
+   private static void sign() {
+      once("a hunter who flies", () -> {
+         me.setGameMode(GameType.CREATIVE);
+         me.getAbilities().flying = true;
+         me.onUpdateAbilities();
+      });
+      for (int time : new int[] {3000, 18000}) {
+         for (int far : new int[] {90, 200, 320}) {
+            once("look", () -> {
+               level.setDayTime(time);
+               look(new double[] {0, 22, far, 180, 4});
+               me.getAbilities().flying = true;
+               me.onUpdateAbilities();
+            });
+            wait(300);
+            photo("sign-" + (time == 3000 ? "day" : "night") + "-" + far, 6);
+         }
+      }
+      once("a spectator again", () -> {
+         me.setGameMode(GameType.SPECTATOR);
+         level.setDayTime(3000);
       });
    }
 

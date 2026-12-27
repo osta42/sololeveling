@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Vael in the real game, both mods, a new world: his place by day and night, every attack, a fight to the end, one with two hunters.
-#   bash tools/ash-trial.sh [place,acts,fight,two,strong,leave] [more gradle arguments]
+#   bash tools/ash-trial.sh [place,acts,fight,two,strong,leave,sign] [more gradle arguments]
 # Pictures: run/ash-trial/screenshots. Findings: "[ash trial]" lines, printed at the end. Takes one test slot. Always in the background.
 cd "$(git rev-parse --show-toplevel)"
 S=src/main/java/com/sololeveling

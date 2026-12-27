@@ -489,12 +489,13 @@ final class WasteSiteRaysShoal extends WasteSite {
    @Override
    void sign(FarSigns.Brush b) {
       Mob lord = LordGround.fight(this).body;
-      if (lord == null || !lord.isAlive()) {
+      if (lord != null && !lord.isAlive()) {
          return;
       }
-      double dx = lord.getX() - this.x, dz = lord.getZ() - this.z;
+      // from far off nothing swims there yet, it rises when a hunter comes near: till then the plume goes round the pool by itself
+      double turn = b.now() * 0.01, dx = lord == null ? Math.cos(turn) * this.reach * 0.45 : lord.getX() - this.x, dz = lord == null ? Math.sin(turn) * this.reach * 0.45 : lord.getZ() - this.z;
       for (int i = 0; i < 3; i++) {
-         b.smoke(dx, dz, 0.5 + i * 1.5, b.night() ? 0.06 : 0.04);
+         b.smoke(dx, dz, 0.5 + i * 1.5, b.night() ? 0.1 : 0.08);
       }
       if (b.night()) {
          b.light(ParticleTypes.END_ROD, dx, dz, 3, 3, 0.6, 4);
