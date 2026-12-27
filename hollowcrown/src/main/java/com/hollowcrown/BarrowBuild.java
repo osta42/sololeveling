@@ -61,11 +61,18 @@ final class BarrowBuild {
    }
 
    private void set(int x, int h, int z, BlockState s) {
+      String drawn = s.getBlock() instanceof WallBannerBlock ? "minecraft:banner" : s.is(Blocks.DECORATED_POT) ? "minecraft:decorated_pot" : null;
+      if (drawn != null) { // the game draws these from saved data: without it they stay unseen
+         CompoundTag tag = new CompoundTag();
+         tag.putString("id", drawn);
+         this.k.p.set(x, this.y0 + h, z, s, tag);
+         return;
+      }
       this.k.set(x, this.y0 + h, z, s);
    }
 
    private void set(int x, int h, int z, Block b) {
-      this.k.set(x, this.y0 + h, z, b);
+      this.set(x, h, z, b.defaultBlockState());
    }
 
    private void set(int x, int h, int z, WasteKit.Stuff s) {
@@ -281,7 +288,7 @@ final class BarrowBuild {
                   this.set(x, h, z, floor ? Math.abs(x) <= 1 ? Blocks.SMOOTH_STONE : (x + z & 1) == 0 ? Blocks.POLISHED_ANDESITE : Blocks.TUFF_BRICKS
                         : h > FLOOR2 + 4 && Math.abs(x) <= 5 && z > -5 && z < 3 ? Blocks.SPRUCE_PLANKS : h == FLOOR2 + 1 ? Blocks.STONE_BRICKS : z <= -5 ? Blocks.STONE_BRICKS : Blocks.CALCITE);
                } else {
-                  this.set(x, h, z, z > 5 && h > FLOOR3 && h <= FLOOR3 + 5 ? pale : dark);
+                  this.set(x, h, z, z > 4 && Math.abs(x) > 2 && h > FLOOR3 && h <= FLOOR3 + 5 ? pale : dark);
                }
             }
          }
@@ -565,7 +572,7 @@ final class BarrowBuild {
       for (int x = 6; x <= 8; x++) {
          this.set(x, FLOOR3 + 1, 8, Blocks.BLACK_WOOL);
          this.set(x, FLOOR3 + 2, 8, x == 7 ? Blocks.GRAY_CARPET : Blocks.BLACK_CARPET);
-         this.set(x, FLOOR3 + 1, 9, Blocks.BLACK_CARPET);
+         this.set(x, FLOOR3 + 1, 9, x == 7 ? Blocks.GRAY_CARPET : Blocks.BLACK_CARPET);
       }
       this.set(8, FLOOR3 + 1, 10, candles(Blocks.WHITE_CANDLE, 3, true));
       this.set(5, FLOOR3 + 3, 6, banner(Blocks.BLACK_WALL_BANNER, S));
