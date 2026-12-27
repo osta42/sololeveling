@@ -70,4 +70,26 @@ Green and clear: deep teal cloud above, a pale yellow-green horizon, a low sun b
 | 244 | A fox, somewhere |
 
 ## 8. Files
-`GateD4`, `GateD4Pan` (shared numbers), `GateD4Place`, `GateD4Floor` (what breaks and mends), `GateD4Vorrum`, `GateD4Fox`, `GateD4Skate`, `GateD4Oryx`, `GateD4Shapes`, `GateD4Bodies`; `client/GateD4Art`; `assets/gated4`; `tools/GateConceptD4.java`; `tools/gate-preview/gates/d4.txt`.
+`GateD4`, `GateD4Pan` (shared numbers), `GateD4Place`, `GateD4Floor` (what breaks and mends), `GateD4Vorrum`, `GateD4Fox`, `GateD4Skate`, `GateD4Oryx`, `GateD4Shapes`, `GateD4Bodies`; `client/GateD4Art`; `assets/gated4`; `assets/solo_leveling/{blockstates,models/block,textures/block}/gd4_glass*`; `tools/GateD4Pictures.java`, `tools/GateConceptD4.java`; `tools/gate-preview/gates/d4.txt`.
+
+## 9. As built (2026-12-26)
+Checked with the gate preview, never in a game: it compiles; the walk check is clean for both arrangements, purge and hunt; 38,462 and 39,087 blocks of 90,000; 6,019 carved boxes of 24,000; every picture looked at. The preview's 13 creatures are the twist of double elites (four Flashhorns); without it there are 11. World pictures: `d4-glass-dunes.png` is the concept, `d4-glass-dunes-built.png` a render of the place as it is.
+
+- **The glass is this gate's own block**, `gd4_glass` (Storm Glass): green, see-through, a thin seam round each plate, three pictures turned four ways, drawn by `tools/GateD4Pictures.java`. The clear ice of the other floors could not be seen here. No item and no recipe.
+- **Under it** a hollow one block high over dark prismarine, so that a light down there shows; bright roads where lightning ran.
+- **A broken plate** is laid out from below first, so nobody ever stands over the hollow. Glass that closes again lifts whoever stands in it.
+- **Before the fight** Vorrum's light goes round under the big pan. When the creatures are dead it stops, and it comes up in the middle.
+- **Who wakes:** nobody until a hunter has moved, then the nearest, one every three seconds. The second group comes when at most one of the first is left.
+- Warnings, cracks and lightning are carved, so they show with shaders too.
+
+## 10. What only a game can show
+Whether Vorrum can be led under a dark pane without a hint, and whether its pace under the glass is right; how fast the floor fills with holes, and whether there is always sand near when the lightning comes; the step down of one block in a hard fight; the sand flowing in at the end (the preview draws only the moment after); how the glass looks with shaders and at the seams; balance; sounds; the frame rate.
+
+## 11. Choices made, for the owner to change
+1. The Lord: a blind digger that ate the lightning. It is hungry, not cruel, and in the end it gives the storm back.
+2. "Shows where it digs" is a light, not a shadow: easier to see in green glass.
+3. Dark panes hold twice each, so eight times in all; no need to use one.
+4. The lightning in the floor only comes in the second half, and never before 14 plates are open.
+5. Lightning mends glass, both the Flashhorns' and Vorrum's breath: shelter can be lost.
+6. Orange-red warnings, the one colour the place has not.
+7. A sleeping kit to find. It cannot be hurt.

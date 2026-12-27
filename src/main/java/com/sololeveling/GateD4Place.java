@@ -48,10 +48,10 @@ final class GateD4Place {
          c.set(x, -2, z, h > 0.3 ? Blocks.DARK_PRISMARINE : Blocks.BLACK_CONCRETE);
          return;
       }
-      c.set(x, -1, z, FloorBlocks.CLEAR_ICE.get());
-      // the roads the lightning took, still bright
-      double v1 = Math.abs(Sculpt.blob(x * 2 + 900, z * 3 + 700, 31) - 0.5);
-      Block low = v1 < 0.022 ? Blocks.VERDANT_FROGLIGHT : n > 0.66 ? FloorBlocks.STILL_SAND.get() : n > 0.58 ? Blocks.PRISMARINE : h > 0.82 ? Blocks.PRISMARINE_BRICKS : h > 0.14 ? Blocks.WAXED_OXIDIZED_COPPER : Blocks.WAXED_OXIDIZED_CUT_COPPER;
+      c.set(x, -1, z, GateD4.glass.get());
+      // dark under it, so that the glass shines and what is alive down there shows; and the roads the lightning took, still bright
+      double road = Math.abs(Sculpt.blob(x + 900, z + 700, 31) - 0.5);
+      Block low = road < 0.014 ? Blocks.VERDANT_FROGLIGHT : n > 0.72 ? FloorBlocks.STILL_SAND.get() : n > 0.6 ? Blocks.WAXED_OXIDIZED_CUT_COPPER : h > 0.86 ? Blocks.WAXED_OXIDIZED_COPPER : Blocks.DARK_PRISMARINE;
       c.set(x, -3, z, low);
    }
 
@@ -93,7 +93,7 @@ final class GateD4Place {
                }
             }
             if (GateD4Pan.out(arr, x, z) > 0) {
-               c.set(x, 3, z, in ? Blocks.LIME_STAINED_GLASS : Blocks.WAXED_OXIDIZED_COPPER);
+               c.set(x, 3, z, in ? GateD4.glass.get() : Blocks.WAXED_OXIDIZED_COPPER);
             }
          }
       }

@@ -11,13 +11,20 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.TransparentBlock;
+import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
+import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
 /** Gate d4, The Glass Dunes (docs/gates/d4-glass-dunes.md): a desert one storm struck to glass, and what lives under it. */
 public final class GateD4 extends GatePlan {
+   /** What the storm made of the sand: green, clear, in plates. Drawn by tools/GateD4Pictures. Laid by this gate only: no item, no recipe. */
+   static DeferredBlock<TransparentBlock> glass;
    static DeferredHolder<EntityType<?>, EntityType<GateD4Fox>> fox;
    static DeferredHolder<EntityType<?>, EntityType<GateD4Skate>> skate;
    static DeferredHolder<EntityType<?>, EntityType<GateD4Oryx>> oryx;
@@ -75,7 +82,7 @@ public final class GateD4 extends GatePlan {
 
    @Override
    public List<Block> stone() {
-      return List.of(Blocks.SMOOTH_SANDSTONE, Blocks.WAXED_OXIDIZED_CUT_COPPER, Blocks.LIME_STAINED_GLASS);
+      return List.of(Blocks.SMOOTH_SANDSTONE, Blocks.WAXED_OXIDIZED_CUT_COPPER, glass.get());
    }
 
    @Override
@@ -143,6 +150,9 @@ public final class GateD4 extends GatePlan {
 
    @Override
    protected void register() {
+      glass = Refinery.BLOCKS.register("gd4_glass", () -> new TransparentBlock(BlockBehaviour.Properties.of().mapColor(MapColor.EMERALD).strength(0.6F).sound(SoundType.GLASS).noOcclusion().noLootTable()
+         .isValidSpawn((s, l, p, t) -> false).isRedstoneConductor((s, l, p) -> false).isSuffocating((s, l, p) -> false).isViewBlocking((s, l, p) -> false)) {
+      });
       fox = FloorMob.type("gd4", "fox", GateD4Fox::new, 0.9F, 1.4F);
       skate = FloorMob.type("gd4", "skate", GateD4Skate::new, 1.8F, 0.9F);
       oryx = FloorMob.type("gd4", "oryx", GateD4Oryx::new, 1.3F, 2.8F);

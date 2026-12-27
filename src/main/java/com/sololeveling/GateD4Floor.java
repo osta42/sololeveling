@@ -69,7 +69,7 @@ final class GateD4Floor {
       Vec3 at = stage.world(x, 0.1, z);
       stage.sound(SoundEvents.GLASS_BREAK, x, 0, z, 1.0F + (float)wide * 0.5F, 0.5F);
       stage.sound(SoundEvents.AMETHYST_CLUSTER_BREAK, x, 0, z, 0.8F + (float)wide * 0.4F, 0.5F);
-      stage.level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.LIME_STAINED_GLASS.defaultBlockState()), at.x, at.y, at.z, (int)(20 * wide), wide * 0.5, 0.2, wide * 0.5, 0.2);
+      stage.level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, GateD4.glass.get().defaultBlockState()), at.x, at.y, at.z, (int)(20 * wide), wide * 0.5, 0.2, wide * 0.5, 0.2);
       stage.level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.SAND.defaultBlockState()), at.x, at.y, at.z, (int)(16 * wide), wide * 0.4, 0.2, wide * 0.4, 0.2);
       if (broke > 0 && wide > 1.5) {
          stage.prop("shards", x, 0, z, stage.level.random.nextInt(360), 0).passing(34);
@@ -92,7 +92,7 @@ final class GateD4Floor {
       for (long one : List.copyOf(this.sand)) {
          int bx = (int)(one >> 32), bz = (int)one;
          if (Math.hypot(bx - x, bz - z) < wide) {
-            set(stage, bx, -1, bz, FloorBlocks.CLEAR_ICE.get());
+            set(stage, bx, -1, bz, GateD4.glass.get());
             this.sand.remove(one);
             any = true;
             // whoever stands in it is lifted, not buried

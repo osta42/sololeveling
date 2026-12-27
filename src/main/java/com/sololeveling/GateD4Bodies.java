@@ -271,6 +271,7 @@ final class GateD4Bodies {
          s.shard(v(0, 7, 8 - i * 3.4), v(0, 11 - i * .4, 4 - i * 3.4), 2.4, i % 2 == 0 ? PLATEL : PLATE);
       }
       for (int k = -1; k <= 1; k += 2) {
+         s.bone("body", "root", null);
          s.box(k * 4.4 - 1.4, 6.6, 7, k * 4.4 + 1.4, 9, 11, RAYD);
          for (int i = 0; i < 3; i++) {
             s.box(k * 3.2 - 1.4, 1.4, 3 - i * 3, k * 3.2 + 1.4, 1.8, 4 - i * 3, INKY);

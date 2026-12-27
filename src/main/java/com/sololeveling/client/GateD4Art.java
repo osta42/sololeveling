@@ -50,7 +50,7 @@ final class GateD4Art extends FloorArt {
          p.hide(of + "fire");
       }
       float since = moodSince();
-      for (int i = 0; i < GateD4Shapes.TONGUES; i++) {
+      for (int i = 1; i < GateD4Shapes.TONGUES - 1; i++) {
          p.hide(not + "t" + i);
          float f = Math.clamp((since - GateD4Pan.FLOWS + 14 - 12 * hash(i, 1)) / 84, 0, 1);
          if (!over || f <= 0 || f >= 1) {
@@ -625,9 +625,10 @@ final class GateD4Art extends FloorArt {
       sky.dome(low, low, low, low, mid, high, top);
       sky.disc(196, 9, 3.2, 0xFFFFF6D0, 26, 0x90FFF0B8);
       // the storm goes off to the north
-      sky.bank(4, 13, 3.4, GateSky.mix(0xC0386C64, 0x30FFFFFF, clear), 0.05, 5);
-      sky.bank(15, 30, 6.5, GateSky.mix(GateSky.mix(0xB02A5A58, 0xE0183C3E, storm), 0x38FFFFFF, clear), 0.09, 11);
-      sky.bank(34, 58, 11, GateSky.mix(GateSky.mix(0x90204C4E, 0xE0122E32, storm), 0x24FFFFFF, clear), -0.07, 17);
+      int thin = clear > 0.02F ? (int)(0xF4 * (1 - clear) + 0x26 * clear) << 24 : 0xF4000000;
+      sky.bank(29, 60, 12, thin | GateSky.mix(GateSky.mix(0xFF2A5C5B, 0xFF14363A, storm), 0xFFFFFFFF, clear) & 0xFFFFFF, -0.07, 17);
+      sky.bank(17, 33, 6.5, thin | GateSky.mix(GateSky.mix(0xFF397269, 0xFF1C474A, storm), 0xFFFFFFFF, clear) & 0xFFFFFF, 0.09, 11);
+      sky.bank(8, 19, 4.2, thin | GateSky.mix(GateSky.mix(0xFF508A78, 0xFF2A5A58, storm), 0xFFFFFFFF, clear) & 0xFFFFFF, 0.05, 5);
       if (clear < 0.3F && storm > 0.3F && flash(age, 7, 80) > 0.5F) {
          sky.disc(170, 22, 1.0, 0xFFE8FFF8, 34, 0x70C8FFF0);
       }
