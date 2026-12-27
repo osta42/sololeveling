@@ -4,7 +4,9 @@
 #   bash hollowcrown/tools/block-check.sh compare hollowcrown/run/blocks-before.bin
 set -e
 cd "$(git rev-parse --show-toplevel)"
-src="${SRC:-hollowcrown/src/main/java}"; work="hollowcrown/build/blocks${SRC:+-other}"; mkdir -p "$work/classes"
+src="${SRC:-hollowcrown/src/main/java}"
+# a place left over from another version would be found by its name and built into this one
+work="hollowcrown/build/blocks${SRC:+-other}"; rm -rf "$work/classes"; mkdir -p "$work/classes"
 gradle="$(ls -d "$HOME"/.gradle/wrapper/dists/gradle-9.2.1-bin/*/gradle-9.2.1/bin/gradle | head -1)"
 cp="hollowcrown/build/blocks-cp.txt"
 if [ ! -s "$cp" ]; then
