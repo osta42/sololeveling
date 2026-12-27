@@ -668,6 +668,40 @@ public final class WasteCheck {
       }
    }
 
+   /** The Cistern Deep: each lever lowers the water by a block, also if the server stops in the middle of it, and only the last opens the gate. */
+   private static void cistern(ServerLevel level, int now) {
+      if (!(Places.of("cistern-deep") instanceof WasteSiteCisternDeep c)) {
+         next();
+         return;
+      }
+      if (now == 0) {
+         go(level, c.x, c.z, 5);
+      } else if (now == 90) {
+         go(level, c.x, c.z, 5); // ticks run faster here than chunks load
+         check(c.down(level) == 0 && c.wet(level, 3) > 700 && c.wet(level, 2) > 700 && c.wet(level, 1) > 700 && c.shut(level), "the cistern is full and shut: " + c.wet(level, 3) + ", " + c.wet(level, 2) + ", " + c.wet(level, 1) + " blocks of water, levers down " + c.down(level));
+      }
+      for (int i = 0; i < 3; i++) {
+         int from = 91 + 180 * i;
+         if (now == from) {
+            c.used(level, hunter, c.lever(i), level.getBlockState(c.lever(i)));
+            c.used(level, hunter, c.lever(i), level.getBlockState(c.lever(i))); // a second pull changes nothing
+         } else if (now == from + 60 && i == 1) {
+            check(c.layer == 2 && c.wet(level, 2) > 0, "the water is on its way out");
+            c.layer = 0; // what a restart forgets
+            c.at = 0;
+         } else if (now == from + 179) {
+            boolean right = c.down(level) == i + 1 && c.shut(level) == i < 2;
+            for (int y = 1; y <= 3; y++) {
+               right &= y > 2 - i ? c.wet(level, y) == 0 : c.wet(level, y) > 700;
+            }
+            check(right, "lever " + (i + 1) + ": water " + c.wet(level, 3) + ", " + c.wet(level, 2) + ", " + c.wet(level, 1) + ", the gate " + (c.shut(level) ? "shut" : "open"));
+         }
+      }
+      if (now > 91 + 540) {
+         next();
+      }
+   }
+
    /** The four great baskets: dark before the king is at rest, lit once after it, and then left as hunters leave them, also over a restart. */
    private static void fires(ServerLevel level, int which, int now) {
       List<WasteSite> all = GreatFires.beacons();
@@ -677,7 +711,7 @@ public final class WasteCheck {
       }
       if (which >= all.size()) {
          clears.rest = false;
-         next();
+         cistern(level, t - 280 - 40 * all.size());
          return;
       }
       WasteSite b = all.get(which);

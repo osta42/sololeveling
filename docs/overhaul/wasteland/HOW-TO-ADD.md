@@ -37,6 +37,7 @@ Methods of `WasteSite`:
 - **Marking places for a hunter:** `Pointing.nearest(player, this.area, 3)` (the nearest not yet seen), `Pointing.all(player, this.area)`, `Pointing.quarter(player, this)` (a beacon's; `lampOf` calls it by itself). Each writes one line for each place in chat, with a click for the map.
 - **`companies()`** and `k.guard(company, x, y, z)`: who guards it and where they stand; `guarded(level)`: whether they are about now (night only, for example). Who there is: the constants in `WasteHostiles`, or `WasteHostiles.who(id, standIn)`.
 - `used(level, player, at, state)`: a right click on a block within the reach. Return true if you answered it.
+- `gate(dx, y, dz)`: true for the blocks of a gate that something in the place opens; the check on paper then takes it as open.
 - `seen(level)`: once a second while a hunter is within 340 blocks.
 - `sign(brush)`: what shows a Lord's ground from far off while the Lord waits. The seven grounds have theirs in `FarSigns` already, others get one column of smoke; draw your own if the ground asks for it.
 - `lord()`: see 2. `ready(level)`: a condition for the Lord to stand there.
