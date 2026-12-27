@@ -142,10 +142,12 @@ public final class WasteCheck {
          } else if (part <= companies) {
             company(level, WasteHostiles.COMPANIES.get(part - 1));
          } else if (part == companies + 1) {
-            check(whole == companies, whole + " of " + companies + " companies whole");
-            check(free == companies, free + " of " + companies + " stood free and stayed where they were put");
-            check(gone == companies, gone + " of " + companies + " died once and stayed gone");
-            next();
+            if (t == 0) {
+               check(whole == companies, whole + " of " + companies + " companies whole");
+               check(free == companies, free + " of " + companies + " stood free and stayed where they were put");
+               check(gone == companies, gone + " of " + companies + " died once and stayed gone");
+            }
+            kind(level);
          } else if (part <= companies + 7) {
             land(level, part - companies - 2);
          } else if (part == companies + 8) {
@@ -535,6 +537,13 @@ public final class WasteCheck {
    private static void company(ServerLevel level, WasteHostiles.Company c) {
       Waste.Site s = c.at();
       if (t == 0) {
+         WasteSite place = Places.of(s.name());
+         level.setDayTime(6000);
+         level.updateSkyBrightness();
+         if (place != null && !place.guarded(level)) {
+            level.setDayTime(18000); // it has guards at night only
+            level.updateSkyBrightness();
+         }
          // beside its first guard where a file of its own names one: from the far side of a large place the dead are too far off to vanish
          List<int[]> own = Places.of(s.name()) == null ? List.of() : WastePiece.of(s).guards.stream().filter(g -> g[3] == c.id() - Places.of(s.name()).area.id(Places.row(s.name()).firstId())).toList();
          go(level, own.isEmpty() ? s.x() + s.reach() * 0.8 : own.get(0)[0] + 10, own.isEmpty() ? s.z() : own.get(0)[2], (s.reach() >> 4) + 1);
@@ -560,6 +569,13 @@ public final class WasteCheck {
          if (!want.isEmpty()) {
             say("   not here, or a stand-in: " + String.join(", ", want));
          }
+      } else if (t == 26 && s.name().equals("caravanserai")) {
+         List<net.minecraft.world.entity.Mob> guests = WasteHostiles.standing(level, c).stream().map(e -> (net.minecraft.world.entity.Mob) e).toList();
+         guests.forEach(m -> m.setTarget(hunter));
+         check(!guests.isEmpty() && guests.stream().allMatch(m -> m.getTarget() == null), "the caravanserai's guests turn on nobody");
+         guests.get(0).hurt(level.damageSources().playerAttack(hunter), 1);
+         check(guests.stream().allMatch(m -> m.getTarget() == hunter), "one of them struck, all of them mind");
+         guests.forEach(m -> m.setHealth(m.getMaxHealth()));
       } else if (t == 30) {
          List<Entity> up = WasteHostiles.standing(level, c);
          boolean ok = up.size() == c.mobs().length;
@@ -598,6 +614,52 @@ public final class WasteCheck {
          if (!ok) {
             say("   " + c.site() + ": cleared " + WasteHostiles.cleared(hunter, c) + ", standing " + WasteHostiles.standing(level, c).size());
          }
+         next();
+      }
+   }
+
+   /** The two places that mean nobody harm: the caravanserai's guests go with the light, the terraces' water heals and keeps the ash's creatures off. */
+   private static void kind(ServerLevel level) {
+      WasteSite inn = Places.of("caravanserai"), spring = Places.of("steam-terraces");
+      if (inn == null || spring == null) {
+         next();
+         return;
+      }
+      WasteHostiles.Company c = WasteHostiles.COMPANIES.stream().filter(k -> k.site().equals(inn.name)).findFirst().orElseThrow();
+      if (t == 0) {
+         level.setDayTime(18000);
+         go(level, inn.x, inn.z + 10, 4);
+      } else if (t == 20) {
+         check(WasteHostiles.rouse(level, c, hunter) == c.mobs().length, "at night the guests are in");
+      } else if (t == 60) {
+         check(WasteHostiles.standing(level, c).size() == c.mobs().length, "and stay while it is dark");
+         level.setDayTime(24000 + 1000);
+      } else if (t == 120) {
+         check(WasteHostiles.standing(level, c).isEmpty(), "with the light they are gone");
+         go(level, spring.x, spring.z + 4, 4);
+      } else if (t == 160) {
+         int g = Terrain.height(spring.x, spring.z);
+         BlockPos pool = BlockPos.betweenClosedStream(new BlockPos(spring.x - 12, g, spring.z - 12), new BlockPos(spring.x + 8, g + 10, spring.z + 12)).filter(p -> level.getFluidState(p).isSource() && level.getBlockState(p.above()).isAir()).map(BlockPos::immutable).findFirst().orElse(null);
+         check(pool != null, "there is water in the terraces: " + pool);
+         if (pool != null) {
+            hunter.teleportTo(level, pool.getX() + 0.5, pool.getY() + 0.1, pool.getZ() + 0.5, 0, 0);
+         }
+         hunter.setHealth(hunter.getMaxHealth() / 2);
+         var husk = net.minecraft.world.entity.EntityType.HUSK.create(level);
+         husk.moveTo(hunter.position());
+         husk.setTarget(hunter);
+         boolean kept = husk.getTarget() == null;
+         hunter.moveTo(spring.x + 60, hunter.getY(), spring.z);
+         husk.setTarget(hunter);
+         check(kept && husk.getTarget() == hunter, "nothing turns on a hunter in the water, and outside it does");
+         if (pool != null) {
+            hunter.teleportTo(level, pool.getX() + 0.5, pool.getY() + 0.1, pool.getZ() + 0.5, 0, 0);
+         }
+      } else if (t == 270) {
+         float now = hunter.getHealth() / hunter.getMaxHealth();
+         check(now > 0.55 && now < 0.75, "the water heals slowly: " + now + " after five seconds, from a half");
+         hunter.setHealth(hunter.getMaxHealth());
+         level.setDayTime(6000);
          next();
       }
    }
