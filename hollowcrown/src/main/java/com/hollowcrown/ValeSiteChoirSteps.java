@@ -334,7 +334,7 @@ final class ValeSiteChoirSteps extends WasteSite {
    /** While anybody sings he keeps to his stone, and strikes only at whoever comes up to it. */
    private void beatTime(ServerLevel level, Mob lord, List<ServerPlayer> hunters, int tick) {
       double off = this.fromPost(lord);
-      if (lord.getTarget() != null && (off > 4 || lord.distanceTo(lord.getTarget()) > SIGHT)) {
+      if (lord.getTarget() != null && (off > 3 || lord.distanceTo(lord.getTarget()) > SIGHT)) {
          lord.setTarget(null);
          lord.getNavigation().stop();
       }
