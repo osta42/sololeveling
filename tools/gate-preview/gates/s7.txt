@@ -1,0 +1,43 @@
+act cinderane 10 14 20 30
+act cinderane 11 6 16 28
+act cinderane 12 14 18 34
+act cinderane 13 18 36 61 form=2
+act cinderane 14 8 14 50
+act cinderane 15 20 38 form=2
+act cinderane 16 10 50 58 form=3
+act cinderane 17 20 45 form=2
+act cinderane 18 12 form=3
+act cinderane 19 30 form=3
+act cinderane 20 20 flag=0
+act cinderane 20 21 flag=0 form=3
+act cinderane 2 60 70
+act cinderane 99 24 84 100 form=2
+act cinderane 99 100 form=3
+act inglenook 10 20 40
+act inglenook 12 34 46
+act weathercock 10 20
+act weathercock 11 20 30
+act pailman 11 14 19
+act firehook 11 18 33
+act flueswift 10 16
+prop mark 24 at 4 20
+prop lane 288227418 at 6 14
+prop strip 104228 at 20 40 46
+prop blaze 0 1 at 3 40
+prop sparks 0 at 20
+prop quill 0 1 at 2 30
+prop beam 22 at 14 24
+prop ashes 0 1 at 12 40 60
+prop brand 0 at 10 60
+prop sapling 0 1 at 30
+prop linden 0 1 at 20 60 120
+prop bird 0 1 at 8 24 40
+prop spire 0 1 2 at 40
+view back 0 6.6 -50 0 -4
+view well -2 0.6 92 160 0
+view side 16 6.6 -30 126 0
+view second 0 6.6 -14 180 -16 mood=1
+view third 0 6.6 -14 180 -14 mood=2
+view last 0 6.6 -14 180 -14 mood=3
+view ash 0 6.6 -14 180 -8 mood=4
+view heads 0 30 -10 0 24
