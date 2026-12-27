@@ -93,9 +93,16 @@ final class AshLordTest {
       check.accept(what + " has exactly its row's numbers (" + lord.getMaxHealth() + ", " + lord.getAttributeValue(Attributes.ATTACK_DAMAGE) + ", level " + Mobs.level(lord) + ")",
          Math.abs(lord.getMaxHealth() - row.health()) < 1.0 && Math.abs(lord.getAttributeValue(Attributes.ATTACK_DAMAGE) - row.attack()) < 0.1 && Mobs.level(lord) == row.level() && lord.getHealth() == lord.getMaxHealth());
       check.accept(what + " counts as a boss, and its blows are not cut", Events.category(lord) == Events.Category.BOSS && CitadelSpoils.blow(lord, level.damageSources().mobAttack(lord), 900.0F) == 900.0F);
+      lord.measure(1);
+      check.accept(what + " keeps its numbers when it is measured again", Math.abs(lord.getMaxHealth() - row.health()) < 1.0 && Math.abs(lord.getAttributeValue(Attributes.ATTACK_DAMAGE) - row.attack()) < 0.1);
+      lord.measure(110);
+      check.accept(what + " grows with a hunter past level 100 (" + lord.getMaxHealth() + ")", lord.getMaxHealth() > row.health() * 1.01 && lord.getMaxHealth() < row.health() * 2.0);
+      lord.measure(1);
       var blow = level.damageSources().playerAttack(player);
       check.accept(what + " sleeps (" + lord.act() + ")", lord.asleep());
-      check.accept(what + " cannot be hurt asleep", !lord.hurt(blow, 500.0F) && lord.getHealth() == lord.getMaxHealth());
+      boolean hurt = lord.hurt(blow, 500.0F);
+      check.accept(what + " is woken by the first blow, which counts, as for a gate's Lord (" + hurt + ", " + lord.getHealth() + " of " + lord.getMaxHealth() + ", act " + lord.act() + ")", hurt && lord.getHealth() < lord.getMaxHealth() && lord.act() == GateLord.WAKE);
+      lord.setHealth(lord.getMaxHealth());
       step(lord, 200);
       check.accept(what + " wakes for a hunter and says that its fight has begun", !lord.asleep() && lord.getPersistentData().getBoolean(AshLord.BEGUN));
       // the edge of its ground
@@ -115,7 +122,7 @@ final class AshLordTest {
       step(lord, 40);
       level.players().remove(friend);
       step(lord, 40);
-      check.accept(what + " has six tenths more health for a second hunter, once, and keeps it (" + two + ")", Math.abs(two - full * 1.6F) < 2.0F && lord.getMaxHealth() == two && Math.abs(lord.getHealth() - two) < 2.0F);
+      check.accept(what + " has six tenths more health for a second hunter, once, and keeps it (" + full + ", " + two + ", " + lord.getHealth() + " of " + lord.getMaxHealth() + ")", Math.abs(two - full * 1.6F) < 2.0F && lord.getMaxHealth() == two && Math.abs(lord.getHealth() - two) < 2.0F);
       // no blow skips a phase
       StringBuilder path = new StringBuilder();
       boolean held = true;
@@ -125,7 +132,9 @@ final class AshLordTest {
          lord.hurt(blow, 1.0E7F);
          float floor = lord.getMaxHealth() * (1.0F - phase / (float)row.phases());
          held &= lord.isAlive() && Math.abs(lord.getHealth() - floor) < 2.0F;
-         Combat.POSTURE.remove(lord.getUUID()); // the world's clock stands still in this test, so it would reel for ever
+         // the world's clock stands still in this test: it would reel for ever, and what it lost in this second would shield it for ever
+         Combat.POSTURE.remove(lord.getUUID());
+         CitadelSpoils.PACES.remove(lord);
          for (int i = 0; i < 200 && lord.phase() == phase; i++) {
             step(lord, 1);
          }
@@ -143,7 +152,7 @@ final class AshLordTest {
       lord.invulnerableTime = 0;
       lord.hurt(blow, 1.0E7F);
       List<AshChest> chests = level.getEntitiesOfClass(AshChest.class, lord.getBoundingBox().inflate(12.0));
-      check.accept(what + " falls in its last phase and leaves one chest", !lord.isAlive() && chests.size() == 1);
+      check.accept(what + " falls in its last phase and leaves one chest (" + lord.getHealth() + " left, act " + lord.act() + ", " + chests.size() + " chests)", !lord.isAlive() && chests.size() == 1);
       if (chests.size() == 1) {
          chest(level, player, friend, plan, chests.get(0), what, check);
       }

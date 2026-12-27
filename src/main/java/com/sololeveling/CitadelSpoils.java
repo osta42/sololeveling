@@ -269,7 +269,7 @@ public final class CitadelSpoils {
    /** And everything in the castle hits this much harder. */
    static final double DAMAGE = 0.2;
    private static final ResourceLocation HARDER = ResourceLocation.fromNamespaceAndPath(SoloLeveling.MODID, "citadel");
-   private static final ResourceLocation RAISED = ResourceLocation.fromNamespaceAndPath(SoloLeveling.MODID, "citadel_boss");
+   static final ResourceLocation RAISED = ResourceLocation.fromNamespaceAndPath(SoloLeveling.MODID, "citadel_boss");
 
    /**
     * The least level of a monster with this tag, or 0 if it is not the Citadel's: the grounds 86, the wings 90, the keep
@@ -537,7 +537,7 @@ public final class CitadelSpoils {
       }
    }
 
-   private static final java.util.Map<Mob, Pace> PACES = new java.util.WeakHashMap<>();
+   static final java.util.Map<Mob, Pace> PACES = new java.util.WeakHashMap<>();
 
    /** After armour and everything else, so the limit is on what the boss really loses. A Mage's magic has no limit and uses up nobody else's (owner, 2026-12-26: "remove the damage boss cap for mage damage"). */
    @net.neoforged.bus.api.SubscribeEvent(priority = net.neoforged.bus.api.EventPriority.LOWEST)

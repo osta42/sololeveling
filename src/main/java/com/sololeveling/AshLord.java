@@ -134,6 +134,10 @@ public abstract class AshLord extends GateLord {
       AshPlan.Row row = this.plan().row;
       int level = Math.max(row.level(), hunter), top = CitadelSpoils.TOP_LEVEL;
       Mobs.setLevel(this, level);
+      // measured a second time, `exactly` would count the first time's modifier in
+      for (var what : List.of(Attributes.MAX_HEALTH, Attributes.ATTACK_DAMAGE)) {
+         this.getAttribute(what).removeModifier(CitadelSpoils.RAISED);
+      }
       CitadelSpoils.exactly(this, Attributes.MAX_HEALTH, row.health() * CitadelSpoils.past(Mobs.healthFactor(level, true), Mobs.healthFactor(top, true)));
       CitadelSpoils.exactly(this, Attributes.ATTACK_DAMAGE, row.attack() * CitadelSpoils.past(1.0 + Mobs.monsterDamage(level), 1.0 + Mobs.monsterDamage(top)));
       this.setHealth(this.getMaxHealth());

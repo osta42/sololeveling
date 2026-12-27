@@ -56,7 +56,7 @@ In the plan: `register()` (`AshLord.lord(this, Lord::new, wide, high)`), `attrib
 
 In the creature: `shape()`, `scale()`, `fight(level, hunter, distance)` (choose with `act(...)` while `gap <= 0`), `strike(level, act)` (one tick of an attack; end with `done(gap)`), `turning(level, phase)` (the turn; `turns()` is its length). Attack numbers start at `FIRST`; 99 is the turn. Also there: `settles` (stand props before it wakes), `begins`, `prop(shape, dx, dz, yaw, size)`, `floorAt(x, z)`, `onGround(x, z)`, `mark`, `swing`, `reach()`, `home`.
 
-Done for you: phases no blow can skip, nothing hurts it during the turn, six tenths more health for each further hunter, and a chest with each hunter's own spoils where it fell (`AshSpoils`).
+Done for you: it sleeps until a hunter is within 24 blocks (`senses()`) or strikes it (that first blow counts, as for a gate's Lord), phases no blow can skip, nothing hurts it during the turn, six tenths more health for each further hunter, and a chest with each hunter's own spoils where it fell (`AshSpoils`).
 
 Traps:
 
