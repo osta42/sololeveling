@@ -20,3 +20,4 @@ prop case 0 at 5
 view black 0 0.5 -3 180 -10 mood=1
 view gold -4 0.5 -8 80 -6 mood=3
 view goldhigh 30 16 20 110 6 mood=3
+view world 6 3 33 176 -4

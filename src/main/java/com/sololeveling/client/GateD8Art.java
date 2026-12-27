@@ -267,7 +267,10 @@ final class GateD8Art extends FloorArt {
          float k = big * (1 + 0.025F * sin(age * 0.07F + i * 1.3F));
          p.size("w_" + HEAPS[i], k, k, k).size("b_" + HEAPS[i], k * 1.02F, k * 1.02F, k * 1.02F).hide((black ? "w_" : "b_") + HEAPS[i]);
       }
-      if (big < 0.5F) {
+      if (big < 0.45F) {
+         for (int i = 1; i < HEAPS.length; i++) {
+            p.hide("w_" + HEAPS[i]).hide("b_" + HEAPS[i]);
+         }
          p.hide("light").hide("brow");
          if (dying <= 0) {
             p.hide("mast").hide("coneL").hide("coneR");

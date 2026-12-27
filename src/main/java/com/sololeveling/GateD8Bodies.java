@@ -150,7 +150,7 @@ final class GateD8Bodies {
       s.bone(part, parent, pivot);
       for (int black = 0; black < 2; black++) {
          s.bone((black == 0 ? "w_" : "b_") + part, part, pivot);
-         Mat low = black == 0 ? GateD8Shapes.PUFFD : GateD8Shapes.DARK, mid = black == 0 ? GateD8Shapes.PUFF : GateD8Shapes.DARK, top = black == 0 ? GateD8Shapes.PUFFW : GateD8Shapes.GREY;
+         Mat low = black == 0 ? GateD8Shapes.GREY : GateD8Shapes.DARK, mid = black == 0 ? GateD8Shapes.PUFFD : GateD8Shapes.DARK, top = black == 0 ? GateD8Shapes.PUFF : GateD8Shapes.GREY;
          int i = 0;
          for (double[] h : heaps) {
             GateD8Shapes.puff(s, h[0], h[1], h[2], h[3], h[4], seed + i++, low, mid, top);
@@ -184,10 +184,12 @@ final class GateD8Bodies {
       heaps(s, "chest", "belly", v(0, 36, 0), new double[][] {{0, 37, 0, 11, 1}, {-9, 40, 0, 8, 1}, {9, 40, 0, 8, 1}, {0, 42, 2, 9, 1}}, 640);
       heaps(s, "head", "chest", v(0, 49, 1), new double[][] {{0, 50, 1, 7.6, 1.1}, {0, 58, 0, 14, .42}, {-9, 58.6, 1, 8, .5}, {11, 59, -1, 9, .45}}, 680);
       s.bone("brow", "head", v(0, 53, 8));
+      // night under the brim: there it looks out
+      s.disc(v(0, 53.2, 2.2), v(0, 1, 0), 7.2, 4.6, 5, INSIDE);
       for (int d = -1; d <= 1; d += 2) {
          // two short strokes of lightning under the anvil
-         s.bar(v(d * 1.4, 52.4, 8.9), v(d * 4.6, 54.4, 8.2), v(0, 0, 1), 1, 1.3, BOLT);
-         s.bar(v(d * 4.2, 53.2, 8.4), v(d * 5.8, 53.8, 7.6), v(0, 0, 1), .9, .9, BOLT);
+         s.bar(v(d * 1.4, 52.4, 9.5), v(d * 4.6, 54.4, 8.6), v(0, 0, 1), 1, 1.3, BOLT);
+         s.bar(v(d * 4.2, 53.2, 8.8), v(d * 5.8, 53.8, 7.8), v(0, 0, 1), .9, .9, BOLT);
       }
       for (int d = -1; d <= 1; d += 2) {
          heaps(s, "arm" + side(d), "chest", v(d * 13, 42, 0), new double[][] {{d * 15, 37, 0, 5.4, 1.2}, {d * 17, 31, 1, 5, 1.2}}, 700 + d);

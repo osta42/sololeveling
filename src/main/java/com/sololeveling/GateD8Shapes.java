@@ -9,8 +9,8 @@ import java.util.List;
 
 /** What is carved in the Cloud Moorings: the sea of cloud, the storm that stands there, boats and what holds them, lightning. Who lives there is in {@link GateD8Bodies}. */
 final class GateD8Shapes {
-   static final Mat PUFF = mat(Sculpt.CLOTH, .34, 0, 0xf3e6e2, 0xeedcd8, 0xf8efec), PUFFW = mat(Sculpt.CLOTH, .40, 0, 0xffe2c4, 0xffd8b4, 0xffecd6), PUFFD = mat(Sculpt.CLOTH, .24, 0, 0xb9bed8, 0xaeb4d0, 0xc6cae0),
-      GREY = mat(Sculpt.CLOTH, .14, 0, 0x7680a0, 0x6c7696, 0x828cac), DARK = mat(Sculpt.CLOTH, .08, 0, 0x4a5272, 0x424a68, 0x545c7e), FLASH = mat(Sculpt.GLOW, 3, 0, 0xe4f0ff),
+   static final Mat PUFF = mat(Sculpt.GLOW, .82, 0, 0xf6eae6, 0xf3e6e3), PUFFW = mat(Sculpt.GLOW, .9, 0, 0xffe6cc, 0xffe2c4), PUFFD = mat(Sculpt.GLOW, .7, 0, 0xc2c8e0, 0xbcc2dc),
+      GREY = mat(Sculpt.GLOW, .5, 0, 0x8088aa, 0x7a82a4), DARK = mat(Sculpt.GLOW, .4, 0, 0x4a5274, 0x454d6e), FLASH = mat(Sculpt.GLOW, 3, 0, 0xe4f0ff),
       HULL = mat(Sculpt.PLANK, .04, .1, 0xa8764a, 0x9a6a42, 0xb68354), HULLD = mat(Sculpt.PLANK, 0, .1, 0x5e4029, 0x523723, 0x6a4a30), RED = mat(Sculpt.PLANK, .05, .15, 0xb8443a, 0xa83c34, 0xc65046), GREEN = mat(Sculpt.PLANK, .05, .15, 0x3f8a78, 0x387c6c, 0x4a9a86), BLUE = mat(Sculpt.PLANK, .05, .15, 0x3e6aa8, 0x366098, 0x4a78b8), CREAM = mat(Sculpt.PLANK, .08, .1, 0xeee2c6, 0xe2d6ba, 0xf6ecd4),
       SAIL = mat(Sculpt.CLOTH, .16, .05, 0xf2e8d2, 0xe8dcc4, 0xf8f0de), ROPE = mat(Sculpt.CLOTH, .04, .05, 0xb09a70, 0xa08c64, 0xc0aa80), CANVAS = mat(Sculpt.CLOTH, 0, .05, 0x15161c, 0x101117, 0x1c1d25), BRASS = mat(Sculpt.METAL, .05, .8, 0xc99a48, 0xb88a3c, 0xdaac58), LAMP = mat(Sculpt.GLOW, 4, 0, 0xffc870), WINDOW = mat(Sculpt.GLOW, 2.4, 0, 0xffd08a),
       MAGENTA = mat(Sculpt.GLOW, 3, 0, 0xff3ca0), BOLT = mat(Sculpt.GLOW, 5, 0, 0xf4f8ff), BOLTB = mat(Sculpt.GLOW, 4, 0, 0xa8d4ff), ICE = mat(Sculpt.CRYSTAL, .5, .9, 0xcfe8f8, 0xb8dcf2, 0xe6f4fc);
@@ -42,12 +42,19 @@ final class GateD8Shapes {
 
    /** One heap of cloud: a wide foot, a round middle, a lit crown, and a few smaller heaps on it. */
    static void puff(SculptProps s, double x, double y, double z, double r, double tall, int seed, Mat foot, Mat body, Mat crown) {
-      s.disc(v(x, y, z), v(0, 1, 0), r, r * .46 * tall, 4, foot);
-      s.disc(v(x + r * .05, y + r * .34 * tall, z), v(0, 1, 0), r * .86, r * .52 * tall, 4, body);
-      s.disc(v(x - r * .06, y + r * .70 * tall, z + r * .04), v(0, 1, 0), r * .58, r * .44 * tall, 3, crown);
-      for (int i = 0; i < 4; i++) {
-         double a = i * 1.9 + hash(seed, i, 380) * 1.5, k = r * (.30 + .16 * hash(seed, i, 381)), d = r * .72;
-         s.disc(v(x + Math.cos(a) * d, y + r * (.22 + .3 * hash(seed, i, 382)) * tall, z + Math.sin(a) * d), v(0, 1, 0), k, k * 1.1 * tall, 3, i % 2 == 0 ? body : crown);
+      Mat[] of = {foot, foot, body, body, crown};
+      double[] at = {-.42, -.08, .28, .60, .86};
+      double up = y + r * .34 * tall, high = r * .66 * tall;
+      for (int i = 0; i < 5; i++) {
+         s.disc(v(x + (i % 2) * r * .03, up + at[i] * high, z), v(0, 1, 0), r * Math.sqrt(1 - at[i] * at[i] * .92), high * .42, 4, of[i]);
+      }
+      // two smaller ones grow out of it
+      for (int k = 0; k < 2; k++) {
+         double a = k * 2.6 + hash(seed, k, 380) * 2.4, q = r * (.46 + .14 * hash(seed, k, 381)), d = r * .66, h = up + high * (.05 + .3 * hash(seed, k, 382));
+         for (int i = 0; i < 3; i++) {
+            double e = -.35 + .55 * i;
+            s.disc(v(x + Math.cos(a) * d, h + e * q * .7 * tall, z + Math.sin(a) * d), v(0, 1, 0), q * Math.sqrt(1 - e * e), q * .46 * tall, 3, i == 0 ? foot : i == 1 ? body : crown);
+         }
       }
    }
 
@@ -56,8 +63,8 @@ final class GateD8Shapes {
       s.blocksAt(0, 0, 0, 0);
       for (int k = 0; k < 6; k++) {
          s.bone("c" + k, "root", v(0, -12, GateD8Place.MID));
-         for (int i = k; i < 150; i += 6) {
-            double a = i * 2.39996, d = 8 + 120 * Math.pow((i + .5) / 150, .62), r = 5 + 7 * hash(i, 1, 383) + d * .045, x = Math.cos(a) * d, z = -8 + Math.sin(a) * d;
+         for (int i = k; i < 114; i += 6) {
+            double a = i * 2.39996, d = 8 + 120 * Math.pow((i + .5) / 114, .62), r = 6.5 + 7.5 * hash(i, 1, 383) + d * .045, x = Math.cos(a) * d, z = -8 + Math.sin(a) * d;
             // near the decks it lies lower; far off there are hills in it
             double y = d < 46 ? -14.5 - 1.5 * hash(i, 2, 383) - r * .18 : -13 + (d - 46) * .03 * hash(i, 2, 383);
             boolean sun = x < -10;

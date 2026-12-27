@@ -284,7 +284,7 @@ final class GateD8Place {
                }
                continue;
             }
-            boolean post = Math.floorMod(x * (n || so ? 1 : 0) + z * (e || w ? 1 : 0), 5) == 0;
+            boolean post = Math.floorMod((x + 2) * (n || so ? 1 : 0) + z * (e || w ? 1 : 0), 5) == 0;
             if (post) {
                c.set(x, y, z, Blocks.STRIPPED_SPRUCE_LOG);
                c.set(x, y + 1, z, Math.floorMod(x * 3 + z, 10) == 0 && z < 40 ? Blocks.LANTERN.defaultBlockState() : slab(Blocks.SPRUCE_SLAB));

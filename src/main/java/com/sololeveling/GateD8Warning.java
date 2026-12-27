@@ -161,7 +161,7 @@ public final class GateD8Warning extends GateLord {
             if (this.age == 18) {
                this.sound(SoundEvents.PLAYER_ATTACK_SWEEP, 1.8F, 0.4F);
                Vec3 at = this.ahead(2.4);
-               Fx.slash(level, at.x, this.getY() + 1.3, at.z, 2.4, 0.3, GateD8Storm.SKY);
+               Fx.slash(level, at.x, this.getY() + 1.3, at.z, 2, 0.4, GateD8Storm.SKY);
                this.lunge(0.35, 0);
                this.swing(4.4, 150, 1.0F);
             }
