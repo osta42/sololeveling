@@ -4,3 +4,7 @@ run/
 libs/
 tools/ref/
 *.log
+
+# tools/party-trial.sh copies these in for its run only: never part of the mod
+src/main/java/com/sololeveling/PartyTrial.java
+src/main/java/com/sololeveling/client/PartyTrialClient.java
