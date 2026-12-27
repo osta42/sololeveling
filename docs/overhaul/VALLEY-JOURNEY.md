@@ -409,7 +409,9 @@ What is left, in this order, each step pushed by itself:
 | `runSelftestClient` | 424 passed, 0 failed |
 | Pictures in the game, day and night | 38, looked at; vanilla look, no shaders |
 
-**Not checked:** the pack's own Draugr (vanilla monsters stood in), Lootr, shader packs, frame rate, a person playing it. The weakest to look at: the pall, black cloth in a dark corner; and from the road's west side trees and bushes hide much of the mound.
+**Not checked:** the pack's own Draugr (vanilla monsters stood in), Lootr, shader packs, frame rate, a person playing it. The weakest to look at: from the road's west side trees and bushes hide much of the mound.
+
+**Again on the code merged with the newest `claude/valley-westgate` and `claude/wasteland`, commit 49f87956.** Changed in it: the pall. It was black before a dark wall and not to be recognised; now the black cloth lies over a pale bier three blocks high, its folds hang down over the edge, the wall behind it is pale and a lamp stands beside it. Results: `places land ring roads westgate barrow` all good (11,338 blocks, 22 of 22 on foot, out again from all 4,242 places to stand); against 5a41c91a without the barrow's class 0 locked and 0 castle columns different; seeds 1 and 2 alike at the barrow (697b3a10ec395c58) and at the Westgate (4520ed59fee04b09); the barrow's check, its restart, the Westgate's captain and the frame's check all passed; server 1,070/0 without the gates on a new world, client 424/0; 19 pictures of the front and the third chamber looked at. `-Psites` of `runProofServer` takes one name, not a list: with a list it checks nothing and still ends well.
 
 ## 10. What the plan leaves out
 No new carved Lords, no new blocks, no new gear, no change to the camps, the Citadel, the land's shape, the mountains or the ending, no quest pages (story session).
