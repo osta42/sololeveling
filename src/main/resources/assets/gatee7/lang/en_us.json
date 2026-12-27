@@ -1,0 +1,13 @@
+{
+  "gatee7.name": "The Blank Page",
+  "gatee7.lord": "The Blot",
+  "gatee7.dry": "Dry ink cannot be cut. It will go and drink.",
+  "gatee7.line": "Cut the line while it is wet, or let it dry and stand behind it.",
+  "gatee7.spill": "It is tipping over. Get behind a dry line!",
+  "gatee7.hollow": "It has run empty. Strike!",
+  "gatee7.quiet": "Something stirs in the great pool.",
+  "entity.solo_leveling.ge7_scrawl": "Scrawl",
+  "entity.solo_leveling.ge7_crosshatch": "Crosshatch",
+  "entity.solo_leveling.ge7_nib": "Nib",
+  "entity.solo_leveling.ge7_blot": "The Blot"
+}
