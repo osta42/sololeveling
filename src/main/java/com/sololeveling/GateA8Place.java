@@ -52,7 +52,7 @@ final class GateA8Place {
    static void build(FloorCanvas canvas, int arrangement) {
       GateA8Ground.temple(arrangement, (x, y, z, c) -> canvas.set(x, y, z, state(c, x, y, z)));
       // light over the heads: bright under the open sky, less in the hall
-      for (int z = 80; z >= GateA8Ground.HZ - 24; z -= 6) {
+      for (int z = 68; z >= GateA8Ground.HZ - 24; z -= 6) {
          for (int x = -44; x <= 44; x += 6) {
             if (GateA8Ground.paved(x, z, arrangement)) {
                boolean hall = GateA8Ground.roofed(x, z, arrangement);
@@ -72,7 +72,7 @@ final class GateA8Place {
             light(canvas, k * 22, up, 64, 13);
             light(canvas, k * 12, up, 50, 13);
          }
-         light(canvas, k * 14, 3, 72, 13);
+         light(canvas, k * 14, 4, 67, 14);
       }
    }
 

@@ -11,7 +11,7 @@ public final class GateA8Ground {
    public static final int HZ = -40, COURT = 25, OUT = 40, WRIST = 35, HIGH = 52, SUN = 12;
    /** How high the standing stones of the court are. */
    public static final int STONE = 12;
-   static final int X0 = -62, X1 = 62, Z0 = -96, Z1 = 84, Y0 = -5, Y1 = 62, W = X1 - X0 + 1, L = Z1 - Z0 + 1, H = Y1 - Y0 + 1;
+   static final int X0 = -62, X1 = 62, Z0 = -88, Z1 = 72, Y0 = -5, Y1 = 62, W = X1 - X0 + 1, L = Z1 - Z0 + 1, H = Y1 - Y0 + 1;
    /** The hand that is missing: the south one. It lies beside the way in. */
    public static final int MISSING = 4;
    private static final char NONE = 0;
@@ -87,9 +87,9 @@ public final class GateA8Ground {
             return new double[]{Math.sin(turn) * r, HIGH + (LOWY - HIGH) * t, HZ - Math.cos(turn) * r, 1 - 0.25 * t};
          }
          case SETS -> {
-            double r = from(code) * 5;
+            double r = from(code) * OUT / 7.0, high = r > 30 ? HIGH : LOWY;
             double x = Math.sin(b) * r, z = -Math.cos(b) * r;
-            return new double[]{x + (-150 - x) * t, HIGH - 8 + 14 * Math.sin(Math.PI * Math.min(1, t * 1.2)) - 34 * t * t, HZ + z * (1 - t), 1 - 0.1 * t};
+            return new double[]{x + (-150 - x) * t, high + 8 * Math.sin(Math.PI * t) - (high + 18) * t * t, HZ + z * (1 - t), 1 - 0.1 * t};
          }
          default -> {
             double turn = Math.PI * 2 * ((to(code) - from(code) + 8) % 8) / 8, now = a + turn * t;
@@ -119,6 +119,11 @@ public final class GateA8Ground {
 
    public static final int STONES_MANY = 6;
 
+   /** Whether loose sand lies there. */
+   static boolean sand(int arrangement, int x, int y, int z) {
+      return inside(x, y, z) && built(arrangement)[index(x, y, z)] == 's';
+   }
+
    static int index(int x, int y, int z) {
       return ((y - Y0) * L + z - Z0) * W + x - X0;
    }
@@ -133,7 +138,7 @@ public final class GateA8Ground {
       if (Math.hypot(x, z - HZ) < COURT + 0.5) {
          return true;
       }
-      return ax <= 6 && z >= 51 && z <= 81 || ax <= 28 && z >= 33 && z <= 51 || sx >= 11 && sx <= 46 && z >= 10 && z <= 30 || sx <= -11 && sx >= -34 && z >= 10 && z <= 30
+      return ax <= 6 && z >= 51 && z <= 70 || ax <= 28 && z >= 33 && z <= 51 || sx >= 11 && sx <= 46 && z >= 10 && z <= 30 || sx <= -11 && sx >= -34 && z >= 10 && z <= 30
          || sx >= 20 && sx <= 26 && z >= 31 && z <= 32 || ax >= 11 && ax <= 17 && z >= 8 && z <= 9 || ax <= 22 && z >= -9 && z <= 7 || ax <= 4 && z >= -18 && z <= -10;
    }
 
@@ -160,12 +165,12 @@ public final class GateA8Ground {
    }
 
    private static double edge(int x, int z) {
-      return Math.max(Math.abs(x) / 62.0, z < -6 ? (-6 - z) / 90.0 : (z + 6) / 90.0);
+      return Math.max(Math.abs(x) / 62.0, z < -8 ? (-8 - z) / 80.0 : (z + 8) / 80.0);
    }
 
    /** The highest block of the sand there. */
    static int dune(int x, int z) {
-      double far = Math.hypot(x / 62.0, (z + 6) / 90.0), n = smooth(x / 17.0, z / 13.0, 3) * 5 + smooth(x / 7.0, z / 6.0, 4) * 1.6;
+      double far = Math.hypot(x / 62.0, (z + 8) / 80.0), n = smooth(x / 17.0, z / 13.0, 3) * 5 + smooth(x / 7.0, z / 6.0, 4) * 1.6;
       double rise = Math.max(0, edge(x, z) - 0.74) * 34 + Math.max(0, far - 0.9) * 9, ridge = Math.abs(((x * 0.6 + z * 0.35 + n * 2) / 21 % 1 + 1) % 1 - 0.5) * 3;
       double near = Math.hypot(x, z - HZ) < 50 ? 0.4 : z > 58 && Math.abs(x) < 24 ? 0.6 : 1;
       return (int)Math.round(-2.2 + (n * 0.55 + ridge) * near + rise);
@@ -236,7 +241,7 @@ public final class GateA8Ground {
       int s = side(arrangement);
       for (int x = X0; x <= X1; x++) {
          for (int z = Z0; z <= Z1; z++) {
-            if (Math.hypot(x / 62.5, (z + 6) / 90.5) > 1.12) {
+            if (Math.hypot(x / 62.5, (z + 8) / 80.5) > 1.12) {
                continue;
             }
             if (paved(x, z, arrangement)) {
@@ -249,7 +254,7 @@ public final class GateA8Ground {
                low = Math.min(low, dune(x + (k == 0 ? 1 : k == 1 ? -1 : 0), z + (k == 2 ? 1 : k == 3 ? -1 : 0)));
             }
             // no sand higher than the foot of a wall right beside it, and none over the way
-            double out = Math.max(Math.abs(x) - 46.0, Math.max(z - 60.0, -72.0 - z));
+            double out = Math.max(Math.abs(x) - 46.0, Math.max(z - 61.0, -78.0 - z));
             top = Math.min(top, (int)Math.floor(Math.max(0, out) * 0.55 * (0.7 + 0.6 * smooth(x / 9.0, z / 9.0, 6))));
             if (Math.abs(x) <= 9 && z > 50) {
                top = Math.min(top, -1);
