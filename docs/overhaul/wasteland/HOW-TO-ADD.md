@@ -37,10 +37,11 @@ Methods of `WasteSite`:
 - **Marking places for a hunter:** `Pointing.nearest(player, this.area, 3)` (the nearest not yet seen), `Pointing.all(player, this.area)`, `Pointing.quarter(player, this)` (a beacon's; `lampOf` calls it by itself). Each writes one line for each place in chat, with a click for the map.
 - **`companies()`** and `k.guard(company, x, y, z)`: who guards it and where they stand; `guarded(level)`: whether they are about now (night only, for example). Who there is: the constants in `WasteHostiles`, or `WasteHostiles.who(id, standIn)`.
 - `used(level, player, at, state)`: a right click on a block within the reach. Return true if you answered it.
-- `seen(level)`: once a second while a hunter is within 340 blocks, for signs seen from far.
+- `seen(level)`: once a second while a hunter is within 340 blocks.
+- `sign(brush)`: what shows a Lord's ground from far off while the Lord waits. The seven grounds have theirs in `FarSigns` already, others get one column of smoke; draw your own if the ground asks for it.
 - `lord()`: see 2. `ready(level)`: a condition for the Lord to stand there.
 
-**The Mourners' Ring** (`MournersRing`, its line in `RingLine`/`RingPath`) passes every planned place of the ash 10 to 45 blocks from its edge. As soon as your class is there, a signpost stands at the road, the next places' signposts name you, and a trodden trail runs to your edge. The short name on the boards is `sign.hollow_crown.<name>` (there for all 21). The trail comes from the nearest point of the road: a way in on that side is found first. `RingLine.way(x, z)`: blocks to the road.
+**The Mourners' Ring** (`MournersRing`, its line in `RingLine`/`RingPath`) passes every planned place of the ash 10 to 45 blocks from its edge. As soon as your class is there, a signpost stands at the road, the next places' signposts name you, and a trodden trail runs to your edge; if one of the four roads runs within 460 blocks, a signpost there names you too. The short name on the boards is `sign.hollow_crown.<name>` (there for all 21). The trail comes from the nearest point of the road: a way in on that side is found first. `RingLine.way(x, z)`: blocks to the road.
 
 Rules: build **inside the circle** of the reach, at most 120,000 blocks, no reading of the world in `build` or `ground`, and nothing that another place's code must know.
 
@@ -133,8 +134,17 @@ To ask, in Solo Leveling: `com.sololeveling.Explored`, which is safe without the
 4. A Lord: `bash hollowcrown/tools/test-game.sh runSelftestServer -Pgates=none`. It tests every built Lord by itself: numbers, waking, edge, party, phases, chest.
 5. The frame, only if you changed `LordGround`: `JAVA_TOOL_OPTIONS=-Dhollowcrown.wastecheck=true bash hollowcrown/tools/test-game.sh :hollowcrown:runProofServer -Psites=none -Psample`. With `-Pcaptain` as well, the ground is held by a creature that is no ash Lord, with every setting and a rule. Without `-Psample` the same command checks every company. With both mods and the test Lord: `bash hollowcrown/tools/test-game.sh runAshServer`.
 6. In a game, as operator: `/hollowcrown waste list` (or `list ash`, `list valley`), `/hollowcrown waste go <place>`, and `/hollowcrown waste return <place>`, which brings a fallen Lord back at once.
+7. **How a Lord looks, without the game** (a minute and a half): `bash tools/gate-preview/run.sh ash-<name>`, pictures in `build/gate-preview/ash-<name>/`. Which attacks at which ticks stands in `tools/gate-preview/gates/ash-<name>.txt`; it also names bones the art turns that the shape has not.
+8. **Whole fights on its own ground**, both mods, four kinds of hunter (two minutes): `bash hollowcrown/tools/test-game.sh runAshDuelServer -Plord=Crake@open-graves`, then read `[ash duel]` in the log: how long, which attacks came or never came, what each takes. Swings only, no skills. They step out of marks, and parry when they can; what is no mark hits them, so real hunters are struck less.
+9. **A fight in pictures**, through a hunter's eyes: `bash hollowcrown/tools/test-game.sh runAshShotsClient -Plord=<Name>@<place> -Pviews=<file with one view near it>`, pictures in `run/ashshots/screenshots/`, named by phase and attack. Look for what stands behind the hunter: they never see it.
+
+**Before you report a Lord finished:** delete `run/server/world` in your own worktree and run the self-test once more; a kept test world hid helpers that stayed behind. Whatever a Lord raises, it discards in `onRemovedFromLevel` (see `AshLordCrake`).
 
 ## 6. Choices made here (change them as you like)
+
+- `block-check.sh` against anything saved before `c547892b` shows 50 locked columns on the east road as different (x 2867 to 2873 and nearby, z -94 to -81). Meant: loose ash in the bed of the four roads became solid tuff (`WasteRoads.road`), because it left holes one could not walk out of without a jump. Save a new baseline.
+
+- When a Lord of the ash falls, the System says one line to every hunter it counts for ("Vael may rest."). The frame does this; the short names are `rest.hollow_crown.<place>`, without the title, because of the comma in it. Not for the valley's bosses.
 
 - The Ring is 16,850 blocks long, dark stone with a broken pale line, so it is not taken for one of the four roads. It is laid for all 21 places, built or not; `hollowcrown/tools/RingPlan.java` lays it anew if a place moves. It keeps clear of where the Black Table and the Long Cut will come. Three bridges, where a channel is narrow enough; elsewhere it goes through gently.
 - What stands beside it (414 things: lamps, few of them lit, milestones, benches, shrines, cairns) is spread by rule, not by hand (`RingSide`).

@@ -1,5 +1,7 @@
 # The wasteland overhaul: seven Lords, fourteen more places, and land made for them
 
+**SPOILERS: this page is for builders, not for the owner,** who wants to play it fresh with friends ("i dont weant spoilers"). Reports, `HANDOFF.md`, `CHECKLIST.md` and chat say what is built and what is broken, never who somebody really was, what a clue means or how anything ends.
+
 **State, 27 December 2026: a plan. Nothing here is built, compiled or tested yet.** Building happens on the testing PC (section 9). Nothing goes into the owner's pack without their own yes.
 
 The owner's words, that night: "we never added wasteland bosses and structures. wanna add more wasteland content"; "i couldnt find nay of that stuff"; "code an entire wasteland overhaul using as many sessions as you need. leaving up to 5-8 percent of usage remaing for the week"; "you can go absoluteley crazy with sessions testing and content but since its the overworld minimal custom blocks or none would be optimal"; "you can do whatver you want, whatever you think is best for the story of the land". Every design choice below is Claude's default. The owner can change any of them (section 11).
@@ -49,7 +51,11 @@ From the draft of `LORE.md` as it stood on 27 December, 02:26 (not final; read t
 | Dry Aqueduct, `dry-quay`, `rays-shoal` | one river, led away | one line in the land: the dry bed runs past all three where the ground allows |
 | Steam Terraces | the old healing spring, which nobody thought worth taking | as planned: unguarded, and it heals |
 
-Written pieces stand where the story's own list puts them; each place keeps one lectern, wall or chest free for that.
+Written pieces stand where the story's own list puts them (`docs/story/PIECES.md`, set 3, each with its spot; history in `LORE.md`, section 8). Each place keeps one lectern, wall or chest free for that. Three stand outside the 21 places and need a spot from the builder: **v34** a resting bench where the Mourners' Ring crosses the Mourners' Way, **v35** inside the ring of stones on top of the Black Table, **v36** in the wreck at the bottom of the Long Cut. The road, the mountain, the gorge and the carter have their history there too.
+
+**What the frame records for each hunter,** for everybody who was there: any place seen, a watch lamp lit or visited, each Lord beaten by name. The story's code reads it.
+
+**For a whole party, always** (story session, which leads tonight): whatever tells a piece of the story works for every hunter, also one who comes later. A book on a lectern can be read and not taken; nothing that tells something lies in a chest that is rolled once for the world; a Lord's keepsake is each hunter's own; a watch lamp that burns already still gives its marks to whoever climbs up later. New names and lines are asked of the story session, not invented.
 
 ## 3. Part one: finding things
 1. **The System points the way.** In the ash the hunter gets one quiet System line: the nearest place they have not seen, its kind, direction and distance ("A great ruin, 640 blocks north-east"). On first entering, at each outer camp's waygate, and every six minutes at most; never in a fight. With Xaero installed the line ends in the same MARK ON MAP click as raids have (`RaidMarks`). A place counts as seen within 60 blocks of its edge. A setting turns the lines off.
@@ -170,6 +176,16 @@ Set exactly, by tag, as `CitadelSpoils.level` does for its bosses; a hunter past
 | Through the tomb | into one door, out of another | the candles on his hat glow in the right door 1 s before |
 
 **Turn:** he finds one grave too many: his own. He fights from it, down and up, throwing earth in rings, and drags the names together: hunters near each other share the damage of *Your grave*. Lure him to a grave that fits and he falls in: 5 s open.
+
+**Built, 27 December 2026** (`AshLordCrake`, `WasteSiteOpenGraves`). Choices made, change them as you like:
+- His own grave: a pale ring under him and three rings of earth going outward, each with two ways through; then he comes up under a hunter. About every 19 seconds in the second phase.
+- A parried third blow opens him for 2.5 seconds, a grave that fits for 5; blows count a quarter more then. The three graves that fit have a dark stone kerb. Each works again after 35 seconds.
+- *Your grave* takes 80 percent of a full blow, in the second phase 1.2 blows alone, or 1.7 shared by all within 7 blocks. No blow of his takes a whole life from a hunter in ordinary gear: the strongest is 92 percent.
+- The headstone rises in front of its hunter, a little to one side: it was behind them at first, where nobody saw it.
+- He stays out of the passages: who hides below gets no grave.
+- 41 small graves and his three are the 44. The deep one with candles is an extra.
+- Alone with a plain sword and no skills he takes about 2 minutes 10, two hunters 3 minutes 20.
+
 ### 5.7 The Cortege (`vigil-field`)
 **Before:** at night a far row of black lanterns walks over the ash (section 7). **How it is called:** each fallen Lord lights one of six lamps on the field, for the whole world. With all six lit a hunter tolls the hand bell on the stand at night, and it comes. It also counts Lords that fell before.
 **Look:** eight veiled bearers with a bier 7 high, black cloth, candles, no body on it. **Ground:** 88 across, a stone way through the middle, stands for guests who never came.
@@ -218,6 +234,14 @@ The middles are where the plan begins (section 4: they may move). All are at lea
 | **Steam Terraces** | white and rust pools in steps, steam seen from far | calcite, dripstone, terracotta, contained water over campfires hidden below | **a good place: no guards, no spawns; standing in the water heals slowly** | none | cache 1 |
 | **Bone Chapel** | a sunk nave, only roof and bell gable above the ash, crypt below | bone block, calcite, deepslate tile, candles | through the rose window, down to the crypt | a choir of 4 that wakes one by one | vault 1, ruin 1 |
 | **Beacons** (four, each different) | a slim tower 30 high with an iron basket | the land's own stone, dark oak, iron bars | climb, light the watch lamp: section 3 | 1 or 2 near the top | cache 1 |
+
+**The Waiting Town is built** (27 December 2026, `WasteSiteWaitingTown`). Choices made, change them as you like:
+- Sixteen houses, ten tents, the inn, a square with a well, stalls and a packed cart. One street from east to west, two lanes across.
+- All floors lie at one height; the ash rises five blocks to the west. In the last houses there one goes in through the gable and down.
+- The inn has four floors, each a block further to the side than the one below, and is 30 blocks high. Smoke stands over it, seen from far. The empty desk for the book is under its roof.
+- The cellar street lies under three houses in the south-west: two rows of cellars, a tap room and a store with one of the chests.
+- Guards: three on the square and street, the landlord with one more in the inn (the buried land's rare one, `supreme_bonescaller`), three below, two at the northern tents.
+- Chests: hall 1 (inn, under the roof), ruin 3 (store, a buried house, a tent), cache 5: one more than planned.
 
 The Lords' grounds are places too: each has a way in that shows the fight before it starts, one hidden find (a ruin chest) and the sketch in `lords-grounds.png`. Their blocks: `rays-shoal` sandstone and bleached timber; `cairn-saddle` blackstone, cobbled deepslate; `dry-quay` mud brick, spruce, chains; `unlit-pyre` stripped dark oak logs, blackstone; `pale-kneel` calcite and white concrete powder kept still by what lies under it, candles; `open-graves` podzol, stone brick, iron bars; `vigil-field` smooth basalt, polished diorite, soul lanterns.
 
@@ -272,7 +296,7 @@ Branch **`claude/wasteland`**, cut from the newest `claude/gates-next` with this
 | **18. The story's pieces** in the wasteland | as `docs/story/BUILDING.md` says | every text read in the game; the king's name nowhere |
 | **19. Everything together** | whole pack, `HANDOFF.md`, `CHECKLIST.md`, numbers and pictures for the owner | below |
 
-**With the valley.** The valley's own plan (branch `claude/valley-journey`) covers the land from the fog to the castle. It is meant to use piece 1 too: the list of places, the pointing, the far signs and the frame for a boss's ground are written for any place on the map, not only for the ash.
+**With the valley.** The valley's own plan (branch `claude/valley-journey`) covers the land from the castle out to 1,500 blocks (Stillvale and Wakewood); this plan covers the ash from there to the fog at 3,000. It is meant to use piece 1 too: the list of places, the pointing, the far signs and the frame for a boss's ground are written for any place on the map, not only for the ash.
 
 **Sessions.** Piece 1 alone. After it up to four at a time, each in its own worktree and branch (`claude/wasteland-<name>`): two on Lords, two on places. One lead session there merges into `claude/wasteland`. If the week's usage gets short, finish what is begun and do not start another.
 

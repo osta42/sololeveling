@@ -405,6 +405,18 @@ public final class WasteCheck {
       if (t == 0) {
          Explored.listen((p, what) -> HEARD.add(what));
          check(!Explored.seen(hunter, site.name) && !Explored.at(hunter, site.name), "a place nobody has been to is not seen");
+         for (String n : List.of("rays-shoal", "cairn-saddle", "dry-quay", "unlit-pyre", "pale-kneel", "open-graves", "vigil-field", site.name)) {
+            Places.Row row = Places.row(n);
+            WasteSite far = new WasteSite(n) {
+               @Override
+               void build(WasteKit k) {
+               }
+            };
+            hunter.moveTo(row.x() + 200, 90, row.z());
+            for (int i = 0; i < 30; i++) { // whatever it draws, it can be drawn
+               far.sign(new FarSigns.Brush(level, hunter, far, i, i % 2 == 0, true));
+            }
+         }
          go(level, site.x + 30, site.z, 5);
       } else if (t == 60) {
          first = f.body;
@@ -438,6 +450,8 @@ public final class WasteCheck {
          check(!first.isAlive() && WasteSiteSampleGround.ended == 1 && WasteSiteSampleGround.won, "then it falls, and the place is told that it was won");
          long away = LordGround.away(level, site);
          check(away > 71900 && away <= 72000, "its own return time: " + away);
+         String rests = LordGround.rest("open-graves", hunter.getName()).getString() + "|" + LordGround.rest("vigil-field", hunter.getName()).getString() + "|" + LordGround.rest(site.name, net.minecraft.network.chat.Component.literal("Somebody")).getString();
+         check(rests.equals("[System] Tobit Crake may rest.|[System] The Cortege has set it down.|[System] Somebody may rest."), "the System's line for a fallen Lord: " + rests);
          check(Explored.beaten(hunter, "sample-captain") && Explored.beaten(friend, "sample-captain") && HEARD.contains("beaten/sample-captain"), "both hunters have beaten it, also the one who never struck");
          var items = level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, first.getBoundingBox().inflate(6), e -> e.getTarget() != null);
          check(items.stream().anyMatch(e -> e.getTarget().equals(hunter.getUUID())) && items.stream().anyMatch(e -> e.getTarget().equals(friend.getUUID())), "each has spoils of their own (" + items.size() + " stacks)");
@@ -521,7 +535,9 @@ public final class WasteCheck {
    private static void company(ServerLevel level, WasteHostiles.Company c) {
       Waste.Site s = c.at();
       if (t == 0) {
-         go(level, s.x() + s.reach() * 0.8, s.z(), (s.reach() >> 4) + 1);
+         // beside its first guard where a file of its own names one: from the far side of a large place the dead are too far off to vanish
+         List<int[]> own = Places.of(s.name()) == null ? List.of() : WastePiece.of(s).guards.stream().filter(g -> g[3] == c.id() - Places.of(s.name()).area.id(Places.row(s.name()).firstId())).toList();
+         go(level, own.isEmpty() ? s.x() + s.reach() * 0.8 : own.get(0)[0] + 10, own.isEmpty() ? s.z() : own.get(0)[2], (s.reach() >> 4) + 1);
       } else if (t == 20) {
          List<BlockPos> room = c.below() ? WasteHostiles.chamber(level, c) : List.of();
          if (!room.isEmpty()) {

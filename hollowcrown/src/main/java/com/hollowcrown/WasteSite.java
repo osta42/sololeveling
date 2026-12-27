@@ -101,6 +101,11 @@ abstract class WasteSite {
       return true;
    }
 
+   /** What shows its Lord's ground from far off, twice a second for one hunter while the Lord waits ({@link FarSigns}). */
+   void sign(FarSigns.Brush brush) {
+      FarSigns.draw(brush);
+   }
+
    // ---- the place's own rule in its Lord's fight
 
    /** The fight has begun: lower a gate, stand the things to strike ({@link LordGround#thing}). */
