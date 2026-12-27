@@ -11,6 +11,7 @@
 		{
 			icon: { count: 1, id: "minecraft:white_tulip" }
 			id: "648A174FC727EBB8"
+			invisible: true
 			shape: "hexagon"
 			size: 1.5d
 			rewards: [

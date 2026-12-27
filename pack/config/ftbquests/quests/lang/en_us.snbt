@@ -1,6 +1,8 @@
 {
 	chapter.07BBC4AF04F7C5B7.chapter_subtitle: ["Somebody is ringing. You can hear it."]
 	chapter.07BBC4AF04F7C5B7.title: "I. The Bell"
+	chapter.0ACAFDB719702C7C.chapter_subtitle: ["You need not ask. But some do."]
+	chapter.0ACAFDB719702C7C.title: "Eleven Questions"
 	chapter.0F3BB1B93AF6D4A8.chapter_subtitle: ["A wake was held here for a king. He did not die, so it never ended."]
 	chapter.0F3BB1B93AF6D4A8.title: "III. Kingswake"
 	chapter.22AC0C213E9A8931.chapter_subtitle: ["Every kind of raid, rare lands and other worlds."]
@@ -21,6 +23,8 @@
 	chapter.5BD96C2E8B25605F.title: "Dragons"
 	chapter.5E4D7323E55C7085.chapter_subtitle: ["The story is done. Stay as long as you like."]
 	chapter.5E4D7323E55C7085.title: "VI. The Forever World"
+	chapter.5FA2F2EA55168C10.chapter_subtitle: ["Twelve places worth the walk."]
+	chapter.5FA2F2EA55168C10.title: "Rare Lands"
 	chapter.6205519A969E43F9.chapter_subtitle: ["The land gets worse the closer you get to the bell."]
 	chapter.6205519A969E43F9.title: "II. The Sickening Road"
 	chapter.65361DEE86337904.chapter_subtitle: ["Silent Gear, grades and the Refinery."]
@@ -29,16 +33,28 @@
 	chapter.7D4EF43B6E8FB4C9.title: "Hunter's Kitchen"
 	chapter.7E477125B541E37F.chapter_subtitle: ["What the System sends you, and how it ranks you."]
 	chapter.7E477125B541E37F.title: "Gates, Raids and Ranks"
+	chapter.7EC74E968B8764EA.chapter_subtitle: ["Everything anybody left lying about."]
+	chapter.7EC74E968B8764EA.title: "The Reading List"
 	chapter_group.2E46FFD50059AC12.title: "Side Books"
+	chapter_group.41763C7B17D097BB.title: "The Reading Room"
 	chapter_group.609703AD1AFF8E8A.title: "The Hunter"
 	chapter_group.796016E72337CC72.title: "The Bell"
 	file.0000000000000001.title: "Hunter's Handbook"
 	quest.0022B13C35F8631E.quest_desc: [
+		"&7&oI have opened a chart for you. It is only so that we both know how you're getting on."
+		""
 		"Every monster gives hunter XP; the number over its head is its level. Mining, farming, smithing and most other work pay too."
 	]
 	quest.0022B13C35F8631E.quest_subtitle: "Reach level 5"
 	quest.0022B13C35F8631E.title: "The Window"
+	quest.00586787D0C88CDD.quest_desc: [
+		"&7&oHe never misses a chimney. Do look up when the street was sold."
+	]
+	quest.00586787D0C88CDD.quest_subtitle: "What does he see from his window?"
+	quest.00586787D0C88CDD.title: "A Fine View"
 	quest.0058A59947A5EED5.quest_desc: [
+		"&7&oEvery house has its own trouble. This is somebody else's."
+		""
 		"Most dungeons in the world are raids: the System counts the guards, names the boss and pays you for clearing it."
 	]
 	quest.0058A59947A5EED5.quest_subtitle: "Clear a raid"
@@ -53,6 +69,11 @@
 	]
 	quest.00BBDADF31555DC6.quest_subtitle: "Clear floor 11"
 	quest.00BBDADF31555DC6.title: "The Cold Store"
+	quest.01A7D8AD1760C745.quest_desc: [
+		"&7&oEvery evening they fill him up, and every morning there's nothing. He has had the floor up."
+	]
+	quest.01A7D8AD1760C745.quest_subtitle: "Where does it all go?"
+	quest.01A7D8AD1760C745.title: "The Leak"
 	quest.021E5C354CBF8EEE.quest_desc: [
 		"One of the rare lands of this world."
 	]
@@ -73,18 +94,32 @@
 	]
 	quest.0331360F74189532.quest_subtitle: "Beat the Head Surgeon alone"
 	quest.0331360F74189532.title: "Second Opinion"
+	quest.0356FF936A2AC1EE.quest_desc: [
+		"&7&oNot that you should be reading those. Left-hand drawer."
+		""
+		"In the rooms, on desks and lecterns. Clear a guarded room first."
+	]
+	quest.0356FF936A2AC1EE.quest_subtitle: "Read 13 pieces of the Citadel"
+	quest.0356FF936A2AC1EE.title: "House Papers"
 	quest.056B5BB59444B523.quest_desc: [
 		"Find one in its lands, or take one from a nest."
 	]
 	quest.056B5BB59444B523.quest_subtitle: "Get an Atroxiia egg"
 	quest.056B5BB59444B523.title: "Atroxiia Egg"
 	quest.05C5DF2244A60035.quest_desc: [
-		"&7&oNothing here has moved on."
+		"&7&oThere was a town here. I used to buy my bread in it."
 		""
 		"The valley is level 95 to 100 and no wings work near the Citadel. The four roads are the good way in."
 	]
 	quest.05C5DF2244A60035.quest_subtitle: "Reach the heart of the world"
 	quest.05C5DF2244A60035.title: "The Stillvale"
+	quest.06643AE31227D57E.quest_desc: [
+		"&7&oYou may hear singing. I would not join in."
+		""
+		"The last country before the wall of fog. Everything here is a match for a hunter in good armour, and it comes in numbers."
+	]
+	quest.06643AE31227D57E.quest_subtitle: "Reach land level 85"
+	quest.06643AE31227D57E.title: "The Dirgemoor"
 	quest.078D4227BDB9E878.quest_desc: [
 		"The only one here you have to build yourself."
 	]
@@ -106,11 +141,15 @@
 	quest.082BEC693EA551F1.quest_subtitle: "Tame it"
 	quest.082BEC693EA551F1.title: "Tame an Atroxiia"
 	quest.0A7E0D18ACB827BA.quest_desc: [
-		"&7&oA bell is ringing, far away."
+		"&7&oGood evening, sir or miss. Somebody is ringing. Do sit down a moment first."
 		""
 		"&lNothing in this book is required.&r It is a trail to follow when you want one. Do the pages in any order, skip what bores you, and live how you like: anything you do early still counts."
+		""
 		"The first six chapters are the story. &lThe Hunter&r explains your powers, and the &lSide Books&r are for everything else."
+		""
 		"Press &lK&r for the System. Every page you finish pays a share of the level you are on, so nothing gets worthless by waiting."
+		""
+		"Six-sided pages are the story, diamonds are things to read, gears are dares. Everything else is simply something to do."
 	]
 	quest.0A7E0D18ACB827BA.quest_subtitle: "Read me first"
 	quest.0A7E0D18ACB827BA.title: "A Bell in the Night"
@@ -145,7 +184,7 @@
 	quest.0C62903F2E205FE0.quest_subtitle: "Defeat it"
 	quest.0C62903F2E205FE0.title: "Scylla"
 	quest.0E05D81DD98EDE89.quest_desc: [
-		"&7&oThe machines here are not on your side."
+		"&7&oNine hundred arms, and all he wanted was a hand."
 	]
 	quest.0E05D81DD98EDE89.quest_subtitle: "Clear floor 3"
 	quest.0E05D81DD98EDE89.title: "The Instrument Works"
@@ -155,7 +194,7 @@
 	quest.0E7543B55A87980E.quest_subtitle: "Get an A-grade material"
 	quest.0E7543B55A87980E.title: "First Class"
 	quest.0F55494312947261.quest_desc: [
-		"&7&oThe Mortician waits at the top. Mind the drawers above you."
+		"&7&oThat's Ambrose. He'll want to measure you."
 	]
 	quest.0F55494312947261.quest_subtitle: "Clear floor 5"
 	quest.0F55494312947261.title: "The Mortuary"
@@ -206,7 +245,16 @@
 	]
 	quest.161C049524CA73DF.quest_subtitle: "Get a Cindervane egg"
 	quest.161C049524CA73DF.title: "Cindervane Egg"
+	quest.163F39FC4629A9FC.quest_desc: [
+		"&7&oEvery one. I had thought it would have to be me."
+		""
+		"All of it. There is nothing more, and thank you."
+	]
+	quest.163F39FC4629A9FC.quest_subtitle: "Read everything"
+	quest.163F39FC4629A9FC.title: "Nobody Forgotten"
 	quest.16A17CC85CAF2701.quest_desc: [
+		"&7&oI've your name down now. I had to ask how it's spelled."
+		""
 		"At level 10 the first gates start to find you, and the D-rank trial opens."
 	]
 	quest.16A17CC85CAF2701.quest_subtitle: "Reach level 10"
@@ -250,15 +298,29 @@
 	]
 	quest.198FA124B4654041.quest_subtitle: "Defeat it"
 	quest.198FA124B4654041.title: "The Harbinger"
+	quest.199A5BE84F3952BF.quest_desc: [
+		"&7&oI have kept this desk for a long time, and nobody ever put it together. I had only the pieces myself."
+	]
+	quest.199A5BE84F3952BF.quest_subtitle: "All eleven"
+	quest.199A5BE84F3952BF.title: "Case Closed"
 	quest.1A4CA0ACDC6DEC86.quest_desc: [
 		"Grown dragons can be tamed. The Codex says how."
 	]
 	quest.1A4CA0ACDC6DEC86.quest_subtitle: "Tame it"
 	quest.1A4CA0ACDC6DEC86.title: "Tame a Stegonaut"
-	quest.1D0C320D5447FE11.quest_desc: [
-		"&7&oIt is very quiet."
+	quest.1CA63DE3C566AA16.quest_desc: [
+		"&7&oYou'll ruin your eyes. I did."
 		""
-		"The story is over. The valley will be in flower the next time you walk through it."
+		"There is a good deal more."
+	]
+	quest.1CA63DE3C566AA16.quest_subtitle: "Read 50 pieces"
+	quest.1CA63DE3C566AA16.title: "A Steady Reader"
+	quest.1D0C320D5447FE11.quest_desc: [
+		"&7&oIt is very quiet. I had forgotten what the clock sounds like."
+		""
+		"The story of the bell is over. Another waits in the ash, and a third in your Records, if you like that kind of thing."
+		""
+		"The valley will be in flower the next time you walk through it."
 	]
 	quest.1D0C320D5447FE11.quest_subtitle: "He is at rest"
 	quest.1D0C320D5447FE11.title: "The Bell Stops"
@@ -283,7 +345,10 @@
 	quest.2111589503F294E5.quest_subtitle: "Build a Silent Gear sword"
 	quest.2111589503F294E5.title: "Your Own Blade"
 	quest.2137A0F2E22D13DB.quest_desc: [
+		"&7&oSomething has been left at the desk for you. No sender."
+		""
 		"Strength hits harder, Vitality gives health, Agility speeds your hands, Intelligence gives mana and spell power, Perception crits and bows."
+		""
 		"There is no wrong first choice."
 	]
 	quest.2137A0F2E22D13DB.quest_subtitle: "Put a point into any stat"
@@ -308,7 +373,10 @@
 	quest.25801B2CF9007B66.quest_subtitle: "Defeat it"
 	quest.25801B2CF9007B66.title: "Mutant Zombie"
 	quest.25AFEA3EBBD9A239.quest_desc: [
+		"&7&oFour came to stand by the coffin. They're still standing."
+		""
 		"Who bars the causeway depends on the side you came from: the Wroughtnaut on the King's Road (west), the Frostmaw on the Bearers' Road (north), Ignis on the Physic Road (east), the Void Blossom on the Mourners' Way (south)."
+		""
 		"Every boss of the Citadel counts for the whole world and stays beaten. Where one fell a bell is left: ring it and that boss comes back, for a friend who missed it or just for the fight. A boss beaten again rests for a day."
 	]
 	quest.25AFEA3EBBD9A239.quest_subtitle: "The warden on the causeway falls"
@@ -319,7 +387,7 @@
 	quest.25BA1412F692C5E1.quest_subtitle: "Clear a raid of drakes"
 	quest.25BA1412F692C5E1.title: "Scale and Fang"
 	quest.25E8F402F9E0A322.quest_desc: [
-		"&7&oSo why is the bell louder?"
+		"&7&oSo why is the bell louder? Lower, if you would."
 		""
 		"When all six are down, the middle of the vault's floor opens on a basement, and in the basement stands a lift."
 	]
@@ -331,17 +399,24 @@
 	quest.2778F54A14530BE8.quest_subtitle: "Salvage some gear"
 	quest.2778F54A14530BE8.title: "Salvager"
 	quest.278589846AB0A0F3.quest_desc: [
+		"&7&oEvery one. I never thought I should write that down."
+		""
 		"The whole ring is yours to travel."
 	]
 	quest.278589846AB0A0F3.quest_subtitle: "Secure all 20 camps"
 	quest.278589846AB0A0F3.title: "Every Fire Lit"
 	quest.284B6A4AB5A91EEA.quest_desc: [
+		"&7&oLost property, some of it. Help yourself."
+		""
 		"Fourteen hoards stand in corners you cannot see from the way through a room, and the best metal in the world is in them."
+		""
 		"Its 158 chests are worth a second visit even after the bosses are gone."
 	]
 	quest.284B6A4AB5A91EEA.quest_subtitle: "Search the Citadel, then tick this"
 	quest.284B6A4AB5A91EEA.title: "What They Hid"
 	quest.287B4CBB60F0F6B2.quest_desc: [
+		"&7&oHalf of him prayed for one thing and half for the other."
+		""
 		"Up among the books. Keep pillars between you."
 	]
 	quest.287B4CBB60F0F6B2.quest_subtitle: "Falls in the library"
@@ -367,6 +442,8 @@
 	quest.2BE5D07BC3B8EDA7.quest_subtitle: "Reach C rank"
 	quest.2BE5D07BC3B8EDA7.title: "C Rank"
 	quest.2D3F100F30DC3F7D.quest_desc: [
+		"&7&oHe said nobody would pass until the king walked out. He's a man of his word."
+		""
 		"He holds the way in. Watch for the shield."
 	]
 	quest.2D3F100F30DC3F7D.quest_subtitle: "Falls in the courtyard"
@@ -396,11 +473,15 @@
 	quest.33B175297AD824E1.quest_subtitle: "Defeat it"
 	quest.33B175297AD824E1.title: "The Ender Guardian"
 	quest.33B2F7A8BCDB84D3.quest_desc: [
+		"&7&oA pass for the day room. Keep it on you."
+		""
 		"Take the trial from the Status page. The next chapter is the road inward, whenever you feel like walking it."
 	]
 	quest.33B2F7A8BCDB84D3.quest_subtitle: "Reach D rank"
 	quest.33B2F7A8BCDB84D3.title: "Counted Among Hunters"
 	quest.34C1C84579DC8B78.quest_desc: [
+		"&7&oIf you've a moment, there's a thing by the side door."
+		""
 		"The System marks a target every twenty minutes or so. Follow the marker and bring it down."
 	]
 	quest.34C1C84579DC8B78.quest_subtitle: "Finish a hunt"
@@ -425,6 +506,13 @@
 	]
 	quest.3741825A951F7F73.quest_subtitle: "Tame it"
 	quest.3741825A951F7F73.title: "Tame a Raevyx"
+	quest.3753567E7347163F.quest_desc: [
+		"&7&oThe last one is addressed to you."
+		""
+		"One in your own chest on each floor. A floor you have cleared before gives its page the next time."
+	]
+	quest.3753567E7347163F.quest_subtitle: "Read the pieces of floors 11 to 20"
+	quest.3753567E7347163F.title: "Bedside Reading"
 	quest.37B46BC42153DECE.quest_desc: [
 		"Strongest guards, best chests: check a raid's rank before you go in."
 	]
@@ -453,6 +541,8 @@
 	quest.386EA9EF8325C868.quest_subtitle: "Build a Salvage Grinder"
 	quest.386EA9EF8325C868.title: "Salvage Grinder"
 	quest.390158C769B18701.quest_desc: [
+		"&7&oTen. I can see some of them from here, or like to think so."
+		""
 		"Ten camps that answer to you now."
 	]
 	quest.390158C769B18701.quest_subtitle: "Secure 10 camps"
@@ -461,7 +551,14 @@
 	]
 	quest.3A1C1B7606A8AE20.quest_subtitle: "Find an elytra"
 	quest.3A1C1B7606A8AE20.title: "Wings"
+	quest.3A59A9FB096480F3.quest_desc: [
+		"&7&oI can't help you with this one. I promised, as everybody did. But you've known it since the day you came."
+	]
+	quest.3A59A9FB096480F3.quest_subtitle: "What was his name?"
+	quest.3A59A9FB096480F3.title: "Not Said"
 	quest.3A756D0F693F0A62.quest_desc: [
+		"&7&oNot our cellar. Ours is deeper."
+		""
 		"It opens to hunters of level 30. A block there is eight here, for distance and for danger: go in near home."
 	]
 	quest.3A756D0F693F0A62.quest_subtitle: "Enter the Nether"
@@ -472,12 +569,14 @@
 	quest.3AA752F2C7E0D200.quest_subtitle: "Get a Varasuchus egg"
 	quest.3AA752F2C7E0D200.title: "Varasuchus Egg"
 	quest.3AF0929D36B330EE.quest_desc: [
+		"&7&oYou won't hear me out there. I shall keep your place."
+		""
 		"It opens at level 60. No bell can be heard there at all. Endermen gather in the open, so a farm works as you would expect."
 	]
 	quest.3AF0929D36B330EE.quest_subtitle: "Enter the End"
 	quest.3AF0929D36B330EE.title: "Outside the World"
 	quest.3BACB6918040155A.quest_desc: [
-		"&7&oThey came for a funeral."
+		"&7&oThey came for a funeral. They were told: one night."
 		""
 		"Twenty camps stand inside the Shroud. Break a camp's garrison and it is safe for good, for everyone: a fire, a place to respawn, and travel to every other camp you hold."
 	]
@@ -493,13 +592,20 @@
 	]
 	quest.3C9C679F06B0A91D.quest_subtitle: "Become a Guardian"
 	quest.3C9C679F06B0A91D.title: "Guardian"
+	quest.3D11CCA8DC18AB5F.quest_desc: [
+		"&7&oTwo people were in the room. Both wrote down what the king said. Read them side by side, slowly."
+	]
+	quest.3D11CCA8DC18AB5F.quest_subtitle: "What did he promise?"
+	quest.3D11CCA8DC18AB5F.title: "One Word"
 	quest.3D4457A709792CB4.quest_desc: [
+		"&7&oA light in a window does a great deal of good."
+		""
 		"Three fires in a row make a road."
 	]
 	quest.3D4457A709792CB4.quest_subtitle: "Secure 3 camps"
 	quest.3D4457A709792CB4.title: "Holding the Road"
 	quest.3D7540017F1243B7.quest_desc: [
-		"&7&oLook up."
+		"&7&oEvery roof is right. I checked, from memory."
 	]
 	quest.3D7540017F1243B7.quest_subtitle: "Clear floor 18"
 	quest.3D7540017F1243B7.title: "The Sleeping City"
@@ -513,18 +619,37 @@
 	]
 	quest.3DEB9C4BFADD30E9.quest_subtitle: "Make a cooking pot"
 	quest.3DEB9C4BFADD30E9.title: "The Cooking Pot"
+	quest.3DEF2769A05217D2.quest_desc: [
+		"&7&oThey don't agree. They never do. That's how you know that somebody was there."
+		""
+		"Eleven things about this land can be worked out from what people left behind. Each page asks one."
+		""
+		"When you have read enough to know, a sealed answer waits in your Records. It is yours alone: guess first, or argue it out with your friends, and then open it. If you are stuck, the porter will give you a nudge there."
+	]
+	quest.3DEF2769A05217D2.quest_subtitle: "Read any two pieces"
+	quest.3DEF2769A05217D2.title: "Two Witnesses"
+	quest.3E613DCE195EA14B.quest_desc: [
+		"&7&oThree have claimed it. Two of them never touched it."
+	]
+	quest.3E613DCE195EA14B.quest_subtitle: "Who hung the fog?"
+	quest.3E613DCE195EA14B.title: "Whose Sheet?"
 	quest.3EC4B127B6598963.quest_desc: [
 		"&7&oEvery crown is one size."
 	]
 	quest.3EC4B127B6598963.quest_subtitle: "Clear floor 16"
 	quest.3EC4B127B6598963.title: "The Crown Foundry"
+	quest.3FB0AEF452C57FE7.quest_desc: [
+		"&7&oFour hold tools. For the fifth he ordered none."
+	]
+	quest.3FB0AEF452C57FE7.quest_subtitle: "What was it for?"
+	quest.3FB0AEF452C57FE7.title: "The Fifth Arm"
 	quest.3FCE1513F6DAE9D6.quest_desc: [
 		"Find one in its lands, or take one from a nest."
 	]
 	quest.3FCE1513F6DAE9D6.quest_subtitle: "Get a Raevyx egg"
 	quest.3FCE1513F6DAE9D6.title: "Raevyx Egg"
 	quest.4014224C8EC74E9E.quest_desc: [
-		"&7&oFire sweeps it lane by lane. Keep moving."
+		"&7&oSomebody wrote all the names down first."
 	]
 	quest.4014224C8EC74E9E.quest_subtitle: "Clear floor 14"
 	quest.4014224C8EC74E9E.title: "The Incinerator"
@@ -533,6 +658,11 @@
 	]
 	quest.40219A0FE4C8047F.quest_subtitle: "Cook a hearty meal"
 	quest.40219A0FE4C8047F.title: "A Hunter's Meal"
+	quest.4100201AF2AC25BB.quest_desc: [
+		"&7&oSomebody has been rubbing at it. Not to be rid of it."
+	]
+	quest.4100201AF2AC25BB.quest_subtitle: "Whose name is worn off the wall?"
+	quest.4100201AF2AC25BB.title: "Number Three"
 	quest.411DFF2D605BADC9.quest_desc: [
 		"From level 10 a gate opens near you every half hour or so. Step in, survive the waves, beat the Gate Lord. Ignore it and it goes away, or breaks open."
 	]
@@ -544,7 +674,7 @@
 	quest.41373073B75112FD.quest_subtitle: "Wear the full Dragonlord set"
 	quest.41373073B75112FD.title: "Dragonlord"
 	quest.41639372546A3212.quest_desc: [
-		"&7&oThe lights under the ice are still on."
+		"&7&oThe beds are made. She never could leave a bed."
 	]
 	quest.41639372546A3212.quest_subtitle: "Clear floor 12"
 	quest.41639372546A3212.title: "The Frozen Reservoir"
@@ -553,12 +683,19 @@
 	]
 	quest.42172E34B71FDDA6.quest_subtitle: "Clear a raid of void"
 	quest.42172E34B71FDDA6.title: "Things from Elsewhere"
+	quest.424F913FBBADAB10.quest_desc: [
+		"&7&oOne saw it from the stalls, one from a hole in the ground."
+	]
+	quest.424F913FBBADAB10.quest_subtitle: "What are the gates?"
+	quest.424F913FBBADAB10.title: "Forty-Eight Nights"
 	quest.428A58646CE84D91.quest_desc: [
 		"At the bottom of the deepest caves."
 	]
 	quest.428A58646CE84D91.quest_subtitle: "Defeat it"
 	quest.428A58646CE84D91.title: "The Void Blossom"
 	quest.42D2782718065729.quest_desc: [
+		"&7&oSeven nights running. I've put a star by it."
+		""
 		"Finish the daily quest seven days in a row."
 	]
 	quest.42D2782718065729.quest_subtitle: "Keep a seven day streak"
@@ -579,7 +716,10 @@
 	quest.444B090AD831D8D9.quest_subtitle: "Become a Blade Dancer"
 	quest.444B090AD831D8D9.title: "Blade Dancer"
 	quest.4590D7C39D282908.quest_desc: [
+		"&7&oOne learns by doing the round, I always say."
+		""
 		"Quickstep opens at level 5: a dash that nothing can hit. Put skills in slots on the Skills page."
+		""
 		"Using a skill trains it. From level 6 each step takes a Skill Rune, and every boss drops one."
 	]
 	quest.4590D7C39D282908.quest_subtitle: "Unlock your first skill"
@@ -591,6 +731,7 @@
 	quest.475B20FD34FC437E.title: "Something That Lasts"
 	quest.4969212B83CF1A42.quest_desc: [
 		"200 ripe crops are a level, up to two levels a day."
+		""
 		"Each trade has its own level and a perk that grows with it. See the Work page."
 	]
 	quest.4969212B83CF1A42.quest_subtitle: "Reach level 5 in this trade"
@@ -600,6 +741,13 @@
 	]
 	quest.49BD60B9507653F9.quest_subtitle: "Make a warhammer"
 	quest.49BD60B9507653F9.title: "Heavier Things"
+	quest.4CC1AB7C9222419E.quest_desc: [
+		"&7&oGood stone. It had been used before."
+		""
+		"Books lie open on desks and lecterns all through the castle. Nothing asks you to read them. They are kept in your System's Records once you have."
+	]
+	quest.4CC1AB7C9222419E.quest_subtitle: "Read three pieces in the Citadel, then look at its walls"
+	quest.4CC1AB7C9222419E.title: "House Numbers"
 	quest.4D044949B5963E8B.quest_desc: [
 		"One of the rare lands of this world."
 	]
@@ -612,6 +760,7 @@
 	quest.4D5E1F8A3931F3C7.title: "The Long Ward"
 	quest.4D89383F80E9AEE5.quest_desc: [
 		"250 logs are a level."
+		""
 		"Each trade has its own level and a perk that grows with it. See the Work page."
 	]
 	quest.4D89383F80E9AEE5.quest_subtitle: "Reach level 5 in this trade"
@@ -638,6 +787,7 @@
 	quest.4EAD90B0F40BB06B.title: "The Kennels"
 	quest.4EB23A525746E1E2.quest_desc: [
 		"Ten animals tamed, or thirty bred, are a level."
+		""
 		"Each trade has its own level and a perk that grows with it. See the Work page."
 	]
 	quest.4EB23A525746E1E2.quest_subtitle: "Reach level 5 in this trade"
@@ -673,7 +823,10 @@
 	quest.5091D775A1EBAECE.quest_subtitle: "Cook with Croptopia"
 	quest.5091D775A1EBAECE.title: "Further Afield"
 	quest.5091F32B4A76F764.quest_desc: [
+		"&7&oHe had a place like this once, with a gate that sticks."
+		""
 		"A bed, a door, a chest. Sleep in one place for a few nights and the System treats it as your base: you wake up Rested."
+		""
 		"The country here is level 1 and always will be. It is a good place to keep the things you care about."
 	]
 	quest.5091F32B4A76F764.quest_subtitle: "Set up a home, then tick this"
@@ -688,7 +841,16 @@
 	]
 	quest.514C72FC165EFB0B.quest_subtitle: "Clear floor 8"
 	quest.514C72FC165EFB0B.title: "The Physic Garden"
+	quest.52B0A4D08FD6305D.quest_desc: [
+		"&7&oOh, do you like that sort of thing? So do I."
+		""
+		"Books, letters, signs and songs, from the hedges of the Halemark to the last bed. Whatever you have read is kept on the System's &lRecords&r page, for good. Nothing is ever lost, and nothing in the game asks you to."
+	]
+	quest.52B0A4D08FD6305D.quest_subtitle: "Read any piece"
+	quest.52B0A4D08FD6305D.title: "Something to Read"
 	quest.5382F21BD4FE110F.quest_desc: [
+		"&7&oHalf. He has asked twice how you're getting on."
+		""
 		"By now you have a job and a way of fighting. If it does not suit you, look for a Job Change Rune."
 	]
 	quest.5382F21BD4FE110F.quest_subtitle: "Reach level 50"
@@ -724,6 +886,8 @@
 	quest.55A2DE43261AEA69.quest_subtitle: "Get an Ignivorus egg"
 	quest.55A2DE43261AEA69.title: "Ignivorus Egg"
 	quest.5644F4D2607DD781.quest_desc: [
+		"&7&oSomething small each day. You would be surprised."
+		""
 		"A small list each day, on the Quest page. It pays XP, stat points and a Reward Box."
 	]
 	quest.5644F4D2607DD781.quest_subtitle: "Finish a daily quest"
@@ -733,6 +897,13 @@
 	]
 	quest.56E8195BF28C7593.quest_subtitle: "Clear 10 gates"
 	quest.56E8195BF28C7593.title: "Regular Custom"
+	quest.58E7A19DC12FF64A.quest_desc: [
+		"&7&oThose are my colleagues."
+		""
+		"One in your own chest on each floor. A floor you have cleared before gives its page the next time."
+	]
+	quest.58E7A19DC12FF64A.quest_subtitle: "Read all 20 of the descent"
+	quest.58E7A19DC12FF64A.title: "The Night Book"
 	quest.594C38E8CBC60538.quest_desc: [
 		"Each kind lives in its own lands. You will know one when you see it."
 	]
@@ -759,7 +930,9 @@
 	quest.5AF5AC3F8F549813.quest_subtitle: "Clear a raid of every family"
 	quest.5AF5AC3F8F549813.title: "Seasoned Raider"
 	quest.5BBF229723C16E97.quest_desc: [
-		"Some gates stand out in the world and wait. Behind the ring is a whole dungeon: the Barrow, the Forge Deep, the Frozen Reach or the Hive, each with its own Lord and its own twist."
+		"Some gates stand out in the world and wait. Behind each ring is a place of its own, forty-eight in all, eight to a rank. The ring is dressed in what lies behind it."
+		""
+		"A wipe sends you back to the moment you entered."
 	]
 	quest.5BBF229723C16E97.quest_subtitle: "Clear a sealed gate"
 	quest.5BBF229723C16E97.title: "Sealed Gates"
@@ -769,7 +942,7 @@
 	quest.5C073870C55449FF.quest_subtitle: "Make Equilibrium Alloy"
 	quest.5C073870C55449FF.title: "Perfect Balance"
 	quest.5C3916CC3954163A.quest_desc: [
-		"&7&oThe bell is close now."
+		"&7&oMind the hem."
 		""
 		"The wall stands 3,000 blocks from the centre. Walk in. Behind it lies Kingswake."
 	]
@@ -800,6 +973,13 @@
 	]
 	quest.5FF485E729237D6C.quest_subtitle: "Beat the First Patient alone"
 	quest.5FF485E729237D6C.title: "At His Bedside"
+	quest.60111AF81A3232E3.quest_desc: [
+		"&7&oAnd in two hands, the interesting ones."
+		""
+		"Try the rooms nobody would think to guard."
+	]
+	quest.60111AF81A3232E3.quest_subtitle: "Read all 26 of the Citadel"
+	quest.60111AF81A3232E3.title: "Everything Filed"
 	quest.61356AC8C442AABB.quest_desc: [
 		"Each step costs experience levels and Mana Vials, and the high ones can fail. Up to B is sensible. A is brave. S is a hobby."
 	]
@@ -812,6 +992,7 @@
 	quest.613940071DD76869.title: "Nothing Left Standing"
 	quest.6161F143C4A0EC08.quest_desc: [
 		"100 ores are a level, whatever level you are, with no daily limit. Ore you placed yourself does not count."
+		""
 		"Each trade has its own level and a perk that grows with it. See the Work page."
 	]
 	quest.6161F143C4A0EC08.quest_subtitle: "Reach level 5 in this trade"
@@ -824,6 +1005,8 @@
 	quest.6298B07A01977E2D.quest_subtitle: "Clear floor 20"
 	quest.6298B07A01977E2D.title: "The First Patient"
 	quest.62BF6FA62FEE0E40.quest_desc: [
+		"&7&oThat's a visitor's pass, that is. I haven't given out one of those in a while."
+		""
 		"At level 85 the System teaches you Mistward. It is always on; there is nothing to press."
 	]
 	quest.62BF6FA62FEE0E40.quest_subtitle: "Reach level 85"
@@ -839,12 +1022,16 @@
 	quest.633A622048BF556E.title: "Netherite Monstrosity"
 	quest.641BFB6A1E112D7C.quest_desc: [
 		"Hold it to use it, choose another job and win its trial. You keep the old job until then."
+		""
 		"Craft one, or find it in the Citadel's last chests and with the bosses of the descent."
 	]
 	quest.641BFB6A1E112D7C.quest_subtitle: "Get a Job Change Rune"
 	quest.641BFB6A1E112D7C.title: "Another Life"
 	quest.648A174FC727EBB8.quest_desc: [
+		"&7&oRound finished."
+		""
 		"From here on this is simply your world. Nothing closes and nothing resets: farms, gates, dungeons, the Citadel's empty halls and every floor of the descent stay open. Replayed floors pay about a quarter."
+		""
 		"What follows is a list of ideas for a rainy day, in no order at all."
 	]
 	quest.648A174FC727EBB8.quest_subtitle: "Finish the story, or don't"
@@ -923,6 +1110,13 @@
 	]
 	quest.6E393C59EB2025C9.quest_subtitle: "Hatch it"
 	quest.6E393C59EB2025C9.title: "Hatch a Cindervane"
+	quest.6E5B4971DEA483A0.quest_desc: [
+		"&7&oBlown about. I sorted them by handwriting."
+		""
+		"The first raids you clear in each ring leave a page each."
+	]
+	quest.6E5B4971DEA483A0.quest_subtitle: "Read all 15 of the outer lands"
+	quest.6E5B4971DEA483A0.title: "Loose Leaves"
 	quest.6EE52AA0A0BF05B1.quest_desc: [
 		"You are not supposed to fight it. That has never stopped a hunter."
 	]
@@ -942,12 +1136,14 @@
 	quest.6F3796B16A03CD4C.title: "The Palereach"
 	quest.6FBD0A321C749B07.quest_desc: [
 		"At level 40 the System offers five jobs, each won by a short trial. A job is at full strength only in its own style: with any other weapon it does 40% of the damage."
+		""
 		"Before 40 you can use everything at full strength. Try a bow, a wand and a big axe before you decide."
 	]
 	quest.6FBD0A321C749B07.quest_subtitle: "Choose a job"
 	quest.6FBD0A321C749B07.title: "A Job"
 	quest.6FF82EBE480F4908.quest_desc: [
 		"Ten of your best pieces, crafted or repaired, are a level."
+		""
 		"Each trade has its own level and a perk that grows with it. See the Work page."
 	]
 	quest.6FF82EBE480F4908.quest_subtitle: "Reach level 5 in this trade"
@@ -958,12 +1154,14 @@
 	quest.7096C52DF9980C2E.quest_subtitle: "Defeat it"
 	quest.7096C52DF9980C2E.title: "Umvuthi"
 	quest.70FFE7212FF7E316.quest_desc: [
+		"&7&oThat's the steward. He gave notice, and then he came in to work."
+		""
 		"Slow, heavy, and it does not miss twice."
 	]
 	quest.70FFE7212FF7E316.quest_subtitle: "Falls in the grand hall"
 	quest.70FFE7212FF7E316.title: "The Aptrgangr"
 	quest.71028D1A16669D6B.quest_desc: [
-		"&7&oEvery bed is his."
+		"&7&oEvery bed is his. That's my bell on the desk."
 	]
 	quest.71028D1A16669D6B.quest_subtitle: "Clear floor 19"
 	quest.71028D1A16669D6B.title: "The Last Corridor"
@@ -978,7 +1176,7 @@
 	quest.725A37C37C4809DF.quest_subtitle: "Tame it"
 	quest.725A37C37C4809DF.title: "Tame a Volitans"
 	quest.7398FA7A390AFEBA.quest_desc: [
-		"&7&oThe land itself has a fever."
+		"&7&oIt is a fever. It isn't the land's."
 		""
 		"Everything out here can kill a careless hunter. Armour with a grade on it starts to matter."
 	]
@@ -996,12 +1194,13 @@
 	quest.74CF4917667A6F2D.title: "The System Refinery"
 	quest.74EA09F8B65F0BC3.quest_desc: [
 		"40 catches are a level. Bring a book."
+		""
 		"Each trade has its own level and a perk that grows with it. See the Work page."
 	]
 	quest.74EA09F8B65F0BC3.quest_subtitle: "Reach level 5 in this trade"
 	quest.74EA09F8B65F0BC3.title: "Angler"
 	quest.75C4CC6D1187AEAE.quest_desc: [
-		"&7&oNobody sows here any more."
+		"&7&oNobody sows here any more. They were thanked for their contribution."
 		""
 		"The land itself has a level, shown on your screen: 1 where you woke, 100 at the centre. Richer ore lies further in, and worse monsters."
 	]
@@ -1012,14 +1211,23 @@
 	]
 	quest.769138547D9C7267.quest_subtitle: "Defeat it"
 	quest.769138547D9C7267.title: "Ferrous Wroughtnaut"
+	quest.76AB9DEB9652B811.quest_desc: [
+		"&7&oI did say it was a long night."
+		""
+		"One in your own chest on each floor. A floor you have cleared before gives its page the next time."
+	]
+	quest.76AB9DEB9652B811.quest_subtitle: "Read the pieces of floors 1 to 10"
+	quest.76AB9DEB9652B811.title: "Ten Pages"
 	quest.76DB825CD9909737.quest_desc: [
 		"Feed it a material and a catalyst. Each grade, up to MAX, adds to every stat the material gives the gear."
+		""
 		"This is Silent Gear's own grading. The System's E to S grades come from bosses and dungeons instead."
 	]
 	quest.76DB825CD9909737.quest_subtitle: "Grade a material"
 	quest.76DB825CD9909737.title: "Material Grader"
 	quest.76DC584E3F4EEC52.quest_desc: [
 		"Job runes hold what robes and plate used to: fire, frost, holy, the bow, the blade. Set one into a piece of Silent Gear at an anvil. Two or four of the same kind, worn together, do more."
+		""
 		"Have an old robe or wand left? Hold it: the text says which rune it can become."
 	]
 	quest.76DC584E3F4EEC52.quest_subtitle: "Get a job rune"
@@ -1035,6 +1243,8 @@
 	quest.786BC7AD1152FDF2.quest_subtitle: "Make a staff"
 	quest.786BC7AD1152FDF2.title: "Magic, Step One"
 	quest.78FF05558ED3224D.quest_desc: [
+		"&7&oWhat was taken out. It wasn't thrown away."
+		""
 		"High in the keep. Bring something against wither."
 	]
 	quest.78FF05558ED3224D.quest_subtitle: "Falls in the chapel"
@@ -1049,6 +1259,11 @@
 	]
 	quest.79AF34F8FA3AC3C8.quest_subtitle: "Get a Stegonaut egg"
 	quest.79AF34F8FA3AC3C8.title: "Stegonaut Egg"
+	quest.79B1F168A993FFA9.quest_desc: [
+		"&7&oThey have a rule about bells. He has a reason to ring."
+	]
+	quest.79B1F168A993FFA9.quest_subtitle: "Why does nobody get up?"
+	quest.79B1F168A993FFA9.title: "On Their Knees"
 	quest.79CBCCB9AEF3E923.quest_desc: [
 		"One of the rare lands of this world."
 	]
@@ -1066,6 +1281,7 @@
 	quest.7ACACC39F84B8492.title: "Volitans Egg"
 	quest.7B4A6F59A70214B6.quest_desc: [
 		"400 things smelted or cooked are a level, up to one a day."
+		""
 		"Each trade has its own level and a perk that grows with it. See the Work page."
 	]
 	quest.7B4A6F59A70214B6.quest_subtitle: "Reach level 5 in this trade"
@@ -1080,6 +1296,11 @@
 	]
 	quest.7CCD876EA3866E01.quest_subtitle: "Clear floor 17"
 	quest.7CCD876EA3866E01.title: "The Hall of Heirs"
+	quest.7DB9853BB99D0705.quest_desc: [
+		"&7&oThe chart says so. A chart is written by somebody."
+	]
+	quest.7DB9853BB99D0705.quest_subtitle: "Did nobody come?"
+	quest.7DB9853BB99D0705.title: "No Visitors"
 	quest.7E067842EF3AC220.quest_desc: [
 		"Keep the egg the way its kind likes until it hatches."
 	]
@@ -1095,6 +1316,11 @@
 	]
 	quest.7E8A8525FE9A69AB.quest_subtitle: "Hatch it"
 	quest.7E8A8525FE9A69AB.title: "Hatch an Atroxiia"
+	quest.7F08F661755240AD.quest_desc: [
+		"&7&oThe order is quite clear. Now look at the numbers. They're never wrong, we were very careful about that."
+	]
+	quest.7F08F661755240AD.quest_subtitle: "Who died in the Reservoir ward?"
+	quest.7F08F661755240AD.title: "Sixty-One"
 	quest.7F6C69B914D43B32.quest_desc: [
 		"&7&oYou walk in through the jaw."
 	]
@@ -1105,10 +1331,13 @@
 	quest.7F6E409C722EC999.quest_subtitle: "Find an End city"
 	quest.7F6E409C722EC999.title: "An End City"
 	quest.7FA1996E7DEA34EE.quest_desc: [
-		"&7&oThey are still waiting to be called."
+		"&7&oMy old desk. Do ring if there's nobody there."
 		""
 		"The dial in the lift chooses the floor. In a party, everyone standing in the car goes together. Nobody dies for good down here: if you fall you watch, and if everyone falls you try again."
+		""
 		"The floors open for the whole world, but each hunter has their own chest and their own first clear."
+		""
+		"Something to read lies in your chest the first time you clear a floor."
 	]
 	quest.7FA1996E7DEA34EE.quest_subtitle: "Clear floor 1"
 	quest.7FA1996E7DEA34EE.title: "Going Down"
@@ -1131,13 +1360,16 @@
 	reward.048AA30BCBF1AA94.title: "10% of a level"
 	reward.04A9C935A19FDF3B.title: "25% of a level"
 	reward.04BB1BBDA0CDDBBB.title: "15% of a level"
+	reward.04BD6F2B4CE346A8.title: "30% of a level"
 	reward.06F524197982D62D.title: "10% of a level"
+	reward.07543EA9045F09A0.title: "15% of a level"
 	reward.076D04E85AD1C33D.title: "10% of a level"
 	reward.078919BEEC516BF5.title: "20% of a level"
 	reward.07EAE86656379DF8.title: "10% of a level"
 	reward.08026496F03E1F7B.title: "15% of a level"
 	reward.08BF7C090691C47E.title: "10% of a level"
 	reward.08C1F7F2E5805586.title: "10% of a level"
+	reward.095D23B1AC892839.title: "40% of a level"
 	reward.09C24A55421723E5.title: "20% of a level"
 	reward.0A7F56316D7AF3D6.title: "30% of a level"
 	reward.0AE97C22552A1CEF.title: "40% of a level"
@@ -1164,6 +1396,7 @@
 	reward.13E33D24F5E7EDCF.title: "15% of a level"
 	reward.13F098C9A7962E4B.title: "10% of a level"
 	reward.14044EF06893C335.title: "10% of a level"
+	reward.158069E7BD1142B4.title: "60% of a level"
 	reward.1599E0FE68AF5F3B.title: "25% of a level"
 	reward.15CC302DE75CA0F7.title: "10% of a level"
 	reward.15FAACF9EFAD0B6A.title: "25% of a level"
@@ -1182,6 +1415,7 @@
 	reward.1CBFB336AEEFC802.title: "40% of a level"
 	reward.1D6F7A737E558265.title: "10% of a level"
 	reward.1E1CD6E32B872D73.title: "10% of a level"
+	reward.1E96A0195D7894B1.title: "40% of a level"
 	reward.207AF2D786B78E27.title: "10% of a level"
 	reward.208F8600627B6275.title: "25% of a level"
 	reward.2168DB4093083508.title: "10% of a level"
@@ -1204,11 +1438,16 @@
 	reward.2C5993F267AF924D.title: "20% of a level"
 	reward.2CBC2D7A4ADAD79A.title: "40% of a level"
 	reward.2D71AEFB1DBE7869.title: "10% of a level"
+	reward.2D867FFDADBBF7F8.title: "25% of a level"
+	reward.2DE5418AB1FAE047.title: "25% of a level"
 	reward.2EA6CE57E7227D19.title: "25% of a level"
 	reward.2F2747E5B1493305.title: "10% of a level"
 	reward.3025E69FD396FCB1.title: "30% of a level"
 	reward.303C126D2307A4E6.title: "10% of a level"
 	reward.31FEE4D8EDDD6C94.title: "10% of a level"
+	reward.3431948D43D39E69.title: "10% of a level"
+	reward.347746BF70E8AC09.title: "10% of a level"
+	reward.3484D7D1D87B5BF0.title: "25% of a level"
 	reward.3516325637346822.title: "10% of a level"
 	reward.352978A76182C0EA.title: "10% of a level"
 	reward.3531B931CCDE27F4.title: "10% of a level"
@@ -1220,6 +1459,7 @@
 	reward.36F436DC2A7BCB51.title: "50% of a level"
 	reward.37EB9B039CE58ED8.title: "A whole level"
 	reward.3860D1361E276694.title: "40% of a level"
+	reward.3882CE852105293A.title: "25% of a level"
 	reward.3891A0D70CA4D6F2.title: "20% of a level"
 	reward.38AE27561E94A184.title: "20% of a level"
 	reward.390F3911BC068554.title: "15% of a level"
@@ -1228,8 +1468,10 @@
 	reward.3A2982A5E78C011F.title: "10% of a level"
 	reward.3A5FFBFBF32F2CA8.title: "10% of a level"
 	reward.3AA66E9E2AB8A125.title: "20% of a level"
+	reward.3ADCFDC732B53B17.title: "A whole level"
 	reward.3B032AA413D25C80.title: "10% of a level"
 	reward.3B93B37021910B8C.title: "10% of a level"
+	reward.3BFFFFDFE58877CC.title: "25% of a level"
 	reward.3C7447EE0D0F4835.title: "20% of a level"
 	reward.3C7D2B4165ED886D.title: "20% of a level"
 	reward.3DA573AAE6D17C73.title: "15% of a level"
@@ -1238,6 +1480,7 @@
 	reward.3F13764C5D984DDD.title: "A whole level"
 	reward.3F235C8FA294116E.title: "10% of a level"
 	reward.400909E2B9F3E4E5.title: "25% of a level"
+	reward.4033B1B92128256D.title: "25% of a level"
 	reward.414B4B1DF91A7577.title: "25% of a level"
 	reward.43E250E65ED346E6.title: "40% of a level"
 	reward.4420FC743818AD37.title: "50% of a level"
@@ -1249,13 +1492,16 @@
 	reward.48108CE00EED2A75.title: "15% of a level"
 	reward.482147ACC5C13120.title: "20% of a level"
 	reward.48517257411AE8D7.title: "10% of a level"
+	reward.49A908CD79ECD3C1.title: "50% of a level"
 	reward.49C3B4FAFDCCBFF8.title: "40% of a level"
 	reward.4B9D2162F56983EF.title: "10% of a level"
 	reward.4CD75DBB1534B1F2.title: "10% of a level"
 	reward.4D2D2628C0021EBB.title: "10% of a level"
 	reward.4D6B3DC71FE6D283.title: "10% of a level"
+	reward.4FE9F2035B90F5CE.title: "25% of a level"
 	reward.4FE9F64B26A9C218.title: "30% of a level"
 	reward.50F30DEABDC62D58.title: "10% of a level"
+	reward.512CD5F6846CC28D.title: "75% of a level"
 	reward.521D12BC96A92AEE.title: "30% of a level"
 	reward.54C7E3C954F20614.title: "10% of a level"
 	reward.56D538446A08E3AA.title: "10% of a level"
@@ -1271,6 +1517,8 @@
 	reward.5D66D3FDE29C3E3B.title: "10% of a level"
 	reward.5D8C41DAEC8E4CA0.title: "40% of a level"
 	reward.5DE9D9778C162E94.title: "20% of a level"
+	reward.5E0C9AFE83E8C516.title: "40% of a level"
+	reward.5EAB8D95E4341119.title: "25% of a level"
 	reward.5F4DD22082360BC9.title: "25% of a level"
 	reward.5F85A86C0E71AECF.title: "10% of a level"
 	reward.6075310F1188E2B0.title: "10% of a level"
@@ -1293,6 +1541,7 @@
 	reward.68A19A549E4936C7.title: "10% of a level"
 	reward.68C115F1D0DE9CDF.title: "10% of a level"
 	reward.69C7010444C185DE.title: "20% of a level"
+	reward.6A20B7379F9D879F.title: "25% of a level"
 	reward.6A372E16F996B432.title: "10% of a level"
 	reward.6A4DFB2D5319E9B6.title: "20% of a level"
 	reward.6B504C5DA6947DFE.title: "40% of a level"
@@ -1301,6 +1550,8 @@
 	reward.6C63007CE6C5544F.title: "25% of a level"
 	reward.6C76432E5D48CBDB.title: "20% of a level"
 	reward.6C7C6C7D2697A4EE.title: "25% of a level"
+	reward.6D486299EEC597A3.title: "A whole level"
+	reward.6E1EADEB4C5B21AD.title: "25% of a level"
 	reward.6E6FB7EEAC35CC4D.title: "30% of a level"
 	reward.6FFCCEF04A7BF14D.title: "25% of a level"
 	reward.7087CD7A6B3E2137.title: "25% of a level"
@@ -1314,11 +1565,13 @@
 	reward.73BCB04238021F20.title: "15% of a level"
 	reward.751C7AD022FC7C11.title: "25% of a level"
 	reward.75E1B10CAB67AB0B.title: "15% of a level"
+	reward.7612B114C3820D8E.title: "25% of a level"
 	reward.76CDDA53F757B4FC.title: "15% of a level"
 	reward.76E16C6686389353.title: "10% of a level"
 	reward.77204E13AA89184A.title: "20% of a level"
 	reward.78547D356B3E8886.title: "10% of a level"
 	reward.7B0210413591B8D8.title: "20% of a level"
+	reward.7BA9E85AE24F1FC5.title: "75% of a level"
 	reward.7BB78A36A352165A.title: "15% of a level"
 	reward.7BC516897B9BAE0B.title: "15% of a level"
 	reward.7C67A6D1905E9575.title: "10% of a level"

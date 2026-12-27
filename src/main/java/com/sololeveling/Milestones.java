@@ -84,7 +84,28 @@ public final class Milestones {
       new Milestone("refined", p -> d(p).num("refinery.used") > 0),
       camps(3), camps(10), camps(20),
       raid(Families.Family.UNDEAD), raid(Families.Family.BEASTS), raid(Families.Family.CONSTRUCTS), raid(Families.Family.DRAKES),
-      raid(Families.Family.FROST), raid(Families.Family.FLAME), raid(Families.Family.FOREST), raid(Families.Family.VOID));
+      raid(Families.Family.FROST), raid(Families.Family.FLAME), raid(Families.Family.FOREST), raid(Families.Family.VOID),
+      // docs/story/QUESTBOOK.md, section 7: what a hunter has read
+      lore(1),
+      new Milestone("lore_floors_10", p -> Lore.floors(d(p), 1, 10)), new Milestone("lore_floors_11", p -> Lore.floors(d(p), 11, 20)),
+      new Milestone("lore_floors_20", p -> Lore.all(d(p), 'f')),
+      lore(2), lore(50), new Milestone("lore_all", p -> Lore.all(d(p), (char)0)), new Milestone("lore_leaves", p -> Lore.all(d(p), 'l')),
+      house(3), house(13), new Milestone("lore_house", p -> Lore.all(d(p), 'h')),
+      question(1), question(2), question(3), question(4), question(5), question(6), question(7), question(8), question(9), question(10), question(11));
+
+   /** So many pieces read, of whatever set. */
+   static Milestone lore(int n) {
+      return new Milestone("lore_" + n, p -> Lore.reads(d(p), (char)0) >= n);
+   }
+
+   static Milestone house(int n) {
+      return new Milestone("lore_house_" + n, p -> Lore.reads(d(p), 'h') >= n);
+   }
+
+   /** The hunter has read all that a question needs; never true while one of its pieces lies nowhere. */
+   static Milestone question(int n) {
+      return new Milestone("lore_q" + n, p -> Lore.solved(d(p), Lore.question(n)));
+   }
 
    static Milestone camps(int n) {
       // camps.secured is the lifetime count (Guide.campSecured, since 2.34.2); guide.camps covers camps secured before that

@@ -22,7 +22,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
  * found, by title; what is missing is only a thin empty line. A question opens to its dots, the porter's hint and his closed envelope.
  */
 final class RecordsPage {
-   private static final int LIST = 104, ROW = 12, ASK = '?';
+   private static final int LIST = 118, ROW = 12, ASK = '?';
    /** The set that is open, by its letter; '?' the questions. */
    static char open = 'f';
    /** The question that is open, or 0 for their list. */
@@ -64,7 +64,8 @@ final class RecordsPage {
       int left = x + StatusScreen.PAD, right = x + StatusScreen.W - StatusScreen.PAD, cy = y + StatusScreen.TOP;
       Ui.text(g, font, Component.translatable("lore.solo_leveling.desk").withStyle(st -> st.withItalic(true)), left, cy - 1, Ui.DIM);
       Ui.textRight(g, font, Component.translatable("lore.solo_leveling.records", Lore.have(data, (char)0), Lore.count((char)0)), right, cy - 1, Ui.CYAN);
-      int top = cy + 15, bottom = y + StatusScreen.H - 25;
+      // where the window is taller than the screen, the last line stays on it
+      int foot = Math.min(y + StatusScreen.H, s.height + 4), top = cy + 15, bottom = foot - 25;
       List<Character> sets = sets(data);
       if (open != ASK && !sets.contains(open) && !sets.isEmpty()) {
          open = sets.getFirst();
@@ -74,14 +75,14 @@ final class RecordsPage {
       int iy = top;
       for (char set : sets) {
          int have = Lore.have(data, set), count = Lore.count(set);
-         index(s, g, font, left, iy, set, Component.translatable("lore.solo_leveling.set." + set), Component.translatable("lore.solo_leveling.of", have, count), have / (float)count, have >= count);
+         index(s, g, font, left, iy, set, Component.translatable("lore.solo_leveling.set." + set), Component.literal(have + "/" + count), have / (float)count, have >= count);
          iy += 18;
       }
       List<Lore.Question> questions = questions();
       if (!questions.isEmpty()) {
          int done = (int)questions.stream().filter(q -> Lore.solved(data, q)).count();
          Ui.divider(g, left, left + LIST, iy + 1);
-         index(s, g, font, left, iy + 6, (char)ASK, Component.translatable("lore.solo_leveling.questions"), Component.translatable("lore.solo_leveling.of", done, questions.size()),
+         index(s, g, font, left, iy + 6, (char)ASK, Component.translatable("lore.solo_leveling.questions"), Component.literal(done + "/" + questions.size()),
             done / (float)questions.size(), done >= questions.size());
       }
       g.fill(left + LIST + 5, top, left + LIST + 6, bottom, Ui.alpha(Ui.FRAME, 0x50));
@@ -94,10 +95,10 @@ final class RecordsPage {
       } else {
          titles(s, g, font, data, px, right, top, bottom);
       }
-      Ui.text(g, font, Component.translatable("lore.solo_leveling.hint"), left, y + StatusScreen.H - 18, Ui.FAINT);
+      Ui.text(g, font, Component.translatable("lore.solo_leveling.hint"), left, foot - 18, Ui.FAINT);
       Component notes = Component.translatable(Reading.notes() ? "lore.solo_leveling.notes.on" : "lore.solo_leveling.notes.off");
       int nw = font.width(notes) + 8;
-      s.chip(g, right - nw, y + StatusScreen.H - 20, nw, notes, Reading.notes(), true, Ui.CYAN, () -> {
+      s.chip(g, right - nw, foot - 20, nw, notes, Reading.notes(), true, Ui.CYAN, () -> {
          Reading.set(Reading.NOTES, !Reading.notes());
          s.click(1.2F);
       });

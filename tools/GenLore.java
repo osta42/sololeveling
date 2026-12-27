@@ -150,6 +150,12 @@ public class GenLore {
          lang.put(key + ".title", p.title);
          lang.put(key + ".by", p.by);
          lang.put(key + ".text", p.text);
+         if (p.form.equals("sign")) {
+            String[] rows = p.text.split("\n");
+            for (int i = 0; i < rows.length; i++) {
+               lang.put(key + ".line" + (i + 1), rows[i].replace("*", ""));   // as it stands on the sign itself
+            }
+         }
       }
       places.keySet().forEach(id -> fault(id + " has a place and no text"));
       out.setLength(Math.max(0, out.length() - 2));

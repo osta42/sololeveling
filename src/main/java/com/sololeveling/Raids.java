@@ -356,6 +356,7 @@ public final class Raids {
          if (family != null) {
             data.add("raid.cleared." + family.id(), 1); // the quest book's raids by family
          }
+         Lore.leaf(player, Rings.ringAt(Rings.distance(player.level(), player.getX(), player.getZ())));
       }
       sync(player);
       return entry;

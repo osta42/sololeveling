@@ -211,6 +211,20 @@
 			y: 8.0d
 		}
 		{
+			icon: { count: 1, id: "minecraft:written_book" }
+			id: "76AB9DEB9652B811"
+			shape: "diamond"
+			size: 1.25d
+			rewards: [
+				{ id: "5E0C9AFE83E8C516", type: "command", command: "/system reward @p 40", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
+			tasks: [
+				{ id: "70D1C51D71C10503", type: "advancement", advancement: "solo_leveling:milestone/lore_floors_10", criterion: "", icon: { count: 1, id: "minecraft:written_book" } }
+			]
+			x: 5.0d
+			y: 11.0d
+		}
+		{
 			icon: { count: 1, id: "minecraft:netherite_axe" }
 			id: "0331360F74189532"
 			optional: true

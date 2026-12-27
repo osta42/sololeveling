@@ -34,7 +34,7 @@
 			tasks: [
 				{ id: "2868A3861A94438C", type: "advancement", advancement: "solo_leveling:milestone/land_30", criterion: "", icon: { count: 1, id: "minecraft:calcite" } }
 			]
-			x: 2.5d
+			x: 2.0d
 			y: 0.0d
 		}
 		{
@@ -49,7 +49,22 @@
 			tasks: [
 				{ id: "2D28872C6C57132B", type: "advancement", advancement: "solo_leveling:milestone/land_60", criterion: "", icon: { count: 1, id: "minecraft:magma_block" } }
 			]
-			x: 5.0d
+			x: 4.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["7398FA7A390AFEBA" ]
+			icon: { count: 1, id: "minecraft:soul_lantern" }
+			id: "06643AE31227D57E"
+			shape: "hexagon"
+			size: 1.5d
+			rewards: [
+				{ id: "04BD6F2B4CE346A8", type: "command", command: "/system reward @p 30", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
+			tasks: [
+				{ id: "22428FDAEE4E1230", type: "advancement", advancement: "solo_leveling:milestone/land_85", criterion: "", icon: { count: 1, id: "minecraft:soul_lantern" } }
+			]
+			x: 6.0d
 			y: 0.0d
 		}
 		{
@@ -65,7 +80,7 @@
 				{ id: "1EC3B600A5A78BE6", type: "advancement", advancement: "solo_leveling:milestone/level_85", criterion: "", icon: { count: 1, id: "minecraft:white_stained_glass" } }
 				{ id: "67481576248C86F7", type: "advancement", advancement: "solo_leveling:milestone/mistward", criterion: "", icon: { count: 1, id: "minecraft:white_stained_glass" } }
 			]
-			x: 7.5d
+			x: 8.0d
 			y: 0.0d
 		}
 		{

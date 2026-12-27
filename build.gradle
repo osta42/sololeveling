@@ -23,6 +23,17 @@ neoForge {
             systemProperty 'sololeveling.samplefloor', 'true'
             loadedMods = [mods.solo_leveling]
         }
+        // the story's 26 pieces in the real Citadel (HouseCheck), Hollow Crown beside this mod: "[house] RESULT" in the log
+        houseServer {
+            type = 'gameTestServer'
+            gameDirectory = project.file('run/house')
+            systemProperty 'sololeveling.selftest', 'true'
+            systemProperty 'sololeveling.housecheck', 'true'
+            systemProperty 'hollowcrown.proof', 'true'      // a normal world and no other work
+            systemProperty 'hollowcrown.proof.sites', 'none'
+            systemProperty 'hollowcrown.seed', '1'
+            jvmArgument '-Xmx5G'
+        }
         // the balance pass's measuring run (BalanceSim): fights and skill casts at levels 10 to 300, report in docs/balance/measured.md
         balanceServer {
             type = 'gameTestServer'
@@ -237,7 +248,7 @@ dependencies {
     if (project.hasProperty('withQuests')) {
         runtimeOnly files(['architectury-13.0.12-neoforge.jar', 'ftb-library-neoforge-2101.1.41.jar', 'ftb-quests-neoforge-2101.1.42.jar',
             'ftb-teams-neoforge-2101.1.12.jar', 'geckolib-neoforge-1.21.1-4.9.6.jar', 'saintsdragons-1.21.1-neoforge-0.9.88-neoforge.1.jar',
-            'silent-gear-1.21.1-neoforge-4.2.6.jar', 'silent-gear-expansion-1.21.1-neoforge-2.5.1.jar', 'silent-lib-1.21.1-neoforge-10.6.0.jar',
+            'silent-gear-1.21.1-neoforge-4.2.6.jar', 'silent-gear-expansion-1.21.1-neoforge-2.8.0.jar', 'silent-lib-1.21.1-neoforge-10.6.0.jar',
             'curios-neoforge-9.6.1+1.21.1.jar'].collect { 'libs/' + it })
     }
 }
@@ -265,6 +276,8 @@ dependencies {
 // the self-test's stand-in trees stay out of the jar
 tasks.named('jar') { exclude 'datapacks/selftest_trees/**' }
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8'; options.compilerArgs += ['-Xmaxerrs', '2000'] }
+// each check of what lies in the world begins in a new one
+tasks.matching { it.name == 'runHouseServer' }.configureEach { doFirst { delete file('run/house/world') } }
 tasks.matching { it.name == 'runSpireClient' || it.name == 'runPackShotsClient' }.configureEach { dependsOn ':hollowcrown:classes' }
 // test clients play no sound (owner, 2026-12-20): every run*Client starts with the master volume at 0
 tasks.matching { it.name.startsWith('run') && it.name.endsWith('Client') }.configureEach {

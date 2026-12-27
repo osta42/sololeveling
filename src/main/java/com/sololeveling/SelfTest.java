@@ -92,6 +92,12 @@ public final class SelfTest {
          OldGearCheck.start(level.getServer(), () -> finished = true);
          return;
       }
+      if (Boolean.getBoolean("sololeveling.housecheck")) {
+         // the story's pieces in the real Citadel (runHouseServer, with Hollow Crown), nothing else
+         this.balanceRunning = true;
+         HouseCheck.start(level.getServer(), () -> finished = true);
+         return;
+      }
       String balance = System.getProperty("sololeveling.balance", "");
       if (!balance.isEmpty()) {
          // the balance pass's measuring run (runBalanceServer): fights over many ticks, then writes its report
@@ -1441,7 +1447,7 @@ public final class SelfTest {
       this.check("279 old pieces are listed", OldGear.PIECES.size() == 279 && OldGear.PIECES.values().stream().allMatch(p -> OldGear.LOOT.containsKey(p.group()) && OldGear.WARES.containsKey(p.group())));
       this.check("a job rune is known by its name", OldGear.isJobRune(OldGear.rune("holy_guard", 3)) && !OldGear.isJobRune(net.minecraft.resources.ResourceLocation.parse("sgexpansion:rune_slate")));
       long missing = Milestones.ALL.stream().filter(m -> level.getServer().getAdvancements().get(Milestones.id(m)) == null).count();
-      this.check("every milestone has its advancement (" + Milestones.ALL.size() + ")", missing == 0 && Milestones.ALL.size() == 106);
+      this.check("every milestone has its advancement (" + Milestones.ALL.size() + ")", missing == 0 && Milestones.ALL.size() == 128);
       int was = data.level;
       data.level = 7;
       java.util.function.Function<String, Boolean> at = id -> Milestones.ALL.stream().filter(m -> m.id().equals(id)).findFirst().orElseThrow().reached().test(player);
@@ -2609,6 +2615,7 @@ public final class SelfTest {
       int cleared = Floors.cleared(server);
       for (FloorPlan plan : FloorPlan.all()) {
          Floors.withdraw(player);
+         Lore.forget(player, Lore.PIECES.get(String.format("f%02d", plan.floor))); // an earlier check may have won this floor already
          FloorCheck look = new FloorCheck(plan);
          Floors.setCleared(server, plan.floor - 1);
          boolean went = Floors.start(player, plan.floor);

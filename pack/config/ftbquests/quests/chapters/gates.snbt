@@ -5,7 +5,7 @@
 	group: "609703AD1AFF8E8A"
 	icon: { count: 1, id: "minecraft:ender_eye" }
 	id: "7E477125B541E37F"
-	order_index: 6
+	order_index: 8
 	quest_links: [ ]
 	quests: [
 		{

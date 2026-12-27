@@ -298,6 +298,37 @@ public final class Lore {
       return ItemStack.EMPTY;
    }
 
+   /** The lands that leaves blow about in, from the centre outwards, by the names of today. */
+   private static final Map<Rings.Ring, String> LANDS = new java.util.EnumMap<>(Map.of(Rings.Ring.DREADMERE, "dirgemoor", Rings.Ring.STORMBELT, "feverwold", Rings.Ring.HOLLOW_REACH, "palereach",
+      Rings.Ring.ASHFIELDS, "fallows", Rings.Ring.GREENMARCH, "halemark"));
+
+   /**
+    * A raid's loose leaf: the next one of its land that this hunter has not got, else one of a land further out, else a
+    * piece that found no room where it should lie. In hand, and in the Records at once. Null if there is none left.
+    */
+   static Piece leaf(ServerPlayer player, Rings.Ring ring) {
+      PlayerData data = Sys.data(player);
+      Piece next = null;
+      for (Rings.Ring land : Rings.Ring.values()) {
+         String name = land.ordinal() < ring.ordinal() ? null : LANDS.get(land);
+         if (next == null && name != null) {
+            next = PIECES.values().stream().filter(p -> p.built() && p.at().equals("raid") && p.ring().equals(name) && !has(data, p)).findFirst().orElse(null);
+         }
+      }
+      if (next == null) {
+         var carried = LoreKeep.Kept.of(player.serverLevel()).carried;
+         next = PIECES.values().stream().filter(p -> carried.contains(p.id()) && !has(data, p)).findFirst().orElse(null);
+      }
+      if (next != null) {
+         give(player, next);
+         ItemStack paper = stack(next);
+         if (!player.getInventory().add(paper)) {
+            player.drop(paper, false);
+         }
+      }
+      return next;
+   }
+
    // ---------------------------------------------------------------- asked for by the hunter's own window
 
    /** One page held up to one hunter, until when. */

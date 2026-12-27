@@ -156,6 +156,7 @@
 			dependencies: ["6298B07A01977E2D" ]
 			icon: { count: 1, id: "minecraft:white_tulip" }
 			id: "1D0C320D5447FE11"
+			invisible: true
 			shape: "hexagon"
 			size: 1.5d
 			rewards: [
@@ -179,6 +180,21 @@
 			]
 			x: 5.0d
 			y: 0.0d
+		}
+		{
+			icon: { count: 1, id: "minecraft:writable_book" }
+			id: "3753567E7347163F"
+			shape: "diamond"
+			size: 1.25d
+			rewards: [
+				{ id: "158069E7BD1142B4", type: "command", command: "/system reward @p 60", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+				{ id: "5628227ADD8467E0", type: "item", item: { count: 1, id: "solo_leveling:skill_rune" } }
+			]
+			tasks: [
+				{ id: "6B47EFB6D62F7A77", type: "advancement", advancement: "solo_leveling:milestone/lore_floors_11", criterion: "", icon: { count: 1, id: "minecraft:writable_book" } }
+			]
+			x: 5.0d
+			y: 8.0d
 		}
 		{
 			icon: { count: 1, id: "minecraft:netherite_sword" }

@@ -186,5 +186,17 @@
 			x: 8.5d
 			y: 5.0d
 		}
+		{
+			icon: { count: 1, id: "minecraft:chiseled_stone_bricks" }
+			id: "4CC1AB7C9222419E"
+			rewards: [
+				{ id: "07543EA9045F09A0", type: "command", command: "/system reward @p 15", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
+			tasks: [
+				{ id: "51610EB69293F769", type: "advancement", advancement: "solo_leveling:milestone/lore_house_3", criterion: "", icon: { count: 1, id: "minecraft:chiseled_stone_bricks" } }
+			]
+			x: 10.25d
+			y: 5.0d
+		}
 	]
 }

@@ -36,20 +36,32 @@ public final class QuestShots {
    private static final String WORLD = "sl-questshots";
 
    /** One picture: the quest the book opens at (a key from tools/GenQuests.java) and whether its panel opens too. */
-   private record View(String name, String quest, boolean open) {
+   private record View(String name, String quest, boolean open, boolean small) {
+      View(String name, String quest, boolean open) {
+         this(name, quest, open, false);
+      }
    }
 
    private static final List<View> VIEWS = views();
 
    private static List<View> views() {
       List<View> v = new java.util.ArrayList<>(List.of(
-         // all fifteen chapters, in the book's order, each at a page near its middle
-         new View("01-the-bell", "aw_rank_d", false), new View("02-sickening-road", "cr_level85", false), new View("03-kingswake", "kw_cleared", false),
-         new View("04-infirmary", "sp_rank_a", false), new View("05-patient", "sp_quiet", false), new View("06-forever", "fw_120", false),
-         new View("07-gates", "ga_rank_b", false), new View("08-jobs", "jo_stones", false), new View("09-arms", "ar_graded", false),
-         new View("10-hunts", "en_elder", false), new View("11-smithy", "sm_anvil", false), new View("12-work", "wo_villager", false),
-         new View("13-kitchen", "co_croptopia", false), new View("14-wide-world", "ex_raids_all", false), new View("15-dragons", "dk_all", false),
-         new View("16-page-open", "aw_level10", true)));
+         // every chapter, in the book's order, each at a page near its middle
+         new View("01-the-bell", "aw_level10", false), new View("02-sickening-road", "cr_land85", false), new View("03-kingswake", "kw_warden", false),
+         new View("04-infirmary", "sp_rank_a", false), new View("05-patient", "sp_15", false), new View("06-forever", "fw_stat", false), new View("07-reading", "re_house_all", false),
+         new View("08-questions", "qu_6", false), new View("09-gates", "ga_rank_b", false), new View("10-jobs", "jo_stones", false), new View("11-arms", "ar_graded", false),
+         new View("12-hunts", "en_elder", false), new View("13-lands", "ex_land_regions_unexplored_prismachasm", false), new View("14-wide-world", "ex_raids_all", false),
+         new View("15-dragons", "dk_all", false), new View("16-smithy", "sm_anvil", false), new View("17-work", "wo_villager", false), new View("18-kitchen", "co_croptopia", false)));
+      for (View view : List.copyOf(v)) {
+         v.add(new View(view.name() + "-small", view.quest(), false, true));
+      }
+      // pages open: a story's step, one with much text, one to read, one hidden till it is done
+      for (String page : new String[] {"aw_start", "kw_warden", "sp_enter", "re_first"}) {
+         v.add(new View("page-" + page, page, true));
+         v.add(new View("page-" + page + "-small", page, true, true));
+      }
+      v.add(new View("hidden-before", "sp_20", false));
+      v.add(new View("hidden-after", "sp_quiet", false));
       if (Boolean.getBoolean("sololeveling.packshots")) {
          v.removeIf(view -> !view.name().startsWith("grade-") && !Boolean.getBoolean("sololeveling.packshots.book")); // the book was seen
          // the whole pack: graded materials' tooltips (Legendary Tooltips frames) and a placed System Refinery
@@ -76,6 +88,18 @@ public final class QuestShots {
       h ^= h >>> 32;
       h &= Long.MAX_VALUE;
       return h == 0 ? 1 : h;
+   }
+
+   /** Whether this hunter's book shows the page that hides until it is done. */
+   private static void seen(String when, boolean wanted) {
+      try {
+         Class<?> file = Class.forName("dev.ftb.mods.ftbquests.client.ClientQuestFile");
+         Object book = file.getMethod("getInstance").invoke(null), quest = book.getClass().getMethod("getQuest", long.class).invoke(book, id("sp_quiet"));
+         boolean is = (Boolean)quest.getClass().getMethod("isVisible", Class.forName("dev.ftb.mods.ftbquests.quest.TeamData")).invoke(quest, file.getField("selfTeamData").get(book));
+         LOG.info(P + "{} the hidden page {} it is done: {}", is == wanted ? "PASS" : "FAIL", when, is ? "seen" : "not seen");
+      } catch (ReflectiveOperationException | LinkageError e) {
+         LOG.error(P + "FAIL the hidden page", e);
+      }
    }
 
    private static void open(String key, boolean panel) throws ReflectiveOperationException {
@@ -144,8 +168,14 @@ public final class QuestShots {
          return;
       }
       if (this.tick == 0) {
-         mc.options.guiScale().set(3);
+         mc.getWindow().setWindowed(view.small() ? 854 : 1600, view.small() ? 480 : 900);
+         mc.options.guiScale().set(view.small() ? 2 : 3);
          mc.resizeDisplay();
+         if (view.name().equals("hidden-after")) {
+            seen("before", false);
+            this.finish(server, "sp_20");
+            this.finish(server, "sp_quiet");
+         }
          try {
             open(view.quest(), view.open());
             LOG.info(P + "view {} ({})", view.name(), mc.screen == null ? "no screen" : mc.screen.getClass().getSimpleName());
@@ -153,6 +183,9 @@ public final class QuestShots {
             LOG.error(P + "could not open the book", e);
          }
       } else if (this.tick == 40) {
+         if (view.name().equals("hidden-after")) {
+            seen("after", true);
+         }
          String name = "quest-" + view.name() + ".png";
          Screenshot.grab(mc.gameDirectory, name, mc.getMainRenderTarget(), msg -> LOG.info(P + "screenshot {}", name));
       }
@@ -161,6 +194,11 @@ public final class QuestShots {
          this.index++;
          mc.setScreen(null);
       }
+   }
+
+   private void finish(MinecraftServer server, String quest) {
+      server.execute(() -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack(),
+         "ftbquests change_progress " + server.getPlayerList().getPlayers().getFirst().getGameProfile().getName() + " complete " + String.format("%016X", id(quest))));
    }
 
    /** Graded materials put in the hotbar: S, A, C and E, from the boss-drop lists of their rank. */

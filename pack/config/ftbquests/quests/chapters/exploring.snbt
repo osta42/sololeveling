@@ -119,162 +119,6 @@
 			y: 0.875d
 		}
 		{
-			icon: { count: 1, id: "minecraft:glow_berries" }
-			id: "17C7372FFD2D92F0"
-			optional: true
-			rewards: [
-				{ id: "608592D99221F4D2", type: "command", command: "/system reward @p 10", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
-			]
-			tasks: [
-				{ id: "7A7B48F641A34E2A", type: "biome", biome: "terralith:moonlight_grove" }
-			]
-			x: 0.0d
-			y: 4.5d
-		}
-		{
-			icon: { count: 1, id: "minecraft:basalt" }
-			id: "79CBCCB9AEF3E923"
-			optional: true
-			rewards: [
-				{ id: "219B1431E1438940", type: "command", command: "/system reward @p 10", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
-			]
-			tasks: [
-				{ id: "22000A6C215B703A", type: "biome", biome: "terralith:volcanic_peaks" }
-			]
-			x: 1.75d
-			y: 4.5d
-		}
-		{
-			icon: { count: 1, id: "minecraft:yellow_terracotta" }
-			id: "2DC354AD74EF299C"
-			optional: true
-			rewards: [
-				{ id: "4B9D2162F56983EF", type: "command", command: "/system reward @p 10", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
-			]
-			tasks: [
-				{ id: "2825DBFE87683DC7", type: "biome", biome: "terralith:yellowstone" }
-			]
-			x: 3.5d
-			y: 4.5d
-		}
-		{
-			icon: { count: 1, id: "minecraft:prismarine_crystals" }
-			id: "2D83A11F451EC618"
-			optional: true
-			rewards: [
-				{ id: "6313D351A1587925", type: "command", command: "/system reward @p 10", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
-			]
-			tasks: [
-				{ id: "2D884BA2344BD424", type: "biome", biome: "terralith:mirage_isles" }
-			]
-			x: 5.25d
-			y: 4.5d
-		}
-		{
-			icon: { count: 1, id: "minecraft:cherry_sapling" }
-			id: "111937FA551D431B"
-			optional: true
-			rewards: [
-				{ id: "101D8C629CB4D5F7", type: "command", command: "/system reward @p 10", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
-			]
-			tasks: [
-				{ id: "399CA54978A7AA56", type: "biome", biome: "terralith:sakura_valley" }
-			]
-			x: 7.0d
-			y: 4.5d
-		}
-		{
-			icon: { count: 1, id: "minecraft:amethyst_cluster" }
-			id: "4D044949B5963E8B"
-			optional: true
-			rewards: [
-				{ id: "076D04E85AD1C33D", type: "command", command: "/system reward @p 10", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
-			]
-			tasks: [
-				{ id: "2F29D312FA51FE22", type: "biome", biome: "terralith:amethyst_canyon" }
-			]
-			x: 8.75d
-			y: 4.5d
-		}
-		{
-			icon: { count: 1, id: "regions_unexplored:redwood_sapling" }
-			id: "36A6676E1171198F"
-			optional: true
-			rewards: [
-				{ id: "71724B274D4C7DB3", type: "command", command: "/system reward @p 10", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
-			]
-			tasks: [
-				{ id: "799A6A9C0C8E1A0D", type: "biome", biome: "regions_unexplored:redwoods" }
-			]
-			x: 0.0d
-			y: 6.25d
-		}
-		{
-			icon: { count: 1, id: "regions_unexplored:prismoss" }
-			id: "31CBC553130E8E7D"
-			optional: true
-			rewards: [
-				{ id: "08C1F7F2E5805586", type: "command", command: "/system reward @p 10", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
-			]
-			tasks: [
-				{ id: "7775BE6026983979", type: "biome", biome: "regions_unexplored:prismachasm" }
-			]
-			x: 1.75d
-			y: 6.25d
-		}
-		{
-			icon: { count: 1, id: "regions_unexplored:blue_bioshroom" }
-			id: "0B57D45BF6373A2C"
-			optional: true
-			rewards: [
-				{ id: "7FABCDE31F48BBA2", type: "command", command: "/system reward @p 10", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
-			]
-			tasks: [
-				{ id: "6D09FF8EC1A58B6A", type: "biome", biome: "regions_unexplored:bioshroom_caves" }
-			]
-			x: 3.5d
-			y: 6.25d
-		}
-		{
-			icon: { count: 1, id: "regions_unexplored:lavender_wisteria_sapling" }
-			id: "559A7090082C2CE3"
-			optional: true
-			rewards: [
-				{ id: "61353964EE40F7CA", type: "command", command: "/system reward @p 10", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
-			]
-			tasks: [
-				{ id: "58C459A2118D3524", type: "biome", biome: "regions_unexplored:wisteria_grove" }
-			]
-			x: 5.25d
-			y: 6.25d
-		}
-		{
-			icon: { count: 1, id: "regions_unexplored:glistering_bloom" }
-			id: "021E5C354CBF8EEE"
-			optional: true
-			rewards: [
-				{ id: "14044EF06893C335", type: "command", command: "/system reward @p 10", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
-			]
-			tasks: [
-				{ id: "30F411D0C498B149", type: "biome", biome: "regions_unexplored:glistering_meadow" }
-			]
-			x: 7.0d
-			y: 6.25d
-		}
-		{
-			icon: { count: 1, id: "regions_unexplored:alpha_grass_block" }
-			id: "6857CE9164342F14"
-			optional: true
-			rewards: [
-				{ id: "6BAB6472D24DB9C5", type: "command", command: "/system reward @p 10", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
-			]
-			tasks: [
-				{ id: "77507906963B580F", type: "biome", biome: "regions_unexplored:alpha_grove" }
-			]
-			x: 8.75d
-			y: 6.25d
-		}
-		{
 			icon: { count: 1, id: "minecraft:netherrack" }
 			id: "12D61745265F8867"
 			rewards: [
@@ -284,7 +128,7 @@
 				{ id: "5210AF6154573803", type: "dimension", dimension: "minecraft:the_nether" }
 			]
 			x: 0.0d
-			y: 9.0d
+			y: 4.5d
 		}
 		{
 			icon: { count: 1, id: "minecraft:nether_bricks" }
@@ -296,7 +140,7 @@
 				{ id: "4447A3D714807F37", type: "advancement", advancement: "minecraft:nether/find_fortress", criterion: "", icon: { count: 1, id: "minecraft:nether_bricks" } }
 			]
 			x: 1.75d
-			y: 9.0d
+			y: 4.5d
 		}
 		{
 			icon: { count: 1, id: "minecraft:gilded_blackstone" }
@@ -308,7 +152,7 @@
 				{ id: "144182C232947EEE", type: "advancement", advancement: "minecraft:nether/find_bastion", criterion: "", icon: { count: 1, id: "minecraft:gilded_blackstone" } }
 			]
 			x: 3.5d
-			y: 9.0d
+			y: 4.5d
 		}
 		{
 			icon: { count: 1, id: "minecraft:end_stone" }
@@ -320,7 +164,7 @@
 				{ id: "2AF171D08474B5EE", type: "dimension", dimension: "minecraft:the_end" }
 			]
 			x: 5.25d
-			y: 9.0d
+			y: 4.5d
 		}
 		{
 			icon: { count: 1, id: "minecraft:purpur_block" }
@@ -332,7 +176,7 @@
 				{ id: "51F2A7AF6B88691A", type: "advancement", advancement: "minecraft:end/find_end_city", criterion: "", icon: { count: 1, id: "minecraft:purpur_block" } }
 			]
 			x: 7.0d
-			y: 9.0d
+			y: 4.5d
 		}
 		{
 			icon: { count: 1, id: "minecraft:elytra" }
@@ -345,7 +189,7 @@
 				{ id: "5F93B81F36697B16", type: "advancement", advancement: "minecraft:end/elytra", criterion: "", icon: { count: 1, id: "minecraft:elytra" } }
 			]
 			x: 8.75d
-			y: 9.0d
+			y: 4.5d
 		}
 	]
 }

@@ -1,6 +1,6 @@
 # The quest book, second edition
 
-Made by `tools/GenQuests.java`. What is true behind it: `LORE.md`. What is found: `PIECES.md`. **State: designed 27 December 2026, nothing built. Spoilers: not for the owner, who wants to play it fresh.**
+Made by `tools/GenQuests.java`. What is true behind it: `LORE.md`. What is found: `PIECES.md`. **State, 27 December 2026: 18 chapters with 233 pages built; `valley`, `vigil`, `lords`, `secrets`, `fw_beacons`, the new pages of `gates` and four of `reading` wait for what they ask for (`BUILT.md`). Spoilers: not for the owner, who wants to play it fresh.**
 
 ## 1. What stays
 - **Nothing is mandatory.** Nothing in the pack asks for a page.
@@ -37,6 +37,8 @@ Made by `tools/GenQuests.java`. What is true behind it: `LORE.md`. What is found
 | 17 to 21 | `exploring`, `dragonkind`, `smithing`, `work`, `cooking` | as today | Side Books | `exploring` 12 fewer |
 
 The builder counts again: the generator prints the sums, and **this table is corrected to what it prints**, not the other way round.
+
+**Printed on 27 December 2026: 18 chapters, 233 pages.** awakening 9, crown 11, kingswake 14, spire 16, patient 14, forever 11, reading 7, questions 13, gates 12, jobs 11, arms 8, endgame 21, lands 12, exploring 15, dragonkind 31, smithing 10, work 10, cooking 8. The 209 keys of the first edition are all there (`tools/questbook-first-edition.txt`).
 
 ## 3. How it looks
 - **At most 18 pages in a chapter that is new or touched, and no two nearer than 1.75.** Today's tidy grids (dragons, hunts) stay.
@@ -135,7 +137,7 @@ Layout stays: floors one under the other, dares to the side. Each floor keeps it
 
 - `sp_enter` gets a white line at the end: "Something to read lies in your chest the first time you clear a floor."
 - New in `spire`: **`sp_pages1` Ten Pages**, diamond, "Read the pieces of floors 1 to 10", task `lore_floors_10`, 40%, at (5, 11). Grey: *I did say it was a long night.*
-- New in `patient`: **`sp_pages2` Bedside Reading**, diamond, "Read the pieces of floors 11 to 20", task `lore_floors_20`, 60% and one Skill Rune, at (5, 8). Grey: *The last one is addressed to you.*
+- New in `patient`: **`sp_pages2` Bedside Reading**, diamond, "Read the pieces of floors 11 to 20", task `lore_floors_11` (the second ten; `lore_floors_20` is all twenty), 60% and one Skill Rune, at (5, 8). Grey: *The last one is addressed to you.*
 - `sp_quiet`, white: "The story of the bell is over. Another waits in the ash, and a third in your Records, if you like that kind of thing. The valley will be in flower the next time you walk through it."
 
 ## VI. The Forever World (`forever`, 11 and 1 new)
@@ -359,7 +361,7 @@ Shown in Records under "The Season", each only once this hunter has cleared that
 
 ## 7. Milestones the book needs
 New ones in `Milestones.java` with their advancement files, hidden as today:
-- **Lore:** `lore_1`, `lore_2`, `lore_50`, `lore_all`, `lore_leaves`, `lore_fires`, `lore_ash_15`, `lore_ash`, `lore_house_3`, `lore_house_13`, `lore_house`, `lore_floors_10`, `lore_floors_20`, `lore_q1` to `lore_q11`.
+- **Lore:** `lore_1`, `lore_2`, `lore_50`, `lore_all`, `lore_leaves`, `lore_fires`, `lore_ash_15`, `lore_ash`, `lore_house_3`, `lore_house_13`, `lore_house`, `lore_floors_10`, `lore_floors_11`, `lore_floors_20`, `lore_q1` to `lore_q11`.
 - **Valley:** `vale_first`, `vale_all`, `vale_<name>` for the sixteen, `vale_captain_<name>` (4), `vale_pair_<road>` (4), `vale_road`, `vale_roads`, `vale_train`, `vale_hunt`; `lore_town`.
 - **Ash:** `place_<name>` for the 14 places above that name one, `places_1`, `places_10`, `places_all`, `beacon_1`, `beacons_after`, `terraces_and_bed`.
 - **Lords:** `lord_any`, `lord_<name>` (7), `lord_alone`, `king_named`.

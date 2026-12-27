@@ -58,6 +58,7 @@ final class SelfTestLore {
          this.source();
          this.marks();
          this.floors();
+         this.leaves();
          this.two();
          this.letters();
       } finally {
@@ -155,6 +156,37 @@ final class SelfTestLore {
       this.check.accept("somebody else's last page stays shut", this.got(b, Net.LorePage.class) == 0 && !Lore.has(Sys.data(b), Lore.PIECES.get("f20")));
       a.getInventory().clearContent();
       b.getInventory().clearContent();
+   }
+
+   /** Three raids of one land give its three leaves, a fourth none of them again; each hunter has their own. */
+   private void leaves() {
+      if (Lore.count('l') == 0) {
+         return;
+      }
+      FakePlayer a = SelfTest.hunter(this.level, "LoreGil", this.player, this.all), b = SelfTest.hunter(this.level, "LoreHana", this.player, this.all);
+      List<Lore.Piece> got = new ArrayList<>();
+      for (int i = 0; i < 4; i++) {
+         got.add(Lore.leaf(a, Rings.Ring.STORMBELT));
+      }
+      this.check.accept("three raids in one land give its three leaves, a fourth one from further out", got.stream().distinct().count() == 4
+         && got.subList(0, 3).stream().allMatch(p -> p.ring().equals("feverwold")) && got.get(3).ring().equals("palereach"));
+      this.check.accept("the leaf is in the bag and in the Records, not yet read", got.stream().allMatch(p -> Lore.has(Sys.data(a), p) && !Lore.read(Sys.data(a), p))
+         && a.getInventory().items.stream().filter(s -> got.contains(Lore.of(s))).count() == 4);
+      this.check.accept("somebody else in the party starts at the first", Lore.reads(Sys.data(b), 'l') == 0 && Lore.leaf(b, Rings.Ring.STORMBELT) == got.getFirst());
+      int more = 0;
+      while (Lore.leaf(a, Rings.Ring.SPIRE_GROUNDS) != null) {
+         more++;
+      }
+      this.check.accept("fifteen in all, and then no more", more == 11 && Lore.have(Sys.data(a), 'l') == 15);
+      Raids.offer(b, new Raids.Info("minecraft:leaf_test", 0, 1, 0, false));
+      Raids.enter(b);
+      int had = Lore.have(Sys.data(b), 'l');
+      Raids.finish(b, true);
+      int now = Lore.have(Sys.data(b), 'l');
+      Raids.offer(b, new Raids.Info("minecraft:leaf_test", 0, 1, 0, false));
+      Raids.enter(b);
+      Raids.finish(b, false);
+      this.check.accept("a raid that is cleared pays one, a raid that is left pays none", now == had + 1 && Lore.have(Sys.data(b), 'l') == now);
    }
 
    private void two() {

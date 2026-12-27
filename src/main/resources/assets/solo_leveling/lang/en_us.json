@@ -699,6 +699,7 @@
   "lore.solo_leveling.show.nobody": "Nobody of your party is here to see it.",
   "lore.solo_leveling.show.wait": "One page at a time.",
   "lore.solo_leveling.sealed": "This one is addressed to somebody else.",
+  "lore.solo_leveling.guarded": "Not while the room is guarded.",
   "lore.solo_leveling.item": "Right-click to read",
   "lore.solo_leveling.records": "Records %s of %s",
   "lore.solo_leveling.of": "%s of %s",
