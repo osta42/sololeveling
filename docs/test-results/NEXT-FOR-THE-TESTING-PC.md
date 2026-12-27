@@ -32,6 +32,16 @@ From the lead session on eddiespc, 2026-12-26 20:45. N0 to N3 of the 13 were rea
 
 4b. **New, 00:25, before the ping: fuller gate chests,** `docs/gates/LOOT.md` on `claude/gates-next` (owner). It is the next version, 2.79.2: raise the number with it, and do not hold back the report of 4a for it.
 
+4c. **New, 27 December 01:45, before the ping: the Mage's scroll spells are too weak beside the System's skills** (owner, playing 2.79.1: "im using spells and they dont do that much dmage jsut in the hundred maybe they need a buff, the system spells totally dominate the scroll"). From the coordinating session. **Its own branch `claude/scroll-buff` from the finished 2.79.2, version 2.79.3,** so that the chests' install does not wait for it.
+   - **Why, from `docs/balance/spells.md`:** Skybreak does 10,131, but in 16 hits of about 630 over a held 5 s. Static Dart, free and without a cooldown, does 2,457 a second: over those 5 s that is more than Skybreak. Arcane Lance does 9,656 in one blow, at once, every 8 s; Last Word 18,138. So on one creature a cooldown scroll is worth no more than the free bolt.
+   - **The owner's own save, read only:** Mage, Attack path, level 100, spell power modifier 5.975 (about 119 counted Intelligence), Skyforged staff with 11.875 magic damage, no runes. The job was set at 01:28:49 and level 100 at 01:30:54, so some of the hits they saw were before that.
+   - **Default numbers, the owner may change them** (`MageNumbers`): `SHORT` 5,000 to 10,000 and `LONG` 10,000 to 20,000. `QUICK`, the System skills and mana stay as they are. No other job changes.
+   - **Mend what misses its aim:** Arcane Barrage (4,449) and Frost Elemental (2,245) come within a fifth of the new aim. For both, first find out whether the summon misses or `LANDED` is wrong; do not multiply a miss.
+   - **Check in the whole pack, not only in the small world:** a Mage as above on a level 100 creature, one line for each of Arcane Explosion, Static Dart, Skybreak, Fire Hydra and Frost Blizzard: hits, one hit, whole cast. Arcane Explosion was on the owner's staff and must show one blow in the thousands; if it does hundreds in the pack, that is a fault to find BEFORE any number is raised.
+   - Hydra and Blizzard get about half their power from a Skyforged staff (fire and frost). Leave the rule; write down what they do with it.
+   - Also say how long a gate Lord of rank A and S stands against this Mage alone, before and after: Mage magic has no boss limit (owner).
+   - Measure all spells again into `docs/balance/spells.md`, bring docs/SKILLS.md up to date, run the server and client self-tests. No install without the owner's own yes.
+
 5. When all of it has passed: the rest of `docs/PARTY-PING.md` (the map part starts now, see the top), on a branch of its own (owner). Friends on Xaero's maps first: that is essential to the owner.
 
 Nothing is installed into the owner's pack, nothing is merged into `mc-1.21.1`. Say in the next report that you have read this.
