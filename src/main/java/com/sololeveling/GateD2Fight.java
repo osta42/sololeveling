@@ -42,7 +42,7 @@ final class GateD2Fight {
       for (int t = 0; t < 3; t++) {
          for (int i = 0; i < 2; i++) {
             double[] at = GateD2Falls.POSTS[stage.arrangement][t][i];
-            this.ids[t][i] = stage.prop("bollard", at[0], GateD2Falls.TIER[t], at[1], at[0] > 0 ? 90 : -90, HOLDS).getId();
+            this.ids[t][i] = stage.prop("bollard", at[0], GateD2Falls.TIER[t], at[1], 0, HOLDS).getId();
          }
       }
    }

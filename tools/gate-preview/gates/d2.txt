@@ -1,0 +1,37 @@
+act fetter SLEEP 10
+act fetter REST 10 20
+act fetter LEAP 6 12 18 24 34
+act fetter SNAP 8 12 15 22
+act fetter SHUT 10 20
+act fetter UPSET 4 20 40
+act gatehand SLEEP 10
+act gatehand REST 10
+act gatehand SHOVE 12 16 22 34
+act gatehand HOOK 8 13 17 28
+act gatehand SITS 6 20 40
+act marl SLEEP 10 40
+act marl WAKE 14 24 36 46
+act marl REST 10
+act marl CRANK 14 20 23 34
+act marl ANCHOR 12 20 28 36 46
+act marl SLUICE 14 26 40 60
+act marl HAUL 12 22 34
+act marl WHIRL 14 26 40 52
+act marl BOUND 14 30 50 80 flag=0
+act marl CLIMBS 8 24 41 50
+act marl BREAKS 10 28 36 46
+act marl DAZED 6 20 34
+act marl 4 12 24 40
+prop bollard 0 1 2 3 at 40
+prop ring 24032 at 2 14 23
+prop drop 26 at 14 22 28
+prop boat 0 1 at 20
+prop bird 0 at 2 30 60
+prop marl 0 at 10 40
+view flood1 -4 8 6 10 12 mood=2
+view flood2 0 14 -14 0 14 mood=3
+view last 0 12.5 -14 180 -34 mood=3
+view ending 0 13.5 -12 180 -14 mood=6
+view river 4 13 -13 8 14 mood=6
+view whole 18 30 34 160 22 mood=6
+view gates 0 5 14 0 0 mood=6

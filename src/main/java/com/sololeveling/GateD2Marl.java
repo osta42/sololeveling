@@ -183,6 +183,27 @@ public final class GateD2Marl extends GateLord {
       }
    }
 
+   /** From the winch down to the bed. */
+   private void jumps() {
+      if (this.gate() == null || this.age < LEAPS || this.age > DOWN || this.tier() == 0 && this.age == LEAPS) {
+         return;
+      }
+      double f = (this.age - LEAPS) / (double)(DOWN - LEAPS);
+      Vec3 on = this.stage.world(GateD2.STANDS[0], GateD2.STANDS[1], GateD2.STANDS[2]), to = this.stage.world(GateD2.COMES[0], GateD2.COMES[1], GateD2.COMES[2]);
+      this.setDeltaMovement(Vec3.ZERO);
+      this.fallDistance = 0.0F;
+      this.setPos(Mth.lerp(f, on.x, to.x), Mth.lerp(f, on.y, to.y) + 14.0 * f * (1.0 - f), Mth.lerp(f, on.z, to.z));
+      if (this.age == DOWN) {
+         this.gate().move(this, GateD2.COMES[0], GateD2.COMES[1], GateD2.COMES[2]);
+      }
+   }
+
+   /** Its chain reaches far beyond its body. */
+   @Override
+   public net.minecraft.world.phys.AABB getBoundingBoxForCulling() {
+      return super.getBoundingBoxForCulling().inflate(LONG, 14.0, LONG);
+   }
+
    /** It comes down hard, and hurts nobody by it. */
    private void shock(ServerLevel level, double wide) {
       this.sound(SoundEvents.MACE_SMASH_GROUND_HEAVY, 2.0F, 0.6F);

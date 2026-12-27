@@ -495,6 +495,14 @@ final class GateD2Place {
       }
    }
 
+   /** The winch is carved; one does not walk through it. */
+   private void winch() {
+      for (int x = -1; x <= 1; x++) {
+         this.c.set(x, 6, 4, Blocks.BARRIER);
+         this.c.set(x, 7, 4, Blocks.BARRIER);
+      }
+   }
+
    /** Under each bollard a plinth; in it something to stand against. */
    private void bollards() {
       for (int tier = 0; tier < 3; tier++) {
