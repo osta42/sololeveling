@@ -61,7 +61,9 @@ final class GateB4Art extends FloorArt {
          }
          return;
       }
-      p.hide("stool");
+      if (!marshal) {
+         p.hide("stool");
+      }
       switch (act) {
          case FloorMob.REEL, GateB4Folk.Folk.OPEN -> {
             bow = -16 + 4 * sin(age * 0.5F);
@@ -257,6 +259,9 @@ final class GateB4Art extends FloorArt {
             knife = -20 * back + 44 * on;
             bow += -10 * back + 30 * on;
             turn = -14 * back + 8 * on;
+            // the lid goes down and aside, so that his face is seen
+            armL += 26 * back;
+            armLz = 34 * back;
          }
          case GateB4Seneschal.SLICE -> {
             float a = hold(t, 0, 14, 19, 22), b = hold(t, 19, 24, 34, 41), c = mob.form() > 1 ? hold(t, 38, 44, 50, 66) : 0;
@@ -294,8 +299,10 @@ final class GateB4Art extends FloorArt {
          case GateB4Seneschal.TOAST -> {
             float k = hold(t, 0, 12, 40, 54);
             armR += -110 * k;
-            foreR += -20 * k;
-            knife = -20 * k + 22 * k * Math.max(0, sin(t * 0.628F));
+            foreR += 26 * k;
+            // straight up, and it rings on the lid
+            knife = 80 * k + 24 * k * Math.max(0, sin(t * 0.628F));
+            armLz = 26 * k;
             armL += -30 * k;
             foreL += -16 * k;
             bow += -12 * k;

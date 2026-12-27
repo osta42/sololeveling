@@ -143,6 +143,7 @@ final class GateB4Place {
             }
          }
       }
+      c.clear(-4, 0, 40, 4, 2, 56);
       // the rose court: rings of old paving round a rose
       for (int x = -COURT; x <= COURT; x++) {
          for (int z = -COURT; z <= COURT; z++) {

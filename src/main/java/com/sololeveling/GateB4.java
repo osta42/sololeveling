@@ -204,7 +204,7 @@ public final class GateB4 extends GatePlan {
       // who will not wake: every seat that no one gets up from
       int seated = hold ? 0 : stage.count(hunt ? 2 : 4);
       for (int i = 0; i < 9 && seated + i < GateB4Place.SEATS; i++) {
-         double[] at = GateB4Place.seat(GateB4Place.SEATS - 1 - i * 2 % (GateB4Place.SEATS - seated));
+         double[] at = GateB4Place.seat(GateB4Place.SEATS - 1 - i);
          f.sitters.add(stage.prop("sitter", at[0], 0, at[1], (float)at[2], 0));
       }
       if (hold) {
@@ -232,7 +232,7 @@ public final class GateB4 extends GatePlan {
       for (int i = 0; i < elites; i++) {
          stage.add(2, marshal.get(), (i % 2 == 0 ? 0 : 2.4) * side, 0, -21.5 + 4 * i, 0);
       }
-      this.put(stage, f, 2, pricket.get(), stage.count(hunt ? 1 : 2), 0, -13, 7, m);
+      this.put(stage, f, 2, pricket.get(), Math.max(1, stage.count(hunt ? 1 : 2) - (elites - 1)), 0, -13, 7, m);
       this.put(stage, f, 2, rambler.get(), stage.count(1), 0, -13, 7, m);
       this.kitchen(stage, f, !hunt);
    }

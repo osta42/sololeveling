@@ -41,12 +41,21 @@ final class GateB4Shapes extends GateB4Bodies {
    }
 
    private void rose(String bone, String on, double[] p, double r, int seed) {
+      this.rose(bone, on, p, v(0, 1, 0), r, seed);
+   }
+
+   /** An open rose that looks along d. */
+   private void rose(String bone, String on, double[] p, double[] d, double r, int seed) {
+      double l = Math.sqrt(d[0] * d[0] + d[1] * d[1] + d[2] * d[2]), dx = d[0] / l, dy = d[1] / l, dz = d[2] / l;
+      // two ways across it: e, and f = d x e
+      double h = Math.sqrt(dx * dx + dz * dz), ex = h < .01 ? 1 : -dz / h, ez = h < .01 ? 0 : dx / h, fx = dy * ez, fy = dz * ex - dx * ez, fz = -dy * ex;
       this.bone(bone, on, p);
       for (int i = 0; i < 5; i++) {
          double a = Math.PI * 2 * i / 5 + seed, c = Math.cos(a), s = Math.sin(a);
-         this.bar(p, v(p[0] + c * r, p[1] + r * .45, p[2] + s * r), v(-s, 0, c), r * 1.05, r * .16, (i + seed) % 3 == 0 ? PETALR : PETALM);
+         this.bar(p, v(p[0] + (c * ex + s * fx + .45 * dx) * r, p[1] + (s * fy + .45 * dy) * r, p[2] + (c * ez + s * fz + .45 * dz) * r), v(c * fx - s * ex, c * fy, c * fz - s * ez), r * 1.05, r * .16, (i + seed) % 3 == 0 ? PETALR : PETALM);
       }
-      this.box(p[0] - r * .2, p[1] + r * .1, p[2] - r * .2, p[0] + r * .2, p[1] + r * .5, p[2] + r * .2, GILTC);
+      double x = p[0] + dx * r * .3, y = p[1] + dy * r * .3, z = p[2] + dz * r * .3;
+      this.box(x - r * .2, y - r * .2, z - r * .2, x + r * .2, y + r * .2, z + r * .2, GILTC);
    }
 
    /** One of the ten great briars, where it grows (its shape's middle is the place's). Bones r0 to r7 are its roses. */
@@ -75,8 +84,9 @@ final class GateB4Shapes extends GateB4Bodies {
       }
       for (int i = 0; i < 8; i++) {
          int at = 2 + (int)((q.length - 3) * (i + .5) / 8);
-         double k = GateB4Place.thick(path, at, q.length), g = hash(i, which, 77) * 6.28;
-         this.rose("r" + i, "root", v(q[at][0] + Math.cos(g) * k * .45, q[at][1] + k * .62, q[at][2] + Math.sin(g) * k * .45), .7 + k * .28, i);
+         // they look out to the side and a little down, five to the south, whence one comes, and three to the north
+         double k = GateB4Place.thick(path, at, q.length), dx = 1.2 * hash(i, which, 77) - .6, dz = i % 3 == 1 ? -1 : 1, far = k * .66 / Math.sqrt(1 + dx * dx);
+         this.rose("r" + i, "root", v(q[at][0] + dx * far, q[at][1] - k * .06, q[at][2] + dz * far), v(dx, -.22, dz), .8 + k * .42, i);
       }
    }
 
