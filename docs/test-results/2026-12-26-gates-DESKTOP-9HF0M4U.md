@@ -38,8 +38,8 @@ Small things seen:
 
 Pictures: `s1.jpg`, `c1.jpg`, `a1.jpg`, and six larger ones in `s1-c1-large.jpg`, in the folder of the same name.
 
-## G4. The whole pack: NOT PASSED so far (two runs; a third is running)
-`tools/gate-pack.sh`, alone on this PC, with copies of two older worlds of its own pack.
+## G4. The whole pack: a new gate WON in run 3, 16 bosses stood in run 2; why run 2 had no new gate is still open
+`tools/gate-pack.sh` of c4a82e8f, alone on this PC, with copies of three older worlds of its own pack.
 
 **`gate-pack.sh` can say PASSED when it is not.** Its last line looks for `RESULT .*WON`, and "NOT WON" matches that too. Run 2 ended with "PASSED: gates in the whole pack" although its only RESULT line is NOT WON.
 
@@ -47,9 +47,10 @@ Pictures: `s1.jpg`, `c1.jpg`, `a1.jpg`, and six larger ones in `s1-c1-large.jpg`
 |---|---|---|---|---|---|
 | 1, 18:51 | New World (4) | not entered | at 8696 6856: never opened | none stood | closed by itself, code 0; FAIL |
 | 2, 19:03 | New World (3) | **entered**, 0 creatures | at 9544 6840: **never opened** | **16 of 16 stood** | closed by itself, code 0; "PASSED" is wrong |
+| 3, 19:17 | New World (1) | **entered**, 0 creatures | at 6984 6904, rank A: **WON** | 12 of 16 finished | quit by hand from the pause menu; no crash |
 
 - **Run 1 was the wrong world, not a gate fault:** its hunter was saved dead (health 0, "You Died!"). `SealedGates.open` answers true for a dead hunter, `enter` then finds nobody alive and ends the gate without a word. The test could revive the hunter first, or say so.
-- **The new gate (run 2, living hunter):** the log has `the dice put a gate at 9544 6840`, then 120 seconds later `new-stones did not open`, then `opened false` and `NOT WON after 1 ticks`. No error between, and no "A SEALED GATE" message, which comes within 40 blocks of any open gate; the hunter hung about 18 blocks away. So no gate opened there. Not known yet: whether it was skipped (`build` gives up when all seven spots it tries are water) or never recorded. The third run keeps the world's gate list. So the fight, chest and way out of a new gate are **not tested here**; on eddiespc they were won.
+- **The new gate (run 2, living hunter):** the log has `the dice put a gate at 9544 6840`, then 120 seconds later `new-stones did not open`, then `opened false` and `NOT WON after 1 ticks`. No error between, and no "A SEALED GATE" message, which comes within 40 blocks of any open gate; the hunter hung about 18 blocks away. So no gate opened there. Not known yet: whether it was skipped (`build` gives up when all seven spots it tries are water) or never recorded. Run 3 below opened its new gate, so it seems to be this spot.
 - **Creatures in the old gate:** none in `gate-old-in.png` either, about 8 seconds after entering: an empty ice corridor. Whether they come further in was not seen.
 - `gate-old-stones-in.png` is nearly black: the camera seems to stand inside the ground, so the old stones were not seen.
 
@@ -68,4 +69,17 @@ Seen in the pictures (`g4-paladin-regalhart.jpg`):
 - **`the_regalhart`:** the hunter sits on something ("Press Left Shift to Dismount", MOUNT 563, later 1,224), so this hunter may not have been able to walk.
 - `entity.legendary_monsters.soul_pillar` shows as a raw name (that mod has no name for it).
 
-Both worlds were compared before and after: unchanged.
+All three worlds were compared before and after: unchanged.
+
+### Run 3: the new gate, WON
+World 36 "The Long Fall", rank A, HOLD, DOUBLE_ELITES. Stones after 166 ticks, entered, five waves, then Ostrand, the Architect.
+
+- **WON after 4,668 ticks**, Lord down in 52.25 s, chest opened (scroll, netherite, tyrian steel, runes and more), "Leave the gate together?" shown.
+- **Lowest 92 fps**; 103 to 119 at the picture moments of the fight.
+- 65 blows taken, the heaviest 128.0; this hunter has 20 health and cannot fall in the test.
+- `t3940 no blow counts on ga4_ostrand at -7 0 3, left for now`: once, while he changed to his third form; he took blows again from t3999.
+- Old gate (FORGE_DEEP, rank E): 0 creatures again, and an empty corridor in the picture. Its stones are seen well this time; `gate-new-stones-in.png` is the nearly black one.
+- **The end is not a crash:** at 19:30:20 the pause menu opened (it is in `guest-coralssus-360`), and at 19:30:27 the world was left and the game closed. The test does not do that, so somebody or something at this PC did. `coralssus` has no result here, and `kobolediator`, `the_regalhart` and `solscarab_maximus` did not get their turn; all four finished in run 2. The script said PASSED all the same: it does not check that all bosses were done.
+- `posessed_paladin`: fell, but was still lying there when the test stopped waiting. Broke no blocks here. `ancient_remnant` broke 18 slabs and walls.
+
+Pictures: `g4-run3-fight.jpg`, `g4-run3-end.jpg`. The run's world, log and all 76 pictures are kept on this PC in `run/logs-testpc/`.
