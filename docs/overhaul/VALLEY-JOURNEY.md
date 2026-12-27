@@ -2,7 +2,7 @@
 
 **Spoilers: this page gives story away.** The owner wants to play it fresh. In chat, `HANDOFF.md` and `CHECKLIST.md` say only what is planned, built and tested.
 
-**State, 27 December 2026: V2 is built (section 9.2), V1 on `claude/valley-journey-build`; the rest is a plan.**
+**State, 27 December 2026: V2 and the Westgate of V3 are built (sections 9.2 and 9.3), V1 on `claude/valley-journey-build`; the rest is a plan.**
  The testing PC builds the fights (V1); the places may be built on either computer (owner, that night: "Yes, code here too"). Nothing goes into the owner's pack without their own yes.
 
 **The storyline leads** (owner, 27 December). The story session leads all sessions; place names here stay as they are unless it is told. Names, history and every written text come from `docs/story/` on `claude/story-lore-82d3de`; where this plan and the story disagree, the story is right. Two rules of it matter most here: no text tells the king's name, and a ruin speaks through things, not through signs that explain. Checked against `LORE.md` and the valley's pieces in `PIECES.md` as pushed that night.
@@ -343,6 +343,9 @@ What is left, in this order, each step pushed by itself:
 **Changed in the common frame, which other places use too**
 - `LordGround`: a Lord's weapon counted only after his attack had been set, so a stand-in with a sword struck for 300 instead of 150.
 - `Affixes`: the Lord of a place can no longer roll Regenerating. As an ordinary creature he could: 180 health a second, more than one hunter does.
+- `Combat`: the Lord of a place stands as firm as a gate's Lord, whatever creature it is. Else he staggered after 400 of posture, at 12,000 health.
+- `SelfTest`: the raid test clears the small magma cubes and slimes that the camp test before it can leave on the same spot. It failed once in six runs that way (six checks at once); the culprits were not seen, the cause is a conclusion. The check now names whom it counts.
+- `block-check.sh`: starts from empty classes. A place left over from another version was built into the "before" as well and so compared with itself.
 - New hooks: `WasteSite.risen`, `Explored.captain`.
 - `ValleyPaths`: a trail from the King's Road to the front of the gate.
 
@@ -352,7 +355,15 @@ What is left, in this order, each step pushed by itself:
 - "Each hunter with their own roll" is true only with Lootr.
 - `vale_*` milestones do not exist. `Explored` notes the place as seen and `gate-sergeant` as beaten; nothing else is called.
 
-@@CHECKED@@
+**Checked on 27 December, on the code merged with `claude/valley-v2` 26f04914:**
+- Blocks, against 26f04914: locked columns 0 of 3,057,861 different, castle 0, 4,159 valley columns changed. Two seeds alike.
+- `check-all.sh places land roads westgate`: nothing afloat or out of reach, no slope steeper, roads whole. `westgate` is new (`GateWalk`): straight through the arch both ways, both winches from both sides with the portcullis down, the cellars by each way down alone, out again from every spot one can get to. Nine ledges outside the battlements one leaves only by a fall.
+- `runAshServer -Pwestgate`, again with `-Pkeep` for a restart (`WestgateCheck`): waking, edge, one and two hunters, the fall, one winch, both winches, rising by itself, win, spoils, return, a hunter alone shut out every time, everybody leaving, death, restart, guards. With the game's own creatures as stand-ins.
+- Self-tests: server 1,068/0 without the gates, client 424/0. The frame's own check and a whole duel with the ash's newest Lord passed.
+- Pictures in the game by day and night (`hollowcrown/tools/gate-views.txt`, `gate-below-views.txt` for those without the game).
+- The nearest road fight of V1 (King's Road, 715) stays at least 61 blocks from the middle.
+
+**Not checked:** the pack's own Haunted Knight, guards and Door Knights here; how hard the fight feels with real skills; Lootr's own rolls; shader packs; frame rate; a person playing.
 
 **Left for later:** street lamps, little ruins and rocks, the stone train, the other places.
 
