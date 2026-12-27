@@ -96,8 +96,10 @@ neoForge {
             jvmArgument '-Xmx6G'
         }
         // the same in the whole pack:   bash hollowcrown/tools/test-game.sh :hollowcrown:runPackValeClient "-PpackDir=..."
+        // -Psaved=<folder in the pack's saves>: in a copy of a saved world instead of a new one
         packValeClient {
             client()
+            if (project.hasProperty('saved')) systemProperty 'hollowcrown.shots.saved', project.findProperty('saved').toString()
             gameDirectory = project.file(project.findProperty('packDir') ?: 'run/pack')
             systemProperty 'hollowcrown.shots', 'true'
             systemProperty 'hollowcrown.shots.wait', '9999999'
