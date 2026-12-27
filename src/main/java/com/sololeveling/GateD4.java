@@ -252,6 +252,7 @@ public final class GateD4 extends GatePlan {
       if (stage.won) {
          return;
       }
+      this.rouse(stage);
       if (stage.age % 90 == 40) {
          stage.sound(SoundEvents.AMETHYST_BLOCK_RESONATE, stage.level.random.nextInt(40) - 20, 3, stage.level.random.nextInt(40) - 30, 1.2F, 0.5F);
       }
@@ -264,6 +265,34 @@ public final class GateD4 extends GatePlan {
       if (!stage.memory.containsKey("woke") && stage.age > 40 && stage.group(1).size() <= 1) {
          stage.memory.put("woke", 1);
          stage.wake(2);
+      }
+   }
+
+   /** Who wakes, and when: nobody until a hunter has moved, then whoever is nearest, one after the other. */
+   private void rouse(GateStage stage) {
+      if (stage.clear == GateRoll.Clear.HOLD || stage.age % 5 != 0 || stage.age < 60) {
+         return;
+      }
+      BlockPos in = this.entry();
+      if (stage.age < 200 && stage.hunters().stream().noneMatch(p -> Math.hypot(stage.x(p.getX()) - in.getX(), stage.z(p.getZ()) - in.getZ()) > 4.5)) {
+         return;
+      }
+      FloorMob next = null;
+      double near = 1.0E9;
+      for (FloorMob mob : stage.group(1)) {
+         if (mob.asleep()) {
+            for (ServerPlayer hunter : stage.hunters()) {
+               double far = mob.distanceTo(hunter);
+               if (far < near) {
+                  near = far;
+                  next = mob;
+               }
+            }
+         }
+      }
+      if (next != null && (near < 9 || stage.age >= stage.memory.getOrDefault("next", 0))) {
+         next.rouse();
+         stage.memory.put("next", stage.age + 60);
       }
    }
 
