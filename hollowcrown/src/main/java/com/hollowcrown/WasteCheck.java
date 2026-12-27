@@ -218,6 +218,20 @@ public final class WasteCheck {
       return BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).toString();
    }
 
+   /** What a creature stands in, blocks and solid bodies by name and place, and how large it is itself. */
+   private static String what(ServerLevel level, Entity e) {
+      var body = e.getBoundingBox().deflate(0.05);
+      List<String> in = new java.util.ArrayList<>();
+      BlockPos.betweenClosedStream(body).forEach(p -> {
+         var s = level.getBlockState(p);
+         if (s.getCollisionShape(level, p, net.minecraft.world.phys.shapes.CollisionContext.of(e)).toAabbs().stream().anyMatch(b -> b.move(p).intersects(body))) {
+            in.add(BuiltInRegistries.BLOCK.getKey(s.getBlock()) + " at " + p.toShortString());
+         }
+      });
+      level.getEntities(e, body, Entity::canBeCollidedWith).forEach(o -> in.add("the body of " + id(o) + " at " + o.blockPosition().toShortString()));
+      return (in.isEmpty() ? "something unnamed" : String.join(" and ", in.subList(0, Math.min(4, in.size())))) + String.format(" (itself %.2f wide, %.2f high, feet at %.2f)", e.getBbWidth(), e.getBbHeight(), e.getY());
+   }
+
    /** What burning or biting block a creature touches, or "". */
    private static String hot(ServerLevel level, Entity e) {
       return BlockPos.betweenClosedStream(e.getBoundingBox().inflate(0.05)).map(level::getBlockState)
@@ -607,7 +621,7 @@ public final class WasteCheck {
             String hot = hot(level, e);
             if (!e.isAlive() || block || fire || !hot.isEmpty() || body.getHealth() < body.getMaxHealth()) {
                ok = false;
-               say(String.format("   not free: %s at %s%s%s%s%s, health %.0f of %.0f", id(e), e.blockPosition().toShortString(), e.isAlive() ? "" : ", dead", block ? ", in a block" : "", fire ? ", burning" : "",
+               say(String.format("   not free: %s at %s%s%s%s%s, health %.0f of %.0f", id(e), e.blockPosition().toShortString(), e.isAlive() ? "" : ", dead", block ? ", in " + what(level, e) : "", fire ? ", burning" : "",
                      hot.isEmpty() ? "" : ", touches " + hot, body.getHealth(), body.getMaxHealth()));
             }
          }
