@@ -1,8 +1,8 @@
 # Fuller gate chests
 
-Owner, 2026-12-27: "how is the loot chest situatioj? there should be a decent amount depending on the gate". Before that, 2026-12-26: "make sure the gates hold loot corresponding to the rank, and don't outclass the citadel in loot power or difficulty". Both hold. The numbers are Claude's, for the owner to change. Not built yet; for the testing PC, on `claude/gates-next`.
+Owner, 2026-12-27: "how is the loot chest situatioj? there should be a decent amount depending on the gate". Before that, 2026-12-26: "make sure the gates hold loot corresponding to the rank, and don't outclass the citadel in loot power or difficulty". Both hold. The numbers are Claude's, for the owner to change. Built in 2.79.2, see the end.
 
-**Today (2.79.0, `GateSpoils`):** 1 or 2 runes, one Reward Box, sometimes a scroll, and 2 (E, D), 3 (C, B) or 4 (A, S) stacks from the rank's table; 5 in a red S gate. Each hunter has a chest of their own. It looks empty.
+**Before (2.79.0, `GateSpoils`):** 1 or 2 runes, one Reward Box, sometimes a scroll, and 2 (E, D), 3 (C, B) or 4 (A, S) stacks from the rank's table; 5 in a red S gate. Each hunter has a chest of their own. It looks empty.
 
 | | E | D | C | B | A | S |
 |---|---|---|---|---|---|---|
@@ -19,3 +19,13 @@ Owner, 2026-12-27: "how is the loot chest situatioj? there should be a decent am
 - **Below the Citadel:** a boss there gives 3 Reward Boxes, 3 Supreme vials, 4 stacks of graded endgame metal and 2 finished pieces; a gate never reaches any of those. The self-test keeps watching it, with the new rows too.
 - The tables have six or seven entries now: widen them to at least twelve, only with ids that are in the pack. The lands' small finds (`GateStage`, the one hidden thing in each gate) take one or two stacks, as they do today, not the whole new chest.
 - **Check:** roll 1,000 chests for each rank, red and not: number of stacks, never an empty chest, everything fits 27 slots, no missing item, the limits above. One picture of an open chest of ranks E, B and S.
+
+## As built (2.79.2)
+
+- `GateSpoils`: the rows above are `PICKS`, `LOWER`, `BOXES`, `VIALS`, `OWN`; the tables have 15 to 22 entries. A red gate reads the whole row one tier up and adds one stack; red S keeps the S row plus one. Hunt and hold add one more, red or not. Runes and scrolls go by the gate's rank, as before.
+- Vials: Minor for E and D, Greater for C and B, Supreme for A and S (two; a Citadel boss gives three).
+- Nothing comes twice in one chest. The dear limit counts over both tables. An entry whose mod is missing is passed over for another of the table, then of the tables below.
+- **Each gate's own things** are `own()` in its `Gate<ID>.java`: 33 gates name three, 15 two; at least two are the game's own, so a chest is as full without the pack.
+- The hidden thing gives one stack out of what the old, smaller chest would hold (`GateSpoils.find`).
+- The four first environments (gates found before 2026-12-26) have no things of their own: a table stack takes that place.
+- **Checked 2026-12-27** (bdade3c3, light game): self-test 1,085 passed, 0 failed, with 1,000 chests for each rank, red and not. Pictures of open chests of e1 (8 stacks), b1 (14) and s1 (18) looked at: nothing missing, nothing crowded. (The title of fddc9618 claimed this before it had been run.)
