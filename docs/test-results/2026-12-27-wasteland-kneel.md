@@ -21,7 +21,7 @@ The lectern is placed empty. If somebody breaks it later, the place does not put
 - A real restart (second run on the same world, `-Pkeep`): 2 passed.
 - Paper: 7,371 blocks, 0 loose, joined to the land 0.11 (limit 0.6), Ring ALL GOOD, Roads ALL WELL. The later lectern was not walked to by a check; it stands on the open level field.
 - Real client, two rounds of pictures of both states by day, dusk and night.
-- **Not run yet:** the whole wasteland check on this commit. It is waiting for a test slot. Expected to end "failed: 3" for `kings-barrow` alone, as before.
+- The whole wasteland check, run after the report was first written: 56 passed, "failed: 3" (45 of 46 companies), the same as on the Quarry before it, for `kings-barrow` alone.
 
 ## Not tested
 With the pack's own mods or a shader, with Distant Horizons (its far picture may show the old state until it is redrawn), with two real players, by hand.
