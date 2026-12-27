@@ -2,6 +2,9 @@
 
 Newest entry first. One entry per clean-up or milestone: what was true on GitHub at that moment. The running state is in HANDOFF.md; this file is the history.
 
+## 2026-12-27: the boss killing guide as a Minecraft book, not installed
+Owner: "make it into a minecraft book with an index", "with all the bosses". A data pack in `boss-guide/` (see its README): 149 bosses, 444 pages, facts read from the mods' code. Every line and all 1,172 links checked outside the game; not opened in the game yet.
+
 ## 2026-12-26, 12:22: 2.76.0 and the expansion 2.8.0 installed
 All of T35 passed: self-tests 930/0 and 381/0, two players 170/0, floors 10 and 20, the Citadel, 13 bosses, 406 creatures (the last 67 twice). Two lessons. A creature removed while it possesses a hunter leaves them unhurtable (Alex's Caves' Watcher), which made 67 creatures look harmless. Legendary Monsters' full bosses ignore a refill of their health between blows, so a long trial kills them.
 

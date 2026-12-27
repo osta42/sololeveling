@@ -139,6 +139,7 @@ Checked on disk 2026-12-21 03:45. Tonight (owner asleep, overnight yes) the lead
 | Saint's Dragons port to 1.21.1 | **Done and installed.** Ported 2026-12-20 from the 1.20.1 source: `osta42/saintsdragons-neoforge` branch `mc-1.21.1` (worktree `../saintsdragons-1211`), jar `saintsdragons-1.21.1-neoforge-0.9.88-neoforge.1.jar`. JEI and Jade in. Installed in Hunter-Pack-1.21.1 (backup `backups/mods-before-saintsdragons-0.9.88-20261221-0005`); **owner confirmed it works in game, 2026-12-21.** Still to come: the dragon riding quiz |
 
 ## 5. Waiting on the owner
+- **Boss killing guide book** (`boss-guide/`, built 2026-12-27): a yes to put the data pack in the pack. Not opened in a game yet.
 - **Play the descent** (steps: `docs/PLAYTEST.md`, "The descent, floor by floor") and say what to change.
 - **Lower the pack's memory** from 16384 to 10240 in the Modrinth app (pack settings, Java and memory): only the owner can type it there.
 - **Play Hollow Crown 0.16.1 and Solo Leveling 2.42.1** (installed 2026-12-24) in a new world: how hard the castle feels, and whether the jump every 25 levels is too much for anything below the endgame metals. Tested on the owner's "yes test them all" (2026-12-24): the whole-pack run passes every check, both seeds build the same castle, valley and camps, server self-test 654/0. On-screen self-test 332/1: "GUI scale 3" needs a window tall enough at that moment and passed in the run before; the DEF readout looks right.

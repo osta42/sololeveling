@@ -1,0 +1,7 @@
+# Good to know
+At the Citadel, if you stay behind a boss for 2 seconds it turns and hits you. Get in, hit, get out.
+Standing 8 blocks or more away there makes you the target of most of its big moves.
+Jump the rings that spread over the floor, or stand inside or outside them.
+Enough heavy hits stagger a boss. Your next hit then does 1.75 times the damage, and the stagger ends.
+Citadel bosses can kill you in one blow without Protection enchantments.
+If your hits do nothing, stop swinging. Look up that boss: it probably has an opening.

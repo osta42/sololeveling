@@ -1,0 +1,1497 @@
+NAME: Ferrous Wroughtnaut
+ID: mowziesmobs:ferrous_wroughtnaut
+WHERE: Citadel causeway if you come by the pass road. Also in wrought chambers underground.
+NOHIT: Always, except from behind while his axe is stuck in the ground. Front and side hits just clang.
+OPEN: After the overhead slam his axe sticks for about 3 seconds. Hit his back then. One hit ends the opening, so make it your heaviest.
+WATCH: Wide axe swings. At the Citadel, iron also breaks out of the floor in two lines.
+TIP: Bait the slam from the front, sidestep it, run behind him, hit once, back off, repeat.
+PROOF: EntityWroughtnaut.hurt vulnerable + 220 degree arc; AnimationFWNVerticalAttackAI ticks 27-84
+SURE: yes
+
+NAME: Possessed Paladin
+ID: legendary_monsters:posessed_paladin
+WHERE: Citadel courtyard.
+NOHIT: For half a second after each hit, while he blocks or changes phase, or if his target is over 15 blocks away or 4 blocks above or below him.
+OPEN: Any time you are close and level with him, once the half second has passed.
+WATCH: He parries your first hit while he stands idle, then blocks for about a second. Swords from above and a 15-block charge.
+TIP: Use slow, heavy hits. Fast weak ones waste the half second. Fire and frost damage do nothing. If he sleeps, right-click him to wake him.
+PROOF: PossessedPaladinEntity.hurt, IAnimatedBoss.hurt antiCheeseDistance 15, isTargetCheesing 4
+SURE: yes
+
+NAME: Cumulonimbus, the Cloud Golem
+ID: legendary_monsters:cloud_golem
+WHERE: Cloudy Temple.
+NOHIT: For half a second after each hit, while it transforms, or if its target is over 15 blocks away or 4 blocks above or below it.
+OPEN: Stay at its feet and hit about twice a second.
+WATCH: During its big ground slam it takes almost nothing until its shell is broken.
+TIP: Break the shell with 3 fully charged hits from an axe during that slam. Fire, lightning, explosions and thrown potions do nothing.
+PROOF: Cloud_GolemEntity.hurt, canBreak states 18 and 19, isBroken at 3, AxeItem, IAnimatedBoss.hurt
+SURE: yes
+
+NAME: Frostmaw
+ID: mowziesmobs:frostmaw
+WHERE: Citadel causeway if you come by the frost road. Also asleep in the open in the wild.
+NOHIT: Arrows never hurt him. Everything else does.
+OPEN: Any time in melee or with spells. Fire damage hits him 25 percent harder.
+WATCH: Land too many hits in a row and he dodges away. At the Citadel he also throws ice, grabs you and throws you.
+TIP: While he sleeps, walk right up to him to steal his ice crystal, with a free slot in your bag. Then he wakes without it.
+PROOF: EntityFrostmaw.hurt AbstractArrow, IS_FIRE 1.25; tick shouldDodgeMeasure 16, ICE_CRYSTAL
+SURE: yes, except how close is close enough for the crystal
+
+
+NAME: The Head Surgeon
+ID: solo_leveling:head_surgeon
+WHERE: The Descent, floor 10
+NOHIT: Only while he wakes. Otherwise no special protection.
+OPEN: When his saw blade rolls away from him he can do nothing else. After half health he goes to his table to stitch: hit him hard there, or he heals and gets an arm back.
+WATCH: Hook: a lane is drawn, then it pulls you in and throws you. Rail: he hangs from the ceiling and drops on whoever stands back, so leave the ring.
+TIP: Damage done while an arm attacks counts against that arm. Break it and that attack is gone. You can parry the scalpel, saw, hook and rolling blade.
+PROOF: HeadSurgeon.hurt, breakArm, STITCH; docs/floors/10-head-surgeon.md
+SURE: NOHIT and arms from code; dodges from design doc
+
+NAME: The First Patient
+ID: solo_leveling:first_patient
+WHERE: The Descent, floor 20 (last boss)
+NOHIT: In bed each uncut tube takes a fifth off your hits. In his last form he takes one fifth unless his heart is bare. Nothing hurts him while he changes form.
+OPEN: Bed: cut all four tubes first. Knight: hit freely, he has no guard. Winged: cut the tubes again, then hit when the game says his heart is bare.
+WATCH: Knight leap: leave the wide ring, it is his heaviest blow. Winged: jump the three rings of light. Violet marks on the floor are crystal coming up.
+TIP: If he holds you, four hits free you, or one hit from a friend. Every tube you cut in the last form makes his heart stay bare longer and take more damage.
+PROOF: FirstPatient.hurt, OPEN, FIRST_END, SECOND_END; docs/floors/20-first-patient.md
+SURE: yes for protection and tubes (code); dodges from design doc
+
+NAME: The Mortician
+ID: solo_leveling:f05_mortician
+WHERE: The Descent, floor 5 (elite)
+NOHIT: Until the other dead are down and you stand on the washing floor. While inside the wall, and during the change at half health. Standing over 3 blocks above them: one quarter damage.
+OPEN: Set down: they fall back on their cabinet and are stuck for 3 seconds. Run out of the ring, then hit: you do a quarter more.
+WATCH: Long drawer: leave the orange lane on the floor. Slip: they vanish into a drawer, so follow the rattle round the wall and leave the orange lane.
+TIP: In the second half break the cabinet they left behind (6 hits). It stops the drawers dropping things on you, and it must go before you heal fully again.
+PROOF: Floor05Mortician.hurt, untouched; Floor05Room.cabinetLeft; docs/floors/05-mortuary.md
+SURE: yes; the 3 seconds is from the design doc
+
+NAME: The Broodmother
+ID: solo_leveling:f15_mother
+WHERE: The Descent, floor 15 (elite)
+NOHIT: During the scene at half health when the last chain breaks. Hits from outside her arena or from over 30 blocks away do one quarter.
+OPEN: When she heaves to break a chain, and when she lies on her chest after a leap: you do a quarter more both times.
+WATCH: Fire: stand behind a stone bollard or at her hind legs, never twice at the same one. Leap: leave the orange ring when her shadow stops.
+TIP: She is chained in the first half. Watch which chains still hold: they show where she cannot reach.
+PROOF: Floor15Mother.hurt, untouched; docs/floors/15-bleeding-pens.md
+SURE: yes for damage (code); dodges from design doc
+
+NAME: The Governor
+ID: solo_leveling:f06_governor
+WHERE: The Descent, floor 6 (big single monster)
+NOHIT: It takes one fifth less, unless the pump valves are open or it stands open after a mistake.
+OPEN: Right after its Drop the brass balls stick in the floor. Step back in and hit.
+WATCH: Arms rise: go in against its middle, or stand well clear. Arms fold: get out of the orange circle.
+TIP: Arms up, go in. Arms down, go out.
+PROOF: Floor06Machines.Machine.hurt, HIDE; docs/floors/06-pump-house.md
+SURE: Protection from code; attacks from design doc
+
+NAME: The Graft
+ID: solo_leveling:f09_graft
+WHERE: The Descent, floor 9 (big single monster)
+NOHIT: While strapped in its frame, until the last groups are down or you hit it nine times. Also at the very end, once all three arms are gone.
+OPEN: After the black arm chops down it sticks in the floor for about a second.
+WATCH: Black arm goes straight up: leave the orange circle. Red claw in the floor: turn back, do not run on.
+TIP: The arms always come in turn: pale, black, red. It loses one at 72, 44 and 16 percent health.
+PROOF: Floor09Mobs.Graft.hurt, untouched; docs/floors/09-root-chapel.md
+SURE: Protection from code; attacks from design doc
+
+NAME: The Understudy
+ID: solo_leveling:f11_understudy
+WHERE: The Descent, floor 11 (big single monster)
+NOHIT: Only for the moment they slip away out of sight.
+OPEN: After every third move they stop and look up for 2 seconds: you do a quarter more. In the second half it is every fourth.
+WATCH: Hook: a finger crooks and an orange lane shows, so step out. Closing: both hands lie on the table, so run out of the ring, then hit.
+TIP: They copy the Head Surgeon, and also the last attack that hurt you.
+PROOF: Floor11Crowd (Understudy) softness, untouched; docs/floors/11-cold-store.md
+SURE: Protection and bonus from code; attacks from design doc
+
+NAME: The Tender
+ID: solo_leveling:f12_tender
+WHERE: The Descent, floor 12 (big single monster)
+NOHIT: While she swims under the ice nothing reaches her.
+OPEN: Hit her when she is up through the ice, for about 13 seconds. Your first clean parry holds her there 3 seconds: a quarter more damage.
+WATCH: Three knocks under a dark pane: leave it before it breaks. A hand rises over her: leave the ring, then hit the hand.
+TIP: White ice never breaks. If she drags you by the hand, hit her wrist until she lets go.
+PROOF: Floor12Tender.untouched, open; docs/floors/12-frozen-reservoir.md
+SURE: Protection and bonus from code; attacks from design doc
+
+NAME: The Glut
+ID: solo_leveling:f13_glut
+WHERE: The Descent, floor 13 (big single monster)
+NOHIT: No special protection once awake.
+OPEN: After its belly flop it lies flat, and after it rolls: half as much damage again. The same when a parry makes it choke.
+WATCH: Light runs to its throat: go in to its shoulder. Light runs to its belly: get out of the circle.
+TIP: If it swallows a friend, hit it to make it choke.
+PROOF: Floor13Mobs.Glut.open, Drake.hurt; docs/floors/13-marrow-quarry.md
+SURE: Protection and bonus from code; attacks from design doc
+
+NAME: The Tally
+ID: solo_leveling:f14_tally
+WHERE: The Descent, floor 14 (big single monster)
+NOHIT: No special protection.
+OPEN: Whenever it glows you do half as much again: when it stops to read the wall of names for 3 seconds, and after its fire breath.
+WATCH: When all its tags fall silent it breathes fire: get behind it. Arms out with a yellow ring: run out.
+TIP: If it names you, all hits cost you a fifth more for 6 seconds. Parry the tag to stop it.
+PROOF: Floor14Mobs.Leftover.hurt, GLOW; docs/floors/14-incinerator.md
+SURE: Protection and bonus from code; attacks from design doc
+
+NAME: The Refused
+ID: solo_leveling:f16_refused
+WHERE: The Descent, floor 16 (big single monster)
+NOHIT: For about a second while its crowns roll across the floor.
+OPEN: After Downfall its arms lie loose for about 2 seconds. In molten gold it sags, loses health and takes a quarter more.
+WATCH: Downfall: both arms go straight up, so leave the blue ring. Hoops: stand between two of the lanes.
+TIP: Stand across a gold river while the gold is hard. It walks over, and the thaw catches it.
+PROOF: Floor16Mobs.Refused.untouched, open; docs/floors/16-crown-foundry.md
+SURE: Protection and bonus from code; attacks from design doc
+
+NAME: The Ninth
+ID: solo_leveling:f17_ninth
+WHERE: The Descent, floor 17 (big single monster)
+NOHIT: He looks like a carved garland and cannot be hurt until the last group is gone.
+OPEN: At two thirds and one third health he climbs up and reaches for the crown, about 4 seconds: half as much damage again.
+WATCH: Audience: his long train rings you, so leave by the gap or jump over it. Gilding: go to his side, he turns slowly.
+TIP: After you escape the ring he is held fast for 2.5 seconds.
+PROOF: Floor17Mobs.Ninth.hurt, bare; docs/floors/17-hall-of-heirs.md
+SURE: Protection and bonus from code; attacks from design doc
+
+NAME: The Night Watch
+ID: solo_leveling:f18_watch
+WHERE: The Descent, floor 18 (big single monster)
+NOHIT: No special protection.
+OPEN: After Rounds, when he drops from the air, his ribbons hang slack: a quarter more damage. A parried crook drops his guard for 2 seconds.
+WATCH: Rounds: he floats over you, so leave the ring when it stops. A ring of rose light runs along the floor: jump it.
+TIP: On this floor, sword hits while you are in the air do a quarter more.
+PROOF: Floor18Watch.open, Floor18Sleeper.hurt; docs/floors/18-sleeping-city.md
+SURE: Protection and bonus from code; attacks from design doc
+
+NAME: Shade
+ID: solo_leveling:f19_shade
+WHERE: The Descent, floor 19 (big single monster)
+NOHIT: No special protection.
+OPEN: Under a lamp he takes 1.4 times the damage and reaches less. While he slides flat over the floor he takes double.
+WATCH: He falls flat and slides to you: leave the white ring, he stands up in it. Cleave: side step the amber line.
+TIP: Fight him in lamp light. At half health he puts one lamp out, so move to the last one.
+PROOF: Floor19Mobs.Shade.hurt, lit, down; docs/floors/19-last-corridor.md
+SURE: Protection and bonus from code; attacks from design doc
+
+NAME: Wick, the Lampkeeper
+ID: e1
+WHERE: The Last Lamp, rank E
+NOHIT: Outside the turning light your hits do nothing at all. He must be lit.
+OPEN: Lure him into the beam, or hit a storm lamp to light the spot for 14 seconds. After the red beam he hangs in full light for 3.5 seconds.
+WATCH: Snuff: leave the ring; his bell then sticks for a second. Red wedge on the floor: run out of it.
+TIP: Hit him while he holds the chain. Enough damage breaks it.
+PROOF: GateE1Wick (hurt, untouched); docs/gates/e1
+SURE: yes; seconds from design doc
+
+NAME: Old Straw
+ID: e2
+WHERE: The Unreaped Field, rank E
+NOHIT: Only while he rises. Otherwise no special protection.
+OPEN: After Stand! his head sinks for 2.5 seconds. After a scythe sweep about 1.7 seconds, or 3 if you parry it.
+WATCH: Stand!: when he lifts his hat, stand still for 2 seconds and do not strike. Scythe: step right in close, or well out.
+TIP: He only moves while nobody looks at him. Keep looking and he stays put.
+PROOF: GateE2Straw (hurt, untouched); docs/gates/e2
+SURE: Protection from code; the rest from design doc
+
+NAME: The Toll
+ID: e3
+WHERE: The Tollbridge, rank E
+NOHIT: While it is sunk in the paving.
+OPEN: After the double slam its fists stick for 2.8 seconds: a quarter more damage. After it comes up it is stuck in its hole for 3 seconds.
+WATCH: Stones heap up under you: leave the ring. Push: leave the marked strip.
+TIP: Crouch and pushes move you far less. Never stand by a broken rail.
+PROOF: GateE3Toll (hurt, untouched); docs/gates/e3
+SURE: Protection from code; the rest from design doc
+
+NAME: Gulp
+ID: e4
+WHERE: The Wishing Well, rank E
+NOHIT: While it is under the coins.
+OPEN: Stand on a great coin when it comes up: it bumps its head and is dazed 4.5 seconds, a quarter more damage.
+WATCH: A ring under you means it is coming up. Breathe in: walk sideways out of the pull.
+TIP: Each great coin breaks after two uses.
+PROOF: GateE4Gulp (hurt, untouched); docs/gates/e4
+SURE: Protection from code; the rest from design doc
+
+NAME: Mother Strings
+ID: e5
+WHERE: The Puppet Cart, rank E
+NOHIT: Only while she rises and for a moment at each change. Otherwise no special protection.
+OPEN: Cut the four strings above her head: she falls for 5 seconds and takes half as much again.
+WATCH: Coral threads on the floor and the noose: step off the marks before they close.
+TIP: When she stands on a chalk circle, hit the rope at its peg. The weight pins her for 4 seconds.
+PROOF: GateE5Mother (hurt, untouched); docs/gates/e5
+SURE: yes; seconds from design doc
+
+NAME: The Kitemaker
+ID: e6
+WHERE: Kite Hill, rank E
+NOHIT: Only while they rise and for a moment at each change. Otherwise no special protection.
+OPEN: When a gust comes, stand upwind so they face the wind. They are blown over for 4.5 seconds: half as much damage again.
+WATCH: If you stand downwind they sail onto you: leave the ring. Long Cut: step back out of reach.
+TIP: The kites show where the wind will blow, about 2.5 seconds early.
+PROOF: GateE6Maker (hurt, untouched); docs/gates/e6
+SURE: Protection from code; the rest from design doc
+
+NAME: The Blot
+ID: e7
+WHERE: The Blank Page, rank E
+NOHIT: No special protection. The drawn beasts there take nothing while dry: lead them through a pool or parry them.
+OPEN: After The Spill only an outline is left for 4 seconds: half as much damage again.
+WATCH: The Spill: stand behind a dry white wall, or jump the wave. Full Stop: leave the ring.
+TIP: Let one ink wall dry and keep it as cover.
+PROOF: GateE7Blot (hurt, untouched); docs/gates/e7
+SURE: Protection from code; the rest from design doc
+
+NAME: The Groom
+ID: e8
+WHERE: The Fox Wedding, rank E
+NOHIT: Only while he rises and for a moment at each change. Otherwise no special protection.
+OPEN: When there are three Grooms, hit the one whose shadow is a man. He is caught for 4 seconds: half as much damage again.
+WATCH: Gust: leave the red wedge. Blue Fire: leave the rings.
+TIP: Hit the wrong Groom and he bursts and leaves flames.
+PROOF: GateE8Groom (hurt, untouched); docs/gates/e8
+SURE: Protection from code; the rest from design doc
+
+NAME: The Potter
+ID: d1
+WHERE: The Kiln Village, rank D
+NOHIT: Wet clay takes only 60 percent and heals if you stop hitting. Nothing hurts him for about 4.5 seconds at half health.
+OPEN: Get him baked: stand on the orange tiles by a kiln so he follows, or hit the damper lever. For 12 seconds he takes 1.6 times the damage.
+WATCH: Right after baking he sheds his shell: leave the ring. Top: he spins down a long lane, step aside.
+TIP: After spinning he is giddy for 2 seconds, longer if he hits a wall.
+PROOF: GateD1Potter (hurt, untouched); docs/gates/d1
+SURE: yes; seconds from design doc
+
+NAME: Marl, the Lockkeeper
+ID: d2
+WHERE: The Chained Falls, rank D
+NOHIT: Only while he rises and for a moment at each change. Otherwise no special protection.
+OPEN: Stand so an iron bollard is in the lane of his anchor. The chain wraps round it and he is caught for 6 seconds.
+WATCH: Anchor lane: step aside, and again when he pulls it back. When a chain breaks, climb: the water rises fast.
+TIP: On the last level stand close to him or jump when he whirls.
+PROOF: GateD2Marl (hurt, untouched); docs/gates/d2
+SURE: Protection from code; the rest from design doc
+
+NAME: The Incumbent
+ID: d3
+WHERE: The Mushroom Parish, rank D
+NOHIT: Lava, burning, splash potions and lingering clouds do nothing. Every other hit counts.
+OPEN: Hit a ripe gold cap when the boss is downwind of it. The gold costs it health and slows it for 3 seconds.
+WATCH: Green spore clouds: stand upwind. A pink lane on the floor: step sideways.
+TIP: The pennants show which way the wind blows.
+PROOF: GateD3Service; docs/gates/d3
+SURE: Body is warped_fungussus from Legendary Monsters: its own guards were not read
+
+NAME: Vorrum, Who Swallowed the Storm
+ID: d4
+WHERE: The Glass Dunes, rank D
+NOHIT: While it is under the glass.
+OPEN: Stand on a dark glass pane when it comes up. It is stuck for 5 seconds: a quarter more damage.
+WATCH: A light under you, then a ring: it is coming up, get out. Clap in the second half: stand on sand, not glass.
+TIP: Parry its claws and it is dazed for 2.4 seconds.
+PROOF: GateD4Vorrum (hurt, untouched); docs/gates/d4
+SURE: Protection from code; the rest from design doc
+
+NAME: The Crow Judge
+ID: d5
+WHERE: The Crows' Assize, rank D
+NOHIT: While it rises, and 3 seconds at half health when all must rise.
+OPEN: Keep the Judge between you and the crow cloud. The crows blind it for 5 seconds: a quarter more damage.
+WATCH: Adjourned: leave the ring. Its beak then sticks in the floor for 2.5 seconds, so hit it.
+TIP: Hit something shiny, like a bell, mirror or key, to draw the crows away from you.
+PROOF: GateD5Judge (hurt, untouched); docs/gates/d5
+SURE: Protection from code; the rest from design doc
+
+NAME: The Ringmaster
+ID: d6
+WHERE: The Iron Carousel, rank D
+NOHIT: 3.5 seconds at half health, and while he rises.
+OPEN: When the key in his back stops he is run down for about 3 seconds: hit hard. Or hit the lever when he stands on the lit rail.
+WATCH: Big Wheel: step in very close or far out. All Aboard: get off the lit rail.
+TIP: The brake lever on the drum stops the floor for 8 seconds. If his whip holds you, three hits free you.
+PROOF: GateD6Ringmaster (hurt, untouched); docs/gates/d6
+SURE: Protection from code; the rest, and the rail trick, from design doc
+
+NAME: The Barnacle King
+ID: d7
+WHERE: The Low-Tide Court, rank D
+NOHIT: With his shell shut your hits do only one eighth. It opens only when he attacks.
+OPEN: Hit when the shell opens like a flower: from his warning until 2 to 3 seconds after. Parry his sceptre for 4.5 seconds.
+WATCH: Anchor lands where you stood: keep moving. Wave in the second half: get behind a rock or seat, or jump.
+TIP: A ringing sound means shut. Save your big hits for the open face.
+PROOF: GateD7King (hurt, untouched); docs/gates/d7
+SURE: yes; seconds from design doc
+
+NAME: Cumulonimbus, the Standing Warning
+ID: d8
+WHERE: Cloud Moorings, rank D
+NOHIT: For half a second after each hit, while it transforms, or if its target is over 15 blocks away. Fire, lightning, explosions and potions do nothing.
+OPEN: Stand on the low step when lightning is coming and lure it close to a copper mast. It is slowed 5 seconds and takes a quarter more.
+WATCH: A magenta ring marks the highest hunter for lightning: leave it. In the second half the low step floods: go up.
+TIP: -
+PROOF: GateD8Storm; docs/gates/d8
+SURE: Body is cloud_golem from Legendary Monsters: its own guards were not read
+
+NAME: The Pale Astronomer
+ID: c1
+WHERE: The Moth Observatory, rank C
+NOHIT: His veil of moths takes off 40 percent of every hit.
+OPEN: Put a telescope between you and him and hit its wheel. The light burns the veil off: a quarter more for 3.5 seconds, then full damage for 12.
+WATCH: Circle: go right in or far out. Second half: walk with the sweeping beam and stay out of it.
+TIP: A telescope needs 8 seconds before it works again.
+PROOF: GateC1Astronomer (hurt, untouched); docs/gates/c1
+SURE: yes; seconds from design doc
+
+NAME: The Carver
+ID: c2
+WHERE: The Salt Saints, rank C
+NOHIT: No special protection.
+OPEN: Hit him in the back while he carves: a quarter more. Break the figure when its hands or feet are free: he kneels for 3 seconds.
+WATCH: Mallet: leave the ring. After you break a figure he charges down a lane: step aside.
+TIP: A finished figure gets up and fights you. Break them early.
+PROOF: GateC2Carver (hurt, untouched); docs/gates/c2
+SURE: Protection from code; the rest from design doc
+
+NAME: The Castellan of Nowhere
+ID: c3
+WHERE: The Siege of Nowhere, rank C
+NOHIT: For half a second after each hit, while he blocks, or if his target is over 15 blocks away or 4 blocks above or below. Fire and frost do nothing.
+OPEN: Hit an oil pot wheel when he stands in its lane: he loses health and slows for 3 seconds. In the second half the ram can hit him too.
+WATCH: The ram comes up the middle lane: stay out of it. His curse lowers your maximum hearts for a while.
+TIP: -
+PROOF: GateC3Siege; docs/gates/c3
+SURE: Body is posessed_paladin from Legendary Monsters: its guards, and the height rule, were not checked
+
+NAME: The Drover
+ID: c4
+WHERE: The Thunder Herd, rank C
+NOHIT: While he is away in the storm.
+OPEN: Hit the road bell while he stands on that road. The herd tramples him: down 3.5 seconds, a quarter more damage.
+WATCH: Violet hoof prints on a road mean the herd is coming: leave the road.
+TIP: Parry his noose for 2.5 seconds. The bell needs 24 seconds between uses.
+PROOF: GateC4Drover (hurt, untouched); docs/gates/c4
+SURE: Protection from code; the rest from design doc
+
+NAME: The Ropewalker
+ID: c5
+WHERE: Rope City, rank C
+NOHIT: About 3.5 seconds after he falls with a platform, and 3 seconds at half health.
+OPEN: When he saws at a square platform, hit its pin: he is open for 4 seconds. Arrows can knock him off his rope for 3.
+WATCH: He is cutting the platform you stand on: leave it. Vault: leave the ring. Skip rope: jump twice.
+TIP: Bring a bow.
+PROOF: GateC5Ropewalker (hurt, untouched); docs/gates/c5
+SURE: Protection from code; the rest from design doc
+
+NAME: The Drummer
+ID: c6
+WHERE: Drum Mountain, rank C
+NOHIT: Only while they rise and for a moment at each change. Otherwise no special protection.
+OPEN: Hit on the off beat, when gold glows and you hear a dry click: half as much again. Four such hits stun for 4.5 seconds.
+WATCH: Cyan rings: jump them; in the second half they come back. Long Roll: run through the gap in the wall.
+TIP: Hit a rim drum on the off beat. It counts as two hits and ends the roll.
+PROOF: GateC6Drummer (hurt, untouched); docs/gates/c6
+SURE: Protection from code; the rest from design doc
+
+NAME: Crumb, the Rat King
+ID: c7
+WHERE: The Giant's Table, rank C
+NOHIT: For a moment when he vanishes in the dark.
+OPEN: While the candle flares bright, about 2 seconds, all hits do a quarter more. Lure his rush into jelly: stuck 4 seconds.
+WATCH: Scurry: leave the lane. In the dark a ring opens behind you: move.
+TIP: Hit the raised end of the sugar spoon with the red bow to stun him for 4.5 seconds.
+PROOF: GateC7Crumb (hurt, untouched); docs/gates/c7
+SURE: Protection from code; the rest from design doc
+
+NAME: The Conductor
+ID: c8
+WHERE: The Night Train, rank C
+NOHIT: 5.5 seconds at half health, and while he rises.
+OPEN: Pull the red brake cord while he runs. He falls for 5 seconds: a quarter more damage.
+WATCH: Right away: he runs the length of the car, so step into a side bay. Low bridge in the second half: crouch.
+TIP: Red lamp: stand still.
+PROOF: GateC8Conductor (hurt, untouched); docs/gates/c8
+SURE: Protection from code; the rest from design doc
+
+NAME: Quessith, the Amber Queen
+ID: b1
+WHERE: The Amber Court, rank B
+NOHIT: 5 seconds when she arrives, and 3 seconds at half health.
+OPEN: Stand by a honey pool so her dive lands in it. She is stuck for 4 seconds: a quarter more damage.
+WATCH: Dive: leave the ring. Sting: step out of the lane.
+TIP: Break the honey larders early. She heals from them, and each broken one leaves a pool to trap her.
+PROOF: GateB1Queen (hurt, untouched); docs/gates/b1
+SURE: Protection from code; the rest from design doc
+
+NAME: Madam Nine, the Mask Broker
+ID: b2
+WHERE: The Lantern Night, rank B
+NOHIT: While she is folded away in her black mask, and 3.5 seconds at half health.
+OPEN: After each mask attack the mask slips for about 2 seconds. Hit it or parry to crack it. Four cracks break it and end that attack.
+WATCH: Gold mask: leave the ring and dodge between the lines of coins. Black mask: turn round, she comes from behind.
+TIP: Cut a lantern string during her attack to tangle her for 3 seconds.
+PROOF: GateB2Nine (hurt, untouched); docs/gates/b2
+SURE: Protection from code; the rest from design doc
+
+NAME: The Heron Twins
+ID: b3
+WHERE: The Mirror Lake, rank B
+NOHIT: The twin under the water cannot be hit, nor one that is leaping. They share one life.
+OPEN: When a bill misses you it sticks for 2.5 seconds: a quarter more damage. Five hits pull it out and it is open for 4 more.
+WATCH: Stab: leave the ring. Stoop from the air: leave the ring, then jump the wave.
+TIP: Stand still or sneak and they lose you. Lead the ripples so one twin stabs the other.
+PROOF: GateB3Heron (hurt, untouched); docs/gates/b3
+SURE: Protection from code; the rest from design doc
+
+NAME: What Holds the Keep
+ID: b4
+WHERE: Thornkeep, rank B
+NOHIT: Arrows, potions and magic damage do nothing. Nothing works when its target is 4 blocks higher or lower. Use melee.
+OPEN: Hit a tall candle stand so it falls on him. He loses health, slows for 3.5 seconds and almost loses his guard.
+WATCH: Do not stay close for more than 4 or 5 seconds: a red ring shows and thorns come up.
+TIP: The fire burns thorns away and never hurts you.
+PROOF: GateB4Feast; docs/gates/b4
+SURE: Body is overgrown_colossus from Legendary Monsters: its own guards were not read
+
+NAME: The Moon Priest
+ID: b5
+WHERE: The Foundling Moon, rank B
+NOHIT: Splash potions, lingering clouds and wither damage do nothing. Every other hit counts.
+OPEN: Look at him and hit a fallen moon piece: it flies at him. He is slowed for 6 seconds and takes a quarter more.
+WATCH: Full Moon: be in the air or on a boulder when the coral ring closes. Leave coral lines on the ground.
+TIP: Gravity is low here, so jump often.
+PROOF: GateB5Hour; docs/gates/b5
+SURE: Body is moon_priest from Threateningly Mobs: its own guards were not read
+
+NAME: The Goad
+ID: b6
+WHERE: The Walking Hill, rank B
+NOHIT: Only while it rises and for a moment at each change. Otherwise no special protection.
+OPEN: Four hits pull out one of its spurs: it reels for 3 seconds. Pull both on one side and the giant grabs it: open 4.5 seconds.
+WATCH: Flinch: stand between the marked strips. Watch for boulders.
+TIP: In the second half lead its charge into a tree or stone: stuck for 3.5 seconds.
+PROOF: GateB6Goad (hurt, untouched); docs/gates/b6
+SURE: Protection from code; the rest from design doc
+
+NAME: The Croupier
+ID: b7
+WHERE: The Long Odds, rank B
+NOHIT: While he hides among the cards in Find the Lady, and for a moment at each change.
+OPEN: Make him break the rule of his own card: 2 seconds, a third more damage. Do it three times and he is broke for 5.5 seconds.
+WATCH: Wall of chips: run to the gap marked white. Wheel: stand on the lit colour.
+TIP: Find the Lady: follow the card with the bent corner. Eye: hit him in the back.
+PROOF: GateB7Croupier (hurt, untouched); docs/gates/b7
+SURE: Protection from code; the rest from design doc
+
+NAME: Sarvane, the Last Visitor
+ID: b8
+WHERE: The Obsidian Flower, rank B
+NOHIT: Standing fire, cactus and explosions do nothing. Every other hit counts.
+OPEN: Break a glass petal while it is close to it. It takes two rounds of hits: first cracks, then shatters. It loses health and slows.
+WATCH: The heart flares about every 20 seconds: hide behind a petal, in the green shade. Bite: leave the ring in front of it.
+TIP: Do not break all the petals. You need them as cover.
+PROOF: GateB8Bloom; docs/gates/b8
+SURE: Body is basalt_wyvern from Threateningly Mobs: its own guards were not read
+
+NAME: Oskarn, the Unrelieved Marshal
+ID: a1
+WHERE: The Last Charge, rank A
+NOHIT: About 5 seconds at each change. Otherwise no special protection.
+OPEN: Stand behind a hedge of stakes when he rides at you. The horse sticks for 4.5 seconds: 30 percent more damage.
+WATCH: Ride: leave the lane. The Last Charge: stand in a dark gap or behind a hedge.
+TIP: His left side is safe from the sweep. Four hits on his planted flag stun him for 3.5 seconds.
+PROOF: GateA1Lord (hurt, untouched); docs/gates/a1
+SURE: Protection from code; the rest from design doc
+
+NAME: Orrin, the Last Gardener
+ID: a2
+WHERE: The Held Blossom, rank A
+NOHIT: About 4.5 seconds at each change. Otherwise no special protection.
+OPEN: Hit a hanging cloud of petals. He kneels to catch it for 3 seconds: a quarter more damage. Works every 20 seconds.
+WATCH: Orange lines on the ground: that part of the island is cut off, so go to the middle.
+TIP: After the Great Prune his shears jam for 4 seconds.
+PROOF: GateA2Orrin (hurt, untouched); docs/gates/a2
+SURE: Protection from code; the rest from design doc
+
+NAME: Meridian, the Hourkeeper
+ID: a3
+WHERE: The Unspent Hour, rank A
+NOHIT: While he is under the sand, and while the great glass turns at each change.
+OPEN: After The Last Hour he kneels for 4 seconds: 30 percent more damage. A missed overhead blow sticks for 2.5.
+WATCH: The Last Hour: stand on the number that is heaped with sand. Draw Down: hit him three times to stop it.
+TIP: His bronze blows land exactly on the tick of the clock.
+PROOF: GateA3Meridian (hurt, untouched); docs/gates/a3
+SURE: Protection from code; the rest from design doc
+
+NAME: Ostrand, the Architect
+ID: a4
+WHERE: The Long Fall, rank A
+NOHIT: While he is away, and about 6 seconds at each change.
+OPEN: After Let Go he kneels for 4 seconds: 30 percent more damage. While he pushes the wall, hit him from behind.
+WATCH: A hatched part of the floor will vanish: leave it. Moving wall: stand in the blue doorway lane.
+TIP: Let Go: while you fall, steer to the blue ring.
+PROOF: GateA4Ostrand (hurt, untouched); docs/gates/a4
+SURE: Protection and bonus from code; the rest from design doc
+
+NAME: Ormoro, Who Holds the Mountain
+ID: a5
+WHERE: The Serpent Stair, rank A
+NOHIT: Lightning does nothing. Every other hit counts.
+OPEN: Hit a bronze plate when it is within 7 blocks of it. It loses health and slows for 3 seconds.
+WATCH: Breath in the second half: stand behind a bronze plate, in the green. The tail comes down a lane: step out.
+TIP: The falling tail hurts the boss too. A plate rests 22 seconds between uses.
+PROOF: GateA5Serpent; docs/gates/a5
+SURE: Body is the_earthloong from Threateningly Mobs: its own guards were not read
+
+NAME: The Threadbound Bull
+ID: a6
+WHERE: The Red Thread, rank A
+NOHIT: Only while it rises and for a moment at each change. Otherwise no special protection.
+OPEN: Pick up the red yarn ball and walk close round a standing stone. It runs along the thread and sticks for about 4 seconds.
+WATCH: Charge: leave the lane. Stamp: two rings, one after the other. Do not stand on glowing lines.
+TIP: In the last phase wind the thread round the great needle: bound for 7 seconds, a quarter more damage.
+PROOF: GateA6Bull (hurt, untouched); docs/gates/a6
+SURE: Protection and bonus from code; the rest from design doc
+
+NAME: Skerrow, the Harpooner
+ID: a7
+WHERE: The Sky Whalers, rank A
+NOHIT: While he is over the side of the ship, and at each change.
+OPEN: Free a whale, then touch the green ring at the rail: he is down for 5 seconds. Last phase: hit the last green pin three times for 7.
+WATCH: Iron: leave the lane, it comes back too. Sweeping chain: go in close to him.
+TIP: Free the whales first: each has green pins, three hits each.
+PROOF: GateA7Thole (hurt, untouched); docs/gates/a7
+SURE: Protection and bonus from code; the rest from design doc
+
+NAME: The Undertaker of the Sun
+ID: a8
+WHERE: The Sun's Tomb, rank A
+NOHIT: Arrows do nothing unless it is stunned. Past 14 blocks you do less, past 21 nothing.
+OPEN: Stand so that it charges into one of the court stones. It loses health and is slowed for 4 seconds.
+WATCH: More than 5 seconds in the sun burns you. When the bell tolls four times be in the shade.
+TIP: Each stone breaks after two charges, so use them well.
+PROOF: GateA8Fight; docs/gates/a8
+SURE: Body is ancient_remnant from Cataclysm: the arrow rule is from the design doc, its own guards were not read
+
+NAME: Brazhal, the Unfinished Smith
+ID: s1
+WHERE: The Giant's Anvil, rank S
+NOHIT: About 5 seconds when he rises and at each change.
+OPEN: Hit when he glows white orange: 30 percent more damage. It comes after heavy blows, and always in the last phase.
+WATCH: The Call: after the third tap leave the big square shadow. Glowing cracks: stand on dark stone.
+TIP: Parry the third tap of The Call and the great hammer falls on him: open for 5.5 seconds.
+PROOF: GateS1Brazhal (hurt, untouched); docs/gates/s1
+SURE: Protection and bonus from code; the rest from design doc
+
+NAME: Ysveld, the Drowned Helmsman
+ID: s2
+WHERE: The Stilled Storm, rank S
+NOHIT: While she is under water, and 2.5 to 4 seconds at each change.
+OPEN: Let Go: her anchor sticks for 3 seconds, a quarter more damage. Last phase, Bring It Down: 3.5 seconds, a third more.
+WATCH: Anchor: leave the ring. Swells: stand in the gap or behind a tooth of ice.
+TIP: Bring It Down: stand at her feet. Kill one of the two Stillhands before All Hands and she falls for 4 seconds.
+PROOF: GateS2Ysveld (hurt, untouched); docs/gates/s2
+SURE: Protection from code; the rest from design doc
+
+NAME: Old Fathom, the Lamp Below
+ID: s3
+WHERE: The Parted Sea, rank S
+NOHIT: While it is inside the wall of water, and about 5 seconds at each change.
+OPEN: After Lure it is open for 2.5 seconds: a third more damage from the front. After Crush Depth it is down for 4.
+WATCH: Lure: turn your back to its lamp and walk away. Crush Depth: run to its lamp, not away.
+TIP: Hit the valve wheel three times during Lure or Draw In: it chokes for 3.5 seconds.
+PROOF: GateS3Fathom (hurt, untouched); docs/gates/s3
+SURE: Protection from code; the rest from design doc
+
+NAME: Umbral
+ID: s4
+WHERE: The Eclipse Wyrm, rank S
+NOHIT: Only while it rises and for a moment at each change. Otherwise no special protection.
+OPEN: Hit when its mouth is open and the light shows: half as much again. After a plunge its chin lies on the ground for 2.5 seconds.
+WATCH: Totality: stand in one of the three lights. Swallow and dives: crouch.
+TIP: -
+PROOF: GateS4Umbral (hurt, untouched); docs/gates/s4
+SURE: Protection and bonus from code; the rest from design doc
+
+NAME: The Mainspring
+ID: s5
+WHERE: The Orrery, rank S
+NOHIT: Only while it rises and for a moment at each change. Otherwise no special protection.
+OPEN: After a chain of four blows it runs down for 2.5 seconds: half as much again.
+WATCH: Count the clicks: that many blows come, and the last is late. Great turn: jump.
+TIP: Overwind: hit the key on its back 8 times and it is open for 3.5 seconds. Leave a world that shakes.
+PROOF: GateS5Spring (hurt, untouched); docs/gates/s5
+SURE: Protection and bonus from code; the rest from design doc
+
+NAME: Aurec Thole, the Last Duelist
+ID: s6
+WHERE: The Thousand Swords, rank S
+NOHIT: When his blade is level at his brow, hits from the front do one fifth and he strikes back.
+OPEN: Go behind him, or wait. After every chain he is open for 1 to 2.5 seconds: a quarter more damage.
+WATCH: Every sword blow can be parried, but the last one comes late. A red line means a quiet cut: leave it.
+TIP: Parry his thrown sword to stun him for 2 seconds. Three hits in the back make him spin.
+PROOF: GateS6Thole (hurt, untouched); docs/gates/s6
+SURE: Protection from code; the rest from design doc
+
+NAME: Cinderane, the Thrice-Burned
+ID: s7
+WHERE: The Burning Minute, rank S
+NOHIT: He falls and rises again at two thirds and one third health: about 3.5 seconds each.
+OPEN: When he is spent his white coal shows: half as much again. It shows after Backdraught and Stoop.
+WATCH: Violet sparks mean fire is about to come: leave them. Backdraught: go right up to him.
+TIP: Lure his Drag into the glass flame for 3 more seconds. Branded: the party stands together.
+PROOF: GateS7Cinderane (hurt, untouched); docs/gates/s7
+SURE: Protection and bonus from code; the rest from design doc
+
+NAME: The Ostiary
+ID: s8
+WHERE: Where Gates Go, rank S
+NOHIT: While he is gone through a door. Lamp: one third outside the beam. Field: one third while anyone looks at him. Blossom: half while buds stand.
+OPEN: Push his open door shut (6 hits, more in a party): he is stunned 3.5 seconds, a quarter more. In the lamp beam you do 40 percent more.
+WATCH: Hammer shadow: leave it, or lead it over him to hurt him. Wave: stand in the gap.
+TIP: Blossom: hit the three buds first. Shots from far outside his ground do only about a third.
+PROOF: GateS8Ostiary (hurt, untouched); docs/gates/s8
+SURE: yes for protection (code); the rest from design doc
+
+NAME: Oskarn, the Mound King
+ID: old:barrow
+WHERE: Barrow, only gates found before the update of 26 December
+NOHIT: 2 seconds at each change. Otherwise no special protection.
+OPEN: After each heavy blow.
+WATCH: Bell toll: leave the 7 block ring. His chains pull you in.
+TIP: -
+PROOF: GateLords; GateRoll.ENOUGH
+SURE: New gates never roll him. OPEN is a guess
+
+NAME: Brazhal, Tyrant of the Deep Forge
+ID: old:forge_deep
+WHERE: Forge Deep, only gates found before the update of 26 December
+NOHIT: 2 seconds at each change. Otherwise no special protection.
+OPEN: After each heavy blow.
+WATCH: Slag falls where you stand: keep moving.
+TIP: -
+PROOF: GateLords; GateRoll.ENOUGH
+SURE: New gates never roll him. OPEN is a guess
+
+NAME: Ysveld, the Rime Warden
+ID: old:frozen_reach
+WHERE: Frozen Reach, only gates found before the update of 26 December
+NOHIT: 2 seconds at each change. Otherwise no special protection.
+OPEN: After each heavy blow.
+WATCH: Whiteout covers 10 blocks: step out. Ice spires come up from the floor.
+TIP: -
+PROOF: GateLords; GateRoll.ENOUGH
+SURE: New gates never roll her. OPEN is a guess
+
+NAME: Quessith, the Brood Queen
+ID: old:hive
+WHERE: Hive, only gates found before the update of 26 December
+NOHIT: 2 seconds at each change. Otherwise no special protection.
+OPEN: After each heavy blow.
+WATCH: Venom pools: stay out. Her web snares you, then she pounces.
+TIP: -
+PROOF: GateLords; GateRoll.ENOUGH
+SURE: New gates never roll her. OPEN is a guess
+
+NAME: Leviathan (sigil)
+ID: sgexpansion:leviathan
+WHERE: Lay a Tidecaller Sigil alone in a Tidal Basin under water
+NOHIT: 2 seconds after it is called and 2.5 at half health. One hit never takes more than 8 percent of its health, so hit fast, not big.
+OPEN: After its whirlpool or charge it rests for a few seconds.
+WATCH: Whirlpool pulls you in from 18 blocks. Ramming charge: swim sideways. Wave ring: stay over 9 blocks away.
+TIP: Bring water breathing: it fights in the water. At half health it calls drowned with tridents.
+PROOF: BossCore.incoming, Leviathan, SgxConfig.hitCap
+SURE: yes; the water breathing advice is mine
+
+NAME: Forgemaster Ignis
+ID: sgexpansion:forgemaster_ignis
+WHERE: Lay a Forgefire Sigil alone on an Infernal Kiln over lava
+NOHIT: 2 seconds after he is called and 2.5 at half health. One hit never takes more than 8 percent of his health, so hit fast, not big.
+OPEN: After his slam he rests for about 2.5 seconds.
+WATCH: Slam: leave the shrinking ring, 6 blocks, later 8. Hammer swing: 5 blocks in front. Fireballs come if you stay far.
+TIP: In the second half the ground erupts in five places and blazes come: keep moving.
+PROOF: BossCore.incoming, ForgemasterIgnis, SgxConfig.hitCap
+SURE: yes
+
+NAME: Hollow Sovereign
+ID: sgexpansion:hollow_sovereign
+WHERE: Lay a Hollow Sigil alone on an Abyssal Crucible, then make a sculk shrieker shriek nearby
+NOHIT: 2 seconds after it is called and 2.5 at half health. One hit never takes more than 8 percent of its health, so hit fast, not big.
+OPEN: After each attack it rests for about 2 seconds.
+WATCH: Shadowstep: it appears behind you and strikes, so turn round. Rift: it pulls you in, walk away from it.
+TIP: In the second half stay over 7 blocks away when it pulses. Vexes and darkness come too.
+PROOF: BossCore.incoming, HollowSovereign, SgxConfig.hitCap
+SURE: yes
+
+NAME: Tempest Herald
+ID: sgexpansion:tempest_herald
+WHERE: Lay a Stormcaller Sigil alone on a Conductive Anvil and let lightning strike it in a thunderstorm
+NOHIT: 2 seconds after it is called and 2.5 at half health. One hit never takes more than 8 percent of its health, so hit fast, not big.
+OPEN: After its dash or lightning it rests for about 2 seconds.
+WATCH: Dash: step off the line. Lightning strikes where you stand, 3 times, later 6: keep moving.
+TIP: Stay apart from friends: its hits jump to a second person. Second half: step out of the static field, 5 blocks.
+PROOF: BossCore.incoming, TempestHerald, SgxConfig.hitCap
+SURE: yes
+
+NAME: The Equilibrium
+ID: sgexpansion:the_equilibrium
+WHERE: Use an Equilibrium Sigil on open ground under open sky
+NOHIT: 2 seconds after it is called and 2.5 at half health. One hit never takes more than 8 percent of its health, so hit fast, not big.
+OPEN: After each attack it rests for about 2 seconds.
+WATCH: It changes element every 15 seconds, later 10, and uses the attacks of that boss.
+TIP: Read the bar colour: blue is storm, purple is abyss, red is inferno, green is tide.
+PROOF: BossCore.incoming, TheEquilibrium, SgxConfig.hitCap
+SURE: yes
+
+
+
+NAME: Ignis
+ID: cataclysm:ignis
+WHERE: Citadel causeway if you come by the ember road.
+NOHIT: His raised shield blocks all hits from the front. Hits also fail while he changes phase or strikes back. Past 15 blocks you do less, past 22 nothing.
+OPEN: Hit him from behind. His shield drops for good once it breaks, at the latest at one third health, and then the front is open too.
+WATCH: If he braces in a counter stance, stop hitting; a hit sets off his big strike. His spear thrust can grab you and turns off your shield.
+TIP: Hit his blue fireballs back at him. Three that land break his shield early. Four Dying Embers make Burning Ashes; the Ignited Revenant drops them.
+PROOF: Ignis_Entity.hurt: COUNTER ticks 17-46, STRIKE, PHASE_2, PHASE_3; canBlockDamageSource front dot; Abyss fireball adds SHIELD_DURABILITY; tick breaks at 3
+SURE: yes. The Citadel place is from the pack code (CitadelFights).
+
+NAME: Netherite Monstrosity
+ID: cataclysm:netherite_monstrosity
+WHERE: Asleep in the Soul Forge in the Nether (nether wastes, crimson or warped forest, soul sand valley). It wakes if you hit it or it sees you within 16 blocks.
+NOHIT: Hits do nothing for about 3 seconds when it roars at 40 percent health. Past 18 blocks you do less, past 27 nothing. Golems do half damage.
+OPEN: Right after its ground slam. The slam lands about 1 second in, then it needs about 2 more seconds to recover.
+WATCH: Ground slams, a shoulder charge, and lava bombs from range.
+TIP: Hit its head for one and a half times the damage. Fight it away from lava: standing in lava it can drink it and heal.
+PROOF: Netherite_Monstrosity_Entity.hurt state 4; hurtParts headPart x1.5; goal 4 needs isInLava and magazine 3, aiStep heals 15; smash hits tick 19 of 58
+SURE: yes
+
+NAME: Ender Guardian
+ID: cataclysm:ender_guardian
+WHERE: Appears when you come within 6 blocks of the Altar of Void in the Ruined Citadel in the End. That citadel is switched off in this pack.
+NOHIT: Arrows do nothing until its helmet breaks at half health. Nothing hurts it for about 4 seconds during its big ground smash. Past 12 blocks you do less, past 18 nothing.
+OPEN: Use a melee weapon until half health. After the helmet breaks, arrows work too.
+WATCH: The big smash comes right after the helmet breaks, about 2 seconds in: back off. It also makes black holes that pull, and teleports.
+TIP: Bring a sword or axe, not only a bow. Shulker bullets and golems are poor help: bullets do nothing and golems do half.
+PROOF: Ender_Guardian_Entity.hurt: AbstractArrow and not getIsHelmetless; GUARDIAN_MASS_DESTRUCTION (75 ticks, hits at 39); isHelmetless = health at most half
+SURE: yes for immunities. No clear stun or safe opening was found, so OPEN is only about which weapon works.
+
+NAME: The Harbinger
+ID: cataclysm:the_harbinger
+WHERE: Asleep in the Ancient Factory, deep underground in the Overworld. Right click it with a Nether Star to wake it.
+NOHIT: Hits do nothing until it is woken and for 2 seconds after. At half health or less, arrows do nothing. Past 35 blocks you do less, past 52 nothing.
+OPEN: While it is stunned by an EMP, for about 5 seconds.
+WATCH: A long death laser that follows you, a fast charge, and homing missiles.
+TIP: The factory has EMP blocks. Lure it within 5 blocks of one and give it redstone power: the pulse stuns it, but not during its death laser.
+PROOF: The_Harbinger_Entity.hurt: deactivateProgress above 0, isPowered and AbstractArrow, EMP damage sets STUN (105 ticks); mobInteract NETHER_STAR; EMP_Block_Entity box of 5
+SURE: yes
+
+NAME: The Leviathan
+ID: cataclysm:the_leviathan
+WHERE: Put an Abyssal Sacrifice on the Altar of Abyss in the Sunken City, under a deep ocean.
+NOHIT: It cannot be hurt while its eyes are out of the water, or during its phase change. Past 38 blocks you do less, past 57 nothing.
+OPEN: Hit it just before it rushes, about 2 to 2.7 seconds into the wind-up. That stuns it for about 4.5 seconds.
+WATCH: The long rush, a tongue that grabs you, and the abyss blast beam.
+TIP: Keep the fight deep under water, and bring a way to breathe. If the screen says it is invincible outside of water, lure it back in.
+PROOF: The_Leviathan_Entity.hurt: canInFluidType(eye fluid) with immune_out_of_water true; LEVIATHAN_PHASE2; LEVIATHAN_RUSH ticks 38-54 sets LEVIATHAN_STUN (90 ticks)
+SURE: yes
+
+NAME: Ancient Remnant
+ID: cataclysm:ancient_remnant
+WHERE: Asleep in the Cursed Pyramid in the desert. Wake it with the Necklace of the desert, dug from suspicious sand there. One also roams the Greywaste dunes.
+NOHIT: Hits do nothing while it sleeps, wakes or roars at half health. Arrows do nothing unless it is stunned. Past 14 blocks you do less, past 21 nothing.
+OPEN: After its charge it is stunned for up to 6 seconds. Hit it with everything; arrows work then too.
+WATCH: The charge (it winds up for about 3 seconds), stomps, tail swings and a sandstorm roar.
+TIP: Dodge the charge to the side and let it run into a wall. That ends the charge at once and starts the stun.
+PROOF: Ancient_Remnant_Entity.hurt: state 7, isSleep, AbstractArrow unless state 12; charge goal 11 ends in 12 (120 ticks); aiStep horizontalCollision sets crash
+SURE: yes. The Greywaste place is from the pack's code.
+
+NAME: Maledictus
+ID: cataclysm:maledictus
+WHERE: The Citadel throne room. He is the last boss there.
+NOHIT: Hits do nothing while he holds someone he grabbed. Past 14 blocks you do less, past 21 nothing.
+OPEN: After a grab that misses he stands still for about 1.5 seconds. He also needs a moment after landing from a flying smash.
+WATCH: The grab, the flying smash and his dash slashes.
+TIP: Each hit he lands makes him stronger, up to double damage. Avoid hits for a while and it fades, one step every 10 seconds.
+PROOF: Maledictus_Entity.hurt: states 31, 32, 33 (grab success); DMG = attack plus 20 percent per getRageMeter (max 5); tick lowers it each 200 ticks; goal 30 lasts 30 ticks
+SURE: yes. The Citadel place is from the pack's code.
+
+NAME: Scylla
+ID: cataclysm:scylla
+WHERE: Waits at the Acropolis, high in the sky over warm oceans. Right click her to wake her.
+NOHIT: Hits do nothing until she is awake, and while she powers up at two thirds and one third health. She can parry hits from the front. Past 12 blocks you do less, past 18 nothing.
+OPEN: Hit her from behind: she cannot parry there. From the front, hit early in her swings, not as they end.
+WATCH: Anchor throws that pull you in, a leap that smashes down, and a lightning burst around her.
+TIP: Every hit from the front makes her next parry more likely, arrows count double. After a parry she cannot start another for 5 seconds.
+PROOF: Scylla_Entity.hurt: canBlockFaceSource and CanParryState (late swing ticks), chance 5 percent per PARRY_COUNT, sure at 18; states 21-24 immune; goal 8 cooldown 100
+SURE: yes for the parry. The attack notes come from animation names and goals.
+
+NAME: Aptrgangr
+ID: cataclysm:aptrgangr
+WHERE: The Citadel grand hall.
+NOHIT: Hits do nothing while it charges with someone caught in its grip. Otherwise every hit counts.
+OPEN: Right after its charge ends or hits a wall, for about 1 second, and after its slam.
+WATCH: The charge grabs you, carries you along and turns off your shield. The slam sends out axe blades.
+TIP: It winds up for about 1 second before it charges. Step aside then. It drops the Strange Key for the Door of Seal.
+PROOF: Aptrgangr_Entity.hurt: has passengers and state 4; ChargeGrab startRiding and disableShield; states 5 (23 ticks) and 6 (18 ticks); loot aptrgangr strange_key
+SURE: yes. The Citadel place is from the pack's code.
+
+NAME: Amethyst Crab
+ID: cataclysm:amethyst_crab
+WHERE: In amethyst nests under lush caves.
+NOHIT: Hits do nothing while it is dug in, for about 2 seconds of its burrow move. You hear a metal clank.
+OPEN: Any time it is above ground. Best right after it comes back up or after its triple smash.
+WATCH: When it comes back up it fires 32 amethyst shards in a ring. It also smashes and bites.
+TIP: When it digs in, stop hitting and step away, then come back once the shards have flown.
+PROOF: Amethyst_Crab_Entity.hurt: CRAB_BURROW ticks 10-51; CrabBurrow.tick spawns 32 clusters at tick 50 of 65
+SURE: yes. Best moment after the triple smash is a guess.
+
+NAME: Cindaria
+ID: cataclysm:cindaria
+WHERE: At the Acropolis, high in the sky over warm oceans.
+NOHIT: Never. It has no shield and no safe moment.
+OPEN: Any time. After its close swing it needs about 1 second to recover.
+WATCH: It throws a water spear when you are 4.5 to 16 blocks away.
+TIP: Stay close to it. Its spear is only thrown at a distance.
+PROOF: Cindaria_Entity.hurt only calls super; goals: melee range 3.75 (hits about tick 13 of 39), MagicAttackGoal 4.5 to 16 spawns Water_Spear_Entity
+SURE: yes
+
+NAME: Clawdian
+ID: cataclysm:clawdian
+WHERE: At the Acropolis, high in the sky over warm oceans.
+NOHIT: While it charges, its front blocks every hit. If it is holding you, your own hits do nothing.
+OPEN: After its big claw swings it needs about 1 second. During a charge, hit it from behind.
+WATCH: The charge lasts about 2 seconds after a 1.5 second wind-up. It can also grab and throw you.
+TIP: Side-step the charge, then hit its back. If it holds a friend, hit it: only the held one cannot hurt it.
+PROOF: Clawdian_Entity.hurt: canBlockDamageSource needs state 5 (charge, 45 ticks) and front dot; attacker equals first passenger returns false
+SURE: yes
+
+NAME: Coralssus
+ID: cataclysm:coralssus
+WHERE: In the Sunken City, under a deep ocean.
+NOHIT: Never. Only the burn from standing on magma blocks does nothing to it.
+OPEN: Any time. Best after its roar and three ground pounds, or just after it lands from a jump.
+WATCH: It leaps at you from 6 to 16 blocks away. Its roar means three ground pounds are coming.
+TIP: When it roars, back off until the third pound, then go in.
+PROOF: Coralssus_Entity.hurt: HOT_FLOOR only; state 2 EarthQuake at ticks 17, 30, 42 of 60; jump goal range 6.5 to 16; Sunken_City_Structure Piece CORALSSUS
+SURE: yes for hits and place. Exact safe moments are read from attack timings.
+
+NAME: Ender Golem
+ID: cataclysm:ender_golem
+WHERE: In the Ruined Citadel in the End (off in this pack). One also stands in a camp of the Greywaste.
+NOHIT: You do half damage while it sleeps and while it casts its rune attack. Past 8 blocks you do less, past 12 nothing.
+OPEN: When it is awake and swinging its fists. Let its rune attack finish first (about 4 seconds).
+WATCH: Void runes that burst from the ground, and a ground slam.
+TIP: Do not snipe it. Shooting from more than 12 blocks does nothing, and with nobody to fight it sleeps and heals.
+PROOF: Ender_Golem_Entity.hurt: VOID_RUNE_ATTACK or not getIsAwaken halves; tick heals 2 a second asleep, sleeps after 400 ticks without target; range_cap 8
+SURE: yes. The Greywaste place is from the pack's code.
+
+NAME: Ignited Revenant
+ID: cataclysm:ignited_revenant
+WHERE: In the Burning Arena in the Nether (off in this pack). One also walks the craters of the Greywaste.
+NOHIT: While it is fighting, its four shields block all hits from the front until they are broken.
+OPEN: Hit it from behind, or break the shields first. Once all four are gone, every side is open.
+WATCH: Do not hug it: its spinning shields hurt anyone close. It also breathes ash and throws a storm of bones.
+TIP: Each strong axe hit (a jumping critical) breaks one shield. Arrows with Piercing go through. It drops Burning Ashes, used to call Ignis.
+PROOF: Ignited_Revenant_Entity.hurt: AxeItem and damage at least 1.5 times weapon damage adds SHIELD_DURABILITY, open at 4; canBlockDamageSource front dot, pierce level
+SURE: yes for the mod's code. Whether the pack's own damage rules change how strong an axe hit must be was not checked.
+
+NAME: Kobolediator
+ID: cataclysm:kobolediator
+WHERE: Asleep in the Cursed Pyramid in the desert. It wakes when it sees you within 16 blocks. Also in the dunes of the Greywaste.
+NOHIT: Hits do nothing while it sleeps or wakes up (about 3.5 seconds). It bats arrows away from the front between attacks. Poison darts do nothing.
+OPEN: Melee works from every side once it is awake. Shoot from behind, or while it is in the middle of an attack.
+WATCH: A charge with a big swing at the end, and sword slams that turn off your shield.
+TIP: Do not waste shots on it while it stands or walks towards you. Go in with a sword.
+PROOF: Kobolediator_Entity.hurt: isSleep; canBlockDamageSource needs IS_PROJECTILE, front dot and state 0 or 9; DoNothingGoal wakes at distance squared 255
+SURE: yes. The Greywaste place is from the pack's code.
+
+NAME: The Prowler
+ID: cataclysm:the_prowler
+WHERE: In the Ancient Factory, deep underground in the Overworld.
+NOHIT: Only distance protects it. Past 15 blocks you do less, past 22 nothing.
+OPEN: While it is stunned by an EMP, for 3 seconds. Otherwise get close and hit any time.
+WATCH: A long laser beam when you are more than 8 blocks away. Missiles and spinning blades up close.
+TIP: Power one of the factory's EMP blocks with redstone while it is within 5 blocks. That stuns it.
+PROOF: The_Prowler_Entity.hurt: EMP damage sets state 1 (stun, 60 ticks); Prowler.rangeCap 15 with falloff to 22.5; Lasershoot range 8 to 100
+SURE: yes
+
+NAME: Wadjet
+ID: cataclysm:wadjet
+WHERE: Asleep in the Cursed Pyramid in the desert. It wakes when it sees you within 7 blocks.
+NOHIT: Hits do nothing while it sleeps. It bats arrows away from the front between attacks. Poison darts do nothing.
+OPEN: Hit it while it wakes up, about 3.5 seconds. Later, melee works from every side; shoot from behind or during its attacks.
+WATCH: A spear charge, spear combos up close and magic from a few blocks away.
+TIP: Walk up to it, then hit it hard while it is still getting up.
+PROOF: Wadjet_Entity.hurt: not isAwaken (true in state 2, the 70 tick waking); canBlockDamageSource needs IS_PROJECTILE, front dot and state 0 or 8
+SURE: yes
+
+
+NAME: The Obliterator
+ID: legendary_monsters:the_obliterator
+WHERE: Space station on the outer End islands. Put an Eye Crystal in the teleport machine there. The Annihilation Pursuer drops the crystal.
+NOHIT: Its target is 3+ blocks higher or lower, or over 15 blocks away. While it teleports, holds someone or changes phase. For half a second after each hit. Fire never hurts it. Arrows fail in phase 1.
+OPEN: Hit it at the end of a combo, on level ground. After the clone burst and its last punch it stands still for nearly 2 seconds.
+WATCH: Grabs: nobody can hurt it while it holds you. In the last phase, Your Doom Approaches means its portal ultimate, used when you are within 7 blocks.
+TIP: Under 30 percent health its arms block hits made while it stands idle within 6 blocks of you. Wait for it to attack, then strike.
+PROOF: TheObliteratorEntity.hurt, isDuringTeleportation, canArmBlock, canUltimate; IAnimatedBoss.hurt (target distance over 15); Second/ThirdPhaseStateGoal at 0.65 and 0.3; TeleportMachineBlock.useItemOn
+SURE: yes for NOHIT, WHERE and TIP; OPEN is worked out from attack timings (state 24 lasts 135 ticks, last hit at 100)
+
+NAME: Ancient Guardian
+ID: legendary_monsters:ancient_guardian
+WHERE: Ancient Stronghold, in dark forests, taiga and old growth spruce taiga. The Eye Of Many Ribs points to it.
+NOHIT: Asleep, until you come within 15 blocks. When its target is 4+ blocks higher or lower. Arrows, splash potions and lingering clouds never work.
+OPEN: Block its grab swing with a shield. If the grab fails it needs nearly 3 seconds to recover. Hit it then.
+WATCH: When the screen warns of a Stun Attack, back off. The anchor swing stuns you, and holding a shield up doubles the stun to 4 seconds. It also charges and slams.
+TIP: Hitting it has a 50 percent chance to hurt you back. Below half health its armor goes up, so save your strongest skills for then.
+PROOF: Ancient_GuardianEntity.hurt, isSleep, AreaAttack (state 3 to 8 if not blocking; state 4 STUN 40 or 80 ticks), tick (armor 20 at MEDIUM); AncientGuardianHurtEvent.execute; IAnimatedMiniBoss.hurt
+SURE: yes; the 3 seconds is worked out from attack timing (state 3 lasts 78 ticks, hit at 20)
+
+NAME: Annihilation Pursuer
+ID: legendary_monsters:annihilation_pursuer
+WHERE: Space station on the outer End islands. The Eye Of Annihilation points to it.
+NOHIT: Asleep, until you come within 10 blocks. All projectiles fail and make it teleport away. During its short teleports. While it holds someone. When its target is 4+ blocks higher or lower.
+OPEN: Use melee. After it teleports in and slams the ground, it needs almost 2 seconds before it moves again.
+WATCH: The teleport slam, used when you are 3 to 13 blocks away. The teleport grab: it holds you for up to 5 seconds and nobody can hurt it meanwhile.
+TIP: Put bows and thrown weapons away. It drops the Eye Crystal you need to summon The Obliterator.
+PROOF: AnnihilationPursuerEntity.hurt (IS_PROJECTILE), isDuringTeleportation, isSleep; IAnimatedMonster.hurt (isVehicle); state 13 lasts 70 ticks, hit at 33; its loot table
+SURE: yes; OPEN is worked out from attack timing
+
+NAME: Beheaded Knight
+ID: legendary_monsters:beheaded_knight
+WHERE: Collapsed Kingdom, in plains, forests and birch forests, in the same rooms as the Resurrected Knight. The Eye Of Ghost points to it.
+NOHIT: Asleep, until you come within 10 blocks. When its target is 4+ blocks higher or lower. While it carries the Resurrected Knight to throw him.
+OPEN: After its ghost arm combo of three swings and a double thrust, it needs over 2 seconds to recover. Arrows work on it too.
+WATCH: The long ghost uppercut combo that leaves soul pillars behind it, and the joint attack it does together with the Resurrected Knight.
+TIP: Kill one knight first. The joint attack and the knight throw need both of them alive and close together.
+PROOF: BeheadedKnightEntity.hurt, isSleep, SyncedKnightGrab, isReadyForSynergyAttack; IAnimatedMonster.hurt (isVehicle); IAnimatedMiniBoss.hurt (isTargetCheesing -4, 4); state 3 lasts 129 ticks, last hit 81
+SURE: yes; OPEN is worked out from attack timing
+
+NAME: Fractured Apostle
+ID: legendary_monsters:fractured_apostle
+WHERE: The Citadel library. Also in the Collapsed Kingdom, where the Eye Of Ghost points.
+NOHIT: Nothing special. It has no shield, no sleep and no height limit. Arrows work too.
+OPEN: Hit it while it calls its phantom daggers. That takes 2 seconds.
+WATCH: Phantom daggers, called when you are within 10 blocks. A quick dash with its blade when you are within 3.5 blocks.
+TIP: It is the easy one here. Clear it out before you wake the knights.
+PROOF: FracturedApostleEntity has no hurt of its own; IAnimatedMob.hurt only refuses FALL and IN_WALL; UpdateWithAttack state 2 (ThrownPhantomDaggerEntity) and state 4 (calculatedDash)
+SURE: yes for NOHIT and WATCH; TIP is advice, not from the code
+
+NAME: Frostbitten Golem
+ID: legendary_monsters:frostbitten_golem
+WHERE: Frostbitten Temple, in snowy plains, snowy taiga and ice spikes. The Eye Of Frost points to it.
+NOHIT: Asleep, until you come within 15 blocks. When its target is 4+ blocks higher or lower. Arrows, splash potions and lingering clouds never work.
+OPEN: Dodge an arm swing, then hit. It needs about 1.5 seconds after each swing.
+WATCH: Its blows can freeze you for 2 seconds if you do not block. The two-arm slam: below half health it also raises rings of ice spikes around it.
+TIP: Bring a shield. Blocking stops the freeze.
+PROOF: Frostbitten_GolemEntity.hurt, isSleep; AreaAttack (FREEZE 40 ticks, 50 percent, only if not blocking); updateWithAttack states 3 and 4 (46 ticks, hit at 16) and 6 (spikes at MEDIUM and HIGH)
+SURE: yes; OPEN is worked out from attack timing
+
+NAME: Lava Eater
+ID: legendary_monsters:lava_eater
+WHERE: Its nest in the Nether Wastes. The Eye Of Magma points to it.
+NOHIT: Asleep, until you come within 15 blocks. For the first 2.7 seconds of its dig attack, and while it holds you. When its target is 4+ blocks higher or lower. Arrows, fire and lava never work.
+OPEN: Its fire breath lasts about 4 seconds and it turns slowly, slowest when you are close. Stay close, circle to its side and hit.
+WATCH: It digs under and comes up at you. If you are not blocking it grabs you, bites and heals. The jump slam sets fire around it.
+TIP: Stay within 6 blocks. It only digs when you are 6 to 12 blocks away. Hold up a shield when it comes up and it cannot grab you.
+PROOF: Lava_eaterEntity.hurt; Lava_eaterEntity$5 (IAttackGoalMin 12, 6; setInvulnerable true); UpdateWithAttack state 4 (false from tick 54, startRiding if not isBlocking); IAnimatedMonster.hurt (isVehicle)
+SURE: yes for NOHIT, WATCH and TIP; OPEN is worked out from the breath goal (FlamethrowerGoal.tick turn speed), not seen in game
+
+NAME: Overgrown Colossus
+ID: legendary_monsters:overgrown_colossus
+WHERE: Mossy Temple, in jungles and sparse jungles. The Eye Of Moss points to it.
+NOHIT: Asleep, until you come within 15 blocks. When its target is 4+ blocks higher or lower. Arrows, potions and magic damage never work.
+OPEN: Right after the two-arm slam. It needs about 1.5 seconds before the next attack.
+WATCH: Its charge, which leaves poison waves along the way and one big wave at the end. The poison burst: three sets of rings that spread about 6 blocks.
+TIP: Use melee weapons only. It slowly heals all the time, so keep hitting it.
+PROOF: Overgrown_colossusEntity.hurt (MAGIC, AbstractArrow, ThrownPotion, IN_FIRE), isSleep, tick (heal 1 every 25 ticks); updateWithAttack states 5, 6 and 11 (PoisonousShockwave)
+SURE: yes; OPEN is worked out from attack timing (state 6 lasts 46 ticks, hit at 17)
+
+NAME: Resurrected Knight
+ID: legendary_monsters:resurrected_knight
+WHERE: Collapsed Kingdom, in plains, forests and birch forests, in the same rooms as the Beheaded Knight. The Eye Of Ghost points to it.
+NOHIT: Asleep, until you come within 10 blocks. When its target is 4+ blocks higher or lower.
+OPEN: After it throws its javelin, or after a stab with no second stab. Both leave about 1.5 seconds. Arrows work on it too.
+WATCH: The dash stab: it locks on to where you stand, so step sideways. The shield combo: two swings, then a dash thrust.
+TIP: Do not let both knights stay close together. They share a joint attack while both are alive.
+PROOF: ResurrectedKnightEntity.hurt, isSleep, canSynergyAttack; IAnimatedMiniBoss.hurt; UpdateWithAttack states 3, 11 and 13; RSStabGoal.stop (to state 7 or 12, and 12 lasts 30 ticks)
+SURE: yes; OPEN is worked out from attack timing
+
+NAME: Shulker Mimic
+ID: legendary_monsters:shulker_mimic
+WHERE: Shulker Tower, on the outer End islands. The Eye Of Shulker points to it.
+NOHIT: Asleep, until you come within 7 blocks. All projectiles. The moment it teleports. While it holds someone. When its target is 4+ blocks higher or lower.
+OPEN: After its big close blast it needs about 2 seconds, but the blast also pushes you away. After a bite you get about 1 second.
+WATCH: Shulker bullets fired two or three in a row, sometimes with a teleport in between. Up close it dashes in to grab you.
+TIP: Bows are useless here. Walk right up to it to wake it, then fight in melee.
+PROOF: Shulker_MimicEntity.hurt (IS_PROJECTILE, isDuringTeleportation, isSleep), registerGoals (wake range 7), UpdateWithAttack states 3, 6, 7, 9, 10, 12 and 14; IAnimatedMonster.hurt (isVehicle)
+SURE: yes; OPEN is worked out from attack timing (state 7 lasts 65 ticks, hit at 24)
+
+NAME: Skeletosaurus
+ID: legendary_monsters:skeletosaurus
+WHERE: Skeletosaurus Nest, in the Nether soul sand valley. The Eye Of Bones points to it.
+NOHIT: Asleep, until you come within 15 blocks. When its target is 4+ blocks higher or lower. Splash potions, lingering clouds and burning never work.
+OPEN: While it roars. Its first roar when it wakes lasts 3.5 seconds, and you can already hurt it then. Arrows work too.
+WATCH: The tail spin hits all around it. Below half health it spins twice, so do not step in after the first. Its stomp sends out three shockwaves.
+TIP: Get your hits in during the roar. When the roar ends it runs faster for 2 seconds.
+PROOF: SkeletosaurusEntity.hurt, isSleep (only state 1, wake state 2 lasts 70 ticks), updateWithAttack states 5 to 8, tick (isSpeedy); SkeletosaurusEntity$3 (double tail at MEDIUM or HIGH)
+SURE: yes
+
+NAME: Withered Abomination
+ID: legendary_monsters:withered_abomination
+WHERE: The Citadel chapel. Also Soul Fortress Remains in the Nether, where the Eye Of Soul points.
+NOHIT: Asleep, until you come within 15 blocks. When its target is 4+ blocks higher or lower. Fire, lava, wither, splash potions and lingering clouds never work.
+OPEN: Right after its rushing dash ends. It needs over 1 second. Arrows work on it too.
+WATCH: The two-arm slam, which sends shockwaves out from it. Its hits wither you if you do not block.
+TIP: Below half health it can dash again right after a dash if you are 5 or more blocks away. Stay close and it stops after one.
+PROOF: Withered_AbominationEntity.hurt, isSleep, setTimesToUseDashBasedOnCrackiness; Withered_AbominationEntity$7.canUse (distance 5 or more); AreaAttack (WITHER if not blocking); states 5 and 12
+SURE: yes; OPEN is worked out from attack timing (state 12 lasts 30 ticks, hit at 3)
+
+NAME: Umvuthi, the Sunbird
+ID: mowziesmobs:umvuthi
+WHERE: Umvuthana grove, in savannas.
+NOHIT: While a healer keeps the Sunblock effect on him. Then nothing hurts him.
+OPEN: Kill the healers, the Umvuthana Cranes, first. Then hit him. He calls more after every 45 health he loses.
+WATCH: Sunstrike lands where you are heading, so change direction. Below 60 percent health he fires a sun beam, and a Supernova that first pulls you in.
+TIP: Wear an Umvuthana mask and he will not attack you first. Run from the Supernova once the pull stops.
+PROOF: EntityUmvuthi.hurt (SUNBLOCK), tick (HEALTH_LOST_BETWEEN_SUNBLOCKERS 45, healthRatio 0.6), lambda$registerGoals$8 (UmvuthanaMask); EntityUmvuthanaCrane.sunBlockTarget; SupernovaAbility.tickUsing
+SURE: yes
+
+NAME: Tongbi, the Sculptor
+ID: mowziesmobs:sculptor
+WHERE: Monastery, high on mountain peaks.
+NOHIT: Only when you pass his test and while he vanishes after it. He answers arrows and other shots with a small boulder that gets in the way.
+OPEN: He only fights back below 80 percent health, so open with your strongest hits.
+WATCH: He rises on a tall stone pillar and throws the floating boulders at you. Keep moving, and do not stand where they fly.
+TIP: You do not have to kill him. Give him a Bluff Rod, climb to the top without building, breaking or flying, and right-click him to pass.
+PROOF: EntitySculptor.hurt (PASS_TEST, DISAPPEAR_ABILITY); EntitySculptor$5.canUse (DEFENSE_HEALTH_THRESHOLD 0.8); GuardBehaviorGoal.canUse and GuardAbility; AttackAbility; lang sculptor.trade.button.hover
+SURE: yes
+
+
+NAME: Elder Guardian
+ID: minecraft:elder_guardian
+WHERE: Ocean monuments. Each one holds three.
+NOHIT: Never fully immune. Melee hits hurt you back while its spikes are out.
+OPEN: Hit it while it swims, when its spikes are pulled in. Bows never trigger the spikes.
+WATCH: Its laser locks on and always hits unless you break its line of sight. It also gives you Mining Fatigue.
+TIP: Bring water breathing and milk. Fight near a wall you can hide behind to cancel the laser.
+PROOF: Vanilla knowledge, not read from bytecode
+SURE: yes, vanilla
+
+NAME: Ender Dragon
+ID: minecraft:ender_dragon
+WHERE: The main island in the End. Four End Crystals on the portal call it back.
+NOHIT: Arrows do nothing while it is perched on the portal. End Crystals heal it.
+OPEN: Hit its head while it perches. The head takes full damage and the rest of the body takes far less.
+WATCH: Purple breath clouds on the ground, and the charge that throws you into the air.
+TIP: Break every End Crystal first. Beds explode in the End and hurt it a lot while it perches.
+PROOF: Vanilla knowledge, not read from bytecode
+SURE: yes, vanilla
+
+NAME: Warden
+ID: minecraft:warden
+WHERE: Deep Dark. Sculk shriekers call it after several warnings.
+NOHIT: Nothing blocks your hits after it has dug out of the ground.
+OPEN: Hit it from range while it hunts for you, then keep moving.
+WATCH: Its sonic boom goes through walls and shields. Its melee hits are huge.
+TIP: It is blind. Sneak, and throw snowballs to send it the wrong way.
+PROOF: Vanilla knowledge, not read from bytecode
+SURE: yes, vanilla
+
+NAME: Wither
+ID: minecraft:wither
+WHERE: Build a T of soul sand or soul soil and put three wither skeleton skulls on top.
+NOHIT: It cannot be hurt while it charges up after you build it. Below half health, arrows do nothing.
+OPEN: Shoot it above half health. Below half it flies lower, so switch to melee.
+WATCH: The big blast when it finishes charging, and the skulls that give you Wither.
+TIP: Smite works on it. Fight it in a tight tunnel deep underground.
+PROOF: Vanilla knowledge, not read from bytecode
+SURE: yes, vanilla
+
+NAME: Forsaken
+ID: alexscaves:forsaken
+WHERE: Forlorn Hollows cave. Underzealots make one with a ritual on a Vesper.
+NOHIT: No immunity. Golems do only half damage to it.
+OPEN: Hit after a slam or slash. Below half health, keep it in light so it cannot heal.
+WATCH: It grabs you and bites, smashes the ground, and fires a long-range sonic blast.
+TIP: Below half health it heals in the dark. Light level 5 or more stops it from starting, so place torches.
+PROOF: ForsakenEntity.hurt; tick: health below 0.5, light 4 or less sets darkness, heals 1 each 30 ticks. WHERE from in-game book
+SURE: yes
+
+NAME: Hullbreaker
+ID: alexscaves:hullbreaker
+WHERE: Abyssal Chasm, in deep water.
+NOHIT: Never immune, but arrows and other projectiles do much less damage.
+OPEN: Use melee. Hit it right after a bite or ram, before it turns around.
+WATCH: A bite, and a head ram that hits 1.5 times as hard. It attacks from about 7 blocks.
+TIP: It hunts anything that glows or gives off light. Turn off submarine lights and stay dark to avoid it.
+PROOF: HullbreakerEntity.hurt projectile x0.65; HullbreakerPartEntity.hurt x0.35; HullbreakerMeleeGoal. Light rule from in-game book
+SURE: yes
+
+NAME: Luxtructosaurus
+ID: alexscaves:luxtructosaurus
+WHERE: Throw an Ominous Catalyst into the top of a volcano in the Primordial Caves.
+NOHIT: Hits landing within half a second of the last one do about a third. Projectiles do about half. It has 20 armor.
+OPEN: Use slow, heavy hits, not fast weak ones. Strike after a stomp or tail spin.
+WATCH: The stomp, the leap, and the tail spin that knocks shields down. When it roars it can turn enraged and spew flames.
+TIP: Do not spam fast swings. Wait half a second between swings.
+PROOF: LuxtructosaurusEntity.hurt reducedDamageTicks x0.35 for 10 ticks; getProjectileDamageReduction 0.55; heals only versus a non-player target with no player in 150 blocks
+SURE: yes
+
+NAME: Tremorzilla
+ID: alexscaves:tremorzilla
+WHERE: Hatch a Tremorzilla Egg with a nuclear blast. It leaves you alone until something hurts it.
+NOHIT: Never immune, but projectiles do only about a third of their damage.
+OPEN: Use melee. Hit it between stomps and tail swings.
+WATCH: Its back plates glow and sink in, then it fires a beam up to 100 blocks long. Its feet and tail hit hard too.
+TIP: Finish it fast: it heals quickest at low health. You can also tame it by feeding it Waste Drums.
+PROOF: TremorzillaEntity.hurt x0.35; part x0.35; tick healEveryTick 5 per 10 ticks at 20 percent health or less; mobInteract WASTE_DRUM
+SURE: yes; beam range is from the in-game book
+
+NAME: Void Worm
+ID: alexsmobs:void_worm
+WHERE: Throw a Mysterious Worm into the void in the End.
+NOHIT: No shield. Fire, lava, falling and the void do nothing to it.
+OPEN: Hit only the head, when it flies in to bite you.
+WATCH: Up to four homing crystals from its mouth, then a bite. It also opens portals to reach you.
+TIP: Do not kill body parts. Each one you kill splits the worm into two worms.
+PROOF: EntityVoidWorm.isInvulnerableTo; EntityVoidWormPart.die spawns a new worm with half max health. Crystals from in-game book
+SURE: yes
+
+NAME: Warped Mosco
+ID: alexsmobs:warped_mosco
+WHERE: A Crimson Mosquito turns into one after drinking from a Mungus covered in warped fungus.
+NOHIT: No special protection.
+OPEN: Hit it after a slam or punch misses.
+WATCH: The slam that throws you up, and the grab where it drinks your blood to heal. It spits from range.
+TIP: Stay out of its grab so it cannot heal.
+PROOF: EntityWarpedMosco has no hurt override; EntityCrimsonMosquito.tick isWarpedMoscoReady; attacks PUNCH, SLAM, SUCK, SPIT
+SURE: yes; the healing is from the in-game book
+
+NAME: Nether Gauntlet
+ID: bosses_of_mass_destruction:gauntlet
+WHERE: Arena in the Nether. Break the Ancient Carved Blackstone to wake it.
+NOHIT: Normally only its eye can be hurt. This pack has Better Combat, which turns that rule off, so any part counts.
+OPEN: Hit it after a punch ends, before it lifts off again.
+WATCH: The punch that smashes blocks, the spinning punch, and an eye laser. It can also blind you.
+TIP: Swing at any part. If a hit only clinks, aim for the eye in the open palm.
+PROOF: GauntletHitboxes.shouldDamage: disableHitboxesForCompatibility is set when bettercombat is loaded, then returns true
+SURE: yes from code; not tested in game
+
+NAME: Night Lich
+ID: bosses_of_mass_destruction:lich
+WHERE: Lich Tower in cold biomes. Use Soul Stars on its Chiseled Stone Altars.
+NOHIT: No shield or immunity.
+OPEN: Chase it after a teleport. Keep attacking, because it heals when it has no target.
+WATCH: Comets that explode, missiles that slow you, and summoned minions. It does a stronger move at 75, 50 and 25 percent health.
+TIP: Soul Stars drop as you kill undead, about one per 50 kills.
+PROOF: LichEntity: damage handlers always allow damage; CappedHeal with no target; LichUtils rage modes; config numEntitiesKilledToDropSoulStar 50
+SURE: yes; number of altars not confirmed
+
+NAME: Obsidilith
+ID: bosses_of_mass_destruction:obsidilith
+WHERE: Arena in the End. Use an Eye of Ender on the Obsidian Altar.
+NOHIT: While its rune pillars stand, it is shielded and all hits do nothing. It raises them at 75, 50 and 25 percent health.
+OPEN: Break the glowing Obsidian Rune block on every pillar. The shield drops when the last one is gone.
+WATCH: Bursts and waves from the ground, spikes, and a big falling slam. Move off marked ground.
+TIP: Keep a good pickaxe on your hotbar for the pillars.
+PROOF: ShieldDamageHandler.shouldDamage while isShielded; ObsidilithEntity.serverTick isShielded = activePillars not empty, checks OBSIDILITH_RUNE
+SURE: yes; pickaxe need is a guess
+
+NAME: Void Blossom
+ID: bosses_of_mass_destruction:void_blossom
+WHERE: Citadel causeway if you come by the verdant road. Also in underground caverns, where it appears when you come close.
+NOHIT: Never immune. Melee hits on its thorny parts hurt you back.
+OPEN: Aim for the flower, or shoot it. Bows never get the thorn damage.
+WATCH: Spikes from the ground, spore balls that poison, and leaf blades.
+TIP: At half health and below it can grow small Void Blossoms that heal it. Break them at once.
+PROOF: VoidBlossomCompoundHitbox.afterDamage thorns on spikedBoxes unless projectile; VoidBlossomBlock.healNearbyEntities; MoveLogic hpMilestones
+SURE: yes; safe part being the flower is likely, not proven
+
+NAME: Bloxy
+ID: bloxysstructures:bloxy
+WHERE: Mothership in the Adventure Realm. Right-click its altar.
+NOHIT: Never immune. Potions, poison and lightning do nothing.
+OPEN: Hit it after it teleports or throws its scythe.
+WATCH: It throws a scythe and teleports. It changes phase during the fight.
+TIP: Use melee. When an arrow hits it, it usually teleports away.
+PROOF: BloxyEntity.hurt blocked types; BloxyEntityIsHurtProcedure: ARROW and random below 0.75 teleports; altar in mothershipflipped3.nbt
+SURE: yes; second phase attacks not read in full
+
+NAME: Inferno Hydra
+ID: bloxysstructures:inferno_hydra
+WHERE: Arena at the big illager castle in the Adventure Realm. Right-click its altar.
+NOHIT: No shield. Standing in fire, falling, lightning and dragon breath do nothing to it.
+OPEN: Hit it in the short gap after a shot. It attacks about once a second.
+WATCH: Fireballs, plus other shots after a few attacks.
+TIP: Bring fire resistance.
+PROOF: InfernoHydraEntity.hurt blocked types; InfernoHydraOnEntityTickUpdateProcedure attackcooldown 20 and shoot
+SURE: yes; fire resistance helping is a guess
+
+NAME: Mushroom King
+ID: bloxysstructures:mushroom_king
+WHERE: Arena at the big illager castle in the Adventure Realm. Right-click its altar.
+NOHIT: Arrows do nothing. Potions, poison and Wither do nothing either.
+OPEN: Use melee. Hit it after it lands from a leap.
+WATCH: It leaps at you every 10 seconds. Touching it gives you Purple Poison for 8 seconds.
+TIP: Put the bow away. Hit and step back so it never touches you.
+PROOF: MushroomKingEntity.hurt AbstractArrow returns false; TickUpdate attackcooldown 200; PlayerCollides PURPLE_POISON 160 ticks
+SURE: yes
+
+NAME: Prince Of Darkness
+ID: bloxysstructures:prince_of_darkness
+WHERE: Arena at the big illager castle in the Adventure Realm. Right-click its altar.
+NOHIT: No special protection. Standing in fire, falling and cactus do nothing.
+OPEN: Hit it after its shockwave goes off.
+WATCH: It teleports to you, then sets off a shockwave about two seconds later. The blast throws players nearby.
+TIP: When it teleports next to you, run about 12 blocks away.
+PROOF: PrinceOfDarknessEntity.hurt; TickUpdate Shockwave counter: teleport at 120 to 200, blast at 240 with a 12-block box
+SURE: yes; safe distance is a guess
+
+NAME: Dire Hound Leader
+ID: born_in_chaos_v1:dire_hound_leader
+WHERE: Spawns at random in the Overworld.
+NOHIT: Never immune. After losing 20 health, it takes 20 percent less for 7 seconds each time it calls hounds.
+OPEN: Hit hard at the start, before it calls its pack.
+WATCH: It calls Dread Hounds when you hurt it. Its bite can cause Bone Fracture.
+TIP: Fight with your back to a wall so the pack cannot surround you.
+PROOF: DireHoundLeadercallProcedure: health at or below max minus 20, DAMAGE_RESISTANCE 140 ticks level 1, spawns DREAD_HOUND
+SURE: yes
+
+NAME: Fallen Chaos Knight
+ID: born_in_chaos_v1:fallen_chaos_knight
+WHERE: Spawns in dark places in the Overworld, on the surface or underground.
+NOHIT: No special protection, but it has 20 armor, so weak hits do very little.
+OPEN: Any time.
+WATCH: Plain melee swings. It can break doors.
+TIP: Use slow, heavy hits to get through the armor.
+PROOF: FallenChaosKnightEntity.hurt blocks only DROWN; createAttributes armor 20, health 40
+SURE: yes
+
+NAME: Krampus
+ID: born_in_chaos_v1:krampus
+WHERE: Cold Overworld biomes in the dark, from about day 10. Killing villagers or pets and rare animals can also call it.
+NOHIT: Arrows do nothing. It cannot be hurt for its first 2 seconds. Lightning and Wither do nothing.
+OPEN: Use melee once it has fully appeared.
+WATCH: Hitting it up close freezes you for 2 seconds. At 60 percent health it starts a freezing snow storm for 40 seconds.
+TIP: Push hard above 60 percent health, then step out of the snow storm.
+PROOF: KrampusEntity.hurt AbstractArrow; PriNachalnom DAMAGE_RESISTANCE amp 4 for 35 ticks; PriRanienii SNOW_STORM at 0.6 health
+SURE: yes; stepping out of the storm is a guess
+
+NAME: Lifestealer
+ID: born_in_chaos_v1:lifestealer
+WHERE: Dark places in the Overworld, from about day 10.
+NOHIT: Arrows, tridents, fire and Wither do nothing. After it changes form it cannot be hurt for 2 seconds.
+OPEN: Use melee. It changes into its true form on the first hit, so save big hits for after that.
+WATCH: It steals health with its hits. When it stops and charges a dark splash, it takes 80 percent less.
+TIP: Back away when it slows down to charge the splash, then hit it afterward.
+PROOF: LifestealerEntity.hurt; PriObnovlienii: health below max spawns TRUE_FORM; DarkSplash RESISTANCE amp 3 for 70 ticks
+SURE: yes
+
+NAME: Lord Pumpkinhead
+ID: born_in_chaos_v1:lord_pumpkinhead
+WHERE: Use a Transmuting Elixir on an Infernal Evil Pumpkin block.
+NOHIT: Arrows, fire and explosions do nothing. Your hits set off a guard that takes 40 percent less for 5 of every 7 seconds.
+OPEN: Use melee. Save big hits for the short gaps when no new helpers have just appeared.
+WATCH: It calls pumpkin helpers and bombs. Its hits can burn you or turn you into a living bomb.
+TIP: There are three fights: on the horse, on foot, then the body and head apart. Arrows do work on the head.
+PROOF: LordPumpkinheadEntity.hurt; PriRanienii RESISTANCE 100 ticks, BLOCK_BREAK 140; TransmutingElixir proc; TicProcedure HEADLESS and HEAD
+SURE: yes
+
+NAME: Spiders Mother
+ID: born_in_chaos_v1:mother_spider
+WHERE: Dark caves in the Overworld.
+NOHIT: Never immune. When she calls babies, she takes 20 percent less for 4 seconds.
+OPEN: Any time. Hit hard early.
+WATCH: She poisons you and can wrap you in a cocoon. She calls Baby Spiders every 5 seconds while hurt.
+TIP: Kill her first and the babies after.
+PROOF: MotherSpiderSummonProcedure: health below max, RESISTANCE 80 ticks, BLOCK_BREAK 100, BABY_SPIDER; MotherSpiderAtack POISON, LIVING_COCOON
+SURE: yes
+
+NAME: Nightmare Stalker
+ID: born_in_chaos_v1:nightmare_stalker
+WHERE: Dark places in the Overworld, from about day 3.
+NOHIT: Arrows, tridents and Wither do nothing. On very old worlds, it takes up to 60 percent less while enraged.
+OPEN: Use melee. Try to burst it down from half health, when it roars and enrages.
+WATCH: Its hits heal it and give you Wither. It gets stronger the older your world is.
+TIP: It vanishes in clear daylight, so finish it before sunrise or you lose the kill.
+PROOF: NightmareStalkerEntity.hurt; GonProcedure isDay discard, RESISTANCE amp 2 after 2400000 ticks; DamProcedure WITHER, REGENERATION
+SURE: yes
+
+NAME: Sir Pumpkinhead
+ID: born_in_chaos_v1:sir_pumpkinhead
+WHERE: Break the green-named Infernal Evil Pumpkin block. He also spawns around Halloween.
+NOHIT: Fire, lightning and explosions do nothing. When hit, he takes 40 percent less for 7.5 of every 10 seconds.
+OPEN: Hit him in the gap just before he calls Mr. Pumpkin again. Arrows work on him.
+WATCH: Each guard also calls Mr. Pumpkin helpers. When his horse form is beaten, he fights on foot.
+TIP: Splash him with Magical Depletion first. It stops both the guard and the helpers.
+PROOF: SerPumpkinheadPiProcedure: skipped if MAGIC_DEPLETION, RESISTANCE amp 1 for 150 ticks; InfernalEvilPumpkinS break; SerPumpkinheadG
+SURE: yes; potion trick is from code, not tested
+
+NAME: Supreme Bonescaller
+ID: born_in_chaos_v1:supreme_bonescaller
+WHERE: Dark Tower, or a rare spawn in the Overworld.
+NOHIT: First form: arrows and tridents do nothing. After calling helpers it takes 60 percent less, or 80 percent in form two.
+OPEN: Hit hard at the start, before it loses 5 health and calls helpers. Arrows work on the second form.
+WATCH: It calls Bone Imp Minions. At 15 health it changes into a second form.
+TIP: Splash it with Magical Depletion (Awkward Potion plus Nightmare Claw). It stops the guard and the helpers.
+PROOF: SupremeBonescallerEntity.hurt; BonecallerSupRan amp 2 140 ticks; Bonecall amp 3 160 ticks; both skipped if MAGIC_DEPLETION
+SURE: yes; potion trick is from code, not tested
+
+NAME: Wildfire
+ID: friendsandfoes:wildfire
+WHERE: Citadel in the Nether.
+NOHIT: While it has shields, hits only wear a shield down. Each shield breaks after damage worth a quarter of its health.
+OPEN: Break every shield, then hit the body.
+WATCH: Breaking a shield hurts you. It fires a barrage, calls Blazes and does a shockwave within about 6 blocks.
+TIP: Keep hitting it. If you leave it alone for 15 seconds, its shields start to grow back.
+PROOF: WildfireEntity.hurt: hasActiveShields counts damage to 0.25 max health, breakShield, attacker hurt 8; shield regeneration 300 ticks
+SURE: yes
+
+NAME: Corrupted Champion
+ID: graveyard:lich
+WHERE: Altar on a sky island. At night, use a full Vial of Blood and three bone staff pieces.
+NOHIT: Immune for 20 seconds after it is summoned, for 10 at each phase change, during the falling corpse spell and the hunt.
+OPEN: After the 40-second hunt it goes home and stands stunned for up to 30 seconds. Hit it then.
+WATCH: In the hunt it blinds you and charges. Before that it uses skulls, levitation and healing.
+TIP: Hit it when it heals. Any hit stops the healing. In the last phase it crawls and has no hunt shield.
+PROOF: LichEntity.hurt: getInvulnerableTimer or getPhaseInvulnerableTimer above 0; hunt sets it to 800; enterStunned; setHealTimer(1) on hurt
+SURE: yes
+
+NAME: Invoker
+ID: illagerinvasion:invoker
+WHERE: Woodland mansions. This pack has it turned off in village raids.
+NOHIT: Shooting it can raise a shield that stops all projectiles. Magic never hurts it.
+OPEN: Use melee. Melee hits always work and can break the shield.
+WATCH: Fangs in a ring around it, Vexes, and a burst that throws you up and hurts you if you stand close.
+TIP: Put the bow away and move off as soon as fangs or the burst begin.
+PROOF: Invoker.isInvulnerableTo: WITCH_RESISTANT_TO, or shielded and IS_PROJECTILE; hurt raises or breaks shield; WoodlandMansionPieceMixin
+SURE: yes
+
+NAME: Mutant Creeper
+ID: mutantmonsters:mutant_creeper
+WHERE: A very rare spawn. Chemical X can also turn a creeper into one.
+NOHIT: Explosions heal it. Nothing else is blocked.
+OPEN: Hit it when it is not charging. If it charges, shoot it a few times to stop the charge.
+WATCH: It jumps and explodes on landing. While it charges, melee hits hurt you back.
+TIP: Do not let it charge for 5 seconds or it heals. Run when it dies, because it explodes.
+PROOF: MutantCreeper.hurt IS_EXPLOSION heals, isCharging thorns, chargeHits; ChargeAttackGoal.stop heal 30; tickDeath explode at 100 ticks
+SURE: yes
+
+NAME: Mutant Enderman
+ID: mutantmonsters:mutant_enderman
+WHERE: A very rare spawn. Chemical X can also turn an Enderman into one.
+NOHIT: Arrows and all projectiles do nothing. It also cannot be hurt while it teleports or screams.
+OPEN: Use melee between moves. A hit during its stare stops the stare.
+WATCH: Its stare hurts and blinds you. Its scream hurts and slows everyone near. It throws blocks and makes clones.
+TIP: Hit it as soon as it starts to stare at you.
+PROOF: MutantEnderman.isInvulnerableTo IS_PROJECTILE; hurt blocks during TELEPORT_ANIMATION and SCREAM_ANIMATION, ends STARE_ANIMATION
+SURE: yes
+
+NAME: Mutant Skeleton
+ID: mutantmonsters:mutant_skeleton
+WHERE: A very rare spawn. Chemical X can also turn a skeleton into one.
+NOHIT: No special protection.
+OPEN: Hit it while it draws its bow, but watch for the rib grab.
+WATCH: It crushes you in its ribs up close, and leaps up to fire many arrows.
+TIP: Step back when it dies. Its bones burst and hurt everyone near.
+PROOF: MutantSkeleton.hurt ignores only other mutant skeletons; ConstrictRibsGoal; MultiShotGoal; die shatter damage 7
+SURE: yes
+
+NAME: Mutant Zombie
+ID: mutantmonsters:mutant_zombie
+WHERE: A very rare spawn. Chemical X can also turn a zombie into one.
+NOHIT: While it is grabbing and throwing you, your hits do nothing. Otherwise nothing is blocked.
+OPEN: Hit it after a ground slam.
+WATCH: The ground slam wave, the grab and throw, and a roar that calls zombies.
+TIP: It gets back up after you beat it, up to 3 times. Set it on fire when it falls and it stays dead.
+PROOF: MutantZombie.hurt THROW_ANIMATION; LIVES default 3; die isOnFire sets lives to 0; interactAt; burn_zombie_burn advancement
+SURE: yes
+
+NAME: Dead Beard
+ID: rottencreatures:dead_beard
+WHERE: A very rare spawn on beaches.
+NOHIT: No special protection.
+OPEN: Any time.
+WATCH: At 10 health or less it lights a fuse and blows up after 5 seconds. It calls pirate lackeys too.
+TIP: Kill it within 5 seconds of the fuse, or it blows up and you get no treasure.
+PROOF: DeadBeard.tick: health 10 or less sets fuse 100 then explode and discard; tag shipwreck_beached; dropCustomDeathLoot
+SURE: yes
+
+NAME: Immortal
+ID: rottencreatures:immortal
+WHERE: Can appear when lightning strikes in a storm.
+NOHIT: Arrows and cactus do nothing. Lightning heals it to full. In a thunderstorm, each hit makes it tougher for 3 seconds.
+OPEN: Use melee, best when the thunder has stopped.
+WATCH: A spinning dash that hits hard, and lightning strikes around it.
+TIP: Wait out the storm, or lure it into water. Water makes it vanish, but then you get no kill.
+PROOF: Immortal.hurt cactus and arrow blocked, lightningBolt restoreHealth, hasPower isThundering RESISTANCE; tick isInWater discard
+SURE: yes; exact lightning rule partly read
+
+NAME: Hydra
+ID: threateningly_mobs:hydra
+WHERE: Oceans, beaches and swamps. An Advanced Summon Stone at a Summon Stele can also call one at random.
+NOHIT: No special protection. Lightning and drowning do nothing.
+OPEN: Hit it after an attack. Keep pressure on, because hits sometimes make it heal for 5 seconds.
+WATCH: Its attacks can poison you.
+TIP: Kill the Hydra Cubs that come out when it dies.
+PROOF: HydraEntity.hurt; HydraReviveProcedure 0.15 chance REGENERATION 100 ticks; HydraBehaviorProcedure POISON; HydraDeadSet HYDRA_CUB
+SURE: yes; best time to hit is a guess
+
+NAME: Lich (summon stone)
+ID: threateningly_mobs:lich_re
+WHERE: Most Overworld land biomes. An Advanced Summon Stone at a Summon Stele can also call one at random.
+NOHIT: No special protection. Wither, cactus and drowning do nothing.
+OPEN: Hit it when it finishes a spell or right after it teleports.
+WATCH: It teleports, lifts you into the air, and sends flying heads at you.
+TIP: Carry something to break your fall after it lifts you.
+PROOF: LichReEntity.hurt; LichNewBehaviorProcedure LEVITATION 100 ticks, VICIOUS_HEAD, teleportTo
+SURE: yes; best time to hit is a guess
+
+NAME: Terradragon
+ID: threateningly_mobs:terra_dragon_re
+WHERE: Use an Ultra Summon Stone at a Summon Stele. The boss is picked at random.
+NOHIT: Arrows and explosions do nothing. Standing in fire does nothing. It has 25 armor.
+OPEN: Use melee with heavy hits, after it finishes a slam or a volley.
+WATCH: It throws exploding rocks and fires shots from range.
+TIP: Leave the bow at home and bring your hardest-hitting melee weapon.
+PROOF: TerraDragonReEntity.hurt AbstractArrow, EXPLOSION; armor 25; TerraDragonNewBehavior BLASTROCK, WYVERN_AMMO; SummonUltraTierList
+SURE: yes; best time to hit is a guess
+
+NAME: Earthloong
+ID: threateningly_mobs:the_earthloong
+WHERE: Forests. An Advanced Summon Stone at a Summon Stele can also call one at random.
+NOHIT: No special protection. Lightning and falling do nothing.
+OPEN: Hit it when it stops and roars. It barely moves for about 2 seconds.
+WATCH: It builds up charge, then roars and calls lightning. Move off any marked spot.
+TIP: Stay on the move while it roars, then go back in.
+PROOF: TheEarthloongEntity.hurt; EarthloongStormRoar MOVEMENT_SLOWDOWN 50 ticks on itself; LightingSummon LIGHTING_ALERT
+SURE: yes; opening read from the slow effect, not tested
+
+NAME: Inferno
+ID: threateningly_mobs:the_inferno
+WHERE: Use an Ultra Summon Stone at a Summon Stele. The boss is picked at random.
+NOHIT: No shield. Explosions, dragon breath and cactus do nothing. It has 20 armor.
+OPEN: Hit it when it stands still to breathe fire. It barely moves for about 5 seconds.
+WATCH: A very heavy bite, and a long fire breath from the front.
+TIP: Circle to its side or back during the fire breath.
+PROOF: TheInfernoEntity.hurt; InfernoNewBehavior MOVEMENT_SLOWDOWN 100 ticks on itself, heavy_bite; attack damage 30
+SURE: yes; side being safe is a guess
+
+NAME: Regalhart
+ID: threateningly_mobs:the_regalhart
+WHERE: Use an Advanced Summon Stone at a Summon Stele. The boss is picked at random.
+NOHIT: No special protection. Cactus does nothing.
+OPEN: Hit it after an attack. Save your biggest hits for when it drops to about 80 health.
+WATCH: It charges you and makes vines grow.
+TIP: At 80 health it heals once, very fast, for 3 seconds. Burst it down right there.
+PROOF: TheRegalhartEntity.hurt; RegalhartNatureHamonyProcedure health 80 or less, once, REGENERATION amp 9 for 60 ticks; VINE
+SURE: yes; the charge is a guess
+
+
+
