@@ -5,7 +5,7 @@ Owner, 2026-12-26 about 18:35, their last word on it: "switch the coding over". 
 1. **First the tests:** G1 to G4 of `TESTS-OTHER-PC.md` (branch `claude/gates-40`), pushed. The install of the first 25 waits for them.
 2. `git fetch`, then for each gate a worktree of its own: `git worktree add .claude/worktrees/gate-<id> -b claude/gate-<id> origin/claude/gates-guests`. Never compile in a folder a game runs from. Take the worktree away when the gate is pushed; keep 25 GB of disk free.
 3. Read `NEXT-GATE.md` (the brief), your row and the rules in `README.md`, `BUILDING.md`, `docs/MOB-BUILD.md`. For the quality wanted: `GateC1*.java` here, and `docs/gates/s7-burning-minute.md` on `claude/gate-s7`.
-4. One gate after another, or two to three at once if memory allows. Push after every step. Usage is shared by both PCs: at 80 percent of the week push what there is, stop and tell the owner.
+4. **Use the machine:** 16 cores, 31 GB of memory. Three gates at once, one helper session or agent for each in its own worktree, while no whole-pack game runs; one light game may run beside them. Compiles and previews take turns by themselves (memory). Push after every step. Usage is shared by both PCs: at 80 percent of the week push what there is, stop and tell the owner.
 5. No merge, no install into the owner's pack, no downloads without their yes.
 
 | Order | Gate | Lord |
