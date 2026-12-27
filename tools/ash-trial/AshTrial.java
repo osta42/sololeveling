@@ -681,7 +681,7 @@ public final class AshTrial {
             h.heaviest = Math.max(h.heaviest, event.getNewDamage());
             h.taken++;
             if (!(event.getSource().getEntity() instanceof AshLordVael.Lord)) {
-               LOG.info(P + "{} hurt by {}: {}", h.who.getScoreboardName(), event.getSource().getMsgId(), event.getNewDamage());
+               LOG.info(P + "{} hurt by {} {}: {}", h.who.getScoreboardName(), event.getSource().getMsgId(), event.getSource().getEntity() == null ? "-" : event.getSource().getEntity().getType() + " " + event.getSource().getEntity().getTags(), event.getNewDamage());
             }
             h.by.merge(event.getSource().getEntity() instanceof AshLordVael.Lord lord ? lord.act() : -1, 1, Integer::sum);
          }
