@@ -16,7 +16,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import org.slf4j.Logger;
 
 /**
@@ -36,7 +36,7 @@ public final class ClassPack {
    private static CompoundTag saved;
    private static DeepBoss boss;
    private static float last, lost, all, most;
-   private static final float[] SECOND = new float[20 * 600];
+   private static final float[] SECOND = new float[20 * 240];
    private static final Map<String, Float> TOOK = new TreeMap<>();
 
    private ClassPack() {
@@ -105,6 +105,7 @@ public final class ClassPack {
    }
 
    public static void go(ServerPlayer host) {
+      host.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
       ClassStage.hunter(host, Jobs.Job.GUARDIAN, 100.0F);
       host.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.NETHERITE_HELMET));
       if (!Spire.state(host.server.overworld()).complete()) {
@@ -127,13 +128,15 @@ public final class ClassPack {
       return boss == null ? Vec3.ZERO : boss.getBoundingBox().getCenter();
    }
 
-   /** Nobody dies here: what would have killed the hunter is counted. */
-   @SubscribeEvent(priority = EventPriority.HIGHEST)
-   public static void death(LivingDeathEvent event) {
+   /** Nobody falls here (a fall would end the floor): what would have killed the hunter is counted. */
+   @SubscribeEvent(priority = EventPriority.LOWEST)
+   public static void spare(LivingDamageEvent.Pre event) {
       if (ON && boss != null && event.getEntity() instanceof ServerPlayer player) {
-         event.setCanceled(true);
-         player.setHealth(player.getMaxHealth());
-         deaths++;
+         float most = Math.max(0.0F, player.getHealth() - 1.0F) + player.getAbsorptionAmount();
+         if (event.getNewDamage() > most) {
+            event.setNewDamage(most);
+            deaths++;
+         }
       }
    }
 
@@ -147,6 +150,11 @@ public final class ClassPack {
       last = Math.max(0.0F, boss.getHealth());
       int fought = ticks - 60;
       boolean won = Floors.cleared(host.server) >= 10;
+      if (!won && Floors.floor(host) != 10) {
+         check(false, "the hunter is off the floor after %.0f s", ticks / 20.0F);
+         boss = null;
+         return true;
+      }
       if (won || ticks >= SECOND.length - 1) {
          end(won);
          return true;

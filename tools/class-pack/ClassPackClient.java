@@ -100,6 +100,7 @@ public final class ClassPackClient {
       switch (step) {
          case 0 -> {
             if (t == 1) {
+               mc.resizeDisplay();
                mc.setScreen(new StatusScreen(StatusScreen.Page.SKILLS));
                server(ClassPack::old);
             } else if (t == 25) {
@@ -115,6 +116,7 @@ public final class ClassPackClient {
             if (t == 1) {
                server(ClassPack::go);
             } else if (t == 240) {
+               mc.resizeDisplay();
                server(ClassPack::begin);
                next();
             }
