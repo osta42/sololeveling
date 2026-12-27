@@ -74,6 +74,10 @@ public final class LoreShots {
          LoreHud.onNote(new Net.LoreNote(Lore.number("f01"), 24, 121));
          LoreHud.onHeld(new Net.LoreHeld("Maro", Lore.number("l03"), true));
       }));
+      this.views.add(new View("placed", 1600, 900, 3, 0, false, LoreStage::placed, () -> {
+         LoreHud.clear();
+         Minecraft.getInstance().setScreen(null);
+      }));
       String only = System.getProperty("sololeveling.loreshots.only", "");
       if (!only.isEmpty()) {
          this.views.removeIf(v -> java.util.Arrays.stream(only.split(",")).noneMatch(v.name::contains));
@@ -209,7 +213,7 @@ public final class LoreShots {
    }
 
    private void shoot(Minecraft mc, String name) {
-      String file = "lore-" + (name.startsWith("records") || name.startsWith("questions") || name.equals("notes") ? "story-" : "") + name + ".png";
+      String file = "lore-" + (name.startsWith("records") || name.startsWith("questions") || name.equals("notes") || name.equals("placed") ? "story-" : "") + name + ".png";
       Screenshot.grab(mc.gameDirectory, file, mc.getMainRenderTarget(), msg -> LOG.info(P + "screenshot {}", file));
    }
 

@@ -222,7 +222,7 @@ public final class LoreKeep {
    }
 
    /** Where it was, else its own place, else one of the four cells beside that; null if nothing there is free. */
-   private static BlockPos put(ServerLevel level, Spot spot, BlockPos was) {
+   static BlockPos put(ServerLevel level, Spot spot, BlockPos was) {
       List<BlockPos> tries = new ArrayList<>();
       if (was != null) {
          tries.add(was);
@@ -272,7 +272,7 @@ public final class LoreKeep {
       if (!(level.getBlockEntity(pos) instanceof SignBlockEntity sign)) {
          return false;
       }
-      SignText text = sign.getFrontText().setColor(net.minecraft.world.item.DyeColor.WHITE);
+      SignText text = sign.getFrontText().setColor(net.minecraft.world.item.DyeColor.WHITE).setHasGlowingText(true);   // without the glow white letters are dark grey
       for (int i = 0; i < 4; i++) {
          text = text.setMessage(i, Component.translatableWithFallback(spot.piece.key() + ".line" + (i + 1), ""));
       }

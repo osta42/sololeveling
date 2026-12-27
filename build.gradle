@@ -276,8 +276,8 @@ dependencies {
 // the self-test's stand-in trees stay out of the jar
 tasks.named('jar') { exclude 'datapacks/selftest_trees/**' }
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8'; options.compilerArgs += ['-Xmaxerrs', '2000'] }
-// each check of what lies in the world begins in a new one
-tasks.matching { it.name == 'runHouseServer' }.configureEach { doFirst { delete file('run/house/world') } }
+// each check of what lies in the world begins in a new one; -Poldworld: in what was copied to run/house/world
+tasks.matching { it.name == 'runHouseServer' }.configureEach { doFirst { if (!project.hasProperty('oldworld')) delete file('run/house/world') } }
 tasks.matching { it.name == 'runSpireClient' || it.name == 'runPackShotsClient' }.configureEach { dependsOn ':hollowcrown:classes' }
 // test clients play no sound (owner, 2026-12-20): every run*Client starts with the master volume at 0
 tasks.matching { it.name.startsWith('run') && it.name.endsWith('Client') }.configureEach {

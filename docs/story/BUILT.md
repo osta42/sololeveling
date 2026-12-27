@@ -27,5 +27,5 @@ Quest pages come by themselves: a page is written once its milestone's advanceme
 - `sp_pages2` asks for floors 11 to 20 only (`lore_floors_11`), as its text says; `lore_floors_20` is all twenty (`re_floors`).
 - `sp_quiet` and `fw_open` are not shown until done, as their titles would tell.
 - The fourth question is asked without its last witness until that place is built.
-- Signs: spruce with white letters, as the ash's road signs.
-- The index in Records is 118 wide and says "7/15", so that every set has its whole name.
+- Signs: spruce with bright white letters (glowing: plain white is dark grey on a sign).
+- The index in Records is 124 wide and says "7/15", so that every set has its whole name.

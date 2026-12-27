@@ -22,7 +22,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
  * found, by title; what is missing is only a thin empty line. A question opens to its dots, the porter's hint and his closed envelope.
  */
 final class RecordsPage {
-   private static final int LIST = 118, ROW = 12, ASK = '?';
+   private static final int LIST = 124, ROW = 12, ASK = '?';
    /** The set that is open, by its letter; '?' the questions. */
    static char open = 'f';
    /** The question that is open, or 0 for their list. */
