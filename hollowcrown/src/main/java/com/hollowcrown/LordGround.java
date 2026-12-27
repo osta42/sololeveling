@@ -382,6 +382,7 @@ final class LordGround {
          return;
       }
       if (standIn || !lord.own) {
+         worn(mob);
          exactly(mob, Attributes.MAX_HEALTH, lord.health);
          exactly(mob, Attributes.ATTACK_DAMAGE, lord.attack);
          set(mob, Attributes.KNOCKBACK_RESISTANCE, 1);
@@ -399,6 +400,19 @@ final class LordGround {
       AttributeInstance a = mob.getAttribute(attribute);
       if (a != null) {
          a.setBaseValue(value);
+      }
+   }
+
+   /** What it holds and wears counts from now on and not from its next tick, or the weapon would come on top of the numbers below. */
+   private static void worn(Mob mob) {
+      for (net.minecraft.world.entity.EquipmentSlot slot : net.minecraft.world.entity.EquipmentSlot.values()) {
+         mob.getItemBySlot(slot).forEachModifier(slot, (attribute, modifier) -> {
+            AttributeInstance a = mob.getAttribute(attribute);
+            if (a != null) {
+               a.removeModifier(modifier.id());
+               a.addTransientModifier(modifier);
+            }
+         });
       }
    }
 

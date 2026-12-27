@@ -160,12 +160,16 @@ final class ValeSiteWestgate extends WasteSite {
       if (!(f.begun && f.body != null) && this.loaded(level) && !this.up(level)) {
          this.show(level, 0);
       }
+      if (f.body != null && !f.begun && Math.hypot(f.body.getX() - this.x - POST_X, f.body.getZ() - this.z - POST_Z) > 4) {
+         f.body.getNavigation().moveTo(this.x + POST_X, this.base(), this.z + POST_Z, 1);
+      }
    }
 
    /** He minds his gate and not who reads what is pasted up in the arch. */
    @Override
    void risen(ServerLevel level, Mob lord) {
       sight(lord, 9);
+      lord.restrictTo(this.at((int)POST_X, 0, (int)POST_Z), 3); // or he would stroll into the arch, and wake there
    }
 
    private static void sight(Mob lord, double blocks) {
@@ -177,6 +181,7 @@ final class ValeSiteWestgate extends WasteSite {
 
    @Override
    void begun(ServerLevel level, Mob lord) {
+      lord.clearRestriction();
       sight(lord, 48);
       this.still();
       this.show(level, 0);
@@ -204,7 +209,9 @@ final class ValeSiteWestgate extends WasteSite {
    }
 
    private boolean hangsBack(Mob lord, ServerPlayer p) {
-      return !this.beside(lord, p) || Math.hypot(p.getX() - lord.getX(), p.getZ() - lord.getZ()) > FAR || p.getY() - lord.getY() > HIGH;
+      double off = Math.hypot(p.getX() - lord.getX(), p.getZ() - lord.getZ());
+      // blade to blade across the line itself is not hanging back
+      return off > FAR || off > 5 && !this.beside(lord, p) || p.getY() - lord.getY() > HIGH;
    }
 
    @Override
@@ -245,8 +252,8 @@ final class ValeSiteWestgate extends WasteSite {
       if (tick < this.falls) {
          return;
       }
-      if (!this.inside(lord.getX())) {
-         // he was held up on the way: he is back at his post all the same
+      if (lord.getX() < this.x + LINE + 2.5) {
+         // he was held up on the way, or stands in the gateway itself: he is back at his post all the same
          level.sendParticles(ParticleTypes.CLOUD, lord.getX(), lord.getY() + 1, lord.getZ(), 20, 0.4, 0.8, 0.4, 0.02);
          int px = this.x + (int)POST_X, pz = this.z + (int)POST_Z;
          lord.teleportTo(px + 0.5, level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, px, pz), pz + 0.5);

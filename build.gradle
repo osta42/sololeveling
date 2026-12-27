@@ -31,8 +31,10 @@ neoForge {
             systemProperty 'hollowcrown.proof', 'true'
             systemProperty 'hollowcrown.proof.sites', 'none'
             systemProperty 'hollowcrown.seed', '1'
-            systemProperty 'hollowcrown.wastecheck', 'true'
-            systemProperty 'hollowcrown.sampleplace', 'true'
+            systemProperty 'hollowcrown.wastecheck', (!project.hasProperty('westgate')).toString()
+            systemProperty 'hollowcrown.westgatecheck', project.hasProperty('westgate').toString() // -Pwestgate: the Westgate's captain instead (WestgateCheck); then again with -Pkeep: the same world after a restart
+            systemProperty 'hollowcrown.westgatecheck.again', project.hasProperty('keep').toString()
+            systemProperty 'hollowcrown.sampleplace', (!project.hasProperty('westgate')).toString()
             systemProperty 'sololeveling.samplefloor', 'true'
             jvmArgument '-Xmx4G'
         }
@@ -269,7 +271,7 @@ dependencies {
 tasks.named('jar') { exclude 'datapacks/selftest_trees/**' }
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8'; options.compilerArgs += ['-Xmaxerrs', '2000'] }
 tasks.matching { it.name == 'runSpireClient' || it.name == 'runAshServer' || it.name == 'runPackShotsClient' }.configureEach { dependsOn ':hollowcrown:classes' }
-tasks.matching { it.name == 'runAshServer' }.configureEach { doFirst { project.delete('run/ash/world') } } // a Lord that fell stays away in an old one
+tasks.matching { it.name == 'runAshServer' }.configureEach { doFirst { if (!project.hasProperty('keep')) project.delete('run/ash/world') } } // a Lord that fell stays away in an old one
 // test clients play no sound (owner, 2026-12-20): every run*Client starts with the master volume at 0
 tasks.matching { it.name.startsWith('run') && it.name.endsWith('Client') }.configureEach {
     doFirst {

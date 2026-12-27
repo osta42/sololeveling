@@ -357,16 +357,16 @@ final class WestgateBuild {
 
    private void houses() {
       // Long Street, its western side, then the inner one
-      this.house(-13, -20, -7, -13, E, -15, 0, 4, 0, 3);
+      this.house(-13, -20, -7, -13, E, -15, 0, 4, 0, 2);
       this.house(-11, -30, -5, -23, E, -25, 2, 2, 3, 2);
       this.house(2, -12, 8, -5, W, -9, 1, 5, 1, 3);
       this.house(-1, -4, 6, 0, W, -2, 3, 1, 2, 1);
       // over the cellars: behind the Court and along Crooked Row
       this.house(-3, -32, 4, -25, S, -2, 2, 3, 1, 3);
-      this.house(4, -34, 12, -27, S, 9, 0, 3, 0, 2);
-      this.house(12, -33, 19, -26, S, 15, 1, 4, 1, 3);
+      this.house(4, -34, 12, -27, S, 9, 0, 3, 0, 1);
+      this.house(12, -33, 19, -26, S, 15, 1, 4, 1, 1);
       this.house(19, -29, 26, -21, W, -23, 4, 2, 1, 2);
-      this.house(23, -21, 31, -14, W, -17, 3, 3, 1, 3);
+      this.house(23, -21, 31, -14, W, -17, 3, 3, 1, 2);
       this.house(25, -14, 33, -6, W, -10, 0, 5, 2, 3);
       this.house(26, -6, 33, 1, W, -3, 2, 2, 1, 1);
       this.house(24, 1, 32, 9, W, 3, 1, 4, 2, 2);
@@ -376,8 +376,8 @@ final class WestgateBuild {
       this.house(12, -4, 19, 0, E, -2, 0, 1, 3, 1);
       // round the market and down to the south
       this.house(-13, 5, -7, 12, E, 8, 3, 4, 3, 3);
-      this.house(-6, 18, 1, 25, E, 21, 1, 3, 3, 2);
-      this.house(8, 21, 15, 28, W, 24, 2, 3, 2, 3);
+      this.house(-6, 18, 1, 25, E, 21, 1, 3, 3, 1);
+      this.house(8, 21, 15, 28, W, 24, 2, 3, 2, 1);
       this.house(18, 16, 25, 23, N, 21, 0, 2, 2, 1);
       // out here only the plans of them are left in the grass
       this.house(-14, 16, -9, 23, E, 19, 4, 0, 0, 0);
@@ -426,7 +426,7 @@ final class WestgateBuild {
       this.set(cx, b + 9, cz - 1, WasteKit.under(Blocks.POLISHED_DIORITE_STAIRS, S));
       this.set(cx, b + 10, cz, WasteKit.slab(Blocks.POLISHED_DIORITE_SLAB, false));
       this.set(cx - 2, b + 3, cz + 1, WasteKit.slab(Blocks.POLISHED_DIORITE_SLAB, false)); // the arm, where it fell
-      this.set(cx + 1, b + 3, cz + 1, Blocks.CANDLE.defaultBlockState().setValue(CandleBlock.CANDLES, 3).setValue(CandleBlock.LIT, true));
+      this.set(cx + 1, b + 3, cz + 1, Blocks.LANTERN);
       // stalls: two feet of stone and a board of it between them
       for (int[] s : new int[][] {{0, 5, 0}, {-1, 13, 1}, {9, 17, 0}, {13, 13, 1}, {8, 3, 0}}) {
          int g = this.g(s[0], s[1]);
@@ -572,6 +572,20 @@ final class WestgateBuild {
          this.set(b[0], b[1], b[2], this.k.chance(b[0], b[1], b[2]) < 0.5 ? Blocks.MUSHROOM_STEM : Blocks.CALCITE);
       }
       this.set(-21, WINCH - 1, -4, hanging());
+      // the ground behind is higher: three broad steps up into the town, between low cheeks
+      for (int i = 0; i < 3; i++) {
+         int x = -15 + i, h = F + 1 + i;
+         for (int z = -7; z <= -1; z++) {
+            int g = this.g(x, z);
+            if (z == -7 || z == -1) {
+               this.k.foot(x, z, this.y0 + Math.max(g, h), this.body);
+               continue;
+            }
+            this.k.foot(x, z, this.y0 + h - 1, this.rough);
+            this.air(x, z, h, Math.max(g, h) + 4);
+            this.set(x, h, z, WasteKit.stair(this.k.chance(x, h, z) < 0.25 ? Blocks.MOSSY_STONE_BRICK_STAIRS : Blocks.STONE_BRICK_STAIRS, E));
+         }
+      }
       // creeper over the front
       for (int z = -7; z <= -1; z++) {
          if (z != -4 && this.k.noise(z, 4, 2, 14) > 0.1) {

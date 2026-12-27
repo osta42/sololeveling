@@ -1364,6 +1364,10 @@ public final class SelfTest {
       int regen = Affixes.Affix.REGENERATING.bit();
       this.check("a boss that rolls Regenerating gets another affix instead, other monsters keep it", (Affixes.fitting(regen, true) & regen) == 0
          && Integer.bitCount(Affixes.fitting(regen, true)) == 1 && Affixes.fitting(regen, false) == regen);
+      net.minecraft.world.entity.monster.WitherSkeleton captain = net.minecraft.world.entity.EntityType.WITHER_SKELETON.create(player.serverLevel());
+      captain.getPersistentData().put(Affixes.LORD, new net.minecraft.nbt.CompoundTag());
+      Affixes.apply(captain, regen);
+      this.check("the Lord of a place never regenerates, whatever creature it is", !Affixes.has(captain, Affixes.Affix.REGENERATING) && Integer.bitCount(Affixes.mask(captain)) == 1);
       this.check("a pick of two is two different affixes", Integer.bitCount(Affixes.pick(2, player.getRandom())) == 2
          && Integer.bitCount(Affixes.pick(99, player.getRandom())) == Affixes.Affix.values().length && Affixes.pick(0, player.getRandom()) == 0);
       var husk = EntityType.HUSK.create(level);
