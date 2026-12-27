@@ -145,6 +145,7 @@ neoForge {
                 systemProperty 'sololeveling.partytrial', who.toLowerCase()
                 systemProperty 'sololeveling.partytrial.bus', project.file('run/party-bus').absolutePath
                 systemProperty 'sololeveling.partytrial.only', (project.findProperty('only') ?: '').toString()
+                systemProperty 'sololeveling.partytrial.first', (project.findProperty('first') ?: 'guest').toString()
                 // -PwithCrown: Hollow Crown beside it and a normal world, for the part "lord" alone
                 if (project.hasProperty('withCrown')) {
                     systemProperty 'sololeveling.partytrial.crown', 'true'
