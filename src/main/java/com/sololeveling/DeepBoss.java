@@ -524,6 +524,18 @@ public abstract class DeepBoss extends Monster {
    }
 
    @Override
+   public void baseTick() {
+      super.baseTick();
+      if (this.bar != null && !this.level().isClientSide() && this.isDeadOrDying()) {
+         // its own turn ends with its life, so the bar would keep the last share it had: empty at once, gone after a second
+         this.bar.setProgress(0.0F);
+         if (this.deathTime >= 20) {
+            this.bar.removeAllPlayers();
+         }
+      }
+   }
+
+   @Override
    protected void tickDeath() {
       this.deathTime++;
       if (!(this.level() instanceof ServerLevel level)) {

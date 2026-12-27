@@ -7,7 +7,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
-import java.util.WeakHashMap;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -26,7 +25,7 @@ final class GateC4Fight {
    static final double LENGTH = 2 * FROM;
    /** Ticks between the first lot and the second. */
    private static final int SECOND = 14;
-   private static final Map<GateStage, GateC4Fight> ALL = new WeakHashMap<>();
+   private static final Map<GateStage, GateC4Fight> ALL = new StageMap<>();
 
    /** The herd on one road. */
    static final class Run {

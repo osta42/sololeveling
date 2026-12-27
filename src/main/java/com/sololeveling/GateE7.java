@@ -2,7 +2,6 @@ package com.sololeveling;
 
 import java.util.List;
 import java.util.Map;
-import java.util.WeakHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -33,7 +32,7 @@ public final class GateE7 extends GatePlan {
    private static DeferredHolder<EntityType<?>, EntityType<GateE7Beast.Crosshatch>> crosshatch;
    private static DeferredHolder<EntityType<?>, EntityType<GateE7Beast.Nib>> nib;
    private static DeferredHolder<EntityType<?>, EntityType<GateE7Blot>> blot;
-   private static final Map<GateStage, GateE7Ink> INKS = new WeakHashMap<>();
+   private static final Map<GateStage, GateE7Ink> INKS = new StageMap<>();
 
    public GateE7() {
       super("e7", 0xE8E6E0);

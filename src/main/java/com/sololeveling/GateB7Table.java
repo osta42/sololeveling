@@ -9,7 +9,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
-import java.util.WeakHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -24,7 +23,7 @@ import net.minecraft.world.phys.Vec3;
 
 /** One evening on the Long Odds: the dealt cards and who breaks them, the two piles, cards in flight, chip towers, the closing (docs/gates/b7-long-odds.md, 2 and 8). */
 final class GateB7Table {
-   private static final Map<GateStage, GateB7Table> ALL = new WeakHashMap<>();
+   private static final Map<GateStage, GateB7Table> ALL = new StageMap<>();
    static final int BOOT = 0, WHEEL = 1, EYE = 2, COIN = 3;
    static final String[] CARDS = {"boot", "wheel", "eye", "coin"};
    private static final int[] LIGHT = {0xF6F2EA, 0xFF4A38, 0x58B4FF, 0xFFB02E};

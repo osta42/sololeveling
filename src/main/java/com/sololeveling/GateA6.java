@@ -3,7 +3,6 @@ package com.sololeveling;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.WeakHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -56,7 +55,7 @@ public final class GateA6 extends GatePlan {
       boolean opened, toy, wheel;
    }
 
-   private static final Map<GateStage, Run> RUNS = new WeakHashMap<>();
+   private static final Map<GateStage, Run> RUNS = new StageMap<>();
 
    public GateA6() {
       super("a6", 0xE0182C);

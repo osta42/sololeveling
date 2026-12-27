@@ -5,7 +5,6 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.WeakHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleOptions;
@@ -50,7 +49,7 @@ public final class GateC8 extends GatePlan {
    static DeferredHolder<EntityType<?>, EntityType<GateC8Folk.Signalman>> SIGNALMAN;
    static DeferredHolder<EntityType<?>, EntityType<GateC8Conductor>> CONDUCTOR;
 
-   private static final Map<GateStage, Journey> JOURNEYS = new WeakHashMap<>();
+   private static final Map<GateStage, Journey> JOURNEYS = new StageMap<>();
    private static final double WAKES = 14;
    /** The first block of the van, the first and the second carriage, and of the gangway before each. */
    private static final int[] CUTS = {GateC8Place.VAN0 - 2, GateC8Place.FIRST0 - 2, GateC8Place.SECOND0 - 2}, ENDS = {GateC8Place.VAN1, GateC8Place.FIRST1, GateC8Place.SECOND1};
@@ -892,7 +891,9 @@ public final class GateC8 extends GatePlan {
       stage.after(46, () -> j.door(GateC8Place.SALOON0, false));
       stage.after(116, () -> {
          j.lamps(GateC8Place.SALOON0, GateC8Place.SALOON1, false);
-         j.door(GateC8Place.SALOON0, true);
+         if (!stage.won) {
+            j.door(GateC8Place.SALOON0, true);
+         }
       });
    }
 

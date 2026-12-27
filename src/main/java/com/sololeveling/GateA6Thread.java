@@ -3,7 +3,6 @@ package com.sololeveling;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.WeakHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.DustParticleOptions;
@@ -31,7 +30,7 @@ public final class GateA6Thread {
    static final double CORNER = 2.3;
    private static final int BROKEN = 800, HOLDS = 200, AGAIN = 600;
    static final Vec3 RED = Vec3.fromRGB24(0xE0182C);
-   private static final Map<GateStage, GateA6Thread> ALL = new WeakHashMap<>();
+   private static final Map<GateStage, GateA6Thread> ALL = new StageMap<>();
 
    /** A stone that stands, or lies broken until then. */
    static final class Stone {
