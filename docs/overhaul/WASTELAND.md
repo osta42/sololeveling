@@ -51,7 +51,9 @@ From the draft of `LORE.md` as it stood on 27 December, 02:26 (not final; read t
 | Dry Aqueduct, `dry-quay`, `rays-shoal` | one river, led away | one line in the land: the dry bed runs past all three where the ground allows |
 | Steam Terraces | the old healing spring, which nobody thought worth taking | as planned: unguarded, and it heals |
 
-Written pieces stand where the story's own list puts them; each place keeps one lectern, wall or chest free for that.
+Written pieces stand where the story's own list puts them (`docs/story/PIECES.md`, set 3, each with its spot; history in `LORE.md`, section 8). Each place keeps one lectern, wall or chest free for that. Three stand outside the 21 places and need a spot from the builder: **v34** a resting bench where the Mourners' Ring crosses the Mourners' Way, **v35** inside the ring of stones on top of the Black Table, **v36** in the wreck at the bottom of the Long Cut. The road, the mountain, the gorge and the carter have their history there too.
+
+**What the frame records for each hunter,** for everybody who was there: any place seen, a watch lamp lit or visited, each Lord beaten by name. The story's code reads it.
 
 **For a whole party, always** (story session, which leads tonight): whatever tells a piece of the story works for every hunter, also one who comes later. A book on a lectern can be read and not taken; nothing that tells something lies in a chest that is rolled once for the world; a Lord's keepsake is each hunter's own; a watch lamp that burns already still gives its marks to whoever climbs up later. New names and lines are asked of the story session, not invented.
 
