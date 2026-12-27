@@ -69,7 +69,14 @@ public final class Preview {
       String id = args[2].toLowerCase(java.util.Locale.ROOT);
       what = new TreeSet<>(Arrays.asList((args.length > 3 ? args[3] : "all").split(",")));
       Headless.start();
-      plan = GatePlan.of(id);
+      plan = GatePlan.of(id.startsWith("ash-") ? "a7" : id); // a Lord of the ash stands on a gate's stage, which is not drawn
+      if (id.startsWith("ash-")) {
+         com.sololeveling.Stage.ash = com.sololeveling.Stage.ash(id.substring(4));
+         if (com.sololeveling.Stage.ash == null) {
+            System.out.println("No Lord " + id.substring(4));
+            System.exit(2);
+         }
+      }
       if (plan == null) {
          System.out.println("No gate " + id + ": built are " + GatePlan.gates().stream().map(p -> p.id).toList());
          System.exit(2);
@@ -78,8 +85,16 @@ public final class Preview {
       Files.createDirectories(out);
       say = Say.read(args.length > 4 ? Path.of(args[4]) : here.resolve("gates/" + id + ".txt"));
       client();
-      art = FloorArt.of(plan);
-      Map<String, EntityType<? extends FloorMob>> kinds = Stage.kinds(plan);
+      FloorPlan own = Stage.ash == null ? plan : Stage.ash;
+      art = FloorArt.of(own);
+      Map<String, EntityType<? extends FloorMob>> kinds = Stage.kinds(own);
+      if (Stage.ash != null) {
+         creatures(kinds);
+         props(kinds);
+         Skins.LACKS.forEach((shape, bones) -> tell("  the art turns, the shape has not: " + shape + ": " + String.join(", ", bones)));
+         System.out.println("done: " + out);
+         System.exit(0);
+      }
       List<FloorPlan.View> views = new ArrayList<>(plan.views());
       views.addAll(say.views);
       for (String one : what) {
@@ -709,7 +724,7 @@ public final class Preview {
       List<String> titles = new ArrayList<>();
       List<List<Cell>> rows = new ArrayList<>();
       int page = 0;
-      List<String> names = plan.shapes().stream().filter(n -> asked("props", n) && (what.contains(n) || !n.equals("hall") && (!bodies.contains(n) || used.containsKey(n) || say.props.containsKey(n)))).toList();
+      List<String> names = (Stage.ash == null ? plan.shapes() : new ArrayList<>(say.props.keySet())).stream().filter(n -> asked("props", n) && (what.contains(n) || !n.equals("hall") && (!bodies.contains(n) || used.containsKey(n) || say.props.containsKey(n)))).toList();
       for (String name : names) {
          Say.Prop told = say.props.get(name);
          Set<Integer> states = new TreeSet<>();

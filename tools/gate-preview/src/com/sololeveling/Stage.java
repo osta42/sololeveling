@@ -94,7 +94,7 @@ public final class Stage {
 
    /** Every kind of creature of this gate, by its short name. */
    @SuppressWarnings("unchecked")
-   public static java.util.Map<String, EntityType<? extends FloorMob>> kinds(GatePlan plan) {
+   public static java.util.Map<String, EntityType<? extends FloorMob>> kinds(FloorPlan plan) {
       java.util.Map<String, EntityType<? extends FloorMob>> all = new java.util.LinkedHashMap<>();
       for (var held : Deep.CREATURES) {
          String path = BuiltInRegistries.ENTITY_TYPE.getKey(held.get()).getPath();
@@ -103,6 +103,13 @@ public final class Stage {
          }
       }
       return all;
+   }
+
+   /** A Lord of the ash shown instead of the gate's own creatures (id ash-<name>), or null. */
+   public static AshPlan ash;
+
+   public static AshPlan ash(String name) {
+      return AshPlan.lords().stream().filter(p -> p.row.name().equalsIgnoreCase(name)).findFirst().orElse(null);
    }
 
    /** One creature, on its own, of this stage. */
@@ -125,7 +132,7 @@ public final class Stage {
    }
 
    public FloorProp thing(String shape, double x, double y, double z, int state) {
-      return FloorProp.place(this.level, this.plan.full(shape), x, y, z, 0.0F, 1.0F, state);
+      return FloorProp.place(this.level, (ash == null ? this.plan : ash).full(shape), x, y, z, 0.0F, 1.0F, state);
    }
 
    /** The project's own check of this arrangement (FloorCheck), in its words. */
