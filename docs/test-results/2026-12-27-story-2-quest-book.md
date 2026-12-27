@@ -1,8 +1,8 @@
 # Story, piece 2: the quest book, new layout
 
-**PC:** eddiespc, light test client and server (not the whole pack). **Branch:** `claude/story`, commit 948cce30. **Versions:** Solo Leveling 2.81.0, Hollow Crown 0.19.4. Nothing installed, nothing merged. No spoilers in here. (Replaces the report on 8759f94c, the layout before.)
+**PC:** eddiespc, light test client and server (not the whole pack). **Branch:** `claude/story`, commit 948cce30; brought up to date for 3f87dff2. **Versions:** Solo Leveling 2.81.0, Hollow Crown 0.19.4. Nothing installed, nothing merged. No spoilers in here. (Replaces the report on 8759f94c, the layout before.)
 
-**PASSED.** 23 chapters, 242 pages, 29 of them in the Story. With everything built: 41 in the Story.
+**PASSED.** 23 chapters, 249 pages now (242 in the first report), 29 of them in the Story. With everything built: 41 in the Story.
 
 | Test | Result |
 |---|---|
@@ -22,10 +22,12 @@
 - One sentence of `fw_open` pointed to ideas "below"; they stand in another chapter now, so it says where.
 - New pages without a named pay give 10.
 
-**For the story session to decide**
-- `hide_details_until_startable` does nothing in FTB Quests 2101.1.42, so the words of the act before last can be read early. `hide_until_deps_complete` works, but then the page itself is gone from the line until the one before is done.
-- `awakening`, `kingswake`, `spire` and `patient` keep their old subtitles, as the design names no new ones. The first repeats the first act's; the other three say more than the acts do.
+**Decided by the story session, and built**
+- The pages of the last acts and of every floor stay out of the book until their turn. Checked before the castle falls, after it, and after floors 3, 10 and 20: 5 of 5 right.
+- Four new subtitles; two chapters have new titles.
 
-**Left out until what they ask for is built:** 12 pages of the Story, `re_fires`, `re_ash`, `re_ash_all`, `re_town`, the new pages of `gates`, and the chapters for the valley, the ash, its Lords and the secrets.
+**Left out until what they ask for is built:** 14 pages (`va_first`, `va_beacon`, `lo_start`, `lo_seventh`, `ev_first`, `fw_beacons`, `st_lords3`, `st_lords6`, `st_cortege`, `st_captain`, `st_barrow`, `st_kneel`, `re_ash_all`, `re_town`), and with them the chapters that would hold nothing.
 
-**Not tested:** whether a page pays its reward (the command is unchanged), a world with finished pages opened with the new file (ids compared instead), a team of two real players, the whole pack.
+**Tested since:** two real players in one team, each paid by a page; the whole pack (`2026-12-27-story-6-7-two-players.md`).
+
+**Not tested:** a world with finished pages opened with the new file (ids compared instead).
