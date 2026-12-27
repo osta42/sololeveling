@@ -207,3 +207,40 @@ All of this is in 2.79.2, none of it in the installed 2.79.1.
 **a7 Hunt WON** (4,618 ticks) and a4 Hunt won again, both on d6c4399b; s3 Hunt won on f050f38d. With the runs on fb010e3f every hunt and every red gate of the 25 is won by the test hunter.
 
 First two holds with the ordinary hunter, light game, new rule (vanilla gear, as Silent Gear is only in the pack): c3 WON, anchor down to 42 at the lowest reading; s8 WON, down to 21. So with ordinary gear a hold is a real fight, not the walk it was for the level 160 hunter. The whole pack with six holds (c3 c7 b3 a2 s8 s6), new rule and then the rule of 2.79.0, is running.
+
+# 27 December: a hold in the whole pack with an ordinary hunter, both rules
+The note up to 543d8fe8 was read: 4c is being worked on (branch `claude/scroll-buff`), the party pings are written, points 6 and 7 and the new usage limit (stop at 92, begin nothing after 88) too. **V1 of the valley has been started here** on `claude/valley-journey-build`.
+
+Six gates, one hunter alone, whole pack copy. "Left" is the lowest reading of the anchor of 100 (read every 10 seconds).
+
+| Gate | Rule of 2.79.0 | Rule of 2.79.1, installed (run on 2.79.2) |
+|---|---|---|
+| c3 | **lost** | won, 60 left |
+| c7 | **lost** | won, 33 |
+| b3 | **lost** | won, 48 |
+| a2 | won, 92 | won, 91 |
+| s6 | won, 14 | won, 92 |
+| s8 | won, 20 | won, 89 |
+
+The hunter: just the gate's level, no job, no skills, half the points in Strength, a quarter each in Vitality and Intelligence, real swing speed, time to run between creatures. Sword and armour of one metal, crafted the pack's way, graded two below the metal's rank:
+
+| Rank | Level | Gear | Damage of a swing |
+|---|---|---|---|
+| C | 25 | Azure Silver | 22.5 |
+| B | 40 | Crimson Steel | 33 |
+| A | 60 | Tyrian Steel | 57 |
+| S | 80 | Skyforged Alloy | 85 to 122 |
+
+(The hunter of the first pack run was level 160 with a Crystalline Life-Staff and no armour; that is why every hold was easy there.)
+
+**What it says:** the rule of 2.79.1 is right for ranks C and B, where a hunter of the rank lost every hold before. At A and S it is rather kind: s6 and s8 went from 14 and 20 to about 90.
+
+**Proposal for the owner, nothing is changed:**
+1. Leave it as it is (my advice: a hold should be winnable alone, and only six of 32 were measured this way).
+2. If A and S should press harder: no mending of 12 between waves for those two ranks. By sum, not measured, s6 and s8 would then end near 70.
+
+**Both runs ended with "FAIL" in the script, and why:** all six gates were won with a full chest, but the hunter was not taken home. The test is at fault: making the hunter ordinary wiped all his notes, also the one of where he came from. Mended on `claude/gates-next` (34ba5150); being checked in the light game. In every earlier run hunters went home.
+
+Also seen: a new gate WON, 16 of 16 bosses had their turn and changed no block, own world unchanged, in both runs. Lowest 69 frames a second, but for a2, which fell once to 32 or 33 in each run (all its other readings 114 to 119).
+
+**2.79.2 in the whole pack:** a rank A chest held 16 stacks with the pack's own items in them (metals, gems, runes), looked at, fine.
