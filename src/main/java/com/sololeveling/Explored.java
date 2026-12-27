@@ -44,6 +44,11 @@ public final class Explored {
 
    private static final Class<?>[] OF_HUNTER = {ServerPlayer.class, String.class};
 
+   /** After the king is at rest: does a beacon's great basket burn within 60 blocks of this hunter? */
+   public static boolean fire(ServerPlayer player) {
+      return (Boolean)ask("fire", false, new Class<?>[] {ServerPlayer.class}, player);
+   }
+
    /** Has this hunter seen the place? */
    public static boolean seen(ServerPlayer player, String place) {
       return (Boolean)ask("seen", false, OF_HUNTER, player, place);
