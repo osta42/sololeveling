@@ -1,0 +1,10 @@
+{
+  "gatec4.name": "The Thunder Herd",
+  "gatec4.lord": "The Drover",
+  "gatec4.rung": "The herd hears you.",
+  "gatec4.stray": "It was only waiting.",
+  "entity.solo_leveling.gc4_heeler": "Heeler",
+  "entity.solo_leveling.gc4_rodbearer": "Rodbearer",
+  "entity.solo_leveling.gc4_thunderhead": "Thunderhead",
+  "entity.solo_leveling.gc4_drover": "The Drover"
+}
