@@ -319,6 +319,10 @@ public final class GateC3 extends GatePlan {
       }
       boolean hold = stage.clear == GateRoll.Clear.HOLD;
       f.open();
+      // from here on whoever comes over the wall comes for the hunters: two at the Standard would have it down in nine seconds
+      if (hold) {
+         stage.drawn = false;
+      }
       double z = hold ? -14 : -20;
       Mob he = stage.lord(PALADIN, 0, 0, z, hold ? 0 : 180);
       if (he == null) {
