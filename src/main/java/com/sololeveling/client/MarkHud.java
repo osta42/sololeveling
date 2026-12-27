@@ -145,7 +145,7 @@ final class MarkHud {
          keep.add(ping.id());
          track(ping.id(), new Vec3(ping.x(), ping.y(), ping.z()), now);
          if (HEARD.add(ping.id()) && mc.player != null && !ping.owner().equals(mc.player.getUUID()) && MarkSettings.on(MarkSettings.PINGS)) {
-            mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_CHIME, 1.6F, 0.35F));
+            mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_CHIME.value(), 1.6F, 0.35F));
             mc.gui.getChat().addMessage(RaidMarks.ping(ping, mc.level.dimension().location().toString(), RaidMarks.xaero()));
          }
       }

@@ -213,7 +213,7 @@ public final class PartyTrialClient {
          s.put("gate", "" + com.sololeveling.Sys.data(mc.player).num("sgate.state"));
          com.sololeveling.PlayerData own = com.sololeveling.Sys.data(mc.player);
          s.put("marks", MarkHud.last.stream().map(d -> d.what() + ":" + d.name() + (d.spot().edge() ? "@edge" : "")).collect(Collectors.joining(";")));
-         s.put("kinds", MarkHud.marks().pings().stream().map(p -> "" + p.kind()).collect(Collectors.joining(" ")));
+         s.put("kinds", MarkHud.marks().pings().stream().map(m -> "" + m.kind()).collect(Collectors.joining(" ")));
          s.put("minimap", MinimapPing.state());
          s.put("mapdrawn", "" + (System.currentTimeMillis() - MinimapPing.drawnAt < 1000L));
          s.put("log", lastLine(mc));
