@@ -55,6 +55,15 @@ public final class GateD3Warden extends GateLord {
       this.act(OPEN);
    }
 
+   /** Half its health is gone: it draws itself up, as soon as what it is doing is done. False if it cannot yet. */
+   boolean halfway() {
+      if (this.act() != REST && this.act() != OPEN) {
+         return this.act() == TURN;
+      }
+      this.act(TURN);
+      return true;
+   }
+
    /** Golden spores have got into its gills. */
    void caught(float share) {
       if (this.act() == TURN || this.act() == WAKE || !this.isAlive()) {

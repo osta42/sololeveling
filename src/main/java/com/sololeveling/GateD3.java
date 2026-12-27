@@ -240,11 +240,16 @@ public final class GateD3 extends GatePlan {
 
    @Override
    protected void turned(GateStage stage, int phase) {
+      half(stage);
+   }
+
+   /** A Lord of this rank has one phase, and a turn at half its health; a red one has its second phase there. It comes once either way. */
+   static void half(GateStage stage) {
       GateD3Service s = GateD3Service.of(stage);
-      if (s == null) {
+      if (s == null || s.phase > 1) {
          return;
       }
-      s.phase = phase;
+      s.phase = 2;
       s.turnWind();
       Mob lord = stage.lord();
       if (lord == null) {

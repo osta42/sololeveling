@@ -326,6 +326,9 @@ final class GateD3Service {
       if (lord == null || !lord.isAlive()) {
          return;
       }
+      if (this.phase == 1 && lord.getHealth() < lord.getMaxHealth() * 0.5F && !(lord instanceof GateD3Warden he && !he.halfway())) {
+         GateD3.half(this.stage);
+      }
       int now = this.stage.age;
       if (this.gustNext == 0) {
          this.gustNext = now + 160;
