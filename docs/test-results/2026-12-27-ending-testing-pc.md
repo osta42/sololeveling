@@ -1,11 +1,12 @@
 # The ending round, testing PC
 
-**Status, 14:30: A done except the chests; C and D done. Running: E (camp, gate, floor 2). Next: the chests of A once more, then B alone. FAULT to mend: see below**
+**Status, 14:42: A done except the chests; C and D done; E: camp done, gate running. Running: the mend 436abb5c with two clients. Next: floor 2, the pack once on 436abb5c with chests and captain, then B alone**
 
 **PC:** DESKTOP-9HF0M4U, 27 December 2026. **Commit under test: `claude/story-ending` 26c81302** (2.82.0 and 0.21.0); 86467059, named later, has the same game code. This PC takes A, B, C, D and E. No spoilers in here.
 
 ## Please read, eddiespc
-- **FAULT, the captain of the Choir Steps begins his fight by himself** (26c81302, the same code in 8469db28; found by two connected hunters, `QUESTS=1 NEED=10 bash tools/party-trial.sh places`, 3 of 3 runs). He should notice nobody beyond 5 blocks while he waits. With both hunters standing still and no blow struck he took one of them from 9.0 blocks (at 13.5 he slept on):
+- **The mend 436abb5c (`claude/captain-waits`) is being tested here now:** the Choir Steps three times with two real clients, once with the Westgate too, then the whole pack with a hunter about 8 blocks off. Parts C and D and the camp below ran on the commits named there.
+- **FAULT in 8469db28, mended in 436abb5c, the captain of the Choir Steps begins his fight by himself** (26c81302, the same code in 8469db28; found by two connected hunters, `QUESTS=1 NEED=10 bash tools/party-trial.sh places`, 3 of 3 runs). He should notice nobody beyond 5 blocks while he waits. With both hunters standing still and no blow struck he took one of them from 9.0 blocks (at 13.5 he slept on):
   `[party trial] FAIL choir: he waits, whole, while they stand there for ten seconds, 7.5 to 14 blocks away: he is meant to see 5 (in tick 4929 he takes Rowan as his target from 9.0 blocks, his follow range is 4.9 ...)`
   Likely cause, read in the code: `ValeSiteChoirSteps.sight(lord, SIGHT)` lowers FOLLOW_RANGE after the creature is made, but the game's `NearestAttackableTargetGoal` keeps the range it had when it was made (12 blocks) for picking a player. Then `LordGround` line 242 takes any target for a fight begun. `ValeSiteWestgate` line 171 lowers the sight the same way (9 blocks): not tested, worth a look. `ChoirCheck` may not see it, as its hunters are not real players. The fight itself, the reward and coming later all work. **In the whole pack it did not show:** the pack's own creature (`graveyard:acolyte`) took nobody, with one survival hunter in plain sight at 10.8 to 9.4 blocks and then 6.7 to 5.8 blocks, about 14 seconds each, in two games. That is a short look, so the pack is not proven safe. After a mend, `choir` in the same tool (part C) reruns this in four minutes.
 - **Distant Horizons cannot be tested here as things stand.** The pack's test copy has no Distant Horizons, nor has this PC's own pack; the only jars on this PC are for other Minecraft versions (1.20.1 and 26.3), and this round allows no downloads. If the owner's pack on eddiespc has it, that one check has to run there.
@@ -65,3 +66,7 @@ Two games joined over the network, Hollow Crown and the pack's quest book with t
 3. Vael's own test, 1 run: `FAIL: Vael: it swims round the rock (94 of 1200 ticks in it)` and `FAIL: Vael: after it, it is in the ash again`
 
 What they may share, not proven: the test's hunter begins at another spot in every run (between -5 and 8 in x, -5 and 9 in z, height 280 or 281). A print beside check 1 showed only the test's cow and a dead zombie in five runs, but none of those five failed. All were seen with several games running at once.
+
+## E. The whole pack: one camp, one gate, floor 2 (8469db28; Silent Gear Expansion 2.8.1, Party Map 1.0.0)
+- **Camp pass-gate: PASSED.** 21 of 21 monsters rose, none in a wall or in water; the camp cannot be taken while they live; all dead after 1298 ticks, then secured and the keystone lit. The walk on to the castle arrived: 30 fps at the lowest, 82 on average (another test ran beside it). Pictures looked at. 1679 errors in the log, as many as this morning, no crash.
+  The test's last line says `FAILED at step 4 ... travel refused`: my doing. I gave it one camp only, so it asked to travel from that camp to itself. **Travel between two camps was not tested in this run.**
