@@ -259,13 +259,15 @@ public final class GateA8 extends GatePlan {
       if (f == null) {
          return;
       }
+      // they come several at a time: the anchor wears half as fast as elsewhere, so that one hunter can be in time
+      stage.wear = 1;
       int elite = stage.elites(1);
       int[] n = switch (wave) {
-         case 1 -> new int[] {3, 0, 1, 0};
-         case 2 -> new int[] {2, 0, 3, 0};
-         case 3 -> new int[] {2, 2, 1, 0};
+         case 1 -> new int[] {2, 0, 1, 0};
+         case 2 -> new int[] {2, 0, 2, 0};
+         case 3 -> new int[] {1, 2, 1, 0};
          case 4 -> new int[] {2, 0, 1, elite};
-         case 5 -> new int[] {2, 1, 3, 0};
+         case 5 -> new int[] {2, 1, 2, 0};
          default -> new int[] {2, 1, 1, elite};
       };
       int[] k = {wave * 3}, half = {n[0] / 2, n[1] / 2, n[2] / 2, 0};

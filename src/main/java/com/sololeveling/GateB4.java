@@ -266,6 +266,8 @@ public final class GateB4 extends GatePlan {
       if (f == null) {
          return;
       }
+      // they come several at a time: the anchor wears half as fast as elsewhere, so that one hunter can be in time
+      stage.wear = 1;
       int two = stage.elites(1) > 1 ? 1 : 0;
       // Trenchermen, Prickets, Ramblers, the Marshal
       int[] n = switch (wave) {

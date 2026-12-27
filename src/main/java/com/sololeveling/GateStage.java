@@ -40,6 +40,8 @@ public final class GateStage extends FloorStage {
    private boolean found;
    /** In a hold: whether creatures with no hunter near go for the anchor. False while it is out of their reach. */
    public boolean drawn = true;
+   /** In a hold: what one creature at the anchor takes from it every ten ticks, of 100. An elite takes one more. */
+   public int wear = 2;
    /** Kept by the gate's rules: what is left of the anchor, 100 to 0, and ticks left of the time limit, -1 for none. */
    int anchor = 100, timeLeft = -1;
    Mob lord;
