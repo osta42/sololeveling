@@ -170,3 +170,7 @@ From three hunters on only the upper limit and the last point are new. Smaller w
 | **lost** | s8, after 1,477 ticks |
 
 s2 and s8 got smaller waves after that and are being fought again. Self-tests with it (8c16f8c8 and 9867e75e): all passed, 0 failed.
+
+**On fb010e3f all 32 holds are won by one hunter.** s2 three times of three (31, 41 and 36 left), s8 twice of two (57 and 25 left), s6 once more (15 left). Self-test of s2 and s8: 1,048 passed, 0 failed. Close ones, under 30 at least once: s6 15, b3 15, s4 17, a2 25, s8 25.
+
+Still running (00:10): four holds in the whole pack (c3 b3 a8 s8), then hunt and red of the 25 older gates, then the client self-test on fb010e3f. **The mended holds are not in the installed 2.79.0;** installing them needs the owner's yes.
