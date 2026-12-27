@@ -18,7 +18,9 @@ import net.minecraft.world.level.block.state.BlockState;
 final class WasteSiteUnfinishedKing extends WasteSite {
    private static final Direction N = Direction.NORTH, E = Direction.EAST, S = Direction.SOUTH, W = Direction.WEST;
    private static final Direction.Axis X = Direction.Axis.X, Y = Direction.Axis.Y, Z = Direction.Axis.Z;
-   private static final int HEAD_X = -33, HEAD_Z = -2, HAND_X = -9, HAND_Z = 24;
+   private static final int HEAD_X = -33, HEAD_Z = -2, HAND_X = -8, HAND_Z = 25;
+   /** The line he lies along, and where his shoulders begin on it. */
+   private static final int LINE = -4, NECK = -19;
 
    WasteSiteUnfinishedKing() {
       super("unfinished-king");
@@ -47,14 +49,15 @@ final class WasteSiteUnfinishedKing extends WasteSite {
    void build(WasteKit k) {
       this.track(k);
       this.plinth(k);
-      this.robe(k, 25, -5, 14, 7.6, 11);
-      this.robe(k, 9, 3, -9, 7.2, 12);
-      this.torso(k, -9, -5);
+      this.body(k, 0, 20.5);
+      this.body(k, 24, 35.5);
+      this.body(k, 39, 50);
+      this.leftArm(k);
       this.arm(k);
       this.head(k);
       this.works(k);
       k.guard(0, HEAD_X + 4, k.g(HEAD_X + 4, 12) + 1, 12);
-      k.guard(0, 2, k.g(2, -14) + 1, -14);
+      k.guard(0, 6, k.g(6, -19) + 1, -19);
       k.guard(0, 17, k.g(17, 12) + 1, 12);
       k.drifts(0.7);
    }
@@ -85,15 +88,6 @@ final class WasteSiteUnfinishedKing extends WasteSite {
             }
          }
       }
-   }
-
-   private static double[] unit(double x, double y, double z) {
-      double l = Math.sqrt(x * x + y * y + z * z);
-      return new double[] {x / l, y / l, z / l};
-   }
-
-   private static double[] cross(double[] a, double[] b) {
-      return new double[] {a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]};
    }
 
    private static WasteKit.Stuff marble(WasteKit k) {
@@ -256,68 +250,123 @@ final class WasteSiteUnfinishedKing extends WasteSite {
 
    // ---------------------------------------------------------------- the body
 
-   /** The breast, on its back: shoulders to the west, a cloak clasped on it, a chain of office, folds down to the belt. */
-   private void torso(WasteKit k, int cx, int cz) {
-      WasteKit.Stuff stone = marble(k);
-      int g = k.g(cx, cz);
-      double[] b = unit(-1, 0.05, 0.10), c = unit(0.05, 1, 0.06), a = cross(b, c);
-      a = unit(a[0], a[1], a[2]);
-      c = cross(a, b);
-      this.carve(k, cx, g + 3.0, cz, a, b, c, 18, (u, v, w, x, y, z) -> {
-         double m = Math.abs(u), wide = v > 4 ? 10.5 - 0.22 * (v - 4) * (v - 4) * 0.5 : 8.6 + 0.12 * (v + 11);
-         if (v < -11 + 1.2 * Math.sin(u * 0.9) || v > 10.5) {
-            return null;
-         }
-         double body = Math.pow(m / wide, 2.8) + Math.pow(Math.abs(w) / (6.2 + 0.10 * v), 2.8);
-         // folds of the robe, deeper towards the belt
-         double fold = v < 3 ? 0.10 * Math.sin(u * 1.75) : 0;
-         // the socket of the neck
-         if (v > 7.5 && Math.hypot(u, w) < 3.6) {
-            return v > 9.8 || w > 0 ? WasteKit.AIR : stone.at(x, y, z);
-         }
-         if (body > 1 + fold) {
-            // the cloak's edges on both sides
-            if (m > 4.6 && m < 6.6 && w > 0 && body < 1.42 && v > -8) {
-               return fine(k, x, y, z);
-            }
-            // the chain
-            double chain = v - (8.0 - 0.17 * (36 - m * m) * 0.75);
-            if (w > 3 && body < 1.45 && Math.abs(chain) < 0.8 && m < 6.2) {
-               return Math.round(u) % 2 == 0 ? Blocks.CHISELED_QUARTZ_BLOCK.defaultBlockState() : Blocks.SMOOTH_STONE.defaultBlockState();
-            }
-            return null;
-         }
-         if (v < -7.6 && v > -9.8 && body > 0.72) {
-            return Blocks.SMOOTH_STONE.defaultBlockState(); // the belt
-         }
-         return fold < -0.07 && w > 0 ? Blocks.DIORITE.defaultBlockState() : stone.at(x, y, z);
-      });
-      this.cradle(k, cx - 7, cz, 11, true);
-      this.cradle(k, cx + 6, cz, 11, true);
+   /** Half his width at a distance from the neck, and his height as he lies. */
+   private static double wide(double v) {
+      double w = 5.0 + 6.0 * Terrain.smooth(-1.5, 3.5, v);
+      w -= 3.4 * Terrain.smooth(6, 17, v);
+      return w + 3.0 * Terrain.smooth(18, 50, v);
    }
 
-   /** A drum of the long robe, lying: deep flutes, one end dressed flat with a square hole for the dowel. */
-   private void robe(WasteKit k, int cx, int cz, double turn, double r, int length) {
-      WasteKit.Stuff stone = marble(k);
-      int g = k.g(cx, cz);
-      double t = Math.toRadians(turn);
-      double[] b = {Math.cos(t), 0, Math.sin(t)}, c = {0, 1, 0}, a = cross(b, c);
-      double half = length / 2.0;
-      this.carve(k, cx, g + r - 1.6, cz, a, b, c, (int) (r + length), (u, v, w, x, y, z) -> {
-         double d = Math.hypot(u, w), flute = Math.cos(Math.atan2(u, w) * 12), out = r + 0.55 * flute;
-         if (Math.abs(v) > half || d > out) {
-            return null;
+   private static double high(double v) {
+      double h = 6.5 + 3.8 * Terrain.smooth(-1, 5, v);
+      h -= 3.0 * Terrain.smooth(8, 17, v);
+      return h + 2.4 * Terrain.smooth(19, 46, v);
+   }
+
+   /** One sawn length of him, lying on his back: broad smooth planes, the folds of the robe as long furrows that widen to the hem. */
+   private void body(WasteKit k, double from, double to) {
+      int g = k.g(NECK + (int) ((from + to) / 2), LINE);
+      WasteKit.Stuff rough = marble(k);
+      BlockState smooth = Blocks.SMOOTH_QUARTZ.defaultBlockState(), band = Blocks.SMOOTH_STONE.defaultBlockState(), dark = Blocks.DIORITE.defaultBlockState();
+      for (int v = (int) Math.ceil(from); v <= to; v++) {
+         double w = wide(v), h = high(v);
+         boolean cut = v - 1 < from || v + 1 > to, belt = v >= 16 && v <= 18;
+         for (int z = -14; z <= 14; z++) {
+            for (int y = -2; y <= 14; y++) {
+               double m = Math.abs(z), f = m / w;
+               // how far out of the stone a block lies: below 1 is in it
+               double in = Math.pow(m / w, 2.8) + Math.pow(Math.max(0, y) / h, 2.4);
+               double skin = Math.pow(m / (w - 1.1), 2.8) + Math.pow(Math.max(0, y) / (h - 1.1), 2.4);
+               double over = Math.pow(m / (w + 1.0), 2.8) + Math.pow(Math.max(0, y) / (h + 1.0), 2.4);
+               BlockState s = null;
+               if (in <= 1) {
+                  s = cut ? Blocks.CALCITE.defaultBlockState() : smooth;
+                  boolean outside = skin > 1;
+                  if (outside && cut) {
+                     s = smooth;
+                  }
+                  // furrows, a block deep, always at the same share of his width
+                  if (outside && v > 18) {
+                     for (double at : new double[] {0.36, 0.62, 0.86}) {
+                        if (Math.abs(m - at * w) < 0.5 && y > 1) {
+                           s = null;
+                        }
+                     }
+                  } else if (!outside && v > 18 && Math.pow(m / (w - 2.1), 2.8) + Math.pow(Math.max(0, y) / (h - 2.1), 2.4) > 1) {
+                     for (double at : new double[] {0.36, 0.62, 0.86}) {
+                        s = Math.abs(m - at * w) < 0.5 && !cut ? dark : s;
+                     }
+                  }
+                  // the last length was never dressed towards the hem
+                  if (v > 44 && s != null) {
+                     double left = k.noise(v * 1.5, z * 1.5 + y, 4, 41);
+                     s = outside && left > 0.35 ? null : rough.at(NECK + v, g + y, LINE + z);
+                  }
+                  // holes for the dowels in every sawn face
+                  if (m <= 1 && y >= 2 && y <= 4 && (v - 2 < from || v + 2 > to) && v > 1 && v < 49) {
+                     s = Blocks.POLISHED_BLACKSTONE.defaultBlockState();
+                  }
+               } else if (over <= 1 && y >= 0) {
+                  if (belt) {
+                     s = m <= 2 && y > 4 ? Blocks.CHISELED_QUARTZ_BLOCK.defaultBlockState() : band;
+                  } else if (v > 18 && v < 34 && m <= 1 && y > 4) {
+                     s = band; // the sash's end
+                  } else if (v >= 1 && v < 16 && y > 2 && Math.abs(m - (8.6 - 0.44 * v)) < 1.0) {
+                     s = Blocks.CALCITE.defaultBlockState(); // the cloak's two borders, meeting at the belt
+                  } else if (y > 4 && Math.hypot(z, v - 9.0) < 2.3) {
+                     s = Math.hypot(z, v - 9.0) < 1.2 ? Blocks.CHISELED_QUARTZ_BLOCK.defaultBlockState() : band; // a seal on his breast
+                  }
+               }
+               if (s != null) {
+                  int x = NECK + v, wz = LINE + z;
+                  if (y == -2) {
+                     k.foot(x, wz, g - 2, WasteKit.of(Blocks.CALCITE));
+                  }
+                  k.set(x, g + y, wz, s);
+               }
+            }
          }
-         if (v > half - 2.5 && Math.abs(u) < 1.5 && Math.abs(w) < 1.5) {
-            return WasteKit.AIR;
+      }
+      this.cradle(k, NECK + (int) from + 3, LINE, (int) wide(from + 3) + 2, true);
+      this.cradle(k, NECK + (int) to - 3, LINE, (int) wide(to - 3) + 2, true);
+      if (from > 0) {
+         return;
+      }
+      // his right shoulder, sawn off square: that arm lies apart
+      for (int x = -3; x <= 3; x++) {
+         for (int y = 0; y <= 8; y++) {
+            if (Math.hypot(x, y - 4) <= 3.7) {
+               for (int z = 8; z <= 12; z++) {
+                  k.set(NECK + 5 + x, g + y, LINE + z, z == 12 ? Math.hypot(x, y - 4) < 1.5 ? Blocks.POLISHED_BLACKSTONE : Math.hypot(x, y - 4) < 2.8 ? Blocks.CALCITE : Blocks.SMOOTH_QUARTZ : Blocks.SMOOTH_QUARTZ);
+               }
+            }
          }
-         if (v < -half + 1.6 * k.noise(x * 1.3 + y, z * 1.3 - y, 3, 41) + 0.6) {
-            return null; // the unfinished end is rough
+      }
+   }
+
+   /** A round limb from one point to another. */
+   private void limb(WasteKit k, double[] a, double[] b, double r0, double r1, WasteKit.Stuff stone) {
+      double far = Math.sqrt((b[0] - a[0]) * (b[0] - a[0]) + (b[1] - a[1]) * (b[1] - a[1]) + (b[2] - a[2]) * (b[2] - a[2]));
+      double[] none = {1, 0, 0}, up = {0, 1, 0}, side = {0, 0, 1};
+      for (double s = 0; s <= 1; s += 0.35 / far) {
+         this.ball(k, a[0] + (b[0] - a[0]) * s, a[1] + (b[1] - a[1]) * s, a[2] + (b[2] - a[2]) * s, none, up, side, 0, 0, 0, r0 + (r1 - r0) * s, stone, false);
+      }
+   }
+
+   /** The left arm is still on him: down his side, and the hand laid on the belt. */
+   private void leftArm(WasteKit k) {
+      int g = k.g(NECK + 10, LINE);
+      WasteKit.Stuff smooth = WasteKit.of(Blocks.SMOOTH_QUARTZ), band = WasteKit.of(Blocks.SMOOTH_STONE);
+      double[] shoulder = {NECK + 4.5, g + 4.5, LINE - 11}, elbow = {NECK + 14.5, g + 3.5, LINE - 13}, wrist = {NECK + 14.5, g + 9.0, LINE - 5}, knuckles = {NECK + 14.5, g + 9.6, LINE - 1};
+      this.limb(k, shoulder, elbow, 3.7, 3.2, smooth);
+      this.limb(k, elbow, wrist, 3.2, 2.7, smooth);
+      this.limb(k, wrist, new double[] {wrist[0], wrist[1] + 0.2, wrist[2] + 0.7}, 3.2, 3.2, band);
+      this.limb(k, wrist, knuckles, 1.7, 1.7, WasteKit.of(Blocks.CALCITE));
+      for (int i = 0; i < 4; i++) {
+         for (int z = 0; z <= 3; z++) {
+            k.set(NECK + 11 + 2 * i, g + (z < 3 ? 10 : 9), LINE + z, Blocks.CALCITE);
          }
-         return d > out - 1.4 && flute < -0.5 ? Blocks.DIORITE.defaultBlockState() : stone.at(x, y, z);
-      });
-      this.cradle(k, cx - 3, cz, (int) r + 2, true);
-      this.cradle(k, cx + 3, cz, (int) r + 2, true);
+      }
    }
 
    /** Two baulks and wedges that keep a piece from rolling. */
@@ -335,51 +384,102 @@ final class WasteSiteUnfinishedKing extends WasteSite {
       }
    }
 
-   /** The right arm, apart: a sleeve, and the hand open on its back with the fingers a little bent. */
+   /** The right arm, apart: sawn off at the shoulder, bent at the elbow, a wide sleeve with its hem, and the hand open on its back. */
    private void arm(WasteKit k) {
-      WasteKit.Stuff stone = marble(k);
       int g = k.g(HAND_X, HAND_Z);
-      double[] b = unit(-1, 0.0, 0.18), c = {0, 1, 0}, a = cross(b, c);
-      // the sleeve, wide at its mouth
-      this.carve(k, HAND_X + 14, g + 2.6, HAND_Z - 2.5, a, b, c, 14, (u, v, w, x, y, z) -> {
-         double out = 3.9 + 0.13 * (v + 8) + 0.35 * Math.cos(Math.atan2(u, w) * 9), d = Math.hypot(u, w);
-         if (v < -8 + 1.5 * k.noise(x * 1.5, z * 1.5 + y, 3, 43) || v > 7.5 || d > out) {
-            return null;
-         }
-         if (v > 5 && d < out - 1.5) {
-            return d < 2.9 ? stone.at(x, y, z) : WasteKit.AIR;
-         }
-         return v > 6.2 ? fine(k, x, y, z) : stone.at(x, y, z);
-      });
-      // wrist and palm
-      this.carve(k, HAND_X, g + 1.4, HAND_Z, a, b, c, 13, (u, v, w, x, y, z) -> {
-         if (v < -8 || v > 6) {
-            return null;
-         }
-         double wide = v < -4 ? 2.7 : 2.7 + 2.2 * Terrain.smooth(-4, 0, v);
-         double deep = v < -4 ? 2.5 : 1.9;
-         double hollow = v > -2 && w > 0 ? 0.9 * Math.max(0, 1 - Math.hypot(u / 3.8, (v - 1.5) / 4.2)) : 0;
-         return Math.pow(Math.abs(u) / wide, 3) + Math.pow(Math.abs(w) / (deep - hollow), 3) <= 1 ? fine(k, x, y, z) : null;
-      });
-      double[][] fingers = {{-3.9, 5.2, 0.86}, {-1.4, 6.8, 1.0}, {1.3, 6.4, 0.95}, {3.8, 4.8, 0.8}};
-      for (double[] finger : fingers) {
-         for (double s = 0; s <= 1; s += 0.03) {
-            double along = 5 + finger[1] * Math.sin(s * 1.35), up = 1.0 + finger[1] * 0.85 * (1 - Math.cos(s * 1.55)), thick = 1.35 - 0.3 * s;
-            this.ball(k, HAND_X, g + 1.4, HAND_Z, a, b, c, finger[0] * (1 + 0.06 * s), along, up, thick, WasteKit.of(Blocks.SMOOTH_QUARTZ), s > 0.93);
+      WasteKit.Stuff smooth = WasteKit.of(Blocks.SMOOTH_QUARTZ), band = WasteKit.of(Blocks.SMOOTH_STONE);
+      double[] top = {24, g + 3, 22.5}, elbow = {11, g + 3, 20}, cuff = {-1, g + 3.4, 24.5}, wrist = {HAND_X, g + 2.2, HAND_Z};
+      this.limb(k, top, elbow, 3.9, 3.7, smooth);
+      this.limb(k, elbow, cuff, 3.7, 4.4, smooth);
+      // the sawn end: everything past the plane goes
+      for (int x = 21; x <= 30; x++) {
+         for (int z = 16; z <= 29; z++) {
+            for (int y = g - 1; y <= g + 8; y++) {
+               if (x > 23) {
+                  if (y > k.g(x, z) && k.solid(x, y, z)) {
+                     k.set(x, y, z, WasteKit.AIR);
+                  }
+               } else if (x == 23 && k.solid(x, y, z) && y > g - 1) {
+                  double d = Math.hypot(z - 22.3, y - g - 3);
+                  if (d < 2.7) {
+                     k.set(x, y, z, d < 1.3 ? Blocks.POLISHED_BLACKSTONE : Blocks.CALCITE);
+                  }
+               }
+            }
          }
       }
-      for (double s = 0; s <= 1; s += 0.04) {
-         this.ball(k, HAND_X, g + 1.4, HAND_Z, a, b, c, 4.4 + 3.2 * Math.sin(s * 1.4), -1.5 + 4.6 * s, 0.4 + 3.0 * s * s, 1.45 - 0.25 * s, WasteKit.of(Blocks.SMOOTH_QUARTZ), s > 0.92);
+      // two furrows on the sleeve, and the hem round its mouth
+      for (int x = 0; x <= 9; x++) {
+         double share = (11 - x) / 12.0;
+         int mid = (int) Math.round(20 + 4.5 * share);
+         for (int d = -2; d <= 2; d += 4) {
+            int y = g + 9;
+            while (y > g && !k.solid(x, y, mid + d)) {
+               y--;
+            }
+            k.set(x, y, mid + d, WasteKit.AIR);
+            k.set(x, y - 1, mid + d, Blocks.DIORITE);
+         }
       }
-      int px = (int) Math.round(HAND_X - 1.5), pz = HAND_Z, y = g + 8;
-      while (!k.solid(px, y - 1, pz)) {
-         y--;
+      for (int x = -4; x <= -1; x++) {
+         for (int z = 18; z <= 32; z++) {
+            for (int y = g - 1; y <= g + 10; y++) {
+               double d = Math.hypot(z - 24.6, y - g - 3.4);
+               if (x <= -3 && d <= 5.2 && y > k.g(x, z)) {
+                  k.set(x, y, z, d > 3.9 ? band.at(x, y, z) : x == -4 ? WasteKit.AIR : Blocks.DIORITE.defaultBlockState());
+               } else if (x < -3 && d <= 6 && y > k.g(x, z)) {
+                  k.set(x, y, z, WasteKit.AIR);
+               }
+            }
+         }
       }
-      k.chest(px, y, pz, E, "ruin");
-      // a block to step up by
-      int sx = px + 1, sz = pz - 6;
-      k.foot(sx, sz, k.g(sx, sz) + 1, stone);
-      k.foot(sx, sz + 1, k.g(sx, sz + 1) + 2, stone);
+      this.limb(k, new double[] {-3, g + 2.6, 24.6}, wrist, 2.3, 2.3, smooth);
+      // the palm: eleven wide, a hollow in it
+      int px = HAND_X - 1;
+      for (int i = 0; i <= 9; i++) {
+         double half = 2.6 + 2.9 * Terrain.smooth(-1, 4, i);
+         for (int z = -6; z <= 6; z++) {
+            if (Math.abs(z) > half) {
+               continue;
+            }
+            boolean hollow = i > 2 && i < 8 && Math.abs(z) < 3;
+            k.foot(px - i, HAND_Z + z, g + (hollow ? 1 : Math.abs(z) > half - 1.2 && i < 9 ? 3 : 2), smooth);
+         }
+      }
+      // four fingers, two wide with a space between, rising at the last joint
+      int[] length = {8, 10, 9, 7};
+      for (int n = 0; n < 4; n++) {
+         int z0 = HAND_Z - 5 + n * 3;
+         for (int i = 1; i <= length[n]; i++) {
+            double lift = 5.0 * Math.pow((double) i / length[n], 2.2);
+            int low = g + 1 + (int) Math.round(lift), x = px - 9 - i;
+            for (int z = z0; z <= z0 + 1; z++) {
+               for (int y = i < 4 ? g : low; y <= low + 1; y++) {
+                  k.set(x, y, z, i == length[n] && y == low + 1 ? Blocks.CALCITE : Blocks.SMOOTH_QUARTZ);
+               }
+               if (i > 3) { // the joint before stays joined to this one
+                  k.set(x + 1, low, z, Blocks.SMOOTH_QUARTZ);
+               }
+               if (i == length[n] / 2) {
+                  k.set(x, low + 1, z, WasteKit.slab(Blocks.SMOOTH_QUARTZ_SLAB, false)); // the crease
+               }
+            }
+         }
+      }
+      // the thumb, out to the south
+      for (int i = 0; i <= 7; i++) {
+         int x = px - 2 - i * 3 / 4, z = HAND_Z + 5 + (i + 1) * 2 / 3, low = g + 1 + i / 3;
+         for (int a = 0; a <= 1; a++) {
+            for (int c = 0; c <= 1; c++) {
+               for (int y = i < 3 ? g : low; y <= low + 1; y++) {
+                  k.set(x - a, y, z + c, i == 7 && y == low + 1 ? Blocks.CALCITE : Blocks.SMOOTH_QUARTZ);
+               }
+            }
+         }
+      }
+      k.chest(px - 5, g + 2, HAND_Z, E, "ruin");
+      this.cradle(k, 17, 21, 6, true);
+      this.cradle(k, 5, 22, 6, true);
    }
 
    private void ball(WasteKit k, double px, double py, double pz, double[] a, double[] b, double[] c, double u, double v, double w, double r, WasteKit.Stuff stone, boolean nail) {
@@ -397,29 +497,29 @@ final class WasteSiteUnfinishedKing extends WasteSite {
 
    /** The plinth with both shoes and the hem on it. Its plate looks west, down the row of pieces; nobody has cut anything into it. */
    private void plinth(WasteKit k) {
-      int cx = 40, g = k.g(cx, 0);
+      int cx = 40, g = k.g(cx, LINE);
       WasteKit.Stuff base = k.worn(Blocks.SMOOTH_STONE, Blocks.SMOOTH_STONE, Blocks.STONE_BRICKS, Blocks.ANDESITE), stone = marble(k);
       for (int x = -6; x <= 6; x++) {
          for (int z = -9; z <= 9; z++) {
             int m = Math.max(Math.abs(x) + 3, Math.abs(z));
-            k.foot(cx + x, z, g + 1, k.worn(Blocks.STONE_BRICKS, Blocks.CRACKED_STONE_BRICKS, Blocks.COBBLESTONE));
+            k.foot(cx + x, LINE + z, g + 1, k.worn(Blocks.STONE_BRICKS, Blocks.CRACKED_STONE_BRICKS, Blocks.COBBLESTONE));
             if (m <= 8) {
                for (int h = 2; h <= 5; h++) {
-                  k.set(cx + x, g + h, z, base);
+                  k.set(cx + x, g + h, LINE + z, base);
                }
             }
             if (m == 8) {
-               k.set(cx + x, g + 5, z, Blocks.POLISHED_DIORITE);
+               k.set(cx + x, g + 5, LINE + z, Blocks.POLISHED_DIORITE);
             }
          }
       }
       for (int z = -4; z <= 4; z++) {
          for (int h = 2; h <= 4; h++) {
-            k.set(cx - 5, g + h, z, Math.abs(z) == 4 ? Blocks.SMOOTH_QUARTZ : Blocks.POLISHED_BLACKSTONE);
+            k.set(cx - 5, g + h, LINE + z, Math.abs(z) == 4 ? Blocks.SMOOTH_QUARTZ : Blocks.POLISHED_BLACKSTONE);
          }
       }
       double[] a = {0, 0, 1}, b = {0, 1, 0}, c = {-1, 0, 0};
-      this.carve(k, cx + 1, g + 5, 0, a, b, c, 11, (u, v, w, x, y, z) -> {
+      this.carve(k, cx + 1, g + 5, LINE, a, b, c, 11, (u, v, w, x, y, z) -> {
          if (v < 0.5) {
             return null;
          }
@@ -430,9 +530,10 @@ final class WasteSiteUnfinishedKing extends WasteSite {
                return fine(k, x, y, z);
             }
          }
-         double d = Math.hypot(u / 1.25, (w + 1) * 1.15), flute = Math.cos(Math.atan2(u, w + 1) * 12);
-         if (v < 6.5 + 1.6 * k.noise(x * 1.7, z * 1.7, 3, 47) && d < 5.0 + 0.4 * flute - 0.05 * v) {
-            return flute < -0.5 ? Blocks.DIORITE.defaultBlockState() : stone.at(x, y, z);
+         double d = Math.hypot(u / 1.25, (w + 1) * 1.15);
+         boolean furrow = Math.abs(Math.abs(u) - 1.9) < 0.5 || Math.abs(Math.abs(u) - 4.0) < 0.5;
+         if (v < 6.5 + 1.6 * k.noise(x * 1.7, z * 1.7, 3, 47) && d < 5.2 - 0.05 * v) {
+            return furrow && d > 4.0 ? w > 0 && d > 4.6 ? null : Blocks.DIORITE.defaultBlockState() : v > 4.5 ? stone.at(x, y, z) : fine(k, x, y, z);
          }
          return null;
       });
@@ -461,27 +562,27 @@ final class WasteSiteUnfinishedKing extends WasteSite {
 
    private void works(WasteKit k) {
       // the crane by the head: two legs, a boom, a hook over the crown
-      int cx = HEAD_X + 15, cz = HEAD_Z - 9, g = k.g(cx, cz);
+      int cx = HEAD_X + 12, cz = HEAD_Z - 17, g = k.g(cx, cz);
       for (int side = -1; side <= 1; side += 2) {
          k.foot(cx + 1, cz + side * 4, k.g(cx + 1, cz + side * 4), WasteKit.of(Blocks.COBBLESTONE));
          k.beam(cx + 1, k.g(cx + 1, cz + side * 4), cz + side * 4, cx, g + 19, cz, Blocks.STRIPPED_DARK_OAK_LOG);
       }
-      k.beam(cx + 9, k.g(cx + 9, cz - 2), cz - 2, cx, g + 19, cz, Blocks.STRIPPED_DARK_OAK_LOG);
-      k.beam(cx, g + 19, cz, cx - 9, g + 27, cz + 5, Blocks.STRIPPED_SPRUCE_LOG);
-      for (int y = g + 23; y <= g + 26; y++) {
-         k.set(cx - 9, y, cz + 5, Blocks.CHAIN);
+      k.beam(cx + 3, k.g(cx + 3, cz - 10), cz - 10, cx, g + 19, cz, Blocks.STRIPPED_DARK_OAK_LOG);
+      k.beam(cx, g + 19, cz, cx - 10, g + 31, cz + 14, Blocks.STRIPPED_SPRUCE_LOG);
+      for (int y = g + 25; y <= g + 30; y++) {
+         k.set(cx - 10, y, cz + 14, Blocks.CHAIN);
       }
-      k.set(cx - 9, g + 22, cz + 5, WasteKit.log(Blocks.POLISHED_BASALT, X));
+      k.set(cx - 10, g + 24, cz + 14, WasteKit.log(Blocks.POLISHED_BASALT, X));
       // the drum the rope ran on
       for (int z = -2; z <= 2; z++) {
-         k.set(cx + 3, k.g(cx + 3, cz) + 2, cz + z, Math.abs(z) == 2 ? Blocks.DARK_OAK_PLANKS.defaultBlockState() : WasteKit.log(Blocks.STRIPPED_SPRUCE_LOG, Z));
+         k.set(cx + 1, k.g(cx + 1, cz - 5) + 2, cz - 5 + z, Math.abs(z) == 2 ? Blocks.DARK_OAK_PLANKS.defaultBlockState() : WasteKit.log(Blocks.STRIPPED_SPRUCE_LOG, Z));
          if (Math.abs(z) == 2) {
-            k.foot(cx + 3, cz + z, k.g(cx + 3, cz) + 1, WasteKit.of(Blocks.DARK_OAK_PLANKS));
+            k.foot(cx + 1, cz - 5 + z, k.g(cx + 1, cz - 5) + 1, WasteKit.of(Blocks.DARK_OAK_PLANKS));
          }
       }
       // blocks never cut, and chips
       WasteKit.Stuff stone = marble(k);
-      for (int[] at : new int[][] {{4, 22, 3, 2}, {10, 25, 2, 3}, {22, 20, 3, 2}, {-26, 20, 2, 2}, {28, -22, 3, 3}, {-2, -26, 2, 2}}) {
+      for (int[] at : new int[][] {{4, 34, 3, 2}, {13, 36, 2, 3}, {31, 18, 3, 2}, {-32, 24, 2, 2}, {28, -22, 3, 3}, {-2, -28, 2, 2}}) {
          int y = k.g(at[0], at[1]);
          for (int x = 0; x < at[2]; x++) {
             for (int z = 0; z < at[3]; z++) {
@@ -491,7 +592,7 @@ final class WasteSiteUnfinishedKing extends WasteSite {
       }
       for (int i = 0; i < 70; i++) {
          int x = (int) (k.chance(i, 11, 2) * 80) - 40, z = (int) (k.chance(i, 12, 2) * 50) - 24;
-         if (Math.hypot(x, z) < 46 && !k.solid(x, k.g(x, z) + 1, z)) {
+         if (Math.hypot(x, z) < 46 && Math.abs(z - LINE) > 13 && !k.solid(x, k.g(x, z) + 1, z)) {
             k.set(x, k.g(x, z), z, i % 2 == 0 ? Blocks.CALCITE : Blocks.DIORITE);
             if (i % 5 == 0) {
                k.set(x, k.g(x, z) + 1, z, WasteKit.slab(Blocks.DIORITE_SLAB, false));
