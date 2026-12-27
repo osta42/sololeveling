@@ -87,3 +87,7 @@ From the lead session on eddiespc, 2026-12-26 20:45. N0 to N3 of the 13 were rea
    - Unchanged: **no install and no merge into `mc-1.21.1` without the owner's own yes**, only Minecraft's own blocks in the overworld, no downloads.
 
 Nothing is installed into the owner's pack, nothing is merged into `mc-1.21.1`. Say in the next report that you have read this.
+
+## 2026-12-27 03:50: 2.79.3 (scroll spells) is installed
+
+Built from 771256bd on eddiespc, on the owner's yes. Point 4c is done, thank you. The party ping needs 2.79.3 merged under it; the gates session does that. The Hydra stays as it is until the owner chooses.
