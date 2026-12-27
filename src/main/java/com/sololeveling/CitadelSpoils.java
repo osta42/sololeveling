@@ -321,7 +321,7 @@ public final class CitadelSpoils {
       return ofBoss(mob, BOSS_HEALTH);
    }
 
-   private static double past(double now, double top) {
+   static double past(double now, double top) {
       return Math.max(1.0, now / top);
    }
 
@@ -424,6 +424,9 @@ public final class CitadelSpoils {
          return fixedBlows(mob) && source.getDirectEntity() != null && !(source.getDirectEntity() instanceof Hurled) ? raised(amount, mob.getAttributeValue(Attributes.ATTACK_DAMAGE), mob.getAttributeBaseValue(Attributes.ATTACK_DAMAGE),
             source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_ARMOR)) : amount;
       }
+      if (mob instanceof AshLord) {
+         return amount; // its attack is set exactly, and its blows are written as shares of it
+      }
       if (mob instanceof FloorMob) {
          // an area's edge and splash are meant to be light
          boolean area = source.getDirectEntity() == null || source.getDirectEntity() instanceof Hurled;
@@ -488,7 +491,7 @@ public final class CitadelSpoils {
       }
    }
 
-   private static void exactly(Mob mob, net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute> attribute, double value) {
+   static void exactly(Mob mob, net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute> attribute, double value) {
       var instance = mob.getAttribute(attribute);
       if (instance != null && instance.getValue() > 0.0) {
          instance.addOrReplacePermanentModifier(new AttributeModifier(RAISED, value / instance.getValue() - 1.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));

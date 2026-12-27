@@ -170,13 +170,34 @@ public class AshCheck {
       }
       rule(high - low > 7 && WasteLand.hard(crack.x(), crack.z()) > 0.2, String.format("rock-crack: bank %.1f high, rock %.2f", high - low, WasteLand.hard(crack.x(), crack.z())));
       for (Waste.Site t : Waste.SITES) {
-         if (t.level()) {
+         if (t.level() && Places.of(t.name()) == null) {
             double worst = 0;
             for (int i = 0; i < 40; i++) {
                worst = Math.max(worst, Math.abs(Terrain.exact((int) (t.x() + 0.6 * t.reach() * Math.cos(i)), (int) (t.z() + 0.6 * t.reach() * Math.sin(i))) - Terrain.exact(t.x(), t.z())));
             }
             rule(worst < 3.5, String.format("%s: ground within %.1f of its middle's height", t.name(), worst));
          }
+      }
+      // the places in files of their own: how much steeper the land gets where their ground goes over into it
+      for (WasteSite own : Places.ALL) {
+         double worst = 0, far = own.reach + own.blend() + 10;
+         int wx = 0, wz = 0;
+         for (int x = (int) (own.x - far); x <= own.x + far; x++) {
+            for (int z = (int) (own.z - far); z <= own.z + far; z++) {
+               double d = Math.hypot(x - own.x, z - own.z);
+               if (d < own.reach - 1 || d > far) {
+                  continue;
+               }
+               double here = Terrain.exact(x, z), bare = Terrain.bare(x, z);
+               double more = Math.max(Math.abs(Terrain.exact(x + 1, z) - here) - Math.abs(Terrain.bare(x + 1, z) - bare), Math.abs(Terrain.exact(x, z + 1) - here) - Math.abs(Terrain.bare(x, z + 1) - bare));
+               if (more > worst) {
+                  worst = more;
+                  wx = x;
+                  wz = z;
+               }
+            }
+         }
+         rule(worst < 0.6, String.format("%s: joined to the land, at most %.2f of a block steeper than it was, at %d %d (limit 0.6)", own.name, worst, wx, wz));
       }
    }
 

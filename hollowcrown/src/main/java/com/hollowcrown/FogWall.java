@@ -274,6 +274,7 @@ public final class FogWall {
             .then(Commands.literal("fog")
                   .then(Commands.literal("lift").then(Commands.argument("targets", EntityArgument.players()).executes(c -> set(c, true))))
                   .then(Commands.literal("restore").then(Commands.argument("targets", EntityArgument.players()).executes(c -> set(c, false)))))
+            .then(WasteCommands.waste())
             // the six boss fights, for the whole world: all won, or all to be fought again
             .then(Commands.literal("citadel")
                   .then(Commands.literal("clear").executes(c -> {

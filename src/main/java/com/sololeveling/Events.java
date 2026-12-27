@@ -43,7 +43,7 @@ public final class Events {
 
    public static Category category(LivingEntity entity) {
       EntityType<?> type = entity.getType();
-      if (CitadelSpoils.boss(entity)) {
+      if (CitadelSpoils.boss(entity) || entity instanceof AshLord) {
          // the Citadel makes bosses of creatures their own mods count as monsters
          return Category.BOSS;
       }

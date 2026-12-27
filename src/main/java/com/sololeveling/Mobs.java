@@ -282,6 +282,10 @@ public final class Mobs {
       if (!(event.getLevel() instanceof ServerLevel level) || !(event.getEntity() instanceof Mob mob) || level(mob) > 0) {
          return;
       }
+      if (mob instanceof AshLord lord) {
+         lord.measure(level.getNearestPlayer(mob, 220.0) instanceof ServerPlayer player ? Sys.data(player).level : 1);
+         return;
+      }
       if (CitadelSpoils.level(mob, level.getNearestPlayer(mob, 128.0))) {
          return;
       }

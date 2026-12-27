@@ -114,7 +114,12 @@ public final class WasteCheck {
             if (Boolean.getBoolean("hollowcrown.wastecheck.wanderer")) {
                part = companies + 8; // only the last part, the wanderer
             }
+            if (Places.WITH_SAMPLE) {
+               part = companies + 20; // only the frame of a Lord's ground
+            }
             next();
+         } else if (part == companies + 21) {
+            lord(level);
          } else if (part <= companies) {
             company(level, WasteHostiles.COMPANIES.get(part - 1));
          } else if (part == companies + 1) {
@@ -226,8 +231,12 @@ public final class WasteCheck {
          bits |= 1L << c.id();
          camp = Math.min(camp, toCamp(c.at().x(), c.at().z()) - c.at().reach());
       }
+      long wanted = Waste.SITES.stream().filter(s -> Places.of(s.name()) != null ? !Places.of(s.name()).companies().isEmpty() : !s.name().equals("wanderers-ring")).count();
       long guarded = Waste.SITES.stream().filter(s -> WasteHostiles.COMPANIES.stream().anyMatch(c -> c.site().equals(s.name()))).count();
-      check(Long.bitCount(bits) == WasteHostiles.COMPANIES.size() && guarded == Waste.SITES.size() - 1, "every place but the wanderer's ring has its company, each with its own bit");
+      check(Long.bitCount(bits) == WasteHostiles.COMPANIES.size() && guarded == wanted, "every place that should have a company has one, each with its own bit");
+      var words = net.minecraft.locale.Language.getInstance();
+      String unnamed = Waste.SITES.stream().map(Waste.Site::name).filter(n -> !words.has("place.hollow_crown." + n)).reduce("", (a, b) -> a + " " + b);
+      check(unnamed.isEmpty(), "every place has a name for players" + unnamed);
       check(camp > 48, String.format("the company nearest a camp is %.0f blocks from its build", camp));
       double ring = 0, road = 1e9;
       int steep = 0, wrong = 0, before = Integer.MIN_VALUE;
@@ -255,6 +264,90 @@ public final class WasteCheck {
 
    private static double toCamp(double x, double z) {
       return Camps.ALL.stream().mapToDouble(c -> Math.hypot(x - c.x(), z - c.z()) - c.size().reach).min().orElse(1e9);
+   }
+
+   private static net.minecraft.world.entity.Mob first;
+   private static Entity stray;
+   private static float was;
+   private static boolean vanilla;
+
+   /** The frame of a Lord's ground, with the stand-in (gradle -Psample; with Solo Leveling's own: runAshServer): it rises, nobody hurts it from beyond, a fight left alone begins anew, it falls and comes back. */
+   private static void lord(ServerLevel level) {
+      WasteSite site = Places.of("sample-ground");
+      LordGround.Fight f = LordGround.fight(site);
+      double hx = site.x + site.lord().dx() + 0.5, hz = site.z + site.lord().dz() + 0.5;
+      if (t == 0) {
+         go(level, site.x + 30, site.z, 5);
+      } else if (t == 40) {
+         first = f.body;
+         check(first != null && first.isAlive() && first.distanceToSqr(hx, first.getY(), hz) < 25, "the Lord stands on its ground: " + (first == null ? "none" : id(first) + " at " + first.blockPosition().toShortString()));
+         if (first == null) {
+            done = true;
+            return;
+         }
+         check(first.getPersistentData().getCompound(LordGround.GROUND).getInt("reach") == site.reach && level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, first.getBoundingBox().inflate(80),
+               e -> e.getTags().contains(LordGround.TAG + site.name)).size() == 1, "it is alone and knows its ground");
+         check(!LordGround.fought(site.x, site.z, 0), "no fight yet");
+         was = first.getHealth();
+         vanilla = id(first).startsWith("minecraft:");
+         if (!vanilla) {
+            // the real one looks for hunters who can be fought
+            hunter.setGameMode(GameType.SURVIVAL);
+            hunter.setInvulnerable(true);
+            var attack = first.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE);
+            check(attack == site.lord().attack(), "its attack is its own, " + attack);
+         }
+         hunter.teleportTo(level, site.x + site.reach + LordGround.EDGE + 4, first.getY(), site.z, 0, 0);
+         first.hurt(level.damageSources().playerAttack(hunter), 50);
+         check(first.getHealth() == was && !first.getPersistentData().getBoolean(LordGround.BEGUN), "a blow from beyond its ground does nothing");
+         hunter.teleportTo(level, site.x + 30, first.getY(), site.z, 0, 0);
+         if (!vanilla) {
+            first.hurt(level.damageSources().playerAttack(hunter), 50);
+            check(first.getHealth() == was && first.getPersistentData().getBoolean(LordGround.BEGUN), "the first blow on its ground only wakes it");
+         }
+      } else if (t == 100) {
+         stray = WasteHostiles.create(level, new WasteHostiles.Who("minecraft:husk", net.minecraft.world.entity.EntityType.HUSK, ""));
+         stray.moveTo(site.x + 8, first.getY() + 1, site.z + 8);
+         stray.addTag(WasteHostiles.LIFE_TAG);
+         level.addFreshEntity(stray);
+         first.hurt(level.damageSources().playerAttack(hunter), 50);
+         check(first.getHealth() < was, String.format("a blow on its ground counts (%.0f of %.0f)", first.getHealth(), was));
+      } else if (t == 130) {
+         check(LordGround.fought(site.x + 60, site.z, 90) && stray.isRemoved(), "the fight is known, and a creature that strayed in is gone");
+         first.teleportTo(site.x + site.reach + LordGround.EDGE + 10, first.getY(), site.z);
+      } else if (t == 150) {
+         check(first.isAlive() && first.distanceToSqr(hx, first.getY(), hz) < 100 && first.getHealth() < was, "thrown out, it is set back as hurt as it was");
+         hunter.teleportTo(level, site.x + 74, first.getY(), site.z, 0, 0);
+         level.getChunkSource().move(hunter);
+      } else if (t == 520) {
+         check(!first.isRemoved(), "eighteen seconds alone: the fight still stands");
+      } else if (t == 590) {
+         check(first.isRemoved() && f.body != first, "after twenty the ground is empty or has a new one");
+         go(level, site.x + 30, site.z, 5);
+      } else if (t == 660) {
+         check(f.body != null && f.body != first && f.body.getHealth() == f.body.getMaxHealth() && !f.begun, "a whole one waits, asleep");
+         if (f.body != null) {
+            first = f.body;
+            first.hurt(level.damageSources().genericKill(), Float.MAX_VALUE);
+         }
+      } else if (t == 740) {
+         if (!vanilla) {
+            check(level.getEntities((Entity) null, first.getBoundingBox().inflate(30), e -> id(e).equals("solo_leveling:ash_chest")).size() == 1, "it left one chest");
+         }
+         long away = LordGround.away(level, site);
+         check(f.body == null && !first.isAlive() && away > LordGround.RETURN - 200 && away <= LordGround.RETURN, "fallen, it is away for " + away + " ticks");
+         LordGround.State.of(level).back(site.name, level.getGameTime() + 20);
+      } else if (t == 800) {
+         check(f.body != null && f.body.isAlive(), "and it is back");
+         event(level, Difficulty.PEACEFUL);
+      } else if (t == 820) {
+         check(f.body == null, "in a peaceful world it is not there");
+         done = true;
+      }
+   }
+
+   private static void event(ServerLevel level, Difficulty d) {
+      level.getServer().setDifficulty(d, true);
    }
 
    private static void company(ServerLevel level, WasteHostiles.Company c) {
