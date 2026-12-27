@@ -348,17 +348,31 @@ final class GateC3Place {
          }
          c.set(p[0], 1, p[1], Blocks.COBBLESTONE);
       }
-      for (int[] p : new int[][] {{-20, 38}, {-34, 26}, {17, 31}, {31, 41}}) {
+      for (int[] p : new int[][] {{-20, 38}, {-34, 26}, {19, 39}, {31, 41}}) {
          c.set(p[0], 0, p[1], Blocks.BARREL);
          c.set(p[0] + 1, 0, p[1], Blocks.BARREL);
          c.set(p[0], 1, p[1], n(p[0], 1, 1) > 0.5 ? Blocks.LANTERN : Blocks.BARREL);
          c.set(p[0], 0, p[1] + 1, Blocks.HAY_BLOCK);
+      }
+      // what the great slings stand on cannot be walked through
+      for (int[] p : SLINGS) {
+         for (int s = -1; s <= 1; s += 2) {
+            c.fill(p[0] + s, 0, p[1] - 2, p[0] + s, 1, p[1] + 2, Sculpt.WALL);
+         }
+         c.fill(p[0], 0, p[1], p[0], 1, p[1], Sculpt.WALL);
+      }
+      for (int s = -1; s <= 1; s += 2) {
+         c.fill(POT_X * s, 0, POT_Z, POT_X * s, 1, POT_Z, Sculpt.WALL);
       }
       // light where the carved fires stand
       for (double[] f : FIRES) {
          c.set((int)f[0], 2, (int)f[1], Sculpt.UNSEEN);
       }
    }
+
+   static final int[][] SLINGS = {{37, 30}, {13, 35}};
+   /** The two gallows with oil in the yard. */
+   static final int POT_X = 15, POT_Z = -26;
 
    /** Watch fires on the field and in the yard. */
    static final double[][] FIRES = {{-29, 33}, {-19, 22}, {19, 22}, {29, 32}, {-31, -27}, {31, -27}};
