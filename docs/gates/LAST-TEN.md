@@ -1,8 +1,12 @@
-# The last ten gates
+# The last ten gates: built on the testing PC
 
-Built on **eddiespc**, one session for each gate (owner, 2026-12-26: "while the tests hgelp me run teh coding here with the testign adn get them pushed", which replaced "build the last ten on the otehr pc" of a few minutes before). **The testing PC only tests** (`TESTS-OTHER-PC.md`); it does not build these. No test game or self-test on eddiespc.
+Owner, 2026-12-26 about 18:35, their last word on it: "switch the coding over". The testing PC tests **and** builds these ten; for them it may write mod code, an exception to `docs/TEST-PC.md`. Nobody builds them on eddiespc.
 
-Brief: `NEXT-GATE.md`. Branch of each: `claude/gate-<id>`, from `origin/claude/gates-guests`.
+1. **First the tests:** G1 to G4 of `TESTS-OTHER-PC.md` (branch `claude/gates-40`), pushed. The install of the first 25 waits for them.
+2. `git fetch`, then for each gate a worktree of its own: `git worktree add .claude/worktrees/gate-<id> -b claude/gate-<id> origin/claude/gates-guests`. Never compile in a folder a game runs from. Take the worktree away when the gate is pushed; keep 25 GB of disk free.
+3. Read `NEXT-GATE.md` (the brief), your row and the rules in `README.md`, `BUILDING.md`, `docs/MOB-BUILD.md`. For the quality wanted: `GateC1*.java` here, and `docs/gates/s7-burning-minute.md` on `claude/gate-s7`.
+4. One gate after another, or two to three at once if memory allows. Push after every step. Usage is shared by both PCs: at 80 percent of the week push what there is, stop and tell the owner.
+5. No merge, no install into the owner's pack, no downloads without their yes.
 
 | Order | Gate | Lord |
 |---|---|---|
@@ -20,4 +24,4 @@ Brief: `NEXT-GATE.md`. Branch of each: `claude/gate-<id>`, from `origin/claude/g
 The other creatures of every gate are ours, on the new mob combat. The light test game does not have the other mods, so a pack Lord can only be fought in the whole pack.
 
 ## When a gate is done
-It compiles, the walk check passes, every picture was looked at beside the concept, the branch is pushed. Then its test goes on the testing PC's list. Merging is on the owner's word.
+It compiles, the walk check passes, every picture was looked at beside the concept, `claude/gate-<id>` is pushed. Add a line to `docs/test-results/<date>-gates-built-<computer name>.md` on the branch `test-results`: id, commit, what only a game can show. The lead session on eddiespc reads that and merges, on the owner's word.
