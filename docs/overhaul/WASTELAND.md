@@ -6,6 +6,8 @@ The owner's words, that night: "we never added wasteland bosses and structures. 
 
 **Newest word, 27 December: "nah just go crazy for a new world. dont worry about anythign beforehand".** So this is made for a new world. Nothing has to fit worlds or land that exist already: the ground, the old places and their positions may all change. Laying places into old land, which this plan had before, is dropped.
 
+**The storyline leads** (owner, 27 December: "the wasteland and valley sessions should work underneath the storyline session"). Names, history, reasons and every written text come from `docs/story/` on `claude/story-lore-82d3de`. Where this plan and the story disagree, the story is right and this plan is changed. Section 2a says how each place carries it.
+
 The land is the Greywaste in the code and the **Ashen Vigil** in the game. Older pages: `OUTER_LANDS_SPEC.md`, `outer/`. Map: `wasteland/map.png`. Sketches of the seven grounds: `wasteland/lords-grounds.png`.
 
 ## 1. Why the owner found nothing
@@ -29,12 +31,30 @@ A funeral has waited here for longer than anyone remembers, because the king wil
 | **Tobit Crake, the Gravedigger** | buried land | the grave |
 | **The Cortege** | flats, the `vigil-field` | the bier, and nobody on it |
 
-Names, words and history are the story session's to deepen (`docs/STORY.md`, `docs/story/LORE.md`, being written). The names here are placeholders in one language file, so a change costs nothing. In this mod the place speaks through things; written lore comes from that session.
+### 2a. What the story asks of the land
+From the draft of `LORE.md` as it stood on 27 December, 02:26 (not final; read the newest before building a piece). The Lords' names stay. Every name and text sits in the language files. The king's name is a riddle: it is never written in the game before the hunter solves it, and no builder puts it on a sign, item or file a player sees.
+
+| Where | What the story says | What is built for it |
+|---|---|---|
+| Vael | the last ray of the river; it took hold of the pall the morning the water stopped, and will not let go | old pall-washers' stones and a dry jetty on the shoal; the cloth is held, not worn as a trophy |
+| Cairn | he raised a cairn for every mourner who died, until there were too many, and put them on | the saddle has rows of bare rings where cairns once stood |
+| Morrow | kings cross water once, unpaid; he will not hear that the river is gone | *Toll* is not for coin: he holds out his hand to help a passenger aboard |
+| Ignace | he has kept every spark away since a crowd came with torches | dropped torches and trampled ground at the way in |
+| Veda | the king's daughter; she listens for someone to say she may come in | in the middle of the field one child-sized kneeling stone, older than the rest; the field faces the Citadel |
+| Crake | he dug the king's grave first, and lent it | the best grave of the yard is a deep one, with someone else in it |
+| Cortege | bearers who were never told to set down | the end stays: the bier is set down |
+| Beacons | meant to carry the news of the king's death home; **never lit** | the hunter lights only the keeper's **watch lamp** and finds the keeper's chart, which marks the places. The great basket stays dark, and burns by itself once the First Patient is at rest |
+| Headstone Quarry | a king's stone with the name left out | the stone is **cut and finished but for the name**; its foot is left free for what happens when the riddle is solved |
+| Cistern Deep | 61 people came out here alive | a wall with 61 strokes, a drain mouth high above it, small things they left |
+| Dry Aqueduct, `dry-quay`, `rays-shoal` | one river, led away | one line in the land: the dry bed runs past all three where the ground allows |
+| Steam Terraces | the old healing spring, which nobody thought worth taking | as planned: unguarded, and it heals |
+
+Written pieces stand where the story's own list puts them; each place keeps one lectern, wall or chest free for that.
 
 ## 3. Part one: finding things
 1. **The System points the way.** In the ash the hunter gets one quiet System line: the nearest place they have not seen, its kind, direction and distance ("A great ruin, 640 blocks north-east"). On first entering, at each outer camp's waygate, and every six minutes at most; never in a fight. With Xaero installed the line ends in the same MARK ON MAP click as raids have (`RaidMarks`). A place counts as seen within 60 blocks of its edge. A setting turns the lines off.
 2. **Every Lord's ground shows from far off,** as the wanderer's plume does: seen to about 340 blocks, stronger at night, one sign each (section 5). Particles only.
-3. **Four beacon towers** to climb and light. Lighting one marks every place in its quarter of the ring for the hunters there, and it burns from then on.
+3. **Four beacon towers** to climb. Lighting the keeper's watch lamp at the top marks every place in its quarter of the ring for the hunters there, and the lamp burns from then on. The great fire basket above it stays dark (section 2a).
 4. **The Mourners' Ring:** an ancient paved road all the way round the ash, about 17,000 blocks, that joins all 21 new places and crosses the four roads (section 4). Whoever finds it can follow it from Lord to Lord. **Signs** on it and on the four roads name the next places.
 5. `/hollowcrown waste list` and `/hollowcrown waste go <place>` for operators, so that the owner can look at each one at once.
 
@@ -189,7 +209,7 @@ The middles are where the plan begins (section 4: they may move). All are at lea
 |---|---|---|---|---|---|
 | **Waiting Town** | the mourners' town: about 18 houses and tents grown into streets, half under ash, one tall crooked inn | dark oak, spruce, mud brick, wool in faded colours, cobble | the inn's upper floor and a cellar street that joins three houses | 4 groups of 2 or 3: townsfolk, a landlord as elite | hall 1, ruin 3, cache 4 |
 | **Dry Aqueduct** | 150 long, arches 34 high across a channel, two spans down | stone brick, andesite, tuff, dripstone | walk the water course on top; a gap to climb round by scaffolds; a keeper's room in a pier | climbers on top, a heavy one at the end | hall 1, ruin 1, cache 1 |
-| **Headstone Quarry** | terraces 26 deep, cranes, hundreds of headstones, one for a king, uncut | deepslate, polished deepslate, tuff, chains, spruce | down five terraces to the king's stone | quarry dead on three terraces, a foreman | vault 1, ruin 2 |
+| **Headstone Quarry** | terraces 26 deep, cranes, hundreds of headstones, one for a king, finished but for the name | deepslate, polished deepslate, tuff, chains, spruce | down five terraces to the king's stone | quarry dead on three terraces, a foreman | vault 1, ruin 2 |
 | **Caravanserai** | a square walled court with a dry pool, stables, one corner tower | sandstone, cut sandstone, terracotta, acacia | the only roof on the western flats; empty and quiet by day, guests at night | night only | ruin 2, cache 2; **a safe room with beds and a fire** |
 | **Cistern Deep** | seen above: a round well-house and four chimneys. Below: a pillared hall 60 long, six rooms, a sluice | prismarine brick for old damp, stone brick, copper weathered, soul lanterns, contained water | the largest dungeon out here: three levers in side rooms drain the hall and open the last door | 4 groups, an elite at the sluice | vault 1, ruin 2, rift 1 |
 | **Unfinished King** | a king's statue, 80 long, lying in pieces in the dunes; the head 22 high with its crown | calcite, diorite, quartz, smooth stone, gold only in the crown's stumps | in through the neck, up inside the head to the eyes; the hand holds a chest | 3 stone guards round it | hall 1, ruin 1 |
@@ -197,7 +217,7 @@ The middles are where the plan begins (section 4: they may move). All are at lea
 | **Breakers' Fort** | hunters who tried to break the fog: palisade, two great stone throwers aimed at the wall | spruce logs, iron bars, cobble, craters of their shots before it | the captain's hut, the powder cellar | 3 fallen hunters and their captain | hall 1, ruin 1 |
 | **Steam Terraces** | white and rust pools in steps, steam seen from far | calcite, dripstone, terracotta, contained water over campfires hidden below | **a good place: no guards, no spawns; standing in the water heals slowly** | none | cache 1 |
 | **Bone Chapel** | a sunk nave, only roof and bell gable above the ash, crypt below | bone block, calcite, deepslate tile, candles | through the rose window, down to the crypt | a choir of 4 that wakes one by one | vault 1, ruin 1 |
-| **Beacons** (four, each different) | a slim tower 30 high with an iron basket | the land's own stone, dark oak, iron bars | climb and light it: section 3 | 1 or 2 near the top | cache 1 |
+| **Beacons** (four, each different) | a slim tower 30 high with an iron basket | the land's own stone, dark oak, iron bars | climb, light the watch lamp: section 3 | 1 or 2 near the top | cache 1 |
 
 The Lords' grounds are places too: each has a way in that shows the fight before it starts, one hidden find (a ruin chest) and the sketch in `lords-grounds.png`. Their blocks: `rays-shoal` sandstone and bleached timber; `cairn-saddle` blackstone, cobbled deepslate; `dry-quay` mud brick, spruce, chains; `unlit-pyre` stripped dark oak logs, blackstone; `pale-kneel` calcite and white concrete powder kept still by what lies under it, candles; `open-graves` podzol, stone brick, iron bars; `vigil-field` smooth basalt, polished diorite, soul lanterns.
 
@@ -249,7 +269,10 @@ Branch **`claude/wasteland`**, cut from the newest `claude/gates-next` with this
 | **15. The Black Table, the Long Cut** | | |
 | **16. The 22 old places, second pass, and the finds** | | |
 | **17. The three events** | | |
-| **18. Everything together** | whole pack, `HANDOFF.md`, `CHECKLIST.md`, numbers and pictures for the owner | below |
+| **18. The story's pieces** in the wasteland | as `docs/story/BUILDING.md` says | every text read in the game; the king's name nowhere |
+| **19. Everything together** | whole pack, `HANDOFF.md`, `CHECKLIST.md`, numbers and pictures for the owner | below |
+
+**With the valley.** The valley's own plan (branch `claude/valley-journey`) covers the land from the fog to the castle. It is meant to use piece 1 too: the list of places, the pointing, the far signs and the frame for a boss's ground are written for any place on the map, not only for the ash.
 
 **Sessions.** Piece 1 alone. After it up to four at a time, each in its own worktree and branch (`claude/wasteland-<name>`): two on Lords, two on places. One lead session there merges into `claude/wasteland`. If the week's usage gets short, finish what is begun and do not start another.
 
@@ -265,6 +288,8 @@ Branch **`claude/wasteland`**, cut from the newest `claude/gates-next` with this
 - `WastePiece.set` takes a square, the clearances here a circle: build inside the circle.
 - `Waste.near` also moves finds and trees.
 - No reading of the world while a chunk is made.
+
+**Tests may run on both computers** (owner, 27 December: "use as many sessions as you need and you can run tests on both", "computers"). One computer tests a given commit, and the report names which. On eddiespc: sound off, test windows on the second monitor only, never beside the owner's own game.
 
 **Tests for each piece**
 1. Server and client self-test: no failures. New checks: chests roll 1,000 times below the limits of section 8; Lords' numbers as in section 5, below the Gate Warden.
@@ -294,4 +319,5 @@ No new blocks, no new gear or materials, no change to the fog's rules, the camps
 | Old worlds | not cared for: a new world is needed (the owner's word) | |
 | The land itself | reshaped round the places, one great road, a gorge, a mountain | the land as it is |
 | Steam Terraces | a safe place that heals | guards there too |
-| Names | placeholders by Claude | the story session may change them |
+| Names | the Lords' names stay, the story gives them their history | any other |
+| Beacons | the hunter lights a small lamp; the great fires wait for the end of the king's story | the hunter lights the great fires |
