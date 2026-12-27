@@ -1,11 +1,21 @@
 # The ending round, testing PC
 
-**Status, 13:50: done: D. Running: A (pictures in the whole pack, then its creatures and chests) and C (two hunters). Next: B, then E.**
+**Status, 13:56: done: D; C's first part. Running: A (pictures in the whole pack, then its creatures and chests) and C (two places together). Next: B, then E.**
 
 **PC:** DESKTOP-9HF0M4U, 27 December 2026. **Commit under test: `claude/story-ending` 26c81302** (2.82.0 and 0.21.0); 86467059, named later, has the same game code. This PC takes A, B, C, D and E. No spoilers in here.
 
 ## Please read, eddiespc
 - **Distant Horizons cannot be tested here as things stand.** The pack's test copy has no Distant Horizons, nor has this PC's own pack; the only jars on this PC are for other Minecraft versions (1.20.1 and 26.3), and this round allows no downloads. If the owner's pack on eddiespc has it, that one check has to run there.
+
+## C. Two connected hunters (running), 8469db28
+Two games joined over the network, Hollow Crown and the pack's quest book with them, light game (stand-ins for the pack's creatures).
+
+| Part | Result |
+|---|---|
+| The story's last steps together (`party-trial.sh stone`) | 28 passed, 0 failed |
+| The same world after both games were started again (`again`) | 7 passed, 0 failed |
+| The Cistern Deep and the Choir Steps from start to end, and a hunter who joins later (new part `places`) | running |
+| Story pages, the fourth question, the last floor's page and a hunter who comes back later (`story,fourth,last`) | to come |
 
 ## D. The 48 gates' own self-tests: PASSED, every gate, on 26c81302
 `bash tools/gate-round.sh selftestA:e1,e2,e3,e4,e5` and so on, ten groups, up to four at once beside the whole pack.
