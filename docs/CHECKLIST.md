@@ -249,6 +249,8 @@ Rules and all choices: `docs/gates/README.md`. How to build one: `docs/gates/BUI
 - [ ] **Party ping and friend markers** (owner, 2026-12-26: "Yes add both"): a key marks a spot, a creature or a find for the party, seen through walls and offered for Xaero's map; friends far off or behind walls show name, distance and health. Design: `docs/PARTY-PING.md`. After the tests of the 23 new gates.
 
 ## R. The way to the castle (owner, 2026-12-27: "lots of mobs and stuff to figh on the way into valley to teh castle"; "building upon the base")
+
+**Paused, 27 December, about noon (owner's decision, passed on by the story session): no new valley place for now.** Twelve places, street lamps, little ruins and rocks and the stone train wait; nothing is deleted. Built and tested: `claude/valley-next`. Whether the Choir Steps go in is the owner's open choice.
 Plan, map and every choice: `docs/overhaul/VALLEY-JOURNEY.md`. This replaces the owner's "no ruins, no landmarks" of 2026-12-23 for the valley. Branch `claude/valley-journey` (plan only).
 - [x] **R1. The plan** 2026-12-27: sixteen places fitted to the land by arithmetic. Not looked at in the game.
 - [~] **R2b. The frame for the places** (V2, branch `claude/valley-v2`, 2026-12-27): sixteen rows, the first small place whole, trails and boards that switch on with their place. Checks: `VALLEY-JOURNEY.md` 9.2. Not merged, not installed.
