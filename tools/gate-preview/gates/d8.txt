@@ -1,0 +1,23 @@
+act fender ROLL 8 13 22 30
+act fender LASH 8 12 16 22
+act fender OPEN 12
+act oilskin HOOK 8 15 19 28
+act oilskin JAB 8 12 15
+act oilskin OPEN 12
+act warning FORK 10 16 21 34
+act warning GUST 10 20 26
+act warning HAIL 12 24
+act warning POUR 12 20 52
+act warning BLACKENS 14 30
+act warning OPEN 20
+prop boat 0 11 at 5 60
+prop ferry 20 21 at 5 60
+prop cones 0 1 at 5 30
+prop bolt 0 at 8 15
+prop swell 0 at 20 50
+prop hail 0 at 14 28
+prop case 0 at 5
+view black 0 0.5 -3 180 -10 mood=1
+view gold -4 0.5 -8 80 -6 mood=3
+view goldhigh 30 16 20 110 6 mood=3
+view world 6 3 33 176 -4
