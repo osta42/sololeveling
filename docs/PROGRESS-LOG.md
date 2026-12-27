@@ -2,6 +2,9 @@
 
 Newest entry first. One entry per clean-up or milestone: what was true on GitHub at that moment. The running state is in HANDOFF.md; this file is the history.
 
+## 2026-12-26, 22:44: 2.79.0 installed, all 48 gates
+The 23 newer gates join the first 25, after two passed runs of the whole pack (N5 in `docs/gates/TESTS-NEXT.md`). Backup `before-sl-2.79.0-20261226-2244`.
+
 ## 2026-12-26, 22:18: Party Map 1.0.0 installed
 The add-on that shows party members on Xaero's minimap and world map, beside 2.78.0. Two test clients: 44 of 44. Backup `before-party-map-1.0.0-20261226-2217`.
 
