@@ -109,7 +109,7 @@
     {"id": "z2", "form": "book", "at": "last", "built": false},
     {"id": "z3", "form": "thing", "at": "last", "built": false},
     {"id": "e01", "form": "book", "at": "town", "built": false},
-    {"id": "e02", "form": "book", "at": "town", "built": false},
+    {"id": "e02", "form": "book", "at": "town", "spot": "stone-yard -12 103 5 east", "built": false},
     {"id": "e03", "form": "book", "at": "town", "built": false},
     {"id": "e04", "form": "book", "at": "town", "built": false},
     {"id": "e05", "form": "book", "at": "town", "built": false},

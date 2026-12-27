@@ -108,7 +108,7 @@
   "z2": {"at": "last", "built": false},
   "z3": {"at": "last", "built": false},
   "e01": {"at": "town", "built": false},
-  "e02": {"at": "town", "built": false},
+  "e02": {"at": "town", "spot": "stone-yard -12 103 5 east", "built": false},
   "e03": {"at": "town", "built": false},
   "e04": {"at": "town", "built": false},
   "e05": {"at": "town", "built": false},
