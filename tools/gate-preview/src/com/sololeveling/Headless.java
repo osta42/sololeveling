@@ -82,6 +82,9 @@ public final class Headless {
       for (GatePlan plan : GatePlan.gates()) {
          plan.register();
       }
+      for (AshPlan plan : AshPlan.lords()) {
+         plan.register();
+      }
       put(BuiltInRegistries.BLOCK, Refinery.BLOCKS);
       put(BuiltInRegistries.ENTITY_TYPE, Deep.TYPES);
       put(BuiltInRegistries.PARTICLE_TYPE, Fx.PARTICLES);
@@ -90,6 +93,9 @@ public final class Headless {
          get(net.neoforged.neoforge.common.CommonHooks.class, null, "FORGE_ATTRIBUTES");
       var event = new net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent(numbers);
       for (GatePlan plan : GatePlan.gates()) {
+         plan.attributes(event);
+      }
+      for (AshPlan plan : AshPlan.lords()) {
          plan.attributes(event);
       }
    }
