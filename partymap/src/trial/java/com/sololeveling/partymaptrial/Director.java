@@ -37,6 +37,7 @@ public final class Director {
    private static final Map<String, Integer> SENT = new HashMap<>();
    private static MinecraftServer server;
    private static Thread director;
+   private static int zoomed;
 
    @SubscribeEvent
    public static void onHurt(LivingIncomingDamageEvent event) {
@@ -122,13 +123,13 @@ public final class Director {
       tell("guest", what);
    }
 
-   /** The game as it is, then the world map zoomed out so far that 400 blocks fit. */
+   /** The game as it is, then the world map zoomed out so far that 1000 blocks fit. */
    private static void shots(String name) {
       sleep(1.5);
       both("shot " + name);
       both("map");
       sleep(1.5);
-      for (int i = 0; i < 3; i++) {
+      for (; zoomed < 8; zoomed++) { // the map keeps it from one time to the next
          both("wheel -1");
          sleep(0.3);
       }
@@ -177,6 +178,15 @@ public final class Director {
       sleep(seconds);
       String a = see("host", "ever"), b = see("guest", "ever");
       Trial.check(a.isEmpty() && b.isEmpty() && empty(), "%s: not shown in any tick of %.0f seconds %s%s", what, seconds, a, b);
+   }
+
+   /** The host has the last word on who is shown; a game that is loading a new world hears it a moment later. */
+   private static void gone(String what) {
+      long from = System.currentTimeMillis();
+      boolean host = until(10, () -> see("host", "mini").isEmpty() && see("host", "world").isEmpty());
+      long first = System.currentTimeMillis() - from;
+      Trial.check(host && until(10, Director::empty), "%s: gone from the host's maps after %d ms, from all after %d ms", what, first, System.currentTimeMillis() - from);
+      Trial.LOG.info("[party map trial]      in: host {}, guest {}", see("host", "dim"), see("guest", "dim"));
    }
 
    private static void leave(String what) {
@@ -301,6 +311,7 @@ public final class Director {
       sleep(3);
       shots("3-friend-40");
       put("guest", server.getLevel(Level.NETHER), 0.5, 120, 0.5);
+      gone("one goes to the Nether");
       never(5, "one in the overworld, one in the Nether");
       put("guest", over, 400.5, G, 0.5);
       seen("overworld", "back in the same world");
@@ -334,6 +345,7 @@ public final class Director {
       seen("overworld", "in one party before the floors");
       go(() -> Floors.start(player("host"), 1));
       Trial.check(until(20, () -> see("host", "dim").equals(spire)), "the host is on floor 1");
+      gone("one goes to a floor");
       never(5, "one on a floor, one outside");
       go(() -> Floors.start(player("guest"), 2));
       Trial.check(until(20, () -> see("guest", "dim").equals(spire)), "the guest is on floor 2");
@@ -382,6 +394,7 @@ public final class Director {
       seen("gates", "in the same gate");
       shots("9-same-gate");
       go(() -> player("guest").teleportTo(over, 3606.5, G, 12.5, Set.of(), 0, 0));
+      gone("one is out of the gate");
       never(4, "one in the gate, one outside");
       closeGates();
    }
