@@ -2,26 +2,12 @@
 	default_hide_dependency_lines: false
 	default_quest_shape: ""
 	filename: "forever"
-	group: "796016E72337CC72"
+	group: "2E46FFD50059AC12"
 	icon: { count: 1, id: "minecraft:grass_block" }
 	id: "5E4D7323E55C7085"
-	order_index: 5
+	order_index: 22
 	quest_links: [ ]
 	quests: [
-		{
-			icon: { count: 1, id: "minecraft:white_tulip" }
-			id: "648A174FC727EBB8"
-			shape: "hexagon"
-			size: 1.5d
-			rewards: [
-				{ id: "6FFCCEF04A7BF14D", type: "command", command: "/system reward @p 25", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
-			]
-			tasks: [
-				{ id: "5501BB140E58D0E0", type: "advancement", advancement: "solo_leveling:milestone/spire_20", criterion: "", icon: { count: 1, id: "minecraft:white_tulip" } }
-			]
-			x: 5.0d
-			y: 0.0d
-		}
 		{
 			icon: { count: 1, id: "minecraft:bricks" }
 			id: "475B20FD34FC437E"
@@ -33,7 +19,7 @@
 				{ id: "50A191CB6A0E01F1", type: "checkmark" }
 			]
 			x: 0.0d
-			y: 2.5d
+			y: 0.0d
 		}
 		{
 			icon: { count: 1, id: "minecraft:beacon" }
@@ -46,7 +32,7 @@
 				{ id: "25986960F6E44169", type: "item", item: { count: 1, id: "minecraft:beacon" }, count: 1L, match_components: "none" }
 			]
 			x: 2.5d
-			y: 2.5d
+			y: 0.0d
 		}
 		{
 			icon: { count: 1, id: "minecraft:enchanted_golden_apple" }
@@ -59,7 +45,7 @@
 				{ id: "7D9AE1FE5115A6C0", type: "advancement", advancement: "solo_leveling:milestone/stat_100", criterion: "", icon: { count: 1, id: "minecraft:enchanted_golden_apple" } }
 			]
 			x: 5.0d
-			y: 2.5d
+			y: 0.0d
 		}
 		{
 			icon: { count: 1, id: "solo_leveling:skill_rune" }
@@ -72,7 +58,7 @@
 				{ id: "309287EEF218FB87", type: "advancement", advancement: "solo_leveling:milestone/skill_10", criterion: "", icon: { count: 1, id: "solo_leveling:skill_rune" } }
 			]
 			x: 7.5d
-			y: 2.5d
+			y: 0.0d
 		}
 		{
 			icon: { count: 1, id: "solo_leveling:skill_scroll" }
@@ -85,7 +71,7 @@
 				{ id: "2750B1371992962C", type: "advancement", advancement: "solo_leveling:milestone/boss_skill", criterion: "", icon: { count: 1, id: "solo_leveling:skill_scroll" } }
 			]
 			x: 10.0d
-			y: 2.5d
+			y: 0.0d
 		}
 		{
 			icon: { count: 1, id: "minecraft:diamond_block" }
@@ -99,7 +85,7 @@
 				{ id: "116F8592CB73E001", type: "advancement", advancement: "solo_leveling:milestone/level_120", criterion: "", icon: { count: 1, id: "minecraft:diamond_block" } }
 			]
 			x: 0.0d
-			y: 5.0d
+			y: 2.5d
 		}
 		{
 			dependencies: ["0261784346DF3397" ]
@@ -114,7 +100,7 @@
 				{ id: "19682C1A6BF7CC12", type: "advancement", advancement: "solo_leveling:milestone/level_150", criterion: "", icon: { count: 1, id: "minecraft:netherite_block" } }
 			]
 			x: 2.5d
-			y: 5.0d
+			y: 2.5d
 		}
 		{
 			icon: { count: 1, id: "solo_leveling:job_change_rune" }
@@ -127,7 +113,7 @@
 				{ id: "2516E65836B86809", type: "item", item: { count: 1, id: "solo_leveling:job_change_rune" }, count: 1L, match_components: "none" }
 			]
 			x: 5.0d
-			y: 5.0d
+			y: 2.5d
 		}
 		{
 			icon: { count: 1, id: "sgexpansion:equilibrium_alloy_block" }
@@ -140,7 +126,7 @@
 				{ id: "264E6DB3C0EA5570", type: "advancement", advancement: "solo_leveling:milestone/grade_s", criterion: "", icon: { count: 1, id: "sgexpansion:equilibrium_alloy_block" } }
 			]
 			x: 7.5d
-			y: 5.0d
+			y: 2.5d
 		}
 		{
 			icon: { count: 1, id: "minecraft:cake" }
@@ -153,7 +139,7 @@
 				{ id: "5FE82FE63CA5B571", type: "checkmark" }
 			]
 			x: 10.0d
-			y: 5.0d
+			y: 2.5d
 		}
 	]
 }

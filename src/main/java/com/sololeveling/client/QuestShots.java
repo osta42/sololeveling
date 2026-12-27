@@ -36,21 +36,58 @@ public final class QuestShots {
    private static final String WORLD = "sl-questshots";
 
    /** One picture: the quest the book opens at (a key from tools/GenQuests.java) and whether its panel opens too. */
-   private record View(String name, String quest, boolean open) {
+   private record View(String name, String quest, boolean open, boolean small) {
+      View(String name, String quest, boolean open) {
+         this(name, quest, open, false);
+      }
    }
 
    private static final List<View> VIEWS = views();
 
    private static List<View> views() {
       List<View> v = new java.util.ArrayList<>(List.of(
-         // all fifteen chapters, in the book's order, each at a page near its middle
-         new View("01-the-bell", "aw_rank_d", false), new View("02-sickening-road", "cr_level85", false), new View("03-kingswake", "kw_cleared", false),
-         new View("04-infirmary", "sp_rank_a", false), new View("05-patient", "sp_quiet", false), new View("06-forever", "fw_120", false),
-         new View("07-gates", "ga_rank_b", false), new View("08-jobs", "jo_stones", false), new View("09-arms", "ar_graded", false),
-         new View("10-hunts", "en_elder", false), new View("11-smithy", "sm_anvil", false), new View("12-work", "wo_villager", false),
-         new View("13-kitchen", "co_croptopia", false), new View("14-wide-world", "ex_raids_all", false), new View("15-dragons", "dk_all", false),
-         new View("16-page-open", "aw_level10", true)));
-      if (Boolean.getBoolean("sololeveling.packshots")) {
+         // every chapter, in the book's order, each at a page near its middle
+         new View("01-act-1", "cr_raid", false), new View("02-act-2", "cr_land85", false), new View("04-act-4", "cr_heart", false), new View("05-act-5", "kw_abomination", false),
+         new View("08-kingswake", "ex_camps28", false), 
+         new View("11-gates", "ga_rank_b", false), new View("12-reading", "re_house_all", false), new View("13-questions", "qu_6", false), new View("14-first-steps", "aw_home", false),
+         new View("15-jobs", "jo_stones", false), new View("16-arms", "ar_graded", false), new View("17-hunts", "en_elder", false),
+         new View("18-lands", "ex_land_regions_unexplored_prismachasm", false), new View("19-wide-world", "ex_raids_all", false), new View("20-dragons", "dk_all", false),
+         new View("21-smithy", "sm_anvil", false), new View("22-work", "wo_villager", false), new View("23-kitchen", "co_croptopia", false), new View("24-forever", "fw_120", false)));
+      for (View view : List.copyOf(v)) {
+         v.add(new View(view.name() + "-small", view.quest(), false, true));
+      }
+      // pages open: steps of the story, one with much text, one whose words wait for the page before, one to read
+      for (String page : new String[] {"aw_start", "st_gate", "kw_warden", "re_first"}) {
+         v.add(new View("page-" + page, page, true));
+         v.add(new View("page-" + page + "-small", page, true, true));
+      }
+      // the chapters of floors and the last acts, as far as a hunter has come: "@n" wins everything up to floor n first (@0: the castle)
+      for (String[] stage : new String[][] {{"@", "kw_cleared"}, {"@0", "st_floor1", "sp_enter"}, {"@3", "st_floor5", "sp_3"}, {"@10", "st_floor10", "sp_10", "sp_11"}, {"@20", "st_floor20", "sp_10", "sp_15", "sp_quiet"}}) {
+         for (int n = 1; n < stage.length; n++) {
+            v.add(new View("won" + stage[0] + "-" + stage[n], (n == 1 ? stage[0] + " " : "") + stage[n], false));
+            v.add(new View("won" + stage[0] + "-" + stage[n] + "-small", stage[n], false, true));
+         }
+      }
+      v.add(new View("page-fw_open", "fw_open", true));
+   if (Boolean.getBoolean("sololeveling.packshots.story")) {
+      // the story in the whole pack (docs/story/BUILT.md): a new world of the real kind, the Records, a page and the book in the pack's fonts, pieces where they lie
+      v.clear();
+      for (String size : new String[] {"", "-small"}) {
+         boolean small = !size.isEmpty();
+         for (String page : new String[] {"#records", "#questions", "#season", "#page", "#sign"}) {
+            v.add(new View("story-" + page.substring(1) + size, page, false, small));
+         }
+         for (String page : new String[] {"cr_raid", "ga_gates10", "re_first"}) {
+            v.add(new View("story-book-" + page + size, page, false, small));
+         }
+         v.add(new View("story-book-page" + size, "ga_sealed", true, small));
+      }
+      for (String piece : new String[] {"c01", "v08", "v18"}) {
+         v.add(new View("story-at-" + piece, "#at " + piece, false));
+      }
+      return v;
+   }
+   if (Boolean.getBoolean("sololeveling.packshots")) {
          v.removeIf(view -> !view.name().startsWith("grade-") && !Boolean.getBoolean("sololeveling.packshots.book")); // the book was seen
          // the whole pack: graded materials' tooltips (Legendary Tooltips frames) and a placed System Refinery
          v.add(new View("grade-s", "#0", false));
@@ -76,6 +113,38 @@ public final class QuestShots {
       h ^= h >>> 32;
       h &= Long.MAX_VALUE;
       return h == 0 ? 1 : h;
+   }
+
+   /** Which of these pages this hunter's book shows. */
+   private static List<String> shown(List<String> keys) throws ReflectiveOperationException {
+      Class<?> file = Class.forName("dev.ftb.mods.ftbquests.client.ClientQuestFile"), team = Class.forName("dev.ftb.mods.ftbquests.quest.TeamData");
+      Object book = file.getMethod("getInstance").invoke(null), own = file.getField("selfTeamData").get(book);
+      List<String> shown = new java.util.ArrayList<>();
+      for (String key : keys) {
+         Object quest = book.getClass().getMethod("getQuest", long.class).invoke(book, id(key));
+         if ((Boolean)quest.getClass().getMethod("isVisible", team).invoke(quest, own)) {
+            shown.add(key);
+         }
+      }
+      return shown;
+   }
+
+   private static final List<String> FLOORS = java.util.stream.IntStream.rangeClosed(1, 20).mapToObj(n -> n == 1 ? "sp_enter" : "sp_" + n).toList();
+   private static final List<String> LAST = List.of("st_floor1", "st_floor5", "st_floor10", "st_floor15", "st_floor19", "st_floor20", "sp_quiet", "fw_open");
+   private static final List<String> SIDES = List.of("sp_rank_a", "tr_together", "tr_solo", "tr_swift", "sp_pages1", "tr_surgeon", "sp_level100", "sp_pages2", "tr_patient");
+
+   /** After so many floors won (-1: the castle still stands): nothing of what comes later may be there. */
+   private static void seen(int won) {
+      try {
+         int floors = won < 0 ? 0 : Math.min(20, won + 1);
+         int last = won < 0 ? 0 : won < 1 ? 1 : won < 5 ? 2 : won < 10 ? 3 : won < 15 ? 4 : won < 19 ? 5 : won < 20 ? 6 : 8;
+         int sides = won < 1 ? 0 : won < 10 ? 4 : won < 11 ? 6 : won < 20 ? 7 : 9;
+         List<String> f = shown(FLOORS), l = shown(LAST), s = shown(SIDES);
+         boolean right = f.equals(FLOORS.subList(0, floors)) && l.equals(LAST.subList(0, last)) && s.equals(SIDES.subList(0, sides));
+         LOG.info(P + "{} {} floors won: {} floor pages, {} pages of the last acts, {} side pages to be seen, and no other", right ? "PASS" : "FAIL " + f + l + s, won, floors, last, sides);
+      } catch (ReflectiveOperationException | LinkageError e) {
+         LOG.error(P + "FAIL the hidden pages", e);
+      }
    }
 
    private static void open(String key, boolean panel) throws ReflectiveOperationException {
@@ -126,6 +195,8 @@ public final class QuestShots {
             server.getCommands().performPrefixedCommand(server.createCommandSourceStack(),
                "ftbquests change_progress " + player.getGameProfile().getName() + " complete " + String.format("%016X", id("aw_start")));
             LOG.info(P + "the hunter is level 12");
+            boolean told = com.sololeveling.Milestones.award(player, "vale_road") && !com.sololeveling.Milestones.award(player, "vale_road") && !com.sololeveling.Milestones.award(player, "no_such_deed");
+            LOG.info(P + "{} a milestone awarded by its name comes once, an unknown name does nothing", told ? "PASS" : "FAIL");
          });
       }
       // milestones are checked every 5 seconds: give them two rounds
@@ -139,12 +210,37 @@ public final class QuestShots {
          return;
       }
       View view = VIEWS.get(this.index);
+      if (view.quest().startsWith("@")) {
+         // the real way: milestones, and the book finds out by itself
+         int won = view.quest().startsWith("@ ") ? -1 : Integer.parseInt(view.quest().substring(1, view.quest().indexOf(' ')));
+         if (this.tick == 0 && won >= 0) {
+            server.execute(() -> {
+               var player = server.getPlayerList().getPlayers().getFirst();
+               com.sololeveling.Milestones.award(player, "citadel_cleared");
+               for (int n = 1; n <= won; n++) {
+                  com.sololeveling.Milestones.award(player, "spire_" + n);
+               }
+            });
+         }
+         if (++this.tick < 60) {
+            return;
+         }
+         this.tick = 0;
+         seen(won);
+         view = new View(view.name(), view.quest().substring(view.quest().indexOf(' ') + 1), view.open(), view.small());
+         VIEWS.set(this.index, view);
+      }
+      if (view.quest().startsWith("#") && Boolean.getBoolean("sololeveling.packshots.story")) {
+         this.story(mc, server, view);
+         return;
+      }
       if (view.quest().startsWith("#")) {
          this.special(mc, server, view);
          return;
       }
       if (this.tick == 0) {
-         mc.options.guiScale().set(3);
+         mc.getWindow().setWindowed(view.small() ? 854 : 1600, view.small() ? 480 : 900);
+         mc.options.guiScale().set(view.small() ? 2 : 3);
          mc.resizeDisplay();
          try {
             open(view.quest(), view.open());
@@ -157,6 +253,43 @@ public final class QuestShots {
          Screenshot.grab(mc.gameDirectory, name, mc.getMainRenderTarget(), msg -> LOG.info(P + "screenshot {}", name));
       }
       if (++this.tick >= 50) {
+         this.tick = 0;
+         this.index++;
+         mc.setScreen(null);
+      }
+   }
+
+   /** The story's own screens, with test texts, and pieces where they lie in the world. */
+   private void story(Minecraft mc, MinecraftServer server, View view) {
+      boolean there = view.quest().startsWith("#at ");
+      if (this.tick == 0) {
+         mc.setScreen(null);
+         mc.getWindow().setWindowed(view.small() ? 854 : 1600, view.small() ? 480 : 900);
+         mc.options.guiScale().set(view.small() ? 2 : 3);
+         mc.resizeDisplay();
+         server.execute(() -> {
+            var player = server.getPlayerList().getPlayers().getFirst();
+            if (there) {
+               com.sololeveling.LoreStage.at(player, view.quest().substring(4));
+            } else {
+               com.sololeveling.LoreStage.half(player);
+            }
+         });
+      } else if (this.tick == 20 && !there) {
+         String what = view.quest().substring(1);
+         RecordsPage.open = what.equals("questions") ? '?' : what.equals("season") ? 'g' : 'h';
+         RecordsPage.question = 0;
+         RecordsPage.scroll = 0;
+         mc.setScreen(what.equals("page") ? new LoreScreen(com.sololeveling.Lore.PIECES.get("h01"), null, LoreShots.LONG)
+            : what.equals("sign") ? new LoreScreen(com.sololeveling.Lore.PIECES.get("v01"), null, LoreShots.SIGN) : new StatusScreen(StatusScreen.Page.RECORDS));
+      } else if (this.tick == (there ? 900 : 60)) {
+         String name = "quest-" + view.name() + ".png";
+         Screenshot.grab(mc.gameDirectory, name, mc.getMainRenderTarget(), msg -> LOG.info(P + "screenshot {}", name));
+         if (there) {
+            server.execute(() -> LOG.info(P + "{} {} lies in its place", com.sololeveling.LoreStage.lies(server.overworld(), view.quest().substring(4)) ? "PASS" : "FAIL", view.quest().substring(4)));
+         }
+      }
+      if (++this.tick >= (there ? 920 : 70)) {
          this.tick = 0;
          this.index++;
          mc.setScreen(null);
@@ -249,6 +382,6 @@ public final class QuestShots {
       }
       LevelSettings settings = new LevelSettings(WORLD, GameType.CREATIVE, false, Difficulty.PEACEFUL, true, new GameRules(), WorldDataConfiguration.DEFAULT);
       mc.createWorldOpenFlows().createFreshLevel(WORLD, settings, new WorldOptions(1L, false, false),
-         registries -> registries.lookupOrThrow(Registries.WORLD_PRESET).getOrThrow(WorldPresets.FLAT).value().createWorldDimensions(), new TitleScreen());
+         registries -> registries.lookupOrThrow(Registries.WORLD_PRESET).getOrThrow(Boolean.getBoolean("sololeveling.packshots.story") ? WorldPresets.NORMAL : WorldPresets.FLAT).value().createWorldDimensions(), new TitleScreen());
    }
 }

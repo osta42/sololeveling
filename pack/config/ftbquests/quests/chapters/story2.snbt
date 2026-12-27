@@ -1,0 +1,105 @@
+{
+	default_hide_dependency_lines: false
+	default_quest_shape: ""
+	filename: "story2"
+	group: "796016E72337CC72"
+	icon: { count: 1, id: "minecraft:compass" }
+	id: "7CF82865CCC12693"
+	order_index: 1
+	quest_links: [ ]
+	quests: [
+		{
+			icon: { count: 1, id: "minecraft:calcite" }
+			id: "6F3796B16A03CD4C"
+			shape: "hexagon"
+			size: 1.5d
+			rewards: [
+				{ id: "5DE9D9778C162E94", type: "command", command: "/system reward @p 20", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
+			tasks: [
+				{ id: "2868A3861A94438C", type: "advancement", advancement: "solo_leveling:milestone/land_30", criterion: "", icon: { count: 1, id: "minecraft:calcite" } }
+			]
+			x: 0.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["6F3796B16A03CD4C" ]
+			icon: { count: 1, id: "minecraft:crying_obsidian" }
+			id: "7FA7224DF72195C1"
+			shape: "hexagon"
+			size: 1.5d
+			rewards: [
+				{ id: "7A8B71A9D287F595", type: "command", command: "/system reward @p 10", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
+			tasks: [
+				{ id: "018D16C447971AB6", type: "advancement", advancement: "solo_leveling:milestone/sealed_gate_cleared", criterion: "", icon: { count: 1, id: "minecraft:crying_obsidian" } }
+			]
+			x: 2.5d
+			y: 0.0d
+		}
+		{
+			dependencies: ["7FA7224DF72195C1" ]
+			icon: { count: 1, id: "minecraft:magma_block" }
+			id: "7398FA7A390AFEBA"
+			shape: "hexagon"
+			size: 1.5d
+			rewards: [
+				{ id: "1BEB9F28C2C0B406", type: "command", command: "/system reward @p 25", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
+			tasks: [
+				{ id: "2D28872C6C57132B", type: "advancement", advancement: "solo_leveling:milestone/land_60", criterion: "", icon: { count: 1, id: "minecraft:magma_block" } }
+			]
+			x: 5.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["7398FA7A390AFEBA" ]
+			icon: { count: 1, id: "minecraft:soul_lantern" }
+			id: "06643AE31227D57E"
+			shape: "hexagon"
+			size: 1.5d
+			rewards: [
+				{ id: "04BD6F2B4CE346A8", type: "command", command: "/system reward @p 30", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
+			tasks: [
+				{ id: "22428FDAEE4E1230", type: "advancement", advancement: "solo_leveling:milestone/land_85", criterion: "", icon: { count: 1, id: "minecraft:soul_lantern" } }
+			]
+			x: 7.5d
+			y: 0.0d
+		}
+		{
+			dependencies: ["06643AE31227D57E" ]
+			icon: { count: 1, id: "minecraft:white_stained_glass" }
+			id: "62BF6FA62FEE0E40"
+			shape: "hexagon"
+			size: 1.5d
+			rewards: [
+				{ id: "19B02905D65E6211", type: "command", command: "/system reward @p 25", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+				{ id: "57B8FF4D71240372", type: "item", item: { count: 1, id: "solo_leveling:mana_vial_supreme" } }
+			]
+			tasks: [
+				{ id: "1EC3B600A5A78BE6", type: "advancement", advancement: "solo_leveling:milestone/level_85", criterion: "", icon: { count: 1, id: "minecraft:white_stained_glass" } }
+				{ id: "67481576248C86F7", type: "advancement", advancement: "solo_leveling:milestone/mistward", criterion: "", icon: { count: 1, id: "minecraft:white_stained_glass" } }
+			]
+			x: 10.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["62BF6FA62FEE0E40" ]
+			icon: { count: 1, id: "minecraft:gray_stained_glass" }
+			id: "5C3916CC3954163A"
+			shape: "hexagon"
+			size: 2.0d
+			rewards: [
+				{ id: "36F436DC2A7BCB51", type: "command", command: "/system reward @p 50", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+				{ id: "779BEF6F8830F8BB", type: "item", item: { count: 1, id: "solo_leveling:skill_rune" } }
+				{ id: "3843A8025A859A19", type: "item", item: { count: 2, id: "solo_leveling:reward_box" } }
+			]
+			tasks: [
+				{ id: "213ED50963B191E7", type: "advancement", advancement: "solo_leveling:milestone/fog_passed", criterion: "", icon: { count: 1, id: "minecraft:gray_stained_glass" } }
+			]
+			x: 12.5d
+			y: 0.0d
+		}
+	]
+}

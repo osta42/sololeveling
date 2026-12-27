@@ -13,7 +13,7 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
  * to watch with advancement tasks. Every few seconds each hunter's saved progress is read and any milestone now true is
  * awarded. They have no display, so the game shows no toast, chat line or advancement-screen entry: the book is where
  * they show. Advancements live in {@code data/solo_leveling/advancement/milestone/<id>.json}, one impossible criterion
- * ({@code done}) each, and are only ever awarded from here.
+ * ({@code done}) each, and are only ever awarded from here ({@link #award} for deeds that leave no trace in the progress).
  */
 public final class Milestones {
    private Milestones() {
@@ -71,6 +71,7 @@ public final class Milestones {
       job(Jobs.Job.BLADE_DANCER), job(Jobs.Job.BERSERKER), job(Jobs.Job.MAGE), job(Jobs.Job.RANGER), job(Jobs.Job.GUARDIAN),
       count("grade_a", "grade.best", Rank.A.ordinal()), count("grade_s", "grade.best", Rank.S.ordinal()),
       count("streak_7", "quest.streak", 7), count("hunts_10", "hunt.count", 10), count("gates_10", "gate.cleared", 10), count("sealed_5", "sgate.cleared", 5),
+      kinds(8), kinds(24), kinds(48), new Milestone("gate_s", p -> GateRecord.kinds(d(p), Rank.S) > 0), count("gate_found", "sgate.found", 1),
       count("raids_10", "raid.cleared", 10), count("raids_50", "raid.cleared", 50),
       new Milestone("stat_100", p -> d(p).rank(Stat.STRENGTH) >= 100 || d(p).rank(Stat.VITALITY) >= 100 || d(p).rank(Stat.AGILITY) >= 100
          || d(p).rank(Stat.INTELLIGENCE) >= 100 || d(p).rank(Stat.PERCEPTION) >= 100),
@@ -84,7 +85,31 @@ public final class Milestones {
       new Milestone("refined", p -> d(p).num("refinery.used") > 0),
       camps(3), camps(10), camps(20),
       raid(Families.Family.UNDEAD), raid(Families.Family.BEASTS), raid(Families.Family.CONSTRUCTS), raid(Families.Family.DRAKES),
-      raid(Families.Family.FROST), raid(Families.Family.FLAME), raid(Families.Family.FOREST), raid(Families.Family.VOID));
+      raid(Families.Family.FROST), raid(Families.Family.FLAME), raid(Families.Family.FOREST), raid(Families.Family.VOID),
+      // docs/story/QUESTBOOK.md, section 7: what a hunter has read
+      lore(1),
+      new Milestone("lore_floors_10", p -> Lore.floors(d(p), 1, 10)), new Milestone("lore_floors_11", p -> Lore.floors(d(p), 11, 20)),
+      new Milestone("lore_floors_20", p -> Lore.all(d(p), 'f')),
+      new Milestone("lore_fires", p -> Lore.all(d(p), 'c')), new Milestone("lore_ash_15", p -> Lore.reads(d(p), 'v') >= 15),
+      lore(2), lore(50), new Milestone("lore_all", p -> Lore.all(d(p), (char)0)), new Milestone("lore_leaves", p -> Lore.all(d(p), 'l')),
+      house(3), house(13), new Milestone("lore_house", p -> Lore.all(d(p), 'h')),
+      question(1), question(2), question(3), question(4), question(5), question(6), question(7), question(8), question(9), question(10), question(11),
+      // the valley's fights (docs/overhaul/VALLEY-JOURNEY.md) know when a road is quiet and award these themselves
+      told("vale_road"), told("vale_roads"));
+
+   /** So many pieces read, of whatever set. */
+   static Milestone lore(int n) {
+      return new Milestone("lore_" + n, p -> Lore.reads(d(p), (char)0) >= n);
+   }
+
+   static Milestone house(int n) {
+      return new Milestone("lore_house_" + n, p -> Lore.reads(d(p), 'h') >= n);
+   }
+
+   /** The hunter has read all that a question needs; never true while one of its pieces lies nowhere. */
+   static Milestone question(int n) {
+      return new Milestone("lore_q" + n, p -> Lore.solved(d(p), Lore.question(n)));
+   }
 
    static Milestone camps(int n) {
       // camps.secured is the lifetime count (Guide.campSecured, since 2.34.2); guide.camps covers camps secured before that
@@ -120,6 +145,11 @@ public final class Milestones {
          }
          return false;
       });
+   }
+
+   /** So many different sealed gates. */
+   static Milestone kinds(int n) {
+      return new Milestone("gate_kinds_" + n, p -> GateRecord.kinds(d(p)) >= n);
    }
 
    static Milestone count(String id, String key, int n) {
@@ -161,6 +191,21 @@ public final class Milestones {
          noCitadel = true;
          return 0;
       }
+   }
+
+   /** One that no saved progress shows: whoever sees it happen calls {@link #award}. */
+   static Milestone told(String id) {
+      return new Milestone(id, p -> false);
+   }
+
+   /**
+    * Awards a milestone by its name ("vale_road"), for whoever sees the deed happen. A name that has no advancement does
+    * nothing at all, so a fight may be built before its page. True if it was new to this hunter.
+    */
+   public static boolean award(ServerPlayer player, String id) {
+      ResourceLocation name = ResourceLocation.tryBuild(SoloLeveling.MODID, "milestone/" + id);
+      AdvancementHolder holder = name == null ? null : player.server.getAdvancements().get(name);
+      return holder != null && player.getAdvancements().award(holder, "done");
    }
 
    public static ResourceLocation id(Milestone m) {

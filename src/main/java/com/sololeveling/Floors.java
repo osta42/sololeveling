@@ -1019,6 +1019,10 @@ public final class Floors {
       if (first && guardian) {
          loot.add(new ItemStack(ModItems.JOB_CHANGE_RUNE.get()));
       }
+      ItemStack page = Lore.floorPiece(player, instance.floor); // something to read, if they have not got this floor's yet
+      if (!page.isEmpty()) {
+         loot.add(page);
+      }
       // what is the same lies together, spread over the chest; what does not fit lies on top of it
       List<ItemStack> packed = new ArrayList<>();
       for (ItemStack stack : loot) {
@@ -1053,7 +1057,7 @@ public final class Floors {
       chest.setChanged();
       instance.unopened.put(player.getUUID(), pos);
       LOG.info("[solo_leveling] Floor {} ({}) left {} finds at {}: {}", instance.floor, first ? "first clear" : "replay", packed.size(), pos.toShortString(),
-         packed.stream().map(s -> s.getCount() + " " + s.getHoverName().getString()).toList());
+         packed.stream().filter(s -> Lore.of(s) == null).map(s -> s.getCount() + " " + s.getHoverName().getString()).toList());
       level.sendParticles(ParticleTypes.END_ROD, pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5, 20, 0.3, 0.5, 0.3, 0.03);
       return pos;
    }

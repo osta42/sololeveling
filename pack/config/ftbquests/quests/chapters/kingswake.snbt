@@ -2,137 +2,12 @@
 	default_hide_dependency_lines: false
 	default_quest_shape: ""
 	filename: "kingswake"
-	group: "796016E72337CC72"
-	icon: { count: 1, id: "minecraft:candle" }
+	group: "4E9393FE0C57CD4B"
+	icon: { count: 1, id: "minecraft:campfire" }
 	id: "0F3BB1B93AF6D4A8"
-	order_index: 2
+	order_index: 6
 	quest_links: [ ]
 	quests: [
-		{
-			icon: { count: 1, id: "minecraft:campfire" }
-			id: "3BACB6918040155A"
-			shape: "hexagon"
-			size: 1.5d
-			rewards: [
-				{ id: "6C7C6C7D2697A4EE", type: "command", command: "/system reward @p 25", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
-			]
-			tasks: [
-				{ id: "31F7998A15AC9D15", type: "advancement", advancement: "solo_leveling:milestone/camp_secured", criterion: "", icon: { count: 1, id: "minecraft:campfire" } }
-			]
-			x: 0.0d
-			y: 0.0d
-		}
-		{
-			icon: { count: 1, id: "minecraft:oxeye_daisy" }
-			id: "05C5DF2244A60035"
-			shape: "hexagon"
-			size: 1.5d
-			rewards: [
-				{ id: "4420FC743818AD37", type: "command", command: "/system reward @p 50", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
-				{ id: "04C8B507DB9BDE8D", type: "item", item: { count: 2, id: "solo_leveling:mana_vial_supreme" } }
-			]
-			tasks: [
-				{ id: "2550106FCBA2E6A4", type: "advancement", advancement: "solo_leveling:milestone/land_100", criterion: "", icon: { count: 1, id: "minecraft:oxeye_daisy" } }
-			]
-			x: 2.5d
-			y: 0.0d
-		}
-		{
-			dependencies: ["05C5DF2244A60035" ]
-			icon: { count: 1, id: "minecraft:iron_bars" }
-			id: "25AFEA3EBBD9A239"
-			shape: "hexagon"
-			size: 1.5d
-			rewards: [
-				{ id: "27F39DD0CFB4B672", type: "command", command: "/system reward @p 40", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
-			]
-			tasks: [
-				{ id: "2C3127EC419F11B5", type: "advancement", advancement: "solo_leveling:milestone/citadel_warden", criterion: "", icon: { count: 1, id: "minecraft:iron_bars" } }
-			]
-			x: 5.0d
-			y: 0.0d
-		}
-		{
-			icon: { count: 1, id: "minecraft:golden_helmet" }
-			id: "1225643D5731755B"
-			shape: "hexagon"
-			size: 1.5d
-			rewards: [
-				{ id: "737CC2700BCA2CA5", type: "command", command: "/system reward @p 75", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
-				{ id: "3AB1B0C00050BF22", type: "item", item: { count: 1, id: "solo_leveling:skill_rune" } }
-				{ id: "7A09F82DADCC0DB6", type: "item", item: { count: 2, id: "solo_leveling:reward_box" } }
-			]
-			tasks: [
-				{ id: "695D5DC5DF7ABD17", type: "advancement", advancement: "solo_leveling:milestone/citadel_maledictus", criterion: "", icon: { count: 1, id: "minecraft:golden_helmet" } }
-			]
-			x: 7.5d
-			y: 0.0d
-		}
-		{
-			dependencies: ["1225643D5731755B" ]
-			icon: { count: 1, id: "minecraft:bell" }
-			id: "25E8F402F9E0A322"
-			shape: "hexagon"
-			size: 1.5d
-			rewards: [
-				{ id: "444766D21C749BA4", type: "command", command: "/system reward @p 75", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
-				{ id: "04EF1F65BFA008D8", type: "item", item: { count: 1, id: "solo_leveling:skill_rune" } }
-				{ id: "4596D7F8DBFCE5FC", type: "item", item: { count: 2, id: "solo_leveling:mana_vial_supreme" } }
-			]
-			tasks: [
-				{ id: "02198778C216D95C", type: "advancement", advancement: "solo_leveling:milestone/citadel_cleared", criterion: "", icon: { count: 1, id: "minecraft:bell" } }
-			]
-			x: 10.0d
-			y: 0.0d
-		}
-		{
-			icon: { count: 1, id: "minecraft:shield" }
-			id: "2D3F100F30DC3F7D"
-			rewards: [
-				{ id: "4FE9F64B26A9C218", type: "command", command: "/system reward @p 30", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
-			]
-			tasks: [
-				{ id: "340F4670F6AE56E1", type: "advancement", advancement: "solo_leveling:milestone/citadel_paladin", criterion: "", icon: { count: 1, id: "minecraft:shield" } }
-			]
-			x: 3.0d
-			y: 2.5d
-		}
-		{
-			icon: { count: 1, id: "minecraft:iron_axe" }
-			id: "70FFE7212FF7E316"
-			rewards: [
-				{ id: "002670EB01039891", type: "command", command: "/system reward @p 30", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
-			]
-			tasks: [
-				{ id: "05F89710FABD8AED", type: "advancement", advancement: "solo_leveling:milestone/citadel_aptrgangr", criterion: "", icon: { count: 1, id: "minecraft:iron_axe" } }
-			]
-			x: 5.0d
-			y: 2.5d
-		}
-		{
-			icon: { count: 1, id: "minecraft:lectern" }
-			id: "287B4CBB60F0F6B2"
-			rewards: [
-				{ id: "6E6FB7EEAC35CC4D", type: "command", command: "/system reward @p 30", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
-			]
-			tasks: [
-				{ id: "4A3000236F146AE6", type: "advancement", advancement: "solo_leveling:milestone/citadel_apostle", criterion: "", icon: { count: 1, id: "minecraft:lectern" } }
-			]
-			x: 7.0d
-			y: 2.5d
-		}
-		{
-			icon: { count: 1, id: "minecraft:wither_rose" }
-			id: "78FF05558ED3224D"
-			rewards: [
-				{ id: "0A7F56316D7AF3D6", type: "command", command: "/system reward @p 30", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
-			]
-			tasks: [
-				{ id: "6A20406DA9FE2B4D", type: "advancement", advancement: "solo_leveling:milestone/citadel_abomination", criterion: "", icon: { count: 1, id: "minecraft:wither_rose" } }
-			]
-			x: 9.0d
-			y: 2.5d
-		}
 		{
 			icon: { count: 1, id: "minecraft:soul_campfire" }
 			id: "3D4457A709792CB4"
@@ -143,7 +18,7 @@
 				{ id: "0E794C924F1D275B", type: "advancement", advancement: "solo_leveling:milestone/camps_3", criterion: "", icon: { count: 1, id: "minecraft:soul_campfire" } }
 			]
 			x: 0.0d
-			y: 5.0d
+			y: 0.0d
 		}
 		{
 			dependencies: ["3D4457A709792CB4" ]
@@ -156,7 +31,7 @@
 				{ id: "0D00E65104BB9243", type: "advancement", advancement: "solo_leveling:milestone/camps_10", criterion: "", icon: { count: 1, id: "minecraft:lantern" } }
 			]
 			x: 2.5d
-			y: 5.0d
+			y: 0.0d
 		}
 		{
 			dependencies: ["390158C769B18701" ]
@@ -171,7 +46,7 @@
 				{ id: "1D8754182CA2A1EB", type: "advancement", advancement: "solo_leveling:milestone/camps_20", criterion: "", icon: { count: 1, id: "minecraft:soul_lantern" } }
 			]
 			x: 5.0d
-			y: 5.0d
+			y: 0.0d
 		}
 		{
 			icon: { count: 1, id: "minecraft:chest" }
@@ -183,8 +58,20 @@
 			tasks: [
 				{ id: "75FA8F82CDACE607", type: "checkmark" }
 			]
-			x: 8.5d
-			y: 5.0d
+			x: 7.5d
+			y: 0.0d
+		}
+		{
+			icon: { count: 1, id: "minecraft:chiseled_stone_bricks" }
+			id: "4CC1AB7C9222419E"
+			rewards: [
+				{ id: "07543EA9045F09A0", type: "command", command: "/system reward @p 15", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
+			tasks: [
+				{ id: "51610EB69293F769", type: "advancement", advancement: "solo_leveling:milestone/lore_house_3", criterion: "", icon: { count: 1, id: "minecraft:chiseled_stone_bricks" } }
+			]
+			x: 10.0d
+			y: 0.0d
 		}
 	]
 }

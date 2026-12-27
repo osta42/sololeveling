@@ -1,0 +1,141 @@
+{
+	default_hide_dependency_lines: false
+	default_quest_shape: ""
+	filename: "reading"
+	group: "41763C7B17D097BB"
+	icon: { count: 1, id: "minecraft:written_book" }
+	id: "7EC74E968B8764EA"
+	order_index: 10
+	quest_links: [ ]
+	quests: [
+		{
+			icon: { count: 1, id: "minecraft:book" }
+			id: "52B0A4D08FD6305D"
+			shape: "diamond"
+			size: 1.25d
+			rewards: [
+				{ id: "3431948D43D39E69", type: "command", command: "/system reward @p 10", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
+			tasks: [
+				{ id: "45923D4D8143C92D", type: "advancement", advancement: "solo_leveling:milestone/lore_1", criterion: "", icon: { count: 1, id: "minecraft:book" } }
+			]
+			x: 0.0d
+			y: 0.0d
+		}
+		{
+			icon: { count: 1, id: "minecraft:paper" }
+			id: "6E5B4971DEA483A0"
+			shape: "diamond"
+			size: 1.25d
+			rewards: [
+				{ id: "095D23B1AC892839", type: "command", command: "/system reward @p 40", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
+			tasks: [
+				{ id: "77EB6547FB15333D", type: "advancement", advancement: "solo_leveling:milestone/lore_leaves", criterion: "", icon: { count: 1, id: "minecraft:paper" } }
+			]
+			x: 2.5d
+			y: 0.0d
+		}
+		{
+			icon: { count: 1, id: "minecraft:campfire" }
+			id: "094624AB66D60C6B"
+			shape: "diamond"
+			size: 1.25d
+			rewards: [
+				{ id: "2AD15BADCE5C7CDC", type: "command", command: "/system reward @p 30", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
+			tasks: [
+				{ id: "01A68324A0F846E1", type: "advancement", advancement: "solo_leveling:milestone/lore_fires", criterion: "", icon: { count: 1, id: "minecraft:campfire" } }
+			]
+			x: 5.0d
+			y: 0.0d
+		}
+		{
+			icon: { count: 1, id: "minecraft:gray_dye" }
+			id: "125AA66D9D34797E"
+			shape: "diamond"
+			size: 1.25d
+			rewards: [
+				{ id: "4EB8EE9A084759EF", type: "command", command: "/system reward @p 40", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
+			tasks: [
+				{ id: "04A658AAF7E6716C", type: "advancement", advancement: "solo_leveling:milestone/lore_ash_15", criterion: "", icon: { count: 1, id: "minecraft:gray_dye" } }
+			]
+			x: 7.5d
+			y: 0.0d
+		}
+		{
+			icon: { count: 1, id: "minecraft:lectern" }
+			id: "0356FF936A2AC1EE"
+			shape: "diamond"
+			size: 1.25d
+			rewards: [
+				{ id: "1E96A0195D7894B1", type: "command", command: "/system reward @p 40", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
+			tasks: [
+				{ id: "4460546CB5F81058", type: "advancement", advancement: "solo_leveling:milestone/lore_house_13", criterion: "", icon: { count: 1, id: "minecraft:lectern" } }
+			]
+			x: 1.25d
+			y: 2.5d
+		}
+		{
+			icon: { count: 1, id: "minecraft:chiseled_bookshelf" }
+			id: "60111AF81A3232E3"
+			shape: "diamond"
+			size: 1.25d
+			rewards: [
+				{ id: "512CD5F6846CC28D", type: "command", command: "/system reward @p 75", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+				{ id: "11D48E89298FBF4B", type: "item", item: { count: 1, id: "solo_leveling:skill_rune" } }
+			]
+			tasks: [
+				{ id: "5647C97193076F3D", type: "advancement", advancement: "solo_leveling:milestone/lore_house", criterion: "", icon: { count: 1, id: "minecraft:chiseled_bookshelf" } }
+			]
+			x: 3.75d
+			y: 2.5d
+		}
+		{
+			icon: { count: 1, id: "minecraft:written_book" }
+			id: "58E7A19DC12FF64A"
+			shape: "diamond"
+			size: 1.25d
+			rewards: [
+				{ id: "7BA9E85AE24F1FC5", type: "command", command: "/system reward @p 75", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
+			tasks: [
+				{ id: "423D864B9BC77083", type: "advancement", advancement: "solo_leveling:milestone/lore_floors_20", criterion: "", icon: { count: 1, id: "minecraft:written_book" } }
+			]
+			x: 6.25d
+			y: 2.5d
+		}
+		{
+			icon: { count: 1, id: "minecraft:bookshelf" }
+			id: "1CA63DE3C566AA16"
+			shape: "diamond"
+			size: 1.25d
+			rewards: [
+				{ id: "49A908CD79ECD3C1", type: "command", command: "/system reward @p 50", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+				{ id: "0901503A442B90FF", type: "item", item: { count: 1, id: "solo_leveling:reward_box" } }
+			]
+			tasks: [
+				{ id: "38E58BE2A4235D5A", type: "advancement", advancement: "solo_leveling:milestone/lore_50", criterion: "", icon: { count: 1, id: "minecraft:bookshelf" } }
+			]
+			x: 5.0d
+			y: 5.0d
+		}
+		{
+			icon: { count: 1, id: "minecraft:enchanted_book" }
+			id: "163F39FC4629A9FC"
+			shape: "diamond"
+			size: 1.5d
+			rewards: [
+				{ id: "6D486299EEC597A3", type: "command", command: "/system reward @p 100", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+				{ id: "2DF01B2CCB5914AD", type: "item", item: { count: 3, id: "solo_leveling:skill_rune" } }
+			]
+			tasks: [
+				{ id: "1061ADCB8CCEF86E", type: "advancement", advancement: "solo_leveling:milestone/lore_all", criterion: "", icon: { count: 1, id: "minecraft:enchanted_book" } }
+			]
+			x: 5.0d
+			y: 7.5d
+		}
+	]
+}

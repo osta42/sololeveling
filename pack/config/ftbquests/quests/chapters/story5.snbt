@@ -1,0 +1,105 @@
+{
+	default_hide_dependency_lines: false
+	default_quest_shape: ""
+	filename: "story5"
+	group: "796016E72337CC72"
+	icon: { count: 1, id: "minecraft:candle" }
+	id: "3D9FE0F82ECBC9C5"
+	order_index: 3
+	quest_links: [ ]
+	quests: [
+		{
+			icon: { count: 1, id: "minecraft:shield" }
+			id: "2D3F100F30DC3F7D"
+			shape: "hexagon"
+			size: 1.5d
+			rewards: [
+				{ id: "4FE9F64B26A9C218", type: "command", command: "/system reward @p 30", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
+			tasks: [
+				{ id: "340F4670F6AE56E1", type: "advancement", advancement: "solo_leveling:milestone/citadel_paladin", criterion: "", icon: { count: 1, id: "minecraft:shield" } }
+			]
+			x: 0.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["2D3F100F30DC3F7D" ]
+			icon: { count: 1, id: "minecraft:iron_axe" }
+			id: "70FFE7212FF7E316"
+			shape: "hexagon"
+			size: 1.5d
+			rewards: [
+				{ id: "002670EB01039891", type: "command", command: "/system reward @p 30", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
+			tasks: [
+				{ id: "05F89710FABD8AED", type: "advancement", advancement: "solo_leveling:milestone/citadel_aptrgangr", criterion: "", icon: { count: 1, id: "minecraft:iron_axe" } }
+			]
+			x: 2.5d
+			y: 0.0d
+		}
+		{
+			dependencies: ["70FFE7212FF7E316" ]
+			icon: { count: 1, id: "minecraft:lectern" }
+			id: "287B4CBB60F0F6B2"
+			shape: "hexagon"
+			size: 1.5d
+			rewards: [
+				{ id: "6E6FB7EEAC35CC4D", type: "command", command: "/system reward @p 30", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
+			tasks: [
+				{ id: "4A3000236F146AE6", type: "advancement", advancement: "solo_leveling:milestone/citadel_apostle", criterion: "", icon: { count: 1, id: "minecraft:lectern" } }
+			]
+			x: 5.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["287B4CBB60F0F6B2" ]
+			icon: { count: 1, id: "minecraft:wither_rose" }
+			id: "78FF05558ED3224D"
+			shape: "hexagon"
+			size: 1.5d
+			rewards: [
+				{ id: "0A7F56316D7AF3D6", type: "command", command: "/system reward @p 30", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
+			tasks: [
+				{ id: "6A20406DA9FE2B4D", type: "advancement", advancement: "solo_leveling:milestone/citadel_abomination", criterion: "", icon: { count: 1, id: "minecraft:wither_rose" } }
+			]
+			x: 7.5d
+			y: 0.0d
+		}
+		{
+			dependencies: ["78FF05558ED3224D" ]
+			icon: { count: 1, id: "minecraft:golden_helmet" }
+			id: "1225643D5731755B"
+			shape: "hexagon"
+			size: 1.5d
+			rewards: [
+				{ id: "737CC2700BCA2CA5", type: "command", command: "/system reward @p 75", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+				{ id: "3AB1B0C00050BF22", type: "item", item: { count: 1, id: "solo_leveling:skill_rune" } }
+				{ id: "7A09F82DADCC0DB6", type: "item", item: { count: 2, id: "solo_leveling:reward_box" } }
+			]
+			tasks: [
+				{ id: "695D5DC5DF7ABD17", type: "advancement", advancement: "solo_leveling:milestone/citadel_maledictus", criterion: "", icon: { count: 1, id: "minecraft:golden_helmet" } }
+			]
+			x: 10.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["1225643D5731755B" ]
+			icon: { count: 1, id: "minecraft:bell" }
+			id: "25E8F402F9E0A322"
+			shape: "hexagon"
+			size: 2.0d
+			rewards: [
+				{ id: "444766D21C749BA4", type: "command", command: "/system reward @p 75", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+				{ id: "04EF1F65BFA008D8", type: "item", item: { count: 1, id: "solo_leveling:skill_rune" } }
+				{ id: "4596D7F8DBFCE5FC", type: "item", item: { count: 2, id: "solo_leveling:mana_vial_supreme" } }
+			]
+			tasks: [
+				{ id: "02198778C216D95C", type: "advancement", advancement: "solo_leveling:milestone/citadel_cleared", criterion: "", icon: { count: 1, id: "minecraft:bell" } }
+			]
+			x: 12.5d
+			y: 0.0d
+		}
+	]
+}

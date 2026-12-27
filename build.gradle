@@ -68,6 +68,17 @@ neoForge {
             systemProperty 'sololeveling.ashshots', (project.findProperty('lord') ?: 'Crake@open-graves').toString()
             jvmArgument '-Xmx5G'
         }
+        // the story's 26 pieces in the real Citadel (HouseCheck), Hollow Crown beside this mod: "[house] RESULT" in the log
+        houseServer {
+            type = 'gameTestServer'
+            gameDirectory = project.file('run/house')
+            systemProperty 'sololeveling.selftest', 'true'
+            systemProperty 'sololeveling.housecheck', 'true'
+            systemProperty 'hollowcrown.proof', 'true'      // a normal world and no other work
+            systemProperty 'hollowcrown.proof.sites', 'none'
+            systemProperty 'hollowcrown.seed', '1'
+            jvmArgument '-Xmx5G'
+        }
         // the balance pass's measuring run (BalanceSim): fights and skill casts at levels 10 to 300, report in docs/balance/measured.md
         balanceServer {
             type = 'gameTestServer'
@@ -224,6 +235,16 @@ neoForge {
             loadedMods = [mods.solo_leveling]
             jvmArgument '-Xmx4G'
         }
+        // The story's pages, the Records and the notes in pictures, with a stand-in text; run/loreshots/screenshots/lore-*.png
+        //   gradle --offline runLoreShotsClient
+        loreShotsClient {
+            client()
+            gameDirectory = project.file('run/loreshots')
+            systemProperty 'sololeveling.loreshots', 'true'
+            systemProperty 'sololeveling.loreshots.only', (project.findProperty('only') ?: '').toString()
+            loadedMods = [mods.solo_leveling]
+            jvmArgument '-Xmx3G'
+        }
         gateShotsClient {
             client()
             gameDirectory = project.file('run/gates')
@@ -272,7 +293,7 @@ dependencies {
     if (project.hasProperty('withQuests')) {
         runtimeOnly files(['architectury-13.0.12-neoforge.jar', 'ftb-library-neoforge-2101.1.41.jar', 'ftb-quests-neoforge-2101.1.42.jar',
             'ftb-teams-neoforge-2101.1.12.jar', 'geckolib-neoforge-1.21.1-4.9.6.jar', 'saintsdragons-1.21.1-neoforge-0.9.88-neoforge.1.jar',
-            'silent-gear-1.21.1-neoforge-4.2.6.jar', 'silent-gear-expansion-1.21.1-neoforge-2.5.1.jar', 'silent-lib-1.21.1-neoforge-10.6.0.jar',
+            'silent-gear-1.21.1-neoforge-4.2.6.jar', 'silent-gear-expansion-1.21.1-neoforge-2.8.0.jar', 'silent-lib-1.21.1-neoforge-10.6.0.jar',
             'curios-neoforge-9.6.1+1.21.1.jar'].collect { 'libs/' + it })
     }
 }
@@ -310,6 +331,9 @@ tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8'; options.
 tasks.matching { it.name == 'runSpireClient' || it.name == 'runAshServer' || it.name == 'runAshDuelServer' || it.name == 'runAshShotsClient' || it.name == 'runPackShotsClient' }.configureEach { dependsOn ':hollowcrown:classes' }
 tasks.matching { it.name == 'runAshServer' }.configureEach { doFirst { project.delete('run/ash/world') } }
 tasks.matching { it.name == 'runAshDuelServer' }.configureEach { doFirst { project.delete('run/ashduel/world') } } // a Lord that fell stays away in an old one
+// each check of what lies in the world begins in a new one; -Poldworld: in what was copied to run/house/world
+tasks.matching { it.name == 'runHouseServer' }.configureEach { doFirst { if (!project.hasProperty('oldworld')) delete file('run/house/world') } }
+tasks.matching { it.name == 'runSpireClient' || it.name == 'runPackShotsClient' }.configureEach { dependsOn ':hollowcrown:classes' }
 // test clients play no sound (owner, 2026-12-20): every run*Client starts with the master volume at 0
 tasks.matching { it.name.startsWith('run') && it.name.endsWith('Client') }.configureEach {
     doFirst {

@@ -1,0 +1,240 @@
+package com.sololeveling;
+
+import com.mojang.logging.LogUtils;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LecternBlock;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.common.util.FakePlayer;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.neoforged.neoforge.event.level.BlockEvent;
+import org.slf4j.Logger;
+
+/**
+ * The pieces in the real Citadel (docs/story/BUILDING.md, piece 3): all of them lie there, once, and nobody can take one.
+ * {@code gradle --offline runHouseServer}, with Hollow Crown beside this mod; "[house] RESULT" in the log. Prints no word of a piece.
+ */
+final class HouseCheck {
+   private static final Logger LOG = LogUtils.getLogger();
+   private int passed, failed, tick;
+   /** The Citadel's own; the camps and the ash are looked at apart. */
+   private static final List<LoreKeep.Spot> HOUSE = LoreKeep.SPOTS.stream().filter(s -> s.piece().at().equals("house")).toList();
+   private static final List<LoreKeep.Spot> LANDS = LoreKeep.SPOTS.stream().filter(s -> !s.piece().at().equals("house")).toList();
+   private final MinecraftServer server;
+   private final Runnable then;
+
+   private HouseCheck(MinecraftServer server, Runnable then) {
+      this.server = server;
+      this.then = then;
+   }
+
+   static void start(MinecraftServer server, Runnable then) {
+      HouseCheck check = new HouseCheck(server, then);
+      for (int x = -6; x <= 5; x++) {
+         for (int z = -4; z <= 8; z++) {
+            server.overworld().setChunkForced(x, z, true);
+         }
+      }
+      for (LoreKeep.Spot s : LANDS) {
+         for (int x = -1; x <= 1; x++) {
+            for (int z = -1; z <= 1; z++) {
+               server.overworld().setChunkForced((s.pos().getX() >> 4) + x, (s.pos().getZ() >> 4) + z, true);
+            }
+         }
+         server.overworld().getChunk(s.pos());
+      }
+      NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.event.tick.ServerTickEvent.Post.class, event -> check.onTick());
+   }
+
+   private void check(String name, boolean ok) {
+      if (ok) {
+         this.passed++;
+      } else {
+         this.failed++;
+      }
+      LOG.info("[house] {}: {}", ok ? "PASS" : "FAIL", name);
+   }
+
+   private void onTick() {
+      if (++this.tick != 100) {
+         return;
+      }
+      try {
+         this.run(this.server.overworld());
+      } catch (Throwable t) {
+         LOG.error("[house] FAIL crashed", t);
+         this.failed++;
+      }
+      LOG.info("[house] RESULT {}: {} passed, {} failed", this.failed == 0 ? "PASSED" : "FAILED", this.passed, this.failed);
+      this.then.run();
+   }
+
+   private static int lying(ServerLevel level) {
+      LoreKeep.Kept kept = LoreKeep.Kept.of(level);
+      return (int)HOUSE.stream().filter(s -> kept.at.containsKey(s.piece().id()) && LoreKeep.lies(level, kept.at.get(s.piece().id()), s)).count();
+   }
+
+   private static int all(ServerLevel level) {
+      return HOUSE.stream().mapToInt(s -> LoreKeep.near(level, s.pos())).sum();
+   }
+
+   private static PlayerInteractEvent.RightClickBlock click(Player player, BlockPos pos) {
+      return NeoForge.EVENT_BUS.post(new PlayerInteractEvent.RightClickBlock(player, InteractionHand.MAIN_HAND, pos, new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false)));
+   }
+
+   /** The camps and the ash: each piece by its thing, seen from where one comes, and none lost where the ground lies otherwise. */
+   private void lands(ServerLevel level, Player a) {
+      LoreKeep.Kept kept = LoreKeep.Kept.of(level);
+      long built = Lore.PIECES.values().stream().filter(p -> p.built() && (p.at().equals("camp") || p.at().equals("ash"))).count();
+      this.check(built + " pieces lie at the camps and in the ash, and each place is known", built > 0 && LANDS.size() == built);
+      for (LoreKeep.Spot s : LANDS) {
+         String id = s.piece().id();
+         LoreKeep.near(level, s.pos());
+         BlockPos at = kept.at.get(id), front = s.pos().relative(s.face());
+         boolean free = level.getBlockState(front).getCollisionShape(level, front).isEmpty() && level.getBlockState(front.above()).getCollisionShape(level, front.above()).isEmpty();
+         this.check(id + " lies at " + (at == null ? "no place" : at.toShortString()) + ", planned " + s.pos().toShortString() + ", its front free", s.pos().equals(at) && LoreKeep.lies(level, at, s) && free);
+         if (at == null) {
+            continue;
+         }
+         boolean kept1 = NeoForge.EVENT_BUS.post(new BlockEvent.BreakEvent(level, at, level.getBlockState(at), a)).isCanceled();
+         this.check(id + " is read by a click and stays", click(a, at).isCanceled() && Lore.read(Sys.data(a), s.piece()) && kept1 && LoreKeep.near(level, s.pos()) == 0);
+         if (level.getBlockEntity(at) instanceof net.minecraft.world.level.block.entity.SignBlockEntity sign) {
+            this.check(id + " is a waxed sign with words on it", sign.isWaxed() && sign.getFrontText().getMessage(0, false).getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents t
+               && t.getKey().endsWith(id + ".line1"));
+         }
+      }
+      // land that lies three blocks higher than ours, as in an older world
+      LoreKeep.Spot hill = LANDS.stream().filter(s -> s.piece().at().equals("camp")).findFirst().orElseThrow();
+      BlockPos at = hill.pos();
+      level.removeBlockEntity(at);
+      for (BlockPos p : BlockPos.betweenClosed(at.offset(-2, 0, -2), at.offset(2, 7, 2))) {
+         level.setBlock(p, p.getY() < at.getY() + 3 ? Blocks.DIRT.defaultBlockState() : Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+      }
+      LoreKeep.near(level, at);
+      this.check("where the ground lies three higher, it lies three higher", at.above(3).equals(kept.at.get(hill.piece().id())) && LoreKeep.lies(level, at.above(3), hill));
+   }
+
+   private void run(ServerLevel level) {
+      var sendWas = Lore.send;
+      List<Object> sent = new ArrayList<>();
+      Lore.send = (to, what) -> sent.add(what);
+      var all = new HashMap<java.util.UUID, net.minecraft.server.level.ServerPlayer>();
+      FakePlayer first = new FakePlayer(level, new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "HouseAda"));
+      FakePlayer a = SelfTest.hunter(level, "HouseBea", first, all), b = SelfTest.hunter(level, "HouseCy", first, all);
+      int spots = HOUSE.size();
+      try {
+         this.check("the Citadel stands, and 26 pieces have a place in it", LoreKeep.house(level) && spots == 26);
+         LoreKeep.Kept kept = LoreKeep.Kept.of(level);
+         int put = all(level);
+         for (LoreKeep.Spot s : HOUSE) {
+            BlockPos at = kept.at.get(s.piece().id());
+            if (at == null || !at.equals(s.pos())) {
+               LOG.info("[house]    {} is {} and not at {}, where {} stands", s.piece().id(), at == null ? "carried" : "at " + at.toShortString(), s.pos().toShortString(), level.getBlockState(s.pos()));
+            }
+         }
+         this.check("all lie where they should: " + put + " put down", put == spots && lying(level) == spots && kept.carried.isEmpty()
+            && HOUSE.stream().allMatch(s -> s.pos().equals(kept.at.get(s.piece().id()))));
+         boolean open = true;
+         for (LoreKeep.Spot s : HOUSE) {
+            BlockPos front = s.pos().relative(s.face());
+            boolean free = level.getBlockState(front).getCollisionShape(level, front).isEmpty() || level.getBlockState(front.above()).getCollisionShape(level, front.above()).isEmpty();
+            // a desk between benches is read from beside it
+            free |= s.piece().form().equals("book") && Direction.Plane.HORIZONTAL.stream().anyMatch(d -> level.getBlockState(s.pos().relative(d)).isAir() && level.getBlockState(s.pos().relative(d).above()).isAir());
+            if (!free) {
+               LOG.info("[house]    the front of {} is shut: {}, above it {}; its sides {} and {}", s.piece().id(), level.getBlockState(front), level.getBlockState(front.above()), level.getBlockState(s.pos().relative(s.face().getClockWise())), level.getBlockState(s.pos().relative(s.face().getCounterClockWise())));
+            }
+            open &= free;
+         }
+         this.check("each is open to the side one reads it from", open);
+         this.check("a second look puts nothing down", all(level) == 0 && lying(level) == spots);
+
+         LoreKeep.Spot guarded = HOUSE.stream().filter(s -> s.room() >= 0 && s.piece().form().equals("book")).findFirst().orElseThrow();
+         LoreKeep.Spot quiet = HOUSE.stream().filter(s -> s.room() < 0 && s.piece().form().equals("book")).findFirst().orElseThrow();
+         boolean shut = click(a, guarded.pos()).isCanceled() && !Lore.has(Sys.data(a), guarded.piece()) && sent.isEmpty();
+         this.check("a guarded room's piece cannot be read before the room is clear", shut);
+         CompoundTag root = a.getPersistentData(), saved = root.getCompound(Player.PERSISTED_NBT_TAG);
+         saved.putLong("hc_citadel_rooms", 1L << guarded.room());
+         root.put(Player.PERSISTED_NBT_TAG, saved);
+         click(a, guarded.pos());
+         this.check("and can be after it, by the hunter who cleared it", Lore.read(Sys.data(a), guarded.piece()) && click(b, guarded.pos()).isCanceled() && !Lore.has(Sys.data(b), guarded.piece()));
+         sent.clear();
+         click(a, quiet.pos());
+         click(b, quiet.pos());
+         this.check("two hunters read the same one, and it stays", Lore.read(Sys.data(a), quiet.piece()) && Lore.read(Sys.data(b), quiet.piece())
+            && sent.stream().filter(Net.LorePage.class::isInstance).count() == 2 && lying(level) == spots);
+
+         boolean kept1 = true;
+         for (LoreKeep.Spot s : HOUSE) {
+            if (s.piece().form().equals("book")) {
+               kept1 &= NeoForge.EVENT_BUS.post(new BlockEvent.BreakEvent(level, s.pos(), level.getBlockState(s.pos()), a)).isCanceled();
+            }
+         }
+         LoreKeep.Spot thing = HOUSE.stream().filter(s -> s.piece().form().equals("thing")).findFirst().orElseThrow();
+         var frame = level.getEntitiesOfClass(net.minecraft.world.entity.decoration.ItemFrame.class, new net.minecraft.world.phys.AABB(thing.pos()).inflate(0.5)).getFirst();
+         a.attack(frame);
+         frame.hurt(level.damageSources().playerAttack(a), 100.0F);
+         this.check("nobody can take one, neither book nor thing", kept1 && lying(level) == spots);
+         boolean thingRead = NeoForge.EVENT_BUS.post(new PlayerInteractEvent.EntityInteract(a, InteractionHand.MAIN_HAND, frame)).isCanceled();
+         this.check("a thing in its frame is read by a click", thingRead && (thing.room() >= 0 || Lore.read(Sys.data(a), thing.piece())));
+         level.explode(null, quiet.pos().getX() + 0.5, quiet.pos().getY() + 1.5, quiet.pos().getZ() + 0.5, 3.0F, net.minecraft.world.level.Level.ExplosionInteraction.TNT);
+         this.check("a blast leaves it", lying(level) == spots);
+
+         // as in a castle somebody has lived in: their own book on the lectern, their own things on the ground
+         level.setBlock(quiet.pos(), Blocks.LECTERN.defaultBlockState(), Block.UPDATE_CLIENTS);
+         kept.at.remove(quiet.piece().id());
+         ItemStack diary = new ItemStack(Items.WRITABLE_BOOK);
+         LecternBlock.tryPlaceBook(null, level, quiet.pos(), level.getBlockState(quiet.pos()), diary);
+         // the four cells beside it are made free, as they are in some rooms and not in others
+         for (Direction dir : Direction.Plane.HORIZONTAL) {
+            level.setBlock(quiet.pos().relative(dir), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+            level.setBlock(quiet.pos().relative(dir).above(), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+            level.setBlock(quiet.pos().relative(dir).below(), Blocks.STONE.defaultBlockState(), Block.UPDATE_CLIENTS);
+         }
+         LoreKeep.near(level, quiet.pos());
+         BlockPos beside = kept.at.get(quiet.piece().id());
+         boolean theirs = level.getBlockEntity(quiet.pos()) instanceof net.minecraft.world.level.block.entity.LecternBlockEntity desk && desk.getBook().is(Items.WRITABLE_BOOK);
+         this.check("a lectern with a player's book stays, and the piece lies beside it", theirs && beside != null && beside.distManhattan(quiet.pos()) == 1 && lying(level) == spots);
+         this.check("a player's own book is theirs to open", !click(a, quiet.pos()).isCanceled());
+
+         LoreKeep.Kept again = LoreKeep.Kept.of(level);
+         CompoundTag tag = again.save(new CompoundTag(), level.registryAccess());
+         this.check("the world remembers where they lie", tag.getCompound("at").getAllKeys().size() == spots);
+
+         for (BlockPos pos : List.of(quiet.pos(), quiet.pos().north(), quiet.pos().south(), quiet.pos().east(), quiet.pos().west())) {
+            level.removeBlockEntity(pos);
+            level.setBlock(pos, Blocks.OAK_PLANKS.defaultBlockState(), Block.UPDATE_CLIENTS);
+         }
+         LoreKeep.near(level, quiet.pos());
+         FakePlayer late = SelfTest.hunter(level, "HouseLate", first, all);
+         HOUSE.stream().filter(s -> s != quiet).forEach(s -> Lore.give(late, s.piece()));
+         Lore.PIECES.values().stream().filter(p -> p.at().equals("raid")).forEach(p -> Lore.give(late, p));
+         this.check("walled in by a player, it comes with the loose leaves", kept.carried.contains(quiet.piece().id()) && Lore.leaf(late, Rings.Ring.GREENMARCH) == quiet.piece()
+            && Lore.leaf(late, Rings.Ring.GREENMARCH) == null);
+
+         this.lands(level, b);
+
+         long start = System.nanoTime();
+         for (int i = 0; i < 200; i++) {
+            LoreKeep.near(level, new BlockPos(0, 150, 20));
+         }
+         double ms = (System.nanoTime() - start) / 1e6 / 200 / 20 * 4;
+         this.check(String.format("four hunters in the Citadel cost %.4f ms a tick", ms), ms < 0.05);
+      } finally {
+         Lore.send = sendWas;
+      }
+   }
+}

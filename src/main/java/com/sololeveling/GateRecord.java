@@ -7,7 +7,8 @@ package com.sololeveling;
  *
  * <p>Keys ({@code sgate.} so the timed rifts' {@code gate.} keys stay as they are): {@code sgate.ban} is the banned
  * rank's ordinal plus one (0 for no ban), {@code sgate.ban.n} the tier-below clears counted so far, {@code sgate.fails}
- * the tally, {@code sgate.cleared} the clears.
+ * the tally, {@code sgate.cleared} the clears, {@code sgate.kinds} which of the 48 gates this hunter has cleared, a bit for
+ * each by its index (since 2.80; earlier clears are only a number), {@code sgate.found} how many hidden things were found.
  */
 public final class GateRecord {
    /** Tier-below clears needed to lift a ban. */
@@ -50,6 +51,29 @@ public final class GateRecord {
       } else {
          data.num("sgate.ban.n", count);
       }
+   }
+
+   /** This very gate was cleared, plain or red: they are the same gate. Null (a gate without a plan) is no kind. */
+   public static void cleared(PlayerData data, Rank rank, GatePlan gate) {
+      cleared(data, rank);
+      if (gate != null) {
+         data.time("sgate.kinds", data.time("sgate.kinds") | 1L << gate.index - 1);
+      }
+   }
+
+   /** Whether the hunter has cleared the gate with this index, 1 to 48. */
+   public static boolean has(PlayerData data, int index) {
+      return (data.time("sgate.kinds") >> index - 1 & 1L) != 0L;
+   }
+
+   /** How many different gates the hunter has cleared. */
+   public static int kinds(PlayerData data) {
+      return Long.bitCount(data.time("sgate.kinds"));
+   }
+
+   /** The same, of one rank. */
+   public static int kinds(PlayerData data, Rank rank) {
+      return Long.bitCount(data.time("sgate.kinds") >> rank.ordinal() * GatePlan.EACH & (1L << GatePlan.EACH) - 1);
    }
 
    /** One more failure on the hunter's record. */

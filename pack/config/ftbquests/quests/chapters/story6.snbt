@@ -1,0 +1,111 @@
+{
+	default_hide_dependency_lines: false
+	default_quest_shape: ""
+	autofocus_id: "0D4D3F67CC18DDB7"
+	filename: "story6"
+	group: "796016E72337CC72"
+	icon: { count: 1, id: "minecraft:iron_door" }
+	id: "6FDDBCEB9DC6BD81"
+	order_index: 4
+	quest_links: [ ]
+	quests: [
+		{
+			dependencies: ["02198778C216D95C" ]
+			dependency_requirement: "all_started"
+			icon: { count: 1, id: "minecraft:light_blue_bed" }
+			id: "0EEDE54BB3F2E676"
+			hide_dependency_lines: true
+			hide_until_deps_complete: true
+			shape: "hexagon"
+			size: 1.5d
+			rewards: [
+				{ id: "7126FDED90A14BF2", type: "command", command: "/system reward @p 10", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
+			tasks: [
+				{ id: "244100F324AFB3D2", type: "advancement", advancement: "solo_leveling:milestone/spire_1", criterion: "", icon: { count: 1, id: "minecraft:light_blue_bed" } }
+			]
+			x: 0.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["0EEDE54BB3F2E676" ]
+			icon: { count: 1, id: "minecraft:white_bed" }
+			id: "118CC7965807ABCF"
+			hide_until_deps_complete: true
+			shape: "hexagon"
+			size: 1.5d
+			rewards: [
+				{ id: "1FF544EA489CB2D1", type: "command", command: "/system reward @p 10", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
+			tasks: [
+				{ id: "53F8E2AB10F46796", type: "advancement", advancement: "solo_leveling:milestone/spire_5", criterion: "", icon: { count: 1, id: "minecraft:white_bed" } }
+			]
+			x: 2.5d
+			y: 0.0d
+		}
+		{
+			dependencies: ["118CC7965807ABCF" ]
+			icon: { count: 1, id: "minecraft:red_bed" }
+			id: "0D4D3F67CC18DDB7"
+			hide_until_deps_complete: true
+			shape: "hexagon"
+			size: 1.5d
+			rewards: [
+				{ id: "3C3E9CB4FAC72F93", type: "command", command: "/system reward @p 10", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
+			tasks: [
+				{ id: "7BC1B045A7209460", type: "advancement", advancement: "solo_leveling:milestone/spire_10", criterion: "", icon: { count: 1, id: "minecraft:red_bed" } }
+			]
+			x: 5.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["0D4D3F67CC18DDB7" ]
+			icon: { count: 1, id: "minecraft:purple_bed" }
+			id: "46185117B93390D4"
+			hide_until_deps_complete: true
+			shape: "hexagon"
+			size: 1.5d
+			rewards: [
+				{ id: "7EC2214BC8D62E93", type: "command", command: "/system reward @p 10", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
+			tasks: [
+				{ id: "72C9A078F2A5DF9E", type: "advancement", advancement: "solo_leveling:milestone/spire_15", criterion: "", icon: { count: 1, id: "minecraft:purple_bed" } }
+			]
+			x: 7.5d
+			y: 0.0d
+		}
+		{
+			dependencies: ["46185117B93390D4" ]
+			icon: { count: 1, id: "minecraft:gray_bed" }
+			id: "5332BC91EE7B73DE"
+			hide_until_deps_complete: true
+			shape: "hexagon"
+			size: 1.5d
+			rewards: [
+				{ id: "24A2C4ACAB9DEB58", type: "command", command: "/system reward @p 10", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
+			tasks: [
+				{ id: "79C7F84B94E97C49", type: "advancement", advancement: "solo_leveling:milestone/spire_19", criterion: "", icon: { count: 1, id: "minecraft:gray_bed" } }
+			]
+			x: 10.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["5332BC91EE7B73DE" ]
+			icon: { count: 1, id: "minecraft:white_tulip" }
+			id: "3578E2A2FA53D64B"
+			hide_until_deps_complete: true
+			shape: "hexagon"
+			size: 2.0d
+			rewards: [
+				{ id: "7400FE5F426D2A51", type: "command", command: "/system reward @p 10", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
+			tasks: [
+				{ id: "5FDD43E76964F0AB", type: "advancement", advancement: "solo_leveling:milestone/spire_20", criterion: "", icon: { count: 1, id: "minecraft:white_tulip" } }
+			]
+			x: 12.5d
+			y: 0.0d
+		}
+	]
+}

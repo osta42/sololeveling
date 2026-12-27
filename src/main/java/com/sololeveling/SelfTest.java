@@ -92,6 +92,12 @@ public final class SelfTest {
          OldGearCheck.start(level.getServer(), () -> finished = true);
          return;
       }
+      if (Boolean.getBoolean("sololeveling.housecheck")) {
+         // the story's pieces in the real Citadel (runHouseServer, with Hollow Crown), nothing else
+         this.balanceRunning = true;
+         HouseCheck.start(level.getServer(), () -> finished = true);
+         return;
+      }
       String balance = System.getProperty("sololeveling.balance", "");
       if (!balance.isEmpty()) {
          // the balance pass's measuring run (runBalanceServer): fights over many ticks, then writes its report
@@ -295,6 +301,11 @@ public final class SelfTest {
       FloorPlan.aside = false;
       this.party(level, player, data);
       this.partyJoin(level, player);
+      try {
+         new SelfTestLore(level, player, this::check).run();
+      } catch (java.io.IOException e) {
+         throw new IllegalStateException(e);
+      }
       this.partyMarks(level, player);
       this.families();
       this.camps(level, player);
@@ -1445,7 +1456,8 @@ public final class SelfTest {
       this.check("279 old pieces are listed", OldGear.PIECES.size() == 279 && OldGear.PIECES.values().stream().allMatch(p -> OldGear.LOOT.containsKey(p.group()) && OldGear.WARES.containsKey(p.group())));
       this.check("a job rune is known by its name", OldGear.isJobRune(OldGear.rune("holy_guard", 3)) && !OldGear.isJobRune(net.minecraft.resources.ResourceLocation.parse("sgexpansion:rune_slate")));
       long missing = Milestones.ALL.stream().filter(m -> level.getServer().getAdvancements().get(Milestones.id(m)) == null).count();
-      this.check("every milestone has its advancement (" + Milestones.ALL.size() + ")", missing == 0 && Milestones.ALL.size() == 106);
+      this.check("every milestone has its advancement (" + Milestones.ALL.size() + ")", missing == 0 && Milestones.ALL.size() == 137);
+      this.check("a milestone nobody knows is awarded to nobody, and nothing breaks", !Milestones.award(player, "no_such_deed") && !Milestones.award(player, "Not a Name!") && !Milestones.award(player, null));
       int was = data.level;
       data.level = 7;
       java.util.function.Function<String, Boolean> at = id -> Milestones.ALL.stream().filter(m -> m.id().equals(id)).findFirst().orElseThrow().reached().test(player);
@@ -1870,6 +1882,22 @@ public final class SelfTest {
       GateRecord.cleared(record, Rank.D);
       this.check("a wipe bars the tier until two below it are cleared; E bars nothing; the tally stays", eFree && barred && still && GateRecord.banned(record) == null
          && GateRecord.fails(record) == 1 && GateRecord.clears(record) == 3);
+      // which gates: each once, however often and in whatever colour; an old save knows only the number
+      boolean none = GateRecord.kinds(record) == 0;
+      GatePlan first = GatePlan.of(Rank.E).get(0), last = GatePlan.at(48);
+      GateRecord.cleared(record, Rank.E, first);
+      GateRecord.cleared(record, Rank.E, first);
+      boolean once = GateRecord.kinds(record) == 1 && GateRecord.has(record, first.index) && !GateRecord.has(record, 2) && !GateRecord.has(record, 48);
+      GateRecord.cleared(record, Rank.S, last);
+      GateRecord.cleared(record, Rank.E, null);
+      this.check("a gate cleared twice counts once by kind, the last of the 48 too, and clears from before are kept as a number", none && once && GateRecord.kinds(record) == 2 && GateRecord.has(record, 48)
+         && GateRecord.kinds(record, Rank.S) == 1 && GateRecord.kinds(record, Rank.E) == 1 && GateRecord.kinds(record, Rank.A) == 0 && GateRecord.clears(record) == 7);
+      boolean same = true;
+      for (int index = 1; index <= 48; index++) {
+         GatePlan plan = GatePlan.at(index);
+         same &= plan != null && plan.index == index;
+      }
+      this.check("all 48 gates have their own number", same);
       // the chest
       net.minecraft.world.SimpleContainer chest = GateSpoils.roll(Rank.A, GatePlan.of(Rank.A).get(0), GateRoll.Clear.PURGE, false, random);
       int runes = 0;
@@ -2045,10 +2073,11 @@ public final class SelfTest {
       long xpWas = data.xp;
       int lvWas = data.level;
       int clearsWas = GateRecord.clears(data);
+      int kindsWas = GateRecord.kinds(data);
       SealedGates.stepNow(player, 10);
       net.minecraft.world.SimpleContainer mine = SealedGates.chestOf(player);
       this.check("the Lord dead: the gate is cleared, pays, sets down the chest and goes dark", SealedGates.runState(player) == SealedGates.EXITING
-         && (data.level > lvWas || data.xp > xpWas) && GateRecord.clears(data) == clearsWas + 1 && mine != null && !mine.isEmpty()
+         && (data.level > lvWas || data.xp > xpWas) && GateRecord.clears(data) == clearsWas + 1 && GateRecord.kinds(data) == kindsWas + (site.roll.plan() == null || kindsWas > 0 ? 0 : 1) && mine != null && !mine.isEmpty()
          && level.getBlockState(layout.chest).is(net.minecraft.world.level.block.Blocks.CHEST) && site.state == SealedGates.CLEARED
          && level.getBlockState(at.below()).is(net.minecraft.world.level.block.Blocks.OBSIDIAN));
       SealedGates.agreeNow(player);
@@ -2613,6 +2642,7 @@ public final class SelfTest {
       int cleared = Floors.cleared(server);
       for (FloorPlan plan : FloorPlan.all()) {
          Floors.withdraw(player);
+         Lore.forget(player, Lore.PIECES.get(String.format("f%02d", plan.floor))); // an earlier check may have won this floor already
          FloorCheck look = new FloorCheck(plan);
          Floors.setCleared(server, plan.floor - 1);
          boolean went = Floors.start(player, plan.floor);
@@ -2650,6 +2680,12 @@ public final class SelfTest {
          this.check("floor " + plan.floor + " leaves a chest by the lift, on firm ground, its lid free, the way out open", left != null
             && level.getBlockState(left.getBlockPos().below()).blocksMotion() && !level.getBlockState(left.getBlockPos().above()).isRedstoneConductor(level, left.getBlockPos().above())
             && Math.abs(left.getBlockPos().getX() - slot.entry().getX()) >= 2 && !Floors.lockedFor(level, left.getBlockPos(), player));
+         int pages = 0;
+         for (int i = 0; left != null && i < left.getContainerSize(); i++) {
+            Lore.Piece page = Lore.of(left.getItem(i));
+            pages += page == null ? 0 : page.floor() == plan.floor ? 1 : 100;
+         }
+         this.check("floor " + plan.floor + "'s own page lies in the chest, once", pages == 1);
          player.getInventory().clearContent();
          Floors.withdraw(player);
          this.check("floor " + plan.floor + "'s chest, left unopened, comes along with its hunter", left != null && left.isEmpty() && !player.getInventory().isEmpty());

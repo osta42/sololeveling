@@ -285,12 +285,17 @@ public final class GateStage extends FloorStage {
 
    // ---------------------------------------------------------------- the gate
 
-   /** The gate's one hidden thing has been found: the first time, one piece of the gate's own spoils for the finder. */
+   /** The gate's one hidden thing has been found: the first time, one piece of the gate's own spoils for the finder. It counts for those who stand by them too. */
    public void find(ServerPlayer finder) {
       if (this.found) {
          return;
       }
       this.found = true;
+      for (ServerPlayer hunter : this.hunters()) {
+         if (hunter == finder || hunter.distanceToSqr(finder) < 24.0 * 24.0) {
+            Sys.data(hunter).add("sgate.found", 1);
+         }
+      }
       ItemStack stack = GateSpoils.find(this.gate.rank, this.red, this.level.getRandom());
       if (!finder.getInventory().add(stack)) {
          finder.drop(stack, false);

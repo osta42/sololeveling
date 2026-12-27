@@ -2,6 +2,18 @@
 
 Newest entry first. One entry per clean-up or milestone: what was true on GitHub at that moment. The running state is in HANDOFF.md; this file is the history.
 
+## 2026-12-27, morning: the story's pieces 6 and 7, and two real players (branch `claude/story`, not installed)
+Camps and today's ash have their pieces (87 of 124 in the world); gates are remembered by kind, with five pages and 48 lines in Records; pages of later acts and floors stay out of the book until their turn. Two connected games in one party and one team: 25 checks passed. Found on the way: FTB counts a page only once all pages before it are done, so a chapter that waits for another now waits for the deed, not the page. The whole pack started once in the test copy with a new world: places, Records and the book look right with its fonts and shader, no error lines from our code but FTB's missing creature icons.
+
+## 2026-12-27, morning: the quest book's new layout (branch `claude/story`, not installed)
+The Story stands first, as a line of acts (29 pages now, 41 when all is built); 23 chapters, 242 pages, every old key kept. `Milestones.award` for deeds that others see happen. `docs/story/BUILT.md`.
+
+## 2026-12-27, night: the story's first five pieces built (branch `claude/story`, not installed)
+Reading pages, Records and envelopes; the second edition of the quest book; the Citadel's 26 pieces, 15 loose leaves, ten pieces at camps and in the ash; eleven questions. Solo Leveling 2.81.0, Hollow Crown 0.19.4. `docs/story/BUILT.md`.
+
+## 2026-12-27, 02:55: the story and the second quest book, written
+In `docs/story/` on `claude/story-lore-82d3de`: 124 written pieces, 316 quest pages with a story section of seven acts, the plan for building them. Made for several players. Nothing built or tested. Spoilers: not for the owner.
+
 ## 2026-12-27, 03:46: 2.79.3 installed, stronger scroll spells
 Cooldown spells of a Mage do twice as much; the bolts of Arcane Barrage and Fire Hydra and the fists of the Frost Elemental count as the summoning spell. Self-tests 1,046 and 426 passed (the client's on 01f57db1), measured in the whole pack. Backup `before-sl-2.79.3-20261227-0350`.
 

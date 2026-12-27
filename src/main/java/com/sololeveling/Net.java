@@ -533,7 +533,64 @@ public final class Net {
       }
    }
 
-   static void register(RegisterPayloadHandlersEvent event) {
+/** Server to client: a piece of the story opens on this hunter's screen, by its number ({@link Lore#number}). */
+public record LorePage(int piece) implements CustomPacketPayload {
+   public static final Type<LorePage> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(SoloLeveling.MODID, "lore_page"));
+   public static final StreamCodec<RegistryFriendlyByteBuf, LorePage> STREAM_CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, LorePage::piece, LorePage::new);
+
+   @Override
+   public Type<LorePage> type() {
+      return TYPE;
+   }
+}
+
+/** Server to client: a piece is new in this hunter's Records, which now hold {@code have} of {@code all}. */
+public record LoreNote(int piece, int have, int all) implements CustomPacketPayload {
+   public static final Type<LoreNote> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(SoloLeveling.MODID, "lore_note"));
+   public static final StreamCodec<RegistryFriendlyByteBuf, LoreNote> STREAM_CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, LoreNote::piece,
+      ByteBufCodecs.VAR_INT, LoreNote::have, ByteBufCodecs.VAR_INT, LoreNote::all, LoreNote::new);
+
+   @Override
+   public Type<LoreNote> type() {
+      return TYPE;
+   }
+}
+
+/** Server to client: {@code who} of the party holds up a page; {@code far}: from somewhere this hunter has not been. */
+public record LoreHeld(String who, int piece, boolean far) implements CustomPacketPayload {
+   public static final Type<LoreHeld> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(SoloLeveling.MODID, "lore_held"));
+   public static final StreamCodec<RegistryFriendlyByteBuf, LoreHeld> STREAM_CODEC = StreamCodec.composite(ByteBufCodecs.stringUtf8(64), LoreHeld::who,
+      ByteBufCodecs.VAR_INT, LoreHeld::piece, ByteBufCodecs.BOOL, LoreHeld::far, LoreHeld::new);
+
+   @Override
+   public Type<LoreHeld> type() {
+      return TYPE;
+   }
+}
+
+/** Server to client: the porter's hint ({@code answer} false) or answer to a question, only ever sent to a hunter who may see it. */
+public record LoreLetter(int question, boolean answer, String text) implements CustomPacketPayload {
+   public static final Type<LoreLetter> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(SoloLeveling.MODID, "lore_letter"));
+   public static final StreamCodec<RegistryFriendlyByteBuf, LoreLetter> STREAM_CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, LoreLetter::question,
+      ByteBufCodecs.BOOL, LoreLetter::answer, ByteBufCodecs.stringUtf8(2048), LoreLetter::text, LoreLetter::new);
+
+   @Override
+   public Type<LoreLetter> type() {
+      return TYPE;
+   }
+}
+
+/** Set by the client entry point: what there is to read. */
+public static java.util.function.Consumer<LorePage> clientLorePage = page -> {
+};
+public static java.util.function.Consumer<LoreNote> clientLoreNote = note -> {
+};
+public static java.util.function.Consumer<LoreHeld> clientLoreHeld = held -> {
+};
+public static java.util.function.Consumer<LoreLetter> clientLoreLetter = letter -> {
+};
+
+static void register(RegisterPayloadHandlersEvent event) {
       var registrar = event.registrar("1");
       registrar.playToServer(Allocate.TYPE, Allocate.STREAM_CODEC, (payload, context) -> {
          Stat[] stats = Stat.values();
@@ -558,6 +615,10 @@ public final class Net {
       registrar.playToClient(Hit.TYPE, Hit.STREAM_CODEC, (payload, context) -> clientHit.accept(payload));
       registrar.playToClient(LiftRide.TYPE, LiftRide.STREAM_CODEC, (payload, context) -> clientLift.accept(payload));
       registrar.playToClient(Toll.TYPE, Toll.STREAM_CODEC, (payload, context) -> clientToll.accept(payload));
+      registrar.playToClient(LorePage.TYPE, LorePage.STREAM_CODEC, (payload, context) -> clientLorePage.accept(payload));
+      registrar.playToClient(LoreNote.TYPE, LoreNote.STREAM_CODEC, (payload, context) -> clientLoreNote.accept(payload));
+      registrar.playToClient(LoreHeld.TYPE, LoreHeld.STREAM_CODEC, (payload, context) -> clientLoreHeld.accept(payload));
+      registrar.playToClient(LoreLetter.TYPE, LoreLetter.STREAM_CODEC, (payload, context) -> clientLoreLetter.accept(payload));
       registrar.playToClient(SpellCosts.TYPE, SpellCosts.STREAM_CODEC, (payload, context) -> Spells.costTable(payload.costs()));
    }
 }
