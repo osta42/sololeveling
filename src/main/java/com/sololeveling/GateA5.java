@@ -25,6 +25,8 @@ public final class GateA5 extends GatePlan {
    public static final int STORM = 0, OPEN = 1, MOVES = 2, CALM = 3;
    /** Ticks into the ending: it breathes out, it turns away, its eyes close. */
    static final int SIGHS = 20, TURNS = 70, CLOSES = 230;
+   /** How long after it turns its eyes are shut. */
+   public static final int CLOSED = CLOSES - TURNS;
    static final String EARTHLOONG = "threateningly_mobs:the_earthloong";
    private static DeferredHolder<EntityType<?>, EntityType<GateA5Keepers.Broom>> broom;
    private static DeferredHolder<EntityType<?>, EntityType<GateA5Keepers.Toller>> toller;

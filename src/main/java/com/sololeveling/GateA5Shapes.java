@@ -79,7 +79,7 @@ final class GateA5Shapes {
          }
       }
       s.bone("skull", "neck3", d);
-      s.at(d[0], d[1] - 3.2, d[2] - .5, 0, 1.35 * 1.12);
+      s.at(d[0], d[1] - 3.2, d[2] - .5, 0, 1.4);
       skull(s);
    }
 

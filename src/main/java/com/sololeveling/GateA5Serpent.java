@@ -21,11 +21,11 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /** What the great serpent itself does in one fight on its stair: scales, breath and tail, and the bronze that puts it back to sleep. */
-final class GateA5Serpent {
+public final class GateA5Serpent {
    /** Warnings are rose: jade and lantern light are everywhere here. */
    static final int ROSE = 0xFF4FD0, WHITE = 0xFFFFFF, JADE = 0x7DFFD0;
    /** What the great head does. */
-   static final int ASLEEP = 0, WAKES = 1, BREATH = 2, AWAY = 3, WATCHES = 4;
+   public static final int ASLEEP = 0, WAKES = 1, BREATH = 2, AWAY = 3, WATCHES = 4;
    /** Its breath: ticks it draws in, ticks it blows. */
    public static final int DRAWS = 50, BLOWS = 36;
    /** Its tail: ticks until it falls, until it is drawn away, until it is gone; how long and half how wide the lane is. */
