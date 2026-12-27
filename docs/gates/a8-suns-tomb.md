@@ -73,7 +73,7 @@ The world picture is made from the preview (arrangement 1, view `high`); there w
 
 Checked with the preview, 26 December 2026, no game run:
 - compiles; 2,234 boxes of 24,000; 71,865 and 71,862 blocks of 200,000
-- both arrangements, each as PURGE (24 creatures), HUNT (9) and HOLD (25 in waves): heart, anchor and chest are reached on foot, every creature of every group can be walked to, the canopist and the stand-in Lord (3.6 wide) reach both the heart and the entry
+- both arrangements, each as PURGE (24 creatures), HUNT (9) and HOLD (20 in waves): heart, anchor and chest are reached on foot, every creature of every group can be walked to, the canopist and the stand-in Lord (3.6 wide) reach both the heart and the entry
 - all 48 views and all sheets of creatures and things looked at. Put right after that: arms that swung inward, the spade's slant in every act, the shut umbrella, the dead scarab in the air, a patchy sun, grey blocks in the teal bands, dark dunes, cameras behind stones
 
 The preview shades things that glow and holds the sun in place in views that only change the mood, so "night" and "setting" still show it there.

@@ -264,11 +264,11 @@ public final class GateA8 extends GatePlan {
       int elite = stage.elites(1);
       int[] n = switch (wave) {
          case 1 -> new int[] {2, 0, 1, 0};
-         case 2 -> new int[] {2, 0, 2, 0};
-         case 3 -> new int[] {1, 2, 1, 0};
-         case 4 -> new int[] {2, 0, 1, elite};
-         case 5 -> new int[] {2, 1, 2, 0};
-         default -> new int[] {2, 1, 1, elite};
+         case 2 -> new int[] {2, 0, 1, 0};
+         case 3 -> new int[] {1, 1, 1, 0};
+         case 4 -> new int[] {1, 0, 1, elite};
+         case 5 -> new int[] {1, 1, 2, 0};
+         default -> new int[] {2, 0, 1, elite};
       };
       int[] k = {wave * 3}, half = {n[0] / 2, n[1] / 2, n[2] / 2, 0};
       this.put(stage, f, stage.waveGroup(), half, -21, 40, 7, k, -90);

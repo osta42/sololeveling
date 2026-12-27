@@ -268,7 +268,7 @@ public final class GateC4 extends GatePlan {
          case 3 -> new int[] {3, 0, 1 + more};
          case 4 -> new int[] {3, 2, 0};
          case 5 -> new int[] {2, 1, 1 + more};
-         default -> new int[] {3, 2, 1};
+         default -> new int[] {2, 2, 1};
       };
       BlockPos lead = this.anchor(stage.arrangement);
       int[] k = {5 + wave * 3};
