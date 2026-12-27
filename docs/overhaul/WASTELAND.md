@@ -272,7 +272,7 @@ Branch **`claude/wasteland`**, cut from the newest `claude/gates-next` with this
 | **18. The story's pieces** in the wasteland | as `docs/story/BUILDING.md` says | every text read in the game; the king's name nowhere |
 | **19. Everything together** | whole pack, `HANDOFF.md`, `CHECKLIST.md`, numbers and pictures for the owner | below |
 
-**With the valley.** The valley's own plan (branch `claude/valley-journey`) covers the land from the fog to the castle. It is meant to use piece 1 too: the list of places, the pointing, the far signs and the frame for a boss's ground are written for any place on the map, not only for the ash.
+**With the valley.** The valley's own plan (branch `claude/valley-journey`) covers the land from the castle out to 1,500 blocks (Stillvale and Wakewood); this plan covers the ash from there to the fog at 3,000. It is meant to use piece 1 too: the list of places, the pointing, the far signs and the frame for a boss's ground are written for any place on the map, not only for the ash.
 
 **Sessions.** Piece 1 alone. After it up to four at a time, each in its own worktree and branch (`claude/wasteland-<name>`): two on Lords, two on places. One lead session there merges into `claude/wasteland`. If the week's usage gets short, finish what is begun and do not start another.
 
