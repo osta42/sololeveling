@@ -1,0 +1,28 @@
+act mourner REAP 9 13 16 24 flag=2
+act mourner CROSS 8 13 23 29 flag=2
+act mourner OPEN 12
+act mirrorman GLEAM 10 22 31 flag=2
+act mirrorman BASH 9 13 17
+act mirrorman OPEN 12
+act scarab ROLL 12 20 28 flag=2
+act scarab PINCH 7 10 13
+act scarab OPEN 20
+act canopist SWEEP 10 17 23 34 flag=2
+act canopist DRIVE 12 19 25 36 flag=2
+act canopist OPEN 14
+act undertaker CHARGE 10 26 40 54
+act undertaker CLEAVE 14 21 27 44
+act undertaker SHOVEL 14 22 28 44
+act undertaker HEAP 7 14 24
+act undertaker OPEN 12 40
+prop hand 0 at 200
+prop hand 1 at 200
+prop hand 2 at 80 300
+prop door 0 at 5
+prop door 1 at 34
+prop lamp 0 1 at 10
+prop jar 20 8 at 5
+prop ember 0 at 20 40
+view flare 0 0.5 -19 180 -22 mood=2
+view setting 0 0.5 -47 90 -6 mood=3
+view night 0 0.5 -19 180 -22 mood=4
