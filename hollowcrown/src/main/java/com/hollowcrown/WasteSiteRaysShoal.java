@@ -28,7 +28,12 @@ final class WasteSiteRaysShoal extends WasteSite {
    private static final int DEEP = 6, LEVEL = 33, DECK = 5;
    /** The rocks: x, z, half length, half width, turned by. */
    private static final double[][] ROCKS = {{0, -21, 5.6, 4.4, 0.2}, {-20, -6, 5.0, 4.2, 1.1}, {20, -7, 5.4, 4.0, -0.7}, {-13, 16, 4.6, 4.2, 0.5}, {13, 15, 5.2, 4.3, -0.3}};
-   private static final BlockState PALE = AshLayers.PALE_ASH.get().defaultBlockState();
+   /** Not kept: outside a game the mod's own ash is not there yet when this class is read. */
+   private static BlockState pale() {
+      BlockState ash = Fill.state(Mat.PALE_ASH);
+      return ash.is(Blocks.SNOW) ? Blocks.CALCITE.defaultBlockState() : ash; // the drawing tools have no ash of ours and put a thin layer there
+   }
+
    /** The way of the dry bed through its rim: north-east and south-west. */
    private static final double BED_X = 0.8, BED_Z = -0.6;
 
@@ -56,7 +61,7 @@ final class WasteSiteRaysShoal extends WasteSite {
       double top = this.middle() * 0.45 + land * 0.55;
       double h = this.floor() * (1 - bank) + (top + rim * (1 - south)) * bank;
       double across = Math.abs(dx * BED_Z - dz * BED_X), along = dx * BED_X + dz * BED_Z;
-      double bed = (1 - Terrain.smooth(5, 12, across)) * Terrain.smooth(20, 34, Math.abs(along));
+      double bed = (1 - Terrain.smooth(5, 12 + 1.7 * Math.max(0, d - 37), across)) * Terrain.smooth(20, 34, Math.abs(along));
       double deep = this.floor() + 0.8 + 0.055 * Math.max(0, d - 34);
       h = h * (1 - bed) + Math.min(h, deep) * bed;
       double back = Terrain.smooth(this.reach + 2, this.reach + 26, d);
@@ -101,7 +106,7 @@ final class WasteSiteRaysShoal extends WasteSite {
             }
             int g = k.g(x, z);
             double broad = k.noise(x, z, 17, 1), fine = k.noise(x, z, 5, 2);
-            BlockState top = broad + 0.35 * fine > 0.2 ? PALE : broad + 0.5 * fine < -0.42 ? Blocks.GRAVEL.defaultBlockState() : Blocks.LIGHT_GRAY_CONCRETE_POWDER.defaultBlockState();
+            BlockState top = broad + 0.35 * fine > 0.2 ? pale() : broad + 0.5 * fine < -0.42 ? Blocks.GRAVEL.defaultBlockState() : Blocks.LIGHT_GRAY_CONCRETE_POWDER.defaultBlockState();
             k.set(x, g, z, top);
             k.set(x, g - 1, z, Blocks.LIGHT_GRAY_CONCRETE_POWDER);
             k.set(x, g - 2, z, k.worn(Blocks.SANDSTONE, Blocks.SMOOTH_SANDSTONE, Blocks.TUFF));
@@ -337,6 +342,7 @@ final class WasteSiteRaysShoal extends WasteSite {
                k.foot(x + a, z + b, g, k.worn(Blocks.SMOOTH_SANDSTONE, Blocks.SANDSTONE));
                boolean tilted = i == 2 || i == 4;
                k.set(x + a, g + 1, z + b, tilted ? WasteKit.stair(Blocks.STONE_STAIRS, a == 0 ? E : W) : WasteKit.slab(Blocks.SMOOTH_STONE_SLAB, false));
+               k.set(x + a, g + 2, z + b, WasteKit.AIR);
                k.keep(x + a, z + b);
             }
          }
