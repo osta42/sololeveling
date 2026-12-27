@@ -2431,6 +2431,15 @@ public final class SelfTest {
                boolean met = false, rose = false;
                if (in) {
                   look.creatures(stage, SealedGates.mobsOf(player));
+                  // while a boss of another mod has its turn no block changes, and before and after it they do
+                  net.minecraft.core.BlockPos air = stage.middle.offset(plan.heart()).above(30);
+                  net.minecraft.world.level.block.state.BlockState was = stage.level.getBlockState(air), glass = net.minecraft.world.level.block.Blocks.GLASS.defaultBlockState();
+                  GateGuests.turn(player.level() == stage.level ? SealedGates.mobsOf(player).stream().findFirst().orElse(null) : null);
+                  boolean held = SealedGates.mobsOf(player).isEmpty() || !stage.level.setBlock(air, glass, 2) && stage.level.getBlockState(air) == was;
+                  GateGuests.turn(null);
+                  stage.level.setBlock(air, glass, 2);
+                  this.check(what + ", a guest's turn changes no block, another's does", held && stage.level.getBlockState(air) == glass);
+                  stage.level.setBlock(air, was, 2);
                   // one that stands in the gully is brought back: nobody could reach it there
                   for (net.minecraft.world.entity.Mob one : SealedGates.mobsOf(player)) {
                      net.minecraft.world.phys.Vec3 at = one.position();

@@ -12,6 +12,7 @@
     "CommonHooksMixin",
     "EnchantmentHelperMixin",
     "EnchantmentMenuMixin",
+    "LevelBlocksMixin",
     "MiniBossCapMixin",
     "PlayerEnchantMixin",
     "RecipeUnlockedTriggerMixin",

@@ -120,6 +120,12 @@ A gate belongs to one rank. A higher rank is a larger, longer, stranger place, n
 
 **Ids, read from the pack's jars on 2026-12-26** (that they exist, not how they behave in our places: nobody has tried that yet). Lords: d2 `threateningly_mobs:tide_specter`, d3 `legendary_monsters:warped_fungussus`, d4 `threateningly_mobs:dracoscorpius`, d8 `legendary_monsters:cloud_golem` (its name in the game is Cumulonimbus), c3 `legendary_monsters:posessed_paladin` (spelled so), b4 `legendary_monsters:overgrown_colossus`, b5 `threateningly_mobs:moon_priest`, b8 `threateningly_mobs:basalt_wyvern`, a5 `threateningly_mobs:the_earthloong`, a8 `cataclysm:ancient_remnant`. Guests: `mowziesmobs:ferrous_wroughtnaut`, `mowziesmobs:frostmaw`, `cataclysm:coralssus`, `cataclysm:kobolediator`, `threateningly_mobs:the_regalhart`, `threateningly_mobs:solscarab_maximus`. If one cannot be spawned, sized or moved in its place, make an original Lord and write that down.
 
+**Tried in a real gate, in the whole pack, 2026-12-26** (all numbers: `TESTS-OTHER-PC.md`). All ten Lords come by `stage.lord(id, ...)`, fight, stay near and die.
+- Their own loot stays out of the world, and no block changes while one has its turn (`GateGuests`, compiled, not seen in a game yet). So a place that must break under a Lord has to be broken by the gate's own code.
+- `tide_specter` (1 by 2 blocks) and `dracoscorpius` (0.6 by 1.8) are the size of a hunter: **d2 and d4 get an original Lord** (chosen by the lead session; the owner can change it). So eight Lords come from the pack, 40 are new.
+- Sizes of the others, width by height: warped_fungussus 1 by 2.5, cloud_golem 1.5 by 2.5 (it rises to 7), posessed_paladin 1 by 3 (falls slowly: 14 seconds until it is gone), overgrown_colossus see log, moon_priest 2 by 6, basalt_wyvern 3 by 3 (rises to 8), the_earthloong 2.75 by 2 (one blow took 53), ancient_remnant 4.35 by 5.
+- Guests: coralssus works. Ferrous Wroughtnaut never woke and could not be hurt, Frostmaw slept until struck: use neither before that is solved.
+
 Kept clear of the descent on purpose: no wards, theatres, cages, morgues, glasshouses, ice mazes, dragon skeletons, molten gold, statue halls or upside-down cities.
 
 ## The new mob combat: a requirement
