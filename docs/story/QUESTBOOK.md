@@ -165,7 +165,7 @@ All six moved from `kingswake`; a boss beaten in another order lights its page a
 |---|---|---|---|---|
 | `sp_quiet` | Good Night · Go up again | moved from `patient`, **title changed** from "The Bell Stops" | `spire_20` | Look at the valley on your way out. |
 | `fw_beacons` | News from Home · Go and see a beacon | see VI below | `beacons_after` | Out in the ash they can hear that it is quiet. One of them had a reason to listen. |
-| `st_kneel` | You May Get Up Now · Go out to the white flats once more | *I've sent word. This time I think it will be all right.* / The white flats, north-east. Something tall has knelt there for a very long time. Go and see. | `veda_after` | There is one thing left that a king is buried with. |
+| `st_kneel` | You May Get Up Now · Go out to the white flats once more | *I've sent word. This time I think it will be all right.* / The white flats, north-east. Read what is left there. If somebody still kneels, go well out of sight and come back later. | `veda_after` | There is one thing left that a king is buried with. |
 | `lo_seventh` | The Seventh Thing · Something nobody holds | moved from `lords` | `king_named` | |
 | `fw_open` size 2 | No More Bells · Finish the story, or don't | moved from `forever` | `spire_20` | It is an ordinary world now. It was left to you. |
 
