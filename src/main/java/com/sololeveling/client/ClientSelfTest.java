@@ -108,6 +108,7 @@ public class ClientSelfTest {
    private int fail;
    /** The tick the Spire menu views began, or 0 before them. */
    private int menuFrom;
+   private int marksFrom;
 
    private void check(String what, boolean ok, Object detail) {
       if (ok) {
@@ -699,7 +700,10 @@ public class ClientSelfTest {
             } else if (this.guideAt > 0 && this.menuFrom == 0 && this.guideShots(mc, t - this.guideAt)) {
                // then the Spire floor menu, on made-up menus
                this.menuFrom = t;
-            } else if (this.menuFrom > 0 && SpireMenuShots.step(mc, t - this.menuFrom, (what, ok) -> this.check(what, ok, ""))) {
+            } else if (this.menuFrom > 0 && this.marksFrom == 0 && SpireMenuShots.step(mc, t - this.menuFrom, (what, ok) -> this.check(what, ok, ""))) {
+               // then the party's marks over the world
+               this.marksFrom = t;
+            } else if (this.marksFrom > 0 && MarkShots.step(mc, t - this.marksFrom, (what, ok) -> this.check(what, ok, ""))) {
                this.finish(mc);
             }
          }

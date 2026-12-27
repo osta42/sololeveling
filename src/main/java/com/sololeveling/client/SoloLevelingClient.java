@@ -43,6 +43,9 @@ public class SoloLevelingClient {
    public static final KeyMapping ACCEPT = new KeyMapping("key.solo_leveling.accept", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, InputConstants.KEY_Y, CATEGORY);
    public static final KeyMapping DECLINE = new KeyMapping("key.solo_leveling.decline", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, InputConstants.KEY_N, CATEGORY);
 
+   /** Party ping. Every letter is taken in the pack; Insert is used by nothing (docs/KEYS.md). */
+   public static final KeyMapping PING = new KeyMapping("key.solo_leveling.ping", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, InputConstants.KEY_INSERT, CATEGORY);
+
    public static final KeyMapping DODGE = new KeyMapping("key.solo_leveling.dodge", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, InputConstants.KEY_LALT, CATEGORY);
    public static final KeyMapping PARRY = new KeyMapping("key.solo_leveling.parry", KeyConflictContext.IN_GAME, InputConstants.Type.MOUSE, org.lwjgl.glfw.GLFW.GLFW_MOUSE_BUTTON_4, CATEGORY);
 
@@ -94,7 +97,8 @@ public class SoloLevelingClient {
       }
    }
 
-   public SoloLevelingClient(IEventBus modBus) {
+   public SoloLevelingClient(IEventBus modBus, net.neoforged.fml.ModContainer container) {
+      container.registerConfig(net.neoforged.fml.config.ModConfig.Type.CLIENT, MarkSettings.SPEC, "solo_leveling-marks.toml");
       modBus.addListener(RegisterKeyMappingsEvent.class, event -> {
          event.register(STATUS);
          event.register(BOARD);
@@ -102,6 +106,7 @@ public class SoloLevelingClient {
          event.register(DECLINE);
          event.register(DODGE);
          event.register(PARRY);
+         event.register(PING);
          for (KeyMapping key : SKILLS) {
             event.register(key);
          }
@@ -110,6 +115,15 @@ public class SoloLevelingClient {
       modBus.addListener(RegisterGuiLayersEvent.class,
          event -> event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(SoloLeveling.MODID, "system"), SystemHud::render));
       modBus.addListener(RegisterGuiLayersEvent.class, Vitals::register);
+      // under everything else on the HUD
+      modBus.addListener(RegisterGuiLayersEvent.class, event -> event.registerBelowAll(ResourceLocation.fromNamespaceAndPath(SoloLeveling.MODID, "marks"), MarkHud::render));
+      NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.RenderLevelStageEvent.class, MarkHud::onStage);
+      NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.RenderNameTagEvent.class, MarkHud::onNameTag);
+      NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, event -> {
+         MarkHud.tick(Minecraft.getInstance());
+         MinimapPing.tick();
+      });
+      Net.clientMarks = MarkHud::onMarks;
       modBus.addListener(net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent.class, SystemParticle::register);
       NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.RenderNameTagEvent.class, Nameplates::render);
       Net.client = SystemHud::onMessage;
@@ -175,6 +189,11 @@ public class SoloLevelingClient {
          while (DECLINE.consumeClick()) {
             PartyClient.answer(false);
          }
+         while (PING.consumeClick()) {
+            if (mc.player != null && mc.screen == null) {
+               net.neoforged.neoforge.network.PacketDistributor.sendToServer(new Net.Action(com.sololeveling.Actions.PING, Float.floatToIntBits(mc.player.getYRot()), Float.floatToIntBits(mc.player.getXRot())));
+            }
+         }
          actionKey(mc, PARRY, com.sololeveling.Actions.PARRY);
          while (DODGE.consumeClick()) {
             if (mc.player != null && mc.screen == null) {
@@ -214,6 +233,7 @@ public class SoloLevelingClient {
       NeoForge.EVENT_BUS.addListener(ClientPlayerNetworkEvent.LoggingOut.class, event -> {
          SystemHud.clear();
          PartyClient.clear();
+         MarkHud.clear();
          CampHud.clear();
          BossBars.clear();
          LiftView.clear();

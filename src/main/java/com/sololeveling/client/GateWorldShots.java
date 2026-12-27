@@ -39,7 +39,7 @@ public final class GateWorldShots {
    private static final String WORLD = System.getProperty("sololeveling.gateworlds.world", "");
    private static final int SETTLE = 160, OPENING = 20 * 120;
 
-   private enum Kind { DO, OPEN, VIEW, FIGHT, GUEST, MAGE }
+   private enum Kind { DO, OPEN, VIEW, FIGHT, GUEST, MAGE, MARKS }
 
    private record Step(Kind kind, String name, int after, Consumer<ServerPlayer> act, Predicate<ServerPlayer> ready) {
       Step(Kind kind, String name, int after, Consumer<ServerPlayer> act) {
@@ -61,6 +61,11 @@ public final class GateWorldShots {
       if (!WORLD.isEmpty() && !ONLY.contains("mage") && !ONLY.contains("short")) {
          this.steps.add(new Step(Kind.DO, "revive", 100, GateTrial::revive));
          this.steps.add(new Step(Kind.DO, "leave", 40, GateTrial::leave));
+         if (ONLY.contains("marks") || ONLY.contains("marks-only")) {
+            this.steps.add(new Step(Kind.DO, "settle", SETTLE, player -> player.serverLevel().setDayTime(6000L)));
+            this.steps.add(new Step(Kind.MARKS, "marks", 0, player -> {
+            }));
+         }
          this.steps.add(new Step(Kind.OPEN, "old-stones", SETTLE, GateTrial::toOld, GateTrial::built));
          this.steps.add(new Step(Kind.OPEN, "old", SETTLE, GateTrial::enter, GateTrial::stands));
          this.steps.add(new Step(Kind.OPEN, "old-further", 60, GateTrial::walk, GateTrial::met));
@@ -214,6 +219,12 @@ public final class GateWorldShots {
             this.server(mc, player -> this.over = com.sololeveling.MageSim.packOver(player));
             if (this.over) {
                this.next();
+            }
+         }
+         case MARKS -> {
+            if (MarkPackShots.step(mc, this.t, name -> this.shoot(mc, name))) {
+               this.next();
+               this.i = ONLY.contains("marks-only") ? this.steps.size() : this.i;
             }
          }
          case GUEST -> {

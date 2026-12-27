@@ -1118,6 +1118,119 @@ public final class PartyTrial {
 
    // ---------------------------------------------------------------- the run
 
+   // ---------------------------------------------------------------- pings, friend markers, the head bar (docs/PARTY-PING.md)
+
+   private static void face(String who, double x, double z, float yaw, float pitch) {
+      go(() -> {
+         ServerPlayer p = player(who);
+         p.stopRiding();
+         p.teleportTo(server.overworld(), x, -60, z, Set.of(), yaw, pitch);
+      });
+   }
+
+   /** What stands on this player's own screen now: "bar:Tamsin", "friend:Tamsin", "down:Tamsin", "ping:Tamsin", with "@edge" when out of view. */
+   private static boolean marked(String who, String mark) {
+      return List.of(see(who, "marks").split(";")).contains(mark);
+   }
+
+   private static void marks() {
+      home(true);
+      go(() -> server.overworld().setDayTime(6000));
+      double x = 500.5;
+      face("host", x, 0.5, 180, 0);
+      face("guest", x, -3.5, 0, 0);
+      tell("host", "marks bar off");
+      until(15, () -> is("host", "sees", 2));
+      sleep(2);
+      shot("11-close-without-ours"); // what stands over a party member today
+      check(see("host", "marks").isEmpty(), "the head bar switched off: nothing of ours over a friend close by (%s)", see("host", "marks"));
+      tell("host", "marks bar on");
+      check(until(5, () -> marked("host", "bar:Tamsin") && marked("guest", "bar:Rowan")), "close by and in sight each has the head bar over the other (%s / %s)", see("host", "marks"), see("guest", "marks"));
+      check(!marked("host", "friend:Tamsin"), "and no marker beside it");
+      sleep(1);
+      shot("11-head-bar");
+
+      // a wall between them
+      go(() -> {
+         for (int dx = -8; dx <= 8; dx++) {
+            for (int dy = 0; dy < 8; dy++) {
+               server.overworld().setBlockAndUpdate(new BlockPos(500 + dx, -60 + dy, -10), net.minecraft.world.level.block.Blocks.STONE_BRICKS.defaultBlockState());
+            }
+         }
+      });
+      face("guest", x, -14.5, 180, 25);
+      check(until(6, () -> marked("host", "friend:Tamsin") && !marked("host", "bar:Tamsin")), "behind a wall the marker takes the head bar's place (%s)", see("host", "marks"));
+      face("guest", x + 6, -34.5, 180, 25);
+      sleep(1.5);
+      tell("host", "clear");
+      tell("guest", "ping");
+      check(until(3, () -> marked("host", "ping:Tamsin") && marked("guest", "ping:Tamsin")), "one pings: the mark is on both screens, through the wall (%s / %s)", see("host", "marks"), see("guest", "marks"));
+      check(until(2, () -> see("host", "log").contains("ping")), "the other gets a line in chat");
+      sleep(0.6);
+      shot("11-ping-through-wall");
+      if (see("host", "minimap").equals("none")) {
+         LOG.info("[party trial] note: Xaero's Minimap is not in libs/, so its mark was not looked at");
+      } else {
+         check(is("host", "minimap", "on") && until(2, () -> is("host", "mapdrawn", true)), "Xaero's minimap draws the ping by itself (%s)", see("host", "minimap"));
+      }
+      tell("host", "marks scale 3");
+      sleep(1);
+      shot("11-ping-through-wall-scale3");
+      tell("host", "marks scale 2");
+      check(until(10, () -> !marked("host", "ping:Tamsin") && !marked("guest", "ping:Tamsin")), "after eight seconds it is gone");
+
+      // on a creature
+      go(() -> {
+         foe = net.minecraft.world.entity.EntityType.HUSK.create(server.overworld());
+         foe.moveTo(x + 6, -60, -44.5, 0, 0);
+         foe.setNoAi(true);
+         server.overworld().addFreshEntity(foe);
+      });
+      face("guest", x + 6, -34.5, 180, 4);
+      sleep(1);
+      tell("guest", "ping");
+      check(until(3, () -> is("host", "kinds", PartyMarks.DANGER)), "a creature is marked as danger (%s)", see("host", "kinds"));
+      go(() -> {
+         foe.teleportTo(x - 4, -60, -44.5);
+      });
+      sleep(1);
+      shot("11-ping-danger");
+      go(() -> foe.kill());
+      check(until(2, () -> !marked("host", "ping:Tamsin")), "its death ends the mark");
+
+      // by night, then one falls
+      go(() -> server.overworld().setDayTime(18000));
+      sleep(1.5);
+      shot("11-marker-night");
+      go(() -> server.overworld().setDayTime(6000));
+      kept = false;
+      go(() -> player("guest").hurt(player("guest").damageSources().genericKill(), 1.0E9F));
+      check(until(4, () -> marked("host", "down:Tamsin")), "one falls: the other sees it, through the wall (%s)", see("host", "marks"));
+      sleep(0.8);
+      shot("11-down");
+      face("host", x, 0.5, 0, 0);
+      check(until(4, () -> marked("host", "down:Tamsin@edge")), "with the back turned an arrow at the edge points to them (%s)", see("host", "marks"));
+      shot("11-down-behind");
+      kept = true;
+      tell("guest", "respawn");
+      check(until(8, () -> !see("host", "marks").contains("down")), "back on their feet the red mark is gone (%s)", see("host", "marks"));
+
+      // out of the party
+      face("host", x, 0.5, 180, 0);
+      face("guest", x + 6, -34.5, 180, 25);
+      check(until(8, () -> marked("host", "friend:Tamsin")), "the marker is back");
+      tell("guest", "ping");
+      until(3, () -> marked("host", "ping:Tamsin"));
+      go(() -> Party.leave(player("guest")));
+      check(until(1, () -> see("host", "marks").isEmpty() && !see("guest", "marks").contains("Rowan")), "leaving the party takes all marks away at once (%s / %s)", see("host", "marks"), see("guest", "marks"));
+      sleep(1.5);
+      tell("guest", "ping");
+      check(until(3, () -> marked("guest", "ping:Tamsin")), "alone they see their own ping");
+      sleep(1);
+      check(see("host", "marks").isEmpty(), "and nobody else does (%s)", see("host", "marks"));
+      home(true);
+   }
+
    private static void part(String name, Runnable what) {
       if (!ONLY.isEmpty() && !List.of(ONLY.split(",")).contains(name)) {
          return;
@@ -1170,6 +1283,7 @@ public final class PartyTrial {
             part("names", PartyTrial::names);
             part("boss", PartyTrial::boss);
             part("support", PartyTrial::support);
+            part("marks", PartyTrial::marks);
          }
       } catch (Throwable e) {
          check(false, "the trial broke off: %s", e);

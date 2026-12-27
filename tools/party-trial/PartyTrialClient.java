@@ -128,6 +128,17 @@ public final class PartyTrialClient {
             mc.player.respawn();
             mc.setScreen(null);
          }
+         case "ping" -> KeyMapping.click(SoloLevelingClient.PING.getKey());
+         case "marks" -> {
+            switch (a[1]) {
+               case "bar" -> MarkSettings.set(MarkSettings.HEAD_BAR, a[2].equals("on"));
+               case "scale" -> {
+                  mc.options.guiScale().set(Integer.parseInt(a[2]));
+                  mc.resizeDisplay();
+               }
+               default -> CHAT.addLast("TRIAL ERROR unknown " + a[1]);
+            }
+         }
          case "leave" -> {
             mc.level.disconnect();
             mc.disconnect(new TitleScreen());
@@ -150,6 +161,26 @@ public final class PartyTrialClient {
       } catch (ReflectiveOperationException e) {
          return "?";
       }
+   }
+
+   /** The newest line of the chat window that is one of our pings: those are written by this game itself, not sent. */
+   private static String lastLine(Minecraft mc) {
+      try {
+         for (var f : net.minecraft.client.gui.components.ChatComponent.class.getDeclaredFields()) {
+            if (f.getName().equals("allMessages")) {
+               f.setAccessible(true);
+               for (Object line : (List<?>)f.get(mc.gui.getChat())) {
+                  Component text = ((net.minecraft.client.GuiMessage)line).content();
+                  if (text.toString().contains("mark.solo_leveling.ping.")) {
+                     return "ping " + text.getString().replace('\n', ' ');
+                  }
+               }
+            }
+         }
+      } catch (ReflectiveOperationException e) {
+         return "?";
+      }
+      return "";
    }
 
    /** Only what this player's own game knows: nothing is read from the server. */
@@ -181,6 +212,11 @@ public final class PartyTrialClient {
          s.put("raid", "" + com.sololeveling.Raids.state(com.sololeveling.Sys.data(mc.player)));
          s.put("gate", "" + com.sololeveling.Sys.data(mc.player).num("sgate.state"));
          com.sololeveling.PlayerData own = com.sololeveling.Sys.data(mc.player);
+         s.put("marks", MarkHud.last.stream().map(d -> d.what() + ":" + d.name() + (d.spot().edge() ? "@edge" : "")).collect(Collectors.joining(";")));
+         s.put("kinds", MarkHud.marks().pings().stream().map(m -> "" + m.kind()).collect(Collectors.joining(" ")));
+         s.put("minimap", MinimapPing.state());
+         s.put("mapdrawn", "" + (System.currentTimeMillis() - MinimapPing.drawnAt < 1000L));
+         s.put("log", lastLine(mc));
          s.put("health", "" + mc.player.getHealth());
          s.put("absorb", "" + mc.player.getAbsorptionAmount());
          s.put("path", "" + own.num("mage.path"));

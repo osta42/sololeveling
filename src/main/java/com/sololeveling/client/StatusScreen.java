@@ -43,11 +43,11 @@ public class StatusScreen extends Screen {
    private static final long OPEN_MS = 160L;
 
    public enum Page {
-      STATUS, SKILLS, QUESTS, JOB, MASTERY, WORK, PARTY, RAIDS, BOSSES, GUIDE;
+      STATUS, SKILLS, QUESTS, JOB, MASTERY, WORK, PARTY, RAIDS, BOSSES, SETTINGS, GUIDE;
 
-      /** Party, raids and bosses are the hunter board, a window of its own on its own key; the rest is the System window. */
+      /** Party, raids, bosses and the settings are the hunter board, a window of its own on its own key; the rest is the System window. */
       boolean board() {
-         return this == PARTY || this == RAIDS || this == BOSSES;
+         return this == PARTY || this == RAIDS || this == BOSSES || this == SETTINGS;
       }
 
       Component label() {
@@ -165,6 +165,7 @@ public class StatusScreen extends Screen {
          case PARTY -> this.partyPage(g, player, x, y);
          case RAIDS -> this.raidsPage(g, player, data, x, y);
          case BOSSES -> this.bossesPage(g, data, x, y);
+         case SETTINGS -> this.settingsPage(g, x, y);
          case GUIDE -> this.guidePage(g, x, y);
       }
 
@@ -1379,6 +1380,50 @@ public class StatusScreen extends Screen {
          int ty = listTop + (view - thumb) * this.bossScroll / this.bossMax;
          g.fill(right - 2, listTop, right, listBottom, 0x30FFFFFF);
          g.fill(right - 2, ty, right, ty + thumb, Ui.CYAN);
+      }
+   }
+
+   // ---------------------------------------------------------------- settings
+
+   /** What this player's own screen shows of the party (docs/PARTY-PING.md): three switches and one size. */
+   private void settingsPage(GuiGraphics g, int x, int y) {
+      int right = x + W - PAD;
+      int cy = y + TOP + 2;
+      cy = this.setting(g, x, cy, "ping", MarkSettings.PINGS);
+      cy = this.setting(g, x, cy, "friends", MarkSettings.FRIENDS);
+      cy = this.setting(g, x, cy, "head_bar", MarkSettings.HEAD_BAR);
+      Ui.text(g, this.font, Component.translatable("gui.solo_leveling.settings.size"), x + PAD, cy + 2, Ui.TEXT);
+      for (int i = 0; i < 3; i++) {
+         int size = i;
+         this.chip(g, right - 156 + i * 53, cy, 50, Component.translatable("gui.solo_leveling.settings.size." + i), MarkSettings.size() == i, true, Ui.CYAN, () -> {
+            MarkSettings.set(MarkSettings.SIZE, size);
+            this.click(1.2F);
+         });
+      }
+      this.lines(g, "gui.solo_leveling.settings.size.desc", x + PAD, cy + 15);
+      Ui.divider(g, x + PAD, right, cy + 38);
+      int ky = cy + 46;
+      int kx = PartyClient.keycap(g, this.font, x + PAD, ky, SoloLevelingClient.PING.getTranslatedKeyMessage(), Component.translatable("key.solo_leveling.ping"), Ui.CYAN);
+      Ui.textRight(g, this.font, Component.translatable("gui.solo_leveling.settings.key"), Math.max(right, kx), ky + 2, Ui.DIM);
+   }
+
+   private int setting(GuiGraphics g, int x, int y, String id, net.neoforged.neoforge.common.ModConfigSpec.BooleanValue value) {
+      int right = x + W - PAD;
+      boolean on = MarkSettings.on(value);
+      Ui.text(g, this.font, Component.translatable("gui.solo_leveling.settings." + id), x + PAD, y + 2, on ? Ui.TEXT : Ui.DIM);
+      this.chip(g, right - 50, y, 50, Component.translatable(on ? "gui.solo_leveling.settings.on" : "gui.solo_leveling.settings.off"), on, true, Ui.CYAN, () -> {
+         MarkSettings.set(value, !on);
+         this.click(on ? 0.9F : 1.3F);
+      });
+      this.lines(g, "gui.solo_leveling.settings." + id + ".desc", x + PAD, y + 15);
+      Ui.divider(g, x + PAD, right, y + 37);
+      return y + 42;
+   }
+
+   private void lines(GuiGraphics g, String key, int x, int y) {
+      for (net.minecraft.util.FormattedCharSequence line : this.font.split(Component.translatable(key), W - 2 * PAD)) {
+         g.drawString(this.font, line, x, y, Ui.DIM, false);
+         y += 10;
       }
    }
 

@@ -165,7 +165,7 @@ public final class Party {
    }
 
    private static final Map<Integer, Group> GROUPS = new LinkedHashMap<>();
-   private static final Map<UUID, Group> OF = new HashMap<>();
+   static final Map<UUID, Group> OF = new HashMap<>();
    private static final Map<Integer, Pending> PROMPTS = new LinkedHashMap<>();
    /** Damage dealt to each living creature, by hunter: entity id to hunter to damage. Not saved. */
    private static final Map<Integer, Map<UUID, Float>> DAMAGE = new HashMap<>();
@@ -458,6 +458,7 @@ public final class Party {
       group.names.remove(member);
       group.lastSeen.remove(member);
       OF.remove(member);
+      PartyMarks.left(group, member);
       if (group.check != null && group.check.answers.remove(member) != null) {
          settle(group);
       }

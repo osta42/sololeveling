@@ -12,6 +12,7 @@ import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
 import net.neoforged.fml.ModList;
 
 /**
@@ -64,22 +65,43 @@ public final class RaidMarks {
 
    /** The text Xaero's [Add] link runs, for this place. */
    public static String xaeroCommand(String name, Rank rank, String dimension, int x, int y, int z) {
+      return xaeroCommand(name, rank.name(), COLOUR[Math.clamp(rank.ordinal(), 0, COLOUR.length - 1)], dimension, x, y, z);
+   }
+
+   static String xaeroCommand(String name, String initials, int colour, String dimension, int x, int y, int z) {
       String safe = name.replace(":", "^col^").trim();
       if (safe.isEmpty()) {
          safe = "Raid";
       }
-      return "/xaero_waypoint_add:" + safe + ":" + rank.name() + ":" + x + ":" + y + ":" + z + ":" + COLOUR[Math.clamp(rank.ordinal(), 0, COLOUR.length - 1)]
-         + ":false:0:Internal-" + xaeroDimension(dimension) + "-waypoints";
+      return "/xaero_waypoint_add:" + safe + ":" + initials + ":" + x + ":" + y + ":" + z + ":" + colour + ":false:0:Internal-" + xaeroDimension(dimension) + "-waypoints";
+   }
+
+   /** The System's chat line for a party member's ping: who, what, the coordinates (click to copy) and, with Xaero, the map click. */
+   static MutableComponent ping(Net.Marks.Ping ping, String dimension, boolean withXaero) {
+      int x = Mth.floor(ping.x()), y = Mth.floor(ping.y()), z = Mth.floor(ping.z()), kind = Math.clamp(ping.kind(), 0, 2);
+      MutableComponent line = Component.translatable("mark.solo_leveling.system").withColor(0x4FD8FF).append(Component.literal(" "))
+         .append(Component.translatable("mark.solo_leveling.ping." + kind, Component.literal(ping.name()).withColor(0xFFFFFF), coords(x, y, z))
+            .withColor(MarkHud.color(kind) & 0xFFFFFF));
+      return withXaero ? line.append(Component.literal("  ")).append(add(xaeroCommand(ping.name(), "!", new int[] {11, 12, 6}[kind], dimension, x, y, z))) : line;
+   }
+
+   private static MutableComponent coords(int x, int y, int z) {
+      return Component.literal(x + ", " + y + ", " + z).withStyle(Style.EMPTY.withColor(0xBFEFFF).withUnderlined(true)
+         .withClickEvent(new ClickEvent(ClickEvent.Action.COPY_TO_CLIPBOARD, x + " " + y + " " + z))
+         .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.translatable("mark.solo_leveling.copy"))));
+   }
+
+   private static MutableComponent add(String command) {
+      return Component.translatable("mark.solo_leveling.add").withStyle(Style.EMPTY.withColor(0xFFD27A).withBold(true)
+         .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, command))
+         .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.translatable("mark.solo_leveling.add.hover"))));
    }
 
    /** The System's chat line for a raid at this place; withXaero adds the map click. */
    public static MutableComponent line(String id, String dimension, int x, int y, int z, int rankIndex, boolean withXaero) {
       Rank rank = PartyClient.rank(rankIndex);
       String name = Raids.title(id).getString();
-      String where = x + ", " + y + ", " + z;
-      MutableComponent coords = Component.literal(where).withStyle(Style.EMPTY.withColor(0xBFEFFF).withUnderlined(true)
-         .withClickEvent(new ClickEvent(ClickEvent.Action.COPY_TO_CLIPBOARD, x + " " + y + " " + z))
-         .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.translatable("mark.solo_leveling.copy"))));
+      MutableComponent coords = coords(x, y, z);
       MutableComponent line = Component.translatable("mark.solo_leveling.system").withColor(0x4FD8FF)
          .append(Component.literal(" "))
          .append(Component.translatable("mark.solo_leveling.raid", Component.literal(rank.name()).withColor(rank.color & 0xFFFFFF),
@@ -88,9 +110,7 @@ public final class RaidMarks {
          line.append(Component.literal(" ")).append(Component.literal("(" + dimensionName(dimension) + ")").withStyle(ChatFormatting.DARK_GRAY));
       }
       if (withXaero) {
-         line.append(Component.literal("  ")).append(Component.translatable("mark.solo_leveling.add").withStyle(Style.EMPTY.withColor(0xFFD27A).withBold(true)
-            .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, xaeroCommand(name, rank, dimension, x, y, z)))
-            .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.translatable("mark.solo_leveling.add.hover")))));
+         line.append(Component.literal("  ")).append(add(xaeroCommand(name, rank, dimension, x, y, z)));
       }
       return line;
    }
