@@ -411,6 +411,69 @@ public final class Net {
       }
    }
 
+   /**
+    * Server to client, four times a second while there is anything to show: the party members this hunter may see now, and
+    * the pings. What is not in the list is gone. Names, levels and ranks come with {@link PartyState}.
+    */
+   public record Marks(java.util.List<Friend> friends, java.util.List<Ping> pings) implements CustomPacketPayload {
+      /** A member in the same world and run, within {@link PartyMarks#RANGE}: their feet, their bars, their class; down: they fell here. */
+      public record Friend(java.util.UUID id, double x, double y, double z, float health, float maxHealth, float mana, float maxMana, int job, boolean down) {
+      }
+
+      /** kind: {@link PartyMarks#HERE}, DANGER or LOOK; entity: what it hangs on, or -1; left: ticks it still has. */
+      public record Ping(int id, java.util.UUID owner, String name, int kind, int entity, double x, double y, double z, int left) {
+      }
+
+      public static final Type<Marks> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(SoloLeveling.MODID, "marks"));
+      public static final StreamCodec<RegistryFriendlyByteBuf, Marks> STREAM_CODEC = StreamCodec.of((buf, p) -> {
+         buf.writeVarInt(p.friends.size());
+         for (Friend f : p.friends) {
+            buf.writeUUID(f.id);
+            buf.writeDouble(f.x);
+            buf.writeDouble(f.y);
+            buf.writeDouble(f.z);
+            buf.writeFloat(f.health);
+            buf.writeFloat(f.maxHealth);
+            buf.writeFloat(f.mana);
+            buf.writeFloat(f.maxMana);
+            buf.writeVarInt(f.job);
+            buf.writeBoolean(f.down);
+         }
+         buf.writeVarInt(p.pings.size());
+         for (Ping m : p.pings) {
+            buf.writeVarInt(m.id);
+            buf.writeUUID(m.owner);
+            buf.writeUtf(m.name, 64);
+            buf.writeVarInt(m.kind);
+            buf.writeInt(m.entity);
+            buf.writeDouble(m.x);
+            buf.writeDouble(m.y);
+            buf.writeDouble(m.z);
+            buf.writeVarInt(m.left);
+         }
+      }, buf -> {
+         java.util.List<Friend> friends = new java.util.ArrayList<>();
+         for (int i = buf.readVarInt(); i > 0; i--) {
+            friends.add(new Friend(buf.readUUID(), buf.readDouble(), buf.readDouble(), buf.readDouble(), buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readFloat(),
+               buf.readVarInt(), buf.readBoolean()));
+         }
+         java.util.List<Ping> pings = new java.util.ArrayList<>();
+         for (int i = buf.readVarInt(); i > 0; i--) {
+            pings.add(new Ping(buf.readVarInt(), buf.readUUID(), buf.readUtf(64), buf.readVarInt(), buf.readInt(), buf.readDouble(), buf.readDouble(), buf.readDouble(), buf.readVarInt()));
+         }
+         return new Marks(friends, pings);
+      });
+
+      @Override
+      public Type<Marks> type() {
+         return TYPE;
+      }
+   }
+
+   /** Set by the client entry point. */
+   public static java.util.function.Consumer<Marks> clientMarks = marks -> {
+   };
+
    /** Set by the client entry point: shows a {@link Hit}'s damage number. */
    public static java.util.function.Consumer<Hit> clientHit = hit -> {
    };
@@ -491,6 +554,7 @@ public final class Net {
       registrar.playToClient(CampMap.TYPE, CampMap.STREAM_CODEC, (payload, context) -> clientCampMap.accept(payload));
       registrar.playToClient(BossList.TYPE, BossList.STREAM_CODEC, (payload, context) -> clientBosses.accept(payload));
       registrar.playToClient(Mark.TYPE, Mark.STREAM_CODEC, (payload, context) -> clientMark.accept(payload));
+      registrar.playToClient(Marks.TYPE, Marks.STREAM_CODEC, (payload, context) -> clientMarks.accept(payload));
       registrar.playToClient(Hit.TYPE, Hit.STREAM_CODEC, (payload, context) -> clientHit.accept(payload));
       registrar.playToClient(LiftRide.TYPE, LiftRide.STREAM_CODEC, (payload, context) -> clientLift.accept(payload));
       registrar.playToClient(Toll.TYPE, Toll.STREAM_CODEC, (payload, context) -> clientToll.accept(payload));
