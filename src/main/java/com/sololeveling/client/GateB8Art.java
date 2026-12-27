@@ -217,7 +217,7 @@ final class GateB8Art extends FloorArt {
          }
          case GateB8Folk.Gardener.HARROW -> {
             float set = hold(t, 0, 14, 42, 56);
-            rake = 126 * set;
+            rake = 107 * set;
             armR = -30 * set;
             armL = -34 * set;
             bow = 14 + 28 * set;

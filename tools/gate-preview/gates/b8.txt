@@ -28,3 +28,6 @@ prop daisy 0 1 at 24
 prop tree 20 8 at 5
 view flower 34 6 70 154 -12
 view garden1 -33 -13.5 33 110 2
+view morning 0 -19.5 65 180 -24 mood=2
+view morningheart 0 0.5 -23 0 -8 mood=2
+view morninghigh 50 34 56 138 30 mood=2

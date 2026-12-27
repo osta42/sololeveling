@@ -2,6 +2,8 @@
 
 Rank B. Lord: **the Basalt Wyvern** of the pack (`threateningly_mobs:basalt_wyvern`), here **Sarvane, the Last Visitor**. Where its mod is missing, an original Lord of ours under the same name, a bee six blocks high, fights in its place. Every choice here is Claude's default, for the owner to change.
 
+![The place](../shots/gates/worlds/b8-obsidian-flower.png)
+
 An eruption stopped at the moment it opened. Eight petals of black glass, twenty-five blocks high, stand round a heart that is still hot, on a hill under a black crust. People have made a garden of it.
 
 ## Story
@@ -17,11 +19,11 @@ An eruption stopped at the moment it opened. Eight petals of black glass, twenty
 - **It can be turned:** strike a whole petal and it cracks; strike a cracked one and it shatters at once. Within 6.5 blocks the splinters take 4.5 of 100 from the Lord, slow it and shake its guard. They never touch hunters. So one can spend one's own cover to hurt it.
 
 ## Layout
-120 blocks across. x east, z south. Heights: -20 at the foot, 0 in the flower. Arrangement 0 goes up by the east, arrangement 1 by the west.
+120 blocks across, 128 with the path at the south. x east, z south. Heights: -20 at the foot, 0 in the flower. Arrangement 0 goes up by the east, arrangement 1 by the west.
 
 | Place | Where | Height |
 |---|---|---|
-| Way in: the foot of the hill, still green at its rim | 0, 53 | -20 |
+| Way in: the old garden path, still green, under a gate of flowering azalea; from there the flower stands over one | 0, 65 | -20 |
 | First area: the kitchen garden, beds of glass flowers, a shed half under the flow | 70 degrees round, 36 to 54 out | -14 |
 | The road round the hill | 94 to 150 degrees | -14 to -4 |
 | Second area: the terrace before the glasshouse, where it is still summer inside | north, z -34 to -54 | -4 |
@@ -63,5 +65,12 @@ Garden: 3 pruners, 2 bulbs, 2 waterers. Terrace: 3 pruners, 2 waterers, 3 bulbs,
 ## The hidden thing
 In the cellar, behind the great root, stands one real daisy in a clay pot under a bell of copper wire.
 
-## What only a game can show
-How the wyvern flies inside the ring of petals and whether it stays there; its warning ring; whether splinters are worth the cover they cost; the cost of turning about 15,000 blocks green in 160 ticks; the frame rate with eight great petals in view; sounds.
+## As built (testing PC, 2026-12-26)
+The picture above is the built place from the preview tool, not a concept drawn before it.
+
+- **Files:** `GateB8` (what happens when), `GateB8Place` (ground), `GateB8Bloom` (heart, flare, petals, the state of one fight), `GateB8Folk` (pruner, waterer, bulb, Head Gardener), `GateB8Bee` (stand-in Lord), `GateB8Shapes`, `GateB8Bodies`, `client/GateB8Art`.
+- **Checked without a game:** it compiles; walk check without a fault for both arrangements and all three clears: heart, chest, tree and every creature can be walked to; 62,653 and 62,670 of 160,000 blocks, 3,503 of 24,000 boxes. 16 creatures, the Lord and two bulbs it calls for one hunter; the check itself counts 17 without the Lord because it places the elite twice, as the twist does. No more than six are woken at once for one hunter. Every kind of view, creature and prop was drawn and looked at. Some views of arrangement 1 use the camera points of arrangement 0 and look at bare hill there; its garden, terrace, glasshouse, bud and heart were seen.
+- **Changed after the first pictures:** the way in was at the foot of the slope and looked into a wall of rock, so the garden path was added; the light at night is a little higher, since the black glass was lost in it.
+- **Not seen:** the hill turning green and the great petals going down together. The preview shows the morning sky, and a petal falling by itself, but not the blocks that change in the ending.
+
+**What only a game can show:** how the wyvern (3 x 3, rises to 8) flies inside the ring of petals and whether it stays there; its warning ring; whether splinters are worth the cover they cost; the cost of turning about 15,000 blocks green in 160 ticks; the ending as a whole; the frame rate with eight great petals in view; sounds.
