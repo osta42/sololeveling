@@ -10,7 +10,7 @@ import java.util.List;
 
 /** What is carved in the Sun's Tomb: the sun, the hands that pass it on, and the small things below. Its people are in {@link GateA8Bodies}. */
 final class GateA8Shapes {
-   static final Mat SUN = mat(Sculpt.GLOW, 5, 0, 0xfff6dc), SUN2 = mat(Sculpt.GLOW, 4, 0, 0xffe29a), SUN3 = mat(Sculpt.GLOW, 3, 0, 0xffb84a), RAY = mat(Sculpt.GLOW, 3, 0, 0xffd272), HAND = mat(Sculpt.ROCK, 0, .05, 0x9c6b52, 0x8d5f48, 0xab785d), HANDD = mat(Sculpt.ROCK, 0, .05, 0x7a5040, 0x6c4637, 0x885a48),
+   static final Mat SUN = mat(Sculpt.GLOW, 5, 0, 0xfff6dc), SUN2 = mat(Sculpt.GLOW, 4, 0, 0xffe29a), SUN3 = mat(Sculpt.GLOW, 3, 0, 0xffb84a), DAY = mat(Sculpt.GLOW, 5, 0, 0xfff0c4), DAY2 = mat(Sculpt.GLOW, 4, 0, 0xffe6a8), RAY = mat(Sculpt.GLOW, 3, 0, 0xffd272), HAND = mat(Sculpt.ROCK, 0, .05, 0x9c6b52, 0x8d5f48, 0xab785d), HANDD = mat(Sculpt.ROCK, 0, .05, 0x7a5040, 0x6c4637, 0x885a48),
       BRONZE = mat(Sculpt.METAL, 0, .9, 0xc07a3e, 0xae6d36, 0xd08a4a), BRONZED = mat(Sculpt.METAL, 0, .5, 0x7c4e2a, 0x6d4424, 0x8b5932), GOLD = mat(Sculpt.METAL, .1, 1, 0xe8b440, 0xd6a236, 0xf6c654), TEAL = mat(Sculpt.TILE, .05, .4, 0x2a7f86, 0x246e76, 0x329098), LAPIS = mat(Sculpt.TILE, .05, .4, 0x2c4aa0, 0x25408c, 0x3656b4),
       SAND = mat(Sculpt.ROCK, 0, .05, 0xd8c48e, 0xc9b581, 0xe5d29c), SANDD = mat(Sculpt.ROCK, 0, .05, 0xb29c6a, 0xa38e5f, 0xc0a976), WOOD = mat(Sculpt.PLANK, 0, .1, 0x6e4a30, 0x5f4029, 0x7d5538), LINEN = mat(Sculpt.CLOTH, 0, .1, 0xe4d8bc, 0xd4c8ac, 0xf0e6cc), LINEND = mat(Sculpt.CLOTH, 0, .1, 0xb0a282, 0xa09274, 0xbeb090),
       CLAY = mat(Sculpt.ROCK, 0, .1, 0xa8603c, 0x985534, 0xb86c46), CLAYD = mat(Sculpt.ROCK, 0, .1, 0x5a3424, 0x4e2d1f, 0x663c2a), DARK = mat(Sculpt.CLOTH, 0, 0, 0x14101c, 0x100c17), NIGHT = mat(Sculpt.GLOW, .35, 0, 0x26327a), STAR = mat(Sculpt.GLOW, 3, 0, 0xdce8ff), EMBER = mat(Sculpt.GLOW, 3, 0, 0xff9a34), FLAME = mat(Sculpt.GLOW, 4, 0, 0xffc860);
@@ -45,22 +45,22 @@ final class GateA8Shapes {
          double a = Math.PI * i / 10;
          p[i] = new double[] {-Math.cos(a) * r * .93, Math.sin(a) * r * .93 + .02};
       }
-      GateC1Shapes.tube(s, v(0, 0, 0), v(0, 1, 0), p, 18, .5, SUN, SUN, SUN2);
+      GateC1Shapes.tube(s, v(0, 0, 0), v(0, 1, 0), p, 18, .5, DAY, DAY, DAY2);
       s.bone("skin", "sun", v(0, 0, 0));
       for (int i = 0; i < 90; i++) {
          double y = 1 - 2 * (i + .5) / 90, a = i * 2.39996, q = Math.sqrt(1 - y * y);
          double[] n = v(Math.cos(a) * q, y, Math.sin(a) * q), side = Sculpt.norm(Sculpt.cross(n, Math.abs(y) > .9 ? v(1, 0, 0) : v(0, 1, 0)));
          double w = 1.2 + 1.8 * hash(i, 1, 1), k = r * (.965 + .02 * hash(i, 2, 1));
          double[] up = Sculpt.cross(side, n), c = v(n[0] * k, n[1] * k, n[2] * k);
-         s.bar(v(c[0] - up[0] * w, c[1] - up[1] * w, c[2] - up[2] * w), v(c[0] + up[0] * w, c[1] + up[1] * w, c[2] + up[2] * w), side, w * (.7 + .8 * hash(i, 3, 1)), .3, i % 3 == 0 ? SUN3 : SUN2);
+         s.bar(v(c[0] - up[0] * w, c[1] - up[1] * w, c[2] - up[2] * w), v(c[0] + up[0] * w, c[1] + up[1] * w, c[2] + up[2] * w), side, w * (.7 + .8 * hash(i, 3, 1)), .3, i % 3 == 0 ? DAY2 : DAY);
       }
       for (int ring = 0; ring < 2; ring++) {
          s.bone("rays" + ring, "sun", v(0, 0, 0));
          int many = ring == 0 ? 16 : 24;
          for (int i = 0; i < many; i++) {
-            double a = Math.PI * 2 * i / many, c = Math.cos(a), si = Math.sin(a), from = r + 1.2 + ring * .8, to = from + (i % 2 == 0 ? 5 : 2.4) * (ring == 0 ? 1 : .6);
+            double a = Math.PI * 2 * i / many, c = Math.cos(a), si = Math.sin(a), from = r + 1.2 + ring * .8, to = from + (i % 2 == 0 ? 7.5 : 3.6) * (ring == 0 ? 1 : .6);
             double[] x = ring == 0 ? v(c * from, si * from, 0) : v(c * from, 0, si * from), y = ring == 0 ? v(c * to, si * to, 0) : v(c * to, 0, si * to);
-            s.shard(x, y, ring == 0 ? 1.1 : .7, i % 2 == 0 ? RAY : SUN3);
+            s.shard(x, y, ring == 0 ? 2 : 1.2, i % 2 == 0 ? RAY : SUN3);
          }
       }
    }

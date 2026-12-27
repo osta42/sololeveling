@@ -140,8 +140,8 @@ public final class GateA8 extends GatePlan {
    @Override
    public List<View> views() {
       int z = GateA8Ground.HZ;
-      return List.of(new View("avenue", 0, 0.5, 68, 180, -14), new View("forecourt", -22, 0.5, 49, 214, -10), new View("bier", 4, 0.5, 35, 180, -4), new View("hall", 40, 0.5, 27, 118, -8), new View("hallw", -40, 0.5, 27, 242, -8),
-         new View("hours", 18, 0.5, 6, 140, -10), new View("wing", 31, 0.5, 28, 128, -6), new View("wingw", -31, 0.5, 28, 232, -6), new View("door", 0, 0.5, 4, 180, -12), new View("court", 0, 0.5, -19, 180, -22), new View("courtback", 6, 0.5, -63, 14, -12),
+      return List.of(new View("avenue", 0, 0.5, 68, 180, -14), new View("forecourt", -16, 0.5, 49, 214, -10), new View("bier", 12, 13, 48, 155, 14), new View("hall", 44, 0.5, 20, 90, -8), new View("hallw", -44, 0.5, 20, 270, -8),
+         new View("hours", 20, 0.5, -7, 60, -8), new View("wing", 32, 0.5, 20, 200, -6), new View("wingw", -32, 0.5, 20, 160, -6), new View("door", 0, 0.5, 4, 180, -12), new View("court", 0, 0.5, -19, 180, -22), new View("courtback", 6, 0.5, -63, 14, -12),
          new View("under", 0, 0.5, -46, 215, -48), new View("high", 58, 58, 60, 142, 34), new View("above", 0, 66, -14, 180, 62), new View("fallen", 4, 0.5, 70, 122, -4),
          new View("reap", 0, 0.5, z + 8, 180, 0, 13, "mourner", GateA8Mobs.Mourner.REAP), new View("cross", 0, 0.5, z + 8, 180, 0, 16, "mourner", GateA8Mobs.Mourner.CROSS),
          new View("gleam", 0, 0.5, z + 8, 180, 0, 20, "mirrorman", GateA8Mobs.Mirrorman.GLEAM), new View("bash", 0, 0.5, z + 8, 180, 0, 13, "mirrorman", GateA8Mobs.Mirrorman.BASH),
@@ -173,7 +173,7 @@ public final class GateA8 extends GatePlan {
 
    @Override
    public int enemies() {
-      return 20;
+      return 24;
    }
 
    @Override
@@ -284,10 +284,10 @@ public final class GateA8 extends GatePlan {
       }
       f.open();
       double z = switch (stage.clear) {
-         case HOLD -> 45;
+         case HOLD -> 37;
          case HUNT -> -1;
          default -> GateA8Ground.HZ - 13;
-      }, x = stage.clear == GateRoll.Clear.HOLD ? 20 * GateA8Ground.side(stage.arrangement) : 0;
+      }, x = stage.clear == GateRoll.Clear.HOLD ? 23 * GateA8Ground.side(stage.arrangement) : 0;
       float yaw = stage.clear == GateRoll.Clear.HOLD ? 90 * GateA8Ground.side(stage.arrangement) : 0;
       Mob he = stage.lord(REMNANT, x, 0, z, yaw);
       if (he == null) {

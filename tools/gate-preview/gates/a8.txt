@@ -24,5 +24,5 @@ prop lamp 0 1 at 10
 prop jar 20 8 at 5
 prop ember 0 at 20 40
 view flare 0 0.5 -19 180 -22 mood=2
-view setting 0 0.5 -40 90 -6 mood=3
+view setting 0 0.5 -47 90 -6 mood=3
 view night 0 0.5 -19 180 -22 mood=4

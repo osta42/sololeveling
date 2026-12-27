@@ -111,7 +111,7 @@ final class GateA8Bodies {
       }
       s.box(-2.8, 32.6, -2.8, 2.8, 34, 2.8, LAPIS);
       s.limb(v(-2.8, 33.2, 2.9), v(2.8, 33.2, 2.9), .8, GOLD);
-      s.shard(v(0, 33, 3), v(0, 36.2, 3.6), 1, SUN3);
+      s.shard(v(0, 33, 3), v(0, 36.2, 3.6), 1, GOLD);
       s.bone("tears", "head", v(0, 30, 3));
       for (int d = -1; d <= 1; d += 2) {
          s.limb(v(d * 1.3, 30.2, 3.1), v(d * 1.5, 27, 3.1), .5, TEAR);

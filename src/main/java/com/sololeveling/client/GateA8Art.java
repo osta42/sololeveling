@@ -126,15 +126,16 @@ final class GateA8Art extends FloorArt {
             pole = 26;
          }
          if (dying > 0) {
-            shut = 0.4F * ramp(dying, 0, 0.4F);
-            pole = 80 * ramp(dying, 0.2F, 0.8F);
+            shut = ramp(dying, 0, 0.35F);
+            // laid down before him, however far he bends
+            pole = 84 * ramp(dying, 0.25F, 0.8F) - 24 * ramp(dying, 0, 0.45F) - 58 * ramp(dying, 0.35F, 0.95F);
          }
          p.turn("pole", pole - bow, poleY, 0);
          for (int i = 0; i < 12; i++) {
             // each rib folds down about the line across it
             double a = Math.PI * 2 * i / 12;
             float down = 62 * shut + 2 * sin(age * 0.09F + i * 0.9F);
-            p.turn("c" + i, down * (float)Math.sin(a), 0, -down * (float)Math.cos(a));
+            fold(p, "c" + i, Math.sin(a), -Math.cos(a), Math.toRadians(down));
          }
          outL = act == FloorMob.REST ? -8 : outL;
       }
@@ -148,7 +149,7 @@ final class GateA8Art extends FloorArt {
       stack.translate(0, 0.04F * walk * Math.abs(sin(step * 6.2832F)) - crouch, 0);
       float knee = crouch * (canopy ? 68 : 100), arms = mirror ? 0 : 0.6F;
       p.turn("body", bow, turn, 0).turn("head", head - bow * 0.4F, -turn * 0.5F, 0);
-      p.turn("armL", armL - swing * arms, 0, outL).turn("armR", armR + (canopy ? 0 : swing * arms), 0, outR).turn("foreL", foreL, 0, 0).turn("foreR", foreR, 0, 0);
+      p.turn("armL", armL - swing * arms, 0, -outL).turn("armR", armR + (canopy ? 0 : swing * arms), 0, -outR).turn("foreL", foreL, 0, 0).turn("foreR", foreR, 0, 0);
       p.turn("legL", swing - knee, 0, 0).turn("legR", -swing - knee, 0, 0).turn("shinL", Math.max(0, -swing) * 0.9F + knee * 1.9F, 0, 0).turn("shinR", Math.max(0, swing) * 0.9F + knee * 1.9F, 0, 0);
       if (!mob.flag(GateA8Mobs.Kin.GILT)) {
          // cold gold
@@ -157,6 +158,12 @@ final class GateA8Art extends FloorArt {
       if (mourner && (act == FloorMob.SLEEP || dying > 0.5F)) {
          p.mode("tears", 1);
       }
+   }
+
+   /** Turns a bone about the level line (x, z), however far: three turns of its own that come to the same. */
+   private static void fold(DeepArt.Pose p, String bone, double x, double z, double angle) {
+      double c = Math.cos(angle), s = Math.sin(angle), k = 1 - c;
+      p.turn(bone, (float)Math.toDegrees(Math.asin(x * s)), (float)Math.toDegrees(Math.atan2(x * z * k, c + z * z * k)), (float)Math.toDegrees(Math.atan2(z * s, c)));
    }
 
    private static void scarab(FloorMob mob, DeepArt.Pose p, PoseStack stack, float age, int act, float t, float walk, float step, float dying) {
@@ -190,7 +197,7 @@ final class GateA8Art extends FloorArt {
          open = 40 * dying;
          has = false;
       }
-      p.turn("body", tilt, 0, over).move("body", 0, lift + 0.02F * sin(age * 0.2F), 0);
+      p.turn("body", tilt, 0, over).move("body", 0, lift - 0.03F + 0.012F * sin(age * 0.2F), 0);
       p.turn("jawL", 0, -jaw, 0).turn("jawR", 0, jaw, 0).turn("shellL", 0, 0, open).turn("shellR", 0, 0, -open);
       float beat = act == GateA8Mobs.Kin.OPEN || act == GateA8Mobs.Scarab.ROLL || dying > 0 ? age * 0.9F : step * 12.566F;
       for (int i = 0; i < 6; i++) {
@@ -207,7 +214,7 @@ final class GateA8Art extends FloorArt {
    }
 
    private static void undertaker(FloorMob mob, DeepArt.Pose p, PoseStack stack, float age, int act, float t, float walk, float step, float dying) {
-      float swing = sin(step * 6.2832F) * 22 * walk, bow = 3 + sin(age * 0.045F), turn = 0, head = 0, armL = 0, outL = 0, armR = 0, outR = 0, spade = 0, crouch = 0, open = 0, glow = 0, wind = 1, foreL = 0;
+      float swing = sin(step * 6.2832F) * 22 * walk, bow = 3 + sin(age * 0.045F), turn = 0, head = 0, armL = 0, outL = 0, armR = 0, outR = 0, spade = -3, crouch = 0, open = 0, glow = 0, wind = 1, foreL = 0;
       switch (act) {
          case FloorMob.SLEEP, FloorMob.WAKE -> {
             float k = act == FloorMob.SLEEP ? 1 : 1 - ramp(t, 16, 44);
@@ -221,8 +228,8 @@ final class GateA8Art extends FloorArt {
             bow = 34 * down + 6 * run;
             head = -34 * down;
             armL = 44 * down;
-            armR = 60 * down;
-            spade = 50 * down;
+            armR = 4 * down;
+            spade = -3 - 71 * down;
             swing = run > 0.1F ? sin(t * 0.8F) * 46 * run : 4 * sin(t) * down;
             glow = down;
             wind = 1 + 3 * run;
@@ -230,7 +237,7 @@ final class GateA8Art extends FloorArt {
          case GateA8Undertaker.CLEAVE -> {
             float up = hold(t, 0, 16, 21, 24), on = hold(t, 21, 26, 42, 60);
             armR = -165 * up - 62 * on;
-            spade = -20 * up - 50 * on;
+            spade = -3 - 205 * up - 47 * on;
             armL = -60 * up - 10 * on;
             turn = -14 * up + 10 * on;
             bow = -16 * up + 34 * on;
@@ -241,8 +248,8 @@ final class GateA8Art extends FloorArt {
             float back = hold(t, 0, 16, 22, 25), on = hold(t, 22, 28, 36, 56);
             turn = -78 * back + 80 * on;
             armR = -34 * Math.max(back, on);
-            outR = -26 * back + 6 * on;
-            spade = -46 * Math.max(back, on);
+            outR = 22 * back;
+            spade = -3 - 55 * Math.max(back, on);
             bow = 14 * Math.max(back, on);
             crouch = 0.35F * Math.max(back, on);
             armL = 20 * back - 20 * on;
@@ -252,7 +259,7 @@ final class GateA8Art extends FloorArt {
             bow = 34 * dig - 18 * fling;
             crouch = 0.7F * dig;
             armR = -20 * dig - 130 * fling;
-            spade = -20 * dig - 30 * fling;
+            spade = -3 - 25 * dig - 130 * fling;
             armL = -20 * dig - 40 * fling;
             turn = 20 * dig - 24 * fling;
          }
@@ -293,9 +300,8 @@ final class GateA8Art extends FloorArt {
          outL = -20 * b;
          armR = -26 * a;
          swing = 0;
-         spade = 30 * b;
+         spade = -3;
          glow = 1 - c;
-         p.move("spade", -0.8F * b, -0.4F * b, 0);
          if (c > 0) {
             p.mode("inside", 1).mode("halo", 1).mode("eyes", 3);
          }
@@ -303,7 +309,10 @@ final class GateA8Art extends FloorArt {
       stack.translate(0, 0.08F * walk * Math.abs(sin(step * 6.2832F)) - crouch, 0);
       float knee = crouch * 34;
       p.turn("hips", 0, turn * 0.35F, 0).turn("chest", bow, turn * 0.65F, 0).turn("head", head - bow * 0.5F, -turn * 0.5F, 0);
-      p.turn("armL", armL - swing * 0.4F, 0, outL).turn("foreL", foreL, 0, 0).turn("armR", armR + swing * 0.3F, 0, outR).turn("spade", spade - bow * 0.5F, 0, -outR);
+      float arm = armR + swing * 0.3F, stands = Math.max(0, (float)Math.cos(Math.toRadians(spade)) * 2 - 1);
+      p.turn("armL", armL - swing * 0.4F, 0, -outL).turn("foreL", foreL, 0, 0).turn("armR", arm, 0, -outR);
+      // the spade keeps its own slant whatever the arm does; upright, the hand slides down it as he sinks
+      p.turn("spade", spade - bow - arm, 0, outR).move("spade", 0, (0.35F + crouch + 0.2F * walk) * stands, 0);
       p.turn("legL", swing - knee, 0, 0).turn("legR", -swing - knee, 0, 0).turn("shinL", Math.max(0, -swing) * 0.9F + knee * 1.95F, 0, 0).turn("shinR", Math.max(0, swing) * 0.9F + knee * 1.95F, 0, 0);
       p.turn("doorL", 0, open + 1.5F * glow * sin(age * 1.3F), 0).turn("doorR", 0, -open - 1.5F * glow * sin(age * 1.3F), 0);
       if (open < 2 && glow < 0.05F) {

@@ -23,7 +23,7 @@ final class GateA8Place {
       of('c', Blocks.CUT_SANDSTONE);
       of('C', Blocks.CUT_RED_SANDSTONE, Blocks.CUT_RED_SANDSTONE, Blocks.SMOOTH_RED_SANDSTONE);
       of('B', Blocks.POLISHED_GRANITE);
-      of('T', Blocks.CYAN_TERRACOTTA, Blocks.WARPED_WART_BLOCK, Blocks.OXIDIZED_CUT_COPPER);
+      of('T', Blocks.DARK_PRISMARINE, Blocks.WARPED_WART_BLOCK, Blocks.OXIDIZED_CUT_COPPER);
       of('t', Blocks.LAPIS_BLOCK);
       of('n', Blocks.CHISELED_SANDSTONE);
       of('G', Blocks.WAXED_CUT_COPPER);
@@ -57,6 +57,14 @@ final class GateA8Place {
             if (GateA8Ground.paved(x, z, arrangement)) {
                boolean hall = GateA8Ground.roofed(x, z, arrangement);
                light(canvas, x, hall ? 5 : 6, z, hall ? 11 : 15);
+            }
+         }
+      }
+      // and over the dunes, which would lie there grey
+      for (int z = GateA8Ground.Z0 + 3; z <= GateA8Ground.Z1; z += 7) {
+         for (int x = -56; x <= 56; x += 7) {
+            if (!GateA8Ground.paved(x, z, arrangement) && !canvas.empty(x, GateA8Ground.dune(x, z), z)) {
+               light(canvas, x, GateA8Ground.dune(x, z) + 4, z, 15);
             }
          }
       }
