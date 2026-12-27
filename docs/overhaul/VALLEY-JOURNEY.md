@@ -320,6 +320,40 @@ What is left, in this order, each step pushed by itself:
 **What did not fit in 6.3:**
  two posts in the Wakewood on each road stand on locked columns, and with them it would be more than fourteen. They are not built. The three stone posts with street names wait for the Westgate and the lamps.
 
+### 9.3 V3, the Westgate, as it is built (branch `claude/valley-westgate`, 27 December)
+**What stands** (`ValeSiteWestgate` holds the guards and the captain's rule, `WestgateBuild` every block). The gate looks west; the trail from the road comes round to it. The northern tower is whole but for one corner: guardroom, winch room, a room above, the top. The southern one was taken down to the third course, its winch stands on it in the open. Between them the arch with the portcullis in its slot, three steps up into the town. The town wall is only footings. Behind: Long Street, the Court with its pump and whole paving, Crooked Row, the market with a stepped cross, Quay Street as kerbs that run out in the grass. 24 house footings, doorways without doors, nothing with a roof. 13,042 blocks, vanilla only.
+- **Below:** nine cellars knocked through into one street under the eastern houses. Ways down: a cellar whose floor has fallen in, with its own stair (north); a hatch with a ladder in a kitchen floor (east); broad steps from the market (south).
+- **For `e01`:** an empty lectern in a niche of the arch's southern wall, 22 west, 3 down, 1 north of the middle (world -696, 101, 129), the reader stands north of it. For `places.json`: `"spot": "westgate -22 101 -1 north"`. White and grey cloths hang round it for the pasted paper, because no vanilla block is a blank sheet. No chest and no fight is needed for it.
+- **For `h06`:** the pump is at the middle of the Court, 14 east, 19 north of the middle. Nothing hangs on it yet.
+- **Chests:** `vault` in the seventh cellar behind a grille, `ruin` in the third cellar and in the winch room, `cache` in the ninth cellar and in a house between the streets. Plain loot tables, as at the Stone Yard: an own roll for each hunter comes from the pack's Lootr, not from us.
+- **Guards** (four groups): gate 2 + 2 archers on the gate and the tower; market 3 + 1 in the Court; below 3; below 3 with two Door Knights by the vault.
+- **Stone street posts:** Long Street, Crooked Row, Quay Street, on free columns inside the reach. The names are floor 18's.
+
+**The Gate Sergeant** (a Haunted Knight half as large again, 12,000 health, 150 attack, back after 72,000 ticks).
+- He keeps to his post behind the arch and sees 9 blocks until somebody strikes him or comes close, so the lectern can be read in peace.
+- He calls when somebody hangs back (over 11 blocks off, over 5 off beyond the portcullis, or more than 5 above him), and in any case once below 67% and once below 34% of his health. Two seconds later it falls. Whoever stands under it is put to one side.
+- While it is down: no blow from the other side or from the towers reaches him, two archers stand up on the gate, and with nobody on his side he gets back at most 5% of his health each time.
+- One winch lifts it three blocks for 15 seconds, both raise it for good. By itself it comes up after 40 seconds. The town wall is gone, so one can always walk round.
+- After a win, a defeat, everybody leaving, or a restart it hangs in its slot again.
+- Four short lines over the hotbar say what the winches do. They are instructions, not story; change them in `assets/waste_westgate/lang/en_us.json`.
+- **First win**, for every hunter there: a Reward Box, two greater Mana Vials, one in four a Skill Rune, three things of rank B. **Again:** one vial, one thing (`ValeCaptains`, for all four captains to come).
+
+**Changed in the common frame, which other places use too**
+- `LordGround`: a Lord's weapon counted only after his attack had been set, so a stand-in with a sword struck for 300 instead of 150.
+- `Affixes`: the Lord of a place can no longer roll Regenerating. As an ordinary creature he could: 180 health a second, more than one hunter does.
+- New hooks: `WasteSite.risen`, `Explored.captain`.
+- `ValleyPaths`: a trail from the King's Road to the front of the gate.
+
+**Where the plan was wrong or silent**
+- No trail to the gate was planned; the road passes 42 blocks north of the place's edge and the gate faces away from it.
+- "The portcullis falls between him and whoever hangs back" cannot shut anybody out by itself, because the town wall is gone. Hence the rule about blows.
+- "Each hunter with their own roll" is true only with Lootr.
+- `vale_*` milestones do not exist. `Explored` notes the place as seen and `gate-sergeant` as beaten; nothing else is called.
+
+@@CHECKED@@
+
+**Left for later:** street lamps, little ruins and rocks, the stone train, the other places.
+
 ## 10. What the plan leaves out
 No new carved Lords, no new blocks, no new gear, no change to the camps, the Citadel, the land's shape, the mountains or the ending, no quest pages (story session).
 
