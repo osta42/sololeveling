@@ -1,0 +1,9 @@
+{
+  "gatec8.name": "The Night Train",
+  "gatec8.lord": "The Conductor",
+  "gatec8.uncoupling": "The last carriage is being uncoupled",
+  "entity.solo_leveling.gc8_clipper": "Clipper",
+  "entity.solo_leveling.gc8_porter": "Porter",
+  "entity.solo_leveling.gc8_signalman": "Signalman",
+  "entity.solo_leveling.gc8_conductor": "The Conductor"
+}
