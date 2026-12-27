@@ -38,7 +38,7 @@ Small things seen:
 
 Pictures: `s1.jpg`, `c1.jpg`, `a1.jpg`, and six larger ones in `s1-c1-large.jpg`, in the folder of the same name.
 
-## G4. The whole pack: a new gate WON in run 3, 16 bosses stood in run 2; why run 2 had no new gate is still open
+## G4. The whole pack: PASSED (run 4, commit ebd23813)
 `tools/gate-pack.sh` of c4a82e8f, alone on this PC, with copies of three older worlds of its own pack.
 
 **`gate-pack.sh` can say PASSED when it is not.** Its last line looks for `RESULT .*WON`, and "NOT WON" matches that too. Run 2 ended with "PASSED: gates in the whole pack" although its only RESULT line is NOT WON.
