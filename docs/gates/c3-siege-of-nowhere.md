@@ -75,7 +75,7 @@ How the Paladin moves in the yard and whether he is slow to be led under the oil
 The picture `docs/shots/gates/worlds/c3-siege-of-nowhere.png` is the built place from the preview tool, not a concept drawn before it. Another plan and picture for this gate are on `claude/draft-c3` (a siege in which only the gear is left); this one was already under way and is kept.
 
 - **Files:** `GateC3` (what happens when), `GateC3Place` (ground), `GateC3Siege` (oil, ram, slings, ladders, the state of one fight), `GateC3Men` (ladderman, pavisier, pitchman), `GateC3Castellan` (stand-in Lord), `GateC3Shapes`, `GateC3Bodies`, `client/GateC3Art`.
-- **Checked without a game:** it compiles; walk check for both arrangements and all three clears: heart, chest, anchor and every creature can be walked to, 76,485 of 120,000 blocks, 2,099 of 24,000 boxes.
+- **Checked without a game:** it compiles; walk check for both arrangements and all three clears: heart, chest, anchor and every creature can be walked to, 76,485 of 120,000 blocks, 2,099 of 24,000 boxes. Every view, creature and prop was drawn and looked at.
 - **The Lord** comes through the arch into the yard and is fought there, on one level: his own mod seems to let nobody hurt him from more than 4 blocks above or below (read by eddiespc, not tried). In a hold he comes out on the field side.
 
 **What only a game can show:** whether the Possessed Paladin stays in the yard and keeps his hands off the wall (he broke 46 blocks in the pack trial; `GateGuests` should stop it); whether the oil, the ram and the stones hurt him and whether his fall ends the gate about 14 seconds after his death without a wait that feels broken; whether laddermen landing on the wall find their way; the frame rate with the wall in view; sounds.

@@ -13,11 +13,6 @@ act castellan PLANT 14 22 28 50
 act castellan HORN 10 24
 act castellan OPEN 10 30
 prop grille 0 1 at 60
-prop pot 0 at 5
-prop pot 1 at 16 24 40
-prop pot 2 at 30
-prop ram 0 at 5
-prop ram 1 at 40 60
 prop stone 1 at 22 34
 prop flag 0 1 at 14 50
 prop fire 0 1 at 80
@@ -26,3 +21,5 @@ view dawn 0 0.5 -26 180 -4 mood=3
 view dawnhost 0 12.5 -9 0 4 mood=3
 view dawnwall 0 0.5 -40 0 -12 mood=3
 view held 0 0.5 24 180 -8
+prop pot 0 1 2 at 5 24 40
+prop ram 0 1 at 40 60
