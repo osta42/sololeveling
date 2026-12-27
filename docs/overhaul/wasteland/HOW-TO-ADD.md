@@ -83,7 +83,7 @@ The frame (`LordGround`) then does all this, do not build it again:
 - its ground is the reach and 16 blocks more. Beyond that nobody can hurt it and it sees nobody; carried out, it is set back as hurt as it was;
 - 20 seconds with nobody on the ground: it goes, and a whole one rises;
 - fallen, it is away for its return time, also after a restart; everybody on the ground, and whoever struck it and is still near, has beaten it;
-- the ash's everyday creatures and elites keep away from a fight;
+- the ash's everyday creatures and elites keep away from a fight, and their blows do nothing to it: only hunters begin a fight;
 - not in a peaceful world.
 
 ## 3. The Lord itself (`src/`)
@@ -145,6 +145,8 @@ To ask, in Solo Leveling: `com.sololeveling.Explored`, which is safe without the
 **Before you report a Lord finished:** delete `run/server/world` in your own worktree and run the self-test once more; a kept test world hid helpers that stayed behind. Whatever a Lord raises, it discards in `onRemovedFromLevel` (see `AshLordCrake`).
 
 ## 6. Choices made here (change them as you like)
+
+- Everyday creatures and elites of the ash that stray into a place let go of their hunter and turn back; 10 blocks inside its edge they are gone (`WasteHostiles.QUIET_DEEP`). An elite that goes this way has not fallen and may come again. While a hunter stands in a place none come out for them, nor do the game's own monsters in its cellars. This holds for every place with a file of its own, by itself; the old small ruins have no such edge.
 
 - `block-check.sh` against anything saved before `c547892b` shows 50 locked columns on the east road as different (x 2867 to 2873 and nearby, z -94 to -81). Meant: loose ash in the bed of the four roads became solid tuff (`WasteRoads.road`), because it left holes one could not walk out of without a jump. Save a new baseline.
 

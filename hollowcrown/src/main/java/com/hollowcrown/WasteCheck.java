@@ -150,6 +150,8 @@ public final class WasteCheck {
             kind(level);
          } else if (part <= companies + 7) {
             land(level, part - companies - 2);
+         } else if (part == companies + 8 && !strayed) {
+            strays(level);
          } else if (part == companies + 8) {
             sun(level);
          } else {
@@ -759,6 +761,49 @@ public final class WasteCheck {
    }
 
    /** Every kind that is set in the Greywaste stands three seconds under a clear noon sky: none may burn, be hurt or vanish. */
+   private static boolean strayed;
+   private static int late;
+   private static final net.minecraft.world.entity.Mob[] STRAY = new net.minecraft.world.entity.Mob[2];
+
+   /** Everyday creatures that stray into a place: over its edge they turn back, deep inside they are gone, and no Lord minds their blows. */
+   private static void strays(ServerLevel level) {
+      List<WasteSite> all = java.util.stream.Stream.of("open-graves", "rays-shoal", "waiting-town", "caravanserai").map(Places::of).filter(java.util.Objects::nonNull).toList();
+      int which = t / 300, now = t % 300;
+      if (which >= all.size()) {
+         strayed = true;
+         t = -1;
+         return;
+      }
+      WasteSite s = all.get(which);
+      if (now == 0) {
+         go(level, s.x + s.reach + 10, s.z, 6);
+      } else if (now == 40 && (!awake(level) || s.lord() != null && LordGround.fight(s).body == null && late++ < 2000)) {
+         t--;
+      } else if (now == 40) {
+         for (int i = 0; i < 2; i++) {
+            int x = s.x + s.reach - (i == 0 ? 3 : WasteHostiles.QUIET_DEEP + 5), z = s.z + 6;
+            STRAY[i] = (net.minecraft.world.entity.Mob) WasteHostiles.create(level, new WasteHostiles.Who("minecraft:husk", net.minecraft.world.entity.EntityType.HUSK, ""));
+            STRAY[i].moveTo(x + 0.5, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) + 0.1, z + 0.5);
+            WasteHostiles.enter(level, STRAY[i], new WasteHostiles.Who("minecraft:husk", net.minecraft.world.entity.EntityType.HUSK, ""), WasteHostiles.LIFE_TAG, true);
+            STRAY[i].setTarget(hunter);
+         }
+         if (s.lord() != null) {
+            net.minecraft.world.entity.Mob lord = LordGround.fight(s).body;
+            float full = lord == null ? 0 : lord.getHealth();
+            if (lord != null) {
+               lord.hurt(level.damageSources().mobAttack(STRAY[1]), 50);
+            }
+            check(lord != null && lord.getHealth() == full, s.name + ": a stray's blow does nothing to its Lord");
+         }
+      } else if (now == 280) {
+         double off = WasteHostiles.toPlace(STRAY[0].getX(), STRAY[0].getZ());
+         check(STRAY[1].isRemoved(), s.name + ": one that got deep into it is gone");
+         check(STRAY[0].isRemoved() || off >= 0, s.name + ": one that strayed over its edge has turned back" + (STRAY[0].isRemoved() ? " (gone)" : String.format(", %.0f blocks off", off)));
+         check(s.lord() == null || LordGround.fight(s).body != null && !LordGround.fought(s.x, s.z, 0), s.name + ": no fight has begun");
+         STRAY[0].discard();
+      }
+   }
+
    private static void sun(ServerLevel level) {
       int[] at = OPEN[Waste.FLATS];
       if (t == 0) {
