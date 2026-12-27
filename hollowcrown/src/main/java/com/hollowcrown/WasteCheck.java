@@ -641,6 +641,9 @@ public final class WasteCheck {
          int g = Terrain.height(spring.x, spring.z);
          BlockPos pool = BlockPos.betweenClosedStream(new BlockPos(spring.x - 12, g, spring.z - 12), new BlockPos(spring.x + 8, g + 10, spring.z + 12)).filter(p -> level.getFluidState(p).isSource() && level.getBlockState(p.above()).isAir()).map(BlockPos::immutable).findFirst().orElse(null);
          check(pool != null, "there is water in the terraces: " + pool);
+         var foreign = net.minecraft.util.random.WeightedRandomList.create(new net.minecraft.world.level.biome.MobSpawnSettings.SpawnerData(net.minecraft.world.entity.EntityType.CREEPER, 100, 1, 4));
+         var spawns = net.neoforged.neoforge.event.EventHooks.getPotentialSpawns(level, net.minecraft.world.entity.MobCategory.MONSTER, new BlockPos(spring.x, g + 1, spring.z), foreign);
+         check(Land.biome(spring.x, spring.z) == Land.B_SPRING && spawns.isEmpty(), "another mod's monster does not come to the terraces: " + spawns.unwrap().size());
          if (pool != null) {
             hunter.teleportTo(level, pool.getX() + 0.5, pool.getY() + 0.1, pool.getZ() + 0.5, 0, 0);
          }
