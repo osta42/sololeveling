@@ -196,6 +196,23 @@ public final class GearBalance {
       return set;
    }
 
+   /**
+    * What an ordinary hunter of this rank wears: a common material of the rank, graded two below it (none for E and D).
+    * Vanilla pieces where Silent Gear is missing.
+    */
+   static ItemStack[] ordinary(ServerLevel level, Rank rank) {
+      Item material = BuiltInRegistries.ITEM.get(ResourceLocation.parse(rank == Rank.D ? "minecraft:diamond" : GearGrades.MATERIALS[rank.ordinal()][0]));
+      ItemStack[] set = material == Items.AIR ? null : craftSet(level, material, rank.ordinal() < 2 ? null : Rank.values()[rank.ordinal() - 2], RandomSource.create(7L));
+      if (set != null) {
+         return set;
+      }
+      return rank.ordinal() >= Rank.B.ordinal()
+         ? new ItemStack[]{new ItemStack(Items.NETHERITE_SWORD), new ItemStack(Items.NETHERITE_HELMET), new ItemStack(Items.NETHERITE_CHESTPLATE),
+            new ItemStack(Items.NETHERITE_LEGGINGS), new ItemStack(Items.NETHERITE_BOOTS)}
+         : new ItemStack[]{new ItemStack(Items.DIAMOND_SWORD), new ItemStack(Items.DIAMOND_HELMET), new ItemStack(Items.DIAMOND_CHESTPLATE),
+            new ItemStack(Items.DIAMOND_LEGGINGS), new ItemStack(Items.DIAMOND_BOOTS)};
+   }
+
    // ---- measuring
 
    private static void strip(FakePlayer player) {

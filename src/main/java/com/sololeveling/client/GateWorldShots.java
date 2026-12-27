@@ -29,7 +29,7 @@ import org.slf4j.Logger;
 
 /**
  * The 48 gates in pictures and fought to the end: gradle --offline runGateWorldsClient -Ponly=b1. All of a gate, or
- * b1-views, b1-purge, b1-hunt, b1-hold, b1-red, b1-strong, b1-limit for a part; several with commas. Saves
+ * b1-views, b1-purge, b1-hunt, b1-hold, b1-red, b1-strong, b1-limit, b1-plain (a hold with an ordinary hunter of the rank) for a part; several with commas. Saves
  * run/gateworlds-b1/screenshots/gate-*.png, writes a RESULT line for each fight, and quits.
  */
 public final class GateWorldShots {
@@ -90,6 +90,10 @@ public final class GateWorldShots {
          this.fight(plan, "hunt", clears, GateRoll.Clear.HUNT, 1, false);
          this.fight(plan, "hold", clears, GateRoll.Clear.HOLD, 0, false);
          this.fight(plan, "red", clears, GateRoll.Clear.PURGE, 1, true);
+         if (clears.contains(GateRoll.Clear.HOLD) && this.asked(plan, "plain") && !ONLY.contains(plan.id)) {
+            this.open(plan, "plain", GateRoll.Clear.HOLD, 0, false);
+            this.steps.add(new Step(Kind.FIGHT, plan.id + "-plain", 0, player -> GateTrial.plain(player, plan)));
+         }
          // how long the Lord lasts: 800 a swing, and as much as the limit of a second lets through
          this.timed(plan, "strong", 0, 800.0F, 7);
          this.timed(plan, "limit", 1, 2000.0F, 5);

@@ -44,6 +44,9 @@ public final class GateTrial {
    private static float blow;
    private static int each = 7, up, down;
    private static String chest = "", home = "";
+   /** An ordinary hunter of the gate's rank: real swings of a sword of that rank, and the way between two foes takes time. */
+   private static boolean plain, running;
+   private static int next;
 
    private GateTrial() {
    }
@@ -342,6 +345,8 @@ public final class GateTrial {
       player.setGameMode(GameType.SURVIVAL);
       SEEN.clear();
       LEFT.clear();
+      plain = running = false;
+      next = 0;
       stand = null;
       counted = true;
       foe = null;
@@ -350,6 +355,88 @@ public final class GateTrial {
       ticks = hits = taken = act = form = struck = ended = 0;
       heaviest = 0.0F;
       LOG.info(P + "{}: fight begins with {} creatures", what, SealedGates.mobsOf(player).size());
+      wears(player);
+   }
+
+   /** A hunter who has just reached the gate's rank, in plain gear of it, no skills, no job, nothing in the bag. */
+   public static void plain(ServerPlayer player, GatePlan plan) {
+      PlayerData data = Sys.data(player);
+      for (String key : List.copyOf(data.extra.getAllKeys())) {
+         if (!key.startsWith("sgate.")) {
+            data.extra.remove(key);
+         }
+      }
+      java.util.Arrays.fill(data.stats, 0);
+      int level = plan.rank.level, points = Sys.pointsAt(level), mastery = Math.min(Mastery.MAX_LEVEL, level / 10);
+      data.stats[Stat.STRENGTH.ordinal()] = BalanceSim.ranksFor(points / 2);
+      data.stats[Stat.VITALITY.ordinal()] = BalanceSim.ranksFor(points / 4);
+      data.stats[Stat.INTELLIGENCE.ordinal()] = BalanceSim.ranksFor(points / 4);
+      data.num(Mastery.Weapon.SWORD.dataKey(), 100 * mastery * mastery);
+      player.getInventory().clearContent();
+      player.removeAllEffects();
+      if (net.neoforged.fml.ModList.get().isLoaded("curios")) {
+         player.getServer().getCommands().performPrefixedCommand(player.getServer().createCommandSourceStack(), "curios clear " + player.getScoreboardName());
+      }
+      net.minecraft.world.item.ItemStack[] set = GearBalance.ordinary(player.serverLevel(), plan.rank);
+      net.minecraft.world.entity.EquipmentSlot[] slots = {net.minecraft.world.entity.EquipmentSlot.MAINHAND, net.minecraft.world.entity.EquipmentSlot.HEAD,
+         net.minecraft.world.entity.EquipmentSlot.CHEST, net.minecraft.world.entity.EquipmentSlot.LEGS, net.minecraft.world.entity.EquipmentSlot.FEET};
+      player.getInventory().selected = 0;
+      for (int i = 0; i < slots.length; i++) {
+         player.setItemSlot(slots[i], set[i]);
+      }
+      Sys.setLevel(player, level);
+      Sys.applyAttributes(player);
+      GearGrades.refresh(player);
+      player.setHealth(player.getMaxHealth());
+      fight(player);
+      plain = true;
+   }
+
+   private static void wears(ServerPlayer player) {
+      PlayerData data = Sys.data(player);
+      List<String> worn = new java.util.ArrayList<>();
+      player.getAllSlots().forEach(stack -> worn.add(stack.isEmpty() ? "-" : BuiltInRegistries.ITEM.getKey(stack.getItem()) + " \"" + stack.getHoverName().getString() + "\""));
+      LOG.info(P + "{}: HUNTER level {} stats {} health {} armour {} swing {} speed {} wears {}", what, data.level, java.util.Arrays.toString(data.stats), player.getMaxHealth(),
+         player.getArmorValue(), player.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE),
+         player.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_SPEED), worn);
+   }
+
+   /** One tick of an ordinary hunter: he runs there (5.6 blocks a second), then swings when his arm is ready, and the swing takes everything before him. */
+   private static void swings(ServerPlayer player, GateStage stage) {
+      if (ticks < next) {
+         return;
+      }
+      if (ticks == 60 || ticks == 100) {
+         wears(player);
+      }
+      double reach = 2.4 + foe.getBbWidth() * 0.5, far = player.position().distanceTo(foe.position()) - reach - 1.0;
+      if (!running && far > 0.5) {
+         running = true;
+         next = ticks + (int)Math.ceil(far / 0.28);
+         return;
+      }
+      running = false;
+      Vec3 to = foe.position().subtract(player.position());
+      double l = Math.max(0.1, to.horizontalDistance());
+      double x = foe.getX() - to.x / l * reach, z = foe.getZ() - to.z / l * reach;
+      player.teleportTo(player.serverLevel(), x, foe.getY() + 0.1, z, (float)Math.toDegrees(Math.atan2(foe.getZ() - z, foe.getX() - x)) - 90.0F, -12.0F);
+      // Sharpness III, as an ordinary sword has it
+      float swing = (float)player.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE) + 2.0F;
+      counted = false;
+      for (Mob one : List.copyOf(SealedGates.mobsOf(player))) {
+         Vec3 at = one.position().subtract(player.position());
+         double d = at.horizontalDistance();
+         if (one != foe && (!one.isAlive() || Math.abs(at.y) > 3.0 || d - one.getBbWidth() * 0.5 > 3.0 || d > 0.5 && (at.x * to.x + at.z * to.z) / (d * l) < 0.5)) {
+            continue;
+         }
+         boolean hit = one.hurt(player.serverLevel().damageSources().playerAttack(player), swing);
+         hits += hit ? 1 : 0;
+         counted |= hit && one == foe;
+      }
+      if (counted) {
+         stand = player.position();
+      }
+      next = ticks + Math.max(1, (int)Math.round(20.0 / Math.max(0.2, player.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_SPEED))));
    }
 
    /** The Lord is down and the place is ending. */
@@ -435,12 +522,16 @@ public final class GateTrial {
          return false;
       }
       health = foe.getHealth();
-      if (ticks < 60 || ticks % each != 0 || foe.deathTime > 0) {
+      if (ticks < 60 || !plain && ticks % each != 0 || foe.deathTime > 0) {
          return false;
       }
       if (!counted && stand != null && foe.getY() > stand.y + 12.0) {
          // gone up where nobody can follow: he comes back only to a hunter who stands on ground
          player.teleportTo(player.serverLevel(), stand.x, stand.y, stand.z, player.getYRot(), -30.0F);
+         return false;
+      }
+      if (plain) {
+         swings(player, stage);
          return false;
       }
       double a = ticks * 0.02, r = 2.4 + foe.getBbWidth() * 0.5;
