@@ -41,7 +41,7 @@ In a purge a hedge stands in the hall's north door; it burns when both groups ar
 | **Rambler** | a knot of cane on five stems | whip along a lane, pounce |
 | **The Marshal of the Feast** (elite) | 3.3 blocks tall; his chair has grown to his back and takes six tenths of what comes from behind. His weapon is the spit with the roast still on it | thrust along a lane, round, and he sits down on you |
 
-Purge: court 3 Ramblers, 2 Prickets, 2 Trenchermen; hall 4 Trenchermen at table, the Marshal, 2 Prickets, a Rambler; kitchen 1 Trencherman, 2 Prickets, a Rambler (not needed to open the way). Hunt: 3 and 6, kitchen empty. Hold: six waves, knights out of the hall, the rest from both sides of the court. Red: in the kitchen stands `cataclysm:coralssus`, or a second Marshal without that mod.
+Purge: court 3 Ramblers, 2 Prickets, 2 Trenchermen; hall 4 Trenchermen at table, the Marshal, 2 Prickets, a Rambler; kitchen 1 Trencherman, 2 Prickets, a Rambler (not needed to open the way). Hunt: 3 and 6, kitchen empty. Hold: five waves and then the Lord; knights out of the hall, the rest from both sides of the court. Red: in the kitchen stands `cataclysm:coralssus`, or a second Marshal without that mod.
 
 ## The Lord
 **The Colossus** fights with its own attacks. The gate fights beside it, and beside the Seneschal too:
