@@ -260,6 +260,13 @@ public final class AshLordVael extends AshPlan {
          return this.room(x, z) < 1;
       }
 
+      /** Tests: takes every rock off its map, as if its ground had not been there when it looked. */
+      void forget() {
+         java.util.Arrays.fill(this.clear, 99);
+         this.ways(this.half * 2 + 1);
+         this.looked = this.tickCount;
+      }
+
       /** Tests: how many columns within so many blocks are rock and not so on its map, or the other way round. */
       int mistaken(int reach) {
          int wrong = 0;

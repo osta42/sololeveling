@@ -187,9 +187,9 @@ final class AshLordVaelTest {
       // a rock that was not there when it went to sleep: it sees it, and swims round it from then on
       List<BlockPos> built = new java.util.ArrayList<>();
       int floor = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 0, 0) - 1;
-      for (int x = -2; x <= 2; x++) {
-         for (int z = 6; z <= 10; z++) {
-            built.add(new BlockPos(x, floor, z));
+      for (int bx = -2; bx <= 2; bx++) {
+         for (int bz = 6; bz <= 10; bz++) {
+            built.add(new BlockPos(bx, floor, bz));
          }
       }
       lord.act(GateLord.REST);
@@ -207,6 +207,9 @@ final class AshLordVaelTest {
       built.forEach(pos -> level.setBlock(pos, Blocks.GRAVEL.defaultBlockState(), 2));
       step(lord, 120);
       check("a rock built over it: out within two seconds, and never in it again (" + within + ", " + late + " late)", within <= 40 && late == 0);
+
+      fights(level, lord, one, two, false);
+      fights(level, lord, one, two, true);
 
       // what a blow is worth
       lord.act(GateLord.REST);
@@ -281,6 +284,61 @@ final class AshLordVaelTest {
       chests.forEach(Entity::discard);
       Sys.data(one).extra.remove("ash.won.Vael");
       Sys.data(two).extra.remove("ash.won.Vael");
+   }
+
+   /**
+    * Whole minutes with him and a third hunter who stands anywhere, with his map right or with the rock missing from it. Five of
+    * each; more with {@code -Dsololeveling.vaelfights=60}, which is how the fault of 27 December 2026 was provoked.
+    */
+   private static void fights(ServerLevel level, AshLordVael.Lord lord, FakePlayer one, FakePlayer two, boolean forgets) {
+      int fights = Integer.getInteger("sololeveling.vaelfights", 5), swam = 0, stayed = 0, both = 0, longest = 0, most = 0;
+      FakePlayer three = hunter(level, "VaelThree", 0.5, 5.5);
+      level.players().add(three);
+      try {
+         for (int f = 0; f < fights; f++) {
+            double x3 = level.random.nextInt(14) - 4.5, z3 = level.random.nextInt(15) - 4.5;
+            lord.act(GateLord.REST);
+            lord.setPos(0.5, lord.getY(), 0.5);
+            if (forgets) {
+               lord.forget();
+            }
+            int in = 0, spell = 0;
+            for (int i = 0; i < 1200; i++) {
+               stand(level, one, -6.5, 0.5);
+               stand(level, two, -6.5, 1.5);
+               stand(level, three, x3, z3);
+               step(lord, 1);
+               boolean now = lord.act() == GateLord.REST && lord.rock(lord.getX(), lord.getZ());
+               in += now ? 1 : 0;
+               spell = now ? spell + 1 : 0;
+               longest = Math.max(longest, spell);
+            }
+            if (forgets) {
+               lord.forget();
+            }
+            boolean after = false;
+            for (double at : new double[] {10.5, -6.5}) {
+               lord.act(AshLordVael.Lord.BREACH);
+               for (int i = 0; i < 200 && (i == 0 || lord.act() == AshLordVael.Lord.BREACH || lord.act() == AshLordVael.Lord.STRANDED); i++) {
+                  stand(level, one, at, 0.5);
+                  stand(level, two, at, 1.5);
+                  stand(level, three, x3, z3);
+                  step(lord, 1);
+               }
+               after |= lord.rock(lord.getX(), lord.getZ());
+            }
+            swam += in > 0 ? 1 : 0;
+            stayed += after ? 1 : 0;
+            both += in > 0 && after ? 1 : 0;
+            most = Math.max(most, in);
+            level.getEntitiesOfClass(FloorProp.class, lord.getBoundingBox().inflate(60)).forEach(Entity::discard);
+         }
+      } finally {
+         level.players().remove(three);
+      }
+      LOG.info("[sololeveling selftest] Vael, {} fights, {}: in the rock in {} (most {} ticks of 1200, longest {} on end), in it after a breach in {}, both in {}", fights,
+         forgets ? "the rock missing from his map" : "his map right", swam, most, longest, stayed, both);
+      check((forgets ? "the rock missing from his map" : "his map right") + ": never longer than a second in it, and out of it after a breach (" + longest + ", " + stayed + ")", longest <= 20 && stayed == 0);
    }
 
    /** Lets the cloth fall over the first; the second stands this far from him. */
