@@ -490,6 +490,9 @@ In the code: `ValeRules` (every number and creature), `ValeHostiles` (everyday l
 
 **Not checked:** a person playing the fight or hearing the music (only that each part is played and falls silent is checked), the lines above the hotbar in a picture, the whole pack at once, Lootr, shader packs, frame rate. The solo win in the check is a simulated hunter who needs the walking times above and strikes for 300 every 0.6 s: 186 s, two rounds. The weakest to look at: from the road, 100 blocks off, trees leave only the arch to be seen; at night the rows are dark.
 
+### 9.6 The places are quiet ground for the everyday monsters (27 December)
+`ValeHostiles.toPlace` reads the places' own list, so every later place is covered without another line. None comes out within 14 blocks of an edge (`QUIET_PLACE`) or near a boss fight that is on; one that strays in lets go and turns back, ten blocks in it is gone (`QUIET_DEEP`); a hunter inside a place meets none. Before, they stood among the Choirmaster and began his fight: his check failed in 4 of 6 runs. After: 5 of 5 passed. `ValeCheck` asks for them in every built place. Branch `claude/valley-places-quiet` holds the mend alone, `claude/valley-next` the Choir Steps with it.
+
 ## 10. What the plan leaves out
 No new carved Lords, no new blocks, no new gear, no change to the camps, the Citadel, the land's shape, the mountains or the ending, no quest pages (story session).
 
