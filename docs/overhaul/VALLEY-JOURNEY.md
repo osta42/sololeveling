@@ -367,6 +367,48 @@ What is left, in this order, each step pushed by itself:
 
 **Left for later:** street lamps, little ruins and rocks, the stone train, the other places.
 
+### 9.4 The Old Kings' Barrow, as it is built (branch `claude/valley-barrow`, 27 December)
+**What stands** (`ValeSiteKingsBarrow` holds its rule, `BarrowBuild` every block). A long green mound, 11 high at the door and lower towards its tail, 45 long, kerbstones round its foot, seven standing stones along the ridge, an old thorn on the tail. The door looks north to the bend of the Bearers' Road: a shallow forecourt of tall stones with dry walling between them, a lintel, the door's one great leaf drawn aside. Behind it three flights go down in one straight line, so that from the first chamber one sees the fire of the third.
+- **First chamber:** standing stones, stamped earth, a roof of slabs each laid a little further in. Oswin, and Brannoc in his boat.
+- **Second:** pale plaster under a timber vault. Edrith (bright cloth, flowers, a music box), Corvan (every blanket in the house, a stove).
+- **Third:** eight sides, a dark dome on pale ribs. Merrit, Isoldra, Theodric, and beside him the eighth: a smooth stone with nothing on it, a made bed, a folded cloth.
+- **The seven things** stand round the third chamber, clockwise from the door: pall (north-east), stone (east), crossing (south-east), fire (south), tears (south-west), grave (west), name (north-west, beside the way out). Order as in `e06`.
+- **Names:** seven waxed signs, word for word from `docs/story/NAMES.md`. Nothing else is written there.
+
+**For `e06`:** an empty lectern before the stone full of letters, 7 west, 9 down, 10 south of the middle (world 45, 90, -490), the reader stands south of it. For `places.json`: `"spot": "kings-barrow -7 90 10 south"`. No chest and no fight is needed for it.
+
+**The third chamber reached, for `vale_kings_barrow`:** `Explored.reached(player, "kings-barrow")`, in both mods; the listener hears `reached/kings-barrow`. Saved with each hunter under `hc_vale_known`, kind `reached`. It is given within a second to everybody who stands in the chamber itself, not on its stair, not on the mound above. As a milestone, in the style of the others: `new Milestone("vale_kings_barrow", p -> Explored.reached(p, "kings-barrow"))`. Seeing the place is still `seen/kings-barrow`. No milestone is called from here.
+
+**The four guards** (id 10): a Royal Draugr, an Elite Draugr, two Draugr. They lie under four carved slabs of the third chamber. **Taken means: that chamber's one chest was opened with a right click, or broken.** Looking into it is opening it. They rise for a hunter who has not beaten them yet; for one who has, never again. While they are up, opening it brings no more. A creative or peaceful game does not wake them. Nothing else wakes them.
+
+**Chest:** one, `vault`, on the middle line before the fire (section 8 gives the barrow one vault and nothing else).
+
+**Trail and board.** The board (post by the road at 11, -588) was planned and names the barrow now. **A trail was not planned;** one of 20 blocks leads from the road's bend to the forecourt (`ValleyPaths.LEADS`).
+
+**Choices made here, to change as you like**
+- Seven stones on the ridge, one for each king; the thorn; the personal things on the beds.
+- The stone with the letters shows carving, no word. The guards' slabs are carved and lie flat, nothing warns of them in words.
+- Water: twelve blocks under the boat in the third chamber, closed on all sides. `block-check.sh` therefore names twelve columns "with water". Outside there is none.
+- Some of the light below is the game's own unseen light block, so that no monster is born in a dark corner.
+
+**Changed in what others use too**
+- `Explored` (both mods): `reached`, the listener's `reached/<place>`; in the Hollow Crown `reachedBy`.
+- `ValleyPaths`: the trail. `Proof`: the barrow as a site for comparing seeds. `check-all.sh`: `barrow` (`BarrowWalk`). `build.gradle`: `runAshServer -Pbarrow` (`BarrowCheck`), again with `-Pkeep` after a restart.
+
+**Checked, all on commit 417e34ae** (later commits change documents only)
+
+| Check | Result |
+|---|---|
+| `check-all.sh places land roads barrow` | 11,321 blocks, nothing afloat or out of reach; roads and land well; 22 of 22 on foot, and out again from all 4,251 places to stand |
+| `block-check.sh compare` against 58616d27 | locked columns 0 different, castle columns 0 different; 1,692 valley columns changed |
+| `runProofServer`, seeds 1 and 2, site `kings-barrow` | the same checksum, af1a2b9888ea4789 |
+| `runAshServer -Pbarrow`, then `-Pkeep` | all passed, both: walking, looking and clicking wake nobody, the chest wakes four, the third chamber is kept for each hunter over a restart, the door alone does not count |
+| `runSelftestServer -Pgates=none`, new world | 1,070 passed, 0 failed |
+| `runSelftestClient` | 424 passed, 0 failed |
+| Pictures in the game, day and night | 38, looked at; vanilla look, no shaders |
+
+**Not checked:** the pack's own Draugr (vanilla monsters stood in), Lootr, shader packs, frame rate, a person playing it. The weakest to look at: the pall, black cloth in a dark corner; and from the road's west side trees and bushes hide much of the mound.
+
 ## 10. What the plan leaves out
 No new carved Lords, no new blocks, no new gear, no change to the camps, the Citadel, the land's shape, the mountains or the ending, no quest pages (story session).
 
