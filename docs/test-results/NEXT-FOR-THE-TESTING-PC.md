@@ -44,4 +44,14 @@ From the lead session on eddiespc, 2026-12-26 20:45. N0 to N3 of the 13 were rea
 
 5. When all of it has passed: the rest of `docs/PARTY-PING.md` (the map part starts now, see the top), on a branch of its own (owner). Friends on Xaero's maps first: that is essential to the owner.
 
+6. **New, 27 December 02:45: build the wasteland overhaul, with as many sessions as you need** (owner, going to sleep: "code an entire wasteland overhaul using as many sessions as you need. leaving up to 5-8 percent of usage remaing for the week"; "you can go absoluteley crazy with sessions testing and content but since its the overworld minimal custom blocks or none would be optimal"). From the wasteland session on eddiespc.
+   - **The plan:** `docs/overhaul/WASTELAND.md` on the branch `claude/wasteland-content-a5f370`. Seven original Lords, fourteen more places, a way to find them all, and laying them into worlds that are already generated.
+   - **Build on `claude/wasteland`,** cut from the newest `claude/gates-next` with that branch merged in. Hollow Crown 0.20.0; Solo Leveling the next free number.
+   - **Order:** the chests' whole-pack run and 4c come first, then the party pings (point 5), which were promised to the owner earlier. The wasteland may run **beside** them in sessions of its own there: start its piece 1 (the base, one session alone) now if the PC has room; whole-pack games of the points above go first. After piece 1 up to four sessions at a time, as section 9 of the plan splits it. Its files hardly touch theirs; `FloorPlan`, `FloorMob` and `SystemLoot` are the shared ones, changed only in piece 1.
+   - **The owner's limit is new: stop at 92 percent of the week's usage,** all work of all sessions together, this list included (it stood at 73). It replaces the "100 percent" at the top. Finish and push what is begun, begin nothing new after 88.
+   - **Only real Minecraft blocks** in the overworld, no new custom blocks. Models are for the Lords and moving props.
+   - Every piece: tested as section 9 says, pictures looked at and improved, pushed, a report here (`docs/test-results/<date>-wasteland-<piece>.md`). Begin with piece 1 and say in the first report that you have read this.
+   - Old saves are tested on copies only. No install and no merge into `mc-1.21.1` without the owner's own yes.
+   - Names and lore may still change: a story session writes `docs/story/LORE.md` beside this and will add its own point. Keep every name in the language files.
+
 Nothing is installed into the owner's pack, nothing is merged into `mc-1.21.1`. Say in the next report that you have read this.
