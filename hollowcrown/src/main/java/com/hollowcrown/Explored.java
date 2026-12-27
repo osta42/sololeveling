@@ -32,8 +32,14 @@ public final class Explored {
 
    // ---- of the places ----
 
-   /** The middle of a place, on the land there; null if no such place is built. */
+   /** Not a place but a spot of the road round the ash: the empty lectern by the bench at the Mourners' Way. */
+   public static final String RING = "mourners-ring";
+
+   /** The middle of a place, on the land there; null if no such place is built. For {@link #RING} the lectern itself. */
    public static BlockPos where(String place) {
+      if (place.equals(RING)) {
+         return WasteRoadside.marshal();
+      }
       Waste.Site s = Places.site(place);
       return s == null ? null : new BlockPos(s.x(), Terrain.height(s.x(), s.z()) + 1, s.z());
    }
@@ -46,6 +52,9 @@ public final class Explored {
 
    /** Whether this hunter stands within a place's reach. */
    public static boolean at(ServerPlayer player, String place) {
+      if (place.equals(RING)) {
+         return WasteHostiles.ours(player.serverLevel()) && where(RING).closerToCenterThan(player.position(), 8);
+      }
       Waste.Site s = Places.site(place);
       return s != null && WasteHostiles.ours(player.serverLevel()) && within(player, s, 0);
    }
@@ -99,10 +108,10 @@ public final class Explored {
       return List.copyOf(all);
    }
 
-   private static void add(ServerPlayer player, Places.Area area, String kind, String name) {
+   private static boolean add(ServerPlayer player, Places.Area area, String kind, String name) {
       CompoundTag saved = CitadelHostiles.saved(player), known = saved.getCompound(area.known), names = known.getCompound(kind);
       if (names.contains(name)) {
-         return;
+         return false;
       }
       names.putBoolean(name, true);
       known.put(kind, names);
@@ -114,10 +123,14 @@ public final class Explored {
             HollowCrown.LOG.error("a listener failed at {}/{}", kind, name, e);
          }
       }
+      return true;
    }
 
+   /** This hunter stands by a burning watch lamp. The first time, its chart marks every place in its quarter for them. */
    static void lampOf(ServerPlayer player, WasteSite site) {
-      add(player, site.area, LAMP, site.name);
+      if (add(player, site.area, LAMP, site.name)) {
+         Pointing.quarter(player, site);
+      }
    }
 
    static void beatenBy(ServerPlayer player, WasteSite site, String lord) {
@@ -128,11 +141,11 @@ public final class Explored {
       return Math.hypot(p.getX() - s.x(), p.getZ() - s.z()) <= s.reach() + more && Math.abs(p.getY() - Terrain.height(s.x(), s.z())) < 90;
    }
 
-   /** A place is seen by whoever comes within a few blocks of its reach. */
+   /** A place is seen by whoever comes near enough: 60 blocks beyond its reach on the open ash, 24 in the valley's woods. */
    static void look(ServerPlayer player) {
       for (Places.Area area : Places.Area.values()) {
          for (Waste.Site s : Places.sites(area)) {
-            if (within(player, s, 6)) {
+            if (within(player, s, area.sight)) {
                add(player, area, SEEN, s.name());
             }
          }

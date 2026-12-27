@@ -55,11 +55,20 @@ final class WasteRoadside {
 
    private static final class All {
       static final Map<Long, List<Spot>> BY_CHUNK = new HashMap<>();
+      static BlockPos marshal;
 
       static {
-         for (Camps.Sign s : Camps.SIGNS) {
+         List<Camps.Sign> both = new ArrayList<>(Camps.SIGNS);
+         both.addAll(RingSide.ALL);
+         for (Camps.Sign s : both) {
+            if (s.route() >= 0 && s.kind() != 'S' && RingLine.way(s.x(), s.z()) < 6.5) {
+               continue; // the Mourners' Ring comes through here
+            }
             Piece piece = new Piece(s);
             piece.build();
+            if (s.kind() == 'B' && s.form() == 2) {
+               marshal = new BlockPos(piece.wx(3, 0), piece.y + 1, piece.wz(3, 0));
+            }
             for (Spot b : piece.blocks.values()) {
                put(b);
             }
@@ -78,6 +87,11 @@ final class WasteRoadside {
       private static void put(Spot s) {
          BY_CHUNK.computeIfAbsent(key(s.x >> 4, s.z >> 4), k -> new ArrayList<>()).add(s);
       }
+   }
+
+   /** The empty lectern beside the bench where the Ring crosses the Mourners' Way: room for a piece of the story. */
+   static BlockPos marshal() {
+      return All.marshal;
    }
 
    private static long key(int cx, int cz) {
@@ -165,7 +179,7 @@ final class WasteRoadside {
          Direction to = null;
          double nearest = Double.MAX_VALUE;
          for (Direction d : Direction.Plane.HORIZONTAL) {
-            double way = Terrain.trail(this.x + 3 * d.getStepX(), this.z + 3 * d.getStepZ());
+            double way = this.way(this.x + 3 * d.getStepX(), this.z + 3 * d.getStepZ());
             if (way < nearest) {
                nearest = way;
                to = d;
@@ -192,7 +206,7 @@ final class WasteRoadside {
                   for (int b = -1; b <= 2; b++) {
                      low = Math.min(low, this.ground(a, b));
                      high = Math.max(high, this.ground(a, b));
-                     way = Math.min(way, Terrain.trail(this.wx(a, b), this.wz(a, b)));
+                     way = Math.min(way, this.way(this.wx(a, b), this.wz(a, b)));
                   }
                }
                double cost = 10 * (high - low) + Math.hypot(ox, oz) + 30 * Math.max(0, 4.2 - way);
@@ -204,6 +218,11 @@ final class WasteRoadside {
          }
          this.x = this.best[0];
          this.z = this.best[1];
+      }
+
+      /** Blocks to the middle of the road it stands by: one of the four, or the Ring. */
+      private double way(int x, int z) {
+         return this.sign.route() < 0 ? RingLine.way(x, z) : Terrain.trail(x, z);
       }
 
       private int[] best;
@@ -256,7 +275,67 @@ final class WasteRoadside {
             case 'F' -> this.bowl();
             case 'P' -> this.plinth(form);
             case 'W' -> this.wagon(form == 1);
+            case 'B' -> this.bench(form);
+            case 'H' -> this.shrine(form);
             default -> throw new IllegalStateException("no such roadside piece: " + this.sign);
+         }
+      }
+
+      /** Where mourners sat down: a bench to the road. 1 has lost a seat; 2 is the marshal's, with a lamp and a lectern left empty. */
+      private void bench(int form) {
+         Direction back = this.road.getOpposite();
+         for (int a = -2; a <= 2; a++) {
+            this.foot(a, 0, 0, a == -2 || a == 2 ? Blocks.DEEPSLATE_BRICKS : Blocks.COBBLED_DEEPSLATE);
+            if (a == -2 || a == 2) {
+               this.set(a, 1, 0, Blocks.POLISHED_BLACKSTONE);
+            } else if (form == 1 && a == 1) {
+               this.set(a, 1, 0, slab(Blocks.DARK_OAK_SLAB, false));
+            } else {
+               this.set(a, 1, 0, stair(Blocks.DARK_OAK_STAIRS, back, false));
+            }
+         }
+         this.set(-2, 2, 0, Blocks.CANDLE.defaultBlockState().setValue(net.minecraft.world.level.block.CandleBlock.CANDLES, form == 1 ? 1 : 3));
+         if (form != 2) {
+            this.drop(form == 1 ? 1 : 0, -1, slab(Blocks.COBBLED_DEEPSLATE_SLAB, false));
+            return;
+         }
+         this.set(2, 2, 0, Blocks.SOUL_LANTERN);
+         this.foot(3, 0, 0, Blocks.DEEPSLATE_BRICKS);
+         this.set(3, 1, 0, Blocks.LECTERN.defaultBlockState().setValue(net.minecraft.world.level.block.LecternBlock.FACING, this.road));
+         this.foot(3, 0, 1, Blocks.COBBLED_DEEPSLATE); // room to stand and read
+      }
+
+      /** A niche with candles and a flower that has dried. 0 still stands and burns, 1 has come down on one side. */
+      private void shrine(int form) {
+         Direction back = this.road.getOpposite();
+         for (int a = -1; a <= 1; a++) {
+            this.foot(a, 0, -1, Blocks.DEEPSLATE_BRICKS);
+            this.foot(a, 0, 0, Blocks.DEEPSLATE_BRICKS);
+            for (int up = 1; up <= (form == 0 || a < 1 ? 3 : 1); up++) {
+               this.set(a, up, -1, a == 0 && up == 2 ? Blocks.CHISELED_DEEPSLATE : (a + up) % 3 == 0 ? Blocks.CRACKED_DEEPSLATE_BRICKS : Blocks.DEEPSLATE_BRICKS);
+            }
+         }
+         this.set(0, 1, 0, Blocks.POLISHED_BLACKSTONE);
+         this.set(0, 2, 0, Blocks.WHITE_CANDLE.defaultBlockState().setValue(net.minecraft.world.level.block.CandleBlock.CANDLES, form == 0 ? 4 : 2).setValue(net.minecraft.world.level.block.CandleBlock.LIT, form == 0));
+         for (int a = -1; a <= 1; a += 2) {
+            for (int up = 1; up <= 3 && (form == 0 || a < 0); up++) {
+               this.set(a, up, 0, up == 1 ? Blocks.POLISHED_BLACKSTONE : Blocks.POLISHED_BLACKSTONE_WALL);
+            }
+         }
+         this.foot(0, 0, 1, Blocks.COBBLED_DEEPSLATE);
+         this.set(0, 1, 1, stair(Blocks.DEEPSLATE_BRICK_STAIRS, back, false));
+         if (form == 0) {
+            for (int a = -1; a <= 1; a++) {
+               this.set(a, 4, 0, stair(Blocks.DEEPSLATE_TILE_STAIRS, back, false));
+               this.set(a, 4, -1, stair(Blocks.DEEPSLATE_TILE_STAIRS, this.road, false));
+            }
+         } else {
+            this.set(-1, 4, -1, slab(Blocks.DEEPSLATE_TILE_SLAB, false));
+            this.set(-1, 4, 0, slab(Blocks.DEEPSLATE_TILE_SLAB, false));
+            this.set(1, 1, 0, slab(Blocks.POLISHED_BLACKSTONE_SLAB, false));
+            this.drop(2, 0, stair(Blocks.DEEPSLATE_TILE_STAIRS, this.along, false));
+            this.drop(2, -1, Blocks.CRACKED_DEEPSLATE_BRICKS.defaultBlockState());
+            this.drop(1, 1, slab(Blocks.DEEPSLATE_TILE_SLAB, false));
          }
       }
 
@@ -460,7 +539,7 @@ final class WasteRoadside {
             double best = -1e9;
             for (Direction d : Direction.Plane.HORIZONTAL) {
                // read from a side the road runs by, so the arrow points left or right along the board
-               double across = Math.abs(dx * d.getStepZ() - dz * d.getStepX()) / far, near = Terrain.trail(this.x + 3 * d.getStepX(), this.z + 3 * d.getStepZ());
+               double across = Math.abs(dx * d.getStepZ() - dz * d.getStepX()) / far, near = this.way(this.x + 3 * d.getStepX(), this.z + 3 * d.getStepZ());
                if (!used.contains(d) && across - 0.12 * near > best) {
                   best = across - 0.12 * near;
                   face = d;
@@ -472,12 +551,21 @@ final class WasteRoadside {
             String arrow = Math.abs(r) >= Math.abs(ahead) ? r > 0 ? "-->" : "<--" : ahead > 0 ? "^" : "v";
             CompoundTag tag = new CompoundTag();
             tag.putString("id", "minecraft:sign");
-            tag.put("front_text", text(NAMES.get(place), arrow, Math.round(far / 10) * 10 + " paces"));
+            tag.put("front_text", NAMES.containsKey(place) ? text(NAMES.get(place), arrow, Math.round(far / 10) * 10 + " paces") : ringText(place, arrow, Math.round(far / 10) * 10));
             tag.put("back_text", text("", "", ""));
             tag.putBoolean("is_waxed", true);
             int a = face == this.along ? 1 : face == this.along.getOpposite() ? -1 : 0, b = face == this.road ? 1 : face == this.road.getOpposite() ? -1 : 0;
             this.set(a, 2, b, Blocks.SPRUCE_WALL_SIGN.defaultBlockState().setValue(WallSignBlock.FACING, face), tag);
          }
+      }
+
+      /** The new places' names come from the language files. */
+      private static CompoundTag ringText(String place, String arrow, long paces) {
+         CompoundTag tag = text("", arrow, "");
+         ListTag list = tag.getList("messages", 8);
+         list.set(1, StringTag.valueOf("{\"translate\":\"sign.hollow_crown." + place + "\"}"));
+         list.set(3, StringTag.valueOf("{\"translate\":\"sign.hollow_crown.paces\",\"with\":[\"" + paces + "\"]}"));
+         return tag;
       }
 
       private static CompoundTag text(String... lines) {

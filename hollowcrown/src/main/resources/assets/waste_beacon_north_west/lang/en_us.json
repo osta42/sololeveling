@@ -1,5 +1,6 @@
 {
   "place.hollow_crown.beacon-north-west": "The North-West Beacon",
   "waste_beacon_north_west.lamp": "The watch lamp burns again.",
+  "waste_beacon_north_west.chart": "Too dark to read. The watch lamp is out.",
   "waste_beacon_north_west.basket": "The great basket was laid for one message. It has never been sent."
 }
