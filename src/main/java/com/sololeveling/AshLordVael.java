@@ -89,6 +89,8 @@ public final class AshLordVael extends AshPlan {
       public static final float PASS = 40, PASS_GOES = 22, PASSES = 3, SKIM_ENDS = 166;
       private static final float OUT = 18.0F;
       private static final double CIRCLE = 9.5, RING = 4.6, VEIL = 3.2;
+      /** This far from a rock its wings are free. */
+      private static final double CLEAR = 2.6, OUT_OF_ROCK = 0.5;
       private static final int WARN = 0xFF8A3C, DUST = 0xB9B7AF;
 
       /** A slow cloud of ash on its way. */
@@ -104,6 +106,9 @@ public final class AshLordVael extends AshPlan {
       private FloorProp cloth, ring;
       private int clothFor, loose, blows, needs;
       private float[] clear;
+      /** For every column the nearest one in open ash, -1 if there is none. */
+      private int[] open;
+      private int looked;
       private int cx, cz, half;
       private double side = 1.0, high;
       private int last, since, casts, pulls, drops;
@@ -214,6 +219,57 @@ public final class AshLordVael extends AshPlan {
                this.clear[k] = best;
             }
          }
+         this.ways(n);
+         this.looked = this.tickCount;
+      }
+
+      /** From open ash inwards: so that it knows its way out of the middle of the widest rock. */
+      private void ways(int n) {
+         this.open = new int[n * n];
+         java.util.Arrays.fill(this.open, -1);
+         int[] queue = new int[n * n];
+         int from = 0, to = 0;
+         for (int k = 0; k < n * n; k++) {
+            if (this.clear[k] >= CLEAR && Math.hypot(k / n - this.half, k % n - this.half) <= this.shoal() + 4) {
+               this.open[k] = k;
+               queue[to++] = k;
+            }
+         }
+         while (from < to) {
+            int k = queue[from++], x = k / n, z = k % n;
+            for (int[] d : new int[][] {{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
+               int ax = x + d[0], az = z + d[1];
+               if (ax >= 0 && az >= 0 && ax < n && az < n && this.open[ax * n + az] < 0) {
+                  this.open[ax * n + az] = this.open[k];
+                  queue[to++] = ax * n + az;
+               }
+            }
+         }
+      }
+
+      /** The map is made while it sleeps, and then not all of its ground need be loaded; and hunters build and dig. So it looks again. */
+      private void look() {
+         int since = this.tickCount - this.looked;
+         if (since < 0 || since >= 100 || since >= 10 && !this.glides() && this.room(this.getX(), this.getZ()) >= 1 && this.rock(this.getX(), this.getZ())) {
+            this.survey();
+         }
+      }
+
+      /** In a rock, as far as it knows. */
+      private boolean inside(double x, double z) {
+         return this.room(x, z) < 1;
+      }
+
+      /** Tests: how many columns within so many blocks are rock and not so on its map, or the other way round. */
+      int mistaken(int reach) {
+         int wrong = 0;
+         for (int x = -reach; x <= reach; x++) {
+            for (int z = -reach; z <= reach; z++) {
+               double at = this.home.getX() + x + 0.5, to = this.home.getZ() + z + 0.5;
+               wrong += this.rock(at, to) != this.inside(at, to) ? 1 : 0;
+            }
+         }
+         return wrong;
       }
 
       private double room(double x, double z) {
@@ -223,6 +279,13 @@ public final class AshLordVael extends AshPlan {
 
       /** Away from the nearest rock. */
       private Vec3 away(double x, double z) {
+         if (this.room(x, z) < 1.5 && this.open != null) {
+            int n = this.half * 2 + 1, to = this.open[(Mth.floor(x) - this.cx + this.half) * n + Mth.floor(z) - this.cz + this.half];
+            double ox = to / n - this.half + this.cx + 0.5 - x, oz = to % n - this.half + this.cz + 0.5 - z, far = Math.hypot(ox, oz);
+            if (to >= 0 && far > 0.01) {
+               return new Vec3(ox / far, 0, oz / far);
+            }
+         }
          double gx = Math.min(12, this.room(x + 1.5, z)) - Math.min(12, this.room(x - 1.5, z)), gz = Math.min(12, this.room(x, z + 1.5)) - Math.min(12, this.room(x, z - 1.5)), l = Math.hypot(gx, gz);
          return l < 0.01 ? Vec3.ZERO : new Vec3(gx / l, 0, gz / l);
       }
@@ -263,6 +326,13 @@ public final class AshLordVael extends AshPlan {
       /** Swims towards a place, round the rocks, turning no faster than it can. */
       private void swim(double tx, double tz, double speed, float turn) {
          double x = this.getX(), z = this.getZ(), dx = tx - x, dz = tz - z, l = Math.max(0.01, Math.hypot(dx, dz));
+         if (!this.glides() && this.inside(x, z)) {
+            // however it came here: out of it first, by the shortest way
+            Vec3 out = this.away(x, z);
+            this.face(x + out.x * 8, z + out.z * 8, 24.0F);
+            this.move(x + out.x * Math.max(speed, OUT_OF_ROCK), z + out.z * Math.max(speed, OUT_OF_ROCK));
+            return;
+         }
          dx /= l;
          dz /= l;
          if (!this.glides()) {
@@ -288,7 +358,23 @@ public final class AshLordVael extends AshPlan {
             nx += out.x * speed * 0.9;
             nz += out.z * speed * 0.9;
          }
-         this.move(nx, nz);
+         this.glide(nx, nz);
+      }
+
+      /** As {@link #move}, but under the ash it slips along a rock and not into it. */
+      private void glide(double x, double z) {
+         double x0 = this.getX(), z0 = this.getZ();
+         if (!this.glides() && this.inside(x, z) && !this.inside(x0, z0)) {
+            if (!this.inside(x, z0)) {
+               z = z0;
+            } else if (!this.inside(x0, z)) {
+               x = x0;
+            } else {
+               x = x0;
+               z = z0;
+            }
+         }
+         this.move(x, z);
       }
 
       private void move(double x, double z) {
@@ -356,6 +442,7 @@ public final class AshLordVael extends AshPlan {
          if (this.clear == null) {
             return;
          }
+         this.look();
          int act = this.act();
          if (this.asleep()) {
             // a fin that cuts slowly round
@@ -655,7 +742,7 @@ public final class AshLordVael extends AshPlan {
             double tx = this.aim.x + dx / d * 10, tz = this.aim.z + dz / d * 10, l = Math.hypot(tx - this.getX(), tz - this.getZ()), v = Math.min(l, 0.75);
             this.high = up ? Math.min(6.0, 1.0 + this.age * 0.17) : 0;
             if (l > 0.05) {
-               this.move(this.getX() + (tx - this.getX()) / l * v, this.getZ() + (tz - this.getZ()) / l * v);
+               this.glide(this.getX() + (tx - this.getX()) / l * v, this.getZ() + (tz - this.getZ()) / l * v);
             }
             this.face(this.aim.x, this.aim.z, 14.0F);
             this.from = this.position();
@@ -720,7 +807,7 @@ public final class AshLordVael extends AshPlan {
 
       /** Never with its middle in a rock when it swims again. */
       private void leaveRock() {
-         for (int i = 0; i < 40 && this.room(this.getX(), this.getZ()) < 2.6; i++) {
+         for (int i = 0; i < 40 && this.room(this.getX(), this.getZ()) < CLEAR; i++) {
             Vec3 out = this.away(this.getX(), this.getZ());
             if (out == Vec3.ZERO) {
                out = new Vec3(this.home.getX() - this.getX(), 0, this.home.getZ() - this.getZ()).normalize();

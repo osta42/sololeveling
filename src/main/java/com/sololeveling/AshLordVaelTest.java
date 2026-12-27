@@ -141,14 +141,19 @@ final class AshLordVaelTest {
       check("the rock in the shoal counts, the one on the rim does not", lord.rock(10.5, 0.5) && !lord.rock(-6.5, 0.5) && !lord.rock(-24.5, 0.5));
 
       // never through a rock, whatever it does in a minute
+      int wrong = lord.mistaken(20);
+      check("its map of the rocks is right (" + wrong + " columns wrong)", wrong == 0);
       int inRock = 0;
+      String first = "";
       for (int i = 0; i < 1200; i++) {
          one.setHealth(one.getMaxHealth());
          two.setHealth(two.getMaxHealth());
          step(lord, 1);
-         inRock += lord.act() == GateLord.REST && lord.rock(lord.getX(), lord.getZ()) ? 1 : 0;
+         if (lord.act() == GateLord.REST && lord.rock(lord.getX(), lord.getZ()) && inRock++ == 0) {
+            first = ", first at tick " + i + " at " + lord.position() + " looking " + lord.getYRot() + ", phase " + lord.phase() + ", map wrong in " + lord.mistaken(20);
+         }
       }
-      check("it swims round the rock (" + inRock + " of 1200 ticks in it)", inRock == 0);
+      check("it swims round the rock (" + inRock + " of 1200 ticks in it" + first + ")", inRock == 0);
 
       // the breach
       for (boolean rock : new boolean[] {true, false}) {
@@ -166,6 +171,43 @@ final class AshLordVaelTest {
          check("a breach over " + (rock ? "rock strands it" : "ash does not strand it") + " (" + best + ")", stranded == rock && (rock ? best == 1.35F : best <= 1.0F));
          check("after it, it is in the ash again", !lord.rock(lord.getX(), lord.getZ()));
       }
+      // however it came into the rock, it is out of it in a second
+      for (double[] at : new double[][] {{10.5, 0.5}, {13.5, 3.5}, {8.5, -2.5}, {14.4, 0.5}}) {
+         lord.act(GateLord.REST);
+         lord.setPos(at[0], lord.getY(), at[1]);
+         int ticks = 0;
+         while (ticks < 200 && lord.rock(lord.getX(), lord.getZ())) {
+            stand(level, one, -6.5, 0.5);
+            stand(level, two, -6.5, 1.5);
+            step(lord, 1);
+            ticks++;
+         }
+         check("out of the rock from " + at[0] + " " + at[1] + " (" + ticks + " ticks)", ticks <= 20);
+      }
+      // a rock that was not there when it went to sleep: it sees it, and swims round it from then on
+      List<BlockPos> built = new java.util.ArrayList<>();
+      int floor = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 0, 0) - 1;
+      for (int x = -2; x <= 2; x++) {
+         for (int z = 6; z <= 10; z++) {
+            built.add(new BlockPos(x, floor, z));
+         }
+      }
+      lord.act(GateLord.REST);
+      lord.setPos(0.5, lord.getY(), 8.5);
+      built.forEach(pos -> level.setBlock(pos, Blocks.SMOOTH_SANDSTONE.defaultBlockState(), 2));
+      int within = 0, late = 0;
+      for (int i = 0; i < 600; i++) {
+         one.setHealth(one.getMaxHealth());
+         two.setHealth(two.getMaxHealth());
+         step(lord, 1);
+         boolean in = lord.act() == GateLord.REST && lord.rock(lord.getX(), lord.getZ());
+         within += in ? 1 : 0;
+         late += in && i >= 40 ? 1 : 0;
+      }
+      built.forEach(pos -> level.setBlock(pos, Blocks.GRAVEL.defaultBlockState(), 2));
+      step(lord, 120);
+      check("a rock built over it: out within two seconds, and never in it again (" + within + ", " + late + " late)", within <= 40 && late == 0);
+
       // what a blow is worth
       lord.act(GateLord.REST);
       float under = lord.share();
