@@ -65,6 +65,28 @@ public final class ValleyPaths {
          {PLAIN, -13, 659, -33, 664, -51, 676, -69, 689, -90, 691, -111, 693, -132, 696, -153, 698, -174, 696, -195, 692, -216, 683, -237, 681, -258, 680,
                -276, 667, -294, 659, -307, 642, -324, 627, -342, 617, -363, 609, -384, 603, -405, 605, -426, 609, -447, 614, -468, 608}};
 
+   /** A trail to one of the valley's sixteen places (docs/overhaul/VALLEY-JOURNEY.md, sections 5 and 6): it is only there once the place is. */
+   private record Lead(String place, double... line) {
+   }
+
+   /**
+    * Found the same way as the old ones, over the finished land, away from camps, rings and the other places. Where an old side
+    * trail comes near, the new one leaves that and not the road. The Stone Yard's is only the few steps from the road to its gateposts.
+    */
+   private static final Lead[] LEADS = {
+         new Lead("stone-yard", PLAIN, -456, 5, -459, 10, -463, 16),
+         new Lead("schoolhouse", PLAIN, -782, -50, -770, -70, -754, -90, -746, -98),
+         new Lead("fever-house", FAINT, 546, -170, 570, -182, 590, -186),
+         new Lead("root-cellar", PLAIN, 450, 366, 434, 350, 426, 330, 426, 310, 426, 290, 438, 270, 458, 246),
+         new Lead("hunting-lodge", FAINT, -462, -570, -446, -554, -430, -546),
+         new Lead("green-maze", FAINT, 278, 454, 286, 474, 294, 494, 294, 514),
+         new Lead("night-bridge", PLAIN, -442, 194, -462, 202, -482, 218, -498, 230, -514, 242, -530, 246, -554, 250, -574, 258)};
+
+   /** Whether trails and boards may lead to this place: it is built, or a test wants to see them all (-Dhollowcrown.valeleads=true, never in a real game). */
+   static boolean leads(String place) {
+      return Places.of(place) != null || Boolean.getBoolean("hollowcrown.valeleads");
+   }
+
    /** What waits at the end of a trail: a hilltop's trodden ground. x, z. */
    static final int[][] LOOKOUTS = {{-417, 219}, {-302, -386}, {622, -408}, {238, 794}, {-468, 608}, {226, -798}};
 
@@ -94,7 +116,14 @@ public final class ValleyPaths {
       for (int i = 0; i < CELLS * CELLS; i++) {
          index.add(null);
       }
-      for (double[] trail : TRAILS) {
+      List<double[]> trails = new ArrayList<>(List.of(TRAILS));
+      for (Lead lead : LEADS) {
+         if (leads(lead.place)) {
+            trails.add(lead.line);
+         }
+      }
+      for (double[] trail : trails) {
+
          double[] line = curve(trail, 1, 4);
          for (int i = 0; i + 3 < line.length; i += 2) {
             double dx = line[i + 2] - line[i], dz = line[i + 3] - line[i + 1];

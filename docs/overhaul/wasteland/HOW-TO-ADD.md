@@ -41,6 +41,10 @@ Methods of `WasteSite`:
 - `sign(brush)`: what shows a Lord's ground from far off while the Lord waits. The seven grounds have theirs in `FarSigns` already, others get one column of smoke; draw your own if the ground asks for it.
 - `lord()`: see 2. `ready(level)`: a condition for the Lord to stand there.
 
+**No block in a static field of the place's own class** (`static final Block X = Blocks.Y`): the land asks for its places before the game has blocks, and the drawing tools and land checks then stop with "Not bootstrapped". Put such lists in a small class inside it (`ValeSiteStoneYard.Of`) or in `build`.
+
+**A trail and a board in the valley** (`ValleyPaths.LEADS`, `ValleyWayside.guide`): all planned ones are written down already and switch on by themselves with the place's class. To see them all in a check: `-Dhollowcrown.valeleads=true`.
+
 **The Mourners' Ring** (`MournersRing`, its line in `RingLine`/`RingPath`) passes every planned place of the ash 10 to 45 blocks from its edge. As soon as your class is there, a signpost stands at the road, the next places' signposts name you, and a trodden trail runs to your edge; if one of the four roads runs within 460 blocks, a signpost there names you too. The short name on the boards is `sign.hollow_crown.<name>` (there for all 21). The trail comes from the nearest point of the road: a way in on that side is found first. `RingLine.way(x, z)`: blocks to the road.
 
 Rules: build **inside the circle** of the reach, at most 120,000 blocks, no reading of the world in `build` or `ground`, and nothing that another place's code must know.
@@ -130,7 +134,7 @@ To ask, in Solo Leveling: `com.sololeveling.Explored`, which is safe without the
 
 1. `bash hollowcrown/tools/slot.sh compile`, and Gradle's `compileJava` for `src/`.
 2. `bash hollowcrown/tools/check-all.sh places land ring`, then read `hollowcrown/build/checks/places.txt` (no `NOT STANDING FREE`, `out of reach`, `loose`, `outside the circle`) and `land.txt` (your place "joined to the land").
-3. Pictures without the game: a view file like `hollowcrown/tools/place-views.txt` (name, x, +height over the ground, z, yaw, pitch), then `YLOW=40 YHIGH=145 bash hollowcrown/tools/slot.sh bash hollowcrown/tools/render-waste.sh <views> <folder>`. Look at them.
+3. Pictures without the game: a view file like `hollowcrown/tools/place-views.txt` (name, x, +height over the ground, z, yaw, pitch), then `YLOW=40 YHIGH=145 bash hollowcrown/tools/slot.sh bash hollowcrown/tools/render-waste.sh <views> <folder>`. Look at them. A seventh word with a `k` in it draws the view by night, with the light of the lamps that stand there (`yard-views.txt`).
 4. A Lord: `bash hollowcrown/tools/test-game.sh runSelftestServer -Pgates=none`. It tests every built Lord by itself: numbers, waking, edge, party, phases, chest.
 5. The frame, only if you changed `LordGround`: `JAVA_TOOL_OPTIONS=-Dhollowcrown.wastecheck=true bash hollowcrown/tools/test-game.sh :hollowcrown:runProofServer -Psites=none -Psample`. With `-Pcaptain` as well, the ground is held by a creature that is no ash Lord, with every setting and a rule. Without `-Psample` the same command checks every company. With both mods and the test Lord: `bash hollowcrown/tools/test-game.sh runAshServer`.
 6. In a game, as operator: `/hollowcrown waste list` (or `list ash`, `list valley`), `/hollowcrown waste go <place>`, and `/hollowcrown waste return <place>`, which brings a fallen Lord back at once.

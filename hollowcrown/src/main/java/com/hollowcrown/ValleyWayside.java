@@ -80,6 +80,21 @@ final class ValleyWayside {
          sign(-270, 80, new Object[] {"King's Road", -900, 0, "Bearers' Road", -262, -92, "The Citadel", 0, 214});
          sign(-9, 249, new Object[] {"The Citadel", 0, 0, "King's Road", -300, 230, "Mourners' Way", 0, 900});
          sign(6, 263, new Object[] {"The Citadel", 0, 0, "Physic Road", 300, 260});
+         // the way to the valley's sixteen places (VALLEY-JOURNEY.md, 6.3): a board for each that is built, and none for the others.
+         // First where a trail leaves for one, then beside the roads
+         guide(-782, -50, "schoolhouse", "The Schoolhouse");
+         guide(546, -170, "fever-house", "The Fever Lodge");
+         guide(450, 366, "root-cellar", "The Root Cellars");
+         guide(-462, -570, "hunting-lodge", "The Hunting Lodge");
+         guide(278, 454, "green-maze", "The Green Maze");
+         guide(-442, 194, "night-bridge", "The Night Bridge");
+         guide(-455, 4, "stone-yard", "The Stone Yard");
+         guide(-688, 49, "westgate", "The Westgate");
+         guide(-33, -762, "sledge-yard", "The Sledge Yard");
+         guide(8, -575, "lantern-tower", "The Lantern Tower", "kings-barrow", "The Old Kings' Barrow");
+         guide(452, -10, "physic-garden", "The Physic Garden");
+         guide(-28, 780, "choir-steps", "The Choir Steps", "weavers-hall", "The Weavers' Hall");
+         guide(-16, 537, "wreath-house", "The Flower Market");
          // a seat with a view at each lookout, looking at the castle
          for (int i = 0; i < ValleyPaths.LOOKOUTS.length; i++) {
             int[] at = ValleyPaths.LOOKOUTS[i];
@@ -154,8 +169,46 @@ final class ValleyWayside {
          }
       }
 
-      /** A post with a board for each name, each on the side the path is read from, its arrow pointing the true way. */
+      /** The newer posts: the places here that are built, by name and what the board says, then the Citadel, each with its distance. None built: no post. */
+      private static void guide(int cx, int cz, String... places) {
+         List<Object> boards = new ArrayList<>();
+         for (int i = 0; i < places.length; i += 2) {
+            if (ValleyPaths.leads(places[i])) {
+               Places.Row to = Places.row(places[i]);
+               boards.addAll(List.of(places[i + 1], to.x(), to.z()));
+            }
+         }
+         if (!boards.isEmpty()) {
+            boards.addAll(List.of("The Citadel", 0, 0));
+            // to the nearest way of any kind, if the point given lies beside it
+            int x = cx, z = cz;
+            for (int k = 0; k < 41 * 41; k++) {
+               int ox = cx + k % 41 - 20, oz = cz + k / 41 - 20;
+               if (ValleyPaths.way(ox, oz) < 1.6 && (ValleyPaths.way(x, z) >= 1.6 || Math.hypot(ox - cx, oz - cz) < Math.hypot(x - cx, z - cz))) {
+                  x = ox;
+                  z = oz;
+               }
+            }
+            sign(x, z, boards.toArray(), true);
+         }
+      }
+
       private static void sign(int cx, int cz, Object[] boards) {
+         sign(cx, cz, boards, false);
+      }
+
+      /** What a board says: the name, on two lines if it is long, the arrow, and how many blocks it is, in tens, where that is wanted. */
+      private static CompoundTag board(String name, String arrow, double far, boolean distance) {
+         if (!distance) {
+            return text("", name, arrow, "");
+         }
+         String blocks = Math.max(1, Math.round(far / 10)) * 10 + " blocks";
+         int cut = name.lastIndexOf(' ');
+         return name.length() > 15 && cut > 0 ? text(name.substring(0, cut), name.substring(cut + 1), arrow, blocks) : text("", name, arrow, blocks);
+      }
+
+      /** A post with a board for each name, each on the side the path is read from, its arrow pointing the true way. */
+      private static void sign(int cx, int cz, Object[] boards, boolean distance) {
          // close beside the way, never on it: the trails wander
          int x = cx, z = cz;
          double least = 1e9;
@@ -194,7 +247,8 @@ final class ValleyWayside {
             int bx = x + face.getStepX(), bz = z + face.getStepZ();
             CompoundTag tag = new CompoundTag();
             tag.putString("id", "minecraft:sign");
-            tag.put("front_text", text("", (String) boards[i], arrow, ""));
+            tag.put("front_text", board((String) boards[i], arrow, Math.hypot(dx, dz), distance));
+
             tag.put("back_text", text("", "", "", ""));
             tag.putBoolean("is_waxed", true);
             put(bx, up(bx, bz, Terrain.height(x, z) + 2), bz, Blocks.SPRUCE_WALL_SIGN.defaultBlockState().setValue(WallSignBlock.FACING, face), tag);

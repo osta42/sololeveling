@@ -91,6 +91,23 @@ final class Places {
          row("beacon-north-east", 1600, -2050, 16, 52, 1),
          row("beacon-south-east", 1233, 2152, 16, 53, 1),
          row("beacon-south-west", -2229, 1471, 16, 54, 1),
+         // the sixteen of the valley (VALLEY-JOURNEY.md, section 5): the town that was carried off. Ids 33 to 59 are free
+         vale("westgate", -674, 130, 42, 0, 4),
+         vale("stone-yard", -476, 28, 20, 4, 1),
+         vale("schoolhouse", -722, -110, 24, 5, 1),
+         vale("sledge-yard", -98, -770, 40, 6, 2),
+         vale("lantern-tower", -56, -590, 16, 8, 2),
+         vale("kings-barrow", 52, -500, 26, 10, 1),
+         vale("physic-garden", 502, -62, 42, 11, 3),
+         vale("fever-house", 616, -188, 24, 14, 3),
+         vale("root-cellar", 472, 238, 18, 17, 2),
+         vale("choir-steps", -128, 742, 40, 19, 3),
+         vale("weavers-hall", 16, 790, 28, 22, 2),
+         vale("wreath-house", -80, 526, 20, 24, 1),
+         vale("hunting-lodge", -404, -530, 28, 25, 2),
+         vale("stopped-dial", 268, -710, 30, 27, 1),
+         vale("green-maze", 298, 550, 38, 28, 3),
+         vale("night-bridge", -602, 268, 30, 31, 2),
    };
 
    /** For tests only: a ground with the stand-in Lord. Never in a real game. */

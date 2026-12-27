@@ -115,7 +115,15 @@ public final class PlaceCheck {
                      bad.append("  hangs loose: ").append(x).append(' ').append(y - p.y0).append(' ').append(z).append(' ').append(s.getBlock()).append('\n');
                   }
                }
+               if (s.is(Blocks.LECTERN)) { // where a piece of the story can lie
+                  boolean near = false;
+                  for (int[] d : new int[][] {{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
+                     near |= seen(seen, x + d[0], y, z + d[1], n, low);
+                  }
+                  out.println("  lectern " + (p.site.x() + x) + " " + y + " " + (p.site.z() + z) + (near && at(x, y + 1, z).isAir() ? "  reached on foot" : "  OUT OF REACH"));
+               }
                if (s.is(Blocks.CHEST)) {
+
                   chests++;
                   boolean near = false;
                   for (int[] d : new int[][] {{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
