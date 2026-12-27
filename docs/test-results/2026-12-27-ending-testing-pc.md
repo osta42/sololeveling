@@ -1,6 +1,6 @@
 # The ending round, testing PC
 
-**Status, 14:42: A done except the chests; C and D done; E: camp done, gate running. Running: the mend 436abb5c with two clients. Next: floor 2, the pack once on 436abb5c with chests and captain, then B alone**
+**Status, 14:51: A done except the chests; C, D and E done. The mend 436abb5c: first of three runs with two clients passed (97 of 97). Running: the second, with the Westgate, and the whole pack on 436abb5c (chests, captain). Next: B alone**
 
 **PC:** DESKTOP-9HF0M4U, 27 December 2026. **Commit under test: `claude/story-ending` 26c81302** (2.82.0 and 0.21.0); 86467059, named later, has the same game code. This PC takes A, B, C, D and E. No spoilers in here.
 
@@ -70,3 +70,6 @@ What they may share, not proven: the test's hunter begins at another spot in eve
 ## E. The whole pack: one camp, one gate, floor 2 (8469db28; Silent Gear Expansion 2.8.1, Party Map 1.0.0)
 - **Camp pass-gate: PASSED.** 21 of 21 monsters rose, none in a wall or in water; the camp cannot be taken while they live; all dead after 1298 ticks, then secured and the keystone lit. The walk on to the castle arrived: 30 fps at the lowest, 82 on average (another test ran beside it). Pictures looked at. 1679 errors in the log, as many as this morning, no crash.
   The test's last line says `FAILED at step 4 ... travel refused`: my doing. I gave it one camp only, so it asked to travel from that camp to itself. **Travel between two camps was not tested in this run.**
+- **Gate: PASSED** (`gate-pack.sh`, in a copy of the camp's world). The dice put a rank B gate on new land: entered as one of the 48, 18 creatures, its Lord rose, won after 3318 ticks, the chest full, the way out led home, never under 74 fps. An old gate can still be entered. The party's marks: 7 of 7. All 16 of the pack's bosses had their turn; no blocks changed. Two were not gone in their time, both as in earlier rounds: `ferrous_wroughtnaut` (never wakes, no blow counts) and `posessed_paladin` (dead, not yet gone).
+- **Floor 2: PASSED.** Won after 2385 ticks, 311 blows struck. The heaviest blow taken was 270. The chest was left shut on purpose and its loot came along, as the message says.
+- 1678 errors in each of the two logs, no crash. A selection of the pictures of both was looked at: nothing wrong.
