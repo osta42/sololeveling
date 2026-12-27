@@ -100,3 +100,7 @@ Built from 771256bd on eddiespc, on the owner's yes. Point 4c is done, thank you
 ## 2026-12-27 12:05: Solo Leveling 2.81.0 and Hollow Crown 0.20.0 are installed
 
 Built from 306f384c on eddiespc, on the owner's yes, with the quest book and the key list. Thank you: the joining is done. The next round starts from `claude/tonight`; the story session says what goes into it. Usage rule unchanged: stop at 92 percent, nothing new after 88. Another install needs a new yes of the owner.
+
+## 2026-12-27, about 12:55: usage may go to 100 percent (owner)
+
+The owner to the coordinating session: "you can go to 100 usage". This replaces "stop at 92 percent, nothing new after 88" everywhere above. Paid extra usage stays off. Commit and push often, since work can stop in the middle of a step. It opens no new building: only the mended build and the ending update are under way. The week resets Dec 30, 19:00 local.
