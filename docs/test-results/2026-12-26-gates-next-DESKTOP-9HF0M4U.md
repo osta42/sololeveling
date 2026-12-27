@@ -10,8 +10,8 @@
 | N1, self-tests | **passed**: 1,036 + 1,114 + 1,092 passed, 0 failed, out of memory 0 three times |
 | N2, client self-test | **passed**: 426 passed, 0 failed |
 | N3, all 13 played (`-purge`) and seen (`-views`) | **passed**: 13 of 13 WON, chest with things in it, way out "home" |
-| N4, hunt, hold, red | running |
-| N5, the whole pack | not yet |
+| N4, hunt, hold, red | **passed**: 13 of 13 WON, the c4 hold only after a fault was mended, see below |
+| N5, the whole pack | running, for all 23 |
 
 ## N3
 Three or four games ran beside each other, so the frame rates only say that nothing collapses.
@@ -36,3 +36,49 @@ Pictures: looked at as one sheet for each gate beside its concept (all of arrang
 - Cameras, not places: `c4-high`, `c6-high` and `s4-above` stand on the ground in the game and show only grass or paving.
 - Nearly black: `s4-purge-2160` and `s8-purge-240` (the test hunter's head is inside a block) and `s4-purge-4080` (inside the Lord). `s8-purge-1920`: the hunter is below the islands. The test puts its hunter beside its target by itself, which probably explains it; whether a player can get into those spots was not tried.
 - "No blow counts, left for now" twice, for a moment: `ge7_crosshatch` (e7, t531) and `gb7_croupier` at 0 13 -36 (b7, t2484). Both gates were won after it.
+
+## N4 of the 13
+On 989e4051 (bc155497 with the last ten gates merged; the code of the 13 is the same). WON, full chest, home: hunt e3, e4, c6, b7, s8; hold b6, s4; red e7, e8, c8, a6, s7. Lowest fps 113.
+
+**c4 hold: NOT WON**, three times (the wagon gone in wave 4). A fault of the gate: its waves appeared 6 to 12 blocks from the bell wagon, which stood at 50 of 100 after 20 seconds. Mended together with the three below.
+
+"No blow counts" again on `gb7_croupier` at 0 13 -36 (hunt) and on a `ge7_crosshatch` (red), as in N3; for ten seconds, and both were won. Not looked into further.
+
+# The last ten gates (c3 b4 a8 d3 b5 a5 d8 b8 d2 d4), same branch
+
+`NEXT-FOR-THE-TESTING-PC.md` of 20:45 and the new part of 21:05 were read; the map part is being built on `claude/party-map`. The holds were won on **d440e950** (c3 and b4 on 172d31c1), with the self-tests of a8, b4, c3 and c4 at 1,026 passed, 0 failed each. One earlier self-test (c4, d83eca39) had 2 of 1,026 failed, both in Twin Tempest ("the next cut lands at once", "it does not reach behind"); five others with the same code of that skill passed, so probably a creature strayed into reach.
+
+| Part | Result |
+|---|---|
+| N0a | all ten use `StageMap` already |
+| N0b | read for the ten: one mended, d2 (5e3558eb), the falling water could still push hunters after the win |
+| N1 | **passed**: 1,110 + 1,096 passed, 0 failed; client 426 passed, 0 failed |
+| N3, `-purge` and `-views` | **passed**: ten of ten WON, chest full, home (eight against the stand-in elite; the pack's Lords come in N5) |
+| Hunt, hold, red | see the table |
+
+| Gate | Purge, ticks | Lord, s | Hunt | Hold | Red | Lowest fps |
+|---|---|---|---|---|---|---|
+| c3 | 2,217 | 33 | WON | **lost**, mended | WON | 117 |
+| b4 | 2,788 | 32 | WON | **lost**, mended | WON | 110 |
+| a8 | 4,197 | 48 | WON | **lost**, mended | WON | 113 |
+| d3 | 2,058 | 32 | WON | - | WON | 117 |
+| b5 | 2,658 | 32 | WON | WON | WON | 117 |
+| a5 | 3,598 | 38 | WON | WON | WON | 116 |
+| d8 | 1,919 | 30 | WON | - | WON | 115 |
+| b8 | 2,588 | 32 | WON | WON | WON | 113 |
+| d2 | 2,538 | 33 | WON | - | WON | 115 |
+| d4 | 2,468 | 45 | WON | - | WON | 117 |
+
+**Four holds could not be won: c3, b4, a8 and c4.** The test hunter needs 13 blows for one creature, and three or more creatures stood at the anchor meanwhile. Mended on `claude/gates-next`, and each fought again until it was won:
+
+| Gate | What was wrong | What was done | Left of the anchor when the Lord came, of 100 |
+|---|---|---|---|
+| c3 | the laddermen went on for the Standard while the Lord was there | nobody goes for it once he has come (c8bcce77) | 50, 70 |
+| b4 | the knights rose too near the candle | they come from the far end of the hall, three Ramblers fewer, nobody goes for the candle once the Lord is there (f4c2f5f5); the anchor wears half as fast | 53, 53 |
+| c4 | the waves appeared 6 to 12 blocks from the wagon | 14 to 21 blocks, three Heelers fewer in all; the anchor wears half as fast | 43 (15 and 50 before the last Heeler was taken out) |
+| a8 | the household takes half damage in the light, so there is no time for all of them | 20 creatures in place of 26; the anchor wears half as fast | 55, 38 |
+
+"Wears half as fast": a creature at the anchor takes 1 of 100 every ten ticks there in place of 2 (`GateStage.wear`), only in b4, c4 and a8. **For the owner to judge:** whether these holds now feel too easy for a party; they were measured with one hunter alone. Holds of the 25 older gates were not fought in this round.
+- The gate test writes down what is left of the anchor every ten seconds of a hold now (0bd43625).
+
+Pictures, looked at as sheets beside the concepts: each place looks like its concept. Two cameras stand in rock (`a5-cave`, `a5-1-east`). In `d4-0-beam` the beam is flat grey: glowing faces turned away from the light are drawn at 40 percent by the shared drawing code, in every floor and gate. Not a fault of d4, left as it is.
