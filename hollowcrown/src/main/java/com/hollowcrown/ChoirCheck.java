@@ -250,6 +250,10 @@ public final class ChoirCheck {
 
    private static void risen(String when) {
       lord = f.body;
+      if (lord != null && (lord.getHealth() != lord.getMaxHealth() || f.begun)) { // why it is not a whole one: who struck it, whom it hunts, who of the valley stands near
+         when += " [health " + lord.getHealth() + " of " + lord.getMaxHealth() + ", begun " + f.begun + ", target " + lord.getTarget() + ", struck by " + lord.getLastDamageSource() + " " + lord.getLastHurtByMob()
+               + ", near " + level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, lord.getBoundingBox().inflate(48), m -> m != lord).stream().map(m -> m.getType().toShortString() + m.getTags() + " " + (int)m.distanceTo(lord)).toList() + "]";
+      }
       check(lord != null && lord.isAlive() && lord.getHealth() == lord.getMaxHealth() && !f.begun, when);
       if (lord == null) {
          done = true;
