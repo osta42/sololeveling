@@ -1,4 +1,39 @@
-# The 10:30 joining, rehearsed
+# The build of the day
+
+**Commit to use: `claude/tonight-trial` d0939d75. Passed.** Solo Leveling 2.81.1 and Hollow Crown 0.20.1: the build installed at 12:01 (306f384c) plus `claude/valley-places-quiet` d8749d53 and `claude/ash-places-quiet` 68d63077, and new numbers. It holds `claude/tonight` bdb957b1. Nothing merged into `mc-1.21.1`. No spoilers in here.
+
+## The two jars, built from d0939d75 in a clean tree
+| Jar | SHA-256 |
+|---|---|
+| `.claude/worktrees/build-2.81.1/build/libs/solo-leveling-system-1.21.1-neoforge-2.81.1.jar` | `4d96681b8cd9ba6f7c828bbd4f76defda131c8feec550bc004a5801ddcaed1bb` |
+| `.claude/worktrees/build-2.81.1/hollowcrown/build/libs/hollow-crown-1.21.1-neoforge-0.20.1.jar` | `b2f1f9052bbf84b5dfecf4931c8f1ae093eda1421c84df152ab20345a275bd5a` |
+
+- **Other files of `pack/`:** none have changed since 306f384c. Quest book and key list stay as installed.
+- **Party Map 1.0.0 stays.** The ping does not replace it. The whole-pack run had it beside both mods; it found both maps.
+- **A world begun with 2.81.0 goes on.** Worlds made with 306f384c were continued with the mended code: the valley's check passed, saved progress included; in the place check everything lay where it was. Its 8 failures come from the check's own first run, the same 8 as this morning without any change of build. No change of land, places or saved data in the code.
+
+## Tests of the mended build
+The code of both mods was the same in every row; the last three ran after the numbers were changed.
+
+| Test | Result |
+|---|---|
+| Server self-test, `-Pgates=none`, new world | 1184 passed, 0 failed |
+| Client self-test | 457 passed, 0 failed |
+| Valley (`runValeServer`), Westgate's captain, barrow, a Lord's ground | all passed |
+| Places | 106 passed, 0 failed |
+| Two games win a Lord with the quest book, host strikes first / guest strikes first | 27 passed, 0 failed, each |
+| A stray creature's blow, both mods in one game | leaves the Lord asleep |
+| Whole pack, new world, shader, this Solo Leveling jar | 11 of 11 pieces; 1676 errors, as before, nothing new of ours |
+| Valley and places in a world of 2.81.0 | see above |
+
+In the whole-pack run Hollow Crown comes from the compiled source, as that test is built; its 367 classes are the same as in the jar, byte for byte.
+
+**Failed on the way, both times the test's own doing:** it put a Lord back to sleep in the middle of a fight, which never happens in play, and he would not fall in 400 seconds (not traced further); and it stood both hunters so near that he woke by himself.
+
+## Nobody looked at
+Real play; the mends with elites as strays; the second Lord, barrow and Westgate with two connected games; the pack's own creatures there; frame rate. The 48 gates passed on 890be05b, before the mends, whose code touches no gate.
+
+## Before the mends: 306f384c
 
 **Commit to use: `claude/tonight-trial` 306f384c. Passed.** It holds all of `claude/tonight` f24f861d, so `claude/tonight` can simply move forward to it. **Needs a new world.** Nothing installed, nothing merged into `mc-1.21.1`. No spoilers in here. Whoever took 23c74352 earlier: take 306f384c instead, it mends one page of the quest book.
 
