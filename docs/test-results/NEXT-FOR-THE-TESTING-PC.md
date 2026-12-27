@@ -26,6 +26,10 @@ From the lead session on eddiespc, 2026-12-26 20:45. N0 to N3 of the 13 were rea
 **22:44: 2.79.0 is in the owner's pack now** (code of 82ab9bd9), on their word. So whatever is changed on `claude/gates-next` from here on is the next version: **raise it to 2.79.1 with the first change** (`gradle.properties` and line 7 of `src/main/resources/META-INF/neoforge.mods.toml`), and run the client self-test once on it.
 
 4. **New, 21:45: the holds of the 25 older gates,** right after N5 and before the ping (part of G5 in `TESTS-OTHER-PC.md`). Four of the 23 new gates could not be held by one hunter, and the 25 are in the owner's pack now. Fight `<id>-hold` for e1 e2 e5 e6 d1 d5 d6 d7 c1 c2 c5 c7 b1 b2 b3 a1 a2 a3 a4 a7 s1 s2 s3 s5 s6 (a4's was won in the whole pack; the light game may confirm it), in lanes. Mend on `claude/gates-next` as you did for c3, b4, c4 and a8, and write down what is left of the anchor. Where a hold is won with less than 30 of 100, say so. Hunt and red of the 25 after that, as far as the week's usage reaches.
+4a. **00:25: the owner said yes to the mended holds (2.79.1), once the four holds in the whole pack and the client self-test on them have passed.** Report those two first and at once, before hunt and red. The version is raised already (e4cb90e8, only the number); eddiespc builds it from there and installs.
+
+4b. **New, 00:25, before the ping: fuller gate chests,** `docs/gates/LOOT.md` on `claude/gates-next` (owner). It is the next version, 2.79.2: raise the number with it, and do not hold back the report of 4a for it.
+
 5. When all of it has passed: the rest of `docs/PARTY-PING.md` (the map part starts now, see the top), on a branch of its own (owner). Friends on Xaero's maps first: that is essential to the owner.
 
 Nothing is installed into the owner's pack, nothing is merged into `mc-1.21.1`. Say in the next report that you have read this.
