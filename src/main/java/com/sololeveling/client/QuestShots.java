@@ -82,7 +82,7 @@ public final class QuestShots {
          }
          v.add(new View("story-book-page" + size, "ga_sealed", true, small));
       }
-      for (String piece : new String[] {"c01", "v18", "e02", "v32"}) {
+      for (String piece : new String[] {"c01", "v18", "e02", "v32", "v19", "v25", "v26", "v29"}) {
          v.add(new View("story-at-" + piece, "#at " + piece, false));
       }
       return v;
