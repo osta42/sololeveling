@@ -122,10 +122,13 @@ final class AshLordTest {
       level.players().add(friend);
       step(lord, 21);
       float two = lord.getMaxHealth();
+      // failed once in ten runs on 2026-12-27 and never when repeated 800 times: if it does again, this says what it saw
+      String state = "tick " + lord.tickCount + ", act " + lord.act() + ", " + lord.hunters(200.0).size() + " hunters seen of " + level.players().size() + ", it at " + lord.position() + ", removed " + lord.isRemoved()
+         + ", hunter at " + player.position() + " alive " + player.isAlive() + ", friend at " + friend.position() + " alive " + friend.isAlive() + " mode " + friend.gameMode.getGameModeForPlayer();
       step(lord, 40);
       level.players().remove(friend);
       step(lord, 40);
-      check.accept(what + " has six tenths more health for a second hunter, once, and keeps it (" + full + ", " + two + ", " + lord.getHealth() + " of " + lord.getMaxHealth() + ")", Math.abs(two - full * 1.6F) < 2.0F && lord.getMaxHealth() == two && Math.abs(lord.getHealth() - two) < 2.0F);
+      check.accept(what + " has six tenths more health for a second hunter, once, and keeps it (" + full + ", " + two + ", " + lord.getHealth() + " of " + lord.getMaxHealth() + "; " + state + ")", Math.abs(two - full * 1.6F) < 2.0F && lord.getMaxHealth() == two && Math.abs(lord.getHealth() - two) < 2.0F);
       // no blow skips a phase
       StringBuilder path = new StringBuilder();
       boolean held = true;
