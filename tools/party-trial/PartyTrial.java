@@ -656,9 +656,76 @@ public final class PartyTrial {
       tell("guest", "close");
    }
 
+      /** The white flats: the lectern is there only after the king's rest, once nobody was near; each reads the letter for themselves. */
+   private static void kneel() {
+      BlockPos middle = on(() -> Explored.where("pale-kneel"));
+      Lore.Piece piece = Lore.PIECES.get("z2");
+      for (String who : List.of("host", "guest")) {
+         ground(who, middle, who.equals("host") ? -28 : -31, 24);
+      }
+      until(60, () -> is("host", "sees", 2) && is("guest", "sees", 2));
+      sleep(5);
+      shot("32-flats-before");
+      check(on(() -> desk() == null && !LoreKeep.Kept.of(server.overworld()).at.containsKey("z2")), "before the king's rest there is nothing to read");
+      go(() -> {
+         Floors.setCleared(server, 20);
+         rest();
+      });
+      sleep(6);
+      check(on(() -> desk() == null), "while hunters look, nothing changes");
+      for (String who : List.of("host", "guest")) {
+         ground(who, middle, who.equals("host") ? 900 : 903, 300);
+      }
+      check(until(90, () -> on(() -> desk() != null)), "once they are far away it does");
+      for (String who : List.of("host", "guest")) {
+         ground(who, middle, who.equals("host") ? -28 : -31, 24);
+      }
+      check(until(60, () -> on(() -> LoreKeep.at(server.overworld(), desk()) == piece)), "the letter lies on the lectern when they come back");
+      sleep(4);
+      shot("33-flats-after");
+      BlockPos desk = on(PartyTrial::desk);
+      for (String who : List.of("host", "guest")) {
+         String other = who.equals("host") ? "guest" : "host";
+         as(who, "tp @s " + (desk.getX() + 0.5) + " " + desk.getY() + " " + (desk.getZ() + 2.0) + " 180 30");
+         sleep(3);
+         tell(who, "close");
+         boolean before = has(who, "veda_after");
+         tell(who, "use " + desk.getX() + " " + desk.getY() + " " + desk.getZ());
+         check(until(8, () -> is(who, "page", "z2")) && !see(who, "text").contains("**") && !see(who, "text").contains("---") && !is(other, "page", "z2"), "%s reads it, one half of it, on their own screen", who);
+         check(!before && until(20, () -> has(who, "veda_after")) && (who.equals("guest") || !has(other, "veda_after")), "%s: it counts for the reader", who);
+         check(is(who, "quests", "none") || until(20, () -> done(who, "st_kneel")), "%s: so does the page (%s)", who, see(who, "quests"));
+         tell(who, "close");
+      }
+   }
+
+   private static BlockPos desk() {
+      try {
+         return (BlockPos)Class.forName("com.hollowcrown.Explored").getMethod("kneelDesk", ServerLevel.class).invoke(null, server.overworld());
+      } catch (ReflectiveOperationException e) {
+         throw new RuntimeException(e);
+      }
+   }
+
+   /** What Hollow Crown notes when the last floor is won. */
+   private static void rest() {
+      try {
+         Class<?> clears = Class.forName("com.hollowcrown.Clears");
+         var of = clears.getDeclaredMethod("of", ServerLevel.class);
+         of.setAccessible(true);
+         Object notes = of.invoke(null, server.overworld());
+         var rest = clears.getDeclaredField("rest");
+         rest.setAccessible(true);
+         rest.setBoolean(notes, true);
+         ((net.minecraft.world.level.saveddata.SavedData)notes).setDirty();
+      } catch (ReflectiveOperationException e) {
+         throw new RuntimeException(e);
+      }
+   }
+
    /** The same world after both games were shut: bash tools/party-trial.sh again, after "stone". */
    private static void again() {
       check(on(() -> List.of("host", "guest").stream().allMatch(w -> Lore.read(Sys.data(player(w)), Lore.PIECES.get("z3")))), "after a restart both still have their page");
+      check(on(() -> desk() != null && Lore.read(Sys.data(player("guest")), Lore.PIECES.get("z2"))), "the letter is read, its lectern noted");
       check(is("host", "letters", "") && has("host", "king_named") && has("guest", "king_named"), "and their milestone");
       BlockPos middle = quarry();
       check(until(10, () -> is("host", "lilies", 2) && is("guest", "lilies", 2)), "the flowers stand (%s)", see("host", "lilies"));
@@ -1692,6 +1759,7 @@ public final class PartyTrial {
             if (CROWN) {
                part("lord", PartyTrial::lord);
                part("stone", PartyTrial::stone);
+               part("stone", PartyTrial::kneel);
                part("again", PartyTrial::again);
             } else {
             part("story", PartyTrial::story);

@@ -105,7 +105,7 @@
   "f19": {"at": "floor", "floor": 19, "built": true},
   "f20": {"at": "floor", "floor": 20, "built": true},
   "z1": {"at": "last", "built": true},
-  "z2": {"at": "last", "built": false},
+  "z2": {"at": "last", "spot": "pale-kneel -6 81 11 south", "built": true},
   "z3": {"at": "last", "built": true},
   "e01": {"at": "town", "spot": "westgate -22 101 -1 north", "built": true},
   "e02": {"at": "town", "spot": "stone-yard -12 103 5 east", "built": true},

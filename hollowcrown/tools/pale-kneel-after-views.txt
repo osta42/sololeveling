@@ -1,0 +1,8 @@
+# after it: with JAVA_TOOL_OPTIONS=-Dhollowcrown.kneel.show=true in the game, -Dhollowcrown.kneel.after=true for the drawing without it
+ka-1desk 1190.1 +2.2 -2137.0 -139 7
+ka-2folds 1206.1 +5 -2134.9 172 14
+ka-3high 1192.7 +15 -2135.5 -151 37
+ka-4back 1221.3 +4 -2174.5 41 8
+ka-5far 1192.6 +6 -2073.8 -174 -2
+ka-6-night 1189.6 +3 -2136.1 -141 8
+ka-7dusk 1204.2 +4 -2131.4 175 10

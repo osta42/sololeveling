@@ -106,7 +106,7 @@
     {"id": "f19", "form": "book", "at": "floor", "floor": 19, "built": true},
     {"id": "f20", "form": "book", "at": "floor", "floor": 20, "built": true},
     {"id": "z1", "form": "book", "at": "last", "built": true},
-    {"id": "z2", "form": "book", "at": "last", "built": false},
+    {"id": "z2", "form": "book", "at": "last", "spot": "pale-kneel -6 81 11 south", "built": true},
     {"id": "z3", "form": "thing", "at": "last", "built": true},
     {"id": "e01", "form": "book", "at": "town", "spot": "westgate -22 101 -1 north", "built": true},
     {"id": "e02", "form": "book", "at": "town", "spot": "stone-yard -12 103 5 east", "built": true},

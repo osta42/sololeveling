@@ -33,7 +33,7 @@ final class HouseCheck {
    private int passed, failed, tick;
    /** The Citadel's own; the camps and the ash are looked at apart. */
    private static final List<LoreKeep.Spot> HOUSE = LoreKeep.SPOTS.stream().filter(s -> s.piece().at().equals("house")).toList();
-   private static final List<LoreKeep.Spot> LANDS = LoreKeep.SPOTS.stream().filter(s -> !s.piece().at().equals("house")).toList();
+   private static final List<LoreKeep.Spot> LANDS = LoreKeep.SPOTS.stream().filter(s -> !s.piece().at().equals("house") && !s.piece().at().equals("last")).toList(); // the last letter: letter()
    private final MinecraftServer server;
    private final Runnable then;
 
@@ -132,6 +132,45 @@ final class HouseCheck {
       var stack = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.COBBLESTONE);
       stack.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME, net.minecraft.network.chat.Component.literal(name));
       return stack;
+   }
+
+   /** The last letter: nothing before the king's rest nor before its lectern stands, then on that very lectern, for each hunter. */
+   private void kneel(ServerLevel level, net.minecraft.server.level.ServerPlayer a, net.minecraft.server.level.ServerPlayer b, List<Object> sent) throws ReflectiveOperationException {
+      Lore.Piece piece = Lore.PIECES.get("z2");
+      int[] mid = LoreKeep.middle("pale-kneel");
+      // not where it is planned: as if a player had built there
+      BlockPos desk = new BlockPos(mid[0] - 4, 200, mid[1] + 13);
+      level.getChunk(desk);
+      level.setBlock(desk.below(), Blocks.STONE.defaultBlockState(), Block.UPDATE_CLIENTS);
+      level.setBlock(desk, Blocks.LECTERN.defaultBlockState(), Block.UPDATE_CLIENTS);
+      var change = Class.forName("com.hollowcrown.KneelChange").getDeclaredMethod("of", ServerLevel.class);
+      change.setAccessible(true);
+      Object notes = change.invoke(null, level);
+      var field = notes.getClass().getDeclaredField("desk");
+      field.setAccessible(true);
+      Object was = field.get(notes);
+      int floors = Floors.cleared(level.getServer());
+      LoreKeep.Kept kept = LoreKeep.Kept.of(level);
+      Floors.setCleared(level.getServer(), Floors.FLOORS);
+      field.set(notes, null);
+      int early = LoreKeep.near(level, desk);
+      field.set(notes, desk);
+      Floors.setCleared(level.getServer(), Floors.FLOORS - 1);
+      early += LoreKeep.near(level, desk);
+      this.check("the last letter waits for the king's rest and for its lectern", early == 0 && !kept.at.containsKey("z2") && !kept.carried.contains("z2"));
+      Floors.setCleared(level.getServer(), Floors.FLOORS);
+      int put = LoreKeep.near(level, desk);
+      this.check("then it lies on that lectern, once", put == 1 && desk.equals(kept.at.get("z2")) && LoreKeep.at(level, desk) == piece && LoreKeep.near(level, desk) == 0);
+      boolean none = !reached(a, "veda_after") && !reached(b, "veda_after");
+      boolean read = click(a, desk).isCanceled() && reached(a, "veda_after") && !reached(b, "veda_after");
+      this.check("each hunter reads it for themselves, and it stays", none && read && click(b, desk).isCanceled() && reached(b, "veda_after") && LoreKeep.at(level, desk) == piece
+         && NeoForge.EVENT_BUS.post(new BlockEvent.BreakEvent(level, desk, level.getBlockState(desk), a)).isCanceled());
+      level.removeBlockEntity(desk);
+      level.setBlock(desk, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+      kept.at.remove("z2");
+      kept.setDirty();
+      field.set(notes, was);
+      Floors.setCleared(level.getServer(), floors);
    }
 
    /** The great stone in the quarry: who names it, who does not, and what the others see of it. The word is found by its hash. */
@@ -437,6 +476,7 @@ final class HouseCheck {
          this.lord(a, b, late);
          this.fourth(a, b, sent);
          this.stone(level, a, b, sent);
+         this.kneel(level, a, b, sent);
 
          long start = System.nanoTime();
          for (int i = 0; i < 200; i++) {

@@ -43,7 +43,7 @@ public final class PartyTrialClient {
    private static final Path BUS = Path.of(System.getProperty("sololeveling.partytrial.bus", "."));
    private static final Deque<String> CHAT = new ArrayDeque<>();
    private static int title, next = 1, ticks;
-   private static boolean started;
+   private static boolean started, asked;
 
    private PartyTrialClient() {
    }
@@ -70,8 +70,17 @@ public final class PartyTrialClient {
       }
       Minecraft mc = Minecraft.getInstance();
       ticks++;
+      if (asked && mc.screen instanceof net.minecraft.client.gui.screens.BackupConfirmScreen ask) {
+         // "I know what I'm doing": the second of its buttons
+         ((net.minecraft.client.gui.components.Button)ask.children().stream().filter(c -> c instanceof net.minecraft.client.gui.components.Button).toList().get(1)).onPress();
+         started = true;
+         return;
+      }
+      if (asked && mc.level != null) {
+         started = true;
+      }
       if (!started) {
-         if (mc.getOverlay() == null && mc.level == null && ++title > 60 && (WHO.equals("host") || Files.exists(BUS.resolve("open")))) {
+         if (mc.getOverlay() == null && mc.level == null && ++title > 60 && !asked && (WHO.equals("host") || Files.exists(BUS.resolve("open")))) {
             started = true;
             mc.options.pauseOnLostFocus = false;
             mc.options.renderDistance().set(6);
@@ -85,6 +94,9 @@ public final class PartyTrialClient {
                } catch (java.io.IOException e) {
                   throw new RuntimeException(e);
                }
+               started = false; // "make a backup first?" comes a moment later
+               asked = true;
+               title = 0;
             } else if (WHO.equals("host")) {
                LevelSettings settings = new LevelSettings("party", GameType.SURVIVAL, false, Difficulty.NORMAL, true, new GameRules(), WorldDataConfiguration.DEFAULT);
                mc.createWorldOpenFlows().createFreshLevel("party-" + System.currentTimeMillis(), settings, new WorldOptions(1L, false, false),

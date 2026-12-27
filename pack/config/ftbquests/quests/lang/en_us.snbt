@@ -1309,6 +1309,15 @@
 	]
 	quest.6298B07A01977E2D.quest_subtitle: "Clear floor 20"
 	quest.6298B07A01977E2D.title: "The First Patient"
+	quest.62AB36C04D1C4A82.quest_desc: [
+		"&7&oI've sent word. This time I think it will be all right."
+		""
+		"The white flats, north-east. Something tall has knelt there for a very long time. Go and see."
+		""
+		"There is one thing left that a king is buried with."
+	]
+	quest.62AB36C04D1C4A82.quest_subtitle: "Go out to the white flats once more"
+	quest.62AB36C04D1C4A82.title: "You May Get Up Now"
 	quest.62BF6FA62FEE0E40.quest_desc: [
 		"&7&oThat's a visitor's pass, that is. I haven't given out one of those in a while."
 		""
@@ -1797,6 +1806,7 @@
 	reward.15CC302DE75CA0F7.title: "10% of a level"
 	reward.15FAACF9EFAD0B6A.title: "25% of a level"
 	reward.16589F359634FA0E.title: "10% of a level"
+	reward.171D7E6ECF3C93B3.title: "10% of a level"
 	reward.17E22FA489F544A1.title: "25% of a level"
 	reward.17F3872CEAF13604.title: "10% of a level"
 	reward.18DCED10777B8BB8.title: "15% of a level"

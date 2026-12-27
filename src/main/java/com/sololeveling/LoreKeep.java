@@ -177,9 +177,13 @@ public final class LoreKeep {
    static int near(ServerLevel level, BlockPos here) {
       Kept kept = Kept.of(level);
       int put = 0;
-      for (Spot spot : SPOTS) {
+      for (Spot planned : SPOTS) {
+         Spot spot = planned.piece.id().equals("z2") ? desk(level, planned) : planned;
+         if (spot == null) {
+            continue;
+         }
          String id = spot.piece.id();
-         if (spot.pos.distSqr(here) > NEAR * NEAR || kept.gone.contains(id) || kept.carried.contains(id) || !level.isLoaded(spot.pos) || waits(level, spot) || !level.areEntitiesLoaded(ChunkPos.asLong(spot.pos))) {
+         if (spot.pos.distSqr(here) > NEAR * NEAR || kept.gone.contains(id) || kept.carried.contains(id) || !level.isLoaded(spot.pos) || !level.areEntitiesLoaded(ChunkPos.asLong(spot.pos))) {
             continue;
          }
          BlockPos was = kept.at.get(id);
@@ -200,9 +204,14 @@ public final class LoreKeep {
       return put;
    }
 
-   /** The last letter waits for the king's rest and for the lectern that stands there only then: it neither brings one nor goes elsewhere. */
-   private static boolean waits(ServerLevel level, Spot spot) {
-      return spot.piece.id().equals("z2") && !(Floors.cleared(level.getServer()) >= Floors.FLOORS && level.getBlockState(spot.pos).is(Blocks.LECTERN));
+   /** The last letter waits for the king's rest and for the lectern that Hollow Crown sets up there only then, wherever that found room; null until it stands. */
+   private static Spot desk(ServerLevel level, Spot planned) {
+      try {
+         BlockPos desk = Floors.cleared(level.getServer()) < Floors.FLOORS ? null : (BlockPos)Class.forName("com.hollowcrown.Explored").getMethod("kneelDesk", ServerLevel.class).invoke(null, level);
+         return desk == null ? null : new Spot(planned.piece, desk, planned.face, -1, 0);
+      } catch (ReflectiveOperationException | LinkageError e) {
+         return null;
+      }
    }
 
    private static boolean thing(Spot spot) {

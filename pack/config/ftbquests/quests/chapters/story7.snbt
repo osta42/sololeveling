@@ -41,6 +41,22 @@
 		}
 		{
 			dependencies: ["1D0C320D5447FE11" ]
+			icon: { count: 1, id: "minecraft:white_carpet" }
+			id: "62AB36C04D1C4A82"
+			hide_until_deps_complete: true
+			shape: "hexagon"
+			size: 1.5d
+			rewards: [
+				{ id: "171D7E6ECF3C93B3", type: "command", command: "/system reward @p 10", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
+			tasks: [
+				{ id: "5B04AD4425334565", type: "advancement", advancement: "solo_leveling:milestone/veda_after", criterion: "", icon: { count: 1, id: "minecraft:white_carpet" } }
+			]
+			x: 5.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["62AB36C04D1C4A82" ]
 			icon: { count: 1, id: "minecraft:name_tag" }
 			id: "02F53B96C6D4AB29"
 			hide_until_deps_complete: true
@@ -52,11 +68,11 @@
 			tasks: [
 				{ id: "3A410FC8FC41BE0D", type: "advancement", advancement: "solo_leveling:milestone/king_named", criterion: "", icon: { count: 1, id: "minecraft:name_tag" } }
 			]
-			x: 5.0d
+			x: 7.5d
 			y: 0.0d
 		}
 		{
-			dependencies: ["1D0C320D5447FE11" ]
+			dependencies: ["62AB36C04D1C4A82" ]
 			icon: { count: 1, id: "minecraft:white_tulip" }
 			id: "648A174FC727EBB8"
 			invisible: true
@@ -68,7 +84,7 @@
 			tasks: [
 				{ id: "5501BB140E58D0E0", type: "advancement", advancement: "solo_leveling:milestone/spire_20", criterion: "", icon: { count: 1, id: "minecraft:white_tulip" } }
 			]
-			x: 7.5d
+			x: 10.0d
 			y: 0.0d
 		}
 	]

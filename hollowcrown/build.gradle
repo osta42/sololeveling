@@ -1,5 +1,5 @@
 plugins { id 'java-library'; id 'net.neoforged.moddev' }
-version = '0.20.1'
+version = '0.21.0'
 group = 'com.hollowcrown'
 base { archivesName = 'hollow-crown-1.21.1-neoforge' }
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
@@ -143,8 +143,8 @@ neoForge {
 processResources { if (project.hasProperty('noHeight')) { exclude '**/dimension_type/overworld.json' } }
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
 // every proof run starts from a new world: a kept world would hand back the last run's chunks
-// but -Plate: the world the last waste check left, for whoever comes to the cistern after its levers (WasteCheck.late)
-tasks.matching { it.name == 'runProofServer' }.configureEach { doFirst { if (!project.hasProperty('late')) project.delete('run/proof/world') } }
+// but -Pkeep, and -Plate: the world the last waste check left, for whoever comes to the cistern after its levers (WasteCheck.late)
+tasks.matching { it.name == 'runProofServer' }.configureEach { doFirst { if (!project.hasProperty('late') && !project.hasProperty('keep')) project.delete('run/proof/world') } }
 // test clients play no sound (owner, 2026-12-20): every run*Client starts with the master volume at 0
 tasks.matching { it.name.startsWith('run') && it.name.endsWith('Client') }.configureEach {
     doFirst {
