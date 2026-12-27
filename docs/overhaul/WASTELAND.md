@@ -235,6 +235,14 @@ The middles are where the plan begins (section 4: they may move). All are at lea
 | **Bone Chapel** | a sunk nave, only roof and bell gable above the ash, crypt below | bone block, calcite, deepslate tile, candles | through the rose window, down to the crypt | a choir of 4 that wakes one by one | vault 1, ruin 1 |
 | **Beacons** (four, each different) | a slim tower 30 high with an iron basket | the land's own stone, dark oak, iron bars | climb, light the watch lamp: section 3 | 1 or 2 near the top | cache 1 |
 
+**The Waiting Town is built** (27 December 2026, `WasteSiteWaitingTown`). Choices made, change them as you like:
+- Sixteen houses, ten tents, the inn, a square with a well, stalls and a packed cart. One street from east to west, two lanes across.
+- All floors lie at one height; the ash rises five blocks to the west. In the last houses there one goes in through the gable and down.
+- The inn has four floors, each a block further to the side than the one below, and is 30 blocks high. Smoke stands over it, seen from far. The empty desk for the book is under its roof.
+- The cellar street lies under three houses in the south-west: two rows of cellars, a tap room and a store with one of the chests.
+- Guards: three on the square and street, the landlord with one more in the inn (the buried land's rare one, `supreme_bonescaller`), three below, two at the northern tents.
+- Chests: hall 1 (inn, under the roof), ruin 3 (store, a buried house, a tent), cache 5: one more than planned.
+
 The Lords' grounds are places too: each has a way in that shows the fight before it starts, one hidden find (a ruin chest) and the sketch in `lords-grounds.png`. Their blocks: `rays-shoal` sandstone and bleached timber; `cairn-saddle` blackstone, cobbled deepslate; `dry-quay` mud brick, spruce, chains; `unlit-pyre` stripped dark oak logs, blackstone; `pale-kneel` calcite and white concrete powder kept still by what lies under it, candles; `open-graves` podzol, stone brick, iron bars; `vigil-field` smooth basalt, polished diorite, soul lanterns.
 
 **Guards** come from the pack's mods as `WasteHostiles` has them, with stand-ins, named spots, ids from **32 upwards** (ids are for ever). Fallen hunters, a landlord, a foreman and a captain get vanilla bodies with armour if no fitting creature exists.
