@@ -38,5 +38,34 @@ Small things seen:
 
 Pictures: `s1.jpg`, `c1.jpg`, `a1.jpg`, and six larger ones in `s1-c1-large.jpg`, in the folder of the same name.
 
-## G4
-Running.
+## G4. The whole pack: NOT PASSED so far (two runs; a third is running)
+`tools/gate-pack.sh`, alone on this PC, with copies of two older worlds of its own pack.
+
+**`gate-pack.sh` can say PASSED when it is not.** Its last line looks for `RESULT .*WON`, and "NOT WON" matches that too. Run 2 ended with "PASSED: gates in the whole pack" although its only RESULT line is NOT WON.
+
+| Run | World | Old gate | New gate from the world's dice | Bosses | End |
+|---|---|---|---|---|---|
+| 1, 18:51 | New World (4) | not entered | at 8696 6856: never opened | none stood | closed by itself, code 0; FAIL |
+| 2, 19:03 | New World (3) | **entered**, 0 creatures | at 9544 6840: **never opened** | **16 of 16 stood** | closed by itself, code 0; "PASSED" is wrong |
+
+- **Run 1 was the wrong world, not a gate fault:** its hunter was saved dead (health 0, "You Died!"). `SealedGates.open` answers true for a dead hunter, `enter` then finds nobody alive and ends the gate without a word. The test could revive the hunter first, or say so.
+- **The new gate (run 2, living hunter):** the log has `the dice put a gate at 9544 6840`, then 120 seconds later `new-stones did not open`, then `opened false` and `NOT WON after 1 ticks`. No error between, and no "A SEALED GATE" message, which comes within 40 blocks of any open gate; the hunter hung about 18 blocks away. So no gate opened there. Not known yet: whether it was skipped (`build` gives up when all seven spots it tries are water) or never recorded. The third run keeps the world's gate list. So the fight, chest and way out of a new gate are **not tested here**; on eddiespc they were won.
+- **Creatures in the old gate:** none in `gate-old-in.png` either, about 8 seconds after entering: an empty ice corridor. Whether they come further in was not seen.
+- `gate-old-stones-in.png` is nearly black: the camera seems to stand inside the ground, so the old stones were not seen.
+
+The three bosses still open, all stood, fell and went, no blocks changed:
+
+| Boss | Health | Gone after its fall | Hardest blow | Drops of its own |
+|---|---|---|---|---|
+| kobolediator | 7,923 | 60 ticks | 78.0 | none (experience only) |
+| the_regalhart | 11,004 | 20 ticks | 78.0 | azalea, mushroom, moss, more |
+| solscarab_maximus | 12,104 | 20 ticks | 78.0 | quartz, red sand, meat, more |
+
+The other thirteen are as on eddiespc: `ferrous_wroughtnaut` never woke and no blow counted, `frostmaw` slept through. Blocks broken here: `posessed_paladin` 5 slabs, `ancient_remnant` 5 walls. Frame rates 111 to 119 at the picture moments, once 52 (`dracoscorpius-200`).
+
+Seen in the pictures (`g4-paladin-regalhart.jpg`):
+- **`posessed_paladin` takes the hunter's greatest health away:** 104, then 26, then **1 of 1**. It was back at 130 in the next boss's pictures.
+- **`the_regalhart`:** the hunter sits on something ("Press Left Shift to Dismount", MOUNT 563, later 1,224), so this hunter may not have been able to walk.
+- `entity.legendary_monsters.soul_pillar` shows as a raw name (that mod has no name for it).
+
+Both worlds were compared before and after: unchanged.
