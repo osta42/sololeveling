@@ -21,7 +21,7 @@ import java.util.List;
  * picture is drawn with (tools/GateConceptD3.java).
  */
 public final class GateD3Shapes {
-   static final List<String> NAMES = List.of("hall", "chorister", "sexton", "beadle", "churchwarden", "bell", "doors", "ripe", "jet", "cloud", "ring", "thread", "bank", "burst", "sleeper");
+   static final List<String> NAMES = List.of("hall", "chorister", "sexton", "churchwarden", "bell", "doors", "ripe", "jet", "cloud", "ring", "thread", "bank", "burst", "sleeper");
    /** Leaves of a cap's rim; swarms of motes on the wind; puffs of a cloud, a jet and a bank; mushrooms of a ring; knots of a thread. */
    public static final int LEAVES = 12, SWARMS = 26, PUFFS = 7, GUSTS = 9, WAVES = 16, RINGED = 14, KNOTS = 12, CAPS = GateD3Place.CAPS.size(), PENNANTS = GateD3Place.PENNANTS.length, LINKS = 6;
 
@@ -34,7 +34,6 @@ public final class GateD3Shapes {
          case "hall" -> hall(s);
          case "chorister" -> chorister(s);
          case "sexton" -> sexton(s);
-         case "beadle" -> beadle(s);
          case "churchwarden" -> churchwarden(s);
          case "bell" -> bell(s);
          case "doors" -> doors(s);
@@ -56,7 +55,7 @@ public final class GateD3Shapes {
    static final Mat FLESH = mat(CLOTH, .04, .1, 0xe4d6b8, 0xd8c8a6, 0xeee2c8), WINECAP = mat(CLOTH, .03, .3, 0x94222e, 0x821b28, 0xa62c36), TANCAP = mat(CLOTH, .02, .2, 0xa8693a, 0x965b30, 0xb87846), PALECAP = mat(CLOTH, .03, .2, 0xe0cfa6, 0xd2c094, 0xecdcb8),
       SPOT = mat(CLOTH, .08, .1, 0xf4ecd8, 0xeae0c8), GILL = mat(GLOW, 1.0, 0, 0xffc06a, 0xffcc80, 0xf6b45c), GILLDARK = mat(CLOTH, .1, 0, 0x8a5c34, 0x7a502c), LINENW = mat(CLOTH, .06, .05, 0xece8de, 0xdfdacd, 0xf6f3ea), CASSOCK = mat(CLOTH, .01, .05, 0x2c2338, 0x251d30, 0x342a42),
       WINECOAT = mat(CLOTH, .02, .05, 0x5c1830, 0x4e1428, 0x6a1e38), EARTHCOAT = mat(CLOTH, .01, .03, 0x4a3a2c, 0x403226, 0x564434), GILT = mat(METAL, .08, .9, 0xd8a640, 0xc69636, 0xe8b850), IRONW = mat(METAL, 0, .6, 0x5a5e64, 0x4e5258, 0x686c72), HAFT = mat(PLANK, 0, .1, 0x5a4028, 0x4e3722, 0x664930),
-      SHELF = mat(CLOTH, .02, .2, 0xc27c40, 0xb06e36, 0xd08a4c), SHELFRIM = mat(CLOTH, .08, .1, 0xf0dcae, 0xe4ce9c), DARKHOLE = mat(CLOTH, 0, 0, 0x1a1018, 0x140c12), SONG = mat(GLOW, 1.6, 0, 0xffd890), INK = mat(METAL, 0, .8, 0x15131c, 0x100e16, 0x1c1a26), INKCAP = mat(CLOTH, .05, .1, 0xe6dfd0, 0xd8d0be, 0xf0eadd),
+      SHELF = mat(CLOTH, .02, .2, 0xc27c40, 0xb06e36, 0xd08a4c), SHELFRIM = mat(CLOTH, .08, .1, 0xf0dcae, 0xe4ce9c), DARKHOLE = mat(CLOTH, 0, 0, 0x1a1018, 0x140c12), SONG = mat(GLOW, 1.6, 0, 0xffd890),
       TEALCAP = mat(CLOTH, .03, .3, 0x1c8078, 0x176c68, 0x24948a), EMBERCAP = mat(GLOW, .8, 0, 0xff8a34, 0xf67824), MOSSM = mat(ROCK, .02, 0, 0x5a7434, 0x4e662c), PAPER = mat(CLOTH, .1, .05, 0xf0e4c4, 0xe4d6b2), LEATHERB = mat(CLOTH, 0, .15, 0x5a2a1e, 0x4c2218),
       SPORE = mat(GLOW, .75, 0, 0xc4d860, 0xb4ca50, 0xd2e478), SPOREHEART = mat(GLOW, 1.3, 0, 0xeaf6a0), GOLDEN = mat(GLOW, 1.4, 0, 0xffc030, 0xffb01c, 0xffd050), GOLDHEART = mat(GLOW, 2.2, 0, 0xfff0b0), THREADM = mat(GLOW, 1.4, 0, 0xff62b4, 0xff7cc2), BLANKET = mat(CLOTH, .03, .05, 0x3c5a7c, 0x344e6c, 0x466890);
 
@@ -202,68 +201,6 @@ public final class GateD3Shapes {
       }
       s.bone("cap", "head", v(0, 25, 9));
       cap(s, 0, 25.6, 9, 10.4, 4.6, TANCAP, null, 1);
-   }
-
-   /** Keeps order at the service: a tall ink cap, its rim running down in black drops. */
-   static void beadle(SculptProps s) {
-      s.bone("all", "root", v(0, 0, 0));
-      s.bone("robe", "all", v(0, 22, 0));
-      skirt(s, 24, .6, 4.4, 8.6, 14, WINECOAT, GILT);
-      s.bone("body", "all", v(0, 22, 0));
-      s.box(-5.4, 21, -3.8, 5.4, 33.6, 3.8, WINECOAT);
-      s.box(-6.6, 31, -4.2, 6.6, 34.4, 4.2, WINECOAT);
-      s.disc(v(0, 22.6, 0), v(0, 1, 0), 6.2, 1.8, 6, INK);
-      for (int i = 0; i < 5; i++) {
-         for (int e = -1; e <= 1; e += 2) {
-            s.bar(v(e * .7, 23.6 + i * 2.1, 4.1), v(e * 3.6, 24.2 + i * 2.1, 4), v(0, 1, 0), .7, .6, GILT);
-         }
-      }
-      s.box(-2, 31.6, 3.4, 2, 34.6, 5, LINENW);
-      s.bar(v(0, 33.4, 4.6), v(0, 27.4, 5), v(1, 0, 0), 3, .8, LINENW);
-      // a short cape
-      for (int i = 0; i < 10; i++) {
-         double a = Math.PI * 2 * (i + .5) / 10, c = Math.sin(a), d = Math.cos(a);
-         s.bar(v(c * 8.4, 28, d * 6.4), v(c * 4.6, 35, d * 3.8), v(d, 0, -c), 5, 1, i % 2 == 0 ? WINECOAT : CASSOCK);
-         s.bar(v(c * 8.6, 27.6, d * 6.6), v(c * 8.2, 28.8, d * 6.2), v(d, 0, -c), 5.1, 1.2, GILT);
-      }
-      for (int e = -1; e <= 1; e += 2) {
-         String side = e > 0 ? "L" : "R";
-         s.bone("arm" + side, "body", v(e * 6.6, 32.4, 0));
-         s.limb(v(e * 6.4, 32.6, 0), v(e * 9.4, 24.6, 1.6), 3.4, WINECOAT);
-         s.bone("fore" + side, "arm" + side, v(e * 9.4, 24.8, 1.6));
-         // sleeves as wide as sails
-         for (int i = 0; i < 4; i++) {
-            double w = 3.4 + i * 1.1, z = 2.4 + i * 2.6, y = 23.8 - i * 1.3;
-            s.bar(v(e * 9.4 - w * .5, y, z), v(e * 9.4 + w * .5, y, z), v(0, 1, .5), 3 + i * .5, 3, WINECOAT);
-            s.bar(v(e * 9.4, y - 1, z), v(e * 9.4, y - 5 - i * 1.6, z - .6), v(1, 0, 0), .9, 3, i == 3 ? GILT : CASSOCK);
-         }
-         s.limb(v(e * 9.4, 20.4, 10.6), v(e * 9.2, 19.6, 13), 2.2, FLESH);
-      }
-      s.bone("staff", "foreR", v(-9.2, 19.8, 12.8));
-      s.limb(v(-9.2, -14, 12.8), v(-9.2, 36, 12.8), 1.3, INK);
-      s.disc(v(-9.2, 37.4, 12.8), v(0, 1, 0), 2.1, 3, 6, GILT);
-      s.disc(v(-9.2, 37.4, 12.8), v(1, 0, 0), 1.9, 3, 6, GILT);
-      s.disc(v(-9.2, 33.4, 12.8), v(0, 1, 0), 1.6, 1, 5, GILT);
-      s.limb(v(-9.2, -14.6, 12.8), v(-9.2, -11, 12.8), 1.9, GILT);
-      s.bone("head", "body", v(0, 34.4, 0));
-      s.limb(v(0, 33.6, 0), v(0, 41, .3), 5, FLESH);
-      s.box(-2, 36.4, 2.2, -.6, 38, 3, DARKHOLE);
-      s.box(.6, 36.4, 2.2, 2, 38, 3, DARKHOLE);
-      s.bone("cap", "head", v(0, 40, 0));
-      double[] r = {6.3, 6.6, 6.2, 5.3, 3.9, 2.1};
-      for (int i = 0; i < 6; i++) {
-         s.disc(v(0, 39.4 + i * 2.5, 0), v(0, 1, 0), r[i], 2.7, 7, i == 0 ? INK : INKCAP);
-      }
-      for (int i = 0; i < 22; i++) {
-         double a = i * 2.4, y = 41 + 10 * hash(i, 5, 2), q = 6.7 * Math.sqrt(Math.max(.06, 1 - Math.pow((y - 40) / 14, 2)));
-         s.shard(v(Math.cos(a) * q, y + 1, Math.sin(a) * q), v(Math.cos(a) * (q + 1.4), y - 1.8, Math.sin(a) * (q + 1.4)), 1.7, INKCAP);
-      }
-      s.disc(v(0, 39.4, 0), v(0, 1, 0), 5.4, 1, 6, GILL);
-      s.bone("drops", "cap", v(0, 39, 0));
-      for (int i = 0; i < 12; i++) {
-         double a = Math.PI * 2 * i / 12, l = 1.6 + 3.4 * hash(i, 9, 4);
-         s.shard(v(Math.cos(a) * 6.2, 39.2, Math.sin(a) * 6.2), v(Math.cos(a) * 6.4, 38.4 - l, Math.sin(a) * 6.4), 1.1, INK);
-      }
    }
 
    /** Takes the service where the Incumbent cannot come: sixty units, teal and ember as he is, a cope stiff with fungus, a crook. */

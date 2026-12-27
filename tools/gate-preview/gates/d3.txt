@@ -1,0 +1,24 @@
+act chorister SING 10 20 28 44
+act chorister BOOK 8 13 20
+act chorister OPEN 10 15 20
+act sexton SPADE 10 16 20 40
+act sexton DIG 7 14 40
+act sexton OPEN 10 15
+act churchwarden CROOK 14 19 24 40
+act churchwarden BREATH 16 32 42 70
+act churchwarden RING 12 34
+act churchwarden THREADS 13 24 50
+act churchwarden OPEN 10 15 30
+prop ripe 0 1 2 at 5 14 200
+prop jet 0 at 4 12 26
+prop cloud 0 at 20 90
+prop bank 24 at 20 50 70
+prop burst 0 at 5 14
+prop ring 19 29 at 12 30
+prop thread 6 12 at 12 23
+prop doors 0 1 at 14 40
+prop bell 0 1 at 10
+prop sleeper 0 at 30
+view night 0 0.5 29 180 -2 mood=2 hall=64
+view nightyard 0 -3.5 5 180 -20 mood=2 hall=64
+view nighthigh 32 26 38 142 30 mood=2 hall=64
