@@ -363,6 +363,8 @@ What is left, in this order, each step pushed by itself:
 - Pictures in the game by day and night (`hollowcrown/tools/gate-views.txt`, `gate-below-views.txt` for those without the game).
 - The nearest road fight of V1 (King's Road, 715) stays at least 61 blocks from the middle.
 
+**Again on the code merged with the newest `claude/wasteland` (58616d27), new test world:** server 1,070/0 without the gates, client 424/0, the frame's own check, the captain and the restart run all passed; places, land, ring, roads, westgate good.
+
 **Not checked:** the pack's own Haunted Knight, guards and Door Knights here; how hard the fight feels with real skills; Lootr's own rolls; shader packs; frame rate; a person playing.
 
 **Left for later:** street lamps, little ruins and rocks, the stone train, the other places.
