@@ -23,7 +23,7 @@ The hunter comes. The bell stops. She can get up.
 | **A king's name is not spoken or written while he is dying.** It is said that a name calls. A herald cries it once, aloud, when he is dead | Everywhere the name should stand there is a gap. No herald ever cried it, and it was forgotten. It has been on the map all the time: the **Halemark**, Hale's own country |
 | **Seven things bury a king:** a pall, a stone, a crossing, a fire, tears, a grave, a name | Six Lords stand in the ash with six of them. The seventh is missing, and only a reader can supply it |
 | **What is taken from one place is missing in another** | The land's level is how much has been taken there. The monsters are what moved into the gap |
-| **What will not end, grows** | Whoever has waited longest in the ash is a giant. Veda was a small woman |
+| **Whoever will not put his work down is not put down either** | Dole sat at his desk for 131 winters, Flax painted for sixty; neither noticed. They ended on the day they stopped. In the ash it shows on the outside as well: **what will not end, grows.** Veda was a small woman |
 | **The hospital counts its dead.** Five figures, in the order they died: `docs/floors/05-mortuary.md` | 00001 is kept for the king. 48112 is the last. A hunter's ticket says 48113 |
 | **While the passing bell rings, nobody rises** | The reason a whole land of mourners never went home |
 
@@ -37,7 +37,7 @@ The hunter comes. The bell stops. She can get up.
 | **Orla Penn** | Night nurse at bed 1, later of the Reservoir ward | The tall nurse under the ice, floor 12 | Times and facts. No adjectives |
 | **Perrin Dole** | Night porter at the admitting desk | Died at the desk: **48112**, the last. The System talks as he did | Polite, orderly, warm |
 | **Ambrose Lathe** | Undertaker, came the first night to measure the king | Froze on the doorstep the second night: **00002**. The Mortician, floor 5 | Figures and dry jokes |
-| **Idony Flax** | Painter | Painted the king's window for sixty years | Colours, gossip |
+| **Idony Flax** | Painter | Painted the king's window for sixty years. Then she was asked in to tea, went, and died that week, content | Colours, gossip |
 | **Anselm Hollin** | Stoker of the incinerator | Wrote 19,997 names on a wall, the last his own, unfinished: 19999 | Plain, short of breath |
 | **Osper Thwaite** | Chaplain | Split in two over one prayer: the Fractured Apostle | A sermon that argues with itself |
 | **Hew Garrick** | Goldsmith of the crowns | The gold of floor 16 | Complaints about work |

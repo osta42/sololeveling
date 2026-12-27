@@ -1,15 +1,28 @@
 # The story: the king who would not die
 
-Owner, 2026-12-24: "completely overhaul the quest book and storyline as much as you please ... guiding/well encouraged but not MANDATORY"; "the hollowcrowj region names could be overhauled. Hallow crown don't fit"; "And then it just turns into a regular forever world after the ending". No quiz: every choice here is a default the owner can change.
+**What holds now (27 December 2026).** The owner that night: "you can do whatver you want, whatever you think is best for the story of the land"; "run another session for the best story and quest book overhaul that is super deep and has alot of lore to explore". That replaces the choice of 24 December of "almost no story". **The deep story is written and not built yet;** the game as installed is what the second half of this page describes.
 
-## In short
-A king lay dying, and his surgeon promised he would not. The Citadel was built round his bed as a hospital. The treatment took its strength from the land, ring by ring, so a land's level is how deep the sickness has soaked in. Mourners came for a funeral that never happened; they are still there.
+| Page | What is in it |
+|---|---|
+| [story/LORE.md](story/LORE.md) | the whole truth: people, timeline, every region, boss, floor and gate, eleven mysteries and their answers. Spoils everything |
+| [story/PIECES.md](story/PIECES.md) | 105 books, letters, signs and songs, word for word, with where each lies |
+| [story/QUESTBOOK.md](story/QUESTBOOK.md) | the quest book, second edition, page by page |
+| [story/BUILDING.md](story/BUILDING.md) | how and in which order it is built and tested |
 
-**How it is told (owner, 2026-12-24: "I do also like the idea of just having almost no story ... lets do it"):** hardly at all. The place tells it: a bell, a castle with a hospital under it, a king who will not die, then silence and flowers. The rest of this page is what is true, not what the game says out loud.
+## The story in short
+King Hale fell ill, was afraid, and asked his surgeon for one more night, because his little girl was on the road. The surgeon promised, left out the word "tonight" when he told it, and has kept the promise for 213 winters. The Citadel was built round the bed, and the strength for it was taken from the land, ring by ring: a land's level is how much has been taken there. The girl came on the third day and was sent away. She waits in the ash to this day, on her knees, because mourners may not rise while the passing bell rings. The bell is her father, ringing for her to come in.
 
-The System is his night bell. Every night he rings for someone to come and let him go. Nobody strong enough could hear it, so the bell learned to teach them. The hunter only learns this on floors 19 and 20.
+What is poured into him he gives away again at night, down the bell-wire, to whoever can hear it. That is the System, and a hunter's levels are his gift. When the First Patient rests, the bell stops, and she can get up. The powers stay: he left them to you.
 
-When the First Patient rests, the bell stops. The powers stay. **From then on it is an ordinary forever world:** nothing closes, nothing resets, nothing calls.
+## How it is told
+- **The place tells it first,** as before: a bell, a castle with a hospital under it, a king who will not die, then silence and flowers. A player who reads nothing loses nothing.
+- **Whoever wants more finds it:** pieces to read lie in the lands, the camps, the ash, the Citadel, and in the chest of each floor. Witnesses contradict each other, and a careful reader can work out who is right.
+- No text opens by itself, no speeches, nothing written inside the floors and gates.
+- The quest book's grey lines speak in one voice, that of the night porter. White text is a plain guide.
+- The king's name is given nowhere in the game. It is a riddle.
+
+## After the ending
+**It is an ordinary forever world:** nothing closes, nothing resets, nothing calls.
 
 ## Names
 The mod's id, its files and the saved ids stay `hollow_crown`; only what a player reads changed, so no world is broken by it. Signs already built in a generated world keep their old words.
@@ -39,6 +52,8 @@ The 20 camps:
 
 Between the ways: Tollbell Camp, Huntsman's Rest, Saltrock Camp, the Last Toll.
 
+---
+# As built and installed today
 ## What the world does (Solo Leveling 2.68.0, Hollow Crown 0.19.0)
 **The bell** (`KingsBell`, sound made in `BellSound`, on the Ambient slider)
 - Out in the lands: one faint stroke at midnight. Nether and End: nothing.
@@ -57,7 +72,7 @@ Between the ways: Tollbell Camp, Huntsman's Rest, Saltrock Camp, the Last Toll.
 
 **Words left:** the start message, the short message when the lift opens, "the bell has stopped" at the end, and at most one short line on a page of the quest book. The lines per land and per floor (2.67.0) are gone.
 
-## The quest book (`tools/GenQuests.java`): 15 chapters, 209 pages
+## The quest book today (`tools/GenQuests.java`): 15 chapters, 209 pages
 **The Bell** (the story): I The Bell, II The Sickening Road, III Kingswake, IV The Infirmary (floors 1 to 10), V The Patient (11 to 20), VI The Forever World.
 **The Hunter:** Gates, Raids and Ranks; Five Ways to Fight; Arms of a Hunter; The Great Hunts.
 **Side Books:** The Smithy, Honest Work, Hunter's Kitchen, The Wide World, Dragons.
