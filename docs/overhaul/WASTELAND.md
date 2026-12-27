@@ -8,11 +8,11 @@ The land is the Greywaste in the code and the **Ashen Vigil** in the game. Older
 
 ## 1. Why the owner found nothing
 Read from their two newest worlds on 27 December, without changing them:
-- **The 22 old places do stand in "New World (14)".** All 15 that were looked up are there with their blocks, 14 of them with their chests. The whole ring is generated there (Chunky).
-- **In "New World (15)"** the only ash with any time spent in it is a patch about 200 by 200 blocks just inside the fog, near x 500, z 2,900. The nearest place, `rift-south` (960, 2,290), is about 700 blocks from there.
+- **The 22 old places do stand in "New World (14)".** All 15 that were looked up have their blocks there, and 14 their chests (the fifteenth, the Broken Arch, was looked at only in part). The whole ring is generated there (Chunky).
+- **In "New World (15)"** the only ash with any time spent in it is a patch about 200 by 200 blocks just inside the fog, near x 500, z 2,900. The nearest place, `rift-south` (960, 2,290), is about 750 blocks from there.
 - **The ring is huge and thin.** Someone standing at a random spot is within 190 blocks (about what 12 chunks of view show) of a place 13 times in 100. The mean way to the nearest place is 450 blocks. Off the roads nothing points the way.
 
-So more places alone would not mend it: **finding them is part one of the work** (section 3). With the 21 new places the two numbers become 24 in 100 and 314 blocks, before any pointing.
+So more places alone would not mend it: **finding them is part one of the work** (section 3). With the 21 new places the two numbers become 24 in 100 and 317 blocks, before any pointing.
 
 ## 2. The idea
 A funeral has waited here for longer than anyone remembers, because the king will not die. **Each of six Lords holds one thing the funeral needs and has never been allowed to use it.** Whoever beats all six has everything the funeral lacked. Then the procession comes, with an empty bier.
@@ -155,7 +155,7 @@ Set exactly, by tag, as `CitadelSpoils.level` does for its bosses; a hunter past
 **The end:** the bier is set down on its stand, the lanterns are put out one by one, the ash fall over the field stops for that day. No attack may leave a hunter helpless for more than 3 s.
 
 ## 6. The places
-Middles are fixed except for a move of up to 60 blocks by piece 1 (even ground, no find in the way). All are at least 70 blocks from an old place's build, 110 from a camp's and from each other's (one pair: 72 and 86, worked out edge to edge), 30 from a road and 45 from the wanderer's round. **Checked by arithmetic on the plan, not in the game.** "Reach" is how far the build goes from the middle, as a circle.
+Middles are fixed except for a move of up to 60 blocks by piece 1 (even ground, no find in the way). All are at least 70 blocks from an old place's build, 110 from a camp's and from each other's, 30 from a road and 45 from the wanderer's round. **Checked by arithmetic on the plan, not in the game.** "Reach" is how far the build goes from the middle, as a circle.
 
 | No. | Place | x, z | Reach | Land |
 |---|---|---|---|---|
