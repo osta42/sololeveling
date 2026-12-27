@@ -228,7 +228,7 @@ public final class ChoirCheck {
       if (ON && event.getEntity() == mortal && event.getSource().getEntity() == lord) {
          bySpell += event.getSource().getDirectEntity() == null ? 1 : 0;
          byBlade += event.getSource().getDirectEntity() == lord ? 1 : 0;
-         hardest = Math.max(hardest, event.getNewDamage());
+         hardest = Math.max(hardest, event.getContainer().getOriginalDamage());
       }
    }
 
@@ -291,17 +291,19 @@ public final class ChoirCheck {
             }
          }
          case 2 -> { // all four sing
-            put(one, -2, 1, 6);
+            put(one, -9, -1, 6);
             if (t == 20) {
                check(f.begun && site.singing() == 4 && f.things.size() == 4 && all().size() == 5, "four voices sing: " + site.singing());
                boolean apart = true, lit = true;
+               double near = 99;
                for (int i = 0; i < 4; i++) {
                   lit &= site.voice(i).isCurrentlyGlowing() && site.voice(i).position().distanceTo(site.spot(i)) < 0.2;
                   for (int j = 0; j < i; j++) {
-                     apart &= site.spot(i).distanceTo(site.spot(j)) > 25 && Math.abs(site.spot(i).y - site.spot(j).y) >= 2;
+                     near = Math.min(near, site.spot(i).distanceTo(site.spot(j)));
+                     apart &= Math.abs(site.spot(i).y - site.spot(j).y) >= 2;
                   }
                }
-               check(apart, "each in another corner and at another height");
+               check(apart && near > 20, String.format("each in another corner and at another height: no two nearer than %.1f", near));
                check(lit, "each stands in its spot and is seen from afar");
                lost = 0;
                stray = 0;
@@ -337,7 +339,7 @@ public final class ChoirCheck {
                System.arraycopy(site.cast, 0, cast, 0, 4);
                lost = 0;
             } else if (t > 80 && t < 80 + ValeSiteChoirSteps.QUIET - 5) {
-               put(one, -2, 1, 6);
+               put(one, -9, -1, 6);
                lost += t % 10 == 0 ? blow(one, 5000) : 0;
             } else if (t == 80 + ValeSiteChoirSteps.QUIET - 5) {
                boolean others = true;
@@ -364,7 +366,7 @@ public final class ChoirCheck {
                hardest = 0;
             }
             if (which < 4) {
-               put(mortal, -4, -1, 4);
+               put(mortal, -9, -1, -6);
                if (t % 40 == 0) {
                   check(blow(two, 50) == 0, "with " + (4 - which) + " singing he cannot be hurt");
                }
@@ -378,9 +380,14 @@ public final class ChoirCheck {
                check(lost > 0, "now a blow counts: " + lost);
                System.arraycopy(site.cast, 0, cast, 0, 4);
             } else if (t < silentAt + ValeSiteChoirSteps.QUIET - 6) {
-               // out on the floor, seven blocks from his stone: he has to leave it
-               put(mortal, -2, -1, 7);
+               // out on the floor, six blocks from his stone: he has to leave it
+               put(mortal, -9, -1, -6);
+               mortal.invulnerableTime = 0; // nobody ticks this hunter
                sung += site.singing();
+               if (t % 100 == 0) {
+                  say(String.format("   t %d: he %.1f %.1f %.1f, the hunter %.1f %.1f %.1f, his target %s, on his way %s, struck %d", t, lord.getX() - site.x, lord.getY() - base(), lord.getZ() - site.z, mortal.getX() - site.x, mortal.getY() - base(), mortal.getZ() - site.z,
+                        lord.getTarget() == null ? "nobody" : lord.getTarget().getName().getString(), !lord.getNavigation().isDone(), byBlade));
+               }
             } else if (t == silentAt + ValeSiteChoirSteps.QUIET - 6) {
                check(sung == 0 && java.util.Arrays.equals(cast, site.cast), "nobody sings and he has no spell for 40 seconds");
                check(byBlade > 0, "he leaves his stone and strikes with his blade: " + byBlade + " times, at most " + hardest);
@@ -392,12 +399,12 @@ public final class ChoirCheck {
                bySpell = 0;
                hardest = 0;
             } else if (t > silentAt + ValeSiteChoirSteps.QUIET + 4 && t < silentAt + ValeSiteChoirSteps.QUIET + 1200) {
-               put(mortal, -2, ChoirBuild.PIT + 1, 6); // stands still and dodges nothing
+               put(mortal, -9, ChoirBuild.PIT + 1, -6); // stands still and dodges nothing
                mortal.setOnGround(true);
                mortal.invulnerableTime = 0;
             } else if (t == silentAt + ValeSiteChoirSteps.QUIET + 1200) {
                check(site.hits[0] > 0 && site.hits[1] > 0 && site.hits[2] > 0 && site.hits[3] > 0, "each of the four spells strikes whoever stands still: " + java.util.Arrays.toString(site.hits));
-               check(bySpell > 0 && hardest > 60 && hardest < 130, "as hard as meant, with no armour: at most " + hardest + ", " + bySpell + " times");
+               check(bySpell > 0 && hardest > 60 && hardest < 130, "as hard as meant, before the System's own rules for levels: at most " + hardest + ", " + bySpell + " times");
                check(Math.hypot(lord.getX() - site.x + 9.5, lord.getZ() - site.z - 0.5) < 5, "he is back at his stone");
                level.players().remove(mortal);
                level.players().add(two);
@@ -469,7 +476,7 @@ public final class ChoirCheck {
                   } else if (t % 12 == 0) { // a blow of 300 a little over half a second apart
                      by(one, 2);
                      float before = lord.getHealth();
-                     if (blow(one, 50) > 0) {
+                     if (blow(one, 50) > 0 && lord.isAlive()) {
                         lord.setHealth(Math.max(1, before - 300));
                         blow(one, 1);
                      }

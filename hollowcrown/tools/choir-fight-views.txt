@@ -1,0 +1,5 @@
+ch-fight-1-waits -128 +12 742 90 0
+ch-fight-2-sings -128 +12 742 90 0
+ch-fight-3-night -128 +12 742 90 0
+ch-fight-4-near -128 +12 742 90 0
+ch-fight-5-voice -128 +12 742 90 0

@@ -319,6 +319,10 @@ final class ValeSiteChoirSteps extends WasteSite {
          this.beatTime(level, lord, hunters, tick);
       } else {
          sight(lord, 48);
+         if (tick % 10 == 0 && !(lord.getTarget() instanceof ServerPlayer at && hunters.contains(at))) {
+            // off his stone, at whoever is nearest, wherever on his ground that is
+            hunters.stream().filter(p -> !p.isCreative() && lord.canAttack(p)).min(java.util.Comparator.comparingDouble(lord::distanceToSqr)).ifPresent(lord::setTarget);
+         }
          if (tick % 10 == 0) {
             level.sendParticles(ParticleTypes.CRIT, lord.getX(), lord.getY() + 1.6, lord.getZ(), 5, 0.4, 0.8, 0.4, 0.05);
          }

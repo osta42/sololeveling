@@ -70,7 +70,17 @@ final class ChoirBuild {
       this.stands();
       this.chests();
       this.green();
+      this.lights();
       this.guards();
+   }
+
+   /** Somebody still lights candles here: along the stage's edge, by the middle stair, and at each voice's stone. */
+   private void lights() {
+      for (int[] at : new int[][] {{-21, STAGE + 1, -11, 2}, {-21, STAGE + 1, -4, 3}, {-21, STAGE + 1, 4, 2}, {-21, STAGE + 1, 11, 3}, {7, MID + 1, -3, 3}, {7, MID + 1, 3, 2}}) {
+         if (this.is(at[0], at[1] - 1, at[2]) != null && this.solid(at[0], at[1] - 1, at[2])) {
+            this.set(at[0], at[1], at[2], candles(Blocks.CANDLE, at[3], true));
+         }
+      }
    }
 
    // ---- small helpers, heights from the middle's ground
@@ -255,6 +265,9 @@ final class ChoirBuild {
    private void seat(int x, int z, double r) {
       int top = row(r);
       double slid = this.slid(x, z), wild = this.k.noise(x, z, 6, 5), u = this.k.chance(x, 6, z), stair = aisle(x, z, r);
+      // one long stone after another along the curve, so that the rows read as rows from above too
+      double stone5 = Math.toRadians(round(x, z)) * r / 5 + 0.37 * top;
+      double laid = u < 0.12 ? this.k.chance(x, 7, z) : this.k.chance((int)Math.floor(stone5), 6, 100 + top);
       Direction out = outward(x, z);
       if (slid > 0.15) {
          // earth and broken seats, lying as they came to rest
@@ -268,7 +281,7 @@ final class ChoirBuild {
       }
       if (r >= COLUMNS || r >= WALK && r < UPPER) {
          // the two walks: paved, the grass coming in from the sides
-         this.column(x, z, top, this.earth, wild > 0.3 && u < 0.75 ? (u < 0.4 ? Blocks.GRASS_BLOCK : Blocks.MOSS_BLOCK).defaultBlockState() : this.paving.at(x, this.y0 + top, z));
+         this.column(x, z, top, this.earth, wild + 0.25 * (u - 0.5) > 0.3 ? (wild > 0.42 ? Blocks.GRASS_BLOCK : Blocks.MOSS_BLOCK).defaultBlockState() : this.paving.at(x, this.y0 + top, z));
          return;
       }
       if (stair < 1.25) {
@@ -285,11 +298,11 @@ final class ChoirBuild {
          return;
       }
       // a seat: a pale edge standing a little over the row below it
-      double worn = wild + 0.5 * (u - 0.5);
+      double worn = wild + 0.4 * (laid - 0.5);
       if (worn > 0.62) {
          this.column(x, z, top, this.earth, Blocks.MOSS_BLOCK.defaultBlockState());
       } else {
-         Block edge = worn > 0.34 ? Blocks.MOSSY_STONE_BRICK_STAIRS : worn > 0.2 ? Blocks.ANDESITE_STAIRS : u < 0.2 ? Blocks.SMOOTH_QUARTZ_STAIRS : u < 0.66 ? Blocks.POLISHED_DIORITE_STAIRS : Blocks.DIORITE_STAIRS;
+         Block edge = worn > 0.34 ? Blocks.MOSSY_STONE_BRICK_STAIRS : worn > 0.2 ? Blocks.ANDESITE_STAIRS : laid < 0.1 ? Blocks.SMOOTH_QUARTZ_STAIRS : laid < 0.7 ? Blocks.POLISHED_DIORITE_STAIRS : Blocks.DIORITE_STAIRS;
          this.column(x, z, top, this.earth, WasteKit.under(edge, out));
       }
    }
@@ -934,7 +947,7 @@ final class ChoirBuild {
          }
       }
       if (h > LOW) {
-         this.set(x + side.getStepX() + to.getStepX(), h + 1, z + side.getStepZ() + to.getStepZ(), candles(Blocks.CANDLE, 2, false));
+         this.set(x + side.getStepX() + to.getStepX(), h + 1, z + side.getStepZ() + to.getStepZ(), candles(Blocks.CANDLE, 3, true));
       }
    }
 

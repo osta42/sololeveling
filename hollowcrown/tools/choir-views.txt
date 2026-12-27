@@ -17,9 +17,10 @@ ch-night-road -34 +3 787 121.0 -3 k
 ch-night-crest -105 +12.6 742 90.0 14 k
 ch-night-stage -157 +3.6 742 -90.0 2 k
 ch-below -153 96.6 748 170.0 4 n
-ch-cellar -150 96.6 752 0.0 4 n
+ch-cellar -152 96.6 760 -30 0 n
 ch-wing-south -146 +3.6 752 40.0 0 n
 ch-wing-north -145 +3.6 731 130.0 0 n
-ch-passage -103 +6.6 742 90.0 0 n
+ch-passage -103 108.6 742 90.0 0 n
 ch-wedge -130 +3.6 748 -45.0 -10 n
 ch-night-tower -138 +6.6 760 145.0 -8 k
+ch-board -30 +2.6 786 -140 4 n

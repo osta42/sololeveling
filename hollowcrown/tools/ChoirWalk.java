@@ -215,6 +215,7 @@ public final class ChoirWalk {
          shut = c -> ways.stream().anyMatch(w -> w != open && w.test(c)) && !open.test(c);
          say(near(from(rim()), spots[0][0], spots[0][1], spots[0][2]), "from " + way[i] + " alone one comes to the lectern");
       }
+      say(board(), "the board by the road names the Choir Steps and no place that is not there");
       // the way down from each wing alone
       for (int side = -1; side <= 1; side += 2) {
          int s = side;
@@ -264,6 +265,34 @@ public final class ChoirWalk {
       }
       System.out.flush();
       System.exit(0);
+   }
+
+   /** Reads the boards near the road's post straight from the wayside's own list. */
+   private static boolean board() {
+      boolean named = false, wrong = false;
+      try {
+         var spots = Class.forName("com.hollowcrown.ValleyWayside$All").getDeclaredField("BY_CHUNK");
+         spots.setAccessible(true);
+         for (Object list : ((Map<?, ?>)spots.get(null)).values()) {
+            for (Object spot : (List<?>)list) {
+               var tag = spot.getClass().getDeclaredField("tag");
+               var x = spot.getClass().getDeclaredField("x");
+               var z = spot.getClass().getDeclaredField("z");
+               tag.setAccessible(true);
+               x.setAccessible(true);
+               z.setAccessible(true);
+               if (tag.get(spot) != null && Math.hypot(x.getInt(spot) + 28, z.getInt(spot) - 780) < 40) {
+                  String text = tag.get(spot).toString();
+                  System.out.println("      board at " + x.getInt(spot) + " " + z.getInt(spot) + ": " + text.replaceAll(".*front_text:", ""));
+                  named |= text.contains("Choir");
+                  wrong |= text.contains("Weavers");
+               }
+            }
+         }
+      } catch (ReflectiveOperationException e) {
+         System.out.println("      " + e);
+      }
+      return named && !wrong;
    }
 
    /** Blocks to walk from here to every spot, -1 where one cannot come. */
