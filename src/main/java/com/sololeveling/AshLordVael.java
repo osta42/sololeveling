@@ -108,7 +108,7 @@ public final class AshLordVael extends AshPlan {
       private float[] clear;
       /** For every column the nearest one in open ash, -1 if there is none. */
       private int[] open;
-      private int looked;
+      private int looked, shut;
       private int cx, cz, half;
       private double side = 1.0, high;
       private int last, since, casts, pulls, drops;
@@ -549,7 +549,10 @@ public final class AshLordVael extends AshPlan {
             distance = flat(this.getX(), this.getZ(), hunter);
          }
          this.round(level, hunter, this.gap > 0 ? 0.36 : 0.44);
-         if (this.gap <= 0) {
+         // most of what it does it does standing still: not in a rock, unless there is no way out of it within three seconds
+         boolean in = !this.glides() && (this.inside(this.getX(), this.getZ()) || this.rock(this.getX(), this.getZ()));
+         this.shut = in ? this.shut + 1 : 0;
+         if (this.gap <= 0 && (!in || this.shut > 60)) {
             this.act(this.next(hunter, distance));
          }
       }

@@ -173,16 +173,20 @@ final class AshLordVaelTest {
       }
       // however it came into the rock, it is out of it in a second
       for (double[] at : new double[][] {{10.5, 0.5}, {13.5, 3.5}, {8.5, -2.5}, {14.4, 0.5}}) {
-         lord.act(GateLord.REST);
-         lord.setPos(at[0], lord.getY(), at[1]);
-         int ticks = 0;
-         while (ticks < 200 && lord.rock(lord.getX(), lord.getZ())) {
-            stand(level, one, -6.5, 0.5);
-            stand(level, two, -6.5, 1.5);
-            step(lord, 1);
-            ticks++;
+         for (int gap : new int[] {0, 30}) {
+            // 0: it is just about to begin an attack, and must not do so in there
+            lord.act(GateLord.REST);
+            lord.gap = gap;
+            lord.setPos(at[0], lord.getY(), at[1]);
+            int ticks = 0;
+            while (ticks < 200 && lord.rock(lord.getX(), lord.getZ())) {
+               stand(level, one, -6.5, 0.5);
+               stand(level, two, -6.5, 1.5);
+               step(lord, 1);
+               ticks++;
+            }
+            check("out of the rock from " + at[0] + " " + at[1] + ", " + gap + " before its next attack (" + ticks + " ticks)", ticks <= 20);
          }
-         check("out of the rock from " + at[0] + " " + at[1] + " (" + ticks + " ticks)", ticks <= 20);
       }
       // a rock that was not there when it went to sleep: it sees it, and swims round it from then on
       List<BlockPos> built = new java.util.ArrayList<>();
