@@ -225,6 +225,26 @@ public final class Spells {
       }
    }
 
+   /** A summon's own blow, not one of its spells: in a Mage's service it is of the summoning spell and its school, as its bolts are. */
+   public static boolean fist(net.minecraft.world.entity.Mob summon, Entity target, DamageSource source, float amount, Operation<Boolean> hurt) {
+      String id = summoners.isEmpty() ? null : summoners.get(BuiltInRegistries.ENTITY_TYPE.getKey(summon.getType()).toString());
+      Spell spell = id == null ? null : table.get(id);
+      if (spell == null || !(summon instanceof OwnableEntity owned) || !(owned.getOwner() instanceof ServerPlayer owner) || target == owner || Jobs.of(Sys.data(owner)) != Jobs.Job.MAGE) {
+         return hurt.call(target, source, amount);
+      }
+      var type = summon.level().registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.DAMAGE_TYPE)
+         .getHolder(ResourceLocation.fromNamespaceAndPath("spell_power", spell.element.name().toLowerCase(java.util.Locale.ROOT)));
+      DamageSource magic = type.isEmpty() ? source : new DamageSource(type.get(), summon, owner);
+      Cast cast = CASTS.getOrDefault(owner.getUUID(), Map.of()).get(id);
+      Strike outer = now;
+      now = new Strike(spell, cast == null ? new Cast(owner.level().getGameTime()) : cast);
+      try {
+         return hurt.call(target, magic, amount);
+      } finally {
+         now = outer;
+      }
+   }
+
    /** A spell heals: a Support Mage's by a share of the target's health, an Attack Mage's by half of what it did. */
    public static void heal(LivingEntity target, float amount, Operation<Void> heal, LivingEntity caster, Holder<?> holder) {
       ServerPlayer healer = caster instanceof ServerPlayer player ? player : caster instanceof OwnableEntity summon && summon.getOwner() instanceof ServerPlayer owner ? owner : null;

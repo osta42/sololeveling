@@ -486,7 +486,8 @@ public final class MageSim {
       });
    }
 
-   /** Cooldown spells (8 s and more) that landed for less than 5,000 or more than 10,000. */
+   /** Cooldown spells (8 s and more) that landed for less than {@link MageNumbers#SHORT} or more than {@link MageNumbers#LONG}. */
+   private static final String RANGE = String.format(java.util.Locale.ROOT, "%,.0f to %,.0f", MageNumbers.SHORT, MageNumbers.LONG);
    private final List<String> outside = new ArrayList<>();
    private final List<String> rules = new ArrayList<>();
 
@@ -606,7 +607,7 @@ public final class MageSim {
          + "\"Measured\" is the whole cast on that one creature. \"On the bench\" is the same with the bench's 69.3 spell power, to compare with the aim in MageNumbers.\n\n"
          + "| Spell | School | Kind | Time | Cooldown | Mana paid | Spell power | Hits | Measured | On the bench | Aim | Off by |\n|---|---|---|---|---|---|---|---|---|---|---|---|\n");
       this.lines.forEach(l -> s.append(l).append('\n'));
-      s.append("\n## Cooldown spells outside 5,000 to 10,000\n\nThe owner tunes these while playing. Everything is in `src/main/java/com/sololeveling/MageNumbers.java`: `SHORT` and `LONG` move all cooldown spells, "
+      s.append("\n## Cooldown spells outside " + RANGE + "\n\nThe owner tunes these while playing. Everything is in `src/main/java/com/sololeveling/MageNumbers.java`: `SHORT` and `LONG` move all cooldown spells, "
          + "`QUICK` and `QUICK_SLOW` the quick ones. For one spell alone, set its line in `LANDED` (add one if it has none): half the number there makes the spell twice as strong. "
          + "`BENCH` stands for 69.3 spell power; a staff with more hits harder in proportion. Judgement is a blow with a weapon, not magic: its damage follows the weapon in hand.\n\n"
          + "| Spell | Measured | Aim |\n|---|---|---|\n");

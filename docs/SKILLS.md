@@ -71,11 +71,11 @@ The owner: "Magic ... should be pretty strong, like pretty overpowered ... glass
 - **Mended:** Echo Edge and Severance counted level and stats twice, about three times what is written here; now a share is a share.
 
 ## The Mage (2026-12-26, checklist O22)
-The owner: "we need to full flesh the mage system"; "insane damage such as 5=10k" is fine for cooldown spells, because a Mage is glass and pays with cooldowns and mana; "just leave the numbers ra for now ill tune them later". The 5,000 to 10,000 is the owner's. Everything else here is a builder's pick. **Every number is in `MageNumbers.java`.** Replaces the Mage's rows in the tables above and below.
+The owner: "we need to full flesh the mage system"; "insane damage such as 5=10k" is fine for cooldown spells, because a Mage is glass and pays with cooldowns and mana; "just leave the numbers ra for now ill tune them later". The 5,000 to 10,000 was the owner's. **2.79.3 doubles it** (2026-12-27: "im using spells and they dont do that much dmage jsut in the hundred maybe they need a buff, the system spells totally dominate the scroll"); how much more is a builder's pick, the owner may change it. Everything else here is a builder's pick. **Every number is in `MageNumbers.java`.** Replaces the Mage's rows in the tables above and below.
 
 **Spell damage** for a level 100 Mage, 100 Intelligence, a plain staff of the spell's element, no robes, runes, critical hits or combo, the whole cast on one creature:
-- No cooldown: 2,000 (a cast of 1 s) to 2,500 (1.5 s). Under 8 s of cooldown: between 2,500 and 5,000.
-- 8 to 10 s of cooldown: 5,000, rising to 10,000 at 20 s and more. The seconds of a held spell count as cooldown.
+- No cooldown: 2,000 (a cast of 1 s) to 2,500 (1.5 s). Under 8 s of cooldown: between 2,500 and 10,000.
+- 8 to 10 s of cooldown: 10,000, rising to 20,000 at 20 s and more. The seconds of a held spell count as cooldown.
 - Each spell's own factor is worked out from its file, so spells added later need no line of code. How many stars or summons land is the one thing listed by hand (`MageNumbers.LANDED`). Measured: `docs/balance/spells.md`.
 - Mages only. Other jobs keep x2 and their 40% off-style rule.
 
@@ -110,8 +110,9 @@ The owner: "we need to full flesh the mage system"; "insane damage such as 5=10k
 **Still glass:** 20% less health, 25% more from blows up close.
 The Veil and Echo Edge still answer a spell as they did.
 
-**Measured** (2026-12-26, real spells from a real staff in a small test world; the test staff hits 21% harder than the bench the skill numbers above stand for): Arcane Lance 9,656, Rimebind 6,040, Ember Field 7,290, Last Word 18,138. The four lightning spells: Static Dart 2,457, Forked Arc 6,143, Thunderclap 6,143, Skybreak 10,090. All 34 spells: `docs/balance/spells.md`.
-**Outside 5,000 to 10,000, left for the owner to tune:** much above it Blizzard 17,072, Holy Beam 15,833, Immolation 15,209, Fire Storm 14,928, Penance 13,485; a hair above it Fire Breath 10,353, Skybreak 10,090. Below it Arcane Barrage 4,449, Frost Elemental 2,245 (its summon hits seldom), Judgement 118 (a blow with the weapon in hand, not magic; no fault of the Mage). To change one spell, set its line in `MageNumbers.LANDED`: half the number makes it twice as strong. `SHORT` and `LONG` there move all cooldown spells.
+**Measured** (2026-12-26, real spells from a real staff in a small test world; the test staff hits 21% harder than the bench the skill numbers above stand for): Arcane Lance 9,656, Rimebind 6,040, Ember Field 7,290, Last Word 18,138. The four lightning spells: Static Dart 2,457, Forked Arc 6,143, Thunderclap 6,143, Skybreak 10,090; the last three do 12,286, 12,286 and 20,099 since 2.79.3. All 34 spells: `docs/balance/spells.md`.
+**Over the aim since 2.79.3, left for the owner to tune** (2026-12-27, one creature, test staff of the spell's own element): Blizzard 37,271, Holy Beam 31,516, Immolation 30,414, Fire Storm 29,843, Elemental 28,273, Penance 26,964, Barrage 25,742, Fire Wall 22,100, Hydra 22,083, Fire Breath 20,696. Part of it is the stronger test staff (21%, frost 47%). Judgement 118 is a blow with the weapon in hand, not magic; no fault of the Mage. To change one spell, set its line in `MageNumbers.LANDED`: half the number makes it twice as strong. `SHORT` and `LONG` there move all cooldown spells.
+**Two spells mended in 2.79.3:** Arcane Barrage did 4,449, as 27 bolts were assumed to land and 10 do. The Frost Elemental did 2,245, as its punches (29 of its 31 blows) did not count as its Mage's magic: 44 each, now about 900. They also give and set off marks like its bolts.
 **Not checked:** the Mage in the whole pack, with shaders, or in real play; that is the owner's to feel.
 
 ## The Support Mage (built and tested 2026-12-26, not installed)

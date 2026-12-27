@@ -4,7 +4,9 @@ import java.util.Map;
 
 /**
  * Every number of the Mage and of the spell mods' spells, in one place to tune (owner, 2026-12-26: "leave the numbers ra
- * for now ill tune them later"). The 5,000 to 10,000 of a cooldown spell is the owner's; the rest is a builder's pick.
+ * for now ill tune them later"). The 5,000 to 10,000 of a cooldown spell was the owner's;
+ * 10,000 to 20,000 since 2026-12-27 (owner: "maybe they need a buff, the system spells totally dominate the scroll"), and that
+ * doubling, like the rest, is a builder's pick.
  * The sums behind them are in docs/SKILLS.md, "The Mage".
  *
  * <p>The bench: a level 100 Mage with every point spent, 100 Intelligence and a Skyforged staff, on a level 100 creature,
@@ -21,10 +23,10 @@ public final class MageNumbers {
    /** and this at one and a half or more. */
    public static final float QUICK_SLOW = 2500.0F;
    /** With a cooldown: this from {@link #SHORT_FROM} to {@link #SHORT_TO} seconds, */
-   public static final float SHORT = 5000.0F;
+   public static final float SHORT = 10000.0F;
    public static final float SHORT_FROM = 8.0F, SHORT_TO = 10.0F;
    /** rising to this at {@link #LONG_FROM} seconds and more. The seconds of a held beam count with its cooldown. */
-   public static final float LONG = 10000.0F;
+   public static final float LONG = 20000.0F;
    public static final float LONG_FROM = 20.0F;
    /** The least a Mage's spell is multiplied by, whatever the numbers above say: what every one had before. */
    public static final float FLOOR = Jobs.MAGE_SPELL;
@@ -39,9 +41,10 @@ public final class MageNumbers {
    public static final Map<String, Float> LANDED = Map.of(
       "wizards:fire_meteor", 2.1F,
       "wizards:frost_blizzard", 6.3F,
-      "wizards:arcane_barrage", 5.4F,
-      "wizards:fire_hydra", 16.6F,
-      "wizards:frost_elemental", 7.5F,
+      "wizards:arcane_barrage", 1.96F,
+      "wizards:fire_hydra", 11.5F,
+      "wizards:fire_wall", 12.0F,
+      "wizards:frost_elemental", 17.9F,
       "wizards:frost_spikes", 0.5F,
       "paladins:immolation", 0.8F,
       "paladins:blessed_strikes", 2.5F);
