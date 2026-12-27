@@ -955,11 +955,10 @@ public final class ValeCheck {
             } else if (phase == 1 && at == since + (f.kind() == Kind.AMBUSH ? 50 : 160)) {
                ValeRoads.Up up = ValeRoads.UP.get(id);
                if (up != null) {
-                  up.ones.stream().findFirst().ifPresent(o -> face(level, f.kind() == Kind.AMBUSH ? o.mob.getEyePosition() : spot.add(0, 1, 0)));
-                  up.ones.forEach(o -> say(String.format("   %s level health %.0f attack %.0f at %s, %+.0f high", id(o.mob), o.mob.getMaxHealth(), o.mob.getAttribute(Attributes.ATTACK_DAMAGE) == null ? 0 : o.mob.getAttributeValue(Attributes.ATTACK_DAMAGE), o.mob.blockPosition().toShortString(), o.mob.getY() - spot.y)));
+                  camera(level, up, name + "-1");
+                  up.ones.forEach(o -> say(String.format("   %s level %d health %.0f attack %.0f at %s, %+.0f high", id(o.mob), level(o.mob), o.mob.getMaxHealth(), o.mob.getAttribute(Attributes.ATTACK_DAMAGE) == null ? 0 : o.mob.getAttributeValue(Attributes.ATTACK_DAMAGE), o.mob.blockPosition().toShortString(), o.mob.getY() - spot.y)));
                }
             } else if (phase == 1 && at == since + (f.kind() == Kind.AMBUSH ? 62 : 180)) {
-               com.hollowcrown.client.ValePictures.take(name + "-1");
                hunter.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 100000, 4, false, false));
                hunter.setGameMode(GameType.SURVIVAL);
                if (f.kind() == Kind.DEN && ValeRoads.UP.containsKey(id)) {
@@ -972,10 +971,12 @@ public final class ValeCheck {
             } else if (phase == 2 && at < since + 100 && at % 20 == 0 && ValeRoads.UP.containsKey(id)) {
                ValeRoads.UP.get(id).ones.stream().filter(o -> !o.fallen).map(o -> o.mob).min(java.util.Comparator.comparingDouble(m -> m.distanceToSqr(hunter))).ifPresent(m -> face(level, m.getEyePosition()));
             } else if (phase == 2 && at == since + 105) {
-               com.hollowcrown.client.ValePictures.take(name + "-2");
                say(String.format("picture %s: in the fight, %.1f ms a tick, %d frames a second, %d of ours within %d, %d after the hunter", name, tick(level.getServer()), com.hollowcrown.client.ValePictures.fps(),
                      ValeHostiles.about(hunter.getX(), hunter.getZ()), ValeRules.MOST_REACH, ValeRoads.UP.containsKey(id) ? ValeRoads.UP.get(id).ones.stream().filter(o -> !o.fallen && o.mob.getTarget() == hunter).count() : 0));
-            } else if (phase == 2 && at > since + 112) {
+               if (ValeRoads.UP.containsKey(id)) {
+                  camera(level, ValeRoads.UP.get(id), name + "-2");
+               }
+            } else if (phase == 2 && at > since + 125) {
                hunter.setGameMode(GameType.CREATIVE);
                if (ValeRoads.UP.containsKey(id)) {
                   ValeRoads.send(ValeRoads.UP.get(id));
@@ -987,6 +988,45 @@ public final class ValeCheck {
          });
       }
       sun();
+   }
+
+   /** The level Solo Leveling has given it. */
+   private static int level(Entity e) {
+      try {
+         return (int) Class.forName("com.sololeveling.Mobs").getMethod("level", Entity.class).invoke(null, e);
+      } catch (ReflectiveOperationException none) {
+         return 0;
+      }
+   }
+
+   /** A picture from the air, where the most of a fight can be seen, not in the tall grass nor behind a tree. */
+   private static void camera(ServerLevel level, ValeRoads.Up up, String name) {
+      List<Mob> mobs = up.ones.stream().filter(o -> !o.fallen && o.mob.isAlive()).map(o -> o.mob).toList();
+      if (mobs.isEmpty()) {
+         return;
+      }
+      Vec3 middle = mobs.stream().map(Entity::getEyePosition).reduce(Vec3.ZERO, Vec3::add).scale(1.0 / mobs.size()), best = null;
+      double most = -1e9;
+      for (int i = 0; i < 24 * 4 * 3; i++) {
+         double turn = Math.toRadians(i % 24 * 15), far = 5 + i / 24 % 4 * 3, high = 1.5 + i / 96 * 2;
+         Vec3 at = middle.add(Math.cos(turn) * far, high, Math.sin(turn) * far);
+         if (!level.noCollision(new net.minecraft.world.phys.AABB(at, at).inflate(0.4)) || !level.getBlockState(BlockPos.containing(at)).isAir()) {
+            continue;
+         }
+         double seen = -far * 0.05 - high * 0.05;
+         for (Mob m : mobs) {
+            for (double part : new double[] {0.3, 0.9}) {
+               seen += level.clip(new net.minecraft.world.level.ClipContext(at, m.position().add(0, m.getBbHeight() * part, 0), net.minecraft.world.level.ClipContext.Block.OUTLINE, net.minecraft.world.level.ClipContext.Fluid.NONE, hunter)).getType() == net.minecraft.world.phys.HitResult.Type.MISS ? 1 : 0;
+            }
+         }
+         if (seen > most) {
+            most = seen;
+            best = at;
+         }
+      }
+      if (best != null) {
+         com.hollowcrown.client.ValePictures.take(name, best, middle);
+      }
    }
 
    private static void face(ServerLevel level, Vec3 to) {
@@ -1031,7 +1071,7 @@ public final class ValeCheck {
          int bad = 0;
          for (var e : up.entrySet()) {
             Mob m = e.getValue();
-            say(String.format("   in the world: %-9s %-36s health %.0f attack %.0f", e.getKey().rank(), id(m), m.getMaxHealth(), m.getAttribute(Attributes.ATTACK_DAMAGE) == null ? 0 : m.getAttributeValue(Attributes.ATTACK_DAMAGE)));
+            say(String.format("   in the world: %-9s %-36s level %3d health %.0f attack %.0f", e.getKey().rank(), id(m), level(m), m.getMaxHealth(), m.getAttribute(Attributes.ATTACK_DAMAGE) == null ? 0 : m.getAttributeValue(Attributes.ATTACK_DAMAGE)));
             if (m.isRemoved() || !m.isAlive() || m.isOnFire()) {
                bad++;
                say("   " + id(m) + (m.isRemoved() ? " is gone" : m.isAlive() ? " burns" : " is dead"));

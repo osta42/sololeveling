@@ -155,7 +155,7 @@ final class ValeHostiles {
       return Math.hypot(e.getX() - x, e.getZ() - z);
    }
 
-   /** Lifts a creature's own health and attack to its rank's, never below what it has. Solo Leveling's level comes on top as it enters the world. */
+   /** Lifts a creature's own health and attack to its rank's, never below what it has. Solo Leveling's level multiplies the whole. */
    static void strengthen(Entity e, ValeRules.Rank rank) {
       if (e instanceof LivingEntity mob) {
          lift(mob, Attributes.MAX_HEALTH, rank.health);
@@ -165,17 +165,28 @@ final class ValeHostiles {
 
    private static void lift(LivingEntity mob, net.minecraft.core.Holder<Attribute> what, double least) {
       var it = mob.getAttribute(what);
-      if (it != null && it.getBaseValue() > 0 && it.getBaseValue() < least) {
-         it.addOrReplacePermanentModifier(new AttributeModifier(STRENGTH, least / it.getBaseValue() - 1, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+      if (it == null) {
+         return;
+      }
+      // what it holds counts in: a sword on top of the rank's blow would be a rank more, and its level makes much of it
+      double[] own = {it.getBaseValue()};
+      mob.getMainHandItem().forEachModifier(net.minecraft.world.entity.EquipmentSlot.MAINHAND, (which, held) -> {
+         if (which.equals(what) && held.operation() == AttributeModifier.Operation.ADD_VALUE) {
+            own[0] += held.amount();
+         }
+      });
+      it.removeModifier(STRENGTH);
+      if (own[0] > 0 && own[0] < least) {
+         it.addPermanentModifier(new AttributeModifier(STRENGTH, least / own[0] - 1, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
       }
    }
 
    /** Into the world, with its rank's strength; it already stands where it shall. */
    static boolean enter(ServerLevel level, Entity mob, Foe foe, String tag, boolean stays) {
-      strengthen(mob, foe.rank());
       if (!WasteHostiles.enter(level, mob, foe.who(), tag, stays)) {
          return false;
       }
+      strengthen(mob, foe.rank()); // now that it has its weapon
       if (mob instanceof LivingEntity body) {
          body.setHealth(body.getMaxHealth());
       }

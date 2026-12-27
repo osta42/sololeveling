@@ -76,7 +76,7 @@ final class ValeRules {
    // ---- strength: each creature's own health and attack are lifted to its rank's, before its level comes on top (section 4.4)
 
    enum Rank {
-      SMALL(30, 6), ORDINARY(45, 9), STRONG(70, 12), ELITE(120, 15);
+      SMALL(28, 6), ORDINARY(40, 9), STRONG(70, 12), ELITE(120, 15);
 
       final double health, attack;
 
