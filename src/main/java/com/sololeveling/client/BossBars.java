@@ -190,6 +190,11 @@ public final class BossBars {
       return best;
    }
 
+   /** How large a name of this width is written in this room. */
+   static float nameScale(int width, int room) {
+      return width <= room ? 1.0F : Math.max(0.7F, room / (float)width);
+   }
+
    /** One bar: name, level and rank badge, health, and the posture strip, staggered in gold. */
    static void draw(GuiGraphics g, Minecraft mc, Component name, float progress, LivingEntity entity, int x, int y) {
       Font font = mc.font;
@@ -216,8 +221,15 @@ public final class BossBars {
          g.drawString(font, lv, right, y + 5, Ui.TEXT, true);
          right -= 6;
       }
-      String shown = font.plainSubstrByWidth(name.getString(), right - x - 8);
-      g.drawString(font, shown, x + 7, y + 5, staggered ? Ui.GOLD : Ui.BRIGHT, true);
+      // a long name is written smaller, down to seven tenths, before anything is cut off it
+      int room = right - x - 8;
+      float small = nameScale(font.width(name.getString()), room);
+      String shown = font.plainSubstrByWidth(name.getString(), (int)(room / small));
+      g.pose().pushPose();
+      g.pose().translate(x + 7, y + 5 + (1.0F - small) * 4.0F, 0.0F);
+      g.pose().scale(small, small, 1.0F);
+      g.drawString(font, shown, 0, 0, staggered ? Ui.GOLD : Ui.BRIGHT, true);
+      g.pose().popPose();
       // health, with the numbers on it when the creature is known, else the share left
       int bx = x + 7;
       int bw = W - 13;
