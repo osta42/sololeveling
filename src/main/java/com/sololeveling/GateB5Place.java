@@ -287,7 +287,12 @@ final class GateB5Place {
       for (double[] b : this.boulders) {
          boulder(c, b);
       }
-      this.cottage(c, -22, 0, 34, Direction.EAST, true);
+      if (this.arrangement == 0) {
+         // west of the entry the way comes through
+         this.cottage(c, 53, 0, 2, Direction.WEST, true);
+      } else {
+         this.cottage(c, -22, 0, 34, Direction.EAST, true);
+      }
       this.cottage(c, 23, 0, 35, Direction.WEST, true);
       if (this.arrangement == 0) {
          this.cottage(c, 40, 0, 16, Direction.WEST, false);
