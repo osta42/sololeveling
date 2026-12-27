@@ -287,6 +287,7 @@ public final class SelfTest {
       FloorPlan.aside = false;
       this.party(level, player, data);
       this.partyJoin(level, player);
+      this.partyMarks(level, player);
       this.families();
       this.camps(level, player);
       this.raids(level, player, data);
@@ -3250,6 +3251,169 @@ int levelWas = data.level;
    }
 
    /** The leader says who joins the party (owner, 2026-12-26: "Yes, approve joins"). */
+   /** The party ping and the friend markers (docs/PARTY-PING.md), high over the forced chunks of the new skills. */
+   private void partyMarks(ServerLevel level, FakePlayer player) {
+      Party.reset();
+      PartyMarks.reset();
+      java.util.Map<java.util.UUID, net.minecraft.server.level.ServerPlayer> all = new java.util.HashMap<>();
+      var lookupWas = Party.lookup;
+      Party.lookup = all::get;
+      int x = MORE_SKILLS_CHUNK * 16 + 2, y = 250, z = MORE_SKILLS_CHUNK * 16 + 8;
+      java.util.List<net.minecraft.core.BlockPos> placed = new java.util.ArrayList<>();
+      java.util.List<net.minecraft.world.entity.Entity> made = new java.util.ArrayList<>();
+      java.util.function.BiConsumer<Integer, net.minecraft.world.level.block.Block> put = (dx, block) -> {
+         net.minecraft.core.BlockPos at = new net.minecraft.core.BlockPos(x + dx, y + 1, z);
+         level.setBlock(at, block.defaultBlockState(), 2);
+         placed.add(at);
+      };
+      try {
+         for (int cx = MORE_SKILLS_CHUNK; cx <= MORE_SKILLS_CHUNK + 10; cx++) {
+            level.setChunkForced(cx, MORE_SKILLS_CHUNK, true);
+            level.getChunk(cx, MORE_SKILLS_CHUNK);
+         }
+         FakePlayer a = hunter(level, "MarkAsh", player, all), b = hunter(level, "MarkBryn", player, all), e = hunter(level, "MarkEli", player, all);
+         a.setPos(x + 0.5, y, z + 0.5);
+         b.setPos(x + 0.5, y, z + 4.5);
+         e.setPos(x + 0.5, y, z + 5.5);
+         boolean made2 = Party.create(a) == Party.Result.OK && Party.join(b, Party.of(a)) == Party.Result.OK;
+         float east = -90.0F;
+
+         // ---- who gets it, and how often
+         put.accept(10, net.minecraft.world.level.block.Blocks.STONE);
+         PartyMarks.Result first = PartyMarks.ping(a, east, 0.0F);
+         PartyMarks.Ping ping = PartyMarks.pingOf(a.getUUID());
+         this.check("a ping marks the place looked at (" + first + ")", made2 && first == PartyMarks.Result.OK && ping != null && ping.kind == PartyMarks.HERE && Math.abs(ping.at.x - (x + 10)) < 0.01);
+         this.check("the party gets the ping, and its sender", PartyMarks.marks(b).pings().size() == 1 && PartyMarks.marks(b).pings().getFirst().name().equals("MarkAsh")
+            && PartyMarks.marks(a).pings().size() == 1);
+         this.check("nobody outside the party gets it", PartyMarks.marks(e).pings().isEmpty() && PartyMarks.marks(e).friends().isEmpty());
+         this.check("a second ping at once is refused", PartyMarks.ping(a, east, 0.0F) == PartyMarks.Result.TOO_OFTEN);
+         this.check("a look that is no number is refused", PartyMarks.ping(b, Float.NaN, 0.0F) == PartyMarks.Result.CANNOT);
+         int ok = 1;
+         for (int i = 0; i < 5; i++) {
+            pass(PartyMarks.GAP);
+            ok += PartyMarks.ping(a, east, 0.0F) == PartyMarks.Result.OK ? 1 : 0;
+         }
+         this.check("five in ten seconds, not a sixth (" + ok + ")", ok == PartyMarks.BURST);
+         pass(PartyMarks.BURST_TICKS);
+         this.check("later it works again", PartyMarks.ping(a, east, 0.0F) == PartyMarks.Result.OK);
+         this.check("one ping for each hunter at a time", PartyMarks.marks(b).pings().size() == 1);
+         pass(PartyMarks.LIFE - 5);
+         boolean still = PartyMarks.marks(b).pings().size() == 1;
+         pass(10);
+         this.check("a ping is over after eight seconds", still && PartyMarks.marks(b).pings().isEmpty() && PartyMarks.pingOf(a.getUUID()) == null);
+
+         // ---- walls and distance
+         put.accept(10, net.minecraft.world.level.block.Blocks.CHEST);
+         PartyMarks.Found chest = PartyMarks.look(a, east, 0.0F);
+         this.check("a chest is worth a look", chest != null && chest.kind() == PartyMarks.LOOK);
+         put.accept(5, net.minecraft.world.level.block.Blocks.GLASS);
+         this.check("glass hides nothing", PartyMarks.look(a, east, 0.0F) != null && PartyMarks.look(a, east, 0.0F).kind() == PartyMarks.LOOK);
+         put.accept(5, net.minecraft.world.level.block.Blocks.STONE);
+         PartyMarks.Found wall = PartyMarks.look(a, east, 0.0F);
+         this.check("no ping through a wall: the wall itself is marked", wall != null && wall.kind() == PartyMarks.HERE && Math.abs(wall.at().x - (x + 5)) < 0.01);
+         put.accept(5, net.minecraft.world.level.block.Blocks.AIR);
+         put.accept(10, net.minecraft.world.level.block.Blocks.AIR);
+         put.accept(155, net.minecraft.world.level.block.Blocks.STONE);
+         this.check("155 blocks away is too far", PartyMarks.ping(a, east, 0.0F) == PartyMarks.Result.NOTHING);
+         put.accept(140, net.minecraft.world.level.block.Blocks.STONE);
+         pass(PartyMarks.GAP);
+         this.check("140 blocks away is not", PartyMarks.ping(a, east, 0.0F) == PartyMarks.Result.OK && PartyMarks.marks(b).pings().size() == 1);
+         b.setPos(x - 20.0, y, z + 4.5);
+         this.check("a ping more than 150 blocks from the viewer is not shown", PartyMarks.marks(b).pings().isEmpty() && PartyMarks.marks(b).friends().size() == 1);
+         b.setPos(x + 0.5, y, z + 4.5);
+
+         // ---- creatures
+         Zombie zombie = EntityType.ZOMBIE.create(level);
+         zombie.setNoAi(true);
+         zombie.setNoGravity(true);
+         zombie.moveTo(x + 8.5, y, z + 0.5, 0.0F, 0.0F);
+         level.addFreshEntity(zombie);
+         made.add(zombie);
+         pass(PartyMarks.BURST_TICKS);
+         zombie.setInvisible(true);
+         PartyMarks.Found unseen = PartyMarks.look(a, east, 0.0F);
+         this.check("an invisible creature is not given away", unseen == null || unseen.entity() == null);
+         zombie.setInvisible(false);
+         put.accept(5, net.minecraft.world.level.block.Blocks.STONE);
+         PartyMarks.Found hidden = PartyMarks.look(a, east, 0.0F);
+         this.check("nor one behind a wall", hidden != null && hidden.entity() == null);
+         put.accept(5, net.minecraft.world.level.block.Blocks.AIR);
+         PartyMarks.Result danger = PartyMarks.ping(a, east, 0.0F);
+         ping = PartyMarks.pingOf(a.getUUID());
+         this.check("a creature that fights is danger (" + danger + ")", danger == PartyMarks.Result.OK && ping.kind == PartyMarks.DANGER && ping.follows == zombie);
+         zombie.setPos(x + 8.5, y, z + 6.5);
+         pass(PartyMarks.EVERY);
+         this.check("the mark follows it", PartyMarks.marks(b).pings().size() == 1 && Math.abs(PartyMarks.marks(b).pings().getFirst().z() - (z + 6.5)) < 0.01);
+         zombie.setHealth(0.0F);
+         pass(PartyMarks.EVERY);
+         this.check("its death ends the mark", PartyMarks.marks(b).pings().isEmpty() && PartyMarks.marks(a).pings().isEmpty());
+         net.minecraft.world.entity.animal.Cow cow = EntityType.COW.create(level);
+         cow.setNoAi(true);
+         cow.setNoGravity(true);
+         cow.moveTo(x + 6.5, y + 0.5, z + 0.5, 0.0F, 0.0F);
+         level.addFreshEntity(cow);
+         made.add(cow);
+         PartyMarks.Found calm = PartyMarks.look(a, east, 0.0F);
+         this.check("a peaceful one is only worth a look", calm != null && calm.entity() == cow && calm.kind() == PartyMarks.LOOK);
+         cow.discard();
+         pass(PartyMarks.BURST_TICKS);
+
+         // ---- friends, other worlds, other runs
+         this.check("the friend is told of, with health and class", PartyMarks.marks(a).friends().size() == 1 && PartyMarks.marks(a).friends().getFirst().id().equals(b.getUUID())
+            && PartyMarks.marks(a).friends().getFirst().health() == b.getHealth() && !PartyMarks.marks(a).friends().getFirst().down());
+         b.setPos(x + 0.5, y, z + 152.5);
+         this.check("not 152 blocks away", PartyMarks.marks(a).friends().isEmpty());
+         b.setPos(x + 0.5, y, z + 4.5);
+         put.accept(10, net.minecraft.world.level.block.Blocks.STONE);
+         this.check("a new ping for the next checks", PartyMarks.ping(a, east, 0.0F) == PartyMarks.Result.OK && PartyMarks.marks(b).pings().size() == 1);
+         Sys.data(b).num("raid.state", Raids.INSIDE);
+         Sys.data(b).extra.putString("raid.key", "somewhere");
+         this.check("one inside a raid and one outside see nothing of each other", PartyMarks.marks(b).pings().isEmpty() && PartyMarks.marks(b).friends().isEmpty()
+            && PartyMarks.marks(a).friends().isEmpty() && !PartyMarks.together(a, b));
+         Sys.data(b).num("raid.state", 0);
+         ServerLevel nether = level.getServer().getLevel(net.minecraft.world.level.Level.NETHER);
+         if (nether != null) {
+            FakePlayer n = hunter(nether, "MarkNell", player, all);
+            n.setPos(a.getX(), a.getY(), a.getZ());
+            Party.Group group = Party.of(a);
+            group.members.add(n.getUUID());
+            Party.OF.put(n.getUUID(), group);
+            this.check("a member in another world sees none of it", Party.sameParty(a, n) && PartyMarks.marks(n).pings().isEmpty() && PartyMarks.marks(n).friends().isEmpty() && PartyMarks.marks(a).friends().size() == 1);
+            group.members.remove(n.getUUID());
+            Party.OF.remove(n.getUUID());
+         }
+         b.setHealth(0.0F);
+         this.check("a fallen friend is down", PartyMarks.marks(a).friends().size() == 1 && PartyMarks.marks(a).friends().getFirst().down());
+         this.check("and cannot ping", PartyMarks.ping(b, east, 0.0F) == PartyMarks.Result.CANNOT);
+         b.setHealth(b.getMaxHealth());
+
+         // ---- leaving, and being alone
+         b.setPos(x + 0.5, y, z + 0.5);
+         this.check("both have a ping before the parting", PartyMarks.ping(b, east, 0.0F) == PartyMarks.Result.OK && PartyMarks.marks(a).pings().size() == 2);
+         Party.leave(b);
+         this.check("leaving the party takes all marks away at once", PartyMarks.marks(a).friends().isEmpty() && PartyMarks.marks(b).friends().isEmpty() && PartyMarks.marks(b).pings().isEmpty()
+            && PartyMarks.marks(a).pings().stream().allMatch(p -> p.owner().equals(a.getUUID())));
+         e.setPos(x + 0.5, y, z + 0.5);
+         this.check("alone, a hunter sees their own ping, nobody else does", PartyMarks.ping(e, east, 0.0F) == PartyMarks.Result.OK && PartyMarks.marks(e).pings().size() == 1
+            && PartyMarks.marks(b).pings().isEmpty() && PartyMarks.marks(a).pings().size() == 1);
+      } finally {
+         placed.forEach(at -> level.removeBlock(at, false));
+         made.forEach(net.minecraft.world.entity.Entity::discard);
+         for (int cx = MORE_SKILLS_CHUNK + 2; cx <= MORE_SKILLS_CHUNK + 10; cx++) {
+            level.setChunkForced(cx, MORE_SKILLS_CHUNK, false);
+         }
+         PartyMarks.reset();
+         Party.reset();
+         Party.lookup = lookupWas;
+      }
+   }
+
+   private static void pass(int ticks) {
+      for (int i = 0; i < ticks; i++) {
+         PartyMarks.step();
+      }
+   }
+
    private void partyJoin(ServerLevel level, FakePlayer player) {
       Party.reset();
       java.util.Map<java.util.UUID, net.minecraft.server.level.ServerPlayer> all = new java.util.HashMap<>();

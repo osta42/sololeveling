@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Two connected players go through everything a party does together: joining, the lift, creatures, deeper floors, raids, gates,
 # the floor 10 boss, and what goes wrong on the way. One test game hosts a world for this computer only; the other joins it.
-#   bash tools/party-trial.sh [join,lift,creatures,deeper,troubles,raids,gates,names,boss,support]
+#   bash tools/party-trial.sh [join,lift,creatures,deeper,troubles,raids,gates,names,boss,support,marks]
+# With Xaero's Minimap from the pack copied into libs/ (not committed) it runs too, and "marks" looks at the ping on it.
 # Pictures: run/party-host/screenshots, run/party-guest/screenshots. Takes one test slot and 9 GB.
 cd "$(git rev-parse --show-toplevel)"
 S=src/main/java/com/sololeveling
@@ -10,12 +11,13 @@ trap clean EXIT
 cp tools/party-trial/PartyTrial.java $S/; cp tools/party-trial/PartyTrialClient.java $S/client/
 rm -rf run/party-bus run/party-host/screenshots run/party-guest/screenshots run/party-host/saves; mkdir -p run/party-bus
 gradle="$(ls -d "$HOME"/.gradle/wrapper/dists/gradle-9.2.1-bin/*/gradle-9.2.1/bin/gradle | head -1)"
+xaero=""; ls libs/xaerominimap-*.jar >/dev/null 2>&1 && xaero="-PwithXaero"
 "$gradle" --offline -q classes > run/party-build.log 2>&1 || { tail -30 run/party-build.log; echo "FAIL it does not build"; exit 1; }
-NEED=9 bash hollowcrown/tools/test-game.sh runPartyHostClient ${1:+-Ponly=$1} > run/party-host.log 2>&1 & host=$!
+NEED=9 bash hollowcrown/tools/test-game.sh runPartyHostClient ${1:+-Ponly=$1} $xaero > run/party-host.log 2>&1 & host=$!
 # both count as one test: the second game goes in beside the first without a slot of its own
 until grep -qa "Setting user\|BUILD" run/party-host.log; do sleep 2; kill -0 $host 2>/dev/null || break; done
 powershell -NoProfile -ExecutionPolicy Bypass -File hollowcrown/tools/move-window.ps1 -Seconds 300 >/dev/null 2>&1 &
-timeout 60m "$gradle" --offline runPartyGuestClient > run/party-guest.log 2>&1 & guest=$!
+timeout 60m "$gradle" --offline runPartyGuestClient $xaero > run/party-guest.log 2>&1 & guest=$!
 wait $host; sleep 20
 kill -0 $guest 2>/dev/null && { touch run/party-bus/guest.cmd.9999; echo "the guest's game is still up"; }
 wait $guest
