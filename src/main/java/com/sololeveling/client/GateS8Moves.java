@@ -236,9 +236,9 @@ final class GateS8Moves {
             for (String b : new String[] {"legL", "legR", "pack", "head", "armL", "armR"}) {
                p.size(b, s, s, s);
             }
-            if (in > 0.35F) {
-               p.hide("body").hide("hips").hide("shinL").hide("shinR");
-            }
+            // the coat goes with them; the door keeps its size and its place
+            float back = 1 / s - 1;
+            p.size("body", s, s, s).size("door", 1 / s, 1 / s, 1 / s).move("door", 0, (0.4375F + dy) * back, 0.8125F * back);
          }
       }
       p.move("hips", 0, y + 0.05F * Math.abs(leg), z).turn("body", body, turn, 2 * leg);
