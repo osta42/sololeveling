@@ -48,7 +48,7 @@ public final class QuestShots {
       List<View> v = new java.util.ArrayList<>(List.of(
          // every chapter, in the book's order, each at a page near its middle
          new View("01-act-1", "cr_raid", false), new View("02-act-2", "cr_land85", false), new View("04-act-4", "cr_heart", false), new View("05-act-5", "kw_abomination", false),
-         new View("08-kingswake", "ex_camps28", false), 
+         new View("03-act-3", "va_beacon", false), new View("07-lords", "lo_crake", false), new View("08-kingswake", "ex_camps28", false),
          new View("11-gates", "ga_rank_b", false), new View("12-reading", "re_house_all", false), new View("13-questions", "qu_6", false), new View("14-first-steps", "aw_home", false),
          new View("15-jobs", "jo_stones", false), new View("16-arms", "ar_graded", false), new View("17-hunts", "en_elder", false),
          new View("18-lands", "ex_land_regions_unexplored_prismachasm", false), new View("19-wide-world", "ex_raids_all", false), new View("20-dragons", "dk_all", false),
@@ -57,7 +57,7 @@ public final class QuestShots {
          v.add(new View(view.name() + "-small", view.quest(), false, true));
       }
       // pages open: steps of the story, one with much text, one whose words wait for the page before, one to read
-      for (String page : new String[] {"aw_start", "st_gate", "kw_warden", "re_first"}) {
+      for (String page : new String[] {"aw_start", "st_gate", "kw_warden", "re_first", "lo_start", "lo_crake"}) {
          v.add(new View("page-" + page, page, true));
          v.add(new View("page-" + page + "-small", page, true, true));
       }
@@ -82,7 +82,7 @@ public final class QuestShots {
          }
          v.add(new View("story-book-page" + size, "ga_sealed", true, small));
       }
-      for (String piece : new String[] {"c01", "v08", "v18"}) {
+      for (String piece : new String[] {"c01", "v18", "e02", "v32"}) {
          v.add(new View("story-at-" + piece, "#at " + piece, false));
       }
       return v;
