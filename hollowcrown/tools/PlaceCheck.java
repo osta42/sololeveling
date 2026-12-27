@@ -53,6 +53,9 @@ public final class PlaceCheck {
       if (at(x, y, z).getBlock() instanceof net.minecraft.world.level.block.DoorBlock d && d.type().canOpenByHand()) {
          return 0; // a hunter opens it
       }
+      if (Places.of(p.site.name()) != null && Places.of(p.site.name()).gate(x, y, z)) {
+         return 0; // something in the place opens it
+      }
       var shape = at(x, y, z).getCollisionShape(EmptyBlockGetter.INSTANCE, BlockPos.ZERO);
       return shape.isEmpty() ? 0 : shape.max(net.minecraft.core.Direction.Axis.Y);
    }
