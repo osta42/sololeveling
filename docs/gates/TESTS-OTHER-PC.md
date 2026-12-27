@@ -4,19 +4,26 @@ Owner, 2026-12-26 about 18:26: "run teh tests only on the other pc". So no test 
 
 **Under test:** branch `claude/gates-40`, Solo Leveling 2.78.0 (25 gates, the melee classes of 2.77.1 merged in). Note the commit in the results.
 
+## Use the whole machine
+Owner, 2026-12-26: "make sure there in instrcutions to use teh stronger system and run teh tests as best as we can for speed". This PC has 16 cores and 31 GB of memory: cores are plenty, **memory is the limit**.
+- **Four light games at once,** each in a folder of its own: `tools/gates-lanes.sh` does that for G1, G2 and half of G3. Never two games in one folder: they share a test world.
+- **Alone, with nothing beside it:** the whole pack (G4), and anything whose frame rate is measured (a1). A number taken beside other games is worthless.
+- Before the start close what the owner does not need open (ask them), and stop old Gradle helpers of yours (`./gradlew --stop`, only while no game runs). `test-game.sh` waits for 6 GB of free memory before each game; do not go round that.
+- One game with "out of memory", or a FAIL that only comes in the lanes: run that one part again alone before you call it a fault. If two parts run out of memory, take two lanes.
+- Skip nothing and shorten no test. What has already passed on this commit's mod code need not run again.
+- While the pack or a game runs, write up the results of the one before. Building gates (`LAST-TEN.md` on `claude/gates-guests`) starts when G4 is pushed; after that a build and one light game may run side by side.
+
 ## Start
+In the folder `tools/test-pc-setup.sh` was run in (it has `libs/` and the pack copy). A test already running: let it end first.
 ```
 git fetch
 git switch claude/gates-40 && git merge --ff-only origin/claude/gates-40
 ./gradlew jar :hollowcrown:jar
+bash tools/gates-lanes.sh        # in the background; the answers: run/lanes/summary.log
 ```
-Run everything in the background. The light games (G1 to G3) go one after another in one queue; the whole pack (G4) runs alone. Look at every picture yourself.
-
-- [ ] **G1. The five self-test parts** (about 5 minutes each):
-  `bash tools/gate-round.sh selftest2:e1,e2,e5,e6,d1 selftest3:d5,d6,d7,c1,c2 selftest4:c5,c7,b1,b2,b3 selftest5:a1,a2,a3,a4,a7 selftest6:s1,s2,s3,s5,s6`
-  The answers are in `run/round1/summary.log`. Wanted: `PASSED ... 0 failed` and "out of memory: 0" five times. Name every FAIL line.
-- [ ] **G2. The client self-test:** `bash hollowcrown/tools/test-game.sh runSelftestClient -PwithTooltips -PwithJei -PwithPuffish`. Wanted: 0 failed (423 passed on 2.77.1).
-- [ ] **G3. Three gates again:** `bash tools/gate-round.sh q11:s1-purge,c1-views,a1-purge`. Wanted: two RESULT lines with WON, a chest and "home". Pictures in `run/gateworlds-s1/screenshots/`:
+- [ ] **G1. The five self-test parts** (lanes). Wanted: `self-test parts passed: 5 of 5` and "out of memory: 0" five times. Name every FAIL line.
+- [ ] **G2. The client self-test** (lane 2). Wanted: 0 failed (423 passed on 2.77.1).
+- [ ] **G3. Three gates again.** s1's fight and c1's views run in lane 3 (pictures in `.claude/worktrees/lane-3/run/gateworlds-s1/screenshots/`). Then alone: `bash tools/gate-round.sh q12:a1-purge`. Wanted: both RESULT lines WON, with a chest and "home".
   - s1: is the forge light enough to read, and still a forge?
   - c1: has the dome's inside no more black patches that look like holes?
   - a1: at which moment is the frame rate lowest (it fell to 18 once on eddiespc)?
