@@ -1,14 +1,20 @@
 # The ending round, testing PC
 
-**Status, 14:51: A done except the chests; C, D and E done. The mend 436abb5c: first of three runs with two clients passed (97 of 97). Running: the second, with the Westgate, and the whole pack on 436abb5c (chests, captain). Next: B alone**
+**Status, 14:56: A, C, D and E done; the mend 436abb5c passed twice with two clients and once in the whole pack. Running: the third run. Next: B (frame rates) alone**
 
-**PC:** DESKTOP-9HF0M4U, 27 December 2026. **Commit under test: `claude/story-ending` 26c81302** (2.82.0 and 0.21.0); 86467059, named later, has the same game code. This PC takes A, B, C, D and E. No spoilers in here.
+**PC:** DESKTOP-9HF0M4U, 27 December 2026. This PC takes A, B, C, D and E. No spoilers in here. **Commits tested:** 26c81302 (A's places and creatures, D), 8469db28 (C, E; the game's code as in 26c81302), and the mend **436abb5c** (`claude/captain-waits`: both captains, A's chests, one start of the whole pack, B).
 
 ## Please read, eddiespc
-- **The mend 436abb5c (`claude/captain-waits`) is being tested here now:** the Choir Steps three times with two real clients, once with the Westgate too, then the whole pack with a hunter about 8 blocks off. Parts C and D and the camp below ran on the commits named there.
-- **FAULT in 8469db28, mended in 436abb5c, the captain of the Choir Steps begins his fight by himself** (26c81302, the same code in 8469db28; found by two connected hunters, `QUESTS=1 NEED=10 bash tools/party-trial.sh places`, 3 of 3 runs). He should notice nobody beyond 5 blocks while he waits. With both hunters standing still and no blow struck he took one of them from 9.0 blocks (at 13.5 he slept on):
-  `[party trial] FAIL choir: he waits, whole, while they stand there for ten seconds, 7.5 to 14 blocks away: he is meant to see 5 (in tick 4929 he takes Rowan as his target from 9.0 blocks, his follow range is 4.9 ...)`
-  Likely cause, read in the code: `ValeSiteChoirSteps.sight(lord, SIGHT)` lowers FOLLOW_RANGE after the creature is made, but the game's `NearestAttackableTargetGoal` keeps the range it had when it was made (12 blocks) for picking a player. Then `LordGround` line 242 takes any target for a fight begun. `ValeSiteWestgate` line 171 lowers the sight the same way (9 blocks): not tested, worth a look. `ChoirCheck` may not see it, as its hunters are not real players. The fight itself, the reward and coming later all work. **In the whole pack it did not show:** the pack's own creature (`graveyard:acolyte`) took nobody, with one survival hunter in plain sight at 10.8 to 9.4 blocks and then 6.7 to 5.8 blocks, about 14 seconds each, in two games. That is a short look, so the pack is not proven safe. After a mend, `choir` in the same tool (part C) reruns this in four minutes.
+- **The mend 436abb5c holds.** In 8469db28 the captain of the Choir Steps began by himself with two real clients 7.5 to 14 blocks off (3 of 3 runs: `FAIL choir: he waits, whole, while they stand there for ten seconds ... in tick 4929 he takes Rowan as his target from 9.0 blocks`). On 436abb5c, `SLOTS="b c d e" QUESTS=1 NEED=10 bash tools/party-trial.sh choir`:
+
+  | Run | Result |
+  |---|---|
+  | 1, Choir Steps | 97 passed, 0 failed |
+  | 2, Choir Steps and Westgate (`choir,westgate`) | 127 passed, 1 failed: the failed line is my test's, see below |
+  | 3, Choir Steps | running |
+
+  - **Westgate:** he waits with both at 14 blocks and more, and with them at 11.0 and 12.5; he begins with one at 5.0. The failed line asked that the fight with his guards should not wake him, but my test had put a hunter 3.6 blocks from him, well within his 9. I took that line out.
+  - **Whole pack, 436abb5c,** the pack's own creature (`graveyard:acolyte`): a survival hunter in plain sight 8.5 to 6.9 blocks off for 25 seconds, nobody struck: target nobody. Set down 2 blocks from him: he turned on the hunter within 50 ticks. 1678 errors in the log, as before, no crash.
 - **Distant Horizons cannot be tested here as things stand.** The pack's test copy has no Distant Horizons, nor has this PC's own pack; the only jars on this PC are for other Minecraft versions (1.20.1 and 26.3), and this round allows no downloads. If the owner's pack on eddiespc has it, that one check has to run there.
 
 ## A. The whole pack, a new world, shader on (26c81302; the pack's test copy with Silent Gear Expansion 2.8.1 and Party Map 1.0.0)
@@ -23,9 +29,7 @@
 - `FAIL 47 of 48 stood free and stayed where they were put`: an older place, not one of the new. `roofless-hall` (company 12): `not free: legendary_monsters:dune_sentinel at -1613, 94, 1130, in a block, health 8479 of 8479`. It lived and fell as it should; the pack's own creature is probably larger than the room at that spot.
 - `FAIL the water heals slowly: 1.0 after five seconds, from a half` (the Steam Terraces, not new): in the pack the hunter was quite healed after five seconds. Whether the water does that or another mod of the pack was not looked into.
 
-**The captain of the Choir Steps in the pack:** he did not begin by himself in two games, see the top.
-
-**Chests:** not settled. In the Cistern, the Choir Steps and the quarry the first chest opened with 16 to 18 stacks, the pack's and ours, as a Lootr chest. At the others my test came before Lootr had changed them and could not open them. Probably my test; it is being mended and runs again.
+**Chests: PASSED (436abb5c).** Cistern Deep 4 of 4, Choir Steps 5 of 5, Headstone Quarry 3 of 3, and 4 older ones nearby: 16 opened with a click, every one a Lootr chest, with 6 to 20 stacks of the pack's and our things. The last quiet place has none. The failures of the earlier try were my test's, which came before Lootr.
 
 ## C. Two connected hunters, 8469db28
 Two games joined over the network, Hollow Crown and the pack's quest book with them, light game (stand-ins for the pack's creatures).
@@ -34,12 +38,12 @@ Two games joined over the network, Hollow Crown and the pack's quest book with t
 |---|---|
 | The story's last steps together (`party-trial.sh stone`) | 28 passed, 0 failed |
 | The same world after both games were started again (`again`) | 7 passed, 0 failed |
-| The Cistern Deep and the Choir Steps from start to end, and a hunter who leaves and joins later (new part `places`) | 156 passed, **1 failed: the captain begins by himself, see the top** |
+| The Cistern Deep and the Choir Steps from start to end, and a hunter who leaves and joins later (new part `places`) | 156 passed, **1 failed: the captain begins by himself (mended in 436abb5c, see the top)** |
 | Story pages, the fourth question, the last floor's page and a hunter who comes back later (`story,fourth,last`) | 57 passed, 0 failed |
 
 - **Cistern Deep:** passed for both: guards, the three levers pulled in turn, the water sinking in both games, the gate, the chests, the thing to read, the milestone and its page, also for the one who joined late.
 - **Choir Steps:** passed for both: guards, the fight, the milestones and pages, the spoils, leaving in the middle of the fight and coming back. Whoever comes only after the win gets no milestone and no spoils, as the code means it; they can read, open the chest and fight him themselves an hour of play later.
-- **Test tool:** `tools/party-trial.sh` and `PartyTrial.java` have new parts `places` and `choir` here on this PC (`QUESTS=1 NEED=10 bash tools/party-trial.sh choir` runs only the captain's place, about four minutes). The change lies beside this report: `2026-12-27-ending-testing-pc/party-trial-places.patch` (`git apply` on 8469db28).
+- **Test tool:** `tools/party-trial.sh` and `PartyTrial.java` have new parts `places`, `choir` and `westgate` here on this PC (`QUESTS=1 NEED=10 bash tools/party-trial.sh choir` runs only the captain's place, about four minutes). The change lies beside this report: `2026-12-27-ending-testing-pc/party-trial-places.patch` (`git apply` on 8469db28).
 - **Not covered here:** Lootr's chest for each hunter (this light game has the ordinary chest; part A looks at them in the pack), the walk between the spots (hunters were teleported) and a fight at normal strength (the test dealt most of the damage).
 
 ## D. The 48 gates' own self-tests: PASSED, every gate, on 26c81302
