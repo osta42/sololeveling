@@ -11,7 +11,7 @@
 | N2, client self-test | **passed**: 426 passed, 0 failed |
 | N3, all 13 played (`-purge`) and seen (`-views`) | **passed**: 13 of 13 WON, chest with things in it, way out "home" |
 | N4, hunt, hold, red | **passed**: 13 of 13 WON, the c4 hold only after a fault was mended, see below |
-| N5, the whole pack | running, for all 23 |
+| N5, the whole pack, for all 23 | **first run passed** on d440e950; one fault found by it is mended (82ab9bd9) and is being run again |
 
 ## N3
 Three or four games ran beside each other, so the frame rates only say that nothing collapses.
@@ -82,3 +82,27 @@ On 989e4051 (bc155497 with the last ten gates merged; the code of the 13 is the 
 - The gate test writes down what is left of the anchor every ten seconds of a hold now (0bd43625).
 
 Pictures, looked at as sheets beside the concepts: each place looks like its concept. Two cameras stand in rock (`a5-cave`, `a5-1-east`). In `d4-0-beam` the beam is flat grey: glowing faces turned away from the light are drawn at 40 percent by the shared drawing code, in every floor and gate. Not a fault of d4, left as it is.
+
+# N5: the whole pack, for all 23
+`tools/gate-pack.sh`, alone on the PC, 21:45 to 22:05, on **d440e950**, with a copy of New World (3); the owner's world is unchanged. The script can fight chosen gates now (`ONLY=c3-purge,...`).
+
+- The old gate opens. A new one the world placed by itself (rank A, one of the 48) was found, entered and WON, chest full, home; lowest 78 fps.
+- **The eight pack Lords, each in their own gate: 8 of 8 WON**, chest full, home. The pack's Lord came every time, never the stand-in.
+
+| Gate | Lord | Health | Seconds from rising to falling | Lowest fps |
+|---|---|---|---|---|
+| c3 | Possessed Paladin | 3,104 | 20 | 114 |
+| b4 | Overgrown Colossus | 1,931 | 9 | 92 |
+| a8 | Ancient Remnant | 7,999 | 9 | 68 |
+| d3 | Warped Fungussus | 416 | 7 | 109 |
+| b5 | Moon Priest | 3,180 | 6 | 111 |
+| a5 | Earthloong | 4,444 | 7 | 108 |
+| d8 | Cloud Golem | 1,456 | 26 | 112 |
+| b8 | Basalt Wyvern | 2,499 | 6 | 107 |
+
+The test hunter takes 8 percent of a Lord's health with each blow, so these seconds say that nothing sticks, not how long a real fight lasts.
+
+**Do bosses of other mods leave blocks alone and drop nothing?** 16 of 16 had their turn.
+- Drops: none of theirs. The 3 sticks, 11 wheat and 33 seeds counted with the Tide Specter lie there in every run: about 14 dry stalks of the place s6 itself fall off. s6 is installed already, so it was left alone.
+- Blocks: 15 of 16 changed none. **The Cloud Golem broke three slabs:** bosses of Legendary Monsters break what stands round them when they are struck, which is the hunter's turn, not theirs. In the run of this afternoon its lightning had also lit two fires. Mended in 82ab9bd9: they are refused, and lightning sent by a guest counts as the guest.
+- The Ferrous Wroughtnaut takes no blow from the front and stood still; it is no Lord of a gate.
