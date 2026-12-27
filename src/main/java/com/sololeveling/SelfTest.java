@@ -106,6 +106,13 @@ public final class SelfTest {
          new MageSim(level, java.nio.file.Path.of(mage), () -> finished = true).start();
          return;
       }
+      String classes = System.getProperty("sololeveling.classsim", "");
+      if (!classes.isEmpty()) {
+         // the close fighters' measuring run (runClassServer)
+         this.balanceRunning = true;
+         new ClassSim(level, java.nio.file.Path.of(classes), () -> finished = true).start();
+         return;
+      }
       String landscapes = System.getProperty("sololeveling.landscapes", "");
       if (!landscapes.isEmpty()) {
          // the landscape builder's run (runLandscapesServer): build and save the Spire's landscapes, nothing else
@@ -953,10 +960,10 @@ public final class SelfTest {
       boolean jobsHaveSkills = true;
       for (Jobs.Job job : Jobs.Job.values()) {
          long count = java.util.Arrays.stream(all).filter(s -> s.source == Skills.Source.JOB && s.job == job).count();
-         jobsHaveSkills &= job == Jobs.Job.NONE ? count == 0 : count >= 2 && count <= (job == Jobs.Job.MAGE ? 11 : 3);
+         jobsHaveSkills &= job == Jobs.Job.NONE ? count == 0 : count == (job == Jobs.Job.MAGE ? 11 : job == Jobs.Job.RANGER ? 2 : 5);
       }
       java.util.function.IntFunction<Long> onPath = path -> java.util.Arrays.stream(all).filter(s -> s.source == Skills.Source.JOB && s.job == Jobs.Job.MAGE && Support.pathOf(s) == path).count();
-      this.check("every job has two or three skills of its own; the Mage two for both paths, three for the attacker and six for the support", jobsHaveSkills
+      this.check("the Ranger has two skills of their own, the close fighters five; the Mage two for both paths, three for the attacker and six for the support", jobsHaveSkills
          && onPath.apply(-1) == 2 && onPath.apply(0) == 3 && onPath.apply(1) == 6);
       this.check("four boss skills", java.util.Arrays.stream(all).filter(s -> s.source == Skills.Source.BOSS).count() == 4);
       Sys.setLevel(player, 39);
@@ -1134,6 +1141,8 @@ public final class SelfTest {
          && chilled.getEffect(slow).getAmplifier() >= 5 && chilled.getTicksFrozen() > 0);
       reset.get();
       new SelfTestMage(level, player, data, this::check).run();
+      reset.get();
+      new SelfTestClasses(level, player, data, this::check).run();
       reset.get();
 
       // ---- Ranger
@@ -1650,7 +1659,7 @@ public final class SelfTest {
       Mobs.setLevel(surgeon, Floors.mobLevel(10));
       Mobs.setLevel(patient, Floors.mobLevel(20));
       this.check("the descent's bosses outlast Maledictus, the last the most (" + surgeon.getMaxHealth() + ", " + patient.getMaxHealth() + "), or have all the game allows",
-         surgeon.getMaxHealth() >= Math.min(limit, 71000.0) && patient.getMaxHealth() >= Math.min(limit, 99000.0) && patient.getAttributeValue(harm) > surgeon.getAttributeValue(harm));
+         surgeon.getMaxHealth() >= Math.min(limit, 142000.0) && patient.getMaxHealth() >= Math.min(limit, 198000.0) && patient.getAttributeValue(harm) > surgeon.getAttributeValue(harm));
       // at any level a boss keeps more health than any creature under it (owner, 2026-12-24)
       boolean kings = true;
       for (int hunter = 101; hunter <= 400; hunter++) {

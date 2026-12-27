@@ -450,6 +450,7 @@ public final class MoreSkills {
          case EMBER_FIELD -> Mage.emberField(player, level);
          case LAST_WORD -> Mage.lastWord(player, level);
          case MENDING_LIGHT, WARDING_SHELL, BATTLE_HYMN, CLEAR_WATERS, AUREOLE, NONE_SHALL_FALL -> Support.cast(player, data, skill, level);
+         case GATEBREAKER, SANCTUM, OATHWALL, WARPATH, RED_HARVEST, UNBOWED, SLIPSTREAM, RAZOR_WALTZ, LAST_DANCE -> ClassKit.cast(player, skill, level);
          default -> false;
       };
    }
@@ -687,6 +688,7 @@ public final class MoreSkills {
    /** The blow is slipped: the hunter stands behind the attacker and answers. */
    static void answer(ServerPlayer player, LivingEntity attacker, int level) {
       MIRROR.remove(player.getUUID());
+      BladeDancer.slipped(player);
       Vec3 back = Vec3.directionFromRotation(0.0F, attacker.getYRot()).scale(-(attacker.getBbWidth() * 0.5 + 1.0));
       Vec3 behind = attacker.position().add(back);
       ServerLevel world = world(player);
@@ -900,8 +902,9 @@ public final class MoreSkills {
             }
          }
       }
+      float health = player.getMaxHealth() * Guardian.spend(player);
       for (ServerPlayer member : shielded) {
-         member.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, aegisTicks(level), aegisAmplifier(level, player.getMaxHealth()), false, false, true), player);
+         member.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, aegisTicks(level), aegisAmplifier(level, health), false, false, true), player);
          if (effects) {
             Fx.motes(world(player), member.getX(), member.getY() + 1.0, member.getZ(), 20, 0.4, 0.04, Skill.AEGIS.color);
             Fx.ring(world(player), member.getX(), member.getY() + 1.0, member.getZ(), Skill.AEGIS.color);

@@ -88,6 +88,9 @@ final class SkillBar {
       tag(g, font, x0 - TAG - GAP, y0, set, swap);
       blessings(g, font, data, mc.level.getGameTime(), g.guiWidth() - 8, y0 - 8 - 14);
       long time = mc.level.getGameTime();
+      if (com.sololeveling.ClassKit.gauged(com.sololeveling.Jobs.of(data))) {
+         gauge(g, font, x0 - TAG - GAP, y0 - 22, data, time, now);
+      }
       for (int i = 0; i < Skills.BAR; i++) {
          int x = x0 + i * (SLOT + GAP);
          int slot = set * Skills.BAR + i;
@@ -131,6 +134,55 @@ final class SkillBar {
          Icons.draw(g, i == 0 ? Icons.HYMN_MIGHT : i == 1 ? Icons.HYMN_GUARD : Icons.HYMN_HASTE, right - 9, y + 2, color);
          right -= 14;
       }
+   }
+
+   /** The gauge's bar, in pixels: with its icon it ends where the blessings of a Support Mage may begin. */
+   private static final int GAUGE = 34;
+   /** The gauge as drawn: it glides to where the server says it is. */
+   private static float shownGauge;
+   private static long gaugeDrawn;
+
+   /** Resolve, Fury or Flow: its sign, filling from the bottom, and a notched bar; both shine when it is full. */
+   private static void gauge(GuiGraphics g, Font font, int x, int y, PlayerData data, long time, long now) {
+      com.sololeveling.Jobs.Job job = com.sololeveling.Jobs.of(data);
+      float share = com.sololeveling.ClassKit.gauge(data) / 100.0F;
+      float step = Math.clamp((now - gaugeDrawn) / 120.0F, 0.0F, 1.0F);
+      gaugeDrawn = now;
+      shownGauge += (share - shownGauge) * step;
+      boolean full = share >= 0.999F;
+      float beat = full ? 0.5F + 0.5F * (float)Math.sin(now / 160.0) : 0.0F;
+      String[] icon = StatusScreen.gaugeIcon(job);
+      Icons.draw(g, icon, x, y, Ui.alpha(job.color, 0x48));
+      int lit = Math.round(icon.length * shownGauge);
+      if (lit > 0) {
+         g.enableScissor(x, y + icon.length - lit, x + 12, y + icon.length);
+         Icons.draw(g, icon, x, y, full ? mix(job.color, Ui.BRIGHT, beat * 0.6F) : job.color);
+         g.disableScissor();
+      }
+      int bx = x + 14, by = y + 4;
+      Ui.bar(g, bx, by, GAUGE, 5, shownGauge, mix(job.color, 0xFFFFFFFF, full ? 0.25F + beat * 0.3F : 0.15F), mix(job.color, 0xFF000000, 0.45F));
+      for (int i = 1; i < 4; i++) {
+         g.fill(bx + GAUGE * i / 4, by + 1, bx + GAUGE * i / 4 + 1, by + 4, 0x90040A14);
+      }
+      if (full) {
+         g.renderOutline(bx - 1, by - 1, GAUGE + 2, 7, Ui.alpha(job.color, 0x50 + Math.round(0x80 * beat)));
+      }
+      // what the class is doing right now, in seconds
+      long left = com.sololeveling.ClassKit.busy(data, time);
+      if (left > 0L) {
+         String seconds = Long.toString((left + 19L) / 20L);
+         g.drawString(font, seconds, x - 3 - font.width(seconds), y + 2, mix(job.color, 0xFFFFFFFF, 0.35F), true);
+      }
+   }
+
+   /** One colour on its way to another. */
+   private static int mix(int a, int b, float t) {
+      int r = 0xFF;
+      for (int shift = 16; shift >= 0; shift -= 8) {
+         int from = a >> shift & 0xFF, to = b >> shift & 0xFF;
+         r = r << 8 | Math.round(from + (to - from) * t);
+      }
+      return r;
    }
 
    /** The set tag: I over II, the live one lit, with the set key's name under it. */

@@ -370,12 +370,12 @@ public final class CitadelSpoils {
    }
 
    /**
-    * The least health of the descent's two bosses for this strongest hunter: an eighth and a fifth more than Maledictus has for
-    * the same hunter (owner, 2026-12-24: "Shouldn't head surgeon and first patient be stronger than maledictus"). Their floors' own
+    * The least health of the descent's two bosses for this strongest hunter: 2.24 and 2.4 times what Maledictus has for
+    * the same hunter (twice as much since 2026-12-26, "the descent bosses could take another health double"; owner, 2026-12-24: "Shouldn't head surgeon and first patient be stronger than maledictus"). Their floors' own
     * levels give them more than this on a first descent.
     */
    static double deepHealth(boolean last, int hunter) {
-      return BOSS_HEALTH[5] * (last ? 1.2 : 1.12) * past(Mobs.healthFactor(hunter, true), Mobs.healthFactor(TOP_LEVEL, true));
+      return BOSS_HEALTH[5] * (last ? 2.4 : 2.24) * past(Mobs.healthFactor(hunter, true), Mobs.healthFactor(TOP_LEVEL, true));
    }
 
    /**

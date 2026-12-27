@@ -68,6 +68,10 @@ public class SoloLeveling {
       NeoForge.EVENT_BUS.register(Skills.class);
       NeoForge.EVENT_BUS.register(MoreSkills.class);
       NeoForge.EVENT_BUS.register(Mage.class);
+      NeoForge.EVENT_BUS.register(ClassKit.class);
+      NeoForge.EVENT_BUS.register(Guardian.class);
+      NeoForge.EVENT_BUS.register(Berserker.class);
+      NeoForge.EVENT_BUS.register(BladeDancer.class);
       NeoForge.EVENT_BUS.register(Spells.class);
       NeoForge.EVENT_BUS.register(Passives.class);
       NeoForge.EVENT_BUS.register(ModItems.class);

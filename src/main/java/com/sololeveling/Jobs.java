@@ -202,6 +202,7 @@ public final class Jobs {
       data.num("job.change", 0);
       data.num("job.trial", 0);
       apply(player);
+      ClassKit.jobChanged(player);
       data.mana = Math.min(data.mana, Sys.maxMana(data));
       player.syncData(SoloLeveling.DATA);
       if (job != Job.NONE) {

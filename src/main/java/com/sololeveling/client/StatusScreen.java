@@ -512,7 +512,23 @@ public class StatusScreen extends Screen {
       JOB,
       SKILL,
       /** Mistward: a passive skill with no slot (the Hollow Crown fog wall). */
-      MISTWARD, SHELL
+      MISTWARD, SHELL,
+      /** Resolve, Fury and Flow: always on for the Guardian, the Berserker and the Blade Dancer. */
+      GAUGE;
+
+      /** A passive skill's line, with a mark in place of the slot chips. */
+      boolean passive() {
+         return this == MISTWARD || this == SHELL || this == GAUGE;
+      }
+   }
+
+   /** The passive's picture. */
+   static String[] gaugeIcon(Jobs.Job job) {
+      return switch (job) {
+         case GUARDIAN -> Icons.RESOLVE;
+         case BERSERKER -> Icons.FURY;
+         default -> Icons.FLOW;
+      };
    }
 
    /** One line of the skills list. {@code job} is set on JOB lines. */
@@ -597,6 +613,9 @@ public class StatusScreen extends Screen {
                }
             }
          }
+         if (com.sololeveling.ClassKit.gauged(job)) {
+            rows.add(new SkillRow(RowKind.GAUGE, null, job, null, 0, SKILL_ROW));
+         }
       }
       rows.add(new SkillRow(RowKind.HEADING, null, null, Component.translatable("gui.solo_leveling.skills.general"), Ui.CYAN, SKILL_HEADING));
       boolean mistward = false;
@@ -657,7 +676,7 @@ public class StatusScreen extends Screen {
       for (SkillRow row : rows) {
          int top = rowY;
          rowY += row.height();
-         if (row.kind() == RowKind.SKILL || row.kind() == RowKind.MISTWARD || row.kind() == RowKind.SHELL) {
+         if (row.kind() == RowKind.SKILL || row.kind().passive()) {
             index++;
          }
          if (rowY < listTop || top > listBottom) {
@@ -693,24 +712,26 @@ public class StatusScreen extends Screen {
                }
                continue;
             }
-            case MISTWARD, SHELL -> {
+            case MISTWARD, SHELL, GAUGE -> {
                int sy = top + 1;
-               // the two that are always on: Mistward, and the Mage's Mana Shell
+               // the ones that are always on: Mistward, the Mage's Mana Shell, and the gauges of the three who fight up close
                boolean shell = row.kind() == RowKind.SHELL;
-               boolean earned = shell ? com.sololeveling.Mage.shell(data) : com.sololeveling.Mistward.earned(data);
-               int tint = shell ? 0xFF000000 | com.sololeveling.Mage.SHELL_COLOR : MISTWARD_COLOR;
-               String own = shell ? "skill.solo_leveling.mana_shell" : "skill.solo_leveling.mistward";
+               boolean gauge = row.kind() == RowKind.GAUGE;
+               boolean earned = gauge ? Jobs.of(data) == row.job() : shell ? com.sololeveling.Mage.shell(data) : com.sololeveling.Mistward.earned(data);
+               int tint = gauge ? row.job().color : shell ? 0xFF000000 | com.sololeveling.Mage.SHELL_COLOR : MISTWARD_COLOR;
+               String own = gauge ? com.sololeveling.ClassKit.key(row.job()) : shell ? "skill.solo_leveling.mana_shell" : "skill.solo_leveling.mistward";
+               String[] picture = gauge ? gaugeIcon(row.job()) : shell ? Icons.MANA_SHELL : Icons.MISTWARD;
                boolean rowHover = this.forcedHover == index || mouseInList && this.over(x + PAD - 3, sy - 1, edge + 3, sy + SKILL_ROW - 3);
                if (rowHover) {
                   g.fill(x + PAD - 3, sy - 2, edge + 3, sy + SKILL_ROW - 3, 0x204FD8FF);
                   hover = Component.translatable(own + ".desc");
                   hoverColor = tint;
                }
-               this.skillIcon(g, x + PAD, sy, earned ? shell ? Icons.MANA_SHELL : Icons.MISTWARD : Icons.LOCK, tint, earned);
+               this.skillIcon(g, x + PAD, sy, earned ? picture : Icons.LOCK, tint, earned);
                int tx = x + PAD + 26;
                Ui.text(g, this.font, Component.translatable(own), tx, sy + 1, earned ? Ui.TEXT : Ui.DIM);
-               Ui.text(g, this.font, earned ? Component.translatable(shell ? "gui.solo_leveling.skill.mana_shell" : "gui.solo_leveling.skill.mistward")
-                  : shell && Jobs.of(data) != Jobs.Job.MAGE ? Component.translatable("gui.solo_leveling.skill.locked.job.other", Component.translatable(Jobs.Job.MAGE.key()))
+               Ui.text(g, this.font, earned ? Component.translatable("gui." + own.replace("skill.solo_leveling", "solo_leveling.skill"))
+                  : row.job() != null && Jobs.of(data) != row.job() ? Component.translatable("gui.solo_leveling.skill.locked.job.other", Component.translatable(row.job().key()))
                   : Component.translatable("gui.solo_leveling.skill.locked", shell ? com.sololeveling.MageNumbers.SHELL_LEVEL : com.sololeveling.Mistward.LEVEL), tx, sy + 11, earned ? Ui.DIM : Ui.FAINT);
                // in place of slot chips: it is always on
                Component passive = Component.translatable("gui.solo_leveling.skill.passive");

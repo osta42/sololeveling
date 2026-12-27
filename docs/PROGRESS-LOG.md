@@ -12,6 +12,9 @@ The Support Mage, no boss limit for a Mage's magic, and the starter kit command,
 
 ## 2026-12-26: a Mage chooses attack or support (branch support-mage, installed 13:58)
 Owner: "let's have an attack mage and support mage". Six new skills, healing by share of the target's health, shields, one hymn for the party. `docs/SKILLS.md`. Two real players found what stand-ins could not: close by, looking a friend in the face missed them.
+## 2026-12-26: Guardian, Berserker and Blade Dancer get skills and gauges, no stat buffs (O25), not installed
+Built first with blows x1.4 to x2.1 from paper sums; the owner: "variety change is good, buit the stat buffs need to be reverted". Taken out the same day. Measuring then showed that the new skills alone doubled the Blade Dancer, so they were cut to about a third more on one creature. `claude/support-mage` (2.77.0) merged in the same afternoon: server self-test 999/0, every skill's place pinned. The self-test's camp check now clears the spot of its fire: the test world is kept, and a gate stone could stand there. Pictures: `gradle --offline runClassShotsClient` (-Ponly=warpath,gauge for some). `docs/CLASSES.md`.
+
 ## 2026-12-26, 12:22: 2.76.0 and the expansion 2.8.0 installed
 All of T35 passed: self-tests 930/0 and 381/0, two players 170/0, floors 10 and 20, the Citadel, 13 bosses, 406 creatures (the last 67 twice). Two lessons. A creature removed while it possesses a hunter leaves them unhurtable (Alex's Caves' Watcher), which made 67 creatures look harmless. Legendary Monsters' full bosses ignore a refill of their health between blows, so a long trial kills them.
 
