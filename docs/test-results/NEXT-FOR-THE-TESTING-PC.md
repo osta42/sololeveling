@@ -126,3 +126,6 @@ The owner to the coordinating session on eddiespc: "use enough sessions and insa
 - After a mend, only the tests it touches run again, on the new commit.
 - One report, `docs/test-results/2026-12-27-ending-testing-pc.md` on `test-results`, pushed after each finished letter, with a line at the top: what is done, what runs, what comes next. No spoilers in it or in chat; the owner has not played the story.
 - No new places, no other building, no downloads, no install, no merge into `mc-1.21.1`.
+
+- **Which commit to test (13:40):** the first lines of `docs/test-results/2026-12-27-ending.md` on this branch name it, and nowhere else. Every newer commit is named there with the tests it makes necessary again. This replaces "the newest tip" above. If the file is not there yet, fetch every few minutes and prepare the test pack meanwhile.
+- **When you start, push one line at once** ("started", with the time) in your report. If nothing has come by 14:15, eddiespc takes C and D, and only the whole-pack parts wait for you.
