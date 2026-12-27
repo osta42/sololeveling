@@ -250,6 +250,7 @@ Rules and all choices: `docs/gates/README.md`. How to build one: `docs/gates/BUI
 ## R. The way to the castle (owner, 2026-12-27: "lots of mobs and stuff to figh on the way into valley to teh castle"; "building upon the base")
 Plan, map and every choice: `docs/overhaul/VALLEY-JOURNEY.md`. This replaces the owner's "no ruins, no landmarks" of 2026-12-23 for the valley. Branch `claude/valley-journey` (plan only).
 - [x] **R1. The plan** 2026-12-27: sixteen places fitted to the land by arithmetic. Not looked at in the game.
+- [~] **R2b. The frame for the places** (V2, branch `claude/valley-v2`, 2026-12-27): sixteen rows, the first small place whole, trails and boards that switch on with their place. Checks: `VALLEY-JOURNEY.md` 9.2. Not merged, not installed.
 - [ ] **R2. The action** (piece V1): monsters by day, 32 road fights, a road cleared. Needs no new world.
 - [ ] **R3. The places** (V2 to V8): what is left of Evenholm, four captains. Needs a new world. Owner, 2026-12-27: "Keep it all ruins", no standing houses.
 - [ ] **R3b. Rocks, little ruins, signposts and street lamps** (V9; the owner's ideas, 2026-12-27).

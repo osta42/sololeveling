@@ -2,7 +2,8 @@
 
 **Spoilers: this page gives story away.** The owner wants to play it fresh. In chat, `HANDOFF.md` and `CHECKLIST.md` say only what is planned, built and tested.
 
-**State, 27 December 2026: a plan. Nothing here is built, compiled into the mod or tested.** The testing PC builds the fights (V1); the places may be built on either computer (owner, that night: "Yes, code here too"). Nothing goes into the owner's pack without their own yes.
+**State, 27 December 2026: V2 is built (section 9.2), V1 on `claude/valley-journey-build`; the rest is a plan.**
+ The testing PC builds the fights (V1); the places may be built on either computer (owner, that night: "Yes, code here too"). Nothing goes into the owner's pack without their own yes.
 
 **The storyline leads** (owner, 27 December). The story session leads all sessions; place names here stay as they are unless it is told. Names, history and every written text come from `docs/story/` on `claude/story-lore-82d3de`; where this plan and the story disagree, the story is right. Two rules of it matter most here: no text tells the king's name, and a ruin speaks through things, not through signs that explain. Checked against `LORE.md` and the valley's pieces in `PIECES.md` as pushed that night.
 
@@ -299,6 +300,22 @@ What is left, in this order, each step pushed by itself:
 6. **The Stone Yard as sample:** the smallest place by a road, whole, with e02, looked at and mended. It shows that everything above holds. V3 then builds the Westgate.
 
 **For noon on 27 December:** V2 with the Stone Yard is a whole thing. Begin the Westgate only if both are finished and there are three hours left. A place that is not finished stays out by leaving its class out.
+
+### 9.2 V2 as it is built (branch `claude/valley-v2`, 27 December)
+**The rows.** Guard ids in the plan's order: 0 to 32 given out, 33 to 59 free, 60 the test place.
+
+**The Stone Yard** (`ValeSiteStoneYard`). Two gateposts to the road, one broken, a lamp on the other; eight numbered stacks, each of one house's stone, each with a low corner as the way up; roof slates and roof beams in stacks of their own; a treadwheel crane with three stones still on the chain; a second crane whose jib came down across a stack; the front door of number 9 on two props, with bare earth where its step was; the counting hut, half its roof gone; seven doorsteps in a row behind it.
+- **For `e02`:** an empty lectern in the hut, 12 west, 1 up, 5 south of the middle (world -488, 103, 33), the reader stands east of it. For `places.json` of the story: `"spot": "stone-yard -12 103 5 east"`. From it one looks through the back window at the doorsteps.
+- Chests: `ruin` in the hut, `cache` at the end of the gap between the two eastern stacks.
+- Guards (id 4): a Haunted Knight as overseer, three Haunted Guards, a Skeleton Thrasher.
+- The boards on the stacks carry only numbers (1, 2, 3, 4, 5, 7, 9, 12); 9 is the house of `e02`. Nothing else is written there.
+
+**Trails and boards.** All six trails, a short one from the road to the Stone Yard, and thirteen posts are written down; each trail and each board is there only when its place has a class. Today that is the Stone Yard's alone.
+- Only the Schoolhouse's trail leaves a road. The other five leave an old side trail that already comes near, so they are 40 to 160 blocks long and not 200 to 400.
+- The Lantern Tower and the Old Kings' Barrow share a post, as do the Choir Steps and the Weavers' Hall.
+- New boards say the distance in tens of blocks; the ten old ones are unchanged.
+
+**What did not fit in 6.3:** two posts in the Wakewood on each road stand on locked columns, and with them it would be more than fourteen. They are not built. The three stone posts with street names wait for the Westgate and the lamps.
 
 ## 10. What the plan leaves out
 No new carved Lords, no new blocks, no new gear, no change to the camps, the Citadel, the land's shape, the mountains or the ending, no quest pages (story session).

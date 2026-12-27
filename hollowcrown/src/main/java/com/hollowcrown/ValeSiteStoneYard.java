@@ -80,7 +80,8 @@ final class ValeSiteStoneYard extends WasteSite {
 
    /** 1 in the middle of the ways that were worn through the yard, 0 beside them. */
    private static double trodden(double x, double z) {
-      double[][] ways = {{14, -14, 5, -6}, {5, -6, 1, 0}, {1, 0, -6, 5}, {1, 0, 10, 0}, {10, 0, 10, 12}, {-5, 3, -5, 11}, {-5, 11, 9, 10}, {5, -6, -9, -8}, {-9, -8, -10, 1}, {-6, 5, -9, 11}, {-9, 11, -14, 10}};
+      double[][] ways = {{17, -17, 13, -13}, {13, -13, 5, -6},
+ {5, -6, 1, 0}, {1, 0, -6, 5}, {1, 0, 10, 0}, {10, 0, 10, 12}, {-5, 3, -5, 11}, {-5, 11, 9, 10}, {5, -6, -9, -8}, {-9, -8, -10, 1}, {-6, 5, -9, 11}, {-9, 11, -14, 10}};
       double best = 99;
       for (double[] w : ways) {
          double dx = w[2] - w[0], dz = w[3] - w[1], t = Terrain.clamp(((x - w[0]) * dx + (z - w[1]) * dz) / (dx * dx + dz * dz));
@@ -148,7 +149,7 @@ final class ValeSiteStoneYard extends WasteSite {
       for (double a = 0; a < 360; a += 1.5) {
          int x = (int) Math.round(18.4 * Math.cos(Math.toRadians(a))), z = (int) Math.round(18.4 * Math.sin(Math.toRadians(a)));
          double left = k.noise(x, z, 7, 5) + 0.25 * Math.cos(Math.toRadians(a + 45)); // more of it towards the road
-         if (left < 0.12 || x > 11 && z < -10 && x - z > 23) {
+         if (left < 0.12 || x > 10 && z < -8 && Math.abs(x + z) < 5) {
             continue;
          }
          int b = k.g(x, z);
