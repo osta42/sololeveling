@@ -41,8 +41,9 @@ public final class MageNumbers {
    public static final Map<String, Float> LANDED = Map.of(
       "wizards:fire_meteor", 2.1F,
       "wizards:frost_blizzard", 6.3F,
-      "wizards:arcane_barrage", 1.96F,
-      "wizards:fire_hydra", 11.5F,
+      "wizards:arcane_barrage", 5.7F,
+      // about 15.5 land; at 5.6 it does the 55,000 it did in real play before its bolts were known as its own (see Spells.summoned): 15.5 puts it at its aim
+      "wizards:fire_hydra", 5.6F,
       "wizards:fire_wall", 12.0F,
       "wizards:frost_elemental", 17.9F,
       "wizards:frost_spikes", 0.5F,

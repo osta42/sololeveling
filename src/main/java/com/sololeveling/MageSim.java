@@ -205,9 +205,9 @@ public final class MageSim {
          }
       }
       this.level.setDayTime(18000L);
-      // a summon looks for its caster among the players of its world
+      // a summon looks for its caster among the players of its world, and its bolts for him by his number: he must be in it as a real one is
       if (!this.real) {
-         this.level.players().add(this.player);
+         this.level.addNewPlayer(this.player);
       }
       this.level.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DOMOBSPAWNING).set(false, this.level.getServer());
       METALS.forEach((element, metal) -> this.staves.put(element, this.staff(metal)));

@@ -6,6 +6,7 @@ import com.google.gson.JsonObject;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import java.io.Reader;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import net.minecraft.core.Holder;
@@ -134,6 +135,8 @@ public final class Spells {
    private static java.util.Set<String> areas = java.util.Set.of();
    /** A summoned caster's kind, and the spell that summons it. */
    private static Map<String, String> summoners = Map.of();
+   /** What a summon that cannot be hurt casts, and the spells that summon such a one. */
+   private static Map<String, List<String>> bolts = Map.of();
    private static final Map<UUID, Map<String, Cast>> CASTS = new HashMap<>();
    /** When each hunter last cast anything. */
    private static final Map<UUID, Long> LAST = new HashMap<>();
@@ -199,7 +202,7 @@ public final class Spells {
    }
 
    /** A spell's blow: while it lands, {@link #now} is that spell. */
-   public static boolean strike(Entity target, DamageSource source, float amount, Operation<Boolean> hurt, LivingEntity caster, Holder<?> holder) {
+   public static boolean strike(Entity target, DamageSource source, float amount, Operation<Boolean> hurt, LivingEntity caster, Holder<?> holder, boolean lent) {
       String id = holder.unwrapKey().map(key -> key.location().toString()).orElse("");
       ServerPlayer hunter = caster instanceof ServerPlayer player ? player : null;
       if (hunter == null && caster instanceof OwnableEntity summon && summon.getOwner() instanceof ServerPlayer owner) {
@@ -214,15 +217,37 @@ public final class Spells {
       if (hunter == null) {
          return hurt.call(target, source, amount);
       }
+      Map<String, Cast> casts = CASTS.getOrDefault(hunter.getUUID(), Map.of());
+      if (lent) {
+         id = summoned(id, casts);
+      }
       Strike outer = now;
       Spell spell = table.get(id);
-      Cast cast = CASTS.getOrDefault(hunter.getUUID(), Map.of()).get(id);
+      Cast cast = casts.get(id);
       now = new Strike(spell, cast == null ? new Cast(hunter.level().getGameTime()) : cast);
       try {
          return hurt.call(target, source, amount);
       } finally {
          now = outer;
       }
+   }
+
+   /**
+    * A summon that cannot be hurt (the Hydra, the emitters of the Barrage) casts its bolts in its owner's own name, so they looked
+    * like quick spells of the hunter's: each with that spell's far larger factor and a step of the combo. They are the summoning
+    * spell's, the one cast last if several summon with the same bolt.
+    */
+   static String summoned(String bolt, Map<String, Cast> casts) {
+      String best = bolt;
+      long at = Long.MIN_VALUE;
+      for (String id : bolts.getOrDefault(bolt, List.of())) {
+         Cast cast = casts.get(id);
+         if (cast != null && cast.at > at || at == Long.MIN_VALUE && best.equals(bolt)) {
+            best = id;
+            at = cast == null ? Long.MIN_VALUE : cast.at;
+         }
+      }
+      return best;
    }
 
    /** A summon's own blow, not one of its spells: in a Mage's service it is of the summoning spell and its school, as its bolts are. */
@@ -291,6 +316,7 @@ public final class Spells {
       Map<String, Spell> spells = new HashMap<>();
       Map<String, String> summons = new HashMap<>();
       Map<String, Float> healing = new HashMap<>();
+      Map<String, List<String>> lent = new HashMap<>();
       java.util.Set<String> around = new java.util.HashSet<>();
       files.forEach((id, file) -> {
          try {
@@ -306,6 +332,15 @@ public final class Spells {
                JsonObject summon = child(child(impact.getAsJsonObject(), "action"), "summon");
                if (summon.has("entity_type_id")) {
                   summons.put(GsonHelper.getAsString(summon, "entity_type_id"), id);
+                  JsonObject behaviour = child(summon, "behaviour");
+                  if (!GsonHelper.getAsBoolean(behaviour, "is_attackable", true)) {
+                     for (JsonElement deed : list(behaviour, "actions")) {
+                        String bolt = GsonHelper.getAsString(child(deed.getAsJsonObject(), "spell_cast"), "spell_id", "");
+                        if (!bolt.isEmpty()) {
+                           lent.computeIfAbsent(bolt, b -> new java.util.ArrayList<>()).add(id);
+                        }
+                     }
+                  }
                }
             }
          } catch (RuntimeException e) {
@@ -315,6 +350,7 @@ public final class Spells {
       table = Map.copyOf(spells);
       areas = java.util.Set.copyOf(around);
       summoners = Map.copyOf(summons);
+      bolts = Map.copyOf(lent);
       heals = Map.copyOf(healing);
    }
 

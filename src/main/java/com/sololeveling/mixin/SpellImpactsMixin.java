@@ -8,6 +8,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.spell_engine.internals.SpellExecution;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.injection.At;
@@ -19,8 +20,8 @@ public abstract class SpellImpactsMixin {
    @WrapOperation(method = "performImpact", remap = false,
       at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;hurt(Lnet/minecraft/world/damagesource/DamageSource;F)Z", remap = false))
    private static boolean sololeveling$strike(Entity target, DamageSource source, float amount, Operation<Boolean> hurt,
-      @Local(argsOnly = true) LivingEntity caster, @Local(argsOnly = true) Holder<?> spell) {
-      return Spells.strike(target, source, amount, hurt, caster, spell);
+      @Local(argsOnly = true) LivingEntity caster, @Local(argsOnly = true) Holder<?> spell, @Local(argsOnly = true) SpellExecution.ImpactContext context) {
+      return Spells.strike(target, source, amount, hurt, caster, spell, context.effectiveCasterId() != 0);
    }
 
    /** And its one heal. */

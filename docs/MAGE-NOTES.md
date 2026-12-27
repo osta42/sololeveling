@@ -2,7 +2,7 @@
 
 **Built since (2026-12-26): see docs/SKILLS.md, "The Mage". Kept for what it says about how Spell Engine works.** Written by the session that began the Mage overhaul, before anything was built or seen in a game. "Read" means read from the jars or this repo, "assumed" is marked.
 
-**Since 2.79.3 the aims of cooldown spells are double what stands here,** and what Barrage, Hydra, Fire Wall and the Elemental land was measured: see `MageNumbers`.
+**Since 2.79.3 the aims of cooldown spells are double what stands here,** and what Barrage, Fire Wall and the Elemental land was measured: see `MageNumbers`.
 
 ## Targets
 - Owner, 2026-12-26: mages may do "insane damage such as 5=10k"; then "nah just leave the numbers ra for now ill tune them later dont worry about that".

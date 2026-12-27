@@ -23,25 +23,25 @@ Written by `gradle --offline -PwithSpells runMageServer` (MageSim). A level 100 
 | sgexpansion:skybreak | lightning | held | 5.0 s | 24 s | 150 | 85.1 | 10 | **20099** | 16360 | 20000 | -18% |
 | sgexpansion:static_dart | lightning | cast | 1.0 s | 0 s | 40 | 85.1 | 1 | **2457** | 2000 | 2000 | +0% |
 | sgexpansion:thunderclap | lightning | cast | 0.8 s | 10 s | 100 | 85.1 | 1 | **12286** | 10000 | 10000 | +0% |
-| wizards:arcane_barrage | arcane | cast | 0.0 s | 24 s | 150 | 85.1 | 10 | **25742** | 20953 | 20000 | +5% |
-| wizards:arcane_beam | arcane | held | 5.0 s | 10 s | 125 | 85.1 | 35 | **18566** | 15112 | 15000 | +1% |
+| wizards:arcane_barrage | arcane | cast | 0.0 s | 24 s | 150 | 85.1 | 36 | **24557** | 19988 | 20000 | -0% |
+| wizards:arcane_beam | arcane | held | 5.0 s | 10 s | 125 | 85.1 | 39 | **18620** | 15156 | 15000 | +1% |
 | wizards:arcane_blast | arcane | cast | 1.5 s | 0 s | 40 | 97.9 | 1 | **3072** | 2174 | 2500 | -13% |
 | wizards:arcane_blink | arcane | cast | 0.0 s | 12 s | 110 | 85.1 | 0 | **0** | 0 | 12000 | nothing landed here |
 | wizards:arcane_bolt | arcane | cast | 1.0 s | 0 s | 40 | 85.1 | 1 | **2457** | 2000 | 2000 | +0% |
 | wizards:arcane_evocation | arcane | held | 5.0 s | 45 s | 150 | 85.1 | 0 | **0** | 0 | 20000 | nothing landed here |
 | wizards:arcane_explosion | arcane | cast | 1.5 s | 10 s | 100 | 85.1 | 1 | **12286** | 10000 | 10000 | +0% |
-| wizards:arcane_missile | arcane | held | 4.0 s | 2 s | 85 | 85.1 | 21 | **10105** | 8225 | 8125 | +1% |
+| wizards:arcane_missile | arcane | held | 4.0 s | 2 s | 85 | 85.1 | 19 | **10078** | 8203 | 8125 | +1% |
 | wizards:fire_blast | fire | cast | 1.5 s | 0 s | 40 | 76.6 | 6 | **2767** | 2505 | 2500 | +0% |
 | wizards:fire_breath | fire | held | 5.0 s | 10 s | 125 | 76.6 | 35 | **20696** | 18733 | 15000 | +25% |
-| wizards:fire_hydra | fire | cast | 0.0 s | 30 s | 150 | 76.6 | 62 | **22083** | 19989 | 20000 | -0% |
+| wizards:fire_hydra | fire | cast | 0.0 s | 30 s | 150 | 76.6 | 62 | **61265** | 55456 | 20000 | +177% |
 | wizards:fire_meteor | fire | cast | 1.0 s | 10 s | 100 | 76.6 | 8 | **12650** | 11450 | 10000 | +15% |
 | wizards:fire_scorch | fire | cast | 1.2 s | 0 s | 40 | 76.6 | 6 | **2436** | 2205 | 2200 | +0% |
 | wizards:fire_slash | fire | cast | 1.0 s | 8 s | 100 | 76.6 | 6 | **11053** | 10005 | 10000 | +0% |
 | wizards:fire_storm | fire | held | 5.0 s | 20 s | 150 | 76.6 | 21 | **29843** | 27013 | 20000 | +35% |
 | wizards:fire_wall | fire | cast | 0.0 s | 24 s | 150 | 76.6 | 15 | **22100** | 20004 | 20000 | +0% |
 | wizards:fireball | fire | cast | 1.5 s | 0 s | 40 | 76.6 | 6 | **2850** | 2580 | 2500 | +3% |
-| wizards:frost_blizzard | frost | held | 8.0 s | 16 s | 150 | 101.6 | 29 | **37271** | 25412 | 20000 | +27% |
-| wizards:frost_elemental | frost | cast | 0.0 s | 30 s | 150 | 101.6 | 30 | **28273** | 19277 | 20000 | -4% |
+| wizards:frost_blizzard | frost | held | 8.0 s | 16 s | 150 | 101.6 | 29 | **39384** | 26853 | 20000 | +34% |
+| wizards:frost_elemental | frost | cast | 0.0 s | 30 s | 150 | 101.6 | 31 | **29254** | 19946 | 20000 | -0% |
 | wizards:frost_lance | frost | cast | 1.5 s | 8 s | 100 | 101.6 | 1 | **15973** | 10891 | 10000 | +9% |
 | wizards:frost_nova | frost | cast | 0.5 s | 10 s | 100 | 101.6 | 1 | **18996** | 12952 | 10000 | +30% |
 | wizards:frost_shard | frost | cast | 1.0 s | 0 s | 40 | 101.6 | 1 | **3222** | 2197 | 2000 | +10% |
@@ -60,13 +60,13 @@ The owner tunes these while playing. Everything is in `src/main/java/com/sololev
 | paladins:judgement | 118 | 15000 |
 | paladins:penance | 26964 | 13500 |
 | sgexpansion:skybreak | 20099 | 20000 |
-| wizards:arcane_barrage | 25742 | 20000 |
+| wizards:arcane_barrage | 24557 | 20000 |
 | wizards:fire_breath | 20696 | 15000 |
-| wizards:fire_hydra | 22083 | 20000 |
+| wizards:fire_hydra | 61265 | 20000 |
 | wizards:fire_storm | 29843 | 20000 |
 | wizards:fire_wall | 22100 | 20000 |
-| wizards:frost_blizzard | 37271 | 20000 |
-| wizards:frost_elemental | 28273 | 20000 |
+| wizards:frost_blizzard | 39384 | 20000 |
+| wizards:frost_elemental | 29254 | 20000 |
 
 ## Rules checked on real spells
 
@@ -90,16 +90,16 @@ The owner tunes these while playing. Everything is in `src/main/java/com/sololev
 |---|---|---|---|---|---|
 | arcane_lance | 28 | 85.1 | **9656** | 8000 | +21% |
 | rimebind | 32 | 85.1 | **6040** | 5000 | +21% |
-| ember_field | 56 | 85.1 | **7256** | 6000 | +21% |
+| ember_field | 56 | 85.1 | **7187** | 6000 | +20% |
 | last_word | 1375 | 85.1 | **18138** | 15000 | +21% |
 
 ## Element marks (quick spells, Equilibrium staff)
 
 | Mark, then spell | What it does | Spell alone | Mark adds on the target | On a creature 2 blocks beside | Its mark |
 |---|---|---|---|---|---|
-| fire then frost | burst | 3526 | 1920 | 1816 |  |
+| fire then frost | burst | 3526 | 1921 | 1816 |  |
 | fire then lightning | overload | 3737 | 2240 | 0 |  |
 | frost then lightning | conduct | 3737 | 1493 | 1495 |  |
-| arcane then fire | wildfire | 4111 | 1027 | 0 | marked |
-| arcane then frost | shatter | 3737 | 2801 | 0 |  |
-| arcane then lightning | siphon | 3737 | 1867 | 0 |  |
+| arcane then fire | wildfire | 4111 | 1026 | 0 | marked |
+| arcane then frost | shatter | 3737 | 2802 | 0 |  |
+| arcane then lightning | siphon | 3737 | 933 | 0 |  |
