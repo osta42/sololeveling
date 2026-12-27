@@ -3774,6 +3774,10 @@ int levelWas = data.level;
          }
       }
       int gy = Spire.surface(level, 8, 8) - 1;
+      // what earlier checks left standing here may reach over the camp's fire: free air above its ground
+      for (net.minecraft.core.BlockPos at : net.minecraft.core.BlockPos.betweenClosed(2, gy + 1, 2, 14, gy + 8, 14)) {
+         level.setBlock(at, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
+      }
       // the camp fought over stands in the middle; the others are along one route, outermost first, and one between entrances
       Camps.Site gate = new Camps.Site(0, "test-gate", 8, gy, 8, false, 0);
       Camps.Site edge = new Camps.Site(1, "test-edge", 900, Spire.surface(level, 900, 8) - 1, 8, true, 0);
