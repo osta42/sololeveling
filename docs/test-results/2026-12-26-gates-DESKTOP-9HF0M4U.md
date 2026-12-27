@@ -15,5 +15,8 @@ DESKTOP-9HF0M4U. Branch `claude/gates-40`, commit **c4a82e8f**, Solo Leveling 2.
 
 No FAIL line and no error line in any log. "Can't keep up" once in each part.
 
-## G2, G3, G4
+## G2. The client self-test: PASSED
+`bash hollowcrown/tools/test-game.sh runSelftestClient -PwithTooltips -PwithJei -PwithPuffish`, 18:40 to 18:42: **425 passed, 0 failed**. No FAIL line and no error line. (423 were expected from 2.77.1.) Its 89 pictures: see the end of this part once looked at.
+
+## G3, G4
 Not done yet.

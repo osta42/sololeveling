@@ -22,7 +22,7 @@ Written by the testing PC on the branch `test-results` only (docs/TEST-PC.md). O
 ## Results
 | Date | Test | Commit | Result |
 |---|---|---|---|
-| 2026-12-26 | [The gates, G1 to G4](2026-12-26-gates-DESKTOP-9HF0M4U.md) | c4a82e8f | **G1 PASSED**, five parts, 0 failed, never out of memory. G2 to G4 follow |
+| 2026-12-26 | [The gates, G1 to G4](2026-12-26-gates-DESKTOP-9HF0M4U.md) | c4a82e8f | **G1 PASSED**, five parts, 0 failed, never out of memory. **G2 PASSED**, 425/0. G3 and G4 follow |
 | 2026-12-26 | [T29, T31, T32, the mob round](2026-12-26-t29-t31-t32-mob-round-DESKTOP-9HF0M4U.md) | e4720df | **NOT PASSED: floor 14 crashes the game, 2 of 2** (`Floor14Fight.until`, index -1). Floors 11 to 13 and 15 to 19 won; self-tests **819/0** and **338/0**; lift, deep and the Citadel's six PASSED (not the merged version). Asked: 79 s of nobody on floor 18 |
 | 2026-12-25 | [T26, one boss, one boss bar](2026-12-25-t26-boss-bars-2.69.2.md) | 10bdebe | **NOT PASSED on 2.69.2**: the Paladin and the Frostmaw have their mod's bar and our target frame over it; the other four have one bar. 2.69.3 not run. Two bosses at once and the Paladin's last phase still open; tests ended by the owner |
 | 2026-12-25 | [T28, the keys once more](2026-12-25-t28-keys-2.69.2.md) | 10bdebe | Keys passed on 2.69.2: 171 of 171, H opens the Hunter Board, no Punchy key lost, also when killed while loading. Four menu and tooltip keys on R and Left Alt keep a red mark. Self-tests **813/0** and **338/0** |
