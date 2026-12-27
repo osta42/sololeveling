@@ -235,6 +235,18 @@ The middles are where the plan begins (section 4: they may move). All are at lea
 | **Bone Chapel** | a sunk nave, only roof and bell gable above the ash, crypt below | bone block, calcite, deepslate tile, candles | through the rose window, down to the crypt | a choir of 4 that wakes one by one | vault 1, ruin 1 |
 | **Beacons** (four, each different) | a slim tower 30 high with an iron basket | the land's own stone, dark oak, iron bars | climb, light the watch lamp: section 3 | 1 or 2 near the top | cache 1 |
 
+**The Waiting Town is built** (27 December 2026, `WasteSiteWaitingTown`). Choices made, change them as you like:
+- Sixteen houses, ten tents, the inn, a square with a well, stalls and a packed cart. One street from east to west, two lanes across.
+- All floors lie at one height; the ash rises five blocks to the west. In the last houses there one goes in through the gable and down.
+- The inn has four floors, each a block further to the side than the one below, and is 30 blocks high. Smoke stands over it, seen from far. The empty desk for the book is under its roof.
+- The cellar street lies under three houses in the south-west: two rows of cellars, a tap room and a store with one of the chests.
+- Guards: three on the square and street, the landlord with one more in the inn (the buried land's rare one, `supreme_bonescaller`), three below, two at the northern tents.
+- Chests: hall 1 (inn, under the roof), ruin 3 (store, a buried house, a tent), cache 5: one more than planned.
+
+**Windmill Row is built** (27 December 2026, `WasteSiteWindmillRow`). Choices made: the three stand on a dune from north to south, sails to the west wind. The middle one is 26 high without its sails, with a wooden walk round it; the southern one has fallen, its cap and sails lie down the slope. A bakehouse oven, a cart and a dead field with a scarecrow lie on the lee side. The empty desk is on the middle mill's third floor. Guards: a climber in each mill, two mummies in the yard. Chests: ruin 1 under the middle cap, cache 2.
+
+**The Unfinished King is built** (27 December 2026, `WasteSiteUnfinishedKing`). Choices made: the pieces lie in order from west to east, 80 long, on the timbers they came on; the head stands upright so that his face can be seen, 26 high with the crown. In at the neck, up a ladder to the mouth (empty desk) and to the eyes, which are open to look out of. He smiles a little, as the story says. The plate on the plinth is blank: his name is never written. Guards: three stone sentinels. Chests: hall 1 behind the eyes, ruin 1 on the open hand.
+
 The Lords' grounds are places too: each has a way in that shows the fight before it starts, one hidden find (a ruin chest) and the sketch in `lords-grounds.png`. Their blocks: `rays-shoal` sandstone and bleached timber; `cairn-saddle` blackstone, cobbled deepslate; `dry-quay` mud brick, spruce, chains; `unlit-pyre` stripped dark oak logs, blackstone; `pale-kneel` calcite and white concrete powder kept still by what lies under it, candles; `open-graves` podzol, stone brick, iron bars; `vigil-field` smooth basalt, polished diorite, soul lanterns.
 
 **Guards** come from the pack's mods as `WasteHostiles` has them, with stand-ins, named spots, ids from **32 upwards** (ids are for ever). Fallen hunters, a landlord, a foreman and a captain get vanilla bodies with armour if no fitting creature exists.

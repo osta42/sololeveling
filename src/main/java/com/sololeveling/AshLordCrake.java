@@ -80,6 +80,8 @@ public final class AshLordCrake extends AshPlan {
       private final int[] ready = new int[8];
       private final Map<UUID, Sunk> sunk = new HashMap<>();
       private final List<Entity> names = new ArrayList<>();
+      /** Those he has dug up: they go when he does, however he goes. */
+      private final List<Buried> raised = new ArrayList<>();
       /** Names to be shown as soon as their stones are up. */
       private final List<Runnable> cut = new ArrayList<>();
       private final List<FloorProp> candles = new ArrayList<>();
@@ -178,6 +180,8 @@ public final class AshLordCrake extends AshPlan {
       public void onRemovedFromLevel() {
          super.onRemovedFromLevel();
          this.forget();
+         this.raised.forEach(Entity::discard);
+         this.raised.clear();
          this.candles.clear();
       }
 
@@ -430,6 +434,8 @@ public final class AshLordCrake extends AshPlan {
                   one.moveTo(x, this.floorAt(x, z), z, this.getYRot(), 0.0F);
                   one.by = this;
                   level.addFreshEntity(one);
+                  this.raised.removeIf(Entity::isRemoved);
+                  this.raised.add(one);
                   this.dig(level, x, one.getY(), z, 40, 0.5);
                }
             }
