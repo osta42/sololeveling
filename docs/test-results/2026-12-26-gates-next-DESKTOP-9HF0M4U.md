@@ -181,3 +181,10 @@ Still running (00:10): four holds in the whole pack (c3 b3 a8 s8), then hunt and
 - **Client self-test: 426 passed, 0 failed.**
 
 **To know before it is installed: in the whole pack these holds were easy.** The anchor never fell below 97 of 100, in the light game the same gates came down to 15 to 73. The test hunter of the pack carries the pack's gear and kills far faster (60 to 100 blows for a whole gate, 275 to 450 in the light game). So the rule was made on the light game's weak hunter, and "a hunter alone will probably lose most holds" (above) may well be wrong for the pack. How the old rule of 2.79.0 does there was not measured, except a4, which was won. I measure it next: the same four gates and s6 on 2.79.0 in the whole pack. **If they are won there too, the old rule, or something between the two, may be the better one.** The owner's yes was given before this was known.
+
+# 01:20: 2.79.2 (fuller chests) is pushed but NOT tested; please do not install it yet
+The title of fddc9618 says "checked with 1,000 chests a rank". That is wrong: the check is written, it had never run. It compiles, no more. Self-test and pictures of the chests of E, B and S are running now (bdade3c3); the result comes here.
+
+**Hunt and red of the 25 older gates (fb010e3f):** so far all won but three hunts, a4, a7 and s3.
+- a4 and a7: **the test is at fault, not the gates.** Between two visits the Lord is 24 or 26 blocks up, not to be hurt, and comes back only beside a hunter who stands on ground. The test hunter jumped up after him and hung there. It now waits on the ground (bdade3c3); both are being fought again.
+- s3: the Lord stands in the wall and no blow counts for the rest of the time. Being looked into.
