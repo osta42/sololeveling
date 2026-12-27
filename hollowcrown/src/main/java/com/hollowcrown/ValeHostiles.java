@@ -57,6 +57,8 @@ import net.neoforged.neoforge.event.tick.LevelTickEvent;
  */
 @EventBusSubscriber(modid = HollowCrown.MODID)
 final class ValeHostiles {
+   /** When something last came for a hunter. */
+   private static final java.util.Map<java.util.UUID, Long> LAST = new java.util.HashMap<>();
    static final String LIFE = Vale.TAGS + "life", ELITE = Vale.TAGS + "elite_", CALM = Vale.TAGS + "calm";
    private static final ResourceLocation STRENGTH = ResourceLocation.fromNamespaceAndPath(HollowCrown.MODID, "vale_strength");
    /** The everyday ones that are out, the harmless ones, and the rare one of each country. */
@@ -367,14 +369,24 @@ final class ValeHostiles {
       return (int) of.stream().filter(m -> m.isAlive() && flat(m, hunter.getX(), hunter.getZ()) < ValeRules.MOST_REACH).count();
    }
 
-   /** Every ten seconds, for each party or lone hunter: perhaps a meeting. */
+   /** For how many seconds nothing has happened to a hunter; a road fight still to be won close by is something. */
+   private static double waited(ServerLevel level, ServerPlayer hunter) {
+      long now = level.getGameTime(), last = LAST.getOrDefault(hunter.getUUID(), 0L);
+      if (last > now || last < now - 6000 || ValeRoads.UP.values().stream().anyMatch(up -> flat(hunter, ValeRoads.at(up.fight).x, ValeRoads.at(up.fight).z) < ValeRules.QUARREL_SEEN)) {
+         LAST.put(hunter.getUUID(), last = now);
+      }
+      return (now - last) / 20.0;
+   }
+
+   /** Every ten seconds, for each party or lone hunter: perhaps a meeting. Never a long while without: on average as often as the rules say, and hardly ever a minute with nothing. */
    static void meet(ServerLevel level, ServerPlayer hunter, int party) {
       if (level.getDifficulty() == Difficulty.PEACEFUL && !calm(level) || country(hunter.getBlockX(), hunter.getBlockZ()) < 0 || looking(hunter)
             || hunter.getY() < Terrain.height(hunter.getBlockX(), hunter.getBlockZ()) - 12) {
          return;
       }
       RandomSource random = level.random;
-      boolean calm = calm(level), life = random.nextDouble() < 10 / (level.isDay() ? ValeRules.MEET_DAY : ValeRules.MEET_NIGHT), rare = !calm && random.nextDouble() < 10 / ValeRules.ELITE_EVERY;
+      double every = level.isDay() ? ValeRules.MEET_DAY : ValeRules.MEET_NIGHT;
+      boolean calm = calm(level), life = random.nextDouble() < (level.isDay() ? 6 : 8) / every || waited(level, hunter) >= every * 1.25, rare = !calm && random.nextDouble() < 10 / ValeRules.ELITE_EVERY;
       int most = party > 1 ? ValeRules.LIFE_PARTY : ValeRules.LIFE_ONE, room = Math.min(most - near(calm ? CALMED : OUT, hunter), ValeRules.MOST - about(hunter.getX(), hunter.getZ()));
       if (!life && !rare || room < 2) {
          return;
@@ -382,6 +394,7 @@ final class ValeHostiles {
       for (int i = 0; i < 16; i++) {
          BlockPos at = cover(level, hunter, random);
          if (at != null && (rare && rare(level, at) != null || life && (calm ? harmless(level, at, room) : life(level, at, hunter, room)) > 0)) {
+            LAST.put(hunter.getUUID(), level.getGameTime());
             return;
          }
       }

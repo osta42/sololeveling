@@ -238,7 +238,11 @@ final class ValeRoads {
          case AMBUSH -> {
             for (int i = 0; i < n; i++) {
                int side = i % 2 == 0 ? 1 : -1;
-               Vec3 from = along(f, (i / 2 - (n / 2 - 1) / 2.0) * 5, side * 11);
+               double by = (i / 2 - (n / 2 - 1) / 2.0) * 5, off = ValeRules.AMBUSH_SIDE;
+               Vec3 from = along(f, by, side * off);
+               while (off > 5 && Math.abs(from.y - at.y) > ValeRules.AMBUSH_HIGH) {
+                  from = along(f, by, side * --off);
+               }
                One one = place(level, up, f.foes().get(i), from, at.subtract(from), 0);
                if (one != null) {
                   ValeHostiles.rustle(level, one.mob);
@@ -656,6 +660,8 @@ final class ValeRoads {
       Up struck = of(event.getEntity()), by = of(event.getSource().getEntity());
       if (struck != null && struck == by && (struck.turned || side(struck, event.getEntity()) == side(struck, event.getSource().getEntity()))) {
          event.setCanceled(true);
+      } else if (struck != null && struck == by) {
+         event.setAmount(event.getEntity().getMaxHealth() * ValeRules.QUARREL_BLOW);
       } else if (struck != null && event.getSource().getEntity() instanceof Player p) {
          struck.in.add(p.getUUID());
          if (struck.fight.kind() == Kind.QUARREL && !struck.turned) {

@@ -64,6 +64,10 @@ final class ValeRules {
    static final int PATROL = 40;
    /** Two kinds that fight each other begin with a hunter this near, and turn on one who is this near. */
    static final int QUARREL_SEEN = 48, QUARREL_NEAR = 7;
+   /** A blow between the two takes this share of the other's health, whoever strikes: some twenty seconds until one side has won. */
+   static final float QUARREL_BLOW = 0.06F;
+   /** Those in an ambush wait beside the road, no further above or below it than this. */
+   static final int AMBUSH_SIDE = 11, AMBUSH_HIGH = 5;
    /** Who is still this near when the last one falls was in the fight, as is everyone who struck or was struck. */
    static final int WITNESS = 48;
    /** A cleared road pays the hunters who were in at least this many of its eight. */
@@ -109,14 +113,14 @@ final class ValeRules {
    static final Foe DRAUGR = foe(Rank.ORDINARY, CA + "draugr", EntityType.HUSK), ELITE_DRAUGR = foe(Rank.STRONG, CA + "elite_draugr", EntityType.WITHER_SKELETON), COLD_BOW = archer("minecraft:stray", EntityType.STRAY);
    // the Physic Road
    static final Foe INFESTED = foe(Rank.ORDINARY, EZ + "infested_zombie", EntityType.HUSK), BRUISER = foe(Rank.STRONG, BIC + "zombie_bruiser", EntityType.VINDICATOR), FLY = foe(Rank.SMALL, BIC + "corpse_fly", EntityType.CAVE_SPIDER);
-   static final Foe GADFLY = foe(Rank.SMALL, BIC + "bloody_gadfly", EntityType.CAVE_SPIDER), SWARMER = foe(Rank.SMALL, BIC + "swarmer", EntityType.CAVE_SPIDER), PLANT = foe(Rank.STRONG, "mowziesmobs:foliaath", EntityType.VINDICATOR);
+   static final Foe GADFLY = foe(Rank.SMALL, BIC + "bloody_gadfly", EntityType.CAVE_SPIDER), SWARMER = foe(Rank.SMALL, BIC + "swarmer", EntityType.CAVE_SPIDER);
    static final Foe SICK_BOW = archer("minecraft:bogged", EntityType.BOGGED), GROWN = foe(Rank.ELITE, LM + "mossy_golem", EntityType.RAVAGER);
    // the Mourners' Way
    static final Foe SPIRIT = foe(Rank.SMALL, BIC + "restless_spirit", EntityType.STRAY), MISSIONER = foe(Rank.STRONG, BIC + "missioner", EntityType.WITCH), LIGHT = foe(Rank.SMALL, BIC + "firelight", EntityType.STRAY);
    static final Foe WRAITH = grave(Rank.ORDINARY, GY + "wraith", EntityType.STRAY), ACOLYTE = foe(Rank.ORDINARY, GY + "acolyte", EntityType.VINDICATOR), PALE_BOW = archer("minecraft:skeleton", EntityType.SKELETON);
    static final Foe REAPER = grave(Rank.ELITE, GY + "reaper", EntityType.EVOKER);
    // the Wakewood
-   static final Foe HANGER = foe(Rank.ORDINARY, "species:leaf_hanger", EntityType.SPIDER), BEAR = foe(Rank.STRONG, "species:bewereager", EntityType.RAVAGER), LUMBER = foe(Rank.ORDINARY, BIC + "zombie_lumberjack", EntityType.VINDICATOR);
+   static final Foe BEAR = foe(Rank.STRONG, "species:bewereager", EntityType.RAVAGER), LUMBER = foe(Rank.ORDINARY, BIC + "zombie_lumberjack", EntityType.VINDICATOR);
    static final Foe SPIDERLING = foe(Rank.SMALL, BIC + "baby_spider", EntityType.CAVE_SPIDER), MOTHER = foe(Rank.ELITE, BIC + "mother_spider", EntityType.RAVAGER);
 
    /** One kind of everyday meeting: how often against the others, how many, who. */

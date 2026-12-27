@@ -86,7 +86,7 @@ neoForge {
         //   bash hollowcrown/tools/test-game.sh :hollowcrown:runValeShotsClient
         valeShotsClient {
             client()
-            gameDirectory = project.file(project.findProperty('packDir') ?: 'run/monsters')
+            gameDirectory = project.file('run/monsters')
             systemProperty 'hollowcrown.shots', 'true'
             systemProperty 'hollowcrown.shots.wait', '9999999'
             systemProperty 'hollowcrown.shots.views', project.file('tools/waste-check-view.txt').absolutePath
@@ -94,6 +94,18 @@ neoForge {
             if (project.hasProperty('fights')) systemProperty 'hollowcrown.vale.fights', project.findProperty('fights').toString()
             systemProperty 'hollowcrown.seed', '1'
             jvmArgument '-Xmx6G'
+        }
+        // the same in the whole pack:   bash hollowcrown/tools/test-game.sh :hollowcrown:runPackValeClient "-PpackDir=..."
+        packValeClient {
+            client()
+            gameDirectory = project.file(project.findProperty('packDir') ?: 'run/pack')
+            systemProperty 'hollowcrown.shots', 'true'
+            systemProperty 'hollowcrown.shots.wait', '9999999'
+            systemProperty 'hollowcrown.shots.views', project.file('tools/waste-check-view.txt').absolutePath
+            systemProperty 'hollowcrown.valecheck', 'pictures'
+            if (project.hasProperty('fights')) systemProperty 'hollowcrown.vale.fights', project.findProperty('fights').toString()
+            systemProperty 'hollowcrown.seed', '1'
+            jvmArgument '-Xmx8G'
         }
         // The mountains and meadow: views of the four ranges and the valley.s meadows, run/shots/screenshots/hc-mm-*.png.
         //   gradle --offline :hollowcrown:runTerrainShotsClient   (-Ponly=mm-frost: just those views)

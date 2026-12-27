@@ -172,6 +172,7 @@ public final class ValeCheck {
       level.getGameRules().getRule(GameRules.RULE_WEATHER_CYCLE).set(false, level.getServer());
       level.setDayTime(3000);
       level.setWeatherParameters(1000000, 0, false, false);
+      Clears.of(level).rest = false;
       ValeHostiles.State before = ValeHostiles.State.of(level);
       long down = Arrays.stream(before.down).filter(d -> d != 0).count(), marked = before.by.stream().filter(b -> b.contains(MARK)).count();
       if (marked > 0) {
@@ -226,6 +227,7 @@ public final class ValeCheck {
       back();
       givesUp();
       life(level);
+      walked();
       cost();
    }
 
@@ -600,13 +602,13 @@ public final class ValeCheck {
             go(level, hunter, away(q, 34));
             phase = 1;
             since = at;
-         } else if (phase == 1 && at == since + 400) {
+         } else if (phase == 1 && at == since + 100) {
             float lost = 0;
             for (ValeRoads.One o : up.ones) {
                lost += 1 - o.mob.getHealth() / o.mob.getMaxHealth();
             }
             long mine = up.ones.stream().filter(o -> o.mob.getTarget() == hunter).count();
-            check(lost > 0 && mine == 0, String.format("two kinds fight each other and leave the hunter be: %.0f in 100 of one life lost in 20 s", lost * 100));
+            check(lost > 0 && mine == 0, String.format("two kinds fight each other and leave the hunter be: %.0f in 100 of one life lost in 5 s", lost * 100));
             kill(level, up.ones.get(0).mob, hunter);
          } else if (phase == 1 && at == since + 460) {
             long mine = up.ones.stream().filter(o -> !o.fallen && o.mob.getTarget() == hunter).count(), left = up.ones.stream().filter(o -> !o.fallen).count();
@@ -667,6 +669,7 @@ public final class ValeCheck {
          double night = RATES.getLast()[0] / 20 / Math.max(1, RATES.getLast()[1]);
          check(n > 0 && day / n > 26 && day / n < 62, String.format("by day a meeting every %.0f s, by night every %.0f s, over %.0f minutes", day / n, night, (day + RATES.getLast()[0] / 20) / 60));
          l.setDayTime(3000);
+         l.updateSkyBrightness();
          return true;
       });
       // two together: one meeting for both, and more of them at once
@@ -711,8 +714,7 @@ public final class ValeCheck {
          }
          check(n == 0, "nothing comes there: " + n + " of 400 tries");
          go(l, hunter, new Vec3(look[0] + 6, 0, look[1]));
-         phase = 2;
-         return false;
+         return true;
       });
       STEPS.add((l, t0) -> {
          if (t0 < 25) {
@@ -758,8 +760,10 @@ public final class ValeCheck {
             ValeHostiles.OUT.forEach(Entity::discard);
             ValeHostiles.meet(l, hunter, 1);
             fierce += (int) ValeHostiles.OUT.stream().filter(m -> !m.isRemoved()).count();
-            for (Entity e : l.getAllEntities()) {
-               if (e.getTags().contains(ValeHostiles.CALM)) {
+            List<Entity> all = new ArrayList<>();
+            l.getAllEntities().forEach(all::add);
+            for (Entity e : all) {
+               if (e != null && e.getTags().contains(ValeHostiles.CALM)) {
                   calm++;
                   kinds.add(id(e));
                   e.discard();
@@ -768,6 +772,7 @@ public final class ValeCheck {
          }
          check(calm > 0 && fierce == 0, "after the ending nothing fights by day: " + fierce + " monsters, " + calm + " others (" + String.join(", ", kinds) + ")");
          l.setDayTime(18000);
+         l.updateSkyBrightness();
          for (int i = 0; i < 100; i++) {
             ValeHostiles.meet(l, hunter, 1);
          }
@@ -775,6 +780,7 @@ public final class ValeCheck {
          check(n > 0 && n <= ValeRules.LIFE_ONE, "the nights stay as they are: " + n + " at once, no more than " + ValeRules.LIFE_ONE);
          Clears.of(l).rest = false;
          l.setDayTime(3000);
+         l.updateSkyBrightness();
          ValeHostiles.meet(l, hunter, 2);
          for (int i = 0; i < 200; i++) {
             ValeHostiles.meet(l, hunter, 2);
@@ -831,6 +837,62 @@ public final class ValeCheck {
          }
          return false;
       });
+   }
+
+   /** Each road walked from the forest's foot to the castle's meadow by day, whatever comes brought down after a few seconds: how long one walks with nothing happening. */
+   private static void walked() {
+      for (int road = 0; road < 4; road++) {
+         int way = road;
+         double[] w = {1550, 0, 0, 0, 0, 0}; // where, ticks, since something happened, the longest of that, meetings, fights
+         Set<Object> seen = new HashSet<>();
+         STEPS.add((level, t0) -> {
+            if (t0 == 0) {
+               level.setDayTime(3000);
+               Arrays.fill(ValeHostiles.State.of(level).down, 0);
+               ValeRoads.UP.values().stream().toList().forEach(ValeRoads::send);
+               phase = -1;
+            }
+            Vec3 here = ValeRoads.on(way, w[0], 0);
+            if (t0 % 40 == 0) {
+               for (int i = -4; i <= 4; i++) {
+                  for (int j = -4; j <= 4; j++) {
+                     level.getChunk(((int) Math.floor(here.x) >> 4) + i, ((int) Math.floor(here.z) >> 4) + j);
+                  }
+               }
+            }
+            Vec3 next = ValeRoads.on(way, w[0] - 0.5, 0);
+            double each = ValeRoads.flat(here, next) * 2;
+            w[0] -= 5.0 / 20 / Math.max(1, each); // between walking (4.3 a second) and running (5.6)
+            hunter.teleportTo(level, next.x, next.y, next.z, (float) Math.toDegrees(Math.atan2(here.x - next.x, next.z - here.z)), 0);
+            level.getChunkSource().move(hunter);
+            w[1]++;
+            boolean fresh = false;
+            for (Mob m : ValeHostiles.OUT) {
+               if (seen.add(m)) {
+                  fresh = true;
+               } else if (m.tickCount > 120) {
+                  m.discard();
+               }
+            }
+            w[4] += fresh ? 1 : 0;
+            for (ValeRoads.Up up : List.copyOf(ValeRoads.UP.values())) {
+               if (ValeHostiles.flat(hunter, ValeRoads.at(up.fight).x, ValeRoads.at(up.fight).z) < 30 && seen.add(up)) {
+                  fresh = true;
+                  w[5]++;
+               }
+               if (seen.contains(up) && t0 % 40 == 0) {
+                  up.ones.stream().filter(o -> !o.fallen && o.mob.isAlive()).forEach(o -> kill(level, o.mob, hunter));
+               }
+            }
+            w[2] = fresh ? 0 : w[2] + 1;
+            w[3] = Math.max(w[3], w[2]);
+            if (w[0] > 380) {
+               return false;
+            }
+            check(w[5] == 8, String.format("%s Road walked in %.1f minutes without the fighting: %.0f of 8 fights and %.0f meetings, at most %.0f s with nothing", ValeRules.ROADS[way], w[1] / 1200, w[5], w[4], w[3] / 20));
+            return true;
+         });
+      }
    }
 
    /** What a second of it costs with a fight standing and the wood full. */
