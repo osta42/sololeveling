@@ -2,7 +2,7 @@
 
 **Spoilers: this page gives story away.** The owner wants to play it fresh. In chat, `HANDOFF.md` and `CHECKLIST.md` say only what is planned, built and tested.
 
-**State, 27 December 2026: V2 is built (section 9.2), V1 on `claude/valley-journey-build`; the rest is a plan.**
+**State, 27 December 2026: V2 and the Westgate of V3 are built (sections 9.2 and 9.3), V1 on `claude/valley-journey-build`; the rest is a plan.**
  The testing PC builds the fights (V1); the places may be built on either computer (owner, that night: "Yes, code here too"). Nothing goes into the owner's pack without their own yes.
 
 **The storyline leads** (owner, 27 December). The story session leads all sessions; place names here stay as they are unless it is told. Names, history and every written text come from `docs/story/` on `claude/story-lore-82d3de`; where this plan and the story disagree, the story is right. Two rules of it matter most here: no text tells the king's name, and a ruin speaks through things, not through signs that explain. Checked against `LORE.md` and the valley's pieces in `PIECES.md` as pushed that night.
@@ -338,6 +338,53 @@ In the code: `ValeRules` (every number and creature), `ValeHostiles` (everyday l
 | Elite | 120 / 15 | 6,800 / 72 | 225 and more / 170 to 210 |
 
   The ash's everyday creatures have 10 to 50 health of their own and 1 to 10 attack, 23 and 4 on average. The heaviest in its companies (150 to 200) have more than anything here.
+
+### 9.3 V3, the Westgate, as it is built (branch `claude/valley-westgate`, 27 December)
+**What stands** (`ValeSiteWestgate` holds the guards and the captain's rule, `WestgateBuild` every block). The gate looks west; the trail from the road comes round to it. The northern tower is whole but for one corner: guardroom, winch room, a room above, the top. The southern one was taken down to the third course, its winch stands on it in the open. Between them the arch with the portcullis in its slot, three steps up into the town. The town wall is only footings. Behind: Long Street, the Court with its pump and whole paving, Crooked Row, the market with a stepped cross, Quay Street as kerbs that run out in the grass. 24 house footings, doorways without doors, nothing with a roof. 13,042 blocks, vanilla only.
+- **Below:** nine cellars knocked through into one street under the eastern houses. Ways down: a cellar whose floor has fallen in, with its own stair (north); a hatch with a ladder in a kitchen floor (east); broad steps from the market (south).
+- **For `e01`:** an empty lectern in a niche of the arch's southern wall, 22 west, 3 down, 1 north of the middle (world -696, 101, 129), the reader stands north of it. For `places.json`: `"spot": "westgate -22 101 -1 north"`. White and grey cloths hang round it for the pasted paper, because no vanilla block is a blank sheet. No chest and no fight is needed for it.
+- **For `h06`:** the pump is at the middle of the Court, 14 east, 19 north of the middle. Nothing hangs on it yet.
+- **Chests:** `vault` in the seventh cellar behind a grille, `ruin` in the third cellar and in the winch room, `cache` in the ninth cellar and in a house between the streets. Plain loot tables, as at the Stone Yard: an own roll for each hunter comes from the pack's Lootr, not from us.
+- **Guards** (four groups): gate 2 + 2 archers on the gate and the tower; market 3 + 1 in the Court; below 3; below 3 with two Door Knights by the vault.
+- **Stone street posts:** Long Street, Crooked Row, Quay Street, on free columns inside the reach. The names are floor 18's.
+
+**The Gate Sergeant** (a Haunted Knight half as large again, 12,000 health, 150 attack, back after 72,000 ticks).
+- He keeps to his post behind the arch and sees 9 blocks until somebody strikes him or comes close, so the lectern can be read in peace.
+- He calls when somebody hangs back (over 11 blocks off, over 5 off beyond the portcullis, or more than 5 above him), and in any case once below 67% and once below 34% of his health. Two seconds later it falls. Whoever stands under it is put to one side.
+- While it is down: no blow from the other side or from the towers reaches him, two archers stand up on the gate, and with nobody on his side he gets back at most 5% of his health each time.
+- One winch lifts it three blocks for 15 seconds, both raise it for good. By itself it comes up after 40 seconds. The town wall is gone, so one can always walk round.
+- After a win, a defeat, everybody leaving, or a restart it hangs in its slot again.
+- Four short lines over the hotbar say what the winches do. They are instructions, not story; change them in `assets/waste_westgate/lang/en_us.json`.
+- **First win**, for every hunter there: a Reward Box, two greater Mana Vials, one in four a Skill Rune, three things of rank B. **Again:** one vial, one thing (`ValeCaptains`, for all four captains to come).
+
+**Changed in the common frame, which other places use too**
+- `LordGround`: a Lord's weapon counted only after his attack had been set, so a stand-in with a sword struck for 300 instead of 150.
+- `Affixes`: the Lord of a place can no longer roll Regenerating. As an ordinary creature he could: 180 health a second, more than one hunter does.
+- `Combat`: the Lord of a place stands as firm as a gate's Lord, whatever creature it is. Else he staggered after 400 of posture, at 12,000 health.
+- `SelfTest`: the raid test clears the small magma cubes and slimes that the camp test before it can leave on the same spot. It failed in two of ten runs that way (six checks at once), without any fault in the raids. The check now names whom it counts.
+- `block-check.sh`: starts from empty classes. A place left over from another version was built into the "before" as well and so compared with itself.
+- New hooks: `WasteSite.risen`, `Explored.captain`.
+- `ValleyPaths`: a trail from the King's Road to the front of the gate.
+
+**Where the plan was wrong or silent**
+- No trail to the gate was planned; the road passes 42 blocks north of the place's edge and the gate faces away from it.
+- "The portcullis falls between him and whoever hangs back" cannot shut anybody out by itself, because the town wall is gone. Hence the rule about blows.
+- "Each hunter with their own roll" is true only with Lootr.
+- `vale_*` milestones do not exist. `Explored` notes the place as seen and `gate-sergeant` as beaten; nothing else is called.
+
+**Checked on 27 December, on the code merged with `claude/valley-v2` 26f04914:**
+- Blocks, against 26f04914: locked columns 0 of 3,057,861 different, castle 0, 4,159 valley columns changed. Two seeds alike.
+- `check-all.sh places land roads westgate`: nothing afloat or out of reach, no slope steeper, roads whole. `westgate` is new (`GateWalk`): straight through the arch both ways, both winches from both sides with the portcullis down, the cellars by each way down alone, out again from every spot one can get to. Nine ledges outside the battlements one leaves only by a fall.
+- `runAshServer -Pwestgate`, again with `-Pkeep` for a restart (`WestgateCheck`): waking, edge, one and two hunters, the fall, one winch, both winches, rising by itself, win, spoils, return, a hunter alone shut out every time, everybody leaving, death, restart, guards. With the game's own creatures as stand-ins.
+- Self-tests: server 1,068/0 without the gates, client 424/0. One of sixteen server runs failed at the known rare one of Lord Crake (a second hunter's health); it now recorded why: he stood at height 79 with the hunters at 280, 201 blocks off, and sees 200. The frame's own check and a whole duel with the ash's newest Lord passed.
+- Pictures in the game by day and night (`hollowcrown/tools/gate-views.txt`, `gate-below-views.txt` for those without the game).
+- The nearest road fight of V1 (King's Road, 715) stays at least 61 blocks from the middle.
+
+**Again on the code merged with the newest `claude/wasteland` (58616d27), new test world:** server 1,070/0 without the gates, client 424/0, the frame's own check, the captain and the restart run all passed; places, land, ring, roads, westgate good.
+
+**Not checked:** the pack's own Haunted Knight, guards and Door Knights here; how hard the fight feels with real skills; Lootr's own rolls; shader packs; frame rate; a person playing.
+
+**Left for later:** street lamps, little ruins and rocks, the stone train, the other places.
 
 ## 10. What the plan leaves out
 No new carved Lords, no new blocks, no new gear, no change to the camps, the Citadel, the land's shape, the mountains or the ending, no quest pages (story session).

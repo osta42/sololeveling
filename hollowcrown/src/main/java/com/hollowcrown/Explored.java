@@ -22,6 +22,9 @@ public final class Explored {
    private static final String SEEN = "seen", LAMP = "lamp", BEATEN = "beaten";
    private static final List<BiConsumer<ServerPlayer, String>> LISTENERS = new CopyOnWriteArrayList<>();
 
+   /** What the System pays a hunter for a captain of the valley, `true` the first time; set by Solo Leveling, null without it. */
+   public static java.util.function.BiFunction<ServerPlayer, Boolean, List<net.minecraft.world.item.ItemStack>> captain;
+
    private Explored() {
    }
 

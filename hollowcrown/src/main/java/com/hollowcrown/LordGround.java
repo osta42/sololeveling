@@ -382,6 +382,7 @@ final class LordGround {
          return;
       }
       if (standIn || !lord.own) {
+         worn(mob);
          exactly(mob, Attributes.MAX_HEALTH, lord.health);
          exactly(mob, Attributes.ATTACK_DAMAGE, lord.attack);
          set(mob, Attributes.KNOCKBACK_RESISTANCE, 1);
@@ -390,6 +391,7 @@ final class LordGround {
          }
          mob.setHealth(mob.getMaxHealth());
       }
+      site.risen(level, mob);
       f.body = mob;
       WasteHostiles.burst(level, mob);
    }
@@ -398,6 +400,19 @@ final class LordGround {
       AttributeInstance a = mob.getAttribute(attribute);
       if (a != null) {
          a.setBaseValue(value);
+      }
+   }
+
+   /** What it holds and wears counts from now on and not from its next tick, or the weapon would come on top of the numbers below. */
+   private static void worn(Mob mob) {
+      for (net.minecraft.world.entity.EquipmentSlot slot : net.minecraft.world.entity.EquipmentSlot.values()) {
+         mob.getItemBySlot(slot).forEachModifier(slot, (attribute, modifier) -> {
+            AttributeInstance a = mob.getAttribute(attribute);
+            if (a != null) {
+               a.removeModifier(modifier.id());
+               a.addTransientModifier(modifier);
+            }
+         });
       }
    }
 
@@ -513,22 +528,27 @@ final class LordGround {
    private static void fallen(ServerLevel level, WasteSite site, Fight f, LivingEntity body) {
       Lord lord = site.lord();
       for (ServerPlayer player : level.getPlayers(p -> !p.isSpectator() && (off(site, p) <= site.reach + EDGE || f.struck.contains(p.getUUID()) && off(site, p) < SEEN))) {
+         boolean first = !Explored.beaten(player, lord.called);
          Explored.beatenBy(player, site, lord.called);
          if (site.area == Places.Area.ASH) {
             player.sendSystemMessage(rest(site.name, body.getName()));
          }
-         if (!lord.loot.isEmpty()) {
+         List<net.minecraft.world.item.ItemStack> spoils = List.of();
+         if (site.area == Places.Area.VALLEY && !lord.own && Explored.captain != null) {
+            spoils = Explored.captain.apply(player, first); // the System's own for a captain, in place of the table
+         } else if (!lord.loot.isEmpty()) {
             var table = level.getServer().reloadableRegistries().getLootTable(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.LOOT_TABLE, ResourceLocation.fromNamespaceAndPath(HollowCrown.MODID, lord.loot)));
             var with = new net.minecraft.world.level.storage.loot.LootParams.Builder(level).withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.ORIGIN, body.position())
                   .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.THIS_ENTITY, player).withLuck(player.getLuck()).create(net.minecraft.world.level.storage.loot.parameters.LootContextParamSets.CHEST);
-            for (net.minecraft.world.item.ItemStack stack : table.getRandomItems(with)) {
-               // lies where it fell, and only this hunter can pick it up
-               var item = new net.minecraft.world.entity.item.ItemEntity(level, body.getX(), body.getY() + 0.5, body.getZ(), stack);
-               item.setTarget(player.getUUID());
-               item.setUnlimitedLifetime();
-               item.setInvulnerable(true);
-               level.addFreshEntity(item);
-            }
+            spoils = table.getRandomItems(with);
+         }
+         for (net.minecraft.world.item.ItemStack stack : spoils) {
+            // lies where it fell, and only this hunter can pick it up
+            var item = new net.minecraft.world.entity.item.ItemEntity(level, body.getX(), body.getY() + 0.5, body.getZ(), stack);
+            item.setTarget(player.getUUID());
+            item.setUnlimitedLifetime();
+            item.setInvulnerable(true);
+            level.addFreshEntity(item);
          }
       }
       Mob gone = f.body;

@@ -253,6 +253,7 @@ Plan, map and every choice: `docs/overhaul/VALLEY-JOURNEY.md`. This replaces the
 - [x] **R1. The plan** 2026-12-27: sixteen places fitted to the land by arithmetic. Not looked at in the game.
 - [~] **R2b. The frame for the places** (V2, branch `claude/valley-v2`, 2026-12-27): sixteen rows, the first small place whole, trails and boards that switch on with their place. Checks: `VALLEY-JOURNEY.md` 9.2. Not merged, not installed.
 - [ ] **R2. The action** (piece V1): monsters by day, 32 road fights, a road cleared. Needs no new world.
+- [~] **R3a. The Westgate** (V3, branch `claude/valley-westgate`, 2026-12-27): the first great place and the first captain, built and tested with stand-ins. What was checked and what was not: `VALLEY-JOURNEY.md` 9.3. Not merged, not installed.
 - [ ] **R3. The places** (V2 to V8): what is left of Evenholm, four captains. Needs a new world. Owner, 2026-12-27: "Keep it all ruins", no standing houses.
 - [ ] **R3b. Rocks, little ruins, signposts and street lamps** (V9; the owner's ideas, 2026-12-27).
 - [ ] **R4. Finds and events** (V10), then each road walked whole (V11).
