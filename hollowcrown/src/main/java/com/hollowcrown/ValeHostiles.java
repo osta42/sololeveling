@@ -261,8 +261,17 @@ final class ValeHostiles {
       return Math.hypot(x - ValleyPaths.FOOT_X, z - ValleyPaths.FOOT_Z);
    }
 
+   /** Blocks to the edge of the nearest place of the valley, its cleared ground counted in; less than 0 inside. Every place that is built counts by itself. */
+   static double toPlace(double x, double z) {
+      double best = 1e9;
+      for (WasteSite s : Places.INNER) {
+         best = Math.min(best, Math.hypot(x - s.x, z - s.z) - s.reach - s.clearing());
+      }
+      return best;
+   }
+
    private static boolean quiet(ServerLevel level, double x, double z) {
-      return toCamp(x, z) < ValeRules.QUIET_CAMP || toFoot(x, z) < ValeRules.QUIET_FOOT || level.getPlayers(p -> looking(p) && flat(p, x, z) < ValeRules.QUIET_LOOK).size() > 0;
+      return toPlace(x, z) < ValeRules.QUIET_PLACE || LordGround.fought(x, z, 90) || toCamp(x, z) < ValeRules.QUIET_CAMP || toFoot(x, z) < ValeRules.QUIET_FOOT || level.getPlayers(p -> looking(p) && flat(p, x, z) < ValeRules.QUIET_LOOK).size() > 0;
    }
 
    /** A hunter who has stood still at a lookout for a while. */
@@ -391,7 +400,7 @@ final class ValeHostiles {
 
    /** Every ten seconds, for each party or lone hunter: perhaps a meeting. Never a long while without: on average as often as the rules say, and hardly ever a minute with nothing. */
    static void meet(ServerLevel level, ServerPlayer hunter, int party) {
-      if (level.getDifficulty() == Difficulty.PEACEFUL && !calm(level) || country(hunter.getBlockX(), hunter.getBlockZ()) < 0 || looking(hunter)
+      if (level.getDifficulty() == Difficulty.PEACEFUL && !calm(level) || country(hunter.getBlockX(), hunter.getBlockZ()) < 0 || looking(hunter) || toPlace(hunter.getX(), hunter.getZ()) < 0
             || hunter.getY() < Terrain.height(hunter.getBlockX(), hunter.getBlockZ()) - 12) {
          return;
       }
@@ -445,18 +454,18 @@ final class ValeHostiles {
    }
 
    private static boolean leaves(Mob m, List<ServerPlayer> hunters) {
-      return m.isAlive() && (hunters.stream().noneMatch(p -> flat(p, m.getX(), m.getZ()) < ValeRules.GONE) || toCamp(m.getX(), m.getZ()) < ValeRules.QUIET_CAMP - 24);
+      return m.isAlive() && (hunters.stream().noneMatch(p -> flat(p, m.getX(), m.getZ()) < ValeRules.GONE) || toCamp(m.getX(), m.getZ()) < ValeRules.QUIET_CAMP - 24 || toPlace(m.getX(), m.getZ()) < -ValeRules.QUIET_DEEP);
    }
 
    private static void keepOff(ServerLevel level, Mob m) {
       LivingEntity target = m.getTarget();
-      boolean camp = toCamp(m.getX(), m.getZ()) < ValeRules.QUIET_CAMP - 8, foot = toFoot(m.getX(), m.getZ()) < ValeRules.QUIET_FOOT;
-      if (target != null && (camp || foot || flat(target, m.getX(), m.getZ()) > ValeRules.LIFE_GIVES_UP)) {
+      boolean camp = toCamp(m.getX(), m.getZ()) < ValeRules.QUIET_CAMP - 8, foot = toFoot(m.getX(), m.getZ()) < ValeRules.QUIET_FOOT, place = toPlace(m.getX(), m.getZ()) < 0;
+      if (target != null && (camp || foot || place || flat(target, m.getX(), m.getZ()) > ValeRules.LIFE_GIVES_UP)) {
          m.setTarget(null);
          m.getNavigation().stop();
       }
-      if (camp || foot) {
-         Vec3 from = foot ? new Vec3(ValleyPaths.FOOT_X, 0, ValleyPaths.FOOT_Z) : Camps.ALL.stream().min(java.util.Comparator.comparingDouble(c -> flat(m, c.x(), c.z()))).map(c -> new Vec3(c.x(), 0, c.z())).get();
+      if (camp || foot || place) {
+         Vec3 from = place ? Places.INNER.stream().min(java.util.Comparator.comparingDouble(s -> Math.hypot(m.getX() - s.x, m.getZ() - s.z) - s.reach - s.clearing())).map(s -> new Vec3(s.x, 0, s.z)).get() : foot ? new Vec3(ValleyPaths.FOOT_X, 0, ValleyPaths.FOOT_Z) : Camps.ALL.stream().min(java.util.Comparator.comparingDouble(c -> flat(m, c.x(), c.z()))).map(c -> new Vec3(c.x(), 0, c.z())).get();
          Vec3 away = new Vec3(m.getX() - from.x, 0, m.getZ() - from.z).normalize().scale(16);
          int x = (int) (m.getX() + away.x), z = (int) (m.getZ() + away.z);
          m.getNavigation().moveTo(x + 0.5, Terrain.height(x, z) + 1, z + 0.5, 1.1);

@@ -30,6 +30,8 @@ final class ValeRules {
 
    /** Quiet: from a camp's middle, and from the causeway's foot. */
    static final int QUIET_CAMP = 60, QUIET_FOOT = 40;
+   /** Nothing of the everyday comes out nearer than this to the edge of a place, which has its own guards; one that strays so deep into it is gone. */
+   static final int QUIET_PLACE = 14, QUIET_DEEP = 10;
    /** Quiet for a hunter who has stood still at a lookout for so long, and for this far round. */
    static final int LOOKOUT = 9, LOOKING = 200, QUIET_LOOK = 64;
    /** The castle's own ground has its own creatures. */
