@@ -37,6 +37,11 @@ public final class GateA8 extends GatePlan {
       super("a8", 0xFFC24A);
    }
 
+   @Override
+   GateSpoils.Entry[] own() {
+      return GateSpoils.things(GateSpoils.e("minecraft:gold_block", 4, 6), GateSpoils.e("minecraft:ochre_froglight", 16, 32), GateSpoils.e("silentgems:heliodor", 5, 8));
+   }
+
    // ---------------------------------------------------------------- the place
 
    @Override

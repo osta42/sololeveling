@@ -35,6 +35,11 @@ public final class GateC1 extends GatePlan {
       super("c1", 0xA9C4FF);
    }
 
+   @Override
+   GateSpoils.Entry[] own() {
+      return GateSpoils.things(GateSpoils.e("minecraft:amethyst_shard", 24, 32), GateSpoils.e("minecraft:tinted_glass", 8, 16), GateSpoils.e("silentgear:fine_silk_cloth", 2, 4));
+   }
+
    static EntityType<GateC1Flight.Moth> moth() {
       return moth.get();
    }

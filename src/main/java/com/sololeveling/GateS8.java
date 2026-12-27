@@ -44,6 +44,11 @@ public final class GateS8 extends GatePlan {
       super("s8", 0xA888FF);
    }
 
+   @Override
+   GateSpoils.Entry[] own() {
+      return GateSpoils.things(GateSpoils.e("minecraft:ender_eye", 12, 16), GateSpoils.e("minecraft:ender_chest", 1, 2), GateSpoils.e("minecraft:obsidian", 48, 64));
+   }
+
    static GateS8Run of(GateStage stage) {
       return RUNS.computeIfAbsent(stage, GateS8Run::new);
    }

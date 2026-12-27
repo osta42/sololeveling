@@ -44,6 +44,11 @@ public final class GateA1 extends GatePlan {
       super("a1", 0xE0582A);
    }
 
+   @Override
+   GateSpoils.Entry[] own() {
+      return GateSpoils.things(GateSpoils.e("minecraft:red_banner", 8, 16), GateSpoils.e("minecraft:spectral_arrow", 48, 64));
+   }
+
    static EntityType<GateA1Soldier.Standfast> standfast() {
       return standfast.get();
    }

@@ -75,6 +75,11 @@ public final class GateB6 extends GatePlan {
       super("b6", 0x8FBF5A);
    }
 
+   @Override
+   GateSpoils.Entry[] own() {
+      return GateSpoils.things(GateSpoils.e("minecraft:moss_block", 48, 64), GateSpoils.e("minecraft:bone_block", 16, 32));
+   }
+
    private Morning morning(GateStage stage) {
       synchronized (this.mornings) {
          return this.mornings.computeIfAbsent(stage, k -> new Morning());

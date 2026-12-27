@@ -44,6 +44,11 @@ public final class GateE6 extends GatePlan {
       super("e6", 0x5AB4F0);
    }
 
+   @Override
+   GateSpoils.Entry[] own() {
+      return GateSpoils.things(GateSpoils.e("minecraft:feather", 12, 24), GateSpoils.e("minecraft:phantom_membrane", 2, 4));
+   }
+
    static EntityType<GateE6Beast.Tatter> tatter() {
       return tatter.get();
    }

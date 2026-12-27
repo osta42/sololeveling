@@ -38,6 +38,11 @@ public final class GateD4 extends GatePlan {
    }
 
    @Override
+   GateSpoils.Entry[] own() {
+      return GateSpoils.things(GateSpoils.e("minecraft:green_stained_glass", 16, 32), GateSpoils.e("minecraft:chiseled_sandstone", 16, 32));
+   }
+
+   @Override
    public BoundingBox room() {
       return new BoundingBox(-GateD4Place.SIDE, GateD4Place.LOW, GateD4Place.NORTH, GateD4Place.SIDE, GateD4Place.HIGH, GateD4Place.SOUTH);
    }

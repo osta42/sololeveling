@@ -35,6 +35,11 @@ public final class GateE3 extends GatePlan {
    }
 
    @Override
+   GateSpoils.Entry[] own() {
+      return GateSpoils.things(GateSpoils.e("minecraft:mossy_stone_bricks", 24, 48), GateSpoils.e("minecraft:iron_nugget", 24, 48));
+   }
+
+   @Override
    public BoundingBox room() {
       return new BoundingBox(-46, -52, -63, 46, 46, 49);
    }

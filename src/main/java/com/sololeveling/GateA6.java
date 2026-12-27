@@ -61,6 +61,11 @@ public final class GateA6 extends GatePlan {
       super("a6", 0xE0182C);
    }
 
+   @Override
+   GateSpoils.Entry[] own() {
+      return GateSpoils.things(GateSpoils.e("minecraft:red_wool", 32, 64), GateSpoils.e("minecraft:redstone_block", 12, 24), GateSpoils.e("silentgems:ruby", 5, 8));
+   }
+
    private static Run run(GateStage stage) {
       return RUNS.computeIfAbsent(stage, s -> new Run());
    }

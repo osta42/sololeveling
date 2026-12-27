@@ -34,6 +34,11 @@ public final class GateS2 extends GatePlan {
       super("s2", GateS2Fight.AURORA);
    }
 
+   @Override
+   GateSpoils.Entry[] own() {
+      return GateSpoils.things(GateSpoils.e("minecraft:blue_ice", 32, 64), GateSpoils.e("minecraft:heart_of_the_sea", 1, 1), GateSpoils.e("minecraft:dark_oak_log", 48, 64));
+   }
+
    // ---------------------------------------------------------------- the place
 
    @Override

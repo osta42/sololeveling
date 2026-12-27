@@ -59,6 +59,11 @@ public final class GateA7 extends GatePlan {
       super("a7", 0x46F0A4);
    }
 
+   @Override
+   GateSpoils.Entry[] own() {
+      return GateSpoils.things(GateSpoils.e("minecraft:bone_block", 32, 64), GateSpoils.e("minecraft:sea_lantern", 24, 48), GateSpoils.e("alexsmobs:ambergris", 1, 2));
+   }
+
    private static Run run(GateStage stage) {
       return RUNS.computeIfAbsent(stage, s -> new Run());
    }

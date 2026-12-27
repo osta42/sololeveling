@@ -45,6 +45,11 @@ public final class GateC7 extends GatePlan {
       super("c7", 0xFFD58A);
    }
 
+   @Override
+   GateSpoils.Entry[] own() {
+      return GateSpoils.things(GateSpoils.e("minecraft:cookie", 32, 64), GateSpoils.e("minecraft:candle", 8, 16), GateSpoils.e("farmersdelight:smoked_ham", 2, 4));
+   }
+
    // ---------------------------------------------------------------- the place
 
    @Override

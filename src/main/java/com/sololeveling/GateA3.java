@@ -55,6 +55,11 @@ public final class GateA3 extends GatePlan {
       super("a3", 0xFFDC98);
    }
 
+   @Override
+   GateSpoils.Entry[] own() {
+      return GateSpoils.things(GateSpoils.e("minecraft:clock", 4, 8), GateSpoils.e("minecraft:smooth_sandstone", 48, 64), GateSpoils.e("supplementaries:hourglass", 1, 2));
+   }
+
    private static Run run(GateStage stage) {
       return RUNS.computeIfAbsent(stage, s -> new Run());
    }

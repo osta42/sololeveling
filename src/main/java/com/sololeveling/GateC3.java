@@ -38,6 +38,11 @@ public final class GateC3 extends GatePlan {
       super("c3", 0x9CB4D8);
    }
 
+   @Override
+   GateSpoils.Entry[] own() {
+      return GateSpoils.things(GateSpoils.e("minecraft:tnt", 6, 12), GateSpoils.e("minecraft:spectral_arrow", 24, 48));
+   }
+
    static EntityType<GateC3Men.Ladderman> ladderman() {
       return ladderman.get();
    }

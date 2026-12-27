@@ -34,6 +34,11 @@ public final class GateS3 extends GatePlan {
       super("s3", 0x3CC0B8);
    }
 
+   @Override
+   GateSpoils.Entry[] own() {
+      return GateSpoils.things(GateSpoils.e("minecraft:nautilus_shell", 8, 16), GateSpoils.e("minecraft:sponge", 6, 12), GateSpoils.e("silentgems:pearl", 6, 10));
+   }
+
    // ---------------------------------------------------------------- the place
 
    @Override

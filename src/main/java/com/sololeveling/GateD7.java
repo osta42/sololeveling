@@ -31,6 +31,11 @@ public final class GateD7 extends GatePlan {
    }
 
    @Override
+   GateSpoils.Entry[] own() {
+      return GateSpoils.things(GateSpoils.e("minecraft:nautilus_shell", 2, 4), GateSpoils.e("minecraft:prismarine", 16, 32), GateSpoils.e("silentgems:pearl", 2, 4));
+   }
+
+   @Override
    public BoundingBox room() {
       return new BoundingBox(-62, -12, -66, 62, 40, 62);
    }

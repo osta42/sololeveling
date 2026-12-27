@@ -35,6 +35,11 @@ public final class GateD8 extends GatePlan {
       super("d8", GateD8Storm.SKY);
    }
 
+   @Override
+   GateSpoils.Entry[] own() {
+      return GateSpoils.things(GateSpoils.e("minecraft:wind_charge", 8, 16), GateSpoils.e("minecraft:white_wool", 16, 32));
+   }
+
    // ---------------------------------------------------------------- the place
 
    @Override

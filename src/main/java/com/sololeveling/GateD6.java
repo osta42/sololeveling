@@ -60,6 +60,11 @@ public final class GateD6 extends GatePlan {
       super("d6", 0xFFD282);
    }
 
+   @Override
+   GateSpoils.Entry[] own() {
+      return GateSpoils.things(GateSpoils.e("minecraft:redstone_lamp", 4, 8), GateSpoils.e("minecraft:firework_rocket", 12, 24), GateSpoils.e("supplementaries:candy", 8, 16));
+   }
+
    private Evening evening(GateStage stage) {
       synchronized (this.evenings) {
          return this.evenings.computeIfAbsent(stage, k -> new Evening());

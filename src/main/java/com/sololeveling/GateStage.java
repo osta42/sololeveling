@@ -291,15 +291,9 @@ public final class GateStage extends FloorStage {
          return;
       }
       this.found = true;
-      var spoils = GateSpoils.roll(this.gate.rank, this.red, this.level.getRandom());
-      for (int i = 0; i < spoils.getContainerSize(); i++) {
-         ItemStack stack = spoils.getItem(i);
-         if (!stack.isEmpty()) {
-            if (!finder.getInventory().add(stack)) {
-               finder.drop(stack, false);
-            }
-            break;
-         }
+      ItemStack stack = GateSpoils.find(this.gate.rank, this.red, this.level.getRandom());
+      if (!finder.getInventory().add(stack)) {
+         finder.drop(stack, false);
       }
       this.level.playSound(null, finder.blockPosition(), net.minecraft.sounds.SoundEvents.AMETHYST_BLOCK_CHIME, net.minecraft.sounds.SoundSource.PLAYERS, 1.2F, 0.8F);
    }

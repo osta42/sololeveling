@@ -197,6 +197,14 @@ public abstract class GatePlan extends FloorPlan {
       return null;
    }
 
+   /**
+    * What belongs to this place, two or three things for the Lord's chest (docs/gates/LOOT.md), so that two gates of one rank do not
+    * pay the same. At least two are the game's own; one of the pack is left out where its mod is missing.
+    */
+   GateSpoils.Entry[] own() {
+      return new GateSpoils.Entry[0];
+   }
+
    // ---------------------------------------------------------------- the fight
 
    /** How many groups stand before the Lord: groups 1 to this. In a purge the way opens when all of them are down. */

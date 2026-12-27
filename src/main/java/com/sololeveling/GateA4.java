@@ -52,6 +52,11 @@ public final class GateA4 extends GatePlan {
       super("a4", 0x6FD0FF);
    }
 
+   @Override
+   GateSpoils.Entry[] own() {
+      return GateSpoils.things(GateSpoils.e("minecraft:wind_charge", 32, 64), GateSpoils.e("minecraft:quartz_bricks", 48, 64));
+   }
+
    private static Run run(GateStage stage) {
       return RUNS.computeIfAbsent(stage, s -> new Run());
    }

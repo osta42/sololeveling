@@ -32,6 +32,11 @@ public final class GateD3 extends GatePlan {
       super("d3", 0xFFB45A);
    }
 
+   @Override
+   GateSpoils.Entry[] own() {
+      return GateSpoils.things(GateSpoils.e("minecraft:shroomlight", 6, 12), GateSpoils.e("minecraft:red_mushroom_block", 16, 32), GateSpoils.e("farmersdelight:red_mushroom_colony", 2, 4));
+   }
+
    // ---------------------------------------------------------------- what server and picture both know
 
    /** A bank of spores: ticks it is warned of, blocks a tick it goes, how wide to each side. */

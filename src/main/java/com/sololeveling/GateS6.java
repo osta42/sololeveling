@@ -45,6 +45,11 @@ public final class GateS6 extends GatePlan {
       super("s6", 0xE9E2CF);
    }
 
+   @Override
+   GateSpoils.Entry[] own() {
+      return GateSpoils.things(GateSpoils.e("minecraft:diamond", 12, 16), GateSpoils.e("minecraft:grindstone", 2, 4));
+   }
+
    // ---------------------------------------------------------------- the place
 
    @Override

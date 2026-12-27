@@ -58,6 +58,11 @@ public final class GateC8 extends GatePlan {
       super("c8", 0xFFBE5C);
    }
 
+   @Override
+   GateSpoils.Entry[] own() {
+      return GateSpoils.things(GateSpoils.e("minecraft:powered_rail", 16, 32), GateSpoils.e("minecraft:coal_block", 8, 16));
+   }
+
    // ---------------------------------------------------------------- the place
 
    @Override

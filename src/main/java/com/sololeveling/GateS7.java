@@ -63,6 +63,11 @@ public final class GateS7 extends GatePlan {
       super("s7", FIRE);
    }
 
+   @Override
+   GateSpoils.Entry[] own() {
+      return GateSpoils.things(GateSpoils.e("minecraft:fire_charge", 32, 64), GateSpoils.e("minecraft:blaze_rod", 24, 32), GateSpoils.e("minecraft:magma_cream", 16, 32));
+   }
+
    private static Run run(GateStage stage) {
       return RUNS.computeIfAbsent(stage, s -> new Run());
    }

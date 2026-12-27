@@ -47,6 +47,11 @@ public final class GateB3 extends GatePlan {
       super("b3", 0xBFE6D8);
    }
 
+   @Override
+   GateSpoils.Entry[] own() {
+      return GateSpoils.things(GateSpoils.e("minecraft:sea_lantern", 12, 24), GateSpoils.e("minecraft:nautilus_shell", 4, 6), GateSpoils.e("silentgems:aquamarine", 4, 6));
+   }
+
    // ---------------------------------------------------------------- the place
 
    @Override

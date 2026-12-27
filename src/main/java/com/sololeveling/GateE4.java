@@ -35,6 +35,11 @@ public final class GateE4 extends GatePlan {
    }
 
    @Override
+   GateSpoils.Entry[] own() {
+      return GateSpoils.things(GateSpoils.e("minecraft:gold_nugget", 32, 64), GateSpoils.e("minecraft:lily_pad", 4, 8));
+   }
+
+   @Override
    public BoundingBox room() {
       return new BoundingBox(-37, -6, -37, 37, GateE4Well.TOP + 26, 37);
    }

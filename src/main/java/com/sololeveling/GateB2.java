@@ -67,6 +67,11 @@ public final class GateB2 extends GatePlan {
       super("b2", 0xFF5A2A);
    }
 
+   @Override
+   GateSpoils.Entry[] own() {
+      return GateSpoils.things(GateSpoils.e("minecraft:lantern", 24, 48), GateSpoils.e("minecraft:firework_rocket", 32, 64), GateSpoils.e("minecraft:red_candle", 16, 32));
+   }
+
    private Night night(GateStage stage) {
       synchronized (this.nights) {
          return this.nights.computeIfAbsent(stage, k -> new Night());

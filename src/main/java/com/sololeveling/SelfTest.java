@@ -1862,7 +1862,7 @@ public final class SelfTest {
       this.check("a wipe bars the tier until two below it are cleared; E bars nothing; the tally stays", eFree && barred && still && GateRecord.banned(record) == null
          && GateRecord.fails(record) == 1 && GateRecord.clears(record) == 3);
       // the chest
-      net.minecraft.world.SimpleContainer chest = GateSpoils.roll(Rank.A, false, random);
+      net.minecraft.world.SimpleContainer chest = GateSpoils.roll(Rank.A, GatePlan.of(Rank.A).get(0), GateRoll.Clear.PURGE, false, random);
       int runes = 0;
       int boxes = 0;
       int other = 0;
@@ -1877,13 +1877,14 @@ public final class SelfTest {
          }
       }
       this.check("the Lord's chest: runes by rank, a Reward Box and treasure from the tier (" + runes + ", " + other + ")", runes == GateSpoils.RUNES[Rank.A.ordinal()]
-         && boxes == 1 && other >= 3 && GateSpoils.tier(Rank.S, true) == 6 && GateSpoils.tier(Rank.E, false) == 0);
+         && boxes == 1 && other >= 8 && GateSpoils.tier(Rank.S, true) == 6 && GateSpoils.tier(Rank.E, false) == 0);
       // never past the Citadel (owner, 2026-12-26)
       boolean poorer = true;
       for (Rank rank : Rank.values()) {
          poorer &= GateSpoils.runes(rank, true) <= CitadelSpoils.BOSS.runes() && GateSpoils.SCROLL[rank.ordinal()] + GateSpoils.RED_SCROLL < CitadelSpoils.BOSS.scroll();
       }
       this.check("no gate's chest holds more runes or surer scrolls than a boss of the Citadel", poorer);
+      this.spoils(random);
       StringBuilder over = new StringBuilder();
       int lords = 0;
       for (var holder : Deep.CREATURES) {
@@ -2122,6 +2123,120 @@ public final class SelfTest {
          }
       }
       Party.mover = moverWas;
+   }
+
+   /** The fuller chests (docs/gates/LOOT.md): every rank's table, every gate's own things, and 1,000 chests for each rank, red and not. */
+   private void spoils(net.minecraft.util.RandomSource random) {
+      StringBuilder wrong = new StringBuilder();
+      int missing = 0;
+      for (int tier = 0; tier < GateSpoils.TIERS.size(); tier++) {
+         java.util.Set<String> ids = new java.util.HashSet<>();
+         for (GateSpoils.Entry entry : GateSpoils.TIERS.get(tier)) {
+            ids.add(entry.id());
+            missing += this.spoil(entry, "tier " + tier, wrong) ? 0 : 1;
+         }
+         if (ids.size() < 12 || ids.size() != GateSpoils.TIERS.get(tier).size()) {
+            wrong.append("tier ").append(tier).append(" has ").append(ids.size()).append("; ");
+         }
+      }
+      this.check("the gates' tables have at least twelve entries, each once and no more than a stack; none of the game's own is missing (" + missing
+         + " of the pack's not in this game) (" + wrong + ")", wrong.isEmpty());
+      // each gate's own things
+      wrong.setLength(0);
+      java.util.Set<String> sets = new java.util.HashSet<>();
+      int gates = 0;
+      for (GatePlan gate : GatePlan.gates()) {
+         GateSpoils.Entry[] own = gate.own();
+         int here = 0;
+         java.util.TreeSet<String> ids = new java.util.TreeSet<>();
+         for (GateSpoils.Entry entry : own) {
+            here += this.spoil(entry, gate.id, wrong) ? 1 : 0;
+            ids.add(entry.id());
+            if (GateSpoils.DEAR.contains(entry.id())) {
+               wrong.append(gate.id).append(" names the dear ").append(entry.id()).append("; ");
+            }
+         }
+         gates++;
+         if (own.length < 2 || own.length > 3 || ids.size() != own.length || here < 2 || !sets.add(gate.rank + " " + ids)) {
+            wrong.append(gate.id).append(" names ").append(ids).append(", ").append(here).append(" here; ");
+         }
+      }
+      this.check("each of the 48 gates (" + gates + ") names two or three things of its own, no two of a rank the same, at least two in any game (" + wrong + ")",
+         gates == 48 && wrong.isEmpty());
+      // the chests
+      for (Rank rank : Rank.values()) {
+         for (boolean red : new boolean[]{false, true}) {
+            wrong.setLength(0);
+            int least = 99, most = 0, dearest = 0;
+            int tier = GateSpoils.tier(rank, red);
+            java.util.List<GatePlan> plans = GatePlan.of(rank);
+            for (int n = 0; n < 1000 && wrong.length() < 300; n++) {
+               GatePlan gate = plans.get(n % plans.size());
+               GateRoll.Clear clear = GateRoll.Clear.at(n / plans.size());
+               net.minecraft.world.SimpleContainer chest = GateSpoils.roll(rank, gate, clear, red, random);
+               java.util.Map<String, Integer> held = new java.util.HashMap<>();
+               int stacks = 0, scrolls = 0;
+               for (int i = 0; i < chest.getContainerSize(); i++) {
+                  net.minecraft.world.item.ItemStack stack = chest.getItem(i);
+                  if (stack.isEmpty()) {
+                     continue;
+                  }
+                  stacks++;
+                  String id = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
+                  scrolls += stack.is(ModItems.SKILL_SCROLL.get()) ? 1 : 0;
+                  if (held.put(id, stack.getCount()) != null || stack.getCount() > stack.getMaxStackSize()) {
+                     wrong.append(stack).append(" twice or too many; ");
+                  }
+                  if (stack.isDamageableItem() || stack.isEnchanted() || stack.has(net.minecraft.core.component.DataComponents.STORED_ENCHANTMENTS)
+                     || id.startsWith("sgexpansion:") || id.contains("catalyst") || id.contains("ignitium") || stack.is(ModItems.JOB_CHANGE_RUNE.get())) {
+                     wrong.append(stack).append(" does not belong; ");
+                  }
+               }
+               int fixed = 3 + scrolls;
+               int due = GateSpoils.PICKS[tier] + (red ? 1 : 0) + (clear == GateRoll.Clear.PURGE ? 0 : 1) + GateSpoils.LOWER[tier] + GateSpoils.OWN[tier];
+               long own = java.util.Arrays.stream(gate.own()).filter(e -> held.containsKey(e.id())).count();
+               int dear = 0;
+               for (String id : GateSpoils.DEAR) {
+                  dear += held.containsKey(id) ? 1 : 0;
+                  if (held.getOrDefault(id, 0) > GateSpoils.TIERS.stream().limit(tier + 1).flatMap(java.util.List::stream).filter(e -> e.id().equals(id)).mapToInt(GateSpoils.Entry::max).max().orElse(0)) {
+                     wrong.append("too much ").append(id).append("; ");
+                  }
+               }
+               if (stacks - fixed != due || stacks > 27 || scrolls > 1 || own < GateSpoils.OWN[tier] || dear > GateSpoils.MOST_DEAR) {
+                  wrong.append(gate.id).append(' ').append(clear).append(": ").append(stacks).append(" stacks, due ").append(due + fixed).append(", own ").append(own).append(", dear ").append(dear).append("; ");
+               }
+               int boxes = held.getOrDefault("solo_leveling:reward_box", 0), runes = held.getOrDefault("solo_leveling:skill_rune", 0);
+               int vials = held.getOrDefault(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(GateSpoils.vial(tier)).toString(), 0);
+               int supreme = held.getOrDefault("solo_leveling:mana_vial_supreme", 0);
+               if (boxes != GateSpoils.BOXES[tier] || vials != GateSpoils.VIALS[tier] || runes != GateSpoils.runes(rank, red)
+                  || boxes >= CitadelSpoils.BOSS.boxes() || supreme >= CitadelSpoils.BOSS.vials() || runes > CitadelSpoils.BOSS.runes()) {
+                  wrong.append("boxes ").append(boxes).append(", vials ").append(vials).append(", runes ").append(runes).append("; ");
+               }
+               least = Math.min(least, stacks);
+               most = Math.max(most, stacks);
+               dearest = Math.max(dearest, dear);
+            }
+            this.check("1,000 chests of rank " + rank + (red ? " red" : "") + ": as full as they should be and below the Citadel (" + least + " to " + most + " stacks of 27, at most "
+               + dearest + " dear) (" + wrong + ")", wrong.isEmpty() && least > 0);
+         }
+      }
+      // the hidden thing stays small
+      boolean small = true;
+      for (int n = 0; n < 1000; n++) {
+         net.minecraft.world.item.ItemStack found = GateSpoils.find(Rank.values()[n % 6], n % 2 == 0, random);
+         small &= !found.isEmpty() && found.getCount() <= found.getMaxStackSize();
+      }
+      this.check("the one hidden thing in a gate gives one stack, never nothing", small);
+   }
+
+   /** Whether this game has it. One of the game's own must be there, and no more than fits a stack. */
+   private boolean spoil(GateSpoils.Entry entry, String of, StringBuilder wrong) {
+      net.minecraft.world.item.Item item = GateSpoils.item(entry.id());
+      if (item == null && entry.id().startsWith("minecraft:") || entry.min() < 1 || entry.max() < entry.min()
+         || item != null && entry.max() > item.getDefaultInstance().getMaxStackSize()) {
+         wrong.append(of).append(": ").append(entry).append("; ");
+      }
+      return item != null;
    }
 
    private void rings(ServerLevel level, FakePlayer player, PlayerData data) {

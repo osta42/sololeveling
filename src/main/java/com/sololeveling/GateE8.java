@@ -49,6 +49,11 @@ public final class GateE8 extends GatePlan {
       super("e8", 0xF0C468);
    }
 
+   @Override
+   GateSpoils.Entry[] own() {
+      return GateSpoils.things(GateSpoils.e("minecraft:sweet_berries", 16, 32), GateSpoils.e("minecraft:red_candle", 4, 8), GateSpoils.e("minecraft:cake", 1, 1));
+   }
+
    static EntityType<GateE8Double> other() {
       return other.get();
    }

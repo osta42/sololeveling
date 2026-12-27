@@ -31,6 +31,11 @@ public final class GateD2 extends GatePlan {
    }
 
    @Override
+   GateSpoils.Entry[] own() {
+      return GateSpoils.things(GateSpoils.e("minecraft:chain", 12, 24), GateSpoils.e("minecraft:prismarine_crystals", 6, 12));
+   }
+
+   @Override
    public BoundingBox room() {
       return new BoundingBox(-GateD2Place.SIDE, GateD2Place.LOW, GateD2Place.NORTH, GateD2Place.SIDE, GateD2Place.HIGH, GateD2Place.SOUTH);
    }

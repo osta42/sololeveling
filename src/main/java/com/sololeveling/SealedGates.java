@@ -1585,7 +1585,7 @@ public final class SealedGates {
       run.level.setBlock(layout.chest, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.WEST), 3);
       run.level.sendParticles(ParticleTypes.END_ROD, layout.chest.getX() + 0.5, layout.chest.getY() + 1.0, layout.chest.getZ() + 0.5, 40, 0.5, 0.8, 0.5, 0.05);
       for (Hunter hunter : run.hunters.values()) {
-         run.chests.put(hunter.id, GateSpoils.roll(run.rank(), run.roll().red(), run.level.getRandom()));
+         run.chests.put(hunter.id, GateSpoils.roll(run.rank(), run.roll().plan(), run.roll().clear(), run.roll().red(), run.level.getRandom()));
          ServerPlayer player = online(server, hunter.id);
          hunter.agreed = false;
          hunter.share = share;

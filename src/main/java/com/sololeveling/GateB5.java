@@ -43,6 +43,11 @@ public final class GateB5 extends GatePlan {
       super("b5", GateB5Hour.SILVER);
    }
 
+   @Override
+   GateSpoils.Entry[] own() {
+      return GateSpoils.things(GateSpoils.e("minecraft:end_stone", 48, 64), GateSpoils.e("minecraft:glowstone", 16, 32), GateSpoils.e("silentgems:opal", 4, 6));
+   }
+
    static EntityType<GateB5Nursery.Woolgather> woolgather() {
       return woolgather.get();
    }

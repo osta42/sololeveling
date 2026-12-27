@@ -38,6 +38,11 @@ public final class GateE7 extends GatePlan {
       super("e7", 0xE8E6E0);
    }
 
+   @Override
+   GateSpoils.Entry[] own() {
+      return GateSpoils.things(GateSpoils.e("minecraft:ink_sac", 8, 16), GateSpoils.e("minecraft:book", 4, 8), GateSpoils.e("supplementaries:antique_ink", 1, 2));
+   }
+
    static EntityType<GateE7Beast.Scrawl> scrawl() {
       return scrawl.get();
    }

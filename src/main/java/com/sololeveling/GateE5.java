@@ -43,6 +43,11 @@ public final class GateE5 extends GatePlan {
       super("e5", 0x3FB8A8);
    }
 
+   @Override
+   GateSpoils.Entry[] own() {
+      return GateSpoils.things(GateSpoils.e("minecraft:string", 16, 32), GateSpoils.e("minecraft:red_wool", 8, 16), GateSpoils.e("silentgear:fine_silk", 2, 4));
+   }
+
    static EntityType<GateE5Hung.Caper> caper() {
       return caper.get();
    }

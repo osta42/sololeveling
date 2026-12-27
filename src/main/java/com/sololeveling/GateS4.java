@@ -56,6 +56,11 @@ public final class GateS4 extends GatePlan {
       super("s4", 0xFFE2A8);
    }
 
+   @Override
+   GateSpoils.Entry[] own() {
+      return GateSpoils.things(GateSpoils.e("minecraft:dragon_breath", 8, 16), GateSpoils.e("minecraft:phantom_membrane", 16, 32), GateSpoils.e("minecraft:end_rod", 32, 64));
+   }
+
    private static Run run(GateStage stage) {
       return RUNS.computeIfAbsent(stage, s -> new Run());
    }

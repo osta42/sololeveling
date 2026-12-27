@@ -69,6 +69,11 @@ public final class GateC5 extends GatePlan {
       super("c5", 0xEBA22C);
    }
 
+   @Override
+   GateSpoils.Entry[] own() {
+      return GateSpoils.things(GateSpoils.e("minecraft:lead", 4, 8), GateSpoils.e("minecraft:scaffolding", 32, 64), GateSpoils.e("supplementaries:rope", 32, 64));
+   }
+
    private Afternoon afternoon(GateStage stage) {
       synchronized (this.afternoons) {
          return this.afternoons.computeIfAbsent(stage, k -> new Afternoon());

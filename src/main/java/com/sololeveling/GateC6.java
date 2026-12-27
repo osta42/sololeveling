@@ -58,6 +58,11 @@ public final class GateC6 extends GatePlan {
       super("c6", 0xE0563A);
    }
 
+   @Override
+   GateSpoils.Entry[] own() {
+      return GateSpoils.things(GateSpoils.e("minecraft:note_block", 8, 16), GateSpoils.e("minecraft:bell", 1, 2));
+   }
+
    // ---------------------------------------------------------------- what the fight and its art both count by
 
    private static double speed(boolean wall) {

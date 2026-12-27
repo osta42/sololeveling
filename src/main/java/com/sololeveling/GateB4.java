@@ -36,6 +36,11 @@ public final class GateB4 extends GatePlan {
       super("b4", 0xA8C870);
    }
 
+   @Override
+   GateSpoils.Entry[] own() {
+      return GateSpoils.things(GateSpoils.e("minecraft:rose_bush", 16, 32), GateSpoils.e("minecraft:glow_berries", 24, 48), GateSpoils.e("silentgems:garnet", 4, 6));
+   }
+
    static EntityType<GateB4Folk.Rambler> rambler() {
       return rambler.get();
    }

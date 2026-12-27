@@ -52,6 +52,11 @@ public final class GateS5 extends GatePlan {
       super("s5", 0x5FD8A4);
    }
 
+   @Override
+   GateSpoils.Entry[] own() {
+      return GateSpoils.things(GateSpoils.e("minecraft:clock", 8, 16), GateSpoils.e("minecraft:copper_block", 32, 64), GateSpoils.e("supplementaries:cog_block", 8, 16));
+   }
+
    private static Run run(GateStage stage) {
       return RUNS.computeIfAbsent(stage, s -> new Run());
    }

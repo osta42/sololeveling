@@ -35,6 +35,11 @@ public final class GateC2 extends GatePlan {
       super("c2", 0xF0A8A0);
    }
 
+   @Override
+   GateSpoils.Entry[] own() {
+      return GateSpoils.things(GateSpoils.e("minecraft:calcite", 32, 64), GateSpoils.e("minecraft:chiseled_quartz_block", 8, 16), GateSpoils.e("silentgems:rose_quartz", 3, 5));
+   }
+
    static EntityType<GateC2Folk.Neighbour> neighbour() {
       return neighbour.get();
    }

@@ -40,6 +40,11 @@ public final class GateE1 extends GatePlan {
    }
 
    @Override
+   GateSpoils.Entry[] own() {
+      return GateSpoils.things(GateSpoils.e("minecraft:lantern", 4, 8), GateSpoils.e("minecraft:glow_ink_sac", 3, 6), GateSpoils.e("supplementaries:rope", 8, 16));
+   }
+
+   @Override
    public BoundingBox room() {
       return new BoundingBox(-32, -42, -32, 32, 32, 32);
    }
