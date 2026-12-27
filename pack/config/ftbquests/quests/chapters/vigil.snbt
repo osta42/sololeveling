@@ -104,5 +104,17 @@
 			x: -1.75d
 			y: 7.0d
 		}
+		{
+			icon: { count: 1, id: "minecraft:white_bed" }
+			id: "1C7B70721C0BB956"
+			rewards: [
+				{ id: "4B1CA37CF71B408C", type: "command", command: "/system reward @p 20", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
+			tasks: [
+				{ id: "75E52709198F5AE6", type: "advancement", advancement: "solo_leveling:milestone/terraces_and_bed", criterion: "", icon: { count: 1, id: "minecraft:white_bed" } }
+			]
+			x: -5.25d
+			y: -1.75d
+		}
 	]
 }

@@ -33,6 +33,9 @@ public final class Milestones {
    /** The Lords of the ash by the names they are remembered by; not the Cortege, which comes after them all, nor the valley's captains. */
    static final List<String> LORDS = List.of("crake", "vael", "morrow", "cairn", "ignace", "veda");
 
+   /** The captains of the valley's four roads, by the names they are remembered by; the other three come with their places. */
+   static final List<String> CAPTAINS = List.of("gate-sergeant");
+
    public static final List<Milestone> ALL = List.of(
       level(5), level(10), level(20), level(30), level(40), level(50), level(60), level(80), level(85), level(100), level(120), level(150),
       new Milestone("stats_spent", p -> Sys.spent(d(p)) > 0),
@@ -103,7 +106,11 @@ public final class Milestones {
       // the ash (docs/story/QUESTBOOK.md, Act III): what Hollow Crown remembers for each hunter; everybody who was there when a Lord fell has beaten it
       new Milestone("places_1", p -> Explored.allSeen(p).stream().anyMatch(Explored.places("ash")::contains)),
       new Milestone("beacon_1", p -> Explored.allLamps(p).stream().anyMatch(Explored.places("ash")::contains)),
-      new Milestone("lord_any", p -> LORDS.stream().anyMatch(lord -> Explored.beaten(p, lord))), lord("crake"),
+      new Milestone("lord_any", p -> LORDS.stream().anyMatch(lord -> Explored.beaten(p, lord))), lord("crake"), lord("vael"),
+      // the valley's captains: add each one's name to CAPTAINS and its own line here
+      new Milestone("vale_westgate", p -> Explored.seen(p, "westgate")), new Milestone("vale_captain", p -> CAPTAINS.stream().anyMatch(one -> Explored.beaten(p, one))),
+      new Milestone("vale_captain_westgate", p -> Explored.beaten(p, "gate-sergeant")),
+      new Milestone("terraces_and_bed", AshRest::both),
       new Milestone("places_10", p -> Explored.allSeen(p).stream().filter(Explored.places("ash")::contains).count() >= 10),
       place("broken-arch"), place("sunken-tower"), place("petrified-giants"), place("fallen-bastion"), place("waiting-town"), place("unfinished-king"), place("windmill-row"));
 

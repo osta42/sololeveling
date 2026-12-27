@@ -144,11 +144,46 @@ final class HouseCheck {
       }
       this.check("a Lord beaten counts for the two who were there and not for the third", !before && reached(a, "lord_any") && reached(a, "lord_crake") && reached(b, "lord_any") && reached(b, "lord_crake")
          && !reached(away, "lord_any") && !reached(away, "lord_crake"));
+      for (var player : List.of(a, b)) {
+         beaten.invoke(null, player, of.invoke(null, "rays-shoal"), "vael");
+         beaten.invoke(null, player, of.invoke(null, "westgate"), "gate-sergeant");
+      }
+      this.check("so do the second Lord and the Westgate's captain", List.of("lord_vael", "vale_captain", "vale_captain_westgate").stream().allMatch(m -> reached(a, m) && reached(b, m) && !reached(away, m)));
+      this.rest(a, b);
       for (int road = 0; road < 4; road++) {
          ValleyRoads.cleared(a, road);
          boolean first = reached(a, "vale_road"), all = reached(a, "vale_roads");
          this.check("a road made quiet counts for its hunter alone, and " + (road + 1) + " of 4 " + (road == 3 ? "are" : "are not") + " all", first && all == (road == 3) && !reached(b, "vale_road"));
       }
+   }
+
+   /** The bath and the bed: the middle of the terraces' water and the inn's own ground, each hunter for themselves. */
+   private void rest(net.minecraft.server.level.ServerPlayer a, net.minecraft.server.level.ServerPlayer b) {
+      ServerLevel level = a.serverLevel();
+      BlockPos terraces = Explored.where("steam-terraces"), inn = Explored.where("caravanserai"), water = null;
+      for (BlockPos p : BlockPos.betweenClosed(terraces.offset(-30, -10, -30), terraces.offset(30, 14, 30))) {
+         if (level.getFluidState(p).is(net.minecraft.tags.FluidTags.WATER) && level.getBlockState(p.above()).isAir()) {
+            water = p.immutable();
+            break;
+         }
+      }
+      this.check("the Steam Terraces have water to bathe in", water != null);
+      if (water == null) {
+         return;
+      }
+      var was = a.position();
+      a.setPos(water.getX() + 0.5, water.getY(), water.getZ() + 0.5);
+      boolean bathes = Explored.bathes(a) && !Explored.bathes(b);
+      Sys.data(a).num(AshRest.KEY, AshRest.BATH);
+      boolean half = reached(a, "terraces_and_bed");
+      AshRest.woke(a, true); // slept, but not at the inn
+      half |= reached(a, "terraces_and_bed");
+      a.setPos(inn.getX() + 0.5, inn.getY(), inn.getZ() + 0.5);
+      AshRest.woke(a, false); // at the inn, but only lay down
+      half |= reached(a, "terraces_and_bed");
+      AshRest.woke(a, true);
+      this.check("a bath and a sleep at the inn count together, for that hunter alone", bathes && !half && reached(a, "terraces_and_bed") && !reached(b, "terraces_and_bed"));
+      a.setPos(was);
    }
 
    private void run(ServerLevel level) throws ReflectiveOperationException {

@@ -64,6 +64,11 @@ public final class Explored {
       return (Boolean)ask("at", false, OF_HUNTER, player, place);
    }
 
+   /** Is this hunter in the water of the Steam Terraces? */
+   public static boolean bathes(ServerPlayer player) {
+      return (Boolean)ask("bathes", false, new Class<?>[] {ServerPlayer.class}, player);
+   }
+
    @SuppressWarnings("unchecked")
    public static List<String> allSeen(ServerPlayer player) {
       return (List<String>)ask("allSeen", List.of(), new Class<?>[] {ServerPlayer.class}, player);

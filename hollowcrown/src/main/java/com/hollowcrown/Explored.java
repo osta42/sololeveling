@@ -62,6 +62,11 @@ public final class Explored {
       return s != null && WasteHostiles.ours(player.serverLevel()) && within(player, s, 0);
    }
 
+   /** Whether this hunter is in the water of the Steam Terraces. */
+   public static boolean bathes(ServerPlayer player) {
+      return WasteSiteSteamTerraces.bathes(player);
+   }
+
    /** Every built place of a region ("ash", "valley"). */
    public static List<String> places(String region) {
       return Places.sites(Places.Area.of(region)).stream().map(Waste.Site::name).toList();

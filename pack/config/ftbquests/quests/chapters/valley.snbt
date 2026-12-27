@@ -1,0 +1,53 @@
+{
+	default_hide_dependency_lines: false
+	default_quest_shape: ""
+	filename: "valley"
+	group: "4E9393FE0C57CD4B"
+	icon: { count: 1, id: "minecraft:chiseled_stone_bricks" }
+	id: "418F3F85B0B87781"
+	order_index: 8
+	quest_links: [ ]
+	quests: [
+		{
+			icon: { count: 1, id: "minecraft:iron_bars" }
+			id: "7FCC680A532BF200"
+			shape: "octagon"
+			size: 1.5d
+			rewards: [
+				{ id: "08DFA5FD060675C5", type: "command", command: "/system reward @p 30", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
+			tasks: [
+				{ id: "2531F9BCF544DCFC", type: "advancement", advancement: "solo_leveling:milestone/vale_captain_westgate", criterion: "", icon: { count: 1, id: "minecraft:iron_bars" } }
+			]
+			x: -3.5d
+			y: 0.0d
+		}
+		{
+			icon: { count: 1, id: "minecraft:iron_sword" }
+			id: "1D91E3FDF8D7BB5E"
+			rewards: [
+				{ id: "034327FF6294E7B0", type: "command", command: "/system reward @p 25", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
+			tasks: [
+				{ id: "7711EC32B637F690", type: "advancement", advancement: "solo_leveling:milestone/vale_road", criterion: "", icon: { count: 1, id: "minecraft:iron_sword" } }
+			]
+			x: -1.75d
+			y: 0.0d
+		}
+		{
+			icon: { count: 1, id: "minecraft:compass" }
+			id: "6F0A45A58FC0111E"
+			shape: "gear"
+			size: 1.25d
+			rewards: [
+				{ id: "0A6CB090B709DD55", type: "command", command: "/system reward @p 60", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+				{ id: "49C4F7FD138EA483", type: "item", item: { count: 1, id: "solo_leveling:skill_rune" } }
+			]
+			tasks: [
+				{ id: "321A0BCCE43742BD", type: "advancement", advancement: "solo_leveling:milestone/vale_roads", criterion: "", icon: { count: 1, id: "minecraft:compass" } }
+			]
+			x: 1.75d
+			y: 0.0d
+		}
+	]
+}

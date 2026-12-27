@@ -6,7 +6,7 @@
 	group: "4E9393FE0C57CD4B"
 	icon: { count: 1, id: "minecraft:iron_door" }
 	id: "520D0A2AECF0C3C1"
-	order_index: 9
+	order_index: 10
 	quest_links: [ ]
 	quests: [
 		{

@@ -23,6 +23,8 @@
 	chapter.3FB20E9EB875A98D.title: "The Deep Floors"
 	chapter.403EC343DFFE511A.chapter_subtitle: ["It is a long way off. You can hear it all the same."]
 	chapter.403EC343DFFE511A.title: "Act I. Somebody Is Ringing"
+	chapter.418F3F85B0B87781.chapter_subtitle: ["Mind the doorsteps."]
+	chapter.418F3F85B0B87781.title: "The Town That Isn't There"
 	chapter.520D0A2AECF0C3C1.chapter_subtitle: ["One page for each floor, as far as you have come."]
 	chapter.520D0A2AECF0C3C1.title: "The Upper Floors"
 	chapter.59DBC8ACD1FB9ADD.chapter_subtitle: ["Pick one at level 40. Read about all of them first."]
@@ -422,6 +424,13 @@
 	]
 	quest.1A4CA0ACDC6DEC86.quest_subtitle: "Tame it"
 	quest.1A4CA0ACDC6DEC86.title: "Tame a Stegonaut"
+	quest.1C7B70721C0BB956.quest_desc: [
+		"&7&oWarm water, and somebody else's soup. I am glad those are left."
+		""
+		"Steam Terraces, west: nothing out here will touch you in the water. Caravanserai, west: a room with a bed and a fire."
+	]
+	quest.1C7B70721C0BB956.quest_subtitle: "A warm bath, and a bed for the night"
+	quest.1C7B70721C0BB956.title: "Two Kind Places"
 	quest.1CA63DE3C566AA16.quest_desc: [
 		"&7&oYou'll ruin your eyes. I did."
 		""
@@ -440,6 +449,13 @@
 	]
 	quest.1D0C320D5447FE11.quest_subtitle: "Go up again"
 	quest.1D0C320D5447FE11.title: "Good Night"
+	quest.1D91E3FDF8D7BB5E.quest_desc: [
+		"&7&oIt won't last. But it's kindly meant."
+		""
+		"They come back after a day. Being in at least four of the eight is enough."
+	]
+	quest.1D91E3FDF8D7BB5E.quest_subtitle: "Win all eight fights of a road in one day"
+	quest.1D91E3FDF8D7BB5E.title: "One Road Quiet"
 	quest.1EEAC6A2F062C849.quest_desc: [
 		"They come to you, wherever you live."
 	]
@@ -776,6 +792,15 @@
 	]
 	quest.3C2C72FD275A8CD5.quest_subtitle: "Beat any Lord of the ash"
 	quest.3C2C72FD275A8CD5.title: "A Pall, a Stone, a Fire"
+	quest.3C96F93112B18B73.quest_desc: [
+		"&7&oNobody ever came to relieve them."
+		""
+		"One on each road: the Westgate, the Sledge Yard, the Physic Garden, the Choir Steps."
+		""
+		"He was guarding a gate with no wall. Who gave the order?"
+	]
+	quest.3C96F93112B18B73.quest_subtitle: "Beat a captain of the four roads"
+	quest.3C96F93112B18B73.title: "Still on Duty"
 	quest.3C9C679F06B0A91D.quest_desc: [
 		"Armour, health, and shields for the whole party. Holy spells count as its own style, so a paladin works."
 	]
@@ -1367,6 +1392,13 @@
 	]
 	quest.6EE52AA0A0BF05B1.quest_subtitle: "Defeat it"
 	quest.6EE52AA0A0BF05B1.title: "The Warden"
+	quest.6F0A45A58FC0111E.quest_desc: [
+		"&7&oAll four! And back by supper."
+		""
+		"Not on the same day, unless you like."
+	]
+	quest.6F0A45A58FC0111E.quest_subtitle: "Quieten each road once"
+	quest.6F0A45A58FC0111E.title: "All Four Ways"
 	quest.6F14C23747C0D748.quest_desc: [
 		"Abyssium hides in the deep dark. The crucible only works when a shrieker cries nearby."
 	]
@@ -1628,6 +1660,13 @@
 	]
 	quest.7FA7224DF72195C1.quest_subtitle: "Clear a sealed gate"
 	quest.7FA7224DF72195C1.title: "An Evening That Never Ends"
+	quest.7FCC680A532BF200.quest_desc: [
+		"&7&oPapers, please. He does mean it."
+		""
+		"King's Road, west. When the portcullis falls between you, the winches on the towers raise it."
+	]
+	quest.7FCC680A532BF200.quest_subtitle: "Beat the Gate Sergeant"
+	quest.7FCC680A532BF200.title: "The Westgate"
 	quest.7FE6F77F531A0582.quest_desc: [
 		"The hardest hits in the game and the least health to take one. Keep things away from you, or freeze them with Rimebind."
 	]
@@ -1643,6 +1682,7 @@
 	reward.02B0DA1C8270D3C2.title: "10% of a level"
 	reward.02D19819820EBDD6.title: "10% of a level"
 	reward.033A2A1A23E38E88.title: "40% of a level"
+	reward.034327FF6294E7B0.title: "25% of a level"
 	reward.035C345A96B9D006.title: "10% of a level"
 	reward.03C81CC15EC3EA68.title: "10% of a level"
 	reward.040BE86422E33993.title: "20% of a level"
@@ -1660,8 +1700,10 @@
 	reward.08026496F03E1F7B.title: "15% of a level"
 	reward.08BF7C090691C47E.title: "10% of a level"
 	reward.08C1F7F2E5805586.title: "10% of a level"
+	reward.08DFA5FD060675C5.title: "30% of a level"
 	reward.095D23B1AC892839.title: "40% of a level"
 	reward.09C24A55421723E5.title: "20% of a level"
+	reward.0A6CB090B709DD55.title: "60% of a level"
 	reward.0A7F56316D7AF3D6.title: "30% of a level"
 	reward.0AE97C22552A1CEF.title: "40% of a level"
 	reward.0C36557F5F187AA7.title: "10% of a level"
@@ -1798,6 +1840,7 @@
 	reward.48517257411AE8D7.title: "10% of a level"
 	reward.49A908CD79ECD3C1.title: "50% of a level"
 	reward.49C3B4FAFDCCBFF8.title: "40% of a level"
+	reward.4B1CA37CF71B408C.title: "20% of a level"
 	reward.4B9D2162F56983EF.title: "10% of a level"
 	reward.4CD75DBB1534B1F2.title: "10% of a level"
 	reward.4D2D2628C0021EBB.title: "10% of a level"
@@ -1837,6 +1880,7 @@
 	reward.6337F43C4F9BE639.title: "25% of a level"
 	reward.63469454589E04D0.title: "40% of a level"
 	reward.63B63B842B9CA2A8.title: "25% of a level"
+	reward.63E45D6F1A053962.title: "10% of a level"
 	reward.645C8D013C74333B.title: "40% of a level"
 	reward.64AA331AF7298CCC.title: "15% of a level"
 	reward.65888EE4E4D85F16.title: "10% of a level"

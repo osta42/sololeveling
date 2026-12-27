@@ -5,7 +5,7 @@
 	group: "2E46FFD50059AC12"
 	icon: { count: 1, id: "minecraft:grass_block" }
 	id: "5E4D7323E55C7085"
-	order_index: 24
+	order_index: 25
 	quest_links: [ ]
 	quests: [
 		{

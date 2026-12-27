@@ -5,7 +5,7 @@
 	group: "2E46FFD50059AC12"
 	icon: { count: 1, id: "farmersdelight:cooking_pot" }
 	id: "7D4EF43B6E8FB4C9"
-	order_index: 23
+	order_index: 24
 	quest_links: [ ]
 	quests: [
 		{
