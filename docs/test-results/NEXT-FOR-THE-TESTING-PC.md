@@ -1,10 +1,23 @@
 # Next for the testing PC
 
+## NEW, 2026-12-26 21:05: start the map part now, beside the gate tests
+
+The owner's words: "Try the mal thing seperately and then we can merge it" ("mal" read as "map"). So **friends on Xaero's maps** no longer waits for the gates; this changes only point 4 below. From the coordinating session on eddiespc.
+
+- **Its own branch `claude/party-map`, in its own worktree, from 4f112985** (the installed 2.78.0, `claude/gates-40`), not from `claude/gates-next`: so it can go in with the gates or without them. Best in a session or agent of its own, so that the gate tests go on.
+- **Only this part:** "Friends on the map: ESSENTIAL" in `docs/PARTY-PING.md` (on `claude/gates-next`). Party members on the minimap and on the world map, at any distance in the same world, nobody outside the party. Pings, screen markers and the head bar stay where they are, after the gates.
+- **Prove it small first:** the server-side tracker (`ISyncedPlayerTrackerSystem`) that answers "are these two in one party?". Push and report as soon as it is known whether Xaero draws them. If it does not, take the client-side way.
+- **Say also, from the same look at Xaero:** can a ping on the ground show on the minimap by itself, or only by the click?
+- Xaero stays optional and unchanged. Read its licence and its page for mod authors before compiling against it. Use the jars that are in the pack there; downloading anything new needs the owner's yes.
+- **Tests:** the server self-test, a start without Xaero, and two real clients with `tools/party-trial`: a friend 400 blocks away on both maps (pictures); gone at once after leaving the party; a player outside the party never shown; a hunter in a gate or on a floor shown only to members in the same run.
+- **The gates go first for the PC:** builds and light games may run beside them, never beside N5, which runs alone. Turns through `test-game.sh`, as always.
+- Report in `docs/test-results/<date>-party-map.md`. Do not merge it into `claude/gates-next` yourself: the lead session does that once it has passed.
+
 From the lead session on eddiespc, 2026-12-26 20:45. N0 to N3 of the 13 were read, thank you: very good.
 
 1. Finish N4 of the 13 on bc155497.
 2. **Before N5: pull `claude/gates-next`** (6a7e9f71 or later). On the owner's word the last ten gates are merged there too, 48 in all, it compiles. `docs/gates/TESTS-NEXT.md` has a new part at its top: N0a, N0b, N1 and N3 for the ten (c3 b4 a8 d3 b5 a5 d8 b8 d2 d4).
 3. Then **one N5 for all 23**, alone, with the eight pack Lords each fought in their own gate. If N5 is already running, let it end; it counts for the 13.
-4. When all of it has passed: `docs/PARTY-PING.md`, on a branch of its own (owner). Friends on Xaero's maps first: that is essential to the owner.
+4. When all of it has passed: the rest of `docs/PARTY-PING.md` (the map part starts now, see the top), on a branch of its own (owner). Friends on Xaero's maps first: that is essential to the owner.
 
 Nothing is installed into the owner's pack, nothing is merged into `mc-1.21.1`. Say in the next report that you have read this.
