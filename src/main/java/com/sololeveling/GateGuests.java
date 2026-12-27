@@ -6,6 +6,7 @@ import java.util.UUID;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.item.FallingBlockEntity;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -17,6 +18,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDestroyBlockEvent;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
 
@@ -30,7 +32,7 @@ import net.neoforged.neoforge.event.tick.LevelTickEvent;
 public final class GateGuests {
    /** Whose turn it is on the server, if it is a guest in a gate; null nearly always. */
    private static Entity turn;
-   /** Falling blocks thrown in a guest's turn: they count as the guest until they are gone. */
+   /** Falling blocks and lightning sent in a guest's turn: they count as the guest until they are gone. */
    private static final Set<UUID> THROWN = new HashSet<>();
    private static long fellAt = Long.MIN_VALUE;
    private static Vec3 fell = Vec3.ZERO;
@@ -48,7 +50,7 @@ public final class GateGuests {
       if (entity instanceof Player) {
          return false;
       }
-      if (entity instanceof FallingBlockEntity) {
+      if (entity instanceof FallingBlockEntity || entity instanceof LightningBolt) {
          return THROWN.contains(entity.getUUID());
       }
       ResourceLocation key = BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType());
@@ -92,6 +94,14 @@ public final class GateGuests {
       }
    }
 
+   /** Some break what stands round them when they are struck, which is the hunter's turn and not theirs: they ask first. */
+   @SubscribeEvent(priority = EventPriority.HIGHEST)
+   public static void onBreak(LivingDestroyBlockEvent event) {
+      if (!event.getEntity().level().isClientSide && GateSpace.is(event.getEntity().level()) && guest(event.getEntity())) {
+         event.setCanceled(true);
+      }
+   }
+
    @SubscribeEvent
    public static void onJoin(EntityJoinLevelEvent event) {
       Level level = event.getLevel();
@@ -103,8 +113,8 @@ public final class GateGuests {
          if (item.getOwner() == null && (holds(level) || level.getGameTime() == fellAt && item.position().distanceToSqr(fell) < 64.0)) {
             event.setCanceled(true);
          }
-      } else if (event.getEntity() instanceof FallingBlockEntity falling && holds(level)) {
-         THROWN.add(falling.getUUID());
+      } else if ((event.getEntity() instanceof FallingBlockEntity || event.getEntity() instanceof LightningBolt) && holds(level)) {
+         THROWN.add(event.getEntity().getUUID());
       }
    }
 }
