@@ -104,3 +104,25 @@ Built from 306f384c on eddiespc, on the owner's yes, with the quest book and the
 ## 2026-12-27, about 12:55: usage may go to 100 percent (owner)
 
 The owner to the coordinating session: "you can go to 100 usage". This replaces "stop at 92 percent, nothing new after 88" everywhere above. Paid extra usage stays off. Commit and push often, since work can stop in the middle of a step. It opens no new building: only the mended build and the ending update are under way. The week resets Dec 30, 19:00 local.
+
+## 2026-12-27, 13:35: THE ENDING ROUND, this afternoon (owner), newest, goes before everything above
+
+The owner to the coordinating session on eddiespc: "use enough sessions and insatnces to haVE IT DONE BY THE AFTERNOON". Aim: every result pushed by 17:00, eddiespc's clock. Usage may go to 100 percent; paid extra stays off.
+
+**What to test: `claude/story-ending`** (Solo Leveling 2.82.0, Hollow Crown 0.21.0; holds the installed 2.81.1, the Cistern Deep, the Choir Steps, the quarry, the last quiet place and the story's last pages). 071f0447 or newer. If origin does not have it yet, fetch again every few minutes. Take the newest tip at the start, write the commit into every report, and stay on it until the story session names a new one here or in the report. Needs a new world.
+
+**Split, so that nothing runs twice.** eddiespc has little memory free and the owner may play on it, so the heavy runs are yours.
+
+| Testing PC | eddiespc (story-build) |
+|---|---|
+| A. Whole pack, new world, shader: every new place stands (Cistern Deep, Choir Steps, quarry, the last quiet place), pictures looked at, the pack's own creatures there, Lootr's chests, the log against the last run | Server self-test, client self-test |
+| B. Whole pack: frame rate at the new places and at the usual five views; Distant Horizons at the last quiet place (does it show an old state from afar, and for how long) | Places, a Lord's ground, barrow, valley's road fights, wasteland check |
+| C. Two connected hunters: the Cistern Deep and the Choir Steps from start to end; the story's last steps together, and a hunter who joins later | Two-hunter run of the story's last pages in the light game, and after a restart |
+| D. The own self-tests of all 48 gates, four at a time or as memory allows | Generators, land and road checks, quest book pictures |
+| E. Whole pack: one camp, one gate, floor 2, as in `2026-12-27-tonight.md` | Mends of whatever either PC finds |
+
+- Order: A, C, D beside them where memory allows, then B, E. Use as many sessions and games at once as the PC carries without swapping; measure B with nothing else running. Mute every game.
+- **You do not change the mods' code.** A fault: push at once what you saw, the commit, the command and the log lines, and carry on. eddiespc mends it. Repairs to test tools are yours; name them.
+- After a mend, only the tests it touches run again, on the new commit.
+- One report, `docs/test-results/2026-12-27-ending-testing-pc.md` on `test-results`, pushed after each finished letter, with a line at the top: what is done, what runs, what comes next. No spoilers in it or in chat; the owner has not played the story.
+- No new places, no other building, no downloads, no install, no merge into `mc-1.21.1`.
