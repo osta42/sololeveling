@@ -1,0 +1,883 @@
+diff --git a/tools/party-trial.sh b/tools/party-trial.sh
+index b236ea9e..3ead3cf2 100644
+--- a/tools/party-trial.sh
++++ b/tools/party-trial.sh
+@@ -4,6 +4,8 @@
+ #   bash tools/party-trial.sh [story,fourth,join,lift,creatures,deeper,troubles,raids,gates,names,boss,support,marks,last]
+ #   bash tools/party-trial.sh lord    (with Hollow Crown, in its own land: a Lord of the ash won by two, 12 GB)
+ #   bash tools/party-trial.sh stone   (the same land: the king's stone), then: again (that world after a restart)
++#   bash tools/party-trial.sh places  (the same land: the Cistern Deep and the Choir Steps from start to end, one coming late; cistern or choir: one of them)
++#   QUESTS=1 bash tools/party-trial.sh ...  with the quest book, its pages checked too
+ # With Xaero's Minimap from the pack copied into libs/ (not committed) it runs too, and "marks" looks at the ping on it.
+ # Pictures: run/party-host/screenshots, run/party-guest/screenshots. Takes one test slot and 9 GB.
+ cd "$(git rev-parse --show-toplevel)"
+@@ -12,17 +14,22 @@ clean() { rm -f $S/PartyTrial.java $S/client/PartyTrialClient.java; rm -f build/
+ trap clean EXIT
+ cp tools/party-trial/PartyTrial.java $S/; cp tools/party-trial/PartyTrialClient.java $S/client/
+ rm -rf run/party-bus run/party-host/screenshots run/party-guest/screenshots; [ "$1" = again ] || rm -rf run/party-host/saves; mkdir -p run/party-bus
++# no sound from a test game, ever
++for g in host guest; do o=run/party-$g/options.txt; mkdir -p run/party-$g; touch $o; [ -s $o ] || echo version:3955 > $o; grep -q "^version:" $o || sed -i "1i version:3955" $o
++for l in soundCategory_master:0.0 pauseOnLostFocus:false onboardAccessibility:false; do sed -i "/^${l%%:*}:/d" $o; echo "$l" >> $o; done; done
++# QUESTS=1: with the quest book from the pack (its jars in libs/, not committed), so that the pages are looked at too
++quests=""; if [ -n "$QUESTS" ]; then quests="-PwithQuests"; mkdir -p run/party-host/config; rm -rf run/party-host/config/ftbquests; cp -r pack/config/ftbquests run/party-host/config/; fi
+ gradle="$(ls -d "$HOME"/.gradle/wrapper/dists/gradle-9.2.1-bin/*/gradle-9.2.1/bin/gradle | head -1)"
+ xaero=""; ls libs/xaerominimap-*.jar >/dev/null 2>&1 && xaero="-PwithXaero"
+ # its settings lie on Y by default, as our "accept" does; in the pack they have another key
+ if [ -n "$xaero" ]; then for g in host guest; do mkdir -p run/party-$g; touch run/party-$g/options.txt; grep -q "^version:" run/party-$g/options.txt || sed -i "1i version:3955" run/party-$g/options.txt; [ -s run/party-$g/options.txt ] || echo version:3955 > run/party-$g/options.txt; sed -i "/^key_gui.xaero_minimap_settings:/d" run/party-$g/options.txt; echo "key_gui.xaero_minimap_settings:key.keyboard.keypad.divide" >> run/party-$g/options.txt; done; fi
+ "$gradle" --offline -q classes > run/party-build.log 2>&1 || { tail -30 run/party-build.log; echo "FAIL it does not build"; exit 1; }
+-crown=""; need=9; case "$1" in lord|stone|again) false;; esac || { crown="-PwithCrown"; need=11; }
+-NEED=$need bash hollowcrown/tools/test-game.sh runPartyHostClient ${1:+-Ponly=$1} $crown $xaero > run/party-host.log 2>&1 & host=$!
++crown=""; need=9; case "$1" in lord|stone|places|cistern|choir|again) false;; esac || { crown="-PwithCrown"; need=${NEED:-11}; }
++NEED=$need bash hollowcrown/tools/test-game.sh runPartyHostClient ${1:+-Ponly=$1} $crown $xaero $quests > run/party-host.log 2>&1 & host=$!
+ # both count as one test: the second game goes in beside the first without a slot of its own
+ until grep -qa "Setting user\|BUILD" run/party-host.log; do sleep 2; kill -0 $host 2>/dev/null || break; done
+ powershell -NoProfile -ExecutionPolicy Bypass -File hollowcrown/tools/move-window.ps1 -Seconds 300 >/dev/null 2>&1 &
+-timeout 60m "$gradle" --offline runPartyGuestClient $crown $xaero > run/party-guest.log 2>&1 & guest=$!
++timeout 60m "$gradle" --offline runPartyGuestClient $crown $xaero $quests > run/party-guest.log 2>&1 & guest=$!
+ wait $host; sleep 20
+ kill -0 $guest 2>/dev/null && { touch run/party-bus/guest.cmd.9999; echo "the guest's game is still up"; }
+ wait $guest
+diff --git a/tools/party-trial/PartyTrial.java b/tools/party-trial/PartyTrial.java
+index a0405c51..0fb2f7a5 100644
+--- a/tools/party-trial/PartyTrial.java
++++ b/tools/party-trial/PartyTrial.java
+@@ -67,7 +67,7 @@ public final class PartyTrial {
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void onHurt(LivingIncomingDamageEvent event) {
+       if (ON && kept && event.getEntity() instanceof ServerPlayer p) {
+-         if (event.getSource().getEntity() instanceof Mob) {
++         if (event.getSource().getEntity() instanceof Mob mob && counted(mob)) {
+             STRUCK.merge(p.getUUID(), 1, Integer::sum);
+          }
+          event.setCanceled(true);
+@@ -88,7 +88,7 @@ public final class PartyTrial {
+          }
+          if (watching) {
+             for (Mob mob : mobs(p)) {
+-               if (prey(mob) instanceof ServerPlayer at) {
++               if (counted(mob) && prey(mob) instanceof ServerPlayer at) {
+                   TARGETS.computeIfAbsent(mob.getUUID(), id -> new HashSet<>()).add(at.getUUID());
+                }
+             }
+@@ -104,11 +104,15 @@ public final class PartyTrial {
+    // ---------------------------------------------------------------- tools
+ 
+    private static <T> T on(Supplier<T> what) {
+-      return server.submit(what).join();
++      return server.isSameThread() ? what.get() : server.submit(what).join(); // asked from inside a task it would wait for itself
+    }
+ 
+    private static void go(Runnable what) {
+-      server.submit(what).join();
++      if (server.isSameThread()) {
++         what.run();
++      } else {
++         server.submit(what).join();
++      }
+    }
+ 
+    private static void check(boolean ok, String what, Object... with) {
+@@ -1721,8 +1725,716 @@ public final class PartyTrial {
+       home(true);
+    }
+ 
++   // ---------------------------------------------------------------- places: the Cistern Deep and the Choir Steps, start to end; asked by reflection
++
++   private static final List<String> BOTH = List.of("host", "guest");
++   /** Only what carries a tag that begins so is counted in TARGETS and STRUCK; null: everything. */
++   private static volatile String byTag;
++
++   private static boolean counted(net.minecraft.world.entity.Entity e) {
++      return byTag == null || e.getTags().stream().anyMatch(t -> t.equals(byTag));
++   }
++
++   private static Class<?> crown(String name) {
++      try {
++         return Class.forName("com.hollowcrown." + name);
++      } catch (ClassNotFoundException e) {
++         throw new RuntimeException(e);
++      }
++   }
++
++   /** Calls a method of a thing, or of a class, by name and number of arguments, on this thread. */
++   @SuppressWarnings("unchecked")
++   private static <T> T ask(Object of, String name, Object... with) {
++      for (Class<?> in = of instanceof Class<?> c ? c : of.getClass(); in != null; in = in.getSuperclass()) {
++         for (Method m : in.getDeclaredMethods()) {
++            if (m.getName().equals(name) && m.getParameterCount() == with.length) {
++               try {
++                  m.setAccessible(true);
++                  return (T)m.invoke(of instanceof Class<?> ? null : of, with);
++               } catch (IllegalArgumentException e) {
++                  // another one of that name
++               } catch (ReflectiveOperationException e) {
++                  throw new RuntimeException(name, e);
++               }
++            }
++         }
++      }
++      throw new IllegalStateException(name);
++   }
++
++   @SuppressWarnings("unchecked")
++   private static <T> T get(Object of, String name) {
++      for (Class<?> in = of instanceof Class<?> c ? c : of.getClass(); in != null; in = in.getSuperclass()) {
++         try {
++            var f = in.getDeclaredField(name);
++            f.setAccessible(true);
++            return (T)f.get(of instanceof Class<?> ? null : of);
++         } catch (NoSuchFieldException e) {
++            // further up
++         } catch (ReflectiveOperationException e) {
++            throw new RuntimeException(name, e);
++         }
++      }
++      throw new IllegalStateException(name);
++   }
++
++   private static boolean footing(ServerLevel level, BlockPos p) {
++      return level.getBlockState(p).getCollisionShape(level, p).isEmpty() && level.getBlockState(p.above()).getCollisionShape(level, p.above()).isEmpty()
++         && level.getFluidState(p).isEmpty() && !level.getBlockState(p.below()).getCollisionShape(level, p.below()).isEmpty();
++   }
++
++   private static net.minecraft.world.phys.Vec3 eye(BlockPos p) {
++      return new net.minecraft.world.phys.Vec3(p.getX() + 0.5, p.getY() + 1.62, p.getZ() + 0.5);
++   }
++
++   /** Where one can stand and sees the spot, from `least` to `most` blocks away and as near to `wish` as can be; null if nowhere. */
++   private static BlockPos by(net.minecraft.world.phys.Vec3 spot, double least, double most, double wish, BlockPos not) {
++      return on(() -> {
++         ServerLevel level = server.overworld();
++         BlockPos mid = BlockPos.containing(spot);
++         int r = (int)Math.ceil(most);
++         return BlockPos.betweenClosedStream(mid.offset(-r, -4, -r), mid.offset(r, 2, r)).map(BlockPos::immutable).filter(p -> {
++            double d = eye(p).distanceTo(spot);
++            if (d < least || d > most || not != null && p.distSqr(not) < 1.5 || !footing(level, p)) {
++               return false;
++            }
++            var hit = level.clip(new net.minecraft.world.level.ClipContext(eye(p), spot, net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE, player("host")));
++            return hit.getType() == net.minecraft.world.phys.HitResult.Type.MISS || hit.getBlockPos().equals(mid);
++         }).min(java.util.Comparator.comparingDouble(p -> Math.abs(eye(p).distanceTo(spot) - wish))).orElse(null);
++      });
++   }
++
++   /** Stands this hunter there, looking at a spot. */
++   private static void stand(String who, BlockPos at, net.minecraft.world.phys.Vec3 look) {
++      double x = at.getX() + 0.5, z = at.getZ() + 0.5, dx = look.x - x, dy = look.y - at.getY() - 1.62, dz = look.z - z;
++      go(() -> player(who).teleportTo(server.overworld(), x, at.getY(), z, Set.of(), (float)Math.toDegrees(Math.atan2(-dx, dz)), (float)-Math.toDegrees(Math.atan2(dy, Math.hypot(dx, dz)))));
++      until(20, () -> away(who, "x", x) < 1.5 && away(who, "z", z) < 1.5);
++      sleep(0.4);
++   }
++
++   private static double away(String who, String axis, double from) {
++      String at = see(who, axis);
++      return at.isEmpty() ? 999 : Math.abs(Double.parseDouble(at) - from);
++   }
++
++   private static net.minecraft.world.phys.Vec3 mid(BlockPos p) {
++      return net.minecraft.world.phys.Vec3.atCenterOf(p);
++   }
++
++   private static void shut(String who) {
++      if (!see(who, "screen").isEmpty()) {
++         tell(who, "close");
++         sleep(0.3);
++      }
++   }
++
++   /** Walks up to a block and uses it with the hand, as a player does. */
++   private static boolean use(String who, BlockPos at) {
++      BlockPos from = by(mid(at), 1.0, 4.2, 2.2, null);
++      if (from == null) {
++         check(false, "%s finds no place to stand at the block %s", who, at.toShortString());
++         return false;
++      }
++      stand(who, from, mid(at));
++      shut(who);
++      tell(who, "hold 8");
++      sleep(0.3);
++      tell(who, "use " + at.getX() + " " + at.getY() + " " + at.getZ());
++      return true;
++   }
++
++   /** Real blows of the hunter's own game. */
++   private static void strike(String who, int id, int times) {
++      lately = on(() -> who + " at " + server.overworld().getEntity(id) + " in tick " + server.getTickCount());
++      for (int i = 0; i < times; i++) {
++         tell(who, "strike " + id);
++         sleep(0.55);
++      }
++   }
++
++   private static void leave() {
++      tell("guest", "leave");
++      check(until(20, () -> on(() -> server.getPlayerList().getPlayers().size() == 1)), "guest leaves the server");
++   }
++
++   private static void join() {
++      tell("guest", "join");
++      check(until(90, () -> on(() -> server.getPlayerList().getPlayers().size() == 2) && is("guest", "in", true)), "guest joins again");
++      sleep(4);
++      shut("guest");
++   }
++
++   /** Every milestone but these, so that no page waits for one before it. */
++   private static void milestonesBut(String... not) {
++      go(() -> {
++         for (String who : BOTH) {
++            Milestones.ALL.stream().map(Milestones.Milestone::id).filter(m -> !List.of(not).contains(m) && !m.startsWith("lore_q") && !m.startsWith("places_")).forEach(m -> Milestones.award(player(who), m));
++         }
++      });
++   }
++
++   private static void read(BlockPos at, String id, String where) {
++      Lore.Piece piece = Lore.PIECES.get(id);
++      check(until(30, () -> on(() -> LoreKeep.at(server.overworld(), at) == piece)), "%s: the piece %s lies on its lectern", where, id);
++      for (String who : BOTH) {
++         reads(who, at, id, where);
++      }
++   }
++
++   private static void reads(String who, BlockPos at, String id, String where) {
++      Lore.Piece piece = Lore.PIECES.get(id);
++      String other = who.equals("host") ? "guest" : "host";
++      if (use(who, at)) {
++         check(until(8, () -> is(who, "page", id)) && !see(who, "text").isEmpty() && !is(other, "page", id), "%s: %s reads the piece %s, on their own screen only", where, who, id);
++         check(on(() -> Lore.read(Sys.data(player(who)), piece)), "%s: %s has it in the Records", where, who);
++         shut(who);
++      }
++   }
++
++   private static void opens(String who, BlockPos at, String where) {
++      if (use(who, at)) {
++         check(until(8, () -> is(who, "screen", "ContainerScreen")), "%s opens %s (%s)", who, where, see(who, "screen"));
++         int n = on(() -> player(who).containerMenu == player(who).inventoryMenu ? -1 : (int)player(who).containerMenu.slots.stream().limit(27).filter(s -> s.hasItem()).count());
++         check(n > 0, "%s: %s finds %d stacks in it", where, who, n);
++         sleep(0.5);
++         tell(who, "shot 4x-" + where.replace(' ', '-'));
++         shut(who);
++      }
++   }
++
++   private static List<Object> known(Object site) {
++      String place = get(site, "name");
++      List<?> all = get(crown("WasteHostiles"), "COMPANIES");
++      List<Object> own = new ArrayList<>();
++      for (Object c : all) {
++         if (place.equals(ask(c, "site"))) {
++            own.add(c);
++         }
++      }
++      return own;
++   }
++
++   /** Who of a company is there. On the server's own thread only. */
++   private static List<Mob> guards(Object company) {
++      List<?> all = ask(crown("WasteHostiles"), "standing", server.overworld(), company);
++      return all.stream().map(e -> (Mob)e).toList();
++   }
++
++   private static boolean cleared(String who, Object company) {
++      return (Boolean)ask(crown("WasteHostiles"), "cleared", player(who), company);
++   }
++
++   /** The companies of a place from one to another: each stands up for two hunters, goes for them, falls to them and stays away. */
++   private static void companies(Object site, int from, int to, String shot) {
++      Class<?> hostiles = crown("WasteHostiles");
++      String place = get(site, "name"), tag = get(hostiles, "TAG");
++      List<Object> all = known(site).subList(from, to);
++      Set<UUID> hunted = new HashSet<>();
++      for (int n = from; n < to; n++) {
++         Object c = all.get(n - from);
++         int number = (Integer)ask(c, "id"), nth = n, want = ((Object[])ask(c, "mobs")).length;
++         String first = BOTH.get(n % 2), other = BOTH.get(1 - n % 2);
++         List<BlockPos> named = on(() -> ask(hostiles, "named", c));
++         BlockPos post = named.getFirst(), a = by(mid(post).add(0, 0.6, 0), 5.5, 9, 6, null), b = by(mid(post).add(0, 0.6, 0), 5.5, 12, 8, a);
++         if (a == null || b == null) {
++            check(false, "%s: nowhere to stand before company %d at %s", place, nth, post.toShortString());
++            continue;
++         }
++         byTag = tag + number;
++         go(() -> {
++            TARGETS.clear();
++            STRUCK.clear();
++         });
++         watching = true;
++         stand(first, a, mid(post));
++         stand(other, b, mid(post));
++         boolean up = until(30, () -> on(() -> guards(c).size()) >= want);
++         check(up, "%s: company %d stands up for them (%d of %d)", place, nth, on(() -> guards(c).size()), want);
++         boolean hunts = until(30, () -> on(() -> !TARGETS.isEmpty() || !STRUCK.isEmpty()));
++         sleep(3);
++         shot(shot + "-company" + nth);
++         Set<UUID> at = on(() -> {
++            Set<UUID> s = new HashSet<>(STRUCK.keySet());
++            TARGETS.values().forEach(s::addAll);
++            return s;
++         });
++         check(hunts, "%s: company %d goes for the hunters (host %s, guest %s, blows %s)", place, nth, at.contains(on(() -> player("host").getUUID())), at.contains(on(() -> player("guest").getUUID())), on(() -> STRUCK.values().toString()));
++         hunted.addAll(at);
++         // one real blow each, then the rest with blows counted as theirs
++         for (String who : BOTH) {
++            Mob one = on(() -> guards(c).stream().filter(Mob::isAlive).findFirst().orElse(null));
++            if (one != null) {
++               float before = on(one::getHealth);
++               boolean could = blows(who, one, 1);
++               LOG.info("[party trial]      {} strikes a guard ({}): {} to {}", who, could, before, on(one::getHealth));
++            }
++         }
++         // whom they turn to once both have struck counts too
++         sleep(2);
++         go(() -> {
++            hunted.addAll(STRUCK.keySet());
++            TARGETS.values().forEach(hunted::addAll);
++         });
++         for (int i = 0; i < 60 && on(() -> guards(c).stream().anyMatch(Mob::isAlive)); i++) {
++            String who = BOTH.get(i % 2);
++            go(() -> guards(c).stream().filter(Mob::isAlive).findFirst().ifPresent(m -> {
++               m.invulnerableTime = 0;
++               m.hurt(m.damageSources().playerAttack(player(who)), 1.0E6F);
++            }));
++            sleep(0.3);
++         }
++         watching = false;
++         check(until(40, () -> on(() -> guards(c).isEmpty() && cleared("host", c) && cleared("guest", c))), "%s: company %d has fallen and is cleared for both", place, nth);
++         sleep(4);
++         check(on(() -> guards(c).isEmpty()), "%s: company %d stays gone while they stand there", place, nth);
++      }
++      byTag = null;
++      check(hunted.size() == 2 || to - from < 2, "%s: both hunters were hunted, not one alone (%d)", place, hunted.size());
++   }
++
++   private static int standing(Object site) {
++      return on(() -> known(site).stream().mapToInt(c -> guards(c).size()).sum());
++   }
++
++   // ---- the Cistern Deep
++
++   private static int[] wet(Object c) {
++      return on(() -> new int[] {(Integer)ask(c, "wet", server.overworld(), 1), (Integer)ask(c, "wet", server.overworld(), 2), (Integer)ask(c, "wet", server.overworld(), 3)});
++   }
++
++   private static int down(Object c) {
++      return on(() -> (Integer)ask(c, "down", server.overworld()));
++   }
++
++   private static boolean closed(Object c) {
++      return on(() -> (Boolean)ask(c, "shut", server.overworld()));
++   }
++
++   private static boolean waters(String who, int one, int two, int three) {
++      return is(who, "survey", one + " " + two + " " + three);
++   }
++
++   private static String screens() {
++      return "host: water " + see("host", "survey") + ", gate " + see("host", "probe") + "; guest: water " + see("guest", "survey") + ", gate " + see("guest", "probe");
++   }
++
++   private static void cistern() {
++      Object c = ask(crown("Places"), "of", "cistern-deep");
++      int x = get(c, "x"), z = get(c, "z");
++      milestonesBut("place_cistern_deep", CHOIR, "vale_captain", "vale_captain_westgate");
++      check(!has("host", "place_cistern_deep") && !has("guest", "place_cistern_deep"), "cistern: neither has its milestone yet");
++      BlockPos middle = on(() -> Explored.where("cistern-deep"));
++      ground("host", middle, -30, -34);
++      ground("guest", middle, -27, -34);
++      check(until(90, () -> is("host", "sees", 2) && is("guest", "sees", 2)), "cistern: both arrive and see each other");
++      sleep(8);
++      shot("40-cistern-arrival");
++      check(until(30, () -> has("host", "place_cistern_deep") && has("guest", "place_cistern_deep")), "cistern: the milestone comes to both");
++      if (!is("host", "quests", "none")) {
++         check(until(30, () -> done("host", "va_cistern") && done("guest", "va_cistern")), "cistern: so does its page (host %s, guest %s)", done("host", "va_cistern"), done("guest", "va_cistern"));
++      }
++      int f = on(() -> (Integer)ask(c, "floor"));
++      BlockPos[] lever = on(() -> new BlockPos[] {ask(c, "lever", 0), ask(c, "lever", 1), ask(c, "lever", 2)});
++      net.minecraft.world.phys.Vec3 hall = new net.minecraft.world.phys.Vec3(x + 0.5, f + 4, z + 0.5);
++      BlockPos walk = by(mid(lever[0]), 1, 4.2, 3, null), walk2 = by(mid(lever[0]), 1, 6, 4, walk);
++      check(walk != null && walk2 != null, "cistern: one can stand before the first lever");
++      stand("host", walk, hall);
++      stand("guest", walk2, hall);
++      String survey = "survey " + (x - 24) + " " + (f + 1) + " " + (z - 8) + " " + (x + 24) + " " + (f + 3) + " " + (z + 8), probe = "probe " + (x + 25) + " " + (f + 1) + " " + z, gate = "waxed_oxidized_cut_copper";
++      for (String who : BOTH) {
++         tell(who, survey);
++         tell(who, probe);
++      }
++      check(until(60, () -> down(c) == 0), "cistern: no lever is down");
++      int[] full = wet(c);
++      check(full[0] > 700 && full[1] > 700 && full[2] > 700 && closed(c), "cistern: full and shut (%d %d %d)", full[0], full[1], full[2]);
++      check(until(30, () -> BOTH.stream().allMatch(w -> waters(w, full[0], full[1], full[2]) && is(w, "probe", gate))), "cistern: both screens show it so (%s)", screens());
++      companies(c, 0, 3, "41-cistern");
++
++      String[] pulls = {"host", "guest", "host"};
++      for (int i = 0; i < 3; i++) {
++         int down = i + 1, one = i < 2 ? full[0] : 0, two = i < 1 ? full[1] : 0;
++         String stands = i < 2 ? gate : "air";
++         if (i == 2) {
++            leave();
++         }
++         use(pulls[i], lever[i]);
++         check(until(5, () -> down(c) == down), "cistern: %s pulls lever %d", pulls[i], down);
++         check(until(25, () -> java.util.Arrays.equals(wet(c), new int[] {one, two, 0})), "cistern: the water sinks by one block (%s)", java.util.Arrays.toString(wet(c)));
++         sleep(3);
++         check(closed(c) == down < 3, "cistern: after lever %d the gate is %s", down, closed(c) ? "shut" : "open");
++         if (i == 2) {
++            check(until(10, () -> waters("host", 0, 0, 0) && is("host", "probe", "air")), "cistern: the one who is there sees the hall dry and the gate open (%s)", screens());
++            join();
++            tell("guest", survey);
++            tell("guest", probe);
++         }
++         check(until(20, () -> BOTH.stream().allMatch(w -> waters(w, one, two, 0) && is(w, "probe", stands))), "cistern: both screens show it%s (%s)", i == 2 ? ", that of the late one too" : "", screens());
++         String again = i == 1 ? "host" : "guest";
++         use(again, lever[i]);
++         sleep(7);
++         check(down(c) == down && java.util.Arrays.equals(wet(c), new int[] {one, two, 0}) && closed(c) == down < 3, "cistern: a second pull by %s changes nothing", again);
++         BlockPos not = null;
++         for (String w : BOTH) {
++            BlockPos on = by(new net.minecraft.world.phys.Vec3(x + 13.5, f + 6, z - 10.5), 0, 6, 1.5, not);
++            not = on;
++            if (on != null) {
++               stand(w, on, new net.minecraft.world.phys.Vec3(x + 25, f + 2, z));
++            }
++         }
++         sleep(1.5);
++         shot("42-cistern-lever" + down);
++      }
++
++      for (String w : BOTH) {
++         stand(w, new BlockPos(x + 22, f + 1, z + (w.equals("host") ? 0 : 1)), new net.minecraft.world.phys.Vec3(x + 34.5, f + 2.62, z + (w.equals("host") ? 0.5 : 1.5)));
++      }
++      sleep(1);
++      shot("43-cistern-gate");
++      for (String w : BOTH) {
++         tell(w, "walk 40");
++      }
++      check(until(8, () -> on(() -> BOTH.stream().allMatch(w -> player(w).getX() > x + 27))), "cistern: both walk through the open gate on their own feet (%.1f and %.1f east of the middle, the gate at 25)", on(() -> player("host").getX() - x), on(() -> player("guest").getX() - x));
++      companies(c, 3, 4, "44-cistern");
++      BlockPos planned = new BlockPos(x + 36, f + 1, z - 5);
++      read(on(() -> LoreKeep.Kept.of(server.overworld()).at.getOrDefault("v24", planned)), "v24", "cistern");
++      for (String w : BOTH) {
++         opens(w, new BlockPos(x + 33, f + 1, z + 6), "vault chest");
++         opens(w, new BlockPos(x + 39, f + 1, z + 6), "rift chest");
++      }
++      sleep(1);
++      shot("45-cistern-end");
++      // away and back again
++      for (String w : BOTH) {
++         ground(w, middle, w.equals("host") ? 300 : 303, 0);
++      }
++      sleep(12);
++      stand("host", walk, hall);
++      stand("guest", walk2, hall);
++      until(20, () -> down(c) >= 0);
++      sleep(8);
++      check(standing(c) == 0, "cistern: away and back again, no guard stands there (%d)", standing(c));
++      check(down(c) == 3 && !closed(c) && until(20, () -> BOTH.stream().allMatch(w -> waters(w, 0, 0, 0) && is(w, "probe", "air"))), "cistern: and it is still dry and open (%s)", screens());
++   }
++
++   // ---- the Choir Steps
++
++   /** The captain whose waking is watched for, and what was so in the first tick he was awake. */
++   private static volatile Mob waits;
++   private static volatile String woke;
++
++   /** Whom he takes as his target while he should wait, and from how far: it may be let go again before the tick is over. */
++   @SubscribeEvent(priority = EventPriority.LOWEST)
++   public static void onTarget(net.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent event) {
++      if (ON && waits == event.getEntity() && woke == null && event.getNewAboutToBeSetTarget() != null) {
++         var at = event.getNewAboutToBeSetTarget();
++         woke = String.format("in tick %d he takes %s as his target from %.1f blocks, his follow range is %.1f, he was last hurt by %s; the last real blow: %s", server.getTickCount(), at.getName().getString(), waits.distanceTo(at), waits.getAttributeValue(Attributes.FOLLOW_RANGE), waits.getLastHurtByMob(), lately);
++      }
++   }
++
++   /** Both far enough away that he goes, and back: a whole one waits. */
++   private static Mob anew(Object site, BlockPos middle) {
++      Mob old = captain(site);
++      waits = null;
++      ground("host", middle, 0, 400);
++      ground("guest", middle, 3, 400);
++      check(until(60, () -> captain(site) != old), "choir: he goes when everybody is gone");
++      ground("host", middle, 0, 48);
++      ground("guest", middle, 3, 48);
++      check(until(60, () -> captain(site) != null), "choir: and a whole one waits when they are back");
++      woke = null;
++      return captain(site);
++   }
++
++   private static String woken(Mob lord) {
++      boolean struck = lord.getPersistentData().getBoolean("hc_lord_begun");
++      if (!struck && lord.getTarget() == null && lord.getHealth() >= lord.getMaxHealth()) {
++         return null;
++      }
++      String near = lord.level().getEntitiesOfClass(net.minecraft.world.entity.Entity.class, lord.getBoundingBox().inflate(12), e -> e != lord).stream().map(e -> e.getType().toShortString() + (e instanceof net.minecraft.world.entity.projectile.Projectile p ? " of " + p.getOwner() : "") + String.format(" %.1f", e.distanceTo(lord))).toList().toString();
++      return "a blow has been noted: " + struck + ", target " + lord.getTarget() + ", last hurt by " + lord.getLastHurtByMob() + ", health " + lord.getHealth() + "; the last real blow: " + lately + "; near him " + near;
++   }
++
++   /** The last real blow that was struck: who, at what, in which tick. */
++   private static volatile String lately = "";
++
++   private static final String CHOIR = "vale_captain_choir_steps", HIS = "hc_lord_choir-steps";
++
++   private static Object fight(Object site) {
++      return on(() -> ask(crown("LordGround"), "fight", site));
++   }
++
++   private static Mob captain(Object site) {
++      return on(() -> get(fight(site), "body"));
++   }
++
++   private static boolean begun(Object site) {
++      return on(() -> (Boolean)get(fight(site), "begun"));
++   }
++
++   private static int singing(Object site) {
++      return on(() -> (Integer)ask(site, "singing"));
++   }
++
++   private static Mob voice(Object site, int i) {
++      return on(() -> ask(site, "voice", i));
++   }
++
++   private static net.minecraft.world.phys.Vec3 centre(net.minecraft.world.entity.Entity e) {
++      return on(() -> e.getBoundingBox().getCenter());
++   }
++
++   /** Goes up to it and strikes it with the hunter's own game. */
++   private static boolean blows(String who, net.minecraft.world.entity.Entity at, int times) {
++      BlockPos from = by(centre(at), 0.8, 2.9, 2.0, null);
++      if (from == null) {
++         return false;
++      }
++      stand(who, from, centre(at));
++      strike(who, on(at::getId), times);
++      return true;
++   }
++
++   /** Silences one voice with real blows; true when it is gone. */
++   private static boolean silence(Object site, int voice, String who) {
++      for (int i = 0; i < 3 && voice(site, voice) != null; i++) {
++         if (!blows(who, voice(site, voice), 3)) {
++            LOG.info("[party trial]      no footing by voice {}", voice);
++            return false;
++         }
++      }
++      return voice(site, voice) == null;
++   }
++
++   /** What lies there for this hunter alone. On the server's own thread only. */
++   private static List<net.minecraft.world.entity.item.ItemEntity> spoils(UUID who) {
++      return server.overworld().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new net.minecraft.world.phys.AABB(Explored.where("choir-steps")).inflate(60), e -> who.equals(e.getTarget()));
++   }
++
++   private static String names(List<net.minecraft.world.entity.item.ItemEntity> items) {
++      return items.stream().map(e -> e.getItem().getCount() + " " + called(e.getItem())).sorted().toList().toString();
++   }
++
++   private static String called(net.minecraft.world.item.ItemStack stack) {
++      return net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath();
++   }
++
++   /** All voices silent and then blows in turn until he falls. What lay there in that moment for host and for guest. */
++   private static String[] fell(Object site, List<String> hunters, UUID host, UUID guest) {
++      Mob lord = captain(site);
++      String[] lay = {"", ""};
++      int[] hits = {0, 0};
++      long end = System.currentTimeMillis() + 300000;
++      boolean seen = false;
++      while (System.currentTimeMillis() < end && on(lord::isAlive)) {
++         int turn = 0;
++         for (int v : new int[] {0, 3, 1, 2}) {
++            if (voice(site, v) != null) {
++               String who = hunters.get(turn++ % hunters.size());
++               check(silence(site, v, who), "choir: %s silences voice %d (%d still sing)", who, v, singing(site));
++            }
++         }
++         for (String who : hunters) {
++            float before = on(lord::getHealth);
++            for (int i = 0; i < 4 && on(lord::getHealth) >= before; i++) {
++               blows(who, lord, 1);
++            }
++            check(on(lord::getHealth) < before, "choir: with %d singing a real blow of %s counts (%.1f to %.1f)", singing(site), who, before, on(lord::getHealth));
++         }
++         if (!seen) {
++            seen = true;
++            shot("53-choir-silent-" + hunters.size() + hunters.getFirst());
++         }
++         for (int i = 0; on(lord::isAlive) && singing(site) == 0; i++) {
++            int who = i % hunters.size();
++            String name = hunters.get(who);
++            hits[who] += on(() -> {
++               lord.invulnerableTime = 0;
++               boolean hit = lord.hurt(lord.damageSources().playerAttack(player(name)), 1500.0F);
++               if (!lord.isAlive()) {
++                  lay[0] = names(spoils(host));
++                  lay[1] = names(spoils(guest));
++               }
++               return hit;
++            }) ? 1 : 0;
++            sleep(0.25);
++         }
++      }
++      check(!on(lord::isAlive), "choir: he falls to %s (blows that counted: %s)", hunters, java.util.Arrays.toString(hits));
++      return lay;
++   }
++
++   /** Each at a place of their own from which they see him. */
++   private static void round(Mob lord, double least, double wish) {
++      BlockPos not = null;
++      for (String who : BOTH) {
++         BlockPos at = by(centre(lord), least, wish + 5, not == null ? wish : wish + 1.5, not);
++         check(at != null, "choir: %s finds a place that sees him", who);
++         if (at != null) {
++            stand(who, at, centre(lord));
++            not = at;
++         }
++      }
++   }
++
++   private static void choir() {
++      go(() -> AshLordTest.limit(1000000.0));
++      Object site = ask(crown("Places"), "of", "choir-steps");
++      int x = get(site, "x"), z = get(site, "z");
++      milestonesBut("place_cistern_deep", CHOIR, "vale_captain", "vale_captain_westgate");
++      check(!has("host", CHOIR) && !has("guest", CHOIR), "choir: neither has beaten him");
++      BlockPos middle = on(() -> Explored.where("choir-steps"));
++      int y0 = on(() -> (Integer)ask(site, "base"));
++      UUID host = on(() -> player("host").getUUID()), guest = on(() -> player("guest").getUUID());
++      ground("host", middle, 0, 48);
++      ground("guest", middle, 3, 48);
++      check(until(90, () -> is("host", "sees", 2) && is("guest", "sees", 2)), "choir: both arrive and see each other");
++      check(until(120, () -> captain(site) != null), "choir: the captain has risen for them");
++      Mob lord0 = captain(site);
++      if (lord0 == null) {
++         return;
++      }
++      float alone = on(lord0::getMaxHealth);
++      waits = lord0;
++      companies(site, 0, 3, "50-choir");
++      check(woke == null && !begun(site), "choir: the fight with his guards does not wake the captain (%s)", woke);
++      Mob lord1 = begun(site) || woke != null ? anew(site, middle) : lord0;
++      waits = lord1;
++      round(lord1, 13.5, 15);
++      sleep(10);
++      check(!begun(site) && captain(site) == lord1, "choir: he waits while they stand there for ten seconds, more than 12 blocks away (%s)", woke);
++      round(lord1, 7.5, 9);
++      for (String who : BOTH) {
++         tell(who, "watch " + on(lord1::getId));
++      }
++      sleep(10);
++      shot("51-choir-waits");
++      check(!begun(site) && captain(site) == lord1 && on(() -> lord1.isAlive() && lord1.getHealth() == lord1.getMaxHealth()), "choir: he waits, whole, while they stand there for ten seconds, 7.5 to 14 blocks away: he is meant to see 5 (%s)", woke);
++      check(is("host", "watched", "1") && is("guest", "watched", "1"), "choir: both see him (%s / %s)", see("host", "watched"), see("guest", "watched"));
++      Mob lord = anew(site, middle);
++      check(!begun(site) && on(lord::getMaxHealth) == alone, "choir: he is asleep before the blow, with the health for one (%.0f)", on(lord::getMaxHealth));
++      check(blows("guest", lord, 1) && until(5, () -> singing(site) == 4), "choir: guest's blow wakes him and four voices stand up (%d)", singing(site));
++      check(until(3, () -> on(lord::getMaxHealth) > alone * 1.55F && on(lord::getMaxHealth) < alone * 1.65F), "choir: six tenths more health for the second hunter (%.0f, %.0f)", alone, on(lord::getMaxHealth));
++      String voices = java.util.stream.IntStream.range(0, 4).mapToObj(i -> "" + voice(site, i).getId()).collect(java.util.stream.Collectors.joining(" "));
++      byTag = HIS;
++      go(STRUCK::clear);
++      round(lord, 5.2, 6);
++      for (String who : BOTH) {
++         tell(who, "watch " + voices);
++      }
++      check(until(10, () -> is("host", "watched", "2 2 2 2") && is("guest", "watched", "2 2 2 2")), "choir: both see all four, glowing (%s / %s)", see("host", "watched"), see("guest", "watched"));
++      check(until(60, () -> on(() -> STRUCK.size() == 2)), "choir: he strikes both of them (%s)", on(() -> STRUCK.values().toString()));
++      shot("52-choir-sings");
++      float whole = on(lord::getHealth);
++      check(blows("host", lord, 2) && on(lord::getHealth) >= whole, "choir: while they sing a blow of host takes nothing (%.0f, %.0f)", whole, on(lord::getHealth));
++      check(silence(site, 0, "guest"), "choir: guest silences the first voice");
++      // one of them goes and comes back in the middle of it
++      leave();
++      sleep(3);
++      check(captain(site) == lord && begun(site), "choir: the fight goes on for the one who stays");
++      join();
++      check(captain(site) == lord && begun(site), "choir: it is the same fight when guest is back");
++      BlockPos back = by(centre(lord), 5.2, 12, 7, null);
++      if (back != null) {
++         stand("guest", back, centre(lord));
++      }
++      tell("guest", "watch " + on(lord::getId));
++      check(until(20, () -> is("guest", "watched", "1")), "choir: guest sees him again (%s)", see("guest", "watched"));
++      String[] lay = fell(site, BOTH, host, guest);
++      byTag = null;
++      LOG.info("[party trial]      spoils: host {}, guest {}", lay[0], lay[1]);
++      check(lay[0].contains("reward_box") && lay[1].contains("reward_box"), "choir: each has a first win's spoils of their own on the ground");
++      check(singing(site) == 0, "choir: no voice is left");
++      for (String who : BOTH) {
++         check(until(20, () -> has(who, CHOIR) && has(who, "vale_captain")), "choir: %s has the milestone", who);
++         if (!is(who, "quests", "none")) {
++            check(until(30, () -> done(who, "ev_choir") && done(who, "st_captain")), "choir: %s: so are the two pages (ev_choir %s, st_captain %s)", who, done(who, "ev_choir"), done(who, "st_captain"));
++         }
++      }
++      sleep(2);
++      shot("54-choir-won");
++      for (String who : BOTH) {
++         UUID own = who.equals("host") ? host : guest, other = who.equals("host") ? guest : host;
++         int others = on(() -> spoils(other).size());
++         for (int i = 0; i < 12 && on(() -> !spoils(own).isEmpty()); i++) {
++            go(() -> {
++               BlockPos there = spoils(own).getFirst().blockPosition();
++               player(who).teleportTo(there.getX() + 0.5, there.getY(), there.getZ() + 0.5);
++            });
++            sleep(1);
++         }
++         check(on(() -> spoils(own).isEmpty() && player(who).getInventory().items.stream().anyMatch(s -> called(s).equals("reward_box"))), "choir: %s picks up their own", who);
++         check(on(() -> spoils(other).size()) == others, "choir: and leaves the other's (%d)", others);
++      }
++      long away = on(() -> (Long)ask(crown("LordGround"), "away", server.overworld(), site));
++      check(away > 70000 && away <= 72000, "choir: he is away for an hour of play (%d ticks)", away);
++      BlockPos planned = new BlockPos(x - 24, 104, z - 9), vault = new BlockPos(x - 31, y0 - 7, z + 1);
++      until(20, () -> on(() -> LoreKeep.Kept.of(server.overworld()).at.containsKey("e10")));
++      BlockPos lies = on(() -> LoreKeep.Kept.of(server.overworld()).at.getOrDefault("e10", planned));
++      read(lies, "e10", "choir");
++      for (String who : BOTH) {
++         opens(who, vault, "choir chest");
++      }
++      ground("host", middle, 0, 48);
++      ground("guest", middle, 3, 48);
++      sleep(15);
++      check(captain(site) == null && standing(site) == 0, "choir: he stays gone, and so do his guards (%d)", standing(site));
++
++      // somebody who comes only after the win: guest as one who has never met him, and the other wins alone
++      go(() -> {
++         ServerPlayer p = player("guest");
++         net.minecraft.nbt.CompoundTag saved = ask(crown("CitadelHostiles"), "saved", p);
++         saved.getCompound("hc_vale_known").getCompound("beaten").remove("choirmaster");
++         for (String m : List.of(CHOIR, "vale_captain")) {
++            var is = server.getAdvancements().get(ResourceLocation.fromNamespaceAndPath(SoloLeveling.MODID, "milestone/" + m));
++            is.value().criteria().keySet().forEach(k -> p.getAdvancements().revoke(is, k));
++         }
++         Lore.forget(p, Lore.PIECES.get("e10"));
++         p.getInventory().clearContent();
++      });
++      sleep(12);
++      check(!has("guest", CHOIR) && !has("guest", "vale_captain"), "choir: guest is now one who has not beaten him");
++      leave();
++      go(() -> back(site));
++      check(until(60, () -> captain(site) != null), "choir: his time over, he is back, for one hunter");
++      Mob second = captain(site);
++      check(on(second::getMaxHealth) == alone, "choir: with the health for one (%.0f)", on(second::getMaxHealth));
++      check(blows("host", second, 1) && until(5, () -> singing(site) == 4), "choir: he wakes for host alone");
++      lay = fell(site, List.of("host"), host, guest);
++      LOG.info("[party trial]      spoils of the second win: host {}, guest {}", lay[0], lay[1]);
++      check(lay[0].length() > 2 && !lay[0].contains("reward_box") && lay[1].equals("[]"), "choir: a second win pays host less, and lays nothing out for who was not there");
++      go(() -> spoils(host).forEach(net.minecraft.world.entity.Entity::discard));
++      join();
++      sleep(14);
++      check(!has("guest", CHOIR) && !has("guest", "vale_captain") && on(() -> spoils(guest).isEmpty()), "choir: who comes after the win gets neither his milestone nor his spoils");
++      ground("guest", middle, 3, 48);
++      sleep(3);
++      check(captain(site) == null && singing(site) == 0, "choir: he is not there for them either");
++      reads("guest", lies, "e10", "choir, late");
++      opens("guest", vault, "choir chest late");
++      ground("host", middle, -4, 5);
++      ground("guest", middle, 2, 3);
++      sleep(2);
++      shot("55-choir-late");
++      ground("host", middle, 0, 400);
++      go(() -> back(site));
++      check(until(60, () -> captain(site) != null), "choir: an hour later he is back for the late one");
++      Mob third = captain(site);
++      check(blows("guest", third, 1) && until(5, () -> singing(site) == 4), "choir: and wakes for guest");
++      lay = fell(site, List.of("guest"), host, guest);
++      check(lay[1].contains("reward_box") && lay[0].equals("[]"), "choir: a first win's spoils for guest, none for host far off (%s)", lay[1]);
++      check(until(20, () -> has("guest", CHOIR) && has("guest", "vale_captain")), "choir: and now guest has the milestone");
++   }
++
++   /** The hour until he is back is over. */
++   private static void back(Object site) {
++      Object state = ask(crown("LordGround$State"), "of", server.overworld(), get(site, "area"));
++      ask(state, "back", "choir-steps", 0L);
++   }
++
+    private static void part(String name, Runnable what) {
+-      if (!ONLY.isEmpty() && !List.of(ONLY.split(",")).contains(name)) {
++      if (!ONLY.isEmpty() && !List.of(ONLY.replace("places", "cistern,choir").split(",")).contains(name)) {
+          return;
+       }
+       LOG.info("[party trial] ---- {}", name);
+@@ -1769,6 +2481,8 @@ public final class PartyTrial {
+                part("lord", PartyTrial::lord);
+                part("stone", PartyTrial::stone);
+                part("stone", PartyTrial::kneel);
++               part("cistern", PartyTrial::cistern);
++               part("choir", PartyTrial::choir);
+                part("again", PartyTrial::again);
+             } else {
+             part("story", PartyTrial::story);
+diff --git a/tools/party-trial/PartyTrialClient.java b/tools/party-trial/PartyTrialClient.java
+index 3d95ed80..112bd87d 100644
+--- a/tools/party-trial/PartyTrialClient.java
++++ b/tools/party-trial/PartyTrialClient.java
+@@ -44,6 +44,9 @@ public final class PartyTrialClient {
+    private static final Deque<String> CHAT = new ArrayDeque<>();
+    private static int title, next = 1, ticks;
+    private static boolean started, asked;
++   /** What the director wants to know of this game's own world: creatures by number, one block, the water in each layer of a box. */
++   private static String[] watched = {}, probe = {}, survey = {};
++   private static int walk;
+ 
+    private PartyTrialClient() {
+    }
+@@ -107,6 +110,9 @@ public final class PartyTrialClient {
+          }
+          return;
+       }
++      if (walk > 0) {
++         mc.options.keyUp.setDown(--walk > 0);
++      }
+       if (ticks % 4 == 0) {
+          tell(mc);
+       }
+@@ -124,6 +130,14 @@ public final class PartyTrialClient {
+       }
+    }
+ 
++   private static String survey(Minecraft mc) {
++      if (survey.length < 7) {
++         return "";
++      }
++      int[] n = java.util.Arrays.stream(survey).skip(1).mapToInt(Integer::parseInt).toArray();
++      return java.util.stream.IntStream.rangeClosed(n[1], n[4]).mapToObj(y -> "" + net.minecraft.core.BlockPos.betweenClosedStream(n[0], y, n[2], n[3], y, n[5]).filter(p -> !mc.level.getFluidState(p).isEmpty()).count()).collect(Collectors.joining(" "));
++   }
++
+    private static void act(Minecraft mc, String[] a) throws ReflectiveOperationException {
+       switch (a[0]) {
+          case "yes" -> KeyMapping.click(SoloLevelingClient.ACCEPT.getKey());
+@@ -145,6 +159,18 @@ public final class PartyTrialClient {
+             var at = new net.minecraft.core.BlockPos(Integer.parseInt(a[1]), Integer.parseInt(a[2]), Integer.parseInt(a[3]));
+             mc.gameMode.useItemOn(mc.player, net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(at), net.minecraft.core.Direction.WEST, at, false));
+          }
++         // a real blow at a creature, by its number
++         case "strike" -> {
++            var at = mc.level.getEntity(Integer.parseInt(a[1]));
++            if (at != null) {
++               mc.gameMode.attack(mc.player, at);
++               mc.player.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
++            }
++         }
++         case "watch" -> watched = a;
++         case "probe" -> probe = a;
++         case "survey" -> survey = a;
++         case "walk" -> walk = Integer.parseInt(a[1]);
+          case "hold" -> {
+             mc.player.getInventory().selected = Integer.parseInt(a[1]);
+          }
+@@ -212,7 +238,7 @@ public final class PartyTrialClient {
+             return "";
+          }
+          StringBuilder done = new StringBuilder();
+-         for (String page : List.of("re_first", "ga_gate", "ga_gates10", "lo_crake", "lo_start", "qu_4", "lo_seventh", "st_kneel", "fw_open")) {
++         for (String page : List.of("re_first", "ga_gate", "ga_gates10", "lo_crake", "lo_start", "qu_4", "lo_seventh", "st_kneel", "fw_open", "va_cistern", "ev_choir", "st_captain")) {
+             Object quest = file.getMethod("getQuest", long.class).invoke(own, book("quest/" + page));
+             if (quest != null && (Boolean)team.getClass().getMethod("isCompleted", Class.forName("dev.ftb.mods.ftbquests.quest.QuestObject")).invoke(team, quest)) {
+                done.append(page).append(' ');
+@@ -290,6 +316,9 @@ public final class PartyTrialClient {
+          s.put("log", lastLine(mc));
+          // things with words of their own: a Lord's keepsake is one
+          s.put("bag", java.util.stream.IntStream.range(0, mc.player.getInventory().getContainerSize()).mapToObj(i -> mc.player.getInventory().getItem(i)).filter(i -> !i.isEmpty()).map(i -> i.getHoverName().getString()).collect(Collectors.joining(";")));
++         s.put("watched", java.util.Arrays.stream(watched).skip(1).map(id -> mc.level.getEntity(Integer.parseInt(id))).map(e -> e == null ? "0" : e.isCurrentlyGlowing() ? "2" : "1").collect(Collectors.joining(" ")));
++         s.put("probe", probe.length < 4 ? "" : net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(mc.level.getBlockState(new net.minecraft.core.BlockPos(Integer.parseInt(probe[1]), Integer.parseInt(probe[2]), Integer.parseInt(probe[3]))).getBlock()).getPath());
++         s.put("survey", survey(mc));
+          s.put("health", "" + mc.player.getHealth());
+          s.put("page", mc.screen instanceof LoreScreen page ? page.piece.id() : "");
+          s.put("text", mc.screen instanceof LoreScreen page ? page.words(2).replace('\n', '|') : "");
