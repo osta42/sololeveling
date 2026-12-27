@@ -211,6 +211,10 @@ final class GateB8Bodies {
          // a beard of ash-white moss
          s.limb(v(-1.7 + i * .42, 24.6, 2.2), v(-2.2 + i * .55, 18.6 - 1.6 * hash(i, 2, 3), 3.8), .7, i % 2 == 0 ? WHITE : ASH);
       }
+      s.bone("body", "", null);
+      for (int i = 0; i < 4; i++) {
+         s.box(3.2 + i % 2 * 2, 9 + i / 2 * 2.2, 3.4, 4.8 + i % 2 * 2, 10.6 + i / 2 * 2.2, 4.4, i % 2 == 0 ? STEM : COP);
+      }
       s.bone("rake", "foreR", v(-6.4, 13.2, 4));
       s.limb(v(-6.4, -1, 4), v(-6.4, 36, 4), 1.2, WOOD);
       s.limb(v(-11.6, 36, 4), v(-1.2, 36, 4), 1.4, COPD);
@@ -219,9 +223,6 @@ final class GateB8Bodies {
       }
       s.limb(v(-6.4, 31, 4), v(-10, 36, 4), .7, COP);
       s.limb(v(-6.4, 31, 4), v(-2.8, 36, 4), .7, COP);
-      for (int i = 0; i < 4; i++) {
-         s.box(3.2 + i % 2 * 2, 9 + i / 2 * 2.2, 3.4, 4.8 + i % 2 * 2, 10.6 + i / 2 * 2.2, 4.4, i % 2 == 0 ? STEM : COP);
-      }
    }
 
    /**
@@ -268,6 +269,7 @@ final class GateB8Bodies {
          s.shard(v(Math.cos(a) * 7.6, 69 + Math.sin(a) * 7.6, 7), v(Math.cos(a) * 11.6, 69 + Math.sin(a) * 11.6, 2), 3, i % 2 == 0 ? FUR : FURD);
       }
       for (int d = -1; d <= 1; d += 2) {
+         s.bone("head", "", null);
          s.disc(v(d * 7.4, 70, 13), norm(v(d, .15, .7)), 4.6, 3, 8, OBSL);
          s.bone("eye" + side(d), "head", v(d * 8, 70, 14));
          for (int i = 0; i < 7; i++) {

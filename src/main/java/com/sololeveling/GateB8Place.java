@@ -109,6 +109,9 @@ final class GateB8Place {
 
    /** Where feet stand here; NaN beyond the edge. */
    double height(int x, int z) {
+      if (z > 50 && path(x, z)) {
+         return LOW;
+      }
       double far = Math.hypot(x, z), turn = this.turn(x, z);
       if (far > EDGE - 2.5 * soft(x, z, 5, 4)) {
          return Double.NaN;
@@ -142,10 +145,15 @@ final class GateB8Place {
       return t * t * (3 - 2 * t);
    }
 
+   /** The old garden path, out to where one comes in. */
+   private static boolean path(double x, double z) {
+      return z > 50 && z < 68.5 - 0.09 * x * x && Math.abs(x + 0.8 * Math.sin(z * 0.3)) < 5.6;
+   }
+
    /** Whether one walks here on purpose: road, garden, terrace, heart. */
    boolean walked(int x, int z) {
       double far = Math.hypot(x, z), turn = this.turn(x, z);
-      return far < HEART || !Double.isNaN(last(x, z)) || far >= CUP && (!Double.isNaN(this.way(turn, far)) || terrace(turn, far));
+      return far < HEART || path(x, z) || !Double.isNaN(last(x, z)) || far >= CUP && (!Double.isNaN(this.way(turn, far)) || terrace(turn, far));
    }
 
    boolean safe(double x, double y, double z) {
@@ -177,7 +185,7 @@ final class GateB8Place {
    private void hill(FloorCanvas c) {
       int e = (int)EDGE;
       for (int x = -e; x <= e; x++) {
-         for (int z = -e; z <= e; z++) {
+         for (int z = -e; z <= e + 9; z++) {
             double h = this.height(x, z);
             if (Double.isNaN(h)) {
                continue;
@@ -220,6 +228,10 @@ final class GateB8Place {
    }
 
    private Block crust(int x, int z, double h, double far) {
+      if (path(x, z)) {
+         double off = Math.abs(x + 0.8 * Math.sin(z * 0.3));
+         return off < 1.9 ? pick(x, 1, z, Blocks.STONE_BRICKS, Blocks.MOSSY_STONE_BRICKS, Blocks.CRACKED_STONE_BRICKS, Blocks.MOSSY_COBBLESTONE) : soft(x, z, 4, 5) + (z - 58) * 0.05 > 0.5 ? Blocks.GRASS_BLOCK : pick(x, 1, z, Blocks.COARSE_DIRT, Blocks.TUFF, Blocks.PODZOL);
+      }
       double turn = this.turn(x, z);
       if (far < HEART) {
          return this.rose(x, z, far, turn);
@@ -268,6 +280,12 @@ final class GateB8Place {
    }
 
    private void scatter(FloorCanvas c, int x, int y, int z, double far) {
+      if (path(x, z)) {
+         if (Math.abs(x) > 2 && n(x, 9, z) > 0.62) {
+            c.set(x, y, z, n(x, 9, z) > 0.93 ? Blocks.OXEYE_DAISY : n(x, 9, z) > 0.88 ? Blocks.POPPY : this.crust(x, z, 0, far) == Blocks.GRASS_BLOCK ? Blocks.SHORT_GRASS : Blocks.DEAD_BUSH);
+         }
+         return;
+      }
       if (far < CUP || this.walked(x, z)) {
          return;
       }
@@ -492,6 +510,16 @@ final class GateB8Place {
 
    /** A kerb along the road where it falls away, and lamps on it. */
    private void rim(FloorCanvas c) {
+      for (int k = -1; k <= 1; k += 2) {
+         for (int y = 0; y < 5; y++) {
+            c.set(4 * k, LOW + y, 58, y == 4 ? Blocks.STONE_BRICK_SLAB : Blocks.STONE_BRICKS);
+         }
+         c.set(3 * k, LOW + 3, 58, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
+      }
+      for (int x = -3; x <= 3; x++) {
+         c.set(x, LOW + 4, 58, Blocks.DARK_OAK_FENCE);
+         c.set(x, LOW + 5, 58, n(x, 2, 2) > 0.45 ? Blocks.FLOWERING_AZALEA_LEAVES : Blocks.AZALEA_LEAVES);
+      }
       for (int i = 0; i < 700; i++) {
          double t = i < 300 ? 5 + i * 42 / 300.0 : 96 + (i - 300) * 53 / 400.0, far = i < 300 ? ramp(t, 0, 46, 53, 47) + 4.4 : 49.3;
          double[] p = this.at(t, far);

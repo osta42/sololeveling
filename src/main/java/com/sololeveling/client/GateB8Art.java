@@ -136,7 +136,7 @@ final class GateB8Art extends FloorArt {
          drip = dying < 0.6F ? 1.4F : 0;
          p.mode("ember", dying > 0.6F ? 3 : 1);
       }
-      p.turn("can", tip - bow + arms, 0, 0).move("can", 0, Math.max(0, -arms) * 0.007F, Math.max(0, -arms) * 0.002F);
+      p.turn("can", tip - bow, 0, 0).move("can", 0, Math.max(0, -arms) * 0.007F, Math.max(0, -arms) * 0.002F);
       if (drip <= 0.02F) {
          p.hide("drip");
       } else {
@@ -194,7 +194,7 @@ final class GateB8Art extends FloorArt {
    }
 
    private static void gardener(DeepArt.Pose p, PoseStack stack, float age, int act, float t, float walk, float step, float dying) {
-      float s = asleep(act, t, 6, 26), bow = 14 + 1.2F * sin(age * 0.05F) + 8 * s, turn = 0, head = -4 + 24 * s, armL = -4, armR = 0, foreR = 0, rake = 0, spin = 0, low = 0.04F + 0.18F * s, stride = 0;
+      float s = asleep(act, t, 6, 26), bow = 14 + 1.2F * sin(age * 0.05F) + 8 * s, turn = 0, head = -4 + 24 * s, armL = -4, armR = 0, foreR = 0, rake = 0, low = 0.04F + 0.18F * s, stride = 0;
       switch (act) {
          case GateB8Folk.Gardener.RAKE -> {
             float back = hold(t, 0, 14, 19, 22), on = hold(t, 19, 25, 31, 50), level = Math.max(back, on);
@@ -223,7 +223,6 @@ final class GateB8Art extends FloorArt {
             bow = 14 + 28 * set;
             head = -4 - 20 * set;
             low = 0.04F + 0.16F * set;
-            spin = 180 * ramp(t, 4, 14) * (1 - ramp(t, 44, 56));
          }
          case FloorMob.REEL, GateB8Folk.Gardener.OPEN -> {
             bow = -8 + 4 * sin(age * 0.3F);
@@ -235,7 +234,7 @@ final class GateB8Art extends FloorArt {
          default -> {
          }
       }
-      p.turn("rake", rake - bow - armR - foreR + (dying > 0 ? bow + 74 * ramp(dying, 0.3F, 0.8F) : 0), spin, 0);
+      p.turn("rake", rake - bow - armR - foreR + (dying > 0 ? bow + 74 * ramp(dying, 0.3F, 0.8F) : 0), 0, 0);
       p.turn("frame", 1.5F * sin(step * 12.566F) * walk, 0, 2 * sin(step * 6.2832F) * walk).turn("shoot", 8 * sin(age * 0.05F), 0, 6 * sin(age * 0.041F));
       if (dying > 0) {
          p.turn("hat", 26 * dying, 0, 18 * dying);
@@ -556,7 +555,7 @@ final class GateB8Art extends FloorArt {
    void light(float lit, float sky, Vector3f colours) {
       GateRoll.Roll roll = roll();
       float dim = roll != null && roll.twist() == GateRoll.Twist.DARKNESS && mood() != GateB8.MORNING ? 0.68F : 1, day = day(), hot = awake();
-      float r = 0.50F + 0.06F * hot + 0.80F * lit, g = 0.41F + 0.54F * lit, b = 0.50F - 0.05F * hot + 0.22F * lit;
+      float r = 0.61F + 0.05F * hot + 0.72F * lit, g = 0.51F + 0.47F * lit, b = 0.60F - 0.05F * hot + 0.22F * lit;
       colours.set((r + (1.04F - r) * day) * dim, (g + (1.03F - g) * day) * dim, (b + (0.95F - b) * day) * dim);
    }
 }

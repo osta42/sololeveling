@@ -40,12 +40,12 @@ public final class GateB8 extends GatePlan {
 
    @Override
    public BoundingBox room() {
-      return new BoundingBox(-62, -36, -62, 62, 44, 62);
+      return new BoundingBox(-62, -36, -62, 62, 44, 69);
    }
 
    @Override
    public BlockPos entry() {
-      return new BlockPos(0, GateB8Place.LOW, 53);
+      return new BlockPos(0, GateB8Place.LOW, 65);
    }
 
    @Override
@@ -122,8 +122,8 @@ public final class GateB8 extends GatePlan {
 
    @Override
    public List<View> views() {
-      return List.of(new View("arrive", 0, -19.5, 53, 180, -20), new View("road", 24, -17.5, 45, 235, -8), new View("garden", 28, -13.5, 32, 290, 2), new View("shed", 44, -13.5, 18, 170, 0), new View("slope", 44, -10.5, -10, 160, -6), new View("terrace", 20, -3.5, -40, 80, 0),
-         new View("glass", 0, -3.5, -38, 180, 0), new View("inside", 7, -3.5, -46, 90, 0), new View("bud", 0, -3.5, -39, 0, -14), new View("heart", 0, 0.5, -23, 0, -8), new View("up", 8, 0.5, 8, 135, -40), new View("cellar", 6, -13.5, -3, 60, -4), new View("tunnel", 30, -13.5, 11, 110, 0),
+      return List.of(new View("arrive", 0, -19.5, 65, 180, -24), new View("road", 14, -18, 49, 285, -6), new View("garden", 33, -13.5, 33, 250, 2), new View("shed", 44, -13.5, 18, 170, 0), new View("slope", 44, -10.5, -10, 160, -6), new View("terrace", 20, -3.5, -40, 80, 0),
+         new View("glass", 9, -3.5, -36, 150, -4), new View("inside", 7, -3.5, -46, 90, 0), new View("bud", 5, -3.5, -40, 28, -14), new View("heart", 0, 0.5, -23, 0, -8), new View("up", 8, 0.5, 8, 135, -40), new View("cellar", 6, -13.5, -3, 60, -4), new View("tunnel", 30, -13.5, 11, 110, 0),
          new View("high", 50, 34, 56, 138, 30), new View("over", 1, 44, 34, 180, 52),
          new View("snip", 0, 0.5, 8, 180, 0, 12, "pruner", GateB8Folk.Pruner.SNIP), new View("lop", 0, 0.5, 8, 180, 0, 13, "pruner", GateB8Folk.Pruner.LOP), new View("pour", 0, 0.5, 8, 180, 0, 13, "waterer", GateB8Folk.Waterer.POUR), new View("spray", 0, 0.5, 8, 180, 0, 18, "waterer", GateB8Folk.Waterer.SPRAY),
          new View("roll", 0, 0.5, 8, 180, 0, 26, "bulb", GateB8Folk.Bulb.ROLL), new View("spit", 0, 0.5, 8, 180, 0, 17, "bulb", GateB8Folk.Bulb.SPIT), new View("rake", 0, 0.5, 9, 180, -6, 16, "gardener", GateB8Folk.Gardener.RAKE), new View("dibble", 0, 0.5, 9, 180, -6, 16, "gardener", GateB8Folk.Gardener.DIBBLE), new View("harrow", 0, 0.5, 9, 180, -6, 28, "gardener", GateB8Folk.Gardener.HARROW),
