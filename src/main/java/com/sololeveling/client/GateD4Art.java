@@ -600,9 +600,8 @@ final class GateD4Art extends FloorArt {
       if (!beam) {
          p.hide("beam");
       } else {
-         p.turn("beam", 0, 0, Mth.floor(t / 2) * 140).move("beam", 0, 0, 0).size("beam", 1, 1, 1);
-         // it turns about its own line, not about the ground
-         p.move("beam", 0, Mth.floor(t / 2) % 2 == 0 ? 0 : 0.2F, 0);
+         int jumps = Mth.floor(t / 2) % 3;
+         p.move("beam", (jumps - 1) * 0.22F, jumps == 1 ? 0.12F : 0, 0).size("beam", 1, jumps == 2 ? 1.3F : 1, 1);
       }
       for (int i = 0; i < GateD4Shapes.SPOKES; i++) {
          if (spokes != 1) {
