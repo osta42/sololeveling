@@ -5,7 +5,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
-import java.util.WeakHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
@@ -18,7 +17,7 @@ import net.minecraft.world.phys.Vec3;
 
 /** The one rule of The Tollbridge (docs/gates/e3-tollbridge.md, section 2): every push here goes through {@link #push}, and the parapet holds you once. */
 final class GateE3Fight {
-   private static final Map<GateStage, GateE3Fight> ALL = new WeakHashMap<>();
+   private static final Map<GateStage, GateE3Fight> ALL = new StageMap<>();
    /** Ticks from the crack to the fall of a piece, and what is left of a push for one who crouches. */
    static final int CRACKS = 10;
    static final double BRACED = 0.28;

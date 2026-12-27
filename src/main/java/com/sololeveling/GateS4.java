@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
-import java.util.WeakHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleOptions;
@@ -51,7 +50,7 @@ public final class GateS4 extends GatePlan {
       boolean open;
    }
 
-   private static final Map<GateStage, Run> RUNS = new WeakHashMap<>();
+   private static final Map<GateStage, Run> RUNS = new StageMap<>();
 
    public GateS4() {
       super("s4", 0xFFE2A8);

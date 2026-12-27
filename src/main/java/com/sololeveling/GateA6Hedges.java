@@ -8,7 +8,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.UUID;
-import java.util.WeakHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
@@ -30,7 +29,7 @@ final class GateA6Hedges {
    static final int FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
    /** Ticks between two shifts, from what sinks to what rises, that a rise is announced, and for each layer. */
    private static final int EVERY = 720, LATER = 60, WARN = 40, LAYER = 3;
-   private static final Map<GateStage, GateA6Hedges> ALL = new WeakHashMap<>();
+   private static final Map<GateStage, GateA6Hedges> ALL = new StageMap<>();
 
    /** One hedge on its way up or down. */
    private static final class Move {

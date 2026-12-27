@@ -3,7 +3,6 @@ package com.sololeveling;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.WeakHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleOptions;
@@ -70,7 +69,7 @@ public final class GateB6 extends GatePlan {
       float lordYaw;
    }
 
-   private final Map<GateStage, Morning> mornings = new WeakHashMap<>();
+   private final Map<GateStage, Morning> mornings = new StageMap<>();
 
    public GateB6() {
       super("b6", 0x8FBF5A);
