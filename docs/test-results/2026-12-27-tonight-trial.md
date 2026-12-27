@@ -1,8 +1,24 @@
 # The 10:30 joining, rehearsed
 
-**Third state, 08:35: `claude/tonight-trial` c4b04ccc, pushed.** Passed; the state to fall back on. Nothing installed, nothing merged into `mc-1.21.1`. Needs a new world.
+**Commit to use: `claude/tonight-trial` 23c74352** (final state, last intake done). It holds all of `claude/tonight` f24f861d, so `claude/tonight` can simply move forward to it. Solo Leveling 2.81.0, Hollow Crown 0.20.0. **Needs a new world.** Nothing installed, nothing merged into `mc-1.21.1`. No spoilers in here.
 
-## Third state: what came in
+**Still running at 09:12:** a Lord's ground, client self-test, quest book pictures, one start of the whole pack. Until those are through, c4b04ccc is the last state that passed everything.
+
+## What is in
+`gates-next` 9e2e0abf with `scroll-buff`, `party-ping`, `wasteland` (Waiting Town, Windmill Row, Unfinished King, Open Graves, Rays' Shoal, Steam Terraces, Caravanserai, four beacons with their great baskets), the Lords Crake and Vael, `valley-journey-build` (everyday life, 32 road fights), Stone Yard, Westgate, Old Kings' Barrow, and the story: 96 of 124 things to read, 27 chapters, 270 pages.
+
+## Tests of 23c74352
+| Test | Result |
+|---|---|
+| Server self-test, `-Pgates=none`, new world | 1181 passed, 0 failed |
+| **Two games win Lord Crake, with the quest book** | **25 passed, 0 failed:** both have his milestone, his page, the page of Act III once a lamp is lit, a chest and a keepsake of their own |
+| Places, all pieces; bath and bed, baskets, barrow, captain, roads | 106 passed, 0 failed |
+| The barrow (`runAshServer -Pbarrow`) | all passed |
+| Generators | 0 faults |
+
+---
+
+## Third state, 08:35: c4b04ccc, passed, the one to fall back on
 `valley-westgate` 4aa82d98 (contains `valley-v2`; one clash, `VALLEY-JOURNEY.md`, both sides), `wasteland-vael` ea39a393, `wasteland-beacons-rest` e50215b8. e01, v23 and v29 have their places. New milestones: `lord_vael`, `vale_westgate`, `vale_captain`, `vale_captain_westgate`, `terraces_and_bed` (155). The chapters `valley` (three pages) and `lords` (two) are open.
 
 | Test | Result |
