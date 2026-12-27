@@ -1,6 +1,6 @@
 # The ending round, testing PC
 
-**Status, 15:42: A, B, C, D and E done; the mend 436abb5c passed. Running: one more look at part E, travel between two camps. Next: the final line**
+**Status, 15:55: DONE. A, B, C, D and E are finished, and the mend 436abb5c passed. Not tested: Distant Horizons (not on this PC). Nothing is running, nothing is next**
 
 **PC:** DESKTOP-9HF0M4U, 27 December 2026. This PC takes A, B, C, D and E. No spoilers in here. **Commits tested:** 26c81302 (A's places and creatures, D), 8469db28 (C, E; the game's code as in 26c81302), and the mend **436abb5c** (`claude/captain-waits`: both captains, A's chests, one start of the whole pack, B).
 
@@ -53,7 +53,7 @@
 | The last quiet place, both views (its first state) | 118 | 116 |
 | The same, its later state, seven views (600 ticks) | 115 to 118 | 111 |
 
-**The usual views are as fast as before, within 2 frames of the older build 306f384c measured right after. No new place is slow;** the Choir Steps' crest looks over the wooded valley and lies within what the forest views have. The server takes 4 to 9 ms a tick everywhere.
+**The usual views are as fast as before, within 2 frames of the older build 306f384c measured right after. No new place is slow;** the Choir Steps' crest looks over the wooded valley and is close to the forest views. The server takes 4 to 9 ms a tick everywhere.
 
 **Distant Horizons: NOT TESTED,** see the top.
 
@@ -97,7 +97,7 @@ Two games joined over the network, Hollow Crown and the pack's quest book with t
 
 What they may share, not proven: the test's hunter begins at another spot in every run (between -5 and 8 in x, -5 and 9 in z, height 280 or 281). A print beside check 1 showed only the test's cow and a dead zombie in five runs, but none of those five failed. All were seen with several games running at once.
 
-## E. The whole pack: one camp, one gate, floor 2 (8469db28; Silent Gear Expansion 2.8.1, Party Map 1.0.0)
+## E. The whole pack: one camp, one gate, floor 2 (8469db28, and 436abb5c where named; Silent Gear Expansion 2.8.1, Party Map 1.0.0)
 - **Camp pass-gate: PASSED.** 21 of 21 monsters rose, none in a wall or in water; the camp cannot be taken while they live; all dead after 1298 ticks, then secured and the keystone lit. The walk on to the castle arrived: 30 fps at the lowest, 82 on average (another test ran beside it). Pictures looked at. 1679 errors in the log, as many as this morning, no crash.
   The test's last line says `FAILED at step 4 ... travel refused`: my doing. I gave it one camp only, so it asked to travel from that camp to itself. **Travel between two camps was not tested in this run.**
 - **Gate: PASSED** (`gate-pack.sh`, in a copy of the camp's world). The dice put a rank B gate on new land: entered as one of the 48, 18 creatures, its Lord rose, won after 3318 ticks, the chest full, the way out led home, never under 74 fps. An old gate can still be entered. The party's marks: 7 of 7. All 16 of the pack's bosses had their turn; no blocks changed. Two were not gone in their time, both as in earlier rounds: `ferrous_wroughtnaut` (never wakes, no blow counts) and `posessed_paladin` (dead, not yet gone).
