@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="710" font-family="Segoe UI, sans-serif"><rect width="1240" height="710" fill="#eef0e6"/>
+<defs><clipPath id="m0"><rect x="40" y="122" width="520" height="490"/></clipPath><clipPath id="m1"><rect x="680" y="122" width="520" height="490"/></clipPath></defs>
+<rect x="15" y="67" width="570" height="575" fill="#cfd8d2"/>
+<g clip-path="url(#m0)">
+<circle cx="300" cy="232" r="380" fill="#8fb383"/>
+<circle cx="300" cy="232" r="250" fill="#7aa470" stroke="#57584f" stroke-width="3"/>
+<circle cx="300" cy="232" r="170" fill="#659460" stroke="#57584f" stroke-width="3"/>
+<polygon points="300,232 -85,122 -15,-14" fill="#77786f"/>
+<polygon points="300,232 685,122 615,-14" fill="#77786f"/>
+<polygon points="300,232 631,-27 510,-132 300,-188 90,-132 -31,-27" fill="#cfd8d2"/>
+</g>
+<circle cx="300" cy="232" r="100" fill="#e6d6ae" stroke="#a62a20" stroke-width="6"/>
+<circle cx="300" cy="232" r="60" fill="none" stroke="#2a2024" stroke-width="7" stroke-dasharray="330 47"/>
+<circle cx="300" cy="232" r="15" fill="#a62a20"/>
+<circle cx="360" cy="292" r="6" fill="#a62a20" stroke="#2a1a14"/>
+<circle cx="360" cy="172" r="6" fill="#a62a20" stroke="#2a1a14"/>
+<circle cx="240" cy="172" r="6" fill="#a62a20" stroke="#2a1a14"/>
+<circle cx="240" cy="292" r="6" fill="#a62a20" stroke="#2a1a14"/>
+<rect x="232" y="394" width="45" height="30" fill="#a62a20" stroke="#2a1a14" stroke-width="2"/>
+<rect x="332" y="394" width="45" height="30" fill="#a62a20" stroke="#2a1a14" stroke-width="2"/>
+<rect x="212" y="322" width="45" height="30" fill="#a62a20" stroke="#2a1a14" stroke-width="2"/>
+<rect x="342" y="322" width="45" height="30" fill="#a62a20" stroke="#2a1a14" stroke-width="2"/>
+<rect x="358" y="472" width="25" height="25" fill="#dcd9cc" stroke="#57584f"/>
+<rect x="148" y="322" width="25" height="25" fill="#dcd9cc" stroke="#57584f"/>
+<rect x="288" y="330" width="25" height="25" fill="#dcd9cc" stroke="#57584f"/>
+<circle cx="160" cy="387" r="40" fill="#fff" fill-opacity=".35" stroke="#1e2a26" stroke-width="2"/>
+<circle cx="415" cy="302" r="35" fill="#fff" fill-opacity=".35" stroke="#1e2a26" stroke-width="2"/>
+<text x="160" y="392" font-size="18" text-anchor="middle" fill="#1e2a26">1</text>
+<text x="415" y="307" font-size="18" text-anchor="middle" fill="#1e2a26">2</text>
+<text x="300" y="207" font-size="13" text-anchor="middle" fill="#1e2a26">the Drummer</text>
+<circle cx="300" cy="582" r="8" fill="#1f5f8a"/>
+<text x="300" y="604" font-size="13" text-anchor="middle" fill="#1e2a26">way in</text>
+<circle cx="80" cy="422" r="6" fill="#7a4fd0"/>
+<text x="95" y="412" font-size="11" text-anchor="middle" fill="#1e2a26">rattle drum</text>
+<text x="300" y="52" font-size="17" text-anchor="middle" fill="#1e2a26">Arrangement 0: up the west</text>
+<text x="300" y="97" font-size="11" text-anchor="middle" fill="#1e2a26">(sea of mist; the far drum in the north)</text>
+<rect x="655" y="67" width="570" height="575" fill="#cfd8d2"/>
+<g clip-path="url(#m1)">
+<circle cx="940" cy="232" r="380" fill="#8fb383"/>
+<circle cx="940" cy="232" r="250" fill="#7aa470" stroke="#57584f" stroke-width="3"/>
+<circle cx="940" cy="232" r="170" fill="#659460" stroke="#57584f" stroke-width="3"/>
+<polygon points="940,232 555,122 625,-14" fill="#77786f"/>
+<polygon points="940,232 1325,122 1255,-14" fill="#77786f"/>
+<polygon points="940,232 1271,-27 1150,-132 940,-188 730,-132 609,-27" fill="#cfd8d2"/>
+</g>
+<circle cx="940" cy="232" r="100" fill="#e6d6ae" stroke="#a62a20" stroke-width="6"/>
+<circle cx="940" cy="232" r="60" fill="none" stroke="#2a2024" stroke-width="7" stroke-dasharray="330 47"/>
+<circle cx="940" cy="232" r="15" fill="#a62a20"/>
+<circle cx="1000" cy="292" r="6" fill="#a62a20" stroke="#2a1a14"/>
+<circle cx="1000" cy="172" r="6" fill="#a62a20" stroke="#2a1a14"/>
+<circle cx="880" cy="172" r="6" fill="#a62a20" stroke="#2a1a14"/>
+<circle cx="880" cy="292" r="6" fill="#a62a20" stroke="#2a1a14"/>
+<rect x="872" y="394" width="45" height="30" fill="#a62a20" stroke="#2a1a14" stroke-width="2"/>
+<rect x="972" y="394" width="45" height="30" fill="#a62a20" stroke="#2a1a14" stroke-width="2"/>
+<rect x="852" y="322" width="45" height="30" fill="#a62a20" stroke="#2a1a14" stroke-width="2"/>
+<rect x="982" y="322" width="45" height="30" fill="#a62a20" stroke="#2a1a14" stroke-width="2"/>
+<rect x="1082" y="417" width="45" height="30" fill="#a62a20" stroke="#2a1a14" stroke-width="2"/>
+<rect x="1028" y="462" width="25" height="25" fill="#dcd9cc" stroke="#57584f"/>
+<rect x="788" y="322" width="25" height="25" fill="#dcd9cc" stroke="#57584f"/>
+<rect x="928" y="330" width="25" height="25" fill="#dcd9cc" stroke="#57584f"/>
+<circle cx="1090" cy="507" r="40" fill="#fff" fill-opacity=".35" stroke="#1e2a26" stroke-width="2"/>
+<circle cx="800" cy="387" r="35" fill="#fff" fill-opacity=".35" stroke="#1e2a26" stroke-width="2"/>
+<text x="1090" y="512" font-size="18" text-anchor="middle" fill="#1e2a26">1</text>
+<text x="800" y="392" font-size="18" text-anchor="middle" fill="#1e2a26">2</text>
+<text x="940" y="207" font-size="13" text-anchor="middle" fill="#1e2a26">the Drummer</text>
+<circle cx="940" cy="582" r="8" fill="#1f5f8a"/>
+<text x="940" y="604" font-size="13" text-anchor="middle" fill="#1e2a26">way in</text>
+<circle cx="1140" cy="302" r="6" fill="#7a4fd0"/>
+<text x="1135" y="292" font-size="11" text-anchor="middle" fill="#1e2a26">rattle drum</text>
+<text x="940" y="52" font-size="17" text-anchor="middle" fill="#1e2a26">Arrangement 1: through the fields</text>
+<text x="940" y="97" font-size="11" text-anchor="middle" fill="#1e2a26">(sea of mist; the far drum in the north)</text>
+<text x="620" y="690" font-size="13" text-anchor="middle" fill="#1e2a26">green: valley 0, terraces 4 and 9   |   ivory: the skin, 14   |   red boxes: great drums   |   red dots: rim drums   |   pale boxes: stairs   |   grey: rock   |   5 px = 1 block, north is up</text>
+</svg>
