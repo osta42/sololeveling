@@ -99,6 +99,13 @@ public final class SelfTest {
          new BalanceSim(level, java.nio.file.Path.of(balance), () -> finished = true).start();
          return;
       }
+      String duel = System.getProperty("sololeveling.ashduel", "");
+      if (!duel.isEmpty()) {
+         // whole fights with one Lord of the ash on its own ground (runAshDuelServer -Plord=Crake)
+         this.balanceRunning = true;
+         new AshDuel(level, duel, () -> finished = true).start();
+         return;
+      }
       String mage = System.getProperty("sololeveling.magesim", "");
       if (!mage.isEmpty()) {
          // the Mage's measuring run (runMageServer)

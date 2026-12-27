@@ -317,6 +317,8 @@ What is left, in this order, each step pushed by itself:
 
 **Checked on 27 December:** locked columns 0 of 3,057,861 different, castle 0, 1,130 valley columns changed; with every trail and board switched on still 0 locked. Two seeds alike at the yard. PlaceCheck: both chests, the lectern and all five guards reached on foot. Guard check on a server with the game's own stand-ins passed. Self-tests: server 1,046/0 (without the gates), client 424/0. Pictures in the game by day and night. **Not checked:** the pack's own creatures there, shader packs, frame rate, a person playing; the other trails and boards only by numbers.
 
+**Again on the merged code (5c851f1d, with `claude/wasteland` 14df5f40):** self-tests server 1,046/0 (without the gates), client 424/0; places, land and ring good; castle 0 different. Locked columns: 50 different near x 2870, z -90, all of them from `claude/wasteland` itself (its version alone gives the same 50); the valley adds none. **They are meant** (wasteland session: loose ash in the roads' beds became solid tuff). Against the baseline of `claude/wasteland` 167d2bff: 0 locked, 0 castle columns different.
+
 **What did not fit in 6.3:**
  two posts in the Wakewood on each road stand on locked columns, and with them it would be more than fourteen. They are not built. The three stone posts with street names wait for the Westgate and the lamps.
 
