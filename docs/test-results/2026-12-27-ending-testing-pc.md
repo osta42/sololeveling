@@ -1,6 +1,6 @@
 # The ending round, testing PC
 
-**Status, 14:58: A, C, D and E done; the mend 436abb5c passed three times with two clients and once in the whole pack. Running: B (frame rates), alone, until about 15:55. Next: the last quiet place in its later state, then the final report**
+**Status, 15:30: A, C, D and E done; the mend passed; B: the usual views and the new places measured. Running: this morning's older build for comparison, then pictures of the last quiet place in its later state. Next: the final report**
 
 **PC:** DESKTOP-9HF0M4U, 27 December 2026. This PC takes A, B, C, D and E. No spoilers in here. **Commits tested:** 26c81302 (A's places and creatures, D), 8469db28 (C, E; the game's code as in 26c81302), and the mend **436abb5c** (`claude/captain-waits`: both captains, A's chests, one start of the whole pack, B).
 
@@ -30,6 +30,29 @@
 - `FAIL the water heals slowly: 1.0 after five seconds, from a half` (the Steam Terraces, not new): in the pack the hunter was quite healed after five seconds. Whether the water does that or another mod of the pack was not looked into.
 
 **Chests: PASSED (436abb5c).** Cistern Deep 4 of 4, Choir Steps 5 of 5, Headstone Quarry 3 of 3, and 4 older ones nearby: 16 opened with a click, every one a Lootr chest, with 6 to 20 stacks of the pack's and our things. The last quiet place has none. The failures of the earlier try were my test's, which came before Lootr.
+
+## B. Frame rates, whole pack, shader on, nothing else running (436abb5c)
+`:hollowcrown:runPackShotsClient`, render distance as the pack has it, the game's limit is 120. "This morning" is the last report's build (f24f861d) on this PC.
+
+| Usual view (settled for 2400 ticks) | Now, average | Now, lowest | This morning, average |
+|---|---|---|---|
+| 07-deep-forest | 82 | 34 | 82 |
+| 09-tall-trees | 110 | 68 | 110 |
+| 08-wood-edge | 102 | 59 | 101 |
+| 18-route-east | 80 | 48 | 80 |
+| 07-deep-forest-again | 94 | 59 | 93 |
+
+| New place (1200 ticks) | Average | Lowest |
+|---|---|---|
+| Choir Steps, the crest (`ch-crest`) | 77 | 50 |
+| Choir Steps, the stage (`ch-stage`) | 109 | 78 |
+| Cistern Deep, yard, hall and gate | 117 to 118 | 116 |
+| Headstone Quarry, rim and king | 118 | 116 |
+| The last quiet place, both views (its first state) | 118 | 116 |
+
+**The usual views are as fast as before. No new place is slow;** the Choir Steps' crest looks over the wooded valley and lies within what the forest views have. The server takes 4 to 9 ms a tick everywhere.
+
+**Distant Horizons: NOT TESTED,** see the top.
 
 ## C. Two connected hunters, 8469db28
 Two games joined over the network, Hollow Crown and the pack's quest book with them, light game (stand-ins for the pack's creatures).
