@@ -1,0 +1,36 @@
+act fox SLEEP 10
+act fox REST 10
+act fox POUNCE 8 12 16 24
+act fox CHIME 8 15 20
+act fox UPSET 6 24 38
+act skate SLEEP 10
+act skate REST 10
+act skate SINK 5 9 13
+act skate UNDER 10
+act skate LEAP 10 22 28 34 50 68
+act skate TAIL 10 15 20
+act skate STRANDED 8 30
+act oryx SLEEP 10
+act oryx REST 10
+act oryx CHARGE 10 17 24 40
+act oryx CALL 10 26 40
+act oryx SITS 8 30
+act vorrum SLEEP 10
+act vorrum WAKE 10 29 38 54
+act vorrum REST 10
+act vorrum SPADE 16 21 28 35 46
+act vorrum BEAM 12 22 28 46
+act vorrum DIVE 8 13 18 26
+act vorrum UNDER 10 30
+act vorrum BURST 12 24 30 44
+act vorrum STUCK 6 40 92
+act vorrum CLAP 14 40 48 66
+act vorrum DAZED 8 24
+act vorrum 99 10 26 40
+prop ring 18022 at 4 20
+prop cracks 22 at 5 20
+prop strike 20 at 12 21 24
+prop shards 0 at 4 12 24
+prop kit 0 1 at 30
+view storm 0 1.5 8 180 -14 mood=2
+view clears 0 1.5 8 180 -10 mood=3

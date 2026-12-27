@@ -138,8 +138,8 @@ final class GateD4Floor {
    static void covers(GateStage stage, double from, double to) {
       for (int x = -30; x <= 30; x++) {
          for (int z = -40; z <= 41; z++) {
-            double in = -GateD4Pan.out(stage.arrangement, x, z) + 1.6 * Sculpt.hash(x / 2, 9, z / 2);
-            if (in >= from && in < to && in > 0) {
+            double in = 10 - GateD4Pan.out(stage.arrangement, x, z) + 1.6 * Sculpt.hash(x / 2, 9, z / 2);
+            if (in >= from && in < to && in > 10) {
                set(stage, x, -2, z, FloorBlocks.STILL_SAND.get());
                set(stage, x, -1, z, FloorBlocks.STILL_SAND.get());
             }
