@@ -33,7 +33,7 @@ public final class HollowCrown {
    private static volatile ChunkGenerator overworld;
    private static volatile Holder<Biome>[] biomes;
 
-   public HollowCrown(IEventBus modBus) {
+   public HollowCrown(IEventBus modBus, net.neoforged.fml.ModContainer mod) {
       NeoForge.EVENT_BUS.addListener(HollowCrown::onAboutToStart);
       NeoForge.EVENT_BUS.addListener(Citadel::onExplosion);
       NeoForge.EVENT_BUS.addListener(Lift::onTick);
@@ -63,6 +63,7 @@ public final class HollowCrown {
       });
       AshLayers.init(modBus);
       if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) {
+         com.hollowcrown.client.PointingLine.init(mod);
          com.hollowcrown.client.FogRender.init(modBus);
          com.hollowcrown.client.RiftGlow.init(modBus);
          com.hollowcrown.client.WasteAir.init(modBus);

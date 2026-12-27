@@ -23,7 +23,8 @@ Middle, reach and company ids of all 21 are in `Places.PLAN`. A place that is no
 | Trees | none grow there anyway | kept off the reach; `clearing()` gives more blocks beyond it |
 | Saved with a hunter: companies / the rest | `hc_waste_places` / `hc_ash_known` | `hc_vale_places` / `hc_vale_known` |
 | Saved with the world: fallen Lords | `hollow_crown_lords` | `hollow_crown_vale_lords` |
-| Ticks between two hints of the System | `every` 7,200 | `every` 4,800 (the hints themselves are not built yet) |
+| Ticks between two hints of the System | `every` 7,200 | `every` 4,800 |
+| Counts as seen, blocks beyond the reach | `sight` 60 | `sight` 24 |
 
 The ash's roads, finds and everyday life know only the ash's places. `check-all.sh places` says if a valley place builds on a locked column (`Valley.locked`).
 
@@ -32,7 +33,8 @@ Methods of `WasteSite`:
 - **`build(WasteKit k)`** (required): all blocks. `x`, `z` count from the middle, `y` is the world's; `k.y0` is the ground at the middle, `k.g(x, z)` the ground anywhere. Useful: `foot`, `box`, `worn`, `beam`, `tube`, `heap`, `chest(x, y, z, facing, table)` (tables `cache`, `ruin`, `vault`), `keep` (no ash here: every room and way), `drifts` last. Only real Minecraft blocks and the mod's loose ash.
 - **`ground(dx, dz, land)`**: the height wanted, where `land` is what the land has. Count from `middle()`. It is joined to the land over `blend()` blocks beyond the reach (at least 16); still let it come back to `land` at the edge where you can. No world, no random numbers: many threads ask.
 - `held()`: true (as given) flattens the ash's dunes there first.
-- `rank()`: size for the traveller's eye.
+- `rank()`: size for the traveller's eye. `kind()`: what the System calls it before it is seen, a word of `kind.hollow_crown.*` (`major`, `medium`, `under`, `rift`, `beacon`, `lord`).
+- **Marking places for a hunter:** `Pointing.nearest(player, this.area, 3)` (the nearest not yet seen), `Pointing.all(player, this.area)`, `Pointing.quarter(player, this)` (a beacon's; `lampOf` calls it by itself). Each writes one line for each place in chat, with a click for the map.
 - **`companies()`** and `k.guard(company, x, y, z)`: who guards it and where they stand; `guarded(level)`: whether they are about now (night only, for example). Who there is: the constants in `WasteHostiles`, or `WasteHostiles.who(id, standIn)`.
 - `used(level, player, at, state)`: a right click on a block within the reach. Return true if you answered it.
 - `seen(level)`: once a second while a hunter is within 340 blocks, for signs seen from far.
@@ -111,7 +113,7 @@ Traps:
 
 Everyone who was there has it, not only whoever struck last. By name, kept through death.
 
-- **A place seen:** within 6 blocks of its reach. By itself, old places too.
+- **A place seen:** within 60 blocks of its reach in the ash, 24 in the valley. By itself, old places too.
 - **A watch lamp:** call `Explored.lampOf(player, this)` for everybody who stands by it burning, not only who lit it (see `gather` in the beacon).
 - **A Lord beaten:** by itself, under the Lord's first word (`cortege`).
 
@@ -130,11 +132,13 @@ To ask, in Solo Leveling: `com.sololeveling.Explored`, which is safe without the
 
 ## 6. Choices made here (change them as you like)
 
-- "Seen" is saved when a hunter comes to the place, not when it is seen from far.
+- "Seen" begins 60 blocks from a place's edge in the ash (the plan), 24 in the valley, where the trees are close and the places too.
+- The System's hint gives only the kind; charts give names. A chart is a list in chat, one click for each place: Xaero's map takes one mark at a time. The keeper's chart can be read again by whoever has the lamp.
+- Hints can be turned off by each hunter for themselves: Mods, Hollow Crown, Config (file `hollow_crown-client.toml`).
 - Loot of a Lord that is no ash Lord lies where it fell and stays until its hunter takes it.
 
 - The stand-in Lord and its ground exist only with a test switch.
 - The chest is a creature that looks like the game's chest, so nobody can break or empty it for others. It stays as long as the Lord is away. Those who struck the Lord may open it, and party members who stood on the ground.
 - A hunter past the Lord's level makes it stronger the way the castle's bosses get stronger.
 - Every Lord has a language folder of its own (`ash<name>`), not one shared `ashlords`: otherwise all would write in one file.
-- The beacon's lamp can be lit now; marking the places on the chart comes with the second half of piece 1.
+

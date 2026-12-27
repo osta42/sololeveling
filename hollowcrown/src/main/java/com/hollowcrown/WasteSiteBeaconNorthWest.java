@@ -43,6 +43,11 @@ final class WasteSiteBeaconNorthWest extends WasteSite {
    }
 
    @Override
+   String kind() {
+      return "beacon";
+   }
+
+   @Override
    List<Guards> companies() {
       return List.of(new Guards(false, WasteHostiles.DECREPIT, WasteHostiles.DECREPIT));
    }
@@ -288,6 +293,15 @@ final class WasteSiteBeaconNorthWest extends WasteSite {
             player.displayClientMessage(Component.translatable("waste_beacon_north_west.lamp"), true);
          }
          this.gather(level);
+         return true;
+      }
+      if (state.is(Blocks.CARTOGRAPHY_TABLE) && at.getY() == g + ROOM + 1) {
+         // the keeper's chart: who has the lamp can read it again
+         if (Explored.lamp(player, this.name)) {
+            Pointing.quarter(player, this);
+         } else {
+            player.displayClientMessage(Component.translatable("waste_beacon_north_west.chart"), true);
+         }
          return true;
       }
       boolean basket = Math.abs(at.getX() - this.x) <= 2 && Math.abs(at.getZ() - this.z) <= 2 && at.getY() >= g + ROOF + 2 && at.getY() <= g + ROOF + 6;
