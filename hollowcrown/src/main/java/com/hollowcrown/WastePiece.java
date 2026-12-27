@@ -94,6 +94,14 @@ final class WastePiece {
          Marks.put(chunk, b.x, b.y, b.z, b.state);
          if (b.tag != null) {
             chunk.setBlockEntityNbt(b.tag.copy());
+         } else if (b.state.getBlock() instanceof net.minecraft.world.level.block.EntityBlock) {
+            // the game makes the block's own entity when the chunk is ready: beds, pots and skulls cannot be seen without it
+            CompoundTag own = new CompoundTag();
+            own.putString("id", "DUMMY");
+            own.putInt("x", b.x);
+            own.putInt("y", b.y);
+            own.putInt("z", b.z);
+            chunk.setBlockEntityNbt(own);
          }
       }
    }

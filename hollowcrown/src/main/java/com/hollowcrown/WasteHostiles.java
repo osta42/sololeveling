@@ -681,7 +681,8 @@ final class WasteHostiles {
    }
 
    private static final net.minecraft.resources.ResourceKey<net.minecraft.world.level.biome.Biome> GREYWASTE = net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.BIOME,
-         ResourceLocation.fromNamespaceAndPath(HollowCrown.MODID, Land.BIOMES[Land.B_GREYWASTE]));
+         ResourceLocation.fromNamespaceAndPath(HollowCrown.MODID, Land.BIOMES[Land.B_GREYWASTE])),
+         SPRING = net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.BIOME, ResourceLocation.fromNamespaceAndPath(HollowCrown.MODID, Land.BIOMES[Land.B_SPRING]));
    /** The land's height at the middle of each chunk asked for: this is asked many times a tick. */
    private static final it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap GROUND = new it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap();
 
@@ -700,7 +701,14 @@ final class WasteHostiles {
    static void onPotentialSpawns(LevelEvent.PotentialSpawns event) {
       BlockPos p = event.getPos();
       long far = (long) p.getX() * p.getX() + (long) p.getZ() * p.getZ();
-      if (event.getMobCategory() != MobCategory.MONSTER || far > 3000L * 3000 || far < 1450L * 1450 || !(event.getLevel() instanceof ServerLevel level) || !ours(level) || !level.getBiome(p).is(GREYWASTE)) {
+      if (event.getMobCategory() != MobCategory.MONSTER || far > 3000L * 3000 || far < 1450L * 1450 || !(event.getLevel() instanceof ServerLevel level) || !ours(level)) {
+         return;
+      }
+      if (level.getBiome(p).is(SPRING)) {
+         List.copyOf(event.getSpawnerDataList()).forEach(event::removeSpawnerData); // the terraces mean nobody harm, above or below
+         return;
+      }
+      if (!level.getBiome(p).is(GREYWASTE)) {
          return;
       }
       if (p.getY() > ground(p) - 16) {
