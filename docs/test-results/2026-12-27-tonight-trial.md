@@ -1,20 +1,42 @@
 # The 10:30 joining, rehearsed
 
-**Commit to use: `claude/tonight-trial` 23c74352** (final state, last intake done). It holds all of `claude/tonight` f24f861d, so `claude/tonight` can simply move forward to it. Solo Leveling 2.81.0, Hollow Crown 0.20.0. **Needs a new world.** Nothing installed, nothing merged into `mc-1.21.1`. No spoilers in here.
-
-**Still running at 09:12:** a Lord's ground, client self-test, quest book pictures, one start of the whole pack. Until those are through, c4b04ccc is the last state that passed everything.
+**Commit to use: `claude/tonight-trial` 306f384c. Passed.** It holds all of `claude/tonight` f24f861d, so `claude/tonight` can simply move forward to it. **Needs a new world.** Nothing installed, nothing merged into `mc-1.21.1`. No spoilers in here. Whoever took 23c74352 earlier: take 306f384c instead, it mends one page of the quest book.
 
 ## What is in
-`gates-next` 9e2e0abf with `scroll-buff`, `party-ping`, `wasteland` (Waiting Town, Windmill Row, Unfinished King, Open Graves, Rays' Shoal, Steam Terraces, Caravanserai, four beacons with their great baskets), the Lords Crake and Vael, `valley-journey-build` (everyday life, 32 road fights), Stone Yard, Westgate, Old Kings' Barrow, and the story: 96 of 124 things to read, 27 chapters, 270 pages.
+`gates-next` 9e2e0abf with `scroll-buff`, `party-ping`, `wasteland` (Waiting Town, Windmill Row, Unfinished King, Open Graves, Rays' Shoal, Steam Terraces, Caravanserai, the beacons with their great baskets), two Lords, `valley-journey-build` (everyday life, road fights), Stone Yard, Westgate, Old Kings' Barrow, and the story: 96 of 124 things to read, 27 chapters, 270 pages.
 
-## Tests of 23c74352
-| Test | Result |
-|---|---|
-| Server self-test, `-Pgates=none`, new world | 1181 passed, 0 failed |
-| **Two games win Lord Crake, with the quest book** | **25 passed, 0 failed:** both have his milestone, his page, the page of Act III once a lamp is lit, a chest and a keepsake of their own |
-| Places, all pieces; bath and bed, baskets, barrow, captain, roads | 106 passed, 0 failed |
-| The barrow (`runAshServer -Pbarrow`) | all passed |
-| Generators | 0 faults |
+**Not in, finished, next round:** the Cistern Deep (`claude/wasteland-cistern` 801fd4df). The tip of `claude/wasteland` contains it since 09:30, so do not merge that tip into today's state.
+
+## Tests
+306f384c differs from 23c74352 only in one line of the quest book (`story7.snbt`), the generator that writes it and a note. The rows say which of the two each test ran on.
+
+| Test | On | Result |
+|---|---|---|
+| **Two games win a Lord, with the quest book** | both | **25 passed, 0 failed, each time** |
+| Quest book pictures, hidden pages at five stages | 306f384c | all passed |
+| Server self-test, `-Pgates=none`, new world | 23c74352 | 1181 passed, 0 failed |
+| Client self-test | 23c74352 | 457 passed, 0 failed |
+| Places, bath and bed, baskets, barrow, captain, roads; new world | 23c74352 | 106 passed, 0 failed |
+| The barrow (`runAshServer -Pbarrow`), a Lord's ground (`runAshServer`) | 23c74352 | all passed |
+| Whole pack, one start, new world, shader | 23c74352 | 11 of 11 pieces in place; 1676 errors, as many as before; one new line, another mod's beehive recipe |
+| Great baskets over a real restart | 23c74352 | the world still knows which one has had its fire |
+| Generators | 306f384c | 0 faults |
+
+## What failed
+- **Mended in 306f384c:** the last page of the story waited for the new page of the great baskets, and stayed hidden without saying why. It asks for the last floor only now, as the design says. Found by the quest book run on 23c74352, which failed twice there.
+- **Not a fault of the game:** the place check on the kept world showed 8 failures of 107. That check is written for a new world: its first run walls in one piece and raises the ground under another on purpose, and the second run finds them so. Only its line about the baskets was wanted.
+
+## Open
+- The killer's bonus for an elite goes to one hunter only, an old rule; the question lies with the owner.
+- The secrets chapter stays closed.
+- 28 things to read have no place yet.
+
+## Nobody looked at
+- Anybody really playing it. In the two-player Lord test the test deals the blows and nobody can be hurt; how hard the Lords, the captain and the barrow's guards are is not known.
+- The second Lord with two connected games; the barrow, the Westgate and the baskets with two connected games (tested with stand-ins only).
+- A basket burning in the whole pack with a shader; the pack's own creatures in the barrow; Lootr there; frame rate at the new places.
+- The gates' own self-tests on this state (`-Pgates=none`).
+- An old world: not tried, and not meant to work.
 
 ---
 
