@@ -32,7 +32,7 @@ A gate belongs to one rank. A higher rank is a larger, longer, stranger place, n
 - **Never past the Citadel** (owner, 2026-12-26: "make sure the gates hold loot corresponding to the rank, and don't outclass the citadel in loot power or difficulty"). Shares are Claude's. For one hunter nothing in a gate has more than this share of the Gate Warden's 42,000 health and 270 attack: E 20%, D 30%, C 40%, B 55%, A 70%, S 90% (`GateLords.MOST`, `limit`, done by the base for every creature). A chest holds at most 2 runes and a scroll in 45 of 100 (a red S gate), a boss of the Citadel 2 and 50; no graded metal and no finished gear (`GateSpoils`). Self-tests watch both.
 - **Red gates** (5%): the Lord gains a phase (three at most) and spoils go one tier up. In a red gate of rank B or more a **guest** from the pack stands in the side way (list below).
 - Rank, place, clear, twist and Lord are shown before entering. No gate lies about its rank.
-- XP, the chest, the ban and the tally stay as they are.
+- XP, the ban and the tally stay as they are. The chest gets fuller: [LOOT.md](LOOT.md) (owner, 2026-12-27).
 
 ## Why it does not go stale
 1. 48 places. No two of a rank share a shape, a light, a season or a kind of Lord.
