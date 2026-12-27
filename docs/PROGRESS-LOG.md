@@ -2,6 +2,9 @@
 
 Newest entry first. One entry per clean-up or milestone: what was true on GitHub at that moment. The running state is in HANDOFF.md; this file is the history.
 
+## 2026-12-27, 00:48: 2.79.1 installed, the mended holds
+All 32 holds won by one hunter in the light game; easy in the whole pack, being measured. Backup `before-sl-2.79.1-20261227-0048`.
+
 ## 2026-12-26, 22:44: 2.79.0 installed, all 48 gates
 The 23 newer gates join the first 25, after two passed runs of the whole pack (N5 in `docs/gates/TESTS-NEXT.md`). Backup `before-sl-2.79.0-20261226-2244`.
 
