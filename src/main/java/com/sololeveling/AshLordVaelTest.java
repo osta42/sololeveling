@@ -211,7 +211,7 @@ final class AshLordVaelTest {
          check("then it has its cloth back (" + lord.share() + ")", !lord.flag(AshLordVael.Lord.BARE));
          cloth(level, lord, one, two, 9.0);
          int alone = lord.held();
-         lord.struckCloth(level, two);
+         lord.struckCloth(level, lord.holds(one) ? two : one); // it takes the nearer of the two
          check("it takes one alone, and another's blow frees him at once (" + alone + ", " + lord.held() + ")", alone == 1 && lord.held() == 0);
          step(lord, 40);
          cloth(level, lord, one, two, 9.0);
