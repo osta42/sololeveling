@@ -389,7 +389,7 @@ public final class GateE8Groom extends GateLord {
             int wait = k++ * EACH + 1;
             if (this.stage != null) {
                this.stage.after(wait, () -> {
-                  if (one.isAlive() && this.act() == LAST) {
+                  if (this.isAlive() && one.isAlive() && this.act() == LAST) {
                      one.act(CLOSED);
                   }
                });

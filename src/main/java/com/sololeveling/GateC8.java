@@ -891,7 +891,9 @@ public final class GateC8 extends GatePlan {
       stage.after(46, () -> j.door(GateC8Place.SALOON0, false));
       stage.after(116, () -> {
          j.lamps(GateC8Place.SALOON0, GateC8Place.SALOON1, false);
-         j.door(GateC8Place.SALOON0, true);
+         if (!stage.won) {
+            j.door(GateC8Place.SALOON0, true);
+         }
       });
    }
 
