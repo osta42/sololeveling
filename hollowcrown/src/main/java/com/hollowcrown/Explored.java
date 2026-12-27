@@ -14,12 +14,12 @@ import net.neoforged.neoforge.event.tick.LevelTickEvent;
 
 /**
  * What each hunter has done at the named places, saved with the hunter and kept through death: places seen, watch lamps lit
- * or visited, Lords beaten. Everybody who was there has it, not only whoever struck last. Names never change; each region
+ * or visited, Lords beaten, the innermost room of a place reached. Everybody who was there has it, not only whoever struck last. Names never change; each region
  * has a store of its own. The other mod asks through these public methods by reflection (com.sololeveling.Explored).
  */
 @EventBusSubscriber(modid = HollowCrown.MODID)
 public final class Explored {
-   private static final String SEEN = "seen", LAMP = "lamp", BEATEN = "beaten";
+   private static final String SEEN = "seen", LAMP = "lamp", BEATEN = "beaten", REACHED = "reached";
    private static final List<BiConsumer<ServerPlayer, String>> LISTENERS = new CopyOnWriteArrayList<>();
 
    /** What the System pays a hunter for a captain of the valley, `true` the first time; set by Solo Leveling, null without it. */
@@ -28,7 +28,7 @@ public final class Explored {
    private Explored() {
    }
 
-   /** Told when something new is saved for a hunter: {@code seen/<place>}, {@code lamp/<place>} or {@code beaten/<Lord>}. */
+   /** Told when something new is saved for a hunter: {@code seen/<place>}, {@code lamp/<place>}, {@code beaten/<Lord>} or {@code reached/<place>}. */
    public static void listen(BiConsumer<ServerPlayer, String> listener) {
       LISTENERS.add(listener);
    }
@@ -80,6 +80,11 @@ public final class Explored {
    /** By the Lord's own name ({@link LordGround.Lord#called}), such as "cortege". */
    public static boolean beaten(ServerPlayer player, String lord) {
       return has(player, BEATEN, lord);
+   }
+
+   /** Whether this hunter has stood in the innermost room of a place that has one: the third chamber of "kings-barrow". */
+   public static boolean reached(ServerPlayer player, String place) {
+      return has(player, REACHED, place);
    }
 
    public static List<String> allSeen(ServerPlayer player) {
@@ -138,6 +143,10 @@ public final class Explored {
 
    static void beatenBy(ServerPlayer player, WasteSite site, String lord) {
       add(player, site.area, BEATEN, lord);
+   }
+
+   static void reachedBy(ServerPlayer player, WasteSite site) {
+      add(player, site.area, REACHED, site.name);
    }
 
    private static boolean within(ServerPlayer p, Waste.Site s, double more) {

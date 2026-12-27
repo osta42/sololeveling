@@ -59,6 +59,11 @@ public final class Explored {
       return (Boolean)ask("beaten", false, OF_HUNTER, player, lord);
    }
 
+   /** Has this hunter stood in the place's innermost room (the third chamber of {@code kings-barrow})? Not the same as {@link #seen}. */
+   public static boolean reached(ServerPlayer player, String place) {
+      return (Boolean)ask("reached", false, OF_HUNTER, player, place);
+   }
+
    /** Does this hunter stand within the place's reach now? */
    public static boolean at(ServerPlayer player, String place) {
       return (Boolean)ask("at", false, OF_HUNTER, player, place);
@@ -96,7 +101,7 @@ public final class Explored {
       return (Boolean)ask("loaded", false, new Class<?>[] {ServerLevel.class, String.class}, level, place);
    }
 
-   /** Told when something new is saved for a hunter: {@code seen/<place>}, {@code lamp/<place>}, {@code beaten/<Lord>}. Call it once, when the mod starts. */
+   /** Told when something new is saved for a hunter: {@code seen/<place>}, {@code lamp/<place>}, {@code beaten/<Lord>}, {@code reached/<place>}. Call it once, when the mod starts. */
    public static void listen(BiConsumer<ServerPlayer, String> listener) {
       ask("listen", null, new Class<?>[] {BiConsumer.class}, listener);
    }

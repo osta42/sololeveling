@@ -1,0 +1,9 @@
+b-road-n 10 +3 -527 -62 0 n
+b-road-ne 24 +3 -535 -40 2 n
+b-road-turn 35 +3 -543 -25 2 n
+b-road-w -8 +3 -511 -78 0 n
+b-front 52 +2.6 -531 0 -2 n
+b-door 52 +2.6 -524 0 0 n
+b-over 90 +34 -545 40 32 n
+b-side 84 +5 -497 92 4 n
+b-tail 66 +6 -468 160 4 n
