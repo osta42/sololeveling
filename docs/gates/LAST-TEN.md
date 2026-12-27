@@ -1,5 +1,7 @@
 # The last ten gates: built on the testing PC
 
+**New, 2026-12-26 20:00 (owner): first bring the gates in work to their next push, then test the 13 merged gates (`docs/gates/TESTS-NEXT.md` on `claude/gates-next`), then go on here.**
+
 Owner, 2026-12-26 about 18:35, their last word on it: "switch the coding over". The testing PC tests **and** builds these ten; for them it may write mod code, an exception to `docs/TEST-PC.md`. Nobody builds them on eddiespc.
 
 1. **First the tests:** G1 to G4 of `TESTS-OTHER-PC.md` (branch `claude/gates-40`), pushed. The install of the first 25 waits for them.
