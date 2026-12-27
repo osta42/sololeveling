@@ -34,6 +34,7 @@ public final class GateS3Fathom extends GateLord {
    private final Map<UUID, Float> blows = new HashMap<>();
    private final List<FloorProp> nets = new ArrayList<>();
    private int last, bare, far, wallSide = 1, wallFor, kneel, warn, fish = 600, outside, gazed, shutParts;
+   private int lost;
    private float cameWith;
    private double wx, wz, wy, dx, dz, waveZ;
    private boolean foiled, down, first = true;
@@ -463,7 +464,7 @@ public final class GateS3Fathom extends GateLord {
       }
    }
 
-   /** He waits in the sea until they are where he wants them. */
+   /** He waits in the sea until they are where he wants them: on a terrace, or for ten seconds on none. */
    private void lurking() {
       this.ghost();
       this.flag(WALLED, true);
@@ -476,15 +477,18 @@ public final class GateS3Fathom extends GateLord {
       ServerPlayer hunter = null;
       for (ServerPlayer one : this.stage.hunters()) {
          double at = this.stage.z(one.getZ());
-         if (at < 86 && GateS3Sea.terrace(at) >= 0) {
+         if (at < 86 && (GateS3Sea.terrace(at) >= 0 || this.lost >= 10 && hunter == null)) {
             hunter = one;
          }
       }
       if (hunter == null || this.gate().awake() > 4) {
+         this.lost = hunter == null ? this.lost + 1 : 0;
          this.wallFor = 20;
          return;
       }
-      int zone = GateS3Run.zone(this.stage.z(hunter.getZ()));
+      this.lost = 0;
+      // the Weir is shut as long as he hunts: whoever waits before it is met on the last terrace
+      int zone = Math.min(3, GateS3Run.zone(this.stage.z(hunter.getZ())));
       this.wz = Math.clamp(this.stage.z(hunter.getZ()) + (this.getRandom().nextBoolean() ? 5 : -5), GateS3Run.north(zone) + 3, GateS3Run.south(zone) - 3);
       this.run().lamp(this.wz, 40, false, false);
       this.act(EMERGE);
