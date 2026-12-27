@@ -17,8 +17,7 @@ prop ropes 0 1 at 5 45 100
 prop foundling 0 1 at 5 60
 prop stone 0 at 10 24 40
 prop flung 100 120 at 2 8
-prop shaft 0 at 10 34 42
-prop shaft 2 at 40
+prop shaft 0 2 at 10 34 40
 prop full 0 at 10 40 61
 prop little 20 8 at 5
 prop jar 0 at 5
@@ -27,3 +26,4 @@ view full 0 -11.5 6 180 -6 mood=1
 view home 0 0.5 30 180 -14 mood=6
 view goes 0 0.5 30 180 -14 mood=5
 view moonup 0 -5.5 20 180 -30
+view world 7 4 36 173 -1

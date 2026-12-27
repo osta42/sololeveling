@@ -1,6 +1,6 @@
 # b5: The Foundling Moon
 
-Rank B. Lord: the Moon Priest (`threateningly_mobs:moon_priest`), in our place, with our entrance and what the place does. Where its mod is missing: **the Night Nurse**, ours. Colour: moon silver `0xC8DCFF`. Picture: `docs/shots/gates/worlds/b5-foundling-moon.png`. Map: `b5-foundling-moon.png`.
+Rank B. Lord: the Moon Priest (`threateningly_mobs:moon_priest`), in our place, with our entrance and what the place does. Where its mod is missing: **the Night Nurse**, ours. Colour: moon silver `0xC8DCFF`. Picture: `docs/shots/gates/worlds/b5-foundling-moon.png`.
 
 ## The place
 Once a piece broke off the moon and fell, softly, into the hills. The people who lived there found it, and it was small and cold and shone, and they kept it. They built it a crib in its crater and tied it down with eight ropes, because every night it tried to rise. That was long ago. The people are gone. What nursed it is not, and still will not let it go.
@@ -18,7 +18,7 @@ Hunters weigh a quarter. A jump goes **3.7 blocks up and lasts more than a secon
 **Colours.** Warnings are coral `0xFF6A3C`: nothing else here is warm but a few windows. Silver is always good for the hunters.
 
 ## Layout
-128 across. x east, z south. The crater's middle is (0, -14). Hunters arrive in the south at (0, 48), height 0, and look down over the whole crater to the moon.
+128 across. x east, z south. The crater's middle is (0, -14). Hunters arrive in the south at (0, 45), height 0, and look down over the whole crater to the moon.
 
 | Step | Height | From the middle |
 |---|---|---|
@@ -101,3 +101,16 @@ Darkness: the moon, silver and coral stay bright. Time limit: with three minutes
 3. The Priest's body and moves stay as they are. We make his ground, his hour and his weakness.
 4. The moon is real blocks until it flies: one can stand on it. It burns at Full Moon, so it is no hiding place.
 5. Warm colours were kept away so that coral cannot be missed.
+
+## As built (testing PC, 2026-12-26)
+The picture `docs/shots/gates/worlds/b5-foundling-moon.png` is the built place from the preview tool, not a concept drawn before it.
+
+- **Files:** `GateB5` (what happens when), `GateB5Place` (ground), `GateB5Hour` (what the place does: moonfall, shafts, Full Moon, tide), `GateB5Weight` (lightness, given and taken back), `GateB5Nursery` (woolgather, leadfoot, hushabye), `GateB5Nurse` (the Night Nurse, elite and stand-in Lord), `GateB5Shapes`, `GateB5Bodies`, `GateB5Look`, `client/GateB5Art`.
+- **Checked without a game:** it compiles; walk check for both arrangements and all three clears without a fault: heart, chest, anchor and every group, waves too, can be reached on foot; about 57,600 of 160,000 blocks, 3,333 of 24,000 boxes. Every view, creature and prop was drawn and looked at.
+- **Changed on the way:** hunters arrive two blocks further in than first planned (the lift had no room). In arrangement 0 the loose cottage stands in the east at (53, 2), out of the way round the rim.
+
+**What only a game can show:**
+- Whether a quarter of the weight feels good for a whole gate, and whether it is always given back: on leaving, on dying, on logging out.
+- Whether Full Moon can be read and jumped in time, alone and in a party; whether a struck stone flies where one looks and dazes the Priest.
+- **Wide bodies and the ramps.** The stand-in Lord (2.2 wide) cannot walk the ramps between the levels, and the Priest (2 wide) probably cannot either. In a hunt she has her leap and the move to the crib at half health; whether the Priest gets down to the crib and does not hang on a ledge has to be seen.
+- Whether the Priest's own moves go together with the place's; how the change from the moon of blocks to the flying moon looks; the frame rate; sounds.

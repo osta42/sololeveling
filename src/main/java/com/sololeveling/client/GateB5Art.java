@@ -18,7 +18,7 @@ import org.joml.Vector3f;
 final class GateB5Art extends FloorArt {
    private static final String[] SIDES = {"L", "R"};
    /** Where the moon in the sky stands, how large it is, and where the bite in it is, in degrees. */
-   private static final double HIGH = 30, SIZE = 7.2, BITE_X = 3.4, BITE_Y = -4.6, BITE = 3.0;
+   private static final double HIGH = 30, SIZE = 7.2, BITE_X = 4.4, BITE_Y = -4.4, BITE = 3.0;
 
    // ---------------------------------------------------------------- creatures
 
@@ -551,10 +551,10 @@ final class GateB5Art extends FloorArt {
       sky.disc(178.9, HIGH - 4.2, 0.7, sea, 0.3, sea);
       if (!home) {
          // the bite: night, and a pale edge where it broke
-         int dark = GateSky.mix(red ? 0xFF46284A : 0xFF3C5484, 0xFF7090C4, bright * 0.5);
+         int dark = GateSky.mix(red ? 0xFF5E3C5C : 0xFF556E9E, 0xFF8AA4D4, bright * 0.5);
          sky.disc(180 + BITE_X / Math.cos(Math.toRadians(HIGH)), HIGH + BITE_Y, BITE, dark, 0.25, dark);
-         sky.disc(180 + (BITE_X - 2.3) / Math.cos(Math.toRadians(HIGH)), HIGH + BITE_Y + 1.4, 1.1, dark, 0.2, dark);
-         sky.disc(180 + (BITE_X + 0.6) / Math.cos(Math.toRadians(HIGH)), HIGH + BITE_Y + 2.6, 1.0, dark, 0.2, dark);
+         sky.disc(180 + (BITE_X - 2.3) / Math.cos(Math.toRadians(HIGH)), HIGH + BITE_Y - 0.4, 1.3, dark, 0.2, dark);
+         sky.disc(180 + (BITE_X + 0.2) / Math.cos(Math.toRadians(HIGH)), HIGH + BITE_Y + 2.3, 1.2, dark, 0.2, dark);
       }
    }
 
