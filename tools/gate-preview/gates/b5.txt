@@ -1,0 +1,29 @@
+act woolgather BOUND 8 14 22 32 44
+act woolgather BUTT 8 12 18 30
+act woolgather OPEN 12
+act leadfoot STOMP 8 16 23 40
+act leadfoot LINE 8 16 24 34
+act leadfoot OPEN 12
+act hushabye STARS 8 20 34 50
+act hushabye DROP 10 26 34 60
+act hushabye OPEN 12
+act nurse SNUFF 10 18 26 48
+act nurse ROCK 10 17 26 34
+act nurse QUILT 10 20 28 36 50
+act nurse DRIFT 12 26 40 56
+act nurse COUNT 12 28
+act nurse OPEN 30
+prop ropes 0 1 at 5 45 100
+prop foundling 0 1 at 5 60
+prop stone 0 at 10 24 40
+prop flung 100 120 at 2 8
+prop shaft 0 at 10 34 42
+prop shaft 2 at 40
+prop full 0 at 10 40 61
+prop little 20 8 at 5
+prop jar 0 at 5
+prop adrift 0 1 at 5 140
+view full 0 -11.5 6 180 -6 mood=1
+view home 0 0.5 30 180 -14 mood=6
+view goes 0 0.5 30 180 -14 mood=5
+view moonup 0 -5.5 20 180 -30

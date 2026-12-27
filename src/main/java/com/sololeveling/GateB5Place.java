@@ -95,6 +95,11 @@ final class GateB5Place {
       return BOTH[arrangement & 1];
    }
 
+   /** In a hold: where they come from, on the same step as what they come for. */
+   double[][] wavesFrom() {
+      return this.arrangement == 1 ? new double[][] {{29, -20}, {8, 18}} : new double[][] {{-49, -2}, {-14, 40}};
+   }
+
    // ---------------------------------------------------------------- where things are
 
    static double noise(double x, double z, double size, int seed) {
