@@ -22,6 +22,9 @@ public final class Explored {
    private static final String SEEN = "seen", LAMP = "lamp", BEATEN = "beaten";
    private static final List<BiConsumer<ServerPlayer, String>> LISTENERS = new CopyOnWriteArrayList<>();
 
+   /** What the System pays a hunter for a captain of the valley, `true` the first time; set by Solo Leveling, null without it. */
+   public static java.util.function.BiFunction<ServerPlayer, Boolean, List<net.minecraft.world.item.ItemStack>> captain;
+
    private Explored() {
    }
 
@@ -57,6 +60,11 @@ public final class Explored {
       }
       Waste.Site s = Places.site(place);
       return s != null && WasteHostiles.ours(player.serverLevel()) && within(player, s, 0);
+   }
+
+   /** Whether this hunter is in the water of the Steam Terraces. */
+   public static boolean bathes(ServerPlayer player) {
+      return WasteSiteSteamTerraces.bathes(player);
    }
 
    /** Every built place of a region ("ash", "valley"). */

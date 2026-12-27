@@ -17,6 +17,8 @@ public final class ValleyRoads {
    public static final int MESSAGE = 140;
    /** Reward Boxes for each hunter who was in at least half of the road's fights. */
    static final int BOXES = 1;
+   /** The roads this hunter has made quiet, ever: one bit each. For the quest book. */
+   static final String QUIET = "vale.roads";
    /** Hollow Crown's names of the four roads, for road.hollow_crown.<name>. */
    private static final String[] ROADS = {"kings", "bearers", "physic", "mourners"};
 
@@ -28,6 +30,9 @@ public final class ValleyRoads {
    }
 
    static void cleared(ServerPlayer player, int road) {
+      PlayerData data = Sys.data(player);
+      data.num(QUIET, data.num(QUIET) | 1 << Math.clamp(road, 0, ROADS.length - 1));
+      Milestones.check(player);
       player.getInventory().placeItemBackInInventory(new ItemStack(ModItems.REWARD_BOX.get(), BOXES));
       PacketDistributor.sendToPlayer(player, new Net.SystemMessage(MESSAGE, road, 0));
    }

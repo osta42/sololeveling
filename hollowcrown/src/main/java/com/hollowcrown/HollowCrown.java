@@ -91,7 +91,7 @@ public final class HollowCrown {
       @SuppressWarnings("unchecked")
       Holder<Biome>[] own = new Holder[Land.BIOMES.length];
       for (int i = 0; i < own.length; i++) {
-         own[i] = own(biomes, Land.BIOMES[i], i == Land.B_GREYWASTE ? Biomes.PLAINS : i == Land.B_RANGE || i == Land.B_FOOT ? Biomes.DARK_FOREST : Biomes.FOREST);
+         own[i] = own(biomes, Land.BIOMES[i], i == Land.B_GREYWASTE || i == Land.B_SPRING ? Biomes.PLAINS : i == Land.B_RANGE || i == Land.B_FOOT ? Biomes.DARK_FOREST : Biomes.FOREST);
       }
       HollowCrown.biomes = own;
       LevelStem stem = registries.registryOrThrow(Registries.LEVEL_STEM).get(LevelStem.OVERWORLD);

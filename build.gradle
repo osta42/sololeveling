@@ -38,8 +38,10 @@ neoForge {
             systemProperty 'hollowcrown.proof', 'true'
             systemProperty 'hollowcrown.proof.sites', 'none'
             systemProperty 'hollowcrown.seed', '1'
-            systemProperty 'hollowcrown.wastecheck', 'true'
-            systemProperty 'hollowcrown.sampleplace', 'true'
+            systemProperty 'hollowcrown.wastecheck', (!project.hasProperty('westgate')).toString()
+            systemProperty 'hollowcrown.westgatecheck', project.hasProperty('westgate').toString() // -Pwestgate: the Westgate's captain instead (WestgateCheck); then again with -Pkeep: the same world after a restart
+            systemProperty 'hollowcrown.westgatecheck.again', project.hasProperty('keep').toString()
+            systemProperty 'hollowcrown.sampleplace', (!project.hasProperty('westgate')).toString()
             systemProperty 'sololeveling.samplefloor', 'true'
             jvmArgument '-Xmx4G'
         }
@@ -142,8 +144,15 @@ neoForge {
                 systemProperty 'sololeveling.partytrial', who.toLowerCase()
                 systemProperty 'sololeveling.partytrial.bus', project.file('run/party-bus').absolutePath
                 systemProperty 'sololeveling.partytrial.only', (project.findProperty('only') ?: '').toString()
-                loadedMods = [mods.solo_leveling]
-                jvmArgument who == 'Host' ? '-Xmx3G' : '-Xmx2G'
+                // -PwithCrown: Hollow Crown beside it and a normal world, for the part "lord" alone
+                if (project.hasProperty('withCrown')) {
+                    systemProperty 'sololeveling.partytrial.crown', 'true'
+                    systemProperty 'hollowcrown.seed', '1'
+                    jvmArgument who == 'Host' ? '-Xmx5G' : '-Xmx3G'
+                } else {
+                    loadedMods = [mods.solo_leveling]
+                    jvmArgument who == 'Host' ? '-Xmx3G' : '-Xmx2G'
+                }
             }
         }
         // opens a flat test world, screenshots the status window and quits; run with --offline
@@ -329,7 +338,7 @@ dependencies {
 tasks.named('jar') { exclude 'datapacks/selftest_trees/**' }
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8'; options.compilerArgs += ['-Xmaxerrs', '2000'] }
 tasks.matching { it.name == 'runSpireClient' || it.name == 'runAshServer' || it.name == 'runAshDuelServer' || it.name == 'runAshShotsClient' || it.name == 'runPackShotsClient' }.configureEach { dependsOn ':hollowcrown:classes' }
-tasks.matching { it.name == 'runAshServer' }.configureEach { doFirst { project.delete('run/ash/world') } }
+tasks.matching { it.name == 'runAshServer' }.configureEach { doFirst { if (!project.hasProperty('keep')) project.delete('run/ash/world') } }
 tasks.matching { it.name == 'runAshDuelServer' }.configureEach { doFirst { project.delete('run/ashduel/world') } } // a Lord that fell stays away in an old one
 // each check of what lies in the world begins in a new one; -Poldworld: in what was copied to run/house/world
 tasks.matching { it.name == 'runHouseServer' }.configureEach { doFirst { if (!project.hasProperty('oldworld')) delete file('run/house/world') } }

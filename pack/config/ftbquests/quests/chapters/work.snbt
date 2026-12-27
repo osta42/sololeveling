@@ -5,7 +5,7 @@
 	group: "2E46FFD50059AC12"
 	icon: { count: 1, id: "minecraft:iron_pickaxe" }
 	id: "3D08575568548189"
-	order_index: 22
+	order_index: 24
 	quest_links: [ ]
 	quests: [
 		{

@@ -1,0 +1,8 @@
+{
+  "place.hollow_crown.westgate": "The Westgate",
+  "lord.hollow_crown.westgate": "The Gate Sergeant",
+  "waste_westgate.down": "The portcullis is down. The two winches on the towers raise it.",
+  "waste_westgate.one": "One winch holds. Turn the other before it slips.",
+  "waste_westgate.both": "The portcullis is up.",
+  "waste_westgate.high": "His shield is up against blows from the towers."
+}

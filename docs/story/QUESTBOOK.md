@@ -1,6 +1,6 @@
 # The quest book, second edition
 
-Made by `tools/GenQuests.java`. What is true behind it: `LORE.md`. What is found: `PIECES.md`. **State, 27 December 2026: 25 chapters with 253 pages built, 32 of them in the Story, with half of the act of the ash (`va_first`, `va_beacon`, `lo_start`) and one page of `lords`; `valley`, `vigil`, `secrets`, and two of `reading` wait for what they ask for (`BUILT.md`). Spoilers: not for the owner, who wants to play it fresh.**
+Made by `tools/GenQuests.java`. What is true behind it: `LORE.md`. What is found: `PIECES.md`. **State, 27 December 2026: 27 chapters with 268 pages built, 34 of them in the Story, with half of the act of the ash (`va_first`, `va_beacon`, `lo_start`) and nine pages of `vigil` and three of `valley`, two of `lords`; `secrets`, and two of `reading` wait for what they ask for (`BUILT.md`). Spoilers: not for the owner, who wants to play it fresh.**
 
 ## 1. What stays
 - **Nothing is mandatory.** Nothing in the pack asks for a page.
@@ -181,7 +181,7 @@ All six moved from `kingswake`; a boss beaten in another order lights its page a
 |---|---|---|---|
 | `va_first` | *They'll nod to you. Nod back.* / The System names the nearest place you have not seen, with its direction and distance. The Mourners' Ring, an old paved road, leads past most of them. | `minecraft:gray_dye` | 15 |
 | `va_beacon` | *I'd forgotten we had those.* / Four towers stand between the roads. Light the small lamp at the top of one, and the keeper's chart marks everything in its quarter of the ring. If a friend lit it before you, climb up all the same: you get the marks too. | `minecraft:campfire` | 25 |
-| `lo_start` | *Everything was ordered in good time. It was only that nobody needed it.* / Six Lords, each on ground of their own, each with a sign that shows from far off, best at night. They are stronger than the land around them. Each comes back after six days. | `minecraft:candle` | 30 |
+| `lo_start` | *Everything was ordered in good time. It was only that nobody needed it.* / The Lords of the ash keep to ground of their own, each with a sign that shows from far off, best at night. They are stronger than the land around them. Each comes back after six days. | `minecraft:candle` | 30 |
 | `ev_first` | *There was a baker on that corner.* / Sixteen places stand along the four roads and away from them. The System names the nearest you have not seen. | `minecraft:cobblestone_stairs` | 15 |
 | `lo_seventh` | *A pall, a stone, a crossing, a fire, tears, a grave. That's six. Count them again.* / Nobody holds the seventh. Everybody you might ask will tell you that they do not say it. When you know what it is, there is a stone that wants it. **If you found it out before your friends did: hush.** | `minecraft:name_tag` | 100 |
 
@@ -300,7 +300,7 @@ White texts name what is there and how it is found. **No page needs anything but
 Pages of places that are not built yet are **left out of the file** until their `WasteSite` class is there; the generator holds them in a list with the piece that brings them.
 
 ## The Lords of the Ash (`lords`, 8 pages)
-*Six of them are out in the ash.* Icon `minecraft:black_banner`. Layout: half a circle of six octagons, open at the bottom; the Cortege, large, in the middle; the dare below at (0, 4.5).
+*Each of them has kept one thing ready.* Icon `minecraft:black_banner`. Layout: half a circle of six octagons, open at the bottom; the Cortege, large, in the middle; the dare below at (0, 4.5).
 
 | Key | Title, subtitle | Text | Icon | Pay | At |
 |---|---|---|---|---|---|

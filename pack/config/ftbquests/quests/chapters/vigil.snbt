@@ -1,0 +1,120 @@
+{
+	default_hide_dependency_lines: false
+	default_quest_shape: ""
+	filename: "vigil"
+	group: "4E9393FE0C57CD4B"
+	icon: { count: 1, id: "minecraft:soul_lantern" }
+	id: "7AF9E4DFEADED23C"
+	order_index: 7
+	quest_links: [ ]
+	quests: [
+		{
+			icon: { count: 1, id: "minecraft:compass" }
+			id: "22A7FF55E64E78F9"
+			rewards: [
+				{ id: "0D95939C83314DC8", type: "command", command: "/system reward @p 30", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
+			tasks: [
+				{ id: "116760AAFC73C761", type: "advancement", advancement: "solo_leveling:milestone/places_10", criterion: "", icon: { count: 1, id: "minecraft:compass" } }
+			]
+			x: 1.75d
+			y: 0.75d
+		}
+		{
+			icon: { count: 1, id: "minecraft:calcite" }
+			id: "7DD679B2F6E1A338"
+			rewards: [
+				{ id: "2CC3E1207BCCBB75", type: "command", command: "/system reward @p 10", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
+			tasks: [
+				{ id: "6F9BBD35D755DDF1", type: "advancement", advancement: "solo_leveling:milestone/place_broken_arch", criterion: "", icon: { count: 1, id: "minecraft:calcite" } }
+			]
+			x: -5.25d
+			y: 0.0d
+		}
+		{
+			icon: { count: 1, id: "minecraft:bell" }
+			id: "3267ED90D4F3133E"
+			rewards: [
+				{ id: "785EF35B7D1E285D", type: "command", command: "/system reward @p 10", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
+			tasks: [
+				{ id: "4B54F4B20A0C98FF", type: "advancement", advancement: "solo_leveling:milestone/place_sunken_tower", criterion: "", icon: { count: 1, id: "minecraft:bell" } }
+			]
+			x: 0.0d
+			y: -5.25d
+		}
+		{
+			icon: { count: 1, id: "minecraft:basalt" }
+			id: "16A5C4BD7CEB8A07"
+			rewards: [
+				{ id: "104BE965BC939B08", type: "command", command: "/system reward @p 10", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
+			tasks: [
+				{ id: "0339345316504AE2", type: "advancement", advancement: "solo_leveling:milestone/place_petrified_giants", criterion: "", icon: { count: 1, id: "minecraft:basalt" } }
+			]
+			x: 5.25d
+			y: 0.0d
+		}
+		{
+			icon: { count: 1, id: "minecraft:chiseled_deepslate" }
+			id: "2A28AD1C1BFE025D"
+			rewards: [
+				{ id: "78BD694E0E982BE9", type: "command", command: "/system reward @p 10", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
+			tasks: [
+				{ id: "4B4B9BE72C2C2E62", type: "advancement", advancement: "solo_leveling:milestone/place_fallen_bastion", criterion: "", icon: { count: 1, id: "minecraft:chiseled_deepslate" } }
+			]
+			x: 0.0d
+			y: 5.25d
+		}
+		{
+			icon: { count: 1, id: "minecraft:dark_oak_door" }
+			id: "068EFC9AC672B74C"
+			rewards: [
+				{ id: "01D6977039493D52", type: "command", command: "/system reward @p 20", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
+			tasks: [
+				{ id: "7660D9B934C8AA60", type: "advancement", advancement: "solo_leveling:milestone/place_waiting_town", criterion: "", icon: { count: 1, id: "minecraft:dark_oak_door" } }
+			]
+			x: -3.5d
+			y: 3.5d
+		}
+		{
+			icon: { count: 1, id: "minecraft:quartz_pillar" }
+			id: "02B0B0D222AC4BD1"
+			rewards: [
+				{ id: "072F40FEBA598562", type: "command", command: "/system reward @p 20", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
+			tasks: [
+				{ id: "1D09ED064DD286C2", type: "advancement", advancement: "solo_leveling:milestone/place_unfinished_king", criterion: "", icon: { count: 1, id: "minecraft:quartz_pillar" } }
+			]
+			x: -3.5d
+			y: -5.25d
+		}
+		{
+			icon: { count: 1, id: "minecraft:hay_block" }
+			id: "7DDB584645CA792A"
+			rewards: [
+				{ id: "2BD4C579C8EC2572", type: "command", command: "/system reward @p 15", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
+			tasks: [
+				{ id: "27C143677F2B4804", type: "advancement", advancement: "solo_leveling:milestone/place_windmill_row", criterion: "", icon: { count: 1, id: "minecraft:hay_block" } }
+			]
+			x: -1.75d
+			y: 7.0d
+		}
+		{
+			icon: { count: 1, id: "minecraft:white_bed" }
+			id: "1C7B70721C0BB956"
+			rewards: [
+				{ id: "4B1CA37CF71B408C", type: "command", command: "/system reward @p 20", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
+			tasks: [
+				{ id: "75E52709198F5AE6", type: "advancement", advancement: "solo_leveling:milestone/terraces_and_bed", criterion: "", icon: { count: 1, id: "minecraft:white_bed" } }
+			]
+			x: -5.25d
+			y: -1.75d
+		}
+	]
+}

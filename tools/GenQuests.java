@@ -452,7 +452,9 @@ public class GenQuests {
 
       book.add(table(new Chapter("reading", "The Reading List", "Everything anybody left lying about.", "minecraft:written_book").group(READING), "## The Reading List"));
       book.add(questions());
+      book.add(vigil());
       book.add(lords());
+      book.add(table(new Chapter("valley", "The Town That Isn't There", "Mind the doorsteps.", "minecraft:chiseled_stone_bricks").group(WORLD), "## The Town That"));
 
       // ================================================================ the hunter
 
@@ -763,7 +765,7 @@ public class GenQuests {
 
    static final List<String> FIRST_STEPS = List.of("aw_level5", "aw_stats", "aw_skill", "aw_rank_d", "aw_daily", "aw_streak", "aw_home", "cr_hunt", "cr_nether", "cr_level50", "cr_end");
    /** The chapters after the acts. */
-   static final List<String> ORDER = List.of("lords", "kingswake", "spire", "patient", "gates", "reading", "questions", "awakening", "jobs", "arms", "endgame",
+   static final List<String> ORDER = List.of("vigil", "lords", "valley", "kingswake", "spire", "patient", "gates", "reading", "questions", "awakening", "jobs", "arms", "endgame",
       "lands", "exploring", "dragonkind", "smithing", "work", "cooking", "forever");
 
    private static String[] wordsOf(String key) {
@@ -864,6 +866,18 @@ public class GenQuests {
       return c;
    }
 
+   /** What each page of the ash asks for; a page comes into the file with its place, once that is a milestone. */
+   static final Map<String, String> ASH = map("va_ten", "places_10", "va_all", "places_all", "va_arch", "place_broken_arch", "va_tower", "place_sunken_tower", "va_trees", "place_petrified_giants",
+      "va_bastion", "place_fallen_bastion", "va_town", "place_waiting_town", "va_quarry", "place_headstone_quarry", "va_cistern", "place_cistern_deep", "va_king", "place_unfinished_king",
+      "va_aqueduct", "place_dry_aqueduct", "va_mills", "place_windmill_row", "va_fort", "place_breakers_fort", "va_chapel", "place_bone_chapel", "va_ring", "ring_mile", "va_table", "black_table",
+      "va_cut", "long_cut", "va_rest", "terraces_and_bed");
+
+   static Chapter vigil() {
+      Chapter c = table(new Chapter("vigil", "The Ashen Vigil", "A funeral is waiting in the ash.", "minecraft:soul_lantern").group(WORLD), "## The Ashen Vigil");
+      c.quests.forEach(quest -> quest.task(milestone(java.util.Objects.requireNonNull(ASH.get(quest.key), quest.key))));
+      return c;
+   }
+
    /** One page for each Lord of the ash; each comes into the file with its Lord, once lord_<name> is a milestone. */
    static Chapter lords() {
       Chapter c = table(new Chapter("lords", "The Lords of the Ash", "Six of them are out in the ash.", "minecraft:black_banner").group(WORLD), "## The Lords of the Ash");
@@ -948,7 +962,14 @@ public class GenQuests {
             return waits;
          });
       }
-      book.removeIf(c -> c.quests.isEmpty());
+      // a chapter begins with three pages, that of the Lords with two; until then what it has is left out too, though its milestones already count
+      book.removeIf(c -> {
+         boolean few = !c.group.equals(STORY) && c.quests.size() < (c.file.equals("lords") ? 2 : 3);
+         if (few) {
+            c.quests.forEach(quest -> WAITING.add(quest.key));
+         }
+         return few || c.quests.isEmpty();
+      });
       if (!WAITING.isEmpty()) {
          System.out.println("not built yet, left out: " + String.join(" ", WAITING));
       }

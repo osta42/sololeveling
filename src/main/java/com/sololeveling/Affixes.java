@@ -92,6 +92,9 @@ public final class Affixes {
 
    private static final List<Blast> BLASTS = new ArrayList<>();
 
+   /** LordGround.GROUND in Hollow Crown. */
+   static final String LORD = AshLord.GROUND;
+
    private Affixes() {
    }
 
@@ -141,9 +144,12 @@ public final class Affixes {
       return mask;
    }
 
-   /** Bosses by the tag, the Citadel's, and every boss the families list names (Ignis is in no tag). */
+   /**
+    * Bosses by the tag, the Citadel's, every boss the families list names (Ignis is in no tag), and whatever stands as the Lord of a
+    * place (Hollow Crown's LordGround marks it before it appears): that may be an ordinary knight, with 12,000 health.
+    */
    private static boolean noHealer(Mob mob) {
-      return Events.category(mob) == Events.Category.BOSS || Families.boss(mob.getType());
+      return Events.category(mob) == Events.Category.BOSS || Families.boss(mob.getType()) || mob.getPersistentData().contains(LORD);
    }
 
    /**

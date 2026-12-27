@@ -6,7 +6,7 @@
 	group: "4E9393FE0C57CD4B"
 	icon: { count: 1, id: "minecraft:amethyst_cluster" }
 	id: "3FB20E9EB875A98D"
-	order_index: 10
+	order_index: 12
 	quest_links: [ ]
 	quests: [
 		{

@@ -1384,6 +1384,16 @@ public final class SelfTest {
       int regen = Affixes.Affix.REGENERATING.bit();
       this.check("a boss that rolls Regenerating gets another affix instead, other monsters keep it", (Affixes.fitting(regen, true) & regen) == 0
          && Integer.bitCount(Affixes.fitting(regen, true)) == 1 && Affixes.fitting(regen, false) == regen);
+      net.minecraft.world.entity.monster.WitherSkeleton captain = net.minecraft.world.entity.EntityType.WITHER_SKELETON.create(player.serverLevel());
+      captain.getPersistentData().put(Affixes.LORD, new net.minecraft.nbt.CompoundTag());
+      Affixes.apply(captain, regen);
+      this.check("the Lord of a place never regenerates, whatever creature it is", !Affixes.has(captain, Affixes.Affix.REGENERATING) && Integer.bitCount(Affixes.mask(captain)) == 1);
+      Double most = AshLordTest.limit(null);
+      AshLordTest.limit(1000000.0);
+      captain.getAttribute(Attributes.MAX_HEALTH).setBaseValue(12000);
+      float firm = Combat.maxPosture(captain);
+      AshLordTest.limit(most);
+      this.check("and it stands as firm as a gate's Lord (" + firm + ")", firm >= 12000 * Combat.HARD_POSTURE - 1);
       this.check("a pick of two is two different affixes", Integer.bitCount(Affixes.pick(2, player.getRandom())) == 2
          && Integer.bitCount(Affixes.pick(99, player.getRandom())) == Affixes.Affix.values().length && Affixes.pick(0, player.getRandom()) == 0);
       var husk = EntityType.HUSK.create(level);
@@ -1457,7 +1467,7 @@ public final class SelfTest {
       this.check("279 old pieces are listed", OldGear.PIECES.size() == 279 && OldGear.PIECES.values().stream().allMatch(p -> OldGear.LOOT.containsKey(p.group()) && OldGear.WARES.containsKey(p.group())));
       this.check("a job rune is known by its name", OldGear.isJobRune(OldGear.rune("holy_guard", 3)) && !OldGear.isJobRune(net.minecraft.resources.ResourceLocation.parse("sgexpansion:rune_slate")));
       long missing = Milestones.ALL.stream().filter(m -> level.getServer().getAdvancements().get(Milestones.id(m)) == null).count();
-      this.check("every milestone has its advancement (" + Milestones.ALL.size() + ")", missing == 0 && Milestones.ALL.size() == 142);
+      this.check("every milestone has its advancement (" + Milestones.ALL.size() + ")", missing == 0 && Milestones.ALL.size() == 155);
       this.check("a milestone nobody knows is awarded to nobody, and nothing breaks", !Milestones.award(player, "no_such_deed") && !Milestones.award(player, "Not a Name!") && !Milestones.award(player, null));
       int was = data.level;
       data.level = 7;
@@ -3662,6 +3672,11 @@ int levelWas = data.level;
       Raids.withdraw(player);
       this.check("walking away forgets the map place", data.extra.getString("raid.mark.dim").isEmpty() && Raids.state(data) == Raids.NONE
          && RaidRegistry.arrive(player, crypt) && data.num("raid.mark.x") == px);
+      // the camp test killed a garrison on this spot: its magma cubes and slimes split as they died, and the small ones would count here
+      // (taking away a dying one makes it split there and then, so again until none is left)
+      for (int i = 0; i < 8; i++) {
+         level.getEntitiesOfClass(net.minecraft.world.entity.monster.Slime.class, net.minecraft.world.phys.AABB.of(box).inflate(4)).forEach(net.minecraft.world.entity.Entity::discard);
+      }
       java.util.List<Zombie> zombies = new java.util.ArrayList<>();
       for (int i = 0; i < 3; i++) {
          Zombie zombie = EntityType.ZOMBIE.create(level);
@@ -3677,7 +3692,7 @@ int levelWas = data.level;
       for (Zombie zombie : zombies) {
          levelled &= Mobs.level(zombie) >= 9 && Mobs.level(zombie) <= 11;
       }
-      this.check("its monsters take the raid's level and are counted (" + data.num("raid.mobs") + ")", levelled && data.num("raid.mobs") == 3
+      this.check("its monsters take the raid's level and are counted (" + data.num("raid.mobs") + " of " + level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, net.minecraft.world.phys.AABB.of(box)).stream().map(m -> EntityType.getKey(m.getType()).getPath()).toList() + ")", levelled && data.num("raid.mobs") == 3
          && !outsider.getPersistentData().contains("solo_leveling.raid"));
       for (int i = 0; i < 2; i++) {
          RaidRegistry.onKill(player, zombies.get(i), 40L);
