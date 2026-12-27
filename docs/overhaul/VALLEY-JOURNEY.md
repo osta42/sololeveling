@@ -248,7 +248,7 @@ Below the ash's Lords and the Citadel in every line. **For a party (story sessio
 | **V10. The finds, the three events, the quiet after the ending** | | V4 to V9 |
 | **V11. Each road walked whole** | as a player, on foot, day and night; numbers and pictures for the owner | all |
 
-**If usage or time gets short after V2 (story session, the lead):** the Westgate first, then the Old Kings' Barrow, then the Choir Steps, before anything else of V4 to V8. The quest book's Story section leans on three things, each for every hunter who was there: any place seen, any captain beaten, **the barrow's third chamber reached** (being at the barrow is not enough; its name stands in `QUESTBOOK.md`). Who the captains were: `LORE.md`, section 8.
+**If usage or time gets short after V2 (story session, the lead):** the Westgate first, then the Old Kings' Barrow, then the Choir Steps, before anything else of V4 to V8. The quest book's Story section leans on three things, each for every hunter who was there: any place seen, any captain beaten, **the barrow's third chamber reached** (`vale_kings_barrow`: given there and not on arrival, unlike the other fifteen; seeing the barrow still counts for `vale_first`, `vale_all` and `vale_pair_bearers`). Any captain also gives `vale_captain`. Who the captains were: `LORE.md`, section 8.
 
 **Who builds:** V1 the testing PC. V2 on, whoever writes their name into point 7 on `test-results` first, so that nothing is built twice.
 
