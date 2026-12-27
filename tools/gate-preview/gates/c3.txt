@@ -1,0 +1,25 @@
+act ladderman FELL 8 13 18 30
+act ladderman VAULT 8 14 22 30
+act ladderman OPEN 12
+act pavisier BOLT 8 18 24 44
+act pavisier SHOVE 8 14 20
+act pavisier OPEN 12
+act pitchman POT 8 12 15 24
+act pitchman FUSE 8 20 36 flag=0
+act castellan BASH 10 16 24
+act castellan THRUST 13 17 21 30
+act castellan SWEEP 12 18 25 34
+act castellan PLANT 14 22 28 50
+act castellan HORN 10 24
+act castellan OPEN 10 30
+prop grille 0 1 at 60
+prop stone 1 at 22 34
+prop flag 0 1 at 14 50
+prop fire 0 1 at 80
+prop standard 20 8 at 5
+view dawn 0 0.5 -26 180 -4 mood=3
+view dawnhost 0 12.5 -9 0 4 mood=3
+view dawnwall 0 0.5 -40 0 -12 mood=3
+view held 0 0.5 24 180 -8
+prop pot 0 1 2 at 5 24 40
+prop ram 0 1 at 40 60
