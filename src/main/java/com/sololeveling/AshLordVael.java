@@ -1037,6 +1037,15 @@ public final class AshLordVael extends AshPlan {
          return this.held.size();
       }
 
+      boolean holds(ServerPlayer who) {
+         return this.held.containsKey(who.getUUID());
+      }
+
+      /** Where its blow is meant for. */
+      Vec3 aim() {
+         return this.aim;
+      }
+
       private void skim(ServerLevel level, ServerPlayer hunter) {
          int pass = this.age / (int)PASS, t = this.age % (int)PASS;
          if (pass >= PASSES) {
