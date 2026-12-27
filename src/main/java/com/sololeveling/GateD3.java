@@ -129,8 +129,8 @@ public final class GateD3 extends GatePlan {
 
    @Override
    public List<View> views() {
-      return List.of(new View("gate", 0, 0.5, 40, 180, 2), new View("hill", 0, 0.5, 29, 180, 0), new View("lane", 0, -3.5, 20, 180, -8), new View("village", 0, -3.5, 7, 0, -12), new View("under", -9, -3.5, 8, 60, -28),
-         new View("yard", 0, -3.5, 5, 180, -14), new View("yardback", 0, -3.5, -23, 0, -14), new View("church", 6, -3.5, -14, 150, -20), new View("tower", 0, -3.5, -12, 150, -35), new View("sleeper", -17, -3, 15, 85, 14), new View("sleepereast", 17, -3, 14, 275, 14),
+      return List.of(new View("gate", 0, 0.5, 40, 180, 2), new View("hill", 0, 0.5, 29, 180, 0), new View("lane", 0, -3.5, 20, 180, -8), new View("village", 0, -3.5, 7, 0, -12), new View("under", -4, -3.5, 5, 40, -28),
+         new View("yard", 0, -3.5, 5, 180, -14), new View("yardback", 0, -3.5, -23, 0, -14), new View("church", 6, -3.5, -14, 150, -20), new View("tower", 0, -3.5, -12, 150, -35), new View("sleeper", -21.5, -3, 10.5, 0, 14), new View("sleepereast", 21.5, -3, 9.5, 0, 14),
          new View("high", 32, 26, 38, 142, 30), new View("roofs", 0, 14, 30, 180, 22),
          new View("sing", 0, -3.5, -5, 180, 2, 26, "chorister", GateD3Folk.Chorister.SING), new View("book", 0, -3.5, -5, 180, 2, 12, "chorister", GateD3Folk.Chorister.BOOK),
          new View("spade", 0, -3.5, -5, 180, 0, 12, "sexton", GateD3Folk.Sexton.SPADE), new View("dig", 0, -3.5, -5, 180, 4, 24, "sexton", GateD3Folk.Sexton.DIG),
@@ -173,7 +173,7 @@ public final class GateD3 extends GatePlan {
 
    /** Where they stand at service: in the lanes and before the doors. Those that do not fit an arrangement are passed over. */
    private static final double[][] CHOIR = {{-9, 15}, {13, 5}, {-13, 2}, {6.5, 5.5}, {-3.5, 8.5}, {15, 14.8}, {-15, 14.5}, {3.5, 11.5}, {4, 18}, {-14, 11}, {-6, 14}, {8, 16}, {14, 9}, {-9, 3.5}, {20, 9}},
-      DIGGERS = {{-11.5, 5.5}, {16.5, 7}, {3.4, 7.8}, {6.5, 16.2}, {-6.5, 17}, {-16.5, 13.5}, {13, 2.5}, {18, 12}, {-4, 12}};
+      DIGGERS = {{-11.5, 5.5}, {16, 8.6}, {6.5, 16.2}, {2.5, 7.2}, {-6.5, 17}, {-16.5, 13.5}, {13, 2.5}, {18, 12}, {-4, 12}};
 
    @Override
    protected void begin(GateStage stage) {

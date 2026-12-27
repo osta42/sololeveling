@@ -249,7 +249,7 @@ public final class GateD3Shapes {
       double[] last = v(-11.8, 45.6, 14.6);
       for (int i = 1; i <= 13; i++) {
          double a = Math.toRadians(i * 38), r = 7.4 * (1 - i * .058);
-         double[] p = v(-11.8 + 7.4 - Math.cos(a) * r - (7.4 - r) * .2, 46 + Math.sin(a) * r, 14.6);
+         double[] p = v(-11.8 - 7.4 + Math.cos(a) * r + (7.4 - r) * .2, 46 + Math.sin(a) * r, 14.6);
          s.limb(last, p, 2.5 - i * .1, i % 2 == 0 ? PALECAP : FLESH);
          last = p;
       }

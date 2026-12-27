@@ -138,7 +138,7 @@ final class GateD3Art extends FloorArt {
       stack.translate(0, 0.03F * walk * Math.abs(sin(step * 6.2832F)) - crouch, 0);
       float legs = crouch * 90;
       p.turn("body", bow, turn, 1.5F * sin(step * 6.2832F) * walk).turn("head", head - bow * 0.5F, 0, 0);
-      p.turn("armL", armL - swing * 0.5F, 0, 0).turn("armR", armR + swing * 0.2F, 0, 0).turn("foreR", fore, 0, 0).turn("spade", spade, 0, 0);
+      p.turn("armL", armL - swing * 0.5F, 0, 0).turn("armR", armR + swing * 0.2F, 0, 0).turn("foreR", fore, 0, 0).turn("spade", spade, 0, 0).move("spade", 0, 0.5F * walk, 0);
       p.turn("legL", swing - legs, 0, 4 * crouch).turn("legR", -swing + legs, 0, -4 * crouch);
    }
 
@@ -261,7 +261,7 @@ final class GateD3Art extends FloorArt {
                wide = 0.9F - 0.3F * (1 - k) + 0.1F * k;
                high = 0.35F + 0.65F * k;
             }
-            p.size("ball", wide, high, wide).turn("ball", lean, 0, lean * 0.6F).mode("ball", state == 0 ? 0 : 1);
+            p.size("ball", wide, high, wide).turn("ball", lean, 0, lean * 0.6F).mode("ball", state == 0 || state == 1 && since < 8 || state == 2 && since > 300 ? 0 : 1);
          }
          case "sleeper" -> {
             float in = sin(age * 0.05F);

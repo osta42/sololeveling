@@ -66,3 +66,11 @@ Behind a cottage, in a crate, under a patched blanket, sleeps the only one who w
 - **Files:** `GateD3` (what happens when), `GateD3Place` (ground), `GateD3Service` (wind, clouds, banks, ripe caps, lamps), `GateD3Folk` (Chorister, Sexton), `GateD3Warden` (stand-in Lord), `GateD3Shapes`, `client/GateD3Art`. All loose moving things of the place are one shape, `hall`.
 - The draft had a third creature, a beadle. Rank D has two kinds, so it is left out.
 - Hunters use a place about 47 by 62. The slopes, the church and the great cap round it make the whole 75 by 95, more than the 80 of rank D, but nobody can go there.
+- **Checked with the preview's walk check,** both arrangements, purge and hunt: heart, chest and every creature (11, and 7 in a hunt) can be reached on foot from the entry; a Lord of 1.5 x 3.7 gets from the churchyard to the heart and to the entry. 42,505 of 90,000 blocks at most, 4,841 of 24,000 boxes.
+- **One fault found and mended by it:** a sexton stood in a wall.
+
+## What only a game can show
+- How the pack's Warped Fungussus moves in the yard, whether gold spores and jets slow and hurt it, whether the turn at half comes, and whether its fall ends the gate. The unseen wall and the church door against it.
+- Whether drifting clouds and the banks can be read in time and are fair.
+- The lamps going out one after the other in the ending; the preview draws the folding caps and the night, but not the changes of blocks.
+- The frame rate under the eight caps, whose moving parts are one large shape; the sounds.
