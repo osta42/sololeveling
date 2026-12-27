@@ -38,6 +38,14 @@ public final class Explored {
       return GreatFires.near(player);
    }
 
+   /**
+    * Where the desk of the Pale Kneel stands: null until the place has changed for this world (once, after the king's rest, unseen), and for ever
+    * after it the lectern's own spot. Safe to ask at any time, also when that chunk is not loaded.
+    */
+   public static BlockPos kneelDesk(ServerLevel level) {
+      return KneelChange.of(level).desk;
+   }
+
    // ---- of the places ----
 
    /** Not a place but a spot of the road round the ash: the empty lectern by the bench at the Mourners' Way. */
