@@ -2,6 +2,9 @@
 
 Newest entry first. One entry per clean-up or milestone: what was true on GitHub at that moment. The running state is in HANDOFF.md; this file is the history.
 
+## 2026-12-27, 06:30: everything of the night joined once, as a trial (branch `claude/tonight-trial`, not installed)
+Six branches on `gates-next`; the Stone Yard's and the Open Graves' pieces lie in their places, Act III has its first three pages, the Lords' chapter its first. Found on the way: the first Lord's helpers stayed behind when he left (mended by its own session).
+
 ## 2026-12-27, morning: the story's pieces 6 and 7, and two real players (branch `claude/story`, not installed)
 Camps and today's ash have their pieces (87 of 124 in the world); gates are remembered by kind, with five pages and 48 lines in Records; pages of later acts and floors stay out of the book until their turn. Two connected games in one party and one team: 25 checks passed. Found on the way: FTB counts a page only once all pages before it are done, so a chapter that waits for another now waits for the deed, not the page. The whole pack started once in the test copy with a new world: places, Records and the book look right with its fonts and shader, no error lines from our code but FTB's missing creature icons.
 

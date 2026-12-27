@@ -14,12 +14,14 @@ Order of work and tests: `BUILDING.md`. Results: branch `test-results`, `docs/te
 
 ## To put down one more piece
 1. Find a spot: `bash hollowcrown/tools/find-desks.sh` for the Citadel, `... sites` for camps and the ash (add the place to `PLACES` in `SiteFinder.java`, with the thing it should lie by).
-2. In `places.json`: `"spot": "x y z facing [room]", "built": true` in the Citadel; `"spot": "place x y z facing"` elsewhere, x and z from the middle of the camp or `Waste` site, y as it is today. The ground is looked for up to 8 higher or lower.
+2. In `places.json`: `"spot": "x y z facing [room]", "built": true` in the Citadel; `"spot": "place x y z facing"` elsewhere, x and z from the middle of the camp or `Waste` site, y as it is today; the valley's places go by their names too (`CitadelState.place` asks `Places`). **On a lectern that stands there already give its exact height,** or a second one is put beside it. The ground is looked for up to 8 higher or lower.
 3. `java tools/GenLore.java`, `java tools/GenQuests.java`, `runHouseServer`.
 
 Quest pages come by themselves: a page is written once its milestone's advancement file exists, a question's page once all its pieces are built. The acts of the Story close up over what is missing, in their places, their lines, their numbers and the arrow to the next act, and open again when it comes.
 
 ## Milestones
+**A new Lord of the ash:** add `lord("<name>")` to `Milestones.ALL` and its advancement file, raise the count in `SelfTest`, run `GenQuests`: its page appears in `lords`. `lord_any` counts the six of `Milestones.LORDS`, never the Cortege. Everybody Hollow Crown says was there has it. `places_1` and `beacon_1` count places of the ash only, not the valley's.
+
 `Milestones.award(ServerPlayer player, String id)` is the one public method to call when a deed leaves no trace in the hunter's saved progress: `Milestones.award(player, "vale_road")`. A name that has no advancement does nothing: no error, no line in the log. `vale_road` and `vale_roads` are there. **When the valley's chapter goes into the generator** (one line, `table(new Chapter("valley", ...), "## The Town That Isn't There")`), its pages `ev_road` and `ev_roads` must still wait for the valley's places: their two files exist already, so add the chapter only together with `vale_first`.
 
 ## Choices, and where to change them
