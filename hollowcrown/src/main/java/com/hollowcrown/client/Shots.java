@@ -30,6 +30,8 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
  */
 public final class Shots {
    private static final String WORLD = "hollowcrown-shots";
+   /** -Dhollowcrown.shots.saved=<folder>: a world already in the game's saves to open instead of a new one. Use a copy: the run changes it. */
+   private static final String SAVED = System.getProperty("hollowcrown.shots.saved", "");
    /** Ticks at each view before its picture: time for the chunks to be made and drawn. */
    private static final int WAIT = Integer.getInteger("hollowcrown.shots.wait", 700);
       /** -Dhollowcrown.shots.fps=true: log the frame rate over the second half of each view (the pack run). */
@@ -538,6 +540,12 @@ public final class Shots {
          return;
       }
       if (mc.level == null || mc.player == null || mc.getSingleplayerServer() == null || mc.screen instanceof LevelLoadingScreen) {
+         // a question before a saved world opens: its first button goes on
+         if (!SAVED.isEmpty() && this.waitTicks % 200 == 199 && mc.level == null && mc.screen != null && mc.getSingleplayerServer() == null) {
+            HollowCrown.LOG.info("[hollowcrown shots] waits at {}", mc.screen.getClass().getSimpleName());
+            mc.screen.children().stream().filter(net.minecraft.client.gui.components.Button.class::isInstance)
+               .map(net.minecraft.client.gui.components.Button.class::cast).findFirst().ifPresent(net.minecraft.client.gui.components.Button::onPress);
+         }
          if (++this.waitTicks > 20 * 400) {
             HollowCrown.LOG.error("[hollowcrown shots] the world did not load");
             this.done = true;
@@ -757,6 +765,10 @@ public final class Shots {
    }
 
    private void startWorld(Minecraft mc) {
+      if (!SAVED.isEmpty()) {
+         mc.createWorldOpenFlows().openWorld(SAVED, () -> mc.setScreen(new TitleScreen()));
+         return;
+      }
       Path saves = mc.gameDirectory.toPath().resolve("saves").resolve(WORLD);
       if (Files.exists(saves)) {
          try (Stream<Path> walk = Files.walk(saves)) {
