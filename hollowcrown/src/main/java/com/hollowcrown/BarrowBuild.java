@@ -261,6 +261,7 @@ final class BarrowBuild {
 
    private void hollow() {
       WasteKit.Stuff rough = this.k.worn(Blocks.STONE, Blocks.ANDESITE, Blocks.TUFF, Blocks.COBBLESTONE, Blocks.MOSSY_COBBLESTONE), earth = this.k.worn(Blocks.PACKED_MUD, Blocks.PACKED_MUD, Blocks.COARSE_DIRT, Blocks.ROOTED_DIRT);
+      WasteKit.Stuff white = this.k.worn(Blocks.CALCITE, Blocks.CALCITE, Blocks.POLISHED_DIORITE); // behind the pall, or black cloth is lost before a dark wall
       WasteKit.Stuff pale = this.k.worn(Blocks.TUFF_BRICKS, Blocks.TUFF_BRICKS, Blocks.POLISHED_TUFF);
       WasteKit.Stuff dark = this.k.worn(Blocks.DEEPSLATE_TILES, Blocks.DEEPSLATE_BRICKS, Blocks.DEEPSLATE_TILES);
       for (int x = -11; x <= 11; x++) {
@@ -288,7 +289,7 @@ final class BarrowBuild {
                   this.set(x, h, z, floor ? Math.abs(x) <= 1 ? Blocks.SMOOTH_STONE : (x + z & 1) == 0 ? Blocks.POLISHED_ANDESITE : Blocks.TUFF_BRICKS
                         : h > FLOOR2 + 4 && Math.abs(x) <= 5 && z > -5 && z < 3 ? Blocks.SPRUCE_PLANKS : h == FLOOR2 + 1 ? Blocks.STONE_BRICKS : z <= -5 ? Blocks.STONE_BRICKS : Blocks.CALCITE);
                } else {
-                  this.set(x, h, z, z > 4 && Math.abs(x) > 2 && h > FLOOR3 && h <= FLOOR3 + 5 ? pale : dark);
+                  this.set(x, h, z, x > 3 && z > 4 && z < 11 && h > FLOOR3 && h <= FLOOR3 + 5 ? white : z > 4 && Math.abs(x) > 2 && h > FLOOR3 && h <= FLOOR3 + 5 ? pale : dark);
                }
             }
          }
@@ -567,16 +568,20 @@ final class BarrowBuild {
       }
    }
 
-   /** One, to cover him: black cloth over the bier, down to the floor. */
+   /** One, to cover him: black cloth over a pale bier, its folds hanging down, pale stone seen between them; a light beside it. */
    private void pall() {
-      for (int x = 6; x <= 8; x++) {
-         this.set(x, FLOOR3 + 1, 8, Blocks.BLACK_WOOL);
-         this.set(x, FLOOR3 + 2, 8, x == 7 ? Blocks.GRAY_CARPET : Blocks.BLACK_CARPET);
-         this.set(x, FLOOR3 + 1, 9, x == 7 ? Blocks.GRAY_CARPET : Blocks.BLACK_CARPET);
+      for (int x = 5; x <= 8; x++) {
+         for (int z = 8; z <= 9; z++) {
+            this.set(x, FLOOR3 + 1, z, Blocks.POLISHED_DIORITE);
+            this.set(x, FLOOR3 + 2, z, Blocks.CALCITE);
+            this.set(x, FLOOR3 + 3, z, Blocks.BLACK_WOOL); // so high that the beds do not hide it from the middle
+         }
       }
-      this.set(8, FLOOR3 + 1, 10, candles(Blocks.WHITE_CANDLE, 3, true));
-      this.set(5, FLOOR3 + 3, 6, banner(Blocks.BLACK_WALL_BANNER, S));
-      this.set(6, FLOOR3 + 3, 6, banner(Blocks.BLACK_WALL_BANNER, S));
+      this.set(5, FLOOR3 + 3, 10, banner(Blocks.BLACK_WALL_BANNER, S));
+      this.set(7, FLOOR3 + 3, 10, banner(Blocks.BLACK_WALL_BANNER, S));
+      this.set(4, FLOOR3 + 3, 8, banner(Blocks.BLACK_WALL_BANNER, W));
+      this.set(8, FLOOR3 + 1, 10, Blocks.CHISELED_STONE_BRICKS);
+      this.set(8, FLOOR3 + 2, 10, Blocks.LANTERN);
    }
 
    /** Two, to keep him: the covering stone, still on its rollers. */

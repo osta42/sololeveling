@@ -22,3 +22,7 @@ i-bed-near 52.2 91.4 -484 80 26 k
 i-name-one 54.3 97 -510.5 -90 14 k
 i-name-seven 55.5 91.2 -487.2 0 24 k
 i-pots 53.5 97.4 -509.2 -66 14 k
+i-pall-middle 52.5 91.6 -485.5 -132 6 k
+i-pall-door 52.5 91.6 -493.5 -65 10 k
+i-seven-e 48 93.4 -486 -90 14 k
+i-seven-w 57 93.4 -486 90 14 k
