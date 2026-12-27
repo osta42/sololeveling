@@ -116,7 +116,7 @@
   "e07": {"at": "town", "built": false},
   "e08": {"at": "town", "built": false},
   "e09": {"at": "town", "built": false},
-  "e10": {"at": "town", "built": false},
+  "e10": {"at": "town", "spot": "choir-steps -24 104 -9 north", "built": true},
   "e11": {"at": "town", "built": false},
   "e12": {"at": "town", "built": false},
   "e13": {"at": "town", "built": false},

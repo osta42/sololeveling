@@ -16,6 +16,7 @@ neoForge {
         // Terrain mods to test with go in hollowcrown/run/proof/mods (copied from the pack, not committed).
         proofServer {
             type = 'gameTestServer' // needs no EULA file
+            systemProperty 'hollowcrown.wastecheck.late', project.hasProperty('late').toString()
             gameDirectory = project.file('run/proof')
             systemProperty 'hollowcrown.proof', 'true'
             // the stand-in Lord's ground (WasteSiteSampleGround), for WasteCheck; changes the land there, so not for comparing checksums with a real world
@@ -142,7 +143,8 @@ neoForge {
 processResources { if (project.hasProperty('noHeight')) { exclude '**/dimension_type/overworld.json' } }
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
 // every proof run starts from a new world: a kept world would hand back the last run's chunks
-tasks.matching { it.name == 'runProofServer' }.configureEach { doFirst { project.delete('run/proof/world') } }
+// but -Plate: the world the last waste check left, for whoever comes to the cistern after its levers (WasteCheck.late)
+tasks.matching { it.name == 'runProofServer' }.configureEach { doFirst { if (!project.hasProperty('late')) project.delete('run/proof/world') } }
 // test clients play no sound (owner, 2026-12-20): every run*Client starts with the master volume at 0
 tasks.matching { it.name.startsWith('run') && it.name.endsWith('Client') }.configureEach {
     doFirst {

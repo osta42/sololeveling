@@ -33,8 +33,8 @@ public final class Milestones {
    /** The Lords of the ash by the names they are remembered by; not the Cortege, which comes after them all, nor the valley's captains. */
    static final List<String> LORDS = List.of("crake", "vael", "morrow", "cairn", "ignace", "veda");
 
-   /** The captains of the valley's four roads, by the names they are remembered by; the other three come with their places. */
-   static final List<String> CAPTAINS = List.of("gate-sergeant");
+   /** The captains of the valley's four roads, by the names they are remembered by; the other two come with their places. */
+   static final List<String> CAPTAINS = List.of("gate-sergeant", "choirmaster");
 
    public static final List<Milestone> ALL = List.of(
       level(5), level(10), level(20), level(30), level(40), level(50), level(60), level(80), level(85), level(100), level(120), level(150),
@@ -109,7 +109,7 @@ public final class Milestones {
       new Milestone("lord_any", p -> LORDS.stream().anyMatch(lord -> Explored.beaten(p, lord))), lord("crake"), lord("vael"),
       // the valley's captains: add each one's name to CAPTAINS and its own line here
       new Milestone("vale_westgate", p -> Explored.seen(p, "westgate")), new Milestone("vale_captain", p -> CAPTAINS.stream().anyMatch(one -> Explored.beaten(p, one))),
-      new Milestone("vale_captain_westgate", p -> Explored.beaten(p, "gate-sergeant")),
+      new Milestone("vale_captain_westgate", p -> Explored.beaten(p, "gate-sergeant")), new Milestone("vale_captain_choir_steps", p -> Explored.beaten(p, "choirmaster")),
       // not by seeing the mound: its third chamber
       new Milestone("vale_kings_barrow", p -> Explored.reached(p, "kings-barrow")),
       new Milestone("terraces_and_bed", AshRest::both),

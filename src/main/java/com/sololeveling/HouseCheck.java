@@ -146,6 +146,10 @@ final class HouseCheck {
          && !reached(away, "lord_any") && !reached(away, "lord_crake"));
       for (var player : List.of(a, b)) {
          beaten.invoke(null, player, of.invoke(null, "rays-shoal"), "vael");
+         beaten.invoke(null, player, of.invoke(null, "choir-steps"), "choirmaster");
+      }
+      this.check("any captain counts as one, and the Choirmaster as himself", reached(a, "vale_captain") && reached(a, "vale_captain_choir_steps") && !reached(a, "vale_captain_westgate") && !reached(away, "vale_captain_choir_steps"));
+      for (var player : List.of(a, b)) {
          beaten.invoke(null, player, of.invoke(null, "westgate"), "gate-sergeant");
       }
       this.check("so do the second Lord and the Westgate's captain", List.of("lord_vael", "vale_captain", "vale_captain_westgate").stream().allMatch(m -> reached(a, m) && reached(b, m) && !reached(away, m)));

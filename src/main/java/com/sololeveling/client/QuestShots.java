@@ -57,7 +57,7 @@ public final class QuestShots {
          v.add(new View(view.name() + "-small", view.quest(), false, true));
       }
       // pages open: steps of the story, one with much text, one whose words wait for the page before, one to read
-      for (String page : new String[] {"aw_start", "st_gate", "kw_warden", "re_first", "lo_start", "va_rest", "lo_crake", "lo_vael", "ev_westgate", "ev_first", "st_captain", "fw_beacons", "va_ten", "st_barrow", "va_cistern", "qu_4"}) {
+      for (String page : new String[] {"aw_start", "st_gate", "kw_warden", "re_first", "lo_start", "va_rest", "lo_crake", "lo_vael", "ev_westgate", "ev_first", "st_captain", "fw_beacons", "va_ten", "st_barrow", "va_cistern", "qu_4", "ev_choir"}) {
          v.add(new View("page-" + page, page, true));
          v.add(new View("page-" + page + "-small", page, true, true));
       }
@@ -82,7 +82,7 @@ public final class QuestShots {
          }
          v.add(new View("story-book-page" + size, "ga_sealed", true, small));
       }
-      for (String piece : new String[] {"c01", "v18", "e02", "v32", "v19", "v25", "v26", "v23", "v29", "e01", "e06", "v24"}) {
+      for (String piece : new String[] {"c01", "v18", "e02", "v32", "v19", "v25", "v26", "v23", "v29", "e01", "e06", "v24", "e10"}) {
          v.add(new View("story-at-" + piece, "#at " + piece, false));
       }
       return v;

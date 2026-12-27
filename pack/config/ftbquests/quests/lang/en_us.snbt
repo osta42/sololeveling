@@ -1005,6 +1005,13 @@
 	]
 	quest.49BD60B9507653F9.quest_subtitle: "Make a warhammer"
 	quest.49BD60B9507653F9.title: "Heavier Things"
+	quest.4B9631ACA9527B17.quest_desc: [
+		"&7&oFrom the top, he'll say. He always says it."
+		""
+		"Mourners' Way, south. While his voices sing, nothing hurts him. Split up, or plan a round."
+	]
+	quest.4B9631ACA9527B17.quest_subtitle: "Beat the Choirmaster"
+	quest.4B9631ACA9527B17.title: "The Choir Steps"
 	quest.4CC1AB7C9222419E.quest_desc: [
 		"&7&oGood stone. It had been used before."
 		""
@@ -1926,6 +1933,7 @@
 	reward.63E45D6F1A053962.title: "10% of a level"
 	reward.645C8D013C74333B.title: "40% of a level"
 	reward.64AA331AF7298CCC.title: "15% of a level"
+	reward.651C37CF708854A4.title: "30% of a level"
 	reward.65888EE4E4D85F16.title: "10% of a level"
 	reward.666E943DCFDA4567.title: "25% of a level"
 	reward.674B5549FCBB3C96.title: "20% of a level"

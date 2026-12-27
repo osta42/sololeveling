@@ -117,7 +117,7 @@
     {"id": "e07", "form": "book", "at": "town", "built": false},
     {"id": "e08", "form": "book", "at": "town", "built": false},
     {"id": "e09", "form": "book", "at": "town", "built": false},
-    {"id": "e10", "form": "book", "at": "town", "built": false},
+    {"id": "e10", "form": "book", "at": "town", "spot": "choir-steps -24 104 -9 north", "built": true},
     {"id": "e11", "form": "book", "at": "town", "built": false},
     {"id": "e12", "form": "book", "at": "town", "built": false},
     {"id": "e13", "form": "book", "at": "town", "built": false},

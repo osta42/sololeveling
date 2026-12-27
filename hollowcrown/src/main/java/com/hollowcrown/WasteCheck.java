@@ -4,6 +4,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
@@ -39,7 +40,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
  */
 @EventBusSubscriber(modid = HollowCrown.MODID)
 public final class WasteCheck {
-   private static final boolean ON = Boolean.getBoolean("hollowcrown.wastecheck");
+   private static final boolean ON = Boolean.getBoolean("hollowcrown.wastecheck"), LATE = Boolean.getBoolean("hollowcrown.wastecheck.late");
    private static volatile boolean done;
    private static ServerPlayer hunter;
    private static int failed;
@@ -119,7 +120,9 @@ public final class WasteCheck {
       }
       try {
          int companies = WasteHostiles.COMPANIES.size();
-         if (part == 0) {
+         if (LATE) {
+            late(level);
+         } else if (part == 0) {
             event.getServer().setDifficulty(Difficulty.NORMAL, true);
             level.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DOMOBSPAWNING).set(false, event.getServer());
             missing();
@@ -686,7 +689,47 @@ public final class WasteCheck {
       }
    }
 
-   /** The Cistern Deep: each lever lowers the water by a block, also if the server stops in the middle of it, and only the last opens the gate. */
+/** After a real restart, in the world the check before has left (-Plate): somebody comes to the cistern when its levers are long down. */
+private static void late(ServerLevel level) {
+   WasteSiteCisternDeep c = (WasteSiteCisternDeep) Places.of("cistern-deep");
+   if (t == 0 || t == 90) {
+      go(level, c.x, c.z, 5);
+   } else if (t == 140) {
+      check(c.down(level) == 3 && !c.shut(level) && c.wet(level, 1) + c.wet(level, 2) + c.wet(level, 3) == 0,
+            "after a restart the levers are down (" + c.down(level) + "), the hall is dry and the gate " + (c.shut(level) ? "shut" : "open"));
+      BlockPos desk = new BlockPos(c.x + 36, 69, c.z - 5), start = c.lever(2);
+      check(level.getBlockState(desk).is(Blocks.LECTERN), "the lectern stands beyond it");
+      var seen = new java.util.HashSet<BlockPos>();
+      var open = new java.util.ArrayDeque<BlockPos>();
+      BlockPos.betweenClosedStream(start.offset(-2, -3, -2), start.offset(2, 1, 2)).map(BlockPos::immutable).filter(p -> stands(level, p)).forEach(open::add);
+      boolean there = false;
+      while (!open.isEmpty() && !there && seen.size() < 60000) {
+         BlockPos p = open.poll();
+         if (!seen.add(p)) {
+            continue;
+         }
+         there = p.distManhattan(desk) <= 2;
+         for (Direction d : Direction.Plane.HORIZONTAL) {
+            for (int up = 1; up >= -3; up--) {
+               BlockPos to = p.relative(d).above(up);
+               if (!seen.contains(to) && stands(level, to) && (up < 1 || level.getBlockState(p.above(2)).getCollisionShape(level, p.above(2)).isEmpty())) {
+                  open.add(to);
+                  break;
+               }
+            }
+         }
+      }
+      check(there, "from the last lever one walks to it, " + seen.size() + " steps looked at");
+      done = true;
+   }
+}
+
+private static boolean stands(ServerLevel level, BlockPos p) {
+   return level.getBlockState(p).getCollisionShape(level, p).isEmpty() && level.getBlockState(p.above()).getCollisionShape(level, p.above()).isEmpty()
+         && !level.getBlockState(p.below()).getCollisionShape(level, p.below()).isEmpty();
+}
+
+/** The Cistern Deep: each lever lowers the water by a block, also if the server stops in the middle of it, and only the last opens the gate. */
    private static void cistern(ServerLevel level, int now) {
       if (!(Places.of("cistern-deep") instanceof WasteSiteCisternDeep c)) {
          next();
