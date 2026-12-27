@@ -748,7 +748,8 @@ public final class PartyTrial {
          Sys.setLevel(guest, 60);
          List<Mob> mobs = mobs(host);
          LOG.info("[party trial] {} creatures left for the kill", mobs.size());
-         Mob mob = mobs.getFirst();
+         // an elite pays whoever kills it a share of its own on top (Affixes.killBonus), and only them
+         Mob mob = mobs.stream().filter(m -> Affixes.mask(m) == 0).findFirst().orElse(mobs.getFirst());
          for (int i = 0; i < 20 && mob.isAlive(); i++) {
             mob.invulnerableTime = 0;
             mob.hurt(host.damageSources().playerAttack(host), 1.0E6F);
