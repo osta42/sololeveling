@@ -1,7 +1,7 @@
 # Boss Killing Guide (the in-game book)
 
 A data pack, no mod: crafted from a book and an iron sword, or `/function boss_guide:give`. 149 bosses, 444 pages, clickable index by place and from A to Z.
-Owner, 2026-12-27: "make it into a minecraft book with an index", "with all the bosses". Not installed; not yet opened in a game.
+Owner, 2026-12-27: "make it into a minecraft book with an index", "with all the bosses". Installed 2026-12-27 in `moonlight-global-datapacks`; not yet opened in a game.
 
 - `facts.txt`: one block per boss, read from the mods' code. PROOF says where, SURE says what is a guess. Neither is printed.
 - `groups.txt`: the index. `rules.txt`: the "Good to know" pages.
