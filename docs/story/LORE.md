@@ -200,3 +200,10 @@ Nothing here is needed for anything. A player who reads nothing gets the same ga
 | Ward 12 | Everyone got out | They drowned |
 | The tone at the end | Quiet and warm | Bitter |
 | Friends | Nobody can spoil a riddle for anybody else by accident; showing a page to the party is a choice | Everything shared at once |
+
+## Decided on 27 December: the Pale Kneel without a fight
+The owner has cut all building except the ending, so Veda is no Lord for now, and nobody fights her. Her place still stands, because the ending needs it.
+- **Before the king is at rest:** on the white flats kneels a veiled woman, 14 to 18 blocks tall, made of the game's own white blocks, head bent, facing the castle. She does not move, speak or fight. Nothing hostile comes near. A hunter who climbs on her or digs at her is not punished. Round her a ring of small worn hollows, where others knelt and went home.
+- **After it:** she is gone. The veil lies on the ground in long folds, with the shape of two knees in the earth before it, a few white flowers, and one lectern with her letter (`z2`, its second half; the first half stays written for the day she is a Lord). Nobody sees it change: it happens once for the world, when no hunter is within sight of it, and is noted, as the great baskets' fire is.
+- **Every hunter** reads the letter for themselves, late joiners too. Reading it is `veda_after`, the page `st_kneel`.
+- No line from the System before or after.

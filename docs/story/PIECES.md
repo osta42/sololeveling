@@ -986,7 +986,7 @@ P. Dole | book | in the hands of every hunter who was in the lift when floor 20 
 > Round finished. Nothing further. Good night.
 
 ### z2 | Veda's last letter
-Veda | book | pale-kneel, in the chest where she falls, for each hunter once *
+Veda | book | pale-kneel, where she knelt, only after the king is at rest *
 > **If the king is still ringing:**
 > I thought you were him. You walk like somebody who has been sent for.
 >
