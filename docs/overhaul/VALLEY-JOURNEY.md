@@ -315,7 +315,10 @@ What is left, in this order, each step pushed by itself:
 - The Lantern Tower and the Old Kings' Barrow share a post, as do the Choir Steps and the Weavers' Hall.
 - New boards say the distance in tens of blocks; the ten old ones are unchanged.
 
-**What did not fit in 6.3:** two posts in the Wakewood on each road stand on locked columns, and with them it would be more than fourteen. They are not built. The three stone posts with street names wait for the Westgate and the lamps.
+**Checked on 27 December:** locked columns 0 of 3,057,861 different, castle 0, 1,130 valley columns changed; with every trail and board switched on still 0 locked. Two seeds alike at the yard. PlaceCheck: both chests, the lectern and all five guards reached on foot. Guard check on a server with the game's own stand-ins passed. Self-tests: server 1,046/0 (without the gates), client 424/0. Pictures in the game by day and night. **Not checked:** the pack's own creatures there, shader packs, frame rate, a person playing; the other trails and boards only by numbers.
+
+**What did not fit in 6.3:**
+ two posts in the Wakewood on each road stand on locked columns, and with them it would be more than fourteen. They are not built. The three stone posts with street names wait for the Westgate and the lamps.
 
 ## 10. What the plan leaves out
 No new carved Lords, no new blocks, no new gear, no change to the camps, the Citadel, the land's shape, the mountains or the ending, no quest pages (story session).
