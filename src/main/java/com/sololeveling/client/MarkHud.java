@@ -312,7 +312,13 @@ final class MarkHud {
    /** A box of w by h letters' pixels, over (or around) its spot; it never hangs over the screen's sides. */
    private static Item item(GuiGraphics g, String what, String name, MarkLayout.Spot spot, int w, int h, float up, float scale, float alpha, int color, Painter painter) {
       float bw = w * scale, bh = h * scale;
-      float x = Math.clamp(spot.x() - bw / 2.0F, 2.0F, Math.max(2.0F, g.guiWidth() - bw - 2.0F));
+      float x = spot.x() - bw / 2.0F;
+      if (spot.edge() && spot.angle() > 30.0F && spot.angle() < 150.0F) {
+         // something behind: beside the chat, which stands in the lower left, not under it
+         var chat = Minecraft.getInstance().gui.getChat();
+         x = Math.max(x, (float)(chat.getWidth() * chat.getScale()) + 14.0F);
+      }
+      x = Math.clamp(x, 2.0F, Math.max(2.0F, g.guiWidth() - bw - 2.0F));
       float y = Math.clamp(spot.y() - up * scale, 1.0F, Math.max(1.0F, g.guiHeight() - bh - 1.0F));
       return new Item(new Drawn(what, name, spot, new MarkLayout.Box(x, y, bw, bh)), y, scale, alpha, color, painter);
    }
@@ -350,7 +356,7 @@ final class MarkHud {
       int rank = friend.down() ? PartyClient.RED : member == null ? Ui.CYAN : PartyClient.rank(member.rank()).color;
       int nameW = font.width(name), w = 5 + nameW + 5 + font.width(line) + 3;
       int top = spot.edge() ? 14 : 0;
-      float alpha = friend.down() ? 0.62F + 0.38F * Mth.sin(now % 1200L / 1200.0F * Mth.TWO_PI) : 1.0F;
+      float alpha = friend.down() ? 0.8F + 0.2F * Mth.sin(now % 1200L / 1200.0F * Mth.TWO_PI) : 1.0F;
       return item(g, friend.down() ? "down" : "friend", name, spot, w, top + 15, spot.edge() ? 7.0F : 15.0F, scale, alpha, rank, (gg, f) -> {
          if (spot.edge()) {
             arrow(gg, w / 2.0F, 6.5F, spot.angle(), rank);
