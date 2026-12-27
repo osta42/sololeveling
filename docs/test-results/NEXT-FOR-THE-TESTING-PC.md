@@ -1,5 +1,7 @@
 # Next for the testing PC
 
+**USAGE NOW: STOP AT 92 PERCENT OF THE WEEK, begin nothing new after 88 (point 6, the owner's newer word, 27 December).** The paragraph below is older; what it says about pushing often still holds.
+
 **Usage, 2026-12-26 22:35, the owner's words: "go to 100 percent".** The stop at 80 percent of the week no longer holds, wherever it is written: work through this whole list, up to the week's limit (it stood at 71; it resets 30 December, 19:00 on eddiespc's clock). Because the limit can cut you off in the middle: commit and push after every finished piece, push a report after every point, and write in it what is half done. Extra paid usage is off; leave it off.
 
 ## NEW, 2026-12-26 21:05: start the map part now, beside the gate tests
