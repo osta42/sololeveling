@@ -16,7 +16,27 @@ DESKTOP-9HF0M4U. Branch `claude/gates-40`, commit **c4a82e8f**, Solo Leveling 2.
 No FAIL line and no error line in any log. "Can't keep up" once in each part.
 
 ## G2. The client self-test: PASSED
-`bash hollowcrown/tools/test-game.sh runSelftestClient -PwithTooltips -PwithJei -PwithPuffish`, 18:40 to 18:42: **425 passed, 0 failed**. No FAIL line and no error line. (423 were expected from 2.77.1.) Its 89 pictures: see the end of this part once looked at.
+`bash hollowcrown/tools/test-game.sh runSelftestClient -PwithTooltips -PwithJei -PwithPuffish`, 18:40 to 18:42: **425 passed, 0 failed**. No FAIL line and no error line. (423 were expected from 2.77.1.) Its 89 pictures were looked at as contact sheets: nothing cut off or on top of another. On the skill tree page (`sl-ui-skills-scale3`) two tab icons are black and purple (no picture found).
 
-## G3, G4
-Not done yet.
+## G3. Three gates again: PASSED
+s1 and c1 with `bash tools/gate-round.sh q11:s1-purge,c1-views` (beside G2 at first, then beside another session's builds), then a1 alone with `bash tools/gate-round.sh q12:a1-purge`. No errors.
+
+| Gate | Result | Lord, rising to falling | Heaviest blow taken | Lowest fps |
+|---|---|---|---|---|
+| s1 | **WON** after 4,388 ticks, chest, way out "home" | 39.75 s | 14.0 | 114 (not alone) |
+| a1 | **WON** after 3,824 ticks, chest, way out "home" | 43.75 s | 12.0 | **103** (alone) |
+
+The game is held at 120 fps, so most pictures say 117 to 119.
+
+- **s1, the light:** yes, light enough to read, and still a forge: orange from the furnace and the walls, dark above. The darkest ground is between the coal heaps (`960`): creatures there are found by their name tags first.
+- **c1, the dome:** no black patch looks like a hole any more. Enlarged, a few very small dark specks are left high up in the corners between the ribs (`c1-0-slit`).
+- **a1, the lowest frame rate:** the fall to 18 did not come here. The moment of the 103 is **not known**: the test keeps only the lowest number, and all 28 pictures are at 117 to 119. This PC is not eddiespc, so it does not show that the cause is gone there.
+
+Small things seen:
+- s1: after Brazhal falls his bar stays at 2% for some seconds, while the panel already says "Defeated" (`ending-3810` to `3870`).
+- a1: the Lord's name does not fit in his bar: "Oskarn, the Unrelieved Marsha".
+
+Pictures: `s1.jpg`, `c1.jpg`, `a1.jpg`, and six larger ones in `s1-c1-large.jpg`, in the folder of the same name.
+
+## G4
+Running.
