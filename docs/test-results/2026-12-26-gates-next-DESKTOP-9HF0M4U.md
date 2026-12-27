@@ -202,3 +202,8 @@ The title of fddc9618 says "checked with 1,000 chests a rank". That is wrong: th
 All of this is in 2.79.2, none of it in the installed 2.79.1.
 
 **Why the holds were easy in the pack:** the test sets its hunter to level 160 for every gate, whatever its rank. `<id>-plain` is new: a hold with a hunter of just the gate's rank and level, a sword and armour crafted the pack's way from a common material of that rank (graded two below it), real swings, time to run between creatures, no skills, no job. It is being measured with both rules.
+
+# 01:40: hunt and red of the 25 older gates: finished, all won
+**a7 Hunt WON** (4,618 ticks) and a4 Hunt won again, both on d6c4399b; s3 Hunt won on f050f38d. With the runs on fb010e3f every hunt and every red gate of the 25 is won by the test hunter.
+
+First two holds with the ordinary hunter, light game, new rule (vanilla gear, as Silent Gear is only in the pack): c3 WON, anchor down to 42 at the lowest reading; s8 WON, down to 21. So with ordinary gear a hold is a real fight, not the walk it was for the level 160 hunter. The whole pack with six holds (c3 c7 b3 a2 s8 s6), new rule and then the rule of 2.79.0, is running.
