@@ -97,12 +97,20 @@ public final class Milestones {
       lore(2), lore(50), new Milestone("lore_all", p -> Lore.all(d(p), (char)0)), new Milestone("lore_leaves", p -> Lore.all(d(p), 'l')),
       house(3), house(13), new Milestone("lore_house", p -> Lore.all(d(p), 'h')),
       question(1), question(2), question(3), question(4), question(5), question(6), question(7), question(8), question(9), question(10), question(11),
-      // the valley's fights (docs/overhaul/VALLEY-JOURNEY.md) know when a road is quiet and award these themselves
-      told("vale_road"), told("vale_roads"),
+      // the valley's fights (docs/overhaul/VALLEY-JOURNEY.md) tell ValleyRoads when a road is quiet, which remembers it for each hunter
+      new Milestone("vale_road", p -> d(p).num(ValleyRoads.QUIET) != 0), new Milestone("vale_roads", p -> d(p).num(ValleyRoads.QUIET) == 15),
+      new Milestone("vale_first", p -> Explored.allSeen(p).stream().anyMatch(Explored.places("valley")::contains)),
       // the ash (docs/story/QUESTBOOK.md, Act III): what Hollow Crown remembers for each hunter; everybody who was there when a Lord fell has beaten it
       new Milestone("places_1", p -> Explored.allSeen(p).stream().anyMatch(Explored.places("ash")::contains)),
       new Milestone("beacon_1", p -> Explored.allLamps(p).stream().anyMatch(Explored.places("ash")::contains)),
-      new Milestone("lord_any", p -> LORDS.stream().anyMatch(lord -> Explored.beaten(p, lord))), lord("crake"));
+      new Milestone("lord_any", p -> LORDS.stream().anyMatch(lord -> Explored.beaten(p, lord))), lord("crake"),
+      new Milestone("places_10", p -> Explored.allSeen(p).stream().filter(Explored.places("ash")::contains).count() >= 10),
+      place("broken-arch"), place("sunken-tower"), place("petrified-giants"), place("fallen-bastion"), place("waiting-town"), place("unfinished-king"), place("windmill-row"));
+
+   /** This hunter has seen the place of that name. */
+   static Milestone place(String name) {
+      return new Milestone("place_" + name.replace('-', '_'), p -> Explored.seen(p, name));
+   }
 
    static Milestone lord(String name) {
       return new Milestone("lord_" + name, p -> Explored.beaten(p, name));

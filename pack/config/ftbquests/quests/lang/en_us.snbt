@@ -11,8 +11,6 @@
 	chapter.2A601DAABA650048.title: "The Great Hunts"
 	chapter.2F36045821C9E37B.chapter_subtitle: ["There is no hurry any more."]
 	chapter.2F36045821C9E37B.title: "Act VII. Good Night"
-	chapter.362A6716EC64482A.chapter_subtitle: ["Six of them are out in the ash."]
-	chapter.362A6716EC64482A.title: "The Lords of the Ash"
 	chapter.3999003614632616.chapter_subtitle: ["Every Silent Gear station and what it is for."]
 	chapter.3999003614632616.title: "The Smithy"
 	chapter.3C506FD2F14D9B7D.chapter_subtitle: ["They were told: one night."]
@@ -39,6 +37,8 @@
 	chapter.65361DEE86337904.title: "Arms of a Hunter"
 	chapter.6FDDBCEB9DC6BD81.chapter_subtitle: ["Lower, if you would."]
 	chapter.6FDDBCEB9DC6BD81.title: "Act VI. The Lift"
+	chapter.7AF9E4DFEADED23C.chapter_subtitle: ["A funeral is waiting in the ash."]
+	chapter.7AF9E4DFEADED23C.title: "The Ashen Vigil"
 	chapter.7CF82865CCC12693.chapter_subtitle: ["The closer you come, the less there is."]
 	chapter.7CF82865CCC12693.title: "Act II. The Sickening Road"
 	chapter.7D4EF43B6E8FB4C9.chapter_subtitle: ["Good food keeps a hunter on their feet."]
@@ -106,6 +106,13 @@
 	]
 	quest.0298D0794F75B46A.quest_subtitle: "Defeat it"
 	quest.0298D0794F75B46A.title: "Maledictus"
+	quest.02B0B0D222AC4BD1.quest_desc: [
+		"&7&oIt's a good likeness."
+		""
+		"Lying in the dunes in pieces. You can climb in at the neck and look out at the eyes."
+	]
+	quest.02B0B0D222AC4BD1.quest_subtitle: "North-west"
+	quest.02B0B0D222AC4BD1.title: "The Unfinished King"
 	quest.0331360F74189532.quest_desc: [
 		"Just you, him, and the operating theatre."
 	]
@@ -152,6 +159,13 @@
 	]
 	quest.06643AE31227D57E.quest_subtitle: "Reach land level 85"
 	quest.06643AE31227D57E.title: "The Dirgemoor"
+	quest.068EFC9AC672B74C.quest_desc: [
+		"&7&oRooms by the night."
+		""
+		"Houses under the ash to their gutters. Three of them share a cellar."
+	]
+	quest.068EFC9AC672B74C.quest_subtitle: "South-west"
+	quest.068EFC9AC672B74C.title: "The Waiting Town"
 	quest.078D4227BDB9E878.quest_desc: [
 		"The only one here you have to build yourself."
 	]
@@ -331,13 +345,6 @@
 	]
 	quest.1431720CCF396E36.quest_subtitle: "Make a sword blueprint"
 	quest.1431720CCF396E36.title: "Blueprints"
-	quest.15D77D01B07E0213.quest_desc: [
-		"&7&oHe'll have one ready for you. It is a courtesy."
-		""
-		"Sunken graveyard, east by south. Watch the candles on his hat: the right door glows first. Lure him to a grave that fits."
-	]
-	quest.15D77D01B07E0213.quest_subtitle: "The grave"
-	quest.15D77D01B07E0213.title: "Tobit Crake"
 	quest.161C049524CA73DF.quest_desc: [
 		"Find one in its lands, or take one from a nest."
 	]
@@ -359,6 +366,13 @@
 	]
 	quest.16A17CC85CAF2701.quest_subtitle: "Reach level 10"
 	quest.16A17CC85CAF2701.title: "It Knows Your Name"
+	quest.16A5C4BD7CEB8A07.quest_desc: [
+		"&7&oOaks. They kept the height."
+		""
+		"There is a hollow under the greatest root, and the fallen one can be walked through."
+	]
+	quest.16A5C4BD7CEB8A07.quest_subtitle: "East, by the Physic Road"
+	quest.16A5C4BD7CEB8A07.title: "The Stone Trees"
 	quest.17482DC854E69003.quest_desc: [
 		"Every raided structure is held by one family of monsters. Clear one held by undead."
 	]
@@ -460,6 +474,13 @@
 	]
 	quest.228B6E84D0E57A65.quest_subtitle: "Learn a spell"
 	quest.228B6E84D0E57A65.title: "Magic, Step Three"
+	quest.22A7FF55E64E78F9.quest_desc: [
+		"&7&oYou're getting about."
+		""
+		"More than forty places stand out here. Most have a chest, a few have a cellar, and one has a bed."
+	]
+	quest.22A7FF55E64E78F9.quest_subtitle: "See ten places"
+	quest.22A7FF55E64E78F9.title: "Ten Graves Wide"
 	quest.233445132064DFBC.quest_desc: [
 		"&7&oThey'll nod to you. Nod back."
 		""
@@ -547,6 +568,13 @@
 	]
 	quest.2A17C457050ABF3D.quest_subtitle: "Mine diamonds, then keep going"
 	quest.2A17C457050ABF3D.title: "Closer Is Richer"
+	quest.2A28AD1C1BFE025D.quest_desc: [
+		"&7&oThey could have walked in."
+		""
+		"Five points, one keep, a strongroom below it."
+	]
+	quest.2A28AD1C1BFE025D.quest_subtitle: "South, by the Mourners' Way"
+	quest.2A28AD1C1BFE025D.title: "The Fallen Bastion"
 	quest.2B733C2E137A8831.quest_desc: [
 		"The floors below grow with you, so they never turn into a stroll."
 	]
@@ -590,6 +618,13 @@
 	]
 	quest.31CBC553130E8E7D.quest_subtitle: "Find Prismachasm"
 	quest.31CBC553130E8E7D.title: "Prismachasm"
+	quest.3267ED90D4F3133E.quest_desc: [
+		"&7&oShe rang herself into the ground, that one."
+		""
+		"Go in at the window and down."
+	]
+	quest.3267ED90D4F3133E.quest_subtitle: "North, by the Bearers' Road"
+	quest.3267ED90D4F3133E.title: "The Sunken Tower"
 	quest.33B175297AD824E1.quest_desc: [
 		"In the Ruined Citadel, in the End. Leaves Abyss Essence."
 	]
@@ -602,6 +637,15 @@
 	]
 	quest.33B2F7A8BCDB84D3.quest_subtitle: "Reach D rank"
 	quest.33B2F7A8BCDB84D3.title: "Counted Among Hunters"
+	quest.34436839E0EDE249.quest_desc: [
+		"&7&oThere was a baker on that corner."
+		""
+		"Sixteen places stand along the four roads and away from them. The System names the nearest you have not seen."
+		""
+		"Doorsteps, and no houses. Where does one put a whole town?"
+	]
+	quest.34436839E0EDE249.quest_subtitle: "See any place of the old town"
+	quest.34436839E0EDE249.title: "Somebody Lived Here"
 	quest.34C1C84579DC8B78.quest_desc: [
 		"&7&oIf you've a moment, there's a thing by the side door."
 		""
@@ -724,7 +768,7 @@
 	quest.3C2C72FD275A8CD5.quest_desc: [
 		"&7&oEverything was ordered in good time. It was only that nobody needed it."
 		""
-		"Six Lords, each on ground of their own, each with a sign that shows from far off, best at night. They are stronger than the land around them. Each comes back after six days."
+		"The Lords of the ash keep to ground of their own, each with a sign that shows from far off, best at night. They are stronger than the land around them. Each comes back after six days."
 		""
 		"It was holding something for the funeral. So are the others."
 		""
@@ -1521,6 +1565,20 @@
 	]
 	quest.7DB9853BB99D0705.quest_subtitle: "Did nobody come?"
 	quest.7DB9853BB99D0705.title: "No Visitors"
+	quest.7DD679B2F6E1A338.quest_desc: [
+		"&7&oThe gallery. One cushion on the front bench."
+		""
+		"A stair in the second pier goes up to the ledge."
+	]
+	quest.7DD679B2F6E1A338.quest_subtitle: "West, by the King's Road"
+	quest.7DD679B2F6E1A338.title: "Broken Arches"
+	quest.7DDB584645CA792A.quest_desc: [
+		"&7&oFresh bread. Do be careful."
+		""
+		"From the middle mill one can see the next beacon."
+	]
+	quest.7DDB584645CA792A.quest_subtitle: "South"
+	quest.7DDB584645CA792A.title: "Windmill Row"
 	quest.7E067842EF3AC220.quest_desc: [
 		"Keep the egg the way its kind likes until it hatches."
 	]
@@ -1581,6 +1639,7 @@
 	reward.00C1063D7FFE6596.title: "10% of a level"
 	reward.01034A888A32EAD4.title: "10% of a level"
 	reward.014B4C282443D829.title: "10% of a level"
+	reward.01D6977039493D52.title: "20% of a level"
 	reward.02B0DA1C8270D3C2.title: "10% of a level"
 	reward.02D19819820EBDD6.title: "10% of a level"
 	reward.033A2A1A23E38E88.title: "40% of a level"
@@ -1592,6 +1651,7 @@
 	reward.04BB1BBDA0CDDBBB.title: "15% of a level"
 	reward.04BD6F2B4CE346A8.title: "30% of a level"
 	reward.06F524197982D62D.title: "10% of a level"
+	reward.072F40FEBA598562.title: "20% of a level"
 	reward.07543EA9045F09A0.title: "15% of a level"
 	reward.076D04E85AD1C33D.title: "10% of a level"
 	reward.078919BEEC516BF5.title: "20% of a level"
@@ -1608,6 +1668,7 @@
 	reward.0C728EBB855C17E8.title: "30% of a level"
 	reward.0D220567E81543C0.title: "50% of a level"
 	reward.0D55F2457CAD85AA.title: "10% of a level"
+	reward.0D95939C83314DC8.title: "30% of a level"
 	reward.0DE1CE1A037FFD0D.title: "10% of a level"
 	reward.0EAEFFC0D2F88E20.title: "A whole level"
 	reward.0EBB0B68207B14A5.title: "20% of a level"
@@ -1615,6 +1676,7 @@
 	reward.0FEFB71A9B853D3B.title: "50% of a level"
 	reward.101D8C629CB4D5F7.title: "10% of a level"
 	reward.1030174B9DA412D9.title: "20% of a level"
+	reward.104BE965BC939B08.title: "10% of a level"
 	reward.106FADC1D115CAF7.title: "10% of a level"
 	reward.10A0BA382D46E6B4.title: "20% of a level"
 	reward.10C6CD2062AB3105.title: "10% of a level"
@@ -1648,6 +1710,7 @@
 	reward.1D6F7A737E558265.title: "10% of a level"
 	reward.1E1CD6E32B872D73.title: "10% of a level"
 	reward.1E96A0195D7894B1.title: "40% of a level"
+	reward.1EBB23C3923EB322.title: "15% of a level"
 	reward.1FF544EA489CB2D1.title: "10% of a level"
 	reward.207AF2D786B78E27.title: "10% of a level"
 	reward.208F8600627B6275.title: "25% of a level"
@@ -1669,10 +1732,12 @@
 	reward.2B5C7D439B52AC6F.title: "A whole level"
 	reward.2B97E0478E244063.title: "25% of a level"
 	reward.2BB54252A2A3869F.title: "15% of a level"
+	reward.2BD4C579C8EC2572.title: "15% of a level"
 	reward.2C0A27F8C9979776.title: "10% of a level"
 	reward.2C35624F3F70F391.title: "25% of a level"
 	reward.2C5993F267AF924D.title: "20% of a level"
 	reward.2CBC2D7A4ADAD79A.title: "40% of a level"
+	reward.2CC3E1207BCCBB75.title: "10% of a level"
 	reward.2D71AEFB1DBE7869.title: "10% of a level"
 	reward.2D867FFDADBBF7F8.title: "25% of a level"
 	reward.2DE5418AB1FAE047.title: "25% of a level"
@@ -1680,7 +1745,6 @@
 	reward.2F2747E5B1493305.title: "10% of a level"
 	reward.3025E69FD396FCB1.title: "30% of a level"
 	reward.303C126D2307A4E6.title: "10% of a level"
-	reward.307C478254799DAE.title: "40% of a level"
 	reward.31FEE4D8EDDD6C94.title: "10% of a level"
 	reward.3431948D43D39E69.title: "10% of a level"
 	reward.347746BF70E8AC09.title: "10% of a level"
@@ -1816,6 +1880,8 @@
 	reward.76E16C6686389353.title: "10% of a level"
 	reward.77204E13AA89184A.title: "20% of a level"
 	reward.78547D356B3E8886.title: "10% of a level"
+	reward.785EF35B7D1E285D.title: "10% of a level"
+	reward.78BD694E0E982BE9.title: "10% of a level"
 	reward.7A8B71A9D287F595.title: "10% of a level"
 	reward.7A994E979E2A45EA.title: "50% of a level"
 	reward.7B0210413591B8D8.title: "20% of a level"

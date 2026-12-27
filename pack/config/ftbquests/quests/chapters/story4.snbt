@@ -40,6 +40,21 @@
 		}
 		{
 			dependencies: ["05C5DF2244A60035" ]
+			icon: { count: 1, id: "minecraft:cobblestone_stairs" }
+			id: "34436839E0EDE249"
+			shape: "hexagon"
+			size: 1.5d
+			rewards: [
+				{ id: "1EBB23C3923EB322", type: "command", command: "/system reward @p 15", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
+			tasks: [
+				{ id: "19A087FC5919846A", type: "advancement", advancement: "solo_leveling:milestone/vale_first", criterion: "", icon: { count: 1, id: "minecraft:cobblestone_stairs" } }
+			]
+			x: 5.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["34436839E0EDE249" ]
 			icon: { count: 1, id: "minecraft:iron_bars" }
 			id: "25AFEA3EBBD9A239"
 			shape: "hexagon"
@@ -50,7 +65,7 @@
 			tasks: [
 				{ id: "2C3127EC419F11B5", type: "advancement", advancement: "solo_leveling:milestone/citadel_warden", criterion: "", icon: { count: 1, id: "minecraft:iron_bars" } }
 			]
-			x: 5.0d
+			x: 7.5d
 			y: 0.0d
 		}
 	]

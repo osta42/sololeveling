@@ -144,6 +144,11 @@ final class HouseCheck {
       }
       this.check("a Lord beaten counts for the two who were there and not for the third", !before && reached(a, "lord_any") && reached(a, "lord_crake") && reached(b, "lord_any") && reached(b, "lord_crake")
          && !reached(away, "lord_any") && !reached(away, "lord_crake"));
+      for (int road = 0; road < 4; road++) {
+         ValleyRoads.cleared(a, road);
+         boolean first = reached(a, "vale_road"), all = reached(a, "vale_roads");
+         this.check("a road made quiet counts for its hunter alone, and " + (road + 1) + " of 4 " + (road == 3 ? "are" : "are not") + " all", first && all == (road == 3) && !reached(b, "vale_road"));
+      }
    }
 
    private void run(ServerLevel level) throws ReflectiveOperationException {
