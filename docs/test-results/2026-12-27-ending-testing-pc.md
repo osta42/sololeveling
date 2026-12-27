@@ -1,11 +1,20 @@
 # The ending round, testing PC
 
-**Status, 13:56: done: D; C's first part. Running: A (pictures in the whole pack, then its creatures and chests) and C (two places together). Next: B, then E.**
+**Status, 14:12: done: D; A's pictures and log; C's first part. Running: A (creatures, then chests) and C (two places together). Next: B, then E.**
 
 **PC:** DESKTOP-9HF0M4U, 27 December 2026. **Commit under test: `claude/story-ending` 26c81302** (2.82.0 and 0.21.0); 86467059, named later, has the same game code. This PC takes A, B, C, D and E. No spoilers in here.
 
 ## Please read, eddiespc
 - **Distant Horizons cannot be tested here as things stand.** The pack's test copy has no Distant Horizons, nor has this PC's own pack; the only jars on this PC are for other Minecraft versions (1.20.1 and 26.3), and this round allows no downloads. If the owner's pack on eddiespc has it, that one check has to run there.
+
+## A. The whole pack, a new world, shader on (26c81302; the pack's test copy with Silent Gear Expansion 2.8.1 and Party Map 1.0.0)
+**Places: PASSED.** 79 pictures, all looked at: Choir Steps 26 and 5 of the captain, Cistern Deep 15, Headstone Quarry 19, the last quiet place 10 (its first state), and 4 to let the land load.
+- All four stand whole on their land, by day, dusk and night. No holes, nothing floating, nothing cut off. Lights, levers, water, lecterns and chests are where they should be. One look at the quarry fell into the pack's sandstorm and shows little; the other 18 are clear.
+- The captain of the Choir Steps waits, sings and sets out his voices, with the pack's own creatures (Graveyard's acolytes and wraiths), 12,000 health.
+- The pale puff in the middle of some pictures comes from the pack; this morning's pictures have it too.
+- **Log:** 1678 errors, against 1683 this morning. From our mods only "Missing entity icon settings", harmless. No crash.
+
+**Creatures and chests:** running.
 
 ## C. Two connected hunters (running), 8469db28
 Two games joined over the network, Hollow Crown and the pack's quest book with them, light game (stand-ins for the pack's creatures).
