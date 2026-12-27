@@ -11,7 +11,7 @@
 | N2, client self-test | **passed**: 426 passed, 0 failed |
 | N3, all 13 played (`-purge`) and seen (`-views`) | **passed**: 13 of 13 WON, chest with things in it, way out "home" |
 | N4, hunt, hold, red | **passed**: 13 of 13 WON, the c4 hold only after a fault was mended, see below |
-| N5, the whole pack, for all 23 | **first run passed** on d440e950; one fault found by it is mended (82ab9bd9) and is being run again |
+| N5, the whole pack, for all 23 | **passed** twice: d440e950, and **82ab9bd9** after the one fault found was mended |
 
 ## N3
 Three or four games ran beside each other, so the frame rates only say that nothing collapses.
@@ -106,3 +106,16 @@ The test hunter takes 8 percent of a Lord's health with each blow, so these seco
 - Drops: none of theirs. The 3 sticks, 11 wheat and 33 seeds counted with the Tide Specter lie there in every run: about 14 dry stalks of the place s6 itself fall off. s6 is installed already, so it was left alone.
 - Blocks: 15 of 16 changed none. **The Cloud Golem broke three slabs:** bosses of Legendary Monsters break what stands round them when they are struck, which is the hunter's turn, not theirs. In the run of this afternoon its lightning had also lit two fires. Mended in 82ab9bd9: they are refused, and lightning sent by a guest counts as the guest.
 - The Ferrous Wroughtnaut takes no blow from the front and stood still; it is no Lord of a gate.
+
+## Second run, on 82ab9bd9: passed
+22:12 to 22:30. The owner's world is unchanged. **16 of 16 bosses had their turn and none changed a block.** The new gate WON again; d8, c3, b4 and d3 (the Lords from Legendary Monsters) WON again, chest full, home; lowest 82 fps. The Possessed Paladin's body was still there when the watch ended: it was dead, its dying takes about 14 seconds, and it did the same before the change.
+
+Self-tests on 82ab9bd9, all 23 gates: 1,110 + 1,096 + 1,036 + 1,114 + 1,092 passed, 0 failed, out of memory 0. The client self-test last passed on 989e4051 (426, 0 failed); on 82ab9bd9 it has not run yet.
+
+# 3b: Party Map and the newest gates together in the whole pack
+`NEXT-FOR-THE-TESTING-PC.md` of 22:33 was read, with the new word on usage. Started 22:30: gates from **82ab9bd9** (2.79.0), Party Map 1.0.0 from **6d86d138** (sha256 744848e35139), a copy of New World (3).
+- The pack starts, the world opens, "party members are shown on: minimap yes, world map yes", both of Xaero's mods registered it.
+- One gate (rank A, placed by the world) entered and **WON**.
+- **No new errors:** compared with both runs of N5, the only different lines are random ids in messages of other mods.
+- Only one player was in it, so no friend was drawn in the whole pack itself; that was seen in the two-client trial. The rest of the run (the 16 bosses) was still going when this was written.
+- Tested with 2.79.0, not with the 2.78.0 the owner plays with; that pair passed in the two-client trial, without the rest of the pack.
