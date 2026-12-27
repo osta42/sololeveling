@@ -108,6 +108,10 @@ abstract class WasteSite {
 
    // ---- the place's own rule in its Lord's fight
 
+   /** It has just risen and waits: how far it looks about, for example. */
+   void risen(ServerLevel level, net.minecraft.world.entity.Mob lord) {
+   }
+
    /** The fight has begun: lower a gate, stand the things to strike ({@link LordGround#thing}). */
    void begun(ServerLevel level, net.minecraft.world.entity.Mob lord) {
    }

@@ -75,6 +75,8 @@ public final class ValleyPaths {
     */
    private static final Lead[] LEADS = {
          new Lead("stone-yard", PLAIN, -456, 5, -459, 10, -463, 16),
+         // from the road round to the front of the gate
+         new Lead("westgate", PLAIN, -690, 50, -701, 59, -711, 73, -716, 91, -718, 108, -715, 121),
          new Lead("schoolhouse", PLAIN, -782, -50, -770, -70, -754, -90, -746, -98),
          new Lead("fever-house", FAINT, 546, -170, 570, -182, 590, -186),
          new Lead("root-cellar", PLAIN, 450, 366, 434, 350, 426, 330, 426, 310, 426, 290, 438, 270, 458, 246),
