@@ -209,9 +209,13 @@ final class LordGround {
       }
       for (WasteSite site : Places.ALL) {
          if (site.lord() != null) {
-            tick(level, site, fight(site));
+            Fight f = fight(site);
+            tick(level, site, f);
+            if (!f.begun && may(level, site)) {
+               FarSigns.show(level, site);
+            }
          }
-         if (level.getGameTime() % 20 == 7 && (site.lord() == null || FIGHTS.get(site.name).body != null) && !level.getPlayers(p -> !p.isSpectator() && off(site, p) < 340).isEmpty()) {
+         if (level.getGameTime() % 20 == 7 && !level.getPlayers(p -> !p.isSpectator() && off(site, p) < 340).isEmpty()) {
             site.seen(level);
          }
       }
@@ -498,11 +502,21 @@ final class LordGround {
       }
    }
 
+   /** The System's one line when a Lord of the ash falls (docs/story/NAMES.md): its short name, or `own` if it has none, in bold. */
+   static net.minecraft.network.chat.Component rest(String place, net.minecraft.network.chat.Component own) {
+      var name = net.minecraft.network.chat.Component.translatableWithFallback("rest.hollow_crown." + place, own.getString()).withStyle(s -> s.withBold(true).withColor(0xFFFFFF));
+      return net.minecraft.network.chat.Component.translatable("waste.hollow_crown.system").withColor(0x4FD8FF).append(" ")
+            .append(net.minecraft.network.chat.Component.translatable("waste.hollow_crown.rest" + (place.equals("vigil-field") ? ".cortege" : ""), name).withColor(0xA8C8DC));
+   }
+
    /** Everybody who was there has beaten it, and has spoils of their own: those on its ground, and those who struck it and are still near. */
    private static void fallen(ServerLevel level, WasteSite site, Fight f, LivingEntity body) {
       Lord lord = site.lord();
       for (ServerPlayer player : level.getPlayers(p -> !p.isSpectator() && (off(site, p) <= site.reach + EDGE || f.struck.contains(p.getUUID()) && off(site, p) < SEEN))) {
          Explored.beatenBy(player, site, lord.called);
+         if (site.area == Places.Area.ASH) {
+            player.sendSystemMessage(rest(site.name, body.getName()));
+         }
          if (!lord.loot.isEmpty()) {
             var table = level.getServer().reloadableRegistries().getLootTable(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.LOOT_TABLE, ResourceLocation.fromNamespaceAndPath(HollowCrown.MODID, lord.loot)));
             var with = new net.minecraft.world.level.storage.loot.LootParams.Builder(level).withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.ORIGIN, body.position())

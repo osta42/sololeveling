@@ -13,22 +13,23 @@ final class Places {
    /** The regions: what a place's surroundings allow, and where what belongs to it is saved. Names and keys are for ever. */
    enum Area {
       /** The ring from 1,500 to 3,000 blocks. Old and new places; each may shape its ground. */
-      ASH("ash", "WasteSite", true, 7200, WasteHostiles.CLEARED, "hc_ash_known", "hollow_crown_lords"),
+      ASH("ash", "WasteSite", true, 7200, 60, WasteHostiles.CLEARED, "hc_ash_known", "hollow_crown_lords"),
       /** The valley and the wood round it, up to 1,500. The land stays as it is: places stand on footings. */
-      VALLEY("valley", "ValeSite", false, 4800, "hc_vale_places", "hc_vale_known", "hollow_crown_vale_lords");
+      VALLEY("valley", "ValeSite", false, 4800, 24, "hc_vale_places", "hc_vale_known", "hollow_crown_vale_lords");
 
       final String called, prefix;
       final boolean shapes;
-      /** Ticks at least between two of the System's hints here. */
-      final int every;
+      /** Ticks between two of the System's hints here (Pointing), and from how many blocks beyond its reach a place counts as seen. */
+      final int every, sight;
       /** Where a hunter's fallen companies and all else about them is saved, and the world's own list of fallen Lords. */
       final String cleared, known, lords;
 
-      Area(String called, String prefix, boolean shapes, int every, String cleared, String known, String lords) {
+      Area(String called, String prefix, boolean shapes, int every, int sight, String cleared, String known, String lords) {
          this.called = called;
          this.prefix = prefix;
          this.shapes = shapes;
          this.every = every;
+         this.sight = sight;
          this.cleared = cleared;
          this.known = known;
          this.lords = lords;

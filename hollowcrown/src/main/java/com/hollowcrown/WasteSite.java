@@ -39,6 +39,11 @@ abstract class WasteSite {
       return Waste.Rank.MEDIUM;
    }
 
+   /** What the System calls it before it is seen: a word of {@code kind.hollow_crown.*}. */
+   String kind() {
+      return this.lord() != null ? "lord" : this.rank().name().toLowerCase(java.util.Locale.ROOT);
+   }
+
    /**
     * In the ash: true holds the land's own dunes and ridges level here before {@link #ground} is asked (it comes back over as
     * many blocks again as the place reaches), false leaves them. Means nothing elsewhere.
@@ -94,6 +99,11 @@ abstract class WasteSite {
    /** Whether the Lord may stand here now, besides the general rules: at night only, or once something has been done. */
    boolean ready(ServerLevel level) {
       return true;
+   }
+
+   /** What shows its Lord's ground from far off, twice a second for one hunter while the Lord waits ({@link FarSigns}). */
+   void sign(FarSigns.Brush brush) {
+      FarSigns.draw(brush);
    }
 
    // ---- the place's own rule in its Lord's fight

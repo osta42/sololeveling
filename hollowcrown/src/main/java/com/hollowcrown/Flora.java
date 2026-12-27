@@ -222,7 +222,7 @@ public final class Flora {
       boolean free(int px, int pz, double reach, double room) {
          double r = Math.hypot(px, pz);
          int all = (int) Math.ceil(reach);
-         if (r > Region.FOG_WALL - 14 - all || !Range.ash(px, pz, r) || Terrain.trail(px, pz) < 8 + reach || Camps.near(px, pz, all + 9) || Waste.near(px, pz, all + 6)) {
+         if (r > Region.FOG_WALL - 14 - all || !Range.ash(px, pz, r) || Terrain.trail(px, pz) < 8 + reach || RingLine.way(px, pz) < 8 + reach || Camps.near(px, pz, all + 9) || Waste.near(px, pz, all + 6)) {
             return false;
          }
          // the stone giants stand alone: bare ash round them, so their outline is clean from the road
@@ -297,7 +297,7 @@ public final class Flora {
       }
 
       void drift(double px, double pz, double high, double west, double wide) {
-         if (!this.outside((int) px, (int) pz, (int) Math.ceil(Math.max(west, wide))) && Terrain.trail((int) px, (int) pz) > 4 + Math.max(west, wide)) {
+         if (!this.outside((int) px, (int) pz, (int) Math.ceil(Math.max(west, wide))) && Math.min(Terrain.trail((int) px, (int) pz), RingLine.way(px, pz)) > 4 + Math.max(west, wide)) {
             this.drifts.add(new Drift(px, pz, high, west, wide));
          }
       }

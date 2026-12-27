@@ -405,6 +405,18 @@ public final class WasteCheck {
       if (t == 0) {
          Explored.listen((p, what) -> HEARD.add(what));
          check(!Explored.seen(hunter, site.name) && !Explored.at(hunter, site.name), "a place nobody has been to is not seen");
+         for (String n : List.of("rays-shoal", "cairn-saddle", "dry-quay", "unlit-pyre", "pale-kneel", "open-graves", "vigil-field", site.name)) {
+            Places.Row row = Places.row(n);
+            WasteSite far = new WasteSite(n) {
+               @Override
+               void build(WasteKit k) {
+               }
+            };
+            hunter.moveTo(row.x() + 200, 90, row.z());
+            for (int i = 0; i < 30; i++) { // whatever it draws, it can be drawn
+               far.sign(new FarSigns.Brush(level, hunter, far, i, i % 2 == 0, true));
+            }
+         }
          go(level, site.x + 30, site.z, 5);
       } else if (t == 60) {
          first = f.body;
@@ -438,6 +450,8 @@ public final class WasteCheck {
          check(!first.isAlive() && WasteSiteSampleGround.ended == 1 && WasteSiteSampleGround.won, "then it falls, and the place is told that it was won");
          long away = LordGround.away(level, site);
          check(away > 71900 && away <= 72000, "its own return time: " + away);
+         String rests = LordGround.rest("open-graves", hunter.getName()).getString() + "|" + LordGround.rest("vigil-field", hunter.getName()).getString() + "|" + LordGround.rest(site.name, net.minecraft.network.chat.Component.literal("Somebody")).getString();
+         check(rests.equals("[System] Tobit Crake may rest.|[System] The Cortege has set it down.|[System] Somebody may rest."), "the System's line for a fallen Lord: " + rests);
          check(Explored.beaten(hunter, "sample-captain") && Explored.beaten(friend, "sample-captain") && HEARD.contains("beaten/sample-captain"), "both hunters have beaten it, also the one who never struck");
          var items = level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, first.getBoundingBox().inflate(6), e -> e.getTarget() != null);
          check(items.stream().anyMatch(e -> e.getTarget().equals(hunter.getUUID())) && items.stream().anyMatch(e -> e.getTarget().equals(friend.getUUID())), "each has spoils of their own (" + items.size() + " stacks)");
@@ -447,6 +461,32 @@ public final class WasteCheck {
                && LordGround.State.of(level, Places.Area.ASH).back(site.name) > 0, "each region has ids and a store of its own");
          t = -1; // on to the valley's place
       }
+   }
+
+   private static void points(ServerLevel level, WasteSite yard) {
+      check(Pointing.wind(10, 0).equals("east") && Pointing.wind(0, -10).equals("north") && Pointing.wind(-10, 9).equals("south-west") && Pointing.area(0, 0) == null && Pointing.area(1000, 0) == Places.Area.VALLEY
+            && Pointing.area(-1800, 0) == Places.Area.ASH && Pointing.area(3100, 0) == null, "winds and regions are told apart");
+      check(!Pointing.hint(hunter, Places.Area.VALLEY) || Places.sites(Places.Area.VALLEY).size() > 1, "nothing is pointed at where all is seen");
+      hunter.moveTo(1700, 90, 200);
+      Pointing.WALKS.clear();
+      long now = 1000000;
+      boolean soon = Pointing.walk(hunter, now), first = Pointing.walk(hunter, now + 1000), again = Pointing.walk(hunter, now + 2000), later = Pointing.walk(hunter, now + 1000 + Places.Area.ASH.every);
+      hunter.setLastHurtMob(net.minecraft.world.entity.EntityType.HUSK.create(level));
+      boolean fight = Pointing.walk(hunter, now + 1000 + 3L * Places.Area.ASH.every);
+      check(!soon && first && !again && later && !fight, "a hint on coming in, none too soon, the next after its time, none in a fight: " + soon + first + again + later + fight);
+      int three = Pointing.nearest(hunter, Places.Area.ASH, 3), all = Pointing.all(hunter, Places.Area.ASH);
+      WasteSite beacon = Places.of("beacon-north-west");
+      hunter.moveTo(beacon.x, 90, beacon.z);
+      int quarter = Pointing.quarter(hunter, beacon);
+      check(three == 3 && all >= Waste.SITES.size() - 1 && quarter >= 4 && quarter < all / 2, "marks: the nearest " + three + ", all " + all + ", the beacon's quarter " + quarter);
+      var hint = net.minecraft.network.chat.Component.translatable(Pointing.HINT, net.minecraft.network.chat.Component.literal("A great ruin"), 640L, net.minecraft.network.chat.Component.translatable("wind.hollow_crown.north-east"), net.minecraft.network.chat.Component.literal("-12, 80, 1900"));
+      var marked = com.hollowcrown.client.PointingLine.shown(hint, true, true);
+      var click = marked.getSiblings().get(marked.getSiblings().size() - 1).getStyle().getClickEvent();
+      check(com.hollowcrown.client.PointingLine.shown(hint, true, false).getString().equals("[System] A great ruin, 640 blocks north-east (-12, 80, 1900)") && com.hollowcrown.client.PointingLine.shown(hint, false, true) == null
+            && click != null && click.getValue().equals("/xaero_waypoint_add:A great ruin:G:-12:80:1900:11:false:0:Internal-overworld-waypoints"), "the hunter's own line: " + marked.getString());
+      check(!Explored.lamp(hunter, beacon.name), "no lamp yet");
+      Explored.lampOf(hunter, beacon);
+      check(Explored.lamp(hunter, beacon.name) && HEARD.contains("lamp/beacon-north-west"), "a lamp is kept and told");
    }
 
    /** A place in the valley's wood: on the land as it is, no tree on it, its guards counted in the valley's own number. */
@@ -483,6 +523,7 @@ public final class WasteCheck {
       } else if (t == 200) {
          CompoundTag saved = CitadelHostiles.saved(hunter);
          check(WasteHostiles.cleared(hunter, c) && saved.getLong("hc_vale_places") == 1L << 60 && saved.getLong("hc_waste_places") == 0, "its fallen guards are in the valley's number, the ash's is untouched");
+         points(level, site);
          done = true;
       }
    }
