@@ -50,6 +50,8 @@ public final class PartyTrial {
    private static MinecraftServer server;
    private static Thread director;
    private static int passed, failed;
+   /** The world of the run before, opened again. */
+   public static final boolean AGAIN = ONLY.equals("again");
    private static final Map<String, Integer> SENT = new HashMap<>();
    /** Nobody of the two can die while this is set; the creatures don't know. */
    private static volatile boolean kept = true;
@@ -537,6 +539,137 @@ public final class PartyTrial {
       check(until(15, () -> has("guest", "lore_q4")) && (!book || until(15, () -> done("guest", "qu_4"))), "guest reads the new piece: the page is done (%s)", see("guest", "quests"));
       go(() -> Lore.envelope(player("guest"), 4));
       check(on(() -> Lore.opened(Sys.data(player("guest")), 4)), "and the envelope opens");
+   }
+
+   /** Both ride to the last floor and win it; its page comes to each a minute later, to one of them at the next login. */
+   private static void last() {
+      home(true);
+      Lore.Piece page = Lore.PIECES.get("z1");
+      go(() -> Floors.setCleared(server, 19));
+      ask(20, null);
+      tell("guest", "yes");
+      arrived(20, 60);
+      win(20);
+      long won = System.currentTimeMillis();
+      check(on(() -> !Lore.has(Sys.data(player("host")), page) && !Lore.has(Sys.data(player("guest")), page)), "the last floor is won and nobody has a page yet");
+      sleep(8);
+      tell("guest", "leave");
+      check(until(20, () -> on(() -> server.getPlayerList().getPlayers().size() == 1)), "one of them goes home early");
+      check(until(75, () -> on(() -> Lore.has(Sys.data(player("host")), page))), "the other has it after a while");
+      long came = (System.currentTimeMillis() - won) / 1000;
+      check(came > 50 && came < 75, "a minute after the win (%d s)", came);
+      tell("guest", "join");
+      check(until(60, () -> on(() -> server.getPlayerList().getPlayers().size() == 2) && is("guest", "in", true)), "the first one comes back");
+      check(until(20, () -> on(() -> Lore.has(Sys.data(player("guest")), page))), "and has theirs at the login");
+      for (String who : List.of("host", "guest")) {
+         if (!see(who, "screen").isEmpty()) {
+            tell(who, "close");
+         }
+         check(on(() -> player(who).getInventory().items.stream().filter(i -> Lore.of(i) == page).count()) == 1, "%s: one in the bag", who);
+         go(() -> Lore.open(player(who), page));
+         check(until(8, () -> is(who, "page", "z1")) && see(who, "text").contains("Visitors: two."), "%s: it opens, and counts them both", who);
+         tell(who, "close");
+      }
+      sleep(5);
+      check(on(() -> List.of("host", "guest").stream().allMatch(w -> player(w).getInventory().items.stream().filter(i -> Lore.of(i) == page).count() == 1)), "nobody gets a second one");
+   }
+
+   private static String word() {
+      try (var in = Lore.class.getResourceAsStream("/assets/solo_leveling_lore/lang/en_us.json")) {
+         return java.util.Arrays.stream(new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8).split("\\P{L}+")).filter(LoreEnd::right).findFirst().orElseThrow();
+      } catch (java.io.IOException e) {
+         throw new RuntimeException(e);
+      }
+   }
+
+   private static void hand(String who, String name) {
+      go(() -> {
+         var stack = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.COBBLESTONE, 3);
+         stack.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME, Component.literal(name));
+         player(who).getInventory().setItem(4, stack);
+      });
+      tell(who, "hold 4");
+      sleep(1);
+   }
+
+   private static BlockPos quarry() {
+      BlockPos middle = on(() -> Explored.where(LoreEnd.SITE));
+      for (String who : List.of("host", "guest")) {
+         go(() -> server.overworld().getChunk(middle.getX() + 20 >> 4, middle.getZ() >> 4));
+         as(who, "tp @s " + (middle.getX() + 20.5) + " 59.1 " + (middle.getZ() + (who.equals("host") ? -0.2 : 1.2)) + " -90 -15");
+      }
+      until(60, () -> is("host", "sees", 2) && is("guest", "sees", 2));
+      sleep(4);
+      return middle;
+   }
+
+   /** The king's stone: one names it, the other sees a flower and nothing else, and can still do it. Never prints the name. */
+   private static void stone() {
+      boolean book = !is("host", "quests", "none");
+      // every page before it done, so that the riddle's own can be
+      go(() -> {
+         for (String who : List.of("host", "guest")) {
+            Milestones.ALL.stream().map(Milestones.Milestone::id).filter(m -> !m.equals("king_named") && !m.equals("veda_after") && !m.startsWith("lore_q")).forEach(m -> Milestones.award(player(who), m));
+         }
+      });
+      BlockPos middle = quarry(), low = new BlockPos(middle.getX() + 23, 60, middle.getZ() + 1);
+      check(on(() -> LoreEnd.stone(server.overworld(), low)), "the stone stands");
+      check(until(30, () -> on(() -> LoreKeep.at(server.overworld(), new BlockPos(middle.getX() + 22, 61, middle.getZ())) != null)), "its sign is there");
+      shot("30-stone-before");
+      String use = "use " + low.getX() + " " + low.getY() + " " + low.getZ();
+      sleep(15);
+      for (String who : List.of("host", "guest")) {
+         tell(who, "close");
+         tell(who, "clear");
+      }
+      hand("host", "Nobody");
+      tell("host", use);
+      sleep(2);
+      check(is("host", "page", "") && !has("host", "king_named") && is("host", "lilies", 0) && is("host", "held.count", 3) && see("host", "chat").isEmpty() && see("guest", "chat").isEmpty(), "a wrong name: nothing to be seen, nothing used up, nothing in the chat");
+      hand("host", " " + word().toUpperCase(java.util.Locale.ROOT) + "!");
+      tell("host", use);
+      check(until(6, () -> is("host", "page", "z3")) && see("host", "text").contains(word().toUpperCase(java.util.Locale.ROOT)) && see("host", "text").contains("Rowan") && !see("host", "text").contains("("), "the right name: the page is on the finder's screen, with name and finder");
+      check(is("host", "letters", "100") && see("host", "text").endsWith(Lore.STONE + "*"), "and the porter's line under it");
+      sleep(2);
+      check(is("guest", "page", "") && is("guest", "letters", "") && is("guest", "held", "") && on(() -> !Lore.has(Sys.data(player("guest")), Lore.PIECES.get("z3"))), "the other's game was sent nothing of it");
+      check(is("host", "lilies", 1) && is("guest", "lilies", 1), "both see one flower (%s, %s)", see("host", "lilies"), see("guest", "lilies"));
+      check(is("host", "held.count", 3), "what bore the name is not used up");
+      check(until(20, () -> has("host", "king_named")) && !has("guest", "king_named"), "it counts for the finder alone");
+      if (book) {
+         check(until(30, () -> done("host", "lo_seventh")) && !done("guest", "lo_seventh"), "so does the page (%s / %s)", see("host", "quests"), see("guest", "quests"));
+      }
+      check(!see("host", "chat").toLowerCase(java.util.Locale.ROOT).contains(word()) && !see("guest", "chat").toLowerCase(java.util.Locale.ROOT).contains(word()) && !see("guest", "chat").contains("Rowan"), "no word of it in either chat");
+      tell("host", "close");
+      sleep(1);
+      shot("31-stone-after");
+      hand("guest", "  " + word() + " ");
+      tell("guest", use);
+      check(until(6, () -> is("guest", "page", "z3")) && see("guest", "text").contains("Tamsin") && !see("guest", "text").contains("Rowan") && is("host", "page", ""), "the other can still find it out, and stands on their own page");
+      check(until(5, () -> is("host", "lilies", 2) && is("guest", "lilies", 2)), "a second flower");
+      tell("guest", "close");
+      // somebody who comes to the place for the first time reads its sign, with the gap
+      go(() -> Lore.forget(player("guest"), Lore.PIECES.get("v22")));
+      tell("guest", "hold 5");
+      sleep(1);
+      tell("guest", "use " + (middle.getX() + 22) + " 61 " + middle.getZ());
+      check(until(6, () -> is("guest", "page", "v22")) && !see("guest", "text").toLowerCase(java.util.Locale.ROOT).contains(word()), "the sign keeps its gap for whoever reads it now");
+      tell("guest", "close");
+   }
+
+   /** The same world after both games were shut: bash tools/party-trial.sh again, after "stone". */
+   private static void again() {
+      check(on(() -> List.of("host", "guest").stream().allMatch(w -> Lore.read(Sys.data(player(w)), Lore.PIECES.get("z3")))), "after a restart both still have their page");
+      check(is("host", "letters", "") && has("host", "king_named") && has("guest", "king_named"), "and their milestone");
+      BlockPos middle = quarry();
+      check(until(10, () -> is("host", "lilies", 2) && is("guest", "lilies", 2)), "the flowers stand (%s)", see("host", "lilies"));
+      go(() -> Lore.again(player("host"), Lore.number("z3")));
+      check(until(6, () -> is("host", "page", "z3")) && see("host", "text").contains(word().toUpperCase(java.util.Locale.ROOT)) && see("host", "text").endsWith(Lore.STONE + "*"), "the page is read again, whole");
+      tell("host", "close");
+      hand("host", word());
+      tell("host", "use " + (middle.getX() + 23) + " 60 " + (middle.getZ() + 1));
+      sleep(3);
+      check(is("host", "lilies", 2), "naming it again brings no third flower");
+      tell("host", "close");
    }
 
    private static void lord() {
@@ -1558,6 +1691,8 @@ public final class PartyTrial {
             sleep(6);
             if (CROWN) {
                part("lord", PartyTrial::lord);
+               part("stone", PartyTrial::stone);
+               part("again", PartyTrial::again);
             } else {
             part("story", PartyTrial::story);
             part("fourth", PartyTrial::fourth);
@@ -1572,6 +1707,7 @@ public final class PartyTrial {
             part("boss", PartyTrial::boss);
             part("support", PartyTrial::support);
             part("marks", PartyTrial::marks);
+            part("last", PartyTrial::last);
             }
          }
       } catch (Throwable e) {

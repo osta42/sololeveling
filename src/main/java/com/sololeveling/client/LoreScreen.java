@@ -57,7 +57,7 @@ public final class LoreScreen extends Screen {
       this.stand = stand;
    }
 
-   private String words(int part) {
+   String words(int part) {
       String words = this.stand != null ? this.stand[part] : LoreText.words(this.piece.key() + (part == 0 ? ".title" : part == 1 ? ".by" : ".text"));
       var hunter = net.minecraft.client.Minecraft.getInstance().player;
       // the last pages say something else to each hunter

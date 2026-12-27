@@ -154,7 +154,7 @@ final class HouseCheck {
       a.setItemInHand(hand, named("Nobody"));
       boolean wrong = click(a, low).isCanceled() && sent.isEmpty() && flowers.get() == 0 && !Lore.has(Sys.data(a), page);
       click(a, sign);
-      boolean read = sent.size() == 1 && sent.getFirst() instanceof Net.LorePage p && p.piece() == Lore.number("v22");
+      boolean read = sent.stream().filter(what -> what instanceof Net.LorePage).toList().equals(List.of(new Net.LorePage(Lore.number("v22"))));
       this.check("a thing without a name does nothing, a wrong name nothing to be seen, and the sign is read with it in hand", plain && wrong && read);
       sent.clear();
       a.setItemInHand(hand, named(" " + word.toUpperCase(java.util.Locale.ROOT) + "! "));

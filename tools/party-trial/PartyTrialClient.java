@@ -79,7 +79,13 @@ public final class PartyTrialClient {
             mc.options.guiScale().set(2);
             mc.getWindow().setWindowed(1280, 720);
             mc.resizeDisplay();
-            if (WHO.equals("host")) {
+            if (WHO.equals("host") && PartyTrial.AGAIN) {
+               try (var saves = Files.list(mc.gameDirectory.toPath().resolve("saves"))) {
+                  mc.createWorldOpenFlows().openWorld(saves.map(p -> p.getFileName().toString()).filter(n -> n.startsWith("party-")).sorted().toList().getLast(), () -> {});
+               } catch (java.io.IOException e) {
+                  throw new RuntimeException(e);
+               }
+            } else if (WHO.equals("host")) {
                LevelSettings settings = new LevelSettings("party", GameType.SURVIVAL, false, Difficulty.NORMAL, true, new GameRules(), WorldDataConfiguration.DEFAULT);
                mc.createWorldOpenFlows().createFreshLevel("party-" + System.currentTimeMillis(), settings, new WorldOptions(1L, false, false),
                   r -> r.lookupOrThrow(Registries.WORLD_PRESET).getOrThrow(PartyTrial.CROWN ? WorldPresets.NORMAL : WorldPresets.FLAT).value().createWorldDimensions(), new TitleScreen());
@@ -122,6 +128,14 @@ public final class PartyTrialClient {
             }
          }
          case "look" -> LoreHud.look();
+         // a real click on a block, with what is in the hand
+         case "use" -> {
+            var at = new net.minecraft.core.BlockPos(Integer.parseInt(a[1]), Integer.parseInt(a[2]), Integer.parseInt(a[3]));
+            mc.gameMode.useItemOn(mc.player, net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(at), net.minecraft.core.Direction.WEST, at, false));
+         }
+         case "hold" -> {
+            mc.player.getInventory().selected = Integer.parseInt(a[1]);
+         }
          case "records" -> mc.setScreen(new StatusScreen(StatusScreen.Page.RECORDS));
          case "claim" -> claim(a[1]);
          case "party" -> mc.setScreen(new StatusScreen(StatusScreen.Page.PARTY));
@@ -186,7 +200,7 @@ public final class PartyTrialClient {
             return "";
          }
          StringBuilder done = new StringBuilder();
-         for (String page : List.of("re_first", "ga_gate", "ga_gates10", "lo_crake", "lo_start", "qu_4")) {
+         for (String page : List.of("re_first", "ga_gate", "ga_gates10", "lo_crake", "lo_start", "qu_4", "lo_seventh", "st_kneel", "fw_open")) {
             Object quest = file.getMethod("getQuest", long.class).invoke(own, book("quest/" + page));
             if (quest != null && (Boolean)team.getClass().getMethod("isCompleted", Class.forName("dev.ftb.mods.ftbquests.quest.QuestObject")).invoke(team, quest)) {
                done.append(page).append(' ');
@@ -266,6 +280,9 @@ public final class PartyTrialClient {
          s.put("bag", java.util.stream.IntStream.range(0, mc.player.getInventory().getContainerSize()).mapToObj(i -> mc.player.getInventory().getItem(i)).filter(i -> !i.isEmpty()).map(i -> i.getHoverName().getString()).collect(Collectors.joining(";")));
          s.put("health", "" + mc.player.getHealth());
          s.put("page", mc.screen instanceof LoreScreen page ? page.piece.id() : "");
+         s.put("text", mc.screen instanceof LoreScreen page ? page.words(2).replace('\n', '|') : "");
+         s.put("held.count", "" + mc.player.getMainHandItem().getCount());
+         s.put("lilies", "" + net.minecraft.core.BlockPos.betweenClosedStream(mc.player.blockPosition().offset(-8, -4, -8), mc.player.blockPosition().offset(8, 4, 8)).filter(at -> mc.level.getBlockState(at).is(net.minecraft.world.level.block.Blocks.LILY_OF_THE_VALLEY)).count());
          Net.LoreHeld held = LoreHud.held();
          s.put("held", held == null ? "" : held.who() + " " + com.sololeveling.Lore.byNumber(held.piece()).id());
          s.put("letters", LoreHud.LETTERS.keySet().stream().sorted().map(String::valueOf).collect(Collectors.joining(" ")));
