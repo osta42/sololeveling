@@ -9,6 +9,8 @@ import org.joml.Vector4f;
 final class MarkLayout {
    /** How far from the screen's sides, its top and its bottom (the hotbar) a mark must be to count as on the screen. */
    static final int SIDE = 16, TOP = 16, BOTTOM = 48;
+   /** An arrow at the bottom edge stands this far up, so that its words are over the bars of health, food, armour and air. */
+   static final int LIFT = 78;
    /** Around the crosshair: from {@link #CLEAR} pixels in, a mark is at its faintest; from {@link #FULL} out it is whole. */
    static final float CLEAR = 5.0F, FULL = 26.0F, FAINTEST = 0.18F;
 
@@ -38,7 +40,7 @@ final class MarkLayout {
          dy = 1.0F;
       }
       float midX = width / 2.0F, midY = height / 2.0F;
-      float toX = midX - SIDE, toY = dy < 0.0F ? midY - TOP : midY - BOTTOM;
+      float toX = midX - SIDE, toY = dy < 0.0F ? midY - TOP : midY - LIFT;
       float t = Math.min(dx == 0.0F ? Float.MAX_VALUE : toX / Math.abs(dx), dy == 0.0F ? Float.MAX_VALUE : toY / Math.abs(dy));
       return new Spot(midX + dx * t, midY + dy * t, true, (float)Math.toDegrees(Math.atan2(dy, dx)));
    }

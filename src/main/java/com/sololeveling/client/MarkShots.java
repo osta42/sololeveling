@@ -36,7 +36,7 @@ final class MarkShots {
       check.accept("a mark straight ahead is in the middle of the screen", !ahead.edge() && Math.abs(ahead.x() - 400) < 0.5F && Math.abs(ahead.y() - 225) < 0.5F);
       check.accept("one to the right waits at the right edge and points there", right.edge() && right.x() > 780 && Math.abs(right.angle()) < 20.0F);
       check.accept("one behind to the left waits at the left edge", left.edge() && left.x() < 20 && Math.abs(left.angle()) > 160.0F);
-      check.accept("one right behind is at an edge, not mirrored to the front", behind.edge() && behind.y() >= 450 - MarkLayout.BOTTOM - 0.5F);
+      check.accept("one right behind is at the bottom edge over the health bar, not mirrored to the front", behind.edge() && Math.abs(behind.y() - (450 - MarkLayout.LIFT)) < 0.5F);
       check.accept("one overhead is at the top", above.edge() && above.y() <= MarkLayout.TOP + 0.5F && Math.abs(above.angle() + 90.0F) < 1.0F);
       check.accept("a mark on the crosshair is faint, one away from it is whole", MarkLayout.fade(390, 215, 20, 20, 800, 450) < 0.25F && MarkLayout.fade(500, 215, 60, 20, 800, 450) == 1.0F);
       List<MarkLayout.Box> ten = new ArrayList<>();
