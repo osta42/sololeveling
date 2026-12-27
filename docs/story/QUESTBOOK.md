@@ -287,7 +287,7 @@ White texts name what is there and how it is found. **No page needs anything but
 | `va_cistern` | The Cistern Deep · South | *There's a drain in our reservoir. I never asked where it goes.* / The largest cellar in the ash. Three levers let the water out of its hall. | `minecraft:prismarine_bricks` | 30 | -1.75, 5.25 |
 | `va_king` | The Unfinished King · North-west | *It's a good likeness.* / Lying in the dunes in pieces. You can climb in at the neck and look out at the eyes. | `minecraft:quartz_pillar` | 20 | -3.5, -5.25 |
 | `va_aqueduct` | The Dry Aqueduct · North | *We were always told it was borrowed.* / The way across is on top, and part of it is missing. | `minecraft:stone_bricks` | 20 | -1.75, -5.25 |
-| `va_mills` | Windmill Row · South | *Fresh bread. Do be careful.* / From the middle mill one can see the next beacon. | `minecraft:hay_block` | 15 | -1.75, 7 |
+| `va_mills` | Windmill Row · South | *Fresh bread. Do be careful.* / Climb the middle mill for a look round. | `minecraft:hay_block` | 15 | -1.75, 7 |
 | `va_fort` | The Breakers' Fort · East | *Nineteen of them. I did tell them: lower.* / Two great throwers, aimed at the fog from the inside. | `minecraft:spruce_log` | 20 | 5.25, -3.5 |
 | `va_chapel` | The Bone Chapel · North | *One sermon, two hands.* / The way in is the round window in the gable. | `minecraft:bone_block` | 20 | 1.75, -5.25 |
 | `va_ring` | The Mourners' Ring · Walk a mile of it | *Once round, slowly. And then once more.* / A paved road round the whole ash, sunk in places, with benches. It passes near every Lord. | `minecraft:polished_andesite` | 20 | 0, -0.5 |
