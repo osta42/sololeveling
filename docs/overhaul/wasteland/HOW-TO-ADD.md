@@ -1,6 +1,6 @@
 # How to add a place or a Lord
 
-For sessions that build one place or one Lord of [WASTELAND.md](../WASTELAND.md), or a place anywhere else on the map (the valley too). Everything is found by its name, so you only make **new files** and no two sessions touch the same one. What is not built is simply not in the game. Read as examples: `WasteSiteBeaconNorthWest` (a place), `WasteSiteSampleGround` with `AshLordSample` (a Lord's ground; for tests, never in a real game).
+For sessions that build one place or one Lord of [WASTELAND.md](../WASTELAND.md), or a place anywhere else on the map (the valley too). Everything is found by its name, so you only make **new files** and no two sessions touch the same one. What is not built is simply not in the game. Read as examples: `WasteSiteBeaconNorthWest` (a place), `ValeSiteSampleYard` (a valley place; for tests only), `WasteSiteSampleGround` with `AshLordSample` (a Lord's ground; for tests, never in a real game).
 
 ## 1. A place (`hollowcrown/`)
 
@@ -10,6 +10,22 @@ For sessions that build one place or one Lord of [WASTELAND.md](../WASTELAND.md)
 | `assets/waste_<name_with_underscores>/lang/en_us.json` | `place.hollow_crown.<name>` (required), all its other texts as `waste_<name>.<key>` |
 
 Middle, reach and company ids of all 21 are in `Places.PLAN`. A place that is not in it needs one line there (that is the only shared line): company ids 55 to 63 are free, and an id is never used again for something else.
+
+**Regions** (`Places.Area`). Every place belongs to one:
+
+| | `ASH` ("ash") | `VALLEY` ("valley"), for the valley and the wood round it |
+|---|---|---|
+| Where | the ring from 1,500 to 3,000 blocks | 0 to 1,500 |
+| Row in `Places.PLAN` | `row(name, x, z, reach, firstId, ids)` | `vale(name, x, z, reach, firstId, ids)` |
+| Class | `WasteSite<Name>` | `ValeSite<Name>`, also extends `WasteSite` |
+| Company ids | 55 to 63 free | its own 0 to 63, all free |
+| Ground | `ground()` shapes it | **never shaped, `ground()` is not asked:** build footings from `k.g(x, z)`. So camps, castle and locked columns keep their heights |
+| Trees | none grow there anyway | kept off the reach; `clearing()` gives more blocks beyond it |
+| Saved with a hunter: companies / the rest | `hc_waste_places` / `hc_ash_known` | `hc_vale_places` / `hc_vale_known` |
+| Saved with the world: fallen Lords | `hollow_crown_lords` | `hollow_crown_vale_lords` |
+| Ticks between two hints of the System | `every` 7,200 | `every` 4,800 (the hints themselves are not built yet) |
+
+The ash's roads, finds and everyday life know only the ash's places. `check-all.sh places` says if a valley place builds on a locked column (`Valley.locked`).
 
 Methods of `WasteSite`:
 
@@ -26,14 +42,38 @@ Rules: build **inside the circle** of the reach, at most 120,000 blocks, no read
 
 ## 2. A Lord's ground
 
-In the place: `lord()` returns `new LordGround.Lord("solo_leveling:<code>_lord", standIn, health, attack, dx, dz, yaw)`: where it waits and looks (0 south, 90 west, 180 north). The stand-in is a vanilla creature for when Solo Leveling is missing.
+In the place: `lord()` returns who holds the ground. The stand-in is a vanilla creature for when the other mod is missing. `at(dx, dz, yaw)` is where it waits and looks (0 south, 90 west, 180 north).
+
+- **A Lord of the ash:** `LordGround.Lord.ash("cortege", "aco", standIn, health, attack).at(0, -12, 0)`. The first word is the name it is remembered by (below), for ever; health and attack are only for the stand-in.
+- **Any other creature of any mod:** `new LordGround.Lord("gate-sergeant", "some_mod:some_creature", standIn, 12000, 150).at(0, 6, 180).back(72000)`. Its name on the screen is `lord.hollow_crown.<place>` in the place's language file.
+
+| Setting | Without it | For an ash Lord |
+|---|---|---|
+| health, attack | exactly these for one hunter | from `AshPlan.ROWS` |
+| `back(ticks)` | 144,000 (6 days); 72,000 is 3 days | works too |
+| `party(share)` | 0.6 more health for each further hunter, up to 8 | its own |
+| `second(share)` | 0, no second phase. 0.5: no blow goes past half, two seconds nothing hurts it, `turned` is called | its own |
+| `size(times)` | 1 | its own |
+| `loot("waste/chests/cache")` | "" none. A table of `hollow_crown`, rolled for each hunter who was there; only that hunter can pick it up | its chest |
+
+**The place's own rule in the fight,** methods of `WasteSite`, for every kind of Lord:
+
+- `begun(level, lord)`: lower the gate, stand things to strike: `LordGround.thing(level, this, "voice", x, y, z, wide, high)` is an unseen box round what you built or show.
+- `fighting(level, lord, hunters, tick)`: every tick; `hunters` are those on the ground.
+- `open(level, lord, source)`: false and the blow does not count.
+- `struck(level, player, thing, body, used)`: a thing was struck, or used with a right click. `body.discard()` takes it away; stand it again when you like.
+- `turned(level, lord)`: the second phase (only with `second`).
+- `ended(level, won)`: set everything back. The things are gone already.
+- Levers and other blocks: `used(...)`, as everywhere.
+
+Example of all of them: `WasteSiteSampleGround`. Blocks that a rule changes must be right again after a restart in mid-fight, when `ended` was not called: set them in `begun` too.
 
 The frame (`LordGround`) then does all this, do not build it again:
 
 - it rises when a hunter is within 176 blocks, `ready` says yes and nobody stands within 7 blocks of its spot;
 - its ground is the reach and 16 blocks more. Beyond that nobody can hurt it and it sees nobody; carried out, it is set back as hurt as it was;
 - 20 seconds with nobody on the ground: it goes, and a whole one rises;
-- fallen, it is away for 144,000 ticks (two hours of play), also after a restart;
+- fallen, it is away for its return time, also after a restart; everybody on the ground, and whoever struck it and is still near, has beaten it;
 - the ash's everyday creatures and elites keep away from a fight;
 - not in a peaceful world.
 
@@ -67,16 +107,31 @@ Traps:
 - It is never saved: after a restart a whole one rises.
 - Blows are shares of its attack (`swing(reach, arc, power)`); 1.0 is a full one.
 
-## 4. Tests to run
+## 4. What is saved for each hunter
+
+Everyone who was there has it, not only whoever struck last. By name, kept through death.
+
+- **A place seen:** within 6 blocks of its reach. By itself, old places too.
+- **A watch lamp:** call `Explored.lampOf(player, this)` for everybody who stands by it burning, not only who lit it (see `gather` in the beacon).
+- **A Lord beaten:** by itself, under the Lord's first word (`cortege`).
+
+To ask, in Solo Leveling: `com.sololeveling.Explored`, which is safe without the Hollow Crown. `seen(player, place)`, `lamp(player, place)`, `beaten(player, lord)`, `allSeen`, `allLamps`, `allBeaten(player)` (count these), `at(player, place)` (stands on its ground now), `places("ash")`, `where(place)`, `loaded(level, place)`. Something new: `Explored.listen((player, what) -> ...)`, once at the mod's start; `what` is `seen/<place>`, `lamp/<place>` or `beaten/<lord>`. In the Hollow Crown the same names are in `com.hollowcrown.Explored`.
+
+**What tells a piece of the story works for every hunter, also one who comes later:** a book on a lectern can be read but not taken; no story piece lies in a chest that is rolled once for the world; a lamp that burns already still counts for whoever climbs up later. Names and texts come from `docs/story/`, nobody invents one.
+
+## 5. Tests to run
 
 1. `bash hollowcrown/tools/slot.sh compile`, and Gradle's `compileJava` for `src/`.
 2. `bash hollowcrown/tools/check-all.sh places land`, then read `hollowcrown/build/checks/places.txt` (no `NOT STANDING FREE`, `out of reach`, `loose`, `outside the circle`) and `land.txt` (your place "joined to the land").
 3. Pictures without the game: a view file like `hollowcrown/tools/place-views.txt` (name, x, +height over the ground, z, yaw, pitch), then `YLOW=40 YHIGH=145 bash hollowcrown/tools/slot.sh bash hollowcrown/tools/render-waste.sh <views> <folder>`. Look at them.
 4. A Lord: `bash hollowcrown/tools/test-game.sh runSelftestServer -Pgates=none`. It tests every built Lord by itself: numbers, waking, edge, party, phases, chest.
-5. The frame, only if you changed `LordGround`: `JAVA_TOOL_OPTIONS=-Dhollowcrown.wastecheck=true bash hollowcrown/tools/test-game.sh :hollowcrown:runProofServer -Psites=none -Psample`. Without `-Psample` the same command checks every company. With both mods and the test Lord: `bash hollowcrown/tools/test-game.sh runAshServer`.
-6. In a game, as operator: `/hollowcrown waste list`, `/hollowcrown waste go <place>`, and `/hollowcrown waste return <place>`, which brings a fallen Lord back at once.
+5. The frame, only if you changed `LordGround`: `JAVA_TOOL_OPTIONS=-Dhollowcrown.wastecheck=true bash hollowcrown/tools/test-game.sh :hollowcrown:runProofServer -Psites=none -Psample`. With `-Pcaptain` as well, the ground is held by a creature that is no ash Lord, with every setting and a rule. Without `-Psample` the same command checks every company. With both mods and the test Lord: `bash hollowcrown/tools/test-game.sh runAshServer`.
+6. In a game, as operator: `/hollowcrown waste list` (or `list ash`, `list valley`), `/hollowcrown waste go <place>`, and `/hollowcrown waste return <place>`, which brings a fallen Lord back at once.
 
-## 5. Choices made here (change them as you like)
+## 6. Choices made here (change them as you like)
+
+- "Seen" is saved when a hunter comes to the place, not when it is seen from far.
+- Loot of a Lord that is no ash Lord lies where it fell and stays until its hunter takes it.
 
 - The stand-in Lord and its ground exist only with a test switch.
 - The chest is a creature that looks like the game's chest, so nobody can break or empty it for others. It stays as long as the Lord is away. Those who struck the Lord may open it, and party members who stood on the ground.

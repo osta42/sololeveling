@@ -27,6 +27,6 @@ cp="$(cat hollowcrown/build/blocks-cp.txt)"
 # only what changed since the last run is compiled; everything if that does not do
 changed="$(find hollowcrown/src/main/java -name '*.java' -newer "$work/stamp" 2>/dev/null || true)"; touch "$work/now"
 jc() { javac -nowarn -Xlint:none -proc:none -implicit:class -encoding UTF-8 -d "$work/classes" -sourcepath "$1" -cp "$work/classes;$cp" "${@:2}" > "$work/javac.log" 2>&1; }
-{ [ -e "$work/stamp" ] && jc "$work/none" $changed "$work/src/RenderPlace.java"; } || { rm -rf "$work/classes"; mkdir -p "$work/classes"; jc hollowcrown/src/main/java "$work/src/RenderPlace.java" hollowcrown/src/main/java/com/hollowcrown/WasteSite?*.java; } || { grep -v '^Note' "$work/javac.log"; exit 1; }
+{ [ -e "$work/stamp" ] && jc "$work/none" $changed "$work/src/RenderPlace.java"; } || { rm -rf "$work/classes"; mkdir -p "$work/classes"; jc hollowcrown/src/main/java "$work/src/RenderPlace.java" $(ls hollowcrown/src/main/java/com/hollowcrown/WasteSite?*.java hollowcrown/src/main/java/com/hollowcrown/ValeSite?*.java 2>/dev/null); } || { grep -v '^Note' "$work/javac.log"; exit 1; }
 mv "$work/now" "$work/stamp"
 java -Xmx3G -XX:+UseSerialGC -cp "$work/classes;$cp" com.hollowcrown.RenderPlace views "$1" "$2" "${3:-}" 2>&1 | grep -v -E 'DEBUG|INFO|WARN|SLF4J'

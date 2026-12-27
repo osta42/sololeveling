@@ -35,7 +35,7 @@ public final class PlaceCheck {
          names = Places.ALL.stream().map(s -> s.name).toArray(String[]::new);
       }
       for (String name : names) {
-         p = WastePiece.of(Waste.site(name));
+         p = WastePiece.of(Places.site(name));
          r = p.site.reach();
          check(name, out);
       }
@@ -130,7 +130,7 @@ public final class PlaceCheck {
             }
          }
       }
-      for (int[] g : WasteMediumB.guards(name)) {
+      for (int[] g : p.guards) {
          int x = g[0] - p.site.x(), z = g[2] - p.site.z();
          boolean ok = seen(seen, x, g[1], z, n, low);
          out.println("  guard " + g[0] + " " + g[1] + " " + g[2] + "  (" + x + ", " + (g[1] - p.y0) + ", " + z + ")" + (ok ? "" : "  NOT STANDING FREE"));
@@ -143,6 +143,21 @@ public final class PlaceCheck {
                for (int y = low; y < low + tall && Math.hypot(x, z) > r + 0.5; y++) {
                   outside += p.get(x, y, z) == null ? 0 : 1;
                }
+            }
+         }
+         if (Places.of(name).area == Places.Area.VALLEY) {
+            int locked = 0;
+            for (int x = -r; x <= r; x++) {
+               for (int z = -r; z <= r; z++) {
+                  boolean built = false;
+                  for (int y = low; y < low + tall && !built; y++) {
+                     built = p.get(x, y, z) != null;
+                  }
+                  locked += built && Valley.locked(p.site.x() + x, p.site.z() + z) ? 1 : 0;
+               }
+            }
+            if (locked > 0) {
+               bad.append("  builds on ").append(locked).append(" locked columns\n");
             }
          }
          if (blocks > 120000) {

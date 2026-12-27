@@ -257,6 +257,22 @@ final class WasteSiteBeaconNorthWest extends WasteSite {
       k.set(-2, r, -3, WasteKit.ladder(E));
    }
 
+   /** Whoever stands in the watch room while the lamp burns has it, also long after it was lit. */
+   private void gather(ServerLevel level) {
+      BlockPos lamp = new BlockPos(this.x + LAMP_X, this.floor() + ROOM + 2, this.z + LAMP_Z);
+      BlockState state = level.isLoaded(lamp) ? level.getBlockState(lamp) : Blocks.AIR.defaultBlockState();
+      if (state.getBlock() instanceof CopperBulbBlock && state.getValue(CopperBulbBlock.LIT)) {
+         for (ServerPlayer p : level.getPlayers(p -> !p.isSpectator() && Math.abs(p.getX() - this.x - 0.5) < 6 && Math.abs(p.getZ() - this.z - 0.5) < 6 && Math.abs(p.getY() - lamp.getY()) < 4)) {
+            Explored.lampOf(p, this);
+         }
+      }
+   }
+
+   @Override
+   void seen(ServerLevel level) {
+      this.gather(level);
+   }
+
    private int floor() {
       return Terrain.height(this.x, this.z);
    }
@@ -271,6 +287,7 @@ final class WasteSiteBeaconNorthWest extends WasteSite {
             level.playSound(null, at, SoundEvents.FLINTANDSTEEL_USE, SoundSource.BLOCKS, 1, 0.9F);
             player.displayClientMessage(Component.translatable("waste_beacon_north_west.lamp"), true);
          }
+         this.gather(level);
          return true;
       }
       boolean basket = Math.abs(at.getX() - this.x) <= 2 && Math.abs(at.getZ() - this.z) <= 2 && at.getY() >= g + ROOF + 2 && at.getY() <= g + ROOF + 6;

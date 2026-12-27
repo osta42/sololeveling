@@ -67,7 +67,9 @@ public final class Waste {
       s.add(new Site("rift-south", Rank.RIFT, 960, 2290, 22, true));
       // the places with files of their own come last, so the old ones keep their numbers
       for (WasteSite own : Places.ALL) {
-         s.add(own.site());
+         if (own.area == Places.Area.ASH) {
+            s.add(own.site());
+         }
       }
       SITES = List.copyOf(s);
    }

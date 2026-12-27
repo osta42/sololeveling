@@ -38,7 +38,12 @@ final class WastePiece {
 
    static void place(ChunkAccess chunk) {
       int x0 = chunk.getPos().getMinBlockX(), z0 = chunk.getPos().getMinBlockZ();
-      for (Waste.Site s : Waste.SITES) {
+      place(chunk, x0, z0, Waste.SITES);
+      place(chunk, x0, z0, Places.sites(Places.Area.VALLEY));
+   }
+
+   private static void place(ChunkAccess chunk, int x0, int z0, List<Waste.Site> sites) {
+      for (Waste.Site s : sites) {
          if (s.x() + s.reach() >= x0 && s.x() - s.reach() <= x0 + 15 && s.z() + s.reach() >= z0 && s.z() - s.reach() <= z0 + 15) {
             of(s).write(chunk);
          }

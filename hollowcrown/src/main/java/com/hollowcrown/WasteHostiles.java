@@ -120,7 +120,11 @@ final class WasteHostiles {
    /** A guarded place: its id (0 to 63), its name in {@link Waste#SITES}, whether it stands in the chamber below, and who. */
    record Company(int id, String site, boolean below, Who... mobs) {
       Waste.Site at() {
-         return Waste.site(this.site);
+         return Places.site(this.site);
+      }
+
+      Places.Area area() {
+         return Places.Area.values()[this.id >> 6];
       }
 
       Component called() {
@@ -157,7 +161,7 @@ final class WasteHostiles {
       Waste.Site s = c.at();
       WasteSite own = Places.of(s.name());
       if (own != null) {
-         int number = c.id - Places.row(own.name).firstId();
+         int number = c.id - own.area.id(Places.row(own.name).firstId());
          return WastePiece.of(s).guards.stream().filter(g -> g[3] == number).map(g -> new BlockPos(g[0], g[1], g[2])).toList();
       }
       if (WasteMediumB.GUARDED.contains(s.name())) {
@@ -171,7 +175,7 @@ final class WasteHostiles {
    static final List<Company> COMPANIES = new ArrayList<>();
 
    private static void company(int id, String site, boolean below, Who... mobs) {
-      if (id < 0 || id > 63 || COMPANIES.stream().anyMatch(c -> c.id == id)) {
+      if (id < 0 || id >= 64 * Places.Area.values().length || COMPANIES.stream().anyMatch(c -> c.id == id)) {
          throw new IllegalArgumentException("Greywaste company id " + id);
       }
       COMPANIES.add(new Company(id, site, below, mobs));
@@ -208,11 +212,11 @@ final class WasteHostiles {
       for (WasteSite own : Places.ALL) {
          Places.Row row = Places.row(own.name);
          List<WasteSite.Guards> all = own.companies();
-         if (all.size() > row.ids()) {
+         if (all.size() > row.ids() || row.firstId() + row.ids() > 64) {
             throw new IllegalArgumentException(own.name + " has more companies than ids");
          }
          for (int i = 0; i < all.size(); i++) {
-            company(row.firstId() + i, own.name, all.get(i).below(), all.get(i).mobs());
+            company(own.area.id(row.firstId() + i), own.name, all.get(i).below(), all.get(i).mobs());
          }
       }
    }
@@ -383,8 +387,9 @@ final class WasteHostiles {
 
    // ---- the companies
 
-   static long cleared(Player player) {
-      return CitadelHostiles.saved(player).getLong(CLEARED);
+   /** Whether this hunter has seen this company fall. Each region has a number of its own with a bit for each. */
+   static boolean cleared(Player player, Company c) {
+      return (CitadelHostiles.saved(player).getLong(c.area().cleared) >> (c.id & 63) & 1) != 0;
    }
 
    static List<Entity> standing(ServerLevel level, Company c) {
@@ -405,15 +410,14 @@ final class WasteHostiles {
 
    /** Raises the company of the place a hunter has come to. */
    static void visit(ServerLevel level, ServerPlayer player) {
-      long cleared = cleared(player);
       for (Company c : COMPANIES) {
          Waste.Site s = c.at();
          // one being fought waits for settle(), or a fresh company would stand up between the last death and the clearing
-         if ((cleared >> c.id & 1) != 0 || FOUGHT.contains(c.id) || !near(player, s, 4) || Math.abs(player.getY() - Terrain.height(s.x(), s.z())) > 90) {
+         if (FOUGHT.contains(c.id) || !near(player, s, 4) || Math.abs(player.getY() - Terrain.height(s.x(), s.z())) > 90) {
             continue;
          }
          WasteSite own = Places.of(c.site);
-         if (own != null && !own.guarded(level)) {
+         if (cleared(player, c) || own != null && !own.guarded(level)) {
             continue;
          }
          if (c.below) {
@@ -580,7 +584,7 @@ final class WasteHostiles {
       }
       for (ServerPlayer player : near) {
          CompoundTag saved = CitadelHostiles.saved(player);
-         saved.putLong(CLEARED, saved.getLong(CLEARED) | 1L << c.id);
+         saved.putLong(c.area().cleared, saved.getLong(c.area().cleared) | 1L << (c.id & 63));
          player.displayClientMessage(Component.translatable("waste.hollow_crown.cleared", c.called()), false);
       }
       return true;

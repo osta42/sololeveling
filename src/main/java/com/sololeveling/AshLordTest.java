@@ -45,6 +45,8 @@ final class AshLordTest {
    static void run(ServerLevel level, FakePlayer player, BiConsumer<String, Boolean> check) {
       List<AshPlan> all = AshPlan.lords();
       check.accept("the stand-in Lord is there for tests and only so", all.stream().anyMatch(p -> p.row == AshPlan.SAMPLE) == Boolean.getBoolean("sololeveling.samplefloor"));
+      check.accept("without the Hollow Crown no place is seen and nothing breaks", !Explored.seen(player, "dry-quay") && !Explored.beaten(player, "cortege") && Explored.allBeaten(player).isEmpty()
+         && Explored.where("dry-quay") == null && !Explored.loaded(level, "dry-quay") && Explored.places("ash").isEmpty());
       for (AshPlan.Row row : AshPlan.ROWS) {
          check.accept("Lord " + row.name() + " is weaker than the Citadel's weakest boss", row.health() < CitadelSpoils.BOSS_HEALTH[0] && row.attack() < CitadelSpoils.BOSS_BLOW[0]);
       }

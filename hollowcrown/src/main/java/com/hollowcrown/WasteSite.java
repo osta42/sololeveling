@@ -20,12 +20,14 @@ abstract class WasteSite {
    record Guards(boolean below, WasteHostiles.Who... mobs) {
    }
 
+   final Places.Area area;
    final String name;
    final int x, z, reach;
    private double level = Double.NaN;
 
    protected WasteSite(String name) {
       Places.Row row = Places.row(name);
+      this.area = row.area();
       this.name = name;
       this.x = row.x();
       this.z = row.z();
@@ -48,6 +50,11 @@ abstract class WasteSite {
    /** The height the ground should have here, where the land would have {@code land}. Asked beyond the reach too, as far as {@link #blend}. */
    double ground(double dx, double dz, double land) {
       return land;
+   }
+
+   /** In the valley and the wood: how many blocks beyond its reach stay free of trees. Within the reach they always do. */
+   int clearing() {
+      return 0;
    }
 
    /** Over how many blocks beyond its reach the ground goes back to the land. The deeper or higher it is at its edge, the more. */
@@ -89,6 +96,33 @@ abstract class WasteSite {
       return true;
    }
 
+   // ---- the place's own rule in its Lord's fight
+
+   /** The fight has begun: lower a gate, stand the things to strike ({@link LordGround#thing}). */
+   void begun(ServerLevel level, net.minecraft.world.entity.Mob lord) {
+   }
+
+   /** Every tick of the fight, `tick` counted from its beginning; `hunters` are those on the ground. */
+   void fighting(ServerLevel level, net.minecraft.world.entity.Mob lord, List<ServerPlayer> hunters, int tick) {
+   }
+
+   /** Whether a blow counts now. False while something of the place protects the Lord. */
+   boolean open(ServerLevel level, net.minecraft.world.entity.Mob lord, net.minecraft.world.damagesource.DamageSource source) {
+      return true;
+   }
+
+   /** A Lord that has a second phase from the frame ({@link LordGround.Lord#second}) has come to it. */
+   void turned(ServerLevel level, net.minecraft.world.entity.Mob lord) {
+   }
+
+   /** A hunter has struck or used (`used`) one of the place's things. */
+   void struck(ServerLevel level, ServerPlayer player, String thing, net.minecraft.world.entity.Entity body, boolean used) {
+   }
+
+   /** The fight is over, won or broken off: set everything back as it was. Its things are gone already. */
+   void ended(ServerLevel level, boolean won) {
+   }
+
    /** Somebody has used a block inside its reach with a free hand or an item. True if that was answered here. */
    boolean used(ServerLevel level, ServerPlayer player, BlockPos at, BlockState state) {
       return false;
@@ -99,6 +133,6 @@ abstract class WasteSite {
    }
 
    final Waste.Site site() {
-      return new Waste.Site(this.name, this.rank(), this.x, this.z, this.reach, this.held() && Math.hypot(this.x, this.z) > Region.RANGE_OUTER);
+      return new Waste.Site(this.name, this.rank(), this.x, this.z, this.reach, this.held() && this.area == Places.Area.ASH);
    }
 }
