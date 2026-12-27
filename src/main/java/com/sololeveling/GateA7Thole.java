@@ -1004,7 +1004,9 @@ public class GateA7Thole extends GateLord {
       }
       ServerPlayer hunter = all.get(this.random.nextInt(all.size()));
       for (int k = 0; k < 16; k++) {
-         double a = this.random.nextDouble() * Math.PI * 2, x = hunter.getX() + Math.cos(a) * 7, z = hunter.getZ() + Math.sin(a) * 7, y = GateA7Creature.ground(level, x, hunter.getY(), z, 2);
+         // where there is no room at that distance he looks nearer and farther after ten seconds
+         double far = this.tickCount - this.awayUntil < 200 ? 7 : 4 + this.random.nextDouble() * 14;
+         double a = this.random.nextDouble() * Math.PI * 2, x = hunter.getX() + Math.cos(a) * far, z = hunter.getZ() + Math.sin(a) * far, y = GateA7Creature.ground(level, x, hunter.getY(), z, 2);
          if (Double.isNaN(y) || Math.abs(y - hunter.getY()) > 2.2) {
             continue;
          }

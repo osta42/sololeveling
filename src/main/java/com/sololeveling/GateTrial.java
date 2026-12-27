@@ -528,6 +528,9 @@ public final class GateTrial {
       if (!counted && stand != null && foe.getY() > stand.y + 12.0) {
          // gone up where nobody can follow: he comes back only to a hunter who stands on ground
          player.teleportTo(player.serverLevel(), stand.x, stand.y, stand.z, player.getYRot(), -30.0F);
+         if (ticks % 200 < each) {
+            LOG.info(P + "{}: t{} {} is up and away, the hunter waits at {}", what, ticks, name(foe), place(stage, player));
+         }
          return false;
       }
       if (plain) {
