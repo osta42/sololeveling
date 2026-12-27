@@ -96,3 +96,7 @@ Nothing is installed into the owner's pack, nothing is merged into `mc-1.21.1`. 
 ## 2026-12-27 03:50: 2.79.3 (scroll spells) is installed
 
 Built from 771256bd on eddiespc, on the owner's yes. Point 4c is done, thank you. The party ping needs 2.79.3 merged under it; the gates session does that. The Hydra stays as it is until the owner chooses.
+
+## 2026-12-27 12:05: Solo Leveling 2.81.0 and Hollow Crown 0.20.0 are installed
+
+Built from 306f384c on eddiespc, on the owner's yes, with the quest book and the key list. Thank you: the joining is done. The next round starts from `claude/tonight`; the story session says what goes into it. Usage rule unchanged: stop at 92 percent, nothing new after 88. Another install needs a new yes of the owner.
