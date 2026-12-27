@@ -42,6 +42,7 @@ public final class ChoirCheck {
    private static ValeSiteChoirSteps site;
    private static LordGround.Fight f;
    private static Mob lord;
+   private static WaitCheck wait;
    private static int step, t, failed, voice, silentAt, rounds, leg, sung;
    private static final int[] heard = new int[4], cast = new int[4];
    private static float lost;
@@ -289,8 +290,20 @@ public final class ChoirCheck {
                check(blow(one, 50) == 0, "a blow from beyond the ground does nothing");
             } else if (t == 720) {
                check(!f.begun, "and wakes nobody");
+               wait = new WaitCheck(level, site, one, ValeSiteChoirSteps.SIGHT, ChoirCheck::check);
+               step = 50;
+            }
+         }
+         case 50 -> { // who wakes him
+            if (wait.run()) {
+               if (failed > 0) {
+                  done = true;
+                  return;
+               }
+               risen("a new one has risen");
                put(one, -2, 1, 0);
                check(blow(one, 1000000) == 0, "the first blow, however hard, only wakes him");
+               step = 1;
                go();
             }
          }

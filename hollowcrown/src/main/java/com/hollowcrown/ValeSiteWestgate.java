@@ -35,6 +35,8 @@ import net.minecraft.world.phys.AABB;
  * itself, and one can always walk round: the town wall is gone. So nobody is ever shut in or out.
  */
 final class ValeSiteWestgate extends WasteSite {
+   /** How near a hunter wakes him. */
+   static final double WAKES = 9;
    /** The portcullis: its column, its five blocks of width, and its bottom row over the middle's ground when it is down. */
    static final int LINE = -18, NORTH = -6, SOUTH = -2, FOOT = -3, ROWS = 5;
    /** The two winches: dx, height over the middle's ground, dz of the drum's middle. */
@@ -165,10 +167,15 @@ final class ValeSiteWestgate extends WasteSite {
       }
    }
 
+   @Override
+   double wakes(Mob lord) {
+      return WAKES;
+   }
+
    /** He minds his gate and not who reads what is pasted up in the arch. */
    @Override
    void risen(ServerLevel level, Mob lord) {
-      sight(lord, 9);
+      sight(lord, WAKES);
       lord.restrictTo(this.at((int)POST_X, 0, (int)POST_Z), 3); // or he would stroll into the arch, and wake there
    }
 

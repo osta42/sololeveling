@@ -51,7 +51,7 @@ import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 final class ValeSiteChoirSteps extends WasteSite {
    private static final double POST_X = -10, POST_Z = 0;
    /** How far he sees while he waits and while he beats time; how far a hunter may stand from a voice to silence it. */
-   private static final double SIGHT = 5, NEAR = 10;
+   static final double SIGHT = 5, NEAR = 10;
    /** Ticks all is quiet for, counted from the last voice that fell silent; blows for one voice, and the ticks between two that count. */
    static final int QUIET = 800, BLOWS = 3, GAP = 8;
    /** Ticks between two spells of the same voice. */
@@ -180,6 +180,11 @@ final class ValeSiteChoirSteps extends WasteSite {
       this.now = this.again = this.astray = 0;
       this.marks.clear();
       this.told.clear();
+   }
+
+   @Override
+   double wakes(Mob lord) {
+      return SIGHT;
    }
 
    @Override

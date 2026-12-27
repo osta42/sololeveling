@@ -239,7 +239,10 @@ final class LordGround {
       }
       List<ServerPlayer> there = there(level, site);
       boolean before = f.begun;
-      f.begun |= f.body.getHealth() < f.body.getMaxHealth() || f.body.getPersistentData().getBoolean(BEGUN) || f.body.getTarget() != null;
+      if (f.body.getTarget() != null && !wakes(site, f, f.body.getTarget())) {
+         f.body.setTarget(null);
+      }
+      f.begun = roused(f) || f.body.getTarget() != null;
       f.alone = there.isEmpty() ? f.alone + 10 : 0;
       if (f.begun && f.alone >= ALONE || level.getPlayers(p -> !p.isSpectator() && off(site, p) < SEEN + 40).isEmpty()) {
          leave(level, site, f);
@@ -258,6 +261,29 @@ final class LordGround {
          }
       }
       turnBack(level, site, f.body);
+   }
+
+   /** Whether its fight has begun by anything but a target: it has been hurt, or it says so itself. */
+   private static boolean roused(Fight f) {
+      return f.begun || f.body.getHealth() < f.body.getMaxHealth() || f.body.getPersistentData().getBoolean(BEGUN);
+   }
+
+   /**
+    * Whether this target counts. A captain that waits is woken only by a hunter within its waking distance or one who has struck
+    * it. The creature's own goals cannot be trusted with that: they keep the sight it had when it was made, and the pack's
+    * creatures have goals of their own. A Lord that brings its own rules (Solo Leveling's AshLord) sees to it itself.
+    */
+   private static boolean wakes(WasteSite site, Fight f, LivingEntity target) {
+      return site.lord().own || roused(f) || target instanceof ServerPlayer p && (f.struck.contains(p.getUUID()) || f.body.distanceTo(p) <= site.wakes(f.body));
+   }
+
+   @SubscribeEvent
+   static void onTarget(net.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent event) {
+      LivingEntity body = event.getEntity();
+      WasteSite site = event.getNewAboutToBeSetTarget() == null || body.level().isClientSide() ? null : siteOf(body);
+      if (site != null && site.lord() != null && fight(site).body == body && !wakes(site, fight(site), event.getNewAboutToBeSetTarget())) {
+         event.setCanceled(true);
+      }
    }
 
    /** Those who fight on this ground: nobody beyond it. */

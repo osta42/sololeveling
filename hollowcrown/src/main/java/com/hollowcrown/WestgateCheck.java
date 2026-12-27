@@ -39,6 +39,7 @@ public final class WestgateCheck {
    private static ValeSiteWestgate site;
    private static LordGround.Fight f;
    private static Mob lord, sheep;
+   private static WaitCheck waits;
    private static int step, t, failed, seenDown, wait;
    private static float was;
    private static long began;
@@ -247,8 +248,20 @@ public final class WestgateCheck {
                put(one, -42 - 16 - 6, -3, -4);
                blow(one);
                check(lord.getHealth() == lord.getMaxHealth(), "a blow from beyond the ground does nothing");
+               waits = new WaitCheck(level, site, one, ValeSiteWestgate.WAKES, WestgateCheck::check);
+               step = 50;
+            }
+         }
+         case 50 -> { // who wakes him
+            if (waits.run()) {
+               if (failed > 0) {
+                  done = true;
+                  return;
+               }
+               lord = f.body;
                by(one, 2.5);
                check(blow(one) > 0, "a blow beside him counts");
+               step = 1;
                go();
             }
          }

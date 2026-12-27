@@ -105,6 +105,11 @@ abstract class WasteSite {
       return null;
    }
 
+   /** While a captain waits: how near a hunter wakes it without a blow. As far as it sees, if its place says nothing else. */
+   double wakes(net.minecraft.world.entity.Mob lord) {
+      return lord.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.FOLLOW_RANGE);
+   }
+
    /** Whether the Lord may stand here now, besides the general rules: at night only, or once something has been done. */
    boolean ready(ServerLevel level) {
       return true;
