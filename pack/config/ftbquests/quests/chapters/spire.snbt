@@ -1,6 +1,7 @@
 {
 	default_hide_dependency_lines: false
 	default_quest_shape: ""
+	autofocus_id: "0E05D81DD98EDE89"
 	filename: "spire"
 	group: "4E9393FE0C57CD4B"
 	icon: { count: 1, id: "minecraft:iron_door" }
@@ -9,8 +10,12 @@
 	quest_links: [ ]
 	quests: [
 		{
+			dependencies: ["02198778C216D95C" ]
+			dependency_requirement: "all_started"
 			icon: { count: 1, id: "minecraft:bell" }
 			id: "7FA1996E7DEA34EE"
+			hide_dependency_lines: true
+			hide_until_deps_complete: true
 			shape: "hexagon"
 			size: 1.5d
 			rewards: [
@@ -26,6 +31,7 @@
 			dependencies: ["7FA1996E7DEA34EE" ]
 			icon: { count: 1, id: "minecraft:white_bed" }
 			id: "4D5E1F8A3931F3C7"
+			hide_until_deps_complete: true
 			shape: "square"
 			rewards: [
 				{ id: "078919BEEC516BF5", type: "command", command: "/system reward @p 20", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
@@ -40,6 +46,7 @@
 			dependencies: ["4D5E1F8A3931F3C7" ]
 			icon: { count: 1, id: "minecraft:piston" }
 			id: "0E05D81DD98EDE89"
+			hide_until_deps_complete: true
 			shape: "square"
 			rewards: [
 				{ id: "38AE27561E94A184", type: "command", command: "/system reward @p 20", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
@@ -54,6 +61,7 @@
 			dependencies: ["0E05D81DD98EDE89" ]
 			icon: { count: 1, id: "minecraft:chain" }
 			id: "4EAD90B0F40BB06B"
+			hide_until_deps_complete: true
 			shape: "square"
 			rewards: [
 				{ id: "77204E13AA89184A", type: "command", command: "/system reward @p 20", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
@@ -68,6 +76,7 @@
 			dependencies: ["4EAD90B0F40BB06B" ]
 			icon: { count: 1, id: "minecraft:skeleton_skull" }
 			id: "0F55494312947261"
+			hide_until_deps_complete: true
 			shape: "square"
 			size: 1.5d
 			rewards: [
@@ -84,6 +93,7 @@
 			dependencies: ["0F55494312947261" ]
 			icon: { count: 1, id: "minecraft:purple_stained_glass" }
 			id: "4FFD01D64F2154BF"
+			hide_until_deps_complete: true
 			shape: "square"
 			rewards: [
 				{ id: "040BE86422E33993", type: "command", command: "/system reward @p 20", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
@@ -98,6 +108,7 @@
 			dependencies: ["4FFD01D64F2154BF" ]
 			icon: { count: 1, id: "minecraft:saddle" }
 			id: "10A4BA697353D5D9"
+			hide_until_deps_complete: true
 			shape: "square"
 			rewards: [
 				{ id: "39A7C7CA1601B1B4", type: "command", command: "/system reward @p 20", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
@@ -112,6 +123,7 @@
 			dependencies: ["10A4BA697353D5D9" ]
 			icon: { count: 1, id: "minecraft:flowering_azalea" }
 			id: "514C72FC165EFB0B"
+			hide_until_deps_complete: true
 			shape: "square"
 			rewards: [
 				{ id: "1285684697A7BA43", type: "command", command: "/system reward @p 20", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
@@ -126,6 +138,7 @@
 			dependencies: ["514C72FC165EFB0B" ]
 			icon: { count: 1, id: "minecraft:mangrove_roots" }
 			id: "11F42B8FBBD98FB1"
+			hide_until_deps_complete: true
 			shape: "square"
 			rewards: [
 				{ id: "482147ACC5C13120", type: "command", command: "/system reward @p 20", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
@@ -140,6 +153,7 @@
 			dependencies: ["11F42B8FBBD98FB1" ]
 			icon: { count: 1, id: "minecraft:shears" }
 			id: "38377B6A11B94A14"
+			hide_until_deps_complete: true
 			shape: "hexagon"
 			size: 2.0d
 			rewards: [
@@ -154,8 +168,11 @@
 			y: 13.5d
 		}
 		{
+			dependencies: ["7FA1996E7DEA34EE" ]
 			icon: { count: 1, id: "minecraft:gold_ingot" }
 			id: "6C55CA15EDFAFF34"
+			hide_dependency_lines: true
+			hide_until_deps_complete: true
 			rewards: [
 				{ id: "521D12BC96A92AEE", type: "command", command: "/system reward @p 30", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
 			]
@@ -166,8 +183,11 @@
 			y: 0.0d
 		}
 		{
+			dependencies: ["7FA1996E7DEA34EE" ]
 			icon: { count: 1, id: "minecraft:totem_of_undying" }
 			id: "108A3E34152B2954"
+			hide_dependency_lines: true
+			hide_until_deps_complete: true
 			optional: true
 			shape: "gear"
 			size: 1.25d
@@ -181,8 +201,11 @@
 			y: 3.0d
 		}
 		{
+			dependencies: ["7FA1996E7DEA34EE" ]
 			icon: { count: 1, id: "minecraft:leather_boots" }
 			id: "686FC0673C0D8019"
+			hide_dependency_lines: true
+			hide_until_deps_complete: true
 			optional: true
 			shape: "gear"
 			size: 1.25d
@@ -196,8 +219,11 @@
 			y: 5.5d
 		}
 		{
+			dependencies: ["7FA1996E7DEA34EE" ]
 			icon: { count: 1, id: "minecraft:clock" }
 			id: "69867E97745C74C4"
+			hide_dependency_lines: true
+			hide_until_deps_complete: true
 			optional: true
 			shape: "gear"
 			size: 1.25d
@@ -211,8 +237,11 @@
 			y: 8.0d
 		}
 		{
+			dependencies: ["38377B6A11B94A14" ]
 			icon: { count: 1, id: "minecraft:written_book" }
 			id: "76AB9DEB9652B811"
+			hide_dependency_lines: true
+			hide_until_deps_complete: true
 			shape: "diamond"
 			size: 1.25d
 			rewards: [
@@ -225,8 +254,11 @@
 			y: 11.0d
 		}
 		{
+			dependencies: ["38377B6A11B94A14" ]
 			icon: { count: 1, id: "minecraft:netherite_axe" }
 			id: "0331360F74189532"
+			hide_dependency_lines: true
+			hide_until_deps_complete: true
 			optional: true
 			shape: "gear"
 			size: 1.25d

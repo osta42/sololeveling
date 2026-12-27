@@ -1,6 +1,7 @@
 {
 	default_hide_dependency_lines: false
 	default_quest_shape: ""
+	autofocus_id: "7F6C69B914D43B32"
 	filename: "patient"
 	group: "4E9393FE0C57CD4B"
 	icon: { count: 1, id: "minecraft:amethyst_cluster" }
@@ -9,8 +10,12 @@
 	quest_links: [ ]
 	quests: [
 		{
+			dependencies: ["10F67436B3B6A6BA" ]
+			dependency_requirement: "all_started"
 			icon: { count: 1, id: "minecraft:blue_ice" }
 			id: "00BBDADF31555DC6"
+			hide_dependency_lines: true
+			hide_until_deps_complete: true
 			shape: "square"
 			rewards: [
 				{ id: "358F533F0516E54F", type: "command", command: "/system reward @p 20", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
@@ -25,6 +30,7 @@
 			dependencies: ["00BBDADF31555DC6" ]
 			icon: { count: 1, id: "minecraft:packed_ice" }
 			id: "41639372546A3212"
+			hide_until_deps_complete: true
 			shape: "square"
 			rewards: [
 				{ id: "7FF373D8D82F6231", type: "command", command: "/system reward @p 20", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
@@ -39,6 +45,7 @@
 			dependencies: ["41639372546A3212" ]
 			icon: { count: 1, id: "minecraft:bone_block" }
 			id: "7F6C69B914D43B32"
+			hide_until_deps_complete: true
 			shape: "square"
 			rewards: [
 				{ id: "7210275548289337", type: "command", command: "/system reward @p 20", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
@@ -53,6 +60,7 @@
 			dependencies: ["7F6C69B914D43B32" ]
 			icon: { count: 1, id: "minecraft:blast_furnace" }
 			id: "4014224C8EC74E9E"
+			hide_until_deps_complete: true
 			shape: "square"
 			rewards: [
 				{ id: "3C7447EE0D0F4835", type: "command", command: "/system reward @p 20", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
@@ -67,6 +75,7 @@
 			dependencies: ["4014224C8EC74E9E" ]
 			icon: { count: 1, id: "minecraft:lead" }
 			id: "7E1CF8945B9EE569"
+			hide_until_deps_complete: true
 			shape: "square"
 			size: 1.5d
 			rewards: [
@@ -83,6 +92,7 @@
 			dependencies: ["7E1CF8945B9EE569" ]
 			icon: { count: 1, id: "minecraft:raw_gold" }
 			id: "3EC4B127B6598963"
+			hide_until_deps_complete: true
 			shape: "square"
 			rewards: [
 				{ id: "0EBB0B68207B14A5", type: "command", command: "/system reward @p 20", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
@@ -97,6 +107,7 @@
 			dependencies: ["3EC4B127B6598963" ]
 			icon: { count: 1, id: "minecraft:armor_stand" }
 			id: "7CCD876EA3866E01"
+			hide_until_deps_complete: true
 			shape: "square"
 			rewards: [
 				{ id: "61F573583546D51E", type: "command", command: "/system reward @p 20", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
@@ -111,6 +122,7 @@
 			dependencies: ["7CCD876EA3866E01" ]
 			icon: { count: 1, id: "minecraft:ender_eye" }
 			id: "3D7540017F1243B7"
+			hide_until_deps_complete: true
 			shape: "square"
 			rewards: [
 				{ id: "2C5993F267AF924D", type: "command", command: "/system reward @p 20", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
@@ -125,6 +137,7 @@
 			dependencies: ["3D7540017F1243B7" ]
 			icon: { count: 1, id: "minecraft:white_candle" }
 			id: "71028D1A16669D6B"
+			hide_until_deps_complete: true
 			shape: "square"
 			rewards: [
 				{ id: "46177E0CCD718834", type: "command", command: "/system reward @p 20", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
@@ -139,6 +152,7 @@
 			dependencies: ["71028D1A16669D6B" ]
 			icon: { count: 1, id: "minecraft:nether_star" }
 			id: "6298B07A01977E2D"
+			hide_until_deps_complete: true
 			shape: "hexagon"
 			size: 2.0d
 			rewards: [
@@ -153,8 +167,11 @@
 			y: 13.5d
 		}
 		{
+			dependencies: ["00BBDADF31555DC6" ]
 			icon: { count: 1, id: "minecraft:beacon" }
 			id: "777303962D4E4A30"
+			hide_dependency_lines: true
+			hide_until_deps_complete: true
 			rewards: [
 				{ id: "247E1067FA3390C8", type: "command", command: "/system reward @p 50", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
 				{ id: "66753A2061EBF5A4", type: "item", item: { count: 2, id: "solo_leveling:reward_box" } }
@@ -166,8 +183,11 @@
 			y: 0.0d
 		}
 		{
+			dependencies: ["6298B07A01977E2D" ]
 			icon: { count: 1, id: "minecraft:writable_book" }
 			id: "3753567E7347163F"
+			hide_dependency_lines: true
+			hide_until_deps_complete: true
 			shape: "diamond"
 			size: 1.25d
 			rewards: [
@@ -181,8 +201,11 @@
 			y: 8.0d
 		}
 		{
+			dependencies: ["6298B07A01977E2D" ]
 			icon: { count: 1, id: "minecraft:netherite_sword" }
 			id: "5FF485E729237D6C"
+			hide_dependency_lines: true
+			hide_until_deps_complete: true
 			optional: true
 			shape: "gear"
 			size: 1.25d

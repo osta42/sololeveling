@@ -1,6 +1,6 @@
 # The quest book, second edition
 
-Made by `tools/GenQuests.java`. What is true behind it: `LORE.md`. What is found: `PIECES.md`. **State, 27 December 2026: 23 chapters with 242 pages built, 29 of them in the Story; the act of the ash, `valley`, `vigil`, `lords`, `secrets`, the new pages of `gates` and four of `reading` wait for what they ask for (`BUILT.md`). Spoilers: not for the owner, who wants to play it fresh.**
+Made by `tools/GenQuests.java`. What is true behind it: `LORE.md`. What is found: `PIECES.md`. **State, 27 December 2026: 23 chapters with 249 pages built, 29 of them in the Story; the act of the ash, `valley`, `vigil`, `lords`, `secrets`, and two of `reading` wait for what they ask for (`BUILT.md`). Spoilers: not for the owner, who wants to play it fresh.**
 
 ## 1. What stays
 - **Nothing is mandatory.** Nothing in the pack asks for a page.

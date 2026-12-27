@@ -106,7 +106,7 @@ public final class PartyTrialClient {
       }
    }
 
-   private static void act(Minecraft mc, String[] a) {
+   private static void act(Minecraft mc, String[] a) throws ReflectiveOperationException {
       switch (a[0]) {
          case "yes" -> KeyMapping.click(SoloLevelingClient.ACCEPT.getKey());
          case "no" -> KeyMapping.click(SoloLevelingClient.DECLINE.getKey());
@@ -121,6 +121,9 @@ public final class PartyTrialClient {
                mc.screen.onClose();
             }
          }
+         case "look" -> LoreHud.look();
+         case "records" -> mc.setScreen(new StatusScreen(StatusScreen.Page.RECORDS));
+         case "claim" -> claim(a[1]);
          case "party" -> mc.setScreen(new StatusScreen(StatusScreen.Page.PARTY));
          case "shot" -> Screenshot.grab(mc.gameDirectory, "party-" + a[1] + "-" + WHO + ".png", mc.getMainRenderTarget(), msg -> {
          });
@@ -139,6 +142,48 @@ public final class PartyTrialClient {
          }
          case "quit" -> mc.stop();
          default -> CHAT.addLast("TRIAL ERROR unknown " + a[0]);
+      }
+   }
+
+   /** The ids the quest book is written with (tools/GenQuests.java). */
+   static long book(String name) {
+      long h = 1125899906842597L;
+      for (char ch : ("sololeveling/" + name).toCharArray()) {
+         h = 31 * h + ch;
+      }
+      h ^= h >>> 29;
+      h *= 0xBF58476D1CE4E5B9L;
+      h ^= h >>> 32;
+      return h & Long.MAX_VALUE;
+   }
+
+   /** Clicks a page's first reward, as the book's own button does. */
+   private static void claim(String page) throws ReflectiveOperationException {
+      Object message = Class.forName("dev.ftb.mods.ftbquests.net.ClaimRewardMessage").getConstructor(long.class, boolean.class).newInstance(book("reward/" + page + "/0"), true);
+      Class.forName("dev.architectury.networking.NetworkManager").getMethod("sendToServer", net.minecraft.network.protocol.common.custom.CustomPacketPayload.class).invoke(null, message);
+   }
+
+   /** The pages this player's own book shows as done. */
+   private static String quests() {
+      if (!net.neoforged.fml.ModList.get().isLoaded("ftbquests")) {
+         return "none";
+      }
+      try {
+         Class<?> file = Class.forName("dev.ftb.mods.ftbquests.client.ClientQuestFile");
+         Object own = file.getMethod("getInstance").invoke(null), team = own == null ? null : file.getField("selfTeamData").get(own);
+         if (team == null) {
+            return "";
+         }
+         StringBuilder done = new StringBuilder();
+         for (String page : List.of("re_first", "ga_gate", "ga_gates10")) {
+            Object quest = file.getMethod("getQuest", long.class).invoke(own, book("quest/" + page));
+            if (quest != null && (Boolean)team.getClass().getMethod("isCompleted", Class.forName("dev.ftb.mods.ftbquests.quest.QuestObject")).invoke(team, quest)) {
+               done.append(page).append(' ');
+            }
+         }
+         return done.toString().trim();
+      } catch (ReflectiveOperationException e) {
+         return "TRIAL ERROR " + e;
       }
    }
 
@@ -182,6 +227,12 @@ public final class PartyTrialClient {
          s.put("gate", "" + com.sololeveling.Sys.data(mc.player).num("sgate.state"));
          com.sololeveling.PlayerData own = com.sololeveling.Sys.data(mc.player);
          s.put("health", "" + mc.player.getHealth());
+         s.put("page", mc.screen instanceof LoreScreen page ? page.piece.id() : "");
+         Net.LoreHeld held = LoreHud.held();
+         s.put("held", held == null ? "" : held.who() + " " + com.sololeveling.Lore.byNumber(held.piece()).id());
+         s.put("letters", LoreHud.LETTERS.keySet().stream().sorted().map(String::valueOf).collect(Collectors.joining(" ")));
+         s.put("opened", "" + own.num("lore.opened"));
+         s.put("quests", quests());
          s.put("absorb", "" + mc.player.getAbsorptionAmount());
          s.put("path", "" + own.num("mage.path"));
          s.put("hymns", "" + own.num("hymn.on"));

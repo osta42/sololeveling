@@ -71,6 +71,7 @@ public final class Milestones {
       job(Jobs.Job.BLADE_DANCER), job(Jobs.Job.BERSERKER), job(Jobs.Job.MAGE), job(Jobs.Job.RANGER), job(Jobs.Job.GUARDIAN),
       count("grade_a", "grade.best", Rank.A.ordinal()), count("grade_s", "grade.best", Rank.S.ordinal()),
       count("streak_7", "quest.streak", 7), count("hunts_10", "hunt.count", 10), count("gates_10", "gate.cleared", 10), count("sealed_5", "sgate.cleared", 5),
+      kinds(8), kinds(24), kinds(48), new Milestone("gate_s", p -> GateRecord.kinds(d(p), Rank.S) > 0), count("gate_found", "sgate.found", 1),
       count("raids_10", "raid.cleared", 10), count("raids_50", "raid.cleared", 50),
       new Milestone("stat_100", p -> d(p).rank(Stat.STRENGTH) >= 100 || d(p).rank(Stat.VITALITY) >= 100 || d(p).rank(Stat.AGILITY) >= 100
          || d(p).rank(Stat.INTELLIGENCE) >= 100 || d(p).rank(Stat.PERCEPTION) >= 100),
@@ -89,6 +90,7 @@ public final class Milestones {
       lore(1),
       new Milestone("lore_floors_10", p -> Lore.floors(d(p), 1, 10)), new Milestone("lore_floors_11", p -> Lore.floors(d(p), 11, 20)),
       new Milestone("lore_floors_20", p -> Lore.all(d(p), 'f')),
+      new Milestone("lore_fires", p -> Lore.all(d(p), 'c')), new Milestone("lore_ash_15", p -> Lore.reads(d(p), 'v') >= 15),
       lore(2), lore(50), new Milestone("lore_all", p -> Lore.all(d(p), (char)0)), new Milestone("lore_leaves", p -> Lore.all(d(p), 'l')),
       house(3), house(13), new Milestone("lore_house", p -> Lore.all(d(p), 'h')),
       question(1), question(2), question(3), question(4), question(5), question(6), question(7), question(8), question(9), question(10), question(11),
@@ -143,6 +145,11 @@ public final class Milestones {
          }
          return false;
       });
+   }
+
+   /** So many different sealed gates. */
+   static Milestone kinds(int n) {
+      return new Milestone("gate_kinds_" + n, p -> GateRecord.kinds(d(p)) >= n);
    }
 
    static Milestone count(String id, String key, int n) {

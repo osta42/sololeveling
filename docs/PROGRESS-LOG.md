@@ -2,6 +2,9 @@
 
 Newest entry first. One entry per clean-up or milestone: what was true on GitHub at that moment. The running state is in HANDOFF.md; this file is the history.
 
+## 2026-12-27, morning: the story's pieces 6 and 7, and two real players (branch `claude/story`, not installed)
+Camps and today's ash have their pieces (87 of 124 in the world); gates are remembered by kind, with five pages and 48 lines in Records; pages of later acts and floors stay out of the book until their turn. Two connected games in one party and one team: 25 checks passed. Found on the way: FTB counts a page only once all pages before it are done, so a chapter that waits for another now waits for the deed, not the page.
+
 ## 2026-12-27, morning: the quest book's new layout (branch `claude/story`, not installed)
 The Story stands first, as a line of acts (29 pages now, 41 when all is built); 23 chapters, 242 pages, every old key kept. `Milestones.award` for deeds that others see happen. `docs/story/BUILT.md`.
 

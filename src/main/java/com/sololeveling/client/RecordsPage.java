@@ -2,9 +2,12 @@ package com.sololeveling.client;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.sololeveling.Actions;
+import com.sololeveling.GatePlan;
+import com.sololeveling.GateRecord;
 import com.sololeveling.Lore;
 import com.sololeveling.Net;
 import com.sololeveling.PlayerData;
+import com.sololeveling.Rank;
 import com.sololeveling.SoloLeveling;
 import java.util.ArrayList;
 import java.util.List;
@@ -22,8 +25,8 @@ import net.neoforged.neoforge.network.PacketDistributor;
  * found, by title; what is missing is only a thin empty line. A question opens to its dots, the porter's hint and his closed envelope.
  */
 final class RecordsPage {
-   private static final int LIST = 124, ROW = 12, ASK = '?';
-   /** The set that is open, by its letter; '?' the questions. */
+   private static final int LIST = 124, ROW = 12, ASK = '?', SEASON = 'g';
+   /** The set that is open, by its letter; '?' the questions, 'g' the gates. */
    static char open = 'f';
    /** The question that is open, or 0 for their list. */
    static int question;
@@ -67,17 +70,20 @@ final class RecordsPage {
       // where the window is taller than the screen, the last line stays on it
       int foot = Math.min(y + StatusScreen.H, s.height + 4), top = cy + 15, bottom = foot - 25;
       List<Character> sets = sets(data);
-      if (open != ASK && !sets.contains(open) && !sets.isEmpty()) {
+      if (open != ASK && open != SEASON && !sets.contains(open) && !sets.isEmpty()) {
          open = sets.getFirst();
       }
 
       // the index
-      int iy = top;
+      int iy = top, pitch = Math.clamp((bottom - top - 24) / (sets.size() + 1), 14, 18);
       for (char set : sets) {
          int have = Lore.have(data, set), count = Lore.count(set);
          index(s, g, font, left, iy, set, Component.translatable("lore.solo_leveling.set." + set), Component.literal(have + "/" + count), have / (float)count, have >= count);
-         iy += 18;
+         iy += pitch;
       }
+      int kinds = GateRecord.kinds(data), gates = Rank.values().length * GatePlan.EACH;
+      index(s, g, font, left, iy, (char)SEASON, Component.translatable("lore.solo_leveling.season"), Component.literal(kinds + "/" + gates), kinds / (float)gates, kinds >= gates);
+      iy += pitch;
       List<Lore.Question> questions = questions();
       if (!questions.isEmpty()) {
          int done = (int)questions.stream().filter(q -> Lore.solved(data, q)).count();
@@ -92,10 +98,14 @@ final class RecordsPage {
          question(s, g, font, data, Lore.question(question), px, right, top, bottom);
       } else if (open == ASK) {
          questions(s, g, font, data, questions, px, right, top, bottom);
+      } else if (open == SEASON) {
+         season(s, g, font, data, px, right, top, bottom);
       } else {
          titles(s, g, font, data, px, right, top, bottom);
       }
-      Ui.text(g, font, Component.translatable("lore.solo_leveling.hint"), left, foot - 18, Ui.FAINT);
+      if (open != SEASON) {
+         Ui.text(g, font, Component.translatable("lore.solo_leveling.hint"), left, foot - 18, Ui.FAINT);
+      }
       Component notes = Component.translatable(Reading.notes() ? "lore.solo_leveling.notes.on" : "lore.solo_leveling.notes.off");
       int nw = font.width(notes) + 8;
       s.chip(g, right - nw, foot - 20, nw, notes, Reading.notes(), true, Ui.CYAN, () -> {
@@ -161,6 +171,46 @@ final class RecordsPage {
          }
       }
       g.disableScissor();
+      if (max > 0) {
+         int thumb = Math.max(12, view * view / content), ty = top + (view - thumb) * scroll / max;
+         g.fill(right - 2, top, right, bottom, 0x30FFFFFF);
+         g.fill(right - 2, ty, right, ty + thumb, Ui.CYAN);
+      }
+   }
+
+   /** The gates this hunter has ended, rank by rank: its name in its own colour and what became of it. The others are thin empty lines. */
+   private static void season(StatusScreen s, GuiGraphics g, Font font, PlayerData data, int x, int right, int top, int bottom) {
+      int view = bottom - top, edge = right - 6, y = top - scroll;
+      g.enableScissor(x - 3, top - 1, right + 3, bottom);
+      for (Rank rank : Rank.values()) {
+         Ui.text(g, font, Component.translatable("lore.solo_leveling.season.rank", rank.name()), x + 1, y + 1, 0xFF000000 | rank.color);
+         Ui.textRight(g, font, Component.literal(GateRecord.kinds(data, rank) + "/" + GatePlan.EACH), edge, y + 1, Ui.DIM);
+         y += ROW + 1;
+         for (int n = 0; n < GatePlan.EACH; n++) {
+            int index = rank.ordinal() * GatePlan.EACH + n + 1;
+            GatePlan gate = GatePlan.at(index);
+            if (gate == null || !GateRecord.has(data, index)) {
+               g.fill(x + 8, y + 6, x + 60 + index * 37 % 50, y + 7, Ui.alpha(Ui.FAINT, 0x68));
+               y += ROW;
+               continue;
+            }
+            g.fill(x + 1, y + 4, x + 4, y + 7, gate.color);
+            for (FormattedCharSequence line : font.split(gate.title(), edge - x - 8)) {
+               g.drawString(font, line, x + 8, y + 1, Ui.TEXT, false);
+               y += 10;
+            }
+            for (FormattedCharSequence line : font.split(Component.translatable("lore.solo_leveling.season." + gate.id), edge - x - 8)) {
+               g.drawString(font, line, x + 8, y + 1, Ui.DIM, false);
+               y += 10;
+            }
+            y += 4;
+         }
+         y += 5;
+      }
+      g.disableScissor();
+      int content = y + scroll - top;
+      max = Math.max(0, content - view);
+      scroll = Math.clamp(scroll, 0, max);
       if (max > 0) {
          int thumb = Math.max(12, view * view / content), ty = top + (view - thumb) * scroll / max;
          g.fill(right - 2, top, right, bottom, 0x30FFFFFF);

@@ -203,6 +203,20 @@ public class GenLore {
       questions.setLength(Math.max(0, questions.length() - 2));
       questions.append("\n  ]\n}\n");
 
+      // the programme: | e1 | line | d1 | line |, two gates to a row
+      int gates = 0;
+      for (String line : Files.readAllLines(BOOK, StandardCharsets.UTF_8)) {
+         if (line.matches("\\| [edcbas][1-8] \\| .+ \\| [edcbas][1-8] \\| .+ \\|")) {
+            String[] row = cells(line);
+            for (int i = 0; i < 4; i += 2) {
+               gates += lang.put("lore.solo_leveling.season." + row[i], row[i + 1]) == null ? 1 : 0;
+            }
+         }
+      }
+      if (gates != 48) {
+         fault(gates + " gates have their line, not 48");
+      }
+
       if (!FAULTS.isEmpty()) {
          FAULTS.forEach(f -> System.out.println("FAULT " + f));
          System.out.println(FAULTS.size() + " faults: nothing written");

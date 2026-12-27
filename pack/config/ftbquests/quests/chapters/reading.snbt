@@ -37,6 +37,34 @@
 			y: 0.0d
 		}
 		{
+			icon: { count: 1, id: "minecraft:campfire" }
+			id: "094624AB66D60C6B"
+			shape: "diamond"
+			size: 1.25d
+			rewards: [
+				{ id: "2AD15BADCE5C7CDC", type: "command", command: "/system reward @p 30", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
+			tasks: [
+				{ id: "01A68324A0F846E1", type: "advancement", advancement: "solo_leveling:milestone/lore_fires", criterion: "", icon: { count: 1, id: "minecraft:campfire" } }
+			]
+			x: 5.0d
+			y: 0.0d
+		}
+		{
+			icon: { count: 1, id: "minecraft:gray_dye" }
+			id: "125AA66D9D34797E"
+			shape: "diamond"
+			size: 1.25d
+			rewards: [
+				{ id: "4EB8EE9A084759EF", type: "command", command: "/system reward @p 40", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
+			tasks: [
+				{ id: "04A658AAF7E6716C", type: "advancement", advancement: "solo_leveling:milestone/lore_ash_15", criterion: "", icon: { count: 1, id: "minecraft:gray_dye" } }
+			]
+			x: 7.5d
+			y: 0.0d
+		}
+		{
 			icon: { count: 1, id: "minecraft:lectern" }
 			id: "0356FF936A2AC1EE"
 			shape: "diamond"

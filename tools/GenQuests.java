@@ -80,6 +80,8 @@ public class GenQuests {
       final List<Task> tasks = new ArrayList<>();
       final List<Reward> rewards = new ArrayList<>();
       final List<String> after = new ArrayList<>();
+      /** Pages, of any chapter, that must be done before this one is there at all: no line, no title. */
+      final List<String> waits = new ArrayList<>();
       String icon;
       boolean optional, hidden;
       int minDeps, pay, story;
@@ -130,6 +132,12 @@ public class GenQuests {
 
       Quest after(String... keys) {
          this.after.addAll(List.of(keys));
+         return this;
+      }
+
+      /** Not in the book until that page is done, or, if it stands in another chapter, its deed; done early it still counts. */
+      Quest waits(String key) {
+         this.waits.add(key);
          return this;
       }
 
@@ -208,7 +216,7 @@ public class GenQuests {
 
       // ================================================================ the story: docs/STORY.md
 
-      Chapter c = new Chapter("awakening", "First Steps", "Somebody is ringing. You can hear it.", "minecraft:iron_sword").group(HUNTER);
+      Chapter c = new Chapter("awakening", "First Steps", "What the System can do for you.", "minecraft:iron_sword").group(HUNTER);
       c.add(beat(new Quest("aw_start", "A Bell in the Night", "Read me first",
          "&lNothing in this book is required.&r It is a trail to follow when you want one. Do the pages in any order, skip what bores you, and live how you like: anything you do early still counts.",
          "&lThe Story&r at the top is one long trail from here to the bell. Everything below it is there for when you want it.",
@@ -291,7 +299,7 @@ public class GenQuests {
          .task(milestone("level_50")).icon("minecraft:diamond_sword").pay(15).reward(give("solo_leveling:reward_box", 1)).at(10, 2.5));
       book.add(c);
 
-      c = new Chapter("kingswake", "Fires and Lintels", "A wake was held here for a king. He did not die, so it never ended.", "minecraft:campfire").group(WORLD);
+      c = new Chapter("kingswake", "Fires and Lintels", "Safe places, and old walls.", "minecraft:campfire").group(WORLD);
       c.add(beat(new Quest("kw_camp", "The First Fire", "Secure a camp",
          "They came for a funeral.",
          "",
@@ -341,7 +349,7 @@ public class GenQuests {
          .task(milestone("lore_house_3")).icon("minecraft:chiseled_stone_bricks").pay(15).at(10.25, 5));
       book.add(c);
 
-      c = new Chapter("spire", "The Infirmary", "Under the castle is a hospital. It has one patient.", "minecraft:iron_door").group(WORLD);
+      c = new Chapter("spire", "The Upper Floors", "One page for each floor, as far as you have come.", "minecraft:iron_door").group(WORLD);
       c.add(beat(new Quest("sp_enter", "Going Down", "Clear floor 1",
          "They are still waiting to be called.",
          "",
@@ -379,7 +387,7 @@ public class GenQuests {
          .task(milestone("solo_surgeon")).icon("minecraft:netherite_axe").pay(100).reward(give("solo_leveling:skill_rune", 2)).at(5, 13.5));
       book.add(c);
 
-      c = new Chapter("patient", "The Patient", "He never asked to live forever.", "minecraft:amethyst_cluster").group(WORLD);
+      c = new Chapter("patient", "The Deep Floors", "Further down.", "minecraft:amethyst_cluster").group(WORLD);
       floor(c, 11, "The Cold Store", "minecraft:blue_ice", "One of them turns its head.");
       floor(c, 12, "The Frozen Reservoir", "minecraft:packed_ice", "The lights under the ice are still on.");
       floor(c, 13, "The Marrow Quarry", "minecraft:bone_block", "You walk in through the jaw.");
@@ -474,6 +482,17 @@ public class GenQuests {
       c.add(new Quest("ga_party", "Strength in Numbers", "Make or join a party", "Up to four hunters share XP, answer each other's calls and ride the lift together. Playing alone is just as valid.")
          .task(milestone("party_joined")).icon("minecraft:player_head").optional().pay(10).at(7.5, 5));
       book.add(c);
+
+      // the programme: one page for each step of it, from the script's table
+      table(c, "## Gates, Raids");
+      for (Quest quest : c.quests) {
+         if (GATE_ICONS.containsKey(quest.key)) {
+            quest.icon(GATE_ICONS.get(quest.key));
+            if (quest.key.matches("ga_kinds(24|48)")) {   // no line up to ga_sealed: it would cross three rows
+               quest.after(quest.key.equals("ga_kinds24") ? "ga_kinds8" : "ga_kinds24");
+            }
+         }
+      }
 
       c = new Chapter("jobs", "Five Ways to Fight", "Pick one at level 40. Read about all of them first.", "minecraft:armor_stand").group(HUNTER);
       c.add(beat(new Quest("ga_job", "A Job", "Choose a job",
@@ -707,6 +726,11 @@ public class GenQuests {
          }
          dealt.add(act);
       }
+      pages.get("sp_enter").waits("kw_cleared");
+      TURNS.forEach((key, before) -> pages.get(key).waits(before));
+      for (int n = 2; n <= 20; n++) {
+         pages.get("sp_" + n).waits(n == 2 ? "sp_enter" : "sp_" + (n - 1));
+      }
       Chapter steps = files.get("awakening"), road = files.get("crown"), fires = files.get("kingswake"), forever = files.get("forever");
       steps.quests.addAll(road.quests);
       steps.quests.sort(java.util.Comparator.comparingInt(quest -> FIRST_STEPS.indexOf(quest.key)));
@@ -731,6 +755,10 @@ public class GenQuests {
       }
       return dealt;
    }
+
+   /** The side pages of the two chapters of floors, each with the floor it belongs to: none tells of a floor nobody has seen. */
+   static final Map<String, String> TURNS = map("sp_rank_a", "sp_enter", "tr_together", "sp_enter", "tr_solo", "sp_enter", "tr_swift", "sp_enter", "sp_pages1", "sp_10", "tr_surgeon", "sp_10",
+      "sp_level100", "sp_11", "sp_pages2", "sp_20", "tr_patient", "sp_20");
 
    static final List<String> FIRST_STEPS = List.of("aw_level5", "aw_stats", "aw_skill", "aw_rank_d", "aw_daily", "aw_streak", "aw_home", "cr_hunt", "cr_nether", "cr_level50", "cr_end");
    /** The chapters after the acts. */
@@ -759,6 +787,9 @@ public class GenQuests {
             quest.after.clear();
             if (before != null) {
                quest.after(before);
+            }
+            if (act.file.equals("story6") || act.file.equals("story7") && !quest.hidden) {
+               quest.waits(before != null ? before : act.file.equals("story6") ? "kw_cleared" : "st_floor20");
             }
             if (!quest.key.equals("lo_seventh")) {
                before = quest.key;   // a riddle that may stay open for ever holds nobody up
@@ -865,6 +896,9 @@ public class GenQuests {
       c.add(beat(all).icon("minecraft:writable_book").pay(100).reward(give("solo_leveling:skill_rune", 2)).reward(give("solo_leveling:reward_box", 2)).at(3.75, 10));
       return c;
    }
+
+   static final Map<String, String> GATE_ICONS = map("ga_kinds8", "minecraft:paper", "ga_kinds24", "minecraft:map", "ga_kinds48", "minecraft:red_banner",
+      "ga_rank_s_gate", "minecraft:end_crystal", "ga_kept", "minecraft:amethyst_shard");
 
    /** What each page of the reading list shows: the thing its pieces are written on, or where they lie. */
    static final Map<String, String> READ_ICONS = map("re_first", "minecraft:book", "re_leaves", "minecraft:paper", "re_fires", "minecraft:campfire",
@@ -1134,6 +1168,12 @@ public class GenQuests {
       return "{ count: 1, id: " + q(item) + " }";
    }
 
+   /** Every page that is written: what one waits for must be among them. */
+   static final java.util.Set<String> PAGES = new java.util.HashSet<>();
+
+   /** Where a chapter opens that shows only its first pages for long: the book would open in the empty middle of all of them. */
+   static final Map<String, String> FOCUS = map("spire", "sp_3", "patient", "sp_13", "story6", "st_floor10");
+
    static String chapter(Chapter c, String group, int order) {
       Map<String, String> keyToId = new LinkedHashMap<>();
       for (Quest quest : c.quests) {
@@ -1141,6 +1181,9 @@ public class GenQuests {
       }
       StringBuilder b = new StringBuilder("{\n");
       b.append("\tdefault_hide_dependency_lines: false\n\tdefault_quest_shape: \"\"\n");
+      if (FOCUS.containsKey(c.file)) {
+         b.append("\tautofocus_id: ").append(q(id("quest/" + FOCUS.get(c.file)))).append("\n");
+      }
       b.append("\tfilename: ").append(q(c.file)).append("\n");
       b.append("\tgroup: ").append(q(group)).append("\n");
       b.append("\ticon: ").append(stack(c.icon)).append("\n");
@@ -1149,16 +1192,24 @@ public class GenQuests {
       b.append("\tquest_links: [ ]\n\tquests: [\n");
       for (Quest quest : c.quests) {
          b.append("\t\t{\n");
-         if (!quest.after.isEmpty()) {
+         java.util.Set<String> before = new java.util.LinkedHashSet<>(quest.after);
+         before.addAll(quest.waits);
+         if (!before.isEmpty()) {
             b.append("\t\t\tdependencies: [");
-            for (String dep : quest.after) {
-               String depId = keyToId.get(dep);
+            for (String dep : before) {
+               // a page of another chapter: its deed itself (see below)
+               String depId = keyToId.containsKey(dep) ? keyToId.get(dep) : quest.waits.contains(dep) && PAGES.contains(dep) ? id("task/" + dep + "/0") : null;
                if (depId == null) {
                   throw new IllegalStateException(quest.key + " depends on unknown " + dep);
                }
                b.append(q(depId)).append(", ");
             }
             b.append("]\n");
+         }
+         if (quest.waits.stream().anyMatch(dep -> !keyToId.containsKey(dep))) {
+            // FTB counts a page, and its deed with it, only once every page before it is done, and one left out in another chapter
+            // must not hide this one. A deed is "started" the moment it happens, though, and each of these is of one step.
+            b.append("\t\t\tdependency_requirement: \"all_started\"\n");
          }
          if (quest.icon != null) {
             b.append("\t\t\ticon: ").append(stack(quest.icon)).append("\n");
@@ -1167,8 +1218,11 @@ public class GenQuests {
          if (quest.minDeps > 0) {
             b.append("\t\t\tmin_required_dependencies: ").append(quest.minDeps).append("\n");
          }
-         if (quest.after.size() > 8) {
+         if (quest.after.size() > 8 || !quest.after.containsAll(quest.waits)) {
             b.append("\t\t\thide_dependency_lines: true\n");   // a fan of lines over the pages between
+         }
+         if (!quest.waits.isEmpty()) {
+            b.append("\t\t\thide_until_deps_complete: true\n");
          }
          if (quest.hidden) {
             b.append("\t\t\tinvisible: true\n");
@@ -1374,6 +1428,7 @@ public class GenQuests {
          	version: 13
          }
          """, StandardCharsets.UTF_8);
+      book.forEach(c -> c.quests.forEach(quest -> PAGES.add(quest.key)));
       int quests = 0;
       for (int i = 0; i < book.size(); i++) {
          Chapter c = book.get(i);

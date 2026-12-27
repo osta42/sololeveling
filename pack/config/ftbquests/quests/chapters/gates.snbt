@@ -164,5 +164,71 @@
 			x: 7.5d
 			y: 5.0d
 		}
+		{
+			icon: { count: 1, id: "minecraft:paper" }
+			id: "546CE38FE9037204"
+			rewards: [
+				{ id: "1BB3B09DDB08EF41", type: "command", command: "/system reward @p 30", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
+			tasks: [
+				{ id: "560E5947AC38100D", type: "advancement", advancement: "solo_leveling:milestone/gate_kinds_8", criterion: "", icon: { count: 1, id: "minecraft:paper" } }
+			]
+			x: 0.0d
+			y: 7.5d
+		}
+		{
+			dependencies: ["546CE38FE9037204" ]
+			icon: { count: 1, id: "minecraft:map" }
+			id: "1137C999FFA854E3"
+			rewards: [
+				{ id: "5BAD76C21BA8941C", type: "command", command: "/system reward @p 60", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+				{ id: "1B05BE2F47EF76B8", type: "item", item: { count: 1, id: "solo_leveling:skill_rune" } }
+			]
+			tasks: [
+				{ id: "5DB187872A38CCFB", type: "advancement", advancement: "solo_leveling:milestone/gate_kinds_24", criterion: "", icon: { count: 1, id: "minecraft:map" } }
+			]
+			x: 2.5d
+			y: 7.5d
+		}
+		{
+			dependencies: ["1137C999FFA854E3" ]
+			icon: { count: 1, id: "minecraft:red_banner" }
+			id: "3F1441C4B71C8D20"
+			shape: "gear"
+			size: 1.25d
+			rewards: [
+				{ id: "2B5C7D439B52AC6F", type: "command", command: "/system reward @p 100", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+				{ id: "6AB4C4B026477255", type: "item", item: { count: 3, id: "solo_leveling:skill_rune" } }
+			]
+			tasks: [
+				{ id: "706C5DD05C41141A", type: "advancement", advancement: "solo_leveling:milestone/gate_kinds_48", criterion: "", icon: { count: 1, id: "minecraft:red_banner" } }
+			]
+			x: 5.0d
+			y: 7.5d
+		}
+		{
+			icon: { count: 1, id: "minecraft:end_crystal" }
+			id: "6A936E92CBD2F941"
+			rewards: [
+				{ id: "7A994E979E2A45EA", type: "command", command: "/system reward @p 50", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
+			tasks: [
+				{ id: "0C4DD7AD4482AF65", type: "advancement", advancement: "solo_leveling:milestone/gate_s", criterion: "", icon: { count: 1, id: "minecraft:end_crystal" } }
+			]
+			x: 7.5d
+			y: 7.5d
+		}
+		{
+			icon: { count: 1, id: "minecraft:amethyst_shard" }
+			id: "0F862925458812C6"
+			rewards: [
+				{ id: "07E50F23954BDA1A", type: "command", command: "/system reward @p 20", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
+			tasks: [
+				{ id: "019D3275D95F4137", type: "advancement", advancement: "solo_leveling:milestone/gate_found", criterion: "", icon: { count: 1, id: "minecraft:amethyst_shard" } }
+			]
+			x: 3.75d
+			y: 10.0d
+		}
 	]
 }

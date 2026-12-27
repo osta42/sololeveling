@@ -381,6 +381,127 @@ public final class PartyTrial {
       check(won(floor), "floor %d is won", floor);
    }
 
+   // ---------------------------------------------------------------- the story (docs/story/BUILT.md); with the quest book: -PwithQuests
+
+   private static void as(String who, String command) {
+      go(() -> server.getCommands().performPrefixedCommand(player(who).createCommandSourceStack().withPermission(4), command));
+   }
+
+   private static boolean done(String who, String page) {
+      return List.of(see(who, "quests").split(" ")).contains(page);
+   }
+
+   /** How much the hunter got for a page: its reward clicked in their own game. */
+   private static long pay(String who, String page) {
+      long before = on(() -> Sys.data(player(who)).xp);
+      tell(who, "claim " + page);
+      until(4, () -> on(() -> Sys.data(player(who)).xp) != before);
+      return on(() -> Sys.data(player(who)).xp) - before;
+   }
+
+   private static void story() {
+      home(true);
+      Lore.Question question = Lore.QUESTIONS.stream().filter(Lore.Question::live).findFirst().orElseThrow();
+      Lore.Piece piece = question.pieces().getFirst(), shown = Lore.PIECES.values().stream().filter(p -> p.shareable() && p != piece && !question.pieces().contains(p)).findFirst().orElseThrow();
+      go(() -> {
+         for (String who : List.of("host", "guest")) {
+            Lore.by(player(who), "forget", "all");
+         }
+      });
+      // both read the same piece, one after the other
+      go(() -> Lore.open(player("host"), piece));
+      check(until(5, () -> is("host", "page", piece.id())) && is("guest", "page", ""), "one reads a piece: it opens on that screen only");
+      check(on(() -> Lore.read(Sys.data(player("host")), piece) && !Lore.has(Sys.data(player("guest")), piece)), "and only that hunter has it in the Records");
+      boolean book = !is("host", "quests", "none");
+      if (book) {
+         check(until(15, () -> done("host", "re_first")) && !done("guest", "re_first"), "two hunters without a team: the page about reading is done for the reader alone");
+      }
+      go(() -> Lore.open(player("guest"), piece));
+      check(until(5, () -> is("guest", "page", piece.id())), "the other reads the same piece");
+      check(on(() -> Lore.read(Sys.data(player("host")), piece) && Lore.read(Sys.data(player("guest")), piece)), "now both have it");
+      tell("host", "close");
+      tell("guest", "close");
+
+      // a page held up
+      go(() -> Lore.open(player("host"), shown));
+      until(5, () -> is("host", "page", shown.id()));
+      tell("host", "act " + Actions.LORE_SHOW + " " + shown.number() + " 0");
+      check(until(4, () -> is("guest", "held", "Rowan " + shown.id())) && is("host", "held", ""), "a page held up shows on the other's screen, not on the own");
+      sleep(0.6);
+      shot("20-held-up");
+      check(on(() -> !Lore.has(Sys.data(player("guest")), shown)), "who only saw the line has not read it");
+      tell("guest", "look");
+      check(until(4, () -> is("guest", "page", shown.id())) && on(() -> Lore.read(Sys.data(player("guest")), shown)), "a look, and the page is open and in the Records");
+      tell("guest", "close");
+      tell("host", "close");
+      go(() -> {
+         Party.leave(player("guest"));
+         Lore.by(player("guest"), "forget", shown.id());
+      });
+      sleep(12);
+      tell("host", "act " + Actions.LORE_SHOW + " " + shown.number() + " 0");
+      sleep(2);
+      check(is("guest", "held", ""), "out of the party nobody sees a page held up, standing beside or not");
+
+      // a question
+      home(true);
+      go(() -> question.pieces().forEach(p -> Lore.by(player("host"), "read", p.id())));
+      sleep(1);
+      for (String who : List.of("host", "guest")) {
+         tell(who, "act " + Actions.LORE_ENVELOPE + " " + question.n() + " 0");
+      }
+      check(until(4, () -> is("host", "letters", 100 + question.n())), "who has read every piece of a question opens its envelope");
+      sleep(1);
+      check(is("guest", "letters", "") && on(() -> !Lore.opened(Sys.data(player("guest")), question.n())), "the other's stays shut, asked for or not: the answer never reaches that game");
+      for (String who : List.of("host", "guest")) {
+         tell(who, "records");
+      }
+      sleep(1);
+      shot("20-records");
+      tell("host", "close");
+      tell("guest", "close");
+      if (!book) {
+         LOG.info("[party trial] note: without the quest book (-PwithQuests) its pages were not tried");
+         return;
+      }
+
+      // one FTB team
+      check(until(15, () -> done("guest", "re_first")), "the other's own book has the page about reading too");
+      as("host", "ftbteams party create Trial");
+      sleep(1);
+      as("host", "ftbteams party invite Tamsin");
+      sleep(1);
+      as("guest", "ftbteams party join " + on(() -> team("host")));
+      check(until(8, () -> on(() -> team("host").equals(team("guest")))), "both are in one FTB team");
+      sleep(2);
+      go(() -> Sys.setLevel(player("guest"), 40));
+      check(on(() -> Milestones.award(player("host"), "gates_10")), "one of the team does a deed whose page follows another one");
+      sleep(4);
+      check(!done("host", "ga_gates10") && !done("guest", "ga_gates10"), "its page waits for the page before it");
+      check(on(() -> Milestones.award(player("guest"), "gate_cleared")), "the other does the one before");
+      check(until(10, () -> done("host", "ga_gates10") && done("guest", "ga_gates10") && done("host", "ga_gate") && done("guest", "ga_gate")), "both pages are done in both books: a team is as far as its members together");
+      for (String who : List.of("host", "guest")) {
+         long due = on(() -> Sys.rewardBasis(Sys.data(player(who)).level) * 25 / 100), other = on(() -> Sys.data(player(who.equals("host") ? "guest" : "host")).xp);
+         long got = pay(who, "ga_gates10");
+         check(got == due, "%s takes the page's reward: %s of %s, by the own level", who, got, due);
+         check(on(() -> Sys.data(player(who.equals("host") ? "guest" : "host")).xp) == other, "and nobody else is paid by it");
+         check(pay(who, "ga_gates10") == 0, "a second click pays nothing");
+      }
+      check(is("guest", "letters", "") && on(() -> !Lore.solved(Sys.data(player("guest")), question)), "in one team the envelope still stays shut for who has not read");
+      as("guest", "ftbteams party leave");
+   }
+
+   private static String team(String who) {
+      try {
+         Object manager = Class.forName("dev.ftb.mods.ftbteams.api.FTBTeamsAPI").getMethod("api").invoke(null);
+         manager = Class.forName("dev.ftb.mods.ftbteams.api.FTBTeamsAPI$API").getMethod("getManager").invoke(manager);
+         java.util.Optional<?> team = (java.util.Optional<?>)Class.forName("dev.ftb.mods.ftbteams.api.TeamManager").getMethod("getTeamForPlayer", ServerPlayer.class).invoke(manager, player(who));
+         return "" + Class.forName("dev.ftb.mods.ftbteams.api.Team").getMethod("getShortName").invoke(team.orElseThrow());
+      } catch (ReflectiveOperationException e) {
+         throw new RuntimeException(e);
+      }
+   }
+
    // ---------------------------------------------------------------- the parts
 
    private static void joining() {
@@ -1160,6 +1281,7 @@ public final class PartyTrial {
                }
             });
             sleep(6);
+            part("story", PartyTrial::story);
             part("join", PartyTrial::joining);
             part("lift", PartyTrial::lift);
             part("creatures", PartyTrial::creatures);

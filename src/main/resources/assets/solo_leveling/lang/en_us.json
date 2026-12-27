@@ -728,6 +728,8 @@
   "lore.solo_leveling.set.f": "The Night Book",
   "lore.solo_leveling.set.e": "The Old Town",
   "lore.solo_leveling.set.z": "Last Pages",
+  "lore.solo_leveling.season": "The Season",
+  "lore.solo_leveling.season.rank": "Rank %s",
   "lore.solo_leveling.questions": "Eleven Questions",
   "lore.solo_leveling.questions.back": "< Questions",
   "lore.solo_leveling.missing": "Still to find: %s.",

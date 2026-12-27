@@ -1,9 +1,9 @@
 {
-	chapter.07BBC4AF04F7C5B7.chapter_subtitle: ["Somebody is ringing. You can hear it."]
+	chapter.07BBC4AF04F7C5B7.chapter_subtitle: ["What the System can do for you."]
 	chapter.07BBC4AF04F7C5B7.title: "First Steps"
 	chapter.0ACAFDB719702C7C.chapter_subtitle: ["You need not ask. But some do."]
 	chapter.0ACAFDB719702C7C.title: "Eleven Questions"
-	chapter.0F3BB1B93AF6D4A8.chapter_subtitle: ["A wake was held here for a king. He did not die, so it never ended."]
+	chapter.0F3BB1B93AF6D4A8.chapter_subtitle: ["Safe places, and old walls."]
 	chapter.0F3BB1B93AF6D4A8.title: "Fires and Lintels"
 	chapter.22AC0C213E9A8931.chapter_subtitle: ["Every kind of raid, rare lands and other worlds."]
 	chapter.22AC0C213E9A8931.title: "The Wide World"
@@ -17,12 +17,12 @@
 	chapter.3D08575568548189.title: "Honest Work"
 	chapter.3D9FE0F82ECBC9C5.chapter_subtitle: ["A castle with its lights on."]
 	chapter.3D9FE0F82ECBC9C5.title: "Act IV. Kingswake"
-	chapter.3FB20E9EB875A98D.chapter_subtitle: ["He never asked to live forever."]
-	chapter.3FB20E9EB875A98D.title: "The Patient"
+	chapter.3FB20E9EB875A98D.chapter_subtitle: ["Further down."]
+	chapter.3FB20E9EB875A98D.title: "The Deep Floors"
 	chapter.403EC343DFFE511A.chapter_subtitle: ["It is a long way off. You can hear it all the same."]
 	chapter.403EC343DFFE511A.title: "Act I. Somebody Is Ringing"
-	chapter.520D0A2AECF0C3C1.chapter_subtitle: ["Under the castle is a hospital. It has one patient."]
-	chapter.520D0A2AECF0C3C1.title: "The Infirmary"
+	chapter.520D0A2AECF0C3C1.chapter_subtitle: ["One page for each floor, as far as you have come."]
+	chapter.520D0A2AECF0C3C1.title: "The Upper Floors"
 	chapter.59DBC8ACD1FB9ADD.chapter_subtitle: ["Pick one at level 40. Read about all of them first."]
 	chapter.59DBC8ACD1FB9ADD.title: "Five Ways to Fight"
 	chapter.5BD96C2E8B25605F.chapter_subtitle: ["Find, hatch, tame and ride every dragon of this world."]
@@ -168,6 +168,13 @@
 	]
 	quest.082BEC693EA551F1.quest_subtitle: "Tame it"
 	quest.082BEC693EA551F1.title: "Tame an Atroxiia"
+	quest.094624AB66D60C6B.quest_desc: [
+		"&7&oSomebody always writes something by a fire."
+		""
+		"Look near the fire of a camp you have secured."
+	]
+	quest.094624AB66D60C6B.quest_subtitle: "Read all 8 of the camps"
+	quest.094624AB66D60C6B.title: "By the Fire"
 	quest.0A7E0D18ACB827BA.quest_desc: [
 		"&7&oGood evening, sir or miss. Somebody is ringing. Do sit down a moment first."
 		""
@@ -246,6 +253,13 @@
 	]
 	quest.0F55494312947261.quest_subtitle: "Clear floor 5"
 	quest.0F55494312947261.title: "The Mortuary"
+	quest.0F862925458812C6.quest_desc: [
+		"&7&oThere's always one."
+		""
+		"Each gate has one thing in it that no quest and no marker mentions."
+	]
+	quest.0F862925458812C6.quest_subtitle: "Find what is hidden in a sealed gate"
+	quest.0F862925458812C6.title: "One Small Thing"
 	quest.108A3E34152B2954.quest_desc: [
 		"Two hunters or more go down. The same number stand at the end."
 	]
@@ -261,6 +275,13 @@
 	]
 	quest.111937FA551D431B.quest_subtitle: "Find Sakura Valley"
 	quest.111937FA551D431B.title: "Sakura Valley"
+	quest.1137C999FFA854E3.quest_desc: [
+		"&7&oYou've missed the interval."
+		""
+		"Your Records show the ones you have ended, one line each."
+	]
+	quest.1137C999FFA854E3.quest_subtitle: "Clear 24 different sealed gates"
+	quest.1137C999FFA854E3.title: "Half the Programme"
 	quest.118CC7965807ABCF.quest_desc: [
 		"&7&oHe's very gentle, Ambrose. He measures everyone."
 		""
@@ -289,6 +310,13 @@
 	]
 	quest.1225643D5731755B.quest_subtitle: "The one on the throne falls"
 	quest.1225643D5731755B.title: "Maledictus"
+	quest.125AA66D9D34797E.quest_desc: [
+		"&7&oDry country. Keeps paper beautifully."
+		""
+		"Ruins, towers, cellars. Some are cut in stone."
+	]
+	quest.125AA66D9D34797E.quest_subtitle: "Read 15 pieces of the ash"
+	quest.125AA66D9D34797E.title: "Ash and Paper"
 	quest.12D61745265F8867.quest_desc: [
 		"Fortresses, bastions and Infernite ore wait below."
 	]
@@ -724,6 +752,13 @@
 	]
 	quest.3EC4B127B6598963.quest_subtitle: "Clear floor 16"
 	quest.3EC4B127B6598963.title: "The Crown Foundry"
+	quest.3F1441C4B71C8D20.quest_desc: [
+		"&7&oEvery last one let go. I'd stand up, if I still did."
+		""
+		"All eight of every rank."
+	]
+	quest.3F1441C4B71C8D20.quest_subtitle: "Clear all 48"
+	quest.3F1441C4B71C8D20.title: "Final Curtain"
 	quest.3FB0AEF452C57FE7.quest_desc: [
 		"&7&oFour hold tools. For the fifth he ordered none."
 	]
@@ -974,6 +1009,13 @@
 	]
 	quest.541A09E6F90B79AB.quest_subtitle: "Tame a Nulljaw"
 	quest.541A09E6F90B79AB.title: "Tame a Nulljaw"
+	quest.546CE38FE9037204.quest_desc: [
+		"&7&oEight evenings out. Which did you like?"
+		""
+		"No gate stands near its double, so travelling finds new ones."
+	]
+	quest.546CE38FE9037204.quest_subtitle: "Clear 8 different sealed gates"
+	quest.546CE38FE9037204.title: "Season Ticket"
 	quest.54D1E581F443E923.quest_desc: [
 		"Charges gear and materials with starlight at night. Charged gear gains its traits' full strength."
 	]
@@ -1193,6 +1235,13 @@
 	]
 	quest.6A88A9BA80914391.quest_subtitle: "Defeat it"
 	quest.6A88A9BA80914391.title: "Ancient Remnant"
+	quest.6A936E92CBD2F941.quest_desc: [
+		"&7&oThose were the last week of the season."
+		""
+		"Twenty minutes or so, for one hunter who is ready. Three phases, and the place ends round you."
+	]
+	quest.6A936E92CBD2F941.quest_subtitle: "Clear a sealed gate of rank S"
+	quest.6A936E92CBD2F941.title: "The Greatest of Them"
 	quest.6B3E17E9EE7C347C.quest_desc: [
 		"From level 40. Each rank asks for the boss of a harder raid first."
 	]
@@ -1506,6 +1555,7 @@
 	reward.07543EA9045F09A0.title: "15% of a level"
 	reward.076D04E85AD1C33D.title: "10% of a level"
 	reward.078919BEEC516BF5.title: "20% of a level"
+	reward.07E50F23954BDA1A.title: "20% of a level"
 	reward.07EAE86656379DF8.title: "10% of a level"
 	reward.08026496F03E1F7B.title: "15% of a level"
 	reward.08BF7C090691C47E.title: "10% of a level"
@@ -1549,6 +1599,7 @@
 	reward.1A642BB01545A089.title: "10% of a level"
 	reward.1B557FBC08A381FB.title: "50% of a level"
 	reward.1B7BA2B935A2D751.title: "20% of a level"
+	reward.1BB3B09DDB08EF41.title: "30% of a level"
 	reward.1BC42D3C7AE41F91.title: "10% of a level"
 	reward.1BD16925EAF9A8D2.title: "A whole level"
 	reward.1BD39177B067B2F1.title: "10% of a level"
@@ -1573,7 +1624,9 @@
 	reward.28F4C851B386D083.title: "20% of a level"
 	reward.29F21B22A3F4BE6B.title: "40% of a level"
 	reward.2A85C703674FBF32.title: "20% of a level"
+	reward.2AD15BADCE5C7CDC.title: "30% of a level"
 	reward.2B2320A85262E727.title: "40% of a level"
+	reward.2B5C7D439B52AC6F.title: "A whole level"
 	reward.2B97E0478E244063.title: "25% of a level"
 	reward.2BB54252A2A3869F.title: "15% of a level"
 	reward.2C0A27F8C9979776.title: "10% of a level"
@@ -1642,6 +1695,7 @@
 	reward.4CD75DBB1534B1F2.title: "10% of a level"
 	reward.4D2D2628C0021EBB.title: "10% of a level"
 	reward.4D6B3DC71FE6D283.title: "10% of a level"
+	reward.4EB8EE9A084759EF.title: "40% of a level"
 	reward.4FE9F2035B90F5CE.title: "25% of a level"
 	reward.4FE9F64B26A9C218.title: "30% of a level"
 	reward.50F30DEABDC62D58.title: "10% of a level"
@@ -1655,6 +1709,7 @@
 	reward.59378ED3B0FE2E9F.title: "25% of a level"
 	reward.598DB89E55FA2392.title: "25% of a level"
 	reward.59A702F6A9859BAF.title: "10% of a level"
+	reward.5BAD76C21BA8941C.title: "60% of a level"
 	reward.5BCDCEC7A14A1C83.title: "20% of a level"
 	reward.5C47CAD101075CC6.title: "10% of a level"
 	reward.5CE21122C61FCF45.title: "20% of a level"
@@ -1718,6 +1773,7 @@
 	reward.77204E13AA89184A.title: "20% of a level"
 	reward.78547D356B3E8886.title: "10% of a level"
 	reward.7A8B71A9D287F595.title: "10% of a level"
+	reward.7A994E979E2A45EA.title: "50% of a level"
 	reward.7B0210413591B8D8.title: "20% of a level"
 	reward.7BA9E85AE24F1FC5.title: "75% of a level"
 	reward.7BB78A36A352165A.title: "15% of a level"

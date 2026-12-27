@@ -1,6 +1,7 @@
 {
 	default_hide_dependency_lines: false
 	default_quest_shape: ""
+	autofocus_id: "0D4D3F67CC18DDB7"
 	filename: "story6"
 	group: "796016E72337CC72"
 	icon: { count: 1, id: "minecraft:iron_door" }
@@ -9,8 +10,12 @@
 	quest_links: [ ]
 	quests: [
 		{
+			dependencies: ["02198778C216D95C" ]
+			dependency_requirement: "all_started"
 			icon: { count: 1, id: "minecraft:light_blue_bed" }
 			id: "0EEDE54BB3F2E676"
+			hide_dependency_lines: true
+			hide_until_deps_complete: true
 			shape: "hexagon"
 			size: 1.5d
 			rewards: [
@@ -26,6 +31,7 @@
 			dependencies: ["0EEDE54BB3F2E676" ]
 			icon: { count: 1, id: "minecraft:white_bed" }
 			id: "118CC7965807ABCF"
+			hide_until_deps_complete: true
 			shape: "hexagon"
 			size: 1.5d
 			rewards: [
@@ -41,6 +47,7 @@
 			dependencies: ["118CC7965807ABCF" ]
 			icon: { count: 1, id: "minecraft:red_bed" }
 			id: "0D4D3F67CC18DDB7"
+			hide_until_deps_complete: true
 			shape: "hexagon"
 			size: 1.5d
 			rewards: [
@@ -56,6 +63,7 @@
 			dependencies: ["0D4D3F67CC18DDB7" ]
 			icon: { count: 1, id: "minecraft:purple_bed" }
 			id: "46185117B93390D4"
+			hide_until_deps_complete: true
 			shape: "hexagon"
 			size: 1.5d
 			rewards: [
@@ -71,6 +79,7 @@
 			dependencies: ["46185117B93390D4" ]
 			icon: { count: 1, id: "minecraft:gray_bed" }
 			id: "5332BC91EE7B73DE"
+			hide_until_deps_complete: true
 			shape: "hexagon"
 			size: 1.5d
 			rewards: [
@@ -86,6 +95,7 @@
 			dependencies: ["5332BC91EE7B73DE" ]
 			icon: { count: 1, id: "minecraft:white_tulip" }
 			id: "3578E2A2FA53D64B"
+			hide_until_deps_complete: true
 			shape: "hexagon"
 			size: 2.0d
 			rewards: [

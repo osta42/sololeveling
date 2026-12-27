@@ -1,6 +1,6 @@
 # Building the story
 
-For the testing PC. Texts: `PIECES.md`. Quest book: `QUESTBOOK.md`. Truth: `LORE.md`. **State, 27 December 2026: pieces 1 to 5 built on `claude/story`, with ten pieces of piece 6 that the questions need; how, and what was chosen: `BUILT.md`.** From before the building: What the code looks like was read on the branch `claude/story-lore-82d3de` (cut from 9a1b89e1); nothing here was compiled.
+For the testing PC. Texts: `PIECES.md`. Quest book: `QUESTBOOK.md`. Truth: `LORE.md`. **State, 27 December 2026: pieces 1 to 7 built on `claude/story` (camps, and the ash as far as its places stand today); how, and what was chosen: `BUILT.md`.** From before the building: What the code looks like was read on the branch `claude/story-lore-82d3de` (cut from 9a1b89e1); nothing here was compiled.
 
 **Spoilers: for builders only.** The owner wants to play it fresh with friends. Reports say "piece 3 done, 26 of 26 readable, one fault mended", with pictures of screens whose text is not a story text (use a test text), never what a piece says or means.
 

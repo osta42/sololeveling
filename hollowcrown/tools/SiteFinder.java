@@ -168,7 +168,7 @@ public final class SiteFinder {
       return new Spot(p, walls, all == 0 ? 0 : sees / (double) all, WALK.get(p));
    }
 
-   private static final String[] PLACES = {"pass-edge 24", "ember-edge 24", "verdant-edge 24", "verdant-pass-edge 24", "fallen-bastion 50 -18 84 -2", "east-watchtower 24 11 93 8", "crater-hold 34 5 91 -2", "roofless-hall 26 -4 94 0", "rock-crack 34 5 65 11", "rift-west 34 4 85 -10"};
+   private static final String[] PLACES = {"frost-edge 24", "pass-foot 24", "ember-foot 24", "verdant-foot 24", "ash-shrine 18", "old-crossroads 20", "broken-arch 46", "sunken-tower 40", "petrified-giants 52", "west-watchtower 16", "channel-bridge 34", "mining-works 26", "singing-stones 24", "wanderers-ring 34", "drowned-stair 24", "buried-arch 24"};
    private static int midX, midZ, reach;
 
    @SubscribeEvent
@@ -223,7 +223,7 @@ public final class SiteFinder {
             StringBuilder things = new StringBuilder();
             for (BlockPos p : BlockPos.betweenClosed(midX - reach, deep.getMin(), midZ - reach, midX + reach, deep.getMax() + 2, midZ + reach)) {
                BlockState state = level.getBlockState(p);
-               if (state.is(net.minecraft.world.level.block.Blocks.LECTERN) || state.is(net.minecraft.world.level.block.Blocks.CHEST) || state.is(net.minecraft.world.level.block.Blocks.BARREL) || state.is(BlockTags.CAMPFIRES) || state.is(BlockTags.BEDS)) {
+               if (state.is(net.minecraft.world.level.block.Blocks.LECTERN) || state.is(net.minecraft.world.level.block.Blocks.CHEST) || state.is(net.minecraft.world.level.block.Blocks.BARREL) || state.is(BlockTags.CAMPFIRES) || state.is(BlockTags.BEDS) || state.is(net.minecraft.world.level.block.Blocks.BELL)) {
                   things.append(" | ").append(p.getX() - midX).append(' ').append(p.getY()).append(' ').append(p.getZ() - midZ).append(' ').append(state.getBlock().getDescriptionId().replace("block.minecraft.", ""));
                }
             }

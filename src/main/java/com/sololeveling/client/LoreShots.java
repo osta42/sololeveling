@@ -68,6 +68,8 @@ public final class LoreShots {
          this.records("records-half" + at, window, p -> LoreStage.half(p), 'f', 0);
          this.records("records-full" + at, window, p -> LoreStage.full(p), 'f', 0);
          this.records("questions-half" + at, window, p -> LoreStage.half(p), '?', 0);
+         this.records("season-half" + at, window, p -> LoreStage.half(p), 'g', 0);
+         this.records("season-full" + at, window, p -> LoreStage.full(p), 'g', 0);
          this.records("questions-full" + at, window, p -> LoreStage.full(p), '?', 0);
       }
       this.views.add(new View("notes", 1600, 900, 3, 0, false, LoreStage::none, () -> {
