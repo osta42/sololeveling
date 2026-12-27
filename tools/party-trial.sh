@@ -13,6 +13,8 @@ cp tools/party-trial/PartyTrial.java $S/; cp tools/party-trial/PartyTrialClient.
 rm -rf run/party-bus run/party-host/screenshots run/party-guest/screenshots run/party-host/saves; mkdir -p run/party-bus
 gradle="$(ls -d "$HOME"/.gradle/wrapper/dists/gradle-9.2.1-bin/*/gradle-9.2.1/bin/gradle | head -1)"
 xaero=""; ls libs/xaerominimap-*.jar >/dev/null 2>&1 && xaero="-PwithXaero"
+# its settings lie on Y by default, as our "accept" does; in the pack they have another key
+if [ -n "$xaero" ]; then for g in host guest; do mkdir -p run/party-$g; touch run/party-$g/options.txt; grep -q "^version:" run/party-$g/options.txt || sed -i "1i version:3955" run/party-$g/options.txt; [ -s run/party-$g/options.txt ] || echo version:3955 > run/party-$g/options.txt; sed -i "/^key_gui.xaero_minimap_settings:/d" run/party-$g/options.txt; echo "key_gui.xaero_minimap_settings:key.keyboard.keypad.divide" >> run/party-$g/options.txt; done; fi
 "$gradle" --offline -q classes > run/party-build.log 2>&1 || { tail -30 run/party-build.log; echo "FAIL it does not build"; exit 1; }
 crown=""; need=9; [ "$1" = lord ] && { crown="-PwithCrown"; need=11; }
 NEED=$need bash hollowcrown/tools/test-game.sh runPartyHostClient ${1:+-Ponly=$1} $crown $xaero > run/party-host.log 2>&1 & host=$!

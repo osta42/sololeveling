@@ -629,7 +629,7 @@ public final class PartyTrial {
       tell("host", "act " + Actions.PARTY_CREATE + " 0 0");
       check(until(5, () -> !is("host", "party", 0)), "the leader makes a party");
       tell("guest", "act " + Actions.PARTY_LOOK + " 0 0");
-      check(until(5, () -> !is("guest", "near", 0)), "the other sees it in their list");
+      check(until(5, () -> see("guest", "near").equals(on(() -> "" + Party.of(player("host")).id))), "the other sees it in their list"); // this one, not a party of the part before
       String id = see("guest", "near");
       put("guest", 300, -60, 0);
       sleep(1);
