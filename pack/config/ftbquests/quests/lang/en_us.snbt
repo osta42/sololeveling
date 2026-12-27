@@ -1291,6 +1291,13 @@
 	]
 	quest.6B97B4EA623E9DB4.quest_subtitle: "Wear the full Blood Tempest set"
 	quest.6B97B4EA623E9DB4.title: "Blood Tempest"
+	quest.6C4EC026CF29F7B1.quest_desc: [
+		"&7&oDo not bring cheese."
+		""
+		"A fin going round in pale dunes, west. It swims in ash and not in rock: stand on a rock and let it come."
+	]
+	quest.6C4EC026CF29F7B1.quest_subtitle: "The pall"
+	quest.6C4EC026CF29F7B1.title: "Vael, the Ash Ray"
 	quest.6C55CA15EDFAFF34.quest_desc: [
 		"A rank opens at level 60, once you have beaten the boss of an A-rank raid."
 	]
@@ -1778,6 +1785,7 @@
 	reward.65888EE4E4D85F16.title: "10% of a level"
 	reward.666E943DCFDA4567.title: "25% of a level"
 	reward.674B5549FCBB3C96.title: "20% of a level"
+	reward.67559F49063C25D8.title: "40% of a level"
 	reward.676124C946AD68E3.title: "25% of a level"
 	reward.6814E78E0A7A00B9.title: "10% of a level"
 	reward.683C7C6956E942C8.title: "40% of a level"

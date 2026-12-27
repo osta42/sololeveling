@@ -22,5 +22,19 @@
 			x: -4.5d
 			y: 2.0d
 		}
+		{
+			icon: { count: 1, id: "minecraft:black_wool" }
+			id: "6C4EC026CF29F7B1"
+			shape: "octagon"
+			size: 1.5d
+			rewards: [
+				{ id: "67559F49063C25D8", type: "command", command: "/system reward @p 40", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
+			tasks: [
+				{ id: "5F88419E95AE7786", type: "advancement", advancement: "solo_leveling:milestone/lord_vael", criterion: "", icon: { count: 1, id: "minecraft:black_wool" } }
+			]
+			x: -4.5d
+			y: -0.5d
+		}
 	]
 }

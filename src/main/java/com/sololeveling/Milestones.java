@@ -102,7 +102,7 @@ public final class Milestones {
       // the ash (docs/story/QUESTBOOK.md, Act III): what Hollow Crown remembers for each hunter; everybody who was there when a Lord fell has beaten it
       new Milestone("places_1", p -> Explored.allSeen(p).stream().anyMatch(Explored.places("ash")::contains)),
       new Milestone("beacon_1", p -> Explored.allLamps(p).stream().anyMatch(Explored.places("ash")::contains)),
-      new Milestone("lord_any", p -> LORDS.stream().anyMatch(lord -> Explored.beaten(p, lord))), lord("crake"));
+      new Milestone("lord_any", p -> LORDS.stream().anyMatch(lord -> Explored.beaten(p, lord))), lord("crake"), lord("vael"));
 
    static Milestone lord(String name) {
       return new Milestone("lord_" + name, p -> Explored.beaten(p, name));
