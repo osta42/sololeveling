@@ -2,6 +2,10 @@
 
 Newest entry first. One entry per clean-up or milestone: what was true on GitHub at that moment. The running state is in HANDOFF.md; this file is the history.
 
+## 2026-12-26, 18:11: 2.77.1 installed
+
+The close fighters' nine skills and three gauges, and twice the health for the descent's two bosses, on the owner's yes. Whole pack passed with a copy of the owner's own save. Two lessons. A whole-pack run waits without a word when less than 14 GB can be claimed (`NEED=11` when nothing else runs). In a floor trial, blows must be made harmless before they kill: calling off the death is too late, the floor has already counted a fall and sent the hunter home.
+
 ## 2026-12-26, 13:58: 2.77.0 and the expansion 2.8.1 installed
 
 The Support Mage, no boss limit for a Mage's magic, and the starter kit command, on the owner's yes. Both jars compared with the tested ones; 236 active jars; 15 worlds backed up. Not checked: shaders (owner's choice), two real PCs, a person playing.
