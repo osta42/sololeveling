@@ -450,7 +450,7 @@ final class ValeSiteStoneYard extends WasteSite {
          for (int z = z0 - 1; z <= z1 + 1; z++) {
             boolean in = x > x0 && x < x1 && z > z0 && z < z1, out = x < x0 || x > x1 || z < z0 || z > z1;
             if (out) {
-               k.clear(x, z, k.g(x, z) + 1, g + 7);
+               k.clear(x, z, top(k, x, z) + 1, g + 7);
                continue;
             }
             k.foot(x, z, g, in ? k.worn(Blocks.SPRUCE_PLANKS, Blocks.SPRUCE_PLANKS, Blocks.COARSE_DIRT) : low);
@@ -519,10 +519,11 @@ final class ValeSiteStoneYard extends WasteSite {
       k.set(-12, g + 1, 6, Blocks.BARREL.defaultBlockState().setValue(BarrelBlock.FACING, Direction.UP));
       k.set(-12, g + 2, 6, Blocks.CANDLE.defaultBlockState().setValue(net.minecraft.world.level.block.CandleBlock.CANDLES, 2));
       k.set(-12, g + 1, 7, Blocks.CHISELED_BOOKSHELF.defaultBlockState().setValue(net.minecraft.world.level.block.HorizontalDirectionalBlock.FACING, E));
-      k.set(-12, g + 2, 7, WasteKit.slab(Blocks.SPRUCE_SLAB, false));
+      k.set(-12, g + 2, 7, Blocks.LANTERN);
       k.chest(-12, g + 1, 4, E, "ruin");
       k.set(-10, g + 1, 7, WasteKit.stair(Blocks.SPRUCE_STAIRS, S));
-      k.set(-10, g + 2, 6, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
+
+
       this.vine(k, -12, g + 3, z0 - 1, S);
       this.vine(k, -8, g + 2, z0 - 1, S);
    }
