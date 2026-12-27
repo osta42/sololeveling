@@ -1,6 +1,6 @@
 # The ending round, testing PC
 
-**Status, 15:30: A, C, D and E done; the mend passed; B: the usual views and the new places measured. Running: this morning's older build for comparison, then pictures of the last quiet place in its later state. Next: the final report**
+**Status, 15:42: A, B, C, D and E done; the mend 436abb5c passed. Running: one more look at part E, travel between two camps. Next: the final line**
 
 **PC:** DESKTOP-9HF0M4U, 27 December 2026. This PC takes A, B, C, D and E. No spoilers in here. **Commits tested:** 26c81302 (A's places and creatures, D), 8469db28 (C, E; the game's code as in 26c81302), and the mend **436abb5c** (`claude/captain-waits`: both captains, A's chests, one start of the whole pack, B).
 
@@ -24,6 +24,8 @@
 - The pale puff in the middle of some pictures comes from the pack; this morning's pictures have it too.
 - **Log:** 1678 errors, against 1683 this morning. From our mods only "Missing entity icon settings", harmless. No crash.
 
+**The last quiet place in its later state: PASSED (436abb5c).** Seven pictures by day, dusk and night (`-Dhollowcrown.kneel.show=true`, `pale-kneel-after-views.txt`), all looked at: whole, lectern in its place, nothing floating.
+
 **The pack's own creatures: PASSED at the new places, two other lines to look at.** `-Dhollowcrown.wastecheck=true ... :hollowcrown:runPackShotsClient -Pviews=hollowcrown/tools/waste-check-view.txt -Pwait=9999999 -Prd=12`, in an ordinary new world with 260 mods.
 - 44 of 44 kinds of monster are installed. 48 of 48 companies stood up whole, died once and stayed gone; the barrow's stayed down on a visit, as it should. The three new places have all of theirs. The Cistern's levers, water and gate are right with the pack too.
 - `FAIL 47 of 48 stood free and stayed where they were put`: an older place, not one of the new. `roofless-hall` (company 12): `not free: legendary_monsters:dune_sentinel at -1613, 94, 1130, in a block, health 8479 of 8479`. It lived and fell as it should; the pack's own creature is probably larger than the room at that spot.
@@ -34,13 +36,13 @@
 ## B. Frame rates, whole pack, shader on, nothing else running (436abb5c)
 `:hollowcrown:runPackShotsClient`, render distance as the pack has it, the game's limit is 120. "This morning" is the last report's build (f24f861d) on this PC.
 
-| Usual view (settled for 2400 ticks) | Now, average | Now, lowest | This morning, average |
-|---|---|---|---|
-| 07-deep-forest | 82 | 34 | 82 |
-| 09-tall-trees | 110 | 68 | 110 |
-| 08-wood-edge | 102 | 59 | 101 |
-| 18-route-east | 80 | 48 | 80 |
-| 07-deep-forest-again | 94 | 59 | 93 |
+| Usual view (settled for 2400 ticks) | Now, average | Now, lowest | 306f384c just after, average (lowest) | This morning, average |
+|---|---|---|---|---|
+| 07-deep-forest | 82 | 34 | 83 (37) | 82 |
+| 09-tall-trees | 110 | 68 | 110 (73) | 110 |
+| 08-wood-edge | 102 | 59 | 104 (57) | 101 |
+| 18-route-east | 80 | 48 | 81 (50) | 80 |
+| 07-deep-forest-again | 94 | 59 | 94 (55) | 93 |
 
 | New place (1200 ticks) | Average | Lowest |
 |---|---|---|
@@ -49,8 +51,9 @@
 | Cistern Deep, yard, hall and gate | 117 to 118 | 116 |
 | Headstone Quarry, rim and king | 118 | 116 |
 | The last quiet place, both views (its first state) | 118 | 116 |
+| The same, its later state, seven views (600 ticks) | 115 to 118 | 111 |
 
-**The usual views are as fast as before. No new place is slow;** the Choir Steps' crest looks over the wooded valley and lies within what the forest views have. The server takes 4 to 9 ms a tick everywhere.
+**The usual views are as fast as before, within 2 frames of the older build 306f384c measured right after. No new place is slow;** the Choir Steps' crest looks over the wooded valley and lies within what the forest views have. The server takes 4 to 9 ms a tick everywhere.
 
 **Distant Horizons: NOT TESTED,** see the top.
 
