@@ -142,8 +142,15 @@ neoForge {
                 systemProperty 'sololeveling.partytrial', who.toLowerCase()
                 systemProperty 'sololeveling.partytrial.bus', project.file('run/party-bus').absolutePath
                 systemProperty 'sololeveling.partytrial.only', (project.findProperty('only') ?: '').toString()
-                loadedMods = [mods.solo_leveling]
-                jvmArgument who == 'Host' ? '-Xmx3G' : '-Xmx2G'
+                // -PwithCrown: Hollow Crown beside it and a normal world, for the part "lord" alone
+                if (project.hasProperty('withCrown')) {
+                    systemProperty 'sololeveling.partytrial.crown', 'true'
+                    systemProperty 'hollowcrown.seed', '1'
+                    jvmArgument who == 'Host' ? '-Xmx5G' : '-Xmx3G'
+                } else {
+                    loadedMods = [mods.solo_leveling]
+                    jvmArgument who == 'Host' ? '-Xmx3G' : '-Xmx2G'
+                }
             }
         }
         // opens a flat test world, screenshots the status window and quits; run with --offline

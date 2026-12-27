@@ -82,7 +82,7 @@ public final class PartyTrialClient {
             if (WHO.equals("host")) {
                LevelSettings settings = new LevelSettings("party", GameType.SURVIVAL, false, Difficulty.NORMAL, true, new GameRules(), WorldDataConfiguration.DEFAULT);
                mc.createWorldOpenFlows().createFreshLevel("party-" + System.currentTimeMillis(), settings, new WorldOptions(1L, false, false),
-                  r -> r.lookupOrThrow(Registries.WORLD_PRESET).getOrThrow(WorldPresets.FLAT).value().createWorldDimensions(), new TitleScreen());
+                  r -> r.lookupOrThrow(Registries.WORLD_PRESET).getOrThrow(PartyTrial.CROWN ? WorldPresets.NORMAL : WorldPresets.FLAT).value().createWorldDimensions(), new TitleScreen());
             } else {
                join(mc);
             }
@@ -186,7 +186,7 @@ public final class PartyTrialClient {
             return "";
          }
          StringBuilder done = new StringBuilder();
-         for (String page : List.of("re_first", "ga_gate", "ga_gates10")) {
+         for (String page : List.of("re_first", "ga_gate", "ga_gates10", "lo_start")) {
             Object quest = file.getMethod("getQuest", long.class).invoke(own, book("quest/" + page));
             if (quest != null && (Boolean)team.getClass().getMethod("isCompleted", Class.forName("dev.ftb.mods.ftbquests.quest.QuestObject")).invoke(team, quest)) {
                done.append(page).append(' ');
@@ -262,6 +262,8 @@ public final class PartyTrialClient {
          s.put("minimap", MinimapPing.state());
          s.put("mapdrawn", "" + (System.currentTimeMillis() - MinimapPing.drawnAt < 1000L));
          s.put("log", lastLine(mc));
+         // things with words of their own: a Lord's keepsake is one
+         s.put("bag", java.util.stream.IntStream.range(0, mc.player.getInventory().getContainerSize()).mapToObj(i -> mc.player.getInventory().getItem(i)).filter(i -> !i.isEmpty()).map(i -> i.getHoverName().getString()).collect(Collectors.joining(";")));
          s.put("health", "" + mc.player.getHealth());
          s.put("page", mc.screen instanceof LoreScreen page ? page.piece.id() : "");
          Net.LoreHeld held = LoreHud.held();

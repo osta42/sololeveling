@@ -44,6 +44,8 @@ public final class PartyTrial {
    private static final boolean ON = System.getProperty("sololeveling.partytrial", "").equals("host");
    private static final Path BUS = Path.of(System.getProperty("sololeveling.partytrial.bus", "."));
    private static final String ONLY = System.getProperty("sololeveling.partytrial.only", "");
+   /** Hollow Crown is there too and the world is its own: only the part "lord" goes there. */
+   public static final boolean CROWN = Boolean.getBoolean("sololeveling.partytrial.crown");
    private static final int ENTER = 257, RIGHT = 262, LEFT = 263;
    private static MinecraftServer server;
    private static Thread director;
@@ -489,6 +491,116 @@ public final class PartyTrial {
       }
       check(is("guest", "letters", "") && on(() -> !Lore.solved(Sys.data(player("guest")), question)), "in one team the envelope still stays shut for who has not read");
       as("guest", "ftbteams party leave");
+   }
+
+   // ---------------------------------------------------------------- a Lord of the ash, on its own ground, won by both
+
+   private static boolean has(String who, String milestone) {
+      return on(() -> {
+         ServerPlayer p = player(who);
+         var is = server.getAdvancements().get(ResourceLocation.fromNamespaceAndPath(SoloLeveling.MODID, "milestone/" + milestone));
+         return is != null && p.getAdvancements().getOrStartProgress(is).isDone();
+      });
+   }
+
+   private static void ground(String who, BlockPos middle, int dx, int dz) {
+      int[] y = {0};
+      go(() -> {
+         ServerLevel level = server.overworld();
+         level.getChunk(middle.getX() + dx >> 4, middle.getZ() + dz >> 4);
+         y[0] = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, middle.getX() + dx, middle.getZ() + dz);
+      });
+      put(who, middle.getX() + dx + 0.5, y[0], middle.getZ() + dz + 0.5);
+   }
+
+   private static AshLord standing(BlockPos middle) {
+      return on(() -> server.overworld().getEntitiesOfClass(AshLord.class, new net.minecraft.world.phys.AABB(middle).inflate(90.0)).stream().filter(l -> l.isAlive()).findFirst().orElse(null));
+   }
+
+   private static void lord() {
+      go(() -> AshLordTest.limit(1000000.0)); // vanilla stops at 1,024 health, the pack does not
+      BlockPos middle = on(() -> Explored.where("open-graves"));
+      check(middle != null, "the Lord's ground is on the map");
+      ground("host", middle, -16, -4);
+      ground("guest", middle, -16, 4);
+      check(until(180, () -> standing(middle) != null), "it rises for two hunters who come");
+      AshLord lord = standing(middle);
+      check(until(60, () -> is("host", "sees", 2) && is("guest", "sees", 2)), "they see each other on its ground");
+      check(!has("host", "lord_any") && !has("guest", "lord_any"), "neither has beaten one");
+      float alone = on(lord::getMaxHealth);
+      sleep(4);
+      shot("20-lord-before");
+      long began = System.currentTimeMillis();
+      String[] all = {"host", "guest"};
+      int[] blows = {0, 0};
+      float most = 0;
+      for (int i = 0; System.currentTimeMillis() - began < 400000 && on(lord::isAlive); i++) {
+         int who = i % 2;
+         boolean out = on(() -> Math.hypot(player(all[who]).getX() - middle.getX(), player(all[who]).getZ() - middle.getZ()) > 30);
+         if (out) {
+            ground(all[who], middle, -10, who == 0 ? -4 : 4);
+         }
+         // small blows for the first minute, so that it fights both; then a phase at a time
+         float blow = System.currentTimeMillis() - began < 45000 ? 300.0F : 1.0E7F;
+         boolean hit = on(() -> {
+            lord.invulnerableTime = 0;
+            return lord.hurt(lord.damageSources().playerAttack(player(all[who])), blow);
+         });
+         blows[who] += hit ? 1 : 0;
+         most = Math.max(most, on(lord::getMaxHealth));
+         if (i == 30) {
+            shot("21-lord-fight");
+         }
+         sleep(0.4);
+      }
+      check(on(() -> !lord.isAlive()), "it falls to the two of them after %d s (%d and %d blows that counted)", (System.currentTimeMillis() - began) / 1000, blows[0], blows[1]);
+      check(most > alone * 1.5F && most < alone * 1.7F, "it had six tenths more health for the second hunter (%.0f, %.0f)", alone, most);
+      check(STRUCK.size() == 2, "it struck at both of them (%s)", STRUCK.values());
+      for (String who : all) {
+         check(until(15, () -> has(who, "lord_any") && has(who, "lord_crake")), "%s has beaten a Lord, and this one", who);
+         if (!is(who, "quests", "none")) {
+            check(until(15, () -> done(who, "lo_start")), "%s: the quest page is done in their own book (%s)", who, see(who, "quests"));
+         }
+      }
+      AshChest chest = on(() -> server.overworld().getEntitiesOfClass(AshChest.class, new net.minecraft.world.phys.AABB(middle).inflate(90.0)).stream().findFirst().orElse(null));
+      check(chest != null, "it leaves a chest");
+      String keepsake = on(() -> lord.plan().keepsake().getHoverName().getString());
+      for (String who : all) {
+         double side = who.equals("host") ? -1.6 : 1.6;
+         put(who, chest.getX() + side, chest.getY() + 0.1, chest.getZ());
+      }
+      sleep(2);
+      shot("22-lord-chest");
+      for (String who : all) {
+         go(() -> chest.interact(player(who), net.minecraft.world.InteractionHand.MAIN_HAND));
+         check(until(10, () -> is(who, "screen", "ContainerScreen")), "%s opens the chest: it opens on their screen (%s)", who, see(who, "screen"));
+      }
+      sleep(1);
+      shot("23-lord-open");
+      check(on(() -> chest.own(player("host")) != chest.own(player("guest"))), "each looks into a chest of their own");
+      for (String who : all) {
+         String other = who.equals("host") ? "guest" : "host";
+         int before = on(() -> count(chest.own(player(other))));
+         go(() -> {
+            var menu = player(who).containerMenu;
+            for (int i = 0; i < 27; i++) {
+               menu.quickMoveStack(player(who), i);
+            }
+            menu.broadcastChanges();
+         });
+         check(until(8, () -> see(who, "bag").contains(keepsake)), "%s has the keepsake in their own bag", who);
+         check(on(() -> count(chest.own(player(other)))) == before, "and took nothing of the other's");
+         tell(who, "close");
+      }
+      check(until(15, () -> on(chest::isRemoved)), "the chest goes when both have emptied theirs");
+   }
+
+   private static int count(net.minecraft.world.Container chest) {
+      int n = 0;
+      for (int i = 0; chest != null && i < chest.getContainerSize(); i++) {
+         n += chest.getItem(i).getCount();
+      }
+      return n;
    }
 
    private static String team(String who) {
@@ -1374,8 +1486,10 @@ public final class PartyTrial {
             rules.getRule(GameRules.RULE_DOMOBSPAWNING).set(false, server);
             rules.getRule(GameRules.RULE_DAYLIGHT).set(false, server);
             server.overworld().setDayTime(6000);
-            Spire.test(server.overworld());
-            server.overworld().setDefaultSpawnPos(new BlockPos(1, 101, 2), 180.0F);
+            if (!CROWN) {
+               Spire.test(server.overworld());
+               server.overworld().setDefaultSpawnPos(new BlockPos(1, 101, 2), 180.0F);
+            }
             // only this computer can come in, and nobody's account is asked for
             server.setUsesAuthentication(false);
             try {
@@ -1394,6 +1508,9 @@ public final class PartyTrial {
                }
             });
             sleep(6);
+            if (CROWN) {
+               part("lord", PartyTrial::lord);
+            } else {
             part("story", PartyTrial::story);
             part("join", PartyTrial::joining);
             part("lift", PartyTrial::lift);
@@ -1406,6 +1523,7 @@ public final class PartyTrial {
             part("boss", PartyTrial::boss);
             part("support", PartyTrial::support);
             part("marks", PartyTrial::marks);
+            }
          }
       } catch (Throwable e) {
          check(false, "the trial broke off: %s", e);
