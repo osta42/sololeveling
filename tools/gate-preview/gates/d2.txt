@@ -21,7 +21,7 @@ act marl BOUND 14 30 50 80 flag=0
 act marl CLIMBS 8 24 41 50
 act marl BREAKS 10 28 36 46
 act marl DAZED 6 20 34
-act marl 4 12 24 40
+act marl 99 12 24 40
 prop bollard 0 1 2 3 at 40
 prop ring 24032 at 2 14 23
 prop drop 26 at 14 22 28
