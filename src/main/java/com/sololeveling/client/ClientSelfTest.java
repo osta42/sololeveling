@@ -196,6 +196,8 @@ public class ClientSelfTest {
       switch (t) {
          case 1 -> {
             this.check("the test world loads", true, mc.level.dimension().location());
+            this.check("a long boss name is written smaller, never under seven tenths, a short one as it is",
+               BossBars.nameScale(80, 100) == 1.0F && Math.abs(BossBars.nameScale(125, 100) - 0.8F) < 0.001F && BossBars.nameScale(400, 100) == 0.7F, BossBars.nameScale(125, 100));
             this.check("the names pack renames Threateningly Mobs' lich", "Ashen Lich".equals(Language.getInstance().getOrDefault("entity.threateningly_mobs.lich_re")),
                Language.getInstance().getOrDefault("entity.threateningly_mobs.lich_re"));
             for (var vial : java.util.List.of(com.sololeveling.ModItems.MANA_VIAL_MINOR, com.sololeveling.ModItems.MANA_VIAL_GREATER, com.sololeveling.ModItems.MANA_VIAL_SUPREME)) {
