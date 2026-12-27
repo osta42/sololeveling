@@ -794,8 +794,8 @@ public class GenQuests {
             if (act.file.equals("story6") || act.file.equals("story7") && !quest.hidden) {
                quest.waits(before != null ? before : act.file.equals("story6") ? "kw_cleared" : "st_floor20");
             }
-            if (!quest.key.equals("lo_seventh")) {
-               before = quest.key;   // a riddle that may stay open for ever holds nobody up
+            if (!quest.key.equals("lo_seventh") && !quest.key.equals("fw_beacons")) {
+               before = quest.key;   // a riddle that may stay open for ever holds nobody up, nor does a basket that may be out of the way: the last page asks for the last floor only
             }
          }
          Quest last = act.quests.getLast();
