@@ -46,7 +46,7 @@
     {"id": "v21", "form": "book", "at": "ash", "built": false},
     {"id": "v22", "form": "sign", "at": "ash", "built": false},
     {"id": "v23", "form": "book", "at": "ash", "spot": "caravanserai 20 102 -21 south", "built": true},
-    {"id": "v24", "form": "book", "at": "ash", "built": false},
+    {"id": "v24", "form": "book", "at": "ash", "spot": "cistern-deep 36 69 -5 south", "built": true},
     {"id": "v25", "form": "book", "at": "ash", "spot": "unfinished-king -33 87 2 north", "built": true},
     {"id": "v26", "form": "book", "at": "ash", "spot": "windmill-row -2 106 1 east", "built": true},
     {"id": "v27", "form": "book", "at": "ash", "built": false},

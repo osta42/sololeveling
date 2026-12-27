@@ -46,7 +46,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 public final class Lore {
    /** The sets by the letter of their pieces' ids, in the order of {@link #number}: FOR EVER, only add at the end. */
    public static final String SETS = "lcvhfze";
-   static final String HAVE = "lore.have", READ = "lore.read", OPENED = "lore.opened", MARK = "solo_leveling:lore";
+   static final String HAVE = "lore.have", READ = "lore.read", OPENED = "lore.opened", SOLVED = "lore.solved", MARK = "solo_leveling:lore";
    /** A page is held up for ten seconds, and at most one in ten seconds. */
    static final int HELD_TICKS = 200;
 
@@ -125,10 +125,7 @@ public final class Lore {
          JsonArray ids = o.getAsJsonArray("pieces");
          for (JsonElement id : ids) {
             Piece piece = pieces.get(id.getAsString());
-            // the fourth question gets its last witness with the cistern; until then it is asked without
-            if (piece.built() || !piece.id().equals("v24")) {
-               needs.add(piece);
-            }
+            needs.add(piece);
          }
          list.add(new Question(o.get("n").getAsInt(), List.copyOf(needs), text(o, "nudge"), text(o, "answer")));
       }
@@ -202,8 +199,18 @@ public final class Lore {
       return PIECES.values().stream().filter(p -> p.floor() >= from && p.floor() <= to).allMatch(p -> read(data, p));
    }
 
+   /** Its pieces are read, or were when it asked for fewer: what a hunter has once worked out stays theirs. */
    public static boolean solved(PlayerData data, Question question) {
-      return question != null && question.live() && question.pieces().stream().allMatch(p -> read(data, p));
+      return question != null && question.live() && ((data.num(SOLVED) >> question.n() & 1) != 0 || question.pieces().stream().allMatch(p -> read(data, p)));
+   }
+
+   /** The hunter has this question's milestone, so its page is done: the envelope stays theirs too, whatever a later build asks for. */
+   static void keep(ServerPlayer player, int question) {
+      PlayerData data = Sys.data(player);
+      if ((data.num(SOLVED) >> question & 1) == 0) {
+         data.num(SOLVED, data.num(SOLVED) | 1 << question);
+         sync(player);
+      }
    }
 
    public static boolean opened(PlayerData data, int question) {
@@ -241,6 +248,8 @@ public final class Lore {
       for (Question question : QUESTIONS) {
          if (question.pieces().contains(piece)) {
             data.num(OPENED, data.num(OPENED) & ~(1 << question.n()));
+            data.num(SOLVED, data.num(SOLVED) & ~(1 << question.n()));
+            Milestones.revoke(player, "lore_q" + question.n());
          }
       }
       sync(player);

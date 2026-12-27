@@ -115,7 +115,7 @@ public final class Milestones {
       new Milestone("terraces_and_bed", AshRest::both),
       new Milestone("beacons_after", Explored::fire),
       new Milestone("places_10", p -> Explored.allSeen(p).stream().filter(Explored.places("ash")::contains).count() >= 10),
-      place("broken-arch"), place("sunken-tower"), place("petrified-giants"), place("fallen-bastion"), place("waiting-town"), place("unfinished-king"), place("windmill-row"));
+      place("broken-arch"), place("sunken-tower"), place("petrified-giants"), place("fallen-bastion"), place("waiting-town"), place("unfinished-king"), place("windmill-row"), place("cistern-deep"));
 
    /** This hunter has seen the place of that name. */
    static Milestone place(String name) {
@@ -237,6 +237,14 @@ public final class Milestones {
       return holder != null && player.getAdvancements().award(holder, "done");
    }
 
+   /** Operators: a milestone that is to be reached anew. */
+   static void revoke(ServerPlayer player, String id) {
+      AdvancementHolder holder = player.server.getAdvancements().get(ResourceLocation.fromNamespaceAndPath(SoloLeveling.MODID, "milestone/" + id));
+      if (holder != null) {
+         player.getAdvancements().revoke(holder, "done");
+      }
+   }
+
    public static ResourceLocation id(Milestone m) {
       return ResourceLocation.fromNamespaceAndPath(SoloLeveling.MODID, "milestone/" + m.id());
    }
@@ -247,6 +255,9 @@ public final class Milestones {
       for (Milestone m : ALL) {
          AdvancementHolder holder = player.server.getAdvancements().get(id(m));
          if (holder == null || player.getAdvancements().getOrStartProgress(holder).isDone()) {
+            if (holder != null && m.id().startsWith("lore_q")) {
+               Lore.keep(player, Integer.parseInt(m.id().substring(6)));
+            }
             continue;
          }
          boolean reached;

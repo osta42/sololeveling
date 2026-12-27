@@ -224,7 +224,41 @@ final class HouseCheck {
       a.setPos(at);
    }
 
-   /** The bath and the bed: the middle of the terraces' water and the inn's own ground, each hunter for themselves. */
+private static boolean letter(List<Object> sent, net.minecraft.server.level.ServerPlayer who) {
+   sent.clear();
+   Lore.envelope(who, 4);
+   return sent.stream().anyMatch(what -> what instanceof Net.LoreLetter l && l.answer() && l.question() == 4);
+}
+
+private static PlayerData reloaded(net.minecraft.server.level.ServerPlayer who) {
+   var ops = net.minecraft.nbt.NbtOps.INSTANCE;
+   return PlayerData.CODEC.codec().parse(ops, PlayerData.CODEC.codec().encodeStart(ops, Sys.data(who)).getOrThrow()).getOrThrow();
+}
+
+/** The fourth question asks for one piece more than it did: whoever had finished it keeps page and envelope, everybody else needs the new piece. */
+private void fourth(net.minecraft.server.level.ServerPlayer had, net.minecraft.server.level.ServerPlayer late, List<Object> sent) {
+   Lore.Question four = Lore.question(4);
+   Lore.Piece last = Lore.PIECES.get("v24");
+   for (var who : List.of(had, late)) {
+      Lore.forget(who, last);
+      four.pieces().stream().filter(p -> p != last).forEach(p -> Lore.open(who, p));
+   }
+   this.check("the fourth question asks for its last piece", four.pieces().contains(last) && four.live() && !Lore.solved(Sys.data(had), four) && !letter(sent, had));
+   // as a save of the build before: the milestone is there, and no note of ours
+   var holder = had.server.getAdvancements().get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(SoloLeveling.MODID, "milestone/lore_q4"));
+   had.getAdvancements().getOrStartProgress(holder).grantProgress("done");
+   Milestones.check(had);
+   Milestones.check(late);
+   this.check("whoever had finished it keeps the page and may open the envelope without the new piece", had.getAdvancements().getOrStartProgress(holder).isDone()
+      && Lore.solved(Sys.data(had), four) && letter(sent, had) && letter(sent, had) && !Lore.read(Sys.data(had), last));
+   PlayerData again = reloaded(had);
+   this.check("also after leaving and coming back", Lore.solved(again, four) && Lore.opened(again, 4) && !Lore.read(again, last));
+   boolean shut = !Lore.solved(Sys.data(late), four) && !letter(sent, late) && !reached(late, "lore_q4");
+   Lore.open(late, last);
+   this.check("whoever had not needs the new piece, and then has both", shut && reached(late, "lore_q4") && letter(sent, late));
+}
+
+/** The bath and the bed: the middle of the terraces' water and the inn's own ground, each hunter for themselves. */
    private void rest(net.minecraft.server.level.ServerPlayer a, net.minecraft.server.level.ServerPlayer b) {
       ServerLevel level = a.serverLevel();
       BlockPos terraces = Explored.where("steam-terraces"), inn = Explored.where("caravanserai"), water = null;
@@ -352,6 +386,7 @@ final class HouseCheck {
 
          this.lands(level, b);
          this.lord(a, b, late);
+         this.fourth(a, b, sent);
 
          long start = System.nanoTime();
          for (int i = 0; i < 200; i++) {

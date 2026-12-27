@@ -81,6 +81,18 @@
 			y: 3.5d
 		}
 		{
+			icon: { count: 1, id: "minecraft:prismarine_bricks" }
+			id: "6D2CB26BECC1D6CA"
+			rewards: [
+				{ id: "041457DFBC4BCE43", type: "command", command: "/system reward @p 30", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
+			tasks: [
+				{ id: "2C05B94D507F6817", type: "advancement", advancement: "solo_leveling:milestone/place_cistern_deep", criterion: "", icon: { count: 1, id: "minecraft:prismarine_bricks" } }
+			]
+			x: -1.75d
+			y: 5.25d
+		}
+		{
 			icon: { count: 1, id: "minecraft:quartz_pillar" }
 			id: "02B0B0D222AC4BD1"
 			rewards: [

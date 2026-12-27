@@ -941,8 +941,7 @@ public class GenQuests {
          java.util.regex.Pattern.compile("\"id\": \"(\\w+)\"[^}]*\"built\": false").matcher(Files.readString(lore.resolve("pieces.json"))).results().forEach(m -> missing.add(m.group(1)));
          List<String> open = new ArrayList<>();
          java.util.regex.Pattern.compile("\"n\": (\\d+), \"pieces\": \\[([^]]*)]").matcher(Files.readString(lore.resolve("questions.json"))).results()
-            .filter(m -> java.util.Arrays.stream(m.group(2).replace("\"", "").split(", ")).filter(id -> !(m.group(1).equals("4") && id.equals("v24")))   // asked without its last witness until the cistern stands, as in Lore
-                  .anyMatch(missing::contains)).forEach(m -> open.add("milestone/lore_q" + m.group(1)));
+            .filter(m -> java.util.Arrays.stream(m.group(2).replace("\"", "").split(", ")).anyMatch(missing::contains)).forEach(m -> open.add("milestone/lore_q" + m.group(1)));
          return open;
       } catch (IOException e) {
          throw new java.io.UncheckedIOException(e);

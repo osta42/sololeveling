@@ -1402,6 +1402,13 @@
 	]
 	quest.6CDBD5AF44F7DF9A.quest_subtitle: "Hatch it"
 	quest.6CDBD5AF44F7DF9A.title: "Hatch an Ignivorus"
+	quest.6D2CB26BECC1D6CA.quest_desc: [
+		"&7&oThere's a drain in our reservoir. I never asked where it goes."
+		""
+		"The largest cellar in the ash. Three levers let the water out of its hall."
+	]
+	quest.6D2CB26BECC1D6CA.quest_subtitle: "South"
+	quest.6D2CB26BECC1D6CA.title: "The Cistern Deep"
 	quest.6E190BBAC19529C2.quest_desc: [
 		"The oldest hunt of all."
 	]
@@ -1718,6 +1725,7 @@
 	reward.035C345A96B9D006.title: "10% of a level"
 	reward.03C81CC15EC3EA68.title: "10% of a level"
 	reward.040BE86422E33993.title: "20% of a level"
+	reward.041457DFBC4BCE43.title: "30% of a level"
 	reward.048AA30BCBF1AA94.title: "10% of a level"
 	reward.04A9C935A19FDF3B.title: "25% of a level"
 	reward.04BB1BBDA0CDDBBB.title: "15% of a level"

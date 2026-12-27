@@ -45,7 +45,7 @@
   "v21": {"at": "ash", "built": false},
   "v22": {"at": "ash", "built": false},
   "v23": {"at": "ash", "spot": "caravanserai 20 102 -21 south", "built": true},
-  "v24": {"at": "ash", "built": false},
+  "v24": {"at": "ash", "spot": "cistern-deep 36 69 -5 south", "built": true},
   "v25": {"at": "ash", "spot": "unfinished-king -33 87 2 north", "built": true},
   "v26": {"at": "ash", "spot": "windmill-row -2 106 1 east", "built": true},
   "v27": {"at": "ash", "built": false},
