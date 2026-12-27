@@ -801,6 +801,8 @@ final class ChoirBuild {
                }
                if (x < 17 || x >= CX + (int)EDGE) {
                   this.set(x, roof, z, x < 17 ? WasteKit.of(Blocks.CALCITE) : this.body);
+               } else if (this.is(x, roof, z) != null && this.is(x, roof, z).is(Blocks.DIRT)) {
+                  this.set(x, roof, z, x % 5 == 0 ? WasteKit.of(Blocks.POLISHED_DIORITE) : this.body); // no bare earth overhead
                }
             }
          }

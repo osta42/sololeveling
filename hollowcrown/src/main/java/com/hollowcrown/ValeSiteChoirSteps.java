@@ -79,8 +79,9 @@ final class ValeSiteChoirSteps extends WasteSite {
 
    @Override
    List<Guards> companies() {
-      WasteHostiles.Who spirit = WasteHostiles.who(WasteHostiles.BIC + "restless_spirit", EntityType.STRAY), acolyte = WasteHostiles.who(WasteHostiles.GY + "acolyte", EntityType.VINDICATOR, "canBurn=0");
-      return List.of(new Guards(false, spirit, spirit, WasteHostiles.WRAITH, spirit), new Guards(false, acolyte, WasteHostiles.WRAITH, acolyte), new Guards(true, acolyte, WasteHostiles.WRAITH, acolyte));
+      // no restless spirits: by day their own mod takes them away under open sky
+      WasteHostiles.Who acolyte = WasteHostiles.who(WasteHostiles.GY + "acolyte", EntityType.VINDICATOR, "canBurn=0");
+      return List.of(new Guards(false, WasteHostiles.WRAITH, WasteHostiles.WRAITH, acolyte, WasteHostiles.WRAITH), new Guards(false, acolyte, WasteHostiles.WRAITH, acolyte), new Guards(true, acolyte, WasteHostiles.WRAITH, acolyte));
    }
 
    @Override
